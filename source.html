@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v3597 7eeb51d0 2026-11-28 22:22"><head><meta charset="utf-8">
+<html lang="en" data-build="v3599 c40a96cd 2026-11-28 22:25"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -86296,7 +86296,7 @@ function relVoiceRow(){
  if(typeof accTog!=='function')return '';
  var note;
  if(typeof studioCan!=='function'||!studioCan())note='This browser cannot play the voice. The run reads on the screen.';
- else note='AI narration by OpenAI over the network. Each spoken line includes the pattern words shown on your screen.';
+ else note='AI narration by OpenAI over the network. The requested lines include your pattern words. Audiobook may send the next line before you hear it. Turn Voice off to stop new requests.';
  var pick=relVoiceName();
  var choices=['marin','cedar','coral','sage'].map(function(v){
   return '<option value="'+v+'"'+(v===pick?' selected':'')+'>'+v.charAt(0).toUpperCase()+v.slice(1)+'</option>';
@@ -119231,5 +119231,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="008689618"></div>
+<div id="eof" hidden data-len="008689690"></div>
 </body></html>
