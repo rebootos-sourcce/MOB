@@ -1,6 +1,6 @@
 # Privacy
 
-Last changed 16 October 2026.
+Last changed 28 November 2026.
 
 ## 1. Who we are
 
@@ -13,10 +13,10 @@ Write to hello@atuned.world about anything on this page.
 ## 2. The short version
 
 - What you type in the app is saved in your browser, on your device. That includes your name, your birth details, your stories and your answers.
-- The name you enter never leaves this device.
+- Your profile name is not sent as a separate field. Text you send for speech or Help can itself contain identifying details.
 - A first visit sends our server a random code made for this browser and the topic you pick, and later a mark for each step you finish.
 - An account sends our server your email and your password.
-- The voice that reads a release out loud sends each line it speaks to ElevenLabs, a company that turns text into speech. A release is the short set of lines the app reads to help you let go of one pattern, a way of feeling or reacting you have been running on. The voice is on unless you turn it off.
+- The AI voice that reads a release out loud sends the lines it needs to OpenAI, a company that turns text into speech. In Audiobook mode it may also request the next line before you hear it. A line can contain personal pattern words. Voice is on unless you turn it off; choosing Audiobook enables it.
 - A few other companies help run Atüned. Section 5 names every one, with what it gets.
 - What you send from Help goes to a channel on our Discord server, and anyone who can read that channel can read it.
 - We never sell your data. We do not use it for ads. No AI model, which is a program that learns from text, is trained on what you write.
@@ -55,7 +55,7 @@ The app and the pages load no ads, no tracking tools, no outside fonts and no ou
 | You make an account or log in | Your email and your password. Then the random code from your first visit, which joins the topic and the marks to your account. | Our server, run by Cloudflare | To open your account and keep you logged in. |
 | You open the app while logged in | Your sign in, which is a long random key our server gave you | Our server | So the app shows your plan. |
 | You press Forgot your password | Your email | Our server, then Resend, a company that sends email | Resend sends a link to that email. The link works once, for one hour. |
-| The voice reads a release | Each line it speaks. A line names one of your patterns, such as "that I am completely alone and nothing is holding me". If you are not logged in, also a random code for this browser. | Our server, which passes the line on to ElevenLabs | To say the line out loud. ElevenLabs gets the line and nothing that names you: no email, no account and no code. Turn Voice off in the release panel and the line shows on the screen instead. |
+| The voice reads a release | The line to be spoken, which may name one of your patterns, and in Audiobook mode the next line prepared in advance. Our server also receives your sign-in key or a random browser code. | Our server, which passes the requested text, voice and speaking instructions to OpenAI | To generate AI narration. We do not send your email, account ID, browser code or IP address to OpenAI as part of the speech request. The text itself may contain identifying details. Turn Voice off to stop new Release narration requests; this does not recall text already sent. |
 | You press Record to speak a story | The sound of your voice | Your browser's maker, and not us. Chrome sends it to Google and Edge sends it to Microsoft. Other browsers may do the same. | To turn what you say into text. We never get the sound. Type instead and nothing is sent. |
 | You send a comment, a question, a report or a rating from Help | What you typed, or your answers to the rating questions. It is kept on your device first, then sent. With it go the day, the app's version, whether you are on a phone or a computer, whether the screen is wide or narrow, and whether your coherence reads low, middle or high. Coherence is the app's reading of how closely what you mean and what you do point the same way, worked out from your answers. Your email, your name and your account do not go with it. | Our site, run by Cloudflare, which posts it to a channel on our Discord server. Discord is a chat app. Anyone who can read that channel on Discord can read what you sent, and Discord keeps a copy. | So our team can read it. Nothing we add to it names you, so we cannot write back to it. Email us (section 15) if you want an answer. |
 | You pay for a plan. Paid plans are not open yet. | When they open: your account code, the plan you pick and your email, for the receipt. You type your card on Stripe's own page. | Stripe, a company that takes card payments | To take the payment. We never see your card number. |
@@ -69,7 +69,7 @@ Every time your browser reaches our site or our server, it carries your IP addre
 
 - **Cloudflare** hosts atuned.world, runs our server, and holds our main database. It sees every request, with your IP address.
 - **Supabase** runs the database that holds your first visit: the random code, the topic, the marks and the starter gift.
-- **ElevenLabs** makes the spoken voice. It gets each line being spoken and nothing that names you.
+- **OpenAI** generates AI speech from the requested text. Its published API data controls say speech inputs are not used for training by default and abuse-monitoring logs may be retained for up to 30 days, with exceptions for legal or safety requirements. See [OpenAI API data controls](https://developers.openai.com/api/docs/guides/your-data). We do not promise zero retention.
 - **Resend** sends the password reset email. It gets your email address and the link.
 - **Discord** holds what you send from Help, in a channel on our Discord server, and anyone who can read that channel can read it.
 - **Stripe** will take payment when paid plans open. It will get your account code, your plan, your email and your card.
@@ -98,6 +98,7 @@ Our server does not keep your name, your birth details, your stories or your ans
 | A password reset link | One hour, or until it is used |
 | Counts of failed log in tries | 15 minutes |
 | Voice counts | About two days |
+| Voice text sent to OpenAI | Subject to OpenAI's API data controls described in section 5. Our speech route does not store a shared audio cache or the spoken text. |
 | A first visit that joined an account | Until you delete the account |
 | A first visit that never joined an account | No end date is set yet. It holds the random code, the topic and the marks, and nothing that names you. |
 | The activity list | 24 months after you delete the account, under the random account code and with no email |
@@ -171,6 +172,7 @@ ops.js). No lawyer has read it. Open for counsel:
   (standard contractual clauses), and whether a representative there is needed.
 - Whether explicit consent is needed for the topic picked on a first visit,
   which is sent before any account and can be health information.
+- 28 November draft: speech provider changed to OpenAI on the paired feature branch. Confirm the production account's retention configuration, processor agreement, applicable health-data consent and deletion obligations before publishing. No zero-retention or legal-compliance claim is made.
 - The 30 day backup ceiling is the providers' published windows (Cloudflare D1
   Time Travel, Supabase backups), not a setting read off this account.
 - The 24 month activity list is the cleanup round ruling in DECISIONS.md. No

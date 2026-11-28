@@ -1970,7 +1970,7 @@ function relVoiceRow(){
  if(typeof accTog!=='function')return '';
  var note;
  if(typeof studioCan!=='function'||!studioCan())note='This browser cannot play the voice. The run reads on the screen.';
- else note='AI narration by OpenAI over the network. Each spoken line includes the pattern words shown on your screen.';
+ else note='AI narration by OpenAI over the network. The requested lines include your pattern words. Audiobook may send the next line before you hear it. Turn Voice off to stop new requests.';
  var pick=relVoiceName();
  var choices=['marin','cedar','coral','sage'].map(function(v){
   return '<option value="'+v+'"'+(v===pick?' selected':'')+'>'+v.charAt(0).toUpperCase()+v.slice(1)+'</option>';
