@@ -326,6 +326,7 @@ function accToOwn(){
 function accSwitched(){
  PROF_BY[PEOPLE[0].nm]=CURP;
  mirrorYou();
+ if(typeof studioScopeSync==='function')studioScopeSync();
  var sel=$('psel'); if(sel)sel.value='0';
  /* a rename lands here too, and the bar's entry carries the name, round RB */
  if(typeof pselOwnSync==='function')pselOwnSync();

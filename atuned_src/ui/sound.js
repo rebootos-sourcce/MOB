@@ -1275,20 +1275,51 @@ var STUDIO={seq:0, el:null, url:''}, STUDIO_WAIT_MS=5000;
    cache now includes the voice, so a voice change never replays another voice. Held
    for the visit only, the last STUDIO_KEEP_N, never written anywhere. */
 var STUDIO_KEEP=Object.create(null), STUDIO_KEEP_AT=[], STUDIO_KEEP_N=64,
-    STUDIO_INFLIGHT=Object.create(null);
+    STUDIO_INFLIGHT=Object.create(null), STUDIO_SCOPE=null, STUDIO_EPOCH=0;
+/* A visit can hold more than one local profile and sign in more than once.
+   The voice cache belongs to one open record and session, not to the tab.
+   Keep the identity comparison in memory only, outside the cache keys.
+   A late response from an earlier epoch cannot refill or clear the new cache. */
+function studioScopeSync(){
+ var profile=typeof CURP!=='undefined'?CURP:null;
+ var session=typeof authSession==='function'?authSession():null;
+ var token=session&&session.token||null;
+ if(!STUDIO_SCOPE){ STUDIO_SCOPE={profile:profile,token:token}; return; }
+ if(STUDIO_SCOPE.profile===profile&&STUDIO_SCOPE.token===token)return;
+ STUDIO_SCOPE={profile:profile,token:token}; STUDIO_EPOCH++;
+ STUDIO_KEEP=Object.create(null); STUDIO_KEEP_AT=[];
+ STUDIO_INFLIGHT=Object.create(null);
+ studioStop();
+ // A Release belongs to the record that opened it, not the next record.
+ // Close without committing the unfinished run or letting its timer advance.
+ if(typeof RUN!=='undefined'&&RUN.open&&typeof relClose==='function'){
+  relClose();
+  if(typeof status==='function')status('Release closed because the profile or sign-in changed.','fail');
+ }
+}
 function studioAsk(text,style){
+ studioScopeSync();
+ var epoch=STUDIO_EPOCH;
  var voice=(typeof CURP!=='undefined'&&CURP&&CURP.ui&&CURP.ui.voiceName)||'marin';
  if(['marin','cedar','coral','sage'].indexOf(voice)<0)voice='marin';
  var k=voice+'\n'+style+'\n'+text, b=STUDIO_KEEP[k];
  if(b)return Promise.resolve({ok:true, blob:b});
  if(STUDIO_INFLIGHT[k])return STUDIO_INFLIGHT[k];
  var ask=authVoice(text,style,voice).then(function(r){
+  studioScopeSync();
+  if(epoch!==STUDIO_EPOCH)return {ok:false,status:0};
   if(r&&r.ok&&r.blob&&!STUDIO_KEEP[k]){
    STUDIO_KEEP[k]=r.blob; STUDIO_KEEP_AT.push(k);
    if(STUDIO_KEEP_AT.length>STUDIO_KEEP_N)delete STUDIO_KEEP[STUDIO_KEEP_AT.shift()];}
   return r;});
- STUDIO_INFLIGHT[k]=ask.then(function(r){delete STUDIO_INFLIGHT[k];return r;},
-  function(err){delete STUDIO_INFLIGHT[k];throw err;});
+ STUDIO_INFLIGHT[k]=ask.then(function(r){
+  if(epoch===STUDIO_EPOCH)delete STUDIO_INFLIGHT[k];
+  return r;
+ },function(err){
+  studioScopeSync();
+  if(epoch!==STUDIO_EPOCH)return {ok:false,status:0};
+  delete STUDIO_INFLIGHT[k];throw err;
+ });
  return STUDIO_INFLIGHT[k];}
 function studioWarm(text,style){
  if(!studioCan()||!String(text||'').trim())return;
@@ -1307,6 +1338,7 @@ function studioStop(){
    say which of those it was. */
 function speakStudio(text,rate,style,onend,onfail){
  if(!studioCan()||!String(text||'').trim())return false;
+ studioScopeSync();
  speakStop();
  var seq=STUDIO.seq, t0=Date.now(), over=false;
  var lose=function(st){ if(over||seq!==STUDIO.seq)return; over=true; studioStop(); if(onfail)onfail(st||0); };
@@ -1322,7 +1354,7 @@ function speakStudio(text,rate,style,onend,onfail){
      every pace and the server's cache keeps answering */
   el.playbackRate=Math.max(0.5,Math.min(1.8,rate||1));
   el.onplaying=function(){ clearTimeout(wait); };
-  el.onended=function(){ if(over||seq!==STUDIO.seq)return; over=true;
+  el.onended=function(){ studioScopeSync(); if(over||seq!==STUDIO.seq)return; over=true;
    var ms=Date.now()-t0, played=Number(el.currentTime)*1000/Number(el.playbackRate);
    if(!Number.isFinite(played)||played<0)played=0;
    studioStop(); if(onend)onend(ms,played); };

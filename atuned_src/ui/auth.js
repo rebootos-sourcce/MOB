@@ -81,6 +81,7 @@ function authSession(){
    landed. */
 function authKeep(s){
  AUTH_S=s; AUTH_READ=true;
+ if(typeof studioScopeSync==='function')studioScopeSync();
  if(typeof STORE_BOUND==='undefined'||!STORE_BOUND)return false;
  var txt=s?JSON.stringify(s):'';
  try{ STORE.set(AUTH_KEY,txt); return STORE.get(AUTH_KEY)===txt; }catch(e){ return false; }}
@@ -307,6 +308,7 @@ function profileSyncImport(remote,remoteVersion){
     the older entry, so pImport must not give it a fresh id as a copy */
  var imported=pImport(text,true);
  if(!imported)return {ok:false};
+ if(typeof studioScopeSync==='function')studioScopeSync();
  var list=profiles();
  for(var i=list.length-1;i>=0;i--){
   if(list[i]&&list[i].id===imported.id&&list[i]!==imported)list.splice(i,1);

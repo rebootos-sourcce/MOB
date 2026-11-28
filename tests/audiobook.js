@@ -290,6 +290,70 @@ const CHROME=process.env.CHROME||chromium.executablePath();
   if(success)pass++;else fail++;
   await page.close();
  }
+ // A new profile or session cannot replay, refill or clear an earlier cache.
+ {
+  const page=await browser.newPage({viewport:{width:390,height:960}});
+  await page.goto(SRC,{waitUntil:'load'});
+  await page.waitForFunction(()=>document.body.classList.contains('booted'),null,{timeout:15000});
+  const result=await page.evaluate(async()=>{
+   loadP(0); authForget();
+   const oldAuth=window.authVoice,oldAudio=window.Audio;
+   const session=authSession(), originalProfile=CURP;
+   const text='Synthetic identity cache fixture.';
+   const pending=[]; let calls=0,el=null,ended=0,failed=0;
+   const reply=label=>({ok:true,blob:new Blob([label],{type:'audio/mpeg'})});
+   window.authVoice=()=>{calls++;return new Promise(resolve=>pending.push(resolve));};
+   window.Audio=function(){
+    el=this;this.currentTime=0;this.ended=false;this.playbackRate=1;
+    this.play=()=>{if(this.onplaying)this.onplaying();return Promise.resolve();};
+    this.pause=()=>{if(this.onpause)this.onpause();};
+   };
+   const tick=()=>new Promise(r=>setTimeout(r,20));
+   try{
+    const a=studioAsk(text,'list'); pending.shift()(reply('guest'));
+    const guest=await a;
+    authKeep({token:'fixture-session-a',email:'fixture-a@example.invalid',accountId:'fixture-a'});
+    const purgedOnSignIn=Object.keys(STUDIO_KEEP).length===0;
+    const b=studioAsk(text,'list'); pending.shift()(reply('account-a'));
+    const account=await b;
+    const accountSeparate=guest.blob!==account.blob&&calls===2;
+    const stale=studioAsk('Synthetic pending fixture.','frame');
+    const resolveStale=pending.shift();
+    authForget();
+    const fresh=studioAsk('Synthetic pending fixture.','frame');
+    const resolveFresh=pending.shift();
+    resolveStale(reply('old'));
+    const refused=await stale;
+    const dedup=studioAsk('Synthetic pending fixture.','frame')===fresh;
+    resolveFresh(reply('new'));
+    const current=await fresh;
+    const staleRefused=!refused.ok&&dedup&&await current.blob.text()==='new'&&calls===4;
+    // Exercise the actual profile host path, including leaving and returning.
+    loadP(1);
+    const profilePurged=Object.keys(STUDIO_KEEP).length===0;
+    loadP(0);
+    const back=studioAsk(text,'list'); pending.shift()(reply('returned'));
+    const returned=await back;
+    const profileSeparate=profilePurged&&returned.blob!==guest.blob&&calls===5;
+    speakStudio(text,1,'list',()=>ended++,()=>failed++);
+    await tick();
+    const oldEnd=el&&el.onended;
+    authKeep({token:'fixture-session-b',email:'fixture-b@example.invalid',accountId:'fixture-b'});
+    if(oldEnd)oldEnd();
+    const stopped=!!oldEnd&&STUDIO.el===null&&STUDIO.url===''&&ended===0&&failed===0;
+    return {purgedOnSignIn,accountSeparate,staleRefused,profileSeparate,stopped,calls};
+   }finally{
+    speakStop();window.authVoice=oldAuth;window.Audio=oldAudio;
+    if(CURP!==originalProfile)loadP(0);
+    authKeep(session);
+   }
+  });
+  const success=result.purgedOnSignIn&&result.accountSeparate&&result.staleRefused&&
+   result.profileSeparate&&result.stopped&&result.calls===5;
+  console.log((success?'ok':'FAIL')+' audiobook identity cache and late audio isolation '+JSON.stringify(result));
+  if(success)pass++;else fail++;
+  await page.close();
+ }
  await browser.close();
  console.log('===== '+pass+' passed, '+fail+' failed =====');
  if(fail)process.exit(1);

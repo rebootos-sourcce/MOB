@@ -1784,6 +1784,7 @@ step('the stored record',function(){
     gone after a reload with no error shown. The cache points at the record. */
  PROF_BY[PEOPLE[0].nm]=CURP;
  loadProfile(CURP);
+ if(typeof studioScopeSync==='function')studioScopeSync();
  /* AND THE MIRROR IS FILLED FROM IT, because loadProfile writes S and nothing
     else. PEOPLE[0] is what loadP(0) reads the person's field back out of, and
     at boot it still held the persona table's zeros, so the first visit to a
