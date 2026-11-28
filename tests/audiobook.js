@@ -335,13 +335,17 @@ const CHROME=process.env.CHROME||chromium.executablePath();
     const back=studioAsk(text,'list'); pending.shift()(reply('returned'));
     const returned=await back;
     const profileSeparate=profilePurged&&returned.blob!==guest.blob&&calls===5;
+    CHARGES.forEach(c=>{S.charge[c]=7;});
+    relPick(compute().carrying.slice(0,1).map(n=>n.i));
+    const wasOpen=RUN.open, beforeMeter=JSON.stringify(CURP.meter);
     speakStudio(text,1,'list',()=>ended++,()=>failed++);
     await tick();
     const oldEnd=el&&el.onended;
     authKeep({token:'fixture-session-b',email:'fixture-b@example.invalid',accountId:'fixture-b'});
     if(oldEnd)oldEnd();
     const stopped=!!oldEnd&&STUDIO.el===null&&STUDIO.url===''&&ended===0&&failed===0;
-    return {purgedOnSignIn,accountSeparate,staleRefused,profileSeparate,stopped,calls};
+    const runClosed=wasOpen&&!RUN.open&&JSON.stringify(CURP.meter)===beforeMeter;
+    return {purgedOnSignIn,accountSeparate,staleRefused,profileSeparate,stopped,runClosed,calls};
    }finally{
     speakStop();window.authVoice=oldAuth;window.Audio=oldAudio;
     if(CURP!==originalProfile)loadP(0);
@@ -349,7 +353,7 @@ const CHROME=process.env.CHROME||chromium.executablePath();
    }
   });
   const success=result.purgedOnSignIn&&result.accountSeparate&&result.staleRefused&&
-   result.profileSeparate&&result.stopped&&result.calls===5;
+   result.profileSeparate&&result.stopped&&result.runClosed&&result.calls===5;
   console.log((success?'ok':'FAIL')+' audiobook identity cache and late audio isolation '+JSON.stringify(result));
   if(success)pass++;else fail++;
   await page.close();
