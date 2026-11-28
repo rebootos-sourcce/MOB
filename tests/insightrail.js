@@ -411,7 +411,8 @@ async function gate(browser,file,ok){
     section was missing on the Journal, Imprints and Ritual. On every page on the
     bar but two the column is drawn, the Insight section is its first visible
     section, the Talk control stands first in it (stepped aside on the Journal,
-    which is the conversation), and the Chain is a line of real rungs, each a
+    which is the conversation, and on the Summary, where Source AI talks in
+    place since 30 November, ui/sumtalk.js), and the Chain is a line of real rungs, each a
     tap tall, each kind word carrying its meaning. The Wisdom school keeps its
     own rail (tests/kbtable.js) and Clients carries the client's
     (tests/practitioner.js). */
@@ -423,13 +424,13 @@ async function gate(browser,file,ok){
    const secs=[...document.querySelectorAll('#rpanel>.lsec')].filter(vis).sort((a,b)=>a.getBoundingClientRect().top-b.getBoundingClientRect().top);
    const you=document.querySelector('#rpanel .lsec[data-sec="you"]'), h=document.getElementById('sumhello');
    const rungs=[...document.querySelectorAll('#inspath .ich-r')];
-   out.push({nm:t.nm, col:vis(document.getElementById('rcol')), first:secs.length?secs[0].getAttribute('data-sec'):'',
+   out.push({nm:t.nm, aside:t.k===TAB.STORY||t.k===TAB.SUMMARY, col:vis(document.getElementById('rcol')), first:secs.length?secs[0].getAttribute('data-sec'):'',
     hello:vis(h), helloFirst:vis(h)?[...you.querySelector('.lsec-bd').children].filter(vis)[0]===h:null,
     rungs:rungs.length, low:rungs.filter(r=>r.getBoundingClientRect().height<44).length,
     bare:rungs.filter(r=>r.classList.contains('ich-up')?[...r.querySelectorAll('.ich-c')].some(c=>!c.getAttribute('data-tip')):!(r.querySelector('.ich-k')||{getAttribute:()=>''}).getAttribute('data-tip')).length,
     head:!!document.querySelector('#inspath .ich-h[data-tip]')});}
   return out;});
- const wrong=every.filter(e=>!e.col||e.first!=='you'||e.rungs<3||e.low||e.bare||!e.head||(e.nm==='Journal'?e.hello:!(e.hello&&e.helloFirst)));
+ const wrong=every.filter(e=>!e.col||e.first!=='you'||e.rungs<3||e.low||e.bare||!e.head||(e.aside?e.hello:!(e.hello&&e.helloFirst)));
  ok(every.length>=9&&wrong.length===0,
   'EVERYWHERE: the rail, Insight first, Talk to Source AI at its top and the Chain under the reading, on every page on the bar, '
   +JSON.stringify(wrong.slice(0,3))+' of '+every.length);
