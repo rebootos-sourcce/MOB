@@ -503,8 +503,8 @@ function accPrivacy(){
    /* "Held in this browser and nowhere else" was false twice: the plan row is
       read off the server, and the topic picked on a first visit is sent there.
       The name half is DECISIONS.md, "The name never leaves". */
-   'Held in this browser. Your stories are not sent to us, and the name you '
-   +'enter never leaves this device.');
+   'Your record is held in this browser. Your profile name is not sent as a separate field. '
+   +'Text you send for speech or Help can itself contain identifying details.');
  /* WHAT IS SENT, read off ui/auth.js on 9 October and held by tests/copy.js,
     which also fails on any key the walk sends that its SENDS table does not
     name. authFunnelStart sends the code, authFunnelCheckpoint the topic and

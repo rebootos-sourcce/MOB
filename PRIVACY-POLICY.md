@@ -37,9 +37,9 @@ It holds:
 - the avatar, which is the figure that stands for you in the app, and the purpose you set, which is what you said you are becoming
 - the name of your plan, and never a card
 
-We do not have a copy of any of it. If you clear your browser's data or lose the device, it is gone, unless you copied it with Export this record (section 8).
+We do not keep a server copy of your local record through the speech feature. Text sent through the features in section 4 is a separate matter. If you clear your browser's data or lose the device, your local record is gone unless you copied it with Export this record (section 8).
 
-Nobody else can see it. The app has no way to show your record to anyone yet. If we add one, it will work only after you say yes, it will list who can see what, and one press will take it back.
+Your local record is not a public profile. The app has no way to show your full record to anyone yet. If we add one, it will work only after you say yes, it will list who can see what, and one press will take it back.
 
 The button **Is this a crisis?** sends nothing and reads nothing you write. It shows three numbers that reach a trained person or emergency help. Pressing one opens your phone's own dialler or messages, so the call or text goes from your phone and never through us. Its other choice, Talk it through, opens your journal, on the Discover page where you write. The journal stays on your device, and no person reads it.
 
