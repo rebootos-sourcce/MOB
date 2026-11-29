@@ -41,3 +41,20 @@ function sonifyLink(key,ids,mode){
  var g=sonifyGroup(ids,mode);
  return g?{key:'link:'+key+':'+g.key,mode:mode,members:g.members}:null;
 }
+
+/* A compound is identified by its typed name and its actual leaves.
+   A display name alone is not unique (see rings.js). */
+function sonifyPatternIds(o){
+ if(!o)return [];
+ var ids=leaves(o).map(function(n){return n&&n.i;}).filter(function(i){return Number.isInteger(i);});
+ return Array.from(new Set(ids)).sort(function(a,b){return a-b;});
+}
+function sonifyPatternKey(o){
+ return o&&o.kind&&typeof o.nm==='string'?o.kind+':'+o.nm+':'+sonifyPatternIds(o).join(','):null;
+}
+function sonifyThread(outer,inner){
+ var a=Number.isInteger(outer&&outer.i)?'address:'+outer.i:sonifyPatternKey(outer);
+ var b=sonifyPatternKey(inner);
+ if(!a||!b)return null;
+ return {key:a+'|'+b,ids:Number.isInteger(outer.i)?[outer.i]:sonifyPatternIds(outer)};
+}
