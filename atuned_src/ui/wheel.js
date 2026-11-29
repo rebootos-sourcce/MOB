@@ -1097,7 +1097,10 @@ function pulses(list,r){
   if(p.qx!==undefined)g.quadraticCurveTo(p.qx,p.qy,p.x1,p.y1); else g.lineTo(p.x1,p.y1);
   g.strokeStyle=rgba(mixc(p.c,[255,255,255],.42),p.a*(0.28+0.72*t));
   g.lineWidth=Math.max(1.2,p.w*0.9);
-  g.stroke();}
+  g.stroke();
+  var flash=p.son?sonifyPulse('wire:'+p.son.key):0;
+  if(flash>0){g.setLineDash([]);g.lineDashOffset=0;g.strokeStyle=rgba(mixc(p.c,[255,255,255],.65),p.a*.65*flash);g.lineWidth=Math.max(1.4,p.w*1.6);g.stroke();}
+ }
  g.setLineDash([]); g.lineDashOffset=0; g.restore();}
 /* THE THREAD UNDER A POINT, for the spark a live wire makes when the pointer
    arrives on it (ui/sound.js, the spark row). PUL is the list the frame just
@@ -1591,6 +1594,7 @@ function drawWheel0(r,L){
   if(n.disp>=6.5){g.shadowColor=rgba(c,.9);g.shadowBlur=16;g.fill();g.shadowBlur=0;}
   if(n.disp>=9){g.strokeStyle=rgba(hx('#FF2E1F'),.85);g.lineWidth=1.4;g.stroke();}
   if(S.hover===n||S.pin===n){g.strokeStyle=rgba(gc,1);g.lineWidth=2;g.stroke();}
+  var sf=sonifyPulse('address:'+n.i);if(sf>0){g.strokeStyle=rgba(mixc(c,[255,255,255],.65),.7*sf);g.lineWidth=2+sf;g.stroke();}
   if(fg>0&&carrying)fetGrown(n,a,hw,r0,c,ld,fg,fn,rs);
   /* the target grows with the shape. r0 is where the address now starts. */
   /* THE TARGET IS WHERE IT LANDS, NOT WHERE IT IS MID FLIGHT. A hit box that
@@ -1655,8 +1659,10 @@ function drawWheel0(r,L){
   if(!seg.length)return;
   var am=meanAng(seg.map(n=>n.ang));
   var angs=seg.map(n=>n.ang).sort(function(x,y){return x-y;});
+  var sb=PMBANDS.find(function(p){return p.b===b;}),sf=sb?sonifyPulse('chakra:'+sb.k):0;
   var wd=arcTxt(b,am,seatR,seatFs,mixc(bc(b),ink,.18),.95,600,
    angs[angs.length-1]-angs[0]+TAU/108,halo);
+  if(sf>0){g.beginPath();g.arc(CX,CY,R.shell,angs[0]-TAU/216,angs[angs.length-1]+TAU/216);g.strokeStyle=rgba(mixc(bc(b),[255,255,255],.55),.65*sf);g.lineWidth=2;g.stroke();}
   HIT.push({k:'seat',b:b,cx:CX,cy:CY,
    a0:angs[0]-TAU/216, a1:angs[angs.length-1]+TAU/216,
    r0:R.shell-U*.02, r1:R.shell+U*.02});
