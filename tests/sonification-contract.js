@@ -5,7 +5,9 @@ const read=p=>fs.readFileSync(path.join(__dirname,'..','atuned_src',p),'utf8');
 const nodes=read('engine/data/nodes.js'), figure=read('engine/data/figure.js'), practice=read('engine/data/practice.js');
 const start=nodes.indexOf('const NODES=');
 const end=nodes.indexOf('];',start)+2;
-const code='const PAL={};\n'+nodes.slice(start,end)+'\n'+figure.slice(figure.indexOf('var ANATHEAD='))+'\n'+practice.slice(practice.indexOf('var PMBANDS='))+'\n'+read('engine/sonification.js')+'\n({NODES,FLOWSEAT,releaseRegister,sonifyRegister,sonifyGroup,sonifyLink});';
+const insight=read('engine/insight.js'), leafAt=insight.indexOf('function leaves(o)'), leafEnd=insight.indexOf('/* THE SEAT',leafAt);
+if(leafAt<0||leafEnd<0)throw Error('canonical leaves declaration not found');
+const code='const PAL={};\n'+nodes.slice(start,end)+'\n'+figure.slice(figure.indexOf('var ANATHEAD='))+'\n'+practice.slice(practice.indexOf('var PMBANDS='))+'\n'+insight.slice(leafAt,leafEnd)+'\n'+read('engine/sonification.js')+'\n({NODES,FLOWSEAT,releaseRegister,sonifyRegister,sonifyGroup,sonifyLink,sonifyPatternIds,sonifyPatternKey,sonifyThread});';
 const E=vm.runInNewContext(code);
 function runSonificationContract(E){
  var checks=0,eq=function(a,b,m){checks++;if(JSON.stringify(a)!==JSON.stringify(b))throw Error(m+': '+JSON.stringify(a)+' != '+JSON.stringify(b));};
@@ -34,6 +36,14 @@ function runSonificationContract(E){
   yes(E.sonifyLink('sab:example',[1],mode).key!==E.sonifyLink('sab:other',[1],mode).key,'relationship identity separate');
   eq(E.sonifyLink('',[1],mode),null,'invalid relationship');
   eq(E.sonifyLink('sab:example',[113],mode),null,'invalid endpoint');
+  var a=E.NODES[0],b=E.NODES[1],c=E.NODES[2],p={kind:'sab',nm:'same',parts:[a,b]},q={kind:'sab',nm:'same',parts:[a,c]},parent={kind:'cx',nm:'compound',parts:[p,q]};
+  yes(E.sonifyPatternKey(p)!==E.sonifyPatternKey(q),'same-name patterns with different leaves do not alias');
+  eq(E.sonifyPatternIds(parent),[1,2,3],'canonical leaves deduped');
+  eq(E.sonifyThread(p,parent,.2).ids,[1,2],'compound outer leaves');
+  eq(E.sonifyThread(a,p,0).key,E.sonifyThread(a,p,1).key,'tension does not change semantic identity');
+  eq(E.sonifyLink('wire',[1],mode,0).members,E.sonifyLink('wire',[1],mode,1).members,'tension does not change register');
+  eq(E.sonifyLink('wire',[1],mode,4).tension,1,'tension clamps high');
+  eq(E.sonifyLink('wire',[1],mode,-3).tension,0,'tension clamps low');
   [null,{},[],{kind:'address',id:0},{kind:'address',id:113},{kind:'address',id:'1'},{kind:'address',id:1.5},{kind:'chakra',id:'Brow'},{kind:'nerve',id:1}].forEach(function(t){eq(E.sonifyRegister(t,mode),null,'invalid target');});
   [null,[],[1,113],[1,'2']].forEach(function(ids){eq(E.sonifyGroup(ids,mode),null,'invalid group');});
  });
