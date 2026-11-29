@@ -2987,13 +2987,16 @@ function bmPlaceTip(p){
 const BMSPARK_Z=1.3;
 /* close is a panel's own: the pointer's panel is the one being looked into */
 function bmClose(i){var P=BM.pan[i||0];return !!(P&&P.z0&&P.cam.z>=P.z0*BMSPARK_Z);}
-function bmSpark(i,cable){if(bmClose(i)&&typeof sfx==='function')sfx('spark',false,cable&&sonifyLink(sonifyPatternKey(cable.o),cable.nids,sonifyMode(),cable.T/10));}
+function bmSpark(i,cable){if(BM.mode!=='pain'&&bmClose(i)&&typeof sfx==='function')sfx('spark',false,cable&&sonifyLink(sonifyPatternKey(cable.o),cable.nids,sonifyMode(),cable.T/10));}
 function bmSonReading(pk,seat){
+ if(BM.mode==='pain')return null;
  if(seat)return sonifyRegister({kind:'chakra',id:seat.getAttribute('data-seat')},sonifyMode());
+ if(pk.hub)return null;
  if(!pk.place)return pk.nerve?sonifyNerve(pk.nerve.nm,sonifyMode()):null;
  var ids=pk.place.ids;
  return ids.length===1?sonifyRegister({kind:'address',id:ids[0]},sonifyMode()):sonifyGroup(ids,sonifyMode());
 }
+function bmSonTapAllowed(e){return BM.mode!=='pain'&&!!e&&e.isTrusted===true&&(e.pointerType==='touch'||e.pointerType==='pen');}
 var BM_SON_AT=null,BM_SON_WIRE=null;
 function bmSonHover(pk,seat){var r=bmSonReading(pk,seat),key=r&&r.key||null,was=BM_SON_AT;BM_SON_AT=key;if(key&&key!==was)sonifyPoint(r);}
 /* ---------- pressing, pointing, painting ---------- */
@@ -3047,13 +3050,13 @@ function bmWire(){
  sv.addEventListener('pointerleave',function(){
   BM.hoverReg=null;BM.hoverCell=null;BM.hoverPlace=null;BM.hoverMask=null;BM.hoverMaskSab=null;BM.hoverHub=null;if(BM.hoverFrom!=='rail')BM.hoverSab=null;
   BM_SON_AT=null;BM_SON_WIRE=null;BM.tipKey='';bmTip(null);BM.dirty=true;});
- sv.addEventListener('pointercancel',function(){BM.drag=null;});
+ sv.addEventListener('pointercancel',function(){BM.drag=null;BM_SON_AT=null;BM_SON_WIRE=null;});
  sv.addEventListener('pointerup',function(e){
   var D=BM.drag;BM.drag=null;if(!D)return;
   var p=at(e);
   if(D.paint){if(D.lastReg)bmOpenReg(D.lastReg,false);return;}
   if(D.moved)return;
-  if(D.seat){var k=D.seat.getAttribute('data-seat');if(e.pointerType!=='mouse')sonifyPoint(bmSonReading({},D.seat));PMPICK=(PMPICK===k)?null:k;pmAnswer(PMPICK);return;}
+  if(D.seat){var k=D.seat.getAttribute('data-seat');if(bmSonTapAllowed(e))sonifyPoint(bmSonReading({},D.seat));PMPICK=(PMPICK===k)?null:k;pmAnswer(PMPICK);return;}
   var pk=bmPick(p[0],p[1]);
   /* A HUB OPENS ITS PATTERN, and holds it, so its connections light: "if I
      click on one of the lists it shows me the connections in my map". The
@@ -3063,7 +3066,7 @@ function bmWire(){
    PMPICK=(hk&&hk.kind===ho.kind&&hk.nm===ho.nm)?null:ho;S.pin=PMPICK;BM.traceT0=performance.now();pmAnswer(PMPICK);return;}
   if(pk.sab&&!pk.place){var o=pk.sab.o, same=(bmHoldNm()===o.nm);
    /* a finger has no hover, so its tap on a line is its arrival on it */
-   if(e.pointerType!=='mouse')bmSpark(pk.pi,pk.sab);
+   if(bmSonTapAllowed(e))bmSpark(pk.pi,pk.sab);
    PMPICK=same?null:o;S.pin=PMPICK;BM.traceT0=performance.now();pmAnswer(PMPICK);return;}
   /* A MASK OPENS ITS DRILL, the fix DY made on the Field carried to where
      the masks went: "I click on Ideological, I get nothing." pmAnswer sends
@@ -3072,7 +3075,7 @@ function bmWire(){
   if(D.mask&&!pk.place){var nm=D.mask.getAttribute('data-bmmask'),
     mo=((BM.r&&BM.r.maskRing)||[]).filter(function(x){return x.nm===nm;})[0];
    PMPICK=(!mo||bmHoldMask()===nm)?null:mo;S.pin=null;BM.dirty=true;pmAnswer(PMPICK);return;}
-  if(e.isTrusted!==false&&e.pointerType!=='mouse'&&(pk.place||pk.nerve))sonifyPoint(bmSonReading(pk,null));
+  if(bmSonTapAllowed(e)&&(pk.place||pk.nerve))sonifyPoint(bmSonReading(pk,null));
   if(pk.reg)bmOpenReg(pk.reg,true);});
  sv.addEventListener('dblclick',function(e){var p=at(e),pk=bmPick(p[0],p[1]);if(pk.reg)bmZoomReg(pk.reg);});
  /* THE WHEEL STOPS AT THE FRAME, AND LANDS ON IT. KV in TASKS.md, his words:
