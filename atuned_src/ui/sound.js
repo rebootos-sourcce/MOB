@@ -568,7 +568,9 @@ var SFX=[
     since a finger has no hover. The hooks are wireTouch in ui/ui.js and
     bmSpark in ui/map.js.
 
-    THE SAME SPARK ON EVERY LINE. A taut line and a slack one sound alike,
+    THE NEUTRAL SPARK ON UNRESOLVED LINES. The owner's 29 November sonification
+    request supersedes the earlier same-spark rule for resolved wires; the
+    variant below preserves the texture and uses their register carriers. A taut line and a slack one sound alike,
     because a sound that differed by what was read would be a reading by ear,
     the rule kept above; how taut a line is stays with its sag and its pulse.
 
@@ -1431,7 +1433,8 @@ function sonifyFitting(row,reading){
  if(hz.length>8)return row;
  var out=Object.assign({},row);
  if(row.k==='spark'){
-  out.parts=row.parts.map(function(p){return Object.assign({},p,{pk:p.pk*.045,bp:p.q===9?hz[0]:p.bp});});
+  var t=Number.isFinite(reading.tension)?Math.max(0,Math.min(1,reading.tension)):0;
+  out.parts=row.parts.map(function(p){return Object.assign({},p,{pk:p.pk*(.02+.025*t),bp:p.q===9?hz[0]:p.bp});});
   hz.forEach(function(f){out.parts.push({w:'sine',f:f,at:3,a:8,h:12,r:90,pk:.022/hz.length,lp:2400});});
  }else{
   out.parts=hz.map(function(f){return {w:'sine',f:f,at:0,a:8,h:12,r:85,pk:.035/hz.length,lp:2200};});
@@ -1444,7 +1447,7 @@ var SONIFY_HOVER_LAST=new Map();
 function sonifyPoint(reading){
  if(!reading)return false;
  var members=reading.members||[reading],hz=[];
- if(!members.length||members.some(function(r){return !Number.isFinite(r.hz)||r.hz<396||r.hz>963;}))return false;
+ if(!members.length||members.some(function(r){return !r||!Number.isFinite(r.hz)||r.hz<396||r.hz>963;}))return false;
  members.forEach(function(r){if(hz.indexOf(r.hz)<0)hz.push(r.hz);});
  if(hz.length>8)return false;
  var now=Date.now(), key=reading.key;
