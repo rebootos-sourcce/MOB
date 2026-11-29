@@ -74,7 +74,7 @@ function sonifyAddressKey(ids){
  return a.length===1?'address:'+a[0]:'addresses:'+a.join(',');
 }
 
-/* Explicit presentation crosswalk: ANAT row owns the address IDs and
+/* Explicit presentation mapping: ANAT row owns the address IDs and
    releaseRegister owns their frequencies. Broad or ambiguous artwork
    titles stay unassigned. No biological frequency is inferred. */
 var SONIFY_NERVE_ROWS={
