@@ -295,6 +295,19 @@ The registry was checked against every one of these. It is silent on D1 to D4, D
 **D16. The archetype to domain rows and the cultural figures.** Both are the app's alone, both aim at targets that are no domain, and the registry says of the figures that "the meaning of the mapping is not yet established".
 - **Recommendation: hold both out.** Ask only if he wants archetypes or figures tied to domains at all. `MASTERS` already carries the book's own placing of the masters.
 
+## Closed, 29 November
+
+The owner confirmed that every recommendation written above ships as the team's pick. Each was checked against the code as it stands on `main` at `c393e8f1` first, and the engine gate's group CM now holds each one where it lands.
+
+- **D1, kept.** `NODES` still numbers 109 Sol Star, 110 Stellar Gateway, 111 Earth Star, 112 Gaia Gateway, and the four `CODE_ALIAS` rows translate canon.json's numbers. Nothing changed. PARAM SHIVA against Gaia Gateway stays a `CODE_UNMAPPED` row.
+- **D2, kept.** `REROUTE` bridges Joy to Apathy, Resentment to Anger and Sadness to Sad, and `CHILD` is the frozen nine. Nothing changed. The report now reads 45 addresses, not 46, since address 8 was named and given its fetter on 29 November.
+- **D3, kept.** `SAB33` is unchanged; the report still reads 17 the same, 4 by spelling, 12 by a number or a charge.
+- **D4, joined.** `CODE_PARTS` in `engine/data/codes.js` says which saboteurs make each of canon.json's 23 complexes and which complexes make each of its 9 hyper-complexes, as codes, read off canon.json by the row it files each record at. `structPartsOf(x)` and `structsFiring(sabs)` in `engine/codes.js` read it, with the families each structure spans read off `SAB_LIB`. compute()'s own pairing is untouched and nothing a person sees reads the table: where a reading prints a named structure is the ai-director's.
+- **D5, kept.** `ARCH18` keeps the book's rows and one saboteur and one seat each, and the readers still read it. Nothing changed.
+- **D6, one each.** Outlaw is now a `CODE_ALIAS` row of AR03, the Rebel, and Orphan of AR11, the Everyman; both were `CODE_UNMAPPED` rows. Caretaker was already AR04. `ARCH`'s names and order do not move. `ARCH18` still carries an Orphan row (Worrywart, Root, the book's) and an Everyman row (Pleaser, Heart, the app's), and the readers find the Everyman row by name, so no reading moved. Whether the Everyman's reading should take the Orphan's book row is a reading change, and waits on D15.
+- **D7, one mask, two names.** `MASK_AS` in `engine/data/canon.js` keeps Religious or Moral as the Ideological mask's second name, and `maskNamed(label)` answers with the one `MASKS` row for either name, canon.json's "Religious / Moral Mask" spelling included. `MASKS` keeps its six rows, so `ui.chmask` and every reading read as before.
+- **D9, kept.** `HARM` keeps Accountability at 40 and Responsibility at 43, both measured. Nothing changed here; canon.json and the newsletter are what get corrected.
+
 ## Phase three, proposed
 
 1. Devops brings `main`'s unique work and the newest registry onto the working branch, outside the build, and carries `main`'s last two commits. The look development thread pushes its working branch to this repository. Then there is one base to merge onto.
