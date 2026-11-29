@@ -181,12 +181,12 @@ ok(E.traceEditIds(p,'story').indexOf(STORY_T)>=0&&E.traceEditIds(p,'saboteur').l
   ok(o.st==='Edge removed.'&&o.n===0&&o.nodes===0&&o.empty==='Nothing held.','Remove takes the edge and its ends out: '+o.st);
   s=await stored(); ok(s&&s.edges.length===0&&s.nodes.length===0,'and out of the store');
   /* a worked example writes nothing */
-  o=await pg.evaluate(()=>{ loadP(0); const t=JSON.stringify(CURP&&CURP.trace||null), inList=PROFILES.indexOf(CURP)>=0;
+  o=await pg.evaluate(()=>{ loadP(PEOPLE.findIndex(x=>!x.you)); const t=JSON.stringify(CURP&&CURP.trace||null), inList=PROFILES.indexOf(CURP)>=0;
    GE.from='goal'; GE.edge='requires'; GE.to='behavior'; GE.fid='x'; GE.tid='y'; GE.src='proposed'; geDraw();
    document.getElementById('geadd').click();
    return {inList:inList, st:document.getElementById('status').textContent, same:JSON.stringify(CURP&&CURP.trace||null)===t}; });
-  if(o.inList)ok(true,'loadP(0) loaded a record, so the worked example check does not apply here');
-  else ok(/worked example/.test(o.st)&&o.same,'a worked example writes nothing and says so: '+o.st);
+  ok(!o.inList,'the worked example loaded is not one of the person\'s records');
+  ok(/worked example/.test(o.st)&&o.same,'a worked example writes nothing and says so: '+o.st);
   await pg.keyboard.press('Escape'); await pg.waitForTimeout(100);
   ok(!(await pg.evaluate(()=>geIsOpen())),'Escape shuts it');
   ok(errs.length===0,'no page errors'+(errs.length?': '+errs.join(' | '):''));

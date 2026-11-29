@@ -52,8 +52,11 @@ function geCss(){
  '.ge-l li:last-child{border-bottom:0}',
  '.ge-l code{font-family:var(--num);font-size:12px;word-break:break-all}',
  '.ge-e{color:var(--dim);font-size:13px}',
- '.ge-r summary{cursor:pointer;min-height:var(--tap,44px);display:flex;align-items:center;font-size:12px;font-weight:600;color:var(--dim)}',
- '@media (max-width:720px){.ge-f{grid-template-columns:minmax(0,1fr)}}'].join('\n');
+ '.ge-r summary{cursor:pointer;padding:14px 0;line-height:16px;font-size:12px;font-weight:600;color:var(--dim)}',
+ /* on a phone the column reads as a sentence: from, its id, the edge, to,
+    its id, then the provenance */
+ '@media (max-width:720px){.ge-f{grid-template-columns:minmax(0,1fr)}',
+ ' .ge-f .ge-o1{order:1}.ge-f .ge-o2{order:2}.ge-f .ge-o3{order:3}.ge-f .ge-o4{order:4}.ge-f .ge-o5{order:5}.ge-f .ge-o6{order:6}}'].join('\n');
  document.head.appendChild(st);}
 function geOpt(list,cur){
  return list.map(function(v){return '<option value="'+esc(v)+'"'+(v===cur?' selected':'')+'>'+esc(v)+'</option>';}).join('');}
@@ -70,12 +73,12 @@ function geDraw(){
   +'<div class="ge-b">'
   +'<p class="ge-k">Add an edge</p>'
   +'<div class="ge-f">'
-  +'<label>From<select id="gefrom">'+geOpt(types,GE.from)+'</select></label>'
-  +'<label>Edge<select id="geedge">'+geOpt(TRACE_EDGE_TYPES,GE.edge)+'</select></label>'
-  +'<label>To<select id="geto">'+geOpt(types,GE.to)+'</select></label>'
-  +'<label>From id<input id="gefid" list="gefids" autocomplete="off" value="'+esc(GE.fid)+'"></label>'
-  +'<label>Provenance<select id="gesrc">'+geOpt(TRACE_EDIT_SRC,GE.src)+'</select></label>'
-  +'<label>To id<input id="getid" list="getids" autocomplete="off" value="'+esc(GE.tid)+'"></label>'
+  +'<label class="ge-o1">From<select id="gefrom">'+geOpt(types,GE.from)+'</select></label>'
+  +'<label class="ge-o3">Edge<select id="geedge">'+geOpt(TRACE_EDGE_TYPES,GE.edge)+'</select></label>'
+  +'<label class="ge-o4">To<select id="geto">'+geOpt(types,GE.to)+'</select></label>'
+  +'<label class="ge-o2">From id<input id="gefid" list="gefids" autocomplete="off" value="'+esc(GE.fid)+'"></label>'
+  +'<label class="ge-o6">Provenance<select id="gesrc">'+geOpt(TRACE_EDIT_SRC,GE.src)+'</select></label>'
+  +'<label class="ge-o5">To id<input id="getid" list="getids" autocomplete="off" value="'+esc(GE.tid)+'"></label>'
   +geIds('gefids',GE.from)+geIds('getids',GE.to)
   +'</div>'
   +'<div class="ge-go"><button type="button" class="ge-btn" id="geadd">Add</button></div>'
