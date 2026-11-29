@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v3635 9550d25f 2026-11-29 18:17"><head><meta charset="utf-8">
+<html lang="en" data-build="v3643 168788da 2026-11-29 20:25"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -51950,13 +51950,14 @@ try{window.__at&&window.__at('ui/component.js');}catch(e){}
 
    Nothing loops. An oscillator runs until it is stopped, so there is no loop
    point and no seam to click. */
-var BED=null,BED_TAIL=null;
+var BED=null,BED_TAIL=null,BED_RETIRING=[];
 /* Retire the preceding fade before a new bed starts. Ordinary stops retain
    their full fade; rapid off/on cannot stack two full-level beds. */
 function bedRetire(ac,t){
  var tail=BED_TAIL;BED_TAIL=null;
  if(!tail||tail.b.ac!==ac||tail.end<=t)return t;
  var b=tail.b,g=b.go.gain,end=Math.min(tail.end,t+0.06);
+ BED_RETIRING.push(b);
  if(typeof g.cancelAndHoldAtTime==='function')g.cancelAndHoldAtTime(t);
  else {var v=g.value;g.cancelScheduledValues(t);g.setValueAtTime(v,t);}
  g.linearRampToValueAtTime(0,end);
@@ -52018,7 +52019,8 @@ function bedOff(s,at){
  var end=t+d+0.1;
  b.l.stop(end);b.r.stop(end);
  BED_TAIL={b:b,end:end};
- b.r.onended=function(){if(BED_TAIL&&BED_TAIL.b===b)BED_TAIL=null;try{b.go.disconnect();}catch(e){}};}
+ b.r.onended=function(){if(BED_TAIL&&BED_TAIL.b===b)BED_TAIL=null;
+  BED_RETIRING=BED_RETIRING.filter(function(x){return x!==b;});try{b.go.disconnect();}catch(e){}};}
 
 /* THE LEVEL AND THE TWO BEATS, and none of the three is a new number.
 
@@ -52076,7 +52078,11 @@ function bedFollow(carrier,beat,fadeS,glideS){
  clearTimeout(BED_NAP);
  bedOn(ac,ac.destination,carrier,beat,BED_GAIN,fadeS);
  return true;}
-function bedVolume(v){if(BED&&BED.userGain){var t=BED.ac.currentTime;BED.userGain.gain.setTargetAtTime(Math.max(0,Math.min(1,v)),t,0.03);}}
+/* Volume belongs to every still sounding bed, including a paused fade and
+   the short retirement after a rapid restart. A mute must reach them all. */
+function bedVolume(v){
+ var beds=BED_RETIRING.slice();if(BED_TAIL)beds.push(BED_TAIL.b);if(BED)beds.push(BED);
+ beds.forEach(function(b){if(b.userGain)b.userGain.gain.setTargetAtTime(Math.max(0,Math.min(1,v)),b.ac.currentTime,0.03);});}
 function bedStop(s){
  if(!BED)return;
  var d=s||BED_OUT; bedOff(d);
@@ -85877,8 +85883,9 @@ function relClose(){relHvStop();relHush();relTicker(false);RUN.open=false;RUN.ph
 /* ============================================================
    THE SEAT TONE FOLLOWS THE CARD.
 
-   The pitch is the seat of the address the card is on, its own
-   Solfeggio number, chosen by the address and never by a picker.
+   The pitch follows the address through the selected Linear or Harmonic
+   register, bounded by the reference anchors. An unmeasured address falls
+   back to its own seat.
    The slow pulse under it is the half: theta while the address is
    released, alpha while its opposite installs, which are the two
    bands the book gives those two moments. ui/sound.js makes the
@@ -85898,8 +85905,8 @@ function relToneOn(){
    RUN.speed, about two seconds, and the shortest head the script can speak,
    one gate at the fastest pace, is longer than that, so the pitch has arrived
    before the next line appears and a target never lands on a glide still in
-   flight. The bed restarts a glide from its last target, which is why that
-   margin matters. The fade in takes what is left of the opening, all of it
+   flight. If a control retargets mid-glide, the bed starts at the actual
+   scheduled frequency, not the last target. The fade in takes what is left of the opening, all of it
    from Begin, and arrives with the first address; started once the run is
    under way, by Resume or by the switch, it takes one line. The fade out
    keeps the research's four seconds, because nothing after it can disagree. */
@@ -85941,13 +85948,11 @@ function relToneRow(n){
  return accTog('Binaural tone','reltone',relToneOn(),hz?hz+' Hz':'',hz?seatCol(n.b):'');}
 /* the voice's own switch. Its note is the standing privacy line cut to its
    facts, said before the voice says a word: who says it and what they are
-   given. ElevenLabs is a company name, so the note says what it is in the same
-   place (round PO). The Atüned server passes the line on and keeps a count of
-   characters, never the line.
+   given. The Atüned server uses OpenAI for narration on this branch.
 
    IT SAID "AND NOTHING ABOUT YOU", and that was false. A line is a pattern
    the person's own story put in this run, "that I am completely alone and
-   nothing is holding me", sent to ElevenLabs whole, so the note says what a
+   nothing is holding me", sent for synthesis whole, so the note says what a
    line carries instead of denying it. In a browser that cannot play audio the
    same row says why nothing will be heard, since a switch that is on and
    silent with no word is the failure this row exists to prevent. */
@@ -119079,5 +119084,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="008676666"></div>
+<div id="eof" hidden data-len="008676966"></div>
 </body></html>
