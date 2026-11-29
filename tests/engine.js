@@ -6640,6 +6640,33 @@ g('40 · the seat tone is the seat\'s own, and it is off until turned on');
  const valid=rows.every(({n,l,h})=>/^Field/.test(n.b)?l.hz===null&&h.hz===null:
   [l.hz,h.hz].every(hz=>Number.isFinite(hz)&&hz>=396&&hz<=963));
  const different=rows.filter(({l,h})=>l.hz!==h.hz).length;
+
+ /* Register contract: provenance is part of the result, not merely a label.
+    Keep the two models separate and never guess a missing anatomical point. */
+ const sources=/^(head-coordinate|spine-coordinate|chart-coordinate)(-clamped)?$/;
+ const anchors=E.PMBANDS.map(b=>({y:b.yp,hz:E.seatHz(b.b)})).sort((a,b)=>a.y-b.y);
+ const low=Math.min(...anchors.map(a=>a.hz)),high=Math.max(...anchors.map(a=>a.hz));
+ ok(anchors.length===7&&anchors.every((a,i)=>Number.isFinite(a.y)&&Number.isFinite(a.hz)&&
+  (i===0||(a.y>anchors[i-1].y&&a.hz<anchors[i-1].hz))),
+  'acoustic register has seven strictly ordered reference anchors');
+ ok(rows.every(({n,l,h})=>l.source===h.source&&(/^Field/.test(n.b)?
+  l.source==='field-unassigned':l.source==='seat-fallback'||sources.test(l.source))),
+  'both models agree on coordinate, fallback or field provenance');
+ ok(rows.filter(({l})=>l.source==='seat-fallback').every(({n,l,h})=>
+  l.hz===E.seatHz(n.b)&&h.hz===l.hz),'unmeasured addresses retain their canonical seat frequency');
+ ok(rows.filter(({l})=>l.source.endsWith('-clamped')).every(({l,h})=>
+  (l.hz===low||l.hz===high)&&l.hz===h.hz),'clamped coordinates resolve to identical boundary anchors');
+ ok(rows.filter(({n})=>/^Field/.test(n.b)).length===4&&
+  rows.filter(({n})=>/^Field/.test(n.b)).every(({l,h})=>l.hz===null&&h.hz===null),
+  'four field anchors have no acoustic carrier');
+ ok(rows.every(({l,h})=>l.hz===null||h.hz<=l.hz+.000001),
+  'geometric interpolation never exceeds the linear interpolation between positive anchors');
+ ok([null,{}, {i:0},{i:113},{i:1.5},{i:'1'}].every(n=>register(n,'linear')===null)&&
+  [null,'unknown','LINEAR'].every(mode=>register(NODES[0],mode)===null),
+  'invalid address IDs and unknown register modes fail closed');
+ ok(rows.every(({n,l,h})=>JSON.stringify(l)===JSON.stringify(register(n,'linear'))&&
+  JSON.stringify(h)===JSON.stringify(register(n,'harmonic'))),
+  'register results are deterministic for the canonical address and mode');
  const legacy=JSON.parse(JSON.stringify(bp));delete legacy.ui.audioV2;legacy.ui.voice=true;
  const migrated=validateProfile(legacy);
  ok(back.ok&&back.profile.ui.quiet===false&&back.profile.ui.model===false&&valid&&different>0&&
