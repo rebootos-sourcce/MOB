@@ -2973,7 +2973,7 @@ function bmPlaceTip(p){
 const BMSPARK_Z=1.3;
 /* close is a panel's own: the pointer's panel is the one being looked into */
 function bmClose(i){var P=BM.pan[i||0];return !!(P&&P.z0&&P.cam.z>=P.z0*BMSPARK_Z);}
-function bmSpark(i,cable){if(bmClose(i)&&typeof sfx==='function')sfx('spark',false,cable&&sonifyLink(sonifyPatternKey(cable.o),cable.nids,sonifyMode()));}
+function bmSpark(i,cable){if(bmClose(i)&&typeof sfx==='function')sfx('spark',false,cable&&sonifyLink(sonifyPatternKey(cable.o),cable.nids,sonifyMode(),cable.T/10));}
 function bmSonReading(pk,seat){
  if(seat)return sonifyRegister({kind:'chakra',id:seat.getAttribute('data-seat')},sonifyMode());
  return pk.place?sonifyGroup(pk.place.ids,sonifyMode()):null;
