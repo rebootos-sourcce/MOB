@@ -1909,8 +1909,9 @@ function relClose(){relHvStop();relHush();relTicker(false);RUN.open=false;RUN.ph
 /* ============================================================
    THE SEAT TONE FOLLOWS THE CARD.
 
-   The pitch is the seat of the address the card is on, its own
-   Solfeggio number, chosen by the address and never by a picker.
+   The pitch follows the address through the selected Linear or Harmonic
+   register, bounded by the reference anchors. An unmeasured address falls
+   back to its own seat.
    The slow pulse under it is the half: theta while the address is
    released, alpha while its opposite installs, which are the two
    bands the book gives those two moments. ui/sound.js makes the
@@ -1930,8 +1931,8 @@ function relToneOn(){
    RUN.speed, about two seconds, and the shortest head the script can speak,
    one gate at the fastest pace, is longer than that, so the pitch has arrived
    before the next line appears and a target never lands on a glide still in
-   flight. The bed restarts a glide from its last target, which is why that
-   margin matters. The fade in takes what is left of the opening, all of it
+   flight. If a control retargets mid-glide, the bed starts at the actual
+   scheduled frequency, not the last target. The fade in takes what is left of the opening, all of it
    from Begin, and arrives with the first address; started once the run is
    under way, by Resume or by the switch, it takes one line. The fade out
    keeps the research's four seconds, because nothing after it can disagree. */
@@ -1973,13 +1974,11 @@ function relToneRow(n){
  return accTog('Binaural tone','reltone',relToneOn(),hz?hz+' Hz':'',hz?seatCol(n.b):'');}
 /* the voice's own switch. Its note is the standing privacy line cut to its
    facts, said before the voice says a word: who says it and what they are
-   given. ElevenLabs is a company name, so the note says what it is in the same
-   place (round PO). The Atüned server passes the line on and keeps a count of
-   characters, never the line.
+   given. The Atüned server uses OpenAI for narration on this branch.
 
    IT SAID "AND NOTHING ABOUT YOU", and that was false. A line is a pattern
    the person's own story put in this run, "that I am completely alone and
-   nothing is holding me", sent to ElevenLabs whole, so the note says what a
+   nothing is holding me", sent for synthesis whole, so the note says what a
    line carries instead of denying it. In a browser that cannot play audio the
    same row says why nothing will be heard, since a switch that is on and
    silent with no word is the failure this row exists to prevent. */

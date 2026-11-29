@@ -52,13 +52,14 @@
 
    Nothing loops. An oscillator runs until it is stopped, so there is no loop
    point and no seam to click. */
-var BED=null,BED_TAIL=null;
+var BED=null,BED_TAIL=null,BED_RETIRING=[];
 /* Retire the preceding fade before a new bed starts. Ordinary stops retain
    their full fade; rapid off/on cannot stack two full-level beds. */
 function bedRetire(ac,t){
  var tail=BED_TAIL;BED_TAIL=null;
  if(!tail||tail.b.ac!==ac||tail.end<=t)return t;
  var b=tail.b,g=b.go.gain,end=Math.min(tail.end,t+0.06);
+ BED_RETIRING.push(b);
  if(typeof g.cancelAndHoldAtTime==='function')g.cancelAndHoldAtTime(t);
  else {var v=g.value;g.cancelScheduledValues(t);g.setValueAtTime(v,t);}
  g.linearRampToValueAtTime(0,end);
@@ -120,7 +121,8 @@ function bedOff(s,at){
  var end=t+d+0.1;
  b.l.stop(end);b.r.stop(end);
  BED_TAIL={b:b,end:end};
- b.r.onended=function(){if(BED_TAIL&&BED_TAIL.b===b)BED_TAIL=null;try{b.go.disconnect();}catch(e){}};}
+ b.r.onended=function(){if(BED_TAIL&&BED_TAIL.b===b)BED_TAIL=null;
+  BED_RETIRING=BED_RETIRING.filter(function(x){return x!==b;});try{b.go.disconnect();}catch(e){}};}
 
 /* THE LEVEL AND THE TWO BEATS, and none of the three is a new number.
 
@@ -178,7 +180,11 @@ function bedFollow(carrier,beat,fadeS,glideS){
  clearTimeout(BED_NAP);
  bedOn(ac,ac.destination,carrier,beat,BED_GAIN,fadeS);
  return true;}
-function bedVolume(v){if(BED&&BED.userGain){var t=BED.ac.currentTime;BED.userGain.gain.setTargetAtTime(Math.max(0,Math.min(1,v)),t,0.03);}}
+/* Volume belongs to every still sounding bed, including a paused fade and
+   the short retirement after a rapid restart. A mute must reach them all. */
+function bedVolume(v){
+ var beds=BED_RETIRING.slice();if(BED_TAIL)beds.push(BED_TAIL.b);if(BED)beds.push(BED);
+ beds.forEach(function(b){if(b.userGain)b.userGain.gain.setTargetAtTime(Math.max(0,Math.min(1,v)),b.ac.currentTime,0.03);});}
 function bedStop(s){
  if(!BED)return;
  var d=s||BED_OUT; bedOff(d);

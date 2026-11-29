@@ -115,6 +115,47 @@ const CHROME=process.env.CHROME||chromium.executablePath();
   if(success)pass++;else fail++;
   await page.close();
  }
+
+ // A pause or tone-off starts a fade, but the volume slider is still live.
+ // Measure that old bed, then two rapid retirements, with no provider calls.
+ {
+  const page=await browser.newPage({viewport:{width:390,height:960}});
+  await page.goto(SRC,{waitUntil:'load'});
+  await page.waitForFunction(()=>document.body.classList.contains('booted'),null,{timeout:15000});
+  const result=await page.evaluate(async()=>{
+   loadP(0);CURP.ui.toneVolume=1;
+   const sr=48000;
+   const peak=(v,s,e)=>{let p=0;for(let i=Math.ceil(s*sr);i<Math.floor(e*sr);i++)p=Math.max(p,Math.abs(v[i]));return p;};
+   const run=async(rapid)=>{
+    const ac=new OfflineAudioContext(2,sr*3,sr);
+    bedOn(ac,ac.destination,seatHz('Root'),BED_THETA,BED_GAIN,.05);
+    let retiredAtMute=0;
+    const changes=rapid?[
+     [.30,()=>{bedOff(4);bedOn(ac,ac.destination,seatHz('Sacral'),BED_THETA,BED_GAIN,.05);}],
+     [.32,()=>{bedOff(4);bedOn(ac,ac.destination,seatHz('Solar'),BED_THETA,BED_GAIN,.05);}],
+     [.33,()=>{bedVolume(0);retiredAtMute=typeof BED_RETIRING==='undefined'?0:BED_RETIRING.length;}],
+     [.80,()=>bedOff(.2)]
+    ]:[[.30,()=>bedOff(4)],[.50,()=>bedVolume(0)]];
+    const pending=changes.map(([t,fn])=>ac.suspend(t).then(()=>{fn();return ac.resume();}));
+    const out=await ac.startRendering();await Promise.all(pending);
+    const v=[out.getChannelData(0),out.getChannelData(1)];
+    const r={before:v.map(x=>peak(x,.15,.25)),after:v.map(x=>peak(x,1,1.2)),
+     retiredAtMute,remaining:typeof BED_RETIRING==='undefined'?-1:BED_RETIRING.length};
+    BED=null;BED_TAIL=null;
+    if(typeof BED_RETIRING!=='undefined')BED_RETIRING=[];
+    return r;
+   };
+   try{return {ordinary:await run(false),rapid:await run(true),gain:BED_GAIN};}
+   finally{BED=null;BED_TAIL=null;if(typeof BED_RETIRING!=='undefined')BED_RETIRING=[];}
+  });
+  const success=result.ordinary.before.every(v=>Math.abs(v-result.gain)<.0002)&&
+   result.ordinary.after.every(v=>v<.00001)&&result.rapid.after.every(v=>v<.00001)&&
+   result.rapid.retiredAtMute===2&&result.rapid.remaining===0;
+  console.log((success?'ok':'FAIL')+' acoustic fade-tail volume and retiring-bed cleanup '+JSON.stringify(result));
+  if(success)pass++;else fail++;
+  await page.close();
+ }
+
  // A future glide must not change the preceding beat. Retarget the glide
  // while it is sounding, and measure both ears before and after that press.
  {
