@@ -1,5 +1,5 @@
 name: Sonification draft regeneration
-# Round 09: rebuild Compass presentation and measure grouped carriers; normal PR CI remains required.
+# Round 10: regenerate Body silence hardening and run isolated Node gates; normal PR CI remains required.
 on:
   push:
     branches:
@@ -33,6 +33,7 @@ jobs:
         run: |
           set -euo pipefail
           node tests/sonification-contract.js
+          node tests/sonification-interaction.js
           python3 funnel/legal/render.py
           ./atuned_src/BUILD-engine.sh
           ./atuned_src/BUILD.sh
