@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v3645 d2737e3c 2026-11-29 20:28"><head><meta charset="utf-8">
+<html lang="en" data-build="v3678 6cb27b5a 2026-11-29 21:30"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -47707,6 +47707,68 @@ function ladderPlaces(w){
  return out;}
 
 try{window.__at&&window.__at('engine/registers.js');}catch(e){}
+/* Unified sonification: read-only adapter over the existing release register.
+   Address identity is numeric; chakra identity is FLOWSEAT.k. No surface,
+   screen coordinate, charge, or animation state can change the pitch.
+   A missing carrier stays explicit. The resolver does not render or play.
+   Staged independently of the active sound acceptance branch. */
+function sonifyRegister(target,mode){
+ if(mode!=='linear'&&mode!=='harmonic')return null;
+ if(!target||typeof target!=='object'||Array.isArray(target))return null;
+ var id=target.id, row, r;
+ if(target.kind==='address'){
+  if(!Number.isInteger(id))return null;
+  row=NODES.find(function(n){return n.i===id;});
+  if(!row)return null;
+  r=releaseRegister(row,mode);
+  if(!r)return null;
+  return {key:'address:'+id,kind:'address',id:id,mode:mode,hz:r.hz,source:r.source};
+ }
+ if(target.kind==='chakra'){
+  if(typeof id!=='string')return null;
+  row=FLOWSEAT.find(function(s){return s.k===id;});
+  if(!row)return null;
+  return {key:'chakra:'+id,kind:'chakra',id:id,mode:mode,hz:row.hz,source:'seat-anchor'};
+ }
+ return null;
+}
+/* A grouped visual mark may represent several addresses. Preserve them all
+   in canonical ID order; no arbitrary winner, average or simultaneous
+   playback is implied. Any invalid member invalidates the group. */
+function sonifyGroup(ids,mode){
+ if(!Array.isArray(ids)||!ids.length||ids.some(function(id){return !Number.isInteger(id);}))return null;
+ var unique=Array.from(new Set(ids)).sort(function(a,b){return a-b;});
+ var rows=unique.map(function(id){return sonifyRegister({kind:'address',id:id},mode);});
+ if(rows.some(function(r){return !r;}))return null;
+ return {key:'addresses:'+unique.join(','),mode:mode,members:rows};
+}
+
+/* Semantic relationship identity is supplied by the existing renderer or
+   graph, never inferred from screen coordinates. A link is not a new edge. */
+function sonifyLink(key,ids,mode,tension){
+ if(typeof key!=='string'||!key.trim())return null;
+ var g=sonifyGroup(ids,mode);
+ return g?{key:'link:'+key+':'+g.key,mode:mode,members:g.members,tension:Number.isFinite(tension)?Math.max(0,Math.min(1,tension)):0}:null;
+}
+
+/* A compound is identified by its typed name and its actual leaves.
+   A display name alone is not unique (see rings.js). */
+function sonifyPatternIds(o){
+ if(!o)return [];
+ var ids=leaves(o).map(function(n){return n&&n.i;}).filter(function(i){return Number.isInteger(i);});
+ return Array.from(new Set(ids)).sort(function(a,b){return a-b;});
+}
+function sonifyPatternKey(o){
+ return o&&o.kind&&typeof o.nm==='string'?o.kind+':'+o.nm+':'+sonifyPatternIds(o).join(','):null;
+}
+function sonifyThread(outer,inner,tension){
+ var a=Number.isInteger(outer&&outer.i)?'address:'+outer.i:sonifyPatternKey(outer);
+ var b=sonifyPatternKey(inner);
+ if(!a||!b)return null;
+ return {key:a+'|'+b,ids:Number.isInteger(outer.i)?[outer.i]:sonifyPatternIds(outer),tension:Number.isFinite(tension)?Math.max(0,Math.min(1,tension)):0};
+}
+
+try{window.__at&&window.__at('engine/sonification.js');}catch(e){}
 
 /* ============================================================
    The engine is DOM free. In a browser these are globals on the
@@ -47826,7 +47888,7 @@ if(typeof module!=='undefined'&&module.exports){
                   SABAUTH:SABAUTH, ARCH18:ARCH18, CHILD:CHILD, CHILD_VAL:CHILD_VAL, CHARGES:CHARGES,
                   DOMAINS:DOMAINS, ARCH:ARCH, ARCH_CREDIT:ARCH_CREDIT, SI:SI, SINAMES:SINAMES, MASKS:MASKS, MASKS_READ:MASKS_READ,
                   BANDS:BANDS, PAL:PAL, ROOTD:ROOTD, ROOTCOL:ROOTCOL, AFFIN:AFFIN,
-                  PRACTICE:PRACTICE, EXPR:EXPR, PMBANDS:PMBANDS, FLOWSEAT:FLOWSEAT, seatHz:seatHz, releaseRegister:releaseRegister,
+                  PRACTICE:PRACTICE, EXPR:EXPR, PMBANDS:PMBANDS, FLOWSEAT:FLOWSEAT, seatHz:seatHz, releaseRegister:releaseRegister, sonifyRegister:sonifyRegister, sonifyGroup:sonifyGroup, sonifyLink:sonifyLink, sonifyPatternIds:sonifyPatternIds, sonifyPatternKey:sonifyPatternKey, sonifyThread:sonifyThread,
                   TEACHER_PRACTICE:TEACHER_PRACTICE, BECOMING:BECOMING, becomingOf:becomingOf, becomingSteps:becomingSteps,
                   TEACHER_RECIPES:TEACHER_RECIPES, RECIPE_STEPS:RECIPE_STEPS, recipeOf:recipeOf,
                   recipeRitual:recipeRitual, recipeSteps:recipeSteps,
@@ -52466,9 +52528,10 @@ var SFX=[
     since a finger has no hover. The hooks are wireTouch in ui/ui.js and
     bmSpark in ui/map.js.
 
-    THE SAME SPARK ON EVERY LINE. A taut line and a slack one sound alike,
-    because a sound that differed by what was read would be a reading by ear,
-    the rule kept above; how taut a line is stays with its sag and its pulse.
+    THE NEUTRAL SPARK ON UNRESOLVED LINES. The owner's 29 November sonification
+    request supersedes the earlier same-spark rule for resolved wires; the
+    variant below preserves the texture and uses their register carriers. The neutral row remains fixed; the
+    registered variant modulates electrical texture within its gain cap.
 
     GAP 600, so it can never use up the burst. SFX_BURST is three a second
     for everything, and a pointer swept across the web arrives on a new line
@@ -52675,13 +52738,14 @@ try{ ['pointerdown','keydown','click','touchend'].forEach(function(t){addEventLi
    An unknown name is said once in the console and never throws, so a typo at
    a hook point is found by whoever reads the console and costs a person
    nothing. */
-function sfx(name,room){
+function sfx(name,room,reading){
  var x=SFX_BY[name];
  if(!x){
   if(!SFX_TOLD[name]){ SFX_TOLD[name]=1; try{ console.warn('sfx: there is no sound named '+name); }catch(e){} }
   return false;}
  if(sfxWhy(room))return false;
  if(x.earn&&sfxMarkNew())x=SFX_BY.mark;
+ if(reading&&(name==='spark'||name==='field'))x=sonifyFitting(x,reading);
  var now=Date.now();
  if(now-(SFX_LAST[x.k]||-1e9)<x.gap)return false;
  SFX_RECENT=SFX_RECENT.filter(function(t){return now-t<1000;});
@@ -52938,6 +53002,10 @@ function atmRow(k,o){
  o=o||{};
  var x=ATM_BY[k]; if(!x)return null;
  var hz=atmHz(o.seat||x.seat||ATM_NOSEAT)*(x.oct||1), db=ATM_DB[k], amp=atmLin(db)*ATM_MASTER;
+ if(k==='hover'&&Array.isArray(o.registers)&&o.registers.length&&o.registers.length<=8&&o.registers.every(function(f){return Number.isFinite(f)&&f>=396&&f<=963;})){
+  var a=o.registers;
+  return {k:k,max:120,gap:x.gap,hz:a[0],registers:a.slice(),db:db,parts:a.map(function(f){return {w:'sine',f:f,at:0,a:8,h:10,r:70,pk:amp*.87/a.length,lp:2400};})};
+ }
  return {k:k, max:x.max, gap:x.gap, hz:hz, db:db,
   parts:x.parts.map(function(p){
    var q={}, n; for(n in p)q[n]=p[n];
@@ -52969,7 +53037,7 @@ function atmPlay(k,o,soft){
  var ac=sfxCtx(); if(!ac)return false;
  try{
   var row=atmRow(k,o), end=sfxRender(ac,ac.destination,row,ac.currentTime+0.005);
-  ATM_LAST[k]=now; ATM_AT=now; ATM_PLAYED++; ATM_ROW={k:k,hz:row.hz,db:row.db};
+  ATM_LAST[k]=now; ATM_AT=now; ATM_PLAYED++; ATM_ROW={k:k,hz:row.hz,db:row.db,registers:row.registers||null};
   if(soft)ATM_HOV.push(now); else{ ATM_RECENT.push(now); if(ATM_PEND)ATM_PEND.drop=true; }
   sfxNapLater(Math.max(0,(end-ac.currentTime))*1000+20000);
   return k;
@@ -53312,6 +53380,41 @@ function speakStudio(text,rate,style,onend,onfail){
   clearTimeout(wait); lose(0);
  });
  return true;}
+
+/* SONIFICATION variants share the existing renderer, context, switches and
+   rate limits. Preserve the electrical tick; add at most eight distinct
+   carriers, with the original neutral fitting for unresolved groups. */
+function sonifyMode(){return typeof relRegisterMode==='function'?relRegisterMode():'linear';}
+function sonifyFitting(row,reading){
+ var members=reading.members||[reading], hz=[];
+ if(!members.length||members.some(function(r){return !r||!Number.isFinite(r.hz)||r.hz<396||r.hz>963;}))return row;
+ members.forEach(function(r){if(hz.indexOf(r.hz)<0)hz.push(r.hz);});
+ if(hz.length>8)return row;
+ var out=Object.assign({},row);
+ if(row.k==='spark'){
+  var t=Number.isFinite(reading.tension)?Math.max(0,Math.min(1,reading.tension)):0;
+  out.parts=row.parts.map(function(p){return Object.assign({},p,{pk:p.pk*(.02+.025*t),bp:p.q===9?hz[0]:p.bp});});
+  hz.forEach(function(f){out.parts.push({w:'sine',f:f,at:3,a:8,h:12,r:90,pk:.022/hz.length,lp:2400});});
+ }else{
+  out.parts=hz.map(function(f){return {w:'sine',f:f,at:0,a:8,h:12,r:85,pk:.035/hz.length,lp:2200};});
+ }
+ return out;
+}
+/* A point arrival uses the existing atmospheric hover budget. Unassigned
+   or groups over eight distinct carriers remain silent rather than invent a pitch. */
+var SONIFY_HOVER_LAST=new Map();
+function sonifyPoint(reading){
+ if(!reading)return false;
+ var members=reading.members||[reading],hz=[];
+ if(!members.length||members.some(function(r){return !r||!Number.isFinite(r.hz)||r.hz<396||r.hz>963;}))return false;
+ members.forEach(function(r){if(hz.indexOf(r.hz)<0)hz.push(r.hz);});
+ if(hz.length>8)return false;
+ var now=Date.now(), key=reading.key;
+ if(now-(SONIFY_HOVER_LAST.get(key)||-1e9)<ATM_HOVER_EACH)return false;
+ var played=atmPlay('hover',{registers:hz},true);
+ if(played){SONIFY_HOVER_LAST.set(key,now);if(SONIFY_HOVER_LAST.size>256)SONIFY_HOVER_LAST.delete(SONIFY_HOVER_LAST.keys().next().value);}
+ return played;
+}
 
 try{window.__at&&window.__at('ui/sound.js');}catch(e){}
 /* ============================================================
@@ -60274,7 +60377,7 @@ function pulses(list,r){
    is the thread's two ends, which do not shake, so the same wire is the same
    wire from one frame to the next while its middle trembles. */
 const THREAD_NEAR=4;
-function threadAt(x,y){
+function threadAt(x,y,semantic){
  for(var i=PUL.length-1;i>=0;i--){var p=PUL[i];
   if(!(p.a>0.05))continue;
   var near=THREAD_NEAR+(p.w||1)/2, ax=p.x0, ay=p.y0;
@@ -60283,7 +60386,7 @@ function threadAt(x,y){
    else{bx=p.x0+(p.x1-p.x0)*u; by=p.y0+(p.y1-p.y0)*u;}
    var dx=bx-ax, dy=by-ay, l2=dx*dx+dy*dy, s=l2?clamp(((x-ax)*dx+(y-ay)*dy)/l2,0,1):0;
    if(Math.hypot(x-(ax+dx*s),y-(ay+dy*s))<=near)
-    return Math.round(p.x0)+','+Math.round(p.y0)+','+Math.round(p.x1)+','+Math.round(p.y1);
+    {var key=Math.round(p.x0)+','+Math.round(p.y0)+','+Math.round(p.x1)+','+Math.round(p.y1);return semantic?(p.son||{key:key,ids:[]}):key;}
    ax=bx; ay=by;}}
  return null;}
 /* ============================================================
@@ -60611,14 +60714,14 @@ function drawWheel0(r,L){
      from, so how fast it runs and how straight it hangs are one reading.
      jk, when given, is the owning pattern's own w01: past 0.5 the control
      point shakes, see jitOff above. */
-  const quad=(a0,r0,a1,r1,pull,c,a,w,dash,t,jk)=>{const am=meanAng([a0,a1]),rm=(r0+r1)/2*pull;
+  const quad=(a0,r0,a1,r1,pull,c,a,w,dash,t,jk,son)=>{const am=meanAng([a0,a1]),rm=(r0+r1)/2*pull;
    const x0=CX+Math.cos(a0)*r0,y0=CY+Math.sin(a0)*r0;
    var qx=CX+Math.cos(am)*rm,qy=CY+Math.sin(am)*rm;
    const x1=CX+Math.cos(a1)*r1,y1=CY+Math.sin(a1)*r1;
    const j=jitOff(x0,y0,jk); if(j){qx+=j[0];qy+=j[1];}
    g.beginPath();g.moveTo(x0,y0);g.quadraticCurveTo(qx,qy,x1,y1);
    if(dash)g.setLineDash(dash);g.strokeStyle=rgba(c,a);g.lineWidth=w;g.stroke();g.setLineDash([]);
-   PUL.push({x0:x0,y0:y0,qx:qx,qy:qy,x1:x1,y1:y1,c:c,a:Math.min(1,a*1.6)*TIER_A,w:w,t:t});};
+   PUL.push({x0:x0,y0:y0,qx:qx,qy:qy,x1:x1,y1:y1,c:c,a:Math.min(1,a*1.6)*TIER_A,w:w,t:t,son:son?Object.assign({},son,{tension:t}):null});};
   /* the sag, from slack to taut. The old constants were .42 to .48 and the
      range is opened around them rather than replaced, so a chord at middling
      tension sits where every chord used to. */
@@ -60636,16 +60739,16 @@ function drawWheel0(r,L){
   tier('saboteurs','addresses',()=>r.sabs.forEach(s=>{const k=w01(s);
    s.parts.forEach(n=>quad(n.ang,R.shell*.92,s.ang,R.sab,sag(.42,ten01(n)),
     bc(n.b),al(.46*(0.55+k*0.80),s),wd(1.6*(0.45+k*1.45),s),
-    s.unnamed?[3,3]:null,ten01(n),k));}));
+    s.unnamed?[3,3]:null,ten01(n),k,sonifyThread(n,s)));}));
   tier('complexes','saboteurs',()=>r.cxs.forEach(c=>{const k=w01(c);
    c.parts.forEach(s=>quad(s.ang,R.sab,c.ang,R.cx,sag(.44,w01(s)),
-    bc('Solar'),al(.62*(0.55+k*0.80),c),wd(2.4*(0.45+k*1.45),c),null,w01(s),k));}));
+    bc('Solar'),al(.62*(0.55+k*0.80),c),wd(2.4*(0.45+k*1.45),c),null,w01(s),k,sonifyThread(s,c)));}));
   tier('hyper','complexes',()=>r.hys.forEach(h=>{const k=w01(h);
    h.parts.forEach(c=>quad(c.ang,R.cx,h.ang,R.hy,sag(.46,w01(c)),
-    bc('Sacral'),al(.74*(0.60+k*0.70),h),wd(3.2*(0.50+k*1.30),h),null,w01(c),k));}));
+    bc('Sacral'),al(.74*(0.60+k*0.70),h),wd(3.2*(0.50+k*1.30),h),null,w01(c),k,sonifyThread(c,h)));}));
   tier('character','hyper',()=>r.sups.forEach(u=>{const k=w01(u);
    u.parts.forEach(h=>quad(h.ang,R.hy,u.ang,R.sup,sag(.48,w01(h)),
-    bc('Root'),al(.9*(0.60+k*0.70),u),wd(4*(0.50+k*1.30),u),null,w01(h)));}));
+    bc('Root'),al(.9*(0.60+k*0.70),u),wd(4*(0.50+k*1.30),u),null,w01(h),undefined,sonifyThread(h,u)));}));
  }else if(L===1&&D.saboteurs&&D.addresses){
   const k0=Math.min(LA.saboteurs.v,LA.addresses.v);
   g.save();g.globalAlpha*=k0;
@@ -60654,7 +60757,7 @@ function drawWheel0(r,L){
    g.lineTo(CX+Math.cos(s.ang)*R.sab,CY+Math.sin(s.ang)*R.sab);
    g.strokeStyle=rgba(bc(n.b),.24);g.lineWidth=1;g.stroke();
    PUL.push({x0:CX+Math.cos(n.ang)*R.shell*.92,y0:CY+Math.sin(n.ang)*R.shell*.92,
-    x1:CX+Math.cos(s.ang)*R.sab,y1:CY+Math.sin(s.ang)*R.sab,c:bc(n.b),a:.5*k0,w:1,t:frTen(n)});}));
+    x1:CX+Math.cos(s.ang)*R.sab,y1:CY+Math.sin(s.ang)*R.sab,c:bc(n.b),a:.5*k0,w:1,t:frTen(n),son:sonifyThread(n,s,frTen(n))});}));
   g.restore();}
  /* the tension, running. Over every thread, after all of them, so a pulse is
     never under the thread beside it. See pulses() above. */
@@ -61888,7 +61991,7 @@ function frFrames(M,r){
   r.sabs.forEach(function(s,k){var p=tr.at(th(M.tSab[k])),kk=w01(s);at.sab[k]=p;
    s.parts.forEach(function(n){var sl=M.slotByI[n.i],q=sl&&tip[sl.s];if(!q)return;
     var d=frBowD(q,p,cx,cy,frSag(n,.16));
-    P.push('<path class="F-addr" d="'+d+'" fill="none" stroke="'+rgba(M.seat(n.b),.16+kk*.22)
+    P.push('<path data-h="'+M.hid({k:'sonwire',son:sonifyThread(n,s,frTen(n))})+'" class="F-addr" d="'+d+'" fill="none" stroke="'+rgba(M.seat(n.b),.16+kk*.22)
      +'" stroke-width="'+(.7+kk*1).toFixed(2)+'"'+(s.unnamed?' stroke-dasharray="3 3"':'')+'/>');
     frFlow(M,'L-patterns','F-addr',d,M.seat(n.b),.16+kk*.22,.7+kk*1,frTen(n));});});
   r.sabs.forEach(function(s,k){var p=at.sab[k],c=M.seat(patSeat(s)),rb=(2.6+w01(s)*3.4)*Math.max(sc,.6);
@@ -61937,7 +62040,7 @@ function frChains(M,r,at,tiers,th,sc,frames){
   list.forEach(function(o,k){var p=at[key][k],kk=clamp((o.w-3.5)/3,0,1);
    o.parts.forEach(function(pt){var q=from[ixf.get(pt)];if(!q)return;
     var d=frBowD(q,p,cx,cy,pull);
-    Cn.push('<path class="T-'+key+' F-'+T[7]+'" d="'+d+'" fill="none" stroke="'+rgba(c,(frames?.18:.16)+kk*.26)
+    Cn.push('<path data-h="'+M.hid({k:'sonwire',son:sonifyThread(pt,o,clamp(((+pt.w||0)-3.5)/3,0,1))})+'" class="T-'+key+' F-'+T[7]+'" d="'+d+'" fill="none" stroke="'+rgba(c,(frames?.18:.16)+kk*.26)
      +'" stroke-width="'+(wd*(.45+kk*.7)).toFixed(2)+'"/>');
     /* a thread further in pulls by the weight of the thing at its outer end,
        the wheel's own tension for these tiers */
@@ -62043,7 +62146,7 @@ function frDial(M,r){
   r.sabs.forEach(function(s,k){var p=at.sab[k],kk=w01(s);
    s.parts.forEach(function(n){var sl=M.slotByI[n.i],q=sl&&tip[sl.s];if(!q)return;
     var d=frBowD(q,p,cx,cy,frSag(n,.10));
-    P.push('<path class="F-addr" d="'+d+'" fill="none" stroke="'+rgba(M.seat(n.b),.15+kk*.2)
+    P.push('<path data-h="'+M.hid({k:'sonwire',son:sonifyThread(n,s,frTen(n))})+'" class="F-addr" d="'+d+'" fill="none" stroke="'+rgba(M.seat(n.b),.15+kk*.2)
      +'" stroke-width="'+(.6+kk*.9).toFixed(2)+'"'+(s.unnamed?' stroke-dasharray="2 3"':'')+'/>');
     frFlow(M,'L-patterns','F-addr',d,M.seat(n.b),.15+kk*.2,.6+kk*.9,frTen(n));});});
   r.sabs.forEach(function(s,k){var p=at.sab[k],c=M.seat(patSeat(s)),rr=(2.4+w01(s)*3.2)*Math.max(sc,.6),h=M.hid({k:'sab',o:s});
@@ -65972,7 +66075,13 @@ function bmPlaceTip(p){
 const BMSPARK_Z=1.3;
 /* close is a panel's own: the pointer's panel is the one being looked into */
 function bmClose(i){var P=BM.pan[i||0];return !!(P&&P.z0&&P.cam.z>=P.z0*BMSPARK_Z);}
-function bmSpark(i){if(bmClose(i)&&typeof sfx==='function')sfx('spark');}
+function bmSpark(i,cable){if(bmClose(i)&&typeof sfx==='function')sfx('spark',false,cable&&sonifyLink(sonifyPatternKey(cable.o),cable.nids,sonifyMode(),cable.T/10));}
+function bmSonReading(pk,seat){
+ if(seat)return sonifyRegister({kind:'chakra',id:seat.getAttribute('data-seat')},sonifyMode());
+ return pk.place?sonifyGroup(pk.place.ids,sonifyMode()):null;
+}
+var BM_SON_AT=null;
+function bmSonHover(pk,seat){var r=bmSonReading(pk,seat),key=r&&r.key||null,was=BM_SON_AT;BM_SON_AT=key;if(key&&key!==was)sonifyPoint(r);}
 /* ---------- pressing, pointing, painting ---------- */
 function bmWire(){
  var sv=BM.sv;
@@ -66001,7 +66110,9 @@ function bmWire(){
    return;}
   var pk=bmPick(p[0],p[1]);
   BM.hoverReg=pk.reg||null;BM.hoverCell=pk.cell||null;
-  if(pk.sab&&!pk.place&&pk.sab.nm!==BM.hoverSab){BM.hoverSab=pk.sab.nm;BM.traceT0=performance.now();bmSpark(pk.pi);}
+  var ss=BM.mode!=='pain'&&e.target.closest?e.target.closest('[data-seat]'):null;
+  if(e.pointerType!=='touch'&&BM.mode!=='pain')bmSonHover(pk,ss);else BM_SON_AT=null;
+  if(pk.sab&&!pk.place&&!pk.hub&&!ss&&pk.sab.nm!==BM.hoverSab){BM.hoverSab=pk.sab.nm;BM.traceT0=performance.now();if(e.pointerType!=='touch')bmSpark(pk.pi,pk.sab);}
   if(!pk.sab&&BM.hoverSab&&BM.hoverFrom!=='rail')BM.hoverSab=null;
   BM.hoverFrom='map';
   BM.hoverPlace=pk.place||null;BM.hoverView=pk.v;
@@ -66018,14 +66129,14 @@ function bmWire(){
   BM.dirty=true;});
  sv.addEventListener('pointerleave',function(){
   BM.hoverReg=null;BM.hoverCell=null;BM.hoverPlace=null;BM.hoverMask=null;BM.hoverMaskSab=null;BM.hoverHub=null;if(BM.hoverFrom!=='rail')BM.hoverSab=null;
-  BM.tipKey='';bmTip(null);BM.dirty=true;});
+  BM_SON_AT=null;BM.tipKey='';bmTip(null);BM.dirty=true;});
  sv.addEventListener('pointercancel',function(){BM.drag=null;});
  sv.addEventListener('pointerup',function(e){
   var D=BM.drag;BM.drag=null;if(!D)return;
   var p=at(e);
   if(D.paint){if(D.lastReg)bmOpenReg(D.lastReg,false);return;}
   if(D.moved)return;
-  if(D.seat){var k=D.seat.getAttribute('data-seat');PMPICK=(PMPICK===k)?null:k;pmAnswer(PMPICK);return;}
+  if(D.seat){var k=D.seat.getAttribute('data-seat');if(e.pointerType!=='mouse')sonifyPoint(bmSonReading({},D.seat));PMPICK=(PMPICK===k)?null:k;pmAnswer(PMPICK);return;}
   var pk=bmPick(p[0],p[1]);
   /* A HUB OPENS ITS PATTERN, and holds it, so its connections light: "if I
      click on one of the lists it shows me the connections in my map". The
@@ -66035,7 +66146,7 @@ function bmWire(){
    PMPICK=(hk&&hk.kind===ho.kind&&hk.nm===ho.nm)?null:ho;S.pin=PMPICK;BM.traceT0=performance.now();pmAnswer(PMPICK);return;}
   if(pk.sab&&!pk.place){var o=pk.sab.o, same=(bmHoldNm()===o.nm);
    /* a finger has no hover, so its tap on a line is its arrival on it */
-   if(e.pointerType!=='mouse')bmSpark(pk.pi);
+   if(e.pointerType!=='mouse')bmSpark(pk.pi,pk.sab);
    PMPICK=same?null:o;S.pin=PMPICK;BM.traceT0=performance.now();pmAnswer(PMPICK);return;}
   /* A MASK OPENS ITS DRILL, the fix DY made on the Field carried to where
      the masks went: "I click on Ideological, I get nothing." pmAnswer sends
@@ -66044,6 +66155,7 @@ function bmWire(){
   if(D.mask&&!pk.place){var nm=D.mask.getAttribute('data-bmmask'),
     mo=((BM.r&&BM.r.maskRing)||[]).filter(function(x){return x.nm===nm;})[0];
    PMPICK=(!mo||bmHoldMask()===nm)?null:mo;S.pin=null;BM.dirty=true;pmAnswer(PMPICK);return;}
+  if(e.pointerType!=='mouse'&&pk.place)sonifyPoint(bmSonReading(pk,null));
   if(pk.reg)bmOpenReg(pk.reg,true);});
  sv.addEventListener('dblclick',function(e){var p=at(e),pk=bmPick(p[0],p[1]);if(pk.reg)bmZoomReg(pk.reg);});
  /* THE WHEEL STOPS AT THE FRAME, AND LANDS ON IT. KV in TASKS.md, his words:
@@ -66782,7 +66894,7 @@ function bmUse(host){
  if(v.mode){BM.mode=v.mode;BM.tr=null;BM.pg=BM.ph=(v.mode==='pain')?1:0;}
  if(v.face)BM.face=v.face;
  BM.hoverReg=BM.hoverCell=BM.hoverPlace=BM.hoverMask=BM.hoverMaskSab=BM.hoverHub=BM.hoverList=null;
- BM.drag=null; BM.tipKey='';}
+ BM.drag=null; BM.tipKey='';BM_SON_AT=null;}
 /* the frame runs while a door showing the figure is up. The Intake's other
    seven layers draw through renderMap's own svg, and PMLAYER says which.
    The Masks door is not one any more: it became the Character page, round
@@ -117396,7 +117508,7 @@ function hitPress(h,e){
  /* ONE SOUND FOR A PRESS ON A MARK, on the wheel and on both renditions, since
     all three come through here. Before this the Field made no sound at all:
     the owner pressed it with the switch on and heard nothing, 2 October. */
- if(typeof sfx==='function')sfx('field');
+ if(typeof sfx==='function')sfx('field',false,fieldSonReading(h));
  if(h.k==='node'&&h.n.cf){ /* a tap reads the address, it never writes it */
   S.pin=null; runNodeDrill(h.n); render(); return;}
  /* the same setters as the left rail's icons, so the same guard, notYours in
@@ -117523,15 +117635,15 @@ cv.addEventListener('pointerup',function(e){
      that lands on a thread sparks; a mouse already sparked on the way in. A
      frame that moved under the pointer is a new frame, so whatever thread is
      under it now is taken in without a sound. */
-  else if(!moved&&e.pointerType!=='mouse'&&wireOn(px0,py0)&&typeof sfx==='function')sfx('spark');
-  if(moved){var Lm=loc(e);WIRE_AT=wireOn(Lm[0],Lm[1]);}
+  else if(!moved&&e.pointerType!=='mouse'){var sw=wireOn(px0,py0);if(sw&&typeof sfx==='function')sfx('spark',false,fieldWireReading(sw));}
+  if(moved){var Lm=loc(e);WIRE_AT=wireKey(wireOn(Lm[0],Lm[1]));}
   return;}
  /* A MOUSE PRESS ON AN ADDRESS THAT NEVER MOVED IS A TAP, and it sounds like
     one. It arms the drag at the press and opens the drill here, so it never
     reaches hitPress, and the Field press was silent on the one mark a person
     presses most. A drag that moved is setting a value, not pressing, and
     stays silent. */
- if(DRAG&&!DRAG.moved&&DRAG.node){var n=DRAG.node;DRAG=null;if(typeof sfx==='function')sfx('field');S.pin=null;runNodeDrill(n);render();return;}
+ if(DRAG&&!DRAG.moved&&DRAG.node){var n=DRAG.node;DRAG=null;if(typeof sfx==='function')sfx('field',false,fieldSonReading({k:'node',n:n}));S.pin=null;runNodeDrill(n);render();return;}
  DRAG=null;});
 cv.addEventListener('pointercancel',function(){PAN=null;DRAG=null;TAP=null;cv.style.cursor='';});
 /* double click puts the frame back, the same thing F does, because a person
@@ -117568,6 +117680,7 @@ cv.addEventListener('pointermove',function(e){
  /* the tension lines, touched: a spark on arriving at one, on bare canvas
     only, since a mark under the pointer is what it is pointing at */
  wireTouch(h?null:wireOn(x,y));
+ fieldSonHover(h);
  S.hover=h?(h.n||h.o||null):null;
  rlEcho(h);
  if(!h){pr.classList.remove('on');cv.style.cursor='crosshair';return;}
@@ -117613,7 +117726,7 @@ function probeAt(pr,el,x,y){
  pr.style.left=side(sx,pw,box.clientWidth)+'px';
  pr.style.top=side(sy,ph,box.clientHeight)+'px';
  pr.classList.add('on');}
-cv.addEventListener('pointerleave',function(){S.hover=null;DRAG=null;rlEcho(null);$('probe').classList.remove('on');WIRE_AT=null;});
+cv.addEventListener('pointerleave',function(){S.hover=null;DRAG=null;rlEcho(null);$('probe').classList.remove('on');WIRE_AT=null;FIELD_SON_AT=null;});
 /* ============================================================
    THE TENSION LINES SPARK. 2 October, the owner: "Make sure there's sound
    effects for the tension lines on the field." The lines are the threads
@@ -117636,10 +117749,19 @@ cv.addEventListener('pointerleave',function(){S.hover=null;DRAG=null;rlEcho(null
 var WIRE_AT=null;
 function wireOn(x,y){
  if(S.tab!==TAB.FIELD||(typeof fviewOn==='function'&&fviewOn()))return null;
- return threadAt(x,y);}
+ return threadAt(x,y,true);}
+function wireKey(k){return k&&k.key||null;}
+function fieldWireReading(k){return k&&k.ids.length?sonifyLink(k.key,k.ids,sonifyMode(),k.tension):null;}
 function wireTouch(k){
- var was=WIRE_AT; WIRE_AT=k;
- if(k&&k!==was&&typeof sfx==='function')sfx('spark');}
+ var was=WIRE_AT; WIRE_AT=wireKey(k);
+ if(WIRE_AT&&WIRE_AT!==was&&typeof sfx==='function')sfx('spark',false,fieldWireReading(k));}
+var FIELD_SON_AT=null;
+function fieldSonReading(h){
+ if(!h)return null;
+ if(h.k==='seat'){var b=PMBANDS.find(function(p){return p.b===h.b;});return b?sonifyRegister({kind:'chakra',id:b.k},sonifyMode()):null;}
+ return (h.k==='node'||h.k==='anchor'||h.k==='atom')&&h.n?sonifyRegister({kind:'address',id:h.n.i},sonifyMode()):null;
+}
+function fieldSonHover(h){var r=fieldSonReading(h), key=r&&r.key||null, was=FIELD_SON_AT;FIELD_SON_AT=key;if(key&&key!==was)sonifyPoint(r);}
 /* ============================================================
    THE RENDITIONS ANSWER THE WAY THE WHEEL DOES. BP8.
 
@@ -117673,19 +117795,21 @@ function frDescribe(h,r){
  fr.addEventListener('pointermove',function(e){
   /* a finger has no hover, the wheel's own reason above */
   if(e.pointerType==='touch')return;
-  var h=hitOf(e),pr=$('probe'); if(!pr)return;
+  var h=hitOf(e),pr=$('probe'); wireTouch(h&&h.k==='sonwire'?h.son:null);fieldSonHover(h); if(!pr)return;
+  if(h&&h.k==='sonwire'){pr.classList.remove('on');return;}
   var t=h?frDescribe(h,computeSeen()):'';
   if(!t){pr.classList.remove('on');return;}
   pr.innerHTML=t;
   var b=fr.getBoundingClientRect();
   probeAt(pr,fr,e.clientX-b.left,e.clientY-b.top);});
- fr.addEventListener('pointerleave',function(){$('probe').classList.remove('on');});
+ fr.addEventListener('pointerleave',function(){FIELD_SON_AT=null;WIRE_AT=null;$('probe').classList.remove('on');});
  fr.addEventListener('click',function(e){
   var h=hitOf(e); if(!h)return;
   $('probe').classList.remove('on');
   /* an address outside the body holds no charge of its own and has no drill
      yet, so its readout promises nothing and the press does nothing */
   if(h.k==='anchor')return;
+  if(h.k==='sonwire'){if(e.isTrusted&&e.pointerType!=='mouse'&&h.son)sfx('spark',false,fieldWireReading(h.son));return;}
   if(h.k==='core'){S.pin=null;runCoreDrill();render();return;}
   hitPress(h,e);});})();
 
@@ -119087,5 +119211,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="008677140"></div>
+<div id="eof" hidden data-len="008685216"></div>
 </body></html>
