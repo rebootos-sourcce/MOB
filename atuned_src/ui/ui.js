@@ -629,8 +629,10 @@ fieldPinch($('frend'),false);
    closed, off the same empty left set below, so the move needed no entry
    here.) */
 /* avrel and avbec, the Avatar page's Release and Become panels, stand open
-   on arrival: they are that page's content, not a reading to unfold */
-var OPENSEC={left:{avrel:1}, right:{you:1, avbec:1}};
+   on arrival: they are that page's content, not a reading to unfold. client,
+   the practitioner's info rail (pracRail, ui/practitioner.js), the same, 29
+   November: it is what that rail is for, and shut it read as an empty rail. */
+var OPENSEC={left:{avrel:1}, right:{you:1, avbec:1, client:1}};
 /* which surfaces have already had their sections seeded, so a tab opens what
    it is about the first time and never argues with a person who closed it. */
 var SEC_SEEDED={};
@@ -894,11 +896,10 @@ function railFold(){
  var p=$('rpanel');
  if(p)p.addEventListener('scroll',function(){p.classList.toggle('scrolled',p.scrollTop>2);},{passive:true});
  b.onclick=function(){
-  /* ON THE IMPRINTS PAGE THE RAIL IS THE DRILL'S AND NOTHING ELSE, 27
-     November: it comes beside the page while a Detail is open (imp-sel,
-     ui/drills.js), and its fold closes that drill rather than leaving a
-     shut strip beside a page that has no rail of its own */
-  if(typeof TAB!=='undefined'&&S.tab===TAB.IMPRINTS){ if(typeof rdClose==='function')rdClose(); return; }
+  /* THE IMPRINTS PAGE FOLDS LIKE EVERY OTHER NOW, 29 November. From 27
+     November its rail came only with a Detail drill and this press closed
+     the drill instead of folding; the info rail stands beside every page
+     since the 29th (ui/inforail.js), so the fold is the fold here too. */
   var now=!document.body.classList.contains('rshut');
   railFoldPaint(now);
   try{STORE.set(railKey(),now?'shut':'open');}catch(e){}
@@ -1410,7 +1411,7 @@ function render(){
      AI's reading." A domain is one more thing the reading reads when it is
      selected (railInsight, ui/insightui.js), and pressing a domain still
      opens its full card in Selection (runDomDrill). */})();
- railInsight(r); railStack(r); renderBal(r);
+ railInsight(r); railChain(r); railStack(r); renderBal(r);
  /* THE INSTRUMENTS ROW CAME OFF THIS CARD, 4 November. His words, live, on
     this panel: "Everything under instruments get rid of because we've got
     that on the opposite side." Integrity, law reach, pole, overshoot and

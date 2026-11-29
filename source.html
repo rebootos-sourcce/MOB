@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v3568 3a9d92d1 2026-11-30 02:53"><head><meta charset="utf-8">
+<html lang="en" data-build="v3569 c5bc9606 2026-11-30 02:59"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -3304,6 +3304,29 @@ body.snow .rootb[aria-pressed=true],body.glasswhite .rootb[aria-pressed=true]{co
 .ins-audio:empty{display:none}
 #insight{display:flex;flex-direction:column;gap:16px}
 #insight:empty{display:none}
+/* THE CHAIN, 29 November (railChain, ui/inforail.js). Framed the way the
+   stack under it is, the same rule above it, the same 16 and 18 around its
+   header, so the two read as one column of levels. One row a rung, a tap
+   tall, parent first; the rung's mark in its own colour, a thin line from
+   mark to mark, the name, and the kind in words at the right, whose meaning
+   is on hover and tap. */
+.ich-w{margin-top:16px;padding-top:22px;border-top:1px solid var(--edge)}
+.ich-w:empty{display:none}
+.ich{list-style:none;margin:4px 0 0;padding:0}
+.ich-r{position:relative;display:flex;align-items:center;gap:10px;min-height:var(--tap)}
+.ich-r+.ich-r::before{content:"";position:absolute;left:10.5px;top:-14px;height:28px;border-left:1px solid color-mix(in srgb,var(--mid) 45%,transparent);pointer-events:none}
+.ich-g{flex:0 0 22px;width:22px;height:22px;color:var(--c,var(--accent))}
+.ich-g svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ich-b{flex:1 1 auto;min-width:0;min-height:var(--tap);display:flex;align-items:center;padding:0 8px;border:0;
+ background:transparent;border-radius:var(--r-xs);font-family:var(--sans);font-size:13px;line-height:1.35;color:var(--ink);text-align:left;cursor:pointer}
+button.ich-b:hover{background:var(--panel-2)}
+.ich-b:focus-visible,.ich-k:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.ich-st{cursor:default}
+/* a long name wraps rather than losing its end: "Control Freak + Hyper-Vigilant" is two patterns, and cut at the plus it read as one */
+.ich-nm{min-width:0;overflow-wrap:anywhere;padding:5px 0}
+.ich-r.sel .ich-b{background:color-mix(in srgb,var(--c,var(--accent)) 16%,transparent)}
+.ich-k{flex:0 0 auto;display:flex;align-items:center;justify-content:flex-end;min-width:var(--tap);min-height:var(--tap);
+ padding:0 2px;font-size:11px;color:var(--mid);cursor:help;border-radius:var(--r-xs)}
 /* WHAT IS SELECTED: its chain mark in a ring, its name, its kind in words and
    its percent. Identity and nothing else, symbol first, header second. */
 .ins-id{display:flex;align-items:center;gap:12px;min-height:var(--tap)}
@@ -6291,7 +6314,7 @@ body.quiet .st-mic.on .st-dot::after,body.rm .st-mic.on .st-dot::after{animation
    nowhere else. The rail's other sections step aside there, except Selection,
    which is where Detail on an imprint opens its drill. */
 body:not(.tab-story) .lsec.st-rail{display:none}
-body.tab-story .lsec[data-rail="right"]:not(.st-rail):not([data-sec="sel"]){display:none}
+body.tab-story .lsec[data-rail="right"]:not(.st-rail):not([data-sec="sel"]):not([data-sec="you"]){display:none}
 /* THE FIELD'S RAIL HIDES NOTHING OF ITS OWN ANY MORE, 18 November. The four
    sections this block stepped aside on the Field alone (Flow, Running, Laws and
    the old foot button) are gone from the rail on every tab, not hidden: his
@@ -6320,10 +6343,20 @@ body.tab-story .lsec[data-rail="right"]:not(.st-rail):not([data-sec="sel"]){disp
    is the same as the bank's own for the rest of the row: not collapsed,
    not there, in or out of the bank. */
 body.tab-story #lcol{display:none}
-body.tab-story:not(.st-bank) .mid>.col:not(#lcol){display:none}
+/* THE INFO RAIL IS ON EVERY PAGE, 29 November, and the Journal is one of
+   them. OVERRIDDEN: round HY's "feel free to break that right navigation",
+   above, which took the right column off this page; his words on the 29th
+   put it back on every page, "regardless of the section of the app that
+   they're in" (ui/inforail.js has them in full). The column comes back
+   carrying the Insight section and Selection; the Talk control steps aside
+   here, since this page is the conversation. --rtrack is the column's one
+   width, 336 open and the fold's 58 shut, so the Journal's own heavier grid
+   rules below fold with the rail instead of holding an empty 336 track. */
+body{--rtrack:336px}
+body.rshut{--rtrack:58px}
 @media (min-width:1181px){
- body.tab-story:not(.st-bank) .mid{grid-template-columns:1fr}
- body.tab-story.st-bank .mid{grid-template-columns:1fr 336px}}
+ body.tab-story:not(.st-bank) .mid{grid-template-columns:minmax(0,1fr) var(--rtrack)}
+ body.tab-story.st-bank .mid{grid-template-columns:minmax(0,1fr) var(--rtrack)}}
 /* AND IT COMES BACK IN THE FULL VIEW, AS THE JOURNAL'S OWN. Ruled 2 November,
    his words: "use a left menu and the right menu." Full only: Simple keeps
    the ruling above word for word, because st-full is written only while
@@ -6350,10 +6383,10 @@ body:not(.tab-story) .st-lrail,body.tab-story:not(.st-full) .st-lrail{display:no
     it was and every tile in it keeps the size the 10 November "no row ends
     short" rule measured. Narrowing the tiles instead would have put
     Emotions' nine under the 24 pixel pointer floor. */
- body.tab-story.st-full:not(.st-bank) .mid{grid-template-columns:334px 1fr}
- body.tab-story.st-full.st-bank .mid{grid-template-columns:334px 1fr 336px}
- body.tab-story.st-full.lshut:not(.st-bank) .mid{grid-template-columns:58px 1fr}
- body.tab-story.st-full.lshut.st-bank .mid{grid-template-columns:58px 1fr 336px}
+ body.tab-story.st-full:not(.st-bank) .mid{grid-template-columns:334px minmax(0,1fr) calc(var(--rtrack) + 10px)}
+ body.tab-story.st-full.st-bank .mid{grid-template-columns:334px minmax(0,1fr) calc(var(--rtrack) + 10px)}
+ body.tab-story.st-full.lshut:not(.st-bank) .mid{grid-template-columns:58px minmax(0,1fr) calc(var(--rtrack) + 10px)}
+ body.tab-story.st-full.lshut.st-bank .mid{grid-template-columns:58px minmax(0,1fr) calc(var(--rtrack) + 10px)}
  /* ONE PANEL, NOT FOUR BOXES ON TWO GREYS, 10 November. His words: "the
     left-hand panel, fill that black in to all the way to the bottom...
     there's a seam between the left panel and the center column, remove
@@ -6424,7 +6457,9 @@ body:not(.tab-story) .st-lrail,body.tab-story:not(.st-full) .st-lrail{display:no
  body.tab-story.st-full #lpanel{border-right:0;border-radius:var(--r) 0 0 var(--r)}
  body.tab-story.st-full #stage{border-left:0;border-radius:0 var(--r) var(--r) 0}
  body.tab-story.st-full #story{padding-left:0}
- body.tab-story.st-full.st-bank #rcol{margin-left:10px}}
+ /* the 10 is the gap this view takes off its own grid (column-gap:0 above),
+    added to the track so the rail is the same 336 here as on every page */
+ body.tab-story.st-full #rcol{margin-left:10px}}
 /* the rail itself. Its heading is the rail's block heading (.rblk), the one
    the Field's left rail already sets Energy in, and it keeps its right end
    clear of the column's fold control, which sits over the head of #lpanel
@@ -6712,8 +6747,13 @@ body.tab-summary .lsec[data-rail="right"]:not([data-sec="sel"]):not([data-sec="y
    head with its name beside it: symbol first, the name second, and what it
    does one hover or tap away in its tip. Shown on the Summary only; every
    other tab with this rail either has the Journal itself or never asked. */
-.sum-hello{display:none}
-body.tab-summary .sum-hello{display:flex;align-items:center;gap:12px;width:100%;
+/* ON EVERY PAGE WITH THE RAIL, 29 November, the info rail ruling (ui/inforail.js
+   says it in his words): the very top of the rail is where Source AI talks to
+   the person, whichever page they are on. The Journal is the conversation
+   itself, so there the control steps aside rather than pointing at the page it
+   is on. */
+body.tab-story .sum-hello{display:none}
+.sum-hello{display:flex;align-items:center;gap:12px;width:100%;
  margin:0 0 16px;padding:8px 12px;border:1px solid var(--edge);border-radius:12px;
  background:none;color:var(--ink);font:inherit;font-size:14px;font-weight:500;
  text-align:left;cursor:pointer;outline-offset:4px;
@@ -8368,6 +8408,7 @@ body:not(.tab-intake) #iq{display:none!important}
    they replace are back, untouched. The ids and the data-sec keys are the
    identity, so a lookup by position cannot find the wrong one. */
 body:not(.tab-intake) .lsec.av-rail{display:none}
+body:not(.tab-prac) .lsec.pr-rail{display:none}
 body.tab-intake .lsec[data-sec="energetics"],body.tab-intake .lsec[data-sec="sel"]{display:none}
 body.tab-questions #iqp{display:flex!important;z-index:5;overflow-y:auto}
 body:not(.tab-questions) #iqp{display:none!important}
@@ -8388,11 +8429,14 @@ body.tab-imprints #imps{display:grid!important;z-index:5;grid-template-columns:1
  grid-template-rows:minmax(0,1fr);gap:12px;padding:18px;overflow:hidden}
 body:not(.tab-imprints) #imps{display:none!important}
 body.tab-imprints #lcol{display:none}
-body.tab-imprints:not(.imp-sel) #rcol{display:none}
-body.tab-imprints .lsec[data-rail="right"]:not([data-sec="sel"]){display:none}
+/* THE INFO RAIL IS ON THIS PAGE TOO, 29 November. OVERRIDDEN: the 27
+   November line above, "the right comes beside it only while a Detail drill
+   is open"; his words on the 29th put the rail on every page (ui/inforail.js).
+   It stands beside the two panes at all times now, the Insight section over
+   Selection, and a Detail still opens in Selection the way it did. */
+body.tab-imprints .lsec[data-rail="right"]:not([data-sec="sel"]):not([data-sec="you"]){display:none}
 @media (min-width:1181px){
- body.tab-imprints:has(#imps) .mid{grid-template-columns:minmax(0,1fr)}
- body.tab-imprints.imp-sel:has(#imps) .mid{grid-template-columns:minmax(0,1fr) 336px}}
+ body.tab-imprints:has(#imps) .mid{grid-template-columns:minmax(0,1fr) var(--rtrack)}}
 .imps-l,.imps-r{display:flex;flex-direction:column;gap:12px;min-width:0;min-height:0}
 .imps-l{border-radius:var(--r-s);padding:14px 16px;background:var(--sunk);
  box-shadow:0 0 0 1px var(--edge)}
@@ -8644,7 +8688,12 @@ body.tab-ritual #rit .rel-act{position:sticky;bottom:0;background:var(--bg);
    Field keeps it shut here, because the fold is their arrangement of the
    screen, and the one control it leaves is the way back. */
 body.tab-ritual #lpanel>*:not(.lfold):not(.fl-rail){display:none!important}
-body.tab-ritual #rpanel>*:not(.rfold):not(.fl-rail){display:none!important}
+body.tab-ritual #rpanel>*:not(.rfold):not(.fl-rail):not([data-sec="you"]){display:none!important}
+/* AND THE INFO RAIL STANDS AT ITS TOP, 29 November: Source AI and the chain
+   first on every page, his words (ui/inforail.js), then this page's own
+   tracker. The tracker comes earlier in the document, so the order is set
+   here rather than by moving markup the Flow gates read by id. */
+body.tab-ritual #rpanel>[data-sec="you"]{order:-1}
 body:not(.tab-ritual) .fl-rail{display:none}
 /* THE BODY AND THE COMPASS EACH OWN THE LEFT COLUMN, 27 November, his words:
    "For the body, the left rail, all that content does not apply" and "Rip
@@ -13437,6 +13486,10 @@ body.tab-summary #spirit .sp-tile.rl-off{color:var(--dim)}
          while there is nothing to read. -->
      <div class="start" id="start"></div>
      <div id="insight"></div>
+     <!-- THE CHAIN, 29 November: one line from the address up to the
+          character, parent above child, written by railChain (ui/inforail.js)
+          off the same graph the trace card reads. -->
+     <div class="ich-w" id="inspath"></div>
      <div class="stack" id="stack"></div>
     </div>
    </div>
@@ -13469,6 +13522,18 @@ body.tab-summary #spirit .sp-tile.rl-off{color:var(--dim)}
    <div class="lsec av-rail open" data-rail="right" data-sec="avbec">
     <button class="lsec-hd" type="button"><span><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19.5V5.5M6 11l6-6 6 6"/></svg>Become</span><i></i></button>
     <div class="lsec-bd"><div id="avbec"></div></div>
+   </div>
+   <!-- THE CLIENT, THE PRACTITIONER'S INFO RAIL, 29 November. His words:
+        "the right practitioner rail will give information on that particular
+        user". On Clients only, where the practitioner's own Insight steps
+        aside, because the person this rail reads there is the client and
+        not the one signed in. Written by pracRail (ui/practitioner.js) from
+        the same summary the page reads and nothing wider: the example's
+        computed snapshot and practice history, or a live client's published
+        summary. Never a story. Above Selection, which stays last. -->
+   <div class="lsec pr-rail open" data-rail="right" data-sec="client">
+    <button class="lsec-hd" type="button"><span><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.4" r="3.6"/><path d="M5.2 19.6c.9-3.6 3.6-5.6 6.8-5.6s5.9 2 6.8 5.6"/></svg>Client</span><i></i></button>
+    <div class="lsec-bd"><div id="prrail"></div></div>
    </div>
    <div class="lsec" data-rail="right" data-sec="sel">
     <button class="lsec-hd" type="button"><span><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.8l12 7.4-5.4 1.4 3.2 6.2-2.6 1.4-3.2-6.2L6 18z"/></svg>Selection</span><i></i></button>
@@ -20970,6 +21035,7 @@ var UNPACK_BASE={
  'release':'Release is stored charge leaving your body through the nerves.',
 
  /* THE CHAIN OF PATTERNS */
+ 'chain':'A chain is one line through your patterns, from the address that holds the charge up to your character, the parent above and the child below.',
  'address':'An address is one exact place in your body where a pattern sits.',
  'charge':'Charge is survival energy stuck at one place in your body.',
  'bind':'A bind is a pattern that keeps flipping between a feeling and its opposite over time, instead of settling into either one.',
@@ -77597,13 +77663,15 @@ function sumRender(){
    Journal and presses the hello there, in that order: stHello mounts her into
    #stuni, which only exists once the Journal has rendered, so pressing it
    first from here would find no host and park her again (stUniSync's own
-   first branch). setTab renders the surface it lands on before it returns. */
+   first branch). setTab renders the surface it lands on before it returns.
+   THE PRESS IS DELEGATED NOW, 29 November: the control shows on every page
+   with the rail, and a copy stands on the Wisdom school's own rail, so the
+   one listener in ui/inforail.js answers every .sum-hello in that same
+   order. This marks the control wired and binds nothing, so a press never
+   runs twice. */
 function sumHelloWire(){
  var b=document.getElementById('sumhello'); if(!b||b.dataset.wired)return;
- b.dataset.wired='1';
- b.addEventListener('click',function(){
-  setTab(TAB.STORY);
-  if(typeof stHello==='function')stHello();});}
+ b.dataset.wired='1';}
 
 /* NOTHING READ YET IS ITS OWN PAGE.
 
@@ -98919,6 +98987,25 @@ function tsChainUp(g,key){
   levels.push(next);
   frontier=next.map(function(pt){return pt.key;});}
  return levels;}
+/* ONE LINE OF THE SAME CLIMB, 29 November, for the info rail's Chain block
+   (railChain, ui/inforail.js). tsChainUp above takes every parent of every
+   node on a rung, so from one address it fans out to six saboteurs and five
+   masks: right for a drill that lists a rung, too wide for one line a person
+   reads parent to child. This walks the same real 'supports' edges, one
+   traceSummary call a rung exactly as tsChainUp does, and keeps one parent a
+   rung: the one pick(parents) names, or the first. Same entries, same
+   decorated shape, and the same stop at the chain's own floor; seen guards
+   the same loop. */
+function tsChainLine(g,key,pick){
+ if(!traceIsGraph(g)||typeof key!=='string')return [];
+ var seen={}, line=[], k=key; seen[k]=true;
+ for(;;){
+  var res=traceSummary(g,k); if(!res.ok)break;
+  var ps=(res.parents||[]).filter(function(pt){return !seen[pt.key];});
+  if(!ps.length)break;
+  var pt=(pick&&pick(ps))||ps[0];
+  seen[pt.key]=true; line.push({pt:pt,n:ps.length}); k=pt.key;}
+ return line;}
 
 /* THE BLOCK ITSELF, appended to an existing drill. type/id are the real
    graph key (traceKey): 'pattern'/address-number for an address,
@@ -102830,9 +102917,18 @@ function kbtQuot(t){
    still hold, because a link that is not followed makes none. Whether the
    file opens for someone who is not signed in to the owner's Drive is the
    file's sharing setting, not this page's. */
-function kbtFilm(c){
+/* AND IN THE WIDE RAIL IT IS A FRAME, 29 November, his words on this rail:
+   "we can widen another 400 pixels 200 pixels and use that space for our
+   text and videos". The frame is the link's own first child, a 16 by 9 well
+   with the play mark in the law's colour, so the space reads as where the
+   film is. Still a link and only a link: nothing is embedded or fetched,
+   because a player would request the file and this page requests nothing
+   (design.js gate 7, and kbtable.js's own check that opening every law made
+   no request). Drawn only where the rail is wide; narrower, the row stays. */
+function kbtFilm(c,col){
  var f=KBT_FILM[c]; if(!f||!f.id)return '';
- return '<a class="kbt-film" href="https://drive.google.com/file/d/'+encodeURIComponent(f.id)+'/view" target="_blank" rel="noopener noreferrer">'
+ return '<a class="kbt-film"'+(col?' style="--c:'+col+'"':'')+' href="https://drive.google.com/file/d/'+encodeURIComponent(f.id)+'/view" target="_blank" rel="noopener noreferrer">'
+  +'<span class="kbt-fpost" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="19"/><path d="M20 16.5v15l12-7.5z"/></svg></span>'
   +'<span class="kbt-fi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" '
   +'stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v12H4z M10 9.5v5l4-2.5z"/></svg></span>'
   +'<span class="kbt-flt"><b>Watch the film of this law</b><span>Opens in Google Drive, in a new tab</span></span></a>';}
@@ -102866,6 +102962,17 @@ function kbtNextBtn(c){
    law open it carries the formula, what the laws add up to, and Next hands
    a person their first unread law, which is the step one fix for a first
    visit that landed on an empty panel and stopped. */
+/* SOURCE AI AT THE TOP OF THIS RAIL TOO, 29 November: the very top of the
+   right rail is where Source AI talks to the person on every page (ui/
+   inforail.js). The same control the other rails carry, by its class, so
+   the one delegated press in ui/inforail.js answers it; no id, because the
+   shared rail's copy holds #sumhello. It stands above #kbtrail and outside
+   it, so the live region a press rewrites never announces it again. */
+function kbtHello(){
+ return '<button class="sum-hello kbt-hello" type="button" aria-label="Talk to Source AI" data-tip-k="Talk to Source AI"'
+  +' data-tip="Opens Source AI on Discover, where you speak and she answers.">'
+  +'<svg viewBox="0 0 88 88" aria-hidden="true"><circle class="sth-ring2" cx="44" cy="44" r="40"></circle><circle class="sth-ring" cx="44" cy="44" r="30"></circle><circle class="sth-dot" cx="44" cy="44" r="3.2"></circle></svg>'
+  +'<span>Talk to Source AI</span></button>';}
 function kbtRail(c){
  if(!c||c==='cq'){
   var r=compute(), cq=(!kbUnread()&&r.answered)?pct('cq',r.CQ):null;
@@ -102894,7 +103001,7 @@ function kbtRail(c){
   +(kbtUnconfirmed(e)?'<p class="ins-p kbt-dim2">Not yet confirmed in the book.</p>':'')
   +(e.ch?'<p class="ins-p kbt-dim2">'+esc(e.ch)+' of the book.</p>':'')
   +'</div></div></div>'
-  +kbtFilm(c)
+  +kbtFilm(c,col)
   +kbtNextBtn(c);}
 function kbtHtml(){
  var t=kbtTally(), cur=KBT.open||'cq';
@@ -102915,7 +103022,8 @@ function kbtHtml(){
    +'<span class="kbt-bk">'+p.k+' read</span></div>'
    +'<div class="kbt-g">'+kbtOf(a).map(function(e){return kbtTile(e,false);}).join('')+'</div></div>';});
  h+='</div>'
-  +'<aside class="kbt-rail'+(cur==='cq'?' kbt-rcq':'')+'" id="kbtrail" aria-live="polite" aria-label="Summary of what is open">'+kbtRail(cur)+'</aside>';
+  +'<aside class="kbt-rail">'+kbtHello()
+  +'<div class="kbt-rbody'+(cur==='cq'?' kbt-rcq':'')+'" id="kbtrail" aria-live="polite" aria-label="Summary of what is open">'+kbtRail(cur)+'</div></aside>';
  return h+'</section></div>';}
 
 /* ---------- behaviour ---------- */
@@ -103032,11 +103140,22 @@ function kbtCss(){
 
      The board measures itself off its own width (cqw, against .kbt-w): ten
      tiles of up to 104 across the quotients and the laws, and the rail at
-     340, so a narrower pane shrinks the tiles before anything wraps. */
+     340, so a narrower pane shrinks the tiles before anything wraps.
+
+     240 WIDER WHERE THERE IS ROOM, 29 November, his words: "the knowledge
+     base rail we can widen another 400 pixels 200 pixels and use that space
+     for our text and videos". 240 is the team's pick inside his range, open
+     to his correction: 580 holds a line of the law's text at about 75
+     characters at 14 pixels, the long end of a readable measure, and a film
+     frame of 552 by 310. 400 more would run a line past 100 characters and
+     take the tiles under their 64 pixel floor at 1600. It applies from a
+     board 1400 wide, the narrowest at which ten tiles still clear 64 beside
+     it; under that the rail keeps its 340, and under 1140 it is the sheet. */
   '.kbt-w{container-type:inline-size;margin:0 0 28px}',
   '.kbt{--kg:16px;--kr:340px;--kt:clamp(64px,calc((100cqw - var(--kr) - var(--kg)*10)/10),104px);',
   ' display:grid;grid-template-columns:calc(var(--kt)*2 + var(--kg)) calc(var(--kt)*8 + var(--kg)*7) var(--kr);',
   ' gap:var(--kg);justify-content:start;align-items:start;margin:0}',
+  '@container (min-width:1400px){ .kbt{--kr:580px} .kbt .kbt-rail .ins-p{font-size:14px;line-height:1.6}}',
   '.kbt-laws{display:flex;flex-direction:column;gap:var(--kg);min-width:0}',
   /* the quotient column: the formula card, the count, then any tier earned */
   '.kbt-q{display:flex;flex-direction:column;gap:12px;min-width:0}',
@@ -103076,6 +103195,18 @@ function kbtCss(){
   '.kbt-film:focus-visible{outline:2px solid var(--ink);outline-offset:2px}',
   '.kbt-flt{display:flex;flex-direction:column;gap:2px}.kbt-flt b{font-weight:500;color:var(--ink)}',
   '.kbt-fi{display:inline-flex;flex:0 0 auto;width:20px;height:20px;color:var(--ink)}.kbt-fi svg{width:100%;height:100%}',
+  /* the film's frame, drawn in the wide rail only (the container rule below) */
+  '.kbt-fpost{display:none}',
+  '@container (min-width:1400px){',
+  ' .kbt .kbt-film{flex-wrap:wrap;padding:0 0 12px;overflow:hidden}',
+  ' .kbt .kbt-fpost{display:grid;place-items:center;flex:1 1 100%;aspect-ratio:16/9;margin:0 0 4px;',
+  '  background:var(--panel);border-bottom:1px solid var(--edge-2);color:var(--c,var(--accent))}',
+  ' .kbt .kbt-fpost svg{width:64px;height:64px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}',
+  ' .kbt .kbt-film:hover .kbt-fpost{color:var(--ink)}',
+  ' .kbt .kbt-film .kbt-fi{margin-left:12px}}',
+  /* the Source AI door keeps the rail's own 16 below it, not its 16 again */
+  '.kbt-rail .kbt-hello{margin:0}',
+  '.kbt-rbody{display:flex;flex-direction:column;gap:16px;min-width:0}',
   /* Next is the Insight panel's one action, its ring pill, with the next
      law's own mark in the next law's own colour */
   '.kbt-nx{min-height:var(--tap);max-width:100%;padding:0 20px;border-radius:999px;border:1.5px solid var(--c,var(--accent));',
@@ -109719,7 +109850,8 @@ function pracCss(){
      the two lines Ritual and Accountability already carry for a page with a
      right rail and no left one. */
   'body.tab-prac .mid>#lcol{display:none}',
-  'body.tab-prac #rpanel>*:not(.rfold):not([data-sec="sel"]){display:none!important}',
+  /* and the client's own section above it, 29 November (pracRail below) */
+  'body.tab-prac #rpanel>*:not(.rfold):not([data-sec="sel"]):not([data-sec="client"]){display:none!important}',
   '@media (min-width:1181px){body.tab-prac .mid,body.lshut.tab-prac .mid{grid-template-columns:minmax(0,1fr) 336px}'
    +'body.rshut.tab-prac .mid,body.lshut.rshut.tab-prac .mid{grid-template-columns:minmax(0,1fr) 58px}}',
   /* the Selection empty line names what to press on this page and not the
@@ -110585,7 +110717,7 @@ function pracDrillClear(){
  var b=document.getElementById('rdrill');
  if(b&&b.querySelector('[data-prdrill]')){b.innerHTML='';b.style.display='none';
   var n=document.getElementById('rdrill-none'); if(n)n.style.display='';}}
-function pracLeave(){pracDrillClear(); var h=$('prac'); if(h)h.innerHTML='';}
+function pracLeave(){pracDrillClear(); var h=$('prac'); if(h)h.innerHTML=''; var rr=$('prrail'); if(rr)rr.innerHTML='';}
 function pracSelNone(open){
  var none=document.getElementById('rdrill-none'), d=document.getElementById('pr-selnone');
  if(!d&&none&&none.parentNode){d=document.createElement('div'); d.id='pr-selnone'; d.className='rel-note'; d.setAttribute('data-say','empty');
@@ -110640,7 +110772,65 @@ function renderPrac(){
   +'</div></div>';
  pracWire(host);
  if(typeof pracLiveWire==='function')pracLiveWire(host);
+ pracRail();
  pracMark();}
+
+/* ============================================================
+   THE CLIENT, ON THE RIGHT RAIL, 29 November. His words: "the right
+   practitioner rail will give information on that particular user". The
+   universal info rail (ui/inforail.js) reads the person signed in; on this
+   page the person being read is the client, so the rail carries the client
+   and the practitioner's own Insight steps aside (pracCss above).
+
+   THE BOUNDARY IS THE PAGE'S, AND NOTHING WIDER. Ruled 26 November
+   (DECISIONS.md): a practitioner sees a client's summary, patterns and
+   figures, and never a story or a journal line. This reads exactly what the
+   centre already reads: for a worked example, pracRead's snapshot (tier,
+   CQ, the heaviest address) and pracEx's practice history (the patterns and
+   their state); for a live client, the published summary and, only where
+   the client turned Field on, the field's patterns (pracLiveRail,
+   ui/praclive.js, the same test plDetail makes). No other field of either
+   is touched, and tests/practitioner.js holds that no story text reaches
+   this rail.
+
+   Drawn in the info rail's own parts, the Insight identity row and the
+   chain's rows, so it reads as the same rail on a different person. A
+   worked example's rows press into Selection the way the page's own do
+   (data-prd, pracOpen); a live client's are read only, as the page's are.
+   ============================================================ */
+var PRAC_PERSONGLYPH='M12 4.8a3.6 3.6 0 110 7.2 3.6 3.6 0 010-7.2zM5.2 19.6c.9-3.6 3.6-5.6 6.8-5.6s5.9 2 6.8 5.6';
+function pracRailRow(glyph,col,label,word,ctx,prd){
+ var nm='<span class="ich-nm">'+esc(label)+'</span>';
+ return '<li class="ich-r" style="--c:'+col+'"><span class="ich-g" aria-hidden="true">'+svgI('<path d="'+glyph+'"/>')+'</span>'
+  +(prd?'<button type="button" class="ich-b" data-prd="'+esc(prd)+'" aria-label="'+esc(label+', '+word)+'">'+nm+'</button>'
+   :'<span class="ich-b ich-st">'+nm+'</span>')
+  +'<span class="ich-k"'+unpAttr(word,ctx,pracCap(word))+'>'+esc(word)+'</span></li>';}
+function pracRailHtml(nm,s,L,press){
+ if(!s)return nm?'<div class="rel-note" data-say="empty"><b>'+esc(nm)+'</b><span>No reading is published yet.</span></div>'
+  :'<div class="rel-note" data-say="empty"><b>Nothing open.</b><span>Open a client to read them here.</span></div>';
+ if(s.unread)return '<div class="rel-note" data-say="empty"><b>'+esc(nm)+'</b><span>Nothing read yet.</span></div>';
+ var now=pracTierWord(s), cq=(typeof s.cq==='number')?pct('cq',s.cq):null;
+ var col=s.darkB?seatCol(s.darkB):'var(--accent)';
+ var h='<div class="ins-id" style="--c:'+col+'">'
+  +'<span class="ins-ring" aria-hidden="true">'+svgI('<path d="'+PRAC_PERSONGLYPH+'"/>')+'</span>'
+  +'<span class="ins-idt"><span class="ins-nm">'+esc(nm)+'</span>'
+  +'<span class="ins-kd">'+(s.tierDef?unp(now,pracCap(now),'tier'):esc(pracCap(now)))+'</span></span>'
+  +(cq!=null?'<span class="ins-fg"'+unpAttr('cq',null,'CQ')+'>'+cq+'%</span>':'')+'</div>';
+ var heavy=(s.loaded&&s.loaded.length)?s.loaded[0]:s.heaviest, rows='';
+ if(heavy)rows+=pracRailRow(INS_ADDRGLYPH,seatCol(heavy.b),heavy.k,'address',null,press?'addr:'+pracAddrIdx(heavy):'');
+ if(L)(L.patterns||[]).slice(0,LOOP_SHOW).forEach(function(x){
+  var seat=pracPatSeat(x);
+  rows+=pracRailRow(INS_PLAINGLYPH,seat?seatCol(seat):'var(--accent)',x.name,x.state,'client',press?'pat:'+x.key:'');});
+ return h+(rows?'<ol class="ich pr-rl" aria-label="'+esc(nm+', heaviest first')+'">'+rows+'</ol>':'');}
+function pracRail(){
+ var host=$('prrail'); if(!host)return;
+ var live=(typeof pracLiveRail==='function')?pracLiveRail():null;
+ if(live){host.innerHTML=pracRailHtml(live.nm,live.s,live.L,false); return;}
+ var p=(PRAC_SEL!=null&&PEOPLE[PRAC_SEL])?PEOPLE[PRAC_SEL]:null;
+ if(!p){host.innerHTML=pracRailHtml('',null,null,false); return;}
+ var snap=pracRead(p), R=snap.unread?null:pracEx(p);
+ host.innerHTML=pracRailHtml(p.nm,snap,R&&R.loop,true);
+ pracWireIn(host);}
 
 try{window.__at&&window.__at('ui/practitioner.js');}catch(e){}
 /* ============================================================
@@ -110965,6 +111155,16 @@ function pracLiveSide(){
  return '<div class="pr-mid pl-inv" id="prmid"><div class="pr-stack">'+plInviteGrp()+'</div><div class="pr-stack">'+plPendingGrp()+'</div></div>';}
 function pracLiveDetail(){return PL.sel?plDetail():'';}
 function pracLiveOpen(){return !!PL.sel;}
+/* THE CLIENT RAIL'S READ OF A LIVE CLIENT, 29 November (pracRail,
+   ui/practitioner.js). The summary, always, and the field's patterns only
+   when the client turned Field on and the device has published it: the
+   same two tests plDetail makes above, so the rail can never show what the
+   page would lock. null when no live client is open. */
+function pracLiveRail(){
+ if(!PL.sel)return null;
+ var g=pracLiveGrants().filter(function(x){return x.id===PL.sel;})[0]; if(!g)return null;
+ var o=plSnapOf(g.id), s=o&&o.snap;
+ return {nm:plNameOf(g), s:s?s.sum:null, L:(s&&g.sight.field&&s.field)?plFieldR(s.field).loop:null};}
 /* A SURFACE THAT DRAWS BEFORE ITS LIST HAS BEEN READ ASKS FOR IT ONCE, and
    repaints when it lands. The flag is what stops a repaint asking again. */
 function plEnsure(which){
@@ -117475,7 +117675,7 @@ function railStack(r){
    render and a listener a row is a leak with a name.
    ============================================================ */
 function insRefresh(){
- var r=computeSeen(); railInsight(r); railStack(r);
+ var r=computeSeen(); railInsight(r); if(typeof railChain==='function')railChain(r); railStack(r);
  if(typeof rbPairs==='function')rbPairs();}
 document.addEventListener('click',function(e){
  var t=e.target; if(!t||!t.closest)return;
@@ -117539,6 +117739,134 @@ document.addEventListener('keydown',function(e){
  document.addEventListener('pointercancel',function(){X=null;},true);})();
 
 try{window.__at&&window.__at('ui/insightui.js');}catch(e){}
+/* ============================================================
+   THE INFO RAIL, ONE ON EVERY PAGE. 29 November, the owner's words, when
+   asked which info rail he meant: "The information rail is the right hand
+   rail the very top is the area for source AI to communicate with the user
+   and for the user to see information on the patterns and how they work
+   through them from parent to child regardless of the section of the app
+   that they're in so the wisdom School or knowledge base real will still be
+   information based maybe the knowledge base rails different the knowledge
+   base real we can widen another 400 pixels 200 pixels and use that space
+   for our text and videos the right practitioner rail will give information
+   on that particular user".
+
+   WHAT THE RAIL ALREADY WAS, MEASURED BEFORE THIS WAS BUILT, on the build at
+   13d9e575, a loaded record, 1600 wide: the Insight section (railInsight and
+   railStack, ui/insightui.js) painted on every render, and the page showed
+   it on Field, Body, Compass, Avatar (Becoming), Summary, Intake, Analytics
+   and Games. It was not on the Journal, Imprints or Ritual (no section, or
+   no column at all), and Clients showed Selection alone. Those three now
+   show it (shell/head.html, "THE INFO RAIL IS ON EVERY PAGE"), and Clients
+   carries the client's own section instead (pracRail, ui/practitioner.js).
+   The Wisdom school keeps its own rail, which is his "maybe the knowledge
+   base rail's different" (kbtRail, ui/kbtable.js).
+
+   THIS FILE ADDS TWO THINGS AT THE TOP OF THAT SECTION, and builds neither
+   a second time:
+
+   SOURCE AI'S DOOR. #sumhello, the Summary's Talk to Source AI control,
+   which takes the person to the Journal and presses its own hello (stHello,
+   ui/storyui.js). It was shown on the Summary only; it is shown on every
+   page with the rail now, and stepped aside on the Journal, which is the
+   conversation itself. The rail is too narrow to hold her face and
+   microphone, the reason the 21 November note gives for not building a
+   second conversation here, and that reason still holds. The press is
+   delegated here, once, so a copy of the control on another rail (the
+   Wisdom school's) works the same with no second wiring.
+
+   THE CHAIN. One line, parent above child: character, domain, archetype,
+   mask, super complex, hyper complex, complex, saboteur, address. Read off
+   the graph every trace surface reads (tsCurrentGraph, the same
+   traceFromRecord chGraph builds the Character page's trace card from,
+   through the plan's lock), walked with tsChainLine, the single path form
+   of tsChainUp (ui/tracesummaryui.js), so the rungs are the same real
+   'supports' edges and never a second chain. It starts at the selection's
+   heaviest address, or at the heaviest pattern's when nothing is selected,
+   and where a rung has more than one parent it keeps the one on the
+   selection's lineage (stkLineage), else the heaviest in the reading.
+   A pattern rung presses the way its bar in the stack does; an address
+   opens its card. Every kind word carries its meaning from the glossary on
+   hover, tap and focus, and nothing is printed under a rung.
+   ============================================================ */
+var IR_KIND={saboteur:'sab',complex:'cx',hyper_complex:'hy',super_complex:'sup'};
+var IR_WORD={pattern:'address',saboteur:'saboteur',complex:'complex',hyper_complex:'hyper complex',
+ super_complex:'super complex',mask:'mask',archetype:'archetype',domain:'domain',character:'character'};
+/* the block's own mark: three links, one above the other, ring not fill */
+var IR_CHAINGLYPH=chainRing(12,5,2.6)+chainRing(12,12,2.6)+chainRing(12,19,2.6)+'M12 7.6v1.8M12 14.6v1.8';
+
+/* where the line starts: an address number, or -1 */
+function irChainFrom(sel,r){
+ var top=function(list){return list.slice().sort(function(a,b){return (b.sq||0)-(a.sq||0)||a.i-b.i;})[0]||null;};
+ if(sel&&sel.kind==='addr'&&BY[sel.i])return sel.i;
+ if(sel&&INS_LIST[sel.kind]){var o=insFind(r,sel.kind,sel.nm), n=o?top(leaves(o)):null; if(n)return n.i;}
+ if(sel&&sel.kind==='fet'){var f=top(NODES.filter(function(x){return x&&x.cf===sel.nm&&(x.sq||0)>0;})); if(f)return f.i;}
+ var h=insByW(r.sabs||[])[0], hn=h?top(leaves(h)):null;
+ return hn?hn.i:-1;}
+/* the one parent a rung keeps */
+function irPick(r,L,g){
+ return function(ps){
+  if(L)for(var i=0;i<ps.length;i++){var k=IR_KIND[ps[i].type]; if(k&&L[k+':'+ps[i].id])return ps[i];}
+  var best=null, bw=-1;
+  ps.forEach(function(pt){var k=IR_KIND[pt.type], o=k?insFind(r,k,pt.id):null; if(o&&o.w>bw){bw=o.w; best=pt;}});
+  if(best)return best;
+  /* above the patterns nothing carries a weight (a mask, an archetype), so
+     the rung keeps the first that climbs on, and the line stops only where
+     the graph does: measured on Lance 15, the first mask, Adult, had no
+     parent while another mask led on to the archetype, domain and character */
+  for(var j=0;j<ps.length;j++){var up=traceSummary(g,ps[j].key); if(up.ok&&(up.parents||[]).length)return ps[j];}
+  return null;};}
+function irRung(type,id,label,r,selKey){
+ var word=IR_WORD[type]||type, k=IR_KIND[type], o=k?insFind(r,k,id):null;
+ var col='var(--accent)', glyph=INS_PLAINGLYPH, press='';
+ if(type==='pattern'){var n=BY[+id]; if(n){col=seatCol(n.b); glyph=INS_ADDRGLYPH; press=' data-irad="'+n.i+'"';}}
+ else if(k){glyph=CHAINGLYPH[k]; if(o){col=insColFor({kind:k,nm:o.nm},r);
+  press=' data-irsk="'+k+'" data-irsi="'+(r[INS_LIST[k]]||[]).indexOf(o)+'"';}}
+ else if(type==='mask')col=insColFor({kind:'mask',nm:id},r);
+ else if(type==='archetype')col=insColFor({kind:'arch',nm:id},r);
+ var on=(k&&selKey===k+':'+id)||(type==='pattern'&&selKey==='addr:'+id);
+ var nm='<span class="ich-nm">'+esc(label)+'</span>';
+ return '<li class="ich-r'+(on?' sel':'')+'" style="--c:'+col+'">'
+  +'<span class="ich-g" aria-hidden="true">'+svgI('<path d="'+glyph+'"/>')+'</span>'
+  +(press?'<button type="button" class="ich-b"'+press+' aria-label="'+esc(label+', '+word)+'">'+nm+'</button>'
+   :'<span class="ich-b ich-st">'+nm+'</span>')
+  +'<span class="ich-k"'+unpAttr(word,null,word.charAt(0).toUpperCase()+word.slice(1))+'>'+esc(word)+'</span></li>';}
+function irChainHtml(r){
+ var g=insGraph(); if(!g)return '';
+ var sel=insSelNow(), i0=irChainFrom(sel,r); if(i0<0)return '';
+ var L=stkLineage(sel,r), selKey=sel?(sel.kind==='addr'?'addr:'+sel.i:sel.kind+':'+sel.nm):'';
+ var line=tsChainLine(g,'pattern:'+i0,irPick(r,L,g));
+ var rungs=[irRung('pattern',i0,BY[i0].k,r,selKey)];
+ for(var j=0;j<line.length;j++){
+  var pt=line[j].pt, k=IR_KIND[pt.type];
+  /* a level the plan cannot see ends the line there: the stack greys that
+     level and names the tier, and the chain never prints what it hides */
+  if(k&&typeof lockSees==='function'&&!lockSees(k))break;
+  var label=pt.type==='character'?'You':((pt.card&&pt.card.label!=null)?String(pt.card.label):String(pt.id));
+  rungs.push(irRung(pt.type,pt.id,label,r,selKey));}
+ var tip=unpackOf('chain');
+ return '<div class="stk-lh ich-h" tabindex="0" role="heading" aria-level="3" data-tip-k="Chain" data-tip="'+esc(tip)+'"'
+  +' aria-label="'+esc('Chain. '+tip)+'">'+svgI('<path d="'+IR_CHAINGLYPH+'"/>')+'<b>Chain</b></div>'
+  +'<ol class="ich" aria-label="Chain, parent first">'+rungs.reverse().join('')+'</ol>';}
+function railChain(r){
+ var host=document.getElementById('inspath'); if(!host)return;
+ r=r||computeSeen();
+ if(r.unread){host.innerHTML=''; return;}
+ var h=''; try{h=irChainHtml(r);}catch(e){h='';}
+ host.innerHTML=h;}
+
+/* the presses, delegated once: the rail is rebuilt on every render */
+document.addEventListener('click',function(e){
+ var t=e.target; if(!t||!t.closest)return;
+ if(t.closest('.sum-hello')){setTab(TAB.STORY); if(typeof stHello==='function')stHello(); return;}
+ var ad=t.closest('[data-irad]');
+ if(ad){var n=BY[+ad.getAttribute('data-irad')]; if(n){S.pin=null; runNodeDrill(n);} return;}
+ var sk=t.closest('[data-irsk]');
+ if(sk){
+  var rs=computeSeen(), po=(rs[INS_LIST[sk.getAttribute('data-irsk')]]||[])[+sk.getAttribute('data-irsi')];
+  if(po){var same=S.pin&&S.pin.nm===po.nm&&S.pin.kind===po.kind; S.pin=same?null:po; runDrill(S.pin); render();}}},false);
+
+try{window.__at&&window.__at('ui/inforail.js');}catch(e){}
 /* ============================================================
    THE INSIGHT WELL TALKS, 17 November. The owner, his words: "the insight
    panel is source ai's translation of whats selected. i want this to be an
@@ -118547,8 +118875,10 @@ fieldPinch($('frend'),false);
    closed, off the same empty left set below, so the move needed no entry
    here.) */
 /* avrel and avbec, the Avatar page's Release and Become panels, stand open
-   on arrival: they are that page's content, not a reading to unfold */
-var OPENSEC={left:{avrel:1}, right:{you:1, avbec:1}};
+   on arrival: they are that page's content, not a reading to unfold. client,
+   the practitioner's info rail (pracRail, ui/practitioner.js), the same, 29
+   November: it is what that rail is for, and shut it read as an empty rail. */
+var OPENSEC={left:{avrel:1}, right:{you:1, avbec:1, client:1}};
 /* which surfaces have already had their sections seeded, so a tab opens what
    it is about the first time and never argues with a person who closed it. */
 var SEC_SEEDED={};
@@ -118812,11 +119142,10 @@ function railFold(){
  var p=$('rpanel');
  if(p)p.addEventListener('scroll',function(){p.classList.toggle('scrolled',p.scrollTop>2);},{passive:true});
  b.onclick=function(){
-  /* ON THE IMPRINTS PAGE THE RAIL IS THE DRILL'S AND NOTHING ELSE, 27
-     November: it comes beside the page while a Detail is open (imp-sel,
-     ui/drills.js), and its fold closes that drill rather than leaving a
-     shut strip beside a page that has no rail of its own */
-  if(typeof TAB!=='undefined'&&S.tab===TAB.IMPRINTS){ if(typeof rdClose==='function')rdClose(); return; }
+  /* THE IMPRINTS PAGE FOLDS LIKE EVERY OTHER NOW, 29 November. From 27
+     November its rail came only with a Detail drill and this press closed
+     the drill instead of folding; the info rail stands beside every page
+     since the 29th (ui/inforail.js), so the fold is the fold here too. */
   var now=!document.body.classList.contains('rshut');
   railFoldPaint(now);
   try{STORE.set(railKey(),now?'shut':'open');}catch(e){}
@@ -119328,7 +119657,7 @@ function render(){
      AI's reading." A domain is one more thing the reading reads when it is
      selected (railInsight, ui/insightui.js), and pressing a domain still
      opens its full card in Selection (runDomDrill). */})();
- railInsight(r); railStack(r); renderBal(r);
+ railInsight(r); railChain(r); railStack(r); renderBal(r);
  /* THE INSTRUMENTS ROW CAME OFF THIS CARD, 4 November. His words, live, on
     this panel: "Everything under instruments get rid of because we've got
     that on the opposite side." Integrity, law reach, pole, overshoot and
@@ -119822,5 +120151,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="008786534"></div>
+<div id="eof" hidden data-len="008809653"></div>
 </body></html>

@@ -1,0 +1,126 @@
+/* ============================================================
+   THE INFO RAIL, ONE ON EVERY PAGE. 29 November, the owner's words, when
+   asked which info rail he meant: "The information rail is the right hand
+   rail the very top is the area for source AI to communicate with the user
+   and for the user to see information on the patterns and how they work
+   through them from parent to child regardless of the section of the app
+   that they're in so the wisdom School or knowledge base real will still be
+   information based maybe the knowledge base rails different the knowledge
+   base real we can widen another 400 pixels 200 pixels and use that space
+   for our text and videos the right practitioner rail will give information
+   on that particular user".
+
+   WHAT THE RAIL ALREADY WAS, MEASURED BEFORE THIS WAS BUILT, on the build at
+   13d9e575, a loaded record, 1600 wide: the Insight section (railInsight and
+   railStack, ui/insightui.js) painted on every render, and the page showed
+   it on Field, Body, Compass, Avatar (Becoming), Summary, Intake, Analytics
+   and Games. It was not on the Journal, Imprints or Ritual (no section, or
+   no column at all), and Clients showed Selection alone. Those three now
+   show it (shell/head.html, "THE INFO RAIL IS ON EVERY PAGE"), and Clients
+   carries the client's own section instead (pracRail, ui/practitioner.js).
+   The Wisdom school keeps its own rail, which is his "maybe the knowledge
+   base rail's different" (kbtRail, ui/kbtable.js).
+
+   THIS FILE ADDS TWO THINGS AT THE TOP OF THAT SECTION, and builds neither
+   a second time:
+
+   SOURCE AI'S DOOR. #sumhello, the Summary's Talk to Source AI control,
+   which takes the person to the Journal and presses its own hello (stHello,
+   ui/storyui.js). It was shown on the Summary only; it is shown on every
+   page with the rail now, and stepped aside on the Journal, which is the
+   conversation itself. The rail is too narrow to hold her face and
+   microphone, the reason the 21 November note gives for not building a
+   second conversation here, and that reason still holds. The press is
+   delegated here, once, so a copy of the control on another rail (the
+   Wisdom school's) works the same with no second wiring.
+
+   THE CHAIN. One line, parent above child: character, domain, archetype,
+   mask, super complex, hyper complex, complex, saboteur, address. Read off
+   the graph every trace surface reads (tsCurrentGraph, the same
+   traceFromRecord chGraph builds the Character page's trace card from,
+   through the plan's lock), walked with tsChainLine, the single path form
+   of tsChainUp (ui/tracesummaryui.js), so the rungs are the same real
+   'supports' edges and never a second chain. It starts at the selection's
+   heaviest address, or at the heaviest pattern's when nothing is selected,
+   and where a rung has more than one parent it keeps the one on the
+   selection's lineage (stkLineage), else the heaviest in the reading.
+   A pattern rung presses the way its bar in the stack does; an address
+   opens its card. Every kind word carries its meaning from the glossary on
+   hover, tap and focus, and nothing is printed under a rung.
+   ============================================================ */
+var IR_KIND={saboteur:'sab',complex:'cx',hyper_complex:'hy',super_complex:'sup'};
+var IR_WORD={pattern:'address',saboteur:'saboteur',complex:'complex',hyper_complex:'hyper complex',
+ super_complex:'super complex',mask:'mask',archetype:'archetype',domain:'domain',character:'character'};
+/* the block's own mark: three links, one above the other, ring not fill */
+var IR_CHAINGLYPH=chainRing(12,5,2.6)+chainRing(12,12,2.6)+chainRing(12,19,2.6)+'M12 7.6v1.8M12 14.6v1.8';
+
+/* where the line starts: an address number, or -1 */
+function irChainFrom(sel,r){
+ var top=function(list){return list.slice().sort(function(a,b){return (b.sq||0)-(a.sq||0)||a.i-b.i;})[0]||null;};
+ if(sel&&sel.kind==='addr'&&BY[sel.i])return sel.i;
+ if(sel&&INS_LIST[sel.kind]){var o=insFind(r,sel.kind,sel.nm), n=o?top(leaves(o)):null; if(n)return n.i;}
+ if(sel&&sel.kind==='fet'){var f=top(NODES.filter(function(x){return x&&x.cf===sel.nm&&(x.sq||0)>0;})); if(f)return f.i;}
+ var h=insByW(r.sabs||[])[0], hn=h?top(leaves(h)):null;
+ return hn?hn.i:-1;}
+/* the one parent a rung keeps */
+function irPick(r,L,g){
+ return function(ps){
+  if(L)for(var i=0;i<ps.length;i++){var k=IR_KIND[ps[i].type]; if(k&&L[k+':'+ps[i].id])return ps[i];}
+  var best=null, bw=-1;
+  ps.forEach(function(pt){var k=IR_KIND[pt.type], o=k?insFind(r,k,pt.id):null; if(o&&o.w>bw){bw=o.w; best=pt;}});
+  if(best)return best;
+  /* above the patterns nothing carries a weight (a mask, an archetype), so
+     the rung keeps the first that climbs on, and the line stops only where
+     the graph does: measured on Lance 15, the first mask, Adult, had no
+     parent while another mask led on to the archetype, domain and character */
+  for(var j=0;j<ps.length;j++){var up=traceSummary(g,ps[j].key); if(up.ok&&(up.parents||[]).length)return ps[j];}
+  return null;};}
+function irRung(type,id,label,r,selKey){
+ var word=IR_WORD[type]||type, k=IR_KIND[type], o=k?insFind(r,k,id):null;
+ var col='var(--accent)', glyph=INS_PLAINGLYPH, press='';
+ if(type==='pattern'){var n=BY[+id]; if(n){col=seatCol(n.b); glyph=INS_ADDRGLYPH; press=' data-irad="'+n.i+'"';}}
+ else if(k){glyph=CHAINGLYPH[k]; if(o){col=insColFor({kind:k,nm:o.nm},r);
+  press=' data-irsk="'+k+'" data-irsi="'+(r[INS_LIST[k]]||[]).indexOf(o)+'"';}}
+ else if(type==='mask')col=insColFor({kind:'mask',nm:id},r);
+ else if(type==='archetype')col=insColFor({kind:'arch',nm:id},r);
+ var on=(k&&selKey===k+':'+id)||(type==='pattern'&&selKey==='addr:'+id);
+ var nm='<span class="ich-nm">'+esc(label)+'</span>';
+ return '<li class="ich-r'+(on?' sel':'')+'" style="--c:'+col+'">'
+  +'<span class="ich-g" aria-hidden="true">'+svgI('<path d="'+glyph+'"/>')+'</span>'
+  +(press?'<button type="button" class="ich-b"'+press+' aria-label="'+esc(label+', '+word)+'">'+nm+'</button>'
+   :'<span class="ich-b ich-st">'+nm+'</span>')
+  +'<span class="ich-k"'+unpAttr(word,null,word.charAt(0).toUpperCase()+word.slice(1))+'>'+esc(word)+'</span></li>';}
+function irChainHtml(r){
+ var g=insGraph(); if(!g)return '';
+ var sel=insSelNow(), i0=irChainFrom(sel,r); if(i0<0)return '';
+ var L=stkLineage(sel,r), selKey=sel?(sel.kind==='addr'?'addr:'+sel.i:sel.kind+':'+sel.nm):'';
+ var line=tsChainLine(g,'pattern:'+i0,irPick(r,L,g));
+ var rungs=[irRung('pattern',i0,BY[i0].k,r,selKey)];
+ for(var j=0;j<line.length;j++){
+  var pt=line[j].pt, k=IR_KIND[pt.type];
+  /* a level the plan cannot see ends the line there: the stack greys that
+     level and names the tier, and the chain never prints what it hides */
+  if(k&&typeof lockSees==='function'&&!lockSees(k))break;
+  var label=pt.type==='character'?'You':((pt.card&&pt.card.label!=null)?String(pt.card.label):String(pt.id));
+  rungs.push(irRung(pt.type,pt.id,label,r,selKey));}
+ var tip=unpackOf('chain');
+ return '<div class="stk-lh ich-h" tabindex="0" role="heading" aria-level="3" data-tip-k="Chain" data-tip="'+esc(tip)+'"'
+  +' aria-label="'+esc('Chain. '+tip)+'">'+svgI('<path d="'+IR_CHAINGLYPH+'"/>')+'<b>Chain</b></div>'
+  +'<ol class="ich" aria-label="Chain, parent first">'+rungs.reverse().join('')+'</ol>';}
+function railChain(r){
+ var host=document.getElementById('inspath'); if(!host)return;
+ r=r||computeSeen();
+ if(r.unread){host.innerHTML=''; return;}
+ var h=''; try{h=irChainHtml(r);}catch(e){h='';}
+ host.innerHTML=h;}
+
+/* the presses, delegated once: the rail is rebuilt on every render */
+document.addEventListener('click',function(e){
+ var t=e.target; if(!t||!t.closest)return;
+ if(t.closest('.sum-hello')){setTab(TAB.STORY); if(typeof stHello==='function')stHello(); return;}
+ var ad=t.closest('[data-irad]');
+ if(ad){var n=BY[+ad.getAttribute('data-irad')]; if(n){S.pin=null; runNodeDrill(n);} return;}
+ var sk=t.closest('[data-irsk]');
+ if(sk){
+  var rs=computeSeen(), po=(rs[INS_LIST[sk.getAttribute('data-irsk')]]||[])[+sk.getAttribute('data-irsi')];
+  if(po){var same=S.pin&&S.pin.nm===po.nm&&S.pin.kind===po.kind; S.pin=same?null:po; runDrill(S.pin); render();}}},false);
