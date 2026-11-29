@@ -45,7 +45,7 @@ const path = require('path'), fs = require('fs');
 const ROOT = path.resolve(__dirname, '..');
 const E = require(path.resolve(process.env.ENGINE || path.join(ROOT, 'engine.js')));
 const SRC = path.resolve(process.env.RELCHAIN_HTML || path.join(ROOT, 'source.html'));
-const CHROME = process.env.CHROME || '/opt/pw-browsers/chromium-1194/chrome-linux/chrome';
+const CHROME = process.env.CHROME || require('playwright').chromium.executablePath();
 
 let PASS = 0, FAIL = 0;
 const ok = (c, m) => { if (c) { PASS++; console.log('  ok    ' + m); } else { FAIL++; console.log('  FAIL  ' + m); } };

@@ -114,7 +114,7 @@ ok(E.traceEditIds(p,'story').indexOf(STORY_T)>=0&&E.traceEditIds(p,'saboteur').l
 /* ============================================================ the browser */
 (async()=>{
  let chromium; try{ ({chromium}=require('playwright')); }catch(e){ ok(false,'playwright is not installed: '+e.message); return done(); }
- const b=await chromium.launch({executablePath:process.env.CHROME||'/opt/pw-browsers/chromium-1194/chrome-linux/chrome'});
+ const b=await chromium.launch({executablePath:process.env.CHROME||require('playwright').chromium.executablePath()});
  const FILE='file://'+path.resolve('source.html');
  const booted=async pg=>{ try{ await pg.waitForFunction(()=>document.body.classList.contains('booted'),null,{timeout:20000}); }catch(e){} };
 
