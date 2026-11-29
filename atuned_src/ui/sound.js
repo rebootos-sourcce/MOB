@@ -52,36 +52,65 @@
 
    Nothing loops. An oscillator runs until it is stopped, so there is no loop
    point and no seam to click. */
-var BED=null;
+var BED=null,BED_TAIL=null,BED_RETIRING=[];
+/* Retire the preceding fade before a new bed starts. Ordinary stops retain
+   their full fade; rapid off/on cannot stack two full-level beds. */
+function bedRetire(ac,t){
+ var tail=BED_TAIL;BED_TAIL=null;
+ if(!tail||tail.b.ac!==ac||tail.end<=t)return t;
+ var b=tail.b,g=b.go.gain,end=Math.min(tail.end,t+0.06);
+ BED_RETIRING.push(b);
+ if(typeof g.cancelAndHoldAtTime==='function')g.cancelAndHoldAtTime(t);
+ else {var v=g.value;g.cancelScheduledValues(t);g.setValueAtTime(v,t);}
+ g.linearRampToValueAtTime(0,end);
+ try{b.l.stop(end);b.r.stop(end);}catch(e){}
+ return end;}
+
 function bedOn(ac,out,carrier,beat,gain,fadeS){
  if(BED)return BED;
  var t=ac.currentTime, m=ac.createChannelMerger(2),
-     gi=ac.createGain(), go=ac.createGain();
+     gi=ac.createGain(), go=ac.createGain(), userGain=ac.createGain();
+ var enter=bedRetire(ac,t);
  gi.gain.setValueAtTime(0,t);
- gi.gain.linearRampToValueAtTime(gain,t+(fadeS||8));
- m.connect(gi); gi.connect(go); go.connect(out);
+ gi.gain.setValueAtTime(0,enter);
+ gi.gain.linearRampToValueAtTime(gain,enter+(fadeS||8));
+ m.connect(gi); gi.connect(userGain); userGain.connect(go); go.connect(out);
+ userGain.gain.setValueAtTime(typeof relAudioVolume==='function'?relAudioVolume('toneVolume'):1,t);
  function ear(f,ch){var o=ac.createOscillator(); o.type='sine';
   o.frequency.setValueAtTime(f,t); o.connect(m,0,ch); o.start(t); return o;}
- BED={ac:ac,go:go,l:ear(carrier-beat/2,0),r:ear(carrier+beat/2,1),c:carrier,b:beat};
+ BED={ac:ac,go:go,userGain:userGain,l:ear(carrier-beat/2,0),r:ear(carrier+beat/2,1),c:carrier,b:beat,glide:null};
  return BED;}
 /* glide the beat, the carrier, or both, over s seconds. linear on the beat,
    because the beat is a rate; exponential on the carrier, because the ear
    hears pitch in ratios.
 
-   It restarts each ear from the last target rather than from wherever a glide
-   in flight had reached, so a new target that arrives before the old one lands
-   steps the pitch by what was left of it. The release never sends one early:
-   its glides take nine tenths of a line and only a new line sends a target,
-   so it keeps a tenth of a line in hand, which is REL_GLIDE. Anything that
-   retargets faster has to hold the value in flight first. */
+   Anchor each ear at the requested time. cancelAndHoldAtTime alone can
+   leave a future ramp starting at the oscillator's first event in Chromium.
+   Read an interrupted glide from its scheduled curve, not its last target. */
 function bedTo(carrier,beat,s,at){
  if(!BED)return;
- var ac=BED.ac, t=(at==null?ac.currentTime:at), e=t+s;
- [[BED.l,-0.5],[BED.r,0.5]].forEach(function(p){
-  var f=p[0].frequency; f.cancelScheduledValues(t);
-  f.setValueAtTime(BED.c+p[1]*BED.b,t);
-  if(carrier===BED.c) f.linearRampToValueAtTime(carrier+p[1]*beat,e);
-  else f.exponentialRampToValueAtTime(carrier+p[1]*beat,e);});
+ var ac=BED.ac,t=(at==null?ac.currentTime:at),e=t+s,old=BED.glide,
+     linear=carrier===BED.c,from=[],dest=[];
+ [[BED.l,-0.5],[BED.r,0.5]].forEach(function(p,i){
+  var f=p[0].frequency,v=BED.c+p[1]*BED.b,target=carrier+p[1]*beat;
+  if(old){
+   var q=Math.max(0,Math.min(1,(t-old.at)/(old.end-old.at)));
+   v=old.linear?old.from[i]+(old.to[i]-old.from[i])*q:old.from[i]*Math.pow(old.to[i]/old.from[i],q);
+  }
+  if(typeof f.cancelAndHoldAtTime==='function')f.cancelAndHoldAtTime(t);
+  else {
+   f.cancelScheduledValues(t);
+   if(old&&t>ac.currentTime&&t>old.at&&t<old.end){
+    if(old.linear)f.linearRampToValueAtTime(v,t);
+    else f.exponentialRampToValueAtTime(v,t);
+   }
+  }
+  f.setValueAtTime(v,t);
+  if(linear)f.linearRampToValueAtTime(target,e);
+  else f.exponentialRampToValueAtTime(target,e);
+  from.push(v);dest.push(target);
+ });
+ BED.glide={at:t,end:e,from:from,to:dest,linear:linear};
  BED.c=carrier; BED.b=beat;}
 /* off. an exponential approach to silence with a time constant of a fifth of
    the fade, from whatever level the bed is at, then the oscillators stop. */
@@ -89,7 +118,11 @@ function bedOff(s,at){
  if(!BED)return;
  var b=BED, ac=b.ac, t=(at==null?ac.currentTime:at), d=s||4; BED=null;
  b.go.gain.setTargetAtTime(0,t,d/5);
- b.l.stop(t+d+0.1); b.r.stop(t+d+0.1);}
+ var end=t+d+0.1;
+ b.l.stop(end);b.r.stop(end);
+ BED_TAIL={b:b,end:end};
+ b.r.onended=function(){if(BED_TAIL&&BED_TAIL.b===b)BED_TAIL=null;
+  BED_RETIRING=BED_RETIRING.filter(function(x){return x!==b;});try{b.go.disconnect();}catch(e){}};}
 
 /* THE LEVEL AND THE TWO BEATS, and none of the three is a new number.
 
@@ -142,11 +175,19 @@ function bedCtx(){
    without knowing what was sounding before. A target that is already sounding
    is left alone, so a render that changes nothing moves nothing. */
 function bedFollow(carrier,beat,fadeS,glideS){
- if(BED){ if(BED.c!==carrier||BED.b!==beat)bedTo(carrier,beat,glideS); return true;}
+ if(BED){
+  // The operating system or browser can suspend a live bed without removing it.
+  if(BED.ac===BED_AC&&(BED_AC.state==='suspended'||BED_AC.state==='interrupted'))bedCtx();
+  if(BED.c!==carrier||BED.b!==beat)bedTo(carrier,beat,glideS); return true;}
  var ac=bedCtx(); if(!ac)return false;
  clearTimeout(BED_NAP);
  bedOn(ac,ac.destination,carrier,beat,BED_GAIN,fadeS);
  return true;}
+/* Volume belongs to every still sounding bed, including a paused fade and
+   the short retirement after a rapid restart. A mute must reach them all. */
+function bedVolume(v){
+ var beds=BED_RETIRING.slice();if(BED_TAIL)beds.push(BED_TAIL.b);if(BED)beds.push(BED);
+ beds.forEach(function(b){if(b.userGain)b.userGain.gain.setTargetAtTime(Math.max(0,Math.min(1,v)),b.ac.currentTime,0.03);});}
 function bedStop(s){
  if(!BED)return;
  var d=s||BED_OUT; bedOff(d);
@@ -1328,6 +1369,7 @@ function studioWarm(text,style){
 function studioCan(){
  try{ return typeof Audio==='function'&&typeof URL!=='undefined'&&!!URL.createObjectURL
   &&typeof authVoice==='function'; }catch(e){ return false; }}
+function studioVolume(v){if(STUDIO.el){try{STUDIO.el.volume=Math.max(0,Math.min(1,v));}catch(e){}}}
 function studioStop(){
  STUDIO.seq++;
  try{ if(STUDIO.el){ STUDIO.el.onended=STUDIO.el.onerror=STUDIO.el.onpause=STUDIO.el.onplaying=null; STUDIO.el.pause(); } }catch(e){}
@@ -1349,6 +1391,7 @@ function speakStudio(text,rate,style,onend,onfail){
   var el, url;
   try{ url=URL.createObjectURL(r.blob); STUDIO.url=url; el=new Audio(url); }catch(e){ clearTimeout(wait); lose(0); return; }
   STUDIO.el=el; STUDIO.url=url;
+  if(typeof relAudioVolume==='function')studioVolume(relAudioVolume('voiceVolume'));
   /* the server renders at the voice's own speed and pace is applied here,
      so one render serves
      every pace and the server's cache keeps answering */

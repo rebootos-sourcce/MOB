@@ -4927,7 +4927,7 @@ function stRelPanel(){
  /* Match Release: Guided excludes voice; Audiobook allows both. Save once. */
  if((f=document.getElementById('strtone')))f.onclick=function(){
   if(typeof relToneOn!=='function'||typeof uiSet!=='function')return;
-  uiSet('tone',!relToneOn(),typeof relListenMode==='function'&&relListenMode()?null:'voice');
+  relAudioSet('tone',!relToneOn());
   if(typeof relRender==='function')relRender();
   stRelPanel();};
  var reframe=document.getElementById('srcdraftreframe');

@@ -26,7 +26,7 @@ const CHROME=process.env.CHROME||chromium.executablePath();
    const initial={voice:a.value,mode:m.value,on:relVoiceWanted()};
    a.value='cedar';a.dispatchEvent(new Event('change',{bubbles:true}));
    const chosen=relVoiceName();
-   // Guided tone is exclusive: enabling tone turns narration off.
+   // Guided and Audiobook both permit independent acoustic playback.
    document.getElementById('reltone')?.click();
    const guided={voice:relVoiceWanted(),tone:relToneOn()};
    const mode=document.getElementById('relplaymode');
@@ -38,15 +38,247 @@ const CHROME=process.env.CHROME||chromium.executablePath();
    await authVoice('A short release line.','list');
    window.authCall=old;
    const selected=body&&body.voice, style=body&&body.style;
-   relClose();
-   return {initial,chosen,guided,listen,selected,style};
+   const model=document.getElementById('relregister');
+   if(!model)return {error:'Frequency model missing'};
+   model.value='harmonic';model.dispatchEvent(new Event('change',{bubbles:true}));
+   const vol=document.getElementById('reltonevolume'),narr=document.getElementById('relvoicevolume');
+   if(!vol||!narr)return {error:'Volume controls missing'};
+   vol.value='40';vol.dispatchEvent(new Event('change',{bubbles:true}));
+   narr.value='70';narr.dispatchEvent(new Event('change',{bubbles:true}));
+   const copy=JSON.parse(JSON.stringify(CURP));
+   const round=validateProfile(copy),ui=round.profile&&round.profile.ui;
+   const persisted=!!(round.ok&&ui&&ui.voiceName==='cedar'&&ui.releaseMode==='listen'&&ui.harmonic===true&&ui.toneVolume===.4&&ui.voiceVolume===.7&&ui.voice&&ui.tone);
+   const models=relRegisterMode()==='harmonic'&&NODES.some(n=>releaseRegister(n,'linear').hz!==releaseRegister(n,'harmonic').hz);
+   // Every independent toggle combination is reachable in setup in both modes.
+   // Audiobook's live walker still pauses when narration is disabled.
+   const matrix={};
+   const click=id=>{const e=document.getElementById(id);if(!e)throw Error('missing '+id);e.click();};
+   for(const mode of ['listen','guided']){
+    const el=document.getElementById('relplaymode');
+    el.value=mode;el.dispatchEvent(new Event('change',{bubbles:true}));
+    const choices=[];
+    const read=()=>[relVoiceWanted(),relToneOn()].map(Number).join('');
+    choices.push(read());click('relvoice');choices.push(read());
+    click('reltone');choices.push(read());click('relvoice');choices.push(read());
+    click('reltone');choices.push(read());matrix[mode]=choices;
+   }
+   // Active acoustic retarget must not request a fresh narrated line or move the cursor.
+   const playback=document.getElementById('relplaymode');
+   playback.value='listen';playback.dispatchEvent(new Event('change',{bubbles:true}));
+   const oldSay=window.speakStudio,oldWarm=window.studioWarm;
+   let calls=0;
+   window.speakStudio=function(){calls++;return true;};
+   window.studioWarm=function(){};
+   let stable=false,layout=null;
+   try{
+    click('relgo');
+    const snapshot=()=>JSON.stringify([RUN.phase,RUN.line,RUN.idx,RUN.pass,RUN.tok,calls,CURP.meter]);
+    const before=snapshot();
+    const activeModel=document.getElementById('relregister');
+    activeModel.value='linear';activeModel.dispatchEvent(new Event('change',{bubbles:true}));
+    stable=calls>0&&snapshot()===before&&relRegisterMode()==='linear';
+    const ids=['relvoicepick','relplaymode','relregister','reltonevolume','relvoicevolume','relpause','relstop'];
+    layout=ids.map(id=>{
+     const e=document.getElementById(id);
+     if(!e)return {id,ok:false};
+     const rect=e.getBoundingClientRect(),label=e.getAttribute('aria-label')||
+      Array.from(e.labels||[]).map(l=>l.querySelector('span')?.textContent||l.textContent).join(' ');
+     return {id,label,ok:rect.width>0&&rect.height>0&&rect.left>=-1&&rect.right<=innerWidth+1&&!!label.trim()};
+    });
+   }finally{relClose();window.speakStudio=oldSay;window.studioWarm=oldWarm;}
+   return {initial,chosen,guided,listen,selected,style,persisted,models,matrix,stable,layout};
   });
   const success=!result.error&&result.initial.voice==='marin'&&result.initial.mode==='guided'&&
-   result.initial.on===true&&result.chosen==='cedar'&&result.guided.voice===false&&
+   result.initial.on===true&&result.chosen==='cedar'&&result.guided.voice===true&&
    result.guided.tone===true&&result.listen.voice===true&&result.listen.tone===true&&
    result.listen.mode==='listen'&&result.listen.spacing<result.listen.guidedSpacing&&
-   result.selected==='cedar'&&result.style==='list';
+   result.selected==='cedar'&&result.style==='list'&&result.persisted&&result.models&&
+   ['listen','guided'].every(mode=>result.matrix[mode].join(',')==='11,01,00,10,11')&&
+   result.stable&&result.layout.every(x=>x.ok);
   console.log((success?'ok':'FAIL')+' audiobook '+width+'px '+JSON.stringify(result));
+  if(success)pass++;else fail++;
+  await page.close();
+ }
+
+ // An existing bed must recover its context after suspension, not create a second bed.
+ {
+  const page=await browser.newPage({viewport:{width:390,height:960}});
+  await page.goto(SRC,{waitUntil:'load'});
+  await page.waitForFunction(()=>document.body.classList.contains('booted'),null,{timeout:15000});
+  await page.evaluate(()=>{
+   const press=document.createElement('button');
+   press.id='bed-resume-test';press.textContent='Test audio';
+   press.style.cssText='position:fixed;top:0;left:0;z-index:2147483647';
+   press.onclick=()=>{loadP(0);CURP.ui.toneVolume=0;bedFollow(396,6,.05,.2);};
+   document.body.appendChild(press);
+  });
+  await page.locator('#bed-resume-test').click();
+  const result=await page.evaluate(async()=>{
+   if(!BED||!BED_AC)return {error:'no bed'};
+   const original=BED,ac=BED_AC,delay=ms=>new Promise(r=>setTimeout(r,ms));
+   try{
+    await Promise.race([ac.resume(),delay(2000)]);
+    if(ac.state!=='running')return {error:'context never started'};
+    await ac.suspend();
+    const before=ac.currentTime,suspended=ac.state;
+    bedFollow(396,6,.05,.2);
+    for(let i=0;i<20&&ac.state!=='running';i++)await delay(50);
+    await delay(100);
+    return {suspended,after:ac.state,clockDelta:ac.currentTime-before,sameBed:BED===original,sameContext:BED_AC===ac};
+   }finally{bedStop(.05);await ac.close();}
+  });
+  const success=!result.error&&result.suspended==='suspended'&&result.after==='running'&&result.clockDelta>0&&result.sameBed&&result.sameContext;
+  console.log((success?'ok':'FAIL')+' acoustic context suspension recovery '+JSON.stringify(result));
+  if(success)pass++;else fail++;
+  await page.close();
+ }
+
+ // Measure actual stereo output through the product's acoustic bus.
+ {
+  const page=await browser.newPage({viewport:{width:390,height:960}});
+  await page.goto(SRC,{waitUntil:'load'});
+  await page.waitForFunction(()=>document.body.classList.contains('booted'),null,{timeout:15000});
+  const result=await page.evaluate(async()=>{
+   loadP(0); CURP.ui.toneVolume=1;
+   const sr=48000, ac=new OfflineAudioContext(2,sr*3,sr);
+   const n=NODES.find(n=>{
+    const a=releaseRegister(n,'linear'),b=releaseRegister(n,'harmonic');
+    return a&&b&&a.hz&&b.hz&&Math.abs(a.hz-b.hz)>2;
+   });
+   if(!n)return {error:'No distinct register fixture'};
+   const a=releaseRegister(n,'linear').hz,b=releaseRegister(n,'harmonic').hz;
+   const peak=(v,start,end)=>{
+    let p=0;for(let i=Math.ceil(start*sr);i<Math.floor(end*sr);i++)p=Math.max(p,Math.abs(v[i]));
+    return p;
+   };
+   const freq=(v,start,end)=>{
+    let crossings=0;for(let i=Math.ceil(start*sr)+1;i<Math.floor(end*sr);i++)
+     if(v[i-1]<=0&&v[i]>0)crossings++;
+    return crossings/(end-start);
+   };
+   try{
+    bedOn(ac,ac.destination,a,BED_THETA,BED_GAIN,.05);
+    const changes=[
+     [.30,()=>{bedOff(4);bedOn(ac,ac.destination,b,BED_ALPHA,BED_GAIN,.05);}],
+     [.32,()=>{bedOff(4);bedOn(ac,ac.destination,b,BED_ALPHA,BED_GAIN,.05);}],
+     [.90,()=>bedVolume(.4)],
+     [1.45,()=>bedVolume(0)],
+     [2.00,()=>bedOff(.2)]
+    ];
+    const pending=changes.map(([t,fn])=>ac.suspend(t).then(()=>{fn();return ac.resume();}));
+    const out=await ac.startRendering();await Promise.all(pending);
+    const l=out.getChannelData(0),r=out.getChannelData(1);
+    return {a,b,full:[peak(l,.15,.25),peak(r,.15,.25)],
+     transition:[peak(l,.25,.85),peak(r,.25,.85)],
+     reduced:[peak(l,1.15,1.35),peak(r,1.15,1.35)],
+     muted:[peak(l,1.75,1.95),peak(r,1.75,1.95)],
+     ended:[peak(l,2.5,2.9),peak(r,2.5,2.9)],
+     pitches:[freq(l,.6,.85),freq(r,.6,.85)],gain:BED_GAIN,beat:BED_ALPHA};
+   }finally{BED=null;BED_TAIL=null;}
+  });
+  const success=!result.error&&result.full.every(v=>Math.abs(v-result.gain)<.0002)&&
+   result.transition.every(v=>v<=result.gain+.0002)&&
+   result.reduced.every(v=>Math.abs(v-result.gain*.4)<.0002)&&
+   result.muted.every(v=>v<.00001)&&result.ended.every(v=>v===0)&&
+   Math.abs(result.pitches[0]-(result.b-result.beat/2))<5&&
+   Math.abs(result.pitches[1]-(result.b+result.beat/2))<5;
+  console.log((success?'ok':'FAIL')+' acoustic stereo output, rapid restart, register retarget and mute '+JSON.stringify(result));
+  if(success)pass++;else fail++;
+  await page.close();
+ }
+
+ // A pause or tone-off starts a fade, but the volume slider is still live.
+ // Measure that old bed, then two rapid retirements, with no provider calls.
+ {
+  const page=await browser.newPage({viewport:{width:390,height:960}});
+  await page.goto(SRC,{waitUntil:'load'});
+  await page.waitForFunction(()=>document.body.classList.contains('booted'),null,{timeout:15000});
+  const result=await page.evaluate(async()=>{
+   loadP(0);CURP.ui.toneVolume=1;
+   const sr=48000;
+   const peak=(v,s,e)=>{let p=0;for(let i=Math.ceil(s*sr);i<Math.floor(e*sr);i++)p=Math.max(p,Math.abs(v[i]));return p;};
+   const run=async(rapid,mute=true)=>{
+    const ac=new OfflineAudioContext(2,sr*3,sr);
+    bedOn(ac,ac.destination,seatHz('Root'),BED_THETA,BED_GAIN,.05);
+    let retiredAtMute=0;
+    const changes=rapid?[
+     [.30,()=>{bedOff(4);bedOn(ac,ac.destination,seatHz('Sacral'),BED_THETA,BED_GAIN,.05);}],
+     [.32,()=>{bedOff(4);bedOn(ac,ac.destination,seatHz('Solar'),BED_THETA,BED_GAIN,.05);}],
+     [.33,()=>{if(mute)bedVolume(0);retiredAtMute=typeof BED_RETIRING==='undefined'?0:BED_RETIRING.length;}],
+     [.80,()=>bedOff(.2)]
+    ]:[[.30,()=>bedOff(4)],[.50,()=>bedVolume(0)]];
+    const pending=changes.map(([t,fn])=>ac.suspend(t).then(()=>{fn();return ac.resume();}));
+    const out=await ac.startRendering();await Promise.all(pending);
+    const v=[out.getChannelData(0),out.getChannelData(1)];
+    const r={before:v.map(x=>peak(x,.15,.25)),after:v.map(x=>peak(x,1,1.2)),
+     transition:v.map(x=>peak(x,.25,.50)),live:v.map(x=>peak(x,.64,.75)),
+     retiredAtMute,remaining:typeof BED_RETIRING==='undefined'?-1:BED_RETIRING.length};
+    BED=null;BED_TAIL=null;
+    if(typeof BED_RETIRING!=='undefined')BED_RETIRING=[];
+    return r;
+   };
+   const descriptor=Object.getOwnPropertyDescriptor(AudioParam.prototype,'cancelAndHoldAtTime');
+   try{
+    const ordinary=await run(false),rapid=await run(true),unmuted=await run(true,false);
+    Object.defineProperty(AudioParam.prototype,'cancelAndHoldAtTime',{value:undefined,configurable:true});
+    const fallback=await run(true),fallbackUnmuted=await run(true,false);
+    return {ordinary,rapid,unmuted,fallback,fallbackUnmuted,gain:BED_GAIN};
+   }finally{
+    if(descriptor)Object.defineProperty(AudioParam.prototype,'cancelAndHoldAtTime',descriptor);
+    else delete AudioParam.prototype.cancelAndHoldAtTime;
+    BED=null;BED_TAIL=null;if(typeof BED_RETIRING!=='undefined')BED_RETIRING=[];
+   }
+  });
+  const success=result.ordinary.before.every(v=>Math.abs(v-result.gain)<.0002)&&
+   result.ordinary.after.every(v=>v<.00001)&&
+   [result.rapid,result.unmuted,result.fallback,result.fallbackUnmuted].every(r=>
+    r.retiredAtMute===2&&r.remaining===0&&r.transition.every(v=>v<=result.gain+.0002))&&
+   [result.rapid,result.fallback].every(r=>r.live.every(v=>v<.00001)&&r.after.every(v=>v<.00001))&&
+   [result.unmuted,result.fallbackUnmuted].every(r=>r.live.every(v=>Math.abs(v-result.gain)<.0002));
+  console.log((success?'ok':'FAIL')+' acoustic fade-tail volume and retiring-bed cleanup '+JSON.stringify(result));
+  if(success)pass++;else fail++;
+  await page.close();
+ }
+
+ // A future glide must not change the preceding beat. Retarget the glide
+ // while it is sounding, and measure both ears before and after that press.
+ {
+  const page=await browser.newPage({viewport:{width:390,height:960}});
+  await page.goto(SRC,{waitUntil:'load'});
+  await page.waitForFunction(()=>document.body.classList.contains('booted'),null,{timeout:15000});
+  const result=await page.evaluate(async()=>{
+   loadP(0);CURP.ui.toneVolume=1;
+   const sr=48000,ac=new OfflineAudioContext(2,sr*4,sr),root=seatHz('Root'),heart=seatHz('Heart');
+   function freq(x,s,e){
+    let first=-1,last=-1,n=0;
+    for(let i=Math.floor(s*sr)+1;i<e*sr;i++)if(x[i-1]<0&&x[i]>=0){
+     const t=i-1-x[i-1]/(x[i]-x[i-1]);if(first<0)first=t;last=t;n++;
+    }
+    return (n-1)*sr/(last-first);
+   }
+   try{
+    bedOn(ac,ac.destination,root,BED_THETA,BED_GAIN,.05);
+    bedTo(root,BED_ALPHA,1,1);
+    let anchor=null;
+    const change=ac.suspend(1.5).then(()=>{
+     bedTo(heart,BED_THETA,1);
+     anchor=BED.glide.from.slice();return ac.resume();
+    });
+    const out=await ac.startRendering();await change;
+    const l=out.getChannelData(0),r=out.getChannelData(1);
+    const read=(s,e)=>[freq(l,s,e),freq(r,s,e)];
+    return {root,heart,theta:BED_THETA,alpha:BED_ALPHA,anchor,
+     before:read(.2,.8),approach:read(1.45,1.49),depart:read(1.51,1.55),after:read(2.7,3.4)};
+   }finally{BED=null;BED_TAIL=null;}
+  });
+  const close=(a,b,tol)=>Math.abs(a-b)<tol;
+  const mid=(result.theta+result.alpha)/2;
+  const success=!!result.anchor&&result.before.every((v,i)=>close(v,result.root+(i-.5)*result.theta,.02))&&
+   result.anchor.every((v,i)=>close(v,result.root+(i-.5)*mid,.02))&&
+   result.approach.every((v,i)=>close(v,result.anchor[i],.2))&&
+   result.depart.every((v,i)=>close(v,result.anchor[i],12))&&
+   result.after.every((v,i)=>close(v,result.heart+(i-.5)*result.theta,.02));
+  console.log((success?'ok':'FAIL')+' acoustic scheduled and interrupted glide '+JSON.stringify(result));
   if(success)pass++;else fail++;
   await page.close();
  }

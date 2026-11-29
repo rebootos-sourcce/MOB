@@ -734,9 +734,20 @@ function relMMSS(sec){
    ask, so neither says "out loud" when nothing will be. studioLost is this
    run giving up on the voice after a failure, so one dead server costs one
    line and not one per line. A new run asks again. */
-function relVoiceWanted(){
- /* Guided honors an explicit legacy tone choice; Audiobook permits both. */
- return (relListenMode()||!relToneOn())&&!(typeof CURP!=='undefined'&&CURP&&CURP.ui&&CURP.ui.voice===false);}
+function relAudioPrefs(){return (typeof CURP!=='undefined'&&CURP&&CURP.ui)||{};}
+function relVoiceWanted(){var p=relAudioPrefs();return p.voice!==false&&(relListenMode()||!p.tone||p.audioV2===true);}
+function relAudioVolume(key){var v=relAudioPrefs()[key];return typeof v==='number'&&Number.isFinite(v)?Math.max(0,Math.min(1,v)):1;}
+function relRegisterMode(){return relAudioPrefs().harmonic?'harmonic':'linear';}
+/* One save. An explicit new choice migrates legacy runtime records too. */
+function relAudioSet(k,v,enable){
+ if(typeof CURP==='undefined'||!CURP)return false;
+ if(!CURP.ui)CURP.ui={};
+ if(CURP.ui.audioV2!==true){
+  if(!relListenMode()&&CURP.ui.tone)CURP.ui.voice=false;
+  CURP.ui.audioV2=true;
+ }
+ return uiSet(k,v,null,enable);
+}
 function relListenMode(){
  return !!(typeof CURP!=='undefined'&&CURP&&CURP.ui&&CURP.ui.releaseMode==='listen');}
 function relVoiceName(){
@@ -854,7 +865,10 @@ function relStep(){
   RUN.timer=setTimeout(relListenMode()?function(){
    if(tok!==RUN.tok||moved||RUN.paused)return;
    relListenPause('Audiobook paused because narration did not finish. Press Play to retry this line.');
-  }:next,est+9000);
+  }:function(){
+   if(tok!==RUN.tok||moved||RUN.paused)return;
+   speakStop();RUN.studioLost=true;status(relStudioLostSay(0),'fail');next();
+  },est+9000);
   // Pre-render one line ahead to minimize network gaps between spoken statements.
   if(relListenMode()&&typeof studioWarm==='function'){
    var soon=relSoon();
@@ -1895,8 +1909,9 @@ function relClose(){relHvStop();relHush();relTicker(false);RUN.open=false;RUN.ph
 /* ============================================================
    THE SEAT TONE FOLLOWS THE CARD.
 
-   The pitch is the seat of the address the card is on, its own
-   Solfeggio number, chosen by the address and never by a picker.
+   The pitch follows the address through the selected Linear or Harmonic
+   register, bounded by the reference anchors. An unmeasured address falls
+   back to its own seat.
    The slow pulse under it is the half: theta while the address is
    released, alpha while its opposite installs, which are the two
    bands the book gives those two moments. ui/sound.js makes the
@@ -1916,8 +1931,8 @@ function relToneOn(){
    RUN.speed, about two seconds, and the shortest head the script can speak,
    one gate at the fastest pace, is longer than that, so the pitch has arrived
    before the next line appears and a target never lands on a glide still in
-   flight. The bed restarts a glide from its last target, which is why that
-   margin matters. The fade in takes what is left of the opening, all of it
+   flight. If a control retargets mid-glide, the bed starts at the actual
+   scheduled frequency, not the last target. The fade in takes what is left of the opening, all of it
    from Begin, and arrives with the first address; started once the run is
    under way, by Resume or by the switch, it takes one line. The fade out
    keeps the research's four seconds, because nothing after it can disagree. */
@@ -1926,7 +1941,8 @@ function relTone(){
  if(typeof bedFollow!=='function')return;
  var live=RUN.open&&!RUN.paused&&(RUN.phase==='welcome'||RUN.phase==='opening'||RUN.phase==='run');
  var at=(live&&relToneOn())?relNow():null;
- var hz=(at&&at.n)?seatHz(at.n.b):null;
+ var reading=(at&&at.n)?releaseRegister(at.n,relRegisterMode()):null;
+ var hz=reading?reading.hz:null;
  /* no tone at this seat is silence, never the last seat's tone held over */
  if(!hz){bedStop();return;}
  var fade=RUN.speed, i;
@@ -1936,7 +1952,8 @@ function relTone(){
   if(RUN.phase==='welcome'){var w=relWelcome();
    for(i=RUN.line;i<w.length;i++)fade+=relSec({kind:'welcome',text:w[i]});}
   for(i=(RUN.phase==='opening'?RUN.line:0);i<OPENING.length;i++)fade+=relSec({kind:'open',text:OPENING[i]});}
- bedFollow(hz, at.ch[2]==='truth'?BED_ALPHA:BED_THETA, fade, RUN.speed*REL_GLIDE);}
+ bedFollow(hz, at.ch[2]==='truth'?BED_ALPHA:BED_THETA, fade, RUN.speed*REL_GLIDE);
+ bedVolume(relAudioVolume('toneVolume'));}
 /* THE SWITCH, and it is the account page's own switch, so one control has one
    look wherever it appears. It is on the opening and on the run as well as on
    the panel before them, because a person finds out mid run, in a quiet room,
@@ -1957,13 +1974,11 @@ function relToneRow(n){
  return accTog('Binaural tone','reltone',relToneOn(),hz?hz+' Hz':'',hz?seatCol(n.b):'');}
 /* the voice's own switch. Its note is the standing privacy line cut to its
    facts, said before the voice says a word: who says it and what they are
-   given. ElevenLabs is a company name, so the note says what it is in the same
-   place (round PO). The Atüned server passes the line on and keeps a count of
-   characters, never the line.
+   given. The Atüned server uses OpenAI for narration on this branch.
 
    IT SAID "AND NOTHING ABOUT YOU", and that was false. A line is a pattern
    the person's own story put in this run, "that I am completely alone and
-   nothing is holding me", sent to ElevenLabs whole, so the note says what a
+   nothing is holding me", sent for synthesis whole, so the note says what a
    line carries instead of denying it. In a browser that cannot play audio the
    same row says why nothing will be heard, since a switch that is on and
    silent with no word is the failure this row exists to prevent. */
@@ -1986,7 +2001,15 @@ function relVoiceRow(){
 function relBuzzRow(){
  if(typeof buzzCan!=='function'||!buzzCan()||typeof accTog!=='function')return '';
  return accTog('Vibration','relbuzz',relBuzzOn(),'');}
-function relSwitches(n){return relVoiceRow()+relToneRow(n)+relBuzzRow();}
+function relAudioControls(){
+ var p=relAudioPrefs(), fields='';
+ if(typeof bedCan==='function'&&bedCan())fields+='<label class="rel-voice-field"><span>Frequency model</span><select id="relregister">'
+  +'<option value="linear"'+(!p.harmonic?' selected':'')+'>Linear</option>'
+  +'<option value="harmonic"'+(p.harmonic?' selected':'')+'>Harmonic</option></select></label>'
+  +'<label class="rel-voice-field"><span>Acoustic volume</span><input type="range" id="reltonevolume" min="0" max="100" value="'+Math.round(relAudioVolume('toneVolume')*100)+'"></label>';
+ if(relVoiceCan())fields+='<label class="rel-voice-field"><span>Narration volume</span><input type="range" id="relvoicevolume" min="0" max="100" value="'+Math.round(relAudioVolume('voiceVolume')*100)+'"></label>';
+ return fields?'<div class="rel-voice-box"><div class="rel-voice-tools">'+fields+'</div></div>':'';}
+function relSwitches(n){return relVoiceRow()+relToneRow(n)+relBuzzRow()+relAudioControls();}
 /* ============================================================
    THE LIST, IN FRONT OF THE PERSON. His words, 27 September: "For
    the letting go of believing list and the reframes, it needs to be
@@ -3931,48 +3954,15 @@ function relRender(){
   x.felt=!x.felt; this.setAttribute('aria-pressed',String(x.felt));};});
  if((b=document.getElementById('relpace')))b.onchange=function(){
   RUN.pace=Math.max(0.5,Math.min(2,Math.round((+this.value||1)*10)/10));relRender();};
- /* uiSet is the one writer for the profile's preferences, so this reports
-    through statusSaved like the other switches do. A save that fails leaves
-    the tone on for this visit and says it will not survive a reload, and both
-    halves of that are true.
-
-    TONE AND VOICE ARE THE RUN'S TWO SOUNDS, AND NEVER BOTH AT ONCE, his
-    words: "if it's on, we'll use our sound library... if off, it will be
-    voice only." Turning one on now turns the other off, through the same
-    exact path that switch already uses to turn itself off, so a tone
-    turned on stops a sentence already sounding exactly as a manual voice
-    toggle would, never a flag flipped while the old audio keeps playing
-    (CLAUDE.md: a control must never claim a state it has not reached).
-    Vibration is a third, separate channel (round JQ never named it) and
-    is untouched; turning tone off while vibration is on leaves vibration
-    as the only boundary cue, which is a real consequence of this pairing
-    and not a bug in it. Which of the two rows should still be drawn, one
-    collapsed control or two that react to each other as built here, is
-    open; this ships the two-row shape because it is the smaller, additive
-    change over what is already drawn. */
- if((b=document.getElementById('reltone')))b.onclick=function(){
-  var on=!relToneOn(), wasVoice=relVoiceWanted(), guided=!relListenMode();
-  uiSet('tone',on,guided?'voice':null);
-  if(on&&wasVoice&&guided){
-   RUN.studioLost=false;
-   var live=RUN.open&&!RUN.paused&&(RUN.phase==='welcome'||RUN.phase==='opening'||RUN.phase==='run'
-     ||(RUN.phase==='done'&&RUN.cool<COOLING.length));
-   if(live)relStep(); else {speakStop();relRender();}
-   return;}
-  relRender();};
- /* the voice, off or on mid line: the line starts again in the new state, so
-    a voice turned on is heard at once and a voice turned off never finishes a
-    sentence over silence. Turning it on asks again after a run gave up on it,
-    because the press is the person saying try it now. Turning it on also
-    turns tone off (above); relRender, called on every path below, already
-    calls relTone, which reads the now-false tone and stops the bed itself,
-    so nothing further is needed here for that half. */
+ /* Guided and Audiobook both permit narration with acoustic sound.
+    An acoustic change never restarts the spoken line. */
+ if((b=document.getElementById('reltone')))b.onclick=function(){relAudioSet('tone',!relToneOn());relRender();};
  if((b=document.getElementById('relvoice')))b.onclick=function(){
-  var on=!relVoiceWanted();uiSet('voice',on,relListenMode()?null:'tone');
+  var on=!relVoiceWanted();relAudioSet('voice',on);
   RUN.studioLost=false;
   var live=RUN.open&&!RUN.paused&&(RUN.phase==='welcome'||RUN.phase==='opening'||RUN.phase==='run'
     ||(RUN.phase==='done'&&RUN.cool<COOLING.length));
-  if(live)relStep(); else {if(!relVoiceWanted())speakStop(); relRender();}};
+  relHush(); if(live)relStep(); else relRender();};
  if((b=document.getElementById('relvoicepick')))b.onchange=function(){
   var choice=this.value; if(['marin','cedar','coral','sage'].indexOf(choice)<0)return;
   uiSet('voiceName',choice); RUN.studioLost=false;
@@ -3981,10 +3971,12 @@ function relRender(){
  };
  if((b=document.getElementById('relplaymode')))b.onchange=function(){
   var mode=this.value==='listen'?'listen':'guided';
-  var both=relToneOn()&&relVoiceWanted();
-  uiSet('releaseMode',mode,mode==='guided'&&both?'tone':null,mode==='listen'?'voice':null);
+  relAudioSet('releaseMode',mode,mode==='listen'?'voice':null);
   RUN.studioLost=false;
   var live=RUN.open&&!RUN.paused&&RUN.phase!=='idle'&&!(RUN.phase==='done'&&RUN.cool>=COOLING.length);
   if(live){relHush();relStep();}else relRender();
  };
+ if((b=document.getElementById('relregister')))b.onchange=function(){relAudioSet('harmonic',this.value==='harmonic');relRender();};
+ if((b=document.getElementById('reltonevolume')))b.onchange=function(){relAudioSet('toneVolume',Math.max(0,Math.min(1,+this.value/100)));bedVolume(relAudioVolume('toneVolume'));};
+ if((b=document.getElementById('relvoicevolume')))b.onchange=function(){relAudioSet('voiceVolume',Math.max(0,Math.min(1,+this.value/100)));studioVolume(relAudioVolume('voiceVolume'));};
  if((b=document.getElementById('relbuzz')))b.onclick=function(){uiSet('buzz',!relBuzzOn());relRender();};}

@@ -7016,6 +7016,9 @@ console.log('\n=== "it can\'t hear me": no-speech alone is never read as a failu
 console.log('\n=== the seat tone is binaural, and it is the seat\'s own ===');
 {const tp=await (await browser.newContext({viewport:{width:1600,height:1000}})).newPage(); /* a context of its own, so persisted() can open a second page in it */
  const terr=[]; tp.on('pageerror',e=>terr.push('PAGEERROR: '+e.message));
+ /* The acoustic gate may now have both channels enabled. Block voice requests
+    at the browser boundary, including after the preference reload. No provider spend. */
+ await tp.route('**/v1/voice/synthesize*',route=>route.fulfill({status:503,contentType:'application/json',body:'{"error":"test stub"}',headers:{'access-control-allow-origin':'*'}}));
  await tp.goto(FILE,{waitUntil:'load'}); await booted(tp);
  /* the two beats, read off the page, so no number here can drift from them */
  const [THETA,ALPHA]=await tp.evaluate(()=>[BED_THETA,BED_ALPHA]);
@@ -7198,6 +7201,7 @@ console.log('\n=== the seat tone is binaural, and it is the seat\'s own ===');
  ok(!quietEnd.sw,'and the finished card offers no switch, because nothing is left to sound');
  await tp.evaluate(()=>relClose());
  /* ON, BY A PRESS, SAVED THROUGH THE ONE WRITER, AND NOTHING SOUNDS YET */
+ await tp.evaluate(()=>{relAudioSet('voice',true);});
  await pick();
  await tp.click('#reltone'); await toneSaved(true);
  const s1=await sw(), b1=await bed(), k1=await kept();
@@ -7205,15 +7209,15 @@ console.log('\n=== the seat tone is binaural, and it is the seat\'s own ===');
     and a legacy record with both flags set follows its binaural choice */
  const exclusive=await tp.evaluate(()=>{
   const stored=JSON.parse(localStorage.getItem(PKEY)||'[]').find(r=>r.id===CURP.id);
-  return !!(stored&&stored.ui.tone===true&&stored.ui.voice===false&&!relVoiceWanted());
+  return !!(stored&&stored.ui.tone===true&&stored.ui.voice===true&&relVoiceWanted());
  });
- ok(exclusive,'binaural and voice changes persist together');
+ ok(exclusive,'turning the bed on preserves the independent voice preference');
  const legacyVoice=await tp.evaluate(()=>{
   const was=CURP.ui.voice; CURP.ui.voice=true;
   try{return relVoiceWanted();}
   finally{CURP.ui.voice=was;}
  });
- ok(!legacyVoice,'a legacy record with both flags set follows its explicit binaural choice');
+ ok(legacyVoice,'a current record can use both audio channels');
  const said1=await tp.evaluate(()=>document.getElementById('status').textContent);
  ok(s1&&s1.checked==='true'&&k1===true,'a press turns it on and it is saved to the record, '
   +JSON.stringify([s1&&s1.checked,k1]));
@@ -7225,13 +7229,15 @@ console.log('\n=== the seat tone is binaural, and it is the seat\'s own ===');
  await persisted(tp,id=>{try{const me=JSON.parse(localStorage.getItem('source.profiles')||'[]').filter(r=>r.id===id)[0];
    return !!(me&&me.ui&&me.ui.tone===true);}catch(e){return false;}},toneId,'the tone switch had not left the page before the reload');
  await tp.reload({waitUntil:'load'}); await booted(tp);
+ /* The reload has proved persistence. Keep the waveform portion deterministic. */
+ await tp.evaluate(()=>{relAudioSet('voice',false);});
  await pick();
  const s2=await sw();
  ok(s2&&s2.checked==='true','remembered across a reload, '+JSON.stringify(s2));
  /* BEGIN IS THE PRESS THAT OPENS THE CHANNEL, and the tone is the first seat's */
  await tp.click('#relgo'); await bedOnWait(null);
  await tp.evaluate(()=>clearInterval(RUN.timer));
- const want=await tp.evaluate(()=>RUN.queue.map(function(n){return {b:n.b,hz:seatHz(n.b),col:seatCol(n.b)};}));
+ const want=await tp.evaluate(()=>RUN.queue.map(function(n){return {b:n.b,hz:releaseRegister(n,relRegisterMode()).hz,col:seatCol(n.b)};}));
  const b2=await bed(), s3=await sw();
  ok(b2.on&&b2.ctx==='running'&&b2.carrier===want[0].hz&&b2.beat===THETA,
   'Begin opens the channel inside the press and sounds the first seat, '+want[0].b+' at '
@@ -7284,11 +7290,12 @@ console.log('\n=== the seat tone is binaural, and it is the seat\'s own ===');
  const b9=await bed();
  ok(b9.on&&b9.carrier===want[1].hz,'and turned back on it returns at the seat the card is on, '
   +JSON.stringify(b9));
- /* VOICE TURNS THE RUNNING BED OFF, and the save says tone off, in one write */
- await tp.click('#relvoice'); await toneSaved(false); await bedOffWait();
- const voiceOnly=await tp.evaluate(()=>relVoiceWanted()&&!relToneOn());
- ok(voiceOnly,'Voice stops the running binaural bed and persists tone off');
- await tp.click('#reltone'); await toneSaved(true); await bedOnWait(want[1].hz);
+ /* Both voice toggles leave the live acoustic bed and saved tone intact. */
+ await tp.click('#relvoice'); await toneSaved(true); await bedOnWait(want[1].hz);
+ const voiceAgain=await tp.evaluate(()=>relVoiceWanted()&&relToneOn());
+ await tp.click('#relvoice'); await toneSaved(true); await bedOnWait(want[1].hz);
+ const voiceOff=await tp.evaluate(()=>!relVoiceWanted()&&relToneOn()&&!STUDIO.el);
+ ok(voiceOff&&voiceAgain,'Voice can stop and restart independently of the acoustic bed');
  /* STOP ENDS IT, AND THE CHANNEL IS PUT TO SLEEP ONCE THE FADE IS OVER */
  await tp.click('#relstop'); await tp.waitForTimeout(150);
  const b10=await bed(), end=await tp.evaluate(()=>({phase:RUN.phase,sw:!!document.getElementById('reltone')}));
