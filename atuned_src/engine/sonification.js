@@ -39,7 +39,7 @@ function sonifyGroup(ids,mode){
 function sonifyLink(key,ids,mode,tension){
  if(typeof key!=='string'||!key.trim())return null;
  var g=sonifyGroup(ids,mode);
- return g?{key:'link:'+key+':'+g.key,mode:mode,members:g.members,tension:Number.isFinite(tension)?Math.max(0,Math.min(1,tension)):0}:null;
+ return g?{key:'link:'+key+':'+g.key,visualKey:'wire:'+key,mode:mode,members:g.members,tension:Number.isFinite(tension)?Math.max(0,Math.min(1,tension)):0}:null;
 }
 
 /* A compound is identified by its typed name and its actual leaves.
@@ -57,4 +57,19 @@ function sonifyThread(outer,inner,tension){
  var b=sonifyPatternKey(inner);
  if(!a||!b)return null;
  return {key:a+'|'+b,ids:Number.isInteger(outer.i)?[outer.i]:sonifyPatternIds(outer),tension:Number.isFinite(tension)?Math.max(0,Math.min(1,tension)):0};
+}
+
+/* Pure audiovisual envelope, using a monotonic timestamp in milliseconds.
+   It reflects a scheduled interaction, never a physiological measurement. */
+function sonifyEnvelope(event,key,now){
+ if(!event||typeof key!=='string'||event.key!==key||!Number.isFinite(now)||
+    !Number.isFinite(event.start)||!Number.isFinite(event.duration)||event.duration<=0)return 0;
+ var t=(now-event.start)/event.duration;
+ if(t<=0||t>=1)return 0;
+ return Math.sin(Math.PI*t);
+}
+function sonifyAddressKey(ids){
+ if(!Array.isArray(ids)||!ids.length)return null;
+ var a=Array.from(new Set(ids)).sort(function(a,b){return a-b;});
+ return a.length===1?'address:'+a[0]:'addresses:'+a.join(',');
 }
