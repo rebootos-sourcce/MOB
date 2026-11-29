@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v3643 168788da 2026-11-29 20:25"><head><meta charset="utf-8">
+<html lang="en" data-build="v3645 d2737e3c 2026-11-29 20:28"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -52073,7 +52073,10 @@ function bedCtx(){
    without knowing what was sounding before. A target that is already sounding
    is left alone, so a render that changes nothing moves nothing. */
 function bedFollow(carrier,beat,fadeS,glideS){
- if(BED){ if(BED.c!==carrier||BED.b!==beat)bedTo(carrier,beat,glideS); return true;}
+ if(BED){
+  // The operating system or browser can suspend a live bed without removing it.
+  if(BED.ac===BED_AC&&(BED_AC.state==='suspended'||BED_AC.state==='interrupted'))bedCtx();
+  if(BED.c!==carrier||BED.b!==beat)bedTo(carrier,beat,glideS); return true;}
  var ac=bedCtx(); if(!ac)return false;
  clearTimeout(BED_NAP);
  bedOn(ac,ac.destination,carrier,beat,BED_GAIN,fadeS);
@@ -119084,5 +119087,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="008676966"></div>
+<div id="eof" hidden data-len="008677140"></div>
 </body></html>
