@@ -489,6 +489,9 @@ var ACC_HELD=[
  ['The charge on nine axes','what the answers and the stories wrote'],
  ['The archetype, axis and action answers','what you said about how you act and feel, kept beside the 63'],
  ['The stories','every entry, in your words, as you typed it'],
+ /* SK1, 29 November: a correction is the person's words kept a second
+    time, beside the story, so it is named here before the build keeps one */
+ ['Your corrections','what you told Source AI it got wrong, in your words, kept with the story'],
  ['The imprints','what the engine read out of them'],
  ['The meter','which addresses have been opened and when'],
  ['The snapshots','every saved state of the field'],

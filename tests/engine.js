@@ -8191,7 +8191,7 @@ require('./relhit.js')(E,ok,g);
  ok(again.added===0&&again.held===it.length,'and replaying them on every save is safe: nothing added, all held, '+JSON.stringify({added:again.added,held:again.held}));
 })();
 
-g('SK1 · what the person answered in the Journal is kept on the entry, a seat and an answer, never a correction\'s words');
+g('SK1 · what the person answered in the Journal is kept on the entry, a seat and an answer, and since 29 November a correction\'s words');
 {
  /* SK1, 16 November. A verdict was page memory and srcFresh threw it away at
     Commit. evKept is the one writer, vEntryVerdicts the boundary, and the
@@ -8202,7 +8202,8 @@ g('SK1 · what the person answered in the Journal is kept on the entry, a seat a
     recorded for ob. */
  const {evLedger,evVerdict,evKept,evKeptMax,EV_KEEP_FIX,EV_VERDICT,K2BAND,ENT_KEYS,ENT_VERDICT_KEYS,OB_NEVER,
   blankProfile,saveProfile,validateProfile}=E;
- ok(EV_KEEP_FIX===false,'the correction\'s own words are not kept: the privacy words for them do not exist yet');
+ /* 29 November: the privacy words now say it (SRC_VSTAT in ui/storyui.js, ACC_HELD in ui/account.js), and the flag is on */
+ ok(EV_KEEP_FIX===true,'the correction\'s own words are kept, now the privacy words say so');
  const text='I was afraid all night. I felt so guilty about it.';
  const L=evLedger(text,[],{});
  const heard=Object.keys(L.claims).filter(k=>L.claims[k].mentions>0);
@@ -8214,9 +8215,9 @@ g('SK1 · what the person answered in the Journal is kept on the entry, a seat a
   const r=evVerdict(vs,x[0],x[1],x[2]); if(r.ok)vs=r.verdicts;});
  vs=vs.concat([{seat:'spleen',v:'no'},{seat:a,v:'maybe'}]);
  const kept=evKept(vs,L);
- ok(JSON.stringify(kept)===JSON.stringify([{seat:a,v:'yes'},{seat:b,v:'fix'}]),
+ ok(JSON.stringify(kept)===JSON.stringify([{seat:a,v:'yes'},{seat:b,v:'fix',fix:'it is shame, not guilt'}]),
   'one row a seat and the last answer wins, in the order each was first answered; a seat this entry did not read, an unknown seat and an unknown answer are not kept, got '+JSON.stringify(kept));
- ok(kept.every(r=>!('fix' in r))&&JSON.stringify(kept).indexOf('shame')<0,'a correction keeps its seat and its answer and none of the words typed');
+ ok(kept.filter(r=>'fix' in r).length===1&&kept[1].fix==='it is shame, not guilt','a correction keeps its seat, its answer and the words typed, trimmed, and nothing else does');
  ok(JSON.stringify(evKept([],L))==='[]'&&JSON.stringify(evKept(vs,null))==='[]','nothing answered, or no ledger, keeps nothing');
  const lv=evLedger(text,[],{verdicts:vs});
  ok(lv.claims[b].state==='corrected'&&lv.claims[b].verdict.fix==='it is shame, not guilt',
@@ -8241,7 +8242,9 @@ g('SK1 · what the person answered in the Journal is kept on the entry, a seat a
  refuse([{seat:a,v:'maybe'}],'is not an answer','an answer the ledger does not take');
  refuse([{seat:a,v:'no'},{seat:a,v:'yes'}],'repeats '+a,'a seat twice, which the writer cannot produce');
  refuse([{seat:a,v:'no',text:'x'}],'may not carry text','a key nobody declared');
- refuse([{seat:b,v:'fix',fix:'it is shame'}],'which this build does not keep','a correction carrying its own words while the privacy words do not exist');
+ refuse([{seat:a,v:'yes',fix:'it is shame'}],'belongs only to a correction','words on an answer that is not a correction');
+ {const x=validateProfile(withEnt(ent([{seat:b,v:'fix',fix:'it is shame'}])));
+  ok(x.ok&&x.profile.story.entries[0].verdicts[0].fix==='it is shame','a correction carrying its own words loads exactly as written, errs '+JSON.stringify(x.errs||[]));}
  refuse(Object.keys(K2BAND).concat(['x']).map(k=>({seat:k,v:'no'})),'more than the '+evKeptMax(),'a record longer than one answer a seat');
 }
 
