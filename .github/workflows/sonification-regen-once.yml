@@ -1,4 +1,5 @@
 name: Sonification draft regeneration
+# Round 07: rebuild after scheduled audiovisual presentation; normal PR CI remains required.
 on:
   push:
     branches:
