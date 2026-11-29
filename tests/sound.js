@@ -923,17 +923,33 @@ async function atmGate(browser,FILE,ok,booted){
   }
   for(var hz of cases){
    var members=hz.map(function(f){return {hz:f};});
-   for(var k of ['hover','field','spark']){
-    var row=k==='hover'?atmRow('hover',{registers:hz}):sonifyFitting(SFX_BY[k],{members:members,tension:1});
-    var buf=await M.render(.5,function(ac){sfxRender(ac,ac.destination,row,.01);});
+   for(var k of ['hover','field','spark'])for(var tension of (k==='spark'?[0,.5,1]:[1])){
+    var row=k==='hover'?atmRow('hover',{registers:hz}):sonifyFitting(SFX_BY[k],{members:members,tension:tension});
+    // Observe actual native oscillator frequency scheduling, not just the row
+    // declaration or a mixed-spectrum centroid. The offline graph still renders.
+    var scheduled=[],ramps=[],created=0;
+    var buf=await M.render(.5,function(ac){
+     var make=ac.createOscillator.bind(ac);
+     ac.createOscillator=function(){
+      var o=make(),f=o.frequency,set=f.setValueAtTime.bind(f),ramp=f.exponentialRampToValueAtTime.bind(f);
+      created++;
+      f.setValueAtTime=function(v,t){scheduled.push(v);return set(v,t);};
+      f.exponentialRampToValueAtTime=function(v,t){ramps.push(v);return ramp(v,t);};
+      return o;
+     };
+     sfxRender(ac,ac.destination,row,.01);
+    });
     var m=M.meter(buf,.01),carriers=row.parts.filter(function(p){return p.w==='sine';}).map(function(p){return p.f;});
-    out.push({k:k,hz:hz,carriers:carriers,peak:m.peak,ms:m.ms,step:m.step,cap:k==='hover'?Math.pow(10,ATM_CEIL_DB/20):row.ceil});
+    var error=scheduled.length===hz.length?Math.max.apply(null,scheduled.map(function(v,i){return Math.abs(v-hz[i]);})):null;
+    out.push({k:k,tension:tension,hz:hz,carriers:carriers,scheduled:scheduled,created:created,ramps:ramps.length,error:error,peak:m.peak,ms:m.ms,step:m.step,cap:k==='hover'?Math.pow(10,ATM_CEIL_DB/20):row.ceil});
    }
   }
   return out;
  });
- ok(son.every(r=>JSON.stringify(r.hz)===JSON.stringify(r.carriers)), 'sonification actual row carriers match assigned registers: '+son.length+' rows');
- ok(son.every(r=>r.peak>0&&r.peak<=r.cap&&r.ms<=200&&r.step<.001),'sonification offline output under peak, length and end-step caps: '+JSON.stringify(son));
+ ok(son.length===50&&son.every(r=>JSON.stringify(r.hz)===JSON.stringify(r.carriers)), 'sonification row carriers match assigned registers across all 50 cases: '+son.length);
+ ok(son.length===50&&son.every(r=>r.created===r.hz.length&&r.ramps===0&&Number.isFinite(r.error)&&r.error<=1),
+  'sonification native oscillator scheduled pitch error <=1 Hz, no extra oscillator or glide: '+JSON.stringify(son.map(r=>({k:r.k,tension:r.tension,n:r.hz.length,error:r.error,created:r.created,ramps:r.ramps}))));
+ ok(son.length===50&&son.every(r=>r.peak>0&&r.peak<=r.cap&&r.ms>=0&&r.ms<=200&&r.step<.001),'sonification offline output under peak, length and end-step caps: '+JSON.stringify(son));
  const av=await pg.evaluate(()=>{
   var old=SONIFY_VISUAL,seq=SONIFY_SEQUENCE,now=performance.now();
   sonifyPublish({key:'address:1'},now+5,88);

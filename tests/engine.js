@@ -6677,6 +6677,9 @@ g('40 · the seat tone is the seat\'s own, and it is off until turned on');
 
 g('Sonification · shared register and semantic link contract');
 {const r=require('./sonification-contract.js')(E);ok(r.checks>0,'sonification contract '+r.checks+' assertions');}
+{const fs=require('fs'),path=require('path');const read=f=>fs.readFileSync(path.join(__dirname,'..','atuned_src','ui',f),'utf8');
+ const r=require('./sonification-interaction.js')(read('sound.js'),read('map.js'));
+ ok(r.checks>0&&r.failures===0,'sonification source interaction contract '+r.checks+' assertions');}
 
 g('41 · the twenty one on every history row, and a record from before still loads');
 /* Ruled 26 September, answering BW Q2: keep the twenty one law values on the
