@@ -462,7 +462,7 @@ function wireTouch(k){
 var FIELD_SON_AT=null;
 function fieldSonReading(h){
  if(!h)return null;
- if(h.k==='seat'){var b=PMBANDS.find(function(p){return p.b===h.b;});return b?sonifyRegister({kind:'chakra',id:b.k},sonifyMode()):null;}
+ if(h.k==='seat')return sonifyBand(h.b,sonifyMode());
  return (h.k==='node'||h.k==='anchor'||h.k==='atom')&&h.n?sonifyRegister({kind:'address',id:h.n.i},sonifyMode()):null;
 }
 function fieldSonHover(h){var r=fieldSonReading(h), key=r&&r.key||null, was=FIELD_SON_AT;FIELD_SON_AT=key;if(key&&key!==was)sonifyPoint(r);}
