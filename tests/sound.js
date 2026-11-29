@@ -918,6 +918,9 @@ async function atmGate(browser,FILE,ok,booted){
  const son=await pg.evaluate(async()=>{
   var M=window.__M,out=[],anchors=FLOWSEAT.map(function(s){return s.hz;});
   var cases=anchors.map(function(hz){return [hz];}).concat([anchors]);
+  for(var mode of ['linear','harmonic']){
+   var hz=[];NODES.forEach(function(n){var r=sonifyRegister({kind:'address',id:n.i},mode);if(r&&Number.isFinite(r.hz)&&hz.indexOf(r.hz)<0&&hz.length<8)hz.push(r.hz);});cases.push(hz);
+  }
   for(var hz of cases){
    var members=hz.map(function(f){return {hz:f};});
    for(var k of ['hover','field','spark']){
@@ -940,6 +943,11 @@ async function atmGate(browser,FILE,ok,booted){
   SONIFY_VISUAL=old;SONIFY_SEQUENCE=seq;return out;
  });
  ok(av.before===0&&av.peak===1&&av.after===0&&av.other===0,'scheduled presentation envelope is bounded and semantic: '+JSON.stringify(av));
+ const parity=await pg.evaluate(()=>{
+  var mode=sonifyMode(),a=coneSonReading({n:NODES[0]}),b=sonifyRegister({kind:'address',id:NODES[0].i},mode);
+  return {address:JSON.stringify(a)===JSON.stringify(b),seats:MIRROR.every(function(m){return JSON.stringify(coneSonReading({m:m}))===JSON.stringify(sonifyBand(m.seat,mode));}),core:coneSonReading({core:true})===null,path:coneSonReading({path:0,m:MIRROR[0]})===null};
+ });
+ ok(Object.values(parity).every(Boolean),'Compass shares exact address and seat contract, no invented core/path pitch: '+JSON.stringify(parity));
  /* ---------- C. the room under a zoom ---------- */
  const C=await pg.evaluate(async()=>{
   var M=window.__M, o={};
