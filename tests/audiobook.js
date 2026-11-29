@@ -61,6 +61,60 @@ const CHROME=process.env.CHROME||chromium.executablePath();
   if(success)pass++;else fail++;
   await page.close();
  }
+
+ // Measure actual stereo output through the product's acoustic bus.
+ {
+  const page=await browser.newPage({viewport:{width:390,height:960}});
+  await page.goto(SRC,{waitUntil:'load'});
+  await page.waitForFunction(()=>document.body.classList.contains('booted'),null,{timeout:15000});
+  const result=await page.evaluate(async()=>{
+   loadP(0); CURP.ui.toneVolume=1;
+   const sr=48000, ac=new OfflineAudioContext(2,sr*3,sr);
+   const n=NODES.find(n=>{
+    const a=releaseRegister(n,'linear'),b=releaseRegister(n,'harmonic');
+    return a&&b&&a.hz&&b.hz&&Math.abs(a.hz-b.hz)>2;
+   });
+   if(!n)return {error:'No distinct register fixture'};
+   const a=releaseRegister(n,'linear').hz,b=releaseRegister(n,'harmonic').hz;
+   const peak=(v,start,end)=>{
+    let p=0;for(let i=Math.ceil(start*sr);i<Math.floor(end*sr);i++)p=Math.max(p,Math.abs(v[i]));
+    return p;
+   };
+   const freq=(v,start,end)=>{
+    let crossings=0;for(let i=Math.ceil(start*sr)+1;i<Math.floor(end*sr);i++)
+     if(v[i-1]<=0&&v[i]>0)crossings++;
+    return crossings/(end-start);
+   };
+   try{
+    bedOn(ac,ac.destination,a,BED_THETA,BED_GAIN,.05);
+    const changes=[
+     [.30,()=>{bedOff(4);bedOn(ac,ac.destination,b,BED_ALPHA,BED_GAIN,.05);}],
+     [.32,()=>{bedOff(4);bedOn(ac,ac.destination,b,BED_ALPHA,BED_GAIN,.05);}],
+     [.90,()=>bedVolume(.4)],
+     [1.45,()=>bedVolume(0)],
+     [2.00,()=>bedOff(.2)]
+    ];
+    const pending=changes.map(([t,fn])=>ac.suspend(t).then(()=>{fn();return ac.resume();}));
+    const out=await ac.startRendering();await Promise.all(pending);
+    const l=out.getChannelData(0),r=out.getChannelData(1);
+    return {a,b,full:[peak(l,.15,.25),peak(r,.15,.25)],
+     transition:[peak(l,.25,.85),peak(r,.25,.85)],
+     reduced:[peak(l,1.15,1.35),peak(r,1.15,1.35)],
+     muted:[peak(l,1.75,1.95),peak(r,1.75,1.95)],
+     ended:[peak(l,2.5,2.9),peak(r,2.5,2.9)],
+     pitches:[freq(l,.6,.85),freq(r,.6,.85)],gain:BED_GAIN,beat:BED_ALPHA};
+   }finally{BED=null;BED_TAIL=null;}
+  });
+  const success=!result.error&&result.full.every(v=>Math.abs(v-result.gain)<.0002)&&
+   result.transition.every(v=>v<=result.gain+.0002)&&
+   result.reduced.every(v=>Math.abs(v-result.gain*.4)<.0002)&&
+   result.muted.every(v=>v<.00001)&&result.ended.every(v=>v===0)&&
+   Math.abs(result.pitches[0]-(result.b-result.beat/2))<5&&
+   Math.abs(result.pitches[1]-(result.b+result.beat/2))<5;
+  console.log((success?'ok':'FAIL')+' acoustic stereo output, rapid restart, register retarget and mute '+JSON.stringify(result));
+  if(success)pass++;else fail++;
+  await page.close();
+ }
  // Audio failure must pause Audiobook rather than silently complete a Release.
  // The next Play press retries the identical step, never a new release record.
  {
