@@ -49,14 +49,52 @@ const CHROME=process.env.CHROME||chromium.executablePath();
    const round=validateProfile(copy),ui=round.profile&&round.profile.ui;
    const persisted=!!(round.ok&&ui&&ui.voiceName==='cedar'&&ui.releaseMode==='listen'&&ui.harmonic===true&&ui.toneVolume===.4&&ui.voiceVolume===.7&&ui.voice&&ui.tone);
    const models=relRegisterMode()==='harmonic'&&NODES.some(n=>releaseRegister(n,'linear').hz!==releaseRegister(n,'harmonic').hz);
-   relClose();
-   return {initial,chosen,guided,listen,selected,style,persisted,models};
+   // Every independent toggle combination is reachable in setup in both modes.
+   // Audiobook's live walker still pauses when narration is disabled.
+   const matrix={};
+   const click=id=>{const e=document.getElementById(id);if(!e)throw Error('missing '+id);e.click();};
+   for(const mode of ['listen','guided']){
+    const el=document.getElementById('relplaymode');
+    el.value=mode;el.dispatchEvent(new Event('change',{bubbles:true}));
+    const choices=[];
+    const read=()=>[relVoiceWanted(),relToneOn()].map(Number).join('');
+    choices.push(read());click('relvoice');choices.push(read());
+    click('reltone');choices.push(read());click('relvoice');choices.push(read());
+    click('reltone');choices.push(read());matrix[mode]=choices;
+   }
+   // Active acoustic retarget must not request a fresh narrated line or move the cursor.
+   const playback=document.getElementById('relplaymode');
+   playback.value='listen';playback.dispatchEvent(new Event('change',{bubbles:true}));
+   const oldSay=window.speakStudio,oldWarm=window.studioWarm;
+   let calls=0;
+   window.speakStudio=function(){calls++;return true;};
+   window.studioWarm=function(){};
+   let stable=false,layout=null;
+   try{
+    click('relgo');
+    const snapshot=()=>JSON.stringify([RUN.phase,RUN.line,RUN.idx,RUN.pass,RUN.tok,calls,CURP.meter]);
+    const before=snapshot();
+    const activeModel=document.getElementById('relregister');
+    activeModel.value='linear';activeModel.dispatchEvent(new Event('change',{bubbles:true}));
+    stable=calls>0&&snapshot()===before&&relRegisterMode()==='linear';
+    const ids=['relvoicepick','relplaymode','relregister','reltonevolume','relvoicevolume','relpause','relstop'];
+    layout=ids.map(id=>{
+     const e=document.getElementById(id);
+     if(!e)return {id,ok:false};
+     const rect=e.getBoundingClientRect(),label=e.getAttribute('aria-label')||
+      Array.from(e.labels||[]).map(l=>l.querySelector('span')?.textContent||l.textContent).join(' ');
+     return {id,label,ok:rect.width>0&&rect.height>0&&rect.left>=-1&&rect.right<=innerWidth+1&&!!label.trim()};
+    });
+   }finally{relClose();window.speakStudio=oldSay;window.studioWarm=oldWarm;}
+   return {initial,chosen,guided,listen,selected,style,persisted,models,matrix,stable,layout};
   });
   const success=!result.error&&result.initial.voice==='marin'&&result.initial.mode==='guided'&&
    result.initial.on===true&&result.chosen==='cedar'&&result.guided.voice===true&&
    result.guided.tone===true&&result.listen.voice===true&&result.listen.tone===true&&
    result.listen.mode==='listen'&&result.listen.spacing<result.listen.guidedSpacing&&
-   result.selected==='cedar'&&result.style==='list'&&result.persisted&&result.models;
+   result.selected==='cedar'&&result.style==='list'&&result.persisted&&result.models&&
+   ['listen','guided'].every(mode=>result.matrix[mode].join(',')==='11,01,00,10,11')&&
+   result.stable&&result.layout.every(x=>x.ok);
   console.log((success?'ok':'FAIL')+' audiobook '+width+'px '+JSON.stringify(result));
   if(success)pass++;else fail++;
   await page.close();
@@ -126,31 +164,44 @@ const CHROME=process.env.CHROME||chromium.executablePath();
    loadP(0);CURP.ui.toneVolume=1;
    const sr=48000;
    const peak=(v,s,e)=>{let p=0;for(let i=Math.ceil(s*sr);i<Math.floor(e*sr);i++)p=Math.max(p,Math.abs(v[i]));return p;};
-   const run=async(rapid)=>{
+   const run=async(rapid,mute=true)=>{
     const ac=new OfflineAudioContext(2,sr*3,sr);
     bedOn(ac,ac.destination,seatHz('Root'),BED_THETA,BED_GAIN,.05);
     let retiredAtMute=0;
     const changes=rapid?[
      [.30,()=>{bedOff(4);bedOn(ac,ac.destination,seatHz('Sacral'),BED_THETA,BED_GAIN,.05);}],
      [.32,()=>{bedOff(4);bedOn(ac,ac.destination,seatHz('Solar'),BED_THETA,BED_GAIN,.05);}],
-     [.33,()=>{bedVolume(0);retiredAtMute=typeof BED_RETIRING==='undefined'?0:BED_RETIRING.length;}],
+     [.33,()=>{if(mute)bedVolume(0);retiredAtMute=typeof BED_RETIRING==='undefined'?0:BED_RETIRING.length;}],
      [.80,()=>bedOff(.2)]
     ]:[[.30,()=>bedOff(4)],[.50,()=>bedVolume(0)]];
     const pending=changes.map(([t,fn])=>ac.suspend(t).then(()=>{fn();return ac.resume();}));
     const out=await ac.startRendering();await Promise.all(pending);
     const v=[out.getChannelData(0),out.getChannelData(1)];
     const r={before:v.map(x=>peak(x,.15,.25)),after:v.map(x=>peak(x,1,1.2)),
+     transition:v.map(x=>peak(x,.25,.50)),live:v.map(x=>peak(x,.64,.75)),
      retiredAtMute,remaining:typeof BED_RETIRING==='undefined'?-1:BED_RETIRING.length};
     BED=null;BED_TAIL=null;
     if(typeof BED_RETIRING!=='undefined')BED_RETIRING=[];
     return r;
    };
-   try{return {ordinary:await run(false),rapid:await run(true),gain:BED_GAIN};}
-   finally{BED=null;BED_TAIL=null;if(typeof BED_RETIRING!=='undefined')BED_RETIRING=[];}
+   const descriptor=Object.getOwnPropertyDescriptor(AudioParam.prototype,'cancelAndHoldAtTime');
+   try{
+    const ordinary=await run(false),rapid=await run(true),unmuted=await run(true,false);
+    Object.defineProperty(AudioParam.prototype,'cancelAndHoldAtTime',{value:undefined,configurable:true});
+    const fallback=await run(true),fallbackUnmuted=await run(true,false);
+    return {ordinary,rapid,unmuted,fallback,fallbackUnmuted,gain:BED_GAIN};
+   }finally{
+    if(descriptor)Object.defineProperty(AudioParam.prototype,'cancelAndHoldAtTime',descriptor);
+    else delete AudioParam.prototype.cancelAndHoldAtTime;
+    BED=null;BED_TAIL=null;if(typeof BED_RETIRING!=='undefined')BED_RETIRING=[];
+   }
   });
   const success=result.ordinary.before.every(v=>Math.abs(v-result.gain)<.0002)&&
-   result.ordinary.after.every(v=>v<.00001)&&result.rapid.after.every(v=>v<.00001)&&
-   result.rapid.retiredAtMute===2&&result.rapid.remaining===0;
+   result.ordinary.after.every(v=>v<.00001)&&
+   [result.rapid,result.unmuted,result.fallback,result.fallbackUnmuted].every(r=>
+    r.retiredAtMute===2&&r.remaining===0&&r.transition.every(v=>v<=result.gain+.0002))&&
+   [result.rapid,result.fallback].every(r=>r.live.every(v=>v<.00001)&&r.after.every(v=>v<.00001))&&
+   [result.unmuted,result.fallbackUnmuted].every(r=>r.live.every(v=>Math.abs(v-result.gain)<.0002));
   console.log((success?'ok':'FAIL')+' acoustic fade-tail volume and retiring-bed cleanup '+JSON.stringify(result));
   if(success)pass++;else fail++;
   await page.close();
