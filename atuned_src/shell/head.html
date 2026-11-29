@@ -3325,6 +3325,12 @@ button.ich-b:hover{background:var(--panel-2)}
 /* a long name wraps rather than losing its end: "Control Freak + Hyper-Vigilant" is two patterns, and cut at the plus it read as one */
 .ich-nm{min-width:0;overflow-wrap:anywhere;padding:5px 0}
 .ich-r.sel .ich-b{background:color-mix(in srgb,var(--c,var(--accent)) 16%,transparent)}
+/* the row above the patterns: three symbols, even thirds, parent at the left */
+.ich-up{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:8px}
+.ich-c{display:flex;align-items:center;gap:8px;min-width:0;min-height:var(--tap);font-size:13px;line-height:1.3;
+ color:var(--ink);cursor:help;border-radius:var(--r-xs)}
+.ich-c:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.ich-c .ich-nm{padding:0}
 .ich-k{flex:0 0 auto;display:flex;align-items:center;justify-content:flex-end;min-width:var(--tap);min-height:var(--tap);
  padding:0 2px;font-size:11px;color:var(--mid);cursor:help;border-radius:var(--r-xs)}
 /* WHAT IS SELECTED: its chain mark in a ring, its name, its kind in words and
@@ -8689,11 +8695,16 @@ body.tab-ritual #rit .rel-act{position:sticky;bottom:0;background:var(--bg);
    screen, and the one control it leaves is the way back. */
 body.tab-ritual #lpanel>*:not(.lfold):not(.fl-rail){display:none!important}
 body.tab-ritual #rpanel>*:not(.rfold):not(.fl-rail):not([data-sec="you"]){display:none!important}
-/* AND THE INFO RAIL STANDS AT ITS TOP, 29 November: Source AI and the chain
-   first on every page, his words (ui/inforail.js), then this page's own
-   tracker. The tracker comes earlier in the document, so the order is set
-   here rather than by moving markup the Flow gates read by id. */
-body.tab-ritual #rpanel>[data-sec="you"]{order:-1}
+/* AND THE INFO RAIL STANDS UNDER THIS PAGE'S TRACKER, 29 November, the
+   team's pick, open to his correction. His words that day put Source AI and
+   the chain at the very top of the right rail on every page; his round SW
+   words on this rail were "I want everything in that right rail above the
+   fold", and tests/ritweek.js RW14 holds Avatar's own foot inside 1000.
+   Measured at 1600x1000 with seven points kept: the tracker alone ends at
+   932, 58 pixels of room; the Insight section above it put Avatar at 1498,
+   and even folded to its header, at 1014. Both cannot hold, so this page
+   keeps its tracker first, the way the Wisdom school keeps its own rail,
+   and the info rail follows directly under it in document order. */
 body:not(.tab-ritual) .fl-rail{display:none}
 /* THE BODY AND THE COMPASS EACH OWN THE LEFT COLUMN, 27 November, his words:
    "For the body, the left rail, all that content does not apply" and "Rip

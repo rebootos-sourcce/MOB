@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v3569 c5bc9606 2026-11-30 02:59"><head><meta charset="utf-8">
+<html lang="en" data-build="v3570 4dfcc5fa 2026-11-30 02:59"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -3325,6 +3325,12 @@ button.ich-b:hover{background:var(--panel-2)}
 /* a long name wraps rather than losing its end: "Control Freak + Hyper-Vigilant" is two patterns, and cut at the plus it read as one */
 .ich-nm{min-width:0;overflow-wrap:anywhere;padding:5px 0}
 .ich-r.sel .ich-b{background:color-mix(in srgb,var(--c,var(--accent)) 16%,transparent)}
+/* the row above the patterns: three symbols, even thirds, parent at the left */
+.ich-up{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:8px}
+.ich-c{display:flex;align-items:center;gap:8px;min-width:0;min-height:var(--tap);font-size:13px;line-height:1.3;
+ color:var(--ink);cursor:help;border-radius:var(--r-xs)}
+.ich-c:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.ich-c .ich-nm{padding:0}
 .ich-k{flex:0 0 auto;display:flex;align-items:center;justify-content:flex-end;min-width:var(--tap);min-height:var(--tap);
  padding:0 2px;font-size:11px;color:var(--mid);cursor:help;border-radius:var(--r-xs)}
 /* WHAT IS SELECTED: its chain mark in a ring, its name, its kind in words and
@@ -8689,11 +8695,16 @@ body.tab-ritual #rit .rel-act{position:sticky;bottom:0;background:var(--bg);
    screen, and the one control it leaves is the way back. */
 body.tab-ritual #lpanel>*:not(.lfold):not(.fl-rail){display:none!important}
 body.tab-ritual #rpanel>*:not(.rfold):not(.fl-rail):not([data-sec="you"]){display:none!important}
-/* AND THE INFO RAIL STANDS AT ITS TOP, 29 November: Source AI and the chain
-   first on every page, his words (ui/inforail.js), then this page's own
-   tracker. The tracker comes earlier in the document, so the order is set
-   here rather than by moving markup the Flow gates read by id. */
-body.tab-ritual #rpanel>[data-sec="you"]{order:-1}
+/* AND THE INFO RAIL STANDS UNDER THIS PAGE'S TRACKER, 29 November, the
+   team's pick, open to his correction. His words that day put Source AI and
+   the chain at the very top of the right rail on every page; his round SW
+   words on this rail were "I want everything in that right rail above the
+   fold", and tests/ritweek.js RW14 holds Avatar's own foot inside 1000.
+   Measured at 1600x1000 with seven points kept: the tracker alone ends at
+   932, 58 pixels of room; the Insight section above it put Avatar at 1498,
+   and even folded to its header, at 1014. Both cannot hold, so this page
+   keeps its tracker first, the way the Wisdom school keeps its own rail,
+   and the info rail follows directly under it in document order. */
 body:not(.tab-ritual) .fl-rail{display:none}
 /* THE BODY AND THE COMPASS EACH OWN THE LEFT COLUMN, 27 November, his words:
    "For the body, the left rail, all that content does not apply" and "Rip
@@ -117760,7 +117771,10 @@ try{window.__at&&window.__at('ui/insightui.js');}catch(e){}
    show it (shell/head.html, "THE INFO RAIL IS ON EVERY PAGE"), and Clients
    carries the client's own section instead (pracRail, ui/practitioner.js).
    The Wisdom school keeps its own rail, which is his "maybe the knowledge
-   base rail's different" (kbtRail, ui/kbtable.js).
+   base rail's different" (kbtRail, ui/kbtable.js). On Ritual the section
+   stands under the page's own tracker rather than above it, the one place
+   it is not at the top: his round SW ruling keeps that tracker above the
+   fold, and measured there was 58 pixels of room (shell/head.html says it).
 
    THIS FILE ADDS TWO THINGS AT THE TOP OF THAT SECTION, and builds neither
    a second time:
@@ -117775,8 +117789,9 @@ try{window.__at&&window.__at('ui/insightui.js');}catch(e){}
    delegated here, once, so a copy of the control on another rail (the
    Wisdom school's) works the same with no second wiring.
 
-   THE CHAIN. One line, parent above child: character, domain, archetype,
-   mask, super complex, hyper complex, complex, saboteur, address. Read off
+   THE CHAIN. One line, parent above child: the domain, archetype and mask
+   in one row of symbols (irChip, below says why), then super complex, hyper
+   complex, complex, saboteur and the address. Read off
    the graph every trace surface reads (tsCurrentGraph, the same
    traceFromRecord chGraph builds the Character page's trace card from,
    through the plan's lock), walked with tsChainLine, the single path form
@@ -117836,18 +117851,36 @@ function irChainHtml(r){
  var sel=insSelNow(), i0=irChainFrom(sel,r); if(i0<0)return '';
  var L=stkLineage(sel,r), selKey=sel?(sel.kind==='addr'?'addr:'+sel.i:sel.kind+':'+sel.nm):'';
  var line=tsChainLine(g,'pattern:'+i0,irPick(r,L,g));
- var rungs=[irRung('pattern',i0,BY[i0].k,r,selKey)];
+ var rungs=[irRung('pattern',i0,BY[i0].k,r,selKey)], above=[];
  for(var j=0;j<line.length;j++){
   var pt=line[j].pt, k=IR_KIND[pt.type];
   /* a level the plan cannot see ends the line there: the stack greys that
      level and names the tier, and the chain never prints what it hides */
   if(k&&typeof lockSees==='function'&&!lockSees(k))break;
-  var label=pt.type==='character'?'You':((pt.card&&pt.card.label!=null)?String(pt.card.label):String(pt.id));
-  rungs.push(irRung(pt.type,pt.id,label,r,selKey));}
+  var label=(pt.card&&pt.card.label!=null)?String(pt.card.label):String(pt.id);
+  if(IR_ABOVE.indexOf(pt.type)>=0)above.push(irChip(pt.type,label,r));
+  else if(pt.type!=='character')rungs.push(irRung(pt.type,pt.id,label,r,selKey));}
  var tip=unpackOf('chain');
  return '<div class="stk-lh ich-h" tabindex="0" role="heading" aria-level="3" data-tip-k="Chain" data-tip="'+esc(tip)+'"'
   +' aria-label="'+esc('Chain. '+tip)+'">'+svgI('<path d="'+IR_CHAINGLYPH+'"/>')+'<b>Chain</b></div>'
-  +'<ol class="ich" aria-label="Chain, parent first">'+rungs.reverse().join('')+'</ol>';}
+  +'<ol class="ich" aria-label="Chain, parent first">'
+  +(above.length?'<li class="ich-r ich-up">'+above.reverse().join('')+'</li>':'')
+  +rungs.reverse().join('')+'</ol>';}
+/* ABOVE THE PATTERNS, ONE ROW OF SYMBOLS. The domain, the archetype and the
+   mask are each one name and press nowhere, so they stand side by side in
+   one row, parent at the left, the symbol and the name, the kind on hover
+   and tap: symbol first, his 16 November ruling. Nine rows a tap tall put
+   the stack 867 pixels under the reading, measured, past the 800 the
+   Insight gate holds so the stack stays a short scroll away; this row, and
+   leaving out the character rung, which is you on every chain and says
+   nothing a line can tell apart, bring it back under. */
+var IR_ABOVE=['domain','archetype','mask'];
+function irChip(type,label,r){
+ var word=IR_WORD[type], col=type==='mask'?insColFor({kind:'mask',nm:label},r)
+  :type==='archetype'?insColFor({kind:'arch',nm:label},r):'var(--accent)';
+ return '<span class="ich-c" style="--c:'+col+'"'+(unpAttr(word,null,label+', '+word)||' tabindex="0"')
+  +' aria-label="'+esc(label+', '+word)+'"><span class="ich-g" aria-hidden="true">'+svgI('<path d="'+INS_PLAINGLYPH+'"/>')+'</span>'
+  +'<span class="ich-nm">'+esc(label)+'</span></span>';}
 function railChain(r){
  var host=document.getElementById('inspath'); if(!host)return;
  r=r||computeSeen();
@@ -120151,5 +120184,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="008809653"></div>
+<div id="eof" hidden data-len="008812057"></div>
 </body></html>

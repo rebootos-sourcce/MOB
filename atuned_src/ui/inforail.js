@@ -19,7 +19,10 @@
    show it (shell/head.html, "THE INFO RAIL IS ON EVERY PAGE"), and Clients
    carries the client's own section instead (pracRail, ui/practitioner.js).
    The Wisdom school keeps its own rail, which is his "maybe the knowledge
-   base rail's different" (kbtRail, ui/kbtable.js).
+   base rail's different" (kbtRail, ui/kbtable.js). On Ritual the section
+   stands under the page's own tracker rather than above it, the one place
+   it is not at the top: his round SW ruling keeps that tracker above the
+   fold, and measured there was 58 pixels of room (shell/head.html says it).
 
    THIS FILE ADDS TWO THINGS AT THE TOP OF THAT SECTION, and builds neither
    a second time:
@@ -34,8 +37,9 @@
    delegated here, once, so a copy of the control on another rail (the
    Wisdom school's) works the same with no second wiring.
 
-   THE CHAIN. One line, parent above child: character, domain, archetype,
-   mask, super complex, hyper complex, complex, saboteur, address. Read off
+   THE CHAIN. One line, parent above child: the domain, archetype and mask
+   in one row of symbols (irChip, below says why), then super complex, hyper
+   complex, complex, saboteur and the address. Read off
    the graph every trace surface reads (tsCurrentGraph, the same
    traceFromRecord chGraph builds the Character page's trace card from,
    through the plan's lock), walked with tsChainLine, the single path form
@@ -95,18 +99,36 @@ function irChainHtml(r){
  var sel=insSelNow(), i0=irChainFrom(sel,r); if(i0<0)return '';
  var L=stkLineage(sel,r), selKey=sel?(sel.kind==='addr'?'addr:'+sel.i:sel.kind+':'+sel.nm):'';
  var line=tsChainLine(g,'pattern:'+i0,irPick(r,L,g));
- var rungs=[irRung('pattern',i0,BY[i0].k,r,selKey)];
+ var rungs=[irRung('pattern',i0,BY[i0].k,r,selKey)], above=[];
  for(var j=0;j<line.length;j++){
   var pt=line[j].pt, k=IR_KIND[pt.type];
   /* a level the plan cannot see ends the line there: the stack greys that
      level and names the tier, and the chain never prints what it hides */
   if(k&&typeof lockSees==='function'&&!lockSees(k))break;
-  var label=pt.type==='character'?'You':((pt.card&&pt.card.label!=null)?String(pt.card.label):String(pt.id));
-  rungs.push(irRung(pt.type,pt.id,label,r,selKey));}
+  var label=(pt.card&&pt.card.label!=null)?String(pt.card.label):String(pt.id);
+  if(IR_ABOVE.indexOf(pt.type)>=0)above.push(irChip(pt.type,label,r));
+  else if(pt.type!=='character')rungs.push(irRung(pt.type,pt.id,label,r,selKey));}
  var tip=unpackOf('chain');
  return '<div class="stk-lh ich-h" tabindex="0" role="heading" aria-level="3" data-tip-k="Chain" data-tip="'+esc(tip)+'"'
   +' aria-label="'+esc('Chain. '+tip)+'">'+svgI('<path d="'+IR_CHAINGLYPH+'"/>')+'<b>Chain</b></div>'
-  +'<ol class="ich" aria-label="Chain, parent first">'+rungs.reverse().join('')+'</ol>';}
+  +'<ol class="ich" aria-label="Chain, parent first">'
+  +(above.length?'<li class="ich-r ich-up">'+above.reverse().join('')+'</li>':'')
+  +rungs.reverse().join('')+'</ol>';}
+/* ABOVE THE PATTERNS, ONE ROW OF SYMBOLS. The domain, the archetype and the
+   mask are each one name and press nowhere, so they stand side by side in
+   one row, parent at the left, the symbol and the name, the kind on hover
+   and tap: symbol first, his 16 November ruling. Nine rows a tap tall put
+   the stack 867 pixels under the reading, measured, past the 800 the
+   Insight gate holds so the stack stays a short scroll away; this row, and
+   leaving out the character rung, which is you on every chain and says
+   nothing a line can tell apart, bring it back under. */
+var IR_ABOVE=['domain','archetype','mask'];
+function irChip(type,label,r){
+ var word=IR_WORD[type], col=type==='mask'?insColFor({kind:'mask',nm:label},r)
+  :type==='archetype'?insColFor({kind:'arch',nm:label},r):'var(--accent)';
+ return '<span class="ich-c" style="--c:'+col+'"'+(unpAttr(word,null,label+', '+word)||' tabindex="0"')
+  +' aria-label="'+esc(label+', '+word)+'"><span class="ich-g" aria-hidden="true">'+svgI('<path d="'+INS_PLAINGLYPH+'"/>')+'</span>'
+  +'<span class="ich-nm">'+esc(label)+'</span></span>';}
 function railChain(r){
  var host=document.getElementById('inspath'); if(!host)return;
  r=r||computeSeen();
