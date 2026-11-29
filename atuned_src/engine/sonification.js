@@ -36,10 +36,10 @@ function sonifyGroup(ids,mode){
 
 /* Semantic relationship identity is supplied by the existing renderer or
    graph, never inferred from screen coordinates. A link is not a new edge. */
-function sonifyLink(key,ids,mode){
+function sonifyLink(key,ids,mode,tension){
  if(typeof key!=='string'||!key.trim())return null;
  var g=sonifyGroup(ids,mode);
- return g?{key:'link:'+key+':'+g.key,mode:mode,members:g.members}:null;
+ return g?{key:'link:'+key+':'+g.key,mode:mode,members:g.members,tension:Number.isFinite(tension)?Math.max(0,Math.min(1,tension)):0}:null;
 }
 
 /* A compound is identified by its typed name and its actual leaves.
@@ -52,9 +52,9 @@ function sonifyPatternIds(o){
 function sonifyPatternKey(o){
  return o&&o.kind&&typeof o.nm==='string'?o.kind+':'+o.nm+':'+sonifyPatternIds(o).join(','):null;
 }
-function sonifyThread(outer,inner){
+function sonifyThread(outer,inner,tension){
  var a=Number.isInteger(outer&&outer.i)?'address:'+outer.i:sonifyPatternKey(outer);
  var b=sonifyPatternKey(inner);
  if(!a||!b)return null;
- return {key:a+'|'+b,ids:Number.isInteger(outer.i)?[outer.i]:sonifyPatternIds(outer)};
+ return {key:a+'|'+b,ids:Number.isInteger(outer.i)?[outer.i]:sonifyPatternIds(outer),tension:Number.isFinite(tension)?Math.max(0,Math.min(1,tension)):0};
 }
