@@ -26,7 +26,7 @@ const CHROME=process.env.CHROME||chromium.executablePath();
    const initial={voice:a.value,mode:m.value,on:relVoiceWanted()};
    a.value='cedar';a.dispatchEvent(new Event('change',{bubbles:true}));
    const chosen=relVoiceName();
-   // Guided tone is exclusive: enabling tone turns narration off.
+   // Guided and Audiobook both permit independent acoustic playback.
    document.getElementById('reltone')?.click();
    const guided={voice:relVoiceWanted(),tone:relToneOn()};
    const mode=document.getElementById('relplaymode');
@@ -38,14 +38,25 @@ const CHROME=process.env.CHROME||chromium.executablePath();
    await authVoice('A short release line.','list');
    window.authCall=old;
    const selected=body&&body.voice, style=body&&body.style;
+   const model=document.getElementById('relregister');
+   if(!model)return {error:'Frequency model missing'};
+   model.value='harmonic';model.dispatchEvent(new Event('change',{bubbles:true}));
+   const vol=document.getElementById('reltonevolume'),narr=document.getElementById('relvoicevolume');
+   if(!vol||!narr)return {error:'Volume controls missing'};
+   vol.value='40';vol.dispatchEvent(new Event('change',{bubbles:true}));
+   narr.value='70';narr.dispatchEvent(new Event('change',{bubbles:true}));
+   const copy=JSON.parse(JSON.stringify(CURP));
+   const round=validateProfile(copy),ui=round.profile&&round.profile.ui;
+   const persisted=!!(round.ok&&ui&&ui.voiceName==='cedar'&&ui.releaseMode==='listen'&&ui.harmonic===true&&ui.toneVolume===.4&&ui.voiceVolume===.7&&ui.voice&&ui.tone);
+   const models=relRegisterMode()==='harmonic'&&NODES.some(n=>releaseRegister(n,'linear').hz!==releaseRegister(n,'harmonic').hz);
    relClose();
-   return {initial,chosen,guided,listen,selected,style};
+   return {initial,chosen,guided,listen,selected,style,persisted,models};
   });
   const success=!result.error&&result.initial.voice==='marin'&&result.initial.mode==='guided'&&
-   result.initial.on===true&&result.chosen==='cedar'&&result.guided.voice===false&&
+   result.initial.on===true&&result.chosen==='cedar'&&result.guided.voice===true&&
    result.guided.tone===true&&result.listen.voice===true&&result.listen.tone===true&&
    result.listen.mode==='listen'&&result.listen.spacing<result.listen.guidedSpacing&&
-   result.selected==='cedar'&&result.style==='list';
+   result.selected==='cedar'&&result.style==='list'&&result.persisted&&result.models;
   console.log((success?'ok':'FAIL')+' audiobook '+width+'px '+JSON.stringify(result));
   if(success)pass++;else fail++;
   await page.close();

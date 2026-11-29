@@ -6635,8 +6635,16 @@ g('40 · the seat tone is the seat\'s own, and it is off until turned on');
  const back=validateProfile(old);
  ok(back.ok&&back.profile.ui.tone===false,
   'a profile saved before the switch existed loads with it off, filled from the blank');
- ok(back.ok&&back.profile.ui.quiet===false&&back.profile.ui.model===false,
-  'and the two preferences beside it are untouched');
+ const register=E.releaseRegister;
+ const rows=NODES.map(n=>({n,l:register(n,'linear'),h:register(n,'harmonic')}));
+ const valid=rows.every(({n,l,h})=>/^Field/.test(n.b)?l.hz===null&&h.hz===null:
+  [l.hz,h.hz].every(hz=>Number.isFinite(hz)&&hz>=396&&hz<=963));
+ const different=rows.filter(({l,h})=>l.hz!==h.hz).length;
+ const legacy=JSON.parse(JSON.stringify(bp));delete legacy.ui.audioV2;legacy.ui.voice=true;
+ const migrated=validateProfile(legacy);
+ ok(back.ok&&back.profile.ui.quiet===false&&back.profile.ui.model===false&&valid&&different>0&&
+  migrated.ok&&migrated.profile.ui.tone===true&&migrated.profile.ui.voice===false,
+  'other preferences preserved; both address registers bounded; legacy tone remains without implicit voice, '+different+' differing addresses');
  console.log('  '+BANDS.map(b=>b+' '+seatHz(b)).join(', '));
 }
 

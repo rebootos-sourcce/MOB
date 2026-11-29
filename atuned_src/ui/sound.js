@@ -52,17 +52,32 @@
 
    Nothing loops. An oscillator runs until it is stopped, so there is no loop
    point and no seam to click. */
-var BED=null;
+var BED=null,BED_TAIL=null;
+/* Retire the preceding fade before a new bed starts. Ordinary stops retain
+   their full fade; rapid off/on cannot stack two full-level beds. */
+function bedRetire(ac,t){
+ var tail=BED_TAIL;BED_TAIL=null;
+ if(!tail||tail.b.ac!==ac||tail.end<=t)return t;
+ var b=tail.b,g=b.go.gain,end=Math.min(tail.end,t+0.06);
+ if(typeof g.cancelAndHoldAtTime==='function')g.cancelAndHoldAtTime(t);
+ else {var v=g.value;g.cancelScheduledValues(t);g.setValueAtTime(v,t);}
+ g.linearRampToValueAtTime(0,end);
+ try{b.l.stop(end);b.r.stop(end);}catch(e){}
+ return end;}
+
 function bedOn(ac,out,carrier,beat,gain,fadeS){
  if(BED)return BED;
  var t=ac.currentTime, m=ac.createChannelMerger(2),
-     gi=ac.createGain(), go=ac.createGain();
+     gi=ac.createGain(), go=ac.createGain(), userGain=ac.createGain();
+ var enter=bedRetire(ac,t);
  gi.gain.setValueAtTime(0,t);
- gi.gain.linearRampToValueAtTime(gain,t+(fadeS||8));
- m.connect(gi); gi.connect(go); go.connect(out);
+ gi.gain.setValueAtTime(0,enter);
+ gi.gain.linearRampToValueAtTime(gain,enter+(fadeS||8));
+ m.connect(gi); gi.connect(userGain); userGain.connect(go); go.connect(out);
+ userGain.gain.setValueAtTime(typeof relAudioVolume==='function'?relAudioVolume('toneVolume'):1,t);
  function ear(f,ch){var o=ac.createOscillator(); o.type='sine';
   o.frequency.setValueAtTime(f,t); o.connect(m,0,ch); o.start(t); return o;}
- BED={ac:ac,go:go,l:ear(carrier-beat/2,0),r:ear(carrier+beat/2,1),c:carrier,b:beat};
+ BED={ac:ac,go:go,userGain:userGain,l:ear(carrier-beat/2,0),r:ear(carrier+beat/2,1),c:carrier,b:beat};
  return BED;}
 /* glide the beat, the carrier, or both, over s seconds. linear on the beat,
    because the beat is a rate; exponential on the carrier, because the ear
@@ -78,8 +93,9 @@ function bedTo(carrier,beat,s,at){
  if(!BED)return;
  var ac=BED.ac, t=(at==null?ac.currentTime:at), e=t+s;
  [[BED.l,-0.5],[BED.r,0.5]].forEach(function(p){
-  var f=p[0].frequency; f.cancelScheduledValues(t);
-  f.setValueAtTime(BED.c+p[1]*BED.b,t);
+  var f=p[0].frequency;
+  if(typeof f.cancelAndHoldAtTime==='function')f.cancelAndHoldAtTime(t);
+  else {var current=f.value;f.cancelScheduledValues(t);f.setValueAtTime(current,t);}
   if(carrier===BED.c) f.linearRampToValueAtTime(carrier+p[1]*beat,e);
   else f.exponentialRampToValueAtTime(carrier+p[1]*beat,e);});
  BED.c=carrier; BED.b=beat;}
@@ -89,7 +105,10 @@ function bedOff(s,at){
  if(!BED)return;
  var b=BED, ac=b.ac, t=(at==null?ac.currentTime:at), d=s||4; BED=null;
  b.go.gain.setTargetAtTime(0,t,d/5);
- b.l.stop(t+d+0.1); b.r.stop(t+d+0.1);}
+ var end=t+d+0.1;
+ b.l.stop(end);b.r.stop(end);
+ BED_TAIL={b:b,end:end};
+ b.r.onended=function(){if(BED_TAIL&&BED_TAIL.b===b)BED_TAIL=null;try{b.go.disconnect();}catch(e){}};}
 
 /* THE LEVEL AND THE TWO BEATS, and none of the three is a new number.
 
@@ -147,6 +166,7 @@ function bedFollow(carrier,beat,fadeS,glideS){
  clearTimeout(BED_NAP);
  bedOn(ac,ac.destination,carrier,beat,BED_GAIN,fadeS);
  return true;}
+function bedVolume(v){if(BED&&BED.userGain){var t=BED.ac.currentTime;BED.userGain.gain.setTargetAtTime(Math.max(0,Math.min(1,v)),t,0.03);}}
 function bedStop(s){
  if(!BED)return;
  var d=s||BED_OUT; bedOff(d);
@@ -1328,6 +1348,7 @@ function studioWarm(text,style){
 function studioCan(){
  try{ return typeof Audio==='function'&&typeof URL!=='undefined'&&!!URL.createObjectURL
   &&typeof authVoice==='function'; }catch(e){ return false; }}
+function studioVolume(v){if(STUDIO.el){try{STUDIO.el.volume=Math.max(0,Math.min(1,v));}catch(e){}}}
 function studioStop(){
  STUDIO.seq++;
  try{ if(STUDIO.el){ STUDIO.el.onended=STUDIO.el.onerror=STUDIO.el.onpause=STUDIO.el.onplaying=null; STUDIO.el.pause(); } }catch(e){}
@@ -1349,6 +1370,7 @@ function speakStudio(text,rate,style,onend,onfail){
   var el, url;
   try{ url=URL.createObjectURL(r.blob); STUDIO.url=url; el=new Audio(url); }catch(e){ clearTimeout(wait); lose(0); return; }
   STUDIO.el=el; STUDIO.url=url;
+  if(typeof relAudioVolume==='function')studioVolume(relAudioVolume('voiceVolume'));
   /* the server renders at the voice's own speed and pace is applied here,
      so one render serves
      every pace and the server's cache keeps answering */
