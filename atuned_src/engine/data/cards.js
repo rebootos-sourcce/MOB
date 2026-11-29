@@ -205,12 +205,12 @@ const CARD_SHUT='If you felt resistance on any line, stay with it. Read it again
  +'a contraction in your body.';
 
 /* ============================================================
-   THE NINE AXES CARDS. Track statement, release, install, one
+   THE AXES CARDS, nine printed and a tenth composed. Track statement, release, install, one
    per axis. The track is what the pattern says in the person's
    own voice, and the engine has never had it.
 
    Seven of the nine land on an address the engine already
-   carries. Two do not: the cards give Receiving blocked at the
+   carries, and a tenth, Surprise, is Source AI's (see its row). Two do not: the cards give Receiving blocked at the
    inferior anterior heart and Grief at the centre chest, where
    the engine carries Surprise and Anticipation. That is the
    owner's call and nothing here renames an axis. The two
@@ -246,6 +246,22 @@ const AXCARD=[
   track:'I cannot have what I want.',
   rel:'in sadness. I am letting go of the weight at the inferior heart. I am letting go of the old flags that were never updated. I am letting go of the version of the future that was set in stone at an earlier age.',
   inst:'What I have is real. What is here now is enough to work with. The cardiac plexus at the top of my heart is open. Joy is available. I can feel what is good in what is present right now.'},
+ /* SURPRISE, THE TENTH, 29 November. Surprise is a real axis (CODE_EMOTION,
+    the intake, affirm.js, CHILD with its opposite Readiness at the upper
+    chest and back) and no card covered it, so Panic, Oversensitivity and
+    Betrayal, the three addresses SURPKEY files there, fell back to the strict
+    syntax at the address. The book has not settled Surprise's pole, so this
+    card is not his: Source AI composed it, in the nine cards' own shape and
+    to CHILD's own lines for Surprise (Startle, the unexpected landing before
+    it is framed, the brace that does not let go), and ai marks it so every
+    surface that prints it wears srcMark and the src-ai treatment. When the
+    book settles the pole the words are swapped for the book's and ai comes
+    off; the shape does not change. Its number is the next one, 10, since
+    the printed deck runs 01 to 09. */
+ {ax:'Surprise', num:'10', cop:'Readiness', addr:'Upper chest and back', ai:true,
+  track:'I did not see this coming.',
+  rel:'startled. I am letting go of the brace across the upper chest and back. I am letting go of the rule that I must see everything before it arrives.',
+  inst:'My shoulders drop. My breath reaches the top of my chest. What arrives can land without a brace. The upper back is steady. I am ready for what I did not plan.'},
  /* unmatched: no axis in the engine sits at these two addresses under these
     names. kept, marked, and never merged into a neighbour. */
  {ax:null, un:'Receiving blocked', num:'05', cop:'Gratitude', addr:'Inferior anterior heart',
@@ -268,6 +284,8 @@ const CARD_STEP=[
 /* ---- lookups. by axis name, because the axis names are identity. ---- */
 const CARD_BY={}; CARDSET.forEach(function(c){if(c.ax)CARD_BY[c.ax]=c;});
 const AXC_BY={}; AXCARD.forEach(function(c){if(c.ax)AXC_BY[c.ax]=c;});
+/* what the mark on a composed card says on hover and tap, one sentence */
+const AXC_AI_TIP='Source AI wrote this card. The book has not set this axis yet, and its words replace these when it does.';
 /* the two the engine has no axis for, kept reachable by their own name */
 const AXC_UN=AXCARD.filter(function(c){return !c.ax;});
 
@@ -309,7 +327,7 @@ function addrLine(n,pole,i){
     out on the card. Synthesising a truth from the coherent pole produced
     "that I am worth", which is not a sentence the owner wrote or would. */
  if(a)return {rel:axLine(ax), tru:a.inst, track:a.track,
-   src:'Letting go card, axis '+a.num, split:false};
+   src:'Letting go card, axis '+a.num, split:false, ai:!!a.ai};
  /* no card at this address. the strict syntax, and the coherent pole of the
     axis if the engine knows one, never a guess. */
  var opp=(CHILD.filter(function(x){return x.nm===ax;})[0]||{}).opp;
@@ -334,7 +352,7 @@ function relLine(n,chan,line){
  var c=String(chan||''), L=addrLine(n,c.charAt(0)==='L'?'f':'m',line);
  if(!L)return null;
  var truth=/truth$/.test(c);
- return {text:truth?L.tru:L.rel, truth:truth, src:L.src};}
+ return {text:truth?L.tru:L.rel, truth:truth, src:L.src, ai:!!L.ai};}
 /* which band a position on the fifty falls in */
 function c3Band(n){for(var i=0;i<C3_BAND.length;i++)
  if(n>=C3_BAND[i].lo&&n<=C3_BAND[i].hi)return C3_BAND[i];

@@ -86,7 +86,9 @@ ok(EXPR.length===10,'10 expressions');
 ok(new Set(NODES.map(n=>n.i)).size===112,'node ids unique');
 ok(W.every(n=>BANDS.includes(n.b)),'every address seats at a known band');
 ok(SI.every(l=>BANDS.includes(l.b)),'every law seats at a known band');
-ok(W.filter(n=>!n.cf).length===1,'exactly one address has no fetter (Root_08, his open ruling)');
+ok(W.filter(n=>!n.cf).length===0,'every somatic address has a fetter, address 8 included since it was named Entitlement (Root) on 29 November');
+ok(E.BY[8].k==='Entitlement (Root)'&&E.BY[8].cf==='Anger'&&E.BY[8].a==='Privilege'&&E.BY[8].d==='Deservingness',
+ 'address 8 is Entitlement (Root), filed under Anger like the Solar Entitlement at 38, its a and d kept');
 ok(SAB33.every(r=>r[1].every(p=>p[1]<=p[2])),'every saboteur range is lo<=hi');
 
 g('2 · determinism');
@@ -525,8 +527,11 @@ g('OW1 · the character field: the 112, the seven seats, the light and the openi
  ok(A.every((a,j)=>a.sq===Math.min(10,Math.max(0,NODES[j].sq))),'sq is what compute() left on the address, held to 0 to 10');
  ok(A.every(a=>a.name&&!/_/.test(a.name)),'no stored key reaches a person, no underscore in any name');
  ok(A.every(a=>a.channel===(NODES[a.i-1].c||null)&&a.pattern===(NODES[a.i-1].cf||null)),'channel and pattern are the table\'s own');
- /* THE ONE ADDRESS WITH NO NAME */
- ok(A.find(a=>a.key==='Root_08_Unnamed').name==='Unnamed, Root 08','Root_08_Unnamed reads as Unnamed, Root 08');
+ /* THE ONE ADDRESS THAT HAD NO NAME. Address 8 is Entitlement (Root) since
+    29 November; the helper still reads the unnamed key shape for any future
+    row, and never prints a storage key */
+ ok(A.find(a=>a.i===8).name==='Entitlement (Root)'&&charAddrName('Root_08_Unnamed')==='Unnamed, Root 08',
+  'address 8 reads as Entitlement (Root), and an unnamed key still reads as Unnamed, Root 08');
  ok(charAddrName('Doubt Of God')==='Doubt of God'&&charAddrName('Self-Exclusion')==='Self-exclusion'
   &&charAddrName('Resentment (Solar)')==='Resentment (Solar)'&&charAddrName('Celiac Plexus')==='Celiac plexus'
   &&charAddrName('Sol Star')==='Sol Star'&&charAddrName('Gaia Gateway')==='Gaia Gateway',
@@ -2280,23 +2285,29 @@ g('20 \u00b7 the pattern catalog');
  const l=cardLine('Anger','m',0);
  ok(l&&l.rel.indexOf(C3_STEM)===0,'a card line is built on the strict stem');
  ok(l&&l.tru.indexOf(C3_TRUTH)===0,'and its truth on the truth stem');
- /* the port never invents. an axis with no card returns nothing. */
+ /* the port never invents. an axis with no printed card returns nothing. */
  ok(cardLine('Surprise','m',0)===null,'an axis with no printed card returns null');
  ok(cardDepth('Surprise','m')===0,'and reads zero deep');
  ok(cardLine('Anger','m',99)===null,'and a position past the card returns null');
 
- /* the nine axes cards. seven match an engine axis, two do not, and the two
-    are kept rather than merged into a neighbour. */
- ok(AXCARD.length===9,'nine axes cards, got '+AXCARD.length);
+ /* the axes cards. nine printed, seven of them on an engine axis and two
+    not, the two kept rather than merged into a neighbour; and a tenth,
+    Surprise, composed by Source AI on 29 November and marked so */
+ ok(AXCARD.length===10,'ten axes cards, got '+AXCARD.length);
  ok(AXC_UN.length===2,'two of them name no engine axis, got '+AXC_UN.length);
- ok(AXCARD.filter(c=>c.ax).length===7,'seven land on an engine axis');
+ ok(AXCARD.filter(c=>c.ax).length===8,'eight land on an engine axis');
+ ok(AXCARD.filter(c=>c.ai).map(c=>c.ax).join()==='Surprise','one is composed, and it is Surprise');
+ ok(AXC_BY.Surprise&&AXC_BY.Surprise.cop==='Readiness'&&AXC_BY.Surprise.cop===CHILD.find(c=>c.nm==='Surprise').opp,
+  'the Surprise card runs toward Readiness, CHILD\'s own opposite');
+ ok(CHILD.every(c=>AXC_BY[c.nm]||CARD_BY[c.nm]),'every one of the nine child fetters has a card');
  ok(AXCARD.filter(c=>c.ax).every(c=>axn.indexOf(c.ax)>=0),'and each of those axes is real');
  ok(AXC_UN.map(c=>c.un).sort().join()==='Grief,Receiving blocked',
   'the two unmatched keep their own names');
  ok(AXCARD.every(c=>c.track&&c.rel&&c.inst),'every axes card carries a track, a release and an install');
  ok(axLine('Fear')===C3_STEM+AXC_BY.Fear.rel,
   'the axes line is on the one stem, and the card body after it is untouched');
- ok(axLine('Surprise')===null,'and an axis with no card returns null');
+ ok(axLine('Surprise')===C3_STEM+AXC_BY.Surprise.rel,'the Surprise card is on the same stem');
+ ok(axLine('Nonesuch')===null,'and an axis with no card returns null');
 
  /* THE RELEASE READS THE SIX. relLine is what the release card prints for the
     plan key it is on, so these are the sentences a person actually runs. All
@@ -2305,7 +2316,18 @@ g('20 \u00b7 the pattern catalog');
  const ADDR=Object.values(E.BY).filter(n=>n&&n.cf);
  const byAx=ax=>ADDR.find(n=>n.cf===ax);
  const onCard=byAx('Anger'), onAx=byAx('Fear');
- const bare=ADDR.find(n=>!CARD_BY[n.cf]&&!AXC_BY[n.cf]);
+ /* every real address has a card since the Surprise card, so the strict
+    syntax is held on a stand in address whose fetter has no card */
+ ok(!ADDR.some(n=>!CARD_BY[n.cf]&&!AXC_BY[n.cf]),'no real address falls back to the strict syntax');
+ const bare={i:0,k:'Test Address',b:'Root',cf:'Nonesuch'};
+ ['Panic','Oversensitivity','Betrayal'].forEach(k=>{const n=ADDR.find(x=>x.k===k);
+  const L=n&&addrLine(n,'m',0);
+  ok(n&&n.cf==='Surprise'&&L&&L.src==='Letting go card, axis 10'&&L.ai===true&&L.rel===C3_STEM+AXC_BY.Surprise.rel&&L.tru===AXC_BY.Surprise.inst,
+   k+' runs the Surprise card, marked composed: '+(L&&L.src));
+  const R=n&&relLine(n,'Llimit',0);
+  ok(R&&R.ai===true,'and relLine carries the mark for '+k);});
+ const n8=E.BY[8], L8=addrLine(n8,'m',0);
+ ok(L8&&L8.src==='Release protocol card, Anger'&&!L8.ai,'address 8 runs the printed Anger card: '+(L8&&L8.src));
  [['a printed card',onCard],['an axes card',onAx],['no card',bare]].forEach(([what,n])=>{
   ok(!!n,'a reference address exists for '+what);
   if(!n)return;
@@ -3346,10 +3368,12 @@ g('25 \u00b7 the key. one thought line, at an address, by way of a channel');
  ok(meterKey(7,'Rlimit',0)!==meterKey(8,'Rlimit',0),'and two addresses are still two');
 
  /* THE CEILING. 107 releasable addresses, four channels, fifty lines. */
+ /* 108 since 29 November, when address 8 was named Entitlement (Root) and
+    took the Anger fetter: it was 107 while that address had none */
  const releasable=W.filter(n=>n.cf).length;
- ok(releasable===107,'a hundred and seven addresses carry an axis, got '+releasable);
- ok(releasable*4*LINES_PER_CH===21400,
-  'so the product holds twenty one thousand four hundred units of new ground, got '
+ ok(releasable===108,'every one of the 108 somatic addresses carries an axis, got '+releasable);
+ ok(releasable*4*LINES_PER_CH===21600,
+  'so the product holds twenty one thousand six hundred units of new ground, got '
   +(releasable*4*LINES_PER_CH));
 
  /* THE CURSOR IS READ, NEVER STORED. A stored cursor and a stored key list are
@@ -5509,14 +5533,21 @@ g('36b · the fitted CQ model, reproduced from the simulation that fitted it');
  ok(r1(w5.CQ,1)===50&&r1(w5.DQ,1)===0&&r1(w5.PULL,3)===0&&r1(w5.EX,1)===50,
   'every law 5, nothing held: CQ 50, DQ 0, pull 0, expression 50, got '
   +[w5.CQ,w5.DQ,w5.PULL,w5.EX].map(v=>v.toFixed(3)).join(', '));
- ok(r1(w5h.CQ,1)===50&&r1(w5h.DQ,1)===47.9&&r1(w5h.PULL,3)===0.413&&r1(w5h.EX,1)===29.4,
-  'every law 5, heavily loaded: CQ 50, DQ 47.9, pull 0.413, expression 29.4, got '
+ /* MOVED 29 November, on purpose, when address 8 was named Entitlement (Root)
+    and took the Anger fetter: a heavily loaded field now carries charge at
+    108 addresses where it carried it at 107, so the loaded figures rise. Read
+    off this gate's own run on that change; the blank row above did not move.
+    They were DQ 47.9, pull 0.413, expression 29.4 at law 5, DQ 35.2, pull
+    0.199, expression 80.1 at law 10, and 16 addresses at 7 or more, now 19. */
+ ok(r1(w5h.CQ,1)===50&&r1(w5h.DQ,1)===48.6&&r1(w5h.PULL,3)===0.422&&r1(w5h.EX,1)===28.9,
+  'every law 5, heavily loaded: CQ 50, DQ 48.6, pull 0.422, expression 28.9, got '
   +[w5h.CQ,w5h.DQ,w5h.PULL,w5h.EX].map(v=>v.toFixed(3)).join(', '));
- ok(r1(w10h.CQ,1)===100&&r1(w10h.DQ,1)===35.2&&r1(w10h.PULL,3)===0.199&&r1(w10h.EX,1)===80.1,
-  'every law 10, heavily loaded: CQ 100, DQ 35.2, pull 0.199, expression 80.1, got '
+ ok(r1(w10h.CQ,1)===100&&r1(w10h.DQ,1)===35.7&&r1(w10h.PULL,3)===0.206&&r1(w10h.EX,1)===79.4,
+  'every law 10, heavily loaded: CQ 100, DQ 35.7, pull 0.206, expression 79.4, got '
   +[w10h.CQ,w10h.DQ,w10h.PULL,w10h.EX].map(v=>v.toFixed(3)).join(', '));
- ok(w5h.SQ.filter(v=>v>=7).length===16&&w10h.SQ.filter(v=>v>=7).length===0,
-  'and the heavy one at law 5 has 16 addresses at 7 or more where the one at law 10 has none');
+ ok(w5h.SQ.filter(v=>v>=7).length===19&&w10h.SQ.filter(v=>v>=7).length===0,
+  'and the heavy one at law 5 has 19 addresses at 7 or more where the one at law 10 has none, got '
+  +w5h.SQ.filter(v=>v>=7).length+' and '+w10h.SQ.filter(v=>v>=7).length);
 
  /* THE 112, AND THE FOUR OUTSIDE. SQ is one value per address in NODES order,
     and the four field anchors take the mean of the seat they extend. */
@@ -12101,7 +12132,7 @@ g('WHOLE · the Avatar\'s one percent, read from acts');
  /* A19, a key the meter could not have written counts nothing. validateProfile
     keeps any short string in meter.unique, so the boundary passes these and
     the reading must refuse them: the first cut read 70% off the junk alone */
- const bad=['999:Llimit:0','3:Llimit:'+LINES_PER_CH,'3:Llimit','3:Xtruth:0','8:Llimit:0',
+ const bad=['999:Llimit:0','3:Llimit:'+LINES_PER_CH,'3:Llimit','3:Xtruth:0','109:Llimit:0',
   '0'+cf[0].i+':Llimit:0',cf[0].i+':Llimit:00',cf[0].i+':limit:0',' '+cf[0].i+':Ltruth:0'];
  for(let i=0;i<10700;i++)bad.push('x:limit:'+i,'x:truth:'+i);
  const p19=mk(); p19.meter.unique=bad.slice();

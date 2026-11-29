@@ -81,6 +81,11 @@ function lgTurn(i){
    different channel lists again. The position is the address itself, cycled
    so one axis does not repeat across a deal. */
 function lgLine(n){ return addrLine(n,LG.pole,n.i); }
+/* a line off a card Source AI composed (the Surprise card, engine/data/
+   cards.js) wears the one mark and the src-ai treatment, the 15 November
+   ruling, never the icon alone */
+function lgAi(L){return !!(L&&L.ai)&&typeof srcMark==='function';}
+function lgMk(L){return lgAi(L)?srcMark(AXC_AI_TIP):'';}
 
 /* ---- the match ---- */
 var MT={cards:[], open:[], found:0, lock:false, pick:null};
@@ -198,9 +203,9 @@ function gmRender(){
     var n=LG.cards[LG.open].n, L=lgLine(n);
     var pl=C3_POLE.filter(function(p){return p.k===LG.pole;})[0];
     h+='<div class="gm-say"><div class="pm-eye">'+esc(n.b)+', '+esc(n.n||'field')+'</div>'
-     +(L.track?'<p class="gm-track">'+esc(L.track)+'</p>':'')
-     +'<p class="gm-line">'+esc(L.rel)+'</p>'
-     +'<p class="gm-line tru">'+esc(L.tru)+'</p>'
+     +(L.track?'<p class="gm-track'+(lgAi(L)?' src-ai':'')+'">'+lgMk(L)+esc(L.track)+'</p>':'')
+     +'<p class="gm-line'+(lgAi(L)?' src-ai':'')+'">'+lgMk(L)+esc(L.rel)+'</p>'
+     +'<p class="gm-line tru'+(lgAi(L)?' src-ai':'')+'">'+lgMk(L)+esc(L.tru)+'</p>'
      +'<div class="gm-src">'+esc(L.src)+'. '
      +(L.split?esc(pl.ch)+', '+esc(pl.ans)+'.':'Bilateral, both channels at once.')+'</div>'
      +'<p class="gm-p">Say both, feel where they land, then put the card down.</p></div>';}

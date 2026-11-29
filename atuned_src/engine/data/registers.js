@@ -78,8 +78,8 @@ const CHARGE_LADDER=[
    to compare, and a nerve that moves in NODES is a named difference.
 
    Two of the names are not the name NODES gives the address. Entitlement is
-   at address 8, which NODES holds unnamed as Root_08_Unnamed, the owner's
-   call; NODES's own Entitlement is address 38. Justification is at address
+   at address 8, which NODES names Entitlement (Root) since 29 November (it
+   was Root_08_Unnamed); NODES's bare Entitlement is address 38. Justification is at address
    34, which NODES and canon.json's own nodes register both name Arrogance.
 
    It was inferred there, tag I, under canon.json's open ruling 5,

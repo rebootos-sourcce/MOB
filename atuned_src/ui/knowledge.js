@@ -1221,6 +1221,12 @@ function runCardDrill(c){
 
 /* one axis card: the track the pattern speaks, the release, the install. */
 function runAxCardDrill(c){
+ /* a card Source AI composed (c.ai, engine/data/cards.js) wears the one mark
+    and the src-ai treatment on every line it wrote, never the icon alone,
+    the 15 November ruling */
+ var ai=!!c.ai&&typeof srcMark==='function';
+ var said=function(cls,t,st){return '<p class="'+cls+(ai?' src-ai':'')+'"'+(st?' style="'+st+'"':'')+'>'
+   +(ai?srcMark(AXC_AI_TIP):'')+esc(t)+'</p>';};
  /* a sentence, not a name, so it keeps sentence case. See the label gate. */
  var h='<div class="pm-eye plain">Letting go card, axis '+esc(c.num)+'</div>'
   +'<div class="ad-nm">'+esc(c.ax||c.un)+'</div>'
@@ -1229,11 +1235,11 @@ function runAxCardDrill(c){
      Nothing a person can do with it, so it is gone. The name line above already
      carries the card's own name when there is no axis to name. */
   +'<div class="pm-eye">What the pattern says</div>'
-  +'<p class="kb-rel" style="font-style:italic">'+esc(c.track)+'</p>'
+  +said('kb-rel',c.track,'font-style:italic')
   +'<div class="pm-eye">Release</div>'
-  +'<p class="kb-rel">'+esc(axLine(c.ax||c.un))+'</p>'
+  +said('kb-rel',axLine(c.ax||c.un))
   +'<div class="pm-eye">Install</div>'
-  +'<p class="kb-tru">'+esc(c.inst)+'</p>'
+  +said('kb-tru',c.inst)
   +'<div class="pm-eye">How it is run</div>'
   +CARD_STEP.map(function(t,i){return '<p class="ad-p"><b>'+(i+1)+'.</b> '+esc(t)+'</p>';}).join('');
  rdShell(h);}

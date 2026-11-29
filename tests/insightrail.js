@@ -298,7 +298,15 @@ async function gate(browser,file,ok){
  ok(ns.glyphs,'NERVE: the four states are four different drawings, and every mark draws its own');
  ok(ns.tips,'NERVE: every mark unpacks on hover and tap to its state and the range it covers');
  ok(ns.size,'NERVE: the mark is small, the level header glyph\'s own size');
- ok(ns.seen.split(',').length>=3,'NERVE: the loaded record shows a real spread of states, '+ns.seen);
+ /* TWO, NOT THREE, 29 November. On the heaviest record the third state, open,
+    was only ever Entitlement's crown at 0, the dead address 8, which had no
+    fetter and so nothing could load it. Named Entitlement (Root) with the
+    Anger fetter, that crown reads 71% heavy on this record, so the honest
+    spread here is heavy and moderate; the crown is held lit on its own line */
+ ok(ns.seen.split(',').length>=2,'NERVE: the loaded record shows a real spread of states, '+ns.seen);
+ const ent=await pg.evaluate(()=>{const b=[...document.querySelectorAll('#stack .stk-lv[data-lv=ego] .stk-row')].find(r=>/Entitlement/.test(r.innerText));
+  return b?b.innerText.replace(/\s+/g,' ').trim():null;});
+ ok(ent&&/Entitlement \d+%/.test(ent),'NERVE: the Entitlement crown is lit on a loaded record now address 8 can hold charge, '+JSON.stringify(ent));
  const more=await pg.evaluate(()=>{
   const lv=document.querySelector('#stack .stk-lv[data-lv="sab"]'); const before=lv.querySelectorAll('.stk-row').length;
   lv.querySelector('.stk-more').click();

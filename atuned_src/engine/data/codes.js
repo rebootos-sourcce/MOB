@@ -91,7 +91,7 @@
                     the day and the reason. Refused by name.
    A source's own row answers for its own kind before any name in MOB's
    tables does, because it says what that source means: canon.json's
-   Entitlement is address 8, where MOB's is 38.
+   Entitlement is address 8, where MOB's bare Entitlement is 38.
 
    Every row says where it was read. Book line numbers are for v192, md5
    3d2671d9, the copy reboot-os holds. canon.json is 1.0.1, md5 79951697,
@@ -284,7 +284,7 @@ const CODE_ALIAS=[
  /* emotions */
  ['any','emotion','Sadness','Sad',"the Sad axis as MOB's node map, SAB33, canon.json's ladders and the book's bands spell it. REROUTE, CHG2FET and compute() already read the two as one"],
  /* addresses, named or numbered otherwise */
- [['canon','book'],'address','Entitlement','8',"canon.json and the book (v192 line 8776) name this Root address Entitlement, where MOB holds it unnamed as Root_08_Unnamed, which is the owner's call. MOB gives the name Entitlement to its Solar address at the Renal Plexus"],
+ [['canon','book'],'address','Entitlement','8',"canon.json and the book (v192 line 8776) name this Root address Entitlement. MOB names it Entitlement (Root) since 29 November, because MOB gives the bare name Entitlement to its Solar address at the Renal Plexus"],
  [['canon','book'],'address','Entitlement (Will-based)','38',"canon.json and the book (v192 line 8808) name this Solar address so. MOB names it Entitlement"],
  [['canon','book'],'address','Resentment','43',"canon.json and the book (v192 line 8813) name this address Resentment. MOB names it Resentment (Solar), beside its Resentment (Heart)"],
  [['canon','book'],'address','Self-Judgment','46',"canon.json and the book (v192 line 8816) name this address Self-Judgment. MOB names it Self-Judgment (Solar), beside its Self-Judgment (Heart)"],
@@ -299,7 +299,7 @@ const CODE_ALIAS=[
  [['canon','book'],'address','111','109',"canon.json and the book number the field nodes in another order. Their 111 is Soul Star, MOB's 109, Sol Star"],
  [['canon','book'],'address','112','110',"canon.json and the book number the field nodes in another order. Their 112 is Stellar Gateway, MOB's 110"],
  ['any','address','Soul Star','109',"every source but MOB spells MOB's Sol Star this way: canon.json, the book, the app's NODEREG and nodes_112"],
- ['app','address','Entitlement (Root)','8',"the app's NODEREG names the unnamed Root address so. MOB holds it unnamed as Root_08_Unnamed"]];
+ ['mob','address','Root_08_Unnamed','8',"address 8's key until 29 November, when MOB named it Entitlement (Root), the name the app's NODEREG already gave it. The app's own row for that name was dropped the same day, since it is now MOB's own name and the row would say nothing"]];
 
 const CODE_UNMAPPED=[
  /* emotions: labels for a charge that are not one of the child emotions */
