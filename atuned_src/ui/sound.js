@@ -1152,7 +1152,9 @@ function atmOnOver(e){
  if(e.relatedTarget&&hit.el.contains(e.relatedTarget))return;
  var now=Date.now();
  if(ATM_HOVERED&&ATM_HOVERED.has(hit.el)&&now-ATM_HOVERED.get(hit.el)<ATM_HOVER_EACH)return;
- if(atmPlay('hover',null,true)&&ATM_HOVERED)ATM_HOVERED.set(hit.el,now);}
+ var reading=null;
+ if(hit.el.hasAttribute('data-cnseat'))reading=sonifyBand(BANDS[+hit.el.getAttribute('data-cnseat')],sonifyMode());
+ if((reading?sonifyPoint(reading):atmPlay('hover',null,true))&&ATM_HOVERED)ATM_HOVERED.set(hit.el,now);}
 /* A SHEET. It has no control of its own to read, so its hidden attribute is
    watched, and one swell is played each way. Armed on the first press and
    again if the sheet was not yet in the document. */
