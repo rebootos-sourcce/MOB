@@ -931,6 +931,15 @@ async function atmGate(browser,FILE,ok,booted){
  });
  ok(son.every(r=>JSON.stringify(r.hz)===JSON.stringify(r.carriers)), 'sonification actual row carriers match assigned registers: '+son.length+' rows');
  ok(son.every(r=>r.peak>0&&r.peak<=r.cap&&r.ms<=200&&r.step<.001),'sonification offline output under peak, length and end-step caps: '+JSON.stringify(son));
+ const av=await pg.evaluate(()=>{
+  var old=SONIFY_VISUAL,seq=SONIFY_SEQUENCE,now=performance.now();
+  sonifyPublish({key:'address:1'},now+5,88);
+  var e=SONIFY_VISUAL;
+  var out={before:sonifyEnvelope(e,'address:1',now),peak:sonifyEnvelope(e,'address:1',now+49),
+   after:sonifyEnvelope(e,'address:1',now+100),other:sonifyEnvelope(e,'address:2',now+49)};
+  SONIFY_VISUAL=old;SONIFY_SEQUENCE=seq;return out;
+ });
+ ok(av.before===0&&av.peak===1&&av.after===0&&av.other===0,'scheduled presentation envelope is bounded and semantic: '+JSON.stringify(av));
  /* ---------- C. the room under a zoom ---------- */
  const C=await pg.evaluate(async()=>{
   var M=window.__M, o={};
