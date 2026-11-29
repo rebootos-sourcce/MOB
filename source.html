@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v3689 1b82c1e2 2026-11-29 21:38"><head><meta charset="utf-8">
+<html lang="en" data-build="v3698 0d74ca91 2026-11-29 21:44"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -47783,6 +47783,30 @@ function sonifyAddressKey(ids){
  return a.length===1?'address:'+a[0]:'addresses:'+a.join(',');
 }
 
+/* Explicit presentation crosswalk: ANAT row owns the address IDs and
+   releaseRegister owns their frequencies. Broad or ambiguous artwork
+   titles stay unassigned. No biological frequency is inferred. */
+var SONIFY_NERVE_ROWS={
+ 'Optic nerves and chiasm':'Optic chiasm, and the optic nerves that meet in it',
+ 'Cardiac plexus, at the tracheal bifurcation, T4 to T5':'Cardiac plexus',
+ 'Celiac plexus and ganglia, T12 to L1':'Celiac plexus',
+ 'Lumbar plexus, L1 to L4, inside psoas':'Lumbar plexus, L1 to L4, beside the spine',
+ 'Cauda equina, the L2 to S5 roots below the cord':'Cauda equina, the lumbar and sacral roots below the conus medullaris',
+ 'Phrenic nerve, C3 to C5, to the diaphragm':'Phrenic nerves, down each side of the pericardium at T4 to T5',
+ 'Inferior mesenteric plexus, L3':'Nabhi, the navel: the inferior mesenteric plexus'
+};
+function sonifyNerve(title,mode){
+ if(typeof title!=='string'||!Object.prototype.hasOwnProperty.call(SONIFY_NERVE_ROWS,title))return null;
+ var row=ANAT.find(function(r){return r.s===SONIFY_NERVE_ROWS[title];});
+ if(!row)return null;
+ var reading=sonifyGroup(row.ids,mode);
+ return reading?Object.assign({},reading,{key:'nerve:'+title,visualKey:'nerve:'+title,source:'anatomical-row',row:row.s}):null;
+}
+function sonifyBand(band,mode){
+ var b=PMBANDS.find(function(p){return p.b===band;});
+ return b?sonifyRegister({kind:'chakra',id:b.k},mode):null;
+}
+
 try{window.__at&&window.__at('engine/sonification.js');}catch(e){}
 
 /* ============================================================
@@ -47903,7 +47927,7 @@ if(typeof module!=='undefined'&&module.exports){
                   SABAUTH:SABAUTH, ARCH18:ARCH18, CHILD:CHILD, CHILD_VAL:CHILD_VAL, CHARGES:CHARGES,
                   DOMAINS:DOMAINS, ARCH:ARCH, ARCH_CREDIT:ARCH_CREDIT, SI:SI, SINAMES:SINAMES, MASKS:MASKS, MASKS_READ:MASKS_READ,
                   BANDS:BANDS, PAL:PAL, ROOTD:ROOTD, ROOTCOL:ROOTCOL, AFFIN:AFFIN,
-                  PRACTICE:PRACTICE, EXPR:EXPR, PMBANDS:PMBANDS, FLOWSEAT:FLOWSEAT, seatHz:seatHz, releaseRegister:releaseRegister, sonifyRegister:sonifyRegister, sonifyGroup:sonifyGroup, sonifyLink:sonifyLink, sonifyPatternIds:sonifyPatternIds, sonifyPatternKey:sonifyPatternKey, sonifyThread:sonifyThread, sonifyEnvelope:sonifyEnvelope, sonifyAddressKey:sonifyAddressKey,
+                  PRACTICE:PRACTICE, EXPR:EXPR, PMBANDS:PMBANDS, FLOWSEAT:FLOWSEAT, seatHz:seatHz, releaseRegister:releaseRegister, sonifyRegister:sonifyRegister, sonifyGroup:sonifyGroup, sonifyLink:sonifyLink, sonifyPatternIds:sonifyPatternIds, sonifyPatternKey:sonifyPatternKey, sonifyThread:sonifyThread, sonifyEnvelope:sonifyEnvelope, sonifyAddressKey:sonifyAddressKey, sonifyNerve:sonifyNerve, sonifyBand:sonifyBand,
                   TEACHER_PRACTICE:TEACHER_PRACTICE, BECOMING:BECOMING, becomingOf:becomingOf, becomingSteps:becomingSteps,
                   TEACHER_RECIPES:TEACHER_RECIPES, RECIPE_STEPS:RECIPE_STEPS, recipeOf:recipeOf,
                   recipeRitual:recipeRitual, recipeSteps:recipeSteps,
@@ -65723,7 +65747,8 @@ function bmNerves(g,v,alpha,sat,lit){var px=1/BM.pa.cam.z;
      the fix the spec asks for in 1A item 2 */
   var w=clamp(n.w*BM.pa.z0,0.7,2.2)*px;
   if(n.f&&n.t==='circle'){g.fillStyle=bmRgba(col,.10*alpha);g.fill(n.p);}
-  g.strokeStyle=bmRgba(col,n.o*alpha);g.lineWidth=lit?w*1.1:w;g.stroke(n.p);});}
+  g.strokeStyle=bmRgba(col,n.o*alpha);g.lineWidth=lit?w*1.1:w;g.stroke(n.p);
+  var sf=sonifyPulse('nerve:'+n.nm);if(sf>0){g.strokeStyle=bmRgba(bmMix(col,[255,255,255],.55),alpha*.65*sf);g.lineWidth=w*1.8;g.stroke(n.p);}});}
 
 /* ---------- the frame ---------- */
 function bmFrame(now){
@@ -66094,7 +66119,14 @@ function bmPick(sx,sy){var G=BMG,pi=bmPanAt(sx),w=bmS2W(sx,sy,pi),v=null;
  BM.sabs.forEach(function(s){if(!BM.ov.on.sab&&!(C.on&&C.sab[s.nm]))return;
   var c2=s.views[v];if(!c2||!c2.samp)return;
   for(var j=0;j<c2.samp.length;j+=2){var q=bmW2S(c2.samp[j][0],c2.samp[j][1]),d=Math.hypot(q[0]-sx,q[1]-sy);if(d<sd){sd=d;sab=s;}}});
- return {w:w,pi:pi,v:v,x:x,y:y,reg:reg,cell:cell,place:place,sab:sab,hub:hub};}
+ var nerve=null;
+ /* Lower precedence than the existing address, hub and cable targets. */
+ if(!place&&!hub&&!sab&&BM.mode!=='pain'&&bmClose(pi)&&G.probe.isPointInStroke){
+  var ctx=G.probe;ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.lineWidth=5/BM.pan[pi].cam.z;
+  for(var ni=G.nerv[v].length-1;ni>=0;ni--){var nn=G.nerv[v][ni];
+   if(nn.k!=='seat'&&nn.k!=='flow'&&Object.prototype.hasOwnProperty.call(SONIFY_NERVE_ROWS,nn.nm)&&ctx.isPointInStroke(nn.p,w[0],w[1])){nerve=nn;break;}}
+  ctx.restore();}
+ return {w:w,pi:pi,v:v,x:x,y:y,reg:reg,cell:cell,place:place,sab:sab,hub:hub,nerve:nerve};}
 
 /* ---------- the tooltip is the product's one, handed the canvas ----------
    Placed off the picture, as the Field's are, at the height of the mark:
@@ -66138,7 +66170,7 @@ function bmClose(i){var P=BM.pan[i||0];return !!(P&&P.z0&&P.cam.z>=P.z0*BMSPARK_
 function bmSpark(i,cable){if(bmClose(i)&&typeof sfx==='function')sfx('spark',false,cable&&sonifyLink(sonifyPatternKey(cable.o),cable.nids,sonifyMode(),cable.T/10));}
 function bmSonReading(pk,seat){
  if(seat)return sonifyRegister({kind:'chakra',id:seat.getAttribute('data-seat')},sonifyMode());
- if(!pk.place)return null;
+ if(!pk.place)return pk.nerve?sonifyNerve(pk.nerve.nm,sonifyMode()):null;
  var ids=pk.place.ids;
  return ids.length===1?sonifyRegister({kind:'address',id:ids[0]},sonifyMode()):sonifyGroup(ids,sonifyMode());
 }
@@ -66220,7 +66252,7 @@ function bmWire(){
   if(D.mask&&!pk.place){var nm=D.mask.getAttribute('data-bmmask'),
     mo=((BM.r&&BM.r.maskRing)||[]).filter(function(x){return x.nm===nm;})[0];
    PMPICK=(!mo||bmHoldMask()===nm)?null:mo;S.pin=null;BM.dirty=true;pmAnswer(PMPICK);return;}
-  if(e.pointerType!=='mouse'&&pk.place)sonifyPoint(bmSonReading(pk,null));
+  if(e.isTrusted!==false&&e.pointerType!=='mouse'&&(pk.place||pk.nerve))sonifyPoint(bmSonReading(pk,null));
   if(pk.reg)bmOpenReg(pk.reg,true);});
  sv.addEventListener('dblclick',function(e){var p=at(e),pk=bmPick(p[0],p[1]);if(pk.reg)bmZoomReg(pk.reg);});
  /* THE WHEEL STOPS AT THE FRAME, AND LANDS ON IT. KV in TASKS.md, his words:
@@ -96652,6 +96684,9 @@ function coneTxt(g,s,x,y,size,c,a,w,align){
 function W_ADDR(){return W;}
 /* nearest pole under the pointer, or nothing. Drawn front to back, so the
    nearest match wins rather than the first one found. */
+var CONE_SON_AT=null;
+function coneSonReading(h){return h&&h.m&&h.path==null?sonifyBand(h.m.seat,sonifyMode()):null;}
+function coneSonHover(h){var r=coneSonReading(h),key=r&&r.key||null,was=CONE_SON_AT;CONE_SON_AT=key;if(key&&key!==was)sonifyPoint(r);}
 function coneHit(x,y){
  var best=null,bd=1e9;
  (CONE.hits||[]).forEach(function(h){
@@ -97483,9 +97518,9 @@ function coneOpen(inTab){
   var i=+b.getAttribute('data-cnax');
   /* hov is what lights the row and the node from above, where aiming turns
      nothing */
-  b.onmouseenter=function(){coneAimAt(i); CONE.hov=i;};
+  b.onmouseenter=function(e){coneAimAt(i); CONE.hov=i;if(e.isTrusted!==false)coneSonHover({m:MIRROR[i]});};
   b.onfocus=function(){coneAimAt(i); CONE.hov=i;};
-  b.onmouseleave=function(){CONE.spinTo=null; CONE.hov=-1;};
+  b.onmouseleave=function(){CONE.spinTo=null; CONE.hov=-1;CONE_SON_AT=null;};
   b.onclick=function(){
    var m=MIRROR[i]; if(!m)return;
    coneAimAt(i);
@@ -97538,6 +97573,7 @@ function coneOpen(inTab){
     return;}
    if(!CONE.drag){
     var h=coneHit(x,y);
+    if(e.isTrusted!==false&&e.pointerType!=='touch'&&!e.buttons)coneSonHover(h);
     /* from above a drag turns nothing, so the hand only says press, unless
        it is zoomed in, where a drag moves the figure */
     var still=CONE.top&&!CONE.side&&CONE.zT<=1.001;
@@ -97570,9 +97606,9 @@ function coneOpen(inTab){
     var b=CONE.cv.getBoundingClientRect();
     var h=coneHit(e.clientX-b.left,e.clientY-b.top);
     if(h&&h.path!=null){if(typeof runPathDrill==='function')runPathDrill(NDL_PATHS[h.path].p);}
-    else if(h)runTeacherDrill(h.m,h.end);}};
+    else if(h){if(e.isTrusted!==false&&e.pointerType!=='mouse')sonifyPoint(coneSonReading(h));runTeacherDrill(h.m,h.end);}}};
   CONE.cv.onpointercancel=function(e){coneUnptr(e); CONE.drag=null;};
-  CONE.cv.onpointerleave=function(){if(!CONE.side)CONE.hov=-1; CONE.ptr=null;};
+  CONE.cv.onpointerleave=function(){if(!CONE.side)CONE.hov=-1; CONE.ptr=null;CONE_SON_AT=null;};
   /* THE SCROLL WHEEL ZOOMS ABOUT THE POINTER, the Field's gesture. Only on
      the needle and the top view, which are the two that zoom. */
   CONE.cv.onwheel=function(e){if(CONE.side)return; e.preventDefault();
@@ -97581,7 +97617,7 @@ function coneOpen(inTab){
   }
  addEventListener('resize',coneLayout);}
 function coneClose(){
- CONE.open=false; CONE.tab=false; CONE.drag=null;
+ CONE.open=false; CONE.tab=false; CONE.drag=null;CONE_SON_AT=null;
  if(CONE.raf)cancelAnimationFrame(CONE.raf);
  if(CONE.ro){try{CONE.ro.disconnect();}catch(e){}}
  CONE.rows=null;
@@ -117821,7 +117857,7 @@ function wireTouch(k){
 var FIELD_SON_AT=null;
 function fieldSonReading(h){
  if(!h)return null;
- if(h.k==='seat'){var b=PMBANDS.find(function(p){return p.b===h.b;});return b?sonifyRegister({kind:'chakra',id:b.k},sonifyMode()):null;}
+ if(h.k==='seat')return sonifyBand(h.b,sonifyMode());
  return (h.k==='node'||h.k==='anchor'||h.k==='atom')&&h.n?sonifyRegister({kind:'address',id:h.n.i},sonifyMode()):null;
 }
 function fieldSonHover(h){var r=fieldSonReading(h), key=r&&r.key||null, was=FIELD_SON_AT;FIELD_SON_AT=key;if(key&&key!==was)sonifyPoint(r);}
@@ -119276,5 +119312,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="008689558"></div>
+<div id="eof" hidden data-len="008692183"></div>
 </body></html>
