@@ -570,9 +570,8 @@ var SFX=[
 
     THE NEUTRAL SPARK ON UNRESOLVED LINES. The owner's 29 November sonification
     request supersedes the earlier same-spark rule for resolved wires; the
-    variant below preserves the texture and uses their register carriers. A taut line and a slack one sound alike,
-    because a sound that differed by what was read would be a reading by ear,
-    the rule kept above; how taut a line is stays with its sag and its pulse.
+    variant below preserves the texture and uses their register carriers. The neutral row remains fixed; the
+    registered variant modulates electrical texture within its gain cap.
 
     GAP 600, so it can never use up the burst. SFX_BURST is three a second
     for everything, and a pointer swept across the web arrives on a new line
