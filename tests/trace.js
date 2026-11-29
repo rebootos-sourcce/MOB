@@ -92,14 +92,19 @@ function suite(T,E,ok,g){
     the document's order. CR is the chain's rules, section 17's second block. */
  const NP=docBlock(doc,'# 16. Graph Node Types'), CT=docBlock(doc,'# 16. Graph Node Types','## Derived only'),
        AB=docBlock(doc,'# 16. Graph Node Types','## Derived only: above the chain'),
-       NT=(NP||[]).concat(CT||[]).concat(AB||[]), ET=docBlock(doc,'# 17. Graph Edge Types'),
+       RF=docBlock(doc,'# 16. Graph Node Types','## Reference only: the canon record'),
+       NT=(NP||[]).concat(CT||[]).concat(AB||[]).concat(RF||[]), ET=docBlock(doc,'# 17. Graph Edge Types'),
        CR=docBlock(doc,'# 17. Graph Edge Types','## The chain is held'),
+       CRF=docBlock(doc,'# 17. Graph Edge Types','## A canon record is held as associated_with'),
        ST=docBlock(doc,'# 26. AI Handshake','AI must distinguish');
  const safe=f=>{try{return f();}catch(e){return {threw:e&&e.message};}};
  /* DV is every derived-only type: the chain and, since 21 November, the rungs
     above it (TRACE_ABOVE). touches is any rule with one at either end */
  const CH=T.TRACE_CHAIN||[], AV=T.TRACE_ABOVE||[], DV=CH.concat(AV),
   touches=r=>DV.indexOf(r[0])>=0||DV.indexOf(r[2])>=0;
+ /* REF is the reference block, the canon record, 29 November: not a rung, and
+    refused at every door like one. refs is any rule with one at either end */
+ const REF=T.TRACE_REFERENCE||[], refs=r=>REF.indexOf(r[0])>=0||REF.indexOf(r[2])>=0;
 
  g('TG1 · the vocabularies are the document\'s, exactly');
  ok(NP&&NP.length&&CT&&CT.length&&J(T.TRACE_NODE_TYPES)===J(NT),
@@ -132,8 +137,12 @@ function suite(T,E,ok,g){
  ET.forEach(e=>ok(usedE.has(e),'edge type '+e+' is used by some rule'));
  const key=r=>r[0]+' '+r[1]+' '+r[2];
  ok(new Set(R.map(key)).size===R.length,'no rule is listed twice');
- ok(CR&&CR.length&&J(R.filter(touches).map(key).sort())===J(CR.slice().sort()),
-  'the chain\'s rules are section 17\'s second block, exactly, got '+J(R.filter(touches).map(key))+' against '+J(CR));
+ ok(CR&&CR.length&&J(R.filter(r=>touches(r)&&!refs(r)).map(key).sort())===J(CR.slice().sort()),
+  'the chain\'s rules are section 17\'s second block, exactly, got '+J(R.filter(r=>touches(r)&&!refs(r)).map(key))+' against '+J(CR));
+ ok(RF&&J(REF)===J(RF)&&CRF&&CRF.length&&J(R.filter(refs).map(key).sort())===J(CRF.slice().sort()),
+  'the reference block and its rules are section 16\'s and 17\'s own, exactly, got '+J(REF)+' and '+J(R.filter(refs).map(key))+' against '+J(RF)+' and '+J(CRF));
+ ok(R.filter(refs).every(r=>r[1]==='associated_with'&&r[2]==='canon'),
+  'a canon record is only ever the far end of associated_with: a description, never evidence');
  const pre=R.filter(r=>r[1]==='precedes').map(r=>r[2]+' follows '+r[0]).sort(),
        fol=R.filter(r=>r[1]==='follows').map(key).sort();
  ok(pre.length>0&&J(pre)===J(fol),'follows is precedes read backwards, rule for rule');
@@ -179,7 +188,7 @@ function suite(T,E,ok,g){
     here every rung is shown refused, under every provenance. */
  let acc=0, refusedOk=0, all=0;
  const badAcc=[], badRef=[];
- const RP=R.filter(r=>!touches(r)), rule=new Set(RP.map(key));
+ const RP=R.filter(r=>!touches(r)&&!refs(r)), rule=new Set(RP.map(key));
  NP.forEach(ft=>ET.forEach(e=>NP.forEach(tt=>{
   all++;
   const G=T.traceNew();

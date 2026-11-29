@@ -5140,3 +5140,14 @@ that you're building to my vision with your team. Now do it now."
 - Retires round PO's on-screen reading; the 16 November symbol-first rule is the one reading. Every term keeps a reachable meaning in gloss.js.
 - Struck by name: the Intake axis, action and archetype lines, "These three are kept beside your reading", "Set the laws by hand" (a second route that doubles his work), the Wisdom school Sat and Chit lines and "2 read", the Analytics lens subtitles, key row and "Darker is more charge", the awareness rail's "pale" legend.
 - Fifth logged time for this class (CO-16, CO-28, CO-27, CO-32). Held by `tests/nocaption.js`.
+
+## canon.json is ported whole, as records beside the engine, not merged into it. Ruled 29 November.
+
+His instruction, 29 November: the content should all be in one location, with the rest of the app's own records, wired into the graph and the intelligence layer, and it should not compete with the engine's own calibrated tables. His question was whether this needed a field by field merge at all, and the answer he accepted is no.
+
+What that means, as built on 29 November:
+
+- The eight parts of canon.json that had no table here stay where tools/canon-port.js put them (`engine/data/registers.js`). Every other part, the registers this repository already holds its own version of (NODES, SAB33, ARCH18, ARCH, MASKS, DOMAINS, SI and HARM and the rest) and the sections REG_MAP holds out of the product, is now a record set of its own, `CANON_REC` in `engine/data/canonrec.js`, generated from the vendored file by `tools/canon-records.js`. One record per row or key, canon.json's value untouched, under a code, CR001 on.
+- The engine's tables stay what a reading is made from. Nothing computes from a canon record, and the gate scrambles every record and finds the reading unchanged. Where the two disagree, D1 to D16 in CANON-MERGE-PLAN.md still say whose call it is.
+- A record is reached from the graph by one typed edge, `associated_with`, from the address, fetter, saboteur, complex, named super complex, mask, archetype or domain it describes (`traceCanonJoin`, `engine/canonrec.js`). The Character page's graph and the record graph Source AI reads are joined; the Source AI catalogue (`srcVoiceCanon`) lists every record by name. No profile, stored layer or day can carry one.
+- One string is withheld, never reworded: canon.json's contraindication "Structural diagnoses stay with whoever manages them." fails the claims gate's medical rule, and engine.js ships inside the quiz page. It stays whole in the vendored file and the record names the rule that held it.

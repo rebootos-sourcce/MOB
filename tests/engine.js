@@ -8147,6 +8147,10 @@ require('./trace.js')(E,ok,g);
    sibling file on purpose (see its own header). Its gate is its own file
    too, reporting through this one's ok() the same way. */
 require('./tracesummary.js')(E,ok,g);
+/* the rest of canon.json as records, and their join to the graph,
+   engine/data/canonrec.js and engine/canonrec.js, 29 November. Its own file,
+   reporting through this one's ok() the same way */
+require('./canonregistry.js')(E,ok,g);
 /* the loop read over it, engine/loop.js: the one read of the graph a screen
    asks. Its own file, reporting through this one's ok() */
 require('./loop.js')(E,ok,g);

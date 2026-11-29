@@ -142,11 +142,18 @@ var TRACE_ABOVE=['mask','archetype','domain','character'];
 /* every derived-only type, the chain and the rungs above it, for every door
    that refuses one */
 var TRACE_DERIVED=TRACE_CHAIN.concat(TRACE_ABOVE);
+/* REFERENCE ONLY, 29 November: a canon record (engine/canonrec.js), one row
+   or key of canon.json, joined on a read to the thing it describes. Not a
+   rung, so not derived from a reading, and not the person's: its existence
+   is a fact about a table, so it is always known, like an address. It is
+   refused at every door all the same (traceChainWhy), because it is joined
+   on every read and a stored copy would be a second, staler answer. */
+var TRACE_REFERENCE=['canon'];
 /* TDD section 16, exactly: its first block, the types that may be added,
-   then its second, the chain. */
+   then the chain, the rungs above it and the reference block. */
 var TRACE_NODE_TYPES=['story','impression','pattern','goal','behavior','protocol',
  'ritual','practice_event','observation','evidence','outcome','context',
- 'somatic_state','reframe','release'].concat(TRACE_CHAIN).concat(TRACE_ABOVE);
+ 'somatic_state','reframe','release'].concat(TRACE_CHAIN).concat(TRACE_ABOVE).concat(TRACE_REFERENCE);
 /* TDD section 17, exactly. There is no related_to. */
 var TRACE_EDGE_TYPES=['causes','associated_with','supports','contradicts','obstructs',
  'reinforces','targets','addresses','requires','implements','executes','produces',
@@ -240,6 +247,16 @@ var TRACE_RULES=[
  ['mask','supports','archetype','16, above the chain: the archetype seated under that mask'],
  ['archetype','supports','domain','16, above the chain: the domain the archetype points at, ARCHDOM'],
  ['domain','supports','character','16, above the chain: at the very top, the character'],
+ /* the canon records, 29 November (TRACE_REFERENCE). associated_with and
+    never supports: canon.json describing a thing is not evidence for it */
+ ['pattern','associated_with','canon','16, reference only: canon.json\'s row for this address or fetter'],
+ ['saboteur','associated_with','canon','16, reference only: canon.json\'s row for this saboteur'],
+ ['complex','associated_with','canon','16, reference only: canon.json\'s named complex of the same two saboteurs'],
+ ['hyper_complex','associated_with','canon','16, reference only: canon.json\'s row for this structure'],
+ ['super_complex','associated_with','canon','16, reference only: canon.json\'s row for this structure'],
+ ['mask','associated_with','canon','16, reference only: canon.json\'s row for this mask'],
+ ['archetype','associated_with','canon','16, reference only: canon.json\'s row for this archetype'],
+ ['domain','associated_with','canon','16, reference only: canon.json\'s family that files this domain'],
  /* section 12 and 13: observation and the somatic state */
  ['practice_event','produces','observation','12, source observation'],
  ['observation','supports','evidence','12, source observation'],
@@ -440,6 +457,9 @@ function traceNodeWhy(type,id,src){
   return traceKey(type,id)+' is a row of the address table, so it is known, not '+src;
  if(TRACE_DERIVED.indexOf(type)>=0&&src!=='inferred')
   return traceKey(type,id)+' is a rung read off the reading, so it is inferred, not '+src;
+ if(TRACE_REFERENCE.indexOf(type)>=0){
+  if(src!=='known')return traceKey(type,id)+' is a row of the canon records, so it is known, not '+src;
+  if(typeof canonRecHas!=='function'||!canonRecHas(id))return id+' is not one of the canon records';}
  return null;}
 
 /* ============================================================
@@ -502,6 +522,8 @@ var TRACE_NAMED={type:'super_complex', list:'psychopathy', part:'hyper_complex',
  why:'the reading found this hyper-complex and the one it is named with, which together are the one named super-complex, asked for by name and not paired by rank. A registration, not a cause'};
 /* why a type may not come in through a door, or null */
 function traceChainWhy(type){
+ if(TRACE_REFERENCE.indexOf(type)>=0)
+  return 'a '+type+' record is joined to a graph from the canon records on every read, so it is never stored, applied or added by hand';
  return TRACE_DERIVED.indexOf(type)>=0
   ?'a '+type+' is read off the reading on every read, so it is never stored, applied or added by hand':null;}
 function traceChainKeyWhy(key){

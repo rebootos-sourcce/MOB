@@ -45,13 +45,16 @@ var TRACE_EDIT_SRC=['proposed','user_confirmed','observed'];
 function traceEditRules(){
  var out=[], held=0;
  TRACE_RULES.forEach(function(r){
-  if(TRACE_DERIVED.indexOf(r[0])>=0||TRACE_DERIVED.indexOf(r[2])>=0){held++; return;}
+  if(traceEditHeld(r[0])||traceEditHeld(r[2])){held++; return;}
   out.push({from:r[0], edge:r[1], to:r[2], why:r[3]});});
  return {rules:out, derived:held};}
 
+/* a type the stored layer never holds: a rung, or since 29 November a canon
+   record (TRACE_REFERENCE), which is joined on every read */
+function traceEditHeld(t){ return TRACE_DERIVED.indexOf(t)>=0||TRACE_REFERENCE.indexOf(t)>=0; }
 /* the node types a stored edge may join */
 function traceEditTypes(){
- return TRACE_NODE_TYPES.filter(function(t){return TRACE_DERIVED.indexOf(t)<0;});}
+ return TRACE_NODE_TYPES.filter(function(t){return !traceEditHeld(t);});}
 
 function traceEditLayer(p){
  var s=p&&p.trace;
@@ -69,7 +72,7 @@ function traceEditList(p){
    the screen can offer a story key or an address without anyone typing a
    time to the millisecond. Never a rung. */
 function traceEditIds(p,type){
- if(TRACE_DERIVED.indexOf(type)>=0||!p||typeof p!=='object')return [];
+ if(traceEditHeld(type)||!p||typeof p!=='object')return [];
  var g; try{g=traceFromRecord(p);}catch(e){return [];}
  return g.nodes.filter(function(n){return n.type===type;}).map(function(n){return n.id;}).sort();}
 

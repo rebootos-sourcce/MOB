@@ -41,6 +41,9 @@ function srcVoiceGraph(text,record,opts){
  var reading=o.reading!==undefined?o.reading:
   (typeof readHeld==='function'?readHeld(record):null);
  var g=traceFromRecord(record,null,reading);
+ /* the canon records each node on it is described by, 29 November. A
+  * description, counted in structures as canon, never a match below */
+ if(typeof traceCanonJoin==='function')traceCanonJoin(g);
  base.status=(g.refused||[]).length?'PARTIAL':'READ';
  base.graphNodes=g.nodes.length;base.graphEdges=g.edges.length;
  var typeCounts={};
@@ -174,7 +177,13 @@ function srcVoiceCanon(kind,query,limit){
    return {name:p.name,id:p.id,layer:p.layer,domain:p.domain,
     scientificStatus:p.scientificStatus};})},
   {kind:'researchanchor',source:'RESEARCHANCHOR',rows:RESEARCHANCHOR.map(function(a){
-   return {name:a.label,id:a.id,namespace:a.namespace};})}
+   return {name:a.label,id:a.id,namespace:a.namespace};})},
+  /* the rest of canon.json, 29 November (engine/canonrec.js): each record's
+     code, part and name, never its value, so a caller finds it by name and
+     reads the record where it is kept. A domain family is named by its
+     members, and a section's key by its code */
+  {kind:'canon',source:'CANON_REC',rows:CANON_REC.map(function(r){
+   return {name:r.nm||(r.parts?r.parts.join(', '):r.c),id:r.c,section:r.sec};})}
  ];
  var inventory=registries.map(function(r){return {kind:r.kind,source:r.source,count:r.rows.length};});
  if(!q)return {status:'INDEX',source:'MOB canonical loaded tables',

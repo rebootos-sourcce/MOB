@@ -46,12 +46,14 @@ ok(has('pattern','causes','pattern'),'pattern causes pattern has a rule, so its 
 
 console.log('\n=== the rules the editor offers ===');
 const R=E.traceEditRules();
-const storable=E.TRACE_RULES.filter(r=>E.TRACE_DERIVED.indexOf(r[0])<0&&E.TRACE_DERIVED.indexOf(r[2])<0);
+/* held: a rung, or since 29 November a canon record, which is joined on every read */
+const heldType=t=>E.TRACE_DERIVED.indexOf(t)>=0||(E.TRACE_REFERENCE||[]).indexOf(t)>=0;
+const storable=E.TRACE_RULES.filter(r=>!heldType(r[0])&&!heldType(r[2]));
 ok(R.rules.length===storable.length&&R.rules.length>0,'every storable rule is listed: '+R.rules.length+' of '+E.TRACE_RULES.length);
 ok(R.derived===E.TRACE_RULES.length-storable.length,'the derived rules are counted and not offered: '+R.derived);
 ok(R.rules.every(r=>E.traceRuleOf(r.from,r.edge,r.to)===r.why),'each listed rule is the rule table row itself');
-ok(E.traceEditTypes().every(t=>E.TRACE_DERIVED.indexOf(t)<0)&&E.traceEditTypes().length===E.TRACE_NODE_TYPES.length-E.TRACE_DERIVED.length,
- 'the node types offered are every type less the derived rungs');
+ok(E.traceEditTypes().every(t=>!heldType(t))&&E.traceEditTypes().length===E.TRACE_NODE_TYPES.filter(t=>!heldType(t)).length,
+ 'the node types offered are every type less the derived rungs and the canon record');
 
 console.log('\n=== adding ===');
 const p=record();
