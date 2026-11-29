@@ -73,3 +73,27 @@ function sonifyAddressKey(ids){
  var a=Array.from(new Set(ids)).sort(function(a,b){return a-b;});
  return a.length===1?'address:'+a[0]:'addresses:'+a.join(',');
 }
+
+/* Explicit presentation crosswalk: ANAT row owns the address IDs and
+   releaseRegister owns their frequencies. Broad or ambiguous artwork
+   titles stay unassigned. No biological frequency is inferred. */
+var SONIFY_NERVE_ROWS={
+ 'Optic nerves and chiasm':'Optic chiasm, and the optic nerves that meet in it',
+ 'Cardiac plexus, at the tracheal bifurcation, T4 to T5':'Cardiac plexus',
+ 'Celiac plexus and ganglia, T12 to L1':'Celiac plexus',
+ 'Lumbar plexus, L1 to L4, inside psoas':'Lumbar plexus, L1 to L4, beside the spine',
+ 'Cauda equina, the L2 to S5 roots below the cord':'Cauda equina, the lumbar and sacral roots below the conus medullaris',
+ 'Phrenic nerve, C3 to C5, to the diaphragm':'Phrenic nerves, down each side of the pericardium at T4 to T5',
+ 'Inferior mesenteric plexus, L3':'Nabhi, the navel: the inferior mesenteric plexus'
+};
+function sonifyNerve(title,mode){
+ if(typeof title!=='string'||!Object.prototype.hasOwnProperty.call(SONIFY_NERVE_ROWS,title))return null;
+ var row=ANAT.find(function(r){return r.s===SONIFY_NERVE_ROWS[title];});
+ if(!row)return null;
+ var reading=sonifyGroup(row.ids,mode);
+ return reading?Object.assign({},reading,{key:'nerve:'+title,visualKey:'nerve:'+title,source:'anatomical-row',row:row.s}):null;
+}
+function sonifyBand(band,mode){
+ var b=PMBANDS.find(function(p){return p.b===band;});
+ return b?sonifyRegister({kind:'chakra',id:b.k},mode):null;
+}
