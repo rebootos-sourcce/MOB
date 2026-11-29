@@ -457,7 +457,7 @@ function wireOn(x,y){
  if(S.tab!==TAB.FIELD||(typeof fviewOn==='function'&&fviewOn()))return null;
  return threadAt(x,y,true);}
 function wireKey(k){return k&&k.key||null;}
-function fieldWireReading(k){return k&&k.ids.length?sonifyLink(k.key,k.ids,sonifyMode()):null;}
+function fieldWireReading(k){return k&&k.ids.length?sonifyLink(k.key,k.ids,sonifyMode(),k.tension):null;}
 function wireTouch(k){
  var was=WIRE_AT; WIRE_AT=wireKey(k);
  if(WIRE_AT&&WIRE_AT!==was&&typeof sfx==='function')sfx('spark',false,fieldWireReading(k));}
