@@ -77,27 +77,39 @@ function bedOn(ac,out,carrier,beat,gain,fadeS){
  userGain.gain.setValueAtTime(typeof relAudioVolume==='function'?relAudioVolume('toneVolume'):1,t);
  function ear(f,ch){var o=ac.createOscillator(); o.type='sine';
   o.frequency.setValueAtTime(f,t); o.connect(m,0,ch); o.start(t); return o;}
- BED={ac:ac,go:go,userGain:userGain,l:ear(carrier-beat/2,0),r:ear(carrier+beat/2,1),c:carrier,b:beat};
+ BED={ac:ac,go:go,userGain:userGain,l:ear(carrier-beat/2,0),r:ear(carrier+beat/2,1),c:carrier,b:beat,glide:null};
  return BED;}
 /* glide the beat, the carrier, or both, over s seconds. linear on the beat,
    because the beat is a rate; exponential on the carrier, because the ear
    hears pitch in ratios.
 
-   It restarts each ear from the last target rather than from wherever a glide
-   in flight had reached, so a new target that arrives before the old one lands
-   steps the pitch by what was left of it. The release never sends one early:
-   its glides take nine tenths of a line and only a new line sends a target,
-   so it keeps a tenth of a line in hand, which is REL_GLIDE. Anything that
-   retargets faster has to hold the value in flight first. */
+   Anchor each ear at the requested time. cancelAndHoldAtTime alone can
+   leave a future ramp starting at the oscillator's first event in Chromium.
+   Read an interrupted glide from its scheduled curve, not its last target. */
 function bedTo(carrier,beat,s,at){
  if(!BED)return;
- var ac=BED.ac, t=(at==null?ac.currentTime:at), e=t+s;
- [[BED.l,-0.5],[BED.r,0.5]].forEach(function(p){
-  var f=p[0].frequency;
+ var ac=BED.ac,t=(at==null?ac.currentTime:at),e=t+s,old=BED.glide,
+     linear=carrier===BED.c,from=[],dest=[];
+ [[BED.l,-0.5],[BED.r,0.5]].forEach(function(p,i){
+  var f=p[0].frequency,v=BED.c+p[1]*BED.b,target=carrier+p[1]*beat;
+  if(old){
+   var q=Math.max(0,Math.min(1,(t-old.at)/(old.end-old.at)));
+   v=old.linear?old.from[i]+(old.to[i]-old.from[i])*q:old.from[i]*Math.pow(old.to[i]/old.from[i],q);
+  }
   if(typeof f.cancelAndHoldAtTime==='function')f.cancelAndHoldAtTime(t);
-  else {var current=f.value;f.cancelScheduledValues(t);f.setValueAtTime(current,t);}
-  if(carrier===BED.c) f.linearRampToValueAtTime(carrier+p[1]*beat,e);
-  else f.exponentialRampToValueAtTime(carrier+p[1]*beat,e);});
+  else {
+   f.cancelScheduledValues(t);
+   if(old&&t>ac.currentTime&&t>old.at&&t<old.end){
+    if(old.linear)f.linearRampToValueAtTime(v,t);
+    else f.exponentialRampToValueAtTime(v,t);
+   }
+  }
+  f.setValueAtTime(v,t);
+  if(linear)f.linearRampToValueAtTime(target,e);
+  else f.exponentialRampToValueAtTime(target,e);
+  from.push(v);dest.push(target);
+ });
+ BED.glide={at:t,end:e,from:from,to:dest,linear:linear};
  BED.c=carrier; BED.b=beat;}
 /* off. an exponential approach to silence with a time constant of a fifth of
    the fade, from whatever level the bed is at, then the oscillators stop. */

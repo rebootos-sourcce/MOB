@@ -2,6 +2,7 @@
   "about": [
     "Raised 29 November: grapheditor 73 to 81, exact-head CI run 46279977924 job 141399709614 on 447e9fee: 81 passed, 0 failed, four new checks at each width for stale profile, stale session, detached callback and closed editor. The only failure was the anti-drift floor guard; report-only policy retained.",
     "Raised 29 November with the Release module's last two items (the Surprise card and address 8 named Entitlement (Root) with the Anger fetter), each read off this branch's own green run: engine 8126 to 8257 (main at 13d9e575 reads 8239; the 18 new checks hold address 8's name, fetter and printed Anger card, the tenth axes card toward Readiness, its ai mark on Panic, Oversensitivity and Betrayal through addrLine and relLine, and every child fetter having a card), insightrail 53 to 54 (its nerve spread check had leaned on the Entitlement crown reading 0 at the dead address 8; it now holds two states on the heaviest record and adds one check that the crown is lit, main reads 53 passed, 0 failed, and this branch 52 passed, 1 failed before the test was turned), pct 1870 to 1970, read off this branch's run, 1970 passed, 0 failed, which tools/floors.js refused as 100 above its floor. records-coverage.json moved in the same change, see its own note.",
+    "Raised 29 November: audiobook 9 to 10 from exact-head run 46289278570 job 141428925469 on 9b33b979, 10 passed, 0 failed including stereo waveform and rapid restart.",
     "Raised 28 November: audiobook 8 to 9, exact-head CI 46196653477 job 141139257933 on 1373b0f5: 9 passed, 0 failed, including account/profile cache isolation and stale audio/Release closure without meter mutation.",
     "Raised 28 November: audiobook 7 to 8, from CI run 46173203591 job 141066032211 on cd2f140c, eight scenarios passed with the media duration, interruption and cancellation regression.",
     "Raised 28 November: plan-selfgrant 9 to 27, read off the real run on the rebased PR #232 commit. The eighteen new checks are the branch's authenticated plan read hardening: twelve drive the real authPlanRead and authCheck from ui/auth.js against a held fake Worker reply (a same session reply that must land, a signed out read that must not ask, and ten stale replies: sign out, account switch and record switch mid read, out of order replies, an unread newest reply, and boot against explicit reads on one shared order), and six drive the real import seam, recordPlanTail, recordImportWire and recordLinkBoot in ui/panels.js. Checked against the known bad case first: with main's own ui/auth.js put back, the same file reads 17 passed and 10 failed, every one of the ten a stale reply that was applied.",
@@ -163,7 +164,7 @@
     "claims": 107,
     "discordfeedback": 71,
     "voice": 28,
-    "audiobook": 9,
+    "audiobook": 10,
     "landing": 20,
     "quit": 87,
     "alpha-journey": 63,

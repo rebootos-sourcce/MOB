@@ -115,6 +115,48 @@ const CHROME=process.env.CHROME||chromium.executablePath();
   if(success)pass++;else fail++;
   await page.close();
  }
+ // A future glide must not change the preceding beat. Retarget the glide
+ // while it is sounding, and measure both ears before and after that press.
+ {
+  const page=await browser.newPage({viewport:{width:390,height:960}});
+  await page.goto(SRC,{waitUntil:'load'});
+  await page.waitForFunction(()=>document.body.classList.contains('booted'),null,{timeout:15000});
+  const result=await page.evaluate(async()=>{
+   loadP(0);CURP.ui.toneVolume=1;
+   const sr=48000,ac=new OfflineAudioContext(2,sr*4,sr),root=seatHz('Root'),heart=seatHz('Heart');
+   function freq(x,s,e){
+    let first=-1,last=-1,n=0;
+    for(let i=Math.floor(s*sr)+1;i<e*sr;i++)if(x[i-1]<0&&x[i]>=0){
+     const t=i-1-x[i-1]/(x[i]-x[i-1]);if(first<0)first=t;last=t;n++;
+    }
+    return (n-1)*sr/(last-first);
+   }
+   try{
+    bedOn(ac,ac.destination,root,BED_THETA,BED_GAIN,.05);
+    bedTo(root,BED_ALPHA,1,1);
+    let anchor=null;
+    const change=ac.suspend(1.5).then(()=>{
+     bedTo(heart,BED_THETA,1);
+     anchor=BED.glide.from.slice();return ac.resume();
+    });
+    const out=await ac.startRendering();await change;
+    const l=out.getChannelData(0),r=out.getChannelData(1);
+    const read=(s,e)=>[freq(l,s,e),freq(r,s,e)];
+    return {root,heart,theta:BED_THETA,alpha:BED_ALPHA,anchor,
+     before:read(.2,.8),approach:read(1.45,1.49),depart:read(1.51,1.55),after:read(2.7,3.4)};
+   }finally{BED=null;BED_TAIL=null;}
+  });
+  const close=(a,b,tol)=>Math.abs(a-b)<tol;
+  const mid=(result.theta+result.alpha)/2;
+  const success=!!result.anchor&&result.before.every((v,i)=>close(v,result.root+(i-.5)*result.theta,.02))&&
+   result.anchor.every((v,i)=>close(v,result.root+(i-.5)*mid,.02))&&
+   result.approach.every((v,i)=>close(v,result.anchor[i],.2))&&
+   result.depart.every((v,i)=>close(v,result.anchor[i],12))&&
+   result.after.every((v,i)=>close(v,result.heart+(i-.5)*result.theta,.02));
+  console.log((success?'ok':'FAIL')+' acoustic scheduled and interrupted glide '+JSON.stringify(result));
+  if(success)pass++;else fail++;
+  await page.close();
+ }
  // Audio failure must pause Audiobook rather than silently complete a Release.
  // The next Play press retries the identical step, never a new release record.
  {
