@@ -7,7 +7,7 @@ const start=nodes.indexOf('const NODES=');
 const end=nodes.indexOf('];',start)+2;
 const insight=read('engine/insight.js'), leafAt=insight.indexOf('function leaves(o)'), leafEnd=insight.indexOf('/* THE SEAT',leafAt);
 if(leafAt<0||leafEnd<0)throw Error('canonical leaves declaration not found');
-const code='const PAL={};\n'+nodes.slice(start,end)+'\n'+figure.slice(figure.indexOf('var ANATHEAD='))+'\n'+practice.slice(practice.indexOf('var PMBANDS='))+'\n'+insight.slice(leafAt,leafEnd)+'\n'+read('engine/sonification.js')+'\n({NODES,FLOWSEAT,releaseRegister,sonifyRegister,sonifyGroup,sonifyLink,sonifyPatternIds,sonifyPatternKey,sonifyThread,sonifyEnvelope,sonifyAddressKey});';
+const code='const PAL={};\n'+nodes.slice(start,end)+'\n'+figure.slice(figure.indexOf('var ANATHEAD='))+'\n'+practice.slice(practice.indexOf('var PMBANDS='))+'\n'+insight.slice(leafAt,leafEnd)+'\n'+read('engine/sonification.js')+'\n({NODES,FLOWSEAT,releaseRegister,sonifyRegister,sonifyGroup,sonifyLink,sonifyPatternIds,sonifyPatternKey,sonifyThread,sonifyEnvelope,sonifyAddressKey,sonifyNerve,sonifyBand});';
 const E=vm.runInNewContext(code);
 function runSonificationContract(E){
  var checks=0,eq=function(a,b,m){checks++;if(JSON.stringify(a)!==JSON.stringify(b))throw Error(m+': '+JSON.stringify(a)+' != '+JSON.stringify(b));};
@@ -57,6 +57,19 @@ function runSonificationContract(E){
  eq(E.sonifyEnvelope({key:'address:1',start:100,duration:0},'address:1',100),0,'invalid duration');
  eq(E.sonifyAddressKey([1]),'address:1','single address parity');
  eq(E.sonifyAddressKey([3,1,3]),'addresses:1,3','group canonical key');
+ var nerveCases=[
+ ['Optic nerves and chiasm',[76,79]],['Cardiac plexus, at the tracheal bifurcation, T4 to T5',[49,55]],
+ ['Celiac plexus and ganglia, T12 to L1',[33,36]],['Lumbar plexus, L1 to L4, inside psoas',[1]],
+ ['Cauda equina, the L2 to S5 roots below the cord',[8]],['Phrenic nerve, C3 to C5, to the diaphragm',[57]],
+ ['Inferior mesenteric plexus, L3',[44]]];
+ modes.forEach(function(mode){
+  nerveCases.forEach(function(c){var r=E.sonifyNerve(c[0],mode);
+   eq(r.members,E.sonifyGroup(c[1],mode).members,'explicit nerve register parity');
+   eq(r.source,'anatomical-row','nerve mapping provenance');});
+  ['Brain','Spinal nerves, 31 pairs, one at every level','toString',''].forEach(function(n){eq(E.sonifyNerve(n,mode),null,'unmapped nerve stays silent');});
+  E.FLOWSEAT.forEach(function(x){var b=x.k==='eye'?'3rd Eye':x.n;eq(E.sonifyBand(b,mode),E.sonifyRegister({kind:'chakra',id:x.k},mode),'seat band parity');});
+  eq(E.sonifyBand('unassigned',mode),null,'unassigned seat stays silent');
+ });
  var different=E.NODES.filter(function(n){return E.sonifyRegister({kind:'address',id:n.i},'linear').hz!==E.sonifyRegister({kind:'address',id:n.i},'harmonic').hz;}).length;
  yes(different>0,'retain distinct models');eq(JSON.stringify([E.NODES,E.FLOWSEAT]),snapshot,'no canonical mutation');
  return {checks:checks,counts:counts,different:different};
