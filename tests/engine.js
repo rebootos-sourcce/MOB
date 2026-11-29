@@ -6675,6 +6675,9 @@ g('40 · the seat tone is the seat\'s own, and it is off until turned on');
  console.log('  '+BANDS.map(b=>b+' '+seatHz(b)).join(', '));
 }
 
+g('Sonification · shared register and semantic link contract');
+{const r=require('./sonification-contract.js')(E);ok(r.checks>0,'sonification contract '+r.checks+' assertions');}
+
 g('41 · the twenty one on every history row, and a record from before still loads');
 /* Ruled 26 September, answering BW Q2: keep the twenty one law values on the
    saved history so a graph can replay one law over time. What is asserted:
