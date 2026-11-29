@@ -95,6 +95,23 @@ function wav(x){
     var m=meter(buf,.01);out.son.push({k:k,hz:hz,db:m.db,rms:m.rms,ms:m.ms,cen:m.cen});
    }
   }
+  /* Grouped voices, including real interpolated addresses in both models.
+     These are bounded acoustic tests, not claims about biological resonance. */
+  out.sonGroups=[];
+  var anchors=FLOWSEAT.map(function(s){return s.hz;});
+  var groups=[{name:'seven anchors',hz:anchors}];
+  for(var mode of ['linear','harmonic']){
+   var carriers=[];
+   NODES.forEach(function(n){var r=sonifyRegister({kind:'address',id:n.i},mode);
+    if(r&&Number.isFinite(r.hz)&&carriers.indexOf(r.hz)<0&&carriers.length<8)carriers.push(r.hz);});
+   groups.push({name:mode+' eight distinct address carriers',hz:carriers});
+  }
+  for(var gr of groups)for(var k of ['hover','field','spark']){
+   var row=k==='hover'?atmRow('hover',{registers:gr.hz}):sonifyFitting(SFX_BY[k],{members:gr.hz.map(function(f){return {hz:f};}),tension:1});
+   var buf=await render(.5,function(ac){sfxRender(ac,ac.destination,row,.01);});
+   var m=meter(buf,.01);
+   out.sonGroups.push({name:gr.name,k:k,hz:gr.hz,db:m.db,rms:m.rms,ms:m.ms,cen:m.cen});
+  }
   /* the room under a zoom: steady at four levels, and a zoom heard whole */
   out.amb=[];
   for(var L of [0.25,0.5,0.75,1]){
@@ -216,6 +233,12 @@ sound echoes something the screen already shows.
 | Event | Carrier | Measured |
 |---|---:|---|
 ${D.son.map(r=>'| '+r.k+' | '+r.hz+' Hz | '+meas([r])+' |').join('\n')}
+
+### Grouped carrier measurements
+
+| Group | Event | Carriers (Hz) | Measured |
+|---|---|---|---|
+${D.sonGroups.map(r=>'| '+r.name+' | '+r.k+' | '+r.hz.join(', ')+' | '+meas([r])+' |').join('\n')}
 
 Registered groups share the same total gain budget; unresolved or over-eight-carrier wires retain the neutral spark. These are digital measurements, not listening or biological evidence.
 
