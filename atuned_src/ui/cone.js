@@ -2289,7 +2289,7 @@ function coneRegisters(){
  LC.push(rgsSat(hot,RGS_SAT)); DC.push(LC[7]); VA.push(1);
  var sonAddr=-1,sonA=0;
  if(!REDUCED&&SONIFY_VISUAL&&SONIFY_VISUAL.key.indexOf('address:')===0){
-  sonAddr=ad.findIndex(function(a){return 'address:'+a.n.i===SONIFY_VISUAL.key;});sonA=sonifyPulse(SONIFY_VISUAL.key);}
+  sonA=sonifyPulse(SONIFY_VISUAL.key);if(sonA>0)sonAddr=ad.findIndex(function(a){return 'address:'+a.n.i===SONIFY_VISUAL.key;});}
  var br=REDUCED?1:.86+.14*Math.sin(TAU*CONE.t/4.2);
  var nCore=Math.round((RGS.n-RGS.tot)*CQ*CQ), tf=REDUCED?0:CONE.t/3.6;
  /* PROJECT, and bucket by depth for the back to front pass: a counting
@@ -2536,7 +2536,8 @@ function coneSonReading(h){
 }
 function coneSonPaint(){
  if(!SONIFY_VISUAL||REDUCED||!CONE.g||!CONE.hits.length)return;
- var g=CONE.g,now=performance.now();g.save();g.setTransform(CONE.dpr,0,0,CONE.dpr,0,0);
+ var now=performance.now();if(SONIFY_VISUAL.key.indexOf('chakra:')!==0||now>=SONIFY_VISUAL.start+SONIFY_VISUAL.duration)return;
+ var g=CONE.g;g.save();g.setTransform(CONE.dpr,0,0,CONE.dpr,0,0);
  CONE.hits.forEach(function(h){if(!h.m||h.path!=null)return;
   var b=PMBANDS.find(function(b){return b.b===h.m.seat;}),a=b?sonifyPulse('chakra:'+b.k,now):0;
   if(a<=0)return;g.beginPath();g.arc(h.x,h.y,Math.min(12,h.r),0,Math.PI*2);
