@@ -735,7 +735,8 @@ function relMMSS(sec){
    run giving up on the voice after a failure, so one dead server costs one
    line and not one per line. A new run asks again. */
 function relVoiceWanted(){
- return !(typeof CURP!=='undefined'&&CURP&&CURP.ui&&CURP.ui.voice===false);}
+ /* Guided honors an explicit legacy tone choice; Audiobook permits both. */
+ return (relListenMode()||!relToneOn())&&!(typeof CURP!=='undefined'&&CURP&&CURP.ui&&CURP.ui.voice===false);}
 function relListenMode(){
  return !!(typeof CURP!=='undefined'&&CURP&&CURP.ui&&CURP.ui.releaseMode==='listen');}
 function relVoiceName(){
@@ -3940,9 +3941,10 @@ function relRender(){
     open; this ships the two-row shape because it is the smaller, additive
     change over what is already drawn. */
  if((b=document.getElementById('reltone')))b.onclick=function(){
-  var on=!relToneOn();uiSet('tone',on);
-  if(on&&relVoiceWanted()&&!relListenMode()){
-   uiSet('voice',false);RUN.studioLost=false;
+  var on=!relToneOn(), wasVoice=relVoiceWanted(), guided=!relListenMode();
+  uiSet('tone',on,guided?'voice':null);
+  if(on&&wasVoice&&guided){
+   RUN.studioLost=false;
    var live=RUN.open&&!RUN.paused&&(RUN.phase==='welcome'||RUN.phase==='opening'||RUN.phase==='run'
      ||(RUN.phase==='done'&&RUN.cool<COOLING.length));
    if(live)relStep(); else {speakStop();relRender();}
@@ -3956,8 +3958,7 @@ function relRender(){
     calls relTone, which reads the now-false tone and stops the bed itself,
     so nothing further is needed here for that half. */
  if((b=document.getElementById('relvoice')))b.onclick=function(){
-  var on=!relVoiceWanted();uiSet('voice',on);
-  if(on&&!relListenMode())uiSet('tone',false);
+  var on=!relVoiceWanted();uiSet('voice',on,relListenMode()?null:'tone');
   RUN.studioLost=false;
   var live=RUN.open&&!RUN.paused&&(RUN.phase==='welcome'||RUN.phase==='opening'||RUN.phase==='run'
     ||(RUN.phase==='done'&&RUN.cool<COOLING.length));
@@ -3970,9 +3971,8 @@ function relRender(){
  };
  if((b=document.getElementById('relplaymode')))b.onchange=function(){
   var mode=this.value==='listen'?'listen':'guided';
-  uiSet('releaseMode',mode);
-  if(mode==='listen'&&!relVoiceWanted())uiSet('voice',true);
-  if(mode==='guided'&&relToneOn()&&relVoiceWanted())uiSet('tone',false);
+  var both=relToneOn()&&relVoiceWanted();
+  uiSet('releaseMode',mode,mode==='guided'&&both?'tone':null,mode==='listen'?'voice':null);
   RUN.studioLost=false;
   var live=RUN.open&&!RUN.paused&&RUN.phase!=='idle'&&!(RUN.phase==='done'&&RUN.cool>=COOLING.length);
   if(live){relHush();relStep();}else relRender();

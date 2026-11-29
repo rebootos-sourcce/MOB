@@ -24,7 +24,8 @@
           it used to start from went with The chain on 27 November
      AT3  the walk goes on past the saboteur to a fetter, and past the fetter
           to its feeling, with every step kept in the trail
-     AT4  a step in the trail goes back to that step and drops the rest
+     AT4  a step in the trail goes back to that step and drops the rest, by a
+          click, a tap at 390, and the B key; F follows the focused door
      AT5  every count of held a card prints is the count of fetters at 4 or
           more, the line he read, and the old line is gone
      AT6  every door meets the 44 pixel tap floor, at 1600 and at 390
@@ -42,7 +43,8 @@
 async function anaTrailGate(browser,FILE,ok,booted){
  for(const [w,h] of [[1600,1000],[390,844]]){
   const tag=w+': ';
-  const pg=await browser.newPage({viewport:{width:w,height:h}});
+  /* the phone width is a touch screen, so AT4's step back is a real tap there */
+  const pg=await browser.newPage({viewport:{width:w,height:h},hasTouch:w===390});
   const err=[]; pg.on('pageerror',e=>err.push(e.message));
   await pg.goto(FILE); await booted(pg);
   try{
@@ -165,8 +167,24 @@ async function anaTrailGate(browser,FILE,ok,booted){
    crumbs:document.querySelectorAll('#rdrill [data-anacrumb]').length}));
   ok(ax.k==='axis'&&ax.trail===5&&ax.crumbs===5,'AT3: '+tag+'and the fetter opens its feeling, five steps down, every one in the trail, '+JSON.stringify(ax));
 
-  /* ---- AT4: a step goes back ---- */
-  await pg.click('#rdrill [data-anacrumb="1"]'); await pg.waitForTimeout(120);
+  /* ---- AT4: the keyboard walks the same trail (PR #246) ---- */
+  await pg.keyboard.press('b'); await pg.waitForTimeout(120);
+  const keyBack=await pg.evaluate(()=>({k:ANA_PICK.k,trail:ANA_TRAIL.length}));
+  ok(keyBack.k==='addr'&&keyBack.trail===4,'AT4: '+tag+'B returns to the fetter, '+JSON.stringify(keyBack));
+  await pg.locator('#rdrill .ad-r[data-ana^="axis|"]').first().focus();
+  await pg.keyboard.press('f'); await pg.waitForTimeout(120);
+  const keyIn=await pg.evaluate(()=>({k:ANA_PICK.k,trail:ANA_TRAIL.length}));
+  ok(keyIn.k==='axis'&&keyIn.trail===5,'AT4: '+tag+'F follows the focused feeling, '+JSON.stringify(keyIn));
+  /* a letter typed into a field is the field's, never a step back */
+  const typed=await pg.evaluate(()=>{const i=document.createElement('input'); document.body.appendChild(i); i.focus();
+   const n=ANA_TRAIL.length; i.dispatchEvent(new KeyboardEvent('keydown',{key:'b',bubbles:true}));
+   const kept=ANA_TRAIL.length===n; i.remove(); return kept;});
+  ok(typed,'AT4: '+tag+'B typed into a field leaves the trail where it was');
+
+  /* ---- AT4: a step goes back, by a click at 1600 and a tap at 390 ---- */
+  const crumb=pg.locator('#rdrill [data-anacrumb="1"]');
+  if(w===390)await crumb.tap(); else await crumb.click();
+  await pg.waitForTimeout(120);
   const back=await pg.evaluate(()=>({k:ANA_PICK.k,trail:ANA_TRAIL.length}));
   ok(back.k==='chain'&&back.trail===1,'AT4: '+tag+'the second step goes back to the hyper-complex and drops the rest, '+JSON.stringify(back));
 
