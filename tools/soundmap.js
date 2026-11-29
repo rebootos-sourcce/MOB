@@ -86,6 +86,15 @@ function wav(x){
     var lm=meter(lb,0.01); e.top={db:lm.db,rms:lm.rms};
     if(wantWav){ out.wav[s.k+'-1x']=Array.prototype.slice.call(fb); out.wav[s.k+'-full-zoom']=Array.prototype.slice.call(lb); }}
    out.sfx[s.k]=e;}
+  /* Registered variants are measured separately from the neutral table. */
+  out.son=[];
+  for(var hz of FLOWSEAT.map(function(s){return s.hz;})){
+   for(var k of ['hover','field','spark']){
+    var row=k==='hover'?atmRow('hover',{registers:[hz]}):sonifyFitting(SFX_BY[k],{hz:hz,tension:1});
+    var buf=await render(.5,function(ac){sfxRender(ac,ac.destination,row,.01);});
+    var m=meter(buf,.01);out.son.push({k:k,hz:hz,db:m.db,rms:m.rms,ms:m.ms,cen:m.cen});
+   }
+  }
   /* the room under a zoom: steady at four levels, and a zoom heard whole */
   out.amb=[];
   for(var L of [0.25,0.5,0.75,1]){
@@ -196,12 +205,20 @@ sound echoes something the screen already shows.
   refuse:'played inside status for every refusal, so no call site can miss one',mark:'the one fitting that rises; replaces kept or done for that press',
   done:'the heaviest thing a person does outside a release',time:'the one sound with no press in front of it; a person timing a practice may have their eyes shut',
   tap:'the bar\'s own tabs; takes the atmosphere\'s click for that press',field:'the Field press, with its lift above',begin:'one of the two sounds that play inside a release, once per run',
-  spark:'a wire touched: ticks only, no body; once on arrival on a line, never again while it rests there'};
+  spark:'neutral unresolved wire; registered variants measured below; once on arrival, never again while it rests there'};
  Object.values(F).forEach(f=>{
   md+=`| ${esc(f.at.charAt(0).toUpperCase()+f.at.slice(1))} | ${f.k} | peak ${d1(f.db)}, rms ${d1(f.rms)} dBFS, ${r0(f.ms)} ms, centroid ${r0(f.cen)} Hz | ${esc(fitRule[f.k]||'')}${fitRule[f.k]?'; ':''}${f.gap} ms gap, peak cap ${f.ceil} of full scale${f.buzz?', vibrates with the vibration switch on':''} |\n`;});
  md+=`| A release running | the seat tone and the release's four marks, on the release's own switches | not measured here; the release's own checks hold them | every sound above is held silent inside a run, the first release too, which is read by the app's voice; begin and done are the two boundaries let through |
 `;
  md+=`
+## Registered interaction variants (seven anchors, maximum modeled tension)
+
+| Event | Carrier | Measured |
+|---|---:|---|
+${D.son.map(r=>'| '+r.k+' | '+r.hz+' Hz | '+meas([r])+' |').join('\n')}
+
+Registered groups share the same total gain budget; unresolved or over-eight-carrier wires retain the neutral spark. These are digital measurements, not listening or biological evidence.
+
 ## Every silence, one line each
 
 | Silent when | Rule |
