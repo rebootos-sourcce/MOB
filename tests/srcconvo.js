@@ -369,15 +369,48 @@ const fast = p => p.evaluate(() => { SRC_TAIL_MS = 90; });
     /* the circle draws no word of its own at its centre, and still draws the
        seat labels, so this is not a check on a canvas that draws nothing */
     const p = await open(browser, 1600, 1000); await fast(p);
-    await p.evaluate(() => { window.__ft = []; const o = CanvasRenderingContext2D.prototype.fillText;
-      CanvasRenderingContext2D.prototype.fillText = function (t) { if (this.canvas && this.canvas.id === 'srcface') window.__ft.push(String(t)); return o.apply(this, arguments); }; });
+    const phrase = 'I was afraid all night. I felt so guilty about it.';
+    // Use the visible Dashboard, not an implicit initial view. srcface.js
+    // deliberately suppresses resolution labels at radius < 140 CSS px.
+    // Observe actual native text calls on the real canvas; do not force its size.
+    const expected = await p.evaluate(t => {
+      STV.dash = true; render(); stRender();
+      const pl = SrcFace.plan(t);
+      window.__ft = []; const o = CanvasRenderingContext2D.prototype.fillText;
+      CanvasRenderingContext2D.prototype.fillText = function (t) {
+        if (this.canvas && this.canvas.id === 'srcface') {
+          window.__ft.push({ text: String(t), w: this.canvas.clientWidth, h: this.canvas.clientHeight });
+        }
+        return o.apply(this, arguments);
+      };
+      return [...new Set(pl ? pl.hits.map(h => h.seat) : [])];
+    }, phrase);
+    const eligible = await p.waitForFunction(() => {
+      const s = SrcFace.state(), cv = document.getElementById('srcface');
+      return !!(s.running && cv && !cv.hidden && Math.min(cv.clientWidth, cv.clientHeight, s.W, s.H) >= 284);
+    }, null, { timeout: 10000 }).then(() => true, () => false);
     await talk(p);
-    await say(p, 'I was afraid all night. I felt so guilty about it.', 330);
-    await p.waitForTimeout(3500);
-    const ft = await p.evaluate(() => window.__ft.slice());
-    const words = ft.filter(t => /^(Listening|Weighing|Found|Holding|Answering|Waiting)$/.test(t));
-    ok(ft.length > 0, 'the circle drew text at all, its seat labels: ' + JSON.stringify([...new Set(ft)].slice(0, 6)));
-    ok(words.length === 0, 'and none of it is a state word at the centre: ' + JSON.stringify([...new Set(words)]));
+    const said = await say(p, phrase, 330);
+    // Actual seat resolution is timed by word gaps, the 760 ms seat settle,
+    // gathered addresses and label fade. A 3.5 s sleep is not that contract.
+    // Require the canonical seat label, never arbitrary canvas text.
+    const observed = await p.waitForFunction(seats => window.__ft.some(x =>
+      Math.min(x.w, x.h) >= 284 && seats.some(s => x.text === s || x.text.startsWith(s + ', '))),
+      expected, { timeout: 20000 }).then(() => true, () => false);
+    const settled = await p.waitForFunction(() => {
+      const s = SrcFace.state(); return !s.engaged && !s.reading && !s.speaking && s.seats.length === 0;
+    }, null, { timeout: 26000 }).then(() => true, () => false);
+    const trace = await p.evaluate(() => ({ ft: window.__ft.slice(), state: SrcFace.state(),
+      me: SRC_CHAT.filter(r => r.w === 'me').map(r => r.t) }));
+    const labels = trace.ft.filter(x => Math.min(x.w,x.h) >= 284 &&
+      expected.some(s => x.text === s || x.text.startsWith(s + ', ')));
+    const words = trace.ft.map(x => x.text).filter(t => /^(Listening|Weighing|Found|Holding|Answering|Waiting)$/.test(t));
+    ok(eligible && expected.length > 0 && observed && labels.length > 0 && trace.me.includes(phrase),
+      'the circle drew a resolved seat label for the spoken turn: ' + JSON.stringify({
+        eligible, expected, observed, said, labels: [...new Set(labels.map(x=>x.text))],
+        state: { W:trace.state.W,H:trace.state.H,running:trace.state.running,seats:trace.state.seats },
+        me:trace.me, text:[...new Set(trace.ft.map(x=>x.text))] }));
+    ok(settled && words.length === 0, 'and no state word is drawn from the greeting through resolution and return to rest: ' + JSON.stringify({ settled, words:[...new Set(words)] }));
     await p.cx.close();
   }
 
