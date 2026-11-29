@@ -33,3 +33,11 @@ function sonifyGroup(ids,mode){
  if(rows.some(function(r){return !r;}))return null;
  return {key:'addresses:'+unique.join(','),mode:mode,members:rows};
 }
+
+/* Semantic relationship identity is supplied by the existing renderer or
+   graph, never inferred from screen coordinates. A link is not a new edge. */
+function sonifyLink(key,ids,mode){
+ if(typeof key!=='string'||!key.trim())return null;
+ var g=sonifyGroup(ids,mode);
+ return g?{key:'link:'+key+':'+g.key,mode:mode,members:g.members}:null;
+}
