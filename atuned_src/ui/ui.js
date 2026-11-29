@@ -349,7 +349,7 @@ cv.addEventListener('pointerup',function(e){
     reaches hitPress, and the Field press was silent on the one mark a person
     presses most. A drag that moved is setting a value, not pressing, and
     stays silent. */
- if(DRAG&&!DRAG.moved&&DRAG.node){var n=DRAG.node;DRAG=null;if(typeof sfx==='function')sfx('field');S.pin=null;runNodeDrill(n);render();return;}
+ if(DRAG&&!DRAG.moved&&DRAG.node){var n=DRAG.node;DRAG=null;if(typeof sfx==='function')sfx('field',false,fieldSonReading({k:'node',n:n}));S.pin=null;runNodeDrill(n);render();return;}
  DRAG=null;});
 cv.addEventListener('pointercancel',function(){PAN=null;DRAG=null;TAP=null;cv.style.cursor='';});
 /* double click puts the frame back, the same thing F does, because a person
@@ -462,7 +462,11 @@ function wireTouch(k){
  var was=WIRE_AT; WIRE_AT=wireKey(k);
  if(WIRE_AT&&WIRE_AT!==was&&typeof sfx==='function')sfx('spark',false,fieldWireReading(k));}
 var FIELD_SON_AT=null;
-function fieldSonReading(h){return h&&(h.k==='node'||h.k==='anchor'||h.k==='atom')&&h.n?sonifyRegister({kind:'address',id:h.n.i},sonifyMode()):null;}
+function fieldSonReading(h){
+ if(!h)return null;
+ if(h.k==='seat'){var b=PMBANDS.find(function(p){return p.b===h.b;});return b?sonifyRegister({kind:'chakra',id:b.k},sonifyMode()):null;}
+ return (h.k==='node'||h.k==='anchor'||h.k==='atom')&&h.n?sonifyRegister({kind:'address',id:h.n.i},sonifyMode()):null;
+}
 function fieldSonHover(h){var r=fieldSonReading(h), key=r&&r.key||null, was=FIELD_SON_AT;FIELD_SON_AT=key;if(key&&key!==was)sonifyPoint(r);}
 /* ============================================================
    THE RENDITIONS ANSWER THE WAY THE WHEEL DOES. BP8.
@@ -497,19 +501,21 @@ function frDescribe(h,r){
  fr.addEventListener('pointermove',function(e){
   /* a finger has no hover, the wheel's own reason above */
   if(e.pointerType==='touch')return;
-  var h=hitOf(e),pr=$('probe'); fieldSonHover(h); if(!pr)return;
+  var h=hitOf(e),pr=$('probe'); wireTouch(h&&h.k==='sonwire'?h.son:null);fieldSonHover(h); if(!pr)return;
+  if(h&&h.k==='sonwire'){pr.classList.remove('on');return;}
   var t=h?frDescribe(h,computeSeen()):'';
   if(!t){pr.classList.remove('on');return;}
   pr.innerHTML=t;
   var b=fr.getBoundingClientRect();
   probeAt(pr,fr,e.clientX-b.left,e.clientY-b.top);});
- fr.addEventListener('pointerleave',function(){FIELD_SON_AT=null;$('probe').classList.remove('on');});
+ fr.addEventListener('pointerleave',function(){FIELD_SON_AT=null;WIRE_AT=null;$('probe').classList.remove('on');});
  fr.addEventListener('click',function(e){
   var h=hitOf(e); if(!h)return;
   $('probe').classList.remove('on');
   /* an address outside the body holds no charge of its own and has no drill
      yet, so its readout promises nothing and the press does nothing */
   if(h.k==='anchor')return;
+  if(h.k==='sonwire'){if(e.isTrusted&&e.pointerType!=='mouse'&&h.son)sfx('spark',false,fieldWireReading(h.son));return;}
   if(h.k==='core'){S.pin=null;runCoreDrill();render();return;}
   hitPress(h,e);});})();
 
