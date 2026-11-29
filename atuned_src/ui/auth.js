@@ -826,8 +826,17 @@ function authCheck(){
      Stripe, and the payment still happened, so it says where the plan is */
   if(back==='done')status('Payment finished. Log in from Account to bring the plan onto this record.','fail');
   return Promise.resolve(null);}
+ /* The boot check may return after the person opens another record.
+    Its paid-plan reply must not apply to the newly selected record. */
+ var record=typeof CURP==='undefined'?null:CURP;
+ /* The boot /v1/me and explicit plan reads share one freshness order.
+    A newer response always wins, even across these two entrypoints. */
+ var requestId=authPlanRead._requestId=(authPlanRead._requestId||0)+1;
  AUTH_PLAN_READ_AT=Date.now();
  return authCall('GET','/v1/me',null,s.token).then(function(r){
+  // A late boot response must not resurrect a signed-out or replaced session.
+  var current=authSession();
+  if(authPlanRead._requestId!==requestId||!current||current.token!==s.token||(typeof CURP==='undefined'?null:CURP)!==record)return 'stale';
   var acc=r.body&&r.body.account;
   var redraw=function(){
    if(typeof S!=='undefined'&&typeof TAB!=='undefined'&&S.tab===TAB.SETTINGS
@@ -1057,8 +1066,18 @@ function authPlanTake(b){
 function authPlanRead(){
  var s=authSession();
  if(!s)return Promise.resolve({ok:false, took:'signed out'});
+ var record=typeof CURP==='undefined'?null:CURP;
+ /* Multiple server reads can finish out of order. Only the newest request
+    may change this record's paid tier; an older paid response is stale even
+    when both requests used the same session and opened record. */
+ var requestId=authPlanRead._requestId=(authPlanRead._requestId||0)+1;
  AUTH_PLAN_READ_AT=Date.now();
  return authCall('GET','/v1/me',null,s.token).then(function(r){
+  // The response belongs to this session and the record that requested it.
+  // Never grant a late response to a different account or newly opened record.
+  var current=authSession();
+  if(authPlanRead._requestId!==requestId||!current||current.token!==s.token||(typeof CURP==='undefined'?null:CURP)!==record)
+   return {ok:false,took:'stale'};
   if(!r.ok||!r.body)return {ok:false, took:'unread', status:r.status};
   var took=authPlanTake(r.body.billing);
   authPlanArm();
