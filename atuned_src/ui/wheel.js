@@ -1111,7 +1111,7 @@ function pulses(list,r){
    is the thread's two ends, which do not shake, so the same wire is the same
    wire from one frame to the next while its middle trembles. */
 const THREAD_NEAR=4;
-function threadAt(x,y){
+function threadAt(x,y,semantic){
  for(var i=PUL.length-1;i>=0;i--){var p=PUL[i];
   if(!(p.a>0.05))continue;
   var near=THREAD_NEAR+(p.w||1)/2, ax=p.x0, ay=p.y0;
@@ -1120,7 +1120,7 @@ function threadAt(x,y){
    else{bx=p.x0+(p.x1-p.x0)*u; by=p.y0+(p.y1-p.y0)*u;}
    var dx=bx-ax, dy=by-ay, l2=dx*dx+dy*dy, s=l2?clamp(((x-ax)*dx+(y-ay)*dy)/l2,0,1):0;
    if(Math.hypot(x-(ax+dx*s),y-(ay+dy*s))<=near)
-    return Math.round(p.x0)+','+Math.round(p.y0)+','+Math.round(p.x1)+','+Math.round(p.y1);
+    {var key=Math.round(p.x0)+','+Math.round(p.y0)+','+Math.round(p.x1)+','+Math.round(p.y1);return semantic?(p.son||{key:key,ids:[]}):key;}
    ax=bx; ay=by;}}
  return null;}
 /* ============================================================
@@ -1448,14 +1448,14 @@ function drawWheel0(r,L){
      from, so how fast it runs and how straight it hangs are one reading.
      jk, when given, is the owning pattern's own w01: past 0.5 the control
      point shakes, see jitOff above. */
-  const quad=(a0,r0,a1,r1,pull,c,a,w,dash,t,jk)=>{const am=meanAng([a0,a1]),rm=(r0+r1)/2*pull;
+  const quad=(a0,r0,a1,r1,pull,c,a,w,dash,t,jk,son)=>{const am=meanAng([a0,a1]),rm=(r0+r1)/2*pull;
    const x0=CX+Math.cos(a0)*r0,y0=CY+Math.sin(a0)*r0;
    var qx=CX+Math.cos(am)*rm,qy=CY+Math.sin(am)*rm;
    const x1=CX+Math.cos(a1)*r1,y1=CY+Math.sin(a1)*r1;
    const j=jitOff(x0,y0,jk); if(j){qx+=j[0];qy+=j[1];}
    g.beginPath();g.moveTo(x0,y0);g.quadraticCurveTo(qx,qy,x1,y1);
    if(dash)g.setLineDash(dash);g.strokeStyle=rgba(c,a);g.lineWidth=w;g.stroke();g.setLineDash([]);
-   PUL.push({x0:x0,y0:y0,qx:qx,qy:qy,x1:x1,y1:y1,c:c,a:Math.min(1,a*1.6)*TIER_A,w:w,t:t});};
+   PUL.push({x0:x0,y0:y0,qx:qx,qy:qy,x1:x1,y1:y1,c:c,a:Math.min(1,a*1.6)*TIER_A,w:w,t:t,son:son});};
   /* the sag, from slack to taut. The old constants were .42 to .48 and the
      range is opened around them rather than replaced, so a chord at middling
      tension sits where every chord used to. */
@@ -1473,7 +1473,7 @@ function drawWheel0(r,L){
   tier('saboteurs','addresses',()=>r.sabs.forEach(s=>{const k=w01(s);
    s.parts.forEach(n=>quad(n.ang,R.shell*.92,s.ang,R.sab,sag(.42,ten01(n)),
     bc(n.b),al(.46*(0.55+k*0.80),s),wd(1.6*(0.45+k*1.45),s),
-    s.unnamed?[3,3]:null,ten01(n),k));}));
+    s.unnamed?[3,3]:null,ten01(n),k,{key:'address:'+n.i+'|sab:'+s.nm,ids:[n.i]}));}));
   tier('complexes','saboteurs',()=>r.cxs.forEach(c=>{const k=w01(c);
    c.parts.forEach(s=>quad(s.ang,R.sab,c.ang,R.cx,sag(.44,w01(s)),
     bc('Solar'),al(.62*(0.55+k*0.80),c),wd(2.4*(0.45+k*1.45),c),null,w01(s),k));}));
@@ -1491,7 +1491,7 @@ function drawWheel0(r,L){
    g.lineTo(CX+Math.cos(s.ang)*R.sab,CY+Math.sin(s.ang)*R.sab);
    g.strokeStyle=rgba(bc(n.b),.24);g.lineWidth=1;g.stroke();
    PUL.push({x0:CX+Math.cos(n.ang)*R.shell*.92,y0:CY+Math.sin(n.ang)*R.shell*.92,
-    x1:CX+Math.cos(s.ang)*R.sab,y1:CY+Math.sin(s.ang)*R.sab,c:bc(n.b),a:.5*k0,w:1,t:frTen(n)});}));
+    x1:CX+Math.cos(s.ang)*R.sab,y1:CY+Math.sin(s.ang)*R.sab,c:bc(n.b),a:.5*k0,w:1,t:frTen(n),son:{key:'address:'+n.i+'|sab:'+s.nm,ids:[n.i]}});}));
   g.restore();}
  /* the tension, running. Over every thread, after all of them, so a pulse is
     never under the thread beside it. See pulses() above. */
