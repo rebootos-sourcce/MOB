@@ -212,7 +212,10 @@ g('IN4 · a release is offered where it can run, and nowhere else');
   const was8=BY[8].sq; BY[8].sq=6;
   const ent=insightRelease({kind:'addr',i:8},r,{});
   BY[8].sq=was8;
-  if(ent.ok)bad.push(p.nm+' Entitlement offers a release, and no feeling is mapped to it');
+  /* turned 29 November: address 8 is Entitlement (Root) with the Anger fetter
+     now, so charge there is releasable and it must be offered, where until
+     then no feeling was mapped to it and it must not have been */
+  if(!ent.ok||ent.first.i!==8)bad.push(p.nm+' Entitlement (Root) holds charge and offers no release');
   const fv=CHILD.find(c=>W.some(n=>n.cf===c.nm&&n.sq>=1));
   if(fv){const x=insightRelease({kind:'fet',nm:fv.nm},r,{}); if(!x.ok||!x.ids.every(i=>BY[i].cf===fv.nm))bad.push(p.nm+' a child emotion releases addresses that are not its own');}
   ['dom','arch','mask','law','seat','core','path','bal','atom','gates','pole'].forEach(k=>{if(insightRelease({kind:k,nm:'x'},r,{}).ok)bad.push(p.nm+' a '+k+' offers a release');});

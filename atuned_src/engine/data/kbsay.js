@@ -18,7 +18,8 @@
 
    KEYED BY IDENTITY, AND THE NAME RIDES ALONG AS A CHECK. An address is keyed
    by i, the storage index NODES keeps forever, because its name is not fixed:
-   Root_08_Unnamed is waiting on his ruling and will be renamed. k is carried
+   address 8 was Root_08_Unnamed until 29 November and is Entitlement (Root)
+   now, and its sentence was read again against the new row. k is carried
    beside each sentence so tests/engine.js can fail the day a name moves under
    it, which is the day the sentence has to be read again against the new row.
    A sentence that silently outlived the row it was written from is the same
@@ -55,7 +56,7 @@ const ADDR_SAY=[
  {i:5,k:"Insecurity",m:"Belonging has no footing at the floor of the pelvis, so you lean your weight on someone else."},
  {i:6,k:"Victimhood",m:"Agency drains out at the tailbone, and the cost gets pointed at someone else."},
  {i:7,k:"Scarcity",m:"The hip reads every resource as the last one, and your hands close around it."},
- {i:8,k:"Root_08_Unnamed",m:"At the bottom of the spinal cord, privilege turns into a running count of what is owed."},
+ {i:8,k:"Entitlement (Root)",m:"At the bottom of the spinal cord, privilege turns into a running count of what is owed."},
  {i:9,k:"Possession",m:"Attachment settles in the muscles of the seat, and you keep a hard grip on the things you own."},
  {i:10,k:"Lethargy",m:"The inner thigh loses its push, and the next step does not come."},
  {i:11,k:"Resistance",m:"The floor of the pelvis clenches against change and holds what it already has."},
@@ -157,7 +158,7 @@ const ADDR_SAY=[
  {i:107,k:"Self-Exclusion",m:"You step outside the circle first, so nobody gets to leave you out."},
  {i:108,k:"Endless Seeking",m:"You keep moving toward an arrival you never let happen, and nothing you find is ever enough."}];
 
-/* THE THIRTEEN INFERRED SABOTEURS, keyed by the name UNNAMED gives them
+/* THE INFERRED SABOTEURS, keyed by the name UNNAMED gives them
    (engine/core.js: the seat and INFER_NOUN's agent noun, or Diffuse and the
    noun). A cluster's name is built from data, so if NODES moves an address
    between clusters a name here can stop existing or start meaning other
@@ -170,7 +171,9 @@ const ADDR_SAY=[
    seat and its line names none.
 
    Diffuse Freezer is one address, Possession, because the leftover pass in
-   core.js has no floor of two where the band pass does. Its line does not
+   core.js has no floor of two where the band pass does. Diffuse Striker is
+   one address too, Entitlement (Root), since address 8 took the Anger fetter
+   on 29 November and no other free Root address carries Anger. Its line does not
    say several seats, so it stays true either way; whether a single address
    should count as a saboteur at all is an engine question and is not settled
    by a sentence.
@@ -187,6 +190,7 @@ const INFER_SAY={
  "Crown Striker":"Anger at the top of the head, aimed up at anything larger than the self.",
  "Crown Mourner":"Sadness at the top of the head, the line to anything larger cut and forgotten.",
  "Diffuse Freezer":"Shock that did not cluster in any seat: the body locks and something else steers.",
+ "Diffuse Striker":"Anger that did not cluster in any seat: a claim on what is owed, held and never spent.",
  "Diffuse Bracer":"Anticipation across several seats: the body braced forward and unable to set it down.",
  "Diffuse Startler":"Surprise across several seats: each arrival lands as a jolt before it is read.",
  "Diffuse Recoiler":"Disgust across several seats: what is present is refused and another person's weight picked up instead.",

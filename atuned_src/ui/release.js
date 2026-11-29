@@ -539,7 +539,7 @@ function relHead(at){
  var truth=at.ch[2]==='truth';
  if(!L)return {text:truth?REL_KNOW+String(relOpp(at.n)||at.n.k).toLowerCase()+'.':C3_STEM+String(at.n.k).toLowerCase()+'.',truth:truth};
  /* the reframe half in his register, see THE REFRAME, IN HIS WORDS */
- return {text:truth?relKnow(L.text):L.text,truth:truth,src:L.src};}
+ return {text:truth?relKnow(L.text):L.text,truth:truth,src:L.src,ai:!!L.ai};}
 /* ============================================================
    THE PROMPT AND THE SCRIPT ARE TWO THINGS ON THE SCREEN, round QH.
    His words: "I'm letting go of believing, perceiving, thinking,
@@ -624,8 +624,8 @@ function relShort(at,i,head){
 function relStepAt(at,pass){
  if(!at||!at.n)return null;
  var h=relHead(at);
- return pass>0?{kind:'pass',text:relShort(at,pass,h.text),truth:h.truth,at:at}
-  :{kind:'head',text:h.text,truth:h.truth,at:at,src:h.src};}
+ return pass>0?{kind:'pass',text:relShort(at,pass,h.text),truth:h.truth,at:at,ai:!!h.ai}
+  :{kind:'head',text:h.text,truth:h.truth,at:at,src:h.src,ai:!!h.ai};}
 function relCur(){
  if(RUN.phase==='welcome'){var w=relWelcome();
   return {kind:'welcome',text:w[Math.min(RUN.line,w.length-1)]};}
@@ -2283,6 +2283,10 @@ function relCss(){
   '.rel-cr .rel-cr-i[aria-pressed="true"] .rel-cr-f{border-color:var(--alarm);background:var(--alarm);',
   ' box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--alarm)}',
   '.rel-cr .rel-cr-i[aria-pressed="true"] .rel-cr-t{color:var(--alarm)}',
+  /* a line off a composed card keeps the seat's colour and takes the italic
+     of the src-ai treatment, with the mark before it (relRow) */
+  '.rel-cr .rel-cr-t.src-ai{color:inherit}',
+  '.rel-cr .rel-cr-i[aria-pressed="true"] .rel-cr-t.src-ai{color:var(--alarm)}',
   /* THE LINE IN ITS SEAT'S COLOUR, round QR, "it's the color of the chakra
      being". --c is the seat's colour off seatCol, set on the row (relRow), and
      it is exposed a fifth of the way toward the lighting's own ink, because the
@@ -2688,7 +2692,7 @@ function relCar(sp){
   rows+='<div class="rel-cr-blk"><div class="rel-cr-h rel-cr-hx">'+esc(nm)+'</div>';
   for(p=0;p<RUN.dose;p++){
    var st=relStepAt(at,p);
-   rows+=relRow(i+':'+p,p+1,st.text,col);}
+   rows+=relRow(i+':'+p,p+1,st.text,col,st.ai);}
   rows+='</div>';}
  /* THE FOOT. The next address's first line is a row like any other and can
     be marked; the closing is shown and is not the list, so it is not. The
@@ -2696,7 +2700,7 @@ function relCar(sp){
     address change before it reads the heading. */
  var nx=sp.a1<(RUN.plan||[]).length?relStepAt(relAt(sp.a1),0):null;
  rows+=nx
-  ?'<div class="rel-cr-blk"><div class="rel-cr-h">Next address, '+esc(nx.at.n.k)+'</div>'+relRow(sp.a1+':0',1,nx.text,seatCol(nx.at.n.b))+'</div>'
+  ?'<div class="rel-cr-blk"><div class="rel-cr-h">Next address, '+esc(nx.at.n.k)+'</div>'+relRow(sp.a1+':0',1,nx.text,seatCol(nx.at.n.b),nx.ai)+'</div>'
   :'<div class="rel-cr-blk"><div class="rel-cr-h">After the list</div>'
    +'<div class="rel-cr-i rel-cr-end" data-relh="end"><span class="rel-cr-n"></span>'
    +'<span class="rel-cr-t">'+esc(COOLING[0])+'</span><span></span></div></div>';
@@ -2722,12 +2726,18 @@ function relCar(sp){
    set in the colour of the seat it is said at, the same seatCol the plate,
    the room's light and the results already use, so a theme moves it with
    them. */
-function relRow(k,num,text,col){
+/* ai: the line is off a card Source AI composed (the Surprise card, engine/
+   data/cards.js), so it wears the one mark and the src-ai treatment, the 15
+   November ruling. The treatment keeps the seat's colour (head.html). The
+   row is a button, so the mark inside it takes no focus of its own: hover
+   reads its tip, and its label opens the row's name for a screen reader. */
+function relRow(k,num,text,col,ai){
  var v=RUN.heavy[k], pile=v?relPileOf(v):'';
+ ai=!!ai&&typeof srcMark==='function';
  return '<button type="button" class="rel-cr-i" data-relh="'+k+'" aria-pressed="'+!!v+'"'+(pile?' data-pile="'+pile+'"':'')
   +(col?' style="--c:'+esc(col)+'"':'')
   +(v==='kept'?' data-kept="1"':'')+(RUN.books&&RUN.books[k]?' data-book="1"':'')+'>'
-  +'<span class="rel-cr-n">'+num+'</span><span class="rel-cr-t">'+relLineHtml(text)+'</span>'
+  +'<span class="rel-cr-n">'+num+'</span><span class="rel-cr-t'+(ai?' src-ai':'')+'">'+(ai?srcMark(AXC_AI_TIP).replace(' tabindex="0"',''):'')+relLineHtml(text)+'</span>'
   +'<span class="rel-cr-m" aria-hidden="true"><i class="rel-cr-f"></i><span class="rel-cr-hv">'+(v?relPileWord(v):'Heavy')+'</span></span></button>';}
 /* ============================================================
    THE TWO PASSES, DRAWN, AND THE SCRUB ON THEM, round QM.

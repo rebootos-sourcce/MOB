@@ -78,10 +78,12 @@ console.log('\n=== 1. no line reads an address name after "that I am" ===');
   ok(lines > 0, 'every key at every address with a feeling was built, ' + lines + ' lines over ' + ADDR.length + ' addresses');
   ok(junk.length === 0, 'none is empty or carries a template word: ' + J(junk.slice(0, 3)));
   ok(bare.length === 0, 'and none says "I am" straight onto an address name: ' + J(bare.filter((x, i, a) => a.indexOf(x) === i).slice(0, 4)));
+  /* the three Surprise addresses ran the strict syntax until 29 November;
+     they run the Surprise card now, the tenth axes card */
   const sur = ADDR.find(n => n.cf === 'Surprise');
   if (sur) {
     const t = relLine(sur, 'Llimit', 0).text;
-    ok(t === C3_STEM + 'in ' + String(sur.k).toLowerCase() + '.', 'an address no card covers takes his "in", as the axes cards put a noun after the stem: ' + t.slice(C3_STEM.length - 10));
+    ok(t === C3_STEM + E.AXC_BY.Surprise.rel, 'a Surprise address runs the Surprise card: ' + t.slice(C3_STEM.length - 10));
   }
 }
 
