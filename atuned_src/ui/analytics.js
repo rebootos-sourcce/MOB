@@ -968,15 +968,19 @@ function anaGo(k,nm,fromPage){
 function anaRedraw(inRail){
  var was=RD_INRAIL; RD_INRAIL=!!inRail;
  try{if(S.tab===TAB.ANALYTICS)anaRender(); else anaDrill();}finally{RD_INRAIL=was;}}
+/* ONE WAY BACK, for a press on a step and for the B key alike: step i
+   becomes the card and every step below it is dropped. */
+function anaBack(i){
+ if(!ANA_TRAIL[i])return;
+ ANA_PICK=ANA_TRAIL[i]; ANA_TRAIL=ANA_TRAIL.slice(0,i);
+ anaRedraw(true);}
 addEventListener('click',function(e){
  var t=e.target&&e.target.closest?e.target.closest('[data-ana],[data-anacrumb]'):null;
  if(!t)return;
  var inPage=!!t.closest('#ana'), inDrill=!!t.closest('#rdrill');
  if(!inPage&&!inDrill)return;
  if(t.hasAttribute('data-anacrumb')){
-  var i=+t.getAttribute('data-anacrumb'); if(!ANA_TRAIL[i])return;
-  ANA_PICK=ANA_TRAIL[i]; ANA_TRAIL=ANA_TRAIL.slice(0,i);
-  anaRedraw(true);
+  anaBack(+t.getAttribute('data-anacrumb'));
   return;}
  /* REAL SOUND, SILENT BY DEFAULT: sfx() (ui/sound.js) already is; this is
     the one real user gesture that opens a reading from the treemap, the
@@ -995,3 +999,24 @@ addEventListener('click',function(e){
  if(!t||!t.closest('#ana'))return;
  var m=t.getAttribute('data-anamode'); if(!m||m===ANA_ARCHMODE)return;
  ANA_ARCHMODE=m; anaRender();});
+/* F AND B WALK THE TRAIL FROM THE KEYBOARD, on the Analytics page only (PR
+   #246). F follows the focused or hovered door, the same press a click
+   makes, so nothing about where it leads is decided twice. B steps back one
+   step on the trail, through anaBack. A chord, a held repeat and anything
+   typed into a field are left alone, as the Field's own F already does. */
+addEventListener('keydown',function(e){
+ if(S.tab!==TAB.ANALYTICS||!e.key)return;
+ var key=e.key.toLowerCase(), target=e.target;
+ if(key!=='f'&&key!=='b')return;
+ if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||e.shiftKey
+   ||(target&&target.closest&&target.closest('input,textarea,select,[contenteditable]')))return;
+ if(key==='b'){
+  if(!ANA_TRAIL.length)return;
+  e.preventDefault(); anaBack(ANA_TRAIL.length-1); return;}
+ var step=target&&target.closest&&target.closest('#ana [data-ana], #rdrill [data-ana]');
+ if(!step){
+  var hovered=document.querySelectorAll('#ana [data-ana]:hover, #rdrill [data-ana]:hover');
+  step=hovered[hovered.length-1];}
+ if(step){
+  e.preventDefault();
+  step.dispatchEvent(new MouseEvent('click',{bubbles:true}));}});

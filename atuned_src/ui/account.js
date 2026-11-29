@@ -1025,10 +1025,16 @@ function accAccountDelete(){
  return true;}
 /* ONE WRITER FOR THE UI PREFERENCES ON THE PROFILE, so a missing ui object on
    an older profile is filled here rather than at nine call sites. */
-function uiSet(k,v){
+/* The third argument names a preference this one excludes, so turning one on
+   clears the other in the same write. Binaural and Voice were two saves, and a
+   refused second one left a record with both set (PR #246, reproduced 28
+   November against 8d9fc106 with the second persist refused). */
+function uiSet(k,v,exclusive){
  if(!CURP)return false;
  if(!CURP.ui||typeof CURP.ui!=='object')CURP.ui={};
- CURP.ui[k]=v; pSave();
+ CURP.ui[k]=v;
+ if(v&&exclusive)CURP.ui[exclusive]=false;
+ pSave();
  if(!statusSaved())return false;
  applyUiPrefs(); return true;}
 function applyUiPrefs(){
