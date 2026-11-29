@@ -5,7 +5,7 @@ const read=p=>fs.readFileSync(path.join(__dirname,'..','atuned_src',p),'utf8');
 const nodes=read('engine/data/nodes.js'), figure=read('engine/data/figure.js'), practice=read('engine/data/practice.js');
 const start=nodes.indexOf('const NODES=');
 const end=nodes.indexOf('];',start)+2;
-const code='const PAL={};\n'+nodes.slice(start,end)+'\n'+figure.slice(figure.indexOf('var ANATHEAD='))+'\n'+practice.slice(practice.indexOf('var PMBANDS='))+'\n'+read('engine/sonification.js')+'\n({NODES,FLOWSEAT,releaseRegister,sonifyRegister,sonifyGroup});';
+const code='const PAL={};\n'+nodes.slice(start,end)+'\n'+figure.slice(figure.indexOf('var ANATHEAD='))+'\n'+practice.slice(practice.indexOf('var PMBANDS='))+'\n'+read('engine/sonification.js')+'\n({NODES,FLOWSEAT,releaseRegister,sonifyRegister,sonifyGroup,sonifyLink});';
 const E=vm.runInNewContext(code);
 function runSonificationContract(E){
  var checks=0,eq=function(a,b,m){checks++;if(JSON.stringify(a)!==JSON.stringify(b))throw Error(m+': '+JSON.stringify(a)+' != '+JSON.stringify(b));};
@@ -30,6 +30,10 @@ function runSonificationContract(E){
   eq(group,E.sonifyGroup([2,1,112],mode),'group order and dedupe');
   eq(group.members.map(function(r){return r.id;}),[1,2,112],'retain every member');
   eq(group.members[2].hz,null,'unassigned group member stays unassigned');
+  eq(E.sonifyLink('sab:example',[2,1],mode),E.sonifyLink('sab:example',[1,2],mode),'semantic link stable');
+  yes(E.sonifyLink('sab:example',[1],mode).key!==E.sonifyLink('sab:other',[1],mode).key,'relationship identity separate');
+  eq(E.sonifyLink('',[1],mode),null,'invalid relationship');
+  eq(E.sonifyLink('sab:example',[113],mode),null,'invalid endpoint');
   [null,{},[],{kind:'address',id:0},{kind:'address',id:113},{kind:'address',id:'1'},{kind:'address',id:1.5},{kind:'chakra',id:'Brow'},{kind:'nerve',id:1}].forEach(function(t){eq(E.sonifyRegister(t,mode),null,'invalid target');});
   [null,[],[1,113],[1,'2']].forEach(function(ids){eq(E.sonifyGroup(ids,mode),null,'invalid group');});
  });
@@ -38,4 +42,5 @@ function runSonificationContract(E){
  yes(different>0,'retain distinct models');eq(JSON.stringify([E.NODES,E.FLOWSEAT]),snapshot,'no canonical mutation');
  return {checks:checks,counts:counts,different:different};
 }
-console.log(JSON.stringify(runSonificationContract(E)));
+if(require.main===module)console.log(JSON.stringify(runSonificationContract(E)));
+module.exports=runSonificationContract;
