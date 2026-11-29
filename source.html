@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v3678 6cb27b5a 2026-11-29 21:30"><head><meta charset="utf-8">
+<html lang="en" data-build="v3689 1b82c1e2 2026-11-29 21:38"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -47748,7 +47748,7 @@ function sonifyGroup(ids,mode){
 function sonifyLink(key,ids,mode,tension){
  if(typeof key!=='string'||!key.trim())return null;
  var g=sonifyGroup(ids,mode);
- return g?{key:'link:'+key+':'+g.key,mode:mode,members:g.members,tension:Number.isFinite(tension)?Math.max(0,Math.min(1,tension)):0}:null;
+ return g?{key:'link:'+key+':'+g.key,visualKey:'wire:'+key,mode:mode,members:g.members,tension:Number.isFinite(tension)?Math.max(0,Math.min(1,tension)):0}:null;
 }
 
 /* A compound is identified by its typed name and its actual leaves.
@@ -47766,6 +47766,21 @@ function sonifyThread(outer,inner,tension){
  var b=sonifyPatternKey(inner);
  if(!a||!b)return null;
  return {key:a+'|'+b,ids:Number.isInteger(outer.i)?[outer.i]:sonifyPatternIds(outer),tension:Number.isFinite(tension)?Math.max(0,Math.min(1,tension)):0};
+}
+
+/* Pure audiovisual envelope, using a monotonic timestamp in milliseconds.
+   It reflects a scheduled interaction, never a physiological measurement. */
+function sonifyEnvelope(event,key,now){
+ if(!event||typeof key!=='string'||event.key!==key||!Number.isFinite(now)||
+    !Number.isFinite(event.start)||!Number.isFinite(event.duration)||event.duration<=0)return 0;
+ var t=(now-event.start)/event.duration;
+ if(t<=0||t>=1)return 0;
+ return Math.sin(Math.PI*t);
+}
+function sonifyAddressKey(ids){
+ if(!Array.isArray(ids)||!ids.length)return null;
+ var a=Array.from(new Set(ids)).sort(function(a,b){return a-b;});
+ return a.length===1?'address:'+a[0]:'addresses:'+a.join(',');
 }
 
 try{window.__at&&window.__at('engine/sonification.js');}catch(e){}
@@ -47888,7 +47903,7 @@ if(typeof module!=='undefined'&&module.exports){
                   SABAUTH:SABAUTH, ARCH18:ARCH18, CHILD:CHILD, CHILD_VAL:CHILD_VAL, CHARGES:CHARGES,
                   DOMAINS:DOMAINS, ARCH:ARCH, ARCH_CREDIT:ARCH_CREDIT, SI:SI, SINAMES:SINAMES, MASKS:MASKS, MASKS_READ:MASKS_READ,
                   BANDS:BANDS, PAL:PAL, ROOTD:ROOTD, ROOTCOL:ROOTCOL, AFFIN:AFFIN,
-                  PRACTICE:PRACTICE, EXPR:EXPR, PMBANDS:PMBANDS, FLOWSEAT:FLOWSEAT, seatHz:seatHz, releaseRegister:releaseRegister, sonifyRegister:sonifyRegister, sonifyGroup:sonifyGroup, sonifyLink:sonifyLink, sonifyPatternIds:sonifyPatternIds, sonifyPatternKey:sonifyPatternKey, sonifyThread:sonifyThread,
+                  PRACTICE:PRACTICE, EXPR:EXPR, PMBANDS:PMBANDS, FLOWSEAT:FLOWSEAT, seatHz:seatHz, releaseRegister:releaseRegister, sonifyRegister:sonifyRegister, sonifyGroup:sonifyGroup, sonifyLink:sonifyLink, sonifyPatternIds:sonifyPatternIds, sonifyPatternKey:sonifyPatternKey, sonifyThread:sonifyThread, sonifyEnvelope:sonifyEnvelope, sonifyAddressKey:sonifyAddressKey,
                   TEACHER_PRACTICE:TEACHER_PRACTICE, BECOMING:BECOMING, becomingOf:becomingOf, becomingSteps:becomingSteps,
                   TEACHER_RECIPES:TEACHER_RECIPES, RECIPE_STEPS:RECIPE_STEPS, recipeOf:recipeOf,
                   recipeRitual:recipeRitual, recipeSteps:recipeSteps,
@@ -52745,6 +52760,7 @@ function sfx(name,room,reading){
   return false;}
  if(sfxWhy(room))return false;
  if(x.earn&&sfxMarkNew())x=SFX_BY.mark;
+ var neutral=x;
  if(reading&&(name==='spark'||name==='field'))x=sonifyFitting(x,reading);
  var now=Date.now();
  if(now-(SFX_LAST[x.k]||-1e9)<x.gap)return false;
@@ -52752,7 +52768,9 @@ function sfx(name,room,reading){
  if(SFX_RECENT.length>=SFX_BURST)return false;
  var ac=sfxCtx(); if(!ac)return false;
  try{
+  var visualStart=performance.now()+5;
   var end=sfxRender(ac,ac.destination,x,ac.currentTime+0.005,sfxLiftOf(x));
+  if(x!==neutral&&reading&&ac.state==='running')sonifyPublish(reading,visualStart,sfxLen(x));
   SFX_LAST[x.k]=now; SFX_RECENT.push(now); SFX_PLAYED++; SFX_AT=now;
   /* ONE SOUND PER PRESS. A fitting that sounds inside a press takes the
      atmosphere's click for that press with it, the way a mark takes the
@@ -53036,7 +53054,8 @@ function atmPlay(k,o,soft){
   if(ATM_RECENT.length&&now-ATM_RECENT[ATM_RECENT.length-1]<ATM_SPACE)return false;}
  var ac=sfxCtx(); if(!ac)return false;
  try{
-  var row=atmRow(k,o), end=sfxRender(ac,ac.destination,row,ac.currentTime+0.005);
+  var row=atmRow(k,o), visualStart=performance.now()+5, end=sfxRender(ac,ac.destination,row,ac.currentTime+0.005);
+  if(o&&o.reading&&row.registers&&ac.state==='running')sonifyPublish(o.reading,visualStart,sfxLen(row));
   ATM_LAST[k]=now; ATM_AT=now; ATM_PLAYED++; ATM_ROW={k:k,hz:row.hz,db:row.db,registers:row.registers||null};
   if(soft)ATM_HOV.push(now); else{ ATM_RECENT.push(now); if(ATM_PEND)ATM_PEND.drop=true; }
   sfxNapLater(Math.max(0,(end-ac.currentTime))*1000+20000);
@@ -53411,9 +53430,38 @@ function sonifyPoint(reading){
  if(hz.length>8)return false;
  var now=Date.now(), key=reading.key;
  if(now-(SONIFY_HOVER_LAST.get(key)||-1e9)<ATM_HOVER_EACH)return false;
- var played=atmPlay('hover',{registers:hz},true);
+ var played=atmPlay('hover',{registers:hz,reading:reading},true);
  if(played){SONIFY_HOVER_LAST.set(key,now);if(SONIFY_HOVER_LAST.size>256)SONIFY_HOVER_LAST.delete(SONIFY_HOVER_LAST.keys().next().value);}
  return played;
+}
+
+/* One short presentation event, published only after a registered row was
+   successfully scheduled on a running context. Existing visual readings
+   remain when audio is unavailable/off or reduced motion is requested. The
+   performance clock is a scheduling estimate, not measured speaker latency. */
+var SONIFY_VISUAL=null, SONIFY_SEQUENCE=0;
+function sonifyPublish(reading,start,duration){
+ var key=reading&&(reading.visualKey||reading.key);
+ if(typeof key!=='string'||!Number.isFinite(start)||!Number.isFinite(duration)||duration<=0)return;
+ SONIFY_VISUAL={key:key,start:start,duration:duration,seq:++SONIFY_SEQUENCE};
+}
+function sonifyPulse(key,now){
+ if((typeof REDUCED!=='undefined'&&REDUCED)||!SONIFY_VISUAL)return 0;
+ return sonifyEnvelope(SONIFY_VISUAL,key,now===undefined?performance.now():now);
+}
+/* SVG is rendered separately from canvas; flash the existing hit target
+   without changing its geometry, data, pointer bounds or permanent style. */
+var SONIFY_FLASHED=0;
+function sonifyFlash(el,key){
+ var e=SONIFY_VISUAL;
+ if(!e||e.seq===SONIFY_FLASHED||e.key!==key||!el||!el.animate||
+    (typeof REDUCED!=='undefined'&&REDUCED))return false;
+ var delay=e.start-performance.now(), left=e.duration+Math.min(0,delay);
+ if(left<=0)return false;
+ SONIFY_FLASHED=e.seq;
+ el.animate([{filter:'brightness(1)'},{filter:'brightness(1.45)',offset:.3},{filter:'brightness(1)'}],
+  {duration:left,delay:Math.max(0,delay),easing:'linear'});
+ return true;
 }
 
 try{window.__at&&window.__at('ui/sound.js');}catch(e){}
@@ -60363,7 +60411,10 @@ function pulses(list,r){
   if(p.qx!==undefined)g.quadraticCurveTo(p.qx,p.qy,p.x1,p.y1); else g.lineTo(p.x1,p.y1);
   g.strokeStyle=rgba(mixc(p.c,[255,255,255],.42),p.a*(0.28+0.72*t));
   g.lineWidth=Math.max(1.2,p.w*0.9);
-  g.stroke();}
+  g.stroke();
+  var flash=p.son?sonifyPulse('wire:'+p.son.key):0;
+  if(flash>0){g.setLineDash([]);g.lineDashOffset=0;g.strokeStyle=rgba(mixc(p.c,[255,255,255],.65),p.a*.65*flash);g.lineWidth=Math.max(1.4,p.w*1.6);g.stroke();}
+ }
  g.setLineDash([]); g.lineDashOffset=0; g.restore();}
 /* THE THREAD UNDER A POINT, for the spark a live wire makes when the pointer
    arrives on it (ui/sound.js, the spark row). PUL is the list the frame just
@@ -60857,6 +60908,7 @@ function drawWheel0(r,L){
   if(n.disp>=6.5){g.shadowColor=rgba(c,.9);g.shadowBlur=16;g.fill();g.shadowBlur=0;}
   if(n.disp>=9){g.strokeStyle=rgba(hx('#FF2E1F'),.85);g.lineWidth=1.4;g.stroke();}
   if(S.hover===n||S.pin===n){g.strokeStyle=rgba(gc,1);g.lineWidth=2;g.stroke();}
+  var sf=sonifyPulse('address:'+n.i);if(sf>0){g.strokeStyle=rgba(mixc(c,[255,255,255],.65),.7*sf);g.lineWidth=2+sf;g.stroke();}
   if(fg>0&&carrying)fetGrown(n,a,hw,r0,c,ld,fg,fn,rs);
   /* the target grows with the shape. r0 is where the address now starts. */
   /* THE TARGET IS WHERE IT LANDS, NOT WHERE IT IS MID FLIGHT. A hit box that
@@ -60921,8 +60973,10 @@ function drawWheel0(r,L){
   if(!seg.length)return;
   var am=meanAng(seg.map(n=>n.ang));
   var angs=seg.map(n=>n.ang).sort(function(x,y){return x-y;});
+  var sb=PMBANDS.find(function(p){return p.b===b;}),sf=sb?sonifyPulse('chakra:'+sb.k):0;
   var wd=arcTxt(b,am,seatR,seatFs,mixc(bc(b),ink,.18),.95,600,
    angs[angs.length-1]-angs[0]+TAU/108,halo);
+  if(sf>0){g.beginPath();g.arc(CX,CY,R.shell,angs[0]-TAU/216,angs[angs.length-1]+TAU/216);g.strokeStyle=rgba(mixc(bc(b),[255,255,255],.55),.65*sf);g.lineWidth=2;g.stroke();}
   HIT.push({k:'seat',b:b,cx:CX,cy:CY,
    a0:angs[0]-TAU/216, a1:angs[angs.length-1]+TAU/216,
    r0:R.shell-U*.02, r1:R.shell+U*.02});
@@ -65450,6 +65504,8 @@ function bmDrawFlow(g,vs){
   col.forEach(function(m){var c=bmSeatC(m.b),r=2.4;
    g.beginPath();g.arc(o,m.y,r,0,BMTAU);g.strokeStyle=bmRgba(c,.25);g.lineWidth=2*px;g.stroke();
    if(m.pass>0.005){g.beginPath();g.arc(o,m.y,r,-Math.PI/2,-Math.PI/2+BMTAU*m.pass);g.strokeStyle=bmRgba(c,.95);g.lineWidth=2.6*px;g.stroke();}
+   var sb=PMBANDS.find(function(b){return b.b===m.b;}),sf=sb?sonifyPulse('chakra:'+sb.k):0;
+   if(sf>0){g.beginPath();g.arc(o,m.y,r+2*px,0,BMTAU);g.strokeStyle=bmRgba(bmMix(c,[255,255,255],.6),.65*sf);g.lineWidth=2*px;g.stroke();}
    if(bmFlowStep(m.pass)==='blocked'){g.beginPath();g.moveTo(o-r*.8,m.y);g.lineTo(o+r*.8,m.y);
     g.strokeStyle=bmRgba(BMC.ink,.9);g.lineWidth=2.4*px;g.stroke();}});});
  bmTf(g);}
@@ -65850,6 +65906,8 @@ function bmDrawSabs(g,vs,dl,dt){
     bmStroke(g,seg,-1,1e9,w+2.4*px,bmRgba(BMC.casing,.55*a));bmStroke(g,seg,-1,1e9,w,bmRgba(s.col,a));});
    ghost.forEach(function(seg){if(seg.length<2)return;g.setLineDash([3*px,3.5*px]);
     bmStroke(g,seg,-1,1e9,w*.8,bmRgba(s.col,a*.45));g.setLineDash([]);});
+   var sf=sonifyPulse('wire:'+sonifyPatternKey(s.o),now);
+   if(sf>0)bmStroke(g,P,0,L,w+1.8*px,bmRgba(bmMix(s.col,[255,255,255],.55),.55*sf));
    if(REDUCED||(hs&&!isHot(s.nm)))return;
    var sp=(0.07+0.15*Math.sqrt(s.T/10))*s.dir;
    s.pulses.forEach(function(pu){
@@ -65912,6 +65970,8 @@ function bmDrawAddr(g,vs,dl,dt){
    g.beginPath();g.arc(s[0],s[1],r,0,BMTAU);g.strokeStyle=bmRgba(col,(held?.35:.22)*ringA);g.lineWidth=1.2;g.stroke();
    if(held&&!ghost){g.beginPath();g.arc(s[0],s[1],r,-Math.PI/2,-Math.PI/2+BMTAU*ch/10);
     g.strokeStyle=bmRgba(col,.95*ringA);g.lineWidth=2;g.stroke();}
+   var sf=sonifyPulse(sonifyAddressKey(p.ids));
+   if(sf>0){g.beginPath();g.arc(s[0],s[1],r+4,0,BMTAU);g.strokeStyle=bmRgba(bmMix(col,[255,255,255],.6),.7*sf);g.lineWidth=1.6;g.stroke();}
    if(BM.hoverPlace===p&&v===BM.hoverView){g.beginPath();g.arc(s[0],s[1],r+4,0,BMTAU);
     g.strokeStyle=bmRgba(BMC.ink,.8);g.lineWidth=1.2;g.stroke();}
    if(mine&&!ghost){g.beginPath();g.arc(s[0],s[1],r+3,0,BMTAU);
@@ -66078,9 +66138,11 @@ function bmClose(i){var P=BM.pan[i||0];return !!(P&&P.z0&&P.cam.z>=P.z0*BMSPARK_
 function bmSpark(i,cable){if(bmClose(i)&&typeof sfx==='function')sfx('spark',false,cable&&sonifyLink(sonifyPatternKey(cable.o),cable.nids,sonifyMode(),cable.T/10));}
 function bmSonReading(pk,seat){
  if(seat)return sonifyRegister({kind:'chakra',id:seat.getAttribute('data-seat')},sonifyMode());
- return pk.place?sonifyGroup(pk.place.ids,sonifyMode()):null;
+ if(!pk.place)return null;
+ var ids=pk.place.ids;
+ return ids.length===1?sonifyRegister({kind:'address',id:ids[0]},sonifyMode()):sonifyGroup(ids,sonifyMode());
 }
-var BM_SON_AT=null;
+var BM_SON_AT=null,BM_SON_WIRE=null;
 function bmSonHover(pk,seat){var r=bmSonReading(pk,seat),key=r&&r.key||null,was=BM_SON_AT;BM_SON_AT=key;if(key&&key!==was)sonifyPoint(r);}
 /* ---------- pressing, pointing, painting ---------- */
 function bmWire(){
@@ -66111,8 +66173,11 @@ function bmWire(){
   var pk=bmPick(p[0],p[1]);
   BM.hoverReg=pk.reg||null;BM.hoverCell=pk.cell||null;
   var ss=BM.mode!=='pain'&&e.target.closest?e.target.closest('[data-seat]'):null;
-  if(e.pointerType!=='touch'&&BM.mode!=='pain')bmSonHover(pk,ss);else BM_SON_AT=null;
-  if(pk.sab&&!pk.place&&!pk.hub&&!ss&&pk.sab.nm!==BM.hoverSab){BM.hoverSab=pk.sab.nm;BM.traceT0=performance.now();if(e.pointerType!=='touch')bmSpark(pk.pi,pk.sab);}
+  if(e.pointerType!=='touch'&&BM.mode!=='pain'&&e.isTrusted!==false)bmSonHover(pk,ss);else BM_SON_AT=null;
+  var cable=pk.sab&&!pk.place&&!pk.hub&&!ss&&BM.mode!=='pain'?pk.sab:null;
+  var wire=cable&&bmClose(pk.pi)?sonifyPatternKey(cable.o):null, prior=BM_SON_WIRE;BM_SON_WIRE=wire;
+  if(wire&&wire!==prior&&e.pointerType!=='touch'&&e.isTrusted!==false)bmSpark(pk.pi,cable);
+  if(cable&&cable.nm!==BM.hoverSab){BM.hoverSab=cable.nm;BM.traceT0=performance.now();}
   if(!pk.sab&&BM.hoverSab&&BM.hoverFrom!=='rail')BM.hoverSab=null;
   BM.hoverFrom='map';
   BM.hoverPlace=pk.place||null;BM.hoverView=pk.v;
@@ -66129,7 +66194,7 @@ function bmWire(){
   BM.dirty=true;});
  sv.addEventListener('pointerleave',function(){
   BM.hoverReg=null;BM.hoverCell=null;BM.hoverPlace=null;BM.hoverMask=null;BM.hoverMaskSab=null;BM.hoverHub=null;if(BM.hoverFrom!=='rail')BM.hoverSab=null;
-  BM_SON_AT=null;BM.tipKey='';bmTip(null);BM.dirty=true;});
+  BM_SON_AT=null;BM_SON_WIRE=null;BM.tipKey='';bmTip(null);BM.dirty=true;});
  sv.addEventListener('pointercancel',function(){BM.drag=null;});
  sv.addEventListener('pointerup',function(e){
   var D=BM.drag;BM.drag=null;if(!D)return;
@@ -66894,7 +66959,7 @@ function bmUse(host){
  if(v.mode){BM.mode=v.mode;BM.tr=null;BM.pg=BM.ph=(v.mode==='pain')?1:0;}
  if(v.face)BM.face=v.face;
  BM.hoverReg=BM.hoverCell=BM.hoverPlace=BM.hoverMask=BM.hoverMaskSab=BM.hoverHub=BM.hoverList=null;
- BM.drag=null; BM.tipKey='';BM_SON_AT=null;}
+ BM.drag=null; BM.tipKey='';BM_SON_AT=null;BM_SON_WIRE=null;}
 /* the frame runs while a door showing the figure is up. The Intake's other
    seven layers draw through renderMap's own svg, and PMLAYER says which.
    The Masks door is not one any more: it became the Character page, round
@@ -117675,7 +117740,7 @@ cv.addEventListener('pointermove',function(e){
     picture: the overlay that "dominates" in GF, measured at 390 as a 158 by
     147 panel reading "mask Ideological" on top of the core mid pinch. A tap
     opens the mark's reading instead, on its release. */
- if(e.pointerType==='touch')return;
+ if(e.pointerType==='touch'||e.isTrusted===false)return;
  var h=hitTest(x,y),pr=$('probe');
  /* the tension lines, touched: a spark on arriving at one, on bare canvas
     only, since a mark under the pointer is what it is pointing at */
@@ -117741,10 +117806,8 @@ cv.addEventListener('pointerleave',function(){S.hover=null;DRAG=null;rlEcho(null
    gap. Off a line, WIRE_AT is cleared, so coming back to the same line is
    arriving again.
 
-   ONLY ON THE WHEEL. Frames and Dial draw their threads as their own
-   pictures, ui/rings.js, and are not wired here. The wheel is the default
-   and the one every Field check in tests/ measures, and the frames are a
-   second set of hooks for a second time.
+   The Wheel uses its canvas hit record; Frames and Dial pass the same
+   semantic descriptors from their SVG paths into wireTouch.
    ============================================================ */
 var WIRE_AT=null;
 function wireOn(x,y){
@@ -117794,8 +117857,10 @@ function frDescribe(h,r){
   return t?(FR_HIT[+t.getAttribute('data-h')]||null):null;};
  fr.addEventListener('pointermove',function(e){
   /* a finger has no hover, the wheel's own reason above */
-  if(e.pointerType==='touch')return;
+  if(e.pointerType==='touch'||e.buttons||FZDRAG||fieldFingers()>1||e.isTrusted===false)return;
   var h=hitOf(e),pr=$('probe'); wireTouch(h&&h.k==='sonwire'?h.son:null);fieldSonHover(h); if(!pr)return;
+  var vr=h&&h.k==='sonwire'&&h.son?{key:'wire:'+h.son.key}:fieldSonReading(h);
+  if(vr&&e.target.closest)sonifyFlash(e.target.closest('[data-h]'),vr.key);
   if(h&&h.k==='sonwire'){pr.classList.remove('on');return;}
   var t=h?frDescribe(h,computeSeen()):'';
   if(!t){pr.classList.remove('on');return;}
@@ -117809,9 +117874,9 @@ function frDescribe(h,r){
   /* an address outside the body holds no charge of its own and has no drill
      yet, so its readout promises nothing and the press does nothing */
   if(h.k==='anchor')return;
-  if(h.k==='sonwire'){if(e.isTrusted&&e.pointerType!=='mouse'&&h.son)sfx('spark',false,fieldWireReading(h.son));return;}
+  if(h.k==='sonwire'){if(e.isTrusted&&e.pointerType!=='mouse'&&h.son){sfx('spark',false,fieldWireReading(h.son));if(e.target.closest)sonifyFlash(e.target.closest('[data-h]'),'wire:'+h.son.key);}return;}
   if(h.k==='core'){S.pin=null;runCoreDrill();render();return;}
-  hitPress(h,e);});})();
+  hitPress(h,e);var vr=fieldSonReading(h);if(vr&&e.target.closest)sonifyFlash(e.target.closest('[data-h]'),vr.key);});})();
 
 /* ============================================================
    THE PINCH. GF in TASKS.md, 27 September, his words: "I want to be able to
@@ -119211,5 +119276,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="008685216"></div>
+<div id="eof" hidden data-len="008689558"></div>
 </body></html>
