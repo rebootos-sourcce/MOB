@@ -45,6 +45,14 @@ jobs:
           chrome="$(NODE_PATH="$root" node -e "console.log(require('playwright').chromium.executablePath())")"
           test -x "$chrome"
           NODE_PATH="$root" CHROME="$chrome" node tools/soundmap.js
+      - name: Measure targeted audio and graph regressions on the rebuilt source
+        run: |
+          set -euo pipefail
+          root="$(npm root -g)"
+          chrome="$(NODE_PATH="$root" node -e "console.log(require('playwright').chromium.executablePath())")"
+          test -x "$chrome"
+          NODE_PATH="$root" CHROME="$chrome" node tests/audiobook.js
+          NODE_PATH="$root" CHROME="$chrome" node tests/layer-observatory.js
       - name: Commit derived outputs to draft branch only
         run: |
           set -euo pipefail

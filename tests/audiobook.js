@@ -100,6 +100,39 @@ const CHROME=process.env.CHROME||chromium.executablePath();
   await page.close();
  }
 
+ // An existing bed must recover its context after suspension, not create a second bed.
+ {
+  const page=await browser.newPage({viewport:{width:390,height:960}});
+  await page.goto(SRC,{waitUntil:'load'});
+  await page.waitForFunction(()=>document.body.classList.contains('booted'),null,{timeout:15000});
+  await page.evaluate(()=>{
+   const press=document.createElement('button');
+   press.id='bed-resume-test';press.textContent='Test audio';
+   press.style.cssText='position:fixed;top:0;left:0;z-index:2147483647';
+   press.onclick=()=>{loadP(0);CURP.ui.toneVolume=0;bedFollow(396,6,.05,.2);};
+   document.body.appendChild(press);
+  });
+  await page.locator('#bed-resume-test').click();
+  const result=await page.evaluate(async()=>{
+   if(!BED||!BED_AC)return {error:'no bed'};
+   const original=BED,ac=BED_AC,delay=ms=>new Promise(r=>setTimeout(r,ms));
+   try{
+    await Promise.race([ac.resume(),delay(2000)]);
+    if(ac.state!=='running')return {error:'context never started'};
+    await ac.suspend();
+    const before=ac.currentTime,suspended=ac.state;
+    bedFollow(396,6,.05,.2);
+    for(let i=0;i<20&&ac.state!=='running';i++)await delay(50);
+    await delay(100);
+    return {suspended,after:ac.state,clockDelta:ac.currentTime-before,sameBed:BED===original,sameContext:BED_AC===ac};
+   }finally{bedStop(.05);await ac.close();}
+  });
+  const success=!result.error&&result.suspended==='suspended'&&result.after==='running'&&result.clockDelta>0&&result.sameBed&&result.sameContext;
+  console.log((success?'ok':'FAIL')+' acoustic context suspension recovery '+JSON.stringify(result));
+  if(success)pass++;else fail++;
+  await page.close();
+ }
+
  // Measure actual stereo output through the product's acoustic bus.
  {
   const page=await browser.newPage({viewport:{width:390,height:960}});

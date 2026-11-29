@@ -175,7 +175,10 @@ function bedCtx(){
    without knowing what was sounding before. A target that is already sounding
    is left alone, so a render that changes nothing moves nothing. */
 function bedFollow(carrier,beat,fadeS,glideS){
- if(BED){ if(BED.c!==carrier||BED.b!==beat)bedTo(carrier,beat,glideS); return true;}
+ if(BED){
+  // The operating system or browser can suspend a live bed without removing it.
+  if(BED.ac===BED_AC&&(BED_AC.state==='suspended'||BED_AC.state==='interrupted'))bedCtx();
+  if(BED.c!==carrier||BED.b!==beat)bedTo(carrier,beat,glideS); return true;}
  var ac=bedCtx(); if(!ac)return false;
  clearTimeout(BED_NAP);
  bedOn(ac,ac.destination,carrier,beat,BED_GAIN,fadeS);
