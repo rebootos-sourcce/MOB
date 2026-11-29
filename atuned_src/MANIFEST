@@ -40,6 +40,7 @@ engine/plan.js
 engine/avatar.js
 engine/trace.js
 engine/tracesummary.js
+engine/traceedit.js
 engine/insight.js
 engine/schema.js
 engine/journey.js
@@ -144,6 +145,7 @@ ui/railmotion.js
 ui/crisis.js
 ui/onboard.js
 ui/login.js
+ui/grapheditor.js
 ui/remind.js
 ui/srcintro.js
 ui/valuefelt.js

@@ -228,6 +228,9 @@ BROWSER = {
 # no caption lines on a surface, 27 November (tests/nocaption.js, CO-33).
 # Report only, and not in tests/floors.json yet, by ruling.
     'nocaption':     ('node tests/nocaption.js', 20),
+# the graph editor, the stored layer's write path and its developer screen,
+# 29 November (tests/grapheditor.js). Report only until three green runs.
+    'grapheditor':   ('node tests/grapheditor.js', 20),
 }
 # P0 Alpha acceptance: move to the blocking browser matrix, and mutation-test each
 # one so a future refactor cannot silently return it to report-only.

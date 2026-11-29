@@ -500,6 +500,10 @@ jobs:
           # only on its own self checks. Not in tests/floors.json yet, on
           # purpose, so it holds nothing until the other builds' sweeps land.
           - { gate: nocaption, timeout: 20, command: node tests/nocaption.js }
+          # 29 November: the graph editor, graph-no-editor (tests/grapheditor.js,
+          # engine/traceedit.js, ui/grapheditor.js). Headless on engine.js, then
+          # real Chromium at both widths. New, so report only first.
+          - { gate: grapheditor, timeout: 20, command: node tests/grapheditor.js }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
