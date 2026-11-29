@@ -2973,7 +2973,7 @@ function bmPlaceTip(p){
 const BMSPARK_Z=1.3;
 /* close is a panel's own: the pointer's panel is the one being looked into */
 function bmClose(i){var P=BM.pan[i||0];return !!(P&&P.z0&&P.cam.z>=P.z0*BMSPARK_Z);}
-function bmSpark(i,cable){if(bmClose(i)&&typeof sfx==='function')sfx('spark',false,cable&&sonifyLink('sab:'+cable.nm,cable.nids,sonifyMode()));}
+function bmSpark(i,cable){if(bmClose(i)&&typeof sfx==='function')sfx('spark',false,cable&&sonifyLink(sonifyPatternKey(cable.o),cable.nids,sonifyMode()));}
 function bmSonReading(pk,seat){
  if(seat)return sonifyRegister({kind:'chakra',id:seat.getAttribute('data-seat')},sonifyMode());
  return pk.place?sonifyGroup(pk.place.ids,sonifyMode()):null;
@@ -3010,7 +3010,7 @@ function bmWire(){
   BM.hoverReg=pk.reg||null;BM.hoverCell=pk.cell||null;
   var ss=BM.mode!=='pain'&&e.target.closest?e.target.closest('[data-seat]'):null;
   if(e.pointerType!=='touch'&&BM.mode!=='pain')bmSonHover(pk,ss);else BM_SON_AT=null;
-  if(pk.sab&&!pk.place&&!ss&&pk.sab.nm!==BM.hoverSab){BM.hoverSab=pk.sab.nm;BM.traceT0=performance.now();if(e.pointerType!=='touch')bmSpark(pk.pi,pk.sab);}
+  if(pk.sab&&!pk.place&&!pk.hub&&!ss&&pk.sab.nm!==BM.hoverSab){BM.hoverSab=pk.sab.nm;BM.traceT0=performance.now();if(e.pointerType!=='touch')bmSpark(pk.pi,pk.sab);}
   if(!pk.sab&&BM.hoverSab&&BM.hoverFrom!=='rail')BM.hoverSab=null;
   BM.hoverFrom='map';
   BM.hoverPlace=pk.place||null;BM.hoverView=pk.v;
@@ -3792,7 +3792,7 @@ function bmUse(host){
  if(v.mode){BM.mode=v.mode;BM.tr=null;BM.pg=BM.ph=(v.mode==='pain')?1:0;}
  if(v.face)BM.face=v.face;
  BM.hoverReg=BM.hoverCell=BM.hoverPlace=BM.hoverMask=BM.hoverMaskSab=BM.hoverHub=BM.hoverList=null;
- BM.drag=null; BM.tipKey='';}
+ BM.drag=null; BM.tipKey='';BM_SON_AT=null;}
 /* the frame runs while a door showing the figure is up. The Intake's other
    seven layers draw through renderMap's own svg, and PMLAYER says which.
    The Masks door is not one any more: it became the Character page, round
