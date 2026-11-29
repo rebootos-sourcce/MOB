@@ -914,6 +914,23 @@ async function atmGate(browser,FILE,ok,booted){
  ok(Math.abs(B.master.down+6.02)<1&&Math.abs(B.master.up-6.02)<1,'ATM_MASTER moves everything: 0.5 is '+B.master.down.toFixed(1)+' dB and 2 is +'+B.master.up.toFixed(1)+' dB');
  ok(B.hover===B.minDb&&B.hoverLen<=40,'the hover tick is the quietest sound in the family, '+B.hover+' dBFS, and '+B.hoverLen+' ms long');
 
+ /* ---------- USA-01: actual offline sonification variants ---------- */
+ const son=await pg.evaluate(async()=>{
+  var M=window.__M,out=[],anchors=FLOWSEAT.map(function(s){return s.hz;});
+  var cases=anchors.map(function(hz){return [hz];}).concat([anchors]);
+  for(var hz of cases){
+   var members=hz.map(function(f){return {hz:f};});
+   for(var k of ['hover','field','spark']){
+    var row=k==='hover'?atmRow('hover',{registers:hz}):sonifyFitting(SFX_BY[k],{members:members,tension:1});
+    var buf=await M.render(.5,function(ac){sfxRender(ac,ac.destination,row,.01);});
+    var m=M.meter(buf,.01),carriers=row.parts.filter(function(p){return p.w==='sine';}).map(function(p){return p.f;});
+    out.push({k:k,hz:hz,carriers:carriers,peak:m.peak,ms:m.ms,step:m.step,cap:k==='hover'?Math.pow(10,ATM_CEIL_DB/20):row.ceil});
+   }
+  }
+  return out;
+ });
+ ok(son.every(r=>JSON.stringify(r.hz)===JSON.stringify(r.carriers)), 'sonification actual row carriers match assigned registers: '+son.length+' rows');
+ ok(son.every(r=>r.peak>0&&r.peak<=r.cap&&r.ms<=200&&r.step<.001),'sonification offline output under peak, length and end-step caps: '+JSON.stringify(son));
  /* ---------- C. the room under a zoom ---------- */
  const C=await pg.evaluate(async()=>{
   var M=window.__M, o={};
