@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v3625 c8718612 2026-11-29 15:42"><head><meta charset="utf-8">
+<html lang="en" data-build="v3631 a672fcb9 2026-11-29 17:20"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -17890,6 +17890,37 @@ var PAINREG=[
   common:'plantar fasciitis, arch collapse, numbness',
   pattern:'Contact with the ground refused. The root address will not discharge.'}];
 
+/* Release audio register, derived from the canonical figure's undisplaced
+   coordinates. An unmeasured address remains at its filed seat. The first
+   listening QA model clamps the range to the seven anchors. Field anchors
+   have no anatomical coordinate and are not Release targets. */
+function releaseRegister(n,mode){
+ if(!n||!Number.isInteger(n.i)||n.i<1||n.i>112)return null;
+ if(mode!=='linear'&&mode!=='harmonic')return null;
+ var parent=seatHz(n.b);
+ if(parent==null)return {hz:null,source:'field-unassigned'};
+ var row=ANAT.find(function(r){return r.ids.indexOf(n.i)!==-1;});
+ var y=null,source='seat-fallback';
+ if(row){
+  var j=row.ids.indexOf(n.i),pts=row.h||row.v||row.f;
+  if(pts&&pts.length){
+   var p=pts[j%pts.length];
+   if(row.h){var H=ANATHEAD;y=H.ytop+(H.topZ-p[1])/((H.topZ-H.earZ)/(H.year-H.ytop));source='head-coordinate';}
+   else if(row.v){var R=ANATSPINE,k=0;while(k<R.length-2&&p[0]>R[k+1][0])k++;
+    var a=R[k],b=R[k+1];y=a[1]+(p[0]-a[0])*(b[1]-a[1])/(b[0]-a[0]);source='spine-coordinate';}
+   else {y=p[1];source='chart-coordinate';}
+  }
+ }
+ if(!Number.isFinite(y))return {hz:parent,source:source};
+ var anchors=PMBANDS.map(function(b){return {y:b.yp,hz:seatHz(b.b)};}).sort(function(a,b){return a.y-b.y;});
+ if(anchors.length!==7||anchors.some(function(a){return !Number.isFinite(a.y)||!(a.hz>0);}))return {hz:parent,source:'seat-fallback'};
+ var pos=Math.max(anchors[0].y,Math.min(anchors[6].y,y)),i=0;
+ while(i<5&&pos>anchors[i+1].y)i++;
+ var lo=anchors[i],hi=anchors[i+1],t=(pos-lo.y)/(hi.y-lo.y);
+ var hz=mode==='harmonic'?lo.hz*Math.pow(hi.hz/lo.hz,t):lo.hz+(hi.hz-lo.hz)*t;
+ return {hz:Math.round(hz*100)/100,source:source+(pos!==y?'-clamped':'')};
+}
+
 try{window.__at&&window.__at('engine/data/practice.js');}catch(e){}
 /* ============================================================
    THE STARTER RECIPE FOR EACH TEACHER. Round PL, block J14. His words, the
@@ -31902,7 +31933,7 @@ function blankProfile(name){
      voice (9 October, no fallback to a browser voice), so the one switch is
      voice above, and studio is kept only so a record written before the
      ruling still validates; nothing reads it. */
-  ui:{quiet:false, model:false, tone:false, voice:true, voiceName:'marin', releaseMode:'guided', buzz:false, practitioner:false, sfx:false, sfxoff:false, onboarded:false, tutorialSeen:false, paidWelcomed:false, studio:false},
+  ui:{quiet:false, model:false, tone:false, voice:true, voiceName:'marin', releaseMode:'guided', harmonic:false, audioV2:true, toneVolume:1, voiceVolume:1, buzz:false, practitioner:false, sfx:false, sfxoff:false, onboarded:false, tutorialSeen:false, paidWelcomed:false, studio:false},
   /* what the person said their type is, and what it wrote. null until stated. */
   seed:null,
   /* THE METER. One pattern is one release line delivered: one channel over
@@ -33196,8 +33227,15 @@ function validateProfile(o,ctx){
  if(o.ui&&typeof o.ui==='object'){
   /* a key missing from this list is dropped on every load, so the switch
      would read on for one session and off after a reload with nothing said */
-  ['quiet','model','tone','voice','buzz','practitioner','sfx','sfxoff','onboarded','tutorialSeen','paidWelcomed','studio'].forEach(function(k){
+  ['quiet','model','tone','voice','harmonic','buzz','practitioner','sfx','sfxoff','onboarded','tutorialSeen','paidWelcomed','studio'].forEach(function(k){
    if(o.ui[k]!==undefined)p.ui[k]=!!o.ui[k];});
+  if(['marin','cedar','coral','sage'].indexOf(o.ui.voiceName)>=0)p.ui.voiceName=o.ui.voiceName;
+  if(o.ui.releaseMode==='listen'||o.ui.releaseMode==='guided')p.ui.releaseMode=o.ui.releaseMode;
+  ['toneVolume','voiceVolume'].forEach(function(k){
+   if(typeof o.ui[k]==='number'&&Number.isFinite(o.ui[k]))p.ui[k]=Math.max(0,Math.min(1,o.ui[k]));});
+  /* Legacy Guided dual flags meant tone only. Never implicitly enable narration. */
+  if(o.ui.audioV2!==true&&p.ui.releaseMode!=='listen'&&p.ui.tone)p.ui.voice=false;
+  p.ui.audioV2=true;
   /* THE ONE TEXT PREFERENCE, the Character page's last open mask, written by
      uiSet('chmask') from ui/character.js, ui/drills.js and ui/storyui.js. The
      list above is booleans only and never named it, so it was written to disk
@@ -47788,7 +47826,7 @@ if(typeof module!=='undefined'&&module.exports){
                   SABAUTH:SABAUTH, ARCH18:ARCH18, CHILD:CHILD, CHILD_VAL:CHILD_VAL, CHARGES:CHARGES,
                   DOMAINS:DOMAINS, ARCH:ARCH, ARCH_CREDIT:ARCH_CREDIT, SI:SI, SINAMES:SINAMES, MASKS:MASKS, MASKS_READ:MASKS_READ,
                   BANDS:BANDS, PAL:PAL, ROOTD:ROOTD, ROOTCOL:ROOTCOL, AFFIN:AFFIN,
-                  PRACTICE:PRACTICE, EXPR:EXPR, PMBANDS:PMBANDS, FLOWSEAT:FLOWSEAT, seatHz:seatHz,
+                  PRACTICE:PRACTICE, EXPR:EXPR, PMBANDS:PMBANDS, FLOWSEAT:FLOWSEAT, seatHz:seatHz, releaseRegister:releaseRegister,
                   TEACHER_PRACTICE:TEACHER_PRACTICE, BECOMING:BECOMING, becomingOf:becomingOf, becomingSteps:becomingSteps,
                   TEACHER_RECIPES:TEACHER_RECIPES, RECIPE_STEPS:RECIPE_STEPS, recipeOf:recipeOf,
                   recipeRitual:recipeRitual, recipeSteps:recipeSteps,
@@ -51912,17 +51950,32 @@ try{window.__at&&window.__at('ui/component.js');}catch(e){}
 
    Nothing loops. An oscillator runs until it is stopped, so there is no loop
    point and no seam to click. */
-var BED=null;
+var BED=null,BED_TAIL=null;
+/* Retire the preceding fade before a new bed starts. Ordinary stops retain
+   their full fade; rapid off/on cannot stack two full-level beds. */
+function bedRetire(ac,t){
+ var tail=BED_TAIL;BED_TAIL=null;
+ if(!tail||tail.b.ac!==ac||tail.end<=t)return t;
+ var b=tail.b,g=b.go.gain,end=Math.min(tail.end,t+0.06);
+ if(typeof g.cancelAndHoldAtTime==='function')g.cancelAndHoldAtTime(t);
+ else {var v=g.value;g.cancelScheduledValues(t);g.setValueAtTime(v,t);}
+ g.linearRampToValueAtTime(0,end);
+ try{b.l.stop(end);b.r.stop(end);}catch(e){}
+ return end;}
+
 function bedOn(ac,out,carrier,beat,gain,fadeS){
  if(BED)return BED;
  var t=ac.currentTime, m=ac.createChannelMerger(2),
-     gi=ac.createGain(), go=ac.createGain();
+     gi=ac.createGain(), go=ac.createGain(), userGain=ac.createGain();
+ var enter=bedRetire(ac,t);
  gi.gain.setValueAtTime(0,t);
- gi.gain.linearRampToValueAtTime(gain,t+(fadeS||8));
- m.connect(gi); gi.connect(go); go.connect(out);
+ gi.gain.setValueAtTime(0,enter);
+ gi.gain.linearRampToValueAtTime(gain,enter+(fadeS||8));
+ m.connect(gi); gi.connect(userGain); userGain.connect(go); go.connect(out);
+ userGain.gain.setValueAtTime(typeof relAudioVolume==='function'?relAudioVolume('toneVolume'):1,t);
  function ear(f,ch){var o=ac.createOscillator(); o.type='sine';
   o.frequency.setValueAtTime(f,t); o.connect(m,0,ch); o.start(t); return o;}
- BED={ac:ac,go:go,l:ear(carrier-beat/2,0),r:ear(carrier+beat/2,1),c:carrier,b:beat};
+ BED={ac:ac,go:go,userGain:userGain,l:ear(carrier-beat/2,0),r:ear(carrier+beat/2,1),c:carrier,b:beat};
  return BED;}
 /* glide the beat, the carrier, or both, over s seconds. linear on the beat,
    because the beat is a rate; exponential on the carrier, because the ear
@@ -51938,8 +51991,9 @@ function bedTo(carrier,beat,s,at){
  if(!BED)return;
  var ac=BED.ac, t=(at==null?ac.currentTime:at), e=t+s;
  [[BED.l,-0.5],[BED.r,0.5]].forEach(function(p){
-  var f=p[0].frequency; f.cancelScheduledValues(t);
-  f.setValueAtTime(BED.c+p[1]*BED.b,t);
+  var f=p[0].frequency;
+  if(typeof f.cancelAndHoldAtTime==='function')f.cancelAndHoldAtTime(t);
+  else {var current=f.value;f.cancelScheduledValues(t);f.setValueAtTime(current,t);}
   if(carrier===BED.c) f.linearRampToValueAtTime(carrier+p[1]*beat,e);
   else f.exponentialRampToValueAtTime(carrier+p[1]*beat,e);});
  BED.c=carrier; BED.b=beat;}
@@ -51949,7 +52003,10 @@ function bedOff(s,at){
  if(!BED)return;
  var b=BED, ac=b.ac, t=(at==null?ac.currentTime:at), d=s||4; BED=null;
  b.go.gain.setTargetAtTime(0,t,d/5);
- b.l.stop(t+d+0.1); b.r.stop(t+d+0.1);}
+ var end=t+d+0.1;
+ b.l.stop(end);b.r.stop(end);
+ BED_TAIL={b:b,end:end};
+ b.r.onended=function(){if(BED_TAIL&&BED_TAIL.b===b)BED_TAIL=null;try{b.go.disconnect();}catch(e){}};}
 
 /* THE LEVEL AND THE TWO BEATS, and none of the three is a new number.
 
@@ -52007,6 +52064,7 @@ function bedFollow(carrier,beat,fadeS,glideS){
  clearTimeout(BED_NAP);
  bedOn(ac,ac.destination,carrier,beat,BED_GAIN,fadeS);
  return true;}
+function bedVolume(v){if(BED&&BED.userGain){var t=BED.ac.currentTime;BED.userGain.gain.setTargetAtTime(Math.max(0,Math.min(1,v)),t,0.03);}}
 function bedStop(s){
  if(!BED)return;
  var d=s||BED_OUT; bedOff(d);
@@ -53188,6 +53246,7 @@ function studioWarm(text,style){
 function studioCan(){
  try{ return typeof Audio==='function'&&typeof URL!=='undefined'&&!!URL.createObjectURL
   &&typeof authVoice==='function'; }catch(e){ return false; }}
+function studioVolume(v){if(STUDIO.el){try{STUDIO.el.volume=Math.max(0,Math.min(1,v));}catch(e){}}}
 function studioStop(){
  STUDIO.seq++;
  try{ if(STUDIO.el){ STUDIO.el.onended=STUDIO.el.onerror=STUDIO.el.onpause=STUDIO.el.onplaying=null; STUDIO.el.pause(); } }catch(e){}
@@ -53209,6 +53268,7 @@ function speakStudio(text,rate,style,onend,onfail){
   var el, url;
   try{ url=URL.createObjectURL(r.blob); STUDIO.url=url; el=new Audio(url); }catch(e){ clearTimeout(wait); lose(0); return; }
   STUDIO.el=el; STUDIO.url=url;
+  if(typeof relAudioVolume==='function')studioVolume(relAudioVolume('voiceVolume'));
   /* the server renders at the voice's own speed and pace is applied here,
      so one render serves
      every pace and the server's cache keeps answering */
@@ -74072,7 +74132,7 @@ function stRelPanel(){
  /* Match Release: Guided excludes voice; Audiobook allows both. Save once. */
  if((f=document.getElementById('strtone')))f.onclick=function(){
   if(typeof relToneOn!=='function'||typeof uiSet!=='function')return;
-  uiSet('tone',!relToneOn(),typeof relListenMode==='function'&&relListenMode()?null:'voice');
+  relAudioSet('tone',!relToneOn());
   if(typeof relRender==='function')relRender();
   stRelPanel();};
  var reframe=document.getElementById('srcdraftreframe');
@@ -84630,9 +84690,20 @@ function relMMSS(sec){
    ask, so neither says "out loud" when nothing will be. studioLost is this
    run giving up on the voice after a failure, so one dead server costs one
    line and not one per line. A new run asks again. */
-function relVoiceWanted(){
- /* Guided honors an explicit legacy tone choice; Audiobook permits both. */
- return (relListenMode()||!relToneOn())&&!(typeof CURP!=='undefined'&&CURP&&CURP.ui&&CURP.ui.voice===false);}
+function relAudioPrefs(){return (typeof CURP!=='undefined'&&CURP&&CURP.ui)||{};}
+function relVoiceWanted(){var p=relAudioPrefs();return p.voice!==false&&(relListenMode()||!p.tone||p.audioV2===true);}
+function relAudioVolume(key){var v=relAudioPrefs()[key];return typeof v==='number'&&Number.isFinite(v)?Math.max(0,Math.min(1,v)):1;}
+function relRegisterMode(){return relAudioPrefs().harmonic?'harmonic':'linear';}
+/* One save. An explicit new choice migrates legacy runtime records too. */
+function relAudioSet(k,v,enable){
+ if(typeof CURP==='undefined'||!CURP)return false;
+ if(!CURP.ui)CURP.ui={};
+ if(CURP.ui.audioV2!==true){
+  if(!relListenMode()&&CURP.ui.tone)CURP.ui.voice=false;
+  CURP.ui.audioV2=true;
+ }
+ return uiSet(k,v,null,enable);
+}
 function relListenMode(){
  return !!(typeof CURP!=='undefined'&&CURP&&CURP.ui&&CURP.ui.releaseMode==='listen');}
 function relVoiceName(){
@@ -84750,7 +84821,10 @@ function relStep(){
   RUN.timer=setTimeout(relListenMode()?function(){
    if(tok!==RUN.tok||moved||RUN.paused)return;
    relListenPause('Audiobook paused because narration did not finish. Press Play to retry this line.');
-  }:next,est+9000);
+  }:function(){
+   if(tok!==RUN.tok||moved||RUN.paused)return;
+   speakStop();RUN.studioLost=true;status(relStudioLostSay(0),'fail');next();
+  },est+9000);
   // Pre-render one line ahead to minimize network gaps between spoken statements.
   if(relListenMode()&&typeof studioWarm==='function'){
    var soon=relSoon();
@@ -85822,7 +85896,8 @@ function relTone(){
  if(typeof bedFollow!=='function')return;
  var live=RUN.open&&!RUN.paused&&(RUN.phase==='welcome'||RUN.phase==='opening'||RUN.phase==='run');
  var at=(live&&relToneOn())?relNow():null;
- var hz=(at&&at.n)?seatHz(at.n.b):null;
+ var reading=(at&&at.n)?releaseRegister(at.n,relRegisterMode()):null;
+ var hz=reading?reading.hz:null;
  /* no tone at this seat is silence, never the last seat's tone held over */
  if(!hz){bedStop();return;}
  var fade=RUN.speed, i;
@@ -85832,7 +85907,8 @@ function relTone(){
   if(RUN.phase==='welcome'){var w=relWelcome();
    for(i=RUN.line;i<w.length;i++)fade+=relSec({kind:'welcome',text:w[i]});}
   for(i=(RUN.phase==='opening'?RUN.line:0);i<OPENING.length;i++)fade+=relSec({kind:'open',text:OPENING[i]});}
- bedFollow(hz, at.ch[2]==='truth'?BED_ALPHA:BED_THETA, fade, RUN.speed*REL_GLIDE);}
+ bedFollow(hz, at.ch[2]==='truth'?BED_ALPHA:BED_THETA, fade, RUN.speed*REL_GLIDE);
+ bedVolume(relAudioVolume('toneVolume'));}
 /* THE SWITCH, and it is the account page's own switch, so one control has one
    look wherever it appears. It is on the opening and on the run as well as on
    the panel before them, because a person finds out mid run, in a quiet room,
@@ -85882,7 +85958,15 @@ function relVoiceRow(){
 function relBuzzRow(){
  if(typeof buzzCan!=='function'||!buzzCan()||typeof accTog!=='function')return '';
  return accTog('Vibration','relbuzz',relBuzzOn(),'');}
-function relSwitches(n){return relVoiceRow()+relToneRow(n)+relBuzzRow();}
+function relAudioControls(){
+ var p=relAudioPrefs(), fields='';
+ if(typeof bedCan==='function'&&bedCan())fields+='<label class="rel-voice-field"><span>Frequency model</span><select id="relregister">'
+  +'<option value="linear"'+(!p.harmonic?' selected':'')+'>Linear</option>'
+  +'<option value="harmonic"'+(p.harmonic?' selected':'')+'>Harmonic</option></select></label>'
+  +'<label class="rel-voice-field"><span>Acoustic volume</span><input type="range" id="reltonevolume" min="0" max="100" value="'+Math.round(relAudioVolume('toneVolume')*100)+'"></label>';
+ if(relVoiceCan())fields+='<label class="rel-voice-field"><span>Narration volume</span><input type="range" id="relvoicevolume" min="0" max="100" value="'+Math.round(relAudioVolume('voiceVolume')*100)+'"></label>';
+ return fields?'<div class="rel-voice-box"><div class="rel-voice-tools">'+fields+'</div></div>':'';}
+function relSwitches(n){return relVoiceRow()+relToneRow(n)+relBuzzRow()+relAudioControls();}
 /* ============================================================
    THE LIST, IN FRONT OF THE PERSON. His words, 27 September: "For
    the letting go of believing list and the reframes, it needs to be
@@ -87827,48 +87911,15 @@ function relRender(){
   x.felt=!x.felt; this.setAttribute('aria-pressed',String(x.felt));};});
  if((b=document.getElementById('relpace')))b.onchange=function(){
   RUN.pace=Math.max(0.5,Math.min(2,Math.round((+this.value||1)*10)/10));relRender();};
- /* uiSet is the one writer for the profile's preferences, so this reports
-    through statusSaved like the other switches do. A save that fails leaves
-    the tone on for this visit and says it will not survive a reload, and both
-    halves of that are true.
-
-    TONE AND VOICE ARE THE RUN'S TWO SOUNDS, AND NEVER BOTH AT ONCE, his
-    words: "if it's on, we'll use our sound library... if off, it will be
-    voice only." Turning one on now turns the other off, through the same
-    exact path that switch already uses to turn itself off, so a tone
-    turned on stops a sentence already sounding exactly as a manual voice
-    toggle would, never a flag flipped while the old audio keeps playing
-    (CLAUDE.md: a control must never claim a state it has not reached).
-    Vibration is a third, separate channel (round JQ never named it) and
-    is untouched; turning tone off while vibration is on leaves vibration
-    as the only boundary cue, which is a real consequence of this pairing
-    and not a bug in it. Which of the two rows should still be drawn, one
-    collapsed control or two that react to each other as built here, is
-    open; this ships the two-row shape because it is the smaller, additive
-    change over what is already drawn. */
- if((b=document.getElementById('reltone')))b.onclick=function(){
-  var on=!relToneOn(), wasVoice=relVoiceWanted(), guided=!relListenMode();
-  uiSet('tone',on,guided?'voice':null);
-  if(on&&wasVoice&&guided){
-   RUN.studioLost=false;
-   var live=RUN.open&&!RUN.paused&&(RUN.phase==='welcome'||RUN.phase==='opening'||RUN.phase==='run'
-     ||(RUN.phase==='done'&&RUN.cool<COOLING.length));
-   if(live)relStep(); else {speakStop();relRender();}
-   return;}
-  relRender();};
- /* the voice, off or on mid line: the line starts again in the new state, so
-    a voice turned on is heard at once and a voice turned off never finishes a
-    sentence over silence. Turning it on asks again after a run gave up on it,
-    because the press is the person saying try it now. Turning it on also
-    turns tone off (above); relRender, called on every path below, already
-    calls relTone, which reads the now-false tone and stops the bed itself,
-    so nothing further is needed here for that half. */
+ /* Guided and Audiobook both permit narration with acoustic sound.
+    An acoustic change never restarts the spoken line. */
+ if((b=document.getElementById('reltone')))b.onclick=function(){relAudioSet('tone',!relToneOn());relRender();};
  if((b=document.getElementById('relvoice')))b.onclick=function(){
-  var on=!relVoiceWanted();uiSet('voice',on,relListenMode()?null:'tone');
+  var on=!relVoiceWanted();relAudioSet('voice',on);
   RUN.studioLost=false;
   var live=RUN.open&&!RUN.paused&&(RUN.phase==='welcome'||RUN.phase==='opening'||RUN.phase==='run'
     ||(RUN.phase==='done'&&RUN.cool<COOLING.length));
-  if(live)relStep(); else {if(!relVoiceWanted())speakStop(); relRender();}};
+  relHush(); if(live)relStep(); else relRender();};
  if((b=document.getElementById('relvoicepick')))b.onchange=function(){
   var choice=this.value; if(['marin','cedar','coral','sage'].indexOf(choice)<0)return;
   uiSet('voiceName',choice); RUN.studioLost=false;
@@ -87877,12 +87928,14 @@ function relRender(){
  };
  if((b=document.getElementById('relplaymode')))b.onchange=function(){
   var mode=this.value==='listen'?'listen':'guided';
-  var both=relToneOn()&&relVoiceWanted();
-  uiSet('releaseMode',mode,mode==='guided'&&both?'tone':null,mode==='listen'?'voice':null);
+  relAudioSet('releaseMode',mode,mode==='listen'?'voice':null);
   RUN.studioLost=false;
   var live=RUN.open&&!RUN.paused&&RUN.phase!=='idle'&&!(RUN.phase==='done'&&RUN.cool>=COOLING.length);
   if(live){relHush();relStep();}else relRender();
  };
+ if((b=document.getElementById('relregister')))b.onchange=function(){relAudioSet('harmonic',this.value==='harmonic');relRender();};
+ if((b=document.getElementById('reltonevolume')))b.onchange=function(){relAudioSet('toneVolume',Math.max(0,Math.min(1,+this.value/100)));bedVolume(relAudioVolume('toneVolume'));};
+ if((b=document.getElementById('relvoicevolume')))b.onchange=function(){relAudioSet('voiceVolume',Math.max(0,Math.min(1,+this.value/100)));studioVolume(relAudioVolume('voiceVolume'));};
  if((b=document.getElementById('relbuzz')))b.onclick=function(){uiSet('buzz',!relBuzzOn());relRender();};}
 
 try{window.__at&&window.__at('ui/release.js');}catch(e){}
@@ -119014,5 +119067,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="008672729"></div>
+<div id="eof" hidden data-len="008676401"></div>
 </body></html>
