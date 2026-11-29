@@ -1041,7 +1041,10 @@ function atmRow(k,o){
  o=o||{};
  var x=ATM_BY[k]; if(!x)return null;
  var hz=atmHz(o.seat||x.seat||ATM_NOSEAT)*(x.oct||1), db=ATM_DB[k], amp=atmLin(db)*ATM_MASTER;
- if(k==='hover'&&Number.isFinite(o.registerHz)&&o.registerHz>=396&&o.registerHz<=963)hz=o.registerHz;
+ if(k==='hover'&&Array.isArray(o.registers)&&o.registers.length&&o.registers.length<=8&&o.registers.every(function(f){return Number.isFinite(f)&&f>=396&&f<=963;})){
+  var a=o.registers;
+  return {k:k,max:120,gap:x.gap,hz:a[0],registers:a.slice(),db:db,parts:a.map(function(f){return {w:'sine',f:f,at:0,a:8,h:10,r:70,pk:amp*.87/a.length,lp:2400};})};
+ }
  return {k:k, max:x.max, gap:x.gap, hz:hz, db:db,
   parts:x.parts.map(function(p){
    var q={}, n; for(n in p)q[n]=p[n];
@@ -1073,7 +1076,7 @@ function atmPlay(k,o,soft){
  var ac=sfxCtx(); if(!ac)return false;
  try{
   var row=atmRow(k,o), end=sfxRender(ac,ac.destination,row,ac.currentTime+0.005);
-  ATM_LAST[k]=now; ATM_AT=now; ATM_PLAYED++; ATM_ROW={k:k,hz:row.hz,db:row.db};
+  ATM_LAST[k]=now; ATM_AT=now; ATM_PLAYED++; ATM_ROW={k:k,hz:row.hz,db:row.db,registers:row.registers||null};
   if(soft)ATM_HOV.push(now); else{ ATM_RECENT.push(now); if(ATM_PEND)ATM_PEND.drop=true; }
   sfxNapLater(Math.max(0,(end-ac.currentTime))*1000+20000);
   return k;
@@ -1418,28 +1421,35 @@ function speakStudio(text,rate,style,onend,onfail){
  return true;}
 
 /* SONIFICATION variants share the existing renderer, context, switches and
-   rate limits. Preserve the electrical tick; add at most three distinct
+   rate limits. Preserve the electrical tick; add at most eight distinct
    carriers, with the original neutral fitting for unresolved groups. */
 function sonifyMode(){return typeof relRegisterMode==='function'?relRegisterMode():'linear';}
 function sonifyFitting(row,reading){
  var members=reading.members||[reading], hz=[];
  if(!members.length||members.some(function(r){return !r||!Number.isFinite(r.hz)||r.hz<396||r.hz>963;}))return row;
  members.forEach(function(r){if(hz.indexOf(r.hz)<0)hz.push(r.hz);});
- if(hz.length>3)return row;
+ if(hz.length>8)return row;
  var out=Object.assign({},row);
  if(row.k==='spark'){
-  out.parts=row.parts.map(function(p){return Object.assign({},p,{pk:p.pk*.12,bp:p.q===9?hz[0]:p.bp});});
+  out.parts=row.parts.map(function(p){return Object.assign({},p,{pk:p.pk*.045,bp:p.q===9?hz[0]:p.bp});});
   hz.forEach(function(f){out.parts.push({w:'sine',f:f,at:3,a:8,h:12,r:90,pk:.022/hz.length,lp:2400});});
  }else{
-  out.parts=[{w:'sine',f:hz[0],at:0,a:8,h:12,r:85,pk:.035,lp:2200}];
+  out.parts=hz.map(function(f){return {w:'sine',f:f,at:0,a:8,h:12,r:85,pk:.035/hz.length,lp:2200};});
  }
  return out;
 }
 /* A point arrival uses the existing atmospheric hover budget. Unassigned
-   or ambiguous group targets remain silent rather than invent a pitch. */
+   or groups over eight distinct carriers remain silent rather than invent a pitch. */
+var SONIFY_HOVER_LAST=new Map();
 function sonifyPoint(reading){
  if(!reading)return false;
- var members=reading.members||[reading];
- if(members.length!==1||!Number.isFinite(members[0].hz))return false;
- return atmPlay('hover',{registerHz:members[0].hz},true);
+ var members=reading.members||[reading],hz=[];
+ if(!members.length||members.some(function(r){return !Number.isFinite(r.hz)||r.hz<396||r.hz>963;}))return false;
+ members.forEach(function(r){if(hz.indexOf(r.hz)<0)hz.push(r.hz);});
+ if(hz.length>8)return false;
+ var now=Date.now(), key=reading.key;
+ if(now-(SONIFY_HOVER_LAST.get(key)||-1e9)<ATM_HOVER_EACH)return false;
+ var played=atmPlay('hover',{registers:hz},true);
+ if(played){SONIFY_HOVER_LAST.set(key,now);if(SONIFY_HOVER_LAST.size>256)SONIFY_HOVER_LAST.delete(SONIFY_HOVER_LAST.keys().next().value);}
+ return played;
 }
