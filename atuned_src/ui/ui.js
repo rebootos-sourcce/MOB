@@ -381,7 +381,7 @@ cv.addEventListener('pointermove',function(e){
     picture: the overlay that "dominates" in GF, measured at 390 as a 158 by
     147 panel reading "mask Ideological" on top of the core mid pinch. A tap
     opens the mark's reading instead, on its release. */
- if(e.pointerType==='touch')return;
+ if(e.pointerType==='touch'||e.isTrusted===false)return;
  var h=hitTest(x,y),pr=$('probe');
  /* the tension lines, touched: a spark on arriving at one, on bare canvas
     only, since a mark under the pointer is what it is pointing at */
@@ -447,10 +447,8 @@ cv.addEventListener('pointerleave',function(){S.hover=null;DRAG=null;rlEcho(null
    gap. Off a line, WIRE_AT is cleared, so coming back to the same line is
    arriving again.
 
-   ONLY ON THE WHEEL. Frames and Dial draw their threads as their own
-   pictures, ui/rings.js, and are not wired here. The wheel is the default
-   and the one every Field check in tests/ measures, and the frames are a
-   second set of hooks for a second time.
+   The Wheel uses its canvas hit record; Frames and Dial pass the same
+   semantic descriptors from their SVG paths into wireTouch.
    ============================================================ */
 var WIRE_AT=null;
 function wireOn(x,y){
@@ -500,8 +498,10 @@ function frDescribe(h,r){
   return t?(FR_HIT[+t.getAttribute('data-h')]||null):null;};
  fr.addEventListener('pointermove',function(e){
   /* a finger has no hover, the wheel's own reason above */
-  if(e.pointerType==='touch')return;
+  if(e.pointerType==='touch'||e.buttons||FZDRAG||fieldFingers()>1||e.isTrusted===false)return;
   var h=hitOf(e),pr=$('probe'); wireTouch(h&&h.k==='sonwire'?h.son:null);fieldSonHover(h); if(!pr)return;
+  var vr=h&&h.k==='sonwire'&&h.son?{key:'wire:'+h.son.key}:fieldSonReading(h);
+  if(vr&&e.target.closest)sonifyFlash(e.target.closest('[data-h]'),vr.key);
   if(h&&h.k==='sonwire'){pr.classList.remove('on');return;}
   var t=h?frDescribe(h,computeSeen()):'';
   if(!t){pr.classList.remove('on');return;}
@@ -515,9 +515,9 @@ function frDescribe(h,r){
   /* an address outside the body holds no charge of its own and has no drill
      yet, so its readout promises nothing and the press does nothing */
   if(h.k==='anchor')return;
-  if(h.k==='sonwire'){if(e.isTrusted&&e.pointerType!=='mouse'&&h.son)sfx('spark',false,fieldWireReading(h.son));return;}
+  if(h.k==='sonwire'){if(e.isTrusted&&e.pointerType!=='mouse'&&h.son){sfx('spark',false,fieldWireReading(h.son));if(e.target.closest)sonifyFlash(e.target.closest('[data-h]'),'wire:'+h.son.key);}return;}
   if(h.k==='core'){S.pin=null;runCoreDrill();render();return;}
-  hitPress(h,e);});})();
+  hitPress(h,e);var vr=fieldSonReading(h);if(vr&&e.target.closest)sonifyFlash(e.target.closest('[data-h]'),vr.key);});})();
 
 /* ============================================================
    THE PINCH. GF in TASKS.md, 27 September, his words: "I want to be able to
