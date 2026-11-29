@@ -1,0 +1,35 @@
+/* Unified sonification: read-only adapter over the existing release register.
+   Address identity is numeric; chakra identity is FLOWSEAT.k. No surface,
+   screen coordinate, charge, or animation state can change the pitch.
+   A missing carrier stays explicit. The resolver does not render or play.
+   Staged independently of the active sound acceptance branch. */
+function sonifyRegister(target,mode){
+ if(mode!=='linear'&&mode!=='harmonic')return null;
+ if(!target||typeof target!=='object'||Array.isArray(target))return null;
+ var id=target.id, row, r;
+ if(target.kind==='address'){
+  if(!Number.isInteger(id))return null;
+  row=NODES.find(function(n){return n.i===id;});
+  if(!row)return null;
+  r=releaseRegister(row,mode);
+  if(!r)return null;
+  return {key:'address:'+id,kind:'address',id:id,mode:mode,hz:r.hz,source:r.source};
+ }
+ if(target.kind==='chakra'){
+  if(typeof id!=='string')return null;
+  row=FLOWSEAT.find(function(s){return s.k===id;});
+  if(!row)return null;
+  return {key:'chakra:'+id,kind:'chakra',id:id,mode:mode,hz:row.hz,source:'seat-anchor'};
+ }
+ return null;
+}
+/* A grouped visual mark may represent several addresses. Preserve them all
+   in canonical ID order; no arbitrary winner, average or simultaneous
+   playback is implied. Any invalid member invalidates the group. */
+function sonifyGroup(ids,mode){
+ if(!Array.isArray(ids)||!ids.length||ids.some(function(id){return !Number.isInteger(id);}))return null;
+ var unique=Array.from(new Set(ids)).sort(function(a,b){return a-b;});
+ var rows=unique.map(function(id){return sonifyRegister({kind:'address',id:id},mode);});
+ if(rows.some(function(r){return !r;}))return null;
+ return {key:'addresses:'+unique.join(','),mode:mode,members:rows};
+}
