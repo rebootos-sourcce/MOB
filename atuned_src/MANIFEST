@@ -75,6 +75,7 @@ engine/outbox.js
 engine/profiles.js
 engine/codes.js
 engine/registers.js
+engine/sonification.js
 engine/export.js
 engine/charfield.js
 engine/rise.js
