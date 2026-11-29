@@ -2519,6 +2519,9 @@ function coneTxt(g,s,x,y,size,c,a,w,align){
 function W_ADDR(){return W;}
 /* nearest pole under the pointer, or nothing. Drawn front to back, so the
    nearest match wins rather than the first one found. */
+var CONE_SON_AT=null;
+function coneSonReading(h){return h&&h.m&&h.path==null?sonifyBand(h.m.seat,sonifyMode()):null;}
+function coneSonHover(h){var r=coneSonReading(h),key=r&&r.key||null,was=CONE_SON_AT;CONE_SON_AT=key;if(key&&key!==was)sonifyPoint(r);}
 function coneHit(x,y){
  var best=null,bd=1e9;
  (CONE.hits||[]).forEach(function(h){
@@ -3350,9 +3353,9 @@ function coneOpen(inTab){
   var i=+b.getAttribute('data-cnax');
   /* hov is what lights the row and the node from above, where aiming turns
      nothing */
-  b.onmouseenter=function(){coneAimAt(i); CONE.hov=i;};
+  b.onmouseenter=function(e){coneAimAt(i); CONE.hov=i;if(e.isTrusted!==false)coneSonHover({m:MIRROR[i]});};
   b.onfocus=function(){coneAimAt(i); CONE.hov=i;};
-  b.onmouseleave=function(){CONE.spinTo=null; CONE.hov=-1;};
+  b.onmouseleave=function(){CONE.spinTo=null; CONE.hov=-1;CONE_SON_AT=null;};
   b.onclick=function(){
    var m=MIRROR[i]; if(!m)return;
    coneAimAt(i);
@@ -3405,6 +3408,7 @@ function coneOpen(inTab){
     return;}
    if(!CONE.drag){
     var h=coneHit(x,y);
+    if(e.isTrusted!==false&&e.pointerType!=='touch'&&!e.buttons)coneSonHover(h);
     /* from above a drag turns nothing, so the hand only says press, unless
        it is zoomed in, where a drag moves the figure */
     var still=CONE.top&&!CONE.side&&CONE.zT<=1.001;
@@ -3437,9 +3441,9 @@ function coneOpen(inTab){
     var b=CONE.cv.getBoundingClientRect();
     var h=coneHit(e.clientX-b.left,e.clientY-b.top);
     if(h&&h.path!=null){if(typeof runPathDrill==='function')runPathDrill(NDL_PATHS[h.path].p);}
-    else if(h)runTeacherDrill(h.m,h.end);}};
+    else if(h){if(e.isTrusted!==false&&e.pointerType!=='mouse')sonifyPoint(coneSonReading(h));runTeacherDrill(h.m,h.end);}}};
   CONE.cv.onpointercancel=function(e){coneUnptr(e); CONE.drag=null;};
-  CONE.cv.onpointerleave=function(){if(!CONE.side)CONE.hov=-1; CONE.ptr=null;};
+  CONE.cv.onpointerleave=function(){if(!CONE.side)CONE.hov=-1; CONE.ptr=null;CONE_SON_AT=null;};
   /* THE SCROLL WHEEL ZOOMS ABOUT THE POINTER, the Field's gesture. Only on
      the needle and the top view, which are the two that zoom. */
   CONE.cv.onwheel=function(e){if(CONE.side)return; e.preventDefault();
@@ -3448,7 +3452,7 @@ function coneOpen(inTab){
   }
  addEventListener('resize',coneLayout);}
 function coneClose(){
- CONE.open=false; CONE.tab=false; CONE.drag=null;
+ CONE.open=false; CONE.tab=false; CONE.drag=null;CONE_SON_AT=null;
  if(CONE.raf)cancelAnimationFrame(CONE.raf);
  if(CONE.ro){try{CONE.ro.disconnect();}catch(e){}}
  CONE.rows=null;
