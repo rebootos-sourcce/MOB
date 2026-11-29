@@ -1,5 +1,5 @@
 name: Sonification draft regeneration
-# Round 08: rebuild explicit nerve and Compass mapping; normal PR CI remains required.
+# Round 09: rebuild Compass presentation and measure grouped carriers; normal PR CI remains required.
 on:
   push:
     branches:
