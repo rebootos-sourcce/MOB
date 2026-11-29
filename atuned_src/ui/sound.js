@@ -777,13 +777,14 @@ try{ ['pointerdown','keydown','click','touchend'].forEach(function(t){addEventLi
    An unknown name is said once in the console and never throws, so a typo at
    a hook point is found by whoever reads the console and costs a person
    nothing. */
-function sfx(name,room){
+function sfx(name,room,reading){
  var x=SFX_BY[name];
  if(!x){
   if(!SFX_TOLD[name]){ SFX_TOLD[name]=1; try{ console.warn('sfx: there is no sound named '+name); }catch(e){} }
   return false;}
  if(sfxWhy(room))return false;
  if(x.earn&&sfxMarkNew())x=SFX_BY.mark;
+ if(reading&&(name==='spark'||name==='field'))x=sonifyFitting(x,reading);
  var now=Date.now();
  if(now-(SFX_LAST[x.k]||-1e9)<x.gap)return false;
  SFX_RECENT=SFX_RECENT.filter(function(t){return now-t<1000;});
@@ -1040,6 +1041,7 @@ function atmRow(k,o){
  o=o||{};
  var x=ATM_BY[k]; if(!x)return null;
  var hz=atmHz(o.seat||x.seat||ATM_NOSEAT)*(x.oct||1), db=ATM_DB[k], amp=atmLin(db)*ATM_MASTER;
+ if(k==='hover'&&Number.isFinite(o.registerHz)&&o.registerHz>=396&&o.registerHz<=963)hz=o.registerHz;
  return {k:k, max:x.max, gap:x.gap, hz:hz, db:db,
   parts:x.parts.map(function(p){
    var q={}, n; for(n in p)q[n]=p[n];
@@ -1414,3 +1416,30 @@ function speakStudio(text,rate,style,onend,onfail){
   clearTimeout(wait); lose(0);
  });
  return true;}
+
+/* SONIFICATION variants share the existing renderer, context, switches and
+   rate limits. Preserve the electrical tick; add at most three distinct
+   carriers, with the original neutral fitting for unresolved groups. */
+function sonifyMode(){return typeof relRegisterMode==='function'?relRegisterMode():'linear';}
+function sonifyFitting(row,reading){
+ var members=reading.members||[reading], hz=[];
+ if(!members.length||members.some(function(r){return !r||!Number.isFinite(r.hz)||r.hz<396||r.hz>963;}))return row;
+ members.forEach(function(r){if(hz.indexOf(r.hz)<0)hz.push(r.hz);});
+ if(hz.length>3)return row;
+ var out=Object.assign({},row);
+ if(row.k==='spark'){
+  out.parts=row.parts.map(function(p){return Object.assign({},p,{pk:p.pk*.12,bp:p.q===9?hz[0]:p.bp});});
+  hz.forEach(function(f){out.parts.push({w:'sine',f:f,at:3,a:8,h:12,r:90,pk:.022/hz.length,lp:2400});});
+ }else{
+  out.parts=[{w:'sine',f:hz[0],at:0,a:8,h:12,r:85,pk:.035,lp:2200}];
+ }
+ return out;
+}
+/* A point arrival uses the existing atmospheric hover budget. Unassigned
+   or ambiguous group targets remain silent rather than invent a pitch. */
+function sonifyPoint(reading){
+ if(!reading)return false;
+ var members=reading.members||[reading];
+ if(members.length!==1||!Number.isFinite(members[0].hz))return false;
+ return atmPlay('hover',{registerHz:members[0].hz},true);
+}
