@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v3557 8d9fc106 2026-11-28 23:26"><head><meta charset="utf-8">
+<html lang="en" data-build="v3558 dd071250 2026-11-29 04:59"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -30664,6 +30664,119 @@ function traceSummary(g,node){
 
 try{window.__at&&window.__at('engine/tracesummary.js');}catch(e){}
 /* ============================================================
+   THE GRAPH EDITOR, the engine half. graph-no-editor on the board.
+
+   WHAT WAS MISSING. engine/trace.js reads the whole graph as what the
+   record says plus one small stored layer, p.trace, and the stored layer
+   is the only part a person or a content seat can change. Nothing in the
+   product wrote it: traceApply had no caller, so an edge could only be put
+   there by editing source and rebuilding. This file is the write path, and
+   ui/grapheditor.js is the developer screen over it.
+
+   NOT A SECOND RULE TABLE. Every add goes through traceApply, the contract
+   trace.js already keeps with the practice build, so an edge is checked by
+   TRACE_RULE, the cause rule, the chain's refusal and the loop check, and
+   nothing here repeats any of them. Then the whole candidate layer goes
+   through validateTrace, the boundary validateProfile hands p.trace to,
+   because a layer this file wrote and the next boot refused would cost the
+   person their record. Then the record's own graph is read over it,
+   traceFromRecord, and a stored edge the read refuses (one that disagrees
+   with what the record derives) is refused here too, by the reason that
+   read gives. Three checks, all of them trace.js's own.
+
+   NOTHING IS WRITTEN HERE. Each function takes a record and returns the
+   next stored layer, validated, or a refusal by name: {ok, why} as trace.js
+   does, and never a throw. The host puts the layer on the record and saves
+   it, and puts the old one back when the save fails (geCommit,
+   ui/grapheditor.js). The engine still never names a browser.
+
+   WHAT THE STORED LAYER MAY HOLD from this door: proposed, user_confirmed
+   and observed. Those are the three trace.js's own header names for it, a
+   proposal not yet answered, an edge a person confirmed and a link somebody
+   observed. known is what a table holds from the start and inferred is what
+   the derivation reads, so writing either by hand would be a claim that
+   nobody made.
+
+   A REMOVAL TAKES ITS ENDS WITH IT when nothing else in the stored layer
+   holds them. The editor makes a node only as the end of an edge, so add
+   and then remove gives back the layer that was there, byte for byte.
+   ============================================================ */
+var TRACE_EDIT_SRC=['proposed','user_confirmed','observed'];
+
+/* the rules a stored edge can be written under: every rule in TRACE_RULES
+   whose two ends are types the stored layer may hold. A rule touching a
+   rung of the chain is derived only and every door refuses it, so it is
+   counted beside the list and never offered. */
+function traceEditRules(){
+ var out=[], held=0;
+ TRACE_RULES.forEach(function(r){
+  if(TRACE_DERIVED.indexOf(r[0])>=0||TRACE_DERIVED.indexOf(r[2])>=0){held++; return;}
+  out.push({from:r[0], edge:r[1], to:r[2], why:r[3]});});
+ return {rules:out, derived:held};}
+
+/* the node types a stored edge may join */
+function traceEditTypes(){
+ return TRACE_NODE_TYPES.filter(function(t){return TRACE_DERIVED.indexOf(t)<0;});}
+
+function traceEditLayer(p){
+ var s=p&&p.trace;
+ return traceIsGraph(s)?JSON.parse(JSON.stringify(s)):traceNew();}
+
+/* every stored edge, in the one order trace.js sorts a graph by */
+function traceEditList(p){
+ var s=traceEditLayer(p);
+ return traceLive(s.edges).map(function(e){
+  return {from:e.from, edge:e.edge, to:e.to, src:e.src, at:e.at||null};})
+ .sort(function(a,b){
+  var x=a.from+'|'+a.edge+'|'+a.to, y=b.from+'|'+b.edge+'|'+b.to; return x<y?-1:x>y?1:0;});}
+
+/* the ids the record already holds for a type, read off its own graph, so
+   the screen can offer a story key or an address without anyone typing a
+   time to the millisecond. Never a rung. */
+function traceEditIds(p,type){
+ if(TRACE_DERIVED.indexOf(type)>=0||!p||typeof p!=='object')return [];
+ var g; try{g=traceFromRecord(p);}catch(e){return [];}
+ return g.nodes.filter(function(n){return n.type===type;}).map(function(n){return n.id;}).sort();}
+
+/* the stored refusals a read of the record over a layer makes, as text */
+function traceEditReadWhy(p,layer){
+ var q=Object.assign({},p); q.trace=layer;
+ var g; try{g=traceFromRecord(q);}catch(e){return ['the record could not be read: '+((e&&e.message)||'error')];}
+ return g.refused.filter(function(r){return r.stored;}).map(function(r){return (r.edge?r.edge+': ':'')+r.why;});}
+
+/* ADD. from and to are {type, id}. now stamps the edge, and is the only
+   clock read, so a caller that passes it gets a pure call. */
+function traceEditAdd(p,from,edge,to,src,now){
+ if(!p||typeof p!=='object')return {ok:false, why:'there is no record to write to'};
+ if(TRACE_EDIT_SRC.indexOf(src)<0)
+  return {ok:false, why:'the stored layer holds '+TRACE_EDIT_SRC.join(', ')+', never '+src};
+ var layer=traceEditLayer(p), before=traceEditReadWhy(p,layer);
+ var res=traceApply(layer,[{from:from, to:to, edge:edge, src:src}],now);
+ if(res.refused.length)return {ok:false, why:res.refused[0].why};
+ if(res.held)return {ok:false, why:'the stored layer already holds this edge as '+src};
+ var v=validateTrace(layer);
+ if(!v.ok)return {ok:false, why:'the stored layer would not pass the boundary: '+v.errs.join('; ')};
+ var after=traceEditReadWhy(p,v.trace).filter(function(w){return before.indexOf(w)<0;});
+ if(after.length)return {ok:false, why:after[0]};
+ return {ok:true, trace:v.trace, promoted:res.promoted>0};}
+
+/* REMOVE, by the edge's own two keys and type, exactly as listed */
+function traceEditRemove(p,from,edge,to){
+ if(!p||typeof p!=='object')return {ok:false, why:'there is no record to write to'};
+ var layer=traceEditLayer(p), r=traceRemoveEdge(layer,from,edge,to);
+ if(!r.ok)return {ok:false, why:r.why};
+ var ends=[r.removed.from,r.removed.to], dropped=[];
+ ends.forEach(function(k){
+  var still=layer.edges.some(function(e){return e.from===k||e.to===k;});
+  if(still)return;
+  for(var i=layer.nodes.length-1;i>=0;i--){var n=layer.nodes[i];
+   if(n&&traceKey(n.type,n.id)===k){layer.nodes.splice(i,1); dropped.push(k);}}});
+ var v=validateTrace(layer);
+ if(!v.ok)return {ok:false, why:'the stored layer would not pass the boundary: '+v.errs.join('; ')};
+ return {ok:true, trace:v.trace, dropped:dropped};}
+
+try{window.__at&&window.__at('engine/traceedit.js');}catch(e){}
+/* ============================================================
    THE INSIGHT READING. 18 November, the owner's words, on the right rail:
    "Whatever I select, it should give me source AI's reading of the cascade
    of that information, how it flows through me, and what the appropriate
@@ -47903,6 +48016,11 @@ if(typeof module!=='undefined'&&module.exports){
   /* the parent/child blend summarizer, engine/tracesummary.js: a sibling
      file, never a block inside trace.js itself, see its own header */
                   traceSummary:traceSummary,
+  /* the stored layer's write path, engine/traceedit.js, under the developer
+     screen ui/grapheditor.js */
+                  TRACE_EDIT_SRC:TRACE_EDIT_SRC, traceEditRules:traceEditRules, traceEditTypes:traceEditTypes,
+                  traceEditList:traceEditList, traceEditIds:traceEditIds, traceEditAdd:traceEditAdd,
+                  traceEditRemove:traceEditRemove,
   /* the loop read, engine/loop.js: the one read of the graph a screen asks */
                   loopRead:loopRead, LOOP_SHOW:LOOP_SHOW,
   /* a worked example's history, engine/pracex.js, for the practitioner page */
@@ -115200,6 +115318,152 @@ function loginEnter(){
 
 try{window.__at&&window.__at('ui/login.js');}catch(e){}
 /* ============================================================
+   THE GRAPH EDITOR, the developer screen. graph-no-editor on the board.
+
+   The stored layer of the trace graph, p.trace, could only be changed by
+   editing source. This lists the rules a stored edge can be written under,
+   lists the edges the layer holds, and adds or removes one, every write
+   through engine/traceedit.js, which checks it with trace.js's own rule
+   table and the profile boundary's own validateTrace. Nothing here decides
+   whether an edge is allowed. Not a graph tool and not a drawing: a list,
+   a form and a remove button.
+
+   DEVELOPER ONLY, by the door this product already has for that. DEV_SKIP
+   (ui/login.js) is set by dev=1 on the address or by the developer button
+   in the boot sheet's corner, and it is the one developer flag the gates
+   already reach the instrument through. The screen opens on dev=1&graph=1,
+   or from the console with geOpen(), and never for anybody without the
+   flag. No button for it is drawn on any surface, because every browser
+   gate runs with dev=1 and a button would sit in every screenshot they take.
+
+   A WRITE REPORTS WHETHER IT LANDED. The new layer goes on the record and
+   the record is saved; a save that fails puts the old layer back and says
+   so through statusSaved, the same words every other save uses. A refusal
+   repeats the engine's reason, which names the rule that was missing.
+   ============================================================ */
+var GE={from:'goal', edge:'requires', to:'behavior', fid:'', tid:'', src:'proposed', css:false};
+function geOn(){ return typeof DEV_SKIP!=='undefined'&&!!DEV_SKIP; }
+function geIsOpen(){ var h=document.getElementById('graphed'); return !!h&&!h.hidden; }
+function geCss(){
+ if(GE.css)return; GE.css=true;
+ var st=document.createElement('style'); st.id='ge-css';
+ st.textContent=[
+ '.ge{position:fixed;left:0;right:0;top:50%;transform:translateY(-50%);margin:0 auto;z-index:95;',
+ ' width:min(760px,calc(100vw - 32px));max-height:min(86vh,820px);display:flex;flex-direction:column;',
+ ' border-radius:var(--r);background:var(--panel);color:var(--ink);border:1px solid var(--edge-2);',
+ ' box-shadow:0 16px 44px rgba(0,0,0,.4)}',
+ '.ge[hidden]{display:none}',
+ '.ge-h{display:flex;align-items:center;justify-content:space-between;padding:0 8px 0 16px;',
+ ' border-bottom:1px solid var(--edge);font-size:14px;font-weight:600}',
+ '.ge-b{flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;padding:16px;display:flex;flex-direction:column;gap:16px}',
+ '.ge-f{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}',
+ '.ge-f label{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--dim)}',
+ '.ge-f select,.ge-f input{min-height:var(--tap,44px);font-size:16px;padding:0 10px;border-radius:var(--r-s,8px);',
+ ' border:1px solid var(--edge-2);background:transparent;color:var(--ink);min-width:0}',
+ '.ge-f option{color:#111}',
+ '.ge-go{display:flex;justify-content:flex-end}',
+ '.ge-btn{min-height:var(--tap,44px);min-width:var(--tap,44px);padding:0 16px;border-radius:var(--r-s,8px);',
+ ' border:1px solid var(--edge-2);background:transparent;color:var(--ink);font:inherit;cursor:pointer}',
+ '.ge-k{font-size:12px;font-weight:600;color:var(--dim);margin:0}',
+ '.ge-l{list-style:none;margin:0;padding:0}',
+ '.ge-l li{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:8px 0;',
+ ' border-bottom:1px solid var(--edge);font-size:13px;line-height:1.45;color:var(--mid)}',
+ '.ge-l li:last-child{border-bottom:0}',
+ '.ge-l code{font-family:var(--num);font-size:12px;word-break:break-all}',
+ '.ge-e{color:var(--dim);font-size:13px}',
+ '.ge-r summary{cursor:pointer;min-height:var(--tap,44px);display:flex;align-items:center;font-size:12px;font-weight:600;color:var(--dim)}',
+ '@media (max-width:720px){.ge-f{grid-template-columns:minmax(0,1fr)}}'].join('\n');
+ document.head.appendChild(st);}
+function geOpt(list,cur){
+ return list.map(function(v){return '<option value="'+esc(v)+'"'+(v===cur?' selected':'')+'>'+esc(v)+'</option>';}).join('');}
+function geIds(id,type){
+ var ids=(typeof traceEditIds==='function'&&typeof CURP!=='undefined')?traceEditIds(CURP,type):[];
+ return '<datalist id="'+id+'">'+ids.slice(0,200).map(function(v){return '<option value="'+esc(v)+'"></option>';}).join('')+'</datalist>';}
+function geDraw(){
+ var h=document.getElementById('graphed'); if(!h)return;
+ var p=(typeof CURP!=='undefined')?CURP:null, types=traceEditTypes(), R=traceEditRules(), list=p?traceEditList(p):[];
+ h.innerHTML='<div class="ge-h"><span>Graph editor</span>'
+  +'<button type="button" class="msg-b" id="gex" aria-label="Close">'
+  +'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" '
+  +'stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>'
+  +'<div class="ge-b">'
+  +'<p class="ge-k">Add an edge</p>'
+  +'<div class="ge-f">'
+  +'<label>From<select id="gefrom">'+geOpt(types,GE.from)+'</select></label>'
+  +'<label>Edge<select id="geedge">'+geOpt(TRACE_EDGE_TYPES,GE.edge)+'</select></label>'
+  +'<label>To<select id="geto">'+geOpt(types,GE.to)+'</select></label>'
+  +'<label>From id<input id="gefid" list="gefids" autocomplete="off" value="'+esc(GE.fid)+'"></label>'
+  +'<label>Provenance<select id="gesrc">'+geOpt(TRACE_EDIT_SRC,GE.src)+'</select></label>'
+  +'<label>To id<input id="getid" list="getids" autocomplete="off" value="'+esc(GE.tid)+'"></label>'
+  +geIds('gefids',GE.from)+geIds('getids',GE.to)
+  +'</div>'
+  +'<div class="ge-go"><button type="button" class="ge-btn" id="geadd">Add</button></div>'
+  +'<p class="ge-k">Stored edges, '+list.length+'</p>'
+  +(list.length?'<ul class="ge-l" id="gelist">'+list.map(function(e,i){
+     return '<li data-geedge="'+i+'"><code>'+esc(e.from)+' '+esc(e.edge)+' '+esc(e.to)+', '+esc(e.src)+'</code>'
+      +'<button type="button" class="ge-btn" data-germ="'+i+'">Remove</button></li>';}).join('')+'</ul>'
+    :'<p class="ge-e" id="gelist">Nothing held.</p>')
+  +'<details class="ge-r"><summary>Rules, '+R.rules.length+'</summary><ul class="ge-l" id="gerules">'
+  +R.rules.map(function(r){return '<li title="'+esc(r.why)+'"><code>'+esc(r.from)+' '+esc(r.edge)+' '+esc(r.to)+'</code></li>';}).join('')
+  +'</ul></details>'
+  +'</div>';
+ var $g=function(id){return document.getElementById(id);};
+ $g('gex').onclick=geShut;
+ ['gefrom','geedge','geto','gesrc'].forEach(function(id){
+  $g(id).onchange=function(){geRead(); if(id==='gefrom'||id==='geto')geDraw();};});
+ $g('geadd').onclick=function(){geRead(); geAdd();};
+ [].forEach.call(h.querySelectorAll('[data-germ]'),function(b){
+  b.onclick=function(){var e=list[+b.getAttribute('data-germ')]; if(e)geRemove(e);};});}
+function geRead(){
+ var v=function(id){var x=document.getElementById(id); return x?x.value:'';};
+ GE.from=v('gefrom')||GE.from; GE.edge=v('geedge')||GE.edge; GE.to=v('geto')||GE.to;
+ GE.src=v('gesrc')||GE.src; GE.fid=v('gefid').trim(); GE.tid=v('getid').trim();}
+/* the one writer. The old layer comes back when the save does not land. */
+function geCommit(next,said){
+ var p=(typeof CURP!=='undefined')?CURP:null;
+ if(!p){status('No record is open, so nothing was saved.','fail'); return false;}
+ var keep=p.trace; p.trace=next;
+ if(!pSave()){ p.trace=keep; statusSaved(); geDraw(); return false; }
+ if(typeof CHV!=='undefined'&&CHV)CHV.tg=null;
+ status(said); geDraw(); return true;}
+function geAdd(){
+ var p=(typeof CURP!=='undefined')?CURP:null;
+ if(!p){status('No record is open, so nothing was saved.','fail'); return false;}
+ var r=traceEditAdd(p,{type:GE.from,id:GE.fid},GE.edge,{type:GE.to,id:GE.tid},GE.src);
+ if(!r.ok){status('Edge refused: '+r.why+'.','fail'); return false;}
+ var ok=geCommit(r.trace,r.promoted?'Edge confirmed.':'Edge added.');
+ if(ok){GE.fid=''; GE.tid=''; geDraw();}
+ return ok;}
+function geRemove(e){
+ var p=(typeof CURP!=='undefined')?CURP:null;
+ if(!p){status('No record is open, so nothing was saved.','fail'); return false;}
+ var r=traceEditRemove(p,e.from,e.edge,e.to);
+ if(!r.ok){status('Edge not removed: '+r.why+'.','fail'); return false;}
+ return geCommit(r.trace,'Edge removed.');}
+function geOpen(){
+ if(!geOn()){status('The graph editor opens only with dev=1 on the address.','fail'); return false;}
+ geCss();
+ var h=document.getElementById('graphed');
+ if(!h){h=document.createElement('div'); h.id='graphed'; h.className='ge';
+  h.setAttribute('role','dialog'); h.setAttribute('aria-label','Graph editor'); document.body.appendChild(h);}
+ geDraw(); h.hidden=false;
+ var f=document.getElementById('gefrom'); if(f)f.focus();
+ return true;}
+function geShut(){ var h=document.getElementById('graphed'); if(h)h.hidden=true; }
+(function(){
+ if(typeof document==='undefined')return;
+ document.addEventListener('keydown',function(ev){
+  if(ev.key==='Escape'&&geIsOpen()){ geShut(); ev.stopPropagation(); }},true);
+ var want=false;
+ try{ want=/(?:^|[?&])graph=1(?:&|$)/.test(location.search||''); }catch(e){}
+ if(!want)return;
+ var tries=0, wait=function(){
+  if(document.body&&document.body.classList.contains('booted')){ if(geOn())geOpen(); return; }
+  if(++tries<300)setTimeout(wait,100);};
+ setTimeout(wait,0);})();
+
+try{window.__at&&window.__at('ui/grapheditor.js');}catch(e){}
+/* ============================================================
    THE RITUAL REMINDER, accounts-push, 19 November. A pop-up inside the app,
    never a phone push: that was his ruling before this was built, and a push
    reaching a closed app would need a service worker and a server that knows
@@ -118533,5 +118797,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="008642463"></div>
+<div id="eof" hidden data-len="008658399"></div>
 </body></html>

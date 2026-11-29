@@ -367,6 +367,11 @@ if(typeof module!=='undefined'&&module.exports){
   /* the parent/child blend summarizer, engine/tracesummary.js: a sibling
      file, never a block inside trace.js itself, see its own header */
                   traceSummary:traceSummary,
+  /* the stored layer's write path, engine/traceedit.js, under the developer
+     screen ui/grapheditor.js */
+                  TRACE_EDIT_SRC:TRACE_EDIT_SRC, traceEditRules:traceEditRules, traceEditTypes:traceEditTypes,
+                  traceEditList:traceEditList, traceEditIds:traceEditIds, traceEditAdd:traceEditAdd,
+                  traceEditRemove:traceEditRemove,
   /* the loop read, engine/loop.js: the one read of the graph a screen asks */
                   loopRead:loopRead, LOOP_SHOW:LOOP_SHOW,
   /* a worked example's history, engine/pracex.js, for the practitioner page */
