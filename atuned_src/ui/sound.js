@@ -785,6 +785,7 @@ function sfx(name,room,reading){
   return false;}
  if(sfxWhy(room))return false;
  if(x.earn&&sfxMarkNew())x=SFX_BY.mark;
+ var neutral=x;
  if(reading&&(name==='spark'||name==='field'))x=sonifyFitting(x,reading);
  var now=Date.now();
  if(now-(SFX_LAST[x.k]||-1e9)<x.gap)return false;
@@ -792,7 +793,9 @@ function sfx(name,room,reading){
  if(SFX_RECENT.length>=SFX_BURST)return false;
  var ac=sfxCtx(); if(!ac)return false;
  try{
+  var visualStart=performance.now()+5;
   var end=sfxRender(ac,ac.destination,x,ac.currentTime+0.005,sfxLiftOf(x));
+  if(x!==neutral&&reading&&ac.state==='running')sonifyPublish(reading,visualStart,sfxLen(x));
   SFX_LAST[x.k]=now; SFX_RECENT.push(now); SFX_PLAYED++; SFX_AT=now;
   /* ONE SOUND PER PRESS. A fitting that sounds inside a press takes the
      atmosphere's click for that press with it, the way a mark takes the
@@ -1076,7 +1079,8 @@ function atmPlay(k,o,soft){
   if(ATM_RECENT.length&&now-ATM_RECENT[ATM_RECENT.length-1]<ATM_SPACE)return false;}
  var ac=sfxCtx(); if(!ac)return false;
  try{
-  var row=atmRow(k,o), end=sfxRender(ac,ac.destination,row,ac.currentTime+0.005);
+  var row=atmRow(k,o), visualStart=performance.now()+5, end=sfxRender(ac,ac.destination,row,ac.currentTime+0.005);
+  if(o&&o.reading&&row.registers&&ac.state==='running')sonifyPublish(o.reading,visualStart,sfxLen(row));
   ATM_LAST[k]=now; ATM_AT=now; ATM_PLAYED++; ATM_ROW={k:k,hz:row.hz,db:row.db,registers:row.registers||null};
   if(soft)ATM_HOV.push(now); else{ ATM_RECENT.push(now); if(ATM_PEND)ATM_PEND.drop=true; }
   sfxNapLater(Math.max(0,(end-ac.currentTime))*1000+20000);
@@ -1451,7 +1455,36 @@ function sonifyPoint(reading){
  if(hz.length>8)return false;
  var now=Date.now(), key=reading.key;
  if(now-(SONIFY_HOVER_LAST.get(key)||-1e9)<ATM_HOVER_EACH)return false;
- var played=atmPlay('hover',{registers:hz},true);
+ var played=atmPlay('hover',{registers:hz,reading:reading},true);
  if(played){SONIFY_HOVER_LAST.set(key,now);if(SONIFY_HOVER_LAST.size>256)SONIFY_HOVER_LAST.delete(SONIFY_HOVER_LAST.keys().next().value);}
  return played;
+}
+
+/* One short presentation event, published only after a registered row was
+   successfully scheduled on a running context. Existing visual readings
+   remain when audio is unavailable/off or reduced motion is requested. The
+   performance clock is a scheduling estimate, not measured speaker latency. */
+var SONIFY_VISUAL=null, SONIFY_SEQUENCE=0;
+function sonifyPublish(reading,start,duration){
+ var key=reading&&(reading.visualKey||reading.key);
+ if(typeof key!=='string'||!Number.isFinite(start)||!Number.isFinite(duration)||duration<=0)return;
+ SONIFY_VISUAL={key:key,start:start,duration:duration,seq:++SONIFY_SEQUENCE};
+}
+function sonifyPulse(key,now){
+ if((typeof REDUCED!=='undefined'&&REDUCED)||!SONIFY_VISUAL)return 0;
+ return sonifyEnvelope(SONIFY_VISUAL,key,now===undefined?performance.now():now);
+}
+/* SVG is rendered separately from canvas; flash the existing hit target
+   without changing its geometry, data, pointer bounds or permanent style. */
+var SONIFY_FLASHED=0;
+function sonifyFlash(el,key){
+ var e=SONIFY_VISUAL;
+ if(!e||e.seq===SONIFY_FLASHED||e.key!==key||!el||!el.animate||
+    (typeof REDUCED!=='undefined'&&REDUCED))return false;
+ var delay=e.start-performance.now(), left=e.duration+Math.min(0,delay);
+ if(left<=0)return false;
+ SONIFY_FLASHED=e.seq;
+ el.animate([{filter:'brightness(1)'},{filter:'brightness(1.45)',offset:.3},{filter:'brightness(1)'}],
+  {duration:left,delay:Math.max(0,delay),easing:'linear'});
+ return true;
 }
