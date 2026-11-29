@@ -1,5 +1,5 @@
 name: Sonification draft regeneration
-# Round 07: rebuild after scheduled audiovisual presentation; normal PR CI remains required.
+# Round 08: rebuild explicit nerve and Compass mapping; normal PR CI remains required.
 on:
   push:
     branches:
