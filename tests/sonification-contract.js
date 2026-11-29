@@ -7,7 +7,7 @@ const start=nodes.indexOf('const NODES=');
 const end=nodes.indexOf('];',start)+2;
 const insight=read('engine/insight.js'), leafAt=insight.indexOf('function leaves(o)'), leafEnd=insight.indexOf('/* THE SEAT',leafAt);
 if(leafAt<0||leafEnd<0)throw Error('canonical leaves declaration not found');
-const code='const PAL={};\n'+nodes.slice(start,end)+'\n'+figure.slice(figure.indexOf('var ANATHEAD='))+'\n'+practice.slice(practice.indexOf('var PMBANDS='))+'\n'+insight.slice(leafAt,leafEnd)+'\n'+read('engine/sonification.js')+'\n({NODES,FLOWSEAT,releaseRegister,sonifyRegister,sonifyGroup,sonifyLink,sonifyPatternIds,sonifyPatternKey,sonifyThread});';
+const code='const PAL={};\n'+nodes.slice(start,end)+'\n'+figure.slice(figure.indexOf('var ANATHEAD='))+'\n'+practice.slice(practice.indexOf('var PMBANDS='))+'\n'+insight.slice(leafAt,leafEnd)+'\n'+read('engine/sonification.js')+'\n({NODES,FLOWSEAT,releaseRegister,sonifyRegister,sonifyGroup,sonifyLink,sonifyPatternIds,sonifyPatternKey,sonifyThread,sonifyEnvelope,sonifyAddressKey});';
 const E=vm.runInNewContext(code);
 function runSonificationContract(E){
  var checks=0,eq=function(a,b,m){checks++;if(JSON.stringify(a)!==JSON.stringify(b))throw Error(m+': '+JSON.stringify(a)+' != '+JSON.stringify(b));};
@@ -48,6 +48,15 @@ function runSonificationContract(E){
   [null,[],[1,113],[1,'2']].forEach(function(ids){eq(E.sonifyGroup(ids,mode),null,'invalid group');});
  });
  [null,'unknown','HARMONIC'].forEach(function(mode){eq(E.sonifyRegister({kind:'address',id:1},mode),null,'invalid mode');eq(E.sonifyGroup([1],mode),null,'invalid group mode');});
+ var ev={key:'address:1',start:100,duration:80};
+ eq(E.sonifyEnvelope(ev,'address:1',99),0,'before onset');
+ eq(E.sonifyEnvelope(ev,'address:1',100),0,'onset');
+ eq(E.sonifyEnvelope(ev,'address:1',140),1,'midpoint');
+ eq(E.sonifyEnvelope(ev,'address:1',180),0,'expiration');
+ eq(E.sonifyEnvelope(ev,'address:2',140),0,'other target');
+ eq(E.sonifyEnvelope({key:'address:1',start:100,duration:0},'address:1',100),0,'invalid duration');
+ eq(E.sonifyAddressKey([1]),'address:1','single address parity');
+ eq(E.sonifyAddressKey([3,1,3]),'addresses:1,3','group canonical key');
  var different=E.NODES.filter(function(n){return E.sonifyRegister({kind:'address',id:n.i},'linear').hz!==E.sonifyRegister({kind:'address',id:n.i},'harmonic').hz;}).length;
  yes(different>0,'retain distinct models');eq(JSON.stringify([E.NODES,E.FLOWSEAT]),snapshot,'no canonical mutation');
  return {checks:checks,counts:counts,different:different};
