@@ -180,6 +180,37 @@ ok(E.traceEditIds(p,'story').indexOf(STORY_T)>=0&&E.traceEditIds(p,'saboteur').l
   o=await pg.evaluate(()=>({st:document.getElementById('status').textContent, n:CURP.trace.edges.length, nodes:CURP.trace.nodes.length, empty:(document.getElementById('gelist')||{}).textContent}));
   ok(o.st==='Edge removed.'&&o.n===0&&o.nodes===0&&o.empty==='Nothing held.','Remove takes the edge and its ends out: '+o.st);
   s=await stored(); ok(s&&s.edges.length===0&&s.nodes.length===0,'and out of the store');
+  /* An open form and a detached click belong to the profile/session/graph
+     that rendered them, never the next profile or session. */
+  o=await pg.evaluate(()=>{
+   const original=CURP, origTrace=JSON.stringify(original.trace);
+   GE.from='goal';GE.edge='requires';GE.to='behavior';GE.fid='stale fixture';GE.tid='must not land';GE.src='proposed';geDraw();
+   const oldAdd=document.getElementById('geadd').onclick;
+   const other=profCreate('Graph scope fixture');
+   const otherTrace=JSON.stringify(other.trace);
+   oldAdd();
+   const staleProfile=JSON.stringify(other.trace)===otherTrace&&JSON.stringify(original.trace)===origTrace&&
+     /changed/.test(document.getElementById('status').textContent)&&!GE.fid&&!GE.tid;
+   const oldSession=authSession(), savedRead=AUTH_READ, savedSession=AUTH_S;
+   GE.fid='stale auth';GE.tid='must not land';geDraw();
+   const authAdd=document.getElementById('geadd').onclick;
+   AUTH_READ=true;AUTH_S={token:'synthetic-scope',email:'fixture@example.invalid'};
+   authAdd();
+   const staleAuth=JSON.stringify(other.trace)===otherTrace&&/changed/.test(document.getElementById('status').textContent);
+   AUTH_S=savedSession;AUTH_READ=savedRead;
+   geDraw();GE.fid='detached';GE.tid='must not land';geDraw();
+   const detached=document.getElementById('geadd').onclick;
+   geDraw();detached();
+   const detachedRefused=JSON.stringify(other.trace)===otherTrace&&/changed/.test(document.getElementById('status').textContent);
+   geDraw();const beforeClose=GE.view.serial;geShut();
+   const closedRefused=!geAdd(beforeClose)&&JSON.stringify(other.trace)===otherTrace;
+   profOpen(original.id);geOpen();
+   return {staleProfile,staleAuth,detachedRefused,closedRefused};
+  });
+  ok(o.staleProfile,'stale form cannot write into a replacement profile');
+  ok(o.staleAuth,'stale form cannot write after a session change');
+  ok(o.detachedRefused,'detached form callback cannot write');
+  ok(o.closedRefused,'closed editor refuses direct add');
   /* a worked example writes nothing */
   o=await pg.evaluate(()=>{ loadP(PEOPLE.findIndex(x=>!x.you)); const t=JSON.stringify(CURP&&CURP.trace||null), inList=PROFILES.indexOf(CURP)>=0;
    GE.from='goal'; GE.edge='requires'; GE.to='behavior'; GE.fid='x'; GE.tid='y'; GE.src='proposed'; geDraw();

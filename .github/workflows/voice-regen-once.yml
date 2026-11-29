@@ -1,4 +1,4 @@
-name: Voice audiobook feature-branch regeneration
+name: Voice and graph-scope feature regeneration
 on:
   push:
     branches:
