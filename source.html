@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v3714 9fb10a15 2026-11-29 22:41"><head><meta charset="utf-8">
+<html lang="en" data-build="v3719 0bf24484 2026-11-30 00:40"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -66210,10 +66210,11 @@ function bmWire(){
   var pk=bmPick(p[0],p[1]);
   BM.hoverReg=pk.reg||null;BM.hoverCell=pk.cell||null;
   var ss=BM.mode!=='pain'&&e.target.closest?e.target.closest('[data-seat]'):null;
-  if(e.pointerType!=='touch'&&BM.mode!=='pain'&&e.isTrusted!==false)bmSonHover(pk,ss);else BM_SON_AT=null;
+  var sonHover=e.pointerType!=='touch'&&!e.buttons&&BM.mode!=='pain'&&e.isTrusted!==false;
+  if(sonHover)bmSonHover(pk,ss);else BM_SON_AT=null;
   var cable=pk.sab&&!pk.place&&!pk.hub&&!ss&&BM.mode!=='pain'?pk.sab:null;
-  var wire=cable&&bmClose(pk.pi)?sonifyPatternKey(cable.o):null, prior=BM_SON_WIRE;BM_SON_WIRE=wire;
-  if(wire&&wire!==prior&&e.pointerType!=='touch'&&e.isTrusted!==false)bmSpark(pk.pi,cable);
+  var wire=cable&&bmClose(pk.pi)?sonifyPatternKey(cable.o):null, prior=BM_SON_WIRE;BM_SON_WIRE=sonHover?wire:null;
+  if(sonHover&&wire&&wire!==prior)bmSpark(pk.pi,cable);
   if(cable&&cable.nm!==BM.hoverSab){BM.hoverSab=cable.nm;BM.traceT0=performance.now();}
   if(!pk.sab&&BM.hoverSab&&BM.hoverFrom!=='rail')BM.hoverSab=null;
   BM.hoverFrom='map';
@@ -117805,7 +117806,7 @@ cv.addEventListener('pointermove',function(e){
     picture: the overlay that "dominates" in GF, measured at 390 as a 158 by
     147 panel reading "mask Ideological" on top of the core mid pinch. A tap
     opens the mark's reading instead, on its release. */
- if(e.pointerType==='touch'||e.isTrusted===false)return;
+ if(e.pointerType==='touch'||e.buttons||e.isTrusted===false)return;
  var h=hitTest(x,y),pr=$('probe');
  /* the tension lines, touched: a spark on arriving at one, on bare canvas
     only, since a mark under the pointer is what it is pointing at */
@@ -119341,5 +119342,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="008694032"></div>
+<div id="eof" hidden data-len="008694058"></div>
 </body></html>
