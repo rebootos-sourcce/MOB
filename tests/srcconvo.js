@@ -379,35 +379,36 @@ const fast = p => p.evaluate(() => { SRC_TAIL_MS = 90; });
       window.__ft = []; const o = CanvasRenderingContext2D.prototype.fillText;
       CanvasRenderingContext2D.prototype.fillText = function (t) {
         if (this.canvas && this.canvas.id === 'srcface') {
-          window.__ft.push({ text: String(t), w: this.canvas.clientWidth, h: this.canvas.clientHeight });
+          const s = SrcFace.state();
+          window.__ft.push({ text: String(t), w: this.canvas.clientWidth, h: this.canvas.clientHeight,
+            eligible: !!(s.running && !this.canvas.hidden &&
+              Math.min(this.canvas.clientWidth, this.canvas.clientHeight, s.W, s.H) >= 284) });
         }
         return o.apply(this, arguments);
       };
       return [...new Set(pl ? pl.hits.map(h => h.seat) : [])];
     }, phrase);
-    const eligible = await p.waitForFunction(() => {
-      const s = SrcFace.state(), cv = document.getElementById('srcface');
-      return !!(s.running && cv && !cv.hidden && Math.min(cv.clientWidth, cv.clientHeight, s.W, s.H) >= 284);
-    }, null, { timeout: 10000 }).then(() => true, () => false);
+    // A blank Journal may not mount the face at label size until the turn.
+    // Require readiness at the actual draw, not before opening the microphone.
     await talk(p);
     const said = await say(p, phrase, 330);
     // Actual seat resolution is timed by word gaps, the 760 ms seat settle,
     // gathered addresses and label fade. A 3.5 s sleep is not that contract.
     // Require the canonical seat label, never arbitrary canvas text.
     const observed = await p.waitForFunction(seats => window.__ft.some(x =>
-      Math.min(x.w, x.h) >= 284 && seats.some(s => x.text === s || x.text.startsWith(s + ', '))),
+      x.eligible && seats.some(s => x.text === s || x.text.startsWith(s + ', '))),
       expected, { timeout: 20000 }).then(() => true, () => false);
     const settled = await p.waitForFunction(() => {
       const s = SrcFace.state(); return !s.engaged && !s.reading && !s.speaking && s.seats.length === 0;
     }, null, { timeout: 26000 }).then(() => true, () => false);
     const trace = await p.evaluate(() => ({ ft: window.__ft.slice(), state: SrcFace.state(),
       me: SRC_CHAT.filter(r => r.w === 'me').map(r => r.t) }));
-    const labels = trace.ft.filter(x => Math.min(x.w,x.h) >= 284 &&
+    const labels = trace.ft.filter(x => x.eligible &&
       expected.some(s => x.text === s || x.text.startsWith(s + ', ')));
     const words = trace.ft.map(x => x.text).filter(t => /^(Listening|Weighing|Found|Holding|Answering|Waiting)$/.test(t));
-    ok(eligible && expected.length > 0 && observed && labels.length > 0 && trace.me.includes(phrase),
+    ok(expected.length > 0 && observed && labels.length > 0 && trace.me.includes(phrase),
       'the circle drew a resolved seat label for the spoken turn: ' + JSON.stringify({
-        eligible, expected, observed, said, labels: [...new Set(labels.map(x=>x.text))],
+        eligibleDraws: labels.length, expected, observed, said, labels: [...new Set(labels.map(x=>x.text))],
         state: { W:trace.state.W,H:trace.state.H,running:trace.state.running,seats:trace.state.seats },
         me:trace.me, text:[...new Set(trace.ft.map(x=>x.text))] }));
     ok(settled && words.length === 0, 'and no state word is drawn from the greeting through resolution and return to rest: ' + JSON.stringify({ settled, words:[...new Set(words)] }));
