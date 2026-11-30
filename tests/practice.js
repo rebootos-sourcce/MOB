@@ -606,6 +606,24 @@ SUITES.longitudinal=function(E,ok){
  ok(!E.practiceLongitudinalRead(d.P,'missing',at(90)).ok&&!E.practiceLongitudinalRead(d.P,'g1','invalid').ok,'invalid scope refused');
  const legacy=clone(d.P); legacy.practice_events[0].evidence_ids=['other'];
  ok(E.practiceEffectAffect(legacy,{practice_event_id:'pe5'}).effect.n===0&&E.practiceStage(legacy,'pe5')==='completed','legacy wrong evidence cannot advance existing readers');
+ /* A legacy outcome can cite unbound evidence. A goal projection may
+    report a change only when the cited evidence belongs to that goal. */
+ const q=clone(d.P), template=q.evidence.find(e=>e.id==='b1e');
+ const make=(id,protocol_id)=>Object.assign({},template,{id,goal_id:null,protocol_id:protocol_id||null,timestamp:at(65)});
+ q.behavior_objectives.push(Object.assign({},q.behavior_objectives[0],{id:'b2',goal_id:'g2'}));
+ q.protocols.push(Object.assign({},q.protocols[0],{id:'p2',objective_id:'b2'}));
+ const local=make('scope-local','p1'), foreign=make('scope-foreign','p2'), unknown=make('scope-unknown',null);
+ q.evidence.push(local,foreign,unknown);
+ q.practice_events[2].evidence_ids.push(local.id);
+ q.practice_events.push(Object.assign({},q.practice_events[2],{id:'foreign-event',protocol_id:'p2',evidence_ids:[foreign.id]}));
+ const baseOutcome=q.outcomes.find(o=>o.id==='o1');
+ [local,foreign,unknown].forEach(e=>q.outcomes.push(Object.assign({},baseOutcome,{id:'out-'+e.id,evidence_ids:[e.id]})));
+ const snap=J(q), scoped=E.practiceLongitudinalRead(q,'g1',at(90)).windows[0];
+ ok(scoped.reportedOutcomes.some(o=>o.id==='out-scope-local'),'historical same-goal event can establish unbound evidence scope');
+ ok(scoped.excludedOutcomeRefs.indexOf('out-scope-foreign')>=0,'foreign event evidence cannot support goal-scoped reported outcome');
+ ok(scoped.excludedOutcomeRefs.indexOf('out-scope-unknown')>=0,'unattributed evidence does not establish goal-scoped reported outcome');
+ ok(scoped.reportedOutcomes.some(o=>o.id==='o1'),'direct goal attribution retained');
+ ok(J(q)===snap,'legacy outcome projection leaves original evidence and claims intact');
 };
 
 SUITES.provenance=function(E,ok){
