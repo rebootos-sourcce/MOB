@@ -78,6 +78,7 @@ engine/codes.js
 engine/registers.js
 engine/canonrec.js
 engine/export.js
+engine/progress.js
 engine/charfield.js
 engine/rise.js
 engine/ritex.js
