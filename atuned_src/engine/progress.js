@@ -32,6 +32,54 @@ PG_MARKS.push(
   d:'Ten full circles on the record.',ic:'M12 3a9 9 0 109 9',v:1,retired:false,
   t:function(c){return c.turn.n>=10;}}
 );
+
+/* Entity achievements use existing identity tables, never computed load. */
+function pgEntityCatalogue(){
+ var rows=[];
+ NODES.forEach(function(n){if(n.i>=1&&n.i<=108&&n.c)rows.push({k:'entity:fetter:'+n.i,
+  code:String(n.i),family:'fetter',nm:n.k,b:n.b,status:'eligible_confirmed_action',
+  qualifier:'fetter.activation.confirmed',v:1,ic:'M12 3a9 9 0 100 18 9 9 0 100-18 M12 7v10 M7 12h10',
+  d:'You confirmed this address in your own record.',to:null,q:'discover',retired:false});});
+ if(typeof SABDEF!=='undefined')Object.keys(SABDEF).forEach(function(k){var s=SABDEF[k];
+  rows.push({k:'entity:saboteur:'+s.c,code:s.c,nm:k,family:'saboteur',status:'staged_lifecycle',qualifier:'entity.work.completed',v:1,tier:'sab'});});
+ if(typeof CODE_STRUCT!=='undefined')CODE_STRUCT.forEach(function(s){
+  var family=s[2]==='complex'?'complex':'hypercomplex';
+  rows.push({k:'entity:'+family+':'+s[0],code:s[0],nm:s[1],family:family,provenance:s[4],
+   status:s[4]==='R'?'staged_lifecycle':'staged_review',qualifier:'entity.work.completed',v:1,tier:family==='complex'?'cx':'hy'});});
+ if(typeof CODE_FAMILY!=='undefined')CODE_FAMILY.forEach(function(s){
+  rows.push({k:'entity:hypercomplex:'+s[0],code:s[0],nm:s[1],family:'hypercomplex',
+   status:'staged_lifecycle',qualifier:'entity.work.completed',v:1,tier:'hy'});});
+ return rows;
+}
+function pgEntityCandidate(code){
+ if(typeof codeKind!=='function'||typeof codeName!=='function')return null;
+ var kind=codeKind(code), family=kind==='pair'?'complex':kind==='family-pair'?'supercomplex':kind==='cluster'||kind==='overshot'?'saboteur':kind==='pole'?'hypercomplex':null;
+ if(!family)return null;
+ return {k:'entity:'+family+':'+code,code:code,nm:codeName(code),family:family,
+  status:'staged_review',qualifier:'entity.work.completed',v:1,tier:family==='complex'?'cx':family==='supercomplex'?'sup':family==='saboteur'?'sab':'hy'};
+}
+function pgMarkDef(k){
+ var base=PG_MARKS.filter(function(m){return m.k===k;})[0];if(base)return base;
+ if(typeof k!=='string'||!/^entity:fetter:[1-9][0-9]*$/.test(k))return null;
+ return pgEntityCatalogue().filter(function(m){return m.k===k&&m.status==='eligible_confirmed_action';})[0]||null;
+}
+function pgFetterEvents(p,now){
+ var out=[];
+ ((p&&p.story&&p.story.entries)||[]).forEach(function(e){
+  if(!e||typeof e.t!=='string'||pgMs(e.t)===null||!pgSoon(e.t,now)||!e.ob||!Array.isArray(e.ob.yes))return;
+  if(typeof storyDeclinedSeats!=='function'||typeof B2K==='undefined')return;
+  var declined=storyDeclinedSeats(e.verdicts), no=Array.isArray(e.ob.no)?e.ob.no:[];
+  e.ob.yes.forEach(function(id){
+   if(typeof id!=='number'||no.indexOf(id)>=0||!pgAddress(id)||id>108)return;
+   var node=NODES.filter(function(n){return n.i===id;})[0];
+   if(!node.c||declined[B2K[node.b]])return;
+   out.push({id:'activation:'+id+':'+e.t,type:'fetter.activation.confirmed',at:e.t,
+    day:pracDay(e.t),src:'story.confirmation',ref:String(id),provenance:'user_confirmed'});
+  });
+ });
+ return pgUniqueSorted(out);
+}
+
 function progressBlank(){return {v:PG_SCHEMA_V,credits:[],marks:[],seen:[]};}
 function pgMs(x){var v=Date.parse(x);return isFinite(v)?v:null;}
 function pgNow(now){return typeof now==='number'?now:Date.parse(now);}
@@ -84,7 +132,7 @@ function progressEvents(p,now){
  turnRead(p,now).turns.forEach(function(ms,i){var at=new Date(ms).toISOString();
   out.push({id:'tn:'+(i+1),type:'turn.closed',at:at,
    day:pracDay(at),src:'turn',ref:String(i+1)});});
- return pgUniqueSorted(out);
+ return pgUniqueSorted(out.concat(pgFetterEvents(p,now)));
 }
 function pgContext(p,now){
  var ev=progressEvents(p,now), seats={}, addrs={}, stories={}, done={};
@@ -137,6 +185,8 @@ function pgProof(m,c){
 function markTest(p,now){var c=pgContext(p,now),out=[];
  PG_MARKS.forEach(function(m){if(!m.retired&&pgMarkTrue(m,c)){
   var proof=pgProof(m,c);out.push({k:m.k,ev:proof.ev,at:proof.at});}});
+ var first=Object.create(null);c.events.forEach(function(e){if(e.type!=='fetter.activation.confirmed'||first[e.ref])return;
+  first[e.ref]=true;var k='entity:fetter:'+e.ref;if(pgMarkDef(k))out.push({k:k,ev:[e.id],at:e.at});});
  return out;}
 function pointsRead(p){var cr=((p&&p.progress&&p.progress.credits)||[]),by={};
  var n=0;cr.forEach(function(x){n+=x.n;var t=pgType(x.id);by[t]=(by[t]||0)+x.n;});
@@ -150,7 +200,7 @@ function progressSettle(p,now){
   if(n&&!have[e.id]){add.credits.push({id:e.id,n:n,r:PG_RULE,at:e.at});have[e.id]=1;}});
  (old.marks||[]).forEach(function(x){got[x.k]=1;});
  markTest(p,now).forEach(function(x){if(!got[x.k]){
-  var def=PG_MARKS.filter(function(m){return m.k===x.k;})[0];
+  var def=pgMarkDef(x.k);
   if(def){
    /* A fresh state mark has a real grant moment. Older unbagged profiles
       cannot reconstruct when the state first crossed, so backfill stays undated. */
@@ -191,7 +241,7 @@ function progressValidate(errs,o,path){
   var at=path+'.marks['+i+']';
   if(!x||typeof x!=='object'||Array.isArray(x)){errs.push(at+' is not an object');return;}
   Object.keys(x).forEach(function(k){if(['k','at','v','ev'].indexOf(k)<0)errs.push(at+' may not carry '+k);});
-  if(!PG_MARKS.some(function(m){return m.k===x.k;}))errs.push(at+'.k is not a mark: '+x.k);
+  if(!pgMarkDef(x.k))errs.push(at+'.k is not a mark: '+x.k);
   if(ms[x.k])errs.push(at+'.k is repeated: '+x.k);ms[x.k]=1;
   if(x.at!==null&&pgMs(x.at)===null)errs.push(at+'.at is not a date');
   if(!Number.isInteger(x.v)||x.v<1)errs.push(at+'.v is not a rule version');
@@ -240,7 +290,7 @@ function progressRead(p,now){
  var saved=(p&&p.progress)||progressBlank(),got={};saved.marks.forEach(function(x){got[x.k]=1;});
  var ctx=pgContext(p,now),trueNow=markTest(p,now),left=[],by={},defs={};
  PG_MARKS.forEach(function(m){defs[m.k]=m;if(!got[m.k]&&!m.retired&&m.to)left.push(m);});
- saved.marks.forEach(function(x){var def=defs[x.k];if(def)by[def.q]=(by[def.q]||0)+1;});
+ saved.marks.forEach(function(x){var def=pgMarkDef(x.k);if(def){defs[x.k]=def;by[def.q]=(by[def.q]||0)+1;}});
  var next=null,best=-1;
  left.forEach(function(m){var n=by[m.q]||0;if(n>best){best=n;next=m;}});
  var odd=saved.credits.filter(function(c){return c.r>=PG_RATES.length||
@@ -279,4 +329,5 @@ if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
  markTest:markTest,turnRead:turnRead,progressSettle:progressSettle,
  progressApply:progressApply,progressValidate:progressValidate,
  progressRead:progressRead,progressWhy:progressWhy,progressIntroReady:progressIntroReady,
- progressShowIntro:progressShowIntro,progressExample:progressExample});
+ progressShowIntro:progressShowIntro,progressExample:progressExample,
+ pgEntityCatalogue:pgEntityCatalogue,pgEntityCandidate:pgEntityCandidate,pgFetterEvents:pgFetterEvents});
