@@ -1691,7 +1691,9 @@ class Lint:
             self.ok(ci < a < idx.get('guard', -1) < b < idx.get('deploy', -1)
                     and built is not None and built[0] < b,
                     'R4 reader contract must be copied before historical checkout and tested after build, before publication.')
-            self.ok(all(runs_on(st[i], push) and runs_on(st[i], rb) for i in (a, b)),
+            order_id = str(st[idx['order']].get('id', '')).lower() if 'order' in idx else 'order'
+            publishing_push = dict(push, steps={order_id: {'outputs': {'publish': 'true'}}})
+            self.ok(all(runs_on(st[i], publishing_push) and runs_on(st[i], rb) for i in (a, b)),
                     'R4 current reader contract must run on both normal deploy and rollback.')
             idx['reader'] = b
         if all(k in idx for k in ('secrets', 'order', 'guard', 'install', 'deploy', 'confirm', 'reader')):
