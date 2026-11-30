@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v3577 14748923 2026-11-30 09:44"><head><meta charset="utf-8">
+<html lang="en" data-build="v3595 ce52d03c 2026-11-30 18:24"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -11122,18 +11122,29 @@ body.booted{--boot-done:1}
 .ld-r b{font-family:var(--num);font-weight:500;color:var(--ink);
  font-variant-numeric:tabular-nums}
 .ld-mh{margin-top:18px}
-.ld-marks{margin-top:8px;display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));
+.ld-marks{margin-top:8px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(232px,100%),1fr));
  gap:8px}
 .ld-m{display:grid;grid-template-columns:34px 1fr;grid-template-rows:auto auto;
  gap:2px 11px;align-items:center;padding:10px 12px;border:1px solid var(--edge);
  border-radius:var(--r-s);background:var(--panel-2)}
-.ld-mi{grid-row:1/3;width:34px;height:34px;display:flex;align-items:center;
+.ld-mi{grid-row:1/3;grid-column:1;width:34px;height:34px;display:flex;align-items:center;
  justify-content:center;border:1.5px solid var(--c);border-radius:50%}
 .ld-mi svg{width:19px;height:19px;fill:none;stroke:var(--c);stroke-width:1.7;
  stroke-linecap:round;stroke-linejoin:round}
 .ld-mn{font-family:var(--sans);font-size:13.5px;color:var(--ink);align-self:end}
 .ld-md{font-family:var(--sans);font-size:12px;line-height:1.5;color:var(--dim);
- align-self:start}
+ align-self:start;grid-column:2;overflow-wrap:anywhere}
+.ld-proof{grid-column:2;font-size:12px;color:var(--dim);min-width:0;overflow-wrap:anywhere}
+.ld-proof summary,.ld-points summary{cursor:pointer;color:var(--ink)}
+.ld-proof summary{min-height:44px;display:flex;align-items:center}
+.ld-proof summary:focus-visible,.ld-points summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ld-proof[open] [data-pg-proof]{padding-bottom:6px;line-height:1.5}
+.ld-points{margin:12px 0;border:1px solid var(--edge);border-radius:var(--r-s);padding:0 10px}
+.ld-points summary{min-height:44px;align-items:center}
+.ld-credit-list{margin:0;padding:0 0 8px 18px;font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+.ld-credit-nav{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding-bottom:8px}
+.ld-credit-nav button,.ld-intro button{min-height:44px}
+.ld-intro{margin-top:12px;padding:10px 12px;border:1px solid var(--edge);border-radius:var(--r-s)}
 .ld-acc{margin-top:16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .ld-on,.ld-off{font-family:var(--sans);font-size:13px}
 .ld-on{color:var(--mid)}
@@ -32572,6 +32583,7 @@ function blankProfile(name){
   name:name||'New profile', created:new Date().toISOString(), updated:null,
   /* from says this soul was filled in and not picked (SOUL_FROM, below) */
   soul:{doms:[0], arcs:[0,1], roots:[], from:'default'},  /* the invariant */
+  progress:progressBlank(), // local receipts, validated at the same boundary
   axes:{},                                          /* nine poled child fetters */
   /* THE NAMED-ADDRESS LAYER, engine/sniff.js's applyStoryAddr, 26 October.
      Additive: an older record has none, which is a record no story ever
@@ -33164,6 +33176,24 @@ function storeUnread(){ return STORE_UNREAD?Object.assign({},STORE_UNREAD):null;
    does not render anything: it reports, and the UI decides what to show. */
 var SAVE_OK=true, SAVE_ERR=null;
 function pPersist(){
+ /* Settle only the active real profile, in the same durable write as the act.
+    Never settle on read, or save a worked example. Preserve prior receipts on failure. */
+ var active=CURP&&PROFILES.indexOf(CURP)>=0?CURP:null, prior=active&&active.progress;
+ if(!active)return pPersistRaw();
+ if(typeof showOnly==='function'&&showOnly(active)){SAVE_OK=false;SAVE_ERR='NotARecord';return false;}
+ try{
+  var add=progressSettle(active,Date.now()), applied=progressApply(active,add);
+  if(!applied.ok){ SAVE_OK=false; SAVE_ERR='ProgressRefused: '+applied.errs.join('; '); return false; }
+  active.progress=applied.progress;
+  if(pPersistRaw())return true;
+  if(prior===undefined)delete active.progress;else active.progress=prior;
+  return false;
+ }catch(e){
+  if(prior===undefined)delete active.progress;else active.progress=prior;
+  SAVE_OK=false; SAVE_ERR=(e&&e.name)||'ProgressError'; return false;
+ }
+}
+function pPersistRaw(){
  if(!STORE_BOUND){ SAVE_OK=false; SAVE_ERR='NoStore'; return false; }
  /* the one copy of a store nobody could read is still under the key */
  if(STORE_UNREAD&&!STORE_UNREAD.key){ SAVE_OK=false; SAVE_ERR='UnreadableStore'; return false; }
@@ -33750,6 +33780,7 @@ function validateProfile(o,ctx){
  if(!o||typeof o!=='object'||Array.isArray(o))return {ok:false, errs:['not an object']};
  if(!NUM(o.v)||o.v<1||o.v>SCHEMA_V)errs.push('schema version '+o.v+' is not 1 to '+SCHEMA_V);
  var p=blankProfile(typeof o.name==='string'?o.name:'Imported');
+ if(o.progress!==undefined&&o.progress!==null)p.progress=progressValidate(errs,o.progress,'progress');
  p.v=NUM(o.v)?o.v:SCHEMA_V;
  if(typeof o.id==='string')p.id=o.id;
  if(typeof o.created==='string')p.created=o.created;
@@ -35674,7 +35705,7 @@ const RELHIT_VOICE_RAW_MAX=60;
 var RH_RAW=/^[a-z0-9]+(?: [a-z0-9]+)*$/;
 const RELHIT_KINDS=['execute','decide'];
 /* the families a pattern can come from, the three relHits presents */
-const RELHIT_FAM=['sab','cx','hy'];
+const RELHIT_FAM=['sab','cx','hy','sup','ncx','nhy'];
 /* a busy person runs a release a day and judges a handful of patterns on
    each; this is years of that, and full is refused by name and never
    truncated, which is the journey log's rule */
@@ -35683,7 +35714,7 @@ const RELHIT_PATS_MAX=128;
 
 var RH_EV=/^[A-Za-z0-9_\-]{8,80}$/;
 var RH_SID=/^[A-Za-z0-9_\-]{8,80}$/;
-var RH_PAT=/^(sab|cx|hy):[a-z0-9_]{1,64}$/;
+var RH_PAT=/^(sab|cx|hy|sup|ncx|nhy):[a-z0-9_]{1,64}$/;
 /* a pattern's name as the engine's own tables spell it: "Control Freak",
    "Micromanager + Hyper-Achiever". Closed to those characters so no free text
    can ride in under it. */
@@ -35696,6 +35727,7 @@ function relHitBlank(){return {v:RELHIT_V, log:[]};}
    a key, so the id is the family and the name folded to lower case words. */
 function relHitPat(fam,nm){
  if(RELHIT_FAM.indexOf(fam)<0||typeof nm!=='string')return null;
+ if(fam==='ncx'||fam==='nhy'){var d=typeof pgNamedHitDef==='function'&&pgNamedHitDef(fam,nm);return d?fam+':'+d.code.toLowerCase():null;}
  var s=nm.toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'').slice(0,64);
  return s?fam+':'+s:null;}
 
@@ -49232,6 +49264,449 @@ if(typeof module!=='undefined'&&module.exports){
 }
 
 try{window.__at&&window.__at('engine/export.js');}catch(e){}
+/* ATUNED progress, host-free. Integration candidate 30 November 2026.
+   Baseline: ATUNED-points-achievements-unlocks-TDD-v3.md. */
+var PG_SCHEMA_V=1, PG_RULE=1, PG_CAP={credits:100000,marks:10000,seen:50};
+/* Membership is the live registry, not a zero-based range. */
+function pgAddress(id){return Number.isInteger(id)&&NODES.some(function(n){return n.i===id;});}
+var PG_RATES=[null,{'ritual.day':5,'story.day':2,'address.first':5}];
+var PG_EVENTS=['ritual.day','story.day','address.first','seat.first','reading','turn.closed','story.recorded','fetter.activation.confirmed','entity.hit.confirmed'];
+var PG_INTROS=['i.saboteur','i.complex','i.hyper','i.super','i.graph'];
+var PG_QUARTERS=[
+ {k:'discover',seat:'3rd Eye'}, {k:'play',seat:'Sacral'},
+ {k:'flow',seat:'Root'}, {k:'embody',seat:'Heart'}, {k:'turn',seat:'Solar'}];
+var PG_FAMILIES={
+ told:'discover',kept:'discover',ten:'discover',fifty:'discover',named:'discover',
+ first:'play',hour:'play',tracks:'play',week:'flow',month:'flow',
+ season:'flow',back:'flow',nine:'embody',laws:'embody',
+ stated:'embody',aimed:'embody',poled:'embody',seat:'embody',
+ watched:'embody',ring:'turn',rings:'turn'};
+var PG_MARKS=(typeof MARKS==='undefined'?[]:MARKS).map(function(m){
+ var k=m.k==='turned'?'poled':m.k;
+ var q=PG_FAMILIES[k], seat=PG_QUARTERS.filter(function(s){return s.k===q;})[0];
+ return {k:k,q:q,b:seat?seat.seat:m.b,nm:m.nm,to:m.to||null,d:m.d,ic:m.ic,v:1,
+  t:m.t,retired:false};
+});
+PG_MARKS.push(
+ {k:'named',q:'discover',b:'3rd Eye',nm:'Every seat opened',to:'Open ground at every seat.',
+  d:'Ground opened at all seven seats.',ic:'M12 3v18 M3 12h18',v:1,retired:false,
+  t:function(c){return c.seats.length>=7;}},
+ {k:'ring',q:'turn',b:'Solar',nm:'First turn',to:'Complete the circle once.',
+  d:'You completed discover, play, flow and embody.',ic:'M12 3a9 9 0 109 9',v:1,retired:false,
+  t:function(c){return c.turn.n>=1;}},
+ {k:'rings',q:'turn',b:'Solar',nm:'Ten turns',to:'Complete ten circles.',
+  d:'Ten full circles on the record.',ic:'M12 3a9 9 0 109 9',v:1,retired:false,
+  t:function(c){return c.turn.n>=10;}}
+);
+
+/* Entity achievements use existing identity tables, never computed load. */
+/* D4 named compositions are a separate identity from runtime pairs.
+   The optional review surface uses existing non-diagnostic names only.
+   Inferred registry filings keep their I flag, never become rulings.
+   Clinical/contested names and rows without composition stay staged. */
+function pgNamedHitAllowed(code){
+ if(!/^X(?:0[1-9]|1[0-9]|2[0-3]|31|32)$/.test(code)||code==='X04'||code==='X06')return false;
+ return typeof CODE_PARTS!=='undefined'&&CODE_PARTS.some(function(p){return p[0]===code&&p[1].length>0;});
+}
+function pgNamedHitDef(fam,nm){
+ if(fam!=='ncx'&&fam!=='nhy')return null;
+ var s=CODE_STRUCT.filter(function(x){return x[1]===nm;})[0];
+ if(!s||!pgNamedHitAllowed(s[0])||(fam==='ncx')!==(s[2]==='complex'))return null;
+ return {code:s[0],nm:s[1],family:fam==='ncx'?'complex':'hypercomplex',provenance:s[4],tier:fam==='ncx'?'cx':'hy'};
+}
+function pgNamedReleaseCandidates(r,ids){
+ if(!r||!Array.isArray(r.sabs)||!Array.isArray(ids))return [];
+ var reached=Object.create(null), by=Object.create(null);
+ ids.forEach(function(i){if(pgAddress(i))reached[i]=1;});
+ r.sabs.forEach(function(s){
+  if(!s||s.over)return;
+  var code=codeOfEntry({kind:'sab',nm:s.nm});
+  if(!code||!code.ok||codeKind(code.code)!=='saboteur')return;
+  var a=leaves(s).filter(function(n){return n&&pgAddress(n.i);});
+  if(a.length)by[code.code]=(by[code.code]||[]).concat(a);
+ });
+ return structsFiring(Object.keys(by)).structures.filter(function(s){
+  return pgNamedHitAllowed(s.code)&&s.sabs.every(function(k){return by[k]&&by[k].some(function(n){return reached[n.i];});});
+ }).map(function(s){
+  var seen=Object.create(null),a=[];
+  s.sabs.forEach(function(k){by[k].forEach(function(n){if(!seen[n.i]){seen[n.i]=1;a.push(n);}});});
+  return {code:s.code,fam:s.filed==='complex'?'ncx':'nhy',nm:s.nm,provenance:s.tag,
+   reach:a.filter(function(n){return reached[n.i];}).length,of:a.length,b:patSeat({parts:a})};
+ });
+}
+
+function pgEntityCatalogue(){
+ var rows=[];
+ NODES.forEach(function(n){if(n.i>=1&&n.i<=108&&n.c)rows.push({k:'entity:fetter:'+n.i,
+  code:String(n.i),family:'fetter',nm:n.k,b:n.b,status:'eligible_confirmed_action',
+  qualifier:'fetter.activation.confirmed',v:1,ic:'M12 3a9 9 0 100 18 9 9 0 100-18 M12 7v10 M7 12h10',
+  d:'You confirmed this address in your own record.',to:null,q:'discover',retired:false});});
+ if(typeof SABDEF!=='undefined')Object.keys(SABDEF).forEach(function(k){var s=SABDEF[k];
+  rows.push({k:'entity:saboteur:'+s.c,code:s.c,nm:k,family:'saboteur',status:'eligible_confirmed_hit',qualifier:'entity.hit.confirmed',v:1,tier:'sab'});});
+ if(typeof CODE_STRUCT!=='undefined')CODE_STRUCT.forEach(function(s){
+  var family=s[2]==='complex'?'complex':'hypercomplex',eligible=pgNamedHitAllowed(s[0]);
+  rows.push({k:'entity:'+family+':'+s[0],code:s[0],nm:s[1],family:family,provenance:s[4],
+   status:eligible?'eligible_confirmed_hit':s[4]==='R'?'staged_lifecycle':'staged_review',qualifier:eligible?'entity.hit.confirmed':'entity.work.completed',v:1,tier:family==='complex'?'cx':'hy'});});
+ if(typeof CODE_FAMILY!=='undefined')CODE_FAMILY.forEach(function(s){
+  rows.push({k:'entity:hypercomplex:'+s[0],code:s[0],nm:s[1],family:'hypercomplex',
+   status:'eligible_confirmed_hit',qualifier:'entity.hit.confirmed',v:1,tier:'hy'});});
+ return rows;
+}
+/* Named registry coverage is an audit, not a personal reading. D4 keeps
+   named structures distinct from runtime pairs. A supported composition can
+   be reviewed by the owning surface; missing parts never become invented. */
+function pgNamedStructureCoverage(){
+ if(typeof structPartsOf!=='function')return [];
+ return pgEntityCatalogue().filter(function(m){return /^X[0-9]+$/.test(m.code);}).map(function(m){
+  var p=structPartsOf(m.code);
+  return {code:m.code,family:m.family,provenance:m.provenance,
+   state:p&&p.ok?'composition_available':'composition_missing',
+   parts:p&&p.ok?p.parts.slice():[],award:pgNamedHitAllowed(m.code)?'explicit_named_hit':'awaiting_explicit_surface_action'};
+ });
+}
+function pgNamedStructureCandidates(sabs){
+ if(typeof structsFiring!=='function')return [];
+ var r=structsFiring(sabs), known=pgNamedStructureCoverage();
+ return r.structures.map(function(x){return known.filter(function(k){return k.code===x.code;})[0];}).filter(Boolean);
+}
+function pgEntityCandidate(code){
+ if(typeof codeKind!=='function'||typeof codeName!=='function')return null;
+ var kind=codeKind(code), family=kind==='pair'?'complex':kind==='family-pair'?'supercomplex':kind==='cluster'?'saboteur':null;
+ if(!family)return null;
+ return {k:'entity:'+family+':'+code,code:code,nm:codeName(code),family:family,
+  status:'eligible_confirmed_hit',provenance:'runtime_derived',qualifier:'entity.hit.confirmed',v:1,tier:family==='complex'?'cx':family==='supercomplex'?'sup':'sab'};
+}
+function pgMarkDef(k){
+ var base=PG_MARKS.filter(function(m){return m.k===k;})[0];if(base)return base;
+ if(typeof k!=='string'||k.indexOf('entity:')!==0||k.length>160)return null;
+ var d=pgEntityCatalogue().filter(function(m){return m.k===k&&m.status.indexOf('eligible_')===0;})[0];
+ if(!d){var parts=k.split(':');if(parts.length!==3)return null;d=pgEntityCandidate(parts[2]);if(!d||d.k!==k)return null;}
+ if(d.family==='fetter')return d;
+ var seat=null;
+ if(d.family==='hypercomplex'&&typeof HCX_LIB!=='undefined'){var h=HCX_LIB.filter(function(x){return x.nm===d.nm;})[0];seat=h&&h.b;}
+ if(d.family==='saboteur'&&typeof SAB_LIB!=='undefined'){var s=SAB_LIB.filter(function(x){return String(x.nm).toLowerCase()===String(d.nm).toLowerCase();})[0];seat=s&&s.b;}
+ var name=typeof codeName==='function'?codeName(d.code):null;
+ var glyph={saboteur:'M12 4l8 8-8 8-8-8z M8 12h8',complex:'M8 5l7 7-7 7-7-7z M16 5l7 7-7 7-7-7z',hypercomplex:'M12 3l9 5v8l-9 5-9-5V8z M3 8l9 5 9-5 M12 13v8',supercomplex:'M12 2l10 10-10 10L2 12z M12 7l5 5-5 5-5-5z'};
+ return Object.assign({},d,{nm:name||d.nm,b:seat||null,ic:glyph[d.family]||'M12 4v16 M4 12h16',
+  d:'You marked a release as a hit for this pattern.',q:'embody',to:null,retired:false});
+}
+function pgFetterEvents(p,now){
+ var out=[];
+ ((p&&p.story&&p.story.entries)||[]).forEach(function(e){
+  if(!e||typeof e.t!=='string'||pgMs(e.t)===null||pgMs(e.t)>pgNow(now)||!pgSoon(e.t,now)||!e.ob||!Array.isArray(e.ob.yes))return;
+  if(typeof storyDeclinedSeats!=='function'||typeof B2K==='undefined')return;
+  var declined=storyDeclinedSeats(e.verdicts), no=Array.isArray(e.ob.no)?e.ob.no:[];
+  e.ob.yes.forEach(function(id){
+   if(typeof id!=='number'||no.indexOf(id)>=0||!pgAddress(id)||id>108)return;
+   var node=NODES.filter(function(n){return n.i===id;})[0];
+   if(!node.c||declined[B2K[node.b]])return;
+   out.push({id:'activation:'+id+':'+e.t,type:'fetter.activation.confirmed',at:e.t,
+    day:pracDay(e.t),src:'story.confirmation',ref:String(id),provenance:'user_confirmed'});
+  });
+ });
+ return pgUniqueSorted(out);
+}
+
+
+/* The existing release-hit ledger is the authority. A reach, execution,
+   held or rejected item is not a confirmed act. Replay the validated log
+   and keep only the latest confirmed decision per session and pattern. */
+function pgHitEvents(p,now){
+ if(!p||!p.relhit||typeof relHitValidate!=='function'||typeof codeOfEntry!=='function')return [];
+ var errs=[], bag=relHitValidate(errs,p.relhit,'relhit',{stored:true});
+ if(errs.length)return [];
+ var sessions=Object.create(null), confirmed=Object.create(null);
+ bag.log.forEach(function(x){
+  if(pgMs(x.at)===null||pgMs(x.at)>pgNow(now)||!pgSoon(x.at,now))return;
+  if(x.kind==='execute'){sessions[x.sid]={at:x.at,pats:x.pats};return;}
+  var session=sessions[x.sid], item=session&&session.pats.filter(function(a){return a.id===x.pat;})[0];
+  if(!item||pgMs(x.at)<pgMs(session.at))return;
+  var key=x.sid+'|'+x.pat;
+  if(x.to!=='confirmed'||x.cmd!=='hit'){delete confirmed[key];return;}
+  var fam=x.pat.split(':')[0], kind={sab:'saboteur',cx:'complex',hy:'hypercomplex',sup:'supercomplex',ncx:'complex',nhy:'hypercomplex'}[fam];
+  if(!kind||typeof relHitPat!=='function'||relHitPat(fam,item.nm)!==item.id)return;
+  var named=fam==='ncx'||fam==='nhy', identity=named?pgNamedHitDef(fam,item.nm):codeOfEntry({kind:fam,nm:item.nm});
+  if(!identity||(!named&&!identity.ok))return;
+  var mark='entity:'+kind+':'+identity.code;
+  if(!pgMarkDef(mark))return;
+  confirmed[key]={id:'relhit:'+x.ev,type:'entity.hit.confirmed',at:x.at,day:pracDay(x.at),
+   src:'relhit',ref:mark,provenance:'user_confirmed'};
+ });
+ return pgUniqueSorted(Object.keys(confirmed).map(function(k){return confirmed[k];}));
+}
+
+function progressBlank(){return {v:PG_SCHEMA_V,credits:[],marks:[],seen:[]};}
+function pgMs(x){var v=Date.parse(x);return isFinite(v)?v:null;}
+function pgNow(now){return typeof now==='number'?now:Date.parse(now);}
+function pgSoon(stamp,now){var d=pracDay(stamp),today=pracDay(now);return d!==null&&today!==null&&d<=today+1;}
+function pgFirstDate(a,b){return !a||pgMs(b)<pgMs(a)?b:a;}
+function pgUniqueSorted(rows){var by=Object.create(null);
+ rows.forEach(function(x){if(!by[x.id]||pgMs(x.at)<pgMs(by[x.id].at))by[x.id]=x;});
+ return Object.keys(by).map(function(k){return by[k];}).sort(function(a,b){return pgMs(a.at)-pgMs(b.at)||(a.id<b.id?-1:a.id>b.id?1:0);});}
+function turnRead(p,now){
+ var rows=[],limit=pgNow(now)+86400000, qs=['discover','play','flow','embody'];
+ function put(q,t,id){var ms=pgMs(t);if(ms!==null&&ms<=limit)rows.push({q:q,ms:ms,id:id});}
+ ((p&&p.story&&p.story.entries)||[]).forEach(function(x,i){put('discover',x.t,'story:'+i);});
+ ((p&&p.rituals)||[]).forEach(function(x,i){
+  put('play',x.t,'ritual:'+i);
+  if(x.done!==false)put('flow',(typeof x.done==='string'?x.done:x.t),'done:'+i);
+ });
+ ((p&&p.history)||[]).forEach(function(x,i){put('embody',x.t,'reading:'+i);});
+ rows.sort(function(a,b){return a.ms-b.ms||(a.id<b.id?-1:a.id>b.id?1:0);});
+ var touched={}, turns=[];
+ rows.forEach(function(r){touched[r.q]=r.ms;
+  if(qs.every(function(q){return touched[q]!==undefined;})){turns.push(r.ms);touched={};}});
+ return {n:turns.length,turns:turns,last:turns.length?turns[turns.length-1]:null,
+  lit:qs.filter(function(q){return touched[q]!==undefined;}),
+  open:qs.filter(function(q){return touched[q]===undefined;})};
+}
+function progressEvents(p,now){
+ var out=[],rit={},story={};
+ ((p&&p.rituals)||[]).forEach(function(x){
+  if(!x||x.done===false||!pgSoon(x.t,now))return;
+  var day=pracDay(x.t);rit[day]=pgFirstDate(rit[day],x.t);});
+ Object.keys(rit).forEach(function(k){out.push({id:'rd:'+k,type:'ritual.day',at:rit[k],
+   day:+k,src:'rituals',ref:String(k)});});
+ ((p&&p.story&&p.story.entries)||[]).forEach(function(x){
+  if(!x||!pgSoon(x.t,now))return;
+  var d=pracDay(x.t);out.push({id:'story:'+d,type:'story.recorded',at:x.t,day:d,src:'story',ref:String(d)});
+  if(!(x.imprints>=1))return;
+  var day=pracDay(x.t);story[day]=pgFirstDate(story[day],x.t);});
+ Object.keys(story).forEach(function(k){out.push({id:'sd:'+k,type:'story.day',at:story[k],
+   day:+k,src:'story',ref:String(k)});});
+ ((p&&p.meter&&p.meter.firsts)||[]).forEach(function(x){
+  if(!x||!pgSoon(x.t,now))return;
+  var m=/^addr:(\d+)$/.exec(x.k||'');
+  if(m&&pgAddress(+m[1])&&String(+m[1])===m[1])out.push({id:'ad:'+(+m[1]),
+   type:'address.first',at:x.t,day:pracDay(x.t),src:'firsts',ref:x.k});
+  if(/^seat:[^:]+$/.test(x.k||''))out.push({id:'st:'+x.k.slice(5),
+   type:'seat.first',at:x.t,day:pracDay(x.t),src:'firsts',ref:x.k});});
+ ((p&&p.history)||[]).forEach(function(x,i){
+  if(x&&pgSoon(x.t,now))out.push({id:'rg:'+new Date(pgMs(x.t)).toISOString(),type:'reading',
+   at:x.t,day:pracDay(x.t),src:'history',ref:new Date(pgMs(x.t)).toISOString()});});
+ turnRead(p,now).turns.forEach(function(ms,i){var at=new Date(ms).toISOString();
+  out.push({id:'tn:'+(i+1),type:'turn.closed',at:at,
+   day:pracDay(at),src:'turn',ref:String(i+1)});});
+ return pgUniqueSorted(out.concat(pgFetterEvents(p,now),pgHitEvents(p,now)));
+}
+function pgContext(p,now){
+ var ev=progressEvents(p,now), seats={}, addrs={}, stories={}, done={};
+ ev.forEach(function(e){
+  if(e.type==='seat.first')seats[e.id.slice(3)]=1;
+  if(e.type==='address.first')addrs[e.id.slice(3)]=1;
+  if(e.type==='ritual.day')done[e.day]=1;});
+ ((p&&p.story&&p.story.entries)||[]).forEach(function(e){
+  if(e&&pgSoon(e.t,now))stories[pracDay(e.t)]=1;});
+ return {p:p,now:now,events:ev,ledger:ledgerRead(p,now),streak:streakRead(p,now),
+  turn:turnRead(p,now),seats:Object.keys(seats),addrs:Object.keys(addrs),
+  storyDays:Object.keys(stories).length,ritualDays:Object.keys(done).length};}
+function pgMarkTrue(m,c){
+ if(m.k==='named'||m.k==='ring'||m.k==='rings')return !!m.t(c);
+ if(m.k==='told')return ((c.p&&c.p.story&&c.p.story.entries)||[]).some(function(e){return e&&pgSoon(e.t,c.now);});
+ if(m.k==='kept')return c.storyDays>=10;
+ if(m.k==='ten')return c.addrs.length>=10;
+ if(m.k==='fifty')return c.addrs.length>=50;
+ if(m.k==='first')return c.ledger.done>=1;
+ if(m.k==='week')return c.streak.days>=7;
+ if(m.k==='month')return c.streak.days>=30;
+ if(m.k==='season')return c.streak.days>=90;
+ if(m.k==='watched')return c.events.filter(function(e){return e.type==='reading';}).length>=10;
+ try{return !!m.t(c.ledger,c.streak,c.p);}catch(e){return false;}
+}
+function pgProof(m,c){
+ var E=c.events, filter=function(t){return E.filter(function(e){return e.type===t;});},
+  rows=[],cut=null;
+ if(m.k==='first'||m.k==='week'||m.k==='month'||m.k==='season'){
+  rows=filter('ritual.day');cut={first:1,week:7,month:30,season:90}[m.k];}
+ else if(m.k==='ten'||m.k==='fifty'){rows=filter('address.first');cut=m.k==='ten'?10:50;}
+ else if(m.k==='named'){rows=filter('seat.first');cut=7;}
+ else if(m.k==='watched'){rows=filter('reading');cut=10;}
+ else if(m.k==='ring'||m.k==='rings'){rows=filter('turn.closed');cut=m.k==='ring'?1:10;}
+ else if(m.k==='kept'||m.k==='told'){
+  var dates={};((c.p&&c.p.story&&c.p.story.entries)||[]).forEach(function(x){
+   if(x&&pgSoon(x.t,c.now)){var day=pracDay(x.t);dates[day]=pgFirstDate(dates[day],x.t);}});
+  rows=Object.keys(dates).map(function(k){return {id:'story:'+k,at:dates[k]};})
+   .sort(function(a,b){return pgMs(a.at)-pgMs(b.at);});
+  cut=m.k==='told'?1:10;
+ }else if(m.k==='hour'){
+  var d=((c.p&&c.p.rituals)||[]).filter(function(x){return x&&x.done!==false&&pgSoon(x.t,c.now);})
+   .sort(function(a,b){return pgMs(a.t)-pgMs(b.t);}),minutes=0;
+  for(var i=0;i<d.length;i++){minutes+=(+d[i].min||0);if(minutes>=60){return {at:d[i].t,ev:filter('ritual.day').map(function(e){return e.id;})};}}
+ }
+ if(cut!==null&&rows.length>=cut)return {at:rows[cut-1].at,
+  ev:rows.slice(0,cut).map(function(e){return e.id;})};
+ return {at:null,ev:['state:'+m.k]};
+}
+function markTest(p,now){var c=pgContext(p,now),out=[];
+ PG_MARKS.forEach(function(m){if(!m.retired&&pgMarkTrue(m,c)){
+  var proof=pgProof(m,c);out.push({k:m.k,ev:proof.ev,at:proof.at});}});
+ var first=Object.create(null);c.events.forEach(function(e){
+  var k=e.type==='fetter.activation.confirmed'?'entity:fetter:'+e.ref:e.type==='entity.hit.confirmed'?e.ref:null;
+  if(!k||first[k])return;first[k]=true;if(pgMarkDef(k))out.push({k:k,ev:[e.id],at:e.at});});
+ return out;}
+function pointsRead(p){var cr=((p&&p.progress&&p.progress.credits)||[]),by={};
+ var n=0;cr.forEach(function(x){n+=x.n;var t=pgType(x.id);by[t]=(by[t]||0)+x.n;});
+ return {n:n,credits:cr.length,byType:by};}
+function pgType(id){if(/^rd:/.test(id))return 'ritual.day';
+ if(/^sd:/.test(id))return 'story.day';if(/^ad:/.test(id))return 'address.first';return null;}
+function progressSettle(p,now){
+ var old=(p&&p.progress)||progressBlank(),have={},got={},add={credits:[],marks:[],seen:[]};
+ (old.credits||[]).forEach(function(x){have[x.id]=1;});
+ progressEvents(p,now).forEach(function(e){var n=PG_RATES[PG_RULE][e.type];
+  if(n&&!have[e.id]){add.credits.push({id:e.id,n:n,r:PG_RULE,at:e.at});have[e.id]=1;}});
+ (old.marks||[]).forEach(function(x){got[x.k]=1;});
+ markTest(p,now).forEach(function(x){if(!got[x.k]){
+  var def=pgMarkDef(x.k);
+  if(def){
+   /* A fresh state mark has a real grant moment. Older unbagged profiles
+      cannot reconstruct when the state first crossed, so backfill stays undated. */
+   var at=x.at; // A state-only crossing date is not recoverable from this record.
+   add.marks.push({k:x.k,at:at,v:def.v,ev:x.ev});}
+  got[x.k]=1;}});
+ return add;
+}
+function pgValidId(id){if(typeof id!=='string')return false;
+ var m=/^(rd|sd):(-?\d+)$/.exec(id);
+ if(m)return /^(?:0|[1-9][0-9]*|-[1-9][0-9]*)$/.test(m[2]);
+ m=/^ad:(\d+)$/.exec(id);return !!m&&(pgAddress(+m[1])&&String(+m[1])===m[1]);}
+function progressValidate(errs,o,path){
+ path=path||'progress';
+ if(o===undefined||o===null)return progressBlank();
+ var blank=progressBlank();
+ if(!o||typeof o!=='object'||Array.isArray(o)){errs.push(path+' is not an object');return blank;}
+ Object.keys(o).forEach(function(k){if(['points','balance','total','level','userId','user_id'].indexOf(k)>=0)
+  errs.push(path+'.'+k+' is not held by this product');
+  else if(['v','credits','marks','seen'].indexOf(k)<0)errs.push(path+' may not carry '+k);});
+ if(!Number.isInteger(o.v)||o.v<1||o.v>PG_SCHEMA_V)errs.push(path+'.v is not a supported version');
+ function list(k,cap){if(!Array.isArray(o[k])){errs.push(path+'.'+k+' is not a list');return [];}
+  if(o[k].length>cap)errs.push(path+'.'+k+' holds '+o[k].length+' entries, cap '+cap);return o[k];}
+ var cs=Object.create(null),ms=Object.create(null),ss=Object.create(null);
+ list('credits',PG_CAP.credits).forEach(function(x,i){
+  var at=path+'.credits['+i+']';
+  if(!x||typeof x!=='object'||Array.isArray(x)){errs.push(at+' is not an object');return;}
+  Object.keys(x).forEach(function(k){if(['id','n','r','at'].indexOf(k)<0)errs.push(at+' may not carry '+k);});
+  if(!pgValidId(x.id))errs.push(at+'.id is not a credited event id');
+  if(cs[x.id])errs.push(at+'.id is repeated: '+x.id);cs[x.id]=1;
+  if(!Number.isInteger(x.r)||x.r<1)errs.push(at+'.r is not a rule version');
+  if(!Number.isInteger(x.n)||x.n<0||x.n>100000)errs.push(at+'.n is not a point amount');
+  var type=pgType(x.id),rate=PG_RATES[x.r]&&PG_RATES[x.r][type];
+  if(PG_RATES[x.r]&&x.n!==rate)errs.push(at+'.n does not match the published rate');
+  if(pgMs(x.at)===null)errs.push(at+'.at is not a date');
+  blank.credits.push({id:x.id,n:x.n,r:x.r,at:x.at});});
+ list('marks',PG_CAP.marks).forEach(function(x,i){
+  var at=path+'.marks['+i+']';
+  if(!x||typeof x!=='object'||Array.isArray(x)){errs.push(at+' is not an object');return;}
+  Object.keys(x).forEach(function(k){if(['k','at','v','ev'].indexOf(k)<0)errs.push(at+' may not carry '+k);});
+  if(!pgMarkDef(x.k))errs.push(at+'.k is not a mark: '+x.k);
+  if(ms[x.k])errs.push(at+'.k is repeated: '+x.k);ms[x.k]=1;
+  if(x.at!==null&&pgMs(x.at)===null)errs.push(at+'.at is not a date');
+  if(!Number.isInteger(x.v)||x.v<1)errs.push(at+'.v is not a rule version');
+  if(!Array.isArray(x.ev)||x.ev.some(function(s){return typeof s!=='string'||s.length>256;}))
+   errs.push(at+'.ev is not a list of evidence ids');
+  blank.marks.push({k:x.k,at:x.at,v:x.v,ev:x.ev});});
+ list('seen',PG_CAP.seen).forEach(function(x,i){
+  var at=path+'.seen['+i+']';
+  if(!x||typeof x!=='object'||Array.isArray(x)){errs.push(at+' is not an object');return;}
+  Object.keys(x).forEach(function(k){if(['k','at'].indexOf(k)<0)errs.push(at+' may not carry '+k);});
+  if(PG_INTROS.indexOf(x.k)<0)errs.push(at+'.k is not an introduction');
+  if(ss[x.k])errs.push(at+'.k is repeated: '+x.k);ss[x.k]=1;
+  if(pgMs(x.at)===null)errs.push(at+'.at is not a date');
+  blank.seen.push({k:x.k,at:x.at});});
+ return blank;
+}
+function progressApply(p,add){
+ var old=(p&&p.progress)||progressBlank(),a=add||{},errs=[];
+ Object.keys(a).forEach(function(k){if(['credits','marks','seen'].indexOf(k)<0)
+  errs.push('progress addition may not carry '+k);});
+ ['credits','marks','seen'].forEach(function(k){if(a[k]!==undefined&&!Array.isArray(a[k]))errs.push('progress addition '+k+' is not a list');});
+ var checked=progressValidate(errs,old,'progress');
+ if(errs.length)return {ok:false,errs:errs};
+ var fresh=progressBlank();
+ fresh.credits=checked.credits.concat(a.credits||[]);
+ fresh.marks=checked.marks.concat(a.marks||[]);
+ fresh.seen=checked.seen.concat(a.seen||[]);
+ var v=progressValidate(errs,fresh,'progress');
+ return errs.length?{ok:false,errs:errs}:{ok:true,progress:v};
+}
+function progressIntroReady(p,flags){
+ flags=flags||{};if(!p||flags.care||flags.sample)return [];
+ var have={};(((p&&p.progress&&p.progress.seen)||[])).forEach(function(x){have[x.k]=1;});
+ var res=[];
+ [['i.saboteur','saboteur'],['i.complex','complex'],['i.hyper','hyper'],['i.super','supercomplex']]
+  .forEach(function(x){if(!have[x[0]]&&flags.allowed&&flags.allowed[x[1]]
+    &&flags.present&&flags.present[x[1]])res.push(x[0]);});
+ if(!have['i.graph']&&flags.graphReady===true)res.push('i.graph');
+ return res;
+}
+function progressShowIntro(p,k,now,flags){
+ if(!Number.isFinite(pgNow(now)))return {ok:false,errs:['introduction requires a valid moment']};
+ if(progressIntroReady(p,flags).indexOf(k)<0)return {ok:false,errs:['introduction not eligible or already shown']};
+ return progressApply(p,{credits:[],marks:[],seen:[{k:k,at:new Date(pgNow(now)).toISOString()}]});
+}
+function progressRead(p,now){
+ var saved=(p&&p.progress)||progressBlank(),got={};saved.marks.forEach(function(x){got[x.k]=1;});
+ var ctx=pgContext(p,now),trueNow=markTest(p,now),left=[],by={},defs={};
+ PG_MARKS.forEach(function(m){defs[m.k]=m;if(!got[m.k]&&!m.retired&&m.to)left.push(m);});
+ saved.marks.forEach(function(x){var def=pgMarkDef(x.k);if(def){defs[x.k]=def;by[def.q]=(by[def.q]||0)+1;}});
+ var next=null,best=-1;
+ left.forEach(function(m){var n=by[m.q]||0;if(n>best){best=n;next=m;}});
+ var odd=saved.credits.filter(function(c){return c.r>=PG_RATES.length||
+  pgMs(c.at)>pgNow(now)+86400000;});
+ return {points:pointsRead(p),marks:saved.marks.map(function(x){return {receipt:x,def:defs[x.k]||null};}),
+  trueNow:trueNow,next:next,streak:ctx.streak,ledger:ctx.ledger,turn:ctx.turn,odd:odd};
+}
+function progressWhy(p,id,now){
+ var b=(p&&p.progress)||progressBlank(),
+  cr=b.credits.filter(function(x){return x.id===id;})[0],
+  mk=b.marks.filter(function(x){return x.k===id;})[0];
+ if(!cr&&!mk)return {kind:null,rows:[]};
+ var events=progressEvents(p,now),have={};
+ events.forEach(function(x){have[x.id]=x;});
+ markTest(p,now).forEach(function(x){if(x.ev.indexOf('state:'+x.k)>=0)have['state:'+x.k]={at:null};});
+ var ids=cr?[cr.id]:(mk.ev||[]);
+ return {kind:cr?'credit':'mark',rows:ids.map(function(k){
+  var hit=have[k],legacy=/^rg:\d+:(.+)$/.exec(k);
+  if(!hit&&legacy&&pgMs(legacy[1])!==null)hit=have['rg:'+new Date(pgMs(legacy[1])).toISOString()];
+  return {id:k,status:hit?'present':'removed',at:hit?hit.at:null};}),
+  receipt:cr||mk};
+}
+
+/* Bounded evidence projection. A page is a read, not a payment or a
+   coherence graph. Current evidence is indexed once for the entire page. */
+function progressCreditPage(p,now,offset,limit){
+ var cr=((p&&p.progress&&p.progress.credits)||[]).slice().sort(function(a,b){
+  return pgMs(b.at)-pgMs(a.at)||(a.id<b.id?-1:a.id>b.id?1:0);});
+ var have=Object.create(null);progressEvents(p,now).forEach(function(x){have[x.id]=1;});
+ offset=Number.isInteger(offset)?Math.max(0,offset):0;
+ limit=Number.isInteger(limit)?Math.min(50,Math.max(1,limit)):20;
+ offset=Math.min(offset,Math.max(0,Math.floor((cr.length-1)/limit)*limit));
+ return {total:cr.length,offset:offset,limit:limit,rows:cr.slice(offset,offset+limit).map(function(x){
+  return {id:x.id,n:x.n,at:x.at,type:pgType(x.id),status:have[x.id]?'present':'removed',
+   ahead:pgMs(x.at)>pgNow(now)+86400000,rule:x.r};})};
+}
+
+function progressExample(i,now){
+ var p={rituals:[],story:{entries:[]},meter:{unique:[],firsts:[]},history:[],
+  axes:{},intake:{},purpose:{},progress:progressBlank()},cadence=[1,2,3,4,7][((i%5)+5)%5];
+ var ms=pgNow(now),base=new Date(ms);
+ for(var d=30;d>=0;d-=cadence){
+  var t=new Date(base.getTime()-d*86400000).toISOString();
+  p.rituals.push({t:t,done:t,min:10,steps:[]});
+  p.story.entries.push({t:t,imprints:1,text:'Example'});}
+ var applied=progressApply(p,progressSettle(p,now));if(applied.ok)p.progress=applied.progress;
+ return progressRead(p,now);
+}
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
+ PG_SCHEMA_V:PG_SCHEMA_V,PG_RULE:PG_RULE,PG_CAP:PG_CAP,PG_RATES:PG_RATES,
+ PG_EVENTS:PG_EVENTS,PG_INTROS:PG_INTROS,PG_MARKS:PG_MARKS,
+ progressBlank:progressBlank,progressEvents:progressEvents,pointsRead:pointsRead,
+ markTest:markTest,turnRead:turnRead,progressSettle:progressSettle,
+ progressApply:progressApply,progressValidate:progressValidate,
+ progressRead:progressRead,progressWhy:progressWhy,progressCreditPage:progressCreditPage,progressIntroReady:progressIntroReady,
+ progressShowIntro:progressShowIntro,progressExample:progressExample,
+ pgEntityCatalogue:pgEntityCatalogue,pgEntityCandidate:pgEntityCandidate,pgFetterEvents:pgFetterEvents,pgHitEvents:pgHitEvents,pgNamedStructureCoverage:pgNamedStructureCoverage,pgNamedStructureCandidates:pgNamedStructureCandidates,pgNamedHitDef:pgNamedHitDef,pgNamedReleaseCandidates:pgNamedReleaseCandidates});
+
+try{window.__at&&window.__at('engine/progress.js');}catch(e){}
 /* ============================================================
    THE CHARACTER FIELD. What the Character page reads off the engine, and
    the arithmetic that turns it into a shape, kept here so it can be tested
@@ -52936,6 +53411,125 @@ addEventListener('click',function(e){
  if(k==='avatar'){runAvatarDrill();return;}});
 
 try{window.__at&&window.__at('ui/component.js');}catch(e){}
+/* One host projection for Compass, Ritual, Accountability and mark sounds.
+   No writes on render. Worked examples never read the personal receipt bag. */
+function progressHostCare(){
+ if(typeof CRISIS!=='undefined'&&CRISIS.open)return true;
+ try{if(typeof stSafe==='function')return !!stSafe();
+  if(typeof ST_TEXT!=='undefined'&&ST_TEXT&&typeof srcSafe==='function'&&srcSafe(ST_TEXT))return true;}catch(e){return true;}
+ return false;
+}
+function progressHostHidden(){return progressHostCare()||(typeof OB!=='undefined'&&OB.open);}
+function progressHostCanSee(k){
+ try{
+  if(progressHostCare()||!CURP||showOnly(CURP)||(typeof S!=='undefined'&&S.who>0))return false;
+  return typeof lockSees==='function'&&lockSees(k);
+ }catch(e){return false;}
+}
+function progressHostRead(now){
+ var p=typeof CURP!=='undefined'?CURP:null, sample=!!(p&&typeof showOnly==='function'&&showOnly(p));
+ if(typeof S!=='undefined'&&S.who>0)sample=true;
+ var read=sample?progressExample(typeof S!=='undefined'?S.who:0,now):progressRead(p,now),care=progressHostHidden();
+ return {sample:sample,care:care,now:now,record:sample?null:p,streak:read.streak,ledger:read.ledger,
+  points:care?null:read.points,next:care?null:read.next,
+  earned:care?[]:read.marks.filter(function(x){return !!x.def&&(!x.def.tier||progressHostCanSee(x.def.tier));}).map(function(x){
+   return Object.assign({},x.def,{receipt:x.receipt});})};
+}
+function progressHostMarkName(m){return m.nm+(m.provenance==='I'?' (working model)':'');}
+function progressHostEarnedDate(m){return m&&m.receipt&&m.receipt.at?'Earned '+String(m.receipt.at).slice(0,10)+'.':'Earned before marks were dated.';}
+function progressHostEvidence(L,m){
+ if(!L||L.care||L.sample||!L.record||!m.receipt)return '';
+ return '<details class="ld-proof" data-progress="1" data-pg-mark="'+esc(m.k)+'" data-pg-owner="'+esc(L.record.id)+'"><summary>What earned it</summary><div data-pg-proof></div></details>';
+}
+function progressHostProofText(p,k,now){
+ var proof=progressWhy(p,k,now);
+ return proof.rows.length?proof.rows.map(function(x){return x.status==='removed'?'Evidence no longer current':x.at?'Evidence recorded '+String(x.at).slice(0,10):'Evidence present';}).join('. '):'Earlier record, no specific evidence reference.';
+}
+if(typeof document!=='undefined')document.addEventListener('toggle',function(e){
+ var d=e.target;if(!d||!d.matches||!d.matches('details[data-pg-mark]'))return;
+ var body=d.querySelector('[data-pg-proof]');if(!body)return;
+ body.textContent='';
+ if(!d.open)return;
+ var p=typeof CURP!=='undefined'?CURP:null,k=d.getAttribute('data-pg-mark');
+ if(!p||p.id!==d.getAttribute('data-pg-owner')||progressHostHidden()||showOnly(p)){d.open=false;return;}
+ var def=pgMarkDef(k);if(!def||(def.tier&&!progressHostCanSee(def.tier))){d.open=false;return;}
+ body.textContent=progressHostProofText(p,k,Date.now());
+},true);
+
+/* Introductions explain newly available tools, not the person's identity.
+   At most one inline card. The receipt means explicitly acknowledged. */
+var PG_INTRO_COPY={
+ 'i.saboteur':['Saboteurs','Explore how several patterns can work together. A reading is a possibility, not a label for you.'],
+ 'i.complex':['Complexes','Explore how saboteurs can combine. You can review the connections before deciding what to work on.'],
+ 'i.hyper':['Hyper complexes','Explore how complexes can form a larger pattern. The reading is not a diagnosis.'],
+ 'i.super':['Super complexes','Explore how hyper complexes can combine. You decide what, if anything, fits your experience.'],
+ 'i.graph':['Coherence over time','You now have readings to compare. This graph is separate from the points you earn for actions.']
+};
+function progressHostIntroFlags(p,now){
+ var f={care:progressHostHidden(),sample:!p||typeof showOnly!=='function'||showOnly(p)||(typeof S!=='undefined'&&S.who>0),allowed:{},present:{},graphReady:false};
+ if(f.care||f.sample||p!==CURP)return f;
+ try{
+  var r=compute();
+  [['saboteur','sab','sabs'],['complex','cx','cxs'],['hyper','hy','hys'],['supercomplex','sup','sups']].forEach(function(row){
+   f.allowed[row[0]]=progressHostCanSee(row[1]);
+   f.present[row[0]]=f.allowed[row[0]]&&Array.isArray(r[row[2]])&&r[row[2]].length>0;
+  });
+  f.graphReady=SPANS.some(function(sp){var sr=seriesRead(p,sp.k,now);return sr.state==='line'&&new Set(sr.pts.map(function(x){return x.ms;})).size>=2;});
+ }catch(e){f.allowed={};f.present={};f.graphReady=false;}
+ return f;
+}
+function progressHostIntroHtml(now){
+ var p=typeof CURP!=='undefined'?CURP:null;
+ var k=progressIntroReady(p,progressHostIntroFlags(p,now))[0], copy=PG_INTRO_COPY[k];
+ if(!copy)return '';
+ return '<div class="ld-intro" data-progress="1"><div class="pm-eye">'+esc(copy[0])+'</div><p class="ld-p">'+esc(copy[1])+'</p><button type="button" class="btn" data-pg-intro="'+esc(k)+'" data-pg-record="'+esc(p.id)+'">Got it</button><span role="status" data-pg-status></span></div>';
+}
+function progressHostAck(k,recordId,now){
+ var p=typeof CURP!=='undefined'?CURP:null;
+ if(!p||p.id!==recordId||typeof PROFILES==='undefined'||PROFILES.indexOf(p)<0)return {ok:false,why:'record_changed'};
+ var result=progressShowIntro(p,k,now,progressHostIntroFlags(p,now));
+ if(!result.ok)return {ok:false,why:'not_available'};
+ var prior=p.progress;p.progress=result.progress;
+ try{if(pPersist())return {ok:true};}catch(e){}
+ if(prior===undefined)delete p.progress;else p.progress=prior;
+ return {ok:false,why:'not_saved'};
+}
+if(typeof document!=='undefined')document.addEventListener('click',function(e){
+ var b=e.target&&e.target.closest&&e.target.closest('[data-pg-intro]');if(!b)return;
+ var result=progressHostAck(b.getAttribute('data-pg-intro'),b.getAttribute('data-pg-record'),Date.now());
+ var panel=b.closest('.ld-intro');if(!panel)return;
+ if(result.ok||result.why!=='not_saved')panel.remove();
+ else {var msg=panel.querySelector('[data-pg-status]');if(msg)msg.textContent=' Not saved. Try again.';}
+});
+
+function progressHostCreditRows(p,now,offset){
+ var page=progressCreditPage(p,now,offset,20);
+ var names={'ritual.day':'A ritual marked done','story.day':'A story found a place','address.first':'An address first opened'};
+ var rows=page.rows.map(function(x){
+  return '<li><b>'+x.n+' points.</b> '+esc(names[x.type]||'Recorded action')+' on '+esc(String(x.at).slice(0,10))+'.'
+   +(x.ahead?' Date ahead of this device.':'')+(x.status==='removed'?' Evidence no longer current.':'')+'</li>';
+ }).join('');
+ return (rows?'<ul class="ld-credit-list">'+rows+'</ul>':'<p class="ld-p">No credits yet.</p>')
+  +(page.total>page.limit?'<div class="ld-credit-nav">'
+   +(page.offset>0?'<button type="button" class="btn" data-pg-offset="'+(page.offset-page.limit)+'">Previous</button>':'')
+   +'<span>'+String(page.offset+1)+' to '+Math.min(page.offset+page.limit,page.total)+' of '+page.total+'</span>'
+   +(page.offset+page.limit<page.total?'<button type="button" class="btn" data-pg-offset="'+(page.offset+page.limit)+'">More</button>':'')+'</div>':'');
+}
+function progressHostPointsHtml(L){
+ if(!L||L.care||!L.points)return '';
+ var meaning='Points count days practised, days a story found a place, and first openings of addresses. They never go down.';
+ if(L.sample||!L.record)return '<div class="ld-r" data-progress="1"><span title="'+esc(meaning)+'">Points</span><b>'+L.points.n+'</b></div>';
+ return '<details class="ld-points" data-progress="1" data-pg-owner="'+esc(L.record.id)+'"><summary class="ld-r"><span title="'+esc(meaning)+'">Points</span><b>'+L.points.n+'</b></summary>'
+  +'<p class="ld-p">'+esc(meaning)+'</p><div data-pg-credits>'+progressHostCreditRows(L.record,L.now,0)+'</div></details>';
+}
+if(typeof document!=='undefined')document.addEventListener('click',function(e){
+ var b=e.target&&e.target.closest&&e.target.closest('[data-pg-offset]');if(!b)return;
+ var root=b.closest('.ld-points'),p=typeof CURP!=='undefined'?CURP:null;
+ if(!root||!p||progressHostHidden()||showOnly(p)||p.id!==root.getAttribute('data-pg-owner'))return;
+ var body=root.querySelector('[data-pg-credits]');if(body)body.innerHTML=progressHostCreditRows(p,Date.now(),Number(b.getAttribute('data-pg-offset')));
+});
+
+try{window.__at&&window.__at('ui/progressui.js');}catch(e){}
 /* ============================================================
    THE SEAT TONE, THE FOUR MARKS, THE FITTINGS, THE ATMOSPHERE AND
    THE VOICE. The only file in the product that touches AudioContext
@@ -53621,8 +54215,9 @@ function sfxCtx(){
    redone is not new. */
 var SFX_HEARD={id:null, keys:{}};
 function sfxMarksNow(){
- try{ if(typeof ladderRead!=='function'||!CURP)return [];
-  return ladderRead(CURP,Date.now()).earned.map(function(m){return m.k;}); }catch(e){ return []; }}
+ try{ if(typeof progressHostRead!=='function'||!CURP)return [];
+  if((typeof showOnly==='function'&&showOnly(CURP))||(typeof S!=='undefined'&&S.who>0))return [];
+  return ((CURP.progress&&CURP.progress.marks)||[]).map(function(m){return m.k;}); }catch(e){ return []; }}
 function sfxMarksTake(){
  if(typeof CURP==='undefined'||!CURP)return;
  if(SFX_HEARD.id!==CURP.id)SFX_HEARD={id:CURP.id, keys:{}};
@@ -53632,7 +54227,7 @@ function sfxMarkNew(){
  if(typeof CURP==='undefined'||!CURP||SFX_HEARD.id!==CURP.id){ sfxMarksTake(); return false; }
  var fresh=sfxMarksNow().filter(function(k){return !SFX_HEARD.keys[k];});
  fresh.forEach(function(k){SFX_HEARD.keys[k]=1;});
- return fresh.length>0;}
+ return fresh.some(function(k){var d=pgMarkDef(k);return d&&(!d.tier||progressHostCanSee(d.tier));});}
 /* THE PRESS LISTENER. Capture phase, so it runs before the press's own
    handler. It records that a press happened, and only when the switch is on
    does it do anything more: wakes the context inside the press, which is the
@@ -53679,6 +54274,7 @@ function sfx(name,room){
  if(!x){
   if(!SFX_TOLD[name]){ SFX_TOLD[name]=1; try{ console.warn('sfx: there is no sound named '+name); }catch(e){} }
   return false;}
+ if(x.earn&&typeof progressHostHidden==='function'&&progressHostHidden()){sfxMarksTake();return false;}
  if(sfxWhy(room))return false;
  if(x.earn&&sfxMarkNew())x=SFX_BY.mark;
  var now=Date.now();
@@ -86253,9 +86849,10 @@ function relSecond(){
    row so the press can name the pattern by the same id the log uses.
    ============================================================ */
 function relHits(r){
- var ids={}, H={sab:[],cx:[],hy:[]};
+ var ids={}, H={sab:[],cx:[],hy:[],sup:[],ncx:[],nhy:[]};
  (RUN.queue||[]).forEach(function(n){ids[n.i]=1;});
- [['sab','sabs'],['cx','cxs'],['hy','hys']].forEach(function(t){
+ [['sab','sabs'],['cx','cxs'],['hy','hys'],['sup','sups']].forEach(function(t){
+  if(!progressHostCanSee(t[0]))return;
   var seen={};
   ((r&&r[t[1]])||[]).forEach(function(o){
    if(!o||o.over||seen[o.nm])return;
@@ -86265,6 +86862,8 @@ function relHits(r){
   /* the ones this run reached furthest into first, and on a tie the larger
      share of its own addresses */
   H[t[0]].sort(function(a,b){return b.reach-a.reach||b.reach/b.of-a.reach/a.of;});});
+ var room=Math.max(0,RELHIT_PATS_MAX-H.sab.length-H.cx.length-H.hy.length-H.sup.length);
+ pgNamedReleaseCandidates(r,Object.keys(ids).map(Number)).filter(function(x){return progressHostCanSee(relHitTier(x.fam));}).slice(0,room).forEach(function(x){H[x.fam].push(x);});
  return H;}
 /* THE THREE PRESSES, and only on a run whose execution is on the record.
    relHitSession answers null for a release the store refused, because the
@@ -86274,9 +86873,12 @@ function relHits(r){
    card reopened shows what the record holds and never what the card last
    thought. */
 var RELHIT_SAY={hold:'Hold', hit:'Hit', reject:'Not a hit'};
+function relHitTier(fam){return fam==='ncx'?'cx':fam==='nhy'?'hy':fam;}
+function relHitVisible(pat){return typeof pat==='string'&&progressHostCanSee(relHitTier(pat.split(':')[0]));}
 function relHitLive(){
- if(!RUN.saved||!RUN.id||!CURP||typeof relHitSession!=='function')return null;
- return relHitSession(CURP,RUN.id);}
+ if(!RUN.saved||!RUN.id||!CURP||typeof relHitSession!=='function'||progressHostCare())return null;
+ var s=relHitSession(CURP,RUN.id);if(!s)return null;
+ return Object.assign({},s,{items:s.items.filter(function(x){return relHitVisible(x.id);})});}
 function relHitSeg(id,nm,state){
  return '<span class="seg" role="group" aria-label="'+esc(nm)+', did it land">'
   +['hit','hold','reject'].map(function(c){
@@ -86284,16 +86886,17 @@ function relHitSeg(id,nm,state){
     +(RELHIT_CMDS[c]===state)+'">'+RELHIT_SAY[c]+'</button>';}).join('')+'</span>';}
 /* the record's count, the one relHitCount reads off the log, never this card's */
 function relHitSay(){
- var c=(CURP&&typeof relHitCount==='function')?relHitCount(CURP):{hits:0,patterns:0};
+ var raw=(CURP&&typeof relHitCount==='function')?relHitCount(CURP):{by:{}}, c={hits:0,patterns:0};
+ Object.keys(raw.by||{}).forEach(function(k){if(relHitVisible(k)){c.hits+=raw.by[k];c.patterns++;}});
  if(!c.hits)return 'No hits marked on your record yet.';
  return c.hits+(c.hits===1?' hit':' hits')+' marked on your record, on '
   +c.patterns+(c.patterns===1?' pattern.':' patterns.');}
 function relHitRows(H){
  if(!H)return '';
- var NM={sab:'Saboteurs',cx:'Complexes',hy:'Hyper complexes'};
- var ks=['sab','cx','hy'].filter(function(k){return H[k].length;});
+ var NM={sab:'Saboteurs',cx:'Complexes',hy:'Hyper complexes',sup:'Super complexes',ncx:'Review named complexes',nhy:'Review named hyper complexes'};
+ var ks=['sab','cx','hy','sup','ncx','nhy'].filter(function(k){return H[k]&&H[k].length&&progressHostCanSee(relHitTier(k));});
  if(!ks.length)return '<div class="pm-eye">In this run</div>'
-  +'<div class="rel-sub">No saboteur, complex or hyper complex was running through these addresses.</div>';
+  +'<div class="rel-sub">No visible pattern of these kinds was running through these addresses.</div>';
  var ses=relHitLive(), st={};
  if(ses)ses.items.forEach(function(x){st[x.id]=x.state;});
  return '<div class="pm-eye">In this run</div>'
@@ -86301,7 +86904,8 @@ function relHitRows(H){
    +'Hold keeps it for another pass. Not a hit sets it aside, and your record still keeps it. Only a hit you mark is counted.</div>'
    +'<div class="rel-sub" id="relhitn" aria-live="polite">'+relHitSay()+'</div>'+relHvHtml():'')
   +ks.map(function(k){
-  return '<div class="rel-ct" style="text-align:left;margin-top:12px">'+NM[k]+'</div>'
+  var named=k==='ncx'||k==='nhy';
+  return (named?'<details class="ld-points"><summary class="rel-ct">'+NM[k]+'</summary><p class="rel-sub">These are optional named compositions of the patterns reached. Review only what fits; a candidate is not a finding.</p>':'<div class="rel-ct" style="text-align:left;margin-top:12px">'+NM[k]+'</div>')
    /* no scroll of its own: three lists each scrolling inside a card that
       scrolls is three places for a thumb to catch */
    /* REVERTED, 19 November: the no-fractions pass (aea8a294, 18 November,
@@ -86323,11 +86927,11 @@ function relHitRows(H){
      +(on&&REL_HV.on&&REL_HV.pat===id?' rel-hv-on':'')+'"'
      +(on?' data-relrow="'+esc(id)+'"':'')+'>'
      +crBadge(x.b,x.reach/Math.max(1,x.of)*100,{size:'sm',raw:String(x.reach),
-       color:x.b?seatCol(x.b):'var(--accent)',glyph:'<path d="'+CHAINGLYPH[k]+'"/>',
+       color:x.b?seatCol(x.b):'var(--accent)',glyph:'<path d="'+CHAINGLYPH[relHitTier(k)]+'"/>',
        title:x.nm+', '+reached+' in this run'})
-     +'<span>'+esc(x.nm)+'</span><em>'+reached+'</em>'
+     +'<span>'+esc(x.nm)+(named&&x.provenance!=='R'?' (working model)':'')+'</span><em>'+reached+'</em>'
      +(on?relHitSeg(id,x.nm,st[id]):'')+'</div>';}).join('')
-   +'</div>';}).join('');}
+   +'</div>'+(named?'</details>':'');}).join('');}
 /* HOW MUCH OF THE PLAN WAS TRULY SAID, as a count of plan entries from the
    front. An entry counts once one of its passes has been said, which is the
    same rule relCounts reads, and never while a pass is still being spoken. A
@@ -86476,7 +87080,7 @@ function relHitEv(){
 function relHitPress(pat,cmd,ev){
  if(typeof relHitDecide!=='function')return false;
  var r=relHitLand(function(){
-  return relHitDecide(CURP,{ev:ev||relHitEv(),sid:RUN.id,pat:pat,cmd:cmd,mode:'control',raw:cmd,conf:null});});
+  return relHitDecide(CURP,{ev:ev||relHitEv(),sid:RUN.id,pat:pat,cmd:cmd,mode:'control',raw:cmd,conf:null});},pat);
  if(!r.ok&&!r.unsaved&&r.why&&typeof status==='function')status('That mark was not kept. '+r.why,'fail');
  return !!r.ok;}
 /* SAVED OR PUT BACK, ONE PATH FOR A PRESS AND A SPOKEN MARK. This body was
@@ -86487,8 +87091,8 @@ function relHitPress(pat,cmd,ev){
    and the next unrelated save persists it. decide is the engine call, run
    against CURP; the answer is the engine's own, plus unsaved when the store
    refused it and the record was put back. */
-function relHitLand(decide){
- if(!CURP||!RUN.saved||!RUN.id)return {ok:false};
+function relHitLand(decide,pat){
+ if(!CURP||!RUN.saved||!RUN.id||!relHitVisible(pat))return {ok:false,why:'This pattern is not available now.'};
  var before=null;
  try{before=CURP.relhit?JSON.stringify(CURP.relhit):null;}catch(e){before=null;}
  var r=decide();
@@ -86554,12 +87158,12 @@ var REL_HV={on:false, seq:0, rec:null, pat:'', t:0, say:''};
 var REL_HV_WAIT=20000;
 var REL_HV_MIC='<rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/>';
 function relHvCan(){
- return typeof stkSayCanHear==='function'&&stkSayCanHear()&&typeof relHitVoice==='function'
+ return !progressHostCare()&&typeof stkSayCanHear==='function'&&stkSayCanHear()&&typeof relHitVoice==='function'
   &&!(typeof showOnly==='function'&&showOnly());}
 /* the first row on the card the person has not judged, or null */
 function relHvNext(){
  var s=relHitLive(); if(!s)return null;
- for(var i=0;i<s.items.length;i++)if(s.items[i].state==='shown')return s.items[i];
+ for(var i=0;i<s.items.length;i++)if(s.items[i].state==='shown'&&!/^n(?:cx|hy):/.test(s.items[i].id))return s.items[i];
  return null;}
 function relHvHtml(){
  if(!relHvCan())return '';
@@ -86627,8 +87231,9 @@ function relHvToggle(){
    moves to the next unjudged row, or closes when none is left. */
 function relHvHeard(text,conf){
  var pat=REL_HV.pat; if(!pat)return;
+ if(!relHitVisible(pat)||/^n(?:cx|hy):/.test(pat)){relHvStop();return;}
  var r=relHitLand(function(){
-  return relHitVoice(CURP,{ev:relHitEv(),sid:RUN.id,pat:pat,heard:text,conf:conf});});
+  return relHitVoice(CURP,{ev:relHitEv(),sid:RUN.id,pat:pat,heard:text,conf:conf});},pat);
  if(r.unsaved){relHvStop('This browser would not save. Your mark is not on your record.'); return;}
  if(!r.ok){REL_HV.say=r.say||('That mark was not kept. '+(r.why||'')); relHvPaint(); return;}
  var x=relHvNext();
@@ -86838,7 +87443,7 @@ function relCoolDown(){
     be judged against a release the record does not hold. */
  RUN.hitx=null;
  if(CURP&&RUN.id&&RUN.queue.length&&typeof relHitExecute==='function'){
-  var _pats=[]; ['sab','cx','hy'].forEach(function(k){
+  var _pats=[]; ['sab','cx','hy','sup','ncx','nhy'].forEach(function(k){
    ((RUN.hits&&RUN.hits[k])||[]).forEach(function(x){_pats.push({fam:k,nm:x.nm});});});
   RUN.hitx=relHitExecute(CURP,RUN.id,_pats);
   if(!RUN.hitx.ok&&typeof status==='function')
@@ -88249,8 +88854,8 @@ function relVaultN(){
  var by={}; ((CURP&&CURP.meter&&CURP.meter.unique)||[]).forEach(function(k){by[String(k).split(':')[0]]=1;});
  return Object.keys(by).length;}
 function relMarksNow(full){
- if(typeof ladderRead!=='function'||typeof CURP==='undefined'||!CURP)return [];
- try{var e=ladderRead(CURP,Date.now()).earned; return full?e:e.map(function(m){return m.k;});}catch(x){return [];}}
+ if(typeof progressHostRead!=='function'||typeof CURP==='undefined'||!CURP)return [];
+ try{var r=progressHostRead(Date.now());if(r.sample||r.care)return [];var e=r.earned;return full?e:e.map(function(m){return m.k;});}catch(x){return [];}}
 
 /* ============================================================
    NO FRAME, THE WHOLE SCREEN, round QM. His words: "I don't want a frame
@@ -90466,7 +91071,7 @@ function ritLayout(P){
    of the record for the Accountability page must not choose a practice. */
 function ritRead(){
  var r=compute(), c=ritFor(r), today=ritToday0(), plans=ritPlans();
- var L=(typeof ladderRead==='function')?ladderRead(CURP,Date.now())
+ var L=(typeof progressHostRead==='function')?progressHostRead(Date.now())
   :{streak:{run:0,best:0},ledger:{minutes:0},earned:[],next:null};
  return {r:r, c:c, today:today, plans:plans,
   act:plans.filter(function(p){return ritActive(p,today);}), L:L};}
@@ -91307,6 +91912,7 @@ var ACCT_IC={
    icons on individual days stay: he named "the marks" as the chip, never
    the cubes' own pins. */
 function acctStreakHtml(st){
+ if(st.L.care)return '';
  var L=st.L, s=L.streak||{}, run=s.run||0, best=s.best||0, kept=s.days||0;
  var miss=acctCubeRead(st).days.filter(function(X){return X.st==='miss';}).length;
  /* A ZERO IS A DASH, COPY.md Value, and the unit rides on the figure (V17) */
@@ -91376,8 +91982,8 @@ var ACCT_COLS=7;
    a miss. */
 function acctCubeRead(st){
  var today=st.today, t0=today-ACCT_LOOP+1, out=[];
- var md=(typeof markDays==='function')?markDays(CURP,Date.now()):{}, pin={};
- (st.L.earned||[]).forEach(function(m){var d=md[m.k]; if(d!=null&&d>=t0&&d<=today)(pin[d]=pin[d]||[]).push(m);});
+ var pin={};
+ (st.L.earned||[]).forEach(function(m){var d=m.receipt&&m.receipt.at?pracDay(m.receipt.at):null; if(d!=null&&d>=t0&&d<=today)(pin[d]=pin[d]||[]).push(m);});
  for(var d=t0;d<=today;d++){
   var X={d:d, done:[], miss:[], plan:[], marks:pin[d]||[]}, seen={};
   ritDaySegs(d,st.plans,today).forEach(function(s){
@@ -98220,7 +98826,7 @@ function coneOpen(inTab){
     it and overwriting that would take away the thing a person was reading. */
  if(inTab&&typeof rdShell==='function')
   rdShell('<div class="cone-read">'+coneRead()+'</div>'
-   +'<div class="cone-rec">'+ladderHtml()+'</div>'+coneGraph());
+   +(progressHostHidden()?'':'<div class="cone-rec">'+ladderHtml()+'</div>')+coneGraph());
  CONE.cv=document.getElementById('conecv');
  CONE.g=CONE.cv?CONE.cv.getContext('2d'):null;
  /* a fresh canvas has none of the needle's background light and may sit on
@@ -98463,8 +99069,10 @@ function coneClose(){
    whole.
    ============================================================ */
 function ladderHtml(){
- var L=ladderRead(CURP,Date.now()), s=L.streak, l=L.ledger;
- var h='<div class="ld"><div class="pm-eye">The record</div>';
+ if(progressHostHidden())return '';
+ var L=progressHostRead(Date.now()), s=L.streak, l=L.ledger;
+ var h='<div class="ld"><div class="pm-eye">'+(L.sample?'Sample record':'The record')+'</div>'
+  +(L.sample?'<p class="ld-p">This is a worked example. None of this sample record is yours.</p>':'');
  /* THE STREAK SAYS WHAT IT IS, AND THREE LINES HERE SAID WHAT IT WAS NOT.
     Measured on f7188cba. A blank record read "Build one ritual and save it,
     and the first day is on", and since 21.J2 a saved ritual is a plan: only
@@ -98527,6 +99135,7 @@ function ladderHtml(){
     sat under "Nothing on the record yet", so the sentence said not read and
     the figures said nought. COPY.md, Value: a dash is the honest glyph for
     nothing yet, and it is not zero. Round J13. */
+ h+=progressHostPointsHtml(L);
  var ldn=function(n,one,many){return n?n+(n===1?one:many):'\u2013';};
  var LG=[['Practised',ldn(l.minutes,' minute',' minutes')]];
  if(l.planned>l.minutes)LG.push(['Planned',
@@ -98539,20 +99148,21 @@ function ladderHtml(){
   [unp('installed','Installed'),ldn(l.clear,' axis',' axes')]]);
  h+='<div class="ld-led">'+LG.map(function(x){
   return '<div class="ld-r"><span>'+x[0]+'</span><b>'+x[1]+'</b></div>';}).join('')+'</div>';
- /* the marks. icon, name, and what it meant. */
+ h+=progressHostIntroHtml(L.now);
+ /* Only saved marks, with evidence from the same personal record. */
  if(L.earned.length){
-  h+='<div class="pm-eye ld-mh">Marks</div><div class="ld-marks">';
+  h+='<div class="pm-eye ld-mh" data-progress="1">Marks</div><div class="ld-marks" data-progress="1">';
   L.earned.forEach(function(m){
-   h+='<div class="ld-m" style="--c:'+seatCol(m.b)+'" title="'+esc(m.d)+'">'
+   h+='<div class="ld-m" style="--c:'+(m.b?seatCol(m.b):'var(--accent)')+'" title="'+esc(m.d)+'">'
     +'<span class="ld-mi"><svg viewBox="0 0 24 24" aria-hidden="true">'
     +'<path d="'+m.ic+'"/></svg></span>'
-    +'<span class="ld-mn">'+esc(m.nm)+'</span>'
-    +'<span class="ld-md">'+esc(m.d)+'</span></div>';});
+    +'<span class="ld-mn">'+esc(progressHostMarkName(m))+'</span>'
+    +'<span class="ld-md">'+esc(m.d)+'</span><span class="ld-md">'+esc(progressHostEarnedDate(m))+'</span>'+progressHostEvidence(L,m)+'</div>';});
   h+='</div>';}
  if(L.next)
   /* what it takes, never what it means once held: the d line is past tense
      and read as a mark already earned (L2, engine/ladder.js) */
-  h+='<p class="ld-next"><b>'+esc(L.next.nm)+'</b> '+esc(L.next.to)+'</p>';
+  h+='<p class="ld-next" data-progress="1"><b>'+esc(L.next.nm)+'</b> '+esc(L.next.to)+'</p>';
  return h+'</div>';}
 
 
@@ -120384,5 +120994,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="008824494"></div>
+<div id="eof" hidden data-len="008864403"></div>
 </body></html>
