@@ -1068,13 +1068,24 @@ console.log('\n=== the Body\'s two panels, a camera each ===');
  /* what moves on its own moves once a frame and not once a panel: a pulse on a
     line advances by its speed times the frame's time, and two panels drawing
     the frame must not advance it twice */
- /* read after the frame clock has moved 0.4 s, not after a fixed wait, so a slow runner reads the same thing */
+ /* Sample every rendered clock step, including the designed direction reversals.
+    Net displacement with one assumed direction gives a false red at a turn.
+    Compare signed wrapped displacement to that frame's speed and direction;
+    absolute residuals cannot cancel across a turn. Keep the 0.4 s window
+    and 8% limit. A stalled pulse or one advanced twice still fails. */
  const pls=await page.evaluate(()=>new Promise(res=>{const s=BM.sabs.find(x=>x.pulses.length);if(!s||REDUCED)return res(null);
-  const u=s.pulses[0],q0=u.q,t0=BM.t,d0=s.dir,w0=performance.now();
-  (function f(){if(BM.t-t0<0.4&&performance.now()-w0<9000)return requestAnimationFrame(f);
-   const dt=BM.t-t0,dq=((u.q-q0)%1+1)%1,sp=(0.07+0.15*Math.sqrt(s.T/10))*d0;
-   res({same:s.dir===d0,ratio:(d0>0?dq:1-dq)/(Math.abs(sp)*dt),dt:dt});})();}));
- ok(pls&&pls.same&&pls.dt>=0.4&&Math.abs(pls.ratio-1)<0.08,'a pulse on a line moves once a frame, not once a panel, '+JSON.stringify(pls));
+  const u=s.pulses[0],t0=BM.t,w0=performance.now(),speed=0.07+0.15*Math.sqrt(s.T/10);
+  let q=u.q,t=t0,err=0,travel=0,n=0,bad=0,turns=0,dir=s.dir;
+  const delta=(a,b)=>((a-b+1.5)%1)-0.5;
+  (function f(){const dt=BM.t-t;
+   if(dt>0){const expected=speed*s.dir*dt;
+    if(s.dir!==dir)turns++;
+    if(dt>0.050001||(s.dir!==1&&s.dir!==-1)||!Number.isFinite(u.q))bad++;
+    err+=Math.abs(delta(u.q,q)-expected);travel+=Math.abs(expected);
+    q=u.q;t=BM.t;dir=s.dir;n++;}
+   if(BM.t-t0<0.4&&performance.now()-w0<9000)return requestAnimationFrame(f);
+   res({dt:BM.t-t0,n,bad,turns,relativeError:travel>0?err/travel:null});})();}));
+ ok(pls&&pls.dt>=0.4&&pls.n>=8&&pls.bad===0&&pls.relativeError!==null&&pls.relativeError<0.08,'a pulse on a line moves once a frame, not once a panel, '+JSON.stringify(pls));
 
  /* ---- 1. zoom one, the other does not move ---- */
  const base=await cams(); const p0b=await pic(0), p1b=await pic(1);
