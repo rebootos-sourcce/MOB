@@ -1078,3 +1078,7 @@ with the reading (gold-white at CQ 100/crown, dark red at CQ 40/root, an
 olive-green cast at CQ 70/heart) and the unread state is untouched, zero
 console errors.
 change: commit 22f3ee32, branch fix/cxdeep-voice-gate-collision, pushed.
+
+
+### 2026-11-30 — Achievement integration continuation (PR #256)
+Full checkout canonical build and all four achievement fixtures passed on ce52d03c (run 46483807045); exact artifact verified. Four generated files committed at dc4ab512 (one-shot run 46484524979), temporary transport workflow removed at 558694d4. Generated engine locally loads 1,228 exports and 200 static definitions; 23 named structures have explicit action coverage, 30 remain held. No merge/deploy; full production/browser gates, owner review of named structures/aliases and real release/onboarding acceptance remain open. See docs/achievements-integration-2026-11-30/EXECUTION_LOG.md.
