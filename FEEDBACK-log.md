@@ -1100,3 +1100,6 @@ Confirmed branch-caused `md is not defined` (copy and source-alpha-flow failures
 
 ### 2026-11-30 — Achievement browser gate green; corrected products committed
 PR #256: run 46490717739 passed 1,156 achievement + 359 journey + 58 browser assertions and 95,200 simulation checks, all zero failures. Desktop/mobile voice and Mask confirmation/correction/reload verified with browser speech test double. All 27 completed report-only jobs green in 46490718605; fast gate had stopped at stale generated products. Exact two-file generated commit e748f7e2 verified, temporary transport removed and measured relvoice floor raised 42 to 58. Full required regression still to run; no ontology or scoring change, no merge/deploy.
+
+### 2026-11-30 — Achievement required gate regression and permanent coverage
+PR #256 fast gate 46498330992: 8406 passed/1 failed, stale relhit mutation anchor after claim whitelist gained progress. Fixed the anchor while preserving the removal mutant; added independent progress-removal mutant. Local exact engine three-case check passed (both intact, relhit omitted only, progress omitted only). Added progress suites to required deploy fast gate. Re-run full CI before coordinated M6 integration with #257. No production writer or generated asset changes.

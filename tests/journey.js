@@ -673,6 +673,8 @@ const MUTANTS=[
   from:"var lines=(+m.lines||0)-w.base.lines;", to:"var lines=(+m.lines||0);"},
  {suite:'made', what:'an answer about another story is taken as this one\'s',
   from:"return !w.t||x.story_t===w.t;", to:"return true;"},
+ {suite:'claim', what:'the claim leaves the durable achievement receipts behind',
+  from:"'summaries','journey','relhit','progress'];", to:"'summaries','journey','relhit'];"},
  {suite:'claim', what:'the claim carries the birth data',
   from:"var JOURNEY_CLAIM_SEND=['soul',", to:"var JOURNEY_CLAIM_SEND=['who','soul',"},
  {suite:'claim', what:'a claim takes a body part it never carries',
