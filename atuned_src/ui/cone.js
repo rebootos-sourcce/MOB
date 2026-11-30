@@ -3482,7 +3482,8 @@ function coneClose(){
 function ladderHtml(){
  if(progressHostHidden())return '';
  var L=progressHostRead(Date.now()), s=L.streak, l=L.ledger;
- var h='<div class="ld"><div class="pm-eye">'+(L.sample?'Sample record':'The record')+'</div>';
+ var h='<div class="ld"><div class="pm-eye">'+(L.sample?'Sample record':'The record')+'</div>'
+  +(L.sample?'<p class="ld-p">This is a worked example. None of this sample record is yours.</p>':'');
  /* THE STREAK SAYS WHAT IT IS, AND THREE LINES HERE SAID WHAT IT WAS NOT.
     Measured on f7188cba. A blank record read "Build one ritual and save it,
     and the first day is on", and since 21.J2 a saved ritual is a plan: only

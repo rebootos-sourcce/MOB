@@ -25,10 +25,22 @@ function progressHostRead(now){
 function progressHostEarnedDate(m){return m&&m.receipt&&m.receipt.at?'Earned '+String(m.receipt.at).slice(0,10)+'.':'Earned before marks were dated.';}
 function progressHostEvidence(L,m){
  if(!L||L.care||L.sample||!L.record||!m.receipt)return '';
- var proof=progressWhy(L.record,m.k,L.now), date=m.receipt.at?String(m.receipt.at).slice(0,10):'Date not recorded';
- var text=proof.rows.length?proof.rows.map(function(x){return x.status==='removed'?'Evidence no longer current':x.at?'Evidence recorded '+String(x.at).slice(0,10):'Evidence present';}).join('. '):'Earlier record, no specific evidence reference.';
- return '<details class="ld-proof" data-progress="1"><summary>What earned it</summary><span>'+esc(date)+'. '+esc(text)+'</span></details>';
+ return '<details class="ld-proof" data-progress="1" data-pg-mark="'+esc(m.k)+'" data-pg-owner="'+esc(L.record.id)+'"><summary>What earned it</summary><div data-pg-proof></div></details>';
 }
+function progressHostProofText(p,k,now){
+ var proof=progressWhy(p,k,now);
+ return proof.rows.length?proof.rows.map(function(x){return x.status==='removed'?'Evidence no longer current':x.at?'Evidence recorded '+String(x.at).slice(0,10):'Evidence present';}).join('. '):'Earlier record, no specific evidence reference.';
+}
+if(typeof document!=='undefined')document.addEventListener('toggle',function(e){
+ var d=e.target;if(!d||!d.matches||!d.matches('details[data-pg-mark]'))return;
+ var body=d.querySelector('[data-pg-proof]');if(!body)return;
+ body.textContent='';
+ if(!d.open)return;
+ var p=typeof CURP!=='undefined'?CURP:null,k=d.getAttribute('data-pg-mark');
+ if(!p||p.id!==d.getAttribute('data-pg-owner')||progressHostHidden()||showOnly(p)){d.open=false;return;}
+ var def=pgMarkDef(k);if(!def||(def.tier&&!progressHostCanSee(def.tier))){d.open=false;return;}
+ body.textContent=progressHostProofText(p,k,Date.now());
+},true);
 
 /* Introductions explain newly available tools, not the person's identity.
    At most one inline card. The receipt means explicitly acknowledged. */

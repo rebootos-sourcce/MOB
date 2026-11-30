@@ -13,7 +13,7 @@ function run(e,ui,release,assert){
  e.bindStore(k=>store.get(k)||null,(k,v)=>{if(fail&&k===e.PKEY){fail=false;store.set(k,'corrupt');throw Error('injected');}store.set(k,v)},k=>store.delete(k));
  const p=e.pNew('Introduction fixture');
  let state={who:0,care:false,postCare:false,onboard:false,allowed:{sab:true,cx:true,hy:true,sup:true},reading:{sabs:[{}],cxs:[{}],hys:[{}],sups:[{}]}};
- const keys=['progressHostIntroFlags','progressHostIntroHtml','progressHostAck','progressHostRead','progressHostCanSee','progressHostHidden','progressHostPointsHtml','relHitVisible','relHitLand'];
+ const keys=['progressHostIntroFlags','progressHostIntroHtml','progressHostAck','progressHostRead','progressHostCanSee','progressHostHidden','progressHostPointsHtml','progressHostEvidence','progressHostProofText','relHitVisible','relHitLand'];
  const rel=release.slice(release.indexOf('function relHitVisible('),release.indexOf('function relHitSeg('))
    +release.slice(release.indexOf('function relHitLand('),release.indexOf('/* every row'));
  const host=Function('e','p','state', 'var CURP=p,PROFILES=[p],S=state,CRISIS={get open(){return state.care;}},OB={get open(){return state.onboard;}},stSafe=()=>state.postCare,RUN={id:"session_1234",saved:true};'
@@ -65,6 +65,9 @@ function run(e,ui,release,assert){
  const proof=receipts.progress.marks.find(m=>m.k==='watched');yes(!!proof,'ten distinct reading mark');
  receipts.history.reverse();yes(e.progressWhy(receipts,'watched',now).rows.every(x=>x.status==='present'),'history reordering preserves proof');
  receipts.history.shift();yes(e.progressWhy(receipts,'watched',now).rows.filter(x=>x.status==='removed').length===1,'history deletion removes one source only');
+ const lazy=host.progressHostEvidence({record:receipts,now:now,care:false,sample:false},{k:'watched',receipt:proof});
+ yes(lazy.includes('data-pg-mark="watched"')&&!lazy.includes('Evidence recorded'),'closed drawer does not compute or render evidence');
+ yes(host.progressHostProofText(receipts,'watched',now).includes('Evidence no longer current'),'opening proof describes removed source');
  const cov=e.pgNamedStructureCoverage();
  yes(cov.length===53,'all named structures represented');
  yes(cov.filter(x=>x.state==='composition_available').length===32,'32 compositions');

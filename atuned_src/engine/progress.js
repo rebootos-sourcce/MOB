@@ -85,7 +85,8 @@ function pgMarkDef(k){
  if(d.family==='hypercomplex'&&typeof HCX_LIB!=='undefined'){var h=HCX_LIB.filter(function(x){return x.nm===d.nm;})[0];seat=h&&h.b;}
  if(d.family==='saboteur'&&typeof SAB_LIB!=='undefined'){var s=SAB_LIB.filter(function(x){return String(x.nm).toLowerCase()===String(d.nm).toLowerCase();})[0];seat=s&&s.b;}
  var name=typeof codeName==='function'?codeName(d.code):null;
- return Object.assign({},d,{nm:name||d.nm,b:seat||null,ic:'M12 3a9 9 0 100 18 9 9 0 100-18 M8 12l3 3 5-6',
+ var glyph={saboteur:'M12 4l8 8-8 8-8-8z M8 12h8',complex:'M8 5l7 7-7 7-7-7z M16 5l7 7-7 7-7-7z',hypercomplex:'M12 3l9 5v8l-9 5-9-5V8z M3 8l9 5 9-5 M12 13v8',supercomplex:'M12 2l10 10-10 10L2 12z M12 7l5 5-5 5-5-5z'};
+ return Object.assign({},d,{nm:name||d.nm,b:seat||null,ic:glyph[d.family]||'M12 4v16 M4 12h16',
   d:'You marked a release as a hit for this pattern.',q:'embody',to:null,retired:false});
 }
 function pgFetterEvents(p,now){
