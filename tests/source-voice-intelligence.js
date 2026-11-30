@@ -140,3 +140,26 @@ assert.equal(family.intelligence.status,'READ');
 assert.ok(family.intelligence.evidence.length>0);
 assert.equal(family.intelligence.safe,undefined);
 console.log('Source voice -> Sniffer -> record graph -> intelligence contract PASS');
+
+/* Super-complex named and rank overlap is one entity, two graph views. */
+for(const both of [false,true]){
+ const p=E.blankProfile('synthetic-super');
+ p.id=both?'voice-super-both':'voice-super-named-only';
+ E.CHILD.forEach(c=>{p.axes[c.nm]={held:['Fear','Anger','Apathy'].includes(c.nm)?7:(both?2:(c.nm==='Shame'?5:0)),opp:0};});
+ p.soul={doms:[both?6:3],arcs:[0,1],roots:[]};
+ const v=E.validateProfile(JSON.parse(JSON.stringify(p)));
+ assert.ok(v.ok);
+ const rd=E.read(v.profile).reading;
+ assert.equal(rd.psychopathy.inSups,both);
+ const g=E.traceFromRecord(v.profile,null,rd);
+ const ns=g.nodes.filter(n=>n.type==='super_complex');
+ assert.ok(ns.every(n=>typeof n.entityCode==='string'));
+ const uniq=new Set(ns.map(n=>n.entityCode));
+ assert.equal(ns.length-uniq.size,both?1:0);
+ const before=JSON.stringify(v.profile);
+ const voice=E.srcVoiceGraph('I felt afraid.',v.profile,{allowProfile:true,reading:rd});
+ assert.equal(voice.graph.structures.find(n=>n.type==='super_complex').count,uniq.size);
+ assert.equal(JSON.stringify(v.profile),before);
+ assert.equal(E.srcVoiceGraph('I felt afraid.',v.profile,{allowProfile:false,reading:rd}).graph.structures.length,0);
+}
+console.log('Super-complex voice overlap contract PASS');

@@ -1,0 +1,16 @@
+# Super-Complex lifecycle and integration contract — 2026-11-30
+Status: implementation boundary and acceptance plan; no new canonical composition or scoring rule.
+## Identity and projection
+Runtime family-pair code is the sole generic entity identity. Resolve names through codeOf/codeOfEntry, never display-order strings. Retain trace graph keys and named views; entityCode supports deduplication in summaries. Named X records are provenance-bearing reference records; never award or confirm a second time for an overlapping composition. A candidate is a derived reading for a particular profile and state, not a stored trait, diagnosis or fact. Do not persist derived graph nodes. Preserve existing sight and care policies; no new clinical-facing labels.
+## Evidence lifecycle
+| Stage | Evidence / authoritative writer | Reader / acceptance |
+|---|---|---|
+| Activation candidate | compute.js reading, gate and constituent lineage | Field, trace, Body Map, Source AI read-only; no achievement |
+| Recognition | Explicit user acknowledgement with scoped identity and evidence reference; higher-order recognition writer not yet approved | Story Bank and accountability; inferred text cannot confirm |
+| Release execution | Existing saved release protocol; deduplicate overlapping somatic addresses | Ritual Builder, history; execution does not establish hit |
+| Release hit | PR #256 authoritative release-hit decision and stable entity code | Read current corrected state through its contract; historical receipt not proof of present hit |
+| Resolution | Owner-approved independent evidence criteria required | Unresolved; no automatic inference from hit or lower charge |
+| Integration | Owner-approved durable behavioral evidence criteria required | Unresolved; no automatic inference from points or elapsed time |
+No independent lifecycle persistence store is authorized. Reuse existing writers and contracts; recognition/resolution/integration need approved evidence semantics before any writer is implemented. CQ/DQ/SQ remain governed by current engine; achievement points never enter transformation or scoring.
+## Integration acceptance
+Source AI: no narrative-only promotion; consent/no-profile/cross-profile/safety and active-record checks. Story Bank: scoped supporting story/address evidence and explicit confirmation only. Avatar, Field, Body Map, Compass: stable IDs across rank flip, respect sight and care, deduplicate summaries but preserve traceable constituents. Trace and Knowledge Base: distinguish canonical reference, inferred candidate and user-confirmed evidence; no orphan or invented compositions. Ritual/Release: overlapping leaves deduped; release save and hit distinct; correction removes current hit but preserves history. Character/Masks: no conflation of fourth rung and mask. Accountability/history: append-only evidence, profile isolation, reload and replay correctness; achievements consume qualifying receipt only. Browser acceptance on desktop/mobile: onboarding, locked and unlocked view, release/save/correct/reload, record switch, safe stop, graph navigation and score parity. No production merge until generated products, unit/integration/regression/browser gates and release contract integration are verified.

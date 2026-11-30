@@ -1078,3 +1078,7 @@ with the reading (gold-white at CQ 100/crown, dark red at CQ 40/root, an
 olive-green cast at CQ 70/heart) and the unread state is untouched, zero
 console errors.
 change: commit 22f3ee32, branch fix/cxdeep-voice-gate-collision, pushed.
+
+
+### 2026-11-30 — Super-Complex systems, second pass
+Targeted reachability 65/66 in the initial direct search; Source AI read-only summary deduplicates named/rank views; executable simulation and lifecycle contract added. See docs/super-complex-2026-11-30/EXECUTION_LOG.md. PR #256 remains untouched; no lifecycle writer or score change.
