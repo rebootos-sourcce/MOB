@@ -562,7 +562,7 @@ function railStack(r){
    render and a listener a row is a leak with a name.
    ============================================================ */
 function insRefresh(){
- var r=computeSeen(); railInsight(r); railStack(r);
+ var r=computeSeen(); railInsight(r); if(typeof railChain==='function')railChain(r); railStack(r);
  if(typeof rbPairs==='function')rbPairs();}
 document.addEventListener('click',function(e){
  var t=e.target; if(!t||!t.closest)return;

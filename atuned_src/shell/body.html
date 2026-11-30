@@ -1507,6 +1507,10 @@
          while there is nothing to read. -->
      <div class="start" id="start"></div>
      <div id="insight"></div>
+     <!-- THE CHAIN, 29 November: one line from the address up to the
+          character, parent above child, written by railChain (ui/inforail.js)
+          off the same graph the trace card reads. -->
+     <div class="ich-w" id="inspath"></div>
      <div class="stack" id="stack"></div>
     </div>
    </div>
@@ -1539,6 +1543,18 @@
    <div class="lsec av-rail open" data-rail="right" data-sec="avbec">
     <button class="lsec-hd" type="button"><span><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19.5V5.5M6 11l6-6 6 6"/></svg>Become</span><i></i></button>
     <div class="lsec-bd"><div id="avbec"></div></div>
+   </div>
+   <!-- THE CLIENT, THE PRACTITIONER'S INFO RAIL, 29 November. His words:
+        "the right practitioner rail will give information on that particular
+        user". On Clients only, where the practitioner's own Insight steps
+        aside, because the person this rail reads there is the client and
+        not the one signed in. Written by pracRail (ui/practitioner.js) from
+        the same summary the page reads and nothing wider: the example's
+        computed snapshot and practice history, or a live client's published
+        summary. Never a story. Above Selection, which stays last. -->
+   <div class="lsec pr-rail open" data-rail="right" data-sec="client">
+    <button class="lsec-hd" type="button"><span><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.4" r="3.6"/><path d="M5.2 19.6c.9-3.6 3.6-5.6 6.8-5.6s5.9 2 6.8 5.6"/></svg>Client</span><i></i></button>
+    <div class="lsec-bd"><div id="prrail"></div></div>
    </div>
    <div class="lsec" data-rail="right" data-sec="sel">
     <button class="lsec-hd" type="button"><span><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.8l12 7.4-5.4 1.4 3.2 6.2-2.6 1.4-3.2-6.2L6 18z"/></svg>Selection</span><i></i></button>

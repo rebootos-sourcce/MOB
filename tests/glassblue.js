@@ -161,9 +161,17 @@ async function readSurfaces(pg) {
   const J = await shot();
   /* the dock is read here, so the line dashboard() raised is raised again on
      arrival: a tab change and the wait would otherwise read it on its way out */
-  await pg.evaluate(() => { setTab(TAB.IMPRINTS); status('Committed. 4 imprints written to the field.', 'ok'); });
+  /* THE RAIL FOLDED FOR THIS ONE PICTURE, 29 November. The info rail stands
+     beside the Imprints page since that day (ui/inforail.js), the two panes
+     narrowed by its 336, and the dock, centred on the window, then sat mostly
+     over the Release button's blue instead of the light panes its fill was
+     measured on: 210,224,234 against 238,242,247, measured. The dock's own
+     fill did not move. Folding the rail for the picture puts the panes back
+     where the dock was calibrated, and the fold is restored straight after. */
+  await pg.evaluate(() => { setTab(TAB.IMPRINTS); railFoldPaint(true); status('Committed. 4 imprints written to the field.', 'ok'); });
   await pg.waitForTimeout(500); await settled(pg);
   const I = await shot();
+  await pg.evaluate(() => railFoldPaint(railShut()));
   await pg.evaluate(() => setTab(TAB.STORY)); await pg.waitForTimeout(400); await settled(pg);
   const read = (X, keep) => pg.evaluate(async ([b64, geo, SURF, keep]) => {
     const img = new Image(); img.src = 'data:image/png;base64,' + b64; await img.decode();
