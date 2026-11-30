@@ -238,13 +238,13 @@ async function lockGate(browser,FILE,ok,booted){
   /* ---- 5 · THE BODY ---- */
   await pg.evaluate(()=>{setTab(TAB.ENERGY);render();}); await pg.waitForTimeout(900);
   const bd=await pg.evaluate(()=>{
-   const o={}; ['addr','masks','pain','flow','sab','cx','hy'].forEach(k=>{
+   const o={}; ['addr','masks','pain','flow','sab','cx','hy','sup'].forEach(k=>{
     const e=document.querySelector('#bmov [data-bmov="'+k+'"]'); if(!e){o[k]=null;return;}
     const r=e.getBoundingClientRect();
     o[k]={lock:e.getAttribute('data-lock'),dis:e.getAttribute('aria-disabled'),mark:!!e.querySelector('.lk-mk'),
      w:r.width,h:r.height,tip:e.getAttribute('data-tip')||''};});
    o.lines=BM.sabs.length; o.hubs=(BM.hubs||[]).length; o.engine=compute().sabs.length; return o;});
-  for(const [k,g] of [['sab','sab'],['cx','cx'],['hy','hy'],['masks','mask']]){
+  for(const [k,g] of [['sab','sab'],['cx','cx'],['hy','hy'],['sup','sup'],['masks','mask']]){
    const e=bd[k];
    ok(e&&e.lock===g&&e.dis==='true'&&e.mark&&e.w>=44&&e.h>=44,tag+'the Body\'s '+k+' overlay is locked and still 44 pixels, '+JSON.stringify(e));
    ok(e&&e.tip.indexOf(G.tierNm[need(g)].toLowerCase())>=0,tag+'and names the tier that opens it, '+need(g));}
@@ -428,7 +428,7 @@ if(require.main===module){
    await p.waitForTimeout(120); }catch(e){}
   try{ await p.waitForFunction(()=>typeof enterOver!=='function'||enterOver(),null,{timeout:4000}); }catch(e){}};
  (async()=>{
-  const browser=await chromium.launch({executablePath:process.env.CHROME||'/opt/pw-browsers/chromium-1194/chrome-linux/chrome'});
+  const browser=await chromium.launch({executablePath:process.env.CHROME||require('playwright').chromium.executablePath()});
 require('./net.js').guardBrowser(browser);
   console.log('\n=== the locks: what a tier cannot see is greyed, padlocked, described and not drawn ===');
   try{ await lockGate(browser,FILE,ok,booted); }

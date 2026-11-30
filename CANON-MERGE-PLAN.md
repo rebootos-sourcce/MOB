@@ -304,3 +304,12 @@ The registry was checked against every one of these. It is silent on D1 to D4, D
 5. The Conscious Domains ported, inert and coded (D14), and `ARCH` enriched by code once he confirms the dictation (D15).
 6. The body quadrants and amplifiers wired, which he asked for "at some point in time", once canon.json's rulings 2 and 5 are answered (D11): the routing into the quadrants is the table canon.json calls a defect, and Justification has no address.
 7. As he rules on the rest, each ruling is one table change, and the codes keep every stored record resolving.
+
+## Phase four, the rest as records. 29 November
+
+The owner ruled that canon.json's content should all be in one location, wired into the graph and the intelligence layer, without competing with the engine's own tables (DECISIONS.md, 29 November). So the parts this file marks mob or held were not merged. They were ported whole, as reference records: `CANON_REC`, `engine/data/canonrec.js`, written by `node tools/canon-records.js emit` and held by `node tools/canon-records.js check` and the engine gate's CN groups (`tests/canonregistry.js`). The record count, the parts and the joins are read off those runs, not typed here.
+
+- Every top level part of canon.json and every register is now either a ported register or a canon record. The decisions above are untouched: a record is canon.json's word, the engine's table is still what a reading is made from, and each disagreement is still his.
+- Each record joins the graph by identity through the codes (`traceCanonJoin`, `engine/canonrec.js`), one `associated_with` edge from the thing it describes. A record that describes nothing the graph holds, a law, a gate pair, a section about the method, says why (`CANON_NOJOIN`).
+- Some rows have no join today, each for a reason already in this file: canon.json's three member complexes, which compute() cannot pair (D4); its archetypes with no code (D5, D6); Religious or Moral and Relational, which MASKS does not hold (D7). As those decisions land, the join reads the codes, so a new alias joins without this table changing.
+- The next merge: copy the new canon.json over the vendored one, build, then `node tools/canon-records.js emit` and paste the table. Every record keeps its code by its key, and a new row takes the next one.

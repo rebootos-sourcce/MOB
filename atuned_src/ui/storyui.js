@@ -1889,9 +1889,9 @@ function stCommit(){
   var asked=srcAsked(SRC_LOG,ST_TEXT.length);
   if(asked.length)ent.asked=asked;
   /* verdicts, what the person answered in the Journal, SK1: a seat key and
-     an answer, read off the ledger the control was drawn from, and never a
-     correction's own words (evKept, engine/evidence.js, says why). Missing
-     when nothing was answered, the way asked is. */
+     an answer, read off the ledger the control was drawn from, and since 29
+     November a correction's own words (evKept, engine/evidence.js, says
+     why). Missing when nothing was answered, the way asked is. */
   if(vkept.length)ent.verdicts=vkept;
   CURP.story.entries.push(ent);
   /* the entry's identity, handed back so a release planned off this entry can
@@ -3381,7 +3381,7 @@ function srcChatCur(turn,heard,q,ask){
  /* an ask's key carries the family question since round SK: the lead's
     count still updates in place, and a new question after a reply is a new
     turn, never the earlier one rewritten under the person's answer */
- else if(turn.move==='ask'){r.key='ask|'+turn.seat+'|'+turn.why+'|'+((SRC_VET&&SRC_VET.cand&&SRC_VET.cand.base)||''); lines=[ask];}
+ else if(turn.move==='ask'){r.key='ask|'+turn.seat+'|'+turn.why+'|'+((SRC_VET&&SRC_VET.cand&&SRC_VET.cand.base)||''); lines=[srcAckIn(ask,turn.seat,keys)];}
  /* AFTER "Cool." IT STILL ANSWERS, AND STILL ASKS NOTHING. Move on was a
     key that never changed, so every turn after it was the same row updated
     in place, and a person who moved on was met with silence for the rest
@@ -3393,6 +3393,7 @@ function srcChatCur(turn,heard,q,ask){
   if(keys.some(function(k){return /^pass/.test(k);})){r.key='pass|'; lines=[];} else {r.key='pass'; lines=['Cool.'];}}
  else if(turn.move==='vent'){
   if(keys.some(function(k){return /^vent/.test(k);})){r.key='vent|'; lines=[];} else {r.key='vent'; lines=[SRC_LISTENING];}}
+ else if(!top&&srcClarifyNow()){var cl=srcClarifyNow(); r.key='clar|'+cl; lines=[cl];}
  else if(turn.reflection){r.key='reflect'; lines=[turn.reflection];}
  else if(SRC_CPRESS&&!SRC_DNONE){r.key='q|'+q; lines=[q]; r.mv='asked';}
  /* LISTENING, IT SAYS BACK THE THREAD, round SK. Two changes, both his
@@ -3423,7 +3424,7 @@ function srcChatCur(turn,heard,q,ask){
   /* the same word said again is said back with how often, and only when
      that count is the ledger's own and the line passes the same checks */
   var more=(w&&(c.words||[]).length===1&&(+c.mentions||0)>1)?'You said '+w+' '+srcTimes(c.mentions)+'.':'';
-  r.key='say|'+c.seat; lines=[line].concat(more&&srcVetSay(more,ctx,c.seat).ok?[more]:[]);}
+  r.key='say|'+c.seat; lines=[srcAckIn(line,c.seat,keys)].concat(more&&srcVetSay(more,ctx,c.seat).ok?[more]:[]);}
  else{r.key='say|'; lines=[];}
  /* WHAT STANDS BEHIND EVERY LIST IS SRC_HEARD AND, FIRST, A WORD OF THE
     PERSON'S OWN WHEN THE ENGINE HOLDS ONE, 18 November: see srcHeardLines.
@@ -3441,6 +3442,30 @@ function srcChatCur(turn,heard,q,ask){
  }
  if(hl.sp&&hl.lines[0]===r.q)r.sp=hl.sp;
  r.w='src'; return r;}
+/* THE FIRST RESPONSE SAYS THE WEIGHT REGISTERED, 29 November, TASKS.md SK13.
+   srcAck (engine/qcheck.js) is the line and says why it reads as it does.
+   This is where it goes: into the first Source AI row of the conversation
+   that is about a seat, a said back line or an ask, straight after the
+   person's own words ("You said “afraid”. You are carrying that. My guess
+   is it sits ..."), or first when the row does not open on them. First is
+   read off the rows the person has already replied under (keys,
+   srcChatKeysBefore), so a repaint of the row being drawn keeps it and the
+   row after a reply does not say it again. */
+function srcAckIn(line,seat,keys){
+ line=String(line||'');
+ if(!line||(keys||[]).some(function(k){return /^(say\|.|ask\|)/.test(k);}))return line;
+ var ack=srcAck({text:srcConvText(), ledger:srcLedgerNow()},seat); if(!ack)return line;
+ var q=line.indexOf('\u201d'), at=/^You said /.test(line)&&q>0?line.indexOf('. ',q):-1;
+ return at>0?line.slice(0,at+1)+' '+ack+line.slice(at+1):ack+' '+line;}
+/* WHOSE FEELING IT IS, ASKED, 29 November, TASKS.md SK2's second half. With
+   no seat of the writer's own in the conversation and a feeling word whose
+   owner the sniffer holds unclear, Source AI asks the family's own
+   clarification line about the person's stretch (srcClarify, engine/
+   qcheck.js). Point 10 refuses it once it was asked, so it is asked once in
+   an entry and the rows after it fall through to listening. */
+function srcClarifyNow(){
+ var r=srcClarify({text:srcConvText(), ledger:srcLedgerNow(), asked:srcSaidBefore(), passed:SRC_PASSED});
+ return r&&r.ok?r.q:'';}
 /* "WHAT DO YOU MEAN", ANSWERED, 13 November, TASKS.md SK2. What it restates
    is the line the person just replied under, the last of keys
    (srcChatKeysBefore), and there are three cases.
@@ -3861,12 +3886,12 @@ function srcChainLine(){
    fails is dropped and never shown unchecked. A row whose own words line
    fails has nothing true to say and is not drawn at all.
 
-   A CORRECTION'S WORDS LIVE ON THIS PAGE ONLY. They go through evVerdict
-   into SRC_VERDICTS, so the claim is corrected for the rest of the entry,
-   and at Commit evKept keeps the seat and the answer and not the words,
-   because SK1 says the privacy words must say so first (EV_KEEP_FIX). The
-   status line says that plainly, so the box never implies it keeps what
-   it does not. The words are not quoted back either: point 3 holds a quote
+   A CORRECTION'S WORDS ARE KEPT WITH THE ENTRY, since 29 November. They go
+   through evVerdict into SRC_VERDICTS, so the claim is corrected for the
+   rest of the entry, and at Commit evKept keeps the seat, the answer and
+   the words (EV_KEEP_FIX), once the privacy words said so: the status line
+   under Not quite, and the held list in Settings (ACC_HELD, ui/account.js).
+   Until then it kept the seat and the answer only, and the line said that. The words are not quoted back either: point 3 holds a quote
    to letters in the entry, and a correction is not in it.
 
    Built once for what it depends on, the way srcAskVetted is: the ledger,
@@ -3891,7 +3916,9 @@ var SRC_VSTAT={yes:'Good, you said it fits.',
     refuses a line that puts a feeling the person never said in their mouth.
     Caught by tests/srcchat.js, which found the status line missing. */
  no:'Got it, that is not you. I will not ask about it for the rest of this entry, and Commit keeps it as a no.',
- fix:'Thank you for setting me straight. Commit keeps that you corrected me, and not the words you wrote here.'};
+ /* SK1, 29 November: Commit keeps the correction's own words now, and this
+    line is the privacy words saying so where they are typed */
+ fix:'Thank you for setting me straight. Commit keeps your words here with the story, on this device.'};
 var SRC_VBTN={yes:'That fits', no:'Not me', fix:'Not quite'};
 function srcVerdictHtml(){
  if(stSafe()||!ST_TEXT.trim())return '';

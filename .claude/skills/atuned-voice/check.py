@@ -200,6 +200,19 @@ NOT_COPY = (
     ('PATTERN96', ('[]', 'evidenceFitNote'),
      'how well the cited research fits each pattern record: a note about the '
      'evidence behind the record, not a line in it'),
+    ('CANON_REC', ('[]', 'canonKey'),
+     'the part and the row\'s own key each canon record is kept by, the '
+     'keys canon.json gives its sections, written for a programmer: an '
+     'identifier, not a line a person reads'),
+    ('CANON_REC', ('[]', 'canonAt'),
+     'where each canon record\'s value sits in canon.json, a path of keys '
+     'and positions the generator puts the file back together from'),
+    ('CANON_REC', ('[]', 'canonBody'),
+     'canon.json\'s own value for each record, its author\'s notes, rulings '
+     'and figures exactly as the file writes them, ported on 29 November as '
+     'reference and never as copy (engine/data/canonrec.js). The names and '
+     'members the graph join and the Source AI catalogue read stay under '
+     'every gate'),
 )
 NOT_COPY_ROUTES = {
     'PATTERN96': (

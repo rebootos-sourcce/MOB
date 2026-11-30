@@ -49,7 +49,7 @@ function worker(){
   p.stdout.on('data',d=>{if(/listening/.test(String(d)))r(p);}); p.on('exit',c=>j(new Error('the Worker exited '+c)));});}
 (async()=>{
  const srv=await serve(), wk=await worker();
- const b=await chromium.launch({executablePath:process.env.CHROME||'/opt/pw-browsers/chromium-1194/chrome-linux/chrome'});
+ const b=await chromium.launch({executablePath:process.env.CHROME||require('playwright').chromium.executablePath()});
  require('./net.js').guardBrowser(b);
  const pr=await open(b,'dana@example.invalid'), cl=await open(b,'wren@example.invalid');
  ok(pr.r.ok&&cl.r.ok,'both sign up against the real Worker '+JSON.stringify([pr.r,cl.r]));

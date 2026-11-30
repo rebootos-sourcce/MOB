@@ -44,7 +44,7 @@ if(typeof module!=='undefined'&&module.exports){
                  QC_JARGON:QC_JARGON, QC_CAUSE:QC_CAUSE, QC_FORCE:QC_FORCE, QC_LABELS:QC_LABELS,
                  QC_AGAIN:QC_AGAIN, QC_LANDS:QC_LANDS, qcGrade:qcGrade, qcSyl:qcSyl, qcCanon:qcCanon, qcPlaces:qcPlaces,
                  srcVet:srcVet, srcVetSay:srcVetSay, srcChoose:srcChoose, qcFamilyOf:qcFamilyOf, srcFamilyCands:srcFamilyCands,
-                 SRC_RESTATE:SRC_RESTATE, srcRestate:srcRestate,
+                 SRC_RESTATE:SRC_RESTATE, srcRestate:srcRestate, srcClarify:srcClarify, SRC_ACK:SRC_ACK, srcAck:srcAck, evSentences:evSentences,
   /* insight */  insightRead:insightRead, insightRelease:insightRelease, insightResolve:insightResolve,
                  insightText:insightText, INS_HEAD:INS_HEAD, INS_MAX:INS_MAX, INS_LIST:INS_LIST, INS_REG:INS_REG,
                  INS_WORD:INS_WORD, INS_CAP:INS_CAP, patFam:patFam, patSeat:patSeat, leaves:leaves,
@@ -478,6 +478,11 @@ if(typeof module!=='undefined'&&module.exports){
                   ORGAN:ORGAN, CHARGE_QUADRANT:CHARGE_QUADRANT, DERIVED_MEASURE:DERIVED_MEASURE,
                   ASTRO_OVERLAY:ASTRO_OVERLAY, REG_MAP:REG_MAP, regDiff:regDiff, ladderPlaces:ladderPlaces,
                   CX_DEEP:CX_DEEP, CX_DEEP_AMEND:CX_DEEP_AMEND, cxDeep:cxDeep, cxAmend:cxAmend,
+  /* the rest of canon.json as records, engine/data/canonrec.js, and their
+     join to the graph, engine/canonrec.js, 29 November */
+                  CANON_REC:CANON_REC, CANON_NOJOIN:CANON_NOJOIN, TRACE_REFERENCE:TRACE_REFERENCE,
+                  canonRecHas:canonRecHas, canonRecOf:canonRecOf, canonJoins:canonJoins,
+                  canonJoinWhy:canonJoinWhy, traceCanonJoin:traceCanonJoin,
   /* util */      clamp:clamp, leaves:(typeof leaves==='function'?leaves:null)
  };
 }

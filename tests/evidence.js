@@ -384,7 +384,9 @@ g('SK11 and SK12 · srcOutputV1Candidate, the package\'s one candidate shape, re
  ok(cand.confidence===null,'SK11: confidence is null, never a fixed number dressed as a probability, got '+cand.confidence);
  ok(Array.isArray(cand.coherent_evidence)&&Array.isArray(cand.shadow_evidence),'SK12: both kept, as two real arrays, never one minus the other');
  ok(cand.shadow_evidence.length===1&&cand.shadow_evidence[0]==='w0:angry','shadow_evidence cites this claim\'s own charge mark, got '+JSON.stringify(cand.shadow_evidence));
- ok(cand.coherent_evidence.length===1&&cand.coherent_evidence[0]==='w1:calm','coherent_evidence carries the entry\'s coherent mark, got '+JSON.stringify(cand.coherent_evidence));
+ /* 29 November: coherent_evidence is the claim's own (c.coh), keyed by sentence. "calm about the rest" is
+    in another sentence from "angry at him", so it is the entry's coherent word and not this claim's. */
+ ok(cand.coherent_evidence.length===0&&JSON.stringify(L.coherent)==='["w1"]','coherent_evidence is this claim\'s own: a calm said in another sentence stays on the entry list and off this claim, got '+JSON.stringify(cand.coherent_evidence)+' / '+JSON.stringify(L.coherent));
  ok(cand.state===solar.seam,'state is the ledger\'s own seam word, never a second vocabulary, got '+cand.state+' for seam '+solar.seam);
  ok(cand.id==='candidate-seat:solar'&&typeof cand.concept==='string'&&cand.concept.length>0,'id and concept are both real, got '+cand.id+' / '+cand.concept);
  ok(Array.isArray(cand.alternatives)&&cand.alternatives.length===0,'alternatives is honestly empty, nothing reads a second seat for the same words, never a guess');
@@ -489,6 +491,76 @@ g('SK13 · what the microphone may hand in, three more acts, a short leash for v
   'and nothing it does not hold, a pronoun, a phrase span, or the door to help');
  const afraid=srcHear('Afraid all night.\nStill afraid when he called.',null).top;
  ok(afraid&&afraid.words.length===1,'the same word in two cases is one word: '+JSON.stringify(afraid&&afraid.words));}
+
+g('SK12b · coherent evidence is its own field on each claim, kept apart from shadow, read by sentence (29 November)');
+{const t='I was afraid all night, and now I am calm about it. I felt grateful later.';
+ const L=evLedger(t,[],{}), c=L.claims.root, byId={}; L.ev.forEach(r=>byId[r.id]=r);
+ ok(c&&Array.isArray(c.coh)&&c.coh.length===1&&byId[c.coh[0]].text==='calm','a calm said in the sentence the claim cites is that claim\'s coherent evidence, got '+JSON.stringify(c&&c.coh));
+ ok(L.coherent.map(id=>byId[id].text).join()==='calm,grateful','and every coherent word the writer said is on the entry list, got '+JSON.stringify(L.coherent));
+ const bare=evLedger('I was afraid all night. I felt grateful later.',[],{}).claims.root;
+ ok(bare.coh.length===0,'grateful in the next sentence is not about the claim');
+ ok(bare.state===c.state&&bare.mentions===c.mentions&&bare.rung===c.rung&&JSON.stringify(bare.ev.map(id=>id))===JSON.stringify(['w0']),
+  'adding a coherent word moves no shadow evidence, no state and no rung: the two are independent, never one read off the other');
+ const shadowOnly=evLedger('I was afraid all night and afraid in the morning.',[],{}).claims.root;
+ ok(shadowOnly.coh.length===0&&shadowOnly.ev.length===2,'more shadow adds no coherent evidence either');
+ const neg=evLedger('I was afraid, and I am not calm.',[],{});
+ ok(neg.coherent.length===0&&Object.values(neg.claims).every(x=>x.coh.length===0),'a coherent word said with a no is neither kind of coherent evidence, got '+JSON.stringify(neg.coherent));
+ const cand=srcOutputV1Candidate(c,L);
+ ok(JSON.stringify(cand.coherent_evidence)==='["'+c.coh[0]+':calm"]'&&cand.shadow_evidence.length===1&&cand.shadow_evidence[0].indexOf(':afraid')>0,
+  'the adapter carries both, each from its own list, got '+JSON.stringify([cand.coherent_evidence,cand.shadow_evidence]));
+ ok(cand.confidence===null,'SK11 still holds: confidence is null, nothing in the engine is calibrated');
+ let bad=[];
+ CORPUS.forEach(x=>{const Lx=evLedger(x,[],{});const ids={};Lx.ev.forEach(r=>ids[r.id]=r);
+  Object.values(Lx.claims).forEach(cl=>{(cl.coh||[]).forEach(id=>{const r=ids[id];if(!r||r.kind!=='coherent'||r.said!=='said'||cl.ev.indexOf(id)>=0)bad.push(cl.seat+' '+id);});});});
+ ok(bad.length===0,'on the whole story bank, every coherent row a claim holds is a coherent word the writer said, and none is also its shadow, off: '+bad.slice(0,3).join(' | '));}
+
+g('SK2d · Source AI asks whose a feeling is, only when it is unclear and material (29 November)');
+{const {srcClarify,SRC_FAMILY}=E;
+ const t='You feel useless when nobody calls.', L=evLedger(t,[],{});
+ ok(L.unclear.length===1&&L.clarify===true,'a generic "you" opening the clause is unclear, and with no feeling of the writer\'s own it is material, got '+JSON.stringify([L.unclear,L.clarify]));
+ const r=srcClarify({text:t,ledger:L,asked:[]});
+ ok(r&&r.ok&&r.q==='You said “You feel useless”. '+SRC_FAMILY[0].q,'the family\'s own line, after the person\'s own stretch, passes all ten points, got '+JSON.stringify(r&&r.q)+' '+JSON.stringify(r&&r.fails));
+ ok(!srcClarify({text:t,ledger:L,asked:[r.q]}).ok,'asked once in an entry: point 10 refuses it a second time');
+ ok(!srcClarify({text:t,ledger:L,asked:[],passed:true}).ok,'and never after Move on');
+ const own='I felt so afraid. You feel useless when nobody calls.', Lo=evLedger(own,[],{});
+ ok(Lo.unclear.length===1&&Lo.clarify===false&&srcClarify({text:own,ledger:Lo})===null,'with a feeling of the writer\'s own in it, that is the thread, and Source AI does not ask about the unclear word');
+ ok(evLedger('I was afraid all night.',[],{}).clarify===false&&evLedger('',[],{}).clarify===false&&srcClarify({text:'x',ledger:null})===null,'nothing unclear, nothing asked');
+ ok(!vet(SRC_FAMILY[0].q,'I was afraid all night.',{cand:{family:'clarification',need:'unclear'}}).ok,'the family\'s line is still stopped everywhere else, point 10, as before');
+ let asked=0; CORPUS.forEach(x=>{const Lx=evLedger(x,[],{}); if(Lx.clarify){asked++; if(Object.values(Lx.claims).some(c=>c.mentions>0))F++;}});
+ console.log('  story bank lines and pairs where Source AI would ask whose a feeling is: '+asked+' of '+CORPUS.length);}
+
+g('SK13b · the first response says the weight registered, in the house voice (29 November)');
+{const {srcAck,SRC_ACK}=E;
+ const t='I was so afraid all night.', L=evLedger(t,[],{});
+ ok(SRC_ACK.once==='You are carrying that.'&&SRC_ACK.again==='You are still carrying that.','the two lines, the team\'s pick');
+ ok(srcAck({text:t,ledger:L},'root')===SRC_ACK.once,'a claim heard only in this entry is carried, and not said to be still carried, got '+JSON.stringify(srcAck({text:t,ledger:L},'root')));
+ const Lr=evLedger(t,[{bands:{root:2}}],{});
+ ok(Lr.claims.root.earlier>0&&srcAck({text:t,ledger:Lr},'root')===SRC_ACK.again,'heard here and in an earlier entry, "still" is true and is said');
+ ['no','unsure'].forEach(v=>ok(srcAck({text:t,ledger:evLedger(t,[],{verdicts:[{seat:'root',v:v}]})},'root')==='','never after the person answered '+v));
+ ok(srcAck({text:t,ledger:evLedger(t,[],{verdicts:[{seat:'root',v:'fix',fix:'it is grief'}]})},'root')==='','and never over a correction');
+ ok(srcAck({text:t,ledger:L},'heart')===''&&srcAck({text:t,ledger:L},null)===''&&srcAck({text:'',ledger:evLedger('',[{bands:{root:2}}],{})},'root')==='',
+  'never about a claim with no words in this conversation, an inferred one included');
+ ok(srcVetSay(SRC_ACK.once,{text:t,ledger:L},'root').ok&&srcVetSay(SRC_ACK.again,{text:t,ledger:Lr},'root').ok,'both pass the three points a said line answers to');
+ let n=0; CORPUS.forEach(x=>{const Lx=evLedger(x,[],{}); Object.keys(Lx.claims).forEach(k=>{if(Lx.claims[k].mentions>0&&srcAck({text:x,ledger:Lx},k))n++;});});
+ ok(n>0,'and it is said about real claims on the story bank, '+n);}
+
+g('SK1b · a correction\'s own words are kept with the entry, now the privacy words say so (29 November)');
+{const {evKept,EV_KEEP_FIX,blankProfile,saveProfile,validateProfile}=E;
+ ok(EV_KEEP_FIX===true,'the flag is on');
+ const t='I was afraid all night. I felt so guilty about it.', L=evLedger(t,[],{});
+ const seat=Object.keys(L.claims).find(k=>L.claims[k].mentions>0);
+ let vs=evVerdict([],seat,'fix','it is shame, not guilt').verdicts;
+ ok(JSON.stringify(evKept(vs,L))===JSON.stringify([{seat:seat,v:'fix',fix:'it is shame, not guilt'}]),'Commit keeps the seat, the answer and the words, got '+JSON.stringify(evKept(vs,L)));
+ ok(JSON.stringify(evKept([{seat:seat,v:'fix'}],L))===JSON.stringify([{seat:seat,v:'fix'}]),'a fix row from a draft written before this carries no words and is given none, never "undefined"');
+ ok(JSON.stringify(evKept(evVerdict(vs,seat,'yes').verdicts,L))===JSON.stringify([{seat:seat,v:'yes'}]),'a later yes on the same seat wins and drops the words with the correction');
+ const base=saveProfile(blankProfile('fixkeep')), now=new Date().toISOString();
+ const rec=v=>{const x=JSON.parse(JSON.stringify(base)); x.story={entries:[{t:now,text:t,imprints:2,bands:{},verdicts:v}]}; return validateProfile(x);};
+ const r=rec(evKept(vs,L));
+ ok(r.ok&&r.profile.story.entries[0].verdicts[0].fix==='it is shame, not guilt','the boundary takes the words back exactly, errs '+JSON.stringify(r.errs||[]));
+ const bad=rec([{seat:seat,v:'no',fix:'x'}]);
+ ok(!bad.ok&&bad.errs.join(' ').indexOf('belongs only to a correction')>=0,'words on any answer but a correction are refused by name: '+(bad.errs||[]).join(' ').slice(0,100));
+ const num=rec([{seat:seat,v:'fix',fix:7}]);
+ ok(!num.ok,'and words that are not text are refused, never turned into text: '+(num.errs||[]).join(' ').slice(0,100));}
 
 console.log('\n===== '+P+' passed, '+F+' failed =====');
 process.exit(F?1:0);

@@ -62,7 +62,7 @@ assert.equal(inventory.inventory.find(x=>x.kind==='saboteur').count,E.SAB33.leng
  * this repository's counts rule names, and it fell over here once already
  * (a ternary that expected 11 or 9). Each kind must be present once. */
 const kinds=inventory.inventory.map(x=>x.kind);
-['address','saboteur','axis','law','expression','archetype','domain','mask','chakra','pattern','researchanchor']
+['address','saboteur','axis','law','expression','archetype','domain','mask','chakra','pattern','researchanchor','canon']
  .forEach(k=>assert.ok(kinds.includes(k),'registry '+k+' is in the index'));
 assert.equal(new Set(kinds).size,kinds.length,'each registry is listed once');
 assert.equal(inventory.inventory.find(x=>x.kind==='law').count,E.SI.length);
@@ -72,6 +72,7 @@ assert.equal(inventory.inventory.find(x=>x.kind==='mask').count,E.MASKS.length);
 assert.equal(inventory.inventory.find(x=>x.kind==='chakra').count,E.BANDS.length);
 assert.equal(inventory.inventory.find(x=>x.kind==='pattern').count,E.PATTERN96.length);
 assert.equal(inventory.inventory.find(x=>x.kind==='researchanchor').count,E.RESEARCHANCHOR.length);
+assert.equal(inventory.inventory.find(x=>x.kind==='canon').count,E.CANON_REC.length);
 assert.equal(E.srcVoiceCanon('law','truth').status,'READ');
 assert.equal(E.srcVoiceCanon('expression','compassion').status,'UNREAD');
 assert.equal(E.srcVoiceCanon('address','fear',3).status,'READ');

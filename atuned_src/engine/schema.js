@@ -1071,10 +1071,10 @@ function vEntryOb(errs,path,x){
      seat   a seat key, the sniffer's own (K2BAND), the seat the answer is about
      v      yes, no, fix or unsure, the four the ledger takes (EV_VERDICT)
      fix    a correction's own words, the shape ob.fixes uses: a string, and
-            no length invented. REFUSED WHILE EV_KEEP_FIX IS FALSE, by name,
-            because the privacy words do not yet say these words are kept a
-            second time (evidence.js says why), and a record that carries
-            them did not come from this build
+            no length invented. Taken since 29 November, when EV_KEEP_FIX
+            was turned on after the privacy words said these words are kept
+            a second time; refused by name on any build where it is off, and
+            on any answer but fix
 
    Every other rule is vEntryOb's. Missing is an older entry, or one nothing
    was answered about, and stays missing: filling it would claim the person

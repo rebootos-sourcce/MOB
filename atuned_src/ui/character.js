@@ -334,7 +334,10 @@ function chGraph(){
     every story, and a release moves the chain without a new entry */
  var key=(p.id||'')+'|'+p.story.entries.length+'|'+(p.story.entries[p.story.entries.length-1].t||'')+'|'+readSeenSig(rd);
  if(CHV.tg&&CHV.tg.key===key)return CHV.tg;
- var g=null,ids=null; try{g=traceFromRecord(p,undefined,rd);ids=traceStoryIds(p);}catch(e){g=null;}
+ /* and the canon records each node on it is described by, 29 November
+    (engine/canonrec.js), joined by associated_with, which neither the card
+    nor the climb walks, so nothing it prints moves either */
+ var g=null,ids=null; try{g=traceFromRecord(p,undefined,rd);traceCanonJoin(g);ids=traceStoryIds(p);}catch(e){g=null;}
  CHV.tg=g?{key:key,g:g,ids:ids,entries:p.story.entries}:{key:key,g:null};
  return CHV.tg.g?CHV.tg:null;}
 function chChain(k){

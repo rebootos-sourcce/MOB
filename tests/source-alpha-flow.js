@@ -148,7 +148,7 @@ async function main() {
     await page.locator('[data-srcv="fix"][data-seat="root"]').click();
     await page.locator('#srcvfix').fill('I felt cornered and wanted a choice.');
     await page.locator('[data-srcvread="root"]').click();
-    verify('deepEqual', await page.evaluate(() => CURP.story.draftVerdicts), [{ seat: 'root', v: 'fix' }]);
+    verify('deepEqual', await page.evaluate(() => CURP.story.draftVerdicts), [{ seat: 'root', v: 'fix', fix: 'I felt cornered and wanted a choice.' }]);
     await page.reload();
     await page.waitForFunction(() => document.body.classList.contains('booted'));
     await page.evaluate(() => {
@@ -164,7 +164,7 @@ async function main() {
       offered: stFound().map(node => node.b)
     }));
     verify('match', draftAfterReload.words, /I am afraid\. I am angry\./);
-    verify('deepEqual', draftAfterReload.verdicts, [{ seat: 'root', v: 'fix' }]);
+    verify('deepEqual', draftAfterReload.verdicts, [{ seat: 'root', v: 'fix', fix: 'I felt cornered and wanted a choice.' }]);
     verify('equal', draftAfterReload.root, 'corrected');
     verify('ok', draftAfterReload.offered.length > 0 && draftAfterReload.offered.every(band => band === 'Solar'));
     await page.locator('#sttext').fill('I am afraid of a different situation.');

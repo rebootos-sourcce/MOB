@@ -65,9 +65,10 @@
    time. A verdict is page memory in P0, passed in by the caller, and the
    ledger itself never reaches the record. Since 16 November (SK1) the
    entry keeps a seat key and an answer for each verdict, through evKept
-   below and the boundary's vEntryVerdicts, and still never a correction's
-   own words: EV_KEEP_FIX says why. Nothing reads them back into a later
-   entry's ledger yet; srcPrior still carries seat keys and counts only.
+   below and the boundary's vEntryVerdicts, and since 29 November a
+   correction's own words too, once the privacy words said so: EV_KEEP_FIX
+   says where. Nothing reads them back into a later entry's ledger yet;
+   srcPrior still carries seat keys and counts only.
 
    THE ENGINE MAY NOT TOUCH THE HOST, and this file does not.
    ============================================================ */
@@ -160,9 +161,16 @@ function evLedger(text,entries,o){
     about someone else. Neither is ever counted for a claim. */
  var marks=p?marksOf(t,p):[];
  marks.forEach(function(m,i){
-  out.ev.push({id:'w'+i, src:'mark', s:m.s, e:m.e, text:t.slice(m.s,m.e),
+  var x={id:'w'+i, src:'mark', s:m.s, e:m.e, text:t.slice(m.s,m.e),
    seat:m.seat||null, kind:m.seat?'seat':(m.coh?'coherent':'word'),
-   said:m.neg?'denied':(m.other?'other':'said'), state:'observed'});});
+   said:m.neg?'denied':(m.other?'other':'said'), state:'observed'};
+  /* SK2, 29 November: a word whose owner the sniffer holds unclear (a
+     generic "you", a name opening the clause, whoOf in engine/sniff.js) is
+     still said:'other' and still counted for nobody. It carries the flag
+     and the stretch the page's own aside quotes (asideOf), so Source AI can
+     ask whose it is in the person's own letters. */
+  if(m.unclear&&!m.neg){x.unclear=true; x.quote=t.slice(m.whoFrom!=null?m.whoFrom:m.s,m.e);}
+  out.ev.push(x);});
  /* EVIDENCE, the behaviours, SK3. srcBehave's rows, each with the kind of
     behaviour it is and whether the writer said it, said it with a no, or
     said it about someone else, read by the sniffer's own three readers.
@@ -230,6 +238,37 @@ function evLedger(text,entries,o){
  Object.keys(prior).forEach(function(k){if(!out.claims[k]&&K2BAND[k])out.claims[k]=mk(k,null);});
  Object.keys(o.active||{}).forEach(function(k){if(!out.claims[k]&&K2BAND[k])out.claims[k]=mk(k,null);});
  Object.keys(out.claims).forEach(function(k){if(!out.claims[k].state)delete out.claims[k];});
+ /* COHERENT EVIDENCE, ITS OWN FIELD, SK12, 29 November. The package keeps
+    coherent and shadow evidence per candidate and forbids one being read as
+    one minus the other. Shadow is what a claim already cites (c.ev). A
+    coherent word has no seat (the lexicon files calm, settled and grateful
+    under the coherent band and nowhere else), so it cannot be keyed to a
+    claim by where it lands. It is keyed by where it was said: a coherent
+    word the writer said as their own, in the same sentence as a word the
+    claim cites, is coherent evidence about that claim ("I was afraid, and
+    now I am calm about it"). A rule a person can check by reading the
+    sentence. It is read from the person's letters and never from the
+    claim's counts, so it moves no state, no rung and no shadow row: the two
+    lists are independent by construction, and the gate holds that adding
+    or removing either one leaves the other unchanged. out.coherent is every
+    coherent word the writer said in the entry, the entry level list. A
+    coherent word said with a no ("I am not calm") or about someone else is
+    neither. */
+ var sentAt=evSentences(t);
+ out.coherent=out.ev.filter(function(r){return r.kind==='coherent'&&r.said==='said';}).map(function(r){return r.id;});
+ var byId={}; out.ev.forEach(function(r){byId[r.id]=r;});
+ Object.keys(out.claims).forEach(function(k){var c=out.claims[k], sn={};
+  c.ev.forEach(function(id){var r=byId[id]; if(r&&r.s!=null)sn[sentAt(r.s)]=1;});
+  c.coh=out.coherent.filter(function(id){return sn[sentAt(byId[id].s)];});});
+ /* WHOSE FEELING IT IS, ASKED, SK2's second half, 29 November. out.unclear
+    is every word whose owner is unclear. out.clarify is the package's
+    "CLARIFY only when unclear and material", read as a rule: material when
+    the unclear words are the only feeling words in the conversation, so no
+    claim of the writer's own has words in it. When the writer has a feeling
+    of their own in it, that is the thread and Source AI stays on it; the
+    unclear word is already set aside, by name, in the page's own aside
+    line (asideSay, engine/sniff.js). The team's pick, 29 November. */
+ out.unclear=out.ev.filter(function(r){return r.unclear;}).map(function(r){return r.id;});
  /* VERDICTS, the person's, last one wins. A verdict about a seat nothing was
     heard at is still the person's word and is held: it is not the engine's
     to drop. A verdict that is not one of the four answers is refused here by
@@ -250,8 +289,16 @@ function evLedger(text,entries,o){
  out.order=evOrder(out.claims);
  out.thread=evThread(out.claims,heard.seats);
  out.root=evRoot(out.claims);
+ out.clarify=out.unclear.length>0&&!Object.keys(out.claims).some(function(k){return out.claims[k].mentions>0;});
  out.dims=dims;
  return out;}
+/* which sentence an offset sits in: the count of sentence ends before it,
+   the same ends qcSentences (engine/qcheck.js) splits Source AI's own lines
+   on, plus a line break, which is how a spoken turn lands in the box */
+function evSentences(t){
+ var ends=[], re=/[.!?\n]+/g, m;
+ while((m=re.exec(t)))ends.push(m.index);
+ return function(at){var n=0; while(n<ends.length&&ends[n]<at)n++; return n;};}
 /* ============================================================
    SK11 AND SK12, together, read only. The seam package's third JSON
    Schema (examples/source_output_example.json, contract_version
@@ -287,10 +334,12 @@ function evLedger(text,entries,o){
    a mark with no seat and its own coh flag is the coherent side, kind
    'coherent' (evLedger above). shadow_evidence is this claim's own
    cited marks (c.ev, the w-prefixed rows only: 'e:'+seat has no text
-   to cite). coherent_evidence has no seat to key it to a claim by, so
-   it is the entry's own coherent marks, the same list on every
-   candidate from this entry: the honest answer given what the engine
-   actually computes, not a per-claim correlation nothing here measures.
+   to cite). coherent_evidence is the claim's own coherent field, c.coh,
+   since 29 November: the coherent words the writer said as their own in
+   a sentence the claim cites. It was the entry's whole coherent list,
+   the same on every candidate, and counted a coherent word said with a
+   no; evLedger says why the sentence is the key. Neither list is ever
+   computed from the other.
 
    CHAKRA_CANDIDATES gates on EV_PLACEABLE, the same gate srcWhy and
    the bubble's own seat colour answer to elsewhere (confirmed or
@@ -309,7 +358,7 @@ function srcOutputV1Candidate(c,out){
  var ev=(out&&out.ev)||[];
  var byId={}; ev.forEach(function(r){byId[r.id]=r;});
  var shadow=(c.ev||[]).filter(function(id){return byId[id]&&byId[id].text;});
- var coherent=ev.filter(function(r){return r.kind==='coherent';}).map(function(r){return r.id;});
+ var coherent=(c.coh||[]).filter(function(id){return byId[id];});
  var cite=function(ids){return ids.map(function(id){var r=byId[id];
   return r&&r.text?id+':'+r.text:id;});};
  return {
@@ -370,14 +419,21 @@ function evVerdict(verdicts,seat,v,fix){
    rest of the entry, in page memory, where every verdict lived before
    this. Turning it on is one flag here, after the words are written, never
    before. */
-var EV_KEEP_FIX=false;
+/* TURNED ON 29 November, TASKS.md SK1. The privacy words now say it, in the
+   two places a person reads what is kept: the status line under Not quite
+   (SRC_VSTAT, ui/storyui.js) and the list of what is held on this device
+   (ACC_HELD, ui/account.js), which names the corrections, in the person's
+   own words, kept with the story. A fix row restored from a draft or a
+   record written before this carries no words, and keeps none: nothing is
+   invented for it. */
+var EV_KEEP_FIX=true;
 function evKept(verdicts,ledger){
  var claims=(ledger&&ledger.claims)||{}, out=[], at={};
  (verdicts||[]).forEach(function(v){
   if(!evVerdictOk(v,true).ok)return;
   var c=claims[v.seat]; if(!c||!(c.mentions>0))return;
   var row={seat:v.seat, v:v.v};
-  if(v.v==='fix'&&EV_KEEP_FIX)row.fix=String(v.fix).trim();
+  if(v.v==='fix'&&EV_KEEP_FIX&&typeof v.fix==='string'&&v.fix.trim())row.fix=v.fix.trim();
   if(at.hasOwnProperty(v.seat))out[at[v.seat]]=row;
   else{at[v.seat]=out.length; out.push(row);}});
  return out;}

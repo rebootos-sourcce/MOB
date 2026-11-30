@@ -856,6 +856,18 @@ character
 
 Each one follows the same rules as the chain: always `inferred`, never promoted, refused at every door. Where the climb cannot go on, because no mask is worn over an archetype's seat or a table does not resolve, the climb stops there and the graph's `stops` list says why. That list is kept apart from `gaps`, which counts what is missing from the person's record. The graph never makes up a link.
 
+## Reference only: the canon record
+
+Added 29 November 2026, on the owner's word that canon.json's content should all be in one location, wired into the graph, and not compete with the engine's own tables. One more node type. It is not read off a reading and it is not the person's.
+
+```text
+canon
+```
+
+- `canon`: one row or key of canon.json, the owner's register file, held whole in `engine/data/canonrec.js` (`CANON_REC`) under an id made of its part and its own key, such as `saboteurs/Avoider` or `nodes/12`. `traceCanonJoin` (`engine/canonrec.js`) puts a record in a graph that has been read, wherever the record describes a node that graph already holds, and at no other time.
+
+A canon node is always `known`: its existence is a fact about a table, as an address's is. It is refused at every door all the same, the public add functions, `traceApply`, `validateTrace` and the stored layer, because it is joined on every read and a stored copy would be a second answer. `traceFromRecord` does not make one, so nothing a day is grounded on holds one, and a day may not cite one.
+
 ---
 
 # 17. Graph Edge Types
@@ -904,6 +916,23 @@ domain supports character
 ```
 
 The last four were added 21 November 2026, for the types above the chain. These edges are `inferred`, like the rungs at their ends, and are never `user_confirmed`. A path from an address to a super complex is four of them, one per rung.
+
+## A canon record is held as associated_with
+
+Added 29 November 2026. The canon record adds no edge type. A record is joined to the thing it describes by `associated_with`, never `supports`, because canon.json describing a thing is not evidence for it:
+
+```text
+pattern associated_with canon
+saboteur associated_with canon
+complex associated_with canon
+hyper_complex associated_with canon
+super_complex associated_with canon
+mask associated_with canon
+archetype associated_with canon
+domain associated_with canon
+```
+
+The edge is `known` from an address or a fetter, which are rows of a table, and `inferred` from a rung, because every edge that touches a rung is. A join is made by identity through the codes, never by a near miss: a complex joins only the complex the reading paired from the same two saboteurs.
 
 ---
 

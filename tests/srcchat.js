@@ -214,7 +214,7 @@ async function talk(p, nm) {
 }
 
 (async () => {
-  const browser = await chromium.launch({ executablePath: process.env.CHROME || '/opt/pw-browsers/chromium-1194/chrome-linux/chrome' });
+  const browser = await chromium.launch({ executablePath: process.env.CHROME || require('playwright').chromium.executablePath() });
 require('./net.js').guardBrowser(browser);
 
   console.log('\n=== known bad first: a send that joins with a space ===');
@@ -790,6 +790,37 @@ require('./net.js').guardBrowser(browser);
     await q.cx.close();
   }
 
+  console.log('\n=== SK13 and SK2, 29 November: the first reply says the weight registered once, and an unclear feeling is asked about ===');
+  {
+    const q = await open(browser, 1600, 1000);
+    await q.evaluate(() => { STV.dash = true; stRender(); });
+    const said = async t => { await q.evaluate(t => srcTurnCommit(t), t); await q.waitForTimeout(80); return q.evaluate(() => SRC_CHAT.filter(r => r.w === 'src').map(r => r.q)); };
+    const r1 = await said('I was afraid all night.');
+    const first = r1[r1.length - 1] || '';
+    ok(/^You said “.+”\. You are carrying that\. /.test(first) && /My guess is it sits /.test(first),
+      'the first reply about a seat says the person\'s words back, then that the weight registered, then the guess: ' + JSON.stringify(first));
+    const r2 = await said('It kept me up.');
+    const r3 = await said('I felt so guilty about it.');
+    ok(r2.length >= 2 && r3.length > r2.length && r3.filter(x => /carrying that/.test(x)).length === 1 && /carrying that/.test(r3.find(x => /^You said /.test(x)) || ''),
+      'and it is said once a conversation, on the first row only, never on the rows after a reply: ' + JSON.stringify(r3));
+    const v = await q.evaluate(() => srcVetSay('You are carrying that.', { text: srcConvText(), ledger: srcLedgerNow() }, srcLedgerNow().thread).ok);
+    ok(v, 'and the line passes the three checks every said line does');
+    ok(!q.errs.length, 'no page errors: ' + q.errs.join(' | '));
+    await q.cx.close();
+    const u = await open(browser, 1600, 1000);
+    await u.evaluate(() => { STV.dash = true; stRender(); });
+    await u.evaluate(t => srcTurnCommit(t), 'You feel useless when nobody calls.'); await u.waitForTimeout(80);
+    const c1 = await u.evaluate(() => SRC_CHAT.filter(r => r.w === 'src').map(r => ({ q: r.q, key: r.key })));
+    const cl = c1[c1.length - 1] || {};
+    ok(cl.q === 'You said “You feel useless”. What do you mean by that?' && /^clar\|/.test(cl.key || ''),
+      'with only an unclear feeling in it, Source AI asks whose it is, in the family\'s own line about the person\'s own words: ' + JSON.stringify(cl));
+    await u.evaluate(t => srcTurnCommit(t), 'I mean me, mostly.'); await u.waitForTimeout(80);
+    const c2 = await u.evaluate(() => SRC_CHAT.filter(r => r.w === 'src').map(r => r.q));
+    ok(c2.filter(x => /What do you mean by that\?/.test(x)).length === 1, 'and it asks that once: ' + JSON.stringify(c2));
+    ok(!u.errs.length, 'no page errors: ' + u.errs.join(' | '));
+    await u.cx.close();
+  }
+
   console.log('\n=== Yes, Not me and Correct it under the words, and what Commit keeps ===');
   {
     const q = await open(browser, 1600, 1000);
@@ -858,8 +889,11 @@ require('./net.js').guardBrowser(browser);
     ok(pageWords.indexOf(fixWords) < 0, 'and the correction is not quoted back: it is not in the entry, so point 3 would refuse it');
     await shot(q, 'verdict-1600.png');
     const kept = await q.evaluate(() => { stCommit(); const e = CURP.story.entries[CURP.story.entries.length - 1]; return { v: e.verdicts, all: JSON.stringify(e), left: SRC_VERDICTS.length }; });
-    ok(JSON.stringify(kept.v) === JSON.stringify([{ seat: a, v: 'fix' }, { seat: b, v: 'yes' }]), 'Commit keeps one row a seat, the last answer: ' + JSON.stringify(kept.v));
-    ok(kept.all.indexOf(fixWords) < 0 && kept.left === 0, 'and not the correction\'s own words, and the page memory goes with the entry');
+    /* SK1, 29 November: the correction's own words are kept now, once the privacy words said so */
+    ok(JSON.stringify(kept.v) === JSON.stringify([{ seat: a, v: 'fix', fix: fixWords }, { seat: b, v: 'yes' }]), 'Commit keeps one row a seat, the last answer, and a correction with its own words: ' + JSON.stringify(kept.v));
+    ok(kept.left === 0, 'and the page memory goes with the entry');
+    const disclosed = await q.evaluate(() => ({ st: SRC_VSTAT.fix, held: ACC_HELD.map(x => x.join(' ')).join(' | ') }));
+    ok(/keeps your words/.test(disclosed.st) && /corrections/i.test(disclosed.held), 'and both privacy places say the words are kept, where they are typed and in the held list: ' + JSON.stringify(disclosed));
     await q.reload({ waitUntil: 'load' }); await booted(q);
     const back = await q.evaluate(() => { const e = CURP.story.entries[CURP.story.entries.length - 1]; return e && e.verdicts; });
     ok(JSON.stringify(back) === JSON.stringify(kept.v), 'and it is there after a reload, through the boundary: ' + JSON.stringify(back));
