@@ -8,7 +8,7 @@ function qrSameKeys(a,b){
   a.every(function(k,i){return k===b[i];});
 }
 function qrPlain(value,max){
- if(typeof value!=='string'||value.length>max||/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/.test(value))return null;
+ if(typeof value!=='string'||value.length>max||/[\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]/u.test(value))return null;
  var t=value.trim();
  return t?t:null;
 }
@@ -42,7 +42,7 @@ function qrPrepare(run,profile,scope,requestId,input){
  var t=qrPlain(input,1200);
  if(!t)return qrFail('input');
  if(typeof srcSafe!=='function')return qrFail('safety-unavailable');
- if(srcSafe(t))return qrFail('safety-route');
+ if(srcSafe(t)||srcSafe(t.normalize('NFKC')))return qrFail('safety-route');
  if(!qrPlain(scope,256)||!qrPlain(requestId,128)||!run||!qrPlain(run.id,128))return qrFail('scope');
  var keys=qrCurrentPlan(run,profile);
  if(!keys)return qrFail('plan');
@@ -70,12 +70,58 @@ function qrBindResponse(snapshot,run,profile,scope,response){
   var row=response.lines[i];
   if(!qrExactObject(row,['key','tail'])||row.key!==snapshot.keys[i])return qrFail('key');
   var t=qrPlain(row.tail,160);
-  if(!t||/[<>{}\[\]!?;.:]/.test(t)||/https?\/|www\.|(?:^|\s)(?:i am|i know|i'm letting go)(?:\s|$)/i.test(t))
+  var normalized=t&&t.normalize('NFKC');
+  if(!normalized||/[<>{}\[\]!?;.:]/.test(normalized)||/https?\/|www\.|(?:^|\s)(?:i am|i know|i['’]m letting go)(?:\s|$)/i.test(normalized))
    return qrFail('tail');
-  if(srcSafe(t)||srcSafe('I am '+t))return qrFail('safety-route');
-  var normalized=t.normalize('NFKC').toLowerCase().replace(/\s+/g,' ');
+  if(srcSafe(t)||srcSafe('I am '+t)||srcSafe(normalized)||srcSafe('I am '+normalized))return qrFail('safety-route');
+  normalized=normalized.toLowerCase().replace(/\s+/g,' ');
   if(seen.has(normalized))return qrFail('duplicate');
   seen.add(normalized);tails[row.key]=t;
  }
  return {ok:true,tails:Object.freeze(tails),requiresSemanticReview:true};
+}
+
+/* A single request owner, constructed by the future UI host. No global
+   singleton, provider credential, persistence, or automatic launch.
+   readContext returns the active run/profile/authenticated scope; transport
+   receives only the validated payload and AbortSignal. Explicit cancellation
+   and superseding requests invalidate callbacks even if transport ignores abort.
+   The caller still owns invoking cancel on exit/profile switch and must recheck
+   before native playback. A returned candidate is not a semantic approval. */
+function qrRequestOwner(readContext,transport,makeAbort){
+ var active=null;
+ function cancel(){
+  var old=active;active=null;
+  if(old&&old.controller)try{old.controller.abort();}catch(e){}
+ }
+ async function start(requestId,input){
+  cancel();
+  var ticket={controller:null};active=ticket;
+  try{
+   if(typeof readContext!=='function'||typeof transport!=='function')return qrFail('transport-unavailable');
+   var context=readContext();
+   if(!context)return qrFail('scope');
+   var prepared=qrPrepare(context.run,context.profile,context.scope,requestId,input);
+   if(!prepared.ok)return prepared;
+   var controller=(typeof makeAbort==='function')?makeAbort():
+    (typeof AbortController==='function'?new AbortController():null);
+   if(!controller||typeof controller.abort!=='function'||!controller.signal)return qrFail('cancellation-unavailable');
+   if(active!==ticket){try{controller.abort();}catch(e){}return qrFail('cancelled');}
+   ticket.controller=controller;
+   var response=await transport(prepared.request,controller.signal);
+   if(active!==ticket||controller.signal.aborted)return qrFail('cancelled');
+   var current=readContext();
+   if(active!==ticket||controller.signal.aborted)return qrFail('cancelled');
+   if(!current)return qrFail('stale');
+   var candidate=qrBindResponse(prepared.snapshot,current.run,current.profile,current.scope,response);
+   if(active!==ticket||controller.signal.aborted)return qrFail('cancelled');
+   if(!candidate.ok)return candidate;
+   return {ok:true,snapshot:prepared.snapshot,tails:candidate.tails,requiresSemanticReview:true};
+  }catch(e){
+   return qrFail(active!==ticket||(ticket.controller&&ticket.controller.signal.aborted)?'cancelled':'generation-failed');
+  }finally{
+   if(active===ticket)active=null;
+  }
+ }
+ return Object.freeze({start:start,cancel:cancel,pending:function(){return active!==null;}});
 }
