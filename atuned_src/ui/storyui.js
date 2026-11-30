@@ -1751,7 +1751,7 @@ function stMarks(t,p){
  marks.toks=toks;
  return marks;}
 function stRead(){
- var t=ST_TEXT, ents=srcHistoryEntries();
+ var t=ST_TEXT, ents=srcSafe(t)?[]:srcHistoryEntries();
  var marks=stMarks(t,ST_PARSED);
  STR={t:t,marks:marks,toks:marks.toks||(t?(t.match(/[A-Za-z']+/g)||[]).map(function(w){return {w:w};}):[]),
   heard:srcHear(t,srcPrior(ents),ST_ACTIVE)};}
@@ -2541,7 +2541,7 @@ function srcHeardNow(){
  if(srcSafe(ST_TEXT))return srcHear(ST_TEXT,null);
  return srcHear(srcConvText(),srcPrior(srcHistoryEntries()),ST_ACTIVE);}
 function srcLedgerNow(){
- var ents=srcHistoryEntries(), t=srcConvText();
+ var held=srcSafe(ST_TEXT), t=held?ST_TEXT:srcConvText(), ents=held?[]:srcHistoryEntries();
  var asked=SRC_LOG.map(function(r){return r.seat;}).filter(Boolean);
  var k=t+'\u0000'+ents.length+'\u0000'+JSON.stringify(ST_ACTIVE||null)+'\u0000'+JSON.stringify(SRC_VERDICTS)+'\u0000'+asked.join();
  if(!SRC_LEDGER||k!==SRC_LEDGER_K){

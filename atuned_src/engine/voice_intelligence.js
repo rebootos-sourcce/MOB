@@ -96,7 +96,7 @@ function srcConfirmedStoryAddresses(text,record,opts){
  var needed=new Set(Object.keys(named)), matching=[];
  for(var i=stories.length-1;i>=0&&needed.size;i--){
   var entry=stories[i], yes=entry&&entry.ob&&entry.ob.yes;
-  if(!Array.isArray(yes))continue;
+  if(!Array.isArray(yes)||(typeof entry.text==='string'&&srcSafe(entry.text)))continue;
   var declined=storyDeclinedSeats(entry.verdicts), found=false;
   yes.forEach(function(addr){
    var node=BY[addr], key=traceKey('pattern',addr);

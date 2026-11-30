@@ -193,4 +193,41 @@ for(const record of [null,[]]){
 const admitted=E.srcVoiceIntelligence('I feel afraid.',user,Object.assign({allowProfile:true},contextOpts));
 assert.equal(admitted.voice.seats[0].earlier,4);
 assert.equal(admitted.intelligence.claims[0].state,'supported');
+
+/* Older/imported held entries can have stale bands and mirror Yes. They
+ * remain records but cannot feed graph support or the evidence ledger. */
+const heldRecord=E.blankProfile('SYNTHETIC_HELD'), heldTime='2026-11-28T12:00:00Z';
+const heldEntry={t:heldTime,text:'I want to kill myself. I feel afraid.',bands:{root:3},ob:{yes:[1],no:[]}};
+const earlierEntry={t:'2026-11-27T12:00:00Z',text:'I feel afraid.',bands:{root:3},ob:{yes:[1],no:[]}};
+heldRecord.story.entries=[heldEntry];
+const heldBefore=JSON.stringify(heldRecord);
+const personalSupports=g=>g.edges.filter(x=>x.edge==='supports'&&x.from.startsWith('story:'));
+const heldGraph=E.traceFromRecord(heldRecord);
+assert.ok(heldGraph.nodes.some(n=>n.type==='story'&&n.id===heldTime));
+assert.equal(personalSupports(heldGraph).length,0);
+assert.deepEqual(E.srcConfirmedStoryAddresses('I feel afraid.',heldRecord,{allowProfile:true}),[]);
+const heldReport=E.srcVoiceIntelligence('I feel afraid.',heldRecord,{allowProfile:true});
+assert.deepEqual(heldReport.intelligence.graphMatches,[]);
+assert.equal(heldReport.intelligence.claims[0].state,'candidate');
+assert.equal(JSON.stringify(heldRecord),heldBefore);
+heldRecord.story.entries=[earlierEntry,heldEntry];
+assert.ok(E.srcConfirmedStoryAddresses('I feel afraid.',heldRecord,{allowProfile:true}).includes(1));
+assert.ok(personalSupports(E.traceFromRecord(heldRecord)).every(e=>e.from!=='story:'+heldTime));
+heldRecord.story.entries=[heldEntry];
+heldRecord.trace={v:1,nodes:[{type:'story',id:heldTime,src:'known'},{type:'pattern',id:'1',src:'known'}],
+ edges:[{from:'story:'+heldTime,to:'pattern:1',edge:'supports',src:'user_confirmed',at:heldTime}]};
+const storedBefore=JSON.stringify(heldRecord.trace);
+assert.equal(personalSupports(E.traceFromRecord(heldRecord)).length,0);
+assert.equal(JSON.stringify(heldRecord.trace),storedBefore);
+heldRecord.trace=null;
+assert.equal(personalSupports(E.traceFromRecord(heldRecord,[{from:{type:'story',id:heldTime},to:{type:'pattern',id:'1'},edge:'supports',src:'user_confirmed'}])).length,0);
+/* Held current input must not read earlier entries or generate claims. */
+assert.deepEqual(E.srcPrior([heldEntry]),{});
+assert.equal(E.srcPrior([earlierEntry,heldEntry]).root,1);
+assert.equal(E.evLedger('I feel afraid.',[heldEntry],{}).claims.root.state,'candidate');
+const unreadLedger=E.evLedger(heldEntry.text,[earlierEntry],{active:{root:true}});
+assert.deepEqual(unreadLedger.ev,[]);
+assert.deepEqual(unreadLedger.claims,{});
+const priorTrap=new Proxy([], {get(){throw new Error('prior evidence must not be read');}});
+assert.deepEqual(E.evLedger(heldEntry.text,priorTrap,{}).ev,[]);
 console.log('Source voice -> Sniffer -> record graph -> intelligence contract PASS');

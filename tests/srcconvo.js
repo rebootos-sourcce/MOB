@@ -572,6 +572,28 @@ const fast = p => p.evaluate(() => { SRC_TAIL_MS = 90; });
     await p.cx.close();
   }
 
+  /* --------------------------------------------------------------- 11 */
+  if(sel('11')) console.log('\n=== 11. graph consumer cache follows explicit user verdicts ===');
+  if(sel('11')) for(const [w,h] of [[1600,1000],[390,844]]) {
+    const p=await open(browser,w,h);
+    const checks=await p.evaluate(()=>{
+      const out=[],check=(name,pass)=>out.push({name,pass:!!pass});
+      const profile=blankProfile('SYNTHETIC_GRAPH_CACHE'), entry={t:'2026-11-28T12:00:00Z',text:'I feel afraid.',bands:{root:1},ob:{yes:[1],no:[]}};
+      profile.story.entries=[entry]; const initial=loopOf(profile);
+      check('initial confirmed graph',initial.confirmed===1);
+      check('unchanged input reuses memo',loopOf(profile)===initial);
+      entry.verdicts=[{seat:'root',v:'no'}]; const actual=loopRead(profile), current=loopOf(profile);
+      check('rejection refreshes cached consumer',actual.confirmed===0&&current.confirmed===actual.confirmed&&current!==initial);
+      delete entry.verdicts; check('removing verdict restores explicit yes',loopOf(profile).confirmed===1);
+      entry.ob.yes=[]; check('removing yes refreshes confirmation',loopOf(profile).confirmed===0);
+      entry.ob.yes=[1]; check('new yes refreshes confirmation',loopOf(profile).confirmed===1);
+      return out;
+    });
+    checks.forEach(c=>ok(c.pass,w+': '+c.name));
+    ok(!p.errs.length,w+': no page errors: '+p.errs.join(' | '));
+    await p.cx.close();
+  }
+
   await browser.close();
   console.log('\n===== ' + (n - fails.length) + ' passed, ' + fails.length + ' failed =====');
   if (fails.length) { fails.forEach(f => console.log('  FAIL  ' + f)); process.exit(1); }

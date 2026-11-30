@@ -115,13 +115,16 @@ function srcNegated(src,at,floor){
  var run=before.slice(Math.max(0,before.length-SRC_NEG_W));
  return run.some(function(w){return SRC_NEG.indexOf(w)>=0;});}
 
-/* how many earlier committed entries touched each seat. Reads only the seat
-   keys a commit already stored, never the text. */
+/* How many eligible earlier commits touched each seat. Text is checked only
+   for the existing safety stop, never exported or used as historical wording.
+   A legacy/imported band map cannot bring a held entry back into the read. */
 function srcPrior(entries){
  var out={};
  (entries||[]).forEach(function(e){
+  var bands=(e&&e.bands)||{}, keys=Object.keys(bands);
+  if(!keys.length||(e&&typeof e.text==='string'&&srcSafe(e.text)))return;
   var declined=storyDeclinedSeats(e&&e.verdicts);
-  Object.keys((e&&e.bands)||{}).forEach(function(k){
+  keys.forEach(function(k){
    if(!declined[k]&&K2BAND[k]&&(e.bands[k]||0)>0)out[k]=(out[k]||0)+1;});});
  return out;}
 

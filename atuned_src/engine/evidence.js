@@ -153,6 +153,9 @@ function evCueRows(t,dims,nm){
 function evLedger(text,entries,o){
  o=o||{};
  var t=String(text||''), out={ev:[], claims:{}, order:[], thread:null, root:null, verdicts:[], behave:{}};
+ /* The safety stop applies before earlier evidence, cues or active claims.
+    A stopped turn has no ledger reading, even with a populated record. */
+ if(srcSafe(t))return out;
  var prior=srcPrior(entries||[]);
  var heard=srcHear(t,prior,o.active||null);
  var p=t.trim()?parseStory(t):null, nm=normMap(t);
