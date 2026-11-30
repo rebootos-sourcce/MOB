@@ -1086,3 +1086,7 @@ Targeted reachability 65/66 in the initial direct search; Source AI read-only su
 
 ### 2026-11-30 — Super-Complex verification checkpoint
 PR #257 read-only build 46491600005 passed; artifact 15412850918. Independent numerical parity 1,000/1,000. Fixed one-shot artifact transport scoped only to #257; generated products will count as committed only after actual fast-forward verification. Browser and shared release-contract acceptance remain open.
+
+
+### 2026-11-30 — Super-Complex generated products verified and committed
+Successful exact-artifact transport 46492329814, commit 4c96a6d; four generated paths only. Temporary workflows removed. Additional directed K6/K6o grid of 56,000 evaluations produced no witness, so its reachability remains unresolved. Mainline and PR #256 not merged; full standard CI and shared release/evidence acceptance remain open.
