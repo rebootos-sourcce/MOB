@@ -135,7 +135,10 @@ function srcVoiceIntelligence(text,record,opts){
   return {voice:v.voice,intelligence:out};}
  /* Read user-attributed narrative over a bounded explicit session window.
   * No historic raw journal or user identifiers leave this function. */
- var userTurns=Array.isArray(o.turns)?o.turns.slice(-11).filter(function(x){return typeof x==='string';}):[];
+ /* Keep positions for the session-local references but do not let a
+  * held earlier turn become narrative or charge evidence on a later turn. */
+ var userTurns=Array.isArray(o.turns)?o.turns.slice(-11).filter(function(x){return typeof x==='string';})
+  .map(function(x){return srcSafe(x)?'':x;}):[];
  if(userTurns[userTurns.length-1]!==t)userTurns.push(t);
  out.narrative=srcVoiceNarrative(userTurns);
  /* The TULA episode reader is a pure report of explicit user turns. A rank

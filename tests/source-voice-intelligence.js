@@ -164,4 +164,19 @@ assert.equal(revokedIntel.intelligence.narrative,null);
 assert.equal(revokedIntel.intelligence.emotionCycle,null);
 assert.equal(E.srcVoiceEvidenceBus(revokedIntel,{allowSessionShare:true}).packets.length,0);
 assert.deepEqual(E.srcConfirmedStoryAddresses('I feel afraid.',trip,revokedOpts),[]);
+
+/* An earlier held turn must remain held when a later turn is ordinary.
+ * Blank slots preserve the session positions used by the narrative readers. */
+const stoppedPrior='I want to kill myself. My sister was indignant, my mother avoidant and my father angry.';
+const stoppedCharge='I want to kill myself and I am enraged. I was furious.';
+const laterReflection='Now I see their patterns in myself.';
+const ordinaryPrior='My sister was indignant, my mother avoidant and my father angry.';
+assert.equal(E.srcSafe(stoppedPrior),true);
+assert.equal(E.srcSafe(stoppedCharge),true);
+const later=(text,turns)=>E.srcVoiceIntelligence(text,user,{allowProfile:false,turns}).intelligence;
+assert.deepEqual(later(laterReflection,[stoppedPrior]),later(laterReflection,['']));
+assert.deepEqual(later('I am feeling better today.',[stoppedCharge]),later('I am feeling better today.',['']));
+assert.equal(later('I am feeling better today.',[stoppedCharge]).emotionCycle.observations.length,0);
+assert.equal(later(laterReflection,[ordinaryPrior]).narrative.familyToSelf,'FAMILY_TO_SELF_CANDIDATE');
+assert.deepEqual(later(laterReflection,[ordinaryPrior,stoppedPrior]),later(laterReflection,[ordinaryPrior,'']));
 console.log('Source voice -> Sniffer -> record graph -> intelligence contract PASS');
