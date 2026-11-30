@@ -135,4 +135,52 @@ yes(e.pointsRead(live).n===5,'exactly one credit after retry');
 yes(e.pPersist()&&e.pointsRead(live).n===5,'second save idempotent');
 const saved=e.pStore().find(x=>x.name==='Durability fixture'||x.nm==='Durability fixture'||x.id===live.id);
 yes(saved&&e.pointsRead(saved).n===5,'durable readback');
+/* Actual computed reading -> simulated release review -> receipt -> claim.
+   Does not execute a browser release or establish canonical reachability. */
+function runtimeAchievementFixture(e,yes){
+ const registry=e.pgEntityCatalogue(false), candidates=e.pgSuperCatalogue();
+ yes(!registry.some(x=>x.family==='supercomplex'),'registry-only report excludes resolver pair possibilities');
+ yes(candidates.every(x=>x.provenance==='runtime_derived'),'resolver possibilities retain derived provenance');
+ const p=e.blankProfile('Runtime receipt fixture'), now=new Date().toISOString();
+ for(const a of Object.values(p.axes)){a.held=8;a.opp=0;}
+ e.loadProfile(p);
+ const r=e.compute(), before=JSON.stringify([r.CQ,r.DQ,r.SQ]);
+ const ids=r.carrying.map(n=>n.i), reached=new Set(ids);
+ const supers=r.sups.filter(s=>e.leaves(s).some(n=>reached.has(n.i)));
+ yes(supers.length>0,'controlled compute fixture produces a reached runtime super-complex');
+ yes(supers.every(s=>e.codeOfEntry(s).ok),'actual computed pair resolves');
+ const masks=e.pgMaskReleaseCandidates(r,ids);
+ yes(masks.length===5&&masks.every(m=>m.reach>0),'actual reading and reached addresses offer all five visible masks in this fixture');
+ yes(!masks.some(m=>m.code==='professional'),'hidden mask not offered');
+ const defs=supers.map(s=>({fam:'sup',nm:s.nm,k:'entity:supercomplex:'+e.codeOfEntry(s).code}))
+   .concat(masks.map(m=>({fam:'mask',nm:m.nm,k:'entity:mask:'+m.code})));
+ const keys=()=>p.progress.marks.filter(m=>m.k.startsWith('entity:')).map(m=>m.k).sort();
+ const settle=()=>{const a=e.progressApply(p,e.progressSettle(p,now));yes(a.ok,'computed fixture settles');p.progress=a.progress;};
+ const sid='runtime_session_01';
+ yes(!e.progressSettle(p,now).marks.some(m=>m.k.startsWith('entity:')),'computed reading alone earns no entity receipt');
+ yes(e.relHitExecute(p,sid,defs.map(({fam,nm})=>({fam,nm})),now).ok,'simulated review presentation saved');
+ settle();yes(keys().length===0,'execution alone earns no entity receipt');
+ for(const [i,d] of defs.entries()){
+  const pat=e.relHitPat(d.fam,d.nm),decide=cmd=>e.relHitDecide(p,{ev:'runtime_'+cmd+'_'+i,sid,pat,cmd,mode:'control'},now);
+  yes(decide('hold').ok,'hold accepted for '+d.k);settle();yes(!keys().includes(d.k),'hold grants no receipt');
+  yes(decide('hit').ok,'confirmed hit accepted for '+d.k);settle();yes(keys().filter(k=>k===d.k).length===1,'one earned receipt for '+d.k);
+  yes(decide('reject').ok,'correction accepted for '+d.k);settle();
+  yes(keys().includes(d.k)&&e.progressWhy(p,d.k,now).rows[0].status==='removed','correction preserves receipt and discloses evidence state');
+ }
+ yes(JSON.stringify(keys())===JSON.stringify(defs.map(d=>d.k).sort()),'only actual fixture confirmations earned');
+ yes(e.pointsRead(p).n===0,'entity feedback does not award points');
+ const after=e.compute();yes(JSON.stringify([after.CQ,after.DQ,after.SQ])===before,'entity feedback does not alter CQ DQ SQ');
+ yes(!e.progressSettle(p,now).marks.length,'replay cannot grant another receipt');
+ const claim=e.journeyClaim(p,now);yes(claim.ok,'account claim accepts earned receipts');
+ yes(JSON.stringify(claim.claim.body.progress)===JSON.stringify(p.progress),'claim preserves corrected-evidence receipts');
+ const check=e.journeyClaimCheck(claim.claim,now);yes(check.ok&&JSON.stringify(check.body.progress)===JSON.stringify(p.progress),'claim boundary preserves complete receipt bag');
+ yes(['name','id','who','ui','plan'].every(k=>!(k in claim.claim.body)),'account claim preserves existing private-field exclusions');
+ const known=new Set(e.JOURNEY_CLAIM_SEND.concat(e.JOURNEY_CLAIM_NEVER));
+ yes(Object.keys(p).every(k=>known.has(k)),'all top-level fields have explicit account-claim classification');
+ const restored=e.validateProfile(JSON.parse(JSON.stringify(p)),{stored:true});
+ yes(restored.ok&&JSON.stringify(restored.profile.progress)===JSON.stringify(p.progress),'computed receipt bag survives profile reload');
+ e.loadProfile(e.blankProfile('after runtime achievement fixture'));
+ return {registryRows:registry.length,resolverCandidates:candidates.length,actualSuperPairs:supers.map(s=>e.codeOfEntry(s).code),maskReceipts:masks.length,earned:defs.length};
+}
+console.log('progress runtime fixture: '+JSON.stringify(runtimeAchievementFixture(e,yes)));
 console.log('progress entity: '+n+' assertions passed');

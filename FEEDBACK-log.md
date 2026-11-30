@@ -1088,3 +1088,6 @@ Candidate adds 66 resolver-valid fourth-rung identities for coverage audit, cano
 
 ### 2026-11-30 — Achievement claim integration
 Previous required engine gate identified unclassified progress in the first-run claim. Added validated receipt transfer to the existing analytic packet (no new network call), tested preservation and rejection of forged point amount or identity field. Full build verification pending.
+
+### 2026-11-30 — Achievement runtime verification and coverage clarification (PR #256)
+Expanded generated products committed f738aa68; temporary transport removed 0ba138fa. Owner challenged 66: six families plus six poles generate 66 resolver possibilities, not a canonical Super-Complex population; registry-only projection has 206 rows including staged records. Preserve separate ontology AI ownership; no promotion or denominator based on the resolver domain. Added actual-compute-to-simulated-review-to-receipt-to-claim regression to existing entity gate, locally 74/74 passed (one actual pair K3/K4 and five visible masks). Full browser/regression acceptance remains outstanding. See ENTITY_CONTRACT and EXECUTION_LOG.
