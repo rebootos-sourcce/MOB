@@ -23134,6 +23134,8 @@ function practiceLongitudinalRead(P,goalId,asOf){
   if(!beforeEnd(e.timestamp)||e.goal_id&&e.goal_id!==goalId)return false;
   return e.goal_id===goalId||eventLinks[e.id]===true;
  });
+ var scopedEvidence=Object.create(null);
+ evidence.forEach(function(e){scopedEvidence[e.id]=true;});
  var windows=[30,60,90].map(function(days){
   var start=end-days*86400000, inWindow=function(v){var n=ms(v);return isFinite(n)&&n>start&&n<=end;};
   var fidelity={scheduled:0,attempted:0,completed:0,partial:0,missed:0,skipped:0,interrupted:0,statusUnknown:0,qualityReported:0,eventRefs:[]};
@@ -23159,7 +23161,7 @@ function practiceLongitudinalRead(P,goalId,asOf){
   var outcomes=[], excludedOutcomeRefs=[];
   P.outcomes.forEach(function(o){
    if(o.goal_id!==goalId||!inWindow(o.timestamp))return;
-   var usable=(o.evidence_ids||[]).filter(function(id){var e=ix.evidence[id];return e&&beforeEnd(e.timestamp)&&ms(e.timestamp)<=ms(o.timestamp)&&(!e.goal_id||e.goal_id===goalId)&&e.type!=='negative'&&e.dimension==='effect'&&e.metric!==PR_COMPLETION;});
+   var usable=(o.evidence_ids||[]).filter(function(id){var e=ix.evidence[id];return e&&beforeEnd(e.timestamp)&&ms(e.timestamp)<=ms(o.timestamp)&&scopedEvidence[id]===true&&e.type!=='negative'&&e.dimension==='effect'&&e.metric!==PR_COMPLETION;});
    if(prOutcomeGoalMismatch(o,ix)||(o.status!=='unclear'&&!usable.length)){excludedOutcomeRefs.push(o.id);return;}
    outcomes.push({id:o.id,at:o.timestamp,reportedStatus:o.status,evidenceRefs:usable,before:valid(o.before),current:valid(o.current),target:valid(o.target)});
   });
