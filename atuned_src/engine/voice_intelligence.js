@@ -26,10 +26,15 @@
  * evidence-only intelligence report. No writes, no independent CQ scores.
  */
 function srcVoiceGraph(text,record,opts){
- var o=opts||{}, voice=srcVoiceSniff(text,o.prior,o.active);
+ var o=opts||{}, t=String(text||'');
  var base={status:'UNREAD',engine:'MOB/traceFromRecord',scope:'ACTIVE_RECORD_ONLY',
   matched:[], graphNodes:0, graphEdges:0, structures:[], gaps:0, refused:0};
- if(!String(text||'').trim())return {voice:voice,graph:base};
+ /* A stopped or revoked turn has no reason to traverse a personal graph.
+  * Keep the existing safety inquiry, but never consult the supplied record. */
+ if(o.revoked===true){base.status='REVOKED';return {voice:srcVoiceSniff(''),graph:base};}
+ if(!t.trim())return {voice:srcVoiceSniff(''),graph:base};
+ if(srcSafe(t))return {voice:srcVoiceSniff(t),graph:base};
+ var voice=srcVoiceSniff(t,o.prior,o.active);
  if(o.allowProfile!==true){base.status='CONSENT_REQUIRED';return {voice:voice,graph:base};}
  if(!record||typeof record!=='object'||Array.isArray(record)){
   base.status='NO_RECORD';return {voice:voice,graph:base};}
@@ -77,7 +82,7 @@ function srcVoiceGraph(text,record,opts){
    address or shared seat alone cannot establish a returning pattern. */
 function srcConfirmedStoryAddresses(text,record,opts){
  var o=opts||{};
- if(o.allowProfile!==true||!record||!String(text||'').trim()||srcSafe(text))return [];
+ if(o.revoked===true||o.allowProfile!==true||!record||typeof record!=='object'||Array.isArray(record)||!String(text||'').trim()||srcSafe(text))return [];
  var named=Object.create(null);
  parseStory(text,o.verdicts).imprints.forEach(function(im){
   if(!im.inferred&&im.node!=null)named[traceKey('pattern',im.node)]=im.node;
@@ -120,6 +125,7 @@ function srcVoiceIntelligence(text,record,opts){
   gaps:['ancestral lineage relationships not independently measured',
    'CQDQ law grades and full knowledge graph traversal not connected to voice'],
   instruction:'Respond to actual words. An inference is not an identity or a cause. Never auto-prompt.'};
+ if(o.revoked===true){out.status='UNREAD';return {voice:v.voice,intelligence:out};}
  if(!t.trim())return {voice:v.voice,intelligence:out};
  /* An entry srcSafe (engine/safe.js) stops is heard as nothing everywhere
   * else in the engine, so it is read as nothing here: no evidence, no

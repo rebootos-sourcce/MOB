@@ -139,4 +139,29 @@ const family=E.srcVoiceIntelligence('I am so angry at my mother.',user,{allowPro
 assert.equal(family.intelligence.status,'READ');
 assert.ok(family.intelligence.evidence.length>0);
 assert.equal(family.intelligence.safe,undefined);
+/* A held turn is not permission to read graph metadata, and revocation
+ * wins over a stale grant. A getter makes a profile read observable even
+ * if the final report would otherwise discard the result. */
+const guarded=E.srcVoiceGraph(crisis,user,{allowProfile:true});
+assert.equal(guarded.graph.status,'UNREAD');
+assert.equal(guarded.graph.graphNodes,0);
+assert.equal(guarded.graph.graphEdges,0);
+assert.deepEqual(guarded.graph.structures,[]);
+assert.equal(stopped.intelligence.graphStatus,'UNREAD');
+const trip=new Proxy({}, {get(){throw new Error('profile must not be read');}});
+assert.equal(E.srcVoiceGraph(crisis,trip,{allowProfile:true}).graph.status,'UNREAD');
+const revokedOpts={allowProfile:true,revoked:true};
+const revokedGraph=E.srcVoiceGraph('I feel afraid.',trip,revokedOpts);
+assert.equal(revokedGraph.graph.status,'REVOKED');
+assert.equal(revokedGraph.graph.graphNodes,0);
+assert.equal(revokedGraph.voice.status,'UNREAD');
+assert.deepEqual(revokedGraph.voice.hits,[]);
+const revokedIntel=E.srcVoiceIntelligence('I feel afraid.',trip,revokedOpts);
+assert.equal(revokedIntel.intelligence.graphStatus,'REVOKED');
+assert.equal(revokedIntel.intelligence.status,'UNREAD');
+assert.deepEqual(revokedIntel.intelligence.evidence,[]);
+assert.equal(revokedIntel.intelligence.narrative,null);
+assert.equal(revokedIntel.intelligence.emotionCycle,null);
+assert.equal(E.srcVoiceEvidenceBus(revokedIntel,{allowSessionShare:true}).packets.length,0);
+assert.deepEqual(E.srcConfirmedStoryAddresses('I feel afraid.',trip,revokedOpts),[]);
 console.log('Source voice -> Sniffer -> record graph -> intelligence contract PASS');
