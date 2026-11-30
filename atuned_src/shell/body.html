@@ -1378,18 +1378,10 @@
        named section that folds, one open at a time. Selection unfolds itself
        when the wheel is clicked. -->
   <div class="col" id="rcol"><div class="glass panel sc" id="rpanel">
-   <!-- AND THIS COLUMN CLOSES TOO. LO in TASKS.md, his words: "Add a widget to
-        the right menu to collapse it." The left column's fold, lfold, mirrored:
-        the same control in the same corner of the rail's head, the panel drawn
-        with its bar on the right, and the chevron pointing the way the column
-        goes. Shut, it is the one thing left in the column, so the way back is
-        where the way out was. Kept in the store beside the left one, ui/ui.js,
-        railFold. -->
-   <button class="rfold" id="rfold" type="button" aria-controls="rpanel"
-    aria-expanded="true" aria-label="Close the right column">
-    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-     <rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M15 4.5v15"/>
-     <path class="lf-ch" d="M8.4 9.4L11 12l-2.6 2.6"/></svg></button>
+   <!-- THE FOLD THAT CLOSED THIS COLUMN, #rfold, is gone, 30 November: his
+        "Get rid of that right panel's ability to close", on the Insight
+        display. railShut in ui/ui.js answers open on every tab, so a column
+        somebody shut before today opens again. -->
    <!-- THE FLOW MENU. Ruled 2 October, his words: "On the flow pages, get rid of
         the left and right menu. Actually, sorry. Move the new ritual to the
         right menu." So on Flow the left column is gone and this column holds
@@ -1440,11 +1432,15 @@
         (#person) is gone: a domain is one more thing the reading reads when
         it is selected. The key stays you: a key is identity, and the word is
         what a person reads.
-        #insight is written by railInsight (ui/insightui.js) and #stack by
-        railStack (both in ui/insightui.js). #insaudio is the one slot the Insight audio
-        button attaches to (insightAudioSlot), empty until that branch lands. -->
-   <div class="lsec open" data-rail="right" data-sec="you">
-    <button class="lsec-hd" type="button"><span><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3.6" width="14" height="16.8" rx="2"/><path d="M8.6 8.4h6.8M8.6 12h6.8M8.6 15.6h4"/></svg>Insight</span><i></i></button>
+        #insight is written by railInsight (ui/insightui.js). #insaudio is the
+        one slot the Insight audio button attaches to (insightAudioSlot), empty
+        until that branch lands.
+        THE DISPLAY, 30 November (ui/insightui.js says it in his words). The
+        section no longer folds, so its head is a heading and not a button,
+        and data-fixed keeps wireSections off it (ui/ui.js). The stack that
+        stood under the Chain, #stack, is cut. -->
+   <div class="lsec open" data-rail="right" data-sec="you" data-fixed="1">
+    <div class="lsec-hd" role="heading" aria-level="2"><span><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3.6" width="14" height="16.8" rx="2"/><path d="M8.6 8.4h6.8M8.6 12h6.8M8.6 15.6h4"/></svg>Insight</span></div>
     <span class="ins-audio" id="insaudio"></span>
     <div class="lsec-bd">
      <!-- TALK TO SOURCE AI, ON THE SUMMARY ONLY, 21 November. The Summary
@@ -1455,22 +1451,23 @@
           person there and presses the Journal's own hello (stHello,
           ui/storyui.js), which is the same act the ring there performs.
           Wired by sumHelloWire, ui/summary.js. Hidden off the Summary,
-          head.html .sum-hello. -->
+          head.html .sum-hello. On every page since 29 November, and since
+          30 November a 44 pixel ring in the section's top right corner with
+          no word beside it, its name on hover and tap (head.html #sumhello). -->
      <button class="sum-hello" id="sumhello" type="button" aria-label="Talk to Source AI"
       data-tip-k="Talk to Source AI" data-tip="Opens Source AI on Discover, where you speak and she answers.">
       <svg viewBox="0 0 88 88" aria-hidden="true"><circle class="sth-ring2" cx="44" cy="44" r="40"></circle><circle class="sth-ring" cx="44" cy="44" r="30"></circle><circle class="sth-dot" cx="44" cy="44" r="3.2"></circle></svg>
-      <span>Talk to Source AI</span></button>
+      </button>
      <!-- Where to start. A field with nothing in it had a tooltip saying to
          write a story, which is rule 10 broken: a control with no affordance
          is the same as a missing feature. The two ways in are here, and only
          while there is nothing to read. -->
      <div class="start" id="start"></div>
-     <div id="insight"></div>
+     <div class="ins-disp" id="insdisp"><div id="insight"></div></div>
      <!-- THE CHAIN, 29 November: one line from the address up to the
           character, parent above child, written by railChain (ui/inforail.js)
           off the same graph the trace card reads. -->
      <div class="ich-w" id="inspath"></div>
-     <div class="stack" id="stack"></div>
     </div>
    </div>
 

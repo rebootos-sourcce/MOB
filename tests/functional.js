@@ -1451,7 +1451,7 @@ const kb=await page.evaluate(()=>{
  /* THE FIVE TABS ARE GONE, 18 November: the stack is six levels now, each a
     header, and the child emotions' header carries the name in its aria-label
     where the tab did. Read off the headers in the order they stand. */
- const stack=[...document.querySelectorAll('#stack .stk-lv .stk-lh')]
+ const stack=[...document.querySelectorAll('#rpanel .stk-lv .stk-lh,#stack')]
   .map(e=>(e.getAttribute('aria-label')||'').trim().replace(/\s+/g,' '));
  const text=document.body.innerText;
  return {secs,all,hit,none,foundAll,opened,walked,marks,empty,pool,held,chip,dash,rail,stack,text,
@@ -1516,8 +1516,12 @@ const kb=await page.evaluate(()=>{
   'and the rail no longer calls the nine fetters');
  /* the word moved off the tab's face to its aria-label, 14 November, but
     the name itself is unchanged: child emotions, not fetters. */
- ok(kb.stack.some(h=>/^Child emotions/.test(h)),
-  'the stack level\'s aria-label calls them child emotions, got '+kb.stack.join(' | '));
+ /* THE STACK LEFT THE RAIL, 30 November (THE DISPLAY, ui/insightui.js): "anything
+   that is beneath a summary panel... we're going to cut that out". Its child
+   emotions level was where this held the name; the name is held on the deck
+   that carries them, and the rail is held to draw no level at all. */
+ok(kb.stack.length===0&&kb.names.indexOf('Child emotions')>=0,
+  'the rail draws no stack level and the child emotions keep their name on their deck, got '+JSON.stringify({levels:kb.stack.length}));
  ok(!/child fetter/i.test(kb.text),
   'and the phrase child fetter reaches no surface');}
 /* ALL 112, NEVER 108. W is the 108 somatic addresses and the four field
@@ -2242,7 +2246,10 @@ const tapped=await tapPg.evaluate(()=>{
  runDomDrill(d0); render();
  const d=(document.getElementById('rdrill').textContent||'').replace(/\s+/g,' ');
  const ins=document.getElementById('insight');
- return {none, name:(ins.querySelector('.ins-nm')||{}).textContent||'', kind:(ins.querySelector('.ins-kd')||{}).textContent||'',
+ /* the kind left the line under the name for the ring, 30 November (THE
+    DISPLAY, ui/insightui.js: "I want everything to fit on one line"), and is
+    read off the ring's own name, which is what a screen reader says */
+ return {none, name:(ins.querySelector('.ins-nm')||{}).textContent||'', kind:(ins.querySelector('.ins-rk')||{getAttribute:()=>''}).getAttribute('aria-label')||'',
   paras:ins.querySelectorAll('.ins-pg[data-on] .ins-p').length, dom:d0.nm, opened:d.length,
   full:/Blueprint domain/i.test(d)&&/cluster/i.test(d)&&(/Read clear/i.test(d)||/What it is/i.test(d))};});
 ok(!tapped.none.psum&&!tapped.none.person,'the blueprint domain card is not on the rail');
@@ -2404,7 +2411,7 @@ const rel=await page.evaluate(()=>{
     press. Where it is drawn the press goes through the same refusal. */
  const b=document.getElementById('bRel');
  if(b)b.click();
- insRunRelease(null);
+ insRelOpen(null);
  return {l0, wait:true, drawn:!!b};});
 await page.waitForTimeout(3200);
 const relAfter=await page.evaluate(()=>SINAMES.map(l=>S.law[l]).join());
@@ -5546,11 +5553,15 @@ const relOffer=await page.evaluate(async()=>{
   const pool=[].concat(r.sups,r.hys,r.cxs,r.sabs).filter(o=>!o.over&&leaves(o).some(n=>n.cf&&n.sq>=1));
   const pick=pool.sort((a,b)=>b.w-a.w)[k%Math.max(1,pool.length)];
   S.pin=pick||null; if(pick)runDrill(pick); render();
-  const b=document.getElementById('bRel');
+  /* 30 November: Release opens the Imprints picker with the pattern's
+     addresses picked (insRelOpen) instead of the release card, so offered
+     means the picker opened holding picks, and the next pass goes back */
+  const b=document.getElementById('bRel'); IMP_PICK={};
   if(b)b.click();
   await new Promise(z=>setTimeout(z,60));
-  seen.push({run:k+1,carrying:r.carrying.length,picked:!!pick,drawn:!!b,opened:RUN.open,q:RUN.queue.length});
-  if(RUN.open){RUN.phase='run';RUN.idx=1e9;relCoolDown();relClose();}
+  const picks=Object.keys(IMP_PICK).filter(x=>IMP_PICK[x]).length;
+  seen.push({run:k+1,carrying:r.carrying.length,picked:!!pick,drawn:!!b,opened:S.tab===TAB.IMPRINTS&&picks>0&&!RUN.open,q:picks});
+  IMP_PICK={}; setTab(TAB.FIELD); render();
  }
  return seen;});
 relOffer.forEach(s=>{
@@ -8181,11 +8192,11 @@ console.log('\n=== the Field drawn three ways, and the switch between them (BP8)
    bare:[...document.querySelectorAll('.lsec-hd')].filter(h=>!h.querySelector('svg')).map(h=>h.textContent.trim()),
    mx:/Architect|Engine|Weaver|Witness/.test((document.getElementById('mxk')||{}).textContent||''),
    /* RUNNING NOW LEFT THE RAIL, 18 November ("Running now, grandiosity, that's all
-      repeat, get rid of that"), and the stack under the Insight reading is the
-      one list of what is running. This held that every Running chip was a badge
-      with its pill and its tier's mark. It holds that every pattern row of the
-      stack is a bar with its figure and its track. */
-   run:[...document.querySelectorAll('#stack .stk-row .stk-am')].map(e=>!!e.querySelector('.rb-v')&&!!e.querySelector('.rb-t')),
+      repeat, get rid of that"), and the stack under the Insight reading became
+      the one list of what is running, until 30 November cut it too. What runs
+      is read on the Chain now, parent to child. This held a Running chip, then a
+      stack bar; it holds that every Chain rung wears its mark and its name. */
+   run:[...document.querySelectorAll('#inspath .ich-r')].map(e=>!!e.querySelector('.ich-g svg,.ich-c .ich-g svg')&&!!e.querySelector('.ich-nm')),
    heads:[...document.querySelectorAll('#spirit .sp-hd')].every(h=>!!h.querySelector('svg'))};
   sec.querySelector('.lsec-hd').click();
   /* a blank profile has no birth, and the summary says what unlocks it */
@@ -8221,7 +8232,7 @@ console.log('\n=== the Field drawn three ways, and the switch between them (BP8)
  ok(!fv.bare.length,'every section header carries its mark, bare: '+fv.bare.join(', '));
  ok(fv.heads,'and every Root Energetics heading its system\'s');
  ok(!fv.mx,'the matrix carries no root names');
- ok(fv.run.length&&fv.run.every(Boolean),'every pattern row of the stack is a bar with its figure and its track, '+fv.run.length);
+ ok(fv.run.length&&fv.run.every(Boolean),'every rung of the Chain wears its mark and its name, '+fv.run.length);
  for(const v of ['frames','dial']){const x=fv.fe[v];
   /* three paths a feather, and a reading at nought draws none, so the count
      is a multiple of three up to the layer's size and never empty */
@@ -8269,31 +8280,29 @@ console.log('\n=== the Field drawn three ways, and the switch between them (BP8)
   return {kept,open:!document.body.classList.contains('lshut')&&!!document.getElementById('fdock').offsetParent,
    exp:document.getElementById('lfold').getAttribute('aria-expanded'),stored:STORE.get('lcol')};});
  ok(fold2.kept&&fold2.open&&fold2.exp==='true'&&fold2.stored==='open','a reload keeps it shut, and one press opens it again, '+JSON.stringify(fold2));
- /* AND THE RIGHT ONE, LO: "Add a widget to the right menu to collapse it."
-    The same four things held of it, and one more: a surface with no right
-    column in its row, Settings, keeps its one track with both shut rather
-    than being laid into the 58 pixel one the fold adds. */
+ /* AND THE RIGHT ONE NO LONGER SHUTS, 30 November, his words: "Get rid of that
+    right panel's ability to close." LO's control is gone, the column holds the
+    stage to its width, Settings with the left shut keeps its one full track,
+    and a shut stored before the change does not survive a reload, because
+    with no control there would be no way to open it again. */
  const rf=await fp.evaluate(async()=>{const st=()=>document.getElementById('stage').getBoundingClientRect().width;
   const two=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
-  const b=document.getElementById('rfold'), open0=!document.body.classList.contains('rshut'), w0=st();
-  b.click(); await two();
-  const shut={w:st(),exp:b.getAttribute('aria-expanded'),stored:STORE.get('rcol'),
-   seen:[...document.getElementById('rpanel').children].filter(e=>e.offsetParent).map(e=>e.id),
-   tap:b.getBoundingClientRect().width>=44&&b.getBoundingClientRect().height>=44};
+  const w0=st(), shut0=document.body.classList.contains('rshut');
+  railTab(); await two();
+  const o={w0,shut0,fold:!!document.getElementById('rfold'),w1:st(),shut1:document.body.classList.contains('rshut'),
+   seen:!!document.getElementById('rdrill-none').closest('.lsec').offsetParent};
   document.getElementById('lfold').click(); setTab(TAB.SETTINGS); await two();
-  const set=document.getElementById('settings').getBoundingClientRect().width;
+  o.set=document.getElementById('settings').getBoundingClientRect().width;
   setTab(TAB.FIELD); document.getElementById('lfold').click(); await two();
-  return {open0,w0,shut,set,vw:innerWidth};});
- ok(rf.open0&&rf.shut.w>rf.w0+150&&rf.shut.exp==='false'&&rf.shut.seen.join()==='rfold'&&rf.shut.tap&&rf.shut.stored==='shut',
-  'the right column opens by default, and shuts to its one control with the stage taking the width, '
-  +Math.round(rf.w0)+' to '+Math.round(rf.shut.w)+', '+JSON.stringify(rf.shut));
- ok(rf.set>rf.vw*0.8,'Settings with both columns shut keeps its one full track, '+Math.round(rf.set)+' of '+rf.vw);
+  o.vw=innerWidth; try{STORE.set('rcol','shut');}catch(e){}
+  return o;});
+ ok(!rf.fold&&!rf.shut0&&!rf.shut1&&rf.seen&&Math.abs(rf.w1-rf.w0)<1,
+  'the right column has no fold control and stays open, the stage keeping its width, '+JSON.stringify(rf));
+ ok(rf.set>rf.vw*0.8,'Settings with the left column shut keeps its one full track, '+Math.round(rf.set)+' of '+rf.vw);
  await fp.reload({waitUntil:'load'}); await booted(fp); await frame(fp);
- const rf2=await fp.evaluate(async()=>{const kept=document.body.classList.contains('rshut');
-  document.getElementById('rfold').click(); await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
-  return {kept,open:!document.body.classList.contains('rshut')&&!!document.getElementById('rdrill-none').closest('.lsec').offsetParent,
-   exp:document.getElementById('rfold').getAttribute('aria-expanded'),stored:STORE.get('rcol')};});
- ok(rf2.kept&&rf2.open&&rf2.exp==='true'&&rf2.stored==='open','a reload keeps the right one shut too, and one press opens it again, '+JSON.stringify(rf2));
+ const rf2=await fp.evaluate(async()=>({stored:STORE.get('rcol'),shut:document.body.classList.contains('rshut'),
+  open:!!document.getElementById('rdrill-none').closest('.lsec').offsetParent}));
+ ok(rf2.stored==='shut'&&!rf2.shut&&rf2.open,'a shut stored before the fold went does not shut the right column after a reload, '+JSON.stringify(rf2));
  ok(on.view===3&&on.custom===null&&on.off.length===0&&on.n===on.want,'every layer starts on, Blueprint, nothing off on the bar: '
   +JSON.stringify(on));
  await fp.evaluate(()=>{layPick(1);render();});

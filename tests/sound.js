@@ -1165,7 +1165,9 @@ async function atmGate(browser,FILE,ok,booted){
  const fl=await fold('#lfold'), fb=await fold('#fbar .fb-tog'), frr=await fold('#rfold');
  ok(new Set(fl).size===2&&fl.every(k=>/^air-/.test(k)),'the left column opens with air leaning up and shuts with air leaning down, '+fl.join(', '));
  ok(new Set(fb).size===2&&fb.every(k=>/^air-/.test(k)),'and so does the bar\'s own fold, '+fb.join(', '));
- ok(new Set(frr).size===2&&frr.every(k=>/^air-/.test(k)),'and the right column, '+frr.join(', '));
+ /* the right column has no fold since 30 November ("Get rid of that right
+    panel's ability to close"), so there is nothing to sound */
+ ok(frr.length===1&&frr[0]==='missing #rfold','and the right column has no fold left to sound, '+frr.join(', '));
 
  /* ---------- hover, through the real pointer ---------- */
  const hv=async fn=>{ await fresh(); await pg.evaluate(()=>{ window.__h0=atmState().played; });

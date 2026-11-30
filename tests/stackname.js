@@ -93,14 +93,20 @@ async function stackNameGate(browser,FILE,ok,booted){
      The rung's header carries the word in its aria-label, where the tab did,
      and SN1 holds the same two things of it: it says Super complexes, and no
      part of it says Character. */
+  /* AND THE LEVEL IS A CHAIN RUNG NOW, 30 November: the stack was cut from the
+     rail (THE DISPLAY, ui/insightui.js), and the rung carries the kind in its
+     row (.ich-k) and the glossary's meaning on hover and tap. A super complex
+     is selected so the rung is on the line. */
   const field=await pg.evaluate(()=>{
    const b=document.querySelector('[data-fb="character"]');
-   const t=document.querySelector('#stack .stk-lv[data-lv="sup"] .stk-lh');
-   return {bar:b?b.getAttribute('aria-label'):null, tab:t?t.getAttribute('aria-label'):null,
-    tabTip:t?t.getAttribute('data-tip'):null};});
+   const r=computeSeen(); if(r.sups&&r.sups[0]){S.pin=r.sups[0]; render();}
+   const row=document.querySelector('#inspath .ich-r [data-irsk="sup"]'), t=row?row.closest('.ich-r').querySelector('.ich-k'):null;
+   const o={bar:b?b.getAttribute('aria-label'):null, tab:t?t.textContent+' '+(row.getAttribute('aria-label')||''):null,
+    tabTip:t?t.getAttribute('data-tip'):null};
+   S.pin=null; render(); return o;});
   ok(field.bar==='Super complexes','SN1: '+tag+'the Field bar\'s innermost switch is Super complexes, got '+JSON.stringify(field.bar));
-  ok((w<600&&field.tab===null)||(!!field.tab&&/^Super complexes/.test(field.tab)&&!/character/i.test(field.tab+' '+field.tabTip)),
-   'SN1: '+tag+'the stack\'s level for the rung reads Super complexes, got '+JSON.stringify(field));
+  ok(!!field.tab&&/^super complex /.test(field.tab)&&!/character/i.test(field.tab+' '+field.tabTip),
+   'SN1: '+tag+'the Chain\'s rung for it reads super complex, got '+JSON.stringify(field));
 
   /* ---- SN1, a pattern drill on the rung ---- */
   const drill=await pg.evaluate(()=>{

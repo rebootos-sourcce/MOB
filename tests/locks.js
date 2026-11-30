@@ -305,19 +305,29 @@ async function lockGate(browser,FILE,ok,booted){
      nothing is running, that the chain tabs were locked without a count and
      the fetters were not, and that an open locked tab showed the lock's panel.
      They hold the same three things of the levels. */
+  /* THE STACK LEFT THE RAIL, 30 November (THE DISPLAY, ui/insightui.js), and
+     the Chain is the rail's one line of what is running. It stops at the
+     first level the plan cannot see and stands the lock's brief panel at the
+     top of the line there (irChainHtml, ui/inforail.js). The same three
+     things are held of it: it says locked and never nothing, the level it
+     names is the first locked one above the address and no rung of a locked
+     kind is printed, and the panel is the lock's own, its sentence and its
+     button. */
   const rl=await pg.evaluate(()=>{
-   const lv=[...document.querySelectorAll('#stack .stk-lv')].map(l=>({k:l.getAttribute('data-lv'),
-    panel:!!l.querySelector('.lk-panel'),n:(l.querySelector('.stk-lc')||{}).textContent||'',
-    h:l.querySelector('.stk-lh').getBoundingClientRect().height}));
-   return {text:document.getElementById('stack').textContent.replace(/\s+/g,' '),
-    panels:document.querySelectorAll('#stack .lk-panel').length,lv:lv};});
-  ok(rl.panels>=2&&!/Nothing is running|Nothing running|None running/.test(rl.text),
+   const chain=document.getElementById('inspath'), kinds=['sab','cx','hy','sup'];
+   const first=kinds.filter(k=>!lockSees(k))[0]||'';
+   const words={sab:'saboteur',cx:'complex',hy:'hyper complex',sup:'super complex'};
+   const printed=[...chain.querySelectorAll('.ich-k')].map(e=>e.textContent);
+   const p=chain.querySelector('.lk-panel');
+   return {text:chain.textContent.replace(/\s+/g,' '),first,panels:chain.querySelectorAll('.lk-panel').length,
+    named:p?p.getAttribute('data-lock-panel'):'',
+    leaked:kinds.filter(k=>!lockSees(k)).filter(k=>printed.indexOf(words[k])>=0),
+    say:p?(p.querySelector('p')||{}).textContent||'':'',go:!!(p&&p.querySelector('.lk-go'))};});
+  ok(rl.panels>=1&&!/Nothing is running|Nothing running|None running/.test(rl.text),
    tag+'the rail says it is locked and never that nothing is running, '+rl.text.slice(0,120));
-  ok(rl.lv.filter(t=>['sup','hy','cx','sab'].indexOf(t.k)>=0).every(t=>t.panel&&t.n==='')
-   &&rl.lv.filter(t=>['sup','hy','cx','sab'].indexOf(t.k)>=0).length===4
-   &&rl.lv.find(t=>t.k==='fet')&&!rl.lv.find(t=>t.k==='fet').panel&&rl.lv.find(t=>t.k==='fet').n!=='',
-   tag+'the stack\'s chain levels are locked and print no count, the child emotions are not, '+JSON.stringify(rl.lv));
-  ok(rl.panels>=4,tag+'every locked level shows the lock\'s panel and not an empty list');
+  ok(rl.first&&rl.named===rl.first&&rl.panels===1&&rl.leaked.length===0,
+   tag+'the Chain stops at the first locked level, names it, and prints no rung of a locked kind, '+JSON.stringify({first:rl.first,named:rl.named,leaked:rl.leaked}));
+  ok(rl.say.length>10&&rl.go,tag+'the locked level shows the lock\'s panel, its sentence and its button, and not an empty list');
   /* summary, analytics, imprints, avatar, drill */
   await pg.evaluate(()=>{setTab(TAB.SUMMARY);render();}); await pg.waitForTimeout(700);
   /* THE CHAIN IS RETIRED FROM THE SUMMARY OUTRIGHT, 20 November (cd55089c,
@@ -399,7 +409,11 @@ async function lockGate(browser,FILE,ok,booted){
   /* ---- 11 · A LAPSED PLAN READS AS FREE ---- */
   for(const st of ['canceled','unpaid','something_new']){
    await as('three',st);
-   const lp=await pg.evaluate(()=>({n:[...document.querySelectorAll('[data-lock]')].filter(e=>e.getClientRects().length>0).length,seen:computeSeen().sabs.length}));
+   /* a lock panel counts as a lock on screen, the way shown() above counts it:
+      at 390 the glass bar's locked switches are off the screen, and since
+      30 November the rail says locked with the Chain's panel rather than the
+      stack's locked level headers, which were what this counted there */
+   const lp=await pg.evaluate(()=>({n:[...document.querySelectorAll('[data-lock],.lk-panel')].filter(e=>e.getClientRects().length>0).length,seen:computeSeen().sabs.length}));
    ok(lp.n>0&&lp.seen===0,tag+'a tier three record that is '+st+' reads free, so the chain is locked again, '+JSON.stringify(lp));}
   await as('three','past_due');
   ok((await shown()).length===0,tag+'while past due keeps sight, as it keeps access, '+(await shown()).join());

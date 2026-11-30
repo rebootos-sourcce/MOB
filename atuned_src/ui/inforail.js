@@ -94,23 +94,40 @@ function irRung(type,id,label,r,selKey){
   +(press?'<button type="button" class="ich-b"'+press+' aria-label="'+esc(label+', '+word)+'">'+nm+'</button>'
    :'<span class="ich-b ich-st">'+nm+'</span>')
   +'<span class="ich-k"'+unpAttr(word,null,word.charAt(0).toUpperCase()+word.slice(1))+'>'+esc(word)+'</span></li>';}
+/* the Chain's heading, its glyph, its name and its meaning on hover and tap */
+function irChainHd(){
+ var tip=unpackOf('chain');
+ return '<div class="stk-lh ich-h" tabindex="0" role="heading" aria-level="3" data-tip-k="Chain" data-tip="'+esc(tip)+'"'
+  +' aria-label="'+esc('Chain. '+tip)+'">'+svgI('<path d="'+IR_CHAINGLYPH+'"/>')+'<b>Chain</b></div>';}
 function irChainHtml(r){
  var g=insGraph(); if(!g)return '';
- var sel=insSelNow(), i0=irChainFrom(sel,r); if(i0<0)return '';
+ var sel=insSelNow(), i0=irChainFrom(sel,r);
+ /* NO LINE, BECAUSE THE PLAN LOCKS IT, 30 November. With nothing selected
+    the line starts from the heaviest saboteur, and on a plan that cannot see
+    saboteurs the locked reading has none, so this returned nothing and the
+    rail said nothing about the chain at all: the stack's locked levels had
+    said it until the stack was cut. Measured by tests/locks.js on a free
+    record, the Chain empty at both widths. The heading and the lock's panel
+    stand instead. */
+ if(i0<0){var lk=typeof lockSees==='function'?['sab','cx','hy','sup'].filter(function(k){return !lockSees(k);})[0]:'';
+  return lk&&typeof lockPanelHtml==='function'?irChainHd()+lockPanelHtml(lk,{brief:true}):'';}
  var L=stkLineage(sel,r), selKey=sel?(sel.kind==='addr'?'addr:'+sel.i:sel.kind+':'+sel.nm):'';
  var line=tsChainLine(g,'pattern:'+i0,irPick(r,L,g));
- var rungs=[irRung('pattern',i0,BY[i0].k,r,selKey)], above=[];
+ var rungs=[irRung('pattern',i0,BY[i0].k,r,selKey)], above=[], locked='';
  for(var j=0;j<line.length;j++){
   var pt=line[j].pt, k=IR_KIND[pt.type];
-  /* a level the plan cannot see ends the line there: the stack greys that
-     level and names the tier, and the chain never prints what it hides */
-  if(k&&typeof lockSees==='function'&&!lockSees(k))break;
+  /* a level the plan cannot see ends the line there, and the chain never
+     prints what it hides. It says so where it stops: the stack greyed that
+     level and named the tier until 30 November, and with the stack cut the
+     line would simply have ended, which reads as nothing running above it.
+     The lock's own brief panel stands at the top of the line instead, the
+     same one the stack drew (lockPanelHtml, ui/lock.js). */
+  if(k&&typeof lockSees==='function'&&!lockSees(k)){locked=k; break;}
   var label=(pt.card&&pt.card.label!=null)?String(pt.card.label):String(pt.id);
   if(IR_ABOVE.indexOf(pt.type)>=0)above.push(irChip(pt.type,label,r));
   else if(pt.type!=='character')rungs.push(irRung(pt.type,pt.id,label,r,selKey));}
- var tip=unpackOf('chain');
- return '<div class="stk-lh ich-h" tabindex="0" role="heading" aria-level="3" data-tip-k="Chain" data-tip="'+esc(tip)+'"'
-  +' aria-label="'+esc('Chain. '+tip)+'">'+svgI('<path d="'+IR_CHAINGLYPH+'"/>')+'<b>Chain</b></div>'
+ return irChainHd()
+  +(locked&&typeof lockPanelHtml==='function'?lockPanelHtml(locked,{brief:true}):'')
   +'<ol class="ich" aria-label="Chain, parent first">'
   +(above.length?'<li class="ich-r ich-up">'+above.reverse().join('')+'</li>':'')
   +rungs.reverse().join('')+'</ol>';}
@@ -129,12 +146,26 @@ function irChip(type,label,r){
  return '<span class="ich-c" style="--c:'+col+'"'+(unpAttr(word,null,label+', '+word)||' tabindex="0"')
   +' aria-label="'+esc(label+', '+word)+'"><span class="ich-g" aria-hidden="true">'+svgI('<path d="'+INS_PLAINGLYPH+'"/>')+'</span>'
   +'<span class="ich-nm">'+esc(label)+'</span></span>';}
+/* RELEASE AT THE FOOT OF THE CHAIN, AND THE PAGER UNDER IT, 30 November (THE
+   DISPLAY, ui/insightui.js). Release stood inside the reading, under its
+   dots, mid panel; it is the last thing the Chain leads to now, the address
+   the chain climbs from, joined to the address rung by the Chain's own line.
+   It is drawn only where the reading would offer one (insightCanRelease, so
+   the safety check and a pattern with nothing to work still draw none), and
+   it opens the Imprints picker (insRelOpen), not a run. */
+function irFootHtml(r,chained){
+ var sel=insSelNow(); if(!INS_OUT||!sel)return '';
+ var rel=insightCanRelease(sel,r);
+ return (rel.ok?'<div class="ins-rel ir-rel'+(chained?' ir-tied':'')+'"><button type="button" class="btn" id="bRel" data-tip-k="Release"'
+   +' data-tip="Opens Imprints with every place this holds picked.">'
+   +svgI(INS_RUNGLYPH)+'Release</button></div>':'')
+  +insPagerHtml();}
 function railChain(r){
  var host=document.getElementById('inspath'); if(!host)return;
  r=r||computeSeen();
  if(r.unread){host.innerHTML=''; return;}
  var h=''; try{h=irChainHtml(r);}catch(e){h='';}
- host.innerHTML=h;}
+ host.innerHTML=h+irFootHtml(r,!!h); insPagerPaint();}
 
 /* the presses, delegated once: the rail is rebuilt on every render */
 document.addEventListener('click',function(e){

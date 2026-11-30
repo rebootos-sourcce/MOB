@@ -640,6 +640,9 @@ function railOf(sec){return sec.dataset.rail||'left';}
 function wireSections(){
  document.querySelectorAll('.lsec').forEach(function(sec){
   var hd=sec.querySelector('.lsec-hd'); if(!hd||hd._w)return; hd._w=1;
+  /* a fixed section is always open and its head presses nothing: Insight,
+     30 November, "Get rid of that right panel's ability to close" */
+  if(sec.hasAttribute('data-fixed'))return;
   /* OPENING A SECTION USED TO THROW THE RAIL DOWN THE PAGE.
 
      Opening Matrix put 171 cells into the rail, the column grew by 264px,
@@ -688,9 +691,9 @@ function wireSections(){
  paintSections();}
 function paintSections(){
  document.querySelectorAll('.lsec').forEach(function(sec){
-  var on=!!OPENSEC[railOf(sec)][sec.dataset.sec];
+  var fixed=sec.hasAttribute('data-fixed'), on=fixed||!!OPENSEC[railOf(sec)][sec.dataset.sec];
   sec.classList.toggle('open',on);
-  var hd=sec.querySelector('.lsec-hd');if(hd)hd.setAttribute('aria-expanded',on?'true':'false');});}
+  var hd=sec.querySelector('.lsec-hd');if(hd&&!fixed)hd.setAttribute('aria-expanded',on?'true':'false');});}
 /* THE LEFT COLUMN CLOSES, EZ in TASKS.md: "I want to be able to close up that
    column." A section folds its own body; this folds the whole column to the
    width of the one control that opens it again, and the stage takes the rest.
@@ -851,59 +854,26 @@ function colFold(){
    opens on option one, the bars, and a person who never types the address
    never meets this. The sheet that draws it is the last in head.html. */
 try{if(/[?&]rail=2(&|$)/.test(location.search))document.body.classList.add('rail2');}catch(e){}
-/* THE RIGHT COLUMN CLOSES, LO in TASKS.md: "Add a widget to the right menu to
-   collapse it." colFold's shape, and deliberately not its default. The left
-   starts shut on his ruling, GO; nobody has ruled the right shut, and it holds
-   the Reading and Selection, where every press on every surface answers. So
-   it opens unless this person shut it, on every width, and a store that
-   throws opens it too.
-   Kept in the store as lcol is and not on the profile the way Quiet is: two
-   columns folding in one browser is one person's arrangement of the screen,
-   and a fold that moved with the profile picker would open and shut the
-   column every time a worked example was loaded. */
-function railFoldPaint(shut){
- document.body.classList.toggle('rshut',shut);
- var b=$('rfold'); if(!b)return;
- var say=shut?'Open the right column':'Close the right column';
- b.setAttribute('aria-expanded',shut?'false':'true');
- b.setAttribute('aria-label',say); fbTip(b,say);}
-/* THE RIGHT COLUMN'S KEY, PER SURFACE, round RB. One shared key opened the
-   right column on Knowledge whenever it was open anywhere, which is every
-   surface, since it defaults open. Knowledge carries its own key and its own
-   default, shut, on his ruling above colKey. Every other surface keeps the
-   one shared key and the default it always had, open. */
-function railKey(){
- return (typeof TAB!=='undefined'&&S&&S.tab===TAB.KNOW)?'rcolk':'rcol';}
-function railShut(){
- /* RITUAL'S OWN RAIL NEVER SHUTS EITHER, round SW, and this is the one that
-    actually mattered: rcol is the shared key above, Field's, Compass's,
-    Journal's and Ritual's alike, since only Knowledge carries its own. A
-    right rail shut on any one of those already reads back shut on every
-    other, Ritual included, so without this a rail someone shut on the
-    Field would arrive shut here too, with no press left on this tab to
-    open it again. Returned before the store is read, and nothing is
-    written to it from here, so leaving Ritual leaves that shared choice
-    exactly as whichever surface that still carries the fold left it. */
- if(typeof TAB!=='undefined'&&S&&S.tab===TAB.RITUAL)return false;
- var k=railKey(), dflt=(k==='rcolk');
- try{var got=STORE.get(k); return got?(got==='shut'):dflt;}catch(e){return false;}}
+/* THE RIGHT COLUMN CLOSED FROM LO in TASKS.md ("Add a widget to the right
+   menu to collapse it") to 30 November, with its own key per surface from
+   round RB (rcol, and rcolk on Knowledge). Both are retired below. rshut is
+   still the one class the sheet reads for a shut column, so this keeps it
+   off. */
+function railFoldPaint(shut){ document.body.classList.toggle('rshut',!!shut); }
+/* THE RIGHT COLUMN NO LONGER SHUTS, 30 November. His words, on the Insight
+   display: "Get rid of that right panel's ability to close", and he is
+   moving away from the fold entirely. #rfold is gone from shell/body.html
+   and nothing writes rcol or rcolk any more. This answers open on every tab
+   whatever the store holds, because a person who shut the column before
+   today still has 'shut' stored, and with the control gone that column
+   would have stayed shut with nothing on the screen to open it. The keys are
+   left in the store rather than cleared: reading them is harmless now and a
+   write here would be one more thing that can fail. railTab still runs on
+   every tab change (ui/panels.js) and paints open, so a body still carrying
+   rshut from before the change loses it on the first one. Ritual's own
+   reason for never shutting, round SW, is the rule for every page now. */
+function railShut(){ return false; }
 function railTab(){ railFoldPaint(railShut()); }
-function railFold(){
- railFoldPaint(railShut());
- var b=$('rfold'); if(!b)return;
- /* the control is pinned over the rail's head, and once the rail has
-    scrolled it takes the panel's ground, head.html beside .rfold */
- var p=$('rpanel');
- if(p)p.addEventListener('scroll',function(){p.classList.toggle('scrolled',p.scrollTop>2);},{passive:true});
- b.onclick=function(){
-  /* THE IMPRINTS PAGE FOLDS LIKE EVERY OTHER NOW, 29 November. From 27
-     November its rail came only with a Detail drill and this press closed
-     the drill instead of folding; the info rail stands beside every page
-     since the 29th (ui/inforail.js), so the fold is the fold here too. */
-  var now=!document.body.classList.contains('rshut');
-  railFoldPaint(now);
-  try{STORE.set(railKey(),now?'shut':'open');}catch(e){}
-  if(!now&&typeof fitGrids==='function')requestAnimationFrame(fitGrids);};}
 
 /* ============================================================
    RENDER. One truth, five windows. Nothing here holds its own copy
@@ -915,8 +885,10 @@ function railFold(){
    The five tabs, the nested cascade, the well and insightSay (Built from,
    Feeds, Reading) are gone: his words, "Let's unnest them", and "This should
    just be the bars". railStack, stkAmount and stkFetBar kept their names and
-   live there now. DECISIONS.md, 18 November, names each earlier ruling this
-   replaces. */
+   lived there until 30 November, when the stack was cut from the rail on his
+   words, "anything that is beneath a summary panel... we're going to cut
+   that out" (THE DISPLAY, ui/insightui.js). DECISIONS.md, 18 November, names
+   each earlier ruling this replaces. */
 /* THE BALANCE STRIP, AND WHICH END IS WHICH.
 
    The two poles are masculine and feminine. cards.js states the codex
@@ -1411,7 +1383,7 @@ function render(){
      AI's reading." A domain is one more thing the reading reads when it is
      selected (railInsight, ui/insightui.js), and pressing a domain still
      opens its full card in Selection (runDomDrill). */})();
- railInsight(r); railChain(r); railStack(r); renderBal(r);
+ railInsight(r); railChain(r); renderBal(r);
  /* THE INSTRUMENTS ROW CAME OFF THIS CARD, 4 November. His words, live, on
     this panel: "Everything under instruments get rid of because we've got
     that on the opposite side." Integrity, law reach, pole, overshoot and
@@ -1721,7 +1693,7 @@ step('layout',layout);
 step('matrix key',mxKey);
 step('rail sections',wireSections);
 step('left column fold',colFold);
-step('right column fold',railFold);
+step('right column',railTab);
 step('tools bar fold',fbShutWire);
 step('first profile',function(){loadP(0);});
 /* A saved record is the person's own state, so it wins over the demo "You"

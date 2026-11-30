@@ -2902,43 +2902,12 @@ body.lshut .lfold .lf-ch{transform:rotate(180deg)}
    stacked, where shut is simply the panel folded to its control. */
 @media (min-width:1181px){
  body.lshut:not(.tab-settings) .mid{grid-template-columns:58px 1fr 336px}}
-/* ---- AND THE RIGHT COLUMN'S. LO in TASKS.md: "Add a widget to the right menu
-   to collapse it." ui/ui.js, railFold. The left fold mirrored, and its own
-   class rather than lfold's, because every shut rule above is keyed on lfold
-   and a shared class would have folded this control with the other column.
-   It sits where lfold sits, the head of the rail at its right corner.
-
-   PINNED, WHERE LFOLD SCROLLS AWAY. This rail moves itself: Selection opens
-   and is brought to the top on every press of every surface, and measured on
-   the Compass at 1600 the rail stood 1,843 pixels down with the control 1,705
-   pixels above the screen. A fold that has to be scrolled back to is not
-   there. So it is sticky at the rail's top with no height of its own, and
-   every header on this rail keeps its right end free for it, so no chevron
-   and no word is ever under it. Scrolled, it takes the panel's ground, so
-   what passes beneath it does not show through the mark. ui/ui.js railFold
-   says when the rail is scrolled. Pinned sixteen pixels up, into the panel's
-   own padding, because that is where a pressed header is brought to: at top
-   nought it stood half a row under the header beside it, measured. */
-.rfold{position:sticky;top:-16px;align-self:flex-end;flex:0 0 auto;margin:0 -10px -44px 0;z-index:3;
- width:var(--tap);height:var(--tap);
- display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:var(--r-xs);
- background:transparent;color:var(--mid);cursor:pointer;
- transition:background-color var(--t-micro) var(--ease-out),color var(--t-micro) var(--ease-out)}
-#rpanel.scrolled .rfold{background:var(--panel);box-shadow:0 0 0 1px var(--edge)}
-.rfold:hover,#rpanel.scrolled .rfold:hover{background:var(--sunk);color:var(--ink)}
-.rfold svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.rfold .lf-ch{transform-box:fill-box;transform-origin:center;transition:transform var(--t-element) var(--ease-out)}
-.lsec[data-rail=right] .lsec-hd{padding-right:52px}
-/* important, because the Run a release row at the rail's foot carries its
-   display inline and stood alone in the shut column without it, measured */
-body.rshut #rpanel>*:not(.rfold){display:none!important}
-body.rshut #rpanel{padding:6px;align-items:center}
-body.rshut #rpanel::after{display:none}
-body.rshut .rfold{position:static;margin:0;align-self:center}
-/* stacked, the rail does not scroll: the page does, and sticky there would
-   hold the control at the top of the phone's screen over whatever is under it */
-@media (max-width:1180px){.rfold{position:relative;top:0}}
-body.rshut .rfold .lf-ch{transform:rotate(180deg)}
+/* ---- THE RIGHT COLUMN'S FOLD, .rfold, LO in TASKS.md, is gone, 30 November
+   (railShut, ui/ui.js, says why in his words). Its pinned control, its
+   scrolled ground and the 52 pixels every right rail header kept clear for
+   it went with it; the Insight header keeps its own 52, for the Source AI
+   ring that now stands where the fold stood. body.rshut is never set any
+   more, so the shut grid rules below and on other tabs are inert. */
 /* the stage takes the width. Three surfaces have no right column in the row
    at all, and a shut one must not put a 58 pixel track back into it: Settings
    and the practitioner's page are one track, and the Story without its bank
@@ -3299,8 +3268,9 @@ body.snow .rootb[aria-pressed=true],body.glasswhite .rootb[aria-pressed=true]{co
    what the appropriate actions are. And then underneath that, it lists the
    stack from superego down, which I can run protocols against." One sunk
    frame (var(--sunk), the display area he asked for on 14 November), in this
-   order: the word Insight, what is selected, the reading, its dots, one
-   Release, a hairline, the stack. The Blueprint domain card that was the first
+   order, since 30 November: the word Insight with Source AI's ring at its
+   right, the display (what is selected, then the reading), the Chain,
+   Release, the pager. The stack is cut (THE DISPLAY, ui/insightui.js). The Blueprint domain card that was the first
    thing in this rail (#person, a fixed library blurb, not a reading of
    anything selected) is gone, and its job went to the reading when a domain is
    what is selected.
@@ -3308,24 +3278,38 @@ body.snow .rootb[aria-pressed=true],body.glasswhite .rootb[aria-pressed=true]{co
    EVEN, NOTHING FLUSH, his 16 November symmetry ruling: 16px between blocks,
    12px inside one, 14px gutters, so the frame reads as one piece at 1600 and
    at 390. It scrolls with the rail (17 November): no sticky box, no inner
-   scroller. padding-right on the header clears the pinned fold control, which
-   now stands over this header's right end. */
-.lsec[data-rail="right"][data-sec="you"]{position:relative;background:var(--sunk);
+   scroller; the reading's own screen is the one inner scroller now.
+   padding-right on the header clears Source AI's ring at its right end. */
+.lsec[data-rail="right"][data-sec="you"]{--srcc:color-mix(in srgb,var(--accent) 58%,var(--ink));
+ --srcl:color-mix(in srgb,var(--accent) 26%,transparent);--scrbg:color-mix(in srgb,var(--accent) 5%,var(--panel));
+ --disp:clamp(504px,60vh,600px);position:relative;background:var(--sunk);
  border:1px solid var(--edge-2);border-radius:var(--r-s);margin:0 0 14px;padding:0 14px 14px;
  box-shadow:inset 0 1px 0 rgba(255,255,255,.03)}
 .lsec[data-rail="right"][data-sec="you"] .lsec-hd{min-height:52px;padding:8px 52px 8px 0;
  border-bottom:1px solid var(--edge);color:var(--ink);font-size:16px;font-weight:600;letter-spacing:0}
 .lsec[data-rail="right"][data-sec="you"] .lsec-hd:hover{color:var(--ink)}
+.lsec[data-fixed] .lsec-hd{cursor:default}
 .lsec[data-rail="right"][data-sec="you"] .lsec-ic{width:20px;height:20px;color:var(--accent)}
-.lsec[data-rail="right"][data-sec="you"] .lsec-hd i{margin-right:0}
 .lsec[data-rail="right"][data-sec="you"] .lsec-bd{padding:16px 0 0}
 /* the one slot the Insight audio button attaches to, drawn only when something
    is in it, so the rail never shows a button that cannot run */
 .ins-audio{position:absolute;top:4px;right:84px;width:var(--tap);height:var(--tap);
  display:flex;align-items:center;justify-content:center}
 .ins-audio:empty{display:none}
-#insight{display:flex;flex-direction:column;gap:16px}
+#insight{display:flex;flex-direction:column;gap:12px}
 #insight:empty{display:none}
+/* THE DISPLAY, 30 November (ui/insightui.js says it in his words). A fixed
+   screen, its height the display's and never the words': 600 on a 1000 tall
+   desktop, 506 on a phone, 504 at the least. A faint wash of the accent
+   behind it and a hairline of Source AI's colour round it, so it reads as
+   the one thing on the rail that she is saying. Nothing selected is two
+   lines, so the screen takes their height rather than standing empty. */
+.ins-disp{height:var(--disp);margin:0 0 16px;padding:16px 14px 8px;box-sizing:border-box;
+ border:1px solid var(--srcl);border-radius:14px;
+ background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 7%,var(--panel)),var(--scrbg) 160px)}
+.ins-disp:has(#insight:empty){display:none}
+.ins-disp:has(.ins-none){height:auto;padding-bottom:16px}
+.ins-disp #insight{position:relative;height:100%}
 /* THE CHAIN, 29 November (railChain, ui/inforail.js). Framed the way the
    stack under it is, the same rule above it, the same 16 and 18 around its
    header, so the two read as one column of levels. One row a rung, a tap
@@ -3333,6 +3317,8 @@ body.snow .rootb[aria-pressed=true],body.glasswhite .rootb[aria-pressed=true]{co
    mark to mark, the name, and the kind in words at the right, whose meaning
    is on hover and tap. */
 .ich-w{margin-top:16px;padding-top:22px;border-top:1px solid var(--edge)}
+/* under the display, the display's own edge is the rule above the Chain */
+.ins-disp+.ich-w{margin-top:0;padding-top:8px;border-top:0}
 .ich-w:empty{display:none}
 .ich{list-style:none;margin:4px 0 0;padding:0}
 .ich-r{position:relative;display:flex;align-items:center;gap:10px;min-height:var(--tap)}
@@ -3347,12 +3333,16 @@ button.ich-b:hover{background:var(--panel-2)}
 /* a long name wraps rather than losing its end: "Control Freak + Hyper-Vigilant" is two patterns, and cut at the plus it read as one */
 .ich-nm{min-width:0;overflow-wrap:anywhere;padding:5px 0}
 .ich-r.sel .ich-b{background:color-mix(in srgb,var(--c,var(--accent)) 16%,transparent)}
-/* the row above the patterns: three symbols, even thirds, parent at the left */
-.ich-up{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:8px}
+/* the row above the patterns: the symbols side by side, parent at the left,
+   each as wide as its name. Even thirds cut "Imperium" short at a phone's
+   width, so the approved display set them in a row that wraps. */
+.ich-up{display:flex;flex-wrap:wrap;column-gap:12px}
 .ich-c{display:flex;align-items:center;gap:8px;min-width:0;min-height:var(--tap);font-size:13px;line-height:1.3;
  color:var(--ink);cursor:help;border-radius:var(--r-xs)}
 .ich-c:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .ich-c .ich-nm{padding:0}
+.ich-up .ich-c{flex:0 0 auto;gap:6px}
+.ich-up .ich-c .ich-g{flex-basis:18px;width:18px;height:18px}
 .ich-k{flex:0 0 auto;display:flex;align-items:center;justify-content:flex-end;min-width:var(--tap);min-height:var(--tap);
  padding:0 2px;font-size:11px;color:var(--mid);cursor:help;border-radius:var(--r-xs)}
 /* WHAT IS SELECTED: its chain mark in a ring, its name, its kind in words and
@@ -3367,6 +3357,28 @@ button.ich-b:hover{background:var(--panel-2)}
 .ins-nm{font-size:15px;font-weight:600;line-height:1.25;color:var(--ink);
  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ins-kd{font-size:12px;line-height:1.3;color:var(--mid)}
+/* THE INSIGHT HEADER, ONE LINE, 30 November, and only there. The rules above
+   are shared: the Wisdom school's table rail (kbtable.js) and the
+   practitioner's client rail (practitioner.js) draw the same header with its
+   kind printed under the name, and nobody ruled theirs changed. The first cut
+   of this rewrote the shared rules and took the kind line's style off both,
+   which tests/design.js caught as a class with no rule. So everything below
+   is keyed on #insight. */
+/* THE KIND RIDES ON THE RING: a 44 pixel target round the 24 pixel ring, its
+   meaning on hover, tap and focus. The negative margins put the drawn ring
+   where it stood, at the line's left, and the name 8 pixels after it. */
+#insight .ins-id{gap:8px;flex:0 0 auto}
+.ins-rk{flex:0 0 var(--tap);width:var(--tap);height:var(--tap);margin:0 -10px;display:flex;
+ align-items:center;justify-content:center;border-radius:50%;cursor:help}
+.ins-rk:focus-visible{outline:2px solid var(--accent);outline-offset:-6px}
+#insight .ins-ring{flex-basis:24px;width:24px;height:24px}
+#insight .ins-ring svg{width:14px;height:14px}
+#insight .ins-idt{display:block}
+/* one line, 16 down to 14 (insFit), then once more, balanced; a name that
+   is two patterns joined by a plus can take a third line in the 1600 rail.
+   Never cut: the shared rule's ellipsis cut a name mid word on a phone. */
+#insight .ins-nm{display:block;font-size:16px;overflow:visible;text-overflow:clip}
+#insight .ins-nm.ins-wrap{white-space:normal;text-wrap:balance}
 .ins-fg{flex:0 0 auto;font-family:var(--num);font-variant-numeric:tabular-nums;
  font-size:15px;font-weight:600;color:var(--ink)}
 /* NOTHING SELECTED, the two parts in order: a bold line, then a muted one */
@@ -3380,37 +3392,74 @@ button.ich-b:hover{background:var(--panel-2)}
    paragraphs. The three headers are fixed labels. A book line is quoted in the
    person's ink with its source on hover. The height of the block is held at
    its tallest page (railInsight sets min-height), so paging never moves the
-   rail. */
-.ins-rd{position:relative;outline:none;border-radius:var(--r-xs)}
+   rail.
+   30 November: the four registers stand one under another in the display's
+   own scroller, the one being read lit and the rest at 62 percent, each
+   with its own heading, so the bold label a paragraph opened on is gone. */
+.ins-rd{position:relative;outline:none;border-radius:var(--r-xs);flex:1 1 auto;min-height:0;overflow-y:auto;
+ overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--srcl) transparent;padding-right:4px}
+#insight.more::after{content:"";position:absolute;left:0;right:0;bottom:0;height:48px;pointer-events:none;
+ background:linear-gradient(180deg,transparent,var(--scrbg))}
 .ins-rd:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
 .ins-mk{display:flex;align-items:center;gap:6px;margin:0 0 10px;font-size:12px;line-height:1.3;color:var(--mid)}
 .ins-mk .src-mk{margin-right:0;vertical-align:0}
 .ins-rd{touch-action:pan-y}
-/* every page sits in the same grid cell, so the block is as tall as its tallest
-   page without a single measurement, and a page change is a crossfade */
-.ins-pgs{display:grid}
-.ins-pg{grid-area:1/1;display:flex;flex-direction:column;gap:10px;opacity:0;visibility:hidden;
- transition:opacity var(--t-element) var(--ease-out),visibility 0s linear var(--t-element)}
-.ins-pg[data-on]{opacity:1;visibility:visible;transition-delay:0s}
+.ins-pgs{display:block}
+.ins-pg{display:flex;flex-direction:column;gap:10px;margin:0 0 20px;padding:0 0 0 14px;opacity:.62;
+ border-left:2px solid color-mix(in srgb,var(--accent) 12%,transparent);
+ transition:opacity var(--t-element) var(--ease-out),border-color var(--t-element) var(--ease-out)}
+.ins-pg:last-child{margin-bottom:8px}
+.ins-pg[data-on]{opacity:1;border-left-color:var(--srcl)}
 @media (prefers-reduced-motion:reduce){.ins-pg{transition:none}}
+body.rm .ins-pg{transition:none}
+.ins-rg{display:flex;align-items:center;gap:8px;min-height:24px;font-size:12px;line-height:1.3;color:var(--srcc);font-weight:600}
+.ins-rg .src-mk{margin:0}
+.ins-rn{border-radius:4px;outline-offset:2px}
 .ins-p{margin:0;font-size:14px;line-height:22px}
+#insight .ins-p{font-size:15px;line-height:24px}
 .ins-rd .src-ai{font-style:normal}
 .ins-p b{color:var(--ink);font-weight:600}
 .ins-q{color:var(--ink)}
-/* THE DOTS. One ring a page, an 8px ring in a 44px hit area (the tap floor).
-   The current page is the same ring drawn long, in the accent with a light
-   wash: a ring, never a filled disc. */
-.ins-dots{display:flex;justify-content:center;min-height:var(--tap)}
-.ins-dot{flex:0 0 var(--tap);width:var(--tap);height:var(--tap);display:flex;align-items:center;
- justify-content:center;padding:0;border:0;background:transparent;color:var(--mid);cursor:pointer;
- border-radius:var(--r-xs)}
-.ins-dot i{display:block;width:8px;height:8px;border-radius:50%;box-sizing:border-box;
- border:1.5px solid currentColor;transition:width var(--t-micro) var(--ease-out),border-radius var(--t-micro) var(--ease-out)}
+/* THE PAGER, LEFT AND RIGHT, 30 November. His words: "instead of the arrows
+   going up and down, which is odd, have it go left and right, which is the
+   way people read. And then have those look aesthetically pleasing." Under
+   Release, on its own hairline: back, the rings, forward, the two chevrons
+   on equal tracks either side so the rings sit in the dead centre of the
+   panel. The rings are the Chain's own drawing laid on its side, one a
+   register on one line, and each a 44 pixel target. Ahead: a quiet ring.
+   Read: the accent's tint. On screen: wider, in Source AI's colour, a soft
+   halo round it. Every one is knocked out of the line by the panel's own
+   ground, so none is ever filled. A press settles the control by 8 percent,
+   a hover lifts the ring a size, and nothing moves at all under reduced
+   motion. */
+.ins-pager{display:grid;grid-template-columns:var(--tap) minmax(0,1fr) var(--tap);align-items:center;column-gap:4px;
+ margin-top:16px;padding-top:16px;border-top:1px solid var(--edge)}
+.ins-pb{width:var(--tap);height:var(--tap);display:flex;align-items:center;justify-content:center;padding:0;
+ border:0;border-radius:50%;background:none;color:var(--srcc);cursor:pointer;
+ transition:background-color var(--t-micro) var(--ease-out),color var(--t-micro) var(--ease-out),transform var(--t-micro) var(--ease-out)}
+.ins-pb svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ins-pb:hover:not([aria-disabled]){background:var(--panel-2);color:var(--ink)}
+.ins-pb:active:not([aria-disabled]){transform:scale(.92)}
+.ins-pb:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.ins-pb[aria-disabled]{color:var(--dim);opacity:.4;cursor:default}
+.ins-trk{position:relative;display:flex;justify-content:space-between;align-items:center;min-width:0}
+.ins-trk::before{content:"";position:absolute;left:22px;right:22px;top:50%;border-top:1px solid color-mix(in srgb,var(--mid) 45%,transparent);pointer-events:none}
+.ins-dot{position:relative;flex:0 0 var(--tap);width:var(--tap);height:var(--tap);display:flex;align-items:center;
+ justify-content:center;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;
+ color:color-mix(in srgb,var(--mid) 70%,transparent)}
+.ins-dot i{display:block;width:10px;height:10px;border-radius:50%;box-sizing:border-box;border:1.5px solid currentColor;
+ background:var(--sunk);transition:width var(--t-micro) var(--ease-out),height var(--t-micro) var(--ease-out),
+ box-shadow var(--t-micro) var(--ease-out),transform var(--t-micro) var(--ease-out)}
+.ins-dot.seen{color:color-mix(in srgb,var(--accent) 55%,var(--mid))}
 .ins-dot:hover{color:var(--ink)}
-.ins-dot:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
-.ins-dot[aria-current="true"] i{width:20px;border-radius:4px;border-color:var(--accent);
- background:color-mix(in srgb,var(--accent) 22%,transparent)}
-@media (prefers-reduced-motion:reduce){.ins-dot i{transition:none}}
+.ins-dot:hover:not([aria-current]) i{transform:scale(1.2)}
+.ins-dot:active i{transform:scale(.9)}
+.ins-dot[aria-current="true"]{color:var(--srcc)}
+.ins-dot[aria-current="true"] i{width:14px;height:14px;border-width:2px;
+ box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 14%,transparent)}
+.ins-dot:focus-visible{outline:2px solid var(--accent);outline-offset:-4px}
+@media (prefers-reduced-motion:reduce){.ins-dot i,.ins-pb{transition:none}}
+body.rm .ins-dot i,body.rm .ins-pb{transition:none}
 /* THE ONE ACTION. A ring pill: the accent outline, the word in ink. */
 .ins-rel{display:flex;justify-content:center}
 #bRel{min-height:var(--tap);padding:0 24px;border-radius:999px;border:1.5px solid var(--accent);
@@ -3418,6 +3467,15 @@ button.ich-b:hover{background:var(--panel-2)}
  display:inline-flex;align-items:center;gap:8px;
  transition:background var(--t-micro) var(--ease-out)}
 #bRel svg{width:16px;height:16px;fill:none;stroke:var(--accent);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+/* AT THE FOOT OF THE CHAIN, 30 November (irFootHtml, ui/inforail.js): the
+   Chain's own line runs on from the address rung down into it, and it takes
+   the panel's width so it lines up with the display above. */
+.ir-rel{position:relative;margin-top:16px}
+.ir-rel.ir-tied{padding-top:16px}
+.ir-rel.ir-tied::before{content:"";position:absolute;left:10.5px;top:-16px;height:32px;pointer-events:none;
+ border-left:1px solid color-mix(in srgb,var(--mid) 45%,transparent)}
+.ir-rel #bRel{width:100%;justify-content:center;border-color:var(--srcl)}
+.ir-rel #bRel:hover{background:var(--panel-2);border-color:var(--accent)}
 #bRel:hover{background:color-mix(in srgb,var(--accent) 16%,transparent)}
 #bRel:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 /* the Selection section's own empty state, said in the same two parts */
@@ -6818,6 +6876,18 @@ body.tab-story .sum-hello{display:none}
 .sum-hello:hover .sth-ring,.sum-hello:focus-visible .sth-ring{stroke:var(--accent);opacity:.85}
 .sum-hello:hover .sth-ring2,.sum-hello:focus-visible .sth-ring2{opacity:.4}
 .sum-hello:hover .sth-dot,.sum-hello:focus-visible .sth-dot{fill:var(--accent)}
+/* THE RAIL'S OWN, A RING IN THE CORNER, 30 November: no word beside it and no
+   full width row, his round 2 note on the display. It stands where the fold
+   stood, centred on the Insight header's 52 pixel line, and set in so the
+   drawn ring's right edge meets the panel's content edge, the 14 pixels the
+   display keeps on its left. Its name is on hover and tap (data-tip). It
+   still waits for data-boot to show: display is left to the rules above. */
+#sumhello{position:absolute;top:4px;right:6px;width:var(--tap);height:var(--tap);margin:0;padding:0;gap:0;
+ border:0;border-radius:50%;justify-content:center;background:none;z-index:3;box-shadow:inset 0 0 0 1px var(--srcl)}
+#sumhello svg{width:28px;height:28px}
+#sumhello .sth-ring{stroke:var(--srcc);stroke-width:2;opacity:.85}
+#sumhello .sth-dot{fill:var(--srcc)}
+#sumhello:hover,#sumhello:focus-visible{background:var(--panel-2)}
 @media (prefers-reduced-motion:reduce){.sum-hello .sth-ring{animation:none}}
 /* TODAY, THE CENTRE'S FIRST ZONE. A silent day (nothing read yet, or a
    record the moment before its day is frozen) takes the whole section with
