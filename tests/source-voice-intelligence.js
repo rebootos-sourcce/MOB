@@ -179,4 +179,18 @@ assert.deepEqual(later('I am feeling better today.',[stoppedCharge]),later('I am
 assert.equal(later('I am feeling better today.',[stoppedCharge]).emotionCycle.observations.length,0);
 assert.equal(later(laterReflection,[ordinaryPrior]).narrative.familyToSelf,'FAMILY_TO_SELF_CANDIDATE');
 assert.deepEqual(later(laterReflection,[ordinaryPrior,stoppedPrior]),later(laterReflection,[ordinaryPrior,'']));
+
+/* No profile grant or usable record means no caller-provided prior counts
+ * or active structure can promote the current turn's candidate. */
+const contextOpts={prior:{root:4},active:{root:true}};
+const deniedBase=E.srcVoiceIntelligence('I feel afraid.',user,{allowProfile:false});
+assert.equal(deniedBase.intelligence.claims[0].state,'candidate');
+assert.deepEqual(E.srcVoiceIntelligence('I feel afraid.',user,Object.assign({allowProfile:false},contextOpts)),deniedBase);
+for(const record of [null,[]]){
+ assert.deepEqual(E.srcVoiceIntelligence('I feel afraid.',record,Object.assign({allowProfile:true},contextOpts)),
+  E.srcVoiceIntelligence('I feel afraid.',record,{allowProfile:true}));
+}
+const admitted=E.srcVoiceIntelligence('I feel afraid.',user,Object.assign({allowProfile:true},contextOpts));
+assert.equal(admitted.voice.seats[0].earlier,4);
+assert.equal(admitted.intelligence.claims[0].state,'supported');
 console.log('Source voice -> Sniffer -> record graph -> intelligence contract PASS');

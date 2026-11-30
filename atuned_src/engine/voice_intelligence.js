@@ -34,7 +34,10 @@ function srcVoiceGraph(text,record,opts){
  if(o.revoked===true){base.status='REVOKED';return {voice:srcVoiceSniff(''),graph:base};}
  if(!t.trim())return {voice:srcVoiceSniff(''),graph:base};
  if(srcSafe(t))return {voice:srcVoiceSniff(t),graph:base};
- var voice=srcVoiceSniff(t,o.prior,o.active);
+ /* The caller's prior counts and active seats describe profile context,
+  * not the current turn. A denied or absent record cannot lend support. */
+ var permitted=o.allowProfile===true&&record&&typeof record==='object'&&!Array.isArray(record);
+ var voice=srcVoiceSniff(t,permitted?o.prior:null,permitted?o.active:null);
  if(o.allowProfile!==true){base.status='CONSENT_REQUIRED';return {voice:voice,graph:base};}
  if(!record||typeof record!=='object'||Array.isArray(record)){
   base.status='NO_RECORD';return {voice:voice,graph:base};}
@@ -147,9 +150,10 @@ function srcVoiceIntelligence(text,record,opts){
  /* A tool consumer must not get any historical raw journal text or profile
   * identifiers. The ledger is computed locally; only this turn's words and
   * the non-identifying claim state leave this seam. */
- var entries=(o.allowProfile===true&&record&&record.story&&
+ var permitted=v.graph.status==='READ'||v.graph.status==='PARTIAL';
+ var entries=(permitted&&record.story&&
   Array.isArray(record.story.entries))?record.story.entries:[];
- var ledger=evLedger(t,entries,{active:o.active||null});
+ var ledger=evLedger(t,entries,{active:permitted?o.active||null:null});
  out.evidence=(ledger.ev||[]).filter(function(e){return e.src!=='earlier';})
   .slice(0,12).map(function(e){return {
    source:'current_turn',text:typeof e.text==='string'?e.text.slice(0,80):null,
