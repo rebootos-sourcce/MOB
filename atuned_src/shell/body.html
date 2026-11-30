@@ -889,7 +889,10 @@
    <!-- each opens on a head row the height of #lfold, which sits in its right
         corner, so no key and no switch is ever under the fold (the reason
         .fl-hd keeps 52 pixels free on Flow) -->
-   <div class="lown" id="bmlrail"><div class="lown-hd">Overlays</div><div id="bmov" class="bm-ov bm-rail" role="group" aria-label="Overlays"></div></div>
+   <!-- the parts of the body sit under the overlay keys, Front | Back, 29
+        November: what to show above the rule, where to look below it.
+        Filled by bmRegBar (ui/map.js), only for the Body's own door. -->
+   <div class="lown" id="bmlrail"><div class="lown-hd">Overlays</div><div id="bmov" class="bm-ov bm-rail" role="group" aria-label="Overlays"></div><div id="bmregs" class="bm-parts" role="group" aria-label="Parts of the body"></div></div>
    <div class="lown" id="cnlrail"><div class="lown-hd" id="clhead"></div><div class="cn-pan cl-rail" id="clrail" role="group" aria-label="The climb"></div></div>
    <!-- THE FLOW INPUT MENU. Ruled round QF, 2 October, his words: "Left menu
         will be for inputting new." So on the Ritual page this column is the

@@ -2062,10 +2062,10 @@ body:not(.tab-field) .fbar,body:not(.tab-field) .fb-float{display:none!important
    because under Snow the theme's tokens are paper ink and the stage stays
    the ruled #101010: the bar needs the ground's ink, which INK() and frMount
    already choose the same way. */
-.fbar,.fb-float,.fview,.fzoom,.cn-zoom,.cnbar,.cnview,.cn-pan,.bm-rail,#railtop,#acc{--ink:#EFEDE8;--mid:#B4B0A8;--dim:#94908A;--accent:#7EB8D4;
+.fbar,.fb-float,.fview,.fzoom,.cn-zoom,.cnbar,.cnview,.cn-pan,.bm-rail,.bm-parts,#railtop,#acc{--ink:#EFEDE8;--mid:#B4B0A8;--dim:#94908A;--accent:#7EB8D4;
  --edge-2:rgba(255,255,255,.14);--edge:rgba(255,255,255,.09);
  --fb-glass:rgba(22,24,32,.74);--fb-glass-on:rgba(40,44,58,.86);--fb-shade:rgba(0,0,0,.30);--fb-pillbg:#161820}
-.fbar.fb-lt,.fb-float.fb-lt,.fview.fb-lt,.fzoom.fb-lt,.cn-zoom.fb-lt,.cnbar.fb-lt,.cnview.fb-lt,.cn-pan.fb-lt,.bm-rail.fb-lt,#railtop.fb-lt,#acc.fb-lt{--ink:#14161C;--mid:#4A4843;--dim:#6E6B65;--accent:#2F6E92;
+.fbar.fb-lt,.fb-float.fb-lt,.fview.fb-lt,.fzoom.fb-lt,.cn-zoom.fb-lt,.cnbar.fb-lt,.cnview.fb-lt,.cn-pan.fb-lt,.bm-rail.fb-lt,.bm-parts.fb-lt,#railtop.fb-lt,#acc.fb-lt{--ink:#14161C;--mid:#4A4843;--dim:#6E6B65;--accent:#2F6E92;
  --edge-2:rgba(20,22,28,.16);--edge:rgba(20,22,28,.10);
  --fb-glass:rgba(252,252,250,.80);--fb-glass-on:rgba(255,255,255,.94);--fb-shade:rgba(20,22,28,.14);--fb-pillbg:#FAFAF7}
 /* ---- one layer, one object. 44 by 44, the tap floor ---- */
@@ -4413,8 +4413,11 @@ select#psel optgroup{background:var(--sunk);color:var(--dim);font-style:normal;
 .bm-mkb{order:2}
 .bm-mk{display:flex;flex-direction:row-reverse;align-items:flex-start;gap:8px;flex:0 0 auto;order:3}
 .bm-mk>*,.bm-mkb{pointer-events:auto}
-.bm-mk.shut+.bm-mkb{display:none}
-.bm-mk .fb-arc .val{opacity:0}
+/* NO FOLD ANY MORE, 29 November: the Mark circle that shut this row went
+   with the Mark row (ui/map.js bmMkBuild), so the row is shown whenever it
+   has something in it, which is Heat, Brush and Clear paint while Pain is
+   on, and is no capsule at all while it is empty */
+.bm-mkb:empty{display:none}
 /* a phone has no room for the row beside the circles, and squeezed beside
    them it stood as a column of three buttons with Point in patch broken over
    two lines, measured at 390. It takes the next line, right aligned under
@@ -4428,45 +4431,43 @@ select#psel optgroup{background:var(--sunk);color:var(--dim);font-style:normal;
 .bm-mkb .pm-lb{border-radius:999px}
 .bm-whole{background:var(--fb-glass);border-radius:999px}
 .bm-whole[hidden]{display:none}
-/* ---- THE PARTS, ON TWO SHELVES DOWN THE SIDES OF THE WELL. LQ, his words:
-   "I want the zone controls on the left and right sides of the center
-   display area ... on a shelf that pops out ... a minimize button ... both
-   start minimized." ui/map.js bmShBuild, bmRegBar and bmRegFit. Front on the
-   left edge beside the front figure, Back on the right beside the back one,
-   each one circle until pressed, and pressed the panel drops under it on
-   the bar's glass, the way the Mark row opens beside its circle. The layer
-   covers the well and takes no press, so the figure between the shelves
-   still answers. The shelves start under the band the top bars take, and
-   never higher than the burger's own circle, 58 pixels down with the band
-   shut. The target stays 44, the tap floor; the frame drawn inside it is 32
-   and one pixel. ---- */
-.bm-regs{position:absolute;inset:0;z-index:3;pointer-events:none}
-/* BMPARTS false, ui/map.js: the shelves stay in the document and are not shown */
-.bm-regs[hidden]{display:none}
-.bm-sh{position:absolute;top:calc(max(var(--bmtop,0px),58px) + 4px);display:flex;flex-direction:column;
- align-items:flex-start;gap:6px}
-.bm-sh.bm-front{left:12px}
-.bm-sh.bm-back{right:12px;align-items:flex-end}
-.bm-sh>*{pointer-events:auto}
-.bm-sh .fb-arc .val{opacity:0}
-.bm-sh.shut .bm-shp{display:none}
-.bm-shp{display:grid;grid-template-columns:repeat(var(--bmc,2),44px);padding:4px;border-radius:14px;
- background:var(--fb-glass);border:1px solid var(--edge-2);
- box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 8px 22px var(--fb-shade)}
-.bm-pt{position:relative;display:flex;align-items:center;justify-content:center;width:44px;height:44px;
- padding:0;margin:0;border:0;background:transparent;color:var(--mid);cursor:pointer;touch-action:manipulation}
-.bm-pt>i{display:flex;align-items:center;justify-content:center;width:32px;height:32px;box-sizing:border-box;
- border:1px solid var(--edge-2);border-radius:var(--r-xs);
+/* ---- THE PARTS, IN THE LEFT RAIL UNDER THE OVERLAY KEYS, 29 November. His
+   words: "bring the body selection icons back on the left rail ... We're
+   going to have it split. And I want those to also look like buttons." They
+   were two shelves down the sides of the well (round LQ) and then hidden
+   (27 November); ui/map.js bmRegBar writes them into #bmregs now.
+
+   A rule under the keys, 16 above it and 16 below, so what to show and
+   where to look read as two sets and not one list of twenty five controls.
+   Then one grid of five tracks, Front's two, the seam, Back's two, so a row
+   is a row on both sides by construction and a part one side lacks is an
+   empty slot (.bm-pt0), never a gap the next part slides into. Every gap is
+   eight, the seam's track is seventeen so a button stands sixteen off the
+   one pixel line on either side, the same both ways: the symmetry ruling of
+   16 November. The line is the figure's own seam colour, the twelve percent
+   of ink bmDivider draws between the two bodies. Each part is a button and
+   looks like one, the tile, edge and radius the rest of the product's
+   buttons take, at the 44 pixel floor, with the overlay keys' own pill in
+   its lower right when the region carries charge. ---- */
+.bm-parts{display:grid;grid-template-columns:44px 44px 17px 44px 44px;gap:8px;justify-content:center;
+ margin-top:16px;padding-top:16px;border-top:1px solid var(--edge-2)}
+.bm-ph{display:flex;align-items:center;justify-content:center;gap:6px;min-height:24px;
+ font-size:12.5px;font-weight:600;color:var(--ink);cursor:help}
+.bm-ph svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.bm-prule{grid-column:3;justify-self:center;width:1px;background:color-mix(in srgb,var(--ink) 12%,transparent)}
+.bm-pt0{width:44px;height:44px}
+.bm-pt{position:relative;display:flex;align-items:center;justify-content:center;width:44px;height:44px;box-sizing:border-box;
+ padding:0;margin:0;background:var(--panel-2);border:1px solid var(--edge);border-radius:var(--r-xs);
+ color:var(--mid);cursor:pointer;touch-action:manipulation;
  transition:border-color var(--t-micro) var(--ease-out),background-color var(--t-micro) var(--ease-out)}
 .bm-pt svg{width:24px;height:24px}
-.bm-pt:hover{color:var(--ink)}
-.bm-pt:hover>i{border-color:var(--mid)}
-.bm-pt.on>i{background:var(--gold);border-color:var(--gold)}
-.bm-pt b{position:absolute;top:0;right:1px;margin:0;font-family:var(--num);font-weight:400;font-size:11px;
- font-variant-numeric:tabular-nums;color:var(--ink)}
-/* Punch outlines nothing: the frame is a solid tile there, as every pm-lb is */
-body.punch .bm-pt>i{border-color:transparent;background:var(--panel-2)}
-body.punch .bm-pt.on>i{background:var(--gold)}
+.bm-pt:hover{color:var(--ink);border-color:var(--mid)}
+.bm-pt:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.bm-pt.on{background:var(--gold);border-color:var(--gold)}
+/* the keys' pill, moved from over a ring to over a tile's corner */
+.bm-pt .fb-v{left:auto;top:auto;right:-6px;bottom:-6px;z-index:1;pointer-events:none}
+/* Punch outlines nothing: the tile is solid there, as every pm-lb is */
+body.punch .bm-pt{border-color:transparent}
 .pm-aura{position:absolute;inset:-18%;pointer-events:none;z-index:0;filter:blur(40px);
  transition: opacity var(--t-context) var(--ease-out), background var(--t-context) var(--ease-out)}
 .pm-svg{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1}
@@ -4935,31 +4936,30 @@ g.stmk-t{pointer-events:bounding-box}
 .st-mini-vis.bt3-card{flex-direction:column;align-items:stretch;justify-content:space-evenly;padding:0 2px}
 .bt3-card .bt3-fig{width:16px;height:16px}
 .bt3-card .bt3-row{height:16px;line-height:16px}
-/* THE KEY ON THE BODY PAGE, ui/map.js bmKey: the card's three rows, inside
-   the well at the foot of its divider, which is the empty middle of the
-   picture between the two figures' feet, so it is symmetrical by where it
-   stands. Absolute, so it takes no height out of the well's flex, the defect
-   round LQ removed from a strip under the figure. On the bar's own glass, so
-   it reads as part of the picture's frame and not a second card. Its three
-   rows are the card's grid, the words starting on one line and the percents
-   ending on one, with even room between them. */
-.bt3-key{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:3;
- display:flex;flex-direction:column;gap:8px;min-width:148px;padding:10px 14px;box-sizing:border-box;
- border-radius:14px;background:var(--fb-glass);border:1px solid var(--edge-2);
- box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 8px 22px var(--fb-shade)}
-.bt3-key[hidden]{display:none}
-.bt3-key .bt3-row{cursor:help}
-.bt3-key .bt3-fig{width:20px;height:20px}
-.bt3-key .bt3-nm{font-size:12.5px}
-.bt3-key .bt3-p{font-size:13px;text-align:right}
-/* a phone has one figure on the middle and no divider, so the key goes to
-   the lower right corner of the well, beside the feet, at the same 12
-   pixels from both edges the bars keep from the top and the sides */
-@media (max-width:720px){
- .bt3-key{left:auto;right:12px;transform:none;min-width:0;padding:8px 10px;gap:6px}
- .bt3-key .bt3-fig{width:16px;height:16px}
- .bt3-key .bt3-nm{font-size:11.5px}
- .bt3-key .bt3-p{font-size:12px}}
+/* THE SEVEN SEAT PILLS ON THE BODY PAGE, 29 November, ui/map.js bmSeatPills,
+   where the key of three places stood. Each stands on the seam between the
+   two figures at its own seat's height (bmSeatPos sets top, and the seam's
+   x as --bmsx), centred on the line, so the column is symmetrical by where
+   it stands. One width for all seven so they read as one even column. A
+   solid ground, the keys' pill ground tinted with the seat, so the seam runs
+   under a pill and never through it. The stroke is the seat's own colour at
+   sixty percent, the glyph is the seat's own at full. One figure up (a
+   phone) has no seam, so the column is pinned to the well's right edge at
+   the twelve pixels the corners keep (.one, set off bmOne and not off the
+   window, because the one figure is the well's width and not the screen's).
+   Hidden while a panel is opened into a region (.off): the heights are the
+   fitted view's. */
+.bm-seatp{position:absolute;inset:0;z-index:3;pointer-events:none}
+.bm-seatp[hidden],.bm-seatp.off{display:none}
+.bm-sp{position:absolute;left:var(--bmsx,50%);top:0;transform:translate(-50%,-50%);width:128px;height:24px;box-sizing:border-box;
+ display:grid;grid-template-columns:14px 1fr auto;align-items:center;column-gap:6px;padding:0 10px 0 8px;
+ border-radius:999px;background:color-mix(in srgb,var(--c) 14%,var(--fb-pillbg));
+ border:1px solid color-mix(in srgb,var(--c) 60%,transparent);color:var(--ink);pointer-events:auto;cursor:help}
+.bm-sp svg{width:14px;height:14px;fill:none;stroke:var(--c);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.bm-spn{font-size:11.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bm-spv{font-family:var(--num);font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.bm-spv small{font-size:.8em;font-weight:500;color:var(--mid);margin-left:1px}
+.bm-seatp.one .bm-sp{left:auto;right:12px;transform:translateY(-50%)}
 .stmk-wl{display:flex;gap:16px;justify-content:center;align-items:center}
 .stmk-wl>span{display:inline-flex;align-items:center;gap:5px}
 .stmk .stmk-wl svg{width:16px;height:16px;fill:none;stroke-width:1.7;stroke-linecap:round;
@@ -8663,25 +8663,27 @@ body.tab-energy #bmlrail,body.tab-compass #cnlrail{display:block}
    buttons in the left rail." Each is the Field's object, fbOrb, with its word
    under the ring: the symbol in a ring, the value, the word. Square and not
    round here because a word sits under it, 76 wide so "Hyper complexes" breaks
-   once rather than running out, and one height for all eight so a row with a
+   once rather than running out, and one height for every key so a row with a
    two line name does not stand taller than its neighbours. The groups are
-   his, Nodes, Clusters and Networks (BMOV, ui/map.js), one row each, every
-   gap 12, every row centred: the symmetry ruling of 16 November. */
+   BMOV's (ui/map.js), three rows of three since 29 November, every gap 12,
+   every row centred: the symmetry ruling of 16 November. */
 .bm-rail{display:flex;flex-direction:column;align-items:center;gap:12px;flex:none;order:0;padding:0}
 .bm-rail .fb-grp{display:flex;justify-content:center;gap:12px}
 .bm-rail .fb-b{width:76px;height:92px;box-sizing:border-box;padding:9px 4px 8px;justify-content:flex-start;gap:6px;
  border:1px solid var(--edge-2);border-radius:var(--r-s);background:transparent}
 .bm-rail .fb-b:hover{border-color:var(--mid)}
 .bm-rail .fb-b.on{border-color:color-mix(in srgb,var(--accent) 55%,var(--edge-2))}
-.bm-rail .fb-nm{white-space:normal;text-align:center;line-height:14px;max-width:100%}
+/* A FIXED TWO LINE BOX FOR EVERY NAME, 29 November, top aligned, so a row
+   where Hyper complexes and Super complexes break over two lines keeps the
+   same top for its rings and its first line as a row where every name is
+   one word: "symmetrical and lined up", his words. */
+.bm-rail .fb-nm{display:block;white-space:normal;text-align:center;line-height:14px;height:28px;max-width:100%;overflow:hidden}
 /* under 1180 the columns stack, and the keys come before the figure they
    switch, Flow's own pattern for its input menu */
 @media (max-width:1180px){body.tab-energy #lcol{order:-2}}
-/* a phone: the eight keys as four by two, 4 x 76 + 3 x 12 = 340 of the 358 a
-   390 window leaves the panel */
-@media (max-width:720px){
- .bm-rail{display:grid;grid-template-columns:repeat(4,76px);justify-content:center;gap:12px}
- .bm-rail .fb-grp{display:contents}}
+/* a phone keeps the three by three: 3 x 76 + 2 x 12 = 252 of the 358 a 390
+   window leaves the panel. The four by two it had for eight keys would put
+   the ninth alone on a third row. */
 /* BOTH FOLD ICONS ARE GONE ON RITUAL, round SW, his words: "get rid of the
    close-right-icon-column and the left-icon-column, get rid of both of
    those." #lfold and #rfold are shared across Field, Compass, Flow and

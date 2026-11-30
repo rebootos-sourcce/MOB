@@ -123,7 +123,8 @@
     "Raised 27 November: insightrail 52 to 53, his words: \"Colour Field saboteurs by charge, not first address.\" The Field wheel, the frames and the dial painted a saboteur in the seat of parts[0], SAB_LIB's fixed first address, and now read patSeat through patBc (ui/component.js), the accent when no address carries charge. FIELD in tests/insightrail.js adds 1 browser check, read off a clean local run, 53 passed 0 failed; it reads every bead's painted colour off HIT and works the seat out itself, and both FIELD mutants are caught. engine is not raised: its new group adds checks above the existing floor.",
     "Added 27 November: nocaption 32, read off its first local run (tests/nocaption.js, CO-33): the two self checks on its known bad and known good fixtures, one check per surface per profile (14 surfaces, blank and loaded), the surface count and the no page errors check. It is REPORT ONLY by ruling: it sits in gates-report, which is continue-on-error, and exits 0 on any flagged caption line, so this floor holds the walk and not the sweep. tools/workflow-lint.py R5 requires every gates-report gate to name a floor, which is the only reason it is here; it is not promoted into a blocking list.",
     "Raised 29 November, functional 3221 to 3260, read off a clean local run on branch codex-246-analytics-binaural-28nov (on main 8d9fc106) that printed 3260 passed, 0 failed. Nine of the 39 are new with PR #246 as ported: three in the binaural block of tests/functional.js (binaural and voice persist together in one write, a legacy record with both flags set follows its binaural choice, Voice stops a running bed and saves tone off), and three per width in tests/anatrail.js AT4 (B returns to the fetter, F follows the focused feeling, B typed into a field leaves the trail alone). The AT4 checks were held against the build before the port first: it read 58 passed, 4 failed, and the ported build reads 72 passed, 0 failed. The other 30 were already on main above the old floor and are counted here so the floor is the run, not a guess.",
-    "Added 29 November: grapheditor 73, read off two clean local runs of tests/grapheditor.js on branch graph-no-editor-29nov (73 passed, 0 failed each, the second under tools/gate-lock.sh beside boot, collide and design). graph-no-editor: engine/traceedit.js is the stored layer's write path through traceApply, validateTrace and a traceFromRecord read, and ui/grapheditor.js the dev=1 screen over it. Held against a known bad case first: an engine.js whose traceEditAdd ignores traceApply's refusals read 4 failed on the headless half. It runs report only first, in gates-report."
+    "Added 29 November: grapheditor 73, read off two clean local runs of tests/grapheditor.js on branch graph-no-editor-29nov (73 passed, 0 failed each, the second under tools/gate-lock.sh beside boot, collide and design). graph-no-editor: engine/traceedit.js is the stored layer's write path through traceApply, validateTrace and a traceFromRecord read, and ui/grapheditor.js the dev=1 screen over it. Held against a known bad case first: an engine.js whose traceEditAdd ignores traceApply's refusals read 4 failed on the headless half. It runs report only first, in gates-report.",
+    "29 November, the Body page round (Lance's live feedback: the 3x3 overlay keys with Super complexes, the Front | Back part grid back in the left rail with a charge pill per part, seven seat pills on the seam in place of the three-place key, the Mark circle removed, and BR3, one held pick per side). Five floors raised, each read off one run of the full list under tools/gate-lock.sh on this build: functional 3260 to 3278 (the corner, part grid, seat pill, Super complexes hub, 3x3 alignment and BR3 checks, with the Mark circle's five checks and the shelves' six rewritten for what replaced them), design 206 to 209 (Super complexes added to the per-key paint check: on the map, pill is the reading's count, switching it changes the picture), gift 63 to 64 and locks (no floor) gained the sup key, collide 1005 to 1009 and nocaption 32 to 34 grew with the controls the page now carries, read off the run and not derived. Unmoved: boot 29, funnel 288, insightrail 54, anatrail 72 and sound 131 passed on the same build; engine 8257, insightread 332 and anatomy 37 headless."
   ],
   "expected_red_max": {
     "engine": 0,
@@ -136,11 +137,11 @@
     "engine": 8356,
     "funnel-package": 44,
     "boot": 29,
-    "collide": 1005,
+    "collide": 1009,
     "funnel": 288,
     "records": 50,
-    "design": 206,
-    "functional": 3260,
+    "design": 209,
+    "functional": 3278,
     "copy": 165,
     "reset": 39,
     "storage": 120,
@@ -171,7 +172,7 @@
     "loopui": 50,
     "personas-tier": 44,
     "examples-showonly": 935,
-    "gift": 63,
+    "gift": 64,
     "valuefeltui": 20,
     "record": 24,
     "paywall": 495,
@@ -203,7 +204,7 @@
     "relvoice": 42,
     "kbtable": 63,
     "pracshare": 22,
-    "nocaption": 32,
+    "nocaption": 34,
     "grapheditor": 73
   },
   "no_count": {

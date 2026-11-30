@@ -1435,8 +1435,16 @@ var BMPART=[
    bmRegBar and bmRegFit do nothing while this is false. Flip it and every
    line of the picker is still here. What it costs while off: a phone has no
    press on a part to turn the one figure, so the Turn circle (bmTurnBuild)
-   carries that. */
-const BMPARTS=false;
+   carries that.
+
+   BACK ON, IN THE LEFT RAIL, 29 November, his words: "bring the body
+   selection icons back on the left rail, left side, front, right side,
+   back. We're going to have it split. And I want those to also look like
+   buttons." Read against his own drawing, two columns under the overlay
+   keys, Front on the left of a rule and Back on its right, so this is the
+   two shelves folded into one grid in #bmlrail (bmRegBar), not four views
+   and not a second Front and Back switch: the figure shows both already. */
+const BMPARTS=true;
 /* A REGION'S NAME AS A PERSON READS IT. The table keeps "Back of head" as
    its key, because the route and pain tables are keyed on it, but the set
    it stands in already says which side it is, so on the screen it is "Head". */
@@ -1551,9 +1559,16 @@ var BMOFF={g:[80,320,bmEOut],h:[0,220,bmEOut]};   /* back to Pattern: the heat l
 /* Pattern is not full strength either: at full the back's gold nerves were
    the brightest thing on the page and the eye landed on anatomy. */
 var BMBASE={nerve:.62,nsat:.8,seat:.9,ssat:1,grid:.8,addr:1,sab:1};
-/* QUESTION A, the three readings he has to choose between. A4 draws each
-   address's own fetter icon once the view is opened past 1.7 times. */
-var BMAMODE=[['A4','Fetter mark'],['A3','Point in patch'],['A1','Point']];
+/* QUESTION A IS ANSWERED, 29 November. The three readings, Fetter mark,
+   Point in patch and Point, stood as a row behind a circle in the upper
+   right so he could choose by looking, and his words were "open the mark
+   controls ... where it has feather mark, point, and patch or point. Remove
+   that. I don't want that anymore." So BM.amode stays 'A4', the reading the
+   prototype opened on and the one every visit has drawn since the row went
+   shut by default, and the row and its circle are gone (bmBars). A4 draws
+   each address's own fetter icon once the view is opened past 1.7 times.
+   The A3 and A1 branches in the drawing are left as they were: they are
+   unreachable now, and taking them out is a drawing change, not this one. */
 /* the stage and the figure. The seats are not here: they are PMC. */
 var BMC={stage:[15,16,19],man:[22,24,30],edge:[239,237,232],grid:[40,43,52],ink:[230,231,234],
  dim:[154,156,164],acc:[126,184,212],cns:[239,237,232],auto:[126,184,212],som:[194,160,99],
@@ -1625,7 +1640,7 @@ var BM={mode:'pattern',variant:'C',amode:'A4',brush:6,face:'front',
     charge as heat, opens on as a fourth, 22 November: the request was to
     turn the heat map into this map, and a heat map one press away is the
     unreachable layer over again (bmChargeRebuild). */
- ov:{on:{addr:1,masks:1,sab:1,cx:0,hy:0,flow:0,heat:1}},hubs:[]};
+ ov:{on:{addr:1,masks:1,sab:1,cx:0,hy:0,sup:0,flow:0,heat:1}},hubs:[]};
 
 /* ---------- the figure, built once, the first time the map is shown ----------
    Not at load: the page opens on the Field, and nothing here is wanted until
@@ -2250,7 +2265,13 @@ function bmCable(s,v,t){
 var BMHUBR=11, BMHUBP=null;
 function bmHubRefresh(r){
  var out=[], held=bmHeldObj();
- [['cx','cxs'],['hy','hys']].forEach(function(t){var k=t[0];
+ /* SUPER COMPLEXES ARE THE THIRD TIER HERE, 29 November, his words: "Add
+    the super complex overlay as well. That seems to be missing." The Insight
+    rail lists them and the Field has their ring; this figure had a switch
+    for complexes and hyper complexes and stopped one rung short. A super
+    complex is two hyper complexes joined (engine/compute.js), so leaves()
+    walks it to its addresses exactly as it walks the tiers under it. */
+ [['cx','cxs'],['hy','hys'],['sup','sups']].forEach(function(t){var k=t[0];
   var list=((r&&!r.unread&&r[t[1]])||[]).slice().sort(function(a,b){return b.w-a.w;});
   var want=BM.ov.on[k]?list.slice(0,BMSABMAX):[];
   if(held&&held.kind===k)list.forEach(function(o){if(o.nm===held.nm&&want.indexOf(o)<0)want.push(o);});
@@ -2269,15 +2290,17 @@ function bmHubRefresh(r){
    out.push({k:k,o:o,x:hx,y:hy,pl:pl,at:[{x:hx,y:hy},{x:100-hx,y:hy}]});});});
  BM.hubs=out;}
 function bmHubSay(h){var n=leaves(h.o).length;
- return (h.k==='cx'?'Complex':'Hyper complex')+' at a weight of '+fmtPct('chain',h.o.w)+', built on '+n+(n===1?' address.':' addresses.');}
+ return ({cx:'Complex',hy:'Hyper complex',sup:'Super complex'}[h.k])+' at a weight of '+fmtPct('chain',h.o.w)+', built on '+n+(n===1?' address.':' addresses.');}
 function bmDrawHubs(g,vs){
  if(!BM.hubs||!BM.hubs.length)return;
- if(!BMHUBP)BMHUBP={cx:new Path2D(CHAINGLYPH.cx),hy:new Path2D(CHAINGLYPH.hy)};
+ if(!BMHUBP)BMHUBP={cx:new Path2D(CHAINGLYPH.cx),hy:new Path2D(CHAINGLYPH.hy),sup:new Path2D(CHAINGLYPH.sup)};
  var C=BM.conn||{}, ho=bmHeldObj(), px=1/BM.pa.cam.z;
  vs.forEach(function(v){BM.hubs.forEach(function(h){
   var held=!!(ho&&ho.kind===h.k&&ho.nm===h.o.nm), hov=(BM.hoverHub===h), lit=held||hov;
   /* a held pattern of any tier puts every other hub back, as it does lines */
-  var a=(C.on&&!held)?.22:1, col=bmSeatC(h.k==='cx'?'Solar':'Sacral'), side=h.x<50?1:-1;
+  /* each tier in the seat the Field's own ring for it is coloured by
+     (fbValues, ui/fieldbar.js), so a super complex is Root here as there */
+  var a=(C.on&&!held)?.22:1, col=bmSeatC({cx:'Solar',hy:'Sacral',sup:'Root'}[h.k]), side=h.x<50?1:-1;
   var hx=h.at[v].x+bmVX(v), hy=h.at[v].y;
   bmTf(g);g.lineCap='round';
   h.pl.forEach(function(p){var ghost=!bmSolidOn(p,v), x=bmPlaceX(p,v)+bmVX(v), y=p.y;
@@ -2449,10 +2472,15 @@ function bmWhole(){
 function bmBand(){
  if(!BM.bar||!BM.well)return 0;
  var top=BM.well.getBoundingClientRect().top, b=0;
- /* the Mark row is display none while its circle is shut, so its box reads
-    nothing then and only counts open */
- ['#bmov','#bmmk','#bmmkb'].forEach(function(q){var e=BM.well.querySelector(q);
-  if(!e||e.classList.contains('shut')||!e.offsetParent)return;
+ /* ONLY THE PAINT ROW COUNTS NOW, 29 November. The overlays left the well
+    on 27 November and the Mark circle went today, so what is left up there
+    is the corner (Whole body, only while opened, which never counted, as it
+    never did beside a shut circle) and the row of Heat, Brush and Clear
+    paint, which is empty and display none out of Pain (.bm-mkb:empty). An
+    empty flex box still has a bottom, ten pixels down, so a box with no
+    height is read as no band rather than as one of sixteen pixels. */
+ ['#bmmkb'].forEach(function(q){var e=BM.well.querySelector(q);
+  if(!e||!e.offsetParent||!e.offsetHeight)return;
   b=Math.max(b,e.getBoundingClientRect().bottom-top);});
  return b>0?Math.round(b+6):0;}
 /* the well's box, read every frame and acted on only when it moved */
@@ -2478,8 +2506,6 @@ function bmSize(){
    if(!zoomed){Pz.cam=fc;Pz.camT=null;}}
   BM.stillKey='';BM.litKey='';BM.dirty=true;
   if(BM.r){bmMaskHits(BM.r);bmHubRefresh(BM.r);}
-  /* the shelves stand under the band, so their room moved with it */
-  if(BM.bar)bmRegFit();
   return;}
  BM.inT=band;
  var was=BM.phone;
@@ -2491,8 +2517,6 @@ function bmSize(){
  bmLayout();
  for(var qi=0,qn=bmPanN();qi<qn;qi++){BM.pan[qi].cam=bmFitCam(qi);BM.pan[qi].camT=null;}
  BM.dirty=true;
- /* the shelves down its sides take their columns off the new height */
- if(BM.bar)bmRegFit();
  /* the masks' targets are held to the tap floor at the fitted view, so they
     are measured again whenever the fitted view is */
  if(BM.r)bmMaskHits(BM.r);
@@ -2583,7 +2607,7 @@ function bmFrame(now){
  /* under reduced motion nothing hums or pulses, so a frame is drawn only when
     something changed */
  if(REDUCED&&!moving&&!BM.dirty){BM.raf=requestAnimationFrame(bmFrame);return;}
- bmDraw(dt);BM.dirty=false;bmOverlay();
+ bmDraw(dt);BM.dirty=false;bmOverlay();bmSeatPos();
  BM.raf=requestAnimationFrame(bmFrame);}
 function bmDraw(dt){
  var dl=bmDull(),V=BMVAR[BM.variant],G=BMG;bmStill(dl);
@@ -2676,13 +2700,13 @@ function bmDraw(dt){
    colour, faint, set in from the band and from the foot so it reads as the
    seam between two views and not as a frame, and nothing at all with one
    figure up. Widened 7 screen pixels past that one pixel, his approval,
-   20 November. It stops the same 24 pixels short of the key that it stops
-   short of the band (BM.keyH, bmKey), because the key stands on its foot
-   and the seam ran on through the key's glass as a stripe down its middle,
-   seen on the first close shot of it, 21 November. */
+   20 November. It stopped short of the key at its foot (BM.keyH) because
+   the seam ran through the key's glass as a stripe; the key is gone, 29
+   November, and the seat pills that replaced it stand on the seam itself on
+   a solid ground (.bm-sp), so the seam runs its full length under them. */
 function bmDivider(g){
  if(bmOne())return;
- var x=BM.pan[1].dx0, d=Math.max(1,Math.round(BM.dpr))+Math.round(7*BM.dpr), y0=Math.round((BM.inT||0)*BM.dpr+24*BM.dpr), y1=BM.cv.height-Math.round((24+(BM.keyH||0))*BM.dpr);
+ var x=BM.pan[1].dx0, d=Math.max(1,Math.round(BM.dpr))+Math.round(7*BM.dpr), y0=Math.round((BM.inT||0)*BM.dpr+24*BM.dpr), y1=BM.cv.height-Math.round(24*BM.dpr);
  if(y1<=y0)return;
  g.setTransform(1,0,0,1,0,0);g.fillStyle=bmRgba(BMC.edge,.12);g.fillRect(x-(d>>1),y0,d,y1-y0);}
 /* both cameras, as one string, for a cache that depends on both */
@@ -2902,11 +2926,26 @@ function bmSeats(seats){
    is the view and the name with a star for the side: front:Knee:*. A press on
    the figure still opens the one side it landed on, as it always did. */
 function bmPickKey(){return (PMPICK&&typeof PMPICK==='object'&&PMPICK.bmReg)?PMPICK.bmReg:null;}
-function bmSelAll(){
- var k=bmPickKey(); if(!k||!BMG)return [];
+/* ONE HELD PICK PER SIDE, 29 November, BR3 in TASKS.md, his words: "I can't
+   select the front and back independently." PMPICK held one region key, so
+   a press on the back put the front down. It holds one key per side now,
+   bmRegs, beside bmReg, which stays the side pressed last: that is the one
+   Selection answers and the one a second press puts down. Only a region
+   press keeps the other side's key; a press on a seat, a line, a mask or a
+   hub replaces PMPICK whole, as it always did, and rdClose puts both down. */
+function bmPickKeys(){var k=bmPickKey(); if(!k)return {};
+ if(PMPICK.bmRegs)return PMPICK.bmRegs;
+ var o={}; o[String(k).split(':')[0]]=k; return o;}
+function bmRegsOf(k){if(!k||!BMG)return [];
  if(/:\*$/.test(k)){var gp=k.slice(0,-2);return BMG.reg.filter(function(r){return r.grp===gp;})
   .sort(function(a,b){return a.side<b.side?-1:1;});}
  return BMG.reg.filter(function(r){return r.key===k;});}
+/* every held region, both sides, for the figure to light */
+function bmSelAll(){var K=bmPickKeys();
+ return bmRegsOf(K.front).concat(bmRegsOf(K.back));}
+/* the one Selection answers: one side, the one pressed last. The drill reads
+   a single side's list (list[0].v), so it is never handed both. */
+function bmSelOne(){return bmRegsOf(bmPickKey());}
 /* THE PANEL UNDER THE POINT ANSWERS FOR IT. A page point is turned into the
    world through that panel's camera and no other, and only the figure that
    panel shows can be what it landed on. The panel is in the answer, because
@@ -3092,8 +3131,9 @@ function bmOpenReg(r,toggle){bmOpenKey(r.key,toggle);}
    address had been opened from its answer stayed picked, and the next press
    on its name put it down instead of bringing its answer back. */
 function bmAnswering(){return !!document.getElementById('bmzoom');}
-/* A KNOWN DEFECT, recorded 27 November and deliberately not fixed while
-   BMPARTS is false. His words: "I can't select the front and back
+/* A KNOWN DEFECT, FIXED 29 November with the parts' return (bmPickKeys
+   above: one held key per side). What follows is the record. Recorded 27
+   November and deliberately not fixed while BMPARTS is false. His words: "I can't select the front and back
    independently." The cause is here: PMPICK={bmReg:k} is ONE slot, and every
    press of a region, a seat, a line, a mask or a hub overwrites it, while
    bmSelAll and bmRegionDrill read only that slot's list[0].v. So no two parts,
@@ -3101,12 +3141,24 @@ function bmAnswering(){return !!document.getElementById('bmzoom');}
    shelves return: hold an array of keys, take their union in bmSelAll, and
    run the drill once per view. TASKS.md carries it by name. */
 function bmOpenKey(k,toggle){
- if(toggle&&bmPickKey()===k&&bmAnswering()){rdClose();return;}
+ if(toggle&&bmPickKey()===k&&bmAnswering()){bmDropSide(String(k).split(':')[0]);return;}
  /* the face follows the pick, so on a phone, which shows one figure, the
     figure turns to the side that was pressed */
  bmSetFace(String(k).split(':')[0]==='back'?'back':'front');
- PMPICK={bmReg:k}; S.pin=null;
- var list=bmSelAll(); if(!list.length){rdClose();return;}
+ var K={}, was=bmPickKeys(), side=String(k).split(':')[0]==='back'?'back':'front';
+ if(was.front)K.front=was.front; if(was.back)K.back=was.back; K[side]=k;
+ PMPICK={bmReg:k,bmRegs:K}; S.pin=null;
+ var list=bmSelOne(); if(!list.length){rdClose();return;}
+ bmRegionDrill(list); render();}
+/* PUT ONE SIDE DOWN, and leave the other held. The other side's answer comes
+   up in Selection, because a held part with no answer is a pick nobody can
+   read; with nothing left held, it is rdClose, as before. */
+function bmDropSide(side){
+ var K=bmPickKeys(), keep=side==='back'?K.front:K.back;
+ if(!keep){rdClose();render();return;}
+ var o={}; o[side==='back'?'front':'back']=keep;
+ PMPICK={bmReg:keep,bmRegs:o}; S.pin=null;
+ var list=bmSelOne(); if(!list.length){rdClose();render();return;}
  bmRegionDrill(list); render();}
 /* the stories that put charge on these addresses, one row per entry, heaviest
    entry first. atomIndex is the per address index of the person's own
@@ -3160,14 +3212,24 @@ function bmAnd(names){return names.length<2?(names[0]||'')
    The stories and the protocol show whether or not the region is painted,
    because they are facts about the addresses and not about the pain. Only
    the summary waits for paint. */
-function bmRegionDrill(list){
- if(!list||!list.length)return;
- var G=BMG,r=list[0],v=r.v,pair=list.length>1;
+/* THE ADDRESSES INSIDE A REGION, heaviest first. Lifted out of
+   bmRegionDrill unchanged, 29 November, because the part buttons in the
+   rail now carry the charge the region's answer prints as its top line, and
+   two copies of "which addresses are in this box" are two arithmetics that
+   agree only until one of them moves. Every region in list is on one side. */
+function bmRegIds(list){
+ var G=BMG,v=list[0].v;
  var inAny=function(x,y){return list.some(function(q){var b=q.box;return x>=b[0]&&x<=b[2]&&y>=b[1]&&y<=b[3];});};
  var here=G.places.filter(function(p){var x=bmPlaceX(p,v);
   return bmSolidOn(p,v)&&inAny(x,p.y)&&bmIn(G,v,x,p.y);});
  var ids=[];here.forEach(function(p){p.ids.forEach(function(i){if(ids.indexOf(i)<0)ids.push(i);});});
  ids.sort(function(a,c){return (BY[c].sq||0)-(BY[a].sq||0);});
+ return ids;}
+function bmRegionDrill(list){
+ if(!list||!list.length)return;
+ var G=BMG,r=list[0],v=r.v,pair=list.length>1;
+ var inAny=function(x,y){return list.some(function(q){var b=q.box;return x>=b[0]&&x<=b[2]&&y>=b[1]&&y<=b[3];});};
+ var ids=bmRegIds(list);
  var top=ids.length?(BY[ids[0]].sq||0):null;
  var through=BM.sabs.filter(function(s){var c=bmCable(s,v,BM.t);if(!c)return false;
   return c.samp.some(function(q){return inAny(q[0]-bmVX(v),q[1]);});});
@@ -3294,31 +3356,21 @@ var BMSELSTY='min-height:44px;min-width:44px;max-width:100%;background:var(--pan
    overlays do not: a button's hover and the Heat menu are panel-2, and the
    theme's own panel-2 is paper under Snow while this well stays dark */
 var BMMKTOK='--panel-2:rgba(40,44,58,.86);';
-function bmMkShut(){var s=true;try{s=STORE.get('bmmk')!=='open';}catch(e){}return s;}
-function bmMkShutPaint(mk,shut){
- var tog=mk.querySelector('[data-bmmk=tog]'); if(!tog)return;
- mk.classList.toggle('shut',shut); BM.bandStale=true;
- var say=shut?'Open the mark controls':'Close the mark controls';
- tog.setAttribute('aria-expanded',shut?'false':'true');tog.setAttribute('aria-label',say);
- if(!FB_COARSE)tog.setAttribute('data-tip-t',say);
- fbTip(tog,shut?'Opens how the marks are drawn, and the heat and the brush while you paint.'
-  :'Folds these controls into this one circle. Each one stays as it was set.');}
+/* THE MARK CIRCLE IS GONE, 29 November, and the corner is not. His words:
+   "open the mark controls on the right side next to back in that right
+   corner where it has feather mark, point, and patch or point. Remove that."
+   That corner held three things in one place, read off this file before
+   anything was cut: the circle that folded the Mark row, Whole body while a
+   region is opened, and Heat, Brush and Clear paint while Pain is on. Only
+   the first was what he named. So the circle, its store key 'bmmk' and the
+   Mark row go (BM.amode is fixed, BMAMODE's note above), and Whole body is
+   built here alone. Heat, Brush and Clear paint are no longer behind a
+   fold: they show whenever Pain is on, because the fold that hid them is
+   the control that went, and a brush hidden while painting is no brush. */
 function bmMkBuild(mk){
- /* the three sliders: the controls that set how the figure is drawn */
- var tog=fbOrb({nm:'Open the mark controls',ic:'M4 7h9M17 7h3M4 17h3M11 17h9'
-  +'M15 5a2 2 0 110 4 2 2 0 010-4M9 15a2 2 0 110 4 2 2 0 010-4'});
- tog.setAttribute('data-bmmk','tog');tog.setAttribute('aria-controls','bmmkb');
- tog.onclick=function(){var now=!bmMkShut();
-  try{STORE.set('bmmk',now?'shut':'open');}catch(e){}
-  bmMkShutPaint(mk,now);};
- /* first in the markup, so the arrow keys and a screen reader meet the fold
-    before what it folds, as the burger leads the overlays; the sheet puts it
-    at the outer end of the row */
- mk.appendChild(tog);
  var z=document.createElement('button'); z.type='button'; z.className='pm-lb bm-whole'; z.setAttribute('data-bmwhole','1');
  z.textContent='Whole body'; z.onclick=bmWhole;
- mk.appendChild(z);
- bmMkShutPaint(mk,bmMkShut());}
+ mk.appendChild(z);}
 /* TURN, ON A PHONE ONLY. A phone shows one figure (bmOne), and the way it
    turned to the back was a press on a back part, which is gone with the
    shelves (BMPARTS). Without this a phone could never see the back at all.
@@ -3345,7 +3397,7 @@ function bmBars(){
  var zoomed=bmAimZoomed(), zb=mk.querySelector('[data-bmwhole]');
  if(zb&&zb.hidden!==!zoomed){zb.hidden=!zoomed;BM.bandStale=true;}
  var body=BM.well.querySelector('#bmmkb'); if(!body)return;
- var sig=[BM.mode,BM.variant,BM.amode].join('|');
+ var sig=[BM.mode,BM.variant].join('|');
  if(sig===body.getAttribute('data-bmsig'))return;
  BM.bandStale=true;
  var foc=document.activeElement&&body.contains(document.activeElement)?document.activeElement.id:null;
@@ -3359,12 +3411,10 @@ function bmBars(){
     overlays, KV: "Pain, flow. I guess flow would be cluster." Its circle
     switches BM.mode exactly as these two buttons did, and two controls for
     one switch is the row he asked to lose. */
- var h=''
-  /* question A's three readings as three buttons side by side, so all three
-     are in view at once and none is hidden behind a menu: he is choosing
-     between them by looking, and Fetter mark is only where the prototype
-     opened, not an answer */
-  +grp(eye('Mark')+BMAMODE.map(function(a){return btn('bmamode',a[0],a[1],BM.amode===a[0]);}).join(''));
+ /* the Mark row that led this was question A's three readings; answered
+    and removed 29 November (bmMkBuild above), so Pattern writes nothing here
+    and the row is display none while empty (.bm-mkb:empty) */
+ var h='';
  if(BM.mode==='pain')h+=grp(eye('Heat','bmvar')+'<select id="bmvar" style="'+BMSELSTY+'">'
   +['A','B','C','D'].map(function(k){return opt(k,BMVAR[k].nm,BM.variant===k);}).join('')+'</select>')
   +grp(eye('Brush','bmbrush')+'<input type="range" id="bmbrush" min="1" max="10" step="1" value="'+BM.brush
@@ -3382,8 +3432,6 @@ function bmBars(){
     Round LQ took that panel off the bottom and put each side on its own
     shelf beside its figure. */
  body.innerHTML=h; body.setAttribute('data-bmsig',sig);
- body.querySelectorAll('[data-bmamode]').forEach(function(el){el.onclick=function(){
-  BM.amode=el.getAttribute('data-bmamode');BM.dirty=true;bmBars();};});
  var vr=body.querySelector('#bmvar');
  if(vr)vr.onchange=function(){BM.variant=vr.value;BM.stillKey='';BM.litKey='';BMG.heat[0]._k=BMG.heat[1]._k='';
   /* replay the switch, so the difference is seen and not only set */
@@ -3392,7 +3440,7 @@ function bmBars(){
  if(br)br.oninput=function(){BM.brush=+br.value;var o=document.getElementById('bmbrushv');if(o)o.textContent=br.value;};
  body.querySelectorAll('[data-bmclear]').forEach(function(el){el.onclick=function(){
   BM.paint[0].fill(0);BM.paint[1].fill(0);bmRebuild(0);bmRebuild(1);bmTouchHeat();bmMarkVals();BM.dirty=true;
-  var s=bmSelAll();if(s.length)bmRegionDrill(s);bmRegBar();bmOvPaint(BM.r);};});
+  var s=bmSelOne();if(s.length)bmRegionDrill(s);bmRegBar();bmOvPaint(BM.r);};});
  if(foc){var back=document.getElementById(foc);if(back)back.focus();}}
 /* THE MASKS DOOR HAS ONE CONTROL, and only while a region is opened: the way
    back to the whole body. Mark changes the address marks and Heat and Brush
@@ -3526,70 +3574,91 @@ function bmPartOpen(pt,vn,side){
    Two columns, as he drew them, and more only when the well is too short for
    the rows: overflow is hidden on the well, so a shelf taller than its room
    would put the last parts where no press can reach them. bmRegFit takes the
-   column count off the height left under each circle. */
-function bmShShut(vn){var s=true;try{s=STORE.get('bmsh'+vn.charAt(0))!=='open';}catch(e){}return s;}
-function bmShShutPaint(sh,vn,shut){
- var tog=sh.querySelector('[data-bmsh=tog]'); if(!tog)return;
- sh.classList.toggle('shut',shut);
- var side=vn==='back'?'back':'front';
- var say=(shut?'Open':'Close')+' the '+side+' parts';
- tog.setAttribute('aria-expanded',shut?'false':'true');tog.setAttribute('aria-label',say);
- if(!FB_COARSE)tog.setAttribute('data-tip-t',say);
- fbTip(tog,shut?'Opens the parts of the '+side+' of the body. Press one to light that area and open it.'
-  :'Folds the '+side+' parts into this one circle.');}
-function bmShBuild(el){
- ['front','back'].forEach(function(vn){var nmS=vn==='back'?'Back':'Front';
-  var sh=document.createElement('div'); sh.className='bm-sh bm-'+vn; sh.setAttribute('data-bmsh',vn);
-  /* the Body tab's own figure, and the side's word under it, because on a
-     phone one figure stands between two circles that would otherwise match */
-  var tog=fbOrb({nm:nmS,label:true,ic:'<circle cx="12" cy="4.8" r="2.1"/><path d="M12 8.2v7M12 15.2l-3.2 5.6M12 15.2l3.2 5.6M6.2 10.4h11.6"/>'});
-  tog.setAttribute('data-bmsh','tog');tog.setAttribute('aria-controls','bmsh'+vn.charAt(0));
-  tog.onclick=function(){var now=!bmShShut(vn);
-   try{STORE.set('bmsh'+vn.charAt(0),now?'shut':'open');}catch(e){}
-   bmShShutPaint(sh,vn,now);};
-  sh.appendChild(tog);
-  var pn=document.createElement('div'); pn.className='bm-shp'; pn.id='bmsh'+vn.charAt(0);
-  pn.setAttribute('role','group'); pn.setAttribute('aria-label',nmS);
-  sh.appendChild(pn); el.appendChild(sh);
-  bmShShutPaint(sh,vn,bmShShut(vn));});}
-function bmRegFit(){
- if(!BMPARTS)return;
- var el=BM.well?BM.well.querySelector('#bmregs'):null; if(!el||!el.firstChild)return;
- var wb=BM.well.getBoundingClientRect().bottom;
- el.querySelectorAll('.bm-sh').forEach(function(sh){
-  var vn=sh.getAttribute('data-bmsh'), n=BMPART.filter(function(p){return vn==='back'?p.b:p.f;}).length;
-  var tb=sh.querySelector('[data-bmsh=tog]').getBoundingClientRect().bottom;
-  /* the gap, the panel's own padding and a margin off the well's foot */
-  var rows=Math.max(1,Math.floor((wb-tb-6-10-12)/44));
-  sh.style.setProperty('--bmc',Math.max(2,Math.ceil(n/rows)));});}
+   column count off the height left under each circle.
+
+   OUT OF THE WELL AND INTO THE LEFT RAIL, ONE GRID, 29 November. His words:
+   "bring the body selection icons back on the left rail, left side, front,
+   right side, back. We're going to have it split. And I want those to also
+   look like buttons. And you can add the charge there too as a pill in the
+   lower right-hand corner." So the two shelves and their two fold circles
+   are gone (and their store keys, bmshf and bmshb, are simply no longer
+   read), and the parts stand under the overlay keys in #bmlrail, under a
+   rule: what to show above it, where to look below it.
+
+   ONE GRID, NOT TWO COLUMNS SIDE BY SIDE. Two columns laid out on their own
+   line up only while both hold the same parts, and three parts stand on one
+   side alone (the back's Low back and Sacrum, the front's Ankle, BMPART
+   above). So the grid is five tracks, two buttons, the rule, two buttons,
+   and every BMPART row takes the same slot on both sides of the rule: a
+   part a side does not have leaves that slot empty (.bm-pt0) rather than
+   letting the next part slide up into it, so Head stands level with the
+   back of the head and Foot with Heel all the way down. Two to a row, the
+   count the shelves had, because sixteen rows of 44 is taller than the rail.
+
+   Each button is the region's own picture (bmPartIcon) on the tile the
+   rail's tokens give it, 44 by 44, the tap floor. The pill in its lower
+   right is the overlay keys' own pill (.fb-v) carrying the region's charge:
+   the heaviest address standing in it, bmRegIds, the same number the
+   region's answer leads with, in that address's seat colour. A region with
+   no charge has no pill at all, so an empty part is not a part wearing a
+   dash. In Pain the pill is the paint, as the shelves' corner figure was,
+   because Pain is the reading the figure is showing then. */
+var BMFIG='<circle cx="12" cy="4.8" r="2.1"/><path d="M12 8.2v7M12 15.2l-3.2 5.6M12 15.2l3.2 5.6M6.2 10.4h11.6"/>';
+/* a part's charge on one side: its heaviest address, or null */
+function bmPartTop(pt,vn){var regs=bmPartRegs(pt,vn); if(!regs.length)return null;
+ var ids=bmRegIds(regs), n=ids.length?BY[ids[0]]:null;
+ return (n&&(n.sq||0)>0)?n:null;}
 function bmRegBar(){
- if(!BMPARTS)return;
- var el=BM.well?BM.well.querySelector('#bmregs'):null; if(!el||!BMG)return;
- if(!el.firstChild){bmShBuild(el);bmRegFit();}
- var k=bmPickKey()||'', pain=BM.mode==='pain', cur=bmPartOf(k), kv=k.split(':')[0];
- var sig=[k,BM.mode,BM.phone,BMG.reg.map(function(r){return r.val||0;}).join(',')].join('|');
+ if(!BMPARTS||!BM.bar)return;
+ var el=document.getElementById('bmregs'); if(!el||!BMG)return;
+ /* a button is pressed while its side holds it (bmPickKeys), so a front
+    part and a back part are lit together; the answered one is bmPickKey */
+ var k=bmPickKey()||'', K=bmPickKeys(), pain=BM.mode==='pain', r=BM.r;
+ var held={front:bmPartOf(K.front),back:bmPartOf(K.back)};
+ var sig=[k,K.front||'',K.back||'',BM.mode,BMCH.sig,r&&r.unread?1:0,S.theme,BMG.reg.map(function(q){return q.val||0;}).join(',')].join('|');
  if(sig===el.getAttribute('data-sig'))return;
  var ae=document.activeElement, foc=ae&&el.contains(ae)&&ae.getAttribute('data-bmpart')
   ?'[data-bmpart="'+ae.getAttribute('data-bmpart')+'"][data-bmpv="'+ae.getAttribute('data-bmpv')+'"]':null;
  BM.hoverList=null;
- /* one shelf per side. Only the panel is written, so the circle keeps its
-    focus and its state across a render */
- ['front','back'].forEach(function(vn){
-  var pn=el.querySelector('#bmsh'+vn.charAt(0)); if(!pn)return;
-  pn.innerHTML=BMPART.filter(function(pt){return vn==='back'?pt.b:pt.f;}).map(function(pt){
-    var regs=bmPartRegs(pt,vn), on=cur===pt&&kv===vn;
-    var pv=regs.reduce(function(m,q){return Math.max(m,q.val||0);},0);
-    var t=bmPartName(pt,vn)+(vn==='back'?', back':', front');
-    return '<button type="button" class="bm-pt'+(on?' on':'')+'" aria-pressed="'+on+'" data-bmpart="'+pt.k+'" data-bmpv="'+vn+'" '
-     +'aria-label="'+esc(t)+(pain&&pv?', painted '+pv:'')+'" title="'+esc(t)+'"><i>'+bmPartIcon(pt,vn,on)+'</i>'
-     +(pain&&pv?'<b>'+pv+'</b>':'')+'</button>';}).join('');});
- el.setAttribute('data-sig',sig);
+ var u=function(t){return typeof unpackOf==='function'?unpackOf(t):'';};
+ var head=function(vn,col){var nm=vn==='back'?'Back':'Front';
+  return '<div class="bm-ph" style="grid-column:'+col+'" data-tip-t="'+nm+'" data-tip="'
+   +esc('The '+vn+' of the body, head to foot. Press a part to light it on the '+vn+' figure and open it.')+'">'
+   +'<svg viewBox="0 0 24 24" aria-hidden="true">'+BMFIG+'</svg><span>'+nm+'</span></div>';};
+ var cell=function(pt,vn){var nm=vn==='back'?pt.b:pt.f;
+  if(!nm)return '<span class="bm-pt0" aria-hidden="true"></span>';
+  var regs=bmPartRegs(pt,vn), on=held[vn]===pt;
+  var pv=regs.reduce(function(m,q){return Math.max(m,q.val||0);},0), top=(r&&!r.unread)?bmPartTop(pt,vn):null;
+  var t=bmPartName(pt,vn)+(vn==='back'?', back':', front');
+  var pill='', say='';
+  if(pain){if(pv){pill='<span class="fb-v" style="--c:'+seatCol('Sacral')+'">'+pv+'</span>';
+    say=', painted '+pv;}}
+  else if(top){var fp=fmtPct('charge',top.sq);
+   pill='<span class="fb-v" style="--c:'+seatCol(top.b)+'">'+fp+'</span>';
+   say=', charge '+fp;}
+  var tip=u('charge')+(pain?(pv?' Pain you painted here, at '+pv+'.':' Nothing painted here.')
+   :(top?' The heaviest address here, '+(/_Unnamed$/.test(top.k)?'an address with no name yet':top.k)
+     +', holds '+fmtPct('charge',top.sq)+' of the most it could.':' Nothing is held here.'));
+  return '<button type="button" class="bm-pt'+(on?' on':'')+'" aria-pressed="'+on+'" data-bmpart="'+pt.k+'" data-bmpv="'+vn+'" '
+   +'aria-label="'+esc(t+say)+'" data-tip-t="'+esc(t)+'"'+(FB_COARSE?'':' data-tip="'+esc(tip)+'"')+'>'
+   +bmPartIcon(pt,vn,on)+pill+'</button>';};
+ /* the rows, two parts to a row, the same slots on both sides */
+ /* the rule takes the middle track down every row first, so the grid's own
+    placement steps every cell round it and no row can start in it */
+ var rows=Math.ceil(BMPART.length/2)+1;
+ var h=head('front','1 / 3')+'<span class="bm-prule" style="grid-row:1 / span '+rows+'" aria-hidden="true"></span>'+head('back','4 / 6');
+ for(var i=0;i<BMPART.length;i+=2){var a=BMPART[i], b=BMPART[i+1];
+  h+=cell(a,'front')+(b?cell(b,'front'):'<span class="bm-pt0"></span>')
+   +cell(a,'back')+(b?cell(b,'back'):'<span class="bm-pt0"></span>');}
+ el.innerHTML=h; el.setAttribute('data-sig',sig);
  el.querySelectorAll('[data-bmpart]').forEach(function(b){
   var pt=BMPART.filter(function(p){return p.k===b.getAttribute('data-bmpart');})[0], vn=b.getAttribute('data-bmpv');
   b.onpointerenter=function(){BM.hoverList=bmPartRegs(pt,vn);BM.dirty=true;};
   b.onpointerleave=function(){BM.hoverList=null;BM.dirty=true;};
+  /* pressed again while it is the answer, its side goes down and only its
+     side; pressed while held but not answered, its answer comes back */
   b.onclick=function(){BM.hoverList=null;
-   if(cur===pt&&kv===vn&&bmAnswering()){rdClose();return;}
+   if(held[vn]===pt&&bmPartOf(k)===pt&&k.split(':')[0]===vn&&bmAnswering()){bmDropSide(vn);return;}
    bmPartOpen(pt,vn);};});
  /* preventScroll, because a plain focus() scrolls to the button and cut the
     smooth scroll to the answer short: measured at 390, the page stopped 560
@@ -3638,8 +3707,18 @@ function bmRegBar(){
 var BMOVTOK='--ink:#EFEDE8;--mid:#B4B0A8;--dim:#94908A;--accent:#7EB8D4;--edge-2:rgba(255,255,255,.14);'
  +'--edge:rgba(255,255,255,.09);--fb-glass:rgba(22,24,32,.74);--fb-glass-on:rgba(40,44,58,.86);'
  +'--fb-shade:rgba(0,0,0,.30);--fb-pillbg:#161820';
-var BMOV=[{k:'nodes',nm:'Nodes',ls:['addr','masks']},{k:'clusters',nm:'Clusters',ls:['heat','pain','flow']},
- {k:'networks',nm:'Networks',ls:['sab','cx','hy']}];
+/* THREE BY THREE, 29 November. His words: "the icons on the left rail need
+   to be symmetrical and lined up. Add the super complex overlay as well."
+   Eight keys in rows of two, three and three could never line up, and the
+   ninth makes the square. The rows are the art and UX review's reading of
+   what each set is: the body itself (where the addresses are, the charge on
+   them, the pain painted over them), what covers it (flow through the
+   seats, the masks, the saboteurs' lines), and the ladder the saboteurs
+   climb, complex to hyper complex to super complex, left to right. Nodes,
+   Clusters and Networks, KV's names, are retired with the rows they named;
+   the keys, their switches and their store are unchanged. */
+var BMOV=[{k:'body',nm:'The body',ls:['addr','heat','pain']},{k:'cover',nm:'The cover',ls:['flow','masks','sab']},
+ {k:'ladder',nm:'The ladder',ls:['cx','hy','sup']}];
 var BMOVL={
  addr:{nm:FB_BYK.addresses.nm,ic:FB_BYK.addresses.ic,tip:FB_BYK.addresses.tip},
  masks:{nm:'Masks',ic:'M4 7.5h16v4.5a8 8 0 01-16 0zM8.2 11.4h2.6M13.2 11.4h2.6',
@@ -3659,12 +3738,17 @@ var BMOVL={
  cx:{nm:FB_BYK.complexes.nm,ic:FB_BYK.complexes.ic,
   tip:'Where saboteurs join. Each complex is a mark with a line out to every address it is built on.'},
  hy:{nm:FB_BYK.hyper.nm,ic:FB_BYK.hyper.ic,
-  tip:'Where complexes join. Each is a mark with a line out to every address under it.'}};
+  tip:'Where complexes join. Each is a mark with a line out to every address under it.'},
+ /* the Field's own name and its ring in a ring, CHAINGLYPH.sup, which is
+    also the mark the Insight rail heads its Super complexes with
+    (stkGlyphOf): one concept, one mark */
+ sup:{nm:FB_BYK.character.nm,ic:FB_BYK.character.ic,
+  tip:'Where two hyper complexes join. Each is a mark with a line out to every address under it.'}};
 function bmOvOn(k){return k==='pain'?BM.mode==='pain':!!BM.ov.on[k];}
 /* the ring and the pill. The four the Field has are the Field's numbers. */
 function bmOvVals(r){
  var F={},V={},dash='–';try{F=fbValues(r);}catch(e){}
- V.addr=F.addresses;V.sab=F.saboteurs;V.cx=F.complexes;V.hy=F.hyper;
+ V.addr=F.addresses;V.sab=F.saboteurs;V.cx=F.complexes;V.hy=F.hyper;V.sup=F.character;
  var mr=((r&&r.maskRing)||[]).slice().sort(function(a,b){return b.w-a.w;})[0];
  V.masks=(mr&&!r.unread&&Math.round(mr.w)>0)?{p:mr.w*10,v:fmtPct('weight',mr.w),c:bmRgba(BMC.mask,1),
   m:'Ring and number: the heaviest mask, '+mr.nm+', at a weight of '+fmtPct('weight',mr.w)+'.'}
@@ -3713,7 +3797,9 @@ function bmOvPaint(r){
  if(!bar.firstChild)bmOvBuild(bar);
  /* the rail takes the theme's ground and not the well's, so the glass inks
     are read off the column it now sits in, bmGround's reading */
- var lp=document.getElementById('lpanel'); bar.classList.toggle('fb-lt',!!(lp&&bmGround(lp)));
+ var lp=document.getElementById('lpanel'), lt=!!(lp&&bmGround(lp)); bar.classList.toggle('fb-lt',lt);
+ /* the parts under the keys wear the keys' inks, so their pill is the keys' pill */
+ var rg=document.getElementById('bmregs'); if(rg)rg.classList.toggle('fb-lt',lt);
  var V=bmOvVals(r);
  bar.querySelectorAll('[data-bmov]').forEach(function(b){
   var k=b.getAttribute('data-bmov'),L=BMOVL[k],v=V[k]; if(!L)return;
@@ -3829,16 +3915,12 @@ function bmBuild(host){
      shell/body.html #bmlrail, 27 November. What the strip keeps is the Mark
      controls on the right and, on a phone, the one Turn circle on the left. */
   +(BM.bar?'<div class="bm-top" style="'+BMOVTOK+BMMKTOK+'">'
-  +'<div id="bmturn" class="bm-turn"></div><div id="bmmk" class="bm-mk"></div><div id="bmmkb" class="bm-mkb" role="group" aria-label="Mark"></div></div>'
-  /* the two shelves of parts, down the well's left and right edges, on the
-     same glass inks as the bars because they lie on the same dark picture.
-     They were a strip after the well, which took its height out of the
-     well's flex; inside it they take none, so the fit gets the whole stage.
-     Round LQ, bmShBuild. */
-  +'<div id="bmregs" class="bm-regs" role="group" aria-label="Side and region" style="'+BMOVTOK+BMMKTOK+'"'+(BMPARTS?'':' hidden')+'></div>'
-  /* the key: the three places carrying the most, the Dashboard Body card's
-     own three rows, inside the well at its foot. bmKey fills it. */
-  +'<div id="bmkey" class="bt3-key" role="list" aria-label="Where your body carries the most" style="'+BMOVTOK+BMMKTOK+'" hidden></div>':'')+'</div>';
+  +'<div id="bmturn" class="bm-turn"></div><div id="bmmk" class="bm-mk"></div><div id="bmmkb" class="bm-mkb" role="group" aria-label="Paint"></div></div>'
+  /* the parts are not here any more: they are a grid in the left rail,
+     shell/body.html #bmregs, 29 November (bmRegBar). The key that stood at
+     the foot of the divider went the same day, for the seven seat pills down
+     the divider itself (bmSeatPills). */
+  +'<div id="bmseatp" class="bm-seatp" role="list" aria-label="Your seven points" style="'+BMOVTOK+'" hidden></div>':'')+'</div>';
  /* read inside the host, never off the document: with two hosts, an id is
     only as unique as bmUse keeps it */
  BM.well=host.querySelector('.pm-well'); BM.cv=host.querySelector('#bmcv'); BM.sv=host.querySelector('#bmsv');
@@ -3897,37 +3979,72 @@ function bodyTop3Html(rows){
    +bodyFigSvg(x.k,col)
    +'<span class="bt3-nm">'+esc(x.nm)+'</span>'
    +'<span class="bt3-p">'+x.pct+'<small>%</small></span></div>';}).join('');}
-/* THE BODY PAGE'S KEY, 21 November, the default the board applied: each
-   place's own fullness, the same three rows the Dashboard's Body card draws,
-   so a person who presses the card lands on the same three words and the
-   same three percents, from the same call. Its first cut was a strip after
-   the well, the defect round LQ took out (the comment on #bmregs above): a
-   strip after the well takes its height out of the well's flex, measured 68
-   pixels at 1600, and tests/functional.js's "no strip under the figure"
-   check refused it, so the card shipped alone that morning and the key
-   waited on a placement.
+/* THE BODY PAGE'S KEY WENT, 29 November, for a pill at every seat. It was
+   the Dashboard card's three rows (bodyTop3, above) at the foot of the
+   divider, and his words on it: "this little widget at the center bottom
+   that says stomach, chest, head. I didn't ask for that. And it's not that
+   I don't like it. How about we have that spread, have one of those pills at
+   each level of a chakra. So the person can see the charge there directly.
+   It's kind of doing what you have here, but it's using the language of our
+   system and providing context to the layout."
 
-   It stands inside the well now, at its foot and on its middle, which is
-   the one place on the page nothing else is: the two figures are each
-   centred in their own half (bmFitCam) and stand on their feet either side
-   of the divider, so the foot of the divider is the empty middle of the
-   picture, and a key there is symmetrical by construction, the 16 November
-   ruling. Three rows, as on the card, not three cells across: across, it
-   was 400 pixels wide and met both pairs of feet at 1280. Absolute, so it
-   takes no height out of the well and the fit is unchanged. A phone has one
-   figure in the middle and no divider, so there it moves to the lower right
-   corner of the well, beside the feet (shell/head.html). Hidden on a field
-   carrying nothing, the way the card draws its dash. The pattern word and
-   the nerve are behind each row, bodyTop3Tip, never on its face. */
-function bmKey(r){
- var k=BM.well&&BM.well.querySelector('#bmkey');
- var rows=k?bodyTop3(r):[], html=rows.length?bodyTop3Html(rows):'';
- if(k){if(k.innerHTML!==html)k.innerHTML=html; k.hidden=!rows.length;}
- /* the room the key takes at the foot of the well, its height and the 12
-    pixels under it, read once here and not every frame; the divider stops
-    short of it */
- var h=(k&&!k.hidden)?k.offsetHeight+12:0;
- if(h!==(BM.keyH||0)){BM.keyH=h;BM.stillKey='';BM.dirty=true;}}
+   So seven pills, Root to Crown, each standing on the divider at its own
+   seat's height on the figure (PMBANDS, the same yp the seat rings are drawn
+   at), named in the system's own words (PMBANDS' nm), marked with the seat's
+   own glyph (SEATGLYPH, engine/data/canon.js) and stroked in the seat's own
+   colour. The percent is the number the key printed and the Dashboard card
+   still prints: the seat's own fullness, r.seats[i].weight through
+   pct('weight'), bodyTop3's arithmetic, so the card and the page it opens
+   still agree by construction. Only the cut to three is gone, because seven
+   at their own heights is the point; a seat holding nothing shows the dash
+   rather than leaving a gap in the column.
+
+   One width for all seven, so they stack as one even column (16 November).
+   Both figures are fitted at one scale and one height, so one column serves
+   both and stands where the seam does. A phone has one figure and no seam,
+   so the column is pinned to the well's right edge there, the place the key
+   took at that width. While either panel is opened into a region the column
+   is hidden: the seat heights are the fitted view's, and on a zoomed panel
+   they would point at the wrong place. Hidden on a field carrying nothing,
+   the way the key was. bmSeatPills writes them on a render; bmSeatPos places
+   them when the camera, the well or the band moved, never otherwise. */
+function bmSeatPills(r){
+ var k=BM.well&&BM.well.querySelector('#bmseatp'); if(!k)return;
+ var rows=(r&&!r.unread&&r.seats)?r.seats:[];
+ var u=function(t){return typeof unpackOf==='function'?unpackOf(t):'';};
+ var html=rows.length?PMBANDS.slice().reverse().map(function(b){
+  var s=rows.filter(function(x){return x.seat===b.b;})[0], w=s?s.weight:0, p=pct('weight',w*10)||0;
+  /* the figure's own seat colour, bmSeatC, as the canvas draws the seat
+     rings: the well is the dark stage under every theme, so seatCol's paper
+     inks for Snow would put a light theme's colour on a dark ground */
+  var v=p?p+'<small>%</small>':PCT_DASH, col=bmRgba(bmSeatC(b.b),1);
+  return '<div class="bm-sp" role="listitem" data-bmseatp="'+b.k+'" style="--c:'+col+'" data-tip-t="'+esc(b.nm+', '+(p?p+'%':PCT_DASH))+'"'
+   +' data-tip="'+esc(u('seat')+' '+u('charge')+(p?' Your '+b.nm+' point is '+p+' percent full: the charge its addresses hold against the most they could.'
+     :' Your '+b.nm+' point holds nothing yet.'))+'"'
+   +' aria-label="'+esc(b.nm+', '+(p?p+' percent full':'nothing held'))+'">'
+   +'<svg viewBox="0 0 24 24" aria-hidden="true">'+(SEATGLYPH[b.b]||SEATGLYPH._)+'</svg>'
+   +'<span class="bm-spn">'+esc(b.nm)+'</span><span class="bm-spv">'+v+'</span></div>';}).join(''):'';
+ /* compared with what was last written and not with innerHTML, which
+    carries the tops bmSeatPos set and so never matches */
+ if(BM.seatHtml!==html||!k.firstChild!==!html){k.innerHTML=html;BM.seatHtml=html;BM.seatPK='';}
+ k.hidden=!rows.length;}
+function bmSeatPos(){
+ var k=BM.well&&BM.well.querySelector('#bmseatp'); if(!k||k.hidden||!k.firstChild)return;
+ /* where the cameras are aimed and not where they are, bmAimZoomed, the
+    reading Whole body takes: hidden the moment a region is opened, back the
+    moment Whole body is pressed, and riding the camera home in between,
+    because the key below carries the camera and every frame of the flight
+    moves it */
+ var P=BM.pan[0], c=P.cam, z=bmAimZoomed();
+ var key=[z?1:0,BM.phone?1:0,c.y.toFixed(2),c.z.toFixed(3),BM.H,BM.W,BM.pan[1].x0].join('|');
+ if(key===BM.seatPK)return; BM.seatPK=key;
+ k.classList.toggle('off',z); k.classList.toggle('one',bmOne());
+ if(z)return;
+ /* the seam's own x, the Back panel's left edge, on a desk; the sheet pins
+    the column to the right edge on a phone and ignores this there */
+ k.style.setProperty('--bmsx',BM.pan[1].x0+'px');
+ k.querySelectorAll('[data-bmseatp]').forEach(function(e){
+  var y=PMYP[e.getAttribute('data-bmseatp')]; e.style.top=bmW2S(50,y,0)[1].toFixed(1)+'px';});}
 /* ---------- the entry, from renderMap and from the Masks door ----------
    The host is handed in, the way frMount and avBind take theirs: this read
    #emap by id, which is what kept the figure to one door. */
@@ -3943,7 +4060,7 @@ function bmRender(r,host){
   BM.who=who;BM.whoI=S.who;bmRebuild(0);bmRebuild(1);
   /* another person's masks are not this one's filling in */
   BMG.masks.forEach(function(k){k.shown=null;});}
- BM.r=r; bmSabRefresh(r); bmHubRefresh(r); bmMarkVals(); bmMaskHits(r); bmKey(r); bmChargeRebuild();
+ BM.r=r; bmSabRefresh(r); bmHubRefresh(r); bmMarkVals(); bmMaskHits(r); bmSeatPills(r); bmChargeRebuild();
  var seats=flSeats();
  bmSeats(seats);
  pmLayerBar(r); bmBars(); bmOvPaint(r);

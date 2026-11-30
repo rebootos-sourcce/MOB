@@ -453,7 +453,7 @@ console.log('\n=== the six masks, as pixels on the figure ===');
   rdClose();
   setTab(TAB.ENERGY); render(); await fr();
   out.back={on:pressed(),mode:BM.mode,views:bmViews().join(','),
-   orbs:document.querySelectorAll('#bmov .fb-b .fb-orb').length,regs:!!document.getElementById('bmregs'),
+   orbs:document.querySelectorAll('#bmov .fb-b .fb-orb').length,orbsWant:BMOV.reduce((a,g)=>a+g.ls.length,0),regs:!!document.getElementById('bmregs'),
    fig:!!(BM.cv&&document.getElementById('emap').contains(BM.cv)),chp:!!host.querySelector('.chp')};
   out.before=before;
   /* the figure is the person's: two reference people, one mask, two drawings */
@@ -494,7 +494,7 @@ console.log('\n=== the six masks, as pixels on the figure ===');
  ok(mv.hover.off==='\u2013','and leaving the canvas puts the line back, '+mv.hover.off);
  ok(mv.drill.shown&&mv.drill.t.indexOf(mv.drill.pick)>=0&&/Worn over the/.test(mv.drill.t)&&/Carrying the most/.test(mv.drill.t),
   'Read this mask opens '+mv.drill.pick+'\'s summary in Selection, '+mv.drill.t.slice(0,60));
- ok(mv.back.on===mv.before.on&&mv.back.mode===mv.before.mode&&mv.back.views==='0,1'&&mv.back.orbs===8&&mv.back.regs&&mv.back.fig&&mv.back.chp,
+ ok(mv.back.on===mv.before.on&&mv.back.mode===mv.before.mode&&mv.back.views==='0,1'&&mv.back.orbs===mv.back.orbsWant&&mv.back.regs&&mv.back.fig&&mv.back.chp,
   'and the Body gets back all it had: '+mv.back.on+', '+mv.back.mode+', views '+mv.back.views+', '+mv.back.orbs+' circles');
  ok(mv.people.same===0&&mv.people.d>2000,'the figure is the person\'s: one mask, James against Derek, '+mv.people.d+' pixels apart, James twice '+mv.people.same);
  console.log('  Character: '+mv.lit+' lit, lead '+mv.lead.want+', trace '+T.seats.join('>')+' address '+T.addr.N+', hover '+mv.hover.name+', people '+mv.people.d);
@@ -715,14 +715,23 @@ console.log('\n=== the Body\'s overlays, the Field\'s bar on the map ===');
   return {groups:[...b.querySelectorAll('.fb-grp')].map(g=>g.getAttribute('aria-label')+':'
     +[...g.querySelectorAll('[data-bmov]')].map(x=>x.getAttribute('data-bmov')).join('+')),
    tips:[...b.querySelectorAll('[data-bmov]')].filter(x=>!(x.getAttribute('data-tip')||x.getAttribute('data-tip-t'))).length,
-   orbs:b.querySelectorAll('.fb-b .fb-orb').length,
+   orbs:b.querySelectorAll('.fb-b .fb-orb').length, want:BMOV.reduce((a,g)=>a+g.ls.length,0),
    on:[...b.querySelectorAll('[data-bmov][aria-pressed="true"]')].map(x=>x.getAttribute('data-bmov')).join(','),
+   /* 29 November, "symmetrical and lined up": three columns, one left edge
+      per column and one top per row, and every name in the same box */
+   cols:[...new Set([...b.querySelectorAll('[data-bmov]')].map(x=>Math.round(x.getBoundingClientRect().left)))].length,
+   rows:[...b.querySelectorAll('.fb-grp')].map(g=>[...new Set([...g.querySelectorAll('[data-bmov]')].map(x=>Math.round(x.getBoundingClientRect().top)))].length),
+   nmH:[...new Set([...b.querySelectorAll('[data-bmov] .fb-nm')].map(x=>Math.round(x.getBoundingClientRect().height)))],
+   gl:(()=>{const s=b.querySelector('[data-bmov="sup"] .fb-gl svg');return s?s.innerHTML:'';})(), supGl:(()=>{const d=document.createElement('div');d.innerHTML=fbSvg(CHAINGLYPH.sup);return d.querySelector('svg').innerHTML;})(),
    row:document.querySelectorAll('#lbar button').length,
    modeBtns:document.querySelectorAll('#rbar [data-bmmode]').length};});
- ok(bar.groups.join('|')==='Nodes:addr+masks|Clusters:heat+pain+flow|Networks:sab+cx+hy',
-  'three groups, as he named them, '+bar.groups.join(' | '));
- ok(bar.orbs===8&&bar.tips===0,'eight of the Field\'s circles, the burger gone with the strip it folded (27 November, the overlays are keys in the left rail), every one with a tooltip, '+bar.orbs+' circles, '+bar.tips+' without');
- ok(bar.on==='addr,masks,heat,sab','it opens on what the figure drew before the bar, and the charge as heat, got '+bar.on);
+ ok(bar.groups.join('|')==='The body:addr+heat+pain|The cover:flow+masks+sab|The ladder:cx+hy+sup',
+  '29 November: three rows of three, the body, what covers it, and the ladder climbing to Super complexes, '+bar.groups.join(' | '));
+ ok(bar.orbs===bar.want&&bar.want===9&&bar.tips===0,'the Field\'s circles, one per key and Super complexes added, every one with a tooltip, '+bar.orbs+' circles, '+bar.tips+' without');
+ ok(bar.cols===3&&bar.rows.every(n=>n===1)&&bar.nmH.length===1,'lined up: three columns, each row on one top, every name in one box, '
+  +JSON.stringify({cols:bar.cols,rows:bar.rows,nameHeights:bar.nmH}));
+ ok(!!bar.gl&&bar.gl===bar.supGl,'Super complexes wears the ring in a ring the Insight rail heads them with, one concept one mark');
+ ok(bar.on==='addr,heat,masks,sab','it opens on what the figure drew before the bar, and the charge as heat, got '+bar.on);
  ok(bar.row===0&&bar.modeBtns===0,'and there is no row and no Pattern and Pain pair left beside it');
  /* each switch reaches the drawing: the pick, the hits, the hubs */
  const sw=await page.evaluate(()=>{const tap=k=>document.querySelector('#bmov [data-bmov="'+k+'"]').click();
@@ -738,7 +747,9 @@ console.log('\n=== the Body\'s overlays, the Field\'s bar on the map ===');
   tap('masks'); out.masksOff=BM.sv.querySelectorAll('[data-bmmask]').length; tap('masks');
   out.hubs0=BM.hubs.length; tap('cx'); out.hubsCx=BM.hubs.filter(h=>h.k==='cx').length;
   out.cxWant=Math.min(BMSABMAX,compute().cxs.length); tap('hy'); out.hubsHy=BM.hubs.filter(h=>h.k==='hy').length;
-  out.hyWant=Math.min(BMSABMAX,compute().hys.length); tap('hy');
+  out.hyWant=Math.min(BMSABMAX,compute().hys.length);
+  tap('sup'); out.hubsSup=BM.hubs.filter(h=>h.k==='sup').length; out.supWant=Math.min(BMSABMAX,compute().sups.length);
+  tap('sup'); out.supOff=BM.hubs.filter(h=>h.k==='sup').length; tap('hy');
   return out;});
  ok(sw.sabBefore===true&&sw.sabAfter===false,'Saboteurs off takes the lines at rest off the figure, pointed at '+sw.sabBefore+' then '+sw.sabAfter);
  ok(sw.addrBefore===true&&sw.addrAfter===false,'Addresses off takes the addresses off, and nothing is left to point at');
@@ -748,6 +759,8 @@ console.log('\n=== the Body\'s overlays, the Field\'s bar on the map ===');
  ok(sw.masksOn>=sw.masksWant&&sw.masksOff===0,'Masks off takes every read mask off and their presses with them, '+sw.masksOn+' then '+sw.masksOff);
  ok(sw.hubs0===0&&sw.hubsCx===sw.cxWant&&sw.hubsHy===sw.hyWant,'Complexes and Hyper complexes draw their hubs, eight at most, '
   +JSON.stringify(sw));
+ ok(sw.supWant>0&&sw.hubsSup===sw.supWant&&sw.supOff===0,'29 November, "add the super complex overlay": Super complexes draws its hubs, and off takes them away, '
+  +JSON.stringify({on:sw.hubsSup,want:sw.supWant,off:sw.supOff}));
  /* a complex pressed on the figure, with the pointer, where its hub is */
  await frames(); await page.waitForTimeout(150);
  const hp=await page.evaluate(()=>{const sv=BM.sv.getBoundingClientRect();
@@ -788,73 +801,139 @@ console.log('\n=== the Body\'s overlays, the Field\'s bar on the map ===');
 /* THE BURGER'S CHECK WENT WITH THE BURGER, 27 November. The overlays are keys
     in the left rail, and the rail's own fold (#lfold) is what puts them away;
     that is held in the left rail block below. */
- /* LM, his words: "overlay menu ... on the left top across the top, like the
-    Field ... the third tier nav that says Mark ... on the upper right opposite
-    the overlay, both have buttons that close them. The right one starts
-    closed ... close that to reclaim space." And the parts: "Front and Back on
-    their respective sides ... smaller with a frame around them." */
+ /* THE CORNER, 29 November. His words: "open the mark controls on the right
+    side next to back in that right corner where it has feather mark, point,
+    and patch or point. Remove that." The corner held three things and only
+    the Mark circle and its row went: Whole body still stands there while a
+    region is opened, and Heat, Brush and Clear paint while Pain is on, now
+    with no fold over them. The checks that held the circle (its place, its
+    start shut, its three readings, its store key, the band it opened) are
+    replaced by these, because each would now either fail on a missing node
+    or pass on nothing. */
  const lm=await page.evaluate(async()=>{const w=()=>new Promise(r=>setTimeout(r,400));
-  const wr=BM.well.getBoundingClientRect(), mk=document.getElementById('bmmk');
-  const tog=mk.querySelector('[data-bmmk=tog]').getBoundingClientRect();
-  /* 27 November: the overlays left this strip for the left rail, so what is
-     held here is the Mark controls alone, still in the upper right */
-  const o={right:Math.round(wr.right-tog.right),top:Math.round(tog.top-wr.top),
-   ovInWell:BM.well.contains(document.getElementById('bmov')),
-   shut:mk.classList.contains('shut'), row2:!!document.getElementById('bmmkb').offsetParent,
-   sub:getComputedStyle(document.getElementById('subbar')).display, band:BM.inT, z:BM.pan[0].z0};
-  mk.querySelector('[data-bmmk=tog]').click(); await w();
-  o.open=!!document.getElementById('bmmkb').offsetParent&&document.querySelectorAll('#bmmkb [data-bmamode]').length;
-  o.stored=STORE.get('bmmk'); o.bandOpen=BM.inT; o.zOpen=BM.pan[0].z0; o.head=bmW2S(50,0)[1];
-  mk.querySelector('[data-bmmk=tog]').click(); await w();
-  o.bandShut=BM.inT; o.zShut=BM.pan[0].z0;
+  const mk=document.getElementById('bmmk'), row=document.getElementById('bmmkb');
+  const o={circle:!!document.querySelector('[data-bmmk]'),readings:document.querySelectorAll('[data-bmamode]').length,
+   amode:BM.amode, ovInWell:BM.well.contains(document.getElementById('bmov')),
+   rowShown:!!row.offsetParent&&getComputedStyle(row).display!=='none', band:BM.inT,
+   sub:getComputedStyle(document.getElementById('subbar')).display};
+  document.querySelector('#bmov [data-bmov="pain"]').click(); await w();
+  o.pain=[!!row.offsetParent,!!row.querySelector('#bmvar'),!!row.querySelector('#bmbrush'),!!row.querySelector('[data-bmclear]')];
+  o.bandPain=BM.inT; o.headPain=bmW2S(50,0,0)[1];
+  document.querySelector('#bmov [data-bmov="pain"]').click(); await w();
+  o.bandBack=BM.inT; o.rowBack=!!row.offsetParent;
+  const zb=mk.querySelector('[data-bmwhole]'); o.wholeRest=!!zb&&zb.hidden;
   bmZoomReg(BMG.reg[0]); bmBars(); await w();
-  o.whole=!mk.querySelector('[data-bmwhole]').hidden&&mk.classList.contains('shut');
-  mk.querySelector('[data-bmwhole]').click(); await w();
+  o.whole=!!zb&&!zb.hidden; o.seatsZoom=document.getElementById('bmseatp').classList.contains('off');
+  zb.click(); await w();
+  o.wholeAfter=zb.hidden; o.seatsBack=!document.getElementById('bmseatp').classList.contains('off');
   const wb=BM.well.getBoundingClientRect(), host=BM.well.parentNode.getBoundingClientRect();
   const rg=document.getElementById('bmregs');
-  o.inWell=BM.well.contains(rg); o.fill=Math.round(host.bottom-wb.bottom);
-  o.parts=BMPARTS; o.regsHidden=rg.hidden&&getComputedStyle(rg).display==='none';
-  /* LQ, his words: "the zone controls on the left and right sides of the
-     center display area ... on a shelf that pops out ... a minimize button
-     ... both start minimized." Hidden 27 November behind BMPARTS, his words
-     "Hide these icons for now", and kept here for the day it flips back. */
-  if(BMPARTS){
-  const shf=document.querySelector('.bm-sh.bm-front'), shb=document.querySelector('.bm-sh.bm-back');
-  const tf=shf.querySelector('[data-bmsh=tog]'), tb=shb.querySelector('[data-bmsh=tog]');
-  const shown=sh=>[...sh.querySelectorAll('.bm-pt')].filter(x=>x.offsetParent).length;
-  o.start=[shf.classList.contains('shut'),shb.classList.contains('shut'),tf.getAttribute('aria-expanded'),tb.getAttribute('aria-expanded'),shown(shf),shown(shb)];
-  o.sides=[Math.round(tf.getBoundingClientRect().left-wb.left),Math.round(wb.right-tb.getBoundingClientRect().right)];
-  o.under=Math.round(Math.min(tf.getBoundingClientRect().top,tb.getBoundingClientRect().top)-wb.top)>=BM.inT;
-  tf.click(); await w();
-  o.oneOpen=[shown(shf),shown(shb),STORE.get('bmshf'),STORE.get('bmshb')||''];
-  tb.click(); await w();
-  o.nf=BMPART.filter(p=>p.f).length; o.nb=BMPART.filter(p=>p.b).length; o.both=[shown(shf),shown(shb)];
-  o.reach=[...document.querySelectorAll('#bmregs .bm-pt')].every(x=>x.getBoundingClientRect().bottom<=wb.bottom);
-  const pt=shf.querySelector('.bm-pt'), fr=pt.querySelector('i').getBoundingClientRect();
-  o.pt=[Math.round(pt.getBoundingClientRect().width),Math.round(fr.width),getComputedStyle(pt.querySelector('i')).borderTopWidth];
-  tf.click(); tb.click(); await w();
-  o.min=[shown(shf),shown(shb),STORE.get('bmshf'),STORE.get('bmshb')];}
+  o.inWell=BM.well.contains(rg); o.inRail=document.getElementById('bmlrail').contains(rg); o.fill=Math.round(host.bottom-wb.bottom);
+  o.parts=BMPARTS;
+  /* THE PARTS, IN THE RAIL, 29 November. His words: "bring the body
+     selection icons back on the left rail ... We're going to have it split.
+     And I want those to also look like buttons. And you can add the charge
+     there too as a pill in the lower right-hand corner." What is held:
+     every part on its side and no other, one slot per BMPART row on both
+     sides so a row is level across the rule, an empty slot where a side has
+     no such part, the 44 pixel floor, a rule between the sides, and a pill
+     exactly where the region carries charge, carrying bmRegIds' heaviest
+     address, the number the region's own answer leads with. */
+  const R=n=>Math.round(n), bx=e=>e.getBoundingClientRect();
+  const cells=[...rg.children].filter(e=>e.matches('.bm-pt,.bm-pt0'));
+  o.nf=BMPART.filter(p=>p.f).length; o.nb=BMPART.filter(p=>p.b).length;
+  o.got=[rg.querySelectorAll('.bm-pt[data-bmpv="front"]').length,rg.querySelectorAll('.bm-pt[data-bmpv="back"]').length];
+  /* the cells run front pair, back pair, row by row: slot j of row i is
+     BMPART[2i+j % 2] on the front, then the same part on the back */
+  o.slots=[]; o.level=[]; o.size=[];
+  for(let i=0;i*4<cells.length;i++){const q=cells.slice(i*4,i*4+4);
+   [0,1].forEach(j=>{const pt=BMPART[2*i+j]; if(!pt)return;
+    const f=q[j], b=q[2+j];
+    const fok=pt.f?(f.matches('.bm-pt')&&f.getAttribute('data-bmpart')===pt.k&&f.getAttribute('data-bmpv')==='front'):f.matches('.bm-pt0');
+    const bok=pt.b?(b.matches('.bm-pt')&&b.getAttribute('data-bmpart')===pt.k&&b.getAttribute('data-bmpv')==='back'):b.matches('.bm-pt0');
+    if(!fok||!bok)o.slots.push(pt.k);
+    if(R(bx(f).top)!==R(bx(b).top))o.level.push(pt.k);
+    [f,b].forEach(e=>{if(e.matches('.bm-pt')&&(R(bx(e).width)!==44||R(bx(e).height)!==44))o.size.push(pt.k);});});}
+  const rule=rg.querySelector('.bm-prule'), rr=rule?bx(rule):null;
+  const fr=bx(rg.querySelector('.bm-pt[data-bmpv="front"]')), br=bx(rg.querySelector('.bm-pt[data-bmpv="back"]'));
+  o.rule=rr?[R(rr.width),R(rr.left-(fr.left+2*44+8)),R(br.left-rr.right),R(rr.height)>=R(44*8)]:null;
+  const rgr=bx(rg), ovr=bx(document.getElementById('bmov'));
+  o.sep=[getComputedStyle(rg).borderTopWidth,R(rgr.top-ovr.bottom),R(parseFloat(getComputedStyle(rg).paddingTop))];
+  o.pillBad=[]; o.pills=0;
+  rg.querySelectorAll('.bm-pt').forEach(b=>{const pt=BMPART.find(p=>p.k===b.getAttribute('data-bmpart')), vn=b.getAttribute('data-bmpv');
+   const top=bmPartTop(pt,vn), pill=b.querySelector('.fb-v');
+   if(pill)o.pills++;
+   if(top?(!pill||pill.textContent!==fmtPct('charge',top.sq)):!!pill)o.pillBad.push(pt.k+':'+vn+':'+(pill?pill.textContent:'none'));
+   if(pill&&/^(–|0%?)$/.test(pill.textContent))o.pillBad.push('empty '+pt.k);});
+  /* a press on a part opens it, as the shelves' did */
+  const kn=rg.querySelector('.bm-pt[data-bmpart="knee"][data-bmpv="front"]'); kn.click(); await w();
+  o.open=[bmPickKey(),document.getElementById('rdrill').style.display!=='none',
+   rg.querySelector('.bm-pt[data-bmpart="knee"][data-bmpv="front"]').getAttribute('aria-pressed')];
+  /* BR3, his words: "I can't select the front and back independently."
+     Knee held on the front, then Calf pressed on the back: both stay held
+     and lit, Selection answers the one pressed last, a second press on it
+     puts the back down and brings the front's answer back, and a press on
+     that puts the last one down. */
+  const btn=(k,v)=>rg.querySelector('.bm-pt[data-bmpart="'+k+'"][data-bmpv="'+v+'"]');
+  const st=()=>{const K=bmPickKeys(),sel=bmSelAll();
+   return {f:K.front||null,b:K.back||null,ans:bmPickKey(),views:[...new Set(sel.map(q=>q.v))].sort().join(),
+    pf:btn('knee','front').getAttribute('aria-pressed'),pb:btn('shin','back').getAttribute('aria-pressed'),
+    shown:document.getElementById('rdrill').style.display!=='none'&&bmAnswering(),
+    t:(document.querySelector('#rdrill .pm-dn')||{}).textContent||''};};
+  btn('shin','back').click(); await w(); o.br3=[st()];
+  btn('shin','back').click(); await w(); o.br3.push(st());
+  btn('knee','front').click(); await w(); o.br3.push(st());
+  rdClose(); await w();
+  /* THE SEAT PILLS, where the key of three stood. His words: "have one of
+     those pills at each level of a chakra. So the person can see the charge
+     there directly." Seven, one width, each on the seam at its seat's own
+     height, carrying the seat's own fullness, bodyTop3's arithmetic. */
+  const sp=[...document.querySelectorAll('#bmseatp .bm-sp')], r=compute();
+  o.key=!!document.getElementById('bmkey');
+  o.seatN=sp.length; o.seatWant=PMBANDS.length; o.widths=[...new Set(sp.map(e=>R(bx(e).width)))];
+  const sx=bx(BM.well).left+BM.pan[1].x0, sv=bx(BM.sv).top;
+  o.seatBad=[];
+  sp.forEach(e=>{const k=e.getAttribute('data-bmseatp'), b=PMBANDS.find(x=>x.k===k), s=r.seats.find(x=>x.seat===b.b);
+   const p=pct('weight',s.weight*10)||0, c=bx(e);
+   const dy=Math.abs((c.top+c.height/2)-(sv+bmW2S(50,b.yp,0)[1])), dx=Math.abs((c.left+c.width/2)-sx);
+   const v=e.querySelector('.bm-spv').textContent;
+   if(dy>1.5||(!BM.phone&&dx>1.5)||v!==(p?p+'%':'–')||e.querySelector('.bm-spn').textContent!==b.nm)
+    o.seatBad.push(k+' dy '+dy.toFixed(1)+' dx '+dx.toFixed(1)+' '+v);});
+  o.order=sp.map(e=>e.getAttribute('data-bmseatp')).join();
   return o;});
- ok(!lm.ovInWell&&lm.right<30&&lm.top<30,'the strip over the figure keeps only the Mark circle, in the upper right, and the overlays are not in it, '
-  +JSON.stringify({ovInWell:lm.ovInWell,right:lm.right,top:lm.top}));
- ok(lm.shut&&!lm.row2&&lm.sub==='none','the Mark row starts shut, and the sub bar it lived in is gone from the Body, '+JSON.stringify({shut:lm.shut,sub:lm.sub}));
- ok(lm.band===0&&lm.bandOpen>0&&lm.head>=lm.bandOpen&&lm.bandShut===0&&lm.zShut>=lm.zOpen,'the Mark row open fits the figures under it, and shut gives the band back, band '
-  +lm.bandOpen+' with the head at '+Math.round(lm.head)+', then '+lm.bandShut+', scale '+lm.zOpen.toFixed(2)+' to '+lm.zShut.toFixed(2));
- ok(lm.open===3&&lm.stored==='open','pressed, the Mark row opens with its three readings, and the press is kept, '+JSON.stringify({open:lm.open,stored:lm.stored}));
- ok(lm.whole,'Whole body stands beside the shut Mark circle while a region is opened, so the way back is never folded away');
- ok(lm.inWell&&lm.fill<2,'no strip under the figure: the parts host is inside the well and the well takes the stage to its foot, '
-  +JSON.stringify({inWell:lm.inWell,left:lm.fill}));
- ok(lm.parts||lm.regsHidden,'27 November, "Hide these icons for now": with BMPARTS off the part shelves are in the document and not shown, '
-  +JSON.stringify({parts:lm.parts,hidden:lm.regsHidden}));
- if(lm.parts){
- ok(lm.start.join()==='true,true,false,false,0,0','both shelves start minimized, no part showing on either, '+JSON.stringify(lm.start));
- ok(lm.sides[0]<30&&lm.sides[1]<30&&lm.under,'Front\'s shelf on the left edge and Back\'s on the right, under the top band, '+JSON.stringify(lm.sides));
- ok(lm.oneOpen[0]===lm.nf&&lm.oneOpen[1]===0&&lm.oneOpen[2]==='open'&&lm.oneOpen[3]!=='open',
-  'pressed, the front shelf pops out with all its parts and the back one stays shut, and the press is kept, '+JSON.stringify(lm.oneOpen));
- ok(lm.both[0]===lm.nf&&lm.both[1]===lm.nb&&lm.reach,'both open, every part stands inside the well where it can be pressed, '
-  +JSON.stringify({both:lm.both,reach:lm.reach}));
- ok(lm.min.join()==='0,0,shut,shut','the same circle minimizes each shelf again, and that is kept too, '+JSON.stringify(lm.min));
- ok(lm.pt[0]===44&&lm.pt[1]<44&&lm.pt[2]==='1px','each part is a pin line frame smaller than its 44 pixel target, '+JSON.stringify(lm.pt));}
+ ok(!lm.circle&&lm.readings===0&&lm.amode==='A4','the Mark circle and its three readings are gone, and the marks stay Fetter mark, '
+  +JSON.stringify({circle:lm.circle,readings:lm.readings,amode:lm.amode}));
+ ok(!lm.ovInWell&&!lm.rowShown&&lm.band===0&&lm.sub==='none','out of Pain the corner shows nothing and takes no band over the figures, '
+  +JSON.stringify({rowShown:lm.rowShown,band:lm.band,sub:lm.sub}));
+ ok(lm.pain.every(Boolean)&&lm.bandPain>0&&lm.headPain>=lm.bandPain&&lm.bandBack===0&&!lm.rowBack,
+  'in Pain, Heat, Brush and Clear paint stand in the corner with no fold over them, the figures fitted under them, and leave with Pain, '
+  +JSON.stringify({pain:lm.pain,band:lm.bandPain,head:Math.round(lm.headPain),back:lm.bandBack}));
+ ok(lm.wholeRest&&lm.whole&&lm.wholeAfter,'Whole body stays in the corner, shown while a region is opened and gone once pressed, '
+  +JSON.stringify({rest:lm.wholeRest,zoomed:lm.whole,after:lm.wholeAfter}));
+ ok(!lm.inWell&&lm.inRail&&lm.fill<2,'no strip under the figure: the parts are in the left rail and the well takes the stage to its foot, '
+  +JSON.stringify({inWell:lm.inWell,inRail:lm.inRail,left:lm.fill}));
+ ok(lm.parts&&lm.got[0]===lm.nf&&lm.got[1]===lm.nb,'29 November, "bring the body selection icons back": every front part and every back part is a button in the rail, '
+  +JSON.stringify({front:lm.got[0]+' of '+lm.nf,back:lm.got[1]+' of '+lm.nb}));
+ ok(lm.slots.length===0&&lm.level.length===0,'each part has the same slot on both sides of the rule, level across it, and a side without that part keeps the slot empty, '
+  +JSON.stringify({slots:lm.slots,level:lm.level}));
+ ok(lm.size.length===0,'every part is a 44 by 44 button, '+JSON.stringify(lm.size));
+ ok(lm.rule&&lm.rule[0]===1&&lm.rule[1]===lm.rule[2]&&lm.rule[3],'a one pixel rule runs down the middle, the same distance from the front buttons as from the back ones, '+JSON.stringify(lm.rule));
+ ok(lm.sep[0]==='1px'&&lm.sep[1]===16&&lm.sep[2]===16,'a one pixel rule under the overlay keys, sixteen above it and sixteen below, '+JSON.stringify(lm.sep));
+ ok(lm.pills>0&&lm.pillBad.length===0,'a part wears a pill exactly where its region carries charge, with the region\'s own heaviest address, and never an empty one, '
+  +lm.pills+' pills, '+JSON.stringify(lm.pillBad));
+ ok(lm.open[0]==='front:Knee:*'&&lm.open[1]&&lm.open[2]==='true','pressing Knee opens both knees in Selection and lights its button, '+JSON.stringify(lm.open));
+ {const [both,dropB,none]=lm.br3;
+  ok(both.f==='front:Knee:*'&&both.b==='back:Calf:*'&&both.views==='0,1'&&both.pf==='true'&&both.pb==='true'&&both.ans==='back:Calf:*'&&both.shown&&/Calf/.test(both.t),
+   'BR3, "I can\'t select the front and back independently": Knee on the front and Calf on the back are held and lit together, and Selection answers Calf, '+JSON.stringify(both));
+  ok(dropB.f==='front:Knee:*'&&!dropB.b&&dropB.pb==='false'&&dropB.pf==='true'&&dropB.ans==='front:Knee:*'&&dropB.shown&&/Knee/.test(dropB.t),
+   'Calf pressed again puts the back down only, and the front\'s Knee is answered again, '+JSON.stringify(dropB));
+  ok(!none.f&&!none.b&&none.pf==='false'&&!none.shown,'Knee pressed again puts the last one down, '+JSON.stringify(none));}
+ ok(!lm.key&&lm.seatN===lm.seatWant&&lm.widths.length===1,'the key of three is gone for a pill at every seat, all one width, '
+  +JSON.stringify({key:lm.key,n:lm.seatN,widths:lm.widths}));
+ ok(lm.seatBad.length===0&&lm.order==='root,sacral,solar,heart,throat,eye,crown','each seat pill stands on the seam at its seat\'s height, Root to Crown, with the seat\'s own fullness, '
+  +JSON.stringify(lm.seatBad));
+ ok(lm.seatsZoom&&lm.seatsBack,'the seat pills hide while a panel is opened into a region and come back with Whole body, '
+  +JSON.stringify({zoomed:lm.seatsZoom,back:lm.seatsBack}));
  /* THE LEFT RAIL IS THE BODY'S OWN, and the Compass's, 27 November. His
     words: "For the body, the left rail, all that content does not apply ...
     Move the overlays from that top menu into buttons in the left rail." */
@@ -864,7 +943,7 @@ console.log('\n=== the Body\'s overlays, the Field\'s bar on the map ===');
   const fold=document.getElementById('lfold'), was=document.body.classList.contains('lshut');
   if(was){fold.click(); await w();}
   const o={inPanel:document.getElementById('lpanel').contains(document.getElementById('bmov')),
-   body:kids(), keys:[...document.querySelectorAll('#bmov [data-bmov]')].filter(vis).length,
+   body:kids(), keys:[...document.querySelectorAll('#bmov [data-bmov]')].filter(vis).length, want:BMOV.reduce((a,g)=>a+g.ls.length,0),
    phone:BM.phone, turn:vis(document.querySelector('#bmturn [data-bmturn]'))};
   fold.click(); await w();
   o.shutKeys=[...document.querySelectorAll('#bmov [data-bmov]')].filter(vis).length;
@@ -891,7 +970,7 @@ console.log('\n=== the Body\'s overlays, the Field\'s bar on the map ===');
   if(was){fold.click(); await w();}
   setTab(TAB.ENERGY); render(); await w();
   return o;});
- ok(lr.inPanel&&lr.body.join()==='bmlrail'&&lr.keys===8,'the overlays are eight keys in the left rail, and on the Body the rail shows nothing else, '+JSON.stringify({body:lr.body,keys:lr.keys}));
+ ok(lr.inPanel&&lr.body.join()==='bmlrail'&&lr.keys===lr.want,'the overlays are a key per BMOV entry in the left rail, and on the Body the rail shows nothing else, '+JSON.stringify({body:lr.body,keys:lr.keys}));
  ok(lr.shutKeys===0,'folding the left column still folds the Body\'s own rail, '+lr.shutKeys+' keys showing');
  ok(lr.turn===lr.phone&&lr.turned,'the Turn circle is shown on a phone only, and it turns the figure, '+JSON.stringify({phone:lr.phone,turn:lr.turn}));
  ok(lr.cone.join()==='cnlrail'&&lr.clIn,'on the Compass the rail shows only the climb, and the climb list is in the left column and not the stage, '+JSON.stringify(lr.cone));
@@ -1162,7 +1241,11 @@ console.log('\n=== the Body\'s two panels, a camera each ===');
  ok(Math.abs(turn.end-(74+50))<0.05&&turn.views==='1'&&turn.np===1,'the Back button turns the one panel to the back figure, '+JSON.stringify({end:turn.end,views:turn.views}));
  ok(turn.xs.some(x=>x>60&&x<114),'and it glides there across the world rather than cutting, '+turn.xs.slice(0,6).map(x=>x.toFixed(1)).join(' '));
  await page.evaluate(()=>bmSetFace('front')); await settle();
- const pz=await page.evaluate(()=>{const b=BM.sv.getBoundingClientRect();return [b.left+b.width/2,b.top+b.height*0.5];});
+ /* the well is scrolled into view first: at 390 the columns stack with the
+    rail first, and since 29 November the rail carries the part grid too, so
+    the middle of the well sat under the bottom of an 844 pixel window and
+    the wheel turned nothing */
+ const pz=await page.evaluate(()=>{BM.sv.scrollIntoView({block:'center'});const b=BM.sv.getBoundingClientRect();return [b.left+b.width/2,b.top+b.height*0.5];});
  await wheel(pz[0],pz[1],4,-1); await settle();
  const pz1=await page.evaluate(()=>({z:BM.pan[0].cam.z/BM.pan[0].z0,open:bmZoomed(),btn:!!document.querySelector('#rbar [data-bmwhole],[data-bmwhole]:not([hidden])')}));
  ok(pz1.z>1.5&&pz1.open&&pz1.btn,'a phone still zooms its one figure and offers the way back, '+JSON.stringify(pz1));
