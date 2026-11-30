@@ -4466,20 +4466,26 @@ select#psel optgroup{background:var(--sunk);color:var(--dim);font-style:normal;
 .bm-mk>*,.bm-mkb{pointer-events:auto}
 /* NO FOLD ANY MORE, 29 November: the Mark circle that shut this row went
    with the Mark row (ui/map.js bmMkBuild), so the row is shown whenever it
-   has something in it, which is Heat, Brush and Clear paint while Pain is
-   on, and is no capsule at all while it is empty */
+   has something in it, which is the Brush pill and, while there is paint,
+   the Clear pill, and is no capsule at all while it is empty */
 .bm-mkb:empty{display:none}
 /* a phone has no room for the row beside the circles, and squeezed beside
    them it stood as a column of three buttons with Point in patch broken over
    two lines, measured at 390. It takes the next line, right aligned under
    the circle that opened it, and the circle stays where it was pressed. */
 @media (max-width:720px){.bm-mkb{order:4;flex:0 0 auto;margin-left:auto}}
-/* the Mark row lies on the picture, so it sits on the bar's own glass, the
-   capsule the Field's Wheel, Frames and Dial switch sits on */
-.bm-mkb{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:5px;min-width:0;
- padding:3px 4px;border-radius:24px;background:var(--fb-glass);border:1px solid var(--edge-2);
- box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 8px 22px var(--fb-shade)}
-.bm-mkb .pm-lb{border-radius:999px}
+/* NO CAPSULE, 30 November. The row sat on the bar's own glass while it
+   held Heat, its menu, Brush and Clear paint, and that bar is what he
+   circled and asked to lose (ui/map.js bmBars). What is left is two pills,
+   each on its own glass the way Whole body is, spaced as the corner spaces
+   Whole body from its neighbour, so the corner reads as one kind of thing */
+.bm-mkb{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px;min-width:0}
+.bm-brush{gap:8px;padding:0 12px;cursor:default}
+.bm-brush input{margin:0;cursor:pointer}
+/* the Pain key's own drop, at the size Whole body's text stands, ring not fill */
+.bm-brushi{display:inline-flex;width:18px;height:18px;color:var(--mid)}
+.bm-brushi svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.bm-brushv{min-width:2ch;text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
 .bm-whole{background:var(--fb-glass);border-radius:999px}
 .bm-whole[hidden]{display:none}
 /* ---- THE PARTS, IN THE LEFT RAIL UNDER THE OVERLAY KEYS, 29 November. His
