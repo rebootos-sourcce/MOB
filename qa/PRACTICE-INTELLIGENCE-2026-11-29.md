@@ -37,3 +37,18 @@ Current context regeneration 46356895137 pending on 8dea18b; stage only. Detect 
 
 ## R19 native acceptance and R20 reconciliation
 Run 46356895137 job 141642972199 succeeded on 8dea18b: engine 8459/8459, practice 917/917, bus 55/55, hostfree 60/60, products 29/29, 1195 exports, zero expected red. Bot 8dad6881904b31e1e84bc425b7f6647604fa78c5 direct parent 8dea18b, exactly four generated products changed and temporary workflow retired. Staged R20 source and test blobs copied exactly, audit receipt added; original guarded workflow restored. Engine floor raised only to actual 8459, pct 2486 and other floors/ceilings preserved. R20 native pending. R21a/b staged separately, not included in this regeneration.
+
+## R20 native acceptance / R21a-b and R22a reconciliation
+Run 46359204786 job 141650279979 succeeded: 8474 engine, 932 practice, 55 bus, 60 hostfree, 29 products, 1195 exports, zero failed/expected red. Bot 9d84693e direct parent a191cca2; exact four products and retired workflow. Seven staged code/test blobs matched preconditions and copied exactly from 5042b32. Audit appended, original guarded workflow restored; engine floor raised to measured 8474 only. Native R21/R22 pending. No graph derivation, schema, persistence or deployment change.
+
+
+## Round 21a: stored confirmation vs entry verdict (staged)
+Source inspection: traceFromRecord suppresses current mirror yes for a declined seat but its stored-edge overlay admits an earlier story-to-address support. loopRead previously counted every user_confirmed edge. Added read-only filtering of exact numeric address support from its own declined/corrected story; unrelated story and protocol support survives. No graph derivation, schema, persistence, or TRACE_ALG change. Six native assertions plus one mutation case written in tests/loop.js; native execution pending. Does not claim a persistent HYPOTHESIS_REJECTED or RELATIONSHIP_WEAKENED transition, nor fix other graph consumers. Candidate staged on R20 commit; do not move active ref during R19 regeneration.
+
+
+## Round 21b: shared historical verdict read boundary (staged)
+Inspected srcVoiceGraph: same stale stored story support can be counted as USER_CONFIRMED_RECORD_HISTORY when profile consent is present. Moved the R21a filter into one pure traceStorySupportReadEdges projection helper, called only by loopRead and srcVoiceGraph. No modification of traceFromRecord body, graph seal/hash, source rows, existing grants or dispatch. Seven Source voice assertions written (original support, rejection, immutability, unchanged raw derivation, consent, correction, independent confirmation); native pending. This suppresses the stale support in these two consumers; not a full relationship transition model. Full native/normal CI required on integrated parent.
+
+
+## R22a: historical practice outcome read attribution (staged)
+Legacy effect-tagged release verification and negative-only evidence could be offered as outcome support by practiceOutcomeRead, and practiceStage could advance a legacy outcome despite lacking valid effect support. Read-only filter preserves negative evidence as evidence against and explicit unclear outcome as recorded without a change claim; excludes verification-only from effect/stage promotion and keeps genuine effect/explicit goal attribution. No record write, schema change, graph derivation or new write gate. Actual extracted functions with synthetic legacy fixtures 5/10 before, 10/10 after; eight native assertions and one mutation case written, source/test syntax passes, existing mutation anchor unique. Native pending; full historical graph attribution/version/replay still open.

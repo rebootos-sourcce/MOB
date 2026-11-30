@@ -62,7 +62,7 @@ function srcVoiceGraph(text,record,opts){
  var seats={};(voice.seats||[]).forEach(function(s){seats[s.seat]=s;});
  var nodes={};(g.nodes||[]).forEach(function(n){nodes[n.type+':'+n.id]=n;});
  var by={};
- (g.edges||[]).forEach(function(e){
+ traceStorySupportReadEdges(g,record).forEach(function(e){
   /* Known membership between the 108 somatic nodes and 4 field anchors is not evidence that
    * any pattern is embodied. Only a story's specific supports edge is. */
   if(e.edge!=='supports'||String(e.from).indexOf('story:')!==0||

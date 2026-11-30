@@ -1172,10 +1172,16 @@ function practiceEffectAffect(P,f){
    improved: the direction of a metric is the person's to read, so the
    answer is that it is theirs. A completed practice with nothing linked to
    it is unclear, which is rule 4 as a function. */
+/* This is the read boundary, not a rewrite of an older evidence row.
+   A negative report stays evidence against, and verification stays the
+   person's answer, never support for an outcome claiming change. */
+function prEventOutcomeSupport(e,pe,ix){
+ return !!(e&&!prIsVerify(e)&&e.type!=='negative'&&e.dimension==='effect'&&e.metric!==PR_COMPLETION&&!prEvidenceEventMismatch(e,pe,ix));
+}
 function practiceOutcomeRead(P,peId){
  var ix=prIndex(P), x=ix.practice_events[peId]; if(!x)return null;
  var eff=x.evidence_ids.filter(function(id){var e=ix.evidence[id];
-  return e&&e.dimension==='effect'&&e.metric!==PR_COMPLETION&&!prEvidenceEventMismatch(e,x,ix);});
+  return prEventOutcomeSupport(e,x,ix);});
  if(!eff.length)return {status:'unclear', evidence:[],
   because:x.status==='completed'?'it was completed and nothing records what changed':'nothing records what changed'};
  return {status:null, evidence:eff, because:'there is evidence of effect, and whether it improved is read by the person'};}
@@ -1184,10 +1190,11 @@ function practiceStage(P,peId){
  var ix=prIndex(P), x=ix.practice_events[peId]; if(!x)return null;
  var outcome=ix.outcomes[x.outcome_id], goal=prEventGoal(x,ix);
  if(outcome&&(!goal||outcome.goal_id===goal)&&!prOutcomeGoalMismatch(outcome,ix)&&
-    !(outcome.evidence_ids||[]).some(function(id){var e=ix.evidence[id];return e&&prEvidenceEventMismatch(e,x,ix);}))return 'outcome';
+    !(outcome.evidence_ids||[]).some(function(id){var e=ix.evidence[id];return e&&prEvidenceEventMismatch(e,x,ix);})&&
+    (outcome.status==='unclear'||(outcome.evidence_ids||[]).some(function(id){return prEventOutcomeSupport(ix.evidence[id],x,ix); })))return 'outcome';
  if(x.evidence_ids.length){
-  var obs=x.evidence_ids.some(function(id){var e=ix.evidence[id]; return e&&!prEvidenceEventMismatch(e,x,ix)&&e.source!=='user';});
-  var real=x.evidence_ids.some(function(id){var e=ix.evidence[id]; return e&&!prEvidenceEventMismatch(e,x,ix)&&e.metric!==PR_COMPLETION;});
+  var obs=x.evidence_ids.some(function(id){var e=ix.evidence[id]; return e&&!prIsVerify(e)&&!prEvidenceEventMismatch(e,x,ix)&&e.source!=='user';});
+  var real=x.evidence_ids.some(function(id){var e=ix.evidence[id]; return e&&!prIsVerify(e)&&!prEvidenceEventMismatch(e,x,ix)&&e.metric!==PR_COMPLETION;});
   /* a person's own note that it ran verifies nothing; only an observation
      does, and only evidence that is not a completion is evidence */
   if(real)return 'evidence';

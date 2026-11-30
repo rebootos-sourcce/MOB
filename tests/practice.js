@@ -541,6 +541,25 @@ SUITES.evidence=function(E,ok){
  ok(E.practiceEffectAffect(d.P,{ritual_id:'r1'}).affect.quality.length===1,'how it felt is affect, from the practice\'s own quality');
  ok(E.practiceOutcomeRead(d.P,'pe2').status==='unclear','and a practice that felt good, with nothing recorded, is still unclear');
  /* negative evidence argues against its pattern */
+ /* Legacy read-only fixtures. A negative report is evidence against,
+    not support for a claim; a release verification is an answer, not effect. */
+ const old=clone(d.P), oldEvent=old.practice_events.find(x=>x.id==='pe1');
+ const oldOutcome=old.outcomes.find(x=>x.id==='o1');
+ old.evidence.push(Object.assign({},old.evidence.find(x=>x.id==='f1'),{id:'old-verification',metric:'release_verification',dimension:'effect'}));
+ oldEvent.evidence_ids=['old-verification'];
+ oldOutcome.evidence_ids=['old-verification'];
+ const oldBytes=J(old);
+ ok(E.practiceOutcomeRead(old,'pe1').status==='unclear','legacy effect-tagged verification cannot support change');
+ ok(E.practiceStage(old,'pe1')==='completed','verification-only legacy outcome does not advance practice stage');
+ ok(J(old)===oldBytes,'outcome read never rewrites the older record');
+ oldEvent.evidence_ids=['n1']; oldOutcome.evidence_ids=['n1'];
+ ok(E.practiceOutcomeRead(old,'pe1').status==='unclear','negative-only report is not outcome support');
+ ok(E.practiceStage(old,'pe1')==='evidence','negative report remains evidence without certifying an outcome');
+ oldEvent.evidence_ids=['n1','old-verification','f1']; oldOutcome.evidence_ids=['n1','old-verification','f1'];
+ ok(J(E.practiceOutcomeRead(old,'pe1').evidence)===J(['f1']),'only actual effect support is named in a mixed report');
+ ok(E.practiceStage(old,'pe1')==='outcome','real effect evidence retains the recorded outcome');
+ oldOutcome.evidence_ids=[]; oldOutcome.status='unclear';
+ ok(E.practiceStage(old,'pe1')==='outcome','explicit unclear outcome remains a recorded stage, not a change verdict');
  const ti=E.practiceTraceIntents(d.P).filter(i=>i.from.id==='n1');
  ok(ti.length===1&&ti[0].edge==='contradicts'&&ti[0].to.id===A,'negative evidence contradicts its pattern in the intents');
 };
@@ -907,6 +926,8 @@ SUITES.trace=function(E,ok){
    first, so a mutation that silently did not apply cannot pass as a bite.
    ============================================================ */
 const MUTANTS=[
+ {suite:'evidence',what:'verification or negative report accepted as event outcome support',
+  from:"!prIsVerify(e)&&e.type!=='negative'&&e.dimension==='effect'&&e.metric!==PR_COMPLETION",to:"e.dimension==='effect'&&e.metric!==PR_COMPLETION"},
  {suite:'attribution', what:'explicit cross-goal evidence accepted', from:'if(mismatch){errs.push(mismatch);return null;}\n  P.outcomes.push(x);', to:'P.outcomes.push(x);'},
  {suite:'state', what:'a missed practice can be rewritten as completed',
   from:"partial:[], completed:[], skipped:[], missed:[]};", to:"partial:[], completed:[], skipped:[], missed:['completed']};"},

@@ -1278,6 +1278,22 @@ function traceNamedAttrs(x){
    file, so it is reported in refused rather than kept, and the gate holds
    refused empty on the worked record.
    ============================================================ */
+/* Read-only consumer boundary: a stored historical support edge can
+   outlive its story's verdict. Suppress exact declined address support
+   in projections, never in sealed graph derivation or stored history.
+   Distinct stories, protocol targets and other provenance remain distinct. */
+function traceStorySupportReadEdges(g,p){
+ var storyIds=traceStoryIds(p), storyEntries=(p.story&&Array.isArray(p.story.entries))?p.story.entries:[];
+ var sourceByStory=Object.create(null);
+ storyIds.forEach(function(id,i){sourceByStory['story:'+id]=storyEntries[i]||null;});
+ return g.edges.filter(function(e){
+  if(e.edge!=='supports'||e.from.indexOf('story:')!==0||e.to.indexOf('pattern:')!==0)return true;
+  var entry=sourceByStory[e.from], id=traceSplit(e.to).id;
+  if(!entry||!/^[0-9]+$/.test(id)||!BY[+id])return true;
+  return !storyDeclinedSeats(entry.verdicts)[B2K[BY[+id].b]];
+ });
+}
+
 function traceFromRecord(p,intents,reading){
  var g=traceNew(); g.alg=TRACE_ALG; g.lex=LEX_VERSION;
  g.gaps=[]; g.stops=[]; g.refused=[]; g.restated=[]; g.unchecked={};
