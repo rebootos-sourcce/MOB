@@ -1097,3 +1097,6 @@ Full checkout fixtures green: 1,150 direct assertions and 95,200 synthetic check
 
 ### 2026-11-30 — Achievement Accountability regression fix
 Confirmed branch-caused `md is not defined` (copy and source-alpha-flow failures) in acctCubeRead. Restored existing return-map contract from durable visible receipt dates; six host regression checks added. Rebuild generated application products and re-run regression; no gate bypass.
+
+### 2026-11-30 — Achievement browser gate green; corrected products committed
+PR #256: run 46490717739 passed 1,156 achievement + 359 journey + 58 browser assertions and 95,200 simulation checks, all zero failures. Desktop/mobile voice and Mask confirmation/correction/reload verified with browser speech test double. All 27 completed report-only jobs green in 46490718605; fast gate had stopped at stale generated products. Exact two-file generated commit e748f7e2 verified, temporary transport removed and measured relvoice floor raised 42 to 58. Full required regression still to run; no ontology or scoring change, no merge/deploy.
