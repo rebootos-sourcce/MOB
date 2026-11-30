@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v3577 14748923 2026-11-30 09:44"><head><meta charset="utf-8">
+<html lang="en" data-build="v3588 c2d3e326 2026-11-30 15:29"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -46558,7 +46558,10 @@ function dlyDayValid(errs,path,x,names,now,seen){
  o.rv=dlyInt(errs,path+'.rv',x.rv,1,DLY_RULES);
  o.lex=dlyStr(errs,path+'.lex',x.lex,40);
  o.cq=dlyInt(errs,path+'.cq',x.cq,0,CQ_MODEL);
- o.alg=dlyInt(errs,path+'.alg',x.alg,1,TRACE_ALG);
+ /* Read the known algorithm-6 stamp before its writer rolls out. A rollback
+    reader preserves frozen days and their events without recomposing them;
+    the writer still stamps TRACE_ALG. Unknown later versions remain refused. */
+ o.alg=dlyInt(errs,path+'.alg',x.alg,1,Math.max(TRACE_ALG,6));
  var g=x.generated_by;
  if(!g||typeof g!=='object'||Array.isArray(g))errs.push(path+'.generated_by is not an object');
  else{
@@ -120384,5 +120387,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="008824494"></div>
+<div id="eof" hidden data-len="008824740"></div>
 </body></html>
