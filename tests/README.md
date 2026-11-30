@@ -715,7 +715,30 @@ board as for the callers. Raise the slot count only after measuring three at
 once on the box in hand, the way two was measured above, and write the date
 and the numbers here when you do.
 
-**Hold the slot for one gate, not a chain.** A script that wraps twenty gates
-in one call to the wrapper holds a slot for the whole chain, which is how
-the four callers above came to be waiting behind one on 30 November. Wrap each gate on its own line, as above, so the next caller gets in
-between them.
+**Take a slot once per gate, never once per batch.** A script that wraps a
+whole list of gates in one call to the wrapper holds one slot for the whole
+list. On 30 November one such call held slot 1 for 1 hour 19 minutes while
+another build's single `collide.js` waited behind it for an hour, even though
+slot 2 was turning over a gate every two minutes the whole time. Two slots
+only help if every caller gives its slot back between gates. So:
+
+    for g in tests/collide.js tests/design.js tools/monitor.js; do
+      tools/gate-lock.sh node "$g"
+    done
+
+and never `tools/gate-lock.sh bash my-whole-list.sh`. The wrapper does not
+force a hold to end, because the only way to end a hold is to kill a gate
+mid-run, which is the wasted retry this lock exists to prevent. The board
+makes a batch visible instead: its `caller:` line names the script and its
+`now:` line names the gate inside it, and past 45 minutes it is flagged LONG.
+
+**A worktree branched before 30 November still has the one-slot script.**
+Every checkout carries its own `tools/gate-lock.sh`, and one made before
+this change runs the old copy, which only ever waits on slot 1. That is
+safe, because slot 1 is the same file and the slot count is never exceeded,
+but such a caller never gets slot 2 and queues behind every other old-style
+caller. Until that worktree is rebased past this change, call the shared
+checkout's copy by its absolute path from inside it, for example
+`/home/user/MOB/tools/gate-lock.sh node tests/collide.js`, which is what the
+anatomy build did on 30 November to reach slot 2. `tools/gate-status.sh`
+marks those callers "old-style" so they can be found.

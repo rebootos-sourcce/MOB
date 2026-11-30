@@ -7,6 +7,10 @@
 #        tools/gate-lock.sh node tests/functional.js
 #        tools/gate-lock.sh node tests/design.js
 #        tools/gate-lock.sh node tools/monitor.js
+# One call per gate, never one call around a whole list of gates: a slot
+# held for a batch is a slot nobody else can use (tests/README.md has the
+# 30 November case). A worktree branched before 30 November has the old
+# one-slot copy; call /home/user/MOB/tools/gate-lock.sh from it instead.
 # The command's own exit code is returned. Status, any time:
 #        tools/gate-status.sh
 #
