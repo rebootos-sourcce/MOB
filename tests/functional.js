@@ -1068,24 +1068,13 @@ console.log('\n=== the Body\'s two panels, a camera each ===');
  /* what moves on its own moves once a frame and not once a panel: a pulse on a
     line advances by its speed times the frame's time, and two panels drawing
     the frame must not advance it twice */
- /* Sample every rendered clock step, including the designed direction reversals.
-    Net displacement with one assumed direction gives a false red at a turn.
-    Compare signed wrapped displacement to that frame's speed and direction;
-    absolute residuals cannot cancel across a turn. Keep the 0.4 s window
-    and 8% limit. A stalled pulse or one advanced twice still fails. */
- const pls=await page.evaluate(()=>new Promise(res=>{const s=BM.sabs.find(x=>x.pulses.length);if(!s||REDUCED)return res(null);
-  const u=s.pulses[0],t0=BM.t,w0=performance.now(),speed=0.07+0.15*Math.sqrt(s.T/10);
-  let q=u.q,t=t0,err=0,travel=0,n=0,bad=0,turns=0,dir=s.dir;
-  const delta=(a,b)=>((a-b+1.5)%1)-0.5;
-  (function f(){const dt=BM.t-t;
-   if(dt>0){const expected=speed*s.dir*dt;
-    if(s.dir!==dir)turns++;
-    if(dt>0.050001||(s.dir!==1&&s.dir!==-1)||!Number.isFinite(u.q))bad++;
-    err+=Math.abs(delta(u.q,q)-expected);travel+=Math.abs(expected);
-    q=u.q;t=BM.t;dir=s.dir;n++;}
-   if(BM.t-t0<0.4&&performance.now()-w0<9000)return requestAnimationFrame(f);
-   res({dt:BM.t-t0,n,bad,turns,relativeError:travel>0?err/travel:null});})();}));
- ok(pls&&pls.dt>=0.4&&pls.n>=8&&pls.bad===0&&pls.relativeError!==null&&pls.relativeError<0.08,'a pulse on a line moves once a frame, not once a panel, '+JSON.stringify(pls));
+ /* Verify the exact probe against known-good and known-bad synthetic frames
+    before measuring the actual rendered body. No gate or tolerance is lowered. */
+ const {pulseProbe,pulsePass}=require('./pulse-probe.js');
+ const pulseFixtures=await require('./pulse-probe-fixture.js').verify();
+ console.log('pulse probe fixtures: '+pulseFixtures+' passed, 0 failed');
+ const pls=await page.evaluate(pulseProbe);
+ ok(pulsePass(pls),'a pulse on a line moves once a frame, not once a panel, '+JSON.stringify(pls));
 
  /* ---- 1. zoom one, the other does not move ---- */
  const base=await cams(); const p0b=await pic(0), p1b=await pic(1);
