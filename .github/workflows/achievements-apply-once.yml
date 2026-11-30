@@ -1,0 +1,49 @@
+name: achievements one-time verified product commit
+# Temporary, fixed-artifact transport; remove after the branch commit.
+on:
+  pull_request:
+    branches: [main]
+permissions: {}
+jobs:
+  apply-verified-products:
+    if: github.repository == 'rebootos-sourcce/MOB' && github.event.pull_request.number == 256 && github.event.pull_request.draft && github.head_ref == 'feat/achievements-integration-2026-11-30' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 2
+      - uses: actions/download-artifact@v4
+        with:
+          name: achievements-generated-ce52d03c1bc8f2514fa82275a344ac2fe567db08
+          run-id: 46483807045
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/verified-products
+      - name: Verify exact parent, artifact, paths and blob hashes; fast-forward draft branch only
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=ce52d03c1bc8f2514fa82275a344ac2fe567db08
+          branch=feat/achievements-integration-2026-11-30
+          test "$(git rev-parse HEAD^)" = "$base"
+          test "$(git diff --name-only "$base" HEAD)" = ".github/workflows/achievements-apply-once.yml"
+          test -z "$(git status --porcelain)"
+          out="$RUNNER_TEMP/verified-products"
+          test "$(cat "$out/SOURCE_SHA")" = "$base"
+          echo "0b40191e82d0e43aa88f9a65836b26372b4168096856885e92a849df3813c0e1  $out/generated-products.patch" | sha256sum -c -
+          git apply --check "$out/generated-products.patch"
+          git apply "$out/generated-products.patch"
+          printf '%s\n' atuned-packed.html engine.js funnel/dist/atuned-quiz.html source.html > "$RUNNER_TEMP/expected-paths"
+          git diff --name-only | LC_ALL=C sort > "$RUNNER_TEMP/actual-paths"
+          diff -u "$RUNNER_TEMP/expected-paths" "$RUNNER_TEMP/actual-paths"
+          test "$(git hash-object engine.js)" = 669fbf83c68bc30c9723643488810ab4e78f31cb
+          test "$(git hash-object source.html)" = f530bf48cca2af465a6e801369e3170946f93f4e
+          test "$(git hash-object atuned-packed.html)" = 095d8b3b6a650ec262e28a51a90a353dae1ae3bc
+          test "$(git hash-object funnel/dist/atuned-quiz.html)" = b444fec86054d8a65150c3c2515873a94883610c
+          git add -- engine.js source.html atuned-packed.html funnel/dist/atuned-quiz.html
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com -c core.hooksPath=/dev/null commit -m "Achievements: commit verified canonical generated products"
+          git push origin "HEAD:refs/heads/$branch"
