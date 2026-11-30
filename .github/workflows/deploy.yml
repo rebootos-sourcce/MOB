@@ -690,6 +690,10 @@ jobs:
         if: inputs.rollback_ref != '' || steps.order.outputs.publish == 'true'
         with:
           fetch-depth: ${{ inputs.rollback_ref != '' && '0' || '1' }}
+      # Keep the dispatching build's reader contract across the historical checkout.
+      - name: retain the current rollback reader contract
+        if: inputs.rollback_ref != '' || steps.order.outputs.publish == 'true'
+        run: cp tools/rollback-reader.js "$RUNNER_TEMP/atuned-rollback-reader.js"
       # A ROLLBACK GOES ONLY TO A COMMIT THAT WAS LIVE. Every gate is skipped
       # on a rollback, so this step is all that stands between the dispatch
       # box and the live site. Until 9 October it took any commit main had
@@ -762,8 +766,6 @@ jobs:
             exit 1
           fi
           echo "matched commit $sha to Cloudflare production deployment $match"
-          # Retain the current main guard across the historical checkout.
-          cp tools/rollback-reader.js "$RUNNER_TEMP/atuned-rollback-reader.js"
           git checkout --quiet --force --detach "$sha"
           test "$(git rev-parse HEAD)" = "$sha" || { echo "FAIL the checkout of $sha did not take."; exit 1; }
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
@@ -799,8 +801,8 @@ jobs:
       - name: engine gate
         if: inputs.rollback_ref != '' || steps.order.outputs.publish == 'true'
         run: node tests/engine.js
-      - name: rebuilt rollback target preserves known sealed-day history
-        if: inputs.rollback_ref != ''
+      - name: rebuilt target preserves known sealed-day history
+        if: inputs.rollback_ref != '' || steps.order.outputs.publish == 'true'
         run: node "$RUNNER_TEMP/atuned-rollback-reader.js" engine.js
       # THE BROWSER GATES RUN ABOVE, in gates-browser, and this job needs them
       # through gates-pass. The steps here re-run the portable checks on the
