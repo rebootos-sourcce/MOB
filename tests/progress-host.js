@@ -12,7 +12,7 @@ function run(e,ui,release,assert){
  const store=new Map();let fail=false;
  e.bindStore(k=>store.get(k)||null,(k,v)=>{if(fail&&k===e.PKEY){fail=false;store.set(k,'corrupt');throw Error('injected');}store.set(k,v)},k=>store.delete(k));
  const p=e.pNew('Introduction fixture');
- let state={who:0,care:false,postCare:false,onboard:false,allowed:{sab:true,cx:true,hy:true,sup:true},reading:{sabs:[{}],cxs:[{}],hys:[{}],sups:[{}]}};
+ let state={who:0,care:false,postCare:false,onboard:false,allowed:{sab:true,cx:true,hy:true,sup:true,mask:true},reading:{sabs:[{}],cxs:[{}],hys:[{}],sups:[{}],maskRing:[{nm:'Child',w:1}]}};
  const keys=['progressHostIntroFlags','progressHostIntroHtml','progressHostAck','progressHostRead','progressHostCanSee','progressHostHidden','progressHostPointsHtml','progressHostEvidence','progressHostProofText','progressHostMarkName','relHitVisible','relHitLand'];
  const rel=release.slice(release.indexOf('function relHitTier('),release.indexOf('function relHitSeg('))
    +release.slice(release.indexOf('function relHitLand('),release.indexOf('/* every row'));
@@ -39,19 +39,22 @@ function run(e,ui,release,assert){
  yes(JSON.stringify(p.progress)===before&&store.get(e.PKEY)===raw,'failed intro rollback');
  yes(host.progressHostAck('i.saboteur',p.id,now).ok,'intro acknowledgement saved');
  yes(!host.progressHostAck('i.saboteur',p.id,now).ok,'same intro not repeated');
- for(const k of ['i.complex','i.hyper','i.super'])yes(host.progressHostAck(k,p.id,now).ok,'saved '+k);
+ state.allowed.mask=false;yes(!host.progressHostAck('i.mask',p.id,now).ok,'locked mask introduction refused');state.allowed.mask=true;
+ for(const k of ['i.complex','i.hyper','i.super','i.mask'])yes(host.progressHostAck(k,p.id,now).ok,'saved '+k);
  p.history=[{t:stamp,cq:50},{t:stamp,cq:60}];
  yes(!host.progressHostIntroFlags(p,now).graphReady,'duplicate reading times not a line');
  p.history.push({t:earlier,cq:49});
  yes(host.progressHostIntroFlags(p,now).graphReady,'two distinct graph timestamps');
  yes(host.progressHostAck('i.graph',p.id,now).ok,'graph acknowledged');
- yes(p.progress.seen.length===5,'five receipts');
- yes(JSON.parse(store.get(e.PKEY)).find(x=>x.id===p.id).progress.seen.length===5,'durable seen receipts');
+ yes(p.progress.seen.length===6,'six receipts');
+ yes(JSON.parse(store.get(e.PKEY)).find(x=>x.id===p.id).progress.seen.length===6,'durable seen receipts');
  yes(host.progressHostIntroHtml(now)==='','no more introductions');
  yes(host.progressHostMarkName({nm:'Model',provenance:'I'})==='Model (working model)','unruled provenance displayed');
  yes(host.relHitVisible('ncx:x01')&&host.relHitVisible('nhy:x31'),'named families inherit the existing tier');
  state.allowed.hy=false;yes(!host.relHitVisible('nhy:x31')&&host.relHitVisible('ncx:x01'),'named hyper sight independently refused');state.allowed.hy=true;
  state.allowed.cx=false;yes(!host.relHitVisible('ncx:x01'),'named complex sight refused');state.allowed.cx=true;
+ yes(host.relHitVisible('mask:child'),'mask inherits existing sight');
+ state.allowed.mask=false;yes(!host.relHitVisible('mask:child'),'locked mask feedback refused');state.allowed.mask=true;
  let calls=0;state.allowed.sup=false;
  yes(!host.relHitLand(()=>{calls++;return {ok:true}},'sup:test').ok&&calls===0,'stale locked feedback does not call writer');
  state.allowed.sup=true;state.care=true;

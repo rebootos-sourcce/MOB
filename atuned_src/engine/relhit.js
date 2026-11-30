@@ -113,7 +113,7 @@ const RELHIT_VOICE_RAW_MAX=60;
 var RH_RAW=/^[a-z0-9]+(?: [a-z0-9]+)*$/;
 const RELHIT_KINDS=['execute','decide'];
 /* the families a pattern can come from, the three relHits presents */
-const RELHIT_FAM=['sab','cx','hy','sup','ncx','nhy'];
+const RELHIT_FAM=['sab','cx','hy','sup','ncx','nhy','mask'];
 /* a busy person runs a release a day and judges a handful of patterns on
    each; this is years of that, and full is refused by name and never
    truncated, which is the journey log's rule */
@@ -122,7 +122,7 @@ const RELHIT_PATS_MAX=128;
 
 var RH_EV=/^[A-Za-z0-9_\-]{8,80}$/;
 var RH_SID=/^[A-Za-z0-9_\-]{8,80}$/;
-var RH_PAT=/^(sab|cx|hy|sup|ncx|nhy):[a-z0-9_]{1,64}$/;
+var RH_PAT=/^(sab|cx|hy|sup|ncx|nhy|mask):[a-z0-9_]{1,64}$/;
 /* a pattern's name as the engine's own tables spell it: "Control Freak",
    "Micromanager + Hyper-Achiever". Closed to those characters so no free text
    can ride in under it. */
@@ -135,6 +135,7 @@ function relHitBlank(){return {v:RELHIT_V, log:[]};}
    a key, so the id is the family and the name folded to lower case words. */
 function relHitPat(fam,nm){
  if(RELHIT_FAM.indexOf(fam)<0||typeof nm!=='string')return null;
+ if(fam==='mask'){var m=typeof pgMaskHitDef==='function'&&pgMaskHitDef(nm);return m?'mask:'+m.code:null;}
  if(fam==='ncx'||fam==='nhy'){var d=typeof pgNamedHitDef==='function'&&pgNamedHitDef(fam,nm);return d?fam+':'+d.code.toLowerCase():null;}
  var s=nm.toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'').slice(0,64);
  return s?fam+':'+s:null;}
@@ -290,6 +291,7 @@ function relHitDecide(p,a,now){
     above the floor. relHitVoice is one caller of this; a host that builds a
     voice decision by hand meets the same refusals. */
  if(a.mode==='voice'){
+  if(typeof a.pat==='string'&&a.pat.indexOf('mask:')===0)return {ok:false,why:'Mask review requires an explicit control.'};
   var h=relHitHear(a.raw,a.conf);
   if(!h.ok)return {ok:false, why:h.why, say:h.say, kind:h.kind};
   if(h.cmd!==a.cmd||h.raw!==a.raw)

@@ -1151,8 +1151,8 @@ function relSecond(){
    running, and a list read then would leave out the ones the run did
    the most to. An overshot entry is left out: it is the installed
    opposite driven past where it helps, and a release does not work
-   on it. The super complex is left out because he named three
-   tiers and not four. Kept as names and numbers, never as the live
+   on it. Super complexes use the existing fourth-rung sight. Masks have a separate
+   optional manual review; a reading or reached address is not a confirmation. Kept as names and numbers, never as the live
    objects, which the next compute() rewrites.
 
    REACH, NOT HIT, 13 November. Each row's count was a field called hit, and
@@ -1165,7 +1165,7 @@ function relSecond(){
    row so the press can name the pattern by the same id the log uses.
    ============================================================ */
 function relHits(r){
- var ids={}, H={sab:[],cx:[],hy:[],sup:[],ncx:[],nhy:[]};
+ var ids={}, H={sab:[],cx:[],hy:[],sup:[],ncx:[],nhy:[],mask:[]};
  (RUN.queue||[]).forEach(function(n){ids[n.i]=1;});
  [['sab','sabs'],['cx','cxs'],['hy','hys'],['sup','sups']].forEach(function(t){
   if(!progressHostCanSee(t[0]))return;
@@ -1180,6 +1180,8 @@ function relHits(r){
   H[t[0]].sort(function(a,b){return b.reach-a.reach||b.reach/b.of-a.reach/a.of;});});
  var room=Math.max(0,RELHIT_PATS_MAX-H.sab.length-H.cx.length-H.hy.length-H.sup.length);
  pgNamedReleaseCandidates(r,Object.keys(ids).map(Number)).filter(function(x){return progressHostCanSee(relHitTier(x.fam));}).slice(0,room).forEach(function(x){H[x.fam].push(x);});
+ room=Math.max(0,room-H.ncx.length-H.nhy.length);
+ if(progressHostCanSee('mask'))H.mask=pgMaskReleaseCandidates(r,Object.keys(ids).map(Number)).slice(0,room);
  return H;}
 /* THE THREE PRESSES, and only on a run whose execution is on the record.
    relHitSession answers null for a release the store refused, because the
@@ -1209,8 +1211,8 @@ function relHitSay(){
   +c.patterns+(c.patterns===1?' pattern.':' patterns.');}
 function relHitRows(H){
  if(!H)return '';
- var NM={sab:'Saboteurs',cx:'Complexes',hy:'Hyper complexes',sup:'Super complexes',ncx:'Review named complexes',nhy:'Review named hyper complexes'};
- var ks=['sab','cx','hy','sup','ncx','nhy'].filter(function(k){return H[k]&&H[k].length&&progressHostCanSee(relHitTier(k));});
+ var NM={sab:'Saboteurs',cx:'Complexes',hy:'Hyper complexes',sup:'Super complexes',ncx:'Review named complexes',nhy:'Review named hyper complexes',mask:'Review masks'};
+ var ks=['sab','cx','hy','sup','ncx','nhy','mask'].filter(function(k){return H[k]&&H[k].length&&progressHostCanSee(relHitTier(k));});
  if(!ks.length)return '<div class="pm-eye">In this run</div>'
   +'<div class="rel-sub">No visible pattern of these kinds was running through these addresses.</div>';
  var ses=relHitLive(), st={};
@@ -1220,8 +1222,8 @@ function relHitRows(H){
    +'Hold keeps it for another pass. Not a hit sets it aside, and your record still keeps it. Only a hit you mark is counted.</div>'
    +'<div class="rel-sub" id="relhitn" aria-live="polite">'+relHitSay()+'</div>'+relHvHtml():'')
   +ks.map(function(k){
-  var named=k==='ncx'||k==='nhy';
-  return (named?'<details class="ld-points"><summary class="rel-ct">'+NM[k]+'</summary><p class="rel-sub">These are optional named compositions of the patterns reached. Review only what fits; a candidate is not a finding.</p>':'<div class="rel-ct" style="text-align:left;margin-top:12px">'+NM[k]+'</div>')
+  var named=k==='ncx'||k==='nhy', mask=k==='mask', optional=named||mask;
+  return (optional?'<details class="ld-points"><summary class="rel-ct">'+NM[k]+'</summary><p class="rel-sub">'+(mask?'Review only if the release felt relevant to this mask. Reach alone does not establish a hit.':'These are optional named compositions of the patterns reached. Review only what fits; a candidate is not a finding.')+'</p>':'<div class="rel-ct" style="text-align:left;margin-top:12px">'+NM[k]+'</div>')
    /* no scroll of its own: three lists each scrolling inside a card that
       scrolls is three places for a thumb to catch */
    /* REVERTED, 19 November: the no-fractions pass (aea8a294, 18 November,
@@ -1243,11 +1245,11 @@ function relHitRows(H){
      +(on&&REL_HV.on&&REL_HV.pat===id?' rel-hv-on':'')+'"'
      +(on?' data-relrow="'+esc(id)+'"':'')+'>'
      +crBadge(x.b,x.reach/Math.max(1,x.of)*100,{size:'sm',raw:String(x.reach),
-       color:x.b?seatCol(x.b):'var(--accent)',glyph:'<path d="'+CHAINGLYPH[relHitTier(k)]+'"/>',
+       color:x.b?seatCol(x.b):'var(--accent)',glyph:'<path d="'+(mask?x.ic:CHAINGLYPH[relHitTier(k)])+'"/>',
        title:x.nm+', '+reached+' in this run'})
      +'<span>'+esc(x.nm)+(named&&x.provenance!=='R'?' (working model)':'')+'</span><em>'+reached+'</em>'
      +(on?relHitSeg(id,x.nm,st[id]):'')+'</div>';}).join('')
-   +'</div>'+(named?'</details>':'');}).join('');}
+   +'</div>'+(optional?'</details>':'');}).join('');}
 /* HOW MUCH OF THE PLAN WAS TRULY SAID, as a count of plan entries from the
    front. An entry counts once one of its passes has been said, which is the
    same rule relCounts reads, and never while a pass is still being spoken. A
@@ -1479,7 +1481,7 @@ function relHvCan(){
 /* the first row on the card the person has not judged, or null */
 function relHvNext(){
  var s=relHitLive(); if(!s)return null;
- for(var i=0;i<s.items.length;i++)if(s.items[i].state==='shown'&&!/^n(?:cx|hy):/.test(s.items[i].id))return s.items[i];
+ for(var i=0;i<s.items.length;i++)if(s.items[i].state==='shown'&&!/^(?:n(?:cx|hy)|mask):/.test(s.items[i].id))return s.items[i];
  return null;}
 function relHvHtml(){
  if(!relHvCan())return '';
@@ -1547,7 +1549,7 @@ function relHvToggle(){
    moves to the next unjudged row, or closes when none is left. */
 function relHvHeard(text,conf){
  var pat=REL_HV.pat; if(!pat)return;
- if(!relHitVisible(pat)||/^n(?:cx|hy):/.test(pat)){relHvStop();return;}
+ if(!relHitVisible(pat)||/^(?:n(?:cx|hy)|mask):/.test(pat)){relHvStop();return;}
  var r=relHitLand(function(){
   return relHitVoice(CURP,{ev:relHitEv(),sid:RUN.id,pat:pat,heard:text,conf:conf});},pat);
  if(r.unsaved){relHvStop('This browser would not save. Your mark is not on your record.'); return;}
@@ -1759,7 +1761,7 @@ function relCoolDown(){
     be judged against a release the record does not hold. */
  RUN.hitx=null;
  if(CURP&&RUN.id&&RUN.queue.length&&typeof relHitExecute==='function'){
-  var _pats=[]; ['sab','cx','hy','sup','ncx','nhy'].forEach(function(k){
+  var _pats=[]; ['sab','cx','hy','sup','ncx','nhy','mask'].forEach(function(k){
    ((RUN.hits&&RUN.hits[k])||[]).forEach(function(x){_pats.push({fam:k,nm:x.nm});});});
   RUN.hitx=relHitExecute(CURP,RUN.id,_pats);
   if(!RUN.hitx.ok&&typeof status==='function')

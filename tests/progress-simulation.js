@@ -47,7 +47,9 @@ function runEntities(e){
  const users=1000,months=6,start=Date.UTC(2026,0,1,12),day=86400000;
  const eligible=e.pgEntityCatalogue().filter(x=>/^X/.test(x.code)&&x.status==='eligible_confirmed_hit');
  const defs=[{fam:'sab',nm:'Negotiator',k:'entity:saboteur:S01'},{fam:'cx',nm:'Negotiator + Micromanager',k:'entity:complex:S01+S02'},{fam:'hy',nm:'Grandiosity',k:'entity:hypercomplex:K1'},{fam:'sup',nm:'Grandiosity / Predatory',k:'entity:supercomplex:K1/K2'}]
-  .concat(eligible.map(x=>({fam:x.family==='complex'?'ncx':'nhy',nm:x.nm,k:x.k})));
+  .concat(eligible.map(x=>({fam:x.family==='complex'?'ncx':'nhy',nm:x.nm,k:x.k})))
+  .concat(e.pgSuperCatalogue().filter(x=>x.k!=='entity:supercomplex:K1/K2').map(x=>({fam:'sup',nm:x.nm,k:x.k})))
+  .concat(e.pgMaskCatalogue().filter(x=>x.status==='eligible_confirmed_hit').map(x=>({fam:'mask',nm:x.nm,k:x.k})));
  let checks=0,failures=[],earned=0,confirmed=0,held=0,rejected=0;
  function check(v,m){checks++;if(!v&&failures.length<20)failures.push(m);}
  for(let u=0;u<users;u++){

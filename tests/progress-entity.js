@@ -9,7 +9,7 @@ const cat=e.pgEntityCatalogue();
 yes(cat.length===new Set(cat.map(x=>x.k)).size,'unique registry identities');
 yes(cat.filter(x=>x.family==='fetter').length===108,'108 somatic Fetters');
 yes(cat.filter(x=>x.family==='saboteur').length===33,'33 named Saboteurs');
-yes(cat.filter(x=>x.status.startsWith('staged_')).length===30,'30 named structures remain explicitly staged');
+yes(cat.filter(x=>/^X/.test(x.code)&&x.status.startsWith('staged_')).length===30,'30 named structures remain explicitly staged');
 yes(cat.filter(x=>/^X/.test(x.code)&&x.status==='eligible_confirmed_hit').length===23,'23 named structures eligible for optional explicit hit');
 const p=e.blankProfile('Entity fixture');
 p.story.entries.push({t:now,text:'Fixture',imprints:1,bands:{},ob:{yes:[1,2,108,109],no:[3]}});
@@ -70,6 +70,58 @@ for(const row of coverage){
  checkedNamed++;
 }
 yes(checkedNamed===23,'every eligible named structure verified');
+const supers=e.pgSuperCatalogue();
+yes(supers.length===66,'66 resolver-valid family/pole pairs');
+yes(supers.filter(x=>x.composition==='families').length===15,'15 family-only pairs');
+yes(supers.every(x=>e.codeKind(x.code)==='family-pair'),'all super identities resolve');
+yes(cat.filter(x=>x.family==='supercomplex').length===66,'catalogue includes fourth rung');
+for(const def of supers){
+ const f=e.blankProfile('Fourth rung'), reverse=def.nm.split(' / ').reverse().join(' / ');
+ for(const [i,nm] of [def.nm,reverse].entries()){
+  const sid='super_session_'+i,pat=e.relHitPat('sup',nm);
+  yes(e.relHitExecute(f,sid,[{fam:'sup',nm}],now).ok,'super execution '+def.code);
+  yes(e.relHitDecide(f,{ev:'super_decision_'+i,sid,pat,cmd:'hit',mode:'control'},now).ok,'super hit '+def.code);
+  settle(f);
+ }
+ yes(marks(f).filter(k=>k===def.k).length===1,'reverse alias grants once '+def.code);
+ yes(marks(f).filter(k=>k.startsWith('entity:supercomplex:')).length===1,'no alternate super key '+def.code);
+ yes(e.validateProfile(JSON.parse(JSON.stringify(f)),{stored:true}).ok,'super roundtrip '+def.code);
+}
+const masks=e.pgMaskCatalogue();
+yes(masks.length===6&&cat.filter(x=>x.family==='mask').length===6,'all masks represented');
+yes(masks.filter(x=>x.status==='eligible_confirmed_hit').length===5,'five visible masks');
+yes(masks.find(x=>x.nm==='Professional').status==='staged_hidden','Professional remains hidden');
+yes(e.relHitPat('mask','Professional')===null,'hidden mask cannot be presented');
+yes(e.relHitPat('mask','unknown')===null,'unknown mask refused');
+yes(e.relHitPat('mask','Religious / Moral Mask')==='mask:ideological','alias uses canonical key');
+for(const def of masks.filter(x=>x.status==='eligible_confirmed_hit')){
+ const f=e.blankProfile('Mask '+def.nm), m=e.maskNamed(def.nm), addr=e.NODES.find(x=>x.i<=108&&m.b.includes(x.b));
+ const reading={maskRing:[{nm:def.nm,w:1}],carrying:[{i:addr.i,sq:2}]};
+ yes(e.pgMaskReleaseCandidates(reading,[]).length===0,'unreached mask not offered');
+ yes(e.pgMaskReleaseCandidates({maskRing:[{nm:def.nm,w:0}],carrying:reading.carrying},[addr.i]).length===0,'zero mask reading not offered');
+ yes(e.pgMaskReleaseCandidates({maskRing:reading.maskRing,carrying:[{i:addr.i,sq:0}]},[addr.i]).length===0,'uncarried address not offered');
+ yes(e.pgMaskReleaseCandidates(reading,[addr.i]).some(x=>x.code===def.code),'reached charged address offers '+def.code);
+ const sid='mask_session_01',pat=e.relHitPat('mask',def.nm);
+ yes(e.relHitExecute(f,sid,[{fam:'mask',nm:def.nm}],now).ok,'mask presentation');
+ yes(!e.progressSettle(f,now).marks.some(x=>x.k===def.k),'presentation is not achievement');
+ yes(!e.relHitDecide(f,{ev:'mask_voice_01',sid,pat,cmd:'hit',mode:'voice',raw:'hit',conf:1},now).ok,'mask voice refused');
+ yes(e.relHitDecide(f,{ev:'mask_hold_01',sid,pat,cmd:'hold',mode:'control'},now).ok,'mask hold');
+ yes(!e.progressSettle(f,now).marks.some(x=>x.k===def.k),'hold is not achievement');
+ yes(e.relHitDecide(f,{ev:'mask_hit_01',sid,pat,cmd:'hit',mode:'control'},now).ok,'mask explicit hit');
+ settle(f);yes(marks(f).filter(k=>k===def.k).length===1,'earned once '+def.code);
+ yes(e.relHitDecide(f,{ev:'mask_reject_01',sid,pat,cmd:'reject',mode:'control'},now).ok,'mask correction');
+ settle(f);yes(marks(f).includes(def.k)&&e.progressWhy(f,def.k,now).rows[0].status==='removed','mask receipt preserved; corrected evidence labelled');
+ yes(e.pointsRead(f).n===0,'no mask bonus');
+ yes(e.validateProfile(JSON.parse(JSON.stringify(f)),{stored:true}).ok,'mask round trip');
+}
+const alias=e.blankProfile('Mask alias');
+for(const [i,nm] of ['Ideological','Religious / Moral Mask'].entries()){
+ const sid='alias_session_'+i,pat=e.relHitPat('mask',nm);
+ yes(e.relHitExecute(alias,sid,[{fam:'mask',nm}],now).ok,'alias presentation');
+ yes(e.relHitDecide(alias,{ev:'alias_confirm_'+i,sid,pat,cmd:'hit',mode:'control'},now).ok,'alias confirmed');
+ settle(alias);
+}
+yes(marks(alias).filter(k=>k.startsWith('entity:mask:')).join(',')==='entity:mask:ideological','alias cannot double grant');
 const store=new Map();let fail=false;
 e.bindStore(k=>store.get(k)||null,(k,v)=>{if(fail&&k===e.PKEY){fail=false;store.set(k,'corrupt');throw Error('injected');}store.set(k,v)},k=>store.delete(k));
 const live=e.pNew('Durability fixture');

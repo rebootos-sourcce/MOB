@@ -9,7 +9,7 @@ function progressHostCare(){
 function progressHostHidden(){return progressHostCare()||(typeof OB!=='undefined'&&OB.open);}
 function progressHostCanSee(k){
  try{
-  if(progressHostCare()||!CURP||showOnly(CURP)||(typeof S!=='undefined'&&S.who>0))return false;
+  if(progressHostHidden()||!CURP||showOnly(CURP)||(typeof S!=='undefined'&&S.who>0))return false;
   return typeof lockSees==='function'&&lockSees(k);
  }catch(e){return false;}
 }
@@ -50,6 +50,7 @@ var PG_INTRO_COPY={
  'i.complex':['Complexes','Explore how saboteurs can combine. You can review the connections before deciding what to work on.'],
  'i.hyper':['Hyper complexes','Explore how complexes can form a larger pattern. The reading is not a diagnosis.'],
  'i.super':['Super complexes','Explore how hyper complexes can combine. You decide what, if anything, fits your experience.'],
+ 'i.mask':['Masks','Explore the mask readings as possible patterns, not fixed identities. Only you can confirm what fits.'],
  'i.graph':['Coherence over time','You now have readings to compare. This graph is separate from the points you earn for actions.']
 };
 function progressHostIntroFlags(p,now){
@@ -61,6 +62,8 @@ function progressHostIntroFlags(p,now){
    f.allowed[row[0]]=progressHostCanSee(row[1]);
    f.present[row[0]]=f.allowed[row[0]]&&Array.isArray(r[row[2]])&&r[row[2]].length>0;
   });
+  f.allowed.mask=progressHostCanSee('mask');
+  f.present.mask=f.allowed.mask&&Array.isArray(r.maskRing)&&r.maskRing.some(function(x){return x&&Number.isFinite(x.w)&&x.w>0;});
   f.graphReady=SPANS.some(function(sp){var sr=seriesRead(p,sp.k,now);return sr.state==='line'&&new Set(sr.pts.map(function(x){return x.ms;})).size>=2;});
  }catch(e){f.allowed={};f.present={};f.graphReady=false;}
  return f;
