@@ -181,6 +181,8 @@ jobs:
       # none. A branch fixes it by building and committing all three.
       - name: committed build products match their source
         run: node tools/products.js --self-test && node tools/products.js
+      - name: sealed-day rollback reader contract
+        run: node tools/rollback-reader.js engine.js --self-test
       # An empty list must fail, or a lost FUNNEL_PAGES would check nothing.
       - name: the funnel actually built
         run: |
@@ -689,6 +691,10 @@ jobs:
         if: inputs.rollback_ref != '' || steps.order.outputs.publish == 'true'
         with:
           fetch-depth: ${{ inputs.rollback_ref != '' && '0' || '1' }}
+      # Keep the dispatching build's reader contract across the historical checkout.
+      - name: retain the current rollback reader contract
+        if: inputs.rollback_ref != '' || steps.order.outputs.publish == 'true'
+        run: cp tools/rollback-reader.js "$RUNNER_TEMP/atuned-rollback-reader.js"
       # A ROLLBACK GOES ONLY TO A COMMIT THAT WAS LIVE. Every gate is skipped
       # on a rollback, so this step is all that stands between the dispatch
       # box and the live site. Until 9 October it took any commit main had
@@ -796,6 +802,9 @@ jobs:
       - name: engine gate
         if: inputs.rollback_ref != '' || steps.order.outputs.publish == 'true'
         run: node tests/engine.js
+      - name: rebuilt target preserves known sealed-day history
+        if: inputs.rollback_ref != '' || steps.order.outputs.publish == 'true'
+        run: node "$RUNNER_TEMP/atuned-rollback-reader.js" engine.js
       # THE BROWSER GATES RUN ABOVE, in gates-browser, and this job needs them
       # through gates-pass. The steps here re-run the portable checks on the
       # commit they publish, which on a rollback are the only checks that

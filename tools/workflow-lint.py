@@ -1679,7 +1679,24 @@ class Lint:
                     tostr(depth[0]) or 'unset', tostr(depth[1]) or 'unset'))
         self.ok(ref == ('', ''),
                 "R4 the deploy checkout takes ref %r. It must take none, the run's own commit: on a rollback the guard moves to the commit it verified, after verifying it." % (ref[0],))
-        if all(k in idx for k in ('secrets', 'order', 'guard', 'install', 'deploy', 'confirm')):
+        # Preserve the dispatching main's contract before the historical checkout;
+        # run it against the rebuilt target before any production publication.
+        copies = [i for i, s in enumerate(st) if str(s.get('run', '')).strip() ==
+                  'cp tools/rollback-reader.js "$RUNNER_TEMP/atuned-rollback-reader.js"']
+        probes = [i for i, s in enumerate(st) if str(s.get('run', '')).strip() ==
+                  'node "$RUNNER_TEMP/atuned-rollback-reader.js" engine.js']
+        if self.ok(len(copies) == 1 and len(probes) == 1,
+                   'R4 deploy must retain the current reader contract and check the rebuilt target exactly once.'):
+            a, b = copies[0], probes[0]
+            self.ok(ci < a < idx.get('guard', -1) < b < idx.get('deploy', -1)
+                    and built is not None and built[0] < b,
+                    'R4 reader contract must be copied before historical checkout and tested after build, before publication.')
+            order_id = str(st[idx['order']].get('id', '')).lower() if 'order' in idx else 'order'
+            publishing_push = dict(push, steps={order_id: {'outputs': {'publish': 'true'}}})
+            self.ok(all(runs_on(st[i], publishing_push) and runs_on(st[i], rb) for i in (a, b)),
+                    'R4 current reader contract must run on both normal deploy and rollback.')
+            idx['reader'] = b
+        if all(k in idx for k in ('secrets', 'order', 'guard', 'install', 'deploy', 'confirm', 'reader')):
             self.r4_walk(job, idx)
 
     def cf_reads(self, who, calls, acct, tok, most=None):
@@ -1855,6 +1872,7 @@ class Lint:
             ('a dispatch on main with no rollback_ref', 'workflow_dispatch', '', 't', 'a', 'same', True),
             ('a rollback the guard passes', 'workflow_dispatch', ROLLBACK, 't', 'a', 'same', True),
             ('a rollback the guard refuses', 'workflow_dispatch', ROLLBACK, 't', 'a', 'same', False),
+            ('a rollback with incompatible sealed days', 'workflow_dispatch', ROLLBACK, 't', 'a', 'incompatible-reader', True),
             ('a rollback with no token', 'workflow_dispatch', ROLLBACK, '', 'a', 'same', True),
         ]
         for name, event, rb, tok, acct, tip, guard_ok in paths:
@@ -1882,6 +1900,8 @@ class Lint:
                         outcome, outputs = ('success' if r.code == 0 else 'failure'), r.outputs
                     elif i == idx['guard']:
                         outcome, outputs = ('success', {'sha': 'f' * 40}) if guard_ok else ('failure', {})
+                    elif i == idx['reader'] and tip == 'incompatible-reader':
+                        outcome = 'failure'
                     failed = failed or outcome == 'failure'
                 if s.get('id'):
                     steps[str(s['id']).lower()] = {'outputs': outputs, 'outcome': outcome, 'conclusion': outcome}
@@ -1897,7 +1917,7 @@ class Lint:
                 self.ok(not published and result == 'failure',
                         'R4 on %s, the deploy job %s; it must fail, so the run is red.' % (name, 'publishes' if published else 'reads %s with nothing published' % result))
                 continue
-            if rb and not guard_ok:
+            if rb and (not guard_ok or tip == 'incompatible-reader'):
                 self.ok(not published and result == 'failure',
                         'R4 on %s, the deploy job %s; it must fail and publish nothing.' % (name, 'publishes' if published else 'reads %s' % result))
                 continue
@@ -2403,6 +2423,9 @@ BREAKS = [
     ('the rollback guard runs off main', lambda d: _sub(d, 'deploy', GUARD, '!= refs/heads/main ]', '= refs/heads/nowhere ]')),
     ('the rollback guard publishes the dispatch commit', lambda d: _sub(d, 'deploy', GUARD, 'git checkout --quiet --force --detach "$sha"', ':')),
     ('a rollback checkout with no history', lambda d: _checkout(d).pop('with')),
+    ('rollback reader guard not retained', lambda d: _drop(d, r'cp tools/rollback-reader\.js')),
+    ('rollback reader target not tested', lambda d: _drop(d, r'node .*atuned-rollback-reader\.js')),
+    ('rollback reader target skips rollback', lambda d: _step(d, 'deploy', r'node .*atuned-rollback-reader\.js').__setitem__('if', "inputs.rollback_ref == ''")),
     ('no production check after the upload', lambda d: _drop(d, CONFIRM)),
     ('the production check takes any commit', lambda d: _sub(d, 'deploy', CONFIRM, '[ "$commit" = "$published" ]', 'true')),
     ('the production check takes a stage that is not deploy', lambda d: _sub(d, 'deploy', CONFIRM, '[ "$stage" = deploy ]', 'true')),
