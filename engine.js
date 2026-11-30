@@ -21472,6 +21472,10 @@ function journeyMade(p){
    gets passed over"). relhit, the release hit log (engine/relhit.js), is the
    person's own input under that ruling and crosses with it; it holds ids,
    names from the engine's tables and the three command words, never text.
+   Progress receipts travel with the existing analytic record so an earned
+   mark is not lost during account handoff when its original evidence has
+   been corrected. They add no raw text, name, account id or plan authority.
+   This changes the existing packet only; it adds no network call.
 
    BIRTH DATA NEVER CROSSES, and with it the name: `who` holds the name parts,
    the sex and the birth moment, and DECISIONS.md rules the name never leaves
@@ -21483,7 +21487,7 @@ function journeyMade(p){
    which builds a fresh object, so what is returned shares nothing with the live
    profile and a caller that edits the packet cannot move the person's data. */
 var JOURNEY_CLAIM_SEND=['soul','axes','addr','laws','seed','intake','work','gates','story',
- 'rituals','history','meter','avatar','purpose','practice','trace','summaries','journey','relhit'];
+ 'rituals','history','meter','avatar','purpose','practice','trace','summaries','journey','relhit','progress'];
 var JOURNEY_CLAIM_NEVER=['v','id','name','created','updated','who','ui','plan'];
 var JOURNEY_CLAIM_V=1;
 function journeyClaim(record,now){
@@ -21687,7 +21691,7 @@ const RELHIT_VOICE_RAW_MAX=60;
 var RH_RAW=/^[a-z0-9]+(?: [a-z0-9]+)*$/;
 const RELHIT_KINDS=['execute','decide'];
 /* the families a pattern can come from, the three relHits presents */
-const RELHIT_FAM=['sab','cx','hy','sup','ncx','nhy'];
+const RELHIT_FAM=['sab','cx','hy','sup','ncx','nhy','mask'];
 /* a busy person runs a release a day and judges a handful of patterns on
    each; this is years of that, and full is refused by name and never
    truncated, which is the journey log's rule */
@@ -21696,7 +21700,7 @@ const RELHIT_PATS_MAX=128;
 
 var RH_EV=/^[A-Za-z0-9_\-]{8,80}$/;
 var RH_SID=/^[A-Za-z0-9_\-]{8,80}$/;
-var RH_PAT=/^(sab|cx|hy|sup|ncx|nhy):[a-z0-9_]{1,64}$/;
+var RH_PAT=/^(sab|cx|hy|sup|ncx|nhy|mask):[a-z0-9_]{1,64}$/;
 /* a pattern's name as the engine's own tables spell it: "Control Freak",
    "Micromanager + Hyper-Achiever". Closed to those characters so no free text
    can ride in under it. */
@@ -21709,6 +21713,7 @@ function relHitBlank(){return {v:RELHIT_V, log:[]};}
    a key, so the id is the family and the name folded to lower case words. */
 function relHitPat(fam,nm){
  if(RELHIT_FAM.indexOf(fam)<0||typeof nm!=='string')return null;
+ if(fam==='mask'){var m=typeof pgMaskHitDef==='function'&&pgMaskHitDef(nm);return m?'mask:'+m.code:null;}
  if(fam==='ncx'||fam==='nhy'){var d=typeof pgNamedHitDef==='function'&&pgNamedHitDef(fam,nm);return d?fam+':'+d.code.toLowerCase():null;}
  var s=nm.toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'').slice(0,64);
  return s?fam+':'+s:null;}
@@ -21864,6 +21869,7 @@ function relHitDecide(p,a,now){
     above the floor. relHitVoice is one caller of this; a host that builds a
     voice decision by hand meets the same refusals. */
  if(a.mode==='voice'){
+  if(typeof a.pat==='string'&&a.pat.indexOf('mask:')===0)return {ok:false,why:'Mask review requires an explicit control.'};
   var h=relHitHear(a.raw,a.conf);
   if(!h.ok)return {ok:false, why:h.why, say:h.say, kind:h.kind};
   if(h.cmd!==a.cmd||h.raw!==a.raw)
@@ -35187,7 +35193,7 @@ var PG_SCHEMA_V=1, PG_RULE=1, PG_CAP={credits:100000,marks:10000,seen:50};
 function pgAddress(id){return Number.isInteger(id)&&NODES.some(function(n){return n.i===id;});}
 var PG_RATES=[null,{'ritual.day':5,'story.day':2,'address.first':5}];
 var PG_EVENTS=['ritual.day','story.day','address.first','seat.first','reading','turn.closed','story.recorded','fetter.activation.confirmed','entity.hit.confirmed'];
-var PG_INTROS=['i.saboteur','i.complex','i.hyper','i.super','i.graph'];
+var PG_INTROS=['i.saboteur','i.complex','i.hyper','i.super','i.mask','i.graph'];
 var PG_QUARTERS=[
  {k:'discover',seat:'3rd Eye'}, {k:'play',seat:'Sacral'},
  {k:'flow',seat:'Root'}, {k:'embody',seat:'Heart'}, {k:'turn',seat:'Solar'}];
@@ -35251,7 +35257,49 @@ function pgNamedReleaseCandidates(r,ids){
  });
 }
 
-function pgEntityCatalogue(){
+/* Registry-defined masks, not a new codeKind. Reuse the canonical alias
+   and Character's MASKS_READ policy; a receipt is not a diagnosis or cure. */
+function pgMaskCatalogue(){
+ if(typeof MASKS==='undefined'||typeof MASKS_READ==='undefined')return [];
+ return MASKS.map(function(m){
+  var code=m.nm.toLowerCase(), visible=MASKS_READ.some(function(x){return x.nm===m.nm;});
+  return {k:'entity:mask:'+code,code:code,nm:m.nm,family:'mask',tier:'mask',
+   status:visible?'eligible_confirmed_hit':'staged_hidden',qualifier:'entity.hit.confirmed',
+   b:m.b.length===1?m.b[0]:null,ic:m.ic,v:1,q:'embody',retired:false,to:null,
+   d:'You marked a release as a hit for this mask.'};
+ });
+}
+function pgMaskHitDef(label){
+ if(typeof maskNamed!=='function')return null;
+ var m=maskNamed(label);
+ return m&&pgMaskCatalogue().filter(function(x){return x.nm===m.nm&&x.status==='eligible_confirmed_hit';})[0]||null;
+}
+/* PRE-write reading plus actually reached queue. Positive reading and a
+   reached, carried somatic address qualify presentation, not a receipt. */
+function pgMaskReleaseCandidates(r,ids){
+ if(!r||!Array.isArray(r.maskRing)||!Array.isArray(r.carrying)||!Array.isArray(ids))return [];
+ var reached=Object.create(null);ids.forEach(function(i){if(pgAddress(i)&&i<=108)reached[i]=1;});
+ var carried=Object.create(null);r.carrying.forEach(function(n){
+  if(n&&pgAddress(n.i)&&n.i<=108&&Number.isFinite(n.sq)&&n.sq>0)carried[n.i]=1;
+ });
+ return pgMaskCatalogue().filter(function(m){
+  return m.status==='eligible_confirmed_hit'&&r.maskRing.some(function(x){return x&&x.nm===m.nm&&Number.isFinite(x.w)&&x.w>0;});
+ }).map(function(m){
+  var mask=maskNamed(m.nm),a=NODES.filter(function(n){return carried[n.i]&&mask.b.indexOf(n.b)>=0;});
+  return {fam:'mask',code:m.code,nm:m.nm,b:m.b,ic:m.ic,reach:a.filter(function(n){return reached[n.i];}).length,of:a.length};
+ }).filter(function(m){return m.reach>0;});
+}
+/* Possible fourth-rung identities, not observed readings. Actual compute()
+   and the saved release control remain the source of awards. */
+function pgSuperCatalogue(){
+ if(typeof codeList!=='function'||typeof codeKind!=='function')return [];
+ var codes=codeList('family').concat(codeList('pole')).sort(),rows=[];
+ codes.forEach(function(a,i){codes.slice(i+1).forEach(function(b){
+  var def=pgEntityCandidate(a+'/'+b);
+  if(def)rows.push(Object.assign({},def,{composition:codeKind(a)==='pole'||codeKind(b)==='pole'?'includes_pole':'families'}));
+ });});return rows;
+}
+function pgEntityCatalogue(includeDerived){
  var rows=[];
  NODES.forEach(function(n){if(n.i>=1&&n.i<=108&&n.c)rows.push({k:'entity:fetter:'+n.i,
   code:String(n.i),family:'fetter',nm:n.k,b:n.b,status:'eligible_confirmed_action',
@@ -35266,14 +35314,14 @@ function pgEntityCatalogue(){
  if(typeof CODE_FAMILY!=='undefined')CODE_FAMILY.forEach(function(s){
   rows.push({k:'entity:hypercomplex:'+s[0],code:s[0],nm:s[1],family:'hypercomplex',
    status:'eligible_confirmed_hit',qualifier:'entity.hit.confirmed',v:1,tier:'hy'});});
- return rows;
+ return rows.concat(pgMaskCatalogue(),includeDerived===false?[]:pgSuperCatalogue());
 }
 /* Named registry coverage is an audit, not a personal reading. D4 keeps
    named structures distinct from runtime pairs. A supported composition can
    be reviewed by the owning surface; missing parts never become invented. */
 function pgNamedStructureCoverage(){
  if(typeof structPartsOf!=='function')return [];
- return pgEntityCatalogue().filter(function(m){return /^X[0-9]+$/.test(m.code);}).map(function(m){
+ return pgEntityCatalogue(false).filter(function(m){return /^X[0-9]+$/.test(m.code);}).map(function(m){
   var p=structPartsOf(m.code);
   return {code:m.code,family:m.family,provenance:m.provenance,
    state:p&&p.ok?'composition_available':'composition_missing',
@@ -35295,9 +35343,9 @@ function pgEntityCandidate(code){
 function pgMarkDef(k){
  var base=PG_MARKS.filter(function(m){return m.k===k;})[0];if(base)return base;
  if(typeof k!=='string'||k.indexOf('entity:')!==0||k.length>160)return null;
- var d=pgEntityCatalogue().filter(function(m){return m.k===k&&m.status.indexOf('eligible_')===0;})[0];
+ var d=pgEntityCatalogue(false).filter(function(m){return m.k===k&&m.status.indexOf('eligible_')===0;})[0];
  if(!d){var parts=k.split(':');if(parts.length!==3)return null;d=pgEntityCandidate(parts[2]);if(!d||d.k!==k)return null;}
- if(d.family==='fetter')return d;
+ if(d.family==='fetter'||d.family==='mask')return d;
  var seat=null;
  if(d.family==='hypercomplex'&&typeof HCX_LIB!=='undefined'){var h=HCX_LIB.filter(function(x){return x.nm===d.nm;})[0];seat=h&&h.b;}
  if(d.family==='saboteur'&&typeof SAB_LIB!=='undefined'){var s=SAB_LIB.filter(function(x){return String(x.nm).toLowerCase()===String(d.nm).toLowerCase();})[0];seat=s&&s.b;}
@@ -35339,10 +35387,12 @@ function pgHitEvents(p,now){
   if(!item||pgMs(x.at)<pgMs(session.at))return;
   var key=x.sid+'|'+x.pat;
   if(x.to!=='confirmed'||x.cmd!=='hit'){delete confirmed[key];return;}
-  var fam=x.pat.split(':')[0], kind={sab:'saboteur',cx:'complex',hy:'hypercomplex',sup:'supercomplex',ncx:'complex',nhy:'hypercomplex'}[fam];
+  var fam=x.pat.split(':')[0], kind={sab:'saboteur',cx:'complex',hy:'hypercomplex',sup:'supercomplex',ncx:'complex',nhy:'hypercomplex',mask:'mask'}[fam];
   if(!kind||typeof relHitPat!=='function'||relHitPat(fam,item.nm)!==item.id)return;
-  var named=fam==='ncx'||fam==='nhy', identity=named?pgNamedHitDef(fam,item.nm):codeOfEntry({kind:fam,nm:item.nm});
-  if(!identity||(!named&&!identity.ok))return;
+  var named=fam==='ncx'||fam==='nhy', mask=fam==='mask';
+  if(mask&&x.mode!=='control')return;
+  var identity=mask?pgMaskHitDef(item.nm):named?pgNamedHitDef(fam,item.nm):codeOfEntry({kind:fam,nm:item.nm});
+  if(!identity||(!named&&!mask&&!identity.ok))return;
   var mark='entity:'+kind+':'+identity.code;
   if(!pgMarkDef(mark))return;
   confirmed[key]={id:'relhit:'+x.ev,type:'entity.hit.confirmed',at:x.at,day:pracDay(x.at),
@@ -35548,7 +35598,7 @@ function progressIntroReady(p,flags){
  flags=flags||{};if(!p||flags.care||flags.sample)return [];
  var have={};(((p&&p.progress&&p.progress.seen)||[])).forEach(function(x){have[x.k]=1;});
  var res=[];
- [['i.saboteur','saboteur'],['i.complex','complex'],['i.hyper','hyper'],['i.super','supercomplex']]
+ [['i.saboteur','saboteur'],['i.complex','complex'],['i.hyper','hyper'],['i.super','supercomplex'],['i.mask','mask']]
   .forEach(function(x){if(!have[x[0]]&&flags.allowed&&flags.allowed[x[1]]
     &&flags.present&&flags.present[x[1]])res.push(x[0]);});
  if(!have['i.graph']&&flags.graphReady===true)res.push('i.graph');
@@ -35620,7 +35670,8 @@ if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
  progressApply:progressApply,progressValidate:progressValidate,
  progressRead:progressRead,progressWhy:progressWhy,progressCreditPage:progressCreditPage,progressIntroReady:progressIntroReady,
  progressShowIntro:progressShowIntro,progressExample:progressExample,
- pgEntityCatalogue:pgEntityCatalogue,pgEntityCandidate:pgEntityCandidate,pgFetterEvents:pgFetterEvents,pgHitEvents:pgHitEvents,pgNamedStructureCoverage:pgNamedStructureCoverage,pgNamedStructureCandidates:pgNamedStructureCandidates,pgNamedHitDef:pgNamedHitDef,pgNamedReleaseCandidates:pgNamedReleaseCandidates});
+ pgEntityCatalogue:pgEntityCatalogue,pgEntityCandidate:pgEntityCandidate,pgFetterEvents:pgFetterEvents,pgHitEvents:pgHitEvents,pgNamedStructureCoverage:pgNamedStructureCoverage,pgNamedStructureCandidates:pgNamedStructureCandidates,pgNamedHitDef:pgNamedHitDef,pgNamedReleaseCandidates:pgNamedReleaseCandidates,
+ pgMaskCatalogue:pgMaskCatalogue,pgMaskHitDef:pgMaskHitDef,pgMaskReleaseCandidates:pgMaskReleaseCandidates,pgSuperCatalogue:pgSuperCatalogue});
 /* ============================================================
    THE CHARACTER FIELD. What the Character page reads off the engine, and
    the arithmetic that turns it into a shape, kept here so it can be tested
