@@ -1,5 +1,6 @@
 {
   "about": [
+    "Raised 29 November with Source AI's SK1, SK2, SK12 and SK13 (TASKS.md), each read off this branch's own green run: engine 8356 to 8357 after rebasing onto main at eeb411c6 (main reads 8356; SK1's boundary check for a correction carrying its own words split into a refusal of words on any other answer and a check that a correction's words load exactly as written), srcchat 135 to 143 (143 passed, 0 failed: eight more than the old floor, six of them the new SK13 and SK2 block, the first reply says the weight registered once and an unclear feeling is asked about once, and the rest the SK1 checks that Commit keeps a correction's words and that both privacy places say so). source-alpha-flow stays at 63, read off its run at 63 passed, 0 failed, after its two draft verdict expectations took the correction's words. tests/evidence.js is not tracked here (its own round SK note) and read 239 passed, 0 failed.",
     "Raised 29 November: engine 8257 to 8356, read off tests/engine.js on branch canon-registry-port-29nov (8356 passed, 0 failed, 0 expected red; main at 7cb6b29f reads 8257). The 99 new checks: tests/canonregistry.js, the canon records gate run from the engine gate (CN1 to CN6, its broken builds each failing it), and three in tests/trace.js TG1 holding the new reference block and its rules to the design document. Held against a known bad case first: the gate throws on main's engine.js, which has no canon records, and each of its nine broken builds fails at least one check.",
     "Raised 29 November with the Release module's last two items (the Surprise card and address 8 named Entitlement (Root) with the Anger fetter), each read off this branch's own green run: engine 8126 to 8257 (main at 13d9e575 reads 8239; the 18 new checks hold address 8's name, fetter and printed Anger card, the tenth axes card toward Readiness, its ai mark on Panic, Oversensitivity and Betrayal through addrLine and relLine, and every child fetter having a card), insightrail 53 to 54 (its nerve spread check had leaned on the Entitlement crown reading 0 at the dead address 8; it now holds two states on the heaviest record and adds one check that the crown is lit, main reads 53 passed, 0 failed, and this branch 52 passed, 1 failed before the test was turned), pct 1870 to 1970, read off this branch's run, 1970 passed, 0 failed, which tools/floors.js refused as 100 above its floor. records-coverage.json moved in the same change, see its own note.",
     "Raised 28 November: plan-selfgrant 9 to 27, read off the real run on the rebased PR #232 commit. The eighteen new checks are the branch's authenticated plan read hardening: twelve drive the real authPlanRead and authCheck from ui/auth.js against a held fake Worker reply (a same session reply that must land, a signed out read that must not ask, and ten stale replies: sign out, account switch and record switch mid read, out of order replies, an unread newest reply, and boot against explicit reads on one shared order), and six drive the real import seam, recordPlanTail, recordImportWire and recordLinkBoot in ui/panels.js. Checked against the known bad case first: with main's own ui/auth.js put back, the same file reads 17 passed and 10 failed, every one of the ten a stale reply that was applied.",
@@ -134,7 +135,7 @@
     "anatomy": 1
   },
   "floors": {
-    "engine": 8356,
+    "engine": 8357,
     "funnel-package": 44,
     "boot": 29,
     "collide": 1009,
@@ -149,7 +150,7 @@
     "journey2": 140,
     "onboarding2": 244,
     "sniffpage": 74,
-    "srcchat": 135,
+    "srcchat": 143,
     "source-alpha-flow": 63,
     "practitioner": 60,
     "release-screen": 153,
