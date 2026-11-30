@@ -134,23 +134,38 @@ const read=p=>p.evaluate(()=>{const a=document.querySelector('[role=alert]');
    person pressed, which is the only time that says what was on screen. It is
    registered after the page's own, so it sees a press the boot stopped. */
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-/* page side: when the sheet's own fade is due, null until the overture is on
-   the clock. Read off the fade's own start while it has one; while the
-   instrument starts the fix holds the fade paused, and a paused animation
-   has no start time, so then the overture's own zero is read off the
-   sheet's opening beat, bootIn on .boot::before, which starts on the same
-   frame and is never held. Section 4 checks the two agree. */
+/* The native fade's own start, not the pseudo-element's opening beat.
+   Chromium can materialize bootIn on a later frame (run 46356795290:
+   bootOut 186ms, bootIn 220ms). Record the real start immediately before
+   the page pauses that exact animation. This is test-only instrumentation:
+   invoke the native pause unchanged; never set a clock or synthesize a
+   timestamp. The held-start receipt is required before boot is ready.
+   Once ready, wait for the resumed animation's own nonpending start. */
+const TRACE_FADE_PAUSE=()=>{
+ const starts=new WeakMap(), nativePause=Animation.prototype.pause;
+ Object.defineProperty(window,'__bootFadePauseStarts',{value:starts});
+ Animation.prototype.pause=function(...args){
+  const s=this.startTime, target=this.effect&&this.effect.target;
+  const result=Reflect.apply(nativePause,this,args);
+  if(this.animationName==='bootOut'&&target&&target.id==='boot'&&
+     Number.isFinite(s)&&!starts.has(this))starts.set(this,s);
+  return result;
+ };
+};
 const FADE=()=>{const e=document.getElementById('boot'); if(!e)return null;
- const all=e.getAnimations({subtree:true});
- const a=all.find(x=>x.animationName==='bootOut'), b=all.find(x=>x.animationName==='bootIn');
- const s=a&&a.startTime!=null?a.startTime:b&&b.startTime!=null?b.startTime:null;
- if(!a||s==null)return null;
+ const a=e.getAnimations().find(x=>x.animationName==='bootOut');
+ if(!a)return null;
+ const held=window.__bootFadePauseStarts&&window.__bootFadePauseStarts.get(a);
+ const booted=document.documentElement.getAttribute('data-boot')==='ok';
+ const own=!a.pending&&Number.isFinite(a.startTime);
+ const s=booted?(own?a.startTime:null):(Number.isFinite(held)?held:null);
+ if(s==null)return null;
  const t=a.effect.getComputedTiming();
- return {begin:s+t.delay,end:s+t.endTime,own:a.startTime!=null,beat:b&&b.startTime!=null?b.startTime:null,
-  fade:a.startTime};};
+ return {begin:s+t.delay,end:s+t.endTime,own,held:Number.isFinite(held)?held:null,fade:a.startTime};};
 async function pressPage(b,pg,o){o=o||{};
  const ctx=await b.newContext({viewport:{width:o.w||1600,height:o.h||1000},hasTouch:!!o.touch,isMobile:!!o.touch});
  const p=await ctx.newPage();
+ await p.addInitScript(TRACE_FADE_PAUSE);
  await p.goto(BASE+pg,{waitUntil:'commit'});
  return {ctx,p};}
 /* the sheet up with its fade on the clock, the target found, the recorder in
@@ -449,16 +464,16 @@ let BASE='';
        landed on Log in with nothing typed would leave its own line in
        #loginmsg (see msgLanded above), so an empty #loginmsg is also proof
        the press never reached the card. */
-    await block('raw, the overture',async()=>{const {ctx,p}=await pressPage(b,'/raw.html');
+    await block('raw, the overture',async()=>{const {ctx,p}=await pressPage(b,'/raw-held.html');
      try{await booted(p);
       const a=await arm(p,'#loginb-go');
       if(!a.fade){ok(false,'raw, the overture: the start up finished after the sheet had already gone, so nothing can be pressed inside it');return;}
-      /* THE TOOL FIRST. While the instrument starts, the fade's own start
-         time is held back, and FADE reads the overture's zero off the
-         opening beat instead. That is only true if the two start on one
-         frame, so it is checked here, once the fade is back on its clock. */
-      ok(a.fade.own&&a.fade.beat!=null&&Math.abs(a.fade.fade-a.fade.beat)<1,'the overture\'s own clock: the sheet\'s fade and its opening beat'
-       +' start on one frame, '+Math.round(a.fade.fade)+'ms and '+(a.fade.beat==null?'none':Math.round(a.fade.beat)+'ms'));
+      /* THE TOOL FIRST. Force a short held arrival, then require a real
+         pre-pause receipt and the same native start after early resume.
+         A later pseudo-element clock must not determine any press time.
+         A missing receipt or a wrongly restored clock still fails. */
+      ok(a.fade.own&&a.fade.held!=null&&Math.abs(a.fade.fade-a.fade.held)<1,'the overture\'s own clock: the sheet\'s fade restores its native pre-pause start'
+       +', '+Math.round(a.fade.fade)+'ms and '+(a.fade.held==null?'none':Math.round(a.fade.held)+'ms'));
       if(a.now+300>a.fade.begin-1000){ok(false,'raw, the overture: the start up finished too late to press inside the overture');}
       else{await pressAt(p,a,a.now+300,false); await sleep(700);
        const r=await p.evaluate(()=>({press:window.__press,gone:!document.getElementById('boot'),
