@@ -599,6 +599,21 @@ function prIndex(P){
   if(!e.latest||x.version>e.latest.version)e.latest=x;
   if(x.status==='accepted'&&(!e.accepted||x.version>e.accepted.version))e.accepted=x;});
  return ix;}
+/* Resolve the historical event version, not the current protocol. A
+   missing objective is unknown, not permission to invent a goal. */
+function prEventGoal(pe,ix){
+ var versions=ix.protocols[pe.protocol_id], protocol=versions&&versions.v[pe.protocol_version];
+ var objective=protocol&&ix.behavior_objectives[protocol.objective_id];
+ return objective?objective.goal_id:null;}
+function prEvidenceEventMismatch(e,pe,ix){
+ if(e.protocol_id&&e.protocol_id!==pe.protocol_id)return 'evidence protocol does not match the practice event';
+ if(e.ritual_id&&e.ritual_id!==pe.ritual_id)return 'evidence ritual does not match the practice event';
+ var goal=prEventGoal(pe,ix);
+ if(e.goal_id&&goal&&e.goal_id!==goal)return 'evidence goal does not match the practice event goal';
+ return null;}
+function prOutcomeGoalMismatch(o,ix){
+ var other=(o.evidence_ids||[]).some(function(id){var e=ix.evidence[id];return !!(e&&e.goal_id&&e.goal_id!==o.goal_id);});
+ return other?'outcome cites evidence for a different goal':null;}
 /* AN OUTCOME THAT CLAIMS A CHANGE NAMES THE EVIDENCE OF IT. Rule 4 and rule
    5, and section 13: the evidence has to be of effect, not of affect, not a
    record that the practice ran, and not evidence against. Unclear is the one
@@ -998,6 +1013,8 @@ var PR_ACT={
   if(a.practice_event_id){
    var pe=prFind(P,'practice_events',a.practice_event_id);
    if(!pe){errs.push('no practice event is '+a.practice_event_id); return null;}
+   var mismatch=prEvidenceEventMismatch(x,pe,prIndex(P));
+   if(mismatch){errs.push(mismatch);return null;}
    pe.evidence_ids.push(x.id); pe.updated_at=t;}
   prEmit(ev,'EVIDENCE_RECORDED',{type:'evidence',id:x.id,version:null},src,t);
   return x.id;},
@@ -1006,11 +1023,20 @@ var PR_ACT={
   var x=prNew('outcomes',{goal_id:a.goal_id, timestamp:a.timestamp||t, metric:a.metric,
    before:a.before, current:a.current, target:a.target, status:a.status,
    evidence_ids:a.evidence_ids||[], notes:a.notes},src,t,a);
+  /* Reject new explicit cross-goal links without rewriting older records. */
+  var ix=prIndex(P), mismatch=prOutcomeGoalMismatch(x,ix);
+  if(mismatch){errs.push(mismatch);return null;}
   P.outcomes.push(x);
   if(a.practice_event_id){
    var pe=prFind(P,'practice_events',a.practice_event_id);
    if(!pe){errs.push('no practice event is '+a.practice_event_id); return null;}
    if(pe.outcome_id){errs.push('practice event '+pe.id+' is already measured by outcome '+pe.outcome_id); return null;}
+   var goal=prEventGoal(pe,ix);
+   if(goal&&goal!==x.goal_id){errs.push('outcome goal does not match the practice event goal');return null;}
+   for(var j=0;j<x.evidence_ids.length;j++){
+    var item=ix.evidence[x.evidence_ids[j]];
+    if(item){var why=prEvidenceEventMismatch(item,pe,ix);if(why){errs.push(why);return null;}}
+   }
    pe.outcome_id=x.id; pe.updated_at=t;}
   prEmit(ev,'OUTCOME_RECORDED',{type:'outcome',id:x.id,version:null},src,t);
   return x.id;},
@@ -1149,7 +1175,7 @@ function practiceEffectAffect(P,f){
 function practiceOutcomeRead(P,peId){
  var ix=prIndex(P), x=ix.practice_events[peId]; if(!x)return null;
  var eff=x.evidence_ids.filter(function(id){var e=ix.evidence[id];
-  return e&&e.dimension==='effect'&&e.metric!==PR_COMPLETION;});
+  return e&&e.dimension==='effect'&&e.metric!==PR_COMPLETION&&!prEvidenceEventMismatch(e,x,ix);});
  if(!eff.length)return {status:'unclear', evidence:[],
   because:x.status==='completed'?'it was completed and nothing records what changed':'nothing records what changed'};
  return {status:null, evidence:eff, because:'there is evidence of effect, and whether it improved is read by the person'};}

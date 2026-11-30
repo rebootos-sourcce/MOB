@@ -545,6 +545,33 @@ SUITES.evidence=function(E,ok){
  ok(ti.length===1&&ti[0].edge==='contradicts'&&ti[0].to.id===A,'negative evidence contradicts its pattern in the intents');
 };
 
+SUITES.attribution=function(E,ok){
+ const d=door(E,ok);
+ d.go('goal_create',{id:'g1',title:'Goal one'});
+ d.go('goal_create',{id:'g2',title:'Goal two'});
+ d.go('behavior_define',{id:'b1',goal_id:'g1',behavior:'Speak'});
+ d.go('protocol_add',{id:'p1',class:'body',objective_id:'b1',steps:[{type:'behavior',instruction:'Walk'}]});
+ d.go('ritual_create',{id:'r1',protocol_id:'p1',title:'First'});
+ d.go('protocol_add',{id:'p2',class:'body',steps:[{type:'behavior',instruction:'Walk'}]});
+ d.go('ritual_create',{id:'r2',protocol_id:'p2',title:'Second'});
+ d.go('event_schedule',{id:'pe1',ritual_id:'r1',scheduled_at:T0});
+ const e={source:'user',type:'behavioral',dimension:'effect',metric:'walks',before:1,after:2};
+ d.go('evidence_record',Object.assign({},e,{id:'e1',goal_id:'g1',practice_event_id:'pe1'}));
+ d.go('evidence_record',Object.assign({},e,{id:'e2',goal_id:'g2'}));
+ d.go('evidence_record',Object.assign({},e,{id:'e3',protocol_id:'p2',ritual_id:'r2'}));
+ const o={id:'o1',goal_id:'g1',metric:'walks',status:'improved',evidence_ids:['e1']};
+ const prior=J(d.P);
+ d.go('outcome_record',Object.assign({},o,{goal_id:'g2'}),T0,false);
+ d.go('outcome_record',Object.assign({},o,{evidence_ids:['e1','e2']}),T0,false);
+ d.go('outcome_record',Object.assign({},o,{goal_id:'g2',evidence_ids:['e2'],practice_event_id:'pe1'}),T0,false);
+ d.go('outcome_record',Object.assign({},o,{evidence_ids:['e3'],practice_event_id:'pe1'}),T0,false);
+ ['protocol_id','ritual_id','goal_id'].forEach((k,i)=>d.go('evidence_record',Object.assign({},e,{id:'bad',practice_event_id:'pe1',[k]:['p2','r2','g2'][i]}),T0,false));
+ ok(J(d.P)===prior,'refused attributions leave record and log unchanged');
+ const legacy=clone(d.P); legacy.practice_events[0].evidence_ids=['e3'];
+ ok(E.practiceOutcomeRead(legacy,'pe1').status==='unclear','legacy mismatched evidence is not a measured event outcome');
+ d.go('outcome_record',Object.assign({},o,{practice_event_id:'pe1'}));
+};
+
 SUITES.provenance=function(E,ok){
  const W=world(E,()=>{}).P;
  const bad=(mut,frag,what)=>{const Q=clone(W); mut(Q); const errs=[]; E.practiceValidate(errs,Q,'practice');
@@ -709,6 +736,7 @@ SUITES.trace=function(E,ok){
    first, so a mutation that silently did not apply cannot pass as a bite.
    ============================================================ */
 const MUTANTS=[
+ {suite:'attribution', what:'explicit cross-goal evidence accepted', from:'if(mismatch){errs.push(mismatch);return null;}\n  P.outcomes.push(x);', to:'P.outcomes.push(x);'},
  {suite:'state', what:'a missed practice can be rewritten as completed',
   from:"partial:[], completed:[], skipped:[], missed:[]};", to:"partial:[], completed:[], skipped:[], missed:['completed']};"},
  {suite:'state', what:'a miss written while the day can still be marked',
