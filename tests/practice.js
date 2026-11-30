@@ -662,6 +662,32 @@ SUITES.longitudinal=function(E,ok){
  ok(sw.causation==='NOT_ASSESSED'&&sw.integration==='NOT_ASSESSED','recorded signals do not certify causation or integration');
  ok(J(signals)===signalSnap,'signal classification is read only');
  ok(E.practiceLongitudinalRead(d.P,'g1',at(30)).windows[0].failureSignals.length===0,'no classification without recorded signal');
+ /* Reported direction is explicit; a numeric delta is not a verdict. */
+ const change=clone(d.P), te=change.evidence[0], to=change.outcomes[0];
+ change.evidence=[]; change.outcomes=[];
+ const add=(id,pattern_id,type,status,extra,oe)=>{
+  change.evidence.push(Object.assign({},te,{id,pattern_id,type,dimension:'effect',metric:id,unit:null,timestamp:at(65),src:'known'},extra||{}));
+  change.outcomes.push(Object.assign({},to,{id:'o-'+id,metric:id,status,evidence_ids:[id],timestamp:at(66),src:'known'},oe||{}));
+ };
+ add('i','addr:1','internal','improved'); add('b','addr:1','behavioral','unchanged'); add('o','addr:1','outcome','unchanged');
+ add('b2','addr:2','behavioral','improved'); add('i2','addr:2','internal','unchanged');
+ add('i3','addr:3','internal','improved');
+ add('b3','addr:3','behavioral','improved',{src:'inferred'});
+ add('b4','addr:3','behavioral','improved',{}, {metric:'other'});
+ add('b5','addr:3','behavioral','improved',{dimension:'affect'});
+ const csnap=J(change), cw=E.practiceLongitudinalRead(change,'g1',at(90)).windows[0];
+ const cls=(id,w)=>w.changeSignals.find(x=>x.patternId===id);
+ ok(cls('addr:1',cw).classification==='INTERNAL_CHANGE_ONLY','explicit internal improvement and unchanged behavior and outcome');
+ ok(cls('addr:2',cw).classification==='BEHAVIORAL_CHANGE','behavioral change without claiming somatic resolution');
+ ok(!cls('addr:3',cw),'missing, inferred, mismatched and affect-only evidence cannot create a verdict');
+ ok(J(cls('addr:1',cw).evidenceRefs)===J(['i','b','o']),'classification names all supporting records');
+ const conflict=clone(change); conflict.outcomes.push(Object.assign({},conflict.outcomes.find(o=>o.id==='o-b2'),{id:'conflict',status:'unchanged'}));
+ ok(!cls('addr:2',E.practiceLongitudinalRead(conflict,'g1',at(90)).windows[0]),'conflicting reported direction blocks classification');
+ const mixed=clone(change); mixed.outcomes.find(o=>o.id==='o-b2').evidence_ids.push('i2');
+ ok(!cls('addr:2',E.practiceLongitudinalRead(mixed,'g1',at(90)).windows[0]),'mixed measurement verdict is not attributed to a single dimension');
+ ok(cw.integration==='NOT_ASSESSED'&&cw.causation==='NOT_ASSESSED','direction does not certify integration or causation');
+ ok(J(change)===csnap,'classification preserves original records');
+ ok(cw.changeSignals.length===2,'only evidence-backed pattern classifications');
 };
 
 SUITES.provenance=function(E,ok){
