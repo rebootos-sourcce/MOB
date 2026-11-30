@@ -1255,7 +1255,7 @@ function practiceLongitudinalRead(P,goalId,asOf){
    else other.push(row);
    if(typeof e.context==='string'&&e.context.trim())contexts[e.context]=true;
   });
-  var outcomes=[], excludedOutcomeRefs=[], changeByPattern=Object.create(null);
+  var outcomes=[], excludedOutcomeRefs=[], changeByPattern=Object.create(null), contextByPattern=Object.create(null);
   var confirmed=function(x){return x&&(x.src==='known'||x.src==='observed'||x.src==='user_confirmed'&&x.approved_by&&x.approved_by.user===true)&&!(x.generated_by&&x.generated_by.system&&!(x.approved_by&&x.approved_by.user===true));};
   P.outcomes.forEach(function(o){
    if(o.goal_id!==goalId||!inWindow(o.timestamp))return;
@@ -1267,6 +1267,19 @@ function practiceLongitudinalRead(P,goalId,asOf){
       Only an explicit, homogeneous, in-window measurement can carry it. */
    var first=ix.evidence[usable[0]];
    if(!usable.every(function(id){var e=ix.evidence[id];return confirmed(e)&&inWindow(e.timestamp)&&practicePatternOk(e.pattern_id)&&e.pattern_id===first.pattern_id&&e.type===first.type&&e.metric&&e.metric===o.metric&&e.unit===first.unit&&Object.prototype.hasOwnProperty.call(dimensions,e.type);}))return;
+   /* A direction report cannot be distributed across distinct contexts.
+      Retain context labels only inside this local read. */
+   if(first.type==='internal'||first.type==='behavioral'){
+    var cp=contextByPattern[first.pattern_id]||(contextByPattern[first.pattern_id]={internal:Object.create(null),behavioral:Object.create(null)});
+    var key=JSON.stringify([first.metric,first.unit]);
+    var series=cp[first.type][key]||(cp[first.type][key]={contexts:Object.create(null),ambiguous:false});
+    var label=first.context;
+    if(typeof label!=='string'||!label.trim()||!usable.every(function(id){return ix.evidence[id].context===label;}))series.ambiguous=true;
+    else {
+     var ctx=series.contexts[label]||(series.contexts[label]=[]);
+     usable.forEach(function(id){ctx.push({status:o.status,outcomeRef:o.id,evidenceRef:id});});
+    }
+   }
    usable.forEach(function(id){var e=ix.evidence[id];
     var group=changeByPattern[e.pattern_id]||(changeByPattern[e.pattern_id]={internal:[],behavioral:[],contextual:[],outcome:[]});
     group[e.type].push({status:o.status,outcomeRef:o.id,evidenceRef:id});
@@ -1284,12 +1297,33 @@ function practiceLongitudinalRead(P,goalId,asOf){
    if(classification)changeSignals.push({classification:classification,patternId:id,scope:'recorded_reported_direction',
     outcomeRefs:refs.map(function(x){return x.outcomeRef;}),evidenceRefs:refs.map(function(x){return x.evidenceRef;})});
   });
+  var contextSignals=[];
+  Object.keys(contextByPattern).sort().forEach(function(id){
+   var cp=contextByPattern[id], ik=Object.keys(cp.internal), bk=Object.keys(cp.behavioral);
+   /* No arbitrary metric selection or cross-unit comparison. */
+   if(ik.length!==1||bk.length!==1)return;
+   var a=cp.internal[ik[0]], b=cp.behavioral[bk[0]], labels=Object.keys(a.contexts);
+   if(a.ambiguous||b.ambiguous||labels.length<2||labels.length!==Object.keys(b.contexts).length||!labels.every(function(k){return Object.prototype.hasOwnProperty.call(b.contexts,k);}))return;
+   var improved=0, limited=0, refs=[];
+   var coherent=labels.every(function(k){
+    var x=a.contexts[k], y=b.contexts[k];
+    var all=function(z,status){return z.length>0&&z.every(function(r){return r.status===status;});};
+    if(all(x,'improved')&&all(y,'improved'))improved++;
+    else if((all(x,'unchanged')||all(x,'worsened'))&&(all(y,'unchanged')||all(y,'worsened')))limited++;
+    else return false;
+    x.forEach(function(r){refs.push(r);});y.forEach(function(r){refs.push(r);});return true;
+   });
+   if(!coherent||!improved)return;
+   var classification=improved===labels.length?'CONTEXTUAL_TRANSFER':improved===1&&limited===labels.length-1?'CONTEXT_SPECIFIC':null;
+   if(classification)contextSignals.push({classification:classification,patternId:id,scope:'recorded_internal_and_behavioral_contexts',
+    comparedContexts:labels.length,improvedContexts:improved,outcomeRefs:refs.map(function(r){return r.outcomeRef;}),evidenceRefs:refs.map(function(r){return r.evidenceRef;})});
+  });
   return {days:days,fromExclusive:new Date(start).toISOString(),through:new Date(end).toISOString(),fidelity:fidelity,
    dimensions:dimensions,negativeEvidence:negative,completionEvidenceRefs:completion,otherEvidence:other,
    distinctReportedContexts:Object.keys(contexts).length,reportedOutcomes:outcomes,excludedOutcomeRefs:excludedOutcomeRefs,
    patternEvidence:Object.keys(patterns).sort().map(function(id){return {patternId:id,evidenceRefs:patterns[id]};}),
    unassignedPatternEvidenceRefs:unassignedPatternEvidenceRefs,
-   verificationEvidenceRefs:verificationRefs,changeSignals:changeSignals,
+   verificationEvidenceRefs:verificationRefs,changeSignals:changeSignals,contextSignals:contextSignals,
    /* These are recorded signals, not a verdict about overall change. */
    failureSignals:[{classification:'LOW_INTERVENTION_FIDELITY',scope:'recorded_missed_event',eventRefs:missedRefs},
     {classification:'NEGATIVE_EVIDENCE',scope:'recorded_negative_evidence',evidenceRefs:negative.map(function(e){return e.id;})}]

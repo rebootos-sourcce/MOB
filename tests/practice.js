@@ -688,6 +688,32 @@ SUITES.longitudinal=function(E,ok){
  ok(cw.integration==='NOT_ASSESSED'&&cw.causation==='NOT_ASSESSED','direction does not certify integration or causation');
  ok(J(change)===csnap,'classification preserves original records');
  ok(cw.changeSignals.length===2,'only evidence-backed pattern classifications');
+ /* Explicit and comparable context measurements, not context counts. */
+ const contexts=clone(d.P); contexts.evidence=[]; contexts.outcomes=[];
+ const ctxAdd=(id,pattern_id,type,context,status)=>{
+  const metric=type==='internal'?'charge':'speaking';
+  contexts.evidence.push(Object.assign({},te,{id,pattern_id,type,context,metric,unit:type==='internal'?'scale':'count',dimension:'effect',timestamp:at(65),src:'known'}));
+  contexts.outcomes.push(Object.assign({},to,{id:'o-'+id,metric,status,evidence_ids:[id],timestamp:at(66),src:'known'}));
+ };
+ ['addr:1','addr:2'].forEach((pattern,j)=>['private-A','private-B'].forEach((label,i)=>['internal','behavioral'].forEach(type=>ctxAdd('ctx'+j+type+i,pattern,type,label,j===0&&i===1?'unchanged':'improved'))));
+ const contextSnap=J(contexts), contextRead=q=>E.practiceLongitudinalRead(q,'g1',at(90)).windows[0], cv=contextRead(contexts);
+ const contextSignal=(w,id)=>w.contextSignals.find(s=>s.patternId===id);
+ const cs=contextSignal(cv,'addr:1'), ct=contextSignal(cv,'addr:2');
+ ok(cs&&cs.classification==='CONTEXT_SPECIFIC'&&cs.improvedContexts===1&&cs.comparedContexts===2,'one improved and one explicitly limited comparable context');
+ ok(ct&&ct.classification==='CONTEXTUAL_TRANSFER'&&ct.improvedContexts===2&&ct.comparedContexts===2,'both dimensions improve across comparable recorded contexts');
+ const altered=(mut)=>{const q=clone(contexts);mut(q);return contextRead(q);};
+ const evCtx=q=>q.evidence.find(e=>e.id==='ctx1behavioral1'), outCtx=q=>q.outcomes.find(o=>o.id==='o-ctx1behavioral1');
+ ok(!contextSignal(altered(q=>{evCtx(q).context=null;}),'addr:2'),'missing context does not establish transfer');
+ ok(!contextSignal(altered(q=>{evCtx(q).unit='other';}),'addr:2'),'incompatible units do not establish transfer');
+ ok(!contextSignal(altered(q=>q.outcomes.push(Object.assign({},outCtx(q),{id:'ctx-conflict',status:'unchanged'}))),'addr:2'),'contradictory context verdict does not establish transfer');
+ ok(!contextSignal(altered(q=>outCtx(q).evidence_ids.push('ctx1behavioral0')),'addr:2'),'mixed context citations cannot distribute direction');
+ ok(!contextSignal(altered(q=>{evCtx(q).src='inferred';}),'addr:2'),'inferred evidence does not establish transfer');
+ ok(!contextSignal(altered(q=>{evCtx(q).timestamp=at(91); }),'addr:2'),'future evidence does not establish transfer');
+ ok(!J(cv.contextSignals).includes('private-'),'no raw context labels in derived signals');
+ ok(cv.contextSignals.every(s=>s.evidenceRefs.length===4),'each context verdict carries its four evidence references');
+ ok(cv.integration==='NOT_ASSESSED'&&cv.causation==='NOT_ASSESSED'&&cv.contextTransfer==='NOT_ASSESSED','scoped signal is not whole-goal integration or transfer');
+ ok(J(contexts)===contextSnap,'context projection does not modify records');
+ ok(cv.contextSignals.length===2,'only explicitly supported context signals');
 };
 
 SUITES.provenance=function(E,ok){
