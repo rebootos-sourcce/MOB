@@ -1187,9 +1187,11 @@ function relHits(r){
    card reopened shows what the record holds and never what the card last
    thought. */
 var RELHIT_SAY={hold:'Hold', hit:'Hit', reject:'Not a hit'};
+function relHitVisible(pat){return typeof pat==='string'&&progressHostCanSee(pat.split(':')[0]);}
 function relHitLive(){
- if(!RUN.saved||!RUN.id||!CURP||typeof relHitSession!=='function')return null;
- return relHitSession(CURP,RUN.id);}
+ if(!RUN.saved||!RUN.id||!CURP||typeof relHitSession!=='function'||progressHostCare())return null;
+ var s=relHitSession(CURP,RUN.id);if(!s)return null;
+ return Object.assign({},s,{items:s.items.filter(function(x){return relHitVisible(x.id);})});}
 function relHitSeg(id,nm,state){
  return '<span class="seg" role="group" aria-label="'+esc(nm)+', did it land">'
   +['hit','hold','reject'].map(function(c){
@@ -1197,7 +1199,8 @@ function relHitSeg(id,nm,state){
     +(RELHIT_CMDS[c]===state)+'">'+RELHIT_SAY[c]+'</button>';}).join('')+'</span>';}
 /* the record's count, the one relHitCount reads off the log, never this card's */
 function relHitSay(){
- var c=(CURP&&typeof relHitCount==='function')?relHitCount(CURP):{hits:0,patterns:0};
+ var raw=(CURP&&typeof relHitCount==='function')?relHitCount(CURP):{by:{}}, c={hits:0,patterns:0};
+ Object.keys(raw.by||{}).forEach(function(k){if(relHitVisible(k)){c.hits+=raw.by[k];c.patterns++;}});
  if(!c.hits)return 'No hits marked on your record yet.';
  return c.hits+(c.hits===1?' hit':' hits')+' marked on your record, on '
   +c.patterns+(c.patterns===1?' pattern.':' patterns.');}
@@ -1389,7 +1392,7 @@ function relHitEv(){
 function relHitPress(pat,cmd,ev){
  if(typeof relHitDecide!=='function')return false;
  var r=relHitLand(function(){
-  return relHitDecide(CURP,{ev:ev||relHitEv(),sid:RUN.id,pat:pat,cmd:cmd,mode:'control',raw:cmd,conf:null});});
+  return relHitDecide(CURP,{ev:ev||relHitEv(),sid:RUN.id,pat:pat,cmd:cmd,mode:'control',raw:cmd,conf:null});},pat);
  if(!r.ok&&!r.unsaved&&r.why&&typeof status==='function')status('That mark was not kept. '+r.why,'fail');
  return !!r.ok;}
 /* SAVED OR PUT BACK, ONE PATH FOR A PRESS AND A SPOKEN MARK. This body was
@@ -1400,8 +1403,8 @@ function relHitPress(pat,cmd,ev){
    and the next unrelated save persists it. decide is the engine call, run
    against CURP; the answer is the engine's own, plus unsaved when the store
    refused it and the record was put back. */
-function relHitLand(decide){
- if(!CURP||!RUN.saved||!RUN.id)return {ok:false};
+function relHitLand(decide,pat){
+ if(!CURP||!RUN.saved||!RUN.id||!relHitVisible(pat))return {ok:false,why:'This pattern is not available now.'};
  var before=null;
  try{before=CURP.relhit?JSON.stringify(CURP.relhit):null;}catch(e){before=null;}
  var r=decide();
@@ -1467,7 +1470,7 @@ var REL_HV={on:false, seq:0, rec:null, pat:'', t:0, say:''};
 var REL_HV_WAIT=20000;
 var REL_HV_MIC='<rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/>';
 function relHvCan(){
- return typeof stkSayCanHear==='function'&&stkSayCanHear()&&typeof relHitVoice==='function'
+ return !progressHostCare()&&typeof stkSayCanHear==='function'&&stkSayCanHear()&&typeof relHitVoice==='function'
   &&!(typeof showOnly==='function'&&showOnly());}
 /* the first row on the card the person has not judged, or null */
 function relHvNext(){
@@ -1540,8 +1543,9 @@ function relHvToggle(){
    moves to the next unjudged row, or closes when none is left. */
 function relHvHeard(text,conf){
  var pat=REL_HV.pat; if(!pat)return;
+ if(!relHitVisible(pat)){relHvStop();return;}
  var r=relHitLand(function(){
-  return relHitVoice(CURP,{ev:relHitEv(),sid:RUN.id,pat:pat,heard:text,conf:conf});});
+  return relHitVoice(CURP,{ev:relHitEv(),sid:RUN.id,pat:pat,heard:text,conf:conf});},pat);
  if(r.unsaved){relHvStop('This browser would not save. Your mark is not on your record.'); return;}
  if(!r.ok){REL_HV.say=r.say||('That mark was not kept. '+(r.why||'')); relHvPaint(); return;}
  var x=relHvNext();

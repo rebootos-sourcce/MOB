@@ -7,7 +7,7 @@ function progressHostCare(){
 }
 function progressHostCanSee(k){
  try{
-  if(progressHostCare()||!CURP||showOnly(CURP))return false;
+  if(progressHostCare()||!CURP||showOnly(CURP)||(typeof S!=='undefined'&&S.who>0))return false;
   return typeof lockSees==='function'&&lockSees(k);
  }catch(e){return false;}
 }
@@ -57,7 +57,7 @@ function progressHostIntroHtml(now){
 }
 function progressHostAck(k,recordId,now){
  var p=typeof CURP!=='undefined'?CURP:null;
- if(!p||p.id!==recordId)return {ok:false,why:'record_changed'};
+ if(!p||p.id!==recordId||typeof PROFILES==='undefined'||PROFILES.indexOf(p)<0)return {ok:false,why:'record_changed'};
  var result=progressShowIntro(p,k,now,progressHostIntroFlags(p,now));
  if(!result.ok)return {ok:false,why:'not_available'};
  var prior=p.progress;p.progress=result.progress;

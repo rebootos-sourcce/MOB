@@ -51,6 +51,23 @@ function pgEntityCatalogue(){
    status:'eligible_confirmed_hit',qualifier:'entity.hit.confirmed',v:1,tier:'hy'});});
  return rows;
 }
+/* Named registry coverage is an audit, not a personal reading. D4 keeps
+   named structures distinct from runtime pairs. A supported composition can
+   be reviewed by the owning surface; missing parts never become invented. */
+function pgNamedStructureCoverage(){
+ if(typeof structPartsOf!=='function')return [];
+ return pgEntityCatalogue().filter(function(m){return /^X[0-9]+$/.test(m.code);}).map(function(m){
+  var p=structPartsOf(m.code);
+  return {code:m.code,family:m.family,provenance:m.provenance,
+   state:p&&p.ok?'composition_available':'composition_missing',
+   parts:p&&p.ok?p.parts.slice():[],award:'awaiting_explicit_surface_action'};
+ });
+}
+function pgNamedStructureCandidates(sabs){
+ if(typeof structsFiring!=='function')return [];
+ var r=structsFiring(sabs), known=pgNamedStructureCoverage();
+ return r.structures.map(function(x){return known.filter(function(k){return k.code===x.code;})[0];}).filter(Boolean);
+}
 function pgEntityCandidate(code){
  if(typeof codeKind!=='function'||typeof codeName!=='function')return null;
  var kind=codeKind(code), family=kind==='pair'?'complex':kind==='family-pair'?'supercomplex':kind==='cluster'?'saboteur':null;
@@ -74,7 +91,7 @@ function pgMarkDef(k){
 function pgFetterEvents(p,now){
  var out=[];
  ((p&&p.story&&p.story.entries)||[]).forEach(function(e){
-  if(!e||typeof e.t!=='string'||pgMs(e.t)===null||!pgSoon(e.t,now)||!e.ob||!Array.isArray(e.ob.yes))return;
+  if(!e||typeof e.t!=='string'||pgMs(e.t)===null||pgMs(e.t)>pgNow(now)||!pgSoon(e.t,now)||!e.ob||!Array.isArray(e.ob.yes))return;
   if(typeof storyDeclinedSeats!=='function'||typeof B2K==='undefined')return;
   var declined=storyDeclinedSeats(e.verdicts), no=Array.isArray(e.ob.no)?e.ob.no:[];
   e.ob.yes.forEach(function(id){
@@ -98,14 +115,14 @@ function pgHitEvents(p,now){
  if(errs.length)return [];
  var sessions=Object.create(null), confirmed=Object.create(null);
  bag.log.forEach(function(x){
-  if(pgMs(x.at)===null||!pgSoon(x.at,now))return;
-  if(x.kind==='execute'){sessions[x.sid]=x.pats;return;}
-  var items=sessions[x.sid], item=items&&items.filter(function(a){return a.id===x.pat;})[0];
-  if(!item)return;
+  if(pgMs(x.at)===null||pgMs(x.at)>pgNow(now)||!pgSoon(x.at,now))return;
+  if(x.kind==='execute'){sessions[x.sid]={at:x.at,pats:x.pats};return;}
+  var session=sessions[x.sid], item=session&&session.pats.filter(function(a){return a.id===x.pat;})[0];
+  if(!item||pgMs(x.at)<pgMs(session.at))return;
   var key=x.sid+'|'+x.pat;
   if(x.to!=='confirmed'||x.cmd!=='hit'){delete confirmed[key];return;}
   var fam=x.pat.split(':')[0], kind={sab:'saboteur',cx:'complex',hy:'hypercomplex',sup:'supercomplex'}[fam];
-  if(!kind)return;
+  if(!kind||typeof relHitPat!=='function'||relHitPat(fam,item.nm)!==item.id)return;
   var identity=codeOfEntry({kind:fam,nm:item.nm});
   if(!identity||!identity.ok)return;
   var mark='entity:'+kind+':'+identity.code;
@@ -368,4 +385,4 @@ if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
  progressApply:progressApply,progressValidate:progressValidate,
  progressRead:progressRead,progressWhy:progressWhy,progressIntroReady:progressIntroReady,
  progressShowIntro:progressShowIntro,progressExample:progressExample,
- pgEntityCatalogue:pgEntityCatalogue,pgEntityCandidate:pgEntityCandidate,pgFetterEvents:pgFetterEvents,pgHitEvents:pgHitEvents});
+ pgEntityCatalogue:pgEntityCatalogue,pgEntityCandidate:pgEntityCandidate,pgFetterEvents:pgFetterEvents,pgHitEvents:pgHitEvents,pgNamedStructureCoverage:pgNamedStructureCoverage,pgNamedStructureCandidates:pgNamedStructureCandidates});

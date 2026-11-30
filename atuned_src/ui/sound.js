@@ -695,7 +695,7 @@ function sfxMarkNew(){
  if(typeof CURP==='undefined'||!CURP||SFX_HEARD.id!==CURP.id){ sfxMarksTake(); return false; }
  var fresh=sfxMarksNow().filter(function(k){return !SFX_HEARD.keys[k];});
  fresh.forEach(function(k){SFX_HEARD.keys[k]=1;});
- return fresh.length>0;}
+ return fresh.some(function(k){var d=pgMarkDef(k);return d&&(!d.tier||progressHostCanSee(d.tier));});}
 /* THE PRESS LISTENER. Capture phase, so it runs before the press's own
    handler. It records that a press happened, and only when the switch is on
    does it do anything more: wakes the context inside the press, which is the
