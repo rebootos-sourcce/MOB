@@ -2697,6 +2697,25 @@ body.punch .rt-cell{box-shadow:none;background:var(--panel-2)}
 .lsec.open .lsec-hd i{transform:rotate(-135deg)}
 .lsec-bd{display:none;padding-bottom:16px}
 .lsec.open .lsec-bd{display:block}
+/* ONE ACCORDION INSIDE ANOTHER, 30 November: Psychospiritual (the Awareness
+   section, key soul) sits inside Root Energetics' body now (shell/body.html).
+   Every open rule above is a descendant match, so opening Root Energetics
+   opened the inner body, turned its header gold and its chevron up, and hid
+   its fold, all while the inner one was shut. These say a shut inner section
+   is shut, by its own class, and outrank the rules above on specificity
+   rather than on where they sit, because .lsec.open .aw-sum is far below.
+   The Summary's own open rules carry the column's id and still win there.
+   Spacing: the inner header stands one section gap under Celestial over a
+   hairline, the line every header on this rail stands on, and the outer
+   body gives up its own bottom padding so two open bodies do not stack 32
+   pixels where every other section ends on 16. */
+.lsec-bd>.lsec{margin-top:16px;border-top:1px solid var(--edge)}
+.lsec-bd:has(>.lsec:last-child){padding-bottom:0}
+.lsec-bd>.lsec:not(.open)>.lsec-bd{display:none}
+.lsec-bd>.lsec:not(.open)>.lsec-hd{color:var(--mid)}
+.lsec-bd>.lsec:not(.open)>.lsec-hd:hover{color:var(--ink)}
+.lsec-bd>.lsec:not(.open)>.lsec-hd i{transform:rotate(45deg)}
+.lsec-bd>.lsec:not(.open)>.aw-sum{display:flex}
 /* EVERY SECTION HEADER CARRIES ITS MARK. FV in TASKS.md, his words: "we're
    breaking a lot of our design rules on the left hand side ... everything
    should have meaning, everything should have an icon." The headers were the
@@ -2862,7 +2881,10 @@ body.tab-story:not(.st-full) .lfold{display:none}
    so Root Energetics stands under the control again and takes the width back.
    Hidden by its key and not by an attribute, because .lsec sets display. */
 .lsec[data-sec=overlap]{display:none}
-.lsec[data-sec=energetics] .lsec-hd{padding-right:52px}
+/* its own header only: since 30 November Psychospiritual is a section inside
+   this one, and a descendant match gave its header the control's 52px too,
+   with no control over it */
+.lsec[data-sec=energetics]>.lsec-hd{padding-right:52px}
 /* shut, the column is the control and nothing else. It keeps its panel, so
    the way back open is a thing on a surface rather than a button floating in
    the gutter, and the chevron turns to point the way the column will go. */
@@ -11775,9 +11797,14 @@ body.rail2 .rbar .rb-row,body.rail2 .rbar::before{pointer-events:none}
    circle carries real weight and a dim one is not his.
    ============================================================ */
 body:not(.tab-summary) #lcol .sum-only,body:not(.tab-summary) #lcol .sum-lvl{display:none}
-body.tab-summary #lcol .lsec[data-sec=matrix],
-body.tab-summary #lcol .lsec[data-sec=superego],
-body.tab-summary #lcol .lsec[data-sec=gates],
+/* Celestial names one of the two things Root Energetics holds since 30
+   November, his words, "a person will see their celestial and
+   psychospiritual nested in there", so off the Summary it stands as the
+   label over #spirit that Psychospiritual's header is over the grids */
+body:not(.tab-summary) #lcol .sum-lvl.re-lvl{display:block}
+/* Matrix, Superego and Action were taken off here by key until 30 November,
+   when they left the markup (shell/body.html); only the empty What is
+   running still is */
 body.tab-summary #lcol .lsec[data-sec=run].sum-empty{display:none}
 /* and on a page with nothing read, What is running is empty and is the only
    thing under Psyche here, so the heading goes with it rather than stand over

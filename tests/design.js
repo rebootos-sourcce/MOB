@@ -58,6 +58,7 @@ const shell=await page.evaluate(()=>({
  axes:document.querySelectorAll('#chg .nf').length,
  chg:!!document.getElementById('chg'),
  mx:document.querySelectorAll('#mx button').length,
+ mxHost:!!document.getElementById('mx'),
  tabdef:TABDEF.length,
  eshelf:!!document.getElementById('eshelf')}));
 /* COUNTED FROM TABDEF, NOT WRITTEN DOWN. This said eight, and eight was right
@@ -83,7 +84,12 @@ ok(shell.laws===21,'21 law fields, got '+shell.laws);
    opposite, in the left rail's Child emotions section. The section and its
    host are gone, so it asks that there are none and no host left behind. */
 ok(shell.axes===0&&!shell.chg,'no axis fields and no host for them: Child emotions left the left rail, 18 November, got '+shell.axes);
-ok(shell.mx===171,'171 matrix cells, got '+shell.mx);
+/* CHANGED 30 NOVEMBER, his words: "The left-hand rail on the field where it
+   says Psyche, I asked you to get rid of everything underneath that." This
+   said 171 matrix cells. The Matrix and its host left the rail with Superego
+   and Action, so it asks that there are none and no host left behind, in the
+   same place, so the count is unchanged. */
+ok(shell.mx===0&&!shell.mxHost,'no matrix cells and no host for them: the Matrix left the left rail, 30 November, got '+shell.mx);
 /* THE ENERGY SHELF LEFT THE RAIL, 18 November: Flow, Seats, Running now and the
    Laws are not under Selection on any tab. This held that #eshelf existed. It
    holds that it does not, in the same place, so the count is unchanged. */

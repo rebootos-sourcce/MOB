@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v3573 aff4f8ee 2026-11-30 03:07"><head><meta charset="utf-8">
+<html lang="en" data-build="v3575 d9255ebe 2026-11-30 08:33"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -2697,6 +2697,25 @@ body.punch .rt-cell{box-shadow:none;background:var(--panel-2)}
 .lsec.open .lsec-hd i{transform:rotate(-135deg)}
 .lsec-bd{display:none;padding-bottom:16px}
 .lsec.open .lsec-bd{display:block}
+/* ONE ACCORDION INSIDE ANOTHER, 30 November: Psychospiritual (the Awareness
+   section, key soul) sits inside Root Energetics' body now (shell/body.html).
+   Every open rule above is a descendant match, so opening Root Energetics
+   opened the inner body, turned its header gold and its chevron up, and hid
+   its fold, all while the inner one was shut. These say a shut inner section
+   is shut, by its own class, and outrank the rules above on specificity
+   rather than on where they sit, because .lsec.open .aw-sum is far below.
+   The Summary's own open rules carry the column's id and still win there.
+   Spacing: the inner header stands one section gap under Celestial over a
+   hairline, the line every header on this rail stands on, and the outer
+   body gives up its own bottom padding so two open bodies do not stack 32
+   pixels where every other section ends on 16. */
+.lsec-bd>.lsec{margin-top:16px;border-top:1px solid var(--edge)}
+.lsec-bd:has(>.lsec:last-child){padding-bottom:0}
+.lsec-bd>.lsec:not(.open)>.lsec-bd{display:none}
+.lsec-bd>.lsec:not(.open)>.lsec-hd{color:var(--mid)}
+.lsec-bd>.lsec:not(.open)>.lsec-hd:hover{color:var(--ink)}
+.lsec-bd>.lsec:not(.open)>.lsec-hd i{transform:rotate(45deg)}
+.lsec-bd>.lsec:not(.open)>.aw-sum{display:flex}
 /* EVERY SECTION HEADER CARRIES ITS MARK. FV in TASKS.md, his words: "we're
    breaking a lot of our design rules on the left hand side ... everything
    should have meaning, everything should have an icon." The headers were the
@@ -2862,7 +2881,10 @@ body.tab-story:not(.st-full) .lfold{display:none}
    so Root Energetics stands under the control again and takes the width back.
    Hidden by its key and not by an attribute, because .lsec sets display. */
 .lsec[data-sec=overlap]{display:none}
-.lsec[data-sec=energetics] .lsec-hd{padding-right:52px}
+/* its own header only: since 30 November Psychospiritual is a section inside
+   this one, and a descendant match gave its header the control's 52px too,
+   with no control over it */
+.lsec[data-sec=energetics]>.lsec-hd{padding-right:52px}
 /* shut, the column is the control and nothing else. It keeps its panel, so
    the way back open is a thing on a surface rather than a button floating in
    the gutter, and the chevron turns to point the way the column will go. */
@@ -11775,9 +11797,14 @@ body.rail2 .rbar .rb-row,body.rail2 .rbar::before{pointer-events:none}
    circle carries real weight and a dim one is not his.
    ============================================================ */
 body:not(.tab-summary) #lcol .sum-only,body:not(.tab-summary) #lcol .sum-lvl{display:none}
-body.tab-summary #lcol .lsec[data-sec=matrix],
-body.tab-summary #lcol .lsec[data-sec=superego],
-body.tab-summary #lcol .lsec[data-sec=gates],
+/* Celestial names one of the two things Root Energetics holds since 30
+   November, his words, "a person will see their celestial and
+   psychospiritual nested in there", so off the Summary it stands as the
+   label over #spirit that Psychospiritual's header is over the grids */
+body:not(.tab-summary) #lcol .sum-lvl.re-lvl{display:block}
+/* Matrix, Superego and Action were taken off here by key until 30 November,
+   when they left the markup (shell/body.html); only the empty What is
+   running still is */
 body.tab-summary #lcol .lsec[data-sec=run].sum-empty{display:none}
 /* and on a page with nothing read, What is running is empty and is the only
    thing under Psyche here, so the heading goes with it rather than stand over
@@ -12997,7 +13024,51 @@ body.tab-summary #spirit .sp-tile.rl-off{color:var(--dim)}
          on the Summary only, where this rail is one flat reading from the
          sky down to the archetype (head.html, "THE SUMMARY'S LEFT RAIL IS
          ONE FLAT READING"). Elsewhere the rail keeps its own labels. -->
-    <div class="lsec-bd"><div class="tier1 sum-lvl">Celestial</div><div id="spirit"></div></div>
+    <!-- ENERGY NESTS IN HERE NOW, 30 November, his words: "energy, merge
+         with root energetics. And it will be nested under that tab. So a
+         person will see their celestial and psychospiritual nested in there
+         for now." This replaces EZ's Energy heading and the GO ruling quoted
+         above that kept the two apart; he has new information. Celestial is
+         #spirit, the birth data, and its label shows on every tab now rather
+         than on the Summary only, because it is one of the two things he
+         named. Psychospiritual is the Awareness section moved whole, its key
+         still soul, so OPENSEC, awSum's press and every gate that opens it by
+         key find it where it went; only its header's word changed, to his.
+         It stays a section of its own inside this one so its closed fold,
+         #awsum, still says the domain and archetype chosen while its grids
+         are shut. "For now" says the grouping is a working one: nothing in it
+         was rewritten. head.html, "ONE ACCORDION INSIDE ANOTHER", keeps the
+         inner one shut when this one opens. -->
+    <div class="lsec-bd"><div class="tier1 sum-lvl re-lvl">Celestial</div><div id="spirit"></div>
+    <div class="lsec" data-sec="soul">
+     <button class="lsec-hd" type="button"><span><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>Psychospiritual</span><i></i></button>
+     <div class="lsec-bd">
+      <!-- The subtitles came out on the owner's ruling. Every one of them was
+           a definition sitting permanently under a heading a person reads once,
+           and the definition belongs in the tooltip and the drill, where it is
+           asked for. What is left is the name and the thing itself. -->
+      <div class="tier1 sum-lvl">Root</div>
+      <div class="tier1">Root domains</div>
+      <!-- Four root domains would not fit one row, so Witness rendered as Witn
+           with no affordance saying there was more. It wraps. Rule 10: never
+           hide a control with no affordance. -->
+      <div class="rootrow" id="roots"></div>
+      <div class="tier1 sum-lvl">Domain</div>
+      <div class="tier1">Blueprint domains</div>
+      <div class="gdom" id="doms"></div><div class="cap" id="capD"></div>
+      <div class="tier1 sum-lvl">Archetype</div>
+      <div class="tier1" style="margin-top:18px">Primary</div>
+      <div class="g6" id="ar1"></div>
+      <div class="sub ar-sec">Secondary</div>
+      <div class="g6" id="ar2"></div><div class="cap" id="capA"></div>
+     </div>
+     <!-- THE FOLD, round OM. Shown only while the grids above are shut: the
+          domain and the archetype that were chosen, one line each.
+          ui/railtiles.js, awSum. Since the nesting it shows once Root
+          Energetics is open, not on arrival, because it sits inside it. -->
+     <div class="aw-sum" id="awsum"></div>
+    </div>
+    </div>
    </div>
    <!-- RELEASE, THE AVATAR'S LEFT PANEL, 21 November (avatar-release-panel).
         On the Avatar page this stands where Root Energetics stands, and only
@@ -13071,128 +13142,43 @@ body.tab-summary #spirit .sp-tile.rl-off{color:var(--dim)}
     <div class="rb-fam rb-fam2" id="rbghb" tabindex="0" data-tip-k="How much"><svg class="rb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7v10M3.5 12h11.5"/><circle cx="17.4" cy="12" r="2.4"/></svg></div>
     <div class="keylo" id="keylo" aria-label="What is moving through you"></div>
    </div>
-   <!-- SPIRIT, THEN PSYCHE. Ruled 26 September, CH in TASKS.md: "I want to
-        subdivide by spiritual stuff, by spirit, then the next block down would
-        be the psyche, because that gives us a full read of the entire field."
-        He named the two blocks and not what goes in each, so the split is read
-        off what each reading measures, and it is the seat's call, flagged back.
+   <!-- THE ENERGY AND PSYCHE BLOCKS ARE GONE FROM THE FIELD, 30 November, his
+        words: "The left-hand rail on the field where it says Psyche, I asked
+        you to get rid of everything underneath that. Get rid of that, please.
+        And then energy, merge with root energetics." This overrides the 26
+        September split into two blocks (CH in TASKS.md, "by spirit, then the
+        next block down would be the psyche"), EZ's rename of the first to
+        Energy, and the 18 November ruling that kept Matrix, Superego and
+        Action under Psyche.
 
-        Spirit is what was there before any of it. The four root domains, the
-        nineteen blueprint domains and the archetypes are the native side of
-        the stack in the product's own glossary, "present before conditioning,
-        which is why it isn't held in tissue", and States is the birth data,
-        already keyed spirit. Psyche is what was installed and is carried.
-        Orientation reads the laws and the empathy and accountability in a
-        person's stories, Balance reads the nine child emotions' charge by the
-        way the body moves under it, and the Matrix is that same charge laid
-        across the domains.
+        Energy's one section, Awareness, moved into Root Energetics above,
+        whole, and its heading went with the move. Under Psyche, Matrix
+        (#mx, ui/personas.js), Superego (#amprows, renderAmplifiers) and Action
+        (#gaterows, renderGates, both ui/ui.js) are cut. Their renderers stay
+        defined and return on a missing host, the house pattern: Superego's
+        defences are still read in the Insight stack and Action's six gates in
+        the Journal's rail (ui/stdash.js, st-verp), and the cell drill,
+        runCellDrill, still has its caller on the Summary (ui/summary.js).
 
-        ORIENTATION AND BALANCE LEFT THE AWARENESS SECTION FOR A SECTION OF
-        THEIR OWN, open by default as they were, rather than inside Child
-        emotions, which opens closed: moving them there would have taken the
-        two readings off the rail a person first sees. The numbers run through
-        the rail in its new order, which also ends the two sections both
-        numbered 4. -->
-   <!-- ENERGY, NOT SPIRIT. EZ in TASKS.md, his words: "change the word
-        spirit to energy." The heading only. The block holds what it held,
-        less States, which went to the head of the rail as Root energetics. -->
-   <h2 class="rblk">Energy</h2>
-   <div class="lsec" data-sec="soul">
-    <button class="lsec-hd" type="button"><span><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>Awareness</span><i></i></button>
-    <div class="lsec-bd">
-     <!-- The subtitles came out on the owner's ruling. Every one of them was
-          a definition sitting permanently under a heading a person reads once,
-          and the definition belongs in the tooltip and the drill, where it is
-          asked for. What is left is the name and the thing itself. -->
-     <div class="tier1 sum-lvl">Root</div>
-     <div class="tier1">Root domains</div>
-     <!-- Four root domains would not fit one row, so Witness rendered as Witn
-          with no affordance saying there was more. It wraps. Rule 10: never
-          hide a control with no affordance. -->
-     <div class="rootrow" id="roots"></div>
-     <div class="tier1 sum-lvl">Domain</div>
-     <div class="tier1">Blueprint domains</div>
-     <div class="gdom" id="doms"></div><div class="cap" id="capD"></div>
-     <div class="tier1 sum-lvl">Archetype</div>
-     <div class="tier1" style="margin-top:18px">Primary</div>
-     <div class="g6" id="ar1"></div>
-     <div class="sub ar-sec">Secondary</div>
-     <div class="g6" id="ar2"></div><div class="cap" id="capA"></div>
-    </div>
-    <!-- THE FOLD, round OM. Shown only while the grids above are shut, which is
-         how the Field first opens: the domain and the archetype that were
-         chosen, one line each. ui/railtiles.js, awSum. -->
-    <div class="aw-sum" id="awsum"></div>
-   </div>
-   <h2 class="rblk" data-blk="psyche">Psyche</h2>
-   <!-- THE PSYCHE PANEL HOLDS THREE THINGS, 18 November, his words, twice. The
-        first: "I asked you to get rid of everything in these two images. I
-        asked you that a long time ago... Maybe keep the matrix for now, but
-        get rid of everything else." And his correction of that reading, whole:
-        "I didn't say strip the psyche panel down to just a matrix. I'm saying
-        everything that's from the word psyche. Like, I never asked you to put
-        in the book levels. I don't even know what that is. I also asked you to
-        remove the child emotions because we're going to have the person do
-        self-reporting in the diagnostic. I also asked you to get rid of the
-        chain. I don't even know what this is doing here. That got put in there
-        by you automatically or automagically. Super ego. It needs to be more
-        iconographic. You can keep super ego, but get rid of the laws of
-        action. Or just make that action and give me them as 6 icons, so
-        symbolic icons. Actually make it a bar. Make them all bars, like the
-        ones for like CQ, vitality, energy, flow, etc. Make it a bar. And then
-        super ego, make those icons. 4 icons horizontal. And make them
-        symbolic. And give it a %. We don't do points anymore."
-
-        So the panel is the heading and three sections, in this order: Matrix,
-        unchanged; Superego, four symbols in one row with a percent each
-        (renderAmplifiers, ui/ui.js); Action, six bars with a percent each
-        (renderGates, ui/ui.js). Gone: The book's levels, Child emotions with
-        its eighteen sliders, The chain with Outside the chain, and every
-        sub heading and paragraph the other two carried. What each of them
-        said that is said nowhere else moved to the meaning table
-        (engine/data/gloss.js) and shows on hover and tap. DECISIONS.md,
-        18 November, records the earlier asks and why they never landed. -->
+        WHAT IS RUNNING STAYS, AND SO DOES THE HEADING OVER IT, ON THE SUMMARY
+        ONLY. Read before cutting: #sumrun below is the one host sumRunPaint
+        (ui/summary.js) writes, and it is the left panel his 20 November words
+        sent the masks to ("what's running is moving to the left panel"). It
+        was already off this rail on every tab but the Summary, so it was not
+        under Psyche on the Field he was looking at; cutting it would have
+        taken a separate ruling off another page. The heading is sum-only now
+        for the same reason, so the word Psyche is off the Field and every
+        other tab, and the Summary reads as it did. -->
+   <h2 class="rblk sum-only" data-blk="psyche">Psyche</h2>
    <!-- WHAT IS RUNNING, ON THE SUMMARY ONLY, 20 November, his words: "get
         rid of everything beneath Psyche... everything beneath your patterns
-        ... what's running is moving to the left panel." On the Summary the
-        three sections below this one are taken off by head.html and this one
-        stands under the heading in their place; on every other tab it is
-        taken off and they stand as they did. ui/summary.js, sumRunPaint. -->
+        ... what's running is moving to the left panel." It stood in place of
+        Matrix, Superego and Action on the Summary; since 30 November those
+        are gone, and it is still the one thing under the heading there.
+        ui/summary.js, sumRunPaint. -->
    <div class="lsec sum-only" data-sec="run">
     <button class="lsec-hd" type="button"><span><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.4"/><path d="M8.4 12h7.2M12.8 9l2.8 3-2.8 3"/></svg>What is running</span><i></i></button>
     <div class="lsec-bd"><div id="sumrun"></div></div>
-   </div>
-   <div class="lsec" data-sec="matrix">
-    <button class="lsec-hd" type="button"><span><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9.3 4v16M14.7 4v16M4 9.3h16M4 14.7h16"/></svg>Matrix</span><i></i></button>
-    <div class="lsec-bd">
-     <div class="lbl plain" id="mxcap">19 domains &times; 9 child emotions</div>
-     <div class="mx" id="mx"></div>
-     <div class="mxk" id="mxk"></div>
-    </div>
-   </div>
-   <!-- SUPEREGO, FOUR SYMBOLS IN ONE ROW, each a ring filled to its figure
-        with a percent under it. No sub heading, no paragraph: the meaning of
-        the section is the hover on its header and each symbol carries its own
-        sentence (ui/ui.js, renderAmplifiers). The book names four, the
-        engine's AMPLIFIER table six (Judgment and Comparison are the two it
-        does not show), the difference BOOK-ERRATA.md already tracks. -->
-   <div class="lsec" data-sec="superego">
-    <button class="lsec-hd" type="button"><span><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 9h6v6H9z"/></svg>Superego</span><i></i></button>
-    <div class="lsec-bd">
-     <div id="amprows" class="amp-icons"></div>
-    </div>
-   </div>
-   <!-- ACTION, SIX BARS, the same bar the readings above draw (rbRow,
-        ui/component.js): the three moves of right action, then the three of
-        wrong action. Named Action and not Laws of Action on the Journal's
-        rail on 10 November, his words "change word laws of actions to
-        action", and the Field's rail says the same now. ui/ui.js,
-        renderGates. -->
-   <div class="lsec" data-sec="gates">
-    <button class="lsec-hd" type="button"><span><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.1"/><path d="M12 8.9V3.6M9.6 6L12 3.6 14.4 6M12 15.1v5.3"/></svg>Action</span><i></i></button>
-    <div class="lsec-bd">
-     <div id="gaterows"></div>
-    </div>
    </div>
   </div></div>
 
@@ -112057,7 +112043,15 @@ function guideCss(){
 try{window.__at&&window.__at('ui/guide.js');}catch(e){}
 
 /* ---- THE MATRIX. 19 domains across, 9 child fetters down. Cells drill. ---- */
-const MXC=[];
+/* ITS HOST LEFT THE FIELD'S RAIL, 30 November, with everything under Psyche
+   (shell/body.html). This runs at load, unguarded, and $('mx').appendChild on
+   a missing host throws; in one joined script that stops every module after
+   this one in MANIFEST. So the grid is built only where a host exists, MXC
+   stays empty, and syncMx and mxKey, still called from the paint loop and the
+   lighting pass, walk nothing. Kept and not deleted, as stDashMasks was, so a
+   host put back is the whole of bringing it back. */
+const MXC=[], MXH=$('mx');
+if(MXH){
 for(let rw=0;rw<9;rw++)for(let c=0;c<19;c++){
  const b=document.createElement('button');b.type='button';
  b.title=DOMAINS[c].nm+' meets '+CHILD[rw].nm.toLowerCase();
@@ -112072,8 +112066,8 @@ for(let rw=0;rw<9;rw++)for(let c=0;c<19;c++){
    +seg.length+' address'+(seg.length===1?'':'es')+', SQ <b>'+fmtPct('weight',held)+'</b>'
    +((AFFIN[DOMAINS[c].r]||[]).indexOf(CHILD[rw].nm)>=0
      ?'<br><b>1.3× affinity pair</b> for '+DOMAINS[c].r:'');});
- $('mx').appendChild(b);MXC.push(b);}
-$('mx').addEventListener('mouseleave',mxKey);
+ MXH.appendChild(b);MXC.push(b);}
+MXH.addEventListener('mouseleave',mxKey);}
 /* THE ROOT NAMES CAME OFF THE MATRIX. FV in TASKS.md, his words: "All the
    tools, the spiritual, psycho spiritual, and psycho physiological, on the
    matrix, get rid of the architect engine weaver witness." The tools are this
@@ -112089,7 +112083,8 @@ $('mx').addEventListener('mouseleave',mxKey);
 /* HS sweep: the key keeps what the eye cannot work out alone, brightness and
    the gold ring. "Columns are domains, rows are child emotions" repeated the
    label over the grid, and "Press any cell" told a person how to use it. */
-function mxKey(){$('mxk').innerHTML='The brighter a cell, the more charge it holds. '
+function mxKey(){var k=$('mxk'); if(!k)return;
+ k.innerHTML='The brighter a cell, the more charge it holds. '
  +'A gold ring marks a pair that weighs more together.';
  /* THE CAPTION'S TERM CARRIES ITS MEANING, 18 November. "9 child emotions" is
     the one place on the Psyche panel that still says the term now that the
@@ -120343,5 +120338,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="008821794"></div>
+<div id="eof" hidden data-len="008821532"></div>
 </body></html>
