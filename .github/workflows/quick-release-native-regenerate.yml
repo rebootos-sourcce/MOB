@@ -1,0 +1,63 @@
+name: Quick Release candidate native regeneration
+# Temporary, branch-only generated product recovery. No production deploy.
+on:
+  push:
+    branches: [feature/quick-release-native-planning-20261130]
+    paths: [.github/workflows/quick-release-native-regenerate.yml]
+permissions:
+  contents: write
+jobs:
+  regenerate:
+    if: github.repository == 'rebootos-sourcce/MOB' && github.ref == 'refs/heads/feature/quick-release-native-planning-20261130'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install canonical build tool
+        run: npm install --no-audit --no-fund --no-save typescript@5.9.3
+      - name: Canonical regeneration and candidate probes
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$GITHUB_REF" = refs/heads/feature/quick-release-native-planning-20261130
+          ./atuned_src/BUILD-engine.sh
+          ./atuned_src/BUILD.sh
+          ./funnel/BUILD-single.sh
+          node tools/quick-release-plan-check.js
+          node tools/quick-release-response-check.js
+          node tools/quick-release-lifecycle-check.js
+          node tools/quick-release-native-safety-check.js
+          node tests/engine.js
+      - name: Commit only generated delivery products and verify
+        run: |
+          set -euo pipefail
+          git add -- engine.js source.html atuned-packed.html funnel/tokens.css funnel/dist
+          python3 - <<'PY'
+          import subprocess
+          allowed={'engine.js','source.html','atuned-packed.html','funnel/tokens.css','funnel/dist/atuned-about.html','funnel/dist/atuned-buy.html','funnel/dist/atuned-faq.html','funnel/dist/atuned-funnel.html','funnel/dist/atuned-quiz.html','funnel/dist/consumer-health-data.html','funnel/dist/privacy.html','funnel/dist/terms.html'}
+          changes=set(subprocess.check_output(['git','diff','--cached','--name-only'],text=True).splitlines())
+          tracked=set(subprocess.check_output(['git','diff','--name-only'],text=True).splitlines())
+          assert changes and changes <= allowed and not tracked, (changes-allowed,tracked)
+          print('Verified generated paths:',sorted(changes))
+          PY
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Quick Release: regenerate canonical candidate delivery products'
+          node tools/products.js --self-test
+          node tools/products.js
+          git show --stat --oneline HEAD
+      - name: Publish verified products to exact candidate branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/feature/quick-release-native-planning-20261130
+          test "$(git rev-parse HEAD^)" = "$GITHUB_SHA"
+          git -c credential.helper= -c 'credential.helper=!f() { echo username=x-access-token; echo password=$GH_TOKEN; }; f' push origin HEAD:refs/heads/feature/quick-release-native-planning-20261130
