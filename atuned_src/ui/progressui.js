@@ -22,6 +22,7 @@ function progressHostRead(now){
   earned:care?[]:read.marks.filter(function(x){return !!x.def&&(!x.def.tier||progressHostCanSee(x.def.tier));}).map(function(x){
    return Object.assign({},x.def,{receipt:x.receipt});})};
 }
+function progressHostMarkName(m){return m.nm+(m.provenance==='I'?' (working model)':'');}
 function progressHostEarnedDate(m){return m&&m.receipt&&m.receipt.at?'Earned '+String(m.receipt.at).slice(0,10)+'.':'Earned before marks were dated.';}
 function progressHostEvidence(L,m){
  if(!L||L.care||L.sample||!L.record||!m.receipt)return '';

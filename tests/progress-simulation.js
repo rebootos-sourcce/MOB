@@ -43,7 +43,45 @@ function run(e, ids){
  }
  return {seed:'0x20261130',users,days,checks,failures,credits:grants,marks,minPoints:min,maxPoints:max,meanPoints:total/users,groupResults};
 }
+function runEntities(e){
+ const users=1000,months=6,start=Date.UTC(2026,0,1,12),day=86400000;
+ const eligible=e.pgEntityCatalogue().filter(x=>/^X/.test(x.code)&&x.status==='eligible_confirmed_hit');
+ const defs=[{fam:'sab',nm:'Negotiator',k:'entity:saboteur:S01'},{fam:'cx',nm:'Negotiator + Micromanager',k:'entity:complex:S01+S02'},{fam:'hy',nm:'Grandiosity',k:'entity:hypercomplex:K1'},{fam:'sup',nm:'Grandiosity / Predatory',k:'entity:supercomplex:K1/K2'}]
+  .concat(eligible.map(x=>({fam:x.family==='complex'?'ncx':'nhy',nm:x.nm,k:x.k})));
+ let checks=0,failures=[],earned=0,confirmed=0,held=0,rejected=0;
+ function check(v,m){checks++;if(!v&&failures.length<20)failures.push(m);}
+ for(let u=0;u<users;u++){
+  const p={rituals:[],story:{entries:[]},meter:{firsts:[],unique:[]},history:[],axes:{},progress:e.progressBlank()};
+  const oracle=new Set();
+  for(let m=0;m<months;m++){
+   const now=new Date(start+m*30*day).toISOString(),d=defs[(u+7*m)%defs.length],sid='user_'+u+'_month_'+m,pat=e.relHitPat(d.fam,d.nm);
+   const f=(u*13+m*17)%108+1, declined=(u+m)%7===0;
+   p.story.entries.push({t:now,imprints:0,ob:{yes:[f],no:declined?[f]:[]}});
+   if(!declined)oracle.add('entity:fetter:'+f);
+   check(e.relHitExecute(p,sid,[{fam:d.fam,nm:d.nm}],now).ok,'execute '+sid);
+   const cmd=['hit','hit','hold','reject'][(u+m)%4];
+   const decision=e.relHitDecide(p,{ev:'ev_'+sid,sid,pat,cmd,mode:'control'},now);
+   check(decision.ok,'decision '+sid);
+   if(cmd==='hit'){oracle.add(d.k);confirmed++;}else if(cmd==='hold')held++;else rejected++;
+   const a=e.progressApply(p,e.progressSettle(p,now));check(a.ok,'settle '+sid);if(!a.ok)continue;p.progress=a.progress;
+   const keys=p.progress.marks.filter(x=>x.k.startsWith('entity:')).map(x=>x.k);
+   check(keys.length===oracle.size&&keys.every(k=>oracle.has(k)),'entity oracle '+sid);
+   check(new Set(keys).size===keys.length,'duplicates '+sid);
+   check(e.pointsRead(p).n===0,'no bonus points '+sid);
+   check(!e.progressSettle(p,now).marks.length,'retry '+sid);
+   if(cmd==='hit'&&(u+m)%5===0){
+    const correction=e.relHitDecide(p,{ev:'correction_'+sid,sid,pat,cmd:'reject',mode:'control'},now);
+    check(correction.ok,'correction '+sid);
+    const after=e.progressApply(p,e.progressSettle(p,now));check(after.ok&&JSON.stringify(after.progress)===JSON.stringify(p.progress),'correction preserves receipt '+sid);
+   }
+  }
+  earned+=oracle.size;
+  const errs=[],round=e.progressValidate(errs,JSON.parse(JSON.stringify(p.progress)),'progress');check(!errs.length&&JSON.stringify(round)===JSON.stringify(p.progress),'roundtrip '+u);
+ }
+ return {users,months,checks,failures,entityReceipts:earned,confirmed,held,rejected,definitions:defs.length};
+}
 module.exports=run;
+module.exports.entities=runEntities;
 if(typeof require!=='undefined'&&require.main===module){
- const e=require('../engine.js'), result=run(e,e.NODES.map(n=>n.i));console.log(JSON.stringify(result,null,2));if(result.failures.length)process.exitCode=1;
+ const e=require('../engine.js'), result=run(e,e.NODES.map(n=>n.i));console.log(JSON.stringify(result,null,2));const entities=runEntities(e);console.log(JSON.stringify(entities,null,2));if(result.failures.length||entities.failures.length)process.exitCode=1;
 }

@@ -3567,7 +3567,7 @@ function ladderHtml(){
    h+='<div class="ld-m" style="--c:'+(m.b?seatCol(m.b):'var(--accent)')+'" title="'+esc(m.d)+'">'
     +'<span class="ld-mi"><svg viewBox="0 0 24 24" aria-hidden="true">'
     +'<path d="'+m.ic+'"/></svg></span>'
-    +'<span class="ld-mn">'+esc(m.nm)+'</span>'
+    +'<span class="ld-mn">'+esc(progressHostMarkName(m))+'</span>'
     +'<span class="ld-md">'+esc(m.d)+'</span><span class="ld-md">'+esc(progressHostEarnedDate(m))+'</span>'+progressHostEvidence(L,m)+'</div>';});
   h+='</div>';}
  if(L.next)

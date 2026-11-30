@@ -1547,7 +1547,7 @@ function relHvToggle(){
    moves to the next unjudged row, or closes when none is left. */
 function relHvHeard(text,conf){
  var pat=REL_HV.pat; if(!pat)return;
- if(!relHitVisible(pat)){relHvStop();return;}
+ if(!relHitVisible(pat)||/^n(?:cx|hy):/.test(pat)){relHvStop();return;}
  var r=relHitLand(function(){
   return relHitVoice(CURP,{ev:relHitEv(),sid:RUN.id,pat:pat,heard:text,conf:conf});},pat);
  if(r.unsaved){relHvStop('This browser would not save. Your mark is not on your record.'); return;}

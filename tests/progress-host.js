@@ -13,8 +13,8 @@ function run(e,ui,release,assert){
  e.bindStore(k=>store.get(k)||null,(k,v)=>{if(fail&&k===e.PKEY){fail=false;store.set(k,'corrupt');throw Error('injected');}store.set(k,v)},k=>store.delete(k));
  const p=e.pNew('Introduction fixture');
  let state={who:0,care:false,postCare:false,onboard:false,allowed:{sab:true,cx:true,hy:true,sup:true},reading:{sabs:[{}],cxs:[{}],hys:[{}],sups:[{}]}};
- const keys=['progressHostIntroFlags','progressHostIntroHtml','progressHostAck','progressHostRead','progressHostCanSee','progressHostHidden','progressHostPointsHtml','progressHostEvidence','progressHostProofText','relHitVisible','relHitLand'];
- const rel=release.slice(release.indexOf('function relHitVisible('),release.indexOf('function relHitSeg('))
+ const keys=['progressHostIntroFlags','progressHostIntroHtml','progressHostAck','progressHostRead','progressHostCanSee','progressHostHidden','progressHostPointsHtml','progressHostEvidence','progressHostProofText','progressHostMarkName','relHitVisible','relHitLand'];
+ const rel=release.slice(release.indexOf('function relHitTier('),release.indexOf('function relHitSeg('))
    +release.slice(release.indexOf('function relHitLand('),release.indexOf('/* every row'));
  const host=Function('e','p','state', 'var CURP=p,PROFILES=[p],S=state,CRISIS={get open(){return state.care;}},OB={get open(){return state.onboard;}},stSafe=()=>state.postCare,RUN={id:"session_1234",saved:true};'
   +'var showOnly=e.showOnly,lockSees=k=>!!state.allowed[k],compute=()=>state.reading,SPANS=e.SPANS||[{k:"year"}],seriesRead=e.seriesRead,pPersist=e.pPersist,progressRead=e.progressRead,progressExample=e.progressExample,progressIntroReady=e.progressIntroReady,progressShowIntro=e.progressShowIntro,progressWhy=e.progressWhy,progressCreditPage=e.progressCreditPage,esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"),relHitSession=e.relHitSession;'
@@ -48,6 +48,10 @@ function run(e,ui,release,assert){
  yes(p.progress.seen.length===5,'five receipts');
  yes(JSON.parse(store.get(e.PKEY)).find(x=>x.id===p.id).progress.seen.length===5,'durable seen receipts');
  yes(host.progressHostIntroHtml(now)==='','no more introductions');
+ yes(host.progressHostMarkName({nm:'Model',provenance:'I'})==='Model (working model)','unruled provenance displayed');
+ yes(host.relHitVisible('ncx:x01')&&host.relHitVisible('nhy:x31'),'named families inherit the existing tier');
+ state.allowed.hy=false;yes(!host.relHitVisible('nhy:x31')&&host.relHitVisible('ncx:x01'),'named hyper sight independently refused');state.allowed.hy=true;
+ state.allowed.cx=false;yes(!host.relHitVisible('ncx:x01'),'named complex sight refused');state.allowed.cx=true;
  let calls=0;state.allowed.sup=false;
  yes(!host.relHitLand(()=>{calls++;return {ok:true}},'sup:test').ok&&calls===0,'stale locked feedback does not call writer');
  state.allowed.sup=true;state.care=true;

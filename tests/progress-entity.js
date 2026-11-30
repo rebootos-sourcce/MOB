@@ -50,6 +50,26 @@ yes(!e.progressSettle(named,now).marks.some(x=>x.k==='entity:complex:X01'),'hold
 yes(e.relHitDecide(named,{ev:'named_hit_01',sid:'named_session_01',pat:'ncx:x01',cmd:'hit',mode:'control'},now).ok,'explicit named hit');
 settle(named);yes(marks(named).includes('entity:complex:X01'),'one named receipt');yes(!e.progressSettle(named,now).marks.length,'named replay idempotent');yes(e.pointsRead(named).n===0,'no extra credits');
 yes(e.validateProfile(JSON.parse(JSON.stringify(named)),{stored:true}).ok,'named receipt and hit ledger round trip');
+const coverage=e.pgNamedStructureCoverage();
+let checkedNamed=0;
+for(const row of coverage){
+ const def=cat.find(x=>x.code===row.code),fam=def.family==='complex'?'ncx':'nhy';
+ const pat=e.relHitPat(fam,def.nm);
+ if(row.award!=='explicit_named_hit'){yes(pat===null,'staged named identity '+row.code);continue;}
+ const parts=e.structPartsOf(row.code),profile=e.blankProfile('Registry '+row.code);
+ const reading={sabs:parts.sabs.map((code,i)=>({kind:'sab',nm:e.codeName(code),parts:[{i:i+1,b:'Root',sq:1}]}))};
+ const ids=parts.sabs.map((_,i)=>i+1);
+ yes(e.pgNamedReleaseCandidates(reading,ids).some(x=>x.code===row.code),'reachable '+row.code);
+ yes(pat===fam+':'+row.code.toLowerCase(),'stable ID '+row.code);
+ yes(e.relHitExecute(profile,'session_'+row.code,[{fam,nm:def.nm}],now).ok,'execute '+row.code);
+ yes(e.relHitDecide(profile,{ev:'confirm_'+row.code,sid:'session_'+row.code,pat,cmd:'hit',mode:'control'},now).ok,'hit '+row.code);
+ settle(profile);
+ yes(marks(profile).filter(x=>x===def.k).length===1,'exact receipt '+row.code);
+ yes(e.progressSettle(profile,now).marks.length===0,'replay '+row.code);
+ yes(e.validateProfile(JSON.parse(JSON.stringify(profile)),{stored:true}).ok,'roundtrip '+row.code);
+ checkedNamed++;
+}
+yes(checkedNamed===23,'every eligible named structure verified');
 const store=new Map();let fail=false;
 e.bindStore(k=>store.get(k)||null,(k,v)=>{if(fail&&k===e.PKEY){fail=false;store.set(k,'corrupt');throw Error('injected');}store.set(k,v)},k=>store.delete(k));
 const live=e.pNew('Durability fixture');

@@ -40,7 +40,7 @@ PG_MARKS.push(
    Clinical/contested names and rows without composition stay staged. */
 function pgNamedHitAllowed(code){
  if(!/^X(?:0[1-9]|1[0-9]|2[0-3]|31|32)$/.test(code)||code==='X04'||code==='X06')return false;
- var p=structPartsOf(code);return !!(p&&p.ok&&p.sabs.length);
+ return typeof CODE_PARTS!=='undefined'&&CODE_PARTS.some(function(p){return p[0]===code&&p[1].length>0;});
 }
 function pgNamedHitDef(fam,nm){
  if(fam!=='ncx'&&fam!=='nhy')return null;
@@ -78,9 +78,9 @@ function pgEntityCatalogue(){
  if(typeof SABDEF!=='undefined')Object.keys(SABDEF).forEach(function(k){var s=SABDEF[k];
   rows.push({k:'entity:saboteur:'+s.c,code:s.c,nm:k,family:'saboteur',status:'eligible_confirmed_hit',qualifier:'entity.hit.confirmed',v:1,tier:'sab'});});
  if(typeof CODE_STRUCT!=='undefined')CODE_STRUCT.forEach(function(s){
-  var family=s[2]==='complex'?'complex':'hypercomplex';
+  var family=s[2]==='complex'?'complex':'hypercomplex',eligible=pgNamedHitAllowed(s[0]);
   rows.push({k:'entity:'+family+':'+s[0],code:s[0],nm:s[1],family:family,provenance:s[4],
-   status:pgNamedHitAllowed(s[0])?'eligible_confirmed_hit':s[4]==='R'?'staged_lifecycle':'staged_review',qualifier:pgNamedHitAllowed(s[0])?'entity.hit.confirmed':'entity.work.completed',v:1,tier:family==='complex'?'cx':'hy'});});
+   status:eligible?'eligible_confirmed_hit':s[4]==='R'?'staged_lifecycle':'staged_review',qualifier:eligible?'entity.hit.confirmed':'entity.work.completed',v:1,tier:family==='complex'?'cx':'hy'});});
  if(typeof CODE_FAMILY!=='undefined')CODE_FAMILY.forEach(function(s){
   rows.push({k:'entity:hypercomplex:'+s[0],code:s[0],nm:s[1],family:'hypercomplex',
    status:'eligible_confirmed_hit',qualifier:'entity.hit.confirmed',v:1,tier:'hy'});});
