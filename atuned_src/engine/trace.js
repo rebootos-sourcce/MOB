@@ -1071,7 +1071,7 @@ function traceReadingWhy(p,r){
     else if(typeof q.nm!=='string'||!below[q.nm])
      return at+' '+x.nm+' counts '+String(q.nm)+', which is not a '+TRACE_CHAIN_OF[i-1].type+' of this reading';}}
   below=here; of[row.list]=here;}
- return traceNamedWhy(r,of)||traceAboveWhy(r);}
+ return traceNamedWhy(r,of)||traceSuperWhy(r)||traceAboveWhy(r);}
 /* THE NAMED ONE, under the same all or nothing as every rung. Absent is a
    reading from before 26 October, and null is a field that does not hold it or
    a plan that may not see it (sightR, ui/lock.js), and both are no named node.
@@ -1091,6 +1091,56 @@ function traceNamedWhy(r,of){
   if(typeof q.nm!=='string'||!of[TRACE_NAMED.from][q.nm])return at+' '+nm+' counts '+String(q.nm)+', which is not a '+TRACE_NAMED.part+' of this reading';}
  if(x.parts[0].nm===x.parts[1].nm)return at+' '+nm+' counts '+x.parts[0].nm+' twice';
  return null;}
+/* The derived fourth rung is a pair identity, not a display label. The
+   same resolver and threshold as compute() are used here. The reading is
+   still not evidence of a person-confirmed event. A sight-filtered reading
+   may omit the rung; a present row must agree with the underlying reading.
+   The named rule remains separate from rank pairing, even if they overlap. */
+function traceSuperWhy(r){
+ var named=r[TRACE_NAMED.list];
+ if(!r.sups.length&&!named)return null;
+ var by=Object.create(null), ranked=Object.create(null), seen=Object.create(null);
+ for(var i=0;i<r.hys.length;i++){
+  var h=r.hys[i], c=codeOfEntry(h);
+  if(!c.ok||!Number.isFinite(h.w)||h.w<0||h.w>10)return 'hys['+i+'] has no valid family or weight';
+  if(i&&r.hys[i-1].w<h.w)return 'hys are not ranked by weight';
+  by[h.nm]={code:c.code,w:h.w};
+ }
+ function pair(a,b){return [a.code,b.code].sort().join('/');}
+ for(var j=0;j+1<r.hys.length;j+=2){
+  var a=by[r.hys[j].nm], b=by[r.hys[j+1].nm];
+  if((a.w+b.w)/2>=SUP_W)ranked[pair(a,b)]=true;
+ }
+ function check(x,at){
+  if(x.kind!=='sup'||!Array.isArray(x.parts)||x.parts.length!==2)
+   return {why:at+' does not count exactly two hyper-complexes'};
+  var a=by[x.parts[0].nm], b=by[x.parts[1].nm];
+  if(!a||!b||a.code===b.code)return {why:at+' does not count two distinct family identities'};
+  var code=pair(a,b), label=codeOfEntry(x), weight=(a.w+b.w)/2;
+  if(!label.ok||label.code!==code)return {why:at+' label does not match its pair identity'};
+  if(!Number.isFinite(x.w)||Math.abs(x.w-weight)>1e-9||weight<SUP_W)
+   return {why:at+' does not match the constituent weight gate'};
+  return {code:code};
+ }
+ for(var k=0;k<r.sups.length;k++){
+  var at='sups['+k+']', q=check(r.sups[k],at);
+  if(q.why)return q.why;
+  if(seen[q.code])return at+' repeats a pair identity';
+  if(!ranked[q.code])return at+' is not a ranked pair of this reading';
+  seen[q.code]=true;
+ }
+ if(named){
+  var n=check(named,TRACE_NAMED.list);
+  if(n.why)return n.why;
+  var d=DESCENT.find(function(x){return x.nm===named.named&&Array.isArray(x.pair);});
+  if(!d||d.pair.length!==2)return TRACE_NAMED.list+' is not a defined named composition';
+  var ids=d.pair.map(function(s){return codeOf(s,{source:'mob',kind:'family'});});
+  if(ids.some(function(x){return !x.ok;})||pair(ids[0],ids[1])!==n.code)
+   return TRACE_NAMED.list+' does not match its defined named composition';
+  if(named.inSups!==!!seen[n.code])return TRACE_NAMED.list+' has inconsistent rank overlap';
+ }
+ return null;
+}
 /* ABOVE THE CHAIN, under the same all or nothing. A reading with no maskRing
    comes from before 21 November, or was made by hand, and the graph holds no
    rung above the super complex for it. A reading that has one has every field
@@ -1236,7 +1286,9 @@ function traceDescentOf(type,x){
 function traceChainAttrs(type,x){
  var a={w:typeof x.w==='number'&&isFinite(x.w)?Math.round(x.w*10)/10:null};
  var ds=traceDescentOf(type,x); if(ds){a.descent=ds.descent; a.ladder=ds.ladder;}
- if(type==='super_complex')return a;
+ if(type==='super_complex'){
+  var c=codeOfEntry(x); if(c.ok)a.entityCode=c.code;
+  return a;}
  a.family=type==='hyper_complex'?x.nm:(typeof x.hcx==='string'?x.hcx:null);
  a.over=!!x.over;
  if(type==='saboteur')a.unnamed=!!x.unnamed;

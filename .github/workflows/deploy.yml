@@ -192,6 +192,10 @@ jobs:
         run: node tests/deep-psyche-app.js
       - name: engine gate
         run: node tests/engine.js 2>&1 | tee "$RUNNER_TEMP/gates/engine.log"
+      # Reproduce fourth-rung identities against the exact freshly built engine.
+      # The simulation reports reachability, not a canonical catalogue.
+      - name: Super-Complex reachability and identity regression
+        run: node tests/supercomplex-reachability.js
       # Inventory and record provenance ledger are part of the architecture
       # contract. Both missing coverage and unrecorded changes must fail.
       - name: canonical records inventory gate

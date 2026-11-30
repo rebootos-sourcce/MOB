@@ -19,6 +19,13 @@ order of 27 September (FO). Each names the lettered round that holds the full
 record. The rulings behind them are in `DECISIONS.md`, and the measurements
 in `STABILITY.md`.
 
+## 2026-11-30 · owner · Super-Complex system
+
+said: Audit and build the Super-Complex system on a separate branch; preserve PR #256 and evidence boundaries.
+read: October 26 ruling supersedes October 20 exclusion; resolver identities are not canonical structures or user accomplishments. Trace boundary needed pair/rank/weight checks.
+change: source trace validation and test additions in this branch; see docs/super-complex-2026-11-30/EXECUTION_LOG.md. Achievement writer untouched; no merge or deployment. Generated products and browser acceptance open.
+measure: 6000 actual-engine synthetic states, 44680 assertions, zero failures; 60/66 resolver identities observed (15/15 family-only, 45/51 involving poles). Patched trace gate 487 passed, 0 failed.
+
 ## 2026-09-26 · owner · Field, the second scare, and the punch list
 
 said: I shouldn't see text when I'm zoomed all the way out; text only fades
@@ -1071,3 +1078,18 @@ with the reading (gold-white at CQ 100/crown, dark red at CQ 40/root, an
 olive-green cast at CQ 70/heart) and the unread state is untouched, zero
 console errors.
 change: commit 22f3ee32, branch fix/cxdeep-voice-gate-collision, pushed.
+
+
+### 2026-11-30 — Super-Complex systems, second pass
+Targeted reachability 65/66 in the initial direct search; Source AI read-only summary deduplicates named/rank views; executable simulation and lifecycle contract added. See docs/super-complex-2026-11-30/EXECUTION_LOG.md. PR #256 remains untouched; no lifecycle writer or score change.
+
+
+### 2026-11-30 — Super-Complex verification checkpoint
+PR #257 read-only build 46491600005 passed; artifact 15412850918. Independent numerical parity 1,000/1,000. Fixed one-shot artifact transport scoped only to #257; generated products will count as committed only after actual fast-forward verification. Browser and shared release-contract acceptance remain open.
+
+
+### 2026-11-30 — Super-Complex generated products verified and committed
+Successful exact-artifact transport 46492329814, commit 4c96a6d; four generated paths only. Temporary workflows removed. Additional directed K6/K6o grid of 56,000 evaluations produced no witness, so its reachability remains unresolved. Mainline and PR #256 not merged; full standard CI and shared release/evidence acceptance remain open.
+
+### 2026-11-30 — Super-Complex live integration request
+Standard run 46492982081: 22 passed, 7 cancelled, 1 failed (orphan reachability test). Commit 09aa9111 registers the test in required deploy.yml gates-fast against the fresh engine. Existing gates unchanged. Full rerun, shared release-hit acceptance and evidence lifecycle remain open; no merge/deploy. Coordinate generated product rebuild and shared feedback log with PR #256; do not overwrite either branch. See execution log.
