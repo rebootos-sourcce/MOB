@@ -18636,6 +18636,22 @@ function traceNamedAttrs(x){
    file, so it is reported in refused rather than kept, and the gate holds
    refused empty on the worked record.
    ============================================================ */
+/* Read-only consumer boundary: a stored historical support edge can
+   outlive its story's verdict. Suppress exact declined address support
+   in projections, never in sealed graph derivation or stored history.
+   Distinct stories, protocol targets and other provenance remain distinct. */
+function traceStorySupportReadEdges(g,p){
+ var storyIds=traceStoryIds(p), storyEntries=(p.story&&Array.isArray(p.story.entries))?p.story.entries:[];
+ var sourceByStory=Object.create(null);
+ storyIds.forEach(function(id,i){sourceByStory['story:'+id]=storyEntries[i]||null;});
+ return g.edges.filter(function(e){
+  if(e.edge!=='supports'||e.from.indexOf('story:')!==0||e.to.indexOf('pattern:')!==0)return true;
+  var entry=sourceByStory[e.from], id=traceSplit(e.to).id;
+  if(!entry||!/^[0-9]+$/.test(id)||!BY[+id])return true;
+  return !storyDeclinedSeats(entry.verdicts)[B2K[BY[+id].b]];
+ });
+}
+
 function traceFromRecord(p,intents,reading){
  var g=traceNew(); g.alg=TRACE_ALG; g.lex=LEX_VERSION;
  g.gaps=[]; g.stops=[]; g.refused=[]; g.restated=[]; g.unchecked={};
@@ -24962,10 +24978,16 @@ function practiceEffectAffect(P,f){
    improved: the direction of a metric is the person's to read, so the
    answer is that it is theirs. A completed practice with nothing linked to
    it is unclear, which is rule 4 as a function. */
+/* This is the read boundary, not a rewrite of an older evidence row.
+   A negative report stays evidence against, and verification stays the
+   person's answer, never support for an outcome claiming change. */
+function prEventOutcomeSupport(e,pe,ix){
+ return !!(e&&!prIsVerify(e)&&e.type!=='negative'&&e.dimension==='effect'&&e.metric!==PR_COMPLETION&&!prEvidenceEventMismatch(e,pe,ix));
+}
 function practiceOutcomeRead(P,peId){
  var ix=prIndex(P), x=ix.practice_events[peId]; if(!x)return null;
  var eff=x.evidence_ids.filter(function(id){var e=ix.evidence[id];
-  return e&&e.dimension==='effect'&&e.metric!==PR_COMPLETION&&!prEvidenceEventMismatch(e,x,ix);});
+  return prEventOutcomeSupport(e,x,ix);});
  if(!eff.length)return {status:'unclear', evidence:[],
   because:x.status==='completed'?'it was completed and nothing records what changed':'nothing records what changed'};
  return {status:null, evidence:eff, because:'there is evidence of effect, and whether it improved is read by the person'};}
@@ -24974,10 +24996,11 @@ function practiceStage(P,peId){
  var ix=prIndex(P), x=ix.practice_events[peId]; if(!x)return null;
  var outcome=ix.outcomes[x.outcome_id], goal=prEventGoal(x,ix);
  if(outcome&&(!goal||outcome.goal_id===goal)&&!prOutcomeGoalMismatch(outcome,ix)&&
-    !(outcome.evidence_ids||[]).some(function(id){var e=ix.evidence[id];return e&&prEvidenceEventMismatch(e,x,ix);}))return 'outcome';
+    !(outcome.evidence_ids||[]).some(function(id){var e=ix.evidence[id];return e&&prEvidenceEventMismatch(e,x,ix);})&&
+    (outcome.status==='unclear'||(outcome.evidence_ids||[]).some(function(id){return prEventOutcomeSupport(ix.evidence[id],x,ix); })))return 'outcome';
  if(x.evidence_ids.length){
-  var obs=x.evidence_ids.some(function(id){var e=ix.evidence[id]; return e&&!prEvidenceEventMismatch(e,x,ix)&&e.source!=='user';});
-  var real=x.evidence_ids.some(function(id){var e=ix.evidence[id]; return e&&!prEvidenceEventMismatch(e,x,ix)&&e.metric!==PR_COMPLETION;});
+  var obs=x.evidence_ids.some(function(id){var e=ix.evidence[id]; return e&&!prIsVerify(e)&&!prEvidenceEventMismatch(e,x,ix)&&e.source!=='user';});
+  var real=x.evidence_ids.some(function(id){var e=ix.evidence[id]; return e&&!prIsVerify(e)&&!prEvidenceEventMismatch(e,x,ix)&&e.metric!==PR_COMPLETION;});
   /* a person's own note that it ran verifies nothing; only an observation
      does, and only evidence that is not a completion is evidence */
   if(real)return 'evidence';
@@ -25562,20 +25585,22 @@ function loopRead(p,reading){
  out.gaps=(g.gaps||[]).length;
 
  var node={}; g.nodes.forEach(function(n){node[traceKey(n.type,n.id)]=n;});
+ var edges=traceStorySupportReadEdges(g,p);
+ var storyIds=traceStoryIds(p), storyEntries=(p.story&&Array.isArray(p.story.entries))?p.story.entries:[];
+ var sourceByStory={};
+ storyIds.forEach(function(id,i){sourceByStory['story:'+id]=storyEntries[i]||null;});
  var into={}, from={};
- g.edges.forEach(function(e){
+ edges.forEach(function(e){
   (into[e.to]=into[e.to]||[]).push(e);
   (from[e.from]=from[e.from]||[]).push(e);});
  var typeOf=function(k){return traceSplit(k).type;};
  /* SIGNAL MARKERS. Resolve the derived story→impression→fetter path back to
     the existing source entry. This is navigation metadata, not another
     waveform record and not a confirmed physiological or causal claim. */
- var signalByFetter={}, storyIds=traceStoryIds(p), storyEntries=(p.story&&Array.isArray(p.story.entries))?p.story.entries:[];
- var sourceByStory={};
- storyIds.forEach(function(id,i){sourceByStory['story:'+id]=storyEntries[i]||null;});
- g.edges.forEach(function(e){
+ var signalByFetter={};
+ edges.forEach(function(e){
   if(e.edge!=='supports'||e.from.indexOf('impression:')!==0||e.to.indexOf('pattern:fetter:')!==0)return;
-  var producer=g.edges.filter(function(x){return x.edge==='produces'&&x.to===e.from&&x.from.indexOf('story:')===0;})[0];
+  var producer=edges.filter(function(x){return x.edge==='produces'&&x.to===e.from&&x.from.indexOf('story:')===0;})[0];
   if(!producer)return;
   var entry=sourceByStory[producer.from]; if(!entry)return;
   var fetter=traceSplit(e.to).id.slice('fetter:'.length);
@@ -31264,7 +31289,7 @@ function srcVoiceGraph(text,record,opts){
  var seats={};(voice.seats||[]).forEach(function(s){seats[s.seat]=s;});
  var nodes={};(g.nodes||[]).forEach(function(n){nodes[n.type+':'+n.id]=n;});
  var by={};
- (g.edges||[]).forEach(function(e){
+ traceStorySupportReadEdges(g,record).forEach(function(e){
   /* Known membership between the 108 somatic nodes and 4 field anchors is not evidence that
    * any pattern is embodied. Only a story's specific supports edge is. */
   if(e.edge!=='supports'||String(e.from).indexOf('story:')!==0||
