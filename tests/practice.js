@@ -714,6 +714,33 @@ SUITES.longitudinal=function(E,ok){
  ok(cv.integration==='NOT_ASSESSED'&&cv.causation==='NOT_ASSESSED'&&cv.contextTransfer==='NOT_ASSESSED','scoped signal is not whole-goal integration or transfer');
  ok(J(contexts)===contextSnap,'context projection does not modify records');
  ok(cv.contextSignals.length===2,'only explicitly supported context signals');
+ /* Replacement is a candidate from opposing, paired, explicit changes. */
+ const replace=clone(d.P); replace.evidence=[]; replace.outcomes=[];
+ const replaceAdd=(id,pattern_id,status,before,after,extra,oe)=>{
+  replace.evidence.push(Object.assign({},te,{id,pattern_id,type:'internal',context:'private-replacement',metric:'charge',unit:'scale',dimension:'effect',timestamp:at(65),src:'known',before,after},extra||{}));
+  replace.outcomes.push(Object.assign({},to,{id:'o-'+id,metric:'charge',status,evidence_ids:[id],timestamp:at(66),src:'known'},oe||{}));
+ };
+ replaceAdd('weak','addr:1','improved',8,3);
+ replaceAdd('strong','addr:2','worsened',3,8);
+ const replacementSnap=J(replace), replacementRead=q=>E.practiceLongitudinalRead(q,'g1',at(90)).windows[0], rw=replacementRead(replace);
+ const candidate=rw.replacementSignals[0];
+ ok(rw.replacementSignals.length===1&&candidate.classification==='PATTERN_REPLACEMENT'&&candidate.status==='CANDIDATE','paired opposing measurements suggest a replacement candidate');
+ ok(candidate.weakeningPatternId==='addr:1'&&candidate.strengtheningPatternId==='addr:2','direction and exact identities preserved');
+ ok(J(candidate.evidenceRefs)===J(['weak','strong'])&&J(candidate.outcomeRefs)===J(['o-weak','o-strong']),'both evidence and outcome references retained');
+ const changedReplace=mut=>{const q=clone(replace);mut(q);return replacementRead(q).replacementSignals.length;};
+ const strongE=q=>q.evidence.find(e=>e.id==='strong'), strongO=q=>q.outcomes.find(o=>o.id==='o-strong');
+ ok(!changedReplace(q=>{strongE(q).context='other';}),'different contexts are not a pair');
+ ok(!changedReplace(q=>{strongE(q).unit='other';}),'incompatible units are not a pair');
+ ok(!changedReplace(q=>{strongE(q).timestamp=at(64); }),'different observation times are not a pair');
+ ok(!changedReplace(q=>{strongE(q).after=2;}),'numeric direction must agree with explicit report');
+ ok(!changedReplace(q=>{strongE(q).src='inferred';}),'inferred direction cannot establish candidate');
+ ok(!changedReplace(q=>{strongE(q).pattern_id='addr:01';}),'address alias cannot create second mechanism');
+ ok(!changedReplace(q=>{strongE(q).metric='duration';strongO(q).metric='duration';}),'unrelated metric cannot establish candidate');
+ ok(!changedReplace(q=>q.outcomes.push(Object.assign({},strongO(q),{id:'replacement-conflict',status:'unchanged'}))),'conflicting directions block candidate');
+ ok(!changedReplace(q=>{q.evidence.push(Object.assign({},strongE(q),{id:'third',pattern_id:'addr:3'}));q.outcomes.push(Object.assign({},strongO(q),{id:'o-third',evidence_ids:['third']}));}),'ambiguous competing mechanisms are not arbitrarily paired');
+ ok(!J(rw.replacementSignals).includes('private-replacement'),'raw context label omitted');
+ ok(rw.replacement==='NOT_ASSESSED'&&rw.integration==='NOT_ASSESSED'&&rw.causation==='NOT_ASSESSED','candidate is not a proven replacement, integration or cause');
+ ok(J(replace)===replacementSnap,'replacement read does not modify records');
 };
 
 SUITES.provenance=function(E,ok){
