@@ -181,6 +181,8 @@ jobs:
       # none. A branch fixes it by building and committing all three.
       - name: committed build products match their source
         run: node tools/products.js --self-test && node tools/products.js
+      - name: sealed-day rollback reader contract
+        run: node tools/rollback-reader.js engine.js --self-test
       # An empty list must fail, or a lost FUNNEL_PAGES would check nothing.
       - name: the funnel actually built
         run: |
@@ -760,6 +762,8 @@ jobs:
             exit 1
           fi
           echo "matched commit $sha to Cloudflare production deployment $match"
+          # Retain the current main guard across the historical checkout.
+          cp tools/rollback-reader.js "$RUNNER_TEMP/atuned-rollback-reader.js"
           git checkout --quiet --force --detach "$sha"
           test "$(git rev-parse HEAD)" = "$sha" || { echo "FAIL the checkout of $sha did not take."; exit 1; }
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
@@ -795,6 +799,9 @@ jobs:
       - name: engine gate
         if: inputs.rollback_ref != '' || steps.order.outputs.publish == 'true'
         run: node tests/engine.js
+      - name: rebuilt rollback target preserves known sealed-day history
+        if: inputs.rollback_ref != ''
+        run: node "$RUNNER_TEMP/atuned-rollback-reader.js" engine.js
       # THE BROWSER GATES RUN ABOVE, in gates-browser, and this job needs them
       # through gates-pass. The steps here re-run the portable checks on the
       # commit they publish, which on a rollback are the only checks that
