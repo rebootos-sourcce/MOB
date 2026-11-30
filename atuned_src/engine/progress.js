@@ -1,10 +1,10 @@
-/* ATUNED progress seam. Host-free; deliberately not in MANIFEST until schema and save hooks land.
-   Baseline: ATUNED-points-achievements-unlocks-TDD-v3.md. 2026-11-02. */
+/* ATUNED progress, host-free. Integration candidate 30 November 2026.
+   Baseline: ATUNED-points-achievements-unlocks-TDD-v3.md. */
 var PG_SCHEMA_V=1, PG_RULE=1, PG_CAP={credits:100000,marks:10000,seen:50};
 /* Membership is the live registry, not a zero-based range. */
 function pgAddress(id){return Number.isInteger(id)&&NODES.some(function(n){return n.i===id;});}
 var PG_RATES=[null,{'ritual.day':5,'story.day':2,'address.first':5}];
-var PG_EVENTS=['ritual.day','story.day','address.first','seat.first','reading','turn.closed','story.recorded'];
+var PG_EVENTS=['ritual.day','story.day','address.first','seat.first','reading','turn.closed','story.recorded','fetter.activation.confirmed'];
 var PG_INTROS=['i.saboteur','i.complex','i.hyper','i.graph'];
 var PG_QUARTERS=[
  {k:'discover',seat:'3rd Eye'}, {k:'play',seat:'Sacral'},
@@ -296,7 +296,7 @@ function progressRead(p,now){
  var odd=saved.credits.filter(function(c){return c.r>=PG_RATES.length||
   pgMs(c.at)>pgNow(now)+86400000;});
  return {points:pointsRead(p),marks:saved.marks.map(function(x){return {receipt:x,def:defs[x.k]||null};}),
-  trueNow:trueNow,next:next,streak:ctx.streak,turn:ctx.turn,odd:odd};
+  trueNow:trueNow,next:next,streak:ctx.streak,ledger:ctx.ledger,turn:ctx.turn,odd:odd};
 }
 function progressWhy(p,id,now){
  var b=(p&&p.progress)||progressBlank(),

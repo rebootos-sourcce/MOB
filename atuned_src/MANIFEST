@@ -91,6 +91,7 @@ engine/sabseed.js
 engine/affirmgen.js
 engine/data/funnelquiz.js
 ui/component.js
+ui/progressui.js
 ui/sound.js
 ui/uni.js
 ui/srcface.js

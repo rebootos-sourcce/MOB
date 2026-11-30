@@ -3480,8 +3480,8 @@ function coneClose(){
    whole.
    ============================================================ */
 function ladderHtml(){
- var L=ladderRead(CURP,Date.now()), s=L.streak, l=L.ledger;
- var h='<div class="ld"><div class="pm-eye">The record</div>';
+ var L=progressHostRead(Date.now()), s=L.streak, l=L.ledger;
+ var h='<div class="ld"><div class="pm-eye">'+(L.sample?'Sample record':'The record')+'</div>';
  /* THE STREAK SAYS WHAT IT IS, AND THREE LINES HERE SAID WHAT IT WAS NOT.
     Measured on f7188cba. A blank record read "Build one ritual and save it,
     and the first day is on", and since 21.J2 a saved ritual is a plan: only
@@ -3556,20 +3556,21 @@ function ladderHtml(){
   [unp('installed','Installed'),ldn(l.clear,' axis',' axes')]]);
  h+='<div class="ld-led">'+LG.map(function(x){
   return '<div class="ld-r"><span>'+x[0]+'</span><b>'+x[1]+'</b></div>';}).join('')+'</div>';
- /* the marks. icon, name, and what it meant. */
+ /* Only saved marks, with evidence from the same personal record. */
+ if(L.points)h+='<div class="ld-r" data-progress="1"><span title="Points record completed actions, not a reading of you.">Points</span><b>'+L.points.n+'</b></div>';
  if(L.earned.length){
-  h+='<div class="pm-eye ld-mh">Marks</div><div class="ld-marks">';
+  h+='<div class="pm-eye ld-mh" data-progress="1">Marks</div><div class="ld-marks" data-progress="1">';
   L.earned.forEach(function(m){
    h+='<div class="ld-m" style="--c:'+seatCol(m.b)+'" title="'+esc(m.d)+'">'
     +'<span class="ld-mi"><svg viewBox="0 0 24 24" aria-hidden="true">'
     +'<path d="'+m.ic+'"/></svg></span>'
     +'<span class="ld-mn">'+esc(m.nm)+'</span>'
-    +'<span class="ld-md">'+esc(m.d)+'</span></div>';});
+    +'<span class="ld-md">'+esc(m.d)+'</span>'+progressHostEvidence(L,m)+'</div>';});
   h+='</div>';}
  if(L.next)
   /* what it takes, never what it means once held: the d line is past tense
      and read as a mark already earned (L2, engine/ladder.js) */
-  h+='<p class="ld-next"><b>'+esc(L.next.nm)+'</b> '+esc(L.next.to)+'</p>';
+  h+='<p class="ld-next" data-progress="1"><b>'+esc(L.next.nm)+'</b> '+esc(L.next.to)+'</p>';
  return h+'</div>';}
 
 

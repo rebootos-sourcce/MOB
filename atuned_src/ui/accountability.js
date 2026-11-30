@@ -177,8 +177,8 @@ var ACCT_COLS=7;
    a miss. */
 function acctCubeRead(st){
  var today=st.today, t0=today-ACCT_LOOP+1, out=[];
- var md=(typeof markDays==='function')?markDays(CURP,Date.now()):{}, pin={};
- (st.L.earned||[]).forEach(function(m){var d=md[m.k]; if(d!=null&&d>=t0&&d<=today)(pin[d]=pin[d]||[]).push(m);});
+ var pin={};
+ (st.L.earned||[]).forEach(function(m){var d=m.receipt&&m.receipt.at?pracDay(m.receipt.at):null; if(d!=null&&d>=t0&&d<=today)(pin[d]=pin[d]||[]).push(m);});
  for(var d=t0;d<=today;d++){
   var X={d:d, done:[], miss:[], plan:[], marks:pin[d]||[]}, seen={};
   ritDaySegs(d,st.plans,today).forEach(function(s){

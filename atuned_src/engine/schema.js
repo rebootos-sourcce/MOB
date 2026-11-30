@@ -622,6 +622,7 @@ function pPersist(){
     Never settle on read, or save a worked example. Preserve prior receipts on failure. */
  var active=CURP&&PROFILES.indexOf(CURP)>=0?CURP:null, prior=active&&active.progress;
  if(!active)return pPersistRaw();
+ if(typeof showOnly==='function'&&showOnly(active)){SAVE_OK=false;SAVE_ERR='NotARecord';return false;}
  try{
   var add=progressSettle(active,Date.now()), applied=progressApply(active,add);
   if(!applied.ok){ SAVE_OK=false; SAVE_ERR='ProgressRefused: '+applied.errs.join('; '); return false; }

@@ -1478,7 +1478,7 @@ function ritLayout(P){
    of the record for the Accountability page must not choose a practice. */
 function ritRead(){
  var r=compute(), c=ritFor(r), today=ritToday0(), plans=ritPlans();
- var L=(typeof ladderRead==='function')?ladderRead(CURP,Date.now())
+ var L=(typeof progressHostRead==='function')?progressHostRead(Date.now())
   :{streak:{run:0,best:0},ledger:{minutes:0},earned:[],next:null};
  return {r:r, c:c, today:today, plans:plans,
   act:plans.filter(function(p){return ritActive(p,today);}), L:L};}

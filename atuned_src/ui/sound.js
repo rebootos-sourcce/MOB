@@ -683,8 +683,8 @@ function sfxCtx(){
    redone is not new. */
 var SFX_HEARD={id:null, keys:{}};
 function sfxMarksNow(){
- try{ if(typeof ladderRead!=='function'||!CURP)return [];
-  return ladderRead(CURP,Date.now()).earned.map(function(m){return m.k;}); }catch(e){ return []; }}
+ try{ if(typeof progressHostRead!=='function'||!CURP)return [];
+  var read=progressHostRead(Date.now());return read.sample?[]:read.earned.map(function(m){return m.k;}); }catch(e){ return []; }}
 function sfxMarksTake(){
  if(typeof CURP==='undefined'||!CURP)return;
  if(SFX_HEARD.id!==CURP.id)SFX_HEARD={id:CURP.id, keys:{}};
@@ -742,7 +742,7 @@ function sfx(name,room){
   if(!SFX_TOLD[name]){ SFX_TOLD[name]=1; try{ console.warn('sfx: there is no sound named '+name); }catch(e){} }
   return false;}
  if(sfxWhy(room))return false;
- if(x.earn&&sfxMarkNew())x=SFX_BY.mark;
+ if(x.earn&&!(typeof progressHostCare==='function'&&progressHostCare())&&sfxMarkNew())x=SFX_BY.mark;
  var now=Date.now();
  if(now-(SFX_LAST[x.k]||-1e9)<x.gap)return false;
  SFX_RECENT=SFX_RECENT.filter(function(t){return now-t<1000;});
