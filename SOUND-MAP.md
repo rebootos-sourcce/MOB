@@ -88,12 +88,12 @@ sound echoes something the screen already shows.
 | seven anchors | hover | 963, 852, 741, 639, 528, 417, 396 | peak -39.5, rms -54.9 dBFS, 55 ms, centroid 666 Hz |
 | seven anchors | field | 963, 852, 741, 639, 528, 417, 396 | peak -29.4, rms -45.8 dBFS, 82 ms, centroid 673 Hz |
 | seven anchors | spark | 963, 852, 741, 639, 528, 417, 396 | peak -33.5, rms -49.9 dBFS, 85 ms, centroid 702 Hz |
-| linear eight distinct address carriers | hover | 478.67, 396, 414.81, 409.57, 441.67, 400.08, 515.67, 398.8 | peak -43.9, rms -52.8 dBFS, 52 ms, centroid 408 Hz |
-| linear eight distinct address carriers | field | 478.67, 396, 414.81, 409.57, 441.67, 400.08, 515.67, 398.8 | peak -33.7, rms -44.0 dBFS, 79 ms, centroid 410 Hz |
-| linear eight distinct address carriers | spark | 478.67, 396, 414.81, 409.57, 441.67, 400.08, 515.67, 398.8 | peak -37.8, rms -48.0 dBFS, 81 ms, centroid 433 Hz |
-| harmonic eight distinct address carriers | hover | 475.42, 396, 414.76, 409.45, 439.45, 400, 514.33, 398.74 | peak -43.9, rms -52.9 dBFS, 53 ms, centroid 408 Hz |
-| harmonic eight distinct address carriers | field | 475.42, 396, 414.76, 409.45, 439.45, 400, 514.33, 398.74 | peak -33.8, rms -44.1 dBFS, 81 ms, centroid 410 Hz |
-| harmonic eight distinct address carriers | spark | 475.42, 396, 414.76, 409.45, 439.45, 400, 514.33, 398.74 | peak -37.9, rms -48.1 dBFS, 83 ms, centroid 433 Hz |
+| linear eight distinct address carriers | hover | 478.67, 396, 414.81, 409.57, 415.25, 441.67, 400.08, 466.33 | peak -44.2, rms -52.9 dBFS, 49 ms, centroid 414 Hz |
+| linear eight distinct address carriers | field | 478.67, 396, 414.81, 409.57, 415.25, 441.67, 400.08, 466.33 | peak -34.1, rms -44.5 dBFS, 79 ms, centroid 414 Hz |
+| linear eight distinct address carriers | spark | 478.67, 396, 414.81, 409.57, 415.25, 441.67, 400.08, 466.33 | peak -37.4, rms -48.4 dBFS, 80 ms, centroid 441 Hz |
+| harmonic eight distinct address carriers | hover | 475.42, 396, 414.76, 409.45, 415.21, 439.45, 400, 463.12 | peak -44.5, rms -53.0 dBFS, 50 ms, centroid 413 Hz |
+| harmonic eight distinct address carriers | field | 475.42, 396, 414.76, 409.45, 415.21, 439.45, 400, 463.12 | peak -34.4, rms -44.7 dBFS, 81 ms, centroid 414 Hz |
+| harmonic eight distinct address carriers | spark | 475.42, 396, 414.76, 409.45, 415.21, 439.45, 400, 463.12 | peak -37.7, rms -48.0 dBFS, 71 ms, centroid 440 Hz |
 
 Registered groups share the same total gain budget; unresolved or over-eight-carrier wires retain the neutral spark. These are digital measurements, not listening or biological evidence.
 
