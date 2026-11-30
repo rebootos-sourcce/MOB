@@ -1085,3 +1085,6 @@ Full checkout canonical build and all four achievement fixtures passed on ce52d0
 
 ### 2026-11-30 — Achievement scope: Super-Complexes and Masks (PR #256)
 Candidate adds 66 resolver-valid fourth-rung identities for coverage audit, canonical alias deduplication tests, five optional manual mask confirmation paths, staged Professional, and mask introduction using existing sight. No inference-only mark, no points/CQ change, no new classification. Full checkout fixtures and generated products must be regenerated, then full browser acceptance. See ENTITY_CONTRACT.md and EXECUTION_LOG.md.
+
+### 2026-11-30 — Achievement claim integration
+Previous required engine gate identified unclassified progress in the first-run claim. Added validated receipt transfer to the existing analytic packet (no new network call), tested preservation and rejection of forged point amount or identity field. Full build verification pending.

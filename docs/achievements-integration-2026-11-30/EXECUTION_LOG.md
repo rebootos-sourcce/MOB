@@ -43,3 +43,6 @@ Run tests/progress-seam.js, BUILD-engine.sh, BUILD.sh, hostfree, duplicate funct
 
 ## 30 November — fourth rung and masks
 Owner clarified both families are in scope. Added fourth-rung coverage enumeration from existing resolver, sorted identity and one receipt per pair, optional mask Hit review, stable aliases, existing mask tier and durable introduction. Five visible masks are eligible and hidden Professional stays staged; no clinical named super-complex promotion. Direct all-pair and all-mask fixtures plus expanded six-month synthetic mix. Pending canonical checkout build, actual gate results and generated-product commit. No claim of pass until measured; no mainline merge or deployment.
+
+## Required gate finding
+Previous full CI run 46484797274 passed the committed-product consistency step. Engine gate then reported 8402 pass / 2 fail because JOURNEY_CLAIM_SEND/NEVER did not classify progress, and its unbroken mutant-control copy inherited that failure. Added explicit analytic receipt transfer through the existing claim boundary, with retention and malformed-rate/identity refusal assertions. No gate bypass. Full rebuild and rerun required.

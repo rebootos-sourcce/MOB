@@ -527,6 +527,7 @@ claim(E,ok){
  p.name='Mariam Okonkwo'; p.who.first='Mariam'; p.who.last='Okonkwo'; p.who.sex='f';
  p.who.born={date:'1988-04-17',time:'06:42',place:'Lagos',zone:'Africa/Lagos',timeUnknown:false};
  p.plan.tier='three'; p.plan.status='active'; p.plan.granted=1200;
+ p.progress={v:1,credits:[{id:'ad:1',n:5,r:1,at:at(-2)}],marks:[{k:'entity:fetter:1',at:at(-2),v:1,ev:['activation:1:'+at(-2)]}],seen:[]};
  const before=J(p);
  const r=E.journeyClaim(p,at(-1));
  ok(r.ok&&r.claim.kind==='atuned.claim'&&r.claim.v===1&&r.claim.schema===E.SCHEMA_V&&r.claim.at===at(-1),'a claim is a packet with its kind, version and moment: '+J(r.errs||Object.keys(r.claim)));
@@ -535,6 +536,7 @@ claim(E,ok){
  const body=r.claim.body, text=J(r.claim);
  ok(body.story.entries.length===1&&/tight in my chest/.test(body.story.entries[0].text),'the story crosses, text included');
  ok(body.axes&&body.laws&&body.intake&&body.meter&&body.summaries&&body.practice&&body.journey,'and the analytic and summary data do');
+ ok(J(body.progress)===J(p.progress),'durable receipts survive the initial claim even if original evidence is no longer current');
  ok(body.journey.walk.step==='release'&&body.journey.gift.used===12&&body.journey.log.length>0,'and the journey does, walk, counter and log');
  ['who','name','id','ui','plan','created','updated','v'].forEach(k=>ok(!(k in body),k+' is not in the body'));
  ['1988-04-17','06:42','Lagos','Africa/Lagos','Mariam','Okonkwo'].forEach(s=>ok(text.indexOf(s)<0,'"'+s+'" is nowhere in the packet: birth data and the name stay'));
@@ -549,6 +551,7 @@ claim(E,ok){
  const good=E.journeyClaim(p,at(-1)).claim;
  const gc=E.journeyClaimCheck(good,at(0));
  ok(gc.ok&&J(Object.keys(gc.body).sort())===J(Object.keys(good.body).sort()),'a good claim passes its own boundary and comes back with the parts it carried: '+J(gc.errs));
+ ok(gc.ok&&J(gc.body.progress)===J(p.progress),'claim boundary preserves the receipt bag without recalculating it');
  const C=(name,f,part)=>{const c=clone(good); f(c);
   const k=E.journeyClaimCheck(c,at(0));
   ok(k.ok===false&&k.errs.some(e=>e.indexOf(part)>=0),name+', refused naming '+J(part)+': '+J((k.errs||[]).slice(0,2)));};
@@ -556,6 +559,8 @@ claim(E,ok){
  C('a claim carrying the name',c=>{c.body.name='Mariam';},'claim.body.name is not carried by a claim');
  C('a claim carrying an id',c=>{c.body.id='p1';},'claim.body.id is not carried by a claim');
  C('a claim carrying a plan',c=>{c.body.plan={tier:'four'};},'claim.body.plan is not carried by a claim');
+ C('a claim carrying a forged point amount',c=>{c.body.progress.credits[0].n=9999;},'progress.credits[0].n does not match the published rate');
+ C('a claim carrying a balance or identity inside progress',c=>{c.body.progress.userId='x';},'progress.userId is not held by this product');
  C('a claim carrying a switch set',c=>{c.body.ui={};},'claim.body.ui is not carried by a claim');
  C('a claim carrying a key nobody named',c=>{c.body.secrets={};},'claim.body may not carry secrets');
  C('a claim of the wrong kind',c=>{c.kind='record';},'claim.kind is not atuned.claim');
