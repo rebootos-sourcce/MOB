@@ -1,0 +1,58 @@
+name: combined integration candidate export
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  combined:
+    if: github.head_ref == 'feat/achievements-supercomplex-integration-2026-11-30' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: npm install --no-audit --no-fund --no-save typescript@5.9.3
+      - name: combined canonical build
+        run: ./atuned_src/BUILD-engine.sh && ./atuned_src/BUILD.sh && ./funnel/BUILD-single.sh
+      - name: collect generated products only
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/combined-export"
+          mkdir -p "$out"
+          git rev-parse HEAD > "$out/SOURCE_SHA"
+          git diff --binary -- engine.js source.html atuned-packed.html funnel/tokens.css funnel/dist > "$out/generated-products.patch"
+          tar -czf "$out/generated-products.tar.gz" engine.js source.html atuned-packed.html funnel/tokens.css funnel/dist
+          (cd "$out" && sha256sum SOURCE_SHA generated-products.patch generated-products.tar.gz > SHA256SUMS)
+          git hash-object engine.js source.html atuned-packed.html funnel/dist/atuned-quiz.html > "$out/BLOBS"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: combined-generated-${{ github.event.pull_request.head.sha }}
+          path: ${{ runner.temp }}/combined-export/
+          if-no-files-found: error
+          retention-days: 7
+      - name: combined acceptance
+        run: |
+          node tests/supercomplex-progress.js
+          node tests/progress-seam.js
+          node tests/progress-entity.js
+          node tests/progress-host.js
+          node tests/progress-simulation.js
+          node tests/supercomplex-reachability.js
+          node tests/journey.js
+          node tests/trace.js
+          node tests/source-voice-intelligence.js
+      - name: browser harness
+        run: |
+          npm install -g --no-audit --no-fund playwright@1.56.1
+          npx playwright install --with-deps chromium
+          echo "NODE_PATH=$(npm root -g)" >> "$GITHUB_ENV"
+      - name: combined browser release acceptance
+        run: node tests/relvoice.js

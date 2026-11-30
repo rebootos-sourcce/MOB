@@ -683,8 +683,9 @@ function sfxCtx(){
    redone is not new. */
 var SFX_HEARD={id:null, keys:{}};
 function sfxMarksNow(){
- try{ if(typeof ladderRead!=='function'||!CURP)return [];
-  return ladderRead(CURP,Date.now()).earned.map(function(m){return m.k;}); }catch(e){ return []; }}
+ try{ if(typeof progressHostRead!=='function'||!CURP)return [];
+  if((typeof showOnly==='function'&&showOnly(CURP))||(typeof S!=='undefined'&&S.who>0))return [];
+  return ((CURP.progress&&CURP.progress.marks)||[]).map(function(m){return m.k;}); }catch(e){ return []; }}
 function sfxMarksTake(){
  if(typeof CURP==='undefined'||!CURP)return;
  if(SFX_HEARD.id!==CURP.id)SFX_HEARD={id:CURP.id, keys:{}};
@@ -694,7 +695,7 @@ function sfxMarkNew(){
  if(typeof CURP==='undefined'||!CURP||SFX_HEARD.id!==CURP.id){ sfxMarksTake(); return false; }
  var fresh=sfxMarksNow().filter(function(k){return !SFX_HEARD.keys[k];});
  fresh.forEach(function(k){SFX_HEARD.keys[k]=1;});
- return fresh.length>0;}
+ return fresh.some(function(k){var d=pgMarkDef(k);return d&&(!d.tier||progressHostCanSee(d.tier));});}
 /* THE PRESS LISTENER. Capture phase, so it runs before the press's own
    handler. It records that a press happened, and only when the switch is on
    does it do anything more: wakes the context inside the press, which is the
@@ -741,6 +742,7 @@ function sfx(name,room){
  if(!x){
   if(!SFX_TOLD[name]){ SFX_TOLD[name]=1; try{ console.warn('sfx: there is no sound named '+name); }catch(e){} }
   return false;}
+ if(x.earn&&typeof progressHostHidden==='function'&&progressHostHidden()){sfxMarksTake();return false;}
  if(sfxWhy(room))return false;
  if(x.earn&&sfxMarkNew())x=SFX_BY.mark;
  var now=Date.now();
