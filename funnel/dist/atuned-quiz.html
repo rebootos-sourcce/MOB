@@ -10344,6 +10344,392 @@ const CX_DEEP_AMEND=[
  {c:"X17",f:"fam",at:447,cut:9,put:"system",why:'the voice gate\'s abstract word list refuses framework, CO-29'},
  {c:"X18",f:"triggerMechanism",at:450,cut:9,put:"label",why:'the voice gate\'s abstract word list refuses construct, CO-29'}];
 /* ============================================================
+   THE CANON RECORDS. 29 November. The join to the graph is
+   engine/canonrec.js, and the generator that writes this table is
+   tools/canon-records.js.
+
+   EVERYTHING canon.json HOLDS, IN ONE PLACE. canon.json is the owner's
+   register file, SOURCE OS CANON, kept in reboot-os and held here at
+   vendor/reboot-os/canon.json. Eight of its parts had no table in this
+   repository and were ported row for row into engine/data/registers.js,
+   under the codes. This table is every other part: the registers this
+   repository already holds its own version of (REG_MAP marks them mob, and
+   NODES, SAB33, ARCH18, MASKS, DOMAINS, SI and HARM are those versions) and
+   the sections REG_MAP holds out of the product. The owner, 29 November:
+   it should all be in one location, wired into the graph and the
+   intelligence layer, and not compete with the engine's own tables.
+
+   A RECORD, NOT A ROW OF THE ENGINE. Each entry is one row or one key of
+   canon.json, its value exactly as canon.json writes it, under a code, CR001
+   on, kept by its part and its own key across every merge. Nothing computes from it, so no reading moves:
+   where canon.json and the engine disagree, the engine's table is what a
+   reading is made from, and CANON-MERGE-PLAN.md names each disagreement and
+   whose call it is. A record is reference, the way a footnote is.
+
+   NOT COPY. Nothing in this table is written for a person. The values are
+   canon.json's own notes, rulings and figures, in its author's register, and
+   the voice gate holds the value, the key and the path off the copy checks
+   only while nothing that ships reads them (.claude/skills/atuned-voice/check.py,
+   NOT_COPY). The names and members are read, by the graph join and by the
+   Source AI catalogue, so they stay under every gate.
+
+   NOT A RECORD OF A PERSON. No profile carries any of this, and the trace
+   graph's doors refuse a canon node from a stored layer, so the boundary
+   never sees one.
+
+   GENERATED. Do not edit by hand: run node tools/canon-records.js emit and
+   paste the table. The engine gate holds this table to what the generator
+   writes and to the vendored file, part for part.
+   ============================================================ */
+const CANON_REC=[
+ {c:"CR001",sec:"meta",canonKey:"meta/name",canonAt:["meta","name"],canonBody:"SOURCE OS CANON"},
+ {c:"CR002",sec:"meta",canonKey:"meta/version",canonAt:["meta","version"],canonBody:"1.0.1"},
+ {c:"CR003",sec:"meta",canonKey:"meta/issued",canonAt:["meta","issued"],canonBody:"2026-09-08"},
+ {c:"CR004",sec:"meta",canonKey:"meta/amended",canonAt:["meta","amended"],canonBody:"2026-10-27, The Performer hyper-complex and the Borderline-Sociopath open ruling, both from the book, chapter 17"},
+ {c:"CR005",sec:"meta",canonKey:"meta/principal",canonAt:["meta","principal"],canonBody:"Lance Powell, Tula Unified LLC"},
+ {c:"CR006",sec:"meta",canonKey:"meta/source_build",canonAt:["meta","source_build"],canonBody:{"file":"MOB_Complete_v184.html","md5":"719bfb27b4366fdef2e05748e5d71b39","integrity":"PASS 92 / WAIVED 5 / FAIL 0"}},
+ {c:"CR007",sec:"meta",canonKey:"meta/purpose",canonAt:["meta","purpose"],canonBody:"The single canonical architecture payload. Atuned, the newsletter, and the manuscript read from this file so they cannot drift apart. If a downstream product disagrees with this file, the product is wrong."},
+ {c:"CR008",sec:"meta",canonKey:"meta/consumers",canonAt:["meta","consumers"],canonBody:["Atuned","The Body of Evidence (beehiiv)","The Mechanics of Being"]},
+ {c:"CR009",sec:"meta",canonKey:"meta/tags",canonAt:["meta","tags"],canonBody:{"R":"ruled by Lance","I":"inferred, tagged in product UI","G":"honest gap"}},
+ {c:"CR010",sec:"locks",canonKey:"locks/node_count",canonAt:["locks","node_count"],canonBody:{"total":112,"in_body":108,"field":4,"note":"PERMANENT. A source saying 114 is wrong and gets corrected silently. Never surfaced as a question."}},
+ {c:"CR011",sec:"locks",canonKey:"locks/chain_operator",canonAt:["locks","chain_operator"],canonBody:"two or more at every rung"},
+ {c:"CR012",sec:"locks",canonKey:"locks/chain",canonAt:["locks","chain"],canonBody:["fetter","2+ nodes -> SABOTEUR","2+ saboteurs -> COMPLEX","2+ complexes -> HYPER-COMPLEX","2+ hyper -> SUPER-COMPLEX / CHARACTER","MASK (the seam)","ARCHETYPE","BLUEPRINT / DOMAIN"]},
+ {c:"CR013",sec:"locks",canonKey:"locks/saboteur_addresses",canonAt:["locks","saboteur_addresses"],canonBody:"GENERATIVE, never assigned. Bottom-up from fetter scores. Do not hard-code addresses to saboteurs."},
+ {c:"CR014",sec:"locks",canonKey:"locks/divine_term",canonAt:["locks","divine_term"],canonBody:"Source, never Creator"},
+ {c:"CR015",sec:"locks",canonKey:"locks/morality",canonAt:["locks","morality"],canonBody:"Morality IS the Laws of Spiritual Integrity layer. Maintenance, not judgement."},
+ {c:"CR016",sec:"locks",canonKey:"locks/element_39",canonAt:["locks","element_39"],canonBody:"Duty. Reverence is out, permanently."},
+ {c:"CR017",sec:"locks",canonKey:"locks/evil",canonAt:["locks","evil"],canonBody:"The output, never the blueprint."},
+ {c:"CR018",sec:"locks",canonKey:"locks/astrology",canonAt:["locks","astrology"],canonBody:"Display-only overlay. Failed a permutation test for convergence at p = 1.000. Never enters a number."},
+ {c:"CR019",sec:"locks",canonKey:"locks/em_dashes",canonAt:["locks","em_dashes"],canonBody:"Banned in all output. Single dash or commas."},
+ {c:"CR020",sec:"formula",canonKey:"formula/statement",canonAt:["formula","statement"],canonBody:"(Intention x Integrity) / Resistance"},
+ {c:"CR021",sec:"formula",canonKey:"formula/operational",canonAt:["formula","operational"],canonBody:"sqrt(Intention x Integrity) * 10 / (1 + 0.2*SQ/10 + 0.4*Distortion/10)"},
+ {c:"CR022",sec:"formula",canonKey:"formula/terms",canonAt:["formula","terms"],canonBody:{"Intention":"0-10, direction of will","Integrity":"0-10, hull soundness, 21 laws","SQ":"0-10, node load, the shadow","Distortion":"0-10, derived from Intention through loaded nodes, never measured separately"}},
+ {c:"CR023",sec:"formula",canonKey:"formula/coefficients",canonAt:["formula","coefficients"],canonBody:{"root":0.5,"scale":10,"sq_weight":0.2,"distortion_weight":0.4}},
+ {c:"CR024",sec:"formula",canonKey:"formula/corrected_read",canonAt:["formula","corrected_read"],canonBody:"corrected = anchor - 0.5*max(0, coherent - anchor) - 0.5*max(0, shadow - (10 - anchor))"},
+ {c:"CR025",sec:"formula",canonKey:"formula/corrected_read_note",canonAt:["formula","corrected_read_note"],canonBody:"Three probes per law. The anchor sets the value, the probes only subtract. Cannot be gamed upward. Honest respondent 4.98, self-flatterer 3.92 across 4000 responses."},
+ {c:"CR026",sec:"formula",canonKey:"formula/validation",canonAt:["formula","validation"],canonBody:{"corr_true_coherence":0.937,"test_retest":0.96,"under_30pt_honesty_shift":0.924,"under_tripled_noise":0.898,"n_simulated":1000}},
+ {c:"CR027",sec:"formula",canonKey:"formula/bands",canonAt:["formula","bands"],canonBody:[["Mastery",90,100],["Embodied",70,89],["Practicing",50,69],["Incoherent",31,49],["Corrupt",21,30],["Severe",1,20],["Collapsed",0,0]]},
+ {c:"CR028",sec:"formula",canonKey:"formula/compass",canonAt:["formula","compass"],canonBody:{"rule":"CQ >= 50 is benign. Below 50 is malignant.","depth":"(50 - CQ) / 50 as a percentage","note":"Polarity of the whole stack, not a layer and not a location in it."}},
+ {c:"CR029",sec:"formula",canonKey:"formula/vitality",canonAt:["formula","vitality"],canonBody:{"formula":"10 - SQ","independence_from_cq_r":0.742}},
+ {c:"CR030",sec:"time_axis",canonKey:"time_axis/structural",canonAt:["time_axis","structural"],canonBody:"L0 * exp(-t / tau)"},
+ {c:"CR031",sec:"time_axis",canonKey:"time_axis/felt",canonAt:["time_axis","felt"],canonBody:"structural(t) - relief(t) + rebound(t)"},
+ {c:"CR032",sec:"time_axis",canonKey:"time_axis/params",canonAt:["time_axis","params"],canonBody:{"tau_days":9,"relief_depth":0.62,"relief_scale_days":0.9,"rebound_depth":0.3,"rebound_peak_days":5,"rebound_shape_k":2.2}},
+ {c:"CR033",sec:"time_axis",canonKey:"time_axis/rebound_peak_day",canonAt:["time_axis","rebound_peak_day"],canonBody:4.5},
+ {c:"CR034",sec:"time_axis",canonKey:"time_axis/completion_day",canonAt:["time_axis","completion_day"],canonBody:27},
+ {c:"CR035",sec:"time_axis",canonKey:"time_axis/completion_derivation",canonAt:["time_axis","completion_derivation"],canonBody:"tau * ln(20) = 26.96. Five percent residual. Derived from two ruled numbers, not fitted."},
+ {c:"CR036",sec:"time_axis",canonKey:"time_axis/scope",canonAt:["time_axis","scope"],canonBody:"PER ADDRESS, not whole system. Aggregate CQ does not dip. 100 percent of released addresses read worse days 2-7 than day 1."},
+ {c:"CR037",sec:"time_axis",canonKey:"time_axis/product_requirement",canonAt:["time_axis","product_requirement"],canonBody:"Any product that runs a release MUST warn about the rebound before the release, or the user reads day five as failure and stops."},
+ {c:"CR038",sec:"evidence",canonKey:"evidence/blind_inter_rater_trial",canonAt:["evidence","blind_inter_rater_trial"],canonBody:{"band_agreement_pct":88.3,"cohens_kappa":0.836,"kappa_scale":"Landis-Koch: almost perfect","within_one_band_pct":96.7,"bootstrap_ci":[80,96.7],"charge_agreement_pct":65,"saboteur_agreement_pct":53.3,"chance_baseline_pct":3,"n_stories":30,"failure_analysis":"Charge agreement 86.8 pct where a rule fires, 27.3 pct where it falls back. The error is coverage, not logic.","status":"The only non-circular result in the corpus. State it at its size."}},
+ {c:"CR039",sec:"evidence",canonKey:"evidence/live_practice",canonAt:["evidence","live_practice"],canonBody:{"one_to_one_clients":"under 200","group":"hundreds","since":2020,"personal_releases":"approximately 15000","locked_cases":11,"note":"The practice has n. The harness has never been run on any of them. The gap is instrumentation, not recruitment."}},
+ {c:"CR040",sec:"evidence",canonKey:"evidence/not_claimed",canonAt:["evidence","not_claimed"],canonBody:["No formal controlled study.","No longitudinal data past 34 days.","Absence of observed harm is not a safety finding."]},
+ {c:"CR041",sec:"registers.nodes",canonKey:"nodes/1",canonAt:["registers","nodes",0],n:1,nm:"Fear",canonBody:[1,"Fear","Lumbar Plexus","root","fear","Avoidance"]},
+ {c:"CR042",sec:"registers.nodes",canonKey:"nodes/2",canonAt:["registers","nodes",1],n:2,nm:"Shame",canonBody:[2,"Shame","Pudendal Nerve","root","shame","Self-rejection"]},
+ {c:"CR043",sec:"registers.nodes",canonKey:"nodes/3",canonAt:["registers","nodes",2],n:3,nm:"Guilt",canonBody:[3,"Guilt","Inferior Hypogastric Plexus","root","shame","Overcompensation"]},
+ {c:"CR044",sec:"registers.nodes",canonKey:"nodes/4",canonAt:["registers","nodes",3],n:4,nm:"Control",canonBody:[4,"Control","Sacral Nerves","root","anger","Domination"]},
+ {c:"CR045",sec:"registers.nodes",canonKey:"nodes/5",canonAt:["registers","nodes",4],n:5,nm:"Insecurity",canonBody:[5,"Insecurity","Pelvic Nerve","root","fear","Dependency"]},
+ {c:"CR046",sec:"registers.nodes",canonKey:"nodes/6",canonAt:["registers","nodes",5],n:6,nm:"Victimhood",canonBody:[6,"Victimhood","Coccygeal Plexus","root","sadness","Blame"]},
+ {c:"CR047",sec:"registers.nodes",canonKey:"nodes/7",canonAt:["registers","nodes",6],n:7,nm:"Scarcity",canonBody:[7,"Scarcity","Iliac Nerve Branch","root","fear","Hoarding"]},
+ {c:"CR048",sec:"registers.nodes",canonKey:"nodes/8",canonAt:["registers","nodes",7],n:8,nm:"Entitlement",canonBody:[8,"Entitlement","Cauda Equina","root","anger","Deservingness"]},
+ {c:"CR049",sec:"registers.nodes",canonKey:"nodes/9",canonAt:["registers","nodes",8],n:9,nm:"Possession",canonBody:[9,"Possession","Gluteal Nerve","root","anger","Control of objects"]},
+ {c:"CR050",sec:"registers.nodes",canonKey:"nodes/10",canonAt:["registers","nodes",9],n:10,nm:"Lethargy",canonBody:[10,"Lethargy","Obturator Nerve","root","fear","Stagnation"]},
+ {c:"CR051",sec:"registers.nodes",canonKey:"nodes/11",canonAt:["registers","nodes",10],n:11,nm:"Resistance",canonBody:[11,"Resistance","Perineal Branch","root","fear","Holding on"]},
+ {c:"CR052",sec:"registers.nodes",canonKey:"nodes/12",canonAt:["registers","nodes",11],n:12,nm:"Compulsion",canonBody:[12,"Compulsion","Pelvic Floor Nerves","root","anxiety","Fixation"]},
+ {c:"CR053",sec:"registers.nodes",canonKey:"nodes/13",canonAt:["registers","nodes",12],n:13,nm:"Disconnection",canonBody:[13,"Disconnection","Sacral Root Ganglia","root","shock","Numbness"]},
+ {c:"CR054",sec:"registers.nodes",canonKey:"nodes/14",canonAt:["registers","nodes",13],n:14,nm:"Escapism",canonBody:[14,"Escapism","Sciatic Nerve","root","fear","Running"]},
+ {c:"CR055",sec:"registers.nodes",canonKey:"nodes/15",canonAt:["registers","nodes",14],n:15,nm:"Panic",canonBody:[15,"Panic","Lumbar Sympathetic Chain","root","fear","Unconsciousness"]},
+ {c:"CR056",sec:"registers.nodes",canonKey:"nodes/16",canonAt:["registers","nodes",15],n:16,nm:"Collapse",canonBody:[16,"Collapse","Spinal Cord Base","root","shame","Abandoning self"]},
+ {c:"CR057",sec:"registers.nodes",canonKey:"nodes/17",canonAt:["registers","nodes",16],n:17,nm:"Addiction",canonBody:[17,"Addiction","Sacral Plexus","sacral","joy","Obsession"]},
+ {c:"CR058",sec:"registers.nodes",canonKey:"nodes/18",canonAt:["registers","nodes",17],n:18,nm:"Lust",canonBody:[18,"Lust","Genitofemoral Nerve","sacral","joy","Objectification"]},
+ {c:"CR059",sec:"registers.nodes",canonKey:"nodes/19",canonAt:["registers","nodes",18],n:19,nm:"Envy",canonBody:[19,"Envy","Internal Pudendal Nerve","sacral","anger","Hatred of others' joy"]},
+ {c:"CR060",sec:"registers.nodes",canonKey:"nodes/20",canonAt:["registers","nodes",19],n:20,nm:"Jealousy",canonBody:[20,"Jealousy","Obturator Nerve","sacral","fear","Paranoia"]},
+ {c:"CR061",sec:"registers.nodes",canonKey:"nodes/21",canonAt:["registers","nodes",20],n:21,nm:"Co-Dependency",canonBody:[21,"Co-Dependency","Pelvic Splanchnic Nerves","sacral","sadness","Self-abandonment"]},
+ {c:"CR062",sec:"registers.nodes",canonKey:"nodes/22",canonAt:["registers","nodes",21],n:22,nm:"Shame of Desire",canonBody:[22,"Shame of Desire","Hypogastric Plexus","sacral","shame","Suppression"]},
+ {c:"CR063",sec:"registers.nodes",canonKey:"nodes/23",canonAt:["registers","nodes",22],n:23,nm:"Hypersexuality",canonBody:[23,"Hypersexuality","Pudendal Plexus","sacral","joy","Dissociation"]},
+ {c:"CR064",sec:"registers.nodes",canonKey:"nodes/24",canonAt:["registers","nodes",23],n:24,nm:"Avoidance of Pleasure",canonBody:[24,"Avoidance of Pleasure","Pelvic Nerve","sacral","fear","Denial of life"]},
+ {c:"CR065",sec:"registers.nodes",canonKey:"nodes/25",canonAt:["registers","nodes",24],n:25,nm:"Manipulation through Emotion",canonBody:[25,"Manipulation through Emotion","Uterovaginal Plexus","sacral","anger",""]},
+ {c:"CR066",sec:"registers.nodes",canonKey:"nodes/26",canonAt:["registers","nodes",25],n:26,nm:"Oversensitivity",canonBody:[26,"Oversensitivity","Inferior Hypogastric Plexus","sacral","sadness","Victim reactivity"]},
+ {c:"CR067",sec:"registers.nodes",canonKey:"nodes/27",canonAt:["registers","nodes",26],n:27,nm:"Fantasy",canonBody:[27,"Fantasy","Splanchnic Root","sacral","fear","Delusion"]},
+ {c:"CR068",sec:"registers.nodes",canonKey:"nodes/28",canonAt:["registers","nodes",27],n:28,nm:"Infatuation",canonBody:[28,"Infatuation","Lumbar-Sacral Overlap","sacral","joy","Idealization"]},
+ {c:"CR069",sec:"registers.nodes",canonKey:"nodes/29",canonAt:["registers","nodes",28],n:29,nm:"Obsession",canonBody:[29,"Obsession","Pelvic Ganglia","sacral","joy","Fixation"]},
+ {c:"CR070",sec:"registers.nodes",canonKey:"nodes/30",canonAt:["registers","nodes",29],n:30,nm:"Guilt of Pleasure",canonBody:[30,"Guilt of Pleasure","Sacral Outflow","sacral","joy","Self-denial"]},
+ {c:"CR071",sec:"registers.nodes",canonKey:"nodes/31",canonAt:["registers","nodes",30],n:31,nm:"Need for Approval",canonBody:[31,"Need for Approval","Iliac Branches","sacral","joy","Conformity"]},
+ {c:"CR072",sec:"registers.nodes",canonKey:"nodes/32",canonAt:["registers","nodes",31],n:32,nm:"Excess Emotion",canonBody:[32,"Excess Emotion","Urogenital Nerve","sacral","joy","Flooding"]},
+ {c:"CR073",sec:"registers.nodes",canonKey:"nodes/33",canonAt:["registers","nodes",32],n:33,nm:"Pride",canonBody:[33,"Pride","Celiac Plexus","solar","anger","Superiority"]},
+ {c:"CR074",sec:"registers.nodes",canonKey:"nodes/34",canonAt:["registers","nodes",33],n:34,nm:"Arrogance",canonBody:[34,"Arrogance","Greater Splanchnic Nerve","solar","anger","Inflated self"]},
+ {c:"CR075",sec:"registers.nodes",canonKey:"nodes/35",canonAt:["registers","nodes",34],n:35,nm:"Competition",canonBody:[35,"Competition","Aortic Plexus","solar","anger","Division"]},
+ {c:"CR076",sec:"registers.nodes",canonKey:"nodes/36",canonAt:["registers","nodes",35],n:36,nm:"Anger",canonBody:[36,"Anger","Celiac Plexus","solar","anger","Attack"]},
+ {c:"CR077",sec:"registers.nodes",canonKey:"nodes/37",canonAt:["registers","nodes",36],n:37,nm:"Judgment",canonBody:[37,"Judgment","Splanchnic Plexus","solar","disgust","Projection"]},
+ {c:"CR078",sec:"registers.nodes",canonKey:"nodes/38",canonAt:["registers","nodes",37],n:38,nm:"Entitlement (Will-based)",canonBody:[38,"Entitlement (Will-based)","Renal Plexus","solar","anger",""]},
+ {c:"CR079",sec:"registers.nodes",canonKey:"nodes/39",canonAt:["registers","nodes",38],n:39,nm:"Rebellion",canonBody:[39,"Rebellion","Renal Ganglia","solar","anger","Misalignment"]},
+ {c:"CR080",sec:"registers.nodes",canonKey:"nodes/40",canonAt:["registers","nodes",39],n:40,nm:"Perfectionism",canonBody:[40,"Perfectionism","Mesenteric Plexus","solar","disgust","Rigidity"]},
+ {c:"CR081",sec:"registers.nodes",canonKey:"nodes/41",canonAt:["registers","nodes",40],n:41,nm:"Force",canonBody:[41,"Force","Splenic Plexus","solar","anger","Overpowering"]},
+ {c:"CR082",sec:"registers.nodes",canonKey:"nodes/42",canonAt:["registers","nodes",41],n:42,nm:"Rigidity",canonBody:[42,"Rigidity","Pancreatic Plexus","solar","disgust","Inflexibility"]},
+ {c:"CR083",sec:"registers.nodes",canonKey:"nodes/43",canonAt:["registers","nodes",42],n:43,nm:"Resentment",canonBody:[43,"Resentment","Suprarenal Plexus","solar","resent","Withholding love"]},
+ {c:"CR084",sec:"registers.nodes",canonKey:"nodes/44",canonAt:["registers","nodes",43],n:44,nm:"Unworthiness",canonBody:[44,"Unworthiness","Inferior Mesenteric Plexus","solar","shame","Minimization"]},
+ {c:"CR085",sec:"registers.nodes",canonKey:"nodes/45",canonAt:["registers","nodes",44],n:45,nm:"Anxiety",canonBody:[45,"Anxiety","Adrenal Medulla","solar","fear","Future fear"]},
+ {c:"CR086",sec:"registers.nodes",canonKey:"nodes/46",canonAt:["registers","nodes",45],n:46,nm:"Self-Judgment",canonBody:[46,"Self-Judgment","Epigastric Branches","solar","shame","Harshness"]},
+ {c:"CR087",sec:"registers.nodes",canonKey:"nodes/47",canonAt:["registers","nodes",46],n:47,nm:"Need to Win",canonBody:[47,"Need to Win","Vagus-Liver Plexus","solar","anger","Domination"]},
+ {c:"CR088",sec:"registers.nodes",canonKey:"nodes/48",canonAt:["registers","nodes",47],n:48,nm:"Superiority",canonBody:[48,"Superiority","Hepatic Nerve","solar","anger","Distinction"]},
+ {c:"CR089",sec:"registers.nodes",canonKey:"nodes/49",canonAt:["registers","nodes",48],n:49,nm:"Hatred",canonBody:[49,"Hatred","Cardiac Plexus","heart","anger","Vengeance"]},
+ {c:"CR090",sec:"registers.nodes",canonKey:"nodes/50",canonAt:["registers","nodes",49],n:50,nm:"Resentment (Heart)",canonBody:[50,"Resentment (Heart)","Thoracic Nerves","heart","resent",""]},
+ {c:"CR091",sec:"registers.nodes",canonKey:"nodes/51",canonAt:["registers","nodes",50],n:51,nm:"Self-Judgment (Heart)",canonBody:[51,"Self-Judgment (Heart)","Vagus Nerve","heart","shame",""]},
+ {c:"CR092",sec:"registers.nodes",canonKey:"nodes/52",canonAt:["registers","nodes",51],n:52,nm:"Betrayal",canonBody:[52,"Betrayal","Thoracic Plexus","heart","sadness","Abandonment"]},
+ {c:"CR093",sec:"registers.nodes",canonKey:"nodes/53",canonAt:["registers","nodes",52],n:53,nm:"Separation",canonBody:[53,"Separation","Pericardial Nerve","heart","sadness","Isolation"]},
+ {c:"CR094",sec:"registers.nodes",canonKey:"nodes/54",canonAt:["registers","nodes",53],n:54,nm:"Martyrdom",canonBody:[54,"Martyrdom","Intercostal Nerves","heart","sadness","Guilt-driven love"]},
+ {c:"CR095",sec:"registers.nodes",canonKey:"nodes/55",canonAt:["registers","nodes",54],n:55,nm:"Longing",canonBody:[55,"Longing","Cardiac Nerve Plexus","heart","sadness","Fantasy"]},
+ {c:"CR096",sec:"registers.nodes",canonKey:"nodes/56",canonAt:["registers","nodes",55],n:56,nm:"Closed Heart",canonBody:[56,"Closed Heart","Costal Branches","heart","sadness","Armor"]},
+ {c:"CR097",sec:"registers.nodes",canonKey:"nodes/57",canonAt:["registers","nodes",56],n:57,nm:"Manipulative Kindness",canonBody:[57,"Manipulative Kindness","Phrenic Nerve","heart","resent","Transactional giving"]},
+ {c:"CR098",sec:"registers.nodes",canonKey:"nodes/58",canonAt:["registers","nodes",57],n:58,nm:"Expectation",canonBody:[58,"Expectation","Pulmonary Nerve Plexus","heart","love","Contractual love"]},
+ {c:"CR099",sec:"registers.nodes",canonKey:"nodes/59",canonAt:["registers","nodes",58],n:59,nm:"Blame",canonBody:[59,"Blame","Thoracic Ganglia","heart","resent","Externalization"]},
+ {c:"CR100",sec:"registers.nodes",canonKey:"nodes/60",canonAt:["registers","nodes",59],n:60,nm:"False Love",canonBody:[60,"False Love","Anterior Thoracic Roots","heart","love","Projection"]},
+ {c:"CR101",sec:"registers.nodes",canonKey:"nodes/61",canonAt:["registers","nodes",60],n:61,nm:"Rejection",canonBody:[61,"Rejection","Vagal Branches","heart","disgust","Othering"]},
+ {c:"CR102",sec:"registers.nodes",canonKey:"nodes/62",canonAt:["registers","nodes",61],n:62,nm:"Avoidance of Grief",canonBody:[62,"Avoidance of Grief","Great Cardiac Nerve","heart","sadness","Suppression"]},
+ {c:"CR103",sec:"registers.nodes",canonKey:"nodes/63",canonAt:["registers","nodes",62],n:63,nm:"Need to be Needed",canonBody:[63,"Need to be Needed","Coronary Plexus","heart","joy","Validation"]},
+ {c:"CR104",sec:"registers.nodes",canonKey:"nodes/64",canonAt:["registers","nodes",63],n:64,nm:"Deceit",canonBody:[64,"Deceit","Cervical Plexus","throat","resent","Manipulation"]},
+ {c:"CR105",sec:"registers.nodes",canonKey:"nodes/65",canonAt:["registers","nodes",64],n:65,nm:"Self-Silencing",canonBody:[65,"Self-Silencing","Vagus Nerve","throat","resent","Withholding"]},
+ {c:"CR106",sec:"registers.nodes",canonKey:"nodes/66",canonAt:["registers","nodes",65],n:66,nm:"People Pleasing",canonBody:[66,"People Pleasing","Superior Laryngeal Nerve","throat","joy","Inauthenticity"]},
+ {c:"CR107",sec:"registers.nodes",canonKey:"nodes/67",canonAt:["registers","nodes",66],n:67,nm:"Lying",canonBody:[67,"Lying","Recurrent Laryngeal Nerve","throat","resent","Protection"]},
+ {c:"CR108",sec:"registers.nodes",canonKey:"nodes/68",canonAt:["registers","nodes",67],n:68,nm:"Interrupting",canonBody:[68,"Interrupting","Pharyngeal Nerve","throat","shame","Imposition"]},
+ {c:"CR109",sec:"registers.nodes",canonKey:"nodes/69",canonAt:["registers","nodes",68],n:69,nm:"Comparison",canonBody:[69,"Comparison","Accessory Nerve","throat","resent","Envy"]},
+ {c:"CR110",sec:"registers.nodes",canonKey:"nodes/70",canonAt:["registers","nodes",69],n:70,nm:"Excuse",canonBody:[70,"Excuse","Glossopharyngeal Nerve","throat","sadness",""]},
+ {c:"CR111",sec:"registers.nodes",canonKey:"nodes/71",canonAt:["registers","nodes",70],n:71,nm:"Stage Performing",canonBody:[71,"Stage Performing","Laryngeal Plexus","throat","shame","Persona"]},
+ {c:"CR112",sec:"registers.nodes",canonKey:"nodes/72",canonAt:["registers","nodes",71],n:72,nm:"Speaking to be Right",canonBody:[72,"Speaking to be Right","Cervical Ganglia","throat","shame","Righteousness"]},
+ {c:"CR113",sec:"registers.nodes",canonKey:"nodes/73",canonAt:["registers","nodes",72],n:73,nm:"Manic Expression",canonBody:[73,"Manic Expression","Spinal Accessory Nerve","throat","shame","Energy discharge"]},
+ {c:"CR114",sec:"registers.nodes",canonKey:"nodes/74",canonAt:["registers","nodes",73],n:74,nm:"Talking to Avoid Feeling",canonBody:[74,"Talking to Avoid Feeling","Subclavian Nerve","throat","fear","Avoidance"]},
+ {c:"CR115",sec:"registers.nodes",canonKey:"nodes/75",canonAt:["registers","nodes",74],n:75,nm:"Using Spiritual Language to Manipulate",canonBody:[75,"Using Spiritual Language to Manipulate","Brachial Plexus","throat","sadness",""]},
+ {c:"CR116",sec:"registers.nodes",canonKey:"nodes/76",canonAt:["registers","nodes",75],n:76,nm:"Delusion",canonBody:[76,"Delusion","Optic Nerve","eye","shock","Illusion"]},
+ {c:"CR117",sec:"registers.nodes",canonKey:"nodes/77",canonAt:["registers","nodes",76],n:77,nm:"Cynicism",canonBody:[77,"Cynicism","Oculomotor Nerve","eye","disgust","Dismissal"]},
+ {c:"CR118",sec:"registers.nodes",canonKey:"nodes/78",canonAt:["registers","nodes",77],n:78,nm:"Distrust",canonBody:[78,"Distrust","Abducens Nerve","eye","fear","Suspicion"]},
+ {c:"CR119",sec:"registers.nodes",canonKey:"nodes/79",canonAt:["registers","nodes",78],n:79,nm:"Hypervigilance",canonBody:[79,"Hypervigilance","Optic Chiasm","eye","fear","Overthinking"]},
+ {c:"CR120",sec:"registers.nodes",canonKey:"nodes/80",canonAt:["registers","nodes",79],n:80,nm:"Dogma",canonBody:[80,"Dogma","Pineal Gland","eye","disgust","Rigidity"]},
+ {c:"CR121",sec:"registers.nodes",canonKey:"nodes/81",canonAt:["registers","nodes",80],n:81,nm:"Overanalysis",canonBody:[81,"Overanalysis","Trigeminal Nerve","eye","shock","Paralysis"]},
+ {c:"CR122",sec:"registers.nodes",canonKey:"nodes/82",canonAt:["registers","nodes",81],n:82,nm:"Projection",canonBody:[82,"Projection","Visual Cortex","eye","resent","Blame"]},
+ {c:"CR123",sec:"registers.nodes",canonKey:"nodes/83",canonAt:["registers","nodes",82],n:83,nm:"Paranoia",canonBody:[83,"Paranoia","Lateral Geniculate","eye","fear","Narrative spinning"]},
+ {c:"CR124",sec:"registers.nodes",canonKey:"nodes/84",canonAt:["registers","nodes",83],n:84,nm:"Distortion",canonBody:[84,"Distortion","Occipital Nerve","eye","disgust","Mis-seeing"]},
+ {c:"CR125",sec:"registers.nodes",canonKey:"nodes/85",canonAt:["registers","nodes",84],n:85,nm:"Doubt",canonBody:[85,"Doubt","Cortical Visual Pathway","eye","fear","Dismissal"]},
+ {c:"CR126",sec:"registers.nodes",canonKey:"nodes/86",canonAt:["registers","nodes",85],n:86,nm:"Idealism",canonBody:[86,"Idealism","Supraoptic Nucleus","eye","joy",""]},
+ {c:"CR127",sec:"registers.nodes",canonKey:"nodes/87",canonAt:["registers","nodes",86],n:87,nm:"Lack of Discernment",canonBody:[87,"Lack of Discernment","Thalamus","eye","shock","Blind trust"]},
+ {c:"CR128",sec:"registers.nodes",canonKey:"nodes/88",canonAt:["registers","nodes",87],n:88,nm:"Doubt of Source",canonBody:[88,"Doubt of Source","Corpus Callosum","crown","fear","Separation"]},
+ {c:"CR129",sec:"registers.nodes",canonKey:"nodes/89",canonAt:["registers","nodes",88],n:89,nm:"Hubris",canonBody:[89,"Hubris","Prefrontal Cortex","crown","anger","Ego-Source complex"]},
+ {c:"CR130",sec:"registers.nodes",canonKey:"nodes/90",canonAt:["registers","nodes",89],n:90,nm:"Spiritual Pride",canonBody:[90,"Spiritual Pride","Pineal-Hypothalamic Axis","crown","anger","Superiority"]},
+ {c:"CR131",sec:"registers.nodes",canonKey:"nodes/91",canonAt:["registers","nodes",90],n:91,nm:"Nihilism",canonBody:[91,"Nihilism","Parietal Cortex","crown","disgust","Apathy"]},
+ {c:"CR132",sec:"registers.nodes",canonKey:"nodes/92",canonAt:["registers","nodes",91],n:92,nm:"Spiritual Escapism",canonBody:[92,"Spiritual Escapism","Dorsal Raphe Nucleus","crown","fear","Bypass"]},
+ {c:"CR133",sec:"registers.nodes",canonKey:"nodes/93",canonAt:["registers","nodes",92],n:93,nm:"False Humility",canonBody:[93,"False Humility","Frontal Lobe","crown","shame","Manipulation"]},
+ {c:"CR134",sec:"registers.nodes",canonKey:"nodes/94",canonAt:["registers","nodes",93],n:94,nm:"Seeking Validation",canonBody:[94,"Seeking Validation","Cerebral Cortex","crown","joy","Worship addiction"]},
+ {c:"CR135",sec:"registers.nodes",canonKey:"nodes/95",canonAt:["registers","nodes",94],n:95,nm:"Savior Complex",canonBody:[95,"Savior Complex","Posterior Cingulate","crown","sadness","Overreach"]},
+ {c:"CR136",sec:"registers.nodes",canonKey:"nodes/96",canonAt:["registers","nodes",95],n:96,nm:"Condemnation",canonBody:[96,"Condemnation","Reticular Formation","crown","disgust","Judgment"]},
+ {c:"CR137",sec:"registers.nodes",canonKey:"nodes/97",canonAt:["registers","nodes",96],n:97,nm:"Need to be Special",canonBody:[97,"Need to be Special","Anterior Cingulate","crown","joy","Distinction"]},
+ {c:"CR138",sec:"registers.nodes",canonKey:"nodes/98",canonAt:["registers","nodes",97],n:98,nm:"Unworthy of Source",canonBody:[98,"Unworthy of Source","Pineal-Amygdala Axis","crown","shame","Disbelief"]},
+ {c:"CR139",sec:"registers.nodes",canonKey:"nodes/99",canonAt:["registers","nodes",98],n:99,nm:"Knowing Better than Source",canonBody:[99,"Knowing Better than Source","Default Mode Network","crown","anger","Arrogance"]},
+ {c:"CR140",sec:"registers.nodes",canonKey:"nodes/100",canonAt:["registers","nodes",99],n:100,nm:"Denial of Truth",canonBody:[100,"Denial of Truth","Medial Forebrain Bundle","crown","shock","Resistance"]},
+ {c:"CR141",sec:"registers.nodes",canonKey:"nodes/101",canonAt:["registers","nodes",100],n:101,nm:"Rejection of Spirit",canonBody:[101,"Rejection of Spirit","Posterior Commissure","crown","disgust","Abandonment"]},
+ {c:"CR142",sec:"registers.nodes",canonKey:"nodes/102",canonAt:["registers","nodes",101],n:102,nm:"Fear of Source",canonBody:[102,"Fear of Source","Temporal Lobe","crown","fear","Dread"]},
+ {c:"CR143",sec:"registers.nodes",canonKey:"nodes/103",canonAt:["registers","nodes",102],n:103,nm:"Anger at Source",canonBody:[103,"Anger at Source","Hypothalamus","crown","anger","Rebellion"]},
+ {c:"CR144",sec:"registers.nodes",canonKey:"nodes/104",canonAt:["registers","nodes",103],n:104,nm:"Forgetfulness",canonBody:[104,"Forgetfulness","Hippocampus","crown","sadness","Amnesia"]},
+ {c:"CR145",sec:"registers.nodes",canonKey:"nodes/105",canonAt:["registers","nodes",104],n:105,nm:"Denial of Light",canonBody:[105,"Denial of Light","Epithalamus","crown","fear","Avoidance"]},
+ {c:"CR146",sec:"registers.nodes",canonKey:"nodes/106",canonAt:["registers","nodes",105],n:106,nm:"Rejection of Unity",canonBody:[106,"Rejection of Unity","Neocortex","crown","disgust","Separation"]},
+ {c:"CR147",sec:"registers.nodes",canonKey:"nodes/107",canonAt:["registers","nodes",106],n:107,nm:"Self-Exclusion",canonBody:[107,"Self-Exclusion","Superior Sagittal Sinus","crown","shame","Disconnection"]},
+ {c:"CR148",sec:"registers.nodes",canonKey:"nodes/108",canonAt:["registers","nodes",107],n:108,nm:"Endless Seeking",canonBody:[108,"Endless Seeking","Ascension Column","crown","sadness","**TRUNCATED IN SOURCE**"]},
+ {c:"CR149",sec:"registers.nodes",canonKey:"nodes/109",canonAt:["registers","nodes",108],n:109,nm:"Gaia Gateway",canonBody:[109,"Gaia Gateway","Inferior Tibial Branch","field","shock",""]},
+ {c:"CR150",sec:"registers.nodes",canonKey:"nodes/110",canonAt:["registers","nodes",109],n:110,nm:"Earth Star",canonBody:[110,"Earth Star","Inferior Tibial Branch","field","shock",""]},
+ {c:"CR151",sec:"registers.nodes",canonKey:"nodes/111",canonAt:["registers","nodes",110],n:111,nm:"Soul Star",canonBody:[111,"Soul Star","Transpersonal Axis","field","shock",""]},
+ {c:"CR152",sec:"registers.nodes",canonKey:"nodes/112",canonAt:["registers","nodes",111],n:112,nm:"Stellar Gateway",canonBody:[112,"Stellar Gateway","Transpersonal Axis","field","shock",""]},
+ {c:"CR153",sec:"registers.fetters",canonKey:"fetters/Fear",canonAt:["registers","fetters",0],nm:"Fear",canonBody:["Fear","Lumbar Plexus",1,"R"]},
+ {c:"CR154",sec:"registers.fetters",canonKey:"fetters/Anger",canonAt:["registers","fetters",1],nm:"Anger",canonBody:["Anger","Celiac Plexus",36,"R"]},
+ {c:"CR155",sec:"registers.fetters",canonKey:"fetters/Shame",canonAt:["registers","fetters",2],nm:"Shame",canonBody:["Shame","Pudendal Nerve",2,"R"]},
+ {c:"CR156",sec:"registers.fetters",canonKey:"fetters/Disgust",canonAt:["registers","fetters",3],nm:"Disgust",canonBody:["Disgust","Sacral / Dermis",null,"R"]},
+ {c:"CR157",sec:"registers.fetters",canonKey:"fetters/Apathy",canonAt:["registers","fetters",4],nm:"Apathy",canonBody:["Apathy","Shoulder / Throat",null,"R"]},
+ {c:"CR158",sec:"registers.fetters",canonKey:"fetters/Shock",canonAt:["registers","fetters",5],nm:"Shock",canonBody:["Shock","Dermis",null,"R"]},
+ {c:"CR159",sec:"registers.fetters",canonKey:"fetters/Sad",canonAt:["registers","fetters",6],nm:"Sad",canonBody:["Sad","Inferior Cardiac",null,"R"]},
+ {c:"CR160",sec:"registers.fetters",canonKey:"fetters/Surprise",canonAt:["registers","fetters",7],nm:"Surprise",canonBody:["Surprise","address pending",null,"R"]},
+ {c:"CR161",sec:"registers.fetters",canonKey:"fetters/Anticipation",canonAt:["registers","fetters",8],nm:"Anticipation",canonBody:["Anticipation","address pending",null,"R"]},
+ {c:"CR162",sec:"registers.saboteurs",canonKey:"saboteurs/Avoider",canonAt:["registers","saboteurs",0],nm:"Avoider",canonBody:["Avoider",[["fear",3,5]]]},
+ {c:"CR163",sec:"registers.saboteurs",canonKey:"saboteurs/Controller",canonAt:["registers","saboteurs",1],nm:"Controller",canonBody:["Controller",[["fear",7,10],["anger",5,8]]]},
+ {c:"CR164",sec:"registers.saboteurs",canonKey:"saboteurs/Victim",canonAt:["registers","saboteurs",2],nm:"Victim",canonBody:["Victim",[["sadness",6,8],["resent",4,6]]]},
+ {c:"CR165",sec:"registers.saboteurs",canonKey:"saboteurs/Perfectionist",canonAt:["registers","saboteurs",3],nm:"Perfectionist",canonBody:["Perfectionist",[["disgust",5,7],["anger",4,6]]]},
+ {c:"CR166",sec:"registers.saboteurs",canonKey:"saboteurs/Pleaser",canonAt:["registers","saboteurs",4],nm:"Pleaser",canonBody:["Pleaser",[["joy",3,5],["fear",2,4]]]},
+ {c:"CR167",sec:"registers.saboteurs",canonKey:"saboteurs/Hyper-Achiever",canonAt:["registers","saboteurs",5],nm:"Hyper-Achiever",canonBody:["Hyper-Achiever",[["joy",5,7],["fear",4,6]]]},
+ {c:"CR168",sec:"registers.saboteurs",canonKey:"saboteurs/Hyper-Rational",canonAt:["registers","saboteurs",6],nm:"Hyper-Rational",canonBody:["Hyper-Rational",[["shock",2,4],["disgust",3,5]]]},
+ {c:"CR169",sec:"registers.saboteurs",canonKey:"saboteurs/Hyper-Vigilant",canonAt:["registers","saboteurs",7],nm:"Hyper-Vigilant",canonBody:["Hyper-Vigilant",[["fear",7,9],["anger",5,7]]]},
+ {c:"CR170",sec:"registers.saboteurs",canonKey:"saboteurs/Restless",canonAt:["registers","saboteurs",8],nm:"Restless",canonBody:["Restless",[["joy",4,6],["fear",3,5]]]},
+ {c:"CR171",sec:"registers.saboteurs",canonKey:"saboteurs/Stickler",canonAt:["registers","saboteurs",9],nm:"Stickler",canonBody:["Stickler",[["disgust",4,6],["anger",4,6]]]},
+ {c:"CR172",sec:"registers.saboteurs",canonKey:"saboteurs/Judge",canonAt:["registers","saboteurs",10],nm:"Judge",canonBody:["Judge",[["disgust",6,8],["resent",5,7]]]},
+ {c:"CR173",sec:"registers.saboteurs",canonKey:"saboteurs/Deflector",canonAt:["registers","saboteurs",11],nm:"Deflector",canonBody:["Deflector",[["shame",4,6],["anger",4,6]]]},
+ {c:"CR174",sec:"registers.saboteurs",canonKey:"saboteurs/Dramatizer",canonAt:["registers","saboteurs",12],nm:"Dramatizer",canonBody:["Dramatizer",[["shock",6,8],["sadness",4,6]]]},
+ {c:"CR175",sec:"registers.saboteurs",canonKey:"saboteurs/Worrywart",canonAt:["registers","saboteurs",13],nm:"Worrywart",canonBody:["Worrywart",[["fear",6,8],["sadness",3,5]]]},
+ {c:"CR176",sec:"registers.saboteurs",canonKey:"saboteurs/Loner",canonAt:["registers","saboteurs",14],nm:"Loner",canonBody:["Loner",[["sadness",6,8],["fear",5,7]]]},
+ {c:"CR177",sec:"registers.saboteurs",canonKey:"saboteurs/People-Pleaser",canonAt:["registers","saboteurs",15],nm:"People-Pleaser",canonBody:["People-Pleaser",[["joy",4,6],["shame",3,5]]]},
+ {c:"CR178",sec:"registers.saboteurs",canonKey:"saboteurs/Skeptic",canonAt:["registers","saboteurs",16],nm:"Skeptic",canonBody:["Skeptic",[["disgust",5,7],["shock",3,5]]]},
+ {c:"CR179",sec:"registers.saboteurs",canonKey:"saboteurs/Dreamer",canonAt:["registers","saboteurs",17],nm:"Dreamer",canonBody:["Dreamer",[["joy",3,5],["sadness",2,4]]]},
+ {c:"CR180",sec:"registers.saboteurs",canonKey:"saboteurs/Procrastinator",canonAt:["registers","saboteurs",18],nm:"Procrastinator",canonBody:["Procrastinator",[["fear",4,6],["sadness",3,5]]]},
+ {c:"CR181",sec:"registers.saboteurs",canonKey:"saboteurs/Imposter",canonAt:["registers","saboteurs",19],nm:"Imposter",canonBody:["Imposter",[["shame",5,7],["fear",4,6]]]},
+ {c:"CR182",sec:"registers.saboteurs",canonKey:"saboteurs/Aggressor",canonAt:["registers","saboteurs",20],nm:"Aggressor",canonBody:["Aggressor",[["anger",7,9],["resent",6,8]]]},
+ {c:"CR183",sec:"registers.saboteurs",canonKey:"saboteurs/Martyr",canonAt:["registers","saboteurs",21],nm:"Martyr",canonBody:["Martyr",[["sadness",6,8],["resent",4,6]]]},
+ {c:"CR184",sec:"registers.saboteurs",canonKey:"saboteurs/Cynic",canonAt:["registers","saboteurs",22],nm:"Cynic",canonBody:["Cynic",[["disgust",6,8],["sadness",4,6]]]},
+ {c:"CR185",sec:"registers.saboteurs",canonKey:"saboteurs/Manipulator",canonAt:["registers","saboteurs",23],nm:"Manipulator",canonBody:["Manipulator",[["resent",6,8],["anger",5,7]]]},
+ {c:"CR186",sec:"registers.saboteurs",canonKey:"saboteurs/Overthinker",canonAt:["registers","saboteurs",24],nm:"Overthinker",canonBody:["Overthinker",[["fear",5,7],["shame",4,6]]]},
+ {c:"CR187",sec:"registers.saboteurs",canonKey:"saboteurs/Escapist",canonAt:["registers","saboteurs",25],nm:"Escapist",canonBody:["Escapist",[["joy",4,6],["fear",6,8]]]},
+ {c:"CR188",sec:"registers.saboteurs",canonKey:"saboteurs/Nihilist",canonAt:["registers","saboteurs",26],nm:"Nihilist",canonBody:["Nihilist",[["disgust",7,9],["sadness",5,7]]]},
+ {c:"CR189",sec:"registers.saboteurs",canonKey:"saboteurs/Innocent",canonAt:["registers","saboteurs",27],nm:"Innocent",canonBody:["Innocent",[["fear",2,4]]]},
+ {c:"CR190",sec:"registers.saboteurs",canonKey:"saboteurs/Pessimist",canonAt:["registers","saboteurs",28],nm:"Pessimist",canonBody:["Pessimist",[["sadness",5,7],["fear",4,6]]]},
+ {c:"CR191",sec:"registers.saboteurs",canonKey:"saboteurs/Catastrophizer",canonAt:["registers","saboteurs",29],nm:"Catastrophizer",canonBody:["Catastrophizer",[["fear",8,10],["sadness",6,8]]]},
+ {c:"CR192",sec:"registers.saboteurs",canonKey:"saboteurs/Enabler",canonAt:["registers","saboteurs",30],nm:"Enabler",canonBody:["Enabler",[["joy",3,5],["shame",4,6]]]},
+ {c:"CR193",sec:"registers.saboteurs",canonKey:"saboteurs/Control Freak",canonAt:["registers","saboteurs",31],nm:"Control Freak",canonBody:["Control Freak",[["fear",7,9],["anger",5,7]]]},
+ {c:"CR194",sec:"registers.saboteurs",canonKey:"saboteurs/Negotiator",canonAt:["registers","saboteurs",32],nm:"Negotiator",canonBody:["Negotiator",[["fear",3,5],["joy",4,6]]]},
+ {c:"CR195",sec:"registers.complexes",canonKey:"complexes/Dominance Enforcement",canonAt:["registers","complexes",0],nm:"Dominance Enforcement",parts:["Controller","Judge"],canonBody:["Dominance Enforcement","♜",["Controller","Judge"],"R","Named in the malignant narcissism trace."]},
+ {c:"CR196",sec:"registers.complexes",canonKey:"complexes/Blame Displacement",canonAt:["registers","complexes",1],nm:"Blame Displacement",parts:["Aggressor","Deflector"],canonBody:["Blame Displacement","↺",["Aggressor","Deflector"],"R","Named in the malignant narcissism trace."]},
+ {c:"CR197",sec:"registers.complexes",canonKey:"complexes/Superiority-Persecution",canonAt:["registers","complexes",2],nm:"Superiority-Persecution",parts:["Hyper-Achiever","Victim"],canonBody:["Superiority-Persecution","⚔",["Hyper-Achiever","Victim"],"R","Named in the malignant narcissism trace. Victim runs split."]},
+ {c:"CR198",sec:"registers.complexes",canonKey:"complexes/Narcissistic",canonAt:["registers","complexes",3],nm:"Narcissistic",parts:["Controller","Hyper-Achiever","Judge"],canonBody:["Narcissistic","◉",["Controller","Hyper-Achiever","Judge"],"R","Lance dictated: entitlement, justification, comparison, judgment. Four nodes, three of them addressed."]},
+ {c:"CR199",sec:"registers.complexes",canonKey:"complexes/Machiavellian Tactics",canonAt:["registers","complexes",4],nm:"Machiavellian Tactics",parts:["Manipulator","Skeptic"],canonBody:["Machiavellian Tactics","♟",["Manipulator","Skeptic"],"R","Rebel removed, ruled a Jungian archetype."]},
+ {c:"CR200",sec:"registers.complexes",canonKey:"complexes/Antisocial",canonAt:["registers","complexes",5],nm:"Antisocial",parts:["Aggressor","Deflector"],canonBody:["Antisocial","☠",["Aggressor","Deflector"],"R","Rebel removed."]},
+ {c:"CR201",sec:"registers.complexes",canonKey:"complexes/Oscillation",canonAt:["registers","complexes",6],nm:"Oscillation",parts:["Dramatizer","Restless","Victim"],canonBody:["Oscillation","∿",["Dramatizer","Restless","Victim"],"R","Filed as Bipolar in the March table."]},
+ {c:"CR202",sec:"registers.complexes",canonKey:"complexes/Abandonment Reactivity",canonAt:["registers","complexes",7],nm:"Abandonment Reactivity",parts:["Victim","People-Pleaser","Imposter"],canonBody:["Abandonment Reactivity","☄",["Victim","People-Pleaser","Imposter"],"R","Filed as BPD."]},
+ {c:"CR203",sec:"registers.complexes",canonKey:"complexes/Rigidity",canonAt:["registers","complexes",8],nm:"Rigidity",parts:["Stickler","Perfectionist","Hyper-Vigilant"],canonBody:["Rigidity","▦",["Stickler","Perfectionist","Hyper-Vigilant"],"R","Filed as OCPD."]},
+ {c:"CR204",sec:"registers.complexes",canonKey:"complexes/Attention Seeking",canonAt:["registers","complexes",9],nm:"Attention Seeking",parts:["Dramatizer","People-Pleaser","Dreamer"],canonBody:["Attention Seeking","✺",["Dramatizer","People-Pleaser","Dreamer"],"R","Filed as Histrionic."]},
+ {c:"CR205",sec:"registers.complexes",canonKey:"complexes/Threat Scanning",canonAt:["registers","complexes",10],nm:"Threat Scanning",parts:["Worrywart","Hyper-Vigilant","Avoider"],canonBody:["Threat Scanning","◈",["Worrywart","Hyper-Vigilant","Avoider"],"R","Filed as Anxiety Disorders."]},
+ {c:"CR206",sec:"registers.complexes",canonKey:"complexes/Collapse",canonAt:["registers","complexes",11],nm:"Collapse",parts:["Victim","Pessimist","Loner"],canonBody:["Collapse","↓",["Victim","Pessimist","Loner"],"R","Filed as Depression."]},
+ {c:"CR207",sec:"registers.complexes",canonKey:"complexes/Scatter",canonAt:["registers","complexes",12],nm:"Scatter",parts:["Restless","Dreamer","Imposter"],canonBody:["Scatter","∷",["Restless","Dreamer","Imposter"],"R","Filed as ADHD."]},
+ {c:"CR208",sec:"registers.complexes",canonKey:"complexes/Anticipatory Freeze",canonAt:["registers","complexes",13],nm:"Anticipatory Freeze",parts:["Overthinker","Procrastinator","Avoider"],canonBody:["Anticipatory Freeze","❄",["Overthinker","Procrastinator","Avoider"],"I","Negative Affectivity cluster. Anxiousness, perseveration and withdrawal co-load in PID-5. The saboteurs that stall before motion."]},
+ {c:"CR209",sec:"registers.complexes",canonKey:"complexes/Catastrophic Bracing",canonAt:["registers","complexes",14],nm:"Catastrophic Bracing",parts:["Catastrophizer","Worrywart","Hyper-Vigilant"],canonBody:["Catastrophic Bracing","⚡",["Catastrophizer","Worrywart","Hyper-Vigilant"],"I","Negative Affectivity at the high end. Fear 6 to 10 across all three profiles. The body already at the worst outcome."]},
+ {c:"CR210",sec:"registers.complexes",canonKey:"complexes/Meaning Withdrawal",canonAt:["registers","complexes",15],nm:"Meaning Withdrawal",parts:["Nihilist","Cynic","Pessimist"],canonBody:["Meaning Withdrawal","◌",["Nihilist","Cynic","Pessimist"],"I","Detachment spectrum. Anhedonia plus restricted affectivity. All three are disgust-plus-sadness profiles."]},
+ {c:"CR211",sec:"registers.complexes",canonKey:"complexes/Retreat",canonAt:["registers","complexes",16],nm:"Retreat",parts:["Loner","Escapist","Dreamer"],canonBody:["Retreat","◑",["Loner","Escapist","Dreamer"],"I","Detachment. Withdrawal and intimacy avoidance. Leaving the room, by distance or by fantasy."]},
+ {c:"CR212",sec:"registers.complexes",canonKey:"complexes/Cold Analysis",canonAt:["registers","complexes",17],nm:"Cold Analysis",parts:["Hyper-Rational","Skeptic","Judge"],canonBody:["Cold Analysis","△",["Hyper-Rational","Skeptic","Judge"],"I","Detachment crossing into Antagonism. Restricted affectivity plus callousness. Judgement with the feeling switched off."]},
+ {c:"CR213",sec:"registers.complexes",canonKey:"complexes/Self-Erasure",canonAt:["registers","complexes",18],nm:"Self-Erasure",parts:["Pleaser","People-Pleaser","Enabler"],canonBody:["Self-Erasure","○",["Pleaser","People-Pleaser","Enabler"],"I","Other-directedness. Subjugation, self-sacrifice and approval seeking are one schema domain. The self traded for the bond."]},
+ {c:"CR214",sec:"registers.complexes",canonKey:"complexes/Sacrificial Ledger",canonAt:["registers","complexes",19],nm:"Sacrificial Ledger",parts:["Martyr","Victim","Enabler"],canonBody:["Sacrificial Ledger","⚖",["Martyr","Victim","Enabler"],"I","Other-directedness with resentment. Self-sacrifice that keeps an account. Giving as a claim."]},
+ {c:"CR215",sec:"registers.complexes",canonKey:"complexes/Exploitation",canonAt:["registers","complexes",20],nm:"Exploitation",parts:["Manipulator","Aggressor","Deflector"],canonBody:["Exploitation","✖",["Manipulator","Aggressor","Deflector"],"I","Antagonism core. Manipulativeness, deceitfulness and callousness are one PID-5 domain and the D factor explains most of their shared variance."]},
+ {c:"CR216",sec:"registers.complexes",canonKey:"complexes/Standard Enforcement",canonAt:["registers","complexes",21],nm:"Standard Enforcement",parts:["Perfectionist","Stickler","Judge"],canonBody:["Standard Enforcement","▬",["Perfectionist","Stickler","Judge"],"I","Rigid perfectionism plus punitiveness. The schema domain of unrelenting standards, pointed outward."]},
+ {c:"CR217",sec:"registers.complexes",canonKey:"complexes/Imposture",canonAt:["registers","complexes",22],nm:"Imposture",parts:["Imposter","Deflector","Overthinker"],canonBody:["Imposture","◇",["Imposter","Deflector","Overthinker"],"I","Shame at 5 to 7 with concealment. Defectiveness schema plus a coping loop of hiding."]},
+ {c:"CR218",sec:"registers.hyper_complexes",canonKey:"hyper_complexes/Malignant Narcissism",canonAt:["registers","hyper_complexes",0],nm:"Malignant Narcissism",parts:["Narcissistic","Antisocial"],canonBody:["Malignant Narcissism","⬛",["Narcissistic","Antisocial"],"R","The only hyper-complex with a written composition anywhere in the corpus."]},
+ {c:"CR219",sec:"registers.hyper_complexes",canonKey:"hyper_complexes/Sociopathy",canonAt:["registers","hyper_complexes",1],nm:"Sociopathy",parts:["Narcissistic","Cold Analysis"],canonBody:["Sociopathy","■",["Narcissistic","Cold Analysis"],"I","Lance dictated: narcissism plus lack of empathy. Cold Analysis is the empathy-off cluster. Kernberg-adjacent, not a DSM entity."]},
+ {c:"CR220",sec:"registers.hyper_complexes",canonKey:"hyper_complexes/Psychopathy",canonAt:["registers","hyper_complexes",2],nm:"Psychopathy",parts:["Narcissistic","Antisocial","Exploitation"],canonBody:["Psychopathy","▪",["Narcissistic","Antisocial","Exploitation"],"I","Lance dictated: sociopath plus willingness to see others harmed. The D factor explains 92 percent of common variance in psychopathy."]},
+ {c:"CR221",sec:"registers.hyper_complexes",canonKey:"hyper_complexes/Machiavellianism",canonAt:["registers","hyper_complexes",3],nm:"Machiavellianism",parts:["Machiavellian Tactics","Dominance Enforcement"],canonBody:["Machiavellianism","♛",["Machiavellian Tactics","Dominance Enforcement"],"I","Strategy plus control. Note the literature finds Machiavellianism nearly redundant with psychopathy once D is partialled."]},
+ {c:"CR222",sec:"registers.hyper_complexes",canonKey:"hyper_complexes/Megalomania",canonAt:["registers","hyper_complexes",4],nm:"Megalomania",parts:["Narcissistic","Dominance Enforcement","Superiority-Persecution"],canonBody:["Megalomania","★",["Narcissistic","Dominance Enforcement","Superiority-Persecution"],"I","Lance: malignant base plus superiority complex, grandiosity without the insecurity underneath. Not a research construct in the literature."]},
+ {c:"CR223",sec:"registers.hyper_complexes",canonKey:"hyper_complexes/Malignant Grandiosity",canonAt:["registers","hyper_complexes",5],nm:"Malignant Grandiosity",parts:["Narcissistic","Superiority-Persecution","Blame Displacement"],canonBody:["Malignant Grandiosity","✹",["Narcissistic","Superiority-Persecution","Blame Displacement"],"I","Grandiosity that cannot absorb a consequence. Every failure displaced."]},
+ {c:"CR224",sec:"registers.hyper_complexes",canonKey:"hyper_complexes/Dark Triad",canonAt:["registers","hyper_complexes",6],nm:"Dark Triad",parts:["Narcissistic","Machiavellian Tactics","Antisocial"],canonBody:["Dark Triad","◆",["Narcissistic","Machiavellian Tactics","Antisocial"],"I","Super-complex in Lance's terms. The D factor literature finds one core, not three, which supports treating it as a single object."]},
+ {c:"CR225",sec:"registers.hyper_complexes",canonKey:"hyper_complexes/Persecutory Collapse",canonAt:["registers","hyper_complexes",7],nm:"Persecutory Collapse",parts:["Collapse","Abandonment Reactivity","Sacrificial Ledger"],canonBody:["Persecutory Collapse","▽",["Collapse","Abandonment Reactivity","Sacrificial Ledger"],"I","The internalizing counterpart. HiTOP internalizing spectrum, distress subfactor. The severe end that is not antagonistic."]},
+ {c:"CR226",sec:"registers.hyper_complexes",canonKey:"hyper_complexes/The Performer",canonAt:["registers","hyper_complexes",8],nm:"The Performer",parts:["Narcissistic","Exploitation","Superiority-Persecution"],canonBody:["The Performer","☆",["Narcissistic","Exploitation","Superiority-Persecution"],"I","Chapter 17, the book's own name: the Creative Industry Hyper-Complex. Entitlement fused with deception fused with superiority, its own three parts, mapped here to Narcissistic (entitlement), Exploitation (deceitfulness) and Superiority-Persecution. The high-performing, articulate, past-achievement-reliant profile, truth-bending as a management strategy. The book calls it a hyper-complex by name; canon.json had no record of it before this entry."]},
+ {c:"CR227",sec:"registers.archetypes",canonKey:"archetypes/Warrior",canonAt:["registers","archetypes",0],nm:"Warrior",canonBody:["Warrior","Control Freak","Judge","Solar","Throat"]},
+ {c:"CR228",sec:"registers.archetypes",canonKey:"archetypes/Caregiver",canonAt:["registers","archetypes",1],nm:"Caregiver",canonBody:["Caregiver","Pleaser","Martyr","Heart","Sacral"]},
+ {c:"CR229",sec:"registers.archetypes",canonKey:"archetypes/Creator",canonAt:["registers","archetypes",2],nm:"Creator",canonBody:["Creator","Perfectionist","Victim","Throat","Crown"]},
+ {c:"CR230",sec:"registers.archetypes",canonKey:"archetypes/Rebel",canonAt:["registers","archetypes",3],nm:"Rebel",canonBody:["Rebel","Rebel","Stickler","Root","Solar"]},
+ {c:"CR231",sec:"registers.archetypes",canonKey:"archetypes/Sage",canonAt:["registers","archetypes",4],nm:"Sage",canonBody:["Sage","Hyper-Rational","Avoider","Eye","Crown"]},
+ {c:"CR232",sec:"registers.archetypes",canonKey:"archetypes/Magician",canonAt:["registers","archetypes",5],nm:"Magician",canonBody:["Magician","Manipulator","Pleaser","Solar","Eye"]},
+ {c:"CR233",sec:"registers.archetypes",canonKey:"archetypes/Outlaw",canonAt:["registers","archetypes",6],nm:"Outlaw",canonBody:["Outlaw","Rebel","Victim","Throat","Root"]},
+ {c:"CR234",sec:"registers.archetypes",canonKey:"archetypes/Pleaser",canonAt:["registers","archetypes",7],nm:"Pleaser",canonBody:["Pleaser","People-Pleaser","Victim","Heart","Sacral"]},
+ {c:"CR235",sec:"registers.archetypes",canonKey:"archetypes/Orphan",canonAt:["registers","archetypes",8],nm:"Orphan",canonBody:["Orphan","Victim","Judge","Root","Sacral"]},
+ {c:"CR236",sec:"registers.archetypes",canonKey:"archetypes/Ruler",canonAt:["registers","archetypes",9],nm:"Ruler",canonBody:["Ruler","Controller","Hyper-Achiever","Solar","Crown"]},
+ {c:"CR237",sec:"registers.archetypes",canonKey:"archetypes/Explorer",canonAt:["registers","archetypes",10],nm:"Explorer",canonBody:["Explorer","Restless","Escapist","Throat","Eye"]},
+ {c:"CR238",sec:"registers.archetypes",canonKey:"archetypes/Hero",canonAt:["registers","archetypes",11],nm:"Hero",canonBody:["Hero","Perfectionist","Hyper-Rational","Solar","Heart"]},
+ {c:"CR239",sec:"registers.archetypes",canonKey:"archetypes/Everyman",canonAt:["registers","archetypes",12],nm:"Everyman",canonBody:["Everyman","Pleaser","Avoider","Sacral","Heart"]},
+ {c:"CR240",sec:"registers.archetypes",canonKey:"archetypes/Shadow",canonAt:["registers","archetypes",13],nm:"Shadow",canonBody:["Shadow","Saboteur","Victim","Root","Solar"]},
+ {c:"CR241",sec:"registers.archetypes",canonKey:"archetypes/Shapeshifter",canonAt:["registers","archetypes",14],nm:"Shapeshifter",canonBody:["Shapeshifter","Imposter","Controller","Throat","Eye"]},
+ {c:"CR242",sec:"registers.archetypes",canonKey:"archetypes/Healer",canonAt:["registers","archetypes",15],nm:"Healer",canonBody:["Healer","Rescuer","Hyper-Achiever","Heart","Crown"]},
+ {c:"CR243",sec:"registers.archetypes",canonKey:"archetypes/Jester",canonAt:["registers","archetypes",16],nm:"Jester",canonBody:["Jester","Avoider","Pleaser","Sacral","Throat"]},
+ {c:"CR244",sec:"registers.archetypes",canonKey:"archetypes/Lover",canonAt:["registers","archetypes",17],nm:"Lover",canonBody:["Lover","Stickler","Victim","Heart","Sacral"]},
+ {c:"CR245",sec:"registers.archetypes",canonKey:"archetypes/Mentor",canonAt:["registers","archetypes",18],nm:"Mentor",canonBody:["Mentor","Hyper-Achiever","Judge","Eye","Throat"]},
+ {c:"CR246",sec:"registers.jungian",canonKey:"jungian/Innocent",canonAt:["registers","jungian",0],nm:"Innocent",canonBody:["Innocent","☀","Safety, optimism, faith","Denial. Refuses to see what is happening.","Everyman"]},
+ {c:"CR247",sec:"registers.jungian",canonKey:"jungian/Orphan",canonAt:["registers","jungian",1],nm:"Orphan",canonBody:["Orphan","◍","Belonging, realism, empathy","Victimhood. Bonds through shared wounding.","Everyman"]},
+ {c:"CR248",sec:"registers.jungian",canonKey:"jungian/Warrior",canonAt:["registers","jungian",2],nm:"Warrior",canonBody:["Warrior","⚔","Courage, discipline, mastery","Domination. Fights when nothing is attacking.","Ego"]},
+ {c:"CR249",sec:"registers.jungian",canonKey:"jungian/Caretaker",canonAt:["registers","jungian",3],nm:"Caretaker",canonBody:["Caretaker","♡","Compassion, service, protection","Martyrdom. Gives to create obligation.","Ego"]},
+ {c:"CR250",sec:"registers.jungian",canonKey:"jungian/Explorer",canonAt:["registers","jungian",4],nm:"Explorer",canonBody:["Explorer","➤","Autonomy, discovery, authenticity","Restlessness. Leaves before anything can land.","Soul"]},
+ {c:"CR251",sec:"registers.jungian",canonKey:"jungian/Outlaw",canonAt:["registers","jungian",5],nm:"Outlaw",canonBody:["Outlaw","✕","Revolution, liberation, disruption","Destruction for its own sake.","Soul"]},
+ {c:"CR252",sec:"registers.jungian",canonKey:"jungian/Lover",canonAt:["registers","jungian",6],nm:"Lover",canonBody:["Lover","❤","Intimacy, devotion, beauty","Fusion. Loses its edges in another.","Soul"]},
+ {c:"CR253",sec:"registers.jungian",canonKey:"jungian/Creator",canonAt:["registers","jungian",7],nm:"Creator",canonBody:["Creator","✦","Imagination, form-making, vision","Perfectionism. The work never ships.","Soul"]},
+ {c:"CR254",sec:"registers.jungian",canonKey:"jungian/Jester",canonAt:["registers","jungian",8],nm:"Jester",canonBody:["Jester","◔","Presence, levity, truth-telling","Deflection. The joke that hides the wound.","Self"]},
+ {c:"CR255",sec:"registers.jungian",canonKey:"jungian/Sage",canonAt:["registers","jungian",9],nm:"Sage",canonBody:["Sage","△","Truth, understanding, discernment","Detachment. Knowing instead of living.","Self"]},
+ {c:"CR256",sec:"registers.jungian",canonKey:"jungian/Magician",canonAt:["registers","jungian",10],nm:"Magician",canonBody:["Magician","✷","Transformation, vision, catalysis","Manipulation. Power without accountability.","Self"]},
+ {c:"CR257",sec:"registers.jungian",canonKey:"jungian/Ruler",canonAt:["registers","jungian",11],nm:"Ruler",canonBody:["Ruler","♛","Order, responsibility, sovereignty","Control. Order enforced, not held.","Self"]},
+ {c:"CR258",sec:"registers.masks",canonKey:"masks/Child Mask",canonAt:["registers","masks",0],nm:"Child Mask",canonBody:["Child Mask","Root","Formed before language. Deepest, most intense, least visible."]},
+ {c:"CR259",sec:"registers.masks",canonKey:"masks/Preteen Mask",canonAt:["registers","masks",1],nm:"Preteen Mask",canonBody:["Preteen Mask","Sacral","Social survival strategy running underneath."]},
+ {c:"CR260",sec:"registers.masks",canonKey:"masks/Teen Mask",canonAt:["registers","masks",2],nm:"Teen Mask",canonBody:["Teen Mask","Throat","Where the archetypes emerge. Contains the archetype layer."]},
+ {c:"CR261",sec:"registers.masks",canonKey:"masks/Professional Mask",canonAt:["registers","masks",3],nm:"Professional Mask",canonBody:["Professional Mask","Solar","Competence as identity."]},
+ {c:"CR262",sec:"registers.masks",canonKey:"masks/Religious / Moral Mask",canonAt:["registers","masks",4],nm:"Religious / Moral Mask",canonBody:["Religious / Moral Mask","Crown","Values held as position rather than practice."]},
+ {c:"CR263",sec:"registers.masks",canonKey:"masks/Relational Mask",canonAt:["registers","masks",5],nm:"Relational Mask",canonBody:["Relational Mask","Heart","Who you become in front of the person you need."]},
+ {c:"CR264",sec:"registers.axes",canonKey:"axes/Aware",canonAt:["registers","axes",0],nm:"Aware",canonBody:["Aware","Ignorant"]},
+ {c:"CR265",sec:"registers.axes",canonKey:"axes/Detached",canonAt:["registers","axes",1],nm:"Detached",canonBody:["Detached","Attached"]},
+ {c:"CR266",sec:"registers.axes",canonKey:"axes/Intentional",canonAt:["registers","axes",2],nm:"Intentional",canonBody:["Intentional","Avoidant"]},
+ {c:"CR267",sec:"registers.domains",canonKey:"domains/Architect (Order)",canonAt:["registers","domains","Architect (Order)"],parts:["Knowledge","Justice","Imperium","Duty","Fate"],canonBody:["Knowledge","Justice","Imperium","Duty","Fate"]},
+ {c:"CR268",sec:"registers.domains",canonKey:"domains/Engine (Dynamics)",canonAt:["registers","domains","Engine (Dynamics)"],parts:["Power","Creation","Dissolution","Descent","Death"],canonBody:["Power","Creation","Dissolution","Descent","Death"]},
+ {c:"CR269",sec:"registers.domains",canonKey:"domains/Weaver (Connection)",canonAt:["registers","domains","Weaver (Connection)"],parts:["Connection","Exchange","Restoration","Play"],canonBody:["Connection","Exchange","Restoration","Play"]},
+ {c:"CR270",sec:"registers.domains",canonKey:"domains/Witness (Awareness)",canonAt:["registers","domains","Witness (Awareness)"],parts:["Nature","Trickster","Mystery","Guardian"],canonBody:["Nature","Trickster","Mystery","Guardian"]},
+ {c:"CR271",sec:"registers.laws",canonKey:"laws/nature/1",canonAt:["registers","laws","nature",0],nm:"All Is One",canonBody:[1,"All Is One","Unified Field","Isolation, treating yourself as separate from the field that generates you"]},
+ {c:"CR272",sec:"registers.laws",canonKey:"laws/nature/2",canonAt:["registers","laws","nature",1],nm:"All Is Motion",canonBody:[2,"All Is Motion","Frequency Dynamics","Stagnation, the appearance of stillness when the field never stops"]},
+ {c:"CR273",sec:"registers.laws",canonKey:"laws/nature/3",canonAt:["registers","laws","nature",2],nm:"Polarity",canonBody:[3,"Polarity","Complementary Differentiation","Collapsing into one pole. Refusing the opposite, losing the charge between them"]},
+ {c:"CR274",sec:"registers.laws",canonKey:"laws/nature/4",canonAt:["registers","laws","nature",3],nm:"All Fields Correspond",canonBody:[4,"All Fields Correspond","Fractal Reflection","Blaming the readout, treating external events as separate from the internal state generating them"]},
+ {c:"CR275",sec:"registers.laws",canonKey:"laws/nature/5",canonAt:["registers","laws","nature",4],nm:"Like Fields Attract",canonBody:[5,"Like Fields Attract","Magnetic Resonance","Incoherence attracting incoherence, and not recognizing the mechanism"]},
+ {c:"CR276",sec:"registers.laws",canonKey:"laws/nature/6",canonAt:["registers","laws","nature",5],nm:"Inspired Action",canonBody:[6,"Inspired Action","Co-Creative Motion","Forced action, moving without resonance, generating charge instead of form"]},
+ {c:"CR277",sec:"registers.laws",canonKey:"laws/nature/7",canonAt:["registers","laws","nature",6],nm:"Transmutation",canonBody:[7,"Transmutation","Alchemical Change","Decay, energy degrading when the change state is refused"]},
+ {c:"CR278",sec:"registers.laws",canonKey:"laws/nature/8",canonAt:["registers","laws","nature",7],nm:"Cause & Effect",canonBody:[8,"Cause & Effect","Causal Reciprocity","Denial, refusing to see the field returning what was sent"]},
+ {c:"CR279",sec:"registers.laws",canonKey:"laws/nature/9",canonAt:["registers","laws","nature",8],nm:"Compensation",canonBody:[9,"Compensation","Restorative Equilibrium","Forcing imbalance to hold. The correction arrives harder"]},
+ {c:"CR280",sec:"registers.laws",canonKey:"laws/nature/10",canonAt:["registers","laws","nature",9],nm:"Potential",canonBody:[10,"Potential","Directed Possibility","Potential unactivated, the field waiting for direction that never comes"]},
+ {c:"CR281",sec:"registers.laws",canonKey:"laws/nature/11",canonAt:["registers","laws","nature",10],nm:"Relativity",canonBody:[11,"Relativity","Contextual Awareness","Absolutism, claiming fixed meaning independent of context"]},
+ {c:"CR282",sec:"registers.laws",canonKey:"laws/nature/12",canonAt:["registers","laws","nature",11],nm:"Rhythm",canonBody:[12,"Rhythm","Temporal Flow","Resistance, forcing a hold on the peak or the valley"]},
+ {c:"CR283",sec:"registers.laws",canonKey:"laws/nature/13",canonAt:["registers","laws","nature",12],nm:"Gender",canonBody:[13,"Gender","Dual Creation","One force dominating. The creative circuit shorts"]},
+ {c:"CR284",sec:"registers.laws",canonKey:"laws/human_nature/14",canonAt:["registers","laws","human_nature",0],nm:"Form",canonBody:[14,"Form","Structured Pattern","gate","Distortion, form collapsing from its geometry under load"]},
+ {c:"CR285",sec:"registers.laws",canonKey:"laws/human_nature/15",canonAt:["registers","laws","human_nature",1],nm:"Archetype",canonBody:[15,"Archetype","Collective Geometry","gate","Noise, pattern without archetypal anchor"]},
+ {c:"CR286",sec:"registers.laws",canonKey:"laws/human_nature/16",canonAt:["registers","laws","human_nature",2],nm:"Biofield",canonBody:[16,"Biofield","Circulating Coherence","gate","Fragmentation, unresolved charge disrupting the coherence of the field"]},
+ {c:"CR287",sec:"registers.laws",canonKey:"laws/human_nature/17",canonAt:["registers","laws","human_nature",3],nm:"Attunement",canonBody:[17,"Attunement","Resonant Fusion","instrument","Dissonance, the soul's frequency and the body's field out of phase"]},
+ {c:"CR288",sec:"registers.laws",canonKey:"laws/human_nature/18",canonAt:["registers","laws","human_nature",4],nm:"Perception",canonBody:[18,"Perception","Sensory Measurement","instrument","Delusion, a charged node filtering the signal before it reaches awareness"]},
+ {c:"CR289",sec:"registers.laws",canonKey:"laws/human_nature/19",canonAt:["registers","laws","human_nature",5],nm:"Intelligence",canonBody:[19,"Intelligence","Cognitive Organization","gate","Fixed perspective. Uncleared nodes acting as perceptual blinders"]},
+ {c:"CR290",sec:"registers.laws",canonKey:"laws/human_nature/20",canonAt:["registers","laws","human_nature",6],nm:"Pleasure & Pain",canonBody:[20,"Pleasure & Pain","Binary Switch","gate","Contraction as default. The signal hijacked before it can be read"]},
+ {c:"CR291",sec:"registers.laws",canonKey:"laws/human_nature/21",canonAt:["registers","laws","human_nature",7],nm:"The Three Axes",canonBody:[21,"The Three Axes","Three-Axis Routing \\u00b7 downstream of Pleasure & Pain","gate","Ignorant, attached, avoidant. The poisons selecting the pole"]},
+ {c:"CR292",sec:"registers.laws",canonKey:"laws/human_nature/22",canonAt:["registers","laws","human_nature",8],nm:"Symbol",canonBody:[22,"Symbol","Linguistic Encoding","gate","Symbols severed from their roots. Words that reference nothing real"]},
+ {c:"CR293",sec:"registers.laws",canonKey:"laws/human_nature/23",canonAt:["registers","laws","human_nature",9],nm:"Identity",canonBody:[23,"Identity","Boundary Creation","instrument","Calcified identity. A fixed position that cannot receive new information without threatening its structure"]},
+ {c:"CR294",sec:"registers.laws",canonKey:"laws/human_nature/24",canonAt:["registers","laws","human_nature",10],nm:"Choice",canonBody:[24,"Choice","Directional Intent","instrument","Compulsion, identity running as automatic pattern before choice can engage"]},
+ {c:"CR295",sec:"registers.laws",canonKey:"laws/human_nature/25",canonAt:["registers","laws","human_nature",11],nm:"Ego",canonBody:[25,"Ego","Adaptive Interface","gate","Ego running the system as if it were the soul"]},
+ {c:"CR296",sec:"registers.laws",canonKey:"laws/human_nature/26",canonAt:["registers","laws","human_nature",12],nm:"Intention",canonBody:[26,"Intention","Focused Will","instrument","Aimlessness, energy dispersing without direction"]},
+ {c:"CR297",sec:"registers.laws",canonKey:"laws/human_nature/27",canonAt:["registers","laws","human_nature",13],nm:"Action",canonBody:[27,"Action","Manifested Energy","instrument","Movement that generates more charge than it resolves"]},
+ {c:"CR298",sec:"registers.laws",canonKey:"laws/human_nature/28",canonAt:["registers","laws","human_nature",14],nm:"Memory",canonBody:[28,"Memory","Immediate Return","instrument","Justification, overriding the body's immediate verdict with rationalization"]},
+ {c:"CR299",sec:"registers.laws",canonKey:"laws/spiritual_integrity/29",canonAt:["registers","laws","spiritual_integrity",0],nm:"Truth",canonBody:[29,"Truth","Clarity of Awareness"]},
+ {c:"CR300",sec:"registers.laws",canonKey:"laws/spiritual_integrity/30",canonAt:["registers","laws","spiritual_integrity",1],nm:"Transparency",canonBody:[30,"Transparency","Visible Integrity"]},
+ {c:"CR301",sec:"registers.laws",canonKey:"laws/spiritual_integrity/31",canonAt:["registers","laws","spiritual_integrity",2],nm:"Unity",canonBody:[31,"Unity","Field Recognition"]},
+ {c:"CR302",sec:"registers.laws",canonKey:"laws/spiritual_integrity/32",canonAt:["registers","laws","spiritual_integrity",3],nm:"Awareness",canonBody:[32,"Awareness","Witness Capacity"]},
+ {c:"CR303",sec:"registers.laws",canonKey:"laws/spiritual_integrity/33",canonAt:["registers","laws","spiritual_integrity",4],nm:"Presence",canonBody:[33,"Presence","Moment Occupancy"]},
+ {c:"CR304",sec:"registers.laws",canonKey:"laws/spiritual_integrity/34",canonAt:["registers","laws","spiritual_integrity",5],nm:"Equanimity",canonBody:[34,"Equanimity","Even Signal"]},
+ {c:"CR305",sec:"registers.laws",canonKey:"laws/spiritual_integrity/35",canonAt:["registers","laws","spiritual_integrity",6],nm:"Compassion",canonBody:[35,"Compassion","Equal Regard"]},
+ {c:"CR306",sec:"registers.laws",canonKey:"laws/spiritual_integrity/36",canonAt:["registers","laws","spiritual_integrity",7],nm:"Forgiveness",canonBody:[36,"Forgiveness","Charge Unbinding"]},
+ {c:"CR307",sec:"registers.laws",canonKey:"laws/spiritual_integrity/37",canonAt:["registers","laws","spiritual_integrity",8],nm:"Courage",canonBody:[37,"Courage","Fear Transcendence"]},
+ {c:"CR308",sec:"registers.laws",canonKey:"laws/spiritual_integrity/38",canonAt:["registers","laws","spiritual_integrity",9],nm:"Temperance",canonBody:[38,"Temperance","Governed Appetite"]},
+ {c:"CR309",sec:"registers.laws",canonKey:"laws/spiritual_integrity/39",canonAt:["registers","laws","spiritual_integrity",10],nm:"Duty",canonBody:[39,"Duty","Word Integrity"]},
+ {c:"CR310",sec:"registers.laws",canonKey:"laws/spiritual_integrity/40",canonAt:["registers","laws","spiritual_integrity",11],nm:"Ownership",canonBody:[40,"Ownership","Ownership Loop"]},
+ {c:"CR311",sec:"registers.laws",canonKey:"laws/spiritual_integrity/41",canonAt:["registers","laws","spiritual_integrity",12],nm:"Justice",canonBody:[41,"Justice","Right Dealing"]},
+ {c:"CR312",sec:"registers.laws",canonKey:"laws/spiritual_integrity/42",canonAt:["registers","laws","spiritual_integrity",13],nm:"Non-Harm",canonBody:[42,"Non-Harm","Conduct Floor"]},
+ {c:"CR313",sec:"registers.laws",canonKey:"laws/spiritual_integrity/43",canonAt:["registers","laws","spiritual_integrity",14],nm:"Wisdom",canonBody:[43,"Wisdom","Signal Intelligence"]},
+ {c:"CR314",sec:"registers.laws",canonKey:"laws/spiritual_integrity/44",canonAt:["registers","laws","spiritual_integrity",15],nm:"Humility",canonBody:[44,"Humility","Accurate Measure"]},
+ {c:"CR315",sec:"registers.laws",canonKey:"laws/spiritual_integrity/45",canonAt:["registers","laws","spiritual_integrity",16],nm:"Generosity",canonBody:[45,"Generosity","Restorative Flow"]},
+ {c:"CR316",sec:"registers.laws",canonKey:"laws/spiritual_integrity/46",canonAt:["registers","laws","spiritual_integrity",17],nm:"Detachment",canonBody:[46,"Detachment","Open Hands"]},
+ {c:"CR317",sec:"registers.laws",canonKey:"laws/spiritual_integrity/47",canonAt:["registers","laws","spiritual_integrity",18],nm:"Patience",canonBody:[47,"Patience","Right Timing"]},
+ {c:"CR318",sec:"registers.laws",canonKey:"laws/spiritual_integrity/48",canonAt:["registers","laws","spiritual_integrity",19],nm:"Aesthetic Beauty",canonBody:[48,"Aesthetic Beauty","Resonant Order"]},
+ {c:"CR319",sec:"registers.laws",canonKey:"laws/spiritual_integrity/49",canonAt:["registers","laws","spiritual_integrity",20],nm:"Nature",canonBody:[49,"Nature","Natural Alignment"]},
+ {c:"CR320",sec:"registers.laws",canonKey:"laws/expression/50",canonAt:["registers","laws","expression",0],nm:"Peace",canonBody:[50,"Peace","The Zero Point \\u00b7 Root of Expression",18,"Equanimity that lets the full expressive system rise without resistance"]},
+ {c:"CR321",sec:"registers.laws",canonKey:"laws/expression/51",canonAt:["registers","laws","expression",1],nm:"Play",canonBody:[51,"Play","Open Curiosity",30,"Full engagement without needing to control what happens"]},
+ {c:"CR322",sec:"registers.laws",canonKey:"laws/expression/52",canonAt:["registers","laws","expression",2],nm:"Curiosity",canonBody:[52,"Curiosity","Exploratory Motion",34,"Sustained interest in what lies beyond current understanding"]},
+ {c:"CR323",sec:"registers.laws",canonKey:"laws/expression/53",canonAt:["registers","laws","expression",3],nm:"Creativity",canonBody:[53,"Creativity","Generative Innovation",42,"Producing something that did not exist in that form before"]},
+ {c:"CR324",sec:"registers.laws",canonKey:"laws/expression/54",canonAt:["registers","laws","expression",4],nm:"Flow",canonBody:[54,"Flow","Seamless Continuity",50,"Action that feels like cooperation with what wants to happen"]},
+ {c:"CR325",sec:"registers.laws",canonKey:"laws/expression/55",canonAt:["registers","laws","expression",5],nm:"Wonder",canonBody:[55,"Wonder","Meaning Made for Another",56,"Work that moves the person it was made for"]},
+ {c:"CR326",sec:"registers.laws",canonKey:"laws/expression/56",canonAt:["registers","laws","expression",6],nm:"Order",canonBody:[56,"Order","Sacred Structure",62,"Higher order made livable and transmissible by others"]},
+ {c:"CR327",sec:"registers.laws",canonKey:"laws/expression/57",canonAt:["registers","laws","expression",7],nm:"Love (Expression)",canonBody:[57,"Love (Expression)","Total Transmutation",70,"Operating from maximum positive charge as a stable, ongoing state"]},
+ {c:"CR328",sec:"registers.laws",canonKey:"laws/expression/58",canonAt:["registers","laws","expression",8],nm:"Purpose",canonBody:[58,"Purpose","Standing Aim",78,"A life whose acts, taken together, describe one direction"]},
+ {c:"CR329",sec:"registers.laws",canonKey:"laws/expression/59",canonAt:["registers","laws","expression",9],nm:"Will",canonBody:[59,"Will","Directed Persistence",86,"Moving through resistance until the nerve re-learns the outcome is different"]},
+ {c:"CR330",sec:"contraindications",canonKey:"contraindications/rebound",canonAt:["contraindications",0],canonBody:{"id":"rebound","rule":"Warn before every release. Days 2-7 read worse at that address. Expected, resolves, not damage."}},
+ {c:"CR331",sec:"contraindications",canonKey:"contraindications/acute_crisis",canonAt:["contraindications",1],canonBody:{"id":"acute_crisis","rule":"Not a substitute for emergency care and must not delay it."}},
+ {c:"CR332",sec:"contraindications",canonKey:"contraindications/dissociation",canonAt:["contraindications",2],canonBody:{"id":"dissociation","rule":"If the person leaves their body under pressure, pace down or do not run it."}},
+ {c:"CR333",sec:"contraindications",canonKey:"contraindications/structural",canonAt:["contraindications",3],held:[{"at":["rule"],"rule":"medical"}],canonBody:{"id":"structural","rule":null}},
+ {c:"CR334",sec:"contraindications",canonKey:"contraindications/medication",canonAt:["contraindications",4],canonBody:{"id":"medication","rule":"Nothing here changes a prescription. A better reading is not a reason to stop a drug."}},
+ {c:"CR335",sec:"contraindications",canonKey:"contraindications/scope",canonAt:["contraindications",5],canonBody:{"id":"scope","rule":"Not a diagnosis. Complex and hyper-complex names are structural descriptions, not clinical labels."}},
+ {c:"CR336",sec:"open_rulings",canonKey:"open_rulings/1",canonAt:["open_rulings",0],nm:"The nine base emotions",canonBody:{"id":1,"item":"The nine base emotions","detail":"Three incompatible rosters. Surprise against Shock unresolved. Blocks book, harness and two published newsletter issues at once.","blocks":["registers.fetters","registers.ladders"]}},
+ {c:"CR337",sec:"open_rulings",canonKey:"open_rulings/2",canonAt:["open_rulings",1],nm:"Front and back charge routing",canonBody:{"id":2,"item":"Front and back charge routing","detail":"Eight decisions. Current routing is inferred and produced a back-weighted population. Defect, not a finding.","blocks":["registers.charge_routing"]}},
+ {c:"CR338",sec:"open_rulings",canonKey:"open_rulings/3",canonAt:["open_rulings",2],nm:"Band or floor",canonBody:{"id":3,"item":"Band or floor","detail":"Whether a saboteur fires at a band or above a floor. Decidable. Moves load correlation from +0.387 to +0.891.","blocks":["registers.saboteurs"]}},
+ {c:"CR339",sec:"open_rulings",canonKey:"open_rulings/4",canonAt:["open_rulings",3],nm:"The TULA 25-entry table",canonBody:{"id":4,"item":"The TULA 25-entry table","detail":"If its triads are fetters, the chain closes from the bottom.","blocks":["registers.complexes"]}},
+ {c:"CR340",sec:"open_rulings",canonKey:"open_rulings/6",canonAt:["open_rulings",4],nm:"Rebel",canonBody:{"id":6,"item":"Rebel","detail":"Ruled a Jungian archetype, still load-bearing in four places. Four substitutions needed.","blocks":["registers.complexes","registers.archetypes"]}},
+ {c:"CR341",sec:"open_rulings",canonKey:"open_rulings/7",canonAt:["open_rulings",5],nm:"Rescuer and Saboteur",canonBody:{"id":7,"item":"Rescuer and Saboteur","detail":"Head archetypes and are not among the 33.","blocks":["registers.archetypes"]}},
+ {c:"CR342",sec:"open_rulings",canonKey:"open_rulings/8",canonAt:["open_rulings",6],nm:"Domain count",canonBody:{"id":8,"item":"Domain count","detail":"18 in the book, 15 in the compilation, 14 in the blueprint file.","blocks":["registers.domains"]}},
+ {c:"CR343",sec:"open_rulings",canonKey:"open_rulings/9",canonAt:["open_rulings",7],nm:"Awareness and Flow",canonBody:{"id":9,"item":"Awareness and Flow","detail":"Rebuild from non-instrument inputs or drop.","blocks":["registers.derived_measures"]}},
+ {c:"CR344",sec:"open_rulings",canonKey:"open_rulings/10",canonAt:["open_rulings",8],nm:"Coherent Opposite vs replacement state",canonBody:{"id":10,"item":"Coherent Opposite vs replacement state","detail":"Core system term is a BANNED STRING in the manuscript integrity script, which standardizes on replacement state. One of the two is stale. No ruling on record.","blocks":["terminology"]}},
+ {c:"CR345",sec:"open_rulings",canonKey:"open_rulings/11",canonAt:["open_rulings",9],nm:"Intention vs Integrity asymmetry",canonBody:{"id":11,"item":"Intention vs Integrity asymmetry","detail":"The formula is commutative in its two instruments. Intention 2 with Integrity 8 scores what Intention 8 with Integrity 2 scores. The narcissism material requires them to differ. Not solved by the square root.","blocks":["formula.operational"]}},
+ {c:"CR346",sec:"open_rulings",canonKey:"open_rulings/12",canonAt:["open_rulings",10],nm:"Borderline-Sociopath's composition",canonBody:{"id":12,"item":"Borderline-Sociopath's composition","detail":"Chapter 17 names it in the descent, between Psychopathy and Megalomania, by effect only: partial empathy suppression, functional in social structures. The book gives no saboteur or complex breakdown, the way it does for The Performer's entitlement/deception/superiority. Guessing a composition from the other entries' shape would be inventing content the book never wrote. Not entered as a hyper-complex until the composition is ruled or sourced.","blocks":["registers.hyper_complexes"]}},
+ {c:"CR347",sec:"resolved_rulings",canonKey:"resolved_rulings/5",canonAt:["resolved_rulings",0],nm:"Justification has no node",canonBody:{"id":5,"item":"Justification has no node","detail":"Component two of four in narcissism. Inferred candidate: node 034.","resolved":"2026-10-27","ruling":"Justification and arrogance in many ways share similar features. Justification is rejection of accountability. Arrogance is using intimidation to avoid accountability. So they share a trait. I would put them together.","ruled_by":"Lance Powell","applied":"registers.amplifiers row 6 (Justification, node 34, Greater Splanchnic Nerve) retagged I to R, the same node registers.nodes already names Arrogance."}}];
+/* ============================================================
    THE CODES, the tables. 23 October. The functions that read them are in
    engine/codes.js.
 
@@ -17018,11 +17404,18 @@ var TRACE_ABOVE=['mask','archetype','domain','character'];
 /* every derived-only type, the chain and the rungs above it, for every door
    that refuses one */
 var TRACE_DERIVED=TRACE_CHAIN.concat(TRACE_ABOVE);
+/* REFERENCE ONLY, 29 November: a canon record (engine/canonrec.js), one row
+   or key of canon.json, joined on a read to the thing it describes. Not a
+   rung, so not derived from a reading, and not the person's: its existence
+   is a fact about a table, so it is always known, like an address. It is
+   refused at every door all the same (traceChainWhy), because it is joined
+   on every read and a stored copy would be a second, staler answer. */
+var TRACE_REFERENCE=['canon'];
 /* TDD section 16, exactly: its first block, the types that may be added,
-   then its second, the chain. */
+   then the chain, the rungs above it and the reference block. */
 var TRACE_NODE_TYPES=['story','impression','pattern','goal','behavior','protocol',
  'ritual','practice_event','observation','evidence','outcome','context',
- 'somatic_state','reframe','release'].concat(TRACE_CHAIN).concat(TRACE_ABOVE);
+ 'somatic_state','reframe','release'].concat(TRACE_CHAIN).concat(TRACE_ABOVE).concat(TRACE_REFERENCE);
 /* TDD section 17, exactly. There is no related_to. */
 var TRACE_EDGE_TYPES=['causes','associated_with','supports','contradicts','obstructs',
  'reinforces','targets','addresses','requires','implements','executes','produces',
@@ -17116,6 +17509,16 @@ var TRACE_RULES=[
  ['mask','supports','archetype','16, above the chain: the archetype seated under that mask'],
  ['archetype','supports','domain','16, above the chain: the domain the archetype points at, ARCHDOM'],
  ['domain','supports','character','16, above the chain: at the very top, the character'],
+ /* the canon records, 29 November (TRACE_REFERENCE). associated_with and
+    never supports: canon.json describing a thing is not evidence for it */
+ ['pattern','associated_with','canon','16, reference only: canon.json\'s row for this address or fetter'],
+ ['saboteur','associated_with','canon','16, reference only: canon.json\'s row for this saboteur'],
+ ['complex','associated_with','canon','16, reference only: canon.json\'s named complex of the same two saboteurs'],
+ ['hyper_complex','associated_with','canon','16, reference only: canon.json\'s row for this structure'],
+ ['super_complex','associated_with','canon','16, reference only: canon.json\'s row for this structure'],
+ ['mask','associated_with','canon','16, reference only: canon.json\'s row for this mask'],
+ ['archetype','associated_with','canon','16, reference only: canon.json\'s row for this archetype'],
+ ['domain','associated_with','canon','16, reference only: canon.json\'s family that files this domain'],
  /* section 12 and 13: observation and the somatic state */
  ['practice_event','produces','observation','12, source observation'],
  ['observation','supports','evidence','12, source observation'],
@@ -17316,6 +17719,9 @@ function traceNodeWhy(type,id,src){
   return traceKey(type,id)+' is a row of the address table, so it is known, not '+src;
  if(TRACE_DERIVED.indexOf(type)>=0&&src!=='inferred')
   return traceKey(type,id)+' is a rung read off the reading, so it is inferred, not '+src;
+ if(TRACE_REFERENCE.indexOf(type)>=0){
+  if(src!=='known')return traceKey(type,id)+' is a row of the canon records, so it is known, not '+src;
+  if(typeof canonRecHas!=='function'||!canonRecHas(id))return id+' is not one of the canon records';}
  return null;}
 
 /* ============================================================
@@ -17378,6 +17784,8 @@ var TRACE_NAMED={type:'super_complex', list:'psychopathy', part:'hyper_complex',
  why:'the reading found this hyper-complex and the one it is named with, which together are the one named super-complex, asked for by name and not paired by rank. A registration, not a cause'};
 /* why a type may not come in through a door, or null */
 function traceChainWhy(type){
+ if(TRACE_REFERENCE.indexOf(type)>=0)
+  return 'a '+type+' record is joined to a graph from the canon records on every read, so it is never stored, applied or added by hand';
  return TRACE_DERIVED.indexOf(type)>=0
   ?'a '+type+' is read off the reading on every read, so it is never stored, applied or added by hand':null;}
 function traceChainKeyWhy(key){
@@ -18733,13 +19141,16 @@ var TRACE_EDIT_SRC=['proposed','user_confirmed','observed'];
 function traceEditRules(){
  var out=[], held=0;
  TRACE_RULES.forEach(function(r){
-  if(TRACE_DERIVED.indexOf(r[0])>=0||TRACE_DERIVED.indexOf(r[2])>=0){held++; return;}
+  if(traceEditHeld(r[0])||traceEditHeld(r[2])){held++; return;}
   out.push({from:r[0], edge:r[1], to:r[2], why:r[3]});});
  return {rules:out, derived:held};}
 
+/* a type the stored layer never holds: a rung, or since 29 November a canon
+   record (TRACE_REFERENCE), which is joined on every read */
+function traceEditHeld(t){ return TRACE_DERIVED.indexOf(t)>=0||TRACE_REFERENCE.indexOf(t)>=0; }
 /* the node types a stored edge may join */
 function traceEditTypes(){
- return TRACE_NODE_TYPES.filter(function(t){return TRACE_DERIVED.indexOf(t)<0;});}
+ return TRACE_NODE_TYPES.filter(function(t){return !traceEditHeld(t);});}
 
 function traceEditLayer(p){
  var s=p&&p.trace;
@@ -18757,7 +19168,7 @@ function traceEditList(p){
    the screen can offer a story key or an address without anyone typing a
    time to the millisecond. Never a rung. */
 function traceEditIds(p,type){
- if(TRACE_DERIVED.indexOf(type)>=0||!p||typeof p!=='object')return [];
+ if(traceEditHeld(type)||!p||typeof p!=='object')return [];
  var g; try{g=traceFromRecord(p);}catch(e){return [];}
  return g.nodes.filter(function(n){return n.type===type;}).map(function(n){return n.id;}).sort();}
 
@@ -20905,10 +21316,10 @@ function vEntryOb(errs,path,x){
      seat   a seat key, the sniffer's own (K2BAND), the seat the answer is about
      v      yes, no, fix or unsure, the four the ledger takes (EV_VERDICT)
      fix    a correction's own words, the shape ob.fixes uses: a string, and
-            no length invented. REFUSED WHILE EV_KEEP_FIX IS FALSE, by name,
-            because the privacy words do not yet say these words are kept a
-            second time (evidence.js says why), and a record that carries
-            them did not come from this build
+            no length invented. Taken since 29 November, when EV_KEEP_FIX
+            was turned on after the privacy words said these words are kept
+            a second time; refused by name on any build where it is off, and
+            on any answer but fix
 
    Every other rule is vEntryOb's. Missing is an older entry, or one nothing
    was answered about, and stays missing: filling it would claim the person
@@ -29364,9 +29775,10 @@ function srcVoiceSniff(text, prior, active){
    time. A verdict is page memory in P0, passed in by the caller, and the
    ledger itself never reaches the record. Since 16 November (SK1) the
    entry keeps a seat key and an answer for each verdict, through evKept
-   below and the boundary's vEntryVerdicts, and still never a correction's
-   own words: EV_KEEP_FIX says why. Nothing reads them back into a later
-   entry's ledger yet; srcPrior still carries seat keys and counts only.
+   below and the boundary's vEntryVerdicts, and since 29 November a
+   correction's own words too, once the privacy words said so: EV_KEEP_FIX
+   says where. Nothing reads them back into a later entry's ledger yet;
+   srcPrior still carries seat keys and counts only.
 
    THE ENGINE MAY NOT TOUCH THE HOST, and this file does not.
    ============================================================ */
@@ -29459,9 +29871,16 @@ function evLedger(text,entries,o){
     about someone else. Neither is ever counted for a claim. */
  var marks=p?marksOf(t,p):[];
  marks.forEach(function(m,i){
-  out.ev.push({id:'w'+i, src:'mark', s:m.s, e:m.e, text:t.slice(m.s,m.e),
+  var x={id:'w'+i, src:'mark', s:m.s, e:m.e, text:t.slice(m.s,m.e),
    seat:m.seat||null, kind:m.seat?'seat':(m.coh?'coherent':'word'),
-   said:m.neg?'denied':(m.other?'other':'said'), state:'observed'});});
+   said:m.neg?'denied':(m.other?'other':'said'), state:'observed'};
+  /* SK2, 29 November: a word whose owner the sniffer holds unclear (a
+     generic "you", a name opening the clause, whoOf in engine/sniff.js) is
+     still said:'other' and still counted for nobody. It carries the flag
+     and the stretch the page's own aside quotes (asideOf), so Source AI can
+     ask whose it is in the person's own letters. */
+  if(m.unclear&&!m.neg){x.unclear=true; x.quote=t.slice(m.whoFrom!=null?m.whoFrom:m.s,m.e);}
+  out.ev.push(x);});
  /* EVIDENCE, the behaviours, SK3. srcBehave's rows, each with the kind of
     behaviour it is and whether the writer said it, said it with a no, or
     said it about someone else, read by the sniffer's own three readers.
@@ -29529,6 +29948,37 @@ function evLedger(text,entries,o){
  Object.keys(prior).forEach(function(k){if(!out.claims[k]&&K2BAND[k])out.claims[k]=mk(k,null);});
  Object.keys(o.active||{}).forEach(function(k){if(!out.claims[k]&&K2BAND[k])out.claims[k]=mk(k,null);});
  Object.keys(out.claims).forEach(function(k){if(!out.claims[k].state)delete out.claims[k];});
+ /* COHERENT EVIDENCE, ITS OWN FIELD, SK12, 29 November. The package keeps
+    coherent and shadow evidence per candidate and forbids one being read as
+    one minus the other. Shadow is what a claim already cites (c.ev). A
+    coherent word has no seat (the lexicon files calm, settled and grateful
+    under the coherent band and nowhere else), so it cannot be keyed to a
+    claim by where it lands. It is keyed by where it was said: a coherent
+    word the writer said as their own, in the same sentence as a word the
+    claim cites, is coherent evidence about that claim ("I was afraid, and
+    now I am calm about it"). A rule a person can check by reading the
+    sentence. It is read from the person's letters and never from the
+    claim's counts, so it moves no state, no rung and no shadow row: the two
+    lists are independent by construction, and the gate holds that adding
+    or removing either one leaves the other unchanged. out.coherent is every
+    coherent word the writer said in the entry, the entry level list. A
+    coherent word said with a no ("I am not calm") or about someone else is
+    neither. */
+ var sentAt=evSentences(t);
+ out.coherent=out.ev.filter(function(r){return r.kind==='coherent'&&r.said==='said';}).map(function(r){return r.id;});
+ var byId={}; out.ev.forEach(function(r){byId[r.id]=r;});
+ Object.keys(out.claims).forEach(function(k){var c=out.claims[k], sn={};
+  c.ev.forEach(function(id){var r=byId[id]; if(r&&r.s!=null)sn[sentAt(r.s)]=1;});
+  c.coh=out.coherent.filter(function(id){return sn[sentAt(byId[id].s)];});});
+ /* WHOSE FEELING IT IS, ASKED, SK2's second half, 29 November. out.unclear
+    is every word whose owner is unclear. out.clarify is the package's
+    "CLARIFY only when unclear and material", read as a rule: material when
+    the unclear words are the only feeling words in the conversation, so no
+    claim of the writer's own has words in it. When the writer has a feeling
+    of their own in it, that is the thread and Source AI stays on it; the
+    unclear word is already set aside, by name, in the page's own aside
+    line (asideSay, engine/sniff.js). The team's pick, 29 November. */
+ out.unclear=out.ev.filter(function(r){return r.unclear;}).map(function(r){return r.id;});
  /* VERDICTS, the person's, last one wins. A verdict about a seat nothing was
     heard at is still the person's word and is held: it is not the engine's
     to drop. A verdict that is not one of the four answers is refused here by
@@ -29549,8 +29999,16 @@ function evLedger(text,entries,o){
  out.order=evOrder(out.claims);
  out.thread=evThread(out.claims,heard.seats);
  out.root=evRoot(out.claims);
+ out.clarify=out.unclear.length>0&&!Object.keys(out.claims).some(function(k){return out.claims[k].mentions>0;});
  out.dims=dims;
  return out;}
+/* which sentence an offset sits in: the count of sentence ends before it,
+   the same ends qcSentences (engine/qcheck.js) splits Source AI's own lines
+   on, plus a line break, which is how a spoken turn lands in the box */
+function evSentences(t){
+ var ends=[], re=/[.!?\n]+/g, m;
+ while((m=re.exec(t)))ends.push(m.index);
+ return function(at){var n=0; while(n<ends.length&&ends[n]<at)n++; return n;};}
 /* ============================================================
    SK11 AND SK12, together, read only. The seam package's third JSON
    Schema (examples/source_output_example.json, contract_version
@@ -29586,10 +30044,12 @@ function evLedger(text,entries,o){
    a mark with no seat and its own coh flag is the coherent side, kind
    'coherent' (evLedger above). shadow_evidence is this claim's own
    cited marks (c.ev, the w-prefixed rows only: 'e:'+seat has no text
-   to cite). coherent_evidence has no seat to key it to a claim by, so
-   it is the entry's own coherent marks, the same list on every
-   candidate from this entry: the honest answer given what the engine
-   actually computes, not a per-claim correlation nothing here measures.
+   to cite). coherent_evidence is the claim's own coherent field, c.coh,
+   since 29 November: the coherent words the writer said as their own in
+   a sentence the claim cites. It was the entry's whole coherent list,
+   the same on every candidate, and counted a coherent word said with a
+   no; evLedger says why the sentence is the key. Neither list is ever
+   computed from the other.
 
    CHAKRA_CANDIDATES gates on EV_PLACEABLE, the same gate srcWhy and
    the bubble's own seat colour answer to elsewhere (confirmed or
@@ -29608,7 +30068,7 @@ function srcOutputV1Candidate(c,out){
  var ev=(out&&out.ev)||[];
  var byId={}; ev.forEach(function(r){byId[r.id]=r;});
  var shadow=(c.ev||[]).filter(function(id){return byId[id]&&byId[id].text;});
- var coherent=ev.filter(function(r){return r.kind==='coherent';}).map(function(r){return r.id;});
+ var coherent=(c.coh||[]).filter(function(id){return byId[id];});
  var cite=function(ids){return ids.map(function(id){var r=byId[id];
   return r&&r.text?id+':'+r.text:id;});};
  return {
@@ -29669,14 +30129,21 @@ function evVerdict(verdicts,seat,v,fix){
    rest of the entry, in page memory, where every verdict lived before
    this. Turning it on is one flag here, after the words are written, never
    before. */
-var EV_KEEP_FIX=false;
+/* TURNED ON 29 November, TASKS.md SK1. The privacy words now say it, in the
+   two places a person reads what is kept: the status line under Not quite
+   (SRC_VSTAT, ui/storyui.js) and the list of what is held on this device
+   (ACC_HELD, ui/account.js), which names the corrections, in the person's
+   own words, kept with the story. A fix row restored from a draft or a
+   record written before this carries no words, and keeps none: nothing is
+   invented for it. */
+var EV_KEEP_FIX=true;
 function evKept(verdicts,ledger){
  var claims=(ledger&&ledger.claims)||{}, out=[], at={};
  (verdicts||[]).forEach(function(v){
   if(!evVerdictOk(v,true).ok)return;
   var c=claims[v.seat]; if(!c||!(c.mentions>0))return;
   var row={seat:v.seat, v:v.v};
-  if(v.v==='fix'&&EV_KEEP_FIX)row.fix=String(v.fix).trim();
+  if(v.v==='fix'&&EV_KEEP_FIX&&typeof v.fix==='string'&&v.fix.trim())row.fix=v.fix.trim();
   if(at.hasOwnProperty(v.seat))out[at[v.seat]]=row;
   else{at[v.seat]=out.length; out.push(row);}});
  return out;}
@@ -30468,6 +30935,9 @@ function srcVoiceGraph(text,record,opts){
  var reading=o.reading!==undefined?o.reading:
   (typeof readHeld==='function'?readHeld(record):null);
  var g=traceFromRecord(record,null,reading);
+ /* the canon records each node on it is described by, 29 November. A
+  * description, counted in structures as canon, never a match below */
+ if(typeof traceCanonJoin==='function')traceCanonJoin(g);
  base.status=(g.refused||[]).length?'PARTIAL':'READ';
  base.graphNodes=g.nodes.length;base.graphEdges=g.edges.length;
  var typeCounts={};
@@ -30601,7 +31071,13 @@ function srcVoiceCanon(kind,query,limit){
    return {name:p.name,id:p.id,layer:p.layer,domain:p.domain,
     scientificStatus:p.scientificStatus};})},
   {kind:'researchanchor',source:'RESEARCHANCHOR',rows:RESEARCHANCHOR.map(function(a){
-   return {name:a.label,id:a.id,namespace:a.namespace};})}
+   return {name:a.label,id:a.id,namespace:a.namespace};})},
+  /* the rest of canon.json, 29 November (engine/canonrec.js): each record's
+     code, part and name, never its value, so a caller finds it by name and
+     reads the record where it is kept. A domain family is named by its
+     members, and a section's key by its code */
+  {kind:'canon',source:'CANON_REC',rows:CANON_REC.map(function(r){
+   return {name:r.nm||(r.parts?r.parts.join(', '):r.c),id:r.c,section:r.sec};})}
  ];
  var inventory=registries.map(function(r){return {kind:r.kind,source:r.source,count:r.rows.length};});
  if(!q)return {status:'INDEX',source:'MOB canonical loaded tables',
@@ -31066,7 +31542,9 @@ function srcVet(cand,ctx){
  var qOf=function(x){return normMap(qcAsked(qcSplit(String(x)).bare)).s.trim();};
  var nq=qOf(q), rep=!!nq&&(ctx.asked||[]).some(function(a){return qOf(a)===nq;});
  var closed=!!(claim&&(claim.state==='rejected'||claim.state==='corrected'));
- var stop=need==='unclear';
+ /* clarification waits for the ledger to say what is unclear and that it
+    matters (out.clarify, engine/evidence.js, SK2, 29 November) */
+ var stop=need==='unclear'&&!(L&&L.clarify);
  add(10,'necessary now',!ctx.passed&&!rep&&!closed&&!stop,
   ctx.passed?'the person moved on':(rep?'already asked in this entry':
   (closed?'the person already answered this claim':'nothing has said what is unclear')));
@@ -31136,6 +31614,48 @@ var SRC_RESTATE={family:'clarification', need:'asked', dim:null, q:'What part ke
 function srcRestate(ctx,target){
  return srcVet({q:SRC_RESTATE.q, base:SRC_RESTATE.q, family:SRC_RESTATE.family, need:SRC_RESTATE.need,
   dim:SRC_RESTATE.dim, target:target||null},ctx);}
+/* SOURCE AI ASKS WHOSE IT IS, the CLARIFY family chosen by Source AI itself,
+   29 November, TASKS.md SK2's second half. The family's own line, "What do
+   you mean by that?", word for word, after the person's own stretch said
+   back, the one the page's aside already quotes ("you feel useless"). Only
+   when the ledger says the unclear word is material (out.clarify): it is
+   the only feeling in the conversation, so nothing else is being asked
+   about. The newest one, because that is what the person is writing about
+   now (evThread's rule for a claim). Through all ten points like any
+   question, so it is asked once in an entry (point 10) and never after
+   Move on. Returns srcVet's result, or null when there is nothing to ask. */
+function srcClarify(ctx){
+ var L=ctx&&ctx.ledger; if(!L||!L.clarify)return null;
+ var row=null;
+ (L.ev||[]).forEach(function(r){if(r.unclear&&(!row||r.s>row.s))row=r;});
+ if(!row)return null;
+ var lead='You said \u201c'+String(row.quote||row.text).trim()+'\u201d.', f=SRC_FAMILY[0];
+ return srcVet({q:lead+' '+f.q, base:f.q, family:f.family, need:f.need, dim:f.dim, target:null},ctx);}
+/* THE FIRST RESPONSE SAYS THE WEIGHT REGISTERED, 29 November, TASKS.md SK13.
+   The package's anchor, 06_DIALOGUE_TDD.md, is "It sounds like you're still
+   carrying that." Two parts of it are this house's own and are kept:
+   carrying, the word the product already uses for a charge a person holds
+   ("the heaviest story still carrying", ui/avatarui.js), which is a
+   physical picture with mass in it, and the second person. Two parts are
+   not: "It sounds like" is a hedge in front of a fact the engine did read,
+   and E7 says confidence comes from the sentence stopping; and "still"
+   claims the weight has been there a while, which is true only when an
+   earlier entry is behind the claim (REPEATED, evSeamState). So:
+
+     once   You are carrying that.         a claim heard in this entry
+     again  You are still carrying that.   heard here and in an earlier one
+
+   The team's pick, open to the owner on the live build. Said once in a
+   conversation, after the person's own words are said back, never about a
+   claim they turned down, corrected or are not sure of, and only when it
+   passes the three points a said line answers to (srcVetSay). Returns the
+   line or ''. Pure. */
+var SRC_ACK={once:'You are carrying that.', again:'You are still carrying that.'};
+function srcAck(ctx,target){
+ var L=ctx&&ctx.ledger, c=L&&L.claims&&target?L.claims[target]:null;
+ if(!c||!(c.mentions>0)||['rejected','corrected','unknown'].indexOf(c.state)>=0)return '';
+ var line=c.earlier>0?SRC_ACK.again:SRC_ACK.once;
+ return srcVetSay(line,ctx,target).ok?line:'';}
 /* A LINE THAT SAYS AND DOES NOT ASK, section 23's Mirror and Name. Three of
    the ten points are about any line Source AI says, not only a question: the
    quotes are the person's (3), nothing is diagnosed (6), and no claim is
@@ -33595,6 +34115,9 @@ function dlyRefWhy(type,id){
     is somebody's decision and not a side effect of a vocabulary growing. */
  /* and the rungs above it, 21 November (TRACE_ABOVE), for the same reason */
  if(TRACE_DERIVED.indexOf(type)>=0)return 'names a rung of the chain, which a day does not cite: '+type;
+ /* and a canon record, 29 November (TRACE_REFERENCE): a description of a
+    thing, joined on a read, and never evidence about the person */
+ if(TRACE_REFERENCE.indexOf(type)>=0)return 'names a canon record, which a day does not cite: '+type;
  if(TRACE_NODE_TYPES.indexOf(type)>=0)return null;
  return 'names no kind of evidence this build holds';}
 function dlyStValid(errs,path,x,names){
@@ -35607,6 +36130,177 @@ function ladderPlaces(w){
  CHARGE_LADDER.forEach(function(l){l.w.forEach(function(x,i){
   if(codeKey(x)===k)out.push({code:l.c+'.'+(i+1),ch:l.ch,step:i+1,word:x});});});
  return out;}
+/* ============================================================
+   THE CANON RECORDS, joined to the graph. 29 November. The records are
+   engine/data/canonrec.js.
+
+   A RECORD IS REACHED FROM WHAT IT DESCRIBES. Each canon record is one row
+   or key of canon.json. Where the row describes something the trace graph
+   already holds, an address, a fetter, a saboteur the reading counted, a
+   complex it paired, the one named super complex, a mask, an archetype or a
+   domain on the climb, traceCanonJoin(g) puts the record in that graph as a
+   canon node and joins it with one typed edge:
+
+     <the thing> associated_with canon:<record id>
+
+   associated_with and never supports, because canon.json describing a thing
+   is not evidence for it, and nothing about the person is counted on the
+   edge. The record's existence is a fact about a table, so the node is known.
+   The edge is known from an address or a fetter, which are rows of the
+   address table, and inferred from a rung, because a rung is the reading's
+   and every edge that touches one is inferred (traceEdgeAdd holds that).
+
+   JOINED, NEVER STORED. A canon node is put in a graph that has been read,
+   on the read, and every door that writes to a graph refuses one by name
+   (traceChainWhy, engine/trace.js), so no stored layer and no day ever holds
+   one, and traceFromRecord, which a day is grounded on, is unchanged.
+
+   A JOIN IS MADE BY IDENTITY, AND NEVER BY A NEAR MISS. An address, a
+   saboteur, a structure and an archetype resolve through the codes door with
+   canon as the source (codeOf), so canon.json's own names and numbers are
+   read the way the codes already read them, Controller as S02 and Gaia
+   Gateway at 112. A complex joins the complex the reading paired only when
+   both are the same two saboteurs. A mask joins MASKS by its name less the
+   word mask, and a domain family joins each of its domains by name, through
+   KB_RENAME where the book renamed one. A record that joins nothing says why
+   (canonJoinWhy), and the gate holds every record to one or the other.
+   ============================================================ */
+
+/* why each part with no counterpart in the graph joins nothing */
+var CANON_NOJOIN={
+ 'registers.axes':'its axes are the six gates here taken in pairs, and the graph holds no gate',
+ 'registers.laws':'the graph holds no law: the laws a person answers are measured on the record, not in the graph',
+ meta:'who issued canon.json and when, which is about the file and not about a thing the graph holds',
+ locks:'a rule about the method, held where this repository enforces it, not a thing the graph holds',
+ formula:'how canon.json makes CQ, which this repository makes another way, and not a thing the graph holds',
+ time_axis:'how a release settles over days, which nothing here models, and not a thing the graph holds',
+ evidence:'figures about the method, not a thing the graph holds',
+ contraindications:'when a release should not be run, which the release screens hold in their own words',
+ open_rulings:'an open question of the owner\'s, carried into CANON-MERGE-PLAN.md, not a thing the graph holds',
+ resolved_rulings:'a question he has closed, applied to the table it names, not a thing the graph holds'};
+
+var CANON_IX=null;
+function canonIx(){
+ if(CANON_IX)return CANON_IX;
+ var by={};
+ CANON_REC.forEach(function(r){by[r.c]=r;});
+ return (CANON_IX={by:by});}
+/* a record is named by its code, CR001 on, which is its node's id */
+function canonRecHas(c){ return typeof c==='string'&&Object.prototype.hasOwnProperty.call(canonIx().by,c); }
+/* a record's index entry, a copy, never its value: the value is canon.json's
+   and is read where it is kept */
+function canonRecOf(c){
+ if(!canonRecHas(c))return null;
+ var r=canonIx().by[c], o={c:r.c, sec:r.sec};
+ if(r.nm!==undefined)o.nm=r.nm;
+ if(r.n!==undefined)o.n=r.n;
+ if(r.parts)o.parts=r.parts.slice();
+ return o;}
+
+function canonCode(nm,kind){
+ var r=codeOf(nm,{source:'canon',kind:kind});
+ return r&&r.ok?r:null;}
+function canonPair(code){ return String(code).split('+').sort().join('+'); }
+/* the domain DOMAINS holds under a name, directly or across the book's rename */
+function canonDomain(nm){
+ var k=String(nm).toLowerCase(), alt={};
+ alt[k]=1;
+ Object.keys(KB_RENAME).forEach(function(old){
+  if(old===k)alt[String(KB_RENAME[old]).toLowerCase()]=1;
+  if(String(KB_RENAME[old]).toLowerCase()===k)alt[old]=1;});
+ var d=DOMAINS.filter(function(x){return alt[String(x.nm).toLowerCase()];})[0];
+ return d?d.nm:null;}
+
+/* WHAT EACH RECORD JOINS, the same for every graph: a list of wants, each a
+   fixed key or a code a node of some type must resolve to. Or a reason. */
+function canonWantsOf(r){
+ var sec=r.sec, nm=r.nm, c;
+ if(CANON_NOJOIN[sec])return {why:CANON_NOJOIN[sec]};
+ if(sec==='registers.nodes'){
+  c=canonCode(nm,'address');
+  if(!c||!BY[+c.code])return {why:'canon.json\'s '+nm+' resolves to no address'};
+  var said=String(r.n)===c.code?null:'canon.json numbers it '+r.n+' and NODES holds it at '+c.code;
+  return {wants:[{key:traceKey('pattern',c.code), note:said}]};}
+ if(sec==='registers.fetters'){
+  if(CHARGES.indexOf(nm)<0)return {why:nm+' is not one of the nine fetters'};
+  return {wants:[{key:traceKey('pattern','fetter:'+nm)}]};}
+ if(sec==='registers.saboteurs'){
+  c=canonCode(nm,'saboteur');
+  if(!c)return {why:'canon.json\'s '+nm+' has no saboteur code here'};
+  return {wants:[{key:traceKey('saboteur',c.nm), note:c.nm===nm?null:'canon.json names it '+nm+' and SAB33 '+c.nm}]};}
+ if(sec==='registers.complexes'){
+  var ps=r.parts||[];
+  if(ps.length!==2)return {why:'compute() pairs two saboteurs, and canon.json makes '+nm+' of '+ps.length};
+  var cs=ps.map(function(p){return canonCode(p,'saboteur');});
+  if(!cs[0]||!cs[1])return {why:'a member of '+nm+' has no saboteur code here'};
+  return {wants:[{type:'complex', pair:canonPair(cs[0].code+'+'+cs[1].code)}]};}
+ if(sec==='registers.hyper_complexes'){
+  c=canonCode(nm,'structure');
+  if(!c)return {why:'canon.json\'s '+nm+' has no structure code here'};
+  return {wants:[{type:'hyper_complex', code:c.code, kind:'structure'},{type:'super_complex', code:c.code, kind:'structure'}]};}
+ if(sec==='registers.archetypes'||sec==='registers.jungian'){
+  c=canonCode(nm,'archetype');
+  if(!c)return {why:'canon.json\'s '+nm+' has no archetype code here'};
+  return {wants:[{key:traceKey('archetype',c.nm), note:c.nm===nm?null:'canon.json names it '+nm+' and ARCH '+c.nm}]};}
+ if(sec==='registers.masks'){
+  var bare=String(nm).replace(/ Mask$/,''), m=MASKS.filter(function(x){return x.nm===bare;})[0];
+  if(!m&&typeof maskOf==='function'){var mo=maskOf(bare); if(mo&&mo.nm)m=mo;}
+  if(!m)return {why:'MASKS holds no mask named '+bare};
+  return {wants:[{key:traceKey('mask',m.nm)}]};}
+ if(sec==='registers.domains'){
+  var ws=(r.parts||[]).map(function(p){var d=canonDomain(p); return d?{key:traceKey('domain',d), note:d===p?null:'canon.json names it '+p+' and DOMAINS '+d}:null;}).filter(Boolean);
+  if(!ws.length)return {why:'no domain of '+nm+' is one DOMAINS holds'};
+  return {wants:ws};}
+ return {why:'no join is written for '+sec};}
+
+var CANON_JOIN=null;
+function canonJoins(){
+ if(CANON_JOIN)return CANON_JOIN;
+ return (CANON_JOIN=CANON_REC.map(function(r){var w=canonWantsOf(r); return {c:r.c, sec:r.sec, nm:r.nm, wants:w.wants||null, why:w.why||null};}));}
+function canonJoinWhy(c){
+ var j=canonJoins().filter(function(x){return x.c===c;})[0];
+ return j?j.why:'is not one of the canon records';}
+
+/* traceCanonJoin(g) puts every canon record that describes a node of g in
+   g, joined to it. It mutates the graph it is handed and nothing else, never
+   throws, and answers {ok, records, edges, refused}. A second call adds
+   nothing. The graph is sorted again the way traceFromRecord sorts one, so
+   one record is still one graph. */
+function traceCanonJoin(g){
+ var res={ok:false, records:0, edges:0, refused:[]};
+ if(!traceIsGraph(g)){res.why='there is no graph to join'; return res;}
+ var ix=traceIx(g), codes={};
+ var codeAt=function(n,kind){
+  var k=n.type+':'+n.id+'|'+kind;
+  if(codes[k]===undefined){var r=codeOf(n.id,{kind:kind}); codes[k]=r&&r.ok?r.code:null;}
+  return codes[k];};
+ var byType={};
+ g.nodes.forEach(function(n){(byType[n.type]=byType[n.type]||[]).push(n);});
+ canonJoins().forEach(function(j){
+  if(!j.wants)return;
+  var hits=[];
+  j.wants.forEach(function(w){
+   if(w.key){if(ix.node[w.key])hits.push({key:w.key, note:w.note||null}); return;}
+   (byType[w.type]||[]).forEach(function(n){
+    var c=w.pair?codeAt(n,'pair'):codeAt(n,w.kind);
+    if(c!==null&&(w.pair?canonPair(c)===w.pair:c===w.code))hits.push({key:traceKey(n.type,n.id), note:null});});});
+  if(!hits.length)return;
+  var r=traceNodeAdd(g,ix,'canon',j.c,'known',{derived:true, sec:j.sec, nm:j.nm===undefined?null:j.nm});
+  if(!r.ok){res.refused.push({node:traceKey('canon',j.c), why:r.why}); return;}
+  if(r.added)res.records++;
+  hits.forEach(function(h){
+   var ft=ix.node[h.key].type, src=TRACE_DERIVED.indexOf(ft)>=0?'inferred':'known';
+   var e=traceEdgeAdd(g,ix,h.key,'associated_with',r.key,src,{nocycle:true, attrs:{derived:true,
+    why:'canon.json\'s record of this '+ft.replace(/_/g,' ')+(h.note?'. '+h.note:'')+'. A description, not a reading of the person'}});
+   if(!e.ok)res.refused.push({edge:h.key+' associated_with '+r.key, why:e.why});
+   else if(e.added)res.edges++;});});
+ g.nodes.sort(function(a,b){
+  var x=traceKey(a.type,a.id), y=traceKey(b.type,b.id); return x<y?-1:x>y?1:0;});
+ g.edges.sort(function(a,b){
+  var x=a.from+'|'+a.edge+'|'+a.to+'|'+a.src, y=b.from+'|'+b.edge+'|'+b.to+'|'+b.src;
+  return x<y?-1:x>y?1:0;});
+ res.ok=true;
+ return res;}
 /* Unified sonification: read-only adapter over the existing release register.
    Address identity is numeric; chakra identity is FLOWSEAT.k. No surface,
    screen coordinate, charge, or animation state can change the pitch.
@@ -35752,7 +36446,7 @@ if(typeof module!=='undefined'&&module.exports){
                  QC_JARGON:QC_JARGON, QC_CAUSE:QC_CAUSE, QC_FORCE:QC_FORCE, QC_LABELS:QC_LABELS,
                  QC_AGAIN:QC_AGAIN, QC_LANDS:QC_LANDS, qcGrade:qcGrade, qcSyl:qcSyl, qcCanon:qcCanon, qcPlaces:qcPlaces,
                  srcVet:srcVet, srcVetSay:srcVetSay, srcChoose:srcChoose, qcFamilyOf:qcFamilyOf, srcFamilyCands:srcFamilyCands,
-                 SRC_RESTATE:SRC_RESTATE, srcRestate:srcRestate,
+                 SRC_RESTATE:SRC_RESTATE, srcRestate:srcRestate, srcClarify:srcClarify, SRC_ACK:SRC_ACK, srcAck:srcAck, evSentences:evSentences,
   /* insight */  insightRead:insightRead, insightRelease:insightRelease, insightResolve:insightResolve,
                  insightText:insightText, INS_HEAD:INS_HEAD, INS_MAX:INS_MAX, INS_LIST:INS_LIST, INS_REG:INS_REG,
                  INS_WORD:INS_WORD, INS_CAP:INS_CAP, patFam:patFam, patSeat:patSeat, leaves:leaves,
@@ -36186,6 +36880,11 @@ if(typeof module!=='undefined'&&module.exports){
                   ORGAN:ORGAN, CHARGE_QUADRANT:CHARGE_QUADRANT, DERIVED_MEASURE:DERIVED_MEASURE,
                   ASTRO_OVERLAY:ASTRO_OVERLAY, REG_MAP:REG_MAP, regDiff:regDiff, ladderPlaces:ladderPlaces,
                   CX_DEEP:CX_DEEP, CX_DEEP_AMEND:CX_DEEP_AMEND, cxDeep:cxDeep, cxAmend:cxAmend,
+  /* the rest of canon.json as records, engine/data/canonrec.js, and their
+     join to the graph, engine/canonrec.js, 29 November */
+                  CANON_REC:CANON_REC, CANON_NOJOIN:CANON_NOJOIN, TRACE_REFERENCE:TRACE_REFERENCE,
+                  canonRecHas:canonRecHas, canonRecOf:canonRecOf, canonJoins:canonJoins,
+                  canonJoinWhy:canonJoinWhy, traceCanonJoin:traceCanonJoin,
   /* util */      clamp:clamp, leaves:(typeof leaves==='function'?leaves:null)
  };
 }
