@@ -113,6 +113,7 @@ ui/avdials.js
 ui/avatarui.js
 ui/intakeui.js
 ui/release.js
+ui/quickrelease.js
 ui/ritual.js
 ui/accountability.js
 ui/ritstage.js
