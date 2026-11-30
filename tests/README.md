@@ -623,13 +623,99 @@ a fix.
     tools/gate-lock.sh node tests/design.js
     tools/gate-lock.sh node tools/monitor.js
     tools/gate-lock.sh node tests/boot.js
+    tools/gate-status.sh
 
-A real `flock` on one shared lock file, so a second caller on this box blocks
-and waits rather than launching its own Chromium alongside the first; it runs
-the moment the first releases the lock, with no polling and no load-average
-guess. Proven 28 November on this exact machine: a two-second holder and a
-caller starting 0.3 seconds in measured a real 1.7 second wait, not two
-processes running side by side; a caller given a one-second timeout against a
-five-second holder measured exit code 1, read off the run, not assumed.
 Wrap every browser-driven gate invocation in it, in a build script or by hand,
-whenever more than one build might be running on this box at once.
+whenever more than one build might be running on this box at once. The call
+is the same as it was on 28 November and returns the gate's own exit code.
+
+**28 November: one slot.** A real `flock` on one shared lock file, so a second
+caller blocked and waited rather than launching its own Chromium alongside the
+first. Proven that night: a two-second holder and a caller starting 0.3
+seconds in measured a real 1.7 second wait; a caller given a one-second
+timeout against a five-second holder measured exit code 1.
+
+**30 November: two slots, because one became the bottleneck.** With every
+browser gate on the box behind one mutex, four callers sat queued at once
+when it was looked at, the longest for 49 minutes, behind one caller holding
+the only slot for a chain of more than twenty gates under a single hold.
+Measured on this machine that evening, read off the run and not assumed:
+
+- The box: 4 cores, 16GB of memory with no swap, about 14.5GB of it
+  available at rest, and about 1.9GB free on the disk that also holds `/tmp`
+  (95 percent used; the disk-full crash earlier that night was this disk).
+- One browser gate: 11 to 15 Chrome processes, and a peak of 1.0GB
+  (`monitor.js`), 1.2GB (`boot.js`) and 2.5GB (`functional.js`) of
+  proportional memory across every Chrome and node process on the box, so
+  that figure includes other builds' node work and overstates the gate.
+  About 1 to 1.6 cores of the 4. Under 20MB of disk for its browser profile.
+- Two at once, for real: `boot.js` from a clean tree in slot 2 while another
+  build's `functional.js` held slot 1. 29 passed in 135 seconds, against 139
+  seconds for the same gate alone earlier in that chain. Across the pair the
+  box averaged 68 percent busy with 24 percent idle, memory never fell below
+  13.4GB available and the disk never below 1.7GB free.
+
+So the ceiling on this box is CPU and the disk, not memory. Two gates fit
+beside the rest of the box's work with room to spare. Three would put the
+four cores at or past full, where timing-sensitive gates start to flake, and
+three was not measured, so it is not the default. The default is 2.
+
+How it works, all in `tools/gate-lock.sh`, none of it exotic:
+
+- A counting semaphore of `GATE_LOCK_SLOTS` flock files. Slot 1 is the old
+  lock file, `/tmp/mob-browser-gate.lock`, so a build still running the
+  one-slot script waits on the same file as slot 1 here and old and new
+  callers together never exceed the slot count. Slot K is that path with
+  `.K` added.
+- Waiters queue on one queue lock, and only the head of the queue polls for
+  a free slot, once a second.
+- The first gate always runs when it finds every slot free, exactly as
+  before. A second gate is admitted only while the box has at least 4000MB
+  of memory available and 800MB of disk free, so concurrency is never worse
+  than the old mutex and never the thing that fills the disk again. Below
+  the floor it says so once and waits.
+- The gate inherits the slot, as it did under `flock(1)`, so the slot stays
+  held while the gate lives even if the wrapper is killed. Chrome closes
+  inherited descriptors, checked in `/proc/<pid>/fd` on a live run. A stop
+  signal sent to the wrapper is passed to the gate.
+- Every finished gate, and every caller that timed out without running,
+  appends one line to `/tmp/mob-browser-gate.d/history.log`: slot, wait,
+  hold, exit code, command.
+
+Proven 30 November, timed to the millisecond with sleep stand-ins on a
+private lock: one slot and three callers ran strictly one after another (the
+old behaviour, as the known good case); two slots and three callers ran
+exactly two at once, the third starting when the first finished; two slots
+and five callers never exceeded two; three slots and four callers ran exactly
+three; with the disk floor set out of reach, two slots ran one at a time and
+said why; an old-style `flock(1)` caller holding slot 1 plus three new callers
+never exceeded two at once; a full house with a two second timeout exited 1
+without running; a stop signal reached the gate and the wrapper returned its
+exit code. Then the real `boot.js` run above, on the live lock.
+
+**Checking it, every round.** `tools/gate-status.sh` is read only. It reads
+the kernel's own lock table, not the notes the wrapper writes, and shows each
+slot, who holds it, what that caller is running right now, how long it has
+held it and how long it waited, every waiter longest first (old-style callers
+included), memory, disk and load against the floors, and the last five
+finished gates. `tools/gate-status.sh --brief` is one line for the end of a
+round. It exits 2 when something wants a look: a slot held past
+`GATE_STATUS_WARN_MIN` minutes (default 45) is flagged LONG, and a slot whose
+caller has exited while something it started still holds it is flagged
+ORPHAN with that process named. Neither is killed; a chain of gates under
+one hold can legitimately run long, and the board says what it is so a
+person or an agent can decide.
+
+**Tuning, with no code change.** `GATE_LOCK_SLOTS` (default 2; 1 is the old
+mutex exactly), `GATE_LOCK_TIMEOUT` (seconds to wait, default 1800, then exit
+1 without running), `GATE_LOCK_MIN_MEM_MB` (default 4000) and
+`GATE_LOCK_MIN_DISK_MB` (default 800) for the second-gate floors, and
+`GATE_STATUS_WARN_MIN` for the board. Set the same `GATE_LOCK_SLOTS` for the
+board as for the callers. Raise the slot count only after measuring three at
+once on the box in hand, the way two was measured above, and write the date
+and the numbers here when you do.
+
+**Hold the slot for one gate, not a chain.** A script that wraps twenty gates
+in one call to the wrapper holds a slot for the whole chain, which is how
+the four callers above came to be waiting behind one on 30 November. Wrap each gate on its own line, as above, so the next caller gets in
+between them.
