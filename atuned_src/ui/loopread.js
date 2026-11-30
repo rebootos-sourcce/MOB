@@ -171,11 +171,50 @@ function loopHtml(r,where){
    ui/summary.js has to learn this block's icon. */
 var LP_IC='<circle cx="6" cy="6" r="2.6"/><circle cx="18" cy="12" r="2.6"/><circle cx="6" cy="18" r="2.6"/>'
  +'<path d="M8.4 7.2l7.2 3.6M15.6 13.2l-7.2 3.6"/>';
+/* Local recorded-goal evidence, on explicit selection only. The engine owns
+   all attribution, time windows and classification. No provider, new score,
+   persistent selection, automatic goal choice or write. */
+function lpGoalHtml(p){
+ var goals=p&&p.practice&&p.practice.goals;
+ if(!Array.isArray(goals)||!goals.length)return '';
+ var options=goals.filter(function(g){return g&&typeof g.id==='string'&&typeof g.title==='string';});
+ if(!options.length)return '';
+ return '<details class="lp-goal" data-lpgoalwho="'+esc(lpWho())+'"><summary>Recorded goal evidence</summary>'
+  +'<label for="lpgoalsel">Choose a recorded goal</label> <select id="lpgoalsel" data-lpgoalsel><option value="">Choose a goal</option>'
+  +options.map(function(g){return '<option value="'+esc(g.id)+'">'+esc(g.title)+'</option>';}).join('')+'</select>'
+  +' <button type="button" class="btn" data-lpgoalread>Read evidence</button>'
+  +'<div class="lp-note" data-lpgoalout aria-live="polite"></div></details>';}
+function lpGoalLines(p,id,asOf){
+ if(!p||!p.practice||typeof practiceLongitudinalRead!=='function'||!id)return [];
+ var v=practiceLongitudinalRead(p.practice,id,asOf);
+ if(!v||!v.ok)return [];
+ return ['Recorded evidence only, through '+v.asOf.slice(0,10)+'. Windows overlap; do not add them.']
+  .concat(v.windows.map(function(w){
+   var f=w.fidelity,d=w.dimensions;
+   return 'Previous '+w.days+' days: '+f.completed+' recorded completed, '+f.missed+' recorded missed; '
+    +d.internal.length+' internal, '+d.behavioral.length+' behavioral, '+d.contextual.length+' contextual, '+d.outcome.length+' outcome evidence rows; '
+    +w.negativeEvidence.length+' negative evidence rows, '+w.verificationEvidenceRefs.length+' release verification rows, '
+    +w.reportedOutcomes.length+' reported outcomes; '
+    +w.changeSignals.length+' recorded direction signals, '+w.contextSignals.length+' comparable-context signals, '
+    +w.replacementSignals.length+' paired replacement candidates. Integration and causation not assessed.';
+  }));}
+function lpGoalClick(b){
+ var h=b.closest('[data-lpgoalwho]');
+ if(!h||!h.isConnected||h.getAttribute('data-lpgoalwho')!==lpWho())return;
+ var s=h.querySelector('[data-lpgoalsel]'), out=h.querySelector('[data-lpgoalout]');
+ if(!s||!out)return;
+ out.textContent='';
+ var p=(typeof CURP!=='undefined')?CURP:null, lines=[];
+ try{lines=lpGoalLines(p,s.value,new Date().toISOString());}catch(e){lines=[];}
+ if(!lines.length)lines=['No readable goal evidence selected.'];
+ lines.forEach(function(line){var row=document.createElement('p');row.textContent=line;out.appendChild(row);});
+}
+
 function sumLoopSlot(r){
  var body=loopHtml(r,'sum'); if(!body)return '';
  return '<section id="sumloop" class="sg-z sg-loop" data-slot="loop" data-grp="loop" aria-labelledby="sg-h-loop">'
   +'<h2 class="sg-zh" id="sg-h-loop"><svg class="sg-ic" viewBox="0 0 24 24" aria-hidden="true">'+LP_IC+'</svg>'
-  +'<span>Your patterns</span></h2>'+body+'</section>';}
+  +'<span>Your patterns</span></h2>'+body+lpGoalHtml((typeof CURP!=='undefined')?CURP:null)+'</section>';}
 
 /* THE FIELD'S SIDE COLUMN CAME OFF, 14 November, his words: "I'm not quite
    certain what that does or what it's for." loopPaint painted #loopside, the
@@ -196,9 +235,14 @@ function loopWire(){
      arrives, because the toggle is queued and the record may have moved */
   if(d&&d.getAttribute&&d.getAttribute('data-lpk'))
    lpOpen(d.getAttribute('data-lpw')||lpWho())[d.getAttribute('data-lpk')]=d.open;},true);
+ document.addEventListener('change',function(ev){
+  var s=ev.target&&ev.target.closest?ev.target.closest('[data-lpgoalsel]'):null;
+  if(s){var h=s.closest('[data-lpgoalwho]'),out=h&&h.querySelector('[data-lpgoalout]');if(out)out.textContent='';}
+ });
  document.addEventListener('click',function(ev){
-  var b=ev.target&&ev.target.closest?ev.target.closest('[data-lprel],[data-lpall]'):null;
+  var b=ev.target&&ev.target.closest?ev.target.closest('[data-lprel],[data-lpall],[data-lpgoalread]'):null;
   if(!b)return;
+  if(b.hasAttribute('data-lpgoalread')){lpGoalClick(b);return;}
   if(b.hasAttribute('data-lpall')){LP.all=!LP.all; loopRepaint(); return;}
   var n=+b.getAttribute('data-lprel');
   if(!isNaN(n)&&typeof relPick==='function')relPick([n]);});}
