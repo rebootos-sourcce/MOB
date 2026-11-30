@@ -23230,12 +23230,45 @@ function practiceLongitudinalRead(P,goalId,asOf){
    if(classification)contextSignals.push({classification:classification,patternId:id,scope:'recorded_internal_and_behavioral_contexts',
     comparedContexts:labels.length,improvedContexts:improved,outcomeRefs:refs.map(function(r){return r.outcomeRef;}),evidenceRefs:refs.map(function(r){return r.evidenceRef;})});
   });
+  /* Opposing changes suggest investigation, not proof of replacement.
+     Require paired charge/intensity measurements at the same recorded
+     instant, context and unit, with concordant explicit verdicts. */
+  var replacementSignals=[], paired=Object.create(null);
+  Object.keys(contextByPattern).sort().forEach(function(id){
+   var cp=contextByPattern[id], keys=Object.keys(cp.internal);
+   var namespace=id.indexOf('addr:')===0?'addr':'fetter';
+   if(namespace==='addr'&&id!=='addr:'+Number(id.slice(5)))return;
+   if(keys.length!==1)return;
+   var series=cp.internal[keys[0]], identity=JSON.parse(keys[0]);
+   if(series.ambiguous||['charge','intensity'].indexOf(identity[0])<0||typeof identity[1]!=='string'||!identity[1].trim())return;
+   Object.keys(series.contexts).forEach(function(label){
+    var rows=series.contexts[label], status=rows[0].status;
+    if(['improved','worsened'].indexOf(status)<0||!rows.every(function(r){
+     var e=ix.evidence[r.evidenceRef], before=valid(e.before), after=valid(e.after);
+     return r.status===status&&before!==null&&after!==null&&(status==='improved'?after<before:after>before);
+    }))return;
+    rows.forEach(function(r){
+     var e=ix.evidence[r.evidenceRef], key=JSON.stringify([namespace,identity[0],identity[1],label,ms(e.timestamp)]);
+     var bucket=paired[key]||(paired[key]={improved:Object.create(null),worsened:Object.create(null),at:e.timestamp});
+     var group=bucket[status][id]||(bucket[status][id]=[]);
+     group.push(r);
+    });
+   });
+  });
+  Object.keys(paired).sort().forEach(function(key){
+   var b=paired[key], weak=Object.keys(b.improved), strong=Object.keys(b.worsened);
+   if(weak.length!==1||strong.length!==1||weak[0]===strong[0])return;
+   var refs=b.improved[weak[0]].concat(b.worsened[strong[0]]);
+   replacementSignals.push({classification:'PATTERN_REPLACEMENT',status:'CANDIDATE',
+    scope:'opposing_recorded_charge_trajectories',weakeningPatternId:weak[0],strengtheningPatternId:strong[0],at:b.at,
+    evidenceRefs:refs.map(function(r){return r.evidenceRef;}),outcomeRefs:refs.map(function(r){return r.outcomeRef;})});
+  });
   return {days:days,fromExclusive:new Date(start).toISOString(),through:new Date(end).toISOString(),fidelity:fidelity,
    dimensions:dimensions,negativeEvidence:negative,completionEvidenceRefs:completion,otherEvidence:other,
    distinctReportedContexts:Object.keys(contexts).length,reportedOutcomes:outcomes,excludedOutcomeRefs:excludedOutcomeRefs,
    patternEvidence:Object.keys(patterns).sort().map(function(id){return {patternId:id,evidenceRefs:patterns[id]};}),
    unassignedPatternEvidenceRefs:unassignedPatternEvidenceRefs,
-   verificationEvidenceRefs:verificationRefs,changeSignals:changeSignals,contextSignals:contextSignals,
+   verificationEvidenceRefs:verificationRefs,changeSignals:changeSignals,contextSignals:contextSignals,replacementSignals:replacementSignals,
    /* These are recorded signals, not a verdict about overall change. */
    failureSignals:[{classification:'LOW_INTERVENTION_FIDELITY',scope:'recorded_missed_event',eventRefs:missedRefs},
     {classification:'NEGATIVE_EVIDENCE',scope:'recorded_negative_evidence',evidenceRefs:negative.map(function(e){return e.id;})}]
