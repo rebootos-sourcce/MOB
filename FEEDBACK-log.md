@@ -1090,3 +1090,6 @@ PR #257 read-only build 46491600005 passed; artifact 15412850918. Independent nu
 
 ### 2026-11-30 — Super-Complex generated products verified and committed
 Successful exact-artifact transport 46492329814, commit 4c96a6d; four generated paths only. Temporary workflows removed. Additional directed K6/K6o grid of 56,000 evaluations produced no witness, so its reachability remains unresolved. Mainline and PR #256 not merged; full standard CI and shared release/evidence acceptance remain open.
+
+### 2026-11-30 — Super-Complex live integration request
+Standard run 46492982081: 22 passed, 7 cancelled, 1 failed (orphan reachability test). Commit 09aa9111 registers the test in required deploy.yml gates-fast against the fresh engine. Existing gates unchanged. Full rerun, shared release-hit acceptance and evidence lifecycle remain open; no merge/deploy. Coordinate generated product rebuild and shared feedback log with PR #256; do not overwrite either branch. See execution log.
