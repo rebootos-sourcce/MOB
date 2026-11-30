@@ -292,9 +292,18 @@ function kbtQuot(t){
    still hold, because a link that is not followed makes none. Whether the
    file opens for someone who is not signed in to the owner's Drive is the
    file's sharing setting, not this page's. */
-function kbtFilm(c){
+/* AND IN THE WIDE RAIL IT IS A FRAME, 29 November, his words on this rail:
+   "we can widen another 400 pixels 200 pixels and use that space for our
+   text and videos". The frame is the link's own first child, a 16 by 9 well
+   with the play mark in the law's colour, so the space reads as where the
+   film is. Still a link and only a link: nothing is embedded or fetched,
+   because a player would request the file and this page requests nothing
+   (design.js gate 7, and kbtable.js's own check that opening every law made
+   no request). Drawn only where the rail is wide; narrower, the row stays. */
+function kbtFilm(c,col){
  var f=KBT_FILM[c]; if(!f||!f.id)return '';
- return '<a class="kbt-film" href="https://drive.google.com/file/d/'+encodeURIComponent(f.id)+'/view" target="_blank" rel="noopener noreferrer">'
+ return '<a class="kbt-film"'+(col?' style="--c:'+col+'"':'')+' href="https://drive.google.com/file/d/'+encodeURIComponent(f.id)+'/view" target="_blank" rel="noopener noreferrer">'
+  +'<span class="kbt-fpost" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="19"/><path d="M20 16.5v15l12-7.5z"/></svg></span>'
   +'<span class="kbt-fi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" '
   +'stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v12H4z M10 9.5v5l4-2.5z"/></svg></span>'
   +'<span class="kbt-flt"><b>Watch the film of this law</b><span>Opens in Google Drive, in a new tab</span></span></a>';}
@@ -328,6 +337,17 @@ function kbtNextBtn(c){
    law open it carries the formula, what the laws add up to, and Next hands
    a person their first unread law, which is the step one fix for a first
    visit that landed on an empty panel and stopped. */
+/* SOURCE AI AT THE TOP OF THIS RAIL TOO, 29 November: the very top of the
+   right rail is where Source AI talks to the person on every page (ui/
+   inforail.js). The same control the other rails carry, by its class, so
+   the one delegated press in ui/inforail.js answers it; no id, because the
+   shared rail's copy holds #sumhello. It stands above #kbtrail and outside
+   it, so the live region a press rewrites never announces it again. */
+function kbtHello(){
+ return '<button class="sum-hello kbt-hello" type="button" aria-label="Talk to Source AI" data-tip-k="Talk to Source AI"'
+  +' data-tip="Opens Source AI on Discover, where you speak and she answers.">'
+  +'<svg viewBox="0 0 88 88" aria-hidden="true"><circle class="sth-ring2" cx="44" cy="44" r="40"></circle><circle class="sth-ring" cx="44" cy="44" r="30"></circle><circle class="sth-dot" cx="44" cy="44" r="3.2"></circle></svg>'
+  +'<span>Talk to Source AI</span></button>';}
 function kbtRail(c){
  if(!c||c==='cq'){
   var r=compute(), cq=(!kbUnread()&&r.answered)?pct('cq',r.CQ):null;
@@ -356,7 +376,7 @@ function kbtRail(c){
   +(kbtUnconfirmed(e)?'<p class="ins-p kbt-dim2">Not yet confirmed in the book.</p>':'')
   +(e.ch?'<p class="ins-p kbt-dim2">'+esc(e.ch)+' of the book.</p>':'')
   +'</div></div></div>'
-  +kbtFilm(c)
+  +kbtFilm(c,col)
   +kbtNextBtn(c);}
 function kbtHtml(){
  var t=kbtTally(), cur=KBT.open||'cq';
@@ -377,7 +397,8 @@ function kbtHtml(){
    +'<span class="kbt-bk">'+p.k+' read</span></div>'
    +'<div class="kbt-g">'+kbtOf(a).map(function(e){return kbtTile(e,false);}).join('')+'</div></div>';});
  h+='</div>'
-  +'<aside class="kbt-rail'+(cur==='cq'?' kbt-rcq':'')+'" id="kbtrail" aria-live="polite" aria-label="Summary of what is open">'+kbtRail(cur)+'</aside>';
+  +'<aside class="kbt-rail">'+kbtHello()
+  +'<div class="kbt-rbody'+(cur==='cq'?' kbt-rcq':'')+'" id="kbtrail" aria-live="polite" aria-label="Summary of what is open">'+kbtRail(cur)+'</div></aside>';
  return h+'</section></div>';}
 
 /* ---------- behaviour ---------- */
@@ -494,11 +515,22 @@ function kbtCss(){
 
      The board measures itself off its own width (cqw, against .kbt-w): ten
      tiles of up to 104 across the quotients and the laws, and the rail at
-     340, so a narrower pane shrinks the tiles before anything wraps. */
+     340, so a narrower pane shrinks the tiles before anything wraps.
+
+     240 WIDER WHERE THERE IS ROOM, 29 November, his words: "the knowledge
+     base rail we can widen another 400 pixels 200 pixels and use that space
+     for our text and videos". 240 is the team's pick inside his range, open
+     to his correction: 580 holds a line of the law's text at about 75
+     characters at 14 pixels, the long end of a readable measure, and a film
+     frame of 552 by 310. 400 more would run a line past 100 characters and
+     take the tiles under their 64 pixel floor at 1600. It applies from a
+     board 1400 wide, the narrowest at which ten tiles still clear 64 beside
+     it; under that the rail keeps its 340, and under 1140 it is the sheet. */
   '.kbt-w{container-type:inline-size;margin:0 0 28px}',
   '.kbt{--kg:16px;--kr:340px;--kt:clamp(64px,calc((100cqw - var(--kr) - var(--kg)*10)/10),104px);',
   ' display:grid;grid-template-columns:calc(var(--kt)*2 + var(--kg)) calc(var(--kt)*8 + var(--kg)*7) var(--kr);',
   ' gap:var(--kg);justify-content:start;align-items:start;margin:0}',
+  '@container (min-width:1400px){ .kbt{--kr:580px} .kbt .kbt-rail .ins-p{font-size:14px;line-height:1.6}}',
   '.kbt-laws{display:flex;flex-direction:column;gap:var(--kg);min-width:0}',
   /* the quotient column: the formula card, the count, then any tier earned */
   '.kbt-q{display:flex;flex-direction:column;gap:12px;min-width:0}',
@@ -538,6 +570,18 @@ function kbtCss(){
   '.kbt-film:focus-visible{outline:2px solid var(--ink);outline-offset:2px}',
   '.kbt-flt{display:flex;flex-direction:column;gap:2px}.kbt-flt b{font-weight:500;color:var(--ink)}',
   '.kbt-fi{display:inline-flex;flex:0 0 auto;width:20px;height:20px;color:var(--ink)}.kbt-fi svg{width:100%;height:100%}',
+  /* the film's frame, drawn in the wide rail only (the container rule below) */
+  '.kbt-fpost{display:none}',
+  '@container (min-width:1400px){',
+  ' .kbt .kbt-film{flex-wrap:wrap;padding:0 0 12px;overflow:hidden}',
+  ' .kbt .kbt-fpost{display:grid;place-items:center;flex:1 1 100%;aspect-ratio:16/9;margin:0 0 4px;',
+  '  background:var(--panel);border-bottom:1px solid var(--edge-2);color:var(--c,var(--accent))}',
+  ' .kbt .kbt-fpost svg{width:64px;height:64px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}',
+  ' .kbt .kbt-film:hover .kbt-fpost{color:var(--ink)}',
+  ' .kbt .kbt-film .kbt-fi{margin-left:12px}}',
+  /* the Source AI door keeps the rail's own 16 below it, not its 16 again */
+  '.kbt-rail .kbt-hello{margin:0}',
+  '.kbt-rbody{display:flex;flex-direction:column;gap:16px;min-width:0}',
   /* Next is the Insight panel's one action, its ring pill, with the next
      law's own mark in the next law's own colour */
   '.kbt-nx{min-height:var(--tap);max-width:100%;padding:0 20px;border-radius:999px;border:1.5px solid var(--c,var(--accent));',

@@ -153,6 +153,7 @@ ui/remind.js
 ui/srcintro.js
 ui/valuefelt.js
 ui/insightui.js
+ui/inforail.js
 ui/stksay.js
 ui/ui.js
 shell/foot.html

@@ -8884,9 +8884,16 @@ g('PO · unpack every symbol: the meaning table and the pole meanings');
      any screen asked for it, which the skeptic found: a sentence no surface can
      reach is dead data that rots. Each tier keeps its own entry. tests/
      psychepanel.js holds the other half, that every entry the round added has a
-     caller in the page. */
-  ok(!Object.prototype.hasOwnProperty.call(T,'chain')&&['saboteur','complex','hyper complex','super complex'].every(k=>T[k]),
-   'there is no meaning entry for the chain that no screen asks for, and each of its four tiers keeps its own');}
+     caller in the page.
+     AND NOW ONE SCREEN DOES, 29 November: the info rail's Chain header
+     (railChain, ui/inforail.js) reads unpackOf('chain') on hover, tap and
+     focus, so the entry is back with a caller, and the rule above holds by
+     checking the caller rather than the absence: an entry with no reader
+     still fails here. */
+  {const src=require('fs').readFileSync(require('path').resolve(__dirname,'..','atuned_src','ui','inforail.js'),'utf8');
+   ok(/^A chain is /.test(T.chain||'')&&/unpackOf\('chain'\)/.test(src)
+    &&['saboteur','complex','hyper complex','super complex'].every(k=>T[k]),
+    'the chain\'s meaning entry has its one caller, the info rail\'s Chain header, and each of its four tiers keeps its own');}}
  /* the two anatomy words among the seat spots carry a sentence that names them */
  ok(E.FLOWSEAT.filter(s=>/notch|sternum/i.test(s.seat)).every(s=>T['spot:'+s.k]&&T['spot:'+s.k].toLowerCase().indexOf(s.seat.replace(/^the /,'').toLowerCase())>=0),
   'every anatomy word among the seat spots has a sentence naming it');

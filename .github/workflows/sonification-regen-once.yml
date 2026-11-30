@@ -1,5 +1,5 @@
 name: Sonification draft regeneration
-# Round 24: regenerate after main anatomy changes; normal PR CI remains required.
+# Round 25: regenerate after main information-rail changes; normal PR CI remains required.
 on:
   push:
     branches:

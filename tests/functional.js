@@ -3752,7 +3752,9 @@ console.log('\n=== practitioner mode: the switch, the fifth section and the sket
   'the page behind it renders a real client list on the example roster, honestly labelled, '+JSON.stringify(o.host));
  ok(o.host.buttons.indexOf('pracacc')>=0&&o.host.buttons.filter(b=>b==='pracacc').length===1,
   'the way back to the switch is still on the page among the client rows, '+JSON.stringify(o.host.buttons));
- ok(o.rails==='rcol'&&o.railSecs==='sel','the left rail leaves and the right one stays, carrying Selection alone, '
+ /* 29 November, the info rail: the client's own section stands above
+    Selection (pracRail, ui/practitioner.js; tests/practitioner.js reads it) */
+ ok(o.rails==='rcol'&&o.railSecs==='client,sel','the left rail leaves and the right one stays, carrying the client section and Selection, '
   +o.rails+' showing, sections '+o.railSecs);
  ok(o.back,'Open Account goes back to the switch');
  /* ACROSS A RELOAD. applyUiPrefs never ran at start up, so this is the check

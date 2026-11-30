@@ -134,8 +134,12 @@ async function stFullGate(browser,FILE,ok,booted){
    at+'the rail is #stleft and its fold, nothing of the Field\'s, got '+s1.shown.join(','));
   /* 334 since 16 November: the rail is a card set into a grey frame now,
      and the 32 extra pixels are that frame's trim, so the tiles inside it
-     keep their size (shell/head.html, the comment at this grid). */
-  if(wn==='desktop')ok(/^334px /.test(s1.grid)&&s1.grid.split(' ').length===2,at+'the row is the rail and the stage, 334px 1fr, got '+s1.grid);
+     keep their size (shell/head.html, the comment at this grid).
+     AND THE INFO RAIL ON THE RIGHT, 29 November, his words: the right rail
+     on every page "regardless of the section of the app". The row is the
+     left rail, the stage, and the right column at 346, its 336 plus the 10
+     this view takes off its own grid (shell/head.html, beside --rtrack). */
+  if(wn==='desktop')ok(/^334px /.test(s1.grid)&&/ 346px$/.test(s1.grid)&&s1.grid.split(' ').length===3,at+'the row is the left rail, the stage and the info rail, 334px 1fr 346px, got '+s1.grid);
   /* GREY, WITH A BORDER AND TRIM, 16 November, his words: "it should be
      gray... The left rail needs its border and trim. So it doesn't look
      like it's just black floating on black." The column's ground is

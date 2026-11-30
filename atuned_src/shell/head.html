@@ -3304,6 +3304,35 @@ body.snow .rootb[aria-pressed=true],body.glasswhite .rootb[aria-pressed=true]{co
 .ins-audio:empty{display:none}
 #insight{display:flex;flex-direction:column;gap:16px}
 #insight:empty{display:none}
+/* THE CHAIN, 29 November (railChain, ui/inforail.js). Framed the way the
+   stack under it is, the same rule above it, the same 16 and 18 around its
+   header, so the two read as one column of levels. One row a rung, a tap
+   tall, parent first; the rung's mark in its own colour, a thin line from
+   mark to mark, the name, and the kind in words at the right, whose meaning
+   is on hover and tap. */
+.ich-w{margin-top:16px;padding-top:22px;border-top:1px solid var(--edge)}
+.ich-w:empty{display:none}
+.ich{list-style:none;margin:4px 0 0;padding:0}
+.ich-r{position:relative;display:flex;align-items:center;gap:10px;min-height:var(--tap)}
+.ich-r+.ich-r::before{content:"";position:absolute;left:10.5px;top:-14px;height:28px;border-left:1px solid color-mix(in srgb,var(--mid) 45%,transparent);pointer-events:none}
+.ich-g{flex:0 0 22px;width:22px;height:22px;color:var(--c,var(--accent))}
+.ich-g svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ich-b{flex:1 1 auto;min-width:0;min-height:var(--tap);display:flex;align-items:center;padding:0 8px;border:0;
+ background:transparent;border-radius:var(--r-xs);font-family:var(--sans);font-size:13px;line-height:1.35;color:var(--ink);text-align:left;cursor:pointer}
+button.ich-b:hover{background:var(--panel-2)}
+.ich-b:focus-visible,.ich-k:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.ich-st{cursor:default}
+/* a long name wraps rather than losing its end: "Control Freak + Hyper-Vigilant" is two patterns, and cut at the plus it read as one */
+.ich-nm{min-width:0;overflow-wrap:anywhere;padding:5px 0}
+.ich-r.sel .ich-b{background:color-mix(in srgb,var(--c,var(--accent)) 16%,transparent)}
+/* the row above the patterns: three symbols, even thirds, parent at the left */
+.ich-up{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:8px}
+.ich-c{display:flex;align-items:center;gap:8px;min-width:0;min-height:var(--tap);font-size:13px;line-height:1.3;
+ color:var(--ink);cursor:help;border-radius:var(--r-xs)}
+.ich-c:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.ich-c .ich-nm{padding:0}
+.ich-k{flex:0 0 auto;display:flex;align-items:center;justify-content:flex-end;min-width:var(--tap);min-height:var(--tap);
+ padding:0 2px;font-size:11px;color:var(--mid);cursor:help;border-radius:var(--r-xs)}
 /* WHAT IS SELECTED: its chain mark in a ring, its name, its kind in words and
    its percent. Identity and nothing else, symbol first, header second. */
 .ins-id{display:flex;align-items:center;gap:12px;min-height:var(--tap)}
@@ -6291,7 +6320,7 @@ body.quiet .st-mic.on .st-dot::after,body.rm .st-mic.on .st-dot::after{animation
    nowhere else. The rail's other sections step aside there, except Selection,
    which is where Detail on an imprint opens its drill. */
 body:not(.tab-story) .lsec.st-rail{display:none}
-body.tab-story .lsec[data-rail="right"]:not(.st-rail):not([data-sec="sel"]){display:none}
+body.tab-story .lsec[data-rail="right"]:not(.st-rail):not([data-sec="sel"]):not([data-sec="you"]){display:none}
 /* THE FIELD'S RAIL HIDES NOTHING OF ITS OWN ANY MORE, 18 November. The four
    sections this block stepped aside on the Field alone (Flow, Running, Laws and
    the old foot button) are gone from the rail on every tab, not hidden: his
@@ -6320,10 +6349,20 @@ body.tab-story .lsec[data-rail="right"]:not(.st-rail):not([data-sec="sel"]){disp
    is the same as the bank's own for the rest of the row: not collapsed,
    not there, in or out of the bank. */
 body.tab-story #lcol{display:none}
-body.tab-story:not(.st-bank) .mid>.col:not(#lcol){display:none}
+/* THE INFO RAIL IS ON EVERY PAGE, 29 November, and the Journal is one of
+   them. OVERRIDDEN: round HY's "feel free to break that right navigation",
+   above, which took the right column off this page; his words on the 29th
+   put it back on every page, "regardless of the section of the app that
+   they're in" (ui/inforail.js has them in full). The column comes back
+   carrying the Insight section and Selection; the Talk control steps aside
+   here, since this page is the conversation. --rtrack is the column's one
+   width, 336 open and the fold's 58 shut, so the Journal's own heavier grid
+   rules below fold with the rail instead of holding an empty 336 track. */
+body{--rtrack:336px}
+body.rshut{--rtrack:58px}
 @media (min-width:1181px){
- body.tab-story:not(.st-bank) .mid{grid-template-columns:1fr}
- body.tab-story.st-bank .mid{grid-template-columns:1fr 336px}}
+ body.tab-story:not(.st-bank) .mid{grid-template-columns:minmax(0,1fr) var(--rtrack)}
+ body.tab-story.st-bank .mid{grid-template-columns:minmax(0,1fr) var(--rtrack)}}
 /* AND IT COMES BACK IN THE FULL VIEW, AS THE JOURNAL'S OWN. Ruled 2 November,
    his words: "use a left menu and the right menu." Full only: Simple keeps
    the ruling above word for word, because st-full is written only while
@@ -6350,10 +6389,10 @@ body:not(.tab-story) .st-lrail,body.tab-story:not(.st-full) .st-lrail{display:no
     it was and every tile in it keeps the size the 10 November "no row ends
     short" rule measured. Narrowing the tiles instead would have put
     Emotions' nine under the 24 pixel pointer floor. */
- body.tab-story.st-full:not(.st-bank) .mid{grid-template-columns:334px 1fr}
- body.tab-story.st-full.st-bank .mid{grid-template-columns:334px 1fr 336px}
- body.tab-story.st-full.lshut:not(.st-bank) .mid{grid-template-columns:58px 1fr}
- body.tab-story.st-full.lshut.st-bank .mid{grid-template-columns:58px 1fr 336px}
+ body.tab-story.st-full:not(.st-bank) .mid{grid-template-columns:334px minmax(0,1fr) calc(var(--rtrack) + 10px)}
+ body.tab-story.st-full.st-bank .mid{grid-template-columns:334px minmax(0,1fr) calc(var(--rtrack) + 10px)}
+ body.tab-story.st-full.lshut:not(.st-bank) .mid{grid-template-columns:58px minmax(0,1fr) calc(var(--rtrack) + 10px)}
+ body.tab-story.st-full.lshut.st-bank .mid{grid-template-columns:58px minmax(0,1fr) calc(var(--rtrack) + 10px)}
  /* ONE PANEL, NOT FOUR BOXES ON TWO GREYS, 10 November. His words: "the
     left-hand panel, fill that black in to all the way to the bottom...
     there's a seam between the left panel and the center column, remove
@@ -6424,7 +6463,9 @@ body:not(.tab-story) .st-lrail,body.tab-story:not(.st-full) .st-lrail{display:no
  body.tab-story.st-full #lpanel{border-right:0;border-radius:var(--r) 0 0 var(--r)}
  body.tab-story.st-full #stage{border-left:0;border-radius:0 var(--r) var(--r) 0}
  body.tab-story.st-full #story{padding-left:0}
- body.tab-story.st-full.st-bank #rcol{margin-left:10px}}
+ /* the 10 is the gap this view takes off its own grid (column-gap:0 above),
+    added to the track so the rail is the same 336 here as on every page */
+ body.tab-story.st-full #rcol{margin-left:10px}}
 /* the rail itself. Its heading is the rail's block heading (.rblk), the one
    the Field's left rail already sets Energy in, and it keeps its right end
    clear of the column's fold control, which sits over the head of #lpanel
@@ -6712,8 +6753,13 @@ body.tab-summary .lsec[data-rail="right"]:not([data-sec="sel"]):not([data-sec="y
    head with its name beside it: symbol first, the name second, and what it
    does one hover or tap away in its tip. Shown on the Summary only; every
    other tab with this rail either has the Journal itself or never asked. */
-.sum-hello{display:none}
-body.tab-summary .sum-hello{display:flex;align-items:center;gap:12px;width:100%;
+/* ON EVERY PAGE WITH THE RAIL, 29 November, the info rail ruling (ui/inforail.js
+   says it in his words): the very top of the rail is where Source AI talks to
+   the person, whichever page they are on. The Journal is the conversation
+   itself, so there the control steps aside rather than pointing at the page it
+   is on. */
+body.tab-story .sum-hello{display:none}
+.sum-hello{display:flex;align-items:center;gap:12px;width:100%;
  margin:0 0 16px;padding:8px 12px;border:1px solid var(--edge);border-radius:12px;
  background:none;color:var(--ink);font:inherit;font-size:14px;font-weight:500;
  text-align:left;cursor:pointer;outline-offset:4px;
@@ -8368,6 +8414,7 @@ body:not(.tab-intake) #iq{display:none!important}
    they replace are back, untouched. The ids and the data-sec keys are the
    identity, so a lookup by position cannot find the wrong one. */
 body:not(.tab-intake) .lsec.av-rail{display:none}
+body:not(.tab-prac) .lsec.pr-rail{display:none}
 body.tab-intake .lsec[data-sec="energetics"],body.tab-intake .lsec[data-sec="sel"]{display:none}
 body.tab-questions #iqp{display:flex!important;z-index:5;overflow-y:auto}
 body:not(.tab-questions) #iqp{display:none!important}
@@ -8388,11 +8435,14 @@ body.tab-imprints #imps{display:grid!important;z-index:5;grid-template-columns:1
  grid-template-rows:minmax(0,1fr);gap:12px;padding:18px;overflow:hidden}
 body:not(.tab-imprints) #imps{display:none!important}
 body.tab-imprints #lcol{display:none}
-body.tab-imprints:not(.imp-sel) #rcol{display:none}
-body.tab-imprints .lsec[data-rail="right"]:not([data-sec="sel"]){display:none}
+/* THE INFO RAIL IS ON THIS PAGE TOO, 29 November. OVERRIDDEN: the 27
+   November line above, "the right comes beside it only while a Detail drill
+   is open"; his words on the 29th put the rail on every page (ui/inforail.js).
+   It stands beside the two panes at all times now, the Insight section over
+   Selection, and a Detail still opens in Selection the way it did. */
+body.tab-imprints .lsec[data-rail="right"]:not([data-sec="sel"]):not([data-sec="you"]){display:none}
 @media (min-width:1181px){
- body.tab-imprints:has(#imps) .mid{grid-template-columns:minmax(0,1fr)}
- body.tab-imprints.imp-sel:has(#imps) .mid{grid-template-columns:minmax(0,1fr) 336px}}
+ body.tab-imprints:has(#imps) .mid{grid-template-columns:minmax(0,1fr) var(--rtrack)}}
 .imps-l,.imps-r{display:flex;flex-direction:column;gap:12px;min-width:0;min-height:0}
 .imps-l{border-radius:var(--r-s);padding:14px 16px;background:var(--sunk);
  box-shadow:0 0 0 1px var(--edge)}
@@ -8644,7 +8694,17 @@ body.tab-ritual #rit .rel-act{position:sticky;bottom:0;background:var(--bg);
    Field keeps it shut here, because the fold is their arrangement of the
    screen, and the one control it leaves is the way back. */
 body.tab-ritual #lpanel>*:not(.lfold):not(.fl-rail){display:none!important}
-body.tab-ritual #rpanel>*:not(.rfold):not(.fl-rail){display:none!important}
+body.tab-ritual #rpanel>*:not(.rfold):not(.fl-rail):not([data-sec="you"]){display:none!important}
+/* AND THE INFO RAIL STANDS UNDER THIS PAGE'S TRACKER, 29 November, the
+   team's pick, open to his correction. His words that day put Source AI and
+   the chain at the very top of the right rail on every page; his round SW
+   words on this rail were "I want everything in that right rail above the
+   fold", and tests/ritweek.js RW14 holds Avatar's own foot inside 1000.
+   Measured at 1600x1000 with seven points kept: the tracker alone ends at
+   932, 58 pixels of room; the Insight section above it put Avatar at 1498,
+   and even folded to its header, at 1014. Both cannot hold, so this page
+   keeps its tracker first, the way the Wisdom school keeps its own rail,
+   and the info rail follows directly under it in document order. */
 body:not(.tab-ritual) .fl-rail{display:none}
 /* THE BODY AND THE COMPASS EACH OWN THE LEFT COLUMN, 27 November, his words:
    "For the body, the left rail, all that content does not apply" and "Rip

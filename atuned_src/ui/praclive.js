@@ -320,6 +320,16 @@ function pracLiveSide(){
  return '<div class="pr-mid pl-inv" id="prmid"><div class="pr-stack">'+plInviteGrp()+'</div><div class="pr-stack">'+plPendingGrp()+'</div></div>';}
 function pracLiveDetail(){return PL.sel?plDetail():'';}
 function pracLiveOpen(){return !!PL.sel;}
+/* THE CLIENT RAIL'S READ OF A LIVE CLIENT, 29 November (pracRail,
+   ui/practitioner.js). The summary, always, and the field's patterns only
+   when the client turned Field on and the device has published it: the
+   same two tests plDetail makes above, so the rail can never show what the
+   page would lock. null when no live client is open. */
+function pracLiveRail(){
+ if(!PL.sel)return null;
+ var g=pracLiveGrants().filter(function(x){return x.id===PL.sel;})[0]; if(!g)return null;
+ var o=plSnapOf(g.id), s=o&&o.snap;
+ return {nm:plNameOf(g), s:s?s.sum:null, L:(s&&g.sight.field&&s.field)?plFieldR(s.field).loop:null};}
 /* A SURFACE THAT DRAWS BEFORE ITS LIST HAS BEEN READ ASKS FOR IT ONCE, and
    repaints when it lands. The flag is what stops a repaint asking again. */
 function plEnsure(which){
