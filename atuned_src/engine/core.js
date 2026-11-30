@@ -165,7 +165,15 @@ const TAB={STORY:0,SUMMARY:1,FIELD:2,ENERGY:3,ANALYTICS:4,INTAKE:5,KNOW:6,GAMES:
     Imprints. The Journal keeps integer 0 and everything stored against it;
     the Imprints page is a surface of its own, the bank, the vault and the
     release side by side, host #imps in shell/body.html. */
- IMPRINTS:15};
+ IMPRINTS:15,
+ /* ENERGETICS IS 16, APPENDED, 30 November, on the same rule as every
+    integer above it. His round 2 notes on the Compass, approved that night:
+    the Compass keeps the climb alone, and Top and the Registers move off it
+    onto a door of their own on the Play bar, to the right of the Avatar, a
+    playground for the energy views still being made. The word Energetics
+    named TAB.INTAKE once (THE MENU RULE, below) and gave it up when that
+    surface became the Avatar, so it names one surface again. */
+ ENERGETICS:16};
 /* TABDEF is DISPLAY order. TAB above is identity and does not move: the
    integers are persisted, compared and passed around, and renumbering them
    is the bug this file already warns about. Compass is a new integer at the
@@ -388,6 +396,15 @@ const TABDEF=[
     history, from when this surface was the intake; the door called Intake
     below is a different tab, TAB.QUESTIONS. Two integers, one word each. */
  {k:TAB.INTAKE,  id:'iq',    nm:'Avatar',    cls:'tab-intake',  sec:'play'},
+ /* ENERGETICS, TO THE RIGHT OF THE AVATAR, 30 November, his words on the
+    round 2 Compass: "it looks like you've gotten rid of that extra tab.
+    That's good... let's go ahead and lock these in." The extra tab was the
+    Compass's Climb and Figure switch. The Figure is cut, and the two views
+    of the same canvas that stood behind it, Top and the Registers, are this
+    door: the same renderer, ui/cone.js, drawn into its own host #cnen, so a
+    number on it cannot disagree with the climb's. A playground and marked
+    as one, on purpose. */
+ {k:TAB.ENERGETICS, id:'cnen', nm:'Energetics', cls:'tab-energetics', sec:'play'},
  /* "Flow is ritual and accountability." The Ritual tab carries both the
     building of a ritual and the accountability for keeping it, so the whole
     tab moves and nothing is split. */

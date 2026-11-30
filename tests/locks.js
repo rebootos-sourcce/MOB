@@ -252,22 +252,20 @@ async function lockGate(browser,FILE,ok,booted){
    ok(bd[k]&&!bd[k].lock,tag+'the Body\'s '+k+' overlay is not a rung and is never locked');
   ok(bd.engine>0&&bd.lines===0&&bd.hubs===0,tag+'the Body draws no saboteur line and no hub while the engine holds '+bd.engine+', lines '+bd.lines+', hubs '+bd.hubs);
 
-  /* ---- 6 · THE COMPASS, REGISTERS ---- */
-  /* the figure, not the climb the tab opens on since d39316eb: .cone-fig.climb
-     hides #cnbar, so the Registers circle measured 0 by 0 there. Put back to
-     the climb once this block is read. */
-  await pg.evaluate(()=>{CONE.climb=false;CONE.clSel=null;CONE.shells=true;CONE.top=false;setTab(TAB.COMPASS);coneOpen(true);}); await pg.waitForTimeout(700);
-  const cn=await pg.evaluate(()=>{const e=document.querySelector('#cone [data-cn="shells"]'),r=e.getBoundingClientRect();
+  /* ---- 6 · ENERGETICS, REGISTERS ---- */
+  /* the Registers left the Compass for Energetics on 30 November, and their
+     key is in that door's left rail, #enviews, beside Top */
+  await pg.evaluate(()=>{CONE.clSel=null;CONE.shells=true;CONE.top=false;setTab(TAB.ENERGETICS);coneOpen(true);}); await pg.waitForTimeout(700);
+  const cn=await pg.evaluate(()=>{const e=document.querySelector('#enviews [data-env="shells"]'),r=e.getBoundingClientRect();
    return {lock:e.getAttribute('data-lock'),dis:e.getAttribute('aria-disabled'),pr:e.getAttribute('aria-pressed'),mark:!!e.querySelector('.lk-mk'),
     w:r.width,h:r.height,tip:e.getAttribute('data-tip')||'',shells:CONE.shells,
-    top:document.querySelector('#cone [data-cn="top"]').getAttribute('data-lock')};});
+    top:document.querySelector('#enviews [data-env="top"]').getAttribute('data-lock'),onTop:CONE.top};});
   ok(cn.lock==='reg'&&cn.dis==='true'&&cn.mark&&cn.pr==='false'&&cn.h>=44,tag+'the Registers view is locked and still 44 pixels tall, '+JSON.stringify(cn));
-  ok(cn.shells===false,tag+'a Registers view left on from before is put back to the needle and not drawn');
+  ok(cn.shells===false&&cn.onTop===true,tag+'a Registers view left on from before is put back to Top and not drawn');
   ok(cn.tip.indexOf(G.tierNm[need('reg')].toLowerCase())>=0&&/point cloud/.test(cn.tip),tag+'and the description names the point cloud and the tier SIGHT says, '+need('reg'));
   ok(!cn.top,tag+'Top is not a rung and is not locked');
-  await pg.evaluate(()=>{document.querySelector('#cone [data-cn="shells"]').click();}); await pg.waitForTimeout(300);
+  await pg.evaluate(()=>{document.querySelector('#enviews [data-env="shells"]').click();}); await pg.waitForTimeout(300);
   ok(await pg.evaluate(()=>CONE.shells===false),tag+'pressing it does not turn Registers on');
-  await pg.evaluate(()=>{CONE.climb=true;});
 
   /* ---- 7 · THE CHARACTER PAGE ---- */
   const ch=await pg.evaluate(()=>{
@@ -378,8 +376,8 @@ async function lockGate(browser,FILE,ok,booted){
    ok(v.kinds===wantKinds,tag+'on tier '+tier+' the wheel holds targets for exactly '+(wantKinds||'none')+', got '+(v.kinds||'none'));
    for(const [k,lk] of Object.entries(BAR))
     ok((v.vis.indexOf(lk)>=0)===seen(tier,k),tag+'on tier '+tier+' '+lk+' is '+(seen(tier,k)?'drawn':'not drawn'));
-   await pg.evaluate(()=>{setTab(TAB.COMPASS);CONE.shells=false;coneOpen(true);}); await pg.waitForTimeout(500);
-   const rg=await pg.evaluate(()=>document.querySelector('#cone [data-cn="shells"]').getAttribute('data-lock'));
+   await pg.evaluate(()=>{setTab(TAB.ENERGETICS);CONE.shells=false;coneOpen(true);}); await pg.waitForTimeout(500);
+   const rg=await pg.evaluate(()=>document.querySelector('#enviews [data-env="shells"]').getAttribute('data-lock'));
    ok((rg===null)===seen(tier,'reg'),tag+'on tier '+tier+' the Registers are '+(seen(tier,'reg')?'open':'locked')+', SIGHT says '+need('reg'));
    await pg.evaluate(()=>{setTab(TAB.MASKS);render();}); await pg.waitForTimeout(600);
    const mk=await pg.evaluate(()=>({masks:document.querySelectorAll('#masksview [data-chmask]').length,cv:document.querySelectorAll('#masksview canvas').length,

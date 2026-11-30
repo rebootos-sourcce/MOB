@@ -784,6 +784,7 @@ var LCOLS_OPEN=false;
 function colKey(){
  if(typeof TAB==='undefined'||!S)return 'lcol';
  if(S.tab===TAB.COMPASS)return 'lcolc';
+ if(S.tab===TAB.ENERGETICS)return 'lcolen';
  if(S.tab===TAB.RITUAL)return 'lcolf';
  if(S.tab===TAB.KNOW)return 'lcolk';
  if(S.tab===TAB.STORY)return 'lcols';
@@ -824,8 +825,10 @@ function colShut(){
     and a fold made on the Field no longer moves it. OVERRIDDEN for the
     Compass: round OU, "I want the compass left panel to start closed. Yeah,
     the root energetics panel." That panel is gone from the Compass, and the
-    rail in its place is the one he asked to see. */
- var dflt=(k==='lcolf'||k==='lcols'||k==='lcolsum'||k==='lcolb'||k==='lcolc')?false:(k==='lcolk')?true:beside;
+    rail in its place is the one he asked to see. Energetics, 30 November,
+    the same reason: its two views are buttons in that column and nowhere
+    else, so the column arrives open. */
+ var dflt=(k==='lcolf'||k==='lcols'||k==='lcolsum'||k==='lcolb'||k==='lcolc'||k==='lcolen')?false:(k==='lcolk')?true:beside;
  var shut=dflt;
  /* THE JOURNAL'S OWN RAIL FOLDS AGAIN, 17 November, OVERRIDDEN from the
     10 November ruling kept below for the record: his new annotated

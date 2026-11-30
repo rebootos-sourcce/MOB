@@ -167,7 +167,9 @@ var STGO={
 /* THE REAL NEEDLE, SMALL AND STILL, 13 November, team review of the 13
    November widget redesign: the flat spoke wheel above read as a sketch
    next to the actual Compass tab's own two octagonal pyramids (coneNeedle,
-   ndlFaces, ndlRib, ui/cone.js). This draws the same solid, in axonometric
+   ndlFaces, ndlRib, then in ui/cone.js; the needle was deleted with the
+   Figure on 30 November and this card keeps its own copy of the
+   formula, so it did not move). This draws the same solid, in axonometric
    projection frozen at one spin (0.39 rad, cone.js's own default), rather
    than running the real tab's animated canvas six times at once, which the
    team's own technical read found would cost 30 to 75ms of a 16.7ms frame
