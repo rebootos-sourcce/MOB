@@ -1473,10 +1473,17 @@ function bmNm(nm){return String(nm||'').replace(/^Back of (\w)/,function(m,c){re
    31 onto the groin's chart point beside 18), each cited in figure.js. What
    stays has no place a page gives: the obturator nerve's canal sits under
    the pubic bone, below the spine ruler's last knot, and no page read
-   labels the uterovaginal plexus. */
-var BMPROP=[
- {ids:[10,20],pts:[[47,60],[53,60]],s:"Obturator nerve, through the obturator foramen into the inner thigh"},
- {ids:[25],pts:[[48.6,49.6],[51.4,49.6]],s:"Uterovaginal plexus, the lower part of the inferior hypogastric plexus"}];
+   labels the uterovaginal plexus.
+   EMPTY SINCE 30 NOVEMBER, and kept, because an estimate placed before its
+   page is found goes here and nowhere else. Both reasons above turned out
+   not to hold. The canal sits above the last knot on this figure, and
+   Rohen 7e p.444 puts it on one photograph with both iliac spines, so 10
+   and 20 stand on it by proportion. And the uterovaginal plexus is in no
+   page or the index, but it is the part of the inferior hypogastric
+   plexus that reaches the uterus, so 25 stands where 3 and 26 do, as 29
+   does. figure.js cites both. bmPlaces still reads this table, so a row
+   put back draws exactly as these did. */
+var BMPROP=[];
 /* WHICH SURFACE EACH ADDRESS BELONGS ON, the spec's split (question C, which
    he answered "C, definitely": both, the far one faint). Inside the skull is
    head, drawn on the front. The back is what is reached from behind: the

@@ -120,7 +120,11 @@ const PINNED={16:'Conus Medullaris', 28:'Lumbosacral Trunk',
  7:'Iliohypogastric Nerve', 31:'Ilio-inguinal Nerve', 22:'Superior Hypogastric Plexus',
  50:'Dorsal Rami of Thoracic Nerves',
  59:'Thoracic Sympathetic Ganglia', 61:'Pulmonary Branches of the Vagus Nerve', 68:'Pharyngeal Plexus',
- 72:'Cervical Sympathetic Ganglia', 84:'Greater Occipital Nerve', 9:'Inferior Gluteal Nerve', 11:'Perineal Nerve'};
+ 72:'Cervical Sympathetic Ganglia', 84:'Greater Occipital Nerve', 9:'Inferior Gluteal Nerve', 11:'Perineal Nerve',
+ /* added 30 November, five from NOSTRUCT, each the team's pick of a real
+    structure (nodes.js says which page and why) */
+ 12:'Nerve to Levator Ani', 32:'Dorsal Nerve of the Penis or Clitoris',
+ 71:'Internal Branch of the Superior Laryngeal Nerve', 90:'Stria Medullaris of Thalamus', 98:'Amygdala'};
 /* vertebrae counted C1 as 1 through the tailbone as 30, which is how figure.js
    counts them and how map.js bmLvY reads a level name */
 function lvIndex(lv){const k=lv.charAt(0), n=parseInt(lv.slice(1),10);
@@ -441,7 +445,15 @@ xf(O.rulerGap.length===0,'ANATSPINE and BMSPINE give a different height for the 
 g('10 · the known bad cases: each check must fail on a damaged copy and name the address');
 const clone=()=>JSON.parse(JSON.stringify(D));
 const firstOf=(arr,f)=>arr.findIndex(f);
-const bmPair=firstOf(D.BMPROP,r=>r.pts.length===2), bmPair2=D.BMPROP.findIndex((r,i)=>i>bmPair&&r.pts.length===2);
+/* BMPROP IS EMPTY SINCE 30 NOVEMBER, its last rows placed in ANAT, and five
+   cases below were built on its rows. Built on nothing, a case would throw or
+   name nothing, and a gate whose bad cases cannot be built has gone blind
+   without saying so. So the mirror and outline cases are built on the first
+   two pairs of spine rows in ANAT, which are drawn the same way, and the
+   cases that need a BMPROP row put one back on the copy, so the path that
+   reads BMPROP is still held while the table itself is empty. */
+const vPair=firstOf(D.ANAT,r=>r.v&&r.v.length===2), vPair2=D.ANAT.findIndex((r,i)=>i>vPair&&r.v&&r.v.length===2);
+const anV2=D.ANAT.findIndex((r,i)=>i>firstOf(D.ANAT,t=>t.v)&&r.v);
 /* the case below drops a single point row from a table. It was BMPROP's one
    midline single, 40, until 40 moved into ANAT on 21 November and BMPROP kept
    no midline single, so it is now the first spine row in ANAT */
@@ -449,15 +461,17 @@ const anV=firstOf(D.ANAT,r=>r.v);
 const anPairF=firstOf(D.ANAT,r=>r.f&&r.f.length===2), anPairH=firstOf(D.ANAT,r=>r.h&&r.h.length===2);
 const anF1=firstOf(D.ANAT,r=>r.f&&r.f.length===1&&r.c);
 const anRowF=firstOf(D.ANAT,r=>r.f&&r.c);
-/* two addresses the research does not relate, one in BMPROP row 0 and one in ANAT row 0 */
+/* two addresses the research does not relate: one stood by a BMPROP row put
+   back on the copy, onto the first point of an ANAT row it is not related to */
 const relD=related(D); let unrelated=null;
-D.BMPROP.forEach((br,bi)=>D.ANAT.forEach((ar,ai)=>{
- if(unrelated||ar.at!==undefined||!ar.ids.length)return;
- if(br.ids.every(x=>ar.ids.every(y=>!relD(x,y))))unrelated={bi,ai};}));
+D.ANAT.forEach((br,bi)=>D.ANAT.forEach((ar,ai)=>{
+ if(unrelated||ai===bi||ar.at!==undefined||br.at!==undefined||!ar.ids.length)return;
+ if(ar.ids.every(y=>!relD(br.ids[0],y)))unrelated={id:br.ids[0],ai};}));
 const BAD=[
- ['an address moved outside the body','outside',d=>{d.BMPROP[0].pts[0]=[5,5];},D.BMPROP[0].ids],
- ['a mirror deleted (one half of a pair gone)','mirror',d=>{d.BMPROP[bmPair].pts.splice(1,1);},D.BMPROP[bmPair].ids],
- ['a mirror that does not mirror (one half nudged)','mirror',d=>{d.BMPROP[bmPair2].pts[1][0]+=0.7;},D.BMPROP[bmPair2].ids],
+ ['an address moved outside the body','outside',d=>{d.ANAT[vPair].v[0]=[20,-45];},D.ANAT[vPair].ids],
+ ['a proposed row put outside the body','outside',d=>{d.BMPROP.push({ids:[D.ANAT[anV].ids[0]],pts:[[5,5],[95,5]],s:'a proposed row'});},[D.ANAT[anV].ids[0]]],
+ ['a mirror deleted (one half of a pair gone)','mirror',d=>{d.ANAT[vPair].v.splice(1,1);},D.ANAT[vPair].ids],
+ ['a mirror that does not mirror (one half nudged)','mirror',d=>{d.ANAT[vPair2].v[1][1]+=0.7;},D.ANAT[vPair2].ids],
  ['a chart pair listed the wrong way round','mirror',d=>{d.ANAT[anPairF].f.reverse();},D.ANAT[anPairF].ids],
  ['both atlas halves on one side of the midline','mirror',d=>{d.ANAT[anPairH].h[1][0]=d.ANAT[anPairH].h[0][0];},D.ANAT[anPairH].ids],
  /* 47 was in BMPROP until 29 November and is a spine row in ANAT since */
@@ -468,11 +482,11 @@ const BAD=[
  ['an address in no table','coverage',d=>{d.ANAT.splice(anV,1);},D.ANAT[anV].ids],
  ['a chart address dropped from ANAT, so in no table','coverage',d=>{d.ANAT.splice(anF1,1);},D.ANAT[anF1].ids],
  ['an address id duplicated in the node list','coverage',d=>{d.NODES.push(Object.assign({},d.NODES.find(t=>t.i===40)));},[40]],
- ['an address listed twice in one table','coverage',d=>{d.BMPROP[1].ids.push(D.BMPROP[0].ids[0]);},[D.BMPROP[0].ids[0]]],
- ['an address in two tables','coverage',d=>{d.BMPROP[0].ids.push(D.ANAT[anF1].ids[0]);},[D.ANAT[anF1].ids[0]]],
+ ['an address listed twice in one table','coverage',d=>{d.ANAT[anV2].ids.push(D.ANAT[anV].ids[0]);},[D.ANAT[anV].ids[0]]],
+ ['an address in two tables','coverage',d=>{d.BMPROP.push({ids:[D.ANAT[anF1].ids[0]],pts:[[50,40]],s:'a proposed row'});},[D.ANAT[anF1].ids[0]]],
  ['a table placing an address that does not exist','coverage',d=>{d.ANAT[0].ids.push(999);},[999]],
  ['a row with two sources','shape',d=>{d.ANAT[anF1].h=[[0,0]];},D.ANAT[anF1].ids],
- ['two unrelated addresses on one point','identical',d=>{const p=places(d).pts.find(t=>t.row==='A'+unrelated.ai);d.BMPROP[unrelated.bi].pts[0]=[p.x,p.y];},D.BMPROP[unrelated.bi].ids],
+ ['two unrelated addresses on one point','identical',d=>{const p=places(d).pts.find(t=>t.row==='A'+unrelated.ai);d.BMPROP.push({ids:[unrelated.id],pts:[[p.x,p.y]],s:'a proposed row'});},[unrelated.id]],
  ['a nerve name nulled','names',d=>{d.NODES[4].n=null;},[D.NODES[4].i]],
  ['one name on two addresses research does not relate','names',d=>{d.NODES[0].n=d.NODES[1].n;},[D.NODES[0].i,D.NODES[1].i]],
  ['a corrected name changed','names',d=>{d.NODES.find(t=>t.i===16).n='Spinal Cord Base';},[16]],
