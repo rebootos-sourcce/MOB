@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v3576 49cf65c8 2026-11-30 08:51"><head><meta charset="utf-8">
+<html lang="en" data-build="v3577 14748923 2026-11-30 09:44"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -6786,8 +6786,24 @@ body.tab-summary .lsec[data-rail="right"]:not([data-sec="sel"]):not([data-sec="y
    the person, whichever page they are on. The Journal is the conversation
    itself, so there the control steps aside rather than pointing at the page it
    is on. */
+/* AND NOT UNDER THE BOOT SHEET, 30 November. A bare .sum-hello{display:flex}
+   also matched the static shell before any script had run, so this ring was
+   drawn under the sheet from its first frame. That broke tests/boot.js on
+   main's own deploy (run 46353761112, all three held arrival checks, "the
+   sheet never put its overture on the clock"), and this button was the cause,
+   measured on the held arrival: the sheet's opening beat, bootIn, began one
+   to four frames after its fade, bootOut, in 7 of 12 loads of d29ee346 and 0
+   of 12 of 3a9d92d1, the commit before the rail; hidden, 0 of 8; only its svg
+   hidden, 0 of 8; only its breathing ring stopped, still 5 of 8. The gate
+   reads the overture's zero off bootIn while the hold has the fade paused, so
+   a late beat read as no overture at all. So the door waits for data-boot,
+   the guard's own word that the instrument started (shell/guard.html), which
+   is also the first moment anything listens to its press (ui/inforail.js):
+   before it, it was a live looking control over nothing, the preview pane
+   lesson again. The specificity keeps the Journal's rule above winning. */
 body.tab-story .sum-hello{display:none}
-.sum-hello{display:flex;align-items:center;gap:12px;width:100%;
+[data-boot="ok"] .sum-hello{display:flex}
+.sum-hello{display:none;align-items:center;gap:12px;width:100%;
  margin:0 0 16px;padding:8px 12px;border:1px solid var(--edge);border-radius:12px;
  background:none;color:var(--ink);font:inherit;font-size:14px;font-weight:500;
  text-align:left;cursor:pointer;outline-offset:4px;
@@ -120368,5 +120384,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="008823299"></div>
+<div id="eof" hidden data-len="008824494"></div>
 </body></html>
