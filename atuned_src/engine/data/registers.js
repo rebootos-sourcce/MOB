@@ -243,8 +243,8 @@ const DERIVED_MEASURE=[
    gate holds it: compute() reads the same with every vector here scrambled.
    The signs and animals are the ones ZSIGN and CHINESE hold, and each has a
    code (CODE_SIGN, CODE_ANIMAL). The archetypes are canon.json's labels:
-   Orphan and Outlaw have no code here until he rules on the jungian twelve,
-   and Caretaker is AR04, Caregiver. */
+   Orphan is AR11, Everyman, and Outlaw is AR03, Rebel, by CANON-MERGE-PLAN.md
+   D6 on 29 November, and Caretaker is AR04, Caregiver. */
 const ASTRO_OVERLAY={
  west:{
   Aries:[3,0,-2,3,2,2,-2,1],Taurus:[-1,1,2,-3,0,0,3,3],Gemini:[1,2,-2,1,0,3,-2,-1],

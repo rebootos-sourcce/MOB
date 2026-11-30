@@ -3584,6 +3584,17 @@ const MASKS=[
    sits at Solar and Heart now, so the reason for hiding it is gone and the
    hide itself is not. Bringing it back is his to rule. */
 const MASKS_READ=MASKS.filter(m=>m.nm!=='Professional');
+/* ONE MASK, TWO NAMES, 29 November. CANON-MERGE-PLAN.md D7, the systems
+   seat's recommendation applied on the owner's word: canon.json's Religious
+   or Moral mask, "Values held as position rather than practice", and the
+   Ideological mask here, which "answers from the position instead of the
+   moment", are the same idea. Kept the way SAB_PI_AS keeps Chamine's name for
+   S02: MOB's name, then the other name it is also known by. A display name
+   only. MASKS keeps one row, Ideological, at its own seat, so nothing a
+   reading stores or shows moves, and maskNamed in engine/codes.js answers with
+   that one row for either name. Adult against Relational are two different
+   ideas and stay two, and the seats are still his. */
+const MASK_AS={Ideological:'Religious or Moral'};
 
 /* ============================================================
    WHAT A LABEL OWES THE PERSON IT IS PUT ON.
@@ -9916,8 +9927,8 @@ const DERIVED_MEASURE=[
    gate holds it: compute() reads the same with every vector here scrambled.
    The signs and animals are the ones ZSIGN and CHINESE hold, and each has a
    code (CODE_SIGN, CODE_ANIMAL). The archetypes are canon.json's labels:
-   Orphan and Outlaw have no code here until he rules on the jungian twelve,
-   and Caretaker is AR04, Caregiver. */
+   Orphan is AR11, Everyman, and Outlaw is AR03, Rebel, by CANON-MERGE-PLAN.md
+   D6 on 29 November, and Caretaker is AR04, Caregiver. */
 const ASTRO_OVERLAY={
  west:{
   Aries:[3,0,-2,3,2,2,-2,1],Taurus:[-1,1,2,-3,0,0,3,3],Gemini:[1,2,-2,1,0,3,-2,-1],
@@ -10977,8 +10988,9 @@ const CODE_FAMILY=[['K1','Grandiosity','I'],['K2','Predatory','II'],['K3','Colla
 /* [code, name, register it is filed in, its row in that register, R ruled by
    the owner or I inferred]. Generated from canon.json on 23 October. The
    tag is kept because canon.json's own rule is that an inferred record shows
-   as inferred everywhere it appears. No children: what each is made of is
-   content, and content is phase two. */
+   as inferred everywhere it appears. No children here: what each is made of
+   is CODE_PARTS below, 29 November, kept apart so this table's five fields
+   stay the identity they were born as. */
 const CODE_STRUCT=[
  ["X01","Dominance Enforcement","complex",0,"R"],
  ["X02","Blame Displacement","complex",1,"R"],
@@ -11064,6 +11076,69 @@ const CODE_STRUCT=[
    split later is not, because a record holding it cannot say which half it
    meant. */
 
+/* WHAT EACH NAMED STRUCTURE IS MADE OF, 29 November. [structure code, its
+   parts]. CANON-MERGE-PLAN.md D4, "keep both, joined", the systems seat's
+   recommendation, applied on the owner's word that every recommendation
+   already written ships as the team's pick.
+
+   compute() makes its own complexes, two saboteurs of one family, and that
+   rung is unchanged. canon.json names its own structures, and some of them
+   put their saboteurs in two or three of this repository's families, so
+   compute() can never make them: among them five he ruled by name,
+   Superiority-Persecution, Oscillation, Attention Seeking, Threat Scanning
+   and Scatter. This table is the join between the two. It says which
+   saboteurs make each of canon.json's complexes, and which complexes make
+   each of its hyper-complexes, so a reading could name his structure when
+   its members fire. Where a reading prints it is the ai-director's call, so
+   nothing reads this table yet but the gate and structPartsOf and
+   structsFiring in engine/codes.js, and compute() reads the same with it
+   scrambled.
+
+   Read off canon.json's registers.complexes and registers.hyper_complexes,
+   field 2, in canon.json's own order within each row, and written as codes
+   rather than names: a complex's parts are saboteur codes, read through the
+   door with source canon, so canon.json's Controller is S02; a
+   hyper-complex's parts are structure codes. Each row is found by the row
+   canon.json files the record at, never by the name, for the reason CX_DEEP
+   gives: canon.json still says Rigidity where this repository says
+   Unbending. X33 to X53 are this repository's own structures, with no
+   canon.json record and so no parts written anywhere, and carry no row here.
+   The gate holds every row to the vendored file, so a merge that moves a
+   part is a named failure. */
+const CODE_PARTS=[
+ ["X01",["S02","S11"]],
+ ["X02",["S21","S12"]],
+ ["X03",["S06","S03"]],
+ ["X04",["S02","S06","S11"]],
+ ["X05",["S24","S17"]],
+ ["X06",["S21","S12"]],
+ ["X07",["S13","S09","S03"]],
+ ["X08",["S03","S16","S20"]],
+ ["X09",["S10","S04","S08"]],
+ ["X10",["S13","S16","S18"]],
+ ["X11",["S14","S08","S33"]],
+ ["X12",["S03","S29","S15"]],
+ ["X13",["S09","S18","S20"]],
+ ["X14",["S25","S19","S33"]],
+ ["X15",["S30","S14","S08"]],
+ ["X16",["S27","S23","S29"]],
+ ["X17",["S15","S26","S18"]],
+ ["X18",["S07","S17","S11"]],
+ ["X19",["S05","S16","S31"]],
+ ["X20",["S22","S03","S31"]],
+ ["X21",["S24","S21","S12"]],
+ ["X22",["S04","S10","S11"]],
+ ["X23",["S20","S12","S25"]],
+ ["X24",["X04","X06"]],
+ ["X25",["X04","X18"]],
+ ["X26",["X04","X06","X21"]],
+ ["X27",["X05","X01"]],
+ ["X28",["X04","X01","X03"]],
+ ["X29",["X04","X03","X02"]],
+ ["X30",["X04","X05","X06"]],
+ ["X31",["X12","X08","X20"]],
+ ["X32",["X04","X21","X03"]]];
+
 /* [code, ARCH's name]. Row i is ARCH[i], and the gate fails if either moves. */
 const CODE_ARCH=[['AR01','Warrior'],['AR02','Sage'],['AR03','Rebel'],['AR04','Caregiver'],
  ['AR05','Creator'],['AR06','Magician'],['AR07','Ruler'],['AR08','Explorer'],['AR09','Lover'],
@@ -11108,6 +11183,14 @@ const CODE_ALIAS=[
  ['any','family','Narcissism','K1',"the book names cluster I Narcissism (v192 line 4501), and SNIFFER_SPEC.md section 5 maps Grandiosity to cluster I, Narcissism"],
  /* archetypes */
  ['any','archetype','Caretaker','AR04',"SNIFFER_SPEC.md section 4 and canon.json's jungian register name it Caretaker. ARCH, ARCH18, the app's ARCH12 and ARCH18 and canon.json's archetype register name it Caregiver, and none of those tables carries both"],
+ /* ONE EACH, 29 November, CANON-MERGE-PLAN.md D6, the systems seat's
+    recommendation applied on the owner's word. Both were CODE_UNMAPPED rows
+    until then, "whether they are one is the owner's call". Aliases of the
+    code only: ARCH's own names and order, which every record stores, do not
+    move, and ARCH18 keeps its Outlaw, Orphan and Everyman rows as they were,
+    so no reading that looks a row up by name changes. */
+ ['any','archetype','Outlaw','AR03',"the book prints \"Outlaw (Rebel)\" as one row, SNIFFER_SPEC.md section 4 and canon.json's jungian register carry Outlaw where ARCH carries Rebel, and ui/avatarui.js and ui/analytics.js already read ARCH18's Outlaw row for the Rebel. One archetype, ruled by the plan's D6 on 29 November"],
+ ['any','archetype','Orphan','AR11',"SNIFFER_SPEC.md section 4 and canon.json's jungian register carry Orphan where ARCH carries Everyman, and in Pearson's later book with Margaret Mark the Orphan's place is taken by the Everyman. One archetype, ruled by the plan's D6 on 29 November. ARCH18 still carries an Orphan row and an Everyman row, and the readers find the Everyman row by name"],
  /* emotions */
  ['any','emotion','Sadness','Sad',"the Sad axis as MOB's node map, SAB33, canon.json's ladders and the book's bands spell it. REROUTE, CHG2FET and compute() already read the two as one"],
  /* addresses, named or numbered otherwise */
@@ -11151,8 +11234,6 @@ const CODE_UNMAPPED=[
  ['app','saboteur','Rescuer',"the app's SABAUTH carries it. canon.json's open ruling 7 rules it a head archetype, not one of the saboteurs"],
  ['app','saboteur','The Withholder',"the app's last SAB33 row, where MOB and canon.json carry Avoider, with another charge profile, fear and silence. reboot-os records Avoider as missing from that table, not renamed (atuned/docs/ATUNED_SUCCESS_AND_DECISION_LOGGING_RULE_2026-10-18.md line 47)"],
  /* archetypes outside ARCH */
- ['any','archetype','Outlaw',"canon.json's archetype register carries Outlaw and Rebel as two. SNIFFER_SPEC.md section 4 and canon.json's jungian register carry Outlaw where ARCH carries Rebel. Whether they are one is the owner's call"],
- ['any','archetype','Orphan',"ARCH18 and canon.json's archetype register carry Orphan and Everyman as two. SNIFFER_SPEC.md section 4 and canon.json's jungian register carry Orphan where ARCH carries Everyman. Whether they are one is the owner's call"],
  ['any','archetype','Hero',"carried by ARCH18 and canon.json's archetype register, not by ARCH, the roster a record stores. The roster's count is open (SNIFFER_SPEC.md section 4)"],
  ['any','archetype','Mentor',"carried by ARCH18 and canon.json's archetype register, not by ARCH, the roster a record stores. The roster's count is open (SNIFFER_SPEC.md section 4)"],
  ['any','archetype','Shadow',"carried by ARCH18 and canon.json's archetype register, not by ARCH, the roster a record stores. The roster's count is open (SNIFFER_SPEC.md section 4)"],
@@ -34296,10 +34377,7 @@ function dlyDayValid(errs,path,x,names,now,seen){
  o.rv=dlyInt(errs,path+'.rv',x.rv,1,DLY_RULES);
  o.lex=dlyStr(errs,path+'.lex',x.lex,40);
  o.cq=dlyInt(errs,path+'.cq',x.cq,0,CQ_MODEL);
- /* Read the known algorithm-6 stamp before its writer rolls out. A rollback
-    reader preserves frozen days and their events without recomposing them;
-    the writer still stamps TRACE_ALG. Unknown later versions remain refused. */
- o.alg=dlyInt(errs,path+'.alg',x.alg,1,Math.max(TRACE_ALG,6));
+ o.alg=dlyInt(errs,path+'.alg',x.alg,1,TRACE_ALG);
  var g=x.generated_by;
  if(!g||typeof g!=='object'||Array.isArray(g))errs.push(path+'.generated_by is not an object');
  else{
@@ -35610,7 +35688,7 @@ function codeTables(){
   CHG2FET:CHG2FET,REROUTE:REROUTE,
   CODE_SOURCES:CODE_SOURCES,CODE_KINDS:CODE_KINDS,CODE_FAMILY:CODE_FAMILY,CODE_STRUCT:CODE_STRUCT,
   CODE_ARCH:CODE_ARCH,CODE_EMOTION:CODE_EMOTION,CODE_ALIAS:CODE_ALIAS,CODE_UNMAPPED:CODE_UNMAPPED,
-  CODE_RETIRED:CODE_RETIRED,
+  CODE_RETIRED:CODE_RETIRED,CODE_PARTS:CODE_PARTS,
   CHARGE_LADDER:CHARGE_LADDER,AMPLIFIER:AMPLIFIER,BODY_QUADRANT:BODY_QUADRANT,ORGAN:ORGAN,
   DERIVED_MEASURE:DERIVED_MEASURE,CHARGE_QUADRANT:CHARGE_QUADRANT,ASTRO_OVERLAY:ASTRO_OVERLAY,
   CODE_SIGN:CODE_SIGN,CODE_ANIMAL:CODE_ANIMAL,ZSIGN:ZSIGN,ZI:ZI,CHINESE:CHINESE,HARM:HARM};}
@@ -35790,6 +35868,64 @@ function codeOfEntry(o){
  if(!kinds)return codeNo('an entry of a reading is a sab, cx, hy or sup, got '+codeShow(o.kind));
  return codeOf(o.nm,{source:'mob',kind:kinds});}
 
+/* THE PARTS OF A NAMED STRUCTURE, CANON-MERGE-PLAN.md D4, 29 November.
+   structPartsOf(x) answers for one of canon.json's complexes or
+   hyper-complexes, by its code or any name the door resolves to a structure:
+   {ok, code, nm, filed, tag, parts, sabs, fams}. parts are the codes its row
+   in CODE_PARTS names, sabs every saboteur under it, the hyper-complex's
+   complexes opened, and fams the families SAB_LIB files those saboteurs in,
+   in the order first met. fams is read here and never stored, so it follows
+   SAB_LIB, and one family is the only shape compute()'s own complex rung can
+   ever make. A structure with no parts written is refused by name.
+
+   structsFiring(sabs) takes the saboteurs firing, as codes or names, and
+   names every structure whose saboteurs are all among them: each complex
+   whose parts all fire, then each hyper-complex whose complexes all do, in
+   CODE_PARTS's order, each as structPartsOf gives it. A name the door
+   cannot read as one saboteur is passed over and named in skipped, never
+   guessed. Nothing calls either yet but the gate: where a reading prints a
+   named structure is the ai-director's call. */
+function structPartsOf(x){
+ var c=typeof x==='string'&&/^X\d\d$/.test(x)?x:null;
+ if(!c){var r=codeOf(x,{kind:'structure'}); if(!r.ok)return r; c=r.code;}
+ var ix=codeIndex(), s=ix.code[c];
+ if(!s||s.kind!=='structure')return codeNo(codeShow(x)+' is not a structure code');
+ var row=CODE_PARTS.filter(function(p){return p[0]===c;})[0];
+ if(!row)return codeNo(c+', '+s.nm+', has no parts written anywhere: canon.json has no record of it',{code:c});
+ var sabs=[], fams=[];
+ row[1].forEach(function(p){var sub=s.filed==='complex'?null:CODE_PARTS.filter(function(q){return q[0]===p;})[0];
+  (sub?sub[1]:[p]).forEach(function(k){if(sabs.indexOf(k)<0)sabs.push(k);});});
+ sabs.forEach(function(k){var key=Object.keys(SABDEF).filter(function(n){return SABDEF[n].c===k;})[0];
+  var lib=key?SAB_LIB.filter(function(l){return KB_KEY(l.nm)===key;})[0]:null;
+  var f=lib?lib.hcx:null; if(f&&fams.indexOf(f)<0)fams.push(f);});
+ return {ok:true,code:c,nm:s.nm,filed:s.filed,tag:s.tag,parts:row[1].slice(),sabs:sabs,fams:fams};}
+function structsFiring(sabs){
+ var on=[], skipped=[];
+ (Array.isArray(sabs)?sabs:[]).forEach(function(x){
+  var c=typeof x==='string'&&/^S\d\d$/.test(x)&&codeKind(x)==='saboteur'?x:null;
+  if(!c){var r=codeOf(x,{kind:'saboteur'}); if(r.ok)c=r.code;}
+  if(c){if(on.indexOf(c)<0)on.push(c);} else skipped.push(x);});
+ var fired=[], firedCodes=[];
+ ['complex','hyper_complex'].forEach(function(filed){
+  CODE_PARTS.forEach(function(p){var s=codeIndex().code[p[0]];
+   if(!s||s.filed!==filed)return;
+   var all=p[1].every(function(k){return filed==='complex'?on.indexOf(k)>=0:firedCodes.indexOf(k)>=0;});
+   if(all){fired.push(structPartsOf(p[0])); firedCodes.push(p[0]);}});});
+ return {structures:fired,skipped:skipped};}
+
+/* THE MASK DOOR, CANON-MERGE-PLAN.md D7, 29 November. maskNamed(label) is the
+   one MASKS row a label names, by MOB's name or the other name MASK_AS keeps
+   for it, with canon.json's own spelling read too: a trailing Mask, and a
+   slash for or, so its "Religious / Moral Mask" finds Ideological. It hands
+   back a copy and null for anything else. Masks have no code kind, and the
+   row's own nm is what a record stores, so this is a display name only. */
+function maskNamed(label){
+ if(typeof label!=='string')return null;
+ var k=codeKey(label.replace(/\s+mask\s*$/i,'').replace(/\s*\/\s*/g,' or '));
+ if(!k)return null;
+ var m=MASKS.filter(function(x){return codeKey(x.nm)===k||(MASK_AS[x.nm]&&codeKey(MASK_AS[x.nm])===k);})[0];
+ return m?JSON.parse(JSON.stringify(m)):null;}
+
 function codeEmotionOf(a){
  var s=typeof a==='number'?String(a):typeof a==='string'?a.trim():'';
  var n=/^\d+$/.test(s)?BY[+s]:undefined;
@@ -35889,6 +36025,24 @@ function codesCheckInto(t,out){
   (filed[r[2]]=filed[r[2]]||[]).push(r[3]);});
  Object.keys(filed).forEach(function(f){var rs=filed[f].slice().sort(function(a,b){return a-b;});
   for(var i=0;i<rs.length;i++)if(rs[i]!==i){no('CODE_STRUCT\'s '+f+' rows are not each row of the register once, from 0'); break;}});
+
+ /* what each structure is made of, CODE_PARTS. A complex is made of
+    saboteurs and a hyper-complex of complexes, each part named once, every
+    row a structure CODE_STRUCT codes, and no structure given parts twice.
+    The gate holds the rows to canon.json itself; this holds their shape. */
+ var parts=Array.isArray(t.CODE_PARTS)?t.CODE_PARTS:null;
+ if(!parts)no('CODE_PARTS is not a list of rows');
+ else{
+  dupes(parts.map(function(r){return r&&r[0];})).forEach(function(c){no('CODE_PARTS gives '+c+' its parts twice');});
+  parts.forEach(function(r){
+   var s=Array.isArray(r)?ix.code[r[0]]:null;
+   if(!s||s.kind!=='structure'){no('CODE_PARTS has a row for '+codeShow(Array.isArray(r)?r[0]:r)+', which is not a structure code'); return;}
+   var want=s.filed==='complex'?'saboteur':'structure', p=r[1];
+   if(!Array.isArray(p)||p.length<2){no('CODE_PARTS gives '+r[0]+', '+s.nm+', '+codeShow(p)+', which is not two parts or more'); return;}
+   dupes(p).forEach(function(c){no('CODE_PARTS names '+c+' twice in '+r[0]+', '+s.nm);});
+   p.forEach(function(c){var e=ix.code[c];
+    if(!e||e.kind!==want)no('CODE_PARTS makes '+r[0]+', '+s.nm+', of '+codeShow(c)+', which is not '+codeAn(want)+' code');
+    else if(want==='structure'&&e.filed!=='complex')no('CODE_PARTS makes the hyper-complex '+r[0]+' of '+c+', '+e.nm+', which is not filed a complex');});});}
 
  /* archetypes. The record stores ARCH's index and ARCH's name, so both are held. */
  run(t.CODE_ARCH.map(function(r){return r[0];}),'AR',2,'CODE_ARCH');
@@ -36087,12 +36241,12 @@ const REG_MAP=[
  ['registers.fetters','mob',['CHILD'],'canon.json gives some of its nine an address, CHILD gives none, and which roster of nine is canon is open in canon.json itself'],
  ['registers.ladders','ported',['CHARGE_LADDER'],'no table here had them'],
  ['registers.saboteurs','mob',['SAB33','SABDEF'],'some charge band rows differ in a number or a charge, and canon.json still prints S02 as Controller'],
- ['registers.complexes','mob',['CODE_STRUCT'],'coded here and never stored. compute() pairs two saboteurs of one family, and some of these sit across two or three'],
- ['registers.hyper_complexes','mob',['CODE_STRUCT','HCX_LIB'],'coded here. By the family arithmetic here, most of them land a rung higher, as a super complex'],
+ ['registers.complexes','mob',['CODE_STRUCT','CODE_PARTS'],'coded here and never stored, and CODE_PARTS says which saboteurs make each. compute() pairs two saboteurs of one family, and some of these sit across two or three'],
+ ['registers.hyper_complexes','mob',['CODE_STRUCT','CODE_PARTS','HCX_LIB'],'coded here. By the family arithmetic here, most of them land a rung higher, as a super complex'],
  ['registers.amplifiers','ported',['AMPLIFIER'],'no table here had them. The nerve is read off NODES'],
  ['registers.archetypes','mob',['ARCH18'],'canon.json gives each archetype two saboteurs and two points, ARCH18 one of each, and the pairings differ'],
- ['registers.jungian','mob',['ARCH'],'canon.json has Orphan, Outlaw and Caretaker where ARCH has Everyman, Rebel and Caregiver'],
- ['registers.masks','mob',['MASKS'],'the two lists of masks differ in members and in points'],
+ ['registers.jungian','mob',['ARCH'],'canon.json has Orphan, Outlaw and Caretaker where ARCH has Everyman, Rebel and Caregiver, and each is an alias of that code'],
+ ['registers.masks','mob',['MASKS'],'the two lists of masks differ in members and in points. Religious or Moral is Ideological, under a second name, MASK_AS'],
  ['registers.axes','mob',['VERP'],'its axes are the six gates here, taken in pairs. Here the word axes means the nine child emotions'],
  ['registers.domains','mob',['DOMAINS','DOMDEF'],'canon.json files its domains in four families and has no Provision, and DOMAINS and DOMDEF name four of them two ways'],
  ['registers.laws','mob',['SI','HARM'],'canon.json numbers its laws another way, in four groups, and names some of them otherwise'],
@@ -36862,6 +37016,8 @@ if(typeof module!=='undefined'&&module.exports){
                   CODE_SOURCES:CODE_SOURCES, CODE_KINDS:CODE_KINDS, CODE_FAMILY:CODE_FAMILY,
                   CODE_STRUCT:CODE_STRUCT, CODE_ARCH:CODE_ARCH, CODE_EMOTION:CODE_EMOTION,
                   CODE_ALIAS:CODE_ALIAS, CODE_UNMAPPED:CODE_UNMAPPED, CODE_RETIRED:CODE_RETIRED,
+                  CODE_PARTS:CODE_PARTS, structPartsOf:structPartsOf, structsFiring:structsFiring,
+                  MASK_AS:MASK_AS, maskNamed:maskNamed,
                   CODE_SIGN:CODE_SIGN, CODE_ANIMAL:CODE_ANIMAL,
                   codeKey:codeKey, codeOf:codeOf, codeKind:codeKind, codeName:codeName,
                   codeList:codeList, codeOfEntry:codeOfEntry, codeEmotionOf:codeEmotionOf,

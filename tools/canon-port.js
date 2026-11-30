@@ -242,7 +242,9 @@ function report(canon, E, get) {
   /* 7 the jungian twelve against ARCH */
   const jungNo = R.jungian.filter(r => !codeOf(r[0], { source: 'canon', kind: 'archetype' }).ok).map(r => r[0]);
   const archOut = E.ARCH.filter(a => !R.jungian.some(r => { const c = codeOf(r[0], { source: 'canon', kind: 'archetype' }); return c.ok && c.code === codeOf(a.nm, { kind: 'archetype' }).code; })).map(a => a.nm);
-  say('jungian: canon.json\'s twelve carry ' + jungNo.join(', ') + ', which have no archetype code here, and leave out ' + archOut.join(', ') + ', which ARCH carries.');
+  say(jungNo.length || archOut.length
+    ? 'jungian: canon.json\'s twelve carry ' + (jungNo.join(', ') || 'nothing') + ' with no archetype code here, and leave out ' + (archOut.join(', ') || 'nothing') + ' of what ARCH carries.'
+    : 'jungian: every one of canon.json\'s twelve resolves to one of ARCH\'s twelve codes, and every one of ARCH\'s is among them: ' + R.jungian.map(r => { const c = codeOf(r[0], { source: 'canon', kind: 'archetype' }); return c.nm === r[0] ? r[0] : r[0] + ' as ' + c.nm; }).join(', ') + '.');
   /* 8 masks */
   const mm = {}; E.MASKS.forEach(m => { mm[KB(m.nm)] = m; });
   const mk = R.masks.map(r => { const k = KB(r[0].replace(/ Mask$/, '')); const m = mm[k]; return [r[0], m ? (m.b || m.seats || m.seat) : null, r[1]]; });
