@@ -19,6 +19,13 @@ order of 27 September (FO). Each names the lettered round that holds the full
 record. The rulings behind them are in `DECISIONS.md`, and the measurements
 in `STABILITY.md`.
 
+## 2026-11-30 · owner · Super-Complex system
+
+said: Audit and build the Super-Complex system on a separate branch; preserve PR #256 and evidence boundaries.
+read: October 26 ruling supersedes October 20 exclusion; resolver identities are not canonical structures or user accomplishments. Trace boundary needed pair/rank/weight checks.
+change: source trace validation and test additions in this branch; see docs/super-complex-2026-11-30/EXECUTION_LOG.md. Achievement writer untouched; no merge or deployment. Generated products and browser acceptance open.
+measure: 6000 actual-engine synthetic states, 44680 assertions, zero failures; 60/66 resolver identities observed (15/15 family-only, 45/51 involving poles). Patched trace gate 487 passed, 0 failed.
+
 ## 2026-09-26 · owner · Field, the second scare, and the punch list
 
 said: I shouldn't see text when I'm zoomed all the way out; text only fades
