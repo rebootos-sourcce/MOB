@@ -698,6 +698,13 @@ function suite(T,E,ok,g){
   refusedAs(off,'112 addresses','a saboteur counting no address refuses the whole reading');
   const empty=JSON.parse(J(RD)); empty.hys[0].parts=[];
   refusedAs(empty,'has no parts','a rung with no parts refuses the whole reading');
+  const badSup=JSON.parse(J(RD)); badSup.sups[0].w=0;
+  refusedAs(badSup,'constituent weight gate','a super complex cannot fabricate its weight');
+  const wrongSup=JSON.parse(J(RD)); wrongSup.sups[0].nm='unresolved pair';
+  refusedAs(wrongSup,'label does not match','a super complex cannot fabricate its identity');
+  const reverseSup=JSON.parse(J(RD)); const sx=reverseSup.sups[0];
+  reverseSup.sups.push(Object.assign({},sx,{nm:sx.parts.slice().reverse().map(h=>h.nm).join(' / '),parts:sx.parts.slice().reverse()}));
+  refusedAs(reverseSup,'repeats a pair identity','reverse order cannot create a second super complex');
   const gone=JSON.parse(J(RD)); delete gone.sups;
   refusedAs(gone,'no sups list','a reading missing a rung\'s list is refused by name');
   const junkRung=JSON.parse(J(RD)); junkRung.cxs[0]=5;
@@ -808,6 +815,8 @@ function suite(T,E,ok,g){
    refusedAs(r=>{r.psychopathy.parts.pop();},'does not count two','a named one counting one hyper complex refuses it');
    refusedAs(r=>{r.psychopathy.parts[0]=null;},'has a part that is not an object','a named one with a part that is not an object refuses it');
    refusedAs(r=>{r.psychopathy.parts[1]=r.psychopathy.parts[0];},'twice','a named one counting the same hyper complex twice refuses it');
+   refusedAs(r=>{r.psychopathy.inSups=!r.psychopathy.inSups;},'inconsistent rank overlap','the named rule cannot fabricate overlap');
+   ok(N.entityCode===E.codeOfEntry(X).code,tag+'the named view carries the same stable entity code as the pair');
    const an=safe(()=>T.traceAddNode(G,'super_complex',D.nm,'inferred'));
    ok(!!an&&!an.ok&&has(an,'read off the reading'),tag+'and it is never added by hand');}
  }

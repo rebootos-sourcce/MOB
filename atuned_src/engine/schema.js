@@ -25,6 +25,7 @@ function blankProfile(name){
   name:name||'New profile', created:new Date().toISOString(), updated:null,
   /* from says this soul was filled in and not picked (SOUL_FROM, below) */
   soul:{doms:[0], arcs:[0,1], roots:[], from:'default'},  /* the invariant */
+  progress:progressBlank(), // local receipts, validated at the same boundary
   axes:{},                                          /* nine poled child fetters */
   /* THE NAMED-ADDRESS LAYER, engine/sniff.js's applyStoryAddr, 26 October.
      Additive: an older record has none, which is a record no story ever
@@ -617,6 +618,24 @@ function storeUnread(){ return STORE_UNREAD?Object.assign({},STORE_UNREAD):null;
    does not render anything: it reports, and the UI decides what to show. */
 var SAVE_OK=true, SAVE_ERR=null;
 function pPersist(){
+ /* Settle only the active real profile, in the same durable write as the act.
+    Never settle on read, or save a worked example. Preserve prior receipts on failure. */
+ var active=CURP&&PROFILES.indexOf(CURP)>=0?CURP:null, prior=active&&active.progress;
+ if(!active)return pPersistRaw();
+ if(typeof showOnly==='function'&&showOnly(active)){SAVE_OK=false;SAVE_ERR='NotARecord';return false;}
+ try{
+  var add=progressSettle(active,Date.now()), applied=progressApply(active,add);
+  if(!applied.ok){ SAVE_OK=false; SAVE_ERR='ProgressRefused: '+applied.errs.join('; '); return false; }
+  active.progress=applied.progress;
+  if(pPersistRaw())return true;
+  if(prior===undefined)delete active.progress;else active.progress=prior;
+  return false;
+ }catch(e){
+  if(prior===undefined)delete active.progress;else active.progress=prior;
+  SAVE_OK=false; SAVE_ERR=(e&&e.name)||'ProgressError'; return false;
+ }
+}
+function pPersistRaw(){
  if(!STORE_BOUND){ SAVE_OK=false; SAVE_ERR='NoStore'; return false; }
  /* the one copy of a store nobody could read is still under the key */
  if(STORE_UNREAD&&!STORE_UNREAD.key){ SAVE_OK=false; SAVE_ERR='UnreadableStore'; return false; }
@@ -1203,6 +1222,7 @@ function validateProfile(o,ctx){
  if(!o||typeof o!=='object'||Array.isArray(o))return {ok:false, errs:['not an object']};
  if(!NUM(o.v)||o.v<1||o.v>SCHEMA_V)errs.push('schema version '+o.v+' is not 1 to '+SCHEMA_V);
  var p=blankProfile(typeof o.name==='string'?o.name:'Imported');
+ if(o.progress!==undefined&&o.progress!==null)p.progress=progressValidate(errs,o.progress,'progress');
  p.v=NUM(o.v)?o.v:SCHEMA_V;
  if(typeof o.id==='string')p.id=o.id;
  if(typeof o.created==='string')p.created=o.created;

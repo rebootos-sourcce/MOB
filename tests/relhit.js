@@ -433,7 +433,7 @@ const MUTANTS=[
  {suite:'boundary', what:'the boot read of the store refuses a stamp the clock wrote ahead',
   from:"nowMs=(c.stored===true)?null:jyMs(c.now)", to:"nowMs=jyMs(c.now)"},
  {suite:'claim', what:'the claim leaves the hit log behind',
-  from:"'summaries','journey','relhit'];", to:"'summaries','journey'];"},
+  from:"'summaries','journey','relhit','progress'];", to:"'summaries','journey','progress'];"},
 
  /* ---- voice, the engine half. Each is a rule of the parser or its path,
     broken in a copy of the engine, and the suite that guards it must fail ---- */

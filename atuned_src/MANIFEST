@@ -78,6 +78,7 @@ engine/codes.js
 engine/registers.js
 engine/canonrec.js
 engine/export.js
+engine/progress.js
 engine/charfield.js
 engine/rise.js
 engine/ritex.js
@@ -90,6 +91,7 @@ engine/sabseed.js
 engine/affirmgen.js
 engine/data/funnelquiz.js
 ui/component.js
+ui/progressui.js
 ui/sound.js
 ui/uni.js
 ui/srcface.js

@@ -46,8 +46,16 @@ function srcVoiceGraph(text,record,opts){
  if(typeof traceCanonJoin==='function')traceCanonJoin(g);
  base.status=(g.refused||[]).length?'PARTIAL':'READ';
  base.graphNodes=g.nodes.length;base.graphEdges=g.edges.length;
- var typeCounts={};
- (g.nodes||[]).forEach(function(n){typeCounts[n.type]=(typeCounts[n.type]||0)+1;});
+ var typeCounts={}, superCodes=new Set();
+ /* Preserve graph topology, but count overlapping named and ranked views
+  * as one derived entity. Neither view is a confirmed user observation. */
+ (g.nodes||[]).forEach(function(n){
+  if(n.type==='super_complex'&&n.entityCode){
+   if(superCodes.has(n.entityCode))return;
+   superCodes.add(n.entityCode);
+  }
+  typeCounts[n.type]=(typeCounts[n.type]||0)+1;
+ });
  base.structures=Object.keys(typeCounts).sort().map(function(k){
   return {type:k,count:typeCounts[k],source:'derived canonical record trace'};});
  base.gaps=(g.gaps||[]).length;base.refused=(g.refused||[]).length;

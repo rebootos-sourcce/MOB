@@ -81,6 +81,9 @@ const FAKE_SR = () => {
     const pick = await ev(page, () => {
       REL_WORD_S = 0.0004; REL_GAP_S = 0.001; REL_HEAD_S = 0; REL_FRAME_S = 0;
       CURP.ui.voice = false; CURP.ui.tone = false;
+      /* Existing lock harness seam: exercise all permitted pattern families.
+         This is not a change to entitlement or the release writer. */
+      SIGHT_PLAN = {tier:'three',status:'active'};
       CHARGES.forEach(function (c) { S.charge[c] = 7; }); pSave();
       var sab = (compute().sabs || []).filter(function (o) { return !o.over; })[0];
       var ids = sab ? leaves(sab).map(function (n) { return n.i; }).slice(0, 3) : [];
@@ -93,7 +96,7 @@ const FAKE_SR = () => {
     await page.waitForFunction(() => RUN.phase === 'done', null, { timeout: 180000 }).catch(() => { });
     await ev(page, () => { var b = document.getElementById('relrest'); if (b) b.click(); });
     await page.waitForFunction(() => document.querySelector('#rel [data-relhit]'), null, { timeout: 20000 }).catch(() => { });
-    const items = await ev(page, () => { var s = relHitSession(CURP, RUN.id); return s ? s.items.map(function (x) { return x.id; }) : []; });
+    const items = await ev(page, () => { var s = relHitSession(CURP, RUN.id); return s ? s.items.filter(x=>!/^(?:n(?:cx|hy)|mask):/.test(x.id)).map(function (x) { return x.id; }) : []; });
     ok(Array.isArray(items) && items.length >= 2, 'the finished card presents at least two patterns to mark: ' + J(items));
 
     /* 1 */
@@ -167,14 +170,58 @@ const FAKE_SR = () => {
     });
     ok(s9.c === s9.conf && s9.pressed === s9.conf, '9. the count, the log and the pressed Hit buttons agree: ' + J(s9));
 
+    /* The same saved voice decision must have earned its one achievement.
+       Do not infer a receipt from a pressed button or count alone. */
+    const voiceAward=await ev(page,()=>{
+      const hit=CURP.relhit.log.find(x=>x.kind==='decide'&&x.mode==='voice'&&x.cmd==='hit');
+      const proof=hit&&pgHitEvents(CURP,Date.now()).find(x=>x.id==='relhit:'+hit.ev);
+      const earned=proof&&CURP.progress.marks.filter(m=>m.k===proof.ref);
+      return {key:proof&&proof.ref, count:earned&&earned.length, evidence:!!(earned&&earned[0]&&earned[0].ev.includes(proof.id))};
+    });
+    ok(voiceAward.key&&voiceAward.count===1&&voiceAward.evidence,'voice Hit earned exactly one evidence-linked achievement: '+J(voiceAward));
+
     /* 10 */
     const left = await ev(page, () => { if (!REL_HV.on) document.getElementById('relhitv').click(); return !!relHvNext(); });
     const live = await ev(page, () => REL_HV.on);
+    /* Optional Mask review: never enter the sequential voice queue. */
+    const mask=await ev(page,()=>{
+      const ses=relHitSession(CURP,RUN.id), m=ses&&ses.items.find(x=>x.id.startsWith('mask:'));
+      if(!m)return null;
+      const key='entity:'+m.id;
+      return {id:m.id,key,state:m.state,earned:CURP.progress.marks.some(x=>x.k===key),sid:RUN.id,owner:CURP.id};
+    });
+    ok(mask&&mask.state==='shown'&&!mask.earned,'actual release offers a visible Mask without awarding it: '+J(mask));
+    if(mask){
+      await ev(page,()=>relHvStop());
+      const press=async cmd=>{const b=page.locator('#rel [data-relhit="'+mask.id+'"][data-relcmd="'+cmd+'"]');await b.evaluate(el=>{const d=el.closest('details');if(d)d.open=true;});await b.click();};
+      const state=()=>ev(page,m=>({st:relHitState(CURP,m.sid,m.id),n:CURP.progress.marks.filter(x=>x.k===m.key).length,
+        proof:progressWhy(CURP,m.key,Date.now()),log:CURP.relhit.log.length}),mask);
+      await press('hold'); const held=await state();
+      ok(held.st==='held'&&held.n===0,'Mask Hold earns nothing');
+      await ev(page,()=>{SIGHT_PLAN={tier:'free',status:''};});
+      await press('hit'); const locked=await state();
+      ok(locked.st==='held'&&locked.n===0&&locked.log===held.log,'stale Mask Hit cannot cross a locked sight boundary');
+      await ev(page,()=>{SIGHT_PLAN={tier:'three',status:'active'};});
+      await press('hit'); const earned=await state();
+      ok(earned.st==='confirmed'&&earned.n===1&&earned.proof.rows.some(x=>x.status==='present'),'manual Mask Hit earns one receipt with current evidence');
+      await press('hit'); const retry=await state();
+      ok(retry.n===1&&retry.log===earned.log,'repeated Mask Hit is idempotent');
+      await press('reject'); const corrected=await state();
+      ok(corrected.st==='rejected'&&corrected.n===1&&corrected.proof.rows.every(x=>x.status==='removed'),'Mask correction preserves receipt and discloses evidence removal');
+    }
     await ev(page, () => relClose());
     const s10 = await ev(page, () => { var r = window.__SR[window.__SR.length - 1]; return { on: REL_HV.on, ab: r.aborted, rec: !!REL_HV.rec }; });
     ok(live === left, '10. the microphone opens again exactly when an unjudged row is left: ' + J({ left: left, live: live }));
     ok(s10.on === false && s10.rec === false && (live ? s10.ab > 0 : true), '10. closing the card stops the recogniser: ' + J(s10));
 
+    if(mask){
+      await page.reload({waitUntil:'load'}); await booted(page);
+      const restored=await ev(page,m=>{
+        const p=pStore().find(x=>x.id===m.owner);
+        return p&&{n:p.progress.marks.filter(x=>x.k===m.key).length,st:relHitState(p,m.sid,m.id),proof:progressWhy(p,m.key,Date.now()).rows};
+      },mask);
+      ok(restored&&restored.n===1&&restored.st==='rejected'&&restored.proof.length>0&&restored.proof.every(x=>x.status==='removed'),'Mask receipt and corrected evidence survive browser reload: '+J(restored));
+    }
     ok(errs.length === 0, 'no page errors: ' + J(errs.slice(0, 3)));
     await ctx.close();
   }
