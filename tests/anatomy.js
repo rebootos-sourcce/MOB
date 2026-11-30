@@ -113,7 +113,14 @@ const PINNED={16:'Conus Medullaris', 28:'Lumbosacral Trunk',
  56:'Lateral Cutaneous Branches of Intercostal Nerves', 85:'Optic Radiation',
  /* added 21 November, each from a real Rohen 7e page (nodes.js says which) */
  47:'Hepatic Branches of the Anterior Vagal Trunk', 48:'Hepatic Plexus',
- 52:'Thoracic Aortic Plexus', 60:'Pectoral Nerves'};
+ 52:'Thoracic Aortic Plexus', 60:'Pectoral Nerves',
+ /* added 29 November: two from NOSTRUCT, one from OLDNAME, the rest from
+    research.js AMBIG, each from a Rohen 7e page nodes.js names */
+ 27:'Sacral Splanchnic Nerves', 62:'Middle Cervical Cardiac Nerve',
+ 7:'Iliohypogastric Nerve', 31:'Ilio-inguinal Nerve', 22:'Superior Hypogastric Plexus',
+ 50:'Dorsal Rami of Thoracic Nerves',
+ 59:'Thoracic Sympathetic Ganglia', 61:'Pulmonary Branches of the Vagus Nerve', 68:'Pharyngeal Plexus',
+ 72:'Cervical Sympathetic Ganglia', 84:'Greater Occipital Nerve', 9:'Inferior Gluteal Nerve', 11:'Perineal Nerve'};
 /* vertebrae counted C1 as 1 through the tailbone as 30, which is how figure.js
    counts them and how map.js bmLvY reads a level name */
 function lvIndex(lv){const k=lv.charAt(0), n=parseInt(lv.slice(1),10);
@@ -153,7 +160,7 @@ function load(){
  const mc=/^var\s+BMCM\s*=\s*([\d.]+)\s*\/\s*([\d.]+)/m.exec(map);
  if(!mc)throw new Error('tests/anatomy.js cannot find "var BMCM=stature/height" in '+from+'. If it moved, point the gate at it. It must not go blind.');
  D.STATURE=+mc[1]; D.CMUNIT=+mc[1]/+mc[2];
- D.R=JSON.parse(JSON.stringify({NOSTRUCT:RS.NOSTRUCT,OLDNAME:RS.OLDNAME,SAME:RS.SAME,INSIDE:RS.INSIDE,HEADMAP:RS.HEADMAP,RULER:RS.RULER}));
+ D.R=JSON.parse(JSON.stringify({NOSTRUCT:RS.NOSTRUCT,OLDNAME:RS.OLDNAME,AMBIG:RS.AMBIG,SAME:RS.SAME,INSIDE:RS.INSIDE,HEADMAP:RS.HEADMAP,RULER:RS.RULER}));
  D.CH=JSON.parse(JSON.stringify({FIGS:CH.FIGS,PTS:CH.PTS,MATCH:MA.MATCH}));
  return D;}
 
@@ -230,6 +237,7 @@ function audit(D){
  const rel=related(D);
  const nostruct=new Map(D.R.NOSTRUCT.map(r=>[r.i,r]));
  const oldname=new Map((D.R.OLDNAME||[]).map(r=>[r.i,r]));
+ const ambig=new Map((D.R.AMBIG||[]).map(r=>[r.i,r]));
 
  /* 2 coverage */
  const ids=somatic.map(n=>n.i).sort((a,b)=>a-b);
@@ -321,9 +329,12 @@ function audit(D){
  pinned.filter(i=>fixed.indexOf(i)<0).forEach(i=>out.names.push('this gate pins a corrected name for address '+i+' and nodes.js records no correction beside it'));
  pinned.forEach(i=>{const n=D.NODES.find(t=>t.i===i);
   if(n&&n.n!==PINNED[i])out.names.push('address '+i+' reads "'+n.n+'" and the corrected name pinned here is "'+PINNED[i]+'"');});
- fixed.filter(i=>!nostruct.has(i)&&!oldname.has(i)).forEach(i=>out.names.push('nodes.js records a correction beside address '+i+', which research.js lists in neither NOSTRUCT nor OLDNAME'));
+ fixed.filter(i=>!nostruct.has(i)&&!oldname.has(i)&&!ambig.has(i)).forEach(i=>out.names.push('nodes.js records a correction beside address '+i+', which research.js lists in none of NOSTRUCT, OLDNAME and AMBIG'));
+ /* a row in AMBIG or OLDNAME is a claim that a correction was made, so one
+    with no correction beside it in nodes.js is a list that ran ahead of the table */
+ [...oldname.keys(),...ambig.keys()].filter(i=>fixed.indexOf(i)<0).forEach(i=>out.names.push('research.js lists address '+i+' as corrected out of a retired or ambiguous name, and nodes.js records no correction beside it'));
  D.R.NOSTRUCT.filter(r=>!have.has(r.i)).forEach(r=>out.names.push('NOSTRUCT lists address '+r.i+', which is no somatic address'));
- info.nostruct=D.R.NOSTRUCT.map(r=>r.i); info.corrected=fixed;
+ info.nostruct=D.R.NOSTRUCT.map(r=>r.i); info.corrected=fixed; info.ambig=[...ambig.keys()]; info.oldname=[...oldname.keys()];
  info.open=info.nostruct.filter(i=>fixed.indexOf(i)<0);
 
  /* 7 rulers */
@@ -398,6 +409,7 @@ g('6 · names: a nerve name on every somatic address, and the open ones counted'
 say('research.js NOSTRUCT lists '+I.nostruct.length+' addresses that name no real structure: '+I.nostruct.join(', '));
 say('nodes.js records a correction beside '+I.corrected.length+' of them: '+I.corrected.join(', '));
 say(I.open.length+' still name no real structure, read as the first list less the second: '+I.open.join(', '));
+say('corrected out of a retired name (OLDNAME) '+I.oldname.length+': '+I.oldname.join(', ')+'; out of an ambiguous one (AMBIG) '+I.ambig.length+': '+I.ambig.join(', '));
 ok(O.names.length===0,'names: '+O.names.join('; '));
 
 g('7 · rulers: the spine and the head');
@@ -448,7 +460,9 @@ const BAD=[
  ['a mirror that does not mirror (one half nudged)','mirror',d=>{d.BMPROP[bmPair2].pts[1][0]+=0.7;},D.BMPROP[bmPair2].ids],
  ['a chart pair listed the wrong way round','mirror',d=>{d.ANAT[anPairF].f.reverse();},D.ANAT[anPairF].ids],
  ['both atlas halves on one side of the midline','mirror',d=>{d.ANAT[anPairH].h[1][0]=d.ANAT[anPairH].h[0][0];},D.ANAT[anPairH].ids],
- ['a one sided organ moved to the other side','mirror',d=>{const r=d.BMPROP.find(t=>t.ids.indexOf(47)>=0);r.pts[0][0]=100-r.pts[0][0];},[47]],
+ /* 47 was in BMPROP until 29 November and is a spine row in ANAT since */
+ ['a one sided organ moved to the other side','mirror',d=>{const r=d.ANAT.find(t=>t.ids.indexOf(47)>=0);r.v[0][1]=-r.v[0][1];},[47]],
+ ['an ambiguous name listed as corrected with no correction','names',d=>{d.fixed=d.fixed.filter(f=>f.i!==7);},[7]],
  ['an atlas address moved outside the body','outside',d=>{d.ANAT[anPairH].h[0]=[-4000,0];},D.ANAT[anPairH].ids],
  ['a chart address moved outside the body','outside',d=>{d.ANAT[anF1].f[0]=[5,5];},D.ANAT[anF1].ids],
  ['an address in no table','coverage',d=>{d.ANAT.splice(anV,1);},D.ANAT[anV].ids],
