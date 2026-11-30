@@ -1,0 +1,66 @@
+/* Isolated source-level Quick Release planning probe. Run from repository root:
+   node tools/quick-release-plan-check.js
+   Real native planning functions, synthetic addresses, mocked allowance and
+   host operations. Not a browser, server, or full release acceptance gate. */
+'use strict';
+const fs=require('fs');
+const read=path=>fs.readFileSync(path,'utf8');
+const src=read('atuned_src/ui/release.js');
+const schema=read('atuned_src/engine/schema.js');
+const plan=read('atuned_src/engine/plan.js');
+const get=(text,name,end)=>{
+ const st=text.indexOf('function '+name+'(');
+ const en=st<0?-1:text.indexOf(end,st);
+ if(st<0||en<0)throw Error('Native source anchor changed: '+name);
+ return text.slice(st,en+end.length);
+};
+const native=[schema.match(/const LINES_PER_CH=\d+;/)[0],
+ plan.match(/const RUN_MAX=\d+;/)[0],
+ src.match(/var CHAN=\[[^\n]+;/)[0],
+ get(schema,'meterKey','));}'),get(schema,'meterNext','return -1;}'),
+ get(schema,'meterPlanWhole','return out;}'),get(schema,'meterBudget','allow:a};}'),
+ get(src,'relBudget','.cap;}'),get(src,'relReached','return on[n.i];});}'),
+ get(src,'relPlan',')):[];}'),get(src,'relMode','relRender();}'),
+ get(src,'relPick','RUN.open=true; relRender();}')].join('\n');
+const a=new Function(native+'\n'+[
+ "var RUN={speed:2.2,dose:100,quickLimit:null}, CURP={meter:{unique:[]}}, left=100, BY={};",
+ "for(var i=1;i<=30;i++)BY[i]={i:i,cf:'fixture',sq:i};",
+ "function planAllowance(){return {left:left};} function meterGiftAt(){return null;}",
+ "function relHvStop(){} function relRunId(){return 'fixture';} function relHush(){}",
+ "function relTicker(){} function relGroups(){return [];} function relRender(){}",
+ "function relRerunPlan(){return ['1:Llimit:0'];}",
+ "return {RUN:RUN,CURP:CURP,pick:relPick,mode:relMode,setLeft:n=>left=n,nativeMax:RUN_MAX,ids:Object.keys(BY).map(Number)};"
+].join('\n'))();
+let passed=0;
+const ok=(label,condition)=>{if(!condition)throw Error(label);passed++;console.log('PASS '+label);};
+ok('native ceiling remains 25',a.nativeMax===25);
+a.pick(a.ids);
+ok('normal release 24 whole keys',a.RUN.plan.length===24);
+ok('normal limit cleared',a.RUN.quickLimit===null);
+for(const n of [25,50,100]){
+ a.pick(a.ids,{quickLimit:n});
+ ok('selection '+n+' honors native ceiling',a.RUN.plan.length===24);
+ ok('selection retained '+n,a.RUN.quickLimit===n);
+}
+for(const n of [0,3,26,NaN,Infinity,null,undefined,'25',-1,{}]){
+ a.pick(a.ids,{quickLimit:n});
+ ok('invalid selection '+String(n)+' fails closed',a.RUN.plan.length===0);
+}
+a.setLeft(7);a.pick(a.ids,{quickLimit:100});
+ok('seven left four planned',a.RUN.plan.length===4);
+ok('heaviest fitting address',a.RUN.queue.length===1&&a.RUN.queue[0].i===30);
+a.setLeft(3);a.mode(false);
+ok('three left no fresh whole address',a.RUN.plan.length===0);
+a.setLeft(0);a.mode(false);
+ok('zero balance never defaults',a.RUN.plan.length===0);
+a.mode(true);
+ok('explicit rerun calls the separate planner fixture',a.RUN.rerun&&a.RUN.plan[0]==='1:Llimit:0');
+a.setLeft(100);a.mode(false);
+ok('new mode restores selected ceiling',a.RUN.plan.length===24&&a.RUN.quickLimit===100);
+a.pick(a.ids);
+ok('next ordinary run clears selected limit',a.RUN.quickLimit===null&&a.RUN.plan.length===24);
+a.setLeft(3);a.CURP.meter.unique=Array.from({length:50},(_,i)=>'30:Llimit:'+i);
+a.pick(a.ids,{quickLimit:25});
+ok('partially exhausted address fits three remaining',a.RUN.plan.length===3&&a.RUN.queue[0].i===30);
+ok('planning never mutates meter',a.CURP.meter.unique.length===50);
+console.log(passed+' passed, 0 failed');

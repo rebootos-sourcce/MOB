@@ -294,7 +294,7 @@ var RUN={open:false,id:null,first:false,queue:[],plan:[],sec:0,idx:0,phase:'idle
          tally:null,hits:null,settleAt:0,settled:false,
          heavy:{},look:false,rerun:false,pick:[],studioLost:false,
          ask:false,said:null,skip:false,storyT:null,grp:'story',gfocus:0,books:{},
-         mini:false,doseHeld:null};
+         mini:false,doseHeld:null,quickLimit:null};
 /* THE RUN IS A PLAN OF THOUGHT LINES, ruled. One pattern is one thought line
    and the line targets the address by way of the channel, so a run is a list
    of address, channel and line, capped at RUN_MAX. It is built when the run is
@@ -308,6 +308,9 @@ function relPlan(){
     passed down, because meterPlan reads a cap of nought as "no cap given" and
     falls back to twenty five, which is the ceiling it was asked to remove. */
  var cap=relBudget();
+ /* A Quick Release selection is a ceiling, never a target or an override
+    of the native run ceiling. Invalid explicit requests plan nothing. */
+ if(RUN.quickLimit!=null)cap=Math.min(cap,RUN.quickLimit);
  /* WHOLE ADDRESSES, HEAVIEST FIRST, 17 October (meterPlanWhole, engine/
     schema.js). meterPlan cut the run key by key, so three left planned three
     of the four channels at one address and dropped its right reframe. The
@@ -509,6 +512,8 @@ function relPick(nodeIds,from){
  RUN.tally=null;RUN.hits=null;RUN.settleAt=0;RUN.settled=false;
  RUN.heavy={};RUN.look=false;RUN.books={};
  RUN.pick=RUN.queue.slice(); RUN.rerun=false; RUN.reach=null; RUN.planN=0;
+ RUN.quickLimit=from&&Object.prototype.hasOwnProperty.call(from,'quickLimit')
+  ?([25,50,100].indexOf(from.quickLimit)>=0?from.quickLimit:0):null;
  RUN.resShown=false; RUN.ask=false; RUN.said=null; RUN.skip=false; RUN.storyT=(from&&typeof from.story_t==='string')?from.story_t:null;
  /* BUG #164: a release run against the entry the Story page's own panel is
     still offering closes that offer, so coming back to a blank page never
