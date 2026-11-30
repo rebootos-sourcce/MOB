@@ -53,3 +53,6 @@ Native regeneration run 46343101962 / job 141599093141 completed successfully. T
 
 ## Merge reconciliation and coverage floor
 Actual normal CI 46343639790 / 141600812067 ran all 121 srcconvo assertions with zero failures; the gate then refused the stale floor of 75. Raise only that floor to 121, no reductions or exemptions. Reconcile onto main aff4f8ee1b9ba2b81597253980988609a5efa605 (Claude anatomy and information rail changes); four generated overlaps take main products pending canonical regeneration. Retain sealed-day algorithm-6 rollback gate; no production merge or new data policy.
+
+## Reconciled canonical acceptance receipt
+Native regeneration 46348532541 / 141616452012 SUCCESS on 7b0086a. Engine 8357 passed, zero failed/expected red; evidence bus 55/55, targeted browser 46/46, product checker 29/29, actual product parity. Generated head 9d20ffbc5470360bc7b2191071fa13b20b4cc4b2 removed the temporary workflow; normal bot-triggered runs action_required, not passed. This docs-only change requests standard CI on the combined tree. Coverage floor 121 retained, no source/products changed. Separate sealed-day reader prerequisite 1d0aa086 (native regeneration pending) must be reconciled before the writer stamps algorithm 6 in production; not equivalent graph algorithms or complete TDD. No production merge claim.
