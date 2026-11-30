@@ -32499,10 +32499,7 @@ function dlyDayValid(errs,path,x,names,now,seen){
  o.rv=dlyInt(errs,path+'.rv',x.rv,1,DLY_RULES);
  o.lex=dlyStr(errs,path+'.lex',x.lex,40);
  o.cq=dlyInt(errs,path+'.cq',x.cq,0,CQ_MODEL);
- /* Read the known algorithm-6 stamp before its writer rolls out. A rollback
-    reader preserves frozen days and their events without recomposing them;
-    the writer still stamps TRACE_ALG. Unknown later versions remain refused. */
- o.alg=dlyInt(errs,path+'.alg',x.alg,1,Math.max(TRACE_ALG,6));
+ o.alg=dlyInt(errs,path+'.alg',x.alg,1,TRACE_ALG);
  var g=x.generated_by;
  if(!g||typeof g!=='object'||Array.isArray(g))errs.push(path+'.generated_by is not an object');
  else{

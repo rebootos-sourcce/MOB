@@ -2697,6 +2697,25 @@ body.punch .rt-cell{box-shadow:none;background:var(--panel-2)}
 .lsec.open .lsec-hd i{transform:rotate(-135deg)}
 .lsec-bd{display:none;padding-bottom:16px}
 .lsec.open .lsec-bd{display:block}
+/* ONE ACCORDION INSIDE ANOTHER, 30 November: Psychospiritual (the Awareness
+   section, key soul) sits inside Root Energetics' body now (shell/body.html).
+   Every open rule above is a descendant match, so opening Root Energetics
+   opened the inner body, turned its header gold and its chevron up, and hid
+   its fold, all while the inner one was shut. These say a shut inner section
+   is shut, by its own class, and outrank the rules above on specificity
+   rather than on where they sit, because .lsec.open .aw-sum is far below.
+   The Summary's own open rules carry the column's id and still win there.
+   Spacing: the inner header stands one section gap under Celestial over a
+   hairline, the line every header on this rail stands on, and the outer
+   body gives up its own bottom padding so two open bodies do not stack 32
+   pixels where every other section ends on 16. */
+.lsec-bd>.lsec{margin-top:16px;border-top:1px solid var(--edge)}
+.lsec-bd:has(>.lsec:last-child){padding-bottom:0}
+.lsec-bd>.lsec:not(.open)>.lsec-bd{display:none}
+.lsec-bd>.lsec:not(.open)>.lsec-hd{color:var(--mid)}
+.lsec-bd>.lsec:not(.open)>.lsec-hd:hover{color:var(--ink)}
+.lsec-bd>.lsec:not(.open)>.lsec-hd i{transform:rotate(45deg)}
+.lsec-bd>.lsec:not(.open)>.aw-sum{display:flex}
 /* EVERY SECTION HEADER CARRIES ITS MARK. FV in TASKS.md, his words: "we're
    breaking a lot of our design rules on the left hand side ... everything
    should have meaning, everything should have an icon." The headers were the
@@ -2862,7 +2881,10 @@ body.tab-story:not(.st-full) .lfold{display:none}
    so Root Energetics stands under the control again and takes the width back.
    Hidden by its key and not by an attribute, because .lsec sets display. */
 .lsec[data-sec=overlap]{display:none}
-.lsec[data-sec=energetics] .lsec-hd{padding-right:52px}
+/* its own header only: since 30 November Psychospiritual is a section inside
+   this one, and a descendant match gave its header the control's 52px too,
+   with no control over it */
+.lsec[data-sec=energetics]>.lsec-hd{padding-right:52px}
 /* shut, the column is the control and nothing else. It keeps its panel, so
    the way back open is a thing on a surface rather than a button floating in
    the gutter, and the chevron turns to point the way the column will go. */
@@ -4444,20 +4466,26 @@ select#psel optgroup{background:var(--sunk);color:var(--dim);font-style:normal;
 .bm-mk>*,.bm-mkb{pointer-events:auto}
 /* NO FOLD ANY MORE, 29 November: the Mark circle that shut this row went
    with the Mark row (ui/map.js bmMkBuild), so the row is shown whenever it
-   has something in it, which is Heat, Brush and Clear paint while Pain is
-   on, and is no capsule at all while it is empty */
+   has something in it, which is the Brush pill and, while there is paint,
+   the Clear pill, and is no capsule at all while it is empty */
 .bm-mkb:empty{display:none}
 /* a phone has no room for the row beside the circles, and squeezed beside
    them it stood as a column of three buttons with Point in patch broken over
    two lines, measured at 390. It takes the next line, right aligned under
    the circle that opened it, and the circle stays where it was pressed. */
 @media (max-width:720px){.bm-mkb{order:4;flex:0 0 auto;margin-left:auto}}
-/* the Mark row lies on the picture, so it sits on the bar's own glass, the
-   capsule the Field's Wheel, Frames and Dial switch sits on */
-.bm-mkb{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:5px;min-width:0;
- padding:3px 4px;border-radius:24px;background:var(--fb-glass);border:1px solid var(--edge-2);
- box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 8px 22px var(--fb-shade)}
-.bm-mkb .pm-lb{border-radius:999px}
+/* NO CAPSULE, 30 November. The row sat on the bar's own glass while it
+   held Heat, its menu, Brush and Clear paint, and that bar is what he
+   circled and asked to lose (ui/map.js bmBars). What is left is two pills,
+   each on its own glass the way Whole body is, spaced as the corner spaces
+   Whole body from its neighbour, so the corner reads as one kind of thing */
+.bm-mkb{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px;min-width:0}
+.bm-brush{gap:8px;padding:0 12px;cursor:default}
+.bm-brush input{margin:0;cursor:pointer}
+/* the Pain key's own drop, at the size Whole body's text stands, ring not fill */
+.bm-brushi{display:inline-flex;width:18px;height:18px;color:var(--mid)}
+.bm-brushi svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.bm-brushv{min-width:2ch;text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
 .bm-whole{background:var(--fb-glass);border-radius:999px}
 .bm-whole[hidden]{display:none}
 /* ---- THE PARTS, IN THE LEFT RAIL UNDER THE OVERLAY KEYS, 29 November. His
@@ -6758,8 +6786,24 @@ body.tab-summary .lsec[data-rail="right"]:not([data-sec="sel"]):not([data-sec="y
    the person, whichever page they are on. The Journal is the conversation
    itself, so there the control steps aside rather than pointing at the page it
    is on. */
+/* AND NOT UNDER THE BOOT SHEET, 30 November. A bare .sum-hello{display:flex}
+   also matched the static shell before any script had run, so this ring was
+   drawn under the sheet from its first frame. That broke tests/boot.js on
+   main's own deploy (run 46353761112, all three held arrival checks, "the
+   sheet never put its overture on the clock"), and this button was the cause,
+   measured on the held arrival: the sheet's opening beat, bootIn, began one
+   to four frames after its fade, bootOut, in 7 of 12 loads of d29ee346 and 0
+   of 12 of 3a9d92d1, the commit before the rail; hidden, 0 of 8; only its svg
+   hidden, 0 of 8; only its breathing ring stopped, still 5 of 8. The gate
+   reads the overture's zero off bootIn while the hold has the fade paused, so
+   a late beat read as no overture at all. So the door waits for data-boot,
+   the guard's own word that the instrument started (shell/guard.html), which
+   is also the first moment anything listens to its press (ui/inforail.js):
+   before it, it was a live looking control over nothing, the preview pane
+   lesson again. The specificity keeps the Journal's rule above winning. */
 body.tab-story .sum-hello{display:none}
-.sum-hello{display:flex;align-items:center;gap:12px;width:100%;
+[data-boot="ok"] .sum-hello{display:flex}
+.sum-hello{display:none;align-items:center;gap:12px;width:100%;
  margin:0 0 16px;padding:8px 12px;border:1px solid var(--edge);border-radius:12px;
  background:none;color:var(--ink);font:inherit;font-size:14px;font-weight:500;
  text-align:left;cursor:pointer;outline-offset:4px;
@@ -11775,9 +11819,14 @@ body.rail2 .rbar .rb-row,body.rail2 .rbar::before{pointer-events:none}
    circle carries real weight and a dim one is not his.
    ============================================================ */
 body:not(.tab-summary) #lcol .sum-only,body:not(.tab-summary) #lcol .sum-lvl{display:none}
-body.tab-summary #lcol .lsec[data-sec=matrix],
-body.tab-summary #lcol .lsec[data-sec=superego],
-body.tab-summary #lcol .lsec[data-sec=gates],
+/* Celestial names one of the two things Root Energetics holds since 30
+   November, his words, "a person will see their celestial and
+   psychospiritual nested in there", so off the Summary it stands as the
+   label over #spirit that Psychospiritual's header is over the grids */
+body:not(.tab-summary) #lcol .sum-lvl.re-lvl{display:block}
+/* Matrix, Superego and Action were taken off here by key until 30 November,
+   when they left the markup (shell/body.html); only the empty What is
+   running still is */
 body.tab-summary #lcol .lsec[data-sec=run].sum-empty{display:none}
 /* and on a page with nothing read, What is running is empty and is the only
    thing under Psyche here, so the heading goes with it rather than stand over
