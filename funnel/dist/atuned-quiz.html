@@ -25018,19 +25018,28 @@ function practiceLongitudinalRead(P,goalId,asOf){
   var start=end-days*86400000, inWindow=function(v){var n=ms(v);return isFinite(n)&&n>start&&n<=end;};
   var fidelity={scheduled:0,attempted:0,completed:0,partial:0,missed:0,skipped:0,interrupted:0,statusUnknown:0,qualityReported:0,eventRefs:[]};
   var dimensions={internal:[],behavioral:[],contextual:[],outcome:[]}, negative=[], completion=[], other=[], contexts=Object.create(null);
+  var patterns=Object.create(null), unassignedPatternEvidenceRefs=[], missedRefs=[], verificationRefs=[];
   selected.forEach(function(pe){
    if(!inWindow(pe.scheduled_at))return;
    fidelity.scheduled++; fidelity.eventRefs.push(pe.id);
    if(!beforeEnd(pe.updated_at)){fidelity.statusUnknown++;return;}
    if(beforeEnd(pe.started_at))fidelity.attempted++;
    if(pe.status==='completed'&&beforeEnd(pe.completed_at))fidelity.completed++;
-   else if(['partial','missed','skipped','interrupted'].indexOf(pe.status)>=0)fidelity[pe.status]++;
+   else if(['partial','missed','skipped','interrupted'].indexOf(pe.status)>=0){
+    fidelity[pe.status]++; if(pe.status==='missed')missedRefs.push(pe.id);
+   }
    if(pe.quality&&valid(pe.quality.self_reported_quality)!==null)fidelity.qualityReported++;
   });
   evidence.forEach(function(e){
    if(!inWindow(e.timestamp))return;
    if(e.metric===PR_COMPLETION){completion.push(e.id);return;}
-   var row={id:e.id,at:e.timestamp,dimension:e.dimension,before:valid(e.before),after:valid(e.after),later:valid(e.later),value:valid(e.value)};
+   if(prIsVerify(e)){verificationRefs.push(e.id);return;}
+   var patternId=practicePatternOk(e.pattern_id)?e.pattern_id:null;
+   var row={id:e.id,at:e.timestamp,dimension:e.dimension,patternId:patternId,
+    metric:typeof e.metric==='string'?e.metric:null,unit:typeof e.unit==='string'?e.unit:null,
+    before:valid(e.before),after:valid(e.after),later:valid(e.later),value:valid(e.value)};
+   if(patternId===null)unassignedPatternEvidenceRefs.push(e.id);
+   else (patterns[patternId]||(patterns[patternId]=[])).push(e.id);
    if(e.type==='negative')negative.push(row);
    else if(Object.prototype.hasOwnProperty.call(dimensions,e.type))dimensions[e.type].push(row);
    else other.push(row);
@@ -25039,13 +25048,20 @@ function practiceLongitudinalRead(P,goalId,asOf){
   var outcomes=[], excludedOutcomeRefs=[];
   P.outcomes.forEach(function(o){
    if(o.goal_id!==goalId||!inWindow(o.timestamp))return;
-   var usable=(o.evidence_ids||[]).filter(function(id){var e=ix.evidence[id];return e&&beforeEnd(e.timestamp)&&ms(e.timestamp)<=ms(o.timestamp)&&scopedEvidence[id]===true&&e.type!=='negative'&&e.dimension==='effect'&&e.metric!==PR_COMPLETION;});
+   var usable=(o.evidence_ids||[]).filter(function(id){var e=ix.evidence[id];return e&&beforeEnd(e.timestamp)&&ms(e.timestamp)<=ms(o.timestamp)&&scopedEvidence[id]===true&&e.type!=='negative'&&e.dimension==='effect'&&e.metric!==PR_COMPLETION&&!prIsVerify(e);});
    if(prOutcomeGoalMismatch(o,ix)||(o.status!=='unclear'&&!usable.length)){excludedOutcomeRefs.push(o.id);return;}
    outcomes.push({id:o.id,at:o.timestamp,reportedStatus:o.status,evidenceRefs:usable,before:valid(o.before),current:valid(o.current),target:valid(o.target)});
   });
   return {days:days,fromExclusive:new Date(start).toISOString(),through:new Date(end).toISOString(),fidelity:fidelity,
    dimensions:dimensions,negativeEvidence:negative,completionEvidenceRefs:completion,otherEvidence:other,
    distinctReportedContexts:Object.keys(contexts).length,reportedOutcomes:outcomes,excludedOutcomeRefs:excludedOutcomeRefs,
+   patternEvidence:Object.keys(patterns).sort().map(function(id){return {patternId:id,evidenceRefs:patterns[id]};}),
+   unassignedPatternEvidenceRefs:unassignedPatternEvidenceRefs,
+   verificationEvidenceRefs:verificationRefs,
+   /* These are recorded signals, not a verdict about overall change. */
+   failureSignals:[{classification:'LOW_INTERVENTION_FIDELITY',scope:'recorded_missed_event',eventRefs:missedRefs},
+    {classification:'NEGATIVE_EVIDENCE',scope:'recorded_negative_evidence',evidenceRefs:negative.map(function(e){return e.id;})}]
+    .filter(function(signal){return (signal.eventRefs||signal.evidenceRefs).length>0;}),
    integration:'NOT_ASSESSED',causation:'NOT_ASSESSED',contextTransfer:'NOT_ASSESSED',replacement:'NOT_ASSESSED'};
  });
  return {ok:true,goalId:goalId,asOf:new Date(end).toISOString(),scope:'RECORDED_EVIDENCE_ONLY',windows:windows};
