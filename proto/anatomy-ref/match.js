@@ -33,8 +33,8 @@ const MATCH=[
   why:'Stanamula sits in the space between the ribs under the breast, and the 112 chart names that space outright. The intercostal nerve runs in it'},
  {ids:[58], pts:['m.apastambha'], tier:1,
   why:'Apastambha is the air carrying channels, read as the bronchi, and the document\'s "lung nerve plexus" checks out in substance (item 9). The pulmonary plexus rides the bronchi into the lung. The 112 chart\'s bronchi point is drawn on the arm and is not used'},
- {ids:[18], pts:['m.vitapa'], tier:1,
-  why:'Vitapa is the spermatic cord with the ilioinguinal nerve and the genital branch of the genitofemoral nerve, checked (item 20)'},
+ {ids:[18,31], pts:['m.vitapa'], tier:1,
+  why:'Vitapa is the spermatic cord with the ilioinguinal nerve and the genital branch of the genitofemoral nerve, checked (item 20). 31, renamed the ilio-inguinal nerve on 29 November, joined it that day: Rohen 7e p.220 draws both through the superficial ring'},
  /* ---------- tier 2 ---------- */
  {ids:[53,62,63], pts:['m.hridaya','112.sternal'], tier:2,
   why:'Pericardial, great cardiac and coronary: the heart\'s own nerves, under Hridaya, but not the plexus the point names'},
