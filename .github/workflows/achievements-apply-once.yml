@@ -1,0 +1,48 @@
+name: achievements one-time verified product commit
+on:
+  pull_request:
+    branches: [main]
+permissions: {}
+jobs:
+  apply-verified-products:
+    if: github.repository == 'rebootos-sourcce/MOB' && github.event.pull_request.number == 256 && github.event.pull_request.draft && github.head_ref == 'feat/achievements-integration-2026-11-30' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 2
+      - uses: actions/download-artifact@v4
+        with:
+          name: achievements-generated-db215c35fa559a437b093f6adf973f418d12f1b5
+          run-id: 46490717739
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/verified-products
+      - name: Verify exact parent, artifact, paths and blob hashes; fast-forward draft branch only
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=db215c35fa559a437b093f6adf973f418d12f1b5
+          branch=feat/achievements-integration-2026-11-30
+          test "$(git rev-parse HEAD^)" = "$base"
+          test "$(git diff --name-only "$base" HEAD)" = ".github/workflows/achievements-apply-once.yml"
+          test -z "$(git status --porcelain)"
+          out="$RUNNER_TEMP/verified-products"
+          test "$(cat "$out/SOURCE_SHA")" = "$base"
+          echo "d0dba9339cf15b6b619bf7b58d5faf9ea2805b414088e4a8d92e9f16763de75f  $out/generated-products.patch" | sha256sum -c -
+          git apply --check "$out/generated-products.patch"
+          git apply "$out/generated-products.patch"
+          printf '%s\n' atuned-packed.html source.html > "$RUNNER_TEMP/expected-paths"
+          git diff --name-only | LC_ALL=C sort > "$RUNNER_TEMP/actual-paths"
+          diff -u "$RUNNER_TEMP/expected-paths" "$RUNNER_TEMP/actual-paths"
+          test "$(git hash-object source.html)" = d9f5bb910991b9d42baa3c07367fbd037f2aaf6f
+          test "$(git hash-object atuned-packed.html)" = a8d4672d474366156ad93ae8184e6172f29a65a3
+          test "$(git hash-object engine.js)" = 60fd46c33f8bbc012b72985680174245c8a716d4
+          test "$(git hash-object funnel/dist/atuned-quiz.html)" = cc8ba83898e0932e858069eb22d458a87ff000ca
+          git add -- source.html atuned-packed.html
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Achievements: regenerate browser products after Accountability correction"
+          git push origin "HEAD:refs/heads/$branch"
