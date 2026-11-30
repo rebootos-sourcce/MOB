@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v3575 bb069f3d 2026-11-30 02:39"><head><meta charset="utf-8">
+<html lang="en" data-build="v3577 53088a09 2026-11-30 02:49"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -29363,7 +29363,11 @@ var TRACE_V=1;
    (TRACE_ABOVE) come off a reading handed in, and only the same way the chain
    does. A day is grounded on a graph read with no reading, so no day holds
    one. */
-var TRACE_ALG=5;
+/* 6, 29 November: a held story contributes no inferred or confirmed
+   pattern support, even when a legacy entry carries a stale Yes. The story
+   and any stored edge remain on the record; only the derived read changes.
+   Frozen earlier days keep their original derivation stamp. */
+var TRACE_ALG=6;
 
 /* THE CHAIN'S FOUR RUNGS, in the order they stack, TDD section 16's second
    block. Derived only: see THE CHAIN, below. Named as the product names
@@ -30586,11 +30590,11 @@ function traceFromRecord(p,intents,reading){
 
  /* THE STORIES, read under the record's own soul */
  var ents=(p.story&&Array.isArray(p.story.entries))?p.story.entries:[];
- var sids=traceStoryIds(p);
+ var sids=traceStoryIds(p), heldStories=Object.create(null);
  var reads=traceWithSoul(p,function(){
   return ents.map(function(e){
    if(!e||typeof e.text!=='string')return null;
-   try{return parseStoryEntry(e).imprints;}catch(err){return {err:(err&&err.message)||'error'};}});});
+   try{return srcSafe(e.text)?{held:true}:parseStoryEntry(e).imprints;}catch(err){return {err:(err&&err.message)||'error'};}});});
  ents.forEach(function(e,i){
   var id=sids[i];
   if(/^entry#/.test(id))g.gaps.push({kind:'undated', story:traceKey('story',id),
@@ -30604,6 +30608,9 @@ function traceFromRecord(p,intents,reading){
      never hidden. */
   if(!e||e.lex!==LEX_VERSION)g.restated.push({story:sk, lex:(e&&e.lex)||null, now:LEX_VERSION});
   var im=reads[i];
+  /* No reading, including an old mirror Yes, is promoted from a held entry.
+     Keep the stop local to this read; never stamp the story with it. */
+  if(im&&im.held){heldStories[sk]=true;return;}
   if(im===null){g.gaps.push({kind:'no_text', story:sk, why:'the entry carries no text to read'}); yesOf(sk,e); return;}
   if(im.err){g.gaps.push({kind:'unread', story:sk, why:'the sniffer could not read it: '+im.err}); yesOf(sk,e); return;}
   var by={}, order=[];
@@ -30760,6 +30767,8 @@ function traceFromRecord(p,intents,reading){
     if(!e||typeof e!=='object'){g.refused.push({stored:true, why:'a stored edge is not an object'}); return;}
     var cw=traceChainKeyWhy(e.from)||traceChainKeyWhy(e.to);
     if(cw){g.refused.push({stored:true, edge:e.from+' '+e.edge+' '+e.to, why:cw}); return;}
+    if(heldStories[e.from]&&(e.edge==='supports'||e.edge==='produces')){
+     g.refused.push({stored:true,edge:e.from+' '+e.edge+' '+e.to,why:'story has no current evidence reading'});return;}
     var r=traceEdgeAdd(g,ix,e.from,e.edge,e.to,e.src,{at:e.at, was:e.was});
     if(!r.ok)g.refused.push({stored:true, edge:e.from+' '+e.edge+' '+e.to, why:r.why});});}}
 
@@ -30767,7 +30776,11 @@ function traceFromRecord(p,intents,reading){
  if(intents!==undefined&&intents!==null){
   var res={added:0, promoted:0, held:0, refused:[]};
   if(!Array.isArray(intents))g.refused.push({intent:intents, why:'intents is not a list'});
-  else traceApplyIx(g,ix,intents,undefined,res);
+  else traceApplyIx(g,ix,intents.filter(function(it){
+   if(it&&it.from&&it.from.type==='story'&&typeof it.from.id==='string'&&
+    heldStories[traceKey('story',it.from.id)]&&(it.edge==='supports'||it.edge==='produces')){
+    g.refused.push({intent:it,why:'story has no current evidence reading'});return false;}
+   return true;}),undefined,res);
   res.refused.forEach(function(r){g.refused.push(r);});}
 
  /* WHAT THE RECORD CANNOT ANSWER FOR, counted */
@@ -40987,13 +41000,16 @@ function srcNegated(src,at,floor){
  var run=before.slice(Math.max(0,before.length-SRC_NEG_W));
  return run.some(function(w){return SRC_NEG.indexOf(w)>=0;});}
 
-/* how many earlier committed entries touched each seat. Reads only the seat
-   keys a commit already stored, never the text. */
+/* How many eligible earlier commits touched each seat. Text is checked only
+   for the existing safety stop, never exported or used as historical wording.
+   A legacy/imported band map cannot bring a held entry back into the read. */
 function srcPrior(entries){
  var out={};
  (entries||[]).forEach(function(e){
+  var bands=(e&&e.bands)||{}, keys=Object.keys(bands);
+  if(!keys.length||(e&&typeof e.text==='string'&&srcSafe(e.text)))return;
   var declined=storyDeclinedSeats(e&&e.verdicts);
-  Object.keys((e&&e.bands)||{}).forEach(function(k){
+  keys.forEach(function(k){
    if(!declined[k]&&K2BAND[k]&&(e.bands[k]||0)>0)out[k]=(out[k]||0)+1;});});
  return out;}
 
@@ -41894,6 +41910,9 @@ function evCueRows(t,dims,nm){
 function evLedger(text,entries,o){
  o=o||{};
  var t=String(text||''), out={ev:[], claims:{}, order:[], thread:null, root:null, verdicts:[], behave:{}};
+ /* The safety stop applies before earlier evidence, cues or active claims.
+    A stopped turn has no ledger reading, even with a populated record. */
+ if(srcSafe(t))return out;
  var prior=srcPrior(entries||[]);
  var heard=srcHear(t,prior,o.active||null);
  var p=t.trim()?parseStory(t):null, nm=normMap(t);
@@ -43027,7 +43046,7 @@ function srcConfirmedStoryAddresses(text,record,opts){
  var needed=new Set(Object.keys(named)), matching=[];
  for(var i=stories.length-1;i>=0&&needed.size;i--){
   var entry=stories[i], yes=entry&&entry.ob&&entry.ob.yes;
-  if(!Array.isArray(yes))continue;
+  if(!Array.isArray(yes)||(typeof entry.text==='string'&&srcSafe(entry.text)))continue;
   var declined=storyDeclinedSeats(entry.verdicts), found=false;
   yes.forEach(function(addr){
    var node=BY[addr], key=traceKey('pattern',addr);
@@ -71687,7 +71706,7 @@ function stMarks(t,p){
  marks.toks=toks;
  return marks;}
 function stRead(){
- var t=ST_TEXT, ents=srcHistoryEntries();
+ var t=ST_TEXT, ents=srcSafe(t)?[]:srcHistoryEntries();
  var marks=stMarks(t,ST_PARSED);
  STR={t:t,marks:marks,toks:marks.toks||(t?(t.match(/[A-Za-z']+/g)||[]).map(function(w){return {w:w};}):[]),
   heard:srcHear(t,srcPrior(ents),ST_ACTIVE)};}
@@ -72477,7 +72496,7 @@ function srcHeardNow(){
  if(srcSafe(ST_TEXT))return srcHear(ST_TEXT,null);
  return srcHear(srcConvText(),srcPrior(srcHistoryEntries()),ST_ACTIVE);}
 function srcLedgerNow(){
- var ents=srcHistoryEntries(), t=srcConvText();
+ var held=srcSafe(ST_TEXT), t=held?ST_TEXT:srcConvText(), ents=held?[]:srcHistoryEntries();
  var asked=SRC_LOG.map(function(r){return r.seat;}).filter(Boolean);
  var k=t+'\u0000'+ents.length+'\u0000'+JSON.stringify(ST_ACTIVE||null)+'\u0000'+JSON.stringify(SRC_VERDICTS)+'\u0000'+asked.join();
  if(!SRC_LEDGER||k!==SRC_LEDGER_K){
@@ -113050,9 +113069,11 @@ function loopSig(p){
  if(!p)return '';
  try{
   var es=(p.story&&p.story.entries)||[];
-  return JSON.stringify([p.id||null, es.map(function(e){return [e&&e.t,e&&e.text,e&&e.lex];}),
-   (p.meter&&p.meter.unique)||[], (p.rituals||[]).map(function(x){return [x&&x.t,x&&x.done];}),
-   p.practice||null, p.trace||null, p.soul||null]);}
+  /* The mirror Yes and the Journal verdict are part of the graph's answer,
+     even when the story's text, date and lexicon have not changed. */
+  return JSON.stringify([p.id||null, es.map(function(e){return e?[e.t,e.text,e.lex,e.imprints,e.ob,e.verdicts]:null;}),
+   (p.meter&&p.meter.unique)||[], (p.rituals||[]).map(function(x){return x?[x.t,x.done,x.band,x.track,x.steps,x.min]:null;}),
+   p.practice||null, p.trace||null, p.soul||null, p.archSeed||null]);}
  catch(e){return String(Math.random());}}
 /* AND THE READING IT IS HANDED, through the plan's lock, so the graph under the
    loop read carries the chain this plan may see (readSeenOf, ui/lock.js; the
@@ -119736,5 +119757,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="008775993"></div>
+<div id="eof" hidden data-len="008777747"></div>
 </body></html>
