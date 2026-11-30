@@ -12,12 +12,12 @@ function run(e,ui,release,assert){
  const store=new Map();let fail=false;
  e.bindStore(k=>store.get(k)||null,(k,v)=>{if(fail&&k===e.PKEY){fail=false;store.set(k,'corrupt');throw Error('injected');}store.set(k,v)},k=>store.delete(k));
  const p=e.pNew('Introduction fixture');
- let state={who:0,care:false,allowed:{sab:true,cx:true,hy:true,sup:true},reading:{sabs:[{}],cxs:[{}],hys:[{}],sups:[{}]}};
- const keys=['progressHostIntroFlags','progressHostIntroHtml','progressHostAck','progressHostRead','progressHostCanSee','relHitVisible','relHitLand'];
+ let state={who:0,care:false,postCare:false,onboard:false,allowed:{sab:true,cx:true,hy:true,sup:true},reading:{sabs:[{}],cxs:[{}],hys:[{}],sups:[{}]}};
+ const keys=['progressHostIntroFlags','progressHostIntroHtml','progressHostAck','progressHostRead','progressHostCanSee','progressHostHidden','progressHostPointsHtml','relHitVisible','relHitLand'];
  const rel=release.slice(release.indexOf('function relHitVisible('),release.indexOf('function relHitSeg('))
    +release.slice(release.indexOf('function relHitLand('),release.indexOf('/* every row'));
- const host=Function('e','p','state', 'var CURP=p,PROFILES=[p],S=state,CRISIS={get open(){return state.care;}},RUN={id:"session_1234",saved:true};'
-  +'var showOnly=e.showOnly,lockSees=k=>!!state.allowed[k],compute=()=>state.reading,SPANS=e.SPANS||[{k:"year"}],seriesRead=e.seriesRead,pPersist=e.pPersist,progressRead=e.progressRead,progressExample=e.progressExample,progressIntroReady=e.progressIntroReady,progressShowIntro=e.progressShowIntro,progressWhy=e.progressWhy,esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"),relHitSession=e.relHitSession;'
+ const host=Function('e','p','state', 'var CURP=p,PROFILES=[p],S=state,CRISIS={get open(){return state.care;}},OB={get open(){return state.onboard;}},stSafe=()=>state.postCare,RUN={id:"session_1234",saved:true};'
+  +'var showOnly=e.showOnly,lockSees=k=>!!state.allowed[k],compute=()=>state.reading,SPANS=e.SPANS||[{k:"year"}],seriesRead=e.seriesRead,pPersist=e.pPersist,progressRead=e.progressRead,progressExample=e.progressExample,progressIntroReady=e.progressIntroReady,progressShowIntro=e.progressShowIntro,progressWhy=e.progressWhy,progressCreditPage=e.progressCreditPage,esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"),relHitSession=e.relHitSession;'
   +ui+'\n'+rel+'\nreturn {'+keys.join(',')+',switchRecord:function(q){CURP=q;},detach:function(){PROFILES=[];}};')(e,p,state);
  const a=host.progressHostIntroFlags(p,now);
  yes(a.allowed.saboteur&&a.present.supercomplex,'live tiers and patterns');
@@ -26,7 +26,11 @@ function run(e,ui,release,assert){
  yes(!host.progressHostIntroHtml(now).includes('i.complex'),'one card');
  state.care=true;yes(host.progressHostIntroHtml(now)==='','care suppression');
  yes(!host.progressHostAck('i.saboteur',p.id,now).ok,'care stale click refused');
- state.care=false;state.who=1;yes(host.progressHostIntroHtml(now)==='','worked sample suppression');
+ state.care=false;state.postCare=true;yes(host.progressHostHidden(),'post-commit care held');
+ yes(host.progressHostPointsHtml(host.progressHostRead(now))==='','care hides the points drawer');
+ state.postCare=false;state.onboard=true;yes(host.progressHostIntroHtml(now)==='','onboarding hides introductions');
+ yes(host.progressHostPointsHtml(host.progressHostRead(now))==='','onboarding hides points');state.onboard=false;
+ state.who=1;yes(host.progressHostIntroHtml(now)==='','worked sample suppression');
  yes(!host.progressHostCanSee('sab'),'sample visibility refused');state.who=0;
  state.allowed.sab=false;yes(!host.progressHostAck('i.saboteur',p.id,now).ok,'locked stale click refused');state.allowed.sab=true;
  yes(!host.progressHostAck('i.saboteur','other-profile',now).ok,'wrong profile refused');
@@ -49,6 +53,18 @@ function run(e,ui,release,assert){
  state.allowed.sup=true;state.care=true;
  yes(!host.relHitLand(()=>{calls++;return {ok:true}},'sup:test').ok&&calls===0,'care feedback does not call writer');
  state.care=false;host.detach();yes(!host.progressHostAck('i.graph',p.id,now).ok,'detached record refused');
+ const receipts=e.blankProfile('Credit evidence fixture');
+ for(let i=0;i<25;i++){const t=new Date(now-i*86400000).toISOString();receipts.rituals.push({t,done:t,min:5});}
+ receipts.progress=e.progressApply(receipts,e.progressSettle(receipts,now)).progress;
+ let page=e.progressCreditPage(receipts,now,0,20);
+ yes(page.total===25&&page.rows.length===20&&page.rows[0].at===stamp,'bounded newest-first credit page');
+ page=e.progressCreditPage(receipts,now,20,20);yes(page.rows.length===5,'second credit page');
+ receipts.rituals=[];yes(e.progressCreditPage(receipts,now,0,20).rows.every(x=>x.status==='removed'),'deleted evidence kept and described');
+ for(let i=0;i<10;i++)receipts.history.push({t:new Date(now-i*86400000).toISOString(),cq:50});
+ receipts.progress=e.progressApply(receipts,e.progressSettle(receipts,now)).progress;
+ const proof=receipts.progress.marks.find(m=>m.k==='watched');yes(!!proof,'ten distinct reading mark');
+ receipts.history.reverse();yes(e.progressWhy(receipts,'watched',now).rows.every(x=>x.status==='present'),'history reordering preserves proof');
+ receipts.history.shift();yes(e.progressWhy(receipts,'watched',now).rows.filter(x=>x.status==='removed').length===1,'history deletion removes one source only');
  const cov=e.pgNamedStructureCoverage();
  yes(cov.length===53,'all named structures represented');
  yes(cov.filter(x=>x.state==='composition_available').length===32,'32 compositions');

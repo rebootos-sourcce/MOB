@@ -2,9 +2,11 @@
    No writes on render. Worked examples never read the personal receipt bag. */
 function progressHostCare(){
  if(typeof CRISIS!=='undefined'&&CRISIS.open)return true;
- try{if(typeof ST_TEXT!=='undefined'&&ST_TEXT&&typeof srcSafe==='function'&&srcSafe(ST_TEXT))return true;}catch(e){return true;}
+ try{if(typeof stSafe==='function')return !!stSafe();
+  if(typeof ST_TEXT!=='undefined'&&ST_TEXT&&typeof srcSafe==='function'&&srcSafe(ST_TEXT))return true;}catch(e){return true;}
  return false;
 }
+function progressHostHidden(){return progressHostCare()||(typeof OB!=='undefined'&&OB.open);}
 function progressHostCanSee(k){
  try{
   if(progressHostCare()||!CURP||showOnly(CURP)||(typeof S!=='undefined'&&S.who>0))return false;
@@ -14,12 +16,13 @@ function progressHostCanSee(k){
 function progressHostRead(now){
  var p=typeof CURP!=='undefined'?CURP:null, sample=!!(p&&typeof showOnly==='function'&&showOnly(p));
  if(typeof S!=='undefined'&&S.who>0)sample=true;
- var read=sample?progressExample(typeof S!=='undefined'?S.who:0,now):progressRead(p,now),care=progressHostCare();
+ var read=sample?progressExample(typeof S!=='undefined'?S.who:0,now):progressRead(p,now),care=progressHostHidden();
  return {sample:sample,care:care,now:now,record:sample?null:p,streak:read.streak,ledger:read.ledger,
   points:care?null:read.points,next:care?null:read.next,
   earned:care?[]:read.marks.filter(function(x){return !!x.def&&(!x.def.tier||progressHostCanSee(x.def.tier));}).map(function(x){
    return Object.assign({},x.def,{receipt:x.receipt});})};
 }
+function progressHostEarnedDate(m){return m&&m.receipt&&m.receipt.at?'Earned '+String(m.receipt.at).slice(0,10)+'.':'Earned before marks were dated.';}
 function progressHostEvidence(L,m){
  if(!L||L.care||L.sample||!L.record||!m.receipt)return '';
  var proof=progressWhy(L.record,m.k,L.now), date=m.receipt.at?String(m.receipt.at).slice(0,10):'Date not recorded';
@@ -37,7 +40,7 @@ var PG_INTRO_COPY={
  'i.graph':['Coherence over time','You now have readings to compare. This graph is separate from the points you earn for actions.']
 };
 function progressHostIntroFlags(p,now){
- var f={care:progressHostCare(),sample:!p||typeof showOnly!=='function'||showOnly(p)||(typeof S!=='undefined'&&S.who>0),allowed:{},present:{},graphReady:false};
+ var f={care:progressHostHidden(),sample:!p||typeof showOnly!=='function'||showOnly(p)||(typeof S!=='undefined'&&S.who>0),allowed:{},present:{},graphReady:false};
  if(f.care||f.sample||p!==CURP)return f;
  try{
   var r=compute();
@@ -71,4 +74,31 @@ if(typeof document!=='undefined')document.addEventListener('click',function(e){
  var panel=b.closest('.ld-intro');if(!panel)return;
  if(result.ok||result.why!=='not_saved')panel.remove();
  else {var msg=panel.querySelector('[data-pg-status]');if(msg)msg.textContent=' Not saved. Try again.';}
+});
+
+function progressHostCreditRows(p,now,offset){
+ var page=progressCreditPage(p,now,offset,20);
+ var names={'ritual.day':'A ritual marked done','story.day':'A story found a place','address.first':'An address first opened'};
+ var rows=page.rows.map(function(x){
+  return '<li><b>'+x.n+' points.</b> '+esc(names[x.type]||'Recorded action')+' on '+esc(String(x.at).slice(0,10))+'.'
+   +(x.ahead?' Date ahead of this device.':'')+(x.status==='removed'?' Evidence no longer current.':'')+'</li>';
+ }).join('');
+ return (rows?'<ul class="ld-credit-list">'+rows+'</ul>':'<p class="ld-p">No credits yet.</p>')
+  +(page.total>page.limit?'<div class="ld-credit-nav">'
+   +(page.offset>0?'<button type="button" class="btn" data-pg-offset="'+(page.offset-page.limit)+'">Previous</button>':'')
+   +'<span>'+String(page.offset+1)+' to '+Math.min(page.offset+page.limit,page.total)+' of '+page.total+'</span>'
+   +(page.offset+page.limit<page.total?'<button type="button" class="btn" data-pg-offset="'+(page.offset+page.limit)+'">More</button>':'')+'</div>':'');
+}
+function progressHostPointsHtml(L){
+ if(!L||L.care||!L.points)return '';
+ var meaning='Points count days practised, days a story found a place, and first openings of addresses. They never go down.';
+ if(L.sample||!L.record)return '<div class="ld-r" data-progress="1"><span title="'+esc(meaning)+'">Points</span><b>'+L.points.n+'</b></div>';
+ return '<details class="ld-points" data-progress="1" data-pg-owner="'+esc(L.record.id)+'"><summary class="ld-r"><span title="'+esc(meaning)+'">Points</span><b>'+L.points.n+'</b></summary>'
+  +'<p class="ld-p">'+esc(meaning)+'</p><div data-pg-credits>'+progressHostCreditRows(L.record,L.now,0)+'</div></details>';
+}
+if(typeof document!=='undefined')document.addEventListener('click',function(e){
+ var b=e.target&&e.target.closest&&e.target.closest('[data-pg-offset]');if(!b)return;
+ var root=b.closest('.ld-points'),p=typeof CURP!=='undefined'?CURP:null;
+ if(!root||!p||progressHostHidden()||showOnly(p)||p.id!==root.getAttribute('data-pg-owner'))return;
+ var body=root.querySelector('[data-pg-credits]');if(body)body.innerHTML=progressHostCreditRows(p,Date.now(),Number(b.getAttribute('data-pg-offset')));
 });

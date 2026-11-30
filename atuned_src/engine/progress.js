@@ -138,9 +138,9 @@ function pgMs(x){var v=Date.parse(x);return isFinite(v)?v:null;}
 function pgNow(now){return typeof now==='number'?now:Date.parse(now);}
 function pgSoon(stamp,now){var d=pracDay(stamp),today=pracDay(now);return d!==null&&today!==null&&d<=today+1;}
 function pgFirstDate(a,b){return !a||pgMs(b)<pgMs(a)?b:a;}
-function pgUniqueSorted(rows){var seen={},out=[];
- rows.forEach(function(x){if(!seen[x.id]){seen[x.id]=1;out.push(x);}});
- return out.sort(function(a,b){return pgMs(a.at)-pgMs(b.at)||(a.id<b.id?-1:a.id>b.id?1:0);});}
+function pgUniqueSorted(rows){var by=Object.create(null);
+ rows.forEach(function(x){if(!by[x.id]||pgMs(x.at)<pgMs(by[x.id].at))by[x.id]=x;});
+ return Object.keys(by).map(function(k){return by[k];}).sort(function(a,b){return pgMs(a.at)-pgMs(b.at)||(a.id<b.id?-1:a.id>b.id?1:0);});}
 function turnRead(p,now){
  var rows=[],limit=pgNow(now)+86400000, qs=['discover','play','flow','embody'];
  function put(q,t,id){var ms=pgMs(t);if(ms!==null&&ms<=limit)rows.push({q:q,ms:ms,id:id});}
@@ -180,8 +180,8 @@ function progressEvents(p,now){
   if(/^seat:[^:]+$/.test(x.k||''))out.push({id:'st:'+x.k.slice(5),
    type:'seat.first',at:x.t,day:pracDay(x.t),src:'firsts',ref:x.k});});
  ((p&&p.history)||[]).forEach(function(x,i){
-  if(x&&pgSoon(x.t,now))out.push({id:'rg:'+i+':'+x.t,type:'reading',
-   at:x.t,day:pracDay(x.t),src:'history',ref:String(i)});});
+  if(x&&pgSoon(x.t,now))out.push({id:'rg:'+new Date(pgMs(x.t)).toISOString(),type:'reading',
+   at:x.t,day:pracDay(x.t),src:'history',ref:new Date(pgMs(x.t)).toISOString()});});
  turnRead(p,now).turns.forEach(function(ms,i){var at=new Date(ms).toISOString();
   out.push({id:'tn:'+(i+1),type:'turn.closed',at:at,
    day:pracDay(at),src:'turn',ref:String(i+1)});});
@@ -363,9 +363,26 @@ function progressWhy(p,id,now){
  markTest(p,now).forEach(function(x){if(x.ev.indexOf('state:'+x.k)>=0)have['state:'+x.k]={at:null};});
  var ids=cr?[cr.id]:(mk.ev||[]);
  return {kind:cr?'credit':'mark',rows:ids.map(function(k){
-  return {id:k,status:have[k]?'present':'removed',at:have[k]?have[k].at:null};}),
+  var hit=have[k],legacy=/^rg:\d+:(.+)$/.exec(k);
+  if(!hit&&legacy&&pgMs(legacy[1])!==null)hit=have['rg:'+new Date(pgMs(legacy[1])).toISOString()];
+  return {id:k,status:hit?'present':'removed',at:hit?hit.at:null};}),
   receipt:cr||mk};
 }
+
+/* Bounded evidence projection. A page is a read, not a payment or a
+   coherence graph. Current evidence is indexed once for the entire page. */
+function progressCreditPage(p,now,offset,limit){
+ var cr=((p&&p.progress&&p.progress.credits)||[]).slice().sort(function(a,b){
+  return pgMs(b.at)-pgMs(a.at)||(a.id<b.id?-1:a.id>b.id?1:0);});
+ var have=Object.create(null);progressEvents(p,now).forEach(function(x){have[x.id]=1;});
+ offset=Number.isInteger(offset)?Math.max(0,offset):0;
+ limit=Number.isInteger(limit)?Math.min(50,Math.max(1,limit)):20;
+ offset=Math.min(offset,Math.max(0,Math.floor((cr.length-1)/limit)*limit));
+ return {total:cr.length,offset:offset,limit:limit,rows:cr.slice(offset,offset+limit).map(function(x){
+  return {id:x.id,n:x.n,at:x.at,type:pgType(x.id),status:have[x.id]?'present':'removed',
+   ahead:pgMs(x.at)>pgNow(now)+86400000,rule:x.r};})};
+}
+
 function progressExample(i,now){
  var p={rituals:[],story:{entries:[]},meter:{unique:[],firsts:[]},history:[],
   axes:{},intake:{},purpose:{},progress:progressBlank()},cadence=[1,2,3,4,7][((i%5)+5)%5];
@@ -383,6 +400,6 @@ if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
  progressBlank:progressBlank,progressEvents:progressEvents,pointsRead:pointsRead,
  markTest:markTest,turnRead:turnRead,progressSettle:progressSettle,
  progressApply:progressApply,progressValidate:progressValidate,
- progressRead:progressRead,progressWhy:progressWhy,progressIntroReady:progressIntroReady,
+ progressRead:progressRead,progressWhy:progressWhy,progressCreditPage:progressCreditPage,progressIntroReady:progressIntroReady,
  progressShowIntro:progressShowIntro,progressExample:progressExample,
  pgEntityCatalogue:pgEntityCatalogue,pgEntityCandidate:pgEntityCandidate,pgFetterEvents:pgFetterEvents,pgHitEvents:pgHitEvents,pgNamedStructureCoverage:pgNamedStructureCoverage,pgNamedStructureCandidates:pgNamedStructureCandidates});

@@ -108,6 +108,7 @@ var ACCT_IC={
    icons on individual days stay: he named "the marks" as the chip, never
    the cubes' own pins. */
 function acctStreakHtml(st){
+ if(st.L.care)return '';
  var L=st.L, s=L.streak||{}, run=s.run||0, best=s.best||0, kept=s.days||0;
  var miss=acctCubeRead(st).days.filter(function(X){return X.st==='miss';}).length;
  /* A ZERO IS A DASH, COPY.md Value, and the unit rides on the figure (V17) */

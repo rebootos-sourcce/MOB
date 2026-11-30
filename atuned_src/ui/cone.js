@@ -3237,7 +3237,7 @@ function coneOpen(inTab){
     it and overwriting that would take away the thing a person was reading. */
  if(inTab&&typeof rdShell==='function')
   rdShell('<div class="cone-read">'+coneRead()+'</div>'
-   +'<div class="cone-rec">'+ladderHtml()+'</div>'+coneGraph());
+   +(progressHostHidden()?'':'<div class="cone-rec">'+ladderHtml()+'</div>')+coneGraph());
  CONE.cv=document.getElementById('conecv');
  CONE.g=CONE.cv?CONE.cv.getContext('2d'):null;
  /* a fresh canvas has none of the needle's background light and may sit on
@@ -3480,6 +3480,7 @@ function coneClose(){
    whole.
    ============================================================ */
 function ladderHtml(){
+ if(progressHostHidden())return '';
  var L=progressHostRead(Date.now()), s=L.streak, l=L.ledger;
  var h='<div class="ld"><div class="pm-eye">'+(L.sample?'Sample record':'The record')+'</div>';
  /* THE STREAK SAYS WHAT IT IS, AND THREE LINES HERE SAID WHAT IT WAS NOT.
@@ -3544,6 +3545,7 @@ function ladderHtml(){
     sat under "Nothing on the record yet", so the sentence said not read and
     the figures said nought. COPY.md, Value: a dash is the honest glyph for
     nothing yet, and it is not zero. Round J13. */
+ h+=progressHostPointsHtml(L);
  var ldn=function(n,one,many){return n?n+(n===1?one:many):'\u2013';};
  var LG=[['Practised',ldn(l.minutes,' minute',' minutes')]];
  if(l.planned>l.minutes)LG.push(['Planned',
@@ -3558,7 +3560,6 @@ function ladderHtml(){
   return '<div class="ld-r"><span>'+x[0]+'</span><b>'+x[1]+'</b></div>';}).join('')+'</div>';
  h+=progressHostIntroHtml(L.now);
  /* Only saved marks, with evidence from the same personal record. */
- if(L.points)h+='<div class="ld-r" data-progress="1"><span title="Points record completed actions, not a reading of you.">Points</span><b>'+L.points.n+'</b></div>';
  if(L.earned.length){
   h+='<div class="pm-eye ld-mh" data-progress="1">Marks</div><div class="ld-marks" data-progress="1">';
   L.earned.forEach(function(m){
@@ -3566,7 +3567,7 @@ function ladderHtml(){
     +'<span class="ld-mi"><svg viewBox="0 0 24 24" aria-hidden="true">'
     +'<path d="'+m.ic+'"/></svg></span>'
     +'<span class="ld-mn">'+esc(m.nm)+'</span>'
-    +'<span class="ld-md">'+esc(m.d)+'</span>'+progressHostEvidence(L,m)+'</div>';});
+    +'<span class="ld-md">'+esc(m.d)+'</span><span class="ld-md">'+esc(progressHostEarnedDate(m))+'</span>'+progressHostEvidence(L,m)+'</div>';});
   h+='</div>';}
  if(L.next)
   /* what it takes, never what it means once held: the d line is past tense
