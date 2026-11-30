@@ -1094,3 +1094,6 @@ Expanded generated products committed f738aa68; temporary transport removed 0ba1
 
 ### 2026-11-30 — Achievement browser acceptance (PR #256)
 Full checkout fixtures green: 1,150 direct assertions and 95,200 synthetic checks. Added real Chromium receipt/correction/reload checks to existing relvoice gate and isolated branch workflow, with existing sight harness. No source/ontology changes or gate bypass. Browser result and full repository regression pending; report-only copy failure `md is not defined` not yet attributed.
+
+### 2026-11-30 — Achievement Accountability regression fix
+Confirmed branch-caused `md is not defined` (copy and source-alpha-flow failures) in acctCubeRead. Restored existing return-map contract from durable visible receipt dates; six host regression checks added. Rebuild generated application products and re-run regression; no gate bypass.

@@ -178,8 +178,15 @@ var ACCT_COLS=7;
    a miss. */
 function acctCubeRead(st){
  var today=st.today, t0=today-ACCT_LOOP+1, out=[];
- var pin={};
- (st.L.earned||[]).forEach(function(m){var d=m.receipt&&m.receipt.at?pracDay(m.receipt.at):null; if(d!=null&&d>=t0&&d<=today)(pin[d]=pin[d]||[]).push(m);});
+ /* Keep the existing date-map return contract, now sourced only from
+    the visible, durable earned receipts rather than live mark predicates. */
+ var md=Object.create(null), pin=Object.create(null);
+ (st.L.earned||[]).forEach(function(m){
+  var d=m.receipt&&m.receipt.at?pracDay(m.receipt.at):null;
+  if(!Number.isInteger(d))return;
+  md[m.k]=d;
+  if(d>=t0&&d<=today)(pin[d]=pin[d]||[]).push(m);
+ });
  for(var d=t0;d<=today;d++){
   var X={d:d, done:[], miss:[], plan:[], marks:pin[d]||[]}, seen={};
   ritDaySegs(d,st.plans,today).forEach(function(s){

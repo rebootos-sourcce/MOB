@@ -85,6 +85,19 @@ function run(e,ui,release,assert){
  yes(!e.pgFetterEvents(q,now).length,'future Fetter confirmation excluded');
  q.relhit={v:1,log:[{seq:1,ev:'execute_123',kind:'execute',at:earlier,sid:'session_123',pats:[{id:'sab:wrong',nm:'Negotiator'}]},{seq:2,ev:'decision_123',kind:'decide',at:stamp,sid:'session_123',pat:'sab:wrong',cmd:'hit',mode:'control',raw:'hit',conf:null,from:'shown',to:'confirmed'}]};
  yes(!e.pgHitEvents(q,now).length,'mismatched name/id cannot award');
+ /* Calendar projection uses its real source function; preserve the old
+    return shape while reading receipt dates, including corrected evidence. */
+ const acct=fs.readFileSync(path.join(root,'atuned_src/ui/accountability.js'),'utf8');
+ const body=acct.slice(acct.indexOf('function acctCubeRead('),acct.indexOf('function acctCubeHtml('));
+ const cube=Function('pracDay','ritDaySegs','ritWc','ACCT_LOOP',body+';return acctCubeRead;')(e.pracDay,()=>[],d=>((d+4)%7+7)%7,30);
+ const today=e.pracDay(stamp), dated={k:'entity:fetter:1',receipt:{at:stamp}},old={k:'old',receipt:{at:new Date(now-40*86400000).toISOString()}}, undated={k:'undated',receipt:{at:null}}, future={k:'future',receipt:{at:new Date(now+2*86400000).toISOString()}};
+ const cal=cube({today,plans:[],L:{earned:[dated,old,undated,future]}});
+ yes(cal.days.length===30&&cal.days[29].d===today,'accountability calendar reads thirty days without stale variable');
+ yes(cal.md[dated.k]===today&&cal.md[old.k]===today-40,'receipt dates populate compatibility date map');
+ yes(cal.days.flatMap(x=>x.marks).map(x=>x.k).join(',')===dated.k,'only current-window dated visible receipts pinned');
+ yes(!Object.prototype.hasOwnProperty.call(cal.md,undated.k),'undated receipt does not invent a day');
+ yes(cal.ahead.every(x=>!x.marks.length),'future sockets cannot show earned marks');
+ yes(cube({today,plans:[],L:{earned:[]}}).days.every(x=>!x.marks.length),'care or locked empty projection remains empty');
  return n;
 }
 module.exports=run;
