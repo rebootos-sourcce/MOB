@@ -113,7 +113,7 @@ const RELHIT_VOICE_RAW_MAX=60;
 var RH_RAW=/^[a-z0-9]+(?: [a-z0-9]+)*$/;
 const RELHIT_KINDS=['execute','decide'];
 /* the families a pattern can come from, the three relHits presents */
-const RELHIT_FAM=['sab','cx','hy'];
+const RELHIT_FAM=['sab','cx','hy','sup'];
 /* a busy person runs a release a day and judges a handful of patterns on
    each; this is years of that, and full is refused by name and never
    truncated, which is the journey log's rule */
@@ -122,7 +122,7 @@ const RELHIT_PATS_MAX=128;
 
 var RH_EV=/^[A-Za-z0-9_\-]{8,80}$/;
 var RH_SID=/^[A-Za-z0-9_\-]{8,80}$/;
-var RH_PAT=/^(sab|cx|hy):[a-z0-9_]{1,64}$/;
+var RH_PAT=/^(sab|cx|hy|sup):[a-z0-9_]{1,64}$/;
 /* a pattern's name as the engine's own tables spell it: "Control Freak",
    "Micromanager + Hyper-Achiever". Closed to those characters so no free text
    can ride in under it. */

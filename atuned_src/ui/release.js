@@ -1165,9 +1165,10 @@ function relSecond(){
    row so the press can name the pattern by the same id the log uses.
    ============================================================ */
 function relHits(r){
- var ids={}, H={sab:[],cx:[],hy:[]};
+ var ids={}, H={sab:[],cx:[],hy:[],sup:[]};
  (RUN.queue||[]).forEach(function(n){ids[n.i]=1;});
- [['sab','sabs'],['cx','cxs'],['hy','hys']].forEach(function(t){
+ [['sab','sabs'],['cx','cxs'],['hy','hys'],['sup','sups']].forEach(function(t){
+  if(!progressHostCanSee(t[0]))return;
   var seen={};
   ((r&&r[t[1]])||[]).forEach(function(o){
    if(!o||o.over||seen[o.nm])return;
@@ -1202,10 +1203,10 @@ function relHitSay(){
   +c.patterns+(c.patterns===1?' pattern.':' patterns.');}
 function relHitRows(H){
  if(!H)return '';
- var NM={sab:'Saboteurs',cx:'Complexes',hy:'Hyper complexes'};
- var ks=['sab','cx','hy'].filter(function(k){return H[k].length;});
+ var NM={sab:'Saboteurs',cx:'Complexes',hy:'Hyper complexes',sup:'Super complexes'};
+ var ks=['sab','cx','hy','sup'].filter(function(k){return H[k]&&H[k].length&&progressHostCanSee(k);});
  if(!ks.length)return '<div class="pm-eye">In this run</div>'
-  +'<div class="rel-sub">No saboteur, complex or hyper complex was running through these addresses.</div>';
+  +'<div class="rel-sub">No visible pattern of these kinds was running through these addresses.</div>';
  var ses=relHitLive(), st={};
  if(ses)ses.items.forEach(function(x){st[x.id]=x.state;});
  return '<div class="pm-eye">In this run</div>'
@@ -1750,7 +1751,7 @@ function relCoolDown(){
     be judged against a release the record does not hold. */
  RUN.hitx=null;
  if(CURP&&RUN.id&&RUN.queue.length&&typeof relHitExecute==='function'){
-  var _pats=[]; ['sab','cx','hy'].forEach(function(k){
+  var _pats=[]; ['sab','cx','hy','sup'].forEach(function(k){
    ((RUN.hits&&RUN.hits[k])||[]).forEach(function(x){_pats.push({fam:k,nm:x.nm});});});
   RUN.hitx=relHitExecute(CURP,RUN.id,_pats);
   if(!RUN.hitx.ok&&typeof status==='function')

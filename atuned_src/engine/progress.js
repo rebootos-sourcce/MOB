@@ -4,7 +4,7 @@ var PG_SCHEMA_V=1, PG_RULE=1, PG_CAP={credits:100000,marks:10000,seen:50};
 /* Membership is the live registry, not a zero-based range. */
 function pgAddress(id){return Number.isInteger(id)&&NODES.some(function(n){return n.i===id;});}
 var PG_RATES=[null,{'ritual.day':5,'story.day':2,'address.first':5}];
-var PG_EVENTS=['ritual.day','story.day','address.first','seat.first','reading','turn.closed','story.recorded','fetter.activation.confirmed'];
+var PG_EVENTS=['ritual.day','story.day','address.first','seat.first','reading','turn.closed','story.recorded','fetter.activation.confirmed','entity.hit.confirmed'];
 var PG_INTROS=['i.saboteur','i.complex','i.hyper','i.graph'];
 var PG_QUARTERS=[
  {k:'discover',seat:'3rd Eye'}, {k:'play',seat:'Sacral'},
@@ -41,27 +41,35 @@ function pgEntityCatalogue(){
   qualifier:'fetter.activation.confirmed',v:1,ic:'M12 3a9 9 0 100 18 9 9 0 100-18 M12 7v10 M7 12h10',
   d:'You confirmed this address in your own record.',to:null,q:'discover',retired:false});});
  if(typeof SABDEF!=='undefined')Object.keys(SABDEF).forEach(function(k){var s=SABDEF[k];
-  rows.push({k:'entity:saboteur:'+s.c,code:s.c,nm:k,family:'saboteur',status:'staged_lifecycle',qualifier:'entity.work.completed',v:1,tier:'sab'});});
+  rows.push({k:'entity:saboteur:'+s.c,code:s.c,nm:k,family:'saboteur',status:'eligible_confirmed_hit',qualifier:'entity.hit.confirmed',v:1,tier:'sab'});});
  if(typeof CODE_STRUCT!=='undefined')CODE_STRUCT.forEach(function(s){
   var family=s[2]==='complex'?'complex':'hypercomplex';
   rows.push({k:'entity:'+family+':'+s[0],code:s[0],nm:s[1],family:family,provenance:s[4],
    status:s[4]==='R'?'staged_lifecycle':'staged_review',qualifier:'entity.work.completed',v:1,tier:family==='complex'?'cx':'hy'});});
  if(typeof CODE_FAMILY!=='undefined')CODE_FAMILY.forEach(function(s){
   rows.push({k:'entity:hypercomplex:'+s[0],code:s[0],nm:s[1],family:'hypercomplex',
-   status:'staged_lifecycle',qualifier:'entity.work.completed',v:1,tier:'hy'});});
+   status:'eligible_confirmed_hit',qualifier:'entity.hit.confirmed',v:1,tier:'hy'});});
  return rows;
 }
 function pgEntityCandidate(code){
  if(typeof codeKind!=='function'||typeof codeName!=='function')return null;
- var kind=codeKind(code), family=kind==='pair'?'complex':kind==='family-pair'?'supercomplex':kind==='cluster'||kind==='overshot'?'saboteur':kind==='pole'?'hypercomplex':null;
+ var kind=codeKind(code), family=kind==='pair'?'complex':kind==='family-pair'?'supercomplex':kind==='cluster'?'saboteur':null;
  if(!family)return null;
  return {k:'entity:'+family+':'+code,code:code,nm:codeName(code),family:family,
-  status:'staged_review',qualifier:'entity.work.completed',v:1,tier:family==='complex'?'cx':family==='supercomplex'?'sup':family==='saboteur'?'sab':'hy'};
+  status:'eligible_confirmed_hit',provenance:'runtime_derived',qualifier:'entity.hit.confirmed',v:1,tier:family==='complex'?'cx':family==='supercomplex'?'sup':'sab'};
 }
 function pgMarkDef(k){
  var base=PG_MARKS.filter(function(m){return m.k===k;})[0];if(base)return base;
- if(typeof k!=='string'||!/^entity:fetter:[1-9][0-9]*$/.test(k))return null;
- return pgEntityCatalogue().filter(function(m){return m.k===k&&m.status==='eligible_confirmed_action';})[0]||null;
+ if(typeof k!=='string'||k.indexOf('entity:')!==0||k.length>160)return null;
+ var d=pgEntityCatalogue().filter(function(m){return m.k===k&&m.status.indexOf('eligible_')===0;})[0];
+ if(!d){var parts=k.split(':');if(parts.length!==3)return null;d=pgEntityCandidate(parts[2]);if(!d||d.k!==k)return null;}
+ if(d.family==='fetter')return d;
+ var seat=null;
+ if(d.family==='hypercomplex'&&typeof HCX_LIB!=='undefined'){var h=HCX_LIB.filter(function(x){return x.nm===d.nm;})[0];seat=h&&h.b;}
+ if(d.family==='saboteur'&&typeof SAB_LIB!=='undefined'){var s=SAB_LIB.filter(function(x){return String(x.nm).toLowerCase()===String(d.nm).toLowerCase();})[0];seat=s&&s.b;}
+ var name=typeof codeName==='function'?codeName(d.code):null;
+ return Object.assign({},d,{nm:name||d.nm,b:seat||null,ic:'M12 3a9 9 0 100 18 9 9 0 100-18 M8 12l3 3 5-6',
+  d:'You marked a release as a hit for this pattern.',q:'embody',to:null,retired:false});
 }
 function pgFetterEvents(p,now){
  var out=[];
@@ -78,6 +86,34 @@ function pgFetterEvents(p,now){
   });
  });
  return pgUniqueSorted(out);
+}
+
+
+/* The existing release-hit ledger is the authority. A reach, execution,
+   held or rejected item is not a confirmed act. Replay the validated log
+   and keep only the latest confirmed decision per session and pattern. */
+function pgHitEvents(p,now){
+ if(!p||!p.relhit||typeof relHitValidate!=='function'||typeof codeOfEntry!=='function')return [];
+ var errs=[], bag=relHitValidate(errs,p.relhit,'relhit',{stored:true});
+ if(errs.length)return [];
+ var sessions=Object.create(null), confirmed=Object.create(null);
+ bag.log.forEach(function(x){
+  if(pgMs(x.at)===null||!pgSoon(x.at,now))return;
+  if(x.kind==='execute'){sessions[x.sid]=x.pats;return;}
+  var items=sessions[x.sid], item=items&&items.filter(function(a){return a.id===x.pat;})[0];
+  if(!item)return;
+  var key=x.sid+'|'+x.pat;
+  if(x.to!=='confirmed'||x.cmd!=='hit'){delete confirmed[key];return;}
+  var fam=x.pat.split(':')[0], kind={sab:'saboteur',cx:'complex',hy:'hypercomplex',sup:'supercomplex'}[fam];
+  if(!kind)return;
+  var identity=codeOfEntry({kind:fam,nm:item.nm});
+  if(!identity||!identity.ok)return;
+  var mark='entity:'+kind+':'+identity.code;
+  if(!pgMarkDef(mark))return;
+  confirmed[key]={id:'relhit:'+x.ev,type:'entity.hit.confirmed',at:x.at,day:pracDay(x.at),
+   src:'relhit',ref:mark,provenance:'user_confirmed'};
+ });
+ return pgUniqueSorted(Object.keys(confirmed).map(function(k){return confirmed[k];}));
 }
 
 function progressBlank(){return {v:PG_SCHEMA_V,credits:[],marks:[],seen:[]};}
@@ -132,7 +168,7 @@ function progressEvents(p,now){
  turnRead(p,now).turns.forEach(function(ms,i){var at=new Date(ms).toISOString();
   out.push({id:'tn:'+(i+1),type:'turn.closed',at:at,
    day:pracDay(at),src:'turn',ref:String(i+1)});});
- return pgUniqueSorted(out.concat(pgFetterEvents(p,now)));
+ return pgUniqueSorted(out.concat(pgFetterEvents(p,now),pgHitEvents(p,now)));
 }
 function pgContext(p,now){
  var ev=progressEvents(p,now), seats={}, addrs={}, stories={}, done={};
@@ -185,8 +221,9 @@ function pgProof(m,c){
 function markTest(p,now){var c=pgContext(p,now),out=[];
  PG_MARKS.forEach(function(m){if(!m.retired&&pgMarkTrue(m,c)){
   var proof=pgProof(m,c);out.push({k:m.k,ev:proof.ev,at:proof.at});}});
- var first=Object.create(null);c.events.forEach(function(e){if(e.type!=='fetter.activation.confirmed'||first[e.ref])return;
-  first[e.ref]=true;var k='entity:fetter:'+e.ref;if(pgMarkDef(k))out.push({k:k,ev:[e.id],at:e.at});});
+ var first=Object.create(null);c.events.forEach(function(e){
+  var k=e.type==='fetter.activation.confirmed'?'entity:fetter:'+e.ref:e.type==='entity.hit.confirmed'?e.ref:null;
+  if(!k||first[k])return;first[k]=true;if(pgMarkDef(k))out.push({k:k,ev:[e.id],at:e.at});});
  return out;}
 function pointsRead(p){var cr=((p&&p.progress&&p.progress.credits)||[]),by={};
  var n=0;cr.forEach(function(x){n+=x.n;var t=pgType(x.id);by[t]=(by[t]||0)+x.n;});
@@ -330,4 +367,4 @@ if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
  progressApply:progressApply,progressValidate:progressValidate,
  progressRead:progressRead,progressWhy:progressWhy,progressIntroReady:progressIntroReady,
  progressShowIntro:progressShowIntro,progressExample:progressExample,
- pgEntityCatalogue:pgEntityCatalogue,pgEntityCandidate:pgEntityCandidate,pgFetterEvents:pgFetterEvents});
+ pgEntityCatalogue:pgEntityCatalogue,pgEntityCandidate:pgEntityCandidate,pgFetterEvents:pgFetterEvents,pgHitEvents:pgHitEvents});
