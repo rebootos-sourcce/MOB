@@ -2,7 +2,7 @@
 /* Browser acceptance and synthetic fixtures use this exact measurement.
    The optional environment is only supplied by the synthetic fixture. */
 function pulseProbe(env){
- const w=env||{BM,REDUCED,requestAnimationFrame,performance};
+ const w=env||{BM,REDUCED,requestAnimationFrame:f=>window.requestAnimationFrame(f),performance};
  return new Promise(res=>{const s=w.BM.sabs.find(x=>x.pulses.length);if(!s||w.REDUCED)return res(null);
   const u=s.pulses[0],t0=w.BM.t,w0=w.performance.now(),speed=0.07+0.15*Math.sqrt(s.T/10);
   let q=u.q,t=t0,err=0,travel=0,n=0,bad=0,turns=0,dir=s.dir;
