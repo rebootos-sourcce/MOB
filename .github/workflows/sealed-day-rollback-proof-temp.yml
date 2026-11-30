@@ -1,0 +1,34 @@
+name: rollback reader historical-engine verification
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  historical-reader:
+    if: github.head_ref == 'integration/sealed-day-rollback-guard-20261129'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: compatible engine and negative control
+        run: node tools/rollback-reader.js engine.js --self-test
+      - name: actual historical algorithm-5 reader must refuse
+        run: |
+          git show aff4f8ee1b9ba2b81597253980988609a5efa605:engine.js > "$RUNNER_TEMP/old-reader-engine.js"
+          if node tools/rollback-reader.js "$RUNNER_TEMP/old-reader-engine.js" > "$RUNNER_TEMP/old-reader.log" 2>&1; then
+            cat "$RUNNER_TEMP/old-reader.log"
+            echo "FAIL historical incompatible reader was accepted"
+            exit 1
+          fi
+          cat "$RUNNER_TEMP/old-reader.log"
+          grep -F 'target must preserve both known sealed stamps and associated events' "$RUNNER_TEMP/old-reader.log"
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: install pinned workflow parser
+        run: python3 -m pip install --disable-pip-version-check --no-input pyyaml==6.0.2
+      - name: verify mandatory workflow paths and mutation controls
+        run: python3 tools/workflow-lint.py && python3 tools/workflow-lint.py --self-test

@@ -165,7 +165,7 @@ async function pressPage(b,pg,o){o=o||{};
    which, and each block below runs on its own, so one that throws costs one
    named failure and the rest still run. */
 async function waitFor(p,fn,ms,what){
- try{await p.waitForFunction(fn,null,{timeout:ms});}
+ try{return await p.waitForFunction(fn,null,{timeout:ms});}
  catch(e){throw new Error('waiting for '+what+': '+String(e&&e.message||e).split('\n')[0]);}}
 const booted=p=>waitFor(p,()=>document.documentElement.getAttribute('data-boot')==='ok',30000,'the start up to say it finished');
 async function block(name,fn){try{await fn();}
@@ -175,10 +175,15 @@ async function block(name,fn){try{await fn();}
    has not arrived yet. The first cut of this read "no sheet" as gone, and
    on every held arrival it resolved before the body had been parsed and
    failed the fixed build three times over, which is how it was found. */
-const FADE_OR_GONE='(('+FADE+')()!==null||(document.documentElement.getAttribute("data-boot")==="ok"&&!document.getElementById("boot")))';
+/* Return the actual clock receipt from the successful wait frame. A second
+   getAnimations() round trip can sample a transient pending animation instead
+   of the one that satisfied the wait; never replace it with a guessed time.
+   All following preconditions and physical press/event assertions still run. */
+const FADE_OR_GONE='(()=>{const fade=('+FADE+')();if(fade!==null)return {fade};if(document.documentElement.getAttribute("data-boot")==="ok"&&!document.getElementById("boot"))return {fade:null};return false;})()';
 async function arm(p,sel){
- await waitFor(p,FADE_OR_GONE,30000,'the sheet to have its overture on the clock, or to have gone');
- const fade=await p.evaluate(FADE);
+ const ready=await waitFor(p,FADE_OR_GONE,30000,'the sheet to have its overture on the clock, or to have gone');
+ let fade;
+ try{({fade}=await ready.jsonValue());}finally{await ready.dispose();}
  return p.evaluate(([fade,sel])=>{
   window.__press=null; addEventListener('pointerdown',e=>{if(window.__press==null)window.__press=e.timeStamp;},true);
   /* TAB is the navigation a person reaches for: the first tab in the bar
