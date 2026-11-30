@@ -817,8 +817,21 @@ console.log('\n=== the Body\'s overlays, the Field\'s bar on the map ===');
    rowShown:!!row.offsetParent&&getComputedStyle(row).display!=='none', band:BM.inT,
    sub:getComputedStyle(document.getElementById('subbar')).display};
   document.querySelector('#bmov [data-bmov="pain"]').click(); await w();
-  o.pain=[!!row.offsetParent,!!row.querySelector('#bmvar'),!!row.querySelector('#bmbrush'),!!row.querySelector('[data-bmclear]')];
+  o.pain=[!!row.offsetParent,!!row.querySelector('#bmbrush')];
   o.bandPain=BM.inT; o.headPain=bmW2S(50,0,0)[1];
+  /* 30 November, his words: "I just need one style. Then get rid of that
+     menu on the upper right." The menu is gone and Fade is the style; Clear
+     stands only while there is paint, and takes it all with it */
+  o.menu=!!document.getElementById('bmvar')||!!row.querySelector('select'); o.variant=BM.variant;
+  o.capsule=getComputedStyle(row).backgroundColor;
+  const saved=[BM.paint[0].slice(),BM.paint[1].slice()];
+  BM.paint[0].fill(0);BM.paint[1].fill(0);bmBars();
+  o.clearBare=!!row.querySelector('[data-bmclear]');
+  BM.drag={painted:{},first:true}; bmPaintAt({cell:{v:0,i:10*BMCOLS+9}}); BM.drag=null;
+  const cl=row.querySelector('[data-bmclear]'); o.clearPainted=!!cl;
+  if(cl)cl.click();
+  o.clearAfter=[BM.paint[0].some(Boolean)||BM.paint[1].some(Boolean),!!row.querySelector('[data-bmclear]')];
+  BM.paint[0].set(saved[0]);BM.paint[1].set(saved[1]);bmRebuild(0);bmRebuild(1);bmMarkVals();bmBars();
   document.querySelector('#bmov [data-bmov="pain"]').click(); await w();
   o.bandBack=BM.inT; o.rowBack=!!row.offsetParent;
   const zb=mk.querySelector('[data-bmwhole]'); o.wholeRest=!!zb&&zb.hidden;
@@ -906,8 +919,14 @@ console.log('\n=== the Body\'s overlays, the Field\'s bar on the map ===');
  ok(!lm.ovInWell&&!lm.rowShown&&lm.band===0&&lm.sub==='none','out of Pain the corner shows nothing and takes no band over the figures, '
   +JSON.stringify({rowShown:lm.rowShown,band:lm.band,sub:lm.sub}));
  ok(lm.pain.every(Boolean)&&lm.bandPain>0&&lm.headPain>=lm.bandPain&&lm.bandBack===0&&!lm.rowBack,
-  'in Pain, Heat, Brush and Clear paint stand in the corner with no fold over them, the figures fitted under them, and leave with Pain, '
+  'in Pain, the Brush pill stands in the corner with no fold over them, the figures fitted under them, and leave with Pain, '
   +JSON.stringify({pain:lm.pain,band:lm.bandPain,head:Math.round(lm.headPain),back:lm.bandBack}));
+ ok(!lm.menu&&lm.variant==='A'&&/rgba\(0, 0, 0, 0\)|transparent/.test(lm.capsule),
+  'the Heat menu and its glass bar are gone and the heat is Fade, the one style, '
+  +JSON.stringify({menu:lm.menu,variant:lm.variant,capsule:lm.capsule}));
+ ok(!lm.clearBare&&lm.clearPainted&&!lm.clearAfter[0]&&!lm.clearAfter[1],
+  'Clear stands only while there is paint, and pressed it takes all of it and goes, '
+  +JSON.stringify({bare:lm.clearBare,painted:lm.clearPainted,after:lm.clearAfter}));
  ok(lm.wholeRest&&lm.whole&&lm.wholeAfter,'Whole body stays in the corner, shown while a region is opened and gone once pressed, '
   +JSON.stringify({rest:lm.wholeRest,zoomed:lm.whole,after:lm.wholeAfter}));
  ok(!lm.inWell&&lm.inRail&&lm.fill<2,'no strip under the figure: the parts are in the left rail and the well takes the stage to its foot, '
@@ -8042,9 +8061,14 @@ console.log('\n=== the Field drawn three ways, and the switch between them (BP8)
    healthyEnd:end(rbStepD([1,1,1,1,1,1,1])), tomEnd:end(fl.querySelector('.rb-step path').getAttribute('d')), tomFlow:flSpeed()*100,
    dials:dock.contains(document.getElementById('polbar'))&&dock.contains(document.getElementById('bal'))&&!document.getElementById('axpick'),
    oldSection:!!document.querySelector('.lsec[data-sec=lean]'),
+   /* the fold sits inside Root Energetics since 30 November, so it has a box
+      only once that is open; Psychospiritual itself stays shut */
+   reOpen:(()=>{const e=document.querySelector('.lsec[data-sec=energetics]');if(!e.classList.contains('open'))e.querySelector('.lsec-hd').click();return e.classList.contains('open');})(),
    soulOpen:document.querySelector('.lsec[data-sec=soul]').classList.contains('open'),
    fold:[...document.querySelectorAll('#awsum .aw-r')].map(b=>{const r=b.getBoundingClientRect();return [b.getAttribute('data-aw'),Math.round(r.height),Math.round(r.width)];}),
    foldCircles:document.querySelectorAll('#awsum .aw-c').length,
+   /* and shut again, so the arrival checks below still find it as it opens */
+   reShut:(()=>{const e=document.querySelector('.lsec[data-sec=energetics]');if(e.classList.contains('open'))e.querySelector('.lsec-hd').click();return !e.classList.contains('open');})(),
    shadowCircle:(document.querySelector('#fbar [data-fb=shadow]')||{getAttribute:()=>''}).getAttribute('aria-label'),
    overlay:!!document.getElementById('rlink'),
    rail2:document.body.classList.contains('rail2')};});
@@ -8102,13 +8126,25 @@ console.log('\n=== the Field drawn three ways, and the switch between them (BP8)
    heads:[...document.querySelectorAll('#spirit .sp-hd')].map(h=>h.textContent).join(','),
    states:[...document.querySelectorAll('.lsec-hd')].some(h=>h.textContent.trim()==='States'),
    nums,match:nums.every(x=>String(N[x[0]])===x[1]),
-   blocks:[...document.querySelectorAll('#lpanel .rblk')].map(h=>h.textContent).join(',')};});
+   blocks:[...document.querySelectorAll('#lpanel .rblk')].filter(h=>getComputedStyle(h).display!=='none').map(h=>h.textContent).join(','),
+   nested:sec&&sec.contains(document.querySelector('.lsec[data-sec=soul]'))&&sec.contains(document.getElementById('roots'))
+    &&sec.contains(document.getElementById('ar1'))&&sec.contains(document.getElementById('awsum')),
+   inner:((document.querySelector('.lsec[data-sec=soul]>.lsec-hd')||{}).textContent||'').trim(),
+   gone:['mx','mxk','mxcap','amprows','gaterows'].filter(i=>document.getElementById(i))
+    .concat(['matrix','superego','gates'].filter(k=>document.querySelector('.lsec[data-sec='+k+']')))};});
  /* capitalised on FV, his words: "I want energetics capitalized" */
  ok(re.name==='Root Energetics'&&re.closed&&re.above&&re.holds,'Root Energetics sits above the readings, holds the birth data, and opens closed, '
   +JSON.stringify({name:re.name,closed:re.closed,above:re.above}));
  ok(/Western,Eastern,Number,Design/.test(re.heads)&&!re.states,'it is States moved, not beside it: '+re.heads);
  ok(re.nums.length>=4&&re.match,'and it carries the name\'s numerology, the same figures numerologyOf gives, '+JSON.stringify(re.nums));
- ok(re.blocks==='Energy,Psyche','the rail\'s first block is called Energy now, got '+re.blocks);
+ /* CHANGED 30 NOVEMBER, his words: "get rid of everything underneath [Psyche]
+    ... And then energy, merge with root energetics. And it will be nested
+    under that tab." This held that the blocks read Energy,Psyche. It holds
+    that the Field shows neither heading, that Awareness sits inside Root
+    Energetics as Psychospiritual with its ids, and that Matrix, Superego and
+    Action and their hosts are gone. */
+ ok(re.blocks===''&&re.nested&&re.inner==='Psychospiritual'&&!re.gone.length,
+  'Energy is nested in Root Energetics as Psychospiritual, and nothing of Psyche is on the Field, '+JSON.stringify({blocks:re.blocks,nested:re.nested,inner:re.inner,gone:re.gone}));
 
  /* FV, MOVED TO THE LEFT RAIL 3 October. ROOT ENERGETICS READ ACROSS, at the
     very top of the left rail now and closed; the section set apart, the
@@ -8143,7 +8179,7 @@ console.log('\n=== the Field drawn three ways, and the switch between them (BP8)
     return !e.classList.contains('re')&&getComputedStyle(e).backgroundColor==='rgba(0, 0, 0, 0)'
      &&getComputedStyle(o).display==='none';})(),
    bare:[...document.querySelectorAll('.lsec-hd')].filter(h=>!h.querySelector('svg')).map(h=>h.textContent.trim()),
-   mx:/Architect|Engine|Weaver|Witness/.test(document.getElementById('mxk').textContent),
+   mx:/Architect|Engine|Weaver|Witness/.test((document.getElementById('mxk')||{}).textContent||''),
    /* RUNNING NOW LEFT THE RAIL, 18 November ("Running now, grandiosity, that's all
       repeat, get rid of that"), and the stack under the Insight reading is the
       one list of what is running. This held that every Running chip was a badge
@@ -8195,6 +8231,15 @@ console.log('\n=== the Field drawn three ways, and the switch between them (BP8)
  /* THE ARCHETYPE GRIDS LOSE A ROW, EZ: "shrink them the icon size down so we
     can collapse the row size down one." Twelve in each, six by two, and every
     target still clears the tap floor. */
+ /* the grids sit inside Root Energetics since 30 November, which opens
+    closed, so it is opened first, as a person reaches them; a shut section
+    measures every target at nought */
+ await fp.evaluate(()=>['energetics','soul'].forEach(k=>{const s=document.querySelector('#lpanel .lsec[data-sec='+k+']');
+  if(s&&!s.classList.contains('open'))s.querySelector(':scope>.lsec-hd').click();}));
+ /* and let the rail's own entrance finish: opening a section staggers its
+    circles in (ui/railmotion.js), and a circle measured mid entrance read
+    under 44 on one run and whole on the next */
+ await fp.waitForTimeout(900);
  const ag=await fp.evaluate(()=>['ar1','ar2'].map(id=>{const bs=[...document.getElementById(id).querySelectorAll('.ib')].map(b=>b.getBoundingClientRect());
   return {n:bs.length,rows:new Set(bs.map(r=>Math.round(r.top))).size,small:bs.filter(r=>r.width<44||r.height<44).length};}));
  ok(ag.every(g=>g.n===12&&g.rows===2&&g.small===0),'both archetype grids read twelve in two rows, none under 44, '+JSON.stringify(ag));

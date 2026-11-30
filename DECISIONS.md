@@ -5151,3 +5151,13 @@ What that means, as built on 29 November:
 - The engine's tables stay what a reading is made from. Nothing computes from a canon record, and the gate scrambles every record and finds the reading unchanged. Where the two disagree, D1 to D16 in CANON-MERGE-PLAN.md still say whose call it is.
 - A record is reached from the graph by one typed edge, `associated_with`, from the address, fetter, saboteur, complex, named super complex, mask, archetype or domain it describes (`traceCanonJoin`, `engine/canonrec.js`). The Character page's graph and the record graph Source AI reads are joined; the Source AI catalogue (`srcVoiceCanon`) lists every record by name. No profile, stored layer or day can carry one.
 - One string is withheld, never reworded: canon.json's contraindication "Structural diagnoses stay with whoever manages them." fails the claims gate's medical rule, and engine.js ships inside the quiz page. It stays whole in the vendored file and the record names the rule that held it.
+
+## Psyche off the Field's rail, Energy nested in Root Energetics. Ruled 30 November.
+
+His words, on a screenshot of the Field's left rail: "The left-hand rail on the field where it says Psyche, I asked you to get rid of everything underneath that. Get rid of that, please. And then energy, merge with root energetics. And it will be nested under that tab. So a person will see their celestial and psychospiritual nested in there for now."
+
+- Overrides, named once: the 26 September Spirit and Psyche blocks (CH), EZ's Energy heading, and the 18 November panel of Matrix, Superego and Action.
+- Gone from the rail: the Energy and Psyche headings, Matrix, Superego and Action, with their hosts. Superego's defences stay in the Insight stack and Action's gates in the Journal's rail.
+- Root Energetics holds Celestial (the birth data) and then Psychospiritual, the Awareness section moved whole with its ids and its key. "For now": a working grouping, nothing in it rewritten.
+- Kept, the team's pick: What is running and its Psyche heading on the Summary only. It is the left panel his 20 November words sent the masks to, it was never on the Field, and cutting it would have undone that ruling on another page.
+- Held by `tests/psychepanel.js`, rewritten to this ruling.

@@ -1,6 +1,14 @@
 
 /* ---- THE MATRIX. 19 domains across, 9 child fetters down. Cells drill. ---- */
-const MXC=[];
+/* ITS HOST LEFT THE FIELD'S RAIL, 30 November, with everything under Psyche
+   (shell/body.html). This runs at load, unguarded, and $('mx').appendChild on
+   a missing host throws; in one joined script that stops every module after
+   this one in MANIFEST. So the grid is built only where a host exists, MXC
+   stays empty, and syncMx and mxKey, still called from the paint loop and the
+   lighting pass, walk nothing. Kept and not deleted, as stDashMasks was, so a
+   host put back is the whole of bringing it back. */
+const MXC=[], MXH=$('mx');
+if(MXH){
 for(let rw=0;rw<9;rw++)for(let c=0;c<19;c++){
  const b=document.createElement('button');b.type='button';
  b.title=DOMAINS[c].nm+' meets '+CHILD[rw].nm.toLowerCase();
@@ -15,8 +23,8 @@ for(let rw=0;rw<9;rw++)for(let c=0;c<19;c++){
    +seg.length+' address'+(seg.length===1?'':'es')+', SQ <b>'+fmtPct('weight',held)+'</b>'
    +((AFFIN[DOMAINS[c].r]||[]).indexOf(CHILD[rw].nm)>=0
      ?'<br><b>1.3× affinity pair</b> for '+DOMAINS[c].r:'');});
- $('mx').appendChild(b);MXC.push(b);}
-$('mx').addEventListener('mouseleave',mxKey);
+ MXH.appendChild(b);MXC.push(b);}
+MXH.addEventListener('mouseleave',mxKey);}
 /* THE ROOT NAMES CAME OFF THE MATRIX. FV in TASKS.md, his words: "All the
    tools, the spiritual, psycho spiritual, and psycho physiological, on the
    matrix, get rid of the architect engine weaver witness." The tools are this
@@ -32,7 +40,8 @@ $('mx').addEventListener('mouseleave',mxKey);
 /* HS sweep: the key keeps what the eye cannot work out alone, brightness and
    the gold ring. "Columns are domains, rows are child emotions" repeated the
    label over the grid, and "Press any cell" told a person how to use it. */
-function mxKey(){$('mxk').innerHTML='The brighter a cell, the more charge it holds. '
+function mxKey(){var k=$('mxk'); if(!k)return;
+ k.innerHTML='The brighter a cell, the more charge it holds. '
  +'A gold ring marks a pair that weighs more together.';
  /* THE CAPTION'S TERM CARRIES ITS MEANING, 18 November. "9 child emotions" is
     the one place on the Psyche panel that still says the term now that the

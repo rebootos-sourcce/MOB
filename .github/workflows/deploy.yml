@@ -459,9 +459,10 @@ jobs:
           # it a stacking context and the open menu painted under the
           # Dashboard. New, so report only first.
           - { gate: lightmenu, timeout: 20, command: node tests/lightmenu.js }
-          # 18 November: the Field's Psyche panel is Matrix, Superego and Action
-          # and nothing else (tests/psychepanel.js, DECISIONS.md "The Psyche panel
-          # holds Matrix, Superego and Action"). New, so report only first.
+          # 30 November: the Field's Psyche panel is gone and Energy is nested in
+          # Root Energetics as Psychospiritual (tests/psychepanel.js, rewritten
+          # to that ruling; DECISIONS.md, 30 November). Until then it held the
+          # 18 November panel of Matrix, Superego and Action.
           - { gate: psychepanel, timeout: 20, command: node tests/psychepanel.js }
           # 18 November: Talk with nothing said (tests/talksilence.js). The
           # circle stays at rest, no Source AI word, no open-mic bar, no
