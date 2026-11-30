@@ -1,0 +1,50 @@
+/* Actual engine integration gate: run after BUILD-engine.sh. */
+'use strict';
+const assert=require('assert'), e=require('../engine.js');
+let n=0;function yes(v,m){assert(v,m);n++}
+const now=new Date().toISOString();
+const marks=p=>p.progress.marks.map(x=>x.k);
+const settle=p=>{const add=e.progressSettle(p,now), r=e.progressApply(p,add);yes(r.ok,JSON.stringify(r.errs));p.progress=r.progress;return add};
+const cat=e.pgEntityCatalogue();
+yes(cat.length===new Set(cat.map(x=>x.k)).size,'unique registry identities');
+yes(cat.filter(x=>x.family==='fetter').length===108,'108 somatic Fetters');
+yes(cat.filter(x=>x.family==='saboteur').length===33,'33 named Saboteurs');
+yes(cat.filter(x=>x.status.startsWith('staged_')).length===53,'named structure lifecycle remains staged');
+const p=e.blankProfile('Entity fixture');
+p.story.entries.push({t:now,text:'Fixture',imprints:1,bands:{},ob:{yes:[1,2,108,109],no:[3]}});
+settle(p);
+for(const id of [1,2,108])yes(marks(p).includes('entity:fetter:'+id),'confirmed Fetter '+id);
+for(const id of [3,109])yes(!marks(p).includes('entity:fetter:'+id),'declined or non-somatic '+id);
+yes(e.pointsRead(p).n===2,'one story credit, no Fetter bonus');
+yes(!e.progressSettle(p,now).marks.length,'idempotent Fetter grant');
+const q=e.blankProfile('Release fixture');
+const defs=[['sab','Negotiator','entity:saboteur:S01'],['cx','Negotiator + Micromanager','entity:complex:S01+S02'],['hy','Grandiosity','entity:hypercomplex:K1'],['sup','Grandiosity / Predatory','entity:supercomplex:K1/K2']];
+const run='session_1234';
+yes(e.relHitExecute(q,run,defs.map(([fam,nm])=>({fam,nm})),now).ok,'execute recorded');
+yes(!e.progressSettle(q,now).marks.some(x=>x.k.startsWith('entity:')),'execute does not earn');
+let seq=0;function decide(fam,nm,cmd,sid=run){return e.relHitDecide(q,{ev:'decision_'+String(++seq).padStart(4,'0'),sid,pat:e.relHitPat(fam,nm),cmd,mode:'control'},now)}
+yes(decide('sab','Negotiator','hold').ok,'hold recorded');
+yes(!e.progressSettle(q,now).marks.some(x=>x.k.startsWith('entity:')),'hold does not earn');
+for(const [fam,nm,k] of defs){yes(decide(fam,nm,'hit').ok,'hit '+fam);settle(q);yes(marks(q).includes(k),'earned '+k)}
+yes(e.pointsRead(q).n===0,'no points for release-hit awards');
+yes(!e.progressSettle(q,now).marks.length,'no replay duplicate');
+yes(decide('sup','Grandiosity / Predatory','reject').ok,'correction recorded');
+settle(q);yes(marks(q).includes(defs[3][2]),'earned receipt survives correction');
+yes(e.progressWhy(q,defs[3][2],now).rows[0].status==='removed','corrected evidence disclosed');
+const checked=e.validateProfile(JSON.parse(JSON.stringify(q)),{stored:true});
+yes(checked.ok,JSON.stringify(checked.errs));
+yes(checked.profile.progress.marks.filter(x=>x.k.startsWith('entity:')).length===4,'profile round trip');
+const store=new Map();let fail=false;
+e.bindStore(k=>store.get(k)||null,(k,v)=>{if(fail&&k===e.PKEY){fail=false;store.set(k,'corrupt');throw Error('injected');}store.set(k,v)},k=>store.delete(k));
+const live=e.pNew('Durability fixture');
+const before=JSON.stringify(live.progress), raw=store.get(e.PKEY);
+live.meter.firsts.push({k:'addr:17',t:now,nm:'Fixture'});
+fail=true;yes(!e.pPersist(),'refused storage write');
+yes(JSON.stringify(live.progress)===before,'receipt rollback');
+yes(store.get(e.PKEY)===raw,'disk rollback');
+yes(e.pPersist(),'retry succeeds');
+yes(e.pointsRead(live).n===5,'exactly one credit after retry');
+yes(e.pPersist()&&e.pointsRead(live).n===5,'second save idempotent');
+const saved=e.pStore().find(x=>x.name==='Durability fixture'||x.nm==='Durability fixture'||x.id===live.id);
+yes(saved&&e.pointsRead(saved).n===5,'durable readback');
+console.log('progress entity: '+n+' assertions passed');
