@@ -3028,10 +3028,11 @@ function bmWire(){
   var pk=bmPick(p[0],p[1]);
   BM.hoverReg=pk.reg||null;BM.hoverCell=pk.cell||null;
   var ss=BM.mode!=='pain'&&e.target.closest?e.target.closest('[data-seat]'):null;
-  if(e.pointerType!=='touch'&&BM.mode!=='pain'&&e.isTrusted!==false)bmSonHover(pk,ss);else BM_SON_AT=null;
+  var sonHover=e.pointerType!=='touch'&&!e.buttons&&BM.mode!=='pain'&&e.isTrusted!==false;
+  if(sonHover)bmSonHover(pk,ss);else BM_SON_AT=null;
   var cable=pk.sab&&!pk.place&&!pk.hub&&!ss&&BM.mode!=='pain'?pk.sab:null;
-  var wire=cable&&bmClose(pk.pi)?sonifyPatternKey(cable.o):null, prior=BM_SON_WIRE;BM_SON_WIRE=wire;
-  if(wire&&wire!==prior&&e.pointerType!=='touch'&&e.isTrusted!==false)bmSpark(pk.pi,cable);
+  var wire=cable&&bmClose(pk.pi)?sonifyPatternKey(cable.o):null, prior=BM_SON_WIRE;BM_SON_WIRE=sonHover?wire:null;
+  if(sonHover&&wire&&wire!==prior)bmSpark(pk.pi,cable);
   if(cable&&cable.nm!==BM.hoverSab){BM.hoverSab=cable.nm;BM.traceT0=performance.now();}
   if(!pk.sab&&BM.hoverSab&&BM.hoverFrom!=='rail')BM.hoverSab=null;
   BM.hoverFrom='map';

@@ -3,7 +3,7 @@
    Run: node tests/sonification-interaction.js */
 const fs=require('fs'),path=require('path');
 const read=p=>fs.readFileSync(path.join(__dirname,'..','atuned_src','ui',p),'utf8');
-function runSonificationInteraction(sound,map){
+function runSonificationInteraction(sound,map,wheel=read('ui.js')){
  function cut(s,a,b){var i=s.indexOf(a),j=s.indexOf(b,i);if(i<0||j<=i)throw Error('missing source '+a);return s.slice(i,j);}
  const code=[
  'var CURP={ui:{}},RUN=null,COOLING=[],SFX_SESSION=true,SFX_DEAF=false,pressed=true,can=true,clock=10000,played=0,events=[];',
@@ -44,6 +44,25 @@ function runSonificationInteraction(sound,map){
   E.spark(0,cable);
  }
  eq(E.counts().wire,1,'pain cable silent');
+ // The production pointermove handlers may receive a held button even
+ // without a corresponding pointerdown on their own surface (external drag).
+ // Execute those exact handlers with controlled hit records and audio sinks.
+ const runArrival=Function([
+  "var performance={now:()=>10000},events=[],hit=null,wire=null,PAN=null,DRAG=null,S={},BM={mode:'pattern',drag:null,hoverFrom:'map'},BMG={places:[]},BM_SON_AT=null,BM_SON_WIRE=null,pr={classList:{remove(){}},style:{}},cv={style:{},addEventListener(k,f){this.move=f;}},sv={addEventListener(k,f){this.move=f;}};\nfunction fieldFingers(){return 0;}function loc(e){return [e.clientX,e.clientY];}var at=loc;function hitTest(){return hit;}function wireOn(){return wire;}function wireTouch(w){if(w)events.push('wheel-wire');}function fieldSonHover(h){if(h)events.push('wheel-point');}function $(x){return pr;}function rlEcho(){}function describe(){return '';}function computeSeen(){}function probeAt(){}function bmPick(){return hit||{};}function bmSonHover(pk,s){if(pk.place||pk.nerve||s)events.push('body-point');}function bmClose(){return true;}function sonifyPatternKey(o){return o.nm;}function bmSpark(){events.push('body-wire');}function bmTip(){}function bmPlaceTip(){return {};}function fmtPct(){return '';}function bmHubSay(){return '';}",
+  cut(wheel,"cv.addEventListener('pointermove',function(e){","/* WHERE THE READOUT"),
+  cut(map," sv.addEventListener('pointermove',function(e){"," sv.addEventListener('pointerleave'"),
+  "return (surface,kind,pt,buttons,trusted,reset=true)=>{\n events=[];if(reset)BM_SON_WIRE=null;\n hit=kind==='point'?{k:'node',n:{i:1},place:{ids:[1]},v:'front'}:surface==='body'?{sab:{nm:'s',o:{nm:'s'},T:5},pi:0}:null;\n wire=kind==='wire'?{key:'w',ids:[1]}:null;BMG.places=hit&&hit.place?[hit.place]:[];\n const e={clientX:10,clientY:20,pointerType:pt,buttons,isTrusted:trusted,target:{closest(){return null;}}};\n (surface==='wheel'?cv:sv).move(e);return events.slice();\n};"
+ ].join('\n'))();
+ for(const surface of ['wheel','body'])for(const kind of ['point','wire'])
+  for(const [pt,buttons,trusted] of [['mouse',0,true],['pen',0,true],['mouse',1,true],['pen',1,true],['touch',0,true],['mouse',0,false]]){
+   const want=(pt==='mouse'||pt==='pen')&&!buttons&&trusted?[surface+'-'+kind]:[];
+   eq(runArrival(surface,kind,pt,buttons,trusted),want,'arrival '+[surface,kind,pt,buttons,trusted].join('/'));
+  }
+ // A blocked arrival must not consume a subsequent eligible cable entry.
+ for(const [pt,buttons,trusted] of [['mouse',1,true],['pen',1,true],['touch',0,true],['mouse',0,false]]){
+  runArrival('body','wire',pt,buttons,trusted);
+  eq(runArrival('body','wire','mouse',0,true,false),['body-wire'],'Body cable after blocked '+[pt,buttons,trusted].join('/'));
+ }
  return {checks,failures:0};
 }
 if(require.main===module)console.log(JSON.stringify(runSonificationInteraction(read('sound.js'),read('map.js'))));

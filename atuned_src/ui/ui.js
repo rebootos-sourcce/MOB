@@ -381,7 +381,7 @@ cv.addEventListener('pointermove',function(e){
     picture: the overlay that "dominates" in GF, measured at 390 as a 158 by
     147 panel reading "mask Ideological" on top of the core mid pinch. A tap
     opens the mark's reading instead, on its release. */
- if(e.pointerType==='touch'||e.isTrusted===false)return;
+ if(e.pointerType==='touch'||e.buttons||e.isTrusted===false)return;
  var h=hitTest(x,y),pr=$('probe');
  /* the tension lines, touched: a spark on arriving at one, on bare canvas
     only, since a mark under the pointer is what it is pointing at */
