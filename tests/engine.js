@@ -13311,5 +13311,14 @@ g('the Field colours a saboteur at the seat its charge sits in, not its first ad
  ok(OFF.every(f=>/patSeat\(/.test(read(f))),'and each of them asks patSeat');
 }
 
+g('PG · achievements, source, entity, host and six-month simulation');
+{
+ const cp=require('child_process'),pth=require('path');
+ for(const name of ['progress-seam.js','progress-entity.js','progress-host.js','progress-simulation.js']){
+  const run=cp.spawnSync(process.execPath,[pth.join(__dirname,name)],{encoding:'utf8',timeout:120000,maxBuffer:2<<20});
+  if(run.stdout)console.log(run.stdout.trim());
+  ok(run.status===0&&!run.error,name+' passed in isolated process'+(run.status===0?'':': '+(run.stderr||String(run.error||run.status)).slice(0,1200)));
+ }
+}
 console.log('\n===== '+P+' passed, '+F+' failed, '+XF+' expected red =====');
 process.exit(F?1:0);

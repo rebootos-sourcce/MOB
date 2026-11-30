@@ -192,6 +192,14 @@ jobs:
         run: node tests/deep-psyche-app.js
       - name: engine gate
         run: node tests/engine.js 2>&1 | tee "$RUNNER_TEMP/gates/engine.log"
+      # Achievement source/receipt/host contracts and six-month simulation.
+      # Required on every PR and main push, not only the candidate export workflow.
+      - name: achievement evidence and simulation gates
+        run: |
+          node tests/progress-seam.js
+          node tests/progress-entity.js
+          node tests/progress-host.js
+          node tests/progress-simulation.js
       # Inventory and record provenance ledger are part of the architecture
       # contract. Both missing coverage and unrecorded changes must fail.
       - name: canonical records inventory gate

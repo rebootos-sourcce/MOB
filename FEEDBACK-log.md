@@ -19,6 +19,13 @@ order of 27 September (FO). Each names the lettered round that holds the full
 record. The rulings behind them are in `DECISIONS.md`, and the measurements
 in `STABILITY.md`.
 
+## 2026-11-30 · owner · Achievements integration
+
+said: Continue the build; one achievement per Saboteur through Super-Complex, and one per activated Fetter.
+read: durable action receipts, independent of CQ, with one stable identity per entity. Reuse the release-hit ledger rather than award inferred patterns.
+change: source candidate on `feat/achievements-integration-2026-11-30`; original PR #168 preserved. See `docs/achievements-integration-2026-11-30/EXECUTION_LOG.md` for test evidence and open seams. Not deployed or merged.
+measure: 52 seam, 43 entity and persistence, 33 host assertions (128 total), and 51,000 synthetic invariants passed against reconstructed engine. Five durable introductions; 32 of 53 named structures have defined compositions, 21 flagged. Browser and generated product gates open. Latest tested source: 50ba53a (376 direct assertions plus 95,200 simulated checks across two six-month scenarios, all passed). 23 of 53 named structures now have optional explicit confirmed-hit paths, 30 flagged. Added branch-only read-only generated-build artifact workflow; production gates unchanged. Lazy proof disclosure, family glyphs and responsive CSS added; browser visual approval remains open. CI run 46479790012 built successfully, then failed the committed-product consistency gate; generated products require checkout rebuild. Care/onboarding panel suppression, dated proof and points evidence drawer implemented. No deployment.
+
 ## 2026-09-26 · owner · Field, the second scare, and the punch list
 
 said: I shouldn't see text when I'm zoomed all the way out; text only fades
@@ -1071,3 +1078,28 @@ with the reading (gold-white at CQ 100/crown, dark red at CQ 40/root, an
 olive-green cast at CQ 70/heart) and the unread state is untouched, zero
 console errors.
 change: commit 22f3ee32, branch fix/cxdeep-voice-gate-collision, pushed.
+
+
+### 2026-11-30 — Achievement integration continuation (PR #256)
+Full checkout canonical build and all four achievement fixtures passed on ce52d03c (run 46483807045); exact artifact verified. Four generated files committed at dc4ab512 (one-shot run 46484524979), temporary transport workflow removed at 558694d4. Generated engine locally loads 1,228 exports and 200 static definitions; 23 named structures have explicit action coverage, 30 remain held. No merge/deploy; full production/browser gates, owner review of named structures/aliases and real release/onboarding acceptance remain open. See docs/achievements-integration-2026-11-30/EXECUTION_LOG.md.
+
+### 2026-11-30 — Achievement scope: Super-Complexes and Masks (PR #256)
+Candidate adds 66 resolver-valid fourth-rung identities for coverage audit, canonical alias deduplication tests, five optional manual mask confirmation paths, staged Professional, and mask introduction using existing sight. No inference-only mark, no points/CQ change, no new classification. Full checkout fixtures and generated products must be regenerated, then full browser acceptance. See ENTITY_CONTRACT.md and EXECUTION_LOG.md.
+
+### 2026-11-30 — Achievement claim integration
+Previous required engine gate identified unclassified progress in the first-run claim. Added validated receipt transfer to the existing analytic packet (no new network call), tested preservation and rejection of forged point amount or identity field. Full build verification pending.
+
+### 2026-11-30 — Achievement runtime verification and coverage clarification (PR #256)
+Expanded generated products committed f738aa68; temporary transport removed 0ba138fa. Owner challenged 66: six families plus six poles generate 66 resolver possibilities, not a canonical Super-Complex population; registry-only projection has 206 rows including staged records. Preserve separate ontology AI ownership; no promotion or denominator based on the resolver domain. Added actual-compute-to-simulated-review-to-receipt-to-claim regression to existing entity gate, locally 74/74 passed (one actual pair K3/K4 and five visible masks). Full browser/regression acceptance remains outstanding. See ENTITY_CONTRACT and EXECUTION_LOG.
+
+### 2026-11-30 — Achievement browser acceptance (PR #256)
+Full checkout fixtures green: 1,150 direct assertions and 95,200 synthetic checks. Added real Chromium receipt/correction/reload checks to existing relvoice gate and isolated branch workflow, with existing sight harness. No source/ontology changes or gate bypass. Browser result and full repository regression pending; report-only copy failure `md is not defined` not yet attributed.
+
+### 2026-11-30 — Achievement Accountability regression fix
+Confirmed branch-caused `md is not defined` (copy and source-alpha-flow failures) in acctCubeRead. Restored existing return-map contract from durable visible receipt dates; six host regression checks added. Rebuild generated application products and re-run regression; no gate bypass.
+
+### 2026-11-30 — Achievement browser gate green; corrected products committed
+PR #256: run 46490717739 passed 1,156 achievement + 359 journey + 58 browser assertions and 95,200 simulation checks, all zero failures. Desktop/mobile voice and Mask confirmation/correction/reload verified with browser speech test double. All 27 completed report-only jobs green in 46490718605; fast gate had stopped at stale generated products. Exact two-file generated commit e748f7e2 verified, temporary transport removed and measured relvoice floor raised 42 to 58. Full required regression still to run; no ontology or scoring change, no merge/deploy.
+
+### 2026-11-30 — Achievement required gate regression and permanent coverage
+PR #256 fast gate 46498330992: 8406 passed/1 failed, stale relhit mutation anchor after claim whitelist gained progress. Fixed the anchor while preserving the removal mutant; added independent progress-removal mutant. Local exact engine three-case check passed (both intact, relhit omitted only, progress omitted only). Added progress suites to required deploy fast gate. Re-run full CI before coordinated M6 integration with #257. No production writer or generated asset changes.

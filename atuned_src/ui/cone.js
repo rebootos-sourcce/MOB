@@ -3237,7 +3237,7 @@ function coneOpen(inTab){
     it and overwriting that would take away the thing a person was reading. */
  if(inTab&&typeof rdShell==='function')
   rdShell('<div class="cone-read">'+coneRead()+'</div>'
-   +'<div class="cone-rec">'+ladderHtml()+'</div>'+coneGraph());
+   +(progressHostHidden()?'':'<div class="cone-rec">'+ladderHtml()+'</div>')+coneGraph());
  CONE.cv=document.getElementById('conecv');
  CONE.g=CONE.cv?CONE.cv.getContext('2d'):null;
  /* a fresh canvas has none of the needle's background light and may sit on
@@ -3480,8 +3480,10 @@ function coneClose(){
    whole.
    ============================================================ */
 function ladderHtml(){
- var L=ladderRead(CURP,Date.now()), s=L.streak, l=L.ledger;
- var h='<div class="ld"><div class="pm-eye">The record</div>';
+ if(progressHostHidden())return '';
+ var L=progressHostRead(Date.now()), s=L.streak, l=L.ledger;
+ var h='<div class="ld"><div class="pm-eye">'+(L.sample?'Sample record':'The record')+'</div>'
+  +(L.sample?'<p class="ld-p">This is a worked example. None of this sample record is yours.</p>':'');
  /* THE STREAK SAYS WHAT IT IS, AND THREE LINES HERE SAID WHAT IT WAS NOT.
     Measured on f7188cba. A blank record read "Build one ritual and save it,
     and the first day is on", and since 21.J2 a saved ritual is a plan: only
@@ -3544,6 +3546,7 @@ function ladderHtml(){
     sat under "Nothing on the record yet", so the sentence said not read and
     the figures said nought. COPY.md, Value: a dash is the honest glyph for
     nothing yet, and it is not zero. Round J13. */
+ h+=progressHostPointsHtml(L);
  var ldn=function(n,one,many){return n?n+(n===1?one:many):'\u2013';};
  var LG=[['Practised',ldn(l.minutes,' minute',' minutes')]];
  if(l.planned>l.minutes)LG.push(['Planned',
@@ -3556,20 +3559,21 @@ function ladderHtml(){
   [unp('installed','Installed'),ldn(l.clear,' axis',' axes')]]);
  h+='<div class="ld-led">'+LG.map(function(x){
   return '<div class="ld-r"><span>'+x[0]+'</span><b>'+x[1]+'</b></div>';}).join('')+'</div>';
- /* the marks. icon, name, and what it meant. */
+ h+=progressHostIntroHtml(L.now);
+ /* Only saved marks, with evidence from the same personal record. */
  if(L.earned.length){
-  h+='<div class="pm-eye ld-mh">Marks</div><div class="ld-marks">';
+  h+='<div class="pm-eye ld-mh" data-progress="1">Marks</div><div class="ld-marks" data-progress="1">';
   L.earned.forEach(function(m){
-   h+='<div class="ld-m" style="--c:'+seatCol(m.b)+'" title="'+esc(m.d)+'">'
+   h+='<div class="ld-m" style="--c:'+(m.b?seatCol(m.b):'var(--accent)')+'" title="'+esc(m.d)+'">'
     +'<span class="ld-mi"><svg viewBox="0 0 24 24" aria-hidden="true">'
     +'<path d="'+m.ic+'"/></svg></span>'
-    +'<span class="ld-mn">'+esc(m.nm)+'</span>'
-    +'<span class="ld-md">'+esc(m.d)+'</span></div>';});
+    +'<span class="ld-mn">'+esc(progressHostMarkName(m))+'</span>'
+    +'<span class="ld-md">'+esc(m.d)+'</span><span class="ld-md">'+esc(progressHostEarnedDate(m))+'</span>'+progressHostEvidence(L,m)+'</div>';});
   h+='</div>';}
  if(L.next)
   /* what it takes, never what it means once held: the d line is past tense
      and read as a mark already earned (L2, engine/ladder.js) */
-  h+='<p class="ld-next"><b>'+esc(L.next.nm)+'</b> '+esc(L.next.to)+'</p>';
+  h+='<p class="ld-next" data-progress="1"><b>'+esc(L.next.nm)+'</b> '+esc(L.next.to)+'</p>';
  return h+'</div>';}
 
 

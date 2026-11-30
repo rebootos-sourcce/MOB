@@ -108,6 +108,7 @@ var ACCT_IC={
    icons on individual days stay: he named "the marks" as the chip, never
    the cubes' own pins. */
 function acctStreakHtml(st){
+ if(st.L.care)return '';
  var L=st.L, s=L.streak||{}, run=s.run||0, best=s.best||0, kept=s.days||0;
  var miss=acctCubeRead(st).days.filter(function(X){return X.st==='miss';}).length;
  /* A ZERO IS A DASH, COPY.md Value, and the unit rides on the figure (V17) */
@@ -177,8 +178,15 @@ var ACCT_COLS=7;
    a miss. */
 function acctCubeRead(st){
  var today=st.today, t0=today-ACCT_LOOP+1, out=[];
- var md=(typeof markDays==='function')?markDays(CURP,Date.now()):{}, pin={};
- (st.L.earned||[]).forEach(function(m){var d=md[m.k]; if(d!=null&&d>=t0&&d<=today)(pin[d]=pin[d]||[]).push(m);});
+ /* Keep the existing date-map return contract, now sourced only from
+    the visible, durable earned receipts rather than live mark predicates. */
+ var md=Object.create(null), pin=Object.create(null);
+ (st.L.earned||[]).forEach(function(m){
+  var d=m.receipt&&m.receipt.at?pracDay(m.receipt.at):null;
+  if(!Number.isInteger(d))return;
+  md[m.k]=d;
+  if(d>=t0&&d<=today)(pin[d]=pin[d]||[]).push(m);
+ });
  for(var d=t0;d<=today;d++){
   var X={d:d, done:[], miss:[], plan:[], marks:pin[d]||[]}, seen={};
   ritDaySegs(d,st.plans,today).forEach(function(s){
