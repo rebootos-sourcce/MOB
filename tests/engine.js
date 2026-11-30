@@ -11044,7 +11044,11 @@ g('ID · one fixed code per thing the engine names, and one door every label goe
  no('Rebel',null,'ambiguous','Rebel is an archetype and a retired saboteur');
  is('Rebel',{kind:'archetype'},'AR03','as an archetype');
  no('Rebel',{kind:'saboteur'},'open ruling 6','as a saboteur it has no code, and says whose ruling');
- no('Outlaw',null,'owner\'s call','Outlaw is no code until he says whether it is Rebel');
+ /* CHANGED 29 NOVEMBER, CANON-MERGE-PLAN.md D6, one each: this said Outlaw is
+    no code until he says whether it is Rebel. He confirmed the seat's
+    recommendation, so Outlaw is the Rebel's code and Orphan the Everyman's. */
+ is('Outlaw',null,'AR03','Outlaw is the Rebel, by D6');
+ is('Orphan',{source:'canon'},'AR11','and Orphan is the Everyman, by D6');
  is('Sadness',{kind:'emotion'},'Sad','Sadness is the Sad axis');
  no('Joy',{kind:'emotion'},'REROUTE','Joy is a charge label routed by rule, not a child emotion');
  /* bad input is refused, never thrown */
@@ -11686,6 +11690,111 @@ console.log('\nGW · the glossary reaches every tooltip it should, task #80');
  ok(/var STPSY_TERM=\{sab:'saboteur',cx:'complex',hy:'hyper complex',sup:'super complex'\}/.test(sd)
   &&(sd.match(/stPsyMean\(/g)||[]).length>=3,
   'the Psyche stack tiles and the card they open read one key table, defined once and used by both');
+}
+
+g('CM · the canon merge decisions D1 to D9, held where they land');
+/* CANON-MERGE-PLAN.md's decisions for the owner, closed 29 November on his
+   word that every recommendation already written ships as the team's pick.
+   D1, D2, D3, D5 and D9 keep this repository's tables, and the checks below
+   say so of the tables as they stand, so a later change to any of them is a
+   named failure and not a silent reversal. D4, D6 and D7 add a join, two
+   aliases and a second name, and nothing a reading stores or shows moves.
+   D8 was answered by his book and is not here. Codes and names below are
+   typed on purpose: they are what is being held. */
+{
+ const fs=require('fs'), path=require('path');
+ const VEND=path.resolve('vendor/reboot-os/canon.json');
+ const canon=JSON.parse(fs.readFileSync(VEND,'utf8')), R=canon.registers;
+ const {codeOf,codesCheck,codeTables,structPartsOf,structsFiring,maskNamed,CODE_PARTS,CODE_STRUCT,MASK_AS}=E;
+ ok(Array.isArray(CODE_PARTS)&&typeof structPartsOf==='function'&&typeof structsFiring==='function'&&typeof maskNamed==='function',
+  'the engine carries CODE_PARTS, structPartsOf, structsFiring, MASK_AS and maskNamed');
+ /* D1. Keep this repository's field node numbers. */
+ ok(['109 Sol Star','110 Stellar Gateway','111 Earth Star','112 Gaia Gateway'].every(x=>{const [i,...n]=x.split(' ');return E.BY[+i]&&E.BY[+i].k===n.join(' ');}),
+  'D1: NODES keeps 109 Sol Star, 110 Stellar Gateway, 111 Earth Star, 112 Gaia Gateway');
+ ok(codeOf('109',{source:'canon'}).code==='112'&&codeOf('112',{source:'canon'}).code==='110',
+  'D1: and canon.json\'s numbers are translated by the alias rows, never stored');
+ /* D2. Keep the node map and the child emotions; REROUTE bridges the labels. */
+ const REROUTE=codeTables().REROUTE;
+ ok(REROUTE.Joy==='Apathy'&&REROUTE.Resentment==='Anger'&&REROUTE.Sadness==='Sad',
+  'D2: REROUTE still bridges the node map\'s extra charge labels onto the child emotions');
+ ok(JSON.stringify(CHILD.map(c=>c.nm))===JSON.stringify(E.CODE_EMOTION),'D2: and CHILD is the frozen nine');
+ /* D3. Keep SAB33. A spot of its own rows, so a port of canon.json's bands over it fails here. */
+ {const av=SAB33.find(r=>r[0]==='Avoider'), cv=R.saboteurs.find(r=>r[0]==='Avoider');
+  ok(av&&cv&&JSON.stringify(av[1])!==JSON.stringify(cv[1]),'D3: SAB33\'s Avoider is still its own bands and not canon.json\'s');}
+ /* D5. Keep ARCH18, the book's roster, and the readers that read it. */
+ {const a18=Object.fromEntries(E.ARCH18.map(r=>[r[0],r]));
+  ok(a18.Jester[1]==='Avoider'&&a18.Explorer[1]==='Avoider'&&a18.Magician[2]==='Crown'&&a18.Orphan[2]==='Root'&&a18.Warrior[1]==='Micromanager',
+   'D5: ARCH18 keeps the book\'s rows: Jester and Explorer on Avoider, Magician at the crown, Orphan at the root, the Warrior on S02');
+  ok(E.ARCH18.every(r=>r.length===3),'D5: and carries one saboteur and one seat a row, no second column');}
+ /* D9. Keep HARM's names at 40 and 43. */
+ {const H=codeTables().HARM, at=c=>(H.find(x=>x.c===c)||{}).t;
+  ok(at('E40')==='Accountability'&&at('E43')==='Responsibility'&&SINAMES.indexOf('Accountability')>=0&&SINAMES.indexOf('Responsibility')>=0,
+   'D9: HARM keeps Accountability at 40 and Responsibility at 43, and the instrument measures both, got '+JSON.stringify([at('E40'),at('E43')]));}
+ /* D4. KEEP BOTH, JOINED. Every row of CODE_PARTS is canon.json's own, by
+    the row it files the record at, read through the door. */
+ const want=[];
+ [['complexes','complex','saboteur'],['hyper_complexes','hyper_complex','structure']].forEach(([reg,filed,kind])=>{
+  R[reg].forEach((r,i)=>{const s=CODE_STRUCT.find(x=>x[2]===filed&&x[3]===i);
+   want.push([s?s[0]:null,r[2].map(n=>{const c=codeOf(n,{source:'canon',kind});return c.ok?c.code:null;})]);});});
+ ok(JSON.stringify(CODE_PARTS)===JSON.stringify(want),'D4: CODE_PARTS is canon.json\'s complexes and hyper-complexes, part for part, as codes');
+ ok(E.CX_DEEP.every(d=>{const p=CODE_PARTS.find(x=>x[0]===d.c), l=d.links.filter(x=>/^sab:/.test(x)).map(x=>codeOf(x.slice(4),{source:'canon',kind:'saboteur'}).code);
+   return p&&JSON.stringify(p[1])===JSON.stringify(l);}),'D4: and agrees with every deep record\'s own saboteur links');
+ {const t=JSON.parse(JSON.stringify(codeTables()));['ZSIGN','ZI','CHINESE','HARM','NODES','SAB33','SABDEF'].forEach(k=>{if(!(k in t))t[k]=codeTables()[k];});
+  const bites=(what,mut,word)=>{const c=JSON.parse(JSON.stringify(t)); Object.keys(t).forEach(k=>{if(!(k in c))c[k]=t[k];}); mut(c);
+   const p=codesCheck(c); ok(p.some(x=>x.indexOf(word)>=0),'D4: the check catches '+what+', got '+JSON.stringify(p.slice(0,3)));};
+  bites('a complex made of a structure',c=>{c.CODE_PARTS[0][1]=['X02','S11'];},'not a saboteur code');
+  bites('a hyper-complex made of a saboteur',c=>{c.CODE_PARTS[23][1]=['S02','X06'];},'not a structure code');
+  bites('a part named twice',c=>{c.CODE_PARTS[3][1]=['S02','S02','S11'];},'twice in X04');
+  bites('a row for no structure',c=>{c.CODE_PARTS.push(['X99',['S01','S02']]);},'not a structure code');
+  bites('one structure given parts twice',c=>{c.CODE_PARTS.push(['X01',['S02','S11']]);},'X01 its parts twice');
+  bites('a hyper-complex made of a hyper-complex',c=>{c.CODE_PARTS[23][1]=['X04','X25'];},'not filed a complex');}
+ /* his five ruled cross family complexes are each named, and each spans
+    more than one family, which is why compute() can never make them */
+ ['Superiority-Persecution','Oscillation','Attention Seeking','Threat Scanning','Scatter'].forEach(n=>{const r=structPartsOf(n);
+  ok(r.ok&&r.tag==='R'&&r.filed==='complex'&&r.fams.length>1,'D4: '+n+' is ruled and sits across '+(r.fams||[]).join(', ')+', '+JSON.stringify(r.ok?r.code:r.why));});
+ {const split=CODE_PARTS.filter(p=>p[0]<'X24').map(p=>structPartsOf(p[0])).filter(r=>r.fams.length>1).map(r=>r.nm);
+  const port=(T=>T.report(canon,E,T.engineRealm()))(require(path.resolve('tools/canon-port.js'))).find(l=>/^complexes:/.test(l))||'';
+  ok(split.length>0&&split.every(n=>port.indexOf(n)>=0),'D4: structPartsOf finds the same split complexes the merge report names: '+split.join(', '));}
+ ok(structPartsOf('Rigidity').code==='X09'&&structPartsOf('Unbending').code==='X09','D4: canon.json\'s old name and his rename find one structure');
+ {const r=structPartsOf('X24');
+  ok(r.ok&&r.filed==='hyper_complex'&&JSON.stringify(r.parts)==='["X04","X06"]'&&JSON.stringify(r.sabs)==='["S02","S06","S11","S21","S12"]',
+   'D4: a hyper-complex opens its complexes into the saboteurs under them, once each, '+JSON.stringify(r));}
+ ok(!structPartsOf('X40').ok&&/no parts written/.test(structPartsOf('X40').why),'D4: a structure of this repository\'s own with no canon.json record is refused by name');
+ ok(!structPartsOf('Judge').ok&&!structPartsOf(null).ok,'D4: a saboteur or nothing is not a structure, refused and never thrown');
+ {const f=structsFiring(['Micromanager','Hyper-Achiever','Judge','S21','Deflector','Nobody']), names=f.structures.map(x=>x.code);
+  ok(JSON.stringify(names)==='["X01","X02","X04","X06","X24"]'&&JSON.stringify(f.skipped)==='["Nobody"]',
+   'D4: structsFiring names each complex whose saboteurs all fire, then the hyper-complex they make, and passes over what is no saboteur, '+JSON.stringify([names,f.skipped]));
+  ok(structsFiring(['Micromanager']).structures.length===0&&structsFiring(null).structures.length===0,'D4: one saboteur makes no structure, and nothing makes nothing');
+  ok(structsFiring(['Controller','Judge']).structures.map(x=>x.code).join()==='X01','D4: and an old name reads through the door');}
+ /* D6. ONE EACH. Aliases of the code; ARCH, its order, and ARCH18's rows do not move. */
+ ok(codeOf('Outlaw',{kind:'archetype'}).code==='AR03'&&codeOf('Orphan',{kind:'archetype'}).code==='AR11'&&codeOf('Caretaker').code==='AR04',
+  'D6: Outlaw is the Rebel, Orphan the Everyman, Caretaker the Caregiver');
+ ok(JSON.stringify(ARCH.map(a=>a.nm))==='["Warrior","Sage","Rebel","Caregiver","Creator","Magician","Ruler","Explorer","Lover","Jester","Everyman","Innocent"]',
+  'D6: ARCH keeps every name and its order, which every record stores');
+ ok(!E.CODE_UNMAPPED.some(r=>r[1]==='archetype'&&(r[2]==='Outlaw'||r[2]==='Orphan')),'D6: and neither is refused any more');
+ ok(R.jungian.every(r=>codeOf(r[0],{source:'canon',kind:'archetype'}).ok),'D6: every one of canon.json\'s jungian twelve has an archetype code');
+ {const ev=E.ARCH18.filter(x=>x[0]==='Everyman')[0];
+  ok(ev&&ev[1]==='Pleaser'&&ev[2]==='Heart','D6: the Everyman still reads ARCH18\'s own Everyman row by name, so no reading moved, '+JSON.stringify(ev));}
+ /* D7. One mask, two names. */
+ ok(JSON.stringify(MASK_AS)==='{"Ideological":"Religious or Moral"}','D7: MASK_AS keeps Religious or Moral as the Ideological mask\'s second name');
+ ok(['Ideological','Religious or Moral','religious / moral','Religious / Moral Mask'].every(n=>(maskNamed(n)||{}).nm==='Ideological'),
+  'D7: maskNamed finds the one Ideological row by either name, in canon.json\'s spelling too');
+ ok(maskNamed('Relational')===null&&maskNamed('')===null&&maskNamed(null)===null&&(maskNamed('Adult')||{}).nm==='Adult','D7: Relational stays its own idea and is no mask here; nothing is no mask');
+ ok(MASKS.filter(m=>m.nm==='Ideological').length===1&&MASKS.length===6&&!MASKS.some(m=>/Religious/.test(m.nm)),
+  'D7: MASKS keeps one Ideological row and adds none, so ui.chmask and every reading read as they did');
+ {const m=maskNamed('Ideological'); m.nm='x'; ok(MASKS.some(k=>k.nm==='Ideological'),'D7: maskNamed hands back a copy');}
+ /* NOTHING READS THEM. compute() reads the same with the join and the second name scrambled. */
+ {const sweep=()=>{const out=[]; let seed=2911; const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648;};
+   for(let i=0;i<24;i++){reset(0,0,6);
+    CHARGES.forEach(c=>{S.charge[c]=Math.round(rnd()*100)/10;S.replace[c]=Math.round(rnd()*100)/10;});
+    SINAMES.forEach(l=>S.law[l]=Math.round(rnd()*10)); lawsIn(); out.push(JSON.stringify(compute()));}
+   return out;};
+  const before=sweep(), was=CODE_PARTS.map(r=>[r[0],r[1].slice()]), wasAs=Object.assign({},MASK_AS);
+  CODE_PARTS.forEach(r=>{r[1]=r[1].slice().reverse().map(()=>'S01');}); MASK_AS.Ideological='x'; MASK_AS.Adult='y';
+  const after=sweep();
+  CODE_PARTS.forEach((r,i)=>{r[1]=was[i][1];}); delete MASK_AS.Adult; Object.assign(MASK_AS,wasAs);
+  ok(after.every((x,i)=>x===before[i]),'compute() reads the same over '+before.length+' fields with CODE_PARTS and MASK_AS scrambled');
+  ok(JSON.stringify(CODE_PARTS)===JSON.stringify(want)&&JSON.stringify(MASK_AS)===JSON.stringify(wasAs),'and both are put back exactly');}
 }
 
 g('SK3 · what a person does is read as behaviour evidence, never as a seat');
