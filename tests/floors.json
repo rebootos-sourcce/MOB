@@ -1,5 +1,6 @@
 {
   "about": [
+    "Raised 29 November: engine 8357 to 8371, actual native sealed-day reader compatibility regeneration run 46349020832 job 141617979955, 8371 passed, 0 failed, 0 expected red; 14 additional daily assertions. Native daily suite 482/482. No other floor or ceiling changed.",
     "Raised 30 November, the info rail (29 November ruling, ui/inforail.js), read off the rebased runs: insightrail 54 to 56, its two EVERYWHERE checks (the rail, Insight first, the Talk control and the Chain on every page on the bar; the Chain follows a selection parent to child), each with a mutant that the MUTANTS=1 run caught, 2 of 2; practitioner 60 to 65, five CLIENT RAIL checks, its no-story check proved against a build that put the example's own words into the rail, which failed exactly that check, 64 passed and 1 failed; kbtable 63 to 66, three WIDE checks (the rail 580 at 1600 with tiles at or over 64, the 16 by 9 film frame, the Talk control at the rail's top outside its live region). stfull, flowtools, psychepanel, engine and functional changed what a check expects, to the new layout, without changing a count.",
     "Raised 29 November with Source AI's SK1, SK2, SK12 and SK13 (TASKS.md), each read off this branch's own green run: engine 8356 to 8357 after rebasing onto main at eeb411c6 (main reads 8356; SK1's boundary check for a correction carrying its own words split into a refusal of words on any other answer and a check that a correction's words load exactly as written), srcchat 135 to 143 (143 passed, 0 failed: eight more than the old floor, six of them the new SK13 and SK2 block, the first reply says the weight registered once and an unclear feeling is asked about once, and the rest the SK1 checks that Commit keeps a correction's words and that both privacy places say so). source-alpha-flow stays at 63, read off its run at 63 passed, 0 failed, after its two draft verdict expectations took the correction's words. tests/evidence.js is not tracked here (its own round SK note) and read 239 passed, 0 failed.",
     "Raised 29 November: engine 8257 to 8356, read off tests/engine.js on branch canon-registry-port-29nov (8356 passed, 0 failed, 0 expected red; main at 7cb6b29f reads 8257). The 99 new checks: tests/canonregistry.js, the canon records gate run from the engine gate (CN1 to CN6, its broken builds each failing it), and three in tests/trace.js TG1 holding the new reference block and its rules to the design document. Held against a known bad case first: the gate throws on main's engine.js, which has no canon records, and each of its nine broken builds fails at least one check.",
@@ -137,7 +138,7 @@
     "anatomy": 1
   },
   "floors": {
-    "engine": 8357,
+    "engine": 8371,
     "funnel-package": 44,
     "boot": 29,
     "collide": 1009,
