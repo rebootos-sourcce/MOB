@@ -817,8 +817,21 @@ console.log('\n=== the Body\'s overlays, the Field\'s bar on the map ===');
    rowShown:!!row.offsetParent&&getComputedStyle(row).display!=='none', band:BM.inT,
    sub:getComputedStyle(document.getElementById('subbar')).display};
   document.querySelector('#bmov [data-bmov="pain"]').click(); await w();
-  o.pain=[!!row.offsetParent,!!row.querySelector('#bmvar'),!!row.querySelector('#bmbrush'),!!row.querySelector('[data-bmclear]')];
+  o.pain=[!!row.offsetParent,!!row.querySelector('#bmbrush')];
   o.bandPain=BM.inT; o.headPain=bmW2S(50,0,0)[1];
+  /* 30 November, his words: "I just need one style. Then get rid of that
+     menu on the upper right." The menu is gone and Fade is the style; Clear
+     stands only while there is paint, and takes it all with it */
+  o.menu=!!document.getElementById('bmvar')||!!row.querySelector('select'); o.variant=BM.variant;
+  o.capsule=getComputedStyle(row).backgroundColor;
+  const saved=[BM.paint[0].slice(),BM.paint[1].slice()];
+  BM.paint[0].fill(0);BM.paint[1].fill(0);bmBars();
+  o.clearBare=!!row.querySelector('[data-bmclear]');
+  BM.drag={painted:{},first:true}; bmPaintAt({cell:{v:0,i:10*BMCOLS+9}}); BM.drag=null;
+  const cl=row.querySelector('[data-bmclear]'); o.clearPainted=!!cl;
+  if(cl)cl.click();
+  o.clearAfter=[BM.paint[0].some(Boolean)||BM.paint[1].some(Boolean),!!row.querySelector('[data-bmclear]')];
+  BM.paint[0].set(saved[0]);BM.paint[1].set(saved[1]);bmRebuild(0);bmRebuild(1);bmMarkVals();bmBars();
   document.querySelector('#bmov [data-bmov="pain"]').click(); await w();
   o.bandBack=BM.inT; o.rowBack=!!row.offsetParent;
   const zb=mk.querySelector('[data-bmwhole]'); o.wholeRest=!!zb&&zb.hidden;
@@ -906,8 +919,14 @@ console.log('\n=== the Body\'s overlays, the Field\'s bar on the map ===');
  ok(!lm.ovInWell&&!lm.rowShown&&lm.band===0&&lm.sub==='none','out of Pain the corner shows nothing and takes no band over the figures, '
   +JSON.stringify({rowShown:lm.rowShown,band:lm.band,sub:lm.sub}));
  ok(lm.pain.every(Boolean)&&lm.bandPain>0&&lm.headPain>=lm.bandPain&&lm.bandBack===0&&!lm.rowBack,
-  'in Pain, Heat, Brush and Clear paint stand in the corner with no fold over them, the figures fitted under them, and leave with Pain, '
+  'in Pain, the Brush pill stands in the corner with no fold over them, the figures fitted under them, and leave with Pain, '
   +JSON.stringify({pain:lm.pain,band:lm.bandPain,head:Math.round(lm.headPain),back:lm.bandBack}));
+ ok(!lm.menu&&lm.variant==='A'&&/rgba\(0, 0, 0, 0\)|transparent/.test(lm.capsule),
+  'the Heat menu and its glass bar are gone and the heat is Fade, the one style, '
+  +JSON.stringify({menu:lm.menu,variant:lm.variant,capsule:lm.capsule}));
+ ok(!lm.clearBare&&lm.clearPainted&&!lm.clearAfter[0]&&!lm.clearAfter[1],
+  'Clear stands only while there is paint, and pressed it takes all of it and goes, '
+  +JSON.stringify({bare:lm.clearBare,painted:lm.clearPainted,after:lm.clearAfter}));
  ok(lm.wholeRest&&lm.whole&&lm.wholeAfter,'Whole body stays in the corner, shown while a region is opened and gone once pressed, '
   +JSON.stringify({rest:lm.wholeRest,zoomed:lm.whole,after:lm.wholeAfter}));
  ok(!lm.inWell&&lm.inRail&&lm.fill<2,'no strip under the figure: the parts are in the left rail and the well takes the stage to its foot, '

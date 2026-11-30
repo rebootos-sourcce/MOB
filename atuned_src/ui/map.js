@@ -1545,7 +1545,22 @@ BMSPLIT=(76+BMOX+24)/2;
    0.522 and 0.515, and it stays a choice because he has not confirmed it.
    The fourth was built after the first three were measured and lost, and it
    is kept as a measured loss rather than dropped. The numbers are the
-   prototype's to the digit. */
+   prototype's to the digit.
+
+   FADE, AND ONLY FADE, 30 November. He confirmed by looking, not by the
+   panel's number: "The upper right-hand menu that says heat with the fade
+   types is not working. So give me the one that's the most visual and
+   vibrant. I just need one style. Then get rid of that menu." Isotherm won
+   the panel on legibility, and on a painted chest it read as one flat brown
+   slab with a contour round it, because a patch painted at one value is one
+   band. Fade is the most vibrant of the four by this table's own figures:
+   the highest heatMax (.86 against .74, .70 and .70), full colour from the
+   first frame (satLead 1, where Reveal lags at .5), the ramp continuous
+   rather than stepped into five, and the hardest dulling of what sits under
+   it (nerve .30, grid .45), so the heat is the brightest thing on the
+   figure. BM.variant is fixed at 'A' and the Heat menu is gone (bmBars). B,
+   C and D stay in the table as the measured record, unreachable, the way
+   the Mark readings' A3 and A1 branches were left when that row went. */
 var BMVAR={
  A:{nm:'Fade',on:{g:[0,400,bmEIO],h:[0,400,bmEIO]},
   dull:{nerve:.30,nsat:.15,seat:.30,ssat:.2,grid:.45,addr:.45,sab:.35},heatMax:.86,satLead:1,local:false,iso:false},
@@ -1617,7 +1632,7 @@ function bmSeatC(b){return bmHex(PMC[b]||'#9A9CA4');}
 
 /* ---------- the one state ----------
    Not S: S is the product's, and the prototype's S would have shadowed it. */
-var BM={mode:'pattern',variant:'C',amode:'A4',brush:6,face:'front',
+var BM={mode:'pattern',variant:'A',amode:'A4',brush:6,face:'front',
  pg:0,ph:0,tr:null,hoverReg:null,hoverCell:null,hoverSab:null,hoverPlace:null,hoverView:0,traceT0:0,
  /* THE CAMERAS ARE THE PANELS', ONE EACH. pan[0] is the Front's panel and
     pan[1] the Back's, and each holds its own camera, its own fly target and
@@ -2475,8 +2490,8 @@ function bmBand(){
  /* ONLY THE PAINT ROW COUNTS NOW, 29 November. The overlays left the well
     on 27 November and the Mark circle went today, so what is left up there
     is the corner (Whole body, only while opened, which never counted, as it
-    never did beside a shut circle) and the row of Heat, Brush and Clear
-    paint, which is empty and display none out of Pain (.bm-mkb:empty). An
+    never did beside a shut circle) and the Brush and Clear pills, since 30
+    November, which are empty and display none out of Pain (.bm-mkb:empty). An
     empty flex box still has a bottom, ten pixels down, so a box with no
     height is read as no band rather than as one of sixteen pixels. */
  ['#bmmkb'].forEach(function(q){var e=BM.well.querySelector(q);
@@ -3108,7 +3123,9 @@ function bmWire(){
 function bmPaintAt(pk){var c=pk.cell,D=BM.drag,key=c.v+':'+c.i;if(D.painted[key])return;D.painted[key]=1;
  var cur=BM.paint[c.v][c.i];
  BM.paint[c.v][c.i]=(D.first&&cur===BM.brush)?0:BM.brush; D.first=false;
- bmRebuild(c.v);bmTouchHeat();bmMarkVals();BM.dirty=true;}
+ /* bmBars, so Clear stands up on the first paint and goes with the last:
+    it answers from its signature and writes nothing on the strokes between */
+ bmRebuild(c.v);bmTouchHeat();bmMarkVals();BM.dirty=true;bmBars();}
 function bmZoomReg(r){bmZoomRegs([r]);}
 /* a pair zooms to the box round both sides, so both knees stay in view */
 function bmZoomRegs(list){var r=list[0],b=list.reduce(function(a,x){var q=x.box;
@@ -3331,10 +3348,9 @@ function bmRegionDrill(list){
 /* ---------- the controls, in the upper right of the well ----------
    The mode, the two open questions and the brush. The two questions are
    choices and not settings: Mark is question A with all three of its
-   readings in view, Heat is the four switches with Isotherm on. Heat only
-   shows in Pain, because in Pattern it changes nothing a person can see, and
-   it is a menu because it has a measured default and he is confirming it
-   rather than choosing blind. Written only when something in it changed,
+   readings in view, Heat was the four switches with Isotherm on, until he
+   chose Fade by looking and the menu went, 30 November (BMVAR's note).
+   Written only when something in it changed,
    so a control keeps its focus under a keyboard.
 
    OUT OF THE SUB BAR AND ONTO THE PICTURE, SHUT. LM in TASKS.md, his words:
@@ -3350,10 +3366,8 @@ function bmRegionDrill(list){
    Whole body stays out of the fold. It is the way back from an opened
    region, and a way back hidden behind a shut control is no way back, so it
    stands beside the circle whenever the view is zoomed, open or shut. */
-var BMSELSTY='min-height:44px;min-width:44px;max-width:100%;background:var(--panel-2);color:var(--ink);'
- +'border:1px solid var(--edge);border-radius:var(--r-xs);padding:8px 10px;font-family:var(--sans);font-size:13.5px;cursor:pointer';
 /* the sheet's glass inks for the one token the Mark row reads that the
-   overlays do not: a button's hover and the Heat menu are panel-2, and the
+   overlays do not: a button's hover is panel-2, and the
    theme's own panel-2 is paper under Snow while this well stays dark */
 var BMMKTOK='--panel-2:rgba(40,44,58,.86);';
 /* THE MARK CIRCLE IS GONE, 29 November, and the corner is not. His words:
@@ -3397,16 +3411,12 @@ function bmBars(){
  var zoomed=bmAimZoomed(), zb=mk.querySelector('[data-bmwhole]');
  if(zb&&zb.hidden!==!zoomed){zb.hidden=!zoomed;BM.bandStale=true;}
  var body=BM.well.querySelector('#bmmkb'); if(!body)return;
- var sig=[BM.mode,BM.variant].join('|');
+ /* the Clear pill is in the signature, so it comes and goes with the paint */
+ var painted=BM.mode==='pain'&&!!BM.paint&&BM.paint.some(function(P){return P.some(Boolean);});
+ var sig=[BM.mode,painted].join('|');
  if(sig===body.getAttribute('data-bmsig'))return;
  BM.bandStale=true;
  var foc=document.activeElement&&body.contains(document.activeElement)?document.activeElement.id:null;
- var eye=function(t,f){return '<'+(f?'label for="'+f+'"':'span')+' class="pm-eye" style="align-self:center;margin:0 2px 0 8px">'+t+'</'+(f?'label':'span')+'>';};
- var btn=function(k,v,t,on){return '<button type="button" class="pm-lb'+(on?' on':'')+'" aria-pressed="'+!!on+'" data-'+k+'="'+v+'">'+t+'</button>';};
- var opt=function(v,t,on){return '<option value="'+v+'"'+(on?' selected':'')+'>'+esc(t)+'</option>';};
- /* a label and its control wrap as one. Loose, at 390 in Pain, Heat ended
-    one line and its menu began the next, a label pointing at nothing */
- var grp=function(x){return '<span style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:5px;max-width:100%">'+x+'</span>';};
  /* PATTERN AND PAIN ARE NOT HERE ANY MORE. Pain is a cluster in the
     overlays, KV: "Pain, flow. I guess flow would be cluster." Its circle
     switches BM.mode exactly as these two buttons did, and two controls for
@@ -3414,13 +3424,31 @@ function bmBars(){
  /* the Mark row that led this was question A's three readings; answered
     and removed 29 November (bmMkBuild above), so Pattern writes nothing here
     and the row is display none while empty (.bm-mkb:empty) */
+ /* THE HEAT MENU AND ITS BAR ARE GONE, 30 November. His words, circling
+    the whole row, Heat, its menu, Brush and Clear paint: "The upper
+    right-hand menu that says heat with the fade types is not working ... I
+    just need one style. Then get rid of that menu on the upper right." The
+    style is fixed at Fade (BMVAR's note), so the menu has nothing left to
+    choose. Brush is not a style: it is how heavy a press paints, which is
+    the weight his heat map is a map of, so it stays, and so does a way to
+    clear the lot. Both are what Whole body already is in this corner, one
+    glass pill each, the glass capsule round them is gone, and the word
+    Brush gives way to the Pain key's own drop with its meaning on hover.
+    Clear only stands while there is paint to clear, since a control that
+    changes nothing is a dead control. */
  var h='';
- if(BM.mode==='pain')h+=grp(eye('Heat','bmvar')+'<select id="bmvar" style="'+BMSELSTY+'">'
-  +['A','B','C','D'].map(function(k){return opt(k,BMVAR[k].nm,BM.variant===k);}).join('')+'</select>')
-  +grp(eye('Brush','bmbrush')+'<input type="range" id="bmbrush" min="1" max="10" step="1" value="'+BM.brush
-  +'" style="align-self:center;width:112px;accent-color:'+PMC.Sacral+'">'
-  +'<span class="pm-eye" id="bmbrushv" style="align-self:center;min-width:2ch">'+BM.brush+'</span>'
-  +btn('bmclear','1','Clear paint',false));
+ if(BM.mode==='pain'){
+  /* the tip is written on every pointer, unlike fbTip: an orb wears its
+     word under the ring and this drop does not, so on a phone the tip is
+     the only way its meaning is reached */
+  var tip=function(t){return ' data-tip="'+esc(t)+'"';};
+  h+='<label for="bmbrush" class="pm-lb bm-whole bm-brush"'+tip('Brush: how heavy one press paints, from 1 to 10. The heat is hotter where you paint heavier.')+'>'
+   +'<span class="bm-brushi">'+fbSvg(BMOVL.pain.ic)+'</span>'
+   +'<input type="range" id="bmbrush" min="1" max="10" step="1" value="'+BM.brush+'" aria-label="Brush"'
+   +' style="width:84px;accent-color:'+PMC.Sacral+'">'
+   +'<span id="bmbrushv" class="bm-brushv">'+BM.brush+'</span></label>';
+  if(painted)h+='<button type="button" class="pm-lb bm-whole" data-bmclear="1"'
+   +tip('Clears all the pain you painted, on both figures.')+'>Clear</button>';}
  /* THE REGION MENU IS GONE. It was the only way to reach a region without
     finding it on the figure, and it was a closed menu of 48 lines: every
     name hidden until opened, which is recall over recognition. The region
@@ -3432,15 +3460,11 @@ function bmBars(){
     Round LQ took that panel off the bottom and put each side on its own
     shelf beside its figure. */
  body.innerHTML=h; body.setAttribute('data-bmsig',sig);
- var vr=body.querySelector('#bmvar');
- if(vr)vr.onchange=function(){BM.variant=vr.value;BM.stillKey='';BM.litKey='';BMG.heat[0]._k=BMG.heat[1]._k='';
-  /* replay the switch, so the difference is seen and not only set */
-  if(BM.mode==='pain'){BM.pg=0;BM.ph=0;BM.mode='pattern';bmSetMode('pain');}bmBars();};
  var br=body.querySelector('#bmbrush');
  if(br)br.oninput=function(){BM.brush=+br.value;var o=document.getElementById('bmbrushv');if(o)o.textContent=br.value;};
  body.querySelectorAll('[data-bmclear]').forEach(function(el){el.onclick=function(){
   BM.paint[0].fill(0);BM.paint[1].fill(0);bmRebuild(0);bmRebuild(1);bmTouchHeat();bmMarkVals();BM.dirty=true;
-  var s=bmSelOne();if(s.length)bmRegionDrill(s);bmRegBar();bmOvPaint(BM.r);};});
+  var s=bmSelOne();if(s.length)bmRegionDrill(s);bmRegBar();bmOvPaint(BM.r);bmBars();};});
  if(foc){var back=document.getElementById(foc);if(back)back.focus();}}
 /* THE MASKS DOOR HAS ONE CONTROL, and only while a region is opened: the way
    back to the whole body. Mark changes the address marks and Heat and Brush
@@ -3725,8 +3749,8 @@ var BMOVL={
   tip:'The masks, as dots on the figure that fill in as each one carries weight.'},
  /* two rings, one inside the other, the way a heat map's contours close on
     the hottest point. Ring, not fill. Named Charge and not Heat, because
-    Heat is already the Pain mode's own switch (bmvar) and one word is one
-    concept. */
+    Heat was the Pain mode's own switch (bmvar) when this was named, and one
+    word is one concept. */
  heat:{nm:'Charge',ic:'M12 3.8a8.2 8.2 0 100 16.4 8.2 8.2 0 100-16.4zM12 8.6a3.4 3.4 0 100 6.8 3.4 3.4 0 100-6.8z',
   tip:'Charge, as heat: where your charge sits in the body, as a glow on the figure. Each glow is an address\'s own charge, in its point\'s colour, so the same brightness means the same charge on everyone. Pain you paint is a separate reading and is never mixed in.'},
  pain:{nm:'Pain',ic:'M12 3.6c3.4 4.2 5.6 7.3 5.6 10.2a5.6 5.6 0 01-11.2 0c0-2.9 2.2-6 5.6-10.2z',
