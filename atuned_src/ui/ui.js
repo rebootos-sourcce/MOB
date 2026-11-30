@@ -685,7 +685,13 @@ function wireSections(){
       The rail carries a tail below its last section so there is always room
       to finish the move. Without it scrollTop clamped and the header stopped
       530px short, which is a movement that starts and does not arrive. */
-   var top=sc.getBoundingClientRect().top;
+   /* the top is the rail's padding edge and not its border edge, 30 November.
+      Measured from the border edge the header landed flush on the panel's
+      rim, 16 pixels above where the rail's first line sits. A bare word there
+      read as merely tight; once the left rail's headers became outlined rows
+      (head.html, "THE LEFT RAIL'S HEADERS ARE BUTTONS") the rim and its
+      rounded corner cut the row's top edge off on every press. */
+   var top=sc.getBoundingClientRect().top+(parseFloat(getComputedStyle(sc).paddingTop)||0);
    sc.scrollTop+=(hd.getBoundingClientRect().top-top);
    void was; void opening;};});
  paintSections();}

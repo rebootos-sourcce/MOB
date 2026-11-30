@@ -2730,6 +2730,29 @@ body.punch .rt-cell{box-shadow:none;background:var(--panel-2)}
 .lsec-hd>span{display:inline-flex;align-items:center;gap:9px;min-width:0}
 .lsec-ic{width:16px;height:16px;flex:0 0 auto;fill:none;stroke:currentColor;
  stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+/* THE LEFT RAIL'S HEADERS ARE BUTTONS, 30 November. His words on the live
+   Field: "the buttons for the field left menu. I asked for buttons, and I
+   want those as buttons." Since task 64 took Psyche off, this rail is Root
+   Energetics and Psychospiritual and nothing else, and both were a bare word
+   on the panel with a chevron 8 pixels wide as the only sign they open. This
+   is not a new shape: Punch has drawn these headers as a filled row since it
+   landed (body.punch .lsec-hd, near the top of this sheet). The other themes
+   take the same row outlined, the ground and edge the rail's own root tiles
+   and .btn stand on, with .btn's hover ground and a press that gives. The
+   Summary is left as it was: there these headers are one flat reading with
+   no press at all (the rules keyed body.tab-summary #lcol, far below), so a
+   button shape there would promise a control that does nothing. Root
+   Energetics stops short of the fold key over its right end instead of
+   running under it, so the fold is still its own target. */
+body:not(.tab-summary) #lpanel .lsec-hd{margin:0 0 10px;padding:0 12px;
+ background:var(--panel-2);border:1px solid var(--edge);border-radius:var(--r-xs);
+ transition:background-color var(--t-micro) var(--ease-out),border-color var(--t-micro) var(--ease-out),
+  color var(--t-micro) var(--ease-out),transform var(--t-micro) var(--ease-out)}
+body:not(.tab-summary) #lpanel .lsec-hd:hover{background:var(--sunk);border-color:var(--edge-2)}
+body:not(.tab-summary) #lpanel .lsec-hd:active{transform:scale(.985)}
+body:not(.tab-summary) #lpanel .lsec.open>.lsec-hd{border-color:color-mix(in srgb,var(--gold) 40%,var(--edge))}
+body:not(.tab-summary) #lpanel .lsec[data-sec=energetics]>.lsec-hd{width:calc(100% - 52px)}
+body.punch:not(.tab-summary) #lpanel .lsec-hd{border-color:transparent}
 /* YOUR PATTERNS, ui/loopread.js. The Field's rail copy of this block came
    off 14 November, his words, "I'm not quite certain what that does or
    what it's for"; its hide rule went with it. Summary's own zone, #sumloop,
@@ -4577,6 +4600,8 @@ select#psel optgroup{background:var(--sunk);color:var(--dim);font-style:normal;
  transition:border-color var(--t-micro) var(--ease-out),background-color var(--t-micro) var(--ease-out)}
 .bm-pt svg{width:24px;height:24px}
 .bm-pt:hover{color:var(--ink);border-color:var(--mid)}
+/* the press the overlay keys above it give, so one rail presses one way */
+.bm-pt:active{transform:scale(.95)}
 .bm-pt:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .bm-pt.on{background:var(--gold);border-color:var(--gold)}
 /* the keys' pill, moved from over a ring to over a tile's corner */
@@ -8843,10 +8868,28 @@ body.tab-energy #bmlrail,body.tab-compass #cnlrail{display:block}
    every row centred: the symmetry ruling of 16 November. */
 .bm-rail{display:flex;flex-direction:column;align-items:center;gap:12px;flex:none;order:0;padding:0}
 .bm-rail .fb-grp{display:flex;justify-content:center;gap:12px}
+/* A KEY IS A BUTTON YOU CAN SEE IS ONE, 30 November. His words on the live
+   page: "Please do the cosmetic changes for the body, for the buttons ... I
+   asked for buttons, and I want those as buttons." BR1 asked for "buttons in
+   the left rail" and they landed as a hairline frame on a transparent ground,
+   so a key that was off (Pain, Flow, the three complexes) read as an empty
+   card around a dim ring, which is a picture of a control and not one. They
+   take the ground the part tiles under them already stand on (.bm-pt,
+   --panel-2 inside the rail's own edge), so the rail is one set of buttons
+   in one language: a hover that lifts the ground, a press that gives under
+   the finger, and on is an accent ground as well as an accent edge, so on
+   and off differ by more than a line one pixel wide. Nothing they do moved. */
 .bm-rail .fb-b{width:76px;height:92px;box-sizing:border-box;padding:9px 4px 8px;justify-content:flex-start;gap:6px;
- border:1px solid var(--edge-2);border-radius:var(--r-s);background:transparent}
-.bm-rail .fb-b:hover{border-color:var(--mid)}
-.bm-rail .fb-b.on{border-color:color-mix(in srgb,var(--accent) 55%,var(--edge-2))}
+ border:1px solid var(--edge-2);border-radius:var(--r-s);background:var(--panel-2);
+ box-shadow:inset 0 1px 0 color-mix(in srgb,var(--ink) 6%,transparent),0 2px 6px var(--fb-shade);
+ transition:background-color var(--t-micro) var(--ease-out),border-color var(--t-micro) var(--ease-out),
+  box-shadow var(--t-micro) var(--ease-out),transform var(--t-micro) var(--ease-out)}
+.bm-rail .fb-b:hover{border-color:var(--mid);background:color-mix(in srgb,var(--ink) 7%,var(--panel-2))}
+.bm-rail .fb-b:active{transform:scale(.97);box-shadow:inset 0 1px 2px var(--fb-shade)}
+.bm-rail .fb-b.on{border-color:color-mix(in srgb,var(--accent) 55%,var(--edge-2));
+ background:color-mix(in srgb,var(--accent) 14%,var(--panel-2))}
+/* Punch outlines nothing, as .bm-pt there: the ground alone carries it */
+body.punch .bm-rail .fb-b{border-color:transparent;box-shadow:none}
 /* A FIXED TWO LINE BOX FOR EVERY NAME, 29 November, top aligned, so a row
    where Hyper complexes and Super complexes break over two lines keeps the
    same top for its rings and its first line as a row where every name is
