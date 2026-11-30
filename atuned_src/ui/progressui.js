@@ -8,7 +8,7 @@ function progressHostCare(){
 function progressHostCanSee(k){
  try{
   if(progressHostCare()||!CURP||showOnly(CURP))return false;
-  return planSees(CURP.plan,k,planInGift((CURP.meter&&CURP.meter.unique)||[]));
+  return typeof lockSees==='function'&&lockSees(k);
  }catch(e){return false;}
 }
 function progressHostRead(now){
@@ -26,3 +26,49 @@ function progressHostEvidence(L,m){
  var text=proof.rows.length?proof.rows.map(function(x){return x.status==='removed'?'Evidence no longer current':x.at?'Evidence recorded '+String(x.at).slice(0,10):'Evidence present';}).join('. '):'Earlier record, no specific evidence reference.';
  return '<details class="ld-proof" data-progress="1"><summary>What earned it</summary><span>'+esc(date)+'. '+esc(text)+'</span></details>';
 }
+
+/* Introductions explain newly available tools, not the person's identity.
+   At most one inline card. The receipt means explicitly acknowledged. */
+var PG_INTRO_COPY={
+ 'i.saboteur':['Saboteurs','Explore how several patterns can work together. A reading is a possibility, not a label for you.'],
+ 'i.complex':['Complexes','Explore how saboteurs can combine. You can review the connections before deciding what to work on.'],
+ 'i.hyper':['Hyper complexes','Explore how complexes can form a larger pattern. The reading is not a diagnosis.'],
+ 'i.super':['Super complexes','Explore how hyper complexes can combine. You decide what, if anything, fits your experience.'],
+ 'i.graph':['Coherence over time','You now have readings to compare. This graph is separate from the points you earn for actions.']
+};
+function progressHostIntroFlags(p,now){
+ var f={care:progressHostCare(),sample:!p||typeof showOnly!=='function'||showOnly(p)||(typeof S!=='undefined'&&S.who>0),allowed:{},present:{},graphReady:false};
+ if(f.care||f.sample||p!==CURP)return f;
+ try{
+  var r=compute();
+  [['saboteur','sab','sabs'],['complex','cx','cxs'],['hyper','hy','hys'],['supercomplex','sup','sups']].forEach(function(row){
+   f.allowed[row[0]]=progressHostCanSee(row[1]);
+   f.present[row[0]]=f.allowed[row[0]]&&Array.isArray(r[row[2]])&&r[row[2]].length>0;
+  });
+  f.graphReady=SPANS.some(function(sp){var sr=seriesRead(p,sp.k,now);return sr.state==='line'&&new Set(sr.pts.map(function(x){return x.ms;})).size>=2;});
+ }catch(e){f.allowed={};f.present={};f.graphReady=false;}
+ return f;
+}
+function progressHostIntroHtml(now){
+ var p=typeof CURP!=='undefined'?CURP:null;
+ var k=progressIntroReady(p,progressHostIntroFlags(p,now))[0], copy=PG_INTRO_COPY[k];
+ if(!copy)return '';
+ return '<div class="ld-intro" data-progress="1"><div class="pm-eye">'+esc(copy[0])+'</div><p class="ld-p">'+esc(copy[1])+'</p><button type="button" class="btn" data-pg-intro="'+esc(k)+'" data-pg-record="'+esc(p.id)+'">Got it</button><span role="status" data-pg-status></span></div>';
+}
+function progressHostAck(k,recordId,now){
+ var p=typeof CURP!=='undefined'?CURP:null;
+ if(!p||p.id!==recordId)return {ok:false,why:'record_changed'};
+ var result=progressShowIntro(p,k,now,progressHostIntroFlags(p,now));
+ if(!result.ok)return {ok:false,why:'not_available'};
+ var prior=p.progress;p.progress=result.progress;
+ try{if(pPersist())return {ok:true};}catch(e){}
+ if(prior===undefined)delete p.progress;else p.progress=prior;
+ return {ok:false,why:'not_saved'};
+}
+if(typeof document!=='undefined')document.addEventListener('click',function(e){
+ var b=e.target&&e.target.closest&&e.target.closest('[data-pg-intro]');if(!b)return;
+ var result=progressHostAck(b.getAttribute('data-pg-intro'),b.getAttribute('data-pg-record'),Date.now());
+ var panel=b.closest('.ld-intro');if(!panel)return;
+ if(result.ok||result.why!=='not_saved')panel.remove();
+ else {var msg=panel.querySelector('[data-pg-status]');if(msg)msg.textContent=' Not saved. Try again.';}
+});

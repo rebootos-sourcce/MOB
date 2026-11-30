@@ -5,7 +5,7 @@ var PG_SCHEMA_V=1, PG_RULE=1, PG_CAP={credits:100000,marks:10000,seen:50};
 function pgAddress(id){return Number.isInteger(id)&&NODES.some(function(n){return n.i===id;});}
 var PG_RATES=[null,{'ritual.day':5,'story.day':2,'address.first':5}];
 var PG_EVENTS=['ritual.day','story.day','address.first','seat.first','reading','turn.closed','story.recorded','fetter.activation.confirmed','entity.hit.confirmed'];
-var PG_INTROS=['i.saboteur','i.complex','i.hyper','i.graph'];
+var PG_INTROS=['i.saboteur','i.complex','i.hyper','i.super','i.graph'];
 var PG_QUARTERS=[
  {k:'discover',seat:'3rd Eye'}, {k:'play',seat:'Sacral'},
  {k:'flow',seat:'Root'}, {k:'embody',seat:'Heart'}, {k:'turn',seat:'Solar'}];
@@ -310,16 +310,17 @@ function progressApply(p,add){
  return errs.length?{ok:false,errs:errs}:{ok:true,progress:v};
 }
 function progressIntroReady(p,flags){
- flags=flags||{};if(flags.care)return [];
+ flags=flags||{};if(!p||flags.care||flags.sample)return [];
  var have={};(((p&&p.progress&&p.progress.seen)||[])).forEach(function(x){have[x.k]=1;});
  var res=[];
- [['i.saboteur','saboteur'],['i.complex','complex'],['i.hyper','hyper']]
+ [['i.saboteur','saboteur'],['i.complex','complex'],['i.hyper','hyper'],['i.super','supercomplex']]
   .forEach(function(x){if(!have[x[0]]&&flags.allowed&&flags.allowed[x[1]]
     &&flags.present&&flags.present[x[1]])res.push(x[0]);});
  if(!have['i.graph']&&flags.graphReady===true)res.push('i.graph');
  return res;
 }
 function progressShowIntro(p,k,now,flags){
+ if(!Number.isFinite(pgNow(now)))return {ok:false,errs:['introduction requires a valid moment']};
  if(progressIntroReady(p,flags).indexOf(k)<0)return {ok:false,errs:['introduction not eligible or already shown']};
  return progressApply(p,{credits:[],marks:[],seen:[{k:k,at:new Date(pgNow(now)).toISOString()}]});
 }

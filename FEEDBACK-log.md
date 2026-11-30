@@ -19,6 +19,13 @@ order of 27 September (FO). Each names the lettered round that holds the full
 record. The rulings behind them are in `DECISIONS.md`, and the measurements
 in `STABILITY.md`.
 
+## 2026-11-30 · owner · Achievements integration
+
+said: Continue the build; one achievement per Saboteur through Super-Complex, and one per activated Fetter.
+read: durable action receipts, independent of CQ, with one stable identity per entity. Reuse the release-hit ledger rather than award inferred patterns.
+change: source candidate on `feat/achievements-integration-2026-11-30`; original PR #168 preserved. See `docs/achievements-integration-2026-11-30/EXECUTION_LOG.md` for test evidence and open seams. Not deployed or merged.
+measure: 52 seam assertions, 43 entity and persistence assertions, 51,000 synthetic invariants passed against reconstructed engine. Browser and generated product gates open.
+
 ## 2026-09-26 · owner · Field, the second scare, and the punch list
 
 said: I shouldn't see text when I'm zoomed all the way out; text only fades

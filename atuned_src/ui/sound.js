@@ -684,7 +684,8 @@ function sfxCtx(){
 var SFX_HEARD={id:null, keys:{}};
 function sfxMarksNow(){
  try{ if(typeof progressHostRead!=='function'||!CURP)return [];
-  var read=progressHostRead(Date.now());return read.sample?[]:read.earned.map(function(m){return m.k;}); }catch(e){ return []; }}
+  if((typeof showOnly==='function'&&showOnly(CURP))||(typeof S!=='undefined'&&S.who>0))return [];
+  return ((CURP.progress&&CURP.progress.marks)||[]).map(function(m){return m.k;}); }catch(e){ return []; }}
 function sfxMarksTake(){
  if(typeof CURP==='undefined'||!CURP)return;
  if(SFX_HEARD.id!==CURP.id)SFX_HEARD={id:CURP.id, keys:{}};

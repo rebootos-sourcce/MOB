@@ -3556,12 +3556,13 @@ function ladderHtml(){
   [unp('installed','Installed'),ldn(l.clear,' axis',' axes')]]);
  h+='<div class="ld-led">'+LG.map(function(x){
   return '<div class="ld-r"><span>'+x[0]+'</span><b>'+x[1]+'</b></div>';}).join('')+'</div>';
+ h+=progressHostIntroHtml(L.now);
  /* Only saved marks, with evidence from the same personal record. */
  if(L.points)h+='<div class="ld-r" data-progress="1"><span title="Points record completed actions, not a reading of you.">Points</span><b>'+L.points.n+'</b></div>';
  if(L.earned.length){
   h+='<div class="pm-eye ld-mh" data-progress="1">Marks</div><div class="ld-marks" data-progress="1">';
   L.earned.forEach(function(m){
-   h+='<div class="ld-m" style="--c:'+seatCol(m.b)+'" title="'+esc(m.d)+'">'
+   h+='<div class="ld-m" style="--c:'+(m.b?seatCol(m.b):'var(--accent)')+'" title="'+esc(m.d)+'">'
     +'<span class="ld-mi"><svg viewBox="0 0 24 24" aria-hidden="true">'
     +'<path d="'+m.ic+'"/></svg></span>'
     +'<span class="ld-mn">'+esc(m.nm)+'</span>'
