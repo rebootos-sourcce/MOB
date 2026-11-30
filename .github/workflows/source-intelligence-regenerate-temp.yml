@@ -18,6 +18,8 @@ jobs:
         with: {node-version: '22'}
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
+      - name: Install canonical build compiler
+        run: npm install --no-audit --no-fund --no-save typescript@5.9.3
       - name: Regenerate and verify canonical products
         run: |
           set -euo pipefail
