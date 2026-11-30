@@ -301,7 +301,7 @@ function coneDraw(){
     other half: CONE.shells left on from before a plan lapsed must not draw
     what the plan cannot see, so it falls back to the needle, which every tier
     has. coneOpen clears the flag itself on the next press or entry. */
- if(!CONE.side){if(CONE.top)conePlan(); else if(CONE.shells&&lockSees('reg'))coneRegisters(); else coneNeedle(); return;}
+ if(!CONE.side){if(CONE.top)conePlan(); else if(CONE.shells&&lockSees('reg'))coneRegisters(); else coneNeedle(); coneSonPaint(); return;}
  var W=c.width/CONE.dpr, H=c.height/CONE.dpr;
  /* THE FLOOR COLOUR IGNORED THE LIGHTING. It was hx(PAL.Root), the Dark
     palette, typed in, so under Lumen and Glass white the floor rings, the
@@ -388,6 +388,7 @@ function coneDraw(){
      names, thirty units wide, two per axis. One box per axis, on the node, is
      what is left once the names are gone. */
   CONE.hits.push({x:h.p.x,y:h.p.y,r:16,m:h.m,end:'up'});});
+ coneSonPaint();
 
  /* the axis, and what sits at each end of it */
  (function(){
@@ -2283,8 +2284,12 @@ function coneRegisters(){
  for(q=0;q<7;q++){var col=bc(BANDS[q]);
   LC.push(rgsSat(mixc(col,ink,.06+.26*CQ),RGS_SAT));
   DC.push(rgsSat([Math.round(col[0]*.26),Math.round(col[1]*.22),Math.round(col[2]*.22)],RGS_SAT));
-  VA.push(RGS.on[q]?(hs<0?1:(hs===q?1.35:.35)):0);}
+  var sb=PMBANDS.find(function(b){return b.b===BANDS[q];}), sf=sb?sonifyPulse('chakra:'+sb.k):0;
+  VA.push(RGS.on[q]?(hs<0?1:(hs===q?1.35:.35))*(1+.3*sf):0);}
  LC.push(rgsSat(hot,RGS_SAT)); DC.push(LC[7]); VA.push(1);
+ var sonAddr=-1,sonA=0;
+ if(!REDUCED&&SONIFY_VISUAL&&SONIFY_VISUAL.key.indexOf('address:')===0){
+  sonA=sonifyPulse(SONIFY_VISUAL.key);if(sonA>0)sonAddr=ad.findIndex(function(a){return 'address:'+a.n.i===SONIFY_VISUAL.key;});}
  var br=REDUCED?1:.86+.14*Math.sin(TAU*CONE.t/4.2);
  var nCore=Math.round((RGS.n-RGS.tot)*CQ*CQ), tf=REDUCED?0:CONE.t/3.6;
  /* PROJECT, and bucket by depth for the back to front pass: a counting
@@ -2319,7 +2324,8 @@ function coneRegisters(){
   if(s2===7){cc=LC[7]; al=(.30*CQ+.05)*br; sz=1.2;}
   else if(dark){cc=DC[s2]; al=.72*Math.min(1,VA[s2]); sz=2.1;}
   else {var dA=.55+.45*clamp((Z[i]+1.2)/2.4,0,1);
-   cc=LC[s2]; al=cqA*(1-.55*ad[AI[i]].p)*dA*VA[s2]; sz=1.35;}
+   cc=LC[s2]; al=cqA*(1-.55*ad[AI[i]].p)*dA*VA[s2]; sz=1.35;
+    if(AI[i]===sonAddr&&sonA>0){al=Math.min(1,al*(1+.7*sonA));sz+=.5*sonA;}}
   sz*=(.75+.35*K[i])*zg;
   /* a whole number of pixels, with the light kept: a point drawn wider
      than it is carries less per pixel, and a narrower one more. ROUNDED
@@ -2357,8 +2363,8 @@ function coneRegisters(){
    address whose patch is nearest, on a shell that is drawn. The nearer of
    two patches under one point wins. No figure is printed: whether a weight
    is impaired or blocked is not ruled yet, and held is. */
-function rgsTipAt(x,y){
- var C=RGS.cam, ad=RGS.ad; if(!C||!ad)return '';
+function rgsPickAt(x,y){
+ var C=RGS.cam, ad=RGS.ad; if(!C||!ad)return null;
  var best=null, bs=1e9, bz=0;
  for(var i=0;i<ad.length;i++){var a=ad[i]; if(!RGS.on[a.si])continue;
   var R=C.Rt[a.si], wx=a.c[0]*R, wy=a.c[1]*R, wz=a.c[2]*R;
@@ -2370,8 +2376,12 @@ function rgsTipAt(x,y){
     far side: at the centre of Rosa the first cut named a Sacral patch
     behind the light instead of the light */
  if((!best||bz<0)&&Math.hypot(x-C.cx,y-C.cyy)<C.sc*.2)
-  return 'Your coherence, as the light at the centre.';
- if(!best)return '';
+  return {core:true};
+ return best;
+}
+function rgsTipAt(x,y){
+ var best=rgsPickAt(x,y);if(!best)return '';
+ if(best.core)return 'Your coherence, as the light at the centre.';
  var n=best.n, nm=/_Unnamed$/.test(n.k)?'An address with no name yet':n.k;
  return nm+((n.sq||0)>=4?', held at ':', at ')+n.b+'.';}
 /* one seat's circle, set to what it does now. The ring is the seat's own
@@ -2519,6 +2529,21 @@ function coneTxt(g,s,x,y,size,c,a,w,align){
 function W_ADDR(){return W;}
 /* nearest pole under the pointer, or nothing. Drawn front to back, so the
    nearest match wins rather than the first one found. */
+var CONE_SON_AT=null;
+function coneSonReading(h){
+ if(h&&h.n)return sonifyRegister({kind:'address',id:h.n.i},sonifyMode());
+ return h&&h.m&&h.path==null?sonifyBand(h.m.seat,sonifyMode()):null;
+}
+function coneSonPaint(){
+ if(!SONIFY_VISUAL||REDUCED||!CONE.g||!CONE.hits.length)return;
+ var now=performance.now();if(SONIFY_VISUAL.key.indexOf('chakra:')!==0||now>=SONIFY_VISUAL.start+SONIFY_VISUAL.duration)return;
+ var g=CONE.g;g.save();g.setTransform(CONE.dpr,0,0,CONE.dpr,0,0);
+ CONE.hits.forEach(function(h){if(!h.m||h.path!=null)return;
+  var b=PMBANDS.find(function(b){return b.b===h.m.seat;}),a=b?sonifyPulse('chakra:'+b.k,now):0;
+  if(a<=0)return;g.beginPath();g.arc(h.x,h.y,Math.min(12,h.r),0,Math.PI*2);
+  g.strokeStyle=rgba(bc(h.m.seat),.75*a);g.lineWidth=1.6;g.stroke();});g.restore();
+}
+function coneSonHover(h){var r=coneSonReading(h),key=r&&r.key||null,was=CONE_SON_AT;CONE_SON_AT=key;if(key&&key!==was)sonifyPoint(r);}
 function coneHit(x,y){
  var best=null,bd=1e9;
  (CONE.hits||[]).forEach(function(h){
@@ -3350,9 +3375,9 @@ function coneOpen(inTab){
   var i=+b.getAttribute('data-cnax');
   /* hov is what lights the row and the node from above, where aiming turns
      nothing */
-  b.onmouseenter=function(){coneAimAt(i); CONE.hov=i;};
+  b.onmouseenter=function(e){coneAimAt(i); CONE.hov=i;if(e.isTrusted!==false)coneSonHover({m:MIRROR[i]});};
   b.onfocus=function(){coneAimAt(i); CONE.hov=i;};
-  b.onmouseleave=function(){CONE.spinTo=null; CONE.hov=-1;};
+  b.onmouseleave=function(){CONE.spinTo=null; CONE.hov=-1;CONE_SON_AT=null;};
   b.onclick=function(){
    var m=MIRROR[i]; if(!m)return;
    coneAimAt(i);
@@ -3405,6 +3430,8 @@ function coneOpen(inTab){
     return;}
    if(!CONE.drag){
     var h=coneHit(x,y);
+    var sh=!CONE.side&&!CONE.top&&CONE.shells&&lockSees('reg');
+    if(e.isTrusted!==false&&e.pointerType!=='touch'&&!e.buttons)coneSonHover(sh?rgsPickAt(x,y):h);
     /* from above a drag turns nothing, so the hand only says press, unless
        it is zoomed in, where a drag moves the figure */
     var still=CONE.top&&!CONE.side&&CONE.zT<=1.001;
@@ -3436,10 +3463,11 @@ function coneOpen(inTab){
    if(was&&!was.moved){
     var b=CONE.cv.getBoundingClientRect();
     var h=coneHit(e.clientX-b.left,e.clientY-b.top);
+    if(e.isTrusted!==false&&e.pointerType!=='mouse'&&!CONE.side&&!CONE.top&&CONE.shells&&lockSees('reg'))sonifyPoint(coneSonReading(rgsPickAt(e.clientX-b.left,e.clientY-b.top)));
     if(h&&h.path!=null){if(typeof runPathDrill==='function')runPathDrill(NDL_PATHS[h.path].p);}
-    else if(h)runTeacherDrill(h.m,h.end);}};
+    else if(h){if(e.isTrusted!==false&&e.pointerType!=='mouse')sonifyPoint(coneSonReading(h));runTeacherDrill(h.m,h.end);}}};
   CONE.cv.onpointercancel=function(e){coneUnptr(e); CONE.drag=null;};
-  CONE.cv.onpointerleave=function(){if(!CONE.side)CONE.hov=-1; CONE.ptr=null;};
+  CONE.cv.onpointerleave=function(){if(!CONE.side)CONE.hov=-1; CONE.ptr=null;CONE_SON_AT=null;};
   /* THE SCROLL WHEEL ZOOMS ABOUT THE POINTER, the Field's gesture. Only on
      the needle and the top view, which are the two that zoom. */
   CONE.cv.onwheel=function(e){if(CONE.side)return; e.preventDefault();
@@ -3448,7 +3476,7 @@ function coneOpen(inTab){
   }
  addEventListener('resize',coneLayout);}
 function coneClose(){
- CONE.open=false; CONE.tab=false; CONE.drag=null;
+ CONE.open=false; CONE.tab=false; CONE.drag=null;CONE_SON_AT=null;
  if(CONE.raf)cancelAnimationFrame(CONE.raf);
  if(CONE.ro){try{CONE.ro.disconnect();}catch(e){}}
  CONE.rows=null;
