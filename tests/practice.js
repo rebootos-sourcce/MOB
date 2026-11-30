@@ -572,6 +572,42 @@ SUITES.attribution=function(E,ok){
  d.go('outcome_record',Object.assign({},o,{practice_event_id:'pe1'}));
 };
 
+SUITES.longitudinal=function(E,ok){
+ const d=door(E,ok);
+ d.go('goal_create',{id:'g1',title:'One'});
+ d.go('goal_create',{id:'g2',title:'Other'});
+ d.go('behavior_define',{id:'b1',goal_id:'g1',behavior:'Speak'});
+ d.go('protocol_add',{id:'p1',class:'body',objective_id:'b1',steps:[{type:'behavior',instruction:'Walk'}]});
+ d.go('ritual_create',{id:'r1',protocol_id:'p1',title:'First'});
+ [5,35,65].forEach(day=>{
+  const id='pe'+day,t=at(day);
+  d.go('event_schedule',{id,ritual_id:'r1',scheduled_at:t},t);
+  if(day===35)d.go('event_move',{id,to:'missed'},at(day+3));
+  else ['available','started','completed'].forEach(to=>d.go('event_move',{id,to},t));
+ });
+ const ev=(id,type,dimension,day,extra)=>d.go('evidence_record',Object.assign({id,source:'user',type,dimension,goal_id:'g1',metric:'test',before:8,after:3},extra||{}),at(day));
+ ev('i1','internal','affect',5,{later:8,context:'A'});
+ ev('b1e','behavioral','effect',35,{context:'B'});
+ ev('n1','negative','effect',65,{context:'A'});
+ ev('c1','behavioral','effect',65,{metric:'completion'});
+ ev('f1','internal','affect',91); ev('other','outcome','effect',65,{goal_id:'g2'});
+ d.go('outcome_record',{id:'o1',goal_id:'g1',metric:'test',status:'improved',evidence_ids:['b1e']},at(66));
+ const prior=J(d.P),r=E.practiceLongitudinalRead(d.P,'g1',at(90)),[a,b,c]=r.windows;
+ ok(r.ok&&J(r.windows.map(w=>w.days))===J([30,60,90]),'three explicit trailing windows');
+ ok(a.fidelity.scheduled===1&&b.fidelity.scheduled===2&&c.fidelity.scheduled===3,'window boundaries are exact');
+ ok(b.fidelity.missed===1&&b.fidelity.completed===1&&c.fidelity.completed===2&&c.fidelity.attempted===2,'recorded execution separated from misses');
+ ok(c.dimensions.internal.length===1&&c.dimensions.internal[0].before===8&&c.dimensions.internal[0].after===3&&c.dimensions.internal[0].later===8,'before after and later preserved; future excluded');
+ ok(c.dimensions.outcome.length===0,'foreign goal excluded');
+ ok(a.negativeEvidence.length===1&&J(a.completionEvidenceRefs)===J(['c1']),'negative and completion evidence separate');
+ ok(a.reportedOutcomes[0].reportedStatus==='improved','reported verdict not inferred');
+ ok(c.distinctReportedContexts===2&&c.contextTransfer==='NOT_ASSESSED','multiple contexts are not proof of transfer');
+ ok(r.windows.every(w=>w.integration==='NOT_ASSESSED'&&w.causation==='NOT_ASSESSED'),'no inference of resolution or causation');
+ ok(J(d.P)===prior&&J(r)===J(E.practiceLongitudinalRead(d.P,'g1',at(90))),'pure and deterministic');
+ ok(!E.practiceLongitudinalRead(d.P,'missing',at(90)).ok&&!E.practiceLongitudinalRead(d.P,'g1','invalid').ok,'invalid scope refused');
+ const legacy=clone(d.P); legacy.practice_events[0].evidence_ids=['other'];
+ ok(E.practiceEffectAffect(legacy,{practice_event_id:'pe5'}).effect.n===0&&E.practiceStage(legacy,'pe5')==='completed','legacy wrong evidence cannot advance existing readers');
+};
+
 SUITES.provenance=function(E,ok){
  const W=world(E,()=>{}).P;
  const bad=(mut,frag,what)=>{const Q=clone(W); mut(Q); const errs=[]; E.practiceValidate(errs,Q,'practice');

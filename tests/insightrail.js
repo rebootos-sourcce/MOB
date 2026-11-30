@@ -405,6 +405,45 @@ async function gate(browser,file,ok){
  ok(surf.length>=8&&surf.every(s=>s.selI>=0&&s.after.length===0&&!s.bad),
   'AFTER: on every surface nothing renders after Selection and Flow, Seats, Running now and the Laws are not on the rail, '
   +JSON.stringify(surf.filter(s=>s.selI<0||s.after.length||s.bad).slice(0,3))+' of '+surf.length);
+ /* EVERYWHERE, 29 November, his words: the info rail is on the right "regardless
+    of the section of the app that they're in", Source AI at its very top, then
+    the patterns parent to child. Measured before it was built, the Insight
+    section was missing on the Journal, Imprints and Ritual. On every page on the
+    bar but two the column is drawn, the Insight section is its first visible
+    section, the Talk control stands first in it (stepped aside on the Journal,
+    which is the conversation), and the Chain is a line of real rungs, each a
+    tap tall, each kind word carrying its meaning. The Wisdom school keeps its
+    own rail (tests/kbtable.js) and Clients carries the client's
+    (tests/practitioner.js). */
+ const every=await pg.evaluate(async()=>{
+  const out=[]; const vis=e=>!!e&&e.getClientRects().length>0&&getComputedStyle(e).display!=='none';
+  for(const t of TABDEF){
+   if(t.k===TAB.KNOW||t.k===TAB.PRACTITIONER)continue;
+   setTab(t.k); render(); await new Promise(z=>setTimeout(z,60));
+   const secs=[...document.querySelectorAll('#rpanel>.lsec')].filter(vis).sort((a,b)=>a.getBoundingClientRect().top-b.getBoundingClientRect().top);
+   const you=document.querySelector('#rpanel .lsec[data-sec="you"]'), h=document.getElementById('sumhello');
+   const rungs=[...document.querySelectorAll('#inspath .ich-r')];
+   out.push({nm:t.nm, col:vis(document.getElementById('rcol')), first:secs.length?secs[0].getAttribute('data-sec'):'',
+    hello:vis(h), helloFirst:vis(h)?[...you.querySelector('.lsec-bd').children].filter(vis)[0]===h:null,
+    rungs:rungs.length, low:rungs.filter(r=>r.getBoundingClientRect().height<44).length,
+    bare:rungs.filter(r=>r.classList.contains('ich-up')?[...r.querySelectorAll('.ich-c')].some(c=>!c.getAttribute('data-tip')):!(r.querySelector('.ich-k')||{getAttribute:()=>''}).getAttribute('data-tip')).length,
+    head:!!document.querySelector('#inspath .ich-h[data-tip]')});}
+  return out;});
+ const wrong=every.filter(e=>!e.col||e.first!=='you'||e.rungs<3||e.low||e.bare||!e.head||(e.nm==='Journal'?e.hello:!(e.hello&&e.helloFirst)));
+ ok(every.length>=9&&wrong.length===0,
+  'EVERYWHERE: the rail, Insight first, Talk to Source AI at its top and the Chain under the reading, on every page on the bar, '
+  +JSON.stringify(wrong.slice(0,3))+' of '+every.length);
+ const follow=await pg.evaluate(async()=>{
+  setTab(TAB.FIELD); const r=computeSeen(); S.pin=r.cxs[2]; runDrill(S.pin); render(); await new Promise(z=>setTimeout(z,60));
+  const rows=[...document.querySelectorAll('#inspath .ich-r')];
+  const sel=rows.filter(x=>x.classList.contains('sel')).map(x=>x.querySelector('.ich-nm').textContent);
+  const up=[...document.querySelectorAll('#inspath .ich-up .ich-c')].map(c=>c.getAttribute('aria-label'));
+  const kinds=rows.filter(x=>x.querySelector('.ich-k')).map(x=>x.querySelector('.ich-k').textContent);
+  const pin=S.pin.nm; S.pin=null; rdClose(); render();
+  return {pin,sel,kinds,up};});
+ ok(follow.sel.length===1&&follow.sel[0]===follow.pin&&follow.kinds[follow.kinds.length-1]==='address'
+  &&follow.kinds.indexOf('saboteur')>follow.kinds.indexOf('complex')&&follow.up.length===3,
+  'EVERYWHERE: the Chain follows the selection, parent above child, ending on its address, '+JSON.stringify(follow));
  const laws=await pg.evaluate(()=>({n:document.querySelectorAll('#laws .nf').length,all:!!document.getElementById('allLaw'),
   inRail:!!document.querySelector('#rpanel #laws,#rpanel #allLaw'),hand:!!document.querySelector('#iqhand')}));
  ok(laws.n===21&&laws.all&&!laws.inRail&&laws.hand,'LAWS: the 21 law boxes and the all slider moved to the Intake fold, not lost, '+JSON.stringify(laws));
@@ -605,6 +644,8 @@ const MUT=[
  ['borrowed-text-in-card',"+'<div class=\"pm-eye\">Addresses</div><div class=\"ad-rows\">'\n  +lv.slice(0,8)","+'<div class=\"pm-eye\">Made of</div><div class=\"ad-rows\">'\n  +lv.slice(0,8)",'CARD: the Selection card holds none'],
  ['decimal-in-identity',"if(obj)fig=fmtPct('chain',obj.w);","if(obj)fig=obj.w.toFixed(1)+'%';",'PERCENT:'],
  ['stale-key-throws',"function railStack(r){\n var e=document.getElementById('stack'); if(!e)return;","function railStack(r){\n var e=document.getElementById('stack'); if(!e)return;\n try{if(localStorage.getItem('stkopen'))throw new Error('stale key');}catch(x){if(x.message==='stale key')throw x;}",'STALE:'],
+ ['rail-off-the-journal','body.tab-story .lsec[data-rail="right"]:not(.st-rail):not([data-sec="sel"]):not([data-sec="you"]){display:none}','body.tab-story .lsec[data-rail="right"]:not(.st-rail):not([data-sec="sel"]){display:none}','EVERYWHERE: the rail'],
+ ['chain-ignores-selection',"var pt=(pick&&pick(ps))||ps[0];","var pt=ps[ps.length-1];",'EVERYWHERE: the Chain follows'],
  ['rail-overflows-390','.ins-rd{position:relative;outline:none;border-radius:var(--r-xs)}','.ins-rd{position:relative;outline:none;border-radius:var(--r-xs);min-width:900px}','390: the rail fits'],
  ['blank-draws-bars',"if(r.unread){e.innerHTML=''; return;}","",'BLANK:'],
  ['safety-offer-kept',"if(x.ok&&ctx.safe)return {ok:false,ids:[],first:null,why:'safe'};","",'SAFETY:'],

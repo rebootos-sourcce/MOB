@@ -1154,7 +1154,7 @@ function practiceEffectAffect(P,f){
  if(f.practice_event_id){var pe=ix.practice_events[f.practice_event_id]; pick={}; (pe?pe.evidence_ids:[]).forEach(function(id){pick[id]=1;});}
  var out={effect:{n:0, ids:[]}, affect:{n:0, ids:[], quality:[]}};
  P.evidence.forEach(function(e){
-  if(pick&&!pick[e.id])return;
+  if(pick&&(!pick[e.id]||!pe||prEvidenceEventMismatch(e,pe,ix)))return;
   if(f.goal_id&&e.goal_id!==f.goal_id)return;
   if(f.protocol_id&&e.protocol_id!==f.protocol_id)return;
   if(f.ritual_id&&e.ritual_id!==f.ritual_id)return;
@@ -1182,15 +1182,82 @@ function practiceOutcomeRead(P,peId){
 /* the stage after a status, read off what is linked, never stored */
 function practiceStage(P,peId){
  var ix=prIndex(P), x=ix.practice_events[peId]; if(!x)return null;
- if(x.outcome_id)return 'outcome';
+ var outcome=ix.outcomes[x.outcome_id], goal=prEventGoal(x,ix);
+ if(outcome&&(!goal||outcome.goal_id===goal)&&!prOutcomeGoalMismatch(outcome,ix)&&
+    !(outcome.evidence_ids||[]).some(function(id){var e=ix.evidence[id];return e&&prEvidenceEventMismatch(e,x,ix);}))return 'outcome';
  if(x.evidence_ids.length){
-  var obs=x.evidence_ids.some(function(id){var e=ix.evidence[id]; return e&&e.source!=='user';});
-  var real=x.evidence_ids.some(function(id){var e=ix.evidence[id]; return e&&e.metric!==PR_COMPLETION;});
+  var obs=x.evidence_ids.some(function(id){var e=ix.evidence[id]; return e&&!prEvidenceEventMismatch(e,x,ix)&&e.source!=='user';});
+  var real=x.evidence_ids.some(function(id){var e=ix.evidence[id]; return e&&!prEvidenceEventMismatch(e,x,ix)&&e.metric!==PR_COMPLETION;});
   /* a person's own note that it ran verifies nothing; only an observation
      does, and only evidence that is not a completion is evidence */
   if(real)return 'evidence';
   if(obs)return 'verified';}
  return x.status;}
+
+/* A goal-scoped, read-only longitudinal evidence projection. These are
+   trailing UTC 24-hour windows, not a claim to reconstruct a historical
+   state or certify a 30/60/90-day milestone. The caller supplies asOf.
+   Read only recorded measurements, never infer a direction from a number,
+   completion from a schedule, or integration from internal change.
+   No text, notes, context labels, credentials or record writes. */
+function practiceLongitudinalRead(P,goalId,asOf){
+ var end=typeof asOf==='string'?Date.parse(asOf):NaN;
+ if(!P||!Array.isArray(P.goals)||!isFinite(end)||typeof goalId!=='string')return {ok:false,why:'goal and explicit readable as-of time required'};
+ var ix=prIndex(P), goal=ix.goals[goalId];
+ if(!goal)return {ok:false,why:'no such goal'};
+ var ms=function(v){return typeof v==='string'?Date.parse(v):NaN;};
+ var valid=function(v){return typeof v==='number'&&isFinite(v)?v:null;};
+ var beforeEnd=function(v){var n=ms(v);return isFinite(n)&&n<=end;};
+ if(!beforeEnd(goal.created_at))return {ok:false,why:'goal was not recorded by as-of time'};
+ var eventLinks=Object.create(null), selected=[];
+ P.practice_events.forEach(function(pe){
+  if(prEventGoal(pe,ix)!==goalId||!beforeEnd(pe.created_at))return;
+  selected.push(pe);
+  /* A later edit means we cannot reconstruct the earlier link set. */
+  if(!beforeEnd(pe.updated_at))return;
+  pe.evidence_ids.forEach(function(id){var e=ix.evidence[id];
+   if(e&&!prEvidenceEventMismatch(e,pe,ix))eventLinks[id]=true;});
+ });
+ var evidence=P.evidence.filter(function(e){
+  if(!beforeEnd(e.timestamp)||e.goal_id&&e.goal_id!==goalId)return false;
+  return e.goal_id===goalId||eventLinks[e.id]===true;
+ });
+ var windows=[30,60,90].map(function(days){
+  var start=end-days*86400000, inWindow=function(v){var n=ms(v);return isFinite(n)&&n>start&&n<=end;};
+  var fidelity={scheduled:0,attempted:0,completed:0,partial:0,missed:0,skipped:0,interrupted:0,statusUnknown:0,qualityReported:0,eventRefs:[]};
+  var dimensions={internal:[],behavioral:[],contextual:[],outcome:[]}, negative=[], completion=[], other=[], contexts=Object.create(null);
+  selected.forEach(function(pe){
+   if(!inWindow(pe.scheduled_at))return;
+   fidelity.scheduled++; fidelity.eventRefs.push(pe.id);
+   if(!beforeEnd(pe.updated_at)){fidelity.statusUnknown++;return;}
+   if(beforeEnd(pe.started_at))fidelity.attempted++;
+   if(pe.status==='completed'&&beforeEnd(pe.completed_at))fidelity.completed++;
+   else if(['partial','missed','skipped','interrupted'].indexOf(pe.status)>=0)fidelity[pe.status]++;
+   if(pe.quality&&valid(pe.quality.self_reported_quality)!==null)fidelity.qualityReported++;
+  });
+  evidence.forEach(function(e){
+   if(!inWindow(e.timestamp))return;
+   if(e.metric===PR_COMPLETION){completion.push(e.id);return;}
+   var row={id:e.id,at:e.timestamp,dimension:e.dimension,before:valid(e.before),after:valid(e.after),later:valid(e.later),value:valid(e.value)};
+   if(e.type==='negative')negative.push(row);
+   else if(Object.prototype.hasOwnProperty.call(dimensions,e.type))dimensions[e.type].push(row);
+   else other.push(row);
+   if(typeof e.context==='string'&&e.context.trim())contexts[e.context]=true;
+  });
+  var outcomes=[], excludedOutcomeRefs=[];
+  P.outcomes.forEach(function(o){
+   if(o.goal_id!==goalId||!inWindow(o.timestamp))return;
+   var usable=(o.evidence_ids||[]).filter(function(id){var e=ix.evidence[id];return e&&beforeEnd(e.timestamp)&&ms(e.timestamp)<=ms(o.timestamp)&&(!e.goal_id||e.goal_id===goalId)&&e.type!=='negative'&&e.dimension==='effect'&&e.metric!==PR_COMPLETION;});
+   if(prOutcomeGoalMismatch(o,ix)||(o.status!=='unclear'&&!usable.length)){excludedOutcomeRefs.push(o.id);return;}
+   outcomes.push({id:o.id,at:o.timestamp,reportedStatus:o.status,evidenceRefs:usable,before:valid(o.before),current:valid(o.current),target:valid(o.target)});
+  });
+  return {days:days,fromExclusive:new Date(start).toISOString(),through:new Date(end).toISOString(),fidelity:fidelity,
+   dimensions:dimensions,negativeEvidence:negative,completionEvidenceRefs:completion,otherEvidence:other,
+   distinctReportedContexts:Object.keys(contexts).length,reportedOutcomes:outcomes,excludedOutcomeRefs:excludedOutcomeRefs,
+   integration:'NOT_ASSESSED',causation:'NOT_ASSESSED',contextTransfer:'NOT_ASSESSED',replacement:'NOT_ASSESSED'};
+ });
+ return {ok:true,goalId:goalId,asOf:new Date(end).toISOString(),scope:'RECORDED_EVIDENCE_ONLY',windows:windows};
+}
 
 /* ============================================================
    THE RELEASE PROTOCOL CALLS THE RELEASE ENGINE (section 8, rule 8).

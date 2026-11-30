@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v3580 6298edb8 2026-11-30 03:02"><head><meta charset="utf-8">
+<html lang="en" data-build="v3585 7b0086a7 2026-11-30 03:42"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -3304,6 +3304,35 @@ body.snow .rootb[aria-pressed=true],body.glasswhite .rootb[aria-pressed=true]{co
 .ins-audio:empty{display:none}
 #insight{display:flex;flex-direction:column;gap:16px}
 #insight:empty{display:none}
+/* THE CHAIN, 29 November (railChain, ui/inforail.js). Framed the way the
+   stack under it is, the same rule above it, the same 16 and 18 around its
+   header, so the two read as one column of levels. One row a rung, a tap
+   tall, parent first; the rung's mark in its own colour, a thin line from
+   mark to mark, the name, and the kind in words at the right, whose meaning
+   is on hover and tap. */
+.ich-w{margin-top:16px;padding-top:22px;border-top:1px solid var(--edge)}
+.ich-w:empty{display:none}
+.ich{list-style:none;margin:4px 0 0;padding:0}
+.ich-r{position:relative;display:flex;align-items:center;gap:10px;min-height:var(--tap)}
+.ich-r+.ich-r::before{content:"";position:absolute;left:10.5px;top:-14px;height:28px;border-left:1px solid color-mix(in srgb,var(--mid) 45%,transparent);pointer-events:none}
+.ich-g{flex:0 0 22px;width:22px;height:22px;color:var(--c,var(--accent))}
+.ich-g svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ich-b{flex:1 1 auto;min-width:0;min-height:var(--tap);display:flex;align-items:center;padding:0 8px;border:0;
+ background:transparent;border-radius:var(--r-xs);font-family:var(--sans);font-size:13px;line-height:1.35;color:var(--ink);text-align:left;cursor:pointer}
+button.ich-b:hover{background:var(--panel-2)}
+.ich-b:focus-visible,.ich-k:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.ich-st{cursor:default}
+/* a long name wraps rather than losing its end: "Control Freak + Hyper-Vigilant" is two patterns, and cut at the plus it read as one */
+.ich-nm{min-width:0;overflow-wrap:anywhere;padding:5px 0}
+.ich-r.sel .ich-b{background:color-mix(in srgb,var(--c,var(--accent)) 16%,transparent)}
+/* the row above the patterns: three symbols, even thirds, parent at the left */
+.ich-up{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:8px}
+.ich-c{display:flex;align-items:center;gap:8px;min-width:0;min-height:var(--tap);font-size:13px;line-height:1.3;
+ color:var(--ink);cursor:help;border-radius:var(--r-xs)}
+.ich-c:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.ich-c .ich-nm{padding:0}
+.ich-k{flex:0 0 auto;display:flex;align-items:center;justify-content:flex-end;min-width:var(--tap);min-height:var(--tap);
+ padding:0 2px;font-size:11px;color:var(--mid);cursor:help;border-radius:var(--r-xs)}
 /* WHAT IS SELECTED: its chain mark in a ring, its name, its kind in words and
    its percent. Identity and nothing else, symbol first, header second. */
 .ins-id{display:flex;align-items:center;gap:12px;min-height:var(--tap)}
@@ -6291,7 +6320,7 @@ body.quiet .st-mic.on .st-dot::after,body.rm .st-mic.on .st-dot::after{animation
    nowhere else. The rail's other sections step aside there, except Selection,
    which is where Detail on an imprint opens its drill. */
 body:not(.tab-story) .lsec.st-rail{display:none}
-body.tab-story .lsec[data-rail="right"]:not(.st-rail):not([data-sec="sel"]){display:none}
+body.tab-story .lsec[data-rail="right"]:not(.st-rail):not([data-sec="sel"]):not([data-sec="you"]){display:none}
 /* THE FIELD'S RAIL HIDES NOTHING OF ITS OWN ANY MORE, 18 November. The four
    sections this block stepped aside on the Field alone (Flow, Running, Laws and
    the old foot button) are gone from the rail on every tab, not hidden: his
@@ -6320,10 +6349,20 @@ body.tab-story .lsec[data-rail="right"]:not(.st-rail):not([data-sec="sel"]){disp
    is the same as the bank's own for the rest of the row: not collapsed,
    not there, in or out of the bank. */
 body.tab-story #lcol{display:none}
-body.tab-story:not(.st-bank) .mid>.col:not(#lcol){display:none}
+/* THE INFO RAIL IS ON EVERY PAGE, 29 November, and the Journal is one of
+   them. OVERRIDDEN: round HY's "feel free to break that right navigation",
+   above, which took the right column off this page; his words on the 29th
+   put it back on every page, "regardless of the section of the app that
+   they're in" (ui/inforail.js has them in full). The column comes back
+   carrying the Insight section and Selection; the Talk control steps aside
+   here, since this page is the conversation. --rtrack is the column's one
+   width, 336 open and the fold's 58 shut, so the Journal's own heavier grid
+   rules below fold with the rail instead of holding an empty 336 track. */
+body{--rtrack:336px}
+body.rshut{--rtrack:58px}
 @media (min-width:1181px){
- body.tab-story:not(.st-bank) .mid{grid-template-columns:1fr}
- body.tab-story.st-bank .mid{grid-template-columns:1fr 336px}}
+ body.tab-story:not(.st-bank) .mid{grid-template-columns:minmax(0,1fr) var(--rtrack)}
+ body.tab-story.st-bank .mid{grid-template-columns:minmax(0,1fr) var(--rtrack)}}
 /* AND IT COMES BACK IN THE FULL VIEW, AS THE JOURNAL'S OWN. Ruled 2 November,
    his words: "use a left menu and the right menu." Full only: Simple keeps
    the ruling above word for word, because st-full is written only while
@@ -6350,10 +6389,10 @@ body:not(.tab-story) .st-lrail,body.tab-story:not(.st-full) .st-lrail{display:no
     it was and every tile in it keeps the size the 10 November "no row ends
     short" rule measured. Narrowing the tiles instead would have put
     Emotions' nine under the 24 pixel pointer floor. */
- body.tab-story.st-full:not(.st-bank) .mid{grid-template-columns:334px 1fr}
- body.tab-story.st-full.st-bank .mid{grid-template-columns:334px 1fr 336px}
- body.tab-story.st-full.lshut:not(.st-bank) .mid{grid-template-columns:58px 1fr}
- body.tab-story.st-full.lshut.st-bank .mid{grid-template-columns:58px 1fr 336px}
+ body.tab-story.st-full:not(.st-bank) .mid{grid-template-columns:334px minmax(0,1fr) calc(var(--rtrack) + 10px)}
+ body.tab-story.st-full.st-bank .mid{grid-template-columns:334px minmax(0,1fr) calc(var(--rtrack) + 10px)}
+ body.tab-story.st-full.lshut:not(.st-bank) .mid{grid-template-columns:58px minmax(0,1fr) calc(var(--rtrack) + 10px)}
+ body.tab-story.st-full.lshut.st-bank .mid{grid-template-columns:58px minmax(0,1fr) calc(var(--rtrack) + 10px)}
  /* ONE PANEL, NOT FOUR BOXES ON TWO GREYS, 10 November. His words: "the
     left-hand panel, fill that black in to all the way to the bottom...
     there's a seam between the left panel and the center column, remove
@@ -6424,7 +6463,9 @@ body:not(.tab-story) .st-lrail,body.tab-story:not(.st-full) .st-lrail{display:no
  body.tab-story.st-full #lpanel{border-right:0;border-radius:var(--r) 0 0 var(--r)}
  body.tab-story.st-full #stage{border-left:0;border-radius:0 var(--r) var(--r) 0}
  body.tab-story.st-full #story{padding-left:0}
- body.tab-story.st-full.st-bank #rcol{margin-left:10px}}
+ /* the 10 is the gap this view takes off its own grid (column-gap:0 above),
+    added to the track so the rail is the same 336 here as on every page */
+ body.tab-story.st-full #rcol{margin-left:10px}}
 /* the rail itself. Its heading is the rail's block heading (.rblk), the one
    the Field's left rail already sets Energy in, and it keeps its right end
    clear of the column's fold control, which sits over the head of #lpanel
@@ -6712,8 +6753,13 @@ body.tab-summary .lsec[data-rail="right"]:not([data-sec="sel"]):not([data-sec="y
    head with its name beside it: symbol first, the name second, and what it
    does one hover or tap away in its tip. Shown on the Summary only; every
    other tab with this rail either has the Journal itself or never asked. */
-.sum-hello{display:none}
-body.tab-summary .sum-hello{display:flex;align-items:center;gap:12px;width:100%;
+/* ON EVERY PAGE WITH THE RAIL, 29 November, the info rail ruling (ui/inforail.js
+   says it in his words): the very top of the rail is where Source AI talks to
+   the person, whichever page they are on. The Journal is the conversation
+   itself, so there the control steps aside rather than pointing at the page it
+   is on. */
+body.tab-story .sum-hello{display:none}
+.sum-hello{display:flex;align-items:center;gap:12px;width:100%;
  margin:0 0 16px;padding:8px 12px;border:1px solid var(--edge);border-radius:12px;
  background:none;color:var(--ink);font:inherit;font-size:14px;font-weight:500;
  text-align:left;cursor:pointer;outline-offset:4px;
@@ -8368,6 +8414,7 @@ body:not(.tab-intake) #iq{display:none!important}
    they replace are back, untouched. The ids and the data-sec keys are the
    identity, so a lookup by position cannot find the wrong one. */
 body:not(.tab-intake) .lsec.av-rail{display:none}
+body:not(.tab-prac) .lsec.pr-rail{display:none}
 body.tab-intake .lsec[data-sec="energetics"],body.tab-intake .lsec[data-sec="sel"]{display:none}
 body.tab-questions #iqp{display:flex!important;z-index:5;overflow-y:auto}
 body:not(.tab-questions) #iqp{display:none!important}
@@ -8388,11 +8435,14 @@ body.tab-imprints #imps{display:grid!important;z-index:5;grid-template-columns:1
  grid-template-rows:minmax(0,1fr);gap:12px;padding:18px;overflow:hidden}
 body:not(.tab-imprints) #imps{display:none!important}
 body.tab-imprints #lcol{display:none}
-body.tab-imprints:not(.imp-sel) #rcol{display:none}
-body.tab-imprints .lsec[data-rail="right"]:not([data-sec="sel"]){display:none}
+/* THE INFO RAIL IS ON THIS PAGE TOO, 29 November. OVERRIDDEN: the 27
+   November line above, "the right comes beside it only while a Detail drill
+   is open"; his words on the 29th put the rail on every page (ui/inforail.js).
+   It stands beside the two panes at all times now, the Insight section over
+   Selection, and a Detail still opens in Selection the way it did. */
+body.tab-imprints .lsec[data-rail="right"]:not([data-sec="sel"]):not([data-sec="you"]){display:none}
 @media (min-width:1181px){
- body.tab-imprints:has(#imps) .mid{grid-template-columns:minmax(0,1fr)}
- body.tab-imprints.imp-sel:has(#imps) .mid{grid-template-columns:minmax(0,1fr) 336px}}
+ body.tab-imprints:has(#imps) .mid{grid-template-columns:minmax(0,1fr) var(--rtrack)}}
 .imps-l,.imps-r{display:flex;flex-direction:column;gap:12px;min-width:0;min-height:0}
 .imps-l{border-radius:var(--r-s);padding:14px 16px;background:var(--sunk);
  box-shadow:0 0 0 1px var(--edge)}
@@ -8644,7 +8694,17 @@ body.tab-ritual #rit .rel-act{position:sticky;bottom:0;background:var(--bg);
    Field keeps it shut here, because the fold is their arrangement of the
    screen, and the one control it leaves is the way back. */
 body.tab-ritual #lpanel>*:not(.lfold):not(.fl-rail){display:none!important}
-body.tab-ritual #rpanel>*:not(.rfold):not(.fl-rail){display:none!important}
+body.tab-ritual #rpanel>*:not(.rfold):not(.fl-rail):not([data-sec="you"]){display:none!important}
+/* AND THE INFO RAIL STANDS UNDER THIS PAGE'S TRACKER, 29 November, the
+   team's pick, open to his correction. His words that day put Source AI and
+   the chain at the very top of the right rail on every page; his round SW
+   words on this rail were "I want everything in that right rail above the
+   fold", and tests/ritweek.js RW14 holds Avatar's own foot inside 1000.
+   Measured at 1600x1000 with seven points kept: the tracker alone ends at
+   932, 58 pixels of room; the Insight section above it put Avatar at 1498,
+   and even folded to its header, at 1014. Both cannot hold, so this page
+   keeps its tracker first, the way the Wisdom school keeps its own rail,
+   and the info rail follows directly under it in document order. */
 body:not(.tab-ritual) .fl-rail{display:none}
 /* THE BODY AND THE COMPASS EACH OWN THE LEFT COLUMN, 27 November, his words:
    "For the body, the left rail, all that content does not apply" and "Rip
@@ -13437,6 +13497,10 @@ body.tab-summary #spirit .sp-tile.rl-off{color:var(--dim)}
          while there is nothing to read. -->
      <div class="start" id="start"></div>
      <div id="insight"></div>
+     <!-- THE CHAIN, 29 November: one line from the address up to the
+          character, parent above child, written by railChain (ui/inforail.js)
+          off the same graph the trace card reads. -->
+     <div class="ich-w" id="inspath"></div>
      <div class="stack" id="stack"></div>
     </div>
    </div>
@@ -13469,6 +13533,18 @@ body.tab-summary #spirit .sp-tile.rl-off{color:var(--dim)}
    <div class="lsec av-rail open" data-rail="right" data-sec="avbec">
     <button class="lsec-hd" type="button"><span><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19.5V5.5M6 11l6-6 6 6"/></svg>Become</span><i></i></button>
     <div class="lsec-bd"><div id="avbec"></div></div>
+   </div>
+   <!-- THE CLIENT, THE PRACTITIONER'S INFO RAIL, 29 November. His words:
+        "the right practitioner rail will give information on that particular
+        user". On Clients only, where the practitioner's own Insight steps
+        aside, because the person this rail reads there is the client and
+        not the one signed in. Written by pracRail (ui/practitioner.js) from
+        the same summary the page reads and nothing wider: the example's
+        computed snapshot and practice history, or a live client's published
+        summary. Never a story. Above Selection, which stays last. -->
+   <div class="lsec pr-rail open" data-rail="right" data-sec="client">
+    <button class="lsec-hd" type="button"><span><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.4" r="3.6"/><path d="M5.2 19.6c.9-3.6 3.6-5.6 6.8-5.6s5.9 2 6.8 5.6"/></svg>Client</span><i></i></button>
+    <div class="lsec-bd"><div id="prrail"></div></div>
    </div>
    <div class="lsec" data-rail="right" data-sec="sel">
     <button class="lsec-hd" type="button"><span><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.8l12 7.4-5.4 1.4 3.2 6.2-2.6 1.4-3.2-6.2L6 18z"/></svg>Selection</span><i></i></button>
@@ -13854,9 +13930,26 @@ body.tab-summary #spirit .sp-tile.rl-off{color:var(--dim)}
    rule, its comment after the row. It is a branch of 54's intercostal
    nerves, the nesting of Q4, which is the same relation 46 already stands
    in and is the owner's to rule, not this table's.
+   ON 29 NOVEMBER THE AMBIGUOUS NAMES, on the team pick the board records
+   for Q3: rename each to the most specific real structure in its own
+   territory, cited to a Rohen 7e page, the old name kept in a comment. A
+   name moved only where a page read labels one structure it can mean, in
+   the place its own row already stands, and each comment after the row
+   says which page and why the old name was two things. research.js says
+   which list each came from: NOSTRUCT (no structure), OLDNAME (a retired
+   name) or AMBIG (real, but two or more). Untouched: a name no page picks,
+   and the duplicate pairs and nested branches, which are the owner's Q2
+   and Q4 and not a naming question. And three with a page that were held
+   back: 29 (the inferior hypogastric ganglia, Rohen 7e p.335), 37 (the
+   lesser splanchnic nerve, p.327, p.334) and 40 (the superior mesenteric
+   plexus, p.335, p.328) are amplifiers, and canon.json, Reboot-OS's canon
+   vendored at vendor/reboot-os/canon.json, writes each one's nerve beside
+   it. regDiff holds NODES to that copy, so a rename here alone would fork
+   the two products' words for one place. The rename goes into canon.json
+   first and comes here with the next vendored copy.
    ============================================================ */
 const NODES=
-[{"i":1,"k":"Fear","b":"Root","n":"Lumbar Plexus","a":"Instinct, threat","d":"Avoidance","c":"Fear"},{"i":2,"k":"Shame","b":"Root","n":"Pudendal Nerve","a":"Worth, embodiment","d":"Self-rejection","c":"Shame"},{"i":3,"k":"Guilt","b":"Root","n":"Inferior Hypogastric Plexus","a":"Responsibility","d":"Overcompensation","c":"Shame"},{"i":4,"k":"Control","b":"Root","n":"Sacral Nerves","a":"Safety through force","d":"Domination","c":"Fear"},{"i":5,"k":"Insecurity","b":"Root","n":"Pelvic Nerve","a":"Belonging","d":"Dependency","c":"Fear"},{"i":6,"k":"Victimhood","b":"Root","n":"Coccygeal Plexus","a":"Agency","d":"Blame","c":"Sadness"},{"i":7,"k":"Scarcity","b":"Root","n":"Iliac Nerve Branch","a":"Resources","d":"Hoarding","c":"Fear"},{"i":8,"k":"Entitlement (Root)","b":"Root","n":"Cauda Equina","a":"Privilege","d":"Deservingness","c":"Anger"}/* was Root_08_Unnamed with no charge, the one somatic address with no fetter and so no release card. Named 29 November on real material: canon.json and the book (v192 line 8776) name it Entitlement, and the app's NODEREG already called it Entitlement (Root), the same bracketed seat Resentment (Solar) uses beside the Solar Entitlement at 38. Its a and d are kept. Its charge is Anger, the one the Solar Entitlement at 38 already carries. Team pick, correctable on the live build */,{"i":9,"k":"Possession","b":"Root","n":"Gluteal Nerve","a":"Attachment","d":"Control of objects","c":"Shock"},{"i":10,"k":"Lethargy","b":"Root","n":"Obturator Nerve","a":"Momentum","d":"Stagnation","c":"Sadness"},{"i":11,"k":"Resistance","b":"Root","n":"Perineal Branch","a":"Change","d":"Holding on","c":"Fear"},{"i":12,"k":"Compulsion","b":"Root","n":"Pelvic Floor Nerves","a":"Safety rituals","d":"Fixation","c":"Fear"},{"i":13,"k":"Disconnection","b":"Root","n":"Sacral Root Ganglia","a":"Presence","d":"Numbness","c":"Sadness"},{"i":14,"k":"Escapism","b":"Root","n":"Sciatic Nerve","a":"Facing pain","d":"Running","c":"Joy"},{"i":15,"k":"Panic","b":"Root","n":"Lumbar Sympathetic Chain","a":"Reaction","d":"Unconsciousness","c":"Fear"},{"i":16,"k":"Collapse","b":"Root","n":"Conus Medullaris","a":"Structure","d":"Abandoning Self","c":"Sadness"}/* was "Spinal Cord Base", no structure by that name (BI3c). Rohen 7e p.230 and p.475 label the cord's end the conus medullaris, and p.233 seats it at L1 in the adult */,{"i":17,"k":"Addiction","b":"Sacral","n":"Sacral Plexus","a":"Craving","d":"Obsession","c":"Joy"},{"i":18,"k":"Lust","b":"Sacral","n":"Genitofemoral Nerve","a":"Desire","d":"Objectification","c":"Joy"},{"i":19,"k":"Envy","b":"Sacral","n":"Internal Pudendal Nerve","a":"Lack","d":"Hatred of others' joy","c":"Resentment"},{"i":20,"k":"Jealousy","b":"Sacral","n":"Obturator Nerve","a":"Possessiveness","d":"Paranoia","c":"Resentment"},{"i":21,"k":"Co-Dependency","b":"Sacral","n":"Pelvic Splanchnic Nerves","a":"Neediness","d":"Self-abandonment","c":"Disgust"},{"i":22,"k":"Shame Of Desire","b":"Sacral","n":"Hypogastric Plexus","a":"Repression","d":"Suppression","c":"Joy"},{"i":23,"k":"Hypersexuality","b":"Sacral","n":"Pudendal Plexus","a":"Validation","d":"Dissociation","c":"Joy"},{"i":24,"k":"Avoidance Of Pleasure","b":"Sacral","n":"Pelvic Nerve","a":"Sensuality","d":"Denial of life","c":"Joy"},{"i":25,"k":"Manipulation Through Emotion","b":"Sacral","n":"Uterovaginal Plexus","a":"Control","d":"Emotional blackmail","c":"Anger"},{"i":26,"k":"Oversensitivity","b":"Sacral","n":"Inferior Hypogastric Plexus","a":"Pain threshold","d":"Victim reactivity","c":"Shock"},{"i":27,"k":"Fantasy","b":"Sacral","n":"Splanchnic Root","a":"Escapism","d":"Delusion","c":"Joy"},{"i":28,"k":"Infatuation","b":"Sacral","n":"Lumbosacral Trunk","a":"Projection","d":"Idealization","c":"Joy"}/* was "Lumbar-Sacral Overlap", a fact (the two plexuses share L4) and not a structure (BI3c). Rohen 7e p.471 labels the lumbosacral trunk running down past the sacral promontory into the sacral plexus, and p.470 brackets the two, L1 to L4 and L4 to S4 */,{"i":29,"k":"Obsession","b":"Sacral","n":"Pelvic Ganglia","a":"Focus","d":"Fixation","c":"Fear"},{"i":30,"k":"Guilt Of Pleasure","b":"Sacral","n":"Sacral Outflow","a":"Joy","d":"Self-denial","c":"Joy"},{"i":31,"k":"Need For Approval","b":"Sacral","n":"Iliac Branches","a":"Identity in others","d":"Conformity","c":"Shame"},{"i":32,"k":"Excess Emotion","b":"Sacral","n":"Urogenital Nerve","a":"Drama","d":"Flooding","c":"Shock"},{"i":33,"k":"Pride","b":"Solar","n":"Celiac Plexus","a":"Self-importance","d":"Superiority","c":"Anger"},{"i":34,"k":"Arrogance","b":"Solar","n":"Greater Splanchnic Nerve","a":"Ego","d":"Inflated Self","c":"Anger"},{"i":35,"k":"Competition","b":"Solar","n":"Aortic Plexus","a":"Comparison","d":"Division","c":"Anger"},{"i":36,"k":"Anger","b":"Solar","n":"Celiac Plexus","a":"Power misused","d":"Attack","c":"Anger"},{"i":37,"k":"Judgment","b":"Solar","n":"Splanchnic Plexus","a":"Othering","d":"Projection","c":"Anger"},{"i":38,"k":"Entitlement","b":"Solar","n":"Renal Plexus","a":"Control of outcomes","d":"Deserving","c":"Anger"},{"i":39,"k":"Rebellion","b":"Solar","n":"Renal Ganglia","a":"Defiance","d":"Misalignment","c":"Anger"},{"i":40,"k":"Perfectionism","b":"Solar","n":"Mesenteric Plexus","a":"Idealism","d":"Rigidity","c":"Fear"}/* n left as canon.json's own word (RG, tests/engine.js): registers.js does not carry a copy of the amplifiers' nerve on purpose, "which NODES already holds", so renaming it here would read as a silent disagreement with the vendored SOURCE OS CANON, which this file's own process puts to the owner, not a seat. A real position is sourced, Rohen 7e p.328 ("Kidney: Arteries," schematic), labelling the superior mesenteric artery's origin beside the body of the first lumbar vertebra, the structure this row's own BMPROP research already named: "round the artery's origin at L1." Stays in BMPROP (map.js), not ANAT: that level and side is already 16's own point and the figure has no depth axis to tell them apart, so figure.js and map.js name it for the owner's call rather than guess a level or claim the two share a place. */,{"i":41,"k":"Force","b":"Solar","n":"Splenic Plexus","a":"Control over flow","d":"Overpowering","c":"Fear"},{"i":42,"k":"Rigidity","b":"Solar","n":"Pancreatic Plexus","a":"Will","d":"Inflexibility","c":"Fear"},{"i":43,"k":"Resentment (Solar)","b":"Solar","n":"Suprarenal Plexus","a":"Grudge","d":"Recycled anger","c":"Resentment"},{"i":44,"k":"Unworthiness","b":"Solar","n":"Inferior Mesenteric Plexus","a":"Confidence","d":"Minimization","c":"Shame"},{"i":45,"k":"Anxiety","b":"Solar","n":"Adrenal Medulla","a":"Control of outcomes","d":"Future fear","c":"Fear"},{"i":46,"k":"Self-Judgment (Solar)","b":"Solar","n":"Anterior Cutaneous Branches of Thoraco-abdominal Nerves","a":"Inner war","d":"Invalidation","c":"Shame"}/* was "Epigastric Branches", and epigastric names arteries and veins, not nerves (BI3c). Rohen 7e p.214 and p.216 label the thoraco-abdominal (lower intercostal) nerves and their anterior cutaneous branches in the abdominal wall, and p.217 draws the epigastric region they reach */,{"i":47,"k":"Need To Win","b":"Solar","n":"Hepatic Branches of the Anterior Vagal Trunk","a":"Ego","d":"Domination","c":"Anger"}/* was "Vagus-Liver Plexus", no structure is called that (BI3c, NOSTRUCT), whose own near candidate for this row was already "Hepatic branches of the anterior vagal trunk". Rohen 7e p.327 labels the anterior and posterior vagal trunks at the diaphragm beside the liver, and p.335 labels the abdominal vagal trunk and its branches, the atlas's own confirmation of BI3c's candidate and of BMPROP's own research for this row. BI3c also reads 47 and 48 as possibly one real structure (SAME, "reading," not "named"), the liver's nerve supply; left as two rows here, since a reading is not a merge, and named for the owner's call below */,{"i":48,"k":"Superiority","b":"Solar","n":"Hepatic Plexus","a":"Hierarchy","d":"Distinction","c":"Anger"}/* was "Hepatic Nerve", not the atlas's own name (BI3c). Rohen 7e p.279 labels "proper hepatic artery and hepatic plexus" directly; BMPROP's own research already named this row "hepatic plexus, along the hepatic artery" */,{"i":49,"k":"Hatred","b":"Heart","n":"Cardiac Plexus","a":"Forgiveness","d":"Vengeance","c":"Anger"},{"i":50,"k":"Resentment (Heart)","b":"Heart","n":"Thoracic Nerves","a":"Holding pain","d":"Withholding love","c":"Resentment"},{"i":51,"k":"Self-Judgment (Heart)","b":"Heart","n":"Vagus Nerve","a":"Grace","d":"Harshness","c":"Shame"},{"i":52,"k":"Betrayal","b":"Heart","n":"Thoracic Aortic Plexus","a":"Trust","d":"Abandonment","c":"Shock"}/* was "Thoracic Plexus", no structure by that name (BI3a, NOSTRUCT): the chest is the one region where spinal nerves form no plexus. NOSTRUCT's own near candidate for this row was already "Thoracic aortic plexus", the periarterial plexus on the descending thoracic aorta, which matches BMPROP's own research for this row, "on the descending aorta" */,{"i":53,"k":"Separation","b":"Heart","n":"Pericardial Nerve","a":"Unity","d":"Isolation","c":"Sadness"},{"i":54,"k":"Martyrdom","b":"Heart","n":"Intercostal Nerves","a":"Self-sacrifice","d":"Guilt-driven love","c":"Sadness"},{"i":55,"k":"Longing","b":"Heart","n":"Cardiac Nerve Plexus","a":"Presence","d":"Fantasy","c":"Sadness"},{"i":56,"k":"Closed Heart","b":"Heart","n":"Lateral Cutaneous Branches of Intercostal Nerves","a":"Vulnerability","d":"Armor","c":"Sadness"}/* was "Costal Branches", which no nerve is called, and the lateral costal branch is an artery (BI3a). Rohen 7e p.207 (thoracic wall, anterior aspect, item 22) and p.214 (thoracic and abdominal walls, items 18 and 32) label the lateral cutaneous branches of the intercostal nerves on the side of the chest, and p.400 draws their skin territory beside the arm */,{"i":57,"k":"Manipulative Kindness","b":"Heart","n":"Phrenic Nerve","a":"Motive","d":"Transactional giving","c":"Anger"},{"i":58,"k":"Expectation","b":"Heart","n":"Pulmonary Nerve Plexus","a":"Outcome","d":"Contractual love","c":"Fear"},{"i":59,"k":"Blame","b":"Heart","n":"Thoracic Ganglia","a":"Responsibility","d":"Externalization","c":"Anger"},{"i":60,"k":"False Love","b":"Heart","n":"Pectoral Nerves","a":"Image","d":"Projection","c":"Disgust"}/* was "Anterior Thoracic Roots", the retired name, and nerves do not have roots at this point (BI3a). Rohen 7e p.207 and p.214 label the lateral and medial pectoral nerves directly, the atlas's own current term; BMPROP's own research already named this row "pectoral nerves, once called the anterior thoracic nerves" */,{"i":61,"k":"Rejection","b":"Heart","n":"Vagal Branches","a":"Inclusion","d":"Othering","c":"Sadness"},{"i":62,"k":"Avoidance Of Grief","b":"Heart","n":"Great Cardiac Nerve","a":"Loss","d":"Suppression","c":"Joy"},{"i":63,"k":"Need To Be Needed","b":"Heart","n":"Coronary Plexus","a":"Identity","d":"Validation","c":"Disgust"},{"i":64,"k":"Deceit","b":"Throat","n":"Cervical Plexus","a":"Honesty","d":"Manipulation","c":"Disgust"},{"i":65,"k":"Self-Silencing","b":"Throat","n":"Vagus Nerve","a":"Voice","d":"Withholding","c":"Shame"},{"i":66,"k":"People Pleasing","b":"Throat","n":"Superior Laryngeal Nerve","a":"Approval","d":"Inauthenticity","c":"Shame"},{"i":67,"k":"Lying","b":"Throat","n":"Recurrent Laryngeal Nerve","a":"Integrity","d":"Protection","c":"Disgust"},{"i":68,"k":"Interrupting","b":"Throat","n":"Pharyngeal Nerve","a":"Listening","d":"Imposition","c":"Anger"},{"i":69,"k":"Comparison","b":"Throat","n":"Accessory Nerve","a":"Voice Identity","d":"Envy","c":"Shame"},{"i":70,"k":"Excuse","b":"Throat","n":"Glossopharyngeal Nerve","a":"Ownership","d":"Victimization","c":"Disgust"},{"i":71,"k":"Stage Performing","b":"Throat","n":"Laryngeal Plexus","a":"Image","d":"Persona","c":"Shock"},{"i":72,"k":"Speaking To Be Right","b":"Throat","n":"Cervical Ganglia","a":"Ego","d":"Righteousness","c":"Anger"},{"i":73,"k":"Manic Expression","b":"Throat","n":"Spinal Accessory Nerve","a":"Over-talking","d":"Energy discharge","c":"Shock"},{"i":74,"k":"Talking To Avoid Feeling","b":"Throat","n":"Subclavian Nerve","a":"Presence","d":"Avoidance","c":"Shock"},{"i":75,"k":"Spiritual Language To Manipulate","b":"Throat","n":"Brachial Plexus","a":"Belonging","d":"Performance","c":"Disgust"},{"i":76,"k":"Delusion","b":"3rd Eye","n":"Optic Nerve","a":"Truth","d":"Illusion","c":"Disgust"},{"i":77,"k":"Cynicism","b":"3rd Eye","n":"Oculomotor Nerve","a":"Clarity","d":"Dismissal","c":"Disgust"},{"i":78,"k":"Distrust","b":"3rd Eye","n":"Abducens Nerve","a":"Faith","d":"Suspicion","c":"Fear"},{"i":79,"k":"Hypervigilance","b":"3rd Eye","n":"Optic Chiasm","a":"Control","d":"Overthinking","c":"Fear"},{"i":80,"k":"Dogma","b":"3rd Eye","n":"Pineal Gland","a":"Belief","d":"Rigidity","c":"Disgust"},{"i":81,"k":"Overanalysis","b":"3rd Eye","n":"Trigeminal Nerve","a":"Clarity","d":"Paralysis","c":"Shock"},{"i":82,"k":"Projection","b":"3rd Eye","n":"Visual Cortex","a":"Othering","d":"Blame","c":"Disgust"},{"i":83,"k":"Paranoia","b":"3rd Eye","n":"Lateral Geniculate","a":"Fear","d":"Narrative spinning","c":"Fear"},{"i":84,"k":"Distortion","b":"3rd Eye","n":"Occipital Nerve","a":"Reality","d":"Mis-seeing","c":"Disgust"},{"i":85,"k":"Doubt","b":"3rd Eye","n":"Optic Radiation","a":"Intuition","d":"Dismissal","c":"Fear"}/* was "Cortical Visual Pathway", a phrase and not a named structure (BI3b). Rohen 7e p.137 dissects the visual pathway and labels the optic radiation as its stretch from the lateral geniculate body (83) to the visual cortex (82) */,{"i":86,"k":"Idealism","b":"3rd Eye","n":"Supraoptic Nucleus","a":"Fantasy","d":"Denial of reality","c":"Joy"},{"i":87,"k":"Lack Of Discernment","b":"3rd Eye","n":"Thalamus","a":"Perception","d":"Blind trust","c":"Disgust"},{"i":88,"k":"Doubt Of God","b":"Crown","n":"Corpus Callosum","a":"Faith","d":"Separation","c":"Resentment"},{"i":89,"k":"Hubris","b":"Crown","n":"Prefrontal Cortex","a":"Alignment","d":"Ego-God complex","c":"Anger"},{"i":90,"k":"Spiritual Pride","b":"Crown","n":"Pineal-Hypothalamic Axis","a":"Insight","d":"Superiority","c":"Disgust"},{"i":91,"k":"Nihilism","b":"Crown","n":"Parietal Cortex","a":"Meaning","d":"Apathy","c":"Sadness"},{"i":92,"k":"Spiritual Escapism","b":"Crown","n":"Dorsal Raphe Nucleus","a":"Presence","d":"Bypass","c":"Joy"},{"i":93,"k":"False Humility","b":"Crown","n":"Frontal Lobe","a":"Disguise","d":"Manipulation","c":"Shame"},{"i":94,"k":"Seeking Validation","b":"Crown","n":"Cerebral Cortex","a":"Ego","d":"Worship addiction","c":"Shame"},{"i":95,"k":"Savior Complex","b":"Crown","n":"Posterior Cingulate","a":"Responsibility","d":"Overreach","c":"Disgust"},{"i":96,"k":"Condemnation","b":"Crown","n":"Reticular Formation","a":"Mercy","d":"Judgment","c":"Anger"},{"i":97,"k":"Need To Be Special","b":"Crown","n":"Anterior Cingulate","a":"Identity","d":"Distinction","c":"Disgust"},{"i":98,"k":"Unworthy Of God","b":"Crown","n":"Pineal-Amygdala Axis","a":"Divinity","d":"Disbelief","c":"Resentment"},{"i":99,"k":"Knowing Better Than God","b":"Crown","n":"Default Mode Network","a":"Will","d":"Arrogance","c":"Resentment"},{"i":100,"k":"Denial Of Truth","b":"Crown","n":"Medial Forebrain Bundle","a":"Insight","d":"Resistance","c":"Resentment"},{"i":101,"k":"Rejection Of Spirit","b":"Crown","n":"Posterior Commissure","a":"Divinity","d":"Abandonment","c":"Resentment"},{"i":102,"k":"Fear Of God","b":"Crown","n":"Temporal Lobe","a":"Love","d":"Dread","c":"Resentment"},{"i":103,"k":"Anger At God","b":"Crown","n":"Hypothalamus","a":"Trust","d":"Rebellion","c":"Resentment"},{"i":104,"k":"Forgetfulness","b":"Crown","n":"Hippocampus","a":"Identity","d":"Amnesia","c":"Sadness"},{"i":105,"k":"Denial Of Light","b":"Crown","n":"Epithalamus","a":"Revelation","d":"Avoidance","c":"Resentment"},{"i":106,"k":"Rejection Of Unity","b":"Crown","n":"Neocortex","a":"Connection","d":"Separation","c":"Resentment"},{"i":107,"k":"Self-Exclusion","b":"Crown","n":"Superior Sagittal Sinus","a":"Belonging","d":"Disconnection","c":"Shame"},{"i":108,"k":"Endless Seeking","b":"Crown","n":"Ascension Column","a":"Arrival","d":"Never enough","c":"Sadness"},{"i":109,"k":"Sol Star","b":"Field-Above","n":null,"a":"Higher Self anchor","d":"Identity drift","c":null},{"i":110,"k":"Stellar Gateway","b":"Field-Above","n":null,"a":"Source connection","d":"Signal loss","c":null},{"i":111,"k":"Earth Star","b":"Field-Below","n":null,"a":"Grounding anchor","d":"Ungrounded","c":null},{"i":112,"k":"Gaia Gateway","b":"Field-Below","n":null,"a":"Cosmic anchor","d":"Undertow","c":null}];
+[{"i":1,"k":"Fear","b":"Root","n":"Lumbar Plexus","a":"Instinct, threat","d":"Avoidance","c":"Fear"},{"i":2,"k":"Shame","b":"Root","n":"Pudendal Nerve","a":"Worth, embodiment","d":"Self-rejection","c":"Shame"},{"i":3,"k":"Guilt","b":"Root","n":"Inferior Hypogastric Plexus","a":"Responsibility","d":"Overcompensation","c":"Shame"},{"i":4,"k":"Control","b":"Root","n":"Sacral Nerves","a":"Safety through force","d":"Domination","c":"Fear"},{"i":5,"k":"Insecurity","b":"Root","n":"Pelvic Nerve","a":"Belonging","d":"Dependency","c":"Fear"},{"i":6,"k":"Victimhood","b":"Root","n":"Coccygeal Plexus","a":"Agency","d":"Blame","c":"Sadness"},{"i":7,"k":"Scarcity","b":"Root","n":"Iliohypogastric Nerve","a":"Resources","d":"Hoarding","c":"Fear"}/* was "Iliac Nerve Branch", which fits two nerves, the iliohypogastric and the ilio-inguinal, and the research could not tell 7 from 31 (BI3c, research.js SAME). Team pick, 29 November, the rule the board records for the ambiguous names: the nearest real structure in its own territory. Rohen 7e p.470 (items 2 and 23) and p.472 (item 20, Th12 and L1) label the iliohypogastric nerve and its anterior cutaneous branch above the inguinal ligament, where BMPROP's own research put 7, and 31 takes the other of the two */,{"i":8,"k":"Entitlement (Root)","b":"Root","n":"Cauda Equina","a":"Privilege","d":"Deservingness","c":"Anger"}/* was Root_08_Unnamed with no charge, the one somatic address with no fetter and so no release card. Named 29 November on real material: canon.json and the book (v192 line 8776) name it Entitlement, and the app's NODEREG already called it Entitlement (Root), the same bracketed seat Resentment (Solar) uses beside the Solar Entitlement at 38. Its a and d are kept. Its charge is Anger, the one the Solar Entitlement at 38 already carries. Team pick, correctable on the live build */,{"i":9,"k":"Possession","b":"Root","n":"Inferior Gluteal Nerve","a":"Attachment","d":"Control of objects","c":"Shock"}/* was "Gluteal Nerve", and there are two, superior and inferior (Rohen 7e p.483, items 16 and 3). Its place is Katikataruna, the middle of the buttock, with the sciatic nerve (14), and p.483 shows the inferior one leaving below piriformis beside the sciatic (items 3, 4 and 22), with p.484 (item 21) */,{"i":10,"k":"Lethargy","b":"Root","n":"Obturator Nerve","a":"Momentum","d":"Stagnation","c":"Sadness"},{"i":11,"k":"Resistance","b":"Root","n":"Perineal Nerve","a":"Change","d":"Holding on","c":"Fear"}/* was "Perineal Branch", which is both the pudendal's perineal branch and the perineal branch of the posterior femoral cutaneous nerve (Rohen 7e p.484, item 2). Its place is Guda, with the pudendal nerve (2, 19), and p.471 (items 24 and 26) labels the perineal nerves off the pudendal */,{"i":12,"k":"Compulsion","b":"Root","n":"Pelvic Floor Nerves","a":"Safety rituals","d":"Fixation","c":"Fear"},{"i":13,"k":"Disconnection","b":"Root","n":"Sacral Root Ganglia","a":"Presence","d":"Numbness","c":"Sadness"},{"i":14,"k":"Escapism","b":"Root","n":"Sciatic Nerve","a":"Facing pain","d":"Running","c":"Joy"},{"i":15,"k":"Panic","b":"Root","n":"Lumbar Sympathetic Chain","a":"Reaction","d":"Unconsciousness","c":"Fear"},{"i":16,"k":"Collapse","b":"Root","n":"Conus Medullaris","a":"Structure","d":"Abandoning Self","c":"Sadness"}/* was "Spinal Cord Base", no structure by that name (BI3c). Rohen 7e p.230 and p.475 label the cord's end the conus medullaris, and p.233 seats it at L1 in the adult */,{"i":17,"k":"Addiction","b":"Sacral","n":"Sacral Plexus","a":"Craving","d":"Obsession","c":"Joy"},{"i":18,"k":"Lust","b":"Sacral","n":"Genitofemoral Nerve","a":"Desire","d":"Objectification","c":"Joy"},{"i":19,"k":"Envy","b":"Sacral","n":"Internal Pudendal Nerve","a":"Lack","d":"Hatred of others' joy","c":"Resentment"},{"i":20,"k":"Jealousy","b":"Sacral","n":"Obturator Nerve","a":"Possessiveness","d":"Paranoia","c":"Resentment"},{"i":21,"k":"Co-Dependency","b":"Sacral","n":"Pelvic Splanchnic Nerves","a":"Neediness","d":"Self-abandonment","c":"Disgust"},{"i":22,"k":"Shame Of Desire","b":"Sacral","n":"Superior Hypogastric Plexus","a":"Repression","d":"Suppression","c":"Joy"}/* was "Hypogastric Plexus", which names either of two plexuses, and the inferior one is already 3 and 26 (BI3c, research.js SAME). Rohen 7e p.335 (item 13, "superior hypogastric plexus and ganglion") and p.359 (item 13) label the superior one, which no other address holds */,{"i":23,"k":"Hypersexuality","b":"Sacral","n":"Pudendal Plexus","a":"Validation","d":"Dissociation","c":"Joy"},{"i":24,"k":"Avoidance Of Pleasure","b":"Sacral","n":"Pelvic Nerve","a":"Sensuality","d":"Denial of life","c":"Joy"},{"i":25,"k":"Manipulation Through Emotion","b":"Sacral","n":"Uterovaginal Plexus","a":"Control","d":"Emotional blackmail","c":"Anger"},{"i":26,"k":"Oversensitivity","b":"Sacral","n":"Inferior Hypogastric Plexus","a":"Pain threshold","d":"Victim reactivity","c":"Shock"},{"i":27,"k":"Fantasy","b":"Sacral","n":"Sacral Splanchnic Nerves","a":"Escapism","d":"Delusion","c":"Joy"}/* was "Splanchnic Root", which no source uses (BI3c, NOSTRUCT). NOSTRUCT's near candidates are the sacral splanchnic nerves or the pelvic splanchnic nerves, and the second is already 21, so the first: Rohen 7e p.334 to 335 (item 34) labels them from the sacral ganglia of the trunk to the inferior hypogastric plexus */,{"i":28,"k":"Infatuation","b":"Sacral","n":"Lumbosacral Trunk","a":"Projection","d":"Idealization","c":"Joy"}/* was "Lumbar-Sacral Overlap", a fact (the two plexuses share L4) and not a structure (BI3c). Rohen 7e p.471 labels the lumbosacral trunk running down past the sacral promontory into the sacral plexus, and p.470 brackets the two, L1 to L4 and L4 to S4 */,{"i":29,"k":"Obsession","b":"Sacral","n":"Pelvic Ganglia","a":"Focus","d":"Fixation","c":"Fear"},{"i":30,"k":"Guilt Of Pleasure","b":"Sacral","n":"Sacral Outflow","a":"Joy","d":"Self-denial","c":"Joy"},{"i":31,"k":"Need For Approval","b":"Sacral","n":"Ilio-inguinal Nerve","a":"Identity in others","d":"Conformity","c":"Shame"}/* was "Iliac Branches", the other half of 7's ambiguity (BI3c). Rohen 7e p.218 (items 12 and 37) and p.220 (items 5, 17 and 22) label the ilio-inguinal nerve through the superficial inguinal ring, where BMPROP's own research put 31, and p.470 (item 3) and p.472 (item 21, L1) give its course and root. Spelt as the atlas spells it */,{"i":32,"k":"Excess Emotion","b":"Sacral","n":"Urogenital Nerve","a":"Drama","d":"Flooding","c":"Shock"},{"i":33,"k":"Pride","b":"Solar","n":"Celiac Plexus","a":"Self-importance","d":"Superiority","c":"Anger"},{"i":34,"k":"Arrogance","b":"Solar","n":"Greater Splanchnic Nerve","a":"Ego","d":"Inflated Self","c":"Anger"},{"i":35,"k":"Competition","b":"Solar","n":"Aortic Plexus","a":"Comparison","d":"Division","c":"Anger"},{"i":36,"k":"Anger","b":"Solar","n":"Celiac Plexus","a":"Power misused","d":"Attack","c":"Anger"},{"i":37,"k":"Judgment","b":"Solar","n":"Splanchnic Plexus","a":"Othering","d":"Projection","c":"Anger"},{"i":38,"k":"Entitlement","b":"Solar","n":"Renal Plexus","a":"Control of outcomes","d":"Deserving","c":"Anger"},{"i":39,"k":"Rebellion","b":"Solar","n":"Renal Ganglia","a":"Defiance","d":"Misalignment","c":"Anger"},{"i":40,"k":"Perfectionism","b":"Solar","n":"Mesenteric Plexus","a":"Idealism","d":"Rigidity","c":"Fear"}/* n left as canon.json's own word (RG, tests/engine.js): registers.js does not carry a copy of the amplifiers' nerve on purpose, "which NODES already holds", so renaming it here would read as a silent disagreement with the vendored SOURCE OS CANON, which this file's own process puts to the owner, not a seat. A real position is sourced, Rohen 7e p.328 ("Kidney: Arteries," schematic), labelling the superior mesenteric artery's origin beside the body of the first lumbar vertebra, the structure this row's own BMPROP research already named: "round the artery's origin at L1." Stays in BMPROP (map.js), not ANAT: that level and side is already 16's own point and the figure has no depth axis to tell them apart, so figure.js and map.js name it for the owner's call rather than guess a level or claim the two share a place. */,{"i":41,"k":"Force","b":"Solar","n":"Splenic Plexus","a":"Control over flow","d":"Overpowering","c":"Fear"},{"i":42,"k":"Rigidity","b":"Solar","n":"Pancreatic Plexus","a":"Will","d":"Inflexibility","c":"Fear"},{"i":43,"k":"Resentment (Solar)","b":"Solar","n":"Suprarenal Plexus","a":"Grudge","d":"Recycled anger","c":"Resentment"},{"i":44,"k":"Unworthiness","b":"Solar","n":"Inferior Mesenteric Plexus","a":"Confidence","d":"Minimization","c":"Shame"},{"i":45,"k":"Anxiety","b":"Solar","n":"Adrenal Medulla","a":"Control of outcomes","d":"Future fear","c":"Fear"},{"i":46,"k":"Self-Judgment (Solar)","b":"Solar","n":"Anterior Cutaneous Branches of Thoraco-abdominal Nerves","a":"Inner war","d":"Invalidation","c":"Shame"}/* was "Epigastric Branches", and epigastric names arteries and veins, not nerves (BI3c). Rohen 7e p.214 and p.216 label the thoraco-abdominal (lower intercostal) nerves and their anterior cutaneous branches in the abdominal wall, and p.217 draws the epigastric region they reach */,{"i":47,"k":"Need To Win","b":"Solar","n":"Hepatic Branches of the Anterior Vagal Trunk","a":"Ego","d":"Domination","c":"Anger"}/* was "Vagus-Liver Plexus", no structure is called that (BI3c, NOSTRUCT), whose own near candidate for this row was already "Hepatic branches of the anterior vagal trunk". Rohen 7e p.327 labels the anterior and posterior vagal trunks at the diaphragm beside the liver, and p.335 labels the abdominal vagal trunk and its branches, the atlas's own confirmation of BI3c's candidate and of BMPROP's own research for this row. BI3c also reads 47 and 48 as possibly one real structure (SAME, "reading," not "named"), the liver's nerve supply; left as two rows here, since a reading is not a merge, and named for the owner's call below */,{"i":48,"k":"Superiority","b":"Solar","n":"Hepatic Plexus","a":"Hierarchy","d":"Distinction","c":"Anger"}/* was "Hepatic Nerve", not the atlas's own name (BI3c). Rohen 7e p.279 labels "proper hepatic artery and hepatic plexus" directly; BMPROP's own research already named this row "hepatic plexus, along the hepatic artery" */,{"i":49,"k":"Hatred","b":"Heart","n":"Cardiac Plexus","a":"Forgiveness","d":"Vengeance","c":"Anger"},{"i":50,"k":"Resentment (Heart)","b":"Heart","n":"Dorsal Rami of Thoracic Nerves","a":"Holding pain","d":"Withholding love","c":"Resentment"}/* was "Thoracic Nerves", all twelve pairs, front and back. Its place is Brihati, beside the spine between the shoulder blades, and Rohen 7e p.226 (items 4 and 5) labels the medial cutaneous branches of the dorsal rami coming through along the medial margin of the scapula there, with p.228 and p.229 labelling the rami. The front half, the intercostal nerves, is already 54, so research.js no longer reads 54 as part of 50 */,{"i":51,"k":"Self-Judgment (Heart)","b":"Heart","n":"Vagus Nerve","a":"Grace","d":"Harshness","c":"Shame"},{"i":52,"k":"Betrayal","b":"Heart","n":"Thoracic Aortic Plexus","a":"Trust","d":"Abandonment","c":"Shock"}/* was "Thoracic Plexus", no structure by that name (BI3a, NOSTRUCT): the chest is the one region where spinal nerves form no plexus. NOSTRUCT's own near candidate for this row was already "Thoracic aortic plexus", the periarterial plexus on the descending thoracic aorta, which matches BMPROP's own research for this row, "on the descending aorta" */,{"i":53,"k":"Separation","b":"Heart","n":"Pericardial Nerve","a":"Unity","d":"Isolation","c":"Sadness"},{"i":54,"k":"Martyrdom","b":"Heart","n":"Intercostal Nerves","a":"Self-sacrifice","d":"Guilt-driven love","c":"Sadness"},{"i":55,"k":"Longing","b":"Heart","n":"Cardiac Nerve Plexus","a":"Presence","d":"Fantasy","c":"Sadness"},{"i":56,"k":"Closed Heart","b":"Heart","n":"Lateral Cutaneous Branches of Intercostal Nerves","a":"Vulnerability","d":"Armor","c":"Sadness"}/* was "Costal Branches", which no nerve is called, and the lateral costal branch is an artery (BI3a). Rohen 7e p.207 (thoracic wall, anterior aspect, item 22) and p.214 (thoracic and abdominal walls, items 18 and 32) label the lateral cutaneous branches of the intercostal nerves on the side of the chest, and p.400 draws their skin territory beside the arm */,{"i":57,"k":"Manipulative Kindness","b":"Heart","n":"Phrenic Nerve","a":"Motive","d":"Transactional giving","c":"Anger"},{"i":58,"k":"Expectation","b":"Heart","n":"Pulmonary Nerve Plexus","a":"Outcome","d":"Contractual love","c":"Fear"},{"i":59,"k":"Blame","b":"Heart","n":"Thoracic Sympathetic Ganglia","a":"Responsibility","d":"Externalization","c":"Anger"}/* was "Thoracic Ganglia", which reads as the sympathetic ganglia or the dorsal root ganglia of the thoracic nerves. Its place is Brihati, beside the spine, and Rohen 7e p.279 (item 24) and p.280 (items 2 and 3) label the ganglia of the sympathetic trunk on the thoracic vertebrae */,{"i":60,"k":"False Love","b":"Heart","n":"Pectoral Nerves","a":"Image","d":"Projection","c":"Disgust"}/* was "Anterior Thoracic Roots", the retired name, and nerves do not have roots at this point (BI3a). Rohen 7e p.207 and p.214 label the lateral and medial pectoral nerves directly, the atlas's own current term; BMPROP's own research already named this row "pectoral nerves, once called the anterior thoracic nerves" */,{"i":61,"k":"Rejection","b":"Heart","n":"Pulmonary Branches of the Vagus Nerve","a":"Inclusion","d":"Othering","c":"Sadness"}/* was "Vagal Branches", any branch of the vagus. BMPROP's own research and research.js INSIDE both read it as the branches to the lungs. Rohen 7e p.278 (item 5) labels the pulmonary branches at the tracheal bifurcation beside the right vagus, and p.280 (item 15) names the cardiac branches listed with them there as the vagus's */,{"i":62,"k":"Avoidance Of Grief","b":"Heart","n":"Middle Cervical Cardiac Nerve","a":"Loss","d":"Suppression","c":"Joy"}/* was "Great Cardiac Nerve", the older name for the middle cervical cardiac nerve, the largest of the three, from the middle cervical ganglion. research.js INSIDE already reads 62 as arising from 72, the cervical ganglia, and Rohen 7e p.162 (items 37 and 38) labels the middle cervical ganglion and the middle cervical cardiac nerves */,{"i":63,"k":"Need To Be Needed","b":"Heart","n":"Coronary Plexus","a":"Identity","d":"Validation","c":"Disgust"},{"i":64,"k":"Deceit","b":"Throat","n":"Cervical Plexus","a":"Honesty","d":"Manipulation","c":"Disgust"},{"i":65,"k":"Self-Silencing","b":"Throat","n":"Vagus Nerve","a":"Voice","d":"Withholding","c":"Shame"},{"i":66,"k":"People Pleasing","b":"Throat","n":"Superior Laryngeal Nerve","a":"Approval","d":"Inauthenticity","c":"Shame"},{"i":67,"k":"Lying","b":"Throat","n":"Recurrent Laryngeal Nerve","a":"Integrity","d":"Protection","c":"Disgust"},{"i":68,"k":"Interrupting","b":"Throat","n":"Pharyngeal Plexus","a":"Listening","d":"Imposition","c":"Anger"}/* was "Pharyngeal Nerve", which names both the pharyngeal nerve of the pterygopalatine ganglion, in the nose, and the vagus's pharyngeal branch. Its ANAT row has stood on the pharyngeal plexus since 21 November, and Rohen 7e p.165 (item 2) labels it on the middle constrictor, held by no other address */,{"i":69,"k":"Comparison","b":"Throat","n":"Accessory Nerve","a":"Voice Identity","d":"Envy","c":"Shame"},{"i":70,"k":"Excuse","b":"Throat","n":"Glossopharyngeal Nerve","a":"Ownership","d":"Victimization","c":"Disgust"},{"i":71,"k":"Stage Performing","b":"Throat","n":"Laryngeal Plexus","a":"Image","d":"Persona","c":"Shock"},{"i":72,"k":"Speaking To Be Right","b":"Throat","n":"Cervical Sympathetic Ganglia","a":"Ego","d":"Righteousness","c":"Anger"}/* was "Cervical Ganglia", which reads as the sympathetic ganglia or the dorsal root ganglia of the cervical nerves. Its ANAT row is the sympathetic chain, and Rohen 7e p.185 (items 1 and 6) and p.334 to 335 (items 27, 29 and 30) label the superior, middle and inferior cervical ganglia of the sympathetic trunk */,{"i":73,"k":"Manic Expression","b":"Throat","n":"Spinal Accessory Nerve","a":"Over-talking","d":"Energy discharge","c":"Shock"},{"i":74,"k":"Talking To Avoid Feeling","b":"Throat","n":"Subclavian Nerve","a":"Presence","d":"Avoidance","c":"Shock"},{"i":75,"k":"Spiritual Language To Manipulate","b":"Throat","n":"Brachial Plexus","a":"Belonging","d":"Performance","c":"Disgust"},{"i":76,"k":"Delusion","b":"3rd Eye","n":"Optic Nerve","a":"Truth","d":"Illusion","c":"Disgust"},{"i":77,"k":"Cynicism","b":"3rd Eye","n":"Oculomotor Nerve","a":"Clarity","d":"Dismissal","c":"Disgust"},{"i":78,"k":"Distrust","b":"3rd Eye","n":"Abducens Nerve","a":"Faith","d":"Suspicion","c":"Fear"},{"i":79,"k":"Hypervigilance","b":"3rd Eye","n":"Optic Chiasm","a":"Control","d":"Overthinking","c":"Fear"},{"i":80,"k":"Dogma","b":"3rd Eye","n":"Pineal Gland","a":"Belief","d":"Rigidity","c":"Disgust"},{"i":81,"k":"Overanalysis","b":"3rd Eye","n":"Trigeminal Nerve","a":"Clarity","d":"Paralysis","c":"Shock"},{"i":82,"k":"Projection","b":"3rd Eye","n":"Visual Cortex","a":"Othering","d":"Blame","c":"Disgust"},{"i":83,"k":"Paranoia","b":"3rd Eye","n":"Lateral Geniculate","a":"Fear","d":"Narrative spinning","c":"Fear"},{"i":84,"k":"Distortion","b":"3rd Eye","n":"Greater Occipital Nerve","a":"Reality","d":"Mis-seeing","c":"Disgust"}/* was "Occipital Nerve", and there are three: greater, lesser and third (Rohen 7e p.226, items 14 to 16). Its ANAT row rises at the inion on the back of the skull, which is the greater, labelled on p.77, p.81 (item 16, "greater occipital nerve (C2)") and p.85 (item 17) */,{"i":85,"k":"Doubt","b":"3rd Eye","n":"Optic Radiation","a":"Intuition","d":"Dismissal","c":"Fear"}/* was "Cortical Visual Pathway", a phrase and not a named structure (BI3b). Rohen 7e p.137 dissects the visual pathway and labels the optic radiation as its stretch from the lateral geniculate body (83) to the visual cortex (82) */,{"i":86,"k":"Idealism","b":"3rd Eye","n":"Supraoptic Nucleus","a":"Fantasy","d":"Denial of reality","c":"Joy"},{"i":87,"k":"Lack Of Discernment","b":"3rd Eye","n":"Thalamus","a":"Perception","d":"Blind trust","c":"Disgust"},{"i":88,"k":"Doubt Of God","b":"Crown","n":"Corpus Callosum","a":"Faith","d":"Separation","c":"Resentment"},{"i":89,"k":"Hubris","b":"Crown","n":"Prefrontal Cortex","a":"Alignment","d":"Ego-God complex","c":"Anger"},{"i":90,"k":"Spiritual Pride","b":"Crown","n":"Pineal-Hypothalamic Axis","a":"Insight","d":"Superiority","c":"Disgust"},{"i":91,"k":"Nihilism","b":"Crown","n":"Parietal Cortex","a":"Meaning","d":"Apathy","c":"Sadness"},{"i":92,"k":"Spiritual Escapism","b":"Crown","n":"Dorsal Raphe Nucleus","a":"Presence","d":"Bypass","c":"Joy"},{"i":93,"k":"False Humility","b":"Crown","n":"Frontal Lobe","a":"Disguise","d":"Manipulation","c":"Shame"},{"i":94,"k":"Seeking Validation","b":"Crown","n":"Cerebral Cortex","a":"Ego","d":"Worship addiction","c":"Shame"},{"i":95,"k":"Savior Complex","b":"Crown","n":"Posterior Cingulate","a":"Responsibility","d":"Overreach","c":"Disgust"},{"i":96,"k":"Condemnation","b":"Crown","n":"Reticular Formation","a":"Mercy","d":"Judgment","c":"Anger"},{"i":97,"k":"Need To Be Special","b":"Crown","n":"Anterior Cingulate","a":"Identity","d":"Distinction","c":"Disgust"},{"i":98,"k":"Unworthy Of God","b":"Crown","n":"Pineal-Amygdala Axis","a":"Divinity","d":"Disbelief","c":"Resentment"},{"i":99,"k":"Knowing Better Than God","b":"Crown","n":"Default Mode Network","a":"Will","d":"Arrogance","c":"Resentment"},{"i":100,"k":"Denial Of Truth","b":"Crown","n":"Medial Forebrain Bundle","a":"Insight","d":"Resistance","c":"Resentment"},{"i":101,"k":"Rejection Of Spirit","b":"Crown","n":"Posterior Commissure","a":"Divinity","d":"Abandonment","c":"Resentment"},{"i":102,"k":"Fear Of God","b":"Crown","n":"Temporal Lobe","a":"Love","d":"Dread","c":"Resentment"},{"i":103,"k":"Anger At God","b":"Crown","n":"Hypothalamus","a":"Trust","d":"Rebellion","c":"Resentment"},{"i":104,"k":"Forgetfulness","b":"Crown","n":"Hippocampus","a":"Identity","d":"Amnesia","c":"Sadness"},{"i":105,"k":"Denial Of Light","b":"Crown","n":"Epithalamus","a":"Revelation","d":"Avoidance","c":"Resentment"},{"i":106,"k":"Rejection Of Unity","b":"Crown","n":"Neocortex","a":"Connection","d":"Separation","c":"Resentment"},{"i":107,"k":"Self-Exclusion","b":"Crown","n":"Superior Sagittal Sinus","a":"Belonging","d":"Disconnection","c":"Shame"},{"i":108,"k":"Endless Seeking","b":"Crown","n":"Ascension Column","a":"Arrival","d":"Never enough","c":"Sadness"},{"i":109,"k":"Sol Star","b":"Field-Above","n":null,"a":"Higher Self anchor","d":"Identity drift","c":null},{"i":110,"k":"Stellar Gateway","b":"Field-Above","n":null,"a":"Source connection","d":"Signal loss","c":null},{"i":111,"k":"Earth Star","b":"Field-Below","n":null,"a":"Grounding anchor","d":"Ungrounded","c":null},{"i":112,"k":"Gaia Gateway","b":"Field-Below","n":null,"a":"Cosmic anchor","d":"Undertow","c":null}];
 /* ============================================================
    SAB_LIB · each named saboteur's three addresses and its family.
 
@@ -14589,8 +14682,9 @@ var ANAT=[
     40 (on the front of the aorta) are not one structure. The two real
     options were a false merge onto 16's point or the aorta's own side, and
     the aorta is the one that is anatomy: the abdominal aorta runs on the left
-    of the vertebral bodies, which this map already draws for 35, the aortic
-    plexus, one unit to the person's left (BMPROP). So 40 stands on the same
+    of the vertebral bodies, which this map already drew for 35, the aortic
+    plexus, one unit to the person's left (BMPROP then, ANAT since 29
+    November, below). So 40 stands on the same
     side at the same one unit, at L1, and tests/anatomy.js lists it one
     sided. The unit is the table's own aorta offset, not an atlas
     measurement. */
@@ -14632,6 +14726,106 @@ var ANAT=[
     They come through under the xiphoid, and the xiphisternal joint is level
     with T9, 16 on this count. Offset BMPROP's. */
  {s:'Anterior cutaneous branches of the thoraco-abdominal nerves, under the xiphoid at T9', ids:[46], v:[[16,-2],[16,2]]},
+ /* THE REST OF BMPROP THAT A PAGE REACHES, 29 November, the same ruling and the same
+    method as the eight above: a level read off a structure or a landmark a
+    page of Rohen 7e labels, and the offset from the midline carried over
+    from BMPROP unchanged, because v: takes a typed offset and no page read
+    gives one. Where the page prints the level in words it says so; where
+    the landmark is labelled and its vertebra is standard anatomy (the n-th
+    rib at Tn, as 74 already reads the first rib, the oesophageal opening at
+    T10, the inferior mesenteric artery at L3) that is said too, so nothing
+    here passes off a convention as a measurement. A nerve with a course
+    stands at the middle of it, the rule 72 already follows, and a branch
+    with no level of its own stands at the structure it leaves from, the
+    rule this file's header gives. Every page below was read off the parts
+    delivered to Lance's Drive (Lite Part 2, book p.170 to 352; Retry Part 6,
+    p.437 to 486), not from memory. Left in BMPROP after this: 10 and 20,
+    the obturator nerve into the thigh, whose landmark (the obturator canal
+    under the pubic bone, p.365, p.471) is below the ruler's last knot at
+    the tailbone, so a level there is extrapolation; and 25, the
+    uterovaginal plexus, which no page read labels (p.359 draws the uterus
+    with the superior hypogastric plexus only).
+
+    15, the lumbar part of each sympathetic trunk. p.335 labels it on both
+    sides (items 45 and 60) below the position of the twelfth rib (56), and
+    p.471 runs the trunk (18) past the body of L4 (14) to the sacral
+    promontory (17). From T12 to L1 down to the promontory, L5 to S1, so
+    19.5 to 24.5, and 22, L3, is the middle. */
+ {s:'Lumbar sympathetic trunks, down the lumbar vertebral bodies, at L3', ids:[15], v:[[22,-1.5],[22,1.5]]},
+ /* 34, the greater splanchnic nerve. p.280 (item 12) draws it on the
+    thoracic vertebrae below the right primary bronchus (5) down to the
+    diaphragm (20); p.327 (items 4, 5 and 7) takes it through the lumbar part
+    of the diaphragm into the celiac ganglion. From the bronchi at the
+    tracheal bifurcation, T4 to T5, the Heart knot 11.5, to the celiac at
+    19.5, both knots this ruler already has, so 15.5 is the middle. */
+ {s:'Greater splanchnic nerves, from the thoracic chain to the celiac ganglion, the middle of the course', ids:[34], v:[[15.5,-2],[15.5,2]]},
+ /* 37, the lesser splanchnic nerve, which BMPROP's own research and
+    NOSTRUCT's near candidate both read "Splanchnic Plexus" as. nodes.js
+    keeps that name until canon.json moves; its header says why.
+    p.327 (item 5) draws it with the greater through the lumbar part of the
+    diaphragm, and p.334's schematic (item 32) brings it into the celiac and
+    aorticorenal ganglia (9 and 37) just below the twelfth rib. A short
+    course whose middle is the crus, T12, 19. */
+ {s:'Lesser splanchnic nerves, through the crus of the diaphragm at T12', ids:[37], v:[[19,-2.6],[19,2.6]]},
+ /* 41, the splenic plexus. p.279 labels the splenic artery and splenic
+    plexus (20) leaving the celiac trunk and celiac plexus (21) for the
+    spleen (18), so it stands at the celiac level, 19.5, on the left. */
+ {s:'Splenic plexus, along the splenic artery from the celiac trunk', ids:[41], v:[[19.5,6.8]]},
+ /* 42, the pancreatic plexus. No page read labels the plexus itself, so the
+    landmark is the organ, as 74's is the muscle: p.325's horizontal section
+    is printed as "at the level of 12th thoracic vertebra" and carries the
+    pancreas (25) beside the superior mesenteric artery (23). T12 is 19. */
+ {s:'Pancreatic plexus, over the body of the pancreas at T12', ids:[42], v:[[19,2.4]]},
+ /* 48, the hepatic plexus. p.279 labels the proper hepatic artery and
+    hepatic plexus (10) off the same celiac trunk (21), so the celiac level,
+    on the right, the liver's side. */
+ {s:'Hepatic plexus, along the hepatic artery from the celiac trunk', ids:[48], v:[[19.5,-3.4]]},
+ /* 47, the hepatic branches of the anterior vagal trunk. p.327 (item 2)
+    labels the anterior and posterior vagal trunks where the oesophagus
+    passes the diaphragm, and p.278's schematic marks that narrowing "at the
+    level of the diaphragm" (C). The oesophageal opening is at T10, 17,
+    standard and not printed. The branches leave the trunk there for the
+    liver, on the right. */
+ {s:'Hepatic branches of the anterior vagal trunk, at the oesophageal opening, T10', ids:[47], v:[[17,-4.8]]},
+ /* 35, the aortic plexus on the front of the abdominal aorta, between the
+    superior and inferior mesenteric arteries: p.335 labels both ganglia on
+    the aorta (10 and 25) and p.328 both arteries (2 and 25). The superior
+    is at L1 (p.328 and 40 above); the inferior has no vertebra on any page
+    read and is taken at L3, standard. L2, 21, is the middle, on the
+    aorta's left like 40. A team pick, open to correction. */
+ {s:'Aortic plexus, on the abdominal aorta between the two mesenteric arteries, L2', ids:[35], v:[[21,1]]},
+ /* 52, the thoracic aortic plexus. The plexus is unlabelled on every page
+    read; the descending aorta is p.278's item 25, from the aortic arch (19)
+    to the diaphragm, where p.334's schematic carries it into the abdomen.
+    The arch is the Heart knot, 11.5, and the celiac trunk leaves the aorta
+    just below the diaphragm at 19.5, so the middle is 15.5, on the left. */
+ {s:'Thoracic aortic plexus, on the descending aorta, the middle of its course', ids:[52], v:[[15.5,1.3]]},
+ /* 51, the two vagus nerves in the thorax. p.278 draws both down the
+    oesophagus and names two of its narrowings by level: "at the level of
+    the aortic arch" (B), the Heart knot 11.5, and "at the level of the
+    diaphragm" (C), T10, 17, as for 47. The middle is 14.25. */
+ {s:'The two vagus nerves beside the oesophagus, between the aortic arch and the diaphragm', ids:[51], v:[[14.25,-1.2],[14.25,1.2]]},
+ /* 61, the pulmonary branches of the vagus. p.278 labels them (5) at the
+    bifurcation of the trachea (6), the lung roots, which is T4 to T5, the
+    Heart knot. */
+ {s:'Pulmonary branches of the vagus, at the tracheal bifurcation, T4 to T5', ids:[61], v:[[11.5,-2.6],[11.5,2.6]]},
+ /* 60, the pectoral nerves. p.207 labels the lateral pectoral nerves with
+    pectoralis major (15) over the second rib (8) below the clavicle (6),
+    and p.214 the medial ones at pectoralis minor (13). The second rib read
+    at T2, 9, the way 74 reads the first rib at T1. */
+ {s:'Pectoral nerves, under the clavicle at the second rib', ids:[60], v:[[9,-6.5],[9,6.5]]},
+ /* 7, the iliohypogastric nerve (named so in nodes.js since 29 November). p.470
+    labels its anterior cutaneous branch (23) on the lower abdominal wall,
+    and p.472's photograph labels the anterior superior iliac spine (5) at
+    the height of the sacral promontory (13), L5 to S1, 24.5. The nerve
+    pierces the muscle wall just inside that spine. */
+ {s:'Iliohypogastric nerve, inside the anterior superior iliac spine', ids:[7], v:[[24.5,-5.8],[24.5,5.8]]},
+ /* 27, the sacral splanchnic nerves (named so in nodes.js since 29 November).
+    p.334's schematic (item 34) runs them from the sacral ganglia of the
+    trunk, in front of the sacrum, to the inferior hypogastric plexus (35),
+    and the trunks end at the ganglion impar (38) on the coccyx. From the
+    promontory, 24.5, to the tailbone, 30, the middle is 27.25. */
+ {s:'Sacral splanchnic nerves, in front of the sacrum', ids:[27], v:[[27.25,-1.6],[27.25,1.6]]},
  /* FROM THE TWO CHARTS. Graded a fail again on 26 September against a
     classical marma chart and a 112 node chart, with "as close as 1:1 as
     possible". Measured before this (proto/anatomy-ref, 26 September): of 48
@@ -14652,8 +14846,16 @@ var ANAT=[
   ids:[54], c:['m.stanamula','112.breast'], f:[[44.98,31.03],[55.02,31.03]]},
  {s:'Apastambha, the bronchi: the pulmonary plexus',
   ids:[58], c:['m.apastambha'], f:[[47.73,21.28],[52.27,21.28]]},
- {s:'Vitapa, the groin: the genitofemoral nerve',
-  ids:[18], c:['m.vitapa'], f:[[49,52.68],[51,52.68]]},
+ /* 31, the ilio-inguinal nerve (named so in nodes.js since 29 November),
+    joined this place out of BMPROP that day. It comes out through the
+    superficial inguinal ring beside the genital branch of the
+    genitofemoral, Rohen 7e p.220 (items 5, 17, 20 and 22) and p.218 (items
+    12 and 37), which is the cord match.js already reads Vitapa as. Two
+    nerves through one ring is the shared place the 26 September ruling
+    allows. Below the tailbone the spine ruler cannot reach it, and this
+    chart point is the one sourced place there. */
+ {s:'Vitapa, the groin: the genitofemoral nerve, and the ilio-inguinal beside it through the superficial ring',
+  ids:[18,31], c:['m.vitapa'], f:[[49,52.68],[51,52.68]]},
  {s:'Apalapa, the side of the chest: the side branches of the intercostal nerves',
   ids:[56], c:['m.apalapa'], f:[[42.06,29.69],[57.94,29.69]]},
  {s:'Under the sternocleidomastoid: the cervical plexus',
@@ -20844,6 +21046,7 @@ var UNPACK_BASE={
  'release':'Release is stored charge leaving your body through the nerves.',
 
  /* THE CHAIN OF PATTERNS */
+ 'chain':'A chain is one line through your patterns, from the address that holds the charge up to your character, the parent above and the child below.',
  'address':'An address is one exact place in your body where a pattern sits.',
  'charge':'Charge is survival energy stuck at one place in your body.',
  'bind':'A bind is a pattern that keeps flipping between a feeling and its opposite over time, instead of settling into either one.',
@@ -36309,21 +36512,6 @@ function prIndex(P){
   if(!e.latest||x.version>e.latest.version)e.latest=x;
   if(x.status==='accepted'&&(!e.accepted||x.version>e.accepted.version))e.accepted=x;});
  return ix;}
-/* Resolve the historical event version, not the current protocol. A
-   missing objective is unknown, not permission to invent a goal. */
-function prEventGoal(pe,ix){
- var versions=ix.protocols[pe.protocol_id], protocol=versions&&versions.v[pe.protocol_version];
- var objective=protocol&&ix.behavior_objectives[protocol.objective_id];
- return objective?objective.goal_id:null;}
-function prEvidenceEventMismatch(e,pe,ix){
- if(e.protocol_id&&e.protocol_id!==pe.protocol_id)return 'evidence protocol does not match the practice event';
- if(e.ritual_id&&e.ritual_id!==pe.ritual_id)return 'evidence ritual does not match the practice event';
- var goal=prEventGoal(pe,ix);
- if(e.goal_id&&goal&&e.goal_id!==goal)return 'evidence goal does not match the practice event goal';
- return null;}
-function prOutcomeGoalMismatch(o,ix){
- var other=(o.evidence_ids||[]).some(function(id){var e=ix.evidence[id];return !!(e&&e.goal_id&&e.goal_id!==o.goal_id);});
- return other?'outcome cites evidence for a different goal':null;}
 /* AN OUTCOME THAT CLAIMS A CHANGE NAMES THE EVIDENCE OF IT. Rule 4 and rule
    5, and section 13: the evidence has to be of effect, not of affect, not a
    record that the practice ran, and not evidence against. Unclear is the one
@@ -36723,8 +36911,6 @@ var PR_ACT={
   if(a.practice_event_id){
    var pe=prFind(P,'practice_events',a.practice_event_id);
    if(!pe){errs.push('no practice event is '+a.practice_event_id); return null;}
-   var mismatch=prEvidenceEventMismatch(x,pe,prIndex(P));
-   if(mismatch){errs.push(mismatch);return null;}
    pe.evidence_ids.push(x.id); pe.updated_at=t;}
   prEmit(ev,'EVIDENCE_RECORDED',{type:'evidence',id:x.id,version:null},src,t);
   return x.id;},
@@ -36733,20 +36919,11 @@ var PR_ACT={
   var x=prNew('outcomes',{goal_id:a.goal_id, timestamp:a.timestamp||t, metric:a.metric,
    before:a.before, current:a.current, target:a.target, status:a.status,
    evidence_ids:a.evidence_ids||[], notes:a.notes},src,t,a);
-  /* Reject new explicit cross-goal links without rewriting older records. */
-  var ix=prIndex(P), mismatch=prOutcomeGoalMismatch(x,ix);
-  if(mismatch){errs.push(mismatch);return null;}
   P.outcomes.push(x);
   if(a.practice_event_id){
    var pe=prFind(P,'practice_events',a.practice_event_id);
    if(!pe){errs.push('no practice event is '+a.practice_event_id); return null;}
    if(pe.outcome_id){errs.push('practice event '+pe.id+' is already measured by outcome '+pe.outcome_id); return null;}
-   var goal=prEventGoal(pe,ix);
-   if(goal&&goal!==x.goal_id){errs.push('outcome goal does not match the practice event goal');return null;}
-   for(var j=0;j<x.evidence_ids.length;j++){
-    var item=ix.evidence[x.evidence_ids[j]];
-    if(item){var why=prEvidenceEventMismatch(item,pe,ix);if(why){errs.push(why);return null;}}
-   }
    pe.outcome_id=x.id; pe.updated_at=t;}
   prEmit(ev,'OUTCOME_RECORDED',{type:'outcome',id:x.id,version:null},src,t);
   return x.id;},
@@ -36885,7 +37062,7 @@ function practiceEffectAffect(P,f){
 function practiceOutcomeRead(P,peId){
  var ix=prIndex(P), x=ix.practice_events[peId]; if(!x)return null;
  var eff=x.evidence_ids.filter(function(id){var e=ix.evidence[id];
-  return e&&e.dimension==='effect'&&e.metric!==PR_COMPLETION&&!prEvidenceEventMismatch(e,x,ix);});
+  return e&&e.dimension==='effect'&&e.metric!==PR_COMPLETION;});
  if(!eff.length)return {status:'unclear', evidence:[],
   because:x.status==='completed'?'it was completed and nothing records what changed':'nothing records what changed'};
  return {status:null, evidence:eff, because:'there is evidence of effect, and whether it improved is read by the person'};}
@@ -65102,25 +65279,15 @@ function bmNm(nm){return String(nm||'').replace(/^Back of (\w)/,function(m,c){re
    brackets them by. figure.js cites each. What is left here has no level or
    landmark on a page read. This heading counted them, 28, and the
    count is gone for the reason CLAUDE.md gives: BMPROP's length is the
-   answer. */
+   answer. On 29 November every row a delivered page reaches went too (15,
+   34, 35, 37, 41, 42, 47, 48, 51, 52, 60, 61, 7 and 27 by vertebral level,
+   31 onto the groin's chart point beside 18), each cited in figure.js. What
+   stays has no place a page gives: the obturator nerve's canal sits under
+   the pubic bone, below the spine ruler's last knot, and no page read
+   labels the uterovaginal plexus. */
 var BMPROP=[
- {ids:[7],pts:[[44.2,47.2],[55.8,47.2]],s:"Iliohypogastric and ilioinguinal branches, above the inguinal ligament"},
  {ids:[10,20],pts:[[47,60],[53,60]],s:"Obturator nerve, through the obturator foramen into the inner thigh"},
- {ids:[15],pts:[[48.5,43.4],[51.5,43.4]],s:"Lumbar sympathetic chain, on the front and side of the lumbar vertebral bodies"},
- {ids:[25],pts:[[48.6,49.6],[51.4,49.6]],s:"Uterovaginal plexus, the lower part of the inferior hypogastric plexus"},
- {ids:[27],pts:[[48.4,50.4],[51.6,50.4]],s:"Pelvic splanchnic roots, leaving S2 to S4 through the sacral foramina"},
- {ids:[31],pts:[[46.93,52.32],[53.07,52.32]],s:"Ilioinguinal nerve, at the superficial inguinal ring"},
- {ids:[34],pts:[[48,37.6],[52,37.6]],s:"Greater splanchnic nerve, T5 to T9, down beside the vertebral bodies to the crus at T12"},
- {ids:[35],pts:[[51,43]],s:"Aortic plexus, on the front of the abdominal aorta left of the midline, L1 to L3"},
- {ids:[37],pts:[[47.4,39],[52.6,39]],s:"Lesser splanchnic nerves, T10 to T11, to the aorticorenal ganglia"},
- {ids:[41],pts:[[56.8,38.2]],s:"Splenic plexus, along the splenic artery, upper left of the abdomen"},
- {ids:[42],pts:[[52.4,40.2]],s:"Pancreatic plexus, over the body of the pancreas, left of centre"},
- {ids:[47],pts:[[45.2,37]],s:"Hepatic branch of the anterior vagal trunk, to the liver"},
- {ids:[48],pts:[[46.6,38.8]],s:"Hepatic plexus, along the hepatic artery"},
- {ids:[51],pts:[[48.8,28.6],[51.2,28.6]],s:"The two vagus nerves in the thorax, beside the oesophagus"},
- {ids:[52],pts:[[51.3,32.4]],s:"Thoracic aortic plexus, on the descending aorta"},
- {ids:[60],pts:[[43.5,24.8],[56.5,24.8]],s:"Pectoral nerves, once called the anterior thoracic nerves"},
- {ids:[61],pts:[[47.4,26.6],[52.6,26.6]],s:"Pulmonary branches of the vagus, at the roots of the lungs"}];
+ {ids:[25],pts:[[48.6,49.6],[51.4,49.6]],s:"Uterovaginal plexus, the lower part of the inferior hypogastric plexus"}];
 /* WHICH SURFACE EACH ADDRESS BELONGS ON, the spec's split (question C, which
    he answered "C, definitely": both, the far one faint). Inside the skull is
    head, drawn on the front. The back is what is reached from behind: the
@@ -77550,13 +77717,15 @@ function sumRender(){
    Journal and presses the hello there, in that order: stHello mounts her into
    #stuni, which only exists once the Journal has rendered, so pressing it
    first from here would find no host and park her again (stUniSync's own
-   first branch). setTab renders the surface it lands on before it returns. */
+   first branch). setTab renders the surface it lands on before it returns.
+   THE PRESS IS DELEGATED NOW, 29 November: the control shows on every page
+   with the rail, and a copy stands on the Wisdom school's own rail, so the
+   one listener in ui/inforail.js answers every .sum-hello in that same
+   order. This marks the control wired and binds nothing, so a press never
+   runs twice. */
 function sumHelloWire(){
  var b=document.getElementById('sumhello'); if(!b||b.dataset.wired)return;
- b.dataset.wired='1';
- b.addEventListener('click',function(){
-  setTab(TAB.STORY);
-  if(typeof stHello==='function')stHello();});}
+ b.dataset.wired='1';}
 
 /* NOTHING READ YET IS ITS OWN PAGE.
 
@@ -98872,6 +99041,25 @@ function tsChainUp(g,key){
   levels.push(next);
   frontier=next.map(function(pt){return pt.key;});}
  return levels;}
+/* ONE LINE OF THE SAME CLIMB, 29 November, for the info rail's Chain block
+   (railChain, ui/inforail.js). tsChainUp above takes every parent of every
+   node on a rung, so from one address it fans out to six saboteurs and five
+   masks: right for a drill that lists a rung, too wide for one line a person
+   reads parent to child. This walks the same real 'supports' edges, one
+   traceSummary call a rung exactly as tsChainUp does, and keeps one parent a
+   rung: the one pick(parents) names, or the first. Same entries, same
+   decorated shape, and the same stop at the chain's own floor; seen guards
+   the same loop. */
+function tsChainLine(g,key,pick){
+ if(!traceIsGraph(g)||typeof key!=='string')return [];
+ var seen={}, line=[], k=key; seen[k]=true;
+ for(;;){
+  var res=traceSummary(g,k); if(!res.ok)break;
+  var ps=(res.parents||[]).filter(function(pt){return !seen[pt.key];});
+  if(!ps.length)break;
+  var pt=(pick&&pick(ps))||ps[0];
+  seen[pt.key]=true; line.push({pt:pt,n:ps.length}); k=pt.key;}
+ return line;}
 
 /* THE BLOCK ITSELF, appended to an existing drill. type/id are the real
    graph key (traceKey): 'pattern'/address-number for an address,
@@ -102783,9 +102971,18 @@ function kbtQuot(t){
    still hold, because a link that is not followed makes none. Whether the
    file opens for someone who is not signed in to the owner's Drive is the
    file's sharing setting, not this page's. */
-function kbtFilm(c){
+/* AND IN THE WIDE RAIL IT IS A FRAME, 29 November, his words on this rail:
+   "we can widen another 400 pixels 200 pixels and use that space for our
+   text and videos". The frame is the link's own first child, a 16 by 9 well
+   with the play mark in the law's colour, so the space reads as where the
+   film is. Still a link and only a link: nothing is embedded or fetched,
+   because a player would request the file and this page requests nothing
+   (design.js gate 7, and kbtable.js's own check that opening every law made
+   no request). Drawn only where the rail is wide; narrower, the row stays. */
+function kbtFilm(c,col){
  var f=KBT_FILM[c]; if(!f||!f.id)return '';
- return '<a class="kbt-film" href="https://drive.google.com/file/d/'+encodeURIComponent(f.id)+'/view" target="_blank" rel="noopener noreferrer">'
+ return '<a class="kbt-film"'+(col?' style="--c:'+col+'"':'')+' href="https://drive.google.com/file/d/'+encodeURIComponent(f.id)+'/view" target="_blank" rel="noopener noreferrer">'
+  +'<span class="kbt-fpost" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="19"/><path d="M20 16.5v15l12-7.5z"/></svg></span>'
   +'<span class="kbt-fi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" '
   +'stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v12H4z M10 9.5v5l4-2.5z"/></svg></span>'
   +'<span class="kbt-flt"><b>Watch the film of this law</b><span>Opens in Google Drive, in a new tab</span></span></a>';}
@@ -102819,6 +103016,17 @@ function kbtNextBtn(c){
    law open it carries the formula, what the laws add up to, and Next hands
    a person their first unread law, which is the step one fix for a first
    visit that landed on an empty panel and stopped. */
+/* SOURCE AI AT THE TOP OF THIS RAIL TOO, 29 November: the very top of the
+   right rail is where Source AI talks to the person on every page (ui/
+   inforail.js). The same control the other rails carry, by its class, so
+   the one delegated press in ui/inforail.js answers it; no id, because the
+   shared rail's copy holds #sumhello. It stands above #kbtrail and outside
+   it, so the live region a press rewrites never announces it again. */
+function kbtHello(){
+ return '<button class="sum-hello kbt-hello" type="button" aria-label="Talk to Source AI" data-tip-k="Talk to Source AI"'
+  +' data-tip="Opens Source AI on Discover, where you speak and she answers.">'
+  +'<svg viewBox="0 0 88 88" aria-hidden="true"><circle class="sth-ring2" cx="44" cy="44" r="40"></circle><circle class="sth-ring" cx="44" cy="44" r="30"></circle><circle class="sth-dot" cx="44" cy="44" r="3.2"></circle></svg>'
+  +'<span>Talk to Source AI</span></button>';}
 function kbtRail(c){
  if(!c||c==='cq'){
   var r=compute(), cq=(!kbUnread()&&r.answered)?pct('cq',r.CQ):null;
@@ -102847,7 +103055,7 @@ function kbtRail(c){
   +(kbtUnconfirmed(e)?'<p class="ins-p kbt-dim2">Not yet confirmed in the book.</p>':'')
   +(e.ch?'<p class="ins-p kbt-dim2">'+esc(e.ch)+' of the book.</p>':'')
   +'</div></div></div>'
-  +kbtFilm(c)
+  +kbtFilm(c,col)
   +kbtNextBtn(c);}
 function kbtHtml(){
  var t=kbtTally(), cur=KBT.open||'cq';
@@ -102868,7 +103076,8 @@ function kbtHtml(){
    +'<span class="kbt-bk">'+p.k+' read</span></div>'
    +'<div class="kbt-g">'+kbtOf(a).map(function(e){return kbtTile(e,false);}).join('')+'</div></div>';});
  h+='</div>'
-  +'<aside class="kbt-rail'+(cur==='cq'?' kbt-rcq':'')+'" id="kbtrail" aria-live="polite" aria-label="Summary of what is open">'+kbtRail(cur)+'</aside>';
+  +'<aside class="kbt-rail">'+kbtHello()
+  +'<div class="kbt-rbody'+(cur==='cq'?' kbt-rcq':'')+'" id="kbtrail" aria-live="polite" aria-label="Summary of what is open">'+kbtRail(cur)+'</div></aside>';
  return h+'</section></div>';}
 
 /* ---------- behaviour ---------- */
@@ -102985,11 +103194,22 @@ function kbtCss(){
 
      The board measures itself off its own width (cqw, against .kbt-w): ten
      tiles of up to 104 across the quotients and the laws, and the rail at
-     340, so a narrower pane shrinks the tiles before anything wraps. */
+     340, so a narrower pane shrinks the tiles before anything wraps.
+
+     240 WIDER WHERE THERE IS ROOM, 29 November, his words: "the knowledge
+     base rail we can widen another 400 pixels 200 pixels and use that space
+     for our text and videos". 240 is the team's pick inside his range, open
+     to his correction: 580 holds a line of the law's text at about 75
+     characters at 14 pixels, the long end of a readable measure, and a film
+     frame of 552 by 310. 400 more would run a line past 100 characters and
+     take the tiles under their 64 pixel floor at 1600. It applies from a
+     board 1400 wide, the narrowest at which ten tiles still clear 64 beside
+     it; under that the rail keeps its 340, and under 1140 it is the sheet. */
   '.kbt-w{container-type:inline-size;margin:0 0 28px}',
   '.kbt{--kg:16px;--kr:340px;--kt:clamp(64px,calc((100cqw - var(--kr) - var(--kg)*10)/10),104px);',
   ' display:grid;grid-template-columns:calc(var(--kt)*2 + var(--kg)) calc(var(--kt)*8 + var(--kg)*7) var(--kr);',
   ' gap:var(--kg);justify-content:start;align-items:start;margin:0}',
+  '@container (min-width:1400px){ .kbt{--kr:580px} .kbt .kbt-rail .ins-p{font-size:14px;line-height:1.6}}',
   '.kbt-laws{display:flex;flex-direction:column;gap:var(--kg);min-width:0}',
   /* the quotient column: the formula card, the count, then any tier earned */
   '.kbt-q{display:flex;flex-direction:column;gap:12px;min-width:0}',
@@ -103029,6 +103249,18 @@ function kbtCss(){
   '.kbt-film:focus-visible{outline:2px solid var(--ink);outline-offset:2px}',
   '.kbt-flt{display:flex;flex-direction:column;gap:2px}.kbt-flt b{font-weight:500;color:var(--ink)}',
   '.kbt-fi{display:inline-flex;flex:0 0 auto;width:20px;height:20px;color:var(--ink)}.kbt-fi svg{width:100%;height:100%}',
+  /* the film's frame, drawn in the wide rail only (the container rule below) */
+  '.kbt-fpost{display:none}',
+  '@container (min-width:1400px){',
+  ' .kbt .kbt-film{flex-wrap:wrap;padding:0 0 12px;overflow:hidden}',
+  ' .kbt .kbt-fpost{display:grid;place-items:center;flex:1 1 100%;aspect-ratio:16/9;margin:0 0 4px;',
+  '  background:var(--panel);border-bottom:1px solid var(--edge-2);color:var(--c,var(--accent))}',
+  ' .kbt .kbt-fpost svg{width:64px;height:64px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}',
+  ' .kbt .kbt-film:hover .kbt-fpost{color:var(--ink)}',
+  ' .kbt .kbt-film .kbt-fi{margin-left:12px}}',
+  /* the Source AI door keeps the rail's own 16 below it, not its 16 again */
+  '.kbt-rail .kbt-hello{margin:0}',
+  '.kbt-rbody{display:flex;flex-direction:column;gap:16px;min-width:0}',
   /* Next is the Insight panel's one action, its ring pill, with the next
      law's own mark in the next law's own colour */
   '.kbt-nx{min-height:var(--tap);max-width:100%;padding:0 20px;border-radius:999px;border:1.5px solid var(--c,var(--accent));',
@@ -109678,7 +109910,8 @@ function pracCss(){
      the two lines Ritual and Accountability already carry for a page with a
      right rail and no left one. */
   'body.tab-prac .mid>#lcol{display:none}',
-  'body.tab-prac #rpanel>*:not(.rfold):not([data-sec="sel"]){display:none!important}',
+  /* and the client's own section above it, 29 November (pracRail below) */
+  'body.tab-prac #rpanel>*:not(.rfold):not([data-sec="sel"]):not([data-sec="client"]){display:none!important}',
   '@media (min-width:1181px){body.tab-prac .mid,body.lshut.tab-prac .mid{grid-template-columns:minmax(0,1fr) 336px}'
    +'body.rshut.tab-prac .mid,body.lshut.rshut.tab-prac .mid{grid-template-columns:minmax(0,1fr) 58px}}',
   /* the Selection empty line names what to press on this page and not the
@@ -110544,7 +110777,7 @@ function pracDrillClear(){
  var b=document.getElementById('rdrill');
  if(b&&b.querySelector('[data-prdrill]')){b.innerHTML='';b.style.display='none';
   var n=document.getElementById('rdrill-none'); if(n)n.style.display='';}}
-function pracLeave(){pracDrillClear(); var h=$('prac'); if(h)h.innerHTML='';}
+function pracLeave(){pracDrillClear(); var h=$('prac'); if(h)h.innerHTML=''; var rr=$('prrail'); if(rr)rr.innerHTML='';}
 function pracSelNone(open){
  var none=document.getElementById('rdrill-none'), d=document.getElementById('pr-selnone');
  if(!d&&none&&none.parentNode){d=document.createElement('div'); d.id='pr-selnone'; d.className='rel-note'; d.setAttribute('data-say','empty');
@@ -110599,7 +110832,65 @@ function renderPrac(){
   +'</div></div>';
  pracWire(host);
  if(typeof pracLiveWire==='function')pracLiveWire(host);
+ pracRail();
  pracMark();}
+
+/* ============================================================
+   THE CLIENT, ON THE RIGHT RAIL, 29 November. His words: "the right
+   practitioner rail will give information on that particular user". The
+   universal info rail (ui/inforail.js) reads the person signed in; on this
+   page the person being read is the client, so the rail carries the client
+   and the practitioner's own Insight steps aside (pracCss above).
+
+   THE BOUNDARY IS THE PAGE'S, AND NOTHING WIDER. Ruled 26 November
+   (DECISIONS.md): a practitioner sees a client's summary, patterns and
+   figures, and never a story or a journal line. This reads exactly what the
+   centre already reads: for a worked example, pracRead's snapshot (tier,
+   CQ, the heaviest address) and pracEx's practice history (the patterns and
+   their state); for a live client, the published summary and, only where
+   the client turned Field on, the field's patterns (pracLiveRail,
+   ui/praclive.js, the same test plDetail makes). No other field of either
+   is touched, and tests/practitioner.js holds that no story text reaches
+   this rail.
+
+   Drawn in the info rail's own parts, the Insight identity row and the
+   chain's rows, so it reads as the same rail on a different person. A
+   worked example's rows press into Selection the way the page's own do
+   (data-prd, pracOpen); a live client's are read only, as the page's are.
+   ============================================================ */
+var PRAC_PERSONGLYPH='M12 4.8a3.6 3.6 0 110 7.2 3.6 3.6 0 010-7.2zM5.2 19.6c.9-3.6 3.6-5.6 6.8-5.6s5.9 2 6.8 5.6';
+function pracRailRow(glyph,col,label,word,ctx,prd){
+ var nm='<span class="ich-nm">'+esc(label)+'</span>';
+ return '<li class="ich-r" style="--c:'+col+'"><span class="ich-g" aria-hidden="true">'+svgI('<path d="'+glyph+'"/>')+'</span>'
+  +(prd?'<button type="button" class="ich-b" data-prd="'+esc(prd)+'" aria-label="'+esc(label+', '+word)+'">'+nm+'</button>'
+   :'<span class="ich-b ich-st">'+nm+'</span>')
+  +'<span class="ich-k"'+unpAttr(word,ctx,pracCap(word))+'>'+esc(word)+'</span></li>';}
+function pracRailHtml(nm,s,L,press){
+ if(!s)return nm?'<div class="rel-note" data-say="empty"><b>'+esc(nm)+'</b><span>No reading is published yet.</span></div>'
+  :'<div class="rel-note" data-say="empty"><b>Nothing open.</b><span>Open a client to read them here.</span></div>';
+ if(s.unread)return '<div class="rel-note" data-say="empty"><b>'+esc(nm)+'</b><span>Nothing read yet.</span></div>';
+ var now=pracTierWord(s), cq=(typeof s.cq==='number')?pct('cq',s.cq):null;
+ var col=s.darkB?seatCol(s.darkB):'var(--accent)';
+ var h='<div class="ins-id" style="--c:'+col+'">'
+  +'<span class="ins-ring" aria-hidden="true">'+svgI('<path d="'+PRAC_PERSONGLYPH+'"/>')+'</span>'
+  +'<span class="ins-idt"><span class="ins-nm">'+esc(nm)+'</span>'
+  +'<span class="ins-kd">'+(s.tierDef?unp(now,pracCap(now),'tier'):esc(pracCap(now)))+'</span></span>'
+  +(cq!=null?'<span class="ins-fg"'+unpAttr('cq',null,'CQ')+'>'+cq+'%</span>':'')+'</div>';
+ var heavy=(s.loaded&&s.loaded.length)?s.loaded[0]:s.heaviest, rows='';
+ if(heavy)rows+=pracRailRow(INS_ADDRGLYPH,seatCol(heavy.b),heavy.k,'address',null,press?'addr:'+pracAddrIdx(heavy):'');
+ if(L)(L.patterns||[]).slice(0,LOOP_SHOW).forEach(function(x){
+  var seat=pracPatSeat(x);
+  rows+=pracRailRow(INS_PLAINGLYPH,seat?seatCol(seat):'var(--accent)',x.name,x.state,'client',press?'pat:'+x.key:'');});
+ return h+(rows?'<ol class="ich pr-rl" aria-label="'+esc(nm+', heaviest first')+'">'+rows+'</ol>':'');}
+function pracRail(){
+ var host=$('prrail'); if(!host)return;
+ var live=(typeof pracLiveRail==='function')?pracLiveRail():null;
+ if(live){host.innerHTML=pracRailHtml(live.nm,live.s,live.L,false); return;}
+ var p=(PRAC_SEL!=null&&PEOPLE[PRAC_SEL])?PEOPLE[PRAC_SEL]:null;
+ if(!p){host.innerHTML=pracRailHtml('',null,null,false); return;}
+ var snap=pracRead(p), R=snap.unread?null:pracEx(p);
+ host.innerHTML=pracRailHtml(p.nm,snap,R&&R.loop,true);
+ pracWireIn(host);}
 
 try{window.__at&&window.__at('ui/practitioner.js');}catch(e){}
 /* ============================================================
@@ -110924,6 +111215,16 @@ function pracLiveSide(){
  return '<div class="pr-mid pl-inv" id="prmid"><div class="pr-stack">'+plInviteGrp()+'</div><div class="pr-stack">'+plPendingGrp()+'</div></div>';}
 function pracLiveDetail(){return PL.sel?plDetail():'';}
 function pracLiveOpen(){return !!PL.sel;}
+/* THE CLIENT RAIL'S READ OF A LIVE CLIENT, 29 November (pracRail,
+   ui/practitioner.js). The summary, always, and the field's patterns only
+   when the client turned Field on and the device has published it: the
+   same two tests plDetail makes above, so the rail can never show what the
+   page would lock. null when no live client is open. */
+function pracLiveRail(){
+ if(!PL.sel)return null;
+ var g=pracLiveGrants().filter(function(x){return x.id===PL.sel;})[0]; if(!g)return null;
+ var o=plSnapOf(g.id), s=o&&o.snap;
+ return {nm:plNameOf(g), s:s?s.sum:null, L:(s&&g.sight.field&&s.field)?plFieldR(s.field).loop:null};}
 /* A SURFACE THAT DRAWS BEFORE ITS LIST HAS BEEN READ ASKS FOR IT ONCE, and
    repaints when it lands. The flag is what stops a repaint asking again. */
 function plEnsure(which){
@@ -117436,7 +117737,7 @@ function railStack(r){
    render and a listener a row is a leak with a name.
    ============================================================ */
 function insRefresh(){
- var r=computeSeen(); railInsight(r); railStack(r);
+ var r=computeSeen(); railInsight(r); if(typeof railChain==='function')railChain(r); railStack(r);
  if(typeof rbPairs==='function')rbPairs();}
 document.addEventListener('click',function(e){
  var t=e.target; if(!t||!t.closest)return;
@@ -117500,6 +117801,156 @@ document.addEventListener('keydown',function(e){
  document.addEventListener('pointercancel',function(){X=null;},true);})();
 
 try{window.__at&&window.__at('ui/insightui.js');}catch(e){}
+/* ============================================================
+   THE INFO RAIL, ONE ON EVERY PAGE. 29 November, the owner's words, when
+   asked which info rail he meant: "The information rail is the right hand
+   rail the very top is the area for source AI to communicate with the user
+   and for the user to see information on the patterns and how they work
+   through them from parent to child regardless of the section of the app
+   that they're in so the wisdom School or knowledge base real will still be
+   information based maybe the knowledge base rails different the knowledge
+   base real we can widen another 400 pixels 200 pixels and use that space
+   for our text and videos the right practitioner rail will give information
+   on that particular user".
+
+   WHAT THE RAIL ALREADY WAS, MEASURED BEFORE THIS WAS BUILT, on the build at
+   13d9e575, a loaded record, 1600 wide: the Insight section (railInsight and
+   railStack, ui/insightui.js) painted on every render, and the page showed
+   it on Field, Body, Compass, Avatar (Becoming), Summary, Intake, Analytics
+   and Games. It was not on the Journal, Imprints or Ritual (no section, or
+   no column at all), and Clients showed Selection alone. Those three now
+   show it (shell/head.html, "THE INFO RAIL IS ON EVERY PAGE"), and Clients
+   carries the client's own section instead (pracRail, ui/practitioner.js).
+   The Wisdom school keeps its own rail, which is his "maybe the knowledge
+   base rail's different" (kbtRail, ui/kbtable.js). On Ritual the section
+   stands under the page's own tracker rather than above it, the one place
+   it is not at the top: his round SW ruling keeps that tracker above the
+   fold, and measured there was 58 pixels of room (shell/head.html says it).
+
+   THIS FILE ADDS TWO THINGS AT THE TOP OF THAT SECTION, and builds neither
+   a second time:
+
+   SOURCE AI'S DOOR. #sumhello, the Summary's Talk to Source AI control,
+   which takes the person to the Journal and presses its own hello (stHello,
+   ui/storyui.js). It was shown on the Summary only; it is shown on every
+   page with the rail now, and stepped aside on the Journal, which is the
+   conversation itself. The rail is too narrow to hold her face and
+   microphone, the reason the 21 November note gives for not building a
+   second conversation here, and that reason still holds. The press is
+   delegated here, once, so a copy of the control on another rail (the
+   Wisdom school's) works the same with no second wiring.
+
+   THE CHAIN. One line, parent above child: the domain, archetype and mask
+   in one row of symbols (irChip, below says why), then super complex, hyper
+   complex, complex, saboteur and the address. Read off
+   the graph every trace surface reads (tsCurrentGraph, the same
+   traceFromRecord chGraph builds the Character page's trace card from,
+   through the plan's lock), walked with tsChainLine, the single path form
+   of tsChainUp (ui/tracesummaryui.js), so the rungs are the same real
+   'supports' edges and never a second chain. It starts at the selection's
+   heaviest address, or at the heaviest pattern's when nothing is selected,
+   and where a rung has more than one parent it keeps the one on the
+   selection's lineage (stkLineage), else the heaviest in the reading.
+   A pattern rung presses the way its bar in the stack does; an address
+   opens its card. Every kind word carries its meaning from the glossary on
+   hover, tap and focus, and nothing is printed under a rung.
+   ============================================================ */
+var IR_KIND={saboteur:'sab',complex:'cx',hyper_complex:'hy',super_complex:'sup'};
+var IR_WORD={pattern:'address',saboteur:'saboteur',complex:'complex',hyper_complex:'hyper complex',
+ super_complex:'super complex',mask:'mask',archetype:'archetype',domain:'domain',character:'character'};
+/* the block's own mark: three links, one above the other, ring not fill */
+var IR_CHAINGLYPH=chainRing(12,5,2.6)+chainRing(12,12,2.6)+chainRing(12,19,2.6)+'M12 7.6v1.8M12 14.6v1.8';
+
+/* where the line starts: an address number, or -1 */
+function irChainFrom(sel,r){
+ var top=function(list){return list.slice().sort(function(a,b){return (b.sq||0)-(a.sq||0)||a.i-b.i;})[0]||null;};
+ if(sel&&sel.kind==='addr'&&BY[sel.i])return sel.i;
+ if(sel&&INS_LIST[sel.kind]){var o=insFind(r,sel.kind,sel.nm), n=o?top(leaves(o)):null; if(n)return n.i;}
+ if(sel&&sel.kind==='fet'){var f=top(NODES.filter(function(x){return x&&x.cf===sel.nm&&(x.sq||0)>0;})); if(f)return f.i;}
+ var h=insByW(r.sabs||[])[0], hn=h?top(leaves(h)):null;
+ return hn?hn.i:-1;}
+/* the one parent a rung keeps */
+function irPick(r,L,g){
+ return function(ps){
+  if(L)for(var i=0;i<ps.length;i++){var k=IR_KIND[ps[i].type]; if(k&&L[k+':'+ps[i].id])return ps[i];}
+  var best=null, bw=-1;
+  ps.forEach(function(pt){var k=IR_KIND[pt.type], o=k?insFind(r,k,pt.id):null; if(o&&o.w>bw){bw=o.w; best=pt;}});
+  if(best)return best;
+  /* above the patterns nothing carries a weight (a mask, an archetype), so
+     the rung keeps the first that climbs on, and the line stops only where
+     the graph does: measured on Lance 15, the first mask, Adult, had no
+     parent while another mask led on to the archetype, domain and character */
+  for(var j=0;j<ps.length;j++){var up=traceSummary(g,ps[j].key); if(up.ok&&(up.parents||[]).length)return ps[j];}
+  return null;};}
+function irRung(type,id,label,r,selKey){
+ var word=IR_WORD[type]||type, k=IR_KIND[type], o=k?insFind(r,k,id):null;
+ var col='var(--accent)', glyph=INS_PLAINGLYPH, press='';
+ if(type==='pattern'){var n=BY[+id]; if(n){col=seatCol(n.b); glyph=INS_ADDRGLYPH; press=' data-irad="'+n.i+'"';}}
+ else if(k){glyph=CHAINGLYPH[k]; if(o){col=insColFor({kind:k,nm:o.nm},r);
+  press=' data-irsk="'+k+'" data-irsi="'+(r[INS_LIST[k]]||[]).indexOf(o)+'"';}}
+ else if(type==='mask')col=insColFor({kind:'mask',nm:id},r);
+ else if(type==='archetype')col=insColFor({kind:'arch',nm:id},r);
+ var on=(k&&selKey===k+':'+id)||(type==='pattern'&&selKey==='addr:'+id);
+ var nm='<span class="ich-nm">'+esc(label)+'</span>';
+ return '<li class="ich-r'+(on?' sel':'')+'" style="--c:'+col+'">'
+  +'<span class="ich-g" aria-hidden="true">'+svgI('<path d="'+glyph+'"/>')+'</span>'
+  +(press?'<button type="button" class="ich-b"'+press+' aria-label="'+esc(label+', '+word)+'">'+nm+'</button>'
+   :'<span class="ich-b ich-st">'+nm+'</span>')
+  +'<span class="ich-k"'+unpAttr(word,null,word.charAt(0).toUpperCase()+word.slice(1))+'>'+esc(word)+'</span></li>';}
+function irChainHtml(r){
+ var g=insGraph(); if(!g)return '';
+ var sel=insSelNow(), i0=irChainFrom(sel,r); if(i0<0)return '';
+ var L=stkLineage(sel,r), selKey=sel?(sel.kind==='addr'?'addr:'+sel.i:sel.kind+':'+sel.nm):'';
+ var line=tsChainLine(g,'pattern:'+i0,irPick(r,L,g));
+ var rungs=[irRung('pattern',i0,BY[i0].k,r,selKey)], above=[];
+ for(var j=0;j<line.length;j++){
+  var pt=line[j].pt, k=IR_KIND[pt.type];
+  /* a level the plan cannot see ends the line there: the stack greys that
+     level and names the tier, and the chain never prints what it hides */
+  if(k&&typeof lockSees==='function'&&!lockSees(k))break;
+  var label=(pt.card&&pt.card.label!=null)?String(pt.card.label):String(pt.id);
+  if(IR_ABOVE.indexOf(pt.type)>=0)above.push(irChip(pt.type,label,r));
+  else if(pt.type!=='character')rungs.push(irRung(pt.type,pt.id,label,r,selKey));}
+ var tip=unpackOf('chain');
+ return '<div class="stk-lh ich-h" tabindex="0" role="heading" aria-level="3" data-tip-k="Chain" data-tip="'+esc(tip)+'"'
+  +' aria-label="'+esc('Chain. '+tip)+'">'+svgI('<path d="'+IR_CHAINGLYPH+'"/>')+'<b>Chain</b></div>'
+  +'<ol class="ich" aria-label="Chain, parent first">'
+  +(above.length?'<li class="ich-r ich-up">'+above.reverse().join('')+'</li>':'')
+  +rungs.reverse().join('')+'</ol>';}
+/* ABOVE THE PATTERNS, ONE ROW OF SYMBOLS. The domain, the archetype and the
+   mask are each one name and press nowhere, so they stand side by side in
+   one row, parent at the left, the symbol and the name, the kind on hover
+   and tap: symbol first, his 16 November ruling. Nine rows a tap tall put
+   the stack 867 pixels under the reading, measured, past the 800 the
+   Insight gate holds so the stack stays a short scroll away; this row, and
+   leaving out the character rung, which is you on every chain and says
+   nothing a line can tell apart, bring it back under. */
+var IR_ABOVE=['domain','archetype','mask'];
+function irChip(type,label,r){
+ var word=IR_WORD[type], col=type==='mask'?insColFor({kind:'mask',nm:label},r)
+  :type==='archetype'?insColFor({kind:'arch',nm:label},r):'var(--accent)';
+ return '<span class="ich-c" style="--c:'+col+'"'+(unpAttr(word,null,label+', '+word)||' tabindex="0"')
+  +' aria-label="'+esc(label+', '+word)+'"><span class="ich-g" aria-hidden="true">'+svgI('<path d="'+INS_PLAINGLYPH+'"/>')+'</span>'
+  +'<span class="ich-nm">'+esc(label)+'</span></span>';}
+function railChain(r){
+ var host=document.getElementById('inspath'); if(!host)return;
+ r=r||computeSeen();
+ if(r.unread){host.innerHTML=''; return;}
+ var h=''; try{h=irChainHtml(r);}catch(e){h='';}
+ host.innerHTML=h;}
+
+/* the presses, delegated once: the rail is rebuilt on every render */
+document.addEventListener('click',function(e){
+ var t=e.target; if(!t||!t.closest)return;
+ if(t.closest('.sum-hello')){setTab(TAB.STORY); if(typeof stHello==='function')stHello(); return;}
+ var ad=t.closest('[data-irad]');
+ if(ad){var n=BY[+ad.getAttribute('data-irad')]; if(n){S.pin=null; runNodeDrill(n);} return;}
+ var sk=t.closest('[data-irsk]');
+ if(sk){
+  var rs=computeSeen(), po=(rs[INS_LIST[sk.getAttribute('data-irsk')]]||[])[+sk.getAttribute('data-irsi')];
+  if(po){var same=S.pin&&S.pin.nm===po.nm&&S.pin.kind===po.kind; S.pin=same?null:po; runDrill(S.pin); render();}}},false);
+
+try{window.__at&&window.__at('ui/inforail.js');}catch(e){}
 /* ============================================================
    THE INSIGHT WELL TALKS, 17 November. The owner, his words: "the insight
    panel is source ai's translation of whats selected. i want this to be an
@@ -118508,8 +118959,10 @@ fieldPinch($('frend'),false);
    closed, off the same empty left set below, so the move needed no entry
    here.) */
 /* avrel and avbec, the Avatar page's Release and Become panels, stand open
-   on arrival: they are that page's content, not a reading to unfold */
-var OPENSEC={left:{avrel:1}, right:{you:1, avbec:1}};
+   on arrival: they are that page's content, not a reading to unfold. client,
+   the practitioner's info rail (pracRail, ui/practitioner.js), the same, 29
+   November: it is what that rail is for, and shut it read as an empty rail. */
+var OPENSEC={left:{avrel:1}, right:{you:1, avbec:1, client:1}};
 /* which surfaces have already had their sections seeded, so a tab opens what
    it is about the first time and never argues with a person who closed it. */
 var SEC_SEEDED={};
@@ -118773,11 +119226,10 @@ function railFold(){
  var p=$('rpanel');
  if(p)p.addEventListener('scroll',function(){p.classList.toggle('scrolled',p.scrollTop>2);},{passive:true});
  b.onclick=function(){
-  /* ON THE IMPRINTS PAGE THE RAIL IS THE DRILL'S AND NOTHING ELSE, 27
-     November: it comes beside the page while a Detail is open (imp-sel,
-     ui/drills.js), and its fold closes that drill rather than leaving a
-     shut strip beside a page that has no rail of its own */
-  if(typeof TAB!=='undefined'&&S.tab===TAB.IMPRINTS){ if(typeof rdClose==='function')rdClose(); return; }
+  /* THE IMPRINTS PAGE FOLDS LIKE EVERY OTHER NOW, 29 November. From 27
+     November its rail came only with a Detail drill and this press closed
+     the drill instead of folding; the info rail stands beside every page
+     since the 29th (ui/inforail.js), so the fold is the fold here too. */
   var now=!document.body.classList.contains('rshut');
   railFoldPaint(now);
   try{STORE.set(railKey(),now?'shut':'open');}catch(e){}
@@ -119289,7 +119741,7 @@ function render(){
      AI's reading." A domain is one more thing the reading reads when it is
      selected (railInsight, ui/insightui.js), and pressing a domain still
      opens its full card in Selection (runDomDrill). */})();
- railInsight(r); railStack(r); renderBal(r);
+ railInsight(r); railChain(r); railStack(r); renderBal(r);
  /* THE INSTRUMENTS ROW CAME OFF THIS CARD, 4 November. His words, live, on
     this panel: "Everything under instruments get rid of because we've got
     that on the opposite side." Integrity, law reach, pole, overshoot and
@@ -119783,5 +120235,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="008779417"></div>
+<div id="eof" hidden data-len="008815948"></div>
 </body></html>

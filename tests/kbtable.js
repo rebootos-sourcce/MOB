@@ -97,6 +97,29 @@ const booted=async p=>{try{await p.waitForFunction(
   ok(a.lefts.length===1,'every band and the frame start on one left edge, '+a.lefts.join(','));
   ok(a.rowLefts===0,'and every row inside a band starts on that edge, part full rows included');
   if(W>=1181)ok(a.qLeft,'the quotient column sits left of the laws');
+  /* THE WIDE RAIL, 29 November, his words: "the knowledge base rail we can
+     widen another 400 pixels 200 pixels and use that space for our text and
+     videos". 240 wider is the team's pick inside that range (ui/kbtable.js
+     says why). At 1600 the rail is 580, the tiles still clear their 64 pixel
+     floor beside it, a law with a film draws the frame, and Source AI's door
+     stands at the rail's top, outside the live region a press rewrites. */
+  if(W>=1600){
+   const wide=await pg.evaluate(async()=>{
+    /* painted through kbtPanel and not a press: a press marks the law read,
+       and the Next checks below read which laws are still unread */
+    const film=Object.keys(HARM_FILM)[2]; kbtPanel(film);
+    await new Promise(z=>setTimeout(z,60));
+    const rail=document.querySelector('#kbt .kbt-rail'), live=document.getElementById('kbtrail');
+    const post=rail.querySelector('.kbt-fpost'), pr=post?post.getBoundingClientRect():{width:0,height:0};
+    const hello=rail.querySelector('.sum-hello');
+    const minTile=Math.min(...[...document.querySelectorAll('#kbt .kbt-t[data-kbtc]')].map(x=>x.getBoundingClientRect().width));
+    const o={w:Math.round(rail.getBoundingClientRect().width), tile:Math.round(minTile),
+     post:[Math.round(pr.width),Math.round(pr.height)], helloTop:!!hello&&rail.firstElementChild===hello&&!live.contains(hello),
+     helloH:hello?Math.round(hello.getBoundingClientRect().height):0};
+    kbtPanel('cq'); return o;});
+   ok(wide.w===580&&wide.tile>=64,'WIDE: the rail is 340 plus 240 at 1600 and every tile still clears 64 beside it, '+JSON.stringify(wide));
+   ok(wide.post[0]>=500&&Math.abs(wide.post[0]/wide.post[1]-16/9)<0.05,'WIDE: a law with a film draws a 16 by 9 frame across the rail, '+JSON.stringify(wide.post));
+   ok(wide.helloTop&&wide.helloH>=44,'WIDE: Talk to Source AI stands at the rail\'s top, outside its live region, a tap tall, '+JSON.stringify(wide));}
   ok(!a.oldCard,'the left card and its "Open any tile" line are gone');
   ok(/^\s*0\s*read\s*$/.test(a.count),'the read count is in the quotient column: '+a.count.trim());
   ok(a.say.replace(/\s+/g,' ').trim()==='Coherence equals intention times integrity divided by resistance.','the formula is written out as he said it: '+a.say);

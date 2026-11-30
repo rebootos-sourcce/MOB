@@ -421,6 +421,94 @@ Still in BMPROP after this, read off group 2: the rows with no level or
 landmark on any page read (the thigh, the visceral plexuses with no
 vertical landmark, the thoracic vagus).
 
+**Used, 29 November: BMPROP down to the rows no page reaches, and the
+ambiguous names a page settles.** Read off parts pulled from the same Drive
+folder (`16MeAJTOyeorPc7ACw6QXv_XyFBaOFJSI`) with the Drive connector's
+`download_file_content`, which saves the PDF to disk rather than into the
+conversation, then `pdftotext -layout` and `pdftoppm` for the plates. Each
+part has its own offset, so "about 14 pages ahead" below is not a rule. These
+are checked against each page's own printed number and title:
+
+    Anatomy_Atlas_90pg_02.pdf    printed = file page + 76    (p.77 to 166)
+    Anatomy_Atlas_90pg_03.pdf    printed = file page + 166   (p.167 to 256)
+    Anatomy_Atlas_Lite_Part_2    printed = file page + 169   (p.170 to 352)
+    Anatomy_Atlas_Lite_Part_3    printed = file page + 352   (p.353 on)
+    Atlas_Retry_Part_6.pdf       printed = file page + 436   (p.437 to 486)
+    Atlas_Retry_Part_7.pdf       the index, S to Z only, 8 pages
+
+Lite Part 3 is read now and is not a duplicate: it opens at p.353, the male
+and female pelvis (p.353 to 365), and runs on into the limbs. The index puts
+the sympathetic trunk at p.279 ff, 327, 333 to 335 and 471 f.
+
+The torso pages that carry the most, worth reaching for first:
+
+    p.278   posterior mediastinum, and a schematic that prints levels in
+            words: the oesophagus narrows "at the level of the cricoid",
+            "of the aortic arch" and "of the diaphragm". Item 5, the
+            pulmonary branches at the tracheal bifurcation (6).
+    p.280   greater splanchnic nerve (12) on the thoracic vertebrae, the
+            sympathetic ganglia (2, 3). The ribs are not numbered.
+    p.325   a horizontal CT printed "at the level of 12th thoracic vertebra",
+            carrying the pancreas, the superior mesenteric artery and the
+            aorta. Item 16, the splenic artery, is on the photograph above
+            it and not on the CT: check which picture a label sits on.
+    p.327   the splanchnic nerves through the lumbar part of the diaphragm
+            (4, 5) into the celiac ganglion (7). Its L2 label (22) is on the
+            X-ray, not the dissection.
+    p.334   the autonomic schematic: lesser (32), lumbar (33) and sacral (34)
+            splanchnic nerves, inferior hypogastric plexus (35), ganglion
+            impar (38), the three cervical ganglia (27, 29, 30). p.335's
+            legend is shared with this page.
+    p.335   the retroperitoneal dissection: lumbar sympathetic trunks (45,
+            60) below the position of the twelfth rib (56), the iliac crest
+            (48), the superior hypogastric plexus (13).
+    p.471   the sympathetic trunk (18) past the body of L4 (14) to the
+            promontory (17).
+    p.472   a sagittal bone photograph labelling T12, L1, L3, L5, the
+            promontory, the coccyx and the anterior superior iliac spine, the
+            spine level with the promontory; and a schematic with each
+            nerve's roots printed (iliohypogastric Th12 and L1, and so on).
+
+Placed in ANAT, each cited at its row in figure.js: 15 (L3, the middle of the
+lumbar trunk), 34 (the middle of its course, 15.5), 37 (T12), 41 and 48 (the
+celiac level, the artery each leaves from), 42 (T12, p.325), 47 (T10), 35
+(L2), 52 (the middle of the descending aorta), 51 (between the aortic arch
+and the diaphragm), 61 (T4 to T5), 60 (the second rib at T2, the way 74 reads
+the first at T1), 7 (the anterior superior iliac spine, L5 to S1), 27 (in
+front of the sacrum), and 31 onto Vitapa's chart point beside 18, through the
+superficial ring (p.218, p.220). Offsets are BMPROP's own, as on 21 November.
+Where a level is a convention and not printed (T10 for the oesophageal
+opening, L3 for the inferior mesenteric artery, the n-th rib at Tn), the row
+says so.
+
+Still in BMPROP, and why: 10 and 20, the obturator nerve into the thigh,
+whose landmark (the canal under the pubic bone, p.365, p.471) is below the
+spine ruler's last knot, and nothing sourced reaches the thigh; and 25, the
+uterovaginal plexus, which no page read labels (p.359 draws the uterus with
+the superior hypogastric plexus only). The thigh needs a sourced type of its
+own, the way the head has h:, before 10 and 20 can move.
+
+Renamed, each cited after its row in nodes.js and listed in research.js
+(AMBIG for a real name that meant two or more, OLDNAME, NOSTRUCT): 7
+Iliohypogastric Nerve, 31 Ilio-inguinal Nerve, 22 Superior Hypogastric
+Plexus, 50 Dorsal Rami of Thoracic Nerves (p.226), 59 Thoracic Sympathetic
+Ganglia, 61 Pulmonary Branches of the Vagus Nerve, 68 Pharyngeal Plexus
+(p.165), 72 Cervical Sympathetic Ganglia, 84 Greater Occipital Nerve (p.77,
+p.81, p.85), 9 Inferior Gluteal Nerve (p.483), 11 Perineal Nerve (p.471;
+p.484 item 2 is the other perineal branch), 62 Middle Cervical Cardiac Nerve
+(p.162, "great cardiac" was its older name), 27 Sacral Splanchnic Nerves
+(p.334).
+
+**A trap found: canon.json carries some nerve names.** 29, 37 and 40 have a
+page (the inferior hypogastric ganglia, p.335; the lesser splanchnic nerve,
+p.327 and p.334; the superior mesenteric plexus, p.328 and p.335), were
+renamed, and `tests/engine.js` group RG failed: they are amplifiers, and
+`vendor/reboot-os/canon.json` writes each amplifier's nerve beside it, which
+`regDiff` holds NODES to. Held back, names unchanged, the reason in the
+nodes.js header. Before renaming any address, run
+`grep -n '"<old name>"' vendor/reboot-os/canon.json`; a hit means the rename
+goes into Reboot-OS's canon first and arrives here with the next vendored copy.
+
 *(Extend this log, don't replace it, as more parts arrive or more pages
 get confirmed. Cite page numbers as PRINTED in the book, not a PDF file's
 own internal page index, which runs about 14 pages ahead of the printed

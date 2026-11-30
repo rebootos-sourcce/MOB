@@ -120,9 +120,13 @@ async function flowGate(browser,FILE,ok,booted){
   ok(W>1180?across:down,
    'FT2: '+tag+(W>1180?'the three columns sit side by side, input, ritual, tracker'
     :'stacked, the order is the ritual, then the tracker, then inputting new')+', '+JSON.stringify(g));
-  ok(o.lkids.length===1&&o.lkids[0]==='flownew'&&o.rkids.length===1&&o.rkids[0]==='flowrail'
-    &&o.lsec.length===0&&!o.rel,
-   'FT3: '+tag+'each rail holds one panel on Flow and no rail section at all, '+JSON.stringify({l:o.lkids,r:o.rkids,lsec:o.lsec}));
+  /* 29 November, the info rail on every page, his words "regardless of the
+     section of the app": the right rail carries the Insight section above
+     this page's tracker (shell/head.html, the Ritual rule beside .fl-rail).
+     The left rail is unchanged, and no other section comes back. */
+  ok(o.lkids.length===1&&o.lkids[0]==='flownew'&&o.rkids.length===2&&o.rkids[0]==='flowrail'&&o.rkids[1]==='lsec open'
+    &&o.lsec.length===1&&o.lsec[0]==='you'&&!o.rel,
+   'FT3: '+tag+'the left rail holds its one panel, the right its tracker and the Insight section and nothing else, '+JSON.stringify({l:o.lkids,r:o.rkids,lsec:o.lsec}));
   /* round RB: the two side heads lost their lines to his "Get rid of all the
      sec[ond] third tier text", so they are their names alone. The centre kept
      a sentence until 4 November, when he struck it in red on the live page

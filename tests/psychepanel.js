@@ -389,10 +389,13 @@ const EVID={aware:3,detach:1,intent:2,ignore:4,attach:2,averse:1};
      ['awareness','detachment','intention','ignorance','attachment','aversion'].map(function(g){return 'gate:'+g;}),
      ['justification','entitlement','perfectionism','obsession'].map(function(g){return 'superego:'+g;}));
     return {missing:ADDED.filter(function(k){return !T[k];}), unasked:ADDED.filter(function(k){return !asked[k];}),
-     chain:Object.prototype.hasOwnProperty.call(T,'chain')};});
+     chain:Object.prototype.hasOwnProperty.call(T,'chain'), chainAsked:!!asked.chain};});
    ok(Q.missing.length===0,'F '+tag+'every entry the round added is in the table, missing '+J(Q.missing));
    ok(Q.unasked.length===0,'F '+tag+'every entry the round added is asked for by something a person can reach, never asked for: '+J(Q.unasked));
-   ok(!Q.chain,'F '+tag+'the one entry nothing could ask for, the chain, is not in the table');
+   /* 29 November: the info rail's Chain header asks for it (railChain,
+      ui/inforail.js), so the entry is back, and it is held to the same rule as
+      the rest of this list: in the table only while the page asks for it. */
+   ok(Q.chain&&Q.chainAsked,'F '+tag+'the chain\'s entry is in the table and the page asks for it, drawing the Field\'s rail, '+J({inTable:Q.chain,asked:Q.chainAsked}));
    /* EVERY LIGHTING. Both sides stay two things in each: two colours, one hatch. */
    await page.evaluate(SETUP(derek,EVID)); await page.waitForTimeout(250);
    const lights=await page.evaluate(async()=>{

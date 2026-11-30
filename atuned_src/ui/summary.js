@@ -703,13 +703,15 @@ function sumRender(){
    Journal and presses the hello there, in that order: stHello mounts her into
    #stuni, which only exists once the Journal has rendered, so pressing it
    first from here would find no host and park her again (stUniSync's own
-   first branch). setTab renders the surface it lands on before it returns. */
+   first branch). setTab renders the surface it lands on before it returns.
+   THE PRESS IS DELEGATED NOW, 29 November: the control shows on every page
+   with the rail, and a copy stands on the Wisdom school's own rail, so the
+   one listener in ui/inforail.js answers every .sum-hello in that same
+   order. This marks the control wired and binds nothing, so a press never
+   runs twice. */
 function sumHelloWire(){
  var b=document.getElementById('sumhello'); if(!b||b.dataset.wired)return;
- b.dataset.wired='1';
- b.addEventListener('click',function(){
-  setTab(TAB.STORY);
-  if(typeof stHello==='function')stHello();});}
+ b.dataset.wired='1';}
 
 /* NOTHING READ YET IS ITS OWN PAGE.
 
