@@ -34,6 +34,41 @@ PG_MARKS.push(
 );
 
 /* Entity achievements use existing identity tables, never computed load. */
+/* D4 named compositions are a separate identity from runtime pairs.
+   The optional review surface uses existing non-diagnostic names only.
+   Inferred registry filings keep their I flag, never become rulings.
+   Clinical/contested names and rows without composition stay staged. */
+function pgNamedHitAllowed(code){
+ if(!/^X(?:0[1-9]|1[0-9]|2[0-3]|31|32)$/.test(code)||code==='X04'||code==='X06')return false;
+ var p=structPartsOf(code);return !!(p&&p.ok&&p.sabs.length);
+}
+function pgNamedHitDef(fam,nm){
+ if(fam!=='ncx'&&fam!=='nhy')return null;
+ var s=CODE_STRUCT.filter(function(x){return x[1]===nm;})[0];
+ if(!s||!pgNamedHitAllowed(s[0])||(fam==='ncx')!==(s[2]==='complex'))return null;
+ return {code:s[0],nm:s[1],family:fam==='ncx'?'complex':'hypercomplex',provenance:s[4],tier:fam==='ncx'?'cx':'hy'};
+}
+function pgNamedReleaseCandidates(r,ids){
+ if(!r||!Array.isArray(r.sabs)||!Array.isArray(ids))return [];
+ var reached=Object.create(null), by=Object.create(null);
+ ids.forEach(function(i){if(pgAddress(i))reached[i]=1;});
+ r.sabs.forEach(function(s){
+  if(!s||s.over)return;
+  var code=codeOfEntry({kind:'sab',nm:s.nm});
+  if(!code||!code.ok||codeKind(code.code)!=='saboteur')return;
+  var a=leaves(s).filter(function(n){return n&&pgAddress(n.i);});
+  if(a.length)by[code.code]=(by[code.code]||[]).concat(a);
+ });
+ return structsFiring(Object.keys(by)).structures.filter(function(s){
+  return pgNamedHitAllowed(s.code)&&s.sabs.every(function(k){return by[k]&&by[k].some(function(n){return reached[n.i];});});
+ }).map(function(s){
+  var seen=Object.create(null),a=[];
+  s.sabs.forEach(function(k){by[k].forEach(function(n){if(!seen[n.i]){seen[n.i]=1;a.push(n);}});});
+  return {code:s.code,fam:s.filed==='complex'?'ncx':'nhy',nm:s.nm,provenance:s.tag,
+   reach:a.filter(function(n){return reached[n.i];}).length,of:a.length,b:patSeat({parts:a})};
+ });
+}
+
 function pgEntityCatalogue(){
  var rows=[];
  NODES.forEach(function(n){if(n.i>=1&&n.i<=108&&n.c)rows.push({k:'entity:fetter:'+n.i,
@@ -45,7 +80,7 @@ function pgEntityCatalogue(){
  if(typeof CODE_STRUCT!=='undefined')CODE_STRUCT.forEach(function(s){
   var family=s[2]==='complex'?'complex':'hypercomplex';
   rows.push({k:'entity:'+family+':'+s[0],code:s[0],nm:s[1],family:family,provenance:s[4],
-   status:s[4]==='R'?'staged_lifecycle':'staged_review',qualifier:'entity.work.completed',v:1,tier:family==='complex'?'cx':'hy'});});
+   status:pgNamedHitAllowed(s[0])?'eligible_confirmed_hit':s[4]==='R'?'staged_lifecycle':'staged_review',qualifier:pgNamedHitAllowed(s[0])?'entity.hit.confirmed':'entity.work.completed',v:1,tier:family==='complex'?'cx':'hy'});});
  if(typeof CODE_FAMILY!=='undefined')CODE_FAMILY.forEach(function(s){
   rows.push({k:'entity:hypercomplex:'+s[0],code:s[0],nm:s[1],family:'hypercomplex',
    status:'eligible_confirmed_hit',qualifier:'entity.hit.confirmed',v:1,tier:'hy'});});
@@ -60,7 +95,7 @@ function pgNamedStructureCoverage(){
   var p=structPartsOf(m.code);
   return {code:m.code,family:m.family,provenance:m.provenance,
    state:p&&p.ok?'composition_available':'composition_missing',
-   parts:p&&p.ok?p.parts.slice():[],award:'awaiting_explicit_surface_action'};
+   parts:p&&p.ok?p.parts.slice():[],award:pgNamedHitAllowed(m.code)?'explicit_named_hit':'awaiting_explicit_surface_action'};
  });
 }
 function pgNamedStructureCandidates(sabs){
@@ -122,10 +157,10 @@ function pgHitEvents(p,now){
   if(!item||pgMs(x.at)<pgMs(session.at))return;
   var key=x.sid+'|'+x.pat;
   if(x.to!=='confirmed'||x.cmd!=='hit'){delete confirmed[key];return;}
-  var fam=x.pat.split(':')[0], kind={sab:'saboteur',cx:'complex',hy:'hypercomplex',sup:'supercomplex'}[fam];
+  var fam=x.pat.split(':')[0], kind={sab:'saboteur',cx:'complex',hy:'hypercomplex',sup:'supercomplex',ncx:'complex',nhy:'hypercomplex'}[fam];
   if(!kind||typeof relHitPat!=='function'||relHitPat(fam,item.nm)!==item.id)return;
-  var identity=codeOfEntry({kind:fam,nm:item.nm});
-  if(!identity||!identity.ok)return;
+  var named=fam==='ncx'||fam==='nhy', identity=named?pgNamedHitDef(fam,item.nm):codeOfEntry({kind:fam,nm:item.nm});
+  if(!identity||(!named&&!identity.ok))return;
   var mark='entity:'+kind+':'+identity.code;
   if(!pgMarkDef(mark))return;
   confirmed[key]={id:'relhit:'+x.ev,type:'entity.hit.confirmed',at:x.at,day:pracDay(x.at),
@@ -403,4 +438,4 @@ if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
  progressApply:progressApply,progressValidate:progressValidate,
  progressRead:progressRead,progressWhy:progressWhy,progressCreditPage:progressCreditPage,progressIntroReady:progressIntroReady,
  progressShowIntro:progressShowIntro,progressExample:progressExample,
- pgEntityCatalogue:pgEntityCatalogue,pgEntityCandidate:pgEntityCandidate,pgFetterEvents:pgFetterEvents,pgHitEvents:pgHitEvents,pgNamedStructureCoverage:pgNamedStructureCoverage,pgNamedStructureCandidates:pgNamedStructureCandidates});
+ pgEntityCatalogue:pgEntityCatalogue,pgEntityCandidate:pgEntityCandidate,pgFetterEvents:pgFetterEvents,pgHitEvents:pgHitEvents,pgNamedStructureCoverage:pgNamedStructureCoverage,pgNamedStructureCandidates:pgNamedStructureCandidates,pgNamedHitDef:pgNamedHitDef,pgNamedReleaseCandidates:pgNamedReleaseCandidates});
