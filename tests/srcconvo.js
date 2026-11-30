@@ -534,6 +534,44 @@ const fast = p => p.evaluate(() => { SRC_TAIL_MS = 90; });
     await p.cx.close();
   }
 
+  /* --------------------------------------------------------------- 10 */
+  if (sel('10')) console.log('\n=== 10. history grant belongs to the active local record and account session ===');
+  if (sel('10')) for (const [w,h] of [[1600,1000],[390,844]]) {
+    const p=await open(browser,w,h);
+    const checks=await p.evaluate(() => {
+      const out=[], check=(name,pass)=>out.push({name,pass:!!pass});
+      const record=CURP, sessionA={token:'synthetic-test-a',email:'a@example.invalid'}, sessionB={token:'synthetic-test-b',email:'b@example.invalid'};
+      authKeep(sessionA); srcChangeHistory(null);
+      record.story.entries=[{t:'2026-11-28T12:00:00Z',text:'I feel afraid.',bands:{root:1},ob:{yes:[1],no:[]}}];
+      ST_TEXT='I feel afraid.'; const row={w:'me',t:ST_TEXT,a:0,b:ST_TEXT.length}; SRC_CHAT=[row]; SRC_VERDICTS=[];
+      check('no access before opt-in',srcHistoryEntries().length===0);
+      srcChangeHistory(record); const grant=SRC_HISTORY_GRANT;
+      check('local grant reads actual record',srcHistoryAllowed(grant)&&srcHistoryEntries()===record.story.entries);
+      check('finalized turn connects confirmed graph address',/confirmed/.test(srcHistoryLine(row)));
+      check('opaque grant contains no record or credential',Object.keys(grant).length===0);
+      check('copied turn is not finalized',srcHistoryLine(Object.assign({},row))==='');
+      ST_TEXT='I feel sad.'; check('edited turn is not finalized',srcHistoryLine(row)===''); ST_TEXT=row.t;
+      SRC_CHAT.push({w:'src',q:'PRIVATE HISTORY',withoutHistory:'NEUTRAL',historyGrant:grant});
+      SRC_SHOWN='PRIVATE HISTORY'; SRC_VOICE.pendingHistory=grant; const seq=SRC_VOICE.seq;
+      SRC_LEDGER={private:true}; SRC_LEDGER_K='private'; STR.heard={private:true};
+      authKeep(sessionB);
+      check('account replacement revokes access',!srcHistoryAllowed(grant)&&srcHistoryEntries().length===0);
+      check('old history reply is removed',SRC_CHAT[1].q==='NEUTRAL'&&!SRC_CHAT[1].historyGrant&&SRC_SHOWN==='NEUTRAL');
+      check('pending history audio invalidated',!SRC_VOICE.pendingHistory&&SRC_VOICE.seq>seq);
+      check('derived evidence caches cleared',SRC_LEDGER===null&&SRC_LEDGER_K===''&&STR.heard===null);
+      authKeep(sessionA); check('old account cannot revive grant',!srcHistoryAllowed(grant));
+      srcChangeHistory(record); const fresh=SRC_HISTORY_GRANT;
+      check('new opt-in requires new grant',fresh!==grant&&srcHistoryAllowed(fresh));
+      authForget(); check('signout revokes same local record',!srcHistoryAllowed(fresh));
+      srcChangeHistory(record); const guest=SRC_HISTORY_GRANT; check('guest opt-in still works',srcHistoryAllowed(guest));
+      authKeep(sessionB); check('guest grant revoked when signing in',!srcHistoryAllowed(guest));
+      return out;
+    });
+    checks.forEach(c=>ok(c.pass,w+': '+c.name));
+    ok(!p.errs.length,w+': no page errors: '+p.errs.join(' | '));
+    await p.cx.close();
+  }
+
   await browser.close();
   console.log('\n===== ' + (n - fails.length) + ' passed, ' + fails.length + ' failed =====');
   if (fails.length) { fails.forEach(f => console.log('  FAIL  ' + f)); process.exit(1); }

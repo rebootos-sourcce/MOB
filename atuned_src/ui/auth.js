@@ -80,7 +80,11 @@ function authSession(){
    engine/schema.js proves its own. A set that did not throw is not a set that
    landed. */
 function authKeep(s){
+ var changed=AUTH_S!==s||!s;
  AUTH_S=s; AUTH_READ=true;
+ /* A local Source history opt-in belongs to the session that made it.
+    Do not carry it into sign-in, sign-out or a replacement session. */
+ if(changed&&typeof srcChangeHistory==='function')srcChangeHistory(null);
  if(typeof STORE_BOUND==='undefined'||!STORE_BOUND)return false;
  var txt=s?JSON.stringify(s):'';
  try{ STORE.set(AUTH_KEY,txt); return STORE.get(AUTH_KEY)===txt; }catch(e){ return false; }}
@@ -701,6 +705,7 @@ function authReset(pw,again){
    saying the session had already ended, which is the same result. */
 function authSignOut(){
  var s=authSession();
+ if(typeof srcChangeHistory==='function')srcChangeHistory(null);
  if(!s){profileSyncStop();return Promise.resolve({ok:true, say:'Not signed in.'});}
  /* Name this browser's pass so the Worker can end it. A 200 from the sign-out
     route only proves that the account session ended: the Worker separately
@@ -753,6 +758,7 @@ function authSignOut(){
 function authAccountDelete(){
  var s=authSession();
  if(!s)return Promise.resolve({ok:false, say:'Not signed in, so there is no account here to delete.'});
+ if(typeof srcChangeHistory==='function')srcChangeHistory(null);
  return authCall('DELETE','/v1/me',null,s.token).then(function(r){
   var b=(r.body&&typeof r.body==='object')?r.body:{};
   if(r.ok&&b.deleted===true)return authGone(b);
