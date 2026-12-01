@@ -280,6 +280,25 @@
       },
       "sightings": 2,
       "status": "suspected"
+    },
+    {
+      "gate": "functional",
+      "check": "a control that arrives under a pointer that has not moved makes no tick, and the same arrival read as a move does, so the silence is the rule, {\"still\":{\"n\":N,\"row\":\"hover\"},\"asMoved\":{\"n\":N,\"row\":\"hover\"}}",
+      "example": "a control that arrives under a pointer that has not moved makes no tick, and the same arrival read as a move does, so the silence is the rule, {\"still\":{\"n\":1,\"row\":\"hover\"},\"asMoved\":{\"n\":1,\"row\":\"hover\"}}",
+      "first_seen": {
+        "run": "local-wt-998bce2d",
+        "commit": "998bce2d",
+        "date": "2026-12-01",
+        "where": "local, clean worktree of 998bce2d, under functional.js while srcconvo.js and nocaption.js held the other slot; tests/sound.js alone on the same commit passed 135 of 135 right after"
+      },
+      "last_seen": {
+        "run": "local-wt-998bce2d",
+        "commit": "998bce2d",
+        "date": "2026-12-01",
+        "where": "local, clean worktree of 998bce2d, under functional.js while srcconvo.js and nocaption.js held the other slot; tests/sound.js alone on the same commit passed 135 of 135 right after"
+      },
+      "sightings": 1,
+      "status": "suspected"
     }
   ]
 }
