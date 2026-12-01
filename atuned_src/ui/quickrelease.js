@@ -83,31 +83,54 @@ function qrBindResponse(snapshot,run,profile,scope,response){
 
 /* A single request owner, constructed by the future UI host. No global
    singleton, provider credential, persistence, or automatic launch.
-   readContext returns the active run/profile/authenticated scope; transport
-   receives only the validated payload and AbortSignal. Explicit cancellation
-   and superseding requests invalidate callbacks even if transport ignores abort.
-   The caller still owns invoking cancel on exit/profile switch and must recheck
-   before native playback. A returned candidate is not a semantic approval. */
+   A settled candidate remains owned until it is cancelled, superseded,
+   invalidated by live context, or claimed once. isCurrent and claim require
+   the exact immutable candidate, not a copy or a matching request ID.
+   Claim is an ownership check only, NOT semantic approval or authorization.
+   The host must cancel on exit/profile change, finish independent semantic
+   review, then claim immediately before synchronous native execution. */
 function qrRequestOwner(readContext,transport,makeAbort){
- var active=null;
+ var active=null,ready=null;
+ function abort(ticket){
+  if(ticket&&ticket.controller)try{ticket.controller.abort();}catch(e){}
+ }
  function cancel(){
-  var old=active;active=null;
-  if(old&&old.controller)try{old.controller.abort();}catch(e){}
+  var old=active;active=null;ready=null;abort(old);
+ }
+ function isCurrent(candidate){
+  if(!candidate||ready!==candidate)return false;
+  var valid=false;
+  try{
+   var current=readContext();
+   valid=!!(current&&qrStillCurrent(candidate.snapshot,current.run,current.profile,current.scope));
+  }catch(e){}
+  if(ready!==candidate)return false;
+  if(!valid)ready=null;
+  return valid;
+ }
+ function claim(candidate){
+  if(!isCurrent(candidate))return false;
+  ready=null;
+  return true;
  }
  async function start(requestId,input){
-  cancel();
-  var ticket={controller:null};active=ticket;
+  var old=active,ticket={controller:null};active=ticket;ready=null;
   try{
+   abort(old);
+   if(active!==ticket)return qrFail('cancelled');
    if(typeof readContext!=='function'||typeof transport!=='function')return qrFail('transport-unavailable');
    var context=readContext();
+   if(active!==ticket)return qrFail('cancelled');
    if(!context)return qrFail('scope');
    var prepared=qrPrepare(context.run,context.profile,context.scope,requestId,input);
+   if(active!==ticket)return qrFail('cancelled');
    if(!prepared.ok)return prepared;
    var controller=(typeof makeAbort==='function')?makeAbort():
     (typeof AbortController==='function'?new AbortController():null);
    if(!controller||typeof controller.abort!=='function'||!controller.signal)return qrFail('cancellation-unavailable');
-   if(active!==ticket){try{controller.abort();}catch(e){}return qrFail('cancelled');}
+   if(active!==ticket){abort({controller:controller});return qrFail('cancelled');}
    ticket.controller=controller;
+   if(controller.signal.aborted)return qrFail('cancelled');
    var response=await transport(prepared.request,controller.signal);
    if(active!==ticket||controller.signal.aborted)return qrFail('cancelled');
    var current=readContext();
@@ -116,12 +139,13 @@ function qrRequestOwner(readContext,transport,makeAbort){
    var candidate=qrBindResponse(prepared.snapshot,current.run,current.profile,current.scope,response);
    if(active!==ticket||controller.signal.aborted)return qrFail('cancelled');
    if(!candidate.ok)return candidate;
-   return {ok:true,snapshot:prepared.snapshot,tails:candidate.tails,requiresSemanticReview:true};
+   ready=Object.freeze({ok:true,snapshot:prepared.snapshot,tails:candidate.tails,requiresSemanticReview:true});
+   return ready;
   }catch(e){
    return qrFail(active!==ticket||(ticket.controller&&ticket.controller.signal.aborted)?'cancelled':'generation-failed');
   }finally{
    if(active===ticket)active=null;
   }
  }
- return Object.freeze({start:start,cancel:cancel,pending:function(){return active!==null;}});
+ return Object.freeze({start:start,cancel:cancel,isCurrent:isCurrent,claim:claim,pending:function(){return active!==null;}});
 }
