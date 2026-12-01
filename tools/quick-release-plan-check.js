@@ -63,4 +63,39 @@ a.setLeft(3);a.CURP.meter.unique=Array.from({length:50},(_,i)=>'30:Llimit:'+i);
 a.pick(a.ids,{quickLimit:25});
 ok('partially exhausted address fits three remaining',a.RUN.plan.length===3&&a.RUN.queue[0].i===30);
 ok('planning never mutates meter',a.CURP.meter.unique.length===50);
+
+/* Actual native entry points, with mocked host effects. The quick planning
+   path must remain unable to speak, progress or save before authorization. */
+const fenceSource=src.slice(src.indexOf('function relQuickBlocked('),src.indexOf('/* WHAT RERUN THESE RUNS.'))
+ + '\n'+src.slice(src.indexOf('function relStep(){'),src.indexOf('/* relWrite, one address'))
+ + '\n'+src.slice(src.indexOf('function relCoolDown(){'),src.indexOf('/* CANCEL BEFORE A RUN.'));
+const fence=new Function(fenceSource+'\n'+[
+ "var RUN={quickLimit:null,open:true,phase:'idle',done:false,tok:0}, events=[];",
+ "function showRefuse(){events.push('example-check');return false;}",
+ "function sfx(){events.push('begin-sound');} function relTicker(){events.push('ticker');}",
+ "function clearTimeout(){events.push('timer-clear');} function relCur(){events.push('script-read');return null;}",
+ "function status(t,k){events.push('status:'+k+':'+t);} function relClose(){events.push('close');RUN.open=false;RUN.phase='idle';}",
+ "function relWelcome(){events.push('welcome-read');return [];}",
+ "return {RUN:RUN,events:events,begin:relBegin,step:relStep,advance:relAdvance,save:relCoolDown};"
+].join('\n'))();
+const reset=(limit,phase='idle')=>{Object.assign(fence.RUN,{quickLimit:limit,open:true,phase,done:false,idx:0,pass:0,dose:25});fence.events.length=0;};
+const blocked=()=>fence.events.every(x=>x==='close'||x.startsWith('status:fail:'));
+for(const limit of [0,25,50,100]){
+ reset(limit);fence.begin();
+ ok('quick begin '+limit+' cannot start or speak',fence.RUN.phase==='idle'&&fence.RUN.open&&blocked()&&fence.events.length===1);
+ reset(limit,'run');fence.step();
+ ok('quick step '+limit+' closes before script or timer',!fence.RUN.open&&blocked()&&fence.events.includes('close'));
+ reset(limit,'opening');fence.advance();
+ ok('quick advance '+limit+' closes without progress',!fence.RUN.open&&blocked());
+ reset(limit,'run');fence.save();
+ ok('quick cooldown '+limit+' cannot enter record writer',!fence.RUN.open&&!fence.RUN.done&&blocked());
+}
+reset(25);fence.RUN.rerun=true;fence.begin();
+ok('quick rerun cannot bypass authorization',fence.RUN.phase==='idle'&&blocked());fence.RUN.rerun=false;
+reset(null);fence.begin();
+ok('ordinary begin retains native entry and ticker',fence.RUN.phase==='welcome'&&fence.events.includes('example-check')&&fence.events.includes('begin-sound')&&fence.events.includes('ticker')&&fence.events.includes('script-read'));
+reset(null,'idle');fence.advance();
+ok('ordinary idle advance retains native no-op',fence.RUN.open&&fence.events.length===0);
+reset(null,'done');fence.RUN.done=true;fence.save();
+ok('ordinary duplicate cooldown retains no-op',fence.events.length===0);
 console.log(passed+' passed, 0 failed');
