@@ -402,6 +402,7 @@ if(typeof module!=='undefined'&&module.exports){
                   practiceTransition:practiceTransition, practiceMissRead:practiceMissRead,
                   practiceInvestigate:practiceInvestigate, practiceEffectAffect:practiceEffectAffect,
                   practiceOutcomeRead:practiceOutcomeRead, practiceStage:practiceStage,
+                  practiceLongitudinalRead:practiceLongitudinalRead,
                   practiceReleasePlan:practiceReleasePlan, practiceReleaseVerify:practiceReleaseVerify,
                   practiceTraceIntents:practiceTraceIntents, practiceIntentOk:practiceIntentOk,
                   practiceFromLegacy:practiceFromLegacy, practicePatternOk:practicePatternOk,

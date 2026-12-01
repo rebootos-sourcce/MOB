@@ -160,6 +160,32 @@ require('./net.js').guardBrowser(b);
   ok(/You chose a practice to work on this pattern/.test(q.text),'the chain says how 46 was confirmed');
   ok(!/\bday\s*\d|\d+\s*days?\b|streak/i.test(q.text),'still no day count');
 
+  /* A local goal must be chosen; independent goals never lend evidence.
+     Selection is not stored and detached controls cannot read a new record. */
+  const goal=await p.evaluate(()=>{
+   var P=practiceBlank(), at=new Date(Date.now()-86400000).toISOString();
+   function go(a,b){var q=practiceDo(P,a,b,at);if(!q.ok)throw Error(a+': '+q.errs.join('; '));P=q.P;}
+   go('goal_create',{id:'g1',title:'Goal <one>'});
+   go('goal_create',{id:'g2',title:'Goal two'});
+   go('evidence_record',{id:'e1',source:'user',type:'behavioral',dimension:'effect',metric:'steps',goal_id:'g1',before:1,after:2});
+   CURP.practice=P; sumRender();
+   var h=document.querySelector('#sumloop [data-lpgoalwho]'), s=h.querySelector('select'), b=h.querySelector('button'), out=h.querySelector('[data-lpgoalout]');
+   var before=JSON.stringify(CURP), empty=out.textContent, title=s.options[1].textContent;
+   s.value='g1'; b.click(); var one=out.textContent;
+   s.value='g2'; s.dispatchEvent(new Event('change',{bubbles:true})); var cleared=out.textContent;
+   b.click(); var two=out.textContent, unchanged=JSON.stringify(CURP)===before;
+   var old=b; loadP(0); setTab(TAB.SUMMARY); render(); sumRender(); old.click();
+   return {empty:empty,title:title,one:one,two:two,cleared:cleared,unchanged:unchanged,
+    hidden:!document.querySelector('#sumloop [data-lpgoalwho]')};
+  });
+  ok(goal.empty==='','goal evidence not read automatically');
+  ok(goal.title==='Goal <one>','goal title rendered as text');
+  ok(/1 behavioral/.test(goal.one)&&/Integration and causation not assessed/.test(goal.one),'explicit first goal reads only its recorded evidence, without causal verdict');
+  ok(goal.cleared===''&&/0 behavioral/.test(goal.two)&&!/1 behavioral/.test(goal.two),'second goal clears first and does not inherit evidence');
+  ok(goal.unchanged,'goal evidence is read only');
+  ok(goal.hidden,'goal control absent on switched unread record');
+
+  await p.evaluate(SETUP,true); await p.waitForTimeout(300);
   /* 7. render is not slowed by the graph: the read is cached on the record */
   const t=await p.evaluate(()=>{setTab(TAB.FIELD); var a=performance.now(); for(var k=0;k<20;k++)render(); return (performance.now()-a)/20;});
   console.log('  render with the block, mean of 20: '+t.toFixed(1)+'ms');

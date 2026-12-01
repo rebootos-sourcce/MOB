@@ -230,4 +230,24 @@ assert.deepEqual(unreadLedger.ev,[]);
 assert.deepEqual(unreadLedger.claims,{});
 const priorTrap=new Proxy([], {get(){throw new Error('prior evidence must not be read');}});
 assert.deepEqual(E.evLedger(heldEntry.text,priorTrap,{}).ev,[]);
+/* A stored, once-confirmed address must not revive after a later verdict
+ * on its own entry. An independent entry's explicit yes still counts. */
+const staleRecord=E.blankProfile('synthetic verdict replay');
+const staleAt='2026-11-20T08:00:00.000Z', freshAt='2026-11-21T08:00:00.000Z';
+const address=E.NODES.find(n=>n.i===1), declineSeat=E.B2K[address.b];
+staleRecord.story.entries=[{t:staleAt,text:'I feel afraid.',imprints:1,bands:{}}];
+staleRecord.trace={v:1,nodes:[{type:'story',id:staleAt,src:'known'},{type:'pattern',id:'1',src:'known'}],
+ edges:[{from:'story:'+staleAt,to:'pattern:1',edge:'supports',src:'user_confirmed',at:staleAt}]};
+const confirmations=r=>E.srcVoiceGraph('I feel afraid.',r,{allowProfile:true}).graph.matched.reduce((n,x)=>n+x.userConfirmed,0);
+assert.equal(confirmations(staleRecord),1,'historical confirmed edge initially counts');
+staleRecord.story.entries[0].verdicts=[{seat:declineSeat,v:'no'}];
+const staleSnapshot=JSON.stringify(staleRecord);
+assert.equal(confirmations(staleRecord),0,'same-entry no overrides old graph confirmation in read');
+assert.equal(JSON.stringify(staleRecord),staleSnapshot,'read does not rewrite stored trace or verdict');
+assert.ok(E.traceFromRecord(staleRecord).edges.some(e=>e.from==='story:'+staleAt&&e.to==='pattern:1'&&e.src==='user_confirmed'),'sealed derivation left unchanged pending version coordination');
+assert.equal(E.srcVoiceGraph('I feel afraid.',staleRecord,{allowProfile:false}).graph.matched.length,0,'replay does not broaden profile consent');
+staleRecord.story.entries[0].verdicts=[{seat:declineSeat,v:'fix',fix:'a different feeling'}];
+assert.equal(confirmations(staleRecord),0,'correction also overrides historical confirmation');
+staleRecord.story.entries.push({t:freshAt,text:'I feel afraid.',imprints:1,bands:{},ob:{yes:[1],no:[]}});
+assert.equal(confirmations(staleRecord),1,'another story carries independent confirmation');
 console.log('Source voice -> Sniffer -> record graph -> intelligence contract PASS');
