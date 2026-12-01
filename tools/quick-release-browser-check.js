@@ -86,6 +86,43 @@ function ok(c,msg){if(c){pass++;console.log('PASS '+msg);}else{fail++;console.er
      return started&&JSON.stringify(CURP.meter)===before;
     });
     ok(normal,tag+'ordinary Release starts and closes before any meter write');
+    // Exercise the real browser planner, actual safety scanner, script
+    // adapter and native renderer with synthetic input and local fixtures.
+    // Do not install an execution host or change the closed launch gate.
+    const script=await p.evaluate(async()=>{
+     const n=Object.values(BY).find(x=>x&&x.cf);
+     if(!n)return {ok:false,why:'fixture address'};
+     const before=JSON.stringify(CURP.meter),work=JSON.stringify(CURP.work);
+     relPick([n.i],{quickLimit:25});
+     let scope='synthetic-browser-scope',sent=0,reviewed=0;
+     const owner=qrRequestOwner(()=>({run:RUN,profile:CURP,scope}),
+      async(req,signal)=>{sent++;return {version:1,requestId:req.requestId,lines:req.keys.map((key,i)=>({key,tail:'holding concern '+i}))};},
+      ()=>new AbortController(),async(payload,signal)=>{reviewed++;return !signal.aborted&&payload.text==='Synthetic concern about a meeting'&&qrSameKeys(payload.lines.map(x=>x.key),RUN.plan);});
+     try{
+      const candidate=await owner.start('synthetic-browser-request','Synthetic concern about a meeting');
+      if(!candidate.ok)return {ok:false,why:candidate.code,sent,reviewed};
+      const denied=!owner.claimNative(candidate).ok;
+      const verdict=await owner.review(candidate);
+      const handle=owner.claimNative(candidate);
+      if(!verdict.ok||!handle.ok)return {ok:false,why:handle.code||verdict.code,sent,reviewed};
+      const exact=RUN.plan.every((key,i)=>{
+       const at=relAt(i),head=handle.head(at),tail='holding concern '+i;
+       if(!head)return false;
+       const pass=relShort(at,1,head.text),sp=relSplit(head.text),el=document.createElement('div');
+       el.innerHTML=relLineHtml(head.text);
+       return head.ai===true&&head.truth===(at.ch[2]==='truth')&&sp&&sp.pre+sp.tail===head.text&&sp.tail==='that I am '+tail+'.'&&el.textContent===head.text&&pass===(head.truth?'I know that I am ':'that I am ')+tail+'.'&&Number.isFinite(relStepSec({kind:'head',text:head.text}));
+      });
+      const once=!owner.claimNative(candidate).ok;
+      relBegin();
+      const closed=RUN.open&&RUN.phase==='idle'&&RUN.quickLimit===25;
+      scope='revoked';
+      const revoked=handle.head(relAt(0))===null;
+      scope='synthetic-browser-scope';
+      const staysRevoked=handle.head(relAt(0))===null;
+      return {ok:denied&&exact&&once&&closed&&revoked&&staysRevoked&&sent===1&&reviewed===1&&JSON.stringify(CURP.meter)===before&&JSON.stringify(CURP.work)===work,keys:RUN.plan.length,sent,reviewed,exact,closed,revoked,staysRevoked};
+     }finally{owner.cancel();relClose();}
+    });
+    ok(script.ok,tag+'actual native browser script review render timing and closed launch '+JSON.stringify(script));
     // The actual local writer must spend only the immutable reached prefix.
     // All writes stay in this disposable browser context; HTTP(S) is blocked.
     const settled=await p.evaluate(()=>{
@@ -101,7 +138,7 @@ function ok(c,msg){if(c){pass++;console.log('PASS '+msg);}else{fail++;console.er
      const exact=receipt.runId===RUN.id&&receipt.planN===full.length&&receipt.reach===2&&Object.isFrozen(receipt)&&Object.isFrozen(receipt.keys)&&JSON.stringify(receipt.keys)===JSON.stringify(full.slice(0,2));
      relCoolDown();
      const after=(CURP.meter.unique||[]).filter(k=>!before.includes(k));
-     const result={ok:exact&&RUN.saved&&RUN.reach===2&&RUN.planN===full.length&&JSON.stringify(RUN.plan)===JSON.stringify(receipt.keys)&&JSON.stringify(after)===JSON.stringify(receipt.keys),ids:ids.length,reach:RUN.reach,spent:after.length,saved:RUN.saved};
+     const result={ok:exact&&RUN.saved&&RUN.reach===2&&RUN.planN===full.length&&JSON.stringify(RUN.plan)===JSON.stringify(receipt.keys)&&JSON.stringify(after)===JSON.stringify(receipt.keys),ids:ids.length,reach:RUN.reach,spent:after.length,saved:RUN.saved,keys:(CURP.meter.unique||[]).slice(),work:JSON.stringify(CURP.work)};
      relClose();
      return result;
     });
@@ -121,6 +158,15 @@ function ok(c,msg){if(c){pass++;console.log('PASS '+msg);}else{fail++;console.er
      relClose();return result;
     });
     ok(refused.ok,tag+'native refused save restores local meter and work '+JSON.stringify(refused));
+    await p.reload({waitUntil:'load'});
+    await p.waitForFunction(()=>document.documentElement.getAttribute('data-boot')==='ok',null,{timeout:30000});
+    await p.waitForFunction(()=>document.body.classList.contains('booted'),null,{timeout:15000});
+    const durable=await p.evaluate(expected=>{
+     if(typeof OB!=='undefined'&&OB.open&&typeof obClose==='function')obClose();
+     loadP(0);
+     return !showOnly()&&JSON.stringify(CURP.meter.unique||[])===JSON.stringify(expected.keys)&&JSON.stringify(CURP.work)===expected.work;
+    },{keys:settled.keys,work:settled.work});
+    ok(durable,tag+'native saved reached keys and work survive reload without failed-save residue');
     const example=await p.evaluate(()=>{
      const ix=PEOPLE.findIndex((x,i)=>i>0&&x);
      if(ix<0)return false;
