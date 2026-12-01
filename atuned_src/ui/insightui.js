@@ -275,7 +275,8 @@ function railInsight(r){
     read here, so nothing here says Nothing selected, and the Chain under it
     stands down too (railChain, ui/inforail.js) */
  if(typeof TAB!=='undefined'&&S.tab===TAB.STORY&&typeof stConvSumHtml==='function'){
-  INS_OUT=null; INS_KEY=''; host.innerHTML=stConvSumHtml(); if(slot)slot.innerHTML=''; return;}
+  INS_OUT=null; INS_KEY=''; host.innerHTML=stConvSumHtml(); if(slot)slot.innerHTML='';
+  var none=document.getElementById('insnone'); if(none)none.onclick=stType; return;}
  r=r||computeSeen();
  INS_OUT=null;
  /* a record nobody has read says nothing here: the doors are the one thing

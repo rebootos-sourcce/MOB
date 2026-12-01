@@ -3447,7 +3447,11 @@ button.ich-b:hover{background:var(--panel-2)}
 .ins-fg{flex:0 0 auto;font-family:var(--num);font-variant-numeric:tabular-nums;
  font-size:15px;font-weight:600;color:var(--ink)}
 /* NOTHING SELECTED, the two parts in order: a bold line, then a muted one */
-.ins-none{display:flex;flex-direction:column;gap:4px;font-size:13px;line-height:1.5}
+.ins-none{display:flex;flex-direction:column;gap:4px;font-size:13px;line-height:1.5;width:100%;
+ min-height:var(--tap);background:transparent;border:0;border-radius:var(--r-xs);cursor:pointer;
+ text-align:left;font:inherit;padding:2px}
+.ins-none:hover{background:var(--sunk)}
+.ins-none:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .ins-none b{font-weight:600;color:var(--ink)}
 .ins-none span{color:var(--mid)}
 /* THE JOURNAL'S SUMMARY OF THE CONVERSATION, 1 December (stConvSumHtml,
