@@ -962,7 +962,11 @@ var ATM_SEAT={
   /* Super complexes, the Body's ninth circle (29 November), takes Crown,
      the pitch the Field's own Super complexes circle (character) has */
   sup:'Crown'},
- cn:{top:'Crown', shells:'Heart', flat:'Sacral', reg:'Throat', well:'Root', heat:'Solar', layers:'3rd Eye'}};
+ /* the Compass's overlays, 30 November: Flat, Regulation, Gravity well and
+    Radiance drew on the figure, which was deleted, so their pitches went
+    with them and tests/sound.js's completeness check holds the rest to
+    CN_OV. Top and the Registers keep theirs on Energetics' rail. */
+ cn:{top:'Crown', shells:'Heart', layers:'3rd Eye'}};
 /* THE MAP. First row a control matches wins. sel is what it matches, snd is
    the row of ATM it sounds (overlay and air choose their direction from the
    control's own state after the press), hover says whether a pointer
@@ -972,6 +976,10 @@ var ATM_MAP=[
  {kind:'Field layer circle', sel:'[data-fb][aria-pressed]', snd:'overlay', attr:'data-fb', by:'fb', hover:true},
  {kind:'Body layer circle', sel:'[data-bmov][aria-pressed]', snd:'overlay', attr:'data-bmov', by:'bm', hover:true},
  {kind:'Compass overlay circle', sel:'[data-cn][aria-pressed]', snd:'overlay', attr:'data-cn', by:'cn', hover:true},
+ /* Energetics' two views, 30 November: the same circles they were on the
+    Compass's canvas, moved to that door's rail, so they keep their pitch
+    rather than falling through to the plain chip click below */
+ {kind:'Energetics view key', sel:'[data-env][aria-pressed]', snd:'overlay', attr:'data-env', by:'cn', hover:true},
  {kind:'Compass point shell', sel:'[data-cnseat]', snd:'overlay', attr:'data-cnseat', by:'cs', hover:true},
  {kind:'Column, bar or menu fold', sel:'#lfold,#navtog,.fb-tog,[data-fb=fold],[data-fb=depth],[data-bmov=shut],[data-bmmk=tog],[data-bmsh=tog],[aria-haspopup]',
   snd:'air', hover:true},

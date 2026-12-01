@@ -602,7 +602,7 @@
    <button type="button" class="secb" data-sec="discover" aria-pressed="true"
     title="Discover. Journal and Imprints."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.8 12c2.4-4.2 5.5-6.3 9.2-6.3s6.8 2.1 9.2 6.3c-2.4 4.2-5.5 6.3-9.2 6.3S5.2 16.2 2.8 12z"/><circle cx="12" cy="12" r="2.9"/></svg><span class="sn">Discover</span></button>
    <button type="button" class="secb" data-sec="play" aria-pressed="false"
-    title="Play. Field, Body, Compass and Avatar."><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M10.2 8.6l5.2 3.4-5.2 3.4z"/></svg><span class="sn">Play</span></button>
+    title="Play. Field, Body, Compass, Avatar and Energetics."><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M10.2 8.6l5.2 3.4-5.2 3.4z"/></svg><span class="sn">Play</span></button>
    <button type="button" class="secb" data-sec="flow" aria-pressed="false"
     title="Flow. Ritual sets what you will do. Accountability shows what you did."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.2c1.5-1.6 3-1.6 4.5 0s3 1.6 4.5 0 3-1.6 4.5 0 3 1.6 4.5 0M3 14.8c1.5-1.6 3-1.6 4.5 0s3 1.6 4.5 0 3-1.6 4.5 0 3 1.6 4.5 0"/></svg><span class="sn">Flow</span></button>
    <button type="button" class="secb" data-sec="embody" aria-pressed="false"
@@ -652,7 +652,7 @@
    <div class="tabgrp" data-sec="play" role="group" aria-label="Play"><span class="tabgrp-hd" aria-hidden="true">Play</span>
     <button type="button" class="vt tabtop" data-tabk="2" aria-pressed="false" title="Field. Everything you carry, on one wheel."><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><circle cx="12" cy="12" r="5.6"/><circle cx="12" cy="12" r="2"/></svg><span class="n">Field</span></button>
     <button type="button" class="vt tabtop" data-tabk="3" aria-pressed="false" title="Body. Each place in your body, and what is held there."><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4.8" r="2.1"/><path d="M12 8.2v7M12 15.2l-3.2 5.6M12 15.2l3.2 5.6M6.2 10.4h11.6"/></svg><span class="n">Body</span></button>
-    <button type="button" class="vt tabtop" data-tabk="8" aria-pressed="false" title="Compass. Where you sit on each quality, from clean to upside down."><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M15.2 8.8l-1.9 4.5-4.5 1.9 1.9-4.5z"/></svg><span class="n">Compass</span></button>
+    <button type="button" class="vt tabtop" data-tabk="8" aria-pressed="false" title="Compass. The climb, seat by seat, and what opens on the way."><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M15.2 8.8l-1.9 4.5-4.5 1.9 1.9-4.5z"/></svg><span class="n">Compass</span></button>
     <!-- CHARACTER IS HELD OFF THE BAR, 17 November: "we want to hide character
          for now". Integer 11, host #masksview and its renderer stay, and its
          entry is in TABEXTRA with held:'play' (engine/core.js). The gate holds
@@ -660,6 +660,10 @@
          TABEXTRA line moved into TABDEF and its button restored as it stood
          before this commit (git show HEAD~1:atuned_src/shell/body.html). -->
     <button type="button" class="vt tabtop" data-tabk="5" aria-pressed="false" title="Avatar. Say who you are becoming, and see how far you have come."><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><circle cx="12" cy="9.2" r="2.7"/><path d="M7.4 18.2c.9-2.6 2.5-3.9 4.6-3.9s3.7 1.3 4.6 3.9"/></svg><span class="n">Avatar</span></button>
+    <!-- ENERGETICS, 30 November, right of the Avatar as he placed it. The
+         mark is the Registers' own, three shells resting on one point
+         (CN_IC.shells, ui/cone.js), since that is what the door opens on. -->
+    <button type="button" class="vt tabtop" data-tabk="16" aria-pressed="false" title="Energetics. The compass from above and its registers, a playground still being built."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2a8.8 8.8 0 110 17.6 8.8 8.8 0 010-17.6M12 8.6a6.1 6.1 0 110 12.2 6.1 6.1 0 010-12.2M12 14a3.4 3.4 0 110 6.8 3.4 3.4 0 010-6.8"/></svg><span class="n">Energetics</span></button>
    </div>
    <!-- FLOW'S ONE DOOR, 3 November. His words: "When I click on flow, it
         should automatically take me to ritual. I shouldn't have a sub menu
@@ -893,7 +897,13 @@
         November: what to show above the rule, where to look below it.
         Filled by bmRegBar (ui/map.js), only for the Body's own door. -->
    <div class="lown" id="bmlrail"><div class="lown-hd">Overlays</div><div id="bmov" class="bm-ov bm-rail" role="group" aria-label="Overlays"></div><div id="bmregs" class="bm-parts" role="group" aria-label="Parts of the body"></div></div>
-   <div class="lown" id="cnlrail"><div class="lown-hd" id="clhead"></div><div class="cn-pan cl-rail" id="clrail" role="group" aria-label="The climb"></div></div>
+   <div class="lown" id="cnlrail"><div class="lown-hd" id="clhead">Climb</div><div class="cn-pan cl-rail" id="clrail" role="group" aria-label="The climb"></div></div>
+   <!-- ENERGETICS OWNS THE LEFT COLUMN TOO, 30 November: its two views as
+        buttons in the Body rail's own language (.bm-rail, a ring, a word, a
+        ground that presses), his words on the round 2 mockup: "the left-hand
+        rail under the energetics looks nothing like our icons or buttons".
+        Filled by coneOpen (ui/cone.js) for this door only. -->
+   <div class="lown" id="enlrail"><div class="lown-hd">Views<span class="en-pill" tabindex="0" data-tip-k="Playground" data-tip="A place for the energy views still being made. They work, and they will change.">Playground</span></div><div id="enviews" class="bm-ov bm-rail en-rail" role="group" aria-label="Views"></div></div>
    <!-- THE FLOW INPUT MENU. Ruled round QF, 2 October, his words: "Left menu
         will be for inputting new." So on the Ritual page this column is the
         one place a person starts or changes a ritual: closed it is one press
@@ -1343,6 +1353,10 @@
    <!-- the compass with volume. its own canvas, its own context, and an
         axonometric projection. no library and no new dependency. -->
    <div id="cone" class="rel"></div>
+   <!-- Energetics, 30 November: the same compass card, drawn here on its
+        own door (TAB.ENERGETICS). Its own host and not #cone, so the monitor
+        finds each surface by its id, and coneClose empties both. -->
+   <div id="cnen" class="rel"></div>
    <!-- The tier is a word this product puts on a person, so it is a button and
         not a label. Its definition lived only in a title attribute, which a
         touch screen cannot reach, and the audience arrives on phones. -->

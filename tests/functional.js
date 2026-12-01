@@ -53,11 +53,12 @@ const booted=async p=>{
     measurement taken then measures the animation. Waited out rather than
     turned off, because it is real and a person sees it. */
  await ready(p,()=>typeof enterOver!=='function'||enterOver(),10000,'the Field entrance never finished');
- /* AND THE COMPASS IS THE FIGURE HERE. Since 21 November the tab opens on
-    the climb (ui/cone.js, clSvg), and every Compass check in this file is of
-    the figure, its canvas and its two panels. The climb, its poles and its
-    rail are held in tests/collide.js. */
- await p.evaluate(()=>{if(typeof CONE!=='undefined')CONE.climb=false;});};
+ /* THE COMPASS WAS THE FIGURE HERE until 30 November, by setting
+    CONE.climb false before every check. The figure is cut from the product
+    (his round 2 notes) and coneOpen now sets that flag from the door, so the
+    line would do nothing: the view from above that the checks below were
+    about is Energetics' (TAB.ENERGETICS), and they open that door. */
+};
 const ok=(c,m)=>{if(c)PASS++;else{FAIL++;console.log('  FAIL '+m);}};
 (async()=>{
 const browser=await chromium.launch({executablePath:process.env.CHROME||require('playwright').chromium.executablePath()});
@@ -980,12 +981,18 @@ console.log('\n=== the Body\'s overlays, the Field\'s bar on the map ===');
   rl.querySelector('[data-cl]').click();
   try{clPress=real;}catch(e){} window.clPress=real;
   o.fires=n;
-  const c0=CONE.climb;
-  document.querySelector('#clhead [data-clview="figure"]').click(); await w();
-  o.fig=[CONE.climb,document.querySelector('#clhead [data-clview="figure"]').getAttribute('aria-pressed'),
-   document.getElementById('clrail').querySelectorAll('[data-cl]').length>0&&vis(document.getElementById('clrail'))];
-  document.querySelector('#clhead [data-clview="climb"]').click(); await w();
-  o.climb=CONE.climb; if(!c0){CONE.climb=false;coneOpen(CONE.tab);}
+  /* the Figure is cut, 30 November: no switch at the rail's head, and a
+     flag left false from before cannot open the Compass on anything but
+     the climb */
+  o.sw=document.querySelectorAll('[data-clview]').length; o.hd=document.getElementById('clhead').textContent;
+  CONE.climb=false; coneOpen(CONE.tab); await w();
+  o.climb=CONE.climb&&!!document.querySelector('#cone .cone-fig.climb');
+  o.cnms=document.querySelectorAll('.cn-nms,[data-cnax],[data-cnpole]').length;
+  setTab(TAB.ENERGETICS); render(); await w();
+  o.en=kids(); o.envs=[...document.querySelectorAll('#enviews [data-env]')].filter(vis).map(b=>b.getAttribute('data-env'));
+  o.enms=document.querySelectorAll('.cn-nms,[data-cnax],[data-cnpole]').length;
+  o.enOn=[...document.querySelectorAll('#enviews [data-env].on')].length;
+  setTab(TAB.COMPASS); render(); await w();
   if(was){fold.click(); await w();}
   setTab(TAB.ENERGY); render(); await w();
   return o;});
@@ -994,7 +1001,9 @@ console.log('\n=== the Body\'s overlays, the Field\'s bar on the map ===');
  ok(lr.turn===lr.phone&&lr.turned,'the Turn circle is shown on a phone only, and it turns the figure, '+JSON.stringify({phone:lr.phone,turn:lr.turn}));
  ok(lr.cone.join()==='cnlrail'&&lr.clIn,'on the Compass the rail shows only the climb, and the climb list is in the left column and not the stage, '+JSON.stringify(lr.cone));
  ok(lr.fires===1,'a press on a climb row fires once, however many times the card was rebuilt, '+lr.fires);
- ok(lr.fig.join()==='false,true,true'&&lr.climb===true,'Climb and Figure switch CONE.climb, and the climb list stays in the rail in both, '+JSON.stringify(lr));
+ ok(lr.sw===0&&lr.hd==='Climb'&&lr.climb===true&&lr.cnms===0,'30 November: the Figure is cut, the rail\'s head is the word Climb with no switch, the Compass is the climb whatever was set, and neither side column is in the document, '+JSON.stringify({sw:lr.sw,hd:lr.hd,climb:lr.climb,cnms:lr.cnms}));
+ ok(lr.en.join()==='enlrail'&&lr.envs.join()==='top,shells'&&lr.enOn===1&&lr.enms===0,
+  'Energetics owns the left column: its two views as keys and nothing else, exactly one on, and no side column in the document, '+JSON.stringify({en:lr.en,envs:lr.envs,on:lr.enOn,cnms:lr.enms}));
  /* KV: "If I scroll on the body map, I can't frame it." */
  const sv=await page.evaluate(()=>{const b=BM.sv.getBoundingClientRect();return {x:b.left,y:b.top};});
  await page.mouse.move(sv.x+140,sv.y+140);
@@ -3648,7 +3657,7 @@ console.log('\n=== the bar is the loop\'s four sections over a row of tabs, and 
   out.searched={tab:S.tab===TAB.KNOW, q:KB_Q, closed:!document.getElementById('srch').classList.contains('open')};
   KB_Q=''; setTab(TAB.FIELD); await wait();
   return out;});
- ok(nav.tab==='{"STORY":0,"SUMMARY":1,"FIELD":2,"ENERGY":3,"ANALYTICS":4,"INTAKE":5,"KNOW":6,"GAMES":7,"COMPASS":8,"SETTINGS":9,"RITUAL":10,"MASKS":11,"PRACTITIONER":12,"QUESTIONS":13,"ACCOUNT":14,"IMPRINTS":15}',
+ ok(nav.tab==='{"STORY":0,"SUMMARY":1,"FIELD":2,"ENERGY":3,"ANALYTICS":4,"INTAKE":5,"KNOW":6,"GAMES":7,"COMPASS":8,"SETTINGS":9,"RITUAL":10,"MASKS":11,"PRACTITIONER":12,"QUESTIONS":13,"ACCOUNT":14,"IMPRINTS":15,"ENERGETICS":16}',
   'every identity integer holds its value, '+nav.tab);
  ok(JSON.stringify(nav.loopKeys)==='["discover","play","flow","embody"]'&&JSON.stringify(nav.shownKeys)===JSON.stringify(nav.loopKeys),
   'the first tier is discover, play, flow, embody, in his order, and with practitioner mode off those four are all the bar shows, '+JSON.stringify(nav.shownKeys));
@@ -3668,8 +3677,10 @@ console.log('\n=== the bar is the loop\'s four sections over a row of tabs, and 
  /* OVERRIDDEN, 20 November, his words: "change the title path back to
     compass, I think it's a better title." Only the word moved; the 17
     November placement this block checks did not. */
- ok(nav.play==='Field,Body,Compass,Avatar / Field,Body,Compass,Avatar',
-  '20 November: Play reads Field, Body, Compass, Avatar, in the engine and the bar alike, '+nav.play);
+ /* AND ENERGETICS, 30 November, right of the Avatar where he placed it:
+    Top and the Registers, off the Compass onto a door of their own */
+ ok(nav.play==='Field,Body,Compass,Avatar,Energetics / Field,Body,Compass,Avatar,Energetics',
+  '30 November: Play reads Field, Body, Compass, Avatar, Energetics, in the engine and the bar alike, '+nav.play);
  ok(nav.embody==='Knowledge base,Summary,Intake,Analytics / Knowledge base,Summary,Intake,Analytics',
   '20 November: Embody reads Knowledge base again (Wisdom school from 18 November, Lyceum briefly on 20 November, reverted the same day), then Summary, Intake and Analytics in the order they stood in Play, in the engine and the bar alike, '+nav.embody);
  /* DISCOVER IS TWO DOORS, 27 November, his ruling: Journal and Imprints.
@@ -4405,21 +4416,15 @@ const cone=await page.evaluate(()=>{
   const d=g.getImageData(0,0,cv.width,cv.height).data;
   let lit=0; for(let i=3;i<d.length;i+=4*97)if(d[i]>8)lit++;
   o.lit=lit;}
- /* every pole is inside the box at the default view, which is the thing that
-    broke first: a tilted ring reaches lower than the axis point it sits on. */
- const W=cv.width/CONE.dpr, H=cv.height/CONE.dpr;
- const off=[];
- for(let m=0;m<8;m++){
-  [0,100].forEach(function(q){
-   const p=conePt(q,m,W,H);
-   if(p.x<0||p.x>W||p.y<24||p.y>H-24)off.push(MIRROR[m].k+'@'+q);});}
- o.off=off;
- /* drag turns it, and the tilt never passes the point where up stops being up */
+ /* the poles-in-the-box and tilt checks measured the arrow figure (conePt,
+    CONE.tilt), deleted with the Figure on 30 November; the sheet a drill
+    throws up is the climb now, and the climb's poles are held in
+    tests/collide.js. A drag on the canvas still turns it. */
  const s0=CONE.spin;
  cv.dispatchEvent(new PointerEvent('pointerdown',{clientX:400,clientY:300,pointerId:1,bubbles:true}));
  cv.dispatchEvent(new PointerEvent('pointermove',{clientX:520,clientY:900,pointerId:1,bubbles:true}));
  cv.dispatchEvent(new PointerEvent('pointerup',{clientX:520,clientY:900,pointerId:1,bubbles:true}));
- o.spun=(CONE.spin!==s0); o.tilt=CONE.tilt;
+ o.spun=(CONE.spin!==s0);
  coneClose(); o.shut=CONE.open;
  o.gone=!document.getElementById('conecv');
  return o;});
@@ -4427,10 +4432,7 @@ ok(cone.fromUp&&cone.fromDn,'both ends of the flat compass open the volume');
 ok(cone.open&&cone.cv,'it opens with a canvas of its own');
 ok(cone.w>200&&cone.h>200,'sized, got '+cone.w+' by '+cone.h);
 ok(cone.lit>40,'and draws something, '+cone.lit+' lit samples');
-ok(cone.off.length===0,'every pole is inside the box: '+cone.off.join(', '));
 ok(cone.spun,'a drag turns it');
-ok(cone.tilt<=0.92&&cone.tilt>=0.08,'and the tilt never passes where up stops being up, '
- +cone.tilt.toFixed(2));
 ok(cone.shut===false&&cone.gone,'and it closes clean, taking its canvas with it');
 
 console.log('\n=== the compass from above, and a release moves it ===');
@@ -4457,8 +4459,9 @@ console.log('\n=== the compass from above, and a release moves it ===');
   for(let i=0;i<63;i++)CURP.intake.answers[i]=5;
   iqApply(CURP); syncLw();
   CHARGES.forEach(c=>{S.charge[c]=7;});
-  setTab(TAB.COMPASS); render(); await wait(300);
-  o.above=!CONE.side&&!!CONE.mir;
+  CONE.top=true; CONE.shells=false;
+  setTab(TAB.ENERGETICS); render(); await wait(300);
+  o.above=!!CONE.mir&&CONE.top;
   const cv=CONE.cv, W=cv.width/CONE.dpr, H=cv.height/CONE.dpr;
   const R=Math.min(W,H)/2-(W<520?24:34), per=(R-R*.2)/100;
   const before=CONE.mir.ax.map(a=>a.tgt);
@@ -4466,7 +4469,7 @@ console.log('\n=== the compass from above, and a release moves it ===');
   const r0=compute();
   relPick(r0.carrying.slice(0,6).map(n=>n.i));
   RUN.phase='run'; RUN.idx=RUN.plan.length; relCoolDown(); relClose();
-  setTab(TAB.COMPASS);
+  setTab(TAB.ENERGETICS);
   const after=CONE.mir.ax.map(a=>a.tgt), drawn=CONE.mir.ax.map(a=>a.x);
   let big=0, bi=-1;
   after.forEach((v,i)=>{const d=Math.abs(v-before[i]); if(d>big){big=d;bi=i;}});
@@ -4481,42 +4484,20 @@ console.log('\n=== the compass from above, and a release moves it ===');
   const done=()=>CONE.mir.ax.every(a=>Math.abs(a.x-a.tgt)<0.5);
   for(let f=0;f<180&&!done();f++)await new Promise(r=>requestAnimationFrame(r));
   o.settled=done();
-  /* the colours. A worked example with a reading under the oscillating band,
-     so the marker is where the old code reached for Root. */
-  let low=-1;
-  for(let i=0;i<PEOPLE.length&&low<0;i++){loadP(i); const r=compute();
-   if(!r.unread&&r.complete&&r.CQ<45)low=i;}
-  o.low=low;
-  if(low>=0){
-   loadP(low); setLighting('lumen'); CONE.side=true; CONE.reg=true; coneOpen(true);
-   const g=CONE.g, seen=[], P=CanvasRenderingContext2D.prototype;
-   ['fillStyle','strokeStyle'].forEach(k=>{const d=Object.getOwnPropertyDescriptor(P,k);
-    Object.defineProperty(g,k,{configurable:true,get(){return d.get.call(this);},
-     set(v){seen.push(String(v)); d.set.call(this,v);}});});
-   coneDraw(); delete g.fillStyle; delete g.strokeStyle;
-   const darkRoot='rgba('+hx(PAL.Root).join(',')+',';
-   o.darkRoot=seen.filter(s=>s.indexOf(darkRoot)===0).length;
-   const cq=clamp(compute().CQ,0,100);
-   o.tier=tierOf(cq).nm;
-   o.marker=seen.indexOf('rgba('+hx(TIERCOL[o.tier]).join(',')+',0.950)')>=0;
-   CONE.side=false; CONE.reg=false; setLighting('dark'); coneOpen(true);}
-  const row=document.querySelector('#cone .cn-nr[data-cnax="0"]');
-  const want='rgba('+hx(seatCol(MIRROR[0].seat)).join(',')+',0.720)';
-  o.axd=row?row.getAttribute('style'):'';
-  o.axdOk=o.axd.indexOf('--axd:'+want)>=0;
+  /* THE SIDE VIEW'S COLOURS AND THE ROW'S INVERTED TOKEN WENT WITH THEIR
+     SUBJECTS, 30 November. Both were checks of the cut figure: the arrow
+     figure behind CONE.side, which coneOpen no longer opens, and the
+     inverted pole's token on an axis row in the side columns, which are no
+     longer in the document. Nothing they held is drawn anywhere now. */
   o.dull=typeof coneDull;
   return o;});
  await cp.close();
- ok(o.above,'the Compass tab opens on the view from above');
+ ok(o.above,'Energetics opens on the view from above');
  ok(o.px>=1,'a release moves an axis on the figure: '+o.axis+' by '+o.pts+' points, '
   +o.px.toFixed(1)+' pixels');
  ok(o.arrives,'and it arrives by the spring from where it was, not already there');
  ok(o.dir!==0,'and the axis keeps the direction it moved in');
  ok(o.settled,'and it settles');
- ok(o.low>=0,'a worked example reads under 45, so the marker colour was checked');
- ok(o.darkRoot===0,'the side view under Lumen paints nothing in the Dark Root, '+o.darkRoot+' found');
- ok(o.marker,'a low reading marks in its tier colour, '+o.tier+', not a seat red');
- ok(o.axdOk,'the inverted pole is the seat token at an opacity: '+o.axd);
  ok(o.dull==='undefined','the mixed grey is gone');}
 
 console.log('\n=== sign in, against a stub of the real server, and keeps nothing on the record ===');
@@ -6124,10 +6105,22 @@ console.log('\n=== a teacher on the compass opens the behaviour complex and adds
  await tp.goto(FILE,{waitUntil:'load'}); await booted(tp);
  const o=await tp.evaluate(async()=>{
   const wait=ms=>new Promise(r=>setTimeout(r,ms||250));
-  loadP(0); setTab(TAB.COMPASS); await wait(400);
+  /* THE PRESS IS ON THE POLE ITSELF NOW, 30 November. It was the axis row
+     in the Compass's side column, and both columns are cut with the figure.
+     The view from above is Energetics', and its poles are the press: the
+     hit the canvas recorded for PE is pressed as a pointer does it. */
+  /* and a pole is only drawn, and only a target, where there is a reading
+     to place it (conePlan), so profile 0 is given one first, the way the
+     view from above's own block below gives it one */
+  loadP(0); for(let a=0;a<63;a++)CURP.intake.answers[a]=5; iqApply(CURP); syncLw();
+  CHARGES.forEach(c=>{S.charge[c]=7;});
+  CONE.top=true; CONE.shells=false; setTab(TAB.ENERGETICS); await wait(400);
   const i=MIRROR.findIndex(m=>m.k==='PE');
-  const row=document.querySelector('#cone .cn-nr[data-cnax="'+i+'"]');
-  row.click(); await wait();
+  const hit=(CONE.hits||[]).find(h=>h.m===MIRROR[i]);
+  const row=!!hit;
+  if(hit){const b=CONE.cv.getBoundingClientRect(), at={clientX:b.left+hit.x,clientY:b.top+hit.y,pointerId:1,bubbles:true};
+   CONE.cv.dispatchEvent(new PointerEvent('pointerdown',at)); CONE.cv.dispatchEvent(new PointerEvent('pointerup',at));}
+  await wait();
   const box=document.querySelector('#rdrill .tcx'), rc=recipeOf('PE');
   const lis=sel=>box?[...box.querySelectorAll(sel+' li')].map(l=>l.textContent):[];
   const o={row:!!row, box:!!box, pole:box?box.getAttribute('data-tcx'):null,
@@ -6140,6 +6133,9 @@ console.log('\n=== a teacher on the compass opens the behaviour complex and adds
    text:(document.getElementById('rdrill')||{}).textContent||'',
    oldBlock:!!document.querySelector('#rdrill .tb-rit')};
   o.wantRel=rc.release.slice(); o.wantIns=rc.install.slice(); o.wantN=rc.rituals.length;
+  /* no panel opened: return what was found, so the checks below fail by
+     name instead of this block throwing and ending the gate */
+  if(!box)return o;
   /* pick the second ritual, which must change in place and write nothing */
   const second=box.querySelectorAll('[data-tcxr]')[1];
   second.click(); await wait(80);
@@ -6166,10 +6162,9 @@ console.log('\n=== a teacher on the compass opens the behaviour complex and adds
   /* the inverted end opens the same pair, because it is one pole */
   runTeacherDrill(MIRROR[i],'dn'); await wait(100);
   o.inverted=!!document.querySelector('#rdrill .tcx');
-  /* the path badge: a hit is registered for each of the five, and a press on
-     one standing on no axis opens a panel carrying its own recipe */
-  CONE.side=false; CONE.top=false; coneOpen(true); await wait(1200);
-  o.pathHits=(CONE.hits||[]).filter(h=>h.path!=null).length; o.pathN=PATHS.length;
+  /* a path standing on no axis opens a panel carrying its own recipe. The
+     needle's path badges that also pressed it were deleted with the needle,
+     30 November, so the count of their hits went with them */
   const own=PATHS.filter(p=>!MIRROR.some(m=>m.up===p.up&&m.upd===p.upd))[0];
   runPathDrill(own); await wait(100);
   const pb=document.querySelector('#rdrill .tcx');
@@ -6210,7 +6205,6 @@ console.log('\n=== a teacher on the compass opens the behaviour complex and adds
  ok(o.saved,'it is in the store beside the record, carrying the teacher');
  ok(o.active==='1'&&o.goText==='Open the ritual'&&o.pickKept===o.pickWas,'the card then says Active, keeps the pick and offers the ritual page, '+o.active+' '+o.goText);
  ok(o.inverted,'the inverted end opens the same pair');
- ok(o.pathHits===o.pathN,'every path badge on the needle is pressable, '+o.pathHits+' of '+o.pathN);
  ok(o.pathBox===o.pathK,'a path on no axis opens its own recipe, '+o.pathBox);
  ok(o.row===1,'and the Active list names the teacher, '+o.row);
  ok(!o.exBtn&&!o.exSays,'a worked example offers no button, and no line saying it is one');
