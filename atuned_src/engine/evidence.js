@@ -642,7 +642,20 @@ var SRC_INTENT_MAXW={'just listen':5, 'never mind':4, 'nevermind':4, 'drop it':4
 var SRC_REPORT=['told','tells','asked','asks','said','says','yelled','shouted','screamed','begged','ordered'];
 var SRC_SHIFT_PAIR=[['talk about','instead']];
 function srcIntent(turn){
- var nm=normMap(String(turn||'')), s=nm.s, words=s.trim()?s.trim().split(' ').length:0;
+ var raw=String(turn||''), nm=normMap(raw), s=nm.s, words=s.trim()?s.trim().split(' ').length:0;
+ /* Guard every control against reported speech. Negation and short
+    directive bounds belong to the direct clause, not an earlier sentence. */
+ function clause(at){
+  var pos=nm.map[at+1], before=raw.slice(0,pos), tail=before.split(/[.!?;\n]/).pop();
+  var boundary=before.length-tail.length-1, floor=-1;
+  if(boundary>=0)for(var x=at;x>=0;x--)if(nm.map[x]<=boundary){floor=x;break;}
+  var part=normMap(tail+raw.slice(pos).split(/[.!?;\n]/)[0]).s.trim();
+  return {floor:floor,words:part?part.split(' ').length:0,reported:normMap(tail).s.trim().split(' ').slice(-6).some(function(w){return SRC_REPORT.indexOf(w)>=0;})};
+ }
+ /* Direct whole-turn listening requests use the existing entry-wide
+    vent contract. Advice-only and one-question declines are separate. */
+ if(/^(?:please )?(?:just hear me out|i only want you to listen|can you just listen for now|i just want to be heard)$/.test(s.trim()))
+  return {intent:'vent',cue:s.trim()};
  if(!words)return null;
  for(var i=0;i<SRC_INTENT_ORDER.length;i++){var k=SRC_INTENT_ORDER[i], list=SRC_INTENT[k];
   /* VENT AND MOVE ON ARE SHORT TURNS TOO, 18 November. They were the two
@@ -655,14 +668,15 @@ function srcIntent(turn){
   if((k==='reject'||k==='clarify'||k==='vent'||k==='move_on')&&words>SRC_INTENT_SHORT)continue;
   for(var j=0;j<list.length;j++){var c=' '+list[j]+' ', at=s.indexOf(c);
    if(at<0)continue;
-   if(SRC_INTENT_MAXW[list[j]]&&words>SRC_INTENT_MAXW[list[j]])continue;
-   if((k==='vent'||k==='move_on')&&s.slice(0,at).trim().split(' ').slice(-6).some(function(w){return SRC_REPORT.indexOf(w)>=0;}))continue;
+   while(at>=0&&clause(at).reported)at=s.indexOf(c,at+1);
+   if(at<0)continue;
+   if(SRC_INTENT_MAXW[list[j]]&&clause(at).words>SRC_INTENT_MAXW[list[j]])continue;
    /* the phrases that carry their own no are read as said; the others are
       set aside when a no stands before them, except clarify's, above */
-   if(k!=='clarify'&&!/^(dont|do not)/.test(list[j])&&srcNegated(s,at+1))continue;
+   if(k!=='clarify'&&!/^(dont|do not)/.test(list[j])&&srcNegated(s,at+1,clause(at).floor))continue;
    return {intent:k, cue:list[j]};}
   if(k==='shift')for(var q=0;q<SRC_SHIFT_PAIR.length;q++){var a=s.indexOf(' '+SRC_SHIFT_PAIR[q][0]+' ');
-   if(a>=0&&!srcNegated(s,a+1)&&s.indexOf(' '+SRC_SHIFT_PAIR[q][1]+' ',a)>a)
+   if(a>=0&&!clause(a).reported&&!srcNegated(s,a+1,clause(a).floor)&&s.indexOf(' '+SRC_SHIFT_PAIR[q][1]+' ',a)>a)
     return {intent:'shift', cue:SRC_SHIFT_PAIR[q].join(' ')};}}
  return null;}
 
