@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v3789 998bce2d 2026-12-01 19:12"><head><meta charset="utf-8">
+<html lang="en" data-build="v3791 4b28d34c 2026-12-01 20:59"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -456,10 +456,10 @@ body.lumen .stage{--ink:#F7F7F7; --mid:#B6B6BC; --dim:#8C8C94;
 body.lumen .glass,body.lumen .vt,body.lumen .ib,body.lumen .btn,body.lumen .cr,
 body.lumen .pm-lb,body.lumen .pm-rb,body.lumen .iq-law,body.lumen .iq-n,
 body.lumen .rd-card,body.lumen .sum-card,body.lumen .sum-l,body.lumen .sum-ai,
-body.lumen .st-mic,body.lumen .ab-f,body.lumen .ad-r,body.lumen .rel-row,
+body.lumen .ab-f,body.lumen .ad-r,body.lumen .rel-row,
 body.lumen .ac-grp,body.lumen .ac-row,body.lumen .seg,body.lumen .cn-gr,
 body.lumen .ob-a,body.lumen .iq-qc,body.lumen .iq-seg{border-color:transparent}
-body.lumen .vt,body.lumen .btn,body.lumen .pm-lb,body.lumen .st-mic,
+body.lumen .vt,body.lumen .btn,body.lumen .pm-lb,
 body.lumen .ob-a,body.lumen .cn-sb{background:var(--panel-2)}
 /* the icons themselves carry more weight, because a ring at 1.5 on a black
    panel next to a white ground reads thinner than it measures. */
@@ -519,7 +519,7 @@ body.flat .crb-v{background:var(--panel-2);border-color:var(--edge-2)}
    because a focus ring is not decoration and removing it would take the
    keyboard with it. */
 body.flat .btn,body.flat .vt,body.flat .cn-sb,body.flat .pm-lb,body.flat .pm-rb,
-body.flat .st-mic,body.flat .ac-ixb,body.flat .ad-r,body.flat .rel-row,
+body.flat .ac-ixb,body.flat .ad-r,body.flat .rel-row,
 body.flat .iq-n,body.flat .cr,body.flat .tab,body.flat .acc-l,body.flat .rt-t,
 body.flat .ab-f,body.flat .cn-gmore,body.flat .ob-b{
  border-color:transparent;background:var(--panel-2)}
@@ -594,7 +594,7 @@ body.glass.tab-field .top,body.glass.tab-field .subbar{
  background:rgba(18,20,27,.72)}
 body.glass.tab-field .vt,body.glass.tab-field .btn,body.glass.tab-field .ib,
 body.glass.tab-field .kb-t,body.glass.tab-field .pm-lb,
-body.glass.tab-field .s-dom,body.glass.tab-field .ip-g,body.glass.tab-field .st-mic{
+body.glass.tab-field .s-dom,body.glass.tab-field .ip-g{
  background:rgba(255,255,255,.085)}
 body.glasswhite.tab-field .glass,body.glasswhite.tab-field .panel,
 body.glasswhite.tab-field .top,body.glasswhite.tab-field .subbar{
@@ -603,7 +603,6 @@ body.glasswhite.tab-field .vt,body.glasswhite.tab-field .btn,
 body.glasswhite.tab-field .ib,
 body.glasswhite.tab-field .kb-t,body.glasswhite.tab-field .pm-lb,
 body.glasswhite.tab-field .s-dom,body.glasswhite.tab-field .ip-g,
-body.glasswhite.tab-field .st-mic{background:rgba(255,255,255,.72)}
 /* Glass blue takes the same denser ground on the Field, in its own tint: the
    same two steps of white at .86 and .72, with the red lowered by ten and the
    green by five as --panel is, so a pane on the Field is not a pure white
@@ -615,7 +614,6 @@ body.glassblue.tab-field .vt,body.glassblue.tab-field .btn,
 body.glassblue.tab-field .ib,body.glassblue.tab-field .stk-t,
 body.glassblue.tab-field .kb-t,body.glassblue.tab-field .pm-lb,
 body.glassblue.tab-field .s-dom,body.glassblue.tab-field .ip-g,
-body.glassblue.tab-field .st-mic{background:rgba(245,250,255,.72)}
 /* raised: anything a person summoned. more blur, brighter edge, longer shadow. */
 body.glass .sheet-card,body.glass .rd-card,body.glass .gmenu,body.glass .cone-card{
  -webkit-backdrop-filter:blur(38px) saturate(1.8);
@@ -624,7 +622,7 @@ body.glass .sheet-card,body.glass .rd-card,body.glass .gmenu,body.glass .cone-ca
  box-shadow:0 34px 90px rgba(0,0,0,.58), inset 0 1px 0 rgba(255,255,255,.19)}
 /* controls are small panes, not painted rectangles */
 body.glass .vt,body.glass .btn,body.glass .ib,body.glass .kb-t,
-body.glass .pm-lb,body.glass .s-dom,body.glass .ip-g,body.glass .st-mic{
+body.glass .pm-lb,body.glass .s-dom,body.glass .ip-g{
  background:rgba(255,255,255,.055);border-color:var(--edge);
  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 body.glass .vt:hover,body.glass .btn:hover,body.glass .ib:hover{
@@ -653,8 +651,8 @@ body.glass .vt[aria-pressed=true]{background:transparent;border-color:transparen
 body.punch .glass,body.punch .vt,body.punch .ib,body.punch .btn,body.punch .cr,
 body.punch .pm-lb,body.punch .pm-rb,body.punch .iq-law,body.punch .iq-n,
 body.punch .rd-card,body.punch .sum-card,body.punch .sum-l,body.punch .sum-ai,
-body.punch .st-mic,body.punch .ab-f,body.punch .ad-r,body.punch .rel-row{border-color:transparent}
-body.punch .vt,body.punch .btn,body.punch .pm-lb,body.punch .st-mic{background:var(--panel-2)}
+body.punch .ab-f,body.punch .ad-r,body.punch .rel-row{border-color:transparent}
+body.punch .vt,body.punch .btn,body.punch .pm-lb{background:var(--panel-2)}
 /* AND THE PRESSED ONE STILL READS. body.punch .vt outranks .vt[aria-pressed],
    so in Punch every tab looked the same and the surface you were on was not
    marked at all. Punch removes outlines, not state. */
@@ -5281,9 +5279,7 @@ body.tab-story.st-full #stjr{
    inside it should read its ink from a theme either. .st-dash needs no
    entry here: inside the Dashboard it is always .on, already painted
    --on-accent on a filled accent circle, themed correctly already. */
-body.tab-story.st-full #stjr .st-mic,
 body.tab-story.st-full #stjr .st-type{color:var(--uni-well-ink)}
-body.tab-story.st-full #stjr .st-mic:hover,
 body.tab-story.st-full #stjr .st-type:hover,
 body.tab-story.st-full #stjr .st-type[aria-expanded="true"]{color:#fff}
 /* HER OWN BOX STOPPED GROWING TO FILL WHATEVER WAS LEFT, same round, his
@@ -5617,14 +5613,17 @@ body.tab-story:not(.st-full) #stjr{position:static;padding:0;justify-content:cen
    has not seen yet. */
 body.tab-story:not(.st-full) #stjr.st-rest #stsrc,
 body.tab-story:not(.st-full) #stjr.st-rest .st-bar:not(.st-bar-crx){display:none}
-/* THE KEYBOARD STAYS FOLDED AT REST TOO, 14 November, now that it lives in
-   .st-hdbtns and not .st-bar (see the long comment at #sttype in
-   ui/storyui.js). The rule above only ever reached it by being inside the
-   bar it hid whole; moved out, it needs its own line here or it would sit
-   as a permanent third icon beside Talk even with nothing happening, which
-   is exactly the "no third icon at rest" ruling (10 November) this round
-   does not touch. */
-body.tab-story:not(.st-full) #stjr.st-rest .st-hdbtns #sttype{display:none}
+/* THE KEYBOARD STAYS VISIBLE AT REST NOW, 1 December. It used to fold away
+   here too, 14 November, on the 10 November "no third icon at rest"
+   ruling, because a held press of the talk bubble (#stmic, now gone)
+   still reached typing with nothing extra on screen. That hold had
+   nowhere else to go once #stmic was removed (his words: "clicking on
+   source will activate it," not "and hold it"), and leaving the keyboard
+   hidden here with it would have meant a person arriving fresh in this
+   view had no way to reach typing at all without first starting to talk
+   by accident. Team's pick, open to correction: visible beats hidden, so
+   the control stays reachable rather than folded for a count that no
+   longer holds once #stmic is gone. */
 /* THE HALO IS #stsrc's OWN, AND GOES QUIET WITH IT. .st-glow::before (the
    "passing light and the scan" round, above) bleeds a few pixels past
    Source AI's small prompt box; .st-chat .st-glow is flex:1 1 auto and
@@ -5651,26 +5650,21 @@ body.tab-story:not(.st-full) #stjr .st-glow::before{display:none}
    justify-content (above) has nothing to centre once .st-glow already
    fills all of #stjr's height. */
 body.tab-story:not(.st-full) #stjr .st-glow{justify-content:center}
-/* THE TWO ICONS SIT AT THE STAGE'S OWN CORNERS, never the narrower
+/* THE TWO ICONS SIT AT THE STAGE'S OWN CORNER, never the narrower
    column's. .st-hd stays a flex row in the markup (nothing moved there),
-   only its two children leave that row's flow; the row itself is left
-   with no height anything needs, since nothing of it still displays. */
-body.tab-story:not(.st-full) #stmic{position:absolute;top:20px;left:20px;z-index:2}
-body.tab-story:not(.st-full) #stdash{position:absolute;top:20px;right:20px;z-index:2}
-/* THE KEYBOARD NEEDS THE SAME ESCAPE, 14 November, found by CI and not by
-   the testing this round actually ran. #sttype moved into .st-hdbtns
-   beside #stmic (see the long comment at #sttype in ui/storyui.js), which
-   works in the Full Dashboard, where #stmic is still a plain flex child
-   of that row. In THIS view #stmic and #stdash leave the row entirely
-   (the two rules above, 10 November: "these are the only icons on the
-   screen"), so .st-hdbtns collapses to whatever is left in it, #sttype
-   alone, at #stmic's own corner -- and #stmic, still painted on top as a
-   positioned element, covers it. tests/collide.js caught the real
-   overlap (#sttype's own centre landing on #stmic) that every manual
-   check this round ran against the Full Dashboard only missed. #sttype
-   gets the same absolute escape, parked beside #stmic with the row's own
-   8px gap (20+44+8), not under it. */
-body.tab-story:not(.st-full) #stmic~#sttype{position:absolute;top:20px;left:72px;z-index:2}
+   only its children leave that row's flow; the row itself is left with
+   no height anything needs, since nothing of it still displays.
+   OVERRIDDEN, 1 December: both icons on the left now, not one on each
+   corner -- his words, "the mini dashboard icon to the right of source,
+   we're going to move that to the left," and #stmic is gone with the
+   talk control itself (see .st-glow above and stWire in ui/storyui.js).
+   #sttype takes the corner #stmic used to hold; #stdash, moved into
+   .st-hdbtns beside it in the markup, takes the spot beside it, the same
+   8px gap the two used to keep (20+44+8). stHeroPlace (ui/storyui.js)
+   still arcs both around the circle at runtime; these are the resting
+   positions under it. */
+body.tab-story:not(.st-full) #sttype{position:absolute;top:20px;left:20px;z-index:2}
+body.tab-story:not(.st-full) #stdash{position:absolute;top:20px;left:72px;z-index:2}
 /* THE HELLO CONTROL, 21 November, his words: "a button on top of the
    center of the interface... very benign. When you click on it, it
    activates it." Sits inside .st-glow (already position:relative, above),
@@ -6312,9 +6306,9 @@ body.tab-story.st-full #stsrc:empty{display:none}
    so the wide pill padding built for icon-plus-word goes with it, and the
    flat panel-2 fill (a grey in every lighting but Snow) goes too: at rest
    this is a bare icon, the glow ring below the only thing marking it as a
-   control. Listening still fills solid alarm red and Dashboard-open solid
-   accent, both real state and neither one grey; see .st-mic.on and
-   .st-dash.on below, unchanged. */
+   control. Dashboard-open fills solid accent, see .st-dash.on below,
+   unchanged. Listening used to fill .st-mic solid alarm red; that moved
+   to .st-glow.on below, 1 December, with the talk control itself. */
 /* THE KEYBOARD JOINS THIS SAME RING, 14 November. His words: "the entire
    interface and UI UX feels like it's integrated into one design." It had
    its own bare, ringless treatment before (the now-deleted .st-type rule
@@ -6322,16 +6316,16 @@ body.tab-story.st-full #stsrc:empty{display:none}
    Dashboard; moved into their own row (.st-hdbtns, see ui/storyui.js), it
    reads as a third member of the same control rather than a second
    language, which is the "one design" he is naming, not a separate ask. */
-.st-mic,.st-dash,.st-type{min-height:var(--tap);min-width:var(--tap);display:inline-flex;align-items:center;
+.st-dash,.st-type{min-height:var(--tap);min-width:var(--tap);display:inline-flex;align-items:center;
  justify-content:center;gap:6px;background:none;border:0;color:var(--ink);font-weight:600;
  border-radius:50%;padding:0 10px;font-family:var(--sans);font-size:13.5px;cursor:pointer;
  box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 30%,transparent);
  transition:background var(--t-element) var(--ease-out),border-color var(--t-element) var(--ease-out),
   color var(--t-element) var(--ease-out),box-shadow var(--t-element) var(--ease-out),
   transform var(--t-micro) var(--ease-out)}
-.st-mic svg,.st-dash svg,.st-type svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;
+.st-dash svg,.st-type svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;
  stroke-linejoin:round;flex:0 0 auto}
-.st-mic:hover,.st-dash:hover,.st-type:hover{color:var(--ink);transform:translateY(-1px);
+.st-dash:hover,.st-type:hover{color:var(--ink);transform:translateY(-1px);
  box-shadow:0 0 0 1.5px var(--accent),0 4px 14px color-mix(in srgb,var(--accent) 30%,transparent)}
 /* Dashboard filled when it is open, the same accent-on-accent pairing the
    Commit button already carries, so "on" reads as on and not just outlined.
@@ -6343,26 +6337,35 @@ body.tab-story.st-full #stsrc:empty{display:none}
    for the ruling. tier1 is the house's own small-label class; this only
    tightens the gap to the glow it sits beside. */
 .st-talklbl{margin:0 0 6px 2px}
-.st-dot{width:8px;height:8px;border-radius:50%;flex:0 0 auto;position:relative;
+/* TALK MOVES ONTO THE CIRCLE ITSELF, 1 December. His words: "to talk and to
+   stop talking to source, you click the image of source. So clicking on
+   source will activate it." .st-mic is gone; .st-glow (the wrapper that
+   already holds #stuni and outlives every repaint under it, see
+   ui/storyui.js) is a real button now, and carries what .st-mic used to:
+   a visible focus ring for the keyboard, and the dot that showed green
+   while recording, red while typing, now anchored to the glow's own corner
+   instead of sitting inline beside a word. A ring, not a solid fill: this
+   wrapper also holds the face itself, so painting it solid alarm red the
+   way the small pill used to would have fought the reading drawn inside
+   it, not sat beside it. */
+.st-glow{cursor:pointer}
+.st-glow:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:var(--r-s)}
+.st-glow.on{box-shadow:0 0 0 1.5px var(--alarm),0 2px 16px color-mix(in srgb,var(--alarm) 32%,transparent)}
+.st-dot{width:8px;height:8px;border-radius:50%;flex:0 0 auto;position:absolute;top:10px;right:10px;z-index:2;
  background:var(--alarm);transition:background var(--t-element) var(--ease-out)}
-.st-mic.on{background:var(--alarm);border-color:var(--alarm);color:#fff;font-weight:500;
- box-shadow:0 0 0 1.5px var(--alarm),0 2px 12px color-mix(in srgb,var(--alarm) 38%,transparent)}
-.st-mic.on .st-dot{background:#fff;animation:micPulse 1.15s ease-in-out infinite}
+.st-glow.on .st-dot{background:#fff;animation:micPulse 1.15s ease-in-out infinite}
 /* the ring is the dot's own ::after, not a third element, so it travels
    with it and needs nothing wired */
-.st-mic.on .st-dot::after{content:"";position:absolute;inset:-5px;border-radius:50%;
+.st-glow.on .st-dot::after{content:"";position:absolute;inset:-5px;border-radius:50%;
  border:1.5px solid #fff;opacity:0;pointer-events:none;
  animation:micRing 1.15s ease-out infinite}
 @keyframes micPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.78)}}
 @keyframes micRing{0%{opacity:.55;transform:scale(.35)}100%{opacity:0;transform:scale(2)}}
-/* mm:ss, ROUND LV. The same numeric family the chart's own figures use, so
-   it reads as a measurement and not as more label. */
-.st-mictime{font-family:var(--num);font-variant-numeric:tabular-nums;font-size:13px;opacity:.92}
-body.quiet .st-mic.on .st-dot,body.rm .st-mic.on .st-dot{animation:none;opacity:1}
-body.quiet .st-mic.on .st-dot::after,body.rm .st-mic.on .st-dot::after{animation:none;opacity:0}
+body.quiet .st-glow.on .st-dot,body.rm .st-glow.on .st-dot{animation:none;opacity:1}
+body.quiet .st-glow.on .st-dot::after,body.rm .st-glow.on .st-dot::after{animation:none;opacity:0}
 @media (prefers-reduced-motion:reduce){
- .st-mic.on .st-dot{animation:none;opacity:1}
- .st-mic.on .st-dot::after{animation:none;opacity:0}}
+ .st-glow.on .st-dot{animation:none;opacity:1}
+ .st-glow.on .st-dot::after{animation:none;opacity:0}}
 /* ============================================================
    THE EDITOR IS TWO LAYERS IN REGISTER.
 
@@ -9422,7 +9425,6 @@ body.tab-ritual:not(.lshut) #rit .rv-addx{display:none}
     to 432. Everything in the chain is allowed to shrink, and the mic keeps its
     tap height while its label wraps. */
  .st-colw,.st-hd>*{min-width:0}
- .st-mic{flex-wrap:wrap;height:auto;padding-top:6px;padding-bottom:6px}
  /* and the lighting switch is a segmented row of six that cannot fit on one */
  #setthemes{flex-wrap:wrap}
  .tl,.howto{position:static;transform:none;text-align:left;max-width:none;
@@ -53980,7 +53982,7 @@ addEventListener('click',function(e){
   /* voice is the one door now, round of 29 October; #sttext is still the
      crisis path's own box and still gets the focus when that is what is
      on screen (STV.crisis&&!STV.chat) */
-  var ta=document.getElementById('sttext')||document.getElementById('stmic'); if(ta)ta.focus(); return;}
+  var ta=document.getElementById('sttext')||document.querySelector('.st-glow'); if(ta)ta.focus(); return;}
  if(k==='nine'){runRecogniseDrill();return;}
  if(k==='ages'){runAgeDrill();return;}
  if(k==='avatar'){runAvatarDrill();return;}});
@@ -72184,32 +72186,15 @@ function stRender(){
       and the live dot already say listening to a sighted eye; the hover
       explanation of how to stop is only worth having before a person has
       started, so it is only a carrier then. */
-   +(show?'':'<button class="st-mic'+(ST_LISTEN?' on':'')+'" id="stmic" type="button" aria-label="'
-   +(ST_LISTEN?'Listening':'Talk')+'"'
-   +(ST_LISTEN?'':' title="Talk by speaking instead of typing. What you say goes to your browser\'s speech service; typing does not leave this device."')+'>'
-   +'<span class="st-dot"></span>'
-   /* AN ACTUAL TALK BUBBLE, 10 November, his words: "the talk icon is an
-      actual talk bubble icon." The capsule-and-stand microphone glyph
-      that stood here read as a recording control, not as talk, and he
-      had already asked for a bubble once before (9 November, "I want a
-      talk icon on the left"), answered with the mic glyph below it
-      instead: this is the actual shape, not a second pass at the same
-      one. Ring, not fill, the house's own icon rule: a stroked bubble
-      with its tail, no capsule. */
-   +'<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">'
-   +'<path d="M6 4h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-7.6l-3.4 2.8a.6.6 0 0 1-1-.46V15H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" stroke-linejoin="round"/></svg>'
-   /* THE WORD AND THE CLOCK ARE BOTH GONE, 9 November, his words on this
-      exact screen: "I want a talk icon on the left. No words... we don't
-      need a timer for how long it's for, get rid of that." The label the
-      button carried ("Talk"/"Listening", 29 October through 9 November,
-      more than once renamed) and the mm:ss clock (round LV, "I want the
-      time showing how long my recording is") both move to aria-label and
-      title above; a screen reader still hears exactly what it did, a
-      sighted eye reads only the icon and the dot. stmicElapsed/stMicFmt
-      stay defined and reachable (stMicTick still ticks #stmictime if that
-      id is ever reintroduced elsewhere), only this button's own two lines
-      are cut. */
-   +'</button>')
+   /* OVERRIDDEN, 1 December: his words, "the talk icon, we want to remove
+      entirely... clicking on source will activate it." #stmic (the talk
+      bubble, built 10 November) is gone. Starting and stopping listening
+      is the Source face's own job now, wired on #stfacebtn (see the
+      st-glow markup and stWire below); the live dot that lived here
+      (green while recording, red while typing) moved with it, as .on on
+      the same wrapper. stmicElapsed/stMicFmt/stMicTick stay defined and
+      reachable, unused, same discipline as every other retired control
+      in this file. */
    /* THE DOT IS GONE, round of 29 October, his words: "the chat icon still
       looks really boring, get rid of the blue dot next to it." .src-live
       was the live breathing dot beside Chat, tied to Source AI's own
@@ -72248,52 +72233,28 @@ function stRender(){
     +'<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">'
     +'<rect x="2" y="5.5" width="20" height="13" rx="2.6"/><path d="M6 10h1M9.5 10h1M13 10h1M16.5 10h1M7 14h10"/></svg>'
     +'</button>')
-   +'</div>'
-   /* THE DASHBOARD DOOR STANDS ON ITS OWN NOW, round of 29 October, found by
-      his own screenshot of the real site: Dashboard sat right beside Talk on
-      the left, both inside .st-hdbtns, which left .st-hd with one child and
-      nothing for its own justify-content:space-between to push apart. The
-      comment above always said Dashboard keeps the right; the markup did
-      not. A sibling of .st-hdbtns, not a child of it, is what that rule
-      needs to do anything. */
-   /* THE DASHBOARD DOOR, ON THE RIGHT, round of 29 October. His own 20
-      September ruling already named what that word means in this product:
-      "THE AVATAR IS THE DASHBOARD" (TASKS.md 0o), the avatar reading across
-      every tool at once. The Avatar already exists and already renders
-      (TAB.INTAKE, nm:'Avatar', renderAvatar() in ui/avatarui.js). Pressing
-      it no longer opens that tab: it toggles Imprints and Release open or
-      shut beside the conversation, simple on landing, his words "when I
-      land on this page it starts off in simple mode" and "if I press it
-      dashboard icon is lit up." Bound below, as #stdash's onclick near the
-      foot of this function. */
-   /* "MINIMIZE" ONCE IT IS OPEN, 9 November, his words: "change the word
-      dashboard when it's full to minimize." The control and its wiring
-      are unchanged, STV.dash still decides what it does; only the word a
-      person reads flips with the state it is already in, the same way
-      this button's own .on class already does. */
-   /* THE DASHBOARD DOOR WAS NOT DRAWN FROM 27 November TO 30 November.
-      Discover split into the Journal and the Imprints page, and the Release
-      column and the widget row this door showed went to the Imprints page,
-      so the door was cut on the reading that Simple and Full had no
-      difference left to toggle between. They did: Simple is Source AI
-      alone, centred, and Full is Source AI beside the imprints card with the
-      left rail. OVERRIDDEN 30 November, his words: "After the intro
-      animation, it should land on the mini dashboard. If I press the
-      dashboard button, it takes me to my normal journal and imprints. So
-      bring that mini dashboard button back." The door is restored as it
-      stood at bead7294, ring icon, word in aria-label and title only; the
-      title no longer names Release, which is on the Imprints page now. */
+   /* THE DASHBOARD DOOR MOVES INTO THE LEFT CLUSTER, 1 December. His words:
+      "the mini dashboard icon to the right of source, we're going to move
+      that to the left." It was a sibling of .st-hdbtns, pushed right by
+      .st-hd's own space-between (29 October, kept .st-hd's layout honest
+      once Talk and Dashboard both lived on the left for a spell); now it
+      is the third button inside .st-hdbtns, after the keyboard, so .st-hd
+      goes back to holding one child. Its own history: his 20 September
+      "THE AVATAR IS THE DASHBOARD" ruling, the 9 November "minimize" word
+      swap, and the 30 November restoration after Discover's split ("after
+      the intro animation, it should land on the mini dashboard... bring
+      that mini dashboard button back") all still hold; only its seat in
+      the row moved. Bound below, as #stdash's onclick near the foot of
+      this function, unchanged. */
    +(show?'':'<button class="st-dash'+(STV.dash?' on':'')+'" id="stdash" type="button" aria-label="'
     +(STV.dash?'Minimize':'Dashboard')+'" title="'
     +(STV.dash?'Minimize, back to the conversation alone':'Show your imprints beside the conversation')+'">'
    +'<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">'
    +'<rect x="3.5" y="3.5" width="7" height="7" rx="1.4"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.4"/>'
    +'<rect x="3.5" y="13.5" width="7" height="7" rx="1.4"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.4"/></svg>'
-   /* ICON ONLY, 9 November, his words: "I don't want the word dashboard,
-      I just want the icon." Same pattern as Talk beside it: the word moves
-      to aria-label and title, nothing a screen reader hears changes. */
    +'</button>')
    +'</div>'
+  +'</div>'
   /* SOURCE AI AND THE JOURNAL'S MENU CHANGED PLACES, round LO, his words: "I
      want you to swap the main journal menu with the source AI question." The
      column read Source AI, then the journal's own top line with Record on it,
@@ -72373,7 +72334,7 @@ function stRender(){
      example") on every page, and an example still refuses every write
      through showRefuse, which says why in status() at the press. */
   +(show?'<div class="st-glow"><div class="st-uni" id="stuni" aria-hidden="true"></div>'
-    +stHelloHtml()+'</div>'
+    +'<span class="st-dot" aria-hidden="true"></span>'+stHelloHtml()+'</div>'
    /* THE TEXT SCREEN HOLDS SOURCE AI'S LINE, 17 November, his words, on the
       reply printed loose under the face: "The text that pops up on the
       screen doesn't belong on the screen. It belongs on the text screen."
@@ -72406,6 +72367,7 @@ function stRender(){
      that would be destroyed and rebuilt on every key. uniMount is called
      once, after this whole panel lands, at the foot of stRender. */
   +'<div class="st-uni" id="stuni" aria-hidden="true"></div>'
+  +'<span class="st-dot" aria-hidden="true"></span>'
   +stHelloHtml()
   +'<div class="st-pe" id="stsrc" aria-label="Question"></div>'
   /* WHAT YOU ARE SAYING, WHILE YOU ARE SAYING IT, round of 29 October. His
@@ -72762,6 +72724,19 @@ function stRender(){
     lane sprang in from above the chart on each arrival at the tab. */
  stSize();
  ST_ACTIVE=typeof srcHyperSeats==='function'?srcHyperSeats(compute()):null;
+ /* THE SORT ROW IS GONE, AND THE SWITCH IS AUTOMATIC, 1 December. His
+    words: "for the imprint section, I want it to start on the story...
+    show the story elements it's capturing. I also want to be able to
+    sort by weight, and we're getting rid of point and the other one...
+    the imprint panel here, it may not actually be necessary." The team's
+    pick, his to correct on the live build: not a one-button row (Point
+    and When heard go, Weight alone has nothing to choose between), no
+    row at all. Imprints shows the story itself, the order it was told,
+    for as long as it is being told (ST_LISTEN or STV.typed); the moment
+    neither is true, it reads by Weight, with nothing to press to get
+    there. stSortPaint below still exists, now silent, so nothing that
+    calls it has to change. */
+ STV.sort=(ST_LISTEN||STV.typed)?'heard':'weight';
  stRead(); stSortPaint();
  /* the live dot's own lock call is gone with the dot, round of 29 October */
  srcLock(h.querySelector('.st-glow'));
@@ -72794,33 +72769,43 @@ function stRender(){
  if(ap)ap.onclick=stCommit;
  var hello=document.getElementById('sthello');
  if(hello)hello.onclick=stHello;
- var mic=document.getElementById('stmic');
- /* ONE ICON CARRIES BOTH DOORS, 10 November. His words, naming the hero
-    view's only two icons, the talk bubble and Dashboard: "I do want the
-    ability to type in case I want to. But that is minimized when I
-    start," with no third icon for it (his own answer, asked straight,
-    to "how should someone open the type box if the keyboard icon is not
-    one of the two icons" -- "fold into the talk bubble"). A tap still
-    talks (stMic, unchanged). A press held past stHoldMs opens the same
-    box stType already owns, never both: held._open marks that this
-    press already decided, so the click a held pointerup still fires in
-    every browser does not also call stMic and start listening on top of
-    the box that press just opened. */
- if(mic){
-  mic.onclick=function(e){ if(held._open){ held._open=false; e.preventDefault(); return; } stMic(); };
-  /* RAISED FROM 480, 12 November: his own words, "when I hit talk... a
-     text field opens up". 480ms is close enough to an ordinary press
-     (a slow click, a touchscreen tap) that the box opened on presses
-     meant as a tap. The fold-into-the-bubble ruling itself (10 November,
-     quoted above) stands; only the timing moved. */
-  var held={t:null,_open:false}, stHoldMs=700;
-  var holdGo=function(){ held.t=setTimeout(function(){ held.t=null; held._open=true; stType(); },stHoldMs); };
-  var holdStop=function(){ if(held.t){ clearTimeout(held.t); held.t=null; } };
-  mic.addEventListener('pointerdown',holdGo);
-  mic.addEventListener('pointerup',holdStop);
-  mic.addEventListener('pointerleave',holdStop);
-  mic.addEventListener('pointercancel',holdStop);}
+ /* CLICKING SOURCE IS THE TALK CONTROL NOW, 1 December. His words: "to
+    talk and to stop talking to source, you click the image of source. So
+    clicking on source will activate it." #stmic is gone (see the note
+    where its markup stood); .st-glow, the wrapper that already holds
+    #stuni and outlives every repaint of what is inside it, carries the
+    press instead. It is a real button now (role, tabindex, a key handler
+    for Enter and Space, same as any other control here), not a second,
+    invented icon: one tap starts or stops the same stMic() the bubble
+    used to call. The hold-to-type fold-in that used to live on the
+    bubble has no second home: #sttype, right beside where the bubble
+    stood, already opens typing on a plain press, so nothing is lost by
+    leaving the fold-in retired with the bubble. The dot that showed
+    green while recording, red while typing, moves here too, as .on. */
+ /* NO TITLE HERE, SAME REASON #stmic NEVER CARRIED ONE WHILE LISTENING,
+    28 November: ui/tip.js's own read() falls back to an element's native
+    title when it has no data-tip, so a title here would make the circle
+    a hover carrier for TIP, over #srcface's own key text and the
+    canvas's own no-title, no-data-tip contract (tests/talksilence.js).
+    aria-label alone carries the word to a screen reader; a sighted eye
+    reads the dot. */
+ var glow=document.querySelector('.st-glow');
+ if(glow){
+  glow.setAttribute('role','button'); glow.setAttribute('tabindex','0');
+  glow.classList.toggle('on',ST_LISTEN);
+  glow.setAttribute('aria-label',ST_LISTEN?'Listening. Press to stop talking to Source AI.':'Press to talk to Source AI.');
+  glow.onclick=stMic;
+  glow.onkeydown=function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); stMic(); } };}
  var ty=document.getElementById('sttype');
+ /* #sttype STAYS A PLAIN TOGGLE, 1 December. Pressing Chat from inside the
+    open box used to be #stmic's own job (now gone); #sttype keeps doing
+    exactly what it always did, open or close, focus staying on it either
+    way, same as the step this file's own tests/typein.js documents
+    ("pressed again, the box shuts... the focus stays on the control").
+    Closing it brings the circle back (STV.typed false again, see the
+    render ternary above), and a press there starts listening same as
+    ever; resuming the conversation from inside the box is two presses
+    now instead of one, not zero. */
  if(ty)ty.onclick=stType;
  /* DASHBOARD TOGGLES, ON THIS SCREEN, round of 29 October. His words: "when
     I land on this page it starts off in simple mode... if I press it
@@ -73063,12 +73048,16 @@ function stHeroPlace(){
   ST_HERO_RO.disconnect(); ST_HERO_RO.observe(stage); if(cv)ST_HERO_RO.observe(cv);
   [].forEach.call(jr.querySelectorAll('#stjr > *, .st-glow > *'),function(n){ ST_HERO_RO.observe(n); }); }
  var vis=function(e){ return !!(e&&e.getClientRects().length&&getComputedStyle(e).display!=='none'); };
- var mic=document.getElementById('stmic'), ty=document.getElementById('sttype'),
-  dash=document.getElementById('stdash'), ap=document.getElementById('stapply');
- var left=[mic,ty].filter(vis), right=[dash].filter(vis), low=[ap].filter(vis);
+ /* MIC IS GONE, DASH JOINS THE LEFT GROUP, 1 December, same move as the
+    markup: both live controls left of the circle now (#sttype, #stdash),
+    none on the right. Talking is the circle's own press (.st-glow,
+    stWire), which this function does not place, since it is not a
+    separate control drifting around the stage. */
+ var ty=document.getElementById('sttype'), dash=document.getElementById('stdash'), ap=document.getElementById('stapply');
+ var left=[ty,dash].filter(vis), right=[].filter(vis), low=[ap].filter(vis);
  /* every inline place this function wrote comes off first, so a control
     whose circle has gone falls back to its corner rule */
- [mic,ty,dash,ap].forEach(function(e){ if(e){ e.style.left=e.style.top=e.style.right=e.style.bottom=''; } });
+ [ty,dash,ap].forEach(function(e){ if(e){ e.style.left=e.style.top=e.style.right=e.style.bottom=''; } });
  if(!cv||cv.hidden||!jr.contains(cv))return;
  var c=cv.getBoundingClientRect(); if(!(c.width>0&&c.height>0))return;
  var cx=c.left+c.width/2, cy=c.top+c.height/2, R=Math.max(12,Math.min(c.width,c.height)/2-2)+ST_HERO_GAP;
@@ -75801,13 +75790,14 @@ function stView(v){
  /* moved to .st-chd, round of 29 October: see the ruling at stRender */
  document.querySelectorAll('[data-view]').forEach(function(b){
   b.setAttribute('aria-pressed',b.getAttribute('data-view')===v);});}
+/* NO BUTTONS LEFT TO PRESS, 1 December: STV.sort is set for this render
+   before this runs (see the note above its call), never by a click here
+   any more. #stsort stays in the markup, empty, rather than torn out,
+   same discipline as ST_SORTS and the seat/rung/charge branches below it:
+   reachable by nothing, left alone rather than cut blind. */
 function stSortPaint(){
  var el=document.getElementById('stsort'); if(!el)return;
- el.innerHTML='<span class="st-eb">Sort</span>'+ST_SORTS.map(function(s){
-  return '<button type="button" class="st-rb'+(STV.sort===s[0]?' on':'')+'" data-sort="'+s[0]+'" '
-   +'aria-pressed="'+(STV.sort===s[0])+'">'+s[1]+'</button>';}).join('');
- el.querySelectorAll('[data-sort]').forEach(function(b){b.onclick=function(){
-  STV.sort=b.getAttribute('data-sort'); stSortPaint(); stRelayout(); stListPaint(); stFocus('read');};});}
+ el.innerHTML='';}
 
 /* ============================================================
    THE INSTRUMENT. Trace and Route, one canvas.
@@ -111540,14 +111530,12 @@ var GUIDE={
    say:'Words handed down to you: parental, and ancestral. Each tile opens every word it found.'},
   {q:'#stch', ic:'chart', nm:'Imprints, as read',
    say:'Your imprints drawn as a chart. Press it to read them in full.'},
-  {q:'#stmic', ic:'talk', nm:'Talk',
-   say:'Speak your story instead of typing it.'},
+  {q:'.st-glow', ic:'talk', nm:'Talk',
+   say:'Press the circle to speak your story instead of typing it. Press it again to stop.'},
   {q:'#sttype', ic:'words', nm:'Your words',
    say:'See what you have said and what is being read from it, or type.'},
   {q:'#stuni', ic:'circle', nm:'Reading circle',
    say:'Seven rings, root at the centre and crown outside. Each dot is a body address, brighter where it holds more charge.'},
-  {q:'#stsort', ic:'sort', nm:'Sort',
-   say:'Order the list by body point, by when it was heard, or by weight.'},
   {q:'#stapply', ic:'bank', nm:'Bank',
    say:'Put what this story found into your imprints.'}]},
  /* THE IMPRINTS PAGE, 27 November: the bank, the vault and the release that
@@ -120194,5 +120182,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="009179176"></div>
+<div id="eof" hidden data-len="009178013"></div>
 </body></html>

@@ -1813,7 +1813,7 @@ addEventListener('click',function(e){
   /* voice is the one door now, round of 29 October; #sttext is still the
      crisis path's own box and still gets the focus when that is what is
      on screen (STV.crisis&&!STV.chat) */
-  var ta=document.getElementById('sttext')||document.getElementById('stmic'); if(ta)ta.focus(); return;}
+  var ta=document.getElementById('sttext')||document.querySelector('.st-glow'); if(ta)ta.focus(); return;}
  if(k==='nine'){runRecogniseDrill();return;}
  if(k==='ages'){runAgeDrill();return;}
  if(k==='avatar'){runAvatarDrill();return;}});

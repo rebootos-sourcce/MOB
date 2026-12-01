@@ -259,7 +259,7 @@ const fast = p => p.evaluate(() => { SRC_TAIL_MS = 90; });
     await p.evaluate(() => stMic());            /* and on again */
     await p.waitForFunction(() => __mic.live(), null, { timeout: 8000 }).catch(() => {});
     await p.waitForTimeout(800);                /* the old recording's end lands in here */
-    const a = await p.evaluate(() => ({ listen: ST_LISTEN, want: ST_WANT_LISTEN, live: __mic.live(), on: /\bon\b/.test((document.getElementById('stmic') || {}).className || ''), made: __mic.FakeSR.made.length }));
+    const a = await p.evaluate(() => ({ listen: ST_LISTEN, want: ST_WANT_LISTEN, live: __mic.live(), on: /\bon\b/.test((document.querySelector('.st-glow') || {}).className || ''), made: __mic.FakeSR.made.length }));
     ok(a.made >= 2 && a.listen && a.want && a.live, 'the new recording is live and the page still knows it: ' + JSON.stringify(a));
     ok(a.on, 'and the button still says it is on');
     await say(p, 'my boss called me in again', 330);
