@@ -6049,6 +6049,16 @@ body.tab-story.st-full #stsrc:empty{display:none}
 /* the release's name is the .st-mk lockup above; this class keeps only the
    phone rule that folds it away until the column is in use */
 .st-rlhd{flex:0 0 auto}
+.qr-panel{display:flex;flex-direction:column;gap:8px;padding:0 0 14px;margin:0 0 12px;border-bottom:1px solid var(--edge)}
+.qr-prompt{color:var(--ink);font-weight:600;font-size:.95rem}
+.qr-panel textarea,.qr-patterns select{width:100%;min-width:0;background:var(--panel);color:var(--ink);border:1px solid var(--edge-2);border-radius:var(--r-xs);font:inherit;padding:8px}
+.qr-panel textarea{resize:none;min-height:56px}
+.qr-controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.2fr);gap:6px;align-items:end}
+.qr-controls .btn,.qr-patterns select{min-height:44px;width:100%}
+.qr-patterns{display:flex;flex-direction:column;gap:3px;min-width:0;font-size:.78rem;color:var(--mid)}
+.qr-note{margin:0;font-size:.78rem;line-height:1.4;color:var(--mid)}
+.qr-panel .st-go{margin-top:0}
+
 /* THE SUMMARY PANEL, 12 November. His words: dark black, a touch darker than
    the app's own panel gray, reading as part of the design but as its own
    unique display area -- Source AI's output. var(--sunk) is the token this
