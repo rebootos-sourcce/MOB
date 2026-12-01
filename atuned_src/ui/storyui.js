@@ -3410,7 +3410,11 @@ function srcChatCur(turn,heard,q,ask){
     push picked. */
  var said=srcSaidBefore(), keys=srcChatKeysBefore(), lines;
  var quiet=turn.move==='vent'||turn.move==='pass';
- if(turn.act&&quiet){r.key='act|'+turn.act; lines=SRC_QUIET_ACT[turn.act]||SRC_QUIET_HEARD;}
+ if(turn.act==='ask'){
+  var current=SRC_CHAT.filter(function(row){return row.w==='me';}).pop();
+  r.key='act|ask'; lines=srcPeerDirectAsk(current&&current.t,quiet)||(quiet?SRC_QUIET_ACT.ask:SRC_ACT_SAY.ask);
+ }
+ else if(turn.act&&quiet){r.key='act|'+turn.act; lines=SRC_QUIET_ACT[turn.act]||SRC_QUIET_HEARD;}
  else if(turn.act==='clarify'){r.key='act|clarify'; lines=srcClarifyLines(turn,keys);}
  else if(turn.act){r.key='act|'+turn.act; lines=SRC_ACT_SAY[turn.act];}
  /* an ask's key carries the family question since round SK: the lead's
@@ -3643,9 +3647,9 @@ var SRC_LISTENING='I\u2019m listening.';
 var SRC_ACT_SAY={
  check:['Yes, I hear you.', 'I can hear you.', 'Yes, I got that.'],
  greet:['Hello.', 'Hi there.', 'Good to hear from you.'],
- ask:['I am Source AI. You say what happened, and I find where it sits in your body. I ask one question at a time.',
-  'I work only from what you say. Say one thing that happened today.',
-  'Say what happened, in your own words. I follow where it goes.'],
+ ask:['I’m Source AI. I work from what you share.',
+  'I look for connections in what you write or say.',
+  'I reflect what I notice. You can tell me if it fits.'],
  brief:['Okay.', 'Got it.', 'Understood.'],
  shift:['Okay. We set that down. What do you want to talk about instead?', 'Okay, new subject. Go ahead.', 'Okay. What is next?'],
  /* 18 November, with the three acts and the no in engine/evidence.js and
@@ -3692,6 +3696,19 @@ function srcPeerContrast(text,prior){
  var p=new RegExp('^i '+intend+'$').exec(before);
  if(m&&p)return 'You '+p[1]+' to '+p[2]+', but you '+m[1]+'.';
  return '';
+}
+/* Answer the direct question using its recognized cue, without new evidence or history. */
+function srcPeerDirectAsk(text,quiet){
+ var act=srcAct(text); if(!act||act.act!=='ask')return null;
+ var cue=act.cue;
+ if(/^(are you a person|are you human|is this a person)$/.test(cue))
+  return ['No. I’m software, not a person.','I’m Source AI, not a human.'];
+ if(/^(are you (a robot|a bot|ai|an ai)|is this ai|are you real)$/.test(cue))
+  return ['I’m Source AI, a program that responds to your words.','I’m software, not a person.'];
+ if(/^(what (do|should) i (say|talk about|do)|what am i supposed to do)$/.test(cue))
+  return quiet?['There’s no required topic.','You choose what to share.']:
+   ['There’s no required topic. You can start with what happened.','You choose what to share.'];
+ return ['I’m Source AI. I work from what you share.','I look for connections in what you write or say.','I reflect what I notice. You can tell me if it fits.'];
 }
 function srcHeardLines(noAsk){
  if(noAsk)return {lines:SRC_QUIET_HEARD.slice(), sp:''};

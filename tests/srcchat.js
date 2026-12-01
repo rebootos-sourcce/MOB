@@ -729,6 +729,29 @@ require('./net.js').guardBrowser(browser);
     await p.cx.close();
   }
 
+  console.log('\n=== direct questions about Source receive an appropriate answer ===');
+  {
+    const p=await open(browser,1600,1000);
+    const result=await p.evaluate(()=>{
+      const old=SRC_CHAT,from=SRC_FROM;
+      try{
+        SRC_FROM=0;
+        const cases=[["Are you human?","not a person"],["Are you AI?","program"],["What should I say?","no required topic"],["What do you do?","Source AI"],["Who are you?","Source AI"],["Are you a person?","not a person"]];
+        const checks=[];
+        for(const move of ['listen','vent','pass'])for(const [text,expected] of cases){
+          SRC_CHAT=[{w:'me',t:text}];
+          const act=srcActNow(),row=srcChatCur({move,act},{},'','');
+          const pool=srcPeerDirectAsk(text,move!=='listen')||[];
+          checks.push({move,text,line:row.q,ok:act==='ask'&&row.q.includes(expected)&&pool.includes(row.q)&&
+            pool.every(x=>srcVetSay(x,{text:'',ledger:evLedger('',[],{})},null).ok&&!x.includes('?'))});
+        }
+        return checks;
+      }finally{SRC_CHAT=old;SRC_FROM=from;}
+    });
+    ok(result.length===18&&result.every(x=>x.ok),'identity, capability and guidance are answered distinctly in all three listening modes: '+JSON.stringify(result.filter(x=>!x.ok)));
+    await p.cx.close();
+  }
+
   console.log('\n=== Source AI\'s own voice is never heard as his next turn ===');
   {
     const q = await open(browser, 1600, 1000);
