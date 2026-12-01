@@ -393,8 +393,19 @@ function relRerunSay(){
    fitting a run is allowed, and it is one per run. The engine's one rule goes
    before the first line is said: on a worked example the protocol does not
    play and the voice is not spoken for a run the end of it would refuse. */
+/* Quick Release planning is present before the authorized Text host.
+   Never turn an explicit quick plan into an ordinary run, including via
+   rerun, Skip, timer callbacks or the native record writer. Remove this
+   closed gate only when the reviewed script and server usage authority
+   are bound to this exact run. Normal release has quickLimit == null. */
+function relQuickBlocked(close){
+ if(RUN.quickLimit==null)return false;
+ if(close&&RUN.open)relClose();
+ if(typeof status==='function')status('Quick Release is not available yet. Start a regular Release instead.','fail');
+ return true;
+}
 function relBegin(){
- if(showRefuse('release'))return;
+ if(relQuickBlocked(false)||showRefuse('release'))return;
  /* the Insight well's funnel (ui/stksay.js): a card its voice opened, begun */
  if(typeof STK_SAY!=='undefined'&&STK_SAY.relId&&STK_SAY.relId===RUN.id){ STK_SAY.relId=''; stkSayNote('begin'); }
  if(typeof sfx==='function')sfx('begin',true);
@@ -788,6 +799,7 @@ function relBoundary(){
  if(pr&&pr.n===at.n&&pr.ch[2]==='limit'&&truth)relMark('cross');
  else relMark('turn',at.ch[0],truth);}
 function relStep(){
+ if(relQuickBlocked(true))return;
  clearTimeout(RUN.timer);
  var tok=++RUN.tok;
  if(!RUN.open||RUN.paused)return;
@@ -820,6 +832,7 @@ function relStep(){
   RUN.timer=setTimeout(next,est+9000);}
  else RUN.timer=setTimeout(next,est);}
 function relAdvance(){
+ if(relQuickBlocked(true))return;
  if(RUN.phase==='welcome'){
   RUN.line++;
   if(RUN.line>=relWelcome().length){RUN.phase='opening';RUN.line=0;}
@@ -1552,7 +1565,7 @@ function relHvHeard(text,conf){
  if(!x){relHvStop('Marked. Every pattern here is marked.'); return;}
  REL_HV.pat=x.id; REL_HV.say=''; relHvPaint();}
 function relCoolDown(){
- if(RUN.done)return;
+ if(relQuickBlocked(true)||RUN.done)return;
  /* Until the one durable write succeeds, treat every release mutation as
     tentative. If it fails, restore the in-memory profile too, otherwise a
     later unrelated save could persist the failed release without its history. */
