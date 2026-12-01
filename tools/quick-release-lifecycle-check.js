@@ -3,19 +3,26 @@
 'use strict';
 const fs=require('fs'),read=p=>fs.readFileSync(p,'utf8');
 const schema=read('atuned_src/engine/schema.js'),plan=read('atuned_src/engine/plan.js'),
- release=read('atuned_src/ui/release.js'),qr=read('atuned_src/ui/quickrelease.js');
+ release=read('atuned_src/ui/release.js'),qr=read('atuned_src/ui/quickrelease.js'),cards=read('atuned_src/engine/data/cards.js');
 const get=(t,n,e)=>{const s=t.indexOf('function '+n+'('),i=t.indexOf(e,s);if(s<0||i<0)throw Error(n);return t.slice(s,i+e.length);};
 const native=[schema.match(/const LINES_PER_CH=\d+;/)[0],plan.match(/const RUN_MAX=\d+;/)[0],
  release.match(/var CHAN=\[[^\n]+;/)[0],get(schema,'meterKey','));}'),
  get(schema,'meterNext','return -1;}'),get(schema,'meterPlanWhole','return out;}'),
  get(schema,'meterBudget','allow:a};}')].join('\n');
-const a=new Function(native+'\n'+qr+'\n'+[
+const scriptNative=[cards.slice(cards.indexOf('const C3_VERB='),cards.indexOf('/* ---- the escalation curve')),
+ release.match(/var REL_ENTRY=\[[^\n]+;/)[0],release.match(/var REL_KNOW=[^\n]+;/)[0],
+ release.match(/var REL_KNOW_PRE=[^\n]+;/)[0],release.match(/var REF_ENTRY=[^\n]+;/)[0],
+ release.match(/var REL_THAT=[^\n]+;/)[0],
+ get(release,'relKnow','t.slice(1));}'),get(release,'relRefTail',":'';}"),
+ get(release,'relStemPre','REL_THAT.length);}'),get(release,'relSplit','return null;}'),
+ get(release,'relRelTail',".trim();}"),get(release,'relShort','+t+\'.\':head;}')].join('\n');
+const a=new Function(native+'\n'+scriptNative+'\n'+qr+'\n'+[
  "var BY={1:{i:1,cf:'fixture',sq:1}}, profile={meter:{unique:[]}}, left=100;",
  "var run={id:'run',open:true,phase:'idle',quickLimit:25,rerun:false,pick:[BY[1]]};",
  "function planAllowance(){return {left:left};} function meterGiftAt(){return null;}",
- "function srcSafe(t){return t.includes('safety-fixture');}",
+ "function srcSafe(t){return t.includes('safety-fixture');} function relOpp(){return 'fixture opposite';}",
  "run.plan=meterPlanWhole(profile,[1],CHAN.map(c=>c[0]+c[2]),25,[1]);",
- "return {run,profile,owner:qrRequestOwner,prepare:qrPrepare,bind:qrBindResponse,setLeft:n=>left=n};"
+ "return {run,profile,owner:qrRequestOwner,prepare:qrPrepare,bind:qrBindResponse,setLeft:n=>left=n,head:qrNativeHeads,short:relShort,split:relSplit,at:key=>{let b=key.split(':');return {key,n:BY[+b[0]],ch:CHAN.find(c=>c[0]+c[2]===b[1]),line:+b[2]};}};"
 ].join('\n'))();
 let n=0;
 const ok=(m,c)=>{if(!c)throw Error(m);n++;console.log('PASS '+m);};
@@ -136,5 +143,31 @@ const owner=a.owner(()=>ctx,transport,fakeAbort);
  c=await startReview();check=reviewed.review(c);r=pendingReviews.at(-1);r.resolve(true);await check;
  a.setLeft(0);ok('post approval allowance drift blocks claim',!reviewed.claim(c));a.setLeft(100);
  ok('review fixtures do not change records',a.profile.meter.unique.length===0);
+
+ /* Native heads and passes use retrieved repository functions, not parallel stems. */
+ const nativeOwner=a.owner(()=>ctx,immediate,fakeAbort,async()=>true);
+ c=await nativeOwner.start('native','synthetic concern');
+ ok('unreviewed native script refused',!nativeOwner.claimNative(c).ok);
+ ok('native review fixture approves',(await nativeOwner.review(c)).ok);
+ let script=nativeOwner.claimNative(c);
+ ok('approved native script claimed once',script.ok&&!nativeOwner.claimNative(c).ok);
+ for(const key of c.snapshot.keys){
+  let at=a.at(key),h=script.head(at),tail=c.tails[key],sp=a.split(h.text);
+  ok('native head marked AI and exact key/channel/tail',h.ai&&h.src==='Quick Release'&&h.truth===(at.ch[2]==='truth')&&sp.pre+sp.tail===h.text&&sp.tail==='that I am '+tail+'.');
+  ok('native repetition preserves reviewed tail',a.short(at,1,h.text)===(h.truth?'I know that I am ':'that I am ')+tail+'.');
+ }
+ ok('native head rejects forged address metadata',script.head(Object.assign({},a.at(c.snapshot.keys[0]),{line:49}))===null);
+ a.run.phase='run';ok('active native phase retains exact head',!!script.head(a.at(c.snapshot.keys[0])));a.run.phase='idle';
+ ctx.scope='changed';ok('scope drift invalidates native script',script.head(a.at(c.snapshot.keys[0]))===null);ctx.scope='session-revision';
+ ok('restoring scope cannot resurrect script',script.head(a.at(c.snapshot.keys[0]))===null);
+ const build=async()=>{let x=await nativeOwner.start('native','synthetic concern');await nativeOwner.review(x);return {x,s:nativeOwner.claimNative(x)};};
+ let pair=await build();nativeOwner.cancel();ok('cancel clears claimed script',pair.s.head(a.at(pair.x.snapshot.keys[0]))===null);
+ pair=await build();await nativeOwner.start('replacement','synthetic concern');ok('supersession clears claimed script',pair.s.head(a.at(pair.x.snapshot.keys[0]))===null);
+ pair=await build();a.run.phase='done';ok('completed run clears claimed script',pair.s.head(a.at(pair.x.snapshot.keys[0]))===null);a.run.phase='idle';
+ pair=await build();let oldPlan=a.run.plan;a.run.plan=oldPlan.slice(1);ok('changed plan clears script',pair.s.head(a.at(pair.x.snapshot.keys[0]))===null);a.run.plan=oldPlan;
+ const longOwner=a.owner(()=>ctx,async req=>{let r=response(req);let row=r.lines.find(x=>x.key.includes('truth'));row.tail='one two three four five six seven eight nine';return r;},fakeAbort,async()=>true);
+ c=await longOwner.start('long','synthetic concern');ok('long truth can pass structural candidate gate',c.ok);await longOwner.review(c);
+ ok('native truth fallback cannot silently replace reviewed text',longOwner.claimNative(c).code==='native-script'&&!longOwner.claim(c));
+ ok('native adapter never mutates records',a.profile.meter.unique.length===0);
  console.log(n+' passed, 0 failed');
 })().catch(e=>{throw e;});
