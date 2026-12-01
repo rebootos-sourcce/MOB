@@ -29,7 +29,7 @@ jobs:
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test "$GITHUB_REF" = refs/heads/feature/quick-release-native-planning-20261130
-          accepted=6028a84669e4681824f74f128606c68b69a5c024
+          accepted=e145da5e9ae246d912d10d505166aa37fdbc05cb
           git cat-file -e "$accepted^{commit}"
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
@@ -82,8 +82,23 @@ jobs:
       - name: Quick Release delivery browser acceptance
         run: |
           set -euo pipefail
-          QR_SHOTS="$RUNNER_TEMP/qr-shots" node tools/quick-release-browser-check.js
-          QR_SHOTS="$RUNNER_TEMP/qr-shots" ATUNED_FILE=atuned-packed.html node tools/quick-release-browser-check.js
+          QR_SHOTS="$RUNNER_TEMP/qr-shots" node tools/quick-release-browser-check.js | tee "$RUNNER_TEMP/qr-source-browser.log"
+          QR_SHOTS="$RUNNER_TEMP/qr-shots" ATUNED_FILE=atuned-packed.html node tools/quick-release-browser-check.js | tee "$RUNNER_TEMP/qr-packed-browser.log"
+          grep -Fx '24 passed, 0 failed' "$RUNNER_TEMP/qr-source-browser.log"
+          grep -Fx '24 passed, 0 failed' "$RUNNER_TEMP/qr-packed-browser.log"
+          printf '## Quick Release candidate browser acceptance\n\nRun %s, trigger %s\n\n' "$GITHUB_RUN_ID" "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+          tail -n 1 "$RUNNER_TEMP/qr-source-browser.log" >> "$GITHUB_STEP_SUMMARY"
+          tail -n 1 "$RUNNER_TEMP/qr-packed-browser.log" >> "$GITHUB_STEP_SUMMARY"
+      - name: Retain synthetic browser evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: quick-release-browser-evidence
+          path: |
+            ${{ runner.temp }}/qr-source-browser.log
+            ${{ runner.temp }}/qr-packed-browser.log
+            ${{ runner.temp }}/qr-shots/*.png
+          retention-days: 7
+          if-no-files-found: error
       - name: Commit only generated delivery products and verify
         run: |
           set -euo pipefail
@@ -96,7 +111,7 @@ jobs:
           assert changes and changes <= allowed and not tracked, (changes-allowed,tracked)
           print('Verified generated paths:',sorted(changes))
           PY
-          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Quick Release: regenerate canonical candidate delivery products'
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Quick Release: regenerate canonical candidate delivery products' -m "Candidate run $GITHUB_RUN_ID; trigger $GITHUB_SHA; source browser $(tail -n 1 "$RUNNER_TEMP/qr-source-browser.log"); packed browser $(tail -n 1 "$RUNNER_TEMP/qr-packed-browser.log")"
           node tools/products.js --self-test
           node tools/products.js
           git show --stat --oneline HEAD
@@ -107,6 +122,6 @@ jobs:
           set -euo pipefail
           test "$GITHUB_REF" = refs/heads/feature/quick-release-native-planning-20261130
           git merge-base --is-ancestor "$GITHUB_SHA" HEAD
-          git merge-base --is-ancestor 6028a84669e4681824f74f128606c68b69a5c024 HEAD
+          git merge-base --is-ancestor e145da5e9ae246d912d10d505166aa37fdbc05cb HEAD
           test "$(git rev-parse HEAD^^)" = "$GITHUB_SHA"
           git -c credential.helper= -c 'credential.helper=!f() { echo username=x-access-token; echo password=$GH_TOKEN; }; f' push origin HEAD:refs/heads/feature/quick-release-native-planning-20261130
