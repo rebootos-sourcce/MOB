@@ -670,6 +670,8 @@ function srcIntent(turn){
     request not to give advice do not grant permission to change the entry. */
  var direct=raw.trim().replace(/[.!?]+$/,'').trim().replace(/[’]/g,"'");
  var quoted=/^["“']|["”']$/.test(direct);
+ /* Asking whether stopping is allowed is not a decision to Move on. */
+ if(/^can i stop talking$/.test(s.trim()))return null;
  if(!quoted){
   if(/^(?:please )?(?:can you )?just listen for now$/i.test(direct)||/^(?:please )?listen without questions for now$/i.test(direct))
    return {intent:'listen_pause',cue:s.trim()};

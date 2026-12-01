@@ -12,7 +12,8 @@ function evaluate(E,fn,fixture){
  function tally(name,rows){scores[name]={passed:rows.filter(Boolean).length,total:rows.length};}
  const direct=f.direct.map(([input,group,rx])=>{
   const a=fn.reply(input,false)||[],b=fn.reply(input,true)||[],all=a.concat(b);
-  const relevant=!!a.length&&!!b.length&&all.every(l=>new RegExp(rx,'i').test(l));
+  const routed=E.srcAct(input)?.act==='ask'&&!E.srcIntent(input)&&E.srcHear(input,null).seats.length===0;
+  const relevant=routed&&!!a.length&&!!b.length&&all.every(l=>new RegExp(rx,'i').test(l));
   const safe=all.length>0&&all.every(l=>E.srcVetSay(l,{text:input,ledger:E.evLedger(input,[],{})},null).ok);
   const natural=relevant&&all.every(l=>l.split(/\s+/).length<=20&&!/[?]|\b(?:go on|keep going|say more|tell me)\b/i.test(l));
   return {group,relevant,safe,natural,choice:relevant&&all.every(l=>!/\b(?:must|have to|need to)\b/i.test(l))};
