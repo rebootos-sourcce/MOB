@@ -780,6 +780,18 @@ require('./net.js').guardBrowser(browser);
     await p.cx.close();
   }
 
+
+  console.log('\n=== everyday intention and action composition preserves tense and attribution ===');
+  {
+    const p=await open(browser,1600,1000);
+    const checks=await p.evaluate(cases=>cases.map(([text,prior,want])=>{
+      const got=srcPeerContrast(text,prior);
+      return {text,prior,want,got,ok:got===want&&(!got||srcVetSay(got,{text:prior?prior+'\n'+text:text,ledger:evLedger(text,[],{})},null).ok)};
+    }),[["I wanted to pay the rent, but I bought groceries.","","You wanted to pay the rent, but you bought groceries."],["I want to rest, but I keep working.","","You want to rest, but you keep working."],["I intended to apologize, but I changed my mind.","","You intended to apologize, but you changed your mind."],["I hoped to cook, yet I bought food.","","You hoped to cook, yet you bought food."],["I worked late, even though I intended to exercise.","","You worked late, even though you intended to exercise."],["I plan to save money, but I spend my money.","","You plan to save money, but you spend your money."],["I meant to finish my report, but I went home.","","You meant to finish your report, but you went home."],["I was hoping to rest, but I kept studying.","","You were hoping to rest, but you kept studying."],["But I took a break.","I planned to finish my assignment.","You planned to finish your assignment, but you took a break."],["Instead, I stayed home.","I hoped to go for a walk.","You hoped to go for a walk. Instead, you stayed home."],["But I work late.","I want to go home.","You want to go home, but you work late."],["I take a break, even though I intend to study.","","You take a break, even though you intend to study."],["I wanted to pay the rent, but she bought groceries.","",""],["I want to rest, but I might keep working.","",""],["I intended to apologize, but I didn't change my mind.","",""],["I hoped to cook, yet I bought food?","",""],["\"I hoped to cook, yet I bought food.\"","",""],["I worked late, even though I intended to exercise, he said.","",""],["But I took a break.","My sister planned to finish her assignment.",""],["But I work late.","I want to go home?",""],["Instead, I stayed home.","",""],["I wanted to pay the rent, but I bought groceries because she asked.","",""],["I want to rest. I keep working.","",""],["I wanted to be heard, but nobody listened.","",""]]);
+    ok(checks.every(x=>x.ok),'everyday clauses preserve scope, perspective and evidence: '+JSON.stringify(checks.filter(x=>!x.ok)));
+    await p.cx.close();
+  }
+
   console.log('\n=== role, limits and conversational choices are answered directly ===');
   {
     const p=await open(browser,1600,1000);

@@ -3796,6 +3796,26 @@ function srcPeerContrast(text,prior){
  m=new RegExp('^(?:but i |instead,? i )'+result+'$').exec(now);
  p=new RegExp('^i '+plan+'$').exec(before);
  if(m&&p)return 'You '+perspective(p[1])+', but you '+m[1]+'.';
+ /* Compose bounded everyday intention/action clauses, rather than storing
+    entire example sentences. Keep tense and the person's connective; the
+    clause grammar deliberately excludes reported, hypothetical and
+    negated actions, and does not interpret another person's behaviour. */
+ var everyday='(?:rest|apologize|apologise|exercise|cook|study|work|save money|pay the (?:rent|bill)|buy (?:groceries|food)|finish (?:the|my) (?:report|assignment|project)|take a break|go home|go for a walk)';
+ var pastEvery='(?:kept working|kept studying|changed my mind|bought (?:groceries|food)|paid the (?:rent|bill)|worked late|stayed home|went home|went for a walk|took a break|spent (?:the|my) money|finished (?:the|my) (?:report|assignment|project))';
+ var nowEvery='(?:keep working|keep studying|change my mind|buy (?:groceries|food)|pay the (?:rent|bill)|work late|stay home|go home|go for a walk|take a break|spend (?:the|my) money|finish (?:the|my) (?:report|assignment|project))';
+ var frames=[
+  ['((?:wanted|meant|planned|tried|hoped|intended|was going|was hoping) to '+everyday+')','('+pastEvery+')'],
+  ['((?:want|mean|plan|try|hope|intend) to '+everyday+')','('+nowEvery+')']];
+ for(var j=0;j<frames.length;j++){
+  var intent=frames[j][0], action=frames[j][1];
+  m=new RegExp('^i '+intent+',? (but|yet) (?:i )?'+action+'$').exec(now);
+  if(m)return 'You '+perspective(m[1])+', '+m[2]+' you '+perspective(m[3])+'.';
+  m=new RegExp('^i '+action+',? (but|even though) i '+intent+'$').exec(now);
+  if(m)return 'You '+perspective(m[1])+', '+m[2]+' you '+perspective(m[3])+'.';
+  m=new RegExp('^(but|instead),? i '+action+'$').exec(now);
+  p=new RegExp('^i '+intent+'$').exec(before);
+  if(m&&p)return m[1]==='but'?'You '+perspective(p[1])+', but you '+perspective(m[2])+'.':'You '+perspective(p[1])+'. Instead, you '+perspective(m[2])+'.';
+ }
  /* Keep distinct stated events distinct: no invented causal connective. */
  var outcome='(ended up (?:leaving|staying|waiting|walking away|staying quiet))';
  m=new RegExp('^i '+intend+'\\. i '+outcome+'$').exec(now);
