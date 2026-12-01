@@ -87,7 +87,7 @@ const look = p => p.evaluate(() => {
     vet: SRC_VET ? { ok: SRC_VET.ok, q: SRC_VET.q, tried: SRC_VET.tried.length } : null,
     top: STR.heard && STR.heard.top ? { seat: STR.heard.top.seat, m: STR.heard.top.mentions, n: STR.heard.top.negated, rung: STR.heard.top.rung } : null,
     move: srcTurn(STR.heard, { typed: !!ST_TEXT.trim(), passed: SRC_PASSED }).move,
-    box: !!document.getElementById('sttext'), mic: !!document.getElementById('stmic'),
+    box: !!document.getElementById('sttext'), mic: !!document.querySelector('.st-glow'),
     toggle: !!document.getElementById('sttalk'),
     /* NO TWO-WAY CHAT ON THE PAGE AT ALL, 10 November: sourceOnScreen reads
        for every shape Source AI's own voice used to draw (a bubble, a
@@ -625,7 +625,7 @@ require('./net.js').guardBrowser(browser);
     });
     ok(checked.quiet.length>0 && checked.sp==='' && checked.safe,
       'quiet replies and acts contain no prompts and pass the said-line checks: '+JSON.stringify(checked.quiet));
-    ok(checked.normal.some(x=>/my sister/i.test(x)),
+    ok(checked.normal.some(x=>x==='Your sister called last night.'),
       'ordinary listening still reflects what the person said: '+JSON.stringify(checked.normal));
     ok(checked.acts.every(x=>x&&!/[?]|\b(?:go on|keep going|say more|say what|tell me|take your time)\b/i.test(x)),
       'direct acts do not restart questioning while venting or after Move on: '+JSON.stringify(checked.acts));
@@ -678,10 +678,21 @@ require('./net.js').guardBrowser(browser);
       } finally { SRC_CHAT=old; ST_TEXT=savedText; }
     });
     ok(result.noPush,'ordinary acknowledgements do not turn listening into a task');
-    ok(result.grounded && /my sister/i.test(result.first.lines[0]) && result.first.sp,
+    ok(result.grounded && result.first.lines[0]==='Your sister called last night.' && result.first.sp,
       'a fresh fragment is grounded in the current turn: '+JSON.stringify(result.first));
-    ok(result.repeat.sp==='' && result.repeat.lines.every(x=>!/my sister/i.test(x)),
+    ok(result.repeat.sp==='' && result.repeat.lines.every(x=>!/(?:my|your) sister/i.test(x)),
       'an already acknowledged fragment is not echoed again');
+    await p.cx.close();
+  }
+
+  console.log('\n=== neutral event reflection preserves a complete stated clause ===');
+  {
+    const p=await open(browser,1600,1000);
+    const rows=await p.evaluate(cases=>cases.map(([input,want])=>{
+      const line=srcPeerEvent(input);
+      return {input,ok:line===want&&(!line||srcVetSay(line,{text:input,ledger:evLedger(input,[],{})},null).ok)};
+    }),[["My sister called last night.","Your sister called last night."],["My brother came home.","Your brother came home."],["My manager called this morning.","Your manager called this morning."],["My friend visited me yesterday.","Your friend visited you yesterday."],["My mother texted me today.","Your mother texted you today."],["I walked home.","You walked home."],["I went to the shop.","You went to the shop."],["I finished the report.","You finished the report."],["I missed my train.","You missed your train."],["I made dinner.","You made dinner."],["I called my father on Monday.","You called your father on Monday."],["I took a break this afternoon.","You took a break this afternoon."],["I opened the door.","You opened the door."],["I finished my homework yesterday.","You finished your homework yesterday."],["My sister might call tonight.",""],["My sister did not call last night.",""],["My sister called last night?",""],["My sister said she called last night.",""],["My sister called because she was afraid.",""],["My sister called last night and I cried.",""],["I did not walk home.",""],["I might miss my train.",""],["I wanted to finish the report.",""],["I finished the report?",""],["He said I finished the report.",""],["I opened the door but I was afraid.",""],["I went to work because I was told to.",""],["I walked home. I cried.",""],["I felt afraid.",""],["\"My sister called last night.\"",""]]);
+    ok(rows.length===30&&rows.every(x=>x.ok),'neutral event grammar preserves perspective, time and uncertainty: '+JSON.stringify(rows.filter(x=>!x.ok)));
     await p.cx.close();
   }
 
@@ -792,6 +803,17 @@ require('./net.js').guardBrowser(browser);
     await p.cx.close();
   }
 
+  console.log('\n=== broader explicit intentions and mixed feelings stay grounded ===');
+  {
+    const p=await open(browser,1600,1000);
+    const checks=await p.evaluate(cases=>cases.map(([input,prior,want])=>{
+      const line=srcPeerContrast(input,prior);
+      return {input,prior,line,ok:line===want&&(!line||srcVetSay(line,{text:prior?prior+'\n'+input:input,ledger:evLedger(input,[],{})},null).ok)};
+    }),[["I wanted to repair my bicycle, but I broke the chain.","","You wanted to repair your bicycle, but you broke the chain."],["I wanted to see my daughter, but I missed the train.","","You wanted to see your daughter, but you missed the train."],["I planned to pick up my child, but I worked late.","","You planned to pick up your child, but you worked late."],["I wanted to finish my homework, but I fell asleep.","","You wanted to finish your homework, but you fell asleep."],["I intended to clean the kitchen, but I went home.","","You intended to clean the kitchen, but you went home."],["I wanted to call my father, but I lost my phone.","","You wanted to call your father, but you lost your phone."],["I want to exercise, but I keep working.","","You want to exercise, but you keep working."],["I hoped to sleep, but I stayed awake.","","You hoped to sleep, but you stayed awake."],["I wanted to go home.","",""],["But I missed the train.","I wanted to see my daughter.","You wanted to see your daughter, but you missed the train."],["Instead, I fell asleep.","I planned to finish my homework.","You planned to finish your homework. Instead, you fell asleep."],["I worked late, even though I planned to pick up my child.","","You worked late, even though you planned to pick up your child."],["I want to clean the kitchen, but I keep studying.","","You want to clean the kitchen, but you keep studying."],["I meant to see my daughter, yet I missed the train.","","You meant to see your daughter, yet you missed the train."],["My sister wanted to repair my bicycle, but I broke the chain.","",""],["I didn't want to repair my bicycle, but I broke the chain.","",""],["I wanted to repair my bicycle, but my brother broke the chain.","",""],["I wanted to repair my bicycle, but I might break the chain.","",""],["I wanted to repair my bicycle, but I didn't break the chain.","",""],["She said I wanted to repair my bicycle, but I broke the chain.","",""],["I wanted to repair my bicycle, but I broke the chain?","",""],["I wanted to repair my bicycle. I broke the chain.","",""],["But I missed the train.","My sister wanted to see my daughter.",""],["I wanted to see my daughter, but I missed the train and felt terrible.","",""],["I wanted to see my daughter, so I missed the train.","",""],["I wanted to see my daughter, but I will miss the train.","",""],["I want to see my daughter, but I miss the train.","","You want to see your daughter, but you miss the train."],["I wanted to see my daughter, but I miss the train.","",""],["I felt relieved, but I was still worried.","","You felt relieved, but you were still worried."],["I was happy, yet I felt a little sad.","","You were happy, yet you felt a little sad."],["I feel hopeful, but I am also afraid.","","You feel hopeful, but you are also afraid."],["I am glad, yet I feel confused.","","You are glad, yet you feel confused."],["But I was still anxious.","I felt calm.","You felt calm, but you were still anxious."],["Yet I feel upset.","I am relieved.","You are relieved, yet you feel upset."],["I felt really angry, but I was a bit ashamed.","","You felt really angry, but you were a bit ashamed."],["I am very excited, but I feel worried.","","You are very excited, but you feel worried."],["I felt glad, but she was worried.","",""],["She said I felt glad, but I was worried.","",""],["I did not feel glad, but I was worried.","",""],["I felt glad, but I was not worried.","",""],["I felt glad, but I might be worried.","",""],["I felt glad, but I was worried?","",""],["I felt glad because I was worried.","",""],["I felt glad. I was worried.","",""],["But I was worried.","My sister felt glad.",""],["I feel glad, but I was worried.","",""],["I felt glad, but I was worried about the rent.","",""],["I felt glad, but I was worried and upset.","",""],["I wanted to stay, but I left.","","You wanted to stay, but you left."],["I want to rest, but I keep working.","","You want to rest, but you keep working."]]);
+    ok(checks.length===50&&checks.every(x=>x.ok),'broader explicit contrasts preserve both stated clauses and boundaries: '+JSON.stringify(checks.filter(x=>!x.ok)));
+    await p.cx.close();
+  }
+
   console.log('\n=== role, limits and conversational choices are answered directly ===');
   {
     const p=await open(browser,1600,1000);
@@ -882,6 +904,32 @@ require('./net.js').guardBrowser(browser);
 
 
 
+  console.log('\n=== ordinary listening does not carry an earlier seat into neutral turns ===');
+  {
+    const p=await open(browser,1600,1000);
+    const checks=await p.evaluate(cases=>{
+      const old={text:ST_TEXT,chat:SRC_CHAT,from:SRC_FROM,active:ST_ACTIVE,verdicts:SRC_VERDICTS,log:SRC_LOG};
+      try{
+        ST_ACTIVE=null;SRC_VERDICTS=[];SRC_LOG=[];SRC_FROM=0;
+        return cases.map(c=>{
+          const prior='I felt afraid.',latest=c.latest;
+          ST_TEXT=prior+'\n'+latest;
+          SRC_CHAT=[{w:'me',a:0,b:prior.length,t:prior}];
+          if(c.key!==null)SRC_CHAT.push({w:'src',key:c.key||'say|root',q:'You said “afraid”.'});
+          SRC_CHAT.push({w:'me',a:prior.length+1,b:ST_TEXT.length,t:latest});
+          const heard=srcHear(ST_TEXT,null);
+          if(c.history)heard.seats[0].earlier=1;
+          if(c.stale)ST_TEXT+=' extra';
+          const guard=srcPeerLeaveEarlierSeat(heard,srcChatKeysBefore());
+          const row=srcChatCur({move:'listen'},heard,'','');
+          return {input:c.latest,guard,reply:row.q,ok:guard===c.want&&(!c.want||row.key==='say|'&&!/afraid|base of your spine/i.test(row.q))};
+        });
+      }finally{ST_TEXT=old.text;SRC_CHAT=old.chat;SRC_FROM=old.from;ST_ACTIVE=old.active;SRC_VERDICTS=old.verdicts;SRC_LOG=old.log;}
+    },[{"latest":"My sister called last night.","want":true},{"latest":"My brother came home.","want":true},{"latest":"I went to the shop.","want":true},{"latest":"I finished the report.","want":true},{"latest":"My manager called this morning.","want":true},{"latest":"I walked home.","want":true},{"latest":"My sister said she was afraid.","want":true},{"latest":"I didn't feel afraid.","want":true},{"latest":"I made dinner.","want":true},{"latest":"The train was late.","want":true},{"latest":"I felt sad.","want":false},{"latest":"I was afraid.","want":false},{"latest":"I walked home.","key":null,"want":false},{"latest":"I walked home.","key":"say|heart","want":false},{"latest":"I walked home.","history":true,"want":false},{"latest":"I walked home.","stale":true,"want":false},{"latest":"I wanted to stay, but I left.","want":true,"contrast":true}]);
+    ok(checks.length===17&&checks.every(x=>x.ok),'neutral current turns do not repeat an earlier seat, with evidence and history exclusions: '+JSON.stringify(checks.filter(x=>!x.ok)));
+    await p.cx.close();
+  }
+
   console.log('\n=== peer observations read only current journal turns ===');
   {
     const p=await open(browser,1600,1000);
@@ -949,6 +997,30 @@ require('./net.js').guardBrowser(browser);
       }finally{ST_TEXT=old.text;ST_OWN=old.own;SRC_CHAT=old.chat;ST_WANT_LISTEN=old.want;STV.chat=old.mode;SRC_VOICE=old.voice;ST_HUSH=old.hush;}
     });
     ok(Object.values(out).every(Boolean),'stale peer playback stops without cutting explicit audio or invalidating newer synthesis: '+JSON.stringify(out));
+    await p.cx.close();
+  }
+
+  console.log('\n=== spontaneous peer speech uses bounded pitch-preserving cadence ===');
+  {
+    const p=await open(browser,1600,1000);
+    const results=await p.evaluate(cases=>cases.map(([name,ticket,text,opts,want])=>{
+      const a={preservesPitch:false,playbackRate:1};
+      const rate=srcPeerCadence(ticket,text,opts);
+      srcApplyPeerCadence(a,ticket,text,opts);
+      return {name,ok:rate===want&&a.playbackRate===want&&(want===1||a.preservesPitch)};
+    }),[["hearing check",{"key":"act|check","q":"Yes, I hear you."},"Yes, I hear you.",{},1.04],["greeting",{"key":"act|greet","q":"Hello."},"Hello.",{},1.04],["thanks",{"key":"act|thanks","q":"You’re welcome."},"You’re welcome.",{},1.04],["brief",{"key":"act|brief","q":"Okay."},"Okay.",{},1.04],["explicit contrast",{"key":"say|","q":"You felt relieved, but you were still worried.","sp":"contrast|you felt relieved, but you were still worried."},"You felt relieved, but you were still worried.",{},0.96],["unmarked reflection",{"key":"say|","q":"You felt relieved, but you were still worried."},"You felt relieved, but you were still worried.",{},1],["mismatched contrast marker",{"key":"say|","q":"You felt relieved, but you were still worried.","sp":"contrast|something else"},"You felt relieved, but you were still worried.",{},1],["direct capability",{"key":"act|ask","q":"I work from your words."},"I work from your words.",{},1],["question",{"key":"act|check","q":"Can you hear me?"},"Can you hear me?",{},1],["long acknowledgment",{"key":"act|check","q":"Yes I can hear everything you are saying."},"Yes I can hear everything you are saying.",{},1],["no ticket",null,"Yes, I hear you.",{},1],["different text",{"key":"act|check","q":"Yes, I hear you."},"Hello.",{},1],["forced",{"key":"act|check","q":"Yes, I hear you."},"Yes, I hear you.",{"force":true},1],["rest",{"key":"act|check","q":"Yes, I hear you."},"Yes, I hear you.",{"rest":true},1],["quiet",{"key":"act|check","q":"Yes, I hear you."},"Yes, I hear you.",{"quiet":true},1],["history",{"key":"say|","q":"You felt relieved, but you were still worried.","sp":"contrast|you felt relieved, but you were still worried."},"You felt relieved, but you were still worried.",{"historyGrant":{}},1],["farewell",{"key":"act|bye","q":"Take care."},"Take care.",{},1],["consent",{"key":"act|decline_question","q":"Okay."},"Okay.",{},1],["empty",{"key":"act|check","q":""},"",{},1]]);
+    ok(results.length===19&&results.every(x=>x.ok),'peer speech cadence follows reply structure without changing safety, history or explicit playback: '+JSON.stringify(results.filter(x=>!x.ok)));
+    const fallback=await p.evaluate(()=>{
+      const text='Yes, I hear you.',ticket={key:'act|check',q:text};
+      const unsupported={playbackRate:1};
+      srcApplyPeerCadence(unsupported,ticket,text,{});
+      const refused={get preservesPitch(){return false;},set preservesPitch(v){},playbackRate:1};
+      srcApplyPeerCadence(refused,ticket,text,{});
+      const broken={preservesPitch:true,get playbackRate(){return 1;},set playbackRate(v){throw Error('unsupported');}};
+      srcApplyPeerCadence(broken,ticket,text,{});
+      return unsupported.playbackRate===1&&refused.playbackRate===1&&broken.playbackRate===1;
+    });
+    ok(fallback,'unsupported pitch or rate control leaves original audio playback intact');
     await p.cx.close();
   }
 
@@ -1294,7 +1366,7 @@ require('./net.js').guardBrowser(browser);
     /* Talk is gone, round of 28 October, and the reply line and its send are
        gone with the text field, round of 29 October: Record stands on its
        own, the one door, and is still tap sized. */
-    const mic = await q.evaluate(() => { const r = document.getElementById('stmic').getBoundingClientRect();
+    const mic = await q.evaluate(() => { const r = document.querySelector('.st-glow').getBoundingClientRect();
       return { w: Math.round(r.width), h: Math.round(r.height) }; });
     ok(mic.w >= 44 && mic.h >= 44, 'Record is tap sized on its own: ' + JSON.stringify(mic));
     await q.evaluate(() => { const t = document.querySelector('#stjr'); t.scrollIntoView(); });

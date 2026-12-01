@@ -456,10 +456,10 @@ body.lumen .stage{--ink:#F7F7F7; --mid:#B6B6BC; --dim:#8C8C94;
 body.lumen .glass,body.lumen .vt,body.lumen .ib,body.lumen .btn,body.lumen .cr,
 body.lumen .pm-lb,body.lumen .pm-rb,body.lumen .iq-law,body.lumen .iq-n,
 body.lumen .rd-card,body.lumen .sum-card,body.lumen .sum-l,body.lumen .sum-ai,
-body.lumen .st-mic,body.lumen .ab-f,body.lumen .ad-r,body.lumen .rel-row,
+body.lumen .ab-f,body.lumen .ad-r,body.lumen .rel-row,
 body.lumen .ac-grp,body.lumen .ac-row,body.lumen .seg,body.lumen .cn-gr,
 body.lumen .ob-a,body.lumen .iq-qc,body.lumen .iq-seg{border-color:transparent}
-body.lumen .vt,body.lumen .btn,body.lumen .pm-lb,body.lumen .st-mic,
+body.lumen .vt,body.lumen .btn,body.lumen .pm-lb,
 body.lumen .ob-a,body.lumen .cn-sb{background:var(--panel-2)}
 /* the icons themselves carry more weight, because a ring at 1.5 on a black
    panel next to a white ground reads thinner than it measures. */
@@ -519,7 +519,7 @@ body.flat .crb-v{background:var(--panel-2);border-color:var(--edge-2)}
    because a focus ring is not decoration and removing it would take the
    keyboard with it. */
 body.flat .btn,body.flat .vt,body.flat .cn-sb,body.flat .pm-lb,body.flat .pm-rb,
-body.flat .st-mic,body.flat .ac-ixb,body.flat .ad-r,body.flat .rel-row,
+body.flat .ac-ixb,body.flat .ad-r,body.flat .rel-row,
 body.flat .iq-n,body.flat .cr,body.flat .tab,body.flat .acc-l,body.flat .rt-t,
 body.flat .ab-f,body.flat .cn-gmore,body.flat .ob-b{
  border-color:transparent;background:var(--panel-2)}
@@ -594,7 +594,7 @@ body.glass.tab-field .top,body.glass.tab-field .subbar{
  background:rgba(18,20,27,.72)}
 body.glass.tab-field .vt,body.glass.tab-field .btn,body.glass.tab-field .ib,
 body.glass.tab-field .kb-t,body.glass.tab-field .pm-lb,
-body.glass.tab-field .s-dom,body.glass.tab-field .ip-g,body.glass.tab-field .st-mic{
+body.glass.tab-field .s-dom,body.glass.tab-field .ip-g{
  background:rgba(255,255,255,.085)}
 body.glasswhite.tab-field .glass,body.glasswhite.tab-field .panel,
 body.glasswhite.tab-field .top,body.glasswhite.tab-field .subbar{
@@ -603,7 +603,6 @@ body.glasswhite.tab-field .vt,body.glasswhite.tab-field .btn,
 body.glasswhite.tab-field .ib,
 body.glasswhite.tab-field .kb-t,body.glasswhite.tab-field .pm-lb,
 body.glasswhite.tab-field .s-dom,body.glasswhite.tab-field .ip-g,
-body.glasswhite.tab-field .st-mic{background:rgba(255,255,255,.72)}
 /* Glass blue takes the same denser ground on the Field, in its own tint: the
    same two steps of white at .86 and .72, with the red lowered by ten and the
    green by five as --panel is, so a pane on the Field is not a pure white
@@ -615,7 +614,6 @@ body.glassblue.tab-field .vt,body.glassblue.tab-field .btn,
 body.glassblue.tab-field .ib,body.glassblue.tab-field .stk-t,
 body.glassblue.tab-field .kb-t,body.glassblue.tab-field .pm-lb,
 body.glassblue.tab-field .s-dom,body.glassblue.tab-field .ip-g,
-body.glassblue.tab-field .st-mic{background:rgba(245,250,255,.72)}
 /* raised: anything a person summoned. more blur, brighter edge, longer shadow. */
 body.glass .sheet-card,body.glass .rd-card,body.glass .gmenu,body.glass .cone-card{
  -webkit-backdrop-filter:blur(38px) saturate(1.8);
@@ -624,7 +622,7 @@ body.glass .sheet-card,body.glass .rd-card,body.glass .gmenu,body.glass .cone-ca
  box-shadow:0 34px 90px rgba(0,0,0,.58), inset 0 1px 0 rgba(255,255,255,.19)}
 /* controls are small panes, not painted rectangles */
 body.glass .vt,body.glass .btn,body.glass .ib,body.glass .kb-t,
-body.glass .pm-lb,body.glass .s-dom,body.glass .ip-g,body.glass .st-mic{
+body.glass .pm-lb,body.glass .s-dom,body.glass .ip-g{
  background:rgba(255,255,255,.055);border-color:var(--edge);
  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 body.glass .vt:hover,body.glass .btn:hover,body.glass .ib:hover{
@@ -653,8 +651,8 @@ body.glass .vt[aria-pressed=true]{background:transparent;border-color:transparen
 body.punch .glass,body.punch .vt,body.punch .ib,body.punch .btn,body.punch .cr,
 body.punch .pm-lb,body.punch .pm-rb,body.punch .iq-law,body.punch .iq-n,
 body.punch .rd-card,body.punch .sum-card,body.punch .sum-l,body.punch .sum-ai,
-body.punch .st-mic,body.punch .ab-f,body.punch .ad-r,body.punch .rel-row{border-color:transparent}
-body.punch .vt,body.punch .btn,body.punch .pm-lb,body.punch .st-mic{background:var(--panel-2)}
+body.punch .ab-f,body.punch .ad-r,body.punch .rel-row{border-color:transparent}
+body.punch .vt,body.punch .btn,body.punch .pm-lb{background:var(--panel-2)}
 /* AND THE PRESSED ONE STILL READS. body.punch .vt outranks .vt[aria-pressed],
    so in Punch every tab looked the same and the surface you were on was not
    marked at all. Punch removes outlines, not state. */
@@ -5281,9 +5279,7 @@ body.tab-story.st-full #stjr{
    inside it should read its ink from a theme either. .st-dash needs no
    entry here: inside the Dashboard it is always .on, already painted
    --on-accent on a filled accent circle, themed correctly already. */
-body.tab-story.st-full #stjr .st-mic,
 body.tab-story.st-full #stjr .st-type{color:var(--uni-well-ink)}
-body.tab-story.st-full #stjr .st-mic:hover,
 body.tab-story.st-full #stjr .st-type:hover,
 body.tab-story.st-full #stjr .st-type[aria-expanded="true"]{color:#fff}
 /* HER OWN BOX STOPPED GROWING TO FILL WHATEVER WAS LEFT, same round, his
@@ -5617,14 +5613,17 @@ body.tab-story:not(.st-full) #stjr{position:static;padding:0;justify-content:cen
    has not seen yet. */
 body.tab-story:not(.st-full) #stjr.st-rest #stsrc,
 body.tab-story:not(.st-full) #stjr.st-rest .st-bar:not(.st-bar-crx){display:none}
-/* THE KEYBOARD STAYS FOLDED AT REST TOO, 14 November, now that it lives in
-   .st-hdbtns and not .st-bar (see the long comment at #sttype in
-   ui/storyui.js). The rule above only ever reached it by being inside the
-   bar it hid whole; moved out, it needs its own line here or it would sit
-   as a permanent third icon beside Talk even with nothing happening, which
-   is exactly the "no third icon at rest" ruling (10 November) this round
-   does not touch. */
-body.tab-story:not(.st-full) #stjr.st-rest .st-hdbtns #sttype{display:none}
+/* THE KEYBOARD STAYS VISIBLE AT REST NOW, 1 December. It used to fold away
+   here too, 14 November, on the 10 November "no third icon at rest"
+   ruling, because a held press of the talk bubble (#stmic, now gone)
+   still reached typing with nothing extra on screen. That hold had
+   nowhere else to go once #stmic was removed (his words: "clicking on
+   source will activate it," not "and hold it"), and leaving the keyboard
+   hidden here with it would have meant a person arriving fresh in this
+   view had no way to reach typing at all without first starting to talk
+   by accident. Team's pick, open to correction: visible beats hidden, so
+   the control stays reachable rather than folded for a count that no
+   longer holds once #stmic is gone. */
 /* THE HALO IS #stsrc's OWN, AND GOES QUIET WITH IT. .st-glow::before (the
    "passing light and the scan" round, above) bleeds a few pixels past
    Source AI's small prompt box; .st-chat .st-glow is flex:1 1 auto and
@@ -5651,26 +5650,21 @@ body.tab-story:not(.st-full) #stjr .st-glow::before{display:none}
    justify-content (above) has nothing to centre once .st-glow already
    fills all of #stjr's height. */
 body.tab-story:not(.st-full) #stjr .st-glow{justify-content:center}
-/* THE TWO ICONS SIT AT THE STAGE'S OWN CORNERS, never the narrower
+/* THE TWO ICONS SIT AT THE STAGE'S OWN CORNER, never the narrower
    column's. .st-hd stays a flex row in the markup (nothing moved there),
-   only its two children leave that row's flow; the row itself is left
-   with no height anything needs, since nothing of it still displays. */
-body.tab-story:not(.st-full) #stmic{position:absolute;top:20px;left:20px;z-index:2}
-body.tab-story:not(.st-full) #stdash{position:absolute;top:20px;right:20px;z-index:2}
-/* THE KEYBOARD NEEDS THE SAME ESCAPE, 14 November, found by CI and not by
-   the testing this round actually ran. #sttype moved into .st-hdbtns
-   beside #stmic (see the long comment at #sttype in ui/storyui.js), which
-   works in the Full Dashboard, where #stmic is still a plain flex child
-   of that row. In THIS view #stmic and #stdash leave the row entirely
-   (the two rules above, 10 November: "these are the only icons on the
-   screen"), so .st-hdbtns collapses to whatever is left in it, #sttype
-   alone, at #stmic's own corner -- and #stmic, still painted on top as a
-   positioned element, covers it. tests/collide.js caught the real
-   overlap (#sttype's own centre landing on #stmic) that every manual
-   check this round ran against the Full Dashboard only missed. #sttype
-   gets the same absolute escape, parked beside #stmic with the row's own
-   8px gap (20+44+8), not under it. */
-body.tab-story:not(.st-full) #stmic~#sttype{position:absolute;top:20px;left:72px;z-index:2}
+   only its children leave that row's flow; the row itself is left with
+   no height anything needs, since nothing of it still displays.
+   OVERRIDDEN, 1 December: both icons on the left now, not one on each
+   corner -- his words, "the mini dashboard icon to the right of source,
+   we're going to move that to the left," and #stmic is gone with the
+   talk control itself (see .st-glow above and stWire in ui/storyui.js).
+   #sttype takes the corner #stmic used to hold; #stdash, moved into
+   .st-hdbtns beside it in the markup, takes the spot beside it, the same
+   8px gap the two used to keep (20+44+8). stHeroPlace (ui/storyui.js)
+   still arcs both around the circle at runtime; these are the resting
+   positions under it. */
+body.tab-story:not(.st-full) #sttype{position:absolute;top:20px;left:20px;z-index:2}
+body.tab-story:not(.st-full) #stdash{position:absolute;top:20px;left:72px;z-index:2}
 /* THE HELLO CONTROL, 21 November, his words: "a button on top of the
    center of the interface... very benign. When you click on it, it
    activates it." Sits inside .st-glow (already position:relative, above),
@@ -6312,9 +6306,9 @@ body.tab-story.st-full #stsrc:empty{display:none}
    so the wide pill padding built for icon-plus-word goes with it, and the
    flat panel-2 fill (a grey in every lighting but Snow) goes too: at rest
    this is a bare icon, the glow ring below the only thing marking it as a
-   control. Listening still fills solid alarm red and Dashboard-open solid
-   accent, both real state and neither one grey; see .st-mic.on and
-   .st-dash.on below, unchanged. */
+   control. Dashboard-open fills solid accent, see .st-dash.on below,
+   unchanged. Listening used to fill .st-mic solid alarm red; that moved
+   to .st-glow.on below, 1 December, with the talk control itself. */
 /* THE KEYBOARD JOINS THIS SAME RING, 14 November. His words: "the entire
    interface and UI UX feels like it's integrated into one design." It had
    its own bare, ringless treatment before (the now-deleted .st-type rule
@@ -6322,16 +6316,16 @@ body.tab-story.st-full #stsrc:empty{display:none}
    Dashboard; moved into their own row (.st-hdbtns, see ui/storyui.js), it
    reads as a third member of the same control rather than a second
    language, which is the "one design" he is naming, not a separate ask. */
-.st-mic,.st-dash,.st-type{min-height:var(--tap);min-width:var(--tap);display:inline-flex;align-items:center;
+.st-dash,.st-type{min-height:var(--tap);min-width:var(--tap);display:inline-flex;align-items:center;
  justify-content:center;gap:6px;background:none;border:0;color:var(--ink);font-weight:600;
  border-radius:50%;padding:0 10px;font-family:var(--sans);font-size:13.5px;cursor:pointer;
  box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 30%,transparent);
  transition:background var(--t-element) var(--ease-out),border-color var(--t-element) var(--ease-out),
   color var(--t-element) var(--ease-out),box-shadow var(--t-element) var(--ease-out),
   transform var(--t-micro) var(--ease-out)}
-.st-mic svg,.st-dash svg,.st-type svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;
+.st-dash svg,.st-type svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;
  stroke-linejoin:round;flex:0 0 auto}
-.st-mic:hover,.st-dash:hover,.st-type:hover{color:var(--ink);transform:translateY(-1px);
+.st-dash:hover,.st-type:hover{color:var(--ink);transform:translateY(-1px);
  box-shadow:0 0 0 1.5px var(--accent),0 4px 14px color-mix(in srgb,var(--accent) 30%,transparent)}
 /* Dashboard filled when it is open, the same accent-on-accent pairing the
    Commit button already carries, so "on" reads as on and not just outlined.
@@ -6343,26 +6337,35 @@ body.tab-story.st-full #stsrc:empty{display:none}
    for the ruling. tier1 is the house's own small-label class; this only
    tightens the gap to the glow it sits beside. */
 .st-talklbl{margin:0 0 6px 2px}
-.st-dot{width:8px;height:8px;border-radius:50%;flex:0 0 auto;position:relative;
+/* TALK MOVES ONTO THE CIRCLE ITSELF, 1 December. His words: "to talk and to
+   stop talking to source, you click the image of source. So clicking on
+   source will activate it." .st-mic is gone; .st-glow (the wrapper that
+   already holds #stuni and outlives every repaint under it, see
+   ui/storyui.js) is a real button now, and carries what .st-mic used to:
+   a visible focus ring for the keyboard, and the dot that showed green
+   while recording, red while typing, now anchored to the glow's own corner
+   instead of sitting inline beside a word. A ring, not a solid fill: this
+   wrapper also holds the face itself, so painting it solid alarm red the
+   way the small pill used to would have fought the reading drawn inside
+   it, not sat beside it. */
+.st-glow{cursor:pointer}
+.st-glow:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:var(--r-s)}
+.st-glow.on{box-shadow:0 0 0 1.5px var(--alarm),0 2px 16px color-mix(in srgb,var(--alarm) 32%,transparent)}
+.st-dot{width:8px;height:8px;border-radius:50%;flex:0 0 auto;position:absolute;top:10px;right:10px;z-index:2;
  background:var(--alarm);transition:background var(--t-element) var(--ease-out)}
-.st-mic.on{background:var(--alarm);border-color:var(--alarm);color:#fff;font-weight:500;
- box-shadow:0 0 0 1.5px var(--alarm),0 2px 12px color-mix(in srgb,var(--alarm) 38%,transparent)}
-.st-mic.on .st-dot{background:#fff;animation:micPulse 1.15s ease-in-out infinite}
+.st-glow.on .st-dot{background:#fff;animation:micPulse 1.15s ease-in-out infinite}
 /* the ring is the dot's own ::after, not a third element, so it travels
    with it and needs nothing wired */
-.st-mic.on .st-dot::after{content:"";position:absolute;inset:-5px;border-radius:50%;
+.st-glow.on .st-dot::after{content:"";position:absolute;inset:-5px;border-radius:50%;
  border:1.5px solid #fff;opacity:0;pointer-events:none;
  animation:micRing 1.15s ease-out infinite}
 @keyframes micPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.78)}}
 @keyframes micRing{0%{opacity:.55;transform:scale(.35)}100%{opacity:0;transform:scale(2)}}
-/* mm:ss, ROUND LV. The same numeric family the chart's own figures use, so
-   it reads as a measurement and not as more label. */
-.st-mictime{font-family:var(--num);font-variant-numeric:tabular-nums;font-size:13px;opacity:.92}
-body.quiet .st-mic.on .st-dot,body.rm .st-mic.on .st-dot{animation:none;opacity:1}
-body.quiet .st-mic.on .st-dot::after,body.rm .st-mic.on .st-dot::after{animation:none;opacity:0}
+body.quiet .st-glow.on .st-dot,body.rm .st-glow.on .st-dot{animation:none;opacity:1}
+body.quiet .st-glow.on .st-dot::after,body.rm .st-glow.on .st-dot::after{animation:none;opacity:0}
 @media (prefers-reduced-motion:reduce){
- .st-mic.on .st-dot{animation:none;opacity:1}
- .st-mic.on .st-dot::after{animation:none;opacity:0}}
+ .st-glow.on .st-dot{animation:none;opacity:1}
+ .st-glow.on .st-dot::after{animation:none;opacity:0}}
 /* ============================================================
    THE EDITOR IS TWO LAYERS IN REGISTER.
 
@@ -9422,7 +9425,6 @@ body.tab-ritual:not(.lshut) #rit .rv-addx{display:none}
     to 432. Everything in the chain is allowed to shrink, and the mic keeps its
     tap height while its label wraps. */
  .st-colw,.st-hd>*{min-width:0}
- .st-mic{flex-wrap:wrap;height:auto;padding-top:6px;padding-bottom:6px}
  /* and the lighting switch is a segmented row of six that cannot fit on one */
  #setthemes{flex-wrap:wrap}
  .tl,.howto{position:static;transform:none;text-align:left;max-width:none;

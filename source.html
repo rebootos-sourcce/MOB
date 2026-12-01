@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v3794 62e786e7 2026-12-01 20:52"><head><meta charset="utf-8">
+<html lang="en" data-build="v3791 4b28d34c 2026-12-01 20:59"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -456,10 +456,10 @@ body.lumen .stage{--ink:#F7F7F7; --mid:#B6B6BC; --dim:#8C8C94;
 body.lumen .glass,body.lumen .vt,body.lumen .ib,body.lumen .btn,body.lumen .cr,
 body.lumen .pm-lb,body.lumen .pm-rb,body.lumen .iq-law,body.lumen .iq-n,
 body.lumen .rd-card,body.lumen .sum-card,body.lumen .sum-l,body.lumen .sum-ai,
-body.lumen .st-mic,body.lumen .ab-f,body.lumen .ad-r,body.lumen .rel-row,
+body.lumen .ab-f,body.lumen .ad-r,body.lumen .rel-row,
 body.lumen .ac-grp,body.lumen .ac-row,body.lumen .seg,body.lumen .cn-gr,
 body.lumen .ob-a,body.lumen .iq-qc,body.lumen .iq-seg{border-color:transparent}
-body.lumen .vt,body.lumen .btn,body.lumen .pm-lb,body.lumen .st-mic,
+body.lumen .vt,body.lumen .btn,body.lumen .pm-lb,
 body.lumen .ob-a,body.lumen .cn-sb{background:var(--panel-2)}
 /* the icons themselves carry more weight, because a ring at 1.5 on a black
    panel next to a white ground reads thinner than it measures. */
@@ -519,7 +519,7 @@ body.flat .crb-v{background:var(--panel-2);border-color:var(--edge-2)}
    because a focus ring is not decoration and removing it would take the
    keyboard with it. */
 body.flat .btn,body.flat .vt,body.flat .cn-sb,body.flat .pm-lb,body.flat .pm-rb,
-body.flat .st-mic,body.flat .ac-ixb,body.flat .ad-r,body.flat .rel-row,
+body.flat .ac-ixb,body.flat .ad-r,body.flat .rel-row,
 body.flat .iq-n,body.flat .cr,body.flat .tab,body.flat .acc-l,body.flat .rt-t,
 body.flat .ab-f,body.flat .cn-gmore,body.flat .ob-b{
  border-color:transparent;background:var(--panel-2)}
@@ -594,7 +594,7 @@ body.glass.tab-field .top,body.glass.tab-field .subbar{
  background:rgba(18,20,27,.72)}
 body.glass.tab-field .vt,body.glass.tab-field .btn,body.glass.tab-field .ib,
 body.glass.tab-field .kb-t,body.glass.tab-field .pm-lb,
-body.glass.tab-field .s-dom,body.glass.tab-field .ip-g,body.glass.tab-field .st-mic{
+body.glass.tab-field .s-dom,body.glass.tab-field .ip-g{
  background:rgba(255,255,255,.085)}
 body.glasswhite.tab-field .glass,body.glasswhite.tab-field .panel,
 body.glasswhite.tab-field .top,body.glasswhite.tab-field .subbar{
@@ -603,7 +603,6 @@ body.glasswhite.tab-field .vt,body.glasswhite.tab-field .btn,
 body.glasswhite.tab-field .ib,
 body.glasswhite.tab-field .kb-t,body.glasswhite.tab-field .pm-lb,
 body.glasswhite.tab-field .s-dom,body.glasswhite.tab-field .ip-g,
-body.glasswhite.tab-field .st-mic{background:rgba(255,255,255,.72)}
 /* Glass blue takes the same denser ground on the Field, in its own tint: the
    same two steps of white at .86 and .72, with the red lowered by ten and the
    green by five as --panel is, so a pane on the Field is not a pure white
@@ -615,7 +614,6 @@ body.glassblue.tab-field .vt,body.glassblue.tab-field .btn,
 body.glassblue.tab-field .ib,body.glassblue.tab-field .stk-t,
 body.glassblue.tab-field .kb-t,body.glassblue.tab-field .pm-lb,
 body.glassblue.tab-field .s-dom,body.glassblue.tab-field .ip-g,
-body.glassblue.tab-field .st-mic{background:rgba(245,250,255,.72)}
 /* raised: anything a person summoned. more blur, brighter edge, longer shadow. */
 body.glass .sheet-card,body.glass .rd-card,body.glass .gmenu,body.glass .cone-card{
  -webkit-backdrop-filter:blur(38px) saturate(1.8);
@@ -624,7 +622,7 @@ body.glass .sheet-card,body.glass .rd-card,body.glass .gmenu,body.glass .cone-ca
  box-shadow:0 34px 90px rgba(0,0,0,.58), inset 0 1px 0 rgba(255,255,255,.19)}
 /* controls are small panes, not painted rectangles */
 body.glass .vt,body.glass .btn,body.glass .ib,body.glass .kb-t,
-body.glass .pm-lb,body.glass .s-dom,body.glass .ip-g,body.glass .st-mic{
+body.glass .pm-lb,body.glass .s-dom,body.glass .ip-g{
  background:rgba(255,255,255,.055);border-color:var(--edge);
  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 body.glass .vt:hover,body.glass .btn:hover,body.glass .ib:hover{
@@ -653,8 +651,8 @@ body.glass .vt[aria-pressed=true]{background:transparent;border-color:transparen
 body.punch .glass,body.punch .vt,body.punch .ib,body.punch .btn,body.punch .cr,
 body.punch .pm-lb,body.punch .pm-rb,body.punch .iq-law,body.punch .iq-n,
 body.punch .rd-card,body.punch .sum-card,body.punch .sum-l,body.punch .sum-ai,
-body.punch .st-mic,body.punch .ab-f,body.punch .ad-r,body.punch .rel-row{border-color:transparent}
-body.punch .vt,body.punch .btn,body.punch .pm-lb,body.punch .st-mic{background:var(--panel-2)}
+body.punch .ab-f,body.punch .ad-r,body.punch .rel-row{border-color:transparent}
+body.punch .vt,body.punch .btn,body.punch .pm-lb{background:var(--panel-2)}
 /* AND THE PRESSED ONE STILL READS. body.punch .vt outranks .vt[aria-pressed],
    so in Punch every tab looked the same and the surface you were on was not
    marked at all. Punch removes outlines, not state. */
@@ -5281,9 +5279,7 @@ body.tab-story.st-full #stjr{
    inside it should read its ink from a theme either. .st-dash needs no
    entry here: inside the Dashboard it is always .on, already painted
    --on-accent on a filled accent circle, themed correctly already. */
-body.tab-story.st-full #stjr .st-mic,
 body.tab-story.st-full #stjr .st-type{color:var(--uni-well-ink)}
-body.tab-story.st-full #stjr .st-mic:hover,
 body.tab-story.st-full #stjr .st-type:hover,
 body.tab-story.st-full #stjr .st-type[aria-expanded="true"]{color:#fff}
 /* HER OWN BOX STOPPED GROWING TO FILL WHATEVER WAS LEFT, same round, his
@@ -5617,14 +5613,17 @@ body.tab-story:not(.st-full) #stjr{position:static;padding:0;justify-content:cen
    has not seen yet. */
 body.tab-story:not(.st-full) #stjr.st-rest #stsrc,
 body.tab-story:not(.st-full) #stjr.st-rest .st-bar:not(.st-bar-crx){display:none}
-/* THE KEYBOARD STAYS FOLDED AT REST TOO, 14 November, now that it lives in
-   .st-hdbtns and not .st-bar (see the long comment at #sttype in
-   ui/storyui.js). The rule above only ever reached it by being inside the
-   bar it hid whole; moved out, it needs its own line here or it would sit
-   as a permanent third icon beside Talk even with nothing happening, which
-   is exactly the "no third icon at rest" ruling (10 November) this round
-   does not touch. */
-body.tab-story:not(.st-full) #stjr.st-rest .st-hdbtns #sttype{display:none}
+/* THE KEYBOARD STAYS VISIBLE AT REST NOW, 1 December. It used to fold away
+   here too, 14 November, on the 10 November "no third icon at rest"
+   ruling, because a held press of the talk bubble (#stmic, now gone)
+   still reached typing with nothing extra on screen. That hold had
+   nowhere else to go once #stmic was removed (his words: "clicking on
+   source will activate it," not "and hold it"), and leaving the keyboard
+   hidden here with it would have meant a person arriving fresh in this
+   view had no way to reach typing at all without first starting to talk
+   by accident. Team's pick, open to correction: visible beats hidden, so
+   the control stays reachable rather than folded for a count that no
+   longer holds once #stmic is gone. */
 /* THE HALO IS #stsrc's OWN, AND GOES QUIET WITH IT. .st-glow::before (the
    "passing light and the scan" round, above) bleeds a few pixels past
    Source AI's small prompt box; .st-chat .st-glow is flex:1 1 auto and
@@ -5651,26 +5650,21 @@ body.tab-story:not(.st-full) #stjr .st-glow::before{display:none}
    justify-content (above) has nothing to centre once .st-glow already
    fills all of #stjr's height. */
 body.tab-story:not(.st-full) #stjr .st-glow{justify-content:center}
-/* THE TWO ICONS SIT AT THE STAGE'S OWN CORNERS, never the narrower
+/* THE TWO ICONS SIT AT THE STAGE'S OWN CORNER, never the narrower
    column's. .st-hd stays a flex row in the markup (nothing moved there),
-   only its two children leave that row's flow; the row itself is left
-   with no height anything needs, since nothing of it still displays. */
-body.tab-story:not(.st-full) #stmic{position:absolute;top:20px;left:20px;z-index:2}
-body.tab-story:not(.st-full) #stdash{position:absolute;top:20px;right:20px;z-index:2}
-/* THE KEYBOARD NEEDS THE SAME ESCAPE, 14 November, found by CI and not by
-   the testing this round actually ran. #sttype moved into .st-hdbtns
-   beside #stmic (see the long comment at #sttype in ui/storyui.js), which
-   works in the Full Dashboard, where #stmic is still a plain flex child
-   of that row. In THIS view #stmic and #stdash leave the row entirely
-   (the two rules above, 10 November: "these are the only icons on the
-   screen"), so .st-hdbtns collapses to whatever is left in it, #sttype
-   alone, at #stmic's own corner -- and #stmic, still painted on top as a
-   positioned element, covers it. tests/collide.js caught the real
-   overlap (#sttype's own centre landing on #stmic) that every manual
-   check this round ran against the Full Dashboard only missed. #sttype
-   gets the same absolute escape, parked beside #stmic with the row's own
-   8px gap (20+44+8), not under it. */
-body.tab-story:not(.st-full) #stmic~#sttype{position:absolute;top:20px;left:72px;z-index:2}
+   only its children leave that row's flow; the row itself is left with
+   no height anything needs, since nothing of it still displays.
+   OVERRIDDEN, 1 December: both icons on the left now, not one on each
+   corner -- his words, "the mini dashboard icon to the right of source,
+   we're going to move that to the left," and #stmic is gone with the
+   talk control itself (see .st-glow above and stWire in ui/storyui.js).
+   #sttype takes the corner #stmic used to hold; #stdash, moved into
+   .st-hdbtns beside it in the markup, takes the spot beside it, the same
+   8px gap the two used to keep (20+44+8). stHeroPlace (ui/storyui.js)
+   still arcs both around the circle at runtime; these are the resting
+   positions under it. */
+body.tab-story:not(.st-full) #sttype{position:absolute;top:20px;left:20px;z-index:2}
+body.tab-story:not(.st-full) #stdash{position:absolute;top:20px;left:72px;z-index:2}
 /* THE HELLO CONTROL, 21 November, his words: "a button on top of the
    center of the interface... very benign. When you click on it, it
    activates it." Sits inside .st-glow (already position:relative, above),
@@ -6312,9 +6306,9 @@ body.tab-story.st-full #stsrc:empty{display:none}
    so the wide pill padding built for icon-plus-word goes with it, and the
    flat panel-2 fill (a grey in every lighting but Snow) goes too: at rest
    this is a bare icon, the glow ring below the only thing marking it as a
-   control. Listening still fills solid alarm red and Dashboard-open solid
-   accent, both real state and neither one grey; see .st-mic.on and
-   .st-dash.on below, unchanged. */
+   control. Dashboard-open fills solid accent, see .st-dash.on below,
+   unchanged. Listening used to fill .st-mic solid alarm red; that moved
+   to .st-glow.on below, 1 December, with the talk control itself. */
 /* THE KEYBOARD JOINS THIS SAME RING, 14 November. His words: "the entire
    interface and UI UX feels like it's integrated into one design." It had
    its own bare, ringless treatment before (the now-deleted .st-type rule
@@ -6322,16 +6316,16 @@ body.tab-story.st-full #stsrc:empty{display:none}
    Dashboard; moved into their own row (.st-hdbtns, see ui/storyui.js), it
    reads as a third member of the same control rather than a second
    language, which is the "one design" he is naming, not a separate ask. */
-.st-mic,.st-dash,.st-type{min-height:var(--tap);min-width:var(--tap);display:inline-flex;align-items:center;
+.st-dash,.st-type{min-height:var(--tap);min-width:var(--tap);display:inline-flex;align-items:center;
  justify-content:center;gap:6px;background:none;border:0;color:var(--ink);font-weight:600;
  border-radius:50%;padding:0 10px;font-family:var(--sans);font-size:13.5px;cursor:pointer;
  box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 30%,transparent);
  transition:background var(--t-element) var(--ease-out),border-color var(--t-element) var(--ease-out),
   color var(--t-element) var(--ease-out),box-shadow var(--t-element) var(--ease-out),
   transform var(--t-micro) var(--ease-out)}
-.st-mic svg,.st-dash svg,.st-type svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;
+.st-dash svg,.st-type svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;
  stroke-linejoin:round;flex:0 0 auto}
-.st-mic:hover,.st-dash:hover,.st-type:hover{color:var(--ink);transform:translateY(-1px);
+.st-dash:hover,.st-type:hover{color:var(--ink);transform:translateY(-1px);
  box-shadow:0 0 0 1.5px var(--accent),0 4px 14px color-mix(in srgb,var(--accent) 30%,transparent)}
 /* Dashboard filled when it is open, the same accent-on-accent pairing the
    Commit button already carries, so "on" reads as on and not just outlined.
@@ -6343,26 +6337,35 @@ body.tab-story.st-full #stsrc:empty{display:none}
    for the ruling. tier1 is the house's own small-label class; this only
    tightens the gap to the glow it sits beside. */
 .st-talklbl{margin:0 0 6px 2px}
-.st-dot{width:8px;height:8px;border-radius:50%;flex:0 0 auto;position:relative;
+/* TALK MOVES ONTO THE CIRCLE ITSELF, 1 December. His words: "to talk and to
+   stop talking to source, you click the image of source. So clicking on
+   source will activate it." .st-mic is gone; .st-glow (the wrapper that
+   already holds #stuni and outlives every repaint under it, see
+   ui/storyui.js) is a real button now, and carries what .st-mic used to:
+   a visible focus ring for the keyboard, and the dot that showed green
+   while recording, red while typing, now anchored to the glow's own corner
+   instead of sitting inline beside a word. A ring, not a solid fill: this
+   wrapper also holds the face itself, so painting it solid alarm red the
+   way the small pill used to would have fought the reading drawn inside
+   it, not sat beside it. */
+.st-glow{cursor:pointer}
+.st-glow:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:var(--r-s)}
+.st-glow.on{box-shadow:0 0 0 1.5px var(--alarm),0 2px 16px color-mix(in srgb,var(--alarm) 32%,transparent)}
+.st-dot{width:8px;height:8px;border-radius:50%;flex:0 0 auto;position:absolute;top:10px;right:10px;z-index:2;
  background:var(--alarm);transition:background var(--t-element) var(--ease-out)}
-.st-mic.on{background:var(--alarm);border-color:var(--alarm);color:#fff;font-weight:500;
- box-shadow:0 0 0 1.5px var(--alarm),0 2px 12px color-mix(in srgb,var(--alarm) 38%,transparent)}
-.st-mic.on .st-dot{background:#fff;animation:micPulse 1.15s ease-in-out infinite}
+.st-glow.on .st-dot{background:#fff;animation:micPulse 1.15s ease-in-out infinite}
 /* the ring is the dot's own ::after, not a third element, so it travels
    with it and needs nothing wired */
-.st-mic.on .st-dot::after{content:"";position:absolute;inset:-5px;border-radius:50%;
+.st-glow.on .st-dot::after{content:"";position:absolute;inset:-5px;border-radius:50%;
  border:1.5px solid #fff;opacity:0;pointer-events:none;
  animation:micRing 1.15s ease-out infinite}
 @keyframes micPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.78)}}
 @keyframes micRing{0%{opacity:.55;transform:scale(.35)}100%{opacity:0;transform:scale(2)}}
-/* mm:ss, ROUND LV. The same numeric family the chart's own figures use, so
-   it reads as a measurement and not as more label. */
-.st-mictime{font-family:var(--num);font-variant-numeric:tabular-nums;font-size:13px;opacity:.92}
-body.quiet .st-mic.on .st-dot,body.rm .st-mic.on .st-dot{animation:none;opacity:1}
-body.quiet .st-mic.on .st-dot::after,body.rm .st-mic.on .st-dot::after{animation:none;opacity:0}
+body.quiet .st-glow.on .st-dot,body.rm .st-glow.on .st-dot{animation:none;opacity:1}
+body.quiet .st-glow.on .st-dot::after,body.rm .st-glow.on .st-dot::after{animation:none;opacity:0}
 @media (prefers-reduced-motion:reduce){
- .st-mic.on .st-dot{animation:none;opacity:1}
- .st-mic.on .st-dot::after{animation:none;opacity:0}}
+ .st-glow.on .st-dot{animation:none;opacity:1}
+ .st-glow.on .st-dot::after{animation:none;opacity:0}}
 /* ============================================================
    THE EDITOR IS TWO LAYERS IN REGISTER.
 
@@ -9422,7 +9425,6 @@ body.tab-ritual:not(.lshut) #rit .rv-addx{display:none}
     to 432. Everything in the chain is allowed to shrink, and the mic keeps its
     tap height while its label wraps. */
  .st-colw,.st-hd>*{min-width:0}
- .st-mic{flex-wrap:wrap;height:auto;padding-top:6px;padding-bottom:6px}
  /* and the lighting switch is a segmented row of six that cannot fit on one */
  #setthemes{flex-wrap:wrap}
  .tl,.howto{position:static;transform:none;text-align:left;max-width:none;
@@ -43532,50 +43534,8 @@ var SRC_INTENT_MAXW={'just listen':5, 'never mind':4, 'nevermind':4, 'drop it':4
    phrase, for vent and move on only. */
 var SRC_REPORT=['told','tells','asked','asks','said','says','yelled','shouted','screamed','begged','ordered'];
 var SRC_SHIFT_PAIR=[['talk about','instead']];
-/* Reported speech is not a live conversational instruction. */
-function srcPeerReportedAfter(raw,nm,at,phrase){
- var end=nm.map[at+phrase.length];
- if(typeof end!=='number')return false;
- var tail=raw.slice(end+1);
- if(phrase==='can you hear')tail=tail.replace(/^\s+me\b/i,'');
- var m=/^[\s"'”’]*([,?!])([\s"'”’]*)((?:(?:i|he|she|they|we|you)|(?:my|his|her|their|our)\s+[a-z]+))\s+(?:said|asked|told|says|asks|tells|shouted|yelled)\b/i.exec(tail);
- return !!m&&(m[1]===','||/[\"'”’]/.test(m[2])||m[3]===m[3].toLowerCase());
-}
-function srcPeerDeclinesShift(s,at,floor){
- return /\b(?:dont|do not|didnt|did not|doesnt|does not|wouldnt|would not)\s+(?:(?:really|actually)\s+)?want\s+to\s*$/.test(s.slice(Math.max(0,floor+1),at+1));
-}
 function srcIntent(turn){
- var raw=String(turn||''), nm=normMap(raw), s=nm.s, words=s.trim()?s.trim().split(' ').length:0;
- /* Guard every control against reported speech. Negation and short
-    directive bounds belong to the direct clause, not an earlier sentence. */
- function clause(at){
-  var pos=nm.map[at+1], before=raw.slice(0,pos), tail=before.split(/[.!?;\n]/).pop();
-  var boundary=before.length-tail.length-1, floor=-1;
-  if(boundary>=0)for(var x=at;x>=0;x--)if(nm.map[x]<=boundary){floor=x;break;}
-  var part=normMap(tail+raw.slice(pos).split(/[.!?;\n]/)[0]).s.trim();
-  return {floor:floor,words:part?part.split(' ').length:0,reported:normMap(tail).s.trim().split(' ').slice(-6).some(function(w){return SRC_REPORT.indexOf(w)>=0;})};
- }
- /* Direct whole-turn listening requests use the existing entry-wide
-    vent contract. Advice-only and one-question declines are separate. */
- /* Scope is explicit. A temporary pause, an individual decline and a
-    request not to give advice do not grant permission to change the entry. */
- var direct=raw.trim().replace(/[.!?]+$/,'').trim().replace(/[’]/g,"'");
- var quoted=/^["“']|["”']$/.test(direct);
- /* Asking whether stopping is allowed is not a decision to Move on. */
- if(/^can i stop talking$/.test(s.trim()))return null;
- if(!quoted){
-  if(/^(?:please )?(?:can you )?just listen for now$/i.test(direct)||/^(?:please )?listen without questions for now$/i.test(direct))
-   return {intent:'listen_pause',cue:s.trim()};
-  if(/^(?:okay[,.]?\s+)?(?:you can ask questions again|please ask questions again|we can go back to questions|can we go back to questions)$/i.test(direct))
-   return {intent:'listen_resume',cue:s.trim()};
-  if(/^(?:i (?:don't|do not) (?:need|want) advice(?: right now)?|no advice(?: please)?|please don't give me advice)$/i.test(direct))
-   return {intent:'decline_advice',cue:s.trim()};
-  if(/^(?:i(?:'d| would) rather not answer (?:that|this)(?: question)?|i (?:don't|do not) want to answer (?:that|this)(?: question)?|can we skip (?:that|this) question|please skip (?:that|this) question|let's leave (?:that|this) question there)$/i.test(direct))
-   return {intent:'decline_question',cue:s.trim()};
- }
- if(quoted&&/^(?:please )?(?:can you )?just listen for now$/.test(s.trim()))return null;
- if(/^(?:please )?(?:just hear me out|i only want you to listen|i just want to be heard)$/.test(s.trim()))
-  return {intent:'vent',cue:s.trim()};
+ var nm=normMap(String(turn||'')), s=nm.s, words=s.trim()?s.trim().split(' ').length:0;
  if(!words)return null;
  for(var i=0;i<SRC_INTENT_ORDER.length;i++){var k=SRC_INTENT_ORDER[i], list=SRC_INTENT[k];
   /* VENT AND MOVE ON ARE SHORT TURNS TOO, 18 November. They were the two
@@ -43588,15 +43548,14 @@ function srcIntent(turn){
   if((k==='reject'||k==='clarify'||k==='vent'||k==='move_on')&&words>SRC_INTENT_SHORT)continue;
   for(var j=0;j<list.length;j++){var c=' '+list[j]+' ', at=s.indexOf(c);
    if(at<0)continue;
-   while(at>=0&&(clause(at).reported||srcPeerReportedAfter(raw,nm,at,list[j])||(k==='shift'&&srcPeerDeclinesShift(s,at,clause(at).floor))))at=s.indexOf(c,at+1);
-   if(at<0)continue;
-   if(SRC_INTENT_MAXW[list[j]]&&clause(at).words>SRC_INTENT_MAXW[list[j]])continue;
+   if(SRC_INTENT_MAXW[list[j]]&&words>SRC_INTENT_MAXW[list[j]])continue;
+   if((k==='vent'||k==='move_on')&&s.slice(0,at).trim().split(' ').slice(-6).some(function(w){return SRC_REPORT.indexOf(w)>=0;}))continue;
    /* the phrases that carry their own no are read as said; the others are
       set aside when a no stands before them, except clarify's, above */
-   if(k!=='clarify'&&!/^(dont|do not)/.test(list[j])&&srcNegated(s,at+1,clause(at).floor))continue;
+   if(k!=='clarify'&&!/^(dont|do not)/.test(list[j])&&srcNegated(s,at+1))continue;
    return {intent:k, cue:list[j]};}
   if(k==='shift')for(var q=0;q<SRC_SHIFT_PAIR.length;q++){var a=s.indexOf(' '+SRC_SHIFT_PAIR[q][0]+' ');
-   if(a>=0&&!clause(a).reported&&!srcPeerDeclinesShift(s,a,clause(a).floor)&&!srcNegated(s,a+1,clause(a).floor)&&s.indexOf(' '+SRC_SHIFT_PAIR[q][1]+' ',a)>a)
+   if(a>=0&&!srcNegated(s,a+1)&&s.indexOf(' '+SRC_SHIFT_PAIR[q][1]+' ',a)>a)
     return {intent:'shift', cue:SRC_SHIFT_PAIR[q].join(' ')};}}
  return null;}
 
@@ -43663,15 +43622,8 @@ var SRC_ACT_ORDER=['check','complain','ask','thanks','bye','greet','brief'];
 var SRC_ACT_MAXW={'you keep saying':6,'you keep asking':6};
 var SRC_ACT_SHORT={check:8, complain:SRC_INTENT_SHORT, ask:SRC_INTENT_SHORT, thanks:5, bye:4, greet:6, brief:5};
 function srcAct(turn){
- var raw=String(turn||''), nm=normMap(raw), s=nm.s, ws=s.trim()?s.trim().split(' '):[];
+ var s=normMap(String(turn||'')).s, ws=s.trim()?s.trim().split(' '):[];
  if(!ws.length)return null;
- /* Role and choice questions must occupy the whole turn. */
- var direct=raw.trim().replace(/[.!?]+$/,'').trim();
- if(!/^["“'‘]|["”'’]$/.test(direct)){
-  var role=s.trim();
-  if(/^(?:are you a (?:therapist|clinician)|can you diagnose me|do you diagnose people|why (?:do you ask|are you asking) questions|do i have to answer(?: your questions)?|can i (?:stop talking|leave that unanswered)|(?:can|will) you tell me what to do|can you read my mind|do you know what i am thinking)$/.test(role))
-   return {act:'ask',cue:role};
- }
  for(var i=0;i<SRC_ACT_ORDER.length;i++){var k=SRC_ACT_ORDER[i], list=SRC_ACT[k];
   if(ws.length>SRC_ACT_SHORT[k])continue;
   if(k==='brief'){
@@ -43679,19 +43631,6 @@ function srcAct(turn){
    continue;}
   for(var j=0;j<list.length;j++){var at=s.indexOf(' '+list[j]+' ');
    if(at<0)continue;
-   /* A reported question belongs to the story, not to Source AI.
-      Match within the same clause, and keep later direct occurrences. */
-   if(k==='ask'||k==='check'||k==='complain'||k==='greet'){
-    while(at>=0){
-     var before=raw.slice(0,nm.map[at+1]), clause=before.split(/[.!?;\n]/).pop();
-     var prefix=normMap(clause).s.trim().split(' '), last=prefix.pop();
-     if(k==='complain'&&last==='keep'&&prefix[prefix.length-1]==='you'){prefix.pop(); last=prefix.pop();}
-     if(/^(me|him|her|us|them|you)$/.test(last))last=prefix.pop();
-     if(SRC_REPORT.indexOf(last)<0&&!srcPeerReportedAfter(raw,nm,at,list[j]))break;
-     at=s.indexOf(' '+list[j]+' ',at+1);
-    }
-    if(at<0)continue;
-   }
    /* a greeting opens the turn, "hi" anywhere else is a word in a story;
       "how are you" is the one asked anywhere in it. NO NEGATION GUARD,
       unlike srcIntent: every act but brief is a question to Source AI, and
@@ -54043,7 +53982,7 @@ addEventListener('click',function(e){
   /* voice is the one door now, round of 29 October; #sttext is still the
      crisis path's own box and still gets the focus when that is what is
      on screen (STV.crisis&&!STV.chat) */
-  var ta=document.getElementById('sttext')||document.getElementById('stmic'); if(ta)ta.focus(); return;}
+  var ta=document.getElementById('sttext')||document.querySelector('.st-glow'); if(ta)ta.focus(); return;}
  if(k==='nine'){runRecogniseDrill();return;}
  if(k==='ages'){runAgeDrill();return;}
  if(k==='avatar'){runAvatarDrill();return;}});
@@ -72247,32 +72186,15 @@ function stRender(){
       and the live dot already say listening to a sighted eye; the hover
       explanation of how to stop is only worth having before a person has
       started, so it is only a carrier then. */
-   +(show?'':'<button class="st-mic'+(ST_LISTEN?' on':'')+'" id="stmic" type="button" aria-label="'
-   +(ST_LISTEN?'Listening':'Talk')+'"'
-   +(ST_LISTEN?'':' title="Talk by speaking instead of typing. What you say goes to your browser\'s speech service; typing does not leave this device."')+'>'
-   +'<span class="st-dot"></span>'
-   /* AN ACTUAL TALK BUBBLE, 10 November, his words: "the talk icon is an
-      actual talk bubble icon." The capsule-and-stand microphone glyph
-      that stood here read as a recording control, not as talk, and he
-      had already asked for a bubble once before (9 November, "I want a
-      talk icon on the left"), answered with the mic glyph below it
-      instead: this is the actual shape, not a second pass at the same
-      one. Ring, not fill, the house's own icon rule: a stroked bubble
-      with its tail, no capsule. */
-   +'<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">'
-   +'<path d="M6 4h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-7.6l-3.4 2.8a.6.6 0 0 1-1-.46V15H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" stroke-linejoin="round"/></svg>'
-   /* THE WORD AND THE CLOCK ARE BOTH GONE, 9 November, his words on this
-      exact screen: "I want a talk icon on the left. No words... we don't
-      need a timer for how long it's for, get rid of that." The label the
-      button carried ("Talk"/"Listening", 29 October through 9 November,
-      more than once renamed) and the mm:ss clock (round LV, "I want the
-      time showing how long my recording is") both move to aria-label and
-      title above; a screen reader still hears exactly what it did, a
-      sighted eye reads only the icon and the dot. stmicElapsed/stMicFmt
-      stay defined and reachable (stMicTick still ticks #stmictime if that
-      id is ever reintroduced elsewhere), only this button's own two lines
-      are cut. */
-   +'</button>')
+   /* OVERRIDDEN, 1 December: his words, "the talk icon, we want to remove
+      entirely... clicking on source will activate it." #stmic (the talk
+      bubble, built 10 November) is gone. Starting and stopping listening
+      is the Source face's own job now, wired on #stfacebtn (see the
+      st-glow markup and stWire below); the live dot that lived here
+      (green while recording, red while typing) moved with it, as .on on
+      the same wrapper. stmicElapsed/stMicFmt/stMicTick stay defined and
+      reachable, unused, same discipline as every other retired control
+      in this file. */
    /* THE DOT IS GONE, round of 29 October, his words: "the chat icon still
       looks really boring, get rid of the blue dot next to it." .src-live
       was the live breathing dot beside Chat, tied to Source AI's own
@@ -72311,52 +72233,28 @@ function stRender(){
     +'<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">'
     +'<rect x="2" y="5.5" width="20" height="13" rx="2.6"/><path d="M6 10h1M9.5 10h1M13 10h1M16.5 10h1M7 14h10"/></svg>'
     +'</button>')
-   +'</div>'
-   /* THE DASHBOARD DOOR STANDS ON ITS OWN NOW, round of 29 October, found by
-      his own screenshot of the real site: Dashboard sat right beside Talk on
-      the left, both inside .st-hdbtns, which left .st-hd with one child and
-      nothing for its own justify-content:space-between to push apart. The
-      comment above always said Dashboard keeps the right; the markup did
-      not. A sibling of .st-hdbtns, not a child of it, is what that rule
-      needs to do anything. */
-   /* THE DASHBOARD DOOR, ON THE RIGHT, round of 29 October. His own 20
-      September ruling already named what that word means in this product:
-      "THE AVATAR IS THE DASHBOARD" (TASKS.md 0o), the avatar reading across
-      every tool at once. The Avatar already exists and already renders
-      (TAB.INTAKE, nm:'Avatar', renderAvatar() in ui/avatarui.js). Pressing
-      it no longer opens that tab: it toggles Imprints and Release open or
-      shut beside the conversation, simple on landing, his words "when I
-      land on this page it starts off in simple mode" and "if I press it
-      dashboard icon is lit up." Bound below, as #stdash's onclick near the
-      foot of this function. */
-   /* "MINIMIZE" ONCE IT IS OPEN, 9 November, his words: "change the word
-      dashboard when it's full to minimize." The control and its wiring
-      are unchanged, STV.dash still decides what it does; only the word a
-      person reads flips with the state it is already in, the same way
-      this button's own .on class already does. */
-   /* THE DASHBOARD DOOR WAS NOT DRAWN FROM 27 November TO 30 November.
-      Discover split into the Journal and the Imprints page, and the Release
-      column and the widget row this door showed went to the Imprints page,
-      so the door was cut on the reading that Simple and Full had no
-      difference left to toggle between. They did: Simple is Source AI
-      alone, centred, and Full is Source AI beside the imprints card with the
-      left rail. OVERRIDDEN 30 November, his words: "After the intro
-      animation, it should land on the mini dashboard. If I press the
-      dashboard button, it takes me to my normal journal and imprints. So
-      bring that mini dashboard button back." The door is restored as it
-      stood at bead7294, ring icon, word in aria-label and title only; the
-      title no longer names Release, which is on the Imprints page now. */
+   /* THE DASHBOARD DOOR MOVES INTO THE LEFT CLUSTER, 1 December. His words:
+      "the mini dashboard icon to the right of source, we're going to move
+      that to the left." It was a sibling of .st-hdbtns, pushed right by
+      .st-hd's own space-between (29 October, kept .st-hd's layout honest
+      once Talk and Dashboard both lived on the left for a spell); now it
+      is the third button inside .st-hdbtns, after the keyboard, so .st-hd
+      goes back to holding one child. Its own history: his 20 September
+      "THE AVATAR IS THE DASHBOARD" ruling, the 9 November "minimize" word
+      swap, and the 30 November restoration after Discover's split ("after
+      the intro animation, it should land on the mini dashboard... bring
+      that mini dashboard button back") all still hold; only its seat in
+      the row moved. Bound below, as #stdash's onclick near the foot of
+      this function, unchanged. */
    +(show?'':'<button class="st-dash'+(STV.dash?' on':'')+'" id="stdash" type="button" aria-label="'
     +(STV.dash?'Minimize':'Dashboard')+'" title="'
     +(STV.dash?'Minimize, back to the conversation alone':'Show your imprints beside the conversation')+'">'
    +'<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">'
    +'<rect x="3.5" y="3.5" width="7" height="7" rx="1.4"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.4"/>'
    +'<rect x="3.5" y="13.5" width="7" height="7" rx="1.4"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.4"/></svg>'
-   /* ICON ONLY, 9 November, his words: "I don't want the word dashboard,
-      I just want the icon." Same pattern as Talk beside it: the word moves
-      to aria-label and title, nothing a screen reader hears changes. */
    +'</button>')
    +'</div>'
+  +'</div>'
   /* SOURCE AI AND THE JOURNAL'S MENU CHANGED PLACES, round LO, his words: "I
      want you to swap the main journal menu with the source AI question." The
      column read Source AI, then the journal's own top line with Record on it,
@@ -72436,7 +72334,7 @@ function stRender(){
      example") on every page, and an example still refuses every write
      through showRefuse, which says why in status() at the press. */
   +(show?'<div class="st-glow"><div class="st-uni" id="stuni" aria-hidden="true"></div>'
-    +stHelloHtml()+'</div>'
+    +'<span class="st-dot" aria-hidden="true"></span>'+stHelloHtml()+'</div>'
    /* THE TEXT SCREEN HOLDS SOURCE AI'S LINE, 17 November, his words, on the
       reply printed loose under the face: "The text that pops up on the
       screen doesn't belong on the screen. It belongs on the text screen."
@@ -72469,6 +72367,7 @@ function stRender(){
      that would be destroyed and rebuilt on every key. uniMount is called
      once, after this whole panel lands, at the foot of stRender. */
   +'<div class="st-uni" id="stuni" aria-hidden="true"></div>'
+  +'<span class="st-dot" aria-hidden="true"></span>'
   +stHelloHtml()
   +'<div class="st-pe" id="stsrc" aria-label="Question"></div>'
   /* WHAT YOU ARE SAYING, WHILE YOU ARE SAYING IT, round of 29 October. His
@@ -72825,6 +72724,19 @@ function stRender(){
     lane sprang in from above the chart on each arrival at the tab. */
  stSize();
  ST_ACTIVE=typeof srcHyperSeats==='function'?srcHyperSeats(compute()):null;
+ /* THE SORT ROW IS GONE, AND THE SWITCH IS AUTOMATIC, 1 December. His
+    words: "for the imprint section, I want it to start on the story...
+    show the story elements it's capturing. I also want to be able to
+    sort by weight, and we're getting rid of point and the other one...
+    the imprint panel here, it may not actually be necessary." The team's
+    pick, his to correct on the live build: not a one-button row (Point
+    and When heard go, Weight alone has nothing to choose between), no
+    row at all. Imprints shows the story itself, the order it was told,
+    for as long as it is being told (ST_LISTEN or STV.typed); the moment
+    neither is true, it reads by Weight, with nothing to press to get
+    there. stSortPaint below still exists, now silent, so nothing that
+    calls it has to change. */
+ STV.sort=(ST_LISTEN||STV.typed)?'heard':'weight';
  stRead(); stSortPaint();
  /* the live dot's own lock call is gone with the dot, round of 29 October */
  srcLock(h.querySelector('.st-glow'));
@@ -72837,7 +72749,7 @@ function stRender(){
      stayed in force, so the next story was answered under the last one's
      rulings (measured: after "that is not me" and "I just want to vent", a
      cleared box and a new story were never asked a question). */
-  if(!ST_TEXT.trim()&&(SRC_PASSED||SRC_VENT||SRC_LISTEN_PAUSE||SRC_VERDICTS.length||SRC_LOG.length||SRC_FROM||SRC_CHAT.some(function(r){return r.w==='me';}))){
+  if(!ST_TEXT.trim()&&(SRC_PASSED||SRC_VENT||SRC_VERDICTS.length||SRC_LOG.length||SRC_FROM||SRC_CHAT.some(function(r){return r.w==='me';}))){
    SRC_PASSED=false; srcFresh(); }
   ST_PARSED=ST_TEXT.trim()?parseStory(ST_TEXT):null; stRefresh(); };
   /* the layer behind has to travel with the text, or a long entry drifts
@@ -72857,33 +72769,43 @@ function stRender(){
  if(ap)ap.onclick=stCommit;
  var hello=document.getElementById('sthello');
  if(hello)hello.onclick=stHello;
- var mic=document.getElementById('stmic');
- /* ONE ICON CARRIES BOTH DOORS, 10 November. His words, naming the hero
-    view's only two icons, the talk bubble and Dashboard: "I do want the
-    ability to type in case I want to. But that is minimized when I
-    start," with no third icon for it (his own answer, asked straight,
-    to "how should someone open the type box if the keyboard icon is not
-    one of the two icons" -- "fold into the talk bubble"). A tap still
-    talks (stMic, unchanged). A press held past stHoldMs opens the same
-    box stType already owns, never both: held._open marks that this
-    press already decided, so the click a held pointerup still fires in
-    every browser does not also call stMic and start listening on top of
-    the box that press just opened. */
- if(mic){
-  mic.onclick=function(e){ if(held._open){ held._open=false; e.preventDefault(); return; } stMic(); };
-  /* RAISED FROM 480, 12 November: his own words, "when I hit talk... a
-     text field opens up". 480ms is close enough to an ordinary press
-     (a slow click, a touchscreen tap) that the box opened on presses
-     meant as a tap. The fold-into-the-bubble ruling itself (10 November,
-     quoted above) stands; only the timing moved. */
-  var held={t:null,_open:false}, stHoldMs=700;
-  var holdGo=function(){ held.t=setTimeout(function(){ held.t=null; held._open=true; stType(); },stHoldMs); };
-  var holdStop=function(){ if(held.t){ clearTimeout(held.t); held.t=null; } };
-  mic.addEventListener('pointerdown',holdGo);
-  mic.addEventListener('pointerup',holdStop);
-  mic.addEventListener('pointerleave',holdStop);
-  mic.addEventListener('pointercancel',holdStop);}
+ /* CLICKING SOURCE IS THE TALK CONTROL NOW, 1 December. His words: "to
+    talk and to stop talking to source, you click the image of source. So
+    clicking on source will activate it." #stmic is gone (see the note
+    where its markup stood); .st-glow, the wrapper that already holds
+    #stuni and outlives every repaint of what is inside it, carries the
+    press instead. It is a real button now (role, tabindex, a key handler
+    for Enter and Space, same as any other control here), not a second,
+    invented icon: one tap starts or stops the same stMic() the bubble
+    used to call. The hold-to-type fold-in that used to live on the
+    bubble has no second home: #sttype, right beside where the bubble
+    stood, already opens typing on a plain press, so nothing is lost by
+    leaving the fold-in retired with the bubble. The dot that showed
+    green while recording, red while typing, moves here too, as .on. */
+ /* NO TITLE HERE, SAME REASON #stmic NEVER CARRIED ONE WHILE LISTENING,
+    28 November: ui/tip.js's own read() falls back to an element's native
+    title when it has no data-tip, so a title here would make the circle
+    a hover carrier for TIP, over #srcface's own key text and the
+    canvas's own no-title, no-data-tip contract (tests/talksilence.js).
+    aria-label alone carries the word to a screen reader; a sighted eye
+    reads the dot. */
+ var glow=document.querySelector('.st-glow');
+ if(glow){
+  glow.setAttribute('role','button'); glow.setAttribute('tabindex','0');
+  glow.classList.toggle('on',ST_LISTEN);
+  glow.setAttribute('aria-label',ST_LISTEN?'Listening. Press to stop talking to Source AI.':'Press to talk to Source AI.');
+  glow.onclick=stMic;
+  glow.onkeydown=function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); stMic(); } };}
  var ty=document.getElementById('sttype');
+ /* #sttype STAYS A PLAIN TOGGLE, 1 December. Pressing Chat from inside the
+    open box used to be #stmic's own job (now gone); #sttype keeps doing
+    exactly what it always did, open or close, focus staying on it either
+    way, same as the step this file's own tests/typein.js documents
+    ("pressed again, the box shuts... the focus stays on the control").
+    Closing it brings the circle back (STV.typed false again, see the
+    render ternary above), and a press there starts listening same as
+    ever; resuming the conversation from inside the box is two presses
+    now instead of one, not zero. */
  if(ty)ty.onclick=stType;
  /* DASHBOARD TOGGLES, ON THIS SCREEN, round of 29 October. His words: "when
     I land on this page it starts off in simple mode... if I press it
@@ -73126,12 +73048,16 @@ function stHeroPlace(){
   ST_HERO_RO.disconnect(); ST_HERO_RO.observe(stage); if(cv)ST_HERO_RO.observe(cv);
   [].forEach.call(jr.querySelectorAll('#stjr > *, .st-glow > *'),function(n){ ST_HERO_RO.observe(n); }); }
  var vis=function(e){ return !!(e&&e.getClientRects().length&&getComputedStyle(e).display!=='none'); };
- var mic=document.getElementById('stmic'), ty=document.getElementById('sttype'),
-  dash=document.getElementById('stdash'), ap=document.getElementById('stapply');
- var left=[mic,ty].filter(vis), right=[dash].filter(vis), low=[ap].filter(vis);
+ /* MIC IS GONE, DASH JOINS THE LEFT GROUP, 1 December, same move as the
+    markup: both live controls left of the circle now (#sttype, #stdash),
+    none on the right. Talking is the circle's own press (.st-glow,
+    stWire), which this function does not place, since it is not a
+    separate control drifting around the stage. */
+ var ty=document.getElementById('sttype'), dash=document.getElementById('stdash'), ap=document.getElementById('stapply');
+ var left=[ty,dash].filter(vis), right=[].filter(vis), low=[ap].filter(vis);
  /* every inline place this function wrote comes off first, so a control
     whose circle has gone falls back to its corner rule */
- [mic,ty,dash,ap].forEach(function(e){ if(e){ e.style.left=e.style.top=e.style.right=e.style.bottom=''; } });
+ [ty,dash,ap].forEach(function(e){ if(e){ e.style.left=e.style.top=e.style.right=e.style.bottom=''; } });
  if(!cv||cv.hidden||!jr.contains(cv))return;
  var c=cv.getBoundingClientRect(); if(!(c.width>0&&c.height>0))return;
  var cx=c.left+c.width/2, cy=c.top+c.height/2, R=Math.max(12,Math.min(c.width,c.height)/2-2)+ST_HERO_GAP;
@@ -73751,7 +73677,6 @@ function stOwn(){
  if(ST_LISTEN||ST_WANT_LISTEN){ ST_WANT_LISTEN=false; ST_LISTEN=false; ST_LISTEN_T0=null; ST_LIVE='';
   try{ if(ST_REC)ST_REC.stop(); }catch(e){} stMicAnnounce(); }
  ST_OWN=cur;
- srcVoiceReconcilePeer();
  srcChangeHistory(null);
  ST_TEXT=''; ST_PARSED=null; ST_HELLO_ON=false; SRC_PASSED=false; SRC_SAFE_UP=false; if(typeof srcFresh==='function')srcFresh();
  STV.lastFound=[]; STV.lastT=null; STV.unsaved=null; STV.safeSaid=false; STV.lastOpen=false;
@@ -73760,7 +73685,6 @@ function stOwn(){
 
 /* refresh only what the text moves, so typing never loses the caret */
 function stRefresh(){
- srcVoiceReconcilePeer();
  /* the next entry has started, so the line about the last one goes */
  if(ST_TEXT&&ST_TEXT.trim())STV.safeSaid=false;
  stDraft();
@@ -74185,7 +74109,7 @@ var SRC_LEDGER=null, SRC_LEDGER_K='';
    by srcFresh; what Commit keeps of it is a seat and an answer, evKept in
    engine/evidence.js (SK1), and never a correction's words. SRC_VENT is the person
    asking to be heard and not asked, the package's VENT. */
-var SRC_VERDICTS=[], SRC_VENT=false, SRC_LISTEN_PAUSE=false;
+var SRC_VERDICTS=[], SRC_VENT=false;
 /* WHERE THE CONVERSATION'S SUBJECT STARTS, 31 October. An offset into
    ST_TEXT, set by srcTurnCommit at the start of a turn that asks to change
    the subject (srcIntent's shift, engine/evidence.js), and nought for the
@@ -74262,26 +74186,6 @@ function srcAskVetted(turn,heard){
  var k=[ST_TEXT,SRC_FROM,SRC_CHAT.length,JSON.stringify(SRC_VERDICTS),SRC_PASSED,turn.seat,turn.why,turn.mentions,srcLedgerNow()===SRC_LEDGER&&SRC_LEDGER_K].join('\u0000');
  if(k===SRC_ASK_K&&SRC_VET)return SRC_ASK_V;
  SRC_ASK_V=srcAskBuild(turn,heard); SRC_ASK_K=k; return SRC_ASK_V;}
-/* A committed decline belongs to the question immediately before it.
-   Do not offer another wording from its known family on the same seat
-   within this subject. Never infer a decline from uncommitted journal text.
-   Other families and seats remain available, and Move on is still separate. */
-function srcPeerDeclinedFamilies(rows,from,seat){
- var out=[], pending=null, inSubject=false;
- (rows||[]).forEach(function(r){
-  if(r.w==='src'){pending=inSubject?r:null; return;}
-  if(r.w!=='me')return;
-  var here=typeof r.a==='number'&&r.a>=from;
-  if(here&&pending&&r.scope==='decline_question'&&
-    (pending.key||'').indexOf('ask|'+seat+'|')===0){
-   var family=qcFamilyOf(pending.q||'');
-   if(family&&out.indexOf(family)<0)out.push(family);}
-  pending=null; inSubject=here;
- });
- return out;}
-function srcPeerQuestionCands(cands,rows,from,seat){
- var declined=srcPeerDeclinedFamilies(rows,from,seat);
- return cands.filter(function(c){return declined.indexOf(qcFamilyOf(c.q)||c.family)<0;});}
 function srcAskBuild(turn,heard){
  var full=srcAsk(turn,heard&&heard.top&&heard.top.words), cut=full.lastIndexOf('. ');
  var L=srcLedgerNow();
@@ -74296,7 +74200,7 @@ function srcAskBuild(turn,heard){
  if(first&&!/\b(lands|land|sits)\b/.test(lead)){
   var g=srcGuessAt(turn.band);
   if(srcVetSay(g,{text:srcConvText(), ledger:L},turn.seat).ok)lead=(lead?lead+' ':'')+g;}
- var r=srcChoose(srcPeerQuestionCands([{q:full, base:full, family:'why', target:turn.seat}].concat(srcFamilyCands(lead,turn.seat)),SRC_CHAT,SRC_FROM,turn.seat),
+ var r=srcChoose([{q:full, base:full, family:'why', target:turn.seat}].concat(srcFamilyCands(lead,turn.seat)),
   {text:srcConvText(), ledger:L, asked:srcSaidBefore(), passed:SRC_PASSED});
  SRC_VET=r;
  /* NOTHING LEFT THAT PASSES, and the lead already said: the document's
@@ -74306,7 +74210,7 @@ function srcAskBuild(turn,heard){
  return r.ok?r.q:(lead||SRC_SPACE);}
 /* "Keep writing." until 17 November: wrong for a person talking, which is
    most turns, and a command where a companion would say it is still there */
-var SRC_SPACE='I’m here.';
+var SRC_SPACE='Keep going. I’m with you.';
 
 /* A QUESTION FROM WHAT YOU WROTE. Round LT, his words: "Then you need to be
    another button next to it that makes it dynamic." He did not say what
@@ -74356,11 +74260,11 @@ function srcLandVerdicts(verdicts){
  stDraft();
  if(STV.draftT)stDraftSave();
 }
-function srcFresh(){SRC_VERDICT_TEXT='';SRC_DQ='';SRC_DW='';SRC_DN=0;SRC_DNONE=false;SRC_LOG=[];SRC_DK=[];SRC_VET=null;SRC_VERDICTS=[];SRC_VENT=false;SRC_LISTEN_PAUSE=false;SRC_ASK_K='';SRC_FROM=0;SRC_VFIX='';SRC_VFIXT='';SRC_VK='';
+function srcFresh(){SRC_VERDICT_TEXT='';SRC_DQ='';SRC_DW='';SRC_DN=0;SRC_DNONE=false;SRC_LOG=[];SRC_DK=[];SRC_VET=null;SRC_VERDICTS=[];SRC_VENT=false;SRC_ASK_K='';SRC_FROM=0;SRC_VFIX='';SRC_VFIXT='';SRC_VK='';
  SRC_CHAT=[];SRC_CPRESS=false;SRC_CDRAFT='';
  /* a new entry is a new conversation, so it is greeted once again and the
     short lines a press said before are free to be said */
- SRC_OPENED=false;SRC_SPOKEN=[];srcVoiceReconcilePeer();}
+ SRC_OPENED=false;SRC_SPOKEN=[];}
 /* THE BUTTON'S QUESTIONS, ONE PER DIMENSION, 20.H1. It walked four of these
    by how many times it was pressed; srcNext now picks the dimension the
    entry has not answered, in the order written in engine/sourceai.js. Each
@@ -74554,23 +74458,10 @@ function srcChangeHistory(profile){
  var live=document.getElementById('srcsay');
  if(live&&live.textContent!==SRC_SHOWN)live.textContent=SRC_SHOWN;
 }
-/* A turn is evidence only while its offsets and words match the current
-   journal. Live edits can leave earlier chat rows until the editor closes. */
-function srcPeerRowMatches(row,text){
- return !!row&&row.w==='me'&&typeof row.t==='string'&&!!row.t.trim()&&
-  Number.isInteger(row.a)&&Number.isInteger(row.b)&&row.a>=0&&row.b>=row.a&&
-  row.b<=text.length&&text.slice(row.a,row.b)===row.t;
-}
-function srcPeerAdjacent(previous,latest,text,from){
- if(!srcPeerRowMatches(latest,text)||latest.b!==text.trimEnd().length||
-    !srcPeerRowMatches(previous,text)||previous.a<from||previous.b>latest.a||
-    /\S/.test(text.slice(previous.b,latest.a))||srcSafe(previous.t))return '';
- return previous.t;
-}
 function srcLatestUserTurn(){
  for(var i=SRC_CHAT.length-1;i>=0;i--){
   var row=SRC_CHAT[i];
-  if(row.w==='me')return srcPeerRowMatches(row,ST_TEXT)&&row.b===ST_TEXT.trimEnd().length?row:null;
+  if(row.w==='me')return row.b===ST_TEXT.trimEnd().length&&ST_TEXT.slice(row.a,row.b)===row.t?row:null;
  }
  return null;
 }
@@ -74587,19 +74478,13 @@ function srcHistoryLine(row){
  return hit.checking?' You’ve described checking in another entry, too.':'';
 }
 function srcPaint(){
- srcVoiceReconcilePeer();
  var h=document.getElementById('stsrc'); if(!h)return;
  var heard=srcHeardNow();
  /* a built question that quotes a word the person has since deleted is no
     longer true, so it goes and the walk's own question comes back */
  if(SRC_DQ&&SRC_DW&&ST_TEXT.indexOf(SRC_DW)<0){SRC_DQ='';SRC_DW='';}
  var turn=srcTurn(heard,{typed:!!ST_TEXT.trim(),passed:SRC_PASSED});
- if(STV.chat&&turn.move!=='safe'&&!document.getElementById('sttext')){
-  var beforeSync=SRC_FROM; srcChatSync();
-  /* An edited thread can reset the subject boundary. Read the new subject
-     on this same paint, not the stale slice from before synchronization. */
-  if(beforeSync!==SRC_FROM){heard=srcHeardNow();turn=srcTurn(heard,{typed:!!ST_TEXT.trim(),passed:SRC_PASSED});}
- }
+ if(STV.chat&&turn.move!=='safe'&&!document.getElementById('sttext'))srcChatSync();
  /* THE PERSON'S OWN WORDS ABOUT THE CONVERSATION, round SK, the seam
     package's VENT and CORRECT. srcTurn is the engine's and is unchanged;
     the page reads two more things it cannot. A seat the person said does
@@ -74608,7 +74493,7 @@ function srcPaint(){
     rest of the entry, the way Move on is final for it. */
  if(turn.move==='ask'){var Lt=srcLedgerNow(), ct=Lt.claims[turn.seat];
   if(ct&&(ct.state==='rejected'||ct.state==='corrected'))turn={move:'listen'};}
- if((SRC_VENT||SRC_LISTEN_PAUSE)&&(turn.move==='ask'||turn.move==='listen'))turn={move:'vent'};
+ if(SRC_VENT&&(turn.move==='ask'||turn.move==='listen'))turn={move:'vent'};
  /* A TURN THAT IS ONLY TALK IS ANSWERED AS TALK, 31 October: see srcAct in
     engine/evidence.js. It is answered before anything is asked, so a
     person who says "can you hear me" while a seat sits at seven is told it
@@ -74630,7 +74515,7 @@ function srcPaint(){
    truth:!!latest&&(!reflection||!Object.keys(storyDeclinedSeats(SRC_VERDICTS)).length),
    transparency:!history||srcHistoryAllowed(SRC_HISTORY_GRANT),
    nonHarm:!srcSafe(ST_TEXT),
-   patience:!SRC_PASSED&&!SRC_VENT&&!SRC_LISTEN_PAUSE
+   patience:!SRC_PASSED&&!SRC_VENT
   });
   if(!check.ok){reflection=''; history='';}
  }
@@ -74740,7 +74625,6 @@ function srcPaint(){
     Typed words there become a turn when the next spoken one lands, which
     syncs first (srcTurnCommit), or at Commit. */
  if(STV.chat&&turn.move!=='safe'){cur=srcChatCur(turn,heard,q,ask); fresh=srcChatNote(cur);
-  srcVoiceReconcilePeer();
   /* EVERY REPLY SPOKEN, BOTH WAYS IN. REVERSES 11 November. Ruled 13
      November, his words: "it needs to do speech to speech, text to
      speech. It needs to do them all." The 10 November ruling only ever
@@ -74760,7 +74644,7 @@ function srcPaint(){
      through ST_REC.onresult, one commit per utterance, so fresh flips
      once per thing said; a typed turn lands the moment the keyboard box
      closes and STV.typed goes false again, never on a key before that. */
-  if(fresh&&ST_WANT_LISTEN&&!STV.typed){var ticket=srcPeerVoiceTicket(cur); if(ticket)stSrcSpeak(cur.q,{historyGrant:cur.historyGrant,peerTicket:ticket});}
+  if(fresh&&ST_WANT_LISTEN&&!STV.typed)stSrcSpeak(cur.q,{historyGrant:cur.historyGrant});
   o=srcThread(turn,heard,cur,acts,why);}
  /* SAFE, TALKING: THE PERSON'S OWN WORDS STAY ON THE PAGE, 3 November. The
     conversation became the Journal's only state on 28 October, and the
@@ -75129,18 +75013,7 @@ function srcChatCur(turn,heard,q,ask){
     which leaves out the row being repainted, so a repaint picks what the
     push picked. */
  var said=srcSaidBefore(), keys=srcChatKeysBefore(), lines;
- var quiet=turn.move==='vent'||turn.move==='pass';
- var hl=srcHeardLines(quiet);
- if(turn.act==='listen_pause'){r.key='act|listen_pause'; lines=['I’ll just listen.'];}
- else if(turn.act==='listen_resume'){r.key='act|listen_resume'; lines=quiet?['I’ll keep listening.']:['Okay.'];}
- else if(turn.act==='decline_advice'){r.key='act|decline_advice'; lines=['Okay. No advice.'];}
- else if(turn.act==='decline_question'){r.key='act|decline_question'; lines=['Okay. You can leave that unanswered.'];}
- else if(turn.act==='ask'){
-  var current=SRC_CHAT.filter(function(row){return row.w==='me';}).pop();
-  r.key='act|ask'; lines=srcPeerDirectAsk(current&&current.t,quiet)||(quiet?SRC_QUIET_ACT.ask:SRC_ACT_SAY.ask);
- }
- else if(turn.act&&quiet){r.key='act|'+turn.act; lines=SRC_QUIET_ACT[turn.act]||SRC_QUIET_HEARD;}
- else if(turn.act==='clarify'){r.key='act|clarify'; lines=srcClarifyLines(turn,keys);}
+ if(turn.act==='clarify'){r.key='act|clarify'; lines=srcClarifyLines(turn,keys);}
  else if(turn.act){r.key='act|'+turn.act; lines=SRC_ACT_SAY[turn.act];}
  /* an ask's key carries the family question since round SK: the lead's
     count still updates in place, and a new question after a reply is a new
@@ -75174,11 +75047,6 @@ function srcChatCur(turn,heard,q,ask){
     other thread, Source AI listens, round SK */
  else if(top&&!srcLedgerNow().thread&&srcLedgerNow().claims[top.seat]&&
   ['rejected','corrected'].indexOf(srcLedgerNow().claims[top.seat].state)>=0){r.key='say|'; lines=[];}
- /* A fresh, vetted explicit contrast connects what the person intended
-    with what they did. In ordinary listening it is more relevant than
-    repeating an evidence-seat mirror. Keep the existing safety, quiet,
-    explicit question, correction and reflection paths above it. */
- else if(turn.move==='listen'&&hl.sp.indexOf('contrast|')===0){r.key='say|'; lines=[hl.lines[0]];}
  else if(top){var L=srcLedgerNow(), c=(L.thread&&L.claims[L.thread])||top, w=srcQuote(c.words), ctx={text:srcConvText(), ledger:L};
   /* SAID AS FACT ONCE THE PERSON SAID IT FITS, SAID AS A GUESS BEFORE, 17
      November. It used to drop the place outright until a yes, which is why
@@ -75189,7 +75057,7 @@ function srcChatCur(turn,heard,q,ask){
      the verdict row, beside the three ways to answer it (srcVerdictHtml). */
   var fact=EV_PLACEABLE.indexOf(c.state)>=0;
   var line=(w?srcMirror(w)+' ':'')+(fact?'It lands '+srcPlace(c.band)+'.':srcGuessAt(c.band));
-  if(!srcVetSay(line,ctx,c.seat).ok)line=w?srcMirror(w):'';
+  if(!srcVetSay(line,ctx,c.seat).ok)line=w?srcMirror(w):srcNone();
   /* the same word said again is said back with how often, and only when
      that count is the ledger's own and the line passes the same checks */
   var more=(w&&(c.words||[]).length===1&&(+c.mentions||0)>1)?'You said '+w+' '+srcTimes(c.mentions)+'.':'';
@@ -75201,11 +75069,8 @@ function srcChatCur(turn,heard,q,ask){
     and "I'm listening" the answer to the next; now the answer is about what
     was said when it can be, and otherwise one of seven that are tried in
     turn. */
- /* A direct conversational act must still receive a relevant answer
-    after its wording pool is exhausted. Reuse appropriate language
-    rather than selecting an unused but unrelated acknowledgement. */
- var replies=lines||[];
- r.q=srcPick(turn.act&&replies.some(Boolean)?replies:replies.concat(hl.lines),said);
+ var hl=srcHeardLines(turn.move==='vent'||turn.move==='pass');
+ r.q=srcPick(lines.concat(hl.lines),said);
  var usedPrior=(heard&&heard.seats||[]).some(function(seat){return seat.earlier>0;});
  if(r.q&&(turn.history||usedPrior)&&srcHistoryAllowed(SRC_HISTORY_GRANT)){
   r.historyGrant=SRC_HISTORY_GRANT;
@@ -75286,10 +75151,9 @@ function srcChatKeysBefore(){
    and also says a feeling, "what do you mean, I am furious", is about
    being furious, by the same no-seat rule as every act. */
 function srcActNow(){
- var row=srcLatestUserTurn(), t=row&&row.t;
+ var t=null; SRC_CHAT.forEach(function(r){if(r.w==='me')t=r.t;});
  if(!t)return null;
  var it=srcIntent(t);
- if(it&&/^(?:listen_pause|listen_resume|decline_advice|decline_question)$/.test(it.intent))return row.scope===it.intent?it.intent:null;
  /* A NO IS ANSWERED NOW, 18 November: the verdict was recorded and the reply
     was "Go on, I'm following you", as if nothing had been said. It is an act
     when it carries no seat of its own, like a change of subject. */
@@ -75375,170 +75239,60 @@ var SRC_LISTENING='I\u2019m listening.';
    None holds a why, a place, a canon name or a feeling word, so each
    passes srcVetSay as written; tests/srcchat.js holds that. */
 var SRC_ACT_SAY={
- check:['Yes, I hear you.', 'I can hear you.', 'Yes, I got that.'],
- greet:['Hello.', 'Hi there.', 'Good to hear from you.'],
- ask:['I’m Source AI. I work from what you share.',
-  'I look for connections in what you write or say.',
-  'I reflect what I notice. You can tell me if it fits.'],
- brief:['Okay.', 'Got it.', 'Understood.'],
+ check:['Yes, I hear you.', 'Still here, and I hear you. Say what happened.', 'I hear you. Go ahead.'],
+ greet:['Hello. I hear you.', 'Hi. I’m here.', 'Still here. Say what happened.'],
+ ask:['I am Source AI. You say what happened, and I find where it sits in your body. I ask one question at a time.',
+  'I work only from what you say. Say one thing that happened today.',
+  'Say what happened, in your own words. I follow where it goes.'],
+ brief:['Say more about that.', 'Go on. One sentence about what happened.', 'Keep going.'],
  shift:['Okay. We set that down. What do you want to talk about instead?', 'Okay, new subject. Go ahead.', 'Okay. What is next?'],
  /* 18 November, with the three acts and the no in engine/evidence.js and
     srcActNow. complain is the owner's own complaint, answered the way the
     package answers a correction: take it, do not argue. None names a place,
     a feeling or a why, and none asks, so each passes srcVetSay as written. */
- complain:['You’re right, I said that already.', 'Fair. I’ll drop that one.', 'I’ll stop repeating that.'],
- thanks:['You’re welcome.', 'Anytime.', 'Of course.'],
+ complain:['You’re right, I said that already. Go on.', 'Fair. I’ll drop that one.', 'Okay. That one is done. Say what is next.'],
+ thanks:['You’re welcome.', 'Anytime. I’m still here.', 'Of course. Go on if there is more.'],
  bye:['Okay. I’ll be here when you want to talk.', 'Take care.', 'Okay. Go well.'],
  reject:['Okay. That one was off. I’ll drop it.', 'Got it. Not that one.', 'Fair. I’ll set that down.']};
-/* A listening turn does not need a task attached to it. Use the person's
-   own words when we have a new grounded fragment; otherwise acknowledge the
-   turn without pressing for a story, a body location or another answer.
-   Explicit questions still go through the existing question gate. */
-var SRC_HEARD=['I hear you.', 'I’m with you.', 'Okay.', 'Got it.', 'I’m following.', 'Understood.', 'I hear what you’re saying.'];
-/* A person can keep talking without being asked or prompted to do so.
-   These replies are acknowledgements, not instructions. Direct requests
-   about the conversation still receive an answer while questions are off. */
-var SRC_QUIET_HEARD=['I hear you.', 'I’m here.', 'Understood.', 'I’m listening.'];
-var SRC_QUIET_ACT={
- check:['Yes, I hear you.', 'I hear you.'],
- greet:['Hello.', 'Hi.'],
- ask:['I work from your own words.'],
- clarify:['I work from your own words.'],
- brief:['Okay.', 'Understood.'],
- shift:['Okay. We can change the subject.'],
- complain:['I’ll leave that there.'],
- thanks:['You’re welcome.', 'Of course.'],
- bye:['Take care.'],
- reject:['Okay. I’ll drop that.']};
-/* Reflect an explicit contrast without inventing an emotion or cause.
-   A leading "but" can connect only to the immediately preceding user
-   turn within the current subject. No other record is read. */
-function srcPeerContrast(text,prior){
- var now=String(text||'').trim().replace(/[.!]$/,'').toLowerCase();
- var before=String(prior||'').trim().replace(/[.!]$/,'').toLowerCase();
- var intend='((?:(?:really )?(?:wanted|meant|planned|tried|hoped)|was (?:going|hoping)) to (?:stay|leave|speak(?: up)?|stop|wait|say no|say yes|ask for help|stay quiet|sleep|explain|set a boundary|tell (?:him|her|them) the truth))';
- var acted='(left|stayed|spoke|stopped|waited|said yes|said no|asked for help|stayed quiet|walked away|walked out|kept quiet|ended up leaving|stayed awake|agreed|lied|gave up)';
- var peerIntention=function(s){return s.replace(/^was (going|hoping) to /,'were $1 to ');};
- var m=new RegExp('^i '+intend+'(?:,? but (?:i )?|\\. instead,? i )'+acted+'$').exec(now);
- if(m)return 'You '+peerIntention(m[1])+', but you '+m[2]+'.';
- m=new RegExp('^i '+acted+',? but i '+intend+'$').exec(now);
- if(m)return 'You '+m[1]+', but you '+peerIntention(m[2])+'.';
- m=new RegExp('^(?:but i |instead,? i )'+acted+'$').exec(now);
- var p=new RegExp('^i '+intend+'$').exec(before);
- if(m&&p)return 'You '+peerIntention(p[1])+', but you '+m[1]+'.';
- /* Present intentions and actions remain in the present, not a past event.
-    These are explicit first-person contrasts, never implied reasons. */
- var present='((?:want|hope|plan|mean|try) to (?:stay|leave|speak(?: up)?|stop|wait|say no|say yes|ask for help|stay quiet|sleep|explain|set a boundary|tell (?:him|her|them) the truth))';
- var presentAct='(stay|leave|speak(?: up)?|stop|wait|say yes|say no|stay quiet|stay awake|agree|lie|give up|walk away|keep quiet)';
- m=new RegExp('^i '+present+',? (?:but|yet) (?:i )?'+presentAct+'$').exec(now);
- if(m)return 'You '+m[1]+', but you '+m[2]+'.';
- m=new RegExp('^but i '+presentAct+'$').exec(now);
- p=new RegExp('^i '+present+'$').exec(before);
- if(m&&p)return 'You '+p[1]+', but you '+m[1]+'.';
- /* A stated obligation is a belief or feeling, not an established fact.
-    Keep that distinction in the response. Only the person connects the
-    two clauses, either in one turn or across an adjacent explicit "but". */
- var choice='(?:stay|leave|speak(?: up)?|stop|wait|say no|say yes|ask for help|stay quiet)';
- var constraint='((?:felt|thought) i had to '+choice+')';
- var asConstraint=function(x){return x.replace(/ i had to /,' you had to ');};
- m=new RegExp('^i '+intend+',? (?:but|yet) i '+constraint+'$').exec(now);
- if(m)return 'You '+peerIntention(m[1])+', but you '+asConstraint(m[2])+'.';
- m=new RegExp('^i '+constraint+',? (?:but|yet) i '+intend+'$').exec(now);
- if(m)return 'You '+asConstraint(m[1])+', but you '+peerIntention(m[2])+'.';
- m=new RegExp('^but i '+constraint+'$').exec(now);
- p=new RegExp('^i '+intend+'$').exec(before);
- if(m&&p)return 'You '+peerIntention(p[1])+', but you '+asConstraint(m[1])+'.';
- /* Even though and yet are explicit contrasts too, not inferred causes. */
- m=new RegExp('^i '+acted+',? even though i '+intend+'$').exec(now);
- if(m)return 'You '+m[1]+', even though you '+peerIntention(m[2])+'.';
- m=new RegExp('^i '+intend+',? yet (?:i )?'+acted+'$').exec(now);
- if(m)return 'You '+peerIntention(m[1])+', yet you '+m[2]+'.';
- /* Bounded plans with a stated object, not free-text inference. */
- var person='(?:friend|sister|brother|mother|father|partner|colleague|manager|teacher|parents)';
- var thing='(?:degree|course|project|report|assignment|book|application|training)';
- var task='(?:(?:call|text|email|visit) my '+person+'|(?:finish|complete|start) my '+thing+')';
- var plan='((?:(?:really )?(?:wanted|meant|planned|tried|hoped)|was (?:going|hoping)) to '+task+')';
- var result='(forgot|dropped out|ran out of time|missed it|put it off)';
- var perspective=function(s){return peerIntention(s).replace(/\bmy\b/g,'your');};
- m=new RegExp('^i '+plan+'(?:,? but (?:i )?|\\. instead,? i )'+result+'$').exec(now);
- if(m)return 'You '+perspective(m[1])+', but you '+m[2]+'.';
- m=new RegExp('^(?:but i |instead,? i )'+result+'$').exec(now);
- p=new RegExp('^i '+plan+'$').exec(before);
- if(m&&p)return 'You '+perspective(p[1])+', but you '+m[1]+'.';
- /* Compose bounded everyday intention/action clauses, rather than storing
-    entire example sentences. Keep tense and the person's connective; the
-    clause grammar deliberately excludes reported, hypothetical and
-    negated actions, and does not interpret another person's behaviour. */
- var everyday='(?:rest|apologize|apologise|exercise|cook|study|work|save money|pay the (?:rent|bill)|buy (?:groceries|food)|finish (?:the|my) (?:report|assignment|project)|take a break|go home|go for a walk)';
- var pastEvery='(?:kept working|kept studying|changed my mind|bought (?:groceries|food)|paid the (?:rent|bill)|worked late|stayed home|went home|went for a walk|took a break|spent (?:the|my) money|finished (?:the|my) (?:report|assignment|project))';
- var nowEvery='(?:keep working|keep studying|change my mind|buy (?:groceries|food)|pay the (?:rent|bill)|work late|stay home|go home|go for a walk|take a break|spend (?:the|my) money|finish (?:the|my) (?:report|assignment|project))';
- var frames=[
-  ['((?:wanted|meant|planned|tried|hoped|intended|was going|was hoping) to '+everyday+')','('+pastEvery+')'],
-  ['((?:want|mean|plan|try|hope|intend) to '+everyday+')','('+nowEvery+')']];
- for(var j=0;j<frames.length;j++){
-  var intent=frames[j][0], action=frames[j][1];
-  m=new RegExp('^i '+intent+',? (but|yet) (?:i )?'+action+'$').exec(now);
-  if(m)return 'You '+perspective(m[1])+', '+m[2]+' you '+perspective(m[3])+'.';
-  m=new RegExp('^i '+action+',? (but|even though) i '+intent+'$').exec(now);
-  if(m)return 'You '+perspective(m[1])+', '+m[2]+' you '+perspective(m[3])+'.';
-  m=new RegExp('^(but|instead),? i '+action+'$').exec(now);
-  p=new RegExp('^i '+intent+'$').exec(before);
-  if(m&&p)return m[1]==='but'?'You '+perspective(p[1])+', but you '+perspective(m[2])+'.':'You '+perspective(p[1])+'. Instead, you '+perspective(m[2])+'.';
- }
- /* Keep distinct stated events distinct: no invented causal connective. */
- var outcome='(ended up (?:leaving|staying|waiting|walking away|staying quiet))';
- m=new RegExp('^i '+intend+'\\. i '+outcome+'$').exec(now);
- if(m)return 'You '+peerIntention(m[1])+'. You '+m[2]+'.';
- m=new RegExp('^i '+outcome+'$').exec(now);
- p=new RegExp('^i '+intend+'$').exec(before);
- if(m&&p)return 'You '+peerIntention(p[1])+'. You '+m[1]+'.';
- return '';
-}
-/* Answer the direct question using its recognized cue, without new evidence or history. */
-function srcPeerDirectAsk(text,quiet){
- var act=srcAct(text); if(!act||act.act!=='ask')return null;
- var cue=act.cue;
- if(/^(are you a (?:therapist|clinician))$/.test(cue))
-  return ['No. I’m not a therapist or clinician.','I’m Source AI, not a clinician.'];
- if(/^(can you diagnose me|do you diagnose people)$/.test(cue))
-  return ['No. I don’t diagnose people.','I reflect your words. I don’t diagnose.'];
- if(/^(why (?:do you ask|are you asking) questions)$/.test(cue))
-  return ['To better understand what you said. You choose whether to answer.','To clarify your words. You lead the conversation.'];
- if(/^(do i have to answer(?: your questions)?|can i leave that unanswered)$/.test(cue))
-  return ['You can leave a question unanswered.','You choose what to answer.'];
- if(cue==='can i stop talking')return ['Yes. You choose when to stop.','You can stop whenever you want.'];
- if(/^(?:can|will) you tell me what to do$/.test(cue))
-  return ['I don’t give advice. The choice stays with you.','I reflect what you share. What you do is your choice.'];
- if(/^(can you read my mind|do you know what i am thinking)$/.test(cue))
-  return ['No. I work from your words.','I only have what you share, not your thoughts.'];
- if(/^(are you a person|are you human|is this a person)$/.test(cue))
-  return ['No. I’m software, not a person.','I’m Source AI, not a human.'];
- if(/^(are you (a robot|a bot|ai|an ai)|is this ai|are you real)$/.test(cue))
-  return ['I’m Source AI, a program that responds to your words.','I’m software, not a person.'];
- if(/^(what (do|should) i (say|talk about|do)|what am i supposed to do)$/.test(cue))
-  return quiet?['There’s no required topic.','You choose what to share.']:
-   ['There’s no required topic. You can start with what happened.','You choose what to share.'];
- return ['I’m Source AI. I work from what you share.','I look for connections in what you write or say.','I reflect what I notice. You decide whether it fits.'];
-}
+/* listening, with nothing asked: what stands behind every list, so no turn
+   is ever answered with the line it was answered with last time.
+
+   SEVEN LINES AND NOT THREE, AND NONE OF THEM SAYS LISTENING, 18 November,
+   his words: "it keeps repeating... it's acting more like an algorithm and
+   not something intelligent I could have a conversation with." With nothing
+   placed the page had four lines (these three and the I can't place line) and
+   cycled them in the same order for as long as the conversation ran: in a
+   fourteen turn run seven turns were one of them, and "I'm listening." came
+   three times. "I'm listening." is the package's line for a person who asked
+   to vent (SRC_LISTENING, srcChatCur) and is said for that and nothing else.
+   The order is the order they are tried in, and the I can't place line is
+   second, so the first reply to a turn with nothing in it is an
+   acknowledgement and not a request. */
+var SRC_HEARD=['Go on, I’m following you.', 'Still here. Keep going.', 'I’m with you. Say more.',
+ 'Take your time. I’m here.', 'I hear that. Go on.', 'Okay. Keep going.', 'Say it however it comes.'];
+/* what Source AI says after it says back a word of the person's own: kept
+   short and not a question, and taken in turn so the same words are never
+   followed by the same line twice running */
+var SRC_TAIL=['Go on, I’m following you.', 'Say more about that.', 'Keep going.', 'I’m with you.'];
+/* WHAT IT CAN SAY BACK ABOUT THE NEWEST TURN WHEN NO SEAT IS FOUND, 18
+   November. The reflection first (srcSpot, engine/sourceai.js: the person's
+   own words for a person in it or a thing they did, and nothing else), and
+   then the lines above with the I can't place line second. A reflection is
+   never made of the same words twice in a conversation. Reads only the
+   replies the person has already answered under, the rule srcSaidBefore
+   reads by, so a repaint of the row being drawn picks what the push picked
+   and the line does not change under a key. */
 function srcHeardLines(noAsk){
- if(noAsk)return {lines:SRC_QUIET_HEARD.slice(), sp:''};
- var t=null, done=[], pend=null, previous=null, latest=null;
+ var t=null, done=[], pend=null;
  SRC_CHAT.forEach(function(r){
   if(r.w==='src'){pend=r; return;}
-  previous=latest; latest=r;
   t=r.t; if(pend){done.push(pend); pend=null;}});
- if(!latest||latest!==srcLatestUserTurn())return {lines:SRC_HEARD.slice(),sp:''};
- var prior=srcPeerAdjacent(previous,latest,ST_TEXT,SRC_FROM);
- var peer=t&&!srcSafe(t)?srcPeerContrast(t,prior):'';
- var peerKey='contrast|'+peer.toLowerCase();
- if(peer&&!done.some(function(r){return r.sp===peerKey;})&&
-    srcVetSay(peer,{text:prior?prior+'\n'+t:t,ledger:evLedger(t,[],{})},null).ok)
-  return {lines:[peer].concat(SRC_HEARD),sp:peerKey};
  var sp=t?srcSpot(t):null, key=sp?sp.words.toLowerCase():'', out=[];
  if(sp&&!done.some(function(r){return r.sp===key;})){
-  var line=srcMirror(srcQuote([sp.words]));
-  if(srcVetSay(line,{text:t,ledger:evLedger(t,[],{})},null).ok)out.push(line);}
- var pool=SRC_HEARD.slice();
+  var n=done.filter(function(r){return r.sp;}).length;
+  out.push(srcMirror(srcQuote([sp.words]))+' '+SRC_TAIL[n%SRC_TAIL.length]);}
+ /* a person who asked to vent, or to move on, is not told what to say next */
+ var pool=SRC_HEARD.slice(); if(!noAsk)pool.splice(1,0,srcNone());
  return {lines:out.concat(pool), sp:out.length?key:''};}
 /* A TURN THAT IS ABOUT THE CONVERSATION, round SK, read by srcIntent in
    engine/evidence.js before the turn lands. Move on said in words is the
@@ -75558,8 +75312,6 @@ function srcIntentLand(v){
   if(!SRC_PASSED&&SRC_LOG.length)SRC_LOG[SRC_LOG.length-1].moved=true;
   SRC_PASSED=true;}
  else if(it.intent==='vent')SRC_VENT=true;
- else if(it.intent==='listen_pause')SRC_LISTEN_PAUSE=true;
- else if(it.intent==='listen_resume')SRC_LISTEN_PAUSE=false;
  else if(it.intent==='reject'&&!STV.unsaved){
   /* THE SEAT THE NO IS ABOUT IS THE ONE SOURCE AI LAST SAID OR ASKED, 18
      November: SRC_VET's target is whatever the last question was about and
@@ -75614,9 +75366,7 @@ function srcTurnCommit(v){
     is kept in it because it may already name the new subject; see
     SRC_FROM */
  if(it&&it.intent==='shift')SRC_FROM=a;
- var row={w:'me', a:a, b:ST_TEXT.length, t:v};
- if(it&&/^(?:listen_pause|listen_resume|decline_advice|decline_question)$/.test(it.intent))row.scope=it.intent;
- SRC_CHAT.push(row);
+ SRC_CHAT.push({w:'me', a:a, b:ST_TEXT.length, t:v});
  /* the Dashboard's box stands open while Talk is on since 16 November, and
     nothing else writes a spoken turn into it: left stale, the next key
     typed there would set ST_TEXT to the box's older value through oninput
@@ -76040,13 +75790,14 @@ function stView(v){
  /* moved to .st-chd, round of 29 October: see the ruling at stRender */
  document.querySelectorAll('[data-view]').forEach(function(b){
   b.setAttribute('aria-pressed',b.getAttribute('data-view')===v);});}
+/* NO BUTTONS LEFT TO PRESS, 1 December: STV.sort is set for this render
+   before this runs (see the note above its call), never by a click here
+   any more. #stsort stays in the markup, empty, rather than torn out,
+   same discipline as ST_SORTS and the seat/rung/charge branches below it:
+   reachable by nothing, left alone rather than cut blind. */
 function stSortPaint(){
  var el=document.getElementById('stsort'); if(!el)return;
- el.innerHTML='<span class="st-eb">Sort</span>'+ST_SORTS.map(function(s){
-  return '<button type="button" class="st-rb'+(STV.sort===s[0]?' on':'')+'" data-sort="'+s[0]+'" '
-   +'aria-pressed="'+(STV.sort===s[0])+'">'+s[1]+'</button>';}).join('');
- el.querySelectorAll('[data-sort]').forEach(function(b){b.onclick=function(){
-  STV.sort=b.getAttribute('data-sort'); stSortPaint(); stRelayout(); stListPaint(); stFocus('read');};});}
+ el.innerHTML='';}
 
 /* ============================================================
    THE INSTRUMENT. Trace and Route, one canvas.
@@ -77574,7 +77325,6 @@ function stType(){
  if(STV.typed){ STV.typed=false; srcChatSync(); stRender();
   var b=document.getElementById('sttype'); if(b)b.focus(); return; }
  ST_WANT_LISTEN=false;
- srcVoiceReconcilePeer();
  if(ST_REC&&ST_LISTEN){ try{ ST_REC.stop(); }catch(e){} }
  ST_LISTEN=false; ST_LISTEN_T0=null; ST_LIVE='';
  STV.typed=true; STV.focus='write'; stRender();
@@ -77593,7 +77343,7 @@ function stMic(){
  /* the Insight well's button holds its own recogniser (ui/stksay.js); Talk
     pressed here takes the microphone back, so two never run at once */
  if(typeof stkSayCut==='function'&&stkSayCut()){ STK_SAY.line=''; try{ stkSayPaint(); }catch(e){} }
- if(ST_REC&&ST_LISTEN){ ST_WANT_LISTEN=false; srcVoiceReconcilePeer(); ST_REC.stop(); ST_LISTEN=false; ST_LISTEN_T0=null; stRender(); return; }
+ if(ST_REC&&ST_LISTEN){ ST_WANT_LISTEN=false; ST_REC.stop(); ST_LISTEN=false; ST_LISTEN_T0=null; stRender(); return; }
  /* Chat pressed from a box Type instead opened goes back to the
     conversation, so the two never both write the entry (see stType). Only
     here, past the two refusals above, which put the forced box in its
@@ -77788,7 +77538,7 @@ function stMic(){
    stopped (0 while it plays), which is what the microphone door reads to
    tell Source AI's own voice coming back from the person (srcMicDoor). tail
    is the timer that holds the recording a moment after a line ends. */
-var SRC_VOICE={seq:0, el:null, url:'', t:0, muteFail:false, said:'', endAt:0, tail:0, pendingHistory:null, playingHistory:null, playingPeer:null};
+var SRC_VOICE={seq:0, el:null, url:'', t:0, muteFail:false, said:'', endAt:0, tail:0, pendingHistory:null, playingHistory:null};
 /* THE HOLD OUTLASTS THE LINE, 18 November. The recording came back the same
    tick the audio ended, and a speaker and a room do not stop that fast: what
    was left of Source AI's own voice was heard as the person's next turn and
@@ -77885,7 +77635,7 @@ function srcVoiceStop(){
  clearTimeout(SRC_VOICE.t);
  try{ if(SRC_VOICE.el){ SRC_VOICE.el.onended=SRC_VOICE.el.onerror=null; SRC_VOICE.el.pause(); } }catch(e){}
  try{ if(SRC_VOICE.url)URL.revokeObjectURL(SRC_VOICE.url); }catch(e){}
- SRC_VOICE.el=null; SRC_VOICE.url=''; SRC_VOICE.playingHistory=null; SRC_VOICE.playingPeer=null;}
+ SRC_VOICE.el=null; SRC_VOICE.url=''; SRC_VOICE.playingHistory=null;}
 /* QUIET, FOR A LINE NOBODY ASKED FOR. The intro (ui/srcintro.js) speaks one
    line the person did not press anything to hear, in the eleven seconds
    before the first card, and a voice that cannot reach the server there is
@@ -77904,35 +77654,12 @@ function srcVoiceStop(){
    moving on mid sentence, so the line stops, a pending one is dropped by
    moving the number, and the hold comes off. */
 function srcVoiceCut(){ SRC_VOICE.seq++; SRC_VOICE.pendingHistory=null; var was=!!SRC_VOICE.el; srcVoiceStop(); if(was)stHush(false); }
-/* A spontaneous peer reply belongs to one exact owner, committed turn
-   and visible reply. An asynchronous speech response must not outlive
-   a later turn, edited journal, replaced line, or record switch.
-   Only the conversational caller supplies this snapshot. */
-function srcPeerVoiceTicket(cur){
- var user=srcLatestUserTurn();
- if(!user)return null;
- return {owner:ST_OWN,user:user,text:ST_TEXT,key:cur.key,q:cur.q};
-}
-function srcPeerVoiceCurrent(ticket){
- if(!ticket||ticket.owner!==ST_OWN||!stMine()||!ST_WANT_LISTEN||
-    !STV.chat||ticket.text!==ST_TEXT||ticket.user!==srcLatestUserTurn()||stSafe())return false;
- var row=SRC_CHAT[SRC_CHAT.length-1];
- return !!row&&row.w==='src'&&row.key===ticket.key&&row.q===ticket.q;
-}
-/* Stop only the stale conversational playback, without invalidating a newer
-   synthesis request or cutting an explicitly requested or safety line. */
-function srcVoiceReconcilePeer(){
- if(typeof SRC_VOICE==='undefined'||!SRC_VOICE||!SRC_VOICE.el||!SRC_VOICE.playingPeer)return false;
- if(srcPeerVoiceCurrent(SRC_VOICE.playingPeer))return false;
- srcVoiceStop(); stHush(false); return true;
-}
 function stSrcSpeak(line,o){
  o=o||{};
  var quiet=!!o.quiet, ended=false;
  var fin=function(played){ if(ended)return; ended=true; if(typeof o.onEnd==='function')try{o.onEnd(!!played);}catch(e){} };
  var say=function(m){ if(!quiet)status(m,'fail'); };
- var historyGrant=o.historyGrant||null, peerTicket=o.peerTicket||null;
- if(peerTicket&&!o.force&&!srcPeerVoiceCurrent(peerTicket)){fin(false); return;}
+ var historyGrant=o.historyGrant||null;
  if(historyGrant&&!srcHistoryAllowed(historyGrant)){fin(false); return;}
  var text=String(line==null?srcSayNow():line).trim(); if(!text){ fin(false); return; }
  /* a press with no line given speaks what srcSayNow chose: if that was the
@@ -77971,7 +77698,6 @@ function stSrcSpeak(line,o){
  authVoice(text,'frame').then(function(r){
   if(seq!==SRC_VOICE.seq){ fin(false); return; }
   SRC_VOICE.pendingHistory=null;
-  if(peerTicket&&!o.force&&!srcPeerVoiceCurrent(peerTicket)){fin(false); return;}
   if(historyGrant&&!srcHistoryAllowed(historyGrant)){fin(false); return;}
   /* the route's own status, kept for whoever has to know why: the Insight
      well's button reads 429 to draw itself at today's limit (ui/stksay.js) */
@@ -77995,7 +77721,6 @@ function stSrcSpeak(line,o){
   var url=URL.createObjectURL(r.blob);
   var a=new Audio(url);
   SRC_VOICE.el=a; SRC_VOICE.url=url; SRC_VOICE.playingHistory=historyGrant;
-  SRC_VOICE.playingPeer=o.force?null:peerTicket;
   /* Source's face follows this element, the one voice, and no other: it
      speaks while this plays and holds its reading until this ends
      (ui/srcface.js). Handed before play(), so its first playing event is
@@ -111805,14 +111530,12 @@ var GUIDE={
    say:'Words handed down to you: parental, and ancestral. Each tile opens every word it found.'},
   {q:'#stch', ic:'chart', nm:'Imprints, as read',
    say:'Your imprints drawn as a chart. Press it to read them in full.'},
-  {q:'#stmic', ic:'talk', nm:'Talk',
-   say:'Speak your story instead of typing it.'},
+  {q:'.st-glow', ic:'talk', nm:'Talk',
+   say:'Press the circle to speak your story instead of typing it. Press it again to stop.'},
   {q:'#sttype', ic:'words', nm:'Your words',
    say:'See what you have said and what is being read from it, or type.'},
   {q:'#stuni', ic:'circle', nm:'Reading circle',
    say:'Seven rings, root at the centre and crown outside. Each dot is a body address, brighter where it holds more charge.'},
-  {q:'#stsort', ic:'sort', nm:'Sort',
-   say:'Order the list by body point, by when it was heard, or by weight.'},
   {q:'#stapply', ic:'bank', nm:'Bank',
    say:'Put what this story found into your imprints.'}]},
  /* THE IMPRINTS PAGE, 27 November: the bank, the vault and the release that
@@ -120459,5 +120182,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="009197123"></div>
+<div id="eof" hidden data-len="009178013"></div>
 </body></html>

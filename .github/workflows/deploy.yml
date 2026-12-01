@@ -210,6 +210,9 @@ jobs:
       # Journal Mode blueprint's P0. Node only, against the engine just built.
       - name: evidence ledger and question check
         run: node tests/evidence.js 2>&1 | tee "$RUNNER_TEMP/gates/evidence.log"
+      # Read-only capability diagnostic; fixed scenarios are not human quality ratings.
+      - name: SOURCE peer capability diagnostic
+        run: node tests/source-peer-capability.js
       # J11 negative security gate: a pasted paid plan cannot grant sight.
       # The real tier comes only from the authenticated Worker billing read.
       # Node only, run against the engine assembled above.
