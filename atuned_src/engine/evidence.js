@@ -772,6 +772,13 @@ var SRC_ACT_SHORT={check:8, complain:SRC_INTENT_SHORT, ask:SRC_INTENT_SHORT, tha
 function srcAct(turn){
  var raw=String(turn||''), nm=normMap(raw), s=nm.s, ws=s.trim()?s.trim().split(' '):[];
  if(!ws.length)return null;
+ /* Role and choice questions must occupy the whole turn. */
+ var direct=raw.trim().replace(/[.!?]+$/,'').trim();
+ if(!/^["“'‘]|["”'’]$/.test(direct)){
+  var role=s.trim();
+  if(/^(?:are you a (?:therapist|clinician)|can you diagnose me|do you diagnose people|why (?:do you ask|are you asking) questions|do i have to answer(?: your questions)?|can i (?:stop talking|leave that unanswered)|(?:can|will) you tell me what to do|can you read my mind|do you know what i am thinking)$/.test(role))
+   return {act:'ask',cue:role};
+ }
  for(var i=0;i<SRC_ACT_ORDER.length;i++){var k=SRC_ACT_ORDER[i], list=SRC_ACT[k];
   if(ws.length>SRC_ACT_SHORT[k])continue;
   if(k==='brief'){

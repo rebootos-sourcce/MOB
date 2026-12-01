@@ -3780,6 +3780,19 @@ function srcPeerContrast(text,prior){
 function srcPeerDirectAsk(text,quiet){
  var act=srcAct(text); if(!act||act.act!=='ask')return null;
  var cue=act.cue;
+ if(/^(are you a (?:therapist|clinician))$/.test(cue))
+  return ['No. I’m not a therapist or clinician.','I’m Source AI, not a clinician.'];
+ if(/^(can you diagnose me|do you diagnose people)$/.test(cue))
+  return ['No. I don’t diagnose people.','I reflect your words. I don’t diagnose.'];
+ if(/^(why (?:do you ask|are you asking) questions)$/.test(cue))
+  return ['To better understand what you said. You choose whether to answer.','To clarify your words. You lead the conversation.'];
+ if(/^(do i have to answer(?: your questions)?|can i leave that unanswered)$/.test(cue))
+  return ['You can leave a question unanswered.','You choose what to answer.'];
+ if(cue==='can i stop talking')return ['Yes. You choose when to stop.','You can stop whenever you want.'];
+ if(/^(?:can|will) you tell me what to do$/.test(cue))
+  return ['I don’t give advice. The choice stays with you.','I reflect what you share. What you do is your choice.'];
+ if(/^(can you read my mind|do you know what i am thinking)$/.test(cue))
+  return ['No. I work from your words.','I only have what you share, not your thoughts.'];
  if(/^(are you a person|are you human|is this a person)$/.test(cue))
   return ['No. I’m software, not a person.','I’m Source AI, not a human.'];
  if(/^(are you (a robot|a bot|ai|an ai)|is this ai|are you real)$/.test(cue))
@@ -3787,7 +3800,7 @@ function srcPeerDirectAsk(text,quiet){
  if(/^(what (do|should) i (say|talk about|do)|what am i supposed to do)$/.test(cue))
   return quiet?['There’s no required topic.','You choose what to share.']:
    ['There’s no required topic. You can start with what happened.','You choose what to share.'];
- return ['I’m Source AI. I work from what you share.','I look for connections in what you write or say.','I reflect what I notice. You can tell me if it fits.'];
+ return ['I’m Source AI. I work from what you share.','I look for connections in what you write or say.','I reflect what I notice. You decide whether it fits.'];
 }
 function srcHeardLines(noAsk){
  if(noAsk)return {lines:SRC_QUIET_HEARD.slice(), sp:''};

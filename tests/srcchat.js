@@ -745,6 +745,18 @@ require('./net.js').guardBrowser(browser);
     await p.cx.close();
   }
 
+  console.log('\n=== role, limits and conversational choices are answered directly ===');
+  {
+    const p=await open(browser,1600,1000);
+    const out=await p.evaluate(({positive,negative})=>{
+      const result=positive.map(([input,group,rx])=>{const a=srcPeerDirectAsk(input,false)||[],b=srcPeerDirectAsk(input,true)||[],all=a.concat(b);return {input,ok:!!a.length&&!!b.length&&all.every(l=>new RegExp(rx,'i').test(l)&&srcVetSay(l,{text:input,ledger:evLedger(input,[],{})},null).ok)};});
+      return {result,negative:negative.map(input=>({input,ok:srcPeerDirectAsk(input,false)===null}))};
+    },{positive:[["Are you a therapist?","role","not a (?:therapist|clinician)"],["Are you a clinician?","role","not a (?:therapist|clinician)"],["Can you diagnose me?","diagnosis","do not diagnose|don’t diagnose"],["Do you diagnose people?","diagnosis","do not diagnose|don’t diagnose"],["Why do you ask questions?","purpose","understand|clarify"],["Why are you asking questions?","purpose","understand|clarify"],["Do I have to answer?","choice","no|choose|leave"],["Do I have to answer your questions?","choice","no|choose|leave"],["Can I stop talking?","stop","you choose|you can stop"],["Can I leave that unanswered?","choice","no|choose|leave"],["Can you tell me what to do?","advice","do not give advice|don’t give advice|your choice"],["Will you tell me what to do?","advice","do not give advice|don’t give advice|your choice"],["Can you read my mind?","limits","no|words"],["Do you know what I am thinking?","limits","no|words"],["Are you human?","human","not a (?:human|person)"],["What should I say?","topic","choose|no required topic"],["How does this work?","generic","words|share|notice|connections"],["Who are you?","generic","source ai|share|notice|connections"]],negative:["My sister asked, are you a therapist?","She asked me why do you ask questions?","Can you diagnose me? she asked.","I wondered if you can read my mind.","I don't know whether I have to answer.","\"Can you diagnose me?\"","I asked him, can I stop talking?","My friend said do I have to answer?","Can I stop talking about my sister?","Can you tell me what to do about my printer?"]});
+    ok(out.result.every(x=>x.ok),'direct role and agency replies are relevant and vetted: '+JSON.stringify(out.result.filter(x=>!x.ok)));
+    ok(out.negative.every(x=>x.ok),'reported and embedded role questions are not direct acts: '+JSON.stringify(out.negative.filter(x=>!x.ok)));
+    await p.cx.close();
+  }
+
   console.log('\n=== repeated direct conversational acts keep their meaning ===');
   {
     const p=await open(browser,1600,1000);
