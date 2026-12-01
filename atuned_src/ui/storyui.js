@@ -2851,7 +2851,13 @@ function srcNone(){
    entry with nothing placed yet says the one line the voice says then. */
 function stConvSumHtml(){
  var t=(typeof ST_TEXT==='string'?ST_TEXT:'').trim();
- if(!t)return '<div class="ins-none"><b>Nothing said yet.</b><span>Talk or write, and the conversation is summed up here.</span></div>';
+ /* A REAL BUTTON, NOT A DEAD LABEL. Found 1 December: on a phone, this was
+    the only thing left in the panel before nothing had been said, and
+    nothing here could be pressed, which on a short page put every real
+    control above the fold and nothing reachable below it (tests/storage.js,
+    "scrolled to the end"). It already named the one thing to do next; it
+    now does it, the same open stType does everywhere else in this row. */
+ if(!t)return '<button type="button" class="ins-none" id="insnone"><b>Nothing said yet.</b><span>Talk or write, and the conversation is summed up here.</span></button>';
  if(stSafe())return '';
  var h=srcHeardNow(), seats=((h&&h.seats)||[]).filter(function(s){return s.words&&s.words.length;}).slice(0,3);
  var lines=seats.length?seats.map(function(s){return srcMirror(srcQuote(s.words))+' '+srcGuessAt(s.band);})
@@ -5240,25 +5246,26 @@ function stRelPanel(){
   +'</div>')
   /* ENABLED ON A SELECTION, NOT ON A PRICE, so a spent allowance still
      reaches the card that refuses it and says why. */
-  /* and on a worked example it is the preview line, ruled 16 October: the
-     rings above are the reading and stay, Run is the run and does not */
-  /* THE LINE IS BACK ON EVERY VIEW, 27 November. The Dashboard dropped it
-     here (edf59b85) because its Journal carried one Example mark for the
-     whole page; the release is the Imprints page's now, which has no such
-     mark, so without the line the foot where Run was stood empty with no
-     reason given. */
-  +(showOnly()?showNote('release','st-show')
-   /* RELEASE, not Run release, round of 29 October, his words: "change run
-      release to just release." The card's own button (ui/release.js)
-      renamed the same way, same reason the fields above stay matched. */
-   /* THE COUNT RIDES ON THE BUTTON, 21 November (panel-redesign): how many
-      addresses this press runs, so a row tapped out of the run is seen to
-      leave it at the one control that starts it. Named in the title and
-      the label, never a bare figure, the unpack rule. */
-   :'<button type="button" class="st-go" id="strun"'+(M.sel.length?' aria-label="Release, '+M.sel.length
+  /* THE EXAMPLE'S OWN NOTE IS GONE FROM THIS FOOT, 1 December, his words:
+     "that text at the lower left side of the release where it says a
+     worked example shows, get rid of that shit." OVERRIDES the 27 November
+     ruling that put it back here (the Dashboard note above, kept for the
+     record of what changed): the button shows on an example the same as it
+     does on a real profile now, and the real guard (showRefuse) is still
+     what stops a press from doing anything on one, the same route every
+     other write on an example already goes through, so a refusal is said
+     once, at the press, rather than pre-empted here with a paragraph. */
+  /* RELEASE, not Run release, round of 29 October, his words: "change run
+     release to just release." The card's own button (ui/release.js)
+     renamed the same way, same reason the fields above stay matched. */
+  /* THE COUNT RIDES ON THE BUTTON, 21 November (panel-redesign): how many
+     addresses this press runs, so a row tapped out of the run is seen to
+     leave it at the one control that starts it. Named in the title and
+     the label, never a bare figure, the unpack rule. */
+  +'<button type="button" class="st-go" id="strun"'+(M.sel.length?' aria-label="Release, '+M.sel.length
      +(M.sel.length===1?' address':' addresses')+'" title="Release the '+M.sel.length
      +(M.sel.length===1?' address':' addresses')+' ticked above"':' disabled')+'>Release'
-    +(M.sel.length?'<b class="st-gon" aria-hidden="true">'+M.sel.length+'</b>':'')+'</button>')+'</div>';
+    +(M.sel.length?'<b class="st-gon" aria-hidden="true">'+M.sel.length+'</b>':'')+'</button>'+'</div>';
  e.innerHTML=o;
  /* lit from within, in the heaviest selected seat's colour, as bright as
     that address is heavy. Round HX, B, which he did not strike.
