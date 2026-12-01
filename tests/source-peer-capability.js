@@ -45,3 +45,107 @@ for(const [kind,input,prior,expected] of holdout.cases){
  if(!ok)misses.push({kind,input,prior,expected,actual,vetted});
 }
 console.log(JSON.stringify({version:holdout.version,scores,misses},null,2));
+
+// R052: compositional clause fallback. These developer-authored cases are
+// a regression check, not independent human quality or a release score.
+const clausePairs=[
+  [
+    "I wanted to call my sister, but I got distracted.",
+    "",
+    "I hear both “I wanted to call my sister” and “I got distracted”."
+  ],
+  [
+    "I was going to take the train, but I missed it.",
+    "",
+    "I hear both “I was going to take the train” and “I missed it”."
+  ],
+  [
+    "I want to be close to my family and I also need space.",
+    "",
+    "I hear both “I want to be close to my family” and “I also need space”."
+  ],
+  [
+    "I hoped to get outside, yet I ended up indoors.",
+    "",
+    "I hear both “I hoped to get outside” and “I ended up indoors”."
+  ],
+  [
+    "I planned to meet my cousin, but I forgot the appointment.",
+    "",
+    "I hear both “I planned to meet my cousin” and “I forgot the appointment”."
+  ],
+  [
+    "I wanted to attend the meeting, but I couldn’t find the link.",
+    "",
+    "I hear both “I wanted to attend the meeting” and “I couldn’t find the link”."
+  ],
+  [
+    "I wanted to leave, but I might stay.",
+    "",
+    ""
+  ],
+  [
+    "I wanted to leave, but she stayed.",
+    "",
+    ""
+  ],
+  [
+    "I hoped to stay, but I said I was leaving.",
+    "",
+    ""
+  ],
+  [
+    "I wanted to leave, but I felt like I might stay.",
+    "",
+    ""
+  ],
+  [
+    "I wanted to go, but I got lost and I stayed home.",
+    "",
+    ""
+  ],
+  [
+    "I wanted to go and I got lost.",
+    "",
+    ""
+  ],
+  [
+    "I wanted to go, but I got lost?",
+    "",
+    ""
+  ],
+  [
+    "I wanted to go, but I got lost. Then I called.",
+    "",
+    ""
+  ],
+  [
+    "\"I wanted to go, but I got lost.\"",
+    "",
+    ""
+  ],
+  [
+    "But I got lost.",
+    "I wanted to go.",
+    ""
+  ],
+  [
+    "I wanted to go, but I would have gotten lost.",
+    "",
+    ""
+  ],
+  [
+    "I wanted to go, but I got lost if I went alone.",
+    "",
+    ""
+  ]
+];
+let clausePassed=0;
+for(const [input,prior,expected] of clausePairs){
+ const actual=fn.contrast(input,prior);
+ const vetted=!actual||E.srcVetSay(actual,{text:prior?prior+'\n'+input:input,ledger:E.evLedger(input,[],{})},null).ok;
+ const ok=actual===expected&&vetted;
+ if(ok)clausePassed++; else console.log('FAIL clause pair',JSON.stringify({input,prior,expected,actual,vetted}));
+}
+console.log('Clause pair regression: '+clausePassed+'/'+clausePairs.length);
+if(clausePassed!==clausePairs.length)process.exitCode=1;

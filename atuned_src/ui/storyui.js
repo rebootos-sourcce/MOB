@@ -3882,7 +3882,27 @@ function srcPeerContrast(text,prior){
  m=new RegExp('^i '+outcome+'$').exec(now);
  p=new RegExp('^i '+intend+'$').exec(before);
  if(m&&p)return 'You '+peerIntention(p[1])+'. You '+m[1]+'.';
- return '';
+ /* For an unfamiliar object or activity, retain the actual two clauses
+    rather than infer an action, cause, or feeling. This is a single-turn
+    fallback only: no pronoun resolution or cross-turn inference. */
+ return srcPeerClausePair(text);
+}
+function srcPeerClausePair(text){
+ var t=String(text||'').trim().replace(/\.$/,'');
+ if(!t||t.length>180||/[“”"?!;:\n\r]/.test(t))return '';
+ /* Exactly one explicit connective and two self-reports. Refuse nested
+    clauses or reported speech, conditionals and uncertain outcomes. */
+ var pieces=t.split(/,?\s+(?:but|yet|and)\s+(?=I\s)/i);
+ if(pieces.length!==2)return '';
+ var a=pieces[0], b=pieces[1];
+ var intention=/^I (?:want|wanted|hope|hoped|plan|planned|mean|meant|intend|intended|tried|was going|was hoping) to \S/i;
+ var outcome=/^I (?:got|missed|forgot|stopped|started|finished|ended up|kept|lost|found|chose|changed|went|stayed|left|felt|feel|am|was|(?:also )?need|needed|couldn['’]t|didn['’]t|did not|could not) \S/i;
+ var uncertain=/\b(?:if|unless|maybe|perhaps|might|would|should|whether|said|told|asked|quoted|suppose|imagine)\b/i;
+ var valid=function(s){return s.split(/\s+/).length<=13&&!/[,.]/.test(s)&&!uncertain.test(s)&&! /\b(?:but|yet|and|or)\b/i.test(s);};
+ if(!intention.test(a)||!outcome.test(b)||!valid(a)||!valid(b))return '';
+ /* "And" needs two explicit desires, not an invented tension. */
+ if(!/,?\s+(?:but|yet)\s+I\s/i.test(t)&&!/^I (?:also )?(?:need|needed)\s/i.test(b))return '';
+ return 'I hear both “'+a+'” and “'+b+'”.';
 }
 /* Answer the direct question using its recognized cue, without new evidence or history. */
 function srcPeerDirectAsk(text,quiet){
