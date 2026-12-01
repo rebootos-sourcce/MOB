@@ -24,12 +24,38 @@ jobs:
           python-version: '3.12'
       - name: Install canonical build tool
         run: npm install --no-audit --no-fund --no-save typescript@5.9.3
-      - name: Verify accepted main already reconciled
+      - name: Reconcile pinned accepted main into candidate only
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test "$GITHUB_REF" = refs/heads/feature/quick-release-native-planning-20261130
-          git merge-base --is-ancestor 281fe849c28d3566c2c12d0b4ff09313951f4240 HEAD
+          accepted=6028a84669e4681824f74f128606c68b69a5c024
+          git cat-file -e "$accepted^{commit}"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if ! git merge --no-commit --no-ff "$accepted"; then
+            test "$(git rev-parse MERGE_HEAD)" = "$accepted"
+            python3 - "$accepted" <<'PY'
+          import subprocess,sys
+          conflicts=set(subprocess.check_output(['git','diff','--name-only','--diff-filter=U'],text=True).splitlines())
+          allowed={'source.html','atuned-packed.html'}
+          assert conflicts and conflicts <= allowed, ('unexpected conflict',conflicts-allowed)
+          print('Generated-only conflicts:',sorted(conflicts))
+          for p in sorted(conflicts):
+              subprocess.run(['git','restore','--source='+sys.argv[1],'--staged','--worktree','--',p],check=True)
+          PY
+          fi
+          test "$(git rev-parse MERGE_HEAD)" = "$accepted"
+          test -z "$(git diff --name-only --diff-filter=U)"
+          git commit -m 'Quick Release: reconcile pinned accepted MOB main before canonical regeneration'
+          git merge-base --is-ancestor "$accepted" HEAD
+          python3 - "$accepted" <<'PY'
+          import subprocess,sys
+          allowed={'atuned_src/MANIFEST','atuned_src/shell/head.html','atuned_src/ui/storyui.js','tools/quick-release-browser-check.js','atuned_src/ui/release.js','atuned_src/ui/quickrelease.js','tools/quick-release-plan-check.js','tools/quick-release-response-check.js','tools/quick-release-lifecycle-check.js','tools/quick-release-native-safety-check.js','.github/workflows/quick-release-native-regenerate.yml','source.html','atuned-packed.html'}
+          changes=set(subprocess.check_output(['git','diff','--name-only',sys.argv[1],'HEAD'],text=True).splitlines())
+          assert changes <= allowed, ('unexpected candidate-only paths',changes-allowed)
+          print('Candidate paths against accepted main:',sorted(changes))
+          PY
       - name: Canonical regeneration and candidate probes
         run: |
           set -euo pipefail
@@ -43,6 +69,21 @@ jobs:
           node tools/quick-release-lifecycle-check.js
           node tools/quick-release-native-safety-check.js
           node tests/engine.js
+      - name: Install the repository's pinned browser
+        run: |
+          set -euo pipefail
+          npm install -g --no-audit --no-fund playwright@1.56.1
+          npx playwright install --with-deps chromium
+          root="$(npm root -g)"
+          echo "NODE_PATH=$root" >> "$GITHUB_ENV"
+          chrome="$(NODE_PATH="$root" node -e "console.log(require('playwright').chromium.executablePath())")"
+          test -x "$chrome"
+          echo "CHROME=$chrome" >> "$GITHUB_ENV"
+      - name: Quick Release delivery browser acceptance
+        run: |
+          set -euo pipefail
+          QR_SHOTS="$RUNNER_TEMP/qr-shots" node tools/quick-release-browser-check.js
+          QR_SHOTS="$RUNNER_TEMP/qr-shots" ATUNED_FILE=atuned-packed.html node tools/quick-release-browser-check.js
       - name: Commit only generated delivery products and verify
         run: |
           set -euo pipefail
@@ -66,6 +107,6 @@ jobs:
           set -euo pipefail
           test "$GITHUB_REF" = refs/heads/feature/quick-release-native-planning-20261130
           git merge-base --is-ancestor "$GITHUB_SHA" HEAD
-          git merge-base --is-ancestor 281fe849c28d3566c2c12d0b4ff09313951f4240 HEAD
-          test "$(git rev-parse HEAD^)" = "$GITHUB_SHA"
+          git merge-base --is-ancestor 6028a84669e4681824f74f128606c68b69a5c024 HEAD
+          test "$(git rev-parse HEAD^^)" = "$GITHUB_SHA"
           git -c credential.helper= -c 'credential.helper=!f() { echo username=x-access-token; echo password=$GH_TOKEN; }; f' push origin HEAD:refs/heads/feature/quick-release-native-planning-20261130
