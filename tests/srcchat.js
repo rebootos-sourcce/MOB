@@ -666,6 +666,35 @@ require('./net.js').guardBrowser(browser);
     await p.cx.close();
   }
 
+  console.log('\n=== perceptive listening connects an explicit intention and action ===');
+  {
+    const p = await open(browser,1600,1000);
+    const result = await p.evaluate(() => {
+      const cases = [["I wanted to stay, but I left.","","You wanted to stay, but you left."],["I said yes, but I wanted to say no.","","You said yes, but you wanted to say no."],["But I stayed quiet.","I meant to speak.","You meant to speak, but you stayed quiet."],["But I stayed quiet.","",""],["My sister wanted to stay, but I left.","",""],["I didn't want to stay, but I left.","",""],["I wanted to stay, but I might leave.","",""],["I wanted to stay, but I left?","",""],["I wanted to stay, but I left because I was afraid.","",""],["But I left.","My sister wanted to stay.",""],["I planned to ask for help, but I stayed quiet.","","You planned to ask for help, but you stayed quiet."],["I wanted to say no, but I said yes.","","You wanted to say no, but you said yes."]];
+      const old=SRC_CHAT, from=SRC_FROM;
+      try {
+        const checks=cases.map(([text,prior,want])=>({text,prior,want,got:srcPeerContrast(text,prior)}));
+        SRC_FROM=0;
+        const a='I meant to speak.', b='But I stayed quiet.';
+        SRC_CHAT=[{w:'me',t:a,a:0,b:a.length},{w:'src',q:'I hear you.'},{w:'me',t:b,a:a.length+1,b:a.length+1+b.length}];
+        const linked=srcHeardLines(false);
+        const stable=JSON.stringify(linked)===JSON.stringify(srcHeardLines(false));
+        const quiet=srcHeardLines(true);
+        SRC_FROM=a.length+1;
+        const shifted=srcHeardLines(false);
+        SRC_FROM=0;
+        SRC_CHAT.push({w:'src',q:linked.lines[0],sp:linked.sp},{w:'me',t:a+' '+b,a:100,b:100+a.length+1+b.length});
+        return {checks,linked,stable,quiet,shifted};
+      } finally { SRC_CHAT=old; SRC_FROM=from; }
+    });
+    ok(result.checks.every(x=>x.got===x.want),'bounded explicit contrast fixtures: '+JSON.stringify(result.checks.filter(x=>x.got!==x.want)));
+    ok(result.linked.lines[0]==='You meant to speak, but you stayed quiet.' && result.stable,
+      'same-subject adjacent turns form one grounded reply, stable on repaint: '+JSON.stringify(result.linked));
+    ok(!result.quiet.lines.some(x=>/speak|stayed quiet/i.test(x)) && !result.shifted.lines.some(x=>/meant to speak/i.test(x)),
+      'quiet mode and subject change do not import the earlier intention');
+    await p.cx.close();
+  }
+
   console.log('\n=== Source AI\'s own voice is never heard as his next turn ===');
   {
     const q = await open(browser, 1600, 1000);
