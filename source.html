@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v3612 bdc6b3b9 2026-12-01 03:34"><head><meta charset="utf-8">
+<html lang="en" data-build="v3618 99030b7f 2026-12-01 03:48"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -6049,6 +6049,16 @@ body.tab-story.st-full #stsrc:empty{display:none}
 /* the release's name is the .st-mk lockup above; this class keeps only the
    phone rule that folds it away until the column is in use */
 .st-rlhd{flex:0 0 auto}
+.qr-panel{display:flex;flex-direction:column;gap:8px;padding:0 0 14px;margin:0 0 12px;border-bottom:1px solid var(--edge)}
+.qr-prompt{color:var(--ink);font-weight:600;font-size:.95rem}
+.qr-panel textarea,.qr-patterns select{width:100%;min-width:0;background:var(--panel);color:var(--ink);border:1px solid var(--edge-2);border-radius:var(--r-xs);font:inherit;padding:8px}
+.qr-panel textarea{resize:none;min-height:56px}
+.qr-controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.2fr);gap:6px;align-items:end}
+.qr-controls .btn,.qr-patterns select{min-height:44px;width:100%}
+.qr-patterns{display:flex;flex-direction:column;gap:3px;min-width:0;font-size:.78rem;color:var(--mid)}
+.qr-note{margin:0;font-size:.78rem;line-height:1.4;color:var(--mid)}
+.qr-panel .st-go{margin-top:0}
+
 /* THE SUMMARY PANEL, 12 November. His words: dark black, a touch darker than
    the app's own panel gray, reading as part of the design but as its own
    unique display area -- Source AI's output. var(--sunk) is the token this
@@ -75321,8 +75331,14 @@ function stRelPanel(){
     with the bank's own foot bar, the "button level with Bank" goal of
     0ba711c8 held by the frame rather than by fitting. stRelSize and
     stRelGripWire stay defined, uncalled; the strelh key is orphaned. */
- o+=stMark('r','Release','release','st-rlhd')
-  +'<div class="st-rlmid">';
+ /* Quick Release belongs above the existing ordinary controls. The preview
+    is inert until approved generation and usage authority exist. Worked
+    examples retain their existing Release heading and refusal. */
+ var qrPrevious=e.querySelector('#qr-limit');
+ var qrVisible=!showOnly()&&typeof qrPanelHtml==='function';
+ o+=(qrVisible?'':stMark('r','Release','release','st-rlhd'))
+  +'<div class="st-rlmid">'
+  +(qrVisible?qrPanelHtml(CURP,qrPrevious?+qrPrevious.value:25):'');
  /* THE SENTENCE IS GONE, round of 29 October, his words: "get rid of the text
     that says nothing is held above the line yet." Run release still carries
     its own disabled state with nothing to release; this panel is simply
@@ -75474,6 +75490,7 @@ function stRelPanel(){
      +(M.sel.length===1?' address':' addresses')+' ticked above"':' disabled')+'>Release'
     +(M.sel.length?'<b class="st-gon" aria-hidden="true">'+M.sel.length+'</b>':'')+'</button>')+'</div>';
  e.innerHTML=o;
+ if(qrVisible&&typeof qrPanelBind==='function')qrPanelBind(e,function(){return CURP;});
  /* lit from within, in the heaviest selected seat's colour, as bright as
     that address is heavy. Round HX, B, which he did not strike.
 
@@ -89499,6 +89516,47 @@ function qrRequestOwner(readContext,transport,makeAbort,reviewer){
  }
  return Object.freeze({start:start,cancel:cancel,isCurrent:isCurrent,review:review,claim:claim,claimNative:claimNative,pending:function(){return active!==null;}});
 }
+
+/* Imprints preview of the Quick Release controls. No private text or audio
+   capture until an approved generation and usage authority is available.
+   The allowance is the native record's estimate, not a server reservation.
+   Selection lives in the visible control only, not profile or storage. */
+function qrPanelLimit(v){
+ return [25,50,100].indexOf(v)>=0?v:25;
+}
+function qrPanelAllowance(profile,limit){
+ if(!profile||typeof meterBudget!=='function'||typeof relPer!=='function')
+  return 'Pattern allowance unavailable.';
+ var b=meterBudget(profile),per=relPer(b.allow);
+ if(!b.allow||!Number.isSafeInteger(b.left)||b.left<0||
+    !Number.isSafeInteger(b.cap)||b.cap<0)return 'Pattern allowance unavailable.';
+ var period=per==='gift'?' in your gift':per==='month'?' this month':per==='week'?' this week':' in your current period';
+ return b.left+' '+(b.left===1?'pattern':'patterns')+' left'+period+
+  ' (local estimate). '+Math.min(b.cap,qrPanelLimit(limit))+' maximum in the first run; the actual plan may be smaller.';
+}
+function qrPanelHtml(profile,limit){
+ limit=qrPanelLimit(limit);
+ return '<section class="qr-panel" aria-label="Quick Release">'
+  +'<label class="qr-prompt" for="qr-text">What needs to be released?</label>'
+  +'<textarea id="qr-text" rows="2" disabled aria-describedby="qr-unavailable"></textarea>'
+  +'<div class="qr-controls"><button class="btn" type="button" disabled>Text</button>'
+  +'<button class="btn" type="button" disabled>Audio</button>'
+  +'<label class="qr-patterns"><span>Patterns</span><select id="qr-limit">'
+  +[25,50,100].map(function(n){return '<option value="'+n+'"'+(n===limit?' selected':'')+'>'+n+'</option>';}).join('')
+  +'</select></label></div>'
+  +'<p id="qr-allowance" class="qr-note" aria-live="polite">'+esc(qrPanelAllowance(profile,limit))+'</p>'
+  +'<p id="qr-unavailable" class="qr-note">Not available yet. Regular Release is still available below.</p>'
+  +'<button class="st-go" id="qr-go" type="button" disabled aria-describedby="qr-unavailable">Quick Release</button>'
+  +'</section>';
+}
+function qrPanelBind(host,readProfile){
+ var limit=host.querySelector('#qr-limit'),note=host.querySelector('#qr-allowance');
+ if(!limit||!note)return;
+ limit.onchange=function(){
+  note.textContent=qrPanelAllowance(readProfile(),qrPanelLimit(+limit.value));
+ };
+}
+
 
 try{window.__at&&window.__at('ui/quickrelease.js');}catch(e){}
 /* ============================================================
@@ -119011,5 +119069,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="008750213"></div>
+<div id="eof" hidden data-len="008753837"></div>
 </body></html>
