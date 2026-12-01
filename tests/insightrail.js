@@ -395,11 +395,17 @@ async function gate(browser,file,ok){
     hello:vis(h), helloFirst:vis(h)?[...you.querySelector('.lsec-bd').children].filter(vis)[0]===h:null,
     rungs:rungs.length, low:rungs.filter(r=>r.getBoundingClientRect().height<44).length,
     bare:rungs.filter(r=>r.classList.contains('ich-up')?[...r.querySelectorAll('.ich-c')].some(c=>!c.getAttribute('data-tip')):!(r.querySelector('.ich-k')||{getAttribute:()=>''}).getAttribute('data-tip')).length,
-    head:!!document.querySelector('#inspath .ich-h[data-tip]')});
-   /* THE JOURNAL IS NAMED APART, 1 December, his red X on screenshots 118
-      and 119: the mini dashboard (Simple, where the app lands) carries no
-      column at all, and on Full the Insight panel is the conversation's
-      summary alone, so no Chain under it (stConvSumHtml, ui/storyui.js) */
+    head:!!document.querySelector('#inspath .ich-h[data-tip]'),
+    sum:!!document.querySelector('#insight .ins-conv,#insight .ins-none')});
+   /* OVERRIDDEN same day, 1 December: his words, "the mini dashboard not
+      having an insight panel on the right side... this is for the mini
+      dashboard, please fix this." The column is back on Simple too, same
+      shape as Full: Insight first, the conversation's summary alone, no
+      Chain under it (stConvSumHtml, ui/storyui.js). What follows is the
+      ruling this replaces, kept for the record: "the mini dashboard
+      (Simple, where the app lands) carries no column at all, and on Full
+      the Insight panel is the conversation's summary alone, so no Chain
+      under it." */
    if(t.k===TAB.STORY){const o=out[out.length-1], was=STV.dash;
     /* re-entered, because st-full is written by stRender on the way in */
     STV.dash=true; setTab(TAB.STORY); render(); await new Promise(z=>setTimeout(z,120));
@@ -409,7 +415,7 @@ async function gate(browser,file,ok){
     STV.dash=was; setTab(TAB.STORY); render();}}
   return out;});
  const wrong=every.filter(e=>e.nm==='Journal'
-  ?(e.col||!e.full||!e.full.col||e.full.first!=='you'||e.full.rungs!==0||!e.full.sum)
+  ?(!e.col||e.first!=='you'||e.rungs!==0||!e.sum||!e.full||!e.full.col||e.full.first!=='you'||e.full.rungs!==0||!e.full.sum)
   :(!e.col||e.first!=='you'||e.rungs<3||e.low||e.bare||!e.head||!(e.hello&&e.helloFirst)));
  ok(every.length>=9&&wrong.length===0,
   'EVERYWHERE: the rail, Insight first, Talk to Source AI at its top and the Chain under the reading, on every page on the bar, '

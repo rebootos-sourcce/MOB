@@ -273,12 +273,12 @@
         "where": "reproduced identically on origin/main efa7bfcf, before and unrelated to PR #250's sonification changes; deterministic (failed twice in a row on #250's head too), not a load-timing flake, so flagged as suspected but should become a tracked bug once someone looks at canonical seat label mounting"
       },
       "last_seen": {
-        "run": "local-main-efa7bfcf",
-        "commit": "efa7bfcf",
+        "run": "local-rebased-998bce2d",
+        "commit": "998bce2d",
         "date": "2026-12-01",
-        "where": "reproduced identically on origin/main efa7bfcf, before and unrelated to PR #250's sonification changes; deterministic (failed twice in a row on #250's head too), not a load-timing flake, so flagged as suspected but should become a tracked bug once someone looks at canonical seat label mounting"
+        "where": "local, the 1 December Field rail change rebased onto origin/main 4b257359; passed 121 of 121 on the same change before the rebase, so it arrives with main"
       },
-      "sightings": 1,
+      "sightings": 2,
       "status": "suspected"
     }
   ]

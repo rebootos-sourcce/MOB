@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v3788 4b257359 2026-12-01 18:45"><head><meta charset="utf-8">
+<html lang="en" data-build="v3789 998bce2d 2026-12-01 19:12"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -6502,17 +6502,23 @@ body.rshut{--rtrack:58px}
 @media (min-width:1181px){
  body.tab-story:not(.st-bank) .mid{grid-template-columns:minmax(0,1fr) var(--rtrack)}
  body.tab-story.st-bank .mid{grid-template-columns:minmax(0,1fr) var(--rtrack)}}
-/* BUT NOT ON THE MINI DASHBOARD, 1 December, his red X on screenshot 119:
-   the Insight panel should not be on the Simple view at all. Simple is the
-   Journal without st-full (the head of stRender, ui/storyui.js), the face
-   alone, his "there should be no text there", and the 29 November return
-   of the column put the Insight section and Selection beside it. The column
-   goes on Simple only, and the stage takes its track; Full keeps it (the
-   rules below). The bank still brings it back, because the bank is where
-   the column carries Imprints. */
-body.tab-story:not(.st-full):not(.st-bank) #rcol{display:none}
-@media (min-width:1181px){
- body.tab-story:not(.st-full):not(.st-bank) .mid{grid-template-columns:minmax(0,1fr)}}
+/* OVERRIDDEN same day, 1 December: his words afterward, "the mini dashboard
+   not having an insight panel on the right side... this is for the mini
+   dashboard, please fix this." What follows is the ruling this replaces,
+   kept for the record: the block below hid #rcol on Simple entirely,
+   reading his red X on screenshot 119 as "no Insight panel at all on this
+   surface." That removed the raw leaked transcript field, which was the
+   real defect, but also took the column itself off Simple. His new word is
+   new information, not a relitigation: the column (Insight summary, no
+   Chain, no raw text) is back on Simple too, same as Full, so there is now
+   one Insight-panel rule for the Journal regardless of Simple or Full.
+   The old text: "the Insight panel should not be on the Simple view at
+   all. Simple is the Journal without st-full (the head of stRender,
+   ui/storyui.js), the face alone, his 'there should be no text there,'
+   and the 29 November return of the column put the Insight section and
+   Selection beside it. The column goes on Simple only, and the stage
+   takes its track; Full keeps it. The bank still brings it back, because
+   the bank is where the column carries Imprints." */
 /* AND IT COMES BACK IN THE FULL VIEW, AS THE JOURNAL'S OWN. Ruled 2 November,
    his words: "use a left menu and the right menu." Full only: Simple keeps
    the ruling above word for word, because st-full is written only while
@@ -120188,5 +120194,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="009178692"></div>
+<div id="eof" hidden data-len="009179176"></div>
 </body></html>
