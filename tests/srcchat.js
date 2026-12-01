@@ -878,6 +878,30 @@ require('./net.js').guardBrowser(browser);
     }
   }
 
+
+  console.log('\n=== peer speech belongs to its current journal turn ===');
+  {
+    const p=await open(browser,1600,1000);
+    const out=await p.evaluate(()=>{
+      const old={text:ST_TEXT,own:ST_OWN,chat:SRC_CHAT,want:ST_WANT_LISTEN,mode:STV.chat};
+      try{
+        ST_TEXT='I want to rest.';ST_OWN=CURP;ST_WANT_LISTEN=true;STV.chat=true;
+        const user={w:'me',a:0,b:ST_TEXT.length,t:ST_TEXT},reply={w:'src',key:'say|',q:'I hear you.'};
+        SRC_CHAT=[user,reply];
+        const ticket=srcPeerVoiceTicket(reply),current=srcPeerVoiceCurrent(ticket);
+        SRC_CHAT[1]={...reply};const repaint=srcPeerVoiceCurrent(ticket);
+        SRC_CHAT[1]={...reply,q:'I’m here.'};const replaced=!srcPeerVoiceCurrent(ticket);
+        SRC_CHAT[1]=reply;ST_TEXT+=' I kept working.';const edited=!srcPeerVoiceCurrent(ticket);
+        ST_TEXT=user.t;ST_WANT_LISTEN=false;const stopped=!srcPeerVoiceCurrent(ticket);
+        ST_WANT_LISTEN=true;ST_OWN={};const changedOwner=!srcPeerVoiceCurrent(ticket);
+        ST_OWN=CURP;SRC_CHAT=[];const cleared=!srcPeerVoiceCurrent(ticket)&&srcPeerVoiceTicket(reply)===null;
+        return {current,repaint,replaced,edited,stopped,changedOwner,cleared};
+      }finally{ST_TEXT=old.text;ST_OWN=old.own;SRC_CHAT=old.chat;ST_WANT_LISTEN=old.want;STV.chat=old.mode;}
+    });
+    ok(Object.values(out).every(Boolean),'only the still-current, owned peer reply is eligible for playback: '+JSON.stringify(out));
+    await p.cx.close();
+  }
+
   console.log('\n=== Source AI\'s own voice is never heard as his next turn ===');
   {
     const q = await open(browser, 1600, 1000);

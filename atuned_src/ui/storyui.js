@@ -3091,7 +3091,7 @@ function srcPaint(){
      through ST_REC.onresult, one commit per utterance, so fresh flips
      once per thing said; a typed turn lands the moment the keyboard box
      closes and STV.typed goes false again, never on a key before that. */
-  if(fresh&&ST_WANT_LISTEN&&!STV.typed)stSrcSpeak(cur.q,{historyGrant:cur.historyGrant});
+  if(fresh&&ST_WANT_LISTEN&&!STV.typed){var ticket=srcPeerVoiceTicket(cur); if(ticket)stSrcSpeak(cur.q,{historyGrant:cur.historyGrant,peerTicket:ticket});}
   o=srcThread(turn,heard,cur,acts,why);}
  /* SAFE, TALKING: THE PERSON'S OWN WORDS STAY ON THE PAGE, 3 November. The
     conversation became the Journal's only state on 28 October, and the
@@ -6233,12 +6233,28 @@ function srcVoiceStop(){
    moving on mid sentence, so the line stops, a pending one is dropped by
    moving the number, and the hold comes off. */
 function srcVoiceCut(){ SRC_VOICE.seq++; SRC_VOICE.pendingHistory=null; var was=!!SRC_VOICE.el; srcVoiceStop(); if(was)stHush(false); }
+/* A spontaneous peer reply belongs to one exact owner, committed turn
+   and visible reply. An asynchronous speech response must not outlive
+   a later turn, edited journal, replaced line, or record switch.
+   Only the conversational caller supplies this snapshot. */
+function srcPeerVoiceTicket(cur){
+ var user=srcLatestUserTurn();
+ if(!user)return null;
+ return {owner:ST_OWN,user:user,text:ST_TEXT,key:cur.key,q:cur.q};
+}
+function srcPeerVoiceCurrent(ticket){
+ if(!ticket||ticket.owner!==ST_OWN||!stMine()||!ST_WANT_LISTEN||
+    !STV.chat||ticket.text!==ST_TEXT||ticket.user!==srcLatestUserTurn()||stSafe())return false;
+ var row=SRC_CHAT[SRC_CHAT.length-1];
+ return !!row&&row.w==='src'&&row.key===ticket.key&&row.q===ticket.q;
+}
 function stSrcSpeak(line,o){
  o=o||{};
  var quiet=!!o.quiet, ended=false;
  var fin=function(played){ if(ended)return; ended=true; if(typeof o.onEnd==='function')try{o.onEnd(!!played);}catch(e){} };
  var say=function(m){ if(!quiet)status(m,'fail'); };
- var historyGrant=o.historyGrant||null;
+ var historyGrant=o.historyGrant||null, peerTicket=o.peerTicket||null;
+ if(peerTicket&&!o.force&&!srcPeerVoiceCurrent(peerTicket)){fin(false); return;}
  if(historyGrant&&!srcHistoryAllowed(historyGrant)){fin(false); return;}
  var text=String(line==null?srcSayNow():line).trim(); if(!text){ fin(false); return; }
  /* a press with no line given speaks what srcSayNow chose: if that was the
@@ -6277,6 +6293,7 @@ function stSrcSpeak(line,o){
  authVoice(text,'frame').then(function(r){
   if(seq!==SRC_VOICE.seq){ fin(false); return; }
   SRC_VOICE.pendingHistory=null;
+  if(peerTicket&&!o.force&&!srcPeerVoiceCurrent(peerTicket)){fin(false); return;}
   if(historyGrant&&!srcHistoryAllowed(historyGrant)){fin(false); return;}
   /* the route's own status, kept for whoever has to know why: the Insight
      well's button reads 429 to draw itself at today's limit (ui/stksay.js) */
