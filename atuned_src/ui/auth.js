@@ -714,6 +714,10 @@ function authSignOut(){
  var namedPass=!!(f&&f.id&&f.credential);
  var body=namedPass?{funnel:{id:f.id,credential:f.credential}}:null;
  return authCall('POST','/v1/auth/signout',body,s.token).then(function(r){
+  // A replacement sign-in may have landed while the old request was in flight.
+  // Its session and first-visit pass belong to the new visit, not this response.
+  var current=authSession();
+  if(!current||current.token!==s.token)return {ok:false,stale:true,say:'The sign-in changed while signing out. The current visit was not changed.'};
   profileSyncStop();
   var gone=authForget(), visit=authFunnelClear();
   if(!gone)return {ok:false,
@@ -1079,6 +1083,15 @@ function authPlanRead(){
   var current=authSession();
   if(authPlanRead._requestId!==requestId||!current||current.token!==s.token||(typeof CURP==='undefined'?null:CURP)!==record)
    return {ok:false,took:'stale'};
+  if(r.status===401){
+   // A definitive refusal is not offline. Match the boot check: end this
+   // session without changing the established cached-plan/offline policy.
+   profileSyncStop(); authForget(); authPlanArm();
+   if(typeof S!=='undefined'&&typeof TAB!=='undefined'&&S.tab===TAB.SETTINGS
+    &&typeof renderAccount==='function')renderAccount();
+   status('Signed out. The server has ended the sign in on this browser. Log in again from Account.','fail');
+   return {ok:false,took:'ended',status:401};
+  }
   if(!r.ok||!r.body)return {ok:false, took:'unread', status:r.status};
   var took=authPlanTake(r.body.billing);
   authPlanArm();
