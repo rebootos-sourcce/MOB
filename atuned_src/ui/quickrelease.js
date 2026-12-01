@@ -250,3 +250,44 @@ function qrRequestOwner(readContext,transport,makeAbort,reviewer){
  }
  return Object.freeze({start:start,cancel:cancel,isCurrent:isCurrent,review:review,claim:claim,claimNative:claimNative,pending:function(){return active!==null;}});
 }
+
+/* Imprints preview of the Quick Release controls. No private text or audio
+   capture until an approved generation and usage authority is available.
+   The allowance is the native record's estimate, not a server reservation.
+   Selection lives in the visible control only, not profile or storage. */
+function qrPanelLimit(v){
+ return [25,50,100].indexOf(v)>=0?v:25;
+}
+function qrPanelAllowance(profile,limit){
+ if(!profile||typeof meterBudget!=='function'||typeof relPer!=='function')
+  return 'Pattern allowance unavailable.';
+ var b=meterBudget(profile),per=relPer(b.allow);
+ if(!b.allow||!Number.isSafeInteger(b.left)||b.left<0||
+    !Number.isSafeInteger(b.cap)||b.cap<0)return 'Pattern allowance unavailable.';
+ var period=per==='gift'?' in your gift':per==='month'?' this month':per==='week'?' this week':' in your current period';
+ return b.left+' '+(b.left===1?'pattern':'patterns')+' left'+period+
+  ' (local estimate). '+Math.min(b.cap,qrPanelLimit(limit))+' maximum in the first run; the actual plan may be smaller.';
+}
+function qrPanelHtml(profile,limit){
+ limit=qrPanelLimit(limit);
+ return '<section class="qr-panel" aria-label="Quick Release">'
+  +'<label class="qr-prompt" for="qr-text">What needs to be released?</label>'
+  +'<textarea id="qr-text" rows="2" disabled aria-describedby="qr-unavailable"></textarea>'
+  +'<div class="qr-controls"><button class="btn" type="button" disabled>Text</button>'
+  +'<button class="btn" type="button" disabled>Audio</button>'
+  +'<label class="qr-patterns"><span>Patterns</span><select id="qr-limit">'
+  +[25,50,100].map(function(n){return '<option value="'+n+'"'+(n===limit?' selected':'')+'>'+n+'</option>';}).join('')
+  +'</select></label></div>'
+  +'<p id="qr-allowance" class="qr-note" aria-live="polite">'+esc(qrPanelAllowance(profile,limit))+'</p>'
+  +'<p id="qr-unavailable" class="qr-note">Not available yet. Regular Release is still available below.</p>'
+  +'<button class="st-go" id="qr-go" type="button" disabled aria-describedby="qr-unavailable">Quick Release</button>'
+  +'</section>';
+}
+function qrPanelBind(host,readProfile){
+ var limit=host.querySelector('#qr-limit'),note=host.querySelector('#qr-allowance');
+ if(!limit||!note)return;
+ limit.onchange=function(){
+  note.textContent=qrPanelAllowance(readProfile(),qrPanelLimit(+limit.value));
+ };
+}
+
