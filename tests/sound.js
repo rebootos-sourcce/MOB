@@ -1226,8 +1226,15 @@ async function atmGate(browser,FILE,ok,booted){
  /* a real circle, any one: the Decoherence circle this read is positional
     against is gone, 3 November, so this reads off Addresses instead. */
  const sh0=await box('#fbar [data-fb=addresses]');
- const one_=await hv(async()=>{ await pg.mouse.move(cc.x,cc.y); await pg.waitForTimeout(300); await pg.evaluate(()=>{ ATM_HOV=[]; ATM_AT=0; });
-  await pg.mouse.move(sh0.x,sh0.y,{steps:3}); });
+ /* Depart from a neutral cover, not the Field canvas centre: since USA-01 an
+    address there has its own registered hover on the same budget, and under
+    load its tick could land inside the hover gap and silence the arrival
+    this check is about (functional run, 1 December, n 0). */
+ const one_=await hv(async()=>{ await pg.evaluate(({x,y})=>{ var c=document.createElement('div'); c.id='atmone-rest';
+   c.style.cssText='position:fixed;left:'+(x-30)+'px;top:'+(y-30)+'px;width:60px;height:60px;z-index:99998;pointer-events:auto'; document.body.appendChild(c); },cc);
+  await pg.mouse.move(cc.x,cc.y); await pg.waitForTimeout(300); await pg.evaluate(()=>{ ATM_HOV=[]; ATM_AT=0; });
+  await pg.mouse.move(sh0.x,sh0.y,{steps:3});
+  await pg.evaluate(()=>{ var c=document.getElementById('atmone-rest'); if(c)c.remove(); }); });
  ok(one_.n===1&&one_.row==='hover','a mouse arriving at a control ticks once, '+JSON.stringify(one_));
  const sweep=await (async()=>{
   await pg.evaluate(()=>{ window.__hl=[]; window.__keepR=window.sfxRender; window.sfxRender=function(ac,out,x,t,g){ if(x.k==='hover')window.__hl.push(Date.now()); return window.__keepR(ac,out,x,t,g); }; });
