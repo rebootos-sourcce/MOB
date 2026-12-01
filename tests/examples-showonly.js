@@ -129,7 +129,8 @@ const TEXT='I was furious and ashamed and I could not stop going over it. I said
         wears the Full Dashboard's own chip with no word on it (stShowChip, ui/
         storyui.js), so the sentence is the chip's accessible name and its tip,
         and no .show-note paragraph is printed on the canvas. */
-     &&((document.querySelector('#story .st-colw .stmk-ex')||{}).getAttribute('aria-label')||'')==='Worked example. '+line('story')
+     /* and the chip itself came off, 1 December, his words: "it's junk" */
+     &&![...document.querySelectorAll('#story .stmk-ex')].some(e=>/^Worked example/.test(e.getAttribute('aria-label')||''))
      &&!document.querySelector('#story .st-colw .show-note');
     /* AND SOURCE'S FACE IS ON IT, 17 November, his report "source ai not
        loading in big dashboard" off an example's Dashboard: the example's

@@ -461,7 +461,9 @@ const fast = p => p.evaluate(() => { SRC_TAIL_MS = 90; });
     await p.evaluate(() => __mic.interim('my boss called me'));
     await p.waitForTimeout(150);
     const iv = await p.evaluate(() => { const e = document.getElementById('stlivecap'); const r = e.getBoundingClientRect(); return { text: e.textContent, w: Math.round(r.width), h: Math.round(r.height) }; });
-    ok(iv.text === 'my boss called me' && iv.w > 20 && iv.h > 8, w + ': and the person\'s own words are shown as they say them: ' + JSON.stringify(iv));
+    /* REVERSED, 1 December, his words: "Any information that I say that the
+       sniffer catches should show up in my imprints, not on the screen." */
+    ok(iv.text === '' && iv.h > 8, w + ': the person\'s own words are not printed as they say them, and the caption keeps its line: ' + JSON.stringify(iv));
     /* the hover. His later ruling the same day, on the silence round: "this
        tooltip isn't working. Let's turn that off for now." So the canvas
        carries no title at all. The one line this round wrote is not kept:

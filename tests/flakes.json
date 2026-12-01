@@ -261,6 +261,25 @@
       },
       "sightings": 1,
       "status": "suspected"
+    },
+    {
+      "gate": "srcconvo",
+      "check": "the visible circle drew canonical seat labels: [\"Root, Fear\"] mounted false, drewSeat true, canvas {\"w\":N,\"h\":N,\"running\":true,\"reading\":true}",
+      "example": "the visible circle drew canonical seat labels: [\"Root, Fear\"] mounted false, drewSeat true, canvas {\"w\":487,\"h\":634,\"running\":true,\"reading\":true}",
+      "first_seen": {
+        "run": "local-main-efa7bfcf",
+        "commit": "efa7bfcf",
+        "date": "2026-12-01",
+        "where": "reproduced identically on origin/main efa7bfcf, before and unrelated to PR #250's sonification changes; deterministic (failed twice in a row on #250's head too), not a load-timing flake, so flagged as suspected but should become a tracked bug once someone looks at canonical seat label mounting"
+      },
+      "last_seen": {
+        "run": "local-main-efa7bfcf",
+        "commit": "efa7bfcf",
+        "date": "2026-12-01",
+        "where": "reproduced identically on origin/main efa7bfcf, before and unrelated to PR #250's sonification changes; deterministic (failed twice in a row on #250's head too), not a load-timing flake, so flagged as suspected but should become a tracked bug once someone looks at canonical seat label mounting"
+      },
+      "sightings": 1,
+      "status": "suspected"
     }
   ]
 }

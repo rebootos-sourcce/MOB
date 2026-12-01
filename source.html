@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v3781 e3328536 2026-12-01 17:22"><head><meta charset="utf-8">
+<html lang="en" data-build="v3788 4b257359 2026-12-01 18:45"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -2255,19 +2255,63 @@ body:not(.tab-field) .fdock{display:none}
 .fdock{gap:2px}
 .fdock .fdrow{display:block;min-width:0}
 .fdock .fdrow .key,.fdock .keylo{display:flex;flex-direction:column;align-items:stretch;gap:4px;flex-wrap:nowrap}
-/* THE FAMILY HEADS: the family's mark, its word, and its sentence one hold
-   or one focus away. A carrier the keyboard reaches, so at the 44px floor. */
-.rb-fam{display:flex;align-items:center;gap:8px;min-height:var(--tap);padding:0 2px;color:var(--mid);
- font-size:12px;font-weight:500;border-radius:var(--r-xs);cursor:help}
-.rb-fam .rb-ic{width:16px;height:16px;margin:0;color:var(--dim)}
-.rb-fam:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
-.rb-fam2{margin-top:8px;border-top:1px solid var(--edge);border-radius:0}
+/* THE FAMILY HEADS ARE GONE, 1 December (shell/body.html says his words).
+   Their hairline is #keylo's, so the pairs and the amounts are still two. */
+/* THE FOUR ARE BUTTONS, AND THE SPACING IS ONE NUMBER, 1 December. His
+   words on screenshot 117: Vitality, Awareness, Will and Radiance in "the
+   same pattern as the Body page's" buttons, and the buttons row and the Flow
+   row "symmetrically spaced", the 16 November ruling, "your spacing should
+   be even". So the hairline, the four and Flow stand 16 apart, and the
+   dock's own foot (.fdock, padding-bottom 16) is the same 16: one gap, three
+   times. The tile is .bm-rail .fb-b's, the Body page's key, to the rule:
+   the raised ground, the edge, a hover that lifts it and a press that gives.
+   Four across in one row, 6 apart, inset the 2 Flow's own row is inset, so
+   the row starts and ends on Flow's track edges, which is what lines the two
+   rows up, and the longest name, Awareness, fits a tile at 1600 unclipped. Its
+   glass reads the theme's own panel and ink, not the stage's dark set
+   (.bm-rail carries that), because this column is the theme's ground. */
+.fdock .keylo{gap:16px;margin-top:6px;padding-top:16px;border-top:1px solid var(--edge)}
+/* Flow's row carries 6 above and 8 below its words inside the 44 floor, so
+   under the four it read 22 down and 24 to the foot against the 16 above
+   them. Here it carries none: its words, cells and seat names are 67 tall,
+   past the floor on their own, and every gap is the gap above. */
+.fdock .keylo>.kb.rbar{padding-top:0;padding-bottom:0}
+.rb-orbs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:0 2px;
+ --fb-glass:color-mix(in srgb,var(--ink) 5%,var(--panel));--fb-glass-on:color-mix(in srgb,var(--ink) 9%,var(--panel));
+ --fb-shade:rgba(0,0,0,.18);--fb-pillbg:var(--panel)}
+.fdock .rb-orbs .rb-orb{width:auto;min-width:0;height:88px;box-sizing:border-box;padding:9px 0 8px;
+ justify-content:flex-start;gap:6px;color:var(--ink);
+ border:1px solid var(--edge-2);border-radius:var(--r-s);background:var(--panel-2);
+ box-shadow:inset 0 1px 0 color-mix(in srgb,var(--ink) 6%,transparent),0 2px 6px var(--fb-shade);
+ transition:background-color var(--t-micro) var(--ease-out),border-color var(--t-micro) var(--ease-out),
+  box-shadow var(--t-micro) var(--ease-out),transform var(--t-micro) var(--ease-out)}
+.fdock .rb-orbs .rb-orb:hover{border-color:var(--c);background:color-mix(in srgb,var(--ink) 7%,var(--panel-2))}
+.fdock .rb-orbs .rb-orb:active{transform:scale(.97);box-shadow:inset 0 1px 2px var(--fb-shade)}
+.fdock .rb-orbs .rb-orb:focus-visible{outline:2px solid var(--c);outline-offset:1px}
+/* a reading and not a switch, so the ring always carries its colour; the
+   mark takes it too, as the bar's name mark did (.rb-n .rb-ic) */
+.rb-orbs .fb-arc .val{opacity:1}
+/* the ring is swept frame by frame by the bars' own mover (rbPaint,
+   ui/component.js), so the transition .fb-arc .val carries would trail it */
+.rb-orbs .fb-arc .val{transition:none}
+.rb-orbs .fb-gl{color:var(--c)}
+.rb-orbs .fb-gl .rb-ic{width:18px;height:18px}
+/* the pill rides the ring's lower right as on the Body page, but measured
+   from its right end: from the left, at 24, it ran 9 past a 60 wide tile at
+   1600, which is a figure hanging off its own button */
+.rb-orbs .fb-v{left:auto;right:-7px}
+.rb-orbs .fb-nm{display:block;max-width:100%;overflow:hidden;text-overflow:clip;white-space:nowrap;
+ font-size:11px;font-weight:500;line-height:14px;text-align:center;letter-spacing:0}
+/* .fb-b's pill is dim unless the key is on; these are never on, so a read
+   one wears the lit pill outright */
+.rb-orbs .fb-b:not(.off) .fb-v{background:color-mix(in srgb,var(--c) 30%,var(--fb-pillbg));color:var(--ink);
+ border-color:color-mix(in srgb,var(--c) 55%,transparent)}
+.rb-orbs .off .fb-v{background:var(--fb-pillbg);color:var(--dim);border-color:color-mix(in srgb,var(--ink) 22%,transparent)}
+.rb-orbs .off .fb-nm{color:var(--dim)}
+body.punch .fdock .rb-orbs .rb-orb{border-color:transparent;box-shadow:none}
 .fdock .kb.rbar,#gaterows .kb.rbar{position:relative;display:block;width:100%;min-width:0;min-height:var(--tap);
  padding:6px 2px 8px;border:0;border-radius:var(--r-xs);background:transparent;box-shadow:none;
  text-align:left;white-space:nowrap;cursor:pointer;color:var(--ink)}
-/* round 3 of the r1 review: DQ is the one amount where more is worse, so it
-   has a gap of its own above the five where more is better */
-#keylo .rbar[data-q=dq]{margin-bottom:10px}
 .rb-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px;height:22px}
 .rb-n{display:inline-flex;align-items:center;gap:7px;min-width:0;font-size:13px;font-weight:500;line-height:1.2;
  color:var(--ink);letter-spacing:.01em}
@@ -2753,6 +2797,15 @@ body:not(.tab-summary) #lpanel .lsec-hd:active{transform:scale(.985)}
 body:not(.tab-summary) #lpanel .lsec.open>.lsec-hd{border-color:color-mix(in srgb,var(--gold) 40%,var(--edge))}
 body:not(.tab-summary) #lpanel .lsec[data-sec=energetics]>.lsec-hd{width:calc(100% - 52px)}
 body.punch:not(.tab-summary) #lpanel .lsec-hd{border-color:transparent}
+/* EXCEPT PSYCHOSPIRITUAL, 1 December: a header and not a button, his words
+   "a plain header, not a dropdown", so it takes none of the button's ground,
+   edge, hover or press above. Measured on the first build of the change: it
+   kept the 30 November box while doing nothing on a press, which is a
+   picture of a control and the exact thing that ruling was against. Its
+   word keeps the line every heading on this rail keeps. */
+body:not(.tab-summary) #lpanel .lsec.ps-plain>.lsec-hd,
+body:not(.tab-summary) #lpanel .lsec.ps-plain>.lsec-hd:hover,
+body:not(.tab-summary) #lpanel .lsec.ps-plain>.lsec-hd:active{padding:0 2px;background:transparent;border-color:transparent;transform:none}
 /* YOUR PATTERNS, ui/loopread.js. The Field's rail copy of this block came
    off 14 November, his words, "I'm not quite certain what that does or
    what it's for"; its hide rule went with it. Summary's own zone, #sumloop,
@@ -3240,17 +3293,8 @@ body.snow .rootb[aria-pressed=true],body.glasswhite .rootb[aria-pressed=true]{co
 #spirit .sp-sysrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:4px 0 10px}
 #spirit .sp-line{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-top:1px solid var(--edge)}
 #spirit .sp-line[hidden]{display:none}
-/* WHAT THE BIRTH SUGGESTS, 21 November (bsHtml, ui/personas.js). One row per
-   suggestion, mark first, name second, the press at the end, with even
-   spacing between rows. */
-#spirit .sp-sugs{display:flex;flex-direction:column;gap:8px;padding:10px 0;border-top:1px solid var(--edge)}
-#spirit .sp-sug{display:flex;align-items:center;gap:10px;min-height:var(--tap)}
-#spirit .sp-sug .sp-gi{flex:0 0 20px;width:20px;height:20px;fill:none;stroke:var(--gold);stroke-width:1.6;
- stroke-linecap:round;stroke-linejoin:round}
-#spirit .sp-sug-t{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
-#spirit .sp-sug-t em{font-style:normal;color:var(--dim);font-size:12px}
-#spirit .sp-sug-b{flex:0 0 auto;min-height:var(--tap)}
-#spirit .sp-sug-h{flex:0 0 auto;color:var(--dim);font-size:12px}
+/* WHAT THE BIRTH SUGGESTS CAME OFF THE RAIL, 1 December (ui/personas.js says
+   his words), and its rules with it. */
 #spirit .sp-lm{flex:0 0 16px;width:16px;height:16px;margin-top:14px;fill:none;stroke:var(--dim);stroke-width:1.6;
  stroke-linecap:round;stroke-linejoin:round}
 #spirit .sp-tiles{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;flex:1 1 auto;min-width:0}
@@ -3408,6 +3452,13 @@ button.ich-b:hover{background:var(--panel-2)}
 .ins-none{display:flex;flex-direction:column;gap:4px;font-size:13px;line-height:1.5}
 .ins-none b{font-weight:600;color:var(--ink)}
 .ins-none span{color:var(--mid)}
+/* THE JOURNAL'S SUMMARY OF THE CONVERSATION, 1 December (stConvSumHtml,
+   ui/storyui.js): one line a seat, each Source AI's own, 12 apart so three
+   lines read as three and not one paragraph, and the mark sits on the
+   line's first word */
+.ins-conv{display:flex;flex-direction:column;gap:12px}
+.ins-conv .ins-p{margin:0}
+.ins-conv .src-mk{margin-right:6px;vertical-align:-2px}
 /* THE READING. One Source AI mark heads the block (the Journal's own mark, one
    concept one mark) and the words wear the Source AI colour, 15 November. No
    italic: the embedded Inter has no italic face, so three paragraphs of the
@@ -6400,6 +6451,15 @@ body.quiet .st-mic.on .st-dot::after,body.rm .st-mic.on .st-dot::after{animation
    which is where Detail on an imprint opens its drill. */
 body:not(.tab-story) .lsec.st-rail{display:none}
 body.tab-story .lsec[data-rail="right"]:not(.st-rail):not([data-sec="sel"]):not([data-sec="you"]){display:none}
+/* AND SELECTION ONLY WHILE IT HOLDS SOMETHING, 1 December, his red X on
+   screenshot 118 over Selection on the Journal: this rail carries the
+   conversation's summary (railInsight, ui/insightui.js) and nothing else.
+   A drill opened from the Journal's own left rail still answers here, so
+   the section comes back while one is open, read off the one thing every
+   writer of the panel sets: #rdrill-none is put out of display the moment
+   a drill is up and back the moment it closes (rdOpen and rdClose,
+   ui/drills.js, and the three surfaces that lend the panel). */
+body.tab-story .lsec[data-rail="right"][data-sec="sel"]:not(:has(#rdrill-none[style*="none"])){display:none}
 /* THE FIELD'S RAIL HIDES NOTHING OF ITS OWN ANY MORE, 18 November. The four
    sections this block stepped aside on the Field alone (Flow, Running, Laws and
    the old foot button) are gone from the rail on every tab, not hidden: his
@@ -6442,6 +6502,17 @@ body.rshut{--rtrack:58px}
 @media (min-width:1181px){
  body.tab-story:not(.st-bank) .mid{grid-template-columns:minmax(0,1fr) var(--rtrack)}
  body.tab-story.st-bank .mid{grid-template-columns:minmax(0,1fr) var(--rtrack)}}
+/* BUT NOT ON THE MINI DASHBOARD, 1 December, his red X on screenshot 119:
+   the Insight panel should not be on the Simple view at all. Simple is the
+   Journal without st-full (the head of stRender, ui/storyui.js), the face
+   alone, his "there should be no text there", and the 29 November return
+   of the column put the Insight section and Selection beside it. The column
+   goes on Simple only, and the stage takes its track; Full keeps it (the
+   rules below). The bank still brings it back, because the bank is where
+   the column carries Imprints. */
+body.tab-story:not(.st-full):not(.st-bank) #rcol{display:none}
+@media (min-width:1181px){
+ body.tab-story:not(.st-full):not(.st-bank) .mid{grid-template-columns:minmax(0,1fr)}}
 /* AND IT COMES BACK IN THE FULL VIEW, AS THE JOURNAL'S OWN. Ruled 2 November,
    his words: "use a left menu and the right menu." Full only: Simple keeps
    the ruling above word for word, because st-full is written only while
@@ -11722,6 +11793,14 @@ body.quiet .sp-pulse,body.rm .sp-pulse{display:none}
    the breath of the chosen. */
 .aw-sum{display:flex;flex-direction:column;gap:2px;padding-bottom:12px}
 .lsec.open .aw-sum{display:none}
+/* PSYCHOSPIRITUAL, A PLAIN HEADER, 1 December (shell/body.html says his
+   words). The head is a heading, so it takes no pointer, no hover and the
+   steady ink of a name and not the dim of a shut fold, and the two lines
+   under it stay whether its grids are open or shut, because they are now the
+   press that opens them. Specific enough to outrank ONE ACCORDION INSIDE
+   ANOTHER above; the Summary's own #lcol rules still win there. */
+.lsec-bd>.lsec.ps-plain>.lsec-hd,.lsec-bd>.lsec.ps-plain>.lsec-hd:hover{cursor:default;color:var(--ink)}
+.lsec-bd>.lsec.ps-plain>.aw-sum{display:flex}
 .aw-r{display:flex;align-items:center;gap:10px;width:100%;min-height:var(--tap);padding:0 2px;background:transparent;
  border:0;border-radius:var(--r-xs);cursor:pointer;color:var(--ink);font:inherit;text-align:left}
 .aw-r:hover{background:var(--sunk)}
@@ -13157,8 +13236,19 @@ body.punch .en-rail .fb-b{border-color:transparent;box-shadow:none}
          was rewritten. head.html, "ONE ACCORDION INSIDE ANOTHER", keeps the
          inner one shut when this one opens. -->
     <div class="lsec-bd"><div class="tier1 sum-lvl re-lvl">Celestial</div><div id="spirit"></div>
-    <div class="lsec" data-sec="soul">
-     <button class="lsec-hd" type="button"><span><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>Psychospiritual</span><i></i></button>
+    <!-- PSYCHOSPIRITUAL IS A HEADER AND NOT A DROPDOWN, 1 December, his
+         note on screenshot 117: under Root Energetics as a plain header, with
+         the domain and the archetype directly beneath it. The head is a
+         heading and not a button, so wireSections binds nothing to it
+         (ui/ui.js) and it carries no chevron; #awsum, the two lines that say
+         the domain and the archetype chosen, stands straight under it, before
+         the grids rather than after them, and is shown whether the grids are
+         open or shut. A press on either line is what shows or hides the grids
+         to change them (awSum, ui/railtiles.js), so nothing a person could
+         choose before is out of reach. Its key is still soul. -->
+    <div class="lsec ps-plain" data-sec="soul">
+     <div class="lsec-hd" role="heading" aria-level="3"><span><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>Psychospiritual</span></div>
+     <div class="aw-sum" id="awsum"></div>
      <div class="lsec-bd">
       <!-- The subtitles came out on the owner's ruling. Every one of them was
            a definition sitting permanently under a heading a person reads once,
@@ -13179,11 +13269,10 @@ body.punch .en-rail .fb-b{border-color:transparent;box-shadow:none}
       <div class="sub ar-sec">Secondary</div>
       <div class="g6" id="ar2"></div><div class="cap" id="capA"></div>
      </div>
-     <!-- THE FOLD, round OM. Shown only while the grids above are shut: the
-          domain and the archetype that were chosen, one line each.
-          ui/railtiles.js, awSum. Since the nesting it shows once Root
-          Energetics is open, not on arrival, because it sits inside it. -->
-     <div class="aw-sum" id="awsum"></div>
+     <!-- THE FOLD, round OM, the domain and the archetype that were chosen,
+          one line each, ui/railtiles.js awSum. It stood here, under the grids
+          and shown only while they were shut, until 1 December, when it moved
+          up under the heading (the note above says why). -->
     </div>
     </div>
    </div>
@@ -13227,7 +13316,13 @@ body.punch .en-rail .fb-b{border-color:transparent;box-shadow:none}
          own mark and its one sentence, read off the meaning table at render,
          so the grammar is said where it is drawn. The ids are kept because
          every gate reads them; the order of the three hosts is what moved. -->
-    <div class="rb-fam" id="rbgha" tabindex="0" data-tip-k="Where you lean"><svg class="rb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v17M3.5 12h17"/><circle cx="16.5" cy="12" r="2.4"/></svg></div>
+    <!-- THE TWO FAMILY HEADS ARE GONE, 1 December, his red X on screenshot
+         117 of this rail: "remove the small X icons." #rbgha (Where you lean)
+         and #rbghb (How much) were a cross and a bar with a ring on it, a
+         mark and no word, and at 16 pixels in the dim ink they read as two
+         close buttons over the readings. The families are still two: the
+         hairline that stood on #rbghb's top edge is #keylo's own now
+         (head.html, "THE FOUR ARE BUTTONS"). -->
     <div class="fdrow">
      <div class="key" id="key" aria-label="What the instrument reads"></div>
     </div>
@@ -13256,7 +13351,6 @@ body.punch .en-rail .fb-b{border-color:transparent;box-shadow:none}
      <button type="button" class="bal" id="bal"
       aria-label="Balance. Masculine against feminine. Opens the reading."></button>
     </div>
-    <div class="rb-fam rb-fam2" id="rbghb" tabindex="0" data-tip-k="How much"><svg class="rb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7v10M3.5 12h11.5"/><circle cx="17.4" cy="12" r="2.4"/></svg></div>
     <div class="keylo" id="keylo" aria-label="What is moving through you"></div>
    </div>
    <!-- THE ENERGY AND PSYCHE BLOCKS ARE GONE FROM THE FIELD, 30 November, his
@@ -21446,6 +21540,9 @@ var UNPACK_BASE={
  'western':'Western means Western astrology: your sun sign, your moon sign and your rising sign.',
  'eastern':'Eastern means the Chinese calendar: the animal and the element of your birth year.',
  'number':'Number means numerology: figures worked out from your birth date and your full name.',
+ /* 1 December: the fourth system's circle in Root Energetics is named for
+    the system it is (ui/personas.js, RE_SEL) */
+ 'western numerology':'Western numerology is the Pythagorean system: figures worked out from your birth date and your full name, with A to I as 1 to 9.',
  'design':'Design means Human Design, a modern system that turns the sun at your birth, and the sun 88 degrees of its path earlier, into gates and lines.',
  'overlap':'An overlap is where two of the four systems point at the same thing, such as both naming fire.',
 
@@ -21687,6 +21784,11 @@ var UNPACK_BASE={
     coherence pair; the two heads name the rail's two families, a pair read
     from its centre and an amount read from none. */
  'rail:shadow':'Shadow, on this line, is the part of the laws your answers leave out, which is always 100 less CQ.',
+ /* 1 December, the same end renamed DQ on his note (ui/ui.js says why the
+    figure did not move with the word). Only the rail's pair reads this:
+    every other DQ in the product is 'dq' above, the charge on every
+    address. */
+ 'rail:dq':'DQ, on this line, is the part of the laws your answers leave out, which is always 100 less CQ.',
  'rail:where you lean':'Each pair is one reading, where the line down the middle is 50 and 50 and the mark is where you sit.',
  'rail:how much':'Each is one reading, from none of it at the left end to all of it at the right.',
  /* 21 November, the Avatar page's Energy card (ui/avdials.js). The head of
@@ -52776,6 +52878,28 @@ function rbRow(q,nm,pct,raw,o){
   +'<span class="rb-v">'+esc(raw)+'</span></span>'
   +track+seats
   +'<span class="rb-d" aria-hidden="true"></span></button>';}
+/* ONE READING AS THE BODY PAGE'S BUTTON, 1 December, for the Field's four
+   (ui/ui.js says his words). fbOrb's markup (ui/fieldbar.js) to the class,
+   so .fb-orb, .fb-arc, .fb-v and .fb-nm draw it with no rule of their own,
+   written as a string because #keylo is rewritten whole on every render.
+   The ring is filled to pct and the pill prints raw, rbRow's two numbers, so
+   the ring and the figure are one reading. It is rbRow's door and not a
+   switch: .kb and data-q, the delegated press in ui/ui.js, and no .on,
+   because nothing here is turned on or off. Unread draws the track, a dash
+   and the dim ink, the way rbRow's .off does. */
+function rbOrb(q,nm,pct,raw,o){
+ o=o||{};
+ var read=!o.unread, p=read?Math.max(0,Math.min(100,+pct||0)):0;
+ return '<button type="button" class="kb fb-b rb-orb'+(read?'':' off')+'" data-q="'+q+'" data-w="'+p.toFixed(2)+'"'
+  +(o.fk?' data-fk="'+o.fk+'"':'')+' data-v="'+esc(raw)+'" style="--c:'+(read?o.col:'var(--dim)')+'"'
+  +(o.title?' data-tip-k="'+esc(nm)+'" data-tip="'+esc(o.title)+'"':'')
+  +' aria-label="'+esc(rbAria(nm,raw,read,o.title,'Opens the reading.'))+'">'
+  +'<span class="fb-orb"><svg class="fb-arc" viewBox="0 0 40 40" aria-hidden="true">'
+  +'<circle class="trk" cx="20" cy="20" r="18"/>'
+  +'<circle class="val" cx="20" cy="20" r="18" pathLength="100" stroke-dasharray="'+p.toFixed(1)+' 100"/></svg>'
+  +'<span class="fb-gl">'+rbIcon(o.ic)+'</span>'
+  +'<span class="fb-v">'+esc(raw)+'</span></span>'
+  +'<span class="fb-nm">'+esc(nm)+'</span></button>';}
 /* THE BARS RUN AT THE FIELD'S OWN RATE. pulseRate in ui/wheel.js is the one
    clock every thread on the Field runs on, and it is the Shadow layer's: DQ
    sets how fast. A bar's light sweeps at that rate, so a person carrying more
@@ -52863,12 +52987,21 @@ function rbFx(m,el,f,now){
   a=1-rbE3(k/RB_HEAD);}
  hd.style.transform='translateX('+Math.max(0,Math.min(m.tw,x)).toFixed(2)+'px)';
  hd.style.opacity=a.toFixed(3);}
+/* THE FIELD'S FOUR BUTTONS RIDE THE SAME MOVER, 1 December. Vitality,
+   Awareness, Will and Radiance became rbOrb's ring tiles, and a ring written
+   into markup rewritten on every render can never run a CSS transition, so
+   it snapped where its bar had swept (EZ: "I want to be able to see the
+   animations on these"). RB_ROW is every row the mover drives, so an orb
+   takes the bar's record, its sweep and its count; its fill is the ring's
+   dash and its figure is the pill. */
+var RB_ROW='.rbar,.rb-orb';
 function rbPaint(m,now){
- var h=document.getElementById(m.host), el=h?h.querySelectorAll('.rbar')[m.j]:null; if(!el)return;
+ var h=document.getElementById(m.host), el=h?h.querySelectorAll(RB_ROW)[m.j]:null; if(!el)return;
  var e=crMoAt(m,now), f=m.w0+(m.w1-m.w0)*e, i=el.querySelector('.rb-f');
  if(i)i.style.width=f.toFixed(2)+'%';
+ var arc=el.querySelector('.fb-arc .val'); if(arc)arc.setAttribute('stroke-dasharray',f.toFixed(2)+' 100');
  if(m.n0!==null&&m.n1!==null){var txt=(m.n0+(m.n1-m.n0)*e).toFixed(m.dp)+m.suf;
-  el.querySelectorAll('.rb-v').forEach(function(pv){pv.textContent=txt;});}
+  el.querySelectorAll('.rb-v,.fb-v').forEach(function(pv){pv.textContent=txt;});}
  if(m.s1&&m.s0&&m.s1!==m.s0){
   /* FLOW'S SEVEN CELLS fill between the old passes and the new on the row's
      own ease, and the step line is redrawn through them, so the line and the
@@ -52888,7 +53021,7 @@ function rbMotion(hosts){
  var who=((typeof CURP!=='undefined'&&CURP&&CURP.id)||'')+':'+S.who, arrival=(who!==RB_WHO); RB_WHO=who;
  hosts.forEach(function(h){
   if(!h)return;
-  h.querySelectorAll('.rbar').forEach(function(el,j){
+  h.querySelectorAll(RB_ROW).forEach(function(el,j){
    /* read off the row and not its host, as crMotion does: #key takes no box
       of its own in the dock */
    if(!el.offsetParent)return;
@@ -52903,7 +53036,7 @@ function rbMotion(hosts){
        A person arriving got six chips over their own readings, the thing
        rbMotion's arrival rule exists to prevent. Measured 30 October on
        Diane at 1600, the old build and this one alike. */
-    pv=el.querySelector('.rb-v'), num=crMoNum(el.getAttribute('data-v')||(pv?pv.textContent:'')), n1=num?num.n:null,
+    pv=el.querySelector('.rb-v,.fb-v'), num=crMoNum(el.getAttribute('data-v')||(pv?pv.textContent:'')), n1=num?num.n:null,
     tt=el.querySelector('.rb-t'), sv=rbSeatsOf(el);
    if(m&&Math.abs(m.w1-to)<.05&&m.n1===n1){
     m.tw=tt?tt.offsetWidth:0; m.s1=sv;
@@ -71786,30 +71919,15 @@ function stmkTipShed(a){
   'The broken figure is the person you are releasing.'+(a.shed.nm?(a.shed.d?' '+a.shed.d:'')
    :' Not named yet. Name them on the Avatar page.'));}
 function stmkTipMask(s){return stmkTip(s.m.nm+', '+s.p+'%',stmkU('mask')+' '+s.m.nm+' reads '+s.p+' percent of the most it could.');}
-/* THE WORKED EXAMPLE LINE, OFF THE FACE AND INTO ONE MARK. His words: the
-   disclaimer near the row goes. The sentence is a standing disclosure
-   (engine/showonly.js, 16 October), so it is kept whole behind the mark,
-   never deleted.
-
-   BOTH PRESENTATIONS NOW, 17 November, his question: "why don't you fix the
-   dashboard in both locations?" This said "Dashboard only; the hero view
-   keeps its line", so every fix to the line landed on the Full Dashboard
-   and the mini one went on printing it as a three line paragraph under the
-   face. The mini wears the same mark with no word on it (io): his rule for
-   that view is symbols and no text ("there should be no text there"), and
-   the sentence is whole in the tip and in the accessible name either way. */
-function stShowChip(what,io){
- return '<button type="button" class="stmk-ex'+(io?' stmk-io':'')+'"'+stmkTip('Worked example',showLine(what))+' aria-label="Worked example. '+esc(showLine(what))+'">'
-  +'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M12 11v5.2M12 7.6v.2"/></svg>'+(io?'':'Example')+'</button>';}
-
 /* WORDS DICTATION HID, OFF THE FACE AND INTO ONE MARK, 17 November, his own
    note on a screenshot: "there shouldn't be text here." Same move as
-   stShowChip just above: the sentence (engine/sniff.js's maskedSay) is kept
+   the worked example chip, stShowChip, which stood above until it was
+   removed on 1 December: the sentence (engine/sniff.js's maskedSay) is kept
    whole, never deleted, only moved behind a mark instead of printed as a
    paragraph of body text.
 
    AND THE MINI ONE WEARS IT BARE, 17 November, the same question as
-   stShowChip above. Two defects were here, both only on the mini view,
+   that chip. Two defects were here, both only on the mini view,
    because the Full Dashboard never renders this mark (dashTB, in stRender).
    The mark carries the hidden attribute when nothing is hidden, and
    .stmk-ex's own display rule beat that attribute, so a person who had said
@@ -72241,10 +72359,15 @@ function stRender(){
      is still the same compact chip tonight's widget-redesign pass built
      (stShowChip), full text elsewhere (showNote); only the host div is new.
      UPDATE, same day: the mini view wears the same chip with no word on it
-     (stShowChip's io), so the paragraph is gone from this page in both. */
+     (stShowChip's io), so the paragraph is gone from this page in both.
+     AND THE CHIP IS GONE, 1 December, his words on screenshot 119, the
+     Example mark under the sphere: "it's junk." Removed from both views,
+     with stShowChip, which had no other caller. The disclosure it carried
+     is not lost: the profile picker names a worked example as one ("Marcus,
+     example") on every page, and an example still refuses every write
+     through showRefuse, which says why in status() at the press. */
   +(show?'<div class="st-glow"><div class="st-uni" id="stuni" aria-hidden="true"></div>'
-    +stHelloHtml()
-    +stShowChip('story',!STV.dash)+'</div>'
+    +stHelloHtml()+'</div>'
    /* THE TEXT SCREEN HOLDS SOURCE AI'S LINE, 17 November, his words, on the
       reply printed loose under the face: "The text that pops up on the
       screen doesn't belong on the screen. It belongs on the text screen."
@@ -72298,8 +72421,17 @@ function stRender(){
      flow moved the circle and the buttons round it by 13 pixels on every
      sentence, measured. Whether the microphone is open is said to a screen
      reader through #micsay (micSay, below), never on the page. */
-  +(ST_LISTEN?'<p class="src-livecap" id="stlivecap" aria-live="polite">'
-    +esc(ST_LIVE)+'</p>':'')
+  /* AND NOT EVEN THE PERSON'S WORDS, 1 December. OVERRIDDEN: the 29
+     October "I should see my input as I'm talking". His words on the live
+     mini dashboard, "test test test test test can you hear me" struck
+     through in red under the face: "Any information that I say that the
+     sniffer catches should show up in my imprints, not on the screen." So
+     the caption prints nothing on either view. What is heard is untouched:
+     ST_LIVE is still kept, a finalised sentence still lands as a turn
+     (srcTurnCommit) and the imprints fill from it as before; only the
+     printing of it went. The empty element stays for the 18 November reason
+     above, the one line of height that keeps the circle still. */
+  +(ST_LISTEN?'<p class="src-livecap" id="stlivecap"></p>':'')
   +'</div>')
   /* THE FETTERS LIGHT UP IN THE PERSON'S OWN SENTENCE.
 
@@ -73004,8 +73136,14 @@ function stHeroPlace(){
    own view, not another tab. A funnel record link still lands in Full
    (loginDashOverride, ui/login.js), its own 11 to 12 November ruling.
    THE SORT OPENS ON WEIGHT, 6 November, his words on this exact screen:
-   "for imprints, for a sort, just do it by weight." Was Seat. */
-var STV={sort:'weight',focus:'write',list:'entry',bank:false,lastFound:[],lastT:null,hot:null,view:'lanes',ana:false,chat:true,law:false,
+   "for imprints, for a sort, just do it by weight." Was Seat.
+   OVERRIDDEN, 1 December, screenshot 118: the sort starts on Story. No
+   button says Story; the row reads Point, When heard and Weight (ST_SORTS,
+   below). When heard is the one that orders by the story itself, each seat
+   in the order the story first reached it (stLaneModel's heard, "Trace's
+   order in time"), where Point is body order and Weight is the reading. So
+   Story is 'heard', and the row's label is unchanged. */
+var STV={sort:'heard',focus:'write',list:'entry',bank:false,lastFound:[],lastT:null,hot:null,view:'lanes',ana:false,chat:true,law:false,
  unsaved:null,draftT:null,draftFail:false,crisis:false,dash:false,novoice:false,typed:false,lastOpen:false};
 /* THE IMPRINTS DETECTOR, PORTED TO THE LEFT RAIL, 9 November. His words:
    "the imprints detector, which takes up the top half of that column,
@@ -73618,6 +73756,10 @@ function stRefresh(){
  stRead();
  stMaskPaint();
  stAsidePaint();
+ /* the rail's summary of the conversation follows every turn, not only a
+    render (stConvSumHtml, below); it reads no reading, so it costs a turn
+    nothing it was not already paying */
+ if(STV.dash&&typeof railInsight==='function')railInsight();
  stFocus('write');
  /* the highlight is refreshed with the count, not with the whole surface,
     because stRefresh exists so typing never loses the caret. */
@@ -74262,6 +74404,28 @@ function srcGauge(top){
    person, with no status-line ring to it. */
 function srcNone(){
  return 'I can’t place this one yet. Tell me what your body did, and where.';}
+/* THE CONVERSATION, SUMMED UP, FOR THE JOURNAL'S INSIGHT PANEL. 1 December,
+   his note on screenshot 118: the panel on this page showed the Field's
+   furniture (Nothing selected, the Chain, Selection) and should show a
+   summary of the conversation only. Nothing here is a new reading. It is
+   the conversation as Source AI already hears it, srcHeardNow, the same
+   seats and the person's own words the questions are built from, said in
+   Source AI's own two sentences, srcMirror and srcGuessAt: what you said,
+   and where it guesses that sits, said as a guess and never as a fact
+   (EV_GUESSABLE). The three heaviest seats, in srcHear's order. It is
+   Source AI composing, so it wears srcMark, the 15 November ruling.
+
+   Under the safety door it says nothing about the words at all, the rule
+   srcHeardNow itself keeps (a stopped entry is heard as nothing), and an
+   entry with nothing placed yet says the one line the voice says then. */
+function stConvSumHtml(){
+ var t=(typeof ST_TEXT==='string'?ST_TEXT:'').trim();
+ if(!t)return '<div class="ins-none"><b>Nothing said yet.</b><span>Talk or write, and the conversation is summed up here.</span></div>';
+ if(stSafe())return '';
+ var h=srcHeardNow(), seats=((h&&h.seats)||[]).filter(function(s){return s.words&&s.words.length;}).slice(0,3);
+ var lines=seats.length?seats.map(function(s){return srcMirror(srcQuote(s.words))+' '+srcGuessAt(s.band);})
+  :[srcNone()];
+ return '<div class="ins-conv">'+lines.map(function(l){return '<p class="ins-p src-ai">'+srcMark()+esc(l)+'</p>';}).join('')+'</div>';}
 /* History is opt-in for this active local record, account session and
    page load. The opaque grant carries no credential or profile data. Only
    finalized turns can request a history connection. Repaints reuse the read. */
@@ -75553,7 +75717,7 @@ function stRailClear(){
    of came back." Charge is not actually weight (it regroups the lanes by
    fetter instead of ordering them by seat, stLaneModel's own
    STV.sort==='charge' branch below), but the two sorts read alike enough
-   on screen that his call stands as given. STV.sort starts at 'weight'
+   on screen that his call stands as given. STV.sort starts at 'heard' (1 December)
    (declared below) and only ever changes from a button click here, so
    dropping these two from the row leaves nothing able to reach either
    state again; the branches that still exist for them (stLaneModel,
@@ -77217,7 +77381,8 @@ function stMic(){
     speech service finalises it: Source AI reacts turn by turn, and the bank
     fills as each one lands, because landing a turn is exactly what already
     drives both. What has not finalised yet is never kept, only shown,
-    ST_LIVE, read by stRender at #stlivecap, and cleared the moment either
+    ST_LIVE, which stRender printed at #stlivecap until 1 December and no
+    longer prints (the note there says why), and cleared the moment either
     it finalises into a turn or listening stops. */
  /* HIS OWN REPORT, EARLIER: "every sentence I stop and pause at seems like
     it disappears." Reproduced against the real bug: a pause is exactly when
@@ -77267,6 +77432,12 @@ function stMic(){
      nothing: a noisy room delivers them many times a second, and each one
      was a whole render of the page */
   if(!turn&&live===ST_LIVE)return;
+  /* and since 1 December an interim result paints nothing at all: the
+     caption it was rendered for prints nothing (stRender, #stlivecap), so a
+     render per interim word would be a whole page rebuilt to show nothing.
+     ST_LIVE is still kept, because the voice reads it (stSrcSpeak holds a
+     line while the person is mid sentence) */
+  if(!turn){ST_LIVE=live; return;}
   /* the box keeps its focus here too, 4 November: Type instead stops the
      recording with stop, which hands back the sentence still being spoken
      as one last final, and this render rebuilt the box it had just
@@ -111893,7 +112064,7 @@ function renderSpirit(){
  /* a gate is printed as "gate 23.4" in its spoken name and as 23.4 in its
     pill: the pill has no room for the word, and the tooltip's kicker says it */
  var gnum=function(g){return g.gate+'.'+g.line;};
- el.innerHTML='<div class="sp-sysrow">'+hd('W','Western')+hd('E','Eastern')+hd('N','Number')+hd('D','Design')+born+'</div>'
+ el.innerHTML='<div class="sp-sysrow">'+hd('W','Western')+hd('E','Eastern')+hd('N','Western numerology')+hd('D','Design')+born+'</div>'
   +line('W',
   (sp.sun?row('Sun',ZGLYPH[sp.sun],sp.sun,sp.sunEl,'sign',null,say(unpackOf('sun sign'),unpackOf(sp.sun,'sign'))):unres('Sun',noZone))
   +(sp.moon?row('Moon',ZGLYPH[sp.moon],sp.moon,sp.moonEl,'sign',null,say(unpackOf('moon sign'),unpackOf(sp.moon,'sign'))):unres('Moon',noZone))
@@ -111940,58 +112111,38 @@ function renderSpirit(){
     say(unpackOf('design gate'),unpackOf('gate'),unpackOf('line')),gnum(sp.hd.design)):unres('Design',noZone))
   /* this printed null.null the moment the engine could return no gate */
   +(sp.gk.gate!=null?nrow('Gene key',DESIGNFIELD_IC.genekey,gnum(sp.gk),'the gate the sun occupied','gk',
-    gnum(sp.gk),say(unpackOf('gene key'),unpackOf('gate'),unpackOf('line'))):unres('Gene key',noZone)))
-  +bsHtml(sp);
- bsWire(el);
+    gnum(sp.gk),say(unpackOf('gene key'),unpackOf('gate'),unpackOf('line'))):unres('Gene key',noZone)));
  el.querySelectorAll('[data-sp]').forEach(function(btn){
   btn.onclick=function(){runSpDrill(btn.getAttribute('data-sp'),btn.getAttribute('data-spv'));};});
  reSelWire(el);
  spNumWire(el);}
-/* WHAT THE BIRTH SUGGESTS, AND THE PRESS THAT TAKES IT. TASKS.md SM1, picked
-   21 November: the chart suggests a first archetype and a domain
-   (birthSuggest, engine/birth.js), and nothing is written until the person
-   presses Use. The press goes through the same steps as pressing that
-   archetype or domain in the rail's own grids (panels.js): the worked example
-   guard, an undo step, buildSoul, syncSoul and saveYou, whose save reports
-   through status(). A suggestion that is already the person's own pick shows
-   as theirs and offers nothing to press. Mark first, name second, and the
-   reason in the tooltip. */
-function bsHtml(sp){
- var B=birthSuggest(sp,{doms:S.doms,arcs:S.arcs});
- if(!B||(!B.arch&&!B.dom))return '';
- function one(k,nm,ic,from,held,i,what){
-  /* from opens on birthSuggest's own lower case clause ("life path 1 reads
-     Warrior"); a tooltip opens on a capital, which tests/casing.js holds */
-  var tip=from.charAt(0).toUpperCase()+from.slice(1)+'. '+(held?'This is already your '+what+'.':'Press Use to make it your '+what+'. Nothing changes until you do.');
-  return '<div class="sp-sug" data-tip-t="'+esc(nm)+'" data-tip="'+esc(tip)+'" tabindex="0" aria-label="'+esc('Suggested '+what+', '+nm+'. '+tip)+'">'
-   +'<svg class="sp-gi" viewBox="0 0 24 24" aria-hidden="true"><path d="'+ic+'"/></svg>'
-   +'<span class="sp-sug-t"><b>'+esc(nm)+'</b><em>'+esc(what)+'</em></span>'
-   +(held?'<span class="sp-sug-h">Yours</span>'
-    :'<button type="button" class="btn sp-sug-b" data-bsug="'+k+'" data-bsi="'+i+'">Use</button>')+'</div>';}
- return '<div class="sp-sugs" data-grp="suggest"><div class="pm-eye plain">Suggested by your birth</div>'
-  +(B.arch?one('arch',B.arch.nm,ARCH[B.arch.i].ic,B.arch.from,B.arch.held,B.arch.i,'first archetype'):'')
-  +(B.dom?one('dom',B.dom.nm,DOMAINS[B.dom.i].ic,B.dom.from,B.dom.held,B.dom.i,'domain'):'')+'</div>';}
-function bsWire(el){
- el.querySelectorAll('[data-bsug]').forEach(function(btn){
-  btn.onclick=function(){
-   var k=btn.getAttribute('data-bsug'), i=+btn.getAttribute('data-bsi');
-   if(k==='arch'&&ARCH[i]){
-    if(notYours('change the archetype'))return;
-    undoPush('taking the archetype your birth suggests');
-    S.arcs=[i].concat(S.arcs.filter(function(x){return x!==i;}).slice(0,3));}
-   else if(k==='dom'&&DOMAINS[i]){
-    if(notYours('change the blueprint domain'))return;
-    undoPush('taking the domain your birth suggests');
-    S.doms=[i];}
-   else return;
-   buildSoul();S.pin=null;syncSoul();saveYou();render();};});}
+/* WHAT THE BIRTH SUGGESTS IS GONE FROM ROOT ENERGETICS, 1 December, his red
+   X on screenshot 117: "suggested by your birth... sage, first archetype,
+   use." Found on the real rail before it came off: it was bsHtml's block, the
+   last thing under Celestial, a line saying Suggested by your birth over a
+   row reading Sage, first archetype, and a Use button. bsHtml and bsWire had
+   no other caller and went with it. birthSuggest stays in engine/birth.js,
+   held by tests/engine.js, so the reading is one call away if a surface asks
+   for it again; nothing a person chose is touched, because Use was the only
+   writer and it wrote only on a press. */
 /* WHICH OF THE FOUR SYSTEMS ARE CHOSEN. Western on arrival, because it is
    the one he named first and a section that opens on nothing chosen is a row
    of four circles and an empty space. Kept in the browser store as a
    convenience, the way the Field's own view is (fviewGet, ui/rings.js): it is
    how this person likes to look, not a reading about them, so it is never on
    the profile, and a store that cannot be read gives Western. */
-var RE_SEL={W:1}, RE_SEL_READ=false;
+/* AND WESTERN NUMEROLOGY ARRIVES OPEN BESIDE IT, 1 December, his note on
+   screenshot 117: Root Energetics "is missing a Western numerology option".
+   It was not missing, it was shut and misnamed. The one numerology this
+   engine carries is Pythagorean (engine/numerology.js, "the system the codex
+   uses"), which is the Western system, and it stood behind the fourth
+   circle as Number, shut on arrival, so a rail that opened on Western showed
+   the sun, the moon and the rising and no number at all. No second system
+   was added: there is no Chaldean or other table anywhere in engine/data,
+   and a number table is not something to invent. Its circle is named
+   Western numerology now (the hd call below) and it opens with Western. A
+   choice already kept in the store is the person's and still wins. */
+var RE_SEL={W:1,N:1}, RE_SEL_READ=false;
 function reSelRead(){
  if(RE_SEL_READ)return; RE_SEL_READ=true;
  try{var v=STORE.get('resel');
@@ -113650,12 +113801,20 @@ function awC(kind,i){
  var col=kind==='dom'?rootCol(D.r):icCol(D.b);
  return '<span class="aw-c on" data-k="'+kind+'" data-i="'+i+'" style="--c:'+col+'">'
   +svgI('<path d="'+D.ic+'"/>')+ibArc()+'</span>';}
+/* THE TWO LINES ARE THE GRIDS' DOOR NOW, 1 December. Psychospiritual's own
+   header was the press that opened them, and his note made it a plain
+   header ("not a dropdown"), so the lines stand under it at all times
+   (shell/body.html) and a press on either shows or hides the grids. What
+   they say on hover follows which of the two a press will do. */
+function awOpen(){return !!(typeof OPENSEC==='object'&&OPENSEC.left&&OPENSEC.left.soul);}
 function awRow(kind,label,idx){
  var nm=idx.map(function(i){var D=kind==='dom'?DOMAINS[i]:ARCH[i]; return D?D.nm:'';}).filter(Boolean);
  var say=kind==='dom'?idx.map(function(i){return DOMAINS[i]&&DOMAINS[i].nm+' under '+DOMAINS[i].r;}).filter(Boolean).join(', ')
   :nm.join(' and ');
- return '<button type="button" class="aw-r" data-aw="'+kind+'" title="'+esc(label+'. '+say+'. Press to open the grids and change it.')
-  +'" aria-label="'+esc(label+', '+nm.join(' and ')+'. Open the grids to change it.')+'">'
+ var open=awOpen();
+ return '<button type="button" class="aw-r" data-aw="'+kind+'" aria-expanded="'+open+'" title="'
+  +esc(label+'. '+say+'. '+(open?'Press to put the grids away.':'Press to open the grids and change it.'))
+  +'" aria-label="'+esc(label+', '+nm.join(' and ')+'. '+(open?'Hides the grids.':'Open the grids to change it.'))+'">'
   +'<span class="aw-k">'+label+'</span><span class="aw-cs">'+idx.map(function(i){return awC(kind,i);}).join('')+'</span>'
   +'<span class="aw-t">'+esc(nm.join(kind==='dom'?', ':' + '))+'</span></button>';}
 function awSum(){
@@ -113663,7 +113822,13 @@ function awSum(){
  var d=(S.doms||[]).slice(0,3), a=(S.arcs||[]).slice(0,3);
  el.innerHTML=awRow('dom','Domain',d)+awRow('arch','Archetype',a);
  el.querySelectorAll('.aw-r').forEach(function(b){b.onclick=function(){
-  var hd=document.querySelector('.lsec[data-sec=soul] .lsec-hd'); if(hd)hd.click();};});
+  var sec=document.querySelector('.lsec[data-sec=soul]'); if(!sec)return;
+  var set=OPENSEC.left, opening=!set.soul;
+  if(opening)set.soul=1; else delete set.soul;
+  paintSections(); awSum(); railSection(sec,opening);
+  if(opening&&typeof fitGrids==='function')requestAnimationFrame(fitGrids);
+  /* the press rebuilt both lines, so the focus goes back to the one pressed */
+  var again=document.querySelector('#awsum .aw-r[data-aw="'+b.getAttribute('data-aw')+'"]'); if(again)again.focus();};});
 }
 
 try{window.__at&&window.__at('ui/railtiles.js');}catch(e){}
@@ -117215,7 +117380,15 @@ function insKeep(){var rd=document.getElementById('insrd'); if(rd&&INS_TOP.key==
 
 function railInsight(r){
  var host=document.getElementById('insight'); if(!host)return;
+ /* the talk ring's words follow the page it is on (ui/stksay.js) */
+ if(typeof fieldSayHelloPaint==='function')fieldSayHelloPaint();
  var slot=document.getElementById('insaudio');
+ /* ON THE JOURNAL THE PANEL SUMS UP THE CONVERSATION, and only that, 1
+    December (stConvSumHtml, ui/storyui.js, has his words). No selection is
+    read here, so nothing here says Nothing selected, and the Chain under it
+    stands down too (railChain, ui/inforail.js) */
+ if(typeof TAB!=='undefined'&&S.tab===TAB.STORY&&typeof stConvSumHtml==='function'){
+  INS_OUT=null; INS_KEY=''; host.innerHTML=stConvSumHtml(); if(slot)slot.innerHTML=''; return;}
  r=r||computeSeen();
  INS_OUT=null;
  /* a record nobody has read says nothing here: the doors are the one thing
@@ -117539,14 +117712,20 @@ function irFootHtml(r,chained){
 function railChain(r){
  var host=document.getElementById('inspath'); if(!host)return;
  r=r||computeSeen();
- if(r.unread){host.innerHTML=''; return;}
+ /* the Journal's panel is the conversation's summary alone (railInsight) */
+ if(r.unread||S.tab===TAB.STORY){host.innerHTML=''; return;}
  var h=''; try{h=irChainHtml(r);}catch(e){h='';}
  host.innerHTML=h+irFootHtml(r,!!h); insPagerPaint();}
 
 /* the presses, delegated once: the rail is rebuilt on every render */
 document.addEventListener('click',function(e){
  var t=e.target; if(!t||!t.closest)return;
- if(t.closest('.sum-hello')){setTab(TAB.STORY); if(typeof stHello==='function')stHello(); return;}
+ /* on the Field the ring talks where it is, 1 December (fieldSayPress,
+    ui/stksay.js, has his words); on every other page it still goes to the
+    Journal and presses its hello */
+ if(t.closest('.sum-hello')){
+  if(S.tab===TAB.FIELD&&typeof fieldSayPress==='function'){fieldSayPress(); return;}
+  setTab(TAB.STORY); if(typeof stHello==='function')stHello(); return;}
  var ad=t.closest('[data-irad]');
  if(ad){var n=BY[+ad.getAttribute('data-irad')]; if(n){S.pin=null; runNodeDrill(n);} return;}
  var sk=t.closest('[data-irsk]');
@@ -117727,6 +117906,7 @@ function stkSayRow(o,r,reading){
 
 function stkSayPaint(){
  var a=document.activeElement, had=!!(a&&a.id==='stksay');
+ fieldSayHelloPaint();
  if(typeof railStack==='function')railStack(computeSeen());
  var b=had&&document.getElementById('stksay'); if(b)b.focus();}
 /* STOP EVERYTHING THIS BUTTON STARTED, and nothing it did not. The number
@@ -117744,7 +117924,7 @@ function stkSayCut(){
  if(STK_SAY.phase==='speak'&&STK_SAY.vseq===SRC_VOICE.seq)srcVoiceCut();
  STK_SAY.phase='idle'; STK_SAY.playing=false; STK_SAY.live='';
  return true;}
-function stkSayIdle(){ stkSayCut(); STK_SAY.line=''; stkSayPaint(); }
+function stkSayIdle(){ stkSayCut(); STK_SAY.line=''; STK_SAY.mode=''; stkSayPaint(); }
 /* the well's pin moved, its tab moved, or the pin left: what was being said
    was about something no longer on screen. Read on every railStack. */
 function stkSayHold(){
@@ -117793,20 +117973,28 @@ function stkSaySafe(){
  stkSayNote('safe');
  STK_SAY.key=stkSayKey(S.pin); STK_SAY.pin={kind:S.pin.kind,nm:S.pin.nm};
  stkSaySpeak(srcSayNow(),false);}
+/* A LIST OF LINES IS SAID IN ORDER, ONE REQUEST EACH, 1 December, for the
+   Field's talk below: a page of the Insight reading can run past the 600
+   characters the voice server takes at once, so it goes out as sentences
+   packed under that (fieldSayChunks), each one after the last has played,
+   and the microphone opens only after the final one. A single line is a
+   list of one and runs exactly as it did. */
 function stkSaySpeak(line,listen){
- var seq=++STK_SAY.seq;
- STK_SAY.phase='speak'; STK_SAY.line=line; STK_SAY.live=''; STK_SAY.playing=false;
+ var lines=[].concat(line), seq=++STK_SAY.seq;
+ STK_SAY.phase='speak'; STK_SAY.line=lines.join(' '); STK_SAY.live=''; STK_SAY.playing=false;
  stkSayPaint();
- /* the number stSrcSpeak is about to take. Any other line that goes out
-    after this one moves it, and then this line was talked over, not
-    finished, so the microphone does not open under it */
- var vseq=SRC_VOICE.seq+1; STK_SAY.vseq=vseq;
- stSrcSpeak(line,{
-  onPlay:function(){ if(seq!==STK_SAY.seq)return; STK_SAY.playing=true; stkSayNote('spoke'); stkSayPaint(); },
-  onEnd:function(played){
-   if(seq!==STK_SAY.seq)return;
-   if(!played){ if(SRC_VOICE.fail)stkSayNote('fail'+SRC_VOICE.fail); stkSayIdle(); return; }
-   if(listen&&vseq===SRC_VOICE.seq&&stkSayCanHear())stkSayListen(seq); else stkSayIdle(); }});}
+ (function one(i){
+  /* the number stSrcSpeak is about to take. Any other line that goes out
+     after this one moves it, and then this line was talked over, not
+     finished, so the microphone does not open under it */
+  var vseq=SRC_VOICE.seq+1; STK_SAY.vseq=vseq;
+  stSrcSpeak(lines[i],{
+   onPlay:function(){ if(seq!==STK_SAY.seq)return; STK_SAY.playing=true; stkSayNote('spoke'); stkSayPaint(); },
+   onEnd:function(played){
+    if(seq!==STK_SAY.seq)return;
+    if(!played){ if(SRC_VOICE.fail)stkSayNote('fail'+SRC_VOICE.fail); stkSayIdle(); return; }
+    if(i+1<lines.length&&vseq===SRC_VOICE.seq){ one(i+1); return; }
+    if(listen&&vseq===SRC_VOICE.seq&&stkSayCanHear())stkSayListen(seq); else stkSayIdle(); }});})(0);}
 function stkSayListen(seq){
  var SR=window.SpeechRecognition||window.webkitSpeechRecognition, rec;
  try{ rec=new SR(); }catch(e){ stkSayIdle(); status('Recording could not start. Press Hear to try again.','fail'); return; }
@@ -117864,6 +118052,8 @@ function stkSayIntent(text){
 function stkSayHeard(text){
  var x=STK_SAY.rec; STK_SAY.rec=null; clearTimeout(STK_SAY.t);
  if(x){ x.onresult=x.onend=x.onerror=null; try{ if(typeof x.abort==='function')x.abort(); else x.stop(); }catch(e){} }
+ /* the Field's talk answers from the Insight reading, below */
+ if(STK_SAY.mode==='field'){ fieldSayHeard(text); return; }
  var r=computeSeen(), o=stkSayNow(r);
  if(!o){ stkSayIdle(); status('That pattern is not in this reading any more. Pick it again.','fail'); return; }
  /* a door that opened while this was listening: the safe line, and nothing
@@ -117902,6 +118092,134 @@ function stkSayRelease(o){
  if(document.getElementById('relgo'))stkSaySpeak('The release is open. Press Release when you are ready.',false);
  else{ STK_SAY.line=''; stkSayPaint(); }}
 
+/* ============================================================
+   THE FIELD'S TALK, 1 December. His words, on the Field: "when I click on
+   Source AI in my Insight panel", it should not open the dashboard, it
+   should start a speech conversation with Source AI about the content of
+   that field. The ring in the Insight panel's upper right (#sumhello) took
+   every press to the Journal and pressed its hello (ui/inforail.js), which
+   is the dashboard he meant. On the Field it now stays on the Field and
+   talks, through this module, which was built for exactly this, talk about
+   what the Insight panel holds (the 17 November note at the head of this
+   file), and lost its button when the stack it hung on was cut.
+
+   NOTHING NEW TALKS. The voice is stSrcSpeak, the one voice. The ear is
+   stkSayListen, this module's own recogniser, so the Journal's Talk is
+   stopped first (stkSayJournalOff) and one recogniser ever holds the
+   microphone. A command is stkSayIntent's, narrow on purpose. Release only
+   opens the Imprints picker (insRelOpen), the Insight panel's own door, and
+   never starts a run. The safety door speaks srcSayNow's line and nothing
+   else, the way stkSaySafe does.
+
+   WHAT IS SAID IS WHAT THE PANEL SHOWS, character for character: a page of
+   insightRead, speak:true segments only (insightText), the segments the
+   engine already marks as safe to say aloud (no percent, no body place). The
+   panel's selection is the subject. With nothing selected it is the pattern
+   the Chain under it starts from, the heaviest saboteur (irChainFrom,
+   ui/inforail.js), and that pattern is selected first, so the Insight panel
+   is showing the reading the voice is saying and not "Nothing selected".
+   Each page said moves the panel's own page with it (insPage).
+
+   THE STATE IS STK_SAY's, with mode 'field', so stkSayCut, the Escape key
+   and a second press stop it the way they stop the well's button. Leaving
+   the Field stops it (fieldSayLeave, called by railTab on every tab change).
+   ============================================================ */
+function fieldSayAbout(r){
+ var sel=insSelNow();
+ if(sel&&insightRead(sel,r,insGraph(),insCtx()).ok)return {sel:sel,on:true};
+ var h=insByW(r.sabs||[])[0];
+ return h?{sel:{kind:'sab',nm:h.nm},on:false}:null;}
+/* the pages as the panel draws them, insPagesOf, which moves the "It joins"
+   sentence up to What it is: read off out.pages raw, the voice said that
+   sentence on a different page from the one the screen showed it on */
+function fieldSayPages(r){
+ var out=STK_SAY.fsel?insightRead(STK_SAY.fsel,r,insGraph(),insCtx()):null;
+ return out&&out.ok?insPagesOf(out):null;}
+/* sentences, packed under the voice server's 600 characters a request, and a
+   sentence longer than that on its own split at its last space under it */
+function fieldSayChunks(text){
+ var out=[], cur='', MAX=560;
+ String(text).replace(/\s+/g,' ').trim().split(/(?<=[.!?])\s+/).forEach(function(sn){
+  while(sn.length>MAX){var at=sn.lastIndexOf(' ',MAX); if(at<1)at=MAX;
+   if(cur){out.push(cur); cur='';} out.push(sn.slice(0,at)); sn=sn.slice(at).trim();}
+  if(cur&&(cur+' '+sn).length>MAX){out.push(cur); cur=sn;} else cur=cur?cur+' '+sn:sn;});
+ if(cur)out.push(cur);
+ return out;}
+/* what can be said back, said as a choice, and nothing offered that the
+   reading would not do: release only where the panel itself offers one */
+function fieldSayOffer(r,more){
+ if(!stkSayCanHear())return '';
+ var o=[];
+ if(more)o.push('more for the next part');
+ if(insightCanRelease(STK_SAY.fsel,r).ok)o.push('release to open it');
+ o.push('stop');
+ return 'Say '+stkSayList(o).replace(/ and (?=[^,]*$)/,' or ')+'.';}
+function fieldSayGo(n){
+ var r=computeSeen(), pages=fieldSayPages(r);
+ if(!pages){ stkSayIdle(); status('That is not in this reading any more. Pick it again.','fail'); return; }
+ if(n>=pages.length){ stkSaySpeak(fieldSayChunks('That is all it holds. '+fieldSayOffer(r,false)),true); return; }
+ n=Math.max(0,n); STK_SAY.fpg=n;
+ if(INS_OUT&&typeof insPage==='function')insPage(n);
+ var said=insightText(pages[n].paras,true);
+ stkSaySpeak(fieldSayChunks(said+' '+fieldSayOffer(r,n+1<pages.length)),true);}
+/* THE PRESS, its refusals in stkSayPress's order: the safety door first and
+   never refused, nothing read, nothing to talk about, a worked example
+   (showRefuse, before anything is spoken), no voice from this page. A press
+   while it talks or listens stops it. */
+function fieldSayPress(){
+ if(STK_SAY.phase!=='idle'){ stkSayIdle(); return; }
+ if(stSafe()){
+  var w0=srcVoiceWhyNot(); if(w0){ status(w0,'fail'); return; }
+  stkSayNote('safe'); STK_SAY.mode='field'; STK_SAY.key='field'; STK_SAY.fsel=null;
+  stkSaySpeak(srcSayNow(),false); return; }
+ var r=computeSeen();
+ if(r.unread){ status('Nothing read yet. Record a story, then press this again.','fail'); return; }
+ var ab=fieldSayAbout(r);
+ if(!ab){ status('Pick an address or a pattern first.','fail'); return; }
+ if(showRefuse('talk'))return;
+ if(typeof authVoice!=='function'){ status('Source AI cannot speak in this build.','fail'); return; }
+ var why=srcVoiceWhyNot();
+ if(why){ status(why,'fail'); return; }
+ if(!ab.on){ insDoor(ab.sel.kind,ab.sel.nm); insTake(); insRefresh(); }
+ stkSayNote('field');
+ stkSayJournalOff();
+ STK_SAY.mode='field'; STK_SAY.key='field|'+insSelKey(ab.sel); STK_SAY.fsel=ab.sel;
+ fieldSayGo(ab.on?INS_PAGE:0);}
+/* what was heard, against the same narrow set: stop, release, more, again,
+   back, and one fixed line for everything else, which says what it can do
+   rather than inventing an answer */
+function fieldSayHeard(text){
+ if(stSafe()){ stkSaySpeak(srcSayNow(),false); return; }
+ var it=stkSayIntent(text), w=' '+stkSayWords(text)+' ', r=computeSeen();
+ if(it==='stop'){ stkSayIdle(); return; }
+ if(it==='release'){ var sel=STK_SAY.fsel; stkSayIdle();
+  if(!showRefuse('release'))insRelOpen(sel); return; }
+ if(/ (more|next|go on|continue|keep going) /.test(w)){ stkSayNote('asked'); fieldSayGo((STK_SAY.fpg||0)+1); return; }
+ if(/ (again|repeat) /.test(w)){ stkSayNote('asked'); fieldSayGo(STK_SAY.fpg||0); return; }
+ if(/ (back|previous|before that) /.test(w)){ stkSayNote('asked'); fieldSayGo(Math.max(0,(STK_SAY.fpg||0)-1)); return; }
+ var pages=fieldSayPages(r);
+ stkSaySpeak(fieldSayChunks('I can only read what this holds. '
+  +fieldSayOffer(r,!!pages&&(STK_SAY.fpg||0)+1<pages.length)),true);}
+/* the ring says what it does where it is: here it talks and stops, on every
+   other page it takes the person to the Journal. Pressed only while the voice
+   is really playing or the microphone really open. */
+function fieldSayHelloPaint(){
+ var onF=typeof TAB!=='undefined'&&S.tab===TAB.FIELD;
+ var live=STK_SAY.mode==='field'&&((STK_SAY.phase==='speak'&&STK_SAY.playing)||STK_SAY.phase==='listen');
+ var busy=STK_SAY.mode==='field'&&STK_SAY.phase!=='idle';
+ document.querySelectorAll('.sum-hello').forEach(function(b){
+  if(!onF){ if(b.hasAttribute('data-fsay')){ b.removeAttribute('data-fsay'); b.removeAttribute('aria-pressed');
+    b.setAttribute('aria-label','Talk to Source AI');
+    b.setAttribute('data-tip','Opens Source AI on Discover, where you speak and she answers.'); }
+   return; }
+  b.setAttribute('data-fsay',busy?(STK_SAY.phase==='listen'?'listen':'speak'):'idle');
+  b.setAttribute('aria-pressed',String(live));
+  b.setAttribute('aria-label',busy?'Stop Source AI':'Talk to Source AI about this');
+  b.setAttribute('data-tip',busy?'Stop.':'Source AI reads this aloud, then listens.');});}
+function fieldSayLeave(){
+ if(STK_SAY.mode==='field'&&STK_SAY.phase!=='idle'&&S.tab!==TAB.FIELD)stkSayIdle();
+ else fieldSayHelloPaint();}
+
 document.addEventListener('click',function(e){
  var b=e.target.closest?e.target.closest('#stksay'):null;
  if(b){ e.preventDefault(); stkSayPress(); }});
@@ -117921,7 +118239,8 @@ document.addEventListener('click',function(e){
 window.addEventListener('keydown',function(e){
  if(e.key!=='Escape'||STK_SAY.phase==='idle')return;
  var a=document.activeElement;
- if(!(a&&a.closest&&a.closest('#stkwell')))return;
+ /* and on the Field's talk, with the focus on the ring that started it */
+ if(!(a&&a.closest&&(a.closest('#stkwell')||(STK_SAY.mode==='field'&&a.closest('.sum-hello')))))return;
  var tip=document.getElementById('tip'), tipOn=!!(tip&&tip.classList.contains('on'));
  stkSayIdle();
  if(typeof TIP!=='undefined'&&TIP.hide){
@@ -118589,6 +118908,10 @@ function wireSections(){
   /* a fixed section is always open and its head presses nothing: Insight,
      30 November, "Get rid of that right panel's ability to close" */
   if(sec.hasAttribute('data-fixed'))return;
+  /* a head that is not a button is a plain header and presses nothing:
+     Psychospiritual, 1 December, his words, "a plain header, not a
+     dropdown". Its grids open from the two lines under it (awSum) */
+  if(hd.tagName!=='BUTTON')return;
   /* OPENING A SECTION USED TO THROW THE RAIL DOWN THE PAGE.
 
      Opening Matrix put 171 cells into the rail, the column grew by 264px,
@@ -118645,7 +118968,7 @@ function paintSections(){
  document.querySelectorAll('.lsec').forEach(function(sec){
   var fixed=sec.hasAttribute('data-fixed'), on=fixed||!!OPENSEC[railOf(sec)][sec.dataset.sec];
   sec.classList.toggle('open',on);
-  var hd=sec.querySelector('.lsec-hd');if(hd&&!fixed)hd.setAttribute('aria-expanded',on?'true':'false');});}
+  var hd=sec.querySelector('.lsec-hd');if(hd&&!fixed&&hd.tagName==='BUTTON')hd.setAttribute('aria-expanded',on?'true':'false');});}
 /* THE LEFT COLUMN CLOSES, EZ in TASKS.md: "I want to be able to close up that
    column." A section folds its own body; this folds the whole column to the
    width of the one control that opens it again, and the stage takes the rest.
@@ -118828,7 +119151,9 @@ function railFoldPaint(shut){ document.body.classList.toggle('rshut',!!shut); }
    rshut from before the change loses it on the first one. Ritual's own
    reason for never shutting, round SW, is the rule for every page now. */
 function railShut(){ return false; }
-function railTab(){ railFoldPaint(railShut()); }
+function railTab(){ railFoldPaint(railShut());
+ /* the Field's talk is about the Field, so a tab change stops it */
+ if(typeof fieldSayLeave==='function')fieldSayLeave(); }
 
 /* ============================================================
    RENDER. One truth, five windows. Nothing here holds its own copy
@@ -119226,8 +119551,18 @@ function render(){
    L:{nm:'CQ',ic:'cq',c:'var(--accent)',v:read?r.CQ:0,q:'cq',fk:'laws',kind:'cq',
     sw:read&&half>0.05?function(t){return rbDrift(t)*half;}:null,
     note:read?'The pale band is the range your coherence swings in, the faint mark moves through it, and the solid mark is where it stands now.':wait},
-   R:{nm:'Shadow',ic:'shadow',c:seatCol('Root'),v:read?r.lawSQ:0,q:'cq',fk:'laws',kind:'lawsq',
-    note:read?'It is 100 less CQ, read from your law answers alone. The charge you carry, DQ, is its own reading under How much.':wait},
+   /* THE OTHER END SAYS DQ, 1 December, his note on screenshot 117: where
+      the rail labels one side CQ, the opposite side reads DQ. A word moved
+      and no figure did: the end is still drawn to lawSQ, 100 less CQ,
+      because rbPair draws one lean and not two amounts (the 15 November
+      note above says why that is a rebuild and not a label). So this DQ is
+      not r.DQ, the charge on every address: on Marcus the end reads 38 where
+      r.DQ is 11. Its meaning on this line is its own gloss entry,
+      'rail:dq', reached on hover and tap, and the row that printed r.DQ
+      under it is gone (the next block says why), so no second DQ on this
+      rail prints a different number beside it. */
+   R:{nm:'DQ',ic:'shadow',c:seatCol('Root'),v:read?r.lawSQ:0,q:'cq',fk:'laws',kind:'lawsq',
+    note:read?'':wait},
    band:read&&half>0.05?[cr0.lo,cr0.hi]:null};
   $('key').innerHTML=rbPair('coh',spec);
   rbPairSet('coh',spec);})();
@@ -119272,25 +119607,45 @@ function render(){
      colour, because it is the brightness of the field and not a seat, the
      r1 review's reading of round RZ. The ink, warmed by the Solar seat, so a
      lighting that turns the ink dark turns Radiance with it. */
-  lo.innerHTML=
-   rbRow('dq','DQ',pct('dq',r.DQ),fmtPct('dq',r.DQ,u),
-    {unread:r.unread,fk:'shadow',ic:'dq',col:seatCol('Root'),bad:true,title:rbSay('DQ')+nr})
-  +rbRow('xyz','Vitality',pct('vitality',r.X),fmtPct('vitality',r.X,u),
+  /* THE DQ ROW IS GONE, 1 December, his note on screenshot 117: "Flow
+     already shows the shadow weight." Checked against compute.js before it
+     came off, not taken on the word: r.DQ is every address's sq summed over
+     the most the body could hold (compute.js, DQ), and Flow's seven cells
+     are each seat's pass, one less 1.35 times the sq its loaded addresses
+     carry (seatRows). One charge, read twice: the total as a figure, and
+     where it sits, seat by seat, as how much it holds back. The pair above
+     now carries the word DQ at its other end, and r.DQ itself still reads in
+     Analytics' Shadow row and on the Character page.
+
+     AND THE FOUR ARE BUTTONS, the same day and the same screenshot: "the
+     same pattern as the Body page's address, charge and saboteur buttons."
+     The Body page's keys are fbOrb tiles (ui/map.js, bmOvBuild): a ring that
+     carries the figure, the mark inside it, the figure in a pill at its
+     lower right, the name under it, on a raised tile. rbOrb (ui/component.js)
+     writes that markup as a string, because this host is rewritten whole on
+     every render and fbOrb builds a node. Each is still the same door its bar
+     was, .kb with data-q and data-fk, so runQDrill opens the same reading.
+
+     THEIR COLOURS ARE THE FIELD'S OWN, the team's pick and not his ruling.
+     His words read both ways ("the colors should be the chakra colors... so
+     these should just keep these colors for the field, keep them as they
+     are"), and keeping round OT's seat colours, his "Vitality to me is
+     energy. Energy is yellow. Awareness is Indigo will is blue", is the
+     plainer reading and the one a single word puts back. Open to his
+     correction. */
+  lo.innerHTML='<div class="rb-orbs" role="group" aria-label="Vitality, awareness, will and radiance">'
+   +rbOrb('xyz','Vitality',pct('vitality',r.X),fmtPct('vitality',r.X,u),
     {unread:r.unread,fk:'core',ic:'vitality',col:seatCol('Solar'),title:rbSay('Vitality')+nr})
-  +rbRow('xyz','Awareness',pct('awareness',r.Y),fmtPct('awareness',r.Y,u),
+   +rbOrb('xyz','Awareness',pct('awareness',r.Y),fmtPct('awareness',r.Y,u),
     {unread:r.unread,fk:'core',ic:'awareness',col:seatCol('3rd Eye'),title:rbSay('Awareness')+nr})
-  +rbRow('xyz','Will',pct('will',r.Z),fmtPct('will',r.Z,u),
+   +rbOrb('xyz','Will',pct('will',r.Z),fmtPct('will',r.Z,u),
     {unread:r.unread,fk:'core',ic:'will',col:seatCol('Throat'),title:rbSay('Will')+nr})
-  +rbRow('xyz','Radiance',r.unread?0:pct('radiance',r.radiance),fmtPct('radiance',r.radiance,u),
+   +rbOrb('xyz','Radiance',r.unread?0:pct('radiance',r.radiance),fmtPct('radiance',r.radiance,u),
     {unread:r.unread,fk:'core',ic:'rad',col:'color-mix(in srgb,var(--ink) 86%,'+seatCol('Solar')+')',title:rbSay('Radiance')+nr})
+   +'</div>'
   +rbRow('flow','Flow',pct('flow',f),fmtPct('flow',f,u),
     {unread:r.unread,fk:'seats',ic:'flow',col:'var(--ink)',cells:seatPass,held:seatHeld,names:seatNames,
      title:rbSay('Flow')+flowCopy});})();
- /* THE TWO FAMILY HEADS carry their sentence from the meaning table, the
-    same way every word on the rail does, so the tooltip, the spoken name and
-    the gate read one sentence (body.html says why they are there) */
- [['rbgha','Where you lean'],['rbghb','How much']].forEach(function(h){var e=$(h[0]); if(!e)return;
-  var say=rbSay(h[1]); e.setAttribute('data-tip',say); e.setAttribute('aria-label',h[1]+'. '+say);});
  /* the Insight card: the summary box, and the doors while nothing is read */
  (function(){
  /* THE INSIGHT CARD, 4 November, his annotated screenshot of this rail
@@ -119833,5 +120188,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="009154988"></div>
+<div id="eof" hidden data-len="009178692"></div>
 </body></html>

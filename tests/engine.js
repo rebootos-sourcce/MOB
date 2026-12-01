@@ -13365,14 +13365,14 @@ g('the birth chart suggests, the person confirms (birthSuggest, engine/birth.js,
  if(agreeSp)BS(agreeSp,{doms:E.S.doms,arcs:E.S.arcs});
  ok(JSON.stringify([E.S.doms,E.S.arcs,E.S.dom,E.S.a1,E.S.a2])===before,'a suggestion writes nothing to the soul');
  ok(BS(null,{})===null,'no birth is no suggestion');
- /* the only writer is the person's press, on the rail, through the same steps
-    as the rail's own pickers */
+ /* AND NOTHING DRAWS IT ON THE RAIL ANY MORE, 1 December, his red X on
+    screenshot 117 over "suggested by your birth... sage, first archetype,
+    use". The press that was its only writer went with the block (bsHtml and
+    bsWire, ui/personas.js), so the reading above stays a pure call with no
+    surface and no writer; this holds that neither came back by accident. */
  const ui=require('fs').readFileSync(require('path').resolve(__dirname,'../atuned_src/ui/personas.js'),'utf8');
- const wire=ui.slice(ui.indexOf('function bsWire'),ui.indexOf('function bsWire')+1400);
- ok(/onclick/.test(wire)&&/notYours/.test(wire)&&/undoPush/.test(wire)&&/saveYou\(\)/.test(wire),
-  'the write happens only on a press, guarded for a worked example, undoable, and saved through saveYou');
- ok(ui.indexOf('function bsHtml')>=0&&!/S\.(arcs|doms)\s*=/.test(ui.slice(ui.indexOf('function bsHtml'),ui.indexOf('function bsWire'))),
-  'drawing the suggestion writes nothing');
+ ok(ui.indexOf('function bsHtml')<0&&ui.indexOf('function bsWire')<0&&ui.indexOf('data-bsug')<0,
+  'Root Energetics draws no birth suggestion and has no press that writes one');
 }
 
 g('the Let Go list: its phrases found in a story (engine/letgo.js) and its packs (ui/letgopacks.js)');

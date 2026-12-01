@@ -267,7 +267,15 @@ function insKeep(){var rd=document.getElementById('insrd'); if(rd&&INS_TOP.key==
 
 function railInsight(r){
  var host=document.getElementById('insight'); if(!host)return;
+ /* the talk ring's words follow the page it is on (ui/stksay.js) */
+ if(typeof fieldSayHelloPaint==='function')fieldSayHelloPaint();
  var slot=document.getElementById('insaudio');
+ /* ON THE JOURNAL THE PANEL SUMS UP THE CONVERSATION, and only that, 1
+    December (stConvSumHtml, ui/storyui.js, has his words). No selection is
+    read here, so nothing here says Nothing selected, and the Chain under it
+    stands down too (railChain, ui/inforail.js) */
+ if(typeof TAB!=='undefined'&&S.tab===TAB.STORY&&typeof stConvSumHtml==='function'){
+  INS_OUT=null; INS_KEY=''; host.innerHTML=stConvSumHtml(); if(slot)slot.innerHTML=''; return;}
  r=r||computeSeen();
  INS_OUT=null;
  /* a record nobody has read says nothing here: the doors are the one thing

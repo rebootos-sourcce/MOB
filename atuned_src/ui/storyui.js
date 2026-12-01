@@ -341,30 +341,15 @@ function stmkTipShed(a){
   'The broken figure is the person you are releasing.'+(a.shed.nm?(a.shed.d?' '+a.shed.d:'')
    :' Not named yet. Name them on the Avatar page.'));}
 function stmkTipMask(s){return stmkTip(s.m.nm+', '+s.p+'%',stmkU('mask')+' '+s.m.nm+' reads '+s.p+' percent of the most it could.');}
-/* THE WORKED EXAMPLE LINE, OFF THE FACE AND INTO ONE MARK. His words: the
-   disclaimer near the row goes. The sentence is a standing disclosure
-   (engine/showonly.js, 16 October), so it is kept whole behind the mark,
-   never deleted.
-
-   BOTH PRESENTATIONS NOW, 17 November, his question: "why don't you fix the
-   dashboard in both locations?" This said "Dashboard only; the hero view
-   keeps its line", so every fix to the line landed on the Full Dashboard
-   and the mini one went on printing it as a three line paragraph under the
-   face. The mini wears the same mark with no word on it (io): his rule for
-   that view is symbols and no text ("there should be no text there"), and
-   the sentence is whole in the tip and in the accessible name either way. */
-function stShowChip(what,io){
- return '<button type="button" class="stmk-ex'+(io?' stmk-io':'')+'"'+stmkTip('Worked example',showLine(what))+' aria-label="Worked example. '+esc(showLine(what))+'">'
-  +'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M12 11v5.2M12 7.6v.2"/></svg>'+(io?'':'Example')+'</button>';}
-
 /* WORDS DICTATION HID, OFF THE FACE AND INTO ONE MARK, 17 November, his own
    note on a screenshot: "there shouldn't be text here." Same move as
-   stShowChip just above: the sentence (engine/sniff.js's maskedSay) is kept
+   the worked example chip, stShowChip, which stood above until it was
+   removed on 1 December: the sentence (engine/sniff.js's maskedSay) is kept
    whole, never deleted, only moved behind a mark instead of printed as a
    paragraph of body text.
 
    AND THE MINI ONE WEARS IT BARE, 17 November, the same question as
-   stShowChip above. Two defects were here, both only on the mini view,
+   that chip. Two defects were here, both only on the mini view,
    because the Full Dashboard never renders this mark (dashTB, in stRender).
    The mark carries the hidden attribute when nothing is hidden, and
    .stmk-ex's own display rule beat that attribute, so a person who had said
@@ -796,10 +781,15 @@ function stRender(){
      is still the same compact chip tonight's widget-redesign pass built
      (stShowChip), full text elsewhere (showNote); only the host div is new.
      UPDATE, same day: the mini view wears the same chip with no word on it
-     (stShowChip's io), so the paragraph is gone from this page in both. */
+     (stShowChip's io), so the paragraph is gone from this page in both.
+     AND THE CHIP IS GONE, 1 December, his words on screenshot 119, the
+     Example mark under the sphere: "it's junk." Removed from both views,
+     with stShowChip, which had no other caller. The disclosure it carried
+     is not lost: the profile picker names a worked example as one ("Marcus,
+     example") on every page, and an example still refuses every write
+     through showRefuse, which says why in status() at the press. */
   +(show?'<div class="st-glow"><div class="st-uni" id="stuni" aria-hidden="true"></div>'
-    +stHelloHtml()
-    +stShowChip('story',!STV.dash)+'</div>'
+    +stHelloHtml()+'</div>'
    /* THE TEXT SCREEN HOLDS SOURCE AI'S LINE, 17 November, his words, on the
       reply printed loose under the face: "The text that pops up on the
       screen doesn't belong on the screen. It belongs on the text screen."
@@ -853,8 +843,17 @@ function stRender(){
      flow moved the circle and the buttons round it by 13 pixels on every
      sentence, measured. Whether the microphone is open is said to a screen
      reader through #micsay (micSay, below), never on the page. */
-  +(ST_LISTEN?'<p class="src-livecap" id="stlivecap" aria-live="polite">'
-    +esc(ST_LIVE)+'</p>':'')
+  /* AND NOT EVEN THE PERSON'S WORDS, 1 December. OVERRIDDEN: the 29
+     October "I should see my input as I'm talking". His words on the live
+     mini dashboard, "test test test test test can you hear me" struck
+     through in red under the face: "Any information that I say that the
+     sniffer catches should show up in my imprints, not on the screen." So
+     the caption prints nothing on either view. What is heard is untouched:
+     ST_LIVE is still kept, a finalised sentence still lands as a turn
+     (srcTurnCommit) and the imprints fill from it as before; only the
+     printing of it went. The empty element stays for the 18 November reason
+     above, the one line of height that keeps the circle still. */
+  +(ST_LISTEN?'<p class="src-livecap" id="stlivecap"></p>':'')
   +'</div>')
   /* THE FETTERS LIGHT UP IN THE PERSON'S OWN SENTENCE.
 
@@ -1559,8 +1558,14 @@ function stHeroPlace(){
    own view, not another tab. A funnel record link still lands in Full
    (loginDashOverride, ui/login.js), its own 11 to 12 November ruling.
    THE SORT OPENS ON WEIGHT, 6 November, his words on this exact screen:
-   "for imprints, for a sort, just do it by weight." Was Seat. */
-var STV={sort:'weight',focus:'write',list:'entry',bank:false,lastFound:[],lastT:null,hot:null,view:'lanes',ana:false,chat:true,law:false,
+   "for imprints, for a sort, just do it by weight." Was Seat.
+   OVERRIDDEN, 1 December, screenshot 118: the sort starts on Story. No
+   button says Story; the row reads Point, When heard and Weight (ST_SORTS,
+   below). When heard is the one that orders by the story itself, each seat
+   in the order the story first reached it (stLaneModel's heard, "Trace's
+   order in time"), where Point is body order and Weight is the reading. So
+   Story is 'heard', and the row's label is unchanged. */
+var STV={sort:'heard',focus:'write',list:'entry',bank:false,lastFound:[],lastT:null,hot:null,view:'lanes',ana:false,chat:true,law:false,
  unsaved:null,draftT:null,draftFail:false,crisis:false,dash:false,novoice:false,typed:false,lastOpen:false};
 /* THE IMPRINTS DETECTOR, PORTED TO THE LEFT RAIL, 9 November. His words:
    "the imprints detector, which takes up the top half of that column,
@@ -2173,6 +2178,10 @@ function stRefresh(){
  stRead();
  stMaskPaint();
  stAsidePaint();
+ /* the rail's summary of the conversation follows every turn, not only a
+    render (stConvSumHtml, below); it reads no reading, so it costs a turn
+    nothing it was not already paying */
+ if(STV.dash&&typeof railInsight==='function')railInsight();
  stFocus('write');
  /* the highlight is refreshed with the count, not with the whole surface,
     because stRefresh exists so typing never loses the caret. */
@@ -2817,6 +2826,28 @@ function srcGauge(top){
    person, with no status-line ring to it. */
 function srcNone(){
  return 'I can’t place this one yet. Tell me what your body did, and where.';}
+/* THE CONVERSATION, SUMMED UP, FOR THE JOURNAL'S INSIGHT PANEL. 1 December,
+   his note on screenshot 118: the panel on this page showed the Field's
+   furniture (Nothing selected, the Chain, Selection) and should show a
+   summary of the conversation only. Nothing here is a new reading. It is
+   the conversation as Source AI already hears it, srcHeardNow, the same
+   seats and the person's own words the questions are built from, said in
+   Source AI's own two sentences, srcMirror and srcGuessAt: what you said,
+   and where it guesses that sits, said as a guess and never as a fact
+   (EV_GUESSABLE). The three heaviest seats, in srcHear's order. It is
+   Source AI composing, so it wears srcMark, the 15 November ruling.
+
+   Under the safety door it says nothing about the words at all, the rule
+   srcHeardNow itself keeps (a stopped entry is heard as nothing), and an
+   entry with nothing placed yet says the one line the voice says then. */
+function stConvSumHtml(){
+ var t=(typeof ST_TEXT==='string'?ST_TEXT:'').trim();
+ if(!t)return '<div class="ins-none"><b>Nothing said yet.</b><span>Talk or write, and the conversation is summed up here.</span></div>';
+ if(stSafe())return '';
+ var h=srcHeardNow(), seats=((h&&h.seats)||[]).filter(function(s){return s.words&&s.words.length;}).slice(0,3);
+ var lines=seats.length?seats.map(function(s){return srcMirror(srcQuote(s.words))+' '+srcGuessAt(s.band);})
+  :[srcNone()];
+ return '<div class="ins-conv">'+lines.map(function(l){return '<p class="ins-p src-ai">'+srcMark()+esc(l)+'</p>';}).join('')+'</div>';}
 /* History is opt-in for this active local record, account session and
    page load. The opaque grant carries no credential or profile data. Only
    finalized turns can request a history connection. Repaints reuse the read. */
@@ -4108,7 +4139,7 @@ function stRailClear(){
    of came back." Charge is not actually weight (it regroups the lanes by
    fetter instead of ordering them by seat, stLaneModel's own
    STV.sort==='charge' branch below), but the two sorts read alike enough
-   on screen that his call stands as given. STV.sort starts at 'weight'
+   on screen that his call stands as given. STV.sort starts at 'heard' (1 December)
    (declared below) and only ever changes from a button click here, so
    dropping these two from the row leaves nothing able to reach either
    state again; the branches that still exist for them (stLaneModel,
@@ -5772,7 +5803,8 @@ function stMic(){
     speech service finalises it: Source AI reacts turn by turn, and the bank
     fills as each one lands, because landing a turn is exactly what already
     drives both. What has not finalised yet is never kept, only shown,
-    ST_LIVE, read by stRender at #stlivecap, and cleared the moment either
+    ST_LIVE, which stRender printed at #stlivecap until 1 December and no
+    longer prints (the note there says why), and cleared the moment either
     it finalises into a turn or listening stops. */
  /* HIS OWN REPORT, EARLIER: "every sentence I stop and pause at seems like
     it disappears." Reproduced against the real bug: a pause is exactly when
@@ -5822,6 +5854,12 @@ function stMic(){
      nothing: a noisy room delivers them many times a second, and each one
      was a whole render of the page */
   if(!turn&&live===ST_LIVE)return;
+  /* and since 1 December an interim result paints nothing at all: the
+     caption it was rendered for prints nothing (stRender, #stlivecap), so a
+     render per interim word would be a whole page rebuilt to show nothing.
+     ST_LIVE is still kept, because the voice reads it (stSrcSpeak holds a
+     line while the person is mid sentence) */
+  if(!turn){ST_LIVE=live; return;}
   /* the box keeps its focus here too, 4 November: Type instead stops the
      recording with stop, which hands back the sentence still being spoken
      as one last final, and this render rebuilt the box it had just

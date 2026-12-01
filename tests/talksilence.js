@@ -413,11 +413,13 @@ const lostOk = p => !(p.lost || []).length;
     if (SHOTS) await snap(p, 'talk-silent-hover-1600.png');
     await p.mouse.move(2, 2); await p.waitForTimeout(400);
 
-    /* 2. the person's own words still show, and the circle does not move for them */
+    /* 2. the person's own words are not printed (1 December), and the circle does not move for them */
     await p.evaluate(() => __mic.interim('the words I am saying right now')); await p.waitForTimeout(200);
     const w1 = await p.evaluate(() => (document.getElementById('stlivecap') || {}).textContent);
     const cTop1 = (await circleOf(p)).top;
-    ok(w1 === 'the words I am saying right now', 'the person\'s own interim words show in the caption while they speak: ' + JSON.stringify(w1));
+    /* REVERSED, 1 December: what is said goes to the imprints and not the
+       screen, his words, so the caption stays empty while they speak */
+    ok(w1 === '', 'the person\'s own interim words are not printed while they speak: ' + JSON.stringify(w1));
     await shot(p, 'talk-interim-1600.png');
     ok(Math.abs(cTop1 - cTop0) <= 1, 'and the circle does not move when words arrive or leave: ' + cTop0 + ' then ' + cTop1);
     await p.evaluate(() => __mic.interim('')); await p.waitForTimeout(200);

@@ -198,7 +198,7 @@ function renderSpirit(){
  /* a gate is printed as "gate 23.4" in its spoken name and as 23.4 in its
     pill: the pill has no room for the word, and the tooltip's kicker says it */
  var gnum=function(g){return g.gate+'.'+g.line;};
- el.innerHTML='<div class="sp-sysrow">'+hd('W','Western')+hd('E','Eastern')+hd('N','Number')+hd('D','Design')+born+'</div>'
+ el.innerHTML='<div class="sp-sysrow">'+hd('W','Western')+hd('E','Eastern')+hd('N','Western numerology')+hd('D','Design')+born+'</div>'
   +line('W',
   (sp.sun?row('Sun',ZGLYPH[sp.sun],sp.sun,sp.sunEl,'sign',null,say(unpackOf('sun sign'),unpackOf(sp.sun,'sign'))):unres('Sun',noZone))
   +(sp.moon?row('Moon',ZGLYPH[sp.moon],sp.moon,sp.moonEl,'sign',null,say(unpackOf('moon sign'),unpackOf(sp.moon,'sign'))):unres('Moon',noZone))
@@ -245,58 +245,38 @@ function renderSpirit(){
     say(unpackOf('design gate'),unpackOf('gate'),unpackOf('line')),gnum(sp.hd.design)):unres('Design',noZone))
   /* this printed null.null the moment the engine could return no gate */
   +(sp.gk.gate!=null?nrow('Gene key',DESIGNFIELD_IC.genekey,gnum(sp.gk),'the gate the sun occupied','gk',
-    gnum(sp.gk),say(unpackOf('gene key'),unpackOf('gate'),unpackOf('line'))):unres('Gene key',noZone)))
-  +bsHtml(sp);
- bsWire(el);
+    gnum(sp.gk),say(unpackOf('gene key'),unpackOf('gate'),unpackOf('line'))):unres('Gene key',noZone)));
  el.querySelectorAll('[data-sp]').forEach(function(btn){
   btn.onclick=function(){runSpDrill(btn.getAttribute('data-sp'),btn.getAttribute('data-spv'));};});
  reSelWire(el);
  spNumWire(el);}
-/* WHAT THE BIRTH SUGGESTS, AND THE PRESS THAT TAKES IT. TASKS.md SM1, picked
-   21 November: the chart suggests a first archetype and a domain
-   (birthSuggest, engine/birth.js), and nothing is written until the person
-   presses Use. The press goes through the same steps as pressing that
-   archetype or domain in the rail's own grids (panels.js): the worked example
-   guard, an undo step, buildSoul, syncSoul and saveYou, whose save reports
-   through status(). A suggestion that is already the person's own pick shows
-   as theirs and offers nothing to press. Mark first, name second, and the
-   reason in the tooltip. */
-function bsHtml(sp){
- var B=birthSuggest(sp,{doms:S.doms,arcs:S.arcs});
- if(!B||(!B.arch&&!B.dom))return '';
- function one(k,nm,ic,from,held,i,what){
-  /* from opens on birthSuggest's own lower case clause ("life path 1 reads
-     Warrior"); a tooltip opens on a capital, which tests/casing.js holds */
-  var tip=from.charAt(0).toUpperCase()+from.slice(1)+'. '+(held?'This is already your '+what+'.':'Press Use to make it your '+what+'. Nothing changes until you do.');
-  return '<div class="sp-sug" data-tip-t="'+esc(nm)+'" data-tip="'+esc(tip)+'" tabindex="0" aria-label="'+esc('Suggested '+what+', '+nm+'. '+tip)+'">'
-   +'<svg class="sp-gi" viewBox="0 0 24 24" aria-hidden="true"><path d="'+ic+'"/></svg>'
-   +'<span class="sp-sug-t"><b>'+esc(nm)+'</b><em>'+esc(what)+'</em></span>'
-   +(held?'<span class="sp-sug-h">Yours</span>'
-    :'<button type="button" class="btn sp-sug-b" data-bsug="'+k+'" data-bsi="'+i+'">Use</button>')+'</div>';}
- return '<div class="sp-sugs" data-grp="suggest"><div class="pm-eye plain">Suggested by your birth</div>'
-  +(B.arch?one('arch',B.arch.nm,ARCH[B.arch.i].ic,B.arch.from,B.arch.held,B.arch.i,'first archetype'):'')
-  +(B.dom?one('dom',B.dom.nm,DOMAINS[B.dom.i].ic,B.dom.from,B.dom.held,B.dom.i,'domain'):'')+'</div>';}
-function bsWire(el){
- el.querySelectorAll('[data-bsug]').forEach(function(btn){
-  btn.onclick=function(){
-   var k=btn.getAttribute('data-bsug'), i=+btn.getAttribute('data-bsi');
-   if(k==='arch'&&ARCH[i]){
-    if(notYours('change the archetype'))return;
-    undoPush('taking the archetype your birth suggests');
-    S.arcs=[i].concat(S.arcs.filter(function(x){return x!==i;}).slice(0,3));}
-   else if(k==='dom'&&DOMAINS[i]){
-    if(notYours('change the blueprint domain'))return;
-    undoPush('taking the domain your birth suggests');
-    S.doms=[i];}
-   else return;
-   buildSoul();S.pin=null;syncSoul();saveYou();render();};});}
+/* WHAT THE BIRTH SUGGESTS IS GONE FROM ROOT ENERGETICS, 1 December, his red
+   X on screenshot 117: "suggested by your birth... sage, first archetype,
+   use." Found on the real rail before it came off: it was bsHtml's block, the
+   last thing under Celestial, a line saying Suggested by your birth over a
+   row reading Sage, first archetype, and a Use button. bsHtml and bsWire had
+   no other caller and went with it. birthSuggest stays in engine/birth.js,
+   held by tests/engine.js, so the reading is one call away if a surface asks
+   for it again; nothing a person chose is touched, because Use was the only
+   writer and it wrote only on a press. */
 /* WHICH OF THE FOUR SYSTEMS ARE CHOSEN. Western on arrival, because it is
    the one he named first and a section that opens on nothing chosen is a row
    of four circles and an empty space. Kept in the browser store as a
    convenience, the way the Field's own view is (fviewGet, ui/rings.js): it is
    how this person likes to look, not a reading about them, so it is never on
    the profile, and a store that cannot be read gives Western. */
-var RE_SEL={W:1}, RE_SEL_READ=false;
+/* AND WESTERN NUMEROLOGY ARRIVES OPEN BESIDE IT, 1 December, his note on
+   screenshot 117: Root Energetics "is missing a Western numerology option".
+   It was not missing, it was shut and misnamed. The one numerology this
+   engine carries is Pythagorean (engine/numerology.js, "the system the codex
+   uses"), which is the Western system, and it stood behind the fourth
+   circle as Number, shut on arrival, so a rail that opened on Western showed
+   the sun, the moon and the rising and no number at all. No second system
+   was added: there is no Chaldean or other table anywhere in engine/data,
+   and a number table is not something to invent. Its circle is named
+   Western numerology now (the hd call below) and it opens with Western. A
+   choice already kept in the store is the person's and still wins. */
+var RE_SEL={W:1,N:1}, RE_SEL_READ=false;
 function reSelRead(){
  if(RE_SEL_READ)return; RE_SEL_READ=true;
  try{var v=STORE.get('resel');

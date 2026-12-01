@@ -655,6 +655,10 @@ function wireSections(){
   /* a fixed section is always open and its head presses nothing: Insight,
      30 November, "Get rid of that right panel's ability to close" */
   if(sec.hasAttribute('data-fixed'))return;
+  /* a head that is not a button is a plain header and presses nothing:
+     Psychospiritual, 1 December, his words, "a plain header, not a
+     dropdown". Its grids open from the two lines under it (awSum) */
+  if(hd.tagName!=='BUTTON')return;
   /* OPENING A SECTION USED TO THROW THE RAIL DOWN THE PAGE.
 
      Opening Matrix put 171 cells into the rail, the column grew by 264px,
@@ -711,7 +715,7 @@ function paintSections(){
  document.querySelectorAll('.lsec').forEach(function(sec){
   var fixed=sec.hasAttribute('data-fixed'), on=fixed||!!OPENSEC[railOf(sec)][sec.dataset.sec];
   sec.classList.toggle('open',on);
-  var hd=sec.querySelector('.lsec-hd');if(hd&&!fixed)hd.setAttribute('aria-expanded',on?'true':'false');});}
+  var hd=sec.querySelector('.lsec-hd');if(hd&&!fixed&&hd.tagName==='BUTTON')hd.setAttribute('aria-expanded',on?'true':'false');});}
 /* THE LEFT COLUMN CLOSES, EZ in TASKS.md: "I want to be able to close up that
    column." A section folds its own body; this folds the whole column to the
    width of the one control that opens it again, and the stage takes the rest.
@@ -894,7 +898,9 @@ function railFoldPaint(shut){ document.body.classList.toggle('rshut',!!shut); }
    rshut from before the change loses it on the first one. Ritual's own
    reason for never shutting, round SW, is the rule for every page now. */
 function railShut(){ return false; }
-function railTab(){ railFoldPaint(railShut()); }
+function railTab(){ railFoldPaint(railShut());
+ /* the Field's talk is about the Field, so a tab change stops it */
+ if(typeof fieldSayLeave==='function')fieldSayLeave(); }
 
 /* ============================================================
    RENDER. One truth, five windows. Nothing here holds its own copy
@@ -1292,8 +1298,18 @@ function render(){
    L:{nm:'CQ',ic:'cq',c:'var(--accent)',v:read?r.CQ:0,q:'cq',fk:'laws',kind:'cq',
     sw:read&&half>0.05?function(t){return rbDrift(t)*half;}:null,
     note:read?'The pale band is the range your coherence swings in, the faint mark moves through it, and the solid mark is where it stands now.':wait},
-   R:{nm:'Shadow',ic:'shadow',c:seatCol('Root'),v:read?r.lawSQ:0,q:'cq',fk:'laws',kind:'lawsq',
-    note:read?'It is 100 less CQ, read from your law answers alone. The charge you carry, DQ, is its own reading under How much.':wait},
+   /* THE OTHER END SAYS DQ, 1 December, his note on screenshot 117: where
+      the rail labels one side CQ, the opposite side reads DQ. A word moved
+      and no figure did: the end is still drawn to lawSQ, 100 less CQ,
+      because rbPair draws one lean and not two amounts (the 15 November
+      note above says why that is a rebuild and not a label). So this DQ is
+      not r.DQ, the charge on every address: on Marcus the end reads 38 where
+      r.DQ is 11. Its meaning on this line is its own gloss entry,
+      'rail:dq', reached on hover and tap, and the row that printed r.DQ
+      under it is gone (the next block says why), so no second DQ on this
+      rail prints a different number beside it. */
+   R:{nm:'DQ',ic:'shadow',c:seatCol('Root'),v:read?r.lawSQ:0,q:'cq',fk:'laws',kind:'lawsq',
+    note:read?'':wait},
    band:read&&half>0.05?[cr0.lo,cr0.hi]:null};
   $('key').innerHTML=rbPair('coh',spec);
   rbPairSet('coh',spec);})();
@@ -1338,25 +1354,45 @@ function render(){
      colour, because it is the brightness of the field and not a seat, the
      r1 review's reading of round RZ. The ink, warmed by the Solar seat, so a
      lighting that turns the ink dark turns Radiance with it. */
-  lo.innerHTML=
-   rbRow('dq','DQ',pct('dq',r.DQ),fmtPct('dq',r.DQ,u),
-    {unread:r.unread,fk:'shadow',ic:'dq',col:seatCol('Root'),bad:true,title:rbSay('DQ')+nr})
-  +rbRow('xyz','Vitality',pct('vitality',r.X),fmtPct('vitality',r.X,u),
+  /* THE DQ ROW IS GONE, 1 December, his note on screenshot 117: "Flow
+     already shows the shadow weight." Checked against compute.js before it
+     came off, not taken on the word: r.DQ is every address's sq summed over
+     the most the body could hold (compute.js, DQ), and Flow's seven cells
+     are each seat's pass, one less 1.35 times the sq its loaded addresses
+     carry (seatRows). One charge, read twice: the total as a figure, and
+     where it sits, seat by seat, as how much it holds back. The pair above
+     now carries the word DQ at its other end, and r.DQ itself still reads in
+     Analytics' Shadow row and on the Character page.
+
+     AND THE FOUR ARE BUTTONS, the same day and the same screenshot: "the
+     same pattern as the Body page's address, charge and saboteur buttons."
+     The Body page's keys are fbOrb tiles (ui/map.js, bmOvBuild): a ring that
+     carries the figure, the mark inside it, the figure in a pill at its
+     lower right, the name under it, on a raised tile. rbOrb (ui/component.js)
+     writes that markup as a string, because this host is rewritten whole on
+     every render and fbOrb builds a node. Each is still the same door its bar
+     was, .kb with data-q and data-fk, so runQDrill opens the same reading.
+
+     THEIR COLOURS ARE THE FIELD'S OWN, the team's pick and not his ruling.
+     His words read both ways ("the colors should be the chakra colors... so
+     these should just keep these colors for the field, keep them as they
+     are"), and keeping round OT's seat colours, his "Vitality to me is
+     energy. Energy is yellow. Awareness is Indigo will is blue", is the
+     plainer reading and the one a single word puts back. Open to his
+     correction. */
+  lo.innerHTML='<div class="rb-orbs" role="group" aria-label="Vitality, awareness, will and radiance">'
+   +rbOrb('xyz','Vitality',pct('vitality',r.X),fmtPct('vitality',r.X,u),
     {unread:r.unread,fk:'core',ic:'vitality',col:seatCol('Solar'),title:rbSay('Vitality')+nr})
-  +rbRow('xyz','Awareness',pct('awareness',r.Y),fmtPct('awareness',r.Y,u),
+   +rbOrb('xyz','Awareness',pct('awareness',r.Y),fmtPct('awareness',r.Y,u),
     {unread:r.unread,fk:'core',ic:'awareness',col:seatCol('3rd Eye'),title:rbSay('Awareness')+nr})
-  +rbRow('xyz','Will',pct('will',r.Z),fmtPct('will',r.Z,u),
+   +rbOrb('xyz','Will',pct('will',r.Z),fmtPct('will',r.Z,u),
     {unread:r.unread,fk:'core',ic:'will',col:seatCol('Throat'),title:rbSay('Will')+nr})
-  +rbRow('xyz','Radiance',r.unread?0:pct('radiance',r.radiance),fmtPct('radiance',r.radiance,u),
+   +rbOrb('xyz','Radiance',r.unread?0:pct('radiance',r.radiance),fmtPct('radiance',r.radiance,u),
     {unread:r.unread,fk:'core',ic:'rad',col:'color-mix(in srgb,var(--ink) 86%,'+seatCol('Solar')+')',title:rbSay('Radiance')+nr})
+   +'</div>'
   +rbRow('flow','Flow',pct('flow',f),fmtPct('flow',f,u),
     {unread:r.unread,fk:'seats',ic:'flow',col:'var(--ink)',cells:seatPass,held:seatHeld,names:seatNames,
      title:rbSay('Flow')+flowCopy});})();
- /* THE TWO FAMILY HEADS carry their sentence from the meaning table, the
-    same way every word on the rail does, so the tooltip, the spoken name and
-    the gate read one sentence (body.html says why they are there) */
- [['rbgha','Where you lean'],['rbghb','How much']].forEach(function(h){var e=$(h[0]); if(!e)return;
-  var say=rbSay(h[1]); e.setAttribute('data-tip',say); e.setAttribute('aria-label',h[1]+'. '+say);});
  /* the Insight card: the summary box, and the doors while nothing is read */
  (function(){
  /* THE INSIGHT CARD, 4 November, his annotated screenshot of this rail

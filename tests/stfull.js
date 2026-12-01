@@ -524,7 +524,10 @@ async function stParityGate(browser,FILE,ok,booted){
      ok(k.off===null||Math.abs(k.off)<=2,at+'and stands on the face\'s own axis, '+k.off+' off');
      ok(k.name&&k.tip,at+'and carries its sentence in its name and its tip, '+JSON.stringify(k));
      if(!dash)ok(k.txt==='',at+'and on the mini view carries no word of its own, '+JSON.stringify(k.txt));});
-    if(who==='example')ok(m.marks.some(k=>k.id===''),at+'the worked example mark is there, '+JSON.stringify(m.marks));
+    /* REVERSED, 1 December, his words on screenshot 119 of the Example mark
+       under the sphere: "it's junk." It is gone from both views (ui/storyui.js
+       says where the disclosure still stands), so an example draws none */
+    if(who==='example')ok(!m.marks.some(k=>k.id===''),at+'no worked example mark under the face, '+JSON.stringify(m.marks));
    }}
   /* the one real hidden word on the mini view, checked here until 27
      November, is gone with that view: on Full with chat on the mark is not

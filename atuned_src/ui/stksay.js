@@ -170,6 +170,7 @@ function stkSayRow(o,r,reading){
 
 function stkSayPaint(){
  var a=document.activeElement, had=!!(a&&a.id==='stksay');
+ fieldSayHelloPaint();
  if(typeof railStack==='function')railStack(computeSeen());
  var b=had&&document.getElementById('stksay'); if(b)b.focus();}
 /* STOP EVERYTHING THIS BUTTON STARTED, and nothing it did not. The number
@@ -187,7 +188,7 @@ function stkSayCut(){
  if(STK_SAY.phase==='speak'&&STK_SAY.vseq===SRC_VOICE.seq)srcVoiceCut();
  STK_SAY.phase='idle'; STK_SAY.playing=false; STK_SAY.live='';
  return true;}
-function stkSayIdle(){ stkSayCut(); STK_SAY.line=''; stkSayPaint(); }
+function stkSayIdle(){ stkSayCut(); STK_SAY.line=''; STK_SAY.mode=''; stkSayPaint(); }
 /* the well's pin moved, its tab moved, or the pin left: what was being said
    was about something no longer on screen. Read on every railStack. */
 function stkSayHold(){
@@ -236,20 +237,28 @@ function stkSaySafe(){
  stkSayNote('safe');
  STK_SAY.key=stkSayKey(S.pin); STK_SAY.pin={kind:S.pin.kind,nm:S.pin.nm};
  stkSaySpeak(srcSayNow(),false);}
+/* A LIST OF LINES IS SAID IN ORDER, ONE REQUEST EACH, 1 December, for the
+   Field's talk below: a page of the Insight reading can run past the 600
+   characters the voice server takes at once, so it goes out as sentences
+   packed under that (fieldSayChunks), each one after the last has played,
+   and the microphone opens only after the final one. A single line is a
+   list of one and runs exactly as it did. */
 function stkSaySpeak(line,listen){
- var seq=++STK_SAY.seq;
- STK_SAY.phase='speak'; STK_SAY.line=line; STK_SAY.live=''; STK_SAY.playing=false;
+ var lines=[].concat(line), seq=++STK_SAY.seq;
+ STK_SAY.phase='speak'; STK_SAY.line=lines.join(' '); STK_SAY.live=''; STK_SAY.playing=false;
  stkSayPaint();
- /* the number stSrcSpeak is about to take. Any other line that goes out
-    after this one moves it, and then this line was talked over, not
-    finished, so the microphone does not open under it */
- var vseq=SRC_VOICE.seq+1; STK_SAY.vseq=vseq;
- stSrcSpeak(line,{
-  onPlay:function(){ if(seq!==STK_SAY.seq)return; STK_SAY.playing=true; stkSayNote('spoke'); stkSayPaint(); },
-  onEnd:function(played){
-   if(seq!==STK_SAY.seq)return;
-   if(!played){ if(SRC_VOICE.fail)stkSayNote('fail'+SRC_VOICE.fail); stkSayIdle(); return; }
-   if(listen&&vseq===SRC_VOICE.seq&&stkSayCanHear())stkSayListen(seq); else stkSayIdle(); }});}
+ (function one(i){
+  /* the number stSrcSpeak is about to take. Any other line that goes out
+     after this one moves it, and then this line was talked over, not
+     finished, so the microphone does not open under it */
+  var vseq=SRC_VOICE.seq+1; STK_SAY.vseq=vseq;
+  stSrcSpeak(lines[i],{
+   onPlay:function(){ if(seq!==STK_SAY.seq)return; STK_SAY.playing=true; stkSayNote('spoke'); stkSayPaint(); },
+   onEnd:function(played){
+    if(seq!==STK_SAY.seq)return;
+    if(!played){ if(SRC_VOICE.fail)stkSayNote('fail'+SRC_VOICE.fail); stkSayIdle(); return; }
+    if(i+1<lines.length&&vseq===SRC_VOICE.seq){ one(i+1); return; }
+    if(listen&&vseq===SRC_VOICE.seq&&stkSayCanHear())stkSayListen(seq); else stkSayIdle(); }});})(0);}
 function stkSayListen(seq){
  var SR=window.SpeechRecognition||window.webkitSpeechRecognition, rec;
  try{ rec=new SR(); }catch(e){ stkSayIdle(); status('Recording could not start. Press Hear to try again.','fail'); return; }
@@ -307,6 +316,8 @@ function stkSayIntent(text){
 function stkSayHeard(text){
  var x=STK_SAY.rec; STK_SAY.rec=null; clearTimeout(STK_SAY.t);
  if(x){ x.onresult=x.onend=x.onerror=null; try{ if(typeof x.abort==='function')x.abort(); else x.stop(); }catch(e){} }
+ /* the Field's talk answers from the Insight reading, below */
+ if(STK_SAY.mode==='field'){ fieldSayHeard(text); return; }
  var r=computeSeen(), o=stkSayNow(r);
  if(!o){ stkSayIdle(); status('That pattern is not in this reading any more. Pick it again.','fail'); return; }
  /* a door that opened while this was listening: the safe line, and nothing
@@ -345,6 +356,134 @@ function stkSayRelease(o){
  if(document.getElementById('relgo'))stkSaySpeak('The release is open. Press Release when you are ready.',false);
  else{ STK_SAY.line=''; stkSayPaint(); }}
 
+/* ============================================================
+   THE FIELD'S TALK, 1 December. His words, on the Field: "when I click on
+   Source AI in my Insight panel", it should not open the dashboard, it
+   should start a speech conversation with Source AI about the content of
+   that field. The ring in the Insight panel's upper right (#sumhello) took
+   every press to the Journal and pressed its hello (ui/inforail.js), which
+   is the dashboard he meant. On the Field it now stays on the Field and
+   talks, through this module, which was built for exactly this, talk about
+   what the Insight panel holds (the 17 November note at the head of this
+   file), and lost its button when the stack it hung on was cut.
+
+   NOTHING NEW TALKS. The voice is stSrcSpeak, the one voice. The ear is
+   stkSayListen, this module's own recogniser, so the Journal's Talk is
+   stopped first (stkSayJournalOff) and one recogniser ever holds the
+   microphone. A command is stkSayIntent's, narrow on purpose. Release only
+   opens the Imprints picker (insRelOpen), the Insight panel's own door, and
+   never starts a run. The safety door speaks srcSayNow's line and nothing
+   else, the way stkSaySafe does.
+
+   WHAT IS SAID IS WHAT THE PANEL SHOWS, character for character: a page of
+   insightRead, speak:true segments only (insightText), the segments the
+   engine already marks as safe to say aloud (no percent, no body place). The
+   panel's selection is the subject. With nothing selected it is the pattern
+   the Chain under it starts from, the heaviest saboteur (irChainFrom,
+   ui/inforail.js), and that pattern is selected first, so the Insight panel
+   is showing the reading the voice is saying and not "Nothing selected".
+   Each page said moves the panel's own page with it (insPage).
+
+   THE STATE IS STK_SAY's, with mode 'field', so stkSayCut, the Escape key
+   and a second press stop it the way they stop the well's button. Leaving
+   the Field stops it (fieldSayLeave, called by railTab on every tab change).
+   ============================================================ */
+function fieldSayAbout(r){
+ var sel=insSelNow();
+ if(sel&&insightRead(sel,r,insGraph(),insCtx()).ok)return {sel:sel,on:true};
+ var h=insByW(r.sabs||[])[0];
+ return h?{sel:{kind:'sab',nm:h.nm},on:false}:null;}
+/* the pages as the panel draws them, insPagesOf, which moves the "It joins"
+   sentence up to What it is: read off out.pages raw, the voice said that
+   sentence on a different page from the one the screen showed it on */
+function fieldSayPages(r){
+ var out=STK_SAY.fsel?insightRead(STK_SAY.fsel,r,insGraph(),insCtx()):null;
+ return out&&out.ok?insPagesOf(out):null;}
+/* sentences, packed under the voice server's 600 characters a request, and a
+   sentence longer than that on its own split at its last space under it */
+function fieldSayChunks(text){
+ var out=[], cur='', MAX=560;
+ String(text).replace(/\s+/g,' ').trim().split(/(?<=[.!?])\s+/).forEach(function(sn){
+  while(sn.length>MAX){var at=sn.lastIndexOf(' ',MAX); if(at<1)at=MAX;
+   if(cur){out.push(cur); cur='';} out.push(sn.slice(0,at)); sn=sn.slice(at).trim();}
+  if(cur&&(cur+' '+sn).length>MAX){out.push(cur); cur=sn;} else cur=cur?cur+' '+sn:sn;});
+ if(cur)out.push(cur);
+ return out;}
+/* what can be said back, said as a choice, and nothing offered that the
+   reading would not do: release only where the panel itself offers one */
+function fieldSayOffer(r,more){
+ if(!stkSayCanHear())return '';
+ var o=[];
+ if(more)o.push('more for the next part');
+ if(insightCanRelease(STK_SAY.fsel,r).ok)o.push('release to open it');
+ o.push('stop');
+ return 'Say '+stkSayList(o).replace(/ and (?=[^,]*$)/,' or ')+'.';}
+function fieldSayGo(n){
+ var r=computeSeen(), pages=fieldSayPages(r);
+ if(!pages){ stkSayIdle(); status('That is not in this reading any more. Pick it again.','fail'); return; }
+ if(n>=pages.length){ stkSaySpeak(fieldSayChunks('That is all it holds. '+fieldSayOffer(r,false)),true); return; }
+ n=Math.max(0,n); STK_SAY.fpg=n;
+ if(INS_OUT&&typeof insPage==='function')insPage(n);
+ var said=insightText(pages[n].paras,true);
+ stkSaySpeak(fieldSayChunks(said+' '+fieldSayOffer(r,n+1<pages.length)),true);}
+/* THE PRESS, its refusals in stkSayPress's order: the safety door first and
+   never refused, nothing read, nothing to talk about, a worked example
+   (showRefuse, before anything is spoken), no voice from this page. A press
+   while it talks or listens stops it. */
+function fieldSayPress(){
+ if(STK_SAY.phase!=='idle'){ stkSayIdle(); return; }
+ if(stSafe()){
+  var w0=srcVoiceWhyNot(); if(w0){ status(w0,'fail'); return; }
+  stkSayNote('safe'); STK_SAY.mode='field'; STK_SAY.key='field'; STK_SAY.fsel=null;
+  stkSaySpeak(srcSayNow(),false); return; }
+ var r=computeSeen();
+ if(r.unread){ status('Nothing read yet. Record a story, then press this again.','fail'); return; }
+ var ab=fieldSayAbout(r);
+ if(!ab){ status('Pick an address or a pattern first.','fail'); return; }
+ if(showRefuse('talk'))return;
+ if(typeof authVoice!=='function'){ status('Source AI cannot speak in this build.','fail'); return; }
+ var why=srcVoiceWhyNot();
+ if(why){ status(why,'fail'); return; }
+ if(!ab.on){ insDoor(ab.sel.kind,ab.sel.nm); insTake(); insRefresh(); }
+ stkSayNote('field');
+ stkSayJournalOff();
+ STK_SAY.mode='field'; STK_SAY.key='field|'+insSelKey(ab.sel); STK_SAY.fsel=ab.sel;
+ fieldSayGo(ab.on?INS_PAGE:0);}
+/* what was heard, against the same narrow set: stop, release, more, again,
+   back, and one fixed line for everything else, which says what it can do
+   rather than inventing an answer */
+function fieldSayHeard(text){
+ if(stSafe()){ stkSaySpeak(srcSayNow(),false); return; }
+ var it=stkSayIntent(text), w=' '+stkSayWords(text)+' ', r=computeSeen();
+ if(it==='stop'){ stkSayIdle(); return; }
+ if(it==='release'){ var sel=STK_SAY.fsel; stkSayIdle();
+  if(!showRefuse('release'))insRelOpen(sel); return; }
+ if(/ (more|next|go on|continue|keep going) /.test(w)){ stkSayNote('asked'); fieldSayGo((STK_SAY.fpg||0)+1); return; }
+ if(/ (again|repeat) /.test(w)){ stkSayNote('asked'); fieldSayGo(STK_SAY.fpg||0); return; }
+ if(/ (back|previous|before that) /.test(w)){ stkSayNote('asked'); fieldSayGo(Math.max(0,(STK_SAY.fpg||0)-1)); return; }
+ var pages=fieldSayPages(r);
+ stkSaySpeak(fieldSayChunks('I can only read what this holds. '
+  +fieldSayOffer(r,!!pages&&(STK_SAY.fpg||0)+1<pages.length)),true);}
+/* the ring says what it does where it is: here it talks and stops, on every
+   other page it takes the person to the Journal. Pressed only while the voice
+   is really playing or the microphone really open. */
+function fieldSayHelloPaint(){
+ var onF=typeof TAB!=='undefined'&&S.tab===TAB.FIELD;
+ var live=STK_SAY.mode==='field'&&((STK_SAY.phase==='speak'&&STK_SAY.playing)||STK_SAY.phase==='listen');
+ var busy=STK_SAY.mode==='field'&&STK_SAY.phase!=='idle';
+ document.querySelectorAll('.sum-hello').forEach(function(b){
+  if(!onF){ if(b.hasAttribute('data-fsay')){ b.removeAttribute('data-fsay'); b.removeAttribute('aria-pressed');
+    b.setAttribute('aria-label','Talk to Source AI');
+    b.setAttribute('data-tip','Opens Source AI on Discover, where you speak and she answers.'); }
+   return; }
+  b.setAttribute('data-fsay',busy?(STK_SAY.phase==='listen'?'listen':'speak'):'idle');
+  b.setAttribute('aria-pressed',String(live));
+  b.setAttribute('aria-label',busy?'Stop Source AI':'Talk to Source AI about this');
+  b.setAttribute('data-tip',busy?'Stop.':'Source AI reads this aloud, then listens.');});}
+function fieldSayLeave(){
+ if(STK_SAY.mode==='field'&&STK_SAY.phase!=='idle'&&S.tab!==TAB.FIELD)stkSayIdle();
+ else fieldSayHelloPaint();}
+
 document.addEventListener('click',function(e){
  var b=e.target.closest?e.target.closest('#stksay'):null;
  if(b){ e.preventDefault(); stkSayPress(); }});
@@ -364,7 +503,8 @@ document.addEventListener('click',function(e){
 window.addEventListener('keydown',function(e){
  if(e.key!=='Escape'||STK_SAY.phase==='idle')return;
  var a=document.activeElement;
- if(!(a&&a.closest&&a.closest('#stkwell')))return;
+ /* and on the Field's talk, with the focus on the ring that started it */
+ if(!(a&&a.closest&&(a.closest('#stkwell')||(STK_SAY.mode==='field'&&a.closest('.sum-hello')))))return;
  var tip=document.getElementById('tip'), tipOn=!!(tip&&tip.classList.contains('on'));
  stkSayIdle();
  if(typeof TIP!=='undefined'&&TIP.hide){
