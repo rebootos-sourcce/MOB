@@ -98,4 +98,38 @@ reset(null,'idle');fence.advance();
 ok('ordinary idle advance retains native no-op',fence.RUN.open&&fence.events.length===0);
 reset(null,'done');fence.RUN.done=true;fence.save();
 ok('ordinary duplicate cooldown retains no-op',fence.events.length===0);
+
+/* Quick Release preview reads the exact native allowance and period functions.
+   Fixture DOM objects, no browser, private input, microphone or server calls. */
+const qr=read('atuned_src/ui/quickrelease.js'),story=read('atuned_src/ui/storyui.js'),sheet=read('atuned_src/shell/head.html');
+const panelCode=qr.slice(qr.indexOf('function qrPanelLimit('));
+const panel=new Function(get(schema,'meterBudget','allow:a};}')+'\n'+get(src,'relPer',"return t?t.per:'';}")+'\n'+panelCode+'\n'+[
+ "var RUN_MAX=25, PLAN_BY={free:{per:'week'},one:{per:'month'},two:{per:'month'}}, p={meter:{unique:[]}}, allowance={source:'one',left:400};",
+ "function meterGiftAt(){return null;} function planAllowance(){return allowance;}",
+ "function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;');}",
+ "return {p,html:qrPanelHtml,summary:qrPanelAllowance,bind:qrPanelBind,limit:qrPanelLimit,set:a=>allowance=a};"
+].join('\n'))();
+ok('paid period and native cap displayed',panel.summary(panel.p,100)==='400 patterns left this month (local estimate). 25 maximum in the first run; the actual plan may be smaller.');
+panel.set({source:'free',left:7});
+ok('free weekly remaining and native cap',panel.summary(panel.p,50).startsWith('7 patterns left this week (local estimate). 7 maximum'));
+panel.set({source:'gift',inGift:true,left:1});
+ok('gift and singular allowance',panel.summary(panel.p,25).startsWith('1 pattern left in your gift'));
+panel.set({source:'one',left:0});
+ok('zero allowance stays zero',panel.summary(panel.p,100).includes('0 maximum'));
+ok('missing profile has no invented allowance',panel.summary(null,25)==='Pattern allowance unavailable.');
+panel.set(null);ok('missing allowance fails closed',panel.summary(panel.p,25)==='Pattern allowance unavailable.');
+panel.set({source:'one',left:NaN});ok('invalid allowance fails closed',panel.summary(panel.p,25)==='Pattern allowance unavailable.');
+panel.set({source:'one',left:400});
+const h=panel.html(panel.p,50);
+ok('prompt and exactly three count options',h.includes('What needs to be released?')&&(h.match(/<option/g)||[]).length===3&&h.includes('value="50" selected'));
+ok('text audio and start all disabled',/<textarea[^>]+disabled/.test(h)&&/disabled>Text/.test(h)&&/disabled>Audio/.test(h)&&/id="qr-go"[^>]+disabled/.test(h));
+ok('no input value or inline network event',!/<textarea[^>]+value=/.test(h)&&!h.includes('onclick=')&&!h.includes('http'));
+ok('invalid selection resets to allowed default',panel.limit(99)===25&&panel.html(panel.p,99).includes('value="25" selected'));
+const select={value:'100'},note={textContent:''};
+panel.bind({querySelector:q=>q==='#qr-limit'?select:note},()=>panel.p);
+panel.set({source:'free',left:3});select.onchange();
+ok('change reads current native allowance',note.textContent.startsWith('3 patterns left this week')&&note.textContent.includes('3 maximum'));
+ok('panel is wired before ordinary release markup and binding after render',story.indexOf('qrPanelHtml(CURP')<story.indexOf('id="strun"')&&story.includes('qrPanelBind(e,function(){return CURP;})'));
+ok('ordinary action and worked example branch retained',story.includes('if(go)go.onclick=function(){')&&story.includes("showOnly()?showNote('release','st-show')"));
+ok('preview uses scoped responsive controls',sheet.includes('.qr-controls{display:grid;')&&sheet.includes('minmax(0,1fr)'));
 console.log(passed+' passed, 0 failed');
