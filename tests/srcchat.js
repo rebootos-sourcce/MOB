@@ -719,6 +719,32 @@ require('./net.js').guardBrowser(browser);
     await p.cx.close();
   }
 
+  console.log('\n=== stated obligations remain stated, not established facts ===');
+  {
+    const p=await open(browser,1600,1000);
+    const result=await p.evaluate(cases=>{
+      const checks=cases.map(([text,prior,want])=>{const got=srcPeerContrast(text,prior);return {text,prior,want,got,vet:!got||srcVetSay(got,{text:prior?prior+'\n'+text:text,ledger:evLedger(text,[],{})},null).ok};});
+      const old=SRC_CHAT, from=SRC_FROM;
+      try {
+        const a='I wanted to stay.', b='But I felt I had to leave.';
+        SRC_FROM=0;
+        SRC_CHAT=[{w:'me',t:a,a:0,b:a.length},{w:'src',q:'I hear you.'},{w:'me',t:b,a:a.length+1,b:a.length+1+b.length}];
+        const linked=srcHeardLines(false), stable=JSON.stringify(linked)===JSON.stringify(srcHeardLines(false));
+        const quiet=srcHeardLines(true);
+        SRC_FROM=a.length+1; const shifted=srcHeardLines(false); SRC_FROM=0;
+        const same='I wanted to stay, but I felt I had to leave.';
+        SRC_CHAT.push({w:'src',q:linked.lines[0],sp:linked.sp},{w:'me',t:same,a:100,b:100+same.length});
+        const repeated=srcHeardLines(false);
+        return {checks,linked,stable,quiet,shifted,repeated};
+      } finally { SRC_CHAT=old; SRC_FROM=from; }
+    },[["I wanted to stay, but I felt I had to leave.","","You wanted to stay, but you felt you had to leave."],["I wanted to speak up, but I thought I had to stay quiet.","","You wanted to speak up, but you thought you had to stay quiet."],["I hoped to leave, yet I felt I had to stay.","","You hoped to leave, but you felt you had to stay."],["I felt I had to say yes, but I wanted to say no.","","You felt you had to say yes, but you wanted to say no."],["I thought I had to wait, but I wanted to leave.","","You thought you had to wait, but you wanted to leave."],["But I felt I had to leave.","I wanted to stay.","You wanted to stay, but you felt you had to leave."],["But I thought I had to say yes.","I wanted to say no.","You wanted to say no, but you thought you had to say yes."],["I said yes, even though I wanted to say no.","","You said yes, even though you wanted to say no."],["I stayed quiet even though I meant to speak.","","You stayed quiet, even though you meant to speak."],["I left, even though I was hoping to stay.","","You left, even though you were hoping to stay."],["I wanted to stay, yet I left.","","You wanted to stay, yet you left."],["I wanted to speak up yet kept quiet.","","You wanted to speak up, yet you kept quiet."],["I was going to leave, yet I stayed.","","You were going to leave, yet you stayed."],["I wanted to stay, but she felt she had to leave.","",""],["I didn't want to stay, but I felt I had to leave.","",""],["I wanted to stay, but I might have felt I had to leave.","",""],["I wanted to stay, but I felt I had to leave?","",""],["My sister wanted to stay, but I felt I had to leave.","",""],["But I felt I had to leave.","My sister wanted to stay.",""],["But I thought I had to leave.","",""],["But I felt I had to leave.","I wanted to stay?",""],["I wanted to stay. I felt I had to leave.","",""],["I said yes, even though she wanted to say no.","",""],["I said yes, even though I didn't want to say no.","",""],["I wanted to stay, yet I might leave.","",""],["\"I wanted to stay, but I felt I had to leave.\"","",""],["I wanted to stay, but I felt I had to leave, or maybe I didn't.","",""],["I wanted to stay, but I felt I had to leave because of work.","",""],["I felt I had to leave.","I wanted to stay.",""],["I wanted to stay, yet she left.","",""]]);
+    ok(result.checks.every(x=>x.got===x.want&&x.vet),'obligation and contrast fixtures: '+JSON.stringify(result.checks.filter(x=>x.got!==x.want||!x.vet)));
+    ok(result.linked.lines[0]==='You wanted to stay, but you felt you had to leave.'&&result.stable,'same-subject stated obligation is stable on repaint');
+    ok(!result.quiet.lines.includes(result.linked.lines[0])&&!result.shifted.lines.includes(result.linked.lines[0]),'quiet and shifted turns do not import an earlier intention');
+    ok(!result.repeated.lines.includes(result.linked.lines[0]),'an already reflected obligation is not echoed again');
+    await p.cx.close();
+  }
+
   console.log('\n=== repeated direct conversational acts keep their meaning ===');
   {
     const p=await open(browser,1600,1000);

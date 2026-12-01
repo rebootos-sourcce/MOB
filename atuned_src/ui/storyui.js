@@ -3737,6 +3737,24 @@ function srcPeerContrast(text,prior){
  m=new RegExp('^(?:but i |instead,? i )'+acted+'$').exec(now);
  var p=new RegExp('^i '+intend+'$').exec(before);
  if(m&&p)return 'You '+peerIntention(p[1])+', but you '+m[1]+'.';
+ /* A stated obligation is a belief or feeling, not an established fact.
+    Keep that distinction in the response. Only the person connects the
+    two clauses, either in one turn or across an adjacent explicit "but". */
+ var choice='(?:stay|leave|speak(?: up)?|stop|wait|say no|say yes|ask for help|stay quiet)';
+ var constraint='((?:felt|thought) i had to '+choice+')';
+ var asConstraint=function(x){return x.replace(/ i had to /,' you had to ');};
+ m=new RegExp('^i '+intend+',? (?:but|yet) i '+constraint+'$').exec(now);
+ if(m)return 'You '+peerIntention(m[1])+', but you '+asConstraint(m[2])+'.';
+ m=new RegExp('^i '+constraint+',? (?:but|yet) i '+intend+'$').exec(now);
+ if(m)return 'You '+asConstraint(m[1])+', but you '+peerIntention(m[2])+'.';
+ m=new RegExp('^but i '+constraint+'$').exec(now);
+ p=new RegExp('^i '+intend+'$').exec(before);
+ if(m&&p)return 'You '+peerIntention(p[1])+', but you '+asConstraint(m[1])+'.';
+ /* Even though and yet are explicit contrasts too, not inferred causes. */
+ m=new RegExp('^i '+acted+',? even though i '+intend+'$').exec(now);
+ if(m)return 'You '+m[1]+', even though you '+peerIntention(m[2])+'.';
+ m=new RegExp('^i '+intend+',? yet (?:i )?'+acted+'$').exec(now);
+ if(m)return 'You '+peerIntention(m[1])+', yet you '+m[2]+'.';
  /* Bounded plans with a stated object, not free-text inference. */
  var person='(?:friend|sister|brother|mother|father|partner|colleague|manager|teacher|parents)';
  var thing='(?:degree|course|project|report|assignment|book|application|training)';
