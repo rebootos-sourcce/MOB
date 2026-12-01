@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v3793 b1a5b9d5 2026-12-01 23:04"><head><meta charset="utf-8">
+<html lang="en" data-build="v3794 2883fe8b 2026-12-01 23:53"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -2274,10 +2274,38 @@ body:not(.tab-field) .fdock{display:none}
    them. Here it carries none: its words, cells and seat names are 67 tall,
    past the floor on their own, and every gap is the gap above. */
 .fdock .keylo>.kb.rbar{padding-top:0;padding-bottom:0}
+/* FLOW READS AS A BUTTON NOW, 1 December, his words: "let's also make it a
+   button." It already was one (data-q="flow", the same delegated door
+   every reading here opens, runQDrill), so what was missing was only the
+   look: it sat flat, background transparent, border none, the one row on
+   this rail with no edge of its own. The same raised card every dial tile
+   above it already carries, not a new affordance, one it was quietly
+   missing. */
+/* NO HORIZONTAL PADDING, on purpose: .rb-seats inside this same button is
+   already a tight seven-column grid at the row's full width, and padding
+   here took 22px straight out of it (the border included), enough to clip
+   "Throat" and "Crown" (tests/railmenu.js RM11 caught it). Vertical padding
+   only, same as every dial tile above it already does with its own 0
+   horizontal padding. */
+.fdock .keylo>.kb.rbar.rb-flow{padding:12px 0;border:1px solid var(--edge-2);border-radius:var(--r-s);
+ background:var(--panel-2);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--ink) 6%,transparent),0 2px 6px rgba(0,0,0,.18);
+ transition:background-color var(--t-micro) var(--ease-out),border-color var(--t-micro) var(--ease-out),
+  box-shadow var(--t-micro) var(--ease-out),transform var(--t-micro) var(--ease-out)}
+.fdock .keylo>.kb.rbar.rb-flow:hover{border-color:var(--c);background:color-mix(in srgb,var(--ink) 7%,var(--panel-2))}
+.fdock .keylo>.kb.rbar.rb-flow:active{transform:scale(.99);box-shadow:inset 0 1px 2px rgba(0,0,0,.18)}
+.fdock .keylo>.kb.rbar.rb-flow:focus-visible{outline:2px solid var(--c);outline-offset:1px}
 .rb-orbs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:0 2px;
  --fb-glass:color-mix(in srgb,var(--ink) 5%,var(--panel));--fb-glass-on:color-mix(in srgb,var(--ink) 9%,var(--panel));
  --fb-shade:rgba(0,0,0,.18);--fb-pillbg:var(--panel)}
-.fdock .rb-orbs .rb-orb{width:auto;min-width:0;height:88px;box-sizing:border-box;padding:9px 0 8px;
+/* TWO BY TWO, 1 December, his words: "Vitality, awareness, will, and
+   radiance. Do those 2 by 2." Only the Field's own four (.fdock), never
+   the Body page's reuse of the same .rb-orbs class elsewhere, which this
+   selector does not reach. Two columns instead of four leaves each tile
+   twice the width for the same rail, so the tile itself grows too (the
+   next rule), which is also his "maximize their button space" in the
+   same breath. */
+.fdock .rb-orbs{grid-template-columns:repeat(2,minmax(0,1fr))}
+.fdock .rb-orbs .rb-orb{width:auto;min-width:0;height:104px;box-sizing:border-box;padding:16px 0 12px;
  justify-content:flex-start;gap:6px;color:var(--ink);
  border:1px solid var(--edge-2);border-radius:var(--r-s);background:var(--panel-2);
  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--ink) 6%,transparent),0 2px 6px var(--fb-shade);
@@ -2372,12 +2400,29 @@ body.punch .fdock .rb-orbs .rb-orb{border-color:transparent;box-shadow:none}
    the cell was covered by the cell's own colour wherever it was full. */
 .rb-t.rb-cells{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;height:24px;
  background:transparent;border-radius:0;overflow:visible}
-.rb-cell{position:relative;display:block;border-radius:3px;overflow:hidden;
- background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--ink) 11%,transparent) 0 1.5px,transparent 1.5px 4px),rgba(128,128,128,.14)}
+.rb-cell{position:relative;display:block;border-radius:3px;overflow:hidden;background:rgba(128,128,128,.14)}
 .rb-cell:first-child{border-radius:8px 3px 3px 8px}
 .rb-cell:nth-child(7){border-radius:3px 8px 8px 3px}
 .rb-cell b{position:absolute;inset:0;display:block;background:var(--sc);transform-origin:50% 100%}
 .rb-cell.bk::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1.5px var(--ink)}
+/* THE HATCH IS ITS OWN LAYER NOW, moved off .rb-cell's background so a held
+   seat's own hatch can breathe on top of the fill without the fill's own
+   colour moving under it. Un-held, this is pixel for pixel what the hatch
+   already was: opacity holds at .5 + .3*0, the resting figure below. */
+.rb-cell::before{content:"";position:absolute;inset:0;
+ background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--ink) 11%,transparent) 0 1.5px,transparent 1.5px 4px);
+ opacity:calc(.5 + .3*var(--hb,0))}
+/* A HELD SEAT'S OWN HATCH BREATHES, root to crown a beat apart, at the
+   Field's own rate (--rate, rbRate from DQ): not how much is held, --hb
+   already draws that as the hatch's resting depth, but that it is held at
+   all. Opacity only, so reduced motion drops the keyframe below and the
+   hatch simply sits at its own deeper figure. */
+.rb-cell.hd::before{animation:rbhold calc(var(--t-breath) * 1.5 / var(--rate,1)) var(--ease-breath) infinite;
+ animation-delay:calc(var(--ci,0) * var(--t-stagger))}
+@keyframes rbhold{0%,100%{opacity:calc(.5 + .3*var(--hb,0))}50%{opacity:calc(.5 + .5*var(--hb,0))}}
+body.quiet .rb-cell.hd::before,body.rm .rb-cell.hd::before{animation:none;opacity:calc(.5 + .5*var(--hb,0))}
+@media (prefers-reduced-motion:reduce){
+ .rb-cell.hd::before{animation:none;opacity:calc(.5 + .5*var(--hb,0))}}
 .rb-step{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .rb-step path{fill:none;stroke:var(--ink);stroke-width:1.5;vector-effect:non-scaling-stroke;opacity:.9}
 .rb-seats{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin-top:4px;font-size:11px;
@@ -13371,6 +13416,22 @@ body.punch .en-rail .fb-b{border-color:transparent;box-shadow:none}
      <div class="polbar" id="polbar" role="img" tabindex="0" aria-label="Orientation. Positive against negative."></div>
      <button type="button" class="bal" id="bal"
       aria-label="Balance. Masculine against feminine. Opens the reading."></button>
+    </div>
+    <!-- ACTION IS BACK ON THE FIELD, 1 December, his words: "where are my
+         right and wrong action icons? I asked you to tear them out of the
+         center design and move them to that left rail." Cut from this rail
+         30 November; the reading itself was never gone, only its place on
+         this page. A first cut gave it #gaterows, the Journal's own six-bar
+         grid (renderGates, ui/ui.js) -- caught by tests/railmenu.js, because
+         this rail already has a shape for a pair (rbPair, the one #key,
+         #polbar and #bal already use) and six new rows was a second shape
+         for the one thing this rail is built to show as one. #actbar is
+         that same pair shape: right action on one end, wrong action on the
+         other, each carrying the strongest of its own three gates. Every
+         one of the six still has its own door, reached the way it always
+         was; nothing here reads it twice. -->
+    <div class="fdrow">
+     <div class="polbar" id="actbar" role="img" tabindex="0" aria-label="Action. Right action against wrong action."></div>
     </div>
     <div class="keylo" id="keylo" aria-label="What is moving through you"></div>
    </div>
@@ -52873,7 +52934,25 @@ function rbRow(q,nm,pct,raw,o){
   if(read)sub='<em class="rb-sub'+(bl<0?'':' bk')+'"'+(bl<0?'':' style="--bc:'+seatCol(BANDS[bl])+'"')+'>'
    +(bl<0?'no point blocked':'blocked at '+esc((o.names||BANDS)[bl]))+'</em>';
   track='<span class="rb-t rb-cells" aria-hidden="true">'
-   +BANDS.map(function(b,i){return '<i class="rb-cell'+(i===bl?' bk':'')+'" style="--sc:'+seatCol(b)+'">'
+   +BANDS.map(function(b,i){
+    /* THE NEGATIVE SPACE IS SHADOW, 1 December, his words: "for the flow
+       area, the negative space, that is shadow. Is there anything we can
+       do with that?" The hatch above each cell's fill was always exactly
+       that: what the seat holds back, 1 minus pass, drawn and never
+       moving. A held seat's own hatch breathes now, --hb carrying how
+       much there is to hold, the animation (head.html, .rb-cell.hd) tied
+       to the Field's own --rate, the same clock the fill's own sweep
+       already runs on. An unheld seat's hatch stays exactly as still as
+       it always was: only a seat that is really holding gets a pulse,
+       so the eye finds where without reading a word. */
+    var held=read&&o.held&&o.held[i];
+    /* --ci, root to crown, is the cell's own stagger: --k above it is the
+       whole ROW's place among the rail's bars (the fill's own sweep reads
+       it), and every cell in one row would inherit the same --k, so seven
+       hatches would have breathed as one held breath rather than root to
+       crown a beat apart. */
+    return '<i class="rb-cell'+(i===bl?' bk':'')+(held?' hd':'')+'" style="--sc:'+seatCol(b)+';--ci:'+i
+     +(held?';--hb:'+(1-(sv?sv[i]:0)).toFixed(4):'')+'">'
     +'<b style="transform:scaleY('+(sv?sv[i]:0).toFixed(4)+')"></b></i>';}).join('')
    +(sv?'<svg class="rb-step" viewBox="0 0 700 100" preserveAspectRatio="none"><path d="'+rbStepD(sv)+'"/></svg>':'')
    +'</span>';
@@ -119509,6 +119588,41 @@ function render(){
   pb.setAttribute('aria-label',rbPairAria('Orientation',spec,say,''));
   pb.removeAttribute('title');
   rbPairSet('lean',spec);})();
+ /* ACTION, AS ONE BAR, 1 December. His words: "where are my right and wrong
+    action icons? I asked you to tear them out of the center design and
+    move them to that left rail." That is the wheel's own six gates
+    (verpArrows, ui/wheel.js; GATEGLYPH, engine/data/canon.js), drawn there
+    three higher against three lower (frGates, ui/fieldbar.js). A first
+    cut gave this rail #gaterows, the six-bar grid renderGates already
+    draws for the Journal: tests/railmenu.js caught it at once, because
+    this rail already carries its own shape for a pair (rbPair, the same
+    one CQ/DQ, Balance and Orientation use) and six new rows is a second
+    shape for one thing. verpShare's own share is each gate's slice of all
+    six, so the three higher gates and the three lower gates already sum
+    to the one hundred a pair needs; nothing here is invented to make them
+    fit. Each end wears the strongest gate's own mark on its own side, the
+    same way Orientation's mark is halo or fork and not six marks stacked. */
+ (function(){
+  var ab=$('actbar'); if(!ab)return;
+  var G=frGates(), read=!!G.ev;
+  var sum=function(list){return list.reduce(function(a,g){return a+(g.pct||0);},0);};
+  var top=function(list){return list.reduce(function(a,g){return (!a||g.pct>a.pct)?g:a;},null);};
+  var hiTop=read?top(G.hi):null, loTop=read?top(G.lo):null;
+  var wait='Nothing read yet, so none of your stories has run through the Laws of Action.';
+  var spec={read:read, whole:true,
+   L:{nm:'Right action',ic:hiTop?'<path d="'+GATEGLYPH[hiTop.k]+'"/>':'halo',c:seatCol('Heart'),v:read?sum(G.hi):0,
+    note:read?'':wait},
+   R:{nm:'Wrong action',ic:loTop?'<path d="'+GATEGLYPH[loTop.k]+'"/>':'fork',c:seatCol('Root'),v:read?sum(G.lo):0,
+    note:read?'':wait},
+   band:null};
+  var say=rbPairSays('Action',spec,read
+   ?'The mark on each side is the strongest of its three; '+(hiTop?hiTop.nm:'')+' against '+(loTop?loTop.nm:'')
+    +'. Every one of the six still reads on its own door.'
+   :wait);
+  ab.innerHTML=rbPair('action',spec);
+  ab.setAttribute('data-tip-k','Action'); ab.setAttribute('data-tip',say);
+  ab.setAttribute('aria-label',rbPairAria('Action',spec,say,''));
+  rbPairSet('action',spec);})();
  /* THE READINGS ARE BARS, round OG. His words, on the circles under Root
     Energetics: "we've got a bunch of icons all varying size. So for the root
     energetics, instead of the circles, have those horizontal bars stacked on
@@ -120215,5 +120329,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="009180645"></div>
+<div id="eof" hidden data-len="009188454"></div>
 </body></html>
