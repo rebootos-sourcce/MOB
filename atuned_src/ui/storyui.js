@@ -3409,7 +3409,13 @@ function srcChatCur(turn,heard,q,ask){
     which leaves out the row being repainted, so a repaint picks what the
     push picked. */
  var said=srcSaidBefore(), keys=srcChatKeysBefore(), lines;
- if(turn.act==='clarify'){r.key='act|clarify'; lines=srcClarifyLines(turn,keys);}
+ var quiet=turn.move==='vent'||turn.move==='pass';
+ if(turn.act==='ask'){
+  var current=SRC_CHAT.filter(function(row){return row.w==='me';}).pop();
+  r.key='act|ask'; lines=srcPeerDirectAsk(current&&current.t,quiet)||(quiet?SRC_QUIET_ACT.ask:SRC_ACT_SAY.ask);
+ }
+ else if(turn.act&&quiet){r.key='act|'+turn.act; lines=SRC_QUIET_ACT[turn.act]||SRC_QUIET_HEARD;}
+ else if(turn.act==='clarify'){r.key='act|clarify'; lines=srcClarifyLines(turn,keys);}
  else if(turn.act){r.key='act|'+turn.act; lines=SRC_ACT_SAY[turn.act];}
  /* an ask's key carries the family question since round SK: the lead's
     count still updates in place, and a new question after a reply is a new
@@ -3453,7 +3459,7 @@ function srcChatCur(turn,heard,q,ask){
      the verdict row, beside the three ways to answer it (srcVerdictHtml). */
   var fact=EV_PLACEABLE.indexOf(c.state)>=0;
   var line=(w?srcMirror(w)+' ':'')+(fact?'It lands '+srcPlace(c.band)+'.':srcGuessAt(c.band));
-  if(!srcVetSay(line,ctx,c.seat).ok)line=w?srcMirror(w):srcNone();
+  if(!srcVetSay(line,ctx,c.seat).ok)line=w?srcMirror(w):'';
   /* the same word said again is said back with how often, and only when
      that count is the ledger's own and the line passes the same checks */
   var more=(w&&(c.words||[]).length===1&&(+c.mentions||0)>1)?'You said '+w+' '+srcTimes(c.mentions)+'.':'';
@@ -3465,8 +3471,12 @@ function srcChatCur(turn,heard,q,ask){
     and "I'm listening" the answer to the next; now the answer is about what
     was said when it can be, and otherwise one of seven that are tried in
     turn. */
- var hl=srcHeardLines(turn.move==='vent'||turn.move==='pass');
- r.q=srcPick(lines.concat(hl.lines),said);
+ var hl=srcHeardLines(quiet);
+ /* A direct conversational act must still receive a relevant answer
+    after its wording pool is exhausted. Reuse appropriate language
+    rather than selecting an unused but unrelated acknowledgement. */
+ var replies=lines||[];
+ r.q=srcPick(turn.act&&replies.some(Boolean)?replies:replies.concat(hl.lines),said);
  var usedPrior=(heard&&heard.seats||[]).some(function(seat){return seat.earlier>0;});
  if(r.q&&(turn.history||usedPrior)&&srcHistoryAllowed(SRC_HISTORY_GRANT)){
   r.historyGrant=SRC_HISTORY_GRANT;
@@ -3635,60 +3645,89 @@ var SRC_LISTENING='I\u2019m listening.';
    None holds a why, a place, a canon name or a feeling word, so each
    passes srcVetSay as written; tests/srcchat.js holds that. */
 var SRC_ACT_SAY={
- check:['Yes, I hear you.', 'Still here, and I hear you. Say what happened.', 'I hear you. Go ahead.'],
- greet:['Hello. I hear you.', 'Hi. I’m here.', 'Still here. Say what happened.'],
- ask:['I am Source AI. You say what happened, and I find where it sits in your body. I ask one question at a time.',
-  'I work only from what you say. Say one thing that happened today.',
-  'Say what happened, in your own words. I follow where it goes.'],
- brief:['Say more about that.', 'Go on. One sentence about what happened.', 'Keep going.'],
+ check:['Yes, I hear you.', 'I can hear you.', 'Yes, I got that.'],
+ greet:['Hello.', 'Hi there.', 'Good to hear from you.'],
+ ask:['I’m Source AI. I work from what you share.',
+  'I look for connections in what you write or say.',
+  'I reflect what I notice. You can tell me if it fits.'],
+ brief:['Okay.', 'Got it.', 'Understood.'],
  shift:['Okay. We set that down. What do you want to talk about instead?', 'Okay, new subject. Go ahead.', 'Okay. What is next?'],
  /* 18 November, with the three acts and the no in engine/evidence.js and
     srcActNow. complain is the owner's own complaint, answered the way the
     package answers a correction: take it, do not argue. None names a place,
     a feeling or a why, and none asks, so each passes srcVetSay as written. */
- complain:['You’re right, I said that already. Go on.', 'Fair. I’ll drop that one.', 'Okay. That one is done. Say what is next.'],
- thanks:['You’re welcome.', 'Anytime. I’m still here.', 'Of course. Go on if there is more.'],
+ complain:['You’re right, I said that already.', 'Fair. I’ll drop that one.', 'I’ll stop repeating that.'],
+ thanks:['You’re welcome.', 'Anytime.', 'Of course.'],
  bye:['Okay. I’ll be here when you want to talk.', 'Take care.', 'Okay. Go well.'],
  reject:['Okay. That one was off. I’ll drop it.', 'Got it. Not that one.', 'Fair. I’ll set that down.']};
-/* listening, with nothing asked: what stands behind every list, so no turn
-   is ever answered with the line it was answered with last time.
-
-   SEVEN LINES AND NOT THREE, AND NONE OF THEM SAYS LISTENING, 18 November,
-   his words: "it keeps repeating... it's acting more like an algorithm and
-   not something intelligent I could have a conversation with." With nothing
-   placed the page had four lines (these three and the I can't place line) and
-   cycled them in the same order for as long as the conversation ran: in a
-   fourteen turn run seven turns were one of them, and "I'm listening." came
-   three times. "I'm listening." is the package's line for a person who asked
-   to vent (SRC_LISTENING, srcChatCur) and is said for that and nothing else.
-   The order is the order they are tried in, and the I can't place line is
-   second, so the first reply to a turn with nothing in it is an
-   acknowledgement and not a request. */
-var SRC_HEARD=['Go on, I’m following you.', 'Still here. Keep going.', 'I’m with you. Say more.',
- 'Take your time. I’m here.', 'I hear that. Go on.', 'Okay. Keep going.', 'Say it however it comes.'];
-/* what Source AI says after it says back a word of the person's own: kept
-   short and not a question, and taken in turn so the same words are never
-   followed by the same line twice running */
-var SRC_TAIL=['Go on, I’m following you.', 'Say more about that.', 'Keep going.', 'I’m with you.'];
-/* WHAT IT CAN SAY BACK ABOUT THE NEWEST TURN WHEN NO SEAT IS FOUND, 18
-   November. The reflection first (srcSpot, engine/sourceai.js: the person's
-   own words for a person in it or a thing they did, and nothing else), and
-   then the lines above with the I can't place line second. A reflection is
-   never made of the same words twice in a conversation. Reads only the
-   replies the person has already answered under, the rule srcSaidBefore
-   reads by, so a repaint of the row being drawn picks what the push picked
-   and the line does not change under a key. */
+/* A listening turn does not need a task attached to it. Use the person's
+   own words when we have a new grounded fragment; otherwise acknowledge the
+   turn without pressing for a story, a body location or another answer.
+   Explicit questions still go through the existing question gate. */
+var SRC_HEARD=['I hear you.', 'I’m with you.', 'Okay.', 'Got it.', 'I’m following.', 'Understood.', 'I hear what you’re saying.'];
+/* A person can keep talking without being asked or prompted to do so.
+   These replies are acknowledgements, not instructions. Direct requests
+   about the conversation still receive an answer while questions are off. */
+var SRC_QUIET_HEARD=['I hear you.', 'I’m here.', 'Understood.', 'I’m listening.'];
+var SRC_QUIET_ACT={
+ check:['Yes, I hear you.', 'I hear you.'],
+ greet:['Hello.', 'Hi.'],
+ ask:['I work from your own words.'],
+ clarify:['I work from your own words.'],
+ brief:['Okay.', 'Understood.'],
+ shift:['Okay. We can change the subject.'],
+ complain:['I’ll leave that there.'],
+ thanks:['You’re welcome.', 'Of course.'],
+ bye:['Take care.'],
+ reject:['Okay. I’ll drop that.']};
+/* Reflect an explicit contrast without inventing an emotion or cause.
+   A leading "but" can connect only to the immediately preceding user
+   turn within the current subject. No other record is read. */
+function srcPeerContrast(text,prior){
+ var now=String(text||'').trim().replace(/[.!]$/,'').toLowerCase();
+ var before=String(prior||'').trim().replace(/[.!]$/,'').toLowerCase();
+ var intend='(wanted|meant|planned|tried) to (stay|leave|speak|stop|wait|say no|say yes|ask for help|stay quiet)';
+ var acted='(left|stayed|spoke|stopped|waited|said yes|said no|asked for help|stayed quiet|walked away)';
+ var m=new RegExp('^i '+intend+',? but i '+acted+'$').exec(now);
+ if(m)return 'You '+m[1]+' to '+m[2]+', but you '+m[3]+'.';
+ m=new RegExp('^i '+acted+',? but i '+intend+'$').exec(now);
+ if(m)return 'You '+m[1]+', but you '+m[2]+' to '+m[3]+'.';
+ m=new RegExp('^but i '+acted+'$').exec(now);
+ var p=new RegExp('^i '+intend+'$').exec(before);
+ if(m&&p)return 'You '+p[1]+' to '+p[2]+', but you '+m[1]+'.';
+ return '';
+}
+/* Answer the direct question using its recognized cue, without new evidence or history. */
+function srcPeerDirectAsk(text,quiet){
+ var act=srcAct(text); if(!act||act.act!=='ask')return null;
+ var cue=act.cue;
+ if(/^(are you a person|are you human|is this a person)$/.test(cue))
+  return ['No. I’m software, not a person.','I’m Source AI, not a human.'];
+ if(/^(are you (a robot|a bot|ai|an ai)|is this ai|are you real)$/.test(cue))
+  return ['I’m Source AI, a program that responds to your words.','I’m software, not a person.'];
+ if(/^(what (do|should) i (say|talk about|do)|what am i supposed to do)$/.test(cue))
+  return quiet?['There’s no required topic.','You choose what to share.']:
+   ['There’s no required topic. You can start with what happened.','You choose what to share.'];
+ return ['I’m Source AI. I work from what you share.','I look for connections in what you write or say.','I reflect what I notice. You can tell me if it fits.'];
+}
 function srcHeardLines(noAsk){
- var t=null, done=[], pend=null;
+ if(noAsk)return {lines:SRC_QUIET_HEARD.slice(), sp:''};
+ var t=null, done=[], pend=null, previous=null, latest=null;
  SRC_CHAT.forEach(function(r){
   if(r.w==='src'){pend=r; return;}
+  previous=latest; latest=r;
   t=r.t; if(pend){done.push(pend); pend=null;}});
+ var prior=previous&&typeof previous.a==='number'&&previous.a>=SRC_FROM&&!srcSafe(previous.t)?previous.t:'';
+ var peer=t&&!srcSafe(t)?srcPeerContrast(t,prior):'';
+ var peerKey='contrast|'+peer.toLowerCase();
+ if(peer&&!done.some(function(r){return r.sp===peerKey;})&&
+    srcVetSay(peer,{text:prior?prior+'\n'+t:t,ledger:evLedger(t,[],{})},null).ok)
+  return {lines:[peer].concat(SRC_HEARD),sp:peerKey};
  var sp=t?srcSpot(t):null, key=sp?sp.words.toLowerCase():'', out=[];
  if(sp&&!done.some(function(r){return r.sp===key;})){
-  var n=done.filter(function(r){return r.sp;}).length;
-  out.push(srcMirror(srcQuote([sp.words]))+' '+SRC_TAIL[n%SRC_TAIL.length]);}
- /* a person who asked to vent, or to move on, is not told what to say next */
- var pool=SRC_HEARD.slice(); if(!noAsk)pool.splice(1,0,srcNone());
+  var line=srcMirror(srcQuote([sp.words]));
+  if(srcVetSay(line,{text:t,ledger:evLedger(t,[],{})},null).ok)out.push(line);}
+ var pool=SRC_HEARD.slice();
  return {lines:out.concat(pool), sp:out.length?key:''};}
 /* A TURN THAT IS ABOUT THE CONVERSATION, round SK, read by srcIntent in
    engine/evidence.js before the turn lands. Move on said in words is the
