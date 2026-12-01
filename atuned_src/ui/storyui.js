@@ -3409,7 +3409,9 @@ function srcChatCur(turn,heard,q,ask){
     which leaves out the row being repainted, so a repaint picks what the
     push picked. */
  var said=srcSaidBefore(), keys=srcChatKeysBefore(), lines;
- if(turn.act==='clarify'){r.key='act|clarify'; lines=srcClarifyLines(turn,keys);}
+ var quiet=turn.move==='vent'||turn.move==='pass';
+ if(turn.act&&quiet){r.key='act|'+turn.act; lines=SRC_QUIET_ACT[turn.act]||SRC_QUIET_HEARD;}
+ else if(turn.act==='clarify'){r.key='act|clarify'; lines=srcClarifyLines(turn,keys);}
  else if(turn.act){r.key='act|'+turn.act; lines=SRC_ACT_SAY[turn.act];}
  /* an ask's key carries the family question since round SK: the lead's
     count still updates in place, and a new question after a reply is a new
@@ -3465,7 +3467,7 @@ function srcChatCur(turn,heard,q,ask){
     and "I'm listening" the answer to the next; now the answer is about what
     was said when it can be, and otherwise one of seven that are tried in
     turn. */
- var hl=srcHeardLines(turn.move==='vent'||turn.move==='pass');
+ var hl=srcHeardLines(quiet);
  r.q=srcPick(lines.concat(hl.lines),said);
  var usedPrior=(heard&&heard.seats||[]).some(function(seat){return seat.earlier>0;});
  if(r.q&&(turn.history||usedPrior)&&srcHistoryAllowed(SRC_HISTORY_GRANT)){
@@ -3678,7 +3680,23 @@ var SRC_TAIL=['Go on, I’m following you.', 'Say more about that.', 'Keep going
    replies the person has already answered under, the rule srcSaidBefore
    reads by, so a repaint of the row being drawn picks what the push picked
    and the line does not change under a key. */
+/* A person can keep talking without being asked or prompted to do so.
+   These replies are acknowledgements, not instructions. Direct requests
+   about the conversation still receive an answer while questions are off. */
+var SRC_QUIET_HEARD=['I hear you.', 'I’m here.', 'Understood.', 'I’m listening.'];
+var SRC_QUIET_ACT={
+ check:['Yes, I hear you.', 'I hear you.'],
+ greet:['Hello.', 'Hi.'],
+ ask:['I work from your own words.'],
+ clarify:['I work from your own words.'],
+ brief:['Okay.', 'Understood.'],
+ shift:['Okay. We can change the subject.'],
+ complain:['I’ll leave that there.'],
+ thanks:['You’re welcome.', 'Of course.'],
+ bye:['Take care.'],
+ reject:['Okay. I’ll drop that.']};
 function srcHeardLines(noAsk){
+ if(noAsk)return {lines:SRC_QUIET_HEARD.slice(), sp:''};
  var t=null, done=[], pend=null;
  SRC_CHAT.forEach(function(r){
   if(r.w==='src'){pend=r; return;}
@@ -3687,8 +3705,7 @@ function srcHeardLines(noAsk){
  if(sp&&!done.some(function(r){return r.sp===key;})){
   var n=done.filter(function(r){return r.sp;}).length;
   out.push(srcMirror(srcQuote([sp.words]))+' '+SRC_TAIL[n%SRC_TAIL.length]);}
- /* a person who asked to vent, or to move on, is not told what to say next */
- var pool=SRC_HEARD.slice(); if(!noAsk)pool.splice(1,0,srcNone());
+ var pool=SRC_HEARD.slice(); pool.splice(1,0,srcNone());
  return {lines:out.concat(pool), sp:out.length?key:''};}
 /* A TURN THAT IS ABOUT THE CONVERSATION, round SK, read by srcIntent in
    engine/evidence.js before the turn lands. Move on said in words is the

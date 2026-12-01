@@ -605,6 +605,41 @@ require('./net.js').guardBrowser(browser);
     await r.cx.close();
   }
 
+  console.log('\n=== listening without prompting after vent or Move on ===');
+  {
+    const q = await open(browser, 1600, 1000);
+    const checked = await q.evaluate(() => {
+      const old = SRC_CHAT;
+      try {
+        SRC_CHAT = [{w:'me',t:'My sister called last night.'}];
+        const quiet = srcHeardLines(true);
+        const normal = srcHeardLines(false);
+        const commands = /[?]|\b(?:go on|keep going|say more|say what|tell me|take your time)\b/i;
+        const all = quiet.lines.concat(...Object.values(SRC_QUIET_ACT));
+        const ctx = { text:'', ledger:evLedger('',[],{}) };
+        return { quiet:quiet.lines, normal:normal.lines, sp:quiet.sp,
+          safe:all.every(x=>!commands.test(x)&&srcVetSay(x,ctx,null).ok),
+          acts:['brief','check','clarify','shift'].map(act=>
+            ['vent','pass'].map(move=>srcChatCur({move,act},{},'','').q)).flat() };
+      } finally { SRC_CHAT=old; }
+    });
+    ok(checked.quiet.length>0 && checked.sp==='' && checked.safe,
+      'quiet replies and acts contain no prompts and pass the said-line checks: '+JSON.stringify(checked.quiet));
+    ok(checked.normal.some(x=>/my sister/i.test(x)),
+      'ordinary listening still reflects what the person said: '+JSON.stringify(checked.normal));
+    ok(checked.acts.every(x=>x&&!/[?]|\b(?:go on|keep going|say more|say what|tell me|take your time)\b/i.test(x)),
+      'direct acts do not restart questioning while venting or after Move on: '+JSON.stringify(checked.acts));
+    for (const mode of ['vent','pass']) {
+      const p = await open(browser,1600,1000);
+      const out = await run(p,[mode==='vent'?'I just want to vent':'No more questions.',
+        'My sister called last night.','Yeah.','What do you mean?','Can you hear me?']);
+      ok(oneEach(out)&&out.slice(1).every(x=>x.rows.every(r=>!/[?]|\b(?:go on|keep going|say more|say what|tell me|take your time)\b/i.test(r))),
+        mode+': every subsequent turn is answered without pushing the person to talk: '+brief(out));
+      await p.cx.close();
+    }
+    await q.cx.close();
+  }
+
   console.log('\n=== Source AI\'s own voice is never heard as his next turn ===');
   {
     const q = await open(browser, 1600, 1000);
