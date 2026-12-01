@@ -86,6 +86,41 @@ function ok(c,msg){if(c){pass++;console.log('PASS '+msg);}else{fail++;console.er
      return started&&JSON.stringify(CURP.meter)===before;
     });
     ok(normal,tag+'ordinary Release starts and closes before any meter write');
+    // The actual local writer must spend only the immutable reached prefix.
+    // All writes stay in this disposable browser context; HTTP(S) is blocked.
+    const settled=await p.evaluate(()=>{
+     CHARGES.forEach(c=>{S.charge[c]=7;});
+     const ids=compute().carrying.slice(0,2).map(n=>n.i);
+     if(ids.length!==2)return {ok:false,why:'fixture addresses'};
+     const before=(CURP.meter.unique||[]).slice();
+     relPick(ids);
+     const full=RUN.plan.slice();
+     if(full.length<4){relClose();return {ok:false,why:'fixture plan'};}
+     RUN.phase='run';RUN.idx=1;RUN.pass=1;RUN.halted=true;
+     const receipt=relSettlementSlice();
+     const exact=receipt.runId===RUN.id&&receipt.planN===full.length&&receipt.reach===2&&Object.isFrozen(receipt)&&Object.isFrozen(receipt.keys)&&JSON.stringify(receipt.keys)===JSON.stringify(full.slice(0,2));
+     relCoolDown();
+     const after=(CURP.meter.unique||[]).filter(k=>!before.includes(k));
+     const result={ok:exact&&RUN.saved&&RUN.reach===2&&RUN.planN===full.length&&JSON.stringify(RUN.plan)===JSON.stringify(receipt.keys)&&JSON.stringify(after)===JSON.stringify(receipt.keys),ids:ids.length,reach:RUN.reach,spent:after.length,saved:RUN.saved};
+     relClose();
+     return result;
+    });
+    ok(settled.ok,tag+'native partial completion saves exact reached keys '+JSON.stringify(settled));
+    const refused=await p.evaluate(()=>{
+     CHARGES.forEach(c=>{S.charge[c]=7;});
+     const ids=compute().carrying.slice(0,2).map(n=>n.i);
+     const before=JSON.stringify(CURP.meter);
+     const work=JSON.stringify(CURP.work);
+     relPick(ids);
+     if(!RUN.plan.length){relClose();return {ok:false,why:'fixture plan'};}
+     RUN.phase='run';RUN.idx=0;RUN.pass=1;RUN.halted=true;
+     const save=pSaveSnap;
+     try{pSaveSnap=()=>false;relCoolDown();}
+     finally{pSaveSnap=save;}
+     const result={ok:RUN.saved===false&&RUN.recordRestored===true&&JSON.stringify(CURP.meter)===before&&JSON.stringify(CURP.work)===work,saved:RUN.saved,restored:RUN.recordRestored};
+     relClose();return result;
+    });
+    ok(refused.ok,tag+'native refused save restores local meter and work '+JSON.stringify(refused));
     const example=await p.evaluate(()=>{
      const ix=PEOPLE.findIndex((x,i)=>i>0&&x);
      if(ix<0)return false;
