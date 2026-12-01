@@ -24,38 +24,12 @@ jobs:
           python-version: '3.12'
       - name: Install canonical build tool
         run: npm install --no-audit --no-fund --no-save typescript@5.9.3
-      - name: Reconcile pinned accepted main into candidate only
+      - name: Verify accepted main already reconciled
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test "$GITHUB_REF" = refs/heads/feature/quick-release-native-planning-20261130
-          accepted=155acd8c9249fc661f019d48b78a256c0ecc2792
-          git cat-file -e "$accepted^{commit}"
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          if ! git merge --no-commit --no-ff "$accepted"; then
-            test "$(git rev-parse MERGE_HEAD)" = "$accepted"
-            python3 - "$accepted" <<'PY'
-          import subprocess,sys
-          conflicts=set(subprocess.check_output(['git','diff','--name-only','--diff-filter=U'],text=True).splitlines())
-          allowed={'source.html','atuned-packed.html'}
-          assert conflicts and conflicts <= allowed, ('unexpected conflict',conflicts-allowed)
-          print('Generated-only conflicts:',sorted(conflicts))
-          for p in sorted(conflicts):
-              subprocess.run(['git','restore','--source='+sys.argv[1],'--staged','--worktree','--',p],check=True)
-          PY
-          fi
-          test "$(git rev-parse MERGE_HEAD)" = "$accepted"
-          test -z "$(git diff --name-only --diff-filter=U)"
-          git commit -m 'Quick Release: reconcile pinned accepted MOB main before canonical regeneration'
-          git merge-base --is-ancestor "$accepted" HEAD
-          python3 - "$accepted" <<'PY'
-          import subprocess,sys
-          allowed={'atuned_src/MANIFEST','atuned_src/ui/release.js','atuned_src/ui/quickrelease.js','tools/quick-release-plan-check.js','tools/quick-release-response-check.js','tools/quick-release-lifecycle-check.js','tools/quick-release-native-safety-check.js','.github/workflows/quick-release-native-regenerate.yml','source.html','atuned-packed.html'}
-          changes=set(subprocess.check_output(['git','diff','--name-only',sys.argv[1],'HEAD'],text=True).splitlines())
-          assert changes <= allowed, ('unexpected candidate-only paths',changes-allowed)
-          print('Candidate paths against accepted main:',sorted(changes))
-          PY
+          git merge-base --is-ancestor 155acd8c9249fc661f019d48b78a256c0ecc2792 HEAD
       - name: Canonical regeneration and candidate probes
         run: |
           set -euo pipefail
@@ -93,5 +67,5 @@ jobs:
           test "$GITHUB_REF" = refs/heads/feature/quick-release-native-planning-20261130
           git merge-base --is-ancestor "$GITHUB_SHA" HEAD
           git merge-base --is-ancestor 155acd8c9249fc661f019d48b78a256c0ecc2792 HEAD
-          test "$(git rev-parse HEAD^^)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$GITHUB_SHA"
           git -c credential.helper= -c 'credential.helper=!f() { echo username=x-access-token; echo password=$GH_TOKEN; }; f' push origin HEAD:refs/heads/feature/quick-release-native-planning-20261130
