@@ -746,6 +746,29 @@ require('./net.js').guardBrowser(browser);
   }
 
 
+
+  console.log('\n=== a declined question family is not asked again on the same subject and seat ===');
+  {
+    const p=await open(browser,1600,1000);
+    const out=await p.evaluate(()=>{
+      const q='What would you rather be doing?', a={w:'me',a:0,t:'I was afraid and stayed quiet.'};
+      const ask={w:'src',key:'ask|root|why|'+q,q};
+      const decline={w:'me',a:50,t:"I'd rather not answer that.",scope:'decline_question'};
+      const rows=[a,ask,decline,{w:'src',key:'act|decline_question',q:'Okay. You can leave that unanswered.'},{w:'me',a:100,t:'Afraid again.'}];
+      const full=srcFamilyCands('','root'), filter=(rs,from=0,seat='root')=>srcPeerQuestionCands(srcFamilyCands('',seat),rs,from,seat);
+      const selected=filter(rows), raw={w:'me',a:50,t:decline.t};
+      const primary={q:'What did you want to do instead?',family:'why',target:'root'};
+      return {before:full.length,after:selected.length,blocked:selected.every(x=>x.family!=='agency'),
+        other:filter(rows,0,'sacral').length,shift:filter(rows,100).length,raw:filter([a,ask,raw]).length,
+        stale:filter([a,ask,{w:'me',a:30,t:'Yes.'},decline]).length,
+        noBypass:srcPeerQuestionCands([primary],rows,0,'root').length===0,
+        fallback:!/[?]|\b(?:go on|keep going|say more|tell me)\b/i.test(SRC_SPACE)&&srcVetSay(SRC_SPACE,{text:'',ledger:evLedger('',[],{})},null).ok};
+    });
+    ok(out.blocked&&out.after===out.before-2&&out.noBypass,'a committed decline suppresses the known family including primary candidates: '+JSON.stringify(out));
+    ok(out.other===out.before&&out.shift===out.before&&out.raw===out.before&&out.stale===out.before&&out.fallback,'question scope preserves other seats, subject changes, uncommitted text and passive Space: '+JSON.stringify(out));
+    await p.cx.close();
+  }
+
   console.log('\n=== explicit present and past intention/action contrasts ===');
   {
     const p=await open(browser,1600,1000);

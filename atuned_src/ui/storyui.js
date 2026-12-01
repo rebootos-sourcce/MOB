@@ -2613,6 +2613,26 @@ function srcAskVetted(turn,heard){
  var k=[ST_TEXT,SRC_FROM,SRC_CHAT.length,JSON.stringify(SRC_VERDICTS),SRC_PASSED,turn.seat,turn.why,turn.mentions,srcLedgerNow()===SRC_LEDGER&&SRC_LEDGER_K].join('\u0000');
  if(k===SRC_ASK_K&&SRC_VET)return SRC_ASK_V;
  SRC_ASK_V=srcAskBuild(turn,heard); SRC_ASK_K=k; return SRC_ASK_V;}
+/* A committed decline belongs to the question immediately before it.
+   Do not offer another wording from its known family on the same seat
+   within this subject. Never infer a decline from uncommitted journal text.
+   Other families and seats remain available, and Move on is still separate. */
+function srcPeerDeclinedFamilies(rows,from,seat){
+ var out=[], pending=null, inSubject=false;
+ (rows||[]).forEach(function(r){
+  if(r.w==='src'){pending=inSubject?r:null; return;}
+  if(r.w!=='me')return;
+  var here=typeof r.a==='number'&&r.a>=from;
+  if(here&&pending&&r.scope==='decline_question'&&
+    (pending.key||'').indexOf('ask|'+seat+'|')===0){
+   var family=qcFamilyOf(pending.q||'');
+   if(family&&out.indexOf(family)<0)out.push(family);}
+  pending=null; inSubject=here;
+ });
+ return out;}
+function srcPeerQuestionCands(cands,rows,from,seat){
+ var declined=srcPeerDeclinedFamilies(rows,from,seat);
+ return cands.filter(function(c){return declined.indexOf(qcFamilyOf(c.q)||c.family)<0;});}
 function srcAskBuild(turn,heard){
  var full=srcAsk(turn,heard&&heard.top&&heard.top.words), cut=full.lastIndexOf('. ');
  var L=srcLedgerNow();
@@ -2627,7 +2647,7 @@ function srcAskBuild(turn,heard){
  if(first&&!/\b(lands|land|sits)\b/.test(lead)){
   var g=srcGuessAt(turn.band);
   if(srcVetSay(g,{text:srcConvText(), ledger:L},turn.seat).ok)lead=(lead?lead+' ':'')+g;}
- var r=srcChoose([{q:full, base:full, family:'why', target:turn.seat}].concat(srcFamilyCands(lead,turn.seat)),
+ var r=srcChoose(srcPeerQuestionCands([{q:full, base:full, family:'why', target:turn.seat}].concat(srcFamilyCands(lead,turn.seat)),SRC_CHAT,SRC_FROM,turn.seat),
   {text:srcConvText(), ledger:L, asked:srcSaidBefore(), passed:SRC_PASSED});
  SRC_VET=r;
  /* NOTHING LEFT THAT PASSES, and the lead already said: the document's
@@ -2637,7 +2657,7 @@ function srcAskBuild(turn,heard){
  return r.ok?r.q:(lead||SRC_SPACE);}
 /* "Keep writing." until 17 November: wrong for a person talking, which is
    most turns, and a command where a companion would say it is still there */
-var SRC_SPACE='Keep going. I’m with you.';
+var SRC_SPACE='I’m here.';
 
 /* A QUESTION FROM WHAT YOU WROTE. Round LT, his words: "Then you need to be
    another button next to it that makes it dynamic." He did not say what
