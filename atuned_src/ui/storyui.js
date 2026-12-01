@@ -3902,9 +3902,17 @@ function srcPeerClausePair(text){
  if(pieces.length!==2)return '';
  var a=pieces[0], b=pieces[1];
  var intention=/^I (?:want|wanted|hope|hoped|plan|planned|mean|meant|intend|intended|tried|was going|was hoping) to \S/i;
- var outcome=/^I (?:got|missed|forgot|stopped|started|finished|ended up|kept|lost|found|chose|changed|went|stayed|left|felt|feel|am|was|(?:also )?need|needed|couldn['’]t|didn['’]t|did not|could not) \S/i;
+ var outcome=/^I (?:got|missed|forgot|stopped|started|finished|ended up|kept|lost|found|chose|changed|went|stayed|left|felt|feel|am|was|(?:also )?need|needed|couldn['’]t|could not) \S/i;
  var uncertain=/\b(?:if|unless|maybe|perhaps|might|would|should|whether|said|told|asked|quoted|suppose|imagine)\b/i;
- var valid=function(s){return s.split(/\s+/).length<=13&&!/[,.]/.test(s)&&!uncertain.test(s)&&! /\b(?:but|yet|and|or)\b/i.test(s);};
+ /* The generic quote fallback must not widen the established negated-action
+    or nested-clause grammar. Explicit bare negatives stay with the exact
+    recognizer above; a stated inability is allowed only as a simple clause. */
+ var valid=function(s){
+  var body=s.replace(/^I (?:could not|couldn['’]t) /i,'I ');
+  return s.split(/\s+/).length<=13&&!/[,.]/.test(s)&&!uncertain.test(s)&&
+   !/\b(?:but|yet|and|or|because|since|although|though|while|when|unless|not|never|no longer)\b/i.test(body)&&
+   !/\b\w+n['’]t\b/i.test(body)&&! /\b(?:I|he|she|we|they)\b/i.test(body.replace(/^I\s+/i,''));
+ };
  if(!intention.test(a)||!outcome.test(b)||!valid(a)||!valid(b))return '';
  /* "And" needs two explicit desires, not an invented tension. */
  if(!/,?\s+(?:but|yet)\s+I\s/i.test(t)&&!/^I (?:also )?(?:need|needed)\s/i.test(b))return '';

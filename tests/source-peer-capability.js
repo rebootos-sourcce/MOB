@@ -140,6 +140,89 @@ const clausePairs=[
     ""
   ]
 ];
+// R055: restore existing browser-negative contracts and test distinct controls.
+clausePairs.push(...[
+  [
+    "I wanted to apologize, but I didn't call.",
+    "",
+    ""
+  ],
+  [
+    "I wanted to stay, but I left because I was afraid.",
+    "",
+    ""
+  ],
+  [
+    "I hoped to stay, but I left because I was afraid.",
+    "",
+    ""
+  ],
+  [
+    "I hoped to stay but I did not leave.",
+    "",
+    ""
+  ],
+  [
+    "I meant to call my friend, but I forgot because I was afraid.",
+    "",
+    ""
+  ],
+  [
+    "I planned to finish my degree, but I did not finish.",
+    "",
+    ""
+  ],
+  [
+    "I wanted to stay, but I felt I had to leave because of work.",
+    "",
+    ""
+  ],
+  [
+    "I intended to apologize, but I didn't change my mind.",
+    "",
+    ""
+  ],
+  [
+    "I wanted to repair my bicycle, but I didn't break the chain.",
+    "",
+    ""
+  ],
+  [
+    "I wanted to see the exhibit, but I did not go.",
+    "",
+    ""
+  ],
+  [
+    "I wanted to see the exhibit, but I couldn't find the entrance.",
+    "",
+    "I hear both “I wanted to see the exhibit” and “I couldn't find the entrance”."
+  ],
+  [
+    "I wanted to see the exhibit, but I got lost because the road closed.",
+    "",
+    ""
+  ],
+  [
+    "I wanted to see the exhibit, but I felt I had to stay home.",
+    "",
+    ""
+  ],
+  [
+    "I wanted to see the exhibit, but I was not ready.",
+    "",
+    ""
+  ],
+  [
+    "I wanted to see the exhibit, but I got lost when we moved.",
+    "",
+    ""
+  ],
+  [
+    "I wanted to see the exhibit, but I got lost.",
+    "",
+    "I hear both “I wanted to see the exhibit” and “I got lost”."
+  ]
+]);
 let clausePassed=0;
 for(const [input,prior,expected] of clausePairs){
  const actual=fn.contrast(input,prior);
