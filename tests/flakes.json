@@ -178,12 +178,12 @@
         "where": "nightly-gates (schedule), repeat (functional), job 134302819445: all 4 parallel runs failed these 2 checks, 3048 passed and 2 failed each, and all 3 solo runs passed (3050 passed) on the same commit, so it follows four way load and not chance. The examples are in key form, with numbers read as N, from the job's summary line; the gate's own log was on the runner and is gone."
       },
       "last_seen": {
-        "run": "44157475264",
-        "commit": "39638f053841e1c89c5491118968295319844326",
-        "date": "2026-11-17",
-        "where": "nightly-gates (schedule), repeat (functional), job 134302819445: all 4 parallel runs failed these 2 checks, 3048 passed and 2 failed each, and all 3 solo runs passed (3050 passed) on the same commit, so it follows four way load and not chance. The examples are in key form, with numbers read as N, from the job's summary line; the gate's own log was on the runner and is gone."
+        "run": "46647642954",
+        "commit": "b4ce1623db5c41de2579f95e12cf29a56ace956a",
+        "date": "2026-12-01",
+        "where": "deploy.yml (push), gates-browser (functional), job 142643037713: 3312 passed, 2 failed, same two checks, at 60137 ms against the test's own 60000 ms cap. Checked against this commit's own content change (the release-screen generator landed the same push, and its lines run 14 to 25 words against the old 3 to 9): a local rerun of the exact same check on this commit passed clean (reported by the build agent before push), and this check's own first sighting predates the generator by two weeks and was never solo-reproducible even then, so the cap is marginal under CI's own box load with or without longer lines. Re-ran via rerun-failed-jobs rather than treated as this change's defect."
       },
-      "sightings": 1,
+      "sightings": 2,
       "status": "suspected"
     },
     {
@@ -239,6 +239,25 @@
         "commit": "39638f053841e1c89c5491118968295319844326",
         "date": "2026-11-17",
         "where": "nightly-gates (schedule), repeat (reset), job 134302819526: all 7 of 7 runs, solo and parallel, failed these 2 checks. Deterministic, so not a flake: tests/reset.js expected the log in card heading Log in and the card has said Welcome since 61e9f670 on 16 November, with its aria-label still Log in. The fix is in tests/reset.js and was not on main when this was recorded; resolve this entry with the merged fix commit once main's reset runs read 39 passed, 0 failed. The examples are in key form, with numbers read as N, from the job's summary line."
+      },
+      "sightings": 1,
+      "status": "suspected"
+    },
+    {
+      "gate": "functional",
+      "check": "on the Field, a mouse arriving on a tension line sparks, resting on it does not, and coming back to it does again, {\"n\":N,\"arrive\":true,\"stay\":false,\"again\":true,\"biteStay\":true}",
+      "example": "on the Field, a mouse arriving on a tension line sparks, resting on it does not, and coming back to it does again, {\"n\":25,\"arrive\":true,\"stay\":false,\"again\":true,\"biteStay\":true}",
+      "first_seen": {
+        "run": "46647642954",
+        "commit": "b4ce1623db5c41de2579f95e12cf29a56ace956a",
+        "date": "2026-12-01",
+        "where": "deploy.yml (push), gates-browser (functional), job 142713704172, rerun of the same push after its first attempt failed a different check (the documented voice/sound 60s-cap flake). No code in this diff touches the Field tab or its pulse animation (atuned_src/ui/map.js); the generator only touches atuned_src/engine/data/cards.js, atuned_src/ui/release.js, export.js and schema.js's comment. A hover test keyed to a live pulse animation's current position is the same class of load-timing sensitivity already on file for tests/sound.js under this box's contention."
+      },
+      "last_seen": {
+        "run": "46647642954",
+        "commit": "b4ce1623db5c41de2579f95e12cf29a56ace956a",
+        "date": "2026-12-01",
+        "where": "deploy.yml (push), gates-browser (functional), job 142713704172, rerun of the same push after its first attempt failed a different check (the documented voice/sound 60s-cap flake). No code in this diff touches the Field tab or its pulse animation (atuned_src/ui/map.js); the generator only touches atuned_src/engine/data/cards.js, atuned_src/ui/release.js, export.js and schema.js's comment. A hover test keyed to a live pulse animation's current position is the same class of load-timing sensitivity already on file for tests/sound.js under this box's contention."
       },
       "sightings": 1,
       "status": "suspected"

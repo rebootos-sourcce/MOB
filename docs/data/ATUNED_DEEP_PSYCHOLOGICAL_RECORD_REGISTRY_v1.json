@@ -1292,7 +1292,7 @@
       "aliases": [],
       "layer": "deep_psychological.roots",
       "taxonomyVersion": "deep-psychological-record-contract-v1",
-      "status": "source_backed_grouping_open_domain_count_ruling",
+      "status": "owner_ruled_witness_four_domains_alpha",
       "definition": "The SOURCE OS CANON groups 4 domain labels under Witness (Awareness). The source establishes the grouping but does not provide a full semantic definition of the root itself.",
       "essence": null,
       "function": "Bring awareness to what is present, including nature, disruption, mystery, and protective boundaries.",
@@ -1458,7 +1458,6 @@
         }
       ],
       "unresolvedQuestions": [
-        "Recover the underlying book/compilation/blueprint versions and resolve open ruling 8 (domain count).",
         "Recover a full source definition of this root beyond its parenthetical category label."
       ],
       "notes": [
@@ -1473,6 +1472,10 @@
         {
           "date": "2026-10-22",
           "change": "Reconciled root grouping to registers.domains; recorded explicit domain-count open ruling."
+        },
+        {
+          "date": "2026-12-01",
+          "change": "Owner ruling 1 December 2026: Witness holds four domains, Nature, Trickster, Mystery and Guardian. Mystery and the Unseen (behavioral domain XIII) sits under Witness; Guardian is its fourth domain and the home for the Innocent and Orphan archetypes. Alpha placement, open to later adjustment."
         }
       ],
       "kind": "root",
@@ -5861,7 +5864,7 @@
       ],
       "upstreamInfluenceIds": [],
       "downstreamEffectIds": [],
-      "parentId": null,
+      "parentId": "root:witness",
       "childIds": [],
       "relationships": [
         {
@@ -5967,7 +5970,11 @@
           "date": "2026-10-22",
           "change": "Completed research pass 3 synthesis; retained provisional content and unresolved taxonomy/alias decisions."
         },
-        "2026-10-24: Replaced provisional definition/body/expression fields with source-derived content from MOB-Manuscript/index.html Chapter 12. Completed three distinct passes: primary extraction, independent taxonomy crosswalk, adversarial version/label review. Canonical mapping remains open."
+        "2026-10-24: Replaced provisional definition/body/expression fields with source-derived content from MOB-Manuscript/index.html Chapter 12. Completed three distinct passes: primary extraction, independent taxonomy crosswalk, adversarial version/label review. Canonical mapping remains open.",
+        {
+          "date": "2026-12-01",
+          "change": "Owner ruling 1 December 2026: Witness holds four domains, Nature, Trickster, Mystery and Guardian. Mystery and the Unseen (behavioral domain XIII) sits under Witness; Guardian is its fourth domain and the home for the Innocent and Orphan archetypes. Alpha placement, open to later adjustment."
+        }
       ],
       "kind": "domain",
       "nm": "Mystery and the Unseen",
@@ -37754,7 +37761,7 @@
       "aliases": [],
       "layer": "source_os_canon.registers.domains",
       "taxonomyVersion": "deep-psychological-record-contract-v1",
-      "status": "source_backed_grouping_open_domain_count_ruling",
+      "status": "owner_ruled_witness_four_domains_alpha",
       "kind": "canonical_domain_candidate",
       "nm": "Nature",
       "seat": null,
@@ -37929,6 +37936,10 @@
         {
           "date": "2026-10-22",
           "change": "Completed three-pass source review; attached to source-defined root via explicit membership edge."
+        },
+        {
+          "date": "2026-12-01",
+          "change": "Owner ruling 1 December 2026: Witness holds four domains, Nature, Trickster, Mystery and Guardian. Mystery and the Unseen (behavioral domain XIII) sits under Witness; Guardian is its fourth domain and the home for the Innocent and Orphan archetypes. Alpha placement, open to later adjustment."
         }
       ],
       "depthReviewPasses": [
@@ -38008,7 +38019,7 @@
       "aliases": [],
       "layer": "source_os_canon.registers.domains",
       "taxonomyVersion": "deep-psychological-record-contract-v1",
-      "status": "source_backed_grouping_open_domain_count_ruling",
+      "status": "owner_ruled_witness_four_domains_alpha",
       "kind": "canonical_domain_candidate",
       "nm": "Trickster",
       "seat": null,
@@ -38183,6 +38194,10 @@
         {
           "date": "2026-10-22",
           "change": "Completed three-pass source review; attached to source-defined root via explicit membership edge."
+        },
+        {
+          "date": "2026-12-01",
+          "change": "Owner ruling 1 December 2026: Witness holds four domains, Nature, Trickster, Mystery and Guardian. Mystery and the Unseen (behavioral domain XIII) sits under Witness; Guardian is its fourth domain and the home for the Innocent and Orphan archetypes. Alpha placement, open to later adjustment."
         }
       ],
       "depthReviewPasses": [
@@ -38262,7 +38277,7 @@
       "aliases": [],
       "layer": "source_os_canon.registers.domains",
       "taxonomyVersion": "deep-psychological-record-contract-v1",
-      "status": "source_backed_grouping_open_domain_count_ruling",
+      "status": "owner_ruled_witness_four_domains_alpha",
       "kind": "canonical_domain_candidate",
       "nm": "Mystery",
       "seat": null,
@@ -38437,6 +38452,10 @@
         {
           "date": "2026-10-22",
           "change": "Completed three-pass source review; attached to source-defined root via explicit membership edge."
+        },
+        {
+          "date": "2026-12-01",
+          "change": "Owner ruling 1 December 2026: Witness holds four domains, Nature, Trickster, Mystery and Guardian. Mystery and the Unseen (behavioral domain XIII) sits under Witness; Guardian is its fourth domain and the home for the Innocent and Orphan archetypes. Alpha placement, open to later adjustment."
         }
       ],
       "depthReviewPasses": [
@@ -38516,7 +38535,7 @@
       "aliases": [],
       "layer": "source_os_canon.registers.domains",
       "taxonomyVersion": "deep-psychological-record-contract-v1",
-      "status": "source_backed_grouping_open_domain_count_ruling",
+      "status": "owner_ruled_witness_four_domains_alpha",
       "kind": "canonical_domain_candidate",
       "nm": "Guardian",
       "seat": null,
@@ -38691,6 +38710,10 @@
         {
           "date": "2026-10-22",
           "change": "Completed three-pass source review; attached to source-defined root via explicit membership edge."
+        },
+        {
+          "date": "2026-12-01",
+          "change": "Owner ruling 1 December 2026: Witness holds four domains, Nature, Trickster, Mystery and Guardian. Mystery and the Unseen (behavioral domain XIII) sits under Witness; Guardian is its fourth domain and the home for the Innocent and Orphan archetypes. Alpha placement, open to later adjustment."
         }
       ],
       "depthReviewPasses": [
@@ -44372,7 +44395,7 @@
       "crosswalkStatus": "PARTIAL_COMPOSITE_CANDIDATE_NOT_APPROVED",
       "standaloneDefinitionStatus": "v336_source_definition_populated_v341_wording_unverified",
       "canonicalStatus": "SOURCE_BACKED_ROSTER_MEMBER; CROSS-VERSION SEMANTIC APPROVAL PENDING",
-      "status": "source_verified_v336_text_cross_version_pending",
+      "status": "owner_ruled_witness_four_domains_alpha",
       "relationshipAudit": {
         "status": "SOURCE_TRACEABLE_GRAPH_LINKS_PRESENT",
         "auditedAt": "2026-10-24",
@@ -44396,7 +44419,11 @@
         "The raw MOB_Complete_v341.html is not available in the current repository/library search. The v336 source was inspected as comparative evidence only and cannot replace the v341 definition."
       ],
       "changelog": [
-        "2026-10-24: Added source-version-specific v341 roster record; three research passes completed; no semantic edge promoted."
+        "2026-10-24: Added source-version-specific v341 roster record; three research passes completed; no semantic edge promoted.",
+        {
+          "date": "2026-12-01",
+          "change": "Owner ruling 1 December 2026: Witness holds four domains, Nature, Trickster, Mystery and Guardian. Mystery and the Unseen (behavioral domain XIII) sits under Witness; Guardian is its fourth domain and the home for the Innocent and Orphan archetypes. Alpha placement, open to later adjustment."
+        }
       ],
       "template": {
         "nm": "Nature",
@@ -44767,7 +44794,7 @@
       "crosswalkStatus": "PARTIAL_COMPOSITE_CANDIDATE_NOT_APPROVED",
       "standaloneDefinitionStatus": "v336_source_definition_populated_v341_wording_unverified",
       "canonicalStatus": "SOURCE_BACKED_ROSTER_MEMBER; CROSS-VERSION SEMANTIC APPROVAL PENDING",
-      "status": "source_verified_v336_text_cross_version_pending",
+      "status": "owner_ruled_witness_four_domains_alpha",
       "relationshipAudit": {
         "status": "SOURCE_TRACEABLE_GRAPH_LINKS_PRESENT",
         "auditedAt": "2026-10-24",
@@ -44791,7 +44818,11 @@
         "The raw MOB_Complete_v341.html is not available in the current repository/library search. The v336 source was inspected as comparative evidence only and cannot replace the v341 definition."
       ],
       "changelog": [
-        "2026-10-24: Added source-version-specific v341 roster record; three research passes completed; no semantic edge promoted."
+        "2026-10-24: Added source-version-specific v341 roster record; three research passes completed; no semantic edge promoted.",
+        {
+          "date": "2026-12-01",
+          "change": "Owner ruling 1 December 2026: Witness holds four domains, Nature, Trickster, Mystery and Guardian. Mystery and the Unseen (behavioral domain XIII) sits under Witness; Guardian is its fourth domain and the home for the Innocent and Orphan archetypes. Alpha placement, open to later adjustment."
+        }
       ],
       "template": {
         "nm": "Trickster",
@@ -45128,7 +45159,7 @@
       "crosswalkStatus": "PARTIAL_COMPOSITE_CANDIDATE_NOT_APPROVED",
       "standaloneDefinitionStatus": "v336_source_definition_populated_v341_wording_unverified",
       "canonicalStatus": "SOURCE_BACKED_ROSTER_MEMBER; CROSS-VERSION SEMANTIC APPROVAL PENDING",
-      "status": "source_verified_v336_text_cross_version_pending",
+      "status": "owner_ruled_witness_four_domains_alpha",
       "relationshipAudit": {
         "status": "SOURCE_TRACEABLE_GRAPH_LINKS_PRESENT",
         "auditedAt": "2026-10-24",
@@ -45152,7 +45183,11 @@
         "The raw MOB_Complete_v341.html is not available in the current repository/library search. The v336 source was inspected as comparative evidence only and cannot replace the v341 definition."
       ],
       "changelog": [
-        "2026-10-24: Added source-version-specific v341 roster record; three research passes completed; no semantic edge promoted."
+        "2026-10-24: Added source-version-specific v341 roster record; three research passes completed; no semantic edge promoted.",
+        {
+          "date": "2026-12-01",
+          "change": "Owner ruling 1 December 2026: Witness holds four domains, Nature, Trickster, Mystery and Guardian. Mystery and the Unseen (behavioral domain XIII) sits under Witness; Guardian is its fourth domain and the home for the Innocent and Orphan archetypes. Alpha placement, open to later adjustment."
+        }
       ],
       "template": {
         "nm": "Mystery",
@@ -45504,7 +45539,7 @@
       "crosswalkStatus": "NO_EXACT_CURRENT_MANUSCRIPT_CANDIDATE",
       "standaloneDefinitionStatus": "v336_source_definition_populated_v341_wording_unverified",
       "canonicalStatus": "SOURCE_BACKED_ROSTER_MEMBER; CROSS-VERSION SEMANTIC APPROVAL PENDING",
-      "status": "source_verified_v336_text_cross_version_pending",
+      "status": "owner_ruled_witness_four_domains_alpha",
       "relationshipAudit": {
         "status": "SOURCE_TRACEABLE_GRAPH_LINKS_PRESENT",
         "auditedAt": "2026-10-24",
@@ -45528,7 +45563,11 @@
         "The raw MOB_Complete_v341.html is not available in the current repository/library search. The v336 source was inspected as comparative evidence only and cannot replace the v341 definition."
       ],
       "changelog": [
-        "2026-10-24: Added source-version-specific v341 roster record; three research passes completed; no semantic edge promoted."
+        "2026-10-24: Added source-version-specific v341 roster record; three research passes completed; no semantic edge promoted.",
+        {
+          "date": "2026-12-01",
+          "change": "Owner ruling 1 December 2026: Witness holds four domains, Nature, Trickster, Mystery and Guardian. Mystery and the Unseen (behavioral domain XIII) sits under Witness; Guardian is its fourth domain and the home for the Innocent and Orphan archetypes. Alpha placement, open to later adjustment."
+        }
       ],
       "template": {
         "nm": "Guardian",
