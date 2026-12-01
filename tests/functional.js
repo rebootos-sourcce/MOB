@@ -6260,8 +6260,8 @@ console.log('\n=== the welcome after paying shows once and says the loop ===');
  await tp.close();
 }
 
-console.log('\n=== the voice: ElevenLabs only, no sign in needed, and a failure is silence with a word, never another voice ===');
-/* The ElevenLabs path (ui/sound.js, THE STUDIO VOICE), which is the only voice
+console.log('\n=== the voice: OpenAI only, no sign in needed, and a failure is silence with a word, never another voice ===');
+/* The OpenAI path (ui/sound.js, THE STUDIO VOICE), which is the only voice
    there is: the owner ruled on 9 October that the audio must not default to
    the browser's own voice, and there is no fallback to it, and then that it
    must be automatic, with no sign in. The Worker is faked with a route, so the
@@ -6277,7 +6277,7 @@ console.log('\n=== the voice: ElevenLabs only, no sign in needed, and a failure 
  await tp.route('https://voice.stub.test/**',r=>{
   const b=JSON.parse(r.request().postData()||'{}');
   reqs.push({auth:r.request().headers()['authorization']||'', body:b});
-  if(b.text==='refused')return r.fulfill({status:503,contentType:'application/json',body:JSON.stringify({error:'the voice is not connected on this server yet: ELEVENLABS_API_KEY is not set'})});
+  if(b.text==='refused')return r.fulfill({status:503,contentType:'application/json',body:JSON.stringify({error:'the voice is not connected on this server yet: OPENAI_API_KEY is not set'})});
   return r.fulfill({status:200,contentType:'audio/mpeg',body:Buffer.from([0x49,0x44,0x33,4])});});
  const o=await tp.evaluate(async()=>{
   const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -6317,20 +6317,20 @@ console.log('\n=== the voice: ElevenLabs only, no sign in needed, and a failure 
   out.ss=window.__ss;
   authVoice=av0; AUTH_API=api0; RUN.studioLost=false; authForget();
   return out;});
- ok(o.outOn===true&&/ElevenLabs, a voice company/.test(o.outRow),'signed out the voice is on and the switch says who speaks the line: no sign in is asked for');
+ ok(o.outOn===true&&/AI narration by OpenAI/.test(o.outRow),'signed out the voice is on and the switch says who speaks the line: no sign in is asked for');
  ok(o.outCall.ok===true&&o.outSize===4,'and a signed out request is answered with the audio bytes, '+JSON.stringify(o.outCall));
  const anon=reqs.filter(q=>!q.auth);
- ok(anon.length>=2&&anon.every(q=>typeof q.body.device==='string'&&/^[A-Za-z0-9_-]{16,64}$/.test(q.body.device)&&Object.keys(q.body).sort().join()==='device,style,text'),'it sends the line, its style and a device code and nothing else, with no session, '+JSON.stringify(anon.slice(0,1)));
+ ok(anon.length>=2&&anon.every(q=>typeof q.body.device==='string'&&/^[A-Za-z0-9_-]{16,64}$/.test(q.body.device)&&q.body.voice==='marin'&&Object.keys(q.body).sort().join()==='device,style,text,voice'),'it sends the line, its style and a device code and nothing else, with no session, '+JSON.stringify(anon.slice(0,1)));
  ok(anon.length>=2&&anon[0].body.device===anon[1].body.device&&o.dev===anon[0].body.device,'the same device code every time, and kept in the browser, '+o.dev);
- ok(o.inRow.indexOf('ElevenLabs')>=0&&o.blankOn===true,'signed in, the same switch, on until the person turns it off');
+ ok(/AI narration by OpenAI/.test(o.inRow)&&o.blankOn===true,'signed in, the same switch, on until the person turns it off');
  const inn=reqs.filter(q=>q.auth);
- ok(inn.length===1&&inn[0].auth==='Bearer tok_test'&&Object.keys(inn[0].body).sort().join()==='style,text','signed in it sends the session and no device code, '+JSON.stringify(inn[0]));
+ ok(inn.length===1&&inn[0].auth==='Bearer tok_test'&&inn[0].body.voice==='marin'&&Object.keys(inn[0].body).sort().join()==='style,text,voice','signed in it sends the session and no device code, '+JSON.stringify(inn[0]));
  ok(o.real.ok===true&&o.realSize===4,'a yes from the server comes back as the audio bytes, '+JSON.stringify(o.real));
  ok(o.refused.ok===false&&o.refused.status===503,'a refusal comes back as its status, '+JSON.stringify(o.refused));
  ok(o.offOn===false&&o.offSay===false,'switched off, nothing is said and nothing is asked');
  ok(o.chosenOn===true,'switched on again, the run uses it');
  ok(o.asked[0]==='list'&&o.failed===1,'a refused line is reported once and is not said by anything else, '+JSON.stringify(o));
- ok(o.lost===true&&/not switched on at the server/.test(o.status)&&/reads on the screen/.test(o.status)&&!/ELEVENLABS/.test(o.status),'the run says why in words, never the server setting, and says it reads on the screen, '+o.status);
+ ok(o.lost===true&&/not switched on at the server/.test(o.status)&&/reads on the screen/.test(o.status)&&!/OPENAI|API_KEY/.test(o.status),'the run says why in words, never the server setting, and says it reads on the screen, '+o.status);
  ok(o.second===false&&o.askedAfter===1,'and the rest of the run does not ask again');
  ok(o.frame==='frame','the words around the list ask for the frame style');
  ok(o.lateEl===null&&o.lateFired===0,'a line that arrives after a stop never plays and never reports');
@@ -7125,6 +7125,9 @@ console.log('\n=== "it can\'t hear me": no-speech alone is never read as a failu
 console.log('\n=== the seat tone is binaural, and it is the seat\'s own ===');
 {const tp=await (await browser.newContext({viewport:{width:1600,height:1000}})).newPage(); /* a context of its own, so persisted() can open a second page in it */
  const terr=[]; tp.on('pageerror',e=>terr.push('PAGEERROR: '+e.message));
+ /* The acoustic gate may now have both channels enabled. Block voice requests
+    at the browser boundary, including after the preference reload. No provider spend. */
+ await tp.route('**/v1/voice/synthesize*',route=>route.fulfill({status:503,contentType:'application/json',body:'{"error":"test stub"}',headers:{'access-control-allow-origin':'*'}}));
  await tp.goto(FILE,{waitUntil:'load'}); await booted(tp);
  /* the two beats, read off the page, so no number here can drift from them */
  const [THETA,ALPHA]=await tp.evaluate(()=>[BED_THETA,BED_ALPHA]);
@@ -7307,6 +7310,7 @@ console.log('\n=== the seat tone is binaural, and it is the seat\'s own ===');
  ok(!quietEnd.sw,'and the finished card offers no switch, because nothing is left to sound');
  await tp.evaluate(()=>relClose());
  /* ON, BY A PRESS, SAVED THROUGH THE ONE WRITER, AND NOTHING SOUNDS YET */
+ await tp.evaluate(()=>{relAudioSet('voice',true);});
  await pick();
  await tp.click('#reltone'); await toneSaved(true);
  const s1=await sw(), b1=await bed(), k1=await kept();
@@ -7314,15 +7318,15 @@ console.log('\n=== the seat tone is binaural, and it is the seat\'s own ===');
     and a legacy record with both flags set follows its binaural choice */
  const exclusive=await tp.evaluate(()=>{
   const stored=JSON.parse(localStorage.getItem(PKEY)||'[]').find(r=>r.id===CURP.id);
-  return !!(stored&&stored.ui.tone===true&&stored.ui.voice===false&&!relVoiceWanted());
+  return !!(stored&&stored.ui.tone===true&&stored.ui.voice===true&&relVoiceWanted());
  });
- ok(exclusive,'binaural and voice changes persist together');
+ ok(exclusive,'turning the bed on preserves the independent voice preference');
  const legacyVoice=await tp.evaluate(()=>{
   const was=CURP.ui.voice; CURP.ui.voice=true;
   try{return relVoiceWanted();}
   finally{CURP.ui.voice=was;}
  });
- ok(!legacyVoice,'a legacy record with both flags set follows its explicit binaural choice');
+ ok(legacyVoice,'a current record can use both audio channels');
  const said1=await tp.evaluate(()=>document.getElementById('status').textContent);
  ok(s1&&s1.checked==='true'&&k1===true,'a press turns it on and it is saved to the record, '
   +JSON.stringify([s1&&s1.checked,k1]));
@@ -7334,13 +7338,15 @@ console.log('\n=== the seat tone is binaural, and it is the seat\'s own ===');
  await persisted(tp,id=>{try{const me=JSON.parse(localStorage.getItem('source.profiles')||'[]').filter(r=>r.id===id)[0];
    return !!(me&&me.ui&&me.ui.tone===true);}catch(e){return false;}},toneId,'the tone switch had not left the page before the reload');
  await tp.reload({waitUntil:'load'}); await booted(tp);
+ /* The reload has proved persistence. Keep the waveform portion deterministic. */
+ await tp.evaluate(()=>{relAudioSet('voice',false);});
  await pick();
  const s2=await sw();
  ok(s2&&s2.checked==='true','remembered across a reload, '+JSON.stringify(s2));
  /* BEGIN IS THE PRESS THAT OPENS THE CHANNEL, and the tone is the first seat's */
  await tp.click('#relgo'); await bedOnWait(null);
  await tp.evaluate(()=>clearInterval(RUN.timer));
- const want=await tp.evaluate(()=>RUN.queue.map(function(n){return {b:n.b,hz:seatHz(n.b),col:seatCol(n.b)};}));
+ const want=await tp.evaluate(()=>RUN.queue.map(function(n){return {b:n.b,hz:releaseRegister(n,relRegisterMode()).hz,col:seatCol(n.b)};}));
  const b2=await bed(), s3=await sw();
  ok(b2.on&&b2.ctx==='running'&&b2.carrier===want[0].hz&&b2.beat===THETA,
   'Begin opens the channel inside the press and sounds the first seat, '+want[0].b+' at '
@@ -7393,11 +7399,12 @@ console.log('\n=== the seat tone is binaural, and it is the seat\'s own ===');
  const b9=await bed();
  ok(b9.on&&b9.carrier===want[1].hz,'and turned back on it returns at the seat the card is on, '
   +JSON.stringify(b9));
- /* VOICE TURNS THE RUNNING BED OFF, and the save says tone off, in one write */
- await tp.click('#relvoice'); await toneSaved(false); await bedOffWait();
- const voiceOnly=await tp.evaluate(()=>relVoiceWanted()&&!relToneOn());
- ok(voiceOnly,'Voice stops the running binaural bed and persists tone off');
- await tp.click('#reltone'); await toneSaved(true); await bedOnWait(want[1].hz);
+ /* Both voice toggles leave the live acoustic bed and saved tone intact. */
+ await tp.click('#relvoice'); await toneSaved(true); await bedOnWait(want[1].hz);
+ const voiceAgain=await tp.evaluate(()=>relVoiceWanted()&&relToneOn());
+ await tp.click('#relvoice'); await toneSaved(true); await bedOnWait(want[1].hz);
+ const voiceOff=await tp.evaluate(()=>!relVoiceWanted()&&relToneOn()&&!STUDIO.el);
+ ok(voiceOff&&voiceAgain,'Voice can stop and restart independently of the acoustic bed');
  /* STOP ENDS IT, AND THE CHANNEL IS PUT TO SLEEP ONCE THE FADE IS OVER */
  await tp.click('#relstop'); await tp.waitForTimeout(150);
  const b10=await bed(), end=await tp.evaluate(()=>({phase:RUN.phase,sw:!!document.getElementById('reltone')}));

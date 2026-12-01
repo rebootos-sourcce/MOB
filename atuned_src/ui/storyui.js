@@ -4984,11 +4984,10 @@ function stRelPanel(){
   RUN.speed=2.2/RUN.pace; this.value=RUN.pace;};
  if((f=document.getElementById('strdose')))f.onchange=function(){
   RUN.dose=Math.max(1,Math.min(stDoseMax(),Math.round(+this.value)||1)); this.value=RUN.dose;};
- /* the same never-both-at-once rule release.js's own #reltone keeps: tone
-    on turns voice off, with both preferences saved together. */
+ /* Match Release: Guided excludes voice; Audiobook allows both. Save once. */
  if((f=document.getElementById('strtone')))f.onclick=function(){
   if(typeof relToneOn!=='function'||typeof uiSet!=='function')return;
-  uiSet('tone',!relToneOn(),'voice');
+  relAudioSet('tone',!relToneOn());
   if(typeof relRender==='function')relRender();
   stRelPanel();};
  var reframe=document.getElementById('srcdraftreframe');

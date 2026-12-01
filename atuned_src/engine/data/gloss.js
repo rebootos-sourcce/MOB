@@ -388,7 +388,14 @@ var UNPACK_BASE={
  'axis:perception':'Perception is the axis of seeing and showing, from seeing what is there to presenting a surface that hides what is underneath.',
  'axis:trust':'Trust is the axis of knowing, from feeling things straight away to waiting for proof before you let yourself feel.',
  'axis:charge':'Charge is the axis of intensity, from strong feeling that moves through you cleanly to strong feeling with no clean way out.',
- 'axis:revelation':'Revelation is the axis of belief, from changing what you believe when your life says otherwise to guarding a belief against what you live through.'
+ 'axis:revelation':'Revelation is the axis of belief, from changing what you believe when your life says otherwise to guarding a belief against what you live through.',
+ /* THE RELEASE'S SOUND CONTROLS, USA-01 (PR 250). A select's options cannot
+    carry a tooltip, so each field's meaning names its choices. */
+ 'release mode':'Release mode is how a release moves: Guided shows each line at a steady pace, and Audiobook has the voice read every line and waits for it to finish.',
+ 'frequency model':'Frequency model is how an address gets its tone between two seat tones: Linear moves in equal steps of hertz, and Harmonic in equal musical steps, the way the ear hears pitch.',
+ 'acoustic volume':'Acoustic volume is how loud the binaural tone plays.',
+ 'narration volume':'Narration volume is how loud the voice plays.',
+ 'narrator':'Narrator is which of four AI voices reads the release out loud.'
 };
 
 /* THE ELEMENTS. What each stands for is what ROOT_SAYS and ROOT_ELSAYS already

@@ -214,7 +214,7 @@ function hitPress(h,e){
  /* ONE SOUND FOR A PRESS ON A MARK, on the wheel and on both renditions, since
     all three come through here. Before this the Field made no sound at all:
     the owner pressed it with the switch on and heard nothing, 2 October. */
- if(typeof sfx==='function')sfx('field');
+ if(typeof sfx==='function')sfx('field',false,fieldSonReading(h));
  if(h.k==='node'&&h.n.cf){ /* a tap reads the address, it never writes it */
   S.pin=null; runNodeDrill(h.n); render(); return;}
  /* the same setters as the left rail's icons, so the same guard, notYours in
@@ -341,15 +341,15 @@ cv.addEventListener('pointerup',function(e){
      that lands on a thread sparks; a mouse already sparked on the way in. A
      frame that moved under the pointer is a new frame, so whatever thread is
      under it now is taken in without a sound. */
-  else if(!moved&&e.pointerType!=='mouse'&&wireOn(px0,py0)&&typeof sfx==='function')sfx('spark');
-  if(moved){var Lm=loc(e);WIRE_AT=wireOn(Lm[0],Lm[1]);}
+  else if(!moved&&e.pointerType!=='mouse'){var sw=wireOn(px0,py0);if(sw&&typeof sfx==='function')sfx('spark',false,fieldWireReading(sw));}
+  if(moved){var Lm=loc(e);WIRE_AT=wireKey(wireOn(Lm[0],Lm[1]));}
   return;}
  /* A MOUSE PRESS ON AN ADDRESS THAT NEVER MOVED IS A TAP, and it sounds like
     one. It arms the drag at the press and opens the drill here, so it never
     reaches hitPress, and the Field press was silent on the one mark a person
     presses most. A drag that moved is setting a value, not pressing, and
     stays silent. */
- if(DRAG&&!DRAG.moved&&DRAG.node){var n=DRAG.node;DRAG=null;if(typeof sfx==='function')sfx('field');S.pin=null;runNodeDrill(n);render();return;}
+ if(DRAG&&!DRAG.moved&&DRAG.node){var n=DRAG.node;DRAG=null;if(typeof sfx==='function')sfx('field',false,fieldSonReading({k:'node',n:n}));S.pin=null;runNodeDrill(n);render();return;}
  DRAG=null;});
 cv.addEventListener('pointercancel',function(){PAN=null;DRAG=null;TAP=null;cv.style.cursor='';});
 /* double click puts the frame back, the same thing F does, because a person
@@ -381,11 +381,12 @@ cv.addEventListener('pointermove',function(e){
     picture: the overlay that "dominates" in GF, measured at 390 as a 158 by
     147 panel reading "mask Ideological" on top of the core mid pinch. A tap
     opens the mark's reading instead, on its release. */
- if(e.pointerType==='touch')return;
+ if(e.pointerType==='touch'||e.buttons||e.isTrusted===false)return;
  var h=hitTest(x,y),pr=$('probe');
  /* the tension lines, touched: a spark on arriving at one, on bare canvas
     only, since a mark under the pointer is what it is pointing at */
  wireTouch(h?null:wireOn(x,y));
+ fieldSonHover(h);
  S.hover=h?(h.n||h.o||null):null;
  rlEcho(h);
  if(!h){pr.classList.remove('on');cv.style.cursor='crosshair';return;}
@@ -431,7 +432,7 @@ function probeAt(pr,el,x,y){
  pr.style.left=side(sx,pw,box.clientWidth)+'px';
  pr.style.top=side(sy,ph,box.clientHeight)+'px';
  pr.classList.add('on');}
-cv.addEventListener('pointerleave',function(){S.hover=null;DRAG=null;rlEcho(null);$('probe').classList.remove('on');WIRE_AT=null;});
+cv.addEventListener('pointerleave',function(){S.hover=null;DRAG=null;rlEcho(null);$('probe').classList.remove('on');WIRE_AT=null;FIELD_SON_AT=null;});
 /* ============================================================
    THE TENSION LINES SPARK. 2 October, the owner: "Make sure there's sound
    effects for the tension lines on the field." The lines are the threads
@@ -446,18 +447,25 @@ cv.addEventListener('pointerleave',function(){S.hover=null;DRAG=null;rlEcho(null
    gap. Off a line, WIRE_AT is cleared, so coming back to the same line is
    arriving again.
 
-   ONLY ON THE WHEEL. Frames and Dial draw their threads as their own
-   pictures, ui/rings.js, and are not wired here. The wheel is the default
-   and the one every Field check in tests/ measures, and the frames are a
-   second set of hooks for a second time.
+   The Wheel uses its canvas hit record; Frames and Dial pass the same
+   semantic descriptors from their SVG paths into wireTouch.
    ============================================================ */
 var WIRE_AT=null;
 function wireOn(x,y){
  if(S.tab!==TAB.FIELD||(typeof fviewOn==='function'&&fviewOn()))return null;
- return threadAt(x,y);}
+ return threadAt(x,y,true);}
+function wireKey(k){return k&&k.key||null;}
+function fieldWireReading(k){return k&&k.ids.length?sonifyLink(k.key,k.ids,sonifyMode(),k.tension):null;}
 function wireTouch(k){
- var was=WIRE_AT; WIRE_AT=k;
- if(k&&k!==was&&typeof sfx==='function')sfx('spark');}
+ var was=WIRE_AT; WIRE_AT=wireKey(k);
+ if(WIRE_AT&&WIRE_AT!==was&&typeof sfx==='function')sfx('spark',false,fieldWireReading(k));}
+var FIELD_SON_AT=null;
+function fieldSonReading(h){
+ if(!h)return null;
+ if(h.k==='seat')return sonifyBand(h.b,sonifyMode());
+ return (h.k==='node'||h.k==='anchor'||h.k==='atom')&&h.n?sonifyRegister({kind:'address',id:h.n.i},sonifyMode()):null;
+}
+function fieldSonHover(h){var r=fieldSonReading(h), key=r&&r.key||null, was=FIELD_SON_AT;FIELD_SON_AT=key;if(key&&key!==was)sonifyPoint(r);}
 /* ============================================================
    THE RENDITIONS ANSWER THE WAY THE WHEEL DOES. BP8.
 
@@ -490,22 +498,26 @@ function frDescribe(h,r){
   return t?(FR_HIT[+t.getAttribute('data-h')]||null):null;};
  fr.addEventListener('pointermove',function(e){
   /* a finger has no hover, the wheel's own reason above */
-  if(e.pointerType==='touch')return;
-  var h=hitOf(e),pr=$('probe'); if(!pr)return;
+  if(e.pointerType==='touch'||e.buttons||FZDRAG||fieldFingers()>1||e.isTrusted===false)return;
+  var h=hitOf(e),pr=$('probe'); wireTouch(h&&h.k==='sonwire'?h.son:null);fieldSonHover(h); if(!pr)return;
+  var vr=h&&h.k==='sonwire'&&h.son?{key:'wire:'+h.son.key}:fieldSonReading(h);
+  if(vr&&e.target.closest)sonifyFlash(e.target.closest('[data-h]'),vr.key);
+  if(h&&h.k==='sonwire'){pr.classList.remove('on');return;}
   var t=h?frDescribe(h,computeSeen()):'';
   if(!t){pr.classList.remove('on');return;}
   pr.innerHTML=t;
   var b=fr.getBoundingClientRect();
   probeAt(pr,fr,e.clientX-b.left,e.clientY-b.top);});
- fr.addEventListener('pointerleave',function(){$('probe').classList.remove('on');});
+ fr.addEventListener('pointerleave',function(){FIELD_SON_AT=null;WIRE_AT=null;$('probe').classList.remove('on');});
  fr.addEventListener('click',function(e){
   var h=hitOf(e); if(!h)return;
   $('probe').classList.remove('on');
   /* an address outside the body holds no charge of its own and has no drill
      yet, so its readout promises nothing and the press does nothing */
   if(h.k==='anchor')return;
+  if(h.k==='sonwire'){if(e.isTrusted&&e.pointerType!=='mouse'&&h.son){sfx('spark',false,fieldWireReading(h.son));if(e.target.closest)sonifyFlash(e.target.closest('[data-h]'),'wire:'+h.son.key);}return;}
   if(h.k==='core'){S.pin=null;runCoreDrill();render();return;}
-  hitPress(h,e);});})();
+  hitPress(h,e);var vr=fieldSonReading(h);if(vr&&e.target.closest)sonifyFlash(e.target.closest('[data-h]'),vr.key);});})();
 
 /* ============================================================
    THE PINCH. GF in TASKS.md, 27 September, his words: "I want to be able to
@@ -1766,6 +1778,7 @@ step('the stored record',function(){
     gone after a reload with no error shown. The cache points at the record. */
  PROF_BY[PEOPLE[0].nm]=CURP;
  loadProfile(CURP);
+ if(typeof studioScopeSync==='function')studioScopeSync();
  /* AND THE MIRROR IS FILLED FROM IT, because loadProfile writes S and nothing
     else. PEOPLE[0] is what loadP(0) reads the person's field back out of, and
     at boot it still held the persona table's zeros, so the first visit to a

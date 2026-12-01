@@ -914,6 +914,56 @@ async function atmGate(browser,FILE,ok,booted){
  ok(Math.abs(B.master.down+6.02)<1&&Math.abs(B.master.up-6.02)<1,'ATM_MASTER moves everything: 0.5 is '+B.master.down.toFixed(1)+' dB and 2 is +'+B.master.up.toFixed(1)+' dB');
  ok(B.hover===B.minDb&&B.hoverLen<=40,'the hover tick is the quietest sound in the family, '+B.hover+' dBFS, and '+B.hoverLen+' ms long');
 
+ /* ---------- USA-01: actual offline sonification variants ---------- */
+ const son=await pg.evaluate(async()=>{
+  var M=window.__M,out=[],anchors=FLOWSEAT.map(function(s){return s.hz;});
+  var cases=anchors.map(function(hz){return [hz];}).concat([anchors]);
+  for(var mode of ['linear','harmonic']){
+   var hz=[];NODES.forEach(function(n){var r=sonifyRegister({kind:'address',id:n.i},mode);if(r&&Number.isFinite(r.hz)&&hz.indexOf(r.hz)<0&&hz.length<8)hz.push(r.hz);});cases.push(hz);
+  }
+  for(var hz of cases){
+   var members=hz.map(function(f){return {hz:f};});
+   for(var k of ['hover','field','spark'])for(var tension of (k==='spark'?[0,.5,1]:[1])){
+    var row=k==='hover'?atmRow('hover',{registers:hz}):sonifyFitting(SFX_BY[k],{members:members,tension:tension});
+    // Observe actual native oscillator frequency scheduling, not just the row
+    // declaration or a mixed-spectrum centroid. The offline graph still renders.
+    var scheduled=[],ramps=[],created=0;
+    var buf=await M.render(.5,function(ac){
+     var make=ac.createOscillator.bind(ac);
+     ac.createOscillator=function(){
+      var o=make(),f=o.frequency,set=f.setValueAtTime.bind(f),ramp=f.exponentialRampToValueAtTime.bind(f);
+      created++;
+      f.setValueAtTime=function(v,t){scheduled.push(v);return set(v,t);};
+      f.exponentialRampToValueAtTime=function(v,t){ramps.push(v);return ramp(v,t);};
+      return o;
+     };
+     sfxRender(ac,ac.destination,row,.01);
+    });
+    var m=M.meter(buf,.01),carriers=row.parts.filter(function(p){return p.w==='sine';}).map(function(p){return p.f;});
+    var error=scheduled.length===hz.length?Math.max.apply(null,scheduled.map(function(v,i){return Math.abs(v-hz[i]);})):null;
+    out.push({k:k,tension:tension,hz:hz,carriers:carriers,scheduled:scheduled,created:created,ramps:ramps.length,error:error,peak:m.peak,ms:m.ms,step:m.step,cap:k==='hover'?Math.pow(10,ATM_CEIL_DB/20):row.ceil});
+   }
+  }
+  return out;
+ });
+ ok(son.length===50&&son.every(r=>JSON.stringify(r.hz)===JSON.stringify(r.carriers)), 'sonification row carriers match assigned registers across all 50 cases: '+son.length);
+ ok(son.length===50&&son.every(r=>r.created===r.hz.length&&r.ramps===0&&Number.isFinite(r.error)&&r.error<=1),
+  'sonification native oscillator scheduled pitch error <=1 Hz, no extra oscillator or glide: '+JSON.stringify(son.map(r=>({k:r.k,tension:r.tension,n:r.hz.length,error:r.error,created:r.created,ramps:r.ramps}))));
+ ok(son.length===50&&son.every(r=>r.peak>0&&r.peak<=r.cap&&r.ms>=0&&r.ms<=200&&r.step<.001),'sonification offline output under peak, length and end-step caps: '+JSON.stringify(son));
+ const av=await pg.evaluate(()=>{
+  var old=SONIFY_VISUAL,seq=SONIFY_SEQUENCE,now=performance.now();
+  sonifyPublish({key:'address:1'},now+5,88);
+  var e=SONIFY_VISUAL;
+  var out={before:sonifyEnvelope(e,'address:1',now),peak:sonifyEnvelope(e,'address:1',now+49),
+   after:sonifyEnvelope(e,'address:1',now+100),other:sonifyEnvelope(e,'address:2',now+49)};
+  SONIFY_VISUAL=old;SONIFY_SEQUENCE=seq;return out;
+ });
+ ok(av.before===0&&av.peak===1&&av.after===0&&av.other===0,'scheduled presentation envelope is bounded and semantic: '+JSON.stringify(av));
+ const parity=await pg.evaluate(()=>{
+  var mode=sonifyMode(),a=coneSonReading({n:NODES[0]}),b=sonifyRegister({kind:'address',id:NODES[0].i},mode);
+  return {address:JSON.stringify(a)===JSON.stringify(b),seats:MIRROR.every(function(m){return JSON.stringify(coneSonReading({m:m}))===JSON.stringify(sonifyBand(m.seat,mode));}),core:coneSonReading({core:true})===null,path:coneSonReading({path:0,m:MIRROR[0]})===null};
+ });
+ ok(Object.values(parity).every(Boolean),'Compass shares exact address and seat contract, no invented core/path pitch: '+JSON.stringify(parity));
  /* ---------- C. the room under a zoom ---------- */
  const C=await pg.evaluate(async()=>{
   var M=window.__M, o={};
@@ -1187,18 +1237,57 @@ async function atmGate(browser,FILE,ok,booted){
   return {n:r.n, worst, span:log.length?log[log.length-1]-log[0]:0}; })();
  const hmax=await pg.evaluate(()=>ATM_HOVER_PER_S);
  ok(sweep.n>=2&&sweep.worst<=hmax,'sweeping the whole bar six times over ticks '+sweep.n+' times across '+sweep.span+' ms and never more than '+sweep.worst+' in any second, where the limit is '+hmax);
- const dupT0=Date.now();
- const dup=await hv(async()=>{ await pg.mouse.move(cc.x,cc.y);
-  for(let i=0;i<4;i++){ await pg.mouse.move(sh0.x,sh0.y,{steps:2}); await pg.waitForTimeout(120); await pg.mouse.move(cc.x,cc.y); await pg.waitForTimeout(120); } });
- const dupMax=1+Math.floor((Date.now()-dupT0)/(await pg.evaluate(()=>ATM_HOVER_EACH)));
- ok(dup.n>=1&&dup.n<=dupMax,'and the same control ticks once for as long as a person comes and goes from it, '+dup.n+' ticks where '+dupMax+' windows went by, '+JSON.stringify(dup));
+ /* Depart to a noninteractive surface, not the live Field canvas. A
+    registered address/seat can also sound on the shared hover budget.
+    Attribute this test to the actual control, and retain the all-sound
+    sweep ceiling above. No intermediate pointer hits are part of this probe. */
+ const neutral=await pg.evaluate(()=>{
+  const control=document.querySelector('#fbar [data-fb=addresses]');
+  const b=control.getBoundingClientRect();
+  const stage=document.createElement('div');stage.id='atmdup-neutral';
+  stage.style.cssText='position:fixed;left:'+Math.max(0,b.left-80)+'px;top:'+Math.max(0,b.top-80)+'px;width:36px;height:36px;z-index:99999;pointer-events:auto;';
+  document.body.appendChild(stage);
+  const n=stage.getBoundingClientRect(),x=n.x+n.width/2,y=n.y+n.height/2;
+  window.__dupControl=control;window.__dupTrace=[];
+  return {x,y,neutral:document.elementFromPoint(x,y)===stage&&!atmTarget(stage)};
+ });
+ let dup,trace,targets=[];
+ try{
+  await pg.mouse.move(neutral.x,neutral.y);
+  await pg.evaluate(()=>{window.__dupRender=sfxRender;sfxRender=function(ac,out,x,t,g){
+   if(x.k==='hover')window.__dupTrace.push({at:Date.now(),registered:!!x.registers});
+   return window.__dupRender(ac,out,x,t,g);};});
+  dup=await hv(async()=>{
+   for(let i=0;i<4;i++){
+    await pg.mouse.move(sh0.x,sh0.y);
+    targets.push(await pg.evaluate(({x,y})=>{var hit=atmTarget(document.elementFromPoint(x,y));return !!hit&&hit.el===window.__dupControl;},sh0));
+    await pg.waitForTimeout(120);await pg.mouse.move(neutral.x,neutral.y);await pg.waitForTimeout(120);
+   }
+  });
+  trace=await pg.evaluate(()=>window.__dupTrace.slice());
+ }finally{
+  await pg.evaluate(()=>{if(window.__dupRender)sfxRender=window.__dupRender;
+   document.getElementById('atmdup-neutral')?.remove();delete window.__dupRender;delete window.__dupTrace;delete window.__dupControl;});
+ }
+ const each=await pg.evaluate(()=>ATM_HOVER_EACH);
+ const gaps=trace.slice(1).map((x,i)=>x.at-trace[i].at);
+ ok(neutral.neutral&&targets.length===4&&targets.every(Boolean)&&dup.n===trace.length&&trace.length>=1&&
+  trace.every(x=>!x.registered)&&gaps.every(ms=>ms>=each),
+  'the same real control ticks at most once per '+each+' ms, no Field register counted: '+JSON.stringify({dup,trace,gaps,targets,neutral:neutral.neutral}));
  /* a control the layout puts under a resting pointer: Chrome says the pointer
     arrived, with the coordinates it already had, and the person did nothing */
- const lay=async bite=>hv(async()=>{ await pg.mouse.move(700,300); await pg.waitForTimeout(250);
+ /* The pointer rests on a neutral cover, never on the Field canvas: since
+    USA-01 an address under a resting pointer has its own registered hover on
+    the same budget (address 3 at 700,300 on the loaded profile, read off a
+    diagnostic run on 1 December), and this probe is about the layout moving
+    a control under the pointer, not about the Field. */
+ const lay=async bite=>hv(async()=>{ await pg.evaluate(()=>{ var c=document.createElement('div'); c.id='atmlay-rest';
+   c.style.cssText='position:fixed;left:660px;top:260px;width:100px;height:84px;z-index:99998;pointer-events:auto'; document.body.appendChild(c); });
+  await pg.mouse.move(700,300); await pg.waitForTimeout(250);
   await pg.evaluate(bite=>{ if(bite)ATM_PT={x:-99,y:-99}; var b=document.createElement('button'); b.type='button'; b.id='atmlay'; b.textContent='l';
    b.style.cssText='position:fixed;left:680px;top:280px;width:60px;height:44px;z-index:99999'; document.body.appendChild(b); },bite);
   await pg.waitForTimeout(400);
-  await pg.evaluate(()=>{ var b=document.getElementById('atmlay'); if(b)b.remove(); }); });
+  await pg.evaluate(()=>{ var b=document.getElementById('atmlay'); if(b)b.remove(); var c=document.getElementById('atmlay-rest'); if(c)c.remove(); }); });
  const still=await lay(false), stillBite=await lay(true);
  ok(still.n===0&&stillBite.n===1,'a control that arrives under a pointer that has not moved makes no tick, and the same arrival read as a move does, so the silence is the rule, '
   +JSON.stringify({still:still,asMoved:stillBite}));

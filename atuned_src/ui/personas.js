@@ -1207,6 +1207,7 @@ function loadP(i){
     new one's name. Each line below reuses an idiom this codebase already has
     for closing the same thing on its own surface (rdClose for a picked drill,
     the timer stop at ritual.js:979) rather than inventing a second one. */
+ if(typeof studioScopeSync==='function')studioScopeSync();
  if(typeof rdClose==='function')rdClose();
  if(typeof RIT!=='undefined'&&RIT){
   RIT.sel={}; RIT.add=false; RIT.edit=null; RIT.exp=null; RIT.rang=null;
