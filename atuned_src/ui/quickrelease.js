@@ -81,6 +81,37 @@ function qrBindResponse(snapshot,run,profile,scope,response){
  return {ok:true,tails:Object.freeze(tails),requiresSemanticReview:true};
 }
 
+/* Native text compatibility, not semantic approval. Use the native stems,
+   split and repetition functions. Reject the entire script if a native pass
+   would shorten, replace or reinterpret a reviewed tail. No Canon mutation. */
+function qrNativeHeads(candidate){
+ if(!candidate||!candidate.snapshot||!candidate.tails||
+    typeof C3_STEM!=='string'||typeof C3_TRUTH!=='string'||
+    typeof relKnow!=='function'||typeof relShort!=='function'||
+    typeof relSplit!=='function'||typeof srcSafe!=='function')return null;
+ var heads=Object.create(null);
+ try{
+  for(var key of candidate.snapshot.keys){
+   var b=key.split(':'),n=BY[+b[0]],ch=CHAN.find(function(c){return c[0]+c[2]===b[1];});
+   var line=+b[2],tail=candidate.tails[key];
+   if(!n||!ch||!Number.isInteger(line)||line<0||line>=LINES_PER_CH||
+      meterKey(n.i,b[1],line)!==key||qrPlain(tail,160)!==tail)return null;
+   var truth=ch[2]==='truth',at={n:n,ch:ch,line:line,key:key};
+   var text=truth?relKnow(C3_TRUTH+tail+'.'):C3_STEM+tail+'.';
+   var split=relSplit(text),entries=truth?REF_ENTRY:REL_ENTRY;
+   if(!split||split.pre+split.tail!==text||split.tail!==REL_THAT+tail+'.'||
+      !Array.isArray(entries)||!entries.length||
+      srcSafe(text)||srcSafe(text.normalize('NFKC')))return null;
+   for(var i=0;i<entries.length;i++){
+    var pass=relShort(at,i+1,text);
+    if(pass!==entries[i]+tail+'.'||srcSafe(pass)||srcSafe(pass.normalize('NFKC')))return null;
+   }
+   heads[key]=Object.freeze({text:text,truth:truth,src:'Quick Release',ai:true});
+  }
+  return Object.freeze(heads);
+ }catch(e){return null;}
+}
+
 /* A single request owner, constructed by the future UI host. No global
    singleton, provider credential, persistence, or automatic launch.
    A settled candidate remains owned until it is cancelled, superseded,
@@ -94,7 +125,7 @@ function qrBindResponse(snapshot,run,profile,scope,response){
    Cancel on exit/profile change; claim immediately before synchronous native
    execution, after server authorization where required. */
 function qrRequestOwner(readContext,transport,makeAbort,reviewer){
- var active=null,ready=null,reviewState=null;
+ var active=null,ready=null,reviewState=null,execution=null;
  function abort(ticket){
   if(ticket&&ticket.controller)try{ticket.controller.abort();}catch(e){}
  }
@@ -103,7 +134,7 @@ function qrRequestOwner(readContext,transport,makeAbort,reviewer){
   return old&&old.ticket;
  }
  function cancel(){
-  var old=active;active=null;
+  var old=active;active=null;execution=null;
   var reviewTicket=detachReady();
   abort(old);if(reviewTicket!==old)abort(reviewTicket);
  }
@@ -151,8 +182,38 @@ function qrRequestOwner(readContext,transport,makeAbort,reviewer){
   detachReady();
   return true;
  }
+ /* Claim an approved, native-compatible script. This is a read-only handle,
+    not a launch or quota authorization. Host must stop on a null head rather
+    than silently substitute ordinary text in a personalized run. */
+ function claimNative(candidate){
+  if(!isCurrent(candidate)||!reviewState||reviewState.phase!=='approved')return qrFail('review-state');
+  var heads=qrNativeHeads(candidate);
+  if(!heads){
+   if(ready===candidate)abort(detachReady());
+   return qrFail('native-script');
+  }
+  if(!claim(candidate))return qrFail('stale');
+  var snapshot=candidate.snapshot,token={};execution=token;
+  function head(at){
+   if(execution!==token)return null;
+   var valid=false;
+   try{
+    var c=readContext(),r=c&&c.run;
+    valid=!!(r&&r.open&&!r.rerun&&['idle','welcome','opening','run'].indexOf(r.phase)>=0&&
+     r.id===snapshot.runId&&r.quickLimit===snapshot.limit&&c.profile===snapshot.profile&&
+     c.scope===snapshot.scope&&qrSameKeys(r.plan,snapshot.keys));
+   }catch(e){}
+   if(execution!==token)return null;
+   if(!valid){execution=null;return null;}
+   if(!at||!at.n||!at.ch||CHAN.indexOf(at.ch)<0||BY[at.n.i]!==at.n||
+      !Number.isInteger(at.line)||at.line<0||at.line>=LINES_PER_CH||
+      meterKey(at.n.i,at.ch[0]+at.ch[2],at.line)!==at.key)return null;
+   return heads[at.key]||null;
+  }
+  return Object.freeze({ok:true,head:head});
+ }
  async function start(requestId,input){
-  var old=active,ticket={controller:null};active=ticket;
+  var old=active,ticket={controller:null};active=ticket;execution=null;
   var reviewTicket=detachReady();
   try{
    abort(old);if(reviewTicket!==old)abort(reviewTicket);
@@ -187,5 +248,5 @@ function qrRequestOwner(readContext,transport,makeAbort,reviewer){
    if(active===ticket)active=null;
   }
  }
- return Object.freeze({start:start,cancel:cancel,isCurrent:isCurrent,review:review,claim:claim,pending:function(){return active!==null;}});
+ return Object.freeze({start:start,cancel:cancel,isCurrent:isCurrent,review:review,claim:claim,claimNative:claimNative,pending:function(){return active!==null;}});
 }
