@@ -640,6 +640,32 @@ require('./net.js').guardBrowser(browser);
     await q.cx.close();
   }
 
+  console.log('\n=== ordinary listening does not attach a task to every turn ===');
+  {
+    const p = await open(browser,1600,1000);
+    const result = await p.evaluate(() => {
+      const old = SRC_CHAT;
+      const push = /[?]|\b(?:go on|keep going|say more|say what|tell me|take your time)\b/i;
+      try {
+        const text = 'My sister called last night.';
+        SRC_CHAT = [{w:'me',t:text}];
+        const first = srcHeardLines(false);
+        SRC_CHAT.push({w:'src',q:first.lines[0],sp:first.sp},{w:'me',t:text});
+        const repeat = srcHeardLines(false);
+        const ctx = {text,ledger:evLedger(text,[],{})};
+        const talk = [].concat(SRC_ACT_SAY.check,SRC_ACT_SAY.greet,SRC_ACT_SAY.brief,SRC_ACT_SAY.complain,SRC_ACT_SAY.thanks);
+        return {first,repeat,noPush:first.lines.concat(repeat.lines,talk).every(x=>!push.test(x)),
+          grounded:first.lines.every(x=>srcVetSay(x,ctx,null).ok)};
+      } finally { SRC_CHAT=old; }
+    });
+    ok(result.noPush,'ordinary acknowledgements do not turn listening into a task');
+    ok(result.grounded && /my sister/i.test(result.first.lines[0]) && result.first.sp,
+      'a fresh fragment is grounded in the current turn: '+JSON.stringify(result.first));
+    ok(result.repeat.sp==='' && result.repeat.lines.every(x=>!/my sister/i.test(x)),
+      'an already acknowledged fragment is not echoed again');
+    await p.cx.close();
+  }
+
   console.log('\n=== Source AI\'s own voice is never heard as his next turn ===');
   {
     const q = await open(browser, 1600, 1000);
