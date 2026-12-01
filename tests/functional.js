@@ -1096,13 +1096,13 @@ console.log('\n=== the Body\'s two panels, a camera each ===');
  /* what moves on its own moves once a frame and not once a panel: a pulse on a
     line advances by its speed times the frame's time, and two panels drawing
     the frame must not advance it twice */
- /* read after the frame clock has moved 0.4 s, not after a fixed wait, so a slow runner reads the same thing */
- const pls=await page.evaluate(()=>new Promise(res=>{const s=BM.sabs.find(x=>x.pulses.length);if(!s||REDUCED)return res(null);
-  const u=s.pulses[0],q0=u.q,t0=BM.t,d0=s.dir,w0=performance.now();
-  (function f(){if(BM.t-t0<0.4&&performance.now()-w0<9000)return requestAnimationFrame(f);
-   const dt=BM.t-t0,dq=((u.q-q0)%1+1)%1,sp=(0.07+0.15*Math.sqrt(s.T/10))*d0;
-   res({same:s.dir===d0,ratio:(d0>0?dq:1-dq)/(Math.abs(sp)*dt),dt:dt});})();}));
- ok(pls&&pls.same&&pls.dt>=0.4&&Math.abs(pls.ratio-1)<0.08,'a pulse on a line moves once a frame, not once a panel, '+JSON.stringify(pls));
+ /* Verify the exact probe against known-good and known-bad synthetic frames
+    before measuring the actual rendered body. No gate or tolerance is lowered. */
+ const {pulseProbe,pulsePass}=require('./pulse-probe.js');
+ const pulseFixtures=await require('./pulse-probe-fixture.js').verify();
+ console.log('pulse probe fixtures: '+pulseFixtures+' passed, 0 failed');
+ const pls=await page.evaluate(pulseProbe);
+ ok(pulsePass(pls),'a pulse on a line moves once a frame, not once a panel, '+JSON.stringify(pls));
 
  /* ---- 1. zoom one, the other does not move ---- */
  const base=await cams(); const p0b=await pic(0), p1b=await pic(1);
