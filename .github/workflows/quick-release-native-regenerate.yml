@@ -22,14 +22,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Install canonical build tool
-        run: npm install --no-audit --no-fund --no-save typescript@5.9.3
       - name: Reconcile pinned accepted main into candidate only
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test "$GITHUB_REF" = refs/heads/feature/quick-release-native-planning-20261130
-          accepted=e145da5e9ae246d912d10d505166aa37fdbc05cb
+          accepted=1c8a7256190aa18ea171fcf18abe5afedf518b10
           git cat-file -e "$accepted^{commit}"
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
@@ -56,6 +54,19 @@ jobs:
           assert changes <= allowed, ('unexpected candidate-only paths',changes-allowed)
           print('Candidate paths against accepted main:',sorted(changes))
           PY
+      - name: Verify Source overlap and tracked build dependency
+        run: |
+          set -euo pipefail
+          # Main's history/privacy edits and the candidate preview edits are
+          # disjoint. Require the exact clean three-way source result.
+          git show 1c8a7256190aa18ea171fcf18abe5afedf518b10:atuned_src/ui/storyui.js > "$RUNNER_TEMP/qr-main-story.js"
+          git show "$GITHUB_SHA":atuned_src/ui/storyui.js > "$RUNNER_TEMP/qr-candidate-story.js"
+          git show e145da5e9ae246d912d10d505166aa37fdbc05cb:atuned_src/ui/storyui.js > "$RUNNER_TEMP/qr-base-story.js"
+          git merge-file -p "$RUNNER_TEMP/qr-main-story.js" "$RUNNER_TEMP/qr-base-story.js" "$RUNNER_TEMP/qr-candidate-story.js" > "$RUNNER_TEMP/qr-expected-story.js"
+          cmp "$RUNNER_TEMP/qr-expected-story.js" atuned_src/ui/storyui.js
+          git diff --exit-code 1c8a7256190aa18ea171fcf18abe5afedf518b10 HEAD -- node_modules
+          node -e "if(require('typescript/package.json').version!=='5.9.3')process.exit(1)"
+          git diff --exit-code
       - name: Canonical regeneration and candidate probes
         run: |
           set -euo pipefail
@@ -84,8 +95,8 @@ jobs:
           set -euo pipefail
           QR_SHOTS="$RUNNER_TEMP/qr-shots" node tools/quick-release-browser-check.js | tee "$RUNNER_TEMP/qr-source-browser.log"
           QR_SHOTS="$RUNNER_TEMP/qr-shots" ATUNED_FILE=atuned-packed.html node tools/quick-release-browser-check.js | tee "$RUNNER_TEMP/qr-packed-browser.log"
-          grep -Fx '24 passed, 0 failed' "$RUNNER_TEMP/qr-source-browser.log"
-          grep -Fx '24 passed, 0 failed' "$RUNNER_TEMP/qr-packed-browser.log"
+          grep -Fx '28 passed, 0 failed' "$RUNNER_TEMP/qr-source-browser.log"
+          grep -Fx '28 passed, 0 failed' "$RUNNER_TEMP/qr-packed-browser.log"
           printf '## Quick Release candidate browser acceptance\n\nRun %s, trigger %s\n\n' "$GITHUB_RUN_ID" "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
           tail -n 1 "$RUNNER_TEMP/qr-source-browser.log" >> "$GITHUB_STEP_SUMMARY"
           tail -n 1 "$RUNNER_TEMP/qr-packed-browser.log" >> "$GITHUB_STEP_SUMMARY"
@@ -102,6 +113,7 @@ jobs:
       - name: Commit only generated delivery products and verify
         run: |
           set -euo pipefail
+          git diff --exit-code -- node_modules
           git add -- engine.js source.html atuned-packed.html funnel/tokens.css funnel/dist
           python3 - <<'PY'
           import subprocess
@@ -122,6 +134,6 @@ jobs:
           set -euo pipefail
           test "$GITHUB_REF" = refs/heads/feature/quick-release-native-planning-20261130
           git merge-base --is-ancestor "$GITHUB_SHA" HEAD
-          git merge-base --is-ancestor e145da5e9ae246d912d10d505166aa37fdbc05cb HEAD
+          git merge-base --is-ancestor 1c8a7256190aa18ea171fcf18abe5afedf518b10 HEAD
           test "$(git rev-parse HEAD^^)" = "$GITHUB_SHA"
           git -c credential.helper= -c 'credential.helper=!f() { echo username=x-access-token; echo password=$GH_TOKEN; }; f' push origin HEAD:refs/heads/feature/quick-release-native-planning-20261130
