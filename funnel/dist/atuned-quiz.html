@@ -8304,8 +8304,11 @@ function addrSay(n){
    3. THE LETTING GO CARDS, nine axes, the release protocol at
       the address level. Track statement, release, install.
 
-   Every sentence here is the owner's wording. Nothing is
-   generated and nothing is paraphrased.
+   Every sentence in the printed tables is the owner's wording,
+   never paraphrased. Since 1 December the generator at the foot
+   of this file runs source 1 over those tables, so a card side
+   reaches its fifty, and every line it composes is marked as
+   Source AI's and never passed off as his. See THE GENERATOR.
    ============================================================ */
 
 /* ---- THE CHANNELS. Ruled 26 September, and this is the only list. ----
@@ -8591,6 +8594,250 @@ function cardDepth(ax,pole){var c=CARD_BY[ax];
    so the card bodies are untouched and still verbatim. */
 function axLine(ax){var c=AXC_BY[ax]||AXC_UN.filter(function(x){return x.un===ax;})[0];
  return c?C3_STEM+c.rel:null;}
+
+/* ============================================================
+   THE GENERATOR, RUN. 1 December, the owner, over a release that
+   came round to its first line again inside a dose of a hundred:
+   "Source AI should be auto-generating these based off of the
+   rules that I've given it. So you already know the rules on how
+   to generate the release. Do it."
+
+   The rules were all above and none of them was ever run. The
+   header of this file names the 3C generator "a generator, not a
+   list" and the port kept only the list: a printed card had five
+   lines a side and an axes card one, so addrLine cycled five
+   sentences, or said one, across the fifty positions a side the
+   same spec calls for (C3_BAND). A dose of a hundred at an axes
+   card address was one sentence a hundred times.
+
+   WHAT RUNS, rule by rule, and each table below is named by it.
+   - The owner's lines keep their positions. A printed card's five
+     are positions 0 to 4 of its side and an axes card's one line
+     is position 0; nothing here is consulted for them, so a rerun
+     of an old key says the old sentence.
+   - Every other position is built in the four parts of C3_PART:
+     an intensity modifier (C3_MOD, band one is his C3_BAND words),
+     a nervous system state at a place in the body (C3_STATE, at
+     C3_SEATBODY for the address's own seat, because a line missing
+     the body is the stated weakness), a contextual trigger off the
+     card's themes (C3_CARDTH, C3_TRIG), and an identity implication
+     (C3_IDENT). The band is the position's, c3Band, so line 23 is
+     emotional flooding and never a reshuffle of line 3.
+   - C3_FAIL as a checklist. One state word per position, never
+     reused on that side and never one the side's printed lines
+     already say (c3Plan skips them). Each pole draws only on its
+     own pool, so a side never mixes them, and both sides run. The
+     bands climb in depth. No line tells a person what to do. The
+     syntax is C3_STEM and one sentence, so relSplit and relRelTail
+     in ui/release.js read it as they read his. No line ends weak:
+     every one ends on its identity clause.
+   - The truth, C3_TRUTHRULE. Paired by position with the release,
+     on the same state word ("in the same order, in the same
+     intensity descriptor", round QM). The masculine side keeps his
+     own printed shape, "not consumed by anger", and the feminine
+     his "safe", "held", as permission and company. The first
+     sentence is eight words at most, because relRefTail drops a
+     longer one from the passes, and a second sentence puts the
+     body back at rest. The last ten go short (C3_SHORT), his "the
+     last ten go short", and skip any word the printed side says.
+   - Pure and deterministic. No clock and no random: the address
+     index picks the modifier, the body, the trigger and the
+     identity clause, so the same key is always the same sentence.
+
+   AND IT IS MARKED. Every line it builds carries ai:true and the
+   tip C3_GEN_TIP, so the release prints it with srcMark and the
+   src-ai treatment, the 15 November ruling, exactly as it prints
+   the Surprise card. His words stay unmarked.
+
+   THE QUICK RELEASE, his other rule set, was looked for. It is the
+   Quick Release game in his Source OS v29 prototype (Reboot-OS,
+   Source_OS_v29.html, QR_PATTERN_LIB and QR_EMBODY_LIB): twelve
+   "...that I am" lines a pattern, each followed by an install at
+   the same address keyed to the pattern's coherent opposite. That
+   is this pairing, so nothing of it is a second rule here, and its
+   sentences are not ported, because they are not on any card. A
+   second thing carries the name, the draft Quick Release planning
+   (PR 260): how many addresses a run takes and which keys it
+   reached. That is the plan and the meter, not what a line says,
+   so nothing of it is read here either.
+   ============================================================ */
+/* positions a side, read off the curve rather than typed */
+const C3_SIDE=C3_BAND[C3_BAND.length-1].hi;
+/* part one, the intensity modifier, per band. Band one is his C3_BAND
+   words. "completely" is his own top word, from the printed cards. */
+const C3_MOD=[C3_BAND[0].w,
+ ['increasingly','steadily','noticeably','persistently'],
+ ['deeply','heavily','intensely','fully'],
+ ['profoundly','fundamentally','painfully','acutely'],
+ ['completely','utterly','entirely','totally']];
+/* part two, the state, per pole and per band, thirteen a band so a side can
+   skip up to three words its printed lines already say and still fill ten.
+   Each pool runs lightest first. The ladder's rungs (C3_LADDER) sit in the
+   masculine pool in his order, and his band words land in their bands. A
+   multi word state names the one word that may not repeat, w; bare means
+   the modifier is already in it, his "completely alone". */
+const C3_STATE={
+ m:[['uneasy','tense','restless','edgy','impatient','braced','guarded','bothered',
+     'irritated','watchful','tight','agitated','nervous'],
+    ['pressured','frustrated','burdened','stressed','strained','clenched','resentful',
+     'overextended','hurried','obligated','defensive','bristling','anxious'],
+    ['overwhelmed','angry','exhausted','seething','furious','enraged','overloaded',
+     'volatile','frantic','hostile','threatened','distressed','panicked'],
+    ['powerless','inadequate','defeated','humiliated','useless','dismissed',
+     'disrespected','failing','guilty','diminished','weak','cornered','undermined'],
+    ['crushed','worthless','collapsing','erased','condemned','ruined','broken',
+     'hopeless','shattered',{s:'wiped out',w:'wiped'},{s:'trapped forever',w:'trapped'},
+     'doomed',{s:'emotionally destroyed',w:'destroyed',bare:true},'spent']],
+ f:[['worried','wary','fragile','hesitant','sensitive','exposed','raw','unsure',
+     'tearful','unsteady','apprehensive','shy','lonely'],
+    ['hurt','sad','heavy','neglected','disappointed','rejected','insecure','afraid',
+     'troubled','withdrawn','deflated','misunderstood','fearful'],
+    ['grieving','heartbroken','flooded','sinking','devastated','helpless','desperate',
+     'distraught','aching','shaken','numb','smothered','drowning'],
+    ['unsupported','invisible','unsafe','unwanted','unloved','ashamed','abandoned',
+     'unworthy','forgotten','excluded','small','unheld','disowned'],
+    [{s:'completely alone',w:'alone',bare:true},{s:'beyond support',w:'support',bare:true},
+     'empty','hollow','forsaken','despairing','bereft','unreachable','disappearing',
+     {s:'lost to everyone',w:'lost'},'severed',{s:'cast out',w:'cast'},'unmade']]};
+/* part three, where in the body, by the address's own seat and the pole's own
+   body list (C3_POLE): a line at a throat address does not say hips. */
+const C3_SEATBODY={
+ 'Root':   {m:['hips','lower back'],    f:['pelvis','lower belly']},
+ 'Sacral': {m:['hips','lower back'],    f:['pelvis','gut']},
+ 'Solar':  {m:['solar plexus','jaw'],   f:['gut','solar plexus']},
+ 'Heart':  {m:['chest','shoulders'],    f:['chest','heart']},
+ 'Throat': {m:['jaw','shoulders'],      f:['throat','chest']},
+ '3rd Eye':{m:['forehead','jaw'],       f:['forehead','throat']},
+ 'Crown':  {m:['scalp','shoulders'],    f:['scalp','chest']}};
+/* the body at rest again, the truth's second sentence, in his install's own
+   register ("My shoulders are open and lifted. My throat is clear.") */
+const C3_EASE={'jaw':'unclenches','shoulders':'drop','chest':'opens','hips':'settle',
+ 'lower back':'lengthens','solar plexus':'softens','forehead':'smooths','scalp':'loosens',
+ 'pelvis':'settles','lower belly':'softens','gut':'unknots','heart':'opens','throat':'clears'};
+/* part four's context, the trigger, by theme (C3_THEME) and pole: masculine
+   meets it as a task and a standard, feminine as safety and company */
+const C3_TRIG={
+ scarcity:      {m:['when there is not enough to go round','when the money will not stretch','when I have to earn it twice'],
+                 f:['when what I need is not there','when I am given less than I need','when I must go without']},
+ abandonment:   {m:['when no one backs me up','when I am left to finish it by myself','when the help is pulled away'],
+                 f:['when someone I love pulls away','when the door closes behind them','when no one stays']},
+ control:       {m:['when the outcome is not in my hands','when others will not do it my way','when the plan slips'],
+                 f:['when others decide for me','when nothing stays where I put it','when I cannot steady what is around me']},
+ suppression:   {m:['when I hold back what I want to say','when I swallow the reaction','when I have to keep a straight face'],
+                 f:['when I keep my tears in','when I go quiet to keep the peace','when my voice is not welcome']},
+ overwhelm:     {m:['when there is too much to do','when every demand lands at once','when I cannot keep up'],
+                 f:['when everything asks something of me','when there is no room to breathe','when the noise does not stop']},
+ shame:         {m:['when I fall short of the standard','when my mistake is seen','when I am measured against someone else'],
+                 f:['when I am seen as I am','when I take up space','when I ask for something']},
+ instability:   {m:['when the ground keeps shifting','when nothing I build holds','when the rules change overnight'],
+                 f:['when nothing stays the same','when I do not know what comes next','when the people around me change']},
+ disconnection: {m:['when I cannot reach anyone','when the work cuts me off from people','when I am outside the group'],
+                 f:['when I cannot feel anyone near','when no one understands me','when the room goes cold']},
+ hypervigilance:{m:['when I have to watch for every threat','when I cannot let my guard down','when something could go wrong'],
+                 f:['when I cannot tell if I am safe','when I scan every face','when the quiet feels wrong']},
+ avoidance:     {m:['when I have to face it','when the hard thing is next','when I cannot look away'],
+                 f:['when I have to feel it','when it comes too close','when I cannot turn away']}};
+/* two to four dominant themes a card, the spec's rule, and the cards carry
+   none, so these are Source AI's pick off each card's own words (Anxiety's
+   "future projection", Grief's "aloneness", the axes card's track), flagged
+   as the team's pick under the 21 November ruling and his to move. Keyed
+   apart from the printed tables so those stay byte for byte his. */
+const C3_CARDTH={
+ 'card:Anxiety':['hypervigilance','instability','overwhelm','control'],
+ 'card:Grief':['abandonment','disconnection','suppression'],
+ 'card:Anger':['control','suppression','overwhelm'],
+ 'ax:Fear':['instability','hypervigilance','scarcity'],
+ 'ax:Anger':['control','suppression'],
+ 'ax:Shame':['shame','avoidance'],
+ 'ax:Disgust':['control','avoidance'],
+ 'ax:Apathy':['suppression','disconnection'],
+ 'ax:Shock':['hypervigilance','overwhelm'],
+ 'ax:Sad':['scarcity','abandonment'],
+ 'ax:Surprise':['hypervigilance','instability'],
+ 'ax:Receiving blocked':['scarcity','shame'],
+ 'ax:Grief':['abandonment','disconnection']};
+/* part four, the identity implication, deepening band by band (C3_DIR.down:
+   surface, emotion, identity, existential collapse). No state word of the
+   same pole appears in one, so a side's emotional words stay one each. */
+const C3_IDENT={
+ m:[['as if it is mine to fix','as if I must stay ready'],
+    ['as if I must carry it by myself','as if I cannot put it down'],
+    ['as if I cannot stop it','as if something will break'],
+    ['as if I am only my results','as if I have no say left'],
+    ['as if I will never be enough','as if there is nothing left of me']],
+ f:[['as if I might be too much','as if I must keep quiet'],
+    ['as if no one would notice','as if I must hold it in'],
+    ['as if no one is coming','as if it will never pass'],
+    ['as if I do not matter','as if I am not worth holding'],
+    ['as if no one was ever there','as if I was never meant to be held']]};
+/* the truth for bands one to four, # being the paired release's state. The
+   masculine is his printed shape, "not controlled by", "not consumed by",
+   "not defined by"; the feminine is permission, then staying, then company,
+   then worth beyond the state, which is C3_DIR.up read from the top. */
+const C3_TFRAME={
+ m:['not ruled by feeling #','not driven by feeling #','not consumed by feeling #','not defined by feeling #'],
+ f:['allowed to feel #','able to feel # and stay','accompanied while I feel #','more than feeling #']};
+/* the last ten, short. His C3_TRUTHRULE.last first, which the printed
+   feminine sides already say, so on those cards they are skipped. */
+const C3_SHORT={
+ m:['steady','clear','calm','capable',{s:'at ease',w:'ease'},'unhurried',
+    {s:'strong without force',w:'strong'},{s:'free to rest',w:'free'},'patient','direct',
+    'upright','present',{s:'sure of my footing',w:'footing'},'able','enough','composed'],
+ f:['safe','supported','grounded','held','here','whole','enough',{s:'at rest',w:'rest'},
+    'welcome',{s:'breathing freely',w:'breathing'},{s:'home in my body',w:'home'},
+    'connected',{s:'cared for',w:'cared'},'loved','received','steady']};
+/* what the mark on a generated line says on hover and tap */
+const C3_GEN_TIP='Source AI wrote this line from the card\'s own rules. Lines without the mark are printed on the card.';
+
+function c3Ent(e){return typeof e==='string'?{s:e,w:e}:e;}
+function c3Words(t){return String(t||'').toLowerCase().match(/[a-z]+/g)||[];}
+/* which pool entry each position of one card side gets, built once a side.
+   null at the printed positions, and null where a pool ran dry, which the
+   caller answers with the printed line, never with a repeat. */
+var C3_PLAN={};
+function c3Plan(cd,pole){
+ var key=cd.key+':'+pole; if(C3_PLAN[key])return C3_PLAN[key];
+ var said={}, out=[], i;
+ c3Words(cd.txt).forEach(function(w){said[w]=1;});
+ for(i=0;i<C3_SIDE;i++)out.push(null);
+ C3_BAND.forEach(function(bd,bi){
+  var st=C3_STATE[pole][bi].map(c3Ent).filter(function(e){return !said[e.w];});
+  var sh=C3_SHORT[pole].map(c3Ent).filter(function(e){return !said[e.w];});
+  var k=0, last=bi===C3_BAND.length-1;
+  for(i=bd.lo-1;i<bd.hi;i++){
+   if(i<cd.v)continue;
+   var e=st[k], t=last?sh[k]:null; k++;
+   out[i]=(e&&(!last||t))?{e:e,t:t,b:bi}:null;}});
+ return C3_PLAN[key]=out;}
+/* the address picks the parts; its index is identity, its name the fallback */
+function c3Seed(n){
+ if(typeof n.i==='number'&&isFinite(n.i))return Math.abs(n.i|0);
+ var s=String(n.k||''), h=0;
+ for(var k=0;k<s.length;k++)h=(h*31+s.charCodeAt(k))>>>0;
+ return h;}
+/* the side of a printed card, and of an axes card, as the generator reads
+   them: what is already said there and how many positions it holds */
+function c3CardOf(c,pole){
+ return {key:'card:'+c.nm, nm:'release protocol card, '+c.nm, v:c[pole].rel.length,
+  txt:c[pole].rel.join(' ')+' '+c[pole].tru.join(' ')};}
+function c3AxOf(a){
+ return {key:'ax:'+(a.ax||a.un), nm:'letting go card, axis '+a.num, v:1, txt:a.rel+' '+a.inst};}
+/* one generated pair at one position, or null. Pure. */
+function c3Gen(n,cd,pole,i){
+ var P=c3Plan(cd,pole)[i]; if(!P||!n)return null;
+ var h=c3Seed(n)+i, e=P.e, bi=P.b;
+ var bodies=(C3_SEATBODY[n.b]||{})[pole]||C3_POLE[pole==='f'?1:0].body.slice(0,2);
+ var body=bodies[h%bodies.length];
+ var tg=[]; (C3_CARDTH[cd.key]||['overwhelm']).forEach(function(t){tg=tg.concat(C3_TRIG[t][pole]);});
+ /* a stride of seven, so the lines either side of one never share its trigger */
+ var trig=tg[(h*7)%tg.length], id=C3_IDENT[pole][bi];
+ var mod=e.bare?'':C3_MOD[bi][h%C3_MOD[bi].length]+' ';
+ var tru=P.t?P.t.s+'.'
+  :C3_TFRAME[pole][bi].replace('#',e.s)+'. My '+body+' '+(C3_EASE[body]||'settles')+'.';
+ return {rel:C3_STEM+mod+e.s+' in my '+body+' '+trig+', '+id[h%id.length]+'.',
+  tru:C3_TRUTH+tru, track:null, src:'Source AI, from the '+cd.nm, split:true,
+  ai:true, gen:true, aitip:C3_GEN_TIP};}
+
 /* THE LINE AT AN ADDRESS, for one pole, at one position. A printed card
    first, then the axes card, then the strict syntax at the address itself,
    and the source is always named so a catalogued sentence can be told from
@@ -8600,14 +8847,21 @@ function axLine(ax){var c=AXC_BY[ax]||AXC_UN.filter(function(x){return x.un===ax
 function addrLine(n,pole,i){
  if(!n)return null;
  var ax=n.cf, p=(pole==='f')?'f':'m';
- var d=cardDepth(ax,p);
- if(d){ /* the printed card, cycled so one position never runs off it */
-  var l=cardLine(ax,p,Math.abs(i|0)%d);
+ var d=cardDepth(ax,p), j=Math.abs(i|0)%C3_SIDE, g;
+ if(d){
+  /* past his five, the generator (THE GENERATOR, above); the printed card,
+     cycled, only where it comes back with nothing. j%d is what i%d was for
+     every i, because the side is a whole number of printed cards. */
+  if(j>=d&&(g=c3Gen(n,c3CardOf(CARD_BY[ax],p),p,j)))return g;
+  var l=cardLine(ax,p,j%d);
   /* split: the printed cards say different things on the two sides, so both
      sides have to be run. */
   if(l)return {rel:l.rel, tru:l.tru, src:'Release protocol card, '+ax,
     track:null, split:true};}
  var a=AXC_BY[ax];
+ /* the axes card's one statement is position 0, both sides; past it each
+    side is its own pole's generated line, so a dose no longer says it alone */
+ if(a&&j>0&&(g=c3Gen(n,c3AxOf(a),p,j)))return g;
  /* the axes card is one statement run bilaterally, and its install is written
     out on the card. Synthesising a truth from the coherent pole produced
     "that I am worth", which is not a sentence the owner wrote or would. */
@@ -8637,7 +8891,8 @@ function relLine(n,chan,line){
  var c=String(chan||''), L=addrLine(n,c.charAt(0)==='L'?'f':'m',line);
  if(!L)return null;
  var truth=/truth$/.test(c);
- return {text:truth?L.tru:L.rel, truth:truth, src:L.src, ai:!!L.ai};}
+ return {text:truth?L.tru:L.rel, truth:truth, src:L.src, ai:!!L.ai,
+  aitip:L.aitip||null, gen:!!L.gen};}
 /* which band a position on the fifty falls in */
 function c3Band(n){for(var i=0;i<C3_BAND.length;i++)
  if(n>=C3_BAND[i].lo&&n<=C3_BAND[i].hi)return C3_BAND[i];
@@ -22617,11 +22872,12 @@ function meterRun(p,keys,at){
    opens the lowest unopened number first, and a key is address, channel and
    that number. So a line's place on the curve is its line number, ascending,
    and nothing is invented here: no rating per line exists and none is added.
-   What is NOT in the code is the curve as a shape. relLine says the printed
-   card's five lines round and round (cardLine reads i modulo the card's depth)
-   and says one sentence for every number at an address with no card, so the
-   words at line 7 are the words at line 2. The number orders the rerun and
-   does not yet change a sentence. The hertz per seat (FLOWSEAT) is a tone and
+   This paragraph said the printed card's five lines came round and round, so
+   the words at line 7 were the words at line 2. Since 1 December they are
+   not: past the printed lines relLine reads the generator in engine/data/
+   cards.js, which builds line n in band c3Band(n+1), so the words do climb
+   with the number. What this function reads is still the number alone and
+   no rating per line. The hertz per seat (FLOWSEAT) is a tone and
    the lever's bell (compute.js) is over an address's weight, and neither is
    an intensity per line, so neither is read here. The questions this leaves
    are in DECISIONS.md under round OG.
@@ -37030,6 +37286,9 @@ if(typeof module!=='undefined'&&module.exports){
                   CARDSET:CARDSET, CARD_OPEN:CARD_OPEN, CARD_SHUT:CARD_SHUT, CARD_STEP:CARD_STEP,
                   AXCARD:AXCARD, AXC_UN:AXC_UN, CARD_BY:CARD_BY, AXC_BY:AXC_BY,
                   cardLine:cardLine, cardDepth:cardDepth, axLine:axLine, addrLine:addrLine, relLine:relLine, c3Band:c3Band,
+                  C3_SIDE:C3_SIDE, C3_MOD:C3_MOD, C3_STATE:C3_STATE, C3_SEATBODY:C3_SEATBODY, C3_EASE:C3_EASE,
+                  C3_TRIG:C3_TRIG, C3_CARDTH:C3_CARDTH, C3_IDENT:C3_IDENT, C3_TFRAME:C3_TFRAME, C3_SHORT:C3_SHORT,
+                  C3_GEN_TIP:C3_GEN_TIP, c3Ent:c3Ent, c3Plan:c3Plan, c3Gen:c3Gen, c3CardOf:c3CardOf, c3AxOf:c3AxOf,
                   HARM_AX:HARM_AX, HARM_FILM:HARM_FILM, KB_RENAME:KB_RENAME, KB_KEY:KB_KEY, INFER_NOUN:INFER_NOUN,
                   SABAUTH:SABAUTH, ARCH18:ARCH18, CHILD:CHILD, CHILD_VAL:CHILD_VAL, CHARGES:CHARGES,
                   DOMAINS:DOMAINS, ARCH:ARCH, ARCH_CREDIT:ARCH_CREDIT, SI:SI, SINAMES:SINAMES, MASKS:MASKS, MASKS_READ:MASKS_READ,

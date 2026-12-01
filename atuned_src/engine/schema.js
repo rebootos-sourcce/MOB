@@ -2058,11 +2058,12 @@ function meterRun(p,keys,at){
    opens the lowest unopened number first, and a key is address, channel and
    that number. So a line's place on the curve is its line number, ascending,
    and nothing is invented here: no rating per line exists and none is added.
-   What is NOT in the code is the curve as a shape. relLine says the printed
-   card's five lines round and round (cardLine reads i modulo the card's depth)
-   and says one sentence for every number at an address with no card, so the
-   words at line 7 are the words at line 2. The number orders the rerun and
-   does not yet change a sentence. The hertz per seat (FLOWSEAT) is a tone and
+   This paragraph said the printed card's five lines came round and round, so
+   the words at line 7 were the words at line 2. Since 1 December they are
+   not: past the printed lines relLine reads the generator in engine/data/
+   cards.js, which builds line n in band c3Band(n+1), so the words do climb
+   with the number. What this function reads is still the number alone and
+   no rating per line. The hertz per seat (FLOWSEAT) is a tone and
    the lever's bell (compute.js) is over an address's weight, and neither is
    an intensity per line, so neither is read here. The questions this leaves
    are in DECISIONS.md under round OG.

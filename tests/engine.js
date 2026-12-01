@@ -2349,8 +2349,141 @@ g('20 \u00b7 the pattern catalog');
     sentence and the next key is the next statement */
  ok(relLine(onCard,'Rlimit',1).text===cardLine('Anger','m',1).rel,
   'line one of a pass is statement one of the card');
- ok(relLine(onCard,'Rlimit',cardDepth('Anger','m')).text===relLine(onCard,'Rlimit',0).text,
-  'a position past the card cycles rather than running off it');
+ /* 1 December: past the printed lines the generator speaks, so the side is
+    fifty long and it is the fifty that cycles, not the five */
+ ok(relLine(onCard,'Rlimit',E.C3_SIDE).text===relLine(onCard,'Rlimit',0).text,
+  'a position past the side cycles rather than running off it');
+ ok(relLine(onCard,'Rlimit',cardDepth('Anger','m')).text!==relLine(onCard,'Rlimit',0).text,
+  'and the position after the printed lines is a new line, not line 0 again');
+
+ /* THE GENERATOR, 1 December. The owner: "Source AI should be auto-generating
+    these based off of the rules that I've given it." Each check below is one
+    of his rules, held over every address and both sides, so a new address or
+    a new card is checked without a line added here. */
+ {
+  const {C3_SIDE,C3_STATE,C3_SHORT,C3_TRIG,C3_CARDTH,C3_THEME:TH,C3_GEN_TIP,c3Ent,c3Band:band}=E;
+  ok(C3_SIDE===50,'a side is the fifty of the curve, got '+C3_SIDE);
+  const words=t=>String(t).toLowerCase().match(/[a-z]+/g)||[];
+  const head=e=>c3Ent(e).w;
+  /* the pools: one word per entry, no word twice in a pole, and the two poles
+     share none, so a side drawing on its own pool cannot mix them */
+  const poolOf=p=>C3_STATE[p].flat().map(head);
+  ['m','f'].forEach(p=>ok(new Set(poolOf(p)).size===poolOf(p).length,p+' state pool repeats no word'));
+  const mset=new Set(poolOf('m')); const shared=poolOf('f').filter(w=>mset.has(w));
+  ok(shared.length===0,'the two poles share no state word'+(shared.length?': '+shared.join():''));
+  ok(C3_STATE.m.length===5&&C3_STATE.f.length===5,'a pool per band, five bands');
+  ok(Object.keys(C3_TRIG).every(t=>TH.indexOf(t)>=0)&&TH.every(t=>C3_TRIG[t]),
+   'a trigger set for every one of the ten themes and no other');
+  ok(Object.values(C3_CARDTH).every(a=>a.length>=2&&a.length<=4&&a.every(t=>TH.indexOf(t)>=0)),
+   'every card carries two to four of the ten themes, the spec\'s rule');
+  ok(CARDSET.every(c=>C3_CARDTH['card:'+c.nm])&&AXCARD.every(c=>C3_CARDTH['ax:'+(c.ax||c.un)]),
+   'and every card has its themes');
+
+  const sides=[];   /* every side of every real address */
+  ADDR.forEach(n=>['m','f'].forEach(p=>sides.push([n,p])));
+  let verb=0, gen=0, fell=0, bad=[], unmarked=[], marked=[], dup=[], cross=[], syntax=[],
+   truthLong=[], noBody=[], advice=[], bandOff=[], tdup=[];
+  const tipOK=[];
+  sides.forEach(([n,p])=>{
+   const d=cardDepth(n.cf,p)||1, axc=!CARD_BY[n.cf];
+   const own=new Set(poolOf(p)), other=new Set(poolOf(p==='m'?'f':'m'));
+   const ownShort=new Set(C3_SHORT[p].map(head));
+   const seenRel={}, seenTru={};
+   for(let i=0;i<C3_SIDE;i++){
+    const L=addrLine(n,p,i);
+    if(!L){bad.push(n.k+' '+p+' '+i);continue;}
+    if(i<d){verb++; if(L.ai&&!(axc&&AXC_BY[n.cf]&&AXC_BY[n.cf].ai))marked.push(n.k+' '+i); continue;}
+    if(!L.gen){fell++; continue;}
+    gen++;
+    if(!L.ai)unmarked.push(n.k+' '+p+' '+i);
+    if(L.aitip===C3_GEN_TIP)tipOK.push(1);
+    /* the exact syntax: the stem, one sentence, a period, nothing a template left */
+    const tail=L.rel.slice(C3_STEM.length);
+    if(L.rel.indexOf(C3_STEM)!==0||/\.\s/.test(tail)||!/\.$/.test(tail)||/undefined|null|NaN|#/.test(L.rel+L.tru))
+     syntax.push(n.k+' '+p+' '+i+': '+tail);
+    if(L.tru.indexOf(C3_TRUTH)!==0)syntax.push(n.k+' '+p+' '+i+' truth: '+L.tru);
+    /* one emotional word a line, never twice on a side, never the other pole's */
+    const w=words(tail), mine=w.filter(x=>own.has(x));
+    if(mine.length!==1)dup.push(n.k+' '+p+' '+i+' carries '+mine.length+' state words: '+tail);
+    mine.forEach(x=>{if(seenRel[x])dup.push(n.k+' '+p+' '+x+' at '+seenRel[x]+' and '+i); seenRel[x]=i;});
+    if(w.some(x=>other.has(x)))cross.push(n.k+' '+p+' '+i+': '+tail);
+    /* the band climbs: the state word sits in the band of its position */
+    const b=E.C3_BAND.indexOf(band(i+1));
+    if(mine.length&&C3_STATE[p][b].map(head).indexOf(mine[0])<0)bandOff.push(n.k+' '+p+' '+i+' '+mine[0]);
+    /* a body in every release line */
+    if(!/ in my [a-z ]+ when /.test(tail))noBody.push(n.k+' '+p+' '+i+': '+tail);
+    /* never advice: every line is said in the first person about the person,
+       so a second person or a should is a line telling them what to do */
+    if(/\b(you|your|should|try to|need to|remember to)\b/i.test(L.rel+' '+L.tru))advice.push(n.k+' '+i);
+    /* the truth: its first sentence fits a pass (relRefTail takes eight words),
+       and its emotional word is new on the side */
+    const tfirst=L.tru.slice(C3_TRUTH.length).split(/\.\s/)[0].replace(/\.$/,'');
+    if(tfirst.split(/\s+/).length>8)truthLong.push(tfirst);
+    const tw=i>=40?c3Ent(C3_SHORT[p].find(e=>c3Ent(e).s===tfirst)||{s:'',w:'?'}).w:mine[0];
+    if(seenTru[tw]!==undefined)tdup.push(n.k+' '+p+' '+tw); seenTru[tw]=i;
+    if(i>=40&&!ownShort.has(tw))tdup.push(n.k+' '+p+' '+i+' short truth not from the pool: '+tfirst);
+   }});
+  ok(bad.length===0,'every position on every side returns a line'+(bad.length?': '+bad.slice(0,3).join(' | '):''));
+  ok(fell===0,'no generated position falls back to cycling a printed line, '+fell+' did');
+  ok(gen===sides.reduce((s,[n,p])=>s+C3_SIDE-(cardDepth(n.cf,p)||1),0),
+   'every position past the printed lines is generated, '+gen+' lines, against '+verb+' printed');
+  ok(unmarked.length===0,'every generated line is marked as Source AI\'s'+(unmarked.length?': '+unmarked[0]:''));
+  ok(tipOK.length===gen,'and carries the generator\'s own tip, '+tipOK.length+' of '+gen);
+  ok(marked.length===0,'no printed line of his is marked'+(marked.length?': '+marked[0]:''));
+  ok(syntax.length===0,'every generated line keeps the stem and one sentence'+(syntax.length?': '+syntax[0]:''));
+  ok(dup.length===0,'one state word a line and none repeated on a side'+(dup.length?': '+dup.slice(0,2).join(' | '):''));
+  ok(cross.length===0,'no side borrows the other pole\'s words'+(cross.length?': '+cross[0]:''));
+  ok(bandOff.length===0,'each state word sits in its position\'s band'+(bandOff.length?': '+bandOff[0]:''));
+  ok(noBody.length===0,'every generated release names a place in the body'+(noBody.length?': '+noBody[0]:''));
+  ok(advice.length===0,'no generated line turns into advice'+(advice.length?': '+advice[0]:''));
+  ok(truthLong.length===0,'every generated truth\'s first sentence fits a pass'+(truthLong.length?': '+truthLong[0]:''));
+  ok(tdup.length===0,'no truth word repeats on a side, and the last ten are the short pool'+(tdup.length?': '+tdup.slice(0,2).join(' | '):''));
+
+  /* a word his printed side already says is never said again by Source AI */
+  const anx=ADDR.find(n=>n.cf==='Anticipation');
+  const said=new Set(words(CARD_BY.Anticipation.m.rel.join(' ')+' '+CARD_BY.Anticipation.m.tru.join(' ')));
+  let again=[];
+  for(let i=5;i<C3_SIDE;i++){const L=addrLine(anx,'m',i);
+   const w=words(L.rel.slice(C3_STEM.length)).filter(x=>poolOf('m').indexOf(x)>=0);
+   w.forEach(x=>{if(said.has(x))again.push(x);});}
+  ok(said.has('overwhelmed')&&again.length===0,
+   'the Anxiety card says overwhelmed and doomed, and the generator does not say them again'+(again.length?': '+again.join():''));
+
+  /* his lines are untouched and in place: the printed five, and the axes card's one */
+  ok(CARDSET.every(c=>['m','f'].every(p=>{const n=ADDR.find(x=>x.cf===c.ax);
+   return c[p].rel.every((r,i)=>{const L=addrLine(n,p,i);
+    return L.rel===C3_STEM+r+'.'&&L.tru===C3_TRUTH+c[p].tru[i]+'.'&&!L.gen&&L.src==='Release protocol card, '+c.ax;});})),
+   'every printed line is at its own position, word for word, on both sides');
+  ok(Object.keys(AXC_BY).filter(ax=>!CARD_BY[ax]).every(ax=>{const n=ADDR.find(x=>x.cf===ax);
+   return !n||['m','f'].every(p=>{const L=addrLine(n,p,0);return L.rel===C3_STEM+AXC_BY[ax].rel&&L.tru===AXC_BY[ax].inst&&!L.gen;});}),
+   'every axes card\'s statement and install stay at position 0 on both sides');
+
+  /* the same key is the same sentence: built twice, and from a copy of the
+     address, nothing differs */
+  const n0=ADDR[17], again2=ADDR.map(n=>Object.assign({},n));
+  let moved=0;
+  for(let i=0;i<C3_SIDE;i++)['Rlimit','Llimit','Rtruth','Ltruth'].forEach(ch=>{
+   const a=relLine(n0,ch,i).text, b=relLine(again2[17],ch,i).text, c=relLine(n0,ch,i+C3_SIDE*3).text;
+   if(a!==b||a!==c)moved++;});
+  ok(moved===0,'the same key is the same sentence, rebuilt, copied or a cycle on, '+moved+' moved');
+  /* an address with no index and a seat the table does not name (a record
+     from before either) is seeded by its name and placed on the pole's own
+     body list, and is still the same sentence twice */
+  const loose={k:'Pride',b:'Nowhere',cf:'Anger'}, l1=addrLine(loose,'m',20), l2=addrLine(Object.assign({},loose),'m',20);
+  ok(l1&&l1.gen&&l1.rel===l2.rel&&/ in my (jaw|shoulders) /.test(l1.rel),
+   'an address with no index or known seat is seeded by its name, on the pole\'s body: '+(l1&&l1.rel.slice(C3_STEM.length)));
+  /* a pool that runs dry answers with the printed line, never a repeat */
+  const plan=E.c3Plan({key:'card:Dry',v:5,txt:C3_STATE.m[2].map(e=>c3Ent(e).w).join(' ')},'m');
+  ok(plan.slice(20,30).every(x=>x===null)&&E.c3Gen(onCard,{key:'card:Dry',v:5,txt:''},'m',25)===null,
+   'a band whose every word the side already says generates nothing there');
+  /* and the release and truth of a position are paired on one state word */
+  const pr=addrLine(onCard,'m',23), sw=words(pr.rel.slice(C3_STEM.length)).find(x=>poolOf('m').indexOf(x)>=0);
+  ok(sw&&pr.tru.indexOf(sw)>0,'a generated truth answers its own release, on '+sw+': '+pr.tru);
+  /* the strict syntax is still what an address with no card says */
+  ok(!addrLine(bare,'m',7).gen&&!addrLine(bare,'m',7).ai,'an address with no card is never generated for');
+  const all2=JSON.stringify([C3_STATE,C3_SHORT,C3_TRIG,E.C3_IDENT,E.C3_TFRAME,E.C3_MOD,E.C3_EASE,C3_GEN_TIP]);
+  ok(!/[—–]/.test(all2)&&all2.indexOf('108')<0,'the generator\'s tables carry no dash and never say 108');
+ }
  ok(relLine(null,'Rlimit',0)===null,'no address, no line, never an invented one');
 
  /* the house voice applies to ported text too */

@@ -1,5 +1,6 @@
 {
   "about": [
+    "Raised 1 December: release-screen 169 to 237 and engine 8553 to 8585, with the release generator (THE GENERATOR, engine/data/cards.js): his words, \"Source AI should be auto-generating these based off of the rules that I've given it.\" release-screen gains 34 checks a width: at Pride (the printed Anger card) and at Fear (an axes card), four blocks at a dose of a hundred, each showing fifty different lines, coming round from pass 51, his printed lines unmarked and every generated line wearing srcMark, the src-ai treatment and the generator's own tip. engine gains 32 in section 20: every one of the 108 somatic addresses on both sides, fifty positions, the printed lines in place word for word, no state word twice on a side or across the poles, each in its own band, a body in every release, no advice, truths that fit a pass, the same key the same sentence, and the dry pool and seedless address paths. Read off green local runs: release-screen 237 passed, 0 failed (205 passed, 32 failed against the build without the generator); engine 8585 passed, 0 failed, 0 expected red on origin/main bb57292a plus this change (8553 on bb57292a alone). Each engine check was shown failing first on a mutated engine.js: the mark removed, one word at every position, the poles swapped, the generator off, a random seed, the generator over the printed positions.",
     "Raised 1 December: release-screen 153 to 169, with the P0 on his screenshot of the Release list repeating one line five times at Pride, and the same screenshot's strikes. Eight new checks a width: five P0 checks (the run at Pride, and each of its four blocks showing five different lines read off the page), the scrub, Back, Now, Forward and the hint held absent, the list going back to the live line on its own with the hand off it, and no Bank, lines picked or swipe instruction on the screen. Read off this change's green run, 169 passed, 0 failed; against 281fe849's own source.html the same file reads 147 passed, 22 failed, every new check and every turned check among the 22. No check was let off.",
     "Lowered 30 November, pct 2486 to 594, with the Insight display, which cut the stack of bars from the rail on his words (\"anything that is beneath a summary panel... we're going to cut that out\", ui/insightui.js, THE DISPLAY). tests/pct.js reads the fill of every bar on every surface, and the stack's bars were on every surface the rail is on. Proved, not assumed: main's own build at c3baa41e reads 833 readings with a fill at 1600 and 829 at 390, 2486 passed, 0 failed; the same build with only the bars inside #stack left out of the read reads 118 and 114, 594 passed, 0 failed, which is exactly what this change reads (118 and 114, 594 passed, 0 failed). So every check that left is a bar that left, and no other reading moved. No check was let off.",
     "Raised 1 December, engine 8400 to 8553, with PR #254 (practice intelligence) reconciled onto main at 1c8a7256 after #251 and #252 landed: its source and tests re-applied onto main, its branch-scoped regeneration workflow and bot-built products discarded, products rebuilt locally. Read off this run: 8553 passed, 0 failed, 0 expected red; tests/practice.js 942 passed, 0 failed. The PR's Summary goal evidence reader (ui/loopread.js lpGoalHtml) and its twelve tests/loopui.js checks were left out: it printed counting and qualifying prose on a surface, which the 27 November unpack every symbol ruling bars, so loopui stays at 50. Other floors unchanged.",
@@ -153,7 +154,7 @@
     "anatomy": 1
   },
   "floors": {
-    "engine": 8553,
+    "engine": 8585,
     "funnel-package": 44,
     "boot": 29,
     "collide": 965,
@@ -171,7 +172,7 @@
     "srcchat": 143,
     "source-alpha-flow": 63,
     "practitioner": 65,
-    "release-screen": 169,
+    "release-screen": 237,
     "release-percent": 8,
     "unpack": 874,
     "layer-observatory": 45,

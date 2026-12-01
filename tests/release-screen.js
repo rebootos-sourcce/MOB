@@ -440,6 +440,45 @@ require('./net.js').guardBrowser(browser);
   blocks.forEach(b=>{const rows=p0.by[b], u=new Set(rows).size;
    ok(rows.length===5&&u===5,'block '+b+' at Pride shows five different lines, not one repeated: '+u+' distinct of '+rows.length+': '+JSON.stringify(rows.slice(0,2)));});
   }catch(e){ok(false,'P0 distinct lines could not run: '+e.message.split('\n')[0]);}
+  /* ============================================================
+     THE GENERATOR, 1 December. His words, after the P0 fix still came round
+     to the first line at a dose of a hundred: "Source AI should be
+     auto-generating these based off of the rules that I've given it."
+     Read off the page at a dose of a hundred, at Pride (the printed Anger
+     card, five lines a side) and at Fear (an axes card, one statement): every
+     block shows fifty different lines and then comes round, his lines carry
+     no mark, and every line past them wears srcMark and the src-ai
+     treatment with the generator's own tip. Known bad: against fc7b4985's
+     source.html, the P0 fix alone, the Pride block shows five and Fear one.
+     ============================================================ */
+  try{
+  const gn=await ev(page,()=>{var out={};
+   [[33,'Pride'],[1,'Fear']].forEach(function(a){
+    relPick([a[0]]); RUN.dose=100; RUN.plan=[a[0]+':Llimit:0',a[0]+':Rlimit:0',a[0]+':Ltruth:0',a[0]+':Rtruth:0'];
+    relTicker(false); RUN.phase='run'; RUN.idx=0; RUN.pass=0; RUN.paused=true; RUN.look=false; RUN.heavy={}; relRender();
+    var by={};
+    [].slice.call(document.querySelectorAll('#relcarl .rel-cr-i[data-relh]')).forEach(function(r){
+     var k=r.getAttribute('data-relh'); if(k==='end')return; var ip=k.split(':'); if(+ip[0]>3)return;
+     var t=r.querySelector('.rel-cr-t'), mk=t&&t.querySelector('.src-mk');
+     (by[ip[0]]=by[ip[0]]||[]).push({p:+ip[1],tail:(r.querySelector('.rel-tail')||t).textContent,
+      ai:!!(t&&t.classList.contains('src-ai')),tip:mk?mk.getAttribute('data-tip'):null,
+      col:t?getComputedStyle(t).fontStyle:null});});
+    out[a[1]]={nm:(relAt(0)||{n:{}}).n.k,by:by,depth:cardDepth((relAt(0)||{n:{}}).n.cf,'f')};});
+   /* read so a build without the generator still draws, and fails by name */
+   out.tip=typeof C3_GEN_TIP==='string'?C3_GEN_TIP:null; return out;});
+  [['Pride',5],['Fear',1]].forEach(([nm,d])=>{
+   const g=gn[nm]||{}, bs=Object.keys(g.by||{});
+   ok(g.nm===nm&&bs.length===4,'the generator run at '+nm+' draws four blocks: '+JSON.stringify([g.nm,bs.length]));
+   bs.forEach(b=>{const rows=g.by[b], first=rows.slice(0,50).map(r=>r.tail), u=new Set(first).size;
+    ok(rows.length===100&&u===50,nm+' block '+b+' shows fifty different lines at a dose of a hundred: '+u+' distinct of the first 50');
+    /* row 0 is the head, said whole, and row 50 is a pass on the same line,
+       said short, so the cycle is read from row 1 */
+    ok(rows.slice(51).every((r,i)=>r.tail===rows[i+1].tail),nm+' block '+b+' then comes round, pass 51 on is pass 1 on again, the same key the same sentence');
+    const his=rows.filter(r=>r.p%50<d), src=rows.filter(r=>r.p%50>=d);
+    ok(his.every(r=>!r.ai&&!r.tip),nm+' block '+b+': his '+d+' printed line'+(d>1?'s carry':' carries')+' no mark');
+    ok(src.length&&src.every(r=>r.ai&&r.tip===gn.tip),nm+' block '+b+': every generated line wears the mark and the src-ai treatment, with the generator\'s tip, '
+     +src.filter(r=>r.ai&&r.tip===gn.tip).length+' of '+src.length);});});
+  }catch(e){ok(false,'the generator on screen could not run: '+e.message.split('\n')[0]);}
   /* P0: a refused release save must not manufacture server evidence,
      ritual completion, or a misleading early-stop notice. */
   const saveFault=await ev(page,()=>{

@@ -539,7 +539,10 @@ function relHead(at){
  var truth=at.ch[2]==='truth';
  if(!L)return {text:truth?REL_KNOW+String(relOpp(at.n)||at.n.k).toLowerCase()+'.':C3_STEM+String(at.n.k).toLowerCase()+'.',truth:truth};
  /* the reframe half in his register, see THE REFRAME, IN HIS WORDS */
- return {text:truth?relKnow(L.text):L.text,truth:truth,src:L.src,ai:!!L.ai};}
+ /* aitip, 1 December: a generated line (engine/data/cards.js, THE GENERATOR)
+    says on its mark that the card's rules wrote it, not that the axis is
+    unset, which is what the Surprise card's own tip says */
+ return {text:truth?relKnow(L.text):L.text,truth:truth,src:L.src,ai:!!L.ai,aitip:L.aitip||null};}
 /* ============================================================
    THE PROMPT AND THE SCRIPT ARE TWO THINGS ON THE SCREEN, round QH.
    His words: "I'm letting go of believing, perceiving, thinking,
@@ -642,9 +645,9 @@ function relPassAt(at,pass){
 function relStepAt(at,pass){
  if(!at||!at.n)return null;
  if(pass>0){var h=relHead(relPassAt(at,pass));
-  return {kind:'pass',text:relShort(at,pass,h.text),truth:h.truth,at:at,ai:!!h.ai};}
+  return {kind:'pass',text:relShort(at,pass,h.text),truth:h.truth,at:at,ai:!!h.ai,aitip:h.aitip};}
  var h0=relHead(at);
- return {kind:'head',text:h0.text,truth:h0.truth,at:at,src:h0.src,ai:!!h0.ai};}
+ return {kind:'head',text:h0.text,truth:h0.truth,at:at,src:h0.src,ai:!!h0.ai,aitip:h0.aitip};}
 function relCur(){
  if(RUN.phase==='welcome'){var w=relWelcome();
   return {kind:'welcome',text:w[Math.min(RUN.line,w.length-1)]};}
@@ -2665,7 +2668,7 @@ function relCar(sp){
   rows+='<div class="rel-cr-blk"><div class="rel-cr-h rel-cr-hx">'+esc(nm)+'</div>';
   for(p=0;p<RUN.dose;p++){
    var st=relStepAt(at,p);
-   rows+=relRow(i+':'+p,p+1,st.text,col,st.ai);}
+   rows+=relRow(i+':'+p,p+1,st.text,col,st.ai,st.aitip);}
   rows+='</div>';}
  /* THE FOOT. The next address's first line is a row like any other and can
     be marked; the closing is shown and is not the list, so it is not. The
@@ -2673,7 +2676,7 @@ function relCar(sp){
     address change before it reads the heading. */
  var nx=sp.a1<(RUN.plan||[]).length?relStepAt(relAt(sp.a1),0):null;
  rows+=nx
-  ?'<div class="rel-cr-blk"><div class="rel-cr-h">Next address, '+esc(nx.at.n.k)+'</div>'+relRow(sp.a1+':0',1,nx.text,seatCol(nx.at.n.b),nx.ai)+'</div>'
+  ?'<div class="rel-cr-blk"><div class="rel-cr-h">Next address, '+esc(nx.at.n.k)+'</div>'+relRow(sp.a1+':0',1,nx.text,seatCol(nx.at.n.b),nx.ai,nx.aitip)+'</div>'
   :'<div class="rel-cr-blk"><div class="rel-cr-h">After the list</div>'
    +'<div class="rel-cr-i rel-cr-end" data-relh="end"><span class="rel-cr-n"></span>'
    +'<span class="rel-cr-t">'+esc(COOLING[0])+'</span><span></span></div></div>';
@@ -2703,17 +2706,18 @@ function relCar(sp){
    the room's light and the results already use, so a theme moves it with
    them. */
 /* ai: the line is off a card Source AI composed (the Surprise card, engine/
-   data/cards.js), so it wears the one mark and the src-ai treatment, the 15
-   November ruling. The treatment keeps the seat's colour (head.html). The
+   data/cards.js), or one the generator built past the printed lines, so it
+   wears the one mark and the src-ai treatment, the 15 November ruling. tip
+   is what that mark says, the generator's own where it wrote the line. The treatment keeps the seat's colour (head.html). The
    row is a button, so the mark inside it takes no focus of its own: hover
    reads its tip, and its label opens the row's name for a screen reader. */
-function relRow(k,num,text,col,ai){
+function relRow(k,num,text,col,ai,tip){
  var v=RUN.heavy[k], pile=v?relPileOf(v):'';
  ai=!!ai&&typeof srcMark==='function';
  return '<button type="button" class="rel-cr-i" data-relh="'+k+'" aria-pressed="'+!!v+'"'+(pile?' data-pile="'+pile+'"':'')
   +(col?' style="--c:'+esc(col)+'"':'')
   +(v==='kept'?' data-kept="1"':'')+(RUN.books&&RUN.books[k]?' data-book="1"':'')+'>'
-  +'<span class="rel-cr-n">'+num+'</span><span class="rel-cr-t'+(ai?' src-ai':'')+'">'+(ai?srcMark(AXC_AI_TIP).replace(' tabindex="0"',''):'')+relLineHtml(text)+'</span>'
+  +'<span class="rel-cr-n">'+num+'</span><span class="rel-cr-t'+(ai?' src-ai':'')+'">'+(ai?srcMark(tip||AXC_AI_TIP).replace(' tabindex="0"',''):'')+relLineHtml(text)+'</span>'
   +'<span class="rel-cr-m" aria-hidden="true"><i class="rel-cr-f"></i><span class="rel-cr-hv">'+(v?relPileWord(v):'Heavy')+'</span></span></button>';}
 /* THE SCRUB IS GONE, 1 December (see relCar). It was round QM's rail of an
    address's four blocks under the list, and a range input over it. He struck
