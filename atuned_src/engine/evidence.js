@@ -679,7 +679,7 @@ function srcIntent(turn){
    return {intent:'listen_resume',cue:s.trim()};
   if(/^(?:i (?:don't|do not) (?:need|want) advice(?: right now)?|no advice(?: please)?|please don't give me advice)$/i.test(direct))
    return {intent:'decline_advice',cue:s.trim()};
-  if(/^(?:i(?:'d| would) rather not answer (?:that|this)(?: question)?|i (?:don't|do not) want to answer (?:that|this)(?: question)?|can we skip (?:that|this) question|please skip (?:that|this) question)$/i.test(direct))
+  if(/^(?:i(?:'d| would) rather not answer (?:that|this)(?: question)?|i (?:don't|do not) want to answer (?:that|this)(?: question)?|can we skip (?:that|this) question|please skip (?:that|this) question|let's leave (?:that|this) question there)$/i.test(direct))
    return {intent:'decline_question',cue:s.trim()};
  }
  if(quoted&&/^(?:please )?(?:can you )?just listen for now$/.test(s.trim()))return null;

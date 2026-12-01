@@ -357,6 +357,9 @@ g('SOURCE peer: scoped controls and reporting tags');
  const acts=[["Who are you, she asked.",null],["Can you hear me? she asked.",null],["Can you hear me, she asked.",null],["Can you hear? she asked.",null],["Are you there? he asked.",null],["Can you hear me? She left.","check"],["Who are you, she asked. Who are you?","ask"],["Can you hear me, please?","check"]];
  for(const [input,want] of acts){const act=E.srcAct(input);ok((act?act.act:null)===want,'attribution: '+JSON.stringify({input,want,got:act}));}}
 
+g('SOURCE peer: setting aside one question is not Move on');
+{const cases=[["Let's leave that question there.","decline_question"],["Let's leave this question there.","decline_question"],["She said, let's leave that question there.",null],["I don't want to leave that question there.",null],["\"Let's leave that question there.\"",null],["No more questions.","move_on"]];for(const [input,want] of cases){const it=E.srcIntent(input);ok((it?it.intent:null)===want,'question scope: '+JSON.stringify({input,want,got:it}));}}
+
 g('SK3 · the package\'s thirty vectors, run against this engine: what holds, and what is known not to');
 {const fs=require('fs'), crypto=require('crypto'), f=path.resolve('tests/fixtures/source_semantic_contract_vectors.json');
  const raw=fs.readFileSync(f);

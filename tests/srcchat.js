@@ -745,6 +745,18 @@ require('./net.js').guardBrowser(browser);
     await p.cx.close();
   }
 
+
+  console.log('\n=== explicit present and past intention/action contrasts ===');
+  {
+    const p=await open(browser,1600,1000);
+    const checks=await p.evaluate(cases=>cases.map(([text,prior,want])=>{
+      const got=srcPeerContrast(text,prior);
+      return {text,prior,want,got,ok:got===want&&(!got||srcVetSay(got,{text:prior?prior+'\n'+text:text,ledger:evLedger(text,[],{})},null).ok)};
+    }),[["I want to speak up, but I keep quiet.","","You want to speak up, but you keep quiet."],["I plan to wait, but I leave.","","You plan to wait, but you leave."],["But I agree.","I want to say no.","You want to say no, but you agree."],["I hoped to explain, but I gave up.","","You hoped to explain, but you gave up."],["I meant to tell her the truth, but I lied.","","You meant to tell her the truth, but you lied."],["I wanted to leave, but I agreed.","","You wanted to leave, but you agreed."],["I want to sleep, but she stays awake.","",""],["I want to speak, but I might stay quiet.","",""],["I don't want to leave, but I stay.","",""],["But I agree.","She wants to say no.",""],["I want to tell him the truth, but I lie?","",""],["I was going to explain, but I gave up, she said.","",""],["I wanted to be heard, but nobody listened.","",""],["I want to leave, but I stay.","","You want to leave, but you stay."],["I wanted to sleep, but I stayed awake.","","You wanted to sleep, but you stayed awake."],["I meant to set a boundary, but I agreed.","","You meant to set a boundary, but you agreed."],["I wanted to tell him the truth, but I lied.","","You wanted to tell him the truth, but you lied."],["I tried to explain, but I gave up.","","You tried to explain, but you gave up."],["But I stayed awake.","I wanted to sleep.","You wanted to sleep, but you stayed awake."],["But I gave up.","I tried to explain.","You tried to explain, but you gave up."]]);
+    ok(checks.every(x=>x.ok),'present and past explicit contrasts preserve perspective and evidence: '+JSON.stringify(checks.filter(x=>!x.ok)));
+    await p.cx.close();
+  }
+
   console.log('\n=== role, limits and conversational choices are answered directly ===');
   {
     const p=await open(browser,1600,1000);

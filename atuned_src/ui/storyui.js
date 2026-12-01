@@ -3727,8 +3727,8 @@ var SRC_QUIET_ACT={
 function srcPeerContrast(text,prior){
  var now=String(text||'').trim().replace(/[.!]$/,'').toLowerCase();
  var before=String(prior||'').trim().replace(/[.!]$/,'').toLowerCase();
- var intend='((?:(?:really )?(?:wanted|meant|planned|tried|hoped)|was (?:going|hoping)) to (?:stay|leave|speak(?: up)?|stop|wait|say no|say yes|ask for help|stay quiet))';
- var acted='(left|stayed|spoke|stopped|waited|said yes|said no|asked for help|stayed quiet|walked away|walked out|kept quiet|ended up leaving)';
+ var intend='((?:(?:really )?(?:wanted|meant|planned|tried|hoped)|was (?:going|hoping)) to (?:stay|leave|speak(?: up)?|stop|wait|say no|say yes|ask for help|stay quiet|sleep|explain|set a boundary|tell (?:him|her|them) the truth))';
+ var acted='(left|stayed|spoke|stopped|waited|said yes|said no|asked for help|stayed quiet|walked away|walked out|kept quiet|ended up leaving|stayed awake|agreed|lied|gave up)';
  var peerIntention=function(s){return s.replace(/^was (going|hoping) to /,'were $1 to ');};
  var m=new RegExp('^i '+intend+'(?:,? but (?:i )?|\\. instead,? i )'+acted+'$').exec(now);
  if(m)return 'You '+peerIntention(m[1])+', but you '+m[2]+'.';
@@ -3737,6 +3737,15 @@ function srcPeerContrast(text,prior){
  m=new RegExp('^(?:but i |instead,? i )'+acted+'$').exec(now);
  var p=new RegExp('^i '+intend+'$').exec(before);
  if(m&&p)return 'You '+peerIntention(p[1])+', but you '+m[1]+'.';
+ /* Present intentions and actions remain in the present, not a past event.
+    These are explicit first-person contrasts, never implied reasons. */
+ var present='((?:want|hope|plan|mean|try) to (?:stay|leave|speak(?: up)?|stop|wait|say no|say yes|ask for help|stay quiet|sleep|explain|set a boundary|tell (?:him|her|them) the truth))';
+ var presentAct='(stay|leave|speak(?: up)?|stop|wait|say yes|say no|stay quiet|stay awake|agree|lie|give up|walk away|keep quiet)';
+ m=new RegExp('^i '+present+',? (?:but|yet) (?:i )?'+presentAct+'$').exec(now);
+ if(m)return 'You '+m[1]+', but you '+m[2]+'.';
+ m=new RegExp('^but i '+presentAct+'$').exec(now);
+ p=new RegExp('^i '+present+'$').exec(before);
+ if(m&&p)return 'You '+p[1]+', but you '+m[1]+'.';
  /* A stated obligation is a belief or feeling, not an established fact.
     Keep that distinction in the response. Only the person connects the
     two clauses, either in one turn or across an adjacent explicit "but". */
