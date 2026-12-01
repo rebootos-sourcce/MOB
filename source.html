@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v3596 635c3057 2026-12-01 02:01"><head><meta charset="utf-8">
+<html lang="en" data-build="v3586 9d2f0e7c 2026-12-01 02:06"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -71230,12 +71230,28 @@ function stRender(){
       are unchanged, STV.dash still decides what it does; only the word a
       person reads flips with the state it is already in, the same way
       this button's own .on class already does. */
-   /* THE DASHBOARD DOOR IS NOT DRAWN, 27 November. Discover split into the
-      Journal and the Imprints page, and the Release column and the widget
-      row this door showed are gone from the Journal, so Simple and Full have
-      no difference left to toggle between. STV.dash starts true (STV, below)
-      and nothing sets it now; the Simple view's code is left in place, only
-      unreachable. The door as it stood is in git at bead7294. */
+   /* THE DASHBOARD DOOR WAS NOT DRAWN FROM 27 November TO 30 November.
+      Discover split into the Journal and the Imprints page, and the Release
+      column and the widget row this door showed went to the Imprints page,
+      so the door was cut on the reading that Simple and Full had no
+      difference left to toggle between. They did: Simple is Source AI
+      alone, centred, and Full is Source AI beside the imprints card with the
+      left rail. OVERRIDDEN 30 November, his words: "After the intro
+      animation, it should land on the mini dashboard. If I press the
+      dashboard button, it takes me to my normal journal and imprints. So
+      bring that mini dashboard button back." The door is restored as it
+      stood at bead7294, ring icon, word in aria-label and title only; the
+      title no longer names Release, which is on the Imprints page now. */
+   +(show?'':'<button class="st-dash'+(STV.dash?' on':'')+'" id="stdash" type="button" aria-label="'
+    +(STV.dash?'Minimize':'Dashboard')+'" title="'
+    +(STV.dash?'Minimize, back to the conversation alone':'Show your imprints beside the conversation')+'">'
+   +'<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">'
+   +'<rect x="3.5" y="3.5" width="7" height="7" rx="1.4"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.4"/>'
+   +'<rect x="3.5" y="13.5" width="7" height="7" rx="1.4"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.4"/></svg>'
+   /* ICON ONLY, 9 November, his words: "I don't want the word dashboard,
+      I just want the icon." Same pattern as Talk beside it: the word moves
+      to aria-label and title, nothing a screen reader hears changes. */
+   +'</button>')
    +'</div>'
   /* SOURCE AI AND THE JOURNAL'S MENU CHANGED PLACES, round LO, his words: "I
      want you to swap the main journal menu with the source AI question." The
@@ -72062,14 +72078,18 @@ function stHeroPlace(){
    page, it starts off in simple mode." Imprints and Release are real panels,
    not removed, only shut until Dashboard is pressed; see #stdash's onclick
    at the foot of stRender.
-   STARTS ON, 27 November, and nothing turns it off: the split of Discover
-   took the Release column and the widget row off this page, so the door
-   that toggled them is not drawn (see stRender) and the Journal is always
-   what Full was. The Simple view's code stays, unreachable.
+   STARTED ON FROM 27 November TO 30 November, with the door not drawn, on
+   the reading that the split of Discover left nothing to toggle. OFF AGAIN,
+   30 November, his words: "After the intro animation, it should land on the
+   mini dashboard." The mini dashboard is this Simple view, so the app lands
+   in it and the restored door (stRender) opens Full, the journal and the
+   imprints. TABHOME did not move: the mini dashboard is the Journal tab's
+   own view, not another tab. A funnel record link still lands in Full
+   (loginDashOverride, ui/login.js), its own 11 to 12 November ruling.
    THE SORT OPENS ON WEIGHT, 6 November, his words on this exact screen:
    "for imprints, for a sort, just do it by weight." Was Seat. */
 var STV={sort:'weight',focus:'write',list:'entry',bank:false,lastFound:[],lastT:null,hot:null,view:'lanes',ana:false,chat:true,law:false,
- unsaved:null,draftT:null,draftFail:false,crisis:false,dash:true,novoice:false,typed:false,lastOpen:false};
+ unsaved:null,draftT:null,draftFail:false,crisis:false,dash:false,novoice:false,typed:false,lastOpen:false};
 /* THE IMPRINTS DETECTOR, PORTED TO THE LEFT RAIL, 9 November. His words:
    "the imprints detector, which takes up the top half of that column,
    now moves to the lower left... near the lower left bottom of the left
@@ -85605,7 +85625,7 @@ var RUN={open:false,id:null,first:false,queue:[],plan:[],sec:0,idx:0,phase:'idle
          tally:null,hits:null,settleAt:0,settled:false,
          heavy:{},look:false,rerun:false,pick:[],studioLost:false,
          ask:false,said:null,skip:false,storyT:null,grp:'story',gfocus:0,books:{},
-         mini:false,doseHeld:null,quickLimit:null};
+         mini:false,doseHeld:null};
 /* THE RUN IS A PLAN OF THOUGHT LINES, ruled. One pattern is one thought line
    and the line targets the address by way of the channel, so a run is a list
    of address, channel and line, capped at RUN_MAX. It is built when the run is
@@ -85619,9 +85639,6 @@ function relPlan(){
     passed down, because meterPlan reads a cap of nought as "no cap given" and
     falls back to twenty five, which is the ceiling it was asked to remove. */
  var cap=relBudget();
- /* A Quick Release selection is a ceiling, never a target or an override
-    of the native run ceiling. Invalid explicit requests plan nothing. */
- if(RUN.quickLimit!=null)cap=Math.min(cap,RUN.quickLimit);
  /* WHOLE ADDRESSES, HEAVIEST FIRST, 17 October (meterPlanWhole, engine/
     schema.js). meterPlan cut the run key by key, so three left planned three
     of the four channels at one address and dropped its right reframe. The
@@ -85823,8 +85840,6 @@ function relPick(nodeIds,from){
  RUN.tally=null;RUN.hits=null;RUN.settleAt=0;RUN.settled=false;
  RUN.heavy={};RUN.look=false;RUN.books={};
  RUN.pick=RUN.queue.slice(); RUN.rerun=false; RUN.reach=null; RUN.planN=0;
- RUN.quickLimit=from&&Object.prototype.hasOwnProperty.call(from,'quickLimit')
-  ?([25,50,100].indexOf(from.quickLimit)>=0?from.quickLimit:0):null;
  RUN.resShown=false; RUN.ask=false; RUN.said=null; RUN.skip=false; RUN.storyT=(from&&typeof from.story_t==='string')?from.story_t:null;
  /* BUG #164: a release run against the entry the Story page's own panel is
     still offering closes that offer, so coming back to a blank page never
@@ -89214,159 +89229,6 @@ function relRender(){
  if((b=document.getElementById('relbuzz')))b.onclick=function(){uiSet('buzz',!relBuzzOn());relRender();};}
 
 try{window.__at&&window.__at('ui/release.js');}catch(e){}
-/* Quick Release generation boundary. No network, persistence or meter writes.
-   The host owns the request, cancellation, authenticated scope and revision.
-   A structurally valid candidate is NOT an approved script: semantic/channel
-   review and the native safety route are still required before presentation. */
-function qrFail(code){return {ok:false,code:code};}
-function qrSameKeys(a,b){
- return Array.isArray(a)&&Array.isArray(b)&&a.length===b.length&&
-  a.every(function(k,i){return k===b[i];});
-}
-function qrPlain(value,max){
- if(typeof value!=='string'||value.length>max||/[\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]/u.test(value))return null;
- var t=value.trim();
- return t?t:null;
-}
-function qrExactObject(value,keys){
- if(!value||typeof value!=='object'||Array.isArray(value))return false;
- var actual=Object.keys(value);
- return actual.length===keys.length&&keys.every(function(k){return Object.prototype.hasOwnProperty.call(value,k);});
-}
-function qrCurrentPlan(run,profile){
- if(!run||!profile||!run.open||run.phase!=='idle'||run.rerun||
-    [25,50,100].indexOf(run.quickLimit)<0||!Array.isArray(run.pick)||
-    !Array.isArray(run.plan)||!run.plan.length)return null;
- var budget=meterBudget(profile), cap=Math.min(budget.cap,run.quickLimit);
- if(!Number.isFinite(cap)||cap<=0)return null;
- var chans=CHAN.map(function(c){return c[0]+c[2];});
- if(run.pick.some(function(n){return !n||BY[n.i]!==n||!n.cf;}))return null;
- var keys=meterPlanWhole(profile,run.pick.map(function(n){return n.i;}),chans,cap,
-  run.pick.map(function(n){return n.sq;}));
- if(!keys.length||!qrSameKeys(keys,run.plan)||new Set(keys).size!==keys.length)return null;
- if(keys.some(function(k){
-  var b=k.split(':'),i=Number(b[0]),line=Number(b[2]);
-  return b.length!==3||!BY[i]||!BY[i].cf||chans.indexOf(b[1])<0||
-   !Number.isInteger(line)||line<0||line>=LINES_PER_CH||meterKey(i,b[1],line)!==k;
- }))return null;
- return keys;
-}
-/* scope is an opaque, host-issued account/session/record-revision token,
-   never a provider parameter. Snapshot holds only a profile reference and
-   the keys, not the person's words. Never serialize the snapshot. */
-function qrPrepare(run,profile,scope,requestId,input){
- var t=qrPlain(input,1200);
- if(!t)return qrFail('input');
- if(typeof srcSafe!=='function')return qrFail('safety-unavailable');
- if(srcSafe(t)||srcSafe(t.normalize('NFKC')))return qrFail('safety-route');
- if(!qrPlain(scope,256)||!qrPlain(requestId,128)||!run||!qrPlain(run.id,128))return qrFail('scope');
- var keys=qrCurrentPlan(run,profile);
- if(!keys)return qrFail('plan');
- var snap=Object.freeze({profile:profile,scope:scope,runId:run.id,
-  requestId:requestId,limit:run.quickLimit,keys:Object.freeze(keys.slice())});
- return {ok:true,snapshot:snap,request:{version:1,requestId:requestId,text:t,keys:keys.slice()}};
-}
-function qrStillCurrent(snapshot,run,profile,scope){
- return !!(snapshot&&run&&snapshot.profile===profile&&snapshot.scope===scope&&
-  snapshot.runId===run.id&&snapshot.limit===run.quickLimit&&
-  qrSameKeys(snapshot.keys,qrCurrentPlan(run,profile)));
-}
-/* The only permitted provider content is an ordered list of keyed tails.
-   No instructions, diagnoses, scores, history claims, markup or arbitrary
-   fields belong in the transport schema. Structural checks cannot establish
-   whether a tail actually obeys the semantic policy. No auto-launch here. */
-function qrBindResponse(snapshot,run,profile,scope,response){
- if(!qrStillCurrent(snapshot,run,profile,scope))return qrFail('stale');
- if(typeof srcSafe!=='function')return qrFail('safety-unavailable');
- if(!qrExactObject(response,['version','requestId','lines'])||response.version!==1||
-    response.requestId!==snapshot.requestId||!Array.isArray(response.lines)||
-    response.lines.length!==snapshot.keys.length)return qrFail('response');
- var tails=Object.create(null),seen=new Set();
- for(var i=0;i<snapshot.keys.length;i++){
-  var row=response.lines[i];
-  if(!qrExactObject(row,['key','tail'])||row.key!==snapshot.keys[i])return qrFail('key');
-  var t=qrPlain(row.tail,160);
-  var normalized=t&&t.normalize('NFKC');
-  if(!normalized||/[<>{}\[\]!?;.:]/.test(normalized)||/https?\/|www\.|(?:^|\s)(?:i am|i know|i['’]m letting go)(?:\s|$)/i.test(normalized))
-   return qrFail('tail');
-  if(srcSafe(t)||srcSafe('I am '+t)||srcSafe(normalized)||srcSafe('I am '+normalized))return qrFail('safety-route');
-  normalized=normalized.toLowerCase().replace(/\s+/g,' ');
-  if(seen.has(normalized))return qrFail('duplicate');
-  seen.add(normalized);tails[row.key]=t;
- }
- return {ok:true,tails:Object.freeze(tails),requiresSemanticReview:true};
-}
-
-/* A single request owner, constructed by the future UI host. No global
-   singleton, provider credential, persistence, or automatic launch.
-   A settled candidate remains owned until it is cancelled, superseded,
-   invalidated by live context, or claimed once. isCurrent and claim require
-   the exact immutable candidate, not a copy or a matching request ID.
-   Claim is an ownership check only, NOT semantic approval or authorization.
-   The host must cancel on exit/profile change, finish independent semantic
-   review, then claim immediately before synchronous native execution. */
-function qrRequestOwner(readContext,transport,makeAbort){
- var active=null,ready=null;
- function abort(ticket){
-  if(ticket&&ticket.controller)try{ticket.controller.abort();}catch(e){}
- }
- function cancel(){
-  var old=active;active=null;ready=null;abort(old);
- }
- function isCurrent(candidate){
-  if(!candidate||ready!==candidate)return false;
-  var valid=false;
-  try{
-   var current=readContext();
-   valid=!!(current&&qrStillCurrent(candidate.snapshot,current.run,current.profile,current.scope));
-  }catch(e){}
-  if(ready!==candidate)return false;
-  if(!valid)ready=null;
-  return valid;
- }
- function claim(candidate){
-  if(!isCurrent(candidate))return false;
-  ready=null;
-  return true;
- }
- async function start(requestId,input){
-  var old=active,ticket={controller:null};active=ticket;ready=null;
-  try{
-   abort(old);
-   if(active!==ticket)return qrFail('cancelled');
-   if(typeof readContext!=='function'||typeof transport!=='function')return qrFail('transport-unavailable');
-   var context=readContext();
-   if(active!==ticket)return qrFail('cancelled');
-   if(!context)return qrFail('scope');
-   var prepared=qrPrepare(context.run,context.profile,context.scope,requestId,input);
-   if(active!==ticket)return qrFail('cancelled');
-   if(!prepared.ok)return prepared;
-   var controller=(typeof makeAbort==='function')?makeAbort():
-    (typeof AbortController==='function'?new AbortController():null);
-   if(!controller||typeof controller.abort!=='function'||!controller.signal)return qrFail('cancellation-unavailable');
-   if(active!==ticket){abort({controller:controller});return qrFail('cancelled');}
-   ticket.controller=controller;
-   if(controller.signal.aborted)return qrFail('cancelled');
-   var response=await transport(prepared.request,controller.signal);
-   if(active!==ticket||controller.signal.aborted)return qrFail('cancelled');
-   var current=readContext();
-   if(active!==ticket||controller.signal.aborted)return qrFail('cancelled');
-   if(!current)return qrFail('stale');
-   var candidate=qrBindResponse(prepared.snapshot,current.run,current.profile,current.scope,response);
-   if(active!==ticket||controller.signal.aborted)return qrFail('cancelled');
-   if(!candidate.ok)return candidate;
-   ready=Object.freeze({ok:true,snapshot:prepared.snapshot,tails:candidate.tails,requiresSemanticReview:true});
-   return ready;
-  }catch(e){
-   return qrFail(active!==ticket||(ticket.controller&&ticket.controller.signal.aborted)?'cancelled':'generation-failed');
-  }finally{
-   if(active===ticket)active=null;
-  }
- }
- return Object.freeze({start:start,cancel:cancel,isCurrent:isCurrent,claim:claim,pending:function(){return active!==null;}});
-}
-
-try{window.__at&&window.__at('ui/quickrelease.js');}catch(e){}
 /* ============================================================
    RITUAL. Release names what is running. The ritual turns it into
    something repeatable. Which practice the state calls for is decided
@@ -103437,7 +103299,13 @@ LIGHTINGS.forEach(function(t,i){
 (function(){
  var b=$('brand'); if(!b)return;
  /* home is where the app opens */
- b.addEventListener('click',function(){setTab(TABHOME);});})();
+ /* AND HOME IS THE MINI DASHBOARD, 30 November, his words: "After the intro
+    animation, it should land on the mini dashboard." STV.dash outlives a tab
+    change, so without this a person who had opened Full and pressed the
+    wordmark came home to the journal and the imprints and not to where the
+    app lands. Only the name of the product resets it; a return through the
+    bar still finds the Journal as it was left. */
+ b.addEventListener('click',function(){if(typeof STV!=='undefined')STV.dash=false; setTab(TABHOME);});})();
 /* the font tuner is gone on the owner's ruling. one face, narrower, no
    per person override to keep working across every surface. */
 
@@ -110496,9 +110364,10 @@ var GUIDE={
    say:'Hold the slider to see your avatar with that share of your banked charge released. Let go and it goes back. Nothing is changed.'}]}};
 
 /* which key the screen on show answers to, or '' for one with no guide yet.
-   The Journal was two screens, the conversation alone and the Dashboard, and
-   since 27 November only the Dashboard is reachable (STV.dash starts true);
-   the Imprints page answers to its own id, imps, below. The Avatar tab is
+   The Journal is two screens, the conversation alone and the Dashboard. From
+   27 to 30 November only the Dashboard was reachable; since 30 November the
+   Journal lands on the conversation alone again and #stdash opens the
+   Dashboard, so both keys are live (only dashboard has a guide); the Imprints page answers to its own id, imps, below. The Avatar tab is
    three faces; each is its own key so a future pass can write one without
    the other. */
 function guideKey(){
@@ -118870,5 +118739,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="008742304"></div>
+<div id="eof" hidden data-len="008736239"></div>
 </body></html>

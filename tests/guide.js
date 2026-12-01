@@ -20,9 +20,12 @@ const booted=async p=>{ try{ await p.waitForFunction(()=>document.body.classList
 /* how each guide key is reached. A key with no route here is reported, not
    skipped in silence, so a new screen's guide cannot go untested unnoticed. */
 const ROUTE={
- dashboard:()=>{setTab(TAB.STORY); stRender(); render();},
- /* the mini view is unreachable since 27 November (STV.dash starts true and
-    its door is not drawn), so discover has no route; the Imprints page,
+ /* the Dashboard is the Journal in Full, which is a press of #stdash away
+    again since 30 November, when the mini dashboard became the landing once
+    more and its door came back; set here the way the door sets it */
+ dashboard:()=>{setTab(TAB.STORY); STV.dash=true; stRender(); render();},
+ /* the mini view, discover, carries no guide of its own (GUIDE has no key
+    for it, as before 27 November), so it needs no route; the Imprints page,
     Discover's second door, is imps */
  imps:()=>{setTab(TAB.IMPRINTS); render();},
  field:()=>{setTab(TAB.FIELD); render();},

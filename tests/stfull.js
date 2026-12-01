@@ -27,9 +27,16 @@
    rail, and the old item 9, Dashboard back to Simple, has no door left to
    press and is gone.
 
+   THE DOOR IS BACK, 30 November, his words: "After the intro animation, it
+   should land on the mini dashboard... So bring that mini dashboard button
+   back." STV.dash starts false again and #stdash is drawn, so item 1 lands
+   on Simple and presses the door into Full before everything below it.
+
    WHAT IT HOLDS
-     1  the Journal lands in Full with chat on, no Dashboard door, the two
-        cards and nothing else, and the left rail shut with nothing stored
+     1  the Journal lands on the mini dashboard (Simple) with the Dashboard
+        door; a real press on it opens Full with chat on, the door reading
+        Minimize, the two cards and nothing else, and the left rail shut with
+        nothing stored (30 November, the door restored on his word)
      2  the fold opens the rail: the left column back, #stleft the only
         thing in it but its fold
      3  Energy draws all seven seats with no story too, icon only, every
@@ -76,18 +83,32 @@ async function stFullGate(browser,FILE,ok,booted){
   await p.goto(FILE); await booted(p);
   const at=wn+': ';
 
-  /* 1. landing: Full, two cards, the rail shut */
-  const s0=await p.evaluate(async()=>{
+  /* 1. landing: the mini dashboard, then Dashboard pressed: Full, two cards,
+     the rail shut. THE DOOR IS BACK, 30 November, his words: "After the intro
+     animation, it should land on the mini dashboard. If I press the dashboard
+     button, it takes me to my normal journal and imprints. So bring that mini
+     dashboard button back." From 27 to 30 November this item held the
+     opposite, Full on landing and no door, which was the defect. */
+  const m0=await p.evaluate(async()=>{
    loadP(0); setTab(TAB.STORY); render(); await new Promise(r=>setTimeout(r,320));
+   const d=document.getElementById('stdash');
+   return {dash:STV.dash, full:document.body.classList.contains('st-full'),
+    simple:!!document.querySelector('#stflow.st-simple'),
+    door:d?d.getAttribute('aria-label'):null, on:d?d.classList.contains('on'):null};});
+  ok(m0.dash===false&&!m0.full&&m0.simple,at+'the Journal lands on the mini dashboard, Simple, '+JSON.stringify(m0));
+  ok(m0.door==='Dashboard'&&m0.on===false,at+'and carries the Dashboard door, not pressed, '+JSON.stringify(m0));
+  await press(p,'#stdash',ok,at+'the Dashboard door, to open the journal and the imprints');
+  const s0=await p.evaluate(async()=>{
+   await new Promise(r=>setTimeout(r,320));
    const lc=document.getElementById('lcol');
    return {chat:STV.chat, dash:STV.dash, full:document.body.classList.contains('st-full'),
     simple:!!document.querySelector('#stflow.st-simple'), shut:document.body.classList.contains('lshut'),
     key:STORE.get('lcols')||null, lcol:getComputedStyle(lc).display,
     cols:[...document.querySelectorAll('#stflow>*')].map(e=>e.className.split(' ')[0]).join(','),
     gone:['stmini6','strel','stbank','stvault','zfold','rowfold'].filter(id=>document.querySelector('#story #'+id)),
-    hasHost:!!document.getElementById('stleft'), dashBtn:!!document.getElementById('stdash')};});
-  ok(s0.hasHost&&!s0.dashBtn,at+'the Journal carries #stleft in the shell and no Dashboard door, '+JSON.stringify(s0));
-  ok(s0.chat===true&&s0.dash===true&&s0.full&&!s0.simple,at+'the Journal lands in Full with chat on, '+JSON.stringify(s0));
+    hasHost:!!document.getElementById('stleft'), door:(document.getElementById('stdash')||{}).ariaLabel||null};});
+  ok(s0.hasHost&&s0.door==='Minimize',at+'the Journal carries #stleft in the shell and the door now reads Minimize, '+JSON.stringify(s0));
+  ok(s0.chat===true&&s0.dash===true&&s0.full&&!s0.simple,at+'Dashboard opens Full with chat on, '+JSON.stringify(s0));
   ok(s0.cols==='st-colw,st-colb'&&s0.gone.length===0,at+'the flow is Source AI\'s card and the imprints card and nothing else, '+JSON.stringify({cols:s0.cols,gone:s0.gone}));
   ok(s0.shut&&s0.key===null&&s0.lcol==='flex',at+'and the left rail lands shut, as a strip, with nothing stored, '+JSON.stringify(s0));
 
@@ -299,8 +320,14 @@ async function stFullGate(browser,FILE,ok,booted){
    ok(!k3.shut&&k3.lcols===null,at+'and pressing it again reopens the rail, still storing nothing, '+JSON.stringify(k3));
    await p.reload({waitUntil:'load'}); await booted(p);
    const k4=await p.evaluate(async()=>{loadP(0); setTab(TAB.STORY); render(); await new Promise(r=>setTimeout(r,250));
-    return {shut:document.body.classList.contains('lshut'),lcols:STORE.get('lcols')||null};});
+    return {shut:document.body.classList.contains('lshut'),lcols:STORE.get('lcols')||null,dash:STV.dash};});
    ok(k4.shut&&k4.lcols===null,at+'and a reload lands it shut again, '+JSON.stringify(k4));
+   /* A RELOAD LANDS ON THE MINI DASHBOARD, 30 November: STV.dash is never
+      stored, so the Journal comes back Simple and the rail is the Full view's.
+      The door is pressed to get back to it, the way a person would. */
+   ok(k4.dash===false,at+'and a reload lands on the mini dashboard again, '+JSON.stringify(k4));
+   await press(p,'#stdash',ok,at+'the Dashboard door, after the reload');
+   await p.waitForTimeout(250);
    await press(p,'#lfold',ok,at+'the Journal\'s own fold, open for what follows');
    await p.waitForTimeout(250);}
 
@@ -427,7 +454,8 @@ async function stFullGate(browser,FILE,ok,booted){
 
 /* ============================================================
    THE MINI DASHBOARD AND THE FULL ONE HOLD THE SAME RULINGS, 17 November.
-   Since 27 November only the Full one is reachable, and only it is walked.
+   From 27 to 30 November only the Full one was reachable and walked; both are
+   again since the door came back.
    His question: "why don't you fix the dashboard in both locations?" Fix after
    fix landed on the Full Dashboard (STV.dash) and the mini one, the Journal's
    start view, went on showing the same defect, because every gate above
@@ -455,10 +483,11 @@ async function stParityGate(browser,FILE,ok,booted){
   const errs=[]; p.on('pageerror',e=>errs.push(e.message.slice(0,160)));
   await p.goto(FILE); await booted(p);
   for(const who of ['blank','read','example']){
-   /* THE MINI VIEW IS UNREACHABLE SINCE 27 November: STV.dash starts true
-      and nothing sets it false (the Dashboard door is not drawn), so only
-      the view a person can reach is walked. */
-   for(const dash of [true]){
+   /* BOTH VIEWS AGAIN, 30 November: the mini dashboard is where the Journal
+      lands and the Dashboard door is back, so the parity this gate was
+      written for (17 November) has two views to hold again. From 27 to 30
+      November only Full was walked, since the mini view had no door. */
+   for(const dash of [false,true]){
     const at=wn+' '+who+' '+(dash?'Full':'mini')+': ';
     const m=await p.evaluate(async a=>{
      const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -645,7 +674,10 @@ async function stFoldGate(browser,FILE,ok,booted){
   const prep=()=>p.evaluate(async a=>{
    loadP(0); a.forEach(t=>{ST_TEXT=t; ST_PARSED=parseStory(t); stCommit();});
    ST_TEXT=''; ST_PARSED=null;
-   setTab(TAB.STORY); STV.chat=true; STV.typed=false; render(); stRender();
+   /* the rail and its fold are the Full view's, and since 30 November the
+      Journal lands on the mini dashboard, so Full is set the way the door
+      sets it */
+   setTab(TAB.STORY); STV.chat=true; STV.typed=false; STV.dash=true; render(); stRender();
    await new Promise(r=>setTimeout(r,500));},READ);
   const pick=async(v)=>{await p.selectOption('#psel',v,{force:true}); await p.waitForTimeout(350); return settle();};
   await prep();

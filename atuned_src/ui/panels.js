@@ -792,7 +792,13 @@ LIGHTINGS.forEach(function(t,i){
 (function(){
  var b=$('brand'); if(!b)return;
  /* home is where the app opens */
- b.addEventListener('click',function(){setTab(TABHOME);});})();
+ /* AND HOME IS THE MINI DASHBOARD, 30 November, his words: "After the intro
+    animation, it should land on the mini dashboard." STV.dash outlives a tab
+    change, so without this a person who had opened Full and pressed the
+    wordmark came home to the journal and the imprints and not to where the
+    app lands. Only the name of the product resets it; a return through the
+    bar still finds the Journal as it was left. */
+ b.addEventListener('click',function(){if(typeof STV!=='undefined')STV.dash=false; setTab(TABHOME);});})();
 /* the font tuner is gone on the owner's ruling. one face, narrower, no
    per person override to keep working across every surface. */
 
