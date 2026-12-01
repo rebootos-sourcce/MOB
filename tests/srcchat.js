@@ -926,6 +926,30 @@ require('./net.js').guardBrowser(browser);
     await p.cx.close();
   }
 
+  console.log('\n=== playing peer voice is scoped to the current turn ===');
+  {
+    const p=await open(browser,1600,1000);
+    const out=await p.evaluate(()=>{
+      const old={text:ST_TEXT,own:ST_OWN,chat:SRC_CHAT,want:ST_WANT_LISTEN,mode:STV.chat,voice:SRC_VOICE,hush:ST_HUSH};
+      try{
+        ST_TEXT='I want to rest.';ST_OWN=CURP;ST_WANT_LISTEN=true;STV.chat=true;ST_HUSH=false;
+        const user={w:'me',a:0,b:ST_TEXT.length,t:ST_TEXT},reply={w:'src',key:'say|',q:'I hear you.'};
+        SRC_CHAT=[user,reply];let pauses=0;
+        const media={pause(){pauses++;}},ticket=srcPeerVoiceTicket(reply);
+        SRC_VOICE={seq:42,el:media,url:'',t:0,tail:0,playingPeer:ticket,playingHistory:null};
+        const stable=!srcVoiceReconcilePeer()&&SRC_VOICE.el===media&&pauses===0;
+        SRC_CHAT[1]={...reply};const repaint=!srcVoiceReconcilePeer();
+        ST_TEXT+=' I kept working.';
+        const cut=srcVoiceReconcilePeer()&&SRC_VOICE.el===null&&SRC_VOICE.playingPeer===null&&pauses===1;
+        const idempotent=!srcVoiceReconcilePeer()&&pauses===1&&SRC_VOICE.seq===42;
+        SRC_VOICE.el=media;const explicit=!srcVoiceReconcilePeer()&&SRC_VOICE.el===media&&pauses===1;
+        return {stable,repaint,cut,idempotent,explicit};
+      }finally{ST_TEXT=old.text;ST_OWN=old.own;SRC_CHAT=old.chat;ST_WANT_LISTEN=old.want;STV.chat=old.mode;SRC_VOICE=old.voice;ST_HUSH=old.hush;}
+    });
+    ok(Object.values(out).every(Boolean),'stale peer playback stops without cutting explicit audio or invalidating newer synthesis: '+JSON.stringify(out));
+    await p.cx.close();
+  }
+
   console.log('\n=== Source AI\'s own voice is never heard as his next turn ===');
   {
     const q = await open(browser, 1600, 1000);

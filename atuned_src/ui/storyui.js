@@ -2104,6 +2104,7 @@ function stOwn(){
  if(ST_LISTEN||ST_WANT_LISTEN){ ST_WANT_LISTEN=false; ST_LISTEN=false; ST_LISTEN_T0=null; ST_LIVE='';
   try{ if(ST_REC)ST_REC.stop(); }catch(e){} stMicAnnounce(); }
  ST_OWN=cur;
+ srcVoiceReconcilePeer();
  srcChangeHistory(null);
  ST_TEXT=''; ST_PARSED=null; ST_HELLO_ON=false; SRC_PASSED=false; SRC_SAFE_UP=false; if(typeof srcFresh==='function')srcFresh();
  STV.lastFound=[]; STV.lastT=null; STV.unsaved=null; STV.safeSaid=false; STV.lastOpen=false;
@@ -2112,6 +2113,7 @@ function stOwn(){
 
 /* refresh only what the text moves, so typing never loses the caret */
 function stRefresh(){
+ srcVoiceReconcilePeer();
  /* the next entry has started, so the line about the last one goes */
  if(ST_TEXT&&ST_TEXT.trim())STV.safeSaid=false;
  stDraft();
@@ -2711,7 +2713,7 @@ function srcFresh(){SRC_VERDICT_TEXT='';SRC_DQ='';SRC_DW='';SRC_DN=0;SRC_DNONE=f
  SRC_CHAT=[];SRC_CPRESS=false;SRC_CDRAFT='';
  /* a new entry is a new conversation, so it is greeted once again and the
     short lines a press said before are free to be said */
- SRC_OPENED=false;SRC_SPOKEN=[];}
+ SRC_OPENED=false;SRC_SPOKEN=[];srcVoiceReconcilePeer();}
 /* THE BUTTON'S QUESTIONS, ONE PER DIMENSION, 20.H1. It walked four of these
    by how many times it was pressed; srcNext now picks the dimension the
    entry has not answered, in the order written in engine/sourceai.js. Each
@@ -2938,6 +2940,7 @@ function srcHistoryLine(row){
  return hit.checking?' You’ve described checking in another entry, too.':'';
 }
 function srcPaint(){
+ srcVoiceReconcilePeer();
  var h=document.getElementById('stsrc'); if(!h)return;
  var heard=srcHeardNow();
  /* a built question that quotes a word the person has since deleted is no
@@ -3090,6 +3093,7 @@ function srcPaint(){
     Typed words there become a turn when the next spoken one lands, which
     syncs first (srcTurnCommit), or at Commit. */
  if(STV.chat&&turn.move!=='safe'){cur=srcChatCur(turn,heard,q,ask); fresh=srcChatNote(cur);
+  srcVoiceReconcilePeer();
   /* EVERY REPLY SPOKEN, BOTH WAYS IN. REVERSES 11 November. Ruled 13
      November, his words: "it needs to do speech to speech, text to
      speech. It needs to do them all." The 10 November ruling only ever
@@ -5923,6 +5927,7 @@ function stType(){
  if(STV.typed){ STV.typed=false; srcChatSync(); stRender();
   var b=document.getElementById('sttype'); if(b)b.focus(); return; }
  ST_WANT_LISTEN=false;
+ srcVoiceReconcilePeer();
  if(ST_REC&&ST_LISTEN){ try{ ST_REC.stop(); }catch(e){} }
  ST_LISTEN=false; ST_LISTEN_T0=null; ST_LIVE='';
  STV.typed=true; STV.focus='write'; stRender();
@@ -5941,7 +5946,7 @@ function stMic(){
  /* the Insight well's button holds its own recogniser (ui/stksay.js); Talk
     pressed here takes the microphone back, so two never run at once */
  if(typeof stkSayCut==='function'&&stkSayCut()){ STK_SAY.line=''; try{ stkSayPaint(); }catch(e){} }
- if(ST_REC&&ST_LISTEN){ ST_WANT_LISTEN=false; ST_REC.stop(); ST_LISTEN=false; ST_LISTEN_T0=null; stRender(); return; }
+ if(ST_REC&&ST_LISTEN){ ST_WANT_LISTEN=false; srcVoiceReconcilePeer(); ST_REC.stop(); ST_LISTEN=false; ST_LISTEN_T0=null; stRender(); return; }
  /* Chat pressed from a box Type instead opened goes back to the
     conversation, so the two never both write the entry (see stType). Only
     here, past the two refusals above, which put the forced box in its
@@ -6136,7 +6141,7 @@ function stMic(){
    stopped (0 while it plays), which is what the microphone door reads to
    tell Source AI's own voice coming back from the person (srcMicDoor). tail
    is the timer that holds the recording a moment after a line ends. */
-var SRC_VOICE={seq:0, el:null, url:'', t:0, muteFail:false, said:'', endAt:0, tail:0, pendingHistory:null, playingHistory:null};
+var SRC_VOICE={seq:0, el:null, url:'', t:0, muteFail:false, said:'', endAt:0, tail:0, pendingHistory:null, playingHistory:null, playingPeer:null};
 /* THE HOLD OUTLASTS THE LINE, 18 November. The recording came back the same
    tick the audio ended, and a speaker and a room do not stop that fast: what
    was left of Source AI's own voice was heard as the person's next turn and
@@ -6233,7 +6238,7 @@ function srcVoiceStop(){
  clearTimeout(SRC_VOICE.t);
  try{ if(SRC_VOICE.el){ SRC_VOICE.el.onended=SRC_VOICE.el.onerror=null; SRC_VOICE.el.pause(); } }catch(e){}
  try{ if(SRC_VOICE.url)URL.revokeObjectURL(SRC_VOICE.url); }catch(e){}
- SRC_VOICE.el=null; SRC_VOICE.url=''; SRC_VOICE.playingHistory=null;}
+ SRC_VOICE.el=null; SRC_VOICE.url=''; SRC_VOICE.playingHistory=null; SRC_VOICE.playingPeer=null;}
 /* QUIET, FOR A LINE NOBODY ASKED FOR. The intro (ui/srcintro.js) speaks one
    line the person did not press anything to hear, in the eleven seconds
    before the first card, and a voice that cannot reach the server there is
@@ -6266,6 +6271,13 @@ function srcPeerVoiceCurrent(ticket){
     !STV.chat||ticket.text!==ST_TEXT||ticket.user!==srcLatestUserTurn()||stSafe())return false;
  var row=SRC_CHAT[SRC_CHAT.length-1];
  return !!row&&row.w==='src'&&row.key===ticket.key&&row.q===ticket.q;
+}
+/* Stop only the stale conversational playback, without invalidating a newer
+   synthesis request or cutting an explicitly requested or safety line. */
+function srcVoiceReconcilePeer(){
+ if(typeof SRC_VOICE==='undefined'||!SRC_VOICE||!SRC_VOICE.el||!SRC_VOICE.playingPeer)return false;
+ if(srcPeerVoiceCurrent(SRC_VOICE.playingPeer))return false;
+ srcVoiceStop(); stHush(false); return true;
 }
 function stSrcSpeak(line,o){
  o=o||{};
@@ -6336,6 +6348,7 @@ function stSrcSpeak(line,o){
   var url=URL.createObjectURL(r.blob);
   var a=new Audio(url);
   SRC_VOICE.el=a; SRC_VOICE.url=url; SRC_VOICE.playingHistory=historyGrant;
+  SRC_VOICE.playingPeer=o.force?null:peerTicket;
   /* Source's face follows this element, the one voice, and no other: it
      speaks while this plays and holds its reading until this ends
      (ui/srcface.js). Handed before play(), so its first playing event is
