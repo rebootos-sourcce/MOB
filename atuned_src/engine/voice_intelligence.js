@@ -26,10 +26,18 @@
  * evidence-only intelligence report. No writes, no independent CQ scores.
  */
 function srcVoiceGraph(text,record,opts){
- var o=opts||{}, voice=srcVoiceSniff(text,o.prior,o.active);
+ var o=opts||{}, t=String(text||'');
  var base={status:'UNREAD',engine:'MOB/traceFromRecord',scope:'ACTIVE_RECORD_ONLY',
   matched:[], graphNodes:0, graphEdges:0, structures:[], gaps:0, refused:0};
- if(!String(text||'').trim())return {voice:voice,graph:base};
+ /* A stopped or revoked turn has no reason to traverse a personal graph.
+  * Keep the existing safety inquiry, but never consult the supplied record. */
+ if(o.revoked===true){base.status='REVOKED';return {voice:srcVoiceSniff(''),graph:base};}
+ if(!t.trim())return {voice:srcVoiceSniff(''),graph:base};
+ if(srcSafe(t))return {voice:srcVoiceSniff(t),graph:base};
+ /* The caller's prior counts and active seats describe profile context,
+  * not the current turn. A denied or absent record cannot lend support. */
+ var permitted=o.allowProfile===true&&record&&typeof record==='object'&&!Array.isArray(record);
+ var voice=srcVoiceSniff(t,permitted?o.prior:null,permitted?o.active:null);
  if(o.allowProfile!==true){base.status='CONSENT_REQUIRED';return {voice:voice,graph:base};}
  if(!record||typeof record!=='object'||Array.isArray(record)){
   base.status='NO_RECORD';return {voice:voice,graph:base};}
@@ -77,7 +85,7 @@ function srcVoiceGraph(text,record,opts){
    address or shared seat alone cannot establish a returning pattern. */
 function srcConfirmedStoryAddresses(text,record,opts){
  var o=opts||{};
- if(o.allowProfile!==true||!record||!String(text||'').trim()||srcSafe(text))return [];
+ if(o.revoked===true||o.allowProfile!==true||!record||typeof record!=='object'||Array.isArray(record)||!String(text||'').trim()||srcSafe(text))return [];
  var named=Object.create(null);
  parseStory(text,o.verdicts).imprints.forEach(function(im){
   if(!im.inferred&&im.node!=null)named[traceKey('pattern',im.node)]=im.node;
@@ -88,7 +96,7 @@ function srcConfirmedStoryAddresses(text,record,opts){
  var needed=new Set(Object.keys(named)), matching=[];
  for(var i=stories.length-1;i>=0&&needed.size;i--){
   var entry=stories[i], yes=entry&&entry.ob&&entry.ob.yes;
-  if(!Array.isArray(yes))continue;
+  if(!Array.isArray(yes)||(typeof entry.text==='string'&&srcSafe(entry.text)))continue;
   var declined=storyDeclinedSeats(entry.verdicts), found=false;
   yes.forEach(function(addr){
    var node=BY[addr], key=traceKey('pattern',addr);
@@ -120,6 +128,7 @@ function srcVoiceIntelligence(text,record,opts){
   gaps:['ancestral lineage relationships not independently measured',
    'CQDQ law grades and full knowledge graph traversal not connected to voice'],
   instruction:'Respond to actual words. An inference is not an identity or a cause. Never auto-prompt.'};
+ if(o.revoked===true){out.status='UNREAD';return {voice:v.voice,intelligence:out};}
  if(!t.trim())return {voice:v.voice,intelligence:out};
  /* An entry srcSafe (engine/safe.js) stops is heard as nothing everywhere
   * else in the engine, so it is read as nothing here: no evidence, no
@@ -129,7 +138,10 @@ function srcVoiceIntelligence(text,record,opts){
   return {voice:v.voice,intelligence:out};}
  /* Read user-attributed narrative over a bounded explicit session window.
   * No historic raw journal or user identifiers leave this function. */
- var userTurns=Array.isArray(o.turns)?o.turns.slice(-11).filter(function(x){return typeof x==='string';}):[];
+ /* Keep positions for the session-local references but do not let a
+  * held earlier turn become narrative or charge evidence on a later turn. */
+ var userTurns=Array.isArray(o.turns)?o.turns.slice(-11).filter(function(x){return typeof x==='string';})
+  .map(function(x){return srcSafe(x)?'':x;}):[];
  if(userTurns[userTurns.length-1]!==t)userTurns.push(t);
  out.narrative=srcVoiceNarrative(userTurns);
  /* The TULA episode reader is a pure report of explicit user turns. A rank
@@ -138,9 +150,10 @@ function srcVoiceIntelligence(text,record,opts){
  /* A tool consumer must not get any historical raw journal text or profile
   * identifiers. The ledger is computed locally; only this turn's words and
   * the non-identifying claim state leave this seam. */
- var entries=(o.allowProfile===true&&record&&record.story&&
+ var permitted=v.graph.status==='READ'||v.graph.status==='PARTIAL';
+ var entries=(permitted&&record.story&&
   Array.isArray(record.story.entries))?record.story.entries:[];
- var ledger=evLedger(t,entries,{active:o.active||null});
+ var ledger=evLedger(t,entries,{active:permitted?o.active||null:null});
  out.evidence=(ledger.ev||[]).filter(function(e){return e.src!=='earlier';})
   .slice(0,12).map(function(e){return {
    source:'current_turn',text:typeof e.text==='string'?e.text.slice(0,80):null,

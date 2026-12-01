@@ -1773,7 +1773,7 @@ function stMarks(t,p){
  marks.toks=toks;
  return marks;}
 function stRead(){
- var t=ST_TEXT, ents=srcHistoryEntries();
+ var t=ST_TEXT, ents=srcSafe(t)?[]:srcHistoryEntries();
  var marks=stMarks(t,ST_PARSED);
  STR={t:t,marks:marks,toks:marks.toks||(t?(t.match(/[A-Za-z']+/g)||[]).map(function(w){return {w:w};}):[]),
   heard:srcHear(t,srcPrior(ents),ST_ACTIVE)};}
@@ -2563,7 +2563,7 @@ function srcHeardNow(){
  if(srcSafe(ST_TEXT))return srcHear(ST_TEXT,null);
  return srcHear(srcConvText(),srcPrior(srcHistoryEntries()),ST_ACTIVE);}
 function srcLedgerNow(){
- var ents=srcHistoryEntries(), t=srcConvText();
+ var held=srcSafe(ST_TEXT), t=held?ST_TEXT:srcConvText(), ents=held?[]:srcHistoryEntries();
  var asked=SRC_LOG.map(function(r){return r.seat;}).filter(Boolean);
  var k=t+'\u0000'+ents.length+'\u0000'+JSON.stringify(ST_ACTIVE||null)+'\u0000'+JSON.stringify(SRC_VERDICTS)+'\u0000'+asked.join();
  if(!SRC_LEDGER||k!==SRC_LEDGER_K){
@@ -2738,7 +2738,7 @@ function srcDyn(heard,entries,text){
  if(k&&unmarkedOf(t,parseStory(t)).unmarked>0){
   SRC_DK.push(k); srcLog(k,null);
   return srcDimVet(SRC_DIMQ[k]('',null),k,null);}
- var ents=srcHistoryAllowed(SRC_HISTORY_GRANT)?(entries||[]):[], pr=srcPrior(ents);
+ var ents=srcHistoryEntries(), pr=srcPrior(ents);
  var ks=Object.keys(pr).sort(function(a,b){return pr[b]-pr[a]||(a<b?-1:1);});
  if(!ks.length)return '';
  /* the last entry's heaviest seat, then the seats most often landed on */
@@ -2817,20 +2817,29 @@ function srcGauge(top){
    person, with no status-line ring to it. */
 function srcNone(){
  return 'I can’t place this one yet. Tell me what your body did, and where.';}
-/* History is opt-in for the current profile and this page load. Only
-   finalized turns can consult it. Repaints reuse the same lookup. */
-var SRC_HISTORY_PROFILE=null, SRC_HISTORY_READ=null, SRC_HISTORY_GRANT=null;
+/* History is opt-in for this active local record, account session and
+   page load. The opaque grant carries no credential or profile data. Only
+   finalized turns can request a history connection. Repaints reuse the read. */
+var SRC_HISTORY_PROFILE=null, SRC_HISTORY_READ=null, SRC_HISTORY_GRANT=null, SRC_HISTORY_SESSION=null;
 function srcHistoryAllowed(grant){
- return !!grant&&grant===SRC_HISTORY_GRANT&&SRC_HISTORY_PROFILE===CURP&&!showOnly();
+ return !!grant&&grant===SRC_HISTORY_GRANT&&!!SRC_HISTORY_PROFILE&&SRC_HISTORY_PROFILE===CURP&&
+  SRC_HISTORY_SESSION===authSession()&&!showOnly();
 }
 function srcHistoryEntries(){
  return srcHistoryAllowed(SRC_HISTORY_GRANT)&&CURP.story?CURP.story.entries||[]:[];
 }
 function srcChangeHistory(profile){
- if(profile===SRC_HISTORY_PROFILE)return;
+ if(profile&&(profile!==CURP||showOnly(profile)))return;
+ var session=profile?authSession():null;
+ if(profile===SRC_HISTORY_PROFILE&&session===SRC_HISTORY_SESSION)return;
  SRC_HISTORY_PROFILE=profile;
+ SRC_HISTORY_SESSION=session;
  SRC_HISTORY_GRANT=profile?{}:null;
  SRC_HISTORY_READ=null;
+ /* A cached ledger, rung or checked door must not survive its grant. */
+ SRC_LEDGER=null; SRC_LEDGER_K=''; STR.heard=null;
+ var door=document.getElementById('srchistory');
+ if(door)door.checked=!!profile;
  if(SRC_VOICE.pendingHistory||SRC_VOICE.playingHistory)srcVoiceCut();
  SRC_CHAT.forEach(function(r){
   if(r.w==='me'){delete r.rg; delete r.bd; return;}
@@ -2853,12 +2862,12 @@ function srcLatestUserTurn(){
  return null;
 }
 function srcHistoryLine(row){
- if(!row||!srcHistoryAllowed(SRC_HISTORY_GRANT))return '';
- var verdictKey=JSON.stringify(SRC_VERDICTS);
+ if(!row||row!==srcLatestUserTurn()||srcSafe(ST_TEXT)||!srcHistoryAllowed(SRC_HISTORY_GRANT))return '';
+ var record=SRC_HISTORY_PROFILE, verdictKey=JSON.stringify(SRC_VERDICTS);
  var hit=SRC_HISTORY_READ;
  if(!hit||hit.row!==row||hit.verdictKey!==verdictKey){
-  var kept=srcConfirmedStoryAddresses(row.t,CURP,{allowProfile:true,verdicts:SRC_VERDICTS});
-  var checking=!Object.keys(storyDeclinedSeats(SRC_VERDICTS)).length&&srcCheckingHistory(row.t,CURP,true);
+  var kept=srcConfirmedStoryAddresses(row.t,record,{allowProfile:true,verdicts:SRC_VERDICTS});
+  var checking=!Object.keys(storyDeclinedSeats(SRC_VERDICTS)).length&&srcCheckingHistory(row.t,record,true);
   hit=SRC_HISTORY_READ={row:row,verdictKey:verdictKey,connected:kept.length>0,checking:checking};
  }
  if(hit.connected)return ' This connects to a pattern you confirmed in an earlier entry.';
@@ -3171,12 +3180,14 @@ function srcPaint(){
    +(STV.crisis&&!STV.chat?'':crisisReachBtn('st-crxline'))+'</div>';
  if(boxOpen&&STV.chat&&CURP&&!showOnly()&&turn.move!=='safe'){
   o+='<label class="ob-dim"><input id="srchistory" type="checkbox"'
-   +(SRC_HISTORY_PROFILE===CURP?' checked':'')+'> Use my past entries to connect patterns</label>';
+   +(srcHistoryAllowed(SRC_HISTORY_GRANT)?' checked':'')+'> Use my past entries to connect patterns</label>';
  }
  h.innerHTML=o;
- var historyDoor=h.querySelector('#srchistory');
+ var historyDoor=h.querySelector('#srchistory'), historyProfile=CURP;
  if(historyDoor)historyDoor.onchange=function(){
-  srcChangeHistory(historyDoor.checked?CURP:null);
+  /* A detached control cannot grant access for a different record. */
+  if(document.getElementById('srchistory')!==historyDoor||CURP!==historyProfile||showOnly())return;
+  srcChangeHistory(historyDoor.checked?historyProfile:null);
   stRead();
   stRelPanel();
  };
@@ -3217,7 +3228,7 @@ function srcPaint(){
    var a=document.getElementById(id); if(a)a.focus();};};
  press('srcnew',function(){SRC_DNONE=false; srcNextQ();});
  press('srcdyn',function(){
-  var d=srcDyn(STR.heard||heard,(CURP&&CURP.story&&CURP.story.entries)||[],ST_TEXT);
+  var d=srcDyn(STR.heard||heard,null,ST_TEXT);
   SRC_DNONE=!d; if(d)SRC_DQ=d;});}
 /* ONE CLOCK FOR THE PANEL, round PW. Every loop on the Source AI panel is on
    the Field's 4.2 second breath or twice it, and each is created at a

@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v3627 ff2570d3 2026-12-01 07:17"><head><meta charset="utf-8">
+<html lang="en" data-build="v3606 9e64e64a 2026-12-01 07:41"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -6049,16 +6049,6 @@ body.tab-story.st-full #stsrc:empty{display:none}
 /* the release's name is the .st-mk lockup above; this class keeps only the
    phone rule that folds it away until the column is in use */
 .st-rlhd{flex:0 0 auto}
-.qr-panel{display:flex;flex-direction:column;gap:8px;padding:0 0 14px;margin:0 0 12px;border-bottom:1px solid var(--edge)}
-.qr-prompt{color:var(--ink);font-weight:600;font-size:.95rem}
-.qr-panel textarea,.qr-patterns select{width:100%;min-width:0;background:var(--panel);color:var(--ink);border:1px solid var(--edge-2);border-radius:var(--r-xs);font:inherit;padding:8px}
-.qr-panel textarea{resize:none;min-height:56px}
-.qr-controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.2fr);gap:6px;align-items:end}
-.qr-controls .btn,.qr-patterns select{min-height:44px;width:100%}
-.qr-patterns{display:flex;flex-direction:column;gap:3px;min-width:0;font-size:.78rem;color:var(--mid)}
-.qr-note{margin:0;font-size:.78rem;line-height:1.4;color:var(--mid)}
-.qr-panel .st-go{margin-top:0}
-
 /* THE SUMMARY PANEL, 12 November. His words: dark black, a touch darker than
    the app's own panel gray, reading as part of the design but as its own
    unique display area -- Source AI's output. var(--sunk) is the token this
@@ -29864,7 +29854,11 @@ var TRACE_V=1;
    (TRACE_ABOVE) come off a reading handed in, and only the same way the chain
    does. A day is grounded on a graph read with no reading, so no day holds
    one. */
-var TRACE_ALG=5;
+/* 6, 29 November: a held story contributes no inferred or confirmed
+   pattern support, even when a legacy entry carries a stale Yes. The story
+   and any stored edge remain on the record; only the derived read changes.
+   Frozen earlier days keep their original derivation stamp. */
+var TRACE_ALG=6;
 
 /* THE CHAIN'S FOUR RUNGS, in the order they stack, TDD section 16's second
    block. Derived only: see THE CHAIN, below. Named as the product names
@@ -31087,11 +31081,11 @@ function traceFromRecord(p,intents,reading){
 
  /* THE STORIES, read under the record's own soul */
  var ents=(p.story&&Array.isArray(p.story.entries))?p.story.entries:[];
- var sids=traceStoryIds(p);
+ var sids=traceStoryIds(p), heldStories=Object.create(null);
  var reads=traceWithSoul(p,function(){
   return ents.map(function(e){
    if(!e||typeof e.text!=='string')return null;
-   try{return parseStoryEntry(e).imprints;}catch(err){return {err:(err&&err.message)||'error'};}});});
+   try{return srcSafe(e.text)?{held:true}:parseStoryEntry(e).imprints;}catch(err){return {err:(err&&err.message)||'error'};}});});
  ents.forEach(function(e,i){
   var id=sids[i];
   if(/^entry#/.test(id))g.gaps.push({kind:'undated', story:traceKey('story',id),
@@ -31105,6 +31099,9 @@ function traceFromRecord(p,intents,reading){
      never hidden. */
   if(!e||e.lex!==LEX_VERSION)g.restated.push({story:sk, lex:(e&&e.lex)||null, now:LEX_VERSION});
   var im=reads[i];
+  /* No reading, including an old mirror Yes, is promoted from a held entry.
+     Keep the stop local to this read; never stamp the story with it. */
+  if(im&&im.held){heldStories[sk]=true;return;}
   if(im===null){g.gaps.push({kind:'no_text', story:sk, why:'the entry carries no text to read'}); yesOf(sk,e); return;}
   if(im.err){g.gaps.push({kind:'unread', story:sk, why:'the sniffer could not read it: '+im.err}); yesOf(sk,e); return;}
   var by={}, order=[];
@@ -31261,6 +31258,8 @@ function traceFromRecord(p,intents,reading){
     if(!e||typeof e!=='object'){g.refused.push({stored:true, why:'a stored edge is not an object'}); return;}
     var cw=traceChainKeyWhy(e.from)||traceChainKeyWhy(e.to);
     if(cw){g.refused.push({stored:true, edge:e.from+' '+e.edge+' '+e.to, why:cw}); return;}
+    if(heldStories[e.from]&&(e.edge==='supports'||e.edge==='produces')){
+     g.refused.push({stored:true,edge:e.from+' '+e.edge+' '+e.to,why:'story has no current evidence reading'});return;}
     var r=traceEdgeAdd(g,ix,e.from,e.edge,e.to,e.src,{at:e.at, was:e.was});
     if(!r.ok)g.refused.push({stored:true, edge:e.from+' '+e.edge+' '+e.to, why:r.why});});}}
 
@@ -31268,7 +31267,11 @@ function traceFromRecord(p,intents,reading){
  if(intents!==undefined&&intents!==null){
   var res={added:0, promoted:0, held:0, refused:[]};
   if(!Array.isArray(intents))g.refused.push({intent:intents, why:'intents is not a list'});
-  else traceApplyIx(g,ix,intents,undefined,res);
+  else traceApplyIx(g,ix,intents.filter(function(it){
+   if(it&&it.from&&it.from.type==='story'&&typeof it.from.id==='string'&&
+    heldStories[traceKey('story',it.from.id)]&&(it.edge==='supports'||it.edge==='produces')){
+    g.refused.push({intent:it,why:'story has no current evidence reading'});return false;}
+   return true;}),undefined,res);
   res.refused.forEach(function(r){g.refused.push(r);});}
 
  /* WHAT THE RECORD CANNOT ANSWER FOR, counted */
@@ -41488,13 +41491,16 @@ function srcNegated(src,at,floor){
  var run=before.slice(Math.max(0,before.length-SRC_NEG_W));
  return run.some(function(w){return SRC_NEG.indexOf(w)>=0;});}
 
-/* how many earlier committed entries touched each seat. Reads only the seat
-   keys a commit already stored, never the text. */
+/* How many eligible earlier commits touched each seat. Text is checked only
+   for the existing safety stop, never exported or used as historical wording.
+   A legacy/imported band map cannot bring a held entry back into the read. */
 function srcPrior(entries){
  var out={};
  (entries||[]).forEach(function(e){
+  var bands=(e&&e.bands)||{}, keys=Object.keys(bands);
+  if(!keys.length||(e&&typeof e.text==='string'&&srcSafe(e.text)))return;
   var declined=storyDeclinedSeats(e&&e.verdicts);
-  Object.keys((e&&e.bands)||{}).forEach(function(k){
+  keys.forEach(function(k){
    if(!declined[k]&&K2BAND[k]&&(e.bands[k]||0)>0)out[k]=(out[k]||0)+1;});});
  return out;}
 
@@ -42395,6 +42401,9 @@ function evCueRows(t,dims,nm){
 function evLedger(text,entries,o){
  o=o||{};
  var t=String(text||''), out={ev:[], claims:{}, order:[], thread:null, root:null, verdicts:[], behave:{}};
+ /* The safety stop applies before earlier evidence, cues or active claims.
+    A stopped turn has no ledger reading, even with a populated record. */
+ if(srcSafe(t))return out;
  var prior=srcPrior(entries||[]);
  var heard=srcHear(t,prior,o.active||null);
  var p=t.trim()?parseStory(t):null, nm=normMap(t);
@@ -43458,10 +43467,18 @@ try{window.__at&&window.__at('engine/voice_charge_cycle.js');}catch(e){}
  * evidence-only intelligence report. No writes, no independent CQ scores.
  */
 function srcVoiceGraph(text,record,opts){
- var o=opts||{}, voice=srcVoiceSniff(text,o.prior,o.active);
+ var o=opts||{}, t=String(text||'');
  var base={status:'UNREAD',engine:'MOB/traceFromRecord',scope:'ACTIVE_RECORD_ONLY',
   matched:[], graphNodes:0, graphEdges:0, structures:[], gaps:0, refused:0};
- if(!String(text||'').trim())return {voice:voice,graph:base};
+ /* A stopped or revoked turn has no reason to traverse a personal graph.
+  * Keep the existing safety inquiry, but never consult the supplied record. */
+ if(o.revoked===true){base.status='REVOKED';return {voice:srcVoiceSniff(''),graph:base};}
+ if(!t.trim())return {voice:srcVoiceSniff(''),graph:base};
+ if(srcSafe(t))return {voice:srcVoiceSniff(t),graph:base};
+ /* The caller's prior counts and active seats describe profile context,
+  * not the current turn. A denied or absent record cannot lend support. */
+ var permitted=o.allowProfile===true&&record&&typeof record==='object'&&!Array.isArray(record);
+ var voice=srcVoiceSniff(t,permitted?o.prior:null,permitted?o.active:null);
  if(o.allowProfile!==true){base.status='CONSENT_REQUIRED';return {voice:voice,graph:base};}
  if(!record||typeof record!=='object'||Array.isArray(record)){
   base.status='NO_RECORD';return {voice:voice,graph:base};}
@@ -43509,7 +43526,7 @@ function srcVoiceGraph(text,record,opts){
    address or shared seat alone cannot establish a returning pattern. */
 function srcConfirmedStoryAddresses(text,record,opts){
  var o=opts||{};
- if(o.allowProfile!==true||!record||!String(text||'').trim()||srcSafe(text))return [];
+ if(o.revoked===true||o.allowProfile!==true||!record||typeof record!=='object'||Array.isArray(record)||!String(text||'').trim()||srcSafe(text))return [];
  var named=Object.create(null);
  parseStory(text,o.verdicts).imprints.forEach(function(im){
   if(!im.inferred&&im.node!=null)named[traceKey('pattern',im.node)]=im.node;
@@ -43520,7 +43537,7 @@ function srcConfirmedStoryAddresses(text,record,opts){
  var needed=new Set(Object.keys(named)), matching=[];
  for(var i=stories.length-1;i>=0&&needed.size;i--){
   var entry=stories[i], yes=entry&&entry.ob&&entry.ob.yes;
-  if(!Array.isArray(yes))continue;
+  if(!Array.isArray(yes)||(typeof entry.text==='string'&&srcSafe(entry.text)))continue;
   var declined=storyDeclinedSeats(entry.verdicts), found=false;
   yes.forEach(function(addr){
    var node=BY[addr], key=traceKey('pattern',addr);
@@ -43552,6 +43569,7 @@ function srcVoiceIntelligence(text,record,opts){
   gaps:['ancestral lineage relationships not independently measured',
    'CQDQ law grades and full knowledge graph traversal not connected to voice'],
   instruction:'Respond to actual words. An inference is not an identity or a cause. Never auto-prompt.'};
+ if(o.revoked===true){out.status='UNREAD';return {voice:v.voice,intelligence:out};}
  if(!t.trim())return {voice:v.voice,intelligence:out};
  /* An entry srcSafe (engine/safe.js) stops is heard as nothing everywhere
   * else in the engine, so it is read as nothing here: no evidence, no
@@ -43561,7 +43579,10 @@ function srcVoiceIntelligence(text,record,opts){
   return {voice:v.voice,intelligence:out};}
  /* Read user-attributed narrative over a bounded explicit session window.
   * No historic raw journal or user identifiers leave this function. */
- var userTurns=Array.isArray(o.turns)?o.turns.slice(-11).filter(function(x){return typeof x==='string';}):[];
+ /* Keep positions for the session-local references but do not let a
+  * held earlier turn become narrative or charge evidence on a later turn. */
+ var userTurns=Array.isArray(o.turns)?o.turns.slice(-11).filter(function(x){return typeof x==='string';})
+  .map(function(x){return srcSafe(x)?'':x;}):[];
  if(userTurns[userTurns.length-1]!==t)userTurns.push(t);
  out.narrative=srcVoiceNarrative(userTurns);
  /* The TULA episode reader is a pure report of explicit user turns. A rank
@@ -43570,9 +43591,10 @@ function srcVoiceIntelligence(text,record,opts){
  /* A tool consumer must not get any historical raw journal text or profile
   * identifiers. The ledger is computed locally; only this turn's words and
   * the non-identifying claim state leave this seam. */
- var entries=(o.allowProfile===true&&record&&record.story&&
+ var permitted=v.graph.status==='READ'||v.graph.status==='PARTIAL';
+ var entries=(permitted&&record.story&&
   Array.isArray(record.story.entries))?record.story.entries:[];
- var ledger=evLedger(t,entries,{active:o.active||null});
+ var ledger=evLedger(t,entries,{active:permitted?o.active||null:null});
  out.evidence=(ledger.ev||[]).filter(function(e){return e.src!=='earlier';})
   .slice(0,12).map(function(e){return {
    source:'current_turn',text:typeof e.text==='string'?e.text.slice(0,80):null,
@@ -72311,7 +72333,7 @@ function stMarks(t,p){
  marks.toks=toks;
  return marks;}
 function stRead(){
- var t=ST_TEXT, ents=srcHistoryEntries();
+ var t=ST_TEXT, ents=srcSafe(t)?[]:srcHistoryEntries();
  var marks=stMarks(t,ST_PARSED);
  STR={t:t,marks:marks,toks:marks.toks||(t?(t.match(/[A-Za-z']+/g)||[]).map(function(w){return {w:w};}):[]),
   heard:srcHear(t,srcPrior(ents),ST_ACTIVE)};}
@@ -73101,7 +73123,7 @@ function srcHeardNow(){
  if(srcSafe(ST_TEXT))return srcHear(ST_TEXT,null);
  return srcHear(srcConvText(),srcPrior(srcHistoryEntries()),ST_ACTIVE);}
 function srcLedgerNow(){
- var ents=srcHistoryEntries(), t=srcConvText();
+ var held=srcSafe(ST_TEXT), t=held?ST_TEXT:srcConvText(), ents=held?[]:srcHistoryEntries();
  var asked=SRC_LOG.map(function(r){return r.seat;}).filter(Boolean);
  var k=t+'\u0000'+ents.length+'\u0000'+JSON.stringify(ST_ACTIVE||null)+'\u0000'+JSON.stringify(SRC_VERDICTS)+'\u0000'+asked.join();
  if(!SRC_LEDGER||k!==SRC_LEDGER_K){
@@ -73276,7 +73298,7 @@ function srcDyn(heard,entries,text){
  if(k&&unmarkedOf(t,parseStory(t)).unmarked>0){
   SRC_DK.push(k); srcLog(k,null);
   return srcDimVet(SRC_DIMQ[k]('',null),k,null);}
- var ents=srcHistoryAllowed(SRC_HISTORY_GRANT)?(entries||[]):[], pr=srcPrior(ents);
+ var ents=srcHistoryEntries(), pr=srcPrior(ents);
  var ks=Object.keys(pr).sort(function(a,b){return pr[b]-pr[a]||(a<b?-1:1);});
  if(!ks.length)return '';
  /* the last entry's heaviest seat, then the seats most often landed on */
@@ -73355,20 +73377,29 @@ function srcGauge(top){
    person, with no status-line ring to it. */
 function srcNone(){
  return 'I can’t place this one yet. Tell me what your body did, and where.';}
-/* History is opt-in for the current profile and this page load. Only
-   finalized turns can consult it. Repaints reuse the same lookup. */
-var SRC_HISTORY_PROFILE=null, SRC_HISTORY_READ=null, SRC_HISTORY_GRANT=null;
+/* History is opt-in for this active local record, account session and
+   page load. The opaque grant carries no credential or profile data. Only
+   finalized turns can request a history connection. Repaints reuse the read. */
+var SRC_HISTORY_PROFILE=null, SRC_HISTORY_READ=null, SRC_HISTORY_GRANT=null, SRC_HISTORY_SESSION=null;
 function srcHistoryAllowed(grant){
- return !!grant&&grant===SRC_HISTORY_GRANT&&SRC_HISTORY_PROFILE===CURP&&!showOnly();
+ return !!grant&&grant===SRC_HISTORY_GRANT&&!!SRC_HISTORY_PROFILE&&SRC_HISTORY_PROFILE===CURP&&
+  SRC_HISTORY_SESSION===authSession()&&!showOnly();
 }
 function srcHistoryEntries(){
  return srcHistoryAllowed(SRC_HISTORY_GRANT)&&CURP.story?CURP.story.entries||[]:[];
 }
 function srcChangeHistory(profile){
- if(profile===SRC_HISTORY_PROFILE)return;
+ if(profile&&(profile!==CURP||showOnly(profile)))return;
+ var session=profile?authSession():null;
+ if(profile===SRC_HISTORY_PROFILE&&session===SRC_HISTORY_SESSION)return;
  SRC_HISTORY_PROFILE=profile;
+ SRC_HISTORY_SESSION=session;
  SRC_HISTORY_GRANT=profile?{}:null;
  SRC_HISTORY_READ=null;
+ /* A cached ledger, rung or checked door must not survive its grant. */
+ SRC_LEDGER=null; SRC_LEDGER_K=''; STR.heard=null;
+ var door=document.getElementById('srchistory');
+ if(door)door.checked=!!profile;
  if(SRC_VOICE.pendingHistory||SRC_VOICE.playingHistory)srcVoiceCut();
  SRC_CHAT.forEach(function(r){
   if(r.w==='me'){delete r.rg; delete r.bd; return;}
@@ -73391,12 +73422,12 @@ function srcLatestUserTurn(){
  return null;
 }
 function srcHistoryLine(row){
- if(!row||!srcHistoryAllowed(SRC_HISTORY_GRANT))return '';
- var verdictKey=JSON.stringify(SRC_VERDICTS);
+ if(!row||row!==srcLatestUserTurn()||srcSafe(ST_TEXT)||!srcHistoryAllowed(SRC_HISTORY_GRANT))return '';
+ var record=SRC_HISTORY_PROFILE, verdictKey=JSON.stringify(SRC_VERDICTS);
  var hit=SRC_HISTORY_READ;
  if(!hit||hit.row!==row||hit.verdictKey!==verdictKey){
-  var kept=srcConfirmedStoryAddresses(row.t,CURP,{allowProfile:true,verdicts:SRC_VERDICTS});
-  var checking=!Object.keys(storyDeclinedSeats(SRC_VERDICTS)).length&&srcCheckingHistory(row.t,CURP,true);
+  var kept=srcConfirmedStoryAddresses(row.t,record,{allowProfile:true,verdicts:SRC_VERDICTS});
+  var checking=!Object.keys(storyDeclinedSeats(SRC_VERDICTS)).length&&srcCheckingHistory(row.t,record,true);
   hit=SRC_HISTORY_READ={row:row,verdictKey:verdictKey,connected:kept.length>0,checking:checking};
  }
  if(hit.connected)return ' This connects to a pattern you confirmed in an earlier entry.';
@@ -73709,12 +73740,14 @@ function srcPaint(){
    +(STV.crisis&&!STV.chat?'':crisisReachBtn('st-crxline'))+'</div>';
  if(boxOpen&&STV.chat&&CURP&&!showOnly()&&turn.move!=='safe'){
   o+='<label class="ob-dim"><input id="srchistory" type="checkbox"'
-   +(SRC_HISTORY_PROFILE===CURP?' checked':'')+'> Use my past entries to connect patterns</label>';
+   +(srcHistoryAllowed(SRC_HISTORY_GRANT)?' checked':'')+'> Use my past entries to connect patterns</label>';
  }
  h.innerHTML=o;
- var historyDoor=h.querySelector('#srchistory');
+ var historyDoor=h.querySelector('#srchistory'), historyProfile=CURP;
  if(historyDoor)historyDoor.onchange=function(){
-  srcChangeHistory(historyDoor.checked?CURP:null);
+  /* A detached control cannot grant access for a different record. */
+  if(document.getElementById('srchistory')!==historyDoor||CURP!==historyProfile||showOnly())return;
+  srcChangeHistory(historyDoor.checked?historyProfile:null);
   stRead();
   stRelPanel();
  };
@@ -73755,7 +73788,7 @@ function srcPaint(){
    var a=document.getElementById(id); if(a)a.focus();};};
  press('srcnew',function(){SRC_DNONE=false; srcNextQ();});
  press('srcdyn',function(){
-  var d=srcDyn(STR.heard||heard,(CURP&&CURP.story&&CURP.story.entries)||[],ST_TEXT);
+  var d=srcDyn(STR.heard||heard,null,ST_TEXT);
   SRC_DNONE=!d; if(d)SRC_DQ=d;});}
 /* ONE CLOCK FOR THE PANEL, round PW. Every loop on the Source AI panel is on
    the Field's 4.2 second breath or twice it, and each is created at a
@@ -75331,14 +75364,8 @@ function stRelPanel(){
     with the bank's own foot bar, the "button level with Bank" goal of
     0ba711c8 held by the frame rather than by fitting. stRelSize and
     stRelGripWire stay defined, uncalled; the strelh key is orphaned. */
- /* Quick Release belongs above the existing ordinary controls. The preview
-    is inert until approved generation and usage authority exist. Worked
-    examples retain their existing Release heading and refusal. */
- var qrPrevious=e.querySelector('#qr-limit');
- var qrVisible=!showOnly()&&typeof qrPanelHtml==='function';
- o+=(qrVisible?'':stMark('r','Release','release','st-rlhd'))
-  +'<div class="st-rlmid">'
-  +(qrVisible?qrPanelHtml(CURP,qrPrevious?+qrPrevious.value:25):'');
+ o+=stMark('r','Release','release','st-rlhd')
+  +'<div class="st-rlmid">';
  /* THE SENTENCE IS GONE, round of 29 October, his words: "get rid of the text
     that says nothing is held above the line yet." Run release still carries
     its own disabled state with nothing to release; this panel is simply
@@ -75490,7 +75517,6 @@ function stRelPanel(){
      +(M.sel.length===1?' address':' addresses')+' ticked above"':' disabled')+'>Release'
     +(M.sel.length?'<b class="st-gon" aria-hidden="true">'+M.sel.length+'</b>':'')+'</button>')+'</div>';
  e.innerHTML=o;
- if(qrVisible&&typeof qrPanelBind==='function')qrPanelBind(e,function(){return CURP;});
  /* lit from within, in the heaviest selected seat's colour, as bright as
     that address is heavy. Round HX, B, which he did not strike.
 
@@ -85642,7 +85668,7 @@ var RUN={open:false,id:null,first:false,queue:[],plan:[],sec:0,idx:0,phase:'idle
          tally:null,hits:null,settleAt:0,settled:false,
          heavy:{},look:false,rerun:false,pick:[],studioLost:false,
          ask:false,said:null,skip:false,storyT:null,grp:'story',gfocus:0,books:{},
-         mini:false,doseHeld:null,quickLimit:null};
+         mini:false,doseHeld:null};
 /* THE RUN IS A PLAN OF THOUGHT LINES, ruled. One pattern is one thought line
    and the line targets the address by way of the channel, so a run is a list
    of address, channel and line, capped at RUN_MAX. It is built when the run is
@@ -85656,9 +85682,6 @@ function relPlan(){
     passed down, because meterPlan reads a cap of nought as "no cap given" and
     falls back to twenty five, which is the ceiling it was asked to remove. */
  var cap=relBudget();
- /* A Quick Release selection is a ceiling, never a target or an override
-    of the native run ceiling. Invalid explicit requests plan nothing. */
- if(RUN.quickLimit!=null)cap=Math.min(cap,RUN.quickLimit);
  /* WHOLE ADDRESSES, HEAVIEST FIRST, 17 October (meterPlanWhole, engine/
     schema.js). meterPlan cut the run key by key, so three left planned three
     of the four channels at one address and dropped its right reframe. The
@@ -85741,19 +85764,8 @@ function relRerunSay(){
    fitting a run is allowed, and it is one per run. The engine's one rule goes
    before the first line is said: on a worked example the protocol does not
    play and the voice is not spoken for a run the end of it would refuse. */
-/* Quick Release planning is present before the authorized Text host.
-   Never turn an explicit quick plan into an ordinary run, including via
-   rerun, Skip, timer callbacks or the native record writer. Remove this
-   closed gate only when the reviewed script and server usage authority
-   are bound to this exact run. Normal release has quickLimit == null. */
-function relQuickBlocked(close){
- if(RUN.quickLimit==null)return false;
- if(close&&RUN.open)relClose();
- if(typeof status==='function')status('Quick Release is not available yet. Start a regular Release instead.','fail');
- return true;
-}
 function relBegin(){
- if(relQuickBlocked(false)||showRefuse('release'))return;
+ if(showRefuse('release'))return;
  /* the Insight well's funnel (ui/stksay.js): a card its voice opened, begun */
  if(typeof STK_SAY!=='undefined'&&STK_SAY.relId&&STK_SAY.relId===RUN.id){ STK_SAY.relId=''; stkSayNote('begin'); }
  if(typeof sfx==='function')sfx('begin',true);
@@ -85871,8 +85883,6 @@ function relPick(nodeIds,from){
  RUN.tally=null;RUN.hits=null;RUN.settleAt=0;RUN.settled=false;
  RUN.heavy={};RUN.look=false;RUN.books={};
  RUN.pick=RUN.queue.slice(); RUN.rerun=false; RUN.reach=null; RUN.planN=0;
- RUN.quickLimit=from&&Object.prototype.hasOwnProperty.call(from,'quickLimit')
-  ?([25,50,100].indexOf(from.quickLimit)>=0?from.quickLimit:0):null;
  RUN.resShown=false; RUN.ask=false; RUN.said=null; RUN.skip=false; RUN.storyT=(from&&typeof from.story_t==='string')?from.story_t:null;
  /* BUG #164: a release run against the entry the Story page's own panel is
     still offering closes that offer, so coming back to a blank page never
@@ -86147,7 +86157,6 @@ function relBoundary(){
  if(pr&&pr.n===at.n&&pr.ch[2]==='limit'&&truth)relMark('cross');
  else relMark('turn',at.ch[0],truth);}
 function relStep(){
- if(relQuickBlocked(true))return;
  clearTimeout(RUN.timer);
  var tok=++RUN.tok;
  if(!RUN.open||RUN.paused)return;
@@ -86180,7 +86189,6 @@ function relStep(){
   RUN.timer=setTimeout(next,est+9000);}
  else RUN.timer=setTimeout(next,est);}
 function relAdvance(){
- if(relQuickBlocked(true))return;
  if(RUN.phase==='welcome'){
   RUN.line++;
   if(RUN.line>=relWelcome().length){RUN.phase='opening';RUN.line=0;}
@@ -86913,7 +86921,7 @@ function relHvHeard(text,conf){
  if(!x){relHvStop('Marked. Every pattern here is marked.'); return;}
  REL_HV.pat=x.id; REL_HV.say=''; relHvPaint();}
 function relCoolDown(){
- if(relQuickBlocked(true)||RUN.done)return;
+ if(RUN.done)return;
  /* Until the one durable write succeeds, treat every release mutation as
     tentative. If it fails, restore the in-memory profile too, otherwise a
     later unrelated save could persist the failed release without its history. */
@@ -89264,301 +89272,6 @@ function relRender(){
  if((b=document.getElementById('relbuzz')))b.onclick=function(){uiSet('buzz',!relBuzzOn());relRender();};}
 
 try{window.__at&&window.__at('ui/release.js');}catch(e){}
-/* Quick Release generation boundary. No network, persistence or meter writes.
-   The host owns the request, cancellation, authenticated scope and revision.
-   A structurally valid candidate is NOT an approved script: semantic/channel
-   review and the native safety route are still required before presentation. */
-function qrFail(code){return {ok:false,code:code};}
-function qrSameKeys(a,b){
- return Array.isArray(a)&&Array.isArray(b)&&a.length===b.length&&
-  a.every(function(k,i){return k===b[i];});
-}
-function qrPlain(value,max){
- if(typeof value!=='string'||value.length>max||/[\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]/u.test(value))return null;
- var t=value.trim();
- return t?t:null;
-}
-function qrExactObject(value,keys){
- if(!value||typeof value!=='object'||Array.isArray(value))return false;
- var actual=Object.keys(value);
- return actual.length===keys.length&&keys.every(function(k){return Object.prototype.hasOwnProperty.call(value,k);});
-}
-function qrCurrentPlan(run,profile){
- if(!run||!profile||!run.open||run.phase!=='idle'||run.rerun||
-    [25,50,100].indexOf(run.quickLimit)<0||!Array.isArray(run.pick)||
-    !Array.isArray(run.plan)||!run.plan.length)return null;
- var budget=meterBudget(profile), cap=Math.min(budget.cap,run.quickLimit);
- if(!Number.isFinite(cap)||cap<=0)return null;
- var chans=CHAN.map(function(c){return c[0]+c[2];});
- if(run.pick.some(function(n){return !n||BY[n.i]!==n||!n.cf;}))return null;
- var keys=meterPlanWhole(profile,run.pick.map(function(n){return n.i;}),chans,cap,
-  run.pick.map(function(n){return n.sq;}));
- if(!keys.length||!qrSameKeys(keys,run.plan)||new Set(keys).size!==keys.length)return null;
- if(keys.some(function(k){
-  var b=k.split(':'),i=Number(b[0]),line=Number(b[2]);
-  return b.length!==3||!BY[i]||!BY[i].cf||chans.indexOf(b[1])<0||
-   !Number.isInteger(line)||line<0||line>=LINES_PER_CH||meterKey(i,b[1],line)!==k;
- }))return null;
- return keys;
-}
-/* scope is an opaque, host-issued account/session/record-revision token,
-   never a provider parameter. Snapshot holds only a profile reference and
-   the keys, not the person's words. Never serialize the snapshot. */
-function qrPrepare(run,profile,scope,requestId,input){
- var t=qrPlain(input,1200);
- if(!t)return qrFail('input');
- if(typeof srcSafe!=='function')return qrFail('safety-unavailable');
- if(srcSafe(t)||srcSafe(t.normalize('NFKC')))return qrFail('safety-route');
- if(!qrPlain(scope,256)||!qrPlain(requestId,128)||!run||!qrPlain(run.id,128))return qrFail('scope');
- var keys=qrCurrentPlan(run,profile);
- if(!keys)return qrFail('plan');
- var snap=Object.freeze({profile:profile,scope:scope,runId:run.id,
-  requestId:requestId,limit:run.quickLimit,keys:Object.freeze(keys.slice())});
- return {ok:true,snapshot:snap,request:{version:1,requestId:requestId,text:t,keys:keys.slice()}};
-}
-function qrStillCurrent(snapshot,run,profile,scope){
- return !!(snapshot&&run&&snapshot.profile===profile&&snapshot.scope===scope&&
-  snapshot.runId===run.id&&snapshot.limit===run.quickLimit&&
-  qrSameKeys(snapshot.keys,qrCurrentPlan(run,profile)));
-}
-/* The only permitted provider content is an ordered list of keyed tails.
-   No instructions, diagnoses, scores, history claims, markup or arbitrary
-   fields belong in the transport schema. Structural checks cannot establish
-   whether a tail actually obeys the semantic policy. No auto-launch here. */
-function qrBindResponse(snapshot,run,profile,scope,response){
- if(!qrStillCurrent(snapshot,run,profile,scope))return qrFail('stale');
- if(typeof srcSafe!=='function')return qrFail('safety-unavailable');
- if(!qrExactObject(response,['version','requestId','lines'])||response.version!==1||
-    response.requestId!==snapshot.requestId||!Array.isArray(response.lines)||
-    response.lines.length!==snapshot.keys.length)return qrFail('response');
- var tails=Object.create(null),seen=new Set();
- for(var i=0;i<snapshot.keys.length;i++){
-  var row=response.lines[i];
-  if(!qrExactObject(row,['key','tail'])||row.key!==snapshot.keys[i])return qrFail('key');
-  var t=qrPlain(row.tail,160);
-  var normalized=t&&t.normalize('NFKC');
-  if(!normalized||/[<>{}\[\]!?;.:]/.test(normalized)||/https?\/|www\.|(?:^|\s)(?:i am|i know|i['’]m letting go)(?:\s|$)/i.test(normalized))
-   return qrFail('tail');
-  if(srcSafe(t)||srcSafe('I am '+t)||srcSafe(normalized)||srcSafe('I am '+normalized))return qrFail('safety-route');
-  normalized=normalized.toLowerCase().replace(/\s+/g,' ');
-  if(seen.has(normalized))return qrFail('duplicate');
-  seen.add(normalized);tails[row.key]=t;
- }
- return {ok:true,tails:Object.freeze(tails),requiresSemanticReview:true};
-}
-
-/* Native text compatibility, not semantic approval. Use the native stems,
-   split and repetition functions. Reject the entire script if a native pass
-   would shorten, replace or reinterpret a reviewed tail. No Canon mutation. */
-function qrNativeHeads(candidate){
- if(!candidate||!candidate.snapshot||!candidate.tails||
-    typeof C3_STEM!=='string'||typeof C3_TRUTH!=='string'||
-    typeof relKnow!=='function'||typeof relShort!=='function'||
-    typeof relSplit!=='function'||typeof srcSafe!=='function')return null;
- var heads=Object.create(null);
- try{
-  for(var key of candidate.snapshot.keys){
-   var b=key.split(':'),n=BY[+b[0]],ch=CHAN.find(function(c){return c[0]+c[2]===b[1];});
-   var line=+b[2],tail=candidate.tails[key];
-   if(!n||!ch||!Number.isInteger(line)||line<0||line>=LINES_PER_CH||
-      meterKey(n.i,b[1],line)!==key||qrPlain(tail,160)!==tail)return null;
-   var truth=ch[2]==='truth',at={n:n,ch:ch,line:line,key:key};
-   var text=truth?relKnow(C3_TRUTH+tail+'.'):C3_STEM+tail+'.';
-   var split=relSplit(text),entries=truth?REF_ENTRY:REL_ENTRY;
-   if(!split||split.pre+split.tail!==text||split.tail!==REL_THAT+tail+'.'||
-      !Array.isArray(entries)||!entries.length||
-      srcSafe(text)||srcSafe(text.normalize('NFKC')))return null;
-   for(var i=0;i<entries.length;i++){
-    var pass=relShort(at,i+1,text);
-    if(pass!==entries[i]+tail+'.'||srcSafe(pass)||srcSafe(pass.normalize('NFKC')))return null;
-   }
-   heads[key]=Object.freeze({text:text,truth:truth,src:'Quick Release',ai:true});
-  }
-  return Object.freeze(heads);
- }catch(e){return null;}
-}
-
-/* A single request owner, constructed by the future UI host. No global
-   singleton, provider credential, persistence, or automatic launch.
-   A settled candidate remains owned until it is cancelled, superseded,
-   invalidated by live context, or claimed once. isCurrent and claim require
-   the exact immutable candidate, not a copy or a matching request ID.
-   The trusted host injects a separate semantic reviewer. No reviewer means
-   no claim. Review receives only the original text and exact keyed tails,
-   not the profile, scope or snapshot; the host must keep review local unless
-   a separate privacy contract is approved. A true verdict is an attestation
-   by that reviewer, not proof of clinical safety or server authorization.
-   Cancel on exit/profile change; claim immediately before synchronous native
-   execution, after server authorization where required. */
-function qrRequestOwner(readContext,transport,makeAbort,reviewer){
- var active=null,ready=null,reviewState=null,execution=null;
- function abort(ticket){
-  if(ticket&&ticket.controller)try{ticket.controller.abort();}catch(e){}
- }
- function detachReady(){
-  var old=reviewState;ready=null;reviewState=null;
-  return old&&old.ticket;
- }
- function cancel(){
-  var old=active;active=null;execution=null;
-  var reviewTicket=detachReady();
-  abort(old);if(reviewTicket!==old)abort(reviewTicket);
- }
- function isCurrent(candidate){
-  if(!candidate||ready!==candidate)return false;
-  var valid=false;
-  try{
-   var current=readContext();
-   valid=!!(current&&qrStillCurrent(candidate.snapshot,current.run,current.profile,current.scope));
-  }catch(e){}
-  if(ready!==candidate)return false;
-  if(!valid)abort(detachReady());
-  return valid;
- }
- async function review(candidate){
-  if(!isCurrent(candidate))return qrFail('stale');
-  var state=reviewState;
-  if(!state||state.phase!=='unreviewed')return qrFail('review-state');
-  if(typeof reviewer!=='function'){abort(detachReady());return qrFail('review-unavailable');}
-  state.phase='reviewing';
-  try{
-   var payload=Object.freeze({version:1,requestId:candidate.snapshot.requestId,text:state.text,
-    lines:Object.freeze(candidate.snapshot.keys.map(function(key){
-     return Object.freeze({key:key,tail:candidate.tails[key]});
-    }))});
-   state.text=null;
-   if(!isCurrent(candidate)||reviewState!==state)return qrFail('stale');
-   var signal=state.ticket.controller.signal;
-   if(signal.aborted){abort(detachReady());return qrFail('cancelled');}
-   var verdict=await reviewer(payload,signal);
-   if(!isCurrent(candidate)||reviewState!==state)return qrFail('stale');
-   if(signal.aborted||verdict!==true){
-    abort(detachReady());return qrFail(signal.aborted&&verdict===true?'cancelled':'review-refused');
-   }
-   state.phase='approved';
-   return {ok:true};
-  }catch(e){
-   if(reviewState===state)abort(detachReady());
-   return qrFail('review-failed');
-  }
- }
- function claim(candidate){
-  if(!isCurrent(candidate)||!reviewState||reviewState.phase!=='approved')return false;
-  if(reviewState.ticket.controller.signal.aborted){abort(detachReady());return false;}
-  detachReady();
-  return true;
- }
- /* Claim an approved, native-compatible script. This is a read-only handle,
-    not a launch or quota authorization. Host must stop on a null head rather
-    than silently substitute ordinary text in a personalized run. */
- function claimNative(candidate){
-  if(!isCurrent(candidate)||!reviewState||reviewState.phase!=='approved')return qrFail('review-state');
-  var heads=qrNativeHeads(candidate);
-  if(!heads){
-   if(ready===candidate)abort(detachReady());
-   return qrFail('native-script');
-  }
-  if(!claim(candidate))return qrFail('stale');
-  var snapshot=candidate.snapshot,token={};execution=token;
-  function head(at){
-   if(execution!==token)return null;
-   var valid=false;
-   try{
-    var c=readContext(),r=c&&c.run;
-    valid=!!(r&&r.open&&!r.rerun&&['idle','welcome','opening','run'].indexOf(r.phase)>=0&&
-     r.id===snapshot.runId&&r.quickLimit===snapshot.limit&&c.profile===snapshot.profile&&
-     c.scope===snapshot.scope&&qrSameKeys(r.plan,snapshot.keys));
-   }catch(e){}
-   if(execution!==token)return null;
-   if(!valid){execution=null;return null;}
-   if(!at||!at.n||!at.ch||CHAN.indexOf(at.ch)<0||BY[at.n.i]!==at.n||
-      !Number.isInteger(at.line)||at.line<0||at.line>=LINES_PER_CH||
-      meterKey(at.n.i,at.ch[0]+at.ch[2],at.line)!==at.key)return null;
-   return heads[at.key]||null;
-  }
-  return Object.freeze({ok:true,head:head});
- }
- async function start(requestId,input){
-  var old=active,ticket={controller:null};active=ticket;execution=null;
-  var reviewTicket=detachReady();
-  try{
-   abort(old);if(reviewTicket!==old)abort(reviewTicket);
-   if(active!==ticket)return qrFail('cancelled');
-   if(typeof readContext!=='function'||typeof transport!=='function')return qrFail('transport-unavailable');
-   var context=readContext();
-   if(active!==ticket)return qrFail('cancelled');
-   if(!context)return qrFail('scope');
-   var prepared=qrPrepare(context.run,context.profile,context.scope,requestId,input);
-   if(active!==ticket)return qrFail('cancelled');
-   if(!prepared.ok)return prepared;
-   var controller=(typeof makeAbort==='function')?makeAbort():
-    (typeof AbortController==='function'?new AbortController():null);
-   if(!controller||typeof controller.abort!=='function'||!controller.signal)return qrFail('cancellation-unavailable');
-   if(active!==ticket){abort({controller:controller});return qrFail('cancelled');}
-   ticket.controller=controller;
-   if(controller.signal.aborted)return qrFail('cancelled');
-   var response=await transport(prepared.request,controller.signal);
-   if(active!==ticket||controller.signal.aborted)return qrFail('cancelled');
-   var current=readContext();
-   if(active!==ticket||controller.signal.aborted)return qrFail('cancelled');
-   if(!current)return qrFail('stale');
-   var candidate=qrBindResponse(prepared.snapshot,current.run,current.profile,current.scope,response);
-   if(active!==ticket||controller.signal.aborted)return qrFail('cancelled');
-   if(!candidate.ok)return candidate;
-   ready=Object.freeze({ok:true,snapshot:prepared.snapshot,tails:candidate.tails,requiresSemanticReview:true});
-   reviewState={phase:'unreviewed',text:qrPlain(input,1200),ticket:ticket};
-   return ready;
-  }catch(e){
-   return qrFail(active!==ticket||(ticket.controller&&ticket.controller.signal.aborted)?'cancelled':'generation-failed');
-  }finally{
-   if(active===ticket)active=null;
-  }
- }
- return Object.freeze({start:start,cancel:cancel,isCurrent:isCurrent,review:review,claim:claim,claimNative:claimNative,pending:function(){return active!==null;}});
-}
-
-/* Imprints preview of the Quick Release controls. No private text or audio
-   capture until an approved generation and usage authority is available.
-   The allowance is the native record's estimate, not a server reservation.
-   Selection lives in the visible control only, not profile or storage. */
-function qrPanelLimit(v){
- return [25,50,100].indexOf(v)>=0?v:25;
-}
-function qrPanelAllowance(profile,limit){
- if(!profile||typeof meterBudget!=='function'||typeof relPer!=='function')
-  return 'Pattern allowance unavailable.';
- var b=meterBudget(profile),per=relPer(b.allow);
- if(!b.allow||!Number.isSafeInteger(b.left)||b.left<0||
-    !Number.isSafeInteger(b.cap)||b.cap<0)return 'Pattern allowance unavailable.';
- var period=per==='gift'?' in your gift':per==='month'?' this month':per==='week'?' this week':' in your current period';
- return b.left+' '+(b.left===1?'pattern':'patterns')+' left'+period+
-  ' (local estimate). '+Math.min(b.cap,qrPanelLimit(limit))+' maximum in the first run; the actual plan may be smaller.';
-}
-function qrPanelHtml(profile,limit){
- limit=qrPanelLimit(limit);
- return '<section class="qr-panel" aria-label="Quick Release">'
-  +'<label class="qr-prompt" for="qr-text">What needs to be released?</label>'
-  +'<textarea id="qr-text" rows="2" disabled aria-describedby="qr-unavailable"></textarea>'
-  +'<div class="qr-controls"><button class="btn" type="button" disabled>Text</button>'
-  +'<button class="btn" type="button" disabled>Audio</button>'
-  +'<label class="qr-patterns"><span>Patterns</span><select id="qr-limit">'
-  +[25,50,100].map(function(n){return '<option value="'+n+'"'+(n===limit?' selected':'')+'>'+n+'</option>';}).join('')
-  +'</select></label></div>'
-  +'<p id="qr-allowance" class="qr-note" aria-live="polite">'+esc(qrPanelAllowance(profile,limit))+'</p>'
-  +'<p id="qr-unavailable" class="qr-note">Not available yet. Regular Release is still available below.</p>'
-  +'<button class="st-go" id="qr-go" type="button" disabled aria-describedby="qr-unavailable">Quick Release</button>'
-  +'</section>';
-}
-function qrPanelBind(host,readProfile){
- var limit=host.querySelector('#qr-limit'),note=host.querySelector('#qr-allowance');
- if(!limit||!note)return;
- limit.onchange=function(){
-  note.textContent=qrPanelAllowance(readProfile(),qrPanelLimit(+limit.value));
- };
-}
-
-
-try{window.__at&&window.__at('ui/quickrelease.js');}catch(e){}
 /* ============================================================
    RITUAL. Release names what is running. The ritual turns it into
    something repeatable. Which practice the state calls for is decided
@@ -105336,7 +105049,11 @@ function authSession(){
    engine/schema.js proves its own. A set that did not throw is not a set that
    landed. */
 function authKeep(s){
+ var changed=AUTH_S!==s||!s;
  AUTH_S=s; AUTH_READ=true;
+ /* A local Source history opt-in belongs to the session that made it.
+    Do not carry it into sign-in, sign-out or a replacement session. */
+ if(changed&&typeof srcChangeHistory==='function')srcChangeHistory(null);
  if(typeof STORE_BOUND==='undefined'||!STORE_BOUND)return false;
  var txt=s?JSON.stringify(s):'';
  try{ STORE.set(AUTH_KEY,txt); return STORE.get(AUTH_KEY)===txt; }catch(e){ return false; }}
@@ -105957,6 +105674,7 @@ function authReset(pw,again){
    saying the session had already ended, which is the same result. */
 function authSignOut(){
  var s=authSession();
+ if(typeof srcChangeHistory==='function')srcChangeHistory(null);
  if(!s){profileSyncStop();return Promise.resolve({ok:true, say:'Not signed in.'});}
  /* Name this browser's pass so the Worker can end it. A 200 from the sign-out
     route only proves that the account session ended: the Worker separately
@@ -106009,6 +105727,7 @@ function authSignOut(){
 function authAccountDelete(){
  var s=authSession();
  if(!s)return Promise.resolve({ok:false, say:'Not signed in, so there is no account here to delete.'});
+ if(typeof srcChangeHistory==='function')srcChangeHistory(null);
  return authCall('DELETE','/v1/me',null,s.token).then(function(r){
   var b=(r.body&&typeof r.body==='object')?r.body:{};
   if(r.ok&&b.deleted===true)return authGone(b);
@@ -112420,9 +112139,11 @@ function loopSig(p){
  if(!p)return '';
  try{
   var es=(p.story&&p.story.entries)||[];
-  return JSON.stringify([p.id||null, es.map(function(e){return [e&&e.t,e&&e.text,e&&e.lex];}),
-   (p.meter&&p.meter.unique)||[], (p.rituals||[]).map(function(x){return [x&&x.t,x&&x.done];}),
-   p.practice||null, p.trace||null, p.soul||null]);}
+  /* The mirror Yes and the Journal verdict are part of the graph's answer,
+     even when the story's text, date and lexicon have not changed. */
+  return JSON.stringify([p.id||null, es.map(function(e){return e?[e.t,e.text,e.lex,e.imprints,e.ob,e.verdicts]:null;}),
+   (p.meter&&p.meter.unique)||[], (p.rituals||[]).map(function(x){return x?[x.t,x.done,x.band,x.track,x.steps,x.min]:null;}),
+   p.practice||null, p.trace||null, p.soul||null, p.archSeed||null]);}
  catch(e){return String(Math.random());}}
 /* AND THE READING IT IS HANDED, through the plan's lock, so the graph under the
    loop read carries the chain this plan may see (readSeenOf, ui/lock.js; the
@@ -119069,5 +118790,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="008753837"></div>
+<div id="eof" hidden data-len="008740130"></div>
 </body></html>
