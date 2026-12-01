@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v3791 4b28d34c 2026-12-01 20:59"><head><meta charset="utf-8">
+<html lang="en" data-build="v3792 5da6a16d 2026-12-01 21:47"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -7214,7 +7214,16 @@ body.punch .src-new{border-color:transparent;background:var(--panel-2)}
 .src-livecap{min-height:1.55em}
 @keyframes capPulse{0%,100%{opacity:1}50%{opacity:.55}}
 body.quiet .src-livecap,body.rm .src-livecap{animation:none;opacity:.85}
-.src-say,.src-livecap.src-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);
+/* TOP AND LEFT ARE NOT DECORATION HERE. Without them an absolutely
+   positioned box with no offset falls back to its static position, which on
+   a long page can sit far down the document, and a descendant's static
+   position still counts toward its positioned ancestor's scrollable
+   overflow even though the box itself is invisible. Found on the Journal at
+   390: #micsay sat at the very foot of the whole page, after the site
+   footer, stretching body's own scrollHeight past every real control on a
+   short page and making "scrolled to the end" land on nothing. Pinned to
+   the corner it is always clipped at, this never happens again. */
+.src-say,.src-livecap.src-sr{position:absolute;top:0;left:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);
  white-space:nowrap;margin:0;animation:none}
 .src-row{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-top:8px}
 .src-gauge{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--dim)}
@@ -120182,5 +120191,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="009178013"></div>
+<div id="eof" hidden data-len="009178677"></div>
 </body></html>
