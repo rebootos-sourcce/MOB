@@ -3468,7 +3468,11 @@ function srcChatCur(turn,heard,q,ask){
     was said when it can be, and otherwise one of seven that are tried in
     turn. */
  var hl=srcHeardLines(quiet);
- r.q=srcPick(lines.concat(hl.lines),said);
+ /* A direct conversational act must still receive a relevant answer
+    after its wording pool is exhausted. Reuse appropriate language
+    rather than selecting an unused but unrelated acknowledgement. */
+ var replies=lines||[];
+ r.q=srcPick(turn.act&&replies.some(Boolean)?replies:replies.concat(hl.lines),said);
  var usedPrior=(heard&&heard.seats||[]).some(function(seat){return seat.earlier>0;});
  if(r.q&&(turn.history||usedPrior)&&srcHistoryAllowed(SRC_HISTORY_GRANT)){
   r.historyGrant=SRC_HISTORY_GRANT;

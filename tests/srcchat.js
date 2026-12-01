@@ -698,6 +698,37 @@ require('./net.js').guardBrowser(browser);
     await p.cx.close();
   }
 
+  console.log('\n=== repeated direct conversational acts keep their meaning ===');
+  {
+    const p=await open(browser,1600,1000);
+    const result=await p.evaluate(()=>{
+      const old=SRC_CHAT, from=SRC_FROM;
+      try{
+        SRC_FROM=0;
+        const cases=[['check','Can you hear me?'],['greet','Hello.'],['thanks','Thank you.'],['bye','Goodbye.']];
+        const checks=[];
+        for(const move of ['listen','vent','pass'])for(const [act,text] of cases){
+          SRC_CHAT=[];
+          const pool=(move==='listen'?SRC_ACT_SAY:SRC_QUIET_ACT)[act];
+          const answers=[];
+          for(let i=0;i<pool.length+3;i++){
+            SRC_CHAT.push({w:'me',t:text});
+            const found=srcActNow();
+            const row=srcChatCur({move,act:found},{},'','');
+            answers.push({act:found,q:row.q});
+            SRC_CHAT.push(row);
+          }
+          checks.push({move,act,ok:answers.every(x=>x.act===act&&pool.includes(x.q)),
+            answers:answers.map(x=>x.q)});
+        }
+        return checks;
+      }finally{SRC_CHAT=old;SRC_FROM=from;}
+    });
+    ok(result.length===12&&result.every(x=>x.ok),
+      'repeated greetings, hearing checks, thanks and farewells stay relevant across listen, vent and Move on: '+JSON.stringify(result.filter(x=>!x.ok)));
+    await p.cx.close();
+  }
+
   console.log('\n=== Source AI\'s own voice is never heard as his next turn ===');
   {
     const q = await open(browser, 1600, 1000);
