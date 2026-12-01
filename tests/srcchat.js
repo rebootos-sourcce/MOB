@@ -811,17 +811,19 @@ require('./net.js').guardBrowser(browser);
   {
     const p=await open(browser,1600,1000);
     const result=await p.evaluate(()=>{
-      const old=SRC_CHAT, from=SRC_FROM;
+      const old=SRC_CHAT, from=SRC_FROM, oldText=ST_TEXT;
       try{
         SRC_FROM=0;
         const cases=[['check','Can you hear me?'],['greet','Hello.'],['thanks','Thank you.'],['bye','Goodbye.']];
         const checks=[];
         for(const move of ['listen','vent','pass'])for(const [act,text] of cases){
-          SRC_CHAT=[];
+          SRC_CHAT=[];ST_TEXT='';
           const pool=(move==='listen'?SRC_ACT_SAY:SRC_QUIET_ACT)[act];
           const answers=[];
           for(let i=0;i<pool.length+3;i++){
-            SRC_CHAT.push({w:'me',t:text});
+            const start=ST_TEXT.length+(ST_TEXT?1:0);
+            ST_TEXT+=(ST_TEXT?'\n':'')+text;
+            SRC_CHAT.push({w:'me',a:start,b:ST_TEXT.length,t:text});
             const found=srcActNow();
             const row=srcChatCur({move,act:found},{},'','');
             answers.push({act:found,q:row.q});
@@ -831,7 +833,7 @@ require('./net.js').guardBrowser(browser);
             answers:answers.map(x=>x.q)});
         }
         return checks;
-      }finally{SRC_CHAT=old;SRC_FROM=from;}
+      }finally{SRC_CHAT=old;SRC_FROM=from;ST_TEXT=oldText;}
     });
     ok(result.length===12&&result.every(x=>x.ok),
       'repeated greetings, hearing checks, thanks and farewells stay relevant across listen, vent and Move on: '+JSON.stringify(result.filter(x=>!x.ok)));
@@ -842,20 +844,20 @@ require('./net.js').guardBrowser(browser);
   {
     const p=await open(browser,1600,1000);
     const result=await p.evaluate(()=>{
-      const old=SRC_CHAT,from=SRC_FROM;
+      const old=SRC_CHAT,from=SRC_FROM,oldText=ST_TEXT;
       try{
         SRC_FROM=0;
         const cases=[["Are you human?","not a person"],["Are you AI?","program"],["What should I say?","no required topic"],["What do you do?","Source AI"],["Who are you?","Source AI"],["Are you a person?","not a person"]];
         const checks=[];
         for(const move of ['listen','vent','pass'])for(const [text,expected] of cases){
-          SRC_CHAT=[{w:'me',t:text}];
+          ST_TEXT=text;SRC_CHAT=[{w:'me',a:0,b:text.length,t:text}];
           const act=srcActNow(),row=srcChatCur({move,act},{},'','');
           const pool=srcPeerDirectAsk(text,move!=='listen')||[];
           checks.push({move,text,line:row.q,ok:act==='ask'&&row.q.includes(expected)&&pool.includes(row.q)&&
             pool.every(x=>srcVetSay(x,{text:'',ledger:evLedger('',[],{})},null).ok&&!x.includes('?'))});
         }
         return checks;
-      }finally{SRC_CHAT=old;SRC_FROM=from;}
+      }finally{SRC_CHAT=old;SRC_FROM=from;ST_TEXT=oldText;}
     });
     ok(result.length===18&&result.every(x=>x.ok),'identity, capability and guidance are answered distinctly in all three listening modes: '+JSON.stringify(result.filter(x=>!x.ok)));
     await p.cx.close();

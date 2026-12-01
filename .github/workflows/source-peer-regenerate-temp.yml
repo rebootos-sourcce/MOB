@@ -42,19 +42,19 @@ jobs:
           mkdir -p "$RUNNER_TEMP/gates"
           node tests/srcchat.js | tee "$RUNNER_TEMP/gates/srcchat.log"
           node tests/srcconvo.js | tee "$RUNNER_TEMP/gates/srcconvo.log"
-          # The follow-up includes cumulative SOURCE through R034; expected chat count 184.
+          # The follow-up includes cumulative SOURCE through R038; expected chat count 185.
           # Raise only this named floor, and only after the actual green run.
           node <<'NODE'
           const fs=require('fs');
           const path='tests/floors.json', raw=fs.readFileSync(path,'utf8');
           const log=fs.readFileSync(process.env.RUNNER_TEMP+'/gates/srcchat.log','utf8');
-          if(!/^===== 184 passed, 0 failed =====$/m.test(log)) throw Error('Expected exactly 184 passed SOURCE chat checks; inspect the actual log before changing floors');
+          if(!/^===== 185 passed, 0 failed =====$/m.test(log)) throw Error('Expected exactly 185 passed SOURCE chat checks; inspect the actual log before changing floors');
           const before=JSON.parse(raw);
           if(before.floors.srcchat!==143 || raw.split('    "srcchat": 143,').length!==2) throw Error('Unexpected chat floor');
-          const note='Raised 1 December: srcchat 143 to 184, after cumulative SOURCE browser dialogue checks passed (184 passed, 0 failed) in follow-up regeneration run '+process.env.GITHUB_RUN_ID+'.';
-          const next=raw.replace('    "srcchat": 143,','    "srcchat": 184,').replace('  "about": [',()=> '  "about": [\n    '+JSON.stringify(note)+',');
+          const note='Raised 1 December: srcchat 143 to 185, after cumulative SOURCE browser dialogue checks passed (185 passed, 0 failed) in follow-up regeneration run '+process.env.GITHUB_RUN_ID+'.';
+          const next=raw.replace('    "srcchat": 143,','    "srcchat": 185,').replace('  "about": [',()=> '  "about": [\n    '+JSON.stringify(note)+',');
           const parsed=JSON.parse(next);
-          if(parsed.floors.srcchat!==184 || Object.keys(before.floors).some(k=>k!=='srcchat'&&before.floors[k]!==parsed.floors[k])) throw Error('Unexpected floor edit');
+          if(parsed.floors.srcchat!==185 || Object.keys(before.floors).some(k=>k!=='srcchat'&&before.floors[k]!==parsed.floors[k])) throw Error('Unexpected floor edit');
           fs.writeFileSync(path,next);
           NODE
           node tools/floors.js srcchat srcconvo
