@@ -1273,6 +1273,16 @@ function relReach(){
  if(RUN.phase==='done')return RUN.reach==null?n:RUN.reach;
  if(RUN.phase!=='run')return 0;
  return Math.min(n,RUN.idx+(RUN.pass>0?1:0));}
+/* Capture the native reached prefix before cooldown changes the phase or
+   truncates the plan. This is the exact local settlement input, not a
+   reservation, billing receipt or record write. No script or profile data
+   is copied. A future shared usage authority must authorize this run
+   separately and reconcile the result of the existing durable save. */
+function relSettlementSlice(){
+ var plan=RUN.plan||[], reach=RUN.halted?relReach():plan.length;
+ return Object.freeze({runId:RUN.id,planN:plan.length,reach:reach,
+  keys:Object.freeze(plan.slice(0,reach))});
+}
 /* WHAT END DID, IN PLAIN WORDS, on the card the run lands on. Said only when the
    run was cut short, and read off the figures the write used, never typed:
    reach and planN from relCoolDown, and added from the meter's own answer. A
@@ -1573,7 +1583,7 @@ function relCoolDown(){
  try{ if(recordObject)recordBefore=JSON.stringify(recordObject); }catch(e){recordBefore=null;}
  /* where the walker stood, read before the phase moves off the list */
  var tally=relCounts();
- var planN=(RUN.plan||[]).length, reach=RUN.halted?relReach():planN;
+ var settlement=relSettlementSlice(), planN=settlement.planN, reach=settlement.reach;
  RUN.done=true; RUN.phase='done';
  relHush();
  /* THE RUN IS OVER HOWEVER THIS ENDS, AND SO IS THE TONE. relRender is what
@@ -1660,9 +1670,9 @@ function relCoolDown(){
     picked: eight picked against three left released eight and charged one.
     relReached narrows the queue when the run is planned; this is the guard
     for any route that reaches here with a queue wider than its plan. */
- var reached={}; (RUN.plan||[]).slice(0,reach).forEach(function(k){reached[String(k).split(':')[0]]=1;});
+ var reached={}; settlement.keys.forEach(function(k){reached[String(k).split(':')[0]]=1;});
  RUN.queue=RUN.queue.filter(function(n){return reached[n.i];});
- if(reach<planN)RUN.plan=RUN.plan.slice(0,reach);
+ RUN.plan=settlement.keys.slice();
  /* what the finished card reports, fixed here: the two counts where the list
     stopped, the elapsed clock stopped with it, and what was running through
     these addresses before the write moved any of it */
