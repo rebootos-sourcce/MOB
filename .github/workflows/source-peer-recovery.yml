@@ -1,0 +1,33 @@
+name: Source peer recovery build
+on:
+  push:
+    branches: [source-peer-build-recovery]
+permissions:
+  contents: write
+jobs:
+  build:
+    if: github.ref == 'refs/heads/source-peer-build-recovery'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install repository build compiler
+        run: npm install --no-audit --no-fund --no-save typescript@5.9.3
+      - name: Build delivery products
+        run: ./atuned_src/BUILD-engine.sh && ./atuned_src/BUILD.sh && ./funnel/BUILD-single.sh
+      - name: Commit regenerated delivery files on recovery branch only
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add source.html engine.js atuned-packed.html funnel/tokens.css funnel/dist
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Regenerate Source peer delivery products"
+          node tools/products.js --self-test
+          node tools/products.js
+          git push origin HEAD:refs/heads/source-peer-build-recovery
