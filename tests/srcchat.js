@@ -640,6 +640,25 @@ require('./net.js').guardBrowser(browser);
     await q.cx.close();
   }
 
+  console.log('\n=== scoped conversational choices ===');
+  {
+    const p=await open(browser,1600,1000);
+    const snap=()=>p.evaluate(()=>({pause:SRC_LISTEN_PAUSE,vent:SRC_VENT,pass:SRC_PASSED,
+      verdicts:SRC_VERDICTS.length,last:SRC_CHAT.filter(r=>r.w==='src').slice(-1)[0]?.q}));
+    await say(p,'Can you just listen for now?'); const a=await snap();
+    await say(p,'I was afraid all night.'); const b=await snap();
+    await say(p,'I do not need advice right now.'); const d=await snap();
+    await say(p,'I would rather not answer that question.'); const q=await snap();
+    await say(p,'You can ask questions again.'); const r=await snap();
+    ok(a.pause&&!a.vent&&!a.pass&&a.last==='I’ll just listen.','temporary listening is not permanent vent: '+JSON.stringify(a));
+    ok(b.pause&&b.last&&!b.last.includes('?'),'ordinary turns stay quiet during temporary listening');
+    ok(d.pause&&d.last==='Okay. No advice.'&&q.pause&&q.last==='Okay. You can leave that unanswered.'&&q.verdicts===b.verdicts,'individual declines do not reject evidence or clear a listening hold');
+    ok(!r.pause&&!r.vent&&!r.pass&&r.last==='Okay.','explicit resume acknowledges without a new question');
+    await say(p,'No more questions.'); await say(p,'You can ask questions again.'); const z=await snap();
+    ok(z.pass&&!z.pause&&z.last==='I’ll keep listening.','temporary resume cannot undo final Move on');
+    await p.cx.close();
+  }
+
   console.log('\n=== ordinary listening does not attach a task to every turn ===');
   {
     const p = await open(browser,1600,1000);

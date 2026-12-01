@@ -1190,7 +1190,7 @@ function stRender(){
      stayed in force, so the next story was answered under the last one's
      rulings (measured: after "that is not me" and "I just want to vent", a
      cleared box and a new story were never asked a question). */
-  if(!ST_TEXT.trim()&&(SRC_PASSED||SRC_VENT||SRC_VERDICTS.length||SRC_LOG.length||SRC_FROM||SRC_CHAT.some(function(r){return r.w==='me';}))){
+  if(!ST_TEXT.trim()&&(SRC_PASSED||SRC_VENT||SRC_LISTEN_PAUSE||SRC_VERDICTS.length||SRC_LOG.length||SRC_FROM||SRC_CHAT.some(function(r){return r.w==='me';}))){
    SRC_PASSED=false; srcFresh(); }
   ST_PARSED=ST_TEXT.trim()?parseStory(ST_TEXT):null; stRefresh(); };
   /* the layer behind has to travel with the text, or a long entry drifts
@@ -2536,7 +2536,7 @@ var SRC_LEDGER=null, SRC_LEDGER_K='';
    by srcFresh; what Commit keeps of it is a seat and an answer, evKept in
    engine/evidence.js (SK1), and never a correction's words. SRC_VENT is the person
    asking to be heard and not asked, the package's VENT. */
-var SRC_VERDICTS=[], SRC_VENT=false;
+var SRC_VERDICTS=[], SRC_VENT=false, SRC_LISTEN_PAUSE=false;
 /* WHERE THE CONVERSATION'S SUBJECT STARTS, 31 October. An offset into
    ST_TEXT, set by srcTurnCommit at the start of a turn that asks to change
    the subject (srcIntent's shift, engine/evidence.js), and nought for the
@@ -2687,7 +2687,7 @@ function srcLandVerdicts(verdicts){
  stDraft();
  if(STV.draftT)stDraftSave();
 }
-function srcFresh(){SRC_VERDICT_TEXT='';SRC_DQ='';SRC_DW='';SRC_DN=0;SRC_DNONE=false;SRC_LOG=[];SRC_DK=[];SRC_VET=null;SRC_VERDICTS=[];SRC_VENT=false;SRC_ASK_K='';SRC_FROM=0;SRC_VFIX='';SRC_VFIXT='';SRC_VK='';
+function srcFresh(){SRC_VERDICT_TEXT='';SRC_DQ='';SRC_DW='';SRC_DN=0;SRC_DNONE=false;SRC_LOG=[];SRC_DK=[];SRC_VET=null;SRC_VERDICTS=[];SRC_VENT=false;SRC_LISTEN_PAUSE=false;SRC_ASK_K='';SRC_FROM=0;SRC_VFIX='';SRC_VFIXT='';SRC_VK='';
  SRC_CHAT=[];SRC_CPRESS=false;SRC_CDRAFT='';
  /* a new entry is a new conversation, so it is greeted once again and the
     short lines a press said before are free to be said */
@@ -2920,7 +2920,7 @@ function srcPaint(){
     rest of the entry, the way Move on is final for it. */
  if(turn.move==='ask'){var Lt=srcLedgerNow(), ct=Lt.claims[turn.seat];
   if(ct&&(ct.state==='rejected'||ct.state==='corrected'))turn={move:'listen'};}
- if(SRC_VENT&&(turn.move==='ask'||turn.move==='listen'))turn={move:'vent'};
+ if((SRC_VENT||SRC_LISTEN_PAUSE)&&(turn.move==='ask'||turn.move==='listen'))turn={move:'vent'};
  /* A TURN THAT IS ONLY TALK IS ANSWERED AS TALK, 31 October: see srcAct in
     engine/evidence.js. It is answered before anything is asked, so a
     person who says "can you hear me" while a seat sits at seven is told it
@@ -2942,7 +2942,7 @@ function srcPaint(){
    truth:!!latest&&(!reflection||!Object.keys(storyDeclinedSeats(SRC_VERDICTS)).length),
    transparency:!history||srcHistoryAllowed(SRC_HISTORY_GRANT),
    nonHarm:!srcSafe(ST_TEXT),
-   patience:!SRC_PASSED&&!SRC_VENT
+   patience:!SRC_PASSED&&!SRC_VENT&&!SRC_LISTEN_PAUSE
   });
   if(!check.ok){reflection=''; history='';}
  }
@@ -3442,7 +3442,11 @@ function srcChatCur(turn,heard,q,ask){
  var said=srcSaidBefore(), keys=srcChatKeysBefore(), lines;
  var quiet=turn.move==='vent'||turn.move==='pass';
  var hl=srcHeardLines(quiet);
- if(turn.act==='ask'){
+ if(turn.act==='listen_pause'){r.key='act|listen_pause'; lines=['I’ll just listen.'];}
+ else if(turn.act==='listen_resume'){r.key='act|listen_resume'; lines=quiet?['I’ll keep listening.']:['Okay.'];}
+ else if(turn.act==='decline_advice'){r.key='act|decline_advice'; lines=['Okay. No advice.'];}
+ else if(turn.act==='decline_question'){r.key='act|decline_question'; lines=['Okay. You can leave that unanswered.'];}
+ else if(turn.act==='ask'){
   var current=SRC_CHAT.filter(function(row){return row.w==='me';}).pop();
   r.key='act|ask'; lines=srcPeerDirectAsk(current&&current.t,quiet)||(quiet?SRC_QUIET_ACT.ask:SRC_ACT_SAY.ask);
  }
@@ -3593,9 +3597,10 @@ function srcChatKeysBefore(){
    and also says a feeling, "what do you mean, I am furious", is about
    being furious, by the same no-seat rule as every act. */
 function srcActNow(){
- var t=null; SRC_CHAT.forEach(function(r){if(r.w==='me')t=r.t;});
+ var t=null, row=null; SRC_CHAT.forEach(function(r){if(r.w==='me'){t=r.t; row=r;}});
  if(!t)return null;
  var it=srcIntent(t);
+ if(it&&/^(?:listen_pause|listen_resume|decline_advice|decline_question)$/.test(it.intent))return row.scope===it.intent?it.intent:null;
  /* A NO IS ANSWERED NOW, 18 November: the verdict was recorded and the reply
     was "Go on, I'm following you", as if nothing had been said. It is an act
     when it carries no seat of its own, like a change of subject. */
@@ -3803,6 +3808,8 @@ function srcIntentLand(v){
   if(!SRC_PASSED&&SRC_LOG.length)SRC_LOG[SRC_LOG.length-1].moved=true;
   SRC_PASSED=true;}
  else if(it.intent==='vent')SRC_VENT=true;
+ else if(it.intent==='listen_pause')SRC_LISTEN_PAUSE=true;
+ else if(it.intent==='listen_resume')SRC_LISTEN_PAUSE=false;
  else if(it.intent==='reject'&&!STV.unsaved){
   /* THE SEAT THE NO IS ABOUT IS THE ONE SOURCE AI LAST SAID OR ASKED, 18
      November: SRC_VET's target is whatever the last question was about and
@@ -3857,7 +3864,9 @@ function srcTurnCommit(v){
     is kept in it because it may already name the new subject; see
     SRC_FROM */
  if(it&&it.intent==='shift')SRC_FROM=a;
- SRC_CHAT.push({w:'me', a:a, b:ST_TEXT.length, t:v});
+ var row={w:'me', a:a, b:ST_TEXT.length, t:v};
+ if(it&&/^(?:listen_pause|listen_resume|decline_advice|decline_question)$/.test(it.intent))row.scope=it.intent;
+ SRC_CHAT.push(row);
  /* the Dashboard's box stands open while Talk is on since 16 November, and
     nothing else writes a spoken turn into it: left stale, the next key
     typed there would set ST_TEXT to the box's older value through oninput

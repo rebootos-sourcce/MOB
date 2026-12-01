@@ -641,6 +641,18 @@ var SRC_INTENT_MAXW={'just listen':5, 'never mind':4, 'nevermind':4, 'drop it':4
    phrase, for vent and move on only. */
 var SRC_REPORT=['told','tells','asked','asks','said','says','yelled','shouted','screamed','begged','ordered'];
 var SRC_SHIFT_PAIR=[['talk about','instead']];
+/* Reported speech is not a live conversational instruction. */
+function srcPeerReportedAfter(raw,nm,at,phrase){
+ var end=nm.map[at+phrase.length];
+ if(typeof end!=='number')return false;
+ var tail=raw.slice(end+1);
+ if(phrase==='can you hear')tail=tail.replace(/^\s+me\b/i,'');
+ var m=/^[\s"'”’]*([,?!])([\s"'”’]*)((?:(?:i|he|she|they|we|you)|(?:my|his|her|their|our)\s+[a-z]+))\s+(?:said|asked|told|says|asks|tells|shouted|yelled)\b/i.exec(tail);
+ return !!m&&(m[1]===','||/[\"'”’]/.test(m[2])||m[3]===m[3].toLowerCase());
+}
+function srcPeerDeclinesShift(s,at,floor){
+ return /\b(?:dont|do not|didnt|did not|doesnt|does not|wouldnt|would not)\s+(?:(?:really|actually)\s+)?want\s+to\s*$/.test(s.slice(Math.max(0,floor+1),at+1));
+}
 function srcIntent(turn){
  var raw=String(turn||''), nm=normMap(raw), s=nm.s, words=s.trim()?s.trim().split(' ').length:0;
  /* Guard every control against reported speech. Negation and short
@@ -654,7 +666,22 @@ function srcIntent(turn){
  }
  /* Direct whole-turn listening requests use the existing entry-wide
     vent contract. Advice-only and one-question declines are separate. */
- if(/^(?:please )?(?:just hear me out|i only want you to listen|can you just listen for now|i just want to be heard)$/.test(s.trim()))
+ /* Scope is explicit. A temporary pause, an individual decline and a
+    request not to give advice do not grant permission to change the entry. */
+ var direct=raw.trim().replace(/[.!?]+$/,'').trim().replace(/[’]/g,"'");
+ var quoted=/^["“']|["”']$/.test(direct);
+ if(!quoted){
+  if(/^(?:please )?(?:can you )?just listen for now$/i.test(direct)||/^(?:please )?listen without questions for now$/i.test(direct))
+   return {intent:'listen_pause',cue:s.trim()};
+  if(/^(?:okay[,.]?\s+)?(?:you can ask questions again|please ask questions again|we can go back to questions|can we go back to questions)$/i.test(direct))
+   return {intent:'listen_resume',cue:s.trim()};
+  if(/^(?:i (?:don't|do not) (?:need|want) advice(?: right now)?|no advice(?: please)?|please don't give me advice)$/i.test(direct))
+   return {intent:'decline_advice',cue:s.trim()};
+  if(/^(?:i(?:'d| would) rather not answer (?:that|this)(?: question)?|i (?:don't|do not) want to answer (?:that|this)(?: question)?|can we skip (?:that|this) question|please skip (?:that|this) question)$/i.test(direct))
+   return {intent:'decline_question',cue:s.trim()};
+ }
+ if(quoted&&/^(?:please )?(?:can you )?just listen for now$/.test(s.trim()))return null;
+ if(/^(?:please )?(?:just hear me out|i only want you to listen|i just want to be heard)$/.test(s.trim()))
   return {intent:'vent',cue:s.trim()};
  if(!words)return null;
  for(var i=0;i<SRC_INTENT_ORDER.length;i++){var k=SRC_INTENT_ORDER[i], list=SRC_INTENT[k];
@@ -668,7 +695,7 @@ function srcIntent(turn){
   if((k==='reject'||k==='clarify'||k==='vent'||k==='move_on')&&words>SRC_INTENT_SHORT)continue;
   for(var j=0;j<list.length;j++){var c=' '+list[j]+' ', at=s.indexOf(c);
    if(at<0)continue;
-   while(at>=0&&clause(at).reported)at=s.indexOf(c,at+1);
+   while(at>=0&&(clause(at).reported||srcPeerReportedAfter(raw,nm,at,list[j])||(k==='shift'&&srcPeerDeclinesShift(s,at,clause(at).floor))))at=s.indexOf(c,at+1);
    if(at<0)continue;
    if(SRC_INTENT_MAXW[list[j]]&&clause(at).words>SRC_INTENT_MAXW[list[j]])continue;
    /* the phrases that carry their own no are read as said; the others are
@@ -676,7 +703,7 @@ function srcIntent(turn){
    if(k!=='clarify'&&!/^(dont|do not)/.test(list[j])&&srcNegated(s,at+1,clause(at).floor))continue;
    return {intent:k, cue:list[j]};}
   if(k==='shift')for(var q=0;q<SRC_SHIFT_PAIR.length;q++){var a=s.indexOf(' '+SRC_SHIFT_PAIR[q][0]+' ');
-   if(a>=0&&!clause(a).reported&&!srcNegated(s,a+1,clause(a).floor)&&s.indexOf(' '+SRC_SHIFT_PAIR[q][1]+' ',a)>a)
+   if(a>=0&&!clause(a).reported&&!srcPeerDeclinesShift(s,a,clause(a).floor)&&!srcNegated(s,a+1,clause(a).floor)&&s.indexOf(' '+SRC_SHIFT_PAIR[q][1]+' ',a)>a)
     return {intent:'shift', cue:SRC_SHIFT_PAIR[q].join(' ')};}}
  return null;}
 
@@ -760,7 +787,7 @@ function srcAct(turn){
      var prefix=normMap(clause).s.trim().split(' '), last=prefix.pop();
      if(k==='complain'&&last==='keep'&&prefix[prefix.length-1]==='you'){prefix.pop(); last=prefix.pop();}
      if(/^(me|him|her|us|them|you)$/.test(last))last=prefix.pop();
-     if(SRC_REPORT.indexOf(last)<0)break;
+     if(SRC_REPORT.indexOf(last)<0&&!srcPeerReportedAfter(raw,nm,at,list[j]))break;
      at=s.indexOf(' '+list[j]+' ',at+1);
     }
     if(at<0)continue;
