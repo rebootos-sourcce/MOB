@@ -3410,6 +3410,7 @@ function srcChatCur(turn,heard,q,ask){
     push picked. */
  var said=srcSaidBefore(), keys=srcChatKeysBefore(), lines;
  var quiet=turn.move==='vent'||turn.move==='pass';
+ var hl=srcHeardLines(quiet);
  if(turn.act==='ask'){
   var current=SRC_CHAT.filter(function(row){return row.w==='me';}).pop();
   r.key='act|ask'; lines=srcPeerDirectAsk(current&&current.t,quiet)||(quiet?SRC_QUIET_ACT.ask:SRC_ACT_SAY.ask);
@@ -3449,6 +3450,11 @@ function srcChatCur(turn,heard,q,ask){
     other thread, Source AI listens, round SK */
  else if(top&&!srcLedgerNow().thread&&srcLedgerNow().claims[top.seat]&&
   ['rejected','corrected'].indexOf(srcLedgerNow().claims[top.seat].state)>=0){r.key='say|'; lines=[];}
+ /* A fresh, vetted explicit contrast connects what the person intended
+    with what they did. In ordinary listening it is more relevant than
+    repeating an evidence-seat mirror. Keep the existing safety, quiet,
+    explicit question, correction and reflection paths above it. */
+ else if(turn.move==='listen'&&hl.sp.indexOf('contrast|')===0){r.key='say|'; lines=[hl.lines[0]];}
  else if(top){var L=srcLedgerNow(), c=(L.thread&&L.claims[L.thread])||top, w=srcQuote(c.words), ctx={text:srcConvText(), ledger:L};
   /* SAID AS FACT ONCE THE PERSON SAID IT FITS, SAID AS A GUESS BEFORE, 17
      November. It used to drop the place outright until a yes, which is why
@@ -3471,7 +3477,6 @@ function srcChatCur(turn,heard,q,ask){
     and "I'm listening" the answer to the next; now the answer is about what
     was said when it can be, and otherwise one of seven that are tried in
     turn. */
- var hl=srcHeardLines(quiet);
  /* A direct conversational act must still receive a relevant answer
     after its wording pool is exhausted. Reuse appropriate language
     rather than selecting an unused but unrelated acknowledgement. */
@@ -3686,15 +3691,35 @@ var SRC_QUIET_ACT={
 function srcPeerContrast(text,prior){
  var now=String(text||'').trim().replace(/[.!]$/,'').toLowerCase();
  var before=String(prior||'').trim().replace(/[.!]$/,'').toLowerCase();
- var intend='(wanted|meant|planned|tried) to (stay|leave|speak|stop|wait|say no|say yes|ask for help|stay quiet)';
- var acted='(left|stayed|spoke|stopped|waited|said yes|said no|asked for help|stayed quiet|walked away)';
- var m=new RegExp('^i '+intend+',? but i '+acted+'$').exec(now);
- if(m)return 'You '+m[1]+' to '+m[2]+', but you '+m[3]+'.';
+ var intend='((?:(?:really )?(?:wanted|meant|planned|tried|hoped)|was (?:going|hoping)) to (?:stay|leave|speak(?: up)?|stop|wait|say no|say yes|ask for help|stay quiet))';
+ var acted='(left|stayed|spoke|stopped|waited|said yes|said no|asked for help|stayed quiet|walked away|walked out|kept quiet|ended up leaving)';
+ var peerIntention=function(s){return s.replace(/^was (going|hoping) to /,'were $1 to ');};
+ var m=new RegExp('^i '+intend+'(?:,? but (?:i )?|\\. instead,? i )'+acted+'$').exec(now);
+ if(m)return 'You '+peerIntention(m[1])+', but you '+m[2]+'.';
  m=new RegExp('^i '+acted+',? but i '+intend+'$').exec(now);
- if(m)return 'You '+m[1]+', but you '+m[2]+' to '+m[3]+'.';
- m=new RegExp('^but i '+acted+'$').exec(now);
+ if(m)return 'You '+m[1]+', but you '+peerIntention(m[2])+'.';
+ m=new RegExp('^(?:but i |instead,? i )'+acted+'$').exec(now);
  var p=new RegExp('^i '+intend+'$').exec(before);
- if(m&&p)return 'You '+p[1]+' to '+p[2]+', but you '+m[1]+'.';
+ if(m&&p)return 'You '+peerIntention(p[1])+', but you '+m[1]+'.';
+ /* Bounded plans with a stated object, not free-text inference. */
+ var person='(?:friend|sister|brother|mother|father|partner|colleague|manager|teacher|parents)';
+ var thing='(?:degree|course|project|report|assignment|book|application|training)';
+ var task='(?:(?:call|text|email|visit) my '+person+'|(?:finish|complete|start) my '+thing+')';
+ var plan='((?:(?:really )?(?:wanted|meant|planned|tried|hoped)|was (?:going|hoping)) to '+task+')';
+ var result='(forgot|dropped out|ran out of time|missed it|put it off)';
+ var perspective=function(s){return peerIntention(s).replace(/\bmy\b/g,'your');};
+ m=new RegExp('^i '+plan+'(?:,? but (?:i )?|\\. instead,? i )'+result+'$').exec(now);
+ if(m)return 'You '+perspective(m[1])+', but you '+m[2]+'.';
+ m=new RegExp('^(?:but i |instead,? i )'+result+'$').exec(now);
+ p=new RegExp('^i '+plan+'$').exec(before);
+ if(m&&p)return 'You '+perspective(p[1])+', but you '+m[1]+'.';
+ /* Keep distinct stated events distinct: no invented causal connective. */
+ var outcome='(ended up (?:leaving|staying|waiting|walking away|staying quiet))';
+ m=new RegExp('^i '+intend+'\\. i '+outcome+'$').exec(now);
+ if(m)return 'You '+peerIntention(m[1])+'. You '+m[2]+'.';
+ m=new RegExp('^i '+outcome+'$').exec(now);
+ p=new RegExp('^i '+intend+'$').exec(before);
+ if(m&&p)return 'You '+peerIntention(p[1])+'. You '+m[1]+'.';
  return '';
 }
 /* Answer the direct question using its recognized cue, without new evidence or history. */

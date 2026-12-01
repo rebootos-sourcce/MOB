@@ -729,7 +729,7 @@ var SRC_ACT_ORDER=['check','complain','ask','thanks','bye','greet','brief'];
 var SRC_ACT_MAXW={'you keep saying':6,'you keep asking':6};
 var SRC_ACT_SHORT={check:8, complain:SRC_INTENT_SHORT, ask:SRC_INTENT_SHORT, thanks:5, bye:4, greet:6, brief:5};
 function srcAct(turn){
- var s=normMap(String(turn||'')).s, ws=s.trim()?s.trim().split(' '):[];
+ var raw=String(turn||''), nm=normMap(raw), s=nm.s, ws=s.trim()?s.trim().split(' '):[];
  if(!ws.length)return null;
  for(var i=0;i<SRC_ACT_ORDER.length;i++){var k=SRC_ACT_ORDER[i], list=SRC_ACT[k];
   if(ws.length>SRC_ACT_SHORT[k])continue;
@@ -738,6 +738,19 @@ function srcAct(turn){
    continue;}
   for(var j=0;j<list.length;j++){var at=s.indexOf(' '+list[j]+' ');
    if(at<0)continue;
+   /* A reported question belongs to the story, not to Source AI.
+      Match within the same clause, and keep later direct occurrences. */
+   if(k==='ask'||k==='check'||k==='complain'||k==='greet'){
+    while(at>=0){
+     var before=raw.slice(0,nm.map[at+1]), clause=before.split(/[.!?;\n]/).pop();
+     var prefix=normMap(clause).s.trim().split(' '), last=prefix.pop();
+     if(k==='complain'&&last==='keep'&&prefix[prefix.length-1]==='you'){prefix.pop(); last=prefix.pop();}
+     if(/^(me|him|her|us|them|you)$/.test(last))last=prefix.pop();
+     if(SRC_REPORT.indexOf(last)<0)break;
+     at=s.indexOf(' '+list[j]+' ',at+1);
+    }
+    if(at<0)continue;
+   }
    /* a greeting opens the turn, "hi" anywhere else is a word in a story;
       "how are you" is the one asked anywhere in it. NO NEGATION GUARD,
       unlike srcIntent: every act but brief is a question to Source AI, and

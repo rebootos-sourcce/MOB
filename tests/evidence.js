@@ -343,6 +343,10 @@ g('SK2b · a turn that is only talk: a check, a question to Source AI, a greetin
  ok(a('I was afraid all night.')===null&&a('')===null,'and a feeling is not an act at all');
  ok(a('Can you hear me? I have been so anxious about the meeting tomorrow morning at the office.')===null,'a long turn is never an act, whatever it opens on');}
 
+g('SOURCE peer: reported speech is not a direct conversational act');
+{const cases=[["My sister asked, are you human?",null],["I asked him, can you hear me?",null],["My dad said what do you do?",null],["She asked me: 'Who are you?'",null],["He said, are you there?",null],["I told her, how are you?",null],["She said, you keep repeating yourself.",null],["She asked me. Can you hear me?","check"],["She said no. Who are you?","ask"],["No, can you hear me?","check"],["Hello, can you hear me?","check"],["Can you hear me?","check"],["Are you there?","check"],["Are you human?","ask"],["Who are you?","ask"],["How does this work?","ask"],["Well, how are you?","greet"],["Hi.","greet"],["You keep repeating yourself.","complain"],["Thank you.","thanks"],["Goodbye.","bye"],["Okay.","brief"],["I said hi to him and he walked off.",null],["I was afraid all night.",null],["Okay so then she left.",null],["She asked me; are you there?","check"],["She asked me\nCan you hear me?","check"],["He said no, can you hear me?","check"],["I asked her why.",null],["She asked, who are you? Who are you?","ask"],["He said. You keep repeating yourself.","complain"],["You said that already.","complain"],["She said, you already asked.",null],["What is this?","ask"],["No.","brief"]];
+ for(const [input,want] of cases){const act=E.srcAct(input);ok((act?act.act:null)===want,'reported/direct act: '+JSON.stringify({input,want,got:act}));}}
+
 g('SK3 · the package\'s thirty vectors, run against this engine: what holds, and what is known not to');
 {const fs=require('fs'), crypto=require('crypto'), f=path.resolve('tests/fixtures/source_semantic_contract_vectors.json');
  const raw=fs.readFileSync(f);
