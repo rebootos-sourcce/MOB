@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v3606 9e64e64a 2026-12-01 07:41"><head><meta charset="utf-8">
+<html lang="en" data-build="v3608 1c8a7256 2026-12-01 10:15"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -21293,6 +21293,11 @@ var UNPACK_BASE={
     the 21 laws added up (cqSum, engine/compute.js), and coherence is what
     that integrity holds up. The coherence sentence below is not touched. */
  'cq':'CQ is the Laws of Moral Integrity added up, the integrity that coherence is built on.',
+ /* UP AND DOWN ON THE RELEASE, 1 December. The caption under the release's
+    row said these two in print; he struck it, so they are reached here, on
+    hover and tap, beside CQ and DQ, which already were. */
+ 'rel:up':'Up is how far this release has lifted your CQ so far.',
+ 'rel:down':'Down is how far this release has moved your DQ so far.',
  /* THE LAWS OF ACTION, 22 October. The six gates took the name the three sets
     of laws share, read as right action against wrong action. Each sentence
     says what the move does to a strong feeling, the drill's own words, and
@@ -85995,11 +86000,30 @@ function relShort(at,i,head){
   return r?REL_ENTRY[(i-1)%REL_ENTRY.length]+r+'.':head;}
  var t=relRefTail(at,head);
  return t?REF_ENTRY[(i-1)%REF_ENTRY.length]+t+'.':head;}
+/* A PASS WALKS THE CARD, 1 December, P0. His words, over a screenshot of five
+   rows at Pride all reading "that I am completely overwhelmed and cannot turn
+   it off.": "the text is being repeated. This is not using my rules." Every
+   pass said the head's own words, so a block was one sentence a hundred times,
+   and his rules say otherwise: a card is fifty statements a side in five
+   escalating bands (C3_BAND), and "repeating the same emotional word" is the
+   first of the ways a card fails (C3_FAIL). So pass p is the card's line p
+   positions on from the head, both halves on the same p, which keeps every
+   release line paired with the truth the card prints beside it (round QM, "in
+   the same order, in the same intensity descriptor"). Nothing is invented:
+   addrLine cycles the printed card, so a card with five lines a side says five
+   distinct lines and then comes round again, and an address with one written
+   sentence (an axes card, the strict syntax) still has one. That is a gap in
+   the written cards, reported, and not hidden here. The plan key and the meter
+   are untouched: a pass is still a spoken pass at the same address and opens
+   nothing, and the same key and pass are always the same sentence. */
+function relPassAt(at,pass){
+ return pass>0?{n:at.n,ch:at.ch,line:(at.line|0)+pass,key:at.key}:at;}
 function relStepAt(at,pass){
  if(!at||!at.n)return null;
- var h=relHead(at);
- return pass>0?{kind:'pass',text:relShort(at,pass,h.text),truth:h.truth,at:at,ai:!!h.ai}
-  :{kind:'head',text:h.text,truth:h.truth,at:at,src:h.src,ai:!!h.ai};}
+ if(pass>0){var h=relHead(relPassAt(at,pass));
+  return {kind:'pass',text:relShort(at,pass,h.text),truth:h.truth,at:at,ai:!!h.ai};}
+ var h0=relHead(at);
+ return {kind:'head',text:h0.text,truth:h0.truth,at:at,src:h0.src,ai:!!h0.ai};}
 function relCur(){
  if(RUN.phase==='welcome'){var w=relWelcome();
   return {kind:'welcome',text:w[Math.min(RUN.line,w.length-1)]};}
@@ -86066,9 +86090,8 @@ function relSecFrom(from){
   var i0=f.phase==='run'?f.idx:0, p0=f.phase==='run'?f.pass:0;
   for(i=i0;i<(RUN.plan||[]).length;i++){
    var at=relAt(i); if(!at||!at.n)continue;
-   var h=relHead(at);
    for(var p=(i===i0?p0:0);p<RUN.dose;p++)
-    s+=relStepSec(p?{kind:'pass',text:relShort(at,p,h.text)}:{kind:'head',text:h.text});}}
+    s+=relStepSec(relStepAt(at,p));}}
  var c0=f.phase==='done'?f.cool:0;
  for(i=c0;i<COOLING.length;i++)s+=relSec({kind:'cool',text:COOLING[i]});
  return s;}
@@ -86411,10 +86434,6 @@ function relClosePlan(){COOLING=relClosing(relCounts(true),false);}
    is shown only on the person's own record. */
 function relTally(c,live){
  if(!c||!c.of)return '';
- /* A ZERO IS A DASH. "0 patterns" reads nought of a thing where the slot has
-    nothing to say yet. Round J13. */
- function fig(lbl,n,u){return '<div class="rel-fig"><span>'+lbl+'</span><b>'
-  +(n?n+'<small> '+u+'</small>':'\u2013')+'</b></div>';}
  /* the person's own record only, the same guard relProject and relCoolDown
     already read S.who by, not a worked example's */
  var hist=(typeof S!=='undefined'&&S.who===0&&typeof CURP!=='undefined'&&CURP&&CURP.meter)?CURP.meter:null;
@@ -86436,20 +86455,23 @@ function relTally(c,live){
     readings that count down and up. Six across wrapped CQ onto a row of its
     own at 390; five fit. */
  return '<div class="rel-clock rel-figs">'
-  +fig('Remaining',c.left,c.left===1?'line':'lines')
+  /* REMAINING IS GONE, 1 December. His words on the same screenshot: "I
+     should have crossed out the time at the bottom as well, because we
+     already have it at the upper right-hand side." Remaining was the one
+     countdown left in the bottom cluster, the lines still to say, and the
+     top right's Left says the same run's end as time. */
   +(live&&live.dq!=null?'<div class="rel-fig"><span class="tipu"'+unpAttr('dq',null,'DQ')+'>DQ</span><b>'+live.dq.toFixed(2)+'</b></div>'
-    +'<div class="rel-fig"><span>Down</span><b>'+Math.max(0,live.dq0-live.dq).toFixed(2)+'</b></div>':'')
+    +'<div class="rel-fig"><span class="tipu"'+unpAttr('down','rel','Down')+'>Down</span><b>'+Math.max(0,live.dq0-live.dq).toFixed(2)+'</b></div>':'')
   /* CQ and how far it has come up, round QQ, see CQ, COUNTED UP above */
   +(live&&live.cq!=null?'<div class="rel-fig" id="relcq"><span class="tipu"'+unpAttr('cq',null,'CQ')+'>CQ</span><b>'+live.cq.toFixed(2)+'</b></div>'
-    +'<div class="rel-fig" id="relcqup"><span>Up</span><b>'+Math.max(0,live.cq-live.cq0).toFixed(2)+'</b></div>'
+    +'<div class="rel-fig" id="relcqup"><span class="tipu"'+unpAttr('up','rel','Up')+'>Up</span><b>'+Math.max(0,live.cq-live.cq0).toFixed(2)+'</b></div>'
     :live&&live.cqUnread?'<div class="rel-fig" id="relcq"><span class="tipu"'+unpAttr('cq',null,'CQ')+'>CQ</span><b>\u2013</b></div>':'')
   +'</div>'
-  /* every figure on the row says what it is in the same place, round PO */
-  +(live&&(live.dq!=null||live.cq!=null||live.cqUnread)?'<div class="rel-ct rel-figs-s" id="relfigmean">'
-    +(live.cq!=null?'CQ is your coherence number, how closely you keep the 21 laws. Up is how far this release has lifted it. '
-     :live.cqUnread?'CQ is your coherence number, how closely you keep the 21 laws. It is not read yet, because no law is answered. ':'')
-    +(live.dq!=null?'DQ is your shadow reading, the charge your body still holds. Down is how far this release has moved it.':'')
-    +'</div>':'')
+  /* THE CAPTION UNDER THE ROW IS GONE, 1 December, struck on his
+     screenshot ("CQ is your coherence number ..."). Round PO printed what
+     each figure means beside it; the 27 November ruling (UNPACK EVERY SYMBOL)
+     keeps that meaning on hover and tap only, and every figure on the row
+     carries it there now, Up and Down included. */
   +((tw||at)?'<div class="rel-ct rel-figs-s">'+esc([tw,at].filter(Boolean).join(' '))+'</div>':'');}
 /* THE CLOCK IN THE CORNER, round QM. Elapsed and Left sat in their own row
    under the counts and fell below the first screen once the list took the
@@ -86461,14 +86483,6 @@ function relTopClock(){
  return '<span class="rel-tclk">'+relDial(total?1-left/total:0)
   +'<span class="rel-tclk-f"><b id="relel">'+relMMSS(relElapsed())+'</b><em>elapsed</em></span>'
   +'<span class="rel-tclk-f rel-tclk-l"><b>'+relMMSS(left)+'</b><em>left</em></span></span>';}
-/* which address of the run the card is on, counted in the order the plan
-   speaks them. "pattern 1 of 4" stood here and counted plan blocks, four to an
-   address, under the same word the two counts above now use for lines. */
-function relAddrAt(){
- var seen=[], at=0;
- (RUN.plan||[]).forEach(function(k,i){var a=String(k).split(':')[0];
-  if(seen.indexOf(a)<0)seen.push(a); if(i===RUN.idx)at=seen.indexOf(a);});
- return {at:at,of:seen.length};}
 /* ============================================================
    THE RUNNING CLOCK AND THE TWO MINUTES. "You should see a running
    log of how long it's running", and after the list, "wait for two
@@ -87323,11 +87337,11 @@ function relSwitches(n){return relVoiceRow()+relToneRow(n)+relBuzzRow();}
    seam the next line is still on screen.
 
    LOOKING NEVER MOVES THE RUN. The walker's place is RUN.idx and
-   RUN.pass, and nothing in this section writes either. Scrolling, Back,
-   Forward and the map move what is shown. RUN.look says the person has
-   moved it, and while it is set the list stops following the live line,
-   so somebody reading ahead is not pulled back every four seconds. Now
-   puts it back.
+   RUN.pass, and nothing in this section writes either. Scrolling moves what
+   is shown. RUN.look says the person has moved it, and while it is set the
+   list stops following the live line, so somebody reading ahead is not
+   pulled back every four seconds. Six seconds with the hand off it puts it
+   back (relCarLook), since Now went on 1 December.
    ============================================================ */
 /* the plan entries of the address the walker is on, which are contiguous
    because meterPlan walks the queue address by address */
@@ -87452,9 +87466,11 @@ function relPiles(){
    ============================================================ */
 function relPickN(v){
  return Object.keys(RUN.heavy||{}).filter(function(k){return RUN.heavy[k]===v;}).length;}
+/* "BANK, LINES PICKED" IS GONE, 1 December, struck on his screenshot. Submit
+   and Recycle stay; each carries the count in its own label for a screen
+   reader and is off while nothing is picked, which is what the count said. */
 function relBankHtml(){
  return '<div class="rel-bk" id="relbk" role="group" aria-label="Lines picked for your bank">'
-  +'<span class="rel-bk-f"><span class="rel-bk-l">Bank</span><b id="relbkn">\u2013</b><em id="relbku">picked</em></span>'
   +'<button type="button" class="btn rel-b" id="relbksub">Submit</button>'
   +'<button type="button" class="btn rel-b" id="relbkrec">Recycle</button></div>';}
 function relBankSubmit(){
@@ -87479,18 +87495,10 @@ function relMarksRedraw(){
  if(car)car.querySelectorAll('[data-relh]').forEach(function(r){relRowSync(r,r.getAttribute('data-relh'));});
  relHeavyHint();}
 function relHeavyHint(){
- var pick=relPickN('bank'), kept=relPickN('kept');
- var n=document.getElementById('relbkn'), u=document.getElementById('relbku'),
-  sb=document.getElementById('relbksub'), rc=document.getElementById('relbkrec');
- /* A ZERO IS A DASH, round J13, and the slot keeps its label */
- if(n)n.textContent=pick?String(pick):'\u2013';
- if(u)u.textContent=pick===1?'line picked':'lines picked';
+ var pick=relPickN('bank');
+ var sb=document.getElementById('relbksub'), rc=document.getElementById('relbkrec');
  if(sb){sb.disabled=!pick; sb.setAttribute('aria-label','Submit '+pick+(pick===1?' line':' lines')+' to your bank');}
- if(rc){rc.disabled=!pick; rc.setAttribute('aria-label','Recycle '+pick+(pick===1?' pick':' picks'));}
- var e=document.getElementById('relhv'); if(!e)return;
- e.textContent=pick?'Submit keeps them in your bank, the lines still to release. Recycle puts them back unmarked.'
-  :kept?kept+(kept===1?' line is':' lines are')+' submitted to your bank. Swipe right on a line to pick another.'
-  :'Tap or swipe right on a line that feels heavy to pick it for your bank, the lines still to release. Swipe left to weight it in your shadow, the load you still carry.';}
+ if(rc){rc.disabled=!pick; rc.setAttribute('aria-label','Recycle '+pick+(pick===1?' pick':' picks'));}}
 /* THE HEAVIEST, ON THE FINISHED CARD. "Note the patterns that felt heaviest.
    That's the work." The lines marked while they were said, each under the
    address it was said at, with the same double ring the list marks them with,
@@ -87572,7 +87580,6 @@ function relCss(){
   '.rel-card.rel-hz .rel-act-lr{background:var(--bg)}',
   '.rel-hd .rel-hdt .seg{display:inline-flex}',
   '.rel-cr{--ch:min(360px,44vh)}',
-  '.rel-cr .rel-cr-hint{margin:6px 0 0;font-size:13px;color:var(--dim)}',
   /* A FEATHER AT THE TWO EDGES, and only there. The gradient is the steps,
      counted in rows; the feather is the window's own edge, so a row passing
      out of the list thins away over 24 pixels instead of being cut through
@@ -87675,7 +87682,6 @@ function relCss(){
   'body.lumen .rel-cr .rel-cr-i{color:var(--c,var(--ink))}',
   /* the live row's sentence carries .rel-line for the gates, and not its look */
   '.rel-cr .rel-line{margin:0;min-height:0;font-size:inherit;line-height:inherit;font-weight:inherit;color:inherit}',
-  '.rel-cr .rel-cr-nav{display:flex;justify-content:center;margin:8px 0 2px}',
   /* THE PROMPT, top and centre. It changes twice an address, at the turn from
      release to reframe and back, and arrives on the element duration. */
   '.rel-pr{margin:2px auto 10px;max-width:540px;min-height:4.4em;text-align:center}',
@@ -87851,16 +87857,9 @@ function relCss(){
   '.rel-figs-s{font-family:var(--sans);margin:0 auto 6px;max-width:560px;line-height:1.5}',
   '.rel-fs #relhd .rel-plate{margin:8px 0 0}',
   '.rel-fs #relhd .rel-plate .rel-ct{display:block;margin-top:2px}',
-  '.rel-plate .rel-nw{white-space:nowrap}',
-  '.rel-fs .rel-scr{margin-top:6px}.rel-fs .rel-cr .rel-cr-nav{margin:2px 0 0}',
-  '.rel-fs .rel-cr .rel-cr-hint{margin-top:4px}',
   /* THE BANK PICK, round QQ: the count and its two presses on one centred row
      under the list, the label over the figure the way every figure here reads */
   '.rel-cr .rel-bk{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 12px;margin:10px auto 0}',
-  '.rel-cr .rel-bk-f{display:inline-flex;align-items:baseline;gap:6px;min-width:120px;justify-content:center}',
-  '.rel-cr .rel-bk-l{font-size:11px;font-weight:600;letter-spacing:.06em;color:var(--dim)}',
-  '.rel-cr .rel-bk-f b{font-family:var(--num);font-variant-numeric:tabular-nums;font-size:22px;font-weight:500;color:var(--alarm)}',
-  '.rel-cr .rel-bk-f em{font-style:normal;font-size:12.5px;color:var(--dim)}',
   '.rel-cr .rel-bk .rel-b{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 16px}',
   '.rel-cr .rel-bk .rel-b:disabled{opacity:.45;cursor:default}',
   /* a submitted line keeps the filled mark and reads Banked */
@@ -87942,27 +87941,6 @@ function relCss(){
   ' transition:transform var(--t-element) var(--ease-out)}',
   '.rel-lr-m.m-ref .rel-lr-b i{background:var(--au)}',
   '.rel-lr-L .rel-lr-b i{transform-origin:100% 50%}.rel-lr-R .rel-lr-b i{transform-origin:0 50%}',
-  /* ---- the four blocks and the scrub ---- */
-  '.rel-scr{margin:10px auto 0;max-width:560px;width:100%}',
-  '.rel-scr-h{display:flex;font-size:11px;font-weight:600;letter-spacing:.06em;color:var(--dim)}',
-  '.rel-scr-h span{flex:1;text-align:center}.rel-scr-h span+span{color:color-mix(in srgb,var(--au) 80%,var(--dim))}',
-  '.rel-scr-t{position:relative;height:44px;overflow:clip}',
-  '.rel-scr-sg{position:absolute;left:11px;right:11px;top:50%;height:6px;margin-top:-3px;display:flex;gap:3px}',
-  '.rel-sg{position:relative;height:100%;border-radius:3px;background:color-mix(in srgb,var(--accent) 36%,transparent)}',
-  '.rel-sg[data-half="ref"]{background:color-mix(in srgb,var(--au) 42%,transparent)}',
-  '.rel-sg[data-half="end"]{background:color-mix(in srgb,var(--ink) 14%,transparent);min-width:3px}',
-  /* where the voice is: a tick moved by transform across the track's width */
-  '.rel-scr-now{position:absolute;left:11px;right:11px;top:0;bottom:0;pointer-events:none;',
-  ' transform:translateX(calc(var(--k,0) * 100%));transition:transform var(--t-surface) var(--ease-out)}',
-  '.rel-scr-now::before{content:"";position:absolute;left:-1px;top:50%;width:2px;height:16px;margin-top:-8px;border-radius:1px;background:var(--ink)}',
-  '.rel-scr input[type=range]{position:absolute;inset:0;width:100%;height:100%;margin:0;background:transparent;',
-  ' -webkit-appearance:none;appearance:none;cursor:pointer;touch-action:none}',
-  '.rel-scr input[type=range]::-webkit-slider-runnable-track{height:100%;background:transparent}',
-  '.rel-scr input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:11px;',
-  ' border-radius:50%;border:2px solid var(--ink);background:var(--bg);box-shadow:0 0 0 4px color-mix(in srgb,var(--bg) 70%,transparent)}',
-  '.rel-scr input[type=range]::-moz-range-track{background:transparent}',
-  '.rel-scr input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;border:2px solid var(--ink);background:var(--bg)}',
-  '.rel-scr input[type=range]:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--r-s)}',
   /* ---- the switches, one centred row ---- */
   '.rel-sws{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 30px;margin:18px auto 0}',
   '.rel-fs .rel-sws .ac-tog,.rel-fs .rel-sws .ac-tog+.ac-tog{margin:0;padding:4px 0;border:0;min-height:0;gap:12px;text-align:left}',
@@ -88045,7 +88023,7 @@ function relCss(){
   ' .rel-foot.rel-act{padding:10px 12px calc(14px + env(safe-area-inset-bottom,0px));gap:8px}',
   ' .rel-sws{gap:0 18px}.rel-rs-n{font-size:28px}}',
   '@media (prefers-reduced-motion:reduce){.rel-fs>.rel-far{animation:none;transition:none}',
-  ' .rel-fill,.rel-dot,.rel-lr,.rel-lr-b i,.rel-scr-now,.rel-cr .rel-cr-i{transition:none}',
+  ' .rel-fill,.rel-dot,.rel-lr,.rel-lr-b i,.rel-cr .rel-cr-i{transition:none}',
   ' .rel-res-in>*,.rel-res-in>.rel-mark,.rel-mark{animation:none}}'].join('\n');
  document.head.appendChild(st);}
 function relCar(sp){
@@ -88087,13 +88065,16 @@ function relCar(sp){
     words on them. */
  return '<div class="rel-cr" id="relcar" data-span="'+esc(sp.key)+'">'
   +'<div class="rel-cr-l" id="relcarl" tabindex="0" role="region" aria-label="The list">'+rows+'</div>'
-  +relScrubHtml(sp)
-  +'<div class="rel-cr-nav"><span class="seg" role="group" aria-label="Move the list">'
-  +'<button type="button" id="relback" aria-label="Back">'+relIc('up')+'</button>'
-  +'<button type="button" id="relnow" aria-pressed="true" aria-label="Now">'+relIc('now')+'</button>'
-  +'<button type="button" id="relfwd" aria-label="Forward">'+relIc('down')+'</button></span></div>'
-  +relBankHtml()
-  +'<div class="rel-cr-hint" id="relhv"></div></div>';}
+  /* THE SCRUB, BACK, NOW AND FORWARD, AND THE HINT ARE GONE, 1 December. His
+     words, over a screenshot of this screen struck in red: the Release and
+     Reframe bar repeats the stepper already at the top of the screen, and of
+     the three buttons under it, "I don't know what those buttons beneath them
+     do, so let's remove that." The swipe instruction under the bank is the
+     how-to the 27 November ruling takes off every surface. The list still
+     scrolls by finger, wheel and keyboard, and it goes back to the line being
+     said on its own once the hand is off it (relCarLook), which is what Now
+     did. */
+  +relBankHtml()+'</div>';}
 /* one line of the list. data-pile carries which pile a heavy mark is in, so
    the sheet can tint it and the word beside the ring can say it. col is the
    seat's colour, round QR, "it's the color of the chakra being": the line is
@@ -88113,46 +88094,9 @@ function relRow(k,num,text,col,ai){
   +(v==='kept'?' data-kept="1"':'')+(RUN.books&&RUN.books[k]?' data-book="1"':'')+'>'
   +'<span class="rel-cr-n">'+num+'</span><span class="rel-cr-t'+(ai?' src-ai':'')+'">'+(ai?srcMark(AXC_AI_TIP).replace(' tabindex="0"',''):'')+relLineHtml(text)+'</span>'
   +'<span class="rel-cr-m" aria-hidden="true"><i class="rel-cr-f"></i><span class="rel-cr-hv">'+(v?relPileWord(v):'Heavy')+'</span></span></button>';}
-/* ============================================================
-   THE TWO PASSES, DRAWN, AND THE SCRUB ON THEM, round QM.
-
-   His words: "we do the escalation of the story for one side of the nerve
-   and then we do the next side of the story for the opposite side of the
-   nerve, that is a release ... the next set is the reframe ... in the same
-   order." The plan already runs exactly that at every address, left release,
-   right release, left reframe, right reframe (CHAN), and the screen only said
-   it in a sticky heading that scrolls away. So the address's four blocks are
-   one rail under the list, each segment as wide as its share of the rows,
-   the release pair in one tone and the reframe pair in the recharge's, a
-   tick where the voice is, and the words for each half over it.
-
-   AND THE RAIL IS THE SCRUB. "I can interrupt the scroll, scrub through it."
-   Back and Forward moved the list one row at a time; a finger on this rail
-   puts the list anywhere in the address at once, the way a timeline scrubs.
-   It is a range input, so a keyboard, a screen reader and a thumb all get it
-   for nothing. Scrubbing is looking: it sets RUN.look like every other hand
-   on the list, the walker does not move, and Now puts the list back on the
-   line being said. Its value is the row on the centre, kept in step by
-   relCarFocus, so the thumb and the list never disagree.
-   ============================================================ */
-function relScrubHtml(sp){
- var segs='', n=(sp.a1-sp.a0)*RUN.dose+1, i;
- for(i=sp.a0;i<sp.a1;i++){var at=relAt(i); if(!at)continue;
-  /* NO SIDE WORD UNDER A SEGMENT, round QR. Each of the four read left or
-     right, eleven pixels under the rail, the same words the two side panels
-     print beside the list at twice the size, and the panel of the side being
-     said is the lit one. The order is the plan's and never changes, left
-     then right in each half, so the segments are read by the panels. */
-  segs+='<i class="rel-sg" data-half="'+(at.ch[2]==='truth'?'ref':'rel')+'" data-side="'+at.ch[0]+'" style="flex:'+RUN.dose+'"></i>';}
- segs+='<i class="rel-sg" data-half="end" style="flex:1"></i>';
- return '<div class="rel-scr">'
-  /* "Release just have a release and reframe. It doesn't need to say reframe
-     the charge." Round QQ. One word a half, the prompt's own two words. */
-  +'<div class="rel-scr-h" aria-hidden="true"><span>Release</span><span>Reframe</span></div>'
-  +'<div class="rel-scr-t"><div class="rel-scr-sg" aria-hidden="true">'+segs+'</div>'
-  +'<i class="rel-scr-now" id="relscrnow" aria-hidden="true"></i>'
-  +'<input type="range" id="relscrub" min="0" max="'+(n-1)+'" step="1" value="0" '
-  +'aria-label="Scrub through this address\'s lines. The run keeps its place."></div></div>';}
+/* THE SCRUB IS GONE, 1 December (see relCar). It was round QM's rail of an
+   address's four blocks under the list, and a range input over it. He struck
+   it on the live screen as a second copy of the stepper at the top. */
 /* ONE GLIDE, the list's own scroll on the arriving curve. The browser's
    smooth scroll has its own length and its own curve and neither is ours to
    set, so the list could not be timed against the steps it carries. This is
@@ -88193,15 +88137,7 @@ function relCarFocus(L,k){
  var j;
  if(o!=null)for(j=o-2;j<=o+2;j++)if(R[j])R[j].removeAttribute('data-d');
  for(j=k-2;j<=k+2;j++)if(R[j])R[j].setAttribute('data-d',String(Math.abs(j-k)));
- /* the scrub's thumb is the row on the centre, unless a finger is on it */
- var sc=document.getElementById('relscrub');
- if(sc&&!sc._held&&+sc.value!==k)sc.value=String(k);}
-/* the live tick on the scrub: where the voice is, as a share of the rows */
-function relScrubLive(L,live){
- var t=document.getElementById('relscrnow'); if(!t||!L)return;
- var R=relCarRows(L), k=live?R.indexOf(live):-1;
- if(k<0){t.style.opacity='0';return;}
- t.style.opacity=''; t.style.setProperty('--k',(R.length>1?k/(R.length-1):0).toFixed(4));}
+}
 /* ONLY THE LIVE ROW CARRIES .rel-line. tests/design.js holds every line it
    finds there to what the voice said and reads the first as the line being
    said, and tests/functional.js reads it the same way. Two hundred rows all
@@ -88224,11 +88160,9 @@ function relCarSync(smooth){
      rows a person most needs to place were the two without a number. Every
      row carries its number now. The live row is still told three ways that
      take no words: full ink on the centre, its number in the accent colour,
-     and aria-current for a screen reader. The Now button under the list keeps
-     its name, because it is a control that does something, not a marker. */
+     and aria-current for a screen reader. */
   if(n)n.textContent=k==='end'?'':String(p+1);});
- var nb=document.getElementById('relnow'); if(nb)nb.setAttribute('aria-pressed',String(!RUN.look));
- relHeavyHint(); relScrubLive(L,live);
+ relHeavyHint();
  /* THE LIVE ROW ON THE CENTRE. It sat three tenths down so the line just
     said stayed above it and Next stayed whole under it; on a carousel the
     line said and the line coming are the two rows either side of the centre,
@@ -88238,19 +88172,21 @@ function relCarSync(smooth){
  if(RUN.look||!live)return;
  relCarFocus(L,relCarRows(L).indexOf(live));
  relScroll(L,live.offsetTop+live.offsetHeight/2-L.clientHeight/2,smooth);}
-/* one row back or forward from the row on the centre */
-function relCarStep(d){
- var L=document.getElementById('relcarl'); if(!L)return;
- var R=relCarRows(L), k=Math.max(0,Math.min(R.length-1,relCarMid(L)+d)), r=R[k];
- if(!r)return;
- relCarFocus(L,k);
- relScroll(L,r.offsetTop+r.offsetHeight/2-L.clientHeight/2,true);}
+/* BACK TO THE LINE BEING SAID, ON ITS OWN, 1 December. Now was the only way
+   back once a hand had moved the list, and he struck Now with Back and
+   Forward. So every touch of the list re-arms one timer, and when the hand
+   has been off it for REL_LOOK_MS the list glides back to the live line,
+   which is what pressing Now did. Long enough to read a line scrolled to and
+   to Bookmark it, which marks the line on the centre while looking. */
+var REL_LOOK_MS=6000;
 function relCarLook(){
  var L=document.getElementById('relcarl');
  /* a hand on the list stops the glide where it is, so it never fights one */
  if(L&&L._gl){cancelAnimationFrame(L._gl); L._gl=0;}
- if(RUN.look)return; RUN.look=true;
- var nb=document.getElementById('relnow'); if(nb)nb.setAttribute('aria-pressed','false');}
+ RUN.look=true;
+ if(RUN._lookT)clearTimeout(RUN._lookT);
+ RUN._lookT=setTimeout(function(){RUN._lookT=0;
+  if(RUN.look&&RUN.phase==='run'){RUN.look=false; relCarSync(true);}},REL_LOOK_MS);}
 /* bound once per list, on the list, because the list outlives the card
    around it for as long as the run stays on one address */
 function relCarBind(){
@@ -88261,10 +88197,8 @@ function relCarBind(){
   /* a swipe that just landed is not also a tap */
   if(k&&car._swiped){car._swiped=false; return;}
   if(k){ relMarkSet(k,RUN.heavy[k]?null:'bank',t); return; }
-  if(t.id==='relnow'){RUN.look=false; relCarSync(true); return;}
   if(t.id==='relbksub'){relBankSubmit(); return;}
-  if(t.id==='relbkrec'){relBankRecycle(); return;}
-  if(t.id==='relback'||t.id==='relfwd'){relCarLook(); relCarStep(t.id==='relfwd'?1:-1);}};
+  if(t.id==='relbkrec'){relBankRecycle(); return;}};
  /* what counts as the person moving the list: a wheel, a drag, a key, or a
     press on the scrollbar. Not the scroll event, which the list's own
     following fires too, and not a touch start, which is also how a row is
@@ -88286,8 +88220,7 @@ function relCarBind(){
    e.preventDefault(); relMarkSet(row.getAttribute('data-relh'),e.key==='ArrowRight'?'bank':'shadow',row); return;}
   if(/^(Arrow|Page|Home|End)/.test(e.key)||(e.key===' '&&e.target===L))relCarLook();};
  L.onpointerdown=function(e){if(e.target===L)relCarLook();};
- relSwipeBind(car,L);
- relScrubBind(L);}
+ relSwipeBind(car,L);}
 /* ============================================================
    THE SWIPE, as physics. A row follows the finger one to one while it is
    held, because a line under a thumb that lags reads as a line that is
@@ -88338,15 +88271,6 @@ function relSwipeBind(car,L){
 /* the scrub, bound once per list. input is the finger moving; the list jumps
    rather than glides under it, because a glide behind a moving finger is a
    list that is always late. */
-function relScrubBind(L){
- var sc=document.getElementById('relscrub'); if(!sc)return;
- function go(){
-  var R=relCarRows(L), k=Math.max(0,Math.min(R.length-1,+sc.value||0)), r=R[k]; if(!r)return;
-  relCarLook(); relCarFocus(L,k);
-  relScroll(L,r.offsetTop+r.offsetHeight/2-L.clientHeight/2,false);}
- sc.addEventListener('input',go);
- sc.addEventListener('pointerdown',function(){sc._held=true;});
- ['pointerup','pointercancel','blur'].forEach(function(t){sc.addEventListener(t,function(){sc._held=false;});});}
 /* ============================================================
    WHAT IS ABOUT TO BE RELEASED, GROUPED TWO WAYS, round QH.
 
@@ -88930,7 +88854,7 @@ function relRender(){
      the count down now, and n.sq still when there is none. */
   var live=relLive(), sqNow=live?live.sqAt(n):null;
   if(sqNow==null)sqNow=n.sq;
-  var ad=relAddrAt(), cts=relCounts();
+  var cts=relCounts();
   /* "RELEASE, LEFT CHANNEL" AND "FEMININE, PARASYMPATHETIC" ARE GONE, round
      LY. His words: "get rid of the text saying release left channel,
      feminine, parasympathetic." The side is carried by the two side panels
@@ -88942,16 +88866,10 @@ function relRender(){
   var plate='<div class="rel-plate" style="--c:'+c+'">'+crNode(Object.assign({},n,{sq:sqNow}),'xs',{raw:sqNow.toFixed(1)})
    +'<span><span class="rel-node" style="color:'+c+'">'+esc(n.k)+'</span>'
    +'<span class="rel-sub">'+esc(n.b)+' · '+esc(n.n||'')+'</span>'
-   /* where in the run, on the plate it describes, rather than a row of its own */
-   /* each part whole, so a phone breaks the line between parts and never
-      leaves "session" on a line of its own */
-   /* RELEASE LINES, the setup's count, 17 October. This added the reframe
-      half in, so the setup said "3 addresses, 150 lines", Remaining counted
-      down from 150, and this said 300 lines this session, one word for two
-      sizes of the same run. Recharged is counted on the side panels. */
-   +'<span class="rel-ct">'+['Pass '+(RUN.pass+1)+' of '+RUN.dose,'address '+(ad.at+1)+' of '+ad.of]
-    .concat(cts&&cts.of?[cts.of+(cts.of===1?' release line':' release lines')+' this session']:[])
-    .map(function(x){return '<span class="rel-nw">'+x+'</span>';}).join(' · ')+'</span></span></div>';
+   /* "PASS 2 OF 100 · ADDRESS 1 OF 3 · 600 RELEASE LINES THIS SESSION" IS
+      GONE, 1 December, struck on his screenshot. The row number on the live
+      line is the pass, and the top right already says how long is left. */
+   +'</span></div>';
   var info=relTally(cts,live)+relSws(n);
   /* PAUSE AND END ON THE CENTRE LINE, round QM, his words: "You can keep the
      buttons organized center screen." Round LY had put them at the lower
@@ -118790,5 +118708,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="008740130"></div>
+<div id="eof" hidden data-len="008733618"></div>
 </body></html>

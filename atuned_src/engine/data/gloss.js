@@ -192,6 +192,11 @@ var UNPACK_BASE={
     the 21 laws added up (cqSum, engine/compute.js), and coherence is what
     that integrity holds up. The coherence sentence below is not touched. */
  'cq':'CQ is the Laws of Moral Integrity added up, the integrity that coherence is built on.',
+ /* UP AND DOWN ON THE RELEASE, 1 December. The caption under the release's
+    row said these two in print; he struck it, so they are reached here, on
+    hover and tap, beside CQ and DQ, which already were. */
+ 'rel:up':'Up is how far this release has lifted your CQ so far.',
+ 'rel:down':'Down is how far this release has moved your DQ so far.',
  /* THE LAWS OF ACTION, 22 October. The six gates took the name the three sets
     of laws share, read as right action against wrong action. Each sentence
     says what the move does to a strong feeling, the drill's own words, and

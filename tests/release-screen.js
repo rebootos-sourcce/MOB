@@ -198,17 +198,32 @@ require('./net.js').guardBrowser(browser);
 
   }catch(e){ok(false,'section 7 the results could not run: '+e.message.split('\n')[0]);}
   try{
-  /* 6 and 8, on a fresh run: the scrub, and the switch */
+  /* 6 and 8, on a fresh run: the list by hand, and the switch.
+     1 December, his screenshot struck the Release and Reframe bar under the
+     list (a second copy of the stepper at the top) and the buttons under it
+     ("I don't know what those buttons beneath them do, so let's remove
+     that"). So the scrub and Back, Now and Forward are held absent, a hand on
+     the list still never moves the run, and with the hand off the list goes
+     back to the line being said on its own, which is what Now did. Known
+     bad: against 281fe849's source.html the absence check fails. */
   const s6=await ev(page,()=>{relPick(RUN.pick.map(function(n){return n.i;})); RUN.dose=4; RUN.plan=relPlan();
    relTicker(false); RUN.phase='run'; RUN.idx=0; RUN.pass=1; RUN.paused=true; RUN.look=false; relRender();
-   var sc=document.getElementById('relscrub'), L=document.getElementById('relcarl'); if(!sc)return null;
+   var L=document.getElementById('relcarl'); if(!L)return null;
+   var gone=['relscrub','relscrnow','relback','relnow','relfwd','relhv'].filter(function(id){return !!document.getElementById(id);})
+    .concat(document.querySelector('#rel .rel-scr, #rel .rel-cr-nav')?['scrub or nav']:[]);
    var before=[RUN.idx,RUN.pass,L.scrollTop];
-   sc.value=String(+sc.max-1); sc.dispatchEvent(new Event('input',{bubbles:true}));
-   var tg=document.getElementById('reltone'), em=tg?tg.parentElement.querySelector('.ac-rl em'):null;
-   return {before:before,after:[RUN.idx,RUN.pass,L.scrollTop],look:RUN.look,
-    focus:relCarMid(L),max:+sc.max,label:tg?tg.getAttribute('aria-label'):null};});
-  ok(s6&&s6.after[2]>s6.before[2]&&s6.look,'the scrub moves the list and counts as looking: '+JSON.stringify(s6));
+   REL_LOOK_MS=150; L.dispatchEvent(new WheelEvent('wheel',{deltaY:200})); L.scrollTop=L.scrollHeight;
+   var tg=document.getElementById('reltone');
+   return {gone:gone,before:before,after:[RUN.idx,RUN.pass,L.scrollTop],look:RUN.look,
+    label:tg?tg.getAttribute('aria-label'):null};});
+  ok(s6&&s6.gone.length===0,'the scrub, Back, Now, Forward and the hint are off the run screen: '+JSON.stringify(s6&&s6.gone));
+  ok(s6&&s6.after[2]>s6.before[2]&&s6.look,'a hand on the list moves it and counts as looking: '+JSON.stringify(s6));
   ok(s6&&s6.after[0]===s6.before[0]&&s6.after[1]===s6.before[1],'and never moves the run');
+  await page.waitForTimeout(700);
+  const s6b=await ev(page,()=>{var L=document.getElementById('relcarl'), live=document.querySelector('#relcarl .rel-cr-i[aria-current="step"]');
+   var r=live&&L?Math.abs(live.offsetTop+live.offsetHeight/2-L.clientHeight/2-L.scrollTop):null; REL_LOOK_MS=6000;
+   return {look:RUN.look,off:r};});
+  ok(s6b&&s6b.look===false&&s6b.off!=null&&s6b.off<4,'with the hand off it, the list goes back to the line being said on its own: '+JSON.stringify(s6b));
   ok(s6&&s6.label==='Binaural tone','the tone switch is named for what it is, Binaural tone: '+(s6&&s6.label));
 
   }catch(e){ok(false,'section 6 and 8 scrub and switch could not run: '+e.message.split('\n')[0]);}
@@ -222,7 +237,7 @@ require('./net.js').guardBrowser(browser);
    var rel=document.getElementById('rel'), o={};
    o.sides=[].slice.call(document.querySelectorAll('#rel .rel-lr-h')).map(function(e){return e.textContent;});
    o.inout=/inward|outward/i.test(rel.innerText);
-   o.scr=[].slice.call(document.querySelectorAll('#rel .rel-scr-h span')).map(function(e){return e.textContent;});
+   o.scr=!!document.querySelector('#rel .rel-scr, #rel .rel-scr-h');
    var i=RUN.plan.findIndex(function(k){return /truth/.test(k);}); RUN.idx=i; RUN.pass=1; relRender();
    o.prRef=(document.querySelector('#relpr span')||{}).textContent;
    o.recharge=/the recharge/.test(rel.innerText);
@@ -239,7 +254,7 @@ require('./net.js').guardBrowser(browser);
      seen:r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth};});
    return o;});
   ok(q.sides&&q.sides.join('|')==='Left channel|Right channel'&&!q.inout,'the two sides are Left channel and Right channel, and inward and outward are gone: '+JSON.stringify(q.sides));
-  ok(q.scr&&q.scr.join('|')==='Release|Reframe'&&q.prRef==='Reframe'&&!q.recharge,'the scrub reads Release and Reframe, and nothing says "the recharge": '+JSON.stringify([q.scr,q.prRef]));
+  ok(q.scr===false&&q.prRef==='Reframe'&&!q.recharge,'no Release and Reframe bar under the list (1 December), the prompt names the half, and nothing says "the recharge": '+JSON.stringify([q.scr,q.prRef]));
   ok(q.words&&q.words.length===0&&q.nums,'every row carries its number, and no row reads Now or Next: '+JSON.stringify(q.words));
   ok(q.live==='0:1','the live row is still marked for a screen reader, aria-current on '+q.live);
   const cmap={}; (q.ctl||[]).forEach(c=>cmap[c.id]=c);
@@ -261,7 +276,10 @@ require('./net.js').guardBrowser(browser);
    for(let s=1;s<=10;s++){await page.mouse.move(b.x+110*s/10,b.y); await page.waitForTimeout(16);}
    await page.mouse.up(); await page.waitForTimeout(350); return b.k;})();
   const bk=await ev(page,k=>{var o={k:k,h1:Object.assign({},RUN.heavy)};
-   var n=function(){return (document.getElementById('relbkn')||{}).textContent;};
+   /* the printed count was struck 1 December; Submit carries it in its label */
+   var n=function(){var m=/^Submit (\d+)/.exec((document.getElementById('relbksub')||{getAttribute:function(){return '';}}).getAttribute('aria-label')||'');
+    return m&&+m[1]?m[1]:'\u2013';};
+   o.label=!!document.getElementById('relbkn')||/lines? picked|swipe right on a line/i.test(document.getElementById('rel').innerText);
    o.n1=n(); o.heavyWords=/marked heavy|kept in your bank|weighted in your shadow/.test(document.getElementById('rel').innerText);
    /* a second pick by tap and a shadow mark beside them */
    var rows=[].slice.call(document.querySelectorAll('#relcarl .rel-cr-i[data-relh]')).filter(function(r){return r.getAttribute('data-relh')!==k&&r.getAttribute('data-relh')!=='end';});
@@ -277,7 +295,8 @@ require('./net.js').guardBrowser(browser);
    o.r2=rows[2].getAttribute('aria-pressed');
    var t=document.getElementById('relbksub'), r=t.getBoundingClientRect(); o.tap=[r.width,r.height];
    return o;},kB);
-  ok(bk.h1&&bk.h1[kB]==='bank'&&bk.n1==='1','a swipe right picks the line, and the bank count reads 1: '+JSON.stringify([bk.h1,bk.n1]));
+  ok(bk.h1&&bk.h1[kB]==='bank'&&bk.n1==='1','a swipe right picks the line, and Submit says 1: '+JSON.stringify([bk.h1,bk.n1]));
+  ok(bk.label===false,'no "Bank, lines picked" and no swipe instruction on the screen (1 December): '+JSON.stringify(bk.label));
   /* read on its own, with one mark in each pile, so a build that cannot reach
      the bank pick above still answers this one */
   const hw=await ev(page,()=>{var rows=[].slice.call(document.querySelectorAll('#relcarl .rel-cr-i[data-relh]')).filter(function(r){return r.getAttribute('data-relh')!=='end';});
@@ -312,13 +331,14 @@ require('./net.js').guardBrowser(browser);
   const cq0=await ev(page,()=>{RUN.proj=null; relRender();
    return {fig:(document.querySelector('#relcq b')||{}).textContent,up:!!document.getElementById('relcqup'),
     mean:(document.getElementById('relfigmean')||{}).textContent,answered:compute().answered};});
-  ok(cq0.answered===0&&cq0.fig==='–'&&!cq0.up&&/CQ is your coherence number/.test(cq0.mean||'')&&/not read yet/.test(cq0.mean||''),
-   'with no law answered CQ reads a dash and says it is not read yet: '+JSON.stringify(cq0));
+  ok(cq0.answered===0&&cq0.fig==='–'&&!cq0.up&&cq0.mean==null,
+   'with no law answered CQ reads a dash, and no caption explains it on the screen (1 December): '+JSON.stringify(cq0));
   const cq=await ev(page,()=>{SI.forEach(function(l){CURP.laws[l.nm]=5; S.law[l.nm]=5;}); compute();
    RUN.proj=null; RUN.idx=Math.min(5,RUN.plan.length-1); RUN.pass=2; relRender();
    var o={proj:RUN.proj&&RUN.proj.cq, cq0:compute().CQ, work:JSON.stringify(CURP.work||{})};
    o.fig=+(document.querySelector('#relcq b')||{}).textContent; o.up=+(document.querySelector('#relcqup b')||{}).textContent;
    o.mean=(document.getElementById('relfigmean')||{}).textContent;
+   o.tips=[].slice.call(document.querySelectorAll('#relft .rel-fig > span')).map(function(e){return [e.textContent,e.getAttribute('data-tip')||''];});
    var j=RUN.idx; o.want=o.proj?o.proj[j]+(RUN.pass/RUN.dose)*(o.proj[j+1]-o.proj[j]):null;
    RUN.halted=false; RUN.idx=RUN.plan.length; relCoolDown();
    o.after=compute().CQ; o.end=o.proj?o.proj[o.proj.length-1]:null; o.rec0=RUN.cq0;
@@ -329,7 +349,8 @@ require('./net.js').guardBrowser(browser);
    return o;});
   ok(cq.proj&&cq.proj.length>1&&cq.proj[cq.proj.length-1]>cq.proj[0],'with laws answered the run projects CQ rising: '+JSON.stringify(cq.proj&&[cq.proj[0],cq.proj[cq.proj.length-1]]));
   ok(cq.want!=null&&Math.abs(cq.fig-cq.want)<0.006&&Math.abs(cq.up-(cq.want-cq.proj[0]))<0.006,'the row prints CQ and Up where the walker is: '+JSON.stringify([cq.fig,cq.up,cq.want]));
-  ok(/Up is how far/.test(cq.mean||'')&&/DQ is your shadow reading/.test(cq.mean||''),'and says what CQ, Up, DQ and Down are, in the same place');
+  ok(cq.mean==null&&['DQ','Down','CQ','Up'].every(w=>cq.tips.some(t=>t[0]===w&&t[1].length>10)),
+   'CQ, Up, DQ and Down each say what they are on hover and tap, and nothing prints it under the row: '+JSON.stringify(cq.tips));
   ok(cq.end!=null&&Math.abs(cq.end-cq.after)<1e-9,'the projection lands exactly on the CQ the record reads after the write: '+JSON.stringify([cq.end,cq.after]));
   ok(cq.sec.indexOf('Your CQ')>=0&&Math.abs(cq.res[0]-cq.after)<0.006&&Math.abs(cq.res[1]-(cq.after-cq.rec0))<0.006&&cq.res[1]>0,
    'the results show CQ after and how far it came up: '+JSON.stringify([cq.res,cq.after,cq.rec0]));
@@ -346,10 +367,12 @@ require('./net.js').guardBrowser(browser);
   const qr=await ev(page,()=>{relPick(RUN.pick.map(function(n){return n.i;})); RUN.dose=4; RUN.plan=relPlan();
    relTicker(false); RUN.phase='run'; RUN.idx=0; RUN.pass=2; RUN.paused=true; RUN.look=false; RUN.heavy={}; relRender();
    var o={passes:[]};
-   /* every release pass is "that I am" and the head's own first sentence */
+   /* every release pass is "that I am" and the card's own line p places on
+      from the head, read straight off the engine's card (relLine), 1 December */
    (RUN.plan||[]).forEach(function(k,i){var at=relAt(i); if(!at||at.ch[2]!=='limit')return;
-    var h=relStepAt(at,0).text, tail=h.indexOf(C3_STEM)===0?h.slice(C3_STEM.length).split(/\.\s/)[0].replace(/\.$/,'').trim():null;
-    for(var p=1;p<RUN.dose;p++)o.passes.push({t:relStepAt(at,p).text,want:tail?'that I am '+tail+'.':null});});
+    for(var p=1;p<RUN.dose;p++){var L=relLine(at.n,at.ch[0]+at.ch[2],at.line+p), h=L?L.text:'';
+     var tail=h.indexOf(C3_STEM)===0?h.slice(C3_STEM.length).split(/\.\s/)[0].replace(/\.$/,'').trim():null;
+     o.passes.push({t:relStepAt(at,p).text,want:tail?'that I am '+tail+'.':null});}});
    var tl=document.querySelector('#rel .rel-cr-i.now .rel-tail');
    o.liveTail=tl?tl.textContent:null;
    o.liveDot=tl?getComputedStyle(tl,'::before').content:null;
@@ -370,12 +393,12 @@ require('./net.js').guardBrowser(browser);
    var wd=document.querySelector('#rel .rel-word'); o.word=wd?getComputedStyle(wd).visibility:null;
    /* the row carries what moves; the session's size is on the plate */
    o.figs=[].slice.call(document.querySelectorAll('#relft .rel-figs .rel-fig span')).map(function(e){return e.textContent;});
-   o.plate=(document.querySelector('#relhd .rel-ct')||{}).textContent||'';
+   o.plate=(document.querySelector('#relhd')||{}).textContent||'';
    var fg=document.querySelector('#relft .rel-figs'), ft=document.getElementById('relfoot');
    o.figB=fg?fg.getBoundingClientRect().bottom:null; o.footT=ft?ft.getBoundingClientRect().top:null;
    return o;});
   const bad=qr.passes.filter(p=>!p.want||p.t!==p.want);
-  ok(qr.passes.length>0&&bad.length===0,'every release pass reads "that I am" and the head\'s own words, '+qr.passes.length+' checked'
+  ok(qr.passes.length>0&&bad.length===0,'every release pass reads "that I am" and the card\'s own line at its place, '+qr.passes.length+' checked'
    +(bad.length?': '+bad.slice(0,3).map(p=>p.t+' (want '+p.want+')').join(' | '):', first "'+(qr.passes[0]||{}).t+'"'));
   ok(qr.passes.every(p=>!/^I (let go of|give up|forgive myself for) /.test(p.t)),'and none says I let go of, I give up or I forgive myself for');
   ok(/^that I am /.test(qr.liveTail||'')&&/…/.test(qr.liveDot||'')&&qr.liveLine===qr.liveTail&&/feeling$/.test(qr.prompt),
@@ -388,10 +411,35 @@ require('./net.js').guardBrowser(browser);
   ok(qr.word==='hidden','the top word Release is hidden on the list, where the rail and the prompt say it: '+qr.word);
   /* release lines since 17 October, the setup's own count: the plate added
      the reframe half and said twice the setup's number (tests/releasechain.js 6) */
-  ok(qr.figs.indexOf('This session')<0&&qr.figs[0]==='Remaining'&&qr.figs.indexOf('DQ')>=0&&/\d+ release lines? this session$/.test(qr.plate),
-   'the row keeps what moves and the session\'s size is on the plate: '+JSON.stringify([qr.figs,qr.plate]));
+  /* 1 December: the plate's "Pass 2 of 100 · address 1 of 3 · 600 release
+     lines this session" and Remaining are struck; the top right has the time */
+  ok(qr.figs.indexOf('This session')<0&&qr.figs.indexOf('Remaining')<0&&qr.figs.indexOf('DQ')>=0&&!/Pass \d|this session|address \d/.test(qr.plate),
+   'the row keeps the readings, and neither it nor the plate counts passes, addresses or the session: '+JSON.stringify([qr.figs,qr.plate]));
   if(W===1600)ok(qr.figB!=null&&qr.footT!=null&&qr.figB<=qr.footT,'at 1600 by 1000 the readings end above the controls: '+qr.figB+' against '+qr.footT);
   }catch(e){ok(false,'round QR could not run: '+e.message.split('\n')[0]);}
+  /* ============================================================
+     P0, 1 December. His words over a screenshot of five rows at Pride, Solar,
+     Celiac Plexus, every one reading "... that I am completely overwhelmed
+     and cannot turn it off.": "the text is being repeated. This is not using
+     my rules." Read off the page as the eye sees it, the .rel-tail of each
+     row, at the address in his screenshot, at a dose of five. Every block
+     must show five different lines, the printed Anger card's own five a side,
+     and the five truths on the reframe. Known bad: against 281fe849's own
+     source.html every block shows one line five times and this fails.
+     ============================================================ */
+  try{
+  const p0=await ev(page,()=>{relPick([33]); RUN.dose=5; RUN.plan=['33:Llimit:0','33:Rlimit:0','33:Ltruth:0','33:Rtruth:0'];
+   relTicker(false); RUN.phase='run'; RUN.idx=0; RUN.pass=0; RUN.paused=true; RUN.look=false; RUN.heavy={}; relRender();
+   var by={};
+   [].slice.call(document.querySelectorAll('#relcarl .rel-cr-i[data-relh]')).forEach(function(r){
+    var k=r.getAttribute('data-relh'); if(k==='end')return; var i=k.split(':')[0];
+    if(+i>3)return; (by[i]=by[i]||[]).push((r.querySelector('.rel-tail')||r.querySelector('.rel-cr-t')).textContent);});
+   return {nm:(relAt(0)||{n:{}}).n.k,by:by};});
+  const blocks=Object.keys(p0.by||{});
+  ok(p0.nm==='Pride'&&blocks.length===4,'the P0 run is at Pride, four blocks drawn: '+JSON.stringify([p0.nm,blocks.length]));
+  blocks.forEach(b=>{const rows=p0.by[b], u=new Set(rows).size;
+   ok(rows.length===5&&u===5,'block '+b+' at Pride shows five different lines, not one repeated: '+u+' distinct of '+rows.length+': '+JSON.stringify(rows.slice(0,2)));});
+  }catch(e){ok(false,'P0 distinct lines could not run: '+e.message.split('\n')[0]);}
   /* P0: a refused release save must not manufacture server evidence,
      ritual completion, or a misleading early-stop notice. */
   const saveFault=await ev(page,()=>{
