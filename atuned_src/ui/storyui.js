@@ -6217,7 +6217,7 @@ function stMic(){
    stopped (0 while it plays), which is what the microphone door reads to
    tell Source AI's own voice coming back from the person (srcMicDoor). tail
    is the timer that holds the recording a moment after a line ends. */
-var SRC_VOICE={seq:0, el:null, url:'', t:0, muteFail:false, said:'', endAt:0, tail:0, pendingHistory:null, playingHistory:null, playingPeer:null};
+var SRC_VOICE={seq:0, el:null, url:'', t:0, muteFail:false, said:'', endAt:0, tail:0, pendingHistory:null, playingHistory:null, playingPeer:null, finish:null};
 /* THE HOLD OUTLASTS THE LINE, 18 November. The recording came back the same
    tick the audio ended, and a speaker and a room do not stop that fast: what
    was left of Source AI's own voice was heard as the person's next turn and
@@ -6311,10 +6311,14 @@ var SRC_BACK=['Go ahead.','I’m here.','Back with you.','Go on, I’m listening
 function srcHasTurn(){
  return !!ST_TEXT.trim()||SRC_CHAT.some(function(r){return r.w==='me';});}
 function srcVoiceStop(){
+ var audio=SRC_VOICE.el, url=SRC_VOICE.url, finish=SRC_VOICE.finish;
  clearTimeout(SRC_VOICE.t);
- try{ if(SRC_VOICE.el){ SRC_VOICE.el.onended=SRC_VOICE.el.onerror=null; SRC_VOICE.el.pause(); } }catch(e){}
- try{ if(SRC_VOICE.url)URL.revokeObjectURL(SRC_VOICE.url); }catch(e){}
- SRC_VOICE.el=null; SRC_VOICE.url=''; SRC_VOICE.playingHistory=null; SRC_VOICE.playingPeer=null;}
+ /* Detach first: pause may not emit an event, may throw, or may emit
+    synchronously in a stand-in. Complete this element exactly once. */
+ SRC_VOICE.el=null; SRC_VOICE.url=''; SRC_VOICE.playingHistory=null; SRC_VOICE.playingPeer=null; SRC_VOICE.finish=null;
+ try{ if(audio){ audio.onended=audio.onerror=null; audio.pause(); } }catch(e){}
+ try{ if(url)URL.revokeObjectURL(url); }catch(e){}
+ if(typeof finish==='function')finish();}
 /* QUIET, FOR A LINE NOBODY ASKED FOR. The intro (ui/srcintro.js) speaks one
    line the person did not press anything to hear, in the eleven seconds
    before the first card, and a voice that cannot reach the server there is
@@ -6481,11 +6485,11 @@ function stSrcSpeak(line,o){
   if(window.SrcFace&&!o.rest)window.SrcFace.voice(a,text);
   SRC_VOICE.said=text; SRC_VOICE.endAt=0;
   var played=false;
-  a.addEventListener('playing',function(){ if(played)return; played=true; if(typeof o.onPlay==='function')try{o.onPlay();}catch(e){} });
-  /* srcVoiceStop clears onended and onerror before it pauses, so a line
-     another line or srcVoiceCut stopped never reaches done(): the pause is
-     where its onEnd is said */
-  a.addEventListener('pause',function(){ if(!a.ended)fin(played); });
+  SRC_VOICE.finish=function(){fin(played);};
+  a.addEventListener('playing',function(){ if(played||ended||SRC_VOICE.el!==a)return; played=true; if(typeof o.onPlay==='function')try{o.onPlay();}catch(e){} });
+  /* Explicit stops complete independently of browser pause events. A
+     delayed event from a detached element cannot complete a newer line. */
+  a.addEventListener('pause',function(){ if(SRC_VOICE.el===a&&!a.ended)fin(played); });
   var done=function(){ if(SRC_VOICE.el!==a){ fin(played); return; } srcVoiceStop(); stHush(false); fin(played); };
   /* A DECODE OR LOAD FAILURE MUST STILL BE SAID, 13 November, his own
      report: "it listens, but it can't talk." onerror and onended shared

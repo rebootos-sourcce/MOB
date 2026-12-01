@@ -683,6 +683,35 @@ const fast = p => p.evaluate(() => { SRC_TAIL_MS = 90; });
         result.failed===(kind==='staleReject'?0:-1)&&result.reports.length===(kind==='throw'||kind==='reject'?1:0),
         kind+': request failure completes once and only current audible errors are reported: '+JSON.stringify(result));
     }
+    for(const kind of ['notPlaying','playing','pauseThrows']){
+      const result=await p.evaluate(async kind=>{
+        const original=window.Audio, ends=[], starts=[]; let media;
+        try{
+          window.Audio=function(url){
+            const listeners={}; media={ended:false,onended:null,onerror:null,
+              addEventListener:(n,f)=>(listeners[n]??=[]).push(f),
+              emit:n=>(listeners[n]||[]).forEach(f=>f()),
+              play(){if(kind==='playing')this.emit('playing');return Promise.resolve();},
+              pause(){if(kind==='pauseThrows')throw Error('synthetic pause failure');}};
+            return media;
+          };
+          stSrcSpeak('Synthetic stopped voice.',{onPlay:()=>starts.push(true),onEnd:v=>ends.push(v)});
+          await new Promise(resolve=>setTimeout(resolve,100));
+          const allocated=!!media&&SRC_VOICE.el===media;
+          srcVoiceCut();
+          const atCut={ends:ends.slice(),starts:starts.length,empty:!SRC_VOICE.el&&!SRC_VOICE.url};
+          if(media){media.emit('playing');media.emit('pause');}
+          srcVoiceCut();
+          await new Promise(resolve=>setTimeout(resolve,SRC_TAIL_MS+150));
+          return {allocated,atCut,ends,starts:starts.length,held:ST_HUSH,live:__mic.live()};
+        }finally{window.Audio=original;}
+      },kind);
+      const played=kind==='playing';
+      ok(result.allocated&&result.atCut.empty&&JSON.stringify(result.atCut.ends)===JSON.stringify([played])&&
+        result.atCut.starts===Number(played)&&JSON.stringify(result.ends)===JSON.stringify([played])&&
+        result.starts===Number(played)&&!result.held&&result.live,
+        kind+': cutting completes once even without pause event; late playback cannot revive it: '+JSON.stringify(result));
+    }
     ok(!p.errs.length,'local media setup failures produce no page errors: '+p.errs.join(' | '));
     await p.cx.close();
   }
