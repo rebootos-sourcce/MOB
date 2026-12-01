@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v3584 b55a7ec2 2026-12-01 00:34"><head><meta charset="utf-8">
+<html lang="en" data-build="v3596 635c3057 2026-12-01 02:01"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -85605,7 +85605,7 @@ var RUN={open:false,id:null,first:false,queue:[],plan:[],sec:0,idx:0,phase:'idle
          tally:null,hits:null,settleAt:0,settled:false,
          heavy:{},look:false,rerun:false,pick:[],studioLost:false,
          ask:false,said:null,skip:false,storyT:null,grp:'story',gfocus:0,books:{},
-         mini:false,doseHeld:null};
+         mini:false,doseHeld:null,quickLimit:null};
 /* THE RUN IS A PLAN OF THOUGHT LINES, ruled. One pattern is one thought line
    and the line targets the address by way of the channel, so a run is a list
    of address, channel and line, capped at RUN_MAX. It is built when the run is
@@ -85619,6 +85619,9 @@ function relPlan(){
     passed down, because meterPlan reads a cap of nought as "no cap given" and
     falls back to twenty five, which is the ceiling it was asked to remove. */
  var cap=relBudget();
+ /* A Quick Release selection is a ceiling, never a target or an override
+    of the native run ceiling. Invalid explicit requests plan nothing. */
+ if(RUN.quickLimit!=null)cap=Math.min(cap,RUN.quickLimit);
  /* WHOLE ADDRESSES, HEAVIEST FIRST, 17 October (meterPlanWhole, engine/
     schema.js). meterPlan cut the run key by key, so three left planned three
     of the four channels at one address and dropped its right reframe. The
@@ -85820,6 +85823,8 @@ function relPick(nodeIds,from){
  RUN.tally=null;RUN.hits=null;RUN.settleAt=0;RUN.settled=false;
  RUN.heavy={};RUN.look=false;RUN.books={};
  RUN.pick=RUN.queue.slice(); RUN.rerun=false; RUN.reach=null; RUN.planN=0;
+ RUN.quickLimit=from&&Object.prototype.hasOwnProperty.call(from,'quickLimit')
+  ?([25,50,100].indexOf(from.quickLimit)>=0?from.quickLimit:0):null;
  RUN.resShown=false; RUN.ask=false; RUN.said=null; RUN.skip=false; RUN.storyT=(from&&typeof from.story_t==='string')?from.story_t:null;
  /* BUG #164: a release run against the entry the Story page's own panel is
     still offering closes that offer, so coming back to a blank page never
@@ -89209,6 +89214,159 @@ function relRender(){
  if((b=document.getElementById('relbuzz')))b.onclick=function(){uiSet('buzz',!relBuzzOn());relRender();};}
 
 try{window.__at&&window.__at('ui/release.js');}catch(e){}
+/* Quick Release generation boundary. No network, persistence or meter writes.
+   The host owns the request, cancellation, authenticated scope and revision.
+   A structurally valid candidate is NOT an approved script: semantic/channel
+   review and the native safety route are still required before presentation. */
+function qrFail(code){return {ok:false,code:code};}
+function qrSameKeys(a,b){
+ return Array.isArray(a)&&Array.isArray(b)&&a.length===b.length&&
+  a.every(function(k,i){return k===b[i];});
+}
+function qrPlain(value,max){
+ if(typeof value!=='string'||value.length>max||/[\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]/u.test(value))return null;
+ var t=value.trim();
+ return t?t:null;
+}
+function qrExactObject(value,keys){
+ if(!value||typeof value!=='object'||Array.isArray(value))return false;
+ var actual=Object.keys(value);
+ return actual.length===keys.length&&keys.every(function(k){return Object.prototype.hasOwnProperty.call(value,k);});
+}
+function qrCurrentPlan(run,profile){
+ if(!run||!profile||!run.open||run.phase!=='idle'||run.rerun||
+    [25,50,100].indexOf(run.quickLimit)<0||!Array.isArray(run.pick)||
+    !Array.isArray(run.plan)||!run.plan.length)return null;
+ var budget=meterBudget(profile), cap=Math.min(budget.cap,run.quickLimit);
+ if(!Number.isFinite(cap)||cap<=0)return null;
+ var chans=CHAN.map(function(c){return c[0]+c[2];});
+ if(run.pick.some(function(n){return !n||BY[n.i]!==n||!n.cf;}))return null;
+ var keys=meterPlanWhole(profile,run.pick.map(function(n){return n.i;}),chans,cap,
+  run.pick.map(function(n){return n.sq;}));
+ if(!keys.length||!qrSameKeys(keys,run.plan)||new Set(keys).size!==keys.length)return null;
+ if(keys.some(function(k){
+  var b=k.split(':'),i=Number(b[0]),line=Number(b[2]);
+  return b.length!==3||!BY[i]||!BY[i].cf||chans.indexOf(b[1])<0||
+   !Number.isInteger(line)||line<0||line>=LINES_PER_CH||meterKey(i,b[1],line)!==k;
+ }))return null;
+ return keys;
+}
+/* scope is an opaque, host-issued account/session/record-revision token,
+   never a provider parameter. Snapshot holds only a profile reference and
+   the keys, not the person's words. Never serialize the snapshot. */
+function qrPrepare(run,profile,scope,requestId,input){
+ var t=qrPlain(input,1200);
+ if(!t)return qrFail('input');
+ if(typeof srcSafe!=='function')return qrFail('safety-unavailable');
+ if(srcSafe(t)||srcSafe(t.normalize('NFKC')))return qrFail('safety-route');
+ if(!qrPlain(scope,256)||!qrPlain(requestId,128)||!run||!qrPlain(run.id,128))return qrFail('scope');
+ var keys=qrCurrentPlan(run,profile);
+ if(!keys)return qrFail('plan');
+ var snap=Object.freeze({profile:profile,scope:scope,runId:run.id,
+  requestId:requestId,limit:run.quickLimit,keys:Object.freeze(keys.slice())});
+ return {ok:true,snapshot:snap,request:{version:1,requestId:requestId,text:t,keys:keys.slice()}};
+}
+function qrStillCurrent(snapshot,run,profile,scope){
+ return !!(snapshot&&run&&snapshot.profile===profile&&snapshot.scope===scope&&
+  snapshot.runId===run.id&&snapshot.limit===run.quickLimit&&
+  qrSameKeys(snapshot.keys,qrCurrentPlan(run,profile)));
+}
+/* The only permitted provider content is an ordered list of keyed tails.
+   No instructions, diagnoses, scores, history claims, markup or arbitrary
+   fields belong in the transport schema. Structural checks cannot establish
+   whether a tail actually obeys the semantic policy. No auto-launch here. */
+function qrBindResponse(snapshot,run,profile,scope,response){
+ if(!qrStillCurrent(snapshot,run,profile,scope))return qrFail('stale');
+ if(typeof srcSafe!=='function')return qrFail('safety-unavailable');
+ if(!qrExactObject(response,['version','requestId','lines'])||response.version!==1||
+    response.requestId!==snapshot.requestId||!Array.isArray(response.lines)||
+    response.lines.length!==snapshot.keys.length)return qrFail('response');
+ var tails=Object.create(null),seen=new Set();
+ for(var i=0;i<snapshot.keys.length;i++){
+  var row=response.lines[i];
+  if(!qrExactObject(row,['key','tail'])||row.key!==snapshot.keys[i])return qrFail('key');
+  var t=qrPlain(row.tail,160);
+  var normalized=t&&t.normalize('NFKC');
+  if(!normalized||/[<>{}\[\]!?;.:]/.test(normalized)||/https?\/|www\.|(?:^|\s)(?:i am|i know|i['’]m letting go)(?:\s|$)/i.test(normalized))
+   return qrFail('tail');
+  if(srcSafe(t)||srcSafe('I am '+t)||srcSafe(normalized)||srcSafe('I am '+normalized))return qrFail('safety-route');
+  normalized=normalized.toLowerCase().replace(/\s+/g,' ');
+  if(seen.has(normalized))return qrFail('duplicate');
+  seen.add(normalized);tails[row.key]=t;
+ }
+ return {ok:true,tails:Object.freeze(tails),requiresSemanticReview:true};
+}
+
+/* A single request owner, constructed by the future UI host. No global
+   singleton, provider credential, persistence, or automatic launch.
+   A settled candidate remains owned until it is cancelled, superseded,
+   invalidated by live context, or claimed once. isCurrent and claim require
+   the exact immutable candidate, not a copy or a matching request ID.
+   Claim is an ownership check only, NOT semantic approval or authorization.
+   The host must cancel on exit/profile change, finish independent semantic
+   review, then claim immediately before synchronous native execution. */
+function qrRequestOwner(readContext,transport,makeAbort){
+ var active=null,ready=null;
+ function abort(ticket){
+  if(ticket&&ticket.controller)try{ticket.controller.abort();}catch(e){}
+ }
+ function cancel(){
+  var old=active;active=null;ready=null;abort(old);
+ }
+ function isCurrent(candidate){
+  if(!candidate||ready!==candidate)return false;
+  var valid=false;
+  try{
+   var current=readContext();
+   valid=!!(current&&qrStillCurrent(candidate.snapshot,current.run,current.profile,current.scope));
+  }catch(e){}
+  if(ready!==candidate)return false;
+  if(!valid)ready=null;
+  return valid;
+ }
+ function claim(candidate){
+  if(!isCurrent(candidate))return false;
+  ready=null;
+  return true;
+ }
+ async function start(requestId,input){
+  var old=active,ticket={controller:null};active=ticket;ready=null;
+  try{
+   abort(old);
+   if(active!==ticket)return qrFail('cancelled');
+   if(typeof readContext!=='function'||typeof transport!=='function')return qrFail('transport-unavailable');
+   var context=readContext();
+   if(active!==ticket)return qrFail('cancelled');
+   if(!context)return qrFail('scope');
+   var prepared=qrPrepare(context.run,context.profile,context.scope,requestId,input);
+   if(active!==ticket)return qrFail('cancelled');
+   if(!prepared.ok)return prepared;
+   var controller=(typeof makeAbort==='function')?makeAbort():
+    (typeof AbortController==='function'?new AbortController():null);
+   if(!controller||typeof controller.abort!=='function'||!controller.signal)return qrFail('cancellation-unavailable');
+   if(active!==ticket){abort({controller:controller});return qrFail('cancelled');}
+   ticket.controller=controller;
+   if(controller.signal.aborted)return qrFail('cancelled');
+   var response=await transport(prepared.request,controller.signal);
+   if(active!==ticket||controller.signal.aborted)return qrFail('cancelled');
+   var current=readContext();
+   if(active!==ticket||controller.signal.aborted)return qrFail('cancelled');
+   if(!current)return qrFail('stale');
+   var candidate=qrBindResponse(prepared.snapshot,current.run,current.profile,current.scope,response);
+   if(active!==ticket||controller.signal.aborted)return qrFail('cancelled');
+   if(!candidate.ok)return candidate;
+   ready=Object.freeze({ok:true,snapshot:prepared.snapshot,tails:candidate.tails,requiresSemanticReview:true});
+   return ready;
+  }catch(e){
+   return qrFail(active!==ticket||(ticket.controller&&ticket.controller.signal.aborted)?'cancelled':'generation-failed');
+  }finally{
+   if(active===ticket)active=null;
+  }
+ }
+ return Object.freeze({start:start,cancel:cancel,isCurrent:isCurrent,claim:claim,pending:function(){return active!==null;}});
+}
+
+try{window.__at&&window.__at('ui/quickrelease.js');}catch(e){}
 /* ============================================================
    RITUAL. Release names what is running. The ritual turns it into
    something repeatable. Which practice the state calls for is decided
@@ -118712,5 +118870,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="008734023"></div>
+<div id="eof" hidden data-len="008742304"></div>
 </body></html>
