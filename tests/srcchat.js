@@ -683,8 +683,10 @@ require('./net.js').guardBrowser(browser);
         SRC_FROM=a.length+1;
         const shifted=srcHeardLines(false);
         SRC_FROM=0;
-        SRC_CHAT.push({w:'src',q:linked.lines[0],sp:linked.sp},{w:'me',t:a+' '+b,a:100,b:100+a.length+1+b.length});
-        return {checks,linked,stable,quiet,shifted};
+        const same='I meant to speak, but I stayed quiet.';
+        SRC_CHAT.push({w:'src',q:linked.lines[0],sp:linked.sp},{w:'me',t:same,a:100,b:100+same.length});
+        const repeated=srcHeardLines(false);
+        return {checks,linked,stable,quiet,shifted,repeated};
       } finally { SRC_CHAT=old; SRC_FROM=from; }
     });
     ok(result.checks.every(x=>x.got===x.want),'bounded explicit contrast fixtures: '+JSON.stringify(result.checks.filter(x=>x.got!==x.want)));
@@ -692,6 +694,7 @@ require('./net.js').guardBrowser(browser);
       'same-subject adjacent turns form one grounded reply, stable on repaint: '+JSON.stringify(result.linked));
     ok(!result.quiet.lines.some(x=>/speak|stayed quiet/i.test(x)) && !result.shifted.lines.some(x=>/meant to speak/i.test(x)),
       'quiet mode and subject change do not import the earlier intention');
+    ok(!result.repeated.lines.includes(result.linked.lines[0]),'the same contrast is not echoed a second time');
     await p.cx.close();
   }
 
