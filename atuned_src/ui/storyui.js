@@ -3821,8 +3821,8 @@ function srcPeerContrast(text,prior){
     entire example sentences. Keep tense and the person's connective; the
     clause grammar deliberately excludes reported, hypothetical and
     negated actions, and does not interpret another person's behaviour. */
- var everyday='(?:rest|apologize|apologise|exercise|cook|study|work|save money|pay the (?:rent|bill)|buy (?:groceries|food)|finish (?:the|my) (?:report|assignment|project)|take a break|go home|go for a walk|repair my bicycle|see my (?:daughter|son|child)|pick up my (?:daughter|son|child)|finish my homework|clean the kitchen|call my (?:father|mother|friend))';
- var pastEvery='(?:kept working|kept studying|changed my mind|bought (?:groceries|food)|paid the (?:rent|bill)|worked late|stayed home|went home|went for a walk|took a break|spent (?:the|my) money|finished (?:the|my) (?:report|assignment|project)|broke the chain|missed the train|fell asleep|lost my phone)';
+ var everyday='(?:rest|apologize|apologise|exercise|cook|study|work|take (?:the|a) (?:bus|train)|save money|pay the (?:rent|bill)|buy (?:groceries|food)|finish (?:the|my) (?:report|assignment|project)|take a break|go home|go for a walk|repair my bicycle|see my (?:daughter|son|child)|pick up my (?:daughter|son|child)|finish my homework|clean the kitchen|call my (?:father|mother|friend))';
+ var pastEvery='(?:kept working|kept studying|changed my mind|walked|bought (?:groceries|food)|paid the (?:rent|bill)|worked late|stayed home|went home|went for a walk|took a break|spent (?:the|my) money|finished (?:the|my) (?:report|assignment|project)|broke the chain|missed the train|fell asleep|lost my phone)';
  var nowEvery='(?:keep working|keep studying|change my mind|buy (?:groceries|food)|pay the (?:rent|bill)|work late|stay home|go home|go for a walk|take a break|spend (?:the|my) money|finish (?:the|my) (?:report|assignment|project)|break the chain|miss the train|fall asleep|lose my phone)';
  var frames=[
   ['((?:wanted|meant|planned|tried|hoped|intended|was going|was hoping) to '+everyday+')','('+pastEvery+')'],
@@ -3837,21 +3837,44 @@ function srcPeerContrast(text,prior){
   p=new RegExp('^i '+intent+'$').exec(before);
   if(m&&p)return m[1]==='but'?'You '+perspective(p[1])+', but you '+perspective(m[2])+'.':'You '+perspective(p[1])+'. Instead, you '+perspective(m[2])+'.';
  }
+ /* A bare negative auxiliary can refer back to the explicitly stated
+    intended action. Do not resolve pronouns or guess why it did not happen.
+    Bound the antecedent to one named first-person action. */
+ var simplePlan='((?:wanted|meant|planned|hoped|intended) to (?:'+everyday.slice(3,-1)+'|stay|leave|speak(?: up)?|sleep|wait|say no|say yes))';
+ var didNot="(didn't|did not)";
+ var literalNow=now.replace(/\u2019/g,"'");
+ m=new RegExp('^i '+simplePlan+',? (but|yet) i '+didNot+'$').exec(literalNow);
+ if(m)return 'You '+perspective(m[1])+', '+m[2]+' you '+m[3]+'.';
+ m=new RegExp('^(but|yet) i '+didNot+'$').exec(literalNow);
+ p=new RegExp('^i '+simplePlan+'$').exec(before);
+ if(m&&p)return 'You '+perspective(p[1])+', '+m[1]+' you '+m[2]+'.';
+ /* A present intention can be contrasted with a completed action. Keep
+    their stated timing; this does not mean the intention caused the act. */
+ m=new RegExp('^i '+present+',? (but|yet) i '+acted+'$').exec(now);
+ if(m)return 'You '+m[1]+', '+m[2]+' you '+m[3]+'.';
  /* Reflect two stated feelings, without inventing a label or cause. */
  var affect='(?:afraid|scared|worried|anxious|sad|angry|upset|hurt|relieved|happy|glad|hopeful|disappointed|confused|calm|excited|frustrated|ashamed|guilty|lonely|overwhelmed|grateful)';
  var qualifier='(?:(?:still|also|really|a little|a bit|very) )?';
- var pastFeel='((?:felt|was) '+qualifier+affect+')';
- var nowFeel='((?:feel|am) '+qualifier+affect+')';
- var asFeeling=function(v){return v.replace(/^was /,'were ').replace(/^am /,'are ');};
- var feelings=[pastFeel,nowFeel];
- for(var z=0;z<feelings.length;z++){
-  var feeling=feelings[z];
-  m=new RegExp('^i '+feeling+',? (but|yet) i '+feeling+'$').exec(now);
-  if(m)return 'You '+asFeeling(m[1])+', '+m[2]+' you '+asFeeling(m[3])+'.';
-  m=new RegExp('^(but|yet) i '+feeling+'$').exec(now);
-  p=new RegExp('^i '+feeling+'$').exec(before);
-  if(m&&p)return 'You '+asFeeling(p[1])+', '+m[1]+' you '+asFeeling(m[2])+'.';
- }
+ /* Each clause has its own tense and optional stated qualifier. This
+    preserves a change across time rather than forcing both feelings
+    into the same tense or reading an unstated feeling into the account. */
+ var feeling='((?:(?:still|also|really) )?(?:felt|was|feel|am) '+qualifier+affect+')';
+ var asFeeling=function(v){return v.replace(/^(?:(still|also|really) )?(was|am) /,function(_,q,verb){
+  return (q?q+' ':'')+(verb==='was'?'were ':'are ');});};
+ m=new RegExp('^i '+feeling+',? (but|yet) i '+feeling+'$').exec(now);
+ if(m)return 'You '+asFeeling(m[1])+', '+m[2]+' you '+asFeeling(m[3])+'.';
+ m=new RegExp('^(but|yet) i '+feeling+'$').exec(now);
+ p=new RegExp('^i '+feeling+'$').exec(before);
+ if(m&&p)return 'You '+asFeeling(p[1])+', '+m[1]+' you '+asFeeling(m[2])+'.';
+ /* Preserve the distinction between what the person said about their
+    own state and the feeling they actually report, without calling it a lie. */
+ var stated='(said i (?:was|am) (?:fine|okay|alright|all right|'+affect+'))';
+ var asStated=function(v){return v.replace('said i was ','said you were ').replace('said i am ','said you are ');};
+ m=new RegExp('^i '+stated+',? (but|yet) i '+feeling+'$').exec(now);
+ if(m)return 'You '+asStated(m[1])+', '+m[2]+' you '+asFeeling(m[3])+'.';
+ m=new RegExp('^(but|yet) i '+feeling+'$').exec(now);
+ p=new RegExp('^i '+stated+'$').exec(before);
+ if(m&&p)return 'You '+asStated(p[1])+', '+m[1]+' you '+asFeeling(m[2])+'.';
  /* Keep distinct stated events distinct: no invented causal connective. */
  var outcome='(ended up (?:leaving|staying|waiting|walking away|staying quiet))';
  m=new RegExp('^i '+intend+'\\. i '+outcome+'$').exec(now);
@@ -3873,6 +3896,24 @@ function srcPeerDirectAsk(text,quiet){
   return ['To better understand what you said. You choose whether to answer.','To clarify your words. You lead the conversation.'];
  if(/^(do i have to answer(?: your questions)?|can i leave that unanswered)$/.test(cue))
   return ['You can leave a question unanswered.','You choose what to answer.'];
+ if(/^(?:can i (?:correct you|disagree with you)|what if you (?:get it wrong|misunderstand me))$/.test(cue))
+  return ['You can correct me. You decide what fits.','I can get things wrong. You can disagree with me.'];
+ if(cue==='can i change my mind')
+  return ['Yes. You can change your mind.','You choose what fits, even if that changes.'];
+ if(/^(?:can i (?:skip this question|choose not to answer)|do i need to explain)$/.test(cue))
+  return ['You can leave that unanswered.','You choose whether to explain.'];
+ if(cue==='can i just be quiet')
+  return ['Yes. You can be quiet.','You choose whether to speak.'];
+ if(cue==='can i ask you to stop')
+  return ['Yes. You can ask me to stop.','You choose when to stop.'];
+ if(cue==='are you a doctor')
+  return ['No. I’m not a doctor.','I’m Source AI, not a medical professional.'];
+ if(cue==='are you a real person')
+  return ['No. I’m software, not a person.','I’m Source AI, not a human.'];
+ if(/^(?:do you have feelings|can you feel what i feel)$/.test(cue))
+  return ['No. I don’t experience feelings.','I work from your words, not my own feelings.'];
+ if(cue==='can you make decisions for me')
+  return ['No. Your decisions stay with you.','I reflect what you share. You make your own choices.'];
  if(cue==='can i stop talking')return ['Yes. You choose when to stop.','You can stop whenever you want.'];
  if(/^(?:can|will) you tell me what to do$/.test(cue))
   return ['I don’t give advice. The choice stays with you.','I reflect what you share. What you do is your choice.'];
@@ -3893,10 +3934,10 @@ function srcPeerDirectAsk(text,quiet){
 function srcPeerEvent(text){
  var t=String(text||'').trim().replace(/\.$/,'').toLowerCase();
  var time='(?: (?:today|yesterday|last night|this morning|this afternoon|this evening|on monday|on tuesday|on wednesday|on thursday|on friday|on saturday|on sunday))?';
- var person='(?:sister|brother|mother|father|manager|friend|partner|colleague|teacher|daughter|son|child)';
+ var person='(?:sister|brother|mother|father|manager|friend|partner|colleague|teacher|daughter|son|child|neighbor|neighbour)';
  var m=new RegExp('^my ('+person+' (?:called|came home|arrived|left|visited me|texted me)'+time+')$').exec(t);
  if(m)return 'Your '+m[1].replace(/\bme\b/g,'you').replace(/\b(monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/g,function(d){return d[0].toUpperCase()+d.slice(1);})+'.';
- var action='(?:walked home|went (?:home|to the shop|to work|to school)|finished (?:the|my) (?:report|assignment|project|homework)|made dinner|cooked dinner|missed (?:the|my) (?:train|bus)|took a break|opened the door|went for a walk|worked late|called my '+person+')';
+ var action='(?:walked home|went (?:home|to the shop|to work|to school)|finished (?:the|my) (?:report|assignment|project|homework)|made dinner|cooked dinner|missed (?:the|my) (?:train|bus)|took a break|opened the door|went for a walk|worked late|paid (?:the|my) (?:rent|bill)|picked up my (?:daughter|son|child) from (?:school|daycare)|called my '+person+')';
  m=new RegExp('^i ('+action+time+')$').exec(t);
  if(m)return 'You '+m[1].replace(/\bmy\b/g,'your').replace(/\b(monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/g,function(d){return d[0].toUpperCase()+d.slice(1);})+'.';
  return '';
@@ -6399,8 +6440,18 @@ function stSrcSpeak(line,o){
      optional. */
   if(!o.force&&ST_LISTEN&&ST_LIVE&&String(ST_LIVE).trim()){ fin(false); return; }
   srcVoiceStop();
-  var url=URL.createObjectURL(r.blob);
-  var a=new Audio(url);
+  /* A successful synthesis can still fail during local media setup.
+     Release the previous hold and any newly allocated URL; a voice error
+     must not strand the microphone or the caller's completion callback. */
+  var url='', a;
+  try{url=URL.createObjectURL(r.blob); a=new Audio(url);}
+  catch(e){
+   try{if(url)URL.revokeObjectURL(url);}catch(ignore){}
+   stHush(false);
+   var muteSetup=!!SRC_VOICE.muteFail; SRC_VOICE.muteFail=false;
+   if(!muteSetup)say('Source AI could not speak that line. Try again in a moment.');
+   fin(false); return;
+  }
   srcApplyPeerCadence(a,peerTicket,text,o);
   SRC_VOICE.el=a; SRC_VOICE.url=url; SRC_VOICE.playingHistory=historyGrant;
   SRC_VOICE.playingPeer=o.force?null:peerTicket;
@@ -6437,7 +6488,15 @@ function stSrcSpeak(line,o){
    if(!muteFail)say('Source AI could not speak that line. Try again in a moment.'); };
   SRC_VOICE.t=setTimeout(done,SRC_VOICE_MAX);
   stHush(true);
-  var pl=a.play();
+  var pl;
+  try{pl=a.play();}
+  catch(e){
+   if(seq===SRC_VOICE.seq&&SRC_VOICE.el===a){
+    done(); var mutePlay=!!SRC_VOICE.muteFail; SRC_VOICE.muteFail=false;
+    if(!mutePlay)say('Source AI could not speak that line. Try again in a moment.');
+   }
+   return;
+  }
   /* A LINE THIS PAGE STOPPED WAS NOT BLOCKED, 4 November, and still true
      13 November: a microphone error arriving while this line plays sets
      muteFail (ST_REC.onerror) and shows its own line first; that same

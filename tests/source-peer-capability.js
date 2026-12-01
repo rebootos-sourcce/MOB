@@ -6,7 +6,7 @@ const fixture=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures/source_pe
 const E=require('../engine.js');
 const ui=fs.readFileSync(path.join(__dirname,'../atuned_src/ui/storyui.js'),'utf8');
 function part(s,a,b){const i=s.indexOf(a),j=s.indexOf(b,i);if(i<0||j<0)throw Error(a);return s.slice(i,j);}
-const fn=new Function('srcAct',part(ui,'function srcPeerContrast(','function srcHeardLines(')+'\nreturn {contrast:srcPeerContrast,reply:srcPeerDirectAsk};')(E.srcAct);
+const fn=new Function('srcAct',part(ui,'function srcPeerContrast(','function srcHeardLines(')+'\nreturn {contrast:srcPeerContrast,reply:srcPeerDirectAsk,event:srcPeerEvent};')(E.srcAct);
 function evaluate(E,fn,fixture){
  const f=fixture, scores={};
  function tally(name,rows){scores[name]={passed:rows.filter(Boolean).length,total:rows.length};}
@@ -32,3 +32,16 @@ function evaluate(E,fn,fixture){
  return scores;
 }
 console.log(JSON.stringify({version:fixture.version,scores:evaluate(E,fn,fixture)},null,2));
+
+// V2 records coverage gaps without converting a curated sample into a
+// release score. Positive misses are reported; abstention is helper-level.
+const holdout=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures/source_peer_holdout_v2.json'),'utf8'));
+const scores={}, misses=[];
+for(const [kind,input,prior,expected] of holdout.cases){
+ const actual=fn[kind](input,prior);
+ const vetted=!actual||E.srcVetSay(actual,{text:prior?prior+'\n'+input:input,ledger:E.evLedger(input,[],{})},null).ok;
+ const group=expected?kind+' positive':'abstention', row=scores[group]??={passed:0,total:0,unvetted:0};
+ const ok=actual===expected&&vetted; row.total++;row.passed+=Number(ok);row.unvetted+=Number(!vetted);
+ if(!ok)misses.push({kind,input,prior,expected,actual,vetted});
+}
+console.log(JSON.stringify({version:holdout.version,scores,misses},null,2));

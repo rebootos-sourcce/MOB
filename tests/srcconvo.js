@@ -630,6 +630,41 @@ const fast = p => p.evaluate(() => { SRC_TAIL_MS = 90; });
     await p.cx.close();
   }
 
+  /* --------------------------------------------------------------- 12 */
+  if(sel('12')) console.log('\n=== 12. local voice setup failure releases the hold and completes the caller ===');
+  if(sel('12')){
+    const p=await open(browser,1600,1000);
+    await fast(p); await talk(p);
+    for(const kind of ['url','audio','play','quietAudio']){
+      const result=await p.evaluate(async kind=>{
+        const original={create:URL.createObjectURL,revoke:URL.revokeObjectURL,audio:window.Audio,status:status};
+        const reports=[],urls=[],ends=[];
+        try{
+          status=(m)=>reports.push(m);
+          URL.createObjectURL=function(blob){if(kind==='url')throw Error('synthetic URL error');return original.create.call(URL,blob);};
+          URL.revokeObjectURL=function(url){urls.push(url);return original.revoke.call(URL,url);};
+          window.Audio=function(url){
+            if(kind==='audio'||kind==='quietAudio')throw Error('synthetic constructor error');
+            const a=new original.audio(url);
+            if(kind==='play')a.play=()=>{throw Error('synthetic synchronous play error');};
+            return a;
+          };
+          const result=await new Promise(resolve=>{
+            const t=setTimeout(()=>resolve('timeout'),1200);
+            stSrcSpeak('A synthetic voice check.',{quiet:kind==='quietAudio',onEnd:v=>{ends.push(v);clearTimeout(t);resolve('completed');}});
+          });
+          await new Promise(resolve=>setTimeout(resolve,SRC_TAIL_MS+150));
+          return {result,ends,reports,revoked:urls.length,empty:!SRC_VOICE.el&&!SRC_VOICE.url,held:ST_HUSH,live:__mic.live()};
+        }finally{URL.createObjectURL=original.create;URL.revokeObjectURL=original.revoke;window.Audio=original.audio;status=original.status;}
+      },kind);
+      ok(result.result==='completed'&&JSON.stringify(result.ends)==='[false]'&&result.empty&&!result.held&&result.live&&
+        result.reports.length===(kind==='quietAudio'?0:1)&&result.revoked===(kind==='url'?0:1),
+        kind+': one failed completion, no retained URL or microphone hold: '+JSON.stringify(result));
+    }
+    ok(!p.errs.length,'local media setup failures produce no page errors: '+p.errs.join(' | '));
+    await p.cx.close();
+  }
+
   await browser.close();
   console.log('\n===== ' + (n - fails.length) + ' passed, ' + fails.length + ' failed =====');
   if (fails.length) { fails.forEach(f => console.log('  FAIL  ' + f)); process.exit(1); }
