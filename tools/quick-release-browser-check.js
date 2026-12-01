@@ -53,7 +53,27 @@ function ok(c,msg){if(c){pass++;console.log('PASS '+msg);}else{fail++;console.er
       row:r.width>0&&r.left>=q.left-1&&r.right<=q.right+1,overflow:panel.scrollWidth<=panel.clientWidth+1};
     });
     ok(geometry.fits&&geometry.row&&geometry.overflow,tag+'horizontal touch controls without overflow');
-    if(OUT){fs.mkdirSync(OUT,{recursive:true});await p.screenshot({path:path.join(OUT,path.basename(FILE)+'-'+w+'x'+h+'.png')});}
+    // A horizontal bounding box can pass while a scroll parent clips the row.
+    // Every preview control and the allowance must be inside the middle pane
+    // and above the ordinary footer, before any scroll into view.
+    const vertical=await p.evaluate(()=>{
+     const mid=document.querySelector('#strel .st-rlmid'),foot=document.querySelector('#strel .st-rlfoot');
+     const mr=mid.getBoundingClientRect(),fr=foot.getBoundingClientRect();
+     return [...mid.querySelectorAll('.qr-panel textarea,.qr-controls button,#qr-limit,#qr-allowance,#qr-go')].every(el=>{
+      const r=el.getBoundingClientRect();
+      return r.height>0&&r.top>=mr.top-1&&r.bottom<=mr.bottom+1&&r.bottom<=fr.top+1;
+     });
+    });
+    ok(vertical,tag+'preview controls and allowance not clipped by ordinary footer');
+    const go=p.locator('#qr-go');
+    await go.scrollIntoViewIfNeeded();
+    const visible=await go.evaluate(el=>{
+     const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+     const hit=document.elementFromPoint(x,y);
+     return r.top>=0&&r.bottom<=innerHeight+1&&!!hit&&(hit===el||el.contains(hit));
+    });
+    ok(visible,tag+'Quick Release action reachable without overlay');
+    if(OUT){fs.mkdirSync(OUT,{recursive:true});await p.screenshot({path:path.join(OUT,path.basename(FILE)+'-'+w+'x'+h+'.png')});await p.locator('.qr-panel').screenshot({path:path.join(OUT,path.basename(FILE)+'-panel-'+w+'x'+h+'.png')});}
     const normal=await p.evaluate(()=>{
      const before=JSON.stringify(CURP.meter),n=Object.values(BY).find(x=>x&&x.cf);
      if(!n)return false;
