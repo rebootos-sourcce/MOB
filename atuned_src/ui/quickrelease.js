@@ -86,16 +86,26 @@ function qrBindResponse(snapshot,run,profile,scope,response){
    A settled candidate remains owned until it is cancelled, superseded,
    invalidated by live context, or claimed once. isCurrent and claim require
    the exact immutable candidate, not a copy or a matching request ID.
-   Claim is an ownership check only, NOT semantic approval or authorization.
-   The host must cancel on exit/profile change, finish independent semantic
-   review, then claim immediately before synchronous native execution. */
-function qrRequestOwner(readContext,transport,makeAbort){
- var active=null,ready=null;
+   The trusted host injects a separate semantic reviewer. No reviewer means
+   no claim. Review receives only the original text and exact keyed tails,
+   not the profile, scope or snapshot; the host must keep review local unless
+   a separate privacy contract is approved. A true verdict is an attestation
+   by that reviewer, not proof of clinical safety or server authorization.
+   Cancel on exit/profile change; claim immediately before synchronous native
+   execution, after server authorization where required. */
+function qrRequestOwner(readContext,transport,makeAbort,reviewer){
+ var active=null,ready=null,reviewState=null;
  function abort(ticket){
   if(ticket&&ticket.controller)try{ticket.controller.abort();}catch(e){}
  }
+ function detachReady(){
+  var old=reviewState;ready=null;reviewState=null;
+  return old&&old.ticket;
+ }
  function cancel(){
-  var old=active;active=null;ready=null;abort(old);
+  var old=active;active=null;
+  var reviewTicket=detachReady();
+  abort(old);if(reviewTicket!==old)abort(reviewTicket);
  }
  function isCurrent(candidate){
   if(!candidate||ready!==candidate)return false;
@@ -105,18 +115,47 @@ function qrRequestOwner(readContext,transport,makeAbort){
    valid=!!(current&&qrStillCurrent(candidate.snapshot,current.run,current.profile,current.scope));
   }catch(e){}
   if(ready!==candidate)return false;
-  if(!valid)ready=null;
+  if(!valid)abort(detachReady());
   return valid;
  }
+ async function review(candidate){
+  if(!isCurrent(candidate))return qrFail('stale');
+  var state=reviewState;
+  if(!state||state.phase!=='unreviewed')return qrFail('review-state');
+  if(typeof reviewer!=='function'){abort(detachReady());return qrFail('review-unavailable');}
+  state.phase='reviewing';
+  try{
+   var payload=Object.freeze({version:1,requestId:candidate.snapshot.requestId,text:state.text,
+    lines:Object.freeze(candidate.snapshot.keys.map(function(key){
+     return Object.freeze({key:key,tail:candidate.tails[key]});
+    }))});
+   state.text=null;
+   if(!isCurrent(candidate)||reviewState!==state)return qrFail('stale');
+   var signal=state.ticket.controller.signal;
+   if(signal.aborted){abort(detachReady());return qrFail('cancelled');}
+   var verdict=await reviewer(payload,signal);
+   if(!isCurrent(candidate)||reviewState!==state)return qrFail('stale');
+   if(signal.aborted||verdict!==true){
+    abort(detachReady());return qrFail(signal.aborted&&verdict===true?'cancelled':'review-refused');
+   }
+   state.phase='approved';
+   return {ok:true};
+  }catch(e){
+   if(reviewState===state)abort(detachReady());
+   return qrFail('review-failed');
+  }
+ }
  function claim(candidate){
-  if(!isCurrent(candidate))return false;
-  ready=null;
+  if(!isCurrent(candidate)||!reviewState||reviewState.phase!=='approved')return false;
+  if(reviewState.ticket.controller.signal.aborted){abort(detachReady());return false;}
+  detachReady();
   return true;
  }
  async function start(requestId,input){
-  var old=active,ticket={controller:null};active=ticket;ready=null;
+  var old=active,ticket={controller:null};active=ticket;
+  var reviewTicket=detachReady();
   try{
-   abort(old);
+   abort(old);if(reviewTicket!==old)abort(reviewTicket);
    if(active!==ticket)return qrFail('cancelled');
    if(typeof readContext!=='function'||typeof transport!=='function')return qrFail('transport-unavailable');
    var context=readContext();
@@ -140,6 +179,7 @@ function qrRequestOwner(readContext,transport,makeAbort){
    if(active!==ticket||controller.signal.aborted)return qrFail('cancelled');
    if(!candidate.ok)return candidate;
    ready=Object.freeze({ok:true,snapshot:prepared.snapshot,tails:candidate.tails,requiresSemanticReview:true});
+   reviewState={phase:'unreviewed',text:qrPlain(input,1200),ticket:ticket};
    return ready;
   }catch(e){
    return qrFail(active!==ticket||(ticket.controller&&ticket.controller.signal.aborted)?'cancelled':'generation-failed');
@@ -147,5 +187,5 @@ function qrRequestOwner(readContext,transport,makeAbort){
    if(active===ticket)active=null;
   }
  }
- return Object.freeze({start:start,cancel:cancel,isCurrent:isCurrent,claim:claim,pending:function(){return active!==null;}});
+ return Object.freeze({start:start,cancel:cancel,isCurrent:isCurrent,review:review,claim:claim,pending:function(){return active!==null;}});
 }
