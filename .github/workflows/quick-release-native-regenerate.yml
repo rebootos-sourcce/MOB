@@ -22,30 +22,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Reconcile pinned accepted main into candidate only
+      - name: Verify pinned main ancestry in the candidate only
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test "$GITHUB_REF" = refs/heads/feature/quick-release-native-planning-20261130
           accepted=1c8a7256190aa18ea171fcf18abe5afedf518b10
-          git cat-file -e "$accepted^{commit}"
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          if ! git merge --no-commit --no-ff "$accepted"; then
-            test "$(git rev-parse MERGE_HEAD)" = "$accepted"
-            python3 - "$accepted" <<'PY'
-          import subprocess,sys
-          conflicts=set(subprocess.check_output(['git','diff','--name-only','--diff-filter=U'],text=True).splitlines())
-          allowed={'source.html','atuned-packed.html'}
-          assert conflicts and conflicts <= allowed, ('unexpected conflict',conflicts-allowed)
-          print('Generated-only conflicts:',sorted(conflicts))
-          for p in sorted(conflicts):
-              subprocess.run(['git','restore','--source='+sys.argv[1],'--staged','--worktree','--',p],check=True)
-          PY
-          fi
-          test "$(git rev-parse MERGE_HEAD)" = "$accepted"
-          test -z "$(git diff --name-only --diff-filter=U)"
-          git commit -m 'Quick Release: reconcile pinned accepted MOB main before canonical regeneration'
           git merge-base --is-ancestor "$accepted" HEAD
           python3 - "$accepted" <<'PY'
           import subprocess,sys
@@ -95,8 +77,8 @@ jobs:
           set -euo pipefail
           QR_SHOTS="$RUNNER_TEMP/qr-shots" node tools/quick-release-browser-check.js | tee "$RUNNER_TEMP/qr-source-browser.log"
           QR_SHOTS="$RUNNER_TEMP/qr-shots" ATUNED_FILE=atuned-packed.html node tools/quick-release-browser-check.js | tee "$RUNNER_TEMP/qr-packed-browser.log"
-          grep -Fx '28 passed, 0 failed' "$RUNNER_TEMP/qr-source-browser.log"
-          grep -Fx '28 passed, 0 failed' "$RUNNER_TEMP/qr-packed-browser.log"
+          grep -Fx '32 passed, 0 failed' "$RUNNER_TEMP/qr-source-browser.log"
+          grep -Fx '32 passed, 0 failed' "$RUNNER_TEMP/qr-packed-browser.log"
           printf '## Quick Release candidate browser acceptance\n\nRun %s, trigger %s\n\n' "$GITHUB_RUN_ID" "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
           tail -n 1 "$RUNNER_TEMP/qr-source-browser.log" >> "$GITHUB_STEP_SUMMARY"
           tail -n 1 "$RUNNER_TEMP/qr-packed-browser.log" >> "$GITHUB_STEP_SUMMARY"
@@ -135,5 +117,5 @@ jobs:
           test "$GITHUB_REF" = refs/heads/feature/quick-release-native-planning-20261130
           git merge-base --is-ancestor "$GITHUB_SHA" HEAD
           git merge-base --is-ancestor 1c8a7256190aa18ea171fcf18abe5afedf518b10 HEAD
-          test "$(git rev-parse HEAD^^)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$GITHUB_SHA"
           git -c credential.helper= -c 'credential.helper=!f() { echo username=x-access-token; echo password=$GH_TOKEN; }; f' push origin HEAD:refs/heads/feature/quick-release-native-planning-20261130
