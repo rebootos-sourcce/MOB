@@ -4793,8 +4793,14 @@ function stRelPanel(){
     with the bank's own foot bar, the "button level with Bank" goal of
     0ba711c8 held by the frame rather than by fitting. stRelSize and
     stRelGripWire stay defined, uncalled; the strelh key is orphaned. */
- o+=stMark('r','Release','release','st-rlhd')
-  +'<div class="st-rlmid">';
+ /* Quick Release belongs above the existing ordinary controls. The preview
+    is inert until approved generation and usage authority exist. Worked
+    examples retain their existing Release heading and refusal. */
+ var qrPrevious=e.querySelector('#qr-limit');
+ var qrVisible=!showOnly()&&typeof qrPanelHtml==='function';
+ o+=(qrVisible?'':stMark('r','Release','release','st-rlhd'))
+  +'<div class="st-rlmid">'
+  +(qrVisible?qrPanelHtml(CURP,qrPrevious?+qrPrevious.value:25):'');
  /* THE SENTENCE IS GONE, round of 29 October, his words: "get rid of the text
     that says nothing is held above the line yet." Run release still carries
     its own disabled state with nothing to release; this panel is simply
@@ -4946,6 +4952,7 @@ function stRelPanel(){
      +(M.sel.length===1?' address':' addresses')+' ticked above"':' disabled')+'>Release'
     +(M.sel.length?'<b class="st-gon" aria-hidden="true">'+M.sel.length+'</b>':'')+'</button>')+'</div>';
  e.innerHTML=o;
+ if(qrVisible&&typeof qrPanelBind==='function')qrPanelBind(e,function(){return CURP;});
  /* lit from within, in the heaviest selected seat's colour, as bright as
     that address is heavy. Round HX, B, which he did not strike.
 
