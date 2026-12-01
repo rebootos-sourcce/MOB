@@ -137,16 +137,19 @@ const FOLDOF={};
 /* 0 is the journal page, named Discover since 23 October */
 const TABN=['Discover','Summary','Field','Energy','Analytics','Intake','Knowledge base',
  'Games','Compass','Settings','Ritual','Character','Practitioner','Intake page'];
+/* 16 is Energetics, 30 November, the Compass's card on its own door: the
+   two share a renderer, so they are the pair most likely to show at once */
+TABN[16]='Energetics';
 /* 11 is the Character page, LP, in the host the Masks door had (LE). It sits
    over the same stage as the Body, so the two are the pair most likely to
    show through each other, and both are swept */
 /* 12 is the practitioner sketch, LL, swept with its door shut, because setTab
    still opens it and a surface whose door is shut is still a surface */
-for(const i of [0,1,2,3,4,6,7,8,11,12]){
+for(const i of [0,1,2,3,4,6,7,8,11,12,16]){
  await page.evaluate(n=>setTab(n),i);
  await page.waitForTimeout(260);
  const vis=await page.evaluate(()=>{
-  const ids=['story','sum','cv','emap','ana','know','games','cone','masksview','prac'];
+  const ids=['story','sum','cv','emap','ana','know','games','cone','cnen','masksview','prac'];
   return ids.filter(id=>{const e=document.getElementById(id);if(!e)return false;
    const r=e.getBoundingClientRect();
    return getComputedStyle(e).display!=='none'&&r.width>0&&r.height>0;});});

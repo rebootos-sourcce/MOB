@@ -114,6 +114,13 @@ async function open(browser,w,h,inits,FILE,booted){
  for(const f of inits)await p.addInitScript(f[0],f[1]);
  await p.goto(FILE); await booted(p);
  await p.evaluate(async()=>{ loadP(0); setTab(TAB.STORY); render(); await new Promise(r=>setTimeout(r,320)); });
+ /* THE JOURNAL LANDS ON THE MINI DASHBOARD AGAIN, 30 November, and this file
+    holds the Dashboard's own type control, so the door is pressed the way a
+    person presses it. Where it is not drawn (a browser that cannot run voice
+    lands in the crisis and novoice box, which has no door) nothing is
+    pressed and the page is read as it lands. */
+ if(await p.evaluate(()=>!!document.getElementById('stdash')&&!STV.dash)){
+  await p.click('#stdash',{timeout:5000}); await p.waitForTimeout(320);}
  return p;}
 
 /* ONE ICON CARRIES BOTH DOORS, 10 November: his words, naming the hero
@@ -164,8 +171,8 @@ async function typeInGate(browser,FILE,ok,booted){
    const errs=[]; p.on('pageerror',e=>errs.push(e.message.slice(0,160)));
    const s0=await read(p);
    ok(s0.chat===true&&!s0.box&&s0.fields===0,at+'voice works: the Journal lands with chat on and no text field, '+JSON.stringify({chat:s0.chat,box:s0.box,fields:s0.fields}));
-   /* THE JOURNAL LANDS ON THE DASHBOARD SINCE 27 November (STV.dash starts
-      true), where this control is named for its Dashboard job, "Your words",
+   /* THE JOURNAL IS OPENED ON THE DASHBOARD BY ITS DOOR (open, above; it
+      landed there with no door from 27 to 30 November), where this control is named for its Dashboard job, "Your words",
       and stands on screen beside Talk (the 14 November move to the upper
       left). The hero view it was hidden on at rest has no door left. */
    ok(s0.types===1&&s0.ty&&s0.ty.exp==='false'&&s0.ty.ariaLabel==='Your words',at+'and Type instead is there, closed, '+JSON.stringify(s0.ty));

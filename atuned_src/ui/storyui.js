@@ -167,7 +167,9 @@ var STGO={
 /* THE REAL NEEDLE, SMALL AND STILL, 13 November, team review of the 13
    November widget redesign: the flat spoke wheel above read as a sketch
    next to the actual Compass tab's own two octagonal pyramids (coneNeedle,
-   ndlFaces, ndlRib, ui/cone.js). This draws the same solid, in axonometric
+   ndlFaces, ndlRib, then in ui/cone.js; the needle was deleted with the
+   Figure on 30 November and this card keeps its own copy of the
+   formula, so it did not move). This draws the same solid, in axonometric
    projection frozen at one spin (0.39 rad, cone.js's own default), rather
    than running the real tab's animated canvas six times at once, which the
    team's own technical read found would cost 30 to 75ms of a 16.7ms frame
@@ -700,12 +702,28 @@ function stRender(){
       are unchanged, STV.dash still decides what it does; only the word a
       person reads flips with the state it is already in, the same way
       this button's own .on class already does. */
-   /* THE DASHBOARD DOOR IS NOT DRAWN, 27 November. Discover split into the
-      Journal and the Imprints page, and the Release column and the widget
-      row this door showed are gone from the Journal, so Simple and Full have
-      no difference left to toggle between. STV.dash starts true (STV, below)
-      and nothing sets it now; the Simple view's code is left in place, only
-      unreachable. The door as it stood is in git at bead7294. */
+   /* THE DASHBOARD DOOR WAS NOT DRAWN FROM 27 November TO 30 November.
+      Discover split into the Journal and the Imprints page, and the Release
+      column and the widget row this door showed went to the Imprints page,
+      so the door was cut on the reading that Simple and Full had no
+      difference left to toggle between. They did: Simple is Source AI
+      alone, centred, and Full is Source AI beside the imprints card with the
+      left rail. OVERRIDDEN 30 November, his words: "After the intro
+      animation, it should land on the mini dashboard. If I press the
+      dashboard button, it takes me to my normal journal and imprints. So
+      bring that mini dashboard button back." The door is restored as it
+      stood at bead7294, ring icon, word in aria-label and title only; the
+      title no longer names Release, which is on the Imprints page now. */
+   +(show?'':'<button class="st-dash'+(STV.dash?' on':'')+'" id="stdash" type="button" aria-label="'
+    +(STV.dash?'Minimize':'Dashboard')+'" title="'
+    +(STV.dash?'Minimize, back to the conversation alone':'Show your imprints beside the conversation')+'">'
+   +'<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">'
+   +'<rect x="3.5" y="3.5" width="7" height="7" rx="1.4"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.4"/>'
+   +'<rect x="3.5" y="13.5" width="7" height="7" rx="1.4"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.4"/></svg>'
+   /* ICON ONLY, 9 November, his words: "I don't want the word dashboard,
+      I just want the icon." Same pattern as Talk beside it: the word moves
+      to aria-label and title, nothing a screen reader hears changes. */
+   +'</button>')
    +'</div>'
   /* SOURCE AI AND THE JOURNAL'S MENU CHANGED PLACES, round LO, his words: "I
      want you to swap the main journal menu with the source AI question." The
@@ -1532,14 +1550,18 @@ function stHeroPlace(){
    page, it starts off in simple mode." Imprints and Release are real panels,
    not removed, only shut until Dashboard is pressed; see #stdash's onclick
    at the foot of stRender.
-   STARTS ON, 27 November, and nothing turns it off: the split of Discover
-   took the Release column and the widget row off this page, so the door
-   that toggled them is not drawn (see stRender) and the Journal is always
-   what Full was. The Simple view's code stays, unreachable.
+   STARTED ON FROM 27 November TO 30 November, with the door not drawn, on
+   the reading that the split of Discover left nothing to toggle. OFF AGAIN,
+   30 November, his words: "After the intro animation, it should land on the
+   mini dashboard." The mini dashboard is this Simple view, so the app lands
+   in it and the restored door (stRender) opens Full, the journal and the
+   imprints. TABHOME did not move: the mini dashboard is the Journal tab's
+   own view, not another tab. A funnel record link still lands in Full
+   (loginDashOverride, ui/login.js), its own 11 to 12 November ruling.
    THE SORT OPENS ON WEIGHT, 6 November, his words on this exact screen:
    "for imprints, for a sort, just do it by weight." Was Seat. */
 var STV={sort:'weight',focus:'write',list:'entry',bank:false,lastFound:[],lastT:null,hot:null,view:'lanes',ana:false,chat:true,law:false,
- unsaved:null,draftT:null,draftFail:false,crisis:false,dash:true,novoice:false,typed:false,lastOpen:false};
+ unsaved:null,draftT:null,draftFail:false,crisis:false,dash:false,novoice:false,typed:false,lastOpen:false};
 /* THE IMPRINTS DETECTOR, PORTED TO THE LEFT RAIL, 9 November. His words:
    "the imprints detector, which takes up the top half of that column,
    now moves to the lower left... near the lower left bottom of the left

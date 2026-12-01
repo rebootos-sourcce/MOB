@@ -166,9 +166,10 @@ var GUIDE={
    say:'Hold the slider to see your avatar with that share of your banked charge released. Let go and it goes back. Nothing is changed.'}]}};
 
 /* which key the screen on show answers to, or '' for one with no guide yet.
-   The Journal was two screens, the conversation alone and the Dashboard, and
-   since 27 November only the Dashboard is reachable (STV.dash starts true);
-   the Imprints page answers to its own id, imps, below. The Avatar tab is
+   The Journal is two screens, the conversation alone and the Dashboard. From
+   27 to 30 November only the Dashboard was reachable; since 30 November the
+   Journal lands on the conversation alone again and #stdash opens the
+   Dashboard, so both keys are live (only dashboard has a guide); the Imprints page answers to its own id, imps, below. The Avatar tab is
    three faces; each is its own key so a future pass can write one without
    the other. */
 function guideKey(){

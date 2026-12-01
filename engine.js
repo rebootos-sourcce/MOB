@@ -3115,6 +3115,33 @@ const LAW_TEACHER={
 /* a teacher's laws, by pole key, in SI's own order */
 function compassLawsOf(k){
  return SINAMES.filter(function(n){return LAW_TEACHER[n]===k;});}
+/* ---- THE CLIMB'S PATTERNS BY THEIR LAW'S NAME. 30 NOVEMBER ----
+   His round 2 notes on the Compass, approved that night: match the climb
+   pattern names to the real Universal Laws of Integrity where a clean
+   citation exists. The laws are HARM's spirit family, E29 to E49 in
+   engine/data/kb.js, the twenty one that family carries.
+
+   CLEAN HAS ONE MEANING HERE, and it is checkable: the law is already one
+   of that pole's own affirmed laws in LAW_TEACHER above, and its own words
+   in HARM are the pole's quality stated as a law. Seven pass. The prior pass
+   proposed ten and three of them fail the first half. Clarity to Awareness
+   is the one that matters: Awareness is affirmed at Transmutation (RE), and
+   Clarity (SA) affirms no law at all, so naming Clarity for it would print
+   one law on two stations of the same Crown turn. Grounded Fire, Liberation,
+   Clarity and Transmutation keep the pole's own word: Transmutation's law
+   of that name is E07, a Law of Nature and not one of the twenty one.
+   Keyed by pole, which is identity, never by a printed name. */
+const CLIMB_LAW={PO:'E43', TR:'E35', IL:'E36', TU:'E29', PE:'E44', NA:'E49', DE:'E38'};
+/* the law a climb pattern is named for, as HARM carries it, or null */
+function climbLawOf(k){
+ var c=CLIMB_LAW[k]; if(!c||typeof HARM==='undefined')return null;
+ for(var i=0;i<HARM.length;i++)if(HARM[i].c===c)return HARM[i];
+ return null;}
+/* the one name the climb prints for a pole: its law's where it has one, the
+   pole's own word where it does not */
+function climbNameOf(k){
+ var l=climbLawOf(k); if(l)return l.t;
+ var p=compassPoleOf(k); return p?p.up:k;}
 /* THE CASCADE'S SIX MARKS, 27 November. This note said CASCADE had no icons
    on purpose, because nothing rendered it and a path nobody draws is dead
    weight, and that it gets icons on the turn something renders it. The dark
@@ -12360,7 +12387,15 @@ const TAB={STORY:0,SUMMARY:1,FIELD:2,ENERGY:3,ANALYTICS:4,INTAKE:5,KNOW:6,GAMES:
     Imprints. The Journal keeps integer 0 and everything stored against it;
     the Imprints page is a surface of its own, the bank, the vault and the
     release side by side, host #imps in shell/body.html. */
- IMPRINTS:15};
+ IMPRINTS:15,
+ /* ENERGETICS IS 16, APPENDED, 30 November, on the same rule as every
+    integer above it. His round 2 notes on the Compass, approved that night:
+    the Compass keeps the climb alone, and Top and the Registers move off it
+    onto a door of their own on the Play bar, to the right of the Avatar, a
+    playground for the energy views still being made. The word Energetics
+    named TAB.INTAKE once (THE MENU RULE, below) and gave it up when that
+    surface became the Avatar, so it names one surface again. */
+ ENERGETICS:16};
 /* TABDEF is DISPLAY order. TAB above is identity and does not move: the
    integers are persisted, compared and passed around, and renumbering them
    is the bug this file already warns about. Compass is a new integer at the
@@ -12583,6 +12618,15 @@ const TABDEF=[
     history, from when this surface was the intake; the door called Intake
     below is a different tab, TAB.QUESTIONS. Two integers, one word each. */
  {k:TAB.INTAKE,  id:'iq',    nm:'Avatar',    cls:'tab-intake',  sec:'play'},
+ /* ENERGETICS, TO THE RIGHT OF THE AVATAR, 30 November, his words on the
+    round 2 Compass: "it looks like you've gotten rid of that extra tab.
+    That's good... let's go ahead and lock these in." The extra tab was the
+    Compass's Climb and Figure switch. The Figure is cut, and the two views
+    of the same canvas that stood behind it, Top and the Registers, are this
+    door: the same renderer, ui/cone.js, drawn into its own host #cnen, so a
+    number on it cannot disagree with the climb's. A playground and marked
+    as one, on purpose. */
+ {k:TAB.ENERGETICS, id:'cnen', nm:'Energetics', cls:'tab-energetics', sec:'play'},
  /* "Flow is ritual and accountability." The Ritual tab carries both the
     building of a ritual and the accountability for keeping it, so the whole
     tab moves and nothing is split. */
@@ -35008,6 +35052,8 @@ if(typeof module!=='undefined'&&module.exports){
                   CQ_CLIMB_FLOOR:CQ_CLIMB_FLOOR, CLIMB_SEAT_PICK:CLIMB_SEAT_PICK, POLE_UNLOCK:POLE_UNLOCK,
                   compassBandOf:compassBandOf, compassClimbSeat:compassClimbSeat, compassUnlockOf:compassUnlockOf,
                   SEAT_FETTER_PAIR:SEAT_FETTER_PAIR, LAW_TEACHER:LAW_TEACHER, compassLawsOf:compassLawsOf,
+  /* 30 November: the climb's patterns named for their own law where one is clean */
+                  CLIMB_LAW:CLIMB_LAW, climbLawOf:climbLawOf, climbNameOf:climbNameOf,
   /* sniffer */   scanStory:scanStory, normMap:normMap, maskedRuns:maskedRuns, maskedSay:maskedSay, clauseFloor:clauseFloor, clauseCeil:clauseCeil, marksOf:marksOf, parseStory:parseStory, parseStoryEntry:parseStoryEntry, applyStory:applyStory, applyStoryAddr:applyStoryAddr, uniFromParsed:uniFromParsed,
                   wordsOf:wordsOf, unmarkedOf:unmarkedOf,
                   sniffDeny:sniffDeny, NEG_NOT_DENY:NEG_NOT_DENY, storyHits:storyHits,

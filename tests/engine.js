@@ -7500,7 +7500,7 @@ g('LL · practitioner mode, the switch and its integer');
     rather than counted, because this is the one table in the product where a
     changed value is the defect and not the product growing. Imprints, 15,
     appended 27 November when Discover split in two. */
- ok(JSON.stringify(E.TAB)==='{"STORY":0,"SUMMARY":1,"FIELD":2,"ENERGY":3,"ANALYTICS":4,"INTAKE":5,"KNOW":6,"GAMES":7,"COMPASS":8,"SETTINGS":9,"RITUAL":10,"MASKS":11,"PRACTITIONER":12,"QUESTIONS":13,"ACCOUNT":14,"IMPRINTS":15}',
+ ok(JSON.stringify(E.TAB)==='{"STORY":0,"SUMMARY":1,"FIELD":2,"ENERGY":3,"ANALYTICS":4,"INTAKE":5,"KNOW":6,"GAMES":7,"COMPASS":8,"SETTINGS":9,"RITUAL":10,"MASKS":11,"PRACTITIONER":12,"QUESTIONS":13,"ACCOUNT":14,"IMPRINTS":15,"ENERGETICS":16}',
   'Practitioner is 12 and every integer before it holds its value, '+JSON.stringify(E.TAB));
 }
 
@@ -13048,6 +13048,23 @@ g('CMP21 · teachers by coherence, the Crown pair, and laws to teachers, 21 Nove
  ok(heart.every(n=>n>0),'the Heart\'s laws are split between Light and Trust, not dumped on one, '+heart);
  ok(compassLawsOf('TU').indexOf('Truth')>=0&&compassLawsOf('NA').indexOf('Nature')>=0,
   'and the two home poles keep the law their quality already names');
+
+ /* THE CLIMB'S PATTERNS BY THEIR LAW, 30 November. Clean means two things
+    and both are held: the law is one of the twenty one (HARM's spirit
+    family), and it is already one of that pole's own affirmed laws, so no
+    station prints a law another station affirms. Read off the tables. */
+ const {CLIMB_LAW,climbLawOf,climbNameOf}=E;
+ const spirit=E.HARM.filter(x=>x.a==='spirit');
+ ok(spirit.length===21,'the Laws of Integrity are twenty one, '+spirit.length);
+ const unclean=Object.keys(CLIMB_LAW).filter(k=>{const l=climbLawOf(k);
+  return !l||l.a!=='spirit'||compassLawsOf(k).indexOf(l.t)<0||!compassClimbSeat(k);});
+ ok(Object.keys(CLIMB_LAW).length>0&&unclean.length===0,
+  'every climb pattern named for a law is seated and names one of its own affirmed laws, unclean: '+unclean.join(', '));
+ const names=Object.keys(POLE_UNLOCK).filter(k=>compassClimbSeat(k)).map(climbNameOf);
+ ok(new Set(names).size===names.length,'no two seated climb stations print one name, '+names.join(', '));
+ ok(climbNameOf('SA')===compassPoleOf('SA').up&&climbLawOf('SA')===null,
+  'Clarity keeps its own word: it affirms no law, and Awareness is Transmutation\'s');
+ ok(climbNameOf('nobody')==='nobody'&&climbLawOf('nobody')===null,'an unknown pole answers its own key and no law');
 }
 
 g('the three places carrying the most, one function for the Body card and the Body page key');

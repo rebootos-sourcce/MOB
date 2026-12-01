@@ -499,6 +499,8 @@ function glowApply(r){
  var stage=document.querySelector('.stage'), cone=document.getElementById('cone'), emap=document.getElementById('emap');
  if(stage)stage.style.backgroundImage=(css&&S.tab===TAB.FIELD&&FVIEW==='wheel')?css:'';
  if(cone)cone.style.backgroundImage=css;
+ /* and Energetics, the same card on its own door, 30 November */
+ var cnen=document.getElementById('cnen'); if(cnen)cnen.style.backgroundImage=css;
  /* THE BODY TOO, round OI. His words: "I want that in the background of
     field, body, compass and character... and have it fill the frame." The
     pools are sized off the farthest corner, so they fill the whole host and

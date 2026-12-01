@@ -377,6 +377,7 @@ function setTab(i){
      nothing on the left opens by itself on the Field any more */
   WANT[TAB.FIELD]={left:[],right:['you']};
   WANT[TAB.COMPASS]={right:['you']};
+  WANT[TAB.ENERGETICS]={right:['you']};
   /* the Story's rail carried the imprints from GO until 27 November, when
      they became the Imprints page (TAB.IMPRINTS), so the Journal seeds
      nothing in the rail any more. */
@@ -442,7 +443,14 @@ function setTab(i){
     frame loop, so entering the tab opens it and leaving it stops the loop
     rather than leaving a requestAnimationFrame running behind another
     surface. */
- if(i===TAB.COMPASS)coneOpen(true); else if(CONE.open&&CONE.tab)coneClose();
+ /* AND ENERGETICS IS THE SAME CARD ON ITS OWN DOOR, 30 November. Two tabs,
+    one renderer, so the one in front is closed before the other opens: a
+    card left open in #cone while #cnen draws would be two frame loops on
+    one CONE, and a press on either would repaint the wrong host. */
+ if(i===TAB.COMPASS||i===TAB.ENERGETICS){var en=i===TAB.ENERGETICS;
+  if(CONE.open&&!!CONE.en!==en)coneClose();
+  CONE.en=en; coneOpen(true);}
+ else if(CONE.open&&CONE.tab)coneClose();
  render(); paintSections();
  tabTop(i);}
 /* A NEW SURFACE STARTS AT ITS OWN TOP.
@@ -784,7 +792,13 @@ LIGHTINGS.forEach(function(t,i){
 (function(){
  var b=$('brand'); if(!b)return;
  /* home is where the app opens */
- b.addEventListener('click',function(){setTab(TABHOME);});})();
+ /* AND HOME IS THE MINI DASHBOARD, 30 November, his words: "After the intro
+    animation, it should land on the mini dashboard." STV.dash outlives a tab
+    change, so without this a person who had opened Full and pressed the
+    wordmark came home to the journal and the imprints and not to where the
+    app lands. Only the name of the product resets it; a return through the
+    bar still finds the Journal as it was left. */
+ b.addEventListener('click',function(){if(typeof STV!=='undefined')STV.dash=false; setTab(TABHOME);});})();
 /* the font tuner is gone on the owner's ruling. one face, narrower, no
    per person override to keep working across every surface. */
 
