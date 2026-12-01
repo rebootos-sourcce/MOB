@@ -2905,10 +2905,23 @@ function srcChangeHistory(profile){
  var live=document.getElementById('srcsay');
  if(live&&live.textContent!==SRC_SHOWN)live.textContent=SRC_SHOWN;
 }
+/* A turn is evidence only while its offsets and words match the current
+   journal. Live edits can leave earlier chat rows until the editor closes. */
+function srcPeerRowMatches(row,text){
+ return !!row&&row.w==='me'&&typeof row.t==='string'&&!!row.t.trim()&&
+  Number.isInteger(row.a)&&Number.isInteger(row.b)&&row.a>=0&&row.b>=row.a&&
+  row.b<=text.length&&text.slice(row.a,row.b)===row.t;
+}
+function srcPeerAdjacent(previous,latest,text,from){
+ if(!srcPeerRowMatches(latest,text)||latest.b!==text.trimEnd().length||
+    !srcPeerRowMatches(previous,text)||previous.a<from||previous.b>latest.a||
+    /\S/.test(text.slice(previous.b,latest.a))||srcSafe(previous.t))return '';
+ return previous.t;
+}
 function srcLatestUserTurn(){
  for(var i=SRC_CHAT.length-1;i>=0;i--){
   var row=SRC_CHAT[i];
-  if(row.w==='me')return row.b===ST_TEXT.trimEnd().length&&ST_TEXT.slice(row.a,row.b)===row.t?row:null;
+  if(row.w==='me')return srcPeerRowMatches(row,ST_TEXT)&&row.b===ST_TEXT.trimEnd().length?row:null;
  }
  return null;
 }
@@ -2931,7 +2944,12 @@ function srcPaint(){
     longer true, so it goes and the walk's own question comes back */
  if(SRC_DQ&&SRC_DW&&ST_TEXT.indexOf(SRC_DW)<0){SRC_DQ='';SRC_DW='';}
  var turn=srcTurn(heard,{typed:!!ST_TEXT.trim(),passed:SRC_PASSED});
- if(STV.chat&&turn.move!=='safe'&&!document.getElementById('sttext'))srcChatSync();
+ if(STV.chat&&turn.move!=='safe'&&!document.getElementById('sttext')){
+  var beforeSync=SRC_FROM; srcChatSync();
+  /* An edited thread can reset the subject boundary. Read the new subject
+     on this same paint, not the stale slice from before synchronization. */
+  if(beforeSync!==SRC_FROM){heard=srcHeardNow();turn=srcTurn(heard,{typed:!!ST_TEXT.trim(),passed:SRC_PASSED});}
+ }
  /* THE PERSON'S OWN WORDS ABOUT THE CONVERSATION, round SK, the seam
     package's VENT and CORRECT. srcTurn is the engine's and is unchanged;
     the page reads two more things it cannot. A seat the person said does
@@ -3617,7 +3635,7 @@ function srcChatKeysBefore(){
    and also says a feeling, "what do you mean, I am furious", is about
    being furious, by the same no-seat rule as every act. */
 function srcActNow(){
- var t=null, row=null; SRC_CHAT.forEach(function(r){if(r.w==='me'){t=r.t; row=r;}});
+ var row=srcLatestUserTurn(), t=row&&row.t;
  if(!t)return null;
  var it=srcIntent(t);
  if(it&&/^(?:listen_pause|listen_resume|decline_advice|decline_question)$/.test(it.intent))return row.scope===it.intent?it.intent:null;
@@ -3858,7 +3876,8 @@ function srcHeardLines(noAsk){
   if(r.w==='src'){pend=r; return;}
   previous=latest; latest=r;
   t=r.t; if(pend){done.push(pend); pend=null;}});
- var prior=previous&&typeof previous.a==='number'&&previous.a>=SRC_FROM&&!srcSafe(previous.t)?previous.t:'';
+ if(!latest||latest!==srcLatestUserTurn())return {lines:SRC_HEARD.slice(),sp:''};
+ var prior=srcPeerAdjacent(previous,latest,ST_TEXT,SRC_FROM);
  var peer=t&&!srcSafe(t)?srcPeerContrast(t,prior):'';
  var peerKey='contrast|'+peer.toLowerCase();
  if(peer&&!done.some(function(r){return r.sp===peerKey;})&&

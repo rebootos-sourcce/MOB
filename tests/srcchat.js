@@ -609,9 +609,9 @@ require('./net.js').guardBrowser(browser);
   {
     const q = await open(browser, 1600, 1000);
     const checked = await q.evaluate(() => {
-      const old = SRC_CHAT;
+      const old = SRC_CHAT, savedText=ST_TEXT;
       try {
-        SRC_CHAT = [{w:'me',t:'My sister called last night.'}];
+        ST_TEXT='My sister called last night.'; SRC_CHAT = [{w:'me',t:ST_TEXT,a:0,b:ST_TEXT.length}];
         const quiet = srcHeardLines(true);
         const normal = srcHeardLines(false);
         const commands = /[?]|\b(?:go on|keep going|say more|say what|tell me|take your time)\b/i;
@@ -621,7 +621,7 @@ require('./net.js').guardBrowser(browser);
           safe:all.every(x=>!commands.test(x)&&srcVetSay(x,ctx,null).ok),
           acts:['brief','check','clarify','shift'].map(act=>
             ['vent','pass'].map(move=>srcChatCur({move,act},{},'','').q)).flat() };
-      } finally { SRC_CHAT=old; }
+      } finally { SRC_CHAT=old; ST_TEXT=savedText; }
     });
     ok(checked.quiet.length>0 && checked.sp==='' && checked.safe,
       'quiet replies and acts contain no prompts and pass the said-line checks: '+JSON.stringify(checked.quiet));
@@ -663,19 +663,19 @@ require('./net.js').guardBrowser(browser);
   {
     const p = await open(browser,1600,1000);
     const result = await p.evaluate(() => {
-      const old = SRC_CHAT;
+      const old = SRC_CHAT, savedText=ST_TEXT;
       const push = /[?]|\b(?:go on|keep going|say more|say what|tell me|take your time)\b/i;
       try {
         const text = 'My sister called last night.';
-        SRC_CHAT = [{w:'me',t:text}];
+        ST_TEXT=text; SRC_CHAT = [{w:'me',t:text,a:0,b:text.length}];
         const first = srcHeardLines(false);
-        SRC_CHAT.push({w:'src',q:first.lines[0],sp:first.sp},{w:'me',t:text});
+        ST_TEXT+='\n'+text; SRC_CHAT.push({w:'src',q:first.lines[0],sp:first.sp},{w:'me',t:text,a:text.length+1,b:ST_TEXT.length});
         const repeat = srcHeardLines(false);
         const ctx = {text,ledger:evLedger(text,[],{})};
         const talk = [].concat(SRC_ACT_SAY.check,SRC_ACT_SAY.greet,SRC_ACT_SAY.brief,SRC_ACT_SAY.complain,SRC_ACT_SAY.thanks);
         return {first,repeat,noPush:first.lines.concat(repeat.lines,talk).every(x=>!push.test(x)),
           grounded:first.lines.every(x=>srcVetSay(x,ctx,null).ok)};
-      } finally { SRC_CHAT=old; }
+      } finally { SRC_CHAT=old; ST_TEXT=savedText; }
     });
     ok(result.noPush,'ordinary acknowledgements do not turn listening into a task');
     ok(result.grounded && /my sister/i.test(result.first.lines[0]) && result.first.sp,
@@ -692,12 +692,12 @@ require('./net.js').guardBrowser(browser);
       const cases = [["I wanted to stay, but I left.","","You wanted to stay, but you left."],["I said yes, but I wanted to say no.","","You said yes, but you wanted to say no."],["But I stayed quiet.","I meant to speak.","You meant to speak, but you stayed quiet."],["But I stayed quiet.","",""],["My sister wanted to stay, but I left.","",""],["I didn't want to stay, but I left.","",""],["I wanted to stay, but I might leave.","",""],["I wanted to stay, but I left?","",""],["I wanted to stay, but I left because I was afraid.","",""],["But I left.","My sister wanted to stay.",""],["I planned to ask for help, but I stayed quiet.","","You planned to ask for help, but you stayed quiet."],["I wanted to say no, but I said yes.","","You wanted to say no, but you said yes."]];
       cases.push(...[["I hoped to speak up, but kept quiet.","","You hoped to speak up, but you kept quiet."],["I walked out, but I was going to stay.","","You walked out, but you were going to stay."],["Instead I walked out.","I hoped to stay.","You hoped to stay, but you walked out."],["I really meant to wait, but I walked away.","","You really meant to wait, but you walked away."],["I planned to speak up. Instead I stayed quiet.","","You planned to speak up, but you stayed quiet."],["I was going to leave but stayed.","","You were going to leave, but you stayed."],["I hoped to stay, but she left.","",""],["I hoped to stay, but we left.","",""],["I was not going to speak, but I kept quiet.","",""],["I really never wanted to stay, but I walked out.","",""],["I meant to speak up, but I almost spoke.","",""],["I hoped to stay, but I probably left.","",""],["I wanted to stay. Instead, she left.","",""],["Instead, I said yes.","I wondered if I wanted to say no.",""],["Instead, I said yes.","I wanted to say no?",""],["Instead, I said yes.","She was going to say no.",""],["Instead, I said yes.","I did not want to say no.",""],["I wanted to say no, but I might have said yes.","",""],["\"I wanted to stay, but I left.\"","",""],["I wanted to stay, but I left, or maybe I did not.","",""],["I hoped to stay, but I left because I was afraid.","",""],["I hoped to stay. Instead, I left?","",""],["I hoped to stay but I did not leave.","",""],["Instead, I left.","I wanted to stay, but I changed my mind.",""],["I wanted to stay, but I ended up leaving.","","You wanted to stay, but you ended up leaving."],["I was going to speak, but I stayed quiet.","","You were going to speak, but you stayed quiet."],["I hoped to stay, but I left.","","You hoped to stay, but you left."],["I wanted to speak, but stayed quiet.","","You wanted to speak, but you stayed quiet."],["I wanted to say no. Instead, I said yes.","","You wanted to say no, but you said yes."],["Instead, I said yes.","I wanted to say no.","You wanted to say no, but you said yes."],["I meant to speak up, but I kept quiet.","","You meant to speak up, but you kept quiet."],["I wanted to stay, but I walked out.","","You wanted to stay, but you walked out."],["I really wanted to stay, but I left.","","You really wanted to stay, but you left."]]);
       cases.push(...[["I meant to call my friend, but I forgot.","","You meant to call your friend, but you forgot."],["I wanted to finish my degree, but I dropped out.","","You wanted to finish your degree, but you dropped out."],["I was hoping to stay. I ended up leaving.","","You were hoping to stay. You ended up leaving."],["I planned to text my sister, but forgot.","","You planned to text your sister, but you forgot."],["I was going to complete my report. Instead, I put it off.","","You were going to complete your report, but you put it off."],["I hoped to visit my parents, but I ran out of time.","","You hoped to visit your parents, but you ran out of time."],["Instead, I forgot.","I meant to email my manager.","You meant to email your manager, but you forgot."],["I ended up staying.","I hoped to leave.","You hoped to leave. You ended up staying."],["I was hoping to speak, but I stayed quiet.","","You were hoping to speak, but you stayed quiet."],["I really wanted to finish my course, but I dropped out.","","You really wanted to finish your course, but you dropped out."],["I planned to start my project, but I put it off.","","You planned to start your project, but you put it off."],["I wanted to stay, but I left.","","You wanted to stay, but you left."],["I wanted to speak, but stayed quiet.","","You wanted to speak, but you stayed quiet."],["Instead, I said yes.","I wanted to say no.","You wanted to say no, but you said yes."],["I didn't want to call my friend, but I forgot.","",""],["My sister meant to call my friend, but I forgot.","",""],["I meant to call her friend, but I forgot.","",""],["I meant to call my friend, but she forgot.","",""],["I meant to call my friend, but I might forget.","",""],["I meant to call my friend, but I forgot?","",""],["I meant to call my friend, but I forgot because I was afraid.","",""],["I wanted to finish my degree. She dropped out.","",""],["I was hoping to stay. I might end up leaving.","",""],["I was hoping to stay. I ended up leaving?","",""],["I ended up leaving.","She hoped to stay.",""],["I ended up leaving.","I did not hope to stay.",""],["I wanted to stay. I left.","",""],["I planned to finish my degree, but I did not finish.","",""],["Instead, I forgot.","I wonder if I meant to call my friend.",""],["I wanted to call my friend's brother, but I forgot.","",""],["I meant to text my sister, but I forgot, or maybe I did not.","",""],["I was hoping to stay. I ended up leaving because of work.","",""]]);
-      const old=SRC_CHAT, from=SRC_FROM;
+      const old=SRC_CHAT, from=SRC_FROM, savedText=ST_TEXT;
       try {
         const checks=cases.map(([text,prior,want])=>({text,prior,want,got:srcPeerContrast(text,prior)}));
         SRC_FROM=0;
         const a='I meant to speak.', b='But I stayed quiet.';
-        SRC_CHAT=[{w:'me',t:a,a:0,b:a.length},{w:'src',q:'I hear you.'},{w:'me',t:b,a:a.length+1,b:a.length+1+b.length}];
+        ST_TEXT=a+'\n'+b; SRC_CHAT=[{w:'me',t:a,a:0,b:a.length},{w:'src',q:'I hear you.'},{w:'me',t:b,a:a.length+1,b:ST_TEXT.length}];
         const linked=srcHeardLines(false);
         const stable=JSON.stringify(linked)===JSON.stringify(srcHeardLines(false));
         const quiet=srcHeardLines(true);
@@ -705,10 +705,10 @@ require('./net.js').guardBrowser(browser);
         const shifted=srcHeardLines(false);
         SRC_FROM=0;
         const same='I meant to speak, but I stayed quiet.';
-        SRC_CHAT.push({w:'src',q:linked.lines[0],sp:linked.sp},{w:'me',t:same,a:100,b:100+same.length});
+        const offset=ST_TEXT.length+1; ST_TEXT+='\n'+same; SRC_CHAT.push({w:'src',q:linked.lines[0],sp:linked.sp},{w:'me',t:same,a:offset,b:ST_TEXT.length});
         const repeated=srcHeardLines(false);
         return {checks,linked,stable,quiet,shifted,repeated};
-      } finally { SRC_CHAT=old; SRC_FROM=from; }
+      } finally { SRC_CHAT=old; SRC_FROM=from; ST_TEXT=savedText; }
     });
     ok(result.checks.every(x=>x.got===x.want),'bounded explicit contrast fixtures: '+JSON.stringify(result.checks.filter(x=>x.got!==x.want)));
     ok(result.linked.lines[0]==='You meant to speak, but you stayed quiet.' && result.stable,
@@ -724,19 +724,19 @@ require('./net.js').guardBrowser(browser);
     const p=await open(browser,1600,1000);
     const result=await p.evaluate(cases=>{
       const checks=cases.map(([text,prior,want])=>{const got=srcPeerContrast(text,prior);return {text,prior,want,got,vet:!got||srcVetSay(got,{text:prior?prior+'\n'+text:text,ledger:evLedger(text,[],{})},null).ok};});
-      const old=SRC_CHAT, from=SRC_FROM;
+      const old=SRC_CHAT, from=SRC_FROM, savedText=ST_TEXT;
       try {
         const a='I wanted to stay.', b='But I felt I had to leave.';
         SRC_FROM=0;
-        SRC_CHAT=[{w:'me',t:a,a:0,b:a.length},{w:'src',q:'I hear you.'},{w:'me',t:b,a:a.length+1,b:a.length+1+b.length}];
+        ST_TEXT=a+'\n'+b; SRC_CHAT=[{w:'me',t:a,a:0,b:a.length},{w:'src',q:'I hear you.'},{w:'me',t:b,a:a.length+1,b:ST_TEXT.length}];
         const linked=srcHeardLines(false), stable=JSON.stringify(linked)===JSON.stringify(srcHeardLines(false));
         const quiet=srcHeardLines(true);
         SRC_FROM=a.length+1; const shifted=srcHeardLines(false); SRC_FROM=0;
         const same='I wanted to stay, but I felt I had to leave.';
-        SRC_CHAT.push({w:'src',q:linked.lines[0],sp:linked.sp},{w:'me',t:same,a:100,b:100+same.length});
+        const offset=ST_TEXT.length+1; ST_TEXT+='\n'+same; SRC_CHAT.push({w:'src',q:linked.lines[0],sp:linked.sp},{w:'me',t:same,a:offset,b:ST_TEXT.length});
         const repeated=srcHeardLines(false);
         return {checks,linked,stable,quiet,shifted,repeated};
-      } finally { SRC_CHAT=old; SRC_FROM=from; }
+      } finally { SRC_CHAT=old; SRC_FROM=from; ST_TEXT=savedText; }
     },[["I wanted to stay, but I felt I had to leave.","","You wanted to stay, but you felt you had to leave."],["I wanted to speak up, but I thought I had to stay quiet.","","You wanted to speak up, but you thought you had to stay quiet."],["I hoped to leave, yet I felt I had to stay.","","You hoped to leave, but you felt you had to stay."],["I felt I had to say yes, but I wanted to say no.","","You felt you had to say yes, but you wanted to say no."],["I thought I had to wait, but I wanted to leave.","","You thought you had to wait, but you wanted to leave."],["But I felt I had to leave.","I wanted to stay.","You wanted to stay, but you felt you had to leave."],["But I thought I had to say yes.","I wanted to say no.","You wanted to say no, but you thought you had to say yes."],["I said yes, even though I wanted to say no.","","You said yes, even though you wanted to say no."],["I stayed quiet even though I meant to speak.","","You stayed quiet, even though you meant to speak."],["I left, even though I was hoping to stay.","","You left, even though you were hoping to stay."],["I wanted to stay, yet I left.","","You wanted to stay, yet you left."],["I wanted to speak up yet kept quiet.","","You wanted to speak up, yet you kept quiet."],["I was going to leave, yet I stayed.","","You were going to leave, yet you stayed."],["I wanted to stay, but she felt she had to leave.","",""],["I didn't want to stay, but I felt I had to leave.","",""],["I wanted to stay, but I might have felt I had to leave.","",""],["I wanted to stay, but I felt I had to leave?","",""],["My sister wanted to stay, but I felt I had to leave.","",""],["But I felt I had to leave.","My sister wanted to stay.",""],["But I thought I had to leave.","",""],["But I felt I had to leave.","I wanted to stay?",""],["I wanted to stay. I felt I had to leave.","",""],["I said yes, even though she wanted to say no.","",""],["I said yes, even though I didn't want to say no.","",""],["I wanted to stay, yet I might leave.","",""],["\"I wanted to stay, but I felt I had to leave.\"","",""],["I wanted to stay, but I felt I had to leave, or maybe I didn't.","",""],["I wanted to stay, but I felt I had to leave because of work.","",""],["I felt I had to leave.","I wanted to stay.",""],["I wanted to stay, yet she left.","",""]]);
     ok(result.checks.every(x=>x.got===x.want&&x.vet),'obligation and contrast fixtures: '+JSON.stringify(result.checks.filter(x=>x.got!==x.want||!x.vet)));
     ok(result.linked.lines[0]==='You wanted to stay, but you felt you had to leave.'&&result.stable,'same-subject stated obligation is stable on repaint');
@@ -878,6 +878,30 @@ require('./net.js').guardBrowser(browser);
     }
   }
 
+
+
+  console.log('\n=== peer observations read only current journal turns ===');
+  {
+    const p=await open(browser,1600,1000);
+    const out=await p.evaluate(()=>{
+      const old={text:ST_TEXT,chat:SRC_CHAT,from:SRC_FROM};
+      try{
+        const a='I meant to speak.',b='But I stayed quiet.',full=a+'\n'+b;
+        const rows=[{w:'me',a:0,b:a.length,t:a},{w:'src',q:'I hear you.'},{w:'me',a:a.length+1,b:full.length,t:b}];
+        SRC_FROM=0; SRC_CHAT=rows;ST_TEXT=full;
+        const linked=srcHeardLines(false).lines[0]==='You meant to speak, but you stayed quiet.';
+        ST_TEXT=full.replace('speak','sleep');const priorEdit=!/^contrast\|/.test(srcHeardLines(false).sp);
+        ST_TEXT=full.replace('quiet','awake');const latestEdit=!srcHeardLines(false).sp;
+        ST_TEXT=full+'\nnew words';const append=!srcHeardLines(false).sp;
+        ST_TEXT=full;SRC_FROM=a.length+1;const shift=!/^contrast\|/.test(srcHeardLines(false).sp);
+        const q='Can you hear me?';SRC_FROM=0;SRC_CHAT=[{w:'me',a:0,b:q.length,t:q}];ST_TEXT=q;
+        const currentAct=srcActNow()==='check';ST_TEXT='My sister called.';const staleAct=srcActNow()===null;
+        return {linked,priorEdit,latestEdit,append,shift,currentAct,staleAct};
+      }finally{ST_TEXT=old.text;SRC_CHAT=old.chat;SRC_FROM=old.from;}
+    });
+    ok(Object.values(out).every(Boolean),'edited or stale turns cannot supply a peer contrast or conversational act: '+JSON.stringify(out));
+    await p.cx.close();
+  }
 
   console.log('\n=== peer speech belongs to its current journal turn ===');
   {
