@@ -1,0 +1,86 @@
+/* Quick Release preview acceptance on the actual delivery build.
+   Uses the repo's Playwright/CHROME convention. No live provider, account,
+   microphone, or remote data; all HTTP(S) requests are blocked.
+   Run: node tools/quick-release-browser-check.js
+   ATUNED_FILE=atuned-packed.html node tools/quick-release-browser-check.js */
+'use strict';
+const {chromium}=require('playwright');
+const fs=require('fs'),path=require('path');
+const FILE=path.resolve(process.env.ATUNED_FILE||'source.html');
+const OUT=process.env.QR_SHOTS||'';
+let pass=0,fail=0;
+function ok(c,msg){if(c){pass++;console.log('PASS '+msg);}else{fail++;console.error('FAIL '+msg);}}
+(async()=>{
+ const b=await chromium.launch({executablePath:process.env.CHROME||chromium.executablePath()});
+ try{
+  for(const [w,h] of [[1600,1000],[390,844]]){
+   const tag=path.basename(FILE)+' '+w+'x'+h+' ';
+   const p=await b.newPage({viewport:{width:w,height:h},hasTouch:w<600,isMobile:w<600,reducedMotion:'reduce'});
+   const errors=[],remote=[];
+   p.on('pageerror',e=>errors.push(String(e.message)));
+   await p.route(/^https?:\/\//,r=>{remote.push(r.request().method());return r.abort();});
+   try{
+    await p.goto('file://'+FILE+'?dev=1',{waitUntil:'load'});
+    await p.waitForFunction(()=>document.documentElement.getAttribute('data-boot')==='ok',null,{timeout:30000});
+    await p.waitForFunction(()=>document.body.classList.contains('booted'),null,{timeout:15000});
+    await p.waitForTimeout(600);
+    await p.evaluate(()=>{if(typeof OB!=='undefined'&&OB.open&&typeof obClose==='function')obClose();loadP(0);setTab(TAB.IMPRINTS);render();});
+    await p.locator('#strel .qr-panel').waitFor({state:'visible',timeout:15000});
+    const state=await p.evaluate(()=>{
+     const panel=document.querySelector('#strel .qr-panel'),sel=panel.querySelector('#qr-limit'),btns=Array.from(panel.querySelectorAll('.qr-controls button'));
+     const ordinary=document.getElementById('strun'), budget=meterBudget(CURP);
+     return {personal:!showOnly(),prompt:panel.querySelector('label[for="qr-text"]').textContent,
+      disabled:panel.querySelector('#qr-text').disabled&&panel.querySelector('#qr-go').disabled&&btns.length===2&&btns.every(x=>x.disabled),
+      labels:btns.map(x=>x.textContent.trim()).join(','),options:Array.from(sel.options).map(x=>x.value).join(','),
+      value:sel.value,summary:panel.querySelector('#qr-allowance').textContent,left:budget.left,
+      first:Math.min(budget.cap,25),above:!!(ordinary&&(panel.compareDocumentPosition(ordinary)&Node.DOCUMENT_POSITION_FOLLOWING)),
+      ordinaryHeading:!!document.querySelector('#strel .st-rlhd'),ids:['qr-text','qr-limit','qr-go','qr-allowance'].every(id=>document.querySelectorAll('#'+id).length===1)};
+    });
+    ok(state.personal&&state.prompt==='What needs to be released?',tag+'personal Imprints prompt');
+    ok(state.disabled&&state.labels==='Text,Audio',tag+'text/audio/run disabled');
+    ok(state.options==='25,50,100'&&state.value==='25',tag+'pattern options');
+    ok(state.summary.startsWith(state.left+' ')&&state.summary.includes('(local estimate)')&&state.summary.includes(state.first+' maximum'),tag+'native allowance and bounded first run');
+    ok(state.above&&!state.ordinaryHeading&&state.ids,tag+'single panel above ordinary Release');
+    await p.locator('#qr-limit').scrollIntoViewIfNeeded();
+    await p.locator('#qr-limit').selectOption('100');
+    ok(await p.locator('#qr-limit').inputValue()==='100',tag+'real selector change');
+    await p.evaluate(()=>stRelPanel());
+    ok(await p.locator('#qr-limit').inputValue()==='100',tag+'selection survives redraw');
+    const geometry=await p.evaluate(()=>{
+     const panel=document.querySelector('.qr-panel'),row=panel.querySelector('.qr-controls'),r=row.getBoundingClientRect(),a=[...row.querySelectorAll('button,select')].map(x=>x.getBoundingClientRect());
+     const q=panel.getBoundingClientRect();
+     return {fits:a.every(x=>x.width>0&&x.height>=43&&x.left>=r.left-1&&x.right<=r.right+1)&&a.every((x,i)=>!i||x.left>=a[i-1].right-1),
+      row:r.width>0&&r.left>=q.left-1&&r.right<=q.right+1,overflow:panel.scrollWidth<=panel.clientWidth+1};
+    });
+    ok(geometry.fits&&geometry.row&&geometry.overflow,tag+'horizontal touch controls without overflow');
+    if(OUT){fs.mkdirSync(OUT,{recursive:true});await p.screenshot({path:path.join(OUT,path.basename(FILE)+'-'+w+'x'+h+'.png')});}
+    const normal=await p.evaluate(()=>{
+     const before=JSON.stringify(CURP.meter),n=Object.values(BY).find(x=>x&&x.cf);
+     if(!n)return false;
+     IMP_PICK[n.i]=true;ST_OFF[n.i]=false;stRelPanel();
+     const ordinary=document.getElementById('strun');
+     if(!ordinary||ordinary.disabled)return false;
+     ordinary.click();
+     const started=RUN.open&&RUN.phase==='welcome'&&RUN.quickLimit===null;
+     relClose();
+     return started&&JSON.stringify(CURP.meter)===before;
+    });
+    ok(normal,tag+'ordinary Release starts and closes before any meter write');
+    const example=await p.evaluate(()=>{
+     const ix=PEOPLE.findIndex((x,i)=>i>0&&x);
+     if(ix<0)return false;
+     loadP(ix);setTab(TAB.IMPRINTS);render();stRelPanel();
+     return showOnly()&&!document.querySelector('#strel .qr-panel')&&!!document.querySelector('#strel .st-rlhd');
+    });
+    ok(example,tag+'worked example keeps ordinary refusal surface');
+    await p.evaluate(()=>{loadP(0);setTab(TAB.STORY);render();stRelPanel();});
+    ok(await p.locator('#strel .qr-panel').count()===0,tag+'panel removed outside Imprints');
+    ok(errors.length===0,tag+'no page errors '+errors.join(' | '));
+    console.log(tag+'blocked HTTP(S) requests: '+remote.length);
+   }catch(e){ok(false,tag+String(e.message));}
+   finally{await p.close();}
+  }
+ }finally{await b.close();}
+ console.log(pass+' passed, '+fail+' failed');
+ if(fail)process.exitCode=1;
+})().catch(e=>{console.error(e);process.exitCode=1;});
