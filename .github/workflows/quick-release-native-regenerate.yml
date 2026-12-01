@@ -29,7 +29,7 @@ jobs:
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test "$GITHUB_REF" = refs/heads/feature/quick-release-native-planning-20261130
-          accepted=9d2f0e7c361fbdb06f2d869c1bca97621b7c6251
+          accepted=155acd8c9249fc661f019d48b78a256c0ecc2792
           git cat-file -e "$accepted^{commit}"
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
@@ -92,6 +92,6 @@ jobs:
           set -euo pipefail
           test "$GITHUB_REF" = refs/heads/feature/quick-release-native-planning-20261130
           git merge-base --is-ancestor "$GITHUB_SHA" HEAD
-          git merge-base --is-ancestor 9d2f0e7c361fbdb06f2d869c1bca97621b7c6251 HEAD
+          git merge-base --is-ancestor 155acd8c9249fc661f019d48b78a256c0ecc2792 HEAD
           test "$(git rev-parse HEAD^^)" = "$GITHUB_SHA"
           git -c credential.helper= -c 'credential.helper=!f() { echo username=x-access-token; echo password=$GH_TOKEN; }; f' push origin HEAD:refs/heads/feature/quick-release-native-planning-20261130
