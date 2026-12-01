@@ -47,7 +47,7 @@ jobs:
           const fs=require('fs');
           const path='tests/floors.json', raw=fs.readFileSync(path,'utf8');
           const before=JSON.parse(raw);
-          const targets=[['srcchat',190,194],['srcconvo',121,126]];
+          const targets=[['srcchat',190,194],['srcconvo',121,131]];
           let next=raw;
           for(const [name,prior,count] of targets){
             const log=fs.readFileSync(process.env.RUNNER_TEMP+'/gates/'+name+'.log','utf8');
@@ -73,7 +73,7 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -- engine.js source.html atuned-packed.html funnel/tokens.css funnel/dist/ tests/floors.json
           git rm .github/workflows/source-peer-regenerate-temp.yml
-          git commit -m 'build: regenerate Source peer R048 and verified browser floors'
+          git commit -m 'build: regenerate Source peer R049 and verified browser floors'
           node tools/products.js --self-test
           node tools/products.js
           git push origin HEAD:refs/heads/integration/source-peer-complete-20261201

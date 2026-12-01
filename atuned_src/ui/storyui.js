@@ -6416,7 +6416,23 @@ function stSrcSpeak(line,o){
     message still overwrote the real error's line every time. Each place
     below that acts on muteFail now reads it fresh, right where it is
     used, and clears it there. */
- authVoice(text,'frame').then(function(r){
+ /* A request can throw before returning a promise, or reject unexpectedly.
+    Both paths complete the caller and report only a still-current failure. */
+ var requestFailed=function(){
+  if(seq===SRC_VOICE.seq){
+   SRC_VOICE.pendingHistory=null;
+   if((!peerTicket||o.force||srcPeerVoiceCurrent(peerTicket))&&(!historyGrant||srcHistoryAllowed(historyGrant))){
+    SRC_VOICE.fail=-1;
+    var muted=!!SRC_VOICE.muteFail; SRC_VOICE.muteFail=false;
+    if(!muted)say('Source AI could not speak that line. Try again in a moment.');
+   }
+  }
+  fin(false);
+ };
+ var request;
+ try{request=authVoice(text,'frame');}
+ catch(e){requestFailed(); return;}
+ Promise.resolve(request).then(function(r){
   if(seq!==SRC_VOICE.seq){ fin(false); return; }
   SRC_VOICE.pendingHistory=null;
   if(peerTicket&&!o.force&&!srcPeerVoiceCurrent(peerTicket)){fin(false); return;}
@@ -6507,7 +6523,7 @@ function stSrcSpeak(line,o){
   if(pl&&pl.catch)pl.catch(function(){ if(seq!==SRC_VOICE.seq||SRC_VOICE.el!==a)return;
    done(); var muteFail=!!SRC_VOICE.muteFail; SRC_VOICE.muteFail=false;
    if(!muteFail)say('Source AI\'s voice is ready but the browser blocked playing it.');});
- },function(){ if(seq===SRC_VOICE.seq)SRC_VOICE.pendingHistory=null; fin(false); });}
+ },requestFailed);}
 /* THE RECORDING, HELD WHILE SOURCE AI SPEAKS. ST_HUSH is the hold.
    ST_REC_ON is whether the recogniser is running, which ST_LISTEN is not:
    ST_LISTEN is what the button says, and through a hold the button still

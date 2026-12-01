@@ -661,6 +661,28 @@ const fast = p => p.evaluate(() => { SRC_TAIL_MS = 90; });
         result.reports.length===(kind==='quietAudio'?0:1)&&result.revoked===(kind==='url'?0:1),
         kind+': one failed completion, no retained URL or microphone hold: '+JSON.stringify(result));
     }
+    for(const kind of ['throw','reject','quietReject','mutedReject','staleReject']){
+      const result=await p.evaluate(async kind=>{
+        const saved={auth:authVoice,status:status}, reports=[],ends=[];
+        try{
+          status=m=>reports.push(m);
+          SRC_VOICE.fail=0; SRC_VOICE.muteFail=kind==='mutedReject';
+          authVoice=()=>{if(kind==='throw')throw Error('synthetic request throw');
+            return new Promise((resolve,reject)=>{setTimeout(()=>{
+              if(kind==='staleReject')SRC_VOICE.seq++;
+              reject(Error('synthetic request rejection'));
+            },0);});};
+          const completed=await new Promise(resolve=>{
+            const timer=setTimeout(()=>resolve(false),1200);
+            stSrcSpeak('Synthetic request recovery.',{quiet:kind==='quietReject',onEnd:v=>{ends.push(v);clearTimeout(timer);resolve(true);}});
+          });
+          return {completed,ends,reports,failed:SRC_VOICE.fail,pending:!!SRC_VOICE.pendingHistory,held:ST_HUSH};
+        }finally{authVoice=saved.auth;status=saved.status;SRC_VOICE.muteFail=false;SRC_VOICE.fail=0;}
+      },kind);
+      ok(result.completed&&JSON.stringify(result.ends)==='[false]'&&!result.pending&&!result.held&&
+        result.failed===(kind==='staleReject'?0:-1)&&result.reports.length===(kind==='throw'||kind==='reject'?1:0),
+        kind+': request failure completes once and only current audible errors are reported: '+JSON.stringify(result));
+    }
     ok(!p.errs.length,'local media setup failures produce no page errors: '+p.errs.join(' | '));
     await p.cx.close();
   }
