@@ -1,5 +1,6 @@
 {
   "about": [
+    "Raised 1 December: srcchat 143 to 166, after cumulative SOURCE browser dialogue checks passed (166 passed, 0 failed) in reconciled regeneration run 46722801734.",
     "Added 1 December with PR 250 reconciled onto main b4ce1623 (USA-01: sonification, Release audio, Audiobook mode and the OpenAI narrator with Reboot-OS #93): audiobook 13, read off a local run of tests/audiobook.js under tools/gate-lock.sh, 13 passed, 0 failed. grapheditor and layer-observatory keep main's floors; the PR's raises were read off its own branch and are not carried.",
     "Raised 1 December: release-screen 169 to 237 and engine 8553 to 8585, with the release generator (THE GENERATOR, engine/data/cards.js): his words, \"Source AI should be auto-generating these based off of the rules that I've given it.\" release-screen gains 34 checks a width: at Pride (the printed Anger card) and at Fear (an axes card), four blocks at a dose of a hundred, each showing fifty different lines, coming round from pass 51, his printed lines unmarked and every generated line wearing srcMark, the src-ai treatment and the generator's own tip. engine gains 32 in section 20: every one of the 108 somatic addresses on both sides, fifty positions, the printed lines in place word for word, no state word twice on a side or across the poles, each in its own band, a body in every release, no advice, truths that fit a pass, the same key the same sentence, and the dry pool and seedless address paths. Read off green local runs: release-screen 237 passed, 0 failed (205 passed, 32 failed against the build without the generator); engine 8585 passed, 0 failed, 0 expected red on origin/main bb57292a plus this change (8553 on bb57292a alone). Each engine check was shown failing first on a mutated engine.js: the mark removed, one word at every position, the poles swapped, the generator off, a random seed, the generator over the printed positions.",
     "Raised 1 December: release-screen 153 to 169, with the P0 on his screenshot of the Release list repeating one line five times at Pride, and the same screenshot's strikes. Eight new checks a width: five P0 checks (the run at Pride, and each of its four blocks showing five different lines read off the page), the scrub, Back, Now, Forward and the hint held absent, the list going back to the live line on its own with the hand off it, and no Bank, lines picked or swipe instruction on the screen. Read off this change's green run, 169 passed, 0 failed; against 281fe849's own source.html the same file reads 147 passed, 22 failed, every new check and every turned check among the 22. No check was let off.",
@@ -170,7 +171,7 @@
     "journey2": 140,
     "onboarding2": 244,
     "sniffpage": 74,
-    "srcchat": 143,
+    "srcchat": 166,
     "source-alpha-flow": 63,
     "practitioner": 65,
     "release-screen": 237,
