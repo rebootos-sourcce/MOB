@@ -9209,6 +9209,13 @@ body.tab-ritual:not(.lshut) #rit .rv-addx{display:none}
     because no focus is left to bring them back; the rings scroll in
     .st-rlmid as they always have. */
  #imps .st-rl{gap:10px;padding:12px;height:310px;min-height:310px;flex:0 0 auto}
+ /* The Quick Release preview adds a complete control group. Let the personal
+    card grow with it, instead of clipping its controls behind the ordinary
+    footer. Worked examples keep the native 310px card. Long native picks
+    still scroll in their own bounded list. */
+ #imps .st-rl:has(.qr-panel){height:auto}
+ #imps .st-rl:has(.qr-panel)>.st-rlmid{flex:0 0 auto;overflow:visible}
+ #imps .st-rl:has(.qr-panel) .st-rings{max-height:150px;overflow-y:auto}
  #imps .st-rings{margin:4px 0 0}
  #imps .st-go{margin:0;min-height:48px}
  .src-open,.src-q{font-size:18px}
