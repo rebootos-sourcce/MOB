@@ -519,3 +519,51 @@ for(const [input,prior,quiet,want] of expressionCases){
 }
 console.log('Speech expression regression: '+expressionPass+'/'+expressionCases.length);
 if(expressionPass!==expressionCases.length)process.exitCode=1;
+
+// Explicit same-verb adjacent negative; no pronoun inference across other speakers or multiple objects.
+const sameVerbCases=[
+  [
+    "But I didn't send it.",
+    "I planned to send the application.",
+    "You planned to send the application, but you didn't send it."
+  ],
+  [
+    "But I didn't finish it.",
+    "I hoped to finish the report.",
+    "You hoped to finish the report, but you didn't finish it."
+  ],
+  [
+    "Yet I did not write it.",
+    "I meant to write my letter.",
+    "You meant to write your letter, yet you did not write it."
+  ],
+  [
+    "But I didn't send it.",
+    "I planned to write the application.",
+    ""
+  ],
+  [
+    "But I didn't send it.",
+    "She planned to send the application.",
+    ""
+  ],
+  [
+    "But I didn't send it.",
+    "I planned to send the application and the letter.",
+    ""
+  ],
+  [
+    "But I didn't send it because I was afraid.",
+    "I planned to send the application.",
+    ""
+  ],
+  [
+    "But I didn't send it.",
+    "",
+    ""
+  ]
+];
+let sameVerbPass=0;
+for(const [input,prior,want] of sameVerbCases){const actual=fn.contrast(input,prior);const ok=actual===want&&(!actual||E.srcVetSay(actual,{text:prior?prior+'\n'+input:input,ledger:E.evLedger(input,[],{})},null).ok);sameVerbPass+=Number(ok);if(!ok)console.log('FAIL same-verb adjacency',JSON.stringify({input,prior,want,actual}));}
+console.log('Same-verb adjacency: '+sameVerbPass+'/'+sameVerbCases.length);
+if(sameVerbPass!==sameVerbCases.length)process.exitCode=1;

@@ -3873,6 +3873,13 @@ function srcPeerContrast(text,prior){
  m=new RegExp('^(but|yet) i '+didNot+'$').exec(literalNow);
  p=new RegExp('^i '+simplePlan+'$').exec(before);
  if(m&&p)return 'You '+perspective(p[1])+', '+m[1]+' you '+m[2]+'.';
+ /* A named plan and an adjacent negative of the same verb can be
+    connected without guessing a referent. Limit the object to a named
+    everyday task; no new speaker, cause, or ambiguous verb substitution. */
+ var namedTask='(?:the (?:application|report|assignment|letter|form|project|book|message)|my (?:application|report|assignment|letter|form|project|book|message))';
+ p=new RegExp('^i (wanted|meant|planned|hoped|intended) to (send|finish|write|read|complete|return) ('+namedTask+')$').exec(before);
+ m=/^(but|yet) i (didn't|did not) (send|finish|write|read|complete|return) it$/.exec(literalNow);
+ if(p&&m&&p[2]===m[3])return 'You '+p[1]+' to '+p[2]+' '+perspective(p[3])+', '+m[1]+' you '+m[2]+' '+m[3]+' it.';
  /* A present intention can be contrasted with a completed action. Keep
     their stated timing; this does not mean the intention caused the act. */
  m=new RegExp('^i '+present+',? (but|yet) i '+acted+'$').exec(now);
