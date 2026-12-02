@@ -6,7 +6,7 @@ const fixture=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures/source_pe
 const E=require('../engine.js');
 const ui=fs.readFileSync(path.join(__dirname,'../atuned_src/ui/storyui.js'),'utf8');
 function part(s,a,b){const i=s.indexOf(a),j=s.indexOf(b,i);if(i<0||j<0)throw Error(a);return s.slice(i,j);}
-const fn=new Function('srcAct',part(ui,'function srcPeerContrast(','function srcHeardLines(')+'\nreturn {contrast:srcPeerContrast,reply:srcPeerDirectAsk,event:srcPeerEvent};')(E.srcAct);
+const fn=new Function('srcAct',part(ui,'function srcPeerContrast(','function srcHeardLines(')+'\nreturn {contrast:srcPeerContrast,reply:srcPeerDirectAsk,event:srcPeerEvent,whole:srcPeerWhole,social:srcPeerSocialGreeting,brief:srcPeerUncertainBrief};')(E.srcAct);
 function evaluate(E,fn,fixture){
  const f=fixture, scores={};
  function tally(name,rows){scores[name]={passed:rows.filter(Boolean).length,total:rows.length};}
@@ -232,3 +232,239 @@ for(const [input,prior,expected] of clausePairs){
 }
 console.log('Clause pair regression: '+clausePassed+'/'+clausePairs.length);
 if(clausePassed!==clausePairs.length)process.exitCode=1;
+
+// R062: whole-clause, intent, and quiet-scope controls. Developer-authored, not blind quality ratings.
+const wholeCases=[
+  [
+    "I came home early and cooked lunch.",
+    "",
+    true
+  ],
+  [
+    "My colleague stopped by yesterday.",
+    "",
+    true
+  ],
+  [
+    "I am looking forward to the trip, but I will miss home.",
+    "",
+    true
+  ],
+  [
+    "Part of me feels excited and part of me doesn't.",
+    "",
+    true
+  ],
+  [
+    "I meant to renew my library card, but I ran out of time.",
+    "",
+    true
+  ],
+  [
+    "I ended up returning the books instead.",
+    "",
+    true
+  ],
+  [
+    "I can send the form tomorrow.",
+    "",
+    true
+  ],
+  [
+    "I hoped to finish the letter.",
+    "",
+    true
+  ],
+  [
+    "But I didn't get around to it.",
+    "I hoped to finish the letter.",
+    true
+  ],
+  [
+    "I was talking about the report.",
+    "",
+    true
+  ],
+  [
+    "It's more about the timing than the task.",
+    "",
+    true
+  ],
+  [
+    "The bus was late and I missed my appointment.",
+    "",
+    true
+  ],
+  [
+    "I baked bread this morning.",
+    "",
+    true
+  ],
+  [
+    "My friend said she felt angry.",
+    "",
+    true
+  ],
+  [
+    "I was not angry.",
+    "",
+    true
+  ],
+  [
+    "My teacher asked me if I was ready.",
+    "",
+    true
+  ],
+  [
+    "I might call the office tomorrow.",
+    "",
+    true
+  ],
+  [
+    "I haven't made a decision.",
+    "",
+    true
+  ],
+  [
+    "I don't need to decide how I feel today.",
+    "",
+    true
+  ],
+  [
+    "It was good to see someone.",
+    "",
+    true
+  ],
+  [
+    "I baked bread because she asked.",
+    "",
+    false
+  ],
+  [
+    "I made dinner?",
+    "",
+    false
+  ],
+  [
+    "She said I baked bread.",
+    "",
+    false
+  ],
+  [
+    "I went home but he followed.",
+    "",
+    false
+  ],
+  [
+    "I might have cooked lunch.",
+    "",
+    false
+  ],
+  [
+    "\"I baked bread.\"",
+    "",
+    false
+  ],
+  [
+    "I hoped to finish the letter?",
+    "",
+    false
+  ],
+  [
+    "But I didn't get around to it.",
+    "She hoped to finish the letter.",
+    false
+  ],
+  [
+    "But I didn't get around to it.",
+    "",
+    false
+  ],
+  [
+    "I hoped to leave, but she left.",
+    "",
+    false
+  ],
+  [
+    "I baked bread. Then I left.",
+    "",
+    false
+  ],
+  [
+    "I want you to tell me what to do.",
+    "",
+    false
+  ],
+  [
+    "I was not angry?",
+    "",
+    false
+  ],
+  [
+    "My friend said I felt angry.",
+    "",
+    false
+  ],
+  [
+    "I baked bread and I threw the plate.",
+    "",
+    false
+  ],
+  [
+    "I was not angry but she was.",
+    "",
+    false
+  ]
+];
+const intentCases062=[
+  [
+    "No, that doesn't fit.",
+    "reject"
+  ],
+  [
+    "That does not fit.",
+    "reject"
+  ],
+  [
+    "Please don't ask me questions.",
+    "move_on"
+  ],
+  [
+    "Do not ask me any more questions for now.",
+    "listen_pause"
+  ],
+  [
+    "Please don't ask me questions for now.",
+    "listen_pause"
+  ],
+  [
+    "I want to leave that unanswered.",
+    "decline_question"
+  ],
+  [
+    "Please leave this question unanswered.",
+    "decline_question"
+  ],
+  [
+    "She said please don't ask me questions.",
+    null
+  ],
+  [
+    "\"No, that doesn't fit.\"",
+    null
+  ],
+  [
+    "My friend said that doesn't fit.",
+    null
+  ],
+  [
+    "I don't know whether to leave that unanswered.",
+    null
+  ]
+];
+let wholePass=0;
+for(const [input,prior,want] of wholeCases){const line=fn.whole(input,prior,false);const ok=!!line===want&&(!line||E.srcVetSay(line,{text:prior?prior+'\n'+input:input,ledger:E.evLedger(input,[],{})},null).ok);wholePass+=Number(ok);if(!ok)console.log('FAIL whole clause',JSON.stringify({input,prior,want,line}));}
+let intentPass=0;for(const [input,want] of intentCases062){const actual=E.srcIntent(input)?.intent||null;intentPass+=Number(actual===want);if(actual!==want)console.log('FAIL whole intent',JSON.stringify({input,want,actual}));}
+const quietBound=fn.whole("But I didn't get around to it.","I hoped to finish the letter.",true)==='';
+console.log('Whole-clause regression: '+wholePass+'/'+wholeCases.length+'; explicit intents '+intentPass+'/'+intentCases062.length+'; quiet boundary '+quietBound);
+if(wholePass!==wholeCases.length||intentPass!==intentCases062.length||!quietBound)process.exitCode=1;

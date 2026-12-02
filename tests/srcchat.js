@@ -1411,6 +1411,35 @@ require('./net.js').guardBrowser(browser);
     await q.cx.close();
   }
 
+  console.log('\n=== whole-clause listening and explicit scope, R062 ===');
+  {
+    async function replay(inputs){
+      const p=await open(browser,1600,1000),rows=[];
+      try{
+        for(const input of inputs)rows.push(await p.evaluate(input=>{
+          const committed=srcTurnCommit(input), latest=SRC_CHAT.filter(r=>r.w==='src').pop();
+          return {committed,line:latest?.q||'',key:latest?.key||'',scope:{passed:SRC_PASSED,vent:SRC_VENT,pause:SRC_LISTEN_PAUSE},verdicts:SRC_VERDICTS.length};
+        },input));
+        return {rows,errors:p.errs.slice()};
+      }finally{await p.cx.close();}
+    }
+    const valid=x=>!x.errors.length&&x.rows.every(r=>r.committed);
+    const event=await replay(['I came home early and cooked lunch.','My colleague stopped by yesterday.']);
+    const adjacent=await replay(['I hoped to finish the letter.',"But I didn't get around to it."]);
+    const mixed=await replay(["I am looking forward to the trip, but I will miss home."]);
+    ok([event,adjacent,mixed].every(valid)&&/came home early and cooked lunch/i.test(event.rows[0].line)&&/colleague stopped by yesterday/i.test(event.rows[1].line)&&/finish the letter/i.test(adjacent.rows[1].line)&&/get around to it/i.test(adjacent.rows[1].line)&&/looking forward to the trip/i.test(mixed.rows[0].line)&&/will miss home/i.test(mixed.rows[0].line),
+      'whole events, mixed preferences and adjacent intentions remain grounded: '+JSON.stringify({event,adjacent,mixed}));
+    const social=await replay(['Hi.','How are you?',"I don't know yet."]);
+    ok(valid(social)&&/thanks for asking/i.test(social.rows[1].line)&&/not to know|not know|settle that/i.test(social.rows[2].line)&&!social.rows[2].line.includes('?'),
+      'social courtesy and uncertainty receive relevant nonprompting replies: '+JSON.stringify(social));
+    const correct=await replay(['I feel tense when the phone rings.',"No, that doesn't fit.",'I want to leave that unanswered.']);
+    ok(valid(correct)&&correct.rows[1].key==='act|reject'&&/drop|set.*down/i.test(correct.rows[1].line)&&correct.rows[1].verdicts>correct.rows[0].verdicts&&correct.rows[2].key==='act|decline_question'&&!correct.rows[2].scope.passed&&correct.rows[2].verdicts===correct.rows[1].verdicts,
+      'direct correction and single-question decline have distinct scopes: '+JSON.stringify(correct));
+    const quiet=await replay(['I just want to vent.','The bus was late and I missed my appointment.',"Please don't ask me questions."]);
+    ok(valid(quiet)&&quiet.rows[1].scope.vent&&/bus was late/i.test(quiet.rows[1].line)&&/missed my appointment/i.test(quiet.rows[1].line)&&quiet.rows[2].scope.passed&&quiet.rows.every(r=>!/[?]|\b(?:go on|keep going|tell me)\b/i.test(r.line)),
+      'quiet event acknowledgment respects entry-wide stop: '+JSON.stringify(quiet));
+  }
+
   await browser.close();
   console.log('\n===== ' + (n - fails.length) + ' passed, ' + fails.length + ' failed =====');
   if (fails.length) { fails.forEach(f => console.log('  FAIL  ' + f)); process.exit(1); }

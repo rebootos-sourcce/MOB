@@ -3496,6 +3496,15 @@ function srcChatCur(turn,heard,q,ask){
   var current=SRC_CHAT.filter(function(row){return row.w==='me';}).pop();
   r.key='act|ask'; lines=srcPeerDirectAsk(current&&current.t,quiet)||(quiet?SRC_QUIET_ACT.ask:SRC_ACT_SAY.ask);
  }
+ else if(turn.act==='greet'){
+  var greeting=srcLatestUserTurn();
+  r.key='act|greet'; lines=srcPeerSocialGreeting(greeting&&greeting.t)||(quiet?SRC_QUIET_ACT.greet:SRC_ACT_SAY.greet);
+ }
+ else if(turn.act==='brief'){
+  var brief=srcLatestUserTurn();
+  r.key='act|brief'; lines=srcPeerUncertainBrief(brief&&brief.t)||(quiet?SRC_QUIET_ACT.brief:SRC_ACT_SAY.brief);
+ }
+ else if(turn.act==='clarify'&&quiet){r.key='act|clarify'; lines=['I’m listening without asking you to explain.','I’m following what you share, without questions.'];}
  else if(turn.act&&quiet){r.key='act|'+turn.act; lines=SRC_QUIET_ACT[turn.act]||SRC_QUIET_HEARD;}
  else if(turn.act==='clarify'){r.key='act|clarify'; lines=srcClarifyLines(turn,keys);}
  else if(turn.act){r.key='act|'+turn.act; lines=SRC_ACT_SAY[turn.act];}
@@ -3563,6 +3572,10 @@ function srcChatCur(turn,heard,q,ask){
     after its wording pool is exhausted. Reuse appropriate language
     rather than selecting an unused but unrelated acknowledgement. */
  var replies=lines||[];
+ if(quiet&&!turn.act&&!replies.some(Boolean)){
+  var currentLine=srcPeerQuietCurrent();
+  if(currentLine&&said.indexOf(currentLine)<0)replies=[currentLine];
+ }
  r.q=srcPick(turn.act&&replies.some(Boolean)?replies:replies.concat(hl.lines),said);
  var usedPrior=(heard&&heard.seats||[]).some(function(seat){return seat.earlier>0;});
  if(r.q&&(turn.history||usedPrior)&&srcHistoryAllowed(SRC_HISTORY_GRANT)){
@@ -3918,6 +3931,21 @@ function srcPeerClausePair(text){
  if(!/,?\s+(?:but|yet)\s+I\s/i.test(t)&&!/^I (?:also )?(?:need|needed)\s/i.test(b))return '';
  return 'I hear both “'+a+'” and “'+b+'”.';
 }
+/* A short social check is not a plain hello. Acknowledge the person's
+   courtesy without pretending to have feelings, opening a new question,
+   or reading a reported conversation as a question to Source. */
+function srcPeerSocialGreeting(text){
+ var t=String(text||'').trim().replace(/[.!?]+$/,'').trim();
+ if(!/^(?:(?:hi|hello|hey|well)[,.!]?\s+)?how are you$/i.test(t))return null;
+ var a=srcAct(text);
+ if(!a||a.act!=='greet')return null;
+ return ['Thanks for asking. I’m here to listen.','I’m here with you. Thanks for asking.'];
+}
+function srcPeerUncertainBrief(text){
+ var t=String(text||'').trim().replace(/[.!]+$/,'').replace(/’/g,"'");
+ return /^(?:i (?:don't|do not) know(?: yet)?|i(?:'m| am) not sure(?: yet)?)$/i.test(t)
+  ?['It’s okay not to know.','You don’t have to settle that now.']:null;
+}
 /* Answer the direct question using its recognized cue, without new evidence or history. */
 function srcPeerDirectAsk(text,quiet){
  var act=srcAct(text); if(!act||act.act!=='ask')return null;
@@ -3976,6 +4004,44 @@ function srcPeerEvent(text){
  if(m)return 'You '+m[1].replace(/\bmy\b/g,'your').replace(/\b(monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/g,function(d){return d[0].toUpperCase()+d.slice(1);})+'.';
  return '';
 }
+/* Whole-clause listening. Preserve explicit events, modality, and reported
+   speech. No inferred feeling, cause, advice or history. Existing exact
+   contrast and event recognizers take precedence. */
+function srcPeerWhole(text,prior,quiet){
+ var raw=String(text||'').trim().replace(/\.$/,'');
+ if(!raw||raw.length>180||/["“”‘\n?!:;]/.test(raw)||(/\b(?:because|unless|although|when|if|while|as though)\b/i.test(raw)&&!/^my \w+ asked me if i /i.test(raw)))return '';
+ var t=raw.replace(/’/g,"'");
+ var noun='(?:(?!and\\b|but\\b|or\\b|i\\b|he\\b|she\\b|they\\b|we\\b|you\\b|said\\b|asked\\b|told\\b|not\\b|never\\b|might\\b|maybe\\b)[a-z][a-z-]*)(?: (?:(?!and\\b|but\\b|or\\b|i\\b|he\\b|she\\b|they\\b|we\\b|you\\b|said\\b|asked\\b|told\\b|not\\b|never\\b|might\\b|maybe\\b)[a-z][a-z-]*)){0,5}';
+ var match=function(pattern){return new RegExp(pattern,'i').test(t);};
+ var quote=function(s){return 'I hear you: “'+s+'”.';};
+ var safeClause=function(s){return !/\b(?:said|asked|told|thought|wondered|might|maybe|probably|could|would|should|not|never|he|she|they|we|you|his|her|their)\b/i.test(s)&&!/\b\w+n['’]t\b/i.test(s);};
+ var say=function(s){return s.replace(/^I was\b/i,'You were').replace(/^I\b/i,'You').replace(/\bmy\b/gi,'your').replace(/\bme\b/gi,'you').replace(/\bI\b/g,'you')+'.';};
+ if(match('^my '+noun+' (?:said|told me) (?:he|she|they) (?:felt|was|were|had|wanted|needed) '+noun+'$')||match('^my '+noun+' asked me if i (?:was|felt|had|wanted|needed) '+noun+'$'))return quote(raw);
+ if(match('^my '+noun+' (?:stopped by|came over|dropped by|visited|called|texted|arrived|left)(?: (?:for (?:a few minutes|a while|an hour)|today|yesterday|last night|this morning|this evening))?$')&&safeClause(t))return 'Your '+raw.slice(3)+'.';
+ if(/^(?:I(?:'m| am) looking forward to |I (?:look forward to|want|hope|feel|like) |Part of me (?:feels|wants|is) )/i.test(t)&&/(?:,? but I (?:will|also|still|feel|want|hope|miss|don't|do not) | and part of me (?:doesn't|does not|feels|wants|is)(?: |$))/i.test(t)&&!/\b(?:said|asked|told|he|she|they|we|you)\b/i.test(t))return quote(raw);
+ var uncertain=srcPeerUncertainBrief(raw);
+ if(uncertain)return uncertain[0];
+ if(/^(?:I (?:haven't|have not) (?:made a decision|decided(?: yet)?)|I (?:don't|do not) (?:need to decide(?: how I feel)?(?: today| yet| now)?|know(?: yet)?)|I(?:'m| am) not sure(?: yet)?)$/i.test(t))return quote(raw);
+ if(match('^I (?:might|may|can) (?:call|visit|finish|do|start|return|send|write|try|take|go to|make|renew|read|check) '+noun+'$'))return say(raw);
+ if(match('^I (?:was|felt) not '+noun+'$'))return say(raw);
+ var action='(?:got home(?: late| early)?|came home(?: late| early)?|made '+noun+'|cooked '+noun+'|baked '+noun+'|finished '+noun+'|returned '+noun+'|walked '+noun+'|went to '+noun+'|picked up '+noun+'|read '+noun+'|sent '+noun+'|wrote '+noun+'|took '+noun+'|missed '+noun+'|opened '+noun+'|closed '+noun+')';
+ if(match('^I '+action+'(?: and (?:I )?'+action+')?$')&&safeClause(t))return say(raw);
+ var intention='I (?:hoped|meant|planned|wanted|intended) to (?:finish|renew|send|write|read|visit|call|return|make|start|complete) '+noun;
+ if(match('^(?:'+intention+'|I ended up (?:returning|making|finishing|writing|sending|taking|going to|reading) '+noun+')$')&&safeClause(t))return say(raw);
+ if(match('^'+intention+',? but I (?:ran out of time|forgot|got distracted|missed it)$')&&safeClause(t))return say(raw);
+ if(match('^(?:the|my) '+noun+' was late and I missed '+noun+'$')&&safeClause(t))return quote(raw);
+ if(/^(?:It was (?:good|nice|great) to see (?:someone|them|my [a-z]+)|I was talking about (?:the|my) [a-z][a-z-]*(?: [a-z][a-z-]*){0,4}|It(?:'s| is) more about .+ than .+)$/i.test(t)&&!/\b(?:said|asked|told|you|we|he|she|they)\b/i.test(t))return quote(raw);
+ if(!quiet&&/^(?:but )?I (?:didn't|did not) get around to it$/i.test(t)&&new RegExp('^'+intention+'\\.?$','i').test(String(prior||'')))return 'You mentioned “'+prior.replace(/\.$/,'')+'”, and now “'+raw+'”.';
+ return '';
+}
+/* A quiet response can reflect only the latest neutral, committed turn.
+   Never use previous turns, evidence seats or a new question here. */
+function srcPeerQuietCurrent(){
+ var row=srcLatestUserTurn();
+ if(!row||srcSafe(row.t)||srcHear(row.t,null).seats.length)return '';
+ var line=srcPeerEvent(row.t)||srcPeerWhole(row.t,'',true);
+ return line&&srcVetSay(line,{text:row.t,ledger:evLedger(row.t,[],{})},null).ok?line:'';
+}
 function srcHeardLines(noAsk){
  if(noAsk)return {lines:SRC_QUIET_HEARD.slice(), sp:''};
  var t=null, done=[], pend=null, previous=null, latest=null;
@@ -3995,6 +4061,12 @@ function srcHeardLines(noAsk){
   var eventKey='event|'+event.toLowerCase();
   if(done.some(function(r){return r.sp===eventKey;}))return {lines:SRC_HEARD.slice(),sp:''};
   if(srcVetSay(event,{text:t,ledger:evLedger(t,[],{})},null).ok)return {lines:[event].concat(SRC_HEARD),sp:eventKey};
+ }
+ var full=t&&!srcSafe(t)&&!srcHear(t,null).seats.length?srcPeerWhole(t,prior,false):'';
+ if(full){
+  var fullKey='whole|'+full.toLowerCase();
+  if(done.some(function(r){return r.sp===fullKey;}))return {lines:SRC_HEARD.slice(),sp:''};
+  if(srcVetSay(full,{text:prior?prior+'\n'+t:t,ledger:evLedger(t,[],{})},null).ok)return {lines:[full].concat(SRC_HEARD),sp:fullKey};
  }
  var sp=t?srcSpot(t):null, key=sp?sp.words.toLowerCase():'', out=[];
  if(sp&&!done.some(function(r){return r.sp===key;})){
