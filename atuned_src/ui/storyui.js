@@ -1686,12 +1686,14 @@ function stImpsSwitch(k){
 function stImpsVault(){
  var v=document.getElementById('impvault'); if(!v)return;
  if(S.tab!==TAB.IMPRINTS){ if(v.innerHTML)v.innerHTML=''; return; }
- var n=stVaultRows().length;
- v.innerHTML='<div class="ip-hd"><span class="pm-eye" id="impvhd"></span>'
+ var n=stVaultRows().length, oldScroll=v.querySelector(':scope > .imps-scroll');
+ var scroll=oldScroll?oldScroll.scrollTop:v.scrollTop;
+ impPanePaint(v,'<div class="ip-hd"><span class="pm-eye" id="impvhd"></span>'
   +'<span class="ip-n">'+(n||'\u2013')+'</span></div>'
-  +'<div class="imps-vl" id="impvl"></div>'
-  +'<div class="ip-bar"><span class="ip-sel">'+(n?n+(n===1?' point released':' points released'):'')+'</span></div>';
- stVaultPaint(document.getElementById('impvhd'),document.getElementById('impvl'));}
+  +'<div class="imps-vl" id="impvl"></div>',
+  '<div class="ip-bar"><span class="ip-sel">'+(n?n+(n===1?' point released':' points released'):'')+'</span></div>');
+ stVaultPaint(document.getElementById('impvhd'),document.getElementById('impvl'));
+ v.querySelector(':scope > .imps-scroll').scrollTop=scroll;}
 function stImpsWire(){
  var w=document.getElementById('impsw'); if(!w||w.dataset.on)return; w.dataset.on='1';
  w.addEventListener('click',function(e){

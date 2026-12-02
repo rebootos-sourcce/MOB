@@ -1,5 +1,6 @@
 {
   "about": [
+    "Raised 1 December: copy 165 to 175 and grapheditor 73 to 81; actual current candidate run 46795825045 jobs 143169557138 and 143169557448, both zero functional failures, count drift gates explicitly require these increases. SOURCE floors 198 and 134 retained.",
     "Raised 1 December: srcchat 194 to 198, after cumulative SOURCE checks passed (198 passed, 0 failed) in canonical run 46795815277.",
     "Raised 1 December: srcconvo 121 to 134, after cumulative SOURCE checks passed (134 passed, 0 failed) in canonical run 46776815164.",
     "Raised 1 December: srcchat 190 to 194, after cumulative SOURCE checks passed (194 passed, 0 failed) in canonical run 46776815164.",
@@ -168,7 +169,7 @@
     "records": 50,
     "design": 209,
     "functional": 3280,
-    "copy": 165,
+    "copy": 175,
     "reset": 39,
     "storage": 120,
     "firstrelease": 98,
@@ -231,7 +232,7 @@
     "kbtable": 66,
     "pracshare": 22,
     "nocaption": 34,
-    "grapheditor": 73,
+    "grapheditor": 81,
     "audiobook": 13
   },
   "no_count": {

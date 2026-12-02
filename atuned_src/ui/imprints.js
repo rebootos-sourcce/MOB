@@ -142,6 +142,14 @@ function impPill(n,maxW,IX,ghost,inferred){
   +(installed?' inst':'')+'" data-imp="'+n.i+'" '
   +'style="--c:'+c+';font-size:'+fs+'px;padding:'+pad+'px '+(+pad+7)+'px" '
   +'title="'+esc(ttl)+'">'+esc(lbl)+'<b>'+val+'</b></button>';}
+/* Keep a scrollable list and its footer as siblings. A sticky footer
+   inside the scrollport can cover otherwise visible, clickable pills.
+   Keep the scroll position across a selection repaint. */
+function impPanePaint(host,list,footer){
+ var old=host.querySelector(':scope > .imps-scroll'), scroll=old?old.scrollTop:host.scrollTop;
+ host.innerHTML='<div class="imps-scroll">'+list+'</div>'+footer;
+ host.querySelector(':scope > .imps-scroll').scrollTop=scroll;
+}
 function impRender(){
  var host=document.getElementById('imp'); if(!host)return;
  /* ONLY ON THE IMPRINTS PAGE, 27 November. #imp is a static host there and
@@ -226,8 +234,8 @@ function impRender(){
      +'Whatever you write gets pulled apart and collected here.</div>';
   /* the foot bar stands on an empty bank too, so the pane's foot stays
      level with Run across the page whatever the bank holds */
-  h+='<div class="ip-bar"><span class="ip-sel"></span><button class="btn" id="impinfo" disabled>Detail</button></div>';
-  host.innerHTML=h; impWire(); return;}
+  impPanePaint(host,h,'<div class="ip-bar"><span class="ip-sel"></span><button class="btn" id="impinfo" disabled>Detail</button></div>');
+  impWire(); return;}
  function cloud(list,gl,gi){var s='<div class="ip-cloud">';
   list.forEach(function(n){s+=impPill(n,maxW,IX,gl?gl[n.i]:0,gi&&gi[n.i]);});return s+'</div>';}
  if(IMP_GROUP==='band'){
@@ -318,14 +326,14 @@ function impRender(){
  /* HS sweep: "click a pill to select" told a person how to use the panel.
     The pills are buttons and the two controls beside this are disabled until
     one is pressed, so the empty half of this slot says nothing. */
- h+='<div class="ip-bar"><span class="ip-sel">'
+ var footer='<div class="ip-bar"><span class="ip-sel">'
   +(picked.length?picked.length+' selected':'')+'</span>'
   +'<button class="btn" id="impinfo"'+(picked.length===1?'':' disabled')+'>Detail</button></div>';
  /* RELEASE LEFT THIS BAR, 27 November. On the Imprints page the release
     stands beside the bank with its own Run, which runs exactly what is
     picked here (stRelModel), so a second Release button one pane over was
     the same job twice. impWire still binds #imprun if it is ever drawn. */
- host.innerHTML=h; impWire();
+ impPanePaint(host,h,footer); impWire();
  /* the Saboteur grouping is the chain's first rung, so its button is the plan's */
  lockApply(host.querySelector('[data-ig="sab"]'),'sab');}
 function impWire(){

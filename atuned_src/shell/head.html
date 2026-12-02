@@ -8707,13 +8707,15 @@ body.tab-imprints .lsec[data-rail="right"]:not([data-sec="sel"]):not([data-sec="
 .imps-swb[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
 .imps-swb:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .imps-swb b{font-weight:600;font-variant-numeric:tabular-nums}
-/* the list scrolls inside the pane and its foot bar stands on the pane's
-   floor: margin-top:auto takes it down on a short list, sticky holds it
-   there on a long one */
-#imp,#impvault{flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;
- scrollbar-width:thin;scrollbar-color:var(--edge-2) transparent}
+/* The footer occupies its own space, outside the scrollport. On a short
+   screen the former sticky footer covered a pill's centre (collide gate
+   1280 x 600). Preserve its height and alignment without overlapping list
+   controls, in both Bank and Vault. */
+#imp,#impvault{flex:1 1 auto;min-height:0;overflow:hidden;display:flex;flex-direction:column}
 #imp[hidden],#impvault[hidden]{display:none}
-#imps .ip-bar{margin-top:auto;padding-top:12px;min-height:52px;position:sticky;bottom:0;
+#imps .imps-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;
+ scrollbar-width:thin;scrollbar-color:var(--edge-2) transparent}
+#imps .ip-bar{margin-top:0;padding-top:12px;min-height:52px;position:static;
  background:var(--sunk);flex:0 0 auto}
 #imps .imps-vl{flex:0 0 auto}
 /* the five groupings wrap rather than run off the pane, the rail's own
