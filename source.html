@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v3850 5df31b3b 2026-12-02 05:39"><head><meta charset="utf-8">
+<html lang="en" data-build="v3852 24391dac 2026-12-02 05:53"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -90638,6 +90638,27 @@ function qrCurrentPlan(run,profile){
  }))return null;
  return keys;
 }
+/* The native walker advances the underlying card line on each pass, while
+   the charged plan key stays fixed. Record that exact schedule for a future
+   pass-aware protocol, without requesting text or inventing new meter keys.
+   A v1 response covers only the head; it cannot approve this schedule. */
+function qrNativePassPlan(run,profile){
+ var keys=qrCurrentPlan(run,profile);
+ if(!keys||!Number.isSafeInteger(run.dose)||run.dose<1||
+    typeof REL_DOSES==='undefined'||!Array.isArray(REL_DOSES)||
+    run.dose>Math.max.apply(null,REL_DOSES)||typeof relPassAt!=='function')return null;
+ var steps=[];
+ for(var key of keys){
+  var bits=key.split(':'),at={n:BY[+bits[0]],ch:CHAN.find(function(c){return c[0]+c[2]===bits[1];}),line:+bits[2],key:key};
+  for(var pass=0;pass<run.dose;pass++){
+   var line=relPassAt(at,pass);
+   if(!line||line.n!==at.n||line.ch!==at.ch||line.key!==key||
+      !Number.isSafeInteger(line.line)||line.line<0)return null;
+   steps.push(Object.freeze({key:key,pass:pass,line:line.line}));
+  }
+ }
+ return Object.freeze({dose:run.dose,steps:Object.freeze(steps)});
+}
 /* scope is an opaque, host-issued account/session/record-revision token,
    never a provider parameter. Snapshot holds only a profile reference and
    the keys, not the person's words. Never serialize the snapshot. */
@@ -90647,15 +90668,18 @@ function qrPrepare(run,profile,scope,requestId,input){
  if(typeof srcSafe!=='function')return qrFail('safety-unavailable');
  if(srcSafe(t)||srcSafe(t.normalize('NFKC')))return qrFail('safety-route');
  if(!qrPlain(scope,256)||!qrPlain(requestId,128)||!run||!qrPlain(run.id,128))return qrFail('scope');
+ // V1 reviews one tail per charged key, not the native subsequent passes.
+ // Never send private text for a dose this contract cannot fully review.
+ if(run.dose!==1)return qrFail('native-dose');
  var keys=qrCurrentPlan(run,profile);
  if(!keys)return qrFail('plan');
  var snap=Object.freeze({profile:profile,scope:scope,runId:run.id,
-  requestId:requestId,limit:run.quickLimit,keys:Object.freeze(keys.slice())});
+  requestId:requestId,limit:run.quickLimit,dose:run.dose,keys:Object.freeze(keys.slice())});
  return {ok:true,snapshot:snap,request:{version:1,requestId:requestId,text:t,keys:keys.slice()}};
 }
 function qrStillCurrent(snapshot,run,profile,scope){
  return !!(snapshot&&run&&snapshot.profile===profile&&snapshot.scope===scope&&
-  snapshot.runId===run.id&&snapshot.limit===run.quickLimit&&
+  snapshot.runId===run.id&&snapshot.limit===run.quickLimit&&snapshot.dose===1&&run.dose===snapshot.dose&&
   qrSameKeys(snapshot.keys,qrCurrentPlan(run,profile)));
 }
 /* The only permitted provider content is an ordered list of keyed tails.
@@ -90803,7 +90827,7 @@ function qrRequestOwner(readContext,transport,makeAbort,reviewer){
    try{
     var c=readContext(),r=c&&c.run;
     valid=!!(r&&r.open&&!r.rerun&&['idle','welcome','opening','run'].indexOf(r.phase)>=0&&
-     r.id===snapshot.runId&&r.quickLimit===snapshot.limit&&c.profile===snapshot.profile&&
+     r.id===snapshot.runId&&r.quickLimit===snapshot.limit&&r.dose===snapshot.dose&&c.profile===snapshot.profile&&
      c.scope===snapshot.scope&&qrSameKeys(r.plan,snapshot.keys));
    }catch(e){}
    if(execution!==token)return null;
@@ -120790,5 +120814,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="009214745"></div>
+<div id="eof" hidden data-len="009216118"></div>
 </body></html>
