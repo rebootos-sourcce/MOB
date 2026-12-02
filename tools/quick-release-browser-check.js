@@ -236,6 +236,37 @@ function ok(c,msg){if(c){pass++;console.log('PASS '+msg);}else{fail++;console.er
     });
     ok(fullPass.ok,tag+'native full-pass synthetic review render timing and no fallback '+JSON.stringify(fullPass));
 
+    const walked=await p.evaluate(async()=>{
+     const n=Object.values(BY).find(x=>x&&x.cf);if(!n)return {ok:false};
+     relPick([n.i],{quickLimit:25});
+     const priorDose=RUN.dose,before=JSON.stringify(CURP.meter),work=JSON.stringify(CURP.work);
+     let scope='synthetic-walk',counts=[],valid=true;
+     const owner=qrRequestOwner(()=>({run:RUN,profile:CURP,scope}),
+      async req=>({version:2,requestId:req.requestId,dose:req.dose,lines:req.steps.map((row,i)=>({...row,tail:'holding concern '+i}))}),
+      ()=>new AbortController(),async()=>true,2);
+     try{
+      for(const dose of [25,50,100]){
+       RUN.dose=dose;
+       const x=await owner.start('walk-'+dose,'Synthetic concern');if(!x.ok)return {ok:false,why:x.code};
+       await owner.review(x);const h=owner.claimNative(x);if(!h.ok)return {ok:false,why:h.code};
+       const w=h.walk(),first=w.current();valid=valid&&!!first&&!h.walk()&&w.state().reach===0&&w.pause()&&!w.acknowledge(first)&&w.resume();
+       for(let i=0;i<x.lines.length;i++){
+        const ticket=w.current(),row=x.lines[i];if(!ticket)return {ok:false,why:'missing ticket',dose,i};
+        valid=valid&&ticket.text===row.text&&ticket.key===row.key&&ticket.pass===row.pass&&!w.acknowledge({...ticket})&&w.acknowledge(ticket)&&!w.acknowledge(ticket);
+       }
+       const state=w.state();counts.push(state.acknowledged);
+       valid=valid&&state.phase==='complete'&&state.reach===RUN.plan.length&&state.acknowledged===x.lines.length&&!w.current()&&h.step(relAt(0),0)===null&&RUN.phase==='idle';
+      }
+      const x=await owner.start('walk-stop','Synthetic concern');await owner.review(x);const h=owner.claimNative(x),w=h.walk();
+      w.acknowledge(w.current());const inFlight=w.current();scope='revoked';
+      valid=valid&&!w.acknowledge(inFlight)&&w.state().phase==='revoked'&&w.state().reach===1;
+      scope='synthetic-walk';valid=valid&&!w.current();
+      relBegin();valid=valid&&RUN.open&&RUN.phase==='idle';
+      return {ok:valid&&JSON.stringify(CURP.meter)===before&&JSON.stringify(CURP.work)===work,counts};
+     }finally{owner.cancel();RUN.dose=priorDose;relClose();}
+    });
+    ok(walked.ok,tag+'native reviewed acknowledgement cursor pause retry and revocation '+JSON.stringify(walked));
+
     // The actual local writer must spend only the immutable reached prefix.
     // All writes stay in this disposable browser context; HTTP(S) is blocked.
     const settled=await p.evaluate(()=>{

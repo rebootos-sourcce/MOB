@@ -932,6 +932,10 @@ function relSoon(reviewedStep){
   return reviewed?relStepAt(relAt(RUN.idx+1),0,reviewedStep):relStepAt(relAt(RUN.idx+1),0);
  }
  return null;}
+/* Shared native list cursor: advancing a spoken pass does not add a meter key. */
+function relListNext(idx,pass,dose){
+ pass++;if(pass>=dose){pass=0;idx++;}
+ return {idx:idx,pass:pass};}
 function relAdvance(){
  if(relQuickBlocked(true))return;
  if(RUN.phase==='welcome'){
@@ -943,8 +947,8 @@ function relAdvance(){
   if(RUN.line>=OPENING.length){RUN.phase='run';RUN.line=0;RUN.idx=0;RUN.pass=0;}
   return relStep();}
  if(RUN.phase==='run'){
-  RUN.pass++;
-  if(RUN.pass>=RUN.dose){RUN.pass=0;RUN.idx++;}
+  var next=relListNext(RUN.idx,RUN.pass,RUN.dose);
+  RUN.idx=next.idx;RUN.pass=next.pass;
   if(RUN.idx>=(RUN.plan||[]).length){relCoolDown();return;}
   return relStep();}
  if(RUN.phase==='done'){
@@ -1360,11 +1364,12 @@ function relHitRows(H){
    forty was charged for forty and shown forty addresses released. 2 October,
    the owner: "make sure there's an end or stop", and the rule that comes with
    it is that End charges what was released and nothing else. */
+function relReachedCount(n,idx,pass){return Math.min(n,idx+(pass>0?1:0));}
 function relReach(){
  var n=(RUN.plan||[]).length;
  if(RUN.phase==='done')return RUN.reach==null?n:RUN.reach;
  if(RUN.phase!=='run')return 0;
- return Math.min(n,RUN.idx+(RUN.pass>0?1:0));}
+ return relReachedCount(n,RUN.idx,RUN.pass);}
 /* Capture the native reached prefix before cooldown changes the phase or
    truncates the plan. This is the exact local settlement input, not a
    reservation, billing receipt or record write. No script or profile data

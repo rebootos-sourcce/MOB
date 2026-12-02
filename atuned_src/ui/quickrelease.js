@@ -253,7 +253,13 @@ function qrRequestOwner(readContext,transport,makeAbort,reviewer,version){
    if(!pass)out.src='Quick Release';
    return Object.freeze(out);
   }
-  return v2?Object.freeze({ok:true,step:step}):Object.freeze({ok:true,head:head});
+  var walkerIssued=false;
+  function walk(){
+   if(!v2||walkerIssued||!validExecution())return null;
+   walkerIssued=true;
+   return qrReviewedWalk(snapshot,step,validExecution,function(){if(execution===token)execution=null;});
+  }
+  return v2?Object.freeze({ok:true,step:step,walk:walk}):Object.freeze({ok:true,head:head});
  }
  async function start(requestId,input){
   var old=active,ticket={controller:null};active=ticket;execution=null;
@@ -303,6 +309,44 @@ function qrRequestOwner(readContext,transport,makeAbort,reviewer,version){
   }
  }
  return Object.freeze({start:start,cancel:cancel,isCurrent:isCurrent,review:review,claim:claim,claimNative:claimNative,pending:function(){return active!==null;}});
+}
+
+
+/* Candidate-only, read-only playback acknowledgement coordinator. No timers,
+   provider, native RUN writes or settlement authority. Each ticket authorizes
+   exactly one current presentation. Pause discards it; resume repeats the
+   coordinate. Acknowledgement is a host assertion, not proof of hearing.
+   Terminal observations contain no text and are never billing receipts. */
+function qrReviewedWalk(snapshot,step,live,revoke){
+ var idx=0,pass=0,pending=null,phase='run',count=snapshot.keys.length,dose=snapshot.dose;
+ function observation(){
+  return Object.freeze({phase:phase,acknowledged:idx*dose+pass,reach:relReachedCount(count,idx,pass),planN:count});
+ }
+ function end(state){phase=state;pending=null;revoke();return observation();}
+ function check(){
+  if(phase!=='run'&&phase!=='paused')return false;
+  if(!live()){end('revoked');return false;}
+  return true;
+ }
+ function current(){
+  if(!check()||phase!=='run')return null;
+  var k=snapshot.keys[idx],bits=k&&k.split(':'),at=bits&&{n:BY[+bits[0]],ch:CHAN.find(function(c){return c[0]+c[2]===bits[1];}),line:+bits[2],key:k};
+  var row=at&&step(at,pass);
+  if(!row){end('revoked');return null;}
+  if(!pending)pending=Object.freeze({idx:idx,pass:pass,key:k,text:row.text,truth:row.truth,kind:row.kind});
+  return pending;
+ }
+ function acknowledge(ticket){
+  if(!check()||phase!=='run'||!pending||ticket!==pending||current()!==ticket)return false;
+  pending=null;var next=relListNext(idx,pass,dose);idx=next.idx;pass=next.pass;
+  if(idx>=count)end('complete');
+  return true;
+ }
+ function pause(){if(!check()||phase!=='run')return false;pending=null;phase='paused';return true;}
+ function resume(){if(!check()||phase!=='paused')return false;phase='run';return true;}
+ function stop(){if(check())return end('stopped');return observation();}
+ function state(){check();return observation();}
+ return Object.freeze({current:current,acknowledge:acknowledge,pause:pause,resume:resume,stop:stop,state:state});
 }
 
 /* V2 structural review envelope, wired only to an explicitly selected

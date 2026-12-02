@@ -16,7 +16,7 @@ const scriptNative=[cards.slice(cards.indexOf('const C3_VERB='),cards.indexOf('/
  release.match(/var REL_THAT=[^\n]+;/)[0],
  get(release,'relKnow','t.slice(1));}'),get(release,'relRefTail',":'';}"),
  get(release,'relStemPre','REL_THAT.length);}'),get(release,'relSplit','return null;}'),
- get(release,'relRelTail',".trim();}"),get(release,'relShort','+t+\'.\':head;}')].join('\n');
+ get(release,'relRelTail',".trim();}"),get(release,'relShort','+t+\'.\':head;}'),get(release,'relListNext','return {idx:idx,pass:pass};}'),get(release,'relReachedCount','idx+(pass>0?1:0));}')].join('\n');
 const a=new Function(native+'\n'+scriptNative+'\n'+qr+'\n'+[
  "var BY={1:{i:1,cf:'fixture',sq:1}}, profile={meter:{unique:[]}}, left=100;",
  "var run={id:'run',open:true,phase:'idle',quickLimit:25,dose:1,rerun:false,pick:[BY[1]]};",
@@ -265,6 +265,47 @@ const owner=a.owner(()=>ctx,transport,fakeAbort);
  ok('v2 externally aborted candidate is not current',!abortedOwner.isCurrent(newest)&&!abortedOwner.claimNative(newest).ok);
  ok('v2 asynchronous failures leave native record untouched',a.profile.meter.unique.length===0);
  a.run.dose=1;
+
+
+ { // Scoped native cursor acknowledgement fixture; no real audio or settlement.
+ a.run.dose=25;
+ const walking=async()=>{
+  const o=a.owner(()=>ctx,async req=>passResponse(req),fakeAbort,async()=>true,2);
+  const x=await o.start('v2-walk','synthetic concern');await o.review(x);
+  const h=o.claimNative(x);return {o,x,h,w:h.walk()};
+ };
+ let walk=await walking(),w=walk.w,first=w.current();
+ ok('walker issued once from claimed handle',!!w&&!walk.h.walk());
+ ok('first ticket exact immutable reviewed statement',Object.isFrozen(first)&&first.text===walk.x.lines[0].text&&first.pass===0&&first.idx===0&&w.current()===first);
+ ok('presenting without acknowledgement reaches nothing',w.state().reach===0&&w.state().acknowledged===0);
+ ok('copied ticket cannot advance',!w.acknowledge({...first})&&w.current()===first);
+ ok('pause invalidates ticket without advancing',w.pause()&&!w.current()&&!w.acknowledge(first)&&w.state().acknowledged===0);
+ ok('resume presents same coordinate with new ticket',w.resume()&&w.current()!==first&&w.current().text===first.text);
+ let replay=w.current();
+ ok('late pre-pause callback cannot advance',!w.acknowledge(first)&&w.acknowledge(replay)&&!w.acknowledge(replay));
+ ok('first acknowledged pass reaches one native key',w.state().reach===1&&w.state().acknowledged===1&&w.current().pass===1);
+ let exact=true;
+ for(let i=1;i<walk.x.lines.length;i++){
+  let ticket=w.current(),row=walk.x.lines[i];
+  exact=exact&&ticket&&ticket.key===row.key&&ticket.pass===row.pass&&ticket.text===row.text&&w.acknowledge(ticket);
+ }
+ let ended=w.state();
+ ok('all reviewed statements acknowledged in native order',exact&&ended.phase==='complete'&&ended.acknowledged===walk.x.lines.length&&ended.reach===walk.x.snapshot.keys.length);
+ ok('terminal walk cannot resume, repeat or expose text',!w.current()&&!w.resume()&&!w.acknowledge(replay)&&walk.h.step(a.at(walk.x.snapshot.keys[0]),0)===null&&!JSON.stringify(ended).includes('fixture concern'));
+ walk=await walking();w=walk.w;first=w.current();
+ let stopped=w.stop();
+ ok('stop before first ack reaches zero',stopped.phase==='stopped'&&stopped.reach===0&&!w.acknowledge(first));
+ walk=await walking();w=walk.w;w.acknowledge(w.current());stopped=w.stop();
+ ok('early stop preserves observational reached prefix only',stopped.phase==='stopped'&&stopped.reach===1&&stopped.acknowledged===1&&Object.keys(stopped).sort().join(',')==='acknowledged,phase,planN,reach');
+ walk=await walking();w=walk.w;first=w.current();ctx.scope='revoked';
+ ok('scope drift rejects in-flight acknowledgement',!w.acknowledge(first)&&w.state().phase==='revoked'&&w.state().reach===0);
+ ctx.scope='session-revision';
+ ok('restoring context cannot revive stopped walk',!w.current()&&!w.resume());
+ walk=await walking();w=walk.w;first=w.current();walk.o.cancel();
+ ok('owner cancellation clears pending walk',!w.acknowledge(first)&&w.state().phase==='revoked');
+ ok('walk never mutates record',a.profile.meter.unique.length===0&&a.run.phase==='idle');
+ a.run.dose=1;
+ }
 
  console.log(n+' passed, 0 failed');
 })().catch(e=>{throw e;});
