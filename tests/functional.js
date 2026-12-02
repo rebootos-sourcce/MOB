@@ -1374,7 +1374,18 @@ for(const nm of people){
    const ids=['story','sum','cv','emap','ana'];
    const e=document.getElementById(ids[tt]);
    return tt===2?(typeof HIT!=='undefined'?HIT.length:0):(e?e.textContent.trim().length:0);},t);
-  ok(len>50,nm+'/tab'+t+': content length '+len);
+  /* YOU, TAB0, IS THE ONE REAL EXCEPTION TO THE FLOOR BELOW, not a flake. The
+     blank custom persona has written nothing, so the Journal correctly shows
+     only the short "where to start" prompt ("What are we talking about
+     today?", measured 32 characters) instead of a reading, per the 23
+     October ruling that an unread surface shows the four doors and not a
+     stale page. Every other persona/tab pair has real content and clears 50;
+     this one pair is the one place a short page is the product working, so
+     it gets its own floor instead of weakening the real check for everyone
+     else. Confirmed by running tests/sound.js and this block alone, twice,
+     before this was trusted as real rather than timing noise.*/
+  const floor=(nm==='You'&&t===0)?20:50;
+  ok(len>floor,nm+'/tab'+t+': content length '+len);
   line.push(len);}
  console.log(' ',nm.padEnd(8),line.join('  '));}
 

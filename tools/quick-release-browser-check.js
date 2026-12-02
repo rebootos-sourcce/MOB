@@ -267,6 +267,38 @@ function ok(c,msg){if(c){pass++;console.log('PASS '+msg);}else{fail++;console.er
     });
     ok(walked.ok,tag+'native reviewed acknowledgement cursor pause retry and revocation '+JSON.stringify(walked));
 
+    const booked=await p.evaluate(async()=>{
+     const n=Object.values(BY).find(x=>x&&x.cf);if(!n)return {ok:false};
+     relPick([n.i],{quickLimit:25});
+     const priorDose=RUN.dose,before=JSON.stringify(CURP.meter),work=JSON.stringify(CURP.work);
+     let scope='synthetic-bookmark',valid=true,counts=[];
+     const owner=qrRequestOwner(()=>({run:RUN,profile:CURP,scope}),
+      async req=>({version:2,requestId:req.requestId,dose:req.dose,lines:req.steps.map((row,i)=>({...row,tail:'holding concern '+i}))}),
+      ()=>new AbortController(),async()=>true,2);
+     try{
+      for(const dose of [25,50,100]){
+       RUN.phase='idle';RUN.dose=dose;RUN.books={};
+       const x=await owner.start('book-'+dose,'Synthetic concern');if(!x.ok)return {ok:false,why:x.code};
+       await owner.review(x);const h=owner.claimNative(x);if(!h.ok)return {ok:false,why:h.code};
+       RUN.phase='run';RUN.idx=0;RUN.pass=0;RUN.look=false;
+       const entry=relBookEntry('0:0',h.step),late=relBookEntry('0:'+(dose-1),h.step);
+       valid=valid&&!!entry&&entry.text===x.lines[0].text&&!!late&&late.text===x.lines[dose-1].text&&
+        relBookEntry('0:'+dose,h.step)===null&&relBookEntry('bad',h.step)===null&&
+        !relBookToggle()&&Object.keys(RUN.books).length===0;
+       valid=valid&&relBookApply('0:0',h.step)&&RUN.books['0:0'].text===x.lines[0].text&&
+        !relBookApply('0:0',h.step)&&Object.keys(RUN.books).length===0;
+       valid=valid&&relBookApply('0:1',h.step)&&RUN.books['0:1'].text===x.lines[1].text;
+       scope='revoked';
+       valid=valid&&relBookEntry('0:0',h.step)===null&&!relBookApply('0:0',h.step)&&
+        !relBookApply('0:1',h.step)&&Object.keys(RUN.books).length===1;
+       scope='synthetic-bookmark';valid=valid&&relBookEntry('0:0',h.step)===null;
+       counts.push(dose);
+      }
+      return {ok:valid&&JSON.stringify(CURP.meter)===before&&JSON.stringify(CURP.work)===work,counts};
+     }finally{owner.cancel();RUN.books={};RUN.dose=priorDose;relClose();}
+    });
+    ok(booked.ok,tag+'native reviewed bookmark exact statement and revoked no fallback '+JSON.stringify(booked));
+
     // The actual local writer must spend only the immutable reached prefix.
     // All writes stay in this disposable browser context; HTTP(S) is blocked.
     const settled=await p.evaluate(()=>{

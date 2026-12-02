@@ -3344,13 +3344,34 @@ function relBookBtn(){
  var k=relBookKey(), on=!!(k&&RUN.books&&RUN.books[k]);
  return '<button class="btn rel-b" id="relbook" aria-pressed="'+on+'" aria-label="Bookmark this line">'
   +relIc('book')+'<span>Bookmark</span></button>';}
-function relBookToggle(){
- var k=relBookKey(); if(!k)return false;
- if(!RUN.books)RUN.books={};
- var ip=k.split(':').map(Number), at=relAt(ip[0]), st=at?relStepAt(at,ip[1]):null;
- if(RUN.books[k])delete RUN.books[k];
- else RUN.books[k]={text:st?st.text:'',nm:at&&at.n?at.n.k:'',half:at&&at.ch[2]==='truth'?'Reframe':'Release',
+/* Explicit reviewed resolver for a candidate-only host; the public button
+   never opens Quick Release. A revoked statement cannot become a bookmark. */
+function relBookEntry(k,reviewedStep){
+ var reviewed=arguments.length>1;
+ if(!k)return null;
+ if(reviewed&&!/^\d+:\d+$/.test(k))return null;
+ var ip=k.split(':').map(Number), at=relAt(ip[0]), st=null;
+ if(reviewed){
+  if(RUN.quickLimit==null||RUN.phase!=='run'||!at||!Number.isSafeInteger(ip[1])||ip[1]<0||ip[1]>=RUN.dose)return null;
+  var runId=RUN.id,plan=RUN.plan,profile=CURP;
+  try{st=relStepAt(at,ip[1],reviewedStep);}catch(e){return null;}
+  if(!st||RUN.id!==runId||RUN.plan!==plan||CURP!==profile||RUN.phase!=='run'||!RUN.open||RUN.quickLimit==null)return null;
+ }else st=at?relStepAt(at,ip[1]):null;
+ return {text:st?st.text:'',nm:at&&at.n?at.n.k:'',half:at&&at.ch[2]==='truth'?'Reframe':'Release',
   side:at?at.ch[1].toLowerCase():'',line:ip[1]+1};
+}
+function relBookToggle(){
+ if(RUN.quickLimit!=null)return false;
+ return relBookApply(relBookKey());
+}
+function relBookApply(k,reviewedStep){
+ var reviewed=arguments.length>1;
+ if(!k||(RUN.quickLimit!=null&&!reviewed))return false;
+ var entry=reviewed?relBookEntry(k,reviewedStep):relBookEntry(k);
+ if(!entry)return false;
+ if(!RUN.books)RUN.books={};
+ if(RUN.books[k])delete RUN.books[k];
+ else RUN.books[k]=entry;
  var on=!!RUN.books[k];
  var row=document.querySelector('#relcarl [data-relh="'+k+'"]');
  if(row){if(on)row.setAttribute('data-book','1'); else row.removeAttribute('data-book');}
