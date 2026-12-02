@@ -28,13 +28,51 @@ name: deploy
 # is a job here, on every pull request and before every deploy:
 #   gates-fast            the builds, engine, funnel package, voice, the
 #                         chromium path scan, this file's own lint, the floors
-#   gates-browser         the required browser gates, one job each
-#   gates-report          the browser gates that report and hold nothing back
+#   gates-browser         the day smoke set: the required browser gates, one
+#                         job each, a few minutes in all
+#   gates-report          the full regression set, run NIGHTLY and not here
 #   gates-pass            the one check branch protection will require
-#   gates-report-summary  every report only gate's result, on the run page
+#   gates-report-summary  every report only gate's result, on the run page,
+#                         dormant while gates-report runs nightly
 #   deploy                needs gates-pass, and never waits for gates-report
 # tools/workflow-lint.py holds this file to that shape and runs in gates-fast,
 # so a change here that breaks the shape is red on its own pull request.
+#
+# DAY SMOKE, NIGHT REGRESSION. OVERRIDDEN, 2 December, his words, reversing
+# the 9 October "every gate blocks the deploy" and the P0 Alpha acceptance
+# set that made fourteen browser gates required: "I'd rather have the speed
+# of the site being updated so I can test, which is where I need to do my
+# testing." And: "we'll add the functional JS for nightly builds, but not for
+# day building. I don't care if it's get built overnight because I'll sleep
+# for hours and it'll be done in the morning." Measured on the day it was
+# ruled: run 46848396882 took 55 minutes from push to live, of which
+# functional alone was 43, and the legs queued up to 11 minutes for a runner
+# because one push started seventy of them; run 46970094223 took 111,
+# because functional failed once at minute 50 and the whole run went again.
+# So a push to main or a pull request now runs gates-fast and the day smoke
+# set in gates-browser, and nothing else, and deploys on those. Everything
+# else, functional first, runs once a night on main's tip in
+# .github/workflows/nightly-gates.yml, which reads the gates-report matrix
+# below through tools/gates.js, and its run page has the table by morning.
+#
+# AT ALPHA THIS REVERSES, also his words: "When we get to alpha, then we do
+# all of our testing and our builds, and we can turn all this junk back on."
+# What to restore, all in one commit so the lint stays green:
+#   1. gates-report's if back to inputs.rollback_ref == '', and
+#      gates-report-summary's back to always() && inputs.rollback_ref == ''.
+#   2. Move these legs from gates-report back up into gates-browser: the
+#      fourteen P0 Alpha gates (boot, collide, funnel, functional, design,
+#      monitor, voice, audiobook, storage, firstrelease, journey2,
+#      onboarding2, release-screen, alpha-journey) and the ones promoted on
+#      their green runs before 2 December (srcintro, avatarpurpose, ownbirth,
+#      insightread, insightrail, avatarwhole, dashavatar, relvoice, kbtable,
+#      affirm, honest, dailyui, becoming, personas-tier, valuefeltui, record,
+#      ritweek, ritlaw, examples-showonly, paywall, allowance, gift, money,
+#      releasechain, pct, loopui). safepage never left.
+#   3. In tools/workflow-lint.py put those fourteen back in ALWAYS_REQUIRED,
+#      empty NIGHTLY_ONLY, put back the "<gate> moved to gates-report"
+#      breaks, and swap the scenarios' NIGHT for ALL. The commit that made
+#      this change is the map: reverting it is most of the work.
 #
 # ROLLBACK. Run this workflow by hand on main with rollback_ref set to the full
 # commit sha of a build that was live: one Cloudflare Pages published to
@@ -271,8 +309,26 @@ jobs:
   # tests/chrome-path.js in gates-fast holds them to. A red one fails
   # gates-pass and holds back the deploy.
   #
-  # ONE LINE PER GATE, SO A GATE MOVES BY ONE LINE. A gate in gates-report
-  # below moves up into this list once it has three consecutive green CI runs.
+  # THE DAY SMOKE SET, 2 December (the ruling is at the top of this file).
+  # A gate is here only if it is fast, a few minutes on its runner, and what
+  # it catches is too bad to leave live until morning:
+  #   boot           the app opens at all, and the boot guard tells the truth
+  #   monitor        every surface renders, at both widths, blank and loaded
+  #   funnel         atuned.world's own front door, and this file's staging
+  #   collide        the nameplates, cheap, and in the column CLAUDE.md asks
+  #                  for before every commit
+  #   safepage       words about ending a life get the crisis door and no
+  #                  release: a stranger on the live site, not a cosmetic
+  #   storage        a save that is lost is not brought back by a rollback
+  #   alpha-journey  a new person gets from the quiz to a first release
+  # design stays nightly on purpose: it is the look held to its floors, the
+  # look is what he is changing and testing live through the day, and it has
+  # five suspected flakes in tests/flakes.json.
+  #
+  # ONE LINE PER GATE, SO A GATE MOVES BY ONE LINE. Until alpha a gate does
+  # not move up here on its green runs: gates-report no longer runs on a push
+  # to count them, and every leg added here is one more runner each push
+  # waits on. Adding one is a decision, named in this comment with its reason.
   # Never lower a floor, in a gate or in tests/floors.json, to get green.
   gates-browser:
     if: inputs.rollback_ref == ''
@@ -290,105 +346,10 @@ jobs:
           - { gate: boot, timeout: 20, command: node tests/boot.js }
           - { gate: collide, timeout: 20, command: node tests/collide.js }
           - { gate: funnel, timeout: 20, command: node tests/funnel.js }
-          # Raised from 45 to 150, 22 November, round three. The 30 November
-          # fix that let the Gravity well click stop throwing after 30s (round
-          # two, 320c311e) did not just fix that one check: before it, every
-          # block scheduled after the sound gate crashed and never ran, so the
-          # 45 minute floor was never tested against the suite's real length,
-          # only its first third. Measured directly, outside CI, with a
-          # timestamp on every line: 8 minutes reached line 2573 of 8697 (the
-          # fast persona loops), the next 40 reached only line 3567 (page
-          # navigation and practitioner mode, far slower per line). 150 is a
-          # provisional ceiling against that worst case with real margin, not
-          # a measured total. The real total is whatever this run reports;
-          # tighten this number once it is read off a clean run, never left at
-          # a guess. If a full run needs longer than this, the real fix is
-          # sharding the suite into parallel CI jobs, not a third timeout bump.
-          - { gate: functional, timeout: 150, command: node tests/functional.js }
-          - { gate: design, timeout: 20, command: node tests/design.js }
           - { gate: monitor, timeout: 20, command: node tools/monitor.js }
-          - { gate: voice, timeout: 20, command: node tests/voice.js }
-          - { gate: audiobook, timeout: 20, command: node tests/audiobook.js }
-          # Alpha acceptance gates: durability and the accepted quiz/release path.
-          - { gate: alpha-journey, timeout: 20, command: ATUNED_ALPHA_QUIZ_ONLY=1 node tests/golden.js }
           - { gate: storage, timeout: 20, command: node tests/storage.js }
-          - { gate: firstrelease, timeout: 20, command: node tests/firstrelease.js }
-          - { gate: journey2, timeout: 20, command: node tests/journey2.js }
-          - { gate: onboarding2, timeout: 20, command: node tests/onboarding2.js }
-          - { gate: srcintro, timeout: 20, command: node tests/srcintro.js }
-          - { gate: release-screen, timeout: 20, command: node tests/release-screen.js }
-          # ADDED 18 November, the same day it was written: the Avatar
-          # Purpose view with its rails removed and Archetype hidden. A
-          # real Chromium gate, orphaned at first because no job named it;
-          # tools/orphans.js caught the gap and this entry is the fix.
-          - { gate: avatarpurpose, timeout: 20, command: node tests/avatarpurpose.js }
-          # ADDED 19 November, same pattern: a person's own typed birth now
-          # reaches converge(), which only ever read a name off the static
-          # BIRTH table before. Real Chromium gate, orphaned at first the
-          # same way avatarpurpose was.
-          - { gate: ownbirth, timeout: 20, command: node tests/ownbirth.js }
-          # ADDED 19 November, the Insight rail (feature/insight-rail-unnested):
-          # the reading composer (engine/insight.js, headless) and the
-          # unnested six-level stack's own real-Chromium walk. Both orphaned
-          # the same way avatarpurpose was.
-          - { gate: insightread, timeout: 20, command: node tests/insightread.js }
-          - { gate: insightrail, timeout: 20, command: node tests/insightrail.js }
-          # ADDED 21 November, the same pattern: avState() now calls wholeOf()
-          # for the Avatar page's own hero percent (commit 8ec9e4cf). Real
-          # Chromium gate, orphaned at first the same way avatarpurpose was.
-          - { gate: avatarwhole, timeout: 20, command: node tests/avatarwhole.js }
-          # ADDED 21 November, the Avatar module round: avatarBecoming, the one
-          # read the Avatar page and the Discover card share, the Release and
-          # Become panels, the potential slider, the Source AI corner and the
-          # sniffer behind a Yes. Wired here the day it lands, so it is never
-          # the orphan avatarwhole was.
-          - { gate: dashavatar, timeout: 20, command: node tests/dashavatar.js }
-          # ADDED 21 November: hit, keep and not a hit said aloud on the
-          # release card, through relHitVoice, the one door the buttons use.
-          - { gate: relvoice, timeout: 20, command: node tests/relvoice.js }
-          # ADDED 21 November, the table of universal laws (ui/kbtable.js) on
-          # the wisdom school page: every HARM law a tile, no achievement shown
-          # before it is earned, the film links and no request on opening one.
-          # Wired the day it lands, so it is never an orphan.
-          - { gate: kbtable, timeout: 20, command: node tests/kbtable.js }
-          # ADDED 19 November, the affirmation engine (feature/affirmation-
-          # engine): the ritual builder's Affirm door and sheet, real
-          # Chromium. Newly orphaned the same way avatarpurpose was.
-          - { gate: affirm, timeout: 20, command: node tests/affirm.js }
-          # PROMOTED 15 November: honest, dailyui, becoming, personas-tier,
-          # valuefeltui, record, examples-showonly, paywall, safepage,
-          # allowance, gift, money, releasechain and pct, all added to
-          # gates-report between 16 and 17 October, each with 5 consecutive
-          # green runs checked directly against the Actions API before this
-          # move (runs 43627473901 through 43720934844), zero failures in
-          # that window. loopui is the one exception named by itself below.
-          - { gate: honest, timeout: 20, command: node tests/honest.js }
-          - { gate: dailyui, timeout: 20, command: node tests/dailyui.js }
-          - { gate: becoming, timeout: 20, command: node tests/becoming.js }
-          - { gate: personas-tier, timeout: 20, command: node tests/personas-tier.js }
-          - { gate: valuefeltui, timeout: 20, command: node tests/valuefeltui.js }
-          - { gate: record, timeout: 20, command: node tests/record.js }
-          - { gate: ritweek, timeout: 20, command: node tests/ritweek.js }
-          # ADDED 22 November, the law of the week (ui/ritlaw.js): one law the
-          # intake has not measured, served in Called for through iqNext, and
-          # answered in a pop-up through the Intake page's own iqFramings and
-          # iqPress. Wired here the day it lands, so it is never an orphan.
-          - { gate: ritlaw, timeout: 20, command: node tests/ritlaw.js }
-          - { gate: examples-showonly, timeout: 20, command: node tests/examples-showonly.js }
-          - { gate: paywall, timeout: 20, command: node tests/paywall.js }
           - { gate: safepage, timeout: 20, command: node tests/safepage.js }
-          - { gate: allowance, timeout: 20, command: node tests/allowance.js }
-          - { gate: gift, timeout: 20, command: node tests/gift.js }
-          - { gate: money, timeout: 20, command: node tests/money.js }
-          - { gate: releasechain, timeout: 20, command: node tests/releasechain.js }
-          - { gate: pct, timeout: 20, command: node tests/pct.js }
-          # PROMOTED 15 November, named apart from the batch above on purpose.
-          # loopui failed on 4fa3dbd5 (its floor stale after a real rewrite)
-          # and was fixed the same day in 065c765e; only 3 consecutive green
-          # runs exist since that fix, the stated minimum, not the 5 the rest
-          # of this batch carries. Promoted because 3 is what the rule asks
-          # for, flagged here because the margin is thinner than usual.
-          - { gate: loopui, timeout: 20, command: node tests/loopui.js }
+          - { gate: alpha-journey, timeout: 20, command: ATUNED_ALPHA_QUIZ_ONLY=1 node tests/golden.js }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -415,18 +376,23 @@ jobs:
       - name: ${{ matrix.gate }} floor
         run: node tools/floors.js ${{ matrix.gate }}
 
-  # REPORT ONLY. These run on every pull request and push, and nothing that
-  # publishes waits for them: gates-pass does not need this job. A red leg shows
-  # red in the run's job list and as a warning from gates-report-summary, below.
-  # P0 Alpha acceptance coverage (save durability, first release, journey,
-  # onboarding verification, release failure handling, and the quiz-to-first-
-  # release walk) lives in gates-browser. Keep the full golden integration walk
-  # here because it also covers deferred cross-device sync and file-copy cases;
-  # expected-red findings must not be allowed to determine Alpha readiness.
-  # Other report-only checks are promoted only after a separate decision and
-  # repeatable green evidence.
+  # THE FULL REGRESSION SET, RUN NIGHTLY, NOT HERE. 2 December, the ruling at
+  # the top of this file. if: false, so this job is skipped on every push,
+  # pull request and dispatch of this workflow, and the run page shows it as
+  # skipped, which is the truth. It stays in this file because this matrix is
+  # the one list: .github/workflows/nightly-gates.yml asks tools/gates.js for
+  # every leg here and in gates-browser and runs each once a night on main,
+  # and `node tools/gates.js` runs them on a person's own machine. A gate
+  # added here runs that night with no other edit. tools/workflow-lint.py
+  # fails if this job is made to run on a push before alpha (NIGHT in its
+  # scenarios), and if functional is put back in gates-browser (NIGHTLY_ONLY).
+  #
+  # Nothing that publishes waits for these: gates-pass does not need this job.
+  # Keep the full golden integration walk here because it also covers
+  # deferred cross-device sync and file-copy cases; expected-red findings must
+  # not be allowed to determine Alpha readiness.
   gates-report:
-    if: inputs.rollback_ref == ''
+    if: false
     name: gates-report (${{ matrix.gate }})
     runs-on: ubuntu-24.04
     timeout-minutes: ${{ matrix.timeout }}
@@ -507,6 +473,107 @@ jobs:
           # engine/traceedit.js, ui/grapheditor.js). Headless on engine.js, then
           # real Chromium at both widths. New, so report only first.
           - { gate: grapheditor, timeout: 20, command: node tests/grapheditor.js }
+          # MOVED HERE FROM gates-browser, 2 December: the day smoke ruling at
+          # the top of this file. Each kept the comment it had there, so its
+          # history reads as it did. At alpha they move back up, by the list
+          # in that same comment.
+          # Raised from 45 to 150, 22 November, round three. The 30 November
+          # fix that let the Gravity well click stop throwing after 30s (round
+          # two, 320c311e) did not just fix that one check: before it, every
+          # block scheduled after the sound gate crashed and never ran, so the
+          # 45 minute floor was never tested against the suite's real length,
+          # only its first third. Measured directly, outside CI, with a
+          # timestamp on every line: 8 minutes reached line 2573 of 8697 (the
+          # fast persona loops), the next 40 reached only line 3567 (page
+          # navigation and practitioner mode, far slower per line). 150 is a
+          # provisional ceiling against that worst case with real margin, not
+          # a measured total. The real total is whatever this run reports;
+          # tighten this number once it is read off a clean run, never left at
+          # a guess. If a full run needs longer than this, the real fix is
+          # sharding the suite into parallel CI jobs, not a third timeout bump.
+          - { gate: functional, timeout: 150, command: node tests/functional.js }
+          - { gate: design, timeout: 20, command: node tests/design.js }
+          - { gate: voice, timeout: 20, command: node tests/voice.js }
+          - { gate: audiobook, timeout: 20, command: node tests/audiobook.js }
+          # Alpha acceptance gates: durability and the accepted quiz/release path.
+          - { gate: firstrelease, timeout: 20, command: node tests/firstrelease.js }
+          - { gate: journey2, timeout: 20, command: node tests/journey2.js }
+          - { gate: onboarding2, timeout: 20, command: node tests/onboarding2.js }
+          - { gate: srcintro, timeout: 20, command: node tests/srcintro.js }
+          - { gate: release-screen, timeout: 20, command: node tests/release-screen.js }
+          # ADDED 18 November, the same day it was written: the Avatar
+          # Purpose view with its rails removed and Archetype hidden. A
+          # real Chromium gate, orphaned at first because no job named it;
+          # tools/orphans.js caught the gap and this entry is the fix.
+          - { gate: avatarpurpose, timeout: 20, command: node tests/avatarpurpose.js }
+          # ADDED 19 November, same pattern: a person's own typed birth now
+          # reaches converge(), which only ever read a name off the static
+          # BIRTH table before. Real Chromium gate, orphaned at first the
+          # same way avatarpurpose was.
+          - { gate: ownbirth, timeout: 20, command: node tests/ownbirth.js }
+          # ADDED 19 November, the Insight rail (feature/insight-rail-unnested):
+          # the reading composer (engine/insight.js, headless) and the
+          # unnested six-level stack's own real-Chromium walk. Both orphaned
+          # the same way avatarpurpose was.
+          - { gate: insightread, timeout: 20, command: node tests/insightread.js }
+          - { gate: insightrail, timeout: 20, command: node tests/insightrail.js }
+          # ADDED 21 November, the same pattern: avState() now calls wholeOf()
+          # for the Avatar page's own hero percent (commit 8ec9e4cf). Real
+          # Chromium gate, orphaned at first the same way avatarpurpose was.
+          - { gate: avatarwhole, timeout: 20, command: node tests/avatarwhole.js }
+          # ADDED 21 November, the Avatar module round: avatarBecoming, the one
+          # read the Avatar page and the Discover card share, the Release and
+          # Become panels, the potential slider, the Source AI corner and the
+          # sniffer behind a Yes. Wired here the day it lands, so it is never
+          # the orphan avatarwhole was.
+          - { gate: dashavatar, timeout: 20, command: node tests/dashavatar.js }
+          # ADDED 21 November: hit, keep and not a hit said aloud on the
+          # release card, through relHitVoice, the one door the buttons use.
+          - { gate: relvoice, timeout: 20, command: node tests/relvoice.js }
+          # ADDED 21 November, the table of universal laws (ui/kbtable.js) on
+          # the wisdom school page: every HARM law a tile, no achievement shown
+          # before it is earned, the film links and no request on opening one.
+          # Wired the day it lands, so it is never an orphan.
+          - { gate: kbtable, timeout: 20, command: node tests/kbtable.js }
+          # ADDED 19 November, the affirmation engine (feature/affirmation-
+          # engine): the ritual builder's Affirm door and sheet, real
+          # Chromium. Newly orphaned the same way avatarpurpose was.
+          - { gate: affirm, timeout: 20, command: node tests/affirm.js }
+          # PROMOTED 15 November: honest, dailyui, becoming, personas-tier,
+          # valuefeltui, record, examples-showonly, paywall, safepage,
+          # allowance, gift, money, releasechain and pct, all added to
+          # gates-report between 16 and 17 October, each with 5 consecutive
+          # green runs checked directly against the Actions API before this
+          # move (runs 43627473901 through 43720934844), zero failures in
+          # that window. loopui is the one exception named by itself below.
+          # safepage, of this batch, stayed in gates-browser on 2 December as
+          # part of the day smoke set.
+          - { gate: honest, timeout: 20, command: node tests/honest.js }
+          - { gate: dailyui, timeout: 20, command: node tests/dailyui.js }
+          - { gate: becoming, timeout: 20, command: node tests/becoming.js }
+          - { gate: personas-tier, timeout: 20, command: node tests/personas-tier.js }
+          - { gate: valuefeltui, timeout: 20, command: node tests/valuefeltui.js }
+          - { gate: record, timeout: 20, command: node tests/record.js }
+          - { gate: ritweek, timeout: 20, command: node tests/ritweek.js }
+          # ADDED 22 November, the law of the week (ui/ritlaw.js): one law the
+          # intake has not measured, served in Called for through iqNext, and
+          # answered in a pop-up through the Intake page's own iqFramings and
+          # iqPress. Wired here the day it lands, so it is never an orphan.
+          - { gate: ritlaw, timeout: 20, command: node tests/ritlaw.js }
+          - { gate: examples-showonly, timeout: 20, command: node tests/examples-showonly.js }
+          - { gate: paywall, timeout: 20, command: node tests/paywall.js }
+          - { gate: allowance, timeout: 20, command: node tests/allowance.js }
+          - { gate: gift, timeout: 20, command: node tests/gift.js }
+          - { gate: money, timeout: 20, command: node tests/money.js }
+          - { gate: releasechain, timeout: 20, command: node tests/releasechain.js }
+          - { gate: pct, timeout: 20, command: node tests/pct.js }
+          # PROMOTED 15 November, named apart from the batch above on purpose.
+          # loopui failed on 4fa3dbd5 (its floor stale after a real rewrite)
+          # and was fixed the same day in 065c765e; only 3 consecutive green
+          # runs exist since that fix, the stated minimum, not the 5 the rest
+          # of this batch carries. Promoted because 3 is what the rule asks
+          # for, flagged here because the margin is thinner than usual.
+          - { gate: loopui, timeout: 20, command: node tests/loopui.js }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -555,6 +622,8 @@ jobs:
             echo "|---|---|"
             echo "| gates-fast | $FAST |"
             echo "| gates-browser | $BROWSER |"
+            echo ""
+            echo "gates-browser is the day smoke set. The full regression set, gates-report, functional among it, does not run on this push: it runs once a night on main in the nightly-gates workflow, and that run's page has the table."
           } >> "$GITHUB_STEP_SUMMARY"
           echo "gates-fast: $FAST"
           echo "gates-browser: $BROWSER"
@@ -568,9 +637,16 @@ jobs:
   # jobs, written to the run page as a table, and raised as a warning when it
   # is not success. Nothing waits for this job. It fails only when it cannot
   # read the list, which is a report it could not make.
+  #
+  # DORMANT UNTIL ALPHA, 2 December. gates-report does not run here, so there
+  # is no leg for this to read, and run as before it would be red on every
+  # push for finding none. The nightly's own table job is its stand-in. At
+  # alpha its if goes back to always() && inputs.rollback_ref == ''. The
+  # lint still runs its script against stand-in legs every time, so it is
+  # known to work on the day it wakes up.
   gates-report-summary:
     needs: [gates-report]
-    if: always() && inputs.rollback_ref == ''
+    if: false
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
