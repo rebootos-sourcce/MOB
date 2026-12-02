@@ -143,6 +143,16 @@ const live = p => p.waitForFunction(() => __mic.live(), null, { timeout: 8000 })
 const say = async (p, t, wait) => { await live(p); const r = await p.evaluate(t => __mic.say(t), t); await p.waitForTimeout(wait == null ? 330 : wait); return r; };
 const rows = p => p.evaluate(() => ({ me: SRC_CHAT.filter(r => r.w === 'me').map(r => r.t), src: SRC_CHAT.filter(r => r.w === 'src').map(r => ({ k: r.key, q: r.q })), text: ST_TEXT }));
 const fast = p => p.evaluate(() => { SRC_TAIL_MS = 90; });
+/* A superseded greeting may own a URL while the next synthesis starts.
+   Check exact ownership rather than counting its legitimate cleanup as
+   allocation by the failing request. Missing, duplicate and foreign
+   revocations still fail, as does allocation during a URL-creation error. */
+function voiceSetupUrls(previous,allocated,revoked,expectedNew){
+  const expected=(previous?[previous]:[]).concat(allocated);
+  return allocated.length===expectedNew&&new Set(expected).size===expected.length&&
+    revoked.length===expected.length&&expected.every(url=>revoked.filter(v=>v===url).length===1);
+}
+
 
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.CHROME || require('playwright').chromium.executablePath() });
@@ -638,10 +648,10 @@ const fast = p => p.evaluate(() => { SRC_TAIL_MS = 90; });
     for(const kind of ['url','audio','play','quietAudio']){
       const result=await p.evaluate(async kind=>{
         const original={create:URL.createObjectURL,revoke:URL.revokeObjectURL,audio:window.Audio,status:status};
-        const reports=[],urls=[],ends=[];
+        const reports=[],urls=[],allocated=[],ends=[],previous=SRC_VOICE.url;
         try{
           status=(m)=>reports.push(m);
-          URL.createObjectURL=function(blob){if(kind==='url')throw Error('synthetic URL error');return original.create.call(URL,blob);};
+          URL.createObjectURL=function(blob){if(kind==='url')throw Error('synthetic URL error');const url=original.create.call(URL,blob);allocated.push(url);return url;};
           URL.revokeObjectURL=function(url){urls.push(url);return original.revoke.call(URL,url);};
           window.Audio=function(url){
             if(kind==='audio'||kind==='quietAudio')throw Error('synthetic constructor error');
@@ -654,11 +664,11 @@ const fast = p => p.evaluate(() => { SRC_TAIL_MS = 90; });
             stSrcSpeak('A synthetic voice check.',{quiet:kind==='quietAudio',onEnd:v=>{ends.push(v);clearTimeout(t);resolve('completed');}});
           });
           await new Promise(resolve=>setTimeout(resolve,SRC_TAIL_MS+150));
-          return {result,ends,reports,revoked:urls.length,empty:!SRC_VOICE.el&&!SRC_VOICE.url,held:ST_HUSH,live:__mic.live()};
+          return {result,ends,reports,previous,allocated,revoked:urls,empty:!SRC_VOICE.el&&!SRC_VOICE.url,held:ST_HUSH,live:__mic.live()};
         }finally{URL.createObjectURL=original.create;URL.revokeObjectURL=original.revoke;window.Audio=original.audio;status=original.status;}
       },kind);
       ok(result.result==='completed'&&JSON.stringify(result.ends)==='[false]'&&result.empty&&!result.held&&result.live&&
-        result.reports.length===(kind==='quietAudio'?0:1)&&result.revoked===(kind==='url'?0:1),
+        result.reports.length===(kind==='quietAudio'?0:1)&&voiceSetupUrls(result.previous,result.allocated,result.revoked,kind==='url'?0:1),
         kind+': one failed completion, no retained URL or microphone hold: '+JSON.stringify(result));
     }
     for(const kind of ['throw','reject','quietReject','mutedReject','staleReject']){
