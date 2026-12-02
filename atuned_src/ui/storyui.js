@@ -4268,7 +4268,7 @@ function srcPeerDiscourseCompose(turns){
   // task before resolving a single "it". No across-topic coreference.
   if(x.stage!=='intention'||!/^(wanted|planned|hoped|intended|meant)$/.test(x.stance)||y.stage!=='progress'||z.stage!=='outcome'||!x.task||x.task!==y.task||(!z.ref&&z.task!==x.task))return null;
   var progress=y.stance==='continued'?'kept working on it':'got started';
-  return {kind:'trajectory',line:'You '+x.stance+' to '+x.action+' '+x.spokenTopic+'. You '+progress+', and you’ve '+z.stance+' it.',support:turns.join('\n')};
+  return {kind:'task_progress',line:'You '+x.stance+' to '+x.action+' '+x.spokenTopic+'. You '+progress+', and you’ve '+z.stance+' it.',support:turns.join('\n')};
  }
  if(x.kind==='affect'&&x.topic===y.topic&&y.topic===z.topic&&z.time==='now'&&z.tense==='present'&&
     x.polarity==='positive'&&y.polarity==='positive'&&z.polarity==='positive'&&x.affect!==z.affect&&y.affect===x.affect){
@@ -4340,7 +4340,7 @@ function srcPeerDiscourseNext(turns){
   // A pronoun alone is not: the three-turn rule still owns that case.
   if(previous.stage==='intention'&&/^(wanted|planned|hoped|intended|meant)$/.test(previous.stance)&&
     previous.task===self.task&&(self.stage==='progress'||self.stage==='outcome'))
-   return answer('trajectory','You '+previous.stance+' to '+previous.action+' '+previous.spokenTopic+
+   return answer('task_progress','You '+previous.stance+' to '+previous.action+' '+previous.spokenTopic+
     ', and you’ve '+(self.stage==='outcome'?self.stance+' it':self.stance==='continued'?'kept working on it':self.stance==='began'?'begun':'started')+'.',pair);
   if(previous.task!==self.task&&self.stage==='progress')
    return answer('current','You '+self.stance+' '+self.gerund+' '+self.spokenTopic+'.',current);
@@ -4372,7 +4372,7 @@ function srcPeerDiscourseLong(turns){
  var middle=f.slice(1,-1);
  if(!middle.every(function(x,k){return x&&x.kind==='task'&&x.stage==='progress'&&x.task===first.task&&
    (k===0?/^(started|began)$/.test(x.stance):x.stance==='continued');}))return null;
- return {kind:'trajectory',line:'You '+first.stance+' to '+first.action+' '+first.spokenTopic+
+ return {kind:'task_progress',line:'You '+first.stance+' to '+first.action+' '+first.spokenTopic+
    '. You kept working on it, and you’ve '+last.stance+' it.',support:turns.join('\n')};
 }
 /* A question-shaped self-report is not a confirmed feeling. It is

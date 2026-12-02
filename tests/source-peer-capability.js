@@ -1332,7 +1332,7 @@ function discourseFixture079(ui,E){
   api.frame('I finished it.').ref==='it',
   api.frame('I did not finish it.')===null,
   api.frame('I feel worried about what she said.')===null,
-  api.defer({sp:'contrast|discourse|transition|a'}),!api.defer({sp:'contrast|discourse|trajectory|a'}),!api.defer({sp:'contrast|old'}),!api.defer(null)
+  api.defer({sp:'contrast|discourse|transition|a'}),!api.defer({sp:'contrast|discourse|task_progress|a'}),!api.defer({sp:'contrast|old'}),!api.defer(null)
  ];
  return {results,controls};
 }
@@ -1438,7 +1438,7 @@ function discourseLong081(ui,E){
   api.window(rr,text,rr[2].a,6).length===4,api.window(rr,text+' tail',0,6).length===0,
   api.window(rr.map((r,i)=>i===2?{...r,t:'edited'}:r),text,0,6).length===3,
   api.window(rr.map((r,i)=>i===2?{...r,scope:'listen_pause'}:r),text,0,6).length===3,
-  api.defer({sp:'contrast|discourse|uncertainty_question|a'}),!api.defer({sp:'contrast|discourse|trajectory|a'})];
+  api.defer({sp:'contrast|discourse|uncertainty_question|a'}),!api.defer({sp:'contrast|discourse|task_progress|a'})];
  return {results,controls};
 }
 const long081=discourseLong081(ui,E),longBad081=long081.results.filter(r=>!r.ok);
