@@ -187,10 +187,12 @@ function impRender(){
     two counts are their own figures rather than a clause. */
  /* AND THE PANEL SAID NOTHING ABOUT WHICH OF THEM ARE CHILDREN, which is the
     one distinction the owner has called special. It is its own figure, its
-    label is one word for the same reason the other three are, and it is
-    absent rather than zero when nothing is found: off a blank profile nothing
-    lights because nothing has been found, and a figure reading nought is a
-    claim about a person who has not written anything yet. */
+    label is the name this concept already carries everywhere else it shows
+    (fieldbar.js's own fetters key, stdash.js, knowledge.js), not a shortened
+    one coined for this row alone, and it is absent rather than zero when
+    nothing is found: off a blank profile nothing lights because nothing has
+    been found, and a figure reading nought is a claim about a person who
+    has not written anything yet. */
  var kids=(IX.kid&&IX.kid.found)||[];
  var h='<div class="ip-hd"><span class="pm-eye">Held</span>'
   +'<span class="ip-n">'+(held.length||'\u2013')+'</span>'

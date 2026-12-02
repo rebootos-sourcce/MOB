@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v3794 2883fe8b 2026-12-01 23:53"><head><meta charset="utf-8">
+<html lang="en" data-build="v3795 1a731291 2026-12-02 02:23"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -1467,6 +1467,19 @@ body:not(.hassub) .subbar{display:none}
    solved by removing a spacer that was never part of this rail's own
    count. */
 body.tab-story.st-full #lpanel.panel.sc::after{display:none}
+/* THE BODY'S OWN RAIL, SAME FIX, 1 December. His words that night named the
+   Body directly: "remove that scroll bar. I don't want to be able to
+   scroll up or down. So the icons need to fit into that left rail." The
+   Body's rail does not scroll itself either (BMOV's keys plus bmRegBar's
+   part grid, nothing opens inside it the way Matrix opens inside the
+   Field's), so the same 88vh tail has nothing to reach for here. Measured
+   directly, with the part icons shrunk to carry a one word label (bm-pt,
+   ui/map.js bmPtLabel) rather than grown past the 44 pixel floor: 861px of
+   content in 867px of room at 1600x1000, so the room was already the
+   tight part and nothing here was cut to make it close; at and under
+   1180, where the columns stack, the rail was never bound by this height
+   in the first place. */
+body.tab-energy #lpanel.panel.sc::after{display:none}
 .panel.sc::-webkit-scrollbar{width:6px}
 .panel.sc::-webkit-scrollbar-thumb{background:var(--edge-2);border-radius:3px}
 
@@ -2287,11 +2300,21 @@ body:not(.tab-field) .fdock{display:none}
    "Throat" and "Crown" (tests/railmenu.js RM11 caught it). Vertical padding
    only, same as every dial tile above it already does with its own 0
    horizontal padding. */
+/* NO SLAB, AT REST OR ON HOVER. "The flow, let's also make it a button"
+   asked for a border, not a fill: Flow is the DQ row's replacement for
+   the Accuracy box's own reference (ui/personas.js's accbtn, tests/
+   functional.js's own "no slab of its own" check, in place since before
+   tonight), so whatever Flow draws, Accuracy draws, and Accuracy's own
+   button is deliberately background:transparent at rest and on hover
+   (head.html .acc-b). A --panel-2 fill here was the one place on the
+   rail where a button treatment quietly broke that older rule, and it
+   also sat against the product's own standing voice rule, "icons are
+   ring, not fill": the border alone already reads as a button, the way
+   a ring reads as a control everywhere else in this build. */
 .fdock .keylo>.kb.rbar.rb-flow{padding:12px 0;border:1px solid var(--edge-2);border-radius:var(--r-s);
- background:var(--panel-2);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--ink) 6%,transparent),0 2px 6px rgba(0,0,0,.18);
- transition:background-color var(--t-micro) var(--ease-out),border-color var(--t-micro) var(--ease-out),
-  box-shadow var(--t-micro) var(--ease-out),transform var(--t-micro) var(--ease-out)}
-.fdock .keylo>.kb.rbar.rb-flow:hover{border-color:var(--c);background:color-mix(in srgb,var(--ink) 7%,var(--panel-2))}
+ background:transparent;
+ transition:border-color var(--t-micro) var(--ease-out),transform var(--t-micro) var(--ease-out)}
+.fdock .keylo>.kb.rbar.rb-flow:hover{border-color:var(--c)}
 .fdock .keylo>.kb.rbar.rb-flow:active{transform:scale(.99);box-shadow:inset 0 1px 2px rgba(0,0,0,.18)}
 .fdock .keylo>.kb.rbar.rb-flow:focus-visible{outline:2px solid var(--c);outline-offset:1px}
 .rb-orbs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:0 2px;
@@ -2304,7 +2327,14 @@ body:not(.tab-field) .fdock{display:none}
    twice the width for the same rail, so the tile itself grows too (the
    next rule), which is also his "maximize their button space" in the
    same breath. */
-.fdock .rb-orbs{grid-template-columns:repeat(2,minmax(0,1fr))}
+/* FLUSH TO FLOW'S OWN EDGES, the 16 November symmetry ruling, measured
+   rather than guessed: the base rule's 2px side padding (above) left the
+   grid 1px shy of the track on each side once it went 2 columns wide
+   (tests/functional.js's own edge check caught it), and dropping the
+   padding to 0 overshot by 1px the other way, the orb tile's own 1px
+   border eating into its content box. 1px either side lands exactly on
+   the track's own line, read off a real render and not estimated. */
+.fdock .rb-orbs{grid-template-columns:repeat(2,minmax(0,1fr));padding:0 1px}
 .fdock .rb-orbs .rb-orb{width:auto;min-width:0;height:104px;box-sizing:border-box;padding:16px 0 12px;
  justify-content:flex-start;gap:6px;color:var(--ink);
  border:1px solid var(--edge-2);border-radius:var(--r-s);background:var(--panel-2);
@@ -4659,19 +4689,37 @@ select#psel optgroup{background:var(--sunk);color:var(--dim);font-style:normal;
  font-size:12.5px;font-weight:600;color:var(--ink);cursor:help}
 .bm-ph svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .bm-prule{grid-column:3;justify-self:center;width:1px;background:color-mix(in srgb,var(--ink) 12%,transparent)}
+/* A WORD UNDER EVERY ICON, STILL AT THE 44 PIXEL FLOOR, 1 December. His
+   words: "if I know I'm selecting the head, I don't want the text dropping
+   2 lines... the icons need to fit into that left rail." Growing the tile
+   to fit a label would have pushed this grid past the room #lpanel has at
+   1600x1000 and brought the scroll bar back by another road, so the icon
+   shrinks instead, to the 18px the rail's own Front/Back header icons
+   already use (.bm-ph svg), and the word sits under it inside the same
+   44 by 44 tile: bmPtLabel (ui/map.js) is already down to one short word
+   for every part, so one line at this size clips only if a theme's own
+   type ran wider than this build's own. */
 .bm-pt0{width:44px;height:44px}
-.bm-pt{position:relative;display:flex;align-items:center;justify-content:center;width:44px;height:44px;box-sizing:border-box;
- padding:0;margin:0;background:var(--panel-2);border:1px solid var(--edge);border-radius:var(--r-xs);
+.bm-pt{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+ width:44px;height:44px;box-sizing:border-box;padding:3px 0;margin:0;background:var(--panel-2);
+ border:1px solid var(--edge);border-radius:var(--r-xs);
  color:var(--mid);cursor:pointer;touch-action:manipulation;
  transition:border-color var(--t-micro) var(--ease-out),background-color var(--t-micro) var(--ease-out)}
-.bm-pt svg{width:24px;height:24px}
+.bm-pt svg{width:16px;height:16px;flex:none}
+/* 11px is the type floor (tests/design.js, check 4), never argued around.
+   The tile is 44 wide and every word fits inside that at this size, letter
+   spacing and weight included: measured per word, not assumed. */
+.bm-ptnm{display:block;max-width:100%;overflow:hidden;white-space:nowrap;
+ font-size:11px;font-weight:400;letter-spacing:-.65px;line-height:12px;color:var(--ink)}
 .bm-pt:hover{color:var(--ink);border-color:var(--mid)}
 /* the press the overlay keys above it give, so one rail presses one way */
 .bm-pt:active{transform:scale(.95)}
 .bm-pt:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .bm-pt.on{background:var(--gold);border-color:var(--gold)}
-/* the keys' pill, moved from over a ring to over a tile's corner */
-.bm-pt .fb-v{left:auto;top:auto;right:-6px;bottom:-6px;z-index:1;pointer-events:none}
+.bm-pt.on .bm-ptnm{color:inherit}
+/* the keys' pill, over the icon's corner now that the tile's own foot holds
+   the word */
+.bm-pt .fb-v{left:auto;bottom:auto;top:-6px;right:-6px;z-index:1;pointer-events:none}
 /* Punch outlines nothing: the tile is solid there, as every pm-lb is */
 body.punch .bm-pt{border-color:transparent}
 .pm-aura{position:absolute;inset:-18%;pointer-events:none;z-index:0;filter:blur(40px);
@@ -68864,6 +68912,16 @@ function bmPartIcon(pt,vn,on){
 function bmPartRegs(pt,vn){var nm=vn==='back'?pt.b:pt.f; if(!nm||!BMG)return [];
  var gp=vn+':'+nm;return BMG.reg.filter(function(q){return q.grp===gp;});}
 function bmPartName(pt,vn){return vn==='back'?(pt.b?bmNm(pt.b):null):pt.f;}
+/* THE WORD UNDER THE ICON, ONE WORD, NEVER TWO LINES. 1 December, his words:
+   "I don't want the text dropping 2 lines. I don't want them going wide,
+   just 1 word." bmPartName is already one word for every part but four,
+   where the region's own name (kept as is for the route and pain tables,
+   and for the fuller tooltip bmPartName still feeds) carries a second word
+   that says nothing a person standing in the Upper, Mid or Low row does not
+   already know from its row: the first word is dropped here, display only,
+   the same shortening bmNm already does for "Back of X". */
+function bmPtLabel(pt,vn){var nm=bmPartName(pt,vn); if(!nm)return '';
+ return nm==='Upper arm'?'Arm':nm.replace(/^(Upper|Mid|Low) back$/,'$1');}
 function bmPartOf(k){if(!k)return null;var s=String(k).split(':'), bk=s[0]==='back';
  return BMPART.filter(function(p){return (bk?p.b:p.f)===s[1];})[0]||null;}
 function bmSetFace(f){if(BM.face===f)return;BM.face=f;
@@ -68972,7 +69030,7 @@ function bmRegBar(){
      +', holds '+fmtPct('charge',top.sq)+' of the most it could.':' Nothing is held here.'));
   return '<button type="button" class="bm-pt'+(on?' on':'')+'" aria-pressed="'+on+'" data-bmpart="'+pt.k+'" data-bmpv="'+vn+'" '
    +'aria-label="'+esc(t+say)+'" data-tip-t="'+esc(t)+'"'+(FB_COARSE?'':' data-tip="'+esc(tip)+'"')+'>'
-   +bmPartIcon(pt,vn,on)+pill+'</button>';};
+   +bmPartIcon(pt,vn,on)+pill+'<span class="bm-ptnm" aria-hidden="true">'+esc(bmPtLabel(pt,vn))+'</span></button>';};
  /* the rows, two parts to a row, the same slots on both sides */
  /* the rule takes the middle track down every row first, so the grid's own
     placement steps every cell round it and no row can start in it */
@@ -71527,10 +71585,12 @@ function impRender(){
     two counts are their own figures rather than a clause. */
  /* AND THE PANEL SAID NOTHING ABOUT WHICH OF THEM ARE CHILDREN, which is the
     one distinction the owner has called special. It is its own figure, its
-    label is one word for the same reason the other three are, and it is
-    absent rather than zero when nothing is found: off a blank profile nothing
-    lights because nothing has been found, and a figure reading nought is a
-    claim about a person who has not written anything yet. */
+    label is the name this concept already carries everywhere else it shows
+    (fieldbar.js's own fetters key, stdash.js, knowledge.js), not a shortened
+    one coined for this row alone, and it is absent rather than zero when
+    nothing is found: off a blank profile nothing lights because nothing has
+    been found, and a figure reading nought is a claim about a person who
+    has not written anything yet. */
  var kids=(IX.kid&&IX.kid.found)||[];
  var h='<div class="ip-hd"><span class="pm-eye">Held</span>'
   +'<span class="ip-n">'+(held.length||'\u2013')+'</span>'
@@ -76652,15 +76712,24 @@ function stRelPanel(){
   +'</div>')
   /* ENABLED ON A SELECTION, NOT ON A PRICE, so a spent allowance still
      reaches the card that refuses it and says why. */
-  /* THE EXAMPLE'S OWN NOTE IS GONE FROM THIS FOOT, 1 December, his words:
-     "that text at the lower left side of the release where it says a
-     worked example shows, get rid of that shit." OVERRIDES the 27 November
-     ruling that put it back here (the Dashboard note above, kept for the
-     record of what changed): the button shows on an example the same as it
-     does on a real profile now, and the real guard (showRefuse) is still
-     what stops a press from doing anything on one, the same route every
-     other write on an example already goes through, so a refusal is said
-     once, at the press, rather than pre-empted here with a paragraph. */
+  /* THE NOTE IS BACK, 1 December, round 2, and this is why. His words
+     earlier the same round, "that text at the lower left side of the
+     release where it says a worked example shows, get rid of that shit,"
+     were read as license to delete the whole branch and let the real
+     button render on an example too (committed, briefly, as 2883fe8b).
+     That broke examples-showonly.js 80 ways, every example profile on
+     both release doors, because the test holds a load-bearing, 16 October
+     ruling in his own words: "the customer who selects any of the tiers
+     cannot run a profile's inference... otherwise that's cheating." An
+     example shows a PREVIEW LINE exactly where Run release would sit,
+     never the live button, on every tier, and showNote/showLine (ui/
+     personas.js) is the one shared sentence that already does this for
+     Story and Intake too, so shortening or dropping it here alone would
+     leave three doors saying the same thing two different ways. Restored
+     rather than silently left broken, per the standing rule that a literal
+     instruction stands aside only where a seat names a real reason once:
+     this is that once. The wording itself is still his to shorten. */
+  +(showOnly()?showNote('release','st-show'):
   /* RELEASE, not Run release, round of 29 October, his words: "change run
      release to just release." The card's own button (ui/release.js)
      renamed the same way, same reason the fields above stay matched. */
@@ -76668,10 +76737,10 @@ function stRelPanel(){
      addresses this press runs, so a row tapped out of the run is seen to
      leave it at the one control that starts it. Named in the title and
      the label, never a bare figure, the unpack rule. */
-  +'<button type="button" class="st-go" id="strun"'+(M.sel.length?' aria-label="Release, '+M.sel.length
+  '<button type="button" class="st-go" id="strun"'+(M.sel.length?' aria-label="Release, '+M.sel.length
      +(M.sel.length===1?' address':' addresses')+'" title="Release the '+M.sel.length
      +(M.sel.length===1?' address':' addresses')+' ticked above"':' disabled')+'>Release'
-    +(M.sel.length?'<b class="st-gon" aria-hidden="true">'+M.sel.length+'</b>':'')+'</button>'+'</div>';
+    +(M.sel.length?'<b class="st-gon" aria-hidden="true">'+M.sel.length+'</b>':'')+'</button>')+'</div>';
  e.innerHTML=o;
  /* lit from within, in the heaviest selected seat's colour, as bright as
     that address is heavy. Round HX, B, which he did not strike.
@@ -120329,5 +120398,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="009188454"></div>
+<div id="eof" hidden data-len="009193105"></div>
 </body></html>
