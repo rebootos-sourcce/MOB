@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v3837 f040a77e 2026-12-02 19:43"><head><meta charset="utf-8">
+<html lang="en" data-build="v3839 4470cedb 2026-12-02 20:31"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -76420,6 +76420,16 @@ function srcPeerDiscourseNext(turns){
  var previous=turns.length>1?srcPeerDiscourseFrame(turns[turns.length-2]):null;
  var correction=/^(?:Actually|I mean|To be clear),\s+(.+)$/i.exec(current);
  var self=srcPeerDiscourseFrame(correction?correction[1]:current);
+ // Carry only a verified self-correction into another statement about
+ // that same subject. No saved verdict or record changes here.
+ if(!previous&&turns.length===3&&self&&self.kind==='affect'&&(correction||self.time==='now')){
+  var earlier=srcPeerDiscourseFrame(turns[0]);
+  var amended=/^(?:Actually|I mean|To be clear),\s+(.+)$/i.exec(String(turns[1]||'').trim());
+  var revised=amended&&srcPeerDiscourseFrame(amended[1]);
+  if(earlier&&revised&&earlier.kind==='affect'&&revised.kind==='affect'&&
+     earlier.topic===revised.topic&&revised.topic===self.topic&&earlier.tense===revised.tense&&
+     (earlier.affect!==revised.affect||earlier.polarity!==revised.polarity))previous=revised;
+ }
  var sayFeeling=function(f){
   return (f.polarity==='negative'?(f.tense==='past'?'didn’t feel':'don’t feel'):(f.tense==='past'?'felt':'feel'))+' '+f.affect+' about '+f.spokenTopic;
  };
@@ -121663,5 +121673,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="009279429"></div>
+<div id="eof" hidden data-len="009280125"></div>
 </body></html>
