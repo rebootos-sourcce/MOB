@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v3842 6fac64e8 2026-12-02 21:26"><head><meta charset="utf-8">
+<html lang="en" data-build="v3846 bd7114b4 2026-12-02 22:56"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -76531,6 +76531,23 @@ function srcPeerDiscourseNext(turns){
  };
  var answer=function(kind,line,support){return {kind:kind,line:line,support:support||current};};
  var pair=turns.slice(-2).join('\n');
+ // Resolve "it" only after two consecutive, explicit, same-subject
+ // self-reports. The last statement still owns tense and polarity.
+ if(turns.length===3&&previous&&previous.kind==='affect'){
+  var earlierRef=srcPeerDiscourseFrame(turns[0]);
+  var ref=/^((?:Actually, |I mean, |To be clear, )?(?:Now )?I (?:now )?(?:feel|felt|do not feel|did not feel|don't feel|didn't feel) [^.!?:;]+ about )it\.?$/i.exec(current.replace(/’/g,"'"));
+  if(earlierRef&&earlierRef.kind==='affect'&&earlierRef.topic===previous.topic&&
+     /^(?:the|my) [a-z-]+$/i.test(previous.topic)&&
+     !/ (?:thing|stuff|one|other|same|rest|past|future|everything|nothing)$/i.test(previous.topic)&&ref){
+   var named=ref[1]+previous.topic+'.';
+   var rev=/^(?:Actually|I mean|To be clear),\s+(.+)$/i.exec(named);
+   var resolved=srcPeerDiscourseFrame(rev?rev[1]:named);
+   if(resolved&&resolved.kind==='affect'&&(!rev||
+     (resolved.tense===previous.tense&&(resolved.affect!==previous.affect||resolved.polarity!==previous.polarity)))){
+    return answer(rev?'correction':'referent',(rev?(/^I mean,/i.test(current)?'I see. ':'Got it. '):'')+'You '+sayFeeling(resolved)+'.',turns.join('\n'));
+   }
+  }
+ }
  if(correction){
   // Explicit correction of the current topic. Do not replay the replaced
   // feeling, nor assert that an earlier event or record was erased.
@@ -76572,11 +76589,21 @@ function srcPeerDiscourseNext(turns){
  var modal=/^I (might|may) (.+?)\.?$/i.exec(current);
  if(previous&&modal){
   var candidate=srcPeerDiscourseFrame('I wanted to '+modal[2]);
+  // Modal-only actions: reuse the bounded object parser without treating
+  // the possible action as a completed or intended task.
+  if(!candidate){
+   var extra=/^(cancel|reschedule|attend) (.+)$/i.exec(modal[2]);
+   var parsed=extra&&srcPeerDiscourseFrame('I wanted to check '+extra[2]);
+   if(parsed&&parsed.kind==='task'){
+    var action=extra[1].toLowerCase();
+    candidate={kind:'task',action:action,task:action+' '+parsed.task.slice('check '.length),spokenTopic:parsed.spokenTopic};
+   }
+  }
   if(candidate&&candidate.kind==='task'){
-   // Link only an explicitly stated, current uncertainty to a possible
-   // action on the exact same named subject. Never infer a decision.
+   // Link an explicitly stated current feeling to a possible
+   // action on the exact same named subject. Never infer a cause or decision.
    if(previous.kind==='affect'&&previous.tense==='present'&&previous.polarity==='positive'&&
-      /^(uncertain|unsure)$/.test(previous.affect)&&candidate.task===candidate.action+' '+previous.topic)
+      candidate.task===candidate.action+' '+previous.topic)
     return answer('uncertainty','You '+sayFeeling(previous)+', and you '+modal[1].toLowerCase()+' '+candidate.action+' it.',pair);
    return answer('uncertainty','You '+modal[1].toLowerCase()+' '+candidate.action+' '+candidate.spokenTopic+'.',current);
   }
@@ -76643,6 +76670,16 @@ function srcPeerDiscourseLong(turns){
 function srcPeerDiscourseQuestion(turns){
  if(!Array.isArray(turns)||!turns.length)return null;
  var current=String(turns[turns.length-1]||'').trim();
+ // A question about another person's feeling is not a self-report
+ // or a confirmed attribution. Require an exact preceding named subject.
+ var other=/^(?:Actually, |I mean, |To be clear, )?my (sister|brother|mother|father|friend|partner|colleague|teacher|manager|child|son|daughter|neighbor|neighbour) (felt|feels) ([^?]+)\?$/i.exec(current);
+ if(other&&turns.length>=2){
+  var prior=srcPeerDiscourseFrame(turns[turns.length-2]);
+  var verb=other[2].toLowerCase(), named=srcPeerDiscourseFrame('I '+(verb==='felt'?'felt':'feel')+' '+other[3]);
+  if(prior&&named&&prior.kind==='affect'&&named.kind==='affect'&&
+     named.topic===prior.topic&&named.tense===prior.tense&&named.polarity==='positive')
+   return {kind:'uncertainty_question',line:'I’m not sure if you mean your '+other[1].toLowerCase()+' '+verb+' '+named.affect+' about '+named.spokenTopic+'.',support:current};
+ }
  if(!/^I (?:feel|felt) [^?]+\?$/i.test(current))return null;
  var f=srcPeerDiscourseFrame(current.slice(0,-1));
  if(!f||f.kind!=='affect'||f.polarity!=='positive')return null;
@@ -76650,7 +76687,7 @@ function srcPeerDiscourseQuestion(turns){
 }
 
 function srcPeerDiscourseDefersAsk(h){
- return !!h&&typeof h.sp==='string'&&/^contrast\|discourse\|(?:transition|correction|attribution|uncertainty_question)\|/.test(h.sp);
+ return !!h&&typeof h.sp==='string'&&/^contrast\|discourse\|(?:transition|correction|attribution|uncertainty_question|referent)\|/.test(h.sp);
 }
 function srcHeardLines(noAsk){
  if(noAsk)return {lines:SRC_QUIET_HEARD.slice(), sp:''};
@@ -79155,6 +79192,14 @@ function srcPeerVoiceStyle(ticket,text,o){
  if(!ticket||o.force||o.rest||o.quiet||o.historyGrant||ticket.q!==text||!String(text||'').trim())return 'frame';
  if(/^ask\|/.test(ticket.key||'')&&/\?$/.test(text))return 'peer_question';
  var mark=String(ticket.sp||'');
+ // Composed, vetted multi-clause replies carry a different exact marker.
+ // Select delivery from that reply alone, never from an inferred feeling.
+ if(ticket.key==='say|'&&!/\?/.test(text)){
+  var reflectKinds=['contrast','transition','task_progress'];
+  if(reflectKinds.some(function(k){return mark==='contrast|discourse|'+k+'|'+text.toLowerCase();})||
+     (mark==='contrast|discourse|uncertainty|'+text.toLowerCase()&&/, and you (?:might|may) /i.test(text)))
+   return 'peer_reflect';
+ }
  if(mark==='contrast|'+text.toLowerCase()||
     (mark==='whole|'+text.toLowerCase()&&/\b(?:but|yet|instead|part of you)\b/i.test(text)))return 'peer_reflect';
  if(!/[?]/.test(text)&&String(text).trim().split(/\s+/).length<=6)return 'peer_brief';
@@ -121870,5 +121915,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="009293252"></div>
+<div id="eof" hidden data-len="009296268"></div>
 </body></html>
