@@ -432,6 +432,51 @@ function qrBindPassReview(s,run,profile,scope,response){
   version:2,requestId:s.requestId,dose:s.dose,lines:Object.freeze(rows)})});
 }
 
+/* Explicit candidate-only Text orchestration. Not bound to the public panel.
+   The caller supplies the request owner, a current-context fence and the
+   detached native host. No network, speech, account or writer here. */
+function qrTextJourney(owner,current,mount){
+ var phase='idle',session=null,epoch=0;
+ function live(){try{return current()===true;}catch(e){return false;}}
+ function stopOwner(){try{owner.cancel();}catch(e){}}
+ function cancel(){
+  epoch++;phase='cancelled';stopOwner();
+  var old=session;session=null;if(old)try{old.stop();}catch(e){}
+ }
+ function reject(code){
+  cancel();phase='failed';return qrFail(code);
+ }
+ async function start(requestId,input){
+  if(phase!=='idle')return qrFail('journey-state');
+  if(!live())return reject('stale');
+  phase='pending';var stamp=++epoch;
+  function fresh(){return stamp===epoch&&phase==='pending'&&live();}
+  try{
+   var x=await owner.start(requestId,input);
+   if(stamp!==epoch)return qrFail('cancelled');
+   if(!fresh())return reject('stale');
+   if(!x||!x.ok)return reject(x&&x.code||'generation-failed');
+   var v=await owner.review(x);
+   if(stamp!==epoch)return qrFail('cancelled');
+   if(!fresh())return reject('stale');
+   if(!v||!v.ok)return reject(v&&v.code||'review-refused');
+   var h=owner.claimNative(x);
+   if(!fresh()||!h||!h.ok)return reject('stale');
+   var s=mount(h);
+   if(!fresh()){if(s)try{s.stop();}catch(e){}return stamp!==epoch?qrFail('cancelled'):reject('stale');}
+   if(!s)return reject('host-unavailable');
+   session=s;
+   if(!s.start()||!fresh())return stamp!==epoch?qrFail('cancelled'):reject('host-unavailable');
+   phase='active';return Object.freeze({ok:true});
+  }catch(e){return stamp!==epoch?qrFail('cancelled'):reject('journey-failed');}
+ }
+ function active(){if(phase!=='active'||!session)return null;if(!live()){cancel();return null;}return session;}
+ function state(){var s=active();return s?s.state():Object.freeze({phase:phase});}
+ function stop(){var s=active();return s?s.stop():null;}
+ function prefix(){var s=active();return s?s.settlement():null;}
+ return Object.freeze({start:start,cancel:cancel,state:state,stop:stop,settlement:prefix});
+}
+
 /* Imprints preview of the Quick Release controls. No private text or audio
    capture until an approved generation and usage authority is available.
    The allowance is the native record's estimate, not a server reservation.

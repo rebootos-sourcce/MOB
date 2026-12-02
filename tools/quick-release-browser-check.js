@@ -356,6 +356,49 @@ function ok(c,msg){if(c){pass++;console.log('PASS '+msg);}else{fail++;console.er
     });
     ok(guided.ok,tag+'native synthetic guided session render timing pause stop bookmark cleanup '+JSON.stringify(guided));
 
+    // Drive the real Text/Quick Release controls with a disposable synthetic
+    // handler. Production binding stays disabled; no private capture or writes.
+    const textJourney=await p.evaluate(async()=>{
+     setTab(TAB.IMPRINTS);render();stRelPanel();
+     const panel=document.querySelector('#strel .qr-panel'),input=panel&&panel.querySelector('#qr-text'),go=panel&&panel.querySelector('#qr-go');
+     const text=panel&&panel.querySelector('.qr-controls button'),select=panel&&panel.querySelector('#qr-limit');
+     const n=Object.values(BY).find(x=>x&&x.cf);
+     if(!input||!go||!text||!select||!n||!input.disabled||!go.disabled||!text.disabled)return {ok:false,why:'preview'};
+     const before=JSON.stringify(CURP.meter),work=JSON.stringify(CURP.work),profile=CURP,priorDose=RUN.dose;
+     let sent=0,reviewed=0,scope='synthetic-text-control',journey=null,owner=null,task=null,seq=0,jobs=new Map();
+     const surface=document.createElement('div'),clock={set(fn){const id=++seq;jobs.set(id,fn);return id;},clear(id){jobs.delete(id);}};
+     const fixture='Synthetic concern about a meeting';
+     try{
+      // Test-only handler on the actual panel controls; never registered by app.
+      text.disabled=false;text.onclick=()=>{input.disabled=false;go.disabled=false;};
+      go.onclick=()=>{
+       if(task||input.value!==fixture)return;
+       const limit=+select.value;input.value='';go.disabled=true;
+       relPick([n.i],{quickLimit:limit});RUN.dose=25;
+       const id=RUN.id;
+       owner=qrRequestOwner(()=>({run:RUN,profile:CURP,scope}),async req=>{
+        sent++;if(req.text!==fixture)throw Error('not fixture');
+        return {version:2,requestId:req.requestId,dose:req.dose,lines:req.steps.map((s,i)=>({...s,tail:'holding concern '+i}))};
+       },()=>new AbortController(),async p=>{reviewed++;return p.text===fixture&&p.dose===25;},2);
+       journey=qrTextJourney(owner,()=>RUN.open&&RUN.id===id&&CURP===profile&&scope==='synthetic-text-control',h=>relReviewedHost(h,surface,clock));
+       task=journey.start('text-control-fixture',fixture);
+      };
+      text.click();input.value=fixture;select.value='50';select.dispatchEvent(new Event('change'));go.click();go.click();
+      if(!task||!(await task).ok)return {ok:false,why:'launch'};
+      const row=surface.querySelector('[aria-current="true"]');
+      const started=!!row&&row.textContent.includes('holding concern 0')&&RUN.quickLimit===50&&input.value===''&&sent===1&&reviewed===1&&journey.state().acknowledged===0;
+      while(jobs.size)Array.from(jobs.values())[0]();
+      const end=journey.state(),prefix=journey.settlement();
+      const exact=end.phase==='complete'&&!!prefix&&prefix.reach===RUN.plan.length&&JSON.stringify(prefix.keys)===JSON.stringify(RUN.plan)&&jobs.size===0&&surface.innerHTML==='';
+      return {ok:started&&exact&&JSON.stringify(CURP.meter)===before&&JSON.stringify(CURP.work)===work,sent,reviewed,reach:prefix&&prefix.reach};
+     }finally{
+      if(journey)journey.cancel();else if(owner)owner.cancel();
+      input.value='';input.disabled=true;go.disabled=true;text.disabled=true;go.onclick=null;text.onclick=null;
+      relReviewedDispose();RUN.dose=priorDose;relClose();stRelPanel();
+     }
+    });
+    ok(textJourney.ok,tag+'real Text controls through reviewed native candidate journey '+JSON.stringify(textJourney));
+
     // The actual local writer must spend only the immutable reached prefix.
     // All writes stay in this disposable browser context; HTTP(S) is blocked.
     const settled=await p.evaluate(()=>{

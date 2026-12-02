@@ -23,7 +23,7 @@ const a=new Function(native+'\n'+scriptNative+'\n'+qr+'\n'+[
  "function planAllowance(){return {left:left};} function meterGiftAt(){return null;}",
  "function srcSafe(t){return t.includes('safety-fixture');} function relOpp(){return 'fixture opposite';}",
  "run.plan=meterPlanWhole(profile,[1],CHAN.map(c=>c[0]+c[2]),25,[1]);",
- "return {run,profile,owner:qrRequestOwner,prepare:qrPrepare,bind:qrBindResponse,setLeft:n=>left=n,head:qrNativeHeads,short:relShort,split:relSplit,at:key=>{let b=key.split(':');return {key,n:BY[+b[0]],ch:CHAN.find(c=>c[0]+c[2]===b[1]),line:+b[2]};}};"
+ "return {run,profile,journey:qrTextJourney,owner:qrRequestOwner,prepare:qrPrepare,bind:qrBindResponse,setLeft:n=>left=n,head:qrNativeHeads,short:relShort,split:relSplit,at:key=>{let b=key.split(':');return {key,n:BY[+b[0]],ch:CHAN.find(c=>c[0]+c[2]===b[1]),line:+b[2]};}};"
 ].join('\n'))();
 let n=0;
 const ok=(m,c)=>{if(!c)throw Error(m);n++;console.log('PASS '+m);};
@@ -327,6 +327,24 @@ const owner=a.owner(()=>ctx,transport,fakeAbort);
  q=await make();w=q.w;t=w.current();w.stop();
  ok('terminal cursor denies resolution after context restoration',w.current()===null&&q.h.step(a.at(q.x.snapshot.keys[0]),0)===null&&w.state().reach===0);
  a.run.dose=1;
+ }
+ /* Text orchestration uses explicit dependencies; no public panel activation. */
+ {
+ const make=(options={})=>{
+  let calls=[],valid=true,resolve,reviewResolve;
+  const session={start(){calls.push('host-start');return true;},stop(){calls.push('host-stop');return {phase:'stopped'};},state(){return {phase:'run'};},settlement(){return null;}};
+  const owner={start(){calls.push('start');return options.pending?new Promise(r=>resolve=r):Promise.resolve({ok:true});},review(){calls.push('review');return options.reviewPending?new Promise(r=>reviewResolve=r):Promise.resolve({ok:!options.deny,code:'review-refused'});},claimNative(){calls.push('claim');return {ok:true};},cancel(){calls.push('cancel');}};
+  const j=a.journey(owner,()=>valid,()=>{calls.push('mount');return session;});
+  return {j,calls,revoke:()=>valid=false,resolve:()=>resolve({ok:true}),reviewResolve:()=>reviewResolve({ok:true})};
+ };
+ let t=make();ok('Text journey starts only after review and claim',(await t.j.start('a','synthetic')).ok&&t.calls.join(',')==='start,review,claim,mount,host-start');
+ ok('Text journey rejects duplicate launch',(await t.j.start('b','synthetic')).code==='journey-state');
+ ok('Text journey exposes host observation not a receipt',t.j.state().phase==='run'&&t.j.settlement()===null);
+ t.revoke();ok('Text journey revocation clears host',t.j.state().phase==='cancelled'&&t.calls.slice(-2).join(',')==='cancel,host-stop');
+ t=make({deny:true});ok('Text journey review denial never mounts',(await t.j.start('a','synthetic')).code==='review-refused'&&!t.calls.includes('mount'));
+ t=make({pending:true});let p=t.j.start('a','synthetic');t.j.cancel();t.resolve();ok('Text journey late generation after cancel never reviews',(await p).code==='cancelled'&&!t.calls.includes('review'));
+ t=make({reviewPending:true});p=t.j.start('a','synthetic');await Promise.resolve();t.revoke();t.reviewResolve();ok('Text journey stale review never claims',(await p).code==='stale'&&!t.calls.includes('claim'));
+ t=make();t.revoke();ok('Text journey stale initial context never sends',(await t.j.start('a','synthetic')).code==='stale'&&!t.calls.includes('start'));
  }
  console.log(n+' passed, 0 failed');
 })().catch(e=>{throw e;});
