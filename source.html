@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v3817 fe7118d9 2026-12-02 03:06"><head><meta charset="utf-8">
+<html lang="en" data-build="v3822 efef5feb 2026-12-02 06:03"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -75646,6 +75646,13 @@ function srcPeerContrast(text,prior){
  m=new RegExp('^(but|yet) i '+didNot+'$').exec(literalNow);
  p=new RegExp('^i '+simplePlan+'$').exec(before);
  if(m&&p)return 'You '+perspective(p[1])+', '+m[1]+' you '+m[2]+'.';
+ /* A named plan and an adjacent negative of the same verb can be
+    connected without guessing a referent. Limit the object to a named
+    everyday task; no new speaker, cause, or ambiguous verb substitution. */
+ var namedTask='(?:the (?:application|report|assignment|letter|form|project|book|message)|my (?:application|report|assignment|letter|form|project|book|message))';
+ p=new RegExp('^i (wanted|meant|planned|hoped|intended) to (send|finish|write|read|complete|return) ('+namedTask+')$').exec(before);
+ m=/^(but|yet) i (didn't|did not) (send|finish|write|read|complete|return) it$/.exec(literalNow);
+ if(p&&m&&p[2]===m[3])return 'You '+p[1]+' to '+p[2]+' '+perspective(p[3])+', '+m[1]+' you '+m[2]+' '+m[3]+' it.';
  /* A present intention can be contrasted with a completed action. Keep
     their stated timing; this does not mean the intention caused the act. */
  m=new RegExp('^i '+present+',? (but|yet) i '+acted+'$').exec(now);
@@ -75786,12 +75793,38 @@ function srcPeerEvent(text){
 /* Whole-clause listening. Preserve explicit events, modality, and reported
    speech. No inferred feeling, cause, advice or history. Existing exact
    contrast and event recognizers take precedence. */
+/* Speech-ready language for explicit, bounded self-reports. Transform
+   subject and stated modality only. The caller still vets the output
+   against current evidence. Ambiguous clauses keep the older fallback. */
+function srcPeerExpress(text,prior,quiet){
+ var raw=String(text||'').trim().replace(/\.$/,'');
+ if(!raw||raw.length>180||/["“”‘\n\r?!:;]/.test(raw))return '';
+ var t=raw.replace(/’/g,"'");
+ var m=/^I(?:'m| am) looking forward to ([a-z][a-z -]{0,65}),? but I will miss ([a-z][a-z -]{0,65})$/i.exec(t);
+ var plain=function(v){return !/\b(?:I|you|he|she|they|we|said|told|asked|if|when|because|though|while|but|and|or|not|never|might|maybe|would|could|should)\b/i.test(v);};
+ var own=function(v){return v.replace(/\bmy\b/gi,'your').replace(/\bme\b/gi,'you');};
+ if(m&&plain(m[1])&&plain(m[2]))return 'You’re looking forward to '+own(m[1])+', but you will miss '+own(m[2])+'.';
+ m=/^Part of me feels ([a-z][a-z -]{0,40}) and part of me (doesn't|does not)$/i.exec(t);
+ if(m&&plain(m[1]))return 'Part of you feels '+own(m[1])+', and part of you doesn’t.';
+ if(/^I (?:haven't|have not) (?:made a decision|decided(?: yet)?)$/i.test(t))return 'You'+(/^I haven't/i.test(t)?' haven’t':' have not')+t.replace(/^I (?:haven't|have not)/i,'')+'.';
+ if(/^I (?:don't|do not) need to decide(?: how I feel)?(?: today| yet| now)?$/i.test(t))return 'You don’t need to decide'+t.replace(/^I (?:don't|do not) need to decide/i,'').replace(/\bI feel\b/gi,'you feel')+'.';
+ if(/^I have a lot on my mind$/i.test(t))return 'There’s a lot on your mind.';
+ if(/^It was (?:good|nice|great) to see (?:someone|them|my [a-z]+)$/i.test(t))return 'It was '+own(raw.slice(7))+'.';
+ if(!quiet&&/^(?:but )?I (?:didn't|did not) get around to it$/i.test(t)){
+  var p=String(prior||'').trim().replace(/\.$/,'');
+  var q=/^I (hoped|meant|planned|wanted|intended) to (finish|renew|send|write|read|visit|call|return|make|start|complete) ([a-z][a-z -]{0,65})$/i.exec(p);
+  if(q&&plain(q[3]))return 'You '+q[1].toLowerCase()+' to '+q[2].toLowerCase()+' '+own(q[3])+', but you didn’t get around to it.';
+ }
+ return '';
+}
 function srcPeerWhole(text,prior,quiet){
  var raw=String(text||'').trim().replace(/\.$/,'');
  if(!raw||raw.length>180||/["“”‘\n?!:;]/.test(raw)||(/\b(?:because|unless|although|when|if|while|as though)\b/i.test(raw)&&!/^my \w+ asked me if i /i.test(raw)))return '';
  var t=raw.replace(/’/g,"'");
  var noun='(?:(?!and\\b|but\\b|or\\b|i\\b|he\\b|she\\b|they\\b|we\\b|you\\b|said\\b|asked\\b|told\\b|not\\b|never\\b|might\\b|maybe\\b)[a-z][a-z-]*)(?: (?:(?!and\\b|but\\b|or\\b|i\\b|he\\b|she\\b|they\\b|we\\b|you\\b|said\\b|asked\\b|told\\b|not\\b|never\\b|might\\b|maybe\\b)[a-z][a-z-]*)){0,5}';
  var match=function(pattern){return new RegExp(pattern,'i').test(t);};
+ var express=srcPeerExpress(raw,prior,quiet);
+ if(express)return express;
  var quote=function(s){return 'I hear you: “'+s+'”.';};
  var safeClause=function(s){return !/\b(?:said|asked|told|thought|wondered|might|maybe|probably|could|would|should|not|never|he|she|they|we|you|his|her|their)\b/i.test(s)&&!/\b\w+n['’]t\b/i.test(s);};
  var say=function(s){return s.replace(/^I was\b/i,'You were').replace(/^I\b/i,'You').replace(/\bmy\b/gi,'your').replace(/\bme\b/gi,'you').replace(/\bI\b/g,'you')+'.';};
@@ -78259,6 +78292,26 @@ function srcVoiceReconcilePeer(){
    Use small pitch-preserving changes only for spontaneous, current peer
    speech. Keep requests, safety, history and explicit playback at the
    provider's original rate. Never send new information to the provider. */
+/* Fixed provider delivery follows the reply's structure, not an inferred
+   mood. Safety, history, narration and explicit playback retain frame. */
+function srcPeerVoiceStyle(ticket,text,o){
+ o=o||{};
+ if(!ticket||o.force||o.rest||o.quiet||o.historyGrant||ticket.q!==text||!String(text||'').trim())return 'frame';
+ if(/^ask\|/.test(ticket.key||'')&&/\?$/.test(text))return 'peer_question';
+ var mark=String(ticket.sp||'');
+ if(mark==='contrast|'+text.toLowerCase()||
+    (mark==='whole|'+text.toLowerCase()&&/\b(?:but|yet|instead|part of you)\b/i.test(text)))return 'peer_reflect';
+ if(!/[?]/.test(text)&&String(text).trim().split(/\s+/).length<=6)return 'peer_brief';
+ return 'peer';
+}
+/* Old servers reject an unknown style before charging. Retry once on a
+   current reply only; never retry quota, provider, or authentication errors. */
+function srcPeerVoiceRequest(text,style,current,send){
+ return Promise.resolve(send(text,style)).then(function(r){
+  if(style!=='frame'&&r&&!r.ok&&r.status===400&&!r.late&&current())return send(text,'frame');
+  return r;
+ });
+}
 function srcPeerCadence(ticket,text,o){
  o=o||{};
  if(!ticket||o.force||o.rest||o.quiet||o.historyGrant||ticket.q!==text)return 1;
@@ -78330,7 +78383,10 @@ function stSrcSpeak(line,o){
   fin(false);
  };
  var request;
- try{request=authVoice(text,'frame');}
+ try{request=srcPeerVoiceRequest(text,srcPeerVoiceStyle(peerTicket,text,o),function(){
+  return seq===SRC_VOICE.seq&&(!peerTicket||srcPeerVoiceCurrent(peerTicket))&&
+   (!historyGrant||srcHistoryAllowed(historyGrant))&&!(ST_LISTEN&&ST_LIVE&&String(ST_LIVE).trim());
+ },authVoice);}
  catch(e){requestFailed(); return;}
  Promise.resolve(request).then(function(r){
   if(seq!==SRC_VOICE.seq){ fin(false); return; }
@@ -120876,5 +120932,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="009227142"></div>
+<div id="eof" hidden data-len="009231360"></div>
 </body></html>
