@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v3810 13293ded 2026-12-02 00:15"><head><meta charset="utf-8">
+<html lang="en" data-build="v3815 54af333d 2026-12-02 02:34"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -43640,6 +43640,16 @@ function srcIntent(turn){
  /* Asking whether stopping is allowed is not a decision to Move on. */
  if(/^can i stop talking$/.test(s.trim()))return null;
  if(!quoted){
+  /* An explicit correction must not be swallowed by its own negation.
+     Reported or quoted instructions cannot land a verdict or scope. */
+  if(/^(?:no[,.]?\s+)?(?:that|this) (?:doesn't|does not) fit(?: me)?$/i.test(direct))
+   return {intent:'reject',cue:s.trim()};
+  if(/^(?:please )?(?:don't|do not) ask me (?:any )?(?:more )?questions(?: for now| right now)$/i.test(direct))
+   return {intent:'listen_pause',cue:s.trim()};
+  if(/^(?:please )?(?:don't|do not) ask me (?:any )?(?:more )?questions$/i.test(direct))
+   return {intent:'move_on',cue:s.trim()};
+  if(/^(?:i (?:want|would like) to leave (?:that|this)(?: question)? unanswered|(?:please )?leave (?:that|this)(?: question)? unanswered)$/i.test(direct))
+   return {intent:'decline_question',cue:s.trim()};
   if(/^(?:please )?(?:can you )?just listen for now$/i.test(direct)||/^(?:please )?listen without questions for now$/i.test(direct))
    return {intent:'listen_pause',cue:s.trim()};
   if(/^(?:okay[,.]?\s+)?(?:you can ask questions again|please ask questions again|we can go back to questions|can we go back to questions)$/i.test(direct))
@@ -75249,6 +75259,15 @@ function srcChatCur(turn,heard,q,ask){
   var current=SRC_CHAT.filter(function(row){return row.w==='me';}).pop();
   r.key='act|ask'; lines=srcPeerDirectAsk(current&&current.t,quiet)||(quiet?SRC_QUIET_ACT.ask:SRC_ACT_SAY.ask);
  }
+ else if(turn.act==='greet'){
+  var greeting=srcLatestUserTurn();
+  r.key='act|greet'; lines=srcPeerSocialGreeting(greeting&&greeting.t)||(quiet?SRC_QUIET_ACT.greet:SRC_ACT_SAY.greet);
+ }
+ else if(turn.act==='brief'){
+  var brief=srcLatestUserTurn();
+  r.key='act|brief'; lines=srcPeerUncertainBrief(brief&&brief.t)||(quiet?SRC_QUIET_ACT.brief:SRC_ACT_SAY.brief);
+ }
+ else if(turn.act==='clarify'&&quiet){r.key='act|clarify'; lines=['I’m listening without asking you to explain.','I’m following what you share, without questions.'];}
  else if(turn.act&&quiet){r.key='act|'+turn.act; lines=SRC_QUIET_ACT[turn.act]||SRC_QUIET_HEARD;}
  else if(turn.act==='clarify'){r.key='act|clarify'; lines=srcClarifyLines(turn,keys);}
  else if(turn.act){r.key='act|'+turn.act; lines=SRC_ACT_SAY[turn.act];}
@@ -75289,7 +75308,11 @@ function srcChatCur(turn,heard,q,ask){
     repeating an evidence-seat mirror. Keep the existing safety, quiet,
     explicit question, correction and reflection paths above it. */
  else if(turn.move==='listen'&&hl.sp.indexOf('contrast|')===0){r.key='say|'; lines=[hl.lines[0]];}
- else if(turn.move==='listen'&&!turn.history&&srcPeerLeaveEarlierSeat(heard,keys)){r.key='say|'; lines=[];}
+ else if(turn.move==='listen'&&!turn.history&&srcPeerLeaveEarlierSeat(heard,keys)){
+  r.key='say|'; lines=[];
+  var priorLedger=srcLedgerNow(), priorClaim=priorLedger.claims[priorLedger.thread||top.seat];
+  hl=srcPeerDropEarlierWords(hl,((priorClaim&&priorClaim.words)||[]).concat(top.words||[]));
+ }
  else if(top){var L=srcLedgerNow(), c=(L.thread&&L.claims[L.thread])||top, w=srcQuote(c.words), ctx={text:srcConvText(), ledger:L};
   /* SAID AS FACT ONCE THE PERSON SAID IT FITS, SAID AS A GUESS BEFORE, 17
      November. It used to drop the place outright until a yes, which is why
@@ -75316,6 +75339,10 @@ function srcChatCur(turn,heard,q,ask){
     after its wording pool is exhausted. Reuse appropriate language
     rather than selecting an unused but unrelated acknowledgement. */
  var replies=lines||[];
+ if(quiet&&!turn.act&&!replies.some(Boolean)){
+  var currentLine=srcPeerQuietCurrent();
+  if(currentLine&&said.indexOf(currentLine)<0)replies=[currentLine];
+ }
  r.q=srcPick(turn.act&&replies.some(Boolean)?replies:replies.concat(hl.lines),said);
  var usedPrior=(heard&&heard.seats||[]).some(function(seat){return seat.earlier>0;});
  if(r.q&&(turn.history||usedPrior)&&srcHistoryAllowed(SRC_HISTORY_GRANT)){
@@ -75671,6 +75698,21 @@ function srcPeerClausePair(text){
  if(!/,?\s+(?:but|yet)\s+I\s/i.test(t)&&!/^I (?:also )?(?:need|needed)\s/i.test(b))return '';
  return 'I hear both “'+a+'” and “'+b+'”.';
 }
+/* A short social check is not a plain hello. Acknowledge the person's
+   courtesy without pretending to have feelings, opening a new question,
+   or reading a reported conversation as a question to Source. */
+function srcPeerSocialGreeting(text){
+ var t=String(text||'').trim().replace(/[.!?]+$/,'').trim();
+ if(!/^(?:(?:hi|hello|hey|well)[,.!]?\s+)?how are you$/i.test(t))return null;
+ var a=srcAct(text);
+ if(!a||a.act!=='greet')return null;
+ return ['Thanks for asking. I’m here to listen.','I’m here with you. Thanks for asking.'];
+}
+function srcPeerUncertainBrief(text){
+ var t=String(text||'').trim().replace(/[.!]+$/,'').replace(/’/g,"'");
+ return /^(?:i (?:don't|do not) know(?: yet)?|i(?:'m| am) not sure(?: yet)?)$/i.test(t)
+  ?['It’s okay not to know.','You don’t have to settle that now.']:null;
+}
 /* Answer the direct question using its recognized cue, without new evidence or history. */
 function srcPeerDirectAsk(text,quiet){
  var act=srcAct(text); if(!act||act.act!=='ask')return null;
@@ -75729,6 +75771,54 @@ function srcPeerEvent(text){
  if(m)return 'You '+m[1].replace(/\bmy\b/g,'your').replace(/\b(monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/g,function(d){return d[0].toUpperCase()+d.slice(1);})+'.';
  return '';
 }
+/* Whole-clause listening. Preserve explicit events, modality, and reported
+   speech. No inferred feeling, cause, advice or history. Existing exact
+   contrast and event recognizers take precedence. */
+function srcPeerWhole(text,prior,quiet){
+ var raw=String(text||'').trim().replace(/\.$/,'');
+ if(!raw||raw.length>180||/["“”‘\n?!:;]/.test(raw)||(/\b(?:because|unless|although|when|if|while|as though)\b/i.test(raw)&&!/^my \w+ asked me if i /i.test(raw)))return '';
+ var t=raw.replace(/’/g,"'");
+ var noun='(?:(?!and\\b|but\\b|or\\b|i\\b|he\\b|she\\b|they\\b|we\\b|you\\b|said\\b|asked\\b|told\\b|not\\b|never\\b|might\\b|maybe\\b)[a-z][a-z-]*)(?: (?:(?!and\\b|but\\b|or\\b|i\\b|he\\b|she\\b|they\\b|we\\b|you\\b|said\\b|asked\\b|told\\b|not\\b|never\\b|might\\b|maybe\\b)[a-z][a-z-]*)){0,5}';
+ var match=function(pattern){return new RegExp(pattern,'i').test(t);};
+ var quote=function(s){return 'I hear you: “'+s+'”.';};
+ var safeClause=function(s){return !/\b(?:said|asked|told|thought|wondered|might|maybe|probably|could|would|should|not|never|he|she|they|we|you|his|her|their)\b/i.test(s)&&!/\b\w+n['’]t\b/i.test(s);};
+ var say=function(s){return s.replace(/^I was\b/i,'You were').replace(/^I\b/i,'You').replace(/\bmy\b/gi,'your').replace(/\bme\b/gi,'you').replace(/\bI\b/g,'you')+'.';};
+ if(match('^my '+noun+' (?:said|told me) (?:he|she|they) (?:felt|was|were|had|wanted|needed) '+noun+'$')||match('^my '+noun+' asked me if i (?:was|felt|had|wanted|needed) '+noun+'$'))return quote(raw);
+ if(match('^my '+noun+' (?:stopped by|came over|dropped by|visited|called|texted|arrived|left)(?: (?:for (?:a few minutes|a while|an hour)|today|yesterday|last night|this morning|this evening))?$')&&safeClause(t))return 'Your '+raw.slice(3)+'.';
+ if(/^(?:I(?:'m| am) looking forward to |I (?:look forward to|want|hope|feel|like) |Part of me (?:feels|wants|is) )/i.test(t)&&/(?:,? but I (?:will|also|still|feel|want|hope|miss|don't|do not) | and part of me (?:doesn't|does not|feels|wants|is)(?: |$))/i.test(t)&&!/\b(?:said|asked|told|he|she|they|we|you)\b/i.test(t))return quote(raw);
+ var uncertain=srcPeerUncertainBrief(raw);
+ if(uncertain)return uncertain[0];
+ if(/^(?:I (?:haven't|have not) (?:made a decision|decided(?: yet)?)|I (?:don't|do not) (?:need to decide(?: how I feel)?(?: today| yet| now)?|know(?: yet)?)|I(?:'m| am) not sure(?: yet)?)$/i.test(t))return quote(raw);
+ if(match('^I (?:might|may|can) (?:call|visit|finish|do|start|return|send|write|try|take|go to|make|renew|read|check) '+noun+'$'))return say(raw);
+ if(match('^I (?:was|felt) not '+noun+'$'))return say(raw);
+ var action='(?:got home(?: late| early)?|came home(?: late| early)?|made '+noun+'|cooked '+noun+'|baked '+noun+'|finished '+noun+'|returned '+noun+'|walked '+noun+'|went to '+noun+'|picked up '+noun+'|read '+noun+'|sent '+noun+'|wrote '+noun+'|took '+noun+'|missed '+noun+'|opened '+noun+'|closed '+noun+')';
+ if(match('^I '+action+'(?: and (?:I )?'+action+')?$')&&safeClause(t))return say(raw);
+ var intention='I (?:hoped|meant|planned|wanted|intended) to (?:finish|renew|send|write|read|visit|call|return|make|start|complete) '+noun;
+ if(match('^(?:'+intention+'|I ended up (?:returning|making|finishing|writing|sending|taking|going to|reading) '+noun+')$')&&safeClause(t))return say(raw);
+ if(match('^'+intention+',? but I (?:ran out of time|forgot|got distracted|missed it)$')&&safeClause(t))return say(raw);
+ if(match('^(?:the|my) '+noun+' was late and I missed '+noun+'$')&&safeClause(t))return quote(raw);
+ if(/^(?:It was (?:good|nice|great) to see (?:someone|them|my [a-z]+)|I was talking about (?:the|my) [a-z][a-z-]*(?: [a-z][a-z-]*){0,4}|It(?:'s| is) more about .+ than .+)$/i.test(t)&&!/\b(?:said|asked|told|you|we|he|she|they)\b/i.test(t))return quote(raw);
+ if(!quiet&&/^(?:but )?I (?:didn't|did not) get around to it$/i.test(t)&&new RegExp('^'+intention+'\\.?$','i').test(String(prior||'')))return 'You mentioned “'+prior.replace(/\.$/,'')+'”, and now “'+raw+'”.';
+ return '';
+}
+/* A quiet response can reflect only the latest neutral, committed turn.
+   Never use previous turns, evidence seats or a new question here. */
+function srcPeerQuietCurrent(){
+ var row=srcLatestUserTurn();
+ if(!row||srcSafe(row.t)||srcHear(row.t,null).seats.length)return '';
+ var line=srcPeerEvent(row.t)||srcPeerWhole(row.t,'',true);
+ return line&&srcVetSay(line,{text:row.t,ledger:evLedger(row.t,[],{})},null).ok?line:'';
+}
+/* A neutral turn must not echo the earlier seat's own cue through a
+   whole-clause or fragment fallback. Compare complete normalized words;
+   keep unrelated current-turn reflections and the ordinary listening pool. */
+function srcPeerDropEarlierWords(heardLines,words){
+ if(!heardLines.sp||!heardLines.lines.length)return heardLines;
+ var norm=function(s){return ' '+String(s||'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim()+' ';};
+ var line=norm(heardLines.lines[0]);
+ var collision=(words||[]).some(function(w){var term=norm(w);return term.trim()&&line.indexOf(term)>=0;});
+ return collision?{lines:heardLines.lines.slice(1),sp:''}:heardLines;
+}
 function srcHeardLines(noAsk){
  if(noAsk)return {lines:SRC_QUIET_HEARD.slice(), sp:''};
  var t=null, done=[], pend=null, previous=null, latest=null;
@@ -75748,6 +75838,12 @@ function srcHeardLines(noAsk){
   var eventKey='event|'+event.toLowerCase();
   if(done.some(function(r){return r.sp===eventKey;}))return {lines:SRC_HEARD.slice(),sp:''};
   if(srcVetSay(event,{text:t,ledger:evLedger(t,[],{})},null).ok)return {lines:[event].concat(SRC_HEARD),sp:eventKey};
+ }
+ var full=t&&!srcSafe(t)&&!srcHear(t,null).seats.length?srcPeerWhole(t,prior,false):'';
+ if(full){
+  var fullKey='whole|'+full.toLowerCase();
+  if(done.some(function(r){return r.sp===fullKey;}))return {lines:SRC_HEARD.slice(),sp:''};
+  if(srcVetSay(full,{text:prior?prior+'\n'+t:t,ledger:evLedger(t,[],{})},null).ok)return {lines:[full].concat(SRC_HEARD),sp:fullKey};
  }
  var sp=t?srcSpot(t):null, key=sp?sp.words.toLowerCase():'', out=[];
  if(sp&&!done.some(function(r){return r.sp===key;})){
@@ -120768,5 +120864,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="009218387"></div>
+<div id="eof" hidden data-len="009226328"></div>
 </body></html>

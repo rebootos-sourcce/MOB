@@ -29335,6 +29335,16 @@ function srcIntent(turn){
  /* Asking whether stopping is allowed is not a decision to Move on. */
  if(/^can i stop talking$/.test(s.trim()))return null;
  if(!quoted){
+  /* An explicit correction must not be swallowed by its own negation.
+     Reported or quoted instructions cannot land a verdict or scope. */
+  if(/^(?:no[,.]?\s+)?(?:that|this) (?:doesn't|does not) fit(?: me)?$/i.test(direct))
+   return {intent:'reject',cue:s.trim()};
+  if(/^(?:please )?(?:don't|do not) ask me (?:any )?(?:more )?questions(?: for now| right now)$/i.test(direct))
+   return {intent:'listen_pause',cue:s.trim()};
+  if(/^(?:please )?(?:don't|do not) ask me (?:any )?(?:more )?questions$/i.test(direct))
+   return {intent:'move_on',cue:s.trim()};
+  if(/^(?:i (?:want|would like) to leave (?:that|this)(?: question)? unanswered|(?:please )?leave (?:that|this)(?: question)? unanswered)$/i.test(direct))
+   return {intent:'decline_question',cue:s.trim()};
   if(/^(?:please )?(?:can you )?just listen for now$/i.test(direct)||/^(?:please )?listen without questions for now$/i.test(direct))
    return {intent:'listen_pause',cue:s.trim()};
   if(/^(?:okay[,.]?\s+)?(?:you can ask questions again|please ask questions again|we can go back to questions|can we go back to questions)$/i.test(direct))
