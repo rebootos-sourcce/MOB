@@ -6486,6 +6486,26 @@ function srcVoiceReconcilePeer(){
    Use small pitch-preserving changes only for spontaneous, current peer
    speech. Keep requests, safety, history and explicit playback at the
    provider's original rate. Never send new information to the provider. */
+/* Fixed provider delivery follows the reply's structure, not an inferred
+   mood. Safety, history, narration and explicit playback retain frame. */
+function srcPeerVoiceStyle(ticket,text,o){
+ o=o||{};
+ if(!ticket||o.force||o.rest||o.quiet||o.historyGrant||ticket.q!==text||!String(text||'').trim())return 'frame';
+ if(/^ask\|/.test(ticket.key||'')&&/\?$/.test(text))return 'peer_question';
+ var mark=String(ticket.sp||'');
+ if(mark==='contrast|'+text.toLowerCase()||
+    (mark==='whole|'+text.toLowerCase()&&/\b(?:but|yet|instead|part of you)\b/i.test(text)))return 'peer_reflect';
+ if(!/[?]/.test(text)&&String(text).trim().split(/\s+/).length<=6)return 'peer_brief';
+ return 'peer';
+}
+/* Old servers reject an unknown style before charging. Retry once on a
+   current reply only; never retry quota, provider, or authentication errors. */
+function srcPeerVoiceRequest(text,style,current,send){
+ return Promise.resolve(send(text,style)).then(function(r){
+  if(style!=='frame'&&r&&!r.ok&&r.status===400&&!r.late&&current())return send(text,'frame');
+  return r;
+ });
+}
 function srcPeerCadence(ticket,text,o){
  o=o||{};
  if(!ticket||o.force||o.rest||o.quiet||o.historyGrant||ticket.q!==text)return 1;
@@ -6557,7 +6577,10 @@ function stSrcSpeak(line,o){
   fin(false);
  };
  var request;
- try{request=authVoice(text,'frame');}
+ try{request=srcPeerVoiceRequest(text,srcPeerVoiceStyle(peerTicket,text,o),function(){
+  return seq===SRC_VOICE.seq&&(!peerTicket||srcPeerVoiceCurrent(peerTicket))&&
+   (!historyGrant||srcHistoryAllowed(historyGrant))&&!(ST_LISTEN&&ST_LIVE&&String(ST_LIVE).trim());
+ },authVoice);}
  catch(e){requestFailed(); return;}
  Promise.resolve(request).then(function(r){
   if(seq!==SRC_VOICE.seq){ fin(false); return; }

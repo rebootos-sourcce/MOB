@@ -1060,6 +1060,37 @@ require('./net.js').guardBrowser(browser);
     await p.cx.close();
   }
 
+  console.log('\n=== conversational synthesis delivery and compatible fallback ===');
+  {
+    const p=await open(browser,1600,1000);
+    const result=await p.evaluate(async()=>{
+      const q='You wanted to call, but you ran out of time.', b='Okay.', question='Why does that keep coming back?';
+      const cases=[
+       [{key:'say|',q,sp:'contrast|'+q.toLowerCase()},q,{},'peer_reflect'],
+       [{key:'say|',q,sp:'whole|'+q.toLowerCase()},q,{},'peer_reflect'],
+       [{key:'act|brief',q:b},b,{},'peer_brief'],
+       [{key:'ask|heart|why',q:question},question,{},'peer_question'],
+       [{key:'act|ask',q:'You can change your mind.'},'You can change your mind.',{},'peer_brief'],
+       [{key:'say|',q:'You came home early and cooked lunch.'},'You came home early and cooked lunch.',{},'peer'],
+       [null,q,{},'frame'],[{key:'say|',q},q,{force:true},'frame'],
+       [{key:'say|',q},q,{rest:true},'frame'],[{key:'say|',q},q,{quiet:true},'frame'],
+       [{key:'say|',q},q,{historyGrant:{}},'frame'],[{key:'say|',q},b,{},'frame']
+      ];
+      const styles=cases.every(([ticket,text,o,want])=>srcPeerVoiceStyle(ticket,text,o)===want);
+      const replay=async(status,live,style='peer',late=false)=>{
+       const calls=[]; const result=await srcPeerVoiceRequest(q,style,()=>live,(text,kind)=>{
+        calls.push([text,kind]);return Promise.resolve(kind==='frame'?{ok:true}:{ok:false,status,late});
+       });return {calls,result};
+      };
+      const old=await replay(400,true), stale=await replay(400,false), quota=await replay(429,true),
+       failed=await replay(502,true), late=await replay(400,true,'peer',true), frame=await replay(400,true,'frame');
+      return {styles,old:old.result.ok&&old.calls.length===2&&old.calls.every(x=>x[0]===q)&&old.calls[1][1]==='frame',
+       stale:stale.calls.length===1,quota:quota.calls.length===1,failed:failed.calls.length===1,late:late.calls.length===1,frame:frame.calls.length===1};
+    });
+    ok(Object.values(result).every(Boolean),'speech delivery profiles and one guarded compatibility retry: '+JSON.stringify(result));
+    await p.cx.close();
+  }
+
   console.log('\n=== Source AI\'s own voice is never heard as his next turn ===');
   {
     const q = await open(browser, 1600, 1000);
