@@ -142,14 +142,6 @@ function impPill(n,maxW,IX,ghost,inferred){
   +(installed?' inst':'')+'" data-imp="'+n.i+'" '
   +'style="--c:'+c+';font-size:'+fs+'px;padding:'+pad+'px '+(+pad+7)+'px" '
   +'title="'+esc(ttl)+'">'+esc(lbl)+'<b>'+val+'</b></button>';}
-/* Keep a scrollable list and its footer as siblings. A sticky footer
-   inside the scrollport can cover otherwise visible, clickable pills.
-   Keep the scroll position across a selection repaint. */
-function impPanePaint(host,list,footer){
- var old=host.querySelector(':scope > .imps-scroll'), scroll=old?old.scrollTop:host.scrollTop;
- host.innerHTML='<div class="imps-scroll">'+list+'</div>'+footer;
- host.querySelector(':scope > .imps-scroll').scrollTop=scroll;
-}
 function impRender(){
  var host=document.getElementById('imp'); if(!host)return;
  /* ONLY ON THE IMPRINTS PAGE, 27 November. #imp is a static host there and
@@ -195,10 +187,12 @@ function impRender(){
     two counts are their own figures rather than a clause. */
  /* AND THE PANEL SAID NOTHING ABOUT WHICH OF THEM ARE CHILDREN, which is the
     one distinction the owner has called special. It is its own figure, its
-    label is one word for the same reason the other three are, and it is
-    absent rather than zero when nothing is found: off a blank profile nothing
-    lights because nothing has been found, and a figure reading nought is a
-    claim about a person who has not written anything yet. */
+    label is the name this concept already carries everywhere else it shows
+    (fieldbar.js's own fetters key, stdash.js, knowledge.js), not a shortened
+    one coined for this row alone, and it is absent rather than zero when
+    nothing is found: off a blank profile nothing lights because nothing has
+    been found, and a figure reading nought is a claim about a person who
+    has not written anything yet. */
  var kids=(IX.kid&&IX.kid.found)||[];
  var h='<div class="ip-hd"><span class="pm-eye">Held</span>'
   +'<span class="ip-n">'+(held.length||'\u2013')+'</span>'
@@ -232,9 +226,13 @@ function impRender(){
      +' and nothing reaches the line yet. An address shows here once it does.</div>'
    : '<div class="ip-none">You have not written anything yet. '
      +'Whatever you write gets pulled apart and collected here.</div>';
-  /* the foot bar stands on an empty bank too, so the pane's foot stays
-     level with Run across the page whatever the bank holds */
-  impPanePaint(host,h,'<div class="ip-bar"><span class="ip-sel"></span><button class="btn" id="impinfo" disabled>Detail</button></div>');
+  host.innerHTML=h;
+  /* THE FOOT BAR IS #impbar NOW, 2 December, not part of what scrolls here;
+     see head.html's own note on #impbar for why. It still stands on an
+     empty bank, so the pane's foot stays level with Run across the page
+     whatever the bank holds. */
+  var ib=document.getElementById('impbar');
+  if(ib)ib.innerHTML='<div class="ip-bar"><span class="ip-sel"></span><button class="btn" id="impinfo" disabled>Detail</button></div>';
   impWire(); return;}
  function cloud(list,gl,gi){var s='<div class="ip-cloud">';
   list.forEach(function(n){s+=impPill(n,maxW,IX,gl?gl[n.i]:0,gi&&gi[n.i]);});return s+'</div>';}
@@ -326,14 +324,24 @@ function impRender(){
  /* HS sweep: "click a pill to select" told a person how to use the panel.
     The pills are buttons and the two controls beside this are disabled until
     one is pressed, so the empty half of this slot says nothing. */
- var footer='<div class="ip-bar"><span class="ip-sel">'
+ host.innerHTML=h;
+ /* THE BAR IS #impbar NOW, 2 December, a real fix and not a padding guess
+    (head.html has the full account): a footer that both scrolls with its
+    list and stays pinned to that list's own floor overlaps whatever real
+    content the list's own last pixel reaches, for any list only a little
+    taller than its pane, no scroll amount fixes it, reproduced at 1280 by
+    600 against tests/collide.js. #impbar is a plain sibling of #imp and
+    #impvault, outside what scrolls, so the bar's screen position is fixed
+    and never shares a pixel with a pill. RELEASE LEFT THIS BAR, 27
+    November: on the Imprints page the release stands beside the bank with
+    its own Run, which runs exactly what is picked here (stRelModel), so a
+    second Release button one pane over was the same job twice. impWire
+    still binds #imprun if it is ever drawn. */
+ var ib=document.getElementById('impbar');
+ if(ib)ib.innerHTML='<div class="ip-bar"><span class="ip-sel">'
   +(picked.length?picked.length+' selected':'')+'</span>'
   +'<button class="btn" id="impinfo"'+(picked.length===1?'':' disabled')+'>Detail</button></div>';
- /* RELEASE LEFT THIS BAR, 27 November. On the Imprints page the release
-    stands beside the bank with its own Run, which runs exactly what is
-    picked here (stRelModel), so a second Release button one pane over was
-    the same job twice. impWire still binds #imprun if it is ever drawn. */
- impPanePaint(host,h,footer); impWire();
+ impWire();
  /* the Saboteur grouping is the chain's first rung, so its button is the plan's */
  lockApply(host.querySelector('[data-ig="sab"]'),'sab');}
 function impWire(){

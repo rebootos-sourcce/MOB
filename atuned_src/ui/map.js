@@ -3586,6 +3586,16 @@ function bmPartIcon(pt,vn,on){
 function bmPartRegs(pt,vn){var nm=vn==='back'?pt.b:pt.f; if(!nm||!BMG)return [];
  var gp=vn+':'+nm;return BMG.reg.filter(function(q){return q.grp===gp;});}
 function bmPartName(pt,vn){return vn==='back'?(pt.b?bmNm(pt.b):null):pt.f;}
+/* THE WORD UNDER THE ICON, ONE WORD, NEVER TWO LINES. 1 December, his words:
+   "I don't want the text dropping 2 lines. I don't want them going wide,
+   just 1 word." bmPartName is already one word for every part but four,
+   where the region's own name (kept as is for the route and pain tables,
+   and for the fuller tooltip bmPartName still feeds) carries a second word
+   that says nothing a person standing in the Upper, Mid or Low row does not
+   already know from its row: the first word is dropped here, display only,
+   the same shortening bmNm already does for "Back of X". */
+function bmPtLabel(pt,vn){var nm=bmPartName(pt,vn); if(!nm)return '';
+ return nm==='Upper arm'?'Arm':nm.replace(/^(Upper|Mid|Low) back$/,'$1');}
 function bmPartOf(k){if(!k)return null;var s=String(k).split(':'), bk=s[0]==='back';
  return BMPART.filter(function(p){return (bk?p.b:p.f)===s[1];})[0]||null;}
 function bmSetFace(f){if(BM.face===f)return;BM.face=f;
@@ -3694,7 +3704,7 @@ function bmRegBar(){
      +', holds '+fmtPct('charge',top.sq)+' of the most it could.':' Nothing is held here.'));
   return '<button type="button" class="bm-pt'+(on?' on':'')+'" aria-pressed="'+on+'" data-bmpart="'+pt.k+'" data-bmpv="'+vn+'" '
    +'aria-label="'+esc(t+say)+'" data-tip-t="'+esc(t)+'"'+(FB_COARSE?'':' data-tip="'+esc(tip)+'"')+'>'
-   +bmPartIcon(pt,vn,on)+pill+'</button>';};
+   +bmPartIcon(pt,vn,on)+pill+'<span class="bm-ptnm" aria-hidden="true">'+esc(bmPtLabel(pt,vn))+'</span></button>';};
  /* the rows, two parts to a row, the same slots on both sides */
  /* the rule takes the middle track down every row first, so the grid's own
     placement steps every cell round it and no row can start in it */

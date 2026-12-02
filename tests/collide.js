@@ -367,9 +367,9 @@ for(const w of [[1366,657],[1280,600],[1600,700],[1600,1000],[390,844]])for(cons
   +(r.bad.length?': '+r.bad.join('; '):''));
  if(md==='imprints'){
   const separate=await p.evaluate(()=>{
-   const host=document.getElementById('imp'), list=host&&host.querySelector(':scope > .imps-scroll'),
-    foot=host&&host.querySelector(':scope > .ip-bar');
-   if(!list||!foot)return {ok:false,reason:'missing distinct list/footer'};
+   const list=document.getElementById('imp'), footHost=document.getElementById('impbar'),
+    foot=footHost&&footHost.querySelector(':scope > .ip-bar');
+   if(!list||!foot||list.parentElement!==footHost.parentElement)return {ok:false,reason:'missing sibling list/footer'};
    const a=list.getBoundingClientRect(),b=foot.getBoundingClientRect();
    const saved=list.scrollTop, max=list.scrollHeight-list.clientHeight, bad=[];
    let tested=0;

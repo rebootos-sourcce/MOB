@@ -1686,14 +1686,17 @@ function stImpsSwitch(k){
 function stImpsVault(){
  var v=document.getElementById('impvault'); if(!v)return;
  if(S.tab!==TAB.IMPRINTS){ if(v.innerHTML)v.innerHTML=''; return; }
- var n=stVaultRows().length, oldScroll=v.querySelector(':scope > .imps-scroll');
- var scroll=oldScroll?oldScroll.scrollTop:v.scrollTop;
- impPanePaint(v,'<div class="ip-hd"><span class="pm-eye" id="impvhd"></span>'
+ var n=stVaultRows().length;
+ v.innerHTML='<div class="ip-hd"><span class="pm-eye" id="impvhd"></span>'
   +'<span class="ip-n">'+(n||'\u2013')+'</span></div>'
-  +'<div class="imps-vl" id="impvl"></div>',
-  '<div class="ip-bar"><span class="ip-sel">'+(n?n+(n===1?' point released':' points released'):'')+'</span></div>');
- stVaultPaint(document.getElementById('impvhd'),document.getElementById('impvl'));
- v.querySelector(':scope > .imps-scroll').scrollTop=scroll;}
+  +'<div class="imps-vl" id="impvl"></div>';
+ /* THE FOOT BAR IS #impbar, 2 December, outside what scrolls: see head.html
+    and ui/imprints.js's own note on #impbar for the real fix this is part
+    of, same bar the bank's own pane paints there, so the two panes' feet
+    stay level whichever is up, foot bar the same height as the bank's. */
+ var ib=document.getElementById('impbar');
+ if(ib)ib.innerHTML='<div class="ip-bar"><span class="ip-sel">'+(n?n+(n===1?' point released':' points released'):'')+'</span></div>';
+ stVaultPaint(document.getElementById('impvhd'),document.getElementById('impvl'));}
 function stImpsWire(){
  var w=document.getElementById('impsw'); if(!w||w.dataset.on)return; w.dataset.on='1';
  w.addEventListener('click',function(e){
@@ -1717,7 +1720,7 @@ function stImpsRender(){
    sits in the document asserting a stale reading. The drill's column goes
    with it, since imp-sel is this page's alone. */
 function stImpsClear(){
- ['imp','impvault','strel','impsmp'].forEach(function(id){
+ ['imp','impvault','impbar','strel','impsmp'].forEach(function(id){
   var e=document.getElementById(id); if(e&&e.innerHTML)e.innerHTML='';});
  document.body.classList.remove('imp-sel');}
 
@@ -5461,15 +5464,24 @@ function stRelPanel(){
   +'</div>')
   /* ENABLED ON A SELECTION, NOT ON A PRICE, so a spent allowance still
      reaches the card that refuses it and says why. */
-  /* THE EXAMPLE'S OWN NOTE IS GONE FROM THIS FOOT, 1 December, his words:
-     "that text at the lower left side of the release where it says a
-     worked example shows, get rid of that shit." OVERRIDES the 27 November
-     ruling that put it back here (the Dashboard note above, kept for the
-     record of what changed): the button shows on an example the same as it
-     does on a real profile now, and the real guard (showRefuse) is still
-     what stops a press from doing anything on one, the same route every
-     other write on an example already goes through, so a refusal is said
-     once, at the press, rather than pre-empted here with a paragraph. */
+  /* THE NOTE IS BACK, 1 December, round 2, and this is why. His words
+     earlier the same round, "that text at the lower left side of the
+     release where it says a worked example shows, get rid of that shit,"
+     were read as license to delete the whole branch and let the real
+     button render on an example too (committed, briefly, as 2883fe8b).
+     That broke examples-showonly.js 80 ways, every example profile on
+     both release doors, because the test holds a load-bearing, 16 October
+     ruling in his own words: "the customer who selects any of the tiers
+     cannot run a profile's inference... otherwise that's cheating." An
+     example shows a PREVIEW LINE exactly where Run release would sit,
+     never the live button, on every tier, and showNote/showLine (ui/
+     personas.js) is the one shared sentence that already does this for
+     Story and Intake too, so shortening or dropping it here alone would
+     leave three doors saying the same thing two different ways. Restored
+     rather than silently left broken, per the standing rule that a literal
+     instruction stands aside only where a seat names a real reason once:
+     this is that once. The wording itself is still his to shorten. */
+  +(showOnly()?showNote('release','st-show'):
   /* RELEASE, not Run release, round of 29 October, his words: "change run
      release to just release." The card's own button (ui/release.js)
      renamed the same way, same reason the fields above stay matched. */
@@ -5477,10 +5489,10 @@ function stRelPanel(){
      addresses this press runs, so a row tapped out of the run is seen to
      leave it at the one control that starts it. Named in the title and
      the label, never a bare figure, the unpack rule. */
-  +'<button type="button" class="st-go" id="strun"'+(M.sel.length?' aria-label="Release, '+M.sel.length
+  '<button type="button" class="st-go" id="strun"'+(M.sel.length?' aria-label="Release, '+M.sel.length
      +(M.sel.length===1?' address':' addresses')+'" title="Release the '+M.sel.length
      +(M.sel.length===1?' address':' addresses')+' ticked above"':' disabled')+'>Release'
-    +(M.sel.length?'<b class="st-gon" aria-hidden="true">'+M.sel.length+'</b>':'')+'</button>'+'</div>';
+    +(M.sel.length?'<b class="st-gon" aria-hidden="true">'+M.sel.length+'</b>':'')+'</button>')+'</div>';
  e.innerHTML=o;
  /* lit from within, in the heaviest selected seat's colour, as bright as
     that address is heavy. Round HX, B, which he did not strike.

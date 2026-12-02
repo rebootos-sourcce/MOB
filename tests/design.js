@@ -1593,7 +1593,8 @@ console.log('\n=== a figure is legible against the ground it is printed on ===')
  console.log('  chip hot   '+seen.chip.hot.r.toFixed(2)+'  worst of '
   +seen.chip.hot.n+' on '+seen.chip.hot.seat);
  const expectedDial=['action:l','action:r','bal:l','bal:r','coh:l','coh:r','lean:l','lean:r'];
- ok(JSON.stringify(seen.dial.map(d=>d.lean).sort())===JSON.stringify(expectedDial),
+ const pairTotal=(await fg.evaluate(()=>document.querySelectorAll('#fdock .rb2').length))*2;
+ ok(seen.dial.length===pairTotal&&JSON.stringify(seen.dial.map(d=>d.lean).sort())===JSON.stringify(expectedDial),
   'the four Field pairs each have a figure measured in both pole colours: '+JSON.stringify(seen.dial.map(d=>d.lean)));
  seen.dial.forEach(d=>{
   ok(d.r>=FLOOR,'the '+d.lean+' figure holds '+FLOOR+' to 1 on the panel when that side is the one leaned to, '
