@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v3839 4470cedb 2026-12-02 20:31"><head><meta charset="utf-8">
+<html lang="en" data-build="v3842 6fac64e8 2026-12-02 21:26"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -1480,6 +1480,18 @@ body.tab-story.st-full #lpanel.panel.sc::after{display:none}
    1180, where the columns stack, the rail was never bound by this height
    in the first place. */
 body.tab-energy #lpanel.panel.sc::after{display:none}
+/* THE FIELD'S OWN RAIL, SAME FIX, 2 December. His words: "I want that
+   scroll bar removed. So this left menu, this left rail will be fixed.
+   You should not be able to scroll down." Nothing in this rail opens
+   inside itself either (Root Energetics' own grids are the one thing that
+   can grow it, and they fold shut by default); the same 88vh tail a
+   pressed header would need to reach has nothing to reach for here.
+   Measured directly, after moving Vitality/Awareness/Will/Radiance to the
+   top of #fdock and the six Laws of Action gates in for the one pair bar
+   they replaced: 829px of real content (#lfold through #fdock's own
+   foot) in 867px of room at 1600x1000, so the room was already enough
+   and nothing here was cut to make it close. */
+body.tab-field #lpanel.panel.sc::after{display:none}
 .panel.sc::-webkit-scrollbar{width:6px}
 .panel.sc::-webkit-scrollbar-thumb{background:var(--edge-2);border-radius:3px}
 
@@ -2335,6 +2347,12 @@ body:not(.tab-field) .fdock{display:none}
    border eating into its content box. 1px either side lands exactly on
    the track's own line, read off a real render and not estimated. */
 .fdock .rb-orbs{grid-template-columns:repeat(2,minmax(0,1fr));padding:0 1px}
+/* THREE BY TWO, 2 December, his words on the six gates that replace the
+   action bar: "3 icons on top, 3 icons on bottom." #actbar is the same
+   .rb-orbs tile this rule already sizes for Vitality's four; the id beats
+   the class above so this one grid alone goes three columns instead of
+   two, the shape six items in two real rows (higher, lower) asks for. */
+#actbar.rb-orbs{grid-template-columns:repeat(3,minmax(0,1fr))}
 .fdock .rb-orbs .rb-orb{width:auto;min-width:0;height:104px;box-sizing:border-box;padding:16px 0 12px;
  justify-content:flex-start;gap:6px;color:var(--ink);
  border:1px solid var(--edge-2);border-radius:var(--r-s);background:var(--panel-2);
@@ -3431,6 +3449,23 @@ body.snow .rootb[aria-pressed=true],body.glasswhite .rootb[aria-pressed=true]{co
 .lsec[data-fixed] .lsec-hd{cursor:default}
 .lsec[data-rail="right"][data-sec="you"] .lsec-ic{width:20px;height:20px;color:var(--accent)}
 .lsec[data-rail="right"][data-sec="you"] .lsec-bd{padding:16px 0 0}
+/* SELECTION'S OWN MENU AND CARD ARE GONE, 2 December, his words: "those
+   content styles should be merged, and that selection menu needs to go
+   away." The header (the clickable "Selection" row, its icon and its
+   chevron) is removed outright in shell/body.html rather than hidden, and
+   this section no longer carries its own box: Insight's own background,
+   border and radius above it (the rule this one sits right after) are
+   repeated here with the top edge open and pulled up by Insight's own
+   bottom margin, so the two read as a single continuous display and never
+   as two cards stacked with a seam between them. The outer element and
+   its data-sec="sel" are kept (see the body.html comment at this section
+   for the long list of rules elsewhere that key on it), only its own
+   visual identity is gone. */
+.lsec[data-rail="right"][data-sec="sel"]{background:var(--sunk);
+ border:1px solid var(--edge-2);border-top:0;border-top-left-radius:0;border-top-right-radius:0;
+ border-bottom-left-radius:var(--r-s);border-bottom-right-radius:var(--r-s);
+ margin:-14px 0 14px;padding:0 14px 14px}
+.lsec[data-rail="right"][data-sec="sel"] .lsec-bd{padding-top:14px}
 /* the one slot the Insight audio button attaches to, drawn only when something
    is in it, so the rail never shows a button that cannot run */
 .ins-audio{position:absolute;top:4px;right:84px;width:var(--tap);height:var(--tap);
@@ -6316,8 +6351,14 @@ body.tab-story.st-full #stsrc:empty{display:none}
    header over a 40px band holding the control, centred, so the three
    captions sit on one line and the three controls on another. The boxes
    lose the number spinners, which drew a second, smaller control inside a
-   52px box, and take the panel's own hairline instead of a filled box. */
-.rel-fields.st-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 14px}
+   52px box, and take the panel's own hairline instead of a filled box.
+   FOUR, NOW, WHEN VOICE IS ONE OF THEM, 2 December: Voice joined Binaural
+   in this same row (see ui/storyui.js, stRelPanel, VOICE JOINS IT HERE),
+   so the column count is no longer always three. --fldn, set inline by
+   stRelPanel from the same bedCan/relVoiceCan gates that decide which
+   cells actually print, reads 2, 3 or 4; the default of 3 only covers a
+   caller that forgot to set it. */
+.rel-fields.st-fields{display:grid;grid-template-columns:repeat(var(--fldn,3),minmax(0,1fr));gap:10px;margin:0 0 14px}
 .st-fld{display:flex;flex-direction:column;align-items:center;gap:8px;margin:0;min-width:0}
 .rel-fields.st-fields .st-fldh{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;
  letter-spacing:.04em;color:var(--dim);line-height:1;white-space:nowrap}
@@ -6600,18 +6641,28 @@ body.tab-story #lcol{display:none}
 body{--rtrack:336px}
 body.rshut{--rtrack:58px}
 @media (min-width:1181px){
- body.tab-story:not(.st-bank) .mid{grid-template-columns:minmax(0,1fr) var(--rtrack)}
- body.tab-story.st-bank .mid{grid-template-columns:minmax(0,1fr) var(--rtrack)}}
-/* OVERRIDDEN same day, 1 December: his words afterward, "the mini dashboard
+ body.tab-story.st-full .mid{grid-template-columns:minmax(0,1fr) var(--rtrack)}}
+/* OVERRIDDEN, 2 December: "remove the right rail from the mini dashboard."
+   This is new information, not a relitigation of the 1 December ruling
+   right above (kept, unedited, for the record) that put the column back on
+   Simple. The column (Insight summary, Selection) is Full's only now; the
+   stage takes the whole row on Simple, which is what "the mini dashboard"
+   names (STV.dash false, the Journal without st-full, the head of
+   stRender, ui/storyui.js). #rcol is hidden outright rather than left an
+   empty track, the same rule a hidden surface never sits in the document
+   follows everywhere else in this file.
+   OVERRIDDEN same day, 1 December: his words afterward, "the mini dashboard
    not having an insight panel on the right side... this is for the mini
-   dashboard, please fix this." What follows is the ruling this replaces,
-   kept for the record: the block below hid #rcol on Simple entirely,
-   reading his red X on screenshot 119 as "no Insight panel at all on this
-   surface." That removed the raw leaked transcript field, which was the
-   real defect, but also took the column itself off Simple. His new word is
-   new information, not a relitigation: the column (Insight summary, no
-   Chain, no raw text) is back on Simple too, same as Full, so there is now
-   one Insight-panel rule for the Journal regardless of Simple or Full.
+   dashboard, please fix this." What follows is the ruling that one
+   replaced, kept for the record: the block below hid #rcol on Simple
+   entirely, reading his red X on screenshot 119 as "no Insight panel at
+   all on this surface." That removed the raw leaked transcript field,
+   which was the real defect, but also took the column itself off Simple.
+   His new word was new information, not a relitigation: the column
+   (Insight summary, no Chain, no raw text) went back on Simple too, same
+   as Full, so there was one Insight-panel rule for the Journal regardless
+   of Simple or Full -- until the override above put Simple back to having
+   none.
    The old text: "the Insight panel should not be on the Simple view at
    all. Simple is the Journal without st-full (the head of stRender,
    ui/storyui.js), the face alone, his 'there should be no text there,'
@@ -6619,6 +6670,9 @@ body.rshut{--rtrack:58px}
    Selection beside it. The column goes on Simple only, and the stage
    takes its track; Full keeps it. The bank still brings it back, because
    the bank is where the column carries Imprints." */
+body.tab-story:not(.st-full) #rcol{display:none}
+@media (min-width:1181px){
+ body.tab-story:not(.st-full) .mid{grid-template-columns:minmax(0,1fr)}}
 /* AND IT COMES BACK IN THE FULL VIEW, AS THE JOURNAL'S OWN. Ruled 2 November,
    his words: "use a left menu and the right menu." Full only: Simple keeps
    the ruling above word for word, because st-full is written only while
@@ -7517,12 +7571,20 @@ body.punch .src-cin{border-color:transparent;background:var(--panel-2)}
 /* ---------- imprints ---------- */
 .ip-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;
  margin-bottom:11px;flex-wrap:wrap}
-.ip-ctl{display:flex;gap:3px;align-items:center}
-.ip-g{background:var(--sunk);border:0;color:var(--mid);border-radius:var(--r-xs);
- padding:8px 13px;font-family:var(--sans);font-size:12.5px;cursor:pointer;transition:all var(--t-micro) var(--ease-out);
+/* TIGHTER AND A REAL BUTTON, 2 December, his words on this row: "the
+   layout of these menu items and the design is terrible... taking up too
+   much space, too much width... no defining region around them that says
+   this is a button." background:var(--sunk) on border:0 read as the
+   page's own surface, not a control; it now carries the same border and
+   fill as .btn and the Bank|Vault switch two rows up, a pill and not a
+   soft square so the two controls on this one page read as one family,
+   and the padding is cut so six words fit without crowding. */
+.ip-ctl{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.ip-g{background:var(--panel-2);border:1px solid var(--edge);color:var(--mid);border-radius:999px;
+ padding:7px 11px;font-family:var(--sans);font-size:12.5px;cursor:pointer;transition:all var(--t-micro) var(--ease-out);
  min-height:var(--tap);display:inline-flex;align-items:center}
-.ip-g:hover{color:var(--ink)}
-.ip-g.on{background:var(--gold);color:var(--on-accent);font-weight:500}
+.ip-g:hover{color:var(--ink);border-color:var(--edge-2)}
+.ip-g.on{background:var(--gold);border-color:var(--gold);color:var(--on-accent);font-weight:500}
 .ip-bh{margin:15px 0 7px;display:flex;justify-content:space-between;align-items:baseline;
  gap:10px;border-bottom:1px solid var(--edge);padding-bottom:5px;color:var(--c)}
 .ip-bh em{font-style:normal;color:var(--dim);font-weight:400;font-size:12px}
@@ -8745,9 +8807,14 @@ body.tab-imprints .lsec[data-rail="right"]:not([data-sec="sel"]):not([data-sec="
 /* the switch, Bank | Vault, his words: a plain two way toggle with its
    words, not icons. One pill, the pressed half on the accent, the same
    pressed reading .st-dash.on and .st-type carried. */
-.imps-sw{display:flex;flex:0 0 auto;align-self:flex-start;gap:4px;padding:3px;
+/* NARROWER, 2 December, his words: "taking up too much space... too much
+   width." 88 of min-width plus 18 a side read as a button sized for a much
+   longer word than Bank or Vault; cut to fit the two real words with the
+   tap floor still the whole target (padding carries the width now, not a
+   floor under it) and the pill's own gap and skin trimmed to match. */
+.imps-sw{display:flex;flex:0 0 auto;align-self:flex-start;gap:3px;padding:2px;
  border-radius:999px;border:1px solid var(--edge)}
-.imps-swb{min-height:var(--tap);min-width:88px;padding:0 18px;border:0;border-radius:999px;
+.imps-swb{min-height:var(--tap);padding:0 14px;border:0;border-radius:999px;
  background:transparent;color:var(--mid);font:inherit;font-size:14px;cursor:pointer;
  display:inline-flex;align-items:center;justify-content:center;gap:8px;
  transition:background-color var(--t-micro) var(--ease-out),color var(--t-micro) var(--ease-out)}
@@ -9820,18 +9887,11 @@ body.tab-ritual:not(.lshut) #rit .rv-addx{display:none}
    The fade itself is unchanged, .24s on the same curve, from 7.76. */
 .boot.bx.bx-uni{animation-delay:calc(7.76s + var(--hold))}
 .boot.bx.bx-uni .boot-wm{animation-delay:4.95s,calc(7.05s + var(--hold))}
-/* THE WORDS, one line under the card, word by word. Each word rises 6
-   pixels and arrives over 260ms on the house ease out, 90ms after the one
-   before it, from 5.35; the whole line holds, and leaves with the card at
-   7.05 on the house ease in. Absolute, so the ruled card does not move a
-   pixel to make room. Only on the script driven boot. */
-.bx-words{display:none}
-.boot.bx-uni .bx-words{display:block;position:absolute;left:50%;top:calc(100% + 22px);
- transform:translateX(-50%);white-space:nowrap;margin:0;font-family:var(--sans);
- font-size:15px;font-weight:400;letter-spacing:.01em;line-height:1.3;color:rgba(239,237,232,.80)}
-.boot.bx-uni .bx-words>span{display:inline-block;opacity:0;
- animation:bxWord .26s cubic-bezier(.22,1,.36,1) calc(5.35s + var(--w) * .09s) both}
-@keyframes bxWord{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+/* THE WORDS ARE GONE, 2 December, overriding the 17 November ruling this
+   comment block once described (one line under the card, word by word).
+   His words this round: no text at the bottom of the boot screen. The
+   markup is gone too (shell/body.html); nothing else reads .bx-words or
+   bxWord. */
 .boot-wm{position:relative}
 @keyframes bxPush{
  0%{scale:1;opacity:1;animation-timing-function:cubic-bezier(.45,0,.55,1)}
@@ -12765,12 +12825,10 @@ body.punch .en-rail .fb-b{border-color:transparent;box-shadow:none}
        as data-build, where the boot guard already reads it and prints it in
        the failure message, and where anybody can read it from the console. It
        is off the card and it is not lost. -->
-  <!-- THE WORDS, 17 November. His: "Words come in, then fade out." One line,
-       one word at a time, under the card and timed in shell/head.html. A
-       definition in the house voice: present tense, a concrete noun, and the
-       product's whole mechanism in nine plain words. Shown only on the script
-       driven boot; a sheet with no script keeps the card as it always was. -->
-  <p class="bx-words"><span style="--w:0">Every</span> <span style="--w:1">story</span> <span style="--w:2">you</span> <span style="--w:3">tell</span> <span style="--w:4">lands</span> <span style="--w:5">somewhere</span> <span style="--w:6">in</span> <span style="--w:7">your</span> <span style="--w:8">body.</span></p>
+  <!-- THE WORDS ARE GONE, 2 December, overriding the 17 November ruling kept
+       here for the record ("Words come in, then fade out", one line under
+       the card). His words this round: no text at the bottom of the boot
+       screen. -->
   </div>
  <!-- THE WAY OUT WAS BUILT AND NEVER SHOWN.
 
@@ -13439,6 +13497,17 @@ body.punch .en-rail .fb-b{border-color:transparent;box-shadow:none}
         don't even see it." It lies on the stage now, beside #fzoom. Still two
         rows: DQ and CQ, then the four. -->
    <div class="fdock" id="fdock" role="group" aria-label="Readings">
+    <!-- VITALITY, AWARENESS, WILL AND RADIANCE MOVE TO THE TOP, 2 December,
+         his words on this rail's order: "root energetics, vitality,
+         awareness, will, radiance... underneath that, the bar is CQ, DQ,
+         positive, negative, masculine, feminine, and then underneath that,
+         the right, wrong action, and then underneath that, flow." The four
+         were the last thing #keylo wrote, under Flow's own foot; they are
+         their own host now, #keytop, first inside #fdock so they sit right
+         under Root Energetics, which stands just above this div in the
+         document. ui/ui.js writes them here now and writes only Flow into
+         #keylo, which keeps its own place at the foot of the rail. -->
+    <div class="rb-orbs" id="keytop" role="group" aria-label="Vitality, awareness, will and radiance"></div>
     <!-- TWO FAMILIES, PAIRS FIRST, 30 October. r1 from mockups/dual-readings,
          picked by the owner for the left-hand side: "Yeah, those are the
          menus I like." A pair is one reading measured from a centre, so it is
@@ -13497,9 +13566,19 @@ body.punch .en-rail .fb-b{border-color:transparent;box-shadow:none}
          other, each carrying the strongest of its own three gates. Every
          one of the six still has its own door, reached the way it always
          was; nothing here reads it twice. -->
-    <div class="fdrow">
-     <div class="polbar" id="actbar" role="img" tabindex="0" aria-label="Action. Right action against wrong action."></div>
-    </div>
+    <!-- THE SIX, NOT THE ONE PAIR, 2 December, his words: "right action and
+         wrong action are the six prongs coming off the center of the CQ in
+         the Field node... those six buttons are the ones that should be on
+         the left-hand side... 3 icons on top, 3 icons on bottom." This
+         replaces the single pair bar above with the Field's own six gates
+         (VERP, engine/verp.js; GATEGLYPH, engine/data/canon.js), the same
+         rbOrb ring tile #keytop above already draws for Vitality and its
+         three, awareness/detachment/intention on top and
+         ignorance/attachment/aversion under, each still its own door
+         (stOpenVerp, ui/stdash.js, through runQDrill's own verp: case, ui/
+         drills.js). #actbar keeps its id for every gate and test that reads
+         it by name; only its own shape, a bar, is gone. -->
+    <div class="rb-orbs" id="actbar" role="group" aria-label="The six moves: awareness, detachment and intention against ignorance, attachment and aversion"></div>
     <div class="keylo" id="keylo" aria-label="What is moving through you"></div>
    </div>
    <!-- THE ENERGY AND PSYCHE BLOCKS ARE GONE FROM THE FIELD, 30 November, his
@@ -13894,8 +13973,25 @@ body.punch .en-rail .fb-b{border-color:transparent;box-shadow:none}
     <button class="lsec-hd" type="button"><span><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.4" r="3.6"/><path d="M5.2 19.6c.9-3.6 3.6-5.6 6.8-5.6s5.9 2 6.8 5.6"/></svg>Client</span><i></i></button>
     <div class="lsec-bd"><div id="prrail"></div></div>
    </div>
-   <div class="lsec" data-rail="right" data-sec="sel">
-    <button class="lsec-hd" type="button"><span><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.8l12 7.4-5.4 1.4 3.2 6.2-2.6 1.4-3.2-6.2L6 18z"/></svg>Selection</span><i></i></button>
+   <!-- THE MENU IS GONE, 2 December, his words: "that selection menu needs
+        to go away" and its content styles "should be merged" with
+        Insight's own. Selection kept its own name, "Selection", and its
+        own clickable header/chevron for longer than that was the right
+        call, two things above the content itself: whether it could be
+        opened or shut, and that it stood as a second named display next
+        to Insight's. The outer div, its data-rail/data-sec and the two
+        ids inside it are untouched on purpose: a long list of per-tab
+        rules elsewhere in this build (shell/head.html, ui/practitioner.js,
+        tests/dashavatar.js, tests/insightrail.js) key on
+        .lsec[data-sec="sel"] to decide what stays visible on a given
+        surface, and none of that is what he asked changed. data-fixed is
+        the same attribute Insight's own header already carries for the
+        same reason (30 November, "get rid of that right panel's ability
+        to close"); its own CSS rule in shell/head.html gives this section
+        Insight's background, border and radius with no seam between
+        them, so the two read as one continuous display rather than two
+        stacked cards. -->
+   <div class="lsec" data-rail="right" data-sec="sel" data-fixed>
     <div class="lsec-bd">
      <div id="rdrill" style="display:none"></div>
      <div id="rdrill-none" class="rel-note"><b>Nothing selected.</b><span>Pick an address, a pattern or a row above to read it here.</span></div>
@@ -76476,8 +76572,14 @@ function srcPeerDiscourseNext(turns){
  var modal=/^I (might|may) (.+?)\.?$/i.exec(current);
  if(previous&&modal){
   var candidate=srcPeerDiscourseFrame('I wanted to '+modal[2]);
-  if(candidate&&candidate.kind==='task')
+  if(candidate&&candidate.kind==='task'){
+   // Link only an explicitly stated, current uncertainty to a possible
+   // action on the exact same named subject. Never infer a decision.
+   if(previous.kind==='affect'&&previous.tense==='present'&&previous.polarity==='positive'&&
+      /^(uncertain|unsure)$/.test(previous.affect)&&candidate.task===candidate.action+' '+previous.topic)
+    return answer('uncertainty','You '+sayFeeling(previous)+', and you '+modal[1].toLowerCase()+' '+candidate.action+' it.',pair);
    return answer('uncertainty','You '+modal[1].toLowerCase()+' '+candidate.action+' '+candidate.spokenTopic+'.',current);
+  }
  }
  return null;
 }
@@ -76488,6 +76590,41 @@ function srcPeerDiscourseNext(turns){
    resolved from that uninterrupted chain. No skip-over topic matching.
    Keep the window bounded and express the progress without replaying
    the transcript or implying a duration, cause, or unstated feeling. */
+/* Continue an uninterrupted chain of explicit self-corrections.
+   Every revision must refer to the same named subject and tense,
+   with a real change in the stated feeling or polarity. Never carry
+   a correction across another speaker, a topic boundary or a question.
+   The existing two-turn realization owns the final wording. */
+function srcPeerDiscourseRevisedChain(turns){
+ if(!Array.isArray(turns)||turns.length<4||turns.length>6)return null;
+ var first=srcPeerDiscourseFrame(turns[0]), previous=first, body='';
+ if(!first||first.kind!=='affect')return null;
+ for(var i=1;i<turns.length-1;i++){
+  var m=/^(?:Actually|I mean|To be clear),\s+(.+)$/i.exec(String(turns[i]||'').trim());
+  var next=m&&srcPeerDiscourseFrame(m[1]);
+  if(!next||next.kind!=='affect'||next.topic!==first.topic||next.tense!==first.tense||
+     (next.affect===previous.affect&&next.polarity===previous.polarity))return null;
+  previous=next;body=m[1];
+ }
+ var current=String(turns[turns.length-1]||'').trim();
+ var answer=srcPeerDiscourseNext([body,current]);
+ if(!answer||!/^(?:correction|transition)$/.test(answer.kind))return null;
+ return {kind:answer.kind,line:answer.line,support:turns.join('\n')};
+}
+
+
+/* Choose the longest contiguous valid correction suffix of the scoped
+   committed window. Do not skip intervening turns or include unrelated
+   preceding support. Existing window and evidence checks still apply. */
+function srcPeerDiscourseCorrectionSuffix(turns){
+ if(!Array.isArray(turns)||turns.length<4||turns.length>6)return null;
+ for(var i=0;i<=turns.length-4;i++){
+  var answer=srcPeerDiscourseRevisedChain(turns.slice(i));
+  if(answer)return answer;
+ }
+ return null;
+}
+
 function srcPeerDiscourseLong(turns){
  if(!Array.isArray(turns)||turns.length<4||turns.length>6)return null;
  var f=turns.map(srcPeerDiscourseFrame), first=f[0], last=f[f.length-1];
@@ -76509,7 +76646,7 @@ function srcPeerDiscourseQuestion(turns){
  if(!/^I (?:feel|felt) [^?]+\?$/i.test(current))return null;
  var f=srcPeerDiscourseFrame(current.slice(0,-1));
  if(!f||f.kind!=='affect'||f.polarity!=='positive')return null;
- return {kind:'uncertainty_question',line:'I’m not sure if you’re asking about feeling '+f.affect+' about '+f.spokenTopic+'.',support:current};
+ return {kind:'uncertainty_question',line:'I’m not sure if you mean you '+(f.tense==='past'?'felt':'feel')+' '+f.affect+' about '+f.spokenTopic+'.',support:current};
 }
 
 function srcPeerDiscourseDefersAsk(h){
@@ -76536,7 +76673,7 @@ function srcHeardLines(noAsk){
  // window is vetted locally, and the existing reply lifecycle owns speech.
  if(!peer){
   var fullWindow=srcPeerDiscourseWindow(SRC_CHAT,ST_TEXT,SRC_FROM,6), windowRows=fullWindow.slice(-3);
-  var discourse=srcPeerDiscourseLong(fullWindow)||srcPeerDiscourseCompose(windowRows)||srcPeerDiscourseNext(windowRows)||srcPeerDiscourseQuestion(windowRows);
+  var discourse=srcPeerDiscourseCorrectionSuffix(fullWindow)||srcPeerDiscourseLong(fullWindow)||srcPeerDiscourseCompose(windowRows)||srcPeerDiscourseNext(windowRows)||srcPeerDiscourseQuestion(windowRows);
   if(discourse){
    var dk='contrast|discourse|'+discourse.kind+'|'+discourse.line.toLowerCase();
    if(!done.some(function(r){return r.sp===dk;})&&srcVetSay(discourse.line,{text:discourse.support,ledger:evLedger(t,[],{})},null).ok)
@@ -77668,7 +77805,9 @@ function stRelModel(){
    and a wave */
 var ST_FLD_IC={speed:'<path d="M4.5 16a7.5 7.5 0 0 1 15 0"/><path d="M12 16l3.6-4.2"/><circle cx="12" cy="16" r="1.3"/>',
  dose:'<path d="M5 9.5h12.5l-3-3M19 14.5H6.5l3 3"/>',
- tone:'<path d="M4 12h1.5M8 8.5v7M12 5.5v13M16 9v6M20 11v2"/>'};
+ tone:'<path d="M4 12h1.5M8 8.5v7M12 5.5v13M16 9v6M20 11v2"/>',
+ /* a speech bubble, for the fourth cell below */
+ voice:'<path d="M4 7.5a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v5a3 3 0 0 1-3 3h-6.5l-3.8 2.8v-2.8H7a3 3 0 0 1-3-3v-5z"/>'};
 function stReframeDraft(){
  if(!srcHistoryAllowed(SRC_HISTORY_GRANT)||STV.unsaved||ST_TEXT.trim())return null;
  return srcCheckingReframe(CURP,STV.lastT,true);
@@ -77772,8 +77911,29 @@ function stRelPanel(){
      own, separate gate from showOnly()); moving it inside rel-fields ties
      its visibility to theirs too, which reads as one setting group doing
      one job (how the run plays) rather than a regression, since nothing
-     here is a run control a worked example could act on anyway. */
-  +(showOnly()?'':'<div class="rel-fields st-fields">'
+     here is a run control a worked example could act on anyway.
+     VOICE JOINS IT HERE, 2 December, his words: "I see audio. I don't see
+     binaural unless it's audio... it seems like one of the voice styles is
+     missing." Real gap, confirmed: this panel's own Release button
+     (#strun) fires the exact same run as the full card (ui/release.js,
+     relgo), so narration already plays here whenever the full card's own
+     Voice preference is on, but nothing on this panel let a person set
+     that preference, or even see it exists, before pressing Release. The
+     fix mirrors how Binaural got here: its own compact cell, same
+     accTog/relAudioSet pair the full card's Voice switch already writes
+     (relVoiceWanted, relAudioSet('voice',...)), so there is still one
+     switch and not a second one. The grid's own column count is read off
+     --fldn now rather than fixed at three, since a profile without
+     bedCan() or relVoiceCan() still has to lay out 2, 3 or 4 cells
+     evenly. The deeper choice, Guided against Audiobook pacing
+     (#relplaymode, ui/release.js), stays on the full card only: a four
+     word select does not fit a cell this narrow without crowding the two
+     number fields beside it, and a person who cares sets it once there
+     and it holds for a run started from here too, the same way the
+     Narrator pick already does. */
+  +(showOnly()?'':(function(){
+   var fldn=2+(typeof bedCan==='function'&&bedCan()?1:0)+(typeof relVoiceCan==='function'&&relVoiceCan()?1:0);
+   return '<div class="rel-fields st-fields" style="--fldn:'+fldn+'">';})()
    /* PACE READ RUN SPEED ALREADY ON THE CARD, round LY, his words then:
       "run speed instead of pace." This panel never got that update; round
       of 29 October his words made it plain it still said Pace, so it now
@@ -77817,6 +77977,13 @@ function stRelPanel(){
     /* its header is printed here like the other two now, so accTog's own
        label is hidden in the shell and the switch's aria-label names it */
     ?'<div class="st-relsws st-fld" title="Binaural tone"><span class="st-fldh" aria-hidden="true"><svg viewBox="0 0 24 24">'+ST_FLD_IC.tone+'</svg>Audio</span>'+accTog('Binaural tone','strtone',typeof relToneOn==='function'&&relToneOn(),'')+'</div>':'')
+   /* VOICE, its own cell, 2 December: see THE BINAURAL TOGGLE MOVES INTO
+      THIS SAME ROW above for the reason it is here and not a new row, and
+      VOICE JOINS IT HERE for why. Same gate shape as Binaural's own
+      (relVoiceCan, not bedCan), same accTog/strtone pattern, its own id
+      so the two switches cannot collide. */
+  +((typeof accTog==='function'&&typeof relVoiceCan==='function'&&relVoiceCan())
+    ?'<div class="st-relsws st-fld" title="Voice narration"><span class="st-fldh" aria-hidden="true"><svg viewBox="0 0 24 24">'+ST_FLD_IC.voice+'</svg>Voice</span>'+accTog('Voice narration','strvoice',typeof relVoiceWanted==='function'&&relVoiceWanted(),'')+'</div>':'')
   +'</div>')
   /* ENABLED ON A SELECTION, NOT ON A PRICE, so a spent allowance still
      reaches the card that refuses it and says why. */
@@ -77881,6 +78048,14 @@ function stRelPanel(){
  if((f=document.getElementById('strtone')))f.onclick=function(){
   if(typeof relToneOn!=='function'||typeof uiSet!=='function')return;
   relAudioSet('tone',!relToneOn());
+  if(typeof relRender==='function')relRender();
+  stRelPanel();};
+ /* VOICE, the same pair of calls as Binaural just above, writing the one
+    preference the full card's own Voice switch already reads and writes
+    (relVoiceWanted/relAudioSet('voice',...)), 2 December. */
+ if((f=document.getElementById('strvoice')))f.onclick=function(){
+  if(typeof relVoiceWanted!=='function'||typeof relAudioSet!=='function')return;
+  relAudioSet('voice',!relVoiceWanted());
   if(typeof relRender==='function')relRender();
   stRelPanel();};
  var reframe=document.getElementById('srcdraftreframe');
@@ -101074,6 +101249,11 @@ function runQDrill(q){
  if(q==='cq'){runCoreDrill();return;}
  if(q==='xyz'){runXYZDrill();return;}
  if(q==='flow'){runFlowDrill();return;}
+ /* ACTION, AS SIX ICONS, 2 December: each of the Field rail's six gate
+    tiles (#actbar, ui/ui.js) carries its own door through the one real
+    opener a single gate already has, stOpenVerp (ui/stdash.js), the same
+    card the mini dashboard's own VERP pills open. */
+ if(q.indexOf('verp:')===0){if(typeof stOpenVerp==='function')stOpenVerp(q.slice(5));return;}
  var r=compute(), h='';
  if(q==='dq'){
   var top=r.loaded.slice().sort(function(a,b){return b.sq-a.sq;}).slice(0,5);
@@ -115319,7 +115499,8 @@ function railFirstSight(){
  RM.seen=true; RM.seenAt=performance.now();
  /* the bars, if they were not already started by a render that found the
     rail open */
- rbMotion([document.getElementById('key'),document.getElementById('keylo'),document.getElementById('gaterows')]);
+ rbMotion([document.getElementById('key'),document.getElementById('keylo'),document.getElementById('gaterows'),
+  document.getElementById('keytop'),document.getElementById('actbar')]);
  /* and the pairs, which find their elements and their widths only once the
     column is open (ui/component.js, rbPairs) */
  rbPairs();
@@ -120932,41 +121113,53 @@ function render(){
   pb.setAttribute('aria-label',rbPairAria('Orientation',spec,say,''));
   pb.removeAttribute('title');
   rbPairSet('lean',spec);})();
- /* ACTION, AS ONE BAR, 1 December. His words: "where are my right and wrong
-    action icons? I asked you to tear them out of the center design and
-    move them to that left rail." That is the wheel's own six gates
-    (verpArrows, ui/wheel.js; GATEGLYPH, engine/data/canon.js), drawn there
-    three higher against three lower (frGates, ui/fieldbar.js). A first
-    cut gave this rail #gaterows, the six-bar grid renderGates already
-    draws for the Journal: tests/railmenu.js caught it at once, because
-    this rail already carries its own shape for a pair (rbPair, the same
-    one CQ/DQ, Balance and Orientation use) and six new rows is a second
-    shape for one thing. verpShare's own share is each gate's slice of all
-    six, so the three higher gates and the three lower gates already sum
-    to the one hundred a pair needs; nothing here is invented to make them
-    fit. Each end wears the strongest gate's own mark on its own side, the
-    same way Orientation's mark is halo or fork and not six marks stacked. */
+ /* ACTION, AS SIX ICONS, 2 December, overriding "ACTION, AS ONE BAR" below,
+    kept for the record since it is the reason the pair shape was tried
+    first. His words this round: "right action and wrong action are the six
+    prongs coming off the center of the CQ in the Field node... those six
+    buttons are the ones that should be on the left-hand side... instead of
+    it being a bar, it should be 3 icons on top, 3 icons on bottom." The six
+    are VERP (engine/verp.js) read through verpRead(), the same gates the
+    wheel's own fan draws (verpArrows, ui/wheel.js) and GATEGLYPH
+    (engine/data/canon.js) the same glyphs. Each is its own rbOrb ring tile,
+    the shape #keytop already uses for Vitality and its three, so a six-gate
+    row and a four-gate row read as one family rather than two. The three
+    higher gates (awareness, detachment, intention) sit in Heart's colour
+    and the three lower (ignorance, attachment, aversion) in Root's, the
+    same split the wheel's own fan colours its up and down arcs. Each tile
+    opens its own gate's reading (stOpenVerp, ui/stdash.js, through
+    runQDrill's 'verp:' case, ui/drills.js) -- the thing the "one bar" note
+    below calls "every one of the six still reads on its own door" is true
+    here too, only now each door has its own visible tile instead of
+    sharing one pair's two ends.
+    ACTION, AS ONE BAR, 1 December, OVERRIDDEN above. His words then: "where
+    are my right and wrong action icons? I asked you to tear them out of
+    the center design and move them to that left rail." A first cut gave
+    this rail #gaterows, the six-bar grid renderGates already draws for the
+    Journal: tests/railmenu.js caught it at once, because this rail already
+    carried its own shape for a pair (rbPair, the one CQ/DQ, Balance and
+    Orientation use) and six new rows was a second shape for one thing, so
+    the six were folded into that one pair, each end wearing its strongest
+    gate's own mark. His own next round asked for the six back, visibly,
+    which this override builds. */
  (function(){
-  var ab=$('actbar'); if(!ab)return;
-  var G=frGates(), read=!!G.ev;
-  var sum=function(list){return list.reduce(function(a,g){return a+(g.pct||0);},0);};
-  var top=function(list){return list.reduce(function(a,g){return (!a||g.pct>a.pct)?g:a;},null);};
-  var hiTop=read?top(G.hi):null, loTop=read?top(G.lo):null;
-  var wait='Nothing read yet, so none of your stories has run through the Laws of Action.';
-  var spec={read:read, whole:true,
-   L:{nm:'Right action',ic:hiTop?'<path d="'+GATEGLYPH[hiTop.k]+'"/>':'halo',c:seatCol('Heart'),v:read?sum(G.hi):0,
-    note:read?'':wait},
-   R:{nm:'Wrong action',ic:loTop?'<path d="'+GATEGLYPH[loTop.k]+'"/>':'fork',c:seatCol('Root'),v:read?sum(G.lo):0,
-    note:read?'':wait},
-   band:null};
-  var say=rbPairSays('Action',spec,read
-   ?'The mark on each side is the strongest of its three; '+(hiTop?hiTop.nm:'')+' against '+(loTop?loTop.nm:'')
-    +'. Every one of the six still reads on its own door.'
-   :wait);
-  ab.innerHTML=rbPair('action',spec);
-  ab.setAttribute('data-tip-k','Action'); ab.setAttribute('data-tip',say);
-  ab.setAttribute('aria-label',rbPairAria('Action',spec,say,''));
-  rbPairSet('action',spec);})();
+  var ag=$('actbar'); if(!ag)return;
+  var V=verpRead(), evid=V.some(function(v){return v.pct>0;});
+  var hi=V.filter(function(v){return v.side==='higher';}), lo=V.filter(function(v){return v.side==='lower';});
+  var tile=function(v){
+   /* rbSay HARDCODES THE RAIL CONTEXT, which only Vitality/Awareness/Will/
+      Radiance/Flow/Orientation/Balance have sentences under (rail:, gloss.js).
+      These six already have their own sentences, written 10 November for the
+      Journal's own action bars (gate:, gloss.js) -- the real meaning each
+      tile's hover and tap need, so this reads that table directly rather
+      than through rbSay, which would hand four of the six no sentence at
+      all (unpackKey's bare-key fallback made Awareness and Intention look
+      fine by accident, off an unrelated bare entry, which is how this stayed
+      hidden). */
+   return rbOrb('verp:'+v.k,v.nm,evid?v.pct:0,evid?fmtPct('gate',v.pct):'–',
+    {unread:!evid,fk:'verp',ic:'<path d="'+GATEGLYPH[v.k]+'"/>',
+     col:seatCol(v.side==='higher'?'Heart':'Root'),title:unpackOf(v.nm,'gate')});};
+  ag.innerHTML=hi.map(tile).join('')+lo.map(tile).join('');})();
  /* THE READINGS ARE BARS, round OG. His words, on the circles under Root
     Energetics: "we've got a bunch of icons all varying size. So for the root
     energetics, instead of the circles, have those horizontal bars stacked on
@@ -121118,17 +121311,21 @@ function render(){
      energy. Energy is yellow. Awareness is Indigo will is blue", is the
      plainer reading and the one a single word puts back. Open to his
      correction. */
-  lo.innerHTML='<div class="rb-orbs" role="group" aria-label="Vitality, awareness, will and radiance">'
-   +rbOrb('xyz','Vitality',pct('vitality',r.X),fmtPct('vitality',r.X,u),
+  /* VITALITY, AWARENESS, WILL AND RADIANCE MOVED OUT OF THIS HOST, 2
+     December: see "VITALITY, AWARENESS, WILL AND RADIANCE MOVE TO THE TOP"
+     at #keytop in shell/body.html. #keylo now writes Flow alone; the grid
+     writes into #keytop, still from this same read so the two can never
+     disagree with each other about one person's own numbers. */
+  var top=$('keytop');
+  if(top)top.innerHTML=rbOrb('xyz','Vitality',pct('vitality',r.X),fmtPct('vitality',r.X,u),
     {unread:r.unread,fk:'core',ic:'vitality',col:seatCol('Solar'),title:rbSay('Vitality')+nr})
    +rbOrb('xyz','Awareness',pct('awareness',r.Y),fmtPct('awareness',r.Y,u),
     {unread:r.unread,fk:'core',ic:'awareness',col:seatCol('3rd Eye'),title:rbSay('Awareness')+nr})
    +rbOrb('xyz','Will',pct('will',r.Z),fmtPct('will',r.Z,u),
     {unread:r.unread,fk:'core',ic:'will',col:seatCol('Throat'),title:rbSay('Will')+nr})
    +rbOrb('xyz','Radiance',r.unread?0:pct('radiance',r.radiance),fmtPct('radiance',r.radiance,u),
-    {unread:r.unread,fk:'core',ic:'rad',col:'color-mix(in srgb,var(--ink) 86%,'+seatCol('Solar')+')',title:rbSay('Radiance')+nr})
-   +'</div>'
-  +rbRow('flow','Flow',pct('flow',f),fmtPct('flow',f,u),
+    {unread:r.unread,fk:'core',ic:'rad',col:'color-mix(in srgb,var(--ink) 86%,'+seatCol('Solar')+')',title:rbSay('Radiance')+nr});
+  lo.innerHTML=rbRow('flow','Flow',pct('flow',f),fmtPct('flow',f,u),
     {unread:r.unread,fk:'seats',ic:'flow',col:'var(--ink)',cells:seatPass,held:seatHeld,names:seatNames,
      title:rbSay('Flow')+flowCopy});})();
  /* the Insight card: the summary box, and the doors while nothing is read */
@@ -121298,7 +121495,7 @@ function render(){
  /* the dock's circles move into their values rather than snapping, and only
     after all three of its hosts are written, so one stagger runs across the
     two rows in reading order. ui/component.js, crMotion. */
- crMotion([$('acc')]); rbMotion([$('key'),$('keylo'),$('gaterows')]); rbRate(r); rlArcs(r);
+ crMotion([$('acc')]); rbMotion([$('key'),$('keylo'),$('gaterows'),$('keytop'),$('actbar')]); rbRate(r); rlArcs(r);
  /* the rail's pairs take their elements and their fades after the rows have
     been written, ui/component.js rbPairs. The wire the six rows used to hang
     on is gone, rounds RZ and RB: it was the vertical bar he asked about, "I
@@ -121673,5 +121870,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="009280125"></div>
+<div id="eof" hidden data-len="009293252"></div>
 </body></html>
