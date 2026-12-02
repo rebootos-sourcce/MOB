@@ -1103,3 +1103,65 @@ for(const [input,want] of plain073){
 }
 console.log('Current-only expression regression: '+plainPass073+'/'+plain073.length);
 if(plainPass073!==plain073.length)process.exitCode=1;
+
+/* Contextual Insight structural coverage, isolated; not live voice or privacy acceptance. */
+const insight074=fs.readFileSync(path.join(__dirname,'../atuned_src/engine/insight.js'),'utf8');
+const cascade074=new Function('INS_LIST','insFind',insight074.slice(insight074.indexOf('function insightPatternCascade('))+'\nreturn insightPatternCascade;')(
+ {sab:'sabs',cx:'cxs',hy:'hys',sup:'sups'},(r,k,n)=>(r[{sab:'sabs',cx:'cxs',hy:'hys',sup:'sups'}[k]]||[]).find(x=>x.nm===n));
+function cascadeFixture074(cascade){
+ const leaf=i=>({i,secret:'do not copy'});
+ const pat=(kind,nm,parts)=>({kind,nm,parts,story:'do not copy',w:42});
+ const a=pat('sab','A',[leaf(1),leaf(2),leaf(3),leaf(4),leaf(5)]);
+ const b=pat('sab','B',[leaf(5),leaf(6)]);
+ const c=pat('cx','C',[a,b]),d=pat('hy','D',[c]),e=pat('sup','E',[d]);
+ const other=pat('sab','Other',[leaf(99)]),otherCx=pat('cx','Other C',[other]);
+ const alternate=pat('hy','Alt',[c,otherCx]),f=pat('sup','F',[alternate]);
+ const r={sabs:[a,b,other],cxs:[c,otherCx],hys:[d,alternate],sups:[e,f]};
+ const before=JSON.stringify(r), opts={safe:false};
+ const x=cascade({kind:'cx',nm:'C'},r,opts);
+ const y=cascade({kind:'sup',nm:'E'},r,opts);
+ const z=cascade({kind:'sab',nm:'A'},r,opts);
+ const keys=a=>a.map(n=>n.key).sort().join('|');
+ const es=x.edges.map(e=>e.parent+'>'+e.child);
+ return [
+  x.ok&&x.root.key==='cx:C',
+  keys(x.descendants)==='addr:1|addr:2|addr:3|addr:4|addr:5|addr:6|sab:A|sab:B',
+  keys(x.ancestors)==='hy:Alt|hy:D|sup:E|sup:F',
+  x.edges.length===13&&new Set(es).size===13,
+  es.includes('sab:A>addr:5')&&es.includes('sab:B>addr:5'),
+  !JSON.stringify(x).includes('Other')&&!JSON.stringify(x).includes('99'),
+  !/secret|story|do not copy|"w":/.test(JSON.stringify(x)),
+  y.descendants.length===10&&y.ancestors.length===0,
+  z.descendants.length===5&&z.ancestors.length===5,
+  !cascade({kind:'sab',nm:'gone'},r,opts).ok,
+  !cascade({kind:'addr',i:1},r,opts).ok,
+  !cascade({kind:'cx',nm:'C'},r,{safe:true}).ok,
+  !cascade({kind:'cx',nm:'C'},r).ok,
+  !cascade({kind:'cx',nm:'C'},{...r,unread:true},opts).ok,
+  JSON.stringify(r)===before
+ ];
+}
+const checks074=cascadeFixture074(cascade074);
+console.log('Contextual Insight structural checks: '+checks074.filter(Boolean).length+'/'+checks074.length);
+if(checks074.some(x=>!x))process.exitCode=1;
+
+// Contextual Insight scope, isolated synthetic profile identities; no live audio.
+function scopeFixture(source){
+ const P={},Q={},TAB={FIELD:1,STORY:2,BODY:3,COMPASS:4},S={tab:3},state={mode:'field',phase:'listen'},env={profile:P,sel:{kind:'cx',nm:'C'},show:false,safe:false,cuts:0};
+ const body=source.slice(source.indexOf('function fieldSayScopeMatches('),source.indexOf('function fieldSayAbout('));
+ const h=new Function('STK_SAY','TAB','S','env','insSelKey','stkSayCut','var CURP=env.profile; function insSelNow(){return env.sel;} function showOnly(){return env.show;} function stSafe(){return env.safe;} '+body+'\nreturn {matches:fieldSayScopeMatches,button:fieldSayIsRailButton,current:fieldSayCurrent,bind:fieldSayBind,hold:fieldSayHold,profile:function(p){CURP=p;}};')(state,TAB,S,env,x=>x?x.kind+':'+x.nm:'',()=>{env.cuts++;state.phase='idle';});
+ const a=[]; h.bind(env.sel); a.push(h.current(),state.fsel!==env.sel,h.button({id:'sumhello'}),!h.button({id:'kbhello'}));
+ S.tab=4;a.push(!h.current(),h.button({id:'sumhello'}));S.tab=3;
+ h.profile(Q);a.push(!h.current());h.profile(P);
+ env.sel={kind:'cx',nm:'Other'};a.push(!h.current());h.hold();a.push(env.cuts===1,state.fscope===null,state.fsel===null,state.mode==='');
+ state.mode='field';state.phase='listen';env.sel={kind:'cx',nm:'C'};h.bind(env.sel);
+ env.show=true;a.push(!h.current());env.show=false;a.push(h.current());
+ env.safe=true;h.hold();a.push(env.cuts===2,state.phase==='idle');env.safe=false;
+ state.mode='field';state.phase='speak';h.bind(null);env.sel={kind:'sab',nm:'Other'};a.push(h.current());
+ S.tab=2;a.push(!h.current(),!h.button({id:'sumhello'}));S.tab=3;
+ state.mode='';a.push(h.current(),!h.matches(null,3,P,'',false),!h.matches({tab:3,profile:P,key:'cx:C'},3,P,'cx:C',undefined));
+ return a;
+}
+const scope076=scopeFixture(fs.readFileSync(path.join(__dirname,'../atuned_src/ui/stksay.js'),'utf8'));
+console.log('Contextual Insight scope checks: '+scope076.filter(Boolean).length+'/'+scope076.length);
+if(scope076.some(x=>!x))process.exitCode=1;

@@ -1033,3 +1033,63 @@ function insightRead(sel,r,g,o){
 function insightText(paras,speakOnly){
  return paras.map(function(p){
   return p.h+' '+p.segs.filter(function(s){return !speakOnly||s.speak;}).map(function(s){return s.text;}).join(' ');}).join(' ');}
+
+/* Read-only structural index for contextual Insight conversation. Unlike the
+   display's top-three summary, this keeps every registered edge below the
+   chosen pattern and every parent path above it. It never expands an
+   ancestor's unrelated children. Identity only: no story, raw record, body
+   place, figure, provider payload or action. The host must establish record
+   access and current selection before calling; this is not authorization.
+   Other selection types and evidence retrieval are separate host adapters. */
+function insightPatternCascade(sel,r,o){
+ if(!sel||!r||r.unread)return {ok:false,why:'unread'};
+ if(!o||o.safe!==false)return {ok:false,why:'unavailable'};
+ var kinds=['sab','cx','hy','sup'];
+ if(kinds.indexOf(sel.kind)<0||typeof sel.nm!=='string')return {ok:false,why:'unsupported'};
+ var nodes=new Map(), down=new Map(), up=new Map(), visited=new Set();
+ function identity(x){
+  if(!x||typeof x!=='object')return null;
+  if(kinds.indexOf(x.kind)>=0&&typeof x.nm==='string'&&x.nm)
+   return {key:x.kind+':'+x.nm,kind:x.kind,nm:x.nm};
+  if(!x.parts&&Number.isInteger(x.i)&&x.i>=0)
+   return {key:'addr:'+x.i,kind:'addr',i:x.i};
+  return null;
+ }
+ function link(a,b){
+  if(a===b)return;
+  if(!down.has(a))down.set(a,new Set());
+  if(!up.has(b))up.set(b,new Set());
+  down.get(a).add(b); up.get(b).add(a);
+ }
+ function scan(x){
+  var n=identity(x);if(!n)return;
+  if(!nodes.has(n.key))nodes.set(n.key,n);
+  if(visited.has(x))return;
+  visited.add(x);
+  if(n.kind==='addr'||!Array.isArray(x.parts))return;
+  x.parts.forEach(function(c){
+   var d=identity(c);if(!d)return;
+   // Only real downward pattern rungs or an address leaf.
+   if(d.kind!=='addr'&&kinds.indexOf(d.kind)>=kinds.indexOf(n.kind))return;
+   if(!nodes.has(d.key))nodes.set(d.key,d);
+   link(n.key,d.key);scan(c);
+  });
+ }
+ kinds.forEach(function(k){(Array.isArray(r[INS_LIST[k]])?r[INS_LIST[k]]:[]).forEach(scan);});
+ var root=sel.kind+':'+sel.nm;
+ if(!insFind(r,sel.kind,sel.nm)||!nodes.has(root))return {ok:false,why:'gone'};
+ function walk(index,reverse){
+  var seen=new Set([root]),queue=[root],edges=[];
+  for(var i=0;i<queue.length;i++){
+   var a=queue[i];
+   (index.get(a)||[]).forEach(function(b){
+    edges.push(reverse?{parent:b,child:a}:{parent:a,child:b});
+    if(!seen.has(b)){seen.add(b);queue.push(b);}
+   });
+  }
+  return {nodes:queue.slice(1).map(function(k){return nodes.get(k);}),edges:edges};
+ }
+ var below=walk(down,false),above=walk(up,true);
+ return {ok:true,root:nodes.get(root),descendants:below.nodes,ancestors:above.nodes,
+  edges:above.edges.concat(below.edges)};
+}

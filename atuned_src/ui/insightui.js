@@ -267,6 +267,8 @@ function insKeep(){var rd=document.getElementById('insrd'); if(rd&&INS_TOP.key==
 
 function railInsight(r){
  var host=document.getElementById('insight'); if(!host)return;
+ /* Revoke the old voice session before the rail paints a new selection. */
+ if(typeof fieldSayHold==='function')fieldSayHold();
  /* the talk ring's words follow the page it is on (ui/stksay.js) */
  if(typeof fieldSayHelloPaint==='function')fieldSayHelloPaint();
  var slot=document.getElementById('insaudio');
