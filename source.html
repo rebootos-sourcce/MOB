@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v3858 1f9ce348 2026-12-02 06:25"><head><meta charset="utf-8">
+<html lang="en" data-build="v3860 284147b1 2026-12-02 06:35"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -87600,6 +87600,10 @@ function relSoon(reviewedStep){
   return reviewed?relStepAt(relAt(RUN.idx+1),0,reviewedStep):relStepAt(relAt(RUN.idx+1),0);
  }
  return null;}
+/* Shared native list cursor: advancing a spoken pass does not add a meter key. */
+function relListNext(idx,pass,dose){
+ pass++;if(pass>=dose){pass=0;idx++;}
+ return {idx:idx,pass:pass};}
 function relAdvance(){
  if(relQuickBlocked(true))return;
  if(RUN.phase==='welcome'){
@@ -87611,8 +87615,8 @@ function relAdvance(){
   if(RUN.line>=OPENING.length){RUN.phase='run';RUN.line=0;RUN.idx=0;RUN.pass=0;}
   return relStep();}
  if(RUN.phase==='run'){
-  RUN.pass++;
-  if(RUN.pass>=RUN.dose){RUN.pass=0;RUN.idx++;}
+  var next=relListNext(RUN.idx,RUN.pass,RUN.dose);
+  RUN.idx=next.idx;RUN.pass=next.pass;
   if(RUN.idx>=(RUN.plan||[]).length){relCoolDown();return;}
   return relStep();}
  if(RUN.phase==='done'){
@@ -88028,11 +88032,12 @@ function relHitRows(H){
    forty was charged for forty and shown forty addresses released. 2 October,
    the owner: "make sure there's an end or stop", and the rule that comes with
    it is that End charges what was released and nothing else. */
+function relReachedCount(n,idx,pass){return Math.min(n,idx+(pass>0?1:0));}
 function relReach(){
  var n=(RUN.plan||[]).length;
  if(RUN.phase==='done')return RUN.reach==null?n:RUN.reach;
  if(RUN.phase!=='run')return 0;
- return Math.min(n,RUN.idx+(RUN.pass>0?1:0));}
+ return relReachedCount(n,RUN.idx,RUN.pass);}
 /* Capture the native reached prefix before cooldown changes the phase or
    truncates the plan. This is the exact local settlement input, not a
    reservation, billing receipt or record write. No script or profile data
@@ -90868,7 +90873,13 @@ function qrRequestOwner(readContext,transport,makeAbort,reviewer,version){
    if(!pass)out.src='Quick Release';
    return Object.freeze(out);
   }
-  return v2?Object.freeze({ok:true,step:step}):Object.freeze({ok:true,head:head});
+  var walkerIssued=false;
+  function walk(){
+   if(!v2||walkerIssued||!validExecution())return null;
+   walkerIssued=true;
+   return qrReviewedWalk(snapshot,step,validExecution,function(){if(execution===token)execution=null;});
+  }
+  return v2?Object.freeze({ok:true,step:step,walk:walk}):Object.freeze({ok:true,head:head});
  }
  async function start(requestId,input){
   var old=active,ticket={controller:null};active=ticket;execution=null;
@@ -90918,6 +90929,44 @@ function qrRequestOwner(readContext,transport,makeAbort,reviewer,version){
   }
  }
  return Object.freeze({start:start,cancel:cancel,isCurrent:isCurrent,review:review,claim:claim,claimNative:claimNative,pending:function(){return active!==null;}});
+}
+
+
+/* Candidate-only, read-only playback acknowledgement coordinator. No timers,
+   provider, native RUN writes or settlement authority. Each ticket authorizes
+   exactly one current presentation. Pause discards it; resume repeats the
+   coordinate. Acknowledgement is a host assertion, not proof of hearing.
+   Terminal observations contain no text and are never billing receipts. */
+function qrReviewedWalk(snapshot,step,live,revoke){
+ var idx=0,pass=0,pending=null,phase='run',count=snapshot.keys.length,dose=snapshot.dose;
+ function observation(){
+  return Object.freeze({phase:phase,acknowledged:idx*dose+pass,reach:relReachedCount(count,idx,pass),planN:count});
+ }
+ function end(state){phase=state;pending=null;revoke();return observation();}
+ function check(){
+  if(phase!=='run'&&phase!=='paused')return false;
+  if(!live()){end('revoked');return false;}
+  return true;
+ }
+ function current(){
+  if(!check()||phase!=='run')return null;
+  var k=snapshot.keys[idx],bits=k&&k.split(':'),at=bits&&{n:BY[+bits[0]],ch:CHAN.find(function(c){return c[0]+c[2]===bits[1];}),line:+bits[2],key:k};
+  var row=at&&step(at,pass);
+  if(!row){end('revoked');return null;}
+  if(!pending)pending=Object.freeze({idx:idx,pass:pass,key:k,text:row.text,truth:row.truth,kind:row.kind});
+  return pending;
+ }
+ function acknowledge(ticket){
+  if(!check()||phase!=='run'||!pending||ticket!==pending||current()!==ticket)return false;
+  pending=null;var next=relListNext(idx,pass,dose);idx=next.idx;pass=next.pass;
+  if(idx>=count)end('complete');
+  return true;
+ }
+ function pause(){if(!check()||phase!=='run')return false;pending=null;phase='paused';return true;}
+ function resume(){if(!check()||phase!=='paused')return false;phase='run';return true;}
+ function stop(){if(check())return end('stopped');return observation();}
+ function state(){check();return observation();}
+ return Object.freeze({current:current,acknowledge:acknowledge,pause:pause,resume:resume,stop:stop,state:state});
 }
 
 /* V2 structural review envelope, wired only to an explicitly selected
@@ -120918,5 +120967,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="009223174"></div>
+<div id="eof" hidden data-len="009225676"></div>
 </body></html>
