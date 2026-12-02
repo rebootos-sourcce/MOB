@@ -429,12 +429,10 @@
        as data-build, where the boot guard already reads it and prints it in
        the failure message, and where anybody can read it from the console. It
        is off the card and it is not lost. -->
-  <!-- THE WORDS, 17 November. His: "Words come in, then fade out." One line,
-       one word at a time, under the card and timed in shell/head.html. A
-       definition in the house voice: present tense, a concrete noun, and the
-       product's whole mechanism in nine plain words. Shown only on the script
-       driven boot; a sheet with no script keeps the card as it always was. -->
-  <p class="bx-words"><span style="--w:0">Every</span> <span style="--w:1">story</span> <span style="--w:2">you</span> <span style="--w:3">tell</span> <span style="--w:4">lands</span> <span style="--w:5">somewhere</span> <span style="--w:6">in</span> <span style="--w:7">your</span> <span style="--w:8">body.</span></p>
+  <!-- THE WORDS ARE GONE, 2 December, overriding the 17 November ruling kept
+       here for the record ("Words come in, then fade out", one line under
+       the card). His words this round: no text at the bottom of the boot
+       screen. -->
   </div>
  <!-- THE WAY OUT WAS BUILT AND NEVER SHOWN.
 
@@ -1103,6 +1101,17 @@
         don't even see it." It lies on the stage now, beside #fzoom. Still two
         rows: DQ and CQ, then the four. -->
    <div class="fdock" id="fdock" role="group" aria-label="Readings">
+    <!-- VITALITY, AWARENESS, WILL AND RADIANCE MOVE TO THE TOP, 2 December,
+         his words on this rail's order: "root energetics, vitality,
+         awareness, will, radiance... underneath that, the bar is CQ, DQ,
+         positive, negative, masculine, feminine, and then underneath that,
+         the right, wrong action, and then underneath that, flow." The four
+         were the last thing #keylo wrote, under Flow's own foot; they are
+         their own host now, #keytop, first inside #fdock so they sit right
+         under Root Energetics, which stands just above this div in the
+         document. ui/ui.js writes them here now and writes only Flow into
+         #keylo, which keeps its own place at the foot of the rail. -->
+    <div class="rb-orbs" id="keytop" role="group" aria-label="Vitality, awareness, will and radiance"></div>
     <!-- TWO FAMILIES, PAIRS FIRST, 30 October. r1 from mockups/dual-readings,
          picked by the owner for the left-hand side: "Yeah, those are the
          menus I like." A pair is one reading measured from a centre, so it is
@@ -1161,9 +1170,19 @@
          other, each carrying the strongest of its own three gates. Every
          one of the six still has its own door, reached the way it always
          was; nothing here reads it twice. -->
-    <div class="fdrow">
-     <div class="polbar" id="actbar" role="img" tabindex="0" aria-label="Action. Right action against wrong action."></div>
-    </div>
+    <!-- THE SIX, NOT THE ONE PAIR, 2 December, his words: "right action and
+         wrong action are the six prongs coming off the center of the CQ in
+         the Field node... those six buttons are the ones that should be on
+         the left-hand side... 3 icons on top, 3 icons on bottom." This
+         replaces the single pair bar above with the Field's own six gates
+         (VERP, engine/verp.js; GATEGLYPH, engine/data/canon.js), the same
+         rbOrb ring tile #keytop above already draws for Vitality and its
+         three, awareness/detachment/intention on top and
+         ignorance/attachment/aversion under, each still its own door
+         (stOpenVerp, ui/stdash.js, through runQDrill's own verp: case, ui/
+         drills.js). #actbar keeps its id for every gate and test that reads
+         it by name; only its own shape, a bar, is gone. -->
+    <div class="rb-orbs" id="actbar" role="group" aria-label="The six moves: awareness, detachment and intention against ignorance, attachment and aversion"></div>
     <div class="keylo" id="keylo" aria-label="What is moving through you"></div>
    </div>
    <!-- THE ENERGY AND PSYCHE BLOCKS ARE GONE FROM THE FIELD, 30 November, his
@@ -1558,8 +1577,25 @@
     <button class="lsec-hd" type="button"><span><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.4" r="3.6"/><path d="M5.2 19.6c.9-3.6 3.6-5.6 6.8-5.6s5.9 2 6.8 5.6"/></svg>Client</span><i></i></button>
     <div class="lsec-bd"><div id="prrail"></div></div>
    </div>
-   <div class="lsec" data-rail="right" data-sec="sel">
-    <button class="lsec-hd" type="button"><span><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.8l12 7.4-5.4 1.4 3.2 6.2-2.6 1.4-3.2-6.2L6 18z"/></svg>Selection</span><i></i></button>
+   <!-- THE MENU IS GONE, 2 December, his words: "that selection menu needs
+        to go away" and its content styles "should be merged" with
+        Insight's own. Selection kept its own name, "Selection", and its
+        own clickable header/chevron for longer than that was the right
+        call, two things above the content itself: whether it could be
+        opened or shut, and that it stood as a second named display next
+        to Insight's. The outer div, its data-rail/data-sec and the two
+        ids inside it are untouched on purpose: a long list of per-tab
+        rules elsewhere in this build (shell/head.html, ui/practitioner.js,
+        tests/dashavatar.js, tests/insightrail.js) key on
+        .lsec[data-sec="sel"] to decide what stays visible on a given
+        surface, and none of that is what he asked changed. data-fixed is
+        the same attribute Insight's own header already carries for the
+        same reason (30 November, "get rid of that right panel's ability
+        to close"); its own CSS rule in shell/head.html gives this section
+        Insight's background, border and radius with no seam between
+        them, so the two read as one continuous display rather than two
+        stacked cards. -->
+   <div class="lsec" data-rail="right" data-sec="sel" data-fixed>
     <div class="lsec-bd">
      <div id="rdrill" style="display:none"></div>
      <div id="rdrill-none" class="rel-note"><b>Nothing selected.</b><span>Pick an address, a pattern or a row above to read it here.</span></div>

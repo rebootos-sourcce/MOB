@@ -4815,7 +4815,9 @@ function stRelModel(){
    and a wave */
 var ST_FLD_IC={speed:'<path d="M4.5 16a7.5 7.5 0 0 1 15 0"/><path d="M12 16l3.6-4.2"/><circle cx="12" cy="16" r="1.3"/>',
  dose:'<path d="M5 9.5h12.5l-3-3M19 14.5H6.5l3 3"/>',
- tone:'<path d="M4 12h1.5M8 8.5v7M12 5.5v13M16 9v6M20 11v2"/>'};
+ tone:'<path d="M4 12h1.5M8 8.5v7M12 5.5v13M16 9v6M20 11v2"/>',
+ /* a speech bubble, for the fourth cell below */
+ voice:'<path d="M4 7.5a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v5a3 3 0 0 1-3 3h-6.5l-3.8 2.8v-2.8H7a3 3 0 0 1-3-3v-5z"/>'};
 function stReframeDraft(){
  if(!srcHistoryAllowed(SRC_HISTORY_GRANT)||STV.unsaved||ST_TEXT.trim())return null;
  return srcCheckingReframe(CURP,STV.lastT,true);
@@ -4919,8 +4921,29 @@ function stRelPanel(){
      own, separate gate from showOnly()); moving it inside rel-fields ties
      its visibility to theirs too, which reads as one setting group doing
      one job (how the run plays) rather than a regression, since nothing
-     here is a run control a worked example could act on anyway. */
-  +(showOnly()?'':'<div class="rel-fields st-fields">'
+     here is a run control a worked example could act on anyway.
+     VOICE JOINS IT HERE, 2 December, his words: "I see audio. I don't see
+     binaural unless it's audio... it seems like one of the voice styles is
+     missing." Real gap, confirmed: this panel's own Release button
+     (#strun) fires the exact same run as the full card (ui/release.js,
+     relgo), so narration already plays here whenever the full card's own
+     Voice preference is on, but nothing on this panel let a person set
+     that preference, or even see it exists, before pressing Release. The
+     fix mirrors how Binaural got here: its own compact cell, same
+     accTog/relAudioSet pair the full card's Voice switch already writes
+     (relVoiceWanted, relAudioSet('voice',...)), so there is still one
+     switch and not a second one. The grid's own column count is read off
+     --fldn now rather than fixed at three, since a profile without
+     bedCan() or relVoiceCan() still has to lay out 2, 3 or 4 cells
+     evenly. The deeper choice, Guided against Audiobook pacing
+     (#relplaymode, ui/release.js), stays on the full card only: a four
+     word select does not fit a cell this narrow without crowding the two
+     number fields beside it, and a person who cares sets it once there
+     and it holds for a run started from here too, the same way the
+     Narrator pick already does. */
+  +(showOnly()?'':(function(){
+   var fldn=2+(typeof bedCan==='function'&&bedCan()?1:0)+(typeof relVoiceCan==='function'&&relVoiceCan()?1:0);
+   return '<div class="rel-fields st-fields" style="--fldn:'+fldn+'">';})()
    /* PACE READ RUN SPEED ALREADY ON THE CARD, round LY, his words then:
       "run speed instead of pace." This panel never got that update; round
       of 29 October his words made it plain it still said Pace, so it now
@@ -4964,6 +4987,13 @@ function stRelPanel(){
     /* its header is printed here like the other two now, so accTog's own
        label is hidden in the shell and the switch's aria-label names it */
     ?'<div class="st-relsws st-fld" title="Binaural tone"><span class="st-fldh" aria-hidden="true"><svg viewBox="0 0 24 24">'+ST_FLD_IC.tone+'</svg>Audio</span>'+accTog('Binaural tone','strtone',typeof relToneOn==='function'&&relToneOn(),'')+'</div>':'')
+   /* VOICE, its own cell, 2 December: see THE BINAURAL TOGGLE MOVES INTO
+      THIS SAME ROW above for the reason it is here and not a new row, and
+      VOICE JOINS IT HERE for why. Same gate shape as Binaural's own
+      (relVoiceCan, not bedCan), same accTog/strtone pattern, its own id
+      so the two switches cannot collide. */
+  +((typeof accTog==='function'&&typeof relVoiceCan==='function'&&relVoiceCan())
+    ?'<div class="st-relsws st-fld" title="Voice narration"><span class="st-fldh" aria-hidden="true"><svg viewBox="0 0 24 24">'+ST_FLD_IC.voice+'</svg>Voice</span>'+accTog('Voice narration','strvoice',typeof relVoiceWanted==='function'&&relVoiceWanted(),'')+'</div>':'')
   +'</div>')
   /* ENABLED ON A SELECTION, NOT ON A PRICE, so a spent allowance still
      reaches the card that refuses it and says why. */
@@ -5028,6 +5058,14 @@ function stRelPanel(){
  if((f=document.getElementById('strtone')))f.onclick=function(){
   if(typeof relToneOn!=='function'||typeof uiSet!=='function')return;
   relAudioSet('tone',!relToneOn());
+  if(typeof relRender==='function')relRender();
+  stRelPanel();};
+ /* VOICE, the same pair of calls as Binaural just above, writing the one
+    preference the full card's own Voice switch already reads and writes
+    (relVoiceWanted/relAudioSet('voice',...)), 2 December. */
+ if((f=document.getElementById('strvoice')))f.onclick=function(){
+  if(typeof relVoiceWanted!=='function'||typeof relAudioSet!=='function')return;
+  relAudioSet('voice',!relVoiceWanted());
   if(typeof relRender==='function')relRender();
   stRelPanel();};
  var reframe=document.getElementById('srcdraftreframe');
