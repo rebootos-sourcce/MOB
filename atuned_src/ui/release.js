@@ -1376,10 +1376,29 @@ function relReach(){
    reservation, billing receipt or record write. No script or profile data
    is copied. A future shared usage authority must authorize this run
    separately and reconcile the result of the existing durable save. */
+function relSettlementPrefix(runId,plan,reach){
+ return Object.freeze({runId:runId,planN:plan.length,reach:reach,
+  keys:Object.freeze(plan.slice(0,reach))});
+}
 function relSettlementSlice(){
  var plan=RUN.plan||[], reach=RUN.halted?relReach():plan.length;
- return Object.freeze({runId:RUN.id,planN:plan.length,reach:reach,
-  keys:Object.freeze(plan.slice(0,reach))});
+ return relSettlementPrefix(RUN.id,plan,reach);
+}
+/* Reviewed observations are synthetic timing evidence, never authority to
+   charge or mutate records. Use the same reached-key prefix as ordinary
+   Release, but reject inconsistent, revoked and nonterminal observations. */
+function relReviewedSettlement(runId,plan,dose,observation){
+ if(typeof runId!=='string'||!runId||!Array.isArray(plan)||!plan.length||
+    plan.some(function(k){return typeof k!=='string'||!k;})||
+    new Set(plan).size!==plan.length||[25,50,100].indexOf(dose)<0||
+    !observation||['complete','stopped'].indexOf(observation.phase)<0||
+    observation.planN!==plan.length||!Number.isSafeInteger(observation.acknowledged)||
+    observation.acknowledged<0||observation.acknowledged>plan.length*dose)return null;
+ var ack=observation.acknowledged,
+  reach=relReachedCount(plan.length,Math.floor(ack/dose),ack%dose);
+ if(observation.reach!==reach||
+    (observation.phase==='complete'&&ack!==plan.length*dose))return null;
+ return relSettlementPrefix(runId,plan,reach);
 }
 /* WHAT END DID, IN PLAIN WORDS, on the card the run lands on. Said only when the
    run was cut short, and read off the figures the write used, never typed:
@@ -3391,21 +3410,26 @@ function relReviewedHost(handle,surface,clock){
     typeof handle.walk!=='function'||typeof handle.step!=='function'||!surface||surface.isConnected!==false||
     !clock||typeof clock.set!=='function'||typeof clock.clear!=='function'||REL_REVIEWED_HOST)return null;
  var walk=handle.walk();if(!walk)return null;
- var id=RUN.id,profile=CURP,plan=RUN.plan,dose=RUN.dose,phase='idle',timer=null,
-  generation=0,busy=false,receipt=null,host=null;
- function same(){return RUN.open&&RUN.id===id&&CURP===profile&&RUN.plan===plan&&RUN.dose===dose&&RUN.phase==='idle'&&surface.isConnected===false;}
+ var id=RUN.id,profile=CURP,plan=RUN.plan,keys=Object.freeze(plan.slice()),dose=RUN.dose,phase='idle',timer=null,
+  generation=0,busy=false,finishing=false,receipt=null,projection=null,host=null;
+ function same(){return RUN.open&&RUN.id===id&&CURP===profile&&RUN.plan===plan&&RUN.dose===dose&&
+  plan.length===keys.length&&keys.every(function(k,i){return k===plan[i];})&&RUN.phase==='idle'&&surface.isConnected===false;}
  function clear(){
   generation++;var old=timer;timer=null;
   if(old!==null)try{clock.clear(old);}catch(e){}
  }
  function finish(state){
   if(receipt)return receipt;
-  phase=state;clear();
+  if(finishing){phase='revoked';return null;}
+  finishing=true;phase=state;clear();
   var count=walk.stop();
-  receipt=Object.freeze({phase:state,acknowledged:count.acknowledged,reach:count.reach,planN:count.planN});
+  if(!same()||count.phase==='revoked'||phase==='revoked'||count.phase!==state)phase='revoked';
+  receipt=Object.freeze({phase:phase,acknowledged:count.acknowledged,reach:count.reach,planN:count.planN});
+  projection=relReviewedSettlement(id,keys,dose,receipt);
   if(RUN.id===id&&RUN.plan===plan&&CURP===profile)RUN.books={};
   surface.innerHTML='';
   if(REL_REVIEWED_HOST===host)REL_REVIEWED_HOST=null;
+  finishing=false;
   return receipt;
  }
  function guard(fn,fallback){return function(){
@@ -3449,8 +3473,8 @@ function relReviewedHost(handle,surface,clock){
  function no(){return false;}
  host=Object.freeze({
   start:guard(function(){if(phase!=='idle')return false;phase='run';return paint();},no),
-  pause:guard(function(){if(!same()||phase!=='run'||!walk.pause())return false;phase='paused';clear();return true;},no),
-  resume:guard(function(){if(!same()||phase!=='paused'||!walk.resume())return false;phase='run';return paint();},no),
+  pause:guard(function(){if(!same())return finish('revoked'),false;if(phase!=='run')return false;if(!walk.pause())return finish('revoked'),false;phase='paused';clear();return !receipt;},no),
+  resume:guard(function(){if(!same())return finish('revoked'),false;if(phase!=='paused')return false;if(!walk.resume())return finish('revoked'),false;phase='run';return paint();},no),
   bookmark:guard(function(){
    if(!same()||phase!=='run')return false;
    var ticket=walk.current();if(!ticket)return finish('revoked'),false;
@@ -3462,6 +3486,9 @@ function relReviewedHost(handle,surface,clock){
    return result===true;
   },no),
   stop:guard(function(){return finish('stopped');},function(){return receipt;}),
+  // A candidate-only exact prefix, not a settlement receipt. Do not use
+  // after a different run/profile or mutated plan has replaced this host.
+  settlement:function(){return receipt&&same()?projection:null;},
   state:guard(function(){
    if(!same())return finish('revoked');
    var v=walk.state();if(v.phase==='revoked')return finish('revoked');

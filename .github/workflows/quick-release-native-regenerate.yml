@@ -41,7 +41,7 @@ jobs:
           set -euo pipefail
           test "$(git rev-parse HEAD:atuned_src/MANIFEST)" = "88e226203235d2daadb9191002307b3f14c6af2d"
           test "$(git rev-parse HEAD:atuned_src/shell/head.html)" = "2c63d03ba84cf1a7cf71776164776e9b13181e1c"
-          test "$(git rev-parse HEAD:atuned_src/ui/release.js)" = "ebe44f7bd48591987394d9493bfa8cbfbad9ac2d"
+          test "$(git rev-parse HEAD:atuned_src/ui/release.js)" = "bb5f51712d17a04ddc14578255794601b67fdac3"
           test "$(git rev-parse HEAD:atuned_src/ui/storyui.js)" = "957717de975df854263b155a445dfa59543a7216"
           git diff --exit-code 86bf011a10c8f0d14088587d0e1f353f86a5ceba HEAD -- node_modules
           node -e "if(require('typescript/package.json').version!=='5.9.3')process.exit(1)"
@@ -57,7 +57,7 @@ jobs:
           node tools/quick-release-plan-check.js
           node tools/quick-release-response-check.js
           node tools/quick-release-lifecycle-check.js
-          # R30 adds the native synthetic guided session fixture.
+          # R32 retries candidate recovery with reviewed reached-prefix fixture; gates unchanged.
           node tools/quick-release-native-safety-check.js
           node tests/engine.js
       - name: Install the repository's pinned browser

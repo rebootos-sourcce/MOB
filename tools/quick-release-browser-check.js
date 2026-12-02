@@ -318,7 +318,7 @@ function ok(c,msg){if(c){pass++;console.log('PASS '+msg);}else{fail++;console.er
        if(!session||!session.start())return {ok:false,why:'start',dose};
        const first=latest(),firstRow=surface.querySelector('[aria-current="true"]');
        valid=valid&&!!firstRow&&firstRow.textContent.includes(x.lines[0].tail)&&first.ms>0&&
-        session.state().acknowledged===0&&session.bookmark()&&RUN.books['0:0'].text===x.lines[0].text;
+        session.state().acknowledged===0&&session.settlement()===null&&session.bookmark()&&RUN.books['0:0'].text===x.lines[0].text;
        valid=valid&&session.pause()&&jobs.size===0;first.fn();
        valid=valid&&session.state().acknowledged===0&&session.resume();
        first.fn();valid=valid&&session.state().acknowledged===0;
@@ -328,21 +328,29 @@ function ok(c,msg){if(c){pass++;console.log('PASS '+msg);}else{fail++;console.er
         valid=valid&&row.getAttribute('data-relh')===Math.floor(i/dose)+':'+i%dose&&row.textContent.includes(x.lines[i].tail)&&job.ms>0;
         job.fn();job.fn();
        }
-       const end=session.state();counts.push(end.acknowledged);
-       valid=valid&&end.phase==='complete'&&end.acknowledged===x.lines.length&&end.reach===RUN.plan.length&&
+       const end=session.state(),prefix=session.settlement();counts.push(end.acknowledged);
+       valid=valid&&!!prefix&&Object.isFrozen(prefix)&&Object.isFrozen(prefix.keys)&&prefix.runId===RUN.id&&
+        prefix.reach===RUN.plan.length&&JSON.stringify(prefix.keys)===JSON.stringify(RUN.plan)&&
+        end.phase==='complete'&&end.acknowledged===x.lines.length&&end.reach===RUN.plan.length&&
         jobs.size===0&&surface.innerHTML===''&&Object.keys(RUN.books).length===0&&RUN.phase==='idle'&&h.step(relAt(0),0)===null;
       }
       const x=await owner.start('guided-revoke','Synthetic concern');await owner.review(x);
       const h=owner.claimNative(x),session=relReviewedHost(h,surface,clock);
       if(!session||!session.start())return {ok:false,why:'revoke start'};
       session.bookmark();const late=latest();scope='revoked';late.fn();
-      valid=valid&&session.state().phase==='revoked'&&session.state().acknowledged===0&&surface.innerHTML===''&&jobs.size===0&&Object.keys(RUN.books).length===0;
+      valid=valid&&session.state().phase==='revoked'&&session.state().acknowledged===0&&session.settlement()===null&&surface.innerHTML===''&&jobs.size===0&&Object.keys(RUN.books).length===0;
       scope='synthetic-guided';
+      const z=await owner.start('guided-partial','Synthetic concern');await owner.review(z);
+      const partial=relReviewedHost(owner.claimNative(z),surface,clock);
+      if(!partial||!partial.start())return {ok:false,why:'partial start'};
+      latest().fn();const stopped=partial.stop(),slice=partial.settlement();
+      valid=valid&&stopped.phase==='stopped'&&stopped.acknowledged===1&&!!slice&&slice.reach===1&&
+       JSON.stringify(slice.keys)===JSON.stringify(RUN.plan.slice(0,1))&&surface.innerHTML===''&&jobs.size===0;
       const y=await owner.start('guided-close','Synthetic concern');await owner.review(y);
       const closing=relReviewedHost(owner.claimNative(y),surface,clock);
       if(!closing||!closing.start())return {ok:false,why:'close start'};
       closing.bookmark();const afterClose=latest();relClose();afterClose.fn();
-      valid=valid&&closing.state().phase==='stopped'&&surface.innerHTML===''&&jobs.size===0&&Object.keys(RUN.books).length===0;
+      valid=valid&&closing.state().phase==='stopped'&&closing.settlement()===null&&surface.innerHTML===''&&jobs.size===0&&Object.keys(RUN.books).length===0;
       return {ok:valid&&JSON.stringify(CURP.meter)===before&&JSON.stringify(CURP.work)===work,counts};
      }finally{owner.cancel();relReviewedDispose();RUN.dose=priorDose;relClose();}
     });
