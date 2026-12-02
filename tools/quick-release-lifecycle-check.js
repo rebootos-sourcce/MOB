@@ -24,7 +24,7 @@ const a=new Function(native+'\n'+scriptNative+'\n'+settlementNative+'\n'+qr+'\n'
  "function planAllowance(){return {left:left};} function meterGiftAt(){return null;}",
  "function srcSafe(t){return t.includes('safety-fixture');} function relOpp(){return 'fixture opposite';}",
  "run.plan=meterPlanWhole(profile,[1],CHAN.map(c=>c[0]+c[2]),25,[1]);",
- "return {run,profile,journey:qrTextJourney,recordProjection:qrRecordProjection,owner:qrRequestOwner,prepare:qrPrepare,bind:qrBindResponse,setLeft:n=>left=n,head:qrNativeHeads,short:relShort,split:relSplit,at:key=>{let b=key.split(':');return {key,n:BY[+b[0]],ch:CHAN.find(c=>c[0]+c[2]===b[1]),line:+b[2]};}};"
+ "return {run,profile,journey:qrTextJourney,authorized:qrAuthorizedTextJourney,recordProjection:qrRecordProjection,owner:qrRequestOwner,prepare:qrPrepare,bind:qrBindResponse,setLeft:n=>left=n,head:qrNativeHeads,short:relShort,split:relSplit,at:key=>{let b=key.split(':');return {key,n:BY[+b[0]],ch:CHAN.find(c=>c[0]+c[2]===b[1]),line:+b[2]};}};"
 ].join('\n'))();
 let n=0;
 const ok=(m,c)=>{if(!c)throw Error(m);n++;console.log('PASS '+m);};
@@ -385,6 +385,69 @@ const owner=a.owner(()=>ctx,transport,fakeAbort);
  terminal=false;j=make();await j.start('owned3','fixture');j.stop();hook=()=>j.cancel();
  ok('owned projection rejects reentrant cancel in context read',j.recordProjection()===null&&j.state().phase==='cancelled');
  terminal=false;j=make();hook=()=>j.cancel();ok('reentrant cancel before launch does not start',(await j.start('owned4','fixture')).code==='cancelled');
+ a.run.dose=1;
+ }
+
+ { // Actual request owner and native reviewed walker, injected authority only.
+ a.run.dose=25;
+ const make=(options={})=>{
+  let calls=[],observation,walk,resolveOpen,resolveClose,valid=true;
+  const release=()=>{calls.push('release');return {ok:true,status:options.badRelease?'committed':'released'};};
+  const open=async(req,signal)=>{
+   calls.push('reserve');const result={ok:true,response:passResponse(req),
+    cancel:async()=>release(),complete:async o=>{calls.push('close');observation=o;
+     return options.pendingClose?new Promise(r=>resolveClose=r):options.unknown?{ok:false,code:'settlement-unknown',recover:async()=>{calls.push('lookup');return {ok:true,status:'committed'};}}:{ok:true,status:o.acknowledged||options.badZero?'committed':'released'};}};
+   if(options.denied)return {ok:false,code:'authority'};
+   if(options.unknownReserve)return {ok:false,code:'reservation-unknown',recover:async()=>{calls.push('lookup');return {ok:true,status:options.badLookup?'committed':'released'};}};
+   if(options.pendingOpen)await new Promise(r=>resolveOpen=r);
+   return result;
+  };
+  const review=async()=>{calls.push('review');return !options.denyReview;};
+  const mount=h=>{calls.push('mount');walk=h.walk();return {
+   start:()=>!!walk,stop:()=>walk.stop(),state:()=>walk.state(),settlement:()=>{const x=walk.state();return ['complete','stopped'].includes(x.phase)?{runId:a.run.id,planN:x.planN,reach:x.reach,keys:a.run.plan.slice(0,x.reach)}:null;},
+   pause:()=>walk.pause(),resume:()=>walk.resume(),bookmark:()=>true};};
+  const j=a.authorized(()=>valid?ctx:null,open,review,mount,fakeAbort);
+  return {j,calls,obs:()=>observation,advance:n=>{for(let i=0;i<n;i++){const t=walk.current();if(!t||!walk.acknowledge(t))throw Error('native acknowledgement');}},revoke:()=>valid=false,open:()=>resolveOpen(),close:()=>resolveClose({ok:true,status:'committed'})};
+ };
+ ok('authority composition refuses absent ports',a.authorized(()=>ctx,null,()=>true,()=>null,fakeAbort)===null);
+ let t=make();ok('authority settlement denied before launch',(await t.j.settle()).code==='journey-state');
+ ok('authority gates generation and mount',(await t.j.start('account','synthetic concern')).ok&&t.calls.join(',')==='reserve,review,mount');
+ ok('authority cannot settle nonterminal walk',(await t.j.settle()).code==='terminal-observation'&&t.calls.length===3);
+ t.advance(26);t.j.stop();let result=await t.j.settle({acknowledged:999999});
+ ok('authority close derives owned partial observation',result.ok&&result.status==='committed'&&t.obs().acknowledged===26&&t.obs().reach===2&&t.obs().phase==='stopped');
+ ok('authority duplicate terminal operations reuse first result',(await t.j.cancel()).status==='committed'&&(await t.j.settle()).status==='committed'&&t.calls.filter(x=>x==='close').length===1);
+ t=make();await t.j.start('zero','synthetic concern');t.j.stop();result=await t.j.settle();
+ ok('authority zero reach closes as release',result.status==='released'&&t.obs().acknowledged===0&&t.obs().reach===0);
+ t=make();await t.j.start('full','synthetic concern');t.advance(a.run.plan.length*25);result=await t.j.settle();
+ ok('authority full reach uses exact completion',result.status==='committed'&&t.obs().phase==='complete'&&t.obs().reach===a.run.plan.length);
+ t=make({denied:true});result=await t.j.start('deny','synthetic concern');
+ ok('authority denial prevents reviewer and mount',result.code==='authority'&&t.calls.join(',')==='reserve');
+ t=make({denyReview:true});result=await t.j.start('deny-review','synthetic concern');
+ ok('authority releases hold on native review refusal',result.code==='review-refused'&&t.calls.join(',')==='reserve,review,release');
+ t=make({pendingOpen:true});let pending=t.j.start('cancel-open','synthetic concern');await Promise.resolve();await Promise.resolve();let cancelled=t.j.cancel();t.open();await pending;await cancelled;
+ ok('authority late hold releases without review or mount',t.calls.join(',')==='reserve,release');
+ t=make();await t.j.start('stale','synthetic concern');t.revoke();t.j.stop();await t.j.cancel();
+ ok('authority context revocation releases once',t.calls.filter(x=>x==='release').length===1&&!t.calls.includes('close'));
+ t=make({pendingClose:true});await t.j.start('race','synthetic concern');t.advance(1);t.j.stop();pending=t.j.settle();cancelled=t.j.cancel();await Promise.resolve();t.close();
+ ok('authority cancel cannot race committed close',pending===cancelled&&(await pending).status==='committed'&&!t.calls.includes('release'));
+ t=make({unknown:true});await t.j.start('lost-close','synthetic concern');t.advance(1);t.j.stop();result=await t.j.settle();
+ ok('authority lost close exposes read-only recovery',result.code==='settlement-unknown'&&typeof result.recover==='function'&&(await result.recover()).status==='committed');
+ await t.j.settle();ok('authority unknown outcome never replays close',t.calls.filter(x=>x==='close').length===1&&t.calls.filter(x=>x==='lookup').length===1);
+ t=make({unknownReserve:true});result=await t.j.start('lost-reserve','synthetic concern');
+ ok('authority lost reservation preserves recovery',result.code==='reservation-unknown'&&(await result.recover()).status==='released'&&t.calls.join(',')==='reserve,lookup');
+ t=make();pending=t.j.start('early-cancel','synthetic concern');cancelled=t.j.cancel();await pending;result=await cancelled;
+ ok('authority cancel before send is not a release receipt',result.code==='no-reservation'&&t.calls.length===0);
+ t=make({badRelease:true});await t.j.start('bad-release','synthetic concern');result=await t.j.cancel();
+ ok('authority cancellation rejects incompatible committed receipt',result.code==='settlement-unknown'&&!result.ok);
+ t=make({badZero:true});await t.j.start('bad-zero','synthetic concern');t.j.stop();result=await t.j.settle();
+ ok('authority zero reach refuses committed receipt',result.code==='settlement-unknown');
+ t=make({unknownReserve:true,badLookup:true});result=await t.j.start('bad-lookup','synthetic concern');
+ ok('authority reservation recovery rejects unrelated commit',(await result.recover()).code==='reservation-unknown');
+ t=make();await t.j.start('stale-settle','synthetic concern');t.advance(1);t.j.stop();t.revoke();result=await t.j.settle();
+ ok('authority stale terminal closes by release, not settlement',result.status==='released'&&!t.calls.includes('close'));
+ t=make();await t.j.start('stale-state','synthetic concern');t.revoke();t.j.state();await t.j.cancel();
+ ok('authority stale state observation triggers release exactly once',t.calls.filter(x=>x==='release').length===1);
+ ok('authority fixture never writes local meter',a.profile.meter.unique.length===0);
  a.run.dose=1;
  }
  console.log(n+' passed, 0 failed');

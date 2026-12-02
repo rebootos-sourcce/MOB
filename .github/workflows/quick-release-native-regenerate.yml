@@ -57,7 +57,7 @@ jobs:
           node tools/quick-release-plan-check.js
           node tools/quick-release-response-check.js
           node tools/quick-release-lifecycle-check.js
-          # R40 binds terminal projection and controls to the owned native journey; full R36 and existing gates retained.
+          # R43 composes the existing authority port with the owned Text journey; full R40 and existing gates retained.
           node tools/quick-release-native-safety-check.js
           node tests/engine.js
       - name: Install the repository's pinned browser

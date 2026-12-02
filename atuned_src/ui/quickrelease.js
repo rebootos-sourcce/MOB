@@ -537,6 +537,113 @@ function qrRecordProjection(run,profile,observation,prefix){
   pass:ack%run.dose,halted:observation.phase==='stopped',noWrite:ack===0});
 }
 
+
+/* Candidate composition with the existing authority usage port. The host binds
+   openUsage to its authenticated context and supplies the independent native
+   reviewer. Never install this on the public panel without approved ports.
+   No ledger, network, private capture or writer is introduced here. The
+   authority must atomically validate trusted observation and settle records. */
+function qrAuthorizedTextJourney(readContext,openUsage,reviewer,mount,makeAbort){
+ if([readContext,openUsage,reviewer,mount].some(function(f){return typeof f!=='function';})||openUsage===reviewer)return null;
+ var started=false,cancelled=false,handle=null,launch=null,closing=null,authorityFailure=null;
+ function failure(out,fallback,mode){
+  var code=out&&out.code,allowed=['authority','safety','cancelled','unavailable','reservation-unknown','reservation-held','settlement-unknown','save-refused','review-refused','stale','plan','terminal'];
+  var value={ok:false,code:allowed.indexOf(code)>=0?code:fallback};
+  if(out&&typeof out.recover==='function'&&['reservation-unknown','settlement-unknown'].indexOf(value.code)>=0){
+   value.recover=async function(){
+    try{return receipt(await out.recover(),value.code,mode);}catch(e){return qrFail(value.code);}
+   };
+  }
+  return Object.freeze(value);
+ }
+ function receipt(out,fallback,mode){
+  var statuses=mode==='reserve'?['released','denied']:mode==='release'?['released']:['released','committed'];
+  if(out&&out.ok===true&&statuses.indexOf(out.status)>=0)return Object.freeze({ok:true,status:out.status});
+  return failure(out,fallback,mode);
+ }
+ async function transport(req,signal){
+  var out;
+  try{out=await openUsage(req,signal);}catch(e){authorityFailure=qrFail('reservation-unknown');return null;}
+  if(!out||out.ok!==true){authorityFailure=failure(out,'unavailable','reserve');return null;}
+  if(typeof out.complete!=='function'||typeof out.cancel!=='function'){
+   authorityFailure=qrFail('reservation-unknown');return null;
+  }
+  handle=out;
+  return out.response;
+ }
+ var owner=qrRequestOwner(readContext,transport,makeAbort,reviewer,2);
+ var journey=qrTextJourney(owner,function(){return !cancelled&&!!readContext();},mount,readContext);
+ function close(kind,projection){
+  if(closing)return closing;
+  if(!handle)return Promise.resolve(authorityFailure||qrFail('no-reservation'));
+  // Assign before invoking injected host code; the first terminal operation
+  // wins even if a cancellation or settlement reenters synchronously.
+  closing=Promise.resolve().then(async function(){
+   var mode=kind==='settle'&&projection.acknowledged?'settle':'release';
+   try{
+    var out;
+    if(kind==='settle'){
+     var obs=Object.freeze({phase:projection.halted?'stopped':'complete',acknowledged:projection.acknowledged,
+      planN:projection.plan.length,reach:projection.reach});
+     out=await handle.complete(obs);
+    }else out=await handle.cancel();
+    return receipt(out,'settlement-unknown',mode);
+   }catch(e){return qrFail('settlement-unknown');}
+   finally{handle=null;journey.cancel();}
+  });
+  return closing;
+ }
+ function start(requestId,input){
+  if(started||cancelled)return Promise.resolve(qrFail('journey-state'));
+  started=true;
+  launch=Promise.resolve().then(async function(){
+   if(cancelled)return qrFail('cancelled');
+   var out=await journey.start(requestId,input);
+   if(cancelled||!out.ok){
+    if(handle){
+     var released=await close('cancel');
+     if(!released.ok)return released;
+    }
+    return authorityFailure||(!out.ok?out:qrFail('cancelled'));
+   }
+   return out;
+  });
+  return launch;
+ }
+ function cancel(){
+  if(closing)return closing;
+  cancelled=true;journey.cancel();
+  if(handle)return close('cancel');
+  if(launch)return launch.then(function(){return closing||authorityFailure||qrFail('no-reservation');});
+  return Promise.resolve(qrFail('no-reservation'));
+ }
+ function state(){
+  var out=journey.state();
+  if(out.phase==='cancelled'&&!cancelled&&!closing)cancel();
+  return out;
+ }
+ function settle(){
+  if(closing)return closing;
+  if(cancelled||!handle)return Promise.resolve(qrFail('journey-state'));
+  var p=journey.recordProjection();
+  if(cancelled||closing)return closing||Promise.resolve(qrFail('cancelled'));
+  if(!p){
+   if(journey.state().phase==='cancelled')return cancel();
+   return Promise.resolve(qrFail('terminal-observation'));
+  }
+  return close('settle',p);
+ }
+ function control(name,fallback){
+  if(cancelled||closing)return fallback;
+  var out=journey[name]();
+  state();
+  return out;
+ }
+ return Object.freeze({start:start,cancel:cancel,settle:settle,state:state,
+  stop:function(){return control('stop',null);},pause:function(){return control('pause',false);},
+  resume:function(){return control('resume',false);},bookmark:function(){return control('bookmark',false);}});
+}
+
 /* Imprints preview of the Quick Release controls. No private text or audio
    capture until an approved generation and usage authority is available.
    The allowance is the native record's estimate, not a server reservation.
