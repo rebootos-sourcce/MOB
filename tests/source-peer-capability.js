@@ -6,7 +6,7 @@ const fixture=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures/source_pe
 const E=require('../engine.js');
 const ui=fs.readFileSync(path.join(__dirname,'../atuned_src/ui/storyui.js'),'utf8');
 function part(s,a,b){const i=s.indexOf(a),j=s.indexOf(b,i);if(i<0||j<0)throw Error(a);return s.slice(i,j);}
-const fn=new Function('srcAct',part(ui,'function srcPeerContrast(','function srcHeardLines(')+'\nreturn {contrast:srcPeerContrast,reply:srcPeerDirectAsk,event:srcPeerEvent,whole:srcPeerWhole,social:srcPeerSocialGreeting,brief:srcPeerUncertainBrief,dropEarlier:srcPeerDropEarlierWords,express:srcPeerExpress};')(E.srcAct);
+const fn=new Function('srcAct',part(ui,'function srcPeerContrast(','function srcHeardLines(')+'\nreturn {contrast:srcPeerContrast,reply:srcPeerDirectAsk,event:srcPeerEvent,whole:srcPeerWhole,social:srcPeerSocialGreeting,brief:srcPeerUncertainBrief,dropEarlier:srcPeerDropEarlierWords,express:srcPeerExpress,speakable:srcPeerSpeakableContrast,relation:srcPeerRelation};')(E.srcAct);
 function evaluate(E,fn,fixture){
  const f=fixture, scores={};
  function tally(name,rows){scores[name]={passed:rows.filter(Boolean).length,total:rows.length};}
@@ -567,3 +567,303 @@ let sameVerbPass=0;
 for(const [input,prior,want] of sameVerbCases){const actual=fn.contrast(input,prior);const ok=actual===want&&(!actual||E.srcVetSay(actual,{text:prior?prior+'\n'+input:input,ledger:E.evLedger(input,[],{})},null).ok);sameVerbPass+=Number(ok);if(!ok)console.log('FAIL same-verb adjacency',JSON.stringify({input,prior,want,actual}));}
 console.log('Same-verb adjacency: '+sameVerbPass+'/'+sameVerbCases.length);
 if(sameVerbPass!==sameVerbCases.length)process.exitCode=1;
+
+// R071: render accepted quote pairs without reading quotation marks aloud.
+const speechPairs071=[
+  [
+    "I wanted to call my sister, but I got distracted.",
+    "You wanted to call your sister, but you got distracted."
+  ],
+  [
+    "I was going to take the train, but I missed it.",
+    "You were going to take the train, but you missed it."
+  ],
+  [
+    "I want to be close to my family and I also need space.",
+    "You want to be close to your family, and you also need space."
+  ],
+  [
+    "I hoped to get outside, yet I ended up indoors.",
+    "You hoped to get outside, yet you ended up indoors."
+  ],
+  [
+    "I intended to clean the shed, but I couldn't find the key.",
+    "You intended to clean the shed, but you couldn't find the key."
+  ],
+  [
+    "I hoped to bring my guitar, but I lost my bag.",
+    "You hoped to bring your guitar, but you lost your bag."
+  ],
+  [
+    "I tried to finish the painting, but I was tired.",
+    "You tried to finish the painting, but you were tired."
+  ],
+  [
+    "I plan to visit the museum, but I am busy.",
+    "You plan to visit the museum, but you are busy."
+  ],
+  [
+    "I wanted to call your sister, but I got distracted.",
+    null
+  ],
+  [
+    "I wanted to meet my friend, but I saw her.",
+    null
+  ],
+  [
+    "I wanted to read the book, but I heard my name.",
+    null
+  ],
+  [
+    "I wanted to finish the report, but I might forget.",
+    null
+  ],
+  [
+    "I wanted to call my sister, but she got distracted.",
+    null
+  ],
+  [
+    "I wanted to rest, but I felt like leaving.",
+    null
+  ],
+  [
+    "I wanted to speak up, but I couldn't.",
+    null
+  ],
+  [
+    "I wanted to leave, but I left because I was afraid.",
+    null
+  ],
+  [
+    "I wanted to see my brother, but I got distracted?",
+    null
+  ],
+  [
+    "I wanted to read the letter, but I told my friend.",
+    null
+  ],
+  [
+    "I wanted to tell my friend to call me, but I got distracted.",
+    null
+  ],
+  [
+    "I wanted to ask my friend for help, but I got distracted.",
+    null
+  ],
+  [
+    "I wanted to stay, but I left.",
+    null
+  ]
+];
+let speechPairsPass071=0;
+for(const [input,want] of speechPairs071){
+ const old=fn.contrast(input,'');const actual=fn.speakable(input,old);
+ const vetted=!actual||E.srcVetSay(actual,{text:input,ledger:E.evLedger(input,[],{})},null).ok;
+ const ok=(want===null?actual===old:actual===want&&actual!==old)&&vetted;
+ speechPairsPass071+=Number(ok);if(!ok)console.log('FAIL speech-ready clause pair',JSON.stringify({input,old,actual,want,vetted}));
+}
+console.log('Speech-ready clause pairs: '+speechPairsPass071+'/'+speechPairs071.length);
+if(speechPairsPass071!==speechPairs071.length)process.exitCode=1;
+
+// R072 explicit relationships, not inferred interpretations.
+const relationCases072=[
+  [
+    "I used to want to leave, but now I want to stay.",
+    "contrast",
+    "You used to want to leave. Now you want to stay."
+  ],
+  [
+    "I used to feel worried, but now I feel relieved.",
+    "contrast",
+    "You used to feel worried. Now you feel relieved."
+  ],
+  [
+    "I was upset earlier, but now I feel calmer.",
+    "contrast",
+    "You were upset earlier. Now you feel calmer."
+  ],
+  [
+    "I felt afraid yesterday, but now I am ready.",
+    "contrast",
+    "You felt afraid yesterday. Now you are ready."
+  ],
+  [
+    "I said I was fine when I was actually upset.",
+    "contrast",
+    "You said you were fine, but you were actually upset."
+  ],
+  [
+    "I said I was okay when I was actually worried.",
+    "contrast",
+    "You said you were okay, but you were actually worried."
+  ],
+  [
+    "I told myself I'd speak up, then I couldn't get a word out.",
+    "contrast",
+    "You told yourself you’d speak up, then you couldn't get a word out."
+  ],
+  [
+    "I told myself I would ask for help, then I could not say anything.",
+    "contrast",
+    "You told yourself you’d ask for help, then you could not say anything."
+  ],
+  [
+    "I finally sent the application after putting it off all week.",
+    "contrast",
+    "You finally sent the application after putting it off all week."
+  ],
+  [
+    "I finally finished my project after putting it off for two days.",
+    "contrast",
+    "You finally finished your project after putting it off for two days."
+  ],
+  [
+    "Part of me wants to stay and part of me wants to leave.",
+    "contrast",
+    "Part of you wants to stay, and part of you wants to leave."
+  ],
+  [
+    "Part of me wants to rest but part of me wants to work.",
+    "contrast",
+    "Part of you wants to rest, but part of you wants to work."
+  ],
+  [
+    "My friend said she felt angry.",
+    "whole",
+    "Your friend said she felt angry."
+  ],
+  [
+    "My brother told me he was worried.",
+    "whole",
+    "Your brother told you he was worried."
+  ],
+  [
+    "My teacher asked me if I was ready.",
+    "whole",
+    "Your teacher asked you if you were ready."
+  ],
+  [
+    "My colleague asked me if I felt tired.",
+    "whole",
+    "Your colleague asked you if you felt tired."
+  ],
+  [
+    "It's more about the timing than the task.",
+    "whole",
+    "For you, it’s more about the timing than the task."
+  ],
+  [
+    "I was talking about the report.",
+    "whole",
+    "You were talking about the report."
+  ],
+  [
+    "My daughter called, and I talked with her for an hour.",
+    "whole",
+    "Your daughter called, and you talked with her for an hour."
+  ],
+  [
+    "My brother called and I talked with him for a few minutes.",
+    "whole",
+    "Your brother called, and you talked with him for a few minutes."
+  ],
+  [
+    "I used to feel worried, but now I might feel relieved.",
+    null,
+    null
+  ],
+  [
+    "I used to want to leave, but now I want to leave.",
+    null,
+    null
+  ],
+  [
+    "I used to feel leave, but now I feel stay.",
+    null,
+    null
+  ],
+  [
+    "I was upset earlier, but now she feels calmer.",
+    null,
+    null
+  ],
+  [
+    "She said I was fine when I was actually upset.",
+    null,
+    null
+  ],
+  [
+    "I said I was fine when I was actually upset?",
+    null,
+    null
+  ],
+  [
+    "I told my friend I'd speak up, then I couldn't get a word out.",
+    null,
+    null
+  ],
+  [
+    "I told myself I'd speak up, then I couldn't get a word out because I was afraid.",
+    null,
+    null
+  ],
+  [
+    "I finally sent the application after she put it off all week.",
+    null,
+    null
+  ],
+  [
+    "I finally sent the application and the letter after putting it off all week.",
+    null,
+    null
+  ],
+  [
+    "Part of me wants to stay and part of her wants to leave.",
+    null,
+    null
+  ],
+  [
+    "My friend said I felt angry.",
+    null,
+    null
+  ],
+  [
+    "My friend might have said she felt angry.",
+    null,
+    null
+  ],
+  [
+    "My teacher asked me if she was ready.",
+    null,
+    null
+  ],
+  [
+    "It's more about the timing than the task because she called.",
+    null,
+    null
+  ],
+  [
+    "I was talking about the report?",
+    null,
+    null
+  ],
+  [
+    "My daughter called, and we talked for an hour.",
+    null,
+    null
+  ],
+  [
+    "My daughter called, and I talked with her for an hour?",
+    null,
+    null
+  ]
+];
+let relationPass072=0;
+for(const [input,kind,want] of relationCases072){
+ const actual=fn.relation(input);
+ const vetted=!actual||E.srcVetSay(actual.line,{text:input,ledger:E.evLedger(input,[],{})},null).ok;
+ const ok=(kind===null?actual===null:actual?.kind===kind&&actual?.line===want)&&vetted;
+ relationPass072+=Number(ok);if(!ok)console.log('FAIL explicit relationship',JSON.stringify({input,kind,want,actual,vetted}));
+}
+console.log('Explicit relationship regression: '+relationPass072+'/'+relationCases072.length);
+if(relationPass072!==relationCases072.length)process.exitCode=1;

@@ -1460,6 +1460,14 @@ require('./net.js').guardBrowser(browser);
     const mixed=await replay(["I am looking forward to the trip, but I will miss home."]);
     ok([event,adjacent,mixed].every(valid)&&/came home early and cooked lunch/i.test(event.rows[0].line)&&/colleague stopped by yesterday/i.test(event.rows[1].line)&&/finish the letter/i.test(adjacent.rows[1].line)&&/get around to it/i.test(adjacent.rows[1].line)&&/looking forward to the trip/i.test(mixed.rows[0].line)&&/will miss home/i.test(mixed.rows[0].line),
       'whole events, mixed preferences and adjacent intentions remain grounded: '+JSON.stringify({event,adjacent,mixed}));
+    const spokenPairs=await Promise.all([["I wanted to call my sister, but I got distracted."],["I was going to take the train, but I missed it."],["I want to be close to my family and I also need space."]].map(replay));
+    const spokenExpected=["You wanted to call your sister, but you got distracted.","You were going to take the train, but you missed it.","You want to be close to your family, and you also need space."];
+    ok(spokenPairs.every((x,i)=>valid(x)&&x.rows[0].line===spokenExpected[i]),
+      'accepted clause pairs speak in ordinary second-person phrasing: '+JSON.stringify(spokenPairs));
+    const relations=await Promise.all([["I used to want to leave, but now I want to stay."],["I said I was fine when I was actually upset."],["I finally sent the application after putting it off all week."],["Part of me wants to stay and part of me wants to leave."],["My friend said she felt angry."],["My teacher asked me if I was ready."]].map(replay));
+    const relationExpected=["You used to want to leave. Now you want to stay.","You said you were fine, but you were actually upset.","You finally sent the application after putting it off all week.","Part of you wants to stay, and part of you wants to leave.","Your friend said she felt angry.","Your teacher asked you if you were ready."];
+    ok(relations.every((x,i)=>valid(x)&&x.rows[0].line===relationExpected[i]),
+      'explicit relationships preserve time, intention, output and attribution: '+JSON.stringify(relations));
     const social=await replay(['Hi.','How are you?',"I don't know yet."]);
     ok(valid(social)&&/thanks for asking/i.test(social.rows[1].line)&&/not to know|not know|settle that/i.test(social.rows[2].line)&&!social.rows[2].line.includes('?'),
       'social courtesy and uncertainty receive relevant nonprompting replies: '+JSON.stringify(social));

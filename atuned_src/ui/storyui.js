@@ -4044,12 +4044,54 @@ function srcPeerExpress(text,prior,quiet){
  }
  return '';
 }
+/* Explicit relationships: preserve time, attribution and stated intention/output.
+   No inferred cause, condition, emotion or decision. */
+function srcPeerRelation(text){
+ var raw=String(text||'').trim().replace(/\.$/,'');
+ if(!raw||raw.length>180||/[."“”‘\n\r?!:;]/.test(raw))return null;
+ var t=raw.replace(/’/g,"'");
+ var affect='(?:worried|afraid|upset|sad|angry|relieved|calm|calmer|happy|glad|ready|excited|tired|frustrated|disappointed|confused|hopeful)';
+ var action='(?:stay|leave|wait|speak up|stay quiet|go home|rest|work|study|ask for help|take a break|say no|say yes|make a decision)';
+ var person='(?:sister|brother|mother|father|friend|partner|colleague|manager|teacher|daughter|son|child|neighbor|neighbour)';
+ var r=function(kind,line){return {kind:kind,line:line};}, m=function(p){return new RegExp(p,'i').exec(t);};
+ var q=m('^I used to (want to|feel) ('+action+'|'+affect+'),? but now I (want to|feel) ('+action+'|'+affect+')$');
+ if(q&&q[1].toLowerCase()===q[3].toLowerCase()){
+  var v=q[1].toLowerCase(), valid=new RegExp('^'+(v==='feel'?affect:action)+'$','i');
+  if(valid.test(q[2])&&valid.test(q[4])&&q[2].toLowerCase()!==q[4].toLowerCase())return r('contrast','You used to '+v+' '+q[2]+'. Now you '+v+' '+q[4]+'.');
+ }
+ q=m('^I (was|felt) ('+affect+') (earlier|yesterday|this morning|last night),? but now I (am|feel) ('+affect+')$');
+ if(q&&q[2].toLowerCase()!==q[5].toLowerCase())return r('contrast','You '+(q[1].toLowerCase()==='was'?'were':'felt')+' '+q[2]+' '+q[3]+'. Now you '+(q[4].toLowerCase()==='am'?'are':'feel')+' '+q[5]+'.');
+ q=m('^I said I was (fine|okay|all right|alright),? when I was actually ('+affect+')$');
+ if(q)return r('contrast','You said you were '+q[1]+', but you were actually '+q[2]+'.');
+ q=m("^I told myself I(?:'d| would) ("+action+"),? then I (couldn't|could not) (get a word out|say anything|speak up|say no|leave|ask for help)$");
+ if(q)return r('contrast','You told yourself you’d '+q[1]+', then you '+q[2]+' '+q[3]+'.');
+ var task='(?:the|my|a) (?:application|report|project|assignment|letter|form|message|book|course|essay|document)';
+ var duration='(?:all week|all day|for (?:one|two|three|four|five|six|seven|several|a few) (?:days|weeks|hours)|until today)';
+ q=m('^I finally (sent|finished|completed|submitted|returned|wrote) ('+task+') after putting it off ('+duration+')$');
+ if(q)return r('contrast','You finally '+q[1]+' '+q[2].replace(/\bmy\b/gi,'your')+' after putting it off '+q[3]+'.');
+ q=m('^Part of me wants to ('+action+') (and|but) part of me wants to ('+action+')$');
+ if(q&&q[1].toLowerCase()!==q[3].toLowerCase())return r('contrast','Part of you wants to '+q[1]+', '+q[2].toLowerCase()+' part of you wants to '+q[3]+'.');
+ q=m('^My ('+person+') (said|told me) (he|she|they) (felt|was|were) ('+affect+')$');
+ if(q)return r('whole','Your '+q[1]+' '+q[2].replace(/\bme\b/gi,'you')+' '+q[3]+' '+q[4]+' '+q[5]+'.');
+ q=m('^My ('+person+') asked me if I (was|felt) ('+affect+')$');
+ if(q)return r('whole','Your '+q[1]+' asked you if you '+(q[2].toLowerCase()==='was'?'were':'felt')+' '+q[3]+'.');
+ var topic='(?:the|my) (?:timing|task|noise|person|report|letter|meeting|call|appointment|conversation|decision|schedule|plan|message|work)';
+ q=m("^It(?:'s| is) more about ("+topic+") than ("+topic+")$");
+ if(q&&q[1].toLowerCase()!==q[2].toLowerCase())return r('whole','For you, it’s more about '+q[1].replace(/\bmy\b/gi,'your')+' than '+q[2].replace(/\bmy\b/gi,'your')+'.');
+ q=m('^I was talking about ('+topic+')$');
+ if(q)return r('whole','You were talking about '+q[1].replace(/\bmy\b/gi,'your')+'.');
+ q=m('^My ('+person+') called,? and I talked with (him|her|them) for (an hour|a few minutes|two hours|half an hour)$');
+ if(q)return r('whole','Your '+q[1]+' called, and you talked with '+q[2]+' for '+q[3]+'.');
+ return null;
+}
 function srcPeerWhole(text,prior,quiet){
  var raw=String(text||'').trim().replace(/\.$/,'');
  if(!raw||raw.length>180||/["“”‘\n?!:;]/.test(raw)||(/\b(?:because|unless|although|when|if|while|as though)\b/i.test(raw)&&!/^my \w+ asked me if i /i.test(raw)))return '';
  var t=raw.replace(/’/g,"'");
  var noun='(?:(?!and\\b|but\\b|or\\b|i\\b|he\\b|she\\b|they\\b|we\\b|you\\b|said\\b|asked\\b|told\\b|not\\b|never\\b|might\\b|maybe\\b)[a-z][a-z-]*)(?: (?:(?!and\\b|but\\b|or\\b|i\\b|he\\b|she\\b|they\\b|we\\b|you\\b|said\\b|asked\\b|told\\b|not\\b|never\\b|might\\b|maybe\\b)[a-z][a-z-]*)){0,5}';
  var match=function(pattern){return new RegExp(pattern,'i').test(t);};
+ var relation=!quiet?srcPeerRelation(raw):null;
+ if(relation&&relation.kind==='whole')return relation.line;
  var express=srcPeerExpress(raw,prior,quiet);
  if(express)return express;
  var quote=function(s){return 'I hear you: “'+s+'”.';};
@@ -4091,6 +4133,24 @@ function srcPeerDropEarlierWords(heardLines,words){
  var collision=(words||[]).some(function(w){var term=norm(w);return term.trim()&&line.indexOf(term)>=0;});
  return collision?{lines:heardLines.lines.slice(1),sp:''}:heardLines;
 }
+/* Speak a supported, explicit clause pair as conversation rather than
+   reading two quotations aloud. The existing recognizer owns acceptance.
+   Ambiguous address, nested speech or perspective stays verbatim. */
+function srcPeerSpeakableContrast(text,peer){
+ if(!peer||peer!==srcPeerClausePair(text))return peer;
+ var raw=String(text||'').trim().replace(/\.$/,'');
+ var pair=/^(I .+?),?\s+(but|yet|and)\s+(I .+)$/i.exec(raw);
+ if(!pair)return peer;
+ var a=pair[1], b=pair[3];
+ var ambiguous=/\b(?:you|your|yours|yourself|he|she|they|we|him|her|them|his|their|our|us|myself|ourselves|themselves|himself|herself|say|said|tell|told|ask|asked|think|thought|wonder|wondered|believed|knew|heard|saw|felt like|feel like|as if)\b/i;
+ if(ambiguous.test(a)||ambiguous.test(b)||/\bI\b/i.test(a.slice(2))||/\bI\b/i.test(b.slice(2)))return peer;
+ var person=function(v){
+  return v.replace(/^I was\b/i,'you were').replace(/^I am\b/i,'you are')
+   .replace(/^I\b/i,'you').replace(/\bmy\b/gi,'your').replace(/\bme\b/gi,'you');
+ };
+ var first=person(a);
+ return first.charAt(0).toUpperCase()+first.slice(1)+', '+pair[2].toLowerCase()+' '+person(b)+'.';
+}
 function srcHeardLines(noAsk){
  if(noAsk)return {lines:SRC_QUIET_HEARD.slice(), sp:''};
  var t=null, done=[], pend=null, previous=null, latest=null;
@@ -4101,6 +4161,11 @@ function srcHeardLines(noAsk){
  if(!latest||latest!==srcLatestUserTurn())return {lines:SRC_HEARD.slice(),sp:''};
  var prior=srcPeerAdjacent(previous,latest,ST_TEXT,SRC_FROM);
  var peer=t&&!srcSafe(t)?srcPeerContrast(t,prior):'';
+ var relation=!peer&&t&&!srcSafe(t)?srcPeerRelation(t):null;
+ if(relation&&relation.kind==='contrast'&&srcVetSay(relation.line,{text:t,ledger:evLedger(t,[],{})},null).ok)peer=relation.line;
+ // Prefer a grounded conversational rendering, never bypass the original vet.
+ var spoken=srcPeerSpeakableContrast(t,peer);
+ if(spoken!==peer&&srcVetSay(spoken,{text:prior?prior+'\n'+t:t,ledger:evLedger(t,[],{})},null).ok)peer=spoken;
  var peerKey='contrast|'+peer.toLowerCase();
  if(peer&&!done.some(function(r){return r.sp===peerKey;})&&
     srcVetSay(peer,{text:prior?prior+'\n'+t:t,ledger:evLedger(t,[],{})},null).ok)
