@@ -57,7 +57,7 @@ jobs:
           node tools/quick-release-plan-check.js
           node tools/quick-release-response-check.js
           node tools/quick-release-lifecycle-check.js
-          # R32 retries candidate recovery with reviewed reached-prefix fixture; gates unchanged.
+          # R33 fixes the extracted planner teardown dependency after run 46935056071; gates unchanged.
           node tools/quick-release-native-safety-check.js
           node tests/engine.js
       - name: Install the repository's pinned browser

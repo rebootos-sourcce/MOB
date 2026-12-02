@@ -21,20 +21,21 @@ const native=[schema.match(/const LINES_PER_CH=\d+;/)[0],
  get(schema,'meterPlanWhole','return out;}'),get(schema,'meterBudget','allow:a};}'),
  get(src,'relBudget','.cap;}'),get(src,'relReached','return on[n.i];});}'),
  get(src,'relPlan',')):[];}'),get(src,'relMode','relRender();}'),
- get(src,'relPick','RUN.open=true; relRender();}')].join('\n');
+ get(src,'relReviewedDispose','\n}'),get(src,'relPick','RUN.open=true; relRender();}')].join('\n');
 const a=new Function(native+'\n'+[
- "var RUN={speed:2.2,dose:100,quickLimit:null}, CURP={meter:{unique:[]}}, left=100, BY={};",
+ "var disposed=0, REL_REVIEWED_HOST={stop(){disposed++;}}, RUN={speed:2.2,dose:100,quickLimit:null}, CURP={meter:{unique:[]}}, left=100, BY={};",
  "for(var i=1;i<=30;i++)BY[i]={i:i,cf:'fixture',sq:i};",
  "function planAllowance(){return {left:left};} function meterGiftAt(){return null;}",
  "function relHvStop(){} function relRunId(){return 'fixture';} function relHush(){}",
  "function relTicker(){} function relGroups(){return [];} function relRender(){}",
  "function relRerunPlan(){return ['1:Llimit:0'];}",
- "return {RUN:RUN,CURP:CURP,pick:relPick,mode:relMode,setLeft:n=>left=n,nativeMax:RUN_MAX,ids:Object.keys(BY).map(Number)};"
+ "return {RUN:RUN,CURP:CURP,pick:relPick,mode:relMode,setLeft:n=>left=n,nativeMax:RUN_MAX,disposed:()=>disposed,ids:Object.keys(BY).map(Number)};"
 ].join('\n'))();
 let passed=0;
 const ok=(label,condition)=>{if(!condition)throw Error(label);passed++;console.log('PASS '+label);};
 ok('native ceiling remains 25',a.nativeMax===25);
 a.pick(a.ids);
+ok('native pick disposes previous reviewed host once',a.disposed()===1);
 ok('normal release 24 whole keys',a.RUN.plan.length===24);
 ok('normal limit cleared',a.RUN.quickLimit===null);
 for(const n of [25,50,100]){
@@ -63,6 +64,7 @@ a.setLeft(3);a.CURP.meter.unique=Array.from({length:50},(_,i)=>'30:Llimit:'+i);
 a.pick(a.ids,{quickLimit:25});
 ok('partially exhausted address fits three remaining',a.RUN.plan.length===3&&a.RUN.queue[0].i===30);
 ok('planning never mutates meter',a.CURP.meter.unique.length===50);
+ok('subsequent picks do not redispose old host',a.disposed()===1);
 
 /* Actual native entry points, with mocked host effects. The quick planning
    path must remain unable to speak, progress or save before authorization. */
