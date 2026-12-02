@@ -6,7 +6,7 @@ const fixture=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures/source_pe
 const E=require('../engine.js');
 const ui=fs.readFileSync(path.join(__dirname,'../atuned_src/ui/storyui.js'),'utf8');
 function part(s,a,b){const i=s.indexOf(a),j=s.indexOf(b,i);if(i<0||j<0)throw Error(a);return s.slice(i,j);}
-const fn=new Function('srcAct',part(ui,'function srcPeerContrast(','function srcHeardLines(')+'\nreturn {contrast:srcPeerContrast,reply:srcPeerDirectAsk,event:srcPeerEvent,whole:srcPeerWhole,social:srcPeerSocialGreeting,brief:srcPeerUncertainBrief};')(E.srcAct);
+const fn=new Function('srcAct',part(ui,'function srcPeerContrast(','function srcHeardLines(')+'\nreturn {contrast:srcPeerContrast,reply:srcPeerDirectAsk,event:srcPeerEvent,whole:srcPeerWhole,social:srcPeerSocialGreeting,brief:srcPeerUncertainBrief,dropEarlier:srcPeerDropEarlierWords};')(E.srcAct);
 function evaluate(E,fn,fixture){
  const f=fixture, scores={};
  function tally(name,rows){scores[name]={passed:rows.filter(Boolean).length,total:rows.length};}
@@ -468,3 +468,25 @@ let intentPass=0;for(const [input,want] of intentCases062){const actual=E.srcInt
 const quietBound=fn.whole("But I didn't get around to it.","I hoped to finish the letter.",true)==='';
 console.log('Whole-clause regression: '+wholePass+'/'+wholeCases.length+'; explicit intents '+intentPass+'/'+intentCases062.length+'; quiet boundary '+quietBound);
 if(wholePass!==wholeCases.length||intentPass!==intentCases062.length||!quietBound)process.exitCode=1;
+
+// R064: whole/fragment fallback must not re-echo an earlier seat cue.
+const carryCases=[
+ ['I hear you: “My sister said she was afraid”.','whole|x',['afraid'],true],
+ ['You were not afraid.','whole|x',['AFRAID'],true],
+ ['You said “afraid”.','afraid',['afraid'],true],
+ ['I hear you: “My sister said she was angry”.','whole|x',['afraid'],false],
+ ['You made dinner.','whole|x',['afraid'],false],
+ ['You were fearless.','whole|x',['fear'],false],
+ ['You said “not good enough”.','whole|x',['good enough'],true],
+ ['I hear you.','',['afraid'],false],
+ ['You made dinner.','whole|x',[],false]
+];
+let carryPass=0;
+for(const [line,sp,words,drop] of carryCases){
+ const before={lines:[line,'Okay.','I’m here.'],sp};
+ const after=fn.dropEarlier(before,words);
+ const ok=drop?after.sp===''&&after.lines.join('|')==='Okay.|I’m here.':after===before;
+ carryPass+=Number(ok);if(!ok)console.log('FAIL earlier cue fallback',JSON.stringify({line,sp,words,after}));
+}
+console.log('Earlier cue fallback regression: '+carryPass+'/'+carryCases.length);
+if(carryPass!==carryCases.length)process.exitCode=1;

@@ -3545,7 +3545,11 @@ function srcChatCur(turn,heard,q,ask){
     repeating an evidence-seat mirror. Keep the existing safety, quiet,
     explicit question, correction and reflection paths above it. */
  else if(turn.move==='listen'&&hl.sp.indexOf('contrast|')===0){r.key='say|'; lines=[hl.lines[0]];}
- else if(turn.move==='listen'&&!turn.history&&srcPeerLeaveEarlierSeat(heard,keys)){r.key='say|'; lines=[];}
+ else if(turn.move==='listen'&&!turn.history&&srcPeerLeaveEarlierSeat(heard,keys)){
+  r.key='say|'; lines=[];
+  var priorLedger=srcLedgerNow(), priorClaim=priorLedger.claims[priorLedger.thread||top.seat];
+  hl=srcPeerDropEarlierWords(hl,((priorClaim&&priorClaim.words)||[]).concat(top.words||[]));
+ }
  else if(top){var L=srcLedgerNow(), c=(L.thread&&L.claims[L.thread])||top, w=srcQuote(c.words), ctx={text:srcConvText(), ledger:L};
   /* SAID AS FACT ONCE THE PERSON SAID IT FITS, SAID AS A GUESS BEFORE, 17
      November. It used to drop the place outright until a yes, which is why
@@ -4041,6 +4045,16 @@ function srcPeerQuietCurrent(){
  if(!row||srcSafe(row.t)||srcHear(row.t,null).seats.length)return '';
  var line=srcPeerEvent(row.t)||srcPeerWhole(row.t,'',true);
  return line&&srcVetSay(line,{text:row.t,ledger:evLedger(row.t,[],{})},null).ok?line:'';
+}
+/* A neutral turn must not echo the earlier seat's own cue through a
+   whole-clause or fragment fallback. Compare complete normalized words;
+   keep unrelated current-turn reflections and the ordinary listening pool. */
+function srcPeerDropEarlierWords(heardLines,words){
+ if(!heardLines.sp||!heardLines.lines.length)return heardLines;
+ var norm=function(s){return ' '+String(s||'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim()+' ';};
+ var line=norm(heardLines.lines[0]);
+ var collision=(words||[]).some(function(w){var term=norm(w);return term.trim()&&line.indexOf(term)>=0;});
+ return collision?{lines:heardLines.lines.slice(1),sp:''}:heardLines;
 }
 function srcHeardLines(noAsk){
  if(noAsk)return {lines:SRC_QUIET_HEARD.slice(), sp:''};
