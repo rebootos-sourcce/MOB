@@ -1,5 +1,6 @@
 {
   "about": [
+    "Raised 2 December: srcchat 201 to 203, after cumulative integration checks passed (203 passed, 0 failed) in canonical run 46933907295.",
     "Raised 1 December: srcchat 199 to 201, after cumulative integration checks passed (201 passed, 0 failed) in canonical run 46825943766.",
     "Raised 1 December: srcchat 198 to 199, after cumulative integration checks passed (199 passed, 0 failed) in canonical run 46821412950.",
     "Raised 1 December: collide 965 to 970, after cumulative integration checks passed (970 passed, 0 failed) in canonical run 46799245727.",
@@ -179,7 +180,7 @@
     "journey2": 140,
     "onboarding2": 244,
     "sniffpage": 74,
-    "srcchat": 201,
+    "srcchat": 203,
     "source-alpha-flow": 63,
     "practitioner": 65,
     "release-screen": 237,
