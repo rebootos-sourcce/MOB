@@ -1,5 +1,6 @@
 {
   "about": [
+    "Raised 1 December: srcchat 199 to 201, after cumulative integration checks passed (201 passed, 0 failed) in canonical run 46825943766.",
     "Raised 1 December: srcchat 198 to 199, after cumulative integration checks passed (199 passed, 0 failed) in canonical run 46821412950.",
     "Raised 1 December: collide 965 to 970, after cumulative integration checks passed (970 passed, 0 failed) in canonical run 46799245727.",
     "Raised 1 December: copy 165 to 175 and grapheditor 73 to 81; actual current candidate run 46795825045 jobs 143169557138 and 143169557448, both zero functional failures, count drift gates explicitly require these increases. SOURCE floors 198 and 134 retained.",
@@ -178,7 +179,7 @@
     "journey2": 140,
     "onboarding2": 244,
     "sniffpage": 74,
-    "srcchat": 199,
+    "srcchat": 201,
     "source-alpha-flow": 63,
     "practitioner": 65,
     "release-screen": 237,
