@@ -1560,7 +1560,7 @@ if(longBad081.length||long081.controls.some(x=>!x)){console.log(JSON.stringify(l
  ['next',['I feel uncertain about the contract.','I might sign the lease.'],'You might sign the lease.'],
  ['next',['I felt uncertain about the contract.','I might sign the contract.'],'You might sign the contract.'],
  ['next',['I do not feel uncertain about the contract.','I might sign the contract.'],'You might sign the contract.'],
- ['next',['I feel worried about the contract.','I might sign the contract.'],'You might sign the contract.'],
+ ['next',['I feel worried about the contract.','I might sign the contract.'],'You feel worried about the contract, and you might sign it.'],
  ['next',['I feel uncertain about the contract.','I might sign the contract if they ask.'],null],
  ['next',['I feel uncertain about the contract.','I might sign the contract?'],null],
  ['next',['I feel uncertain about the contract.','I signed the contract.'],null],
@@ -1649,4 +1649,349 @@ if(longBad081.length||long081.controls.some(x=>!x)){console.log(JSON.stringify(l
  const bad=rows.filter(x=>!x.ok);
  console.log('R092 correction suffix: '+(rows.length-bad.length)+'/'+rows.length+' (R091 exact-window baseline '+rows.filter(x=>x.oldOk).length+'/'+rows.length+')');
  if(bad.length){console.log(JSON.stringify(bad));process.exitCode=1;}
+}
+
+/* R104: stated feeling plus possible action, exact named subject only. */
+{
+ const a=ui.indexOf('function srcPeerDiscourseFrame('),b=ui.indexOf('function srcHeardLines(',a);
+ const next=new Function(ui.slice(a,b)+'\nreturn srcPeerDiscourseNext;')();
+ const cases=[
+  [
+    [
+      "I feel anxious about the presentation.",
+      "I might cancel the presentation."
+    ],
+    "You feel anxious about the presentation, and you might cancel it."
+  ],
+  [
+    [
+      "I feel unsure about the appointment.",
+      "I might reschedule the appointment."
+    ],
+    "You feel unsure about the appointment, and you might reschedule it."
+  ],
+  [
+    [
+      "I feel glad about the workshop.",
+      "I may attend the workshop."
+    ],
+    "You feel glad about the workshop, and you may attend it."
+  ],
+  [
+    [
+      "I feel anxious about the presentation.",
+      "I might cancel the appointment."
+    ],
+    "You might cancel the appointment."
+  ],
+  [
+    [
+      "I felt anxious about the presentation.",
+      "I might cancel the presentation."
+    ],
+    "You might cancel the presentation."
+  ],
+  [
+    [
+      "I don't feel anxious about the presentation.",
+      "I might cancel the presentation."
+    ],
+    "You might cancel the presentation."
+  ],
+  [
+    [
+      "I feel anxious about the presentation.",
+      "I might cancel the presentation if it rains."
+    ],
+    null
+  ],
+  [
+    [
+      "I feel anxious about the presentation.",
+      "He might cancel the presentation."
+    ],
+    null
+  ],
+  [
+    [
+      "I feel anxious about the presentation.",
+      "I might not cancel the presentation."
+    ],
+    null
+  ],
+  [
+    [
+      "I feel anxious about the presentation.",
+      "I might cancel the presentation?"
+    ],
+    null
+  ],
+  [
+    [
+      "I feel anxious about the presentation.",
+      "I might cancel it."
+    ],
+    null
+  ],
+  [
+    [
+      "I feel anxious about the presentation.",
+      "I cancelled the presentation."
+    ],
+    null
+  ]
+];
+ const results=cases.map(([turns,want])=>{const got=next(turns),line=got?.line??null;return {turns,want,line,ok:line===want&&(!got||E.srcVetSay(line,{text:got.support,ledger:E.evLedger(turns.at(-1),[],{})},null).ok)};});
+ const bad=results.filter(x=>!x.ok);console.log('R104 explicit feeling and possible action: '+(results.length-bad.length)+'/'+results.length);if(bad.length){console.log(JSON.stringify(bad));process.exitCode=1;}
+}
+
+/* R105: bounded pronoun self-report and polarity. */
+{
+ const a=ui.indexOf('function srcPeerDiscourseFrame('),b=ui.indexOf('function srcHeardLines(',a);
+ const next=new Function(ui.slice(a,b)+'\nreturn srcPeerDiscourseNext;')();
+ const cases=[
+  [
+    [
+      "I feel worried about the recital.",
+      "I feel anxious about the recital.",
+      "I feel hopeful about it."
+    ],
+    "You feel hopeful about the recital."
+  ],
+  [
+    [
+      "I feel worried about the recital.",
+      "I feel anxious about the recital.",
+      "I don't feel anxious about it."
+    ],
+    "You don’t feel anxious about the recital."
+  ],
+  [
+    [
+      "I felt worried about my interview.",
+      "I felt anxious about my interview.",
+      "Actually, I did not feel anxious about it."
+    ],
+    "Got it. You didn’t feel anxious about your interview."
+  ],
+  [
+    [
+      "I felt worried about the recital.",
+      "I felt anxious about the recital.",
+      "Now I feel relieved about it."
+    ],
+    "You feel relieved about the recital."
+  ],
+  [
+    [
+      "I felt worried about my interview.",
+      "I felt anxious about my interview.",
+      "I mean, I didn’t feel anxious about it."
+    ],
+    "I see. You didn’t feel anxious about your interview."
+  ],
+  [
+    [
+      "I feel worried about the recital.",
+      "I feel anxious about the appointment.",
+      "I feel hopeful about it."
+    ],
+    null
+  ],
+  [
+    [
+      "I feel anxious about the recital.",
+      "I feel hopeful about it."
+    ],
+    null
+  ],
+  [
+    [
+      "I feel worried about the recital.",
+      "My sister feels anxious about the recital.",
+      "I feel hopeful about it."
+    ],
+    null
+  ],
+  [
+    [
+      "I feel worried about the recital.",
+      "I feel anxious about the recital.",
+      "I feel hopeful about it?"
+    ],
+    null
+  ],
+  [
+    [
+      "I feel worried about the recital.",
+      "I feel anxious about the recital.",
+      "I might feel hopeful about it."
+    ],
+    null
+  ],
+  [
+    [
+      "I feel worried about the recital.",
+      "I feel anxious about the recital.",
+      "I feel hopeful about it if I go."
+    ],
+    null
+  ],
+  [
+    [
+      "I feel worried about the recital.",
+      "I feel anxious about the recital.",
+      "Actually, I feel anxious about it."
+    ],
+    null
+  ],
+  [
+    [
+      "I feel worried about the recital.",
+      "I feel anxious about the recital.",
+      "Actually, I felt anxious about it."
+    ],
+    null
+  ],
+  [
+    [
+      "I feel worried about the recital.",
+      "I feel anxious about the recital.",
+      "I do not feel not anxious about it."
+    ],
+    null
+  ],
+  [
+    [
+      "I feel worried about the recital with my sister.",
+      "I feel anxious about the recital with my sister.",
+      "I feel hopeful about it."
+    ],
+    null
+  ],
+  [
+    [
+      "I feel worried about the thing.",
+      "I feel anxious about the thing.",
+      "I feel hopeful about it."
+    ],
+    null
+  ]
+];
+ const rows=cases.map(([turns,want])=>{const got=next(turns),line=got?.line??null;return {turns,want,line,ok:line===want&&(!got||(got.support===turns.join('\n')&&E.srcVetSay(line,{text:got.support,ledger:E.evLedger(turns.at(-1),[],{})},null).ok))};});
+ const bad=rows.filter(r=>!r.ok);console.log('R105 grounded pronoun self-report: '+(rows.length-bad.length)+'/'+rows.length);if(bad.length){console.log(JSON.stringify(bad));process.exitCode=1;}
+}
+
+/* R106: question-shaped third-person attribution, not a confirmed feeling. */
+{
+ const a=ui.indexOf('function srcPeerDiscourseFrame('),b=ui.indexOf('function srcHeardLines(',a);
+ const question=new Function(ui.slice(a,b)+'\nreturn srcPeerDiscourseQuestion;')();
+ const cases=[
+  [
+    [
+      "I felt worried about the ferry.",
+      "Actually, my sister felt worried about the ferry?"
+    ],
+    "I’m not sure if you mean your sister felt worried about the ferry."
+  ],
+  [
+    [
+      "I felt worried about the ferry.",
+      "My brother felt anxious about the ferry?"
+    ],
+    "I’m not sure if you mean your brother felt anxious about the ferry."
+  ],
+  [
+    [
+      "I feel nervous about my appointment.",
+      "I mean, my friend feels relieved about my appointment?"
+    ],
+    "I’m not sure if you mean your friend feels relieved about your appointment."
+  ],
+  [
+    [
+      "I feel nervous about my appointment.",
+      "My partner feels nervous about my appointment?"
+    ],
+    "I’m not sure if you mean your partner feels nervous about your appointment."
+  ],
+  [
+    [
+      "I felt worried about the ferry.",
+      "My sister felt worried about the rent?"
+    ],
+    null
+  ],
+  [
+    [
+      "My sister felt worried about the ferry?"
+    ],
+    null
+  ],
+  [
+    [
+      "I felt worried about the ferry.",
+      "She felt worried about the ferry?"
+    ],
+    null
+  ],
+  [
+    [
+      "I felt worried about the ferry.",
+      "My sister feels worried about the ferry?"
+    ],
+    null
+  ],
+  [
+    [
+      "I felt worried about the ferry.",
+      "Actually, my sister felt worried about the ferry."
+    ],
+    null
+  ],
+  [
+    [
+      "I felt worried about the ferry.",
+      "Actually, my sister felt not worried about the ferry?"
+    ],
+    null
+  ],
+  [
+    [
+      "I felt worried about the ferry.",
+      "My sister felt worried about the ferry if I go?"
+    ],
+    null
+  ],
+  [
+    [
+      "I felt worried about the ferry.",
+      "My sister felt worried about the ferry? Why?"
+    ],
+    null
+  ],
+  [
+    [
+      "My brother felt worried about the ferry.",
+      "My sister felt worried about the ferry?"
+    ],
+    null
+  ],
+  [
+    [
+      "I felt worried about the ferry.",
+      "Did my sister feel worried about the ferry?"
+    ],
+    null
+  ],
+  [
+    [
+      "I felt worried about the ferry.",
+      "I felt worried about the ferry?"
+    ],
+    "I’m not sure if you mean you felt worried about the ferry."
+  ]
+];
+ const rows=cases.map(([turns,want])=>{const got=question(turns),line=got?.line??null;return {turns,want,line,ok:line===want&&(!got||(got.support===turns.at(-1)&&E.srcVetSay(line,{text:got.support,ledger:E.evLedger(turns.at(-1),[],{})},null).ok))};});
+ const bad=rows.filter(r=>!r.ok);console.log('R106 question attribution: '+(rows.length-bad.length)+'/'+rows.length);if(bad.length){console.log(JSON.stringify(bad));process.exitCode=1;}
 }

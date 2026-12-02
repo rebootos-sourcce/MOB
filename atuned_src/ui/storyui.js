@@ -4320,6 +4320,23 @@ function srcPeerDiscourseNext(turns){
  };
  var answer=function(kind,line,support){return {kind:kind,line:line,support:support||current};};
  var pair=turns.slice(-2).join('\n');
+ // Resolve "it" only after two consecutive, explicit, same-subject
+ // self-reports. The last statement still owns tense and polarity.
+ if(turns.length===3&&previous&&previous.kind==='affect'){
+  var earlierRef=srcPeerDiscourseFrame(turns[0]);
+  var ref=/^((?:Actually, |I mean, |To be clear, )?(?:Now )?I (?:now )?(?:feel|felt|do not feel|did not feel|don't feel|didn't feel) [^.!?:;]+ about )it\.?$/i.exec(current.replace(/’/g,"'"));
+  if(earlierRef&&earlierRef.kind==='affect'&&earlierRef.topic===previous.topic&&
+     /^(?:the|my) [a-z-]+$/i.test(previous.topic)&&
+     !/ (?:thing|stuff|one|other|same|rest|past|future|everything|nothing)$/i.test(previous.topic)&&ref){
+   var named=ref[1]+previous.topic+'.';
+   var rev=/^(?:Actually|I mean|To be clear),\s+(.+)$/i.exec(named);
+   var resolved=srcPeerDiscourseFrame(rev?rev[1]:named);
+   if(resolved&&resolved.kind==='affect'&&(!rev||
+     (resolved.tense===previous.tense&&(resolved.affect!==previous.affect||resolved.polarity!==previous.polarity)))){
+    return answer(rev?'correction':'referent',(rev?(/^I mean,/i.test(current)?'I see. ':'Got it. '):'')+'You '+sayFeeling(resolved)+'.',turns.join('\n'));
+   }
+  }
+ }
  if(correction){
   // Explicit correction of the current topic. Do not replay the replaced
   // feeling, nor assert that an earlier event or record was erased.
@@ -4361,11 +4378,21 @@ function srcPeerDiscourseNext(turns){
  var modal=/^I (might|may) (.+?)\.?$/i.exec(current);
  if(previous&&modal){
   var candidate=srcPeerDiscourseFrame('I wanted to '+modal[2]);
+  // Modal-only actions: reuse the bounded object parser without treating
+  // the possible action as a completed or intended task.
+  if(!candidate){
+   var extra=/^(cancel|reschedule|attend) (.+)$/i.exec(modal[2]);
+   var parsed=extra&&srcPeerDiscourseFrame('I wanted to check '+extra[2]);
+   if(parsed&&parsed.kind==='task'){
+    var action=extra[1].toLowerCase();
+    candidate={kind:'task',action:action,task:action+' '+parsed.task.slice('check '.length),spokenTopic:parsed.spokenTopic};
+   }
+  }
   if(candidate&&candidate.kind==='task'){
-   // Link only an explicitly stated, current uncertainty to a possible
-   // action on the exact same named subject. Never infer a decision.
+   // Link an explicitly stated current feeling to a possible
+   // action on the exact same named subject. Never infer a cause or decision.
    if(previous.kind==='affect'&&previous.tense==='present'&&previous.polarity==='positive'&&
-      /^(uncertain|unsure)$/.test(previous.affect)&&candidate.task===candidate.action+' '+previous.topic)
+      candidate.task===candidate.action+' '+previous.topic)
     return answer('uncertainty','You '+sayFeeling(previous)+', and you '+modal[1].toLowerCase()+' '+candidate.action+' it.',pair);
    return answer('uncertainty','You '+modal[1].toLowerCase()+' '+candidate.action+' '+candidate.spokenTopic+'.',current);
   }
@@ -4432,6 +4459,16 @@ function srcPeerDiscourseLong(turns){
 function srcPeerDiscourseQuestion(turns){
  if(!Array.isArray(turns)||!turns.length)return null;
  var current=String(turns[turns.length-1]||'').trim();
+ // A question about another person's feeling is not a self-report
+ // or a confirmed attribution. Require an exact preceding named subject.
+ var other=/^(?:Actually, |I mean, |To be clear, )?my (sister|brother|mother|father|friend|partner|colleague|teacher|manager|child|son|daughter|neighbor|neighbour) (felt|feels) ([^?]+)\?$/i.exec(current);
+ if(other&&turns.length>=2){
+  var prior=srcPeerDiscourseFrame(turns[turns.length-2]);
+  var verb=other[2].toLowerCase(), named=srcPeerDiscourseFrame('I '+(verb==='felt'?'felt':'feel')+' '+other[3]);
+  if(prior&&named&&prior.kind==='affect'&&named.kind==='affect'&&
+     named.topic===prior.topic&&named.tense===prior.tense&&named.polarity==='positive')
+   return {kind:'uncertainty_question',line:'I’m not sure if you mean your '+other[1].toLowerCase()+' '+verb+' '+named.affect+' about '+named.spokenTopic+'.',support:current};
+ }
  if(!/^I (?:feel|felt) [^?]+\?$/i.test(current))return null;
  var f=srcPeerDiscourseFrame(current.slice(0,-1));
  if(!f||f.kind!=='affect'||f.polarity!=='positive')return null;
@@ -4439,7 +4476,7 @@ function srcPeerDiscourseQuestion(turns){
 }
 
 function srcPeerDiscourseDefersAsk(h){
- return !!h&&typeof h.sp==='string'&&/^contrast\|discourse\|(?:transition|correction|attribution|uncertainty_question)\|/.test(h.sp);
+ return !!h&&typeof h.sp==='string'&&/^contrast\|discourse\|(?:transition|correction|attribution|uncertainty_question|referent)\|/.test(h.sp);
 }
 function srcHeardLines(noAsk){
  if(noAsk)return {lines:SRC_QUIET_HEARD.slice(), sp:''};
