@@ -6,7 +6,7 @@ const fixture=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures/source_pe
 const E=require('../engine.js');
 const ui=fs.readFileSync(path.join(__dirname,'../atuned_src/ui/storyui.js'),'utf8');
 function part(s,a,b){const i=s.indexOf(a),j=s.indexOf(b,i);if(i<0||j<0)throw Error(a);return s.slice(i,j);}
-const fn=new Function('srcAct',part(ui,'function srcPeerContrast(','function srcHeardLines(')+'\nreturn {contrast:srcPeerContrast,reply:srcPeerDirectAsk,event:srcPeerEvent,whole:srcPeerWhole,social:srcPeerSocialGreeting,brief:srcPeerUncertainBrief,dropEarlier:srcPeerDropEarlierWords,express:srcPeerExpress,speakable:srcPeerSpeakableContrast,relation:srcPeerRelation};')(E.srcAct);
+const fn=new Function('srcAct',part(ui,'function srcPeerContrast(','function srcHeardLines(')+'\nreturn {contrast:srcPeerContrast,reply:srcPeerDirectAsk,event:srcPeerEvent,whole:srcPeerWhole,social:srcPeerSocialGreeting,brief:srcPeerUncertainBrief,dropEarlier:srcPeerDropEarlierWords,express:srcPeerExpress,speakable:srcPeerSpeakableContrast,relation:srcPeerRelation,adjacentRelation:srcPeerAdjacentRelation};')(E.srcAct);
 function evaluate(E,fn,fixture){
  const f=fixture, scores={};
  function tally(name,rows){scores[name]={passed:rows.filter(Boolean).length,total:rows.length};}
@@ -867,3 +867,239 @@ for(const [input,kind,want] of relationCases072){
 }
 console.log('Explicit relationship regression: '+relationPass072+'/'+relationCases072.length);
 if(relationPass072!==relationCases072.length)process.exitCode=1;
+
+// R073 adjacent finalized turns and natural, current-only expression.
+const links073=[
+  [
+    "I used to want to leave.",
+    "But now I want to stay.",
+    "You used to want to leave. Now you want to stay."
+  ],
+  [
+    "I used to feel worried.",
+    "Now I feel relieved.",
+    "You used to feel worried. Now you feel relieved."
+  ],
+  [
+    "I felt afraid yesterday.",
+    "But now I am ready.",
+    "You felt afraid yesterday. Now you are ready."
+  ],
+  [
+    "I was upset earlier.",
+    "Now I feel calmer.",
+    "You were upset earlier. Now you feel calmer."
+  ],
+  [
+    "I was tired this morning.",
+    "But now I am excited.",
+    "You were tired this morning. Now you are excited."
+  ],
+  [
+    "I used to want to work.",
+    "Now I want to rest.",
+    "You used to want to work. Now you want to rest."
+  ],
+  [
+    "I said I was fine.",
+    "But I was actually upset.",
+    "You said you were fine, but you were actually upset."
+  ],
+  [
+    "I said I was okay.",
+    "But I was actually worried.",
+    "You said you were okay, but you were actually worried."
+  ],
+  [
+    "I told myself I'd speak up.",
+    "Then I couldn't get a word out.",
+    "You told yourself you’d speak up, then you couldn't get a word out."
+  ],
+  [
+    "I told myself I would ask for help.",
+    "Then I could not say anything.",
+    "You told yourself you’d ask for help, then you could not say anything."
+  ],
+  [
+    "I was confused last night.",
+    "Now I feel hopeful.",
+    "You were confused last night. Now you feel hopeful."
+  ],
+  [
+    "I used to want to say yes.",
+    "But now I want to say no.",
+    "You used to want to say yes. Now you want to say no."
+  ],
+  [
+    "She used to want to leave.",
+    "But now I want to stay.",
+    null
+  ],
+  [
+    "I used to want to leave?",
+    "Now I want to stay.",
+    null
+  ],
+  [
+    "I used to want to leave.",
+    "Now I might want to stay.",
+    null
+  ],
+  [
+    "I used to want to leave.",
+    "Now she wants to stay.",
+    null
+  ],
+  [
+    "I used to feel worried.",
+    "Now I feel worried.",
+    null
+  ],
+  [
+    "I used to feel worried.",
+    "Now I want to stay.",
+    null
+  ],
+  [
+    "I used to feel worried.",
+    "I feel relieved.",
+    null
+  ],
+  [
+    "I was upset earlier.",
+    "Now I feel calmer because he called.",
+    null
+  ],
+  [
+    "I said I was fine.",
+    "But I was actually upset?",
+    null
+  ],
+  [
+    "She said I was fine.",
+    "But I was actually upset.",
+    null
+  ],
+  [
+    "I told my friend I'd speak up.",
+    "Then I couldn't get a word out.",
+    null
+  ],
+  [
+    "I told myself I'd speak up.",
+    "Then she couldn't speak.",
+    null
+  ],
+  [
+    "I told myself I'd speak up.",
+    "Then I couldn't speak up because I felt afraid.",
+    null
+  ],
+  [
+    "",
+    "Now I want to stay.",
+    null
+  ],
+  [
+    "I was upset earlier. I left.",
+    "Now I feel calmer.",
+    null
+  ],
+  [
+    "I was upset earlier.",
+    "“Now I feel calmer.”",
+    null
+  ],
+  [
+    "I used to want to stay.",
+    "Now I want to stay.",
+    null
+  ],
+  [
+    "I used to want to leave.",
+    "Now I want to rest and work.",
+    null
+  ]
+];
+let linksPass073=0;
+for(const [prior,input,want] of links073){
+ const actual=fn.adjacentRelation(input,prior), line=actual?.line||null;
+ const vetted=!line||E.srcVetSay(line,{text:prior+'\n'+input,ledger:E.evLedger(input,[],{})},null).ok;
+ const ok=line===want&&(!actual||actual.kind==='contrast')&&vetted;
+ linksPass073+=Number(ok);if(!ok)console.log('FAIL adjacent relationship',JSON.stringify({prior,input,want,actual,vetted}));
+}
+console.log('Adjacent relationship regression: '+linksPass073+'/'+links073.length);
+if(linksPass073!==links073.length)process.exitCode=1;
+const plain073=[
+  [
+    "She asked me if I was tired.",
+    "She asked if you were tired."
+  ],
+  [
+    "He asked me if I was ready.",
+    "He asked if you were ready."
+  ],
+  [
+    "They asked me if I felt worried.",
+    "They asked if you felt worried."
+  ],
+  [
+    "The bus was late and I missed my appointment.",
+    "The bus was late and you missed your appointment."
+  ],
+  [
+    "My train was late and I missed the meeting.",
+    "Your train was late and you missed the meeting."
+  ],
+  [
+    "The flight was late and I missed my connection.",
+    "The flight was late and you missed your connection."
+  ],
+  [
+    "I don't know yet.",
+    "You don’t know yet."
+  ],
+  [
+    "I do not know.",
+    "You don’t know."
+  ],
+  [
+    "I'm not sure yet.",
+    "You’re not sure yet."
+  ],
+  [
+    "I am not sure.",
+    "You’re not sure."
+  ],
+  [
+    "She asked me if she was tired.",
+    ""
+  ],
+  [
+    "He might have asked me if I was ready.",
+    ""
+  ],
+  [
+    "They asked me if I was ready?",
+    ""
+  ],
+  [
+    "The bus was late because I missed my appointment.",
+    ""
+  ],
+  [
+    "The bus was late and I might have missed my appointment.",
+    ""
+  ],
+  [
+    "I don't know whether I should leave.",
+    ""
+  ]
+];
+let plainPass073=0;
+for(const [input,want] of plain073){
+ const actual=fn.whole(input,'',false),vetted=!actual||E.srcVetSay(actual,{text:input,ledger:E.evLedger(input,[],{})},null).ok;
+ const ok=actual===want&&vetted;plainPass073+=Number(ok);if(!ok)console.log('FAIL current-only expression',JSON.stringify({input,want,actual,vetted}));
+}
+console.log('Current-only expression regression: '+plainPass073+'/'+plain073.length);
+if(plainPass073!==plain073.length)process.exitCode=1;

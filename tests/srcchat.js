@@ -1468,14 +1468,22 @@ require('./net.js').guardBrowser(browser);
     const relationExpected=["You used to want to leave. Now you want to stay.","You said you were fine, but you were actually upset.","You finally sent the application after putting it off all week.","Part of you wants to stay, and part of you wants to leave.","Your friend said she felt angry.","Your teacher asked you if you were ready."];
     ok(relations.every((x,i)=>valid(x)&&x.rows[0].line===relationExpected[i]),
       'explicit relationships preserve time, intention, output and attribution: '+JSON.stringify(relations));
+    const linked=await Promise.all([["I used to want to leave.","But now I want to stay."],["I used to feel worried.","Now I feel relieved."],["I felt afraid yesterday.","But now I am ready."],["I was upset earlier.","Now I feel calmer."],["I said I was fine.","But I was actually upset."],["I said I was okay.","But I was actually worried."],["I told myself I'd speak up.","Then I couldn't get a word out."],["I told myself I would ask for help.","Then I could not say anything."]].map(replay));
+    const linkedExpected=["You used to want to leave. Now you want to stay.","You used to feel worried. Now you feel relieved.","You felt afraid yesterday. Now you are ready.","You were upset earlier. Now you feel calmer.","You said you were fine, but you were actually upset.","You said you were okay, but you were actually worried.","You told yourself you’d speak up, then you couldn't get a word out.","You told yourself you’d ask for help, then you could not say anything."];
+    const boundary=await replay(['I used to feel worried.','Can we talk about something else?','Now I feel relieved.']);
+    ok(linked.every((x,i)=>valid(x)&&x.rows[1].line===linkedExpected[i])&&valid(boundary)&&!boundary.rows[2].line.includes('used to feel worried'),
+      'adjacent explicit relationships link only within the current scope: '+JSON.stringify({linked,boundary}));
+    const attribution=await replay(['My friend said she felt angry.','I was not angry.','She asked me if I was tired.']);
+    ok(valid(attribution)&&attribution.rows[2].line==='She asked if you were tired.',
+      'reported question retains the pronoun without guessing its referent: '+JSON.stringify(attribution));
     const social=await replay(['Hi.','How are you?',"I don't know yet."]);
-    ok(valid(social)&&/thanks for asking/i.test(social.rows[1].line)&&/not to know|not know|settle that/i.test(social.rows[2].line)&&!social.rows[2].line.includes('?'),
+    ok(valid(social)&&/thanks for asking/i.test(social.rows[1].line)&&social.rows[2].line==='You don’t know yet.'&&!social.rows[2].line.includes('?'),
       'social courtesy and uncertainty receive relevant nonprompting replies: '+JSON.stringify(social));
     const correct=await replay(['I feel tense when the phone rings.',"No, that doesn't fit.",'I want to leave that unanswered.']);
     ok(valid(correct)&&correct.rows[1].key==='act|reject'&&/drop|set.*down/i.test(correct.rows[1].line)&&correct.rows[1].verdicts>correct.rows[0].verdicts&&correct.rows[2].key==='act|decline_question'&&!correct.rows[2].scope.passed&&correct.rows[2].verdicts===correct.rows[1].verdicts,
       'direct correction and single-question decline have distinct scopes: '+JSON.stringify(correct));
     const quiet=await replay(['I just want to vent.','The bus was late and I missed my appointment.',"Please don't ask me questions."]);
-    ok(valid(quiet)&&quiet.rows[1].scope.vent&&/bus was late/i.test(quiet.rows[1].line)&&/missed my appointment/i.test(quiet.rows[1].line)&&quiet.rows[2].scope.passed&&quiet.rows.every(r=>!/[?]|\b(?:go on|keep going|tell me)\b/i.test(r.line)),
+    ok(valid(quiet)&&quiet.rows[1].scope.vent&&/bus was late/i.test(quiet.rows[1].line)&&/missed your appointment/i.test(quiet.rows[1].line)&&quiet.rows[2].scope.passed&&quiet.rows.every(r=>!/[?]|\b(?:go on|keep going|tell me)\b/i.test(r.line)),
       'quiet event acknowledgment respects entry-wide stop: '+JSON.stringify(quiet));
   }
 

@@ -3956,8 +3956,11 @@ function srcPeerSocialGreeting(text){
 }
 function srcPeerUncertainBrief(text){
  var t=String(text||'').trim().replace(/[.!]+$/,'').replace(/’/g,"'");
- return /^(?:i (?:don't|do not) know(?: yet)?|i(?:'m| am) not sure(?: yet)?)$/i.test(t)
-  ?['It’s okay not to know.','You don’t have to settle that now.']:null;
+ var q=/^i (?:don't|do not) know( yet)?$/i.exec(t);
+ if(q)return ['You don’t know'+(q[1]?' yet':'')+'.','You don’t have an answer'+(q[1]?' yet':'')+'.'];
+ q=/^i(?:'m| am) not sure( yet)?$/i.exec(t);
+ if(q)return ['You’re not sure'+(q[1]?' yet':'')+'.','You’re unsure'+(q[1]?' yet':'')+'.'];
+ return null;
 }
 /* Answer the direct question using its recognized cue, without new evidence or history. */
 function srcPeerDirectAsk(text,quiet){
@@ -4054,14 +4057,14 @@ function srcPeerRelation(text){
  var action='(?:stay|leave|wait|speak up|stay quiet|go home|rest|work|study|ask for help|take a break|say no|say yes|make a decision)';
  var person='(?:sister|brother|mother|father|friend|partner|colleague|manager|teacher|daughter|son|child|neighbor|neighbour)';
  var r=function(kind,line){return {kind:kind,line:line};}, m=function(p){return new RegExp(p,'i').exec(t);};
- var q=m('^I used to (want to|feel) ('+action+'|'+affect+'),? but now I (want to|feel) ('+action+'|'+affect+')$');
+ var q=m('^I used to (want to|feel) ('+action+'|'+affect+'),? (?:but )?now I (want to|feel) ('+action+'|'+affect+')$');
  if(q&&q[1].toLowerCase()===q[3].toLowerCase()){
   var v=q[1].toLowerCase(), valid=new RegExp('^'+(v==='feel'?affect:action)+'$','i');
   if(valid.test(q[2])&&valid.test(q[4])&&q[2].toLowerCase()!==q[4].toLowerCase())return r('contrast','You used to '+v+' '+q[2]+'. Now you '+v+' '+q[4]+'.');
  }
- q=m('^I (was|felt) ('+affect+') (earlier|yesterday|this morning|last night),? but now I (am|feel) ('+affect+')$');
+ q=m('^I (was|felt) ('+affect+') (earlier|yesterday|this morning|last night),? (?:but )?now I (am|feel) ('+affect+')$');
  if(q&&q[2].toLowerCase()!==q[5].toLowerCase())return r('contrast','You '+(q[1].toLowerCase()==='was'?'were':'felt')+' '+q[2]+' '+q[3]+'. Now you '+(q[4].toLowerCase()==='am'?'are':'feel')+' '+q[5]+'.');
- q=m('^I said I was (fine|okay|all right|alright),? when I was actually ('+affect+')$');
+ q=m('^I said I was (fine|okay|all right|alright),? (?:when|but) I was actually ('+affect+')$');
  if(q)return r('contrast','You said you were '+q[1]+', but you were actually '+q[2]+'.');
  q=m("^I told myself I(?:'d| would) ("+action+"),? then I (couldn't|could not) (get a word out|say anything|speak up|say no|leave|ask for help)$");
  if(q)return r('contrast','You told yourself you’d '+q[1]+', then you '+q[2]+' '+q[3]+'.');
@@ -4075,6 +4078,8 @@ function srcPeerRelation(text){
  if(q)return r('whole','Your '+q[1]+' '+q[2].replace(/\bme\b/gi,'you')+' '+q[3]+' '+q[4]+' '+q[5]+'.');
  q=m('^My ('+person+') asked me if I (was|felt) ('+affect+')$');
  if(q)return r('whole','Your '+q[1]+' asked you if you '+(q[2].toLowerCase()==='was'?'were':'felt')+' '+q[3]+'.');
+ q=m('^(He|She|They) asked me if I (was|felt) ('+affect+')$');
+ if(q)return r('whole',q[1].charAt(0).toUpperCase()+q[1].slice(1).toLowerCase()+' asked if you '+(q[2].toLowerCase()==='was'?'were':'felt')+' '+q[3]+'.');
  var topic='(?:the|my) (?:timing|task|noise|person|report|letter|meeting|call|appointment|conversation|decision|schedule|plan|message|work)';
  q=m("^It(?:'s| is) more about ("+topic+") than ("+topic+")$");
  if(q&&q[1].toLowerCase()!==q[2].toLowerCase())return r('whole','For you, it’s more about '+q[1].replace(/\bmy\b/gi,'your')+' than '+q[2].replace(/\bmy\b/gi,'your')+'.');
@@ -4084,9 +4089,18 @@ function srcPeerRelation(text){
  if(q)return r('whole','Your '+q[1]+' called, and you talked with '+q[2]+' for '+q[3]+'.');
  return null;
 }
+/* Link only the immediately preceding committed self-report with an
+   explicit continuation. No pronoun resolution, inferred cause or history. */
+function srcPeerAdjacentRelation(text,prior){
+ var a=String(prior||'').trim().replace(/\.$/,''), b=String(text||'').trim().replace(/\.$/,'');
+ if(!a||!b||a.length+b.length>178||/[."“”‘\n\r?!:;]/.test(a)||/[."“”‘\n\r?!:;]/.test(b))return null;
+ if(!/^(?:(?:but )?now I |then I |but I was actually )/i.test(b))return null;
+ var q=srcPeerRelation(a+', '+b.charAt(0).toLowerCase()+b.slice(1));
+ return q&&q.kind==='contrast'?q:null;
+}
 function srcPeerWhole(text,prior,quiet){
  var raw=String(text||'').trim().replace(/\.$/,'');
- if(!raw||raw.length>180||/["“”‘\n?!:;]/.test(raw)||(/\b(?:because|unless|although|when|if|while|as though)\b/i.test(raw)&&!/^my \w+ asked me if i /i.test(raw)))return '';
+ if(!raw||raw.length>180||/["“”‘\n?!:;]/.test(raw)||(/\b(?:because|unless|although|when|if|while|as though)\b/i.test(raw)&&!/^(?:my \w+|he|she|they) asked me if i /i.test(raw)))return '';
  var t=raw.replace(/’/g,"'");
  var noun='(?:(?!and\\b|but\\b|or\\b|i\\b|he\\b|she\\b|they\\b|we\\b|you\\b|said\\b|asked\\b|told\\b|not\\b|never\\b|might\\b|maybe\\b)[a-z][a-z-]*)(?: (?:(?!and\\b|but\\b|or\\b|i\\b|he\\b|she\\b|they\\b|we\\b|you\\b|said\\b|asked\\b|told\\b|not\\b|never\\b|might\\b|maybe\\b)[a-z][a-z-]*)){0,5}';
  var match=function(pattern){return new RegExp(pattern,'i').test(t);};
@@ -4110,7 +4124,10 @@ function srcPeerWhole(text,prior,quiet){
  var intention='I (?:hoped|meant|planned|wanted|intended) to (?:finish|renew|send|write|read|visit|call|return|make|start|complete) '+noun;
  if(match('^(?:'+intention+'|I ended up (?:returning|making|finishing|writing|sending|taking|going to|reading) '+noun+')$')&&safeClause(t))return say(raw);
  if(match('^'+intention+',? but I (?:ran out of time|forgot|got distracted|missed it)$')&&safeClause(t))return say(raw);
- if(match('^(?:the|my) '+noun+' was late and I missed '+noun+'$')&&safeClause(t))return quote(raw);
+ if(match('^(?:the|my) '+noun+' was late and I missed '+noun+'$')&&safeClause(t)){
+  var line=say(raw);
+  return line.charAt(0).toUpperCase()+line.slice(1);
+ }
  if(/^(?:It was (?:good|nice|great) to see (?:someone|them|my [a-z]+)|I was talking about (?:the|my) [a-z][a-z-]*(?: [a-z][a-z-]*){0,4}|It(?:'s| is) more about .+ than .+)$/i.test(t)&&!/\b(?:said|asked|told|you|we|he|she|they)\b/i.test(t))return quote(raw);
  if(!quiet&&/^(?:but )?I (?:didn't|did not) get around to it$/i.test(t)&&new RegExp('^'+intention+'\\.?$','i').test(String(prior||'')))return 'You mentioned “'+prior.replace(/\.$/,'')+'”, and now “'+raw+'”.';
  return '';
@@ -4163,6 +4180,10 @@ function srcHeardLines(noAsk){
  var peer=t&&!srcSafe(t)?srcPeerContrast(t,prior):'';
  var relation=!peer&&t&&!srcSafe(t)?srcPeerRelation(t):null;
  if(relation&&relation.kind==='contrast'&&srcVetSay(relation.line,{text:t,ledger:evLedger(t,[],{})},null).ok)peer=relation.line;
+ if(!peer&&t&&prior&&!srcSafe(t)){
+  var link=srcPeerAdjacentRelation(t,prior);
+  if(link&&srcVetSay(link.line,{text:prior+'\n'+t,ledger:evLedger(t,[],{})},null).ok)peer=link.line;
+ }
  // Prefer a grounded conversational rendering, never bypass the original vet.
  var spoken=srcPeerSpeakableContrast(t,peer);
  if(spoken!==peer&&srcVetSay(spoken,{text:prior?prior+'\n'+t:t,ledger:evLedger(t,[],{})},null).ok)peer=spoken;
