@@ -17,13 +17,14 @@ const scriptNative=[cards.slice(cards.indexOf('const C3_VERB='),cards.indexOf('/
  get(release,'relKnow','t.slice(1));}'),get(release,'relRefTail',":'';}"),
  get(release,'relStemPre','REL_THAT.length);}'),get(release,'relSplit','return null;}'),
  get(release,'relRelTail',".trim();}"),get(release,'relShort','+t+\'.\':head;}'),get(release,'relListNext','return {idx:idx,pass:pass};}'),get(release,'relReachedCount','idx+(pass>0?1:0));}')].join('\n');
-const a=new Function(native+'\n'+scriptNative+'\n'+qr+'\n'+[
+const settlementNative=release.slice(release.indexOf('function relSettlementPrefix('),release.indexOf('/* WHAT END DID'));
+const a=new Function(native+'\n'+scriptNative+'\n'+settlementNative+'\n'+qr+'\n'+[
  "var BY={1:{i:1,cf:'fixture',sq:1}}, profile={meter:{unique:[]}}, left=100;",
  "var run={id:'run',open:true,phase:'idle',quickLimit:25,dose:1,rerun:false,pick:[BY[1]]};",
  "function planAllowance(){return {left:left};} function meterGiftAt(){return null;}",
  "function srcSafe(t){return t.includes('safety-fixture');} function relOpp(){return 'fixture opposite';}",
  "run.plan=meterPlanWhole(profile,[1],CHAN.map(c=>c[0]+c[2]),25,[1]);",
- "return {run,profile,journey:qrTextJourney,owner:qrRequestOwner,prepare:qrPrepare,bind:qrBindResponse,setLeft:n=>left=n,head:qrNativeHeads,short:relShort,split:relSplit,at:key=>{let b=key.split(':');return {key,n:BY[+b[0]],ch:CHAN.find(c=>c[0]+c[2]===b[1]),line:+b[2]};}};"
+ "return {run,profile,journey:qrTextJourney,recordProjection:qrRecordProjection,owner:qrRequestOwner,prepare:qrPrepare,bind:qrBindResponse,setLeft:n=>left=n,head:qrNativeHeads,short:relShort,split:relSplit,at:key=>{let b=key.split(':');return {key,n:BY[+b[0]],ch:CHAN.find(c=>c[0]+c[2]===b[1]),line:+b[2]};}};"
 ].join('\n'))();
 let n=0;
 const ok=(m,c)=>{if(!c)throw Error(m);n++;console.log('PASS '+m);};
@@ -345,6 +346,24 @@ const owner=a.owner(()=>ctx,transport,fakeAbort);
  t=make({pending:true});let p=t.j.start('a','synthetic');t.j.cancel();t.resolve();ok('Text journey late generation after cancel never reviews',(await p).code==='cancelled'&&!t.calls.includes('review'));
  t=make({reviewPending:true});p=t.j.start('a','synthetic');await Promise.resolve();t.revoke();t.reviewResolve();ok('Text journey stale review never claims',(await p).code==='stale'&&!t.calls.includes('claim'));
  t=make();t.revoke();ok('Text journey stale initial context never sends',(await t.j.start('a','synthetic')).code==='stale'&&!t.calls.includes('start'));
+ }
+ { // Exact terminal coordinate handoff, not admission to a writer.
+ a.run.dose=25;
+ const keys=a.run.plan.slice(),obs=(ack,phase='stopped')=>({phase,acknowledged:ack,planN:keys.length,reach:Math.ceil(ack/25)});
+ const pre=ack=>({runId:a.run.id,planN:keys.length,reach:Math.ceil(ack/25),keys:keys.slice(0,Math.ceil(ack/25))});
+ const project=(o,p)=>a.recordProjection(a.run,a.profile,o,p);
+ let x=project(obs(26),pre(26));
+ ok('record handoff exact partial cursor',x&&x.idx===1&&x.pass===1&&x.reach===2&&x.halted&&x.keys.join()===keys.slice(0,2).join());
+ ok('record handoff immutable copy',Object.isFrozen(x)&&Object.isFrozen(x.keys)&&Object.isFrozen(x.plan)&&x.plan!==a.run.plan);
+ x=project(obs(0),pre(0));ok('record handoff zero no-write',x&&x.noWrite&&x.keys.length===0);
+ x=project(obs(keys.length*25,'complete'),pre(keys.length*25));ok('record handoff complete cursor',x&&x.idx===keys.length&&x.pass===0&&!x.halted);
+ ok('record handoff denies revoked',project(obs(1,'revoked'),pre(1))===null);
+ ok('record handoff denies inconsistent reach',project({...obs(26),reach:1},pre(26))===null);
+ ok('record handoff denies wrong prefix',project(obs(26),{...pre(26),keys:keys.slice(1,3)})===null);
+ ok('record handoff denies wrong run',project(obs(1),{...pre(1),runId:'other'})===null);
+ a.setLeft(0);ok('record handoff rejects changed allowance',project(obs(1),pre(1))===null);a.setLeft(100);
+ ok('record handoff never changes native record',a.profile.meter.unique.length===0&&a.run.phase==='idle'&&a.run.plan.join()===keys.join());
+ a.run.dose=1;
  }
  console.log(n+' passed, 0 failed');
 })().catch(e=>{throw e;});

@@ -399,6 +399,48 @@ function ok(c,msg){if(c){pass++;console.log('PASS '+msg);}else{fail++;console.er
     });
     ok(textJourney.ok,tag+'real Text controls through reviewed native candidate journey '+JSON.stringify(textJourney));
 
+    // Candidate-to-record vertical slice. Test-only ordinary replay against
+    // an exact re-planned prefix, never disabling the runtime Quick Release
+    // authorization fence. Local disposable profile and blocked HTTP only.
+    const recordBridge=await p.evaluate(async()=>{
+     const priorDose=RUN.dose;let report=[];
+     for(const mode of ['partial','zero','refused']){
+      CHARGES.forEach(c=>{S.charge[c]=7;});
+      const ids=compute().carrying.slice(0,2).map(n=>n.i);
+      if(ids.length!==2)return {ok:false,why:'addresses'};
+      relPick(ids,{quickLimit:25});RUN.dose=25;
+      const before=JSON.stringify(CURP.meter),work=JSON.stringify(CURP.work),keys=(CURP.meter.unique||[]).slice(),profile=CURP;
+      const owner=qrRequestOwner(()=>({run:RUN,profile:CURP,scope:'record-fixture'}),async req=>({version:2,requestId:req.requestId,dose:req.dose,lines:req.steps.map((s,i)=>({...s,tail:'holding concern '+i}))}),()=>new AbortController(),async()=>true,2);
+      let jobs=new Map(),seq=0;
+      const surface=document.createElement('div'),clock={set(fn){let id=++seq;jobs.set(id,fn);return id;},clear(id){jobs.delete(id);}};
+      const id=RUN.id,j=qrTextJourney(owner,()=>CURP===profile&&RUN.id===id&&RUN.open,h=>relReviewedHost(h,surface,clock));
+      try{
+       if(!(await j.start('record-'+mode,'Synthetic concern')).ok)return {ok:false,why:'start',mode};
+       if(mode!=='zero')for(let i=0;i<26;i++){let fn=jobs.values().next().value;if(!fn)return {ok:false,why:'timer',mode};fn();}
+       const obs=j.stop(),projection=qrRecordProjection(RUN,CURP,obs,j.settlement());
+       if(!projection||projection.reach!==(mode==='zero'?0:2)||JSON.stringify(CURP.meter)!==before||JSON.stringify(CURP.work)!==work)return {ok:false,why:'projection',mode};
+       if(projection.noWrite){report.push({mode,ok:true,reach:0});continue;}
+       // Separate ordinary fixture run. Exact full plan must match, so
+       // candidate data never bypasses relQuickBlocked or writes directly.
+       j.cancel();relClose();relPick(ids);RUN.dose=projection.dose;
+       if(!qrSameKeys(RUN.plan,projection.plan)||RUN.quickLimit!==null)return {ok:false,why:'ordinary plan',mode};
+       RUN.phase='run';RUN.idx=projection.idx;RUN.pass=projection.pass;RUN.halted=projection.halted;
+       if(!qrSameKeys(relSettlementSlice().keys,projection.keys))return {ok:false,why:'native prefix',mode};
+       const tally=relCounts(),save=pSaveSnap;
+       const undo0=JSON.stringify([undoList(),redoList()]);
+       try{if(mode==='refused')pSaveSnap=()=>false;relCoolDown();}finally{pSaveSnap=save;}
+       const opened=(CURP.meter.unique||[]).filter(k=>!keys.includes(k));
+       const oldMeter=JSON.parse(before);
+       const ok=mode==='refused'?RUN.saved===false&&RUN.recordRestored===true&&JSON.stringify(CURP.meter)===before&&JSON.stringify(CURP.work)===work&&JSON.stringify([undoList(),redoList()])===undo0:
+        RUN.saved===true&&qrSameKeys(opened,projection.keys)&&RUN.reach===projection.reach&&
+        CURP.meter.relLines===(oldMeter.relLines||0)+tally.said&&CURP.meter.truthLines===(oldMeter.truthLines||0)+tally.put;
+       report.push({mode,ok,reach:projection.reach,saved:RUN.saved});
+      }finally{j.cancel();relReviewedDispose();relClose();RUN.dose=priorDose;}
+     }
+     return {ok:report.length===3&&report.every(x=>x.ok),report};
+    });
+    ok(recordBridge.ok,tag+'reviewed terminal projection to ordinary durable writer fixture '+JSON.stringify(recordBridge));
+
     // The actual local writer must spend only the immutable reached prefix.
     // All writes stay in this disposable browser context; HTTP(S) is blocked.
     const settled=await p.evaluate(()=>{

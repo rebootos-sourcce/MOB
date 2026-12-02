@@ -477,6 +477,22 @@ function qrTextJourney(owner,current,mount){
  return Object.freeze({start:start,cancel:cancel,state:state,stop:stop,settlement:prefix});
 }
 
+/* Candidate record handoff only. Convert the exact reviewed terminal
+   observation to native cursor coordinates without writing or authorizing
+   anything. A real account reservation and durable writer admission must
+   still be supplied independently. Zero reach is a no-write projection. */
+function qrRecordProjection(run,profile,observation,prefix){
+ var plan=qrCurrentPlan(run,profile);
+ if(!plan||!prefix||typeof relReviewedSettlement!=='function')return null;
+ var expected=relReviewedSettlement(run.id,plan,run.dose,observation);
+ if(!expected||prefix.runId!==expected.runId||prefix.planN!==expected.planN||
+    prefix.reach!==expected.reach||!qrSameKeys(prefix.keys,expected.keys))return null;
+ var ack=observation.acknowledged;
+ return Object.freeze({runId:run.id,plan:Object.freeze(plan.slice()),keys:expected.keys,
+  dose:run.dose,acknowledged:ack,reach:expected.reach,idx:Math.floor(ack/run.dose),
+  pass:ack%run.dose,halted:observation.phase==='stopped',noWrite:ack===0});
+}
+
 /* Imprints preview of the Quick Release controls. No private text or audio
    capture until an approved generation and usage authority is available.
    The allowance is the native record's estimate, not a server reservation.
