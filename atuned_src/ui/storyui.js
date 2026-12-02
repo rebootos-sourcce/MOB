@@ -1468,13 +1468,27 @@ function stHeroPlace(){
     stWire), which this function does not place, since it is not a
     separate control drifting around the stage. */
  var ty=document.getElementById('sttype'), dash=document.getElementById('stdash'), ap=document.getElementById('stapply');
+ /* THE RECORDING DOT FOLLOWS THE CIRCLE TOO, 2 December, a real bug his own
+    report caught: "there's a record button in the upper right-hand side
+    that's not symmetrical with the rest of this layout." .st-dot's own CSS
+    (shell/head.html) pins it to .st-glow's corner, top:10px;right:10px, on
+    the reasoning above this function: the circle is drawn on a canvas sized
+    to fill whatever box it is given, not to .st-glow's own bounds, so that
+    corner sits wherever .st-glow happens to be wide or tall, nowhere near
+    the ring everyone is actually looking at (measured at 1600: the dot over
+    200 pixels right of the circle's own edge, and above it entirely). Same
+    fix as Talk, the keyboard and Dashboard already have: read the real
+    circle off the canvas, place the dot from that, not from a rule that
+    assumes one box holds both. */
+ var dot=jr.querySelector('.st-dot');
  var left=[ty,dash].filter(vis), right=[].filter(vis), low=[ap].filter(vis);
  /* every inline place this function wrote comes off first, so a control
     whose circle has gone falls back to its corner rule */
- [ty,dash,ap].forEach(function(e){ if(e){ e.style.left=e.style.top=e.style.right=e.style.bottom=''; } });
+ [ty,dash,ap,dot].forEach(function(e){ if(e){ e.style.left=e.style.top=e.style.right=e.style.bottom=''; } });
  if(!cv||cv.hidden||!jr.contains(cv))return;
  var c=cv.getBoundingClientRect(); if(!(c.width>0&&c.height>0))return;
- var cx=c.left+c.width/2, cy=c.top+c.height/2, R=Math.max(12,Math.min(c.width,c.height)/2-2)+ST_HERO_GAP;
+ var cx=c.left+c.width/2, cy=c.top+c.height/2, radius0=Math.max(12,Math.min(c.width,c.height)/2-2),
+  R=radius0+ST_HERO_GAP;
  var b=stage.getBoundingClientRect();
  var x0=b.left+ST_HERO_EDGE, x1=b.right-ST_HERO_EDGE, y0=b.top+ST_HERO_EDGE, y1=b.bottom-ST_HERO_EDGE;
  var gap=8, wOf=function(list){ return list.reduce(function(s,e,k){ return s+e.getBoundingClientRect().width+(k?gap:0); },0); },
@@ -1517,7 +1531,13 @@ function stHeroPlace(){
  var x=cx-dx-lw;
  left.forEach(function(e){ put(e,x,top+(th-e.getBoundingClientRect().height)/2); x+=e.getBoundingClientRect().width+gap; });
  right.forEach(function(e){ put(e,cx+dx,top+(th-e.getBoundingClientRect().height)/2); });
- low.forEach(function(e){ put(e,cx+dx,Math.min(y1-e.getBoundingClientRect().height,cy+dy)); });}
+ low.forEach(function(e){ put(e,cx+dx,Math.min(y1-e.getBoundingClientRect().height,cy+dy)); });
+ /* the dot sits on the ring itself, at its own top right, the same 45
+    degree spot a notification badge takes on a round avatar: outside the
+    stroke by a few pixels, never outside the bezel the way GAP holds the
+    four controls above off the circle entirely. */
+ if(dot){ var dr=dot.getBoundingClientRect(), dk=radius0*Math.SQRT1_2+3;
+  put(dot,cx+dk-dr.width/2,cy-dk-dr.height/2); }}
 
 /* ============================================================
    THE PAGE'S OWN STATE. None of it is a reading: which way the lanes are
@@ -5960,6 +5980,17 @@ function stMic(){
   stMicSay(code);};
  try{ stMicGo(); }
  catch(err){ stMicStartFail(err); return; }
+ /* PRESSING TALK IS ASKING FOR HER, TOO, 2 December, a real bug his own
+    report caught: "I go to click Source AI, and it disappears." Since 1
+    December the whole circle is the talk control (the note above this
+    function), so a press of it IS the deliberate "ask for her on purpose"
+    gesture the Hello ring exists for (stHello, its own 21 November ruling),
+    not a second, unrelated action. stHello set ST_HELLO_ON itself; a press
+    that starts listening never did, so stUniSync's own loaded check (above,
+    "loaded up" reads ST_TEXT, a kept reading, or ST_HELLO_ON) read false on
+    a blank, never-greeted record and parked her the instant the render below
+    ran, mid press, which is the one moment she should be on screen. */
+ ST_HELLO_ON=true;
  ST_START_FAIL=0; ST_LISTEN=true; ST_LISTEN_T0=performance.now(); stRender();
  /* NO BAR AND NO MOTION FOR AN OPEN MICROPHONE, 18 November. The line that
     stood here was status('Listening. Press again to stop.','ok'), which is
