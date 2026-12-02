@@ -275,6 +275,69 @@ function qrRequestOwner(readContext,transport,makeAbort,reviewer){
  return Object.freeze({start:start,cancel:cancel,isCurrent:isCurrent,review:review,claim:claim,claimNative:claimNative,pending:function(){return active!==null;}});
 }
 
+
+/* V2 structural review envelope, deliberately not connected to transport,
+   approval, playback or settlement. The native pass coordinate is not a
+   meter key. Review must see the exact rendered statement for every pass.
+   This is a proposed contract, not an approved provider or cost policy. */
+function qrSamePassSteps(a,b){
+ return Array.isArray(a)&&Array.isArray(b)&&a.length===b.length&&
+  a.every(function(r,i){return !!(r&&b[i]&&r.key===b[i].key&&r.pass===b[i].pass&&r.line===b[i].line);});
+}
+function qrPreparePassReview(run,profile,scope,requestId,input){
+ var t=qrPlain(input,1200);
+ if(!t)return qrFail('input');
+ if(typeof srcSafe!=='function')return qrFail('safety-unavailable');
+ if(srcSafe(t)||srcSafe(t.normalize('NFKC')))return qrFail('safety-route');
+ if(!qrPlain(scope,256)||!qrPlain(requestId,128)||!run||!qrPlain(run.id,128))return qrFail('scope');
+ // Only the native public choices, not arbitrary doses, enter this proposal.
+ if([25,50,100].indexOf(run.dose)<0)return qrFail('native-dose');
+ var plan=qrNativePassPlan(run,profile);
+ if(!plan)return qrFail('plan');
+ var snap=Object.freeze({profile:profile,scope:scope,runId:run.id,requestId:requestId,
+  limit:run.quickLimit,dose:plan.dose,steps:plan.steps});
+ return {ok:true,snapshot:snap,request:{version:2,requestId:requestId,text:t,dose:plan.dose,
+  steps:plan.steps.map(function(r){return {key:r.key,pass:r.pass,line:r.line};})}};
+}
+function qrPassReviewCurrent(s,run,profile,scope){
+ if(!s||!run||s.profile!==profile||s.scope!==scope||s.runId!==run.id||
+    s.limit!==run.quickLimit||s.dose!==run.dose)return false;
+ var plan=qrNativePassPlan(run,profile);
+ return !!(plan&&qrSamePassSteps(s.steps,plan.steps));
+}
+function qrBindPassReview(s,run,profile,scope,response){
+ if(!qrPassReviewCurrent(s,run,profile,scope))return qrFail('stale');
+ if(typeof srcSafe!=='function')return qrFail('safety-unavailable');
+ if(!qrExactObject(response,['version','requestId','dose','lines'])||response.version!==2||
+    response.requestId!==s.requestId||response.dose!==s.dose||
+    !Array.isArray(response.lines)||response.lines.length!==s.steps.length)return qrFail('response');
+ var rows=[],seen=new Set();
+ for(var i=0;i<s.steps.length;i++){
+  var step=s.steps[i],r=response.lines[i];
+  if(!qrExactObject(r,['key','pass','line','tail'])||r.key!==step.key||
+     r.pass!==step.pass||r.line!==step.line)return qrFail('coordinate');
+  var t=qrPlain(r.tail,160),normalized=t&&t.normalize('NFKC');
+  if(!normalized||/[<>{}\[\]!?;.:]/.test(normalized)||/https?\/|www\.|(?:^|\s)(?:i am|i know|i['’]m letting go)(?:\s|$)/i.test(normalized))return qrFail('tail');
+  if(srcSafe(t)||srcSafe('I am '+t)||srcSafe(normalized)||srcSafe('I am '+normalized))return qrFail('safety-route');
+  var folded=normalized.toLowerCase().replace(/\s+/g,' ');
+  if(seen.has(folded))return qrFail('duplicate');
+  seen.add(folded);
+  var bits=step.key.split(':'),ch=CHAN.find(function(c){return c[0]+c[2]===bits[1];}),n=BY[+bits[0]];
+  if(!n||!ch)return qrFail('coordinate');
+  var at={n:n,ch:ch,line:+bits[2],key:step.key},truth=ch[2]==='truth';
+  var head=truth?relKnow(C3_TRUTH+t+'.'):C3_STEM+t+'.',split=relSplit(head);
+  if(!split||split.pre+split.tail!==head||split.tail!==REL_THAT+t+'.')return qrFail('native-script');
+  var entries=truth?REF_ENTRY:REL_ENTRY;
+  if(!Array.isArray(entries)||!entries.length)return qrFail('native-script');
+  var spoken=step.pass?relShort(at,step.pass,head):head;
+  if(spoken!==(step.pass?entries[(step.pass-1)%entries.length]+t+'.':head))return qrFail('native-script');
+  if(srcSafe(head)||srcSafe(head.normalize('NFKC'))||srcSafe(spoken)||srcSafe(spoken.normalize('NFKC')))return qrFail('safety-route');
+  rows.push(Object.freeze({key:step.key,pass:step.pass,line:step.line,tail:t,text:spoken,truth:truth}));
+ }
+ return Object.freeze({ok:true,requiresSemanticReview:true,review:Object.freeze({
+  version:2,requestId:s.requestId,dose:s.dose,lines:Object.freeze(rows)})});
+}
+
 /* Imprints preview of the Quick Release controls. No private text or audio
    capture until an approved generation and usage authority is available.
    The allowance is the native record's estimate, not a server reservation.

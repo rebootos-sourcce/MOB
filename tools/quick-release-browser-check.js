@@ -150,6 +150,48 @@ function ok(c,msg){if(c){pass++;console.log('PASS '+msg);}else{fail++;console.er
      }finally{owner.cancel();RUN.dose=priorDose;relClose();}
     });
     ok(passPlan.ok,tag+'native multi-pass schedule exact; head-only v1 transport refused '+JSON.stringify(passPlan));
+    // Synthetic v2 review only: exact native coordinates and rendered text,
+    // no request owner, semantic verdict, provider, launch, or meter write.
+    const passReview=await p.evaluate(()=>{
+     const n=Object.values(BY).find(x=>x&&x.cf);
+     if(!n)return {ok:false,why:'fixture address'};
+     relPick([n.i],{quickLimit:25});
+     const priorDose=RUN.dose,before=JSON.stringify(CURP.meter),work=JSON.stringify(CURP.work);
+     let count=0,valid=true;
+     try{
+      for(const dose of [25,50,100]){
+       RUN.dose=dose;
+       const scope='synthetic-v2-review',prep=qrPreparePassReview(RUN,CURP,scope,'v2','Synthetic concern about a meeting');
+       if(!prep.ok)return {ok:false,why:prep.code};
+       const response={version:2,requestId:'v2',dose,lines:prep.request.steps.map((r,i)=>({...r,tail:'holding concern '+i}))};
+       const bind=r=>qrBindPassReview(prep.snapshot,RUN,CURP,scope,r);
+       const out=bind(response);
+       if(!out.ok)return {ok:false,why:out.code};
+       count+=out.review.lines.length;
+       valid=valid&&out.requiresSemanticReview&&Object.isFrozen(out.review.lines)&&
+        !('profile' in prep.request)&&!('scope' in prep.request)&&!('text' in out.review);
+       valid=valid&&out.review.lines.every((row,i)=>{
+        const at=relAt(Math.floor(i/dose)),pass=i%dose,advanced=relPassAt(at,pass),
+         head=at.ch[2]==='truth'?relKnow(C3_TRUTH+row.tail+'.'):C3_STEM+row.tail+'.',
+         expected=pass?relShort(at,pass,head):head,el=document.createElement('div');
+        el.innerHTML=relLineHtml(row.text);
+        return Object.isFrozen(row)&&row.key===at.key&&row.pass===pass&&row.line===advanced.line&&
+         row.text===expected&&el.textContent===row.text&&Number.isFinite(relStepSec({kind:pass?'pass':'head',text:row.text}));
+       });
+       const first=response.lines[0],second=response.lines[1];
+       valid=valid&&bind({...response,lines:response.lines.slice(1)}).code==='response'&&
+        bind({...response,lines:[second,first,...response.lines.slice(2)]}).code==='coordinate'&&
+        bind({...response,lines:[{...first,line:first.line+1},...response.lines.slice(1)]}).code==='coordinate'&&
+        bind({...response,lines:[first,{...second,tail:first.tail},...response.lines.slice(2)]}).code==='duplicate'&&
+        bind({...response,lines:[{...first,tail:'<b>bad</b>'},...response.lines.slice(1)]}).code==='tail';
+       RUN.dose=1;valid=valid&&bind(response).code==='stale';RUN.dose=dose;
+       valid=valid&&qrBindPassReview(prep.snapshot,RUN,CURP,'other',response).code==='stale';
+      }
+      relBegin();
+      return {ok:valid&&RUN.phase==='idle'&&JSON.stringify(CURP.meter)===before&&JSON.stringify(CURP.work)===work,count};
+     }finally{RUN.dose=priorDose;relClose();}
+    });
+    ok(passReview.ok,tag+'v2 exact full-pass structural review and rejection controls '+JSON.stringify(passReview));
     // The actual local writer must spend only the immutable reached prefix.
     // All writes stay in this disposable browser context; HTTP(S) is blocked.
     const settled=await p.evaluate(()=>{
