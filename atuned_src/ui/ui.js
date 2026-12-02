@@ -1229,6 +1229,41 @@ function render(){
   pb.setAttribute('aria-label',rbPairAria('Orientation',spec,say,''));
   pb.removeAttribute('title');
   rbPairSet('lean',spec);})();
+ /* ACTION, AS ONE BAR, 1 December. His words: "where are my right and wrong
+    action icons? I asked you to tear them out of the center design and
+    move them to that left rail." That is the wheel's own six gates
+    (verpArrows, ui/wheel.js; GATEGLYPH, engine/data/canon.js), drawn there
+    three higher against three lower (frGates, ui/fieldbar.js). A first
+    cut gave this rail #gaterows, the six-bar grid renderGates already
+    draws for the Journal: tests/railmenu.js caught it at once, because
+    this rail already carries its own shape for a pair (rbPair, the same
+    one CQ/DQ, Balance and Orientation use) and six new rows is a second
+    shape for one thing. verpShare's own share is each gate's slice of all
+    six, so the three higher gates and the three lower gates already sum
+    to the one hundred a pair needs; nothing here is invented to make them
+    fit. Each end wears the strongest gate's own mark on its own side, the
+    same way Orientation's mark is halo or fork and not six marks stacked. */
+ (function(){
+  var ab=$('actbar'); if(!ab)return;
+  var G=frGates(), read=!!G.ev;
+  var sum=function(list){return list.reduce(function(a,g){return a+(g.pct||0);},0);};
+  var top=function(list){return list.reduce(function(a,g){return (!a||g.pct>a.pct)?g:a;},null);};
+  var hiTop=read?top(G.hi):null, loTop=read?top(G.lo):null;
+  var wait='Nothing read yet, so none of your stories has run through the Laws of Action.';
+  var spec={read:read, whole:true,
+   L:{nm:'Right action',ic:hiTop?'<path d="'+GATEGLYPH[hiTop.k]+'"/>':'halo',c:seatCol('Heart'),v:read?sum(G.hi):0,
+    note:read?'':wait},
+   R:{nm:'Wrong action',ic:loTop?'<path d="'+GATEGLYPH[loTop.k]+'"/>':'fork',c:seatCol('Root'),v:read?sum(G.lo):0,
+    note:read?'':wait},
+   band:null};
+  var say=rbPairSays('Action',spec,read
+   ?'The mark on each side is the strongest of its three; '+(hiTop?hiTop.nm:'')+' against '+(loTop?loTop.nm:'')
+    +'. Every one of the six still reads on its own door.'
+   :wait);
+  ab.innerHTML=rbPair('action',spec);
+  ab.setAttribute('data-tip-k','Action'); ab.setAttribute('data-tip',say);
+  ab.setAttribute('aria-label',rbPairAria('Action',spec,say,''));
+  rbPairSet('action',spec);})();
  /* THE READINGS ARE BARS, round OG. His words, on the circles under Root
     Energetics: "we've got a bunch of icons all varying size. So for the root
     energetics, instead of the circles, have those horizontal bars stacked on

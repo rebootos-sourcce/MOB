@@ -1148,6 +1148,22 @@
      <button type="button" class="bal" id="bal"
       aria-label="Balance. Masculine against feminine. Opens the reading."></button>
     </div>
+    <!-- ACTION IS BACK ON THE FIELD, 1 December, his words: "where are my
+         right and wrong action icons? I asked you to tear them out of the
+         center design and move them to that left rail." Cut from this rail
+         30 November; the reading itself was never gone, only its place on
+         this page. A first cut gave it #gaterows, the Journal's own six-bar
+         grid (renderGates, ui/ui.js) -- caught by tests/railmenu.js, because
+         this rail already has a shape for a pair (rbPair, the one #key,
+         #polbar and #bal already use) and six new rows was a second shape
+         for the one thing this rail is built to show as one. #actbar is
+         that same pair shape: right action on one end, wrong action on the
+         other, each carrying the strongest of its own three gates. Every
+         one of the six still has its own door, reached the way it always
+         was; nothing here reads it twice. -->
+    <div class="fdrow">
+     <div class="polbar" id="actbar" role="img" tabindex="0" aria-label="Action. Right action against wrong action."></div>
+    </div>
     <div class="keylo" id="keylo" aria-label="What is moving through you"></div>
    </div>
    <!-- THE ENERGY AND PSYCHE BLOCKS ARE GONE FROM THE FIELD, 30 November, his

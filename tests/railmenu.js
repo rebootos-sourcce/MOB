@@ -183,11 +183,19 @@ async function railMenuGate(browser,FILE,ok,booted){
    /* NAMED CHANGE, 1 December, screenshot 117: the DQ row is gone and
       Vitality, Awareness, Will and Radiance are the Body page's ring
       buttons, in one row between the pairs and Flow (ui/ui.js) */
-   ok(JSON.stringify(st.order)===JSON.stringify(['pair:coh','pair:lean','pair:bal','bar:Flow']),
-    'RM1: '+tag+'four rows, the three pairs first and then Flow, '+JSON.stringify(st.order));
-   ok(JSON.stringify(st.orbs.map(o=>o.nm))==='["Vitality","Awareness","Will","Radiance"]'&&new Set(st.orbs.map(o=>o.top)).size===1
+   /* NAMED CHANGE, 1 December, his words on screenshot 122: "where are my
+      right and wrong action icons... move them to that left rail." Action
+      joins the pairs as a fourth, the same rbPair shape coherence,
+      orientation and balance already use (ui/ui.js, #actbar). */
+   ok(JSON.stringify(st.order)===JSON.stringify(['pair:coh','pair:lean','pair:bal','pair:action','bar:Flow']),
+    'RM1: '+tag+'four rows, the four pairs first and then Flow, '+JSON.stringify(st.order));
+   /* NAMED CHANGE, 1 December, his words: "Vitality, awareness, will, and
+      radiance. Do those 2 by 2." Two rows of two now, not one row of four;
+      each pair in the row shares a top, the two rows do not. */
+   ok(JSON.stringify(st.orbs.map(o=>o.nm))==='["Vitality","Awareness","Will","Radiance"]'
+     &&new Set(st.orbs.map(o=>o.top)).size===2&&st.orbs[0].top===st.orbs[1].top&&st.orbs[2].top===st.orbs[3].top&&st.orbs[0].top<st.orbs[2].top
      &&st.orbs.every(o=>o.h>=44&&o.wd>=44&&Math.abs(o.dash-o.w)<0.1),
-    'RM1: '+tag+'the four are ring buttons in one row, each at the 44px floor, each ring filled to its own figure, '+JSON.stringify(st.orbs));
+    'RM1: '+tag+'the four are ring buttons two by two, each at the 44px floor, each ring filled to its own figure, '+JSON.stringify(st.orbs));
    ok(st.heights.every(x=>x>=44)&&st.lefts.length===1&&st.widths.length===1&&st.stacked,
     'RM1: '+tag+'every row at the 44px floor, one left edge, one width, stacked, '+JSON.stringify({h:st.heights,l:st.lefts,w:st.widths,stacked:st.stacked}));
    ok(st.lines.length===1&&st.tracks.length===1&&st.tracks[0]===16&&st.flowTrack===24,
@@ -208,14 +216,14 @@ async function railMenuGate(browser,FILE,ok,booted){
    ok(st.lawSQ!==null&&Math.abs(st.lawSQ-(100-st.cq))<1e-6&&JSON.stringify(st.pairFigs[0])===JSON.stringify([lean]),
     'RM2: '+tag+'the pair prints one figure, the leaning side\'s share, '+JSON.stringify(st.pairFigs[0])+' for CQ '+st.cq.toFixed(1)+' and shadow '+(st.lawSQ===null?'null':st.lawSQ.toFixed(1)));
    ok(!st.dqRow,'RM2: '+tag+'DQ is no row of its own any more, 1 December, '+JSON.stringify(st.dqRow));
-   ok(JSON.stringify(st.pairNames.slice(1))==='[["Positive","Negative"],["Masculine","Feminine"]]',
-    'RM4: '+tag+'orientation and balance are the same pair, '+JSON.stringify(st.pairNames.slice(1)));
+   ok(JSON.stringify(st.pairNames.slice(1))==='[["Positive","Negative"],["Masculine","Feminine"],["Right action","Wrong action"]]',
+    'RM4: '+tag+'orientation, balance and action are the same pair, '+JSON.stringify(st.pairNames.slice(1)));
    ok(!!st.halo&&st.leanIc===st.halo&&!!st.fork&&st.malIc===st.fork,'RM5: '+tag+'positive carries the halo and negative the pitchfork, '+JSON.stringify({l:st.leanIc,r:st.malIc}));
    const col={}; st.orbs.forEach(x=>col[x.nm]=x.c);
    ok(['Vitality','Awareness','Will'].every(k=>col[k]===st.want[k]),'RM6: '+tag+'vitality yellow, awareness indigo, will blue, '+JSON.stringify({got:col,want:st.want}));
    ok(st.marks.length===0,'RM7: '+tag+'no mark stands alone in the block, '+JSON.stringify(st.marks));
    const words=st.words.map(x=>x.word);
-   ok(['CQ','DQ','Vitality','Awareness','Will','Radiance','Flow','Positive','Negative','Masculine','Feminine'].every(x=>words.indexOf(x)>=0),
+   ok(['CQ','DQ','Vitality','Awareness','Will','Radiance','Flow','Positive','Negative','Masculine','Feminine','Right action','Wrong action'].every(x=>words.indexOf(x)>=0),
     'RM8: '+tag+'every word the menu prints is found by the scan, '+JSON.stringify(words));
    st.words.forEach(x=>ok(x.entry&&x.glossed,'RM8: '+tag+'"'+x.word+'" carries its plain meaning'+(x.entry?'':' and the table has no sentence for it')));
    ok(st.dockR<=st.panelR+0.5&&st.panelScroll<=1,'RM11: '+tag+'the block stays inside its column and the column does not scroll sideways, '+JSON.stringify({dock:st.dockR,panel:st.panelR,scroll:st.panelScroll}));
@@ -250,15 +258,31 @@ async function railMenuGate(browser,FILE,ok,booted){
   /* ---- RM4: a pair's mark, fill and figure ---- */
   const whole=await pg.evaluate(()=>{
    const R=compute(), L=leanRead(R), b=R.balance, bt=b.outMean+b.inMean;
+   const G=frGates(), hiSum=G.hi.reduce((a,g)=>a+(g.pct||0),0);
    const at=k=>{const el=document.querySelector('#fdock .rb2[data-pair='+k+']'); if(!el)return null;
     return {x:__rmX(el.querySelector('.rb2-nd')), fl:__rmX(el.querySelector('.rb2-fl.l')), fr:__rmX(el.querySelector('.rb2-fl.r')),
      fig:(el.querySelector('.rb2-v')||{}).textContent, lit:[...el.querySelectorAll('.rb2-p.lit .rb2-n')].map(n=>n.textContent)};};
-   return {ben:L.ben, mal:L.mal, masc:bt?b.outMean/bt*100:50, lean:at('lean'), bal:at('bal')};});
+   return {ben:L.ben, mal:L.mal, masc:bt?b.outMean/bt*100:50, hiSum:hiSum, lean:at('lean'), bal:at('bal'), action:at('action')};});
   const pairOk=(p,left,lw,rw)=>{if(!p)return false; const x=100-left, lr=Math.round(left), fig=lr>50?lr+'%':lr<50?(100-lr)+'%':'50%';
    return Math.abs(p.x-x)<0.05&&Math.abs(p.fl-Math.max(0,50-x)/50)<0.001&&Math.abs(p.fr-Math.max(0,x-50)/50)<0.001
     &&p.fig===fig&&JSON.stringify(p.lit)===JSON.stringify(lr>50?[lw]:lr<50?[rw]:[]);};
   ok(pairOk(whole.lean,whole.ben,'Positive','Negative'),'RM4: '+tag+'orientation: mark at the negative share, fill from the centre toward the lean, the leaning figure, the leaning pole lit, '+JSON.stringify({got:whole.lean,ben:whole.ben}));
   ok(pairOk(whole.bal,whole.masc,'Masculine','Feminine'),'RM4: '+tag+'balance, the same, '+JSON.stringify({got:whole.bal,masc:whole.masc}));
+  /* NAMED CHANGE, 1 December: action is the same pair shape, right action's
+     three gates summed against wrong action's three (frGates, ui/fieldbar.js;
+     verpShare's own share already puts all six out of one hundred, so the
+     two summed halves need no further scaling to meet as one pair). */
+  /* Tomas's own story has no language the Laws of Action scan reads (verpRead
+     stays all zero, confirmed against the real engine, not assumed), where
+     his coherence and balance both do carry a real reading from elsewhere;
+     the pair is honest about that rather than forced to show a figure it has
+     not earned, so this checks the dash state is the real one and not a bug
+     wearing it. */
+  if(whole.action&&whole.action.fig==='–')
+   ok(whole.action.fl===0&&whole.action.fr===0&&whole.action.lit.length===0,
+    'RM4: '+tag+'action: nothing in this story has run through the Laws of Action yet, so it lays no colour and stands no mark, '+JSON.stringify(whole.action));
+  else
+   ok(pairOk(whole.action,whole.hiSum,'Right action','Wrong action'),'RM4: '+tag+'action, the same, three gates each side summing to one hundred, '+JSON.stringify({got:whole.action,hiSum:whole.hiSum}));
 
   /* ---- RM13: flow ---- */
   const fl=await pg.evaluate(()=>{
@@ -295,7 +319,8 @@ async function railMenuGate(browser,FILE,ok,booted){
    const row=word=>[...d.querySelectorAll('.rbar,.rb-orb')].find(e=>((e.querySelector('.rb-n,.fb-nm')||{}).textContent||'').trim()===word);
    const need=[[half('l'),'CQ'],[half('r'),'DQ'],[row('Vitality'),'Vitality'],[row('Awareness'),'Awareness'],[row('Will'),'Will'],
     [row('Radiance'),'Radiance'],[row('Flow'),'Flow'],[document.getElementById('polbar'),'Positive'],[document.getElementById('polbar'),'Negative'],
-    [document.getElementById('bal'),'Masculine'],[document.getElementById('bal'),'Feminine']];
+    [document.getElementById('bal'),'Masculine'],[document.getElementById('bal'),'Feminine'],
+    [document.getElementById('actbar'),'Right action'],[document.getElementById('actbar'),'Wrong action']];
    return need.map(([el,word])=>{
     const nm=el?(el.getAttribute('aria-label')||''):'';
     const say=typeof unpackOf==='function'?unpackOf(word,'rail'):'';
@@ -311,7 +336,7 @@ async function railMenuGate(browser,FILE,ok,booted){
      if(!a||!d.contains(a))return null;
      return a.getAttribute('data-q')?a.getAttribute('data-q')+':'+((a.querySelector&&a.querySelector('.rb-n,.fb-nm'))?a.querySelector('.rb-n,.fb-nm').textContent.trim():''):a.id;});
     if(a===null)break; order.push(a); await pg.keyboard.press('Tab');}
-   ok(JSON.stringify(order)===JSON.stringify(['cq:','cq:','polbar','bal','xyz:Vitality','xyz:Awareness','xyz:Will','xyz:Radiance','flow:Flow']),
+   ok(JSON.stringify(order)===JSON.stringify(['cq:','cq:','polbar','bal','actbar','xyz:Vitality','xyz:Awareness','xyz:Will','xyz:Radiance','flow:Flow']),
     'RM9: '+tag+'the Tab key walks the doors in reading order, '+JSON.stringify(order));
    await pg.evaluate(()=>{if(typeof rdClose==='function')rdClose(); if(typeof TIP!=='undefined')TIP.hide();});
    const has=await pg.evaluate(()=>{const k=document.querySelector('#fdock .rb2-k[data-q=cq]');
@@ -336,7 +361,7 @@ async function railMenuGate(browser,FILE,ok,booted){
      clipped:[...d.querySelectorAll('.rb2')].filter(__rmVis).filter(p=>!apart(p)).length,
      cut:[...d.querySelectorAll('.rb2-n,.rb-n,.rb-seats span,.rb-orb .fb-nm')].filter(__rmVis).filter(n=>n.scrollWidth>n.clientWidth+0.5).map(n=>n.textContent)};});
    ok(fit.side<=0,'RM11: '+tag+'no sideways scroll, '+fit.side+'px over');
-   ok(fit.n===8&&fit.left>=16&&fit.right>=16,'RM11: '+tag+'every row inside a 16 pixel gutter each side, '+JSON.stringify(fit));
+   ok(fit.n===9&&fit.left>=16&&fit.right>=16,'RM11: '+tag+'every row inside a 16 pixel gutter each side, '+JSON.stringify(fit));
    ok(fit.clipped===0&&fit.cut.length===0,'RM11: '+tag+'the two poles and the figure of every pair stay apart and no word is cut, '+JSON.stringify({clipped:fit.clipped,cut:fit.cut}));
   }
   else{
@@ -361,9 +386,9 @@ async function railMenuGate(browser,FILE,ok,booted){
     cells:[...d.querySelectorAll('.rb-cell b')].filter(b=>!/scaleY\(0(\.0+)?\)/.test(b.style.transform||'')).length,
     figs, digits:figs.filter(f=>/\d/.test(f)), swing, sub:!!d.querySelector('.rb-sub')};});
   ok(un.unread,'RM12: '+tag+'the blank profile reads as unread');
-  ok(un.n===3&&un.off===3&&un.laid===0&&un.marks===0,'RM12: '+tag+'every pair lays no colour and stands no mark, '+JSON.stringify({n:un.n,off:un.off,laid:un.laid,marks:un.marks}));
+  ok(un.n===4&&un.off===4&&un.laid===0&&un.marks===0,'RM12: '+tag+'every pair lays no colour and stands no mark, '+JSON.stringify({n:un.n,off:un.off,laid:un.laid,marks:un.marks}));
   ok(un.fills===0&&un.cells===0&&!un.sub,'RM12: '+tag+'no amount is filled, no Flow cell risen, and nothing is called blocked, '+JSON.stringify({fills:un.fills,cells:un.cells,sub:un.sub}));
-  ok(un.figs.length===8&&un.digits.length===0,'RM12: '+tag+'and no figure is printed, only dashes, '+JSON.stringify(un.figs));
+  ok(un.figs.length===9&&un.digits.length===0,'RM12: '+tag+'and no figure is printed, only dashes, '+JSON.stringify(un.figs));
   ok(un.swing===0,'RM12: '+tag+'and nothing swings, '+un.swing);
   }catch(e){ok(false,'RM1: '+tag+'the menu group threw, '+String(e.message).split('\n')[0]);}
   ok(err.length===0,'RM1: '+tag+'no page errors on the menu, '+err.join(' | '));

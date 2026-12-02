@@ -691,7 +691,25 @@ function rbRow(q,nm,pct,raw,o){
   if(read)sub='<em class="rb-sub'+(bl<0?'':' bk')+'"'+(bl<0?'':' style="--bc:'+seatCol(BANDS[bl])+'"')+'>'
    +(bl<0?'no point blocked':'blocked at '+esc((o.names||BANDS)[bl]))+'</em>';
   track='<span class="rb-t rb-cells" aria-hidden="true">'
-   +BANDS.map(function(b,i){return '<i class="rb-cell'+(i===bl?' bk':'')+'" style="--sc:'+seatCol(b)+'">'
+   +BANDS.map(function(b,i){
+    /* THE NEGATIVE SPACE IS SHADOW, 1 December, his words: "for the flow
+       area, the negative space, that is shadow. Is there anything we can
+       do with that?" The hatch above each cell's fill was always exactly
+       that: what the seat holds back, 1 minus pass, drawn and never
+       moving. A held seat's own hatch breathes now, --hb carrying how
+       much there is to hold, the animation (head.html, .rb-cell.hd) tied
+       to the Field's own --rate, the same clock the fill's own sweep
+       already runs on. An unheld seat's hatch stays exactly as still as
+       it always was: only a seat that is really holding gets a pulse,
+       so the eye finds where without reading a word. */
+    var held=read&&o.held&&o.held[i];
+    /* --ci, root to crown, is the cell's own stagger: --k above it is the
+       whole ROW's place among the rail's bars (the fill's own sweep reads
+       it), and every cell in one row would inherit the same --k, so seven
+       hatches would have breathed as one held breath rather than root to
+       crown a beat apart. */
+    return '<i class="rb-cell'+(i===bl?' bk':'')+(held?' hd':'')+'" style="--sc:'+seatCol(b)+';--ci:'+i
+     +(held?';--hb:'+(1-(sv?sv[i]:0)).toFixed(4):'')+'">'
     +'<b style="transform:scaleY('+(sv?sv[i]:0).toFixed(4)+')"></b></i>';}).join('')
    +(sv?'<svg class="rb-step" viewBox="0 0 700 100" preserveAspectRatio="none"><path d="'+rbStepD(sv)+'"/></svg>':'')
    +'</span>';

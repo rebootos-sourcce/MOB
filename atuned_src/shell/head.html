@@ -2274,10 +2274,38 @@ body:not(.tab-field) .fdock{display:none}
    them. Here it carries none: its words, cells and seat names are 67 tall,
    past the floor on their own, and every gap is the gap above. */
 .fdock .keylo>.kb.rbar{padding-top:0;padding-bottom:0}
+/* FLOW READS AS A BUTTON NOW, 1 December, his words: "let's also make it a
+   button." It already was one (data-q="flow", the same delegated door
+   every reading here opens, runQDrill), so what was missing was only the
+   look: it sat flat, background transparent, border none, the one row on
+   this rail with no edge of its own. The same raised card every dial tile
+   above it already carries, not a new affordance, one it was quietly
+   missing. */
+/* NO HORIZONTAL PADDING, on purpose: .rb-seats inside this same button is
+   already a tight seven-column grid at the row's full width, and padding
+   here took 22px straight out of it (the border included), enough to clip
+   "Throat" and "Crown" (tests/railmenu.js RM11 caught it). Vertical padding
+   only, same as every dial tile above it already does with its own 0
+   horizontal padding. */
+.fdock .keylo>.kb.rbar.rb-flow{padding:12px 0;border:1px solid var(--edge-2);border-radius:var(--r-s);
+ background:var(--panel-2);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--ink) 6%,transparent),0 2px 6px rgba(0,0,0,.18);
+ transition:background-color var(--t-micro) var(--ease-out),border-color var(--t-micro) var(--ease-out),
+  box-shadow var(--t-micro) var(--ease-out),transform var(--t-micro) var(--ease-out)}
+.fdock .keylo>.kb.rbar.rb-flow:hover{border-color:var(--c);background:color-mix(in srgb,var(--ink) 7%,var(--panel-2))}
+.fdock .keylo>.kb.rbar.rb-flow:active{transform:scale(.99);box-shadow:inset 0 1px 2px rgba(0,0,0,.18)}
+.fdock .keylo>.kb.rbar.rb-flow:focus-visible{outline:2px solid var(--c);outline-offset:1px}
 .rb-orbs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:0 2px;
  --fb-glass:color-mix(in srgb,var(--ink) 5%,var(--panel));--fb-glass-on:color-mix(in srgb,var(--ink) 9%,var(--panel));
  --fb-shade:rgba(0,0,0,.18);--fb-pillbg:var(--panel)}
-.fdock .rb-orbs .rb-orb{width:auto;min-width:0;height:88px;box-sizing:border-box;padding:9px 0 8px;
+/* TWO BY TWO, 1 December, his words: "Vitality, awareness, will, and
+   radiance. Do those 2 by 2." Only the Field's own four (.fdock), never
+   the Body page's reuse of the same .rb-orbs class elsewhere, which this
+   selector does not reach. Two columns instead of four leaves each tile
+   twice the width for the same rail, so the tile itself grows too (the
+   next rule), which is also his "maximize their button space" in the
+   same breath. */
+.fdock .rb-orbs{grid-template-columns:repeat(2,minmax(0,1fr))}
+.fdock .rb-orbs .rb-orb{width:auto;min-width:0;height:104px;box-sizing:border-box;padding:16px 0 12px;
  justify-content:flex-start;gap:6px;color:var(--ink);
  border:1px solid var(--edge-2);border-radius:var(--r-s);background:var(--panel-2);
  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--ink) 6%,transparent),0 2px 6px var(--fb-shade);
@@ -2372,12 +2400,29 @@ body.punch .fdock .rb-orbs .rb-orb{border-color:transparent;box-shadow:none}
    the cell was covered by the cell's own colour wherever it was full. */
 .rb-t.rb-cells{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;height:24px;
  background:transparent;border-radius:0;overflow:visible}
-.rb-cell{position:relative;display:block;border-radius:3px;overflow:hidden;
- background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--ink) 11%,transparent) 0 1.5px,transparent 1.5px 4px),rgba(128,128,128,.14)}
+.rb-cell{position:relative;display:block;border-radius:3px;overflow:hidden;background:rgba(128,128,128,.14)}
 .rb-cell:first-child{border-radius:8px 3px 3px 8px}
 .rb-cell:nth-child(7){border-radius:3px 8px 8px 3px}
 .rb-cell b{position:absolute;inset:0;display:block;background:var(--sc);transform-origin:50% 100%}
 .rb-cell.bk::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1.5px var(--ink)}
+/* THE HATCH IS ITS OWN LAYER NOW, moved off .rb-cell's background so a held
+   seat's own hatch can breathe on top of the fill without the fill's own
+   colour moving under it. Un-held, this is pixel for pixel what the hatch
+   already was: opacity holds at .5 + .3*0, the resting figure below. */
+.rb-cell::before{content:"";position:absolute;inset:0;
+ background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--ink) 11%,transparent) 0 1.5px,transparent 1.5px 4px);
+ opacity:calc(.5 + .3*var(--hb,0))}
+/* A HELD SEAT'S OWN HATCH BREATHES, root to crown a beat apart, at the
+   Field's own rate (--rate, rbRate from DQ): not how much is held, --hb
+   already draws that as the hatch's resting depth, but that it is held at
+   all. Opacity only, so reduced motion drops the keyframe below and the
+   hatch simply sits at its own deeper figure. */
+.rb-cell.hd::before{animation:rbhold calc(var(--t-breath) * 1.5 / var(--rate,1)) var(--ease-breath) infinite;
+ animation-delay:calc(var(--ci,0) * var(--t-stagger))}
+@keyframes rbhold{0%,100%{opacity:calc(.5 + .3*var(--hb,0))}50%{opacity:calc(.5 + .5*var(--hb,0))}}
+body.quiet .rb-cell.hd::before,body.rm .rb-cell.hd::before{animation:none;opacity:calc(.5 + .5*var(--hb,0))}
+@media (prefers-reduced-motion:reduce){
+ .rb-cell.hd::before{animation:none;opacity:calc(.5 + .5*var(--hb,0))}}
 .rb-step{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .rb-step path{fill:none;stroke:var(--ink);stroke-width:1.5;vector-effect:non-scaling-stroke;opacity:.9}
 .rb-seats{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin-top:4px;font-size:11px;
