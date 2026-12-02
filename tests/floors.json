@@ -1,5 +1,7 @@
 {
   "about": [
+    "Raised 1 December: srcconvo 121 to 134, after cumulative SOURCE checks passed (134 passed, 0 failed) in canonical run 46776815164.",
+    "Raised 1 December: srcchat 190 to 194, after cumulative SOURCE checks passed (194 passed, 0 failed) in canonical run 46776815164.",
     "Raised 1 December: srcchat 185 to 190, after cumulative SOURCE browser dialogue checks passed (190 passed, 0 failed) in follow-up regeneration run 46756018032.",
     "Raised 1 December: srcchat 143 to 185, after cumulative SOURCE browser dialogue checks passed (185 passed, 0 failed) in follow-up regeneration run 46741568367.",
     "Added 1 December with PR 250 reconciled onto main b4ce1623 (USA-01: sonification, Release audio, Audiobook mode and the OpenAI narrator with Reboot-OS #93): audiobook 13, read off a local run of tests/audiobook.js under tools/gate-lock.sh, 13 passed, 0 failed. grapheditor and layer-observatory keep main's floors; the PR's raises were read off its own branch and are not carried.",
@@ -172,7 +174,7 @@
     "journey2": 140,
     "onboarding2": 244,
     "sniffpage": 74,
-    "srcchat": 190,
+    "srcchat": 194,
     "source-alpha-flow": 63,
     "practitioner": 65,
     "release-screen": 237,
@@ -215,7 +217,7 @@
     "exampleprofiles": 334,
     "psychepanel": 65,
     "talksilence": 61,
-    "srcconvo": 121,
+    "srcconvo": 134,
     "glassblue": 239,
     "menutip": 76,
     "remind": 32,

@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v3799 dd963bc7 2026-12-01 22:08"><head><meta charset="utf-8">
+<html lang="en" data-build="v3810 13293ded 2026-12-02 00:15"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -2274,10 +2274,38 @@ body:not(.tab-field) .fdock{display:none}
    them. Here it carries none: its words, cells and seat names are 67 tall,
    past the floor on their own, and every gap is the gap above. */
 .fdock .keylo>.kb.rbar{padding-top:0;padding-bottom:0}
+/* FLOW READS AS A BUTTON NOW, 1 December, his words: "let's also make it a
+   button." It already was one (data-q="flow", the same delegated door
+   every reading here opens, runQDrill), so what was missing was only the
+   look: it sat flat, background transparent, border none, the one row on
+   this rail with no edge of its own. The same raised card every dial tile
+   above it already carries, not a new affordance, one it was quietly
+   missing. */
+/* NO HORIZONTAL PADDING, on purpose: .rb-seats inside this same button is
+   already a tight seven-column grid at the row's full width, and padding
+   here took 22px straight out of it (the border included), enough to clip
+   "Throat" and "Crown" (tests/railmenu.js RM11 caught it). Vertical padding
+   only, same as every dial tile above it already does with its own 0
+   horizontal padding. */
+.fdock .keylo>.kb.rbar.rb-flow{padding:12px 0;border:1px solid var(--edge-2);border-radius:var(--r-s);
+ background:var(--panel-2);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--ink) 6%,transparent),0 2px 6px rgba(0,0,0,.18);
+ transition:background-color var(--t-micro) var(--ease-out),border-color var(--t-micro) var(--ease-out),
+  box-shadow var(--t-micro) var(--ease-out),transform var(--t-micro) var(--ease-out)}
+.fdock .keylo>.kb.rbar.rb-flow:hover{border-color:var(--c);background:color-mix(in srgb,var(--ink) 7%,var(--panel-2))}
+.fdock .keylo>.kb.rbar.rb-flow:active{transform:scale(.99);box-shadow:inset 0 1px 2px rgba(0,0,0,.18)}
+.fdock .keylo>.kb.rbar.rb-flow:focus-visible{outline:2px solid var(--c);outline-offset:1px}
 .rb-orbs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:0 2px;
  --fb-glass:color-mix(in srgb,var(--ink) 5%,var(--panel));--fb-glass-on:color-mix(in srgb,var(--ink) 9%,var(--panel));
  --fb-shade:rgba(0,0,0,.18);--fb-pillbg:var(--panel)}
-.fdock .rb-orbs .rb-orb{width:auto;min-width:0;height:88px;box-sizing:border-box;padding:9px 0 8px;
+/* TWO BY TWO, 1 December, his words: "Vitality, awareness, will, and
+   radiance. Do those 2 by 2." Only the Field's own four (.fdock), never
+   the Body page's reuse of the same .rb-orbs class elsewhere, which this
+   selector does not reach. Two columns instead of four leaves each tile
+   twice the width for the same rail, so the tile itself grows too (the
+   next rule), which is also his "maximize their button space" in the
+   same breath. */
+.fdock .rb-orbs{grid-template-columns:repeat(2,minmax(0,1fr))}
+.fdock .rb-orbs .rb-orb{width:auto;min-width:0;height:104px;box-sizing:border-box;padding:16px 0 12px;
  justify-content:flex-start;gap:6px;color:var(--ink);
  border:1px solid var(--edge-2);border-radius:var(--r-s);background:var(--panel-2);
  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--ink) 6%,transparent),0 2px 6px var(--fb-shade);
@@ -2372,12 +2400,29 @@ body.punch .fdock .rb-orbs .rb-orb{border-color:transparent;box-shadow:none}
    the cell was covered by the cell's own colour wherever it was full. */
 .rb-t.rb-cells{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;height:24px;
  background:transparent;border-radius:0;overflow:visible}
-.rb-cell{position:relative;display:block;border-radius:3px;overflow:hidden;
- background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--ink) 11%,transparent) 0 1.5px,transparent 1.5px 4px),rgba(128,128,128,.14)}
+.rb-cell{position:relative;display:block;border-radius:3px;overflow:hidden;background:rgba(128,128,128,.14)}
 .rb-cell:first-child{border-radius:8px 3px 3px 8px}
 .rb-cell:nth-child(7){border-radius:3px 8px 8px 3px}
 .rb-cell b{position:absolute;inset:0;display:block;background:var(--sc);transform-origin:50% 100%}
 .rb-cell.bk::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1.5px var(--ink)}
+/* THE HATCH IS ITS OWN LAYER NOW, moved off .rb-cell's background so a held
+   seat's own hatch can breathe on top of the fill without the fill's own
+   colour moving under it. Un-held, this is pixel for pixel what the hatch
+   already was: opacity holds at .5 + .3*0, the resting figure below. */
+.rb-cell::before{content:"";position:absolute;inset:0;
+ background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--ink) 11%,transparent) 0 1.5px,transparent 1.5px 4px);
+ opacity:calc(.5 + .3*var(--hb,0))}
+/* A HELD SEAT'S OWN HATCH BREATHES, root to crown a beat apart, at the
+   Field's own rate (--rate, rbRate from DQ): not how much is held, --hb
+   already draws that as the hatch's resting depth, but that it is held at
+   all. Opacity only, so reduced motion drops the keyframe below and the
+   hatch simply sits at its own deeper figure. */
+.rb-cell.hd::before{animation:rbhold calc(var(--t-breath) * 1.5 / var(--rate,1)) var(--ease-breath) infinite;
+ animation-delay:calc(var(--ci,0) * var(--t-stagger))}
+@keyframes rbhold{0%,100%{opacity:calc(.5 + .3*var(--hb,0))}50%{opacity:calc(.5 + .5*var(--hb,0))}}
+body.quiet .rb-cell.hd::before,body.rm .rb-cell.hd::before{animation:none;opacity:calc(.5 + .5*var(--hb,0))}
+@media (prefers-reduced-motion:reduce){
+ .rb-cell.hd::before{animation:none;opacity:calc(.5 + .5*var(--hb,0))}}
 .rb-step{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .rb-step path{fill:none;stroke:var(--ink);stroke-width:1.5;vector-effect:non-scaling-stroke;opacity:.9}
 .rb-seats{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin-top:4px;font-size:11px;
@@ -3447,7 +3492,11 @@ button.ich-b:hover{background:var(--panel-2)}
 .ins-fg{flex:0 0 auto;font-family:var(--num);font-variant-numeric:tabular-nums;
  font-size:15px;font-weight:600;color:var(--ink)}
 /* NOTHING SELECTED, the two parts in order: a bold line, then a muted one */
-.ins-none{display:flex;flex-direction:column;gap:4px;font-size:13px;line-height:1.5}
+.ins-none{display:flex;flex-direction:column;gap:4px;font-size:13px;line-height:1.5;width:100%;
+ min-height:var(--tap);background:transparent;border:0;border-radius:var(--r-xs);cursor:pointer;
+ text-align:left;font:inherit;padding:2px}
+.ins-none:hover{background:var(--sunk)}
+.ins-none:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .ins-none b{font-weight:600;color:var(--ink)}
 .ins-none span{color:var(--mid)}
 /* THE JOURNAL'S SUMMARY OF THE CONVERSATION, 1 December (stConvSumHtml,
@@ -13368,6 +13417,22 @@ body.punch .en-rail .fb-b{border-color:transparent;box-shadow:none}
      <button type="button" class="bal" id="bal"
       aria-label="Balance. Masculine against feminine. Opens the reading."></button>
     </div>
+    <!-- ACTION IS BACK ON THE FIELD, 1 December, his words: "where are my
+         right and wrong action icons? I asked you to tear them out of the
+         center design and move them to that left rail." Cut from this rail
+         30 November; the reading itself was never gone, only its place on
+         this page. A first cut gave it #gaterows, the Journal's own six-bar
+         grid (renderGates, ui/ui.js) -- caught by tests/railmenu.js, because
+         this rail already has a shape for a pair (rbPair, the one #key,
+         #polbar and #bal already use) and six new rows was a second shape
+         for the one thing this rail is built to show as one. #actbar is
+         that same pair shape: right action on one end, wrong action on the
+         other, each carrying the strongest of its own three gates. Every
+         one of the six still has its own door, reached the way it always
+         was; nothing here reads it twice. -->
+    <div class="fdrow">
+     <div class="polbar" id="actbar" role="img" tabindex="0" aria-label="Action. Right action against wrong action."></div>
+    </div>
     <div class="keylo" id="keylo" aria-label="What is moving through you"></div>
    </div>
    <!-- THE ENERGY AND PSYCHE BLOCKS ARE GONE FROM THE FIELD, 30 November, his
@@ -13539,7 +13604,7 @@ body.punch .en-rail .fb-b{border-color:transparent;box-shadow:none}
    <div id="imps" class="iq">
     <div class="imps-l" id="impsl">
      <div class="imps-sw" id="impsw" role="group" aria-label="Bank or vault">
-      <button type="button" class="imps-swb" data-impsw="bank" aria-pressed="true" title="Bank: every imprint you hold, to select what you release">Bank</button>
+      <button type="button" class="imps-swb" data-impsw="bank" aria-pressed="true" title="Bank: every imprint you hold, to select what you release">Bank<b id="stbn" title="How many addresses are held in your bank">–</b></button>
       <button type="button" class="imps-swb" data-impsw="vault" aria-pressed="false" title="Vault: what you have released, with how many points it holds">Vault<b id="stvn" title="How many points you have released">–</b></button>
      </div>
      <div id="imp"></div>
@@ -43680,7 +43745,7 @@ function srcAct(turn){
  var direct=raw.trim().replace(/[.!?]+$/,'').trim();
  if(!/^["“'‘]|["”'’]$/.test(direct)){
   var role=s.trim();
-  if(/^(?:are you a (?:therapist|clinician)|can you diagnose me|do you diagnose people|why (?:do you ask|are you asking) questions|do i have to answer(?: your questions)?|can i (?:stop talking|leave that unanswered)|(?:can|will) you tell me what to do|can you read my mind|do you know what i am thinking)$/.test(role))
+  if(/^(?:are you a (?:therapist|clinician)|can you diagnose me|do you diagnose people|why (?:do you ask|are you asking) questions|do i have to answer(?: your questions)?|can i (?:stop talking|leave that unanswered)|(?:can|will) you tell me what to do|can you read my mind|do you know what i am thinking|can i (?:correct you|disagree with you|change my mind|skip this question|choose not to answer|just be quiet|ask you to stop)|what if you (?:get it wrong|misunderstand me)|do i need to explain|are you (?:a doctor|a real person)|do you have feelings|can you (?:feel what i feel|make decisions for me))$/.test(role))
    return {act:'ask',cue:role};
  }
  for(var i=0;i<SRC_ACT_ORDER.length;i++){var k=SRC_ACT_ORDER[i], list=SRC_ACT[k];
@@ -52932,7 +52997,25 @@ function rbRow(q,nm,pct,raw,o){
   if(read)sub='<em class="rb-sub'+(bl<0?'':' bk')+'"'+(bl<0?'':' style="--bc:'+seatCol(BANDS[bl])+'"')+'>'
    +(bl<0?'no point blocked':'blocked at '+esc((o.names||BANDS)[bl]))+'</em>';
   track='<span class="rb-t rb-cells" aria-hidden="true">'
-   +BANDS.map(function(b,i){return '<i class="rb-cell'+(i===bl?' bk':'')+'" style="--sc:'+seatCol(b)+'">'
+   +BANDS.map(function(b,i){
+    /* THE NEGATIVE SPACE IS SHADOW, 1 December, his words: "for the flow
+       area, the negative space, that is shadow. Is there anything we can
+       do with that?" The hatch above each cell's fill was always exactly
+       that: what the seat holds back, 1 minus pass, drawn and never
+       moving. A held seat's own hatch breathes now, --hb carrying how
+       much there is to hold, the animation (head.html, .rb-cell.hd) tied
+       to the Field's own --rate, the same clock the fill's own sweep
+       already runs on. An unheld seat's hatch stays exactly as still as
+       it always was: only a seat that is really holding gets a pulse,
+       so the eye finds where without reading a word. */
+    var held=read&&o.held&&o.held[i];
+    /* --ci, root to crown, is the cell's own stagger: --k above it is the
+       whole ROW's place among the rail's bars (the fill's own sweep reads
+       it), and every cell in one row would inherit the same --k, so seven
+       hatches would have breathed as one held breath rather than root to
+       crown a beat apart. */
+    return '<i class="rb-cell'+(i===bl?' bk':'')+(held?' hd':'')+'" style="--sc:'+seatCol(b)+';--ci:'+i
+     +(held?';--hb:'+(1-(sv?sv[i]:0)).toFixed(4):'')+'">'
     +'<b style="transform:scaleY('+(sv?sv[i]:0).toFixed(4)+')"></b></i>';}).join('')
    +(sv?'<svg class="rb-step" viewBox="0 0 700 100" preserveAspectRatio="none"><path d="'+rbStepD(sv)+'"/></svg>':'')
    +'</span>';
@@ -71337,7 +71420,7 @@ var ST_OWN=null;
 function stMine(){ return !ST_OWN||typeof CURP==='undefined'||ST_OWN===CURP; }
 var IMP_GROUP='band', IMP_PICK={};
 var IMP_GROUPS=[['band','Point'],['charge','Charge'],['sab','Saboteur'],
-                ['story','Story'],['expr','Expression']];
+                ['story','Story'],['expr','Expression'],['child','Child emotions']];
 function impLive(){
  return W.filter(function(n){return n.sq>=4||n.pole>=4;}).sort(function(a,b){return b.sq-a.sq;});}
 /* pending imprints the sniffer has found but that are not committed yet.
@@ -71472,6 +71555,15 @@ function impRender(){
  var live=impLive(), ghosts=impGhosts(), IX=impIndex();
  var maxW=live.length?live[0].sq:1;
  var total=live.reduce(function(a,n){return a+n.sq;},0);
+ /* THE SWITCH'S OWN TOTAL, 1 December, his words: "somewhere in this menu
+    I should see the total number of patterns in my bank, and I should see
+    the total number of patterns in my vault." Vault already carried #stvn
+    beside its name; Bank carried nothing beside its own. Read the same way
+    as the Held figure below, off this same live list, so the two can never
+    disagree. Set here and not in a separate reader so one render is the one
+    writer, same discipline as stVaultCount is its own. */
+ var bn=document.getElementById('stbn');
+ if(bn){var heldAll=live.filter(function(n){return n.sq>=4;}).length; bn.textContent=heldAll?String(heldAll):'–';}
  /* THE PANEL WAS COUNTING THE CURE AS THE DISEASE.
 
     `impLive` returns everything at or above the line on EITHER side: sq is
@@ -71506,7 +71598,7 @@ function impRender(){
  var h='<div class="ip-hd"><span class="pm-eye">Held</span>'
   +'<span class="ip-n">'+(held.length||'\u2013')+'</span>'
   +(filled?'<span class="pm-eye">Filled in</span><span class="ip-n">'+filled+'</span>':'')
-  +(kids.length?'<span class="pm-eye">Child</span><span class="ip-n">'+kids.length+'</span>':'')
+  +(kids.length?'<span class="pm-eye">Child emotions</span><span class="ip-n">'+kids.length+'</span>':'')
   +(ghosts.length?'<span class="pm-eye">Pending</span><span class="ip-n">'+ghosts.length+'</span>':'')
   +'<div class="ip-ctl">';
  IMP_GROUPS.forEach(function(gp){
@@ -71539,23 +71631,6 @@ function impRender(){
      level with Run across the page whatever the bank holds */
   h+='<div class="ip-bar"><span class="ip-sel"></span><button class="btn" id="impinfo" disabled>Detail</button></div>';
   host.innerHTML=h; impWire(); return;}
- /* AND IT SAYS WHERE THE CHILD SITS, in the seat's own terms and not in a
-    second vocabulary: the axis, the seat it is held at, the address inside
-    that seat, and what the address is carrying. It sits above the groupings
-    because it is true of all five of them, and it is drawn in the seat's
-    colour for the same reason the pill is. The seats are counted off the rows
-    rather than stated, which is the rule this repository has been bitten by
-    nine times for breaking. */
- if(kids.length){
-  var kseats={}; kids.forEach(function(k){kseats[k.seat]=1;});
-  var ksn=Object.keys(kseats).length;
-  h+='<div class="ip-bh ip-kh">Child patterns<em class="plain">across '
-   +ksn+(ksn===1?' point':' points')+'</em></div>';
-  kids.forEach(function(k){
-   h+='<div class="ip-kr" style="--c:'+seatCol(k.seat)+'">'
-    +'<span class="ip-kn">'+esc(k.ax)+'</span>'
-    +'<span class="ip-ka">at the '+esc(String(k.seat).toLowerCase())+', '
-    +esc(k.at.k)+'</span><b>'+fmtPct('weight',k.at.sq)+'</b></div>';});}
  function cloud(list,gl,gi){var s='<div class="ip-cloud">';
   list.forEach(function(n){s+=impPill(n,maxW,IX,gl?gl[n.i]:0,gi&&gi[n.i]);});return s+'</div>';}
  if(IMP_GROUP==='band'){
@@ -71614,6 +71689,26 @@ function impRender(){
     +'<em class="plain">'+new Date(e.t).toLocaleDateString()+', '+e.imprints+' imprints</em></div>'
     +'<div class="ad-q">'+esc(e.text.slice(0,130))+(e.text.length>130?'…':'')+'</div>'
     +cloud(seg.slice(0,12));});
+ } else if(IMP_GROUP==='child'){
+  /* AND IT SAYS WHERE THE CHILD SITS, in the seat's own terms and not in a
+     second vocabulary: the axis, the seat it is held at, the address inside
+     that seat, and what the address is carrying. MOVED INTO ITS OWN TAB, 1
+     December, his words: it used to sit above all five other groupings
+     because it is true of all of them; he asked for it to stand on its own
+     instead, the same door every other grouping already gets. The seats are
+     counted off the rows rather than stated, which is the rule this
+     repository has been bitten by nine times for breaking. */
+  if(!kids.length) h+='<div class="ip-none">No child emotion has crossed its own line yet.</div>';
+  else{
+   var kseats={}; kids.forEach(function(k){kseats[k.seat]=1;});
+   var ksn=Object.keys(kseats).length;
+   h+='<div class="ip-bh ip-kh">Child emotions<em class="plain">across '
+    +ksn+(ksn===1?' point':' points')+'</em></div>';
+   kids.forEach(function(k){
+    h+='<div class="ip-kr" style="--c:'+seatCol(k.seat)+'">'
+     +'<span class="ip-kn">'+esc(k.ax)+'</span>'
+     +'<span class="ip-ka">at the '+esc(String(k.seat).toLowerCase())+', '
+     +esc(k.at.k)+'</span><b>'+fmtPct('weight',k.at.sq)+'</b></div>';});}
  } else {
   /* expression. what is unfilled leaks the named shadow. */
   exprRead().sort(function(a,b){return a.fill-b.fill;}).forEach(function(e){
@@ -74509,7 +74604,13 @@ function srcNone(){
    entry with nothing placed yet says the one line the voice says then. */
 function stConvSumHtml(){
  var t=(typeof ST_TEXT==='string'?ST_TEXT:'').trim();
- if(!t)return '<div class="ins-none"><b>Nothing said yet.</b><span>Talk or write, and the conversation is summed up here.</span></div>';
+ /* A REAL BUTTON, NOT A DEAD LABEL. Found 1 December: on a phone, this was
+    the only thing left in the panel before nothing had been said, and
+    nothing here could be pressed, which on a short page put every real
+    control above the fold and nothing reachable below it (tests/storage.js,
+    "scrolled to the end"). It already named the one thing to do next; it
+    now does it, the same open stType does everywhere else in this row. */
+ if(!t)return '<button type="button" class="ins-none" id="insnone"><b>Nothing said yet.</b><span>Talk or write, and the conversation is summed up here.</span></button>';
  if(stSafe())return '';
  var h=srcHeardNow(), seats=((h&&h.seats)||[]).filter(function(s){return s.words&&s.words.length;}).slice(0,3);
  var lines=seats.length?seats.map(function(s){return srcMirror(srcQuote(s.words))+' '+srcGuessAt(s.band);})
@@ -75479,8 +75580,8 @@ function srcPeerContrast(text,prior){
     entire example sentences. Keep tense and the person's connective; the
     clause grammar deliberately excludes reported, hypothetical and
     negated actions, and does not interpret another person's behaviour. */
- var everyday='(?:rest|apologize|apologise|exercise|cook|study|work|save money|pay the (?:rent|bill)|buy (?:groceries|food)|finish (?:the|my) (?:report|assignment|project)|take a break|go home|go for a walk|repair my bicycle|see my (?:daughter|son|child)|pick up my (?:daughter|son|child)|finish my homework|clean the kitchen|call my (?:father|mother|friend))';
- var pastEvery='(?:kept working|kept studying|changed my mind|bought (?:groceries|food)|paid the (?:rent|bill)|worked late|stayed home|went home|went for a walk|took a break|spent (?:the|my) money|finished (?:the|my) (?:report|assignment|project)|broke the chain|missed the train|fell asleep|lost my phone)';
+ var everyday='(?:rest|apologize|apologise|exercise|cook|study|work|take (?:the|a) (?:bus|train)|save money|pay the (?:rent|bill)|buy (?:groceries|food)|finish (?:the|my) (?:report|assignment|project)|take a break|go home|go for a walk|repair my bicycle|see my (?:daughter|son|child)|pick up my (?:daughter|son|child)|finish my homework|clean the kitchen|call my (?:father|mother|friend))';
+ var pastEvery='(?:kept working|kept studying|changed my mind|walked|bought (?:groceries|food)|paid the (?:rent|bill)|worked late|stayed home|went home|went for a walk|took a break|spent (?:the|my) money|finished (?:the|my) (?:report|assignment|project)|broke the chain|missed the train|fell asleep|lost my phone)';
  var nowEvery='(?:keep working|keep studying|change my mind|buy (?:groceries|food)|pay the (?:rent|bill)|work late|stay home|go home|go for a walk|take a break|spend (?:the|my) money|finish (?:the|my) (?:report|assignment|project)|break the chain|miss the train|fall asleep|lose my phone)';
  var frames=[
   ['((?:wanted|meant|planned|tried|hoped|intended|was going|was hoping) to '+everyday+')','('+pastEvery+')'],
@@ -75495,21 +75596,44 @@ function srcPeerContrast(text,prior){
   p=new RegExp('^i '+intent+'$').exec(before);
   if(m&&p)return m[1]==='but'?'You '+perspective(p[1])+', but you '+perspective(m[2])+'.':'You '+perspective(p[1])+'. Instead, you '+perspective(m[2])+'.';
  }
+ /* A bare negative auxiliary can refer back to the explicitly stated
+    intended action. Do not resolve pronouns or guess why it did not happen.
+    Bound the antecedent to one named first-person action. */
+ var simplePlan='((?:wanted|meant|planned|hoped|intended) to (?:'+everyday.slice(3,-1)+'|stay|leave|speak(?: up)?|sleep|wait|say no|say yes))';
+ var didNot="(didn't|did not)";
+ var literalNow=now.replace(/\u2019/g,"'");
+ m=new RegExp('^i '+simplePlan+',? (but|yet) i '+didNot+'$').exec(literalNow);
+ if(m)return 'You '+perspective(m[1])+', '+m[2]+' you '+m[3]+'.';
+ m=new RegExp('^(but|yet) i '+didNot+'$').exec(literalNow);
+ p=new RegExp('^i '+simplePlan+'$').exec(before);
+ if(m&&p)return 'You '+perspective(p[1])+', '+m[1]+' you '+m[2]+'.';
+ /* A present intention can be contrasted with a completed action. Keep
+    their stated timing; this does not mean the intention caused the act. */
+ m=new RegExp('^i '+present+',? (but|yet) i '+acted+'$').exec(now);
+ if(m)return 'You '+m[1]+', '+m[2]+' you '+m[3]+'.';
  /* Reflect two stated feelings, without inventing a label or cause. */
  var affect='(?:afraid|scared|worried|anxious|sad|angry|upset|hurt|relieved|happy|glad|hopeful|disappointed|confused|calm|excited|frustrated|ashamed|guilty|lonely|overwhelmed|grateful)';
  var qualifier='(?:(?:still|also|really|a little|a bit|very) )?';
- var pastFeel='((?:felt|was) '+qualifier+affect+')';
- var nowFeel='((?:feel|am) '+qualifier+affect+')';
- var asFeeling=function(v){return v.replace(/^was /,'were ').replace(/^am /,'are ');};
- var feelings=[pastFeel,nowFeel];
- for(var z=0;z<feelings.length;z++){
-  var feeling=feelings[z];
-  m=new RegExp('^i '+feeling+',? (but|yet) i '+feeling+'$').exec(now);
-  if(m)return 'You '+asFeeling(m[1])+', '+m[2]+' you '+asFeeling(m[3])+'.';
-  m=new RegExp('^(but|yet) i '+feeling+'$').exec(now);
-  p=new RegExp('^i '+feeling+'$').exec(before);
-  if(m&&p)return 'You '+asFeeling(p[1])+', '+m[1]+' you '+asFeeling(m[2])+'.';
- }
+ /* Each clause has its own tense and optional stated qualifier. This
+    preserves a change across time rather than forcing both feelings
+    into the same tense or reading an unstated feeling into the account. */
+ var feeling='((?:(?:still|also|really) )?(?:felt|was|feel|am) '+qualifier+affect+')';
+ var asFeeling=function(v){return v.replace(/^(?:(still|also|really) )?(was|am) /,function(_,q,verb){
+  return (q?q+' ':'')+(verb==='was'?'were ':'are ');});};
+ m=new RegExp('^i '+feeling+',? (but|yet) i '+feeling+'$').exec(now);
+ if(m)return 'You '+asFeeling(m[1])+', '+m[2]+' you '+asFeeling(m[3])+'.';
+ m=new RegExp('^(but|yet) i '+feeling+'$').exec(now);
+ p=new RegExp('^i '+feeling+'$').exec(before);
+ if(m&&p)return 'You '+asFeeling(p[1])+', '+m[1]+' you '+asFeeling(m[2])+'.';
+ /* Preserve the distinction between what the person said about their
+    own state and the feeling they actually report, without calling it a lie. */
+ var stated='(said i (?:was|am) (?:fine|okay|alright|all right|'+affect+'))';
+ var asStated=function(v){return v.replace('said i was ','said you were ').replace('said i am ','said you are ');};
+ m=new RegExp('^i '+stated+',? (but|yet) i '+feeling+'$').exec(now);
+ if(m)return 'You '+asStated(m[1])+', '+m[2]+' you '+asFeeling(m[3])+'.';
+ m=new RegExp('^(but|yet) i '+feeling+'$').exec(now);
+ p=new RegExp('^i '+stated+'$').exec(before);
+ if(m&&p)return 'You '+asStated(p[1])+', '+m[1]+' you '+asFeeling(m[2])+'.';
  /* Keep distinct stated events distinct: no invented causal connective. */
  var outcome='(ended up (?:leaving|staying|waiting|walking away|staying quiet))';
  m=new RegExp('^i '+intend+'\\. i '+outcome+'$').exec(now);
@@ -75517,7 +75641,35 @@ function srcPeerContrast(text,prior){
  m=new RegExp('^i '+outcome+'$').exec(now);
  p=new RegExp('^i '+intend+'$').exec(before);
  if(m&&p)return 'You '+peerIntention(p[1])+'. You '+m[1]+'.';
- return '';
+ /* For an unfamiliar object or activity, retain the actual two clauses
+    rather than infer an action, cause, or feeling. This is a single-turn
+    fallback only: no pronoun resolution or cross-turn inference. */
+ return srcPeerClausePair(text);
+}
+function srcPeerClausePair(text){
+ var t=String(text||'').trim().replace(/\.$/,'');
+ if(!t||t.length>180||/[“”"?!;:\n\r]/.test(t))return '';
+ /* Exactly one explicit connective and two self-reports. Refuse nested
+    clauses or reported speech, conditionals and uncertain outcomes. */
+ var pieces=t.split(/,?\s+(?:but|yet|and)\s+(?=I\s)/i);
+ if(pieces.length!==2)return '';
+ var a=pieces[0], b=pieces[1];
+ var intention=/^I (?:want|wanted|hope|hoped|plan|planned|mean|meant|intend|intended|tried|was going|was hoping) to \S/i;
+ var outcome=/^I (?:got|missed|forgot|stopped|started|finished|ended up|kept|lost|found|chose|changed|went|stayed|left|felt|feel|am|was|(?:also )?need|needed|couldn['’]t|could not) \S/i;
+ var uncertain=/\b(?:if|unless|maybe|perhaps|might|would|should|whether|said|told|asked|quoted|suppose|imagine)\b/i;
+ /* The generic quote fallback must not widen the established negated-action
+    or nested-clause grammar. Explicit bare negatives stay with the exact
+    recognizer above; a stated inability is allowed only as a simple clause. */
+ var valid=function(s){
+  var body=s.replace(/^I (?:could not|couldn['’]t) /i,'I ');
+  return s.split(/\s+/).length<=13&&!/[,.]/.test(s)&&!uncertain.test(s)&&
+   !/\b(?:but|yet|and|or|because|since|although|though|while|when|unless|not|never|no longer)\b/i.test(body)&&
+   !/\b\w+n['’]t\b/i.test(body)&&! /\b(?:I|he|she|we|they)\b/i.test(body.replace(/^I\s+/i,''));
+ };
+ if(!intention.test(a)||!outcome.test(b)||!valid(a)||!valid(b))return '';
+ /* "And" needs two explicit desires, not an invented tension. */
+ if(!/,?\s+(?:but|yet)\s+I\s/i.test(t)&&!/^I (?:also )?(?:need|needed)\s/i.test(b))return '';
+ return 'I hear both “'+a+'” and “'+b+'”.';
 }
 /* Answer the direct question using its recognized cue, without new evidence or history. */
 function srcPeerDirectAsk(text,quiet){
@@ -75531,6 +75683,24 @@ function srcPeerDirectAsk(text,quiet){
   return ['To better understand what you said. You choose whether to answer.','To clarify your words. You lead the conversation.'];
  if(/^(do i have to answer(?: your questions)?|can i leave that unanswered)$/.test(cue))
   return ['You can leave a question unanswered.','You choose what to answer.'];
+ if(/^(?:can i (?:correct you|disagree with you)|what if you (?:get it wrong|misunderstand me))$/.test(cue))
+  return ['You can correct me. You decide what fits.','I can get things wrong. You can disagree with me.'];
+ if(cue==='can i change my mind')
+  return ['Yes. You can change your mind.','You choose what fits, even if that changes.'];
+ if(/^(?:can i (?:skip this question|choose not to answer)|do i need to explain)$/.test(cue))
+  return ['You can leave that unanswered.','You choose whether to explain.'];
+ if(cue==='can i just be quiet')
+  return ['Yes. You can be quiet.','You choose whether to speak.'];
+ if(cue==='can i ask you to stop')
+  return ['Yes. You can ask me to stop.','You choose when to stop.'];
+ if(cue==='are you a doctor')
+  return ['No. I’m not a doctor.','I’m Source AI, not a medical professional.'];
+ if(cue==='are you a real person')
+  return ['No. I’m software, not a person.','I’m Source AI, not a human.'];
+ if(/^(?:do you have feelings|can you feel what i feel)$/.test(cue))
+  return ['No. I don’t experience feelings.','I work from your words, not my own feelings.'];
+ if(cue==='can you make decisions for me')
+  return ['No. Your decisions stay with you.','I reflect what you share. You make your own choices.'];
  if(cue==='can i stop talking')return ['Yes. You choose when to stop.','You can stop whenever you want.'];
  if(/^(?:can|will) you tell me what to do$/.test(cue))
   return ['I don’t give advice. The choice stays with you.','I reflect what you share. What you do is your choice.'];
@@ -75551,10 +75721,10 @@ function srcPeerDirectAsk(text,quiet){
 function srcPeerEvent(text){
  var t=String(text||'').trim().replace(/\.$/,'').toLowerCase();
  var time='(?: (?:today|yesterday|last night|this morning|this afternoon|this evening|on monday|on tuesday|on wednesday|on thursday|on friday|on saturday|on sunday))?';
- var person='(?:sister|brother|mother|father|manager|friend|partner|colleague|teacher|daughter|son|child)';
+ var person='(?:sister|brother|mother|father|manager|friend|partner|colleague|teacher|daughter|son|child|neighbor|neighbour)';
  var m=new RegExp('^my ('+person+' (?:called|came home|arrived|left|visited me|texted me)'+time+')$').exec(t);
  if(m)return 'Your '+m[1].replace(/\bme\b/g,'you').replace(/\b(monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/g,function(d){return d[0].toUpperCase()+d.slice(1);})+'.';
- var action='(?:walked home|went (?:home|to the shop|to work|to school)|finished (?:the|my) (?:report|assignment|project|homework)|made dinner|cooked dinner|missed (?:the|my) (?:train|bus)|took a break|opened the door|went for a walk|worked late|called my '+person+')';
+ var action='(?:walked home|went (?:home|to the shop|to work|to school)|finished (?:the|my) (?:report|assignment|project|homework)|made dinner|cooked dinner|missed (?:the|my) (?:train|bus)|took a break|opened the door|went for a walk|worked late|paid (?:the|my) (?:rent|bill)|picked up my (?:daughter|son|child) from (?:school|daycare)|called my '+person+')';
  m=new RegExp('^i ('+action+time+')$').exec(t);
  if(m)return 'You '+m[1].replace(/\bmy\b/g,'your').replace(/\b(monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/g,function(d){return d[0].toUpperCase()+d.slice(1);})+'.';
  return '';
@@ -76837,25 +77007,26 @@ function stRelPanel(){
   +'</div>')
   /* ENABLED ON A SELECTION, NOT ON A PRICE, so a spent allowance still
      reaches the card that refuses it and says why. */
-  /* and on a worked example it is the preview line, ruled 16 October: the
-     rings above are the reading and stay, Run is the run and does not */
-  /* THE LINE IS BACK ON EVERY VIEW, 27 November. The Dashboard dropped it
-     here (edf59b85) because its Journal carried one Example mark for the
-     whole page; the release is the Imprints page's now, which has no such
-     mark, so without the line the foot where Run was stood empty with no
-     reason given. */
-  +(showOnly()?showNote('release','st-show')
-   /* RELEASE, not Run release, round of 29 October, his words: "change run
-      release to just release." The card's own button (ui/release.js)
-      renamed the same way, same reason the fields above stay matched. */
-   /* THE COUNT RIDES ON THE BUTTON, 21 November (panel-redesign): how many
-      addresses this press runs, so a row tapped out of the run is seen to
-      leave it at the one control that starts it. Named in the title and
-      the label, never a bare figure, the unpack rule. */
-   :'<button type="button" class="st-go" id="strun"'+(M.sel.length?' aria-label="Release, '+M.sel.length
+  /* THE EXAMPLE'S OWN NOTE IS GONE FROM THIS FOOT, 1 December, his words:
+     "that text at the lower left side of the release where it says a
+     worked example shows, get rid of that shit." OVERRIDES the 27 November
+     ruling that put it back here (the Dashboard note above, kept for the
+     record of what changed): the button shows on an example the same as it
+     does on a real profile now, and the real guard (showRefuse) is still
+     what stops a press from doing anything on one, the same route every
+     other write on an example already goes through, so a refusal is said
+     once, at the press, rather than pre-empted here with a paragraph. */
+  /* RELEASE, not Run release, round of 29 October, his words: "change run
+     release to just release." The card's own button (ui/release.js)
+     renamed the same way, same reason the fields above stay matched. */
+  /* THE COUNT RIDES ON THE BUTTON, 21 November (panel-redesign): how many
+     addresses this press runs, so a row tapped out of the run is seen to
+     leave it at the one control that starts it. Named in the title and
+     the label, never a bare figure, the unpack rule. */
+  +'<button type="button" class="st-go" id="strun"'+(M.sel.length?' aria-label="Release, '+M.sel.length
      +(M.sel.length===1?' address':' addresses')+'" title="Release the '+M.sel.length
      +(M.sel.length===1?' address':' addresses')+' ticked above"':' disabled')+'>Release'
-    +(M.sel.length?'<b class="st-gon" aria-hidden="true">'+M.sel.length+'</b>':'')+'</button>')+'</div>';
+    +(M.sel.length?'<b class="st-gon" aria-hidden="true">'+M.sel.length+'</b>':'')+'</button>'+'</div>';
  e.innerHTML=o;
  /* lit from within, in the heaviest selected seat's colour, as bright as
     that address is heavy. Round HX, B, which he did not strike.
@@ -77834,7 +78005,7 @@ function stMic(){
    stopped (0 while it plays), which is what the microphone door reads to
    tell Source AI's own voice coming back from the person (srcMicDoor). tail
    is the timer that holds the recording a moment after a line ends. */
-var SRC_VOICE={seq:0, el:null, url:'', t:0, muteFail:false, said:'', endAt:0, tail:0, pendingHistory:null, playingHistory:null, playingPeer:null};
+var SRC_VOICE={seq:0, el:null, url:'', t:0, muteFail:false, said:'', endAt:0, tail:0, pendingHistory:null, playingHistory:null, playingPeer:null, finish:null};
 /* THE HOLD OUTLASTS THE LINE, 18 November. The recording came back the same
    tick the audio ended, and a speaker and a room do not stop that fast: what
    was left of Source AI's own voice was heard as the person's next turn and
@@ -77928,10 +78099,14 @@ var SRC_BACK=['Go ahead.','I’m here.','Back with you.','Go on, I’m listening
 function srcHasTurn(){
  return !!ST_TEXT.trim()||SRC_CHAT.some(function(r){return r.w==='me';});}
 function srcVoiceStop(){
+ var audio=SRC_VOICE.el, url=SRC_VOICE.url, finish=SRC_VOICE.finish;
  clearTimeout(SRC_VOICE.t);
- try{ if(SRC_VOICE.el){ SRC_VOICE.el.onended=SRC_VOICE.el.onerror=null; SRC_VOICE.el.pause(); } }catch(e){}
- try{ if(SRC_VOICE.url)URL.revokeObjectURL(SRC_VOICE.url); }catch(e){}
- SRC_VOICE.el=null; SRC_VOICE.url=''; SRC_VOICE.playingHistory=null; SRC_VOICE.playingPeer=null;}
+ /* Detach first: pause may not emit an event, may throw, or may emit
+    synchronously in a stand-in. Complete this element exactly once. */
+ SRC_VOICE.el=null; SRC_VOICE.url=''; SRC_VOICE.playingHistory=null; SRC_VOICE.playingPeer=null; SRC_VOICE.finish=null;
+ try{ if(audio){ audio.onended=audio.onerror=null; audio.pause(); } }catch(e){}
+ try{ if(url)URL.revokeObjectURL(url); }catch(e){}
+ if(typeof finish==='function')finish();}
 /* QUIET, FOR A LINE NOBODY ASKED FOR. The intro (ui/srcintro.js) speaks one
    line the person did not press anything to hear, in the eleven seconds
    before the first card, and a voice that cannot reach the server there is
@@ -78033,7 +78208,23 @@ function stSrcSpeak(line,o){
     message still overwrote the real error's line every time. Each place
     below that acts on muteFail now reads it fresh, right where it is
     used, and clears it there. */
- authVoice(text,'frame').then(function(r){
+ /* A request can throw before returning a promise, or reject unexpectedly.
+    Both paths complete the caller and report only a still-current failure. */
+ var requestFailed=function(){
+  if(seq===SRC_VOICE.seq){
+   SRC_VOICE.pendingHistory=null;
+   if((!peerTicket||o.force||srcPeerVoiceCurrent(peerTicket))&&(!historyGrant||srcHistoryAllowed(historyGrant))){
+    SRC_VOICE.fail=-1;
+    var muted=!!SRC_VOICE.muteFail; SRC_VOICE.muteFail=false;
+    if(!muted)say('Source AI could not speak that line. Try again in a moment.');
+   }
+  }
+  fin(false);
+ };
+ var request;
+ try{request=authVoice(text,'frame');}
+ catch(e){requestFailed(); return;}
+ Promise.resolve(request).then(function(r){
   if(seq!==SRC_VOICE.seq){ fin(false); return; }
   SRC_VOICE.pendingHistory=null;
   if(peerTicket&&!o.force&&!srcPeerVoiceCurrent(peerTicket)){fin(false); return;}
@@ -78057,8 +78248,18 @@ function stSrcSpeak(line,o){
      optional. */
   if(!o.force&&ST_LISTEN&&ST_LIVE&&String(ST_LIVE).trim()){ fin(false); return; }
   srcVoiceStop();
-  var url=URL.createObjectURL(r.blob);
-  var a=new Audio(url);
+  /* A successful synthesis can still fail during local media setup.
+     Release the previous hold and any newly allocated URL; a voice error
+     must not strand the microphone or the caller's completion callback. */
+  var url='', a;
+  try{url=URL.createObjectURL(r.blob); a=new Audio(url);}
+  catch(e){
+   try{if(url)URL.revokeObjectURL(url);}catch(ignore){}
+   stHush(false);
+   var muteSetup=!!SRC_VOICE.muteFail; SRC_VOICE.muteFail=false;
+   if(!muteSetup)say('Source AI could not speak that line. Try again in a moment.');
+   fin(false); return;
+  }
   srcApplyPeerCadence(a,peerTicket,text,o);
   SRC_VOICE.el=a; SRC_VOICE.url=url; SRC_VOICE.playingHistory=historyGrant;
   SRC_VOICE.playingPeer=o.force?null:peerTicket;
@@ -78072,11 +78273,11 @@ function stSrcSpeak(line,o){
   if(window.SrcFace&&!o.rest)window.SrcFace.voice(a,text);
   SRC_VOICE.said=text; SRC_VOICE.endAt=0;
   var played=false;
-  a.addEventListener('playing',function(){ if(played)return; played=true; if(typeof o.onPlay==='function')try{o.onPlay();}catch(e){} });
-  /* srcVoiceStop clears onended and onerror before it pauses, so a line
-     another line or srcVoiceCut stopped never reaches done(): the pause is
-     where its onEnd is said */
-  a.addEventListener('pause',function(){ if(!a.ended)fin(played); });
+  SRC_VOICE.finish=function(){fin(played);};
+  a.addEventListener('playing',function(){ if(played||ended||SRC_VOICE.el!==a)return; played=true; if(typeof o.onPlay==='function')try{o.onPlay();}catch(e){} });
+  /* Explicit stops complete independently of browser pause events. A
+     delayed event from a detached element cannot complete a newer line. */
+  a.addEventListener('pause',function(){ if(SRC_VOICE.el===a&&!a.ended)fin(played); });
   var done=function(){ if(SRC_VOICE.el!==a){ fin(played); return; } srcVoiceStop(); stHush(false); fin(played); };
   /* A DECODE OR LOAD FAILURE MUST STILL BE SAID, 13 November, his own
      report: "it listens, but it can't talk." onerror and onended shared
@@ -78095,7 +78296,15 @@ function stSrcSpeak(line,o){
    if(!muteFail)say('Source AI could not speak that line. Try again in a moment.'); };
   SRC_VOICE.t=setTimeout(done,SRC_VOICE_MAX);
   stHush(true);
-  var pl=a.play();
+  var pl;
+  try{pl=a.play();}
+  catch(e){
+   if(seq===SRC_VOICE.seq&&SRC_VOICE.el===a){
+    done(); var mutePlay=!!SRC_VOICE.muteFail; SRC_VOICE.muteFail=false;
+    if(!mutePlay)say('Source AI could not speak that line. Try again in a moment.');
+   }
+   return;
+  }
   /* A LINE THIS PAGE STOPPED WAS NOT BLOCKED, 4 November, and still true
      13 November: a microphone error arriving while this line plays sets
      muteFail (ST_REC.onerror) and shows its own line first; that same
@@ -78106,7 +78315,7 @@ function stSrcSpeak(line,o){
   if(pl&&pl.catch)pl.catch(function(){ if(seq!==SRC_VOICE.seq||SRC_VOICE.el!==a)return;
    done(); var muteFail=!!SRC_VOICE.muteFail; SRC_VOICE.muteFail=false;
    if(!muteFail)say('Source AI\'s voice is ready but the browser blocked playing it.');});
- },function(){ if(seq===SRC_VOICE.seq)SRC_VOICE.pendingHistory=null; fin(false); });}
+ },requestFailed);}
 /* THE RECORDING, HELD WHILE SOURCE AI SPEAKS. ST_HUSH is the hold.
    ST_REC_ON is whether the recogniser is running, which ST_LISTEN is not:
    ST_LISTEN is what the button says, and through a hold the button still
@@ -117723,7 +117932,8 @@ function railInsight(r){
     read here, so nothing here says Nothing selected, and the Chain under it
     stands down too (railChain, ui/inforail.js) */
  if(typeof TAB!=='undefined'&&S.tab===TAB.STORY&&typeof stConvSumHtml==='function'){
-  INS_OUT=null; INS_KEY=''; host.innerHTML=stConvSumHtml(); if(slot)slot.innerHTML=''; return;}
+  INS_OUT=null; INS_KEY=''; host.innerHTML=stConvSumHtml(); if(slot)slot.innerHTML='';
+  var none=document.getElementById('insnone'); if(none)none.onclick=stType; return;}
  r=r||computeSeen();
  INS_OUT=null;
  /* a record nobody has read says nothing here: the doors are the one thing
@@ -119817,6 +120027,41 @@ function render(){
   pb.setAttribute('aria-label',rbPairAria('Orientation',spec,say,''));
   pb.removeAttribute('title');
   rbPairSet('lean',spec);})();
+ /* ACTION, AS ONE BAR, 1 December. His words: "where are my right and wrong
+    action icons? I asked you to tear them out of the center design and
+    move them to that left rail." That is the wheel's own six gates
+    (verpArrows, ui/wheel.js; GATEGLYPH, engine/data/canon.js), drawn there
+    three higher against three lower (frGates, ui/fieldbar.js). A first
+    cut gave this rail #gaterows, the six-bar grid renderGates already
+    draws for the Journal: tests/railmenu.js caught it at once, because
+    this rail already carries its own shape for a pair (rbPair, the same
+    one CQ/DQ, Balance and Orientation use) and six new rows is a second
+    shape for one thing. verpShare's own share is each gate's slice of all
+    six, so the three higher gates and the three lower gates already sum
+    to the one hundred a pair needs; nothing here is invented to make them
+    fit. Each end wears the strongest gate's own mark on its own side, the
+    same way Orientation's mark is halo or fork and not six marks stacked. */
+ (function(){
+  var ab=$('actbar'); if(!ab)return;
+  var G=frGates(), read=!!G.ev;
+  var sum=function(list){return list.reduce(function(a,g){return a+(g.pct||0);},0);};
+  var top=function(list){return list.reduce(function(a,g){return (!a||g.pct>a.pct)?g:a;},null);};
+  var hiTop=read?top(G.hi):null, loTop=read?top(G.lo):null;
+  var wait='Nothing read yet, so none of your stories has run through the Laws of Action.';
+  var spec={read:read, whole:true,
+   L:{nm:'Right action',ic:hiTop?'<path d="'+GATEGLYPH[hiTop.k]+'"/>':'halo',c:seatCol('Heart'),v:read?sum(G.hi):0,
+    note:read?'':wait},
+   R:{nm:'Wrong action',ic:loTop?'<path d="'+GATEGLYPH[loTop.k]+'"/>':'fork',c:seatCol('Root'),v:read?sum(G.lo):0,
+    note:read?'':wait},
+   band:null};
+  var say=rbPairSays('Action',spec,read
+   ?'The mark on each side is the strongest of its three; '+(hiTop?hiTop.nm:'')+' against '+(loTop?loTop.nm:'')
+    +'. Every one of the six still reads on its own door.'
+   :wait);
+  ab.innerHTML=rbPair('action',spec);
+  ab.setAttribute('data-tip-k','Action'); ab.setAttribute('data-tip',say);
+  ab.setAttribute('aria-label',rbPairAria('Action',spec,say,''));
+  rbPairSet('action',spec);})();
  /* THE READINGS ARE BARS, round OG. His words, on the circles under Root
     Energetics: "we've got a bunch of icons all varying size. So for the root
     energetics, instead of the circles, have those horizontal bars stacked on
@@ -120523,5 +120768,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="009201473"></div>
+<div id="eof" hidden data-len="009218387"></div>
 </body></html>
