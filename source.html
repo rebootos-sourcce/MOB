@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v3854 9d4d3621 2026-12-02 06:00"><head><meta charset="utf-8">
+<html lang="en" data-build="v3856 9512135c 2026-12-02 06:16"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -87326,8 +87326,10 @@ function relShort(at,i,head){
    nothing, and the same key and pass are always the same sentence. */
 function relPassAt(at,pass){
  return pass>0?{n:at.n,ch:at.ch,line:(at.line|0)+pass,key:at.key}:at;}
-function relStepAt(at,pass){
+function relStepAt(at,pass,reviewedStep){
  if(!at||!at.n)return null;
+ // Explicit candidate-only resolver seam. Live callers omit it.
+ if(arguments.length>2)return typeof reviewedStep==='function'?reviewedStep(at,pass):null;
  if(pass>0){var h=relHead(relPassAt(at,pass));
   return {kind:'pass',text:relShort(at,pass,h.text),truth:h.truth,at:at,ai:!!h.ai,aitip:h.aitip};}
  var h0=relHead(at);
@@ -90751,7 +90753,7 @@ function qrNativeHeads(candidate){
    by that reviewer, not proof of clinical safety or server authorization.
    Cancel on exit/profile change; claim immediately before synchronous native
    execution, after server authorization where required. */
-function qrRequestOwner(readContext,transport,makeAbort,reviewer){
+function qrRequestOwner(readContext,transport,makeAbort,reviewer,version){
  var active=null,ready=null,reviewState=null,execution=null;
  function abort(ticket){
   if(ticket&&ticket.controller)try{ticket.controller.abort();}catch(e){}
@@ -90770,7 +90772,7 @@ function qrRequestOwner(readContext,transport,makeAbort,reviewer){
   var valid=false;
   try{
    var current=readContext();
-   valid=!!(current&&qrStillCurrent(candidate.snapshot,current.run,current.profile,current.scope));
+   valid=!!(current&&(version===2?qrPassReviewCurrent:qrStillCurrent)(candidate.snapshot,current.run,current.profile,current.scope));
   }catch(e){}
   if(ready!==candidate)return false;
   if(!valid)abort(detachReady());
@@ -90783,7 +90785,7 @@ function qrRequestOwner(readContext,transport,makeAbort,reviewer){
   if(typeof reviewer!=='function'){abort(detachReady());return qrFail('review-unavailable');}
   state.phase='reviewing';
   try{
-   var payload=Object.freeze({version:1,requestId:candidate.snapshot.requestId,text:state.text,
+   var payload=candidate.snapshot.version===2?Object.freeze({version:2,requestId:candidate.snapshot.requestId,dose:candidate.snapshot.dose,text:state.text,lines:candidate.lines}):Object.freeze({version:1,requestId:candidate.snapshot.requestId,text:state.text,
     lines:Object.freeze(candidate.snapshot.keys.map(function(key){
      return Object.freeze({key:key,tail:candidate.tails[key]});
     }))});
@@ -90814,30 +90816,48 @@ function qrRequestOwner(readContext,transport,makeAbort,reviewer){
     than silently substitute ordinary text in a personalized run. */
  function claimNative(candidate){
   if(!isCurrent(candidate)||!reviewState||reviewState.phase!=='approved')return qrFail('review-state');
-  var heads=qrNativeHeads(candidate);
-  if(!heads){
+  var v2=candidate.snapshot.version===2;
+  var heads=v2?null:qrNativeHeads(candidate);
+  if(!v2&&!heads){
    if(ready===candidate)abort(detachReady());
    return qrFail('native-script');
   }
+  var controller=reviewState.ticket.controller;
   if(!claim(candidate))return qrFail('stale');
   var snapshot=candidate.snapshot,token={};execution=token;
-  function head(at){
-   if(execution!==token)return null;
+  function validExecution(){
+   if(execution!==token)return false;
    var valid=false;
    try{
     var c=readContext(),r=c&&c.run;
-    valid=!!(r&&r.open&&!r.rerun&&['idle','welcome','opening','run'].indexOf(r.phase)>=0&&
+    valid=!!(!controller.signal.aborted&&r&&r.open&&!r.rerun&&['idle','welcome','opening','run'].indexOf(r.phase)>=0&&
      r.id===snapshot.runId&&r.quickLimit===snapshot.limit&&r.dose===snapshot.dose&&c.profile===snapshot.profile&&
      c.scope===snapshot.scope&&qrSameKeys(r.plan,snapshot.keys));
    }catch(e){}
-   if(execution!==token)return null;
-   if(!valid){execution=null;return null;}
+   if(execution!==token)return false;
+   if(!valid){execution=null;return false;}
+   return true;
+  }
+  function validAt(at){
    if(!at||!at.n||!at.ch||CHAN.indexOf(at.ch)<0||BY[at.n.i]!==at.n||
       !Number.isInteger(at.line)||at.line<0||at.line>=LINES_PER_CH||
-      meterKey(at.n.i,at.ch[0]+at.ch[2],at.line)!==at.key)return null;
-   return heads[at.key]||null;
+      meterKey(at.n.i,at.ch[0]+at.ch[2],at.line)!==at.key)return false;
+   return true;
   }
-  return Object.freeze({ok:true,head:head});
+  function head(at){return validExecution()&&validAt(at)&&heads[at.key]||null;}
+  function step(at,pass){
+   if(!validExecution()||!validAt(at)||!Number.isSafeInteger(pass)||pass<0||pass>=snapshot.dose)return null;
+   var i=snapshot.keys.indexOf(at.key);
+   if(i<0)return null;
+   var row=candidate.lines[i*snapshot.dose+pass],advanced;
+   try{advanced=relPassAt(at,pass);}catch(e){execution=null;return null;}
+   if(!row||row.key!==at.key||row.pass!==pass||!advanced||advanced.line!==row.line||
+      advanced.key!==at.key||advanced.n!==at.n||advanced.ch!==at.ch){execution=null;return null;}
+   var out={kind:pass?'pass':'head',text:row.text,truth:row.truth,at:at,ai:true,aitip:null};
+   if(!pass)out.src='Quick Release';
+   return Object.freeze(out);
+  }
+  return v2?Object.freeze({ok:true,step:step}):Object.freeze({ok:true,head:head});
  }
  async function start(requestId,input){
   var old=active,ticket={controller:null};active=ticket;execution=null;
@@ -90849,7 +90869,8 @@ function qrRequestOwner(readContext,transport,makeAbort,reviewer){
    var context=readContext();
    if(active!==ticket)return qrFail('cancelled');
    if(!context)return qrFail('scope');
-   var prepared=qrPrepare(context.run,context.profile,context.scope,requestId,input);
+   if(version!==undefined&&version!==1&&version!==2)return qrFail('version');
+   var prepared=(version===2?qrPreparePassReview:qrPrepare)(context.run,context.profile,context.scope,requestId,input);
    if(active!==ticket)return qrFail('cancelled');
    if(!prepared.ok)return prepared;
    var controller=(typeof makeAbort==='function')?makeAbort():
@@ -90863,10 +90884,11 @@ function qrRequestOwner(readContext,transport,makeAbort,reviewer){
    var current=readContext();
    if(active!==ticket||controller.signal.aborted)return qrFail('cancelled');
    if(!current)return qrFail('stale');
-   var candidate=qrBindResponse(prepared.snapshot,current.run,current.profile,current.scope,response);
+   var candidate=(version===2?qrBindPassReview:qrBindResponse)(prepared.snapshot,current.run,current.profile,current.scope,response);
    if(active!==ticket||controller.signal.aborted)return qrFail('cancelled');
    if(!candidate.ok)return candidate;
-   ready=Object.freeze({ok:true,snapshot:prepared.snapshot,tails:candidate.tails,requiresSemanticReview:true});
+   ready=prepared.snapshot.version===2?Object.freeze({ok:true,snapshot:prepared.snapshot,lines:candidate.review.lines,requiresSemanticReview:true}):
+    Object.freeze({ok:true,snapshot:prepared.snapshot,tails:candidate.tails,requiresSemanticReview:true});
    reviewState={phase:'unreviewed',text:qrPlain(input,1200),ticket:ticket};
    return ready;
   }catch(e){
@@ -90878,9 +90900,8 @@ function qrRequestOwner(readContext,transport,makeAbort,reviewer){
  return Object.freeze({start:start,cancel:cancel,isCurrent:isCurrent,review:review,claim:claim,claimNative:claimNative,pending:function(){return active!==null;}});
 }
 
-
-/* V2 structural review envelope, deliberately not connected to transport,
-   approval, playback or settlement. The native pass coordinate is not a
+/* V2 structural review envelope, wired only to an explicitly selected
+   synthetic request owner. No production transport, playback or settlement. The native pass coordinate is not a
    meter key. Review must see the exact rendered statement for every pass.
    This is a proposed contract, not an approved provider or cost policy. */
 function qrSamePassSteps(a,b){
@@ -90897,10 +90918,10 @@ function qrPreparePassReview(run,profile,scope,requestId,input){
  if([25,50,100].indexOf(run.dose)<0)return qrFail('native-dose');
  var plan=qrNativePassPlan(run,profile);
  if(!plan)return qrFail('plan');
- var snap=Object.freeze({profile:profile,scope:scope,runId:run.id,requestId:requestId,
-  limit:run.quickLimit,dose:plan.dose,steps:plan.steps});
- return {ok:true,snapshot:snap,request:{version:2,requestId:requestId,text:t,dose:plan.dose,
-  steps:plan.steps.map(function(r){return {key:r.key,pass:r.pass,line:r.line};})}};
+ var snap=Object.freeze({version:2,profile:profile,scope:scope,runId:run.id,requestId:requestId,
+  limit:run.quickLimit,dose:plan.dose,steps:plan.steps,
+  keys:Object.freeze(plan.steps.filter(function(r){return r.pass===0;}).map(function(r){return r.key;}))});
+ return {ok:true,snapshot:snap,request:Object.freeze({version:2,requestId:requestId,text:t,dose:plan.dose,steps:plan.steps})};
 }
 function qrPassReviewCurrent(s,run,profile,scope){
  if(!s||!run||s.profile!==profile||s.scope!==scope||s.runId!==run.id||
@@ -120877,5 +120898,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="009220077"></div>
+<div id="eof" hidden data-len="009221807"></div>
 </body></html>
