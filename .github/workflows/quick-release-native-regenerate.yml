@@ -41,7 +41,7 @@ jobs:
           set -euo pipefail
           test "$(git rev-parse HEAD:atuned_src/MANIFEST)" = "88e226203235d2daadb9191002307b3f14c6af2d"
           test "$(git rev-parse HEAD:atuned_src/shell/head.html)" = "2c63d03ba84cf1a7cf71776164776e9b13181e1c"
-          test "$(git rev-parse HEAD:atuned_src/ui/release.js)" = "caea204c01f2dc2667da43a27519eb7bb299e66e"
+          test "$(git rev-parse HEAD:atuned_src/ui/release.js)" = "9adb237c1a1272df9531b4fa504fd746ba768909"
           test "$(git rev-parse HEAD:atuned_src/ui/storyui.js)" = "957717de975df854263b155a445dfa59543a7216"
           git diff --exit-code 6fd4b09719674c79455a591c53f1f2aa616240a2 HEAD -- node_modules
           node -e "if(require('typescript/package.json').version!=='5.9.3')process.exit(1)"
@@ -74,8 +74,8 @@ jobs:
           set -euo pipefail
           QR_SHOTS="$RUNNER_TEMP/qr-shots" node tools/quick-release-browser-check.js | tee "$RUNNER_TEMP/qr-source-browser.log"
           QR_SHOTS="$RUNNER_TEMP/qr-shots" ATUNED_FILE=atuned-packed.html node tools/quick-release-browser-check.js | tee "$RUNNER_TEMP/qr-packed-browser.log"
-          grep -Fx '42 passed, 0 failed' "$RUNNER_TEMP/qr-source-browser.log"
-          grep -Fx '42 passed, 0 failed' "$RUNNER_TEMP/qr-packed-browser.log"
+          grep -Fx '44 passed, 0 failed' "$RUNNER_TEMP/qr-source-browser.log"
+          grep -Fx '44 passed, 0 failed' "$RUNNER_TEMP/qr-packed-browser.log"
           printf '## Quick Release candidate browser acceptance\n\nRun %s, trigger %s\n\n' "$GITHUB_RUN_ID" "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
           tail -n 1 "$RUNNER_TEMP/qr-source-browser.log" >> "$GITHUB_STEP_SUMMARY"
           tail -n 1 "$RUNNER_TEMP/qr-packed-browser.log" >> "$GITHUB_STEP_SUMMARY"

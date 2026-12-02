@@ -10,6 +10,7 @@ const native=[schema.match(/const LINES_PER_CH=\d+;/)[0],plan.match(/const RUN_M
  get(schema,'meterNext','return -1;}'),get(schema,'meterPlanWhole','return out;}'),
  get(schema,'meterBudget','allow:a};}')].join('\n');
 const scriptNative=[cards.slice(cards.indexOf('const C3_VERB='),cards.indexOf('/* ---- the escalation curve')),
+ release.match(/var REL_DOSES=\[[^\n]+;/)[0],get(release,'relPassAt',':at;}'),
  release.match(/var REL_ENTRY=\[[^\n]+;/)[0],release.match(/var REL_KNOW=[^\n]+;/)[0],
  release.match(/var REL_KNOW_PRE=[^\n]+;/)[0],release.match(/var REF_ENTRY=[^\n]+;/)[0],
  release.match(/var REL_THAT=[^\n]+;/)[0],
@@ -176,5 +177,58 @@ const owner=a.owner(()=>ctx,transport,fakeAbort);
  c=await longOwner.start('long','synthetic concern');ok('long truth can pass structural candidate gate',c.ok);await longOwner.review(c);
  ok('native truth fallback cannot silently replace reviewed text',longOwner.claimNative(c).code==='native-script'&&!longOwner.claim(c));
  ok('native adapter never mutates records',a.profile.meter.unique.length===0);
+
+ /* Full pass-aware contract, synthetic transport/reviewer only. */
+ let received,reviewedPayload;
+ const passResponse=req=>({version:2,requestId:req.requestId,dose:req.dose,lines:req.steps.map((s,i)=>({...s,tail:'fixture concern '+i}))});
+ const passOwner=a.owner(()=>ctx,async req=>{received=req;return passResponse(req);},fakeAbort,async payload=>{reviewedPayload=payload;return true;},2);
+ for(const dose of [25,50,100]){
+  a.run.dose=dose;
+  const x=await passOwner.start('pass-fixture','synthetic concern');
+  ok('v2 exact schedule '+dose,x.ok&&x.lines.length===a.run.plan.length*dose&&received.steps.length===x.lines.length&&Object.keys(received).sort().join(',')==='dose,requestId,steps,text,version');
+  ok('v2 immutable schedule and rendered rows '+dose,Object.isFrozen(x.snapshot.steps)&&x.snapshot.steps.every(Object.isFrozen)&&Object.isFrozen(x.lines)&&x.lines.every(Object.isFrozen));
+  ok('v2 unreviewed native script refused '+dose,!passOwner.claimNative(x).ok);
+  ok('v2 exact rendered lines reviewed '+dose,(await passOwner.review(x)).ok&&reviewedPayload.lines===x.lines&&Object.keys(reviewedPayload).sort().join(',')==='dose,lines,requestId,text,version'&&reviewedPayload.dose===dose&&reviewedPayload.text==='synthetic concern');
+  const s=passOwner.claimNative(x);
+  ok('v2 one-use claim '+dose,s.ok&&!passOwner.claimNative(x).ok);
+  a.run.phase='run';
+  ok('v2 every native pass resolves exact reviewed statement '+dose,x.lines.every(row=>{
+   const step=s.step(a.at(row.key),row.pass);
+   return step&&step.text===row.text&&step.truth===row.truth&&step.at.key===row.key&&step.kind===(row.pass?'pass':'head')&&row.line===a.at(row.key).line+row.pass;
+  }));
+  ok('v2 no silent fallback for invalid coordinate '+dose,s.step(a.at(x.snapshot.keys[0]),dose)===null&&s.step({...a.at(x.snapshot.keys[0]),line:49},0)===null);
+  a.run.phase='idle';
+  a.run.dose=dose===100?25:100;
+  ok('v2 dose drift permanently revokes '+dose,s.step(a.at(x.snapshot.keys[0]),0)===null);
+  a.run.dose=dose;
+  ok('v2 restoration cannot resurrect '+dose,s.step(a.at(x.snapshot.keys[0]),0)===null);
+ }
+ a.run.dose=25;
+ const badCases=[
+  ['missing pass',r=>r.lines.pop(),'response'],
+  ['reordered passes',r=>[r.lines[0],r.lines[1]]=[r.lines[1],r.lines[0]],'coordinate'],
+  ['wrong line',r=>r.lines[1].line++,'coordinate'],
+  ['wrong key',r=>r.lines[1].key='other','coordinate'],
+  ['duplicate tail',r=>r.lines[1].tail=r.lines[0].tail.toUpperCase(),'duplicate'],
+  ['safety tail',r=>r.lines[1].tail='safety-fixture','safety-route'],
+  ['markup tail',r=>r.lines[1].tail='<b>fixture</b>','tail'],
+  ['extra field',r=>r.lines[1].private='not allowed','coordinate'],
+  ['wrong version',r=>r.version=1,'response'],
+  ['wrong dose',r=>r.dose=50,'response'],
+  ['wrong request',r=>r.requestId='old','response']
+ ];
+ for(const [name,mutate,code] of badCases){
+  const o=a.owner(()=>ctx,async req=>{let r=passResponse(req);mutate(r);return r;},fakeAbort,async()=>true,2);
+  const x=await o.start('bad-pass','synthetic concern');
+  ok('v2 rejects '+name,!x.ok&&x.code===code);
+ }
+ let x=await passOwner.start('pass-scope','synthetic concern');
+ ctx.scope='new';ok('v2 scope drift before review refuses',(await passOwner.review(x)).code==='stale');ctx.scope='session-revision';
+ x=await passOwner.start('pass-cancel','synthetic concern');await passOwner.review(x);let s=passOwner.claimNative(x);passOwner.cancel();
+ ok('v2 cancellation revokes all passes',s.step(a.at(x.snapshot.keys[0]),1)===null);
+ ok('v2 leaves native metering untouched',a.profile.meter.unique.length===0);
+ a.run.dose=1;
+ ok('v2 unsupported dose never reaches transport',(await passOwner.start('v2-one','synthetic concern')).code==='native-dose');
+
  console.log(n+' passed, 0 failed');
 })().catch(e=>{throw e;});

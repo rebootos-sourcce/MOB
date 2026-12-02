@@ -192,6 +192,42 @@ function ok(c,msg){if(c){pass++;console.log('PASS '+msg);}else{fail++;console.er
      }finally{RUN.dose=priorDose;relClose();}
     });
     ok(passReview.ok,tag+'v2 exact full-pass structural review and rejection controls '+JSON.stringify(passReview));
+    // Exercise the native walker through its explicit reviewed-step seam.
+    // The personalized launch remains closed; no actual provider is used.
+    const fullPass=await p.evaluate(async()=>{
+     const n=Object.values(BY).find(x=>x&&x.cf);
+     if(!n)return {ok:false,why:'fixture address'};
+     relPick([n.i],{quickLimit:25});
+     const priorDose=RUN.dose,before=JSON.stringify(CURP.meter),work=JSON.stringify(CURP.work);
+     let sent=0,reviewed=0,scope='synthetic-full-pass',counts=[],valid=true,reviewLines=null;
+     const owner=qrRequestOwner(()=>({run:RUN,profile:CURP,scope}),
+      async req=>{sent++;return {version:2,requestId:req.requestId,dose:req.dose,lines:req.steps.map((s,i)=>({...s,tail:'holding concern '+i}))};},
+      ()=>new AbortController(),async(payload,signal)=>{reviewed++;reviewLines=payload.lines;return !signal.aborted&&payload.dose===RUN.dose&&payload.text==='Synthetic concern about a meeting';},2);
+     try{
+      for(const dose of [25,50,100]){
+       RUN.dose=dose;
+       const ordinary=relStepAt(relAt(0),1),x=await owner.start('synthetic-v2-'+dose,'Synthetic concern about a meeting');
+       if(!x.ok)return {ok:false,why:x.code,dose};
+       const denied=!owner.claimNative(x).ok,verdict=await owner.review(x),h=owner.claimNative(x);
+       if(!verdict.ok||!h.ok)return {ok:false,why:verdict.code||h.code,dose};
+       counts.push(x.lines.length);
+       valid=valid&&denied&&reviewLines===x.lines&&x.lines.length===RUN.plan.length*dose&&!owner.claimNative(x).ok;
+       valid=valid&&x.lines.every((row,i)=>{
+        const at=relAt(Math.floor(i/dose)),pass=i%dose,step=relStepAt(at,pass,h.step),native=relStepAt(at,pass);
+        if(!step||!native)return false;
+        const el=document.createElement('div');el.innerHTML=relLineHtml(step.text);
+        return row.line===relPassAt(at,pass).line&&step.at.key===row.key&&step.text===row.text&&step.kind===native.kind&&step.truth===native.truth&&el.textContent===step.text&&Number.isFinite(relStepSec(step));
+       });
+       valid=valid&&relStepAt(relAt(0),dose,h.step)===null&&relStepAt(relAt(0),0,null)===null&&relStepAt(relAt(0),1).text===ordinary.text;
+       relBegin();valid=valid&&RUN.open&&RUN.phase==='idle'&&RUN.quickLimit===25;
+       scope='revoked';valid=valid&&relStepAt(relAt(0),0,h.step)===null;
+       scope='synthetic-full-pass';valid=valid&&relStepAt(relAt(0),0,h.step)===null;
+      }
+      return {ok:valid&&sent===3&&reviewed===3&&JSON.stringify(CURP.meter)===before&&JSON.stringify(CURP.work)===work,counts,sent,reviewed};
+     }finally{owner.cancel();RUN.dose=priorDose;relClose();}
+    });
+    ok(fullPass.ok,tag+'native full-pass synthetic review render timing and no fallback '+JSON.stringify(fullPass));
+
     // The actual local writer must spend only the immutable reached prefix.
     // All writes stay in this disposable browser context; HTTP(S) is blocked.
     const settled=await p.evaluate(()=>{

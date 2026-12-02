@@ -658,8 +658,10 @@ function relShort(at,i,head){
    nothing, and the same key and pass are always the same sentence. */
 function relPassAt(at,pass){
  return pass>0?{n:at.n,ch:at.ch,line:(at.line|0)+pass,key:at.key}:at;}
-function relStepAt(at,pass){
+function relStepAt(at,pass,reviewedStep){
  if(!at||!at.n)return null;
+ // Explicit candidate-only resolver seam. Live callers omit it.
+ if(arguments.length>2)return typeof reviewedStep==='function'?reviewedStep(at,pass):null;
  if(pass>0){var h=relHead(relPassAt(at,pass));
   return {kind:'pass',text:relShort(at,pass,h.text),truth:h.truth,at:at,ai:!!h.ai,aitip:h.aitip};}
  var h0=relHead(at);
