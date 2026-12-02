@@ -19051,6 +19051,101 @@ function insightPatternCascade(sel,r,o){
    node. A child emotion joins only paths from its own addresses. Other
    selections keep the existing four Insight registers, without inventing
    a hierarchy. The host supplies its current plan-filtered reading. */
+
+/* Read the already-derived trace hierarchy, never a second model. Only a
+   same-record graph supplied by the authorized host is eligible. Copy
+   identities and registered supports edges, not attributes or raw records.
+   A selected root walks up and down independently; never sideways through
+   an ancestor's other children. Fetter unions start at its own addresses. */
+function insightTraceScope(sel,r,g,o,base){
+ if(!g||!Array.isArray(g.nodes)||!Array.isArray(g.edges)||!r.rec||o.graphRecord!==r.rec)return null;
+ var types=['pattern','saboteur','complex','hyper_complex','super_complex','mask','archetype','domain','character'];
+ var kinds=['addr','sab','cx','hy','sup','mask','arch','dom','character'];
+ var locked=Array.isArray(r.locked)?r.locked:[], upper=o.upper===true&&locked.indexOf('mask')<0;
+ var addresses=new Set((o.addresses||[]).filter(function(n){return n&&Number.isInteger(n.i);}).map(function(n){return n.i;}));
+ var ids=new Map(), nodes=new Map(), up=new Map(), down=new Map(), edges=new Map();
+ g.nodes.forEach(function(n){
+  if(!n||typeof n.id!=='string')return;
+  var i=types.indexOf(n.type), k=kinds[i], x;
+  if(i<0||locked.indexOf(k)>=0||i>=5&&!upper)return;
+  if(i===0){
+   if(n.src!=='known'||!/^(0|[1-9][0-9]*)$/.test(n.id)||!addresses.has(+n.id))return;
+   x={key:'addr:'+n.id,kind:'addr',i:+n.id};
+  }else{
+   if(n.src!=='inferred'||!n.id)return;
+   if(i<5&&!insFind(r,k,n.id)&&!(k==='sup'&&r.psychopathy&&r.psychopathy.named===n.id))return;
+   if(k==='mask'&&!(r.maskRing||[]).some(function(m){return m.nm===n.id;}))return;
+   if(k==='character'&&n.id!==r.rec)return;
+   x={key:k+':'+(k==='character'?'whole':n.id),kind:k,nm:k==='character'?'Character':n.id};
+  }
+  ids.set(n.type+':'+n.id,x);nodes.set(x.key,x);
+ });
+ g.edges.forEach(function(e){
+  if(!e||e.edge!=='supports'||e.src!=='inferred'||e.derived!==true)return;
+  var child=ids.get(e.from),parent=ids.get(e.to);
+  if(!child||!parent||kinds.indexOf(parent.kind)!==kinds.indexOf(child.kind)+1)return;
+  var key=parent.key+'\u0000'+child.key;
+  if(edges.has(key))return;
+  var link={parent:parent.key,child:child.key};
+  edges.set(key,link);
+  if(!up.has(child.key))up.set(child.key,[]);
+  if(!down.has(parent.key))down.set(parent.key,[]);
+  up.get(child.key).push(link);down.get(parent.key).push(link);
+ });
+ var root=base&&base.root?base.root.key:insSelKey(sel);
+ var roots=sel.kind==='fet'&&base?base.descendants.map(function(n){return n.key;}):[root];
+ function walk(index,reverse){
+  var seen=new Set(roots), queue=roots.slice(), links=new Map(), found=new Map();
+  for(var j=0;j<queue.length;j++)(index.get(queue[j])||[]).forEach(function(e){
+   var next=reverse?e.parent:e.child;
+   links.set(e.parent+'\u0000'+e.child,e);
+   if(!seen.has(next)){seen.add(next);queue.push(next);found.set(next,nodes.get(next));}
+  });
+  return {found:found,links:links};
+ }
+ var above=walk(up,true),below=walk(down,false);
+ var c=base?{ok:true,root:base.root,ancestors:base.ancestors.slice(),descendants:base.descendants.slice(),edges:base.edges.slice()}:null;
+ if(!c&&nodes.has(root))c={ok:true,root:nodes.get(root),ancestors:[],descendants:[],edges:[]};
+ if(!c)return null;
+ function union(list,map){var have=new Set(list.map(function(x){return x.key;}));map.forEach(function(n,k){if(!have.has(k)){have.add(k);list.push(n);}});}
+ union(c.ancestors,above.found);union(c.descendants,below.found);
+ var have=new Set(c.edges.map(function(e){return e.parent+'\u0000'+e.child;}));
+ [above.links,below.links].forEach(function(m){m.forEach(function(e,k){if(!have.has(k)){have.add(k);c.edges.push(e);}});});
+ /* Count only this selection's own address supports, not the addresses of
+    its ancestors. Keep story IDs local; no dates, quotations or text in
+    context. Inferred and confirmed are independent sets, possibly overlapping. */
+ var own=new Set([c.root].concat(c.descendants).filter(function(n){return n.kind==='addr';}).map(function(n){return 'pattern:'+n.i;}));
+ var storyKeys=new Set(g.nodes.filter(function(n){return n&&n.type==='story'&&n.src==='known'&&typeof n.id==='string';}).map(function(n){return 'story:'+n.id;}));
+ var inferred=new Set(), confirmed=new Set();
+ g.edges.forEach(function(e){
+  if(!e||e.derived!==true||e.edge!=='supports'||!own.has(e.to)||!storyKeys.has(e.from))return;
+  if(e.src==='inferred')inferred.add(e.from);
+  if(e.src==='user_confirmed')confirmed.add(e.from);
+ });
+ return {cascade:c,provenance:own.size?{inferred:inferred.size,confirmed:confirmed.size,total:new Set(Array.from(inferred).concat(Array.from(confirmed))).size}:null};
+}
+function insightQuestionKey(t){return String(t).toLowerCase().replace(/[^a-z0-9' ]+/g,' ').replace(/ +/g,' ').trim();}
+function insightNodeSource(n){
+ if(n.kind==='addr')return 'NODES.'+n.i+'.k';
+ return INS_LIST[n.kind]?'r.'+INS_LIST[n.kind]+':'+n.nm:'trace:'+n.key;
+}
+function insightRelatedAnswer(ctx,q){
+ var c=ctx.cascade;
+ if(!c)return null;
+ var m=/^(?:how does (.+) relate to (?:it|this)|what is the link (?:to|with) (.+)|is (.+) (?:part of|above|below|related to) (?:it|this))$/.exec(q);
+ if(!m)return null;
+ var name=m[1]||m[2]||m[3], matches=[];
+ ['ancestors','descendants'].forEach(function(dir){c[dir].forEach(function(n){
+  if(typeof n.nm==='string'&&insightQuestionKey(n.nm)===name)matches.push({n:n,dir:dir});
+ });});
+ if(matches.length!==1)return null;
+ var x=matches[0], label=x.n.nm.replace(/ [+\/] /g,' with ');
+ return {kind:'relation',keys:[x.n.key],segments:[
+  {text:label+' sits '+(x.dir==='ancestors'?'above':'below')+' this selection in the reading.',kind:'mine',src:[insightNodeSource(x.n)]},
+  {text:'That is a registered link, not a cause.',kind:'model',src:['model:trace']}
+ ]};
+}
+
 function insightConversationContext(sel,r,g,o){
  if(!sel||!r||r.unread||!o||o.safe!==false)return null;
  var read=insightRead(sel,r,g,o);
@@ -19077,16 +19172,24 @@ function insightConversationContext(sel,r,g,o){
   });});
   return {reg:p.reg,segments:segments};
  });
- return {key:read.id.key,title:read.id.title,pages:pages,cascade:cascade.ok?cascade:null};
+ var scoped=insightTraceScope(sel,r,g,o,cascade.ok?cascade:null);
+ return {key:read.id.key,title:read.id.title,pages:pages,cascade:scoped?scoped.cascade:(cascade.ok?cascade:null),provenance:scoped?scoped.provenance:null};
 }
 /* A bounded question vocabulary, not a second conversation engine or a
    generative claim. No arbitrary utterance or private record leaves this
    function. Exact known registers and registered chain relations only. */
 function insightConversationAnswer(ctx,text){
  if(!ctx||typeof text!=='string')return null;
- var q=text.toLowerCase().replace(/[^a-z0-9' ]+/g,' ').replace(/ +/g,' ').trim();
+ var q=insightQuestionKey(text);
  if(!q||q.length>240)return null;
  var c=ctx.cascade, reg='';
+ if(/^(?:what (?:evidence|supports this|supports it)|what is the evidence|where (?:does (?:it|this) come from|did this come from)|how do you know)$/.test(q)&&ctx.provenance){
+  var p=ctx.provenance;
+  return {kind:'provenance',segments:[{text:p.total?'The reading links '+p.total+' journal '+(p.total===1?'entry':'entries')+' to the addresses in this selection.':'No journal entry is linked to these addresses in this reading.',kind:'mine',src:['trace:story-support-count']},
+   {text:'The reading inferred links from '+p.inferred+' '+(p.inferred===1?'entry':'entries')+'. You confirmed links from '+p.confirmed+' '+(p.confirmed===1?'entry':'entries')+'. Those groups can overlap.',kind:'mine',src:['trace:story-support-provenance']},
+   {text:'A link is not proof of a cause.',kind:'model',src:['model:trace']}]};
+ }
+ var related=insightRelatedAnswer(ctx,q);if(related)return related;
  var direct={
   'what is it':'what','what is this':'what','what does it mean':'what','what does this mean':'what','explain this':'what',
   'how does it work':'how','how does this work':'how','how does it work through me':'how','how does this work through me':'how',
@@ -19104,7 +19207,7 @@ function insightConversationAnswer(ctx,text){
  var nodes=c[direction], names=nodes.filter(function(n){return typeof n.nm==='string';}), addresses=nodes.filter(function(n){return n.kind==='addr';});
  var labels=names.map(function(n){return n.nm.replace(/ [+\/] /g,' with ');});
  var segments=[];
- if(labels.length)segments.push({text:(direction==='ancestors'?'The reading links it upward to ':'The reading links it downward to ')+labels.join(', ')+'.',kind:'mine',src:names.map(function(n){return 'r.'+INS_LIST[n.kind]+':'+n.nm;})});
+ if(labels.length)segments.push({text:(direction==='ancestors'?'The reading links it upward to ':'The reading links it downward to ')+labels.join(', ')+'.',kind:'mine',src:names.map(function(n){return insightNodeSource(n);})});
  if(addresses.length)segments.push({text:'The reading includes '+addresses.length+' '+(addresses.length===1?'address.':'addresses.'),kind:'model',src:addresses.map(function(n){return 'NODES.'+n.i+'.k';})});
  if(!segments.length)segments.push({text:'No '+(direction==='ancestors'?'higher pattern':'lower part')+' is visible in this reading.',kind:'gap',src:['gap:visible-chain']});
  else segments.push({text:'These are links in the reading, not causes.',kind:'model',src:['model:trace']});
