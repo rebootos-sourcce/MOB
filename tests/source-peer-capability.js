@@ -1147,15 +1147,18 @@ if(checks074.some(x=>!x))process.exitCode=1;
 
 // Contextual Insight scope, isolated synthetic profile identities; no live audio.
 function scopeFixture(source){
- const P={},Q={},TAB={FIELD:1,STORY:2,BODY:3,COMPASS:4},S={tab:3},state={mode:'field',phase:'listen'},env={profile:P,sel:{kind:'cx',nm:'C'},show:false,safe:false,cuts:0};
- const body=source.slice(source.indexOf('function fieldSayScopeMatches('),source.indexOf('function fieldSayAbout('));
- const h=new Function('STK_SAY','TAB','S','env','insSelKey','stkSayCut','var CURP=env.profile; function insSelNow(){return env.sel;} function showOnly(){return env.show;} function stSafe(){return env.safe;} '+body+'\nreturn {matches:fieldSayScopeMatches,button:fieldSayIsRailButton,current:fieldSayCurrent,bind:fieldSayBind,hold:fieldSayHold,profile:function(p){CURP=p;}};')(state,TAB,S,env,x=>x?x.kind+':'+x.nm:'',()=>{env.cuts++;state.phase='idle';});
+ const P={id:'p'},Q={id:'q'},TAB={FIELD:1,STORY:2,BODY:3,COMPASS:4},S={tab:3,rec:'p'},state={mode:'field',phase:'listen'},env={profile:P,sel:{kind:'cx',nm:'C'},show:false,safe:false,cuts:0};
+ const body=source.slice(source.indexOf('function fieldSayVersion('),source.indexOf('function fieldSayAbout('));
+ const h=new Function('STK_SAY','TAB','S','env','insSelKey','stkSayCut','var CURP=env.profile; var INS_CAP={cx:1,sab:1}, INS_LIST={cx:1,sab:1}; function lockSees(){return !env.locked;} function insSelNow(){return env.sel;} function showOnly(){return env.show;} function stSafe(){return env.safe;} '+body+'\nreturn {matches:fieldSayScopeMatches,button:fieldSayIsRailButton,current:fieldSayCurrent,bind:fieldSayBind,hold:fieldSayHold,profile:function(p){CURP=p;}};')(state,TAB,S,env,x=>x?x.kind+':'+x.nm:'',()=>{env.cuts++;state.phase='idle';});
  const a=[]; h.bind(env.sel); a.push(h.current(),state.fsel!==env.sel,h.button({id:'sumhello'}),!h.button({id:'kbhello'}));
  S.tab=4;a.push(!h.current(),h.button({id:'sumhello'}));S.tab=3;
  h.profile(Q);a.push(!h.current());h.profile(P);
  env.sel={kind:'cx',nm:'Other'};a.push(!h.current());h.hold();a.push(env.cuts===1,state.fscope===null,state.fsel===null,state.mode==='');
  state.mode='field';state.phase='listen';env.sel={kind:'cx',nm:'C'};h.bind(env.sel);
  env.show=true;a.push(!h.current());env.show=false;a.push(h.current());
+ P.updated='changed';a.push(!h.current());P.updated=null;a.push(h.current());
+ S.rec='q';a.push(!h.current());S.rec='p';env.locked=true;a.push(!h.current());env.locked=false;a.push(h.current());
+ S.charge={test:1};a.push(!h.current());delete S.charge;a.push(h.current());
  env.safe=true;h.hold();a.push(env.cuts===2,state.phase==='idle');env.safe=false;
  state.mode='field';state.phase='speak';h.bind(null);env.sel={kind:'sab',nm:'Other'};a.push(h.current());
  S.tab=2;a.push(!h.current(),!h.button({id:'sumhello'}));S.tab=3;
@@ -1165,3 +1168,51 @@ function scopeFixture(source){
 const scope076=scopeFixture(fs.readFileSync(path.join(__dirname,'../atuned_src/ui/stksay.js'),'utf8'));
 console.log('Contextual Insight scope checks: '+scope076.filter(Boolean).length+'/'+scope076.length);
 if(scope076.some(x=>!x))process.exitCode=1;
+
+function conversationFixture077(src){
+ const kinds={sab:'sabs',cx:'cxs',hy:'hys',sup:'sups'};
+ const leaf=i=>({i,secret:'private'}), pat=(kind,nm,parts)=>({kind,nm,parts});
+ const a=pat('sab','Alpha',[leaf(1),leaf(2)]), b=pat('sab','Beta',[leaf(3)]), c=pat('cx','Choice',[a,b]), d=pat('hy','Higher',[c]);
+ const r={sabs:[a,b],cxs:[c],hys:[d],sups:[]};
+ const addresses=[{i:1,cf:'Fear'},{i:2,cf:'Other'},{i:3,cf:'Fear'},{i:4,cf:'Fear'}];
+ const seg=(text,kind,speak=true)=>({text,kind,speak,src:['model:test']});
+ const api=new Function('INS_LIST','insFind','insightRead','insSelKey',src.slice(src.indexOf('function insightPatternCascade('))+'\nreturn {context:insightConversationContext,answer:insightConversationAnswer};')(
+  kinds,(r,k,n)=>(r[kinds[k]]||[]).find(x=>x.nm===n),
+  (s,r,g,o)=>({ok:true,id:{key:s.kind+':'+(s.nm||s.i),title:s.nm||'Address'},pages:[
+   {reg:'what',paras:[{segs:[seg('A definition.','book'),seg('private','quote'),seg('A body place.','mine',false),seg('99%.','mine')]}]},
+   {reg:'how',paras:[{segs:[seg('A recorded mechanism.','model')]}]},
+   {reg:'behaviour',paras:[{segs:[seg('An offer.','offer'),seg('A book step.','book')]}]},
+   {reg:'mechanic',paras:[{segs:[seg('A recorded link.','model')]}]}
+  ]}),s=>s.kind+':'+(s.nm||s.i));
+ const opts={safe:false,addresses}, x=api.context({kind:'cx',nm:'Choice'},r,null,opts);
+ const keys=x=>x.map(y=>y.key).sort().join('|');
+ const p=api.answer(x,'What are the parents?'), k=api.answer(x,'What is it built from?');
+ const addr=api.context({kind:'addr',i:1},r,null,opts), fet=api.context({kind:'fet',nm:'Fear'},r,null,opts);
+ const locked=api.context({kind:'cx',nm:'Choice'},{...r,locked:['hy']},null,opts);
+ const other=api.context({kind:'law',nm:'Integrity'},r,null,opts);
+ const before=JSON.stringify(r), answers=[
+  x.key==='cx:Choice',x.cascade.edges.length===6,keys(x.cascade.descendants)==='addr:1|addr:2|addr:3|sab:Alpha|sab:Beta',
+  x.pages[0].segments.length===1,x.pages[0].segments[0].text==='A definition.',
+  api.answer(x,'What does this mean?').segments[0].kind==='book',
+  api.answer(x,'How does this work through me?').segments[0].text==='A recorded mechanism.',
+  api.answer(x,'What can I do about it?').segments.length===1,
+  api.answer(x,'What is the mechanism?').segments[0].text==='A recorded link.',
+  p.keys.join('|')==='hy:Higher',p.segments[0].src[0]==='r.hys:Higher',
+  k.keys.length===5,k.segments.some(s=>s.text==='The reading includes 3 addresses.'),
+  k.segments.every(s=>s.src.length>0),k.segments.at(-1).text==='These are links in the reading, not causes.',
+  keys(addr.cascade.ancestors)==='cx:Choice|hy:Higher|sab:Alpha',addr.cascade.descendants.length===0,
+  keys(fet.cascade.descendants)==='addr:1|addr:3|addr:4',keys(fet.cascade.ancestors)==='cx:Choice|hy:Higher|sab:Alpha|sab:Beta',
+  !JSON.stringify(fet).includes('addr:2'),locked.cascade.ancestors.length===0,
+  api.answer(locked,'What are the parents?').segments[0].kind==='gap',
+  other.cascade===null,api.answer(other,'What is it?').kind==='register',api.answer(other,'What are the parents?')===null,
+  api.answer(x,'Tell me what happened in my other profile')===null,api.answer(x,'Why am I sick?')===null,
+  api.answer(x,'How do I stop controlling my friend?')===null,api.answer(x,'What is it built from and why did my mother leave?')===null,
+  api.context({kind:'cx',nm:'Choice'},r,null,{safe:true,addresses})===null,
+  api.context({kind:'cx',nm:'Choice'},{...r,unread:true},null,opts)===null,
+  !JSON.stringify(x).includes('private'),JSON.stringify(r)===before
+ ];
+ return answers;
+}
+const conv077=conversationFixture077(insight074);
+console.log('Contextual Insight answer checks: '+conv077.filter(Boolean).length+'/'+conv077.length);
+if(conv077.some(x=>!x))process.exitCode=1;
