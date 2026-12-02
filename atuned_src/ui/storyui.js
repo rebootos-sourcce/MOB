@@ -6981,6 +6981,14 @@ function srcPeerVoiceStyle(ticket,text,o){
  if(!ticket||o.force||o.rest||o.quiet||o.historyGrant||ticket.q!==text||!String(text||'').trim())return 'frame';
  if(/^ask\|/.test(ticket.key||'')&&/\?$/.test(text))return 'peer_question';
  var mark=String(ticket.sp||'');
+ // Composed, vetted multi-clause replies carry a different exact marker.
+ // Select delivery from that reply alone, never from an inferred feeling.
+ if(ticket.key==='say|'&&!/\?/.test(text)){
+  var reflectKinds=['contrast','transition','task_progress'];
+  if(reflectKinds.some(function(k){return mark==='contrast|discourse|'+k+'|'+text.toLowerCase();})||
+     (mark==='contrast|discourse|uncertainty|'+text.toLowerCase()&&/, and you (?:might|may) /i.test(text)))
+   return 'peer_reflect';
+ }
  if(mark==='contrast|'+text.toLowerCase()||
     (mark==='whole|'+text.toLowerCase()&&/\b(?:but|yet|instead|part of you)\b/i.test(text)))return 'peer_reflect';
  if(!/[?]/.test(text)&&String(text).trim().split(/\s+/).length<=6)return 'peer_brief';

@@ -1076,6 +1076,182 @@ require('./net.js').guardBrowser(browser);
        [{key:'say|',q},q,{rest:true},'frame'],[{key:'say|',q},q,{quiet:true},'frame'],
        [{key:'say|',q},q,{historyGrant:{}},'frame'],[{key:'say|',q},b,{},'frame']
       ];
+      cases.push(...[
+  [
+    {
+      "key": "say|",
+      "q": "You felt nervous about the recital. Now you feel relieved.",
+      "sp": "contrast|discourse|transition|you felt nervous about the recital. now you feel relieved."
+    },
+    "You felt nervous about the recital. Now you feel relieved.",
+    {},
+    "peer_reflect"
+  ],
+  [
+    {
+      "key": "say|",
+      "q": "You feel anxious about the presentation, and you might cancel it.",
+      "sp": "contrast|discourse|uncertainty|you feel anxious about the presentation, and you might cancel it."
+    },
+    "You feel anxious about the presentation, and you might cancel it.",
+    {},
+    "peer_reflect"
+  ],
+  [
+    {
+      "key": "say|",
+      "q": "You wanted to restore the dresser. You got started, and you’ve finished it.",
+      "sp": "contrast|discourse|task_progress|you wanted to restore the dresser. you got started, and you’ve finished it."
+    },
+    "You wanted to restore the dresser. You got started, and you’ve finished it.",
+    {},
+    "peer_reflect"
+  ],
+  [
+    {
+      "key": "say|",
+      "q": "You might sign the lease.",
+      "sp": "contrast|discourse|uncertainty|you might sign the lease."
+    },
+    "You might sign the lease.",
+    {},
+    "peer_brief"
+  ],
+  [
+    {
+      "key": "say|",
+      "q": "I’m not sure if you mean your sister felt worried about the ferry.",
+      "sp": "contrast|discourse|uncertainty_question|i’m not sure if you mean your sister felt worried about the ferry."
+    },
+    "I’m not sure if you mean your sister felt worried about the ferry.",
+    {},
+    "peer"
+  ],
+  [
+    {
+      "key": "say|",
+      "q": "Got it. You felt relieved about the session.",
+      "sp": "contrast|discourse|correction|got it. you felt relieved about the session."
+    },
+    "Got it. You felt relieved about the session.",
+    {},
+    "peer"
+  ],
+  [
+    {
+      "key": "say|",
+      "q": "You feel hopeful about the recital.",
+      "sp": "contrast|discourse|referent|you feel hopeful about the recital."
+    },
+    "You feel hopeful about the recital.",
+    {},
+    "peer_brief"
+  ],
+  [
+    {
+      "key": "say|",
+      "q": "You feel worried about the exam, but you feel glad about the concert.",
+      "sp": "contrast|discourse|contrast|you feel worried about the exam, but you feel glad about the concert."
+    },
+    "You feel worried about the exam, but you feel glad about the concert.",
+    {},
+    "peer_reflect"
+  ],
+  [
+    {
+      "key": "say|",
+      "q": "You felt nervous about the recital. Now you feel relieved.",
+      "sp": "contrast|discourse|transition|you felt nervous about the recital. now you feel relieved. extra"
+    },
+    "You felt nervous about the recital. Now you feel relieved.",
+    {},
+    "peer"
+  ],
+  [
+    {
+      "key": "act|ask",
+      "q": "You felt nervous about the recital. Now you feel relieved.",
+      "sp": "contrast|discourse|transition|you felt nervous about the recital. now you feel relieved."
+    },
+    "You felt nervous about the recital. Now you feel relieved.",
+    {},
+    "peer"
+  ],
+  [
+    {
+      "key": "say|",
+      "q": "You felt nervous about the recital. Now you feel relieved.",
+      "sp": "contrast|discourse|unknown|you felt nervous about the recital. now you feel relieved."
+    },
+    "You felt nervous about the recital. Now you feel relieved.",
+    {},
+    "peer"
+  ],
+  [
+    null,
+    "You felt nervous about the recital. Now you feel relieved.",
+    {},
+    "frame"
+  ],
+  [
+    {
+      "key": "say|",
+      "q": "You felt nervous about the recital. Now you feel relieved.",
+      "sp": "contrast|discourse|transition|you felt nervous about the recital. now you feel relieved."
+    },
+    "You felt nervous about the recital. Now you feel relieved.",
+    {
+      "force": true
+    },
+    "frame"
+  ],
+  [
+    {
+      "key": "say|",
+      "q": "You felt nervous about the recital. Now you feel relieved.",
+      "sp": "contrast|discourse|transition|you felt nervous about the recital. now you feel relieved."
+    },
+    "You felt nervous about the recital. Now you feel relieved.",
+    {
+      "rest": true
+    },
+    "frame"
+  ],
+  [
+    {
+      "key": "say|",
+      "q": "You felt nervous about the recital. Now you feel relieved.",
+      "sp": "contrast|discourse|transition|you felt nervous about the recital. now you feel relieved."
+    },
+    "You felt nervous about the recital. Now you feel relieved.",
+    {
+      "quiet": true
+    },
+    "frame"
+  ],
+  [
+    {
+      "key": "say|",
+      "q": "You felt nervous about the recital. Now you feel relieved.",
+      "sp": "contrast|discourse|transition|you felt nervous about the recital. now you feel relieved."
+    },
+    "You felt nervous about the recital. Now you feel relieved.",
+    {
+      "historyGrant": {}
+    },
+    "frame"
+  ],
+  [
+    {
+      "key": "say|",
+      "q": "You felt nervous about the recital. Now you feel relieved.",
+      "sp": "contrast|discourse|transition|you felt nervous about the recital. now you feel relieved."
+    },
+    "You felt nervous about the recital. Now you feel relieved. changed",
+    {},
+    "frame"
+  ]
+]);
       const styles=cases.every(([ticket,text,o,want])=>srcPeerVoiceStyle(ticket,text,o)===want);
       const replay=async(status,live,style='peer',late=false)=>{
        const calls=[]; const result=await srcPeerVoiceRequest(q,style,()=>live,(text,kind)=>{
