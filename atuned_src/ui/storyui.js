@@ -4305,6 +4305,16 @@ function srcPeerDiscourseNext(turns){
  var previous=turns.length>1?srcPeerDiscourseFrame(turns[turns.length-2]):null;
  var correction=/^(?:Actually|I mean|To be clear),\s+(.+)$/i.exec(current);
  var self=srcPeerDiscourseFrame(correction?correction[1]:current);
+ // Carry only a verified self-correction into another statement about
+ // that same subject. No saved verdict or record changes here.
+ if(!previous&&turns.length===3&&self&&self.kind==='affect'&&(correction||self.time==='now')){
+  var earlier=srcPeerDiscourseFrame(turns[0]);
+  var amended=/^(?:Actually|I mean|To be clear),\s+(.+)$/i.exec(String(turns[1]||'').trim());
+  var revised=amended&&srcPeerDiscourseFrame(amended[1]);
+  if(earlier&&revised&&earlier.kind==='affect'&&revised.kind==='affect'&&
+     earlier.topic===revised.topic&&revised.topic===self.topic&&earlier.tense===revised.tense&&
+     (earlier.affect!==revised.affect||earlier.polarity!==revised.polarity))previous=revised;
+ }
  var sayFeeling=function(f){
   return (f.polarity==='negative'?(f.tense==='past'?'didn’t feel':'don’t feel'):(f.tense==='past'?'felt':'feel'))+' '+f.affect+' about '+f.spokenTopic;
  };

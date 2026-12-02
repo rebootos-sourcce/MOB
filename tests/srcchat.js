@@ -1546,6 +1546,49 @@ require('./net.js').guardBrowser(browser);
     }finally{await q.cx.close();}
   }
 
+
+  console.log('\n=== finalized corrections retain their revised meaning, R084 ===');
+  {
+    // Drive the actual recogniser result callback and intercepted voice
+    // request, not merely the language helper. Each case owns a fresh page.
+    async function correctionTalk(inputs){
+      const p=await open(browser,1600,1000),rows=[];
+      try{
+        await p.evaluate(()=>stMic());
+        await p.waitForFunction(()=>__mic.live()&&!ST_HUSH,null,{timeout:15000});
+        for(const input of inputs){
+          const before=p.voice.length;
+          const sent=await say(p,input);
+          await p.waitForFunction(()=>__mic.live()&&!ST_HUSH,null,{timeout:15000});
+          const row=await p.evaluate(()=>{
+            const r=SRC_CHAT.filter(x=>x.w==='src').pop();
+            return {line:r?.q||'',sp:r?.sp||'',text:ST_TEXT,verdicts:JSON.stringify(SRC_VERDICTS),from:SRC_FROM};
+          });
+          rows.push({...row,sent,voice:p.voice.slice(before)});
+        }
+        return {rows,errors:p.errs.slice()};
+      }finally{await p.cx.close();}
+    }
+    const a=['I felt angry about the invoice.','Actually, I felt worried about the invoice.','Now I feel relieved about the invoice.'];
+    const b=['I felt sad about the move.','Actually, I felt nervous about the move.','To be clear, I felt hopeful about the move.'];
+    const c=[a[0],a[1],'Can we talk about something else?',a[2]];
+    const d=['I felt worried about the ferry.','Actually, my sister felt worried about the ferry.','Now I feel relieved about the ferry.'];
+    const results=[];
+    for(const input of [a,b,c,d])results.push(await correctionTalk(input));
+    const [transition,revision,boundary,other]=results.map(r=>r.rows.at(-1));
+    const exact=(r,line,kind)=>r.line===line&&r.sp.startsWith('contrast|discourse|'+kind+'|')&&r.voice.length===1&&r.voice[0]===line;
+    const valid=(x,inputs)=>!x.errors.length&&x.rows.length===inputs.length&&x.rows.every((r,i)=>r.sent&&r.text===inputs.slice(0,i+1).join('\n'));
+    ok(results.every((r,i)=>valid(r,[a,b,c,d][i])),'all finalized microphone turns land once with exact wording: '+JSON.stringify(results));
+    ok(exact(transition,'You felt worried about the invoice. Now you feel relieved.','transition')&&
+       exact(revision,'Got it. You felt hopeful about the move.','correction'),
+       'the revised feeling, rather than the replaced one, reaches the voice request: '+JSON.stringify({transition,revision}));
+    ok(!boundary.sp.startsWith('contrast|discourse|transition|')&&boundary.from>0&&
+       !other.sp.startsWith('contrast|discourse|transition|'),
+       'topic reset and another speaker cannot supply a self-report transition: '+JSON.stringify({boundary,other}));
+    ok(results.slice(0,2).every(x=>x.rows[0].verdicts===x.rows[1].verdicts&&x.rows[1].verdicts===x.rows[2].verdicts),
+       'explicit feeling revision does not write a record verdict: '+JSON.stringify(results.slice(0,2).map(x=>x.rows.map(r=>r.verdicts))));
+  }
+
   await browser.close();
   console.log('\n===== ' + (n - fails.length) + ' passed, ' + fails.length + ' failed =====');
   if (fails.length) { fails.forEach(f => console.log('  FAIL  ' + f)); process.exit(1); }

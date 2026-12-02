@@ -1444,3 +1444,107 @@ function discourseLong081(ui,E){
 const long081=discourseLong081(ui,E),longBad081=long081.results.filter(r=>!r.ok);
 console.log('Sustained discourse and question uncertainty: '+(long081.results.length-longBad081.length)+'/'+long081.results.length+'; controls: '+long081.controls.filter(Boolean).length+'/'+long081.controls.length);
 if(longBad081.length||long081.controls.some(x=>!x)){console.log(JSON.stringify(longBad081));process.exitCode=1;}
+
+/* R082: explicit correction followed by another turn. Authored regression, not a quality score. */
+{
+ const a=ui.indexOf('function srcPeerDiscourseFrame('),b=ui.indexOf('function srcHeardLines(',a);
+ const next=new Function(ui.slice(a,b)+'\nreturn srcPeerDiscourseNext;')();
+ const cases=[
+  [
+    [
+      "I felt angry about the invoice.",
+      "Actually, I felt worried about the invoice.",
+      "Now I feel relieved about the invoice."
+    ],
+    "You felt worried about the invoice. Now you feel relieved."
+  ],
+  [
+    [
+      "I felt sad about the move.",
+      "Actually, I felt nervous about the move.",
+      "To be clear, I felt hopeful about the move."
+    ],
+    "Got it. You felt hopeful about the move."
+  ],
+  [
+    [
+      "I felt worried about the flight.",
+      "Actually, my sister felt worried about the flight.",
+      "Now I feel calm about the flight."
+    ],
+    null
+  ],
+  [
+    [
+      "I felt angry about the invoice.",
+      "Actually, I felt worried about the rent.",
+      "Now I feel relieved about the rent."
+    ],
+    null
+  ],
+  [
+    [
+      "I felt nervous about the hearing.",
+      "Actually, I felt relieved about the hearing.",
+      "Now I feel worried about the rent."
+    ],
+    null
+  ],
+  [
+    [
+      "I felt nervous about the hearing.",
+      "Now I feel relieved about the hearing."
+    ],
+    "You felt nervous about the hearing. Now you feel relieved."
+  ],
+  [
+    [
+      "I felt sad about the move.",
+      "Actually, I felt nervous about the move."
+    ],
+    "Got it. You felt nervous about the move."
+  ],
+  [
+    [
+      "I felt sad about the move.",
+      "Actually, I felt nervous about the move.",
+      "I feel glad about the weekend."
+    ],
+    null
+  ],
+  [
+    [
+      "I felt sad about the move.",
+      "Actually, I felt nervous about the move.",
+      "I might sign the lease."
+    ],
+    null
+  ],
+  [
+    [
+      "I felt sad about the move.",
+      "Actually, I felt nervous about the move?",
+      "Now I feel glad about the move."
+    ],
+    null
+  ],
+  [
+    [
+      "I felt sad about the move.",
+      "Actually, I feel nervous about the move.",
+      "Now I feel glad about the move."
+    ],
+    null
+  ],
+  [
+    [
+      "I felt sad about the move.",
+      "Actually, I felt sad about the move.",
+      "Now I feel glad about the move."
+    ],
+    null
+  ]
+];
+ const results=cases.map(([turns,want])=>{const r=next(turns),line=r?.line||null;return {turns,want,line,ok:line===want&&(!r||E.srcVetSay(line,{text:r.support,ledger:E.evLedger(turns.at(-1),[],{})},null).ok)};});
+ const bad=results.filter(r=>!r.ok);console.log('Correction follow-through: '+(results.length-bad.length)+'/'+results.length);if(bad.length){console.log(JSON.stringify(bad));process.exitCode=1;}
+}
