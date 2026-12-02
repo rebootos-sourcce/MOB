@@ -1480,6 +1480,18 @@ body.tab-story.st-full #lpanel.panel.sc::after{display:none}
    1180, where the columns stack, the rail was never bound by this height
    in the first place. */
 body.tab-energy #lpanel.panel.sc::after{display:none}
+/* THE FIELD'S OWN RAIL, SAME FIX, 2 December. His words: "I want that
+   scroll bar removed. So this left menu, this left rail will be fixed.
+   You should not be able to scroll down." Nothing in this rail opens
+   inside itself either (Root Energetics' own grids are the one thing that
+   can grow it, and they fold shut by default); the same 88vh tail a
+   pressed header would need to reach has nothing to reach for here.
+   Measured directly, after moving Vitality/Awareness/Will/Radiance to the
+   top of #fdock and the six Laws of Action gates in for the one pair bar
+   they replaced: 829px of real content (#lfold through #fdock's own
+   foot) in 867px of room at 1600x1000, so the room was already enough
+   and nothing here was cut to make it close. */
+body.tab-field #lpanel.panel.sc::after{display:none}
 .panel.sc::-webkit-scrollbar{width:6px}
 .panel.sc::-webkit-scrollbar-thumb{background:var(--edge-2);border-radius:3px}
 
@@ -2335,6 +2347,12 @@ body:not(.tab-field) .fdock{display:none}
    border eating into its content box. 1px either side lands exactly on
    the track's own line, read off a real render and not estimated. */
 .fdock .rb-orbs{grid-template-columns:repeat(2,minmax(0,1fr));padding:0 1px}
+/* THREE BY TWO, 2 December, his words on the six gates that replace the
+   action bar: "3 icons on top, 3 icons on bottom." #actbar is the same
+   .rb-orbs tile this rule already sizes for Vitality's four; the id beats
+   the class above so this one grid alone goes three columns instead of
+   two, the shape six items in two real rows (higher, lower) asks for. */
+#actbar.rb-orbs{grid-template-columns:repeat(3,minmax(0,1fr))}
 .fdock .rb-orbs .rb-orb{width:auto;min-width:0;height:104px;box-sizing:border-box;padding:16px 0 12px;
  justify-content:flex-start;gap:6px;color:var(--ink);
  border:1px solid var(--edge-2);border-radius:var(--r-s);background:var(--panel-2);
@@ -3431,6 +3449,23 @@ body.snow .rootb[aria-pressed=true],body.glasswhite .rootb[aria-pressed=true]{co
 .lsec[data-fixed] .lsec-hd{cursor:default}
 .lsec[data-rail="right"][data-sec="you"] .lsec-ic{width:20px;height:20px;color:var(--accent)}
 .lsec[data-rail="right"][data-sec="you"] .lsec-bd{padding:16px 0 0}
+/* SELECTION'S OWN MENU AND CARD ARE GONE, 2 December, his words: "those
+   content styles should be merged, and that selection menu needs to go
+   away." The header (the clickable "Selection" row, its icon and its
+   chevron) is removed outright in shell/body.html rather than hidden, and
+   this section no longer carries its own box: Insight's own background,
+   border and radius above it (the rule this one sits right after) are
+   repeated here with the top edge open and pulled up by Insight's own
+   bottom margin, so the two read as a single continuous display and never
+   as two cards stacked with a seam between them. The outer element and
+   its data-sec="sel" are kept (see the body.html comment at this section
+   for the long list of rules elsewhere that key on it), only its own
+   visual identity is gone. */
+.lsec[data-rail="right"][data-sec="sel"]{background:var(--sunk);
+ border:1px solid var(--edge-2);border-top:0;border-top-left-radius:0;border-top-right-radius:0;
+ border-bottom-left-radius:var(--r-s);border-bottom-right-radius:var(--r-s);
+ margin:-14px 0 14px;padding:0 14px 14px}
+.lsec[data-rail="right"][data-sec="sel"] .lsec-bd{padding-top:14px}
 /* the one slot the Insight audio button attaches to, drawn only when something
    is in it, so the rail never shows a button that cannot run */
 .ins-audio{position:absolute;top:4px;right:84px;width:var(--tap);height:var(--tap);
@@ -6316,8 +6351,14 @@ body.tab-story.st-full #stsrc:empty{display:none}
    header over a 40px band holding the control, centred, so the three
    captions sit on one line and the three controls on another. The boxes
    lose the number spinners, which drew a second, smaller control inside a
-   52px box, and take the panel's own hairline instead of a filled box. */
-.rel-fields.st-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 14px}
+   52px box, and take the panel's own hairline instead of a filled box.
+   FOUR, NOW, WHEN VOICE IS ONE OF THEM, 2 December: Voice joined Binaural
+   in this same row (see ui/storyui.js, stRelPanel, VOICE JOINS IT HERE),
+   so the column count is no longer always three. --fldn, set inline by
+   stRelPanel from the same bedCan/relVoiceCan gates that decide which
+   cells actually print, reads 2, 3 or 4; the default of 3 only covers a
+   caller that forgot to set it. */
+.rel-fields.st-fields{display:grid;grid-template-columns:repeat(var(--fldn,3),minmax(0,1fr));gap:10px;margin:0 0 14px}
 .st-fld{display:flex;flex-direction:column;align-items:center;gap:8px;margin:0;min-width:0}
 .rel-fields.st-fields .st-fldh{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;
  letter-spacing:.04em;color:var(--dim);line-height:1;white-space:nowrap}
@@ -6600,18 +6641,28 @@ body.tab-story #lcol{display:none}
 body{--rtrack:336px}
 body.rshut{--rtrack:58px}
 @media (min-width:1181px){
- body.tab-story:not(.st-bank) .mid{grid-template-columns:minmax(0,1fr) var(--rtrack)}
- body.tab-story.st-bank .mid{grid-template-columns:minmax(0,1fr) var(--rtrack)}}
-/* OVERRIDDEN same day, 1 December: his words afterward, "the mini dashboard
+ body.tab-story.st-full .mid{grid-template-columns:minmax(0,1fr) var(--rtrack)}}
+/* OVERRIDDEN, 2 December: "remove the right rail from the mini dashboard."
+   This is new information, not a relitigation of the 1 December ruling
+   right above (kept, unedited, for the record) that put the column back on
+   Simple. The column (Insight summary, Selection) is Full's only now; the
+   stage takes the whole row on Simple, which is what "the mini dashboard"
+   names (STV.dash false, the Journal without st-full, the head of
+   stRender, ui/storyui.js). #rcol is hidden outright rather than left an
+   empty track, the same rule a hidden surface never sits in the document
+   follows everywhere else in this file.
+   OVERRIDDEN same day, 1 December: his words afterward, "the mini dashboard
    not having an insight panel on the right side... this is for the mini
-   dashboard, please fix this." What follows is the ruling this replaces,
-   kept for the record: the block below hid #rcol on Simple entirely,
-   reading his red X on screenshot 119 as "no Insight panel at all on this
-   surface." That removed the raw leaked transcript field, which was the
-   real defect, but also took the column itself off Simple. His new word is
-   new information, not a relitigation: the column (Insight summary, no
-   Chain, no raw text) is back on Simple too, same as Full, so there is now
-   one Insight-panel rule for the Journal regardless of Simple or Full.
+   dashboard, please fix this." What follows is the ruling that one
+   replaced, kept for the record: the block below hid #rcol on Simple
+   entirely, reading his red X on screenshot 119 as "no Insight panel at
+   all on this surface." That removed the raw leaked transcript field,
+   which was the real defect, but also took the column itself off Simple.
+   His new word was new information, not a relitigation: the column
+   (Insight summary, no Chain, no raw text) went back on Simple too, same
+   as Full, so there was one Insight-panel rule for the Journal regardless
+   of Simple or Full -- until the override above put Simple back to having
+   none.
    The old text: "the Insight panel should not be on the Simple view at
    all. Simple is the Journal without st-full (the head of stRender,
    ui/storyui.js), the face alone, his 'there should be no text there,'
@@ -6619,6 +6670,9 @@ body.rshut{--rtrack:58px}
    Selection beside it. The column goes on Simple only, and the stage
    takes its track; Full keeps it. The bank still brings it back, because
    the bank is where the column carries Imprints." */
+body.tab-story:not(.st-full) #rcol{display:none}
+@media (min-width:1181px){
+ body.tab-story:not(.st-full) .mid{grid-template-columns:minmax(0,1fr)}}
 /* AND IT COMES BACK IN THE FULL VIEW, AS THE JOURNAL'S OWN. Ruled 2 November,
    his words: "use a left menu and the right menu." Full only: Simple keeps
    the ruling above word for word, because st-full is written only while
@@ -7517,12 +7571,20 @@ body.punch .src-cin{border-color:transparent;background:var(--panel-2)}
 /* ---------- imprints ---------- */
 .ip-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;
  margin-bottom:11px;flex-wrap:wrap}
-.ip-ctl{display:flex;gap:3px;align-items:center}
-.ip-g{background:var(--sunk);border:0;color:var(--mid);border-radius:var(--r-xs);
- padding:8px 13px;font-family:var(--sans);font-size:12.5px;cursor:pointer;transition:all var(--t-micro) var(--ease-out);
+/* TIGHTER AND A REAL BUTTON, 2 December, his words on this row: "the
+   layout of these menu items and the design is terrible... taking up too
+   much space, too much width... no defining region around them that says
+   this is a button." background:var(--sunk) on border:0 read as the
+   page's own surface, not a control; it now carries the same border and
+   fill as .btn and the Bank|Vault switch two rows up, a pill and not a
+   soft square so the two controls on this one page read as one family,
+   and the padding is cut so six words fit without crowding. */
+.ip-ctl{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.ip-g{background:var(--panel-2);border:1px solid var(--edge);color:var(--mid);border-radius:999px;
+ padding:7px 11px;font-family:var(--sans);font-size:12.5px;cursor:pointer;transition:all var(--t-micro) var(--ease-out);
  min-height:var(--tap);display:inline-flex;align-items:center}
-.ip-g:hover{color:var(--ink)}
-.ip-g.on{background:var(--gold);color:var(--on-accent);font-weight:500}
+.ip-g:hover{color:var(--ink);border-color:var(--edge-2)}
+.ip-g.on{background:var(--gold);border-color:var(--gold);color:var(--on-accent);font-weight:500}
 .ip-bh{margin:15px 0 7px;display:flex;justify-content:space-between;align-items:baseline;
  gap:10px;border-bottom:1px solid var(--edge);padding-bottom:5px;color:var(--c)}
 .ip-bh em{font-style:normal;color:var(--dim);font-weight:400;font-size:12px}
@@ -8745,9 +8807,14 @@ body.tab-imprints .lsec[data-rail="right"]:not([data-sec="sel"]):not([data-sec="
 /* the switch, Bank | Vault, his words: a plain two way toggle with its
    words, not icons. One pill, the pressed half on the accent, the same
    pressed reading .st-dash.on and .st-type carried. */
-.imps-sw{display:flex;flex:0 0 auto;align-self:flex-start;gap:4px;padding:3px;
+/* NARROWER, 2 December, his words: "taking up too much space... too much
+   width." 88 of min-width plus 18 a side read as a button sized for a much
+   longer word than Bank or Vault; cut to fit the two real words with the
+   tap floor still the whole target (padding carries the width now, not a
+   floor under it) and the pill's own gap and skin trimmed to match. */
+.imps-sw{display:flex;flex:0 0 auto;align-self:flex-start;gap:3px;padding:2px;
  border-radius:999px;border:1px solid var(--edge)}
-.imps-swb{min-height:var(--tap);min-width:88px;padding:0 18px;border:0;border-radius:999px;
+.imps-swb{min-height:var(--tap);padding:0 14px;border:0;border-radius:999px;
  background:transparent;color:var(--mid);font:inherit;font-size:14px;cursor:pointer;
  display:inline-flex;align-items:center;justify-content:center;gap:8px;
  transition:background-color var(--t-micro) var(--ease-out),color var(--t-micro) var(--ease-out)}
@@ -9820,18 +9887,11 @@ body.tab-ritual:not(.lshut) #rit .rv-addx{display:none}
    The fade itself is unchanged, .24s on the same curve, from 7.76. */
 .boot.bx.bx-uni{animation-delay:calc(7.76s + var(--hold))}
 .boot.bx.bx-uni .boot-wm{animation-delay:4.95s,calc(7.05s + var(--hold))}
-/* THE WORDS, one line under the card, word by word. Each word rises 6
-   pixels and arrives over 260ms on the house ease out, 90ms after the one
-   before it, from 5.35; the whole line holds, and leaves with the card at
-   7.05 on the house ease in. Absolute, so the ruled card does not move a
-   pixel to make room. Only on the script driven boot. */
-.bx-words{display:none}
-.boot.bx-uni .bx-words{display:block;position:absolute;left:50%;top:calc(100% + 22px);
- transform:translateX(-50%);white-space:nowrap;margin:0;font-family:var(--sans);
- font-size:15px;font-weight:400;letter-spacing:.01em;line-height:1.3;color:rgba(239,237,232,.80)}
-.boot.bx-uni .bx-words>span{display:inline-block;opacity:0;
- animation:bxWord .26s cubic-bezier(.22,1,.36,1) calc(5.35s + var(--w) * .09s) both}
-@keyframes bxWord{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+/* THE WORDS ARE GONE, 2 December, overriding the 17 November ruling this
+   comment block once described (one line under the card, word by word).
+   His words this round: no text at the bottom of the boot screen. The
+   markup is gone too (shell/body.html); nothing else reads .bx-words or
+   bxWord. */
 .boot-wm{position:relative}
 @keyframes bxPush{
  0%{scale:1;opacity:1;animation-timing-function:cubic-bezier(.45,0,.55,1)}

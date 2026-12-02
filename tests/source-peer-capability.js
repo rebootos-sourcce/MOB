@@ -1356,7 +1356,7 @@ function discourseRevision080(ui,E){
  [["I wanted to review the budget.","I continued reviewing the budget."],"You wanted to review the budget, and you’ve kept working on it."],
  [["I felt sad about the gathering.","I feel glad about the weekend."],"You feel glad about the weekend."],
  [["I felt worried about the ferry.","Actually, my sister felt worried about the ferry."],"Your sister felt worried about the ferry."],
- [["I feel uncertain about the lease.","I might sign the lease."],"You might sign the lease."],
+ [["I feel uncertain about the lease.","I might sign the lease."],"You feel uncertain about the lease, and you might sign it."],
  [["I wanted to paint the door.","I started painting the shelf."],"You started painting the shelf."],
  [["I felt upset about the session.","Actually, I felt relieved about the holiday."],null],
  [["I felt upset about the session.","Actually, she felt relieved about the session."],null],
@@ -1420,8 +1420,8 @@ function discourseLong081(ui,E){
  [[start,keep,keep,end],null]
  ];
  const questions=[
- [['I feel glad about the concert?'],'I’m not sure if you’re asking about feeling glad about the concert.'],
- [['I felt worried about my appointment?'],'I’m not sure if you’re asking about feeling worried about your appointment.'],
+ [['I feel glad about the concert?'],'I’m not sure if you mean you feel glad about the concert.'],
+ [['I felt worried about my appointment?'],'I’m not sure if you mean you felt worried about your appointment.'],
  [['I feel hopeful about the show.'],null],
  [['I feel worried about this?'],null],
  [['My friend feels worried about the show?'],null],
@@ -1547,4 +1547,106 @@ if(longBad081.length||long081.controls.some(x=>!x)){console.log(JSON.stringify(l
 ];
  const results=cases.map(([turns,want])=>{const r=next(turns),line=r?.line||null;return {turns,want,line,ok:line===want&&(!r||E.srcVetSay(line,{text:r.support,ledger:E.evLedger(turns.at(-1),[],{})},null).ok)};});
  const bad=results.filter(r=>!r.ok);console.log('Correction follow-through: '+(results.length-bad.length)+'/'+results.length);if(bad.length){console.log(JSON.stringify(bad));process.exitCode=1;}
+}
+
+/* R090: explicit uncertainty plus exact-subject possible action, and
+   speech realization of question-shaped self-reports. Narrow regressions. */
+{
+ const a=ui.indexOf('function srcPeerDiscourseFrame('), b=ui.indexOf('function srcHeardLines(',a);
+ const api=new Function(ui.slice(a,b)+'\nreturn {next:srcPeerDiscourseNext,question:srcPeerDiscourseQuestion};')();
+ const cases=[
+ ['next',['I feel uncertain about the contract.','I might sign the contract.'],'You feel uncertain about the contract, and you might sign it.'],
+ ['next',['I feel unsure about my lease.','I may renew my lease.'],'You feel unsure about your lease, and you may renew it.'],
+ ['next',['I feel uncertain about the contract.','I might sign the lease.'],'You might sign the lease.'],
+ ['next',['I felt uncertain about the contract.','I might sign the contract.'],'You might sign the contract.'],
+ ['next',['I do not feel uncertain about the contract.','I might sign the contract.'],'You might sign the contract.'],
+ ['next',['I feel worried about the contract.','I might sign the contract.'],'You might sign the contract.'],
+ ['next',['I feel uncertain about the contract.','I might sign the contract if they ask.'],null],
+ ['next',['I feel uncertain about the contract.','I might sign the contract?'],null],
+ ['next',['I feel uncertain about the contract.','I signed the contract.'],null],
+ ['next',['I feel uncertain about the contract.','My sister might sign the contract.'],null],
+ ['question',['I feel glad about the concert?'],'I’m not sure if you mean you feel glad about the concert.'],
+ ['question',['I felt worried about my appointment?'],'I’m not sure if you mean you felt worried about your appointment.'],
+ ['question',['I feel glad about the concert.'],null],
+ ['question',['I feel not glad about the concert?'],null],
+ ['question',['My friend feels glad about the concert?'],null],
+ ['question',['I feel glad about the concert? Why?'],null]
+ ];
+ const results=cases.map(([kind,turns,want])=>{const got=api[kind](turns),line=got?.line??null;
+  return {kind,turns,want,line,ok:line===want&&(!got||E.srcVetSay(line,{text:got.support,ledger:E.evLedger(turns.at(-1),[],{})},null).ok)};});
+ const bad=results.filter(x=>!x.ok);
+ console.log('R090 uncertainty and speech realization: '+(results.length-bad.length)+'/'+results.length);
+ if(bad.length){console.log(JSON.stringify(bad));process.exitCode=1;}
+}
+
+/* R091: bounded multi-correction continuity; no extra transcript or
+   record mutation. Authored regression, not independent quality. */
+{
+ const a=ui.indexOf('function srcPeerDiscourseFrame('), b=ui.indexOf('function srcHeardLines(',a);
+ const api=new Function(ui.slice(a,b)+'\nreturn {next:srcPeerDiscourseNext,chain:srcPeerDiscourseRevisedChain};')();
+ const start='I felt angry about the invoice.', one='Actually, I felt worried about the invoice.',
+  two='I mean, I felt nervous about the invoice.', three='To be clear, I felt sad about the invoice.',
+  four='Actually, I felt hopeful about the invoice.', finish='Now I feel relieved about the invoice.';
+ const cases=[
+ [[start,one,two,finish],'You felt nervous about the invoice. Now you feel relieved.'],
+ [[start,one,two,three,finish],'You felt sad about the invoice. Now you feel relieved.'],
+ [[start,one,two,three,four,finish],'You felt hopeful about the invoice. Now you feel relieved.'],
+ [[start,one,two,three],'Got it. You felt sad about the invoice.'],
+ [[start,one,two,'I mean, I felt hopeful about the invoice.'],'I see. You felt hopeful about the invoice.'],
+ [[start,one,two,'Actually, I did not feel nervous about the invoice.'],'Got it. You didn’t feel nervous about the invoice.'],
+ [[start,one,'Actually, my sister felt nervous about the invoice.',finish],null],
+ [[start,one,'Actually, I felt nervous about the rent.',finish],null],
+ [[start,one,'Actually, I feel nervous about the invoice.',finish],null],
+ [[start,one,'Actually, I felt nervous about the invoice?',finish],null],
+ [[start,one,'Actually, I felt worried about the invoice.',finish],null],
+ [[start,one,'I might feel nervous about the invoice.',finish],null],
+ [[start,one,'Can we talk about something else?',finish],null],
+ [[start,one,two,'Now I feel relieved about the rent.'],null],
+ [[start,one,two,'Now I feel relieved about the invoice?'],null],
+ [[start,one,two,'I feel relieved about the invoice.'],null],
+ [[start,one,two,'My sister feels relieved about the invoice.'],null],
+ [[start,one,two,three,four,'Actually, I felt calm about the invoice.',finish],null],
+ [[start,one,finish],null],
+ [[start,one,'Actually, I did not feel worried about the invoice.',finish],null]
+ ];
+ const results=cases.map(([turns,want])=>{const got=api.chain(turns),line=got?.line??null;
+  return {turns,want,line,ok:line===want&&(!got||(got.support===turns.join('\n')&&E.srcVetSay(line,{text:got.support,ledger:E.evLedger(turns.at(-1),[],{})},null).ok))};});
+ const bad=results.filter(x=>!x.ok);
+ console.log('R091 sustained correction chain: '+(results.length-bad.length)+'/'+results.length);
+ if(bad.length){console.log(JSON.stringify(bad));process.exitCode=1;}
+}
+
+
+/* R092: fresh correction suffix within a validated six-turn window. */
+{
+ const a=ui.indexOf('function srcPeerDiscourseFrame('), b=ui.indexOf('function srcHeardLines(',a);
+ const api=new Function(ui.slice(a,b)+'\nreturn {chain:srcPeerDiscourseRevisedChain,suffix:srcPeerDiscourseCorrectionSuffix};')();
+ const start='I felt angry about the invoice.', one='Actually, I felt worried about the invoice.',
+  two='I mean, I felt nervous about the invoice.', finish='Now I feel relieved about the invoice.';
+ const valid=[start,one,two,finish], line='You felt nervous about the invoice. Now you feel relieved.';
+ const cases=[
+  [valid,valid], [['I took the bus.',...valid],valid],
+  [['I took the bus.','I felt calm about the concert.',...valid],valid],
+  [['I felt calm about the invoice.',...valid],valid],
+  [['My sister felt worried about the rent.',...valid],valid],
+  [['I feel uncertain about the contract?',...valid],valid],
+  [[start,one,'I took the bus.',two,finish],null],
+  [[start,one,'Actually, my sister felt nervous about the invoice.',two,finish],null],
+  [[start,one,'Actually, I felt nervous about the rent.',two,finish],null],
+  [[start,one,'Actually, I felt worried about the invoice.',two,finish],null],
+  [[start,one,two,'Now I feel relieved about the rent.'],null],
+  [[start,one,two,'Now I feel relieved about the invoice?'],null],
+  [['I took the bus.',one,two,finish],null],
+  [[start,one,two,'I feel relieved about the invoice.'],null],
+  [['I took the bus.','I went home.','I felt calm about the concert.',...valid],null],
+  [[],null]
+ ];
+ const rows=cases.map(([turns,want])=>{const old=api.chain(turns),got=api.suffix(turns);
+  const ok=want?got?.line===line&&got.support===want.join('\n')&&E.srcVetSay(line,{text:got.support,ledger:E.evLedger(turns.at(-1),[],{})},null).ok:got===null;
+  const oldOk=want?old?.line===line&&old.support===want.join('\n'):old===null;
+  return {turns,ok,oldOk,got};
+ });
+ const bad=rows.filter(x=>!x.ok);
+ console.log('R092 correction suffix: '+(rows.length-bad.length)+'/'+rows.length+' (R091 exact-window baseline '+rows.filter(x=>x.oldOk).length+'/'+rows.length+')');
+ if(bad.length){console.log(JSON.stringify(bad));process.exitCode=1;}
 }

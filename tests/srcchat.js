@@ -1542,7 +1542,7 @@ require('./net.js').guardBrowser(browser);
     const q=await open(browser,1600,1000);
     try{
       const lines=await q.evaluate(()=>{srcTurnCommit('I feel worried about the concert.');srcTurnCommit('I feel glad about the concert?');return SRC_CHAT.filter(x=>x.w==='src').map(x=>x.q);});
-      ok(lines.at(-1)==='I’m not sure if you’re asking about feeling glad about the concert.'&&!q.errs.length,'question-shaped affect is not asserted: '+JSON.stringify(lines));
+      ok(lines.at(-1)==='I’m not sure if you mean you feel glad about the concert.'&&!q.errs.length,'question-shaped affect is not asserted: '+JSON.stringify(lines));
     }finally{await q.cx.close();}
   }
 
@@ -1587,6 +1587,24 @@ require('./net.js').guardBrowser(browser);
        'topic reset and another speaker cannot supply a self-report transition: '+JSON.stringify({boundary,other}));
     ok(results.slice(0,2).every(x=>x.rows[0].verdicts===x.rows[1].verdicts&&x.rows[1].verdicts===x.rows[2].verdicts),
        'explicit feeling revision does not write a record verdict: '+JSON.stringify(results.slice(0,2).map(x=>x.rows.map(r=>r.verdicts))));
+    const uncertainty=['I feel uncertain about the contract.','I might sign the contract.'];
+    const uncertain=await correctionTalk(uncertainty), ur=uncertain.rows.at(-1);
+    ok(valid(uncertain,uncertainty)&&exact(ur,'You feel uncertain about the contract, and you might sign it.','uncertainty')&&
+       uncertain.rows[0].verdicts===ur.verdicts,'named uncertainty and possible action reach the exact voice request without a record write: '+JSON.stringify(uncertain));
+    const question=['I feel worried about the concert.','I feel glad about the concert?'];
+    const questioned=await correctionTalk(question), qr=questioned.rows.at(-1);
+    ok(valid(questioned,question)&&exact(qr,'I’m not sure if you mean you feel glad about the concert.','uncertainty_question')&&
+       questioned.rows[0].verdicts===qr.verdicts,'question-shaped feeling preserves uncertainty in the voice request: '+JSON.stringify(questioned));
+    const chain=['I felt angry about the invoice.','Actually, I felt worried about the invoice.','I mean, I felt nervous about the invoice.','Now I feel relieved about the invoice.'];
+    const chained=await correctionTalk(chain), cr=chained.rows.at(-1);
+    ok(valid(chained,chain)&&exact(cr,'You felt nervous about the invoice. Now you feel relieved.','transition')&&
+       chained.rows.every(x=>x.verdicts===cr.verdicts),'sustained self-correction preserves latest meaning in actual voice request and leaves verdicts unchanged: '+JSON.stringify(chained));
+    const prefixed=['I took the bus.','I felt calm about the concert.',...chain];
+    const fresh=await correctionTalk(prefixed), fr=fresh.rows.at(-1);
+    ok(valid(fresh,prefixed)&&exact(fr,'You felt nervous about the invoice. Now you feel relieved.','transition')&&
+       fresh.rows.every(x=>x.verdicts===fr.verdicts),'fresh contiguous correction chain after unrelated turns reaches voice without changing verdicts: '+JSON.stringify(fresh));
+
+
   }
 
   await browser.close();
