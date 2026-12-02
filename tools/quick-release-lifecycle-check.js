@@ -365,5 +365,27 @@ const owner=a.owner(()=>ctx,transport,fakeAbort);
  ok('record handoff never changes native record',a.profile.meter.unique.length===0&&a.run.phase==='idle'&&a.run.plan.join()===keys.join());
  a.run.dose=1;
  }
+ { // Owned host terminal projection, not a caller-provided receipt.
+ a.run.dose=25;
+ const keys=a.run.plan.slice(),obs={phase:'stopped',acknowledged:26,planN:keys.length,reach:2},prefix={runId:a.run.id,planN:keys.length,reach:2,keys:keys.slice(0,2)};
+ const owner={start:async()=>({ok:true}),review:async()=>({ok:true}),claimNative:()=>({ok:true}),cancel(){}};
+ let terminal=false,revoked=false,profile=a.profile,hook=null,reads=0;
+ const session={start:()=>true,stop(){terminal=true;return obs;},state(){return terminal?obs:{phase:'run'};},settlement(){return terminal?prefix:null;},pause:()=>true,resume:()=>true,bookmark:()=>true};
+ const make=()=>a.journey(owner,()=>{if(hook){const h=hook;hook=null;h();}return !revoked;},()=>session,()=>{reads++;return {run:a.run,profile};});
+ let j=make();
+ ok('owned projection absent before start',j.recordProjection()===null);
+ ok('owned projection native journey starts',(await j.start('owned','fixture')).ok);
+ ok('owned projection absent during run',j.recordProjection()===null);
+ ok('owned journey controls use same host',j.pause()&&j.resume()&&j.bookmark());
+ j.stop();const x=j.recordProjection({phase:'complete'},{});ok('owned projection ignores caller cursor',x&&x.acknowledged===26&&x.reach===2&&x.keys.join()===keys.slice(0,2).join());
+ profile={meter:{unique:[]}};ok('owned projection rejects replaced profile',j.recordProjection()===null&&j.state().phase==='cancelled');
+ profile=a.profile;ok('owned projection cannot revive after restore',j.recordProjection()===null);
+ terminal=false;j=make();await j.start('owned2','fixture');j.stop();a.setLeft(0);
+ ok('owned projection rejects changed allowance',j.recordProjection()===null);a.setLeft(100);
+ terminal=false;j=make();await j.start('owned3','fixture');j.stop();hook=()=>j.cancel();
+ ok('owned projection rejects reentrant cancel in context read',j.recordProjection()===null&&j.state().phase==='cancelled');
+ terminal=false;j=make();hook=()=>j.cancel();ok('reentrant cancel before launch does not start',(await j.start('owned4','fixture')).code==='cancelled');
+ a.run.dose=1;
+ }
  console.log(n+' passed, 0 failed');
 })().catch(e=>{throw e;});

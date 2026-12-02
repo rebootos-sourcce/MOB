@@ -413,11 +413,11 @@ function ok(c,msg){if(c){pass++;console.log('PASS '+msg);}else{fail++;console.er
       const owner=qrRequestOwner(()=>({run:RUN,profile:CURP,scope:'record-fixture'}),async req=>({version:2,requestId:req.requestId,dose:req.dose,lines:req.steps.map((s,i)=>({...s,tail:'holding concern '+i}))}),()=>new AbortController(),async()=>true,2);
       let jobs=new Map(),seq=0;
       const surface=document.createElement('div'),clock={set(fn){let id=++seq;jobs.set(id,fn);return id;},clear(id){jobs.delete(id);}};
-      const id=RUN.id,j=qrTextJourney(owner,()=>CURP===profile&&RUN.id===id&&RUN.open,h=>relReviewedHost(h,surface,clock));
+      const id=RUN.id,j=qrTextJourney(owner,()=>CURP===profile&&RUN.id===id&&RUN.open,h=>relReviewedHost(h,surface,clock),()=>({run:RUN,profile:CURP}));
       try{
        if(!(await j.start('record-'+mode,'Synthetic concern')).ok)return {ok:false,why:'start',mode};
        if(mode!=='zero')for(let i=0;i<26;i++){let fn=jobs.values().next().value;if(!fn)return {ok:false,why:'timer',mode};fn();}
-       const obs=j.stop(),projection=qrRecordProjection(RUN,CURP,obs,j.settlement());
+       j.stop();const projection=j.recordProjection();
        if(!projection||projection.reach!==(mode==='zero'?0:2)||JSON.stringify(CURP.meter)!==before||JSON.stringify(CURP.work)!==work)return {ok:false,why:'projection',mode};
        if(projection.noWrite){report.push({mode,ok:true,reach:0});continue;}
        // Separate ordinary fixture run. Exact full plan must match, so

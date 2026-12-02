@@ -435,46 +435,90 @@ function qrBindPassReview(s,run,profile,scope,response){
 /* Explicit candidate-only Text orchestration. Not bound to the public panel.
    The caller supplies the request owner, a current-context fence and the
    detached native host. No network, speech, account or writer here. */
-function qrTextJourney(owner,current,mount){
- var phase='idle',session=null,epoch=0;
+function qrTextJourney(owner,current,mount,readNative){
+ var phase='idle',session=null,epoch=0,native=null,busy=false;
  function live(){try{return current()===true;}catch(e){return false;}}
+ function bind(){
+  if(typeof readNative!=='function')return true;
+  try{
+   var c=readNative(),r=c&&c.run,p=c&&c.profile,keys=qrCurrentPlan(r,p);
+   if(!keys)return false;
+   native=Object.freeze({run:r,profile:p,id:r.id,dose:r.dose,keys:Object.freeze(keys.slice())});
+   return true;
+  }catch(e){return false;}
+ }
+ function same(){
+  if(!native)return typeof readNative!=='function';
+  try{
+   var c=readNative(),r=c&&c.run,p=c&&c.profile;
+   return r===native.run&&p===native.profile&&r.id===native.id&&r.dose===native.dose&&
+    qrSameKeys(qrCurrentPlan(r,p),native.keys);
+  }catch(e){return false;}
+ }
+ function fence(stamp,want){
+  if(stamp!==epoch||phase!==want)return false;
+  var ok=live()&&same();
+  return ok&&stamp===epoch&&phase===want;
+ }
  function stopOwner(){try{owner.cancel();}catch(e){}}
  function cancel(){
-  epoch++;phase='cancelled';stopOwner();
-  var old=session;session=null;if(old)try{old.stop();}catch(e){}
+  if(phase==='cancelled')return;
+  epoch++;phase='cancelled';var old=session;session=null;native=null;
+  stopOwner();if(old)try{old.stop();}catch(e){}
  }
- function reject(code){
-  cancel();phase='failed';return qrFail(code);
- }
+ function reject(code){cancel();phase='failed';return qrFail(code);}
  async function start(requestId,input){
   if(phase!=='idle')return qrFail('journey-state');
-  if(!live())return reject('stale');
   phase='pending';var stamp=++epoch;
-  function fresh(){return stamp===epoch&&phase==='pending'&&live();}
+  function fresh(){return fence(stamp,'pending');}
+  function stale(){return stamp!==epoch?qrFail('cancelled'):reject('stale');}
   try{
+   if(!bind()||!fresh())return stale();
    var x=await owner.start(requestId,input);
-   if(stamp!==epoch)return qrFail('cancelled');
-   if(!fresh())return reject('stale');
+   if(!fresh())return stale();
    if(!x||!x.ok)return reject(x&&x.code||'generation-failed');
    var v=await owner.review(x);
-   if(stamp!==epoch)return qrFail('cancelled');
-   if(!fresh())return reject('stale');
+   if(!fresh())return stale();
    if(!v||!v.ok)return reject(v&&v.code||'review-refused');
    var h=owner.claimNative(x);
-   if(!fresh()||!h||!h.ok)return reject('stale');
+   if(!fresh())return stale();
+   if(!h||!h.ok)return reject('stale');
    var s=mount(h);
-   if(!fresh()){if(s)try{s.stop();}catch(e){}return stamp!==epoch?qrFail('cancelled'):reject('stale');}
+   if(!fresh()){if(s)try{s.stop();}catch(e){}return stale();}
    if(!s)return reject('host-unavailable');
    session=s;
    if(!s.start()||!fresh())return stamp!==epoch?qrFail('cancelled'):reject('host-unavailable');
    phase='active';return Object.freeze({ok:true});
   }catch(e){return stamp!==epoch?qrFail('cancelled'):reject('journey-failed');}
  }
- function active(){if(phase!=='active'||!session)return null;if(!live()){cancel();return null;}return session;}
- function state(){var s=active();return s?s.state():Object.freeze({phase:phase});}
- function stop(){var s=active();return s?s.stop():null;}
- function prefix(){var s=active();return s?s.settlement():null;}
- return Object.freeze({start:start,cancel:cancel,state:state,stop:stop,settlement:prefix});
+ function access(fn,fallback){
+  if(phase!=='active'||!session)return fallback;
+  if(busy){cancel();return fallback;}
+  busy=true;var stamp=epoch,s=session;
+  try{
+   if(!fence(stamp,'active')){cancel();return fallback;}
+   var value=fn(s);
+   if(!fence(stamp,'active')||session!==s){cancel();return fallback;}
+   return value;
+  }catch(e){cancel();return fallback;}finally{busy=false;}
+ }
+ function state(){return access(function(s){return s.state();},null)||Object.freeze({phase:phase});}
+ function stop(){return access(function(s){return s.stop();},null);}
+ function prefix(){return access(function(s){return s.settlement();},null);}
+ function control(name){return access(function(s){return typeof s[name]==='function'&&s[name]()===true;},false);}
+ // No caller-supplied cursor or prefix. Read only the owned host's terminal
+ // state, then recompute the exact native plan under the same fence.
+ // This is still not writer admission, payment authority or a durable receipt.
+ function recordProjection(){
+  return access(function(s){
+   if(!native)return null;
+   var observation=s.state(),prefix=s.settlement();
+   return qrRecordProjection(native.run,native.profile,observation,prefix);
+  },null);
+ }
+ return Object.freeze({start:start,cancel:cancel,state:state,stop:stop,settlement:prefix,
+  pause:function(){return control('pause');},resume:function(){return control('resume');},
+  bookmark:function(){return control('bookmark');},recordProjection:recordProjection});
 }
 
 /* Candidate record handoff only. Convert the exact reviewed terminal
