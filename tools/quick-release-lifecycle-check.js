@@ -307,5 +307,26 @@ const owner=a.owner(()=>ctx,transport,fakeAbort);
  a.run.dose=1;
  }
 
+
+ { // Reentrant context callback must never advance or expose a terminal walk.
+ a.run.dose=25;
+ let hook=null;
+ const o=a.owner(()=>{if(hook){let fn=hook;hook=null;fn();}return ctx;},async req=>passResponse(req),fakeAbort,async()=>true,2);
+ const make=async()=>{const x=await o.start('reentry-fixture','synthetic concern');await o.review(x);const h=o.claimNative(x);return {x,h,w:h.walk()};};
+ let q=await make(),w=q.w,t=w.current();
+ hook=()=>w.stop();
+ ok('reentrant stop during current cannot expose another ticket',w.current()===null&&w.state().phase!=='run'&&w.state().reach===0);
+ q=await make();w=q.w;t=w.current();hook=()=>w.acknowledge(t);
+ ok('reentrant acknowledgement cannot advance twice or acknowledge invalidated ticket',!w.acknowledge(t)&&w.state().reach===0&&w.state().phase==='revoked');
+ q=await make();w=q.w;t=w.current();hook=()=>w.pause();
+ ok('reentrant pause during current fails closed',w.current()===null&&w.state().phase==='revoked');
+ q=await make();w=q.w;t=w.current();hook=()=>o.cancel();
+ ok('reentrant owner cancel during acknowledgement refuses',!w.acknowledge(t)&&w.state().reach===0&&w.state().phase==='revoked');
+ q=await make();w=q.w;hook=()=>q.h.step(a.at(q.x.snapshot.keys[0]),0);
+ ok('reentrant direct resolution revokes execution',w.current()===null&&w.state().phase==='revoked');
+ q=await make();w=q.w;t=w.current();w.stop();
+ ok('terminal cursor denies resolution after context restoration',w.current()===null&&q.h.step(a.at(q.x.snapshot.keys[0]),0)===null&&w.state().reach===0);
+ a.run.dose=1;
+ }
  console.log(n+' passed, 0 failed');
 })().catch(e=>{throw e;});

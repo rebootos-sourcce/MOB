@@ -221,15 +221,18 @@ function qrRequestOwner(readContext,transport,makeAbort,reviewer,version){
   var controller=reviewState.ticket.controller;
   if(!claim(candidate))return qrFail('stale');
   var snapshot=candidate.snapshot,token={};execution=token;
+  var validating=false;
   function validExecution(){
    if(execution!==token)return false;
+   if(validating){execution=null;return false;}
+   validating=true;
    var valid=false;
    try{
     var c=readContext(),r=c&&c.run;
     valid=!!(!controller.signal.aborted&&r&&r.open&&!r.rerun&&['idle','welcome','opening','run'].indexOf(r.phase)>=0&&
      r.id===snapshot.runId&&r.quickLimit===snapshot.limit&&r.dose===snapshot.dose&&c.profile===snapshot.profile&&
      c.scope===snapshot.scope&&qrSameKeys(r.plan,snapshot.keys));
-   }catch(e){}
+   }catch(e){}finally{validating=false;}
    if(execution!==token)return false;
    if(!valid){execution=null;return false;}
    return true;
@@ -318,26 +321,42 @@ function qrRequestOwner(readContext,transport,makeAbort,reviewer,version){
    coordinate. Acknowledgement is a host assertion, not proof of hearing.
    Terminal observations contain no text and are never billing receipts. */
 function qrReviewedWalk(snapshot,step,live,revoke){
- var idx=0,pass=0,pending=null,phase='run',count=snapshot.keys.length,dose=snapshot.dose;
+ var idx=0,pass=0,pending=null,phase='run',count=snapshot.keys.length,dose=snapshot.dose,busy=false;
  function observation(){
   return Object.freeze({phase:phase,acknowledged:idx*dose+pass,reach:relReachedCount(count,idx,pass),planN:count});
  }
- function end(state){phase=state;pending=null;revoke();return observation();}
+ function active(){return phase==='run'||phase==='paused';}
+ function end(state){
+  if(active()){
+   phase=state;pending=null;snapshot=null;step=null;live=null;
+   var release=revoke;revoke=null;if(release)release();
+  }
+  return observation();
+ }
+ // Host context callbacks may synchronously call the public cursor again.
+ // Reentry is ambiguous; revoke rather than let two operations share a ticket.
+ function guard(fn,fallback){
+  return function(arg){
+   if(busy){end('revoked');return fallback();}
+   busy=true;
+   try{return fn(arg);}finally{busy=false;}
+  };
+ }
  function check(){
-  if(phase!=='run'&&phase!=='paused')return false;
-  if(!live()){end('revoked');return false;}
+  if(!active())return false;
+  if(!live()||!active()){end('revoked');return false;}
   return true;
  }
  function current(){
   if(!check()||phase!=='run')return null;
   var k=snapshot.keys[idx],bits=k&&k.split(':'),at=bits&&{n:BY[+bits[0]],ch:CHAN.find(function(c){return c[0]+c[2]===bits[1];}),line:+bits[2],key:k};
   var row=at&&step(at,pass);
-  if(!row){end('revoked');return null;}
+  if(!row||phase!=='run'){end('revoked');return null;}
   if(!pending)pending=Object.freeze({idx:idx,pass:pass,key:k,text:row.text,truth:row.truth,kind:row.kind});
   return pending;
  }
  function acknowledge(ticket){
-  if(!check()||phase!=='run'||!pending||ticket!==pending||current()!==ticket)return false;
+  if(!check()||phase!=='run'||!pending||ticket!==pending||current()!==ticket||phase!=='run'||pending!==ticket)return false;
   pending=null;var next=relListNext(idx,pass,dose);idx=next.idx;pass=next.pass;
   if(idx>=count)end('complete');
   return true;
@@ -346,8 +365,10 @@ function qrReviewedWalk(snapshot,step,live,revoke){
  function resume(){if(!check()||phase!=='paused')return false;phase='run';return true;}
  function stop(){if(check())return end('stopped');return observation();}
  function state(){check();return observation();}
- return Object.freeze({current:current,acknowledge:acknowledge,pause:pause,resume:resume,stop:stop,state:state});
+ function no(){return false;}function none(){return null;}
+ return Object.freeze({current:guard(current,none),acknowledge:guard(acknowledge,no),pause:guard(pause,no),resume:guard(resume,no),stop:guard(stop,observation),state:guard(state,observation)});
 }
+
 
 /* V2 structural review envelope, wired only to an explicitly selected
    synthetic request owner. No production transport, playback or settlement. The native pass coordinate is not a

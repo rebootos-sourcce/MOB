@@ -57,6 +57,7 @@ jobs:
           node tools/quick-release-plan-check.js
           node tools/quick-release-response-check.js
           node tools/quick-release-lifecycle-check.js
+          # R28 adds reentrant cursor and direct resolver regression coverage.
           node tools/quick-release-native-safety-check.js
           node tests/engine.js
       - name: Install the repository's pinned browser
