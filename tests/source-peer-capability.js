@@ -6,7 +6,7 @@ const fixture=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures/source_pe
 const E=require('../engine.js');
 const ui=fs.readFileSync(path.join(__dirname,'../atuned_src/ui/storyui.js'),'utf8');
 function part(s,a,b){const i=s.indexOf(a),j=s.indexOf(b,i);if(i<0||j<0)throw Error(a);return s.slice(i,j);}
-const fn=new Function('srcAct',part(ui,'function srcPeerContrast(','function srcHeardLines(')+'\nreturn {contrast:srcPeerContrast,reply:srcPeerDirectAsk,event:srcPeerEvent,whole:srcPeerWhole,social:srcPeerSocialGreeting,brief:srcPeerUncertainBrief,dropEarlier:srcPeerDropEarlierWords};')(E.srcAct);
+const fn=new Function('srcAct',part(ui,'function srcPeerContrast(','function srcHeardLines(')+'\nreturn {contrast:srcPeerContrast,reply:srcPeerDirectAsk,event:srcPeerEvent,whole:srcPeerWhole,social:srcPeerSocialGreeting,brief:srcPeerUncertainBrief,dropEarlier:srcPeerDropEarlierWords,express:srcPeerExpress};')(E.srcAct);
 function evaluate(E,fn,fixture){
  const f=fixture, scores={};
  function tally(name,rows){scores[name]={passed:rows.filter(Boolean).length,total:rows.length};}
@@ -490,3 +490,32 @@ for(const [line,sp,words,drop] of carryCases){
 }
 console.log('Earlier cue fallback regression: '+carryPass+'/'+carryCases.length);
 if(carryPass!==carryCases.length)process.exitCode=1;
+
+// Speech-ready phrasing preserves modality, negation, and scope.
+const expressionCases=[
+ ["I'm looking forward to moving, but I will miss this place.","",false,"You’re looking forward to moving, but you will miss this place."],
+ ["Part of me feels ready and part of me doesn't.","",false,"Part of you feels ready, and part of you doesn’t."],
+ ["I haven't made a decision.","",false,"You haven’t made a decision."],
+ ["I don't need to decide how I feel today.","",false,"You don’t need to decide how you feel today."],
+ ["I have a lot on my mind.","",false,"There’s a lot on your mind."],
+ ["It was good to see someone.","",false,"It was good to see someone."],
+ ["But I didn't get around to it.","I hoped to finish the letter.",false,"You hoped to finish the letter, but you didn’t get around to it."],
+ ["But I didn't get around to it.","I hoped to finish the letter.",true,""],
+ ["But I didn't get around to it.","She hoped to finish the letter.",false,""],
+ ["But I didn't get around to it.","",false,""],
+ ["I am looking forward to moving, but I will miss this place if I leave.","",false,""],
+ ["She said I have a lot on my mind.","",false,""],
+ ["I haven't made a decision?","",false,""],
+ ["I have a lot on my mind because he called.","",false,""],
+ ["Part of me feels ready and part of me doesn't know what to say.","",false,""],
+ ["I don't need to decide how she feels today.","",false,""]
+];
+let expressionPass=0;
+for(const [input,prior,quiet,want] of expressionCases){
+ const actual=fn.express(input,prior,quiet);
+ const vetted=!actual||E.srcVetSay(actual,{text:prior?prior+'\n'+input:input,ledger:E.evLedger(input,[],{})},null).ok;
+ const ok=actual===want&&vetted;expressionPass+=Number(ok);
+ if(!ok)console.log('FAIL speech expression',JSON.stringify({input,prior,actual,want,vetted}));
+}
+console.log('Speech expression regression: '+expressionPass+'/'+expressionCases.length);
+if(expressionPass!==expressionCases.length)process.exitCode=1;

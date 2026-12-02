@@ -4013,12 +4013,38 @@ function srcPeerEvent(text){
 /* Whole-clause listening. Preserve explicit events, modality, and reported
    speech. No inferred feeling, cause, advice or history. Existing exact
    contrast and event recognizers take precedence. */
+/* Speech-ready language for explicit, bounded self-reports. Transform
+   subject and stated modality only. The caller still vets the output
+   against current evidence. Ambiguous clauses keep the older fallback. */
+function srcPeerExpress(text,prior,quiet){
+ var raw=String(text||'').trim().replace(/\.$/,'');
+ if(!raw||raw.length>180||/["“”‘\n\r?!:;]/.test(raw))return '';
+ var t=raw.replace(/’/g,"'");
+ var m=/^I(?:'m| am) looking forward to ([a-z][a-z -]{0,65}),? but I will miss ([a-z][a-z -]{0,65})$/i.exec(t);
+ var plain=function(v){return !/\b(?:I|you|he|she|they|we|said|told|asked|if|when|because|though|while|but|and|or|not|never|might|maybe|would|could|should)\b/i.test(v);};
+ var own=function(v){return v.replace(/\bmy\b/gi,'your').replace(/\bme\b/gi,'you');};
+ if(m&&plain(m[1])&&plain(m[2]))return 'You’re looking forward to '+own(m[1])+', but you will miss '+own(m[2])+'.';
+ m=/^Part of me feels ([a-z][a-z -]{0,40}) and part of me (doesn't|does not)$/i.exec(t);
+ if(m&&plain(m[1]))return 'Part of you feels '+own(m[1])+', and part of you doesn’t.';
+ if(/^I (?:haven't|have not) (?:made a decision|decided(?: yet)?)$/i.test(t))return 'You'+(/^I haven't/i.test(t)?' haven’t':' have not')+t.replace(/^I (?:haven't|have not)/i,'')+'.';
+ if(/^I (?:don't|do not) need to decide(?: how I feel)?(?: today| yet| now)?$/i.test(t))return 'You don’t need to decide'+t.replace(/^I (?:don't|do not) need to decide/i,'').replace(/\bI feel\b/gi,'you feel')+'.';
+ if(/^I have a lot on my mind$/i.test(t))return 'There’s a lot on your mind.';
+ if(/^It was (?:good|nice|great) to see (?:someone|them|my [a-z]+)$/i.test(t))return 'It was '+own(raw.slice(7))+'.';
+ if(!quiet&&/^(?:but )?I (?:didn't|did not) get around to it$/i.test(t)){
+  var p=String(prior||'').trim().replace(/\.$/,'');
+  var q=/^I (hoped|meant|planned|wanted|intended) to (finish|renew|send|write|read|visit|call|return|make|start|complete) ([a-z][a-z -]{0,65})$/i.exec(p);
+  if(q&&plain(q[3]))return 'You '+q[1].toLowerCase()+' to '+q[2].toLowerCase()+' '+own(q[3])+', but you didn’t get around to it.';
+ }
+ return '';
+}
 function srcPeerWhole(text,prior,quiet){
  var raw=String(text||'').trim().replace(/\.$/,'');
  if(!raw||raw.length>180||/["“”‘\n?!:;]/.test(raw)||(/\b(?:because|unless|although|when|if|while|as though)\b/i.test(raw)&&!/^my \w+ asked me if i /i.test(raw)))return '';
  var t=raw.replace(/’/g,"'");
  var noun='(?:(?!and\\b|but\\b|or\\b|i\\b|he\\b|she\\b|they\\b|we\\b|you\\b|said\\b|asked\\b|told\\b|not\\b|never\\b|might\\b|maybe\\b)[a-z][a-z-]*)(?: (?:(?!and\\b|but\\b|or\\b|i\\b|he\\b|she\\b|they\\b|we\\b|you\\b|said\\b|asked\\b|told\\b|not\\b|never\\b|might\\b|maybe\\b)[a-z][a-z-]*)){0,5}';
  var match=function(pattern){return new RegExp(pattern,'i').test(t);};
+ var express=srcPeerExpress(raw,prior,quiet);
+ if(express)return express;
  var quote=function(s){return 'I hear you: “'+s+'”.';};
  var safeClause=function(s){return !/\b(?:said|asked|told|thought|wondered|might|maybe|probably|could|would|should|not|never|he|she|they|we|you|his|her|their)\b/i.test(s)&&!/\b\w+n['’]t\b/i.test(s);};
  var say=function(s){return s.replace(/^I was\b/i,'You were').replace(/^I\b/i,'You').replace(/\bmy\b/gi,'your').replace(/\bme\b/gi,'you').replace(/\bI\b/g,'you')+'.';};
