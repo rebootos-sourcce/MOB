@@ -49,6 +49,14 @@ function summary(scenarios){
 async function main(){
  validFixture(fixture);
  if(process.argv.includes('--self-test')){
+  // Replay the exact optional state lookup against old and current globals.
+  // The immutable R054 reference predates SRC_LISTEN_PAUSE.
+  const scopeLookup=fs.readFileSync(__filename,'utf8').match(/paused:(typeof SRC_LISTEN_PAUSE[^,]+),passed:/);
+  assert.ok(scopeLookup);
+  const vm=require('node:vm');
+  assert.equal(vm.runInNewContext(scopeLookup[1],{}),null);
+  assert.equal(vm.runInNewContext(scopeLookup[1],{SRC_LISTEN_PAUSE:false}),false);
+  assert.equal(vm.runInNewContext(scopeLookup[1],{SRC_LISTEN_PAUSE:true}),true);
   const entry='First.\nSecond.', rows=[{t:'First.',a:0,b:6},{t:'Second.',a:7,b:14}];
   assert.ok(exactRetention(entry,rows,['First.','Second.']));
   assert.ok(!exactRetention('Xirst.\nSecond.',rows,['First.','Second.']));
@@ -94,7 +102,7 @@ async function main(){
       const committed=srcTurnCommit(input);
       let i=SRC_CHAT.length-1;while(i>=0&&SRC_CHAT[i].w!=='me')i--;
       const row=SRC_CHAT[i];
-      return {input,entry:ST_TEXT,userRows:SRC_CHAT.filter(r=>r.w==='me').map(r=>({t:r.t,a:r.a,b:r.b})),scope:{from:SRC_FROM,vent:SRC_VENT,paused:SRC_LISTEN_PAUSE,passed:SRC_PASSED},retained:committed===true&&SRC_CHAT.filter(r=>r.w==='me').length===n+1&&!!row&&row.t===input&&ST_TEXT.slice(row.a,row.b)===input,
+      return {input,entry:ST_TEXT,userRows:SRC_CHAT.filter(r=>r.w==='me').map(r=>({t:r.t,a:r.a,b:r.b})),scope:{from:SRC_FROM,vent:SRC_VENT,paused:typeof SRC_LISTEN_PAUSE==='undefined'?null:SRC_LISTEN_PAUSE,passed:SRC_PASSED},retained:committed===true&&SRC_CHAT.filter(r=>r.w==='me').length===n+1&&!!row&&row.t===input&&ST_TEXT.slice(row.a,row.b)===input,
        replies:i<0?[]:SRC_CHAT.slice(i+1).filter(r=>r.w==='src').map(r=>({q:r.q,key:r.key||'',sp:r.sp||''}))};
      },input);
      snapshot.prefixRetained=exactRetention(snapshot.entry,snapshot.userRows,expected);
