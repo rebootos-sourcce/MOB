@@ -666,12 +666,12 @@ function relStepAt(at,pass,reviewedStep){
   return {kind:'pass',text:relShort(at,pass,h.text),truth:h.truth,at:at,ai:!!h.ai,aitip:h.aitip};}
  var h0=relHead(at);
  return {kind:'head',text:h0.text,truth:h0.truth,at:at,src:h0.src,ai:!!h0.ai,aitip:h0.aitip};}
-function relCur(){
+function relCur(reviewedStep){
  if(RUN.phase==='welcome'){var w=relWelcome();
   return {kind:'welcome',text:w[Math.min(RUN.line,w.length-1)]};}
  if(RUN.phase==='opening')
   return {kind:'open',text:OPENING[Math.min(RUN.line,OPENING.length-1)]};
- if(RUN.phase==='run')return relStepAt(relAt(RUN.idx),RUN.pass);
+ if(RUN.phase==='run')return arguments.length?relStepAt(relAt(RUN.idx),RUN.pass,reviewedStep):relStepAt(relAt(RUN.idx),RUN.pass);
  if(RUN.phase==='done'&&RUN.open)
   return {kind:'cool',text:COOLING[Math.min(RUN.cool,COOLING.length-1)]};
  return null;}
@@ -726,7 +726,8 @@ function relStepSec(st){
 }
 /* seconds of script from a point to the end, cooldown included. from is
    {phase,line,idx,pass}; with no from it is the whole run. */
-function relSecFrom(from){
+function relSecFrom(from,reviewedStep){
+ var reviewed=arguments.length>1;
  var f=from||{phase:relListenMode()?'opening':'welcome',line:0,idx:0,pass:0}, s=0, i;
  if(f.phase==='welcome'){var w=relWelcome();
   for(i=f.line;i<w.length;i++)s+=relSec({kind:'welcome',text:w[i]});}
@@ -735,9 +736,11 @@ function relSecFrom(from){
  if(f.phase==='welcome'||f.phase==='opening'||f.phase==='run'){
   var i0=f.phase==='run'?f.idx:0, p0=f.phase==='run'?f.pass:0;
   for(i=i0;i<(RUN.plan||[]).length;i++){
-   var at=relAt(i); if(!at||!at.n)continue;
-   for(var p=(i===i0?p0:0);p<RUN.dose;p++)
-    s+=relStepSec(relStepAt(at,p));}}
+   var at=relAt(i); if(!at||!at.n){if(reviewed)return null;continue;}
+   for(var p=(i===i0?p0:0);p<RUN.dose;p++){
+    var step=reviewed?relStepAt(at,p,reviewedStep):relStepAt(at,p);
+    if(reviewed&&!step)return null;
+    s+=relStepSec(step);}}}
  var c0=f.phase==='done'?f.cool:0;
  for(i=c0;i<COOLING.length;i++)s+=relSec({kind:'cool',text:COOLING[i]});
  return s;}
@@ -918,14 +921,15 @@ function relStep(){
   relListenPause('Audiobook could not start this line. Press Play to retry it.');
  else RUN.timer=setTimeout(next,est);}
 /* Prefetch only the next line without advancing the record or its meter. */
-function relSoon(){
+function relSoon(reviewedStep){
+ var reviewed=arguments.length>0;
  if(RUN.phase==='opening'){
   if(RUN.line+1<OPENING.length)return {kind:'open',text:OPENING[RUN.line+1]};
-  return relStepAt(relAt(0),0);
+  return reviewed?relStepAt(relAt(0),0,reviewedStep):relStepAt(relAt(0),0);
  }
  if(RUN.phase==='run'){
-  if(RUN.pass+1<RUN.dose)return relStepAt(relAt(RUN.idx),RUN.pass+1);
-  return relStepAt(relAt(RUN.idx+1),0);
+  if(RUN.pass+1<RUN.dose)return reviewed?relStepAt(relAt(RUN.idx),RUN.pass+1,reviewedStep):relStepAt(relAt(RUN.idx),RUN.pass+1);
+  return reviewed?relStepAt(relAt(RUN.idx+1),0,reviewedStep):relStepAt(relAt(RUN.idx+1),0);
  }
  return null;}
 function relAdvance(){
@@ -2118,14 +2122,16 @@ function relNextKey(){
    pass 7 are the same words at two moments, and which moment landed is what
    the person is telling us. Carried out as the distinct sentences, because
    that is what a ritual can use. */
-function relHeavyAt(n){
- var out=[];
+function relHeavyAt(n,reviewedStep){
+ var out=[],reviewed=arguments.length>1,missing=false;
  Object.keys(RUN.heavy||{}).map(function(k){return k.split(':').map(Number);})
   .sort(function(a,b){return a[0]-b[0]||a[1]-b[1];})
   .forEach(function(ip){
    var at=relAt(ip[0]); if(!at||at.n!==n)return;
-   var st=relStepAt(at,ip[1]); if(st&&out.indexOf(st.text)<0)out.push(st.text);});
- return out;}
+   var st=reviewed?relStepAt(at,ip[1],reviewedStep):relStepAt(at,ip[1]);
+   if(reviewed&&!st)missing=true;
+   if(st&&out.indexOf(st.text)<0)out.push(st.text);});
+ return missing?null:out;}
 /* THE LINE KEYS BEHIND THE MARKS. A mark is plan index and pass, and a pass is
    one more saying of the same line, so the record keeps the line and not the
    saying: the plan's key at that index, once each, in plan order. */
@@ -2784,10 +2790,11 @@ function relCss(){
   ' .rel-fill,.rel-dot,.rel-lr,.rel-lr-b i,.rel-cr .rel-cr-i{transition:none}',
   ' .rel-res-in>*,.rel-res-in>.rel-mark,.rel-mark{animation:none}}'].join('\n');
  document.head.appendChild(st);}
-function relCar(sp){
+function relCar(sp,reviewedStep){
+ var reviewed=arguments.length>1;
  var rows='<div class="rel-cr-pad" aria-hidden="true"></div>', i, p;
  for(i=sp.a0;i<sp.a1;i++){
-  var at=relAt(i); if(!at||!at.n)continue;
+  var at=relAt(i); if(!at||!at.n){if(reviewed)return null;continue;}
   var nm=relBucket(at.ch), col=seatCol(at.n.b);
   /* ONE WRAPPER A BLOCK, round QM, so a heading travels with its own block.
      THE HEADING IS FOR A SCREEN READER ONLY NOW, round QR. Drawn, it read
@@ -2801,14 +2808,17 @@ function relCar(sp){
      said: it was the word he struck. */
   rows+='<div class="rel-cr-blk"><div class="rel-cr-h rel-cr-hx">'+esc(nm)+'</div>';
   for(p=0;p<RUN.dose;p++){
-   var st=relStepAt(at,p);
+   var st=reviewed?relStepAt(at,p,reviewedStep):relStepAt(at,p);
+   if(reviewed&&!st)return null;
    rows+=relRow(i+':'+p,p+1,st.text,col,st.ai,st.aitip);}
   rows+='</div>';}
  /* THE FOOT. The next address's first line is a row like any other and can
     be marked; the closing is shown and is not the list, so it is not. The
     next address is in its own seat's colour, which is how the eye sees the
     address change before it reads the heading. */
- var nx=sp.a1<(RUN.plan||[]).length?relStepAt(relAt(sp.a1),0):null;
+ var hasNext=sp.a1<(RUN.plan||[]).length;
+ var nx=hasNext?(reviewed?relStepAt(relAt(sp.a1),0,reviewedStep):relStepAt(relAt(sp.a1),0)):null;
+ if(reviewed&&hasNext&&!nx)return null;
  rows+=nx
   ?'<div class="rel-cr-blk"><div class="rel-cr-h">Next address, '+esc(nx.at.n.k)+'</div>'+relRow(sp.a1+':0',1,nx.text,seatCol(nx.at.n.b),nx.ai,nx.aitip)+'</div>'
   :'<div class="rel-cr-blk"><div class="rel-cr-h">After the list</div>'

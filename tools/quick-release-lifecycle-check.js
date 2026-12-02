@@ -230,5 +230,41 @@ const owner=a.owner(()=>ctx,transport,fakeAbort);
  a.run.dose=1;
  ok('v2 unsupported dose never reaches transport',(await passOwner.start('v2-one','synthetic concern')).code==='native-dose');
 
+
+ /* V2 delayed transport/reviewer, stale preflight, and native projection. */
+ a.run.dose=25;
+ let sendCount=0;
+ const preflight=a.owner(()=>ctx,async req=>{sendCount++;return passResponse(req);},()=>{
+  ctx.scope='changed during controller';return fakeAbort();
+ },async()=>true,2);
+ let denied=await preflight.start('v2-preflight','synthetic concern');
+ ok('v2 reentrant controller scope drift blocks private payload before transport',denied.code==='stale'&&sendCount===0);
+ ctx.scope='session-revision';
+ let delayedSends=[],delayedReviews=[];
+ const delayed=a.owner(()=>ctx,(req,signal)=>new Promise(resolve=>delayedSends.push({req,signal,resolve})),fakeAbort,
+  (payload,signal)=>new Promise((resolve,reject)=>delayedReviews.push({payload,signal,resolve,reject})),2);
+ let older=delayed.start('v2-old','synthetic concern'),latest=delayed.start('v2-new','synthetic concern');
+ ok('v2 superseding pending request aborts old signal',delayedSends[0].signal.aborted);
+ delayedSends[0].resolve(passResponse(delayedSends[0].req));ok('v2 late transport cannot settle',(await older).code==='cancelled');
+ delayedSends[1].resolve(passResponse(delayedSends[1].req));let newest=await latest;
+ let reviewPending=delayed.review(newest);let reviewJob=delayedReviews.at(-1);
+ ok('v2 reviewer input and rendered script are exact immutable payload',reviewJob.payload.text==='synthetic concern'&&reviewJob.payload.lines===newest.lines&&Object.isFrozen(reviewJob.payload)&&Object.isFrozen(reviewJob.payload.lines));
+ ok('v2 pending review and copied handle cannot claim',!delayed.claimNative(newest).ok&&!delayed.claimNative({...newest}).ok);
+ delayed.cancel();reviewJob.resolve(true);
+ ok('v2 late approval after cancel cannot authorize',reviewJob.signal.aborted&&!(await reviewPending).ok&&!delayed.claimNative(newest).ok);
+ const rejectOwner=a.owner(()=>ctx,async req=>passResponse(req),fakeAbort,async()=>false,2);
+ newest=await rejectOwner.start('v2-refused','synthetic concern');
+ ok('v2 explicit semantic refusal invalidates',(await rejectOwner.review(newest)).code==='review-refused'&&!rejectOwner.claimNative(newest).ok);
+ const errorOwner=a.owner(()=>ctx,async req=>passResponse(req),fakeAbort,async()=>{throw Error('fixture private error');},2);
+ newest=await errorOwner.start('v2-error','synthetic concern');
+ let error=await errorOwner.review(newest);
+ ok('v2 reviewer exception redacted',error.code==='review-failed'&&!JSON.stringify(error).includes('fixture private error')&&!errorOwner.claimNative(newest).ok);
+ let ctl;
+ const abortedOwner=a.owner(()=>ctx,async req=>passResponse(req),()=>ctl=fakeAbort(),async()=>true,2);
+ newest=await abortedOwner.start('v2-aborted','synthetic concern');ctl.abort();
+ ok('v2 externally aborted candidate is not current',!abortedOwner.isCurrent(newest)&&!abortedOwner.claimNative(newest).ok);
+ ok('v2 asynchronous failures leave native record untouched',a.profile.meter.unique.length===0);
+ a.run.dose=1;
+
  console.log(n+' passed, 0 failed');
 })().catch(e=>{throw e;});

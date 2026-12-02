@@ -41,7 +41,7 @@ jobs:
           set -euo pipefail
           test "$(git rev-parse HEAD:atuned_src/MANIFEST)" = "88e226203235d2daadb9191002307b3f14c6af2d"
           test "$(git rev-parse HEAD:atuned_src/shell/head.html)" = "2c63d03ba84cf1a7cf71776164776e9b13181e1c"
-          test "$(git rev-parse HEAD:atuned_src/ui/release.js)" = "9adb237c1a1272df9531b4fa504fd746ba768909"
+          test "$(git rev-parse HEAD:atuned_src/ui/release.js)" = "a8f9fd7c410d7174a35c77b5118904aafc95669e"
           test "$(git rev-parse HEAD:atuned_src/ui/storyui.js)" = "957717de975df854263b155a445dfa59543a7216"
           git diff --exit-code 6fd4b09719674c79455a591c53f1f2aa616240a2 HEAD -- node_modules
           node -e "if(require('typescript/package.json').version!=='5.9.3')process.exit(1)"

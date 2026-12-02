@@ -170,6 +170,7 @@ function qrRequestOwner(readContext,transport,makeAbort,reviewer,version){
    valid=!!(current&&(version===2?qrPassReviewCurrent:qrStillCurrent)(candidate.snapshot,current.run,current.profile,current.scope));
   }catch(e){}
   if(ready!==candidate)return false;
+  valid=!!(valid&&reviewState&&!reviewState.ticket.controller.signal.aborted);
   if(!valid)abort(detachReady());
   return valid;
  }
@@ -274,6 +275,15 @@ function qrRequestOwner(readContext,transport,makeAbort,reviewer,version){
    if(active!==ticket){abort({controller:controller});return qrFail('cancelled');}
    ticket.controller=controller;
    if(controller.signal.aborted)return qrFail('cancelled');
+   // Abort-controller creation is host code and can change live scope.
+   // Check v2 again immediately before any input leaves the owner.
+   if(version===2){
+    var beforeSend=readContext();
+    if(active!==ticket||controller.signal.aborted)return qrFail('cancelled');
+    if(!beforeSend||!qrPassReviewCurrent(prepared.snapshot,beforeSend.run,beforeSend.profile,beforeSend.scope)){
+     abort(ticket);return qrFail('stale');
+    }
+   }
    var response=await transport(prepared.request,controller.signal);
    if(active!==ticket||controller.signal.aborted)return qrFail('cancelled');
    var current=readContext();

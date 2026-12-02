@@ -219,6 +219,14 @@ function ok(c,msg){if(c){pass++;console.log('PASS '+msg);}else{fail++;console.er
         return row.line===relPassAt(at,pass).line&&step.at.key===row.key&&step.text===row.text&&step.kind===native.kind&&step.truth===native.truth&&el.textContent===step.text&&Number.isFinite(relStepSec(step));
        });
        valid=valid&&relStepAt(relAt(0),dose,h.step)===null&&relStepAt(relAt(0),0,null)===null&&relStepAt(relAt(0),1).text===ordinary.text;
+       const from={phase:'run',idx:0,pass:0},span={a0:0,a1:1,key:'synthetic-span'},oldHeavy=RUN.heavy;
+       RUN.phase='run';RUN.idx=0;RUN.pass=0;RUN.heavy={'0:0':'kept','0:1':'kept'};
+       const card=relCar(span,h.step),view=document.createElement('div');if(card)view.innerHTML=card;
+       const expectedSeconds=x.lines.reduce((sum,row,i)=>sum+relStepSec(relStepAt(relAt(Math.floor(i/dose)),row.pass,h.step)),0)+COOLING.reduce((sum,text)=>sum+relSec({kind:'cool',text}),0);
+       valid=valid&&relCur(h.step)?.text===x.lines[0].text&&relSoon(h.step)?.text===x.lines[1].text&&Math.abs(relSecFrom(from,h.step)-expectedSeconds)<0.00001&&view.textContent.includes(x.lines[0].text.split('that I am ').at(-1))&&view.textContent.includes(x.lines[1].text.split('that I am ').at(-1))&&JSON.stringify(relHeavyAt(n,h.step))===JSON.stringify(x.lines.slice(0,2).map(row=>row.text));
+       scope='revoked';valid=valid&&relCur(h.step)===null&&relSoon(h.step)===null&&relSecFrom(from,h.step)===null&&relCar(span,h.step)===null&&relHeavyAt(n,h.step)===null;
+       scope='synthetic-full-pass';valid=valid&&relCur(h.step)===null;
+       RUN.heavy=oldHeavy;RUN.phase='idle';
        relBegin();valid=valid&&RUN.open&&RUN.phase==='idle'&&RUN.quickLimit===25;
        scope='revoked';valid=valid&&relStepAt(relAt(0),0,h.step)===null;
        scope='synthetic-full-pass';valid=valid&&relStepAt(relAt(0),0,h.step)===null;
