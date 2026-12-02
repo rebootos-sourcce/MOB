@@ -259,7 +259,7 @@ const fast = p => p.evaluate(() => { SRC_TAIL_MS = 90; });
     await p.evaluate(() => stMic());            /* and on again */
     await p.waitForFunction(() => __mic.live(), null, { timeout: 8000 }).catch(() => {});
     await p.waitForTimeout(800);                /* the old recording's end lands in here */
-    const a = await p.evaluate(() => ({ listen: ST_LISTEN, want: ST_WANT_LISTEN, live: __mic.live(), on: /\bon\b/.test((document.getElementById('stmic') || {}).className || ''), made: __mic.FakeSR.made.length }));
+    const a = await p.evaluate(() => ({ listen: ST_LISTEN, want: ST_WANT_LISTEN, live: __mic.live(), on: /\bon\b/.test((document.querySelector('.st-glow') || {}).className || ''), made: __mic.FakeSR.made.length }));
     ok(a.made >= 2 && a.listen && a.want && a.live, 'the new recording is live and the page still knows it: ' + JSON.stringify(a));
     ok(a.on, 'and the button still says it is on');
     await say(p, 'my boss called me in again', 330);
@@ -371,12 +371,30 @@ const fast = p => p.evaluate(() => { SRC_TAIL_MS = 90; });
     const p = await open(browser, 1600, 1000); await fast(p);
     await p.evaluate(() => { window.__ft = []; const o = CanvasRenderingContext2D.prototype.fillText;
       CanvasRenderingContext2D.prototype.fillText = function (t) { if (this.canvas && this.canvas.id === 'srcface') window.__ft.push(String(t)); return o.apply(this, arguments); }; });
+    // The desktop Story hero may mount the face at zero width. Test the
+    // actual visible Dashboard canvas, not an unpaintable host.
+    await p.evaluate(() => { STV.dash = true; stRender(); });
+    // Talk mounts the face; before that a parked face is allowed.
     await talk(p);
+    const mounted = await p.waitForFunction(() => {
+      const cv = document.getElementById('srcface'), state = SrcFace.state();
+      return cv && !cv.hidden && cv.getBoundingClientRect().width > 100
+        && cv.getBoundingClientRect().height > 100 && state.running;
+    }, null, { timeout: 8000 }).then(() => true, () => false);
     await say(p, 'I was afraid all night. I felt so guilty about it.', 330);
+    // Keep observing through the original 3.5s window, and wait for the
+    // actual seat-label positive control within a bounded paint budget.
     await p.waitForTimeout(3500);
+    const drewSeat = await p.waitForFunction(() => window.__ft.some(t =>
+      BANDS.some(b => t === b || t.startsWith(b + ', '))), null,
+      { timeout: 8000 }).then(() => true, () => false);
     const ft = await p.evaluate(() => window.__ft.slice());
     const words = ft.filter(t => /^(Listening|Weighing|Found|Holding|Answering|Waiting)$/.test(t));
-    ok(ft.length > 0, 'the circle drew text at all, its seat labels: ' + JSON.stringify([...new Set(ft)].slice(0, 6)));
+    const diag = await p.evaluate(() => {
+      const cv = document.getElementById('srcface'), st = SrcFace.state();
+      return { w: cv?.clientWidth, h: cv?.clientHeight, running: st.running, reading: st.reading };
+    });
+    ok(mounted && drewSeat, 'the visible circle drew canonical seat labels: ' + JSON.stringify([...new Set(ft)].slice(0, 6)) + ' mounted ' + mounted + ', drewSeat ' + drewSeat + ', canvas ' + JSON.stringify(diag));
     ok(words.length === 0, 'and none of it is a state word at the centre: ' + JSON.stringify([...new Set(words)]));
     await p.cx.close();
   }
@@ -443,7 +461,9 @@ const fast = p => p.evaluate(() => { SRC_TAIL_MS = 90; });
     await p.evaluate(() => __mic.interim('my boss called me'));
     await p.waitForTimeout(150);
     const iv = await p.evaluate(() => { const e = document.getElementById('stlivecap'); const r = e.getBoundingClientRect(); return { text: e.textContent, w: Math.round(r.width), h: Math.round(r.height) }; });
-    ok(iv.text === 'my boss called me' && iv.w > 20 && iv.h > 8, w + ': and the person\'s own words are shown as they say them: ' + JSON.stringify(iv));
+    /* REVERSED, 1 December, his words: "Any information that I say that the
+       sniffer catches should show up in my imprints, not on the screen." */
+    ok(iv.text === '' && iv.h > 8, w + ': the person\'s own words are not printed as they say them, and the caption keeps its line: ' + JSON.stringify(iv));
     /* the hover. His later ruling the same day, on the silence round: "this
        tooltip isn't working. Let's turn that off for now." So the canvas
        carries no title at all. The one line this round wrote is not kept:

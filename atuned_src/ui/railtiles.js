@@ -327,12 +327,20 @@ function awC(kind,i){
  var col=kind==='dom'?rootCol(D.r):icCol(D.b);
  return '<span class="aw-c on" data-k="'+kind+'" data-i="'+i+'" style="--c:'+col+'">'
   +svgI('<path d="'+D.ic+'"/>')+ibArc()+'</span>';}
+/* THE TWO LINES ARE THE GRIDS' DOOR NOW, 1 December. Psychospiritual's own
+   header was the press that opened them, and his note made it a plain
+   header ("not a dropdown"), so the lines stand under it at all times
+   (shell/body.html) and a press on either shows or hides the grids. What
+   they say on hover follows which of the two a press will do. */
+function awOpen(){return !!(typeof OPENSEC==='object'&&OPENSEC.left&&OPENSEC.left.soul);}
 function awRow(kind,label,idx){
  var nm=idx.map(function(i){var D=kind==='dom'?DOMAINS[i]:ARCH[i]; return D?D.nm:'';}).filter(Boolean);
  var say=kind==='dom'?idx.map(function(i){return DOMAINS[i]&&DOMAINS[i].nm+' under '+DOMAINS[i].r;}).filter(Boolean).join(', ')
   :nm.join(' and ');
- return '<button type="button" class="aw-r" data-aw="'+kind+'" title="'+esc(label+'. '+say+'. Press to open the grids and change it.')
-  +'" aria-label="'+esc(label+', '+nm.join(' and ')+'. Open the grids to change it.')+'">'
+ var open=awOpen();
+ return '<button type="button" class="aw-r" data-aw="'+kind+'" aria-expanded="'+open+'" title="'
+  +esc(label+'. '+say+'. '+(open?'Press to put the grids away.':'Press to open the grids and change it.'))
+  +'" aria-label="'+esc(label+', '+nm.join(' and ')+'. '+(open?'Hides the grids.':'Open the grids to change it.'))+'">'
   +'<span class="aw-k">'+label+'</span><span class="aw-cs">'+idx.map(function(i){return awC(kind,i);}).join('')+'</span>'
   +'<span class="aw-t">'+esc(nm.join(kind==='dom'?', ':' + '))+'</span></button>';}
 function awSum(){
@@ -340,5 +348,11 @@ function awSum(){
  var d=(S.doms||[]).slice(0,3), a=(S.arcs||[]).slice(0,3);
  el.innerHTML=awRow('dom','Domain',d)+awRow('arch','Archetype',a);
  el.querySelectorAll('.aw-r').forEach(function(b){b.onclick=function(){
-  var hd=document.querySelector('.lsec[data-sec=soul] .lsec-hd'); if(hd)hd.click();};});
+  var sec=document.querySelector('.lsec[data-sec=soul]'); if(!sec)return;
+  var set=OPENSEC.left, opening=!set.soul;
+  if(opening)set.soul=1; else delete set.soul;
+  paintSections(); awSum(); railSection(sec,opening);
+  if(opening&&typeof fitGrids==='function')requestAnimationFrame(fitGrids);
+  /* the press rebuilt both lines, so the focus goes back to the one pressed */
+  var again=document.querySelector('#awsum .aw-r[data-aw="'+b.getAttribute('data-aw')+'"]'); if(again)again.focus();};});
 }

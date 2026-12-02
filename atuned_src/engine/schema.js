@@ -65,7 +65,7 @@ function blankProfile(name){
      voice (9 October, no fallback to a browser voice), so the one switch is
      voice above, and studio is kept only so a record written before the
      ruling still validates; nothing reads it. */
-  ui:{quiet:false, model:false, tone:false, voice:true, buzz:false, practitioner:false, sfx:false, sfxoff:false, onboarded:false, tutorialSeen:false, paidWelcomed:false, studio:false},
+  ui:{quiet:false, model:false, tone:false, voice:true, voiceName:'marin', releaseMode:'guided', harmonic:false, audioV2:true, toneVolume:1, voiceVolume:1, buzz:false, practitioner:false, sfx:false, sfxoff:false, onboarded:false, tutorialSeen:false, paidWelcomed:false, studio:false},
   /* what the person said their type is, and what it wrote. null until stated. */
   seed:null,
   /* THE METER. One pattern is one release line delivered: one channel over
@@ -1359,8 +1359,15 @@ function validateProfile(o,ctx){
  if(o.ui&&typeof o.ui==='object'){
   /* a key missing from this list is dropped on every load, so the switch
      would read on for one session and off after a reload with nothing said */
-  ['quiet','model','tone','voice','buzz','practitioner','sfx','sfxoff','onboarded','tutorialSeen','paidWelcomed','studio'].forEach(function(k){
+  ['quiet','model','tone','voice','harmonic','buzz','practitioner','sfx','sfxoff','onboarded','tutorialSeen','paidWelcomed','studio'].forEach(function(k){
    if(o.ui[k]!==undefined)p.ui[k]=!!o.ui[k];});
+  if(['marin','cedar','coral','sage'].indexOf(o.ui.voiceName)>=0)p.ui.voiceName=o.ui.voiceName;
+  if(o.ui.releaseMode==='listen'||o.ui.releaseMode==='guided')p.ui.releaseMode=o.ui.releaseMode;
+  ['toneVolume','voiceVolume'].forEach(function(k){
+   if(typeof o.ui[k]==='number'&&Number.isFinite(o.ui[k]))p.ui[k]=Math.max(0,Math.min(1,o.ui[k]));});
+  /* Legacy Guided dual flags meant tone only. Never implicitly enable narration. */
+  if(o.ui.audioV2!==true&&p.ui.releaseMode!=='listen'&&p.ui.tone)p.ui.voice=false;
+  p.ui.audioV2=true;
   /* THE ONE TEXT PREFERENCE, the Character page's last open mask, written by
      uiSet('chmask') from ui/character.js, ui/drills.js and ui/storyui.js. The
      list above is booleans only and never named it, so it was written to disk
@@ -2058,11 +2065,12 @@ function meterRun(p,keys,at){
    opens the lowest unopened number first, and a key is address, channel and
    that number. So a line's place on the curve is its line number, ascending,
    and nothing is invented here: no rating per line exists and none is added.
-   What is NOT in the code is the curve as a shape. relLine says the printed
-   card's five lines round and round (cardLine reads i modulo the card's depth)
-   and says one sentence for every number at an address with no card, so the
-   words at line 7 are the words at line 2. The number orders the rerun and
-   does not yet change a sentence. The hertz per seat (FLOWSEAT) is a tone and
+   This paragraph said the printed card's five lines came round and round, so
+   the words at line 7 were the words at line 2. Since 1 December they are
+   not: past the printed lines relLine reads the generator in engine/data/
+   cards.js, which builds line n in band c3Band(n+1), so the words do climb
+   with the number. What this function reads is still the number alone and
+   no rating per line. The hertz per seat (FLOWSEAT) is a tone and
    the lever's bell (compute.js) is over an address's weight, and neither is
    an intensity per line, so neither is read here. The questions this leaves
    are in DECISIONS.md under round OG.

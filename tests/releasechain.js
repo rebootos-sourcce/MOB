@@ -194,8 +194,11 @@ const ev = async (page, fn, arg) => { try { return await page.evaluate(fn, arg);
       await page.click('#relgo');
       await page.waitForFunction(() => RUN.phase === 'run', null, { timeout: 20000 }).catch(() => { });
       await page.waitForTimeout(100);
-      const plate = await ev(page, () => { var t = (document.querySelector('#relhd .rel-ct') || {}).textContent || ''; var m = t.match(/(\d+) (release )?lines? this session/); return { t: t, n: m ? +m[1] : null }; });
-      ok(s6.setup != null && plate.n === s6.setup, '6. the run states the session in the setup\'s count: setup ' + s6.setup + ', run ' + J(plate.t));
+      /* 1 December: the plate's "N release lines this session" was struck on
+         his screenshot, so the run carries no second count of the session to
+         disagree with the setup's; the setup still states it */
+      const plate = await ev(page, () => { var t = (document.querySelector('#relhd') || {}).textContent || ''; return { t: t, n: /this session|Pass \d/.test(t) }; });
+      ok(s6.setup != null && s6.setup > 0 && plate.n === false, '6. the setup states the session\'s count and the run screen does not repeat it: setup ' + s6.setup + ', plate ' + J(plate.t));
       await page.waitForFunction(() => RUN.phase === 'done' && RUN.cool >= COOLING.length, null, { timeout: 180000 }).catch(() => { });
       const r = await ev(page, () => ({ done: RUN.phase === 'done' && RUN.cool >= COOLING.length, lost: RUN.studioLost, shown: window.__shown,
         unique: CURP.meter.unique.slice(), vault: relVaultN(), fresh: (RUN.meter && RUN.meter.added) || 0 }));

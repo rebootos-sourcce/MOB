@@ -17,7 +17,7 @@ var ST_OWN=null;
 function stMine(){ return !ST_OWN||typeof CURP==='undefined'||ST_OWN===CURP; }
 var IMP_GROUP='band', IMP_PICK={};
 var IMP_GROUPS=[['band','Point'],['charge','Charge'],['sab','Saboteur'],
-                ['story','Story'],['expr','Expression']];
+                ['story','Story'],['expr','Expression'],['child','Child emotions']];
 function impLive(){
  return W.filter(function(n){return n.sq>=4||n.pole>=4;}).sort(function(a,b){return b.sq-a.sq;});}
 /* pending imprints the sniffer has found but that are not committed yet.
@@ -152,6 +152,15 @@ function impRender(){
  var live=impLive(), ghosts=impGhosts(), IX=impIndex();
  var maxW=live.length?live[0].sq:1;
  var total=live.reduce(function(a,n){return a+n.sq;},0);
+ /* THE SWITCH'S OWN TOTAL, 1 December, his words: "somewhere in this menu
+    I should see the total number of patterns in my bank, and I should see
+    the total number of patterns in my vault." Vault already carried #stvn
+    beside its name; Bank carried nothing beside its own. Read the same way
+    as the Held figure below, off this same live list, so the two can never
+    disagree. Set here and not in a separate reader so one render is the one
+    writer, same discipline as stVaultCount is its own. */
+ var bn=document.getElementById('stbn');
+ if(bn){var heldAll=live.filter(function(n){return n.sq>=4;}).length; bn.textContent=heldAll?String(heldAll):'–';}
  /* THE PANEL WAS COUNTING THE CURE AS THE DISEASE.
 
     `impLive` returns everything at or above the line on EITHER side: sq is
@@ -186,7 +195,7 @@ function impRender(){
  var h='<div class="ip-hd"><span class="pm-eye">Held</span>'
   +'<span class="ip-n">'+(held.length||'\u2013')+'</span>'
   +(filled?'<span class="pm-eye">Filled in</span><span class="ip-n">'+filled+'</span>':'')
-  +(kids.length?'<span class="pm-eye">Child</span><span class="ip-n">'+kids.length+'</span>':'')
+  +(kids.length?'<span class="pm-eye">Child emotions</span><span class="ip-n">'+kids.length+'</span>':'')
   +(ghosts.length?'<span class="pm-eye">Pending</span><span class="ip-n">'+ghosts.length+'</span>':'')
   +'<div class="ip-ctl">';
  IMP_GROUPS.forEach(function(gp){
@@ -219,23 +228,6 @@ function impRender(){
      level with Run across the page whatever the bank holds */
   h+='<div class="ip-bar"><span class="ip-sel"></span><button class="btn" id="impinfo" disabled>Detail</button></div>';
   host.innerHTML=h; impWire(); return;}
- /* AND IT SAYS WHERE THE CHILD SITS, in the seat's own terms and not in a
-    second vocabulary: the axis, the seat it is held at, the address inside
-    that seat, and what the address is carrying. It sits above the groupings
-    because it is true of all five of them, and it is drawn in the seat's
-    colour for the same reason the pill is. The seats are counted off the rows
-    rather than stated, which is the rule this repository has been bitten by
-    nine times for breaking. */
- if(kids.length){
-  var kseats={}; kids.forEach(function(k){kseats[k.seat]=1;});
-  var ksn=Object.keys(kseats).length;
-  h+='<div class="ip-bh ip-kh">Child patterns<em class="plain">across '
-   +ksn+(ksn===1?' point':' points')+'</em></div>';
-  kids.forEach(function(k){
-   h+='<div class="ip-kr" style="--c:'+seatCol(k.seat)+'">'
-    +'<span class="ip-kn">'+esc(k.ax)+'</span>'
-    +'<span class="ip-ka">at the '+esc(String(k.seat).toLowerCase())+', '
-    +esc(k.at.k)+'</span><b>'+fmtPct('weight',k.at.sq)+'</b></div>';});}
  function cloud(list,gl,gi){var s='<div class="ip-cloud">';
   list.forEach(function(n){s+=impPill(n,maxW,IX,gl?gl[n.i]:0,gi&&gi[n.i]);});return s+'</div>';}
  if(IMP_GROUP==='band'){
@@ -294,6 +286,26 @@ function impRender(){
     +'<em class="plain">'+new Date(e.t).toLocaleDateString()+', '+e.imprints+' imprints</em></div>'
     +'<div class="ad-q">'+esc(e.text.slice(0,130))+(e.text.length>130?'…':'')+'</div>'
     +cloud(seg.slice(0,12));});
+ } else if(IMP_GROUP==='child'){
+  /* AND IT SAYS WHERE THE CHILD SITS, in the seat's own terms and not in a
+     second vocabulary: the axis, the seat it is held at, the address inside
+     that seat, and what the address is carrying. MOVED INTO ITS OWN TAB, 1
+     December, his words: it used to sit above all five other groupings
+     because it is true of all of them; he asked for it to stand on its own
+     instead, the same door every other grouping already gets. The seats are
+     counted off the rows rather than stated, which is the rule this
+     repository has been bitten by nine times for breaking. */
+  if(!kids.length) h+='<div class="ip-none">No child emotion has crossed its own line yet.</div>';
+  else{
+   var kseats={}; kids.forEach(function(k){kseats[k.seat]=1;});
+   var ksn=Object.keys(kseats).length;
+   h+='<div class="ip-bh ip-kh">Child emotions<em class="plain">across '
+    +ksn+(ksn===1?' point':' points')+'</em></div>';
+   kids.forEach(function(k){
+    h+='<div class="ip-kr" style="--c:'+seatCol(k.seat)+'">'
+     +'<span class="ip-kn">'+esc(k.ax)+'</span>'
+     +'<span class="ip-ka">at the '+esc(String(k.seat).toLowerCase())+', '
+     +esc(k.at.k)+'</span><b>'+fmtPct('weight',k.at.sq)+'</b></div>';});}
  } else {
   /* expression. what is unfilled leaks the named shadow. */
   exprRead().sort(function(a,b){return a.fill-b.fill;}).forEach(function(e){

@@ -79,8 +79,16 @@ function lgTurn(i){
 /* the line for a dealt address. The builder is the engine's addrLine now,
    shared with the release, so the games and the release cannot drift onto two
    different channel lists again. The position is the address itself, cycled
-   so one axis does not repeat across a deal. */
-function lgLine(n){ return addrLine(n,LG.pole,n.i); }
+   so one axis does not repeat across a deal.
+   KEPT ON THE PRINTED LINES, 1 December. addrLine now runs the generator past
+   a card's printed lines, and n.i reached it at every address past the fifth,
+   so a deal would have been mostly Source AI's lines under a source line that
+   names the card. The cycle is now taken here, over the printed depth, which
+   is exactly what addrLine did with n.i before; an axes card is depth 0 and
+   stays on its one statement. */
+function lgLine(n){
+ var d=typeof cardDepth==='function'?cardDepth(n.cf,LG.pole):0;
+ return addrLine(n,LG.pole,d?n.i%d:0); }
 /* a line off a card Source AI composed (the Surprise card, engine/data/
    cards.js) wears the one mark and the src-ai treatment, the 15 November
    ruling, never the icon alone */

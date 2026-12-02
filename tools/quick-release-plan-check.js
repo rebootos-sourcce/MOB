@@ -72,6 +72,7 @@ const fenceSource=src.slice(src.indexOf('function relQuickBlocked('),src.indexOf
 const fence=new Function(fenceSource+'\n'+[
  "var RUN={quickLimit:null,open:true,phase:'idle',done:false,tok:0}, events=[];",
  "function showRefuse(){events.push('example-check');return false;}",
+ "function relListenMode(){return !!RUN.listen;}",
  "function sfx(){events.push('begin-sound');} function relTicker(){events.push('ticker');}",
  "function clearTimeout(){events.push('timer-clear');} function relCur(){events.push('script-read');return null;}",
  "function status(t,k){events.push('status:'+k+':'+t);} function relClose(){events.push('close');RUN.open=false;RUN.phase='idle';}",
@@ -94,6 +95,10 @@ reset(25);fence.RUN.rerun=true;fence.begin();
 ok('quick rerun cannot bypass authorization',fence.RUN.phase==='idle'&&blocked());fence.RUN.rerun=false;
 reset(null);fence.begin();
 ok('ordinary begin retains native entry and ticker',fence.RUN.phase==='welcome'&&fence.events.includes('example-check')&&fence.events.includes('begin-sound')&&fence.events.includes('ticker')&&fence.events.includes('script-read'));
+reset(null);fence.RUN.listen=true;fence.begin();
+ok('ordinary audiobook begin keeps native opening entry',fence.RUN.phase==='opening'&&fence.events.includes('script-read'));fence.RUN.listen=false;
+reset(25);fence.RUN.listen=true;fence.begin();
+ok('quick audiobook begin cannot bypass authorization',fence.RUN.phase==='idle'&&blocked());fence.RUN.listen=false;
 reset(null,'idle');fence.advance();
 ok('ordinary idle advance retains native no-op',fence.RUN.open&&fence.events.length===0);
 reset(null,'done');fence.RUN.done=true;fence.save();
@@ -130,6 +135,6 @@ panel.bind({querySelector:q=>q==='#qr-limit'?select:note},()=>panel.p);
 panel.set({source:'free',left:3});select.onchange();
 ok('change reads current native allowance',note.textContent.startsWith('3 patterns left this week')&&note.textContent.includes('3 maximum'));
 ok('panel is wired before ordinary release markup and binding after render',story.indexOf('qrPanelHtml(CURP')<story.indexOf('id="strun"')&&story.includes('qrPanelBind(e,function(){return CURP;})'));
-ok('ordinary action and worked example branch retained',story.includes('if(go)go.onclick=function(){')&&story.includes("showOnly()?showNote('release','st-show')"));
+ok('ordinary action and worked example branch retained',story.includes('if(go)go.onclick=function(){')&&story.includes('srcStoryReleaseIntegrity(entry,ids).ok')&&story.includes("var qrVisible=!showOnly()"));
 ok('preview uses scoped responsive controls',sheet.includes('.qr-controls{display:grid;')&&sheet.includes('minmax(0,1fr)'));
 console.log(passed+' passed, 0 failed');

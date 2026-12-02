@@ -1033,8 +1033,19 @@
          was rewritten. head.html, "ONE ACCORDION INSIDE ANOTHER", keeps the
          inner one shut when this one opens. -->
     <div class="lsec-bd"><div class="tier1 sum-lvl re-lvl">Celestial</div><div id="spirit"></div>
-    <div class="lsec" data-sec="soul">
-     <button class="lsec-hd" type="button"><span><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>Psychospiritual</span><i></i></button>
+    <!-- PSYCHOSPIRITUAL IS A HEADER AND NOT A DROPDOWN, 1 December, his
+         note on screenshot 117: under Root Energetics as a plain header, with
+         the domain and the archetype directly beneath it. The head is a
+         heading and not a button, so wireSections binds nothing to it
+         (ui/ui.js) and it carries no chevron; #awsum, the two lines that say
+         the domain and the archetype chosen, stands straight under it, before
+         the grids rather than after them, and is shown whether the grids are
+         open or shut. A press on either line is what shows or hides the grids
+         to change them (awSum, ui/railtiles.js), so nothing a person could
+         choose before is out of reach. Its key is still soul. -->
+    <div class="lsec ps-plain" data-sec="soul">
+     <div class="lsec-hd" role="heading" aria-level="3"><span><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>Psychospiritual</span></div>
+     <div class="aw-sum" id="awsum"></div>
      <div class="lsec-bd">
       <!-- The subtitles came out on the owner's ruling. Every one of them was
            a definition sitting permanently under a heading a person reads once,
@@ -1055,11 +1066,10 @@
       <div class="sub ar-sec">Secondary</div>
       <div class="g6" id="ar2"></div><div class="cap" id="capA"></div>
      </div>
-     <!-- THE FOLD, round OM. Shown only while the grids above are shut: the
-          domain and the archetype that were chosen, one line each.
-          ui/railtiles.js, awSum. Since the nesting it shows once Root
-          Energetics is open, not on arrival, because it sits inside it. -->
-     <div class="aw-sum" id="awsum"></div>
+     <!-- THE FOLD, round OM, the domain and the archetype that were chosen,
+          one line each, ui/railtiles.js awSum. It stood here, under the grids
+          and shown only while they were shut, until 1 December, when it moved
+          up under the heading (the note above says why). -->
     </div>
     </div>
    </div>
@@ -1103,7 +1113,13 @@
          own mark and its one sentence, read off the meaning table at render,
          so the grammar is said where it is drawn. The ids are kept because
          every gate reads them; the order of the three hosts is what moved. -->
-    <div class="rb-fam" id="rbgha" tabindex="0" data-tip-k="Where you lean"><svg class="rb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v17M3.5 12h17"/><circle cx="16.5" cy="12" r="2.4"/></svg></div>
+    <!-- THE TWO FAMILY HEADS ARE GONE, 1 December, his red X on screenshot
+         117 of this rail: "remove the small X icons." #rbgha (Where you lean)
+         and #rbghb (How much) were a cross and a bar with a ring on it, a
+         mark and no word, and at 16 pixels in the dim ink they read as two
+         close buttons over the readings. The families are still two: the
+         hairline that stood on #rbghb's top edge is #keylo's own now
+         (head.html, "THE FOUR ARE BUTTONS"). -->
     <div class="fdrow">
      <div class="key" id="key" aria-label="What the instrument reads"></div>
     </div>
@@ -1132,7 +1148,22 @@
      <button type="button" class="bal" id="bal"
       aria-label="Balance. Masculine against feminine. Opens the reading."></button>
     </div>
-    <div class="rb-fam rb-fam2" id="rbghb" tabindex="0" data-tip-k="How much"><svg class="rb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7v10M3.5 12h11.5"/><circle cx="17.4" cy="12" r="2.4"/></svg></div>
+    <!-- ACTION IS BACK ON THE FIELD, 1 December, his words: "where are my
+         right and wrong action icons? I asked you to tear them out of the
+         center design and move them to that left rail." Cut from this rail
+         30 November; the reading itself was never gone, only its place on
+         this page. A first cut gave it #gaterows, the Journal's own six-bar
+         grid (renderGates, ui/ui.js) -- caught by tests/railmenu.js, because
+         this rail already has a shape for a pair (rbPair, the one #key,
+         #polbar and #bal already use) and six new rows was a second shape
+         for the one thing this rail is built to show as one. #actbar is
+         that same pair shape: right action on one end, wrong action on the
+         other, each carrying the strongest of its own three gates. Every
+         one of the six still has its own door, reached the way it always
+         was; nothing here reads it twice. -->
+    <div class="fdrow">
+     <div class="polbar" id="actbar" role="img" tabindex="0" aria-label="Action. Right action against wrong action."></div>
+    </div>
     <div class="keylo" id="keylo" aria-label="What is moving through you"></div>
    </div>
    <!-- THE ENERGY AND PSYCHE BLOCKS ARE GONE FROM THE FIELD, 30 November, his
@@ -1304,7 +1335,7 @@
    <div id="imps" class="iq">
     <div class="imps-l" id="impsl">
      <div class="imps-sw" id="impsw" role="group" aria-label="Bank or vault">
-      <button type="button" class="imps-swb" data-impsw="bank" aria-pressed="true" title="Bank: every imprint you hold, to select what you release">Bank</button>
+      <button type="button" class="imps-swb" data-impsw="bank" aria-pressed="true" title="Bank: every imprint you hold, to select what you release">Bank<b id="stbn" title="How many addresses are held in your bank">–</b></button>
       <button type="button" class="imps-swb" data-impsw="vault" aria-pressed="false" title="Vault: what you have released, with how many points it holds">Vault<b id="stvn" title="How many points you have released">–</b></button>
      </div>
      <div id="imp"></div>

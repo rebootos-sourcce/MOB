@@ -87,7 +87,7 @@ const look = p => p.evaluate(() => {
     vet: SRC_VET ? { ok: SRC_VET.ok, q: SRC_VET.q, tried: SRC_VET.tried.length } : null,
     top: STR.heard && STR.heard.top ? { seat: STR.heard.top.seat, m: STR.heard.top.mentions, n: STR.heard.top.negated, rung: STR.heard.top.rung } : null,
     move: srcTurn(STR.heard, { typed: !!ST_TEXT.trim(), passed: SRC_PASSED }).move,
-    box: !!document.getElementById('sttext'), mic: !!document.getElementById('stmic'),
+    box: !!document.getElementById('sttext'), mic: !!document.querySelector('.st-glow'),
     toggle: !!document.getElementById('sttalk'),
     /* NO TWO-WAY CHAT ON THE PAGE AT ALL, 10 November: sourceOnScreen reads
        for every shape Source AI's own voice used to draw (a bubble, a
@@ -947,7 +947,7 @@ require('./net.js').guardBrowser(browser);
     /* Talk is gone, round of 28 October, and the reply line and its send are
        gone with the text field, round of 29 October: Record stands on its
        own, the one door, and is still tap sized. */
-    const mic = await q.evaluate(() => { const r = document.getElementById('stmic').getBoundingClientRect();
+    const mic = await q.evaluate(() => { const r = document.querySelector('.st-glow').getBoundingClientRect();
       return { w: Math.round(r.width), h: Math.round(r.height) }; });
     ok(mic.w >= 44 && mic.h >= 44, 'Record is tap sized on its own: ' + JSON.stringify(mic));
     await q.evaluate(() => { const t = document.querySelector('#stjr'); t.scrollIntoView(); });

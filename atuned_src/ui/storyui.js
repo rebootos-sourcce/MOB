@@ -341,30 +341,15 @@ function stmkTipShed(a){
   'The broken figure is the person you are releasing.'+(a.shed.nm?(a.shed.d?' '+a.shed.d:'')
    :' Not named yet. Name them on the Avatar page.'));}
 function stmkTipMask(s){return stmkTip(s.m.nm+', '+s.p+'%',stmkU('mask')+' '+s.m.nm+' reads '+s.p+' percent of the most it could.');}
-/* THE WORKED EXAMPLE LINE, OFF THE FACE AND INTO ONE MARK. His words: the
-   disclaimer near the row goes. The sentence is a standing disclosure
-   (engine/showonly.js, 16 October), so it is kept whole behind the mark,
-   never deleted.
-
-   BOTH PRESENTATIONS NOW, 17 November, his question: "why don't you fix the
-   dashboard in both locations?" This said "Dashboard only; the hero view
-   keeps its line", so every fix to the line landed on the Full Dashboard
-   and the mini one went on printing it as a three line paragraph under the
-   face. The mini wears the same mark with no word on it (io): his rule for
-   that view is symbols and no text ("there should be no text there"), and
-   the sentence is whole in the tip and in the accessible name either way. */
-function stShowChip(what,io){
- return '<button type="button" class="stmk-ex'+(io?' stmk-io':'')+'"'+stmkTip('Worked example',showLine(what))+' aria-label="Worked example. '+esc(showLine(what))+'">'
-  +'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M12 11v5.2M12 7.6v.2"/></svg>'+(io?'':'Example')+'</button>';}
-
 /* WORDS DICTATION HID, OFF THE FACE AND INTO ONE MARK, 17 November, his own
    note on a screenshot: "there shouldn't be text here." Same move as
-   stShowChip just above: the sentence (engine/sniff.js's maskedSay) is kept
+   the worked example chip, stShowChip, which stood above until it was
+   removed on 1 December: the sentence (engine/sniff.js's maskedSay) is kept
    whole, never deleted, only moved behind a mark instead of printed as a
    paragraph of body text.
 
    AND THE MINI ONE WEARS IT BARE, 17 November, the same question as
-   stShowChip above. Two defects were here, both only on the mini view,
+   that chip. Two defects were here, both only on the mini view,
    because the Full Dashboard never renders this mark (dashTB, in stRender).
    The mark carries the hidden attribute when nothing is hidden, and
    .stmk-ex's own display rule beat that attribute, so a person who had said
@@ -615,32 +600,15 @@ function stRender(){
       and the live dot already say listening to a sighted eye; the hover
       explanation of how to stop is only worth having before a person has
       started, so it is only a carrier then. */
-   +(show?'':'<button class="st-mic'+(ST_LISTEN?' on':'')+'" id="stmic" type="button" aria-label="'
-   +(ST_LISTEN?'Listening':'Talk')+'"'
-   +(ST_LISTEN?'':' title="Talk by speaking instead of typing. What you say goes to your browser\'s speech service; typing does not leave this device."')+'>'
-   +'<span class="st-dot"></span>'
-   /* AN ACTUAL TALK BUBBLE, 10 November, his words: "the talk icon is an
-      actual talk bubble icon." The capsule-and-stand microphone glyph
-      that stood here read as a recording control, not as talk, and he
-      had already asked for a bubble once before (9 November, "I want a
-      talk icon on the left"), answered with the mic glyph below it
-      instead: this is the actual shape, not a second pass at the same
-      one. Ring, not fill, the house's own icon rule: a stroked bubble
-      with its tail, no capsule. */
-   +'<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">'
-   +'<path d="M6 4h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-7.6l-3.4 2.8a.6.6 0 0 1-1-.46V15H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" stroke-linejoin="round"/></svg>'
-   /* THE WORD AND THE CLOCK ARE BOTH GONE, 9 November, his words on this
-      exact screen: "I want a talk icon on the left. No words... we don't
-      need a timer for how long it's for, get rid of that." The label the
-      button carried ("Talk"/"Listening", 29 October through 9 November,
-      more than once renamed) and the mm:ss clock (round LV, "I want the
-      time showing how long my recording is") both move to aria-label and
-      title above; a screen reader still hears exactly what it did, a
-      sighted eye reads only the icon and the dot. stmicElapsed/stMicFmt
-      stay defined and reachable (stMicTick still ticks #stmictime if that
-      id is ever reintroduced elsewhere), only this button's own two lines
-      are cut. */
-   +'</button>')
+   /* OVERRIDDEN, 1 December: his words, "the talk icon, we want to remove
+      entirely... clicking on source will activate it." #stmic (the talk
+      bubble, built 10 November) is gone. Starting and stopping listening
+      is the Source face's own job now, wired on #stfacebtn (see the
+      st-glow markup and stWire below); the live dot that lived here
+      (green while recording, red while typing) moved with it, as .on on
+      the same wrapper. stmicElapsed/stMicFmt/stMicTick stay defined and
+      reachable, unused, same discipline as every other retired control
+      in this file. */
    /* THE DOT IS GONE, round of 29 October, his words: "the chat icon still
       looks really boring, get rid of the blue dot next to it." .src-live
       was the live breathing dot beside Chat, tied to Source AI's own
@@ -679,52 +647,28 @@ function stRender(){
     +'<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">'
     +'<rect x="2" y="5.5" width="20" height="13" rx="2.6"/><path d="M6 10h1M9.5 10h1M13 10h1M16.5 10h1M7 14h10"/></svg>'
     +'</button>')
-   +'</div>'
-   /* THE DASHBOARD DOOR STANDS ON ITS OWN NOW, round of 29 October, found by
-      his own screenshot of the real site: Dashboard sat right beside Talk on
-      the left, both inside .st-hdbtns, which left .st-hd with one child and
-      nothing for its own justify-content:space-between to push apart. The
-      comment above always said Dashboard keeps the right; the markup did
-      not. A sibling of .st-hdbtns, not a child of it, is what that rule
-      needs to do anything. */
-   /* THE DASHBOARD DOOR, ON THE RIGHT, round of 29 October. His own 20
-      September ruling already named what that word means in this product:
-      "THE AVATAR IS THE DASHBOARD" (TASKS.md 0o), the avatar reading across
-      every tool at once. The Avatar already exists and already renders
-      (TAB.INTAKE, nm:'Avatar', renderAvatar() in ui/avatarui.js). Pressing
-      it no longer opens that tab: it toggles Imprints and Release open or
-      shut beside the conversation, simple on landing, his words "when I
-      land on this page it starts off in simple mode" and "if I press it
-      dashboard icon is lit up." Bound below, as #stdash's onclick near the
-      foot of this function. */
-   /* "MINIMIZE" ONCE IT IS OPEN, 9 November, his words: "change the word
-      dashboard when it's full to minimize." The control and its wiring
-      are unchanged, STV.dash still decides what it does; only the word a
-      person reads flips with the state it is already in, the same way
-      this button's own .on class already does. */
-   /* THE DASHBOARD DOOR WAS NOT DRAWN FROM 27 November TO 30 November.
-      Discover split into the Journal and the Imprints page, and the Release
-      column and the widget row this door showed went to the Imprints page,
-      so the door was cut on the reading that Simple and Full had no
-      difference left to toggle between. They did: Simple is Source AI
-      alone, centred, and Full is Source AI beside the imprints card with the
-      left rail. OVERRIDDEN 30 November, his words: "After the intro
-      animation, it should land on the mini dashboard. If I press the
-      dashboard button, it takes me to my normal journal and imprints. So
-      bring that mini dashboard button back." The door is restored as it
-      stood at bead7294, ring icon, word in aria-label and title only; the
-      title no longer names Release, which is on the Imprints page now. */
+   /* THE DASHBOARD DOOR MOVES INTO THE LEFT CLUSTER, 1 December. His words:
+      "the mini dashboard icon to the right of source, we're going to move
+      that to the left." It was a sibling of .st-hdbtns, pushed right by
+      .st-hd's own space-between (29 October, kept .st-hd's layout honest
+      once Talk and Dashboard both lived on the left for a spell); now it
+      is the third button inside .st-hdbtns, after the keyboard, so .st-hd
+      goes back to holding one child. Its own history: his 20 September
+      "THE AVATAR IS THE DASHBOARD" ruling, the 9 November "minimize" word
+      swap, and the 30 November restoration after Discover's split ("after
+      the intro animation, it should land on the mini dashboard... bring
+      that mini dashboard button back") all still hold; only its seat in
+      the row moved. Bound below, as #stdash's onclick near the foot of
+      this function, unchanged. */
    +(show?'':'<button class="st-dash'+(STV.dash?' on':'')+'" id="stdash" type="button" aria-label="'
     +(STV.dash?'Minimize':'Dashboard')+'" title="'
     +(STV.dash?'Minimize, back to the conversation alone':'Show your imprints beside the conversation')+'">'
    +'<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">'
    +'<rect x="3.5" y="3.5" width="7" height="7" rx="1.4"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.4"/>'
    +'<rect x="3.5" y="13.5" width="7" height="7" rx="1.4"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.4"/></svg>'
-   /* ICON ONLY, 9 November, his words: "I don't want the word dashboard,
-      I just want the icon." Same pattern as Talk beside it: the word moves
-      to aria-label and title, nothing a screen reader hears changes. */
    +'</button>')
    +'</div>'
+  +'</div>'
   /* SOURCE AI AND THE JOURNAL'S MENU CHANGED PLACES, round LO, his words: "I
      want you to swap the main journal menu with the source AI question." The
      column read Source AI, then the journal's own top line with Record on it,
@@ -796,10 +740,15 @@ function stRender(){
      is still the same compact chip tonight's widget-redesign pass built
      (stShowChip), full text elsewhere (showNote); only the host div is new.
      UPDATE, same day: the mini view wears the same chip with no word on it
-     (stShowChip's io), so the paragraph is gone from this page in both. */
+     (stShowChip's io), so the paragraph is gone from this page in both.
+     AND THE CHIP IS GONE, 1 December, his words on screenshot 119, the
+     Example mark under the sphere: "it's junk." Removed from both views,
+     with stShowChip, which had no other caller. The disclosure it carried
+     is not lost: the profile picker names a worked example as one ("Marcus,
+     example") on every page, and an example still refuses every write
+     through showRefuse, which says why in status() at the press. */
   +(show?'<div class="st-glow"><div class="st-uni" id="stuni" aria-hidden="true"></div>'
-    +stHelloHtml()
-    +stShowChip('story',!STV.dash)+'</div>'
+    +'<span class="st-dot" aria-hidden="true"></span>'+stHelloHtml()+'</div>'
    /* THE TEXT SCREEN HOLDS SOURCE AI'S LINE, 17 November, his words, on the
       reply printed loose under the face: "The text that pops up on the
       screen doesn't belong on the screen. It belongs on the text screen."
@@ -832,6 +781,7 @@ function stRender(){
      that would be destroyed and rebuilt on every key. uniMount is called
      once, after this whole panel lands, at the foot of stRender. */
   +'<div class="st-uni" id="stuni" aria-hidden="true"></div>'
+  +'<span class="st-dot" aria-hidden="true"></span>'
   +stHelloHtml()
   +'<div class="st-pe" id="stsrc" aria-label="Question"></div>'
   /* WHAT YOU ARE SAYING, WHILE YOU ARE SAYING IT, round of 29 October. His
@@ -853,8 +803,17 @@ function stRender(){
      flow moved the circle and the buttons round it by 13 pixels on every
      sentence, measured. Whether the microphone is open is said to a screen
      reader through #micsay (micSay, below), never on the page. */
-  +(ST_LISTEN?'<p class="src-livecap" id="stlivecap" aria-live="polite">'
-    +esc(ST_LIVE)+'</p>':'')
+  /* AND NOT EVEN THE PERSON'S WORDS, 1 December. OVERRIDDEN: the 29
+     October "I should see my input as I'm talking". His words on the live
+     mini dashboard, "test test test test test can you hear me" struck
+     through in red under the face: "Any information that I say that the
+     sniffer catches should show up in my imprints, not on the screen." So
+     the caption prints nothing on either view. What is heard is untouched:
+     ST_LIVE is still kept, a finalised sentence still lands as a turn
+     (srcTurnCommit) and the imprints fill from it as before; only the
+     printing of it went. The empty element stays for the 18 November reason
+     above, the one line of height that keeps the circle still. */
+  +(ST_LISTEN?'<p class="src-livecap" id="stlivecap"></p>':'')
   +'</div>')
   /* THE FETTERS LIGHT UP IN THE PERSON'S OWN SENTENCE.
 
@@ -1179,6 +1138,19 @@ function stRender(){
     lane sprang in from above the chart on each arrival at the tab. */
  stSize();
  ST_ACTIVE=typeof srcHyperSeats==='function'?srcHyperSeats(compute()):null;
+ /* THE SORT ROW IS GONE, AND THE SWITCH IS AUTOMATIC, 1 December. His
+    words: "for the imprint section, I want it to start on the story...
+    show the story elements it's capturing. I also want to be able to
+    sort by weight, and we're getting rid of point and the other one...
+    the imprint panel here, it may not actually be necessary." The team's
+    pick, his to correct on the live build: not a one-button row (Point
+    and When heard go, Weight alone has nothing to choose between), no
+    row at all. Imprints shows the story itself, the order it was told,
+    for as long as it is being told (ST_LISTEN or STV.typed); the moment
+    neither is true, it reads by Weight, with nothing to press to get
+    there. stSortPaint below still exists, now silent, so nothing that
+    calls it has to change. */
+ STV.sort=(ST_LISTEN||STV.typed)?'heard':'weight';
  stRead(); stSortPaint();
  /* the live dot's own lock call is gone with the dot, round of 29 October */
  srcLock(h.querySelector('.st-glow'));
@@ -1211,33 +1183,43 @@ function stRender(){
  if(ap)ap.onclick=stCommit;
  var hello=document.getElementById('sthello');
  if(hello)hello.onclick=stHello;
- var mic=document.getElementById('stmic');
- /* ONE ICON CARRIES BOTH DOORS, 10 November. His words, naming the hero
-    view's only two icons, the talk bubble and Dashboard: "I do want the
-    ability to type in case I want to. But that is minimized when I
-    start," with no third icon for it (his own answer, asked straight,
-    to "how should someone open the type box if the keyboard icon is not
-    one of the two icons" -- "fold into the talk bubble"). A tap still
-    talks (stMic, unchanged). A press held past stHoldMs opens the same
-    box stType already owns, never both: held._open marks that this
-    press already decided, so the click a held pointerup still fires in
-    every browser does not also call stMic and start listening on top of
-    the box that press just opened. */
- if(mic){
-  mic.onclick=function(e){ if(held._open){ held._open=false; e.preventDefault(); return; } stMic(); };
-  /* RAISED FROM 480, 12 November: his own words, "when I hit talk... a
-     text field opens up". 480ms is close enough to an ordinary press
-     (a slow click, a touchscreen tap) that the box opened on presses
-     meant as a tap. The fold-into-the-bubble ruling itself (10 November,
-     quoted above) stands; only the timing moved. */
-  var held={t:null,_open:false}, stHoldMs=700;
-  var holdGo=function(){ held.t=setTimeout(function(){ held.t=null; held._open=true; stType(); },stHoldMs); };
-  var holdStop=function(){ if(held.t){ clearTimeout(held.t); held.t=null; } };
-  mic.addEventListener('pointerdown',holdGo);
-  mic.addEventListener('pointerup',holdStop);
-  mic.addEventListener('pointerleave',holdStop);
-  mic.addEventListener('pointercancel',holdStop);}
+ /* CLICKING SOURCE IS THE TALK CONTROL NOW, 1 December. His words: "to
+    talk and to stop talking to source, you click the image of source. So
+    clicking on source will activate it." #stmic is gone (see the note
+    where its markup stood); .st-glow, the wrapper that already holds
+    #stuni and outlives every repaint of what is inside it, carries the
+    press instead. It is a real button now (role, tabindex, a key handler
+    for Enter and Space, same as any other control here), not a second,
+    invented icon: one tap starts or stops the same stMic() the bubble
+    used to call. The hold-to-type fold-in that used to live on the
+    bubble has no second home: #sttype, right beside where the bubble
+    stood, already opens typing on a plain press, so nothing is lost by
+    leaving the fold-in retired with the bubble. The dot that showed
+    green while recording, red while typing, moves here too, as .on. */
+ /* NO TITLE HERE, SAME REASON #stmic NEVER CARRIED ONE WHILE LISTENING,
+    28 November: ui/tip.js's own read() falls back to an element's native
+    title when it has no data-tip, so a title here would make the circle
+    a hover carrier for TIP, over #srcface's own key text and the
+    canvas's own no-title, no-data-tip contract (tests/talksilence.js).
+    aria-label alone carries the word to a screen reader; a sighted eye
+    reads the dot. */
+ var glow=document.querySelector('.st-glow');
+ if(glow){
+  glow.setAttribute('role','button'); glow.setAttribute('tabindex','0');
+  glow.classList.toggle('on',ST_LISTEN);
+  glow.setAttribute('aria-label',ST_LISTEN?'Listening. Press to stop talking to Source AI.':'Press to talk to Source AI.');
+  glow.onclick=stMic;
+  glow.onkeydown=function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); stMic(); } };}
  var ty=document.getElementById('sttype');
+ /* #sttype STAYS A PLAIN TOGGLE, 1 December. Pressing Chat from inside the
+    open box used to be #stmic's own job (now gone); #sttype keeps doing
+    exactly what it always did, open or close, focus staying on it either
+    way, same as the step this file's own tests/typein.js documents
+    ("pressed again, the box shuts... the focus stays on the control").
+    Closing it brings the circle back (STV.typed false again, see the
+    render ternary above), and a press there starts listening same as
+    ever; resuming the conversation from inside the box is two presses
+    now instead of one, not zero. */
  if(ty)ty.onclick=stType;
  /* DASHBOARD TOGGLES, ON THIS SCREEN, round of 29 October. His words: "when
     I land on this page it starts off in simple mode... if I press it
@@ -1480,12 +1462,16 @@ function stHeroPlace(){
   ST_HERO_RO.disconnect(); ST_HERO_RO.observe(stage); if(cv)ST_HERO_RO.observe(cv);
   [].forEach.call(jr.querySelectorAll('#stjr > *, .st-glow > *'),function(n){ ST_HERO_RO.observe(n); }); }
  var vis=function(e){ return !!(e&&e.getClientRects().length&&getComputedStyle(e).display!=='none'); };
- var mic=document.getElementById('stmic'), ty=document.getElementById('sttype'),
-  dash=document.getElementById('stdash'), ap=document.getElementById('stapply');
- var left=[mic,ty].filter(vis), right=[dash].filter(vis), low=[ap].filter(vis);
+ /* MIC IS GONE, DASH JOINS THE LEFT GROUP, 1 December, same move as the
+    markup: both live controls left of the circle now (#sttype, #stdash),
+    none on the right. Talking is the circle's own press (.st-glow,
+    stWire), which this function does not place, since it is not a
+    separate control drifting around the stage. */
+ var ty=document.getElementById('sttype'), dash=document.getElementById('stdash'), ap=document.getElementById('stapply');
+ var left=[ty,dash].filter(vis), right=[].filter(vis), low=[ap].filter(vis);
  /* every inline place this function wrote comes off first, so a control
     whose circle has gone falls back to its corner rule */
- [mic,ty,dash,ap].forEach(function(e){ if(e){ e.style.left=e.style.top=e.style.right=e.style.bottom=''; } });
+ [ty,dash,ap].forEach(function(e){ if(e){ e.style.left=e.style.top=e.style.right=e.style.bottom=''; } });
  if(!cv||cv.hidden||!jr.contains(cv))return;
  var c=cv.getBoundingClientRect(); if(!(c.width>0&&c.height>0))return;
  var cx=c.left+c.width/2, cy=c.top+c.height/2, R=Math.max(12,Math.min(c.width,c.height)/2-2)+ST_HERO_GAP;
@@ -1559,8 +1545,14 @@ function stHeroPlace(){
    own view, not another tab. A funnel record link still lands in Full
    (loginDashOverride, ui/login.js), its own 11 to 12 November ruling.
    THE SORT OPENS ON WEIGHT, 6 November, his words on this exact screen:
-   "for imprints, for a sort, just do it by weight." Was Seat. */
-var STV={sort:'weight',focus:'write',list:'entry',bank:false,lastFound:[],lastT:null,hot:null,view:'lanes',ana:false,chat:true,law:false,
+   "for imprints, for a sort, just do it by weight." Was Seat.
+   OVERRIDDEN, 1 December, screenshot 118: the sort starts on Story. No
+   button says Story; the row reads Point, When heard and Weight (ST_SORTS,
+   below). When heard is the one that orders by the story itself, each seat
+   in the order the story first reached it (stLaneModel's heard, "Trace's
+   order in time"), where Point is body order and Weight is the reading. So
+   Story is 'heard', and the row's label is unchanged. */
+var STV={sort:'heard',focus:'write',list:'entry',bank:false,lastFound:[],lastT:null,hot:null,view:'lanes',ana:false,chat:true,law:false,
  unsaved:null,draftT:null,draftFail:false,crisis:false,dash:false,novoice:false,typed:false,lastOpen:false};
 /* THE IMPRINTS DETECTOR, PORTED TO THE LEFT RAIL, 9 November. His words:
    "the imprints detector, which takes up the top half of that column,
@@ -2173,6 +2165,10 @@ function stRefresh(){
  stRead();
  stMaskPaint();
  stAsidePaint();
+ /* the rail's summary of the conversation follows every turn, not only a
+    render (stConvSumHtml, below); it reads no reading, so it costs a turn
+    nothing it was not already paying */
+ if(STV.dash&&typeof railInsight==='function')railInsight();
  stFocus('write');
  /* the highlight is refreshed with the count, not with the whole surface,
     because stRefresh exists so typing never loses the caret. */
@@ -2817,6 +2813,34 @@ function srcGauge(top){
    person, with no status-line ring to it. */
 function srcNone(){
  return 'I can’t place this one yet. Tell me what your body did, and where.';}
+/* THE CONVERSATION, SUMMED UP, FOR THE JOURNAL'S INSIGHT PANEL. 1 December,
+   his note on screenshot 118: the panel on this page showed the Field's
+   furniture (Nothing selected, the Chain, Selection) and should show a
+   summary of the conversation only. Nothing here is a new reading. It is
+   the conversation as Source AI already hears it, srcHeardNow, the same
+   seats and the person's own words the questions are built from, said in
+   Source AI's own two sentences, srcMirror and srcGuessAt: what you said,
+   and where it guesses that sits, said as a guess and never as a fact
+   (EV_GUESSABLE). The three heaviest seats, in srcHear's order. It is
+   Source AI composing, so it wears srcMark, the 15 November ruling.
+
+   Under the safety door it says nothing about the words at all, the rule
+   srcHeardNow itself keeps (a stopped entry is heard as nothing), and an
+   entry with nothing placed yet says the one line the voice says then. */
+function stConvSumHtml(){
+ var t=(typeof ST_TEXT==='string'?ST_TEXT:'').trim();
+ /* A REAL BUTTON, NOT A DEAD LABEL. Found 1 December: on a phone, this was
+    the only thing left in the panel before nothing had been said, and
+    nothing here could be pressed, which on a short page put every real
+    control above the fold and nothing reachable below it (tests/storage.js,
+    "scrolled to the end"). It already named the one thing to do next; it
+    now does it, the same open stType does everywhere else in this row. */
+ if(!t)return '<button type="button" class="ins-none" id="insnone"><b>Nothing said yet.</b><span>Talk or write, and the conversation is summed up here.</span></button>';
+ if(stSafe())return '';
+ var h=srcHeardNow(), seats=((h&&h.seats)||[]).filter(function(s){return s.words&&s.words.length;}).slice(0,3);
+ var lines=seats.length?seats.map(function(s){return srcMirror(srcQuote(s.words))+' '+srcGuessAt(s.band);})
+  :[srcNone()];
+ return '<div class="ins-conv">'+lines.map(function(l){return '<p class="ins-p src-ai">'+srcMark()+esc(l)+'</p>';}).join('')+'</div>';}
 /* History is opt-in for this active local record, account session and
    page load. The opaque grant carries no credential or profile data. Only
    finalized turns can request a history connection. Repaints reuse the read. */
@@ -4108,7 +4132,7 @@ function stRailClear(){
    of came back." Charge is not actually weight (it regroups the lanes by
    fetter instead of ordering them by seat, stLaneModel's own
    STV.sort==='charge' branch below), but the two sorts read alike enough
-   on screen that his call stands as given. STV.sort starts at 'weight'
+   on screen that his call stands as given. STV.sort starts at 'heard' (1 December)
    (declared below) and only ever changes from a button click here, so
    dropping these two from the row leaves nothing able to reach either
    state again; the branches that still exist for them (stLaneModel,
@@ -4186,13 +4210,14 @@ function stView(v){
  /* moved to .st-chd, round of 29 October: see the ruling at stRender */
  document.querySelectorAll('[data-view]').forEach(function(b){
   b.setAttribute('aria-pressed',b.getAttribute('data-view')===v);});}
+/* NO BUTTONS LEFT TO PRESS, 1 December: STV.sort is set for this render
+   before this runs (see the note above its call), never by a click here
+   any more. #stsort stays in the markup, empty, rather than torn out,
+   same discipline as ST_SORTS and the seat/rung/charge branches below it:
+   reachable by nothing, left alone rather than cut blind. */
 function stSortPaint(){
  var el=document.getElementById('stsort'); if(!el)return;
- el.innerHTML='<span class="st-eb">Sort</span>'+ST_SORTS.map(function(s){
-  return '<button type="button" class="st-rb'+(STV.sort===s[0]?' on':'')+'" data-sort="'+s[0]+'" '
-   +'aria-pressed="'+(STV.sort===s[0])+'">'+s[1]+'</button>';}).join('');
- el.querySelectorAll('[data-sort]').forEach(function(b){b.onclick=function(){
-  STV.sort=b.getAttribute('data-sort'); stSortPaint(); stRelayout(); stListPaint(); stFocus('read');};});}
+ el.innerHTML='';}
 
 /* ============================================================
    THE INSTRUMENT. Trace and Route, one canvas.
@@ -4943,25 +4968,26 @@ function stRelPanel(){
   +'</div>')
   /* ENABLED ON A SELECTION, NOT ON A PRICE, so a spent allowance still
      reaches the card that refuses it and says why. */
-  /* and on a worked example it is the preview line, ruled 16 October: the
-     rings above are the reading and stay, Run is the run and does not */
-  /* THE LINE IS BACK ON EVERY VIEW, 27 November. The Dashboard dropped it
-     here (edf59b85) because its Journal carried one Example mark for the
-     whole page; the release is the Imprints page's now, which has no such
-     mark, so without the line the foot where Run was stood empty with no
-     reason given. */
-  +(showOnly()?showNote('release','st-show')
-   /* RELEASE, not Run release, round of 29 October, his words: "change run
-      release to just release." The card's own button (ui/release.js)
-      renamed the same way, same reason the fields above stay matched. */
-   /* THE COUNT RIDES ON THE BUTTON, 21 November (panel-redesign): how many
-      addresses this press runs, so a row tapped out of the run is seen to
-      leave it at the one control that starts it. Named in the title and
-      the label, never a bare figure, the unpack rule. */
-   :'<button type="button" class="st-go" id="strun"'+(M.sel.length?' aria-label="Release, '+M.sel.length
+  /* THE EXAMPLE'S OWN NOTE IS GONE FROM THIS FOOT, 1 December, his words:
+     "that text at the lower left side of the release where it says a
+     worked example shows, get rid of that shit." OVERRIDES the 27 November
+     ruling that put it back here (the Dashboard note above, kept for the
+     record of what changed): the button shows on an example the same as it
+     does on a real profile now, and the real guard (showRefuse) is still
+     what stops a press from doing anything on one, the same route every
+     other write on an example already goes through, so a refusal is said
+     once, at the press, rather than pre-empted here with a paragraph. */
+  /* RELEASE, not Run release, round of 29 October, his words: "change run
+     release to just release." The card's own button (ui/release.js)
+     renamed the same way, same reason the fields above stay matched. */
+  /* THE COUNT RIDES ON THE BUTTON, 21 November (panel-redesign): how many
+     addresses this press runs, so a row tapped out of the run is seen to
+     leave it at the one control that starts it. Named in the title and
+     the label, never a bare figure, the unpack rule. */
+  +'<button type="button" class="st-go" id="strun"'+(M.sel.length?' aria-label="Release, '+M.sel.length
      +(M.sel.length===1?' address':' addresses')+'" title="Release the '+M.sel.length
      +(M.sel.length===1?' address':' addresses')+' ticked above"':' disabled')+'>Release'
-    +(M.sel.length?'<b class="st-gon" aria-hidden="true">'+M.sel.length+'</b>':'')+'</button>')+'</div>';
+    +(M.sel.length?'<b class="st-gon" aria-hidden="true">'+M.sel.length+'</b>':'')+'</button>'+'</div>';
  e.innerHTML=o;
  if(qrVisible&&typeof qrPanelBind==='function')qrPanelBind(e,function(){return CURP;});
  /* lit from within, in the heaviest selected seat's colour, as bright as
@@ -4991,11 +5017,10 @@ function stRelPanel(){
   RUN.speed=2.2/RUN.pace; this.value=RUN.pace;};
  if((f=document.getElementById('strdose')))f.onchange=function(){
   RUN.dose=Math.max(1,Math.min(stDoseMax(),Math.round(+this.value)||1)); this.value=RUN.dose;};
- /* the same never-both-at-once rule release.js's own #reltone keeps: tone
-    on turns voice off, with both preferences saved together. */
+ /* Match Release: Guided excludes voice; Audiobook allows both. Save once. */
  if((f=document.getElementById('strtone')))f.onclick=function(){
   if(typeof relToneOn!=='function'||typeof uiSet!=='function')return;
-  uiSet('tone',!relToneOn(),'voice');
+  relAudioSet('tone',!relToneOn());
   if(typeof relRender==='function')relRender();
   stRelPanel();};
  var reframe=document.getElementById('srcdraftreframe');
@@ -5780,7 +5805,8 @@ function stMic(){
     speech service finalises it: Source AI reacts turn by turn, and the bank
     fills as each one lands, because landing a turn is exactly what already
     drives both. What has not finalised yet is never kept, only shown,
-    ST_LIVE, read by stRender at #stlivecap, and cleared the moment either
+    ST_LIVE, which stRender printed at #stlivecap until 1 December and no
+    longer prints (the note there says why), and cleared the moment either
     it finalises into a turn or listening stops. */
  /* HIS OWN REPORT, EARLIER: "every sentence I stop and pause at seems like
     it disappears." Reproduced against the real bug: a pause is exactly when
@@ -5830,6 +5856,12 @@ function stMic(){
      nothing: a noisy room delivers them many times a second, and each one
      was a whole render of the page */
   if(!turn&&live===ST_LIVE)return;
+  /* and since 1 December an interim result paints nothing at all: the
+     caption it was rendered for prints nothing (stRender, #stlivecap), so a
+     render per interim word would be a whole page rebuilt to show nothing.
+     ST_LIVE is still kept, because the voice reads it (stSrcSpeak holds a
+     line while the person is mid sentence) */
+  if(!turn){ST_LIVE=live; return;}
   /* the box keeps its focus here too, 4 November: Type instead stops the
      recording with stop, which hands back the sentence still being spoken
      as one last final, and this render rebuilt the box it had just

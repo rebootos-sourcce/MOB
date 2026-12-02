@@ -2,23 +2,9 @@
 'use strict';
 /*
  * ATUNED source-of-truth Deep Psyche bridge for the shipped HTML app.
+ * Called by atuned_src/BUILD.sh before MANIFEST validation.
  * No independent labels, generated aliases, or asserted scoring weights.
- *
- * VALIDATES ALWAYS, WRITES ONLY WHEN GIVEN A PATH, 28 November. PR #232 had
- * BUILD.sh and BUILD-engine.sh call this to write engine/data/deep_psyche.js
- * and MANIFEST load it, with a Deep Psyche deck in ui/knowledge.js reading it.
- * Rebased onto main that build failed the voice gate
- * (.claude/skills/atuned-voice/check.py --objections), 77 abstract-word stops:
- * 71 in the projection's own strings, because the descriptions are a
- * reviewer's notes about the source ("The tuple's semantic status remains
- * unverified"), and six more in engine/data/compass.js, because the
- * projection's keys reviewStatus and crosswalk lapsed the not copy rules that
- * keep DESCENT's and CX_DEEP's research notes off the copy gates. The deck
- * also printed snake case statuses, private repository addresses and three
- * rows each for Knowledge, one per candidate list, and the domain count is
- * his open ruling. So the registry and this check land, and nothing ships
- * it yet: whoever wires a deck writes its reader-facing copy first. The deck
- * and drill as the branch had them are at 9c88ee24, ui/knowledge.js. */
+ */
 const fs=require('fs'),path=require('path');
 const root=path.resolve(__dirname,'..');
 const registry=JSON.parse(fs.readFileSync(path.join(root,'docs/data/ATUNED_DEEP_PSYCHOLOGICAL_RECORD_REGISTRY_v1.json'),'utf8'));
@@ -47,7 +33,6 @@ function sourceTable(file,table){
 }
 const ARCHDOM_SNAPSHOT=sourceTable('archdom.js','ARCHDOM_SNAPSHOT');
 const SAB_PI_AS=sourceTable('canon.js','SAB_PI_AS');
-const nativeArchNames=new Set(sourceTable('canon.js','ARCH').map(a=>a.nm));
 function nativeNavigationCandidates(r) {
  const out=[];
  const add=(kind,name,field)=>{
@@ -64,8 +49,6 @@ function nativeNavigationCandidates(r) {
   }else if(kind==='arch'){
    const alias=Object.entries(ARCHDOM_SNAPSHOT.alias).find(([,value])=>value.as===name);
    if(alias){ref.targetName=alias[0];ref.evidenceStatus='Book alias / provisional';}
-   // A source archetype outside the scored deck is not a missing alias.
-   if(!nativeArchNames.has(ref.targetName||name))ref.nativeDeckStatus='SOURCE_ONLY_ARCHETYPE';
   }else if(kind==='sab' && name==='Controller' && SAB_PI_AS.Micromanager===name){
    ref.targetName='Micromanager';
    ref.evidenceStatus='S02 / need for control';
@@ -83,45 +66,65 @@ function nativeNavigationCandidates(r) {
  }
  return out;
 }
-/* Copy-safe delivery projection: the canonical research registry stays unchanged.
- * Count notation such as n=14 belongs in evidence, not in a person's drill.
- * This only changes copy-facing fields, never IDs, sourceRefs, links or
- * relationship evidence. The existing voice objections gate remains strict.
+/* Public read-only projection. Research notes, complete citations and
+ * reviewer commentary remain in the canonical registry, not the app bundle.
+ * The evidence digest binds each projection to the original evidence.
+ * Keep the exact relationship objects and source status. Display wording
+ * is a separate representation, not a change to the underlying claims.
  */
+const crypto=require('node:crypto');
+const registryPath='docs/data/ATUNED_DEEP_PSYCHOLOGICAL_RECORD_REGISTRY_v1.json';
+function evidenceDigest(r){
+ return crypto.createHash('sha256').update(JSON.stringify({
+  sourceRefs:r.sourceRefs||[],sourceClaims:r.sourceClaims||[],
+  relationshipAudit:r.relationshipAudit||null,depthReviewStatus:r.depthReviewStatus||null,
+  status:r.status||null,relationships:r.relationships||[]
+ })).digest('hex');
+}
+function displayRef(value){
+ return value.replace('Chapter 12 Stacking Architecture (#ch17)','Chapter 12 (#ch17)')
+  .replace(/ \(Library file file_[a-z0-9]+\)/g,'');
+}
 function displayCopy(value){
  if(typeof value!=='string')return value;
- return value.replace(/\bn\s*=\s*14\b/g,'fourteen');
-}
-// The canonical registry retains the exact research claim. In the shipped
-// projection only, express the visual-slot count in words; never imply
-// that the fourteen positions are approved domain records.
-function projectSourceClaims(r){
- const visualCountClaim='The Psyche Map visualization declares a Blueprint Domains layer with n=14. This supports fourteen visualization positions only; it does not supply fourteen canonical domain names or prove a fourteen-record denominator.';
- return (r.sourceClaims||[]).map(claim=>r.slotOnly&&claim===visualCountClaim?
-  claim.replace('with n=14.','with a count of fourteen.'):claim);
+ return value.replace(/\bn\s*=\s*14\b/g,'fourteen')
+  // registry labels are not reader copy, 1 December: no raw token on a surface
+  .replace(/^PROVISIONAL(?: VISUALIZATION PLACEHOLDER)?, (\w)/,(m,c)=>c.toUpperCase())
+  .replace(/\bThe SOURCE OS CANON/g,'The source canon').replace(/SOURCE OS CANON/g,'the source canon')
+  .replace(/\bCDOMAIN source row\b/g,'The source table')
+  .replace(/Engine \(Dynamics\)/g,'Engine')
+  .replace(/Source-defined structural architecture/g,'Source-defined structure')
+  .replace(/fast cognition/g,'quick thinking')
+  .replace(/information as leverage/g,'using information to gain power over others')
+  .replace(/true utilization of experience/g,'true use of experience')
+  .replace(/psychological construct/g,'psychological concept')
+  .replace(/named source construct/g,'named source concept')
+  .replace(/see source reference and crosswalk for traceability/g,'see the source references')
+  .replace(/future crosswalk row/g,'future mapping row')
+  .replace(/The v341 crosswalk lists this as a separate related consciousness concept; do not merge it into the eight-domain roster without an explicit ruling\./g,'The v341 source comparison lists this separately from the eight domains; combining them has not been approved.');
 }
 const out={
- schema:'atuned.deep_psyche.shipped_app.v1',
+ schema:'atuned.deep_psyche.shipped_app.v2',
+ sourceRegistry:registryPath,
  sourceRegistryVersion:registry.version,
  sourceRecordCount:registry.records.length,
  reviewDepth:4,
  records:registry.records.map(r=>({
   id:r.id,kind:r.kind,type:r.recordType,
   name:r.canonicalName||r.nm||r.id,
-  family:r.fam||r.layer||'Deep Psyche',
+  family:displayCopy(r.fam||r.layer||'Deep Psyche'),
   description:displayCopy(r.def||r.definition||''),
   body:displayCopy(r.body||r.definition||r.def||''),
   clear:displayCopy(r.sourceVersionSpecificDescription?.clearExpression||
     (Array.isArray(r.healthyExpression)?r.healthyExpression[0]:null)||null),
   distorted:displayCopy(r.sourceVersionSpecificDescription?.distortedExpression||
     (Array.isArray(r.decoherentExpression)?r.decoherentExpression[0]:null)||null),
-  reviewStatus:r.status||null,
-  sourceRefs:r.sourceRefs||[],
-  sourceClaims:projectSourceClaims(r),
+  sourceStatus:r.status||null,
+  sourceRefs:(r.sourceRefs||[]).map(displayRef),
+  sourceEvidenceDigest:evidenceDigest(r),
   relationships:r.relationships||[],
   nativeNavigationCandidates:nativeNavigationCandidates(r),
-  relationshipAudit:r.relationshipAudit||null,
-  depthReviewStatus:r.depthReviewStatus||null,
+  structuralReviewStatus:r.depthReviewStatus?.structuralStatus||null,
   linkedIds:r.links||[],
   parentId:r.parentId||null,
   displaySlotOnly:!!r.slotOnly,
@@ -148,10 +151,23 @@ for(const r of out.records) {
    throw Error('Relationship target missing: '+r.id);
   if(e.fromId!==r.id&&e.toId!==r.id)
    throw Error('Relationship not attached to endpoint: '+r.id);
+  if(e.reciprocalRequired!==true)throw Error('Unexpected nonreciprocal Deep Psyche edge: '+r.id);
+  // Directed table membership repeats the same fact at both endpoints.
+  // Other current relationships carry reverse edges. Never invent one.
+  const otherId=e.fromId===r.id?e.toId:e.fromId;
+  if(otherId===r.id||!r.linkedIds.includes(otherId))
+   throw Error('Self edge or unlisted relationship: '+r.id);
+  const other=by.get(otherId);
+  const same=e.type==='source_table_membership';
+  const matches=(other.relationships||[]).filter(a=>
+   a.fromId===(same?e.fromId:e.toId)&&a.toId===(same?e.toId:e.fromId)&&
+   a.type===e.type&&a.status===e.status&&a.sourceRef===e.sourceRef&&
+   a.confidence===e.confidence&&a.reciprocalRequired===true);
+  if(matches.length!==1)throw Error('Missing or ambiguous reciprocal evidence: '+r.id+' -> '+otherId);
  }
 }
 const content='/* Generated by tools/build-deep-psyche-app.js; do not edit. */\nvar DEEP_PSYCHE='+JSON.stringify(out).replace(/</g,'\\u003c')+';\n';
 if(content.includes('\u2014'))throw Error('Generated file contains em dash forbidden by build');
-const dest=process.argv[2]?path.resolve(process.argv[2]):null;
-if(dest)fs.writeFileSync(dest,content);
+const dest=path.join(root,'atuned_src/engine/data/deep_psyche.js');
+fs.writeFileSync(dest,content);
 console.log(JSON.stringify({status:'PASS',output:dest,records:out.records.length,fullyAudited:out.records.filter(x=>x.reviewPassCount===4).length,visualOnly:out.records.filter(x=>x.displaySlotOnly).length,bytes:Buffer.byteLength(content)}));

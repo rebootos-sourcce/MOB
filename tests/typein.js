@@ -123,44 +123,14 @@ async function open(browser,w,h,inits,FILE,booted){
   await p.click('#stdash',{timeout:5000}); await p.waitForTimeout(320);}
  return p;}
 
-/* ONE ICON CARRIES BOTH DOORS, 10 November: his words, naming the hero
-   view's only two icons, the talk bubble and Dashboard, with no third
-   for typing, answered straight when asked how one opens the box
-   without a visible keyboard icon: "fold into the talk bubble." #sttype
-   (ui/storyui.js's own stWire) is still exactly the control this file
-   has held all along, read by every assertion below through its own
-   aria-expanded and the box it opens; only how a person's own press
-   reaches stType() changed, a tap still talks (stMic, unchanged) and a
-   press held past stHoldMs (ui/storyui.js) opens the same box this
-   whole file is checking. So this presses and holds #stmic, for real,
-   rather than clicking #sttype, which is display:none at rest in the
-   hero view (shell/head.html's own body.tab-story:not(.st-full)
-   #stjr.st-rest .st-bar) and would fail "a control that is covered or
-   off the screen fails by name" for a reason that has nothing to do
-   with whether stType() itself still works. */
-async function pressType(p,ok,what){
- await p.evaluate(()=>{ const t=document.getElementById('stmic'); if(t)t.scrollIntoView({block:'center'}); });
- await p.waitForTimeout(60);
- try{
-  const box=await p.locator('#stmic').boundingBox();
-  if(!box){ ok(false,what+': #stmic has no box to press and hold'); return false; }
-  await p.mouse.move(box.x+box.width/2,box.y+box.height/2);
-  await p.mouse.down();
-  /* RAISED FROM 780, 21 November: a real elapsed-time probe on this exact
-     wait, run directly against a clean build with nothing of this round's
-     own changes anywhere near it, measured waitForTimeout(780) actually
-     taking 1174 to 1752ms of real wall clock under this CI's own load, a
-     node-side setTimeout delayed by CPU contention and not by anything
-     storyui.js's stHoldMs (700ms, unchanged) does. Even a measured 1.2 to
-     1.8 real seconds of mouse held down still missed the 700ms threshold
-     on some runs, read as a flaky "typed:false" though the box itself had
-     already opened: the margin, not the product, was too thin. Holding
-     longer costs nothing a person would notice in a gate; it costs this
-     gate a false red under load. */
-  await p.waitForTimeout(1500);
-  await p.mouse.up();
-  return true;
- }catch(e){ ok(false,what+': #stmic could not be pressed and held, '+String(e.message).split('\n')[0]); return false; }}
+/* THE HOLD IS GONE, 1 December, with the talk bubble it folded into.
+   #stmic is removed (see ui/storyui.js, the OVERRIDDEN note where its
+   markup stood: "the talk icon, we want to remove entirely... clicking
+   on source will activate it"); #sttype no longer hides at rest either
+   (shell/head.html, the note beside the retired .st-rest #sttype rule),
+   so Type instead is a plain, always-reachable press now, not a secret
+   gesture on a different control. This presses it directly. */
+async function pressType(p,ok,what){ return press(p,'#sttype',ok,what); }
 
 async function typeInGate(browser,FILE,ok,booted){
  for(const [w,h,wn] of WIDTHS){
@@ -189,7 +159,7 @@ async function typeInGate(browser,FILE,ok,booted){
    const sz=(await read(p)).ty;
    ok(sz&&sz.seen&&sz.w>=44&&sz.h>=44,at+'on screen beside Talk on the Dashboard, a 44 pixel target, '+JSON.stringify(sz));
 
-   await press(p,'#stmic',ok,at+'Chat');
+   await press(p,'.st-glow',ok,at+'Chat');
    /* Chat asks for Source AI's greeting out loud, and its hold drops what
       is said under it: measured under load, the first sentence went into
       the greeting's hold and never landed. So the greeting is waited out,
@@ -285,7 +255,18 @@ async function typeInGate(browser,FILE,ok,booted){
    await p.waitForTimeout(150);
    const s2=await read(p);
    ok(s2.boxSeen&&s2.text===SAID,at+'opened again, the box holds the same words, '+JSON.stringify({box:s2.boxSeen,text:s2.text}));
-   await press(p,'#stmic',ok,at+'Chat, from the open box');
+   /* CHAT FROM THE OPEN BOX IS TWO PRESSES NOW, 1 December. #stmic is
+      gone, and #sttype keeps its own plain open/close job rather than
+      taking on a second one (see the note at its onclick in
+      ui/storyui.js): pressing it here just closes the box, same as the
+      "pressed again" step above. The circle is not drawn while typed, so
+      it was not there to press either; closing the box brings it back,
+      and pressing it is what starts listening, same as it always did. */
+   await press(p,'#sttype',ok,at+'Type instead, closed from the open box');
+   await p.waitForTimeout(150);
+   const s2b=await read(p);
+   ok(!s2b.typed&&!s2b.box&&!s2b.listen,at+'closed, not yet listening, '+JSON.stringify({typed:s2b.typed,box:s2b.box,listen:s2b.listen}));
+   await press(p,'.st-glow',ok,at+'Chat, the circle back after closing');
    await p.waitForTimeout(250);
    const s3=await read(p);
    ok(s3.listen&&s3.chat===true&&!s3.typed&&!s3.box&&s3.ty&&s3.ty.exp==='false',at+'Chat from the open box listens and shuts it, '+JSON.stringify({listen:s3.listen,chat:s3.chat,typed:s3.typed,box:s3.box}));
@@ -295,7 +276,7 @@ async function typeInGate(browser,FILE,ok,booted){
   /* 6, the forced box */
   {const p=await open(browser,w,h,[[NO_SR]],FILE,booted);
    const errs=[]; p.on('pageerror',e=>errs.push(e.message.slice(0,160)));
-   await press(p,'#stmic',ok,at+'Chat, no speech recognition');
+   await press(p,'.st-glow',ok,at+'Chat, no speech recognition');
    await p.waitForTimeout(200);
    const s=await read(p);
    ok(s.novoice&&s.boxSeen&&s.focus==='sttext'&&/no speech recognition/.test(s.status),at+'no speech recognition: the forced box opens as before, with its own line, '+JSON.stringify({novoice:s.novoice,box:s.boxSeen,focus:s.focus,status:s.status}));
@@ -315,7 +296,12 @@ async function typeInGate(browser,FILE,ok,booted){
    await p.waitForTimeout(150);
    const s0=await read(p);
    ok(s0.typed&&s0.boxSeen,at+'Type instead opens the box on a browser with no speech recognition too, '+JSON.stringify({typed:s0.typed,box:s0.boxSeen}));
-   await press(p,'#stmic',ok,at+'Chat, from the open box, no speech recognition');
+   /* TWO PRESSES HERE TOO, same reason as item 5 above: closing is
+      #sttype's own job, and the circle it brings back is what tries
+      Chat and finds no speech recognition. */
+   await press(p,'#sttype',ok,at+'Type instead, closed before Chat, no speech recognition');
+   await p.waitForTimeout(150);
+   await press(p,'.st-glow',ok,at+'Chat, from the circle, no speech recognition');
    await p.waitForTimeout(200);
    const s=await read(p);
    ok(s.novoice&&!s.typed&&s.boxSeen&&s.focus==='sttext'&&/no speech recognition/.test(s.status),at+'the forced box takes over with its own line, '+JSON.stringify({novoice:s.novoice,typed:s.typed,box:s.boxSeen,focus:s.focus,status:s.status}));
