@@ -41,7 +41,7 @@ jobs:
           set -euo pipefail
           test "$(git rev-parse HEAD:atuned_src/MANIFEST)" = "88e226203235d2daadb9191002307b3f14c6af2d"
           test "$(git rev-parse HEAD:atuned_src/shell/head.html)" = "2c63d03ba84cf1a7cf71776164776e9b13181e1c"
-          test "$(git rev-parse HEAD:atuned_src/ui/release.js)" = "de87cfb4a69972033a32d1517f2556aba6cbccf2"
+          test "$(git rev-parse HEAD:atuned_src/ui/release.js)" = "ebe44f7bd48591987394d9493bfa8cbfbad9ac2d"
           test "$(git rev-parse HEAD:atuned_src/ui/storyui.js)" = "957717de975df854263b155a445dfa59543a7216"
           git diff --exit-code 86bf011a10c8f0d14088587d0e1f353f86a5ceba HEAD -- node_modules
           node -e "if(require('typescript/package.json').version!=='5.9.3')process.exit(1)"
@@ -57,7 +57,7 @@ jobs:
           node tools/quick-release-plan-check.js
           node tools/quick-release-response-check.js
           node tools/quick-release-lifecycle-check.js
-          # R29 adds reviewed bookmark browser coverage and reconciles the accepted main test.
+          # R30 adds the native synthetic guided session fixture.
           node tools/quick-release-native-safety-check.js
           node tests/engine.js
       - name: Install the repository's pinned browser
@@ -75,8 +75,8 @@ jobs:
           set -euo pipefail
           QR_SHOTS="$RUNNER_TEMP/qr-shots" node tools/quick-release-browser-check.js | tee "$RUNNER_TEMP/qr-source-browser.log"
           QR_SHOTS="$RUNNER_TEMP/qr-shots" ATUNED_FILE=atuned-packed.html node tools/quick-release-browser-check.js | tee "$RUNNER_TEMP/qr-packed-browser.log"
-          grep -Fx '48 passed, 0 failed' "$RUNNER_TEMP/qr-source-browser.log"
-          grep -Fx '48 passed, 0 failed' "$RUNNER_TEMP/qr-packed-browser.log"
+          grep -Fx '50 passed, 0 failed' "$RUNNER_TEMP/qr-source-browser.log"
+          grep -Fx '50 passed, 0 failed' "$RUNNER_TEMP/qr-packed-browser.log"
           printf '## Quick Release candidate browser acceptance\n\nRun %s, trigger %s\n\n' "$GITHUB_RUN_ID" "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
           tail -n 1 "$RUNNER_TEMP/qr-source-browser.log" >> "$GITHUB_STEP_SUMMARY"
           tail -n 1 "$RUNNER_TEMP/qr-packed-browser.log" >> "$GITHUB_STEP_SUMMARY"

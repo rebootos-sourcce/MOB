@@ -299,6 +299,55 @@ function ok(c,msg){if(c){pass++;console.log('PASS '+msg);}else{fail++;console.er
     });
     ok(booked.ok,tag+'native reviewed bookmark exact statement and revoked no fallback '+JSON.stringify(booked));
 
+    const guided=await p.evaluate(async()=>{
+     const n=Object.values(BY).find(x=>x&&x.cf);if(!n)return {ok:false};
+     relPick([n.i],{quickLimit:25});
+     const priorDose=RUN.dose,before=JSON.stringify(CURP.meter),work=JSON.stringify(CURP.work);
+     let scope='synthetic-guided',valid=true,counts=[];
+     const owner=qrRequestOwner(()=>({run:RUN,profile:CURP,scope}),
+      async req=>({version:2,requestId:req.requestId,dose:req.dose,lines:req.steps.map((row,i)=>({...row,tail:'holding concern '+i}))}),
+      ()=>new AbortController(),async()=>true,2);
+     const surface=document.createElement('div');let seq=0,jobs=new Map();
+     const clock={set(fn,ms){const k=++seq;jobs.set(k,{fn,ms});return k;},clear(k){jobs.delete(k);}};
+     const latest=()=>Array.from(jobs.values()).at(-1);
+     try{
+      for(const dose of [25,50,100]){
+       RUN.dose=dose;RUN.books={};
+       const x=await owner.start('guided-'+dose,'Synthetic concern');if(!x.ok)return {ok:false,why:x.code};
+       await owner.review(x);const h=owner.claimNative(x),session=relReviewedHost(h,surface,clock);
+       if(!session||!session.start())return {ok:false,why:'start',dose};
+       const first=latest(),firstRow=surface.querySelector('[aria-current="true"]');
+       valid=valid&&!!firstRow&&firstRow.textContent.includes(x.lines[0].tail)&&first.ms>0&&
+        session.state().acknowledged===0&&session.bookmark()&&RUN.books['0:0'].text===x.lines[0].text;
+       valid=valid&&session.pause()&&jobs.size===0;first.fn();
+       valid=valid&&session.state().acknowledged===0&&session.resume();
+       first.fn();valid=valid&&session.state().acknowledged===0;
+       for(let i=0;i<x.lines.length;i++){
+        const job=latest(),row=surface.querySelector('[aria-current="true"]');
+        if(!job||!row)return {ok:false,why:'missing presentation',dose,i};
+        valid=valid&&row.getAttribute('data-relh')===Math.floor(i/dose)+':'+i%dose&&row.textContent.includes(x.lines[i].tail)&&job.ms>0;
+        job.fn();job.fn();
+       }
+       const end=session.state();counts.push(end.acknowledged);
+       valid=valid&&end.phase==='complete'&&end.acknowledged===x.lines.length&&end.reach===RUN.plan.length&&
+        jobs.size===0&&surface.innerHTML===''&&Object.keys(RUN.books).length===0&&RUN.phase==='idle'&&h.step(relAt(0),0)===null;
+      }
+      const x=await owner.start('guided-revoke','Synthetic concern');await owner.review(x);
+      const h=owner.claimNative(x),session=relReviewedHost(h,surface,clock);
+      if(!session||!session.start())return {ok:false,why:'revoke start'};
+      session.bookmark();const late=latest();scope='revoked';late.fn();
+      valid=valid&&session.state().phase==='revoked'&&session.state().acknowledged===0&&surface.innerHTML===''&&jobs.size===0&&Object.keys(RUN.books).length===0;
+      scope='synthetic-guided';
+      const y=await owner.start('guided-close','Synthetic concern');await owner.review(y);
+      const closing=relReviewedHost(owner.claimNative(y),surface,clock);
+      if(!closing||!closing.start())return {ok:false,why:'close start'};
+      closing.bookmark();const afterClose=latest();relClose();afterClose.fn();
+      valid=valid&&closing.state().phase==='stopped'&&surface.innerHTML===''&&jobs.size===0&&Object.keys(RUN.books).length===0;
+      return {ok:valid&&JSON.stringify(CURP.meter)===before&&JSON.stringify(CURP.work)===work,counts};
+     }finally{owner.cancel();relReviewedDispose();RUN.dose=priorDose;relClose();}
+    });
+    ok(guided.ok,tag+'native synthetic guided session render timing pause stop bookmark cleanup '+JSON.stringify(guided));
+
     // The actual local writer must spend only the immutable reached prefix.
     // All writes stay in this disposable browser context; HTTP(S) is blocked.
     const settled=await p.evaluate(()=>{

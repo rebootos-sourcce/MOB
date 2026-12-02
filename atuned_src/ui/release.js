@@ -504,6 +504,7 @@ function relOpp(n){
    to the next run that is not a mini one, because RUN.dose outlives a run and
    a first release must not leave every later release at one line a block. */
 function relPick(nodeIds,from){
+ relReviewedDispose();
  /* a new run is a new session: a microphone still listening for the last
     card's row would mark a pattern this run never presented */
  relHvStop();
@@ -1962,7 +1963,7 @@ function relCoolDown(){
 function relCancel(){
  relClose();
  status('Release closed. Nothing was started and nothing was charged.');}
-function relClose(){relHvStop();relHush();relTicker(false);RUN.open=false;RUN.phase='idle';RUN.paused=false;relRender();render();}
+function relClose(){relReviewedDispose();relHvStop();relHush();relTicker(false);RUN.open=false;RUN.phase='idle';RUN.paused=false;relRender();render();}
 /* ============================================================
    THE SEAT TONE FOLLOWS THE CARD.
 
@@ -3378,6 +3379,98 @@ function relBookApply(k,reviewedStep){
  var b=document.getElementById('relbook'); if(b)b.setAttribute('aria-pressed',String(on));
  if(typeof status==='function')status(on?'Bookmarked. The line is on your results when the release ends.':'Bookmark taken off.');
  return on;}
+/* Candidate-only guided session driver. Uses native projections and timing,
+   never the public Release launch or writer. The surface must be detached:
+   private processing, real speech and settlement require separate approval. */
+var REL_REVIEWED_HOST=null;
+function relReviewedDispose(){
+ var old=REL_REVIEWED_HOST;REL_REVIEWED_HOST=null;if(old)old.stop();
+}
+function relReviewedHost(handle,surface,clock){
+ if(!RUN.open||RUN.phase!=='idle'||RUN.quickLimit==null||!handle||!handle.ok||
+    typeof handle.walk!=='function'||typeof handle.step!=='function'||!surface||surface.isConnected!==false||
+    !clock||typeof clock.set!=='function'||typeof clock.clear!=='function'||REL_REVIEWED_HOST)return null;
+ var walk=handle.walk();if(!walk)return null;
+ var id=RUN.id,profile=CURP,plan=RUN.plan,dose=RUN.dose,phase='idle',timer=null,
+  generation=0,busy=false,receipt=null,host=null;
+ function same(){return RUN.open&&RUN.id===id&&CURP===profile&&RUN.plan===plan&&RUN.dose===dose&&RUN.phase==='idle'&&surface.isConnected===false;}
+ function clear(){
+  generation++;var old=timer;timer=null;
+  if(old!==null)try{clock.clear(old);}catch(e){}
+ }
+ function finish(state){
+  if(receipt)return receipt;
+  phase=state;clear();
+  var count=walk.stop();
+  receipt=Object.freeze({phase:state,acknowledged:count.acknowledged,reach:count.reach,planN:count.planN});
+  if(RUN.id===id&&RUN.plan===plan&&CURP===profile)RUN.books={};
+  surface.innerHTML='';
+  if(REL_REVIEWED_HOST===host)REL_REVIEWED_HOST=null;
+  return receipt;
+ }
+ function guard(fn,fallback){return function(){
+  if(receipt)return fallback();
+  if(busy){finish('revoked');return fallback();}
+  busy=true;try{return fn.apply(null,arguments);}catch(e){finish('revoked');return fallback();}finally{busy=false;}
+ };}
+ function native(ticket,fn){
+  if(!same()||!ticket)return null;
+  var idx=RUN.idx,pass=RUN.pass;
+  RUN.phase='run';RUN.idx=ticket.idx;RUN.pass=ticket.pass;
+  try{return fn();}finally{if(RUN.id===id&&RUN.plan===plan&&RUN.phase==='run'){RUN.phase='idle';RUN.idx=idx;RUN.pass=pass;}}
+ }
+ function paint(){
+  if(!same())return finish('revoked'),false;
+  var ticket=walk.current();if(!ticket)return finish('revoked'),false;
+  var view=native(ticket,function(){
+   var st=relCur(handle.step),html=relCar(relSpan(ticket.idx),handle.step);
+   if(!st||st.text!==ticket.text||html===null)return null;
+   return {html:html,ms:relStepSec(st)*1000};
+  });
+  if(!view||!same()||receipt||walk.current()!==ticket||!Number.isFinite(view.ms)||view.ms<=0)return finish('revoked'),false;
+  surface.innerHTML=view.html;
+  var row=surface.querySelector('[data-relh="'+ticket.idx+':'+ticket.pass+'"]');
+  if(!row)return finish('revoked'),false;
+  row.setAttribute('aria-current','true');
+  var stamp=++generation;
+  var token=clock.set(function(){
+   if(receipt||phase!=='run'||stamp!==generation)return;
+   advance(ticket);
+  },view.ms);
+  if(receipt||stamp!==generation){try{clock.clear(token);}catch(e){}return false;}
+  timer=token;return true;
+ }
+ var advance=guard(function(ticket){
+  if(!same()||phase!=='run'||!walk.acknowledge(ticket))return finish('revoked'),false;
+  clear();var state=walk.state();
+  if(state.phase==='complete')return finish('complete'),true;
+  return paint();
+ },function(){return false;});
+ function no(){return false;}
+ host=Object.freeze({
+  start:guard(function(){if(phase!=='idle')return false;phase='run';return paint();},no),
+  pause:guard(function(){if(!same()||phase!=='run'||!walk.pause())return false;phase='paused';clear();return true;},no),
+  resume:guard(function(){if(!same()||phase!=='paused'||!walk.resume())return false;phase='run';return paint();},no),
+  bookmark:guard(function(){
+   if(!same()||phase!=='run')return false;
+   var ticket=walk.current();if(!ticket)return finish('revoked'),false;
+   var key=ticket.idx+':'+ticket.pass;
+   var result=native(ticket,function(){return relBookApply(key,handle.step);});
+   if(!same()||walk.current()!==ticket)return finish('revoked'),false;
+   var row=surface.querySelector('[data-relh="'+key+'"]');
+   if(row){if(result)row.setAttribute('data-book','1');else row.removeAttribute('data-book');}
+   return result===true;
+  },no),
+  stop:guard(function(){return finish('stopped');},function(){return receipt;}),
+  state:guard(function(){
+   if(!same())return finish('revoked');
+   var v=walk.state();if(v.phase==='revoked')return finish('revoked');
+   return Object.freeze({phase:phase,acknowledged:v.acknowledged,reach:v.reach,planN:v.planN});
+  },function(){return receipt;})
+ });
+ REL_REVIEWED_HOST=host;return host;
+}
+
 /* the bookmarked lines on the results, in the order the run said them */
 function relBooksHtml(){
  var ks=Object.keys(RUN.books||{}).sort(function(a,b){var x=a.split(':').map(Number), y=b.split(':').map(Number);
