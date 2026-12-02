@@ -1773,6 +1773,9 @@ function relCoolDown(){
  RUN.cq0=_pre.CQ;
  /* the release empties addresses and installs their opposites. it is the
     largest single write this product makes and it had no way back. */
+ /* A refused durable save is not a new undoable change. Preserve both
+    record-scoped stacks until the existing record writer accepts the run. */
+ var historyKey=undoRec(), undoBefore=undoList().slice(), redoBefore=redoList().slice();
  undoPush((RUN.rerun?'the rerun at ':'the release at ')+(RUN.queue.length?RUN.queue.length+' addresses':'no addresses'));
  var freed=0;
  RUN.queue.forEach(function(n){
@@ -1887,6 +1890,9 @@ function relCoolDown(){
       loadProfile rebuilds S from the restored record, so the card keeps the
       run and the record and the reading both stay where they were. */
    loadProfile(CURP);
+   /* Undo and Redo are tentative too. Do not retain an entry for the
+      unsaved run or discard the branch that preceded it. */
+   UNDO[historyKey]=undoBefore; REDO[historyKey]=redoBefore;
    RUN.recordRestored=true;
   }catch(e){ RUN.recordRestored=false; }
  }

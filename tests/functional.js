@@ -871,6 +871,16 @@ console.log('\n=== the Body\'s overlays, the Field\'s bar on the map ===');
   const rule=rg.querySelector('.bm-prule'), rr=rule?bx(rule):null;
   const fr=bx(rg.querySelector('.bm-pt[data-bmpv="front"]')), br=bx(rg.querySelector('.bm-pt[data-bmpv="back"]'));
   o.rule=rr?[R(rr.width),R(rr.left-(fr.left+2*44+8)),R(br.left-rr.right),R(rr.height)>=R(44*8)]:null;
+  /* THE WORD UNDER EVERY ICON, ONE LINE, 1 December. bmPtLabel (ui/map.js)
+     is already down to one short word per part; the check here is that the
+     browser agrees. A label taller than one line's own height, or wider
+     than the tile that holds it (its own scrollWidth past its clientWidth),
+     is the regression to catch. */
+  o.lblBad=[];
+  rg.querySelectorAll('.bm-pt .bm-ptnm').forEach(function(nm){
+   const h=bx(nm), lh=parseFloat(getComputedStyle(nm).lineHeight)||h.height, bt=nm.closest('.bm-pt');
+   if(!nm.textContent||R(h.height)>R(lh)+1||R(nm.scrollWidth)>R(nm.clientWidth)+1)
+    o.lblBad.push(bt.getAttribute('data-bmpart')+':'+bt.getAttribute('data-bmpv')+':'+nm.textContent);});
   const rgr=bx(rg), ovr=bx(document.getElementById('bmov'));
   o.sep=[getComputedStyle(rg).borderTopWidth,R(rgr.top-ovr.bottom),R(parseFloat(getComputedStyle(rg).paddingTop))];
   o.pillBad=[]; o.pills=0;
@@ -937,6 +947,7 @@ console.log('\n=== the Body\'s overlays, the Field\'s bar on the map ===');
  ok(lm.slots.length===0&&lm.level.length===0,'each part has the same slot on both sides of the rule, level across it, and a side without that part keeps the slot empty, '
   +JSON.stringify({slots:lm.slots,level:lm.level}));
  ok(lm.size.length===0,'every part is a 44 by 44 button, '+JSON.stringify(lm.size));
+ ok(lm.lblBad.length===0,'the word under every part icon is one line and fits the tile that holds it, '+JSON.stringify(lm.lblBad));
  ok(lm.rule&&lm.rule[0]===1&&lm.rule[1]===lm.rule[2]&&lm.rule[3],'a one pixel rule runs down the middle, the same distance from the front buttons as from the back ones, '+JSON.stringify(lm.rule));
  ok(lm.sep[0]==='1px'&&lm.sep[1]===16&&lm.sep[2]===16,'a one pixel rule under the overlay keys, sixteen above it and sixteen below, '+JSON.stringify(lm.sep));
  ok(lm.pills>0&&lm.pillBad.length===0,'a part wears a pill exactly where its region carries charge, with the region\'s own heaviest address, and never an empty one, '
@@ -6392,10 +6403,17 @@ console.log('\n=== the child pattern is found, marked and located ===');
   /* #imp is the Imprints page's since 27 November */
   setTab(TAB.IMPRINTS);
   await new Promise(r=>setTimeout(r,200));
+  /* CHILD IS ITS OWN TAB NOW, 1 December, the same door every other
+     grouping already gets, so its button (data-ig="child") reads "Child
+     emotions" in the row of tabs whether or not anything is found, the
+     same as Point or Charge would. What stays absent on a blank profile
+     is the FIGURE, the count badge beside the header's own label, which
+     this file's own header render only ever writes when kids.length is
+     truthy (ui/imprints.js), never as a zero. */
   return {engine:childFound(compute()).n,
    pills:document.querySelectorAll('#imp .ip.kid').length,
    rows:document.querySelectorAll('#imp .ip-kr').length,
-   figure:/Child/.test(document.getElementById('imp').innerHTML),
+   figure:/Child emotions<\/span><span class="ip-n">\d/.test(document.getElementById('imp').innerHTML),
    held:compute().loaded.length};});
  ok(blank.held===0,'the blank profile holds nothing, got '+blank.held);
  ok(blank.engine===0,'and the engine finds no child pattern on it, got '+blank.engine);
@@ -6408,6 +6426,13 @@ console.log('\n=== the child pattern is found, marked and located ===');
   await new Promise(r=>setTimeout(r,250));
   const k=childFound(compute());
   const pills=[...document.querySelectorAll('#imp .ip.kid')].map(e=>+e.dataset.imp);
+  /* a located row (.ip-kr) only prints under the Child emotions tab itself
+     (ui/imprints.js's own IMP_GROUP==='child' branch), one door among six,
+     the same as a Point row only prints under Point. A real press opens
+     it, the same route impWire wires for every tab. */
+  const childTab=document.querySelector('#imp [data-ig="child"]');
+  if(childTab)childTab.click();
+  await new Promise(r=>setTimeout(r,100));
   return {read:k.read, n:k.n, ids:k.found.map(x=>x.at.i), pills:pills,
    rows:[...document.querySelectorAll('#imp .ip-kr')].map(e=>e.textContent),
    held:compute().loaded.length,
@@ -6424,8 +6449,8 @@ console.log('\n=== the child pattern is found, marked and located ===');
  ok(noWhere.length===0,noWhere.length+' located rows say where');
  ok(on.n<=on.held,'and the child figure cannot exceed the held figure, '
   +on.n+' of '+on.held);
- ok(new RegExp('Child'+on.n).test(on.figure.replace(/\s+/g,'')),
-  'the header carries the figure beside its one word label, got '
+ ok(new RegExp('Childemotions'+on.n).test(on.figure.replace(/\s+/g,'')),
+  'the header carries the figure beside its own label, got '
   +JSON.stringify(on.figure.replace(/\s+/g,' ').trim().slice(0,60)));
  console.log('  reading    '+on.read);
  console.log('  loaded     '+on.pills.length+' marked, '+on.rows.length
@@ -7943,8 +7968,16 @@ console.log('\n=== the Field drawn three ways, and the switch between them (BP8)
    orbNames:orbs.map(e=>e.querySelector('.fb-nm').textContent),
    orbFills:orbs.map((e,i)=>Math.abs(parseFloat(e.querySelector('.fb-arc .val').getAttribute('stroke-dasharray'))-Math.max(0,Math.min(100,owant[i][1])))<0.1),
    orbColours:orbs.map((e,i)=>sp(e.style.getPropertyValue('--c'))===sp(owant[i][2])),
-   orbOneRow:new Set(orc.map(r=>Math.round(r.top))).size===1, orbTap:orc.every(r=>r.width>=44&&r.height>=44),
-   /* the row of four starts and ends on Flow's own track edges */
+   /* TWO ROWS OF TWO, NOT ONE ROW OF FOUR, 1 December, his words: "do those
+      2 by 2... what can we do to maximize their button space." Same four,
+      same reading order, the top pair level with each other and the
+      bottom pair level with each other, the bottom pair strictly under
+      the top one, so a reader's eye still lands on Vitality first. */
+   orbOneRow:orc.length===4&&Math.round(orc[0].top)===Math.round(orc[1].top)
+    &&Math.round(orc[2].top)===Math.round(orc[3].top)&&orc[2].top>orc[0].bottom-0.5,
+   orbTap:orc.every(r=>r.width>=44&&r.height>=44),
+   /* the grid still starts and ends on Flow's own track edges, column
+      position carrying that regardless of how many rows sit under it */
    orbEdges:orc.length===4&&bars.length===1?[+(orc[0].left-bars[0].querySelector('.rb-t').getBoundingClientRect().left).toFixed(1),
     +(orc[3].right-bars[0].querySelector('.rb-t').getBoundingClientRect().right).toFixed(1)]:null,
    /* the wire is gone and gives its gutter back: nothing in the dock to the
@@ -7967,13 +8000,13 @@ console.log('\n=== the Field drawn three ways, and the switch between them (BP8)
  ok(JSON.stringify(dock.bar.names)==='["Flow"]',
   '1 December: Flow is the one amount left as a bar, the DQ row is gone, '+JSON.stringify(dock.bar.names));
  ok(JSON.stringify(dock.bar.orbNames)==='["Vitality","Awareness","Will","Radiance"]'&&dock.bar.orbOneRow&&dock.bar.orbTap,
-  '1 December: the four are buttons in one row, in reading order, each at the 44px floor, '+JSON.stringify(dock.bar.orbNames));
+  '1 December: the four are buttons 2 by 2, in reading order, each at the 44px floor, '+JSON.stringify(dock.bar.orbNames));
  ok(dock.bar.orbFills.every(Boolean)&&dock.bar.orbColours.every(Boolean),
   'OG, OT: each ring is filled to its own figure in its element\'s colour, radiance in light, '+JSON.stringify([dock.bar.orbFills,dock.bar.orbColours]));
  ok(dock.bar.orbEdges&&dock.bar.orbEdges.every(x=>Math.abs(x)<1),
-  '16 November symmetry: the row of four starts and ends on Flow\'s own edges, '+JSON.stringify(dock.bar.orbEdges));
- ok(JSON.stringify(dock.bar.pairNames)==='[["CQ","DQ"],["Positive","Negative"],["Masculine","Feminine"]]',
-  '1 December: three pairs, and the coherence pair reads CQ at one end and DQ at the other, '+JSON.stringify(dock.bar.pairNames));
+  '16 November symmetry: the grid of four starts and ends on Flow\'s own edges, '+JSON.stringify(dock.bar.orbEdges));
+ ok(JSON.stringify(dock.bar.pairNames)==='[["CQ","DQ"],["Positive","Negative"],["Masculine","Feminine"],["Right action","Wrong action"]]',
+  '1 December: four pairs, and the coherence pair reads CQ at one end and DQ at the other, '+JSON.stringify(dock.bar.pairNames));
  ok(dock.bar.stacked&&dock.bar.oneColumn,'r1: every bar stacked one on top of the next, in one column of one width, '+JSON.stringify({stacked:dock.bar.stacked,oneColumn:dock.bar.oneColumn}));
  ok(dock.bar.tall>=44,'r1: every row at the 44px floor, '+JSON.stringify(dock.bar.heights));
  ok(dock.bar.fills.every(Boolean),'OG, r1: every amount is filled to its own figure, and Flow is its cells, '+JSON.stringify(dock.bar.fills));
@@ -8111,9 +8144,11 @@ console.log('\n=== the Field drawn three ways, and the switch between them (BP8)
    shadowCircle:(document.querySelector('#fbar [data-fb=shadow]')||{getAttribute:()=>''}).getAttribute('aria-label'),
    overlay:!!document.getElementById('rlink'),
    rail2:document.body.classList.contains('rail2')};});
- /* NAMED CHANGE, 1 December: three pairs and Flow are the rows, the four
-    are buttons and not rows, and DQ is the pair's other end and no row */
- ok(om.rows===4&&om.hashes===0&&om.cohName==='CQ,DQ'&&!om.dqRow,'1 December: four rows, no hash column, coherence is CQ against DQ and DQ is no row of its own, '+JSON.stringify([om.rows,om.hashes,om.cohName,om.dqRow]));
+ /* NAMED CHANGE, 1 December round 2: Action joined coh/lean/bal as a
+    fourth pair, so four pairs and Flow are the rows now, the four orbs
+    are buttons and not rows, and DQ is still the coherence pair's other
+    end and no row of its own */
+ ok(om.rows===5&&om.hashes===0&&om.cohName==='CQ,DQ'&&!om.dqRow,'1 December: five rows, no hash column, coherence is CQ against DQ and DQ is no row of its own, '+JSON.stringify([om.rows,om.hashes,om.cohName,om.dqRow]));
  ok(om.cells===7&&om.wave===0&&om.flTall>=44,'r1: Flow is seven cells, one a seat, and the wave is gone, '+JSON.stringify({cells:om.cells,wave:om.wave,tall:om.flTall}));
  ok(om.healthyEnd===0&&Math.abs(om.tomEnd-(100-om.tomFlow))<0.1,
   'OM, r1: a healthy chain\'s step ends at the top, and a heavy person\'s ends at what reaches the crown, '+JSON.stringify({healthy:om.healthyEnd,tomas:om.tomEnd,flow:+om.tomFlow.toFixed(2)}));

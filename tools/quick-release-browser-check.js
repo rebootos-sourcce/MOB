@@ -148,16 +148,21 @@ function ok(c,msg){if(c){pass++;console.log('PASS '+msg);}else{fail++;console.er
      const ids=compute().carrying.slice(0,2).map(n=>n.i);
      const before=JSON.stringify(CURP.meter);
      const work=JSON.stringify(CURP.work);
+     // Seed a real redo branch without changing the current field.
+     undoPush('fixture prior change'); undoPop();
+     const history=JSON.stringify([undoList(),redoList()]);
+     const hadRedo=redoDepth()>0;
      relPick(ids);
      if(!RUN.plan.length){relClose();return {ok:false,why:'fixture plan'};}
      RUN.phase='run';RUN.idx=0;RUN.pass=1;RUN.halted=true;
      const save=pSaveSnap;
      try{pSaveSnap=()=>false;relCoolDown();}
      finally{pSaveSnap=save;}
-     const result={ok:RUN.saved===false&&RUN.recordRestored===true&&JSON.stringify(CURP.meter)===before&&JSON.stringify(CURP.work)===work,saved:RUN.saved,restored:RUN.recordRestored};
+     const result={ok:RUN.saved===false&&RUN.recordRestored===true&&JSON.stringify(CURP.meter)===before&&JSON.stringify(CURP.work)===work,saved:RUN.saved,restored:RUN.recordRestored,historyRestored:hadRedo&&JSON.stringify([undoList(),redoList()])===history};
      relClose();return result;
     });
     ok(refused.ok,tag+'native refused save restores local meter and work '+JSON.stringify(refused));
+    ok(refused.historyRestored,tag+'native refused save preserves prior Undo and Redo history');
     await p.reload({waitUntil:'load'});
     await p.waitForFunction(()=>document.documentElement.getAttribute('data-boot')==='ok',null,{timeout:30000});
     await p.waitForFunction(()=>document.body.classList.contains('booted'),null,{timeout:15000});
