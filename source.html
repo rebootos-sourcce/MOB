@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v3795 1a731291 2026-12-02 02:23"><head><meta charset="utf-8">
+<html lang="en" data-build="v3796 55267544 2026-12-02 04:35"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -8755,14 +8755,33 @@ body.tab-imprints .lsec[data-rail="right"]:not([data-sec="sel"]):not([data-sec="
 .imps-swb[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
 .imps-swb:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .imps-swb b{font-weight:600;font-variant-numeric:tabular-nums}
-/* the list scrolls inside the pane and its foot bar stands on the pane's
-   floor: margin-top:auto takes it down on a short list, sticky holds it
-   there on a long one */
+/* THE FOOT BAR IS OUT OF THE SCROLLING BOX, 2 December, a real fix and not
+   a padding guess. It used to be the last child inside the pane it scrolls
+   (#imp or #impvault), held to the floor by margin-top:auto on a short
+   list and position:sticky;bottom:0 on a long one. Sticky to the bottom of
+   a box that is itself scrolling pins the bar to that box's own last 52
+   pixels for the box's ENTIRE scroll range, because reaching its true,
+   unstuck position by scrolling to the very end is the same screen
+   position as being stuck: there is no scroll amount at which it is both
+   visible and not overlapping whatever real content's natural height
+   also reaches past that boundary. A list a little taller than its pane
+   (reproduced at 1280 by 600, tests/collide.js: the pane overflowed by 31
+   of the 52 the bar needs) put its own last pill exactly there, under a
+   bar a press could not reach. Padding added after the content, tried
+   first here, changed nothing, because the bar's screen position never
+   moved: only where the content's OWN last pixel falls, against that same
+   fixed boundary, decides the overlap, and no footer inside a list can
+   both scroll with it and never fall where a user's eye already read it
+   as fixed. So the bar is now #impbar, a plain sibling of #imp and
+   #impvault inside #impsl's own column, never inside the part that
+   scrolls, the same split a chat input bar below its own message list
+   uses. impRender and stImpsVault (ui/imprints.js, ui/storyui.js) each
+   paint it, whichever pane is the one currently shown. */
 #imp,#impvault{flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;
  scrollbar-width:thin;scrollbar-color:var(--edge-2) transparent}
 #imp[hidden],#impvault[hidden]{display:none}
-#imps .ip-bar{margin-top:auto;padding-top:12px;min-height:52px;position:sticky;bottom:0;
- background:var(--sunk);flex:0 0 auto}
+#impbar{flex:0 0 auto}
+#impbar .ip-bar{margin-top:0;padding-top:12px;min-height:52px;background:var(--sunk)}
 #imps .imps-vl{flex:0 0 auto}
 /* the five groupings wrap rather than run off the pane, the rail's own
    reason (.st-rail .ip-ctl, below) */
@@ -13657,6 +13676,7 @@ body.punch .en-rail .fb-b{border-color:transparent;box-shadow:none}
      </div>
      <div id="imp"></div>
      <div id="impvault" hidden></div>
+     <div id="impbar"></div>
     </div>
     <div class="imps-r" id="impsr">
      <div class="st-rl" id="strel" aria-label="Release"></div>
@@ -71624,10 +71644,14 @@ function impRender(){
      +' and nothing reaches the line yet. An address shows here once it does.</div>'
    : '<div class="ip-none">You have not written anything yet. '
      +'Whatever you write gets pulled apart and collected here.</div>';
-  /* the foot bar stands on an empty bank too, so the pane's foot stays
-     level with Run across the page whatever the bank holds */
-  h+='<div class="ip-bar"><span class="ip-sel"></span><button class="btn" id="impinfo" disabled>Detail</button></div>';
-  host.innerHTML=h; impWire(); return;}
+  host.innerHTML=h;
+  /* THE FOOT BAR IS #impbar NOW, 2 December, not part of what scrolls here;
+     see head.html's own note on #impbar for why. It still stands on an
+     empty bank, so the pane's foot stays level with Run across the page
+     whatever the bank holds. */
+  var ib=document.getElementById('impbar');
+  if(ib)ib.innerHTML='<div class="ip-bar"><span class="ip-sel"></span><button class="btn" id="impinfo" disabled>Detail</button></div>';
+  impWire(); return;}
  function cloud(list,gl,gi){var s='<div class="ip-cloud">';
   list.forEach(function(n){s+=impPill(n,maxW,IX,gl?gl[n.i]:0,gi&&gi[n.i]);});return s+'</div>';}
  if(IMP_GROUP==='band'){
@@ -71718,14 +71742,24 @@ function impRender(){
  /* HS sweep: "click a pill to select" told a person how to use the panel.
     The pills are buttons and the two controls beside this are disabled until
     one is pressed, so the empty half of this slot says nothing. */
- h+='<div class="ip-bar"><span class="ip-sel">'
+ host.innerHTML=h;
+ /* THE BAR IS #impbar NOW, 2 December, a real fix and not a padding guess
+    (head.html has the full account): a footer that both scrolls with its
+    list and stays pinned to that list's own floor overlaps whatever real
+    content the list's own last pixel reaches, for any list only a little
+    taller than its pane, no scroll amount fixes it, reproduced at 1280 by
+    600 against tests/collide.js. #impbar is a plain sibling of #imp and
+    #impvault, outside what scrolls, so the bar's screen position is fixed
+    and never shares a pixel with a pill. RELEASE LEFT THIS BAR, 27
+    November: on the Imprints page the release stands beside the bank with
+    its own Run, which runs exactly what is picked here (stRelModel), so a
+    second Release button one pane over was the same job twice. impWire
+    still binds #imprun if it is ever drawn. */
+ var ib=document.getElementById('impbar');
+ if(ib)ib.innerHTML='<div class="ip-bar"><span class="ip-sel">'
   +(picked.length?picked.length+' selected':'')+'</span>'
   +'<button class="btn" id="impinfo"'+(picked.length===1?'':' disabled')+'>Detail</button></div>';
- /* RELEASE LEFT THIS BAR, 27 November. On the Imprints page the release
-    stands beside the bank with its own Run, which runs exactly what is
-    picked here (stRelModel), so a second Release button one pane over was
-    the same job twice. impWire still binds #imprun if it is ever drawn. */
- host.innerHTML=h; impWire();
+ impWire();
  /* the Saboteur grouping is the chain's first rung, so its button is the plan's */
  lockApply(host.querySelector('[data-ig="sab"]'),'sab');}
 function impWire(){
@@ -73439,8 +73473,13 @@ function stImpsVault(){
  var n=stVaultRows().length;
  v.innerHTML='<div class="ip-hd"><span class="pm-eye" id="impvhd"></span>'
   +'<span class="ip-n">'+(n||'\u2013')+'</span></div>'
-  +'<div class="imps-vl" id="impvl"></div>'
-  +'<div class="ip-bar"><span class="ip-sel">'+(n?n+(n===1?' point released':' points released'):'')+'</span></div>';
+  +'<div class="imps-vl" id="impvl"></div>';
+ /* THE FOOT BAR IS #impbar, 2 December, outside what scrolls: see head.html
+    and ui/imprints.js's own note on #impbar for the real fix this is part
+    of, same bar the bank's own pane paints there, so the two panes' feet
+    stay level whichever is up, foot bar the same height as the bank's. */
+ var ib=document.getElementById('impbar');
+ if(ib)ib.innerHTML='<div class="ip-bar"><span class="ip-sel">'+(n?n+(n===1?' point released':' points released'):'')+'</span></div>';
  stVaultPaint(document.getElementById('impvhd'),document.getElementById('impvl'));}
 function stImpsWire(){
  var w=document.getElementById('impsw'); if(!w||w.dataset.on)return; w.dataset.on='1';
@@ -73465,7 +73504,7 @@ function stImpsRender(){
    sits in the document asserting a stale reading. The drill's column goes
    with it, since imp-sel is this page's alone. */
 function stImpsClear(){
- ['imp','impvault','strel','impsmp'].forEach(function(id){
+ ['imp','impvault','impbar','strel','impsmp'].forEach(function(id){
   var e=document.getElementById(id); if(e&&e.innerHTML)e.innerHTML='';});
  document.body.classList.remove('imp-sel');}
 
@@ -120398,5 +120437,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="009193105"></div>
+<div id="eof" hidden data-len="009195696"></div>
 </body></html>

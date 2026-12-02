@@ -1689,8 +1689,13 @@ function stImpsVault(){
  var n=stVaultRows().length;
  v.innerHTML='<div class="ip-hd"><span class="pm-eye" id="impvhd"></span>'
   +'<span class="ip-n">'+(n||'\u2013')+'</span></div>'
-  +'<div class="imps-vl" id="impvl"></div>'
-  +'<div class="ip-bar"><span class="ip-sel">'+(n?n+(n===1?' point released':' points released'):'')+'</span></div>';
+  +'<div class="imps-vl" id="impvl"></div>';
+ /* THE FOOT BAR IS #impbar, 2 December, outside what scrolls: see head.html
+    and ui/imprints.js's own note on #impbar for the real fix this is part
+    of, same bar the bank's own pane paints there, so the two panes' feet
+    stay level whichever is up, foot bar the same height as the bank's. */
+ var ib=document.getElementById('impbar');
+ if(ib)ib.innerHTML='<div class="ip-bar"><span class="ip-sel">'+(n?n+(n===1?' point released':' points released'):'')+'</span></div>';
  stVaultPaint(document.getElementById('impvhd'),document.getElementById('impvl'));}
 function stImpsWire(){
  var w=document.getElementById('impsw'); if(!w||w.dataset.on)return; w.dataset.on='1';
@@ -1715,7 +1720,7 @@ function stImpsRender(){
    sits in the document asserting a stale reading. The drill's column goes
    with it, since imp-sel is this page's alone. */
 function stImpsClear(){
- ['imp','impvault','strel','impsmp'].forEach(function(id){
+ ['imp','impvault','impbar','strel','impsmp'].forEach(function(id){
   var e=document.getElementById(id); if(e&&e.innerHTML)e.innerHTML='';});
  document.body.classList.remove('imp-sel');}
 

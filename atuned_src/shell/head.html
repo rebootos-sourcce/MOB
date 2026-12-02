@@ -8755,14 +8755,33 @@ body.tab-imprints .lsec[data-rail="right"]:not([data-sec="sel"]):not([data-sec="
 .imps-swb[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
 .imps-swb:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .imps-swb b{font-weight:600;font-variant-numeric:tabular-nums}
-/* the list scrolls inside the pane and its foot bar stands on the pane's
-   floor: margin-top:auto takes it down on a short list, sticky holds it
-   there on a long one */
+/* THE FOOT BAR IS OUT OF THE SCROLLING BOX, 2 December, a real fix and not
+   a padding guess. It used to be the last child inside the pane it scrolls
+   (#imp or #impvault), held to the floor by margin-top:auto on a short
+   list and position:sticky;bottom:0 on a long one. Sticky to the bottom of
+   a box that is itself scrolling pins the bar to that box's own last 52
+   pixels for the box's ENTIRE scroll range, because reaching its true,
+   unstuck position by scrolling to the very end is the same screen
+   position as being stuck: there is no scroll amount at which it is both
+   visible and not overlapping whatever real content's natural height
+   also reaches past that boundary. A list a little taller than its pane
+   (reproduced at 1280 by 600, tests/collide.js: the pane overflowed by 31
+   of the 52 the bar needs) put its own last pill exactly there, under a
+   bar a press could not reach. Padding added after the content, tried
+   first here, changed nothing, because the bar's screen position never
+   moved: only where the content's OWN last pixel falls, against that same
+   fixed boundary, decides the overlap, and no footer inside a list can
+   both scroll with it and never fall where a user's eye already read it
+   as fixed. So the bar is now #impbar, a plain sibling of #imp and
+   #impvault inside #impsl's own column, never inside the part that
+   scrolls, the same split a chat input bar below its own message list
+   uses. impRender and stImpsVault (ui/imprints.js, ui/storyui.js) each
+   paint it, whichever pane is the one currently shown. */
 #imp,#impvault{flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;
  scrollbar-width:thin;scrollbar-color:var(--edge-2) transparent}
 #imp[hidden],#impvault[hidden]{display:none}
-#imps .ip-bar{margin-top:auto;padding-top:12px;min-height:52px;position:sticky;bottom:0;
- background:var(--sunk);flex:0 0 auto}
+#impbar{flex:0 0 auto}
+#impbar .ip-bar{margin-top:0;padding-top:12px;min-height:52px;background:var(--sunk)}
 #imps .imps-vl{flex:0 0 auto}
 /* the five groupings wrap rather than run off the pane, the rail's own
    reason (.st-rail .ip-ctl, below) */
