@@ -18,7 +18,7 @@ const scriptNative=[cards.slice(cards.indexOf('const C3_VERB='),cards.indexOf('/
  get(release,'relRelTail',".trim();}"),get(release,'relShort','+t+\'.\':head;}')].join('\n');
 const a=new Function(native+'\n'+scriptNative+'\n'+qr+'\n'+[
  "var BY={1:{i:1,cf:'fixture',sq:1}}, profile={meter:{unique:[]}}, left=100;",
- "var run={id:'run',open:true,phase:'idle',quickLimit:25,rerun:false,pick:[BY[1]]};",
+ "var run={id:'run',open:true,phase:'idle',quickLimit:25,dose:1,rerun:false,pick:[BY[1]]};",
  "function planAllowance(){return {left:left};} function meterGiftAt(){return null;}",
  "function srcSafe(t){return t.includes('safety-fixture');} function relOpp(){return 'fixture opposite';}",
  "run.plan=meterPlanWhole(profile,[1],CHAN.map(c=>c[0]+c[2]),25,[1]);",
@@ -52,6 +52,11 @@ const owner=a.owner(()=>ctx,transport,fakeAbort);
  out=await p;ok('transport error is generic',out.code==='generation-failed'&&!JSON.stringify(out).includes('fixture secret'));
  ok('error clears pending',!owner.pending());
  const before=calls.length;
+ for(const dose of [25,50,100]){
+  a.run.dose=dose;
+  ok('v1 multi-pass dose '+dose+' never crosses transport',(await owner.start('dose','synthetic concern')).code==='native-dose'&&calls.length===before);
+ }
+ a.run.dose=1;
  ok('invalid input never leaves host',(await owner.start('g','')).code==='input'&&calls.length===before);
  ok('normalized safety stop before transport',(await owner.start('h','ｓａｆｅｔｙ-fixture')).code==='safety-route'&&calls.length===before);
  ok('missing transport fails closed',(await a.owner(()=>ctx,null,fakeAbort).start('i','text')).code==='transport-unavailable');
@@ -163,6 +168,8 @@ const owner=a.owner(()=>ctx,transport,fakeAbort);
  const build=async()=>{let x=await nativeOwner.start('native','synthetic concern');await nativeOwner.review(x);return {x,s:nativeOwner.claimNative(x)};};
  let pair=await build();nativeOwner.cancel();ok('cancel clears claimed script',pair.s.head(a.at(pair.x.snapshot.keys[0]))===null);
  pair=await build();await nativeOwner.start('replacement','synthetic concern');ok('supersession clears claimed script',pair.s.head(a.at(pair.x.snapshot.keys[0]))===null);
+ pair=await build();a.run.dose=25;ok('dose change revokes claimed head',pair.s.head(a.at(pair.x.snapshot.keys[0]))===null);a.run.dose=1;
+ ok('restoring dose does not resurrect script',pair.s.head(a.at(pair.x.snapshot.keys[0]))===null);
  pair=await build();a.run.phase='done';ok('completed run clears claimed script',pair.s.head(a.at(pair.x.snapshot.keys[0]))===null);a.run.phase='idle';
  pair=await build();let oldPlan=a.run.plan;a.run.plan=oldPlan.slice(1);ok('changed plan clears script',pair.s.head(a.at(pair.x.snapshot.keys[0]))===null);a.run.plan=oldPlan;
  const longOwner=a.owner(()=>ctx,async req=>{let r=response(req);let row=r.lines.find(x=>x.key.includes('truth'));row.tail='one two three four five six seven eight nine';return r;},fakeAbort,async()=>true);

@@ -10,7 +10,7 @@ const CHAN=new Function(release.match(/var CHAN=\[[^\n]+;/)[0]+'return CHAN;')()
 const a=new Function('BY','LINES_PER_CH','meterKey','meterBudget','meterPlanWhole','srcSafe','CHAN',
  qr+'\nreturn {prepare:qrPrepare,bind:qrBindResponse};')(BY,LINES_PER_CH,meterKey,meterBudget,meterPlanWhole,srcSafe,CHAN);
 const profile=E.blankProfile('Synthetic Quick Release fixture'),pick=Object.values(BY).filter(n=>n&&n.cf).slice(0,2);
-const run={id:'native-fixture',open:true,phase:'idle',quickLimit:25,rerun:false,pick};
+const run={id:'native-fixture',open:true,phase:'idle',quickLimit:25,dose:1,rerun:false,pick};
 run.plan=meterPlanWhole(profile,pick.map(n=>n.i),CHAN.map(c=>c[0]+c[2]),meterBudget(profile).cap,pick.map(n=>n.sq));
 let n=0;const ok=(m,c)=>{if(!c)throw Error(m);n++;console.log('PASS '+m);};
 const start=t=>a.prepare(run,profile,'fixture-scope','fixture-request',t);

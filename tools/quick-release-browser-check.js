@@ -94,6 +94,7 @@ function ok(c,msg){if(c){pass++;console.log('PASS '+msg);}else{fail++;console.er
      if(!n)return {ok:false,why:'fixture address'};
      const before=JSON.stringify(CURP.meter),work=JSON.stringify(CURP.work);
      relPick([n.i],{quickLimit:25});
+     const priorDose=RUN.dose;RUN.dose=1;
      let scope='synthetic-browser-scope',sent=0,reviewed=0;
      const owner=qrRequestOwner(()=>({run:RUN,profile:CURP,scope}),
       async(req,signal)=>{sent++;return {version:1,requestId:req.requestId,lines:req.keys.map((key,i)=>({key,tail:'holding concern '+i}))};},
@@ -120,9 +121,35 @@ function ok(c,msg){if(c){pass++;console.log('PASS '+msg);}else{fail++;console.er
       scope='synthetic-browser-scope';
       const staysRevoked=handle.head(relAt(0))===null;
       return {ok:denied&&exact&&once&&closed&&revoked&&staysRevoked&&sent===1&&reviewed===1&&JSON.stringify(CURP.meter)===before&&JSON.stringify(CURP.work)===work,keys:RUN.plan.length,sent,reviewed,exact,closed,revoked,staysRevoked};
-     }finally{owner.cancel();relClose();}
+     }finally{owner.cancel();RUN.dose=priorDose;relClose();}
     });
     ok(script.ok,tag+'actual native browser script review render timing and closed launch '+JSON.stringify(script));
+    // The native pass walker now reads a different card line on each pass.
+    // V1 must refuse every multi-pass request before transport. The read-only
+    // schedule is the exact native line coordinate, not an extra meter key.
+    const passPlan=await p.evaluate(async()=>{
+     const n=Object.values(BY).find(x=>x&&x.cf);
+     if(!n)return {ok:false,why:'fixture address'};
+     relPick([n.i],{quickLimit:25});
+     const priorDose=RUN.dose,before=JSON.stringify(CURP.meter);
+     let sent=0,counts=[],valid=true;
+     const owner=qrRequestOwner(()=>({run:RUN,profile:CURP,scope:'synthetic-pass-plan'}),async()=>{sent++;return {};});
+     try{
+      for(const dose of [25,50,100]){
+       RUN.dose=dose;
+       const plan=qrNativePassPlan(RUN,CURP),res=await owner.start('synthetic-dose','Synthetic concern about a meeting');
+       if(!plan)return {ok:false,why:'pass schedule'};
+       counts.push(plan.steps.length);
+       valid=valid&&plan.dose===dose&&Object.isFrozen(plan)&&Object.isFrozen(plan.steps)&&plan.steps.length===RUN.plan.length*dose&&res.code==='native-dose';
+       valid=valid&&plan.steps.every((row,i)=>{
+        const at=relAt(Math.floor(i/dose)),pass=i%dose,actual=relPassAt(at,pass);
+        return Object.isFrozen(row)&&row.key===at.key&&row.pass===pass&&row.line===actual.line;
+       });
+      }
+      return {ok:valid&&sent===0&&JSON.stringify(CURP.meter)===before,counts,sent};
+     }finally{owner.cancel();RUN.dose=priorDose;relClose();}
+    });
+    ok(passPlan.ok,tag+'native multi-pass schedule exact; head-only v1 transport refused '+JSON.stringify(passPlan));
     // The actual local writer must spend only the immutable reached prefix.
     // All writes stay in this disposable browser context; HTTP(S) is blocked.
     const settled=await p.evaluate(()=>{

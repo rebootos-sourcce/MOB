@@ -13,7 +13,7 @@ const native=[schema.match(/const LINES_PER_CH=\d+;/)[0],plan.match(/const RUN_M
  get(schema,'meterBudget','allow:a};}')].join('\n');
 const a=new Function(native+'\n'+qr+'\n'+[
  "var left=100, BY={}, calls=[], safeEnabled=true; for(var i=1;i<=12;i++)BY[i]={i:i,cf:'fixture',sq:i};",
- "var profile={meter:{unique:[]}},run={id:'run-a',open:true,phase:'idle',quickLimit:50,rerun:false,pick:Object.values(BY)};",
+ "var profile={meter:{unique:[]}},run={id:'run-a',open:true,phase:'idle',quickLimit:50,dose:1,rerun:false,pick:Object.values(BY)};",
  "function planAllowance(){return {left:left};} function meterGiftAt(){return null;}",
  "function srcSafe(t){calls.push(t);return t.includes('safety-fixture');}",
  "run.plan=meterPlanWhole(profile,run.pick.map(n=>n.i),CHAN.map(c=>c[0]+c[2]),25,run.pick.map(n=>n.sq));",

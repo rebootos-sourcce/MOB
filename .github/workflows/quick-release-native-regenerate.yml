@@ -74,8 +74,8 @@ jobs:
           set -euo pipefail
           QR_SHOTS="$RUNNER_TEMP/qr-shots" node tools/quick-release-browser-check.js | tee "$RUNNER_TEMP/qr-source-browser.log"
           QR_SHOTS="$RUNNER_TEMP/qr-shots" ATUNED_FILE=atuned-packed.html node tools/quick-release-browser-check.js | tee "$RUNNER_TEMP/qr-packed-browser.log"
-          grep -Fx '38 passed, 0 failed' "$RUNNER_TEMP/qr-source-browser.log"
-          grep -Fx '38 passed, 0 failed' "$RUNNER_TEMP/qr-packed-browser.log"
+          grep -Fx '40 passed, 0 failed' "$RUNNER_TEMP/qr-source-browser.log"
+          grep -Fx '40 passed, 0 failed' "$RUNNER_TEMP/qr-packed-browser.log"
           printf '## Quick Release candidate browser acceptance\n\nRun %s, trigger %s\n\n' "$GITHUB_RUN_ID" "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
           tail -n 1 "$RUNNER_TEMP/qr-source-browser.log" >> "$GITHUB_STEP_SUMMARY"
           tail -n 1 "$RUNNER_TEMP/qr-packed-browser.log" >> "$GITHUB_STEP_SUMMARY"
