@@ -1216,3 +1216,231 @@ function conversationFixture077(src){
 const conv077=conversationFixture077(insight074);
 console.log('Contextual Insight answer checks: '+conv077.filter(Boolean).length+'/'+conv077.length);
 if(conv077.some(x=>!x))process.exitCode=1;
+
+/* R078: synthetic registered hierarchy, provenance, and no sideways walk. */
+function traceConversationFixture078(src){
+ const kinds={sab:'sabs',cx:'cxs',hy:'hys',sup:'sups'};
+ const pat=(kind,nm,parts)=>({kind,nm,parts});
+ const a=pat('sab','Alpha',[{i:1}]),b=pat('sab','Beta',[{i:2}]);
+ const c=pat('cx','Choice',[a]),d=pat('hy','Higher',[c]),e=pat('sup','Summit',[d]);
+ const r={rec:'private-record-id',sabs:[a,b],cxs:[c],hys:[d],sups:[e],maskRing:[{nm:'Guard'},{nm:'Other mask'}]};
+ const read=(s)=>({ok:true,id:{key:s.kind+':'+(s.nm||s.i),title:s.nm||'Address'},pages:[]});
+ const api=new Function('INS_LIST','insFind','insightRead','insSelKey',src.slice(src.indexOf('function insightPatternCascade('))+'\nreturn {context:insightConversationContext,answer:insightConversationAnswer};')(kinds,(r,k,n)=>(r[kinds[k]]||[]).find(x=>x.nm===n),read,s=>s.kind+':'+(s.nm||s.i));
+ const nodes=[['pattern','1','known'],['pattern','2','known'],['saboteur','Alpha'],['saboteur','Beta'],['complex','Choice'],['hyper_complex','Higher'],['super_complex','Summit'],['mask','Guard'],['mask','Other mask'],['archetype','Sage'],['domain','Learning'],['character',r.rec],['story','private-story-1','known'],['story','private-story-2','known'],['story','private-story-3','known']].map(([type,id,src])=>({type,id,src:src||'inferred',secret:'private payload'}));
+ const edge=(from,to,src='inferred',derived=true,kind='supports')=>({from,to,src,derived,edge:kind,secret:'private payload'});
+ const g={nodes,edges:[
+ edge('pattern:1','saboteur:Alpha'),edge('pattern:2','saboteur:Beta'),edge('saboteur:Alpha','complex:Choice'),edge('complex:Choice','hyper_complex:Higher'),edge('hyper_complex:Higher','super_complex:Summit'),edge('super_complex:Summit','mask:Guard'),edge('mask:Guard','archetype:Sage'),edge('mask:Other mask','archetype:Sage'),edge('archetype:Sage','domain:Learning'),edge('domain:Learning','character:'+r.rec),
+ edge('story:private-story-1','pattern:1'),edge('story:private-story-1','pattern:1','user_confirmed'),edge('story:private-story-2','pattern:1','user_confirmed'),edge('story:private-story-3','pattern:2'),edge('story:private-story-3','pattern:1','inferred',false),edge('story:private-story-3','pattern:1','proposed'),edge('super_complex:Summit','mask:Other mask','inferred',false),edge('saboteur:Beta','complex:Choice','inferred',true,'causes'),edge('pattern:1','saboteur:Alpha')
+ ]};
+ const opts={safe:false,upper:true,graphRecord:r.rec,addresses:[{i:1,cf:'Fear'},{i:2,cf:'Anger'}]};
+ const before=JSON.stringify([r,g]), sel={kind:'cx',nm:'Choice'}, x=api.context(sel,r,g,opts);
+ const mask=api.context({kind:'mask',nm:'Guard'},r,g,opts), fet=api.context({kind:'fet',nm:'Fear'},r,g,opts);
+ const locked=api.context(sel,{...r,locked:['mask']},g,opts), noUpper=api.context(sel,r,g,{...opts,upper:false}), stale=api.context(sel,r,g,{...opts,graphRecord:'other'});
+ const keys=(x,d)=>x.cascade[d].map(n=>n.key).sort().join('|');
+ const ans=q=>api.answer(x,q);
+ return [
+ keys(x,'ancestors')==='arch:Sage|character:whole|dom:Learning|hy:Higher|mask:Guard|sup:Summit',
+ keys(x,'descendants')==='addr:1|sab:Alpha',
+ x.cascade.edges.length===8,
+ new Set(x.cascade.edges.map(e=>e.parent+'>'+e.child)).size===8,
+ !JSON.stringify(x).includes('private'),
+ !JSON.stringify(x).includes('Other mask'),
+ !JSON.stringify(x).includes('Beta'),
+ keys(mask,'descendants')==='addr:1|cx:Choice|hy:Higher|sab:Alpha|sup:Summit',
+ keys(mask,'ancestors')==='arch:Sage|character:whole|dom:Learning',
+ keys(fet,'descendants')==='addr:1',
+ keys(fet,'ancestors').includes('character:whole'),
+ keys(locked,'ancestors')==='hy:Higher|sup:Summit',
+ keys(noUpper,'ancestors')==='hy:Higher|sup:Summit',
+ keys(stale,'ancestors')==='hy:Higher|sup:Summit'&&stale.provenance===null,
+ x.provenance.total===2&&x.provenance.inferred===1&&x.provenance.confirmed===2,
+ mask.provenance.total===2&&fet.provenance.total===2,
+ ans('How do you know?').kind==='provenance',
+ ans('What is the evidence?').segments[0].text.includes('2 journal entries'),
+ ans('How does Sage relate to this?').keys[0]==='arch:Sage',
+ ans('What is the link to Alpha?').segments[0].text.includes('below'),
+ ans('How does Other mask relate to this?')===null,
+ ans('How does Beta relate to this?')===null,
+ ans('How does Sage cause this?')===null,
+ ans('What are the parents?').segments[0].src.includes('trace:arch:Sage'),
+ ans('What are the parents?').segments.every(s=>!s.text.includes('private')),
+ api.context(sel,r,g,{...opts,safe:true})===null,
+ JSON.stringify([r,g])===before
+ ];
+}
+const trace078=traceConversationFixture078(insight074);
+console.log('Contextual trace scope checks: '+trace078.filter(Boolean).length+'/'+trace078.length);
+if(trace078.some(x=>!x))process.exitCode=1;
+
+/* R079 compositional discourse regression. The same explicit relation can
+   carry new task objects without writing another sentence recognizer.
+   Positive and abstention fixtures are developer-authored, not blind ratings. */
+function discourseFixture079(ui,E){
+ const start=ui.indexOf('function srcPeerDiscourseFrame('), end=ui.indexOf('function srcHeardLines(',start);
+ const row=ui.slice(ui.indexOf('function srcPeerRowMatches('),ui.indexOf('function srcPeerAdjacent('));
+ const api=new Function('srcSafe','srcIntent',row+ui.slice(start,end)+'\nreturn {frame:srcPeerDiscourseFrame,compose:srcPeerDiscourseCompose,window:srcPeerDiscourseWindow,defer:srcPeerDiscourseDefersAsk};')(E.srcSafe,E.srcIntent);
+ const cases=[
+ [['I wanted to restore the dresser.','I started restoring the dresser.','I finished it.'],'You wanted to restore the dresser. You got started, and you’ve finished it.'],
+ [['I planned to repaint my studio.','I began repainting my studio.','I completed repainting my studio.'],'You planned to repaint your studio. You got started, and you’ve completed it.'],
+ [['I hoped to organize the pantry.','I started organizing the pantry.','I finished organizing the pantry.'],'You hoped to organize the pantry. You got started, and you’ve finished it.'],
+ [['I intended to draft the proposal.','I continued drafting the proposal.','I completed it.'],'You intended to draft the proposal. You kept working on it, and you’ve completed it.'],
+ [['I felt nervous about the recital.','I feel nervous about the recital.','Now I feel relieved about the recital.'],'You felt nervous about the recital. Now you feel relieved.'],
+ [['I felt confused about my schedule.','I feel confused about my schedule.','I now feel hopeful about my schedule.'],'You felt confused about your schedule. Now you feel hopeful.'],
+ [['I feel disappointed about the audition, but I feel hopeful about the next rehearsal.'],'You feel disappointed about the audition, but you feel hopeful about the next rehearsal.'],
+ [['I felt worried about my rent and I feel glad about my new job.'],'You felt worried about your rent, and you feel glad about your new job.'],
+ [['I feel not worried about the exam but I feel anxious about the results.'],'You don’t feel worried about the exam, but you feel anxious about the results.'],
+ [['I felt grateful about the invitation yet I felt uneasy about the venue.'],'You felt grateful about the invitation, yet you felt uneasy about the venue.'],
+ [['I wanted to restore the dresser.','I started restoring the table.','I finished it.'],null],
+ [['I wanted to restore the dresser.','I started restoring the dresser.','I finished restoring the chair.'],null],
+ [['I wanted to restore the dresser.','She started restoring the dresser.','I finished it.'],null],
+ [['I wanted to restore the dresser.','I might start restoring the dresser.','I finished it.'],null],
+ [['I wanted to restore the dresser.','I started restoring the dresser.','I did not finish it.'],null],
+ [['I wanted to restore the dresser.','I started restoring the dresser.','I finished it?'],null],
+ [['I wanted to restore the dresser.','I started restoring the dresser.','I finished it because she asked.'],null],
+ [['I wanted to restore the dresser.','I finished it.'],null],
+ [['I wanted to restore my dresser.','I started restoring the dresser.','I finished it.'],null],
+ [['I wanted to restore a dresser.','I started restoring a dresser.','I finished it.'],null],
+ [['I felt nervous about my recital.','I feel nervous about the recital.','Now I feel relieved about the recital.'],null],
+ [['I felt nervous about the recital.','I feel nervous about the meeting.','Now I feel relieved about the recital.'],null],
+ [['I felt nervous about the recital.','I feel nervous about the recital.','I feel relieved about the recital.'],null],
+ [['I felt nervous about the recital.','I feel not nervous about the recital.','Now I feel relieved about the recital.'],null],
+ [['I felt nervous about the recital.','I feel nervous about the recital.','Now she feels relieved about the recital.'],null],
+ [['My friend said I felt angry about the move but I feel glad about the job.'],null],
+ [['I feel angry about the move because I feel glad about the job.'],null],
+ [['I feel angry about the move but I feel angry about the job.'],null],
+ [['I feel angry about the move but I feel glad about the move.'],null],
+ [['I feel angry about this but I feel glad about the job.'],null],
+ [['I feel angry about the move but I feel glad about the job?'],null]
+ ];
+ const results=cases.map(([turns,want])=>{
+  const a=api.compose(turns), line=a?.line||null;
+  const vetted=!a||E.srcVetSay(a.line,{text:a.support,ledger:E.evLedger(turns.at(-1),[],{})},null).ok;
+  return {turns,want,line,vetted,ok:line===want&&vetted};
+ });
+ const input=cases[0][0], text=input.join('\n');let off=0;
+ const rows=input.map(t=>{let a=off;off+=t.length+1;return {w:'me',t,a,b:a+t.length};});
+ const controls=[
+  api.window(rows,text,0).length===3,
+  api.window(rows,text,rows[1].a).length===2,
+  api.window(rows,text+' new',0).length===0,
+  api.window(rows.map((r,i)=>i===1?{...r,t:'edited'}:r),text,0).length===1,
+  api.window(rows.map((r,i)=>i===1?{...r,scope:'listen_pause'}:r),text,0).length===1,
+  api.window(rows,text,-1).length===0,
+  api.window(rows,text,rows[2].a).length===1,
+  api.frame('I felt worried about my rent.').topic==='my rent',
+  api.frame('I planned to restore the dresser.').task==='restore the dresser',
+  api.frame('I finished it.').ref==='it',
+  api.frame('I did not finish it.')===null,
+  api.frame('I feel worried about what she said.')===null,
+  api.defer({sp:'contrast|discourse|transition|a'}),!api.defer({sp:'contrast|discourse|trajectory|a'}),!api.defer({sp:'contrast|old'}),!api.defer(null)
+ ];
+ return {results,controls};
+}
+const discourse079=discourseFixture079(ui,E);
+const discourseBad=discourse079.results.filter(r=>!r.ok);
+console.log('Discourse composition: '+(discourse079.results.length-discourseBad.length)+'/'+discourse079.results.length+'; window/frame controls: '+discourse079.controls.filter(Boolean).length+'/'+discourse079.controls.length);
+if(discourseBad.length||discourse079.controls.some(x=>!x)){console.log(JSON.stringify(discourseBad));process.exitCode=1;}
+
+/* R080: proposition revision, two named-turn links and uncertainty.
+   These are deterministic regressions, not quality ratings. */
+function discourseRevision080(ui,E){
+ const a=ui.indexOf('function srcPeerDiscourseFrame('),b=ui.indexOf('function srcHeardLines(',a);
+ const rows=ui.slice(ui.indexOf('function srcPeerRowMatches('),ui.indexOf('function srcPeerAdjacent('));
+ const api=new Function('srcSafe','srcIntent',rows+ui.slice(a,b)+'\nreturn {next:srcPeerDiscourseNext,compose:srcPeerDiscourseCompose,frame:srcPeerDiscourseFrame,window:srcPeerDiscourseWindow,defer:srcPeerDiscourseDefersAsk};')(E.srcSafe,E.srcIntent);
+ const cases=[
+ [["I felt upset about the session.","Actually, I felt relieved about the session."],"Got it. You felt relieved about the session."],
+ [["I feel nervous about my travel plans.","I mean, I don't feel nervous about my travel plans."],"I see. You don’t feel nervous about your travel plans."],
+ [["I felt confused about the class.","Now I feel confident about the class."],"You felt confused about the class. Now you feel confident."],
+ [["I planned to replace the filter.","I finished replacing the filter."],"You planned to replace the filter, and you’ve finished it."],
+ [["I hoped to repair my guitar.","I started repairing my guitar."],"You hoped to repair your guitar, and you’ve started."],
+ [["I wanted to review the budget.","I continued reviewing the budget."],"You wanted to review the budget, and you’ve kept working on it."],
+ [["I felt sad about the gathering.","I feel glad about the weekend."],"You feel glad about the weekend."],
+ [["I felt worried about the ferry.","Actually, my sister felt worried about the ferry."],"Your sister felt worried about the ferry."],
+ [["I feel uncertain about the lease.","I might sign the lease."],"You might sign the lease."],
+ [["I wanted to paint the door.","I started painting the shelf."],"You started painting the shelf."],
+ [["I felt upset about the session.","Actually, I felt relieved about the holiday."],null],
+ [["I felt upset about the session.","Actually, she felt relieved about the session."],null],
+ [["I felt upset about the session.","Actually, I might feel relieved about the session."],null],
+ [["I felt upset about the session.","Actually, I felt relieved about the session?"],null],
+ [["I felt upset about my session.","Actually, I felt relieved about the session."],null],
+ [["I felt upset about the session.","Actually, I feel relieved about the session."],null],
+ [["I felt upset about the session.","Now I feel relieved about my session."],null],
+ [["I feel upset about the session.","Now I feel relieved about the session."],null],
+ [["I want to repair the filter.","I finished repairing the filter."],null],
+ [["I wanted to repair the filter.","I finished it."],null],
+ [["I wanted to repair a filter.","I started repairing a filter."],null],
+ [["I felt worried about the lease.","I might sign the lease if they ask."],null],
+ [["I felt worried about the lease.","I didn't feel not worried about the lease."],null],
+ [["I felt worried about the lease.","Actually, my sister said I was worried about the lease."],null]
+ ];
+ const results=cases.map(([turns,want])=>{const r=api.next(turns),line=r?.line||null;
+  return {turns,want,line,ok:line===want&&(!r||E.srcVetSay(line,{text:r.support,ledger:E.evLedger(turns.at(-1),[],{})},null).ok)};});
+ const controls=[
+  api.frame("I don't feel worried about the lease.").polarity==='negative',
+  api.frame("I did not feel worried about the lease.").tense==='past',
+  api.frame("I didn't feel not worried about the lease.")===null,
+  api.compose(['I want to repair the filter.','I started repairing the filter.','I finished it.'])===null,
+  api.defer({sp:'contrast|discourse|correction|a'}),
+  api.defer({sp:'contrast|discourse|attribution|a'}),
+  !api.defer({sp:'contrast|discourse|uncertainty|a'}),
+  !api.defer({sp:'contrast|discourse|current|a'})
+ ];
+ return {results,controls};
+}
+const revision080=discourseRevision080(ui,E);
+const revisionBad=revision080.results.filter(r=>!r.ok);
+console.log('Discourse revision: '+(revision080.results.length-revisionBad.length)+'/'+revision080.results.length+'; controls: '+revision080.controls.filter(Boolean).length+'/'+revision080.controls.length);
+if(revisionBad.length||revision080.controls.some(x=>!x)){console.log(JSON.stringify(revisionBad));process.exitCode=1;}
+
+/* R081: sustained exact discourse and uncertainty without assertion.
+   R080 response expectations above are intentionally revised only for
+   the approved expression change, retaining their semantic content. */
+function discourseLong081(ui,E){
+ const a=ui.indexOf('function srcPeerDiscourseFrame('),b=ui.indexOf('function srcHeardLines(',a);
+ const rows=ui.slice(ui.indexOf('function srcPeerRowMatches('),ui.indexOf('function srcPeerAdjacent('));
+ const api=new Function('srcSafe','srcIntent',rows+ui.slice(a,b)+'\nreturn {long:srcPeerDiscourseLong,question:srcPeerDiscourseQuestion,window:srcPeerDiscourseWindow,defer:srcPeerDiscourseDefersAsk};')(E.srcSafe,E.srcIntent);
+ const start='I planned to restore the chair.', work='I started restoring the chair.', keep='I continued restoring the chair.', end='I finished it.';
+ const cases=[
+ [[start,work,keep,end],'You planned to restore the chair. You kept working on it, and you’ve finished it.'],
+ [[start,work,keep,keep,end],'You planned to restore the chair. You kept working on it, and you’ve finished it.'],
+ [[start,work,keep,keep,keep,'I completed restoring the chair.'],'You planned to restore the chair. You kept working on it, and you’ve completed it.'],
+ [[start,work,'I continued restoring the table.',end],null],
+ [[start,work,'I continued restoring it.',end],null],
+ [[start,work,'I might continue restoring the chair.',end],null],
+ [[start,work,'Can we talk about something else?',end],null],
+ [[start,work,keep,'I finished restoring the table.'],null],
+ [[start,work,keep,'I finished it?'],null],
+ [[start,work,keep,'I did not finish it.'],null],
+ [[start,work,keep,'She finished it.'],null],
+ [[start,work,keep,keep,keep,keep,end],null],
+ [['I want to restore the chair.',work,keep,end],null],
+ [[start,work,'I finished restoring the chair.',end],null],
+ [[start,work,keep],null],
+ [[start,work,work,end],null],
+ [[start,keep,keep,end],null]
+ ];
+ const questions=[
+ [['I feel glad about the concert?'],'I’m not sure if you’re asking about feeling glad about the concert.'],
+ [['I felt worried about my appointment?'],'I’m not sure if you’re asking about feeling worried about your appointment.'],
+ [['I feel hopeful about the show.'],null],
+ [['I feel worried about this?'],null],
+ [['My friend feels worried about the show?'],null],
+ [['I feel not worried about the show?'],null],
+ [['I feel worried about the show because of my friend?'],null],
+ [['I feel worried about the show? Why?'],null],
+ [['I feel worried about what she said?'],null]
+ ];
+ const check=(group,fn)=>group.map(([turns,want])=>{const r=fn(turns),line=r?.line||null;return {turns,want,line,ok:line===want&&(!r||E.srcVetSay(line,{text:r.support,ledger:E.evLedger(turns.at(-1),[],{})},null).ok)};});
+ const results=check(cases,api.long).concat(check(questions,api.question));
+ const inputs=[start,work,keep,keep,keep,end], text=inputs.join('\n');let off=0;
+ const rr=inputs.map(t=>{const a=off;off+=t.length+1;return {w:'me',t,a,b:a+t.length};});
+ const controls=[api.window(rr,text,0,6).length===6,api.window(rr,text,0).length===3,
+  api.window(rr,text,rr[2].a,6).length===4,api.window(rr,text+' tail',0,6).length===0,
+  api.window(rr.map((r,i)=>i===2?{...r,t:'edited'}:r),text,0,6).length===3,
+  api.window(rr.map((r,i)=>i===2?{...r,scope:'listen_pause'}:r),text,0,6).length===3,
+  api.defer({sp:'contrast|discourse|uncertainty_question|a'}),!api.defer({sp:'contrast|discourse|trajectory|a'})];
+ return {results,controls};
+}
+const long081=discourseLong081(ui,E),longBad081=long081.results.filter(r=>!r.ok);
+console.log('Sustained discourse and question uncertainty: '+(long081.results.length-longBad081.length)+'/'+long081.results.length+'; controls: '+long081.controls.filter(Boolean).length+'/'+long081.controls.length);
+if(longBad081.length||long081.controls.some(x=>!x)){console.log(JSON.stringify(longBad081));process.exitCode=1;}

@@ -516,7 +516,7 @@ function fieldSayHeard(text){
  if(/^(more|next|go on|continue|keep going)$/.test(w)){ stkSayNote('asked'); fieldSayGo((STK_SAY.fpg||0)+1); return; }
  if(/^(again|repeat)$/.test(w)){ stkSayNote('asked'); fieldSayGo(STK_SAY.fpg||0); return; }
  if(/^(back|previous|before that)$/.test(w)){ stkSayNote('asked'); fieldSayGo(Math.max(0,(STK_SAY.fpg||0)-1)); return; }
- var context=insightConversationContext(STK_SAY.fsel,r,fieldSayGraph(r),Object.assign({},insCtx(),{addresses:W}));
+ var context=insightConversationContext(STK_SAY.fsel,r,fieldSayGraph(r),Object.assign({},insCtx(),{addresses:W,graphRecord:r.rec,upper:lockSees('mask')}));
  var answer=insightConversationAnswer(context,text);
  if(answer&&fieldSayCurrent()){
   stkSayNote('asked');

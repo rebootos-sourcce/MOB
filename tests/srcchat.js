@@ -1487,6 +1487,65 @@ require('./net.js').guardBrowser(browser);
       'quiet event acknowledgment respects entry-wide stop: '+JSON.stringify(quiet));
   }
 
+
+  console.log('\n=== compositional discourse across three committed turns, R079 ===');
+  {
+    async function replay079(inputs){
+      const p=await open(browser,1600,1000), rows=[];
+      try{
+        for(const input of inputs)rows.push(await p.evaluate(input=>{
+          const committed=srcTurnCommit(input), latest=SRC_CHAT.filter(r=>r.w==='src').pop();
+          return {committed,line:latest?.q||'',sp:latest?.sp||'',from:SRC_FROM,retained:ST_TEXT.includes(input)};
+        },input));
+        return {rows,errors:p.errs.slice()};
+      }finally{await p.cx.close();}
+    }
+    const task=await replay079(['I wanted to restore the dresser.','I started restoring the dresser.','I finished it.']);
+    const state=await replay079(['I felt nervous about the recital.','I feel nervous about the recital.','Now I feel relieved about the recital.']);
+    const shifted=await replay079(['I wanted to restore the dresser.','I started restoring the dresser.','Can we talk about something else?','I finished it.']);
+    const valid=x=>!x.errors.length&&x.rows.every(r=>r.committed&&r.retained);
+    ok([task,state,shifted].every(valid)&&task.rows[2].line==='You wanted to restore the dresser. You got started, and you’ve finished it.'&&state.rows[2].line==='You felt nervous about the recital. Now you feel relieved.'&&!shifted.rows[3].line.includes('dresser'),
+      'discourse composes exact task trajectory and explicit affect transition without crossing topic reset: '+JSON.stringify({task,state,shifted}));
+  }
+
+
+  console.log('\n=== explicit proposition revision and two-turn continuity, R080 ===');
+  {
+    async function replay080(inputs){
+      const p=await open(browser,1600,1000),rows=[];
+      try{
+        for(const input of inputs)rows.push(await p.evaluate(input=>{
+          const committed=srcTurnCommit(input), latest=SRC_CHAT.filter(r=>r.w==='src').pop();
+          return {committed,line:latest?.q||'',sp:latest?.sp||'',retained:ST_TEXT.includes(input),verdicts:SRC_VERDICTS.length};
+        },input));
+        return {rows,errors:p.errs.slice()};
+      }finally{await p.cx.close();}
+    }
+    const corrected=await replay080(['I felt upset about the session.','Actually, I felt relieved about the session.']);
+    const task=await replay080(['I planned to replace the filter.','I finished replacing the filter.']);
+    const attributed=await replay080(['I felt worried about the ferry.','Actually, my sister felt worried about the ferry.']);
+    const valid=x=>!x.errors.length&&x.rows.every(r=>r.committed&&r.retained);
+    ok([corrected,task,attributed].every(valid)&&corrected.rows[1].line==='Got it. You felt relieved about the session.'&&task.rows[1].line==='You planned to replace the filter, and you’ve finished it.'&&attributed.rows[1].line==='Your sister felt worried about the ferry.'&&corrected.rows[0].verdicts===corrected.rows[1].verdicts,
+      'explicit proposition correction and named-task continuity are conversational, not record mutations: '+JSON.stringify({corrected,task,attributed}));
+  }
+
+
+  console.log('\n=== sustained discourse and uncertainty, R081 ===');
+  {
+    const p=await open(browser,1600,1000);
+    try{
+      const inputs=['I planned to restore the chair.','I started restoring the chair.','I continued restoring the chair.','I continued restoring the chair.','I finished it.'];
+      const rows=[];
+      for(const input of inputs) rows.push(await p.evaluate(input=>{const committed=srcTurnCommit(input),r=SRC_CHAT.filter(x=>x.w==='src').pop();return {committed,line:r?.q||'',sp:r?.sp||''};},input));
+      ok(rows.every(r=>r.committed)&&rows[4].line==='You planned to restore the chair. You kept working on it, and you’ve finished it.'&&!p.errs.length,'sustained five-turn trajectory remains grounded: '+JSON.stringify(rows));
+    }finally{await p.cx.close();}
+    const q=await open(browser,1600,1000);
+    try{
+      const lines=await q.evaluate(()=>{srcTurnCommit('I feel worried about the concert.');srcTurnCommit('I feel glad about the concert?');return SRC_CHAT.filter(x=>x.w==='src').map(x=>x.q);});
+      ok(lines.at(-1)==='I’m not sure if you’re asking about feeling glad about the concert.'&&!q.errs.length,'question-shaped affect is not asserted: '+JSON.stringify(lines));
+    }finally{await q.cx.close();}
+  }
+
   await browser.close();
   console.log('\n===== ' + (n - fails.length) + ' passed, ' + fails.length + ' failed =====');
   if (fails.length) { fails.forEach(f => console.log('  FAIL  ' + f)); process.exit(1); }
