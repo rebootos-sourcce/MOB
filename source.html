@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v3830 6c2ff6a7 2026-12-02 17:37"><head><meta charset="utf-8">
+<html lang="en" data-build="v3834 d483cac1 2026-12-02 18:33"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -33325,6 +33325,134 @@ function insightRead(sel,r,g,o){
 function insightText(paras,speakOnly){
  return paras.map(function(p){
   return p.h+' '+p.segs.filter(function(s){return !speakOnly||s.speak;}).map(function(s){return s.text;}).join(' ');}).join(' ');}
+
+/* Read-only structural index for contextual Insight conversation. Unlike the
+   display's top-three summary, this keeps every registered edge below the
+   chosen pattern and every parent path above it. It never expands an
+   ancestor's unrelated children. Identity only: no story, raw record, body
+   place, figure, provider payload or action. The host must establish record
+   access and current selection before calling; this is not authorization.
+   Other selection types and evidence retrieval are separate host adapters. */
+function insightPatternCascade(sel,r,o){
+ if(!sel||!r||r.unread)return {ok:false,why:'unread'};
+ if(!o||o.safe!==false)return {ok:false,why:'unavailable'};
+ var kinds=['sab','cx','hy','sup'];
+ var address=sel.kind==='addr'&&Number.isInteger(sel.i)&&Array.isArray(o.addresses)&&o.addresses.some(function(n){return n&&n.i===sel.i;});
+ if(!address&&(kinds.indexOf(sel.kind)<0||typeof sel.nm!=='string'))return {ok:false,why:'unsupported'};
+ var locked=Array.isArray(r.locked)?r.locked:[];
+ var nodes=new Map(), down=new Map(), up=new Map(), visited=new Set();
+ function identity(x){
+  if(!x||typeof x!=='object')return null;
+  if(kinds.indexOf(x.kind)>=0&&locked.indexOf(x.kind)<0&&typeof x.nm==='string'&&x.nm)
+   return {key:x.kind+':'+x.nm,kind:x.kind,nm:x.nm};
+  if(!x.parts&&Number.isInteger(x.i)&&x.i>=0)
+   return {key:'addr:'+x.i,kind:'addr',i:x.i};
+  return null;
+ }
+ function link(a,b){
+  if(a===b)return;
+  if(!down.has(a))down.set(a,new Set());
+  if(!up.has(b))up.set(b,new Set());
+  down.get(a).add(b); up.get(b).add(a);
+ }
+ function scan(x){
+  var n=identity(x);if(!n)return;
+  if(!nodes.has(n.key))nodes.set(n.key,n);
+  if(visited.has(x))return;
+  visited.add(x);
+  if(n.kind==='addr'||!Array.isArray(x.parts))return;
+  x.parts.forEach(function(c){
+   var d=identity(c);if(!d)return;
+   // Only real downward pattern rungs or an address leaf.
+   if(d.kind!=='addr'&&kinds.indexOf(d.kind)>=kinds.indexOf(n.kind))return;
+   if(!nodes.has(d.key))nodes.set(d.key,d);
+   link(n.key,d.key);scan(c);
+  });
+ }
+ kinds.forEach(function(k){(Array.isArray(r[INS_LIST[k]])?r[INS_LIST[k]]:[]).forEach(scan);});
+ var root=address?'addr:'+sel.i:sel.kind+':'+sel.nm;
+ if(address&&!nodes.has(root))nodes.set(root,{key:root,kind:'addr',i:sel.i});
+ if(!address&&(!insFind(r,sel.kind,sel.nm)||!nodes.has(root)))return {ok:false,why:'gone'};
+ function walk(index,reverse){
+  var seen=new Set([root]),queue=[root],edges=[];
+  for(var i=0;i<queue.length;i++){
+   var a=queue[i];
+   (index.get(a)||[]).forEach(function(b){
+    edges.push(reverse?{parent:b,child:a}:{parent:a,child:b});
+    if(!seen.has(b)){seen.add(b);queue.push(b);}
+   });
+  }
+  return {nodes:queue.slice(1).map(function(k){return nodes.get(k);}),edges:edges};
+ }
+ var below=walk(down,false),above=walk(up,true);
+ return {ok:true,root:nodes.get(root),descendants:below.nodes,ancestors:above.nodes,
+  edges:above.edges.concat(below.edges)};
+}
+
+/* The conversation reads only the selected record and its registered paths.
+   Address leaves use the loaded canonical address table, never a guessed
+   node. A child emotion joins only paths from its own addresses. Other
+   selections keep the existing four Insight registers, without inventing
+   a hierarchy. The host supplies its current plan-filtered reading. */
+function insightConversationContext(sel,r,g,o){
+ if(!sel||!r||r.unread||!o||o.safe!==false)return null;
+ var read=insightRead(sel,r,g,o);
+ if(!read||!read.ok||read.safe)return null;
+ var opts={safe:false,addresses:o.addresses}, cascade=insightPatternCascade(sel,r,opts);
+ if(sel.kind==='fet'&&Array.isArray(o.addresses)){
+  var leaves=o.addresses.filter(function(n){return n&&n.cf===sel.nm&&Number.isInteger(n.i);});
+  var root={key:insSelKey(sel),kind:'fet',nm:sel.nm}, ancestors=new Map(), descendants=new Map(), edges=new Map();
+  leaves.forEach(function(n){
+   var x=insightPatternCascade({kind:'addr',i:n.i},r,opts);
+   if(!x.ok)return;
+   descendants.set(x.root.key,x.root);
+   x.ancestors.forEach(function(a){ancestors.set(a.key,a);});
+   x.edges.forEach(function(a){edges.set(JSON.stringify([a.parent,a.child]),a);});
+  });
+  cascade={ok:true,root:root,ancestors:Array.from(ancestors.values()),descendants:Array.from(descendants.values()),edges:Array.from(edges.values())};
+ }
+ var pages=read.pages.map(function(p){
+  var segments=[];
+  (p.paras||[]).forEach(function(pa){(pa.segs||[]).forEach(function(s){
+   if(s&&s.speak===true&&typeof s.text==='string'&&s.text&&s.kind!=='quote'&&s.kind!=='offer'
+       &&Array.isArray(s.src)&&s.src.length&&!/%/.test(s.text))
+    segments.push({text:s.text,kind:s.kind,src:s.src.slice()});
+  });});
+  return {reg:p.reg,segments:segments};
+ });
+ return {key:read.id.key,title:read.id.title,pages:pages,cascade:cascade.ok?cascade:null};
+}
+/* A bounded question vocabulary, not a second conversation engine or a
+   generative claim. No arbitrary utterance or private record leaves this
+   function. Exact known registers and registered chain relations only. */
+function insightConversationAnswer(ctx,text){
+ if(!ctx||typeof text!=='string')return null;
+ var q=text.toLowerCase().replace(/[^a-z0-9' ]+/g,' ').replace(/ +/g,' ').trim();
+ if(!q||q.length>240)return null;
+ var c=ctx.cascade, reg='';
+ var direct={
+  'what is it':'what','what is this':'what','what does it mean':'what','what does this mean':'what','explain this':'what',
+  'how does it work':'how','how does this work':'how','how does it work through me':'how','how does this work through me':'how',
+  'what does it do':'how','what does this do':'how','what can i do about it':'behaviour','what can i do about this':'behaviour',
+  'how is it built':'mechanic','how is this built':'mechanic','what is the mechanism':'mechanic'
+ };
+ reg=Object.prototype.hasOwnProperty.call(direct,q)?direct[q]:'';
+ if(reg){
+  var page=ctx.pages.filter(function(p){return p.reg===reg;})[0];
+  return page&&page.segments.length?{segments:page.segments.slice(),kind:'register'}:null;
+ }
+ var direction=/^(?:what (?:does (?:it|this) feed(?: into)?|sits above (?:it|this))|(?:what|which) (?:are )?(?:the |its )?(?:parents|ancestors)|(?:show|tell) me (?:the |its )?(?:parents|ancestors))$/.test(q)?'ancestors':
+  /^(?:what (?:is (?:it|this) (?:made|built) (?:of|from)|sits (?:under|below) (?:it|this))|(?:what|which) (?:are )?(?:the |its )?(?:children|descendants)|(?:show|tell) me (?:the |its )?(?:children|descendants))$/.test(q)?'descendants':'';
+ if(!c||!direction)return null;
+ var nodes=c[direction], names=nodes.filter(function(n){return typeof n.nm==='string';}), addresses=nodes.filter(function(n){return n.kind==='addr';});
+ var labels=names.map(function(n){return n.nm.replace(/ [+\/] /g,' with ');});
+ var segments=[];
+ if(labels.length)segments.push({text:(direction==='ancestors'?'The reading links it upward to ':'The reading links it downward to ')+labels.join(', ')+'.',kind:'mine',src:names.map(function(n){return 'r.'+INS_LIST[n.kind]+':'+n.nm;})});
+ if(addresses.length)segments.push({text:'The reading includes '+addresses.length+' '+(addresses.length===1?'address.':'addresses.'),kind:'model',src:addresses.map(function(n){return 'NODES.'+n.i+'.k';})});
+ if(!segments.length)segments.push({text:'No '+(direction==='ancestors'?'higher pattern':'lower part')+' is visible in this reading.',kind:'gap',src:['gap:visible-chain']});
+ else segments.push({text:'These are links in the reading, not causes.',kind:'model',src:['model:trace']});
+ return {kind:'relation',segments:segments,keys:nodes.map(function(n){return n.key;})};
+}
 
 try{window.__at&&window.__at('engine/insight.js');}catch(e){}
 
@@ -118297,6 +118425,8 @@ function insKeep(){var rd=document.getElementById('insrd'); if(rd&&INS_TOP.key==
 
 function railInsight(r){
  var host=document.getElementById('insight'); if(!host)return;
+ /* Revoke the old voice session before the rail paints a new selection. */
+ if(typeof fieldSayHold==='function')fieldSayHold();
  /* the talk ring's words follow the page it is on (ui/stksay.js) */
  if(typeof fieldSayHelloPaint==='function')fieldSayHelloPaint();
  var slot=document.getElementById('insaudio');
@@ -118638,11 +118768,11 @@ function railChain(r){
 /* the presses, delegated once: the rail is rebuilt on every render */
 document.addEventListener('click',function(e){
  var t=e.target; if(!t||!t.closest)return;
- /* on the Field the ring talks where it is, 1 December (fieldSayPress,
-    ui/stksay.js, has his words); on every other page it still goes to the
-    Journal and presses its hello */
- if(t.closest('.sum-hello')){
-  if(S.tab===TAB.FIELD&&typeof fieldSayPress==='function'){fieldSayPress(); return;}
+ /* The shared Insight ring talks in place. The separate Wisdom ring keeps
+    its existing route; the practitioner rail is not this rail. */
+ var hello=t.closest('.sum-hello');
+ if(hello){
+  if(typeof fieldSayIsRailButton==='function'&&fieldSayIsRailButton(hello)&&typeof fieldSayPress==='function'){fieldSayPress(); return;}
   setTab(TAB.STORY); if(typeof stHello==='function')stHello(); return;}
  var ad=t.closest('[data-irad]');
  if(ad){var n=BY[+ad.getAttribute('data-irad')]; if(n){S.pin=null; runNodeDrill(n);} return;}
@@ -118842,7 +118972,7 @@ function stkSayCut(){
  if(STK_SAY.phase==='speak'&&STK_SAY.vseq===SRC_VOICE.seq)srcVoiceCut();
  STK_SAY.phase='idle'; STK_SAY.playing=false; STK_SAY.live='';
  return true;}
-function stkSayIdle(){ stkSayCut(); STK_SAY.line=''; STK_SAY.mode=''; stkSayPaint(); }
+function stkSayIdle(){ stkSayCut(); STK_SAY.line=''; STK_SAY.mode=''; STK_SAY.fscope=null; STK_SAY.fsel=null; stkSayPaint(); }
 /* the well's pin moved, its tab moved, or the pin left: what was being said
    was about something no longer on screen. Read on every railStack. */
 function stkSayHold(){
@@ -118902,18 +119032,22 @@ function stkSaySpeak(line,listen){
  STK_SAY.phase='speak'; STK_SAY.line=lines.join(' '); STK_SAY.live=''; STK_SAY.playing=false;
  stkSayPaint();
  (function one(i){
+  if(seq!==STK_SAY.seq)return;
+  if(!fieldSayCurrent()||(STK_SAY.mode==='field'&&STK_SAY.fsel&&stSafe())){ stkSayIdle(); return; }
   /* the number stSrcSpeak is about to take. Any other line that goes out
      after this one moves it, and then this line was talked over, not
      finished, so the microphone does not open under it */
   var vseq=SRC_VOICE.seq+1; STK_SAY.vseq=vseq;
   stSrcSpeak(lines[i],{
-   onPlay:function(){ if(seq!==STK_SAY.seq)return; STK_SAY.playing=true; stkSayNote('spoke'); stkSayPaint(); },
+   onPlay:function(){ if(seq!==STK_SAY.seq)return; if(!fieldSayCurrent()||(STK_SAY.mode==='field'&&STK_SAY.fsel&&stSafe())){stkSayIdle();return;} STK_SAY.playing=true; stkSayNote('spoke'); stkSayPaint(); },
    onEnd:function(played){
     if(seq!==STK_SAY.seq)return;
+    if(!fieldSayCurrent()||(STK_SAY.mode==='field'&&STK_SAY.fsel&&stSafe())){ stkSayIdle(); return; }
     if(!played){ if(SRC_VOICE.fail)stkSayNote('fail'+SRC_VOICE.fail); stkSayIdle(); return; }
     if(i+1<lines.length&&vseq===SRC_VOICE.seq){ one(i+1); return; }
     if(listen&&vseq===SRC_VOICE.seq&&stkSayCanHear())stkSayListen(seq); else stkSayIdle(); }});})(0);}
 function stkSayListen(seq){
+ if(seq!==STK_SAY.seq||!fieldSayCurrent()||(STK_SAY.mode==='field'&&STK_SAY.fsel&&stSafe())){stkSayIdle();return;}
  var SR=window.SpeechRecognition||window.webkitSpeechRecognition, rec;
  try{ rec=new SR(); }catch(e){ stkSayIdle(); status('Recording could not start. Press Hear to try again.','fail'); return; }
  rec.continuous=true; rec.interimResults=true; rec.lang='en-US';
@@ -118922,6 +119056,7 @@ function stkSayListen(seq){
  /* by index, never by text, the ST_REC_DONE rule: a browser that reports a
     final twice must not be answered twice */
  rec.onresult=function(e){ if(seq!==STK_SAY.seq)return;
+  if(!fieldSayCurrent()){ stkSayIdle(); return; }
   var fin='',live='';
   for(var i=e.resultIndex;i<e.results.length;i++){
    var t=e.results[i][0].transcript;
@@ -118935,6 +119070,7 @@ function stkSayListen(seq){
  /* the browser ends a continuous recording on its own; while the button
     still says Listening that end is the browser's, so it starts again */
  rec.onend=function(){ if(seq!==STK_SAY.seq||STK_SAY.rec!==rec)return;
+  if(!fieldSayCurrent()||(STK_SAY.mode==='field'&&STK_SAY.fsel&&stSafe())){ stkSayIdle(); return; }
   try{ rec.start(); }catch(e){ stkSayIdle(); }};
  STK_SAY.phase='listen'; STK_SAY.live=''; STK_SAY.rec=rec;
  try{ rec.start(); }catch(e){ STK_SAY.rec=null; stkSayIdle(); status('Recording could not start. Press Hear to try again.','fail'); return; }
@@ -119042,16 +119178,63 @@ function stkSayRelease(o){
    and a second press stop it the way they stop the well's button. Leaving
    the Field stops it (fieldSayLeave, called by railTab on every tab change).
    ============================================================ */
+/* The shared Insight rail talks in place. Bind the actual tab, profile and
+   selection identity. None of this identity is sent to the voice server. */
+/* Record and plan binding use the same loaded-record and sight authority as
+   the trace cards. This is an in-memory revocation token, not an upload. */
+function fieldSayVersion(p){
+ if(!p||typeof p.id!=='string'||!p.id||S.rec!==p.id||typeof lockSees!=='function')return null;
+ try{return JSON.stringify([p.updated||null,(p.story&&p.story.entries||[]).length,
+  S.charge,S.replace,S.addr,S.law,S.doms,S.arcs,S.roots,
+  ['sab','cx','hy','sup','mask','reg'].map(function(k){return !!lockSees(k);})]);}
+ catch(e){return null;}}
+function fieldSayAllowed(sel){
+ if(!sel||!Object.prototype.hasOwnProperty.call(INS_CAP,sel.kind))return false;
+ return !(INS_LIST[sel.kind]||sel.kind==='mask')||
+  (typeof lockSees==='function'&&lockSees(sel.kind));}
+function fieldSayRead(){
+ var p=typeof CURP==='undefined'?null:CURP;
+ if(fieldSayVersion(p)===null||typeof readSeenOf!=='function'||typeof showOnly!=='function'||showOnly(p))return null;
+ var r=readSeenOf(p);return r&&r.rec===p.id&&!r.unread?r:null;}
+function fieldSayGraph(r){
+ if(!r||typeof traceFromRecord!=='function')return null;
+ try{
+  var p=CURP, rd=lockSees('mask')?r:Object.assign({},r,{maskRing:[]});
+  return traceFromRecord(p,p.practice&&typeof practiceTraceIntents==='function'?practiceTraceIntents(p.practice):[],rd);
+ }catch(e){return null;}}
+function fieldSayScopeMatches(scope,tab,profile,key,show){
+ return !!scope&&scope.tab===tab&&scope.profile===profile&&scope.key===key
+  &&(scope.key===''||show===false);}
+function fieldSayIsRailButton(b){
+ return !!b&&b.id==='sumhello'&&typeof TAB!=='undefined'&&S.tab!==TAB.STORY;}
+function fieldSayCurrent(){
+ if(STK_SAY.mode!=='field')return true;
+ var scope=STK_SAY.fscope;
+ var p=typeof CURP==='undefined'?null:CURP;
+ return fieldSayScopeMatches(scope,S.tab,p,
+  scope&&scope.key===''?'':insSelKey(insSelNow()),
+  typeof showOnly==='function'?!!showOnly():true)&&
+  (scope.key===''||(scope.version!==null&&scope.version===fieldSayVersion(p)&&fieldSayAllowed(STK_SAY.fsel)));}
+function fieldSayBind(sel){
+ var p=typeof CURP==='undefined'?null:CURP;
+ STK_SAY.fscope={tab:S.tab,profile:p,key:insSelKey(sel),version:sel?fieldSayVersion(p):null};
+ STK_SAY.fsel=sel?Object.assign({},sel):null;}
+function fieldSayHold(){
+ if(STK_SAY.mode==='field'&&STK_SAY.phase!=='idle'&&
+    (!fieldSayCurrent()||(STK_SAY.fsel&&stSafe()))){
+  stkSayCut(); STK_SAY.line=''; STK_SAY.mode=''; STK_SAY.fscope=null; STK_SAY.fsel=null;
+ }}
 function fieldSayAbout(r){
  var sel=insSelNow();
- if(sel&&insightRead(sel,r,insGraph(),insCtx()).ok)return {sel:sel,on:true};
+ if(sel)return fieldSayAllowed(sel)&&insightRead(sel,r,fieldSayGraph(r),insCtx()).ok?{sel:sel,on:true}:null;
+ if(S.tab!==TAB.FIELD)return null;
  var h=insByW(r.sabs||[])[0];
  return h?{sel:{kind:'sab',nm:h.nm},on:false}:null;}
 /* the pages as the panel draws them, insPagesOf, which moves the "It joins"
    sentence up to What it is: read off out.pages raw, the voice said that
    sentence on a different page from the one the screen showed it on */
 function fieldSayPages(r){
- var out=STK_SAY.fsel?insightRead(STK_SAY.fsel,r,insGraph(),insCtx()):null;
+ var out=r&&fieldSayCurrent()&&STK_SAY.fsel?insightRead(STK_SAY.fsel,r,fieldSayGraph(r),insCtx()):null;
  return out&&out.ok?insPagesOf(out):null;}
 /* sentences, packed under the voice server's 600 characters a request, and a
    sentence longer than that on its own split at its last space under it */
@@ -119073,7 +119256,7 @@ function fieldSayOffer(r,more){
  o.push('stop');
  return 'Say '+stkSayList(o).replace(/ and (?=[^,]*$)/,' or ')+'.';}
 function fieldSayGo(n){
- var r=computeSeen(), pages=fieldSayPages(r);
+ var r=fieldSayRead(), pages=fieldSayPages(r);
  if(!pages){ stkSayIdle(); status('That is not in this reading any more. Pick it again.','fail'); return; }
  if(n>=pages.length){ stkSaySpeak(fieldSayChunks('That is all it holds. '+fieldSayOffer(r,false)),true); return; }
  n=Math.max(0,n); STK_SAY.fpg=n;
@@ -119088,33 +119271,40 @@ function fieldSayPress(){
  if(STK_SAY.phase!=='idle'){ stkSayIdle(); return; }
  if(stSafe()){
   var w0=srcVoiceWhyNot(); if(w0){ status(w0,'fail'); return; }
-  stkSayNote('safe'); STK_SAY.mode='field'; STK_SAY.key='field'; STK_SAY.fsel=null;
+  stkSayNote('safe'); STK_SAY.mode='field'; STK_SAY.key='field'; fieldSayBind(null);
   stkSaySpeak(srcSayNow(),false); return; }
- var r=computeSeen();
- if(r.unread){ status('Nothing read yet. Record a story, then press this again.','fail'); return; }
+ if(showRefuse('talk'))return;
+ var r=fieldSayRead();
+ if(!r){ status('Nothing read yet. Record a story, then press this again.','fail'); return; }
  var ab=fieldSayAbout(r);
  if(!ab){ status('Pick an address or a pattern first.','fail'); return; }
- if(showRefuse('talk'))return;
  if(typeof authVoice!=='function'){ status('Source AI cannot speak in this build.','fail'); return; }
  var why=srcVoiceWhyNot();
  if(why){ status(why,'fail'); return; }
  if(!ab.on){ insDoor(ab.sel.kind,ab.sel.nm); insTake(); insRefresh(); }
  stkSayNote('field');
  stkSayJournalOff();
- STK_SAY.mode='field'; STK_SAY.key='field|'+insSelKey(ab.sel); STK_SAY.fsel=ab.sel;
+ STK_SAY.mode='field'; STK_SAY.key='field|'+insSelKey(ab.sel); fieldSayBind(ab.sel);
  fieldSayGo(ab.on?INS_PAGE:0);}
 /* what was heard, against the same narrow set: stop, release, more, again,
    back, and one fixed line for everything else, which says what it can do
    rather than inventing an answer */
 function fieldSayHeard(text){
- if(stSafe()){ stkSaySpeak(srcSayNow(),false); return; }
- var it=stkSayIntent(text), w=' '+stkSayWords(text)+' ', r=computeSeen();
+ if(!fieldSayCurrent()){ stkSayIdle(); return; }
+ if(stSafe()){ fieldSayBind(null); stkSaySpeak(srcSayNow(),false); return; }
+ var it=/\?/.test(text)?'':stkSayIntent(text), w=stkSayWords(text), r=fieldSayRead();
+ if(!r){ stkSayIdle(); return; }
  if(it==='stop'){ stkSayIdle(); return; }
  if(it==='release'){ var sel=STK_SAY.fsel; stkSayIdle();
   if(!showRefuse('release'))insRelOpen(sel); return; }
- if(/ (more|next|go on|continue|keep going) /.test(w)){ stkSayNote('asked'); fieldSayGo((STK_SAY.fpg||0)+1); return; }
- if(/ (again|repeat) /.test(w)){ stkSayNote('asked'); fieldSayGo(STK_SAY.fpg||0); return; }
- if(/ (back|previous|before that) /.test(w)){ stkSayNote('asked'); fieldSayGo(Math.max(0,(STK_SAY.fpg||0)-1)); return; }
+ if(/^(more|next|go on|continue|keep going)$/.test(w)){ stkSayNote('asked'); fieldSayGo((STK_SAY.fpg||0)+1); return; }
+ if(/^(again|repeat)$/.test(w)){ stkSayNote('asked'); fieldSayGo(STK_SAY.fpg||0); return; }
+ if(/^(back|previous|before that)$/.test(w)){ stkSayNote('asked'); fieldSayGo(Math.max(0,(STK_SAY.fpg||0)-1)); return; }
+ var context=insightConversationContext(STK_SAY.fsel,r,fieldSayGraph(r),Object.assign({},insCtx(),{addresses:W}));
+ var answer=insightConversationAnswer(context,text);
+ if(answer&&fieldSayCurrent()){
+  stkSayNote('asked');
+  stkSaySpeak(fieldSayChunks(answer.segments.map(function(s){return s.text;}).join(' ')),true); return; }
  var pages=fieldSayPages(r);
  stkSaySpeak(fieldSayChunks('I can only read what this holds. '
   +fieldSayOffer(r,!!pages&&(STK_SAY.fpg||0)+1<pages.length)),true);}
@@ -119122,11 +119312,10 @@ function fieldSayHeard(text){
    other page it takes the person to the Journal. Pressed only while the voice
    is really playing or the microphone really open. */
 function fieldSayHelloPaint(){
- var onF=typeof TAB!=='undefined'&&S.tab===TAB.FIELD;
  var live=STK_SAY.mode==='field'&&((STK_SAY.phase==='speak'&&STK_SAY.playing)||STK_SAY.phase==='listen');
  var busy=STK_SAY.mode==='field'&&STK_SAY.phase!=='idle';
  document.querySelectorAll('.sum-hello').forEach(function(b){
-  if(!onF){ if(b.hasAttribute('data-fsay')){ b.removeAttribute('data-fsay'); b.removeAttribute('aria-pressed');
+  if(!fieldSayIsRailButton(b)){ if(b.hasAttribute('data-fsay')){ b.removeAttribute('data-fsay'); b.removeAttribute('aria-pressed');
     b.setAttribute('aria-label','Talk to Source AI');
     b.setAttribute('data-tip','Opens Source AI on Discover, where you speak and she answers.'); }
    return; }
@@ -119135,8 +119324,7 @@ function fieldSayHelloPaint(){
   b.setAttribute('aria-label',busy?'Stop Source AI':'Talk to Source AI about this');
   b.setAttribute('data-tip',busy?'Stop.':'Source AI reads this aloud, then listens.');});}
 function fieldSayLeave(){
- if(STK_SAY.mode==='field'&&STK_SAY.phase!=='idle'&&S.tab!==TAB.FIELD)stkSayIdle();
- else fieldSayHelloPaint();}
+ fieldSayHold(); fieldSayHelloPaint();}
 
 document.addEventListener('click',function(e){
  var b=e.target.closest?e.target.closest('#stksay'):null;
@@ -121141,5 +121329,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="009245958"></div>
+<div id="eof" hidden data-len="009257280"></div>
 </body></html>

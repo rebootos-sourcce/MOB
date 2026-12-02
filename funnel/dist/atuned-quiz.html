@@ -20861,6 +20861,134 @@ function insightText(paras,speakOnly){
  return paras.map(function(p){
   return p.h+' '+p.segs.filter(function(s){return !speakOnly||s.speak;}).map(function(s){return s.text;}).join(' ');}).join(' ');}
 
+/* Read-only structural index for contextual Insight conversation. Unlike the
+   display's top-three summary, this keeps every registered edge below the
+   chosen pattern and every parent path above it. It never expands an
+   ancestor's unrelated children. Identity only: no story, raw record, body
+   place, figure, provider payload or action. The host must establish record
+   access and current selection before calling; this is not authorization.
+   Other selection types and evidence retrieval are separate host adapters. */
+function insightPatternCascade(sel,r,o){
+ if(!sel||!r||r.unread)return {ok:false,why:'unread'};
+ if(!o||o.safe!==false)return {ok:false,why:'unavailable'};
+ var kinds=['sab','cx','hy','sup'];
+ var address=sel.kind==='addr'&&Number.isInteger(sel.i)&&Array.isArray(o.addresses)&&o.addresses.some(function(n){return n&&n.i===sel.i;});
+ if(!address&&(kinds.indexOf(sel.kind)<0||typeof sel.nm!=='string'))return {ok:false,why:'unsupported'};
+ var locked=Array.isArray(r.locked)?r.locked:[];
+ var nodes=new Map(), down=new Map(), up=new Map(), visited=new Set();
+ function identity(x){
+  if(!x||typeof x!=='object')return null;
+  if(kinds.indexOf(x.kind)>=0&&locked.indexOf(x.kind)<0&&typeof x.nm==='string'&&x.nm)
+   return {key:x.kind+':'+x.nm,kind:x.kind,nm:x.nm};
+  if(!x.parts&&Number.isInteger(x.i)&&x.i>=0)
+   return {key:'addr:'+x.i,kind:'addr',i:x.i};
+  return null;
+ }
+ function link(a,b){
+  if(a===b)return;
+  if(!down.has(a))down.set(a,new Set());
+  if(!up.has(b))up.set(b,new Set());
+  down.get(a).add(b); up.get(b).add(a);
+ }
+ function scan(x){
+  var n=identity(x);if(!n)return;
+  if(!nodes.has(n.key))nodes.set(n.key,n);
+  if(visited.has(x))return;
+  visited.add(x);
+  if(n.kind==='addr'||!Array.isArray(x.parts))return;
+  x.parts.forEach(function(c){
+   var d=identity(c);if(!d)return;
+   // Only real downward pattern rungs or an address leaf.
+   if(d.kind!=='addr'&&kinds.indexOf(d.kind)>=kinds.indexOf(n.kind))return;
+   if(!nodes.has(d.key))nodes.set(d.key,d);
+   link(n.key,d.key);scan(c);
+  });
+ }
+ kinds.forEach(function(k){(Array.isArray(r[INS_LIST[k]])?r[INS_LIST[k]]:[]).forEach(scan);});
+ var root=address?'addr:'+sel.i:sel.kind+':'+sel.nm;
+ if(address&&!nodes.has(root))nodes.set(root,{key:root,kind:'addr',i:sel.i});
+ if(!address&&(!insFind(r,sel.kind,sel.nm)||!nodes.has(root)))return {ok:false,why:'gone'};
+ function walk(index,reverse){
+  var seen=new Set([root]),queue=[root],edges=[];
+  for(var i=0;i<queue.length;i++){
+   var a=queue[i];
+   (index.get(a)||[]).forEach(function(b){
+    edges.push(reverse?{parent:b,child:a}:{parent:a,child:b});
+    if(!seen.has(b)){seen.add(b);queue.push(b);}
+   });
+  }
+  return {nodes:queue.slice(1).map(function(k){return nodes.get(k);}),edges:edges};
+ }
+ var below=walk(down,false),above=walk(up,true);
+ return {ok:true,root:nodes.get(root),descendants:below.nodes,ancestors:above.nodes,
+  edges:above.edges.concat(below.edges)};
+}
+
+/* The conversation reads only the selected record and its registered paths.
+   Address leaves use the loaded canonical address table, never a guessed
+   node. A child emotion joins only paths from its own addresses. Other
+   selections keep the existing four Insight registers, without inventing
+   a hierarchy. The host supplies its current plan-filtered reading. */
+function insightConversationContext(sel,r,g,o){
+ if(!sel||!r||r.unread||!o||o.safe!==false)return null;
+ var read=insightRead(sel,r,g,o);
+ if(!read||!read.ok||read.safe)return null;
+ var opts={safe:false,addresses:o.addresses}, cascade=insightPatternCascade(sel,r,opts);
+ if(sel.kind==='fet'&&Array.isArray(o.addresses)){
+  var leaves=o.addresses.filter(function(n){return n&&n.cf===sel.nm&&Number.isInteger(n.i);});
+  var root={key:insSelKey(sel),kind:'fet',nm:sel.nm}, ancestors=new Map(), descendants=new Map(), edges=new Map();
+  leaves.forEach(function(n){
+   var x=insightPatternCascade({kind:'addr',i:n.i},r,opts);
+   if(!x.ok)return;
+   descendants.set(x.root.key,x.root);
+   x.ancestors.forEach(function(a){ancestors.set(a.key,a);});
+   x.edges.forEach(function(a){edges.set(JSON.stringify([a.parent,a.child]),a);});
+  });
+  cascade={ok:true,root:root,ancestors:Array.from(ancestors.values()),descendants:Array.from(descendants.values()),edges:Array.from(edges.values())};
+ }
+ var pages=read.pages.map(function(p){
+  var segments=[];
+  (p.paras||[]).forEach(function(pa){(pa.segs||[]).forEach(function(s){
+   if(s&&s.speak===true&&typeof s.text==='string'&&s.text&&s.kind!=='quote'&&s.kind!=='offer'
+       &&Array.isArray(s.src)&&s.src.length&&!/%/.test(s.text))
+    segments.push({text:s.text,kind:s.kind,src:s.src.slice()});
+  });});
+  return {reg:p.reg,segments:segments};
+ });
+ return {key:read.id.key,title:read.id.title,pages:pages,cascade:cascade.ok?cascade:null};
+}
+/* A bounded question vocabulary, not a second conversation engine or a
+   generative claim. No arbitrary utterance or private record leaves this
+   function. Exact known registers and registered chain relations only. */
+function insightConversationAnswer(ctx,text){
+ if(!ctx||typeof text!=='string')return null;
+ var q=text.toLowerCase().replace(/[^a-z0-9' ]+/g,' ').replace(/ +/g,' ').trim();
+ if(!q||q.length>240)return null;
+ var c=ctx.cascade, reg='';
+ var direct={
+  'what is it':'what','what is this':'what','what does it mean':'what','what does this mean':'what','explain this':'what',
+  'how does it work':'how','how does this work':'how','how does it work through me':'how','how does this work through me':'how',
+  'what does it do':'how','what does this do':'how','what can i do about it':'behaviour','what can i do about this':'behaviour',
+  'how is it built':'mechanic','how is this built':'mechanic','what is the mechanism':'mechanic'
+ };
+ reg=Object.prototype.hasOwnProperty.call(direct,q)?direct[q]:'';
+ if(reg){
+  var page=ctx.pages.filter(function(p){return p.reg===reg;})[0];
+  return page&&page.segments.length?{segments:page.segments.slice(),kind:'register'}:null;
+ }
+ var direction=/^(?:what (?:does (?:it|this) feed(?: into)?|sits above (?:it|this))|(?:what|which) (?:are )?(?:the |its )?(?:parents|ancestors)|(?:show|tell) me (?:the |its )?(?:parents|ancestors))$/.test(q)?'ancestors':
+  /^(?:what (?:is (?:it|this) (?:made|built) (?:of|from)|sits (?:under|below) (?:it|this))|(?:what|which) (?:are )?(?:the |its )?(?:children|descendants)|(?:show|tell) me (?:the |its )?(?:children|descendants))$/.test(q)?'descendants':'';
+ if(!c||!direction)return null;
+ var nodes=c[direction], names=nodes.filter(function(n){return typeof n.nm==='string';}), addresses=nodes.filter(function(n){return n.kind==='addr';});
+ var labels=names.map(function(n){return n.nm.replace(/ [+\/] /g,' with ');});
+ var segments=[];
+ if(labels.length)segments.push({text:(direction==='ancestors'?'The reading links it upward to ':'The reading links it downward to ')+labels.join(', ')+'.',kind:'mine',src:names.map(function(n){return 'r.'+INS_LIST[n.kind]+':'+n.nm;})});
+ if(addresses.length)segments.push({text:'The reading includes '+addresses.length+' '+(addresses.length===1?'address.':'addresses.'),kind:'model',src:addresses.map(function(n){return 'NODES.'+n.i+'.k';})});
+ if(!segments.length)segments.push({text:'No '+(direction==='ancestors'?'higher pattern':'lower part')+' is visible in this reading.',kind:'gap',src:['gap:visible-chain']});
+ else segments.push({text:'These are links in the reading, not causes.',kind:'model',src:['model:trace']});
+ return {kind:'relation',segments:segments,keys:nodes.map(function(n){return n.key;})};
+}
+
 /* ============================================================
    SOURCE PROFILE SCHEMA v1 · the cross-compatibility contract.
    Every number in the app derives from this and nothing else.
