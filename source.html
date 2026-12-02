@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v3815 54af333d 2026-12-02 02:34"><head><meta charset="utf-8">
+<html lang="en" data-build="v3817 fe7118d9 2026-12-02 03:06"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -8707,13 +8707,15 @@ body.tab-imprints .lsec[data-rail="right"]:not([data-sec="sel"]):not([data-sec="
 .imps-swb[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
 .imps-swb:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .imps-swb b{font-weight:600;font-variant-numeric:tabular-nums}
-/* the list scrolls inside the pane and its foot bar stands on the pane's
-   floor: margin-top:auto takes it down on a short list, sticky holds it
-   there on a long one */
-#imp,#impvault{flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;
- scrollbar-width:thin;scrollbar-color:var(--edge-2) transparent}
+/* The footer occupies its own space, outside the scrollport. On a short
+   screen the former sticky footer covered a pill's centre (collide gate
+   1280 x 600). Preserve its height and alignment without overlapping list
+   controls, in both Bank and Vault. */
+#imp,#impvault{flex:1 1 auto;min-height:0;overflow:hidden;display:flex;flex-direction:column}
 #imp[hidden],#impvault[hidden]{display:none}
-#imps .ip-bar{margin-top:auto;padding-top:12px;min-height:52px;position:sticky;bottom:0;
+#imps .imps-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;
+ scrollbar-width:thin;scrollbar-color:var(--edge-2) transparent}
+#imps .ip-bar{margin-top:0;padding-top:12px;min-height:52px;position:static;
  background:var(--sunk);flex:0 0 auto}
 #imps .imps-vl{flex:0 0 auto}
 /* the five groupings wrap rather than run off the pane, the rail's own
@@ -71555,6 +71557,14 @@ function impPill(n,maxW,IX,ghost,inferred){
   +(installed?' inst':'')+'" data-imp="'+n.i+'" '
   +'style="--c:'+c+';font-size:'+fs+'px;padding:'+pad+'px '+(+pad+7)+'px" '
   +'title="'+esc(ttl)+'">'+esc(lbl)+'<b>'+val+'</b></button>';}
+/* Keep a scrollable list and its footer as siblings. A sticky footer
+   inside the scrollport can cover otherwise visible, clickable pills.
+   Keep the scroll position across a selection repaint. */
+function impPanePaint(host,list,footer){
+ var old=host.querySelector(':scope > .imps-scroll'), scroll=old?old.scrollTop:host.scrollTop;
+ host.innerHTML='<div class="imps-scroll">'+list+'</div>'+footer;
+ host.querySelector(':scope > .imps-scroll').scrollTop=scroll;
+}
 function impRender(){
  var host=document.getElementById('imp'); if(!host)return;
  /* ONLY ON THE IMPRINTS PAGE, 27 November. #imp is a static host there and
@@ -71639,8 +71649,8 @@ function impRender(){
      +'Whatever you write gets pulled apart and collected here.</div>';
   /* the foot bar stands on an empty bank too, so the pane's foot stays
      level with Run across the page whatever the bank holds */
-  h+='<div class="ip-bar"><span class="ip-sel"></span><button class="btn" id="impinfo" disabled>Detail</button></div>';
-  host.innerHTML=h; impWire(); return;}
+  impPanePaint(host,h,'<div class="ip-bar"><span class="ip-sel"></span><button class="btn" id="impinfo" disabled>Detail</button></div>');
+  impWire(); return;}
  function cloud(list,gl,gi){var s='<div class="ip-cloud">';
   list.forEach(function(n){s+=impPill(n,maxW,IX,gl?gl[n.i]:0,gi&&gi[n.i]);});return s+'</div>';}
  if(IMP_GROUP==='band'){
@@ -71731,14 +71741,14 @@ function impRender(){
  /* HS sweep: "click a pill to select" told a person how to use the panel.
     The pills are buttons and the two controls beside this are disabled until
     one is pressed, so the empty half of this slot says nothing. */
- h+='<div class="ip-bar"><span class="ip-sel">'
+ var footer='<div class="ip-bar"><span class="ip-sel">'
   +(picked.length?picked.length+' selected':'')+'</span>'
   +'<button class="btn" id="impinfo"'+(picked.length===1?'':' disabled')+'>Detail</button></div>';
  /* RELEASE LEFT THIS BAR, 27 November. On the Imprints page the release
     stands beside the bank with its own Run, which runs exactly what is
     picked here (stRelModel), so a second Release button one pane over was
     the same job twice. impWire still binds #imprun if it is ever drawn. */
- host.innerHTML=h; impWire();
+ impPanePaint(host,h,footer); impWire();
  /* the Saboteur grouping is the chain's first rung, so its button is the plan's */
  lockApply(host.querySelector('[data-ig="sab"]'),'sab');}
 function impWire(){
@@ -73449,12 +73459,14 @@ function stImpsSwitch(k){
 function stImpsVault(){
  var v=document.getElementById('impvault'); if(!v)return;
  if(S.tab!==TAB.IMPRINTS){ if(v.innerHTML)v.innerHTML=''; return; }
- var n=stVaultRows().length;
- v.innerHTML='<div class="ip-hd"><span class="pm-eye" id="impvhd"></span>'
+ var n=stVaultRows().length, oldScroll=v.querySelector(':scope > .imps-scroll');
+ var scroll=oldScroll?oldScroll.scrollTop:v.scrollTop;
+ impPanePaint(v,'<div class="ip-hd"><span class="pm-eye" id="impvhd"></span>'
   +'<span class="ip-n">'+(n||'\u2013')+'</span></div>'
-  +'<div class="imps-vl" id="impvl"></div>'
-  +'<div class="ip-bar"><span class="ip-sel">'+(n?n+(n===1?' point released':' points released'):'')+'</span></div>';
- stVaultPaint(document.getElementById('impvhd'),document.getElementById('impvl'));}
+  +'<div class="imps-vl" id="impvl"></div>',
+  '<div class="ip-bar"><span class="ip-sel">'+(n?n+(n===1?' point released':' points released'):'')+'</span></div>');
+ stVaultPaint(document.getElementById('impvhd'),document.getElementById('impvl'));
+ v.querySelector(':scope > .imps-scroll').scrollTop=scroll;}
 function stImpsWire(){
  var w=document.getElementById('impsw'); if(!w||w.dataset.on)return; w.dataset.on='1';
  w.addEventListener('click',function(e){
@@ -120864,5 +120876,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="009226328"></div>
+<div id="eof" hidden data-len="009227142"></div>
 </body></html>

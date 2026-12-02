@@ -1,5 +1,6 @@
 {
   "about": [
+    "Raised 1 December: collide 965 to 970, after cumulative integration checks passed (970 passed, 0 failed) in canonical run 46799245727.",
     "Raised 1 December: copy 165 to 175 and grapheditor 73 to 81; actual current candidate run 46795825045 jobs 143169557138 and 143169557448, both zero functional failures, count drift gates explicitly require these increases. SOURCE floors 198 and 134 retained.",
     "Raised 1 December: srcchat 194 to 198, after cumulative SOURCE checks passed (198 passed, 0 failed) in canonical run 46795815277.",
     "Raised 1 December: srcconvo 121 to 134, after cumulative SOURCE checks passed (134 passed, 0 failed) in canonical run 46776815164.",
@@ -164,7 +165,7 @@
     "engine": 8585,
     "funnel-package": 44,
     "boot": 29,
-    "collide": 965,
+    "collide": 970,
     "funnel": 288,
     "records": 50,
     "design": 209,
