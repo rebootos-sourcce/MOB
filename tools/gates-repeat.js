@@ -197,11 +197,24 @@ function findings(L, results) {
   return out;
 }
 
-/* A matrix entry is expected exactly once, with all seven repetitions,
-   and from the revision the first nightly job pinned. A partially downloaded
-   artifact set must never read as a passing night just because some files
-   arrived. Pure so planted missing, stale, and duplicate files can prove it. */
-function inventoryProblems(all, expected, sha) {
+/* The repetitions a night asked for, as labels in the order repeat() runs
+   them. 2 December: the nightly is a full regression six nights a week, each
+   leg once (solo 1, parallel 0), and the flake hunt one night, three solo
+   then four at once. The hunt's shape stays the default, so a summary that
+   is told nothing judges as it always did. */
+const HUNT = { solo: 3, parallel: 4 }, ONCE = { solo: 1, parallel: 0 };
+function wantedLabels(shape) {
+  const s = shape || HUNT;
+  return Array.from({ length: s.solo }, (_, i) => 'solo-' + (i + 1))
+    .concat(Array.from({ length: s.parallel }, (_, i) => 'parallel-' + (i + 1)));
+}
+
+/* A matrix entry is expected exactly once, with every repetition the night
+   asked for, and from the revision the first nightly job pinned. A partially
+   downloaded artifact set must never read as a passing night just because
+   some files arrived. Pure so planted missing, stale, and duplicate files can
+   prove it. */
+function inventoryProblems(all, expected, sha, shape) {
   if (expected === undefined) return []; // local summaries without a nightly matrix
   const problems = [], names = new Set(), found = new Map();
   if (!Array.isArray(expected) || !expected.length) {
@@ -225,11 +238,11 @@ function inventoryProblems(all, expected, sha) {
     if (r.broken || !Array.isArray(r.runs)) {
       problems.push(name + ' has no readable run list'); continue;
     }
-    if (r.runs.length !== 7)
-      problems.push(name + ' has ' + r.runs.length + ' repetitions instead of seven');
+    const wanted = wantedLabels(shape);
+    if (r.runs.length !== wanted.length)
+      problems.push(name + ' has ' + r.runs.length + ' repetitions instead of ' + wanted.length);
     const labels = r.runs.map(run => run && run.label);
-    const wanted = ['solo-1', 'solo-2', 'solo-3', 'parallel-1', 'parallel-2', 'parallel-3', 'parallel-4'];
-    if (labels.length === 7 && wanted.some((name, i) => labels[i] !== name))
+    if (labels.length === wanted.length && wanted.some((name, i) => labels[i] !== name))
       problems.push(name + ' has missing, duplicate, or out-of-order repetition labels');
     if (sha && r.commit !== sha)
       problems.push(name + ' was tested at ' + String(r.commit || 'no commit') + ', not pinned ' + sha);
@@ -241,11 +254,21 @@ function inventoryProblems(all, expected, sha) {
 
 /* the run page's markdown and the exit code, from the results and the ledger
    (or why there is none). Pure, so the self test reads it. */
-function buildSummary(all, L, why, run, expected, sha) {
+function buildSummary(all, L, why, run, expected, sha, shape) {
   const out = [];
-  out.push('### Nightly gates, every browser leg of deploy.yml repeated', '');
+  const once = wantedLabels(shape).length === 1;
+  out.push(once ? '### Nightly full regression, every browser leg of deploy.yml, run once'
+    : '### Nightly gates, every browser leg of deploy.yml repeated', '');
   if (!all.length) out.push('No result file was found. Every leg failed before it wrote one, or none ran.');
   const n = all.reduce((a, r) => a + (r.runs ? r.runs.length : 0), 0), nb = all.reduce((a, r) => a + (r.runs ? r.runs.filter(x => !x.ok).length : 0), 0);
+  // THE ONE LINE TO READ IN THE MORNING, 2 December. Which gates went red, by
+  // name, the day smoke set first, before any table.
+  const red = all.filter(r => r.broken || !r.runs || r.runs.some(x => !x.ok))
+    .sort((a, b) => (b.required ? 1 : 0) - (a.required ? 1 : 0) || String(a.gate).localeCompare(String(b.gate)));
+  const at = sha ? ' on ' + String(sha).slice(0, 8) : '';
+  if (all.length) out.push(red.length
+    ? '**RED: ' + red.length + ' of ' + all.length + ' gates failed' + at + ':** ' + red.map(r => r.gate + (r.required ? ' (day smoke)' : '')).join(', ')
+    : '**GREEN: all ' + all.length + ' gates passed' + at + '.**', '');
   if (all.length) out.push(all.length + ' gates, ' + n + ' runs, ' + nb + ' failed. Each cell is pass or FAIL, then passed/failed as the gate printed them.', '');
   const maxRuns = Math.max(0, ...all.map(r => (r.runs || []).length));
   const labels = (all.find(r => r.runs && r.runs.length === maxRuns) || { runs: [] }).runs.map(r => r.label);
@@ -254,19 +277,20 @@ function buildSummary(all, L, why, run, expected, sha) {
     if (r.broken) { out.push('| ' + r.gate + ' | | result file unreadable: ' + r.broken + ' |'); continue; }
     const byLabel = Object.fromEntries(r.runs.map(x => [x.label, x]));
     const fails = [...new Set(r.runs.flatMap(x => x.fails || []))].slice(0, 3).map(s => s.replace(/\|/g, '/').slice(0, 90));
-    out.push('| ' + r.gate + ' | ' + (r.required ? 'required' : 'report') + ' | ' + labels.map(l => byLabel[l] ? cell(byLabel[l]) : '').join(' | ')
+    out.push('| ' + r.gate + ' | ' + (r.required ? 'day smoke' : 'nightly') + ' | ' + labels.map(l => byLabel[l] ? cell(byLabel[l]) : '').join(' | ')
       + ' | ' + r.runs.filter(x => !x.ok).length + ' of ' + r.runs.length + ' | ' + fails.join('; ') + ' |');
   }
   // A complete inventory is not sufficient: any failed repetition must make
   // the summary job red, including known flakes and report-only legs.
   let code = all.length && nb === 0 ? 0 : 1;
-  const integrity = inventoryProblems(all, expected, sha);
+  const integrity = inventoryProblems(all, expected, sha, shape);
   if (integrity.length) {
     code = 1;
-    out.push('', '### INCOMPLETE nightly evidence — not a passing smoke result', '');
+    out.push('', '### INCOMPLETE nightly evidence, not a passing result', '');
     for (const issue of integrity) out.push('- ' + issue);
   } else if (expected !== undefined) {
-    out.push('', 'Evidence integrity verified: ' + expected.length + ' expected gates, seven repetitions per gate, one pinned commit.');
+    const k = wantedLabels(shape).length;
+    out.push('', 'Evidence integrity verified: ' + expected.length + ' expected gates, ' + k + ' repetition' + (k === 1 ? '' : 's') + ' per gate, one pinned commit.');
   }
   if (nb) {
     out.push('', '### Against the flake ledger (tests/flakes.json)', '');
@@ -334,7 +358,15 @@ function summary(dir, ledgerFile) {
     catch (e) { expected = []; inventoryError = 'the expected matrix could not be parsed: ' + e.message; }
     sha = process.env.ATUNED_EXPECTED_SHA || '';
   }
-  const result = buildSummary(all, L, why, process.env.GITHUB_RUN_ID, expected, sha);
+  // the shape the night ran, from the first job; absent means the hunt's
+  let shape;
+  if (process.env.ATUNED_EXPECTED_SOLO !== undefined || process.env.ATUNED_EXPECTED_PARALLEL !== undefined) {
+    const so = Number(process.env.ATUNED_EXPECTED_SOLO), pa = Number(process.env.ATUNED_EXPECTED_PARALLEL);
+    if (Number.isInteger(so) && Number.isInteger(pa) && so >= 0 && pa >= 0 && so + pa >= 1) shape = { solo: so, parallel: pa };
+    else inventoryError = (inventoryError ? inventoryError + '; ' : '') + 'the expected repetitions could not be read: solo '
+      + process.env.ATUNED_EXPECTED_SOLO + ', parallel ' + process.env.ATUNED_EXPECTED_PARALLEL;
+  }
+  const result = buildSummary(all, L, why, process.env.GITHUB_RUN_ID, expected, sha, shape);
   const md = result.md + (inventoryError ? '\n' + inventoryError + '\n' : '');
   if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, md);
   process.stdout.write(md);
@@ -408,6 +440,21 @@ function selfTest() {
       && /missing result for boot/.test(buildSummary(complete.slice(1), L, '', '777', matrix, pinned).md));
     t('complete result inventory passes its own status check',
       buildSummary(complete, L, '', '777', matrix, pinned).code === 0);
+    // the full regression night, 2 December: each leg once
+    const onceRes = complete.map(r => Object.assign({}, r, { runs: [Object.assign({}, r.runs[0], { label: 'solo-1' })] }));
+    t('a night of one run per leg passes integrity when one run was asked for',
+      inventoryProblems(onceRes, matrix, pinned, ONCE).length === 0 && buildSummary(onceRes, L, '', '777', matrix, pinned, ONCE).code === 0);
+    t('a night of one run per leg fails closed when the hunt\'s seven were asked for',
+      inventoryProblems(onceRes, matrix, pinned, HUNT).some(m => /has 1 repetitions instead of 7/.test(m)));
+    t('seven runs fail closed when one was asked for, so a hunt cannot pass as a regression night',
+      inventoryProblems(complete, matrix, pinned, ONCE).some(m => /has 7 repetitions instead of 1/.test(m)));
+    t('the one run night says GREEN and names itself a full regression',
+      /\*\*GREEN: all \d+ gates passed on aaaaaaaa\.\*\*/.test(buildSummary(onceRes, L, '', '777', matrix, pinned, ONCE).md)
+      && /Nightly full regression/.test(buildSummary(onceRes, L, '', '777', matrix, pinned, ONCE).md));
+    const onceRed = onceRes.map((r, i) => i === 0 ? Object.assign({}, r, { required: true, runs: [Object.assign({}, r.runs[0], { ok: false })] }) : r);
+    t('a red gate is named on the first line, marked day smoke when it is one, and the night is red',
+      new RegExp('\\*\\*RED: 1 of \\d+ gates failed on aaaaaaaa:\\*\\* ' + onceRes[0].gate + ' \\(day smoke\\)').test(buildSummary(onceRed, L, '', '777', matrix, pinned, ONCE).md)
+      && buildSummary(onceRed, L, '', '777', matrix, pinned, ONCE).code === 1);
     // The real download-artifact layout keeps one directory per artifact.
     // A flat merge would erase boot.json before the duplicate detector ran.
     const artifactDir = path.join(dir, 'artifact-subdirs');
@@ -502,5 +549,5 @@ async function main(argv) {
   return repeat(gate, solo, par, out);
 }
 
-module.exports = { counts, failedChecks, failLog, verdict, findings, inventoryProblems, buildSummary };
+module.exports = { counts, failedChecks, failLog, verdict, findings, inventoryProblems, buildSummary, wantedLabels, HUNT, ONCE };
 if (require.main === module) main(process.argv.slice(2)).then(c => process.exit(c), e => { console.log('FAIL gates-repeat.js threw: ' + (e && e.stack || e)); process.exit(1); });

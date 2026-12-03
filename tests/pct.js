@@ -157,8 +157,12 @@ const READ=`(function(){
        CQ is read off its own door's spoken name, and DQ is an amount row */
     const cqDoor=document.querySelector('#key .rb2-k.l'), cqSaid=cqDoor?(/^CQ, ([^.]*%|–)/.exec(cqDoor.getAttribute('aria-label')||'')||[])[1]:null;
     /* NAMED CHANGE, 1 December: Vitality is a ring button (rbOrb) whose
-       figure is its pill, and DQ has no row, so dq is read off nothing here */
-    const dock={}; document.querySelectorAll('#keylo .rbar,#keylo .rb-orb').forEach(b=>{dock[(b.querySelector('.rb-n,.fb-nm')||{}).textContent.trim()]=(b.querySelector('.rb-v,.fb-v')||{}).textContent.trim();});
+       figure is its pill, and DQ has no row, so dq is read off nothing here.
+       NAMED CHANGE, 2 December: Vitality, Awareness, Will and Radiance moved
+       to their own host, #keytop, first inside #fdock, above the pairs; only
+       Flow stayed in #keylo (ui/ui.js, atuned_src/shell/body.html). Read
+       both hosts so the figure is found where it now stands. */
+    const dock={}; document.querySelectorAll('#keylo .rbar,#keylo .rb-orb,#keytop .rb-orb').forEach(b=>{dock[(b.querySelector('.rb-n,.fb-nm')||{}).textContent.trim()]=(b.querySelector('.rb-v,.fb-v')||{}).textContent.trim();});
     const pol=t('#pol2 .pol2-c');
     return {unread:!!R.unread,
      /* seats and shadow left the glass bar 3 November (ui/fieldbar.js,
@@ -292,8 +296,9 @@ const READ=`(function(){
    await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
    const t=q=>{const e=document.querySelector(q); return e?e.textContent.trim():null;};
    return {unread:!!compute().unread,v:[t('#fbar [data-fb=laws] .fb-v'),t('#railtop .cr .v')]
-    /* the four's figures are their rings' pills since 1 December (rbOrb) */
-    .concat(Array.from(document.querySelectorAll('#key .rb2-v,#keylo .rb-v,#keylo .rb-orb .fb-v')).map(e=>e.textContent.trim()))};});
+    /* the four's figures are their rings' pills since 1 December (rbOrb),
+       moved to their own host, #keytop, on 2 December; #keylo keeps Flow */
+    .concat(Array.from(document.querySelectorAll('#key .rb2-v,#keylo .rb-v,#keylo .rb-orb .fb-v,#keytop .rb-orb .fb-v,#actbar .rb-orb .fb-v')).map(e=>e.textContent.trim()))};});
   ok(u.unread&&u.v.length>=5&&u.v.every(v=>v===null||v==='–'),'S1: '+W+' blank: an unread field prints the dash everywhere, '+J(u.v));
   ok(errs.length===0,'no page error at '+W+': '+errs.slice(0,3).join(' | '));
   await page.close();

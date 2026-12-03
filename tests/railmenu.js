@@ -106,7 +106,14 @@ async function railMenuGate(browser,FILE,ok,booted){
    window.__rmBareWords=function(root,ctx){var out=[];
     root.querySelectorAll('.rb-n,.rb2-n,.rb-fam,.rb-orb .fb-nm').forEach(function(n){if(!__rmVis(n))return;
      var word=(n.textContent||'').replace(/\\s+/g,' ').trim(); if(!word)return;
-     var say=(typeof unpackOf==='function')?unpackOf(word,ctx):'';
+     /* #ACTBAR READS 'gate', EVERY OTHER CARRIER READS ITS OWN CTX, 2 December:
+        the six action tiles carry the sentence written for them under
+        'gate:' (gloss.js, 10 November), not 'rail:' like the rest of this
+        dock -- checking them against the passed ctx would pass or fail by
+        accident off an unrelated entry sharing the same bare word
+        (rail:awareness is the XYZ axis, plain 'intention' a GLOSS term). */
+     var wctx=(n.closest('#actbar'))?'gate':ctx;
+     var say=(typeof unpackOf==='function')?unpackOf(word,wctx):'';
      var tips=[], up=n.closest('[data-tip]'); if(up)tips.push(up.getAttribute('data-tip'));
      var pair=n.closest('.rb2'), side=n.closest('.rb2-p');
      if(pair&&side){var k=pair.querySelector('.rb2-k.'+(side.classList.contains('l')?'l':'r')); if(k)tips.push(k.getAttribute('data-tip')||'');
@@ -129,6 +136,17 @@ async function railMenuGate(browser,FILE,ok,booted){
 
   /* ---- a loaded field, Tomas, who carries the widest coherence band ---- */
   await load('Tomas');
+  /* RM6 NEEDS REAL EVIDENCE, 2 December: verpShare() is null, and every
+     gate tile dim, until a story matches one of VERPCUE's phrases
+     (engine/verp.js), and Tomas's own seed story (engine/data/people.js)
+     carries none. This pokes VERPMIX, the engine's own accumulator,
+     directly, the same way RM3 above pokes S.t rather than re-deriving the
+     clock, so the colour-by-side check below has something real to read. */
+  await pg.evaluate(()=>{
+   if(typeof VERPMIX==='object'){VERPMIX.aware=3;VERPMIX.detach=2;VERPMIX.intent=1;
+    VERPMIX.ignore=1;VERPMIX.attach=2;VERPMIX.averse=3;}
+   if(typeof render==='function')render();});
+  await SWEEP(pg);
   const st=await pg.evaluate(()=>{
    const d=document.getElementById('fdock'); if(!d)return {missing:true};
    const rows=[...d.querySelectorAll('.rbar,.rb2')].filter(__rmVis), rr=rows.map(e=>e.getBoundingClientRect());
@@ -163,14 +181,27 @@ async function railMenuGate(browser,FILE,ok,booted){
     lc:pairs.map(p=>getComputedStyle(p).getPropertyValue('--lc').trim().toLowerCase()),
     rc:pairs.map(p=>getComputedStyle(p).getPropertyValue('--rc').trim().toLowerCase()),
     singleCol:singles.map(e=>[((e.querySelector('.rb-n')||{}).textContent||'').trim(),(e.style.getPropertyValue('--c')||'').trim().toLowerCase()]),
-    /* the four as ring buttons since 1 December (rbOrb) */
-    orbs:[...d.querySelectorAll('#keylo .rb-orb')].filter(__rmVis).map(e=>{const r=e.getBoundingClientRect();
+    /* the four as ring buttons since 1 December (rbOrb), moved from #keylo
+       to #keytop on 2 December so Flow could keep #keylo to itself */
+    orbs:[...d.querySelectorAll('#keytop .rb-orb')].filter(__rmVis).map(e=>{const r=e.getBoundingClientRect();
      return {nm:e.querySelector('.fb-nm').textContent.trim(),c:(e.style.getPropertyValue('--c')||'').trim().toLowerCase(),
       dash:parseFloat(e.querySelector('.fb-arc .val').getAttribute('stroke-dasharray')),w:+e.getAttribute('data-w'),
       v:e.querySelector('.fb-v').textContent.trim(),top:Math.round(r.top),h:r.height,wd:r.width};}),
+    /* THE SIX, AS RING BUTTONS TOO, 2 December: #actbar's own replacement
+       for the action pair bar, same rbOrb shape and the same measurements
+       as the four above, read apart from them because Awareness is a name
+       both this group and the XYZ group above carry (VERP's own gate and
+       the core axis are two real, separately named things in the engine
+       that happen to share one English word; open to his correction, not
+       solved here by inventing a new name for either). */
+    actOrbs:[...d.querySelectorAll('#actbar .rb-orb')].filter(__rmVis).map(e=>{const r=e.getBoundingClientRect();
+     return {nm:e.querySelector('.fb-nm').textContent.trim(),c:(e.style.getPropertyValue('--c')||'').trim().toLowerCase(),
+      dash:parseFloat(e.querySelector('.fb-arc .val').getAttribute('stroke-dasharray')),w:+e.getAttribute('data-w'),
+      v:e.querySelector('.fb-v').textContent.trim(),nm2:e.getAttribute('aria-label')||'',
+      top:Math.round(r.top),h:r.height,wd:r.width};}),
     want:{Vitality:seatCol('Solar').toLowerCase(),Awareness:seatCol('3rd Eye').toLowerCase(),Will:seatCol('Throat').toLowerCase()},
     accent:getComputedStyle(document.body).getPropertyValue('--accent').trim().toLowerCase(),
-    root:seatCol('Root').toLowerCase(),
+    root:seatCol('Root').toLowerCase(), heart:seatCol('Heart').toLowerCase(),
     cq:R.CQ, dq:R.DQ, lawSQ:R.lawSQ,
     leanIc:(document.querySelector('#polbar .rb2-p.l svg path')||{getAttribute:()=>''}).getAttribute('d'),
     malIc:(document.querySelector('#polbar .rb2-p.r svg path')||{getAttribute:()=>''}).getAttribute('d'),
@@ -183,12 +214,15 @@ async function railMenuGate(browser,FILE,ok,booted){
    /* NAMED CHANGE, 1 December, screenshot 117: the DQ row is gone and
       Vitality, Awareness, Will and Radiance are the Body page's ring
       buttons, in one row between the pairs and Flow (ui/ui.js) */
-   /* NAMED CHANGE, 1 December, his words on screenshot 122: "where are my
-      right and wrong action icons... move them to that left rail." Action
-      joins the pairs as a fourth, the same rbPair shape coherence,
-      orientation and balance already use (ui/ui.js, #actbar). */
-   ok(JSON.stringify(st.order)===JSON.stringify(['pair:coh','pair:lean','pair:bal','pair:action','bar:Flow']),
-    'RM1: '+tag+'four rows, the four pairs first and then Flow, '+JSON.stringify(st.order));
+   /* NAMED CHANGE, OVERRIDDEN 2 December: round PO's "Action joins the
+      pairs as a fourth" is undone by his own next round, "instead of it
+      being a bar, it should be 3 icons on top, 3 icons on bottom." Action
+      is six rbOrb tiles now (#actbar), the same shape as Vitality's own
+      four and not a .rb2 pair, so it never enters this order list; what
+      follows is the three real pairs left (coherence, orientation,
+      balance) and then Flow. */
+   ok(JSON.stringify(st.order)===JSON.stringify(['pair:coh','pair:lean','pair:bal','bar:Flow']),
+    'RM1: '+tag+'four rows, the three pairs first and then Flow, '+JSON.stringify(st.order));
    /* NAMED CHANGE, 1 December, his words: "Vitality, awareness, will, and
       radiance. Do those 2 by 2." Two rows of two now, not one row of four;
       each pair in the row shares a top, the two rows do not. */
@@ -196,6 +230,16 @@ async function railMenuGate(browser,FILE,ok,booted){
      &&new Set(st.orbs.map(o=>o.top)).size===2&&st.orbs[0].top===st.orbs[1].top&&st.orbs[2].top===st.orbs[3].top&&st.orbs[0].top<st.orbs[2].top
      &&st.orbs.every(o=>o.h>=44&&o.wd>=44&&Math.abs(o.dash-o.w)<0.1),
     'RM1: '+tag+'the four are ring buttons two by two, each at the 44px floor, each ring filled to its own figure, '+JSON.stringify(st.orbs));
+   /* THE SIX, THREE ON TOP AND THREE UNDER, 2 December, his words: "3 icons
+      on top, 3 icons on bottom." Awareness, Detachment and Intention are
+      VERP's higher side; Ignorance, Attachment and Aversion its lower,
+      the same split frGates (ui/fieldbar.js) and the wheel's own fan
+      (verpArrows, ui/wheel.js) already use. */
+   ok(JSON.stringify(st.actOrbs.map(o=>o.nm))==='["Awareness","Detachment","Intention","Ignorance","Attachment","Aversion"]'
+     &&new Set(st.actOrbs.slice(0,3).map(o=>o.top)).size===1&&new Set(st.actOrbs.slice(3).map(o=>o.top)).size===1
+     &&st.actOrbs[0].top<st.actOrbs[3].top
+     &&st.actOrbs.every(o=>o.h>=44&&o.wd>=44&&Math.abs(o.dash-o.w)<0.1),
+    'RM1: '+tag+'the six Laws of Action gates are ring buttons, three over three, each at the 44px floor, each ring filled to its own figure, '+JSON.stringify(st.actOrbs));
    ok(st.heights.every(x=>x>=44)&&st.lefts.length===1&&st.widths.length===1&&st.stacked,
     'RM1: '+tag+'every row at the 44px floor, one left edge, one width, stacked, '+JSON.stringify({h:st.heights,l:st.lefts,w:st.widths,stacked:st.stacked}));
    ok(st.lines.length===1&&st.tracks.length===1&&st.tracks[0]===16&&st.flowTrack===24,
@@ -216,14 +260,26 @@ async function railMenuGate(browser,FILE,ok,booted){
    ok(st.lawSQ!==null&&Math.abs(st.lawSQ-(100-st.cq))<1e-6&&JSON.stringify(st.pairFigs[0])===JSON.stringify([lean]),
     'RM2: '+tag+'the pair prints one figure, the leaning side\'s share, '+JSON.stringify(st.pairFigs[0])+' for CQ '+st.cq.toFixed(1)+' and shadow '+(st.lawSQ===null?'null':st.lawSQ.toFixed(1)));
    ok(!st.dqRow,'RM2: '+tag+'DQ is no row of its own any more, 1 December, '+JSON.stringify(st.dqRow));
-   ok(JSON.stringify(st.pairNames.slice(1))==='[["Positive","Negative"],["Masculine","Feminine"],["Right action","Wrong action"]]',
-    'RM4: '+tag+'orientation, balance and action are the same pair, '+JSON.stringify(st.pairNames.slice(1)));
+   /* ACTION LEFT THE PAIR SHAPE, 2 December, so only orientation and
+      balance remain here; see RM4's own action check further down for
+      what replaced it. */
+   ok(JSON.stringify(st.pairNames.slice(1))==='[["Positive","Negative"],["Masculine","Feminine"]]',
+    'RM4: '+tag+'orientation and balance are the same pair, '+JSON.stringify(st.pairNames.slice(1)));
    ok(!!st.halo&&st.leanIc===st.halo&&!!st.fork&&st.malIc===st.fork,'RM5: '+tag+'positive carries the halo and negative the pitchfork, '+JSON.stringify({l:st.leanIc,r:st.malIc}));
    const col={}; st.orbs.forEach(x=>col[x.nm]=x.c);
    ok(['Vitality','Awareness','Will'].every(k=>col[k]===st.want[k]),'RM6: '+tag+'vitality yellow, awareness indigo, will blue, '+JSON.stringify({got:col,want:st.want}));
+   /* THE SIX GATES' OWN COLOUR, 2 December: the wheel's own fan colours its
+      higher arc in Heart and its lower in Root (verpArrows, ui/wheel.js);
+      #actbar's tiles read the same two, not one colour per gate, because
+      the wheel never gave any one gate a colour of its own either. */
+   const actCol={}; st.actOrbs.forEach(x=>actCol[x.nm]=x.c);
+   ok(['Awareness','Detachment','Intention'].every(k=>actCol[k]===st.heart)
+     &&['Ignorance','Attachment','Aversion'].every(k=>actCol[k]===st.root),
+    'RM6: '+tag+'the three higher gates in Heart\'s colour and the three lower in Root\'s, '+JSON.stringify({got:actCol,heart:st.heart,root:st.root}));
    ok(st.marks.length===0,'RM7: '+tag+'no mark stands alone in the block, '+JSON.stringify(st.marks));
    const words=st.words.map(x=>x.word);
-   ok(['CQ','DQ','Vitality','Awareness','Will','Radiance','Flow','Positive','Negative','Masculine','Feminine','Right action','Wrong action'].every(x=>words.indexOf(x)>=0),
+   ok(['CQ','DQ','Vitality','Awareness','Will','Radiance','Flow','Positive','Negative','Masculine','Feminine',
+     'Detachment','Intention','Ignorance','Attachment','Aversion'].every(x=>words.indexOf(x)>=0),
     'RM8: '+tag+'every word the menu prints is found by the scan, '+JSON.stringify(words));
    st.words.forEach(x=>ok(x.entry&&x.glossed,'RM8: '+tag+'"'+x.word+'" carries its plain meaning'+(x.entry?'':' and the table has no sentence for it')));
    ok(st.dockR<=st.panelR+0.5&&st.panelScroll<=1,'RM11: '+tag+'the block stays inside its column and the column does not scroll sideways, '+JSON.stringify({dock:st.dockR,panel:st.panelR,scroll:st.panelScroll}));
@@ -258,31 +314,29 @@ async function railMenuGate(browser,FILE,ok,booted){
   /* ---- RM4: a pair's mark, fill and figure ---- */
   const whole=await pg.evaluate(()=>{
    const R=compute(), L=leanRead(R), b=R.balance, bt=b.outMean+b.inMean;
-   const G=frGates(), hiSum=G.hi.reduce((a,g)=>a+(g.pct||0),0);
    const at=k=>{const el=document.querySelector('#fdock .rb2[data-pair='+k+']'); if(!el)return null;
     return {x:__rmX(el.querySelector('.rb2-nd')), fl:__rmX(el.querySelector('.rb2-fl.l')), fr:__rmX(el.querySelector('.rb2-fl.r')),
      fig:(el.querySelector('.rb2-v')||{}).textContent, lit:[...el.querySelectorAll('.rb2-p.lit .rb2-n')].map(n=>n.textContent)};};
-   return {ben:L.ben, mal:L.mal, masc:bt?b.outMean/bt*100:50, hiSum:hiSum, lean:at('lean'), bal:at('bal'), action:at('action')};});
+   /* VERPREAD'S OWN SIX, 2 December, read straight off the engine rather
+      than re-derived, so this checks the tile against the same number
+      frGates and the wheel's own fan already trust. */
+   const V=verpRead(), evid=V.some(v=>v.pct>0);
+   return {ben:L.ben, mal:L.mal, masc:bt?b.outMean/bt*100:50, lean:at('lean'), bal:at('bal'),
+    verp:V.map(v=>({k:v.k,nm:v.nm,pct:evid?v.pct:0,fig:evid?fmtPct('gate',v.pct):'–'}))};});
   const pairOk=(p,left,lw,rw)=>{if(!p)return false; const x=100-left, lr=Math.round(left), fig=lr>50?lr+'%':lr<50?(100-lr)+'%':'50%';
    return Math.abs(p.x-x)<0.05&&Math.abs(p.fl-Math.max(0,50-x)/50)<0.001&&Math.abs(p.fr-Math.max(0,x-50)/50)<0.001
     &&p.fig===fig&&JSON.stringify(p.lit)===JSON.stringify(lr>50?[lw]:lr<50?[rw]:[]);};
   ok(pairOk(whole.lean,whole.ben,'Positive','Negative'),'RM4: '+tag+'orientation: mark at the negative share, fill from the centre toward the lean, the leaning figure, the leaning pole lit, '+JSON.stringify({got:whole.lean,ben:whole.ben}));
   ok(pairOk(whole.bal,whole.masc,'Masculine','Feminine'),'RM4: '+tag+'balance, the same, '+JSON.stringify({got:whole.bal,masc:whole.masc}));
-  /* NAMED CHANGE, 1 December: action is the same pair shape, right action's
-     three gates summed against wrong action's three (frGates, ui/fieldbar.js;
-     verpShare's own share already puts all six out of one hundred, so the
-     two summed halves need no further scaling to meet as one pair). */
-  /* Tomas's own story has no language the Laws of Action scan reads (verpRead
-     stays all zero, confirmed against the real engine, not assumed), where
-     his coherence and balance both do carry a real reading from elsewhere;
-     the pair is honest about that rather than forced to show a figure it has
-     not earned, so this checks the dash state is the real one and not a bug
-     wearing it. */
-  if(whole.action&&whole.action.fig==='–')
-   ok(whole.action.fl===0&&whole.action.fr===0&&whole.action.lit.length===0,
-    'RM4: '+tag+'action: nothing in this story has run through the Laws of Action yet, so it lays no colour and stands no mark, '+JSON.stringify(whole.action));
-  else
-   ok(pairOk(whole.action,whole.hiSum,'Right action','Wrong action'),'RM4: '+tag+'action, the same, three gates each side summing to one hundred, '+JSON.stringify({got:whole.action,hiSum:whole.hiSum}));
+  /* NAMED CHANGE, OVERRIDDEN 2 December: action left the pair shape for six
+     ring tiles (see the order and actOrbs checks above for why); each
+     tile's own figure and fill are checked here against verpRead() itself
+     rather than against the pair arithmetic the old shape needed, since a
+     ring tile has no two-ended fill to place. */
+  whole.verp.forEach(v=>{
+   const got=st.actOrbs.find(o=>o.nm===v.nm);
+   ok(!!got&&got.v===v.fig&&Math.abs(got.w-v.pct)<0.05,
+    'RM4: '+tag+v.nm+': the tile reads verpRead\'s own figure, '+JSON.stringify({got:got,want:v}));});
 
   /* ---- RM13: flow ---- */
   const fl=await pg.evaluate(()=>{
@@ -310,20 +364,35 @@ async function railMenuGate(browser,FILE,ok,booted){
    const named=all.map(e=>{const nm=(e.getAttribute('aria-label')||e.textContent||'').replace(/\s+/g,' ').trim();
     const r=e.getBoundingClientRect(); return {tag:e.tagName, q:e.getAttribute('data-q')||e.id||'', nm, w:r.width, h:r.height};});
    return {named, n:all.length};});
-  ok(doors.n>=9,'RM9: '+tag+'every reading and both heads are a door or a carrier a keyboard reaches, '+doors.n);
+  /* RECOUNTED, 2 December: 4 keytop orbs + 2 cq/dq halves + polbar + bal +
+     6 actbar orbs + Flow = 15 doors, not 9. */
+  ok(doors.n===15,'RM9: '+tag+'every reading and both heads are a door or a carrier a keyboard reaches, '+doors.n);
   const small=doors.named.filter(x=>x.w<44||x.h<44);
   ok(small.length===0,'RM10: '+tag+'every door is at least 44 by 44, '+JSON.stringify(small));
   const mean=await pg.evaluate(()=>{
    const d=document.getElementById('fdock');
    const half=s=>d.querySelector('.rb2[data-pair=coh] .rb2-k.'+s);
    const row=word=>[...d.querySelectorAll('.rbar,.rb-orb')].find(e=>((e.querySelector('.rb-n,.fb-nm')||{}).textContent||'').trim()===word);
-   const need=[[half('l'),'CQ'],[half('r'),'DQ'],[row('Vitality'),'Vitality'],[row('Awareness'),'Awareness'],[row('Will'),'Will'],
-    [row('Radiance'),'Radiance'],[row('Flow'),'Flow'],[document.getElementById('polbar'),'Positive'],[document.getElementById('polbar'),'Negative'],
-    [document.getElementById('bal'),'Masculine'],[document.getElementById('bal'),'Feminine'],
-    [document.getElementById('actbar'),'Right action'],[document.getElementById('actbar'),'Wrong action']];
-   return need.map(([el,word])=>{
+   /* SCOPED TO #actbar, 2 December, not the generic row() above: Awareness
+      is the name of both one of #keytop's four and one of #actbar's six,
+      and row() would always find #keytop's first in document order. */
+   const actRow=word=>[...d.querySelectorAll('#actbar .rb-orb')].find(e=>((e.querySelector('.fb-nm')||{}).textContent||'').trim()===word);
+   /* EACH GROUP READS ITS OWN REAL CONTEXT, 2 December: the six action
+      tiles carry the sentence written for them under 'gate:' (gloss.js,
+      10 November, for the Journal's own action bars), read through
+      unpackOf(v.nm,'gate') in ui.js, not 'rail:' like everything else on
+      this dock. Checking them against 'rail' would pass or fail by
+      accident: 'rail:awareness' is a real but different entry (the XYZ
+      axis) and plain 'intention' is a real but different GLOSS term, so
+      either can look glossed while saying the wrong thing. */
+   const need=[[half('l'),'CQ','rail'],[half('r'),'DQ','rail'],[row('Vitality'),'Vitality','rail'],[row('Awareness'),'Awareness','rail'],[row('Will'),'Will','rail'],
+    [row('Radiance'),'Radiance','rail'],[row('Flow'),'Flow','rail'],[document.getElementById('polbar'),'Positive','rail'],[document.getElementById('polbar'),'Negative','rail'],
+    [document.getElementById('bal'),'Masculine','rail'],[document.getElementById('bal'),'Feminine','rail'],
+    [actRow('Awareness'),'Awareness','gate'],[actRow('Detachment'),'Detachment','gate'],[actRow('Intention'),'Intention','gate'],
+    [actRow('Ignorance'),'Ignorance','gate'],[actRow('Attachment'),'Attachment','gate'],[actRow('Aversion'),'Aversion','gate']];
+   return need.map(([el,word,ctx])=>{
     const nm=el?(el.getAttribute('aria-label')||''):'';
-    const say=typeof unpackOf==='function'?unpackOf(word,'rail'):'';
+    const say=typeof unpackOf==='function'?unpackOf(word,ctx):'';
     return {word, door:!!el&&(el.tagName==='BUTTON'||el.getAttribute('tabindex')==='0'), named:!!say&&nm.indexOf(word)>=0&&nm.indexOf(say)>=0, nm:nm.slice(0,90)};});});
   mean.forEach(m=>ok(m.door&&m.named,'RM9: '+tag+m.word+' has a door whose spoken name carries the word and its meaning, '+JSON.stringify(m)));
   if(!phone){
@@ -336,7 +405,13 @@ async function railMenuGate(browser,FILE,ok,booted){
      if(!a||!d.contains(a))return null;
      return a.getAttribute('data-q')?a.getAttribute('data-q')+':'+((a.querySelector&&a.querySelector('.rb-n,.fb-nm'))?a.querySelector('.rb-n,.fb-nm').textContent.trim():''):a.id;});
     if(a===null)break; order.push(a); await pg.keyboard.press('Tab');}
-   ok(JSON.stringify(order)===JSON.stringify(['cq:','cq:','polbar','bal','actbar','xyz:Vitality','xyz:Awareness','xyz:Will','xyz:Radiance','flow:Flow']),
+   /* ORDER REDERIVED, 2 December: #keytop is now the first child of #fdock
+      (body.html), ahead of the CQ pair, so Vitality/Awareness/Will/Radiance
+      lead the Tab walk now, not trail it; #actbar's six verp gates sit
+      between Balance and Flow, each named 'verp:<k>:<word>' from its own
+      data-q and .fb-nm text. */
+   ok(JSON.stringify(order)===JSON.stringify(['xyz:Vitality','xyz:Awareness','xyz:Will','xyz:Radiance','cq:','cq:','polbar','bal',
+     'verp:aware:Awareness','verp:detach:Detachment','verp:intent:Intention','verp:ignore:Ignorance','verp:attach:Attachment','verp:averse:Aversion','flow:Flow']),
     'RM9: '+tag+'the Tab key walks the doors in reading order, '+JSON.stringify(order));
    await pg.evaluate(()=>{if(typeof rdClose==='function')rdClose(); if(typeof TIP!=='undefined')TIP.hide();});
    const has=await pg.evaluate(()=>{const k=document.querySelector('#fdock .rb2-k[data-q=cq]');
@@ -361,7 +436,10 @@ async function railMenuGate(browser,FILE,ok,booted){
      clipped:[...d.querySelectorAll('.rb2')].filter(__rmVis).filter(p=>!apart(p)).length,
      cut:[...d.querySelectorAll('.rb2-n,.rb-n,.rb-seats span,.rb-orb .fb-nm')].filter(__rmVis).filter(n=>n.scrollWidth>n.clientWidth+0.5).map(n=>n.textContent)};});
    ok(fit.side<=0,'RM11: '+tag+'no sideways scroll, '+fit.side+'px over');
-   ok(fit.n===9&&fit.left>=16&&fit.right>=16,'RM11: '+tag+'every row inside a 16 pixel gutter each side, '+JSON.stringify(fit));
+   /* RECOUNTED, 2 December: #keytop's 4 and #actbar's 6 orb tiles replaced
+      the single action .rb2 pair, so the rail now carries 1 .rbar (Flow),
+      3 .rb2 (coh, lean, bal) and 10 .rb-orb, 14 rows, not 9. */
+   ok(fit.n===14&&fit.left>=16&&fit.right>=16,'RM11: '+tag+'every row inside a 16 pixel gutter each side, '+JSON.stringify(fit));
    ok(fit.clipped===0&&fit.cut.length===0,'RM11: '+tag+'the two poles and the figure of every pair stay apart and no word is cut, '+JSON.stringify({clipped:fit.clipped,cut:fit.cut}));
   }
   else{
@@ -371,6 +449,14 @@ async function railMenuGate(browser,FILE,ok,booted){
   }
 
   /* ---- RM12: an unread field ---- */
+  /* THE POKE UNDOES ITSELF, 2 December: loadP (ui/personas.js) switches
+     S, the charges and the laws for the next demo persona but never
+     touches VERPMIX, which is the real profile's own accumulator and has
+     no reason to reset on a demo preview -- confirmed by reading loadP
+     itself, not assumed. Left alone, 'You' would open still carrying the
+     evidence poked in above for RM6, so this zeroes it back out the same
+     way RM3 above undoes its own 'quiet' class poke. */
+  await pg.evaluate(()=>{if(typeof VERPMIX==='object')Object.keys(VERPMIX).forEach(function(k){VERPMIX[k]=0;});});
   await load('You');
   const un=await pg.evaluate(()=>{
    const d=document.getElementById('fdock'), R=compute();
@@ -386,9 +472,12 @@ async function railMenuGate(browser,FILE,ok,booted){
     cells:[...d.querySelectorAll('.rb-cell b')].filter(b=>!/scaleY\(0(\.0+)?\)/.test(b.style.transform||'')).length,
     figs, digits:figs.filter(f=>/\d/.test(f)), swing, sub:!!d.querySelector('.rb-sub')};});
   ok(un.unread,'RM12: '+tag+'the blank profile reads as unread');
-  ok(un.n===4&&un.off===4&&un.laid===0&&un.marks===0,'RM12: '+tag+'every pair lays no colour and stands no mark, '+JSON.stringify({n:un.n,off:un.off,laid:un.laid,marks:un.marks}));
+  /* RECOUNTED, 2 December: 3 .rb2 pairs now (coh, lean, bal), not 4; action
+     is 6 .rb-orb tiles and no longer a pair, which also moved 4 figures
+     (rb2-v) out of this count and into the fb-v count below. */
+  ok(un.n===3&&un.off===3&&un.laid===0&&un.marks===0,'RM12: '+tag+'every pair lays no colour and stands no mark, '+JSON.stringify({n:un.n,off:un.off,laid:un.laid,marks:un.marks}));
   ok(un.fills===0&&un.cells===0&&!un.sub,'RM12: '+tag+'no amount is filled, no Flow cell risen, and nothing is called blocked, '+JSON.stringify({fills:un.fills,cells:un.cells,sub:un.sub}));
-  ok(un.figs.length===9&&un.digits.length===0,'RM12: '+tag+'and no figure is printed, only dashes, '+JSON.stringify(un.figs));
+  ok(un.figs.length===14&&un.digits.length===0,'RM12: '+tag+'and no figure is printed, only dashes, '+JSON.stringify(un.figs));
   ok(un.swing===0,'RM12: '+tag+'and nothing swings, '+un.swing);
   }catch(e){ok(false,'RM1: '+tag+'the menu group threw, '+String(e.message).split('\n')[0]);}
   ok(err.length===0,'RM1: '+tag+'no page errors on the menu, '+err.join(' | '));

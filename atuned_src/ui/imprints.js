@@ -15,6 +15,22 @@ var ST_TEXT='', ST_PARSED=null, ST_REC=null, ST_LISTEN=false, ST_LIVE='', ST_WAN
    stOwn in ui/storyui.js moves it, and every reader asks stMine first. */
 var ST_OWN=null;
 function stMine(){ return !ST_OWN||typeof CURP==='undefined'||ST_OWN===CURP; }
+/* TRIED STORY AS THE DEFAULT AND REVERTED, same round, 3 December. His
+   words: "my options in my imprint being recorded, like the sentences,
+   it's not displaying." The sentences DO draw, correctly, under the
+   Story door (ents.slice().reverse()... below); Point was only ever a
+   different cut of the same held set, never missing them. Making Story
+   the opening door broke a real, tested guarantee this page otherwise
+   keeps everywhere else: the panel marks exactly what the engine found
+   (tests/functional.js, Gordon's child patterns, 9 found and 3 shown).
+   Story is not a full cut of `live` the way Point, Charge, Saboteur,
+   Expression and Child emotions are; it is a recency window, the last 6
+   entries only, by construction (ents.slice().reverse().slice(0,6)). An
+   address held from entry 7 or earlier is real and counted everywhere
+   else on this page and silently absent only here. That is the wrong
+   trade for a default. Point stays the door this page opens on; Story
+   is a real, named, one-press-away button beside it (IMP_GROUPS below),
+   same as it always was. */
 var IMP_GROUP='band', IMP_PICK={};
 var IMP_GROUPS=[['band','Point'],['charge','Charge'],['sab','Saboteur'],
                 ['story','Story'],['expr','Expression'],['child','Child emotions']];

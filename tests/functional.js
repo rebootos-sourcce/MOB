@@ -7954,7 +7954,10 @@ console.log('\n=== the Field drawn three ways, and the switch between them (BP8)
   const want=[['Flow',pct('flow',f),'var(--ink)']];
   const owant=[['Vitality',pct('vitality',R.X),seatCol('Solar')],['Awareness',pct('awareness',R.Y),seatCol('3rd Eye')],['Will',pct('will',R.Z),seatCol('Throat')],
    ['Radiance',pct('radiance',R.radiance),'color-mix(in srgb,var(--ink) 86%,'+seatCol('Solar')+')']];
-  const orbs=[...d.querySelectorAll('#keylo .rb-orb')], orc=orbs.map(e=>e.getBoundingClientRect());
+  /* MOVED TO #keytop, 2 December: Vitality, Awareness, Will and Radiance
+     left #keylo for their own host, first inside #fdock, above the pairs
+     (ui/ui.js, atuned_src/shell/body.html). #keylo kept only Flow. */
+  const orbs=[...d.querySelectorAll('#keytop .rb-orb')], orc=orbs.map(e=>e.getBoundingClientRect());
   const pairs=[...d.querySelectorAll('.rb2')];
   const sp=v=>String(v||'').replace(/\s+/g,'').toLowerCase();
   const bar={names:bars.map(e=>e.querySelector('.rb-n').textContent),
@@ -8016,8 +8019,11 @@ console.log('\n=== the Field drawn three ways, and the switch between them (BP8)
   'OG, OT: each ring is filled to its own figure in its element\'s colour, radiance in light, '+JSON.stringify([dock.bar.orbFills,dock.bar.orbColours]));
  ok(dock.bar.orbEdges&&dock.bar.orbEdges.every(x=>Math.abs(x)<1),
   '16 November symmetry: the grid of four starts and ends on Flow\'s own edges, '+JSON.stringify(dock.bar.orbEdges));
- ok(JSON.stringify(dock.bar.pairNames)==='[["CQ","DQ"],["Positive","Negative"],["Masculine","Feminine"],["Right action","Wrong action"]]',
-  '1 December: four pairs, and the coherence pair reads CQ at one end and DQ at the other, '+JSON.stringify(dock.bar.pairNames));
+ /* THREE PAIRS, NOT FOUR, 2 December: action left the pair shape for six
+    ring tiles (#actbar), the same shape the four above already use, so it
+    never enters this list; see tests/railmenu.js RM1/RM4 for that check. */
+ ok(JSON.stringify(dock.bar.pairNames)==='[["CQ","DQ"],["Positive","Negative"],["Masculine","Feminine"]]',
+  '30 October: three pairs, and the coherence pair reads CQ at one end and DQ at the other, '+JSON.stringify(dock.bar.pairNames));
  ok(dock.bar.stacked&&dock.bar.oneColumn,'r1: every bar stacked one on top of the next, in one column of one width, '+JSON.stringify({stacked:dock.bar.stacked,oneColumn:dock.bar.oneColumn}));
  ok(dock.bar.tall>=44,'r1: every row at the 44px floor, '+JSON.stringify(dock.bar.heights));
  ok(dock.bar.fills.every(Boolean),'OG, r1: every amount is filled to its own figure, and Flow is its cells, '+JSON.stringify(dock.bar.fills));
@@ -8042,7 +8048,8 @@ console.log('\n=== the Field drawn three ways, and the switch between them (BP8)
  const mo=await fp.evaluate(async()=>{loadP(PERSON('Marcus'));render();
   /* VITALITY IS A RING SINCE 1 DECEMBER (rbOrb), swept by the same mover
      the bar was (RB_ROW, ui/component.js), so its fill is the ring's dash */
-  const row=()=>document.querySelector('#keylo .rb-orb[data-q=xyz]');
+  /* MOVED TO #keytop, 2 December: see the comment above dock.bar.orbs. */
+  const row=()=>document.querySelector('#keytop .rb-orb[data-q=xyz]');
   const bar=()=>{const c=row().querySelector('.fb-arc .val');
    return {style:{width:c.getAttribute('stroke-dasharray').split(' ')[0]}};};
   /* AND THE ROW HAS TO BE ON SCREEN TO SWEEP AT ALL, 17 November. #keylo is
@@ -8082,9 +8089,12 @@ console.log('\n=== the Field drawn three ways, and the switch between them (BP8)
   /* by the row's own identity and never by where it sits, which is this
      project's own rule and the reason the render watch once measured one
      strip nine times */
-  var hk=document.getElementById('keylo');
+  /* MOVED TO #keytop, 2 December: rbMotion keys its movers by host id and
+     the row's own index inside that host (ui/component.js), so the key
+     moved with the row. */
+  var hk=document.getElementById('keytop');
   var rows=Array.prototype.slice.call(hk.querySelectorAll(RB_ROW));
-  var mk=RBMO['keylo:'+rows.indexOf(row())];
+  var mk=RBMO['keytop:'+rows.indexOf(row())];
   const laid=!!mk&&!mk.done&&Math.abs(mk.w0-was)<1&&Math.abs(mk.w1-goal2)<0.05;
   const seen=[]; const t0w=performance.now();
   while(performance.now()-t0w<ENTER_SPAN+60){
@@ -8155,11 +8165,13 @@ console.log('\n=== the Field drawn three ways, and the switch between them (BP8)
    shadowCircle:(document.querySelector('#fbar [data-fb=shadow]')||{getAttribute:()=>''}).getAttribute('aria-label'),
    overlay:!!document.getElementById('rlink'),
    rail2:document.body.classList.contains('rail2')};});
- /* NAMED CHANGE, 1 December round 2: Action joined coh/lean/bal as a
-    fourth pair, so four pairs and Flow are the rows now, the four orbs
-    are buttons and not rows, and DQ is still the coherence pair's other
-    end and no row of its own */
- ok(om.rows===5&&om.hashes===0&&om.cohName==='CQ,DQ'&&!om.dqRow,'1 December: five rows, no hash column, coherence is CQ against DQ and DQ is no row of its own, '+JSON.stringify([om.rows,om.hashes,om.cohName,om.dqRow]));
+ /* NAMED CHANGE, 2 December, overriding the 1 December round 2 note kept
+    for the record: Action left the pair shape for six ring tiles
+    (#actbar), the same shape the four above already use, so coh/lean/bal
+    and Flow are the only rows left, four of them, and the six gates are
+    buttons and not rows, same as the four orbs above and DQ still no row
+    of its own. */
+ ok(om.rows===4&&om.hashes===0&&om.cohName==='CQ,DQ'&&!om.dqRow,'30 October, 2 December: four rows, no hash column, coherence is CQ against DQ and DQ is no row of its own, '+JSON.stringify([om.rows,om.hashes,om.cohName,om.dqRow]));
  ok(om.cells===7&&om.wave===0&&om.flTall>=44,'r1: Flow is seven cells, one a seat, and the wave is gone, '+JSON.stringify({cells:om.cells,wave:om.wave,tall:om.flTall}));
  ok(om.healthyEnd===0&&Math.abs(om.tomEnd-(100-om.tomFlow))<0.1,
   'OM, r1: a healthy chain\'s step ends at the top, and a heavy person\'s ends at what reaches the crown, '+JSON.stringify({healthy:om.healthyEnd,tomas:om.tomEnd,flow:+om.tomFlow.toFixed(2)}));

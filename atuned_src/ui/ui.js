@@ -1229,41 +1229,53 @@ function render(){
   pb.setAttribute('aria-label',rbPairAria('Orientation',spec,say,''));
   pb.removeAttribute('title');
   rbPairSet('lean',spec);})();
- /* ACTION, AS ONE BAR, 1 December. His words: "where are my right and wrong
-    action icons? I asked you to tear them out of the center design and
-    move them to that left rail." That is the wheel's own six gates
-    (verpArrows, ui/wheel.js; GATEGLYPH, engine/data/canon.js), drawn there
-    three higher against three lower (frGates, ui/fieldbar.js). A first
-    cut gave this rail #gaterows, the six-bar grid renderGates already
-    draws for the Journal: tests/railmenu.js caught it at once, because
-    this rail already carries its own shape for a pair (rbPair, the same
-    one CQ/DQ, Balance and Orientation use) and six new rows is a second
-    shape for one thing. verpShare's own share is each gate's slice of all
-    six, so the three higher gates and the three lower gates already sum
-    to the one hundred a pair needs; nothing here is invented to make them
-    fit. Each end wears the strongest gate's own mark on its own side, the
-    same way Orientation's mark is halo or fork and not six marks stacked. */
+ /* ACTION, AS SIX ICONS, 2 December, overriding "ACTION, AS ONE BAR" below,
+    kept for the record since it is the reason the pair shape was tried
+    first. His words this round: "right action and wrong action are the six
+    prongs coming off the center of the CQ in the Field node... those six
+    buttons are the ones that should be on the left-hand side... instead of
+    it being a bar, it should be 3 icons on top, 3 icons on bottom." The six
+    are VERP (engine/verp.js) read through verpRead(), the same gates the
+    wheel's own fan draws (verpArrows, ui/wheel.js) and GATEGLYPH
+    (engine/data/canon.js) the same glyphs. Each is its own rbOrb ring tile,
+    the shape #keytop already uses for Vitality and its three, so a six-gate
+    row and a four-gate row read as one family rather than two. The three
+    higher gates (awareness, detachment, intention) sit in Heart's colour
+    and the three lower (ignorance, attachment, aversion) in Root's, the
+    same split the wheel's own fan colours its up and down arcs. Each tile
+    opens its own gate's reading (stOpenVerp, ui/stdash.js, through
+    runQDrill's 'verp:' case, ui/drills.js) -- the thing the "one bar" note
+    below calls "every one of the six still reads on its own door" is true
+    here too, only now each door has its own visible tile instead of
+    sharing one pair's two ends.
+    ACTION, AS ONE BAR, 1 December, OVERRIDDEN above. His words then: "where
+    are my right and wrong action icons? I asked you to tear them out of
+    the center design and move them to that left rail." A first cut gave
+    this rail #gaterows, the six-bar grid renderGates already draws for the
+    Journal: tests/railmenu.js caught it at once, because this rail already
+    carried its own shape for a pair (rbPair, the one CQ/DQ, Balance and
+    Orientation use) and six new rows was a second shape for one thing, so
+    the six were folded into that one pair, each end wearing its strongest
+    gate's own mark. His own next round asked for the six back, visibly,
+    which this override builds. */
  (function(){
-  var ab=$('actbar'); if(!ab)return;
-  var G=frGates(), read=!!G.ev;
-  var sum=function(list){return list.reduce(function(a,g){return a+(g.pct||0);},0);};
-  var top=function(list){return list.reduce(function(a,g){return (!a||g.pct>a.pct)?g:a;},null);};
-  var hiTop=read?top(G.hi):null, loTop=read?top(G.lo):null;
-  var wait='Nothing read yet, so none of your stories has run through the Laws of Action.';
-  var spec={read:read, whole:true,
-   L:{nm:'Right action',ic:hiTop?'<path d="'+GATEGLYPH[hiTop.k]+'"/>':'halo',c:seatCol('Heart'),v:read?sum(G.hi):0,
-    note:read?'':wait},
-   R:{nm:'Wrong action',ic:loTop?'<path d="'+GATEGLYPH[loTop.k]+'"/>':'fork',c:seatCol('Root'),v:read?sum(G.lo):0,
-    note:read?'':wait},
-   band:null};
-  var say=rbPairSays('Action',spec,read
-   ?'The mark on each side is the strongest of its three; '+(hiTop?hiTop.nm:'')+' against '+(loTop?loTop.nm:'')
-    +'. Every one of the six still reads on its own door.'
-   :wait);
-  ab.innerHTML=rbPair('action',spec);
-  ab.setAttribute('data-tip-k','Action'); ab.setAttribute('data-tip',say);
-  ab.setAttribute('aria-label',rbPairAria('Action',spec,say,''));
-  rbPairSet('action',spec);})();
+  var ag=$('actbar'); if(!ag)return;
+  var V=verpRead(), evid=V.some(function(v){return v.pct>0;});
+  var hi=V.filter(function(v){return v.side==='higher';}), lo=V.filter(function(v){return v.side==='lower';});
+  var tile=function(v){
+   /* rbSay HARDCODES THE RAIL CONTEXT, which only Vitality/Awareness/Will/
+      Radiance/Flow/Orientation/Balance have sentences under (rail:, gloss.js).
+      These six already have their own sentences, written 10 November for the
+      Journal's own action bars (gate:, gloss.js) -- the real meaning each
+      tile's hover and tap need, so this reads that table directly rather
+      than through rbSay, which would hand four of the six no sentence at
+      all (unpackKey's bare-key fallback made Awareness and Intention look
+      fine by accident, off an unrelated bare entry, which is how this stayed
+      hidden). */
+   return rbOrb('verp:'+v.k,v.nm,evid?v.pct:0,evid?fmtPct('gate',v.pct):'–',
+    {unread:!evid,fk:'verp',ic:'<path d="'+GATEGLYPH[v.k]+'"/>',
+     col:seatCol(v.side==='higher'?'Heart':'Root'),title:unpackOf(v.nm,'gate')});};
+  ag.innerHTML=hi.map(tile).join('')+lo.map(tile).join('');})();
  /* THE READINGS ARE BARS, round OG. His words, on the circles under Root
     Energetics: "we've got a bunch of icons all varying size. So for the root
     energetics, instead of the circles, have those horizontal bars stacked on
@@ -1415,17 +1427,21 @@ function render(){
      energy. Energy is yellow. Awareness is Indigo will is blue", is the
      plainer reading and the one a single word puts back. Open to his
      correction. */
-  lo.innerHTML='<div class="rb-orbs" role="group" aria-label="Vitality, awareness, will and radiance">'
-   +rbOrb('xyz','Vitality',pct('vitality',r.X),fmtPct('vitality',r.X,u),
+  /* VITALITY, AWARENESS, WILL AND RADIANCE MOVED OUT OF THIS HOST, 2
+     December: see "VITALITY, AWARENESS, WILL AND RADIANCE MOVE TO THE TOP"
+     at #keytop in shell/body.html. #keylo now writes Flow alone; the grid
+     writes into #keytop, still from this same read so the two can never
+     disagree with each other about one person's own numbers. */
+  var top=$('keytop');
+  if(top)top.innerHTML=rbOrb('xyz','Vitality',pct('vitality',r.X),fmtPct('vitality',r.X,u),
     {unread:r.unread,fk:'core',ic:'vitality',col:seatCol('Solar'),title:rbSay('Vitality')+nr})
    +rbOrb('xyz','Awareness',pct('awareness',r.Y),fmtPct('awareness',r.Y,u),
     {unread:r.unread,fk:'core',ic:'awareness',col:seatCol('3rd Eye'),title:rbSay('Awareness')+nr})
    +rbOrb('xyz','Will',pct('will',r.Z),fmtPct('will',r.Z,u),
     {unread:r.unread,fk:'core',ic:'will',col:seatCol('Throat'),title:rbSay('Will')+nr})
    +rbOrb('xyz','Radiance',r.unread?0:pct('radiance',r.radiance),fmtPct('radiance',r.radiance,u),
-    {unread:r.unread,fk:'core',ic:'rad',col:'color-mix(in srgb,var(--ink) 86%,'+seatCol('Solar')+')',title:rbSay('Radiance')+nr})
-   +'</div>'
-  +rbRow('flow','Flow',pct('flow',f),fmtPct('flow',f,u),
+    {unread:r.unread,fk:'core',ic:'rad',col:'color-mix(in srgb,var(--ink) 86%,'+seatCol('Solar')+')',title:rbSay('Radiance')+nr});
+  lo.innerHTML=rbRow('flow','Flow',pct('flow',f),fmtPct('flow',f,u),
     {unread:r.unread,fk:'seats',ic:'flow',col:'var(--ink)',cells:seatPass,held:seatHeld,names:seatNames,
      title:rbSay('Flow')+flowCopy});})();
  /* the Insight card: the summary box, and the doors while nothing is read */
@@ -1453,18 +1469,22 @@ function render(){
     are gone, and Analytics and the wheel read the direction it records, so
     the call is kept rather than left to whichever of them draws first. */
   if(typeof hotTrack==='function')hotTrack();
-  /* WHERE TO START. Only while there is nothing to read, because a call to
-     action that survives the action is furniture. Two doors and a line saying
-     what each one is for, so nobody has to remember a term to find one. */
+  /* WHERE TO START IS GONE FROM THE JOURNAL'S OWN RAIL ONLY, 3 December,
+     his words on the Journal's Insight panel specifically: "that starting
+     text in the Insight panel, please get rid of all that text. I don't
+     understand what it is. It's nonsensical." On the Journal the circle
+     itself (press to talk, or type) is already a way in, so the rail's
+     second copy of the same four doors was furniture there. It is not
+     furniture everywhere this rail shows: tests/functional.js, "an empty
+     field is offered a way in rather than a tooltip", caught it the first
+     time this was tried as a blanket cut (was `if(!st)return; st.innerHTML
+     =''; st.hidden=true;` with nothing else) -- on the Field tab these
+     doors are the ONLY thing on an unread screen a person can press, and
+     a first cut here made that page as blank as the one he was actually
+     complaining about. So this stays scoped to the one tab named. Summary
+     keeps its own exclusion below it, unchanged. */
   (function(){var st=$('start'); if(!st)return;
-   /* ONE SET OF DOORS PER SCREEN. The summary carries the same four, and the
-      summary is the opening surface, so on that tab the rail was printing a
-      second copy of them beside the first. The rail keeps them everywhere
-      else, because everywhere else there is nothing on screen offering a way
-      in. */
-   if(!r.unread||S.tab===TAB.SUMMARY){st.innerHTML='';st.hidden=true;return;}
-   /* the doors and their wiring moved to component.js, because the summary
-      needs the same four and two sets of one id is a broken document. */
+   if(!r.unread||S.tab===TAB.SUMMARY||S.tab===TAB.STORY){st.innerHTML='';st.hidden=true;return;}
    st.hidden=false;
    st.innerHTML=startHTML();})();
   /* THE BLUEPRINT DOMAIN CARD LEFT THE TOP OF THIS RAIL, 18 November. It stood
@@ -1595,7 +1615,7 @@ function render(){
  /* the dock's circles move into their values rather than snapping, and only
     after all three of its hosts are written, so one stagger runs across the
     two rows in reading order. ui/component.js, crMotion. */
- crMotion([$('acc')]); rbMotion([$('key'),$('keylo'),$('gaterows')]); rbRate(r); rlArcs(r);
+ crMotion([$('acc')]); rbMotion([$('key'),$('keylo'),$('gaterows'),$('keytop'),$('actbar')]); rbRate(r); rlArcs(r);
  /* the rail's pairs take their elements and their fades after the rows have
     been written, ui/component.js rbPairs. The wire the six rows used to hang
     on is gone, rounds RZ and RB: it was the vertical bar he asked about, "I

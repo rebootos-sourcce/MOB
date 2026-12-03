@@ -769,6 +769,11 @@ function runQDrill(q){
  if(q==='cq'){runCoreDrill();return;}
  if(q==='xyz'){runXYZDrill();return;}
  if(q==='flow'){runFlowDrill();return;}
+ /* ACTION, AS SIX ICONS, 2 December: each of the Field rail's six gate
+    tiles (#actbar, ui/ui.js) carries its own door through the one real
+    opener a single gate already has, stOpenVerp (ui/stdash.js), the same
+    card the mini dashboard's own VERP pills open. */
+ if(q.indexOf('verp:')===0){if(typeof stOpenVerp==='function')stOpenVerp(q.slice(5));return;}
  var r=compute(), h='';
  if(q==='dq'){
   var top=r.loaded.slice().sort(function(a,b){return b.sq-a.sq;}).slice(0,5);

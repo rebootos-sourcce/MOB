@@ -1480,6 +1480,18 @@ body.tab-story.st-full #lpanel.panel.sc::after{display:none}
    1180, where the columns stack, the rail was never bound by this height
    in the first place. */
 body.tab-energy #lpanel.panel.sc::after{display:none}
+/* THE FIELD'S OWN RAIL, SAME FIX, 2 December. His words: "I want that
+   scroll bar removed. So this left menu, this left rail will be fixed.
+   You should not be able to scroll down." Nothing in this rail opens
+   inside itself either (Root Energetics' own grids are the one thing that
+   can grow it, and they fold shut by default); the same 88vh tail a
+   pressed header would need to reach has nothing to reach for here.
+   Measured directly, after moving Vitality/Awareness/Will/Radiance to the
+   top of #fdock and the six Laws of Action gates in for the one pair bar
+   they replaced: 829px of real content (#lfold through #fdock's own
+   foot) in 867px of room at 1600x1000, so the room was already enough
+   and nothing here was cut to make it close. */
+body.tab-field #lpanel.panel.sc::after{display:none}
 .panel.sc::-webkit-scrollbar{width:6px}
 .panel.sc::-webkit-scrollbar-thumb{background:var(--edge-2);border-radius:3px}
 
@@ -2335,6 +2347,12 @@ body:not(.tab-field) .fdock{display:none}
    border eating into its content box. 1px either side lands exactly on
    the track's own line, read off a real render and not estimated. */
 .fdock .rb-orbs{grid-template-columns:repeat(2,minmax(0,1fr));padding:0 1px}
+/* THREE BY TWO, 2 December, his words on the six gates that replace the
+   action bar: "3 icons on top, 3 icons on bottom." #actbar is the same
+   .rb-orbs tile this rule already sizes for Vitality's four; the id beats
+   the class above so this one grid alone goes three columns instead of
+   two, the shape six items in two real rows (higher, lower) asks for. */
+#actbar.rb-orbs{grid-template-columns:repeat(3,minmax(0,1fr))}
 .fdock .rb-orbs .rb-orb{width:auto;min-width:0;height:104px;box-sizing:border-box;padding:16px 0 12px;
  justify-content:flex-start;gap:6px;color:var(--ink);
  border:1px solid var(--edge-2);border-radius:var(--r-s);background:var(--panel-2);
@@ -3431,6 +3449,23 @@ body.snow .rootb[aria-pressed=true],body.glasswhite .rootb[aria-pressed=true]{co
 .lsec[data-fixed] .lsec-hd{cursor:default}
 .lsec[data-rail="right"][data-sec="you"] .lsec-ic{width:20px;height:20px;color:var(--accent)}
 .lsec[data-rail="right"][data-sec="you"] .lsec-bd{padding:16px 0 0}
+/* SELECTION'S OWN MENU AND CARD ARE GONE, 2 December, his words: "those
+   content styles should be merged, and that selection menu needs to go
+   away." The header (the clickable "Selection" row, its icon and its
+   chevron) is removed outright in shell/body.html rather than hidden, and
+   this section no longer carries its own box: Insight's own background,
+   border and radius above it (the rule this one sits right after) are
+   repeated here with the top edge open and pulled up by Insight's own
+   bottom margin, so the two read as a single continuous display and never
+   as two cards stacked with a seam between them. The outer element and
+   its data-sec="sel" are kept (see the body.html comment at this section
+   for the long list of rules elsewhere that key on it), only its own
+   visual identity is gone. */
+.lsec[data-rail="right"][data-sec="sel"]{background:var(--sunk);
+ border:1px solid var(--edge-2);border-top:0;border-top-left-radius:0;border-top-right-radius:0;
+ border-bottom-left-radius:var(--r-s);border-bottom-right-radius:var(--r-s);
+ margin:-14px 0 14px;padding:0 14px 14px}
+.lsec[data-rail="right"][data-sec="sel"] .lsec-bd{padding-top:14px}
 /* the one slot the Insight audio button attaches to, drawn only when something
    is in it, so the rail never shows a button that cannot run */
 .ins-audio{position:absolute;top:4px;right:84px;width:var(--tap);height:var(--tap);
@@ -5762,6 +5797,20 @@ body.tab-story:not(.st-full) #stjr .st-glow{justify-content:center}
    positions under it. */
 body.tab-story:not(.st-full) #sttype{position:absolute;top:20px;left:20px;z-index:2}
 body.tab-story:not(.st-full) #stdash{position:absolute;top:20px;left:72px;z-index:2}
+/* TRIED AND REVERTED, 3 December, same round. His words were "the text
+   keyboard, let's hide it for now... on the regular dashboard, let's hide
+   the keyboard area as well," read off a screenshot where the box showed
+   stretched and the circle behind it had ballooned (stVoiceCant's own
+   fallback, the real zoom bug fixed above). Hiding #sttype and .st-ed
+   with display:none looked right and reproduced wrong: tests/functional.js
+   (tests/typein.js, boxSeen) failed 24 ways, because this box is never
+   furniture. It renders ONLY when a person chose Type instead, when voice
+   genuinely cannot run (STV.novoice, "a person always has a way to say
+   something"), or at the crisis door, which has its own ruling that this
+   exact box is the one safe way through it with no second control beside
+   it. Hiding it with CSS left all three with nothing on screen to type
+   into. The box's shape and the circle's size were the real bugs; both
+   are fixed above without touching this. Left here, not re-applied. */
 /* THE HELLO CONTROL, 21 November, his words: "a button on top of the
    center of the interface... very benign. When you click on it, it
    activates it." Sits inside .st-glow (already position:relative, above),
@@ -6326,8 +6375,14 @@ body.tab-story.st-full #stsrc:empty{display:none}
    header over a 40px band holding the control, centred, so the three
    captions sit on one line and the three controls on another. The boxes
    lose the number spinners, which drew a second, smaller control inside a
-   52px box, and take the panel's own hairline instead of a filled box. */
-.rel-fields.st-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 14px}
+   52px box, and take the panel's own hairline instead of a filled box.
+   FOUR, NOW, WHEN VOICE IS ONE OF THEM, 2 December: Voice joined Binaural
+   in this same row (see ui/storyui.js, stRelPanel, VOICE JOINS IT HERE),
+   so the column count is no longer always three. --fldn, set inline by
+   stRelPanel from the same bedCan/relVoiceCan gates that decide which
+   cells actually print, reads 2, 3 or 4; the default of 3 only covers a
+   caller that forgot to set it. */
+.rel-fields.st-fields{display:grid;grid-template-columns:repeat(var(--fldn,3),minmax(0,1fr));gap:10px;margin:0 0 14px}
 .st-fld{display:flex;flex-direction:column;align-items:center;gap:8px;margin:0;min-width:0}
 .rel-fields.st-fields .st-fldh{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;
  letter-spacing:.04em;color:var(--dim);line-height:1;white-space:nowrap}
@@ -6457,7 +6512,14 @@ body.tab-story.st-full #stsrc:empty{display:none}
    it, not sat beside it. */
 .st-glow{cursor:pointer}
 .st-glow:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:var(--r-s)}
-.st-glow.on{box-shadow:0 0 0 1.5px var(--alarm),0 2px 16px color-mix(in srgb,var(--alarm) 32%,transparent)}
+/* NO RING ROUND THE CIRCLE WHILE ON, 3 December, his words: "I want the
+   animation inside of it to show me that it's active, not the red box
+   around it." The 1.5px alarm ring and its 16px glow drew round the whole
+   .st-glow box, which is wider than the circle, so "on" read as a hard
+   rectangle laid over the face. The signal is inside the circle now: the
+   dots breathe while Source AI listens and pulse while it speaks
+   (SrcFace.listen, ui/srcface.js). The recording dot below stays, the one
+   piece of the alarm colour story kept. */
 .st-dot{width:8px;height:8px;border-radius:50%;flex:0 0 auto;position:absolute;top:10px;right:10px;z-index:2;
  background:var(--alarm);transition:background var(--t-element) var(--ease-out)}
 .st-glow.on .st-dot{background:#fff;animation:micPulse 1.15s ease-in-out infinite}
@@ -6610,18 +6672,28 @@ body.tab-story #lcol{display:none}
 body{--rtrack:336px}
 body.rshut{--rtrack:58px}
 @media (min-width:1181px){
- body.tab-story:not(.st-bank) .mid{grid-template-columns:minmax(0,1fr) var(--rtrack)}
- body.tab-story.st-bank .mid{grid-template-columns:minmax(0,1fr) var(--rtrack)}}
-/* OVERRIDDEN same day, 1 December: his words afterward, "the mini dashboard
+ body.tab-story.st-full .mid{grid-template-columns:minmax(0,1fr) var(--rtrack)}}
+/* OVERRIDDEN, 2 December: "remove the right rail from the mini dashboard."
+   This is new information, not a relitigation of the 1 December ruling
+   right above (kept, unedited, for the record) that put the column back on
+   Simple. The column (Insight summary, Selection) is Full's only now; the
+   stage takes the whole row on Simple, which is what "the mini dashboard"
+   names (STV.dash false, the Journal without st-full, the head of
+   stRender, ui/storyui.js). #rcol is hidden outright rather than left an
+   empty track, the same rule a hidden surface never sits in the document
+   follows everywhere else in this file.
+   OVERRIDDEN same day, 1 December: his words afterward, "the mini dashboard
    not having an insight panel on the right side... this is for the mini
-   dashboard, please fix this." What follows is the ruling this replaces,
-   kept for the record: the block below hid #rcol on Simple entirely,
-   reading his red X on screenshot 119 as "no Insight panel at all on this
-   surface." That removed the raw leaked transcript field, which was the
-   real defect, but also took the column itself off Simple. His new word is
-   new information, not a relitigation: the column (Insight summary, no
-   Chain, no raw text) is back on Simple too, same as Full, so there is now
-   one Insight-panel rule for the Journal regardless of Simple or Full.
+   dashboard, please fix this." What follows is the ruling that one
+   replaced, kept for the record: the block below hid #rcol on Simple
+   entirely, reading his red X on screenshot 119 as "no Insight panel at
+   all on this surface." That removed the raw leaked transcript field,
+   which was the real defect, but also took the column itself off Simple.
+   His new word was new information, not a relitigation: the column
+   (Insight summary, no Chain, no raw text) went back on Simple too, same
+   as Full, so there was one Insight-panel rule for the Journal regardless
+   of Simple or Full -- until the override above put Simple back to having
+   none.
    The old text: "the Insight panel should not be on the Simple view at
    all. Simple is the Journal without st-full (the head of stRender,
    ui/storyui.js), the face alone, his 'there should be no text there,'
@@ -6629,6 +6701,9 @@ body.rshut{--rtrack:58px}
    Selection beside it. The column goes on Simple only, and the stage
    takes its track; Full keeps it. The bank still brings it back, because
    the bank is where the column carries Imprints." */
+body.tab-story:not(.st-full) #rcol{display:none}
+@media (min-width:1181px){
+ body.tab-story:not(.st-full) .mid{grid-template-columns:minmax(0,1fr)}}
 /* AND IT COMES BACK IN THE FULL VIEW, AS THE JOURNAL'S OWN. Ruled 2 November,
    his words: "use a left menu and the right menu." Full only: Simple keeps
    the ruling above word for word, because st-full is written only while
@@ -7413,9 +7488,14 @@ body.quiet .src-livecap,body.rm .src-livecap{animation:none;opacity:.85}
    column held (the thread above her own cap, the keyboard panel below);
    a fixed height means neither can move her, and #stflow.st-simple's own
    id beats .st-chat .st-uni's class-only specificity, so this wins over
-   it without touching that rule for the full Dashboard view, which he
-   has not asked for yet. */
-#stflow.st-simple .st-chat .st-uni{flex:none;height:min(50vh,420px)}
+   it. THE FULL DASHBOARD GOT ITS OWN COPY OF THIS CAP LATER (9439 below),
+   off .st-chat the same way, 3 December, once he asked for it there too. */
+/* THE SAME CAP, OFF .st-chat, 3 December. See the full dashboard's own copy
+   of this note just above: losing .st-chat (stVoiceCant's own fallback when
+   the browser's speech recogniser fails) used to lose this cap with it, and
+   the mini dashboard is where he actually caught it, "there's a bug where it
+   automatically zooms in." Fixed height here too, chat or not. */
+#stflow.st-simple .st-uni{flex:none;height:min(50vh,420px)}
 /* THE KEYBOARD IS A FIXED STRIP, NOT A SWAP, same round. tests/srcchat.js
    holds #sttext absent from the DOM until the keyboard is actually
    pressed (see the ruling in ui/storyui.js), so this is still a
@@ -7433,8 +7513,21 @@ body.quiet .src-livecap,body.rm .src-livecap{animation:none;opacity:.85}
    the same width as #stsrc's own shrunk card just above, so typing and
    her last words line up as one narrow column under her instead of two
    full width bars. */
+/* HORIZONTAL, NOT A COLUMN, 3 December, a real bug his own words caught:
+   "the keyboard design on the mini dashboard is broken. The width should
+   be horizontal, not vertical." height:128px above only sets this box's
+   flex-basis; .st-ed's own base rule (further up this file) carries
+   flex:1 1 auto, whose grow of 1 was never reset here, so #stjr's column
+   handed this box every pixel of its own leftover height, measured at
+   748px tall. And with no width of its own, align-items:stretch never
+   ran either: it shrank to its content's own narrow default instead of
+   the max-width below, measured at 224px wide. Together: a 224x748
+   sliver reading as a vertical column, not the wide, short bar this rule
+   already meant to draw. flex:0 0 auto holds the box at its own
+   height:128px no matter how much room the column has; width:100% gives
+   margin:auto something to centre, up to the same max-width as before. */
 #stflow.st-simple .st-ed.open{height:128px;min-height:0;margin:10px auto 0;
- max-width:calc(46ch + 32px);
+ flex:0 0 auto;width:100%;max-width:calc(46ch + 32px);
  animation:stEdIn var(--t-element) var(--ease-out)}
 #stflow.st-simple .st-ed .st-ta,#stflow.st-simple .st-ed .st-hl{min-height:0;height:100%;
  padding:12px 14px;font-size:15px;line-height:1.5}
@@ -7527,12 +7620,20 @@ body.punch .src-cin{border-color:transparent;background:var(--panel-2)}
 /* ---------- imprints ---------- */
 .ip-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;
  margin-bottom:11px;flex-wrap:wrap}
-.ip-ctl{display:flex;gap:3px;align-items:center}
-.ip-g{background:var(--sunk);border:0;color:var(--mid);border-radius:var(--r-xs);
- padding:8px 13px;font-family:var(--sans);font-size:12.5px;cursor:pointer;transition:all var(--t-micro) var(--ease-out);
+/* TIGHTER AND A REAL BUTTON, 2 December, his words on this row: "the
+   layout of these menu items and the design is terrible... taking up too
+   much space, too much width... no defining region around them that says
+   this is a button." background:var(--sunk) on border:0 read as the
+   page's own surface, not a control; it now carries the same border and
+   fill as .btn and the Bank|Vault switch two rows up, a pill and not a
+   soft square so the two controls on this one page read as one family,
+   and the padding is cut so six words fit without crowding. */
+.ip-ctl{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.ip-g{background:var(--panel-2);border:1px solid var(--edge);color:var(--mid);border-radius:999px;
+ padding:7px 11px;font-family:var(--sans);font-size:12.5px;cursor:pointer;transition:all var(--t-micro) var(--ease-out);
  min-height:var(--tap);display:inline-flex;align-items:center}
-.ip-g:hover{color:var(--ink)}
-.ip-g.on{background:var(--gold);color:var(--on-accent);font-weight:500}
+.ip-g:hover{color:var(--ink);border-color:var(--edge-2)}
+.ip-g.on{background:var(--gold);border-color:var(--gold);color:var(--on-accent);font-weight:500}
 .ip-bh{margin:15px 0 7px;display:flex;justify-content:space-between;align-items:baseline;
  gap:10px;border-bottom:1px solid var(--edge);padding-bottom:5px;color:var(--c)}
 .ip-bh em{font-style:normal;color:var(--dim);font-weight:400;font-size:12px}
@@ -8755,9 +8856,14 @@ body.tab-imprints .lsec[data-rail="right"]:not([data-sec="sel"]):not([data-sec="
 /* the switch, Bank | Vault, his words: a plain two way toggle with its
    words, not icons. One pill, the pressed half on the accent, the same
    pressed reading .st-dash.on and .st-type carried. */
-.imps-sw{display:flex;flex:0 0 auto;align-self:flex-start;gap:4px;padding:3px;
+/* NARROWER, 2 December, his words: "taking up too much space... too much
+   width." 88 of min-width plus 18 a side read as a button sized for a much
+   longer word than Bank or Vault; cut to fit the two real words with the
+   tap floor still the whole target (padding carries the width now, not a
+   floor under it) and the pill's own gap and skin trimmed to match. */
+.imps-sw{display:flex;flex:0 0 auto;align-self:flex-start;gap:3px;padding:2px;
  border-radius:999px;border:1px solid var(--edge)}
-.imps-swb{min-height:var(--tap);min-width:88px;padding:0 18px;border:0;border-radius:999px;
+.imps-swb{min-height:var(--tap);padding:0 14px;border:0;border-radius:999px;
  background:transparent;color:var(--mid);font:inherit;font-size:14px;cursor:pointer;
  display:inline-flex;align-items:center;justify-content:center;gap:8px;
  transition:background-color var(--t-micro) var(--ease-out),color var(--t-micro) var(--ease-out)}
@@ -9359,7 +9465,18 @@ body.tab-ritual:not(.lshut) #rit .rv-addx{display:none}
     no floor, so a share of nothing is 0: measured at 390, 298 by 0 the
     moment the column stacked. The hero view's own fixed height, held to the
     Dashboard's own cap. */
- body.tab-story.st-full .st-chat .st-uni{flex:none;height:min(42vh,380px)}
+ /* THE CAP HELD ONLY WHILE CHATTING, a real bug his own words caught, 3
+    December: "when I go to press in the dashboard... to activate source AI
+    to talk to me, it doesn't... there's a bug where it automatically zooms
+    in." .st-chat drops off #stjr the moment STV.chat goes false, which
+    stVoiceCant does on purpose when the browser's own speech recogniser
+    fails (the exact case his screenshot shows, "speech recognition model
+    download failed"), and this rule's own cap went with it: .st-uni fell
+    back to width:100% at aspect-ratio 640/520 (the base rule above),
+    stretching to whatever width the full column gave it instead of staying
+    the fixed hero the 9 November ruling asked for. The cap is hers in
+    either state now. */
+ body.tab-story.st-full .st-uni{flex:none;height:min(42vh,380px)}
  .st-colw,.st-colb,.st-colz{gap:8px}
  /* FOUR AND THREE FIT 1600, NOT 390. Each .st-mini6-row (four cards, then
     three, 19 November above) would squeeze its own mini pictures under
@@ -9837,18 +9954,11 @@ body.tab-ritual:not(.lshut) #rit .rv-addx{display:none}
    The fade itself is unchanged, .24s on the same curve, from 7.76. */
 .boot.bx.bx-uni{animation-delay:calc(7.76s + var(--hold))}
 .boot.bx.bx-uni .boot-wm{animation-delay:4.95s,calc(7.05s + var(--hold))}
-/* THE WORDS, one line under the card, word by word. Each word rises 6
-   pixels and arrives over 260ms on the house ease out, 90ms after the one
-   before it, from 5.35; the whole line holds, and leaves with the card at
-   7.05 on the house ease in. Absolute, so the ruled card does not move a
-   pixel to make room. Only on the script driven boot. */
-.bx-words{display:none}
-.boot.bx-uni .bx-words{display:block;position:absolute;left:50%;top:calc(100% + 22px);
- transform:translateX(-50%);white-space:nowrap;margin:0;font-family:var(--sans);
- font-size:15px;font-weight:400;letter-spacing:.01em;line-height:1.3;color:rgba(239,237,232,.80)}
-.boot.bx-uni .bx-words>span{display:inline-block;opacity:0;
- animation:bxWord .26s cubic-bezier(.22,1,.36,1) calc(5.35s + var(--w) * .09s) both}
-@keyframes bxWord{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+/* THE WORDS ARE GONE, 2 December, overriding the 17 November ruling this
+   comment block once described (one line under the card, word by word).
+   His words this round: no text at the bottom of the boot screen. The
+   markup is gone too (shell/body.html); nothing else reads .bx-words or
+   bxWord. */
 .boot-wm{position:relative}
 @keyframes bxPush{
  0%{scale:1;opacity:1;animation-timing-function:cubic-bezier(.45,0,.55,1)}
