@@ -23,6 +23,7 @@ engine/data/sabcard.js
 engine/data/hcxcard.js
 engine/data/kbsay.js
 engine/data/cards.js
+engine/data/qrcanon.js
 engine/data/intakemore.js
 engine/data/gloss.js
 engine/data/onboarding.js
@@ -86,6 +87,7 @@ engine/ritex.js
 engine/archexpr.js
 engine/archdom.js
 engine/letgo.js
+engine/qrgen.js
 engine/showonly.js
 engine/archseed.js
 engine/sabseed.js

@@ -130,7 +130,8 @@ function qrNativeHeads(candidate){
     var pass=relShort(at,i+1,text);
     if(pass!==entries[i]+tail+'.'||srcSafe(pass)||srcSafe(pass.normalize('NFKC')))return null;
    }
-   heads[key]=Object.freeze({text:text,truth:truth,src:'Quick Release',ai:true});
+   var mk=qrMarkOf(candidate.prov,key,0,tail);
+   heads[key]=Object.freeze({text:text,truth:truth,src:mk.src||'Quick Release',ai:mk.ai,aitip:mk.aitip});
   }
   return Object.freeze(heads);
  }catch(e){return null;}
@@ -252,8 +253,9 @@ function qrRequestOwner(readContext,transport,makeAbort,reviewer,version){
    try{advanced=relPassAt(at,pass);}catch(e){execution=null;return null;}
    if(!row||row.key!==at.key||row.pass!==pass||!advanced||advanced.line!==row.line||
       advanced.key!==at.key||advanced.n!==at.n||advanced.ch!==at.ch){execution=null;return null;}
-   var out={kind:pass?'pass':'head',text:row.text,truth:row.truth,at:at,ai:true,aitip:null};
-   if(!pass)out.src='Quick Release';
+   var mk=qrMarkOf(candidate.prov,row.key,pass,row.tail);
+   var out={kind:pass?'pass':'head',text:row.text,truth:row.truth,at:at,ai:mk.ai,aitip:mk.aitip};
+   if(!pass)out.src=mk.src||'Quick Release';
    return Object.freeze(out);
   }
   var walkerIssued=false;
@@ -301,8 +303,15 @@ function qrRequestOwner(readContext,transport,makeAbort,reviewer,version){
    var candidate=(version===2?qrBindPassReview:qrBindResponse)(prepared.snapshot,current.run,current.profile,current.scope,response);
    if(active!==ticket||controller.signal.aborted)return qrFail('cancelled');
    if(!candidate.ok)return candidate;
-   ready=prepared.snapshot.version===2?Object.freeze({ok:true,snapshot:prepared.snapshot,lines:candidate.review.lines,requiresSemanticReview:true}):
-    Object.freeze({ok:true,snapshot:prepared.snapshot,tails:candidate.tails,requiresSemanticReview:true});
+   ready=prepared.snapshot.version===2?{ok:true,snapshot:prepared.snapshot,lines:candidate.review.lines,requiresSemanticReview:true}:
+    {ok:true,snapshot:prepared.snapshot,tails:candidate.tails,requiresSemanticReview:true};
+   /* WHOSE WORDS, read off the local generator's own record of what it
+      built. Only qrLocalTransport registers one, and only for the exact
+      response object it returned; any other transport's rows carry none and
+      every one of them stays marked (qrMarkOf). */
+   var prov=qrProvOf(response);
+   if(prov)ready.prov=prov;
+   ready=Object.freeze(ready);
    reviewState={phase:'unreviewed',text:qrPlain(input,1200),ticket:ticket};
    return ready;
   }catch(e){
@@ -649,24 +658,119 @@ function qrAuthorizedTextJourney(readContext,openUsage,reviewer,mount,makeAbort)
    The allowance is the native record's estimate, not a server reservation.
    Selection lives in the visible control only, not profile or storage.
    WHY GO STAYS DISABLED, checked 3 December. The screen a session runs on
-   exists now (relReviewedOpen, ui/release.js, a journey's mount), so the
-   missing parts are upstream of it and none of them is local yet:
-   - the transport. Nothing in this build writes a keyed tail from what a
-     person types. The card generator (engine/data/cards.js, THE GENERATOR)
-     writes every native line, but from the address alone: it never reads
-     the input, so feeding it here would be a personalised release that
-     ignores the person. Its shape does not fit either: a dose of a hundred
-     walks its fifty positions twice, which qrBindPassReview refuses as
-     duplicate, and its reframe lines end on a second sentence whose full
-     stop the tail rule refuses. affSources and
-     affCompose write seven affirmations opening on "I", which the tail rule
-     refuses, and the Let Go packs are a fixed bank of whole sentences.
-   - the reviewer. No local semantic reviewer exists, and a function that
-     returns true would be an attestation nobody made.
-   - the usage authority qrAuthorizedTextJourney requires. That is billing
-     and is owned elsewhere.
-   Until all three are real the button stays disabled and relQuickBlocked
-   keeps any quick plan out of the ordinary walker and writer. */
+   exists now (relReviewedOpen, ui/release.js, a journey's mount), and since
+   the same day so do two of the three parts upstream of it:
+   - the transport is qrLocalTransport, below, over engine/qrgen.js. Before
+     it nothing in this build wrote a keyed tail from what a person types:
+     THE GENERATOR (engine/data/cards.js) never reads the input, walks its
+     fifty positions twice in a dose of a hundred, which qrBindPassReview
+     refuses as duplicate, and ends its truths on a second sentence whose
+     full stop the tail rule refuses. qrCompose was written against all three.
+   - the reviewer is qrRuleReviewer, below. It attests one specific,
+     checkable thing: every row is what the Quick Release rules build from
+     these words and his canon, and passes the rules row by row. It does not
+     attest meaning or clinical safety, and it never returns true for a row
+     it did not rebuild itself.
+   - the usage authority qrAuthorizedTextJourney requires is still missing.
+     That is billing and is owned elsewhere.
+   Until the third is real the button stays disabled and relQuickBlocked
+   keeps any quick plan out of the ordinary walker and writer. When Go is
+   enabled this gate's browser and plan checks change in the same commit. */
+/* ============================================================
+   THE LOCAL GENERATOR, AS A TRANSPORT. 3 December. The request owner
+   calls a transport with the exact request it built and a cancellation
+   signal, and binds whatever comes back through qrBindPassReview (v2) or
+   qrBindResponse (v1). This one never leaves the device: it runs
+   engine/qrgen.js's qrCompose on that request, checks the signal before
+   it answers, and throws on a run the rules cannot fill, which the owner
+   already reports as generation-failed with nothing of the text in it.
+   mode is Text or Audio and set is the pattern a person chose on the
+   panel, or null; both are bound here by the host, never sent.
+   ============================================================ */
+var QR_PROV=(typeof WeakMap==='function')?new WeakMap():null;
+/* what the generator recorded about the response it returned, by identity,
+   so a copy or another transport's response has none */
+function qrProvOf(response){
+ return QR_PROV&&response&&typeof response==='object'?QR_PROV.get(response)||null:null;}
+function qrLocalTransport(mode,set){
+ var m=mode==='audio'?'audio':'text', s=typeof set==='string'&&set?set:null, last=null;
+ function transport(req,signal){
+  return Promise.resolve().then(function(){
+   if(signal&&signal.aborted)throw Error('cancelled');
+   if(typeof qrCompose!=='function')throw Error('generator-unavailable');
+   var out=qrCompose(req,{mode:m,set:s});
+   if(!out)throw Error('generation-failed');
+   if(signal&&signal.aborted)throw Error('cancelled');
+   if(QR_PROV)QR_PROV.set(out.response,out.prov);
+   last=out.mirror;
+   return out.response;});}
+ /* the pattern the last run read, for the panel's value and its hover */
+ transport.mirror=function(){return last;};
+ return transport;}
+/* THE RULE REVIEWER. Re-runs the generator on the payload's own words and
+   rows with the same bound mode and pattern, and returns true only when it
+   rebuilds every tail exactly and every row passes qrRuleCheck on its own:
+   length, punctuation, stems, safety, the band of its pass, the pole of its
+   side, a person's clause only in bands 0 to 2 of a release in Text, an
+   install inside eight words, each of his lines once a run, and the
+   rendered statement what the native pass says. Anything else is false. */
+function qrRuleReviewer(mode,set){
+ var m=mode==='audio'?'audio':'text', s=typeof set==='string'&&set?set:null;
+ return function(payload,signal){
+  return Promise.resolve().then(function(){
+   try{
+    if(signal&&signal.aborted)return false;
+    if(typeof qrCompose!=='function'||typeof qrRuleCheck!=='function')return false;
+    if(!payload||typeof payload.text!=='string'||!Array.isArray(payload.lines)||!payload.lines.length)return false;
+    var v=payload.version, req, dose;
+    if(v===2){dose=payload.dose;req={version:2,requestId:payload.requestId,text:payload.text,dose:dose,
+     steps:payload.lines.map(function(r){return {key:r.key,pass:r.pass,line:r.line};})};}
+    else if(v===1){dose=1;req={version:1,requestId:payload.requestId,text:payload.text,
+     keys:payload.lines.map(function(r){return r.key;})};}
+    else return false;
+    var out=qrCompose(req,{mode:m,set:s});
+    if(!out||out.response.lines.length!==payload.lines.length)return false;
+    var spent={};
+    for(var i=0;i<payload.lines.length;i++){
+     var row=payload.lines[i], mine=out.response.lines[i], pass=v===2?row.pass:0;
+     if(!mine||mine.key!==row.key||mine.tail!==row.tail)return false;
+     var pv=out.prov[row.key+'|'+pass];
+     if(!qrRuleCheck({key:row.key,pass:pass,tail:row.tail},pv,dose,m))return false;
+     if(pv.kind.indexOf('canon')===0){
+      var id=pv.kind+':'+pv.set+':'+(pv.opposite||'')+':'+pv.idx;
+      if(spent[id])return false;spent[id]=1;}
+     if(v===2&&!qrSaysRow(row))return false;}
+    return !(signal&&signal.aborted);
+   }catch(e){return false;}});};}
+/* what the native walker says for a reviewed v2 row, from the stems and the
+   entry rungs, so the reviewer sees the exact rendered statement */
+function qrSaysRow(row){
+ var b=String(row.key).split(':'), truth=/truth$/.test(b[1]||''), t=row.tail;
+ if(typeof C3_STEM!=='string'||typeof REL_KNOW!=='string')return false;
+ var entries=truth?REF_ENTRY:REL_ENTRY;
+ if(!Array.isArray(entries)||!entries.length)return false;
+ var want=row.pass?entries[(row.pass-1)%entries.length]+t+'.':(truth?REL_KNOW+t+'.':C3_STEM+t+'.');
+ return row.text===want&&row.truth===truth;}
+/* WHOSE WORDS A LINE IS. Unmarked only when the generator's own record says
+   it said his line whole and the tail is still, character for character,
+   the frozen line in his canon; anything else, a touched line, a missing
+   record or another transport's row, stays marked. The failure mode is too
+   much marking, never too little (the 15 November ruling). */
+function qrMarkOf(prov,key,pass,tail){
+ var pv=prov&&prov[key+'|'+pass];
+ if(pv&&typeof pv.kind==='string'&&pv.kind.indexOf('canon')===0&&typeof QR_CANON!=='undefined'&&Object.isFrozen(QR_CANON)){
+  var set=null;
+  for(var i=0;i<QR_CANON.length;i++)if(QR_CANON[i].id===pv.set)set=QR_CANON[i];
+  var his=pv.kind==='canon-rel'?set&&set.cards[pv.idx]:(QR_EMBODY[pv.opposite]||[])[pv.idx];
+  /* an install names the library it was read from, not the pattern's
+     opposite: Rejection's installs are Safety's lines, his own fallback, and
+     "Belonging, line 1" would cite a library that does not exist */
+  var lib=pv.kind==='canon-rel'?set&&set.name:String(pv.opposite||'');
+  if(set&&typeof his==='string'&&his===tail)
+   return {ai:false,aitip:null,src:'Quick Release set, '+(pv.kind==='canon-rel'?lib:lib.charAt(0).toUpperCase()+lib.slice(1))+', line '+(pv.idx+1)};}
+ var you=pv&&pv.parts&&pv.parts.trigFrom==='you';
+ return {ai:true,aitip:pv&&typeof QR_GEN_TIP==='string'?(you?QR_GEN_TIP_YOU:QR_GEN_TIP):null,src:null};}
+
 function qrPanelLimit(v){
  return [25,50,100].indexOf(v)>=0?v:25;
 }
