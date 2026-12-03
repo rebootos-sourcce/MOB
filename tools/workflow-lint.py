@@ -129,6 +129,7 @@ BROWSER = {
 # (tests/ownbirth.js). Real Chromium gate, wired the same day it was written.
     'ownbirth': ('node tests/ownbirth.js', 20),
     'insightread': ('node tests/insightread.js', 20),
+    'source-insight-conversation': ('node tests/source-insight-conversation.js', 20),
     'insightrail': ('node tests/insightrail.js', 20),
     'affirm': ('node tests/affirm.js', 20),
 # avState() calling wholeOf() for the Avatar page's own hero percent, 21
@@ -254,7 +255,7 @@ BROWSER = {
 ALWAYS_REQUIRED = ('boot', 'collide', 'funnel', 'monitor', 'safepage', 'storage', 'alpha-journey')
 # Ruled nightly by name, so a promotion cannot quietly put it back on every
 # push. Empty at alpha.
-NIGHTLY_ONLY = ('functional',)
+NIGHTLY_ONLY = ('functional', 'source-insight-conversation')
 GATE_JOBS = ['gates-fast', 'gates-browser']             # what gates-pass needs
 MATRIX_JOBS = ['gates-browser', 'gates-report']
 JOBS = ['gates-fast', 'gates-browser', 'gates-report', 'gates-pass',

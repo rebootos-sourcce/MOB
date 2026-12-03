@@ -1,5 +1,6 @@
 {
   "about": [
+    "Added 2 December: source-insight-conversation 24, exact unchanged browser fixture read off canonical run 46989531855 job 143852398097 (24 passed, 0 failed); register in nightly matrix, not daytime smoke. Latest reconciled candidate must pass anew.",
     "Raised 2 December: srcchat 211 to 215, after cumulative integration checks passed (215 passed, 0 failed) in canonical run 46974199294.",
     "Raised 2 December: srcchat 207 to 211, after cumulative integration checks passed (211 passed, 0 failed) in canonical run 46963759989.",
     "Raised 2 December: srcchat 203 to 207, after cumulative integration checks passed (207 passed, 0 failed) in canonical run 46954185922.",
@@ -221,6 +222,7 @@
     "ownbirth": 24,
     "lightmenu": 5172,
     "insightread": 332,
+    "source-insight-conversation": 24,
     "insightrail": 44,
     "affirm": 74,
     "exampleprofiles": 334,
