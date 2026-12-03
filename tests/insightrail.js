@@ -578,12 +578,14 @@ async function gate(browser,file,ok){
  ok(pg.errs.length===0,'ERRORS: no page error through the whole walk, '+JSON.stringify(pg.errs.slice(0,2)));
  await pg.context().close();
 
- /* ---------- an unread record: nothing in the rail, 3 December ---------- */
- /* THE DOORS ARE GONE FROM HERE, his words: "that starting text in the
-    Insight panel, please get rid of all that text. I don't understand
-    what it is. It's nonsensical." #start is always empty and hidden now
-    (ui/ui.js), on every tab, unread or not; this check moves with it from
-    asserting the doors show to asserting they never do. */
+ /* ---------- an unread record: the doors and nothing else ---------- */
+ /* STILL SHOWS HERE, on the Field tab: the cut that removed this text was
+    scoped to the Journal's own rail alone (ui/ui.js, 3 December, his words
+    "that starting text in the Insight panel... get rid of all that
+    text"), because on the Field tab these doors are the only way in on an
+    unread screen and not a second, furniture copy of anything else there.
+    tests/functional.js, "an empty field is offered a way in rather than a
+    tooltip", is the gate that caught a first, too-broad cut of this. */
  const bl=await open(browser,file,1600,1000);
  await bl.evaluate(()=>{loadP(0);setTab(TAB.FIELD);S.pin=null;rdClose();render();});
  await bl.waitForTimeout(300);
@@ -591,8 +593,8 @@ async function gate(browser,file,ok){
   ins:(document.getElementById('insight')||{}).innerHTML||'',disp:document.getElementById('insdisp').getBoundingClientRect().height,
   bars:document.querySelectorAll('#rpanel .stk-row,#rpanel .rb-f,.ins-dot,.ins-pager').length,bRel:!!document.getElementById('bRel'),
   head:((document.querySelector('#rpanel .lsec[data-sec="you"] .lsec-hd')||{}).textContent||'').trim()}));
- ok(b0.head==='Insight'&&!b0.startShown&&b0.start.length===0&&b0.ins.trim()===''&&b0.disp===0&&b0.bars===0&&!b0.bRel,
-  'BLANK: an unread record shows Insight and no doors, no display, no reading, no pager, no Release and no bar, '+JSON.stringify({s:b0.start.slice(0,40),bars:b0.bars,ins:b0.ins.length}));
+ ok(b0.head==='Insight'&&b0.startShown&&b0.start.length>20&&b0.ins.trim()===''&&b0.disp===0&&b0.bars===0&&!b0.bRel,
+  'BLANK: an unread record shows Insight and the Where to start doors, no display, no reading, no pager, no Release and no bar, '+JSON.stringify({s:b0.start.slice(0,40),bars:b0.bars,ins:b0.ins.length}));
  await bl.context().close();
 
  /* ---------- 390: it fits ---------- */

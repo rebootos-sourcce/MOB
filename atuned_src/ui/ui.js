@@ -1469,16 +1469,24 @@ function render(){
     are gone, and Analytics and the wheel read the direction it records, so
     the call is kept rather than left to whichever of them draws first. */
   if(typeof hotTrack==='function')hotTrack();
-  /* WHERE TO START IS GONE FROM THE RAIL, 3 December, his words on the
-     Journal's own Insight panel: "that starting text in the Insight panel,
-     please get rid of all that text. I don't understand what it is. It's
-     nonsensical." The four doors still stand on Summary's own hero
-     (sumUnread, ui/summary.js, startHTML there unchanged), which is the
-     opening surface and still needs a way in; this was the rail's second,
-     furniture copy of the same four, printed again on every other tab
-     while nothing had been read. Always empty now, never built. */
+  /* WHERE TO START IS GONE FROM THE JOURNAL'S OWN RAIL ONLY, 3 December,
+     his words on the Journal's Insight panel specifically: "that starting
+     text in the Insight panel, please get rid of all that text. I don't
+     understand what it is. It's nonsensical." On the Journal the circle
+     itself (press to talk, or type) is already a way in, so the rail's
+     second copy of the same four doors was furniture there. It is not
+     furniture everywhere this rail shows: tests/functional.js, "an empty
+     field is offered a way in rather than a tooltip", caught it the first
+     time this was tried as a blanket cut (was `if(!st)return; st.innerHTML
+     =''; st.hidden=true;` with nothing else) -- on the Field tab these
+     doors are the ONLY thing on an unread screen a person can press, and
+     a first cut here made that page as blank as the one he was actually
+     complaining about. So this stays scoped to the one tab named. Summary
+     keeps its own exclusion below it, unchanged. */
   (function(){var st=$('start'); if(!st)return;
-   st.innerHTML=''; st.hidden=true;})();
+   if(!r.unread||S.tab===TAB.SUMMARY||S.tab===TAB.STORY){st.innerHTML='';st.hidden=true;return;}
+   st.hidden=false;
+   st.innerHTML=startHTML();})();
   /* THE BLUEPRINT DOMAIN CARD LEFT THE TOP OF THIS RAIL, 18 November. It stood
      here as #person, written by this block: a fixed library blurb about the
      default domain, printed on every read record whether or not anything was
