@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v3877 445e964c 2026-12-03 13:59"><head><meta charset="utf-8">
+<html lang="en" data-build="v3887 dd76eb9b 2026-12-03 14:08"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -89714,6 +89714,18 @@ function relCss(){
   '.rel-mid{display:grid;grid-template-columns:minmax(140px,210px) minmax(0,660px) minmax(140px,210px);',
   ' justify-content:center;align-items:center;column-gap:clamp(16px,3vw,52px)}',
   '.rel-mid>.rel-cr{min-width:0}',
+  /* the Quick Release session (relReviewedOpen) has one list and no sides,
+     so it takes the list's own column and not the three of .rel-mid */
+  '.rel-qr #relqr{width:100%;max-width:660px;margin:0 auto}',
+  '.rel-qr .rel-qrw{justify-self:start;font-size:14px;font-weight:600;color:var(--ink)}',
+  '.rel-qr .rel-qrend{max-width:540px;margin:24px auto 12px;text-align:center;font-size:18px;line-height:1.5;color:var(--ink)}',
+  /* the host paints the ordinary list whole, the heavy marks and the bank's
+     Submit and Recycle with it. Nothing binds them in this session (heavy
+     marks go to the record, and this session writes none), so a control
+     that does nothing is not drawn; the mark column keeps its width so the
+     line stays on the centre */
+  '.rel-qr .rel-bk{display:none}',
+  '.rel-qr .rel-cr-m{visibility:hidden}',
   /* THE READINGS CLEAR THE CONTROLS, round QR. At 1600 by 1000 the list took
      400 pixels and the row of readings under it sat at 886 to 939 with the
      pinned controls from 924, so the numbers he reads for change, DQ and
@@ -90412,24 +90424,46 @@ function relBookApply(k,reviewedStep){
  var row=document.querySelector('#relcarl [data-relh="'+k+'"]');
  if(row){if(on)row.setAttribute('data-book','1'); else row.removeAttribute('data-book');}
  var b=document.getElementById('relbook'); if(b)b.setAttribute('aria-pressed',String(on));
- if(typeof status==='function')status(on?'Bookmarked. The line is on your results when the release ends.':'Bookmark taken off.');
+ /* A reviewed session has no results screen and its host clears RUN.books
+    when it ends, so the ordinary promise would be a sentence that is false
+    the moment a person can see it. It says only what is true. */
+ if(typeof status==='function')status(on?(reviewed?'Bookmarked.':'Bookmarked. The line is on your results when the release ends.'):'Bookmark taken off.');
  return on;}
 /* Candidate-only guided session driver. Uses native projections and timing,
-   never the public Release launch or writer. The surface must be detached:
-   private processing, real speech and settlement require separate approval. */
+   never the public Release launch or writer. Private processing, real speech
+   and settlement still require separate approval, and nothing here does any
+   of the three: the host speaks nothing, writes nothing and its settlement()
+   is a candidate prefix only.
+   TWO SURFACES, AND ONLY TWO, 3 December. It took a detached node and
+   nothing else, so the walker the tests drove could never be watched by a
+   person. It now also takes the one mount relReviewedOpen draws in the
+   Release screen, #relqr, stamped with this run's id. A detached fixture
+   still works exactly as before; a connected node that is not that mount is
+   refused, and either kind revokes the session the moment it stops being
+   what it was when the host was made (a detached node inserted, the mount
+   removed, or a mount from an older run). */
 var REL_REVIEWED_HOST=null;
 function relReviewedDispose(){
  var old=REL_REVIEWED_HOST;REL_REVIEWED_HOST=null;if(old)old.stop();
 }
+/* the one connected surface a reviewed host may paint: inside #rel, and
+   stamped for the run that is open now, so a stale mount is not one */
+function relReviewedSurface(){
+ var h=document.getElementById('rel'),s=document.getElementById('relqr');
+ return s&&h&&s!==h&&h.contains(s)&&RUN.id&&s.getAttribute('data-relqr')===String(RUN.id)?s:null;
+}
 function relReviewedHost(handle,surface,clock){
+ var detached=!!surface&&surface.isConnected===false;
  if(!RUN.open||RUN.phase!=='idle'||RUN.quickLimit==null||!handle||!handle.ok||
-    typeof handle.walk!=='function'||typeof handle.step!=='function'||!surface||surface.isConnected!==false||
+    typeof handle.walk!=='function'||typeof handle.step!=='function'||!surface||
+    (!detached&&(surface.isConnected!==true||surface!==relReviewedSurface()))||
     !clock||typeof clock.set!=='function'||typeof clock.clear!=='function'||REL_REVIEWED_HOST)return null;
  var walk=handle.walk();if(!walk)return null;
  var id=RUN.id,profile=CURP,plan=RUN.plan,keys=Object.freeze(plan.slice()),dose=RUN.dose,phase='idle',timer=null,
   generation=0,busy=false,finishing=false,receipt=null,projection=null,host=null;
+ function where(){return detached?surface.isConnected===false:surface.isConnected===true&&surface===relReviewedSurface();}
  function same(){return RUN.open&&RUN.id===id&&CURP===profile&&RUN.plan===plan&&RUN.dose===dose&&
-  plan.length===keys.length&&keys.every(function(k,i){return k===plan[i];})&&RUN.phase==='idle'&&surface.isConnected===false;}
+  plan.length===keys.length&&keys.every(function(k,i){return k===plan[i];})&&RUN.phase==='idle'&&where();}
  function clear(){
   generation++;var old=timer;timer=null;
   if(old!==null)try{clock.clear(old);}catch(e){}
@@ -90513,6 +90547,123 @@ function relReviewedHost(handle,surface,clock){
  });
  REL_REVIEWED_HOST=host;return host;
 }
+/* ============================================================
+   THE QUICK RELEASE SESSION ON SCREEN, 3 December. relReviewedHost walked a
+   reviewed script against a node nobody could see. This draws the one place
+   it may walk where a person can: the Release screen itself, #rel, which is
+   already up whenever a Quick Release plan is open (relPick sets RUN.open),
+   drawn in place of the setup card. The host keeps every rule it had; this
+   gives it a mount, a real clock and the three controls he named for the
+   ordinary list, Pause or Play, Bookmark and End session, each calling the
+   host's own method and nothing else.
+
+   It returns the host unstarted, which is the mount contract qrTextJourney
+   (ui/quickrelease.js) already calls start() on, so a journey's mount is
+   relReviewedOpen itself. The view reads what the host painted rather than
+   reaching into it: a MutationObserver on the mount marks the live row, the
+   prompt and the screen reader line after each paint, and finds the end
+   when the host empties the mount, so the host's code path is the one the
+   detached tests drive, line for line.
+
+   WHAT IT IS NOT. Nothing on the public panel calls it: the panel stays
+   disabled until a generator, a semantic reviewer and a usage authority
+   exist. It speaks nothing, saves nothing and charges nothing, and the card
+   it ends on says so in those words, because that is what happened.
+   settlement() stays a candidate prefix and is never read here.
+   ============================================================ */
+var REL_REVIEWED_VIEW=null;
+var REL_REVIEWED_CLOCK={set:function(fn,ms){return setTimeout(fn,ms);},clear:function(t){clearTimeout(t);}};
+/* a relRender while the session is up would draw the setup card over the
+   mount, and the host would revoke the session as its surface left the page.
+   The view holds the screen only while it is this run's and the run is idle. */
+function relReviewedKept(h){
+ var v=REL_REVIEWED_VIEW; if(!v)return false;
+ if(v.id===RUN.id&&RUN.open&&RUN.quickLimit!=null&&RUN.phase==='idle'&&h.contains(v.surface))return true;
+ relReviewedUnview(); return false;}
+function relReviewedUnview(){
+ var v=REL_REVIEWED_VIEW; REL_REVIEWED_VIEW=null;
+ if(v&&v.obs)try{v.obs.disconnect();}catch(e){}}
+function relReviewedOpen(handle){
+ var h=document.getElementById('rel');
+ if(!h||!RUN.open||RUN.phase!=='idle'||RUN.quickLimit==null||REL_REVIEWED_HOST||!handle||!handle.ok)return null;
+ relReviewedUnview(); relCss();
+ h.style.display='flex'; document.body.classList.add('rel-on');
+ h.innerHTML='<div class="rel-card rel-hz rel-fs rel-running rel-qr" data-ph="quick">'
+  +'<div class="rel-far" id="relfar" aria-hidden="true" style="--rc:var(--accent)"></div>'
+  +'<div class="rel-top" id="reltop"><span class="rel-qrw">Quick Release</span><span></span></div>'
+  /* the prompt, pinned as the ordinary list pins it. The screen reader line
+     lives here and is polite: the ordinary list keeps aria-live off because
+     it would talk over the voice, and this session has no voice */
+  +'<div class="rel-pr" id="relqrpr"><span></span><b></b><span class="rel-sr" id="relqrsay" aria-live="polite"></span></div>'
+  +'<div class="rel-scroll" id="relsc"><div id="relqr" data-relqr="'+esc(RUN.id)+'"></div></div>'
+  +'<div class="rel-foot rel-act" id="relfoot">'
+   +'<button class="btn rel-b" id="relqrpause" type="button" aria-label="Pause">'+relIc('pause')+'<span>Pause</span></button>'
+   +'<button class="btn rel-b" id="relqrstop" type="button" aria-label="End session">'+relIc('stop')+'<span>End session</span></button>'
+   +'<button class="btn rel-b" id="relqrbook" type="button" aria-pressed="false" aria-label="Bookmark this line">'+relIc('book')+'<span>Bookmark</span></button>'
+  +'</div></div>';
+ var surface=document.getElementById('relqr');
+ var host=relReviewedHost(handle,surface,REL_REVIEWED_CLOCK);
+ /* refused: the setup card comes back, and nothing was started */
+ if(!host){relRender();return null;}
+ var v=REL_REVIEWED_VIEW={id:RUN.id,host:host,surface:surface,obs:null,ended:false};
+ var pause=document.getElementById('relqrpause'),stop=document.getElementById('relqrstop'),book=document.getElementById('relqrbook');
+ function paused(on){
+  pause.setAttribute('aria-label',on?'Play':'Pause');
+  pause.innerHTML=relIc(on?'play':'pause')+'<span>'+(on?'Play':'Pause')+'</span>';
+  /* the host refuses a bookmark while paused, so the button says so */
+  book.disabled=on;}
+ pause.onclick=function(){
+  var on=pause.getAttribute('aria-label')==='Play';
+  if(on?host.resume():host.pause())paused(!on);};
+ stop.onclick=function(){host.stop();};
+ book.onclick=function(){
+  host.bookmark();
+  var row=surface.querySelector('[aria-current="true"]');
+  book.setAttribute('aria-pressed',String(!!(row&&row.hasAttribute('data-book'))));};
+ v.obs=new MutationObserver(function(){relReviewedSync(v);});
+ v.obs.observe(surface,{childList:true});
+ try{pause.focus({preventScroll:true});}catch(e){}
+ return host;}
+/* after a paint: the live row is marked the way relCarSync marks it, except
+   .rel-line, which tests/design.js holds to what the voice said and no voice
+   says these. The rows are not markable here, so they leave the tab order
+   and the list itself keeps its focus for the arrow keys. */
+function relReviewedSync(v){
+ if(REL_REVIEWED_VIEW!==v||v.ended)return;
+ /* closed under it (relClose emptied #rel): nothing left to mark */
+ if(!v.surface.isConnected){relReviewedUnview();return;}
+ var s=v.surface,row=s.querySelector('[aria-current="true"]');
+ if(!row){if(!s.firstChild)relReviewedEnded(v);return;}
+ var ip=row.getAttribute('data-relh').split(':'),i=+ip[0],p=+ip[1];
+ s.querySelectorAll('[data-relh]').forEach(function(r){
+  var q=r.getAttribute('data-relh').split(':');
+  r.classList.toggle('said',q[0]!=='end'&&(+q[0]<i||(+q[0]===i&&+q[1]<p)));
+  r.classList.toggle('now',r===row); r.tabIndex=-1;});
+ var L=s.querySelector('.rel-cr-l');
+ if(L){relCarFocus(L,relCarRows(L).indexOf(row));
+  relScroll(L,row.offsetTop+row.offsetHeight/2-L.clientHeight/2,false);}
+ var at=relAt(i),pr=relPrompt(at),P=document.getElementById('relqrpr');
+ if(P){P.children[0].textContent=pr.half; P.children[1].textContent=pr.text; P.classList.toggle('ref',pr.truth);}
+ var t=row.querySelector('.rel-cr-t'),say=document.getElementById('relqrsay');
+ if(say&&t)say.textContent=t.textContent;
+ var b=document.getElementById('relqrbook');
+ if(b)b.setAttribute('aria-pressed',String(row.hasAttribute('data-book')));
+ var far=document.getElementById('relfar');
+ if(far&&at&&at.n&&typeof seatCol==='function')far.style.setProperty('--rc',seatCol(at.n.b));}
+/* the host emptied the mount, so the walk is over however it ended. The card
+   says how, and says the two things that did not happen, because a person who
+   just watched a list of release lines will otherwise assume they did. */
+function relReviewedEnded(v){
+ v.ended=true;
+ var st=v.host.state(), ph=st&&st.phase;
+ var say=(ph==='complete'?'Quick Release finished.':ph==='revoked'?'Quick Release stopped because its plan changed.':'Quick Release ended.')
+  +' Nothing was saved and nothing was charged.';
+ var P=document.getElementById('relqrpr'),sc=document.getElementById('relsc'),f=document.getElementById('relfoot');
+ if(P)P.innerHTML='';
+ if(sc&&!sc.querySelector('.rel-qrend'))sc.insertAdjacentHTML('afterbegin','<div class="rel-qrend" role="status">'+esc(say)+'</div>');
+ if(f){f.innerHTML='<button class="btn" id="relqrdone" type="button">Done</button>';
+  var d=document.getElementById('relqrdone'); d.onclick=relClose;
+  try{d.focus({preventScroll:true});}catch(e){}}}
 
 /* the bookmarked lines on the results, in the order the run said them */
 function relBooksHtml(){
@@ -90734,6 +90885,9 @@ function relRender(){
     phase, so the welcome, the opening and the setup drew Pause and End with an
     unsized icon and nothing to press. See the 44 rule in relCss. */
  relCss();
+ /* a Quick Release session on screen is never redrawn under it, see
+    relReviewedKept */
+ if(relReviewedKept(h))return;
  var st=relCur(), out='', kept=false;
  /* the room's light is the seat the run is on, or will start on */
  var at0=relNow(), col0=(at0&&at0.n&&typeof seatCol==='function')?seatCol(at0.n.b):'';
@@ -91756,7 +91910,26 @@ function qrAuthorizedTextJourney(readContext,openUsage,reviewer,mount,makeAbort)
 /* Imprints preview of the Quick Release controls. No private text or audio
    capture until an approved generation and usage authority is available.
    The allowance is the native record's estimate, not a server reservation.
-   Selection lives in the visible control only, not profile or storage. */
+   Selection lives in the visible control only, not profile or storage.
+   WHY GO STAYS DISABLED, checked 3 December. The screen a session runs on
+   exists now (relReviewedOpen, ui/release.js, a journey's mount), so the
+   missing parts are upstream of it and none of them is local yet:
+   - the transport. Nothing in this build writes a keyed tail from what a
+     person types. The card generator (engine/data/cards.js, THE GENERATOR)
+     writes every native line, but from the address alone: it never reads
+     the input, so feeding it here would be a personalised release that
+     ignores the person. Its shape does not fit either: a dose of a hundred
+     walks its fifty positions twice, which qrBindPassReview refuses as
+     duplicate, and its reframe lines end on a second sentence whose full
+     stop the tail rule refuses. affSources and
+     affCompose write seven affirmations opening on "I", which the tail rule
+     refuses, and the Let Go packs are a fixed bank of whole sentences.
+   - the reviewer. No local semantic reviewer exists, and a function that
+     returns true would be an attestation nobody made.
+   - the usage authority qrAuthorizedTextJourney requires. That is billing
+     and is owned elsewhere.
+   Until all three are real the button stays disabled and relQuickBlocked
+   keeps any quick plan out of the ordinary walker and writer. */
 function qrPanelLimit(v){
  return [25,50,100].indexOf(v)>=0?v:25;
 }
@@ -121730,5 +121903,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="009270656"></div>
+<div id="eof" hidden data-len="009281997"></div>
 </body></html>

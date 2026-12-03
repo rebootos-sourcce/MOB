@@ -647,7 +647,26 @@ function qrAuthorizedTextJourney(readContext,openUsage,reviewer,mount,makeAbort)
 /* Imprints preview of the Quick Release controls. No private text or audio
    capture until an approved generation and usage authority is available.
    The allowance is the native record's estimate, not a server reservation.
-   Selection lives in the visible control only, not profile or storage. */
+   Selection lives in the visible control only, not profile or storage.
+   WHY GO STAYS DISABLED, checked 3 December. The screen a session runs on
+   exists now (relReviewedOpen, ui/release.js, a journey's mount), so the
+   missing parts are upstream of it and none of them is local yet:
+   - the transport. Nothing in this build writes a keyed tail from what a
+     person types. The card generator (engine/data/cards.js, THE GENERATOR)
+     writes every native line, but from the address alone: it never reads
+     the input, so feeding it here would be a personalised release that
+     ignores the person. Its shape does not fit either: a dose of a hundred
+     walks its fifty positions twice, which qrBindPassReview refuses as
+     duplicate, and its reframe lines end on a second sentence whose full
+     stop the tail rule refuses. affSources and
+     affCompose write seven affirmations opening on "I", which the tail rule
+     refuses, and the Let Go packs are a fixed bank of whole sentences.
+   - the reviewer. No local semantic reviewer exists, and a function that
+     returns true would be an attestation nobody made.
+   - the usage authority qrAuthorizedTextJourney requires. That is billing
+     and is owned elsewhere.
+   Until all three are real the button stays disabled and relQuickBlocked
+   keeps any quick plan out of the ordinary walker and writer. */
 function qrPanelLimit(v){
  return [25,50,100].indexOf(v)>=0?v:25;
 }

@@ -399,6 +399,141 @@ function ok(c,msg){if(c){pass++;console.log('PASS '+msg);}else{fail++;console.er
     });
     ok(textJourney.ok,tag+'real Text controls through reviewed native candidate journey '+JSON.stringify(textJourney));
 
+    // The connected native mount, 3 December: the same reviewed host, on the
+    // one surface a person can see (relReviewedOpen in the Release screen),
+    // reached as a journey's mount. Synthetic transport and reviewer only;
+    // the public panel stays disabled and is not touched here. A manual
+    // clock drives the walk line by line, then one real-clock advance.
+    const connected=await p.evaluate(async()=>{
+     const n=Object.values(BY).find(x=>x&&x.cf);if(!n)return {ok:false,why:'fixture address'};
+     const priorDose=RUN.dose,realClock=REL_REVIEWED_CLOCK,before=JSON.stringify(CURP.meter),work=JSON.stringify(CURP.work);
+     let scope='synthetic-connected',seq=0,jobs=new Map(),why=[];
+     const manual={set(fn,ms){const k=++seq;jobs.set(k,{fn,ms});return k;},clear(k){jobs.delete(k);}};
+     const latest=()=>Array.from(jobs.values()).at(-1);
+     const settle=()=>new Promise(r=>setTimeout(r,0));
+     const check=(c,m)=>{if(!c)why.push(m);return c;};
+     const owner=qrRequestOwner(()=>({run:RUN,profile:CURP,scope}),
+      async req=>({version:2,requestId:req.requestId,dose:req.dose,lines:req.steps.map((s,i)=>({...s,tail:'holding concern '+i}))}),
+      ()=>new AbortController(),async()=>true,2);
+     const fresh=()=>{relPick([n.i],{quickLimit:25});RUN.dose=25;RUN.books={};};
+     const journeyFor=()=>{const id=RUN.id;return qrTextJourney(owner,()=>RUN.open&&RUN.id===id&&scope.startsWith('synthetic'),relReviewedOpen,()=>({run:RUN,profile:CURP}));};
+     try{
+      // A connected node that is not the stamped mount is refused before a walker is issued.
+      fresh();
+      let x=await owner.start('c-refuse','Synthetic concern');await owner.review(x);let h=owner.claimNative(x);
+      const stray=document.createElement('div');document.body.appendChild(stray);
+      check(relReviewedHost(h,stray,manual)===null,'stray connected node accepted');stray.remove();
+      const fake=document.createElement('div');fake.id='relqr';fake.setAttribute('data-relqr','another-run');
+      document.getElementById('rel').appendChild(fake);
+      check(relReviewedHost(h,fake,manual)===null,'mount stamped for another run accepted');fake.remove();
+      check(REL_REVIEWED_HOST===null,'refusal left a host installed');
+      owner.cancel();relClose();
+
+      // The full walk, through qrTextJourney with relReviewedOpen as its mount.
+      REL_REVIEWED_CLOCK=manual;fresh();
+      let j=journeyFor();
+      const started=await j.start('c-full','Synthetic concern');
+      await settle();
+      const rel=document.getElementById('rel'),surface=document.getElementById('relqr');
+      check(started.ok,'journey did not start '+JSON.stringify(started));
+      check(!!surface&&surface.isConnected&&rel.contains(surface)&&getComputedStyle(rel).display!=='none'&&document.body.classList.contains('rel-on'),'mount not on screen');
+      let row=surface&&surface.querySelector('[aria-current="true"]');
+      const r=row&&row.getBoundingClientRect(),hit=r&&document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+      check(!!row&&row.getAttribute('data-relh')==='0:0'&&row.textContent.includes('holding concern 0')&&!!hit&&(hit===row||row.contains(hit)),'first line not visible on the centre');
+      check(document.activeElement===document.getElementById('relqrpause'),'focus did not land on Pause');
+      check(document.getElementById('relqrsay').textContent===row.querySelector('.rel-cr-t').textContent,'screen reader line does not match the live row');
+      check(['Release','Reframe'].includes(document.querySelector('#relqrpr span').textContent),'prompt half missing');
+      check(!surface.querySelector('.rel-line')&&[...surface.querySelectorAll('[data-relh]')].every(b=>b.tabIndex===-1)&&surface.querySelector('.rel-cr-l').tabIndex===0,'rows or list focus wrong');
+      check([...surface.querySelectorAll('.rel-bk,.rel-cr-m')].every(el=>el.getBoundingClientRect().height===0||getComputedStyle(el).visibility==='hidden'),'unbound heavy or bank controls drawn');
+      check(j.state().acknowledged===0&&j.settlement()===null,'acknowledged before any line ended');
+      document.getElementById('relqrbook').click();
+      check(document.getElementById('relqrbook').getAttribute('aria-pressed')==='true'&&!!RUN.books['0:0']&&/that I am holding concern 0\.$/.test(RUN.books['0:0'].text)&&row.hasAttribute('data-book'),'bookmark');
+      const firstJob=latest();
+      document.getElementById('relqrpause').click();
+      check(document.getElementById('relqrpause').getAttribute('aria-label')==='Play'&&jobs.size===0&&document.getElementById('relqrbook').disabled,'pause');
+      firstJob.fn();await settle();
+      check(j.state().acknowledged===0&&j.state().phase==='paused','a stale timer advanced a paused session');
+      document.getElementById('relqrpause').click();await settle();
+      check(document.getElementById('relqrpause').getAttribute('aria-label')==='Pause'&&jobs.size===1&&!document.getElementById('relqrbook').disabled,'resume');
+      relRender();await settle();
+      check(document.getElementById('relqr')===surface&&j.state().phase==='run','a redraw replaced the live session');
+      const total=RUN.plan.length*25;let walked=true;
+      for(let i=0;i<total;i++){
+       const job=latest();row=surface.querySelector('[aria-current="true"]');
+       if(!job||!row){walked=false;why.push('missing presentation '+i);break;}
+       walked=walked&&row.getAttribute('data-relh')===Math.floor(i/25)+':'+i%25&&row.textContent.includes('holding concern '+i)&&row.classList.contains('now');
+       job.fn();await settle();
+      }
+      check(walked,'walk out of order');
+      const end=j.state(),prefix=j.settlement();
+      const card=document.querySelector('#rel .rel-qrend'),done=document.getElementById('relqrdone');
+      check(end.phase==='complete'&&end.acknowledged===total&&!!prefix&&prefix.reach===RUN.plan.length&&JSON.stringify(prefix.keys)===JSON.stringify(RUN.plan),'completion');
+      check(!!card&&card.textContent==='Quick Release finished. Nothing was saved and nothing was charged.'&&document.activeElement===done&&surface.innerHTML===''&&jobs.size===0&&Object.keys(RUN.books).length===0,'ended card');
+      relRender();await settle();
+      check(!!document.querySelector('#rel .rel-qrend'),'ended card redrawn away');
+      done.click();
+      check(!RUN.open&&getComputedStyle(rel).display==='none'&&!document.body.classList.contains('rel-on'),'Done did not close');
+      j.cancel();
+
+      // End session part way: one line acknowledged, then the real button.
+      fresh();j=journeyFor();await j.start('c-stop','Synthetic concern');await settle();
+      latest().fn();await settle();
+      document.getElementById('relqrstop').click();await settle();
+      const stopped=j.state();
+      check(stopped.phase==='stopped'&&stopped.acknowledged===1&&j.settlement().reach===1&&document.querySelector('#rel .rel-qrend').textContent==='Quick Release ended. Nothing was saved and nothing was charged.','end session');
+      document.getElementById('relqrdone').click();j.cancel();
+
+      // Context drift revokes, and the card says why.
+      fresh();j=journeyFor();await j.start('c-revoke','Synthetic concern');await settle();
+      const late=latest();scope='revoked';late.fn();await settle();
+      check(document.querySelector('#rel .rel-qrend')&&document.querySelector('#rel .rel-qrend').textContent==='Quick Release stopped because its plan changed. Nothing was saved and nothing was charged.'&&jobs.size===0,'revocation card');
+      scope='synthetic-connected';relClose();j.cancel();
+
+      // Closing the Release screen mid walk stops the host and leaves nothing behind.
+      fresh();j=journeyFor();await j.start('c-close','Synthetic concern');await settle();
+      const pending=latest();relClose();pending.fn();await settle();
+      check(REL_REVIEWED_HOST===null&&REL_REVIEWED_VIEW===null&&jobs.size===0&&!RUN.open,'close mid walk');
+      j.cancel();
+
+      // The real clock advances a line on its own.
+      REL_REVIEWED_CLOCK=realClock;fresh();j=journeyFor();await j.start('c-real','Synthetic concern');
+      const t0=Date.now();
+      while(j.state().acknowledged<1&&Date.now()-t0<15000)await new Promise(r=>setTimeout(r,100));
+      const real=j.state().acknowledged;
+      document.getElementById('relqrstop').click();await settle();
+      check(real===1&&j.state().phase==='stopped','real clock did not advance one line ('+real+')');
+      document.getElementById('relqrdone').click();j.cancel();
+      check(JSON.stringify(CURP.meter)===before&&JSON.stringify(CURP.work)===work,'record changed');
+      return {ok:why.length===0,why};
+     }finally{owner.cancel();REL_REVIEWED_CLOCK=realClock;relReviewedDispose();RUN.dose=priorDose;RUN.books={};relClose();}
+    });
+    ok(connected.ok,tag+'connected native mount: visible walk, focus, live line, pause, bookmark, end, revoke, close, real clock '+JSON.stringify(connected));
+
+    // The same controls from the keyboard alone, with trusted key events.
+    await p.evaluate(async()=>{
+     const n=Object.values(BY).find(x=>x&&x.cf);
+     window.__qrClock=REL_REVIEWED_CLOCK;
+     REL_REVIEWED_CLOCK={set(){return 1;},clear(){}};
+     relPick([n.i],{quickLimit:25});RUN.dose=25;
+     const owner=qrRequestOwner(()=>({run:RUN,profile:CURP,scope:'synthetic-keys'}),
+      async req=>({version:2,requestId:req.requestId,dose:req.dose,lines:req.steps.map((s,i)=>({...s,tail:'holding concern '+i}))}),
+      ()=>new AbortController(),async()=>true,2);
+     const x=await owner.start('keys','Synthetic concern');await owner.review(x);
+     window.__qrHost=relReviewedOpen(owner.claimNative(x));window.__qrHost.start();window.__qrOwner=owner;
+    });
+    await p.keyboard.press('Enter');
+    const keyPaused=await p.evaluate(()=>__qrHost.state().phase==='paused'&&document.activeElement.id==='relqrpause'&&document.activeElement.getAttribute('aria-label')==='Play');
+    await p.keyboard.press('Space');
+    const keyResumed=await p.evaluate(()=>__qrHost.state().phase==='run');
+    await p.keyboard.press('Tab');
+    const onEnd=await p.evaluate(()=>document.activeElement.id==='relqrstop');
+    await p.keyboard.press('Enter');
+    await p.waitForTimeout(50);
+    const keyEnded=await p.evaluate(()=>__qrHost.state().phase==='stopped'&&document.activeElement.id==='relqrdone');
+    await p.keyboard.press('Enter');
+    const keyClosed=await p.evaluate(()=>{const r=!RUN.open;REL_REVIEWED_CLOCK=window.__qrClock;__qrOwner.cancel();relClose();delete window.__qrHost;delete window.__qrOwner;delete window.__qrClock;return r;});
+    ok(keyPaused&&keyResumed&&onEnd&&keyEnded&&keyClosed,tag+'connected session keyboard: Enter pauses, Space plays, Tab reaches End session, Enter ends, Enter on Done closes '+JSON.stringify({keyPaused,keyResumed,onEnd,keyEnded,keyClosed}));
+
     // Candidate-to-record vertical slice. Test-only ordinary replay against
     // an exact re-planned prefix, never disabling the runtime Quick Release
     // authorization fence. Local disposable profile and blocked HTTP only.
