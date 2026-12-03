@@ -24,8 +24,17 @@ jobs:
         run: python3 -m pip install --disable-pip-version-check --no-input pyyaml==6.0.2
       - name: Install targeted browser runner
         run: |
+          set -euo pipefail
           npm install -g --no-audit --no-fund playwright@1.56.1
-          npx playwright install --with-deps chromium
+          for attempt in 1 2; do
+            if timeout --kill-after=30s 8m npx playwright install --with-deps chromium; then
+              break
+            else
+              status=$?
+              echo "Chromium install attempt $attempt failed (exit $status)" >&2
+              if [ "$attempt" -eq 2 ]; then exit "$status"; fi
+            fi
+          done
           root="$(npm root -g)"
           chrome="$(NODE_PATH="$root" node -e "console.log(require('playwright').chromium.executablePath())")"
           test -x "$chrome"
