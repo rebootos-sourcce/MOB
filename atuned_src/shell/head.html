@@ -6488,7 +6488,14 @@ body.tab-story.st-full #stsrc:empty{display:none}
    it, not sat beside it. */
 .st-glow{cursor:pointer}
 .st-glow:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:var(--r-s)}
-.st-glow.on{box-shadow:0 0 0 1.5px var(--alarm),0 2px 16px color-mix(in srgb,var(--alarm) 32%,transparent)}
+/* NO RING ROUND THE CIRCLE WHILE ON, 3 December, his words: "I want the
+   animation inside of it to show me that it's active, not the red box
+   around it." The 1.5px alarm ring and its 16px glow drew round the whole
+   .st-glow box, which is wider than the circle, so "on" read as a hard
+   rectangle laid over the face. The signal is inside the circle now: the
+   dots breathe while Source AI listens and pulse while it speaks
+   (SrcFace.listen, ui/srcface.js). The recording dot below stays, the one
+   piece of the alarm colour story kept. */
 .st-dot{width:8px;height:8px;border-radius:50%;flex:0 0 auto;position:absolute;top:10px;right:10px;z-index:2;
  background:var(--alarm);transition:background var(--t-element) var(--ease-out)}
 .st-glow.on .st-dot{background:#fff;animation:micPulse 1.15s ease-in-out infinite}

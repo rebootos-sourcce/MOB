@@ -59,7 +59,7 @@ jobs:
           const fs=require('fs');
           const path='tests/floors.json', raw=fs.readFileSync(path,'utf8');
           const before=JSON.parse(raw);
-          const targets=[['srcchat',215,215],['srcconvo',134,134]];
+          const targets=[['srcchat',215,215],['srcconvo',134,135]];
           let next=raw;
           for(const [name,prior,count] of targets){
             const log=fs.readFileSync(process.env.RUNNER_TEMP+'/gates/'+name+'.log','utf8');
