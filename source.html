@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v3846 bd7114b4 2026-12-02 22:56"><head><meta charset="utf-8">
+<html lang="en" data-build="v3860 2aa32de2 2026-12-03 17:32"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -5797,6 +5797,20 @@ body.tab-story:not(.st-full) #stjr .st-glow{justify-content:center}
    positions under it. */
 body.tab-story:not(.st-full) #sttype{position:absolute;top:20px;left:20px;z-index:2}
 body.tab-story:not(.st-full) #stdash{position:absolute;top:20px;left:72px;z-index:2}
+/* TRIED AND REVERTED, 3 December, same round. His words were "the text
+   keyboard, let's hide it for now... on the regular dashboard, let's hide
+   the keyboard area as well," read off a screenshot where the box showed
+   stretched and the circle behind it had ballooned (stVoiceCant's own
+   fallback, the real zoom bug fixed above). Hiding #sttype and .st-ed
+   with display:none looked right and reproduced wrong: tests/functional.js
+   (tests/typein.js, boxSeen) failed 24 ways, because this box is never
+   furniture. It renders ONLY when a person chose Type instead, when voice
+   genuinely cannot run (STV.novoice, "a person always has a way to say
+   something"), or at the crisis door, which has its own ruling that this
+   exact box is the one safe way through it with no second control beside
+   it. Hiding it with CSS left all three with nothing on screen to type
+   into. The box's shape and the circle's size were the real bugs; both
+   are fixed above without touching this. Left here, not re-applied. */
 /* THE HELLO CONTROL, 21 November, his words: "a button on top of the
    center of the interface... very benign. When you click on it, it
    activates it." Sits inside .st-glow (already position:relative, above),
@@ -6488,7 +6502,14 @@ body.tab-story.st-full #stsrc:empty{display:none}
    it, not sat beside it. */
 .st-glow{cursor:pointer}
 .st-glow:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:var(--r-s)}
-.st-glow.on{box-shadow:0 0 0 1.5px var(--alarm),0 2px 16px color-mix(in srgb,var(--alarm) 32%,transparent)}
+/* NO RING ROUND THE CIRCLE WHILE ON, 3 December, his words: "I want the
+   animation inside of it to show me that it's active, not the red box
+   around it." The 1.5px alarm ring and its 16px glow drew round the whole
+   .st-glow box, which is wider than the circle, so "on" read as a hard
+   rectangle laid over the face. The signal is inside the circle now: the
+   dots breathe while Source AI listens and pulse while it speaks
+   (SrcFace.listen, ui/srcface.js). The recording dot below stays, the one
+   piece of the alarm colour story kept. */
 .st-dot{width:8px;height:8px;border-radius:50%;flex:0 0 auto;position:absolute;top:10px;right:10px;z-index:2;
  background:var(--alarm);transition:background var(--t-element) var(--ease-out)}
 .st-glow.on .st-dot{background:#fff;animation:micPulse 1.15s ease-in-out infinite}
@@ -7457,9 +7478,14 @@ body.quiet .src-livecap,body.rm .src-livecap{animation:none;opacity:.85}
    column held (the thread above her own cap, the keyboard panel below);
    a fixed height means neither can move her, and #stflow.st-simple's own
    id beats .st-chat .st-uni's class-only specificity, so this wins over
-   it without touching that rule for the full Dashboard view, which he
-   has not asked for yet. */
-#stflow.st-simple .st-chat .st-uni{flex:none;height:min(50vh,420px)}
+   it. THE FULL DASHBOARD GOT ITS OWN COPY OF THIS CAP LATER (9439 below),
+   off .st-chat the same way, 3 December, once he asked for it there too. */
+/* THE SAME CAP, OFF .st-chat, 3 December. See the full dashboard's own copy
+   of this note just above: losing .st-chat (stVoiceCant's own fallback when
+   the browser's speech recogniser fails) used to lose this cap with it, and
+   the mini dashboard is where he actually caught it, "there's a bug where it
+   automatically zooms in." Fixed height here too, chat or not. */
+#stflow.st-simple .st-uni{flex:none;height:min(50vh,420px)}
 /* THE KEYBOARD IS A FIXED STRIP, NOT A SWAP, same round. tests/srcchat.js
    holds #sttext absent from the DOM until the keyboard is actually
    pressed (see the ruling in ui/storyui.js), so this is still a
@@ -7477,8 +7503,21 @@ body.quiet .src-livecap,body.rm .src-livecap{animation:none;opacity:.85}
    the same width as #stsrc's own shrunk card just above, so typing and
    her last words line up as one narrow column under her instead of two
    full width bars. */
+/* HORIZONTAL, NOT A COLUMN, 3 December, a real bug his own words caught:
+   "the keyboard design on the mini dashboard is broken. The width should
+   be horizontal, not vertical." height:128px above only sets this box's
+   flex-basis; .st-ed's own base rule (further up this file) carries
+   flex:1 1 auto, whose grow of 1 was never reset here, so #stjr's column
+   handed this box every pixel of its own leftover height, measured at
+   748px tall. And with no width of its own, align-items:stretch never
+   ran either: it shrank to its content's own narrow default instead of
+   the max-width below, measured at 224px wide. Together: a 224x748
+   sliver reading as a vertical column, not the wide, short bar this rule
+   already meant to draw. flex:0 0 auto holds the box at its own
+   height:128px no matter how much room the column has; width:100% gives
+   margin:auto something to centre, up to the same max-width as before. */
 #stflow.st-simple .st-ed.open{height:128px;min-height:0;margin:10px auto 0;
- max-width:calc(46ch + 32px);
+ flex:0 0 auto;width:100%;max-width:calc(46ch + 32px);
  animation:stEdIn var(--t-element) var(--ease-out)}
 #stflow.st-simple .st-ed .st-ta,#stflow.st-simple .st-ed .st-hl{min-height:0;height:100%;
  padding:12px 14px;font-size:15px;line-height:1.5}
@@ -9416,7 +9455,18 @@ body.tab-ritual:not(.lshut) #rit .rv-addx{display:none}
     no floor, so a share of nothing is 0: measured at 390, 298 by 0 the
     moment the column stacked. The hero view's own fixed height, held to the
     Dashboard's own cap. */
- body.tab-story.st-full .st-chat .st-uni{flex:none;height:min(42vh,380px)}
+ /* THE CAP HELD ONLY WHILE CHATTING, a real bug his own words caught, 3
+    December: "when I go to press in the dashboard... to activate source AI
+    to talk to me, it doesn't... there's a bug where it automatically zooms
+    in." .st-chat drops off #stjr the moment STV.chat goes false, which
+    stVoiceCant does on purpose when the browser's own speech recogniser
+    fails (the exact case his screenshot shows, "speech recognition model
+    download failed"), and this rule's own cap went with it: .st-uni fell
+    back to width:100% at aspect-ratio 640/520 (the base rule above),
+    stretching to whatever width the full column gave it instead of staying
+    the fixed hero the 9 November ruling asked for. The cap is hers in
+    either state now. */
+ body.tab-story.st-full .st-uni{flex:none;height:min(42vh,380px)}
  .st-colw,.st-colb,.st-colz{gap:8px}
  /* FOUR AND THREE FIT 1600, NOT 390. Each .st-mini6-row (four cards, then
     three, 19 November above) would squeeze its own mini pictures under
@@ -58899,6 +58949,16 @@ function uniMount(target){
      told to paint at its new size now (SrcFace.refit, ui/srcface.js) and
      never shows its old bitmap stretched into the new box for a frame */
   if(typeof window.SrcFace.refit==='function')window.SrcFace.refit();
+  /* THE DOT AND THE FLANKING ICONS CATCH UP RIGHT HERE TOO, 2 December.
+     stHeroPlace (storyui.js) reads the circle's real box off this same
+     canvas to place the recording dot, Talk, the keyboard and Dashboard
+     beside it; it already runs on every stRender, but the boot intro hands
+     her into #stuni outside that render (the note above this function),
+     so the first thing shown after boot was wherever the last stRender
+     before the intro left them, not where this new box actually is. One
+     call here, the same call a render already makes, closes that gap
+     without the person having to do anything first. */
+  if(typeof stHeroPlaceSoon==='function')stHeroPlaceSoon();
   return true;}
  if(window.SrcFace)window.SrcFace.pause();
  if(window.Uni&&window.Uni.resume)window.Uni.resume();
@@ -59334,6 +59394,39 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
  const rotA=[0,0,0,0,0,0,0];
  const ringS=new Float32Array(7), ringV=new Float32Array(7);
  let speakLvl=0, wordE=0, rimE=0, readE=0, hiE=0, wasHi=false, domSeed=0;
+ /* THE DOTS BREATHE WHILE SOURCE AI IS ON, 3 December, his words: "When
+    it's on, I want the animation inside of it to show me that it's active,
+    not the red box around it... The dots in the eyes could breathe or
+    pulsate when it's communicating to show that it's talking." The red
+    ring round .st-glow (shell/head.html) is gone and this carries the
+    signal instead, inside the circle, on the marks it already draws.
+
+    One language, two tempos. Listening: a slow breath, 2.4 seconds, a
+    quick inhale (40 percent of the cycle, house ease out) and a longer
+    exhale (house ease in out). Speaking: the same breath at 1.2 seconds,
+    and every word the voice reaches kicks the dots once more (wordE,
+    already driven by voiceTick). The inhale starts at the centre and
+    climbs Root to Crown, about 108ms a seat at the listening tempo, so it
+    reads as one breath rising through the body and not seven rings
+    blinking. A heavier address breathes deeper (0.45 to 1 by its charge),
+    so the breath still says where the charge is.
+
+    actE is the envelope, eased on the same exponential speakLvl uses, so
+    turning on and off is one motion grammar with the voice. It never
+    starts a second loop: it is a set of multipliers inside paint(), which
+    already runs while the face is mounted, and at actE 0 it adds nothing.
+    Reduced motion gets the end state: actE snaps, the breath holds at 0.7,
+    dots sit visibly larger and hotter for as long as Source AI is on.
+
+    lisSrc is where listening is read from. ST_LISTEN is written in more
+    than ten places across ui/storyui.js and ui/stksay.js, so the Journal
+    hands this a function once (stWire) and the face reads it every frame;
+    listen(true|false) pushes a plain flag for any other caller. */
+ let lisOn=false, lisSrc=null, lisE=0, actE=0, brPh=0;
+ const attR=new Float32Array(7); let attC=0;
+ function listen(on){ if(typeof on==='function'){ lisSrc=on; return true; } lisSrc=null; lisOn=!!on; return lisOn; }
+ /* the breath's shape at a phase: inhale on the house ease out, exhale on the ease in out */
+ const brShape=f=>{ f=((f%1)+1)%1; return f<0.4?EOUT(f/0.4):1-easeInOut((f-0.4)/0.6); };
  let pendClick=null, clickP=null;
  /* first beat lands about two seconds in */
  let pPh=0.62, lastBeat=-9e9;
@@ -59737,6 +59830,15 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
      is the one real signal that a line is being heard */
   speakLvl+=((speaking?1:0)-speakLvl)*(1-Math.exp(-dt/0.35));
   wordE*=Math.exp(-dt/0.18); rimE*=Math.exp(-dt/0.55);
+  /* SOURCE AI IS ON: the breath, see lisOn above */
+  if(lisSrc){ try{ lisOn=!!lisSrc(); }catch(e){ lisOn=false; } }
+  lisE+=((lisOn?1:0)-lisE)*(1-Math.exp(-dt/0.35));
+  actE=RM?((lisOn||speaking)?1:0):Math.max(lisE,speakLvl);
+  const spkShare=actE>1e-3?clamp(speakLvl/actE,0,1):0;
+  if(actE<0.005) brPh=0; else if(!RM) brPh+=dt/mix(2.4,1.2,spkShare);
+  attC=RM?0.7:brShape(brPh);
+  for(let i=0;i<7;i++) attR[i]=RM?0.7:brShape(brPh-0.06-i*0.045);
+  const wordK=RM?0:0.3*wordE*speakLvl;
   for(let k=rimWaves.length-1;k>=0;k--) if(now-rimWaves[k].t0>2600) rimWaves.splice(k,1);
 
   /* ---- the centre beat: constant background cognition, its own clock ----
@@ -59901,8 +60003,8 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
    if(sw>=1) path.closePath();
    else{ blit(lx,HALO[i],hx,hy,22*Math.max(U,0.4),0.55*(1-sw*0.5)); blit(lx,HOT,hx,hy,7*Math.max(U,0.4),0.8*(1-sw*0.6)); }
    const col=mixc(rgb(SEATCOL[i]),[236,214,168],0.5*hiE);
-   ctx.globalAlpha=1; ctx.lineWidth=1; ctx.strokeStyle=`rgba(${col.join(',')},${(0.12+0.07*wave+0.06*speakLvl+0.14*hiE+0.3*pb)*ba})`; ctx.stroke(path);
-   const glow=(litSeats.has(i)?0.32*traceAlpha:0)+0.4*pb+0.12*hiE+(RM?0:Math.min(0.25,Math.abs(ringV[i])/(R*0.25)));
+   ctx.globalAlpha=1; ctx.lineWidth=1; ctx.strokeStyle=`rgba(${col.join(',')},${(0.12+0.07*wave+0.06*speakLvl+0.14*hiE+0.3*pb+0.14*actE*attR[i])*ba})`; ctx.stroke(path);
+   const glow=(litSeats.has(i)?0.32*traceAlpha:0)+0.4*pb+0.12*hiE+0.2*actE*attR[i]+(RM?0:Math.min(0.25,Math.abs(ringV[i])/(R*0.25)));
    if(glow>0.01){ lx.globalAlpha=1; lx.strokeStyle=`rgba(${col.join(',')},${Math.min(1,glow*ba)})`; lx.lineWidth=1.4; lx.stroke(path); }
   }
 
@@ -60040,7 +60142,9 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
   if(!RM) for(const f of rawFx){ const ag=(pn-f.t0)/1000; if(ag<0.08) hpre=Math.max(hpre,EIN(ag/0.08)); else if(ag<0.5) hrel=Math.max(hrel,Math.exp(-(ag-0.08)/0.1)); }
   {
    let cs=R*0.11*(1-0.16*pre)*(1+0.45*beatE)*(1+0.1*hiE)*(1-0.15*hpre)*(1+0.3*hrel)*(1+0.12*brG);
-   let ca=(0.32+0.1*breath*(RM?0:1))*(1-0.35*pre)+0.55*beatE+0.25*hiE+0.1*brG;
+   let ca=(0.32+0.1*breath*(RM?0:1))*(1-0.35*pre)+0.55*beatE+0.25*hiE+0.1*brG+0.22*actE*attC;
+   /* the breath leaves from the centre: it swells first, the rings follow */
+   cs*=1+0.14*actE*attC;
    /* THE FIRST THING IN THE DARK. One point swells on the ease in from 0.55
       to 0.98, then coils, drawing in by 30 percent over the 120ms before the
       first star, and releases as it lights: a flash that falls away on a
@@ -60099,7 +60203,9 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
    const wv=dispS(p.rr);
    /* a lit mark holds near 1.35, but on its own clock, so none of them are in step */
    const hold=(isLit&&!RM)?0.04*Math.sin(t*1.7+a.i)*clamp((cyclePos-560)/300,0,1)*fadeOut:0;
-   const sc=(isLit?lsc+hold:1)*(1+0.9*fE)*(1+0.5*wv)*(1+0.3*pb);
+   /* the breath, see lisOn: deeper on a heavier address, and a kick a word while she speaks */
+   const ab=actE*attR[a.ring]*(0.45+0.55*charge);
+   const sc=(isLit?lsc+hold:1)*(1+0.9*fE)*(1+0.5*wv)*(1+0.3*pb)*(1+0.6*ab+wordK);
    /* the raw charge lands with mass: 1.5 across by 0.7 along the radius, recovering on the overshoot curve */
    let sR=1, sT=1; const sq0=squash[a.i];
    if(sq0!==undefined){ const ps=(pn-sq0)/180; if(ps>=1||RM) delete squash[a.i]; else if(ps>=0){ const k=OVS(ps); sR=mix(0.7,1,k); sT=mix(1.5,1,k); } }
@@ -60110,7 +60216,7 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
    const rr=INT?Math.max(0.6,mix(sR0,baseR,sg)*sc*(1+1.1*sF)):Math.max(0.6,baseR*sc*ba);
    const A=dim*ba*sA;
    const col=a.ring;
-   const haloA=(0.28+0.22*charge)*lum*A*(isLit?1.2:1)+0.25*wv*A+0.3*pb*A+0.35*sF*A, hotA=(0.25+0.5*charge*lum+(isLit?0.25*traceAlpha:0)+0.8*fE+0.45*pb+0.15*hiE+1.4*sF+0.6*sC)*A;
+   const haloA=(0.28+0.22*charge)*lum*A*(isLit?1.2:1)+0.25*wv*A+0.3*pb*A+0.35*sF*A+(0.4*ab+0.1*actE)*A, hotA=(0.25+0.5*charge*lum+(isLit?0.25*traceAlpha:0)+0.8*fE+0.45*pb+0.15*hiE+1.4*sF+0.6*sC+0.6*ab+0.12*actE+1.2*wordK)*A;
    if(sF>0.04){ const gl=(5+26*sF)*Math.max(U,0.4)*(0.6+0.8*(STAR[a.i]?STAR[a.i].m:0)); lx.globalAlpha=1; lx.lineWidth=1;
     lx.strokeStyle=`rgba(255,246,230,${Math.min(1,0.9*sF*A)})`;
     lx.beginPath(); lx.moveTo(p.x-gl,p.y); lx.lineTo(p.x+gl,p.y); lx.moveTo(p.x,p.y-gl); lx.lineTo(p.x,p.y+gl); lx.stroke(); }
@@ -60273,7 +60379,7 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
   /* ---- the face edge: a thin bezel; at high coherence each beat leaves the face as light ---- */
   ctx.globalCompositeOperation='source-over'; ctx.globalAlpha=1;
   ctx.beginPath(); ctx.arc(cx,cy,Rf-0.75,0,TAU); ctx.lineWidth=1;
-  ctx.strokeStyle=`rgba(${mixc([216,213,204],[236,206,148],hiE).join(',')},${(0.22+0.1*hiE+0.3*rimE)*lensE})`; ctx.stroke();
+  ctx.strokeStyle=`rgba(${mixc([216,213,204],[236,206,148],hiE).join(',')},${(0.22+0.1*hiE+0.3*rimE+0.2*actE*attR[6])*lensE})`; ctx.stroke();
   const leave=rimE*(0.25+0.75*hiE);
   /* the light leaving the face is held to the box's own inscribed circle, so
      the box's square edge never cuts it */
@@ -60349,11 +60455,11 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
   for(const k in flares) delete flares[k]; for(const k in squash) delete squash[k];
   readE=0; engaged=speaking; stateWord=speaking?'Answering':IDLE; }
  readAddrs();
- window.SrcFace={mount,pause,sync,read,voice,cue,clear,take,give,intro,refit,
+ window.SrcFace={mount,pause,sync,read,voice,cue,clear,take,give,intro,refit,listen,
   key:()=>KEY,
   plan:t=>{ const q=plan(t); return q?{words:q.words.slice(),hits:q.hits.map(h=>Object.assign({},h))}:null; },
   /* what the gates read, the way window.Uni exposes chakraTags */
-  state:()=>({word:stateWord,engaged,lis:speakLvl,W:W0,H:H0,running,speaking,cq:CQ,hi:hiE,addrs:addrs.length,
+  state:()=>({word:stateWord,engaged,lis:speakLvl,listen:lisOn,act:actE,breath:attC,W:W0,H:H0,running,speaking,cq:CQ,hi:hiE,addrs:addrs.length,
    rings:ringList.map(l=>l.length),
    locked:[...LOCKED],rungs:{sab:CH.sabs.length,cx:CH.cxs.length,hy:CH.hys.length,sup:CH.sups.length},
    trace:CH.sabs[sabIdx]?{nm:CH.sabs[sabIdx].nm,parts:CH.sabs[sabIdx].parts.slice()}:null,
@@ -71860,6 +71966,22 @@ var ST_TEXT='', ST_PARSED=null, ST_REC=null, ST_LISTEN=false, ST_LIVE='', ST_WAN
    stOwn in ui/storyui.js moves it, and every reader asks stMine first. */
 var ST_OWN=null;
 function stMine(){ return !ST_OWN||typeof CURP==='undefined'||ST_OWN===CURP; }
+/* TRIED STORY AS THE DEFAULT AND REVERTED, same round, 3 December. His
+   words: "my options in my imprint being recorded, like the sentences,
+   it's not displaying." The sentences DO draw, correctly, under the
+   Story door (ents.slice().reverse()... below); Point was only ever a
+   different cut of the same held set, never missing them. Making Story
+   the opening door broke a real, tested guarantee this page otherwise
+   keeps everywhere else: the panel marks exactly what the engine found
+   (tests/functional.js, Gordon's child patterns, 9 found and 3 shown).
+   Story is not a full cut of `live` the way Point, Charge, Saboteur,
+   Expression and Child emotions are; it is a recency window, the last 6
+   entries only, by construction (ents.slice().reverse().slice(0,6)). An
+   address held from entry 7 or earlier is real and counted everywhere
+   else on this page and silently absent only here. That is the wrong
+   trade for a default. Point stays the door this page opens on; Story
+   is a real, named, one-press-away button beside it (IMP_GROUPS below),
+   same as it always was. */
 var IMP_GROUP='band', IMP_PICK={};
 var IMP_GROUPS=[['band','Point'],['charge','Charge'],['sab','Saboteur'],
                 ['story','Story'],['expr','Expression'],['child','Child emotions']];
@@ -73418,6 +73540,13 @@ function stRender(){
  if(glow){
   glow.setAttribute('role','button'); glow.setAttribute('tabindex','0');
   glow.classList.toggle('on',ST_LISTEN);
+  /* THE FACE BREATHES WHILE LISTENING, 3 December, instead of the red ring
+     .st-glow.on used to draw (shell/head.html). Handed a reader, not a
+     value: ST_LISTEN is written in more than ten places here and in
+     ui/stksay.js, not all of them followed by a render, so the face reads
+     it every frame and can never be a render behind. Speaking needs
+     nothing here: SrcFace.voice already follows the audio element. */
+  if(window.SrcFace&&typeof SrcFace.listen==='function') SrcFace.listen(function(){ return !!ST_LISTEN; });
   glow.setAttribute('aria-label',ST_LISTEN?'Listening. Press to stop talking to Source AI.':'Press to talk to Source AI.');
   glow.onclick=stMic;
   glow.onkeydown=function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); stMic(); } };}
@@ -73661,7 +73790,8 @@ function stHeroPlace(){
  if(typeof document==='undefined')return;
  var flow=document.getElementById('stflow'), jr=document.getElementById('stjr'),
   stage=document.getElementById('stage'), cv=document.getElementById('srcface');
- if(!flow||!jr||!stage||!flow.classList.contains('st-simple'))return;
+ if(!flow||!jr||!stage)return;
+ var simple=flow.classList.contains('st-simple');
  /* the circle moves when a sibling in #stjr grows or shrinks (the live
     caption, the Commit bar) and when the window does, and neither is a
     render; one observer, re-pointed only when stRender has built a new
@@ -73673,35 +73803,10 @@ function stHeroPlace(){
   ST_HERO_RO.disconnect(); ST_HERO_RO.observe(stage); if(cv)ST_HERO_RO.observe(cv);
   [].forEach.call(jr.querySelectorAll('#stjr > *, .st-glow > *'),function(n){ ST_HERO_RO.observe(n); }); }
  var vis=function(e){ return !!(e&&e.getClientRects().length&&getComputedStyle(e).display!=='none'); };
- /* MIC IS GONE, DASH JOINS THE LEFT GROUP, 1 December, same move as the
-    markup: both live controls left of the circle now (#sttype, #stdash),
-    none on the right. Talking is the circle's own press (.st-glow,
-    stWire), which this function does not place, since it is not a
-    separate control drifting around the stage. */
- var ty=document.getElementById('sttype'), dash=document.getElementById('stdash'), ap=document.getElementById('stapply');
- var left=[ty,dash].filter(vis), right=[].filter(vis), low=[ap].filter(vis);
- /* every inline place this function wrote comes off first, so a control
-    whose circle has gone falls back to its corner rule */
- [ty,dash,ap].forEach(function(e){ if(e){ e.style.left=e.style.top=e.style.right=e.style.bottom=''; } });
- if(!cv||cv.hidden||!jr.contains(cv))return;
- var c=cv.getBoundingClientRect(); if(!(c.width>0&&c.height>0))return;
- var cx=c.left+c.width/2, cy=c.top+c.height/2, R=Math.max(12,Math.min(c.width,c.height)/2-2)+ST_HERO_GAP;
- var b=stage.getBoundingClientRect();
- var x0=b.left+ST_HERO_EDGE, x1=b.right-ST_HERO_EDGE, y0=b.top+ST_HERO_EDGE, y1=b.bottom-ST_HERO_EDGE;
- var gap=8, wOf=function(list){ return list.reduce(function(s,e,k){ return s+e.getBoundingClientRect().width+(k?gap:0); },0); },
-  hOf=function(list){ return list.reduce(function(m,e){ return Math.max(m,e.getBoundingClientRect().height); },0); };
- var lw=wOf(left), rw=Math.max(wOf(right),wOf(low));
- /* the inner edge of each group, out from the vertical axis: the diagonal,
-    or less where a group would leave the stage, the same for all three */
- var dx=Math.max(0,Math.min(R/Math.SQRT2, cx-lw-x0, x1-rw-cx));
- var dy=dx<R?Math.sqrt(R*R-dx*dx):0;
- /* in the control's own containing block, found by measuring and not by
-    asking. offsetParent was asked first and placed Commit 78 pixels low at
-    1600: a fixed element's offsetParent is always null, but its containing
-    block here is not the screen, an ancestor with a transform holds it, so
-    "fixed means the screen" was wrong. Set it at the corner it already
-    has, read where that landed, and move it by the difference, which is
-    right for any containing block there is. */
+ var dot=jr.querySelector('.st-dot');
+ /* put() AND dot ABOVE ARE HOISTED, 3 December, so the full dashboard's
+    own branch below can use them too; both used to sit further down,
+    declared once, when only the mini view ever reached this function. */
  /* NOTHING SLIDES WHILE IT IS PLACED, 18 November, his words: "the commit
     button keeps jumping to the upper left-hand corner every like 10
     seconds, briefly." Measured: the button was not jumping, it was
@@ -73724,11 +73829,86 @@ function stHeroPlace(){
   e.style.left=Math.round(x-o.left)+'px'; e.style.top=Math.round(y-o.top)+'px';
   e.getBoundingClientRect();
   e.style.transition=tr; };
+ if(!simple){
+  /* THE FULL DASHBOARD'S OWN DOT, 3 December, his words: "that red dot in
+     the upper right hand side of the main dashboard, make it symmetrical
+     across from the mini dashboard icon, so they're on the same level."
+     Here the keyboard and Dashboard stay plain header buttons (.st-hdbtns,
+     in flow, never floated: the arc math below belongs to the mini view
+     alone, where both controls really do orbit the circle), so the dot
+     has no matching floated control to pair with. It mirrors off the
+     stage's own edges instead, at Dashboard's own row height, the one
+     real anchor this view has: the same inset Dashboard keeps from the
+     stage's left edge, kept from the stage's right edge for the dot, both
+     at Dashboard's own vertical centre. Without this the dot falls back
+     to its plain CSS corner (.st-glow's own top:10px;right:10px, shell/
+     head.html), the same wrong-box bug the mini dot already had, 2
+     December, before stHeroPlace existed to fix it there. */
+  if(dot)dot.style.left=dot.style.top=dot.style.right=dot.style.bottom='';
+  var dashF=document.getElementById('stdash');
+  if(!dot||!dashF||!vis(dashF))return;
+  var sb=stage.getBoundingClientRect(), dar=dashF.getBoundingClientRect(), dor=dot.getBoundingClientRect();
+  put(dot,sb.right-(dar.left-sb.left)-dor.width,dar.top+(dar.height-dor.height)/2);
+  return;}
+ /* MIC IS GONE, DASH JOINS THE LEFT GROUP, 1 December, same move as the
+    markup: both live controls left of the circle now (#sttype, #stdash),
+    none on the right. Talking is the circle's own press (.st-glow,
+    stWire), which this function does not place, since it is not a
+    separate control drifting around the stage.
+    OVERRIDDEN, 3 December, his own screenshot, a yellow X drawn on the
+    side he wants it back on: "you move the dashboard icon opposite of
+    the side that I had it on." Dashboard moves to the right group alone;
+    the keyboard stays the one control left of the circle. */
+ var ty=document.getElementById('sttype'), dash=document.getElementById('stdash'), ap=document.getElementById('stapply');
+ /* THE RECORDING DOT FOLLOWS THE CIRCLE TOO, 2 December, a real bug his own
+    report caught: "there's a record button in the upper right-hand side
+    that's not symmetrical with the rest of this layout." .st-dot's own CSS
+    (shell/head.html) pins it to .st-glow's corner, top:10px;right:10px, on
+    the reasoning above this function: the circle is drawn on a canvas sized
+    to fill whatever box it is given, not to .st-glow's own bounds, so that
+    corner sits wherever .st-glow happens to be wide or tall, nowhere near
+    the ring everyone is actually looking at (measured at 1600: the dot over
+    200 pixels right of the circle's own edge, and above it entirely). Same
+    fix as Talk, the keyboard and Dashboard already have: read the real
+    circle off the canvas, place the dot from that, not from a rule that
+    assumes one box holds both. */
+ var left=[ty].filter(vis), right=[dash].filter(vis), low=[ap].filter(vis);
+ /* every inline place this function wrote comes off first, so a control
+    whose circle has gone falls back to its corner rule */
+ [ty,dash,ap,dot].forEach(function(e){ if(e){ e.style.left=e.style.top=e.style.right=e.style.bottom=''; } });
+ if(!cv||cv.hidden||!jr.contains(cv))return;
+ var c=cv.getBoundingClientRect(); if(!(c.width>0&&c.height>0))return;
+ var cx=c.left+c.width/2, cy=c.top+c.height/2, radius0=Math.max(12,Math.min(c.width,c.height)/2-2),
+  R=radius0+ST_HERO_GAP;
+ var b=stage.getBoundingClientRect();
+ var x0=b.left+ST_HERO_EDGE, x1=b.right-ST_HERO_EDGE, y0=b.top+ST_HERO_EDGE, y1=b.bottom-ST_HERO_EDGE;
+ var gap=8, wOf=function(list){ return list.reduce(function(s,e,k){ return s+e.getBoundingClientRect().width+(k?gap:0); },0); },
+  hOf=function(list){ return list.reduce(function(m,e){ return Math.max(m,e.getBoundingClientRect().height); },0); };
+ var lw=wOf(left), rw=Math.max(wOf(right),wOf(low));
+ /* the inner edge of each group, out from the vertical axis: the diagonal,
+    or less where a group would leave the stage, the same for all three */
+ var dx=Math.max(0,Math.min(R/Math.SQRT2, cx-lw-x0, x1-rw-cx));
+ var dy=dx<R?Math.sqrt(R*R-dx*dx):0;
+ /* in the control's own containing block, found by measuring and not by
+    asking. offsetParent was asked first and placed Commit 78 pixels low at
+    1600: a fixed element's offsetParent is always null, but its containing
+    block here is not the screen, an ancestor with a transform holds it, so
+    "fixed means the screen" was wrong. Set it at the corner it already
+    has, read where that landed, and move it by the difference, which is
+    right for any containing block there is. put() itself is hoisted above
+    now, shared with the full dashboard's own branch; this is still where
+    it is used for the arc. */
  var th=Math.max(hOf(left),hOf(right)), top=Math.max(y0,cy-dy-th);
  var x=cx-dx-lw;
  left.forEach(function(e){ put(e,x,top+(th-e.getBoundingClientRect().height)/2); x+=e.getBoundingClientRect().width+gap; });
  right.forEach(function(e){ put(e,cx+dx,top+(th-e.getBoundingClientRect().height)/2); });
- low.forEach(function(e){ put(e,cx+dx,Math.min(y1-e.getBoundingClientRect().height,cy+dy)); });}
+ low.forEach(function(e){ put(e,cx+dx,Math.min(y1-e.getBoundingClientRect().height,cy+dy)); });
+ /* the dot sits on the ring itself, at its own top right, the same 45
+    degree spot a notification badge takes on a round avatar: outside the
+    stroke by a few pixels, never outside the bezel the way GAP holds the
+    four controls above off the circle entirely. */
+ if(dot){ var dr=dot.getBoundingClientRect(), dk=radius0*Math.SQRT1_2+3;
+  put(dot,cx+dk-dr.width/2,cy-dk-dr.height/2); }}
 
 /* ============================================================
    THE PAGE'S OWN STATE. None of it is a reading: which way the lanes are
@@ -74305,7 +74485,7 @@ function stOwn(){
   if(typeof pPersist==='function'&&!pPersist()&&typeof status==='function')
    status('This browser would not save. The words you left in the Journal are on this page and not on your record.','fail');}
  if(ST_LISTEN||ST_WANT_LISTEN){ ST_WANT_LISTEN=false; ST_LISTEN=false; ST_LISTEN_T0=null; ST_LIVE='';
-  try{ if(ST_REC)ST_REC.stop(); }catch(e){} stMicAnnounce(); }
+  try{ if(ST_REC)ST_REC.stop(); }catch(e){} stMicSilentDisarm(); stMicAnnounce(); }
  ST_OWN=cur;
  srcVoiceReconcilePeer();
  srcChangeHistory(null);
@@ -78778,7 +78958,7 @@ function stMicStartFail(err){
    measured landing after this one and writing over it, so the person read
    "could not speak that line" where the line saying typing works should be. */
 function stVoiceCant(msg){
- ST_LISTEN=false; ST_LISTEN_T0=null; ST_WANT_LISTEN=false;
+ ST_LISTEN=false; ST_LISTEN_T0=null; ST_WANT_LISTEN=false; stMicSilentDisarm();
  /* MUTE THE FAILURE LINE, DO NOT KILL THE GREETING, 12 November. See the
     note at stSrcSpeak's own muteFail read: a microphone failure is an
     input problem, not a reason to throw away an output request that may
@@ -78827,7 +79007,7 @@ function stType(){
  ST_WANT_LISTEN=false;
  srcVoiceReconcilePeer();
  if(ST_REC&&ST_LISTEN){ try{ ST_REC.stop(); }catch(e){} }
- ST_LISTEN=false; ST_LISTEN_T0=null; ST_LIVE='';
+ ST_LISTEN=false; ST_LISTEN_T0=null; ST_LIVE=''; stMicSilentDisarm();
  STV.typed=true; STV.focus='write'; stRender();
  var ta=document.getElementById('sttext');
  if(ta){ ta.focus(); var n=ta.value.length; try{ ta.setSelectionRange(n,n); }catch(e){} }}
@@ -78844,7 +79024,7 @@ function stMic(){
  /* the Insight well's button holds its own recogniser (ui/stksay.js); Talk
     pressed here takes the microphone back, so two never run at once */
  if(typeof stkSayCut==='function'&&stkSayCut()){ STK_SAY.line=''; try{ stkSayPaint(); }catch(e){} }
- if(ST_REC&&ST_LISTEN){ ST_WANT_LISTEN=false; srcVoiceReconcilePeer(); ST_REC.stop(); ST_LISTEN=false; ST_LISTEN_T0=null; stRender(); return; }
+ if(ST_REC&&ST_LISTEN){ ST_WANT_LISTEN=false; srcVoiceReconcilePeer(); ST_REC.stop(); ST_LISTEN=false; ST_LISTEN_T0=null; stMicSilentDisarm(); stRender(); return; }
  /* Chat pressed from a box Type instead opened goes back to the
     conversation, so the two never both write the entry (see stType). Only
     here, past the two refusals above, which put the forced box in its
@@ -78914,6 +79094,7 @@ function stMic(){
     itself. */
  ST_REC.onresult=function(e){var fin='',live='';
   if(rec!==ST_REC||ST_HUSH)return;
+  ST_MIC_HEARD=true;
   var hidAt=maskedRuns(ST_TEXT).length;
   for(var i=e.resultIndex;i<e.results.length;i++){
    var t=e.results[i][0].transcript;
@@ -78965,8 +79146,8 @@ function stMic(){
     are put back on the new one. */
  ST_REC.onend=function(){ if(rec!==ST_REC)return; ST_LIVE=''; ST_REC_ON=false;
   if(ST_WANT_LISTEN&&ST_HUSH){ stRender(); return; }
-  if(ST_WANT_LISTEN){ try{ stMicGo(); stRender(); return; }catch(err){} }
-  ST_WANT_LISTEN=false; ST_LISTEN=false; ST_LISTEN_T0=null;
+  if(ST_WANT_LISTEN){ try{ stMicGo(); stMicSilentArm(); stRender(); return; }catch(err){} }
+  ST_WANT_LISTEN=false; ST_LISTEN=false; ST_LISTEN_T0=null; stMicSilentDisarm();
   stRenderKeep();};
  ST_REC.onerror=function(e){var code=(e&&e.error)||'unknown';
   if(rec!==ST_REC)return;
@@ -78975,7 +79156,7 @@ function stMic(){
   if(code==='no-speech')return;
   /* aborted while Source AI speaks is the pause itself, not a failure */
   if(code==='aborted'&&ST_HUSH)return;
-  ST_WANT_LISTEN=false; ST_LISTEN=false; ST_LISTEN_T0=null; ST_LIVE='';
+  ST_WANT_LISTEN=false; ST_LISTEN=false; ST_LISTEN_T0=null; ST_LIVE=''; stMicSilentDisarm();
   /* the recording failed, so its own failure line must not land on top of
      the one this error already wrote (measured 3 November: "could not
      speak that line" overwrote "no microphone found"). The greeting
@@ -78988,7 +79169,18 @@ function stMic(){
   stMicSay(code);};
  try{ stMicGo(); }
  catch(err){ stMicStartFail(err); return; }
- ST_START_FAIL=0; ST_LISTEN=true; ST_LISTEN_T0=performance.now(); stRender();
+ /* PRESSING TALK IS ASKING FOR HER, TOO, 2 December, a real bug his own
+    report caught: "I go to click Source AI, and it disappears." Since 1
+    December the whole circle is the talk control (the note above this
+    function), so a press of it IS the deliberate "ask for her on purpose"
+    gesture the Hello ring exists for (stHello, its own 21 November ruling),
+    not a second, unrelated action. stHello set ST_HELLO_ON itself; a press
+    that starts listening never did, so stUniSync's own loaded check (above,
+    "loaded up" reads ST_TEXT, a kept reading, or ST_HELLO_ON) read false on
+    a blank, never-greeted record and parked her the instant the render below
+    ran, mid press, which is the one moment she should be on screen. */
+ ST_HELLO_ON=true;
+ ST_START_FAIL=0; ST_LISTEN=true; ST_LISTEN_T0=performance.now(); stMicSilentArm(); stRender();
  /* NO BAR AND NO MOTION FOR AN OPEN MICROPHONE, 18 November. The line that
     stood here was status('Listening. Press again to stop.','ok'), which is
     now the hidden announcement stRender makes (stMicAnnounce). The greeting
@@ -79391,6 +79583,28 @@ function stSrcSpeak(line,o){
    house rule for anything that can fail, rather than leaving a button that
    says Listening over a microphone that is off. */
 var ST_HUSH=false, ST_REC_ON=false, ST_REC_DONE={};
+/* A REAL SILENT HANG, 3 December, his own report: "look into why it's not
+   listening to me," against a screenshot carrying Firefox's own "Set up
+   speech recognition? ...a ~141 MB download will start" prompt. start()
+   can succeed, the button can read Listening, and the browser's own
+   on-device speech engine can still produce nothing at all, neither a
+   result nor an error, for as long as that one-time setup is not done
+   (or has failed) -- a real failure mode this file had no detection for,
+   since every existing line here answers a result or an error the
+   browser actually sent, and this is the case where it sends neither.
+   Armed the moment listening starts, cleared the moment anything real
+   arrives or listening ends any other way; if nothing has by the time it
+   fires, it says so once, in the one place a failure is ever said. */
+var ST_MIC_HEARD=false, ST_MIC_SILENT_T=0, ST_MIC_SILENT_MS=9000;
+function stMicSilentArm(){
+ ST_MIC_HEARD=false; clearTimeout(ST_MIC_SILENT_T);
+ ST_MIC_SILENT_T=setTimeout(function(){
+  if(ST_LISTEN&&!ST_MIC_HEARD)
+   status('Still listening, nothing heard yet. If your browser asked to set up '
+    +'speech recognition (a one-time download), finish that first, then press '
+    +'Talk again. Typing works now.','fail');
+ },ST_MIC_SILENT_MS);}
+function stMicSilentDisarm(){ clearTimeout(ST_MIC_SILENT_T); ST_MIC_SILENT_T=0; }
 /* A RENDER FROM THE RECOGNISER KEEPS THE BOX'S FOCUS. stRender writes the
    whole Journal, so #sttext is a new node after it and the focus and caret
    stay with the old one. Lifted out of ST_REC.onend, where it went in on 3
@@ -79435,7 +79649,7 @@ function stHushLift(){
  ST_HUSH=false;
  if(!ST_WANT_LISTEN||!ST_REC||ST_REC_ON)return;
  try{ stMicGo(); stRender(); }
- catch(err){ ST_WANT_LISTEN=false; ST_LISTEN=false; ST_LISTEN_T0=null; stRender();
+ catch(err){ ST_WANT_LISTEN=false; ST_LISTEN=false; ST_LISTEN_T0=null; stMicSilentDisarm(); stRender();
   /* the button's own word, Chat, see stRender: a status line that names a
      control by another word sends a person looking for a button that is
      not there */
@@ -107051,6 +107265,21 @@ function bootUniT(fade){
 function uniHandBack(){
  var un=(typeof S!=='undefined'&&S&&typeof TAB!=='undefined'&&S.tab===TAB.STORY)?document.getElementById('stuni'):null;
  if(un&&typeof uniMount==='function'){
+  /* AND THE NEXT RENDER MUST AGREE SHE STAYS, 3 December, a real bug his
+     own words caught: "sometimes it shows up, sometimes like the circle,
+     sometimes it shows up, sometimes it doesn't." This mount always runs
+     here, idle reading or not (uniMount's own comment: "no reading exists
+     that early... the face idles there"), but stUniSync (storyui.js),
+     the gate every later render runs through, only keeps her mounted when
+     ST_TEXT, a kept reading, or ST_HELLO_ON says so. On a never-greeted,
+     unread journal none of those were true, so the very first ordinary
+     render after this hand-back (a tab change, a Dashboard press, typing
+     a letter) read the gate as false and parked her again, undoing this.
+     ST_HELLO_ON is the one of the three that never turns itself off once
+     set (stUniSync's own note), so setting it here, the same thing stMic
+     already does on its own press, makes this hand-back agree with every
+     render after it instead of fighting the next one. */
+  if(typeof ST_HELLO_ON!=='undefined')ST_HELLO_ON=true;
   uniMount(un);
   try{if(typeof uniApply==='function'&&typeof ST_PARSED!=='undefined')uniApply(ST_PARSED);}catch(e){}
  } else if(typeof uniPark==='function')uniPark();}
@@ -121398,18 +121627,22 @@ function render(){
     are gone, and Analytics and the wheel read the direction it records, so
     the call is kept rather than left to whichever of them draws first. */
   if(typeof hotTrack==='function')hotTrack();
-  /* WHERE TO START. Only while there is nothing to read, because a call to
-     action that survives the action is furniture. Two doors and a line saying
-     what each one is for, so nobody has to remember a term to find one. */
+  /* WHERE TO START IS GONE FROM THE JOURNAL'S OWN RAIL ONLY, 3 December,
+     his words on the Journal's Insight panel specifically: "that starting
+     text in the Insight panel, please get rid of all that text. I don't
+     understand what it is. It's nonsensical." On the Journal the circle
+     itself (press to talk, or type) is already a way in, so the rail's
+     second copy of the same four doors was furniture there. It is not
+     furniture everywhere this rail shows: tests/functional.js, "an empty
+     field is offered a way in rather than a tooltip", caught it the first
+     time this was tried as a blanket cut (was `if(!st)return; st.innerHTML
+     =''; st.hidden=true;` with nothing else) -- on the Field tab these
+     doors are the ONLY thing on an unread screen a person can press, and
+     a first cut here made that page as blank as the one he was actually
+     complaining about. So this stays scoped to the one tab named. Summary
+     keeps its own exclusion below it, unchanged. */
   (function(){var st=$('start'); if(!st)return;
-   /* ONE SET OF DOORS PER SCREEN. The summary carries the same four, and the
-      summary is the opening surface, so on that tab the rail was printing a
-      second copy of them beside the first. The rail keeps them everywhere
-      else, because everywhere else there is nothing on screen offering a way
-      in. */
-   if(!r.unread||S.tab===TAB.SUMMARY){st.innerHTML='';st.hidden=true;return;}
-   /* the doors and their wiring moved to component.js, because the summary
-      needs the same four and two sets of one id is a broken document. */
+   if(!r.unread||S.tab===TAB.SUMMARY||S.tab===TAB.STORY){st.innerHTML='';st.hidden=true;return;}
    st.hidden=false;
    st.innerHTML=startHTML();})();
   /* THE BLUEPRINT DOMAIN CARD LEFT THE TOP OF THIS RAIL, 18 November. It stood
@@ -121915,5 +122148,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="009296268"></div>
+<div id="eof" hidden data-len="009312396"></div>
 </body></html>

@@ -5797,16 +5797,20 @@ body.tab-story:not(.st-full) #stjr .st-glow{justify-content:center}
    positions under it. */
 body.tab-story:not(.st-full) #sttype{position:absolute;top:20px;left:20px;z-index:2}
 body.tab-story:not(.st-full) #stdash{position:absolute;top:20px;left:72px;z-index:2}
-/* THE KEYBOARD GOES QUIET ON BOTH VIEWS, FOR NOW, 3 December, his words:
-   "the text keyboard, let's hide it for now. And then on the regular
-   dashboard, let's hide the keyboard area as well." Display only: #sttype
-   stays in the markup and stHeroPlace still measures it (vis() reads
-   display, so a hidden icon is skipped the same way an absent one is),
-   and .st-ed's own door (typing, Commit, the box stVoiceCant opens when
-   voice genuinely cannot run) is untouched underneath. Reversible by
-   deleting these two lines, not by rebuilding either control. */
-body.tab-story:not(.st-full) #sttype{display:none}
-body.tab-story.st-full .st-ed{display:none}
+/* TRIED AND REVERTED, 3 December, same round. His words were "the text
+   keyboard, let's hide it for now... on the regular dashboard, let's hide
+   the keyboard area as well," read off a screenshot where the box showed
+   stretched and the circle behind it had ballooned (stVoiceCant's own
+   fallback, the real zoom bug fixed above). Hiding #sttype and .st-ed
+   with display:none looked right and reproduced wrong: tests/functional.js
+   (tests/typein.js, boxSeen) failed 24 ways, because this box is never
+   furniture. It renders ONLY when a person chose Type instead, when voice
+   genuinely cannot run (STV.novoice, "a person always has a way to say
+   something"), or at the crisis door, which has its own ruling that this
+   exact box is the one safe way through it with no second control beside
+   it. Hiding it with CSS left all three with nothing on screen to type
+   into. The box's shape and the circle's size were the real bugs; both
+   are fixed above without touching this. Left here, not re-applied. */
 /* THE HELLO CONTROL, 21 November, his words: "a button on top of the
    center of the interface... very benign. When you click on it, it
    activates it." Sits inside .st-glow (already position:relative, above),
