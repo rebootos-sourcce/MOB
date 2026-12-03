@@ -6792,8 +6792,15 @@ var ST_HUSH=false, ST_REC_ON=false, ST_REC_DONE={};
    browser actually sent, and this is the case where it sends neither.
    Armed the moment listening starts, cleared the moment anything real
    arrives or listening ends any other way; if nothing has by the time it
-   fires, it says so once, in the one place a failure is ever said. */
-var ST_MIC_HEARD=false, ST_MIC_SILENT_T=0, ST_MIC_SILENT_MS=9000;
+   fires, it says so once, in the one place a failure is ever said.
+   THE WAIT OUTLASTS A WORKING ENGINE'S OWN CYCLE. A working recogniser
+   ends on no-speech every few seconds and onend restarts it, which re-arms
+   this watch, so a quiet person on a live microphone never reaches it; only
+   an engine that sends nothing at all does. At 9 seconds it fired inside
+   that cycle and inside the 18 November silent window ("When I click on
+   talk and I haven't said anything... there should be no text on that
+   screen"), which tests/talksilence.js holds for nine seconds. */
+var ST_MIC_HEARD=false, ST_MIC_SILENT_T=0, ST_MIC_SILENT_MS=15000;
 function stMicSilentArm(){
  ST_MIC_HEARD=false; clearTimeout(ST_MIC_SILENT_T);
  ST_MIC_SILENT_T=setTimeout(function(){
