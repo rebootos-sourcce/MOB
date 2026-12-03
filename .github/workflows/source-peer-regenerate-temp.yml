@@ -51,8 +51,9 @@ jobs:
           node tests/design.js | tee "$RUNNER_TEMP/gates/design.log"
           node tests/talksilence.js | tee "$RUNNER_TEMP/gates/talksilence.log"
           node tests/relvoice.js | tee "$RUNNER_TEMP/gates/relvoice.log"
+          node tests/nocaption.js | tee "$RUNNER_TEMP/gates/nocaption.log"
           node tests/functional.js | tee "$RUNNER_TEMP/gates/functional.log"
-          node tools/floors.js design insightread source-insight-conversation talksilence relvoice functional
+          node tools/floors.js design insightread source-insight-conversation talksilence relvoice functional nocaption
           # Preserve the already accepted floors; inspect actual logs.
           node <<'NODE'
           const fs=require('fs');
