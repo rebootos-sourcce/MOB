@@ -1457,7 +1457,8 @@ function stHeroPlace(){
  if(typeof document==='undefined')return;
  var flow=document.getElementById('stflow'), jr=document.getElementById('stjr'),
   stage=document.getElementById('stage'), cv=document.getElementById('srcface');
- if(!flow||!jr||!stage||!flow.classList.contains('st-simple'))return;
+ if(!flow||!jr||!stage)return;
+ var simple=flow.classList.contains('st-simple');
  /* the circle moves when a sibling in #stjr grows or shrinks (the live
     caption, the Commit bar) and when the window does, and neither is a
     render; one observer, re-pointed only when stRender has built a new
@@ -1469,6 +1470,53 @@ function stHeroPlace(){
   ST_HERO_RO.disconnect(); ST_HERO_RO.observe(stage); if(cv)ST_HERO_RO.observe(cv);
   [].forEach.call(jr.querySelectorAll('#stjr > *, .st-glow > *'),function(n){ ST_HERO_RO.observe(n); }); }
  var vis=function(e){ return !!(e&&e.getClientRects().length&&getComputedStyle(e).display!=='none'); };
+ var dot=jr.querySelector('.st-dot');
+ /* put() AND dot ABOVE ARE HOISTED, 3 December, so the full dashboard's
+    own branch below can use them too; both used to sit further down,
+    declared once, when only the mini view ever reached this function. */
+ /* NOTHING SLIDES WHILE IT IS PLACED, 18 November, his words: "the commit
+    button keeps jumping to the upper left-hand corner every like 10
+    seconds, briefly." Measured: the button was not jumping, it was
+    sliding in from the corner. This function sets 0,0 and reads it back,
+    which gives the browser a real 0,0 to start from, and .btn carries
+    transition:all, so the real left and top were then a 120 millisecond
+    glide from the corner of the Journal pane to the place. It repeated
+    about every eight seconds because a recogniser that hears nothing ends
+    itself, ST_REC.onend restarts it and renders the page, the render builds
+    a new button, and every place is a new glide. Talk, the keyboard and
+    Dashboard never showed it only because their transition lists do not
+    name left or top. The cause is here, in the intermediate state this
+    function makes, so the transition is off for the whole of it and put
+    back only after a read has flushed the final left and top: put back
+    before that read, the glide would start from 0,0 all the same. */
+ var put=function(e,x,y){
+  var tr=e.style.transition; e.style.transition='none';
+  e.style.right='auto'; e.style.bottom='auto'; e.style.left='0px'; e.style.top='0px';
+  var o=e.getBoundingClientRect();
+  e.style.left=Math.round(x-o.left)+'px'; e.style.top=Math.round(y-o.top)+'px';
+  e.getBoundingClientRect();
+  e.style.transition=tr; };
+ if(!simple){
+  /* THE FULL DASHBOARD'S OWN DOT, 3 December, his words: "that red dot in
+     the upper right hand side of the main dashboard, make it symmetrical
+     across from the mini dashboard icon, so they're on the same level."
+     Here the keyboard and Dashboard stay plain header buttons (.st-hdbtns,
+     in flow, never floated: the arc math below belongs to the mini view
+     alone, where both controls really do orbit the circle), so the dot
+     has no matching floated control to pair with. It mirrors off the
+     stage's own edges instead, at Dashboard's own row height, the one
+     real anchor this view has: the same inset Dashboard keeps from the
+     stage's left edge, kept from the stage's right edge for the dot, both
+     at Dashboard's own vertical centre. Without this the dot falls back
+     to its plain CSS corner (.st-glow's own top:10px;right:10px, shell/
+     head.html), the same wrong-box bug the mini dot already had, 2
+     December, before stHeroPlace existed to fix it there. */
+  if(dot)dot.style.left=dot.style.top=dot.style.right=dot.style.bottom='';
+  var dashF=document.getElementById('stdash');
+  if(!dot||!dashF||!vis(dashF))return;
+  var sb=stage.getBoundingClientRect(), dar=dashF.getBoundingClientRect(), dor=dot.getBoundingClientRect();
+  put(dot,sb.right-(dar.left-sb.left)-dor.width,dar.top+(dar.height-dor.height)/2);
+  return;}
  /* MIC IS GONE, DASH JOINS THE LEFT GROUP, 1 December, same move as the
     markup: both live controls left of the circle now (#sttype, #stdash),
     none on the right. Talking is the circle's own press (.st-glow,
@@ -1491,7 +1539,6 @@ function stHeroPlace(){
     fix as Talk, the keyboard and Dashboard already have: read the real
     circle off the canvas, place the dot from that, not from a rule that
     assumes one box holds both. */
- var dot=jr.querySelector('.st-dot');
  var left=[ty].filter(vis), right=[dash].filter(vis), low=[ap].filter(vis);
  /* every inline place this function wrote comes off first, so a control
     whose circle has gone falls back to its corner rule */
@@ -1515,29 +1562,9 @@ function stHeroPlace(){
     block here is not the screen, an ancestor with a transform holds it, so
     "fixed means the screen" was wrong. Set it at the corner it already
     has, read where that landed, and move it by the difference, which is
-    right for any containing block there is. */
- /* NOTHING SLIDES WHILE IT IS PLACED, 18 November, his words: "the commit
-    button keeps jumping to the upper left-hand corner every like 10
-    seconds, briefly." Measured: the button was not jumping, it was
-    sliding in from the corner. This function sets 0,0 and reads it back,
-    which gives the browser a real 0,0 to start from, and .btn carries
-    transition:all, so the real left and top were then a 120 millisecond
-    glide from the corner of the Journal pane to the place. It repeated
-    about every eight seconds because a recogniser that hears nothing ends
-    itself, ST_REC.onend restarts it and renders the page, the render builds
-    a new button, and every place is a new glide. Talk, the keyboard and
-    Dashboard never showed it only because their transition lists do not
-    name left or top. The cause is here, in the intermediate state this
-    function makes, so the transition is off for the whole of it and put
-    back only after a read has flushed the final left and top: put back
-    before that read, the glide would start from 0,0 all the same. */
- var put=function(e,x,y){
-  var tr=e.style.transition; e.style.transition='none';
-  e.style.right='auto'; e.style.bottom='auto'; e.style.left='0px'; e.style.top='0px';
-  var o=e.getBoundingClientRect();
-  e.style.left=Math.round(x-o.left)+'px'; e.style.top=Math.round(y-o.top)+'px';
-  e.getBoundingClientRect();
-  e.style.transition=tr; };
+    right for any containing block there is. put() itself is hoisted above
+    now, shared with the full dashboard's own branch; this is still where
+    it is used for the arc. */
  var th=Math.max(hOf(left),hOf(right)), top=Math.max(y0,cy-dy-th);
  var x=cx-dx-lw;
  left.forEach(function(e){ put(e,x,top+(th-e.getBoundingClientRect().height)/2); x+=e.getBoundingClientRect().width+gap; });

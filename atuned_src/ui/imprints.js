@@ -15,7 +15,16 @@ var ST_TEXT='', ST_PARSED=null, ST_REC=null, ST_LISTEN=false, ST_LIVE='', ST_WAN
    stOwn in ui/storyui.js moves it, and every reader asks stMine first. */
 var ST_OWN=null;
 function stMine(){ return !ST_OWN||typeof CURP==='undefined'||ST_OWN===CURP; }
-var IMP_GROUP='band', IMP_PICK={};
+/* OPENS ON STORY NOW, 3 December, his words: "my options in my imprint
+   being recorded, like the sentences, it's not displaying." Reproduced:
+   the sentences DO draw, correctly, under the Story door (ents.slice()
+   .reverse()... below), but Point was the door this page opened on, which
+   shows addresses and charge, never the words that put them there. Six
+   unlabelled filter buttons is not a place a person finds the one that
+   shows what they actually said. Story is the door that answers "is my
+   own writing landing," which is what every other grouping here is a
+   second cut of, so it opens first. */
+var IMP_GROUP='story', IMP_PICK={};
 var IMP_GROUPS=[['band','Point'],['charge','Charge'],['sab','Saboteur'],
                 ['story','Story'],['expr','Expression'],['child','Child emotions']];
 function impLive(){

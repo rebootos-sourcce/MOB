@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v3802 f637cb3d 2026-12-03 03:52"><head><meta charset="utf-8">
+<html lang="en" data-build="v3803 01cce79e 2026-12-03 05:56"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -5797,6 +5797,16 @@ body.tab-story:not(.st-full) #stjr .st-glow{justify-content:center}
    positions under it. */
 body.tab-story:not(.st-full) #sttype{position:absolute;top:20px;left:20px;z-index:2}
 body.tab-story:not(.st-full) #stdash{position:absolute;top:20px;left:72px;z-index:2}
+/* THE KEYBOARD GOES QUIET ON BOTH VIEWS, FOR NOW, 3 December, his words:
+   "the text keyboard, let's hide it for now. And then on the regular
+   dashboard, let's hide the keyboard area as well." Display only: #sttype
+   stays in the markup and stHeroPlace still measures it (vis() reads
+   display, so a hidden icon is skipped the same way an absent one is),
+   and .st-ed's own door (typing, Commit, the box stVoiceCant opens when
+   voice genuinely cannot run) is untouched underneath. Reversible by
+   deleting these two lines, not by rebuilding either control. */
+body.tab-story:not(.st-full) #sttype{display:none}
+body.tab-story.st-full .st-ed{display:none}
 /* THE HELLO CONTROL, 21 November, his words: "a button on top of the
    center of the interface... very benign. When you click on it, it
    activates it." Sits inside .st-glow (already position:relative, above),
@@ -7464,9 +7474,14 @@ body.quiet .src-livecap,body.rm .src-livecap{animation:none;opacity:.85}
    column held (the thread above her own cap, the keyboard panel below);
    a fixed height means neither can move her, and #stflow.st-simple's own
    id beats .st-chat .st-uni's class-only specificity, so this wins over
-   it without touching that rule for the full Dashboard view, which he
-   has not asked for yet. */
-#stflow.st-simple .st-chat .st-uni{flex:none;height:min(50vh,420px)}
+   it. THE FULL DASHBOARD GOT ITS OWN COPY OF THIS CAP LATER (9439 below),
+   off .st-chat the same way, 3 December, once he asked for it there too. */
+/* THE SAME CAP, OFF .st-chat, 3 December. See the full dashboard's own copy
+   of this note just above: losing .st-chat (stVoiceCant's own fallback when
+   the browser's speech recogniser fails) used to lose this cap with it, and
+   the mini dashboard is where he actually caught it, "there's a bug where it
+   automatically zooms in." Fixed height here too, chat or not. */
+#stflow.st-simple .st-uni{flex:none;height:min(50vh,420px)}
 /* THE KEYBOARD IS A FIXED STRIP, NOT A SWAP, same round. tests/srcchat.js
    holds #sttext absent from the DOM until the keyboard is actually
    pressed (see the ruling in ui/storyui.js), so this is still a
@@ -9436,7 +9451,18 @@ body.tab-ritual:not(.lshut) #rit .rv-addx{display:none}
     no floor, so a share of nothing is 0: measured at 390, 298 by 0 the
     moment the column stacked. The hero view's own fixed height, held to the
     Dashboard's own cap. */
- body.tab-story.st-full .st-chat .st-uni{flex:none;height:min(42vh,380px)}
+ /* THE CAP HELD ONLY WHILE CHATTING, a real bug his own words caught, 3
+    December: "when I go to press in the dashboard... to activate source AI
+    to talk to me, it doesn't... there's a bug where it automatically zooms
+    in." .st-chat drops off #stjr the moment STV.chat goes false, which
+    stVoiceCant does on purpose when the browser's own speech recogniser
+    fails (the exact case his screenshot shows, "speech recognition model
+    download failed"), and this rule's own cap went with it: .st-uni fell
+    back to width:100% at aspect-ratio 640/520 (the base rule above),
+    stretching to whatever width the full column gave it instead of staying
+    the fixed hero the 9 November ruling asked for. The cap is hers in
+    either state now. */
+ body.tab-story.st-full .st-uni{flex:none;height:min(42vh,380px)}
  .st-colw,.st-colb,.st-colz{gap:8px}
  /* FOUR AND THREE FIT 1600, NOT 390. Each .st-mini6-row (four cards, then
     three, 19 November above) would squeeze its own mini pictures under
@@ -71605,7 +71631,16 @@ var ST_TEXT='', ST_PARSED=null, ST_REC=null, ST_LISTEN=false, ST_LIVE='', ST_WAN
    stOwn in ui/storyui.js moves it, and every reader asks stMine first. */
 var ST_OWN=null;
 function stMine(){ return !ST_OWN||typeof CURP==='undefined'||ST_OWN===CURP; }
-var IMP_GROUP='band', IMP_PICK={};
+/* OPENS ON STORY NOW, 3 December, his words: "my options in my imprint
+   being recorded, like the sentences, it's not displaying." Reproduced:
+   the sentences DO draw, correctly, under the Story door (ents.slice()
+   .reverse()... below), but Point was the door this page opened on, which
+   shows addresses and charge, never the words that put them there. Six
+   unlabelled filter buttons is not a place a person finds the one that
+   shows what they actually said. Story is the door that answers "is my
+   own writing landing," which is what every other grouping here is a
+   second cut of, so it opens first. */
+var IMP_GROUP='story', IMP_PICK={};
 var IMP_GROUPS=[['band','Point'],['charge','Charge'],['sab','Saboteur'],
                 ['story','Story'],['expr','Expression'],['child','Child emotions']];
 function impLive(){
@@ -73413,7 +73448,8 @@ function stHeroPlace(){
  if(typeof document==='undefined')return;
  var flow=document.getElementById('stflow'), jr=document.getElementById('stjr'),
   stage=document.getElementById('stage'), cv=document.getElementById('srcface');
- if(!flow||!jr||!stage||!flow.classList.contains('st-simple'))return;
+ if(!flow||!jr||!stage)return;
+ var simple=flow.classList.contains('st-simple');
  /* the circle moves when a sibling in #stjr grows or shrinks (the live
     caption, the Commit bar) and when the window does, and neither is a
     render; one observer, re-pointed only when stRender has built a new
@@ -73425,6 +73461,53 @@ function stHeroPlace(){
   ST_HERO_RO.disconnect(); ST_HERO_RO.observe(stage); if(cv)ST_HERO_RO.observe(cv);
   [].forEach.call(jr.querySelectorAll('#stjr > *, .st-glow > *'),function(n){ ST_HERO_RO.observe(n); }); }
  var vis=function(e){ return !!(e&&e.getClientRects().length&&getComputedStyle(e).display!=='none'); };
+ var dot=jr.querySelector('.st-dot');
+ /* put() AND dot ABOVE ARE HOISTED, 3 December, so the full dashboard's
+    own branch below can use them too; both used to sit further down,
+    declared once, when only the mini view ever reached this function. */
+ /* NOTHING SLIDES WHILE IT IS PLACED, 18 November, his words: "the commit
+    button keeps jumping to the upper left-hand corner every like 10
+    seconds, briefly." Measured: the button was not jumping, it was
+    sliding in from the corner. This function sets 0,0 and reads it back,
+    which gives the browser a real 0,0 to start from, and .btn carries
+    transition:all, so the real left and top were then a 120 millisecond
+    glide from the corner of the Journal pane to the place. It repeated
+    about every eight seconds because a recogniser that hears nothing ends
+    itself, ST_REC.onend restarts it and renders the page, the render builds
+    a new button, and every place is a new glide. Talk, the keyboard and
+    Dashboard never showed it only because their transition lists do not
+    name left or top. The cause is here, in the intermediate state this
+    function makes, so the transition is off for the whole of it and put
+    back only after a read has flushed the final left and top: put back
+    before that read, the glide would start from 0,0 all the same. */
+ var put=function(e,x,y){
+  var tr=e.style.transition; e.style.transition='none';
+  e.style.right='auto'; e.style.bottom='auto'; e.style.left='0px'; e.style.top='0px';
+  var o=e.getBoundingClientRect();
+  e.style.left=Math.round(x-o.left)+'px'; e.style.top=Math.round(y-o.top)+'px';
+  e.getBoundingClientRect();
+  e.style.transition=tr; };
+ if(!simple){
+  /* THE FULL DASHBOARD'S OWN DOT, 3 December, his words: "that red dot in
+     the upper right hand side of the main dashboard, make it symmetrical
+     across from the mini dashboard icon, so they're on the same level."
+     Here the keyboard and Dashboard stay plain header buttons (.st-hdbtns,
+     in flow, never floated: the arc math below belongs to the mini view
+     alone, where both controls really do orbit the circle), so the dot
+     has no matching floated control to pair with. It mirrors off the
+     stage's own edges instead, at Dashboard's own row height, the one
+     real anchor this view has: the same inset Dashboard keeps from the
+     stage's left edge, kept from the stage's right edge for the dot, both
+     at Dashboard's own vertical centre. Without this the dot falls back
+     to its plain CSS corner (.st-glow's own top:10px;right:10px, shell/
+     head.html), the same wrong-box bug the mini dot already had, 2
+     December, before stHeroPlace existed to fix it there. */
+  if(dot)dot.style.left=dot.style.top=dot.style.right=dot.style.bottom='';
+  var dashF=document.getElementById('stdash');
+  if(!dot||!dashF||!vis(dashF))return;
+  var sb=stage.getBoundingClientRect(), dar=dashF.getBoundingClientRect(), dor=dot.getBoundingClientRect();
+  put(dot,sb.right-(dar.left-sb.left)-dor.width,dar.top+(dar.height-dor.height)/2);
+  return;}
  /* MIC IS GONE, DASH JOINS THE LEFT GROUP, 1 December, same move as the
     markup: both live controls left of the circle now (#sttype, #stdash),
     none on the right. Talking is the circle's own press (.st-glow,
@@ -73447,7 +73530,6 @@ function stHeroPlace(){
     fix as Talk, the keyboard and Dashboard already have: read the real
     circle off the canvas, place the dot from that, not from a rule that
     assumes one box holds both. */
- var dot=jr.querySelector('.st-dot');
  var left=[ty].filter(vis), right=[dash].filter(vis), low=[ap].filter(vis);
  /* every inline place this function wrote comes off first, so a control
     whose circle has gone falls back to its corner rule */
@@ -73471,29 +73553,9 @@ function stHeroPlace(){
     block here is not the screen, an ancestor with a transform holds it, so
     "fixed means the screen" was wrong. Set it at the corner it already
     has, read where that landed, and move it by the difference, which is
-    right for any containing block there is. */
- /* NOTHING SLIDES WHILE IT IS PLACED, 18 November, his words: "the commit
-    button keeps jumping to the upper left-hand corner every like 10
-    seconds, briefly." Measured: the button was not jumping, it was
-    sliding in from the corner. This function sets 0,0 and reads it back,
-    which gives the browser a real 0,0 to start from, and .btn carries
-    transition:all, so the real left and top were then a 120 millisecond
-    glide from the corner of the Journal pane to the place. It repeated
-    about every eight seconds because a recogniser that hears nothing ends
-    itself, ST_REC.onend restarts it and renders the page, the render builds
-    a new button, and every place is a new glide. Talk, the keyboard and
-    Dashboard never showed it only because their transition lists do not
-    name left or top. The cause is here, in the intermediate state this
-    function makes, so the transition is off for the whole of it and put
-    back only after a read has flushed the final left and top: put back
-    before that read, the glide would start from 0,0 all the same. */
- var put=function(e,x,y){
-  var tr=e.style.transition; e.style.transition='none';
-  e.style.right='auto'; e.style.bottom='auto'; e.style.left='0px'; e.style.top='0px';
-  var o=e.getBoundingClientRect();
-  e.style.left=Math.round(x-o.left)+'px'; e.style.top=Math.round(y-o.top)+'px';
-  e.getBoundingClientRect();
-  e.style.transition=tr; };
+    right for any containing block there is. put() itself is hoisted above
+    now, shared with the full dashboard's own branch; this is still where
+    it is used for the arc. */
  var th=Math.max(hOf(left),hOf(right)), top=Math.max(y0,cy-dy-th);
  var x=cx-dx-lw;
  left.forEach(function(e){ put(e,x,top+(th-e.getBoundingClientRect().height)/2); x+=e.getBoundingClientRect().width+gap; });
@@ -120232,20 +120294,16 @@ function render(){
     are gone, and Analytics and the wheel read the direction it records, so
     the call is kept rather than left to whichever of them draws first. */
   if(typeof hotTrack==='function')hotTrack();
-  /* WHERE TO START. Only while there is nothing to read, because a call to
-     action that survives the action is furniture. Two doors and a line saying
-     what each one is for, so nobody has to remember a term to find one. */
+  /* WHERE TO START IS GONE FROM THE RAIL, 3 December, his words on the
+     Journal's own Insight panel: "that starting text in the Insight panel,
+     please get rid of all that text. I don't understand what it is. It's
+     nonsensical." The four doors still stand on Summary's own hero
+     (sumUnread, ui/summary.js, startHTML there unchanged), which is the
+     opening surface and still needs a way in; this was the rail's second,
+     furniture copy of the same four, printed again on every other tab
+     while nothing had been read. Always empty now, never built. */
   (function(){var st=$('start'); if(!st)return;
-   /* ONE SET OF DOORS PER SCREEN. The summary carries the same four, and the
-      summary is the opening surface, so on that tab the rail was printing a
-      second copy of them beside the first. The rail keeps them everywhere
-      else, because everywhere else there is nothing on screen offering a way
-      in. */
-   if(!r.unread||S.tab===TAB.SUMMARY){st.innerHTML='';st.hidden=true;return;}
-   /* the doors and their wiring moved to component.js, because the summary
-      needs the same four and two sets of one id is a broken document. */
-   st.hidden=false;
-   st.innerHTML=startHTML();})();
+   st.innerHTML=''; st.hidden=true;})();
   /* THE BLUEPRINT DOMAIN CARD LEFT THE TOP OF THIS RAIL, 18 November. It stood
      here as #person, written by this block: a fixed library blurb about the
      default domain, printed on every read record whether or not anything was
@@ -120749,5 +120807,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="009217370"></div>
+<div id="eof" hidden data-len="009221353"></div>
 </body></html>
