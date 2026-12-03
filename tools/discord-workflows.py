@@ -9,7 +9,8 @@ Four workflows hold Discord webhook addresses as GitHub secrets:
   feedback-probe.yml  asks atuned.world/feedback once, and holds no secret
   whats-running-discord.yml
                       the approved "What is running" digest to #whats-running,
-                      after a deploy of main succeeds or by hand (18 November)
+                      after a deploy of main succeeds or by hand (18 November),
+                      with the card drawn beside it (3 December)
 
 A webhook address is a bearer credential: whoever reads it can post into the
 channel as the team. GitHub masks a secret in its logs, but a mask is a
@@ -33,19 +34,33 @@ address whose token is searched for in everything printed.
       an injected command that runs nothing, no mention that can ping
   D6  triggers: the probe and the hand post are hand start only, and the
       probe names no secret. The digest follows the deploy workflow on main
-      and a hand start, and nothing else; its job runs in the whats-running
-      environment, which admits main only; its checkout is pinned by full
-      commit, reads the deployed commit, and leaves no credentials behind
+      and a hand start, and nothing else; its post job runs in the
+      whats-running environment, which admits main only; every action it
+      runs is pinned by full commit; both checkouts read the deployed commit
+      and leave no credentials behind, the post job's one file only and the
+      card job's the digest, the renderer and the two shell files it reads
   D7  the digest's deploy check: a push to main in this repository that
       succeeded, or a hand start from main, and nothing else; the commit and
-      time it hands on come off the deploy run
+      time it hands on come off the deploy run; the post job runs only when
+      that check passed, and whatever became of the card
   D8  the digest's post: unset or malformed secret, a missing, empty or draft
-      file, no front matter, a missing section, a dash, a percent in any of
-      its three signs, every term on the deny list in any case, spaced,
-      squashed or split by a zero width space, the length counted in characters, Discord
-      refusing; the exact card posted, and an injected command that runs
+      file, no front matter, a missing or empty section, text above the
+      first section, a section that is not one of the three or is there
+      twice, a dash, every term on the
+      deny list in any case, spaced, squashed or split by a zero width space,
+      the length counted in characters, a section longer than a field holds,
+      Discord refusing; the exact payload posted, as one multipart call
+      carrying the card and no fields when a real PNG is there, and one JSON
+      call carrying the sections as fields with a warning when it is not or
+      when what arrived is not a PNG, and an injected command that runs
       nothing and a mention that pings nobody. Every refusal fails the run
-      with its own reason and posts nothing
+      with its own reason and posts nothing, with a card waiting or without.
+      The renderer is held to the same digests by tests/whats-running-card.js
+  D9  the card's walls (3 December): no step in the digest's workflow but
+      the post step maps any secret, the browser is installed and the card
+      drawn in a job with no environment that is not the post job, every
+      step of the card's route continues on error, and the file the card
+      job hands on is the file the post step looks for
 
     python3 tools/discord-workflows.py              one FAIL line per broken check
     python3 tools/discord-workflows.py --self-test  break each rule in memory and
@@ -77,11 +92,20 @@ HEAD_SHA = 'c' * 40                      # the tip of main, on a hand start
 RUN_SHA = '0123456789abcdef0123456789abcdef01234567'   # the commit a deploy put live
 RUN_DONE = '2026-11-18T09:03:10Z'
 DIGEST = 'docs/WHATS-RUNNING.md'
+# what the card job checks out: the digest, the renderer, and the two shell
+# files the renderer takes the typeface and the wordmark from
+CARD_FILES = [DIGEST, 'tools/whats-running-card.js', 'atuned_src/shell/head.html', 'atuned_src/shell/body.html']
+CARD = 'whats-running.png'
+# a stand in card: the eight bytes every PNG opens with, then filler, because
+# the post step reads the signature and the size and never decodes the image
+PNG = b'\x89PNG\r\n\x1a\n' + b'\x00' * 120
+NOT_PNG = b'GIF89a' + b'\x00' * 120
+COLOUR = 8304852   # the wordmark's sky blue, 7EB8D4
 # the words the digest may never carry, as the owner's privacy check named
 # them. Held here as the specification: the workflow keeps the list it
 # matches, in one place, and this proves every one of these is on it.
 MUST_DENY = ('need you', 'ruled', 'Reboot-OS', 'Rapid Release', 'Mysterium',
-             'billing', 'Stripe', 'secret', 'token', 'password', 'percent', 'per cent')
+             'billing', 'Stripe', 'secret', 'token', 'password')
 # the spellings a term reaches a digest in, beside the one on the list. Each
 # of the last three posted past a match as written, measured 18 November:
 # "Reboot OS" and "rebootos" are how the repository itself spells the app far
@@ -102,13 +126,31 @@ WHICH_ENV = {
 SECRET_ENV = re.compile(r'^\$\{\{\s*secrets\.([A-Z0-9_]+)\s*\}\}$')
 
 CURL = r'''#!/bin/bash
-# the stand in for curl: record the address and the body, answer as told
-data=""; url=""; prev=""
+# the stand in for curl: record the address and the body, answer as told.
+# A form (-F, 3 December) records payload_json as the body, read from the
+# file a "<" or "@" names, and every other part that names a file as one line
+# of name, filename, size and whether it opens with the PNG signature.
+data=""; url=""; prev=""; form=0
+n=$(ls "$STUB"/curl.*.url 2>/dev/null | wc -l)
+: > "$STUB/curl.$n.files"
 for a in "$@"; do
   if [ "$prev" = "--data" ]; then data="$a"; fi
+  if [ "$prev" = "-F" ] || [ "$prev" = "--form" ]; then
+    form=1; name="${a%%=*}"; v="${a#*=}"; src="${v%%;*}"
+    if [ "$name" = payload_json ]; then
+      case "$src" in '<'*|'@'*) data="@${src:1}" ;; *) data="$src" ;; esac
+    else
+      case "$src" in
+        '@'*) fn="$(printf '%s' "$v" | sed -n 's/.*;filename=\([^;]*\).*/\1/p')"
+              magic="$(LC_ALL=C od -An -tx1 -N8 "${src:1}" | tr -d ' \n')"
+              printf '%s\t%s\t%s\t%s\n' "$name" "${fn:-$(basename "${src:1}")}" "$(wc -c < "${src:1}" | tr -d ' ')" \
+                "$([ "$magic" = 89504e470d0a1a0a ] && echo png || echo other)" >> "$STUB/curl.$n.files" ;;
+      esac
+    fi
+  fi
   prev="$a"; url="$a"
 done
-n=$(ls "$STUB/curl."* 2>/dev/null | wc -l)
+printf '%s' "$form" > "$STUB/curl.$n.form"
 printf '%s' "$url" > "$STUB/curl.$n.url"
 case "$data" in @*) cp "${data#@}" "$STUB/curl.$n.body" ;; *) printf '%s' "$data" > "$STUB/curl.$n.body" ;; esac
 if [ -n "$STUB_CURL_EXIT" ]; then echo "curl: (7) Failed to connect" >&2; exit "$STUB_CURL_EXIT"; fi
@@ -160,7 +202,7 @@ class Ran:
                         open(os.path.join(stub, 'npx.stdin')).read())
 
 
-def run(step, values, stub_env=None, ref='refs/heads/main', repo=None, files=None):
+def run(step, values, stub_env=None, ref='refs/heads/main', repo=None, files=None, temp=None):
     """the step's script, under GitHub's bash, with its env filled in from values"""
     d = tempfile.mkdtemp(prefix='dw-')
     try:
@@ -175,6 +217,10 @@ def run(step, values, stub_env=None, ref='refs/heads/main', repo=None, files=Non
             os.makedirs(os.path.dirname(os.path.join(work, name)), exist_ok=True)
             with open(os.path.join(work, name), 'w') as f:
                 f.write(body)
+        # what an earlier job left in the runner's temp, the card above all
+        for name, data in (temp or {}).items():
+            with open(os.path.join(d, name), 'wb') as f:
+                f.write(data)
         out_file = os.path.join(d, 'github_output')
         open(out_file, 'w').close()
         env = {'PATH': bin_ + ':' + os.environ.get('PATH', ''), 'HOME': d, 'STUB': stub,
@@ -203,7 +249,10 @@ def run(step, values, stub_env=None, ref='refs/heads/main', repo=None, files=Non
                 body = json.loads(body)
             except ValueError:
                 pass
-            calls.append({'url': open(os.path.join(stub, 'curl.%d.url' % i)).read(), 'body': body})
+            parts = [l.split('\t') for l in open(os.path.join(stub, 'curl.%d.files' % i)).read().splitlines()]
+            calls.append({'url': open(os.path.join(stub, 'curl.%d.url' % i)).read(), 'body': body,
+                          'form': open(os.path.join(stub, 'curl.%d.form' % i)).read() == '1',
+                          'files': [{'name': p[0], 'filename': p[1], 'size': int(p[2]), 'png': p[3] == 'png'} for p in parts]})
             i += 1
         outputs = {}
         for line in open(out_file).read().splitlines():
@@ -393,15 +442,19 @@ class Check:
         env_ = env_.get('name') if isinstance(env_, dict) else env_
         self.ok(env_ == 'whats-running',
                 'D6 whats-running-discord.yml\'s post job runs in environment %r; it runs in whats-running, whose secret only main may read, because the main only check in this file is in a file any branch can rewrite.' % env_)
-        steps = job.get('steps') or []
-        co = [x for x in steps if str(x.get('uses', '')).startswith('actions/checkout')]
-        uses = [str(x.get('uses')) for x in steps if 'uses' in x]
+        jobs = doc.get('jobs') or {}
+        uses = [str(x.get('uses')) for j in jobs.values() for x in (j.get('steps') or []) if 'uses' in x]
         self.ok(uses and all(re.match(r'^[a-z0-9_.-]+/[a-z0-9_.-]+@[0-9a-f]{40}$', u) for u in uses),
-                'D6 whats-running-discord.yml uses %r; every action it runs, while it holds a webhook secret, is pinned by full commit sha, because a tag can be moved.' % uses)
-        w = (co[0].get('with') or {}) if len(co) == 1 else {}
-        self.ok(len(co) == 1 and ' '.join(str(w.get('ref', '')).split()) == '${{ steps.which.outputs.sha }}'
-                and w.get('persist-credentials') is False and str(w.get('sparse-checkout', '')).strip() == DIGEST,
-                'D6 whats-running-discord.yml checks out %r; it checks out %s only, at the commit the deploy check named, with persist-credentials false.' % (w, DIGEST))
+                'D6 whats-running-discord.yml uses %r; every action it runs, in a workflow that holds a webhook secret, is pinned by full commit sha, because a tag can be moved.' % uses)
+        # the post job reads the one file it posts; the card job reads that
+        # file and what draws it. Both at the commit the deploy check named.
+        for jn, want in (('post', [DIGEST]), ('card', CARD_FILES)):
+            co = [x for x in ((jobs.get(jn) or {}).get('steps') or []) if str(x.get('uses', '')).startswith('actions/checkout')]
+            w = (co[0].get('with') or {}) if len(co) == 1 else {}
+            got = str(w.get('sparse-checkout', '')).split()
+            self.ok(len(co) == 1 and ' '.join(str(w.get('ref', '')).split()) == '${{ needs.which.outputs.sha }}'
+                    and w.get('persist-credentials') is False and sorted(got) == sorted(want),
+                    'D6 whats-running-discord.yml\'s %s job checks out %r; it checks out %s only, at the commit the deploy check named, with persist-credentials false.' % (jn, w, ', '.join(want)))
 
     # D7 ------------------------------------------------------------------
     def d7(self, which):
@@ -436,6 +489,29 @@ class Check:
         r = run(which, {'EVENT': 'workflow_dispatch'}, ref=WL.BRANCH)
         self.ok(r.code != 0 and not r.outputs and 'Start this from main' in r.out,
                 '%s on a hand start from a branch exits %d with %r; it runs from main only.' % (w, r.code, r.outputs))
+        # 3 December: the check is its own job, so what stops the post is no
+        # longer a failed step above it but the post job's own needs and if.
+        # Decided by the lint's own evaluator, the way GitHub decides it.
+        jobs = self.docs['whats-running-discord.yml'].get('jobs') or {}
+        post, card = jobs.get('post') or {}, jobs.get('card') or {}
+        self.ok(sorted(WL.needs_of(post)) == ['card', 'which'] and WL.needs_of(card) == ['which'],
+                '%s: the post job needs %r and the card job %r; the post needs which and card, the card needs which.' % (w, WL.needs_of(post), WL.needs_of(card)))
+
+        def runs(which_r, card_r):
+            nres = {'which': which_r, 'card': card_r}
+            st = {'cancelled': False, 'needs_ok': all(x == 'success' for x in nres.values()),
+                  'needs_failed': any(x == 'failure' for x in nres.values())}
+            ctx = {'github': {'event_name': 'workflow_run', 'ref': WL.MAIN, 'repository': 'o/r'}, 'inputs': {}, 'vars': {},
+                   'needs': {n: {'result': x, 'outputs': {}} for n, x in nres.items()}}
+            try:
+                return WL.condition(post.get('if'), WL.Env(ctx, st))
+            except WL.ExprError as e:
+                return 'error: %s' % e
+        for which_r, card_r, want in (('success', 'success', True), ('success', 'failure', True),
+                                      ('failure', 'skipped', False), ('skipped', 'skipped', False)):
+            got = runs(which_r, card_r)
+            self.ok(got is want, '%s: the post job %s when the deploy check is %s and the card is %s; it posts only after a check that passed, whatever became of the card.'
+                    % (w, 'runs' if got is True else 'does not run (%r)' % got, which_r, card_r))
 
     # D8 ------------------------------------------------------------------
     @staticmethod
@@ -447,35 +523,109 @@ class Check:
         lines = body.strip('\n').split('\n')
         return '\n'.join('**%s**' % l[3:] if l.startswith('## ') else l for l in lines)
 
+    @staticmethod
+    def fields(body):
+        """the embed fields the post step must build: one per section, its
+        heading the name and its lines the value, trimmed at both ends"""
+        out = []
+        for l in body.strip('\n').split('\n'):
+            if l.startswith('## '):
+                out.append({'name': l[3:], 'lines': []})
+            elif out:
+                out[-1]['lines'].append(l)
+        return [{'name': f['name'], 'value': '\n'.join(f['lines']).strip()} for f in out]
+
     def d8(self, post):
         w = 'D8 the digest\'s post'
         body = ('## Live now\nA fictional instrument, live at https://example.test\n\n'
                 '## Being built\n- A new week view.\n\n## Next\n- A menu on top.\n')
         vals = {'DISCORD_WEBHOOK_RUNNING': FAKE, 'SHA': RUN_SHA, 'WHEN': RUN_DONE, 'HOW': 'deployed'}
 
-        def go(text, v=None, stub=None, name=DIGEST):
-            return run(post, dict(vals, **(v or {})), stub, files=({name: text} if text is not None else None))
+        def go(text, v=None, stub=None, name=DIGEST, card=None):
+            return run(post, dict(vals, **(v or {})), stub, files=({name: text} if text is not None else None),
+                       temp=({CARD: card} if card is not None else None))
 
+        # with the card the embed is title, link, picture and build line and
+        # nothing else, because Discord draws fields above the image and the
+        # post opened on the digest as text (3 December). Without it, fields.
+        def want(b, image=False, foot='build 0123456, deployed 2026-11-18 09:03 UTC'):
+            e = {'title': 'What is running', 'url': 'https://atuned.world', 'color': COLOUR,
+                 'footer': {'text': foot}}
+            if image:
+                e['image'] = {'url': 'attachment://' + CARD}
+            else:
+                e['fields'] = self.fields(b)
+            return {'username': 'Atuned', 'allowed_mentions': {'parse': []}, 'embeds': [e]}
+
+        def body_of(r):
+            return r.calls[0]['body'] if len(r.calls) == 1 and isinstance(r.calls[0]['body'], dict) else None
+
+        # no card: one JSON call, the fields and no image, and a warning that
+        # says the picture is missing, because a text only post reads as a
+        # whole one to anybody who has not seen the card
         r = go(self.digest(body))
-        want = {'username': 'Atuned', 'allowed_mentions': {'parse': []},
-                'embeds': [{'title': 'What is running', 'description': self.rendered(body), 'url': 'https://atuned.world',
-                            'footer': {'text': 'build 0123456, deployed 2026-11-18 09:03 UTC'}}]}
-        got = r.calls[0]['body'] if len(r.calls) == 1 else None
-        self.ok(r.code == 0 and len(r.calls) == 1 and r.calls[0]['url'] == FAKE and got == want,
-                '%s of an approved digest exits %d with %d posts; it must post once, exactly %s, and posted %s.'
-                % (w, r.code, len(r.calls), json.dumps(want), json.dumps(got)))
+        got = body_of(r)
+        self.ok(r.code == 0 and len(r.calls) == 1 and r.calls[0]['url'] == FAKE and not r.calls[0]['form']
+                and got == want(body) and '::warning::' in r.out and 'text only' in r.out,
+                '%s of an approved digest with no card exits %d with %d posts; it must post once as JSON, exactly %s, with a warning, and posted %s (%s).'
+                % (w, r.code, len(r.calls), json.dumps(want(body)), json.dumps(got), 'a form' if r.calls and r.calls[0]['form'] else 'json'))
         self.quiet(r, w + ' on a post')
-        r = go(self.digest(body), {'HOW': 'posted by hand', 'SHA': HEAD_SHA})
+        # a card: one multipart call, the same payload naming the attachment,
+        # and the picture as files[0] under the name the embed points at
+        r = go(self.digest(body), card=PNG)
+        got = body_of(r)
+        files = r.calls[0]['files'] if len(r.calls) == 1 else None
+        self.ok(r.code == 0 and len(r.calls) == 1 and r.calls[0]['url'] == FAKE and r.calls[0]['form']
+                and got == want(body, image=True)
+                and files == [{'name': 'files[0]', 'filename': CARD, 'size': len(PNG), 'png': True}]
+                and '::warning::' not in r.out,
+                '%s of an approved digest with a card exits %d with %d posts; it must post once as a form with payload_json %s and files[0] %s, and posted %s with %r.'
+                % (w, r.code, len(r.calls), json.dumps(want(body, image=True)), CARD, json.dumps(got), files))
+        self.quiet(r, w + ' on a post with the card')
+        # what arrived under the card's name is not a PNG, or is nothing
+        for label, data in (('a GIF', NOT_PNG), ('an empty file', b'')):
+            r = go(self.digest(body), card=data)
+            got = body_of(r)
+            self.ok(r.code == 0 and len(r.calls) == 1 and not r.calls[0]['form'] and not r.calls[0]['files']
+                    and got == want(body) and '::warning::' in r.out,
+                    '%s with %s where the card should be exits %d with %d posts; it must leave it behind, post the text as JSON once and warn, and posted %s%s.'
+                    % (w, label, r.code, len(r.calls), json.dumps(got), ' with a file attached' if r.calls and r.calls[0]['files'] else ''))
+        r = go(self.digest(body), {'HOW': 'posted by hand', 'SHA': HEAD_SHA}, card=PNG)
         foot = ((r.calls[0]['body'].get('embeds') or [{}])[0].get('footer') or {}).get('text') if r.calls else None
         self.ok(r.code == 0 and foot == 'build ccccccc, posted by hand 2026-11-18 09:03 UTC',
                 '%s by hand carries the footer %r.' % (w, foot))
 
         inj = body.replace('A new week view.', 'Ten @everyone <@&1> $(touch "$PWNED") `touch "$PWNED"` ${HOME} \\ "quoted"')
-        r = go(self.digest(inj))
-        e = ((r.calls[0]['body'].get('embeds') or [{}])[0] if r.calls and isinstance(r.calls[0]['body'], dict) else {})
-        self.ok(r.code == 0 and len(r.calls) == 1 and e.get('description') == self.rendered(inj) and not r.made
-                and r.calls[0]['body'].get('allowed_mentions') == {'parse': []},
-                '%s does not carry injected text exactly as written, or ran it, or lets it ping: %r, ran %s.' % (w, e.get('description'), r.made))
+        # injected text: as written in the fields without the card; with the
+        # card it is on the picture alone, and the payload is exactly the
+        # four keys, so nothing of it reaches Discord as text
+        for card in (None, PNG):
+            r = go(self.digest(inj), card=card)
+            got = body_of(r) or {}
+            e = (got.get('embeds') or [{}])[0]
+            self.ok(r.code == 0 and len(r.calls) == 1 and got == want(inj, image=card is not None) and not r.made
+                    and got.get('allowed_mentions') == {'parse': []},
+                    '%s%s does not carry injected text exactly as it should, or ran it, or lets it ping: %r, ran %s.'
+                    % (w, ' with the card' if card else '', e.get('fields'), r.made))
+
+        # a field holds 1024 characters, and Discord refuses the whole post
+        # past that rather than cut it, so 1024 posts and 1025 is refused here
+        for n, ok_ in ((1024, True), (1025, False)):
+            b = body.replace('- A menu on top.', '- ' + '\u00fc' * (n - 2))
+            r = go(self.digest(b), card=PNG)
+            if ok_:
+                self.ok(r.code == 0 and len(r.calls) == 1, '%s refuses a section of 1024 characters, which a field holds (exit %d): %s' % (w, r.code, r.out.strip()[-160:]))
+            else:
+                self.ok(r.code != 0 and not r.calls and '1025 characters under ## Next' in r.out,
+                        '%s with a section of 1025 characters exits %d with %d posts; it must refuse, name the section and post nothing.' % (w, r.code, len(r.calls)))
+
+        # a percent posts as written since 3 December, when the owner asked for
+        # the numbers; this step refused every percent sign before, so a
+        # refusal creeping back in fails here and not on his channel
+        pct = body.replace('A new week view.', 'MVP is 80% real.')
+        r = go(self.digest(pct))
+        self.ok(r.code == 0 and body_of(r) == want(pct) and '80% real' in json.dumps(body_of(r), ensure_ascii=False),
+                '%s refuses or alters a digest that says 80%% (exit %d): %s' % (w, r.code, r.out.strip()[-160:]))
 
         refusals = [
             ('the secret is unset', self.digest(body), {'DISCORD_WEBHOOK_RUNNING': ''}, 'is not set on GitHub'),
@@ -487,41 +637,54 @@ class Check:
             ('the status line sits below the front matter', '---\ntitle: x\n---\nstatus: approved\n' + body, None, 'status: nothing'),
             ('the file has front matter and no text', self.digest('\n\n'), None, 'no text'),
             ('a section is missing', self.digest(body.replace('## Next', 'Next')), None, '## Next'),
+            ('a section is empty', self.digest(body.replace('- A menu on top.\n', '')), None, 'nothing under ## Next'),
             ('it carries an em dash', self.digest(body.replace('A new week view.', 'A new week \u2014 view.')), None, 'em dash'),
             ('it carries an en dash', self.digest(body.replace('A new week view.', 'Week 1\u20132.')), None, 'em dash'),
-            ('it carries a percent', self.digest(body.replace('A new week view.', 'Ritual is 40% done.')), None, 'percent'),
-            ('it carries a full width percent', self.digest(body.replace('A new week view.', 'Ritual is 40\uff05 done.')), None, 'percent sign'),
-            ('it carries a small percent', self.digest(body.replace('A new week view.', 'Ritual is 40\ufe6a done.')), None, 'percent sign'),
+            # 3 December: the digest is what the card draws, the three
+            # sections each once and nothing else, or the post is text only
+            # on every run under a warning that blames the card
+            ('it has a line above its first section', self.digest('A short line first.\n\n' + body), None, 'text above its first section'),
+            ('it has a fourth section', self.digest(body + '\n## Later\n- One more.\n'), None, '## Later'),
+            ('it has a section twice', self.digest(body + '\n## Next\n- Again.\n'), None, 'two sections headed ## Next'),
+            ('a heading carries a trailing space', self.digest(body.replace('## Next', '## Next ') + '\n## Next\n- x\n'), None, '## Next '),
             ('it names the Reboot OS app', self.digest(body.replace('A new week view.', 'Built beside the Reboot OS app.')), None, 'Reboot-OS'),
             ('it carries the repository name', self.digest(body.replace('A new week view.', 'See rebootos-sourcce/MOB.')), None, 'Reboot-OS'),
-            ('it says ninety percent', self.digest(body.replace('A new week view.', 'Ninety percent done.')), None, '"percent"'),
         ]
+        plain = len(refusals)
         for t in MUST_DENY:
             for form in spellings(t):
                 refusals.append(('it carries %r' % form, self.digest(body.replace('A new week view.', 'About %s here.' % form)), None, 'deny list'))
-        for label, text, v, why in refusals:
-            r = go(text, v)
+        # every refusal with a card waiting, because the card's route is the
+        # new one, and the ones that are not the deny list without it as well
+        cases = [(label + ', with a card waiting', text, v, why, PNG) for label, text, v, why in refusals]
+        cases += [(label, text, v, why, None) for label, text, v, why in refusals[:plain]]
+        for label, text, v, why, card in cases:
+            r = go(text, v, card=card)
             self.ok(r.code != 0 and not r.calls and why in r.out,
                     '%s, when %s, exits %d with %d posts and says %r; it must fail, post nothing and say %r.'
                     % (w, label, r.code, len(r.calls), r.out.strip()[-160:].replace(TOKEN, '<TOKEN>'), why))
             self.quiet(r, '%s when %s' % (w, label))
 
         # the limit, in characters: 1800 accented letters in a 2 byte encoding
-        # is 3600 bytes, and a byte count refused it (measured, discord-post.yml)
-        fill = lambda n: body.replace('A menu on top.', 'A menu on top. ' + '\u00fc' * n)
+        # is 3600 bytes, and a byte count refused it (measured, discord-post.yml).
+        # Spread over two sections since 3 December, because one section that
+        # long is past what a field holds and is refused for that instead.
+        fill = lambda n: (body.replace('A new week view.', 'A new week view. ' + '\u00fc' * (n // 2))
+                          .replace('A menu on top.', 'A menu on top. ' + '\u00fc' * (n - n // 2)))
         base = len(self.rendered(fill(0)))
-        r = go(self.digest(fill(1800 - base)))
-        self.ok(r.code == 0 and len(r.calls) == 1 and len(r.calls[0]['body']['embeds'][0]['description']) == 1800,
-                '%s refuses a digest of 1800 characters, counted as characters and not bytes (exit %d).' % (w, r.code))
-        r = go(self.digest(fill(1801 - base)))
+        r = go(self.digest(fill(1800 - base)), card=PNG)
+        self.ok(r.code == 0 and len(r.calls) == 1 and len(self.rendered(fill(1800 - base))) == 1800,
+                '%s refuses a digest of 1800 characters, counted as characters and not bytes (exit %d): %s' % (w, r.code, r.out.strip()[-160:]))
+        r = go(self.digest(fill(1801 - base)), card=PNG)
         self.ok(r.code != 0 and not r.calls and '1801 characters' in r.out,
                 '%s with a digest of 1801 characters exits %d with %d posts; it must refuse and say the count.' % (w, r.code, len(r.calls)))
 
         for label, stub in (('Discord refuses', {'STUB_CODE': '500'}), ('Discord cannot be reached', {'STUB_CURL_EXIT': '7'})):
-            r = go(self.digest(body), stub=stub)
-            self.ok(r.code != 0 and 'did not take the digest' in r.out,
-                    '%s reads green when %s; a post that did not land must fail.' % (w, label))
-            self.quiet(r, '%s when %s' % (w, label))
+            for card in (None, PNG):
+                r = go(self.digest(body), stub=stub, card=card)
+                self.ok(r.code != 0 and 'did not take the digest' in r.out,
+                        '%s reads green when %s%s; a post that did not land must fail.' % (w, label, ' and a card was attached' if card else ''))
+                self.quiet(r, '%s when %s' % (w, label))
 
         # the digest in the repository: as committed, a draft, it must be
         # refused; with only its status line changed to approved, every content
@@ -529,13 +692,62 @@ class Check:
         path = os.path.join(ROOT, DIGEST)
         if self.ok(os.path.isfile(path), '%s %s is not in the repository.' % (w, DIGEST)):
             real = open(path, encoding='utf-8').read()
-            r = go(real)
+            r = go(real, card=PNG)
             self.ok(r.code != 0 and not r.calls and 'status:' in r.out,
                     '%s of the committed %s exits %d with %d posts; unless it says status: approved it must be refused.' % (w, DIGEST, r.code, len(r.calls)))
             approved = re.sub(r'(?m)^status:.*$', 'status: approved', real, count=1)
-            r = go(approved)
+            r = go(approved, card=PNG)
             self.ok(r.code == 0 and len(r.calls) == 1,
                     '%s of the committed %s, approved, exits %d: %s' % (w, DIGEST, r.code, r.out.strip()[-200:]))
+
+    # D9 ------------------------------------------------------------------
+    def d9(self, post_step):
+        """The card's walls. 3 December: the browser that draws the card is
+        installed from the network and runs whatever comes with it, on a
+        runner where every step has sudo and can leave a changed curl, jq or
+        BASH_ENV behind for the steps after it. So keeping the secret out of
+        that step's env is not the wall; keeping it out of that machine is."""
+        w = 'D9 the card'
+        doc = self.docs['whats-running-discord.yml']
+        jobs = doc.get('jobs') or {}
+        for jn, job in jobs.items():
+            for where, s_ in strings({k: v for k, v in job.items() if k != 'steps'}):
+                self.ok('secrets.' not in s_, '%s: the %s job maps a secret at %s (%r); only the post step may.' % (w, jn, where, s_.strip()[:60]))
+            for i, st in enumerate(job.get('steps') or []):
+                if st is post_step:
+                    continue
+                hits = [where for where, s_ in strings(st) if 'secrets.' in s_]
+                self.ok(not hits, '%s: step %r of the %s job maps a secret at %s; no step but the post step may.'
+                        % (w, st.get('name') or st.get('uses') or i, jn, ', '.join(hits)))
+        found = {}
+        for label, test in (('install', lambda st: 'playwright install' in str(st.get('run', ''))),
+                            ('draw', lambda st: 'whats-running-card.js' in str(st.get('run', ''))),
+                            ('hand on', lambda st: str(st.get('uses', '')).startswith('actions/upload-artifact')),
+                            ('take', lambda st: str(st.get('uses', '')).startswith('actions/download-artifact'))):
+            hits = [(jn, st) for jn, job in jobs.items() for st in (job.get('steps') or []) if test(st)]
+            if not self.ok(len(hits) == 1, '%s: %d steps %s the card; there is one.' % (w, len(hits), label)):
+                continue
+            jn, st = hits[0]
+            found[label] = st
+            self.ok(st.get('continue-on-error') is True,
+                    '%s: the step that %ss the card has continue-on-error %r; a card that fails must never stop the approved text from posting.' % (w, label, st.get('continue-on-error')))
+            if label in ('install', 'draw', 'hand on'):
+                self.ok(jn != 'post' and not jobs[jn].get('environment'),
+                        '%s: the step that %ss the card runs in the %s job%s; it runs in a job with no environment that is not the post job, so the browser never shares a machine with the webhook.'
+                        % (w, label, jn, ' in environment %r' % jobs[jn].get('environment') if jobs[jn].get('environment') else ''))
+            else:
+                self.ok(jn == 'post', '%s: the card is taken in the %s job; the post job takes it.' % (w, jn))
+        # the file drawn is the file handed on is the file taken is the file
+        # the post step reads, or the post is text only for ever with a warning
+        # nobody reads twice
+        if len(found) == 4:
+            up, down = found['hand on'].get('with') or {}, found['take'].get('with') or {}
+            self.ok('--out "$RUNNER_TEMP/%s"' % CARD in str(found['draw'].get('run', ''))
+                    and str(up.get('path', '')).strip() == '${{ runner.temp }}/' + CARD
+                    and up.get('name') and up.get('name') == down.get('name')
+                    and str(down.get('path', '')).strip() == '${{ runner.temp }}'
+                    and '"$RUNNER_TEMP/%s"' % CARD in str(post_step.get('run', '')),
+                    '%s: the card is drawn, handed on, taken and read under different names or places: upload %r, download %r.' % (w, up, down))
 
     def run(self):
         d = self.docs['deploy.yml']['jobs']['deploy']
@@ -550,13 +762,17 @@ class Check:
         if self.ok(post is not None, 'D5 discord-post.yml has no job post with one step mapping DISCORD_WEBHOOK_MILESTONES.'):
             self.d5(post)
         self.d6()
-        job = (self.docs['whats-running-discord.yml'].get('jobs') or {}).get('post') or {}
-        which = [s for s in job.get('steps') or [] if s.get('id') == 'which']
-        if self.ok(len(which) == 1 and 'run' in which[0], 'D7 whats-running-discord.yml has no job post with one step whose id is which.'):
+        jobs = self.docs['whats-running-discord.yml'].get('jobs') or {}
+        job = jobs.get('post') or {}
+        # the deploy check is its own job since 3 December, so it is found by
+        # its id wherever it sits, never by the job it used to sit in
+        which = [s for j in jobs.values() for s in j.get('steps') or [] if s.get('id') == 'which']
+        if self.ok(len(which) == 1 and 'run' in which[0], 'D7 whats-running-discord.yml has no one step whose id is which.'):
             self.d7(which[0])
         running = find_step(job, 'DISCORD_WEBHOOK_RUNNING')
         if self.ok(running is not None, 'D8 whats-running-discord.yml has no job post with one step mapping DISCORD_WEBHOOK_RUNNING.'):
             self.d8(running)
+            self.d9(running)
         return self
 
 
@@ -576,10 +792,15 @@ def report(c):
 def _step(docs, secret):
     if secret == 'post':
         return docs['discord-post.yml']['jobs']['post']['steps'][0]
+    jobs = docs['whats-running-discord.yml']['jobs']
     if secret == 'which':
-        return next(s for s in docs['whats-running-discord.yml']['jobs']['post']['steps'] if s.get('id') == 'which')
+        return next(s for j in jobs.values() for s in j['steps'] if s.get('id') == 'which')
     if secret == 'checkout':
-        return next(s for s in docs['whats-running-discord.yml']['jobs']['post']['steps'] if 'uses' in s)
+        return next(s for s in jobs['post']['steps'] if str(s.get('uses', '')).startswith('actions/checkout'))
+    if secret == 'install':
+        return next(s for s in jobs['card']['steps'] if 'playwright install' in str(s.get('run', '')))
+    if secret == 'draw':
+        return next(s for s in jobs['card']['steps'] if 'whats-running-card.js' in str(s.get('run', '')))
     if secret == 'DISCORD_WEBHOOK_RUNNING':
         return find_step(docs['whats-running-discord.yml']['jobs']['post'], secret)
     return find_step(docs['deploy.yml']['jobs']['deploy'], secret)
@@ -630,6 +851,32 @@ def _running_perms(docs):
     docs['whats-running-discord.yml']['permissions'] = {'contents': 'write'}
 
 
+def _hook_to_draw(docs):
+    _step(docs, 'draw')['env']['HOOK'] = '${{ secrets.DISCORD_WEBHOOK_RUNNING }}'
+
+
+def _card_in_post_job(docs):
+    """the browser moved into the job that holds the webhook, the design the
+    split exists to refuse, with every step still continuing on error"""
+    jobs = docs['whats-running-discord.yml']['jobs']
+    moved = [s for s in jobs['card']['steps'] if 'run' in s]
+    jobs['card']['steps'] = [s for s in jobs['card']['steps'] if 'run' not in s]
+    i = next(i for i, s in enumerate(jobs['post']['steps']) if str(s.get('uses', '')).startswith('actions/checkout'))
+    jobs['post']['steps'][i + 1:i + 1] = moved
+
+
+def _card_whole_checkout(docs):
+    co = next(s for s in docs['whats-running-discord.yml']['jobs']['card']['steps'] if str(s.get('uses', '')).startswith('actions/checkout'))
+    assert 'sparse-checkout' in co['with'], 'self test: the card job\'s checkout is not sparse'
+    del co['with']['sparse-checkout']
+
+
+def _post_always(docs):
+    job = docs['whats-running-discord.yml']['jobs']['post']
+    assert 'if' in job, 'self test: the post job has no if'
+    job['if'] = '${{ always() }}'
+
+
 R = 'DISCORD_WEBHOOK_RUNNING'
 
 
@@ -653,10 +900,12 @@ BREAKS = [
     ('the hand post can be started by a push', _trig),
     # 18 November, the "What is running" digest. Ids W1 on, named in the
     # commit that added them, each proven to fail the check before it landed.
+    # W4, W27 to W29 and W43 to W47 broke the percent refusal and retired
+    # with it on 3 December, when the owner asked for the numbers on the
+    # post; their ids stay unused so a commit that names one still means it.
     ('W1 the digest posts with the secret unset', _sub(R, 'refuse "DISCORD_WEBHOOK_RUNNING is not set on GitHub."', 'true')),
     ('W2 the digest\'s deny list is emptied', _set(R, 'DENY', '', sub='env')),
     ('W3 the digest posts a draft', _sub(R, 'if [ "$status" != approved ]; then', 'if false; then')),
-    ('W4 the digest lets a percent through', _sub(R, 'if [[ "$body" == *%* || ', 'if [[ ')),
     ('W5 the digest lets a mention ping', _sub(R, 'allowed_mentions: {parse: []},', 'allowed_mentions: {parse: ["everyone"]},')),
     ('W6 the digest lets a dash through', _sub(R, "if [[ \"$body\" == *$'\\xe2\\x80\\x94'* || \"$body\" == *$'\\xe2\\x80\\x93'* ]]; then", 'if false; then')),
     ('W7 the digest takes any length', _sub(R, 'if [ "$n" -gt 1800 ]; then', 'if [ "$n" -gt 99999 ]; then')),
@@ -682,9 +931,23 @@ BREAKS = [
     ('W26 the digest matches the deny list as written, not squashed', _chain(
         _sub(R, 'squash="$(printf \'%s\' "${body,,}" | LC_ALL=C tr -cd \'a-z0-9\')"', 'squash="${body,,}"'),
         _sub(R, 't="$(printf \'%s\' "${w,,}" | LC_ALL=C tr -cd \'a-z0-9\')"', 't="${w,,}"'))),
-    ('W27 the digest lets the word percent through', _sub(R, ',percent,per cent', '', key='env.DENY')),
-    ('W28 the digest lets a full width percent through', _sub(R, ' || "$body" == *$\'\\xef\\xbc\\x85\'*', '')),
-    ('W29 the digest lets a small percent through', _sub(R, ' || "$body" == *$\'\\xef\\xb9\\xaa\'*', '')),
+    # 3 December, the card. Each proven to fail the check before it landed.
+    ('W30 the render step is given the webhook secret', _hook_to_draw),
+    ('W31 the post step attaches the card when it is not a PNG', _sub(R, 'if [ "$magic" = 89504e470d0a1a0a ] && [ "$size" -le 8000000 ]; then', 'if [ "$size" -le 8000000 ]; then')),
+    ('W32 the post step drops allowed_mentions', _sub(R, 'allowed_mentions: {parse: []},', '')),
+    ('W33 the browser install stops the post when it fails', _set('install', 'continue-on-error', False)),
+    ('W34 the render step stops the post when it fails', _set('draw', 'continue-on-error', False)),
+    ('W35 the card is drawn in the job that holds the webhook', _card_in_post_job),
+    ('W36 the digest posts when the deploy check failed', _post_always),
+    ('W37 the post step never attaches the card', _sub(R, '\n    img=1\n', '\n    img=""\n')),
+    ('W38 the post step lets a section past what a field holds', _sub(R, 'elif (.value | length) > 1024 then', 'elif (.value | length) > 99999 then')),
+    ('W39 the card job checks out the whole repository', _card_whole_checkout),
+    # 3 December, the review of the card. Each posted before the fix.
+    ('W40 the digest takes a line above its first section', _sub(R, 'if $c.lead != "" then', 'if false then')),
+    ('W41 the digest takes a section the card does not draw', _sub(R, 'select(($want | index([$n])) == null)', 'select(false)')),
+    ('W42 the digest takes a section twice', _sub(R, 'select(length > 1)', 'select(false)')),
+    ('W48 the post sends the sections as text above the card', _sub(R, 'footer: {text: $f}}', 'footer: {text: $f}, fields: $c.fields}')),
+    ('W49 the text only post drops the sections', _sub(R, 'else {fields: $c.fields} end', 'else {} end')),
 ]
 
 

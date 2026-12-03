@@ -476,6 +476,13 @@ jobs:
           # engine/traceedit.js, ui/grapheditor.js). Headless on engine.js, then
           # real Chromium at both widths. New, so report only first.
           - { gate: grapheditor, timeout: 20, command: node tests/grapheditor.js }
+          # 3 December: the #whats-running card's renderer, run for real
+          # (tests/whats-running-card.js, tools/whats-running-card.js). Its
+          # wiring is held on every push by tools/discord-workflows.py in
+          # gates-fast; this holds the renderer's own walls, which nothing ran.
+          # Here and not in gates-browser by the day smoke ruling: it guards
+          # a post after a deploy, not the live site. New, so report only.
+          - { gate: whats-running-card, timeout: 20, command: node tests/whats-running-card.js }
           # MOVED HERE FROM gates-browser, 2 December: the day smoke ruling at
           # the top of this file. Each kept the comment it had there, so its
           # history reads as it did. At alpha they move back up, by the list

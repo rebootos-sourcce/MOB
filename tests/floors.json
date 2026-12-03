@@ -1,5 +1,7 @@
 {
   "about": [
+    "Lowered 3 December: whats-running-card 40 to 31, the nine percent sign refusals removed (eight signs in SAME, the per mille footer) when the owner asked for the numbers on the post.",
+    "Added 3 December: whats-running-card 40, read off its first green local run (40 passed, 0 failed) on the card review's fixes. Each wall was shown failing first on a broken copy of the renderer: innerHTML for textContent (7 failed), the percent list cut to three signs (6), the lead refusal taken out (1), the route probe cut (1), the content security policy cut (2).",
     "Raised 1 December: collide 965 to 970, after cumulative integration checks passed (970 passed, 0 failed) in canonical run 46799245727.",
     "Raised 1 December: copy 165 to 175 and grapheditor 73 to 81; actual current candidate run 46795825045 jobs 143169557138 and 143169557448, both zero functional failures, count drift gates explicitly require these increases. SOURCE floors 198 and 134 retained.",
     "Raised 1 December: srcchat 194 to 198, after cumulative SOURCE checks passed (198 passed, 0 failed) in canonical run 46795815277.",
@@ -234,6 +236,7 @@
     "pracshare": 22,
     "nocaption": 34,
     "grapheditor": 81,
+    "whats-running-card": 31,
     "audiobook": 13
   },
   "no_count": {

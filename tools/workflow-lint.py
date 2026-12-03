@@ -236,6 +236,9 @@ BROWSER = {
 # the graph editor, the stored layer's write path and its developer screen,
 # 29 November (tests/grapheditor.js). Report only until three green runs.
     'grapheditor':   ('node tests/grapheditor.js', 20),
+# the #whats-running card's renderer, run for real, 3 December
+# (tests/whats-running-card.js). Report only until three green runs.
+    'whats-running-card': ('node tests/whats-running-card.js', 20),
 }
 # THE DAY SMOKE SET, each one mutation-tested in BREAKS so a refactor cannot
 # silently return it to report only. OVERRIDDEN, 2 December, his words: "we'll
