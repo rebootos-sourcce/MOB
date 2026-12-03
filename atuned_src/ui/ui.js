@@ -1469,20 +1469,16 @@ function render(){
     are gone, and Analytics and the wheel read the direction it records, so
     the call is kept rather than left to whichever of them draws first. */
   if(typeof hotTrack==='function')hotTrack();
-  /* WHERE TO START. Only while there is nothing to read, because a call to
-     action that survives the action is furniture. Two doors and a line saying
-     what each one is for, so nobody has to remember a term to find one. */
+  /* WHERE TO START IS GONE FROM THE RAIL, 3 December, his words on the
+     Journal's own Insight panel: "that starting text in the Insight panel,
+     please get rid of all that text. I don't understand what it is. It's
+     nonsensical." The four doors still stand on Summary's own hero
+     (sumUnread, ui/summary.js, startHTML there unchanged), which is the
+     opening surface and still needs a way in; this was the rail's second,
+     furniture copy of the same four, printed again on every other tab
+     while nothing had been read. Always empty now, never built. */
   (function(){var st=$('start'); if(!st)return;
-   /* ONE SET OF DOORS PER SCREEN. The summary carries the same four, and the
-      summary is the opening surface, so on that tab the rail was printing a
-      second copy of them beside the first. The rail keeps them everywhere
-      else, because everywhere else there is nothing on screen offering a way
-      in. */
-   if(!r.unread||S.tab===TAB.SUMMARY){st.innerHTML='';st.hidden=true;return;}
-   /* the doors and their wiring moved to component.js, because the summary
-      needs the same four and two sets of one id is a broken document. */
-   st.hidden=false;
-   st.innerHTML=startHTML();})();
+   st.innerHTML=''; st.hidden=true;})();
   /* THE BLUEPRINT DOMAIN CARD LEFT THE TOP OF THIS RAIL, 18 November. It stood
      here as #person, written by this block: a fixed library blurb about the
      default domain, printed on every read record whether or not anything was

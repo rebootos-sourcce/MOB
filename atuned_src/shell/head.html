@@ -5797,6 +5797,16 @@ body.tab-story:not(.st-full) #stjr .st-glow{justify-content:center}
    positions under it. */
 body.tab-story:not(.st-full) #sttype{position:absolute;top:20px;left:20px;z-index:2}
 body.tab-story:not(.st-full) #stdash{position:absolute;top:20px;left:72px;z-index:2}
+/* THE KEYBOARD GOES QUIET ON BOTH VIEWS, FOR NOW, 3 December, his words:
+   "the text keyboard, let's hide it for now. And then on the regular
+   dashboard, let's hide the keyboard area as well." Display only: #sttype
+   stays in the markup and stHeroPlace still measures it (vis() reads
+   display, so a hidden icon is skipped the same way an absent one is),
+   and .st-ed's own door (typing, Commit, the box stVoiceCant opens when
+   voice genuinely cannot run) is untouched underneath. Reversible by
+   deleting these two lines, not by rebuilding either control. */
+body.tab-story:not(.st-full) #sttype{display:none}
+body.tab-story.st-full .st-ed{display:none}
 /* THE HELLO CONTROL, 21 November, his words: "a button on top of the
    center of the interface... very benign. When you click on it, it
    activates it." Sits inside .st-glow (already position:relative, above),
@@ -7464,9 +7474,14 @@ body.quiet .src-livecap,body.rm .src-livecap{animation:none;opacity:.85}
    column held (the thread above her own cap, the keyboard panel below);
    a fixed height means neither can move her, and #stflow.st-simple's own
    id beats .st-chat .st-uni's class-only specificity, so this wins over
-   it without touching that rule for the full Dashboard view, which he
-   has not asked for yet. */
-#stflow.st-simple .st-chat .st-uni{flex:none;height:min(50vh,420px)}
+   it. THE FULL DASHBOARD GOT ITS OWN COPY OF THIS CAP LATER (9439 below),
+   off .st-chat the same way, 3 December, once he asked for it there too. */
+/* THE SAME CAP, OFF .st-chat, 3 December. See the full dashboard's own copy
+   of this note just above: losing .st-chat (stVoiceCant's own fallback when
+   the browser's speech recogniser fails) used to lose this cap with it, and
+   the mini dashboard is where he actually caught it, "there's a bug where it
+   automatically zooms in." Fixed height here too, chat or not. */
+#stflow.st-simple .st-uni{flex:none;height:min(50vh,420px)}
 /* THE KEYBOARD IS A FIXED STRIP, NOT A SWAP, same round. tests/srcchat.js
    holds #sttext absent from the DOM until the keyboard is actually
    pressed (see the ruling in ui/storyui.js), so this is still a
@@ -9436,7 +9451,18 @@ body.tab-ritual:not(.lshut) #rit .rv-addx{display:none}
     no floor, so a share of nothing is 0: measured at 390, 298 by 0 the
     moment the column stacked. The hero view's own fixed height, held to the
     Dashboard's own cap. */
- body.tab-story.st-full .st-chat .st-uni{flex:none;height:min(42vh,380px)}
+ /* THE CAP HELD ONLY WHILE CHATTING, a real bug his own words caught, 3
+    December: "when I go to press in the dashboard... to activate source AI
+    to talk to me, it doesn't... there's a bug where it automatically zooms
+    in." .st-chat drops off #stjr the moment STV.chat goes false, which
+    stVoiceCant does on purpose when the browser's own speech recogniser
+    fails (the exact case his screenshot shows, "speech recognition model
+    download failed"), and this rule's own cap went with it: .st-uni fell
+    back to width:100% at aspect-ratio 640/520 (the base rule above),
+    stretching to whatever width the full column gave it instead of staying
+    the fixed hero the 9 November ruling asked for. The cap is hers in
+    either state now. */
+ body.tab-story.st-full .st-uni{flex:none;height:min(42vh,380px)}
  .st-colw,.st-colb,.st-colz{gap:8px}
  /* FOUR AND THREE FIT 1600, NOT 390. Each .st-mini6-row (four cards, then
     three, 19 November above) would squeeze its own mini pictures under
