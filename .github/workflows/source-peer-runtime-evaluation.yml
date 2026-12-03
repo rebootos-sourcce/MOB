@@ -1,0 +1,83 @@
+name: SOURCE fixed runtime comparison (diagnostic)
+# Synthetic text only. No deployment, credentials, provider calls or gate changes.
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'tests/source-peer-runtime-evaluation.js'
+      - 'tests/fixtures/source_peer_runtime_r054_v1.json'
+      - '.github/workflows/source-peer-runtime-evaluation.yml'
+      - 'atuned_src/**'
+      - 'source.html'
+permissions:
+  contents: read
+jobs:
+  runtime:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'integration/source-peer-complete-20261201'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Install the same compiler and browser as canonical validation
+        run: |
+          npm install --no-audit --no-fund --no-save typescript@5.9.3
+          npm install -g --no-audit --no-fund playwright@1.56.1
+          npx playwright install --with-deps chromium
+          root="$(npm root -g)"
+          chrome="$(NODE_PATH="$root" node -e "console.log(require('playwright').chromium.executablePath())")"
+          test -x "$chrome"
+          echo "NODE_PATH=$root" >> "$GITHUB_ENV"
+          echo "CHROME=$chrome" >> "$GITHUB_ENV"
+      - name: Verify exact candidate and immutable reference artifacts
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          test ! -e .github/workflows/source-peer-regenerate-temp.yml
+          node tests/source-peer-runtime-evaluation.js --self-test
+          ./atuned_src/BUILD-engine.sh
+          ./atuned_src/BUILD.sh
+          ./funnel/BUILD-single.sh
+          node tools/products.js
+          # products.js already checks source and packed parity, including the
+          # committed stamp relationship. BUILD.sh deliberately restamps the
+          # working tree. Replay the exact committed bytes after parity, not
+          # the transient build, and do not require equal build timestamps.
+          git restore --source HEAD -- source.html
+          git worktree add --detach "$RUNNER_TEMP/source-reference" 2883fe8bf4a2da39ee1e46936193971c5c03e42f
+          (
+            cd "$RUNNER_TEMP/source-reference"
+            npm install --no-audit --no-fund --no-save typescript@5.9.3
+            ./atuned_src/BUILD-engine.sh
+            ./atuned_src/BUILD.sh
+            ./funnel/BUILD-single.sh
+            node tools/products.js
+            git restore --source HEAD -- source.html
+          )
+      - name: Collect both fixed cohorts without external traffic
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/source-runtime"
+          # Run both even when collection fails; then return a real failure.
+          status=0
+          ATUNED_FILE="$RUNNER_TEMP/source-reference/source.html" node tests/source-peer-runtime-evaluation.js > "$RUNNER_TEMP/source-runtime/reference.json" || status=1
+          ATUNED_FILE="$PWD/source.html" node tests/source-peer-runtime-evaluation.js > "$RUNNER_TEMP/source-runtime/candidate.json" || status=1
+          cat "$RUNNER_TEMP/source-runtime/reference.json" "$RUNNER_TEMP/source-runtime/candidate.json"
+          exit "$status"
+      - name: Preserve synthetic transcript receipts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: source-runtime-comparison
+          path: ${{ runner.temp }}/source-runtime/*.json
+          if-no-files-found: warn
+          retention-days: 7

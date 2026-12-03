@@ -1592,16 +1592,13 @@ console.log('\n=== a figure is legible against the ground it is printed on ===')
   +seen.chip.plain.n+' on '+seen.chip.plain.seat);
  console.log('  chip hot   '+seen.chip.hot.r.toFixed(2)+'  worst of '
   +seen.chip.hot.n+' on '+seen.chip.hot.seat);
- /* FOUR PAIRS NOW, not three: Action (ui.js) joined coh/lean/bal on the
-    Field rail, 1 December, as the same rbPair shape (component.js), so it
-    carries the same .rb2[data-pair] markup this scan already walks
-    generically. The only thing that was ever counted here is a literal
-    pair total, which moves with the real count rather than being re-typed:
-    reading it off the live rail (#fdock .rb2) rather than off this file,
-    the same rule the gate counts were cut from CLAUDE.md for. */
+ /* 2 December Field layout: Action is six rbOrb tiles, not a fourth rb2.
+    Keep the exact remaining pair identities and both pole measurements;
+    railmenu separately holds the six Action tiles, their figures and doors. */
+ const expectedDial=['bal:l','bal:r','coh:l','coh:r','lean:l','lean:r'];
  const pairTotal=(await fg.evaluate(()=>document.querySelectorAll('#fdock .rb2').length))*2;
- ok(seen.dial.length===pairTotal,'every pair on the rail has one figure each to measure in two colours, got '
-  +seen.dial.length+' of '+pairTotal);
+ ok(seen.dial.length===pairTotal&&JSON.stringify(seen.dial.map(d=>d.lean).sort())===JSON.stringify(expectedDial),
+  'the three Field pairs each have a figure measured in both pole colours: '+JSON.stringify(seen.dial.map(d=>d.lean)));
  seen.dial.forEach(d=>{
   ok(d.r>=FLOOR,'the '+d.lean+' figure holds '+FLOOR+' to 1 on the panel when that side is the one leaned to, '
    +d.r+' at '+d.px+'px');

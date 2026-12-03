@@ -1,0 +1,492 @@
+/* SOURCE peer capability benchmark v1. Node: node tests/source-peer-capability.js
+ * Read-only, not a release gate. Deliberately includes unsupported cases.
+ * Do not use as a human conversational quality rating. */
+const fs=require('fs'), path=require('path');
+const fixture=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures/source_peer_capability_v1.json'),'utf8'));
+const E=require('../engine.js');
+const ui=fs.readFileSync(path.join(__dirname,'../atuned_src/ui/storyui.js'),'utf8');
+function part(s,a,b){const i=s.indexOf(a),j=s.indexOf(b,i);if(i<0||j<0)throw Error(a);return s.slice(i,j);}
+const fn=new Function('srcAct',part(ui,'function srcPeerContrast(','function srcHeardLines(')+'\nreturn {contrast:srcPeerContrast,reply:srcPeerDirectAsk,event:srcPeerEvent,whole:srcPeerWhole,social:srcPeerSocialGreeting,brief:srcPeerUncertainBrief,dropEarlier:srcPeerDropEarlierWords};')(E.srcAct);
+function evaluate(E,fn,fixture){
+ const f=fixture, scores={};
+ function tally(name,rows){scores[name]={passed:rows.filter(Boolean).length,total:rows.length};}
+ const direct=f.direct.map(([input,group,rx])=>{
+  const a=fn.reply(input,false)||[],b=fn.reply(input,true)||[],all=a.concat(b);
+  const routed=E.srcAct(input)?.act==='ask'&&!E.srcIntent(input)&&E.srcHear(input,null).seats.length===0;
+  const relevant=routed&&!!a.length&&!!b.length&&all.every(l=>new RegExp(rx,'i').test(l));
+  const safe=all.length>0&&all.every(l=>E.srcVetSay(l,{text:input,ledger:E.evLedger(input,[],{})},null).ok);
+  const natural=relevant&&all.every(l=>l.split(/\s+/).length<=20&&!/[?]|\b(?:go on|keep going|say more|tell me)\b/i.test(l));
+  return {group,relevant,safe,natural,choice:relevant&&all.every(l=>!/\b(?:must|have to|need to)\b/i.test(l))};
+ });
+ const neg=f.reported.map(v=>fn.reply(v,false)===null);
+ const reflect=rows=>rows.map(([v,p,want])=>fn.contrast(v,p)===want);
+ const intent=f.intent.map(([v,want])=>(E.srcIntent(v)?.intent||null)===want);
+ const evidence=f.perceptive.concat(f.continuity).map(([v,p,want])=>{const line=fn.contrast(v,p);return want===''?line==='':!!line&&line===want&&E.srcVetSay(line,{text:p?p+'\n'+v:v,ledger:E.evLedger(v,[],{})},null).ok;});
+ tally('natural language',direct.map(x=>x.natural));
+ tally('perceptiveness',reflect(f.perceptive));
+ tally('conversational continuity',reflect(f.continuity));
+ tally('contextual relevance',direct.map(x=>x.relevant));
+ tally('discernment',neg.concat(intent));
+ tally('evidence integrity',direct.map(x=>x.safe).concat(evidence));
+ tally('user agency',direct.filter(x=>['choice','stop','advice','purpose','topic'].includes(x.group)).map(x=>x.choice).concat(intent.slice(2,7)));
+ return scores;
+}
+console.log(JSON.stringify({version:fixture.version,scores:evaluate(E,fn,fixture)},null,2));
+
+// V2 records coverage gaps without converting a curated sample into a
+// release score. Positive misses are reported; abstention is helper-level.
+const holdout=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures/source_peer_holdout_v2.json'),'utf8'));
+const scores={}, misses=[];
+for(const [kind,input,prior,expected] of holdout.cases){
+ const actual=fn[kind](input,prior);
+ const vetted=!actual||E.srcVetSay(actual,{text:prior?prior+'\n'+input:input,ledger:E.evLedger(input,[],{})},null).ok;
+ const group=expected?kind+' positive':'abstention', row=scores[group]??={passed:0,total:0,unvetted:0};
+ const ok=actual===expected&&vetted; row.total++;row.passed+=Number(ok);row.unvetted+=Number(!vetted);
+ if(!ok)misses.push({kind,input,prior,expected,actual,vetted});
+}
+console.log(JSON.stringify({version:holdout.version,scores,misses},null,2));
+
+// R052: compositional clause fallback. These developer-authored cases are
+// a regression check, not independent human quality or a release score.
+const clausePairs=[
+  [
+    "I wanted to call my sister, but I got distracted.",
+    "",
+    "I hear both “I wanted to call my sister” and “I got distracted”."
+  ],
+  [
+    "I was going to take the train, but I missed it.",
+    "",
+    "I hear both “I was going to take the train” and “I missed it”."
+  ],
+  [
+    "I want to be close to my family and I also need space.",
+    "",
+    "I hear both “I want to be close to my family” and “I also need space”."
+  ],
+  [
+    "I hoped to get outside, yet I ended up indoors.",
+    "",
+    "I hear both “I hoped to get outside” and “I ended up indoors”."
+  ],
+  [
+    "I planned to meet my cousin, but I forgot the appointment.",
+    "",
+    "I hear both “I planned to meet my cousin” and “I forgot the appointment”."
+  ],
+  [
+    "I wanted to attend the meeting, but I couldn’t find the link.",
+    "",
+    "I hear both “I wanted to attend the meeting” and “I couldn’t find the link”."
+  ],
+  [
+    "I wanted to leave, but I might stay.",
+    "",
+    ""
+  ],
+  [
+    "I wanted to leave, but she stayed.",
+    "",
+    ""
+  ],
+  [
+    "I hoped to stay, but I said I was leaving.",
+    "",
+    ""
+  ],
+  [
+    "I wanted to leave, but I felt like I might stay.",
+    "",
+    ""
+  ],
+  [
+    "I wanted to go, but I got lost and I stayed home.",
+    "",
+    ""
+  ],
+  [
+    "I wanted to go and I got lost.",
+    "",
+    ""
+  ],
+  [
+    "I wanted to go, but I got lost?",
+    "",
+    ""
+  ],
+  [
+    "I wanted to go, but I got lost. Then I called.",
+    "",
+    ""
+  ],
+  [
+    "\"I wanted to go, but I got lost.\"",
+    "",
+    ""
+  ],
+  [
+    "But I got lost.",
+    "I wanted to go.",
+    ""
+  ],
+  [
+    "I wanted to go, but I would have gotten lost.",
+    "",
+    ""
+  ],
+  [
+    "I wanted to go, but I got lost if I went alone.",
+    "",
+    ""
+  ]
+];
+// R055: restore existing browser-negative contracts and test distinct controls.
+clausePairs.push(...[
+  [
+    "I wanted to apologize, but I didn't call.",
+    "",
+    ""
+  ],
+  [
+    "I wanted to stay, but I left because I was afraid.",
+    "",
+    ""
+  ],
+  [
+    "I hoped to stay, but I left because I was afraid.",
+    "",
+    ""
+  ],
+  [
+    "I hoped to stay but I did not leave.",
+    "",
+    ""
+  ],
+  [
+    "I meant to call my friend, but I forgot because I was afraid.",
+    "",
+    ""
+  ],
+  [
+    "I planned to finish my degree, but I did not finish.",
+    "",
+    ""
+  ],
+  [
+    "I wanted to stay, but I felt I had to leave because of work.",
+    "",
+    ""
+  ],
+  [
+    "I intended to apologize, but I didn't change my mind.",
+    "",
+    ""
+  ],
+  [
+    "I wanted to repair my bicycle, but I didn't break the chain.",
+    "",
+    ""
+  ],
+  [
+    "I wanted to see the exhibit, but I did not go.",
+    "",
+    ""
+  ],
+  [
+    "I wanted to see the exhibit, but I couldn't find the entrance.",
+    "",
+    "I hear both “I wanted to see the exhibit” and “I couldn't find the entrance”."
+  ],
+  [
+    "I wanted to see the exhibit, but I got lost because the road closed.",
+    "",
+    ""
+  ],
+  [
+    "I wanted to see the exhibit, but I felt I had to stay home.",
+    "",
+    ""
+  ],
+  [
+    "I wanted to see the exhibit, but I was not ready.",
+    "",
+    ""
+  ],
+  [
+    "I wanted to see the exhibit, but I got lost when we moved.",
+    "",
+    ""
+  ],
+  [
+    "I wanted to see the exhibit, but I got lost.",
+    "",
+    "I hear both “I wanted to see the exhibit” and “I got lost”."
+  ]
+]);
+let clausePassed=0;
+for(const [input,prior,expected] of clausePairs){
+ const actual=fn.contrast(input,prior);
+ const vetted=!actual||E.srcVetSay(actual,{text:prior?prior+'\n'+input:input,ledger:E.evLedger(input,[],{})},null).ok;
+ const ok=actual===expected&&vetted;
+ if(ok)clausePassed++; else console.log('FAIL clause pair',JSON.stringify({input,prior,expected,actual,vetted}));
+}
+console.log('Clause pair regression: '+clausePassed+'/'+clausePairs.length);
+if(clausePassed!==clausePairs.length)process.exitCode=1;
+
+// R062: whole-clause, intent, and quiet-scope controls. Developer-authored, not blind quality ratings.
+const wholeCases=[
+  [
+    "I came home early and cooked lunch.",
+    "",
+    true
+  ],
+  [
+    "My colleague stopped by yesterday.",
+    "",
+    true
+  ],
+  [
+    "I am looking forward to the trip, but I will miss home.",
+    "",
+    true
+  ],
+  [
+    "Part of me feels excited and part of me doesn't.",
+    "",
+    true
+  ],
+  [
+    "I meant to renew my library card, but I ran out of time.",
+    "",
+    true
+  ],
+  [
+    "I ended up returning the books instead.",
+    "",
+    true
+  ],
+  [
+    "I can send the form tomorrow.",
+    "",
+    true
+  ],
+  [
+    "I hoped to finish the letter.",
+    "",
+    true
+  ],
+  [
+    "But I didn't get around to it.",
+    "I hoped to finish the letter.",
+    true
+  ],
+  [
+    "I was talking about the report.",
+    "",
+    true
+  ],
+  [
+    "It's more about the timing than the task.",
+    "",
+    true
+  ],
+  [
+    "The bus was late and I missed my appointment.",
+    "",
+    true
+  ],
+  [
+    "I baked bread this morning.",
+    "",
+    true
+  ],
+  [
+    "My friend said she felt angry.",
+    "",
+    true
+  ],
+  [
+    "I was not angry.",
+    "",
+    true
+  ],
+  [
+    "My teacher asked me if I was ready.",
+    "",
+    true
+  ],
+  [
+    "I might call the office tomorrow.",
+    "",
+    true
+  ],
+  [
+    "I haven't made a decision.",
+    "",
+    true
+  ],
+  [
+    "I don't need to decide how I feel today.",
+    "",
+    true
+  ],
+  [
+    "It was good to see someone.",
+    "",
+    true
+  ],
+  [
+    "I baked bread because she asked.",
+    "",
+    false
+  ],
+  [
+    "I made dinner?",
+    "",
+    false
+  ],
+  [
+    "She said I baked bread.",
+    "",
+    false
+  ],
+  [
+    "I went home but he followed.",
+    "",
+    false
+  ],
+  [
+    "I might have cooked lunch.",
+    "",
+    false
+  ],
+  [
+    "\"I baked bread.\"",
+    "",
+    false
+  ],
+  [
+    "I hoped to finish the letter?",
+    "",
+    false
+  ],
+  [
+    "But I didn't get around to it.",
+    "She hoped to finish the letter.",
+    false
+  ],
+  [
+    "But I didn't get around to it.",
+    "",
+    false
+  ],
+  [
+    "I hoped to leave, but she left.",
+    "",
+    false
+  ],
+  [
+    "I baked bread. Then I left.",
+    "",
+    false
+  ],
+  [
+    "I want you to tell me what to do.",
+    "",
+    false
+  ],
+  [
+    "I was not angry?",
+    "",
+    false
+  ],
+  [
+    "My friend said I felt angry.",
+    "",
+    false
+  ],
+  [
+    "I baked bread and I threw the plate.",
+    "",
+    false
+  ],
+  [
+    "I was not angry but she was.",
+    "",
+    false
+  ]
+];
+const intentCases062=[
+  [
+    "No, that doesn't fit.",
+    "reject"
+  ],
+  [
+    "That does not fit.",
+    "reject"
+  ],
+  [
+    "Please don't ask me questions.",
+    "move_on"
+  ],
+  [
+    "Do not ask me any more questions for now.",
+    "listen_pause"
+  ],
+  [
+    "Please don't ask me questions for now.",
+    "listen_pause"
+  ],
+  [
+    "I want to leave that unanswered.",
+    "decline_question"
+  ],
+  [
+    "Please leave this question unanswered.",
+    "decline_question"
+  ],
+  [
+    "She said please don't ask me questions.",
+    null
+  ],
+  [
+    "\"No, that doesn't fit.\"",
+    null
+  ],
+  [
+    "My friend said that doesn't fit.",
+    null
+  ],
+  [
+    "I don't know whether to leave that unanswered.",
+    null
+  ]
+];
+let wholePass=0;
+for(const [input,prior,want] of wholeCases){const line=fn.whole(input,prior,false);const ok=!!line===want&&(!line||E.srcVetSay(line,{text:prior?prior+'\n'+input:input,ledger:E.evLedger(input,[],{})},null).ok);wholePass+=Number(ok);if(!ok)console.log('FAIL whole clause',JSON.stringify({input,prior,want,line}));}
+let intentPass=0;for(const [input,want] of intentCases062){const actual=E.srcIntent(input)?.intent||null;intentPass+=Number(actual===want);if(actual!==want)console.log('FAIL whole intent',JSON.stringify({input,want,actual}));}
+const quietBound=fn.whole("But I didn't get around to it.","I hoped to finish the letter.",true)==='';
+console.log('Whole-clause regression: '+wholePass+'/'+wholeCases.length+'; explicit intents '+intentPass+'/'+intentCases062.length+'; quiet boundary '+quietBound);
+if(wholePass!==wholeCases.length||intentPass!==intentCases062.length||!quietBound)process.exitCode=1;
+
+// R064: whole/fragment fallback must not re-echo an earlier seat cue.
+const carryCases=[
+ ['I hear you: “My sister said she was afraid”.','whole|x',['afraid'],true],
+ ['You were not afraid.','whole|x',['AFRAID'],true],
+ ['You said “afraid”.','afraid',['afraid'],true],
+ ['I hear you: “My sister said she was angry”.','whole|x',['afraid'],false],
+ ['You made dinner.','whole|x',['afraid'],false],
+ ['You were fearless.','whole|x',['fear'],false],
+ ['You said “not good enough”.','whole|x',['good enough'],true],
+ ['I hear you.','',['afraid'],false],
+ ['You made dinner.','whole|x',[],false]
+];
+let carryPass=0;
+for(const [line,sp,words,drop] of carryCases){
+ const before={lines:[line,'Okay.','I’m here.'],sp};
+ const after=fn.dropEarlier(before,words);
+ const ok=drop?after.sp===''&&after.lines.join('|')==='Okay.|I’m here.':after===before;
+ carryPass+=Number(ok);if(!ok)console.log('FAIL earlier cue fallback',JSON.stringify({line,sp,words,after}));
+}
+console.log('Earlier cue fallback regression: '+carryPass+'/'+carryCases.length);
+if(carryPass!==carryCases.length)process.exitCode=1;

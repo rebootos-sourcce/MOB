@@ -364,7 +364,31 @@ for(const w of [[1366,657],[1280,600],[1600,700],[1600,1000],[390,844]])for(cons
     +' "'+(el.textContent||el.value||'').trim().slice(0,18)+'" at '+Math.round(y)+'px under '+(h?(h.id?'#'+h.id:h.tagName.toLowerCase()):'nothing'));});
   return out;});
  ok(r.n>0&&r.bad.length===0,'Discover, '+md+', at '+w[0]+' by '+w[1]+': each of '+r.n+' visible controls takes a press at its centre'
-  +(r.bad.length?': '+r.bad.join('; '):''));}
+  +(r.bad.length?': '+r.bad.join('; '):''));
+ if(md==='imprints'){
+  const separate=await p.evaluate(()=>{
+   const list=document.getElementById('imp'), footHost=document.getElementById('impbar'),
+    foot=footHost&&footHost.querySelector(':scope > .ip-bar');
+   if(!list||!foot||list.parentElement!==footHost.parentElement)return {ok:false,reason:'missing sibling list/footer'};
+   const a=list.getBoundingClientRect(),b=foot.getBoundingClientRect();
+   const saved=list.scrollTop, max=list.scrollHeight-list.clientHeight, bad=[];
+   let tested=0;
+   for(const fraction of [0,.25,.5,.75,1]){
+    list.scrollTop=Math.max(0,max)*fraction;
+    list.querySelectorAll('button[data-imp]').forEach(el=>{
+     const q=el.getBoundingClientRect(),x=q.left+q.width/2,y=q.top+q.height/2;
+     if(x<a.left||x>=a.right||y<a.top||y>=a.bottom||x<0||x>=innerWidth||y<0||y>=innerHeight)return;
+     tested++;const hit=document.elementFromPoint(x,y);
+     if(hit!==el&&!el.contains(hit))bad.push(el.dataset.imp);
+    });
+   }
+   list.scrollTop=saved;
+   return {ok:a.height>0&&b.height>0&&a.bottom<=b.top+1&&getComputedStyle(list).overflowY==='auto'&&bad.length===0&&
+     (!list.querySelector('button[data-imp]')||tested>0),
+    tested,bad,listBottom:a.bottom,footerTop:b.top};
+  });
+  ok(separate.ok,'Discover, Imprints list and footer do not overlap at '+w[0]+' by '+w[1]+': '+JSON.stringify(separate));
+ }}
 await p.evaluate(()=>{setTab(TAB.STORY); render();});
 /* ============================================================
    THE CLIMB, 21 November. The board the Compass tab opens on, its two poles

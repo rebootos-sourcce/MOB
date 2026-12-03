@@ -600,9 +600,12 @@ async function dashboard(pg, lighting) {
       await pg.evaluate(([lt, loaded]) => { if (loaded) loadP(3); setLighting(lt); setTab(TAB.STORY); render(); }, [lt, loaded]);
       await pg.waitForTimeout(1800); await settled(pg);
       const geo = await pg.evaluate(() => { const b = document.getElementById('stage').getBoundingClientRect();
-        /* the home screen is the Journal in what was Full since 27 November:
-           STV.dash starts true and the hero view has no door left */
-        return { x: b.x, y: b.y, w: b.width, h: b.height, home: S.tab === TAB.STORY && document.body.classList.contains('st-full') }; });
+        /* 30 November owner ruling: the home screen is the mini dashboard,
+           the Journal's Simple view. Do not force the mode for this probe. */
+        const flow=document.getElementById('stflow'), journal=document.getElementById('stjr');
+        return { x: b.x, y: b.y, w: b.width, h: b.height, home: S.tab === TABHOME && TABHOME === TAB.STORY &&
+          !STV.dash && !document.body.classList.contains('st-full') && !!flow && flow.classList.contains('st-simple') &&
+          !!journal && journal.getBoundingClientRect().width>0 && journal.getBoundingClientRect().height>0 }; });
       return Object.assign({ home: geo.home }, await scan(pg, geo));
     };
     for (const [W, H] of [[1600, 1000], [390, 844]]) for (const loaded of [false, true]) {
