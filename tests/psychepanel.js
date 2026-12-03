@@ -63,7 +63,10 @@ const GONE=['mx','mxk','mxcap','amprows','gaterows'];
 /* press a section's own header, the way a person does, and only if it is not
    already in the state asked for */
 const SET=`window.__set=function(k,on){var s=document.querySelector('#lpanel .lsec[data-sec='+k+']');
- if(s&&s.classList.contains('open')!==on)s.querySelector(':scope>.lsec-hd').click();};
+ if(s&&s.classList.contains('open')!==on){
+  var control=k==='soul'?s.querySelector('#awsum .aw-r'):s.querySelector(':scope>.lsec-hd');
+  if(!control)throw Error('missing section control '+k); control.click();
+ }};
 window.__shown=function(el){return !!el&&getComputedStyle(el).display!=='none'&&el.getBoundingClientRect().height>0;};`;
 
 (async()=>{
@@ -120,27 +123,31 @@ window.__shown=function(el){return !!el&&getComputedStyle(el).display!=='none'&&
     const oh=re.querySelector(':scope>.lsec-hd'), ih=so.querySelector(':scope>.lsec-hd');
     const lvl=re.querySelector(':scope>.lsec-bd>.re-lvl'), sp=document.getElementById('spirit');
     const cs=getComputedStyle(so), rb=re.querySelector(':scope>.lsec-bd');
+    const before=so.classList.contains('open'); ih.click();
+    const plain=ih.tagName!=='BUTTON'&&ih.getAttribute('role')==='heading'&&!ih.querySelector('i')&&
+     !ih.hasAttribute('aria-expanded')&&so.classList.contains('open')===before;
     return {celestial:window.__shown(lvl)&&lvl.textContent.trim()==='Celestial', spirit:window.__shown(sp),
      soulOpen:so.classList.contains('open'), grids:window.__shown(so.querySelector(':scope>.lsec-bd')),
      fold:window.__shown(document.getElementById('awsum'))?document.querySelectorAll('#awsum .aw-r').length:0,
-     chev:getComputedStyle(ih.querySelector('i')).transform===getComputedStyle(oh.querySelector('i')).transform,
-     gold:getComputedStyle(ih).color===getComputedStyle(oh).color,
+     plain:plain, outerControl:oh.tagName==='BUTTON'&&!!oh.querySelector('i')&&oh.getAttribute('aria-expanded')==='true',
      gap:Math.round(so.getBoundingClientRect().top-sp.getBoundingClientRect().bottom),
      line:cs.borderTopStyle==='solid'&&parseFloat(cs.borderTopWidth)>=1,
      pad:parseFloat(getComputedStyle(rb).paddingBottom)};});
    ok(C1.celestial&&C1.spirit,'C '+tag+'open, Root Energetics shows Celestial over the birth data');
    ok(!C1.soulOpen&&!C1.grids&&C1.fold===2,'C '+tag+'and Psychospiritual shut, its grids hidden and its fold showing two lines, '+J({open:C1.soulOpen,grids:C1.grids,fold:C1.fold}));
-   ok(!C1.chev&&!C1.gold,'C '+tag+'the shut inner header does not wear the open one\'s chevron or colour');
+   ok(C1.plain&&C1.outerControl,'C '+tag+'Psychospiritual is a noninteractive heading, Root Energetics keeps its real control');
    ok(C1.line&&C1.gap>=14&&C1.gap<=18&&C1.pad===0,'C '+tag+'the inner header stands on a hairline one section gap under Celestial, '+J({gap:C1.gap,line:C1.line,pad:C1.pad}));
    await page.evaluate(()=>window.__set('soul',true)); await page.waitForTimeout(120);
    const C2=await page.evaluate(()=>{const so=document.querySelector('.lsec[data-sec=soul]');
     return {grids:window.__shown(document.getElementById('doms'))&&window.__shown(document.getElementById('ar1')),
-     fold:window.__shown(document.getElementById('awsum')),
+     fold:window.__shown(document.getElementById('awsum')), controls:[...document.querySelectorAll('#awsum .aw-r')].filter(window.__shown).length,
      doms:document.querySelectorAll('#doms .ib').length, arcs:document.querySelectorAll('#ar1 .ib').length,
      pad:parseFloat(getComputedStyle(so.querySelector(':scope>.lsec-bd')).paddingBottom)};});
-   ok(C2.grids&&!C2.fold&&C2.doms===19&&C2.arcs===12,'C '+tag+'opened, the grids show whole and the fold goes, '+J(C2));
+   ok(C2.grids&&C2.fold&&C2.controls===2&&C2.doms===19&&C2.arcs===12,'C '+tag+'opened from a summary line, grids show whole and both toggles remain available, '+J(C2));
    ok(C2.pad===16,'C '+tag+'and the inner body ends on the 16 pixels every section ends on, got '+C2.pad);
    await page.evaluate(()=>{window.__set('soul',false);window.__set('energetics',false);});
+   const shut=await page.evaluate(()=>!document.querySelector('.lsec[data-sec=soul]').classList.contains('open')&&!document.querySelector('.lsec[data-sec=energetics]').classList.contains('open'));
+   ok(shut,'C '+tag+'the summary line closes its grids and Root Energetics closes normally');
 
    /* ---------------- D ---------------- */
    await page.evaluate(()=>{setTab(TAB.SUMMARY);render();}); await page.waitForTimeout(300);

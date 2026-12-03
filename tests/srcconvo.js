@@ -143,6 +143,16 @@ const live = p => p.waitForFunction(() => __mic.live(), null, { timeout: 8000 })
 const say = async (p, t, wait) => { await live(p); const r = await p.evaluate(t => __mic.say(t), t); await p.waitForTimeout(wait == null ? 330 : wait); return r; };
 const rows = p => p.evaluate(() => ({ me: SRC_CHAT.filter(r => r.w === 'me').map(r => r.t), src: SRC_CHAT.filter(r => r.w === 'src').map(r => ({ k: r.key, q: r.q })), text: ST_TEXT }));
 const fast = p => p.evaluate(() => { SRC_TAIL_MS = 90; });
+/* A superseded greeting may own a URL while the next synthesis starts.
+   Check exact ownership rather than counting its legitimate cleanup as
+   allocation by the failing request. Missing, duplicate and foreign
+   revocations still fail, as does allocation during a URL-creation error. */
+function voiceSetupUrls(previous,allocated,revoked,expectedNew){
+  const expected=(previous?[previous]:[]).concat(allocated);
+  return allocated.length===expectedNew&&new Set(expected).size===expected.length&&
+    revoked.length===expected.length&&expected.every(url=>revoked.filter(v=>v===url).length===1);
+}
+
 
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.CHROME || require('playwright').chromium.executablePath() });
@@ -369,32 +379,48 @@ const fast = p => p.evaluate(() => { SRC_TAIL_MS = 90; });
     /* the circle draws no word of its own at its centre, and still draws the
        seat labels, so this is not a check on a canvas that draws nothing */
     const p = await open(browser, 1600, 1000); await fast(p);
-    await p.evaluate(() => { window.__ft = []; const o = CanvasRenderingContext2D.prototype.fillText;
-      CanvasRenderingContext2D.prototype.fillText = function (t) { if (this.canvas && this.canvas.id === 'srcface') window.__ft.push(String(t)); return o.apply(this, arguments); }; });
+    await p.evaluate(() => {
+      window.__ft = []; window.__visibleSeats = [];
+      const o = CanvasRenderingContext2D.prototype.fillText;
+      CanvasRenderingContext2D.prototype.fillText = function (t) {
+        const cv = this.canvas, result = o.apply(this, arguments);
+        if (cv && cv.id === 'srcface') {
+          const label = String(t); window.__ft.push(label);
+          if (BANDS.some(b => label === b || label.startsWith(b + ', '))) {
+            const box = cv.getBoundingClientRect(), st = SrcFace.state(), host = document.getElementById('stuni');
+            // Positive control: the actual label is painted on the visible
+            // Journal canvas while a reading is running, not in a parked face.
+            if (host && host.contains(cv) && !cv.hidden && box.width > 100 && box.height > 100
+                && getComputedStyle(cv).visibility === 'visible' && st.running && st.reading)
+              window.__visibleSeats.push({label, w:box.width, h:box.height});
+          }
+        }
+        return result;
+      };
+    });
     // The desktop Story hero may mount the face at zero width. Test the
     // actual visible Dashboard canvas, not an unpaintable host.
     await p.evaluate(() => { STV.dash = true; stRender(); });
-    // Talk mounts the face; before that a parked face is allowed.
     await talk(p);
-    const mounted = await p.waitForFunction(() => {
-      const cv = document.getElementById('srcface'), state = SrcFace.state();
-      return cv && !cv.hidden && cv.getBoundingClientRect().width > 100
-        && cv.getBoundingClientRect().height > 100 && state.running;
-    }, null, { timeout: 8000 }).then(() => true, () => false);
-    await say(p, 'I was afraid all night. I felt so guilty about it.', 330);
-    // Keep observing through the original 3.5s window, and wait for the
-    // actual seat-label positive control within a bounded paint budget.
+    // A blank unread Dashboard can park the face until the first real
+    // sentence. stUniSync mounts on text/reading or an explicit hello,
+    // not merely because Talk started. Observe mounting at the paint.
+    await p.evaluate(() => { window.__visibleSeats = []; window.__ft = []; });
+    const input = 'I was afraid all night. I felt so guilty about it.';
+    const delivered = await say(p, input, 330);
+    // Keep the same observation window and bounded positive-control budget.
     await p.waitForTimeout(3500);
-    const drewSeat = await p.waitForFunction(() => window.__ft.some(t =>
-      BANDS.some(b => t === b || t.startsWith(b + ', '))), null,
+    const drewSeat = await p.waitForFunction(() => window.__visibleSeats.length > 0, null,
       { timeout: 8000 }).then(() => true, () => false);
     const ft = await p.evaluate(() => window.__ft.slice());
     const words = ft.filter(t => /^(Listening|Weighing|Found|Holding|Answering|Waiting)$/.test(t));
-    const diag = await p.evaluate(() => {
+    const diag = await p.evaluate(input => {
       const cv = document.getElementById('srcface'), st = SrcFace.state();
-      return { w: cv?.clientWidth, h: cv?.clientHeight, running: st.running, reading: st.reading };
-    });
-    ok(mounted && drewSeat, 'the visible circle drew canonical seat labels: ' + JSON.stringify([...new Set(ft)].slice(0, 6)) + ' mounted ' + mounted + ', drewSeat ' + drewSeat + ', canvas ' + JSON.stringify(diag));
+      return { w: cv?.clientWidth, h: cv?.clientHeight, running: st.running, reading: st.reading,
+        landed: SRC_CHAT.some(row => row.w === 'me' && row.t === input),
+        visibleSeats: window.__visibleSeats.slice(0, 3) };
+    }, input);
+    ok(delivered && diag.landed && drewSeat, 'the visible circle drew canonical seat labels: ' + JSON.stringify([...new Set(ft)].slice(0, 6)) + ' delivered ' + delivered + ', drewSeat ' + drewSeat + ', canvas ' + JSON.stringify(diag));
     ok(words.length === 0, 'and none of it is a state word at the centre: ' + JSON.stringify([...new Set(words)]));
     await p.cx.close();
   }
@@ -620,6 +646,92 @@ const fast = p => p.evaluate(() => { SRC_TAIL_MS = 90; });
     });
     checks.forEach(c=>ok(c.pass,w+': '+c.name));
     ok(!p.errs.length,w+': no page errors: '+p.errs.join(' | '));
+    await p.cx.close();
+  }
+
+  /* --------------------------------------------------------------- 12 */
+  if(sel('12')) console.log('\n=== 12. local voice setup failure releases the hold and completes the caller ===');
+  if(sel('12')){
+    const p=await open(browser,1600,1000);
+    await fast(p); await talk(p);
+    for(const kind of ['url','audio','play','quietAudio']){
+      const result=await p.evaluate(async kind=>{
+        const original={create:URL.createObjectURL,revoke:URL.revokeObjectURL,audio:window.Audio,status:status};
+        const reports=[],urls=[],allocated=[],ends=[],previous=SRC_VOICE.url;
+        try{
+          status=(m)=>reports.push(m);
+          URL.createObjectURL=function(blob){if(kind==='url')throw Error('synthetic URL error');const url=original.create.call(URL,blob);allocated.push(url);return url;};
+          URL.revokeObjectURL=function(url){urls.push(url);return original.revoke.call(URL,url);};
+          window.Audio=function(url){
+            if(kind==='audio'||kind==='quietAudio')throw Error('synthetic constructor error');
+            const a=new original.audio(url);
+            if(kind==='play')a.play=()=>{throw Error('synthetic synchronous play error');};
+            return a;
+          };
+          const result=await new Promise(resolve=>{
+            const t=setTimeout(()=>resolve('timeout'),1200);
+            stSrcSpeak('A synthetic voice check.',{quiet:kind==='quietAudio',onEnd:v=>{ends.push(v);clearTimeout(t);resolve('completed');}});
+          });
+          await new Promise(resolve=>setTimeout(resolve,SRC_TAIL_MS+150));
+          return {result,ends,reports,previous,allocated,revoked:urls,empty:!SRC_VOICE.el&&!SRC_VOICE.url,held:ST_HUSH,live:__mic.live()};
+        }finally{URL.createObjectURL=original.create;URL.revokeObjectURL=original.revoke;window.Audio=original.audio;status=original.status;}
+      },kind);
+      ok(result.result==='completed'&&JSON.stringify(result.ends)==='[false]'&&result.empty&&!result.held&&result.live&&
+        result.reports.length===(kind==='quietAudio'?0:1)&&voiceSetupUrls(result.previous,result.allocated,result.revoked,kind==='url'?0:1),
+        kind+': one failed completion, no retained URL or microphone hold: '+JSON.stringify(result));
+    }
+    for(const kind of ['throw','reject','quietReject','mutedReject','staleReject']){
+      const result=await p.evaluate(async kind=>{
+        const saved={auth:authVoice,status:status}, reports=[],ends=[];
+        try{
+          status=m=>reports.push(m);
+          SRC_VOICE.fail=0; SRC_VOICE.muteFail=kind==='mutedReject';
+          authVoice=()=>{if(kind==='throw')throw Error('synthetic request throw');
+            return new Promise((resolve,reject)=>{setTimeout(()=>{
+              if(kind==='staleReject')SRC_VOICE.seq++;
+              reject(Error('synthetic request rejection'));
+            },0);});};
+          const completed=await new Promise(resolve=>{
+            const timer=setTimeout(()=>resolve(false),1200);
+            stSrcSpeak('Synthetic request recovery.',{quiet:kind==='quietReject',onEnd:v=>{ends.push(v);clearTimeout(timer);resolve(true);}});
+          });
+          return {completed,ends,reports,failed:SRC_VOICE.fail,pending:!!SRC_VOICE.pendingHistory,held:ST_HUSH};
+        }finally{authVoice=saved.auth;status=saved.status;SRC_VOICE.muteFail=false;SRC_VOICE.fail=0;}
+      },kind);
+      ok(result.completed&&JSON.stringify(result.ends)==='[false]'&&!result.pending&&!result.held&&
+        result.failed===(kind==='staleReject'?0:-1)&&result.reports.length===(kind==='throw'||kind==='reject'?1:0),
+        kind+': request failure completes once and only current audible errors are reported: '+JSON.stringify(result));
+    }
+    for(const kind of ['notPlaying','playing','pauseThrows']){
+      const result=await p.evaluate(async kind=>{
+        const original=window.Audio, ends=[], starts=[]; let media;
+        try{
+          window.Audio=function(url){
+            const listeners={}; media={ended:false,onended:null,onerror:null,
+              addEventListener:(n,f)=>(listeners[n]??=[]).push(f),
+              emit:n=>(listeners[n]||[]).forEach(f=>f()),
+              play(){if(kind==='playing')this.emit('playing');return Promise.resolve();},
+              pause(){if(kind==='pauseThrows')throw Error('synthetic pause failure');}};
+            return media;
+          };
+          stSrcSpeak('Synthetic stopped voice.',{onPlay:()=>starts.push(true),onEnd:v=>ends.push(v)});
+          await new Promise(resolve=>setTimeout(resolve,100));
+          const allocated=!!media&&SRC_VOICE.el===media;
+          srcVoiceCut();
+          const atCut={ends:ends.slice(),starts:starts.length,empty:!SRC_VOICE.el&&!SRC_VOICE.url};
+          if(media){media.emit('playing');media.emit('pause');}
+          srcVoiceCut();
+          await new Promise(resolve=>setTimeout(resolve,SRC_TAIL_MS+150));
+          return {allocated,atCut,ends,starts:starts.length,held:ST_HUSH,live:__mic.live()};
+        }finally{window.Audio=original;}
+      },kind);
+      const played=kind==='playing';
+      ok(result.allocated&&result.atCut.empty&&JSON.stringify(result.atCut.ends)===JSON.stringify([played])&&
+        result.atCut.starts===Number(played)&&JSON.stringify(result.ends)===JSON.stringify([played])&&
+        result.starts===Number(played)&&!result.held&&result.live,
+        kind+': cutting completes once even without pause event; late playback cannot revive it: '+JSON.stringify(result));
+    }
+    ok(!p.errs.length,'local media setup failures produce no page errors: '+p.errs.join(' | '));
     await p.cx.close();
   }
 
