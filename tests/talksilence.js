@@ -393,14 +393,26 @@ const lostOk = p => !(p.lost || []).length;
     if (SHOTS) await snap(p, 'talk-pressed-early-1600.png');
 
     /* 1 and 2, silence, sampled for nine seconds from the press */
-    const silent = []; let engagedEver = false, wordEver = '';
+    const silent = [], breaths = []; let engagedEver = false, wordEver = '', listenAll = true;
     while (Date.now() - t0 < 9500) {
       silent.push(await p.evaluate(() => window.__bright()));
       const f = await face(p); if (f.engaged || f.reading || f.speaking) engagedEver = true; if (f.word) wordEver = f.word;
+      const b = await p.evaluate(() => { const s = SrcFace.state(); return { br: s.breath, act: s.act }; });
+      breaths.push(b.br); if (!(b.act > 0)) listenAll = false;
       await p.waitForTimeout(250); }
-    const over = silent.filter(x => x > restMax * 1.5).length;
     ok(!engagedEver && wordEver === '', 'Talk on and nothing said: the face never reports engaged, reading, speaking or a word, for nine seconds: ' + JSON.stringify({ engagedEver, wordEver }));
-    ok(mean(silent) < restMean * 1.4 && over <= 1, 'and the lit pixels stay at rest: mean ' + Math.round(mean(silent)) + ' against rest ' + Math.round(restMean) + ', ' + over + ' of ' + silent.length + ' samples above one and a half times the rest maximum ' + restMax);
+    /* OVERRIDDEN 3 December: this used to hold the lit pixels at rest while
+       nothing was said (18 November). His 3 December words replaced the red
+       ring with a breath inside the circle: "When it's on, I want the
+       animation inside of it to show me that it's active, not the red box
+       around it... The dots in the eyes could breathe or pulsate"
+       (01cce79e). So the extra light is now required, and what is held is
+       that it is that breath and nothing else: the listening envelope is on
+       for the whole window and the breath cycles, while the check above
+       still holds that nothing reads, speaks or prints a word. */
+    const rmq = await p.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const brLo = Math.min.apply(null, breaths), brHi = Math.max.apply(null, breaths);
+    ok(listenAll && (rmq || brHi - brLo > 0.2), 'and the light that rises is the listening breath, not a reading: listening on in every sample, breath from ' + brLo.toFixed(2) + ' to ' + brHi.toFixed(2) + ', lit mean ' + Math.round(mean(silent)) + ' against rest ' + Math.round(restMean));
     await shot(p, 'talk-silent-1600.png');
 
     /* 2 and 3, late, when the bar would have gone and the caption would still be up */
