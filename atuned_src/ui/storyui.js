@@ -1207,6 +1207,13 @@ function stRender(){
  if(glow){
   glow.setAttribute('role','button'); glow.setAttribute('tabindex','0');
   glow.classList.toggle('on',ST_LISTEN);
+  /* THE FACE BREATHES WHILE LISTENING, 3 December, instead of the red ring
+     .st-glow.on used to draw (shell/head.html). Handed a reader, not a
+     value: ST_LISTEN is written in more than ten places here and in
+     ui/stksay.js, not all of them followed by a render, so the face reads
+     it every frame and can never be a render behind. Speaking needs
+     nothing here: SrcFace.voice already follows the audio element. */
+  if(window.SrcFace&&typeof SrcFace.listen==='function') SrcFace.listen(function(){ return !!ST_LISTEN; });
   glow.setAttribute('aria-label',ST_LISTEN?'Listening. Press to stop talking to Source AI.':'Press to talk to Source AI.');
   glow.onclick=stMic;
   glow.onkeydown=function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); stMic(); } };}
@@ -1450,7 +1457,8 @@ function stHeroPlace(){
  if(typeof document==='undefined')return;
  var flow=document.getElementById('stflow'), jr=document.getElementById('stjr'),
   stage=document.getElementById('stage'), cv=document.getElementById('srcface');
- if(!flow||!jr||!stage||!flow.classList.contains('st-simple'))return;
+ if(!flow||!jr||!stage)return;
+ var simple=flow.classList.contains('st-simple');
  /* the circle moves when a sibling in #stjr grows or shrinks (the live
     caption, the Commit bar) and when the window does, and neither is a
     render; one observer, re-pointed only when stRender has built a new
@@ -1462,35 +1470,10 @@ function stHeroPlace(){
   ST_HERO_RO.disconnect(); ST_HERO_RO.observe(stage); if(cv)ST_HERO_RO.observe(cv);
   [].forEach.call(jr.querySelectorAll('#stjr > *, .st-glow > *'),function(n){ ST_HERO_RO.observe(n); }); }
  var vis=function(e){ return !!(e&&e.getClientRects().length&&getComputedStyle(e).display!=='none'); };
- /* MIC IS GONE, DASH JOINS THE LEFT GROUP, 1 December, same move as the
-    markup: both live controls left of the circle now (#sttype, #stdash),
-    none on the right. Talking is the circle's own press (.st-glow,
-    stWire), which this function does not place, since it is not a
-    separate control drifting around the stage. */
- var ty=document.getElementById('sttype'), dash=document.getElementById('stdash'), ap=document.getElementById('stapply');
- var left=[ty,dash].filter(vis), right=[].filter(vis), low=[ap].filter(vis);
- /* every inline place this function wrote comes off first, so a control
-    whose circle has gone falls back to its corner rule */
- [ty,dash,ap].forEach(function(e){ if(e){ e.style.left=e.style.top=e.style.right=e.style.bottom=''; } });
- if(!cv||cv.hidden||!jr.contains(cv))return;
- var c=cv.getBoundingClientRect(); if(!(c.width>0&&c.height>0))return;
- var cx=c.left+c.width/2, cy=c.top+c.height/2, R=Math.max(12,Math.min(c.width,c.height)/2-2)+ST_HERO_GAP;
- var b=stage.getBoundingClientRect();
- var x0=b.left+ST_HERO_EDGE, x1=b.right-ST_HERO_EDGE, y0=b.top+ST_HERO_EDGE, y1=b.bottom-ST_HERO_EDGE;
- var gap=8, wOf=function(list){ return list.reduce(function(s,e,k){ return s+e.getBoundingClientRect().width+(k?gap:0); },0); },
-  hOf=function(list){ return list.reduce(function(m,e){ return Math.max(m,e.getBoundingClientRect().height); },0); };
- var lw=wOf(left), rw=Math.max(wOf(right),wOf(low));
- /* the inner edge of each group, out from the vertical axis: the diagonal,
-    or less where a group would leave the stage, the same for all three */
- var dx=Math.max(0,Math.min(R/Math.SQRT2, cx-lw-x0, x1-rw-cx));
- var dy=dx<R?Math.sqrt(R*R-dx*dx):0;
- /* in the control's own containing block, found by measuring and not by
-    asking. offsetParent was asked first and placed Commit 78 pixels low at
-    1600: a fixed element's offsetParent is always null, but its containing
-    block here is not the screen, an ancestor with a transform holds it, so
-    "fixed means the screen" was wrong. Set it at the corner it already
-    has, read where that landed, and move it by the difference, which is
-    right for any containing block there is. */
+ var dot=jr.querySelector('.st-dot');
+ /* put() AND dot ABOVE ARE HOISTED, 3 December, so the full dashboard's
+    own branch below can use them too; both used to sit further down,
+    declared once, when only the mini view ever reached this function. */
  /* NOTHING SLIDES WHILE IT IS PLACED, 18 November, his words: "the commit
     button keeps jumping to the upper left-hand corner every like 10
     seconds, briefly." Measured: the button was not jumping, it was
@@ -1513,11 +1496,86 @@ function stHeroPlace(){
   e.style.left=Math.round(x-o.left)+'px'; e.style.top=Math.round(y-o.top)+'px';
   e.getBoundingClientRect();
   e.style.transition=tr; };
+ if(!simple){
+  /* THE FULL DASHBOARD'S OWN DOT, 3 December, his words: "that red dot in
+     the upper right hand side of the main dashboard, make it symmetrical
+     across from the mini dashboard icon, so they're on the same level."
+     Here the keyboard and Dashboard stay plain header buttons (.st-hdbtns,
+     in flow, never floated: the arc math below belongs to the mini view
+     alone, where both controls really do orbit the circle), so the dot
+     has no matching floated control to pair with. It mirrors off the
+     stage's own edges instead, at Dashboard's own row height, the one
+     real anchor this view has: the same inset Dashboard keeps from the
+     stage's left edge, kept from the stage's right edge for the dot, both
+     at Dashboard's own vertical centre. Without this the dot falls back
+     to its plain CSS corner (.st-glow's own top:10px;right:10px, shell/
+     head.html), the same wrong-box bug the mini dot already had, 2
+     December, before stHeroPlace existed to fix it there. */
+  if(dot)dot.style.left=dot.style.top=dot.style.right=dot.style.bottom='';
+  var dashF=document.getElementById('stdash');
+  if(!dot||!dashF||!vis(dashF))return;
+  var sb=stage.getBoundingClientRect(), dar=dashF.getBoundingClientRect(), dor=dot.getBoundingClientRect();
+  put(dot,sb.right-(dar.left-sb.left)-dor.width,dar.top+(dar.height-dor.height)/2);
+  return;}
+ /* MIC IS GONE, DASH JOINS THE LEFT GROUP, 1 December, same move as the
+    markup: both live controls left of the circle now (#sttype, #stdash),
+    none on the right. Talking is the circle's own press (.st-glow,
+    stWire), which this function does not place, since it is not a
+    separate control drifting around the stage.
+    OVERRIDDEN, 3 December, his own screenshot, a yellow X drawn on the
+    side he wants it back on: "you move the dashboard icon opposite of
+    the side that I had it on." Dashboard moves to the right group alone;
+    the keyboard stays the one control left of the circle. */
+ var ty=document.getElementById('sttype'), dash=document.getElementById('stdash'), ap=document.getElementById('stapply');
+ /* THE RECORDING DOT FOLLOWS THE CIRCLE TOO, 2 December, a real bug his own
+    report caught: "there's a record button in the upper right-hand side
+    that's not symmetrical with the rest of this layout." .st-dot's own CSS
+    (shell/head.html) pins it to .st-glow's corner, top:10px;right:10px, on
+    the reasoning above this function: the circle is drawn on a canvas sized
+    to fill whatever box it is given, not to .st-glow's own bounds, so that
+    corner sits wherever .st-glow happens to be wide or tall, nowhere near
+    the ring everyone is actually looking at (measured at 1600: the dot over
+    200 pixels right of the circle's own edge, and above it entirely). Same
+    fix as Talk, the keyboard and Dashboard already have: read the real
+    circle off the canvas, place the dot from that, not from a rule that
+    assumes one box holds both. */
+ var left=[ty].filter(vis), right=[dash].filter(vis), low=[ap].filter(vis);
+ /* every inline place this function wrote comes off first, so a control
+    whose circle has gone falls back to its corner rule */
+ [ty,dash,ap,dot].forEach(function(e){ if(e){ e.style.left=e.style.top=e.style.right=e.style.bottom=''; } });
+ if(!cv||cv.hidden||!jr.contains(cv))return;
+ var c=cv.getBoundingClientRect(); if(!(c.width>0&&c.height>0))return;
+ var cx=c.left+c.width/2, cy=c.top+c.height/2, radius0=Math.max(12,Math.min(c.width,c.height)/2-2),
+  R=radius0+ST_HERO_GAP;
+ var b=stage.getBoundingClientRect();
+ var x0=b.left+ST_HERO_EDGE, x1=b.right-ST_HERO_EDGE, y0=b.top+ST_HERO_EDGE, y1=b.bottom-ST_HERO_EDGE;
+ var gap=8, wOf=function(list){ return list.reduce(function(s,e,k){ return s+e.getBoundingClientRect().width+(k?gap:0); },0); },
+  hOf=function(list){ return list.reduce(function(m,e){ return Math.max(m,e.getBoundingClientRect().height); },0); };
+ var lw=wOf(left), rw=Math.max(wOf(right),wOf(low));
+ /* the inner edge of each group, out from the vertical axis: the diagonal,
+    or less where a group would leave the stage, the same for all three */
+ var dx=Math.max(0,Math.min(R/Math.SQRT2, cx-lw-x0, x1-rw-cx));
+ var dy=dx<R?Math.sqrt(R*R-dx*dx):0;
+ /* in the control's own containing block, found by measuring and not by
+    asking. offsetParent was asked first and placed Commit 78 pixels low at
+    1600: a fixed element's offsetParent is always null, but its containing
+    block here is not the screen, an ancestor with a transform holds it, so
+    "fixed means the screen" was wrong. Set it at the corner it already
+    has, read where that landed, and move it by the difference, which is
+    right for any containing block there is. put() itself is hoisted above
+    now, shared with the full dashboard's own branch; this is still where
+    it is used for the arc. */
  var th=Math.max(hOf(left),hOf(right)), top=Math.max(y0,cy-dy-th);
  var x=cx-dx-lw;
  left.forEach(function(e){ put(e,x,top+(th-e.getBoundingClientRect().height)/2); x+=e.getBoundingClientRect().width+gap; });
  right.forEach(function(e){ put(e,cx+dx,top+(th-e.getBoundingClientRect().height)/2); });
- low.forEach(function(e){ put(e,cx+dx,Math.min(y1-e.getBoundingClientRect().height,cy+dy)); });}
+ low.forEach(function(e){ put(e,cx+dx,Math.min(y1-e.getBoundingClientRect().height,cy+dy)); });
+ /* the dot sits on the ring itself, at its own top right, the same 45
+    degree spot a notification badge takes on a round avatar: outside the
+    stroke by a few pixels, never outside the bezel the way GAP holds the
+    four controls above off the circle entirely. */
+ if(dot){ var dr=dot.getBoundingClientRect(), dk=radius0*Math.SQRT1_2+3;
+  put(dot,cx+dk-dr.width/2,cy-dk-dr.height/2); }}
 
 /* ============================================================
    THE PAGE'S OWN STATE. None of it is a reading: which way the lanes are
@@ -1686,14 +1744,17 @@ function stImpsSwitch(k){
 function stImpsVault(){
  var v=document.getElementById('impvault'); if(!v)return;
  if(S.tab!==TAB.IMPRINTS){ if(v.innerHTML)v.innerHTML=''; return; }
- var n=stVaultRows().length, oldScroll=v.querySelector(':scope > .imps-scroll');
- var scroll=oldScroll?oldScroll.scrollTop:v.scrollTop;
- impPanePaint(v,'<div class="ip-hd"><span class="pm-eye" id="impvhd"></span>'
+ var n=stVaultRows().length;
+ v.innerHTML='<div class="ip-hd"><span class="pm-eye" id="impvhd"></span>'
   +'<span class="ip-n">'+(n||'\u2013')+'</span></div>'
-  +'<div class="imps-vl" id="impvl"></div>',
-  '<div class="ip-bar"><span class="ip-sel">'+(n?n+(n===1?' point released':' points released'):'')+'</span></div>');
- stVaultPaint(document.getElementById('impvhd'),document.getElementById('impvl'));
- v.querySelector(':scope > .imps-scroll').scrollTop=scroll;}
+  +'<div class="imps-vl" id="impvl"></div>';
+ /* THE FOOT BAR IS #impbar, 2 December, outside what scrolls: see head.html
+    and ui/imprints.js's own note on #impbar for the real fix this is part
+    of, same bar the bank's own pane paints there, so the two panes' feet
+    stay level whichever is up, foot bar the same height as the bank's. */
+ var ib=document.getElementById('impbar');
+ if(ib)ib.innerHTML='<div class="ip-bar"><span class="ip-sel">'+(n?n+(n===1?' point released':' points released'):'')+'</span></div>';
+ stVaultPaint(document.getElementById('impvhd'),document.getElementById('impvl'));}
 function stImpsWire(){
  var w=document.getElementById('impsw'); if(!w||w.dataset.on)return; w.dataset.on='1';
  w.addEventListener('click',function(e){
@@ -1717,7 +1778,7 @@ function stImpsRender(){
    sits in the document asserting a stale reading. The drill's column goes
    with it, since imp-sel is this page's alone. */
 function stImpsClear(){
- ['imp','impvault','strel','impsmp'].forEach(function(id){
+ ['imp','impvault','impbar','strel','impsmp'].forEach(function(id){
   var e=document.getElementById(id); if(e&&e.innerHTML)e.innerHTML='';});
  document.body.classList.remove('imp-sel');}
 
@@ -2091,7 +2152,7 @@ function stOwn(){
   if(typeof pPersist==='function'&&!pPersist()&&typeof status==='function')
    status('This browser would not save. The words you left in the Journal are on this page and not on your record.','fail');}
  if(ST_LISTEN||ST_WANT_LISTEN){ ST_WANT_LISTEN=false; ST_LISTEN=false; ST_LISTEN_T0=null; ST_LIVE='';
-  try{ if(ST_REC)ST_REC.stop(); }catch(e){} stMicAnnounce(); }
+  try{ if(ST_REC)ST_REC.stop(); }catch(e){} stMicSilentDisarm(); stMicAnnounce(); }
  ST_OWN=cur;
  srcVoiceReconcilePeer();
  srcChangeHistory(null);
@@ -5190,7 +5251,9 @@ function stRelModel(){
    and a wave */
 var ST_FLD_IC={speed:'<path d="M4.5 16a7.5 7.5 0 0 1 15 0"/><path d="M12 16l3.6-4.2"/><circle cx="12" cy="16" r="1.3"/>',
  dose:'<path d="M5 9.5h12.5l-3-3M19 14.5H6.5l3 3"/>',
- tone:'<path d="M4 12h1.5M8 8.5v7M12 5.5v13M16 9v6M20 11v2"/>'};
+ tone:'<path d="M4 12h1.5M8 8.5v7M12 5.5v13M16 9v6M20 11v2"/>',
+ /* a speech bubble, for the fourth cell below */
+ voice:'<path d="M4 7.5a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v5a3 3 0 0 1-3 3h-6.5l-3.8 2.8v-2.8H7a3 3 0 0 1-3-3v-5z"/>'};
 function stReframeDraft(){
  if(!srcHistoryAllowed(SRC_HISTORY_GRANT)||STV.unsaved||ST_TEXT.trim())return null;
  return srcCheckingReframe(CURP,STV.lastT,true);
@@ -5294,8 +5357,29 @@ function stRelPanel(){
      own, separate gate from showOnly()); moving it inside rel-fields ties
      its visibility to theirs too, which reads as one setting group doing
      one job (how the run plays) rather than a regression, since nothing
-     here is a run control a worked example could act on anyway. */
-  +(showOnly()?'':'<div class="rel-fields st-fields">'
+     here is a run control a worked example could act on anyway.
+     VOICE JOINS IT HERE, 2 December, his words: "I see audio. I don't see
+     binaural unless it's audio... it seems like one of the voice styles is
+     missing." Real gap, confirmed: this panel's own Release button
+     (#strun) fires the exact same run as the full card (ui/release.js,
+     relgo), so narration already plays here whenever the full card's own
+     Voice preference is on, but nothing on this panel let a person set
+     that preference, or even see it exists, before pressing Release. The
+     fix mirrors how Binaural got here: its own compact cell, same
+     accTog/relAudioSet pair the full card's Voice switch already writes
+     (relVoiceWanted, relAudioSet('voice',...)), so there is still one
+     switch and not a second one. The grid's own column count is read off
+     --fldn now rather than fixed at three, since a profile without
+     bedCan() or relVoiceCan() still has to lay out 2, 3 or 4 cells
+     evenly. The deeper choice, Guided against Audiobook pacing
+     (#relplaymode, ui/release.js), stays on the full card only: a four
+     word select does not fit a cell this narrow without crowding the two
+     number fields beside it, and a person who cares sets it once there
+     and it holds for a run started from here too, the same way the
+     Narrator pick already does. */
+  +(showOnly()?'':(function(){
+   var fldn=2+(typeof bedCan==='function'&&bedCan()?1:0)+(typeof relVoiceCan==='function'&&relVoiceCan()?1:0);
+   return '<div class="rel-fields st-fields" style="--fldn:'+fldn+'">';})()
    /* PACE READ RUN SPEED ALREADY ON THE CARD, round LY, his words then:
       "run speed instead of pace." This panel never got that update; round
       of 29 October his words made it plain it still said Pace, so it now
@@ -5339,18 +5423,34 @@ function stRelPanel(){
     /* its header is printed here like the other two now, so accTog's own
        label is hidden in the shell and the switch's aria-label names it */
     ?'<div class="st-relsws st-fld" title="Binaural tone"><span class="st-fldh" aria-hidden="true"><svg viewBox="0 0 24 24">'+ST_FLD_IC.tone+'</svg>Audio</span>'+accTog('Binaural tone','strtone',typeof relToneOn==='function'&&relToneOn(),'')+'</div>':'')
+   /* VOICE, its own cell, 2 December: see THE BINAURAL TOGGLE MOVES INTO
+      THIS SAME ROW above for the reason it is here and not a new row, and
+      VOICE JOINS IT HERE for why. Same gate shape as Binaural's own
+      (relVoiceCan, not bedCan), same accTog/strtone pattern, its own id
+      so the two switches cannot collide. */
+  +((typeof accTog==='function'&&typeof relVoiceCan==='function'&&relVoiceCan())
+    ?'<div class="st-relsws st-fld" title="Voice narration"><span class="st-fldh" aria-hidden="true"><svg viewBox="0 0 24 24">'+ST_FLD_IC.voice+'</svg>Voice</span>'+accTog('Voice narration','strvoice',typeof relVoiceWanted==='function'&&relVoiceWanted(),'')+'</div>':'')
   +'</div>')
   /* ENABLED ON A SELECTION, NOT ON A PRICE, so a spent allowance still
      reaches the card that refuses it and says why. */
-  /* THE EXAMPLE'S OWN NOTE IS GONE FROM THIS FOOT, 1 December, his words:
-     "that text at the lower left side of the release where it says a
-     worked example shows, get rid of that shit." OVERRIDES the 27 November
-     ruling that put it back here (the Dashboard note above, kept for the
-     record of what changed): the button shows on an example the same as it
-     does on a real profile now, and the real guard (showRefuse) is still
-     what stops a press from doing anything on one, the same route every
-     other write on an example already goes through, so a refusal is said
-     once, at the press, rather than pre-empted here with a paragraph. */
+  /* THE NOTE IS BACK, 1 December, round 2, and this is why. His words
+     earlier the same round, "that text at the lower left side of the
+     release where it says a worked example shows, get rid of that shit,"
+     were read as license to delete the whole branch and let the real
+     button render on an example too (committed, briefly, as 2883fe8b).
+     That broke examples-showonly.js 80 ways, every example profile on
+     both release doors, because the test holds a load-bearing, 16 October
+     ruling in his own words: "the customer who selects any of the tiers
+     cannot run a profile's inference... otherwise that's cheating." An
+     example shows a PREVIEW LINE exactly where Run release would sit,
+     never the live button, on every tier, and showNote/showLine (ui/
+     personas.js) is the one shared sentence that already does this for
+     Story and Intake too, so shortening or dropping it here alone would
+     leave three doors saying the same thing two different ways. Restored
+     rather than silently left broken, per the standing rule that a literal
+     instruction stands aside only where a seat names a real reason once:
+     this is that once. The wording itself is still his to shorten. */
+  +(showOnly()?showNote('release','st-show'):
   /* RELEASE, not Run release, round of 29 October, his words: "change run
      release to just release." The card's own button (ui/release.js)
      renamed the same way, same reason the fields above stay matched. */
@@ -5358,10 +5458,10 @@ function stRelPanel(){
      addresses this press runs, so a row tapped out of the run is seen to
      leave it at the one control that starts it. Named in the title and
      the label, never a bare figure, the unpack rule. */
-  +'<button type="button" class="st-go" id="strun"'+(M.sel.length?' aria-label="Release, '+M.sel.length
+  '<button type="button" class="st-go" id="strun"'+(M.sel.length?' aria-label="Release, '+M.sel.length
      +(M.sel.length===1?' address':' addresses')+'" title="Release the '+M.sel.length
      +(M.sel.length===1?' address':' addresses')+' ticked above"':' disabled')+'>Release'
-    +(M.sel.length?'<b class="st-gon" aria-hidden="true">'+M.sel.length+'</b>':'')+'</button>'+'</div>';
+    +(M.sel.length?'<b class="st-gon" aria-hidden="true">'+M.sel.length+'</b>':'')+'</button>')+'</div>';
  e.innerHTML=o;
  /* lit from within, in the heaviest selected seat's colour, as bright as
     that address is heavy. Round HX, B, which he did not strike.
@@ -5394,6 +5494,14 @@ function stRelPanel(){
  if((f=document.getElementById('strtone')))f.onclick=function(){
   if(typeof relToneOn!=='function'||typeof uiSet!=='function')return;
   relAudioSet('tone',!relToneOn());
+  if(typeof relRender==='function')relRender();
+  stRelPanel();};
+ /* VOICE, the same pair of calls as Binaural just above, writing the one
+    preference the full card's own Voice switch already reads and writes
+    (relVoiceWanted/relAudioSet('voice',...)), 2 December. */
+ if((f=document.getElementById('strvoice')))f.onclick=function(){
+  if(typeof relVoiceWanted!=='function'||typeof relAudioSet!=='function')return;
+  relAudioSet('voice',!relVoiceWanted());
   if(typeof relRender==='function')relRender();
   stRelPanel();};
  var reframe=document.getElementById('srcdraftreframe');
@@ -6079,7 +6187,7 @@ function stMicStartFail(err){
    measured landing after this one and writing over it, so the person read
    "could not speak that line" where the line saying typing works should be. */
 function stVoiceCant(msg){
- ST_LISTEN=false; ST_LISTEN_T0=null; ST_WANT_LISTEN=false;
+ ST_LISTEN=false; ST_LISTEN_T0=null; ST_WANT_LISTEN=false; stMicSilentDisarm();
  /* MUTE THE FAILURE LINE, DO NOT KILL THE GREETING, 12 November. See the
     note at stSrcSpeak's own muteFail read: a microphone failure is an
     input problem, not a reason to throw away an output request that may
@@ -6128,7 +6236,7 @@ function stType(){
  ST_WANT_LISTEN=false;
  srcVoiceReconcilePeer();
  if(ST_REC&&ST_LISTEN){ try{ ST_REC.stop(); }catch(e){} }
- ST_LISTEN=false; ST_LISTEN_T0=null; ST_LIVE='';
+ ST_LISTEN=false; ST_LISTEN_T0=null; ST_LIVE=''; stMicSilentDisarm();
  STV.typed=true; STV.focus='write'; stRender();
  var ta=document.getElementById('sttext');
  if(ta){ ta.focus(); var n=ta.value.length; try{ ta.setSelectionRange(n,n); }catch(e){} }}
@@ -6145,7 +6253,7 @@ function stMic(){
  /* the Insight well's button holds its own recogniser (ui/stksay.js); Talk
     pressed here takes the microphone back, so two never run at once */
  if(typeof stkSayCut==='function'&&stkSayCut()){ STK_SAY.line=''; try{ stkSayPaint(); }catch(e){} }
- if(ST_REC&&ST_LISTEN){ ST_WANT_LISTEN=false; srcVoiceReconcilePeer(); ST_REC.stop(); ST_LISTEN=false; ST_LISTEN_T0=null; stRender(); return; }
+ if(ST_REC&&ST_LISTEN){ ST_WANT_LISTEN=false; srcVoiceReconcilePeer(); ST_REC.stop(); ST_LISTEN=false; ST_LISTEN_T0=null; stMicSilentDisarm(); stRender(); return; }
  /* Chat pressed from a box Type instead opened goes back to the
     conversation, so the two never both write the entry (see stType). Only
     here, past the two refusals above, which put the forced box in its
@@ -6215,6 +6323,7 @@ function stMic(){
     itself. */
  ST_REC.onresult=function(e){var fin='',live='';
   if(rec!==ST_REC||ST_HUSH)return;
+  ST_MIC_HEARD=true;
   var hidAt=maskedRuns(ST_TEXT).length;
   for(var i=e.resultIndex;i<e.results.length;i++){
    var t=e.results[i][0].transcript;
@@ -6266,8 +6375,8 @@ function stMic(){
     are put back on the new one. */
  ST_REC.onend=function(){ if(rec!==ST_REC)return; ST_LIVE=''; ST_REC_ON=false;
   if(ST_WANT_LISTEN&&ST_HUSH){ stRender(); return; }
-  if(ST_WANT_LISTEN){ try{ stMicGo(); stRender(); return; }catch(err){} }
-  ST_WANT_LISTEN=false; ST_LISTEN=false; ST_LISTEN_T0=null;
+  if(ST_WANT_LISTEN){ try{ stMicGo(); stMicSilentArm(); stRender(); return; }catch(err){} }
+  ST_WANT_LISTEN=false; ST_LISTEN=false; ST_LISTEN_T0=null; stMicSilentDisarm();
   stRenderKeep();};
  ST_REC.onerror=function(e){var code=(e&&e.error)||'unknown';
   if(rec!==ST_REC)return;
@@ -6276,7 +6385,7 @@ function stMic(){
   if(code==='no-speech')return;
   /* aborted while Source AI speaks is the pause itself, not a failure */
   if(code==='aborted'&&ST_HUSH)return;
-  ST_WANT_LISTEN=false; ST_LISTEN=false; ST_LISTEN_T0=null; ST_LIVE='';
+  ST_WANT_LISTEN=false; ST_LISTEN=false; ST_LISTEN_T0=null; ST_LIVE=''; stMicSilentDisarm();
   /* the recording failed, so its own failure line must not land on top of
      the one this error already wrote (measured 3 November: "could not
      speak that line" overwrote "no microphone found"). The greeting
@@ -6289,7 +6398,18 @@ function stMic(){
   stMicSay(code);};
  try{ stMicGo(); }
  catch(err){ stMicStartFail(err); return; }
- ST_START_FAIL=0; ST_LISTEN=true; ST_LISTEN_T0=performance.now(); stRender();
+ /* PRESSING TALK IS ASKING FOR HER, TOO, 2 December, a real bug his own
+    report caught: "I go to click Source AI, and it disappears." Since 1
+    December the whole circle is the talk control (the note above this
+    function), so a press of it IS the deliberate "ask for her on purpose"
+    gesture the Hello ring exists for (stHello, its own 21 November ruling),
+    not a second, unrelated action. stHello set ST_HELLO_ON itself; a press
+    that starts listening never did, so stUniSync's own loaded check (above,
+    "loaded up" reads ST_TEXT, a kept reading, or ST_HELLO_ON) read false on
+    a blank, never-greeted record and parked her the instant the render below
+    ran, mid press, which is the one moment she should be on screen. */
+ ST_HELLO_ON=true;
+ ST_START_FAIL=0; ST_LISTEN=true; ST_LISTEN_T0=performance.now(); stMicSilentArm(); stRender();
  /* NO BAR AND NO MOTION FOR AN OPEN MICROPHONE, 18 November. The line that
     stood here was status('Listening. Press again to stop.','ok'), which is
     now the hidden announcement stRender makes (stMicAnnounce). The greeting
@@ -6661,6 +6781,28 @@ function stSrcSpeak(line,o){
    house rule for anything that can fail, rather than leaving a button that
    says Listening over a microphone that is off. */
 var ST_HUSH=false, ST_REC_ON=false, ST_REC_DONE={};
+/* A REAL SILENT HANG, 3 December, his own report: "look into why it's not
+   listening to me," against a screenshot carrying Firefox's own "Set up
+   speech recognition? ...a ~141 MB download will start" prompt. start()
+   can succeed, the button can read Listening, and the browser's own
+   on-device speech engine can still produce nothing at all, neither a
+   result nor an error, for as long as that one-time setup is not done
+   (or has failed) -- a real failure mode this file had no detection for,
+   since every existing line here answers a result or an error the
+   browser actually sent, and this is the case where it sends neither.
+   Armed the moment listening starts, cleared the moment anything real
+   arrives or listening ends any other way; if nothing has by the time it
+   fires, it says so once, in the one place a failure is ever said. */
+var ST_MIC_HEARD=false, ST_MIC_SILENT_T=0, ST_MIC_SILENT_MS=9000;
+function stMicSilentArm(){
+ ST_MIC_HEARD=false; clearTimeout(ST_MIC_SILENT_T);
+ ST_MIC_SILENT_T=setTimeout(function(){
+  if(ST_LISTEN&&!ST_MIC_HEARD)
+   status('Still listening, nothing heard yet. If your browser asked to set up '
+    +'speech recognition (a one-time download), finish that first, then press '
+    +'Talk again. Typing works now.','fail');
+ },ST_MIC_SILENT_MS);}
+function stMicSilentDisarm(){ clearTimeout(ST_MIC_SILENT_T); ST_MIC_SILENT_T=0; }
 /* A RENDER FROM THE RECOGNISER KEEPS THE BOX'S FOCUS. stRender writes the
    whole Journal, so #sttext is a new node after it and the focus and caret
    stay with the old one. Lifted out of ST_REC.onend, where it went in on 3
@@ -6705,7 +6847,7 @@ function stHushLift(){
  ST_HUSH=false;
  if(!ST_WANT_LISTEN||!ST_REC||ST_REC_ON)return;
  try{ stMicGo(); stRender(); }
- catch(err){ ST_WANT_LISTEN=false; ST_LISTEN=false; ST_LISTEN_T0=null; stRender();
+ catch(err){ ST_WANT_LISTEN=false; ST_LISTEN=false; ST_LISTEN_T0=null; stMicSilentDisarm(); stRender();
   /* the button's own word, Chat, see stRender: a status line that names a
      control by another word sends a person looking for a button that is
      not there */

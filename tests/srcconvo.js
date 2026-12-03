@@ -450,12 +450,21 @@ function voiceSetupUrls(previous,allocated,revoked,expectedNew){
       return { on: true, pct: 100 * diff / n, gold, engaged: SrcFace.state().engaged }; });
     const mean = xs => xs.reduce((a, x) => a + x, 0) / xs.length;
     const rest = []; for (let i = 0; i < 3; i++) { rest.push(await probe()); await p.waitForTimeout(500); }
+    /* OVERRIDDEN IN PART, 3 December, his words: "When it's on, I want the animation inside of it to
+       show me that it's active... The dots in the eyes could breathe or pulsate." While the microphone is
+       live the dots now breathe on purpose (SrcFace.listen, ui/srcface.js), so the pixel limits below
+       are read once Talk is pressed again and the breath has eased out, which is what the 18 November
+       report was about: the beat and trace running on for the rest of the page's life. While listening
+       the circle must breathe and still never engage: no centre beat, no pattern trace. */
     await talk(p); await p.waitForTimeout(1800);
-    const quiet = []; for (let i = 0; i < 5; i++) { quiet.push(await probe()); await p.waitForTimeout(400); }
-    const rp = mean(rest.map(x => x.pct)), qp = mean(quiet.map(x => x.pct)), rg = Math.max(...rest.map(x => x.gold)), qg = mean(quiet.map(x => x.gold));
-    ok(rest.every(x => x.on) && quiet.every(x => x.on), 'the circle is on screen to be measured, on a record with a reading');
-    ok(quiet.every(x => !x.engaged), 'Talk pressed, the greeting over, nothing said: the circle is not engaged in any of the ' + quiet.length + ' samples');
-    ok(qp <= rp * 1.2 + 0.3, 'and it moves no more than it did at rest: ' + qp.toFixed(2) + ' percent of its pixels change in 700 ms, at rest ' + rp.toFixed(2));
+    const quiet = []; for (let i = 0; i < 5; i++) { quiet.push({ ...(await probe()), act: await p.evaluate(() => SrcFace.state().act) }); await p.waitForTimeout(400); }
+    ok(quiet.every(x => x.act > 0.9), 'Talk pressed, the microphone live: the dots breathe, act ' + JSON.stringify(quiet.map(x => +x.act.toFixed(2))));
+    await p.evaluate(() => { if (ST_LISTEN) stMic(); }); await p.waitForTimeout(1800);
+    const after = []; for (let i = 0; i < 5; i++) { after.push(await probe()); await p.waitForTimeout(400); }
+    const rp = mean(rest.map(x => x.pct)), qp = mean(after.map(x => x.pct)), rg = Math.max(...rest.map(x => x.gold)), qg = mean(after.map(x => x.gold));
+    ok(rest.every(x => x.on) && quiet.every(x => x.on) && after.every(x => x.on), 'the circle is on screen to be measured, on a record with a reading');
+    ok(quiet.every(x => !x.engaged) && after.every(x => !x.engaged), 'Talk pressed, the greeting over, nothing said, then stopped: the circle is not engaged in any of the ' + (quiet.length + after.length) + ' samples');
+    ok(qp <= rp * 1.2 + 0.3, 'and once stopped it moves no more than it did at rest: ' + qp.toFixed(2) + ' percent of its pixels change in 700 ms, at rest ' + rp.toFixed(2));
     ok(qg <= rg + 10, 'and the gold trace is not drawn: ' + Math.round(qg) + ' gold pixels against ' + rg + ' at rest');
     await p.cx.close();
   }
