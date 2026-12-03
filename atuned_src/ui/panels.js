@@ -1708,6 +1708,21 @@ function bootUniT(fade){
 function uniHandBack(){
  var un=(typeof S!=='undefined'&&S&&typeof TAB!=='undefined'&&S.tab===TAB.STORY)?document.getElementById('stuni'):null;
  if(un&&typeof uniMount==='function'){
+  /* AND THE NEXT RENDER MUST AGREE SHE STAYS, 3 December, a real bug his
+     own words caught: "sometimes it shows up, sometimes like the circle,
+     sometimes it shows up, sometimes it doesn't." This mount always runs
+     here, idle reading or not (uniMount's own comment: "no reading exists
+     that early... the face idles there"), but stUniSync (storyui.js),
+     the gate every later render runs through, only keeps her mounted when
+     ST_TEXT, a kept reading, or ST_HELLO_ON says so. On a never-greeted,
+     unread journal none of those were true, so the very first ordinary
+     render after this hand-back (a tab change, a Dashboard press, typing
+     a letter) read the gate as false and parked her again, undoing this.
+     ST_HELLO_ON is the one of the three that never turns itself off once
+     set (stUniSync's own note), so setting it here, the same thing stMic
+     already does on its own press, makes this hand-back agree with every
+     render after it instead of fighting the next one. */
+  if(typeof ST_HELLO_ON!=='undefined')ST_HELLO_ON=true;
   uniMount(un);
   try{if(typeof uniApply==='function'&&typeof ST_PARSED!=='undefined')uniApply(ST_PARSED);}catch(e){}
  } else if(typeof uniPark==='function')uniPark();}

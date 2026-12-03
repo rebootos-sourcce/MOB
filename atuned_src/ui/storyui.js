@@ -1466,7 +1466,11 @@ function stHeroPlace(){
     markup: both live controls left of the circle now (#sttype, #stdash),
     none on the right. Talking is the circle's own press (.st-glow,
     stWire), which this function does not place, since it is not a
-    separate control drifting around the stage. */
+    separate control drifting around the stage.
+    OVERRIDDEN, 3 December, his own screenshot, a yellow X drawn on the
+    side he wants it back on: "you move the dashboard icon opposite of
+    the side that I had it on." Dashboard moves to the right group alone;
+    the keyboard stays the one control left of the circle. */
  var ty=document.getElementById('sttype'), dash=document.getElementById('stdash'), ap=document.getElementById('stapply');
  /* THE RECORDING DOT FOLLOWS THE CIRCLE TOO, 2 December, a real bug his own
     report caught: "there's a record button in the upper right-hand side
@@ -1481,7 +1485,7 @@ function stHeroPlace(){
     circle off the canvas, place the dot from that, not from a rule that
     assumes one box holds both. */
  var dot=jr.querySelector('.st-dot');
- var left=[ty,dash].filter(vis), right=[].filter(vis), low=[ap].filter(vis);
+ var left=[ty].filter(vis), right=[dash].filter(vis), low=[ap].filter(vis);
  /* every inline place this function wrote comes off first, so a control
     whose circle has gone falls back to its corner rule */
  [ty,dash,ap,dot].forEach(function(e){ if(e){ e.style.left=e.style.top=e.style.right=e.style.bottom=''; } });
@@ -2114,7 +2118,7 @@ function stOwn(){
   if(typeof pPersist==='function'&&!pPersist()&&typeof status==='function')
    status('This browser would not save. The words you left in the Journal are on this page and not on your record.','fail');}
  if(ST_LISTEN||ST_WANT_LISTEN){ ST_WANT_LISTEN=false; ST_LISTEN=false; ST_LISTEN_T0=null; ST_LIVE='';
-  try{ if(ST_REC)ST_REC.stop(); }catch(e){} stMicAnnounce(); }
+  try{ if(ST_REC)ST_REC.stop(); }catch(e){} stMicSilentDisarm(); stMicAnnounce(); }
  ST_OWN=cur;
  srcChangeHistory(null);
  ST_TEXT=''; ST_PARSED=null; ST_HELLO_ON=false; SRC_PASSED=false; SRC_SAFE_UP=false; if(typeof srcFresh==='function')srcFresh();
@@ -5771,7 +5775,7 @@ function stMicStartFail(err){
    measured landing after this one and writing over it, so the person read
    "could not speak that line" where the line saying typing works should be. */
 function stVoiceCant(msg){
- ST_LISTEN=false; ST_LISTEN_T0=null; ST_WANT_LISTEN=false;
+ ST_LISTEN=false; ST_LISTEN_T0=null; ST_WANT_LISTEN=false; stMicSilentDisarm();
  /* MUTE THE FAILURE LINE, DO NOT KILL THE GREETING, 12 November. See the
     note at stSrcSpeak's own muteFail read: a microphone failure is an
     input problem, not a reason to throw away an output request that may
@@ -5819,7 +5823,7 @@ function stType(){
   var b=document.getElementById('sttype'); if(b)b.focus(); return; }
  ST_WANT_LISTEN=false;
  if(ST_REC&&ST_LISTEN){ try{ ST_REC.stop(); }catch(e){} }
- ST_LISTEN=false; ST_LISTEN_T0=null; ST_LIVE='';
+ ST_LISTEN=false; ST_LISTEN_T0=null; ST_LIVE=''; stMicSilentDisarm();
  STV.typed=true; STV.focus='write'; stRender();
  var ta=document.getElementById('sttext');
  if(ta){ ta.focus(); var n=ta.value.length; try{ ta.setSelectionRange(n,n); }catch(e){} }}
@@ -5836,7 +5840,7 @@ function stMic(){
  /* the Insight well's button holds its own recogniser (ui/stksay.js); Talk
     pressed here takes the microphone back, so two never run at once */
  if(typeof stkSayCut==='function'&&stkSayCut()){ STK_SAY.line=''; try{ stkSayPaint(); }catch(e){} }
- if(ST_REC&&ST_LISTEN){ ST_WANT_LISTEN=false; ST_REC.stop(); ST_LISTEN=false; ST_LISTEN_T0=null; stRender(); return; }
+ if(ST_REC&&ST_LISTEN){ ST_WANT_LISTEN=false; ST_REC.stop(); ST_LISTEN=false; ST_LISTEN_T0=null; stMicSilentDisarm(); stRender(); return; }
  /* Chat pressed from a box Type instead opened goes back to the
     conversation, so the two never both write the entry (see stType). Only
     here, past the two refusals above, which put the forced box in its
@@ -5906,6 +5910,7 @@ function stMic(){
     itself. */
  ST_REC.onresult=function(e){var fin='',live='';
   if(rec!==ST_REC||ST_HUSH)return;
+  ST_MIC_HEARD=true;
   var hidAt=maskedRuns(ST_TEXT).length;
   for(var i=e.resultIndex;i<e.results.length;i++){
    var t=e.results[i][0].transcript;
@@ -5957,8 +5962,8 @@ function stMic(){
     are put back on the new one. */
  ST_REC.onend=function(){ if(rec!==ST_REC)return; ST_LIVE=''; ST_REC_ON=false;
   if(ST_WANT_LISTEN&&ST_HUSH){ stRender(); return; }
-  if(ST_WANT_LISTEN){ try{ stMicGo(); stRender(); return; }catch(err){} }
-  ST_WANT_LISTEN=false; ST_LISTEN=false; ST_LISTEN_T0=null;
+  if(ST_WANT_LISTEN){ try{ stMicGo(); stMicSilentArm(); stRender(); return; }catch(err){} }
+  ST_WANT_LISTEN=false; ST_LISTEN=false; ST_LISTEN_T0=null; stMicSilentDisarm();
   stRenderKeep();};
  ST_REC.onerror=function(e){var code=(e&&e.error)||'unknown';
   if(rec!==ST_REC)return;
@@ -5967,7 +5972,7 @@ function stMic(){
   if(code==='no-speech')return;
   /* aborted while Source AI speaks is the pause itself, not a failure */
   if(code==='aborted'&&ST_HUSH)return;
-  ST_WANT_LISTEN=false; ST_LISTEN=false; ST_LISTEN_T0=null; ST_LIVE='';
+  ST_WANT_LISTEN=false; ST_LISTEN=false; ST_LISTEN_T0=null; ST_LIVE=''; stMicSilentDisarm();
   /* the recording failed, so its own failure line must not land on top of
      the one this error already wrote (measured 3 November: "could not
      speak that line" overwrote "no microphone found"). The greeting
@@ -5991,7 +5996,7 @@ function stMic(){
     a blank, never-greeted record and parked her the instant the render below
     ran, mid press, which is the one moment she should be on screen. */
  ST_HELLO_ON=true;
- ST_START_FAIL=0; ST_LISTEN=true; ST_LISTEN_T0=performance.now(); stRender();
+ ST_START_FAIL=0; ST_LISTEN=true; ST_LISTEN_T0=performance.now(); stMicSilentArm(); stRender();
  /* NO BAR AND NO MOTION FOR AN OPEN MICROPHONE, 18 November. The line that
     stood here was status('Listening. Press again to stop.','ok'), which is
     now the hidden announcement stRender makes (stMicAnnounce). The greeting
@@ -6280,6 +6285,28 @@ function stSrcSpeak(line,o){
    house rule for anything that can fail, rather than leaving a button that
    says Listening over a microphone that is off. */
 var ST_HUSH=false, ST_REC_ON=false, ST_REC_DONE={};
+/* A REAL SILENT HANG, 3 December, his own report: "look into why it's not
+   listening to me," against a screenshot carrying Firefox's own "Set up
+   speech recognition? ...a ~141 MB download will start" prompt. start()
+   can succeed, the button can read Listening, and the browser's own
+   on-device speech engine can still produce nothing at all, neither a
+   result nor an error, for as long as that one-time setup is not done
+   (or has failed) -- a real failure mode this file had no detection for,
+   since every existing line here answers a result or an error the
+   browser actually sent, and this is the case where it sends neither.
+   Armed the moment listening starts, cleared the moment anything real
+   arrives or listening ends any other way; if nothing has by the time it
+   fires, it says so once, in the one place a failure is ever said. */
+var ST_MIC_HEARD=false, ST_MIC_SILENT_T=0, ST_MIC_SILENT_MS=9000;
+function stMicSilentArm(){
+ ST_MIC_HEARD=false; clearTimeout(ST_MIC_SILENT_T);
+ ST_MIC_SILENT_T=setTimeout(function(){
+  if(ST_LISTEN&&!ST_MIC_HEARD)
+   status('Still listening, nothing heard yet. If your browser asked to set up '
+    +'speech recognition (a one-time download), finish that first, then press '
+    +'Talk again. Typing works now.','fail');
+ },ST_MIC_SILENT_MS);}
+function stMicSilentDisarm(){ clearTimeout(ST_MIC_SILENT_T); ST_MIC_SILENT_T=0; }
 /* A RENDER FROM THE RECOGNISER KEEPS THE BOX'S FOCUS. stRender writes the
    whole Journal, so #sttext is a new node after it and the focus and caret
    stay with the old one. Lifted out of ST_REC.onend, where it went in on 3
@@ -6324,7 +6351,7 @@ function stHushLift(){
  ST_HUSH=false;
  if(!ST_WANT_LISTEN||!ST_REC||ST_REC_ON)return;
  try{ stMicGo(); stRender(); }
- catch(err){ ST_WANT_LISTEN=false; ST_LISTEN=false; ST_LISTEN_T0=null; stRender();
+ catch(err){ ST_WANT_LISTEN=false; ST_LISTEN=false; ST_LISTEN_T0=null; stMicSilentDisarm(); stRender();
   /* the button's own word, Chat, see stRender: a status line that names a
      control by another word sends a person looking for a button that is
      not there */

@@ -7477,8 +7477,21 @@ body.quiet .src-livecap,body.rm .src-livecap{animation:none;opacity:.85}
    the same width as #stsrc's own shrunk card just above, so typing and
    her last words line up as one narrow column under her instead of two
    full width bars. */
+/* HORIZONTAL, NOT A COLUMN, 3 December, a real bug his own words caught:
+   "the keyboard design on the mini dashboard is broken. The width should
+   be horizontal, not vertical." height:128px above only sets this box's
+   flex-basis; .st-ed's own base rule (further up this file) carries
+   flex:1 1 auto, whose grow of 1 was never reset here, so #stjr's column
+   handed this box every pixel of its own leftover height, measured at
+   748px tall. And with no width of its own, align-items:stretch never
+   ran either: it shrank to its content's own narrow default instead of
+   the max-width below, measured at 224px wide. Together: a 224x748
+   sliver reading as a vertical column, not the wide, short bar this rule
+   already meant to draw. flex:0 0 auto holds the box at its own
+   height:128px no matter how much room the column has; width:100% gives
+   margin:auto something to centre, up to the same max-width as before. */
 #stflow.st-simple .st-ed.open{height:128px;min-height:0;margin:10px auto 0;
- max-width:calc(46ch + 32px);
+ flex:0 0 auto;width:100%;max-width:calc(46ch + 32px);
  animation:stEdIn var(--t-element) var(--ease-out)}
 #stflow.st-simple .st-ed .st-ta,#stflow.st-simple .st-ed .st-hl{min-height:0;height:100%;
  padding:12px 14px;font-size:15px;line-height:1.5}
