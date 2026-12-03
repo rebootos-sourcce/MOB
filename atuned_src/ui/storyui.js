@@ -1207,6 +1207,13 @@ function stRender(){
  if(glow){
   glow.setAttribute('role','button'); glow.setAttribute('tabindex','0');
   glow.classList.toggle('on',ST_LISTEN);
+  /* THE FACE BREATHES WHILE LISTENING, 3 December, instead of the red ring
+     .st-glow.on used to draw (shell/head.html). Handed a reader, not a
+     value: ST_LISTEN is written in more than ten places here and in
+     ui/stksay.js, not all of them followed by a render, so the face reads
+     it every frame and can never be a render behind. Speaking needs
+     nothing here: SrcFace.voice already follows the audio element. */
+  if(window.SrcFace&&typeof SrcFace.listen==='function') SrcFace.listen(function(){ return !!ST_LISTEN; });
   glow.setAttribute('aria-label',ST_LISTEN?'Listening. Press to stop talking to Source AI.':'Press to talk to Source AI.');
   glow.onclick=stMic;
   glow.onkeydown=function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); stMic(); } };}
