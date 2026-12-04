@@ -707,20 +707,24 @@ function qrLocalTransport(mode,set){
  /* the pattern the last run read, for the panel's value and its hover */
  transport.mirror=function(){return last;};
  return transport;}
+/* how many runs each safety rule refused this session, by rule name only,
+   for a monitor or a gate to read. No words, no record, never stored. */
+var QR_SAFE_TALLY={};
 /* THE RULE REVIEWER. Re-runs the generator on the payload's own words and
    rows with the same bound mode and pattern, and returns true only when it
    rebuilds every tail exactly and every row passes qrRuleCheck on its own:
    length, punctuation, stems, safety, the band of its pass, the pole of its
    side, a person's clause only in bands 0 to 2 of a release in Text, an
    install inside eight words, each of his lines once a run, and the
-   rendered statement what the native pass says. Anything else is false. */
+   rendered statement what the native pass says. Since 4 December it also
+   asks qrSafetyCheck of every row, after qrRuleCheck. Anything else is false. */
 function qrRuleReviewer(mode,set){
  var m=mode==='audio'?'audio':'text', s=typeof set==='string'&&set?set:null;
  return function(payload,signal){
   return Promise.resolve().then(function(){
    try{
     if(signal&&signal.aborted)return false;
-    if(typeof qrCompose!=='function'||typeof qrRuleCheck!=='function')return false;
+    if(typeof qrCompose!=='function'||typeof qrRuleCheck!=='function'||typeof qrSafetyCheck!=='function')return false;
     if(!payload||typeof payload.text!=='string'||!Array.isArray(payload.lines)||!payload.lines.length)return false;
     var v=payload.version, req, dose;
     if(v===2){dose=payload.dose;req={version:2,requestId:payload.requestId,text:payload.text,dose:dose,
@@ -736,6 +740,14 @@ function qrRuleReviewer(mode,set){
      if(!mine||mine.key!==row.key||mine.tail!==row.tail)return false;
      var pv=out.prov[row.key+'|'+pass];
      if(!qrRuleCheck({key:row.key,pass:pass,tail:row.tail},pv,dose,m))return false;
+     /* AND THEN WHETHER IT CAN BE SHOWN, 4 December (qrSafetyCheck,
+        engine/qrgen.js). One row refused refuses the run: dropping it and
+        keeping the rest would charge for lines the person never saw, and
+        swapping one in would be a second, unreviewed generator. Only the
+        rule's name is counted, never the words. */
+     var sc=qrSafetyCheck({key:row.key,pass:pass,tail:row.tail,text:v===2?row.text:undefined},pv,
+      {text:payload.text,why:out.mirror&&out.mirror.why});
+     if(!sc.ok){QR_SAFE_TALLY[sc.rule]=(QR_SAFE_TALLY[sc.rule]||0)+1;return false;}
      if(pv.kind.indexOf('canon')===0){
       var id=pv.kind+':'+pv.set+':'+(pv.opposite||'')+':'+pv.idx;
       if(spent[id])return false;spent[id]=1;}

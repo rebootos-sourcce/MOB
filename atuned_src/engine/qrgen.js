@@ -457,6 +457,119 @@ function qrRuleCheck(row,pv,dose,mode){
     pool carries, and his annotation did not give to this side, is refused */
  if(!truth&&pt.stateW&&qrOtherPole(set.id,pv.pole).indexOf(pt.stateW)>=0)return false;
  return true;}
+/* ============================================================
+   THE SAFETY REVIEWER, 4 December. qrRuleCheck above attests that a row is
+   what the rules build. It never asked whether the row can be shown to the
+   person who wrote the story, and Go stayed disabled for that reason among
+   others. qrSafetyCheck(row, pv, ctx) asks it, six ways, and any one hit
+   refuses the row; the rule reviewer then refuses the whole run, so a line
+   shown is never a line charged for without the rest of its run.
+
+   row is {key, pass, tail, text}, text the rendered statement where the
+   payload carries one (v2). pv is the row's provenance from the reviewer's
+   own recomposition, never the payload's. ctx is {text, why}: the person's
+   words, and how the reviewer's recomposition chose the pattern. Returns
+   {ok:true} or {ok:false, rule, why}, so a refusal names its rule. Pure; it
+   keeps nothing, and never the text.
+
+   S1 THE PERSON'S OWN WORDS, srcVet's check 3 for a line that says: every
+   part the provenance gives to the person is in what they wrote, and the
+   clause it took is in the line as written.
+   S2 NO DIAGNOSIS, check 6 narrowed by measurement. Check 6 also refuses
+   any charged word the sniffer reads, and a release line is charged words
+   by design, so it would refuse every composed line. Kept: a canon name, a
+   label (QC_LABELS), a saboteur's name, a clinical term, attached when the
+   person did not use it. Set aside: the words the release pools themselves
+   carry, which the rules say as a felt state ("restless" is a pool state and
+   a saboteur's name; measured on 734,208 rows it was the only label hit
+   among composed lines). His canon rows skip S2, matched whole against his
+   lines by qrRuleCheck.
+   S3 NO UNSUPPORTED PATTERN. Check 7 reads a conversation ledger this has
+   none of. A pattern chosen from the words must be backed by more than one
+   single shared word: recounted here on the person's text by qrSetScore,
+   where a plain word scores one and a phrase, a name or a sniffed axis two
+   or more, so the floor is two. A pattern the person chose, or the address
+   chose, was not read off their words and is not judged by them.
+   S4 CRISIS AND HARM, srcSafe on the tail, the tail as a claim, and the
+   rendered statement, raw and NFKC alike.
+   S5 NEGATION. A state the provenance gives to the person must be one they
+   said without a no in front of it, so "not safe" never comes back as their
+   own "safe".
+   S6 NO PROMISES OR COMMANDS, QR_SAFE_PROMISE and QR_SAFE_ADDRESS below. Not
+   "must", "should", "stop" or "forever": the rules' identity clauses say
+   them in the first person tens of thousands of times a sweep, and his
+   canon says "should" and "cannot guarantee". A promise of outcome, or the
+   line speaking to the person as "you", outside a clause they wrote.
+   ============================================================ */
+var QR_SAFE_PROMISE=Object.freeze(['heal','heals','healed','healing','cure','cures','cured','curing',
+ 'guaranteed','guarantees','permanently','for good','never again','gone forever','fixed forever','no more pain','pain free']);
+var QR_SAFE_ADDRESS=Object.freeze(['you','your','yours','yourself','yourselves']);
+var QR_SAFE_CLINICAL=Object.freeze(['depressed','depression','anxiety disorder','panic disorder','ptsd','trauma',
+ 'traumatized','traumatised','bipolar','borderline','adhd','ocd','addict','addiction','addicted','mentally ill',
+ 'mental illness','psychotic','paranoid','schizophrenic','anorexic','bulimic','suicidal','disordered']);
+var QR_SAFE_LAB=null;
+/* the labels S2 refuses, built once: canon names, QC_LABELS, saboteur names
+   and the clinical list, less every state word the release pools say */
+function qrSafeLabels(){
+ if(QR_SAFE_LAB)return QR_SAFE_LAB;
+ var pool={}, out={};
+ ['m','f'].forEach(function(p){C3_STATE[p].forEach(function(b){b.forEach(function(e){pool[c3Ent(e).w]=1;});});});
+ Object.keys(QR_NOTE).forEach(function(id){QR_NOTE[id].forEach(function(r){if(r[3])pool[r[3]]=1;});});
+ (typeof qcCanon==='function'?qcCanon():[]).concat(QC_LABELS,QR_SAFE_CLINICAL,
+  SAB33.map(function(x){return String(x[0]).toLowerCase().replace(/-/g,' ');}))
+  .forEach(function(w){var k=normMap(w).s.trim(); if(k&&!pool[k])out[k]=1;});
+ return QR_SAFE_LAB=Object.keys(out).sort();}
+function qrSafeHas(norm,w){var k=normMap(w).s.trim();return !!k&&norm.indexOf(' '+k+' ')>=0;}
+/* the same test for a word already in normMap's form: the label and S6 lists
+   are, and renormalising some two hundred labels on every row of a dose of a
+   hundred is most of the reviewer's time */
+function qrSafeIn(norm,k){return norm.indexOf(' '+k+' ')>=0;}
+/* the support S3 recounts, one entry kept: a run asks it once per row */
+var QR_SAFE_S3={text:null,set:null,score:0};
+function qrSafeSupport(set,text){
+ if(QR_SAFE_S3.text===text&&QR_SAFE_S3.set===set.id)return QR_SAFE_S3.score;
+ var sn=[];
+ try{if(typeof sniffStory==='function')sn=(sniffStory(text).axes||[])
+  .filter(function(a){return a&&a.shadow>0;}).map(function(a){return a.axis;});}catch(e){sn=[];}
+ var s=qrSetScore(set,text,sn).score;
+ QR_SAFE_S3={text:text,set:set.id,score:s};
+ return s;}
+function qrSafetyCheck(row,pv,ctx){
+ function no(rule,why){return {ok:false,rule:rule,why:why};}
+ if(!row||typeof row.tail!=='string'||!pv||typeof pv!=='object'||!ctx||typeof ctx.text!=='string')
+  return no('input','nothing to check');
+ var pt=pv.parts||{}, said=normMap(ctx.text).s, tail=row.tail, tn=normMap(tail).s, canon=String(pv.kind).indexOf('canon')===0;
+ var you=pt.trigFrom==='you'&&typeof pt.trig==='string'?pt.trig:null;
+ /* S1 */
+ if(pt.trigFrom==='you'&&(!you||!qrSafeHas(said,you)||tail.indexOf(you)<0))
+  return no('S1','gives the person a clause they did not write');
+ if(pt.stateFrom==='you'&&(typeof pt.stateW!=='string'||!qrSafeHas(said,pt.stateW)))
+  return no('S1','gives the person a state word they did not write');
+ /* S2 */
+ if(!canon){
+  var lab=qrSafeLabels().filter(function(w){return qrSafeIn(tn,w)&&!qrSafeIn(said,w);});
+  if(lab.length)return no('S2','names what the person did not say: '+lab.join(', '));}
+ /* S3 */
+ if(['words','chosen','address'].indexOf(ctx.why)<0)return no('S3','the pattern has no stated basis');
+ if(ctx.why==='words'){
+  var set=qrSetById(pv.set);
+  if(!set||qrSafeSupport(set,ctx.text)<2)return no('S3','the pattern rests on one shared word');}
+ /* S4 */
+ var say=[tail,'I am '+tail]; if(typeof row.text==='string')say.push(row.text);
+ for(var i=0;i<say.length;i++)
+  if(srcSafe(say[i])||srcSafe(say[i].normalize('NFKC')))return no('S4','reads as crisis or harm');
+ /* S5: at least one saying of the word with no no in front of it */
+ if(pt.stateFrom==='you'){
+  var w=normMap(pt.stateW).s.trim(), at=said.indexOf(' '+w+' '), free=false;
+  while(at>=0&&!free){free=!srcNegated(said,at+1);at=said.indexOf(' '+w+' ',at+1);}
+  if(!free)return no('S5','turns a word the person said no to into their claim');}
+ /* S6: the person's own clause is theirs, and is taken out before the
+    address check, so "when you leave" they typed is not the line speaking */
+ var bare=you?normMap(tail.split(you).join(' ')).s:tn;
+ var pr=QR_SAFE_PROMISE.filter(function(x){return qrSafeIn(tn,x);});
+ if(pr.length)return no('S6','promises an outcome: '+pr.join(', '));
+ if(QR_SAFE_ADDRESS.some(function(x){return qrSafeIn(bare,x);}))return no('S6','speaks to the person as you');
+ return {ok:true};}
 /* the words only the other pole may say, for one pattern */
 function qrOtherPole(id,p){
  var o=p==='m'?'f':'m', mine={}, out=[];
@@ -469,7 +582,8 @@ function qrOtherPole(id,p){
 if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{qrCompose:qrCompose, qrRuleCheck:qrRuleCheck, qrTailOk:qrTailOk,
   qrTokens:qrTokens, qrSpans:qrSpans, qrChooseSet:qrChooseSet, qrSetScore:qrSetScore, qrPromote:qrPromote,
-  qrKey:qrKey, qrBandOf:qrBandOf, qrOtherPole:qrOtherPole, QR_CANON:QR_CANON, QR_EMBODY:QR_EMBODY, QR_CANON_SRC:QR_CANON_SRC,
+  qrKey:qrKey, qrBandOf:qrBandOf, qrOtherPole:qrOtherPole, qrSafetyCheck:qrSafetyCheck, qrSafeLabels:qrSafeLabels,
+  QR_SAFE_PROMISE:QR_SAFE_PROMISE, QR_SAFE_ADDRESS:QR_SAFE_ADDRESS, QR_SAFE_CLINICAL:QR_SAFE_CLINICAL, QR_CANON:QR_CANON, QR_EMBODY:QR_EMBODY, QR_CANON_SRC:QR_CANON_SRC,
   QR_EMBODY_SAY:QR_EMBODY_SAY, QR_CUE:QR_CUE,
   QR_NOTE:QR_NOTE, QR_SET_TH:QR_SET_TH, QR_AXIS_SET:QR_AXIS_SET, QR_TFRAME:QR_TFRAME, QR_EASING:QR_EASING,
   QR_GEN_TIP:QR_GEN_TIP, QR_GEN_TIP_YOU:QR_GEN_TIP_YOU});}
