@@ -1,0 +1,146 @@
+#!/usr/bin/env node
+/* ============================================================
+   SOURCE AI AS A FRIEND, ONE CONVERSATION, JUDGED TURN BY TURN. Stage 0 of
+   the companion plan, 4 December. The owner's six example sentences (stage
+   fright, dad spanked me, afraid of heights, don't like clowns, never liked
+   the gym, don't know how to beat my negotiator) went through the live build
+   and came back as a fixed family question asked over and over, because
+   srcTurn's ask move (engine/sourceai.js) outranked every composer srcHeardLines
+   carries once any seat reached two mentions, and mentions only ever grow.
+   The natural composers (srcPeerContrast, srcPeerRelation, the discourse
+   family, srcPeerSpeakableContrast, srcPeerEvent, srcPeerWhole) were built and
+   never reached.
+
+   The scratchpad probe that found this (coverage2.js) talked to production,
+   tagged replies by path and asserted nothing. This one runs the local build,
+   one continuous conversation the way a person uses it, and judges every
+   reply against the turn it answers:
+
+     canned     a bare acknowledgement from the SRC_HEARD pool ("Got it.")
+     parrot     a quoted fragment with nothing added ("You said “x”.")
+     repeat     the exact words of an earlier reply in this conversation
+     unanswered a direct question from the person met by a question back,
+                a canned line or nothing
+     twice      two questions from Source AI in a row
+     not theirs a line that hears "I am not afraid of heights" or "my sister
+                is afraid of heights" as the person's own fear
+     silent     no reply at all
+
+   NODE_PATH=/opt/node22/lib/node_modules CHROME=/path/to/chromium node tests/srcai-companion-stage0.js
+   ATUNED_FILE=path runs it against another build, which is how the before
+   number is read: against the build from before the ask-mode change.
+
+   No count is typed into this file. Read the counts off the run.
+   ============================================================ */
+const path = require('path');
+const { chromium } = require('playwright');
+const FILE = 'file://' + path.resolve(process.env.ATUNED_FILE || path.join(__dirname, '..', 'source.html')) + '?dev=1';
+
+/* the six are his, verbatim in meaning; the rest are a friend talking around
+   them, rewordings of the same six, and the acts the ask move must step
+   aside for: a question of their own, an apology, a change of subject, a
+   goodbye. `notMine` marks the two that are about a fear the person does not
+   hold. */
+const TURNS = [
+  { t: 'Hey, how is it going?' },
+  { t: 'I have really bad stage fright.' },
+  { t: 'Every time I present at work my hands shake.' },
+  { t: 'When I was little my dad spanked me.' },
+  { t: 'He did it whenever I cried, so I stopped crying.' },
+  { t: 'I am afraid of heights.' },
+  { t: 'Even a ladder makes my stomach drop.' },
+  { t: 'I am not afraid of heights.', notMine: true },
+  { t: 'My sister is afraid of heights.', notMine: true },
+  { t: 'I don’t like clowns.' },
+  { t: 'Clowns have creeped me out since a birthday party.' },
+  { t: 'Do you think that is weird?' },
+  { t: 'I never liked the gym.' },
+  { t: 'I hate going to the gym because everyone watches.' },
+  { t: 'Sorry, I am rambling.' },
+  { t: 'I don’t know how to beat my negotiator.' },
+  { t: 'That voice in my head that bargains me out of everything.' },
+  { t: 'Why do I keep doing that?' },
+  { t: 'Anyway, different topic. Work has been fine.' },
+  { t: 'Stage fright again, I have a talk next week.' },
+  { t: 'My father used to hit me when I was a kid.' },
+  { t: 'Heights freak me out.' },
+  { t: 'Thanks for listening.' },
+  { t: 'Okay, I gotta go, talk later.' }
+];
+
+/* SRC_HEARD, SRC_QUIET_HEARD and SRC_SPACE in ui/storyui.js: lines that say
+   nothing about what was just said */
+const CANNED = /^(?:I hear you|I’m with you|Okay|Got it|I’m following|Understood|I hear what you’re saying|I’m here|I’m listening)\.?$/;
+const PARROT = /^You said “[^”]+”\.?$/;
+const isQ = q => /\?\s*$/.test(q || '');
+/* a reply that takes the fear as the person's own: their word back as theirs,
+   a placement, or a question about the seat */
+const OWNS = (q, key) => /^ask\|/.test(key || '') || /You said “[^”]*(?:afraid|heights)[^”]*”/i.test(q || '') ||
+  /My guess is it sits|It lands /.test(q || '') || /\byou(?:’re| are) (?:afraid|scared)\b/i.test(q || '');
+
+function path_(sp, key) {
+  if (/^ask\|/.test(key || '')) return 'ask';
+  if (/^act\|/.test(key || '')) return 'act';
+  if (sp && sp.indexOf('contrast|discourse|') === 0) return 'discourse';
+  if (sp && sp.indexOf('contrast|') === 0) return 'contrast';
+  if (sp && sp.indexOf('event|') === 0) return 'event';
+  if (sp && sp.indexOf('whole|') === 0) return 'whole';
+  if (/^say\|./.test(key || '')) return 'seat-mirror';
+  return 'other';
+}
+
+let n = 0; const fails = [];
+const ok = (c, m) => { n++; if (!c) fails.push(m); console.log((c ? '  ok    ' : '  FAIL  ') + m); };
+const booted = async p => {
+  await p.waitForFunction(() => document.body.classList.contains('booted'), null, { timeout: 15000 }).catch(() => {});
+  await p.waitForTimeout(600);
+  await p.evaluate(() => { if (typeof OB !== 'undefined' && OB.open && typeof obClose === 'function') obClose(); }).catch(() => {});
+  await p.waitForTimeout(120); };
+
+(async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME || require('playwright').chromium.executablePath() });
+  require('./net.js').guardBrowser(browser);
+  const cx = await browser.newContext({ viewport: { width: 1600, height: 1000 } });
+  /* no voice is spoken from a file: the reply rows are what is judged */
+  await cx.addInitScript(() => { window.authVoice = () => Promise.resolve({ ok: false }); });
+  const p = await cx.newPage();
+  const errs = []; p.on('pageerror', e => errs.push(String(e && e.message || e)));
+  await p.goto(FILE, { waitUntil: 'load' }); await booted(p);
+  await p.evaluate(() => { setTab(TAB.STORY); render(); });
+  await p.waitForTimeout(300);
+
+  console.log('\n=== one conversation, ' + TURNS.length + ' turns, each reply judged against the turn it answers ===');
+  const said = [], paths = {}; let prevQ = false;
+  for (const turn of TURNS) {
+    const r = await p.evaluate(t => {
+      const before = SRC_CHAT.filter(x => x.w === 'src').length;
+      srcTurnCommit(t);
+      const src = SRC_CHAT.filter(x => x.w === 'src');
+      const last = src[src.length - 1];
+      return src.length > before && last ? { q: last.q || '', sp: last.sp || '', key: last.key || '' } : null;
+    }, turn.t);
+    await p.waitForTimeout(60);
+    const q = r ? r.q : '', why = [];
+    if (!r || !q) why.push('silent');
+    else {
+      if (CANNED.test(q)) why.push('canned');
+      if (PARROT.test(q)) why.push('parrot');
+      if (said.indexOf(q) >= 0) why.push('repeat');
+      if (/\?/.test(turn.t) && (isQ(q) || CANNED.test(q))) why.push('unanswered');
+      if (prevQ && isQ(q)) why.push('twice');
+      if (turn.notMine && OWNS(q, r.key)) why.push('not theirs');
+    }
+    const kind = r ? path_(r.sp, r.key) : 'none';
+    paths[kind] = (paths[kind] || 0) + 1;
+    ok(!why.length, JSON.stringify(turn.t) + ' -> ' + JSON.stringify(q) + '  [' + kind + ']' + (why.length ? '  ' + why.join(', ') : ''));
+    if (q) said.push(q);
+    prevQ = isQ(q);
+  }
+  ok(!errs.length, 'no page errors: ' + errs.join(' | '));
+
+  console.log('\n--- which path answered, out of ' + TURNS.length + ' turns ---');
+  Object.keys(paths).sort().forEach(k => console.log('  ' + paths[k] + '  ' + k));
+  await cx.close(); await browser.close();
+  console.log('\n===== ' + (n - fails.length) + ' passed, ' + fails.length + ' failed =====');
+  if (fails.length) { fails.forEach(f => console.log('  FAIL  ' + f)); process.exit(1); }
+})().catch(e => { console.error(e); process.exit(1); });

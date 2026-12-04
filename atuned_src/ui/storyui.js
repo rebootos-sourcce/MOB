@@ -3056,6 +3056,17 @@ function srcPaint(){
     !stSafe()&&srcLatestUserTurn()&&srcPeerDiscourseDefersAsk(srcHeardLines(false))){
   turn={move:'listen'};
  }
+ /* ASK MODE IS A PERMISSION, NOT AN OVERRIDE, 4 December. srcTurn returns
+    ask for every turn once a seat reaches two mentions, and mentions are
+    counted over the whole conversation and only grow, so from the second
+    "afraid" on every reply was a family question or, once those ran out, a
+    bare "Okay." The composers srcHeardLines carries were never reached. The
+    owner's six sentences through the live build read as a script for that
+    reason. srcAskStepsAside says when the question gives way; the engine's
+    srcTurn is unchanged. */
+ if(turn.move==='ask'&&!turn.act&&!SRC_CPRESS&&!stSafe()&&srcAskStepsAside(turn,heard)){
+  turn={move:'listen'};
+ }
  /* THE LIVE MARK. A dot beside the name that breathes while Source AI is
     idle and holds lit while it is reading, see srcHearing. It is drawn and
     carries no word, because "thinking" printed on a scripted reader would be
@@ -3782,7 +3793,13 @@ function srcChatNote(cur){
  var L=li>=0?SRC_CHAT[li]:null;
  if(after){SRC_CHAT.push(cur); return true;}
  if(L&&L.key===cur.key){SRC_CHAT[li]=cur; return false;}
- if(L&&/^(open|q|say)\|/.test(L.key)){SRC_CHAT[li]=cur; return false;}
+ /* Move on and venting are a press, not a repaint, 4 December. Once ask
+    mode gave way (srcAskStepsAside) a said back line was often the last row
+    when Move on was pressed, and this took "Cool." as its repaint: the line
+    the person heard vanished from the thread, "Cool." was never spoken, and
+    their next "Afraid, afraid, afraid." was dropped by srcEcho as an echo
+    of the said back line still standing as the last thing spoken. */
+ if(L&&/^(open|q|say)\|/.test(L.key)&&!/^(pass|vent)/.test(cur.key)){SRC_CHAT[li]=cur; return false;}
  SRC_CHAT.push(cur);
  return !/^open\|/.test(cur.key);}
 /* A TURN LANDS. The reply joins the entry on its own line, see the block
@@ -4535,6 +4552,44 @@ function srcPeerDiscourseQuestion(turns){
 
 function srcPeerDiscourseDefersAsk(h){
  return !!h&&typeof h.sp==='string'&&/^contrast\|discourse\|(?:transition|correction|attribution|uncertainty_question|referent)\|/.test(h.sp);
+}
+/* WHEN AN UNASKED QUESTION GIVES WAY, read by srcPaint, 4 December. Each
+   reason is a turn the Stage 0 conversation (tests/srcai-companion-stage0.js)
+   showed being answered with the next family question:
+   - the person asked their own question: "Do you think that is weird?" got
+     "Got it." because the ask move had run out of wordings and the pool
+     stood behind it;
+   - they apologised, or said goodbye: neither is a cue to excavate;
+   - they changed the subject: srcTurnCommit moves SRC_FROM to the turn that
+     shifted, so a conversation that starts on this turn is a new one;
+   - Source AI's own last reply was already a question: "And then what
+     happened?", "When else does this show up for you?", "What did you want
+     to do instead?" ran four turns in a row, which is an interview;
+   - a composer has something to say about this turn, which is about what
+     was just said and not about a seat counted three turns ago;
+   - and the vetted question is empty, which used to leave the ask move to
+     say a bare acknowledgement under an ask key.
+   The question is still offered on any other turn, so a seat that keeps
+   coming back is still asked about, one turn in two at most. */
+var SRC_ASK_BYE=/\b(?:bye|goodbye|good ?night|gotta go|got to go|have to go|need to go|talk (?:to you )?later|see you|ttyl)\b/i;
+var SRC_ASK_SORRY=/\b(?:sorry|apologi[sz]e|apologies)\b/i;
+function srcAskStepsAside(turn,heard){
+ var latest=srcLatestUserTurn(); if(!latest)return false;
+ var t=String(latest.t||'');
+ if(t.indexOf('?')>=0||SRC_ASK_SORRY.test(t)||SRC_ASK_BYE.test(t))return true;
+ if(latest.a>0&&SRC_FROM===latest.a)return true;
+ for(var i=SRC_CHAT.indexOf(latest)-1;i>=0;i--){var r=SRC_CHAT[i];
+  if(r.w!=='src')continue;
+  if(/^ask\|/.test(r.key||'')||/\?\s*$/.test(r.q||''))return true;
+  break;}
+ if(/^(?:contrast|event|whole)\|/.test(srcHeardLines(false).sp||''))return true;
+ /* a question already asked in this conversation is not one to ask again:
+    srcPick skips a said line and the pool stood in under an ask key. The
+    Space (SRC_SPACE, what srcAskBuild returns once every candidate fails)
+    is still said once, round SK, and the turn after it is listened to,
+    which is this same test: it has been said. */
+ var ask=srcAskVetted(turn,heard);
+ return !ask||srcSaidBefore().some(function(s){return s.indexOf(ask)>=0;});
 }
 function srcHeardLines(noAsk){
  if(noAsk)return {lines:SRC_QUIET_HEARD.slice(), sp:''};
