@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v3967 c7855c88 2026-12-04 10:17"><head><meta charset="utf-8">
+<html lang="en" data-build="v3981 f14837e3 2026-12-04 10:20"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -36341,47 +36341,66 @@ function qrSettle(p,runId,keys){
    meter existed; Quick Release would have inherited it.
 
    meterMerge(mine, theirs, base) is the meter both tabs' work implies.
-   base is what this tab last saw on disk, so a counter is theirs plus what
-   this tab added since base, which is exact: keeping the larger of the two,
-   the first design, reads 10+3 and 10+5 as 15 where the work was 18. With
-   no base it falls back to the larger, which never loses a spend. Sets are
-   unions: unique (this tab's order, then theirs), heavy, firsts by key at
-   the earlier date, receipts by run id in date order under the cap. first
-   and giftAt take the earlier date, last the later. Every field read off
-   theirs is typed here, because theirs is bytes off disk that no boundary
-   has crossed in this tab. Pure: it reads its arguments and writes neither.
+   base is what this tab last saw on disk, so the merge is three way: what
+   either tab changed since base is kept, and what neither changed stays. A
+   counter is theirs plus what this tab moved it by since base, which is
+   exact where keeping the larger of the two, the first design, reads 10+3
+   and 10+5 as 15 where the work was 18. A set keeps a key either tab added
+   and drops a key either tab removed, because since main's 4a784cab undo
+   takes a release's credit back, meter and all: a plain union put an undone
+   release's lines back from the disk the moment the other tab had written.
+   A date neither tab moved stays, one tab moved is that tab's, and both
+   moved takes the earlier first and giftAt and the later last. With no base
+   it falls back to the union and the larger, which never loses a spend.
+   Every field read off theirs is typed here, because theirs is bytes off
+   disk that no boundary has crossed in this tab. Pure: it reads its
+   arguments and writes neither.
    ============================================================ */
 function meterMerge(a,b,base){
  a=(a&&typeof a==='object')?a:{}; b=(b&&typeof b==='object')?b:{};
  var o=JSON.parse(JSON.stringify(a)), z=(base&&typeof base==='object')?base:null;
  var str=function(k){return typeof k==='string'&&k.length>0&&k.length<64;};
  var num=function(v){return typeof v==='number'&&isFinite(v)&&v>=0?v:0;};
+ var list=function(v){return Array.isArray(v)?v:[];};
  function count(get){
   var x=num(get(a)), y=num(get(b));
   if(!z)return Math.max(x,y);
-  return y+Math.max(0,x-num(get(z)));}
- var have={}, uni=[];
- (Array.isArray(a.unique)?a.unique:[]).concat(Array.isArray(b.unique)?b.unique:[]).forEach(function(k){
-  if(str(k)&&!have[k]){have[k]=1;uni.push(k);}});
+  return Math.max(0,y+x-num(get(z)));}
+ /* the three way set rule on items keyed by id: mine first in my order, then
+    theirs. Kept when both hold it, or one holds it and base did not. */
+ function merge3(ma,mb,mz,id){
+  var A={}, B={}, Z=null, out=[], seen={};
+  ma.forEach(function(x){var k=id(x);if(k!==null)A[k]=1;});
+  mb.forEach(function(x){var k=id(x);if(k!==null)B[k]=1;});
+  if(z){Z={}; mz.forEach(function(x){var k=id(x);if(k!==null)Z[k]=1;});}
+  function keep(k){return !Z||(A[k]&&B[k])||(A[k]&&!Z[k])||(B[k]&&!Z[k]);}
+  ma.concat(mb).forEach(function(x){var k=id(x);if(k===null||seen[k]||!keep(k))return;seen[k]=1;out.push(x);});
+  return out;}
+ var uni=merge3(list(a.unique),list(b.unique),list(z&&z.unique),function(k){return str(k)?k:null;});
+ var have={}; uni.forEach(function(k){have[k]=1;});
  o.unique=uni;
  o.lines=count(function(m){return m.lines;});
  o.relLines=count(function(m){return m.relLines;});
  o.truthLines=count(function(m){return m.truthLines;});
- var hv={};
- (Array.isArray(a.heavy)?a.heavy:[]).concat(Array.isArray(b.heavy)?b.heavy:[]).forEach(function(k){if(str(k)&&have[k])hv[k]=1;});
- o.heavy=meterHeavySort(Object.keys(hv));
- var fk={};
- (Array.isArray(a.firsts)?a.firsts:[]).concat(Array.isArray(b.firsts)?b.firsts:[]).forEach(function(f){
-  if(!f||!str(f.k)||typeof f.t!=='string'||isNaN(Date.parse(f.t)))return;
+ o.heavy=meterHeavySort(merge3(list(a.heavy),list(b.heavy),list(z&&z.heavy),function(k){return str(k)&&have[k]?k:null;}));
+ var firstOk=function(f){return f&&str(f.k)&&typeof f.t==='string'&&!isNaN(Date.parse(f.t))?f.k:null;};
+ var fs=merge3(list(a.firsts),list(b.firsts),list(z&&z.firsts),firstOk), fk={};
+ list(a.firsts).concat(list(b.firsts)).forEach(function(f){
+  if(firstOk(f)===null)return;
   if(!fk[f.k]||Date.parse(f.t)<Date.parse(fk[f.k].t))fk[f.k]={k:f.k,t:f.t,nm:typeof f.nm==='string'?f.nm:f.k};});
- o.firsts=Object.keys(fk).map(function(k){return fk[k];}).sort(function(x,y){return Date.parse(x.t)-Date.parse(y.t);});
+ o.firsts=fs.map(function(f){return fk[f.k];}).sort(function(x,y){return Date.parse(x.t)-Date.parse(y.t);});
  function when(v){return typeof v==='string'&&!isNaN(Date.parse(v))?v:null;}
- function early(x,y){x=when(x);y=when(y);return !x?y:!y?x:(Date.parse(x)<=Date.parse(y)?x:y);}
- function late(x,y){x=when(x);y=when(y);return !x?y:!y?x:(Date.parse(x)>=Date.parse(y)?x:y);}
- o.first=early(a.first,b.first); o.last=late(a.last,b.last); o.giftAt=early(a.giftAt,b.giftAt);
- var qa=(a.qr&&typeof a.qr==='object')?a.qr:{}, qb=(b.qr&&typeof b.qr==='object')?b.qr:{}, seen={}, runs=[];
- (Array.isArray(qa.runs)?qa.runs:[]).concat(Array.isArray(qb.runs)?qb.runs:[]).forEach(function(r){
-  if(qrRunWhy(r,seen))return; seen[r.id]=1; runs.push({id:r.id,at:r.at,keys:r.keys});});
+ function pick(x,y,early){x=when(x);y=when(y);return !x?y:!y?x:((Date.parse(x)<=Date.parse(y))===early?x:y);}
+ function date(k,early){
+  var x=when(a[k]), y=when(b[k]);
+  if(z){var w=when(z[k]); if(x===w)return y; if(y===w)return x;}
+  return pick(x,y,early);}
+ o.first=date('first',true); o.last=date('last',false); o.giftAt=date('giftAt',true);
+ var qa=(a.qr&&typeof a.qr==='object')?a.qr:{}, qb=(b.qr&&typeof b.qr==='object')?b.qr:{},
+  qz=(z&&z.qr&&typeof z.qr==='object')?z.qr:{}, chk={};
+ var runId=function(r){return r&&typeof r.id==='string'&&!qrRunWhy(r,{})?r.id:null;};
+ var runs=merge3(list(qa.runs),list(qb.runs),list(qz.runs),runId).filter(function(r){
+  if(chk[r.id])return false; chk[r.id]=1; return true;}).map(function(r){return {id:r.id,at:r.at,keys:r.keys};});
  runs.sort(function(x,y){return Date.parse(x.at)-Date.parse(y.at);});
  o.qr={runs:runs.slice(Math.max(0,runs.length-QR_RUNS_MAX)),
   lines:Math.min(uni.length,count(function(m){return m.qr&&m.qr.lines;}))};
@@ -125079,5 +125098,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="009481388"></div>
+<div id="eof" hidden data-len="009482570"></div>
 </body></html>

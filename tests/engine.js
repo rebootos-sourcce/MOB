@@ -13630,7 +13630,18 @@ g('Quick Release receipts on the record (meter.qr), 4 December');
   ok(mx.unique.length===7&&mx.qr.lines===5,'with no base the counters keep the larger, never less than either tab, got '+mx.qr.lines);
   ok(A.meter.unique.length===5&&B.meter.unique.length===4,'and neither argument was written');
   const self=meterMerge(A.meter,A.meter,A.meter);
-  ok(JSON.stringify(self.unique)===JSON.stringify(A.meter.unique)&&self.lines===A.meter.lines,'a meter merged with itself is itself');});
+  ok(JSON.stringify(self.unique)===JSON.stringify(A.meter.unique)&&self.lines===A.meter.lines,'a meter merged with itself is itself');
+  /* AN UNDONE RELEASE STAYS UNDONE. Since main's 4a784cab undo restores the
+     meter, so a key the tab in hand removed and the other tab never touched
+     must not come back from the disk. A plain union brought it back. */
+  const was=JSON.parse(JSON.stringify(A.meter));                /* A saved its run, so the disk and base hold it */
+  const Bn=JSON.parse(JSON.stringify(was)); qrSettle({meter:Bn,plan:null},'rb2',[K(8)]);
+  const undone=JSON.parse(JSON.stringify(base.meter));         /* A then undid back to before its run */
+  const u=meterMerge(undone,Bn,was);
+  ok(![2,3,4].some(i=>u.unique.includes(K(i)))&&u.unique.includes(K(8))&&u.unique.length===3,
+   'a release one tab undid stays undone while the other tab\'s new line is kept: '+u.unique.join(' '));
+  ok(u.lines===3&&u.qr.lines===3&&!u.qr.runs.some(r=>r.id==='ra')&&u.qr.runs.some(r=>r.id==='rb2'),
+   'and its lines and its receipt go with it, got lines '+u.lines+', receipts '+u.qr.runs.map(r=>r.id).join(' '));});
  T('two tabs through the save',()=>{
   const {pNew,pSave,bindStore,profiles,qrSettle,PKEY,validateProfile}=E;
   const mem={}; bindStore(k=>mem[k]===undefined?null:mem[k],(k,v)=>{mem[k]=v;});
@@ -13656,6 +13667,17 @@ g('Quick Release receipts on the record (meter.qr), 4 December');
      profiles() whenever any group before this one left one on disk */
   ok(JSON.stringify(JSON.parse(mem[PKEY]).find(x=>x.id===p.id))===JSON.stringify(p),
    'a save with nobody else writing is the record as it stands, byte for byte');
+  /* and through the real undo: the first tab releases and saves, the second
+     writes a line of its own, the first undoes and saves again */
+  const {undoPush,undoPop}=E;
+  undoPush('a quick release'); qrSettle(p,'tab-a3',[K(40),K(41)]); pSave();
+  const d2=JSON.parse(mem[PKEY]), q2=d2.find(x=>x.id===p.id);
+  qrSettle(q2,'tab-b3',[K(50)]); mem[PKEY]=JSON.stringify(d2);
+  undoPop(); pSave();
+  const r2=JSON.parse(mem[PKEY]).find(x=>x.id===p.id);
+  ok(!r2.meter.unique.includes(K(40))&&!r2.meter.unique.includes(K(41))&&r2.meter.unique.includes(K(50))
+   &&!r2.meter.qr.runs.some(x=>x.id==='tab-a3')&&r2.meter.qr.runs.some(x=>x.id==='tab-b3'),
+   'an undo in one tab stays undone on the disk, and the other tab\'s line and receipt stay: '+r2.meter.unique.join(' '));
   bindStore(()=>null,()=>{}); L.length=0;});
 }
 
