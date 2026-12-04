@@ -181,7 +181,7 @@ function bedFollow(carrier,beat,fadeS,glideS){
   if(BED.c!==carrier||BED.b!==beat)bedTo(carrier,beat,glideS); return true;}
  var ac=bedCtx(); if(!ac)return false;
  clearTimeout(BED_NAP);
- bedOn(ac,ac.destination,carrier,beat,BED_GAIN,fadeS);
+ bedOn(ac,sndOut(ac),carrier,beat,BED_GAIN,fadeS);
  return true;}
 /* Volume belongs to every still sounding bed, including a paused fade and
    the short retirement after a rapid restart. A mute must reach them all. */
@@ -243,8 +243,8 @@ function tone(o){
   g.gain.exponentialRampToValueAtTime(0.0001,end);
   g.connect(f);
   var p=ac.createStereoPanner?ac.createStereoPanner():null;
-  if(p){ p.pan.value=o.pan||0; f.connect(p); p.connect(ac.destination); }
-  else f.connect(ac.destination);
+  if(p){ p.pan.value=o.pan||0; f.connect(p); p.connect(sndOut(ac)); }
+  else f.connect(sndOut(ac));
   osc.start(t); osc.stop(end+0.08);
   return true;
  }catch(e){ return false; }}
@@ -702,6 +702,55 @@ function sfxWhy(room){
    this, whichever is first, because a browser caps how many a page may hold.
    It never speaks through status: a refusal sounds from inside status, and a
    context that will not open is told once and then left alone. */
+/* ============================================================
+   DUCKING UNDER SOURCE AI'S VOICE, 4 December. The Dashboard Creative TDD:
+   "Duck below Source speech; preserve mute/volume, accessibility and audio
+   lifecycle", and the Capture board's own line, "background tone and sound
+   effects quiet by about a third while Source AI is speaking, then recover".
+
+   Every tone, effect, the release's bed and the Field's ambience went
+   straight to ac.destination, so nothing sat between them and the speakers
+   that could lower them all at once. sndOut is that one stage: a gain in
+   front of the output, one per context, and every live sound connects to it
+   instead. It never mutes and never touches a person's own volume settings,
+   which stay on each sound's own gain (bedVolume, relAudioVolume): it
+   multiplies them by two thirds while a voice plays, and by one otherwise.
+
+   WHILE A VOICE PLAYS, read off the voice's own media element and nothing
+   else: sndDuckEl hears its playing, pause, ended, error and emptied events,
+   so a line that is stopped, fails, or runs out recovers the bed the same
+   way. Both voices hand their element here, the studio line (speakStudio,
+   below) and the Journal's spoken reply (ui/storyui.js). Held as a set of
+   elements and re-read on every event, so two voices overlapping recover
+   only when both are quiet, and an element that went quiet without an
+   event is dropped the next time anything is asked. Down in about a tenth
+   of a second, back up over about a second, so the voice's first word is
+   clear and the return is not a jump.
+   ============================================================ */
+var SND_DUCK={ac:null, node:null, els:[]}, SND_DUCK_TO=2/3, SND_DUCK_IN=0.04, SND_DUCK_OUT=0.3;
+function sndOut(ac){
+ if(!ac)return null;
+ if(SND_DUCK.ac!==ac||!SND_DUCK.node){
+  try{ var g=ac.createGain(); g.gain.value=sndDucked()?SND_DUCK_TO:1; g.connect(ac.destination);
+   SND_DUCK.ac=ac; SND_DUCK.node=g; }
+  catch(e){ return ac.destination; }}
+ return SND_DUCK.node;}
+function sndDucked(){
+ SND_DUCK.els=SND_DUCK.els.filter(function(el){return el&&!el.paused&&!el.ended;});
+ return SND_DUCK.els.length>0;}
+function sndDuckSync(){
+ var on=sndDucked(), g=SND_DUCK.node, ac=SND_DUCK.ac;
+ if(!g||!ac)return on;
+ try{ g.gain.cancelScheduledValues(ac.currentTime);
+  g.gain.setTargetAtTime(on?SND_DUCK_TO:1,ac.currentTime,on?SND_DUCK_IN:SND_DUCK_OUT); }catch(e){}
+ return on;}
+function sndDuckEl(el){
+ if(!el||typeof el.addEventListener!=='function')return false;
+ var on=function(){ if(SND_DUCK.els.indexOf(el)<0)SND_DUCK.els.push(el); sndDuckSync(); };
+ var off=function(){ sndDuckSync(); };
+ el.addEventListener('playing',on);
+ ['pause','ended','error','emptied'].forEach(function(k){el.addEventListener(k,off);});
+ return true;}
 function sfxCtx(){
  if(SFX_DEAF)return null;
  if(!BED_AC){
@@ -794,7 +843,7 @@ function sfx(name,room,reading){
  var ac=sfxCtx(); if(!ac)return false;
  try{
   var visualStart=performance.now()+5;
-  var end=sfxRender(ac,ac.destination,x,ac.currentTime+0.005,sfxLiftOf(x));
+  var end=sfxRender(ac,sndOut(ac),x,ac.currentTime+0.005,sfxLiftOf(x));
   if(x!==neutral&&reading&&ac.state==='running')sonifyPublish(reading,visualStart,sfxLen(x));
   SFX_LAST[x.k]=now; SFX_RECENT.push(now); SFX_PLAYED++; SFX_AT=now;
   /* ONE SOUND PER PRESS. A fitting that sounds inside a press takes the
@@ -1093,7 +1142,7 @@ function atmPlay(k,o,soft){
   if(ATM_RECENT.length&&now-ATM_RECENT[ATM_RECENT.length-1]<ATM_SPACE)return false;}
  var ac=sfxCtx(); if(!ac)return false;
  try{
-  var row=atmRow(k,o), visualStart=performance.now()+5, end=sfxRender(ac,ac.destination,row,ac.currentTime+0.005);
+  var row=atmRow(k,o), visualStart=performance.now()+5, end=sfxRender(ac,sndOut(ac),row,ac.currentTime+0.005);
   if(o&&o.reading&&row.registers&&ac.state==='running')sonifyPublish(o.reading,visualStart,sfxLen(row));
   ATM_LAST[k]=now; ATM_AT=now; ATM_PLAYED++; ATM_ROW={k:k,hz:row.hz,db:row.db,registers:row.registers||null};
   if(soft)ATM_HOV.push(now); else{ ATM_RECENT.push(now); if(ATM_PEND)ATM_PEND.drop=true; }
@@ -1263,7 +1312,7 @@ function atmZoom(s,max){
  if(!ATM_AMB&&!(L>0))return false;
  var ac=sfxCtx(); if(!ac)return false;
  try{
-  if(!ATM_AMB)ATM_AMB=atmAmbBuild(ac,ac.destination);
+  if(!ATM_AMB)ATM_AMB=atmAmbBuild(ac,sndOut(ac));
   atmAmbTo(ATM_AMB,L,ac.currentTime);
   clearTimeout(ATM_AMB_T); ATM_AMB_T=setTimeout(atmAmbEnd,(ATM_AMB_END+0.15)*1000);
   sfxNapLater((ATM_AMB_END+20)*1000);
@@ -1417,6 +1466,8 @@ function speakStudio(text,rate,style,onend,onfail){
   var el, url;
   try{ url=URL.createObjectURL(r.blob); STUDIO.url=url; el=new Audio(url); }catch(e){ clearTimeout(wait); lose(0); return; }
   STUDIO.el=el; STUDIO.url=url;
+  /* the bed and the effects step back while this line is heard (sndDuckEl) */
+  sndDuckEl(el);
   if(typeof relAudioVolume==='function')studioVolume(relAudioVolume('voiceVolume'));
   /* the server renders at the voice's own speed and pace is applied here,
      so one render serves
