@@ -403,11 +403,14 @@ async function gate(browser,file,ok){
   const out=[]; const vis=e=>!!e&&e.getClientRects().length>0&&getComputedStyle(e).display!=='none';
   for(const t of TABDEF){
    if(t.k===TAB.KNOW||t.k===TAB.PRACTITIONER)continue;
+   /* Story is pressed the way the bar presses it, 4 December: Reflect, the
+      next door, leaves STV.dash on and only the Story door clears it */
+   if(t.k===TAB.STORY)STV.dash=false;
    setTab(t.k); render(); await new Promise(z=>setTimeout(z,60));
    const secs=[...document.querySelectorAll('#rpanel>.lsec')].filter(vis).sort((a,b)=>a.getBoundingClientRect().top-b.getBoundingClientRect().top);
    const you=document.querySelector('#rpanel .lsec[data-sec="you"]'), h=document.getElementById('sumhello');
    const rungs=[...document.querySelectorAll('#inspath .ich-r')];
-   out.push({nm:t.nm, aside:t.k===TAB.STORY||t.k===TAB.SUMMARY, col:vis(document.getElementById('rcol')), first:secs.length?secs[0].getAttribute('data-sec'):'',
+   out.push({nm:t.nm, aside:t.k===TAB.STORY||t.k===TAB.REFLECT||t.k===TAB.SUMMARY, col:vis(document.getElementById('rcol')), first:secs.length?secs[0].getAttribute('data-sec'):'',
     hello:vis(h), helloFirst:vis(h)?[...you.querySelector('.lsec-bd').children].filter(vis)[0]===h:null,
     rungs:rungs.length, low:rungs.filter(r=>r.getBoundingClientRect().height<44).length,
     bare:rungs.filter(r=>r.classList.contains('ich-up')?[...r.querySelectorAll('.ich-c')].some(c=>!c.getAttribute('data-tip')):!(r.querySelector('.ich-k')||{getAttribute:()=>''}).getAttribute('data-tip')).length,
@@ -436,8 +439,11 @@ async function gate(browser,file,ok){
      rungs:document.querySelectorAll('#inspath .ich-r').length, sum:!!document.querySelector('#insight .ins-conv,#insight .ins-none')};
     STV.dash=was; setTab(TAB.STORY); render();}}
   return out;});
- const wrong=every.filter(e=>e.nm==='Journal'
+ /* the Journal's door reads Story since 4 December, and Reflect, its Full
+    view on the bar, is held to what the Story pass holds of Full */
+ const wrong=every.filter(e=>e.nm==='Story'
   ?(e.col||!e.full||!e.full.col||e.full.first!=='you'||e.full.rungs!==0||!e.full.sum)
+  :e.nm==='Reflect'?(!e.col||e.first!=='you'||e.rungs!==0||!e.sum)
   :(!e.col||e.first!=='you'||e.rungs<3||e.low||e.bare||!e.head||(e.aside?e.hello:!(e.hello&&e.helloFirst))));
  ok(every.length>=9&&wrong.length===0,
   'EVERYWHERE: the rail, Insight first, Talk to Source AI at its top and the Chain under the reading, on every page on the bar, '

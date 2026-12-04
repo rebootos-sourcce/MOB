@@ -133,7 +133,8 @@ const ev = async (page, fn, arg) => { try { return await page.evaluate(fn, arg);
        29 October, so the words reach ST_TEXT through srcTurnCommit, the
        one door a turn lands through whether it is typed or spoken. */
     const commit = async (page, text) => {
-      await ev(page, () => { setTab(TAB.STORY); });
+      /* Reflect, 4 December: Commit left the Story tab's conversation */
+      await ev(page, () => { setTab(TAB.REFLECT); });
       await page.waitForTimeout(200);
       await ev(page, t => { srcTurnCommit(t); }, text);
       await page.waitForTimeout(200);

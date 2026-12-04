@@ -471,7 +471,8 @@ async function soundGate(browser,FILE,ok,booted){
     srcTurnCommit, the one door a turn lands through whether it is typed
     or spoken, not a fill on a box that no longer renders. */
  const commit=async t=>{
-  await pg.evaluate(t=>{loadP(0); setTab(TAB.STORY); stRender(); srcTurnCommit(t);},t);
+  /* Reflect, 4 December: Commit left the Story tab's conversation */
+  await pg.evaluate(t=>{loadP(0); setTab(TAB.REFLECT); stRender(); srcTurnCommit(t);},t);
   await pg.waitForTimeout(80);
   const before=await pg.evaluate(()=>({p:SFX_PLAYED, last:Object.assign({},SFX_LAST),
    n:((CURP.story&&CURP.story.entries)||[]).length}));

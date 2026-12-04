@@ -962,8 +962,14 @@ console.log('\n=== Is this a crisis, on the welcome and after it (16 October) ==
   await page.waitForTimeout(300);
   ok(await none('[data-crisis="reachnow"]')&&await none('#stcrisis'),
    'and the Story page carries no reach door and no crisis line'+at);
-  const commitHere=await page.evaluate(()=>!!document.getElementById('stapply'));
-  ok(commitHere,'with Commit still on the bar'+at);
+  /* COMMIT IS ON REFLECT, 4 December, his words: "we're going to get rid of
+     the commit icon... All those items will be in the dashboard." Story at
+     rest carries none, and Reflect, the same page in Full, carries it. */
+  const commitHere=await page.evaluate(async()=>{const story=!!document.getElementById('stapply');
+   setTab(TAB.REFLECT); await new Promise(r=>setTimeout(r,250));
+   const reflect=!!document.getElementById('stapply');
+   STV.dash=false; setTab(TAB.STORY); render(); return !story&&reflect;});
+  ok(commitHere,'with Commit on Reflect and not on Story'+at);
 
   /* after the first run, the profile menu */
   await page.click('#profbtn'); await page.waitForTimeout(250);

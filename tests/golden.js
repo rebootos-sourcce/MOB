@@ -802,7 +802,9 @@ async function door(browser, SITE, cut, giftAt) {
     'reload ignores stored funnel sessions with missing or short credentials, '+J(malformedStoredSessions));
 
   station(5, 'Q: the first release, from the Story page');
-  await Q.tab(0);
+  /* the Reflect door, 4 December: Commit left the Story tab's conversation
+     ("purely conversational") and is on Reflect, the same page in Full */
+  await Q.tab(17);
   const cq0 = (await Q.live()).CQ;
   /* voice only now, round of 29 October: #sttext does not render in the
      ordinary flow, so the story reaches ST_TEXT through srcTurnCommit, the

@@ -75,6 +75,13 @@ async function press(p,sel,ok,what){
   await p.waitForTimeout(150); }catch(e){}
  try{ await p.click(sel,{timeout:5000}); return true; }
  catch(e){ ok(false,what+': '+sel+' could not be pressed, '+String(e.message).split('\n')[0]); return false; }}
+/* REFLECT, 4 December: the Dashboard icon left the Story tab and the bar's
+   Reflect door opens Full. Pressed on the bar where the bar shows it; on a
+   phone the bar is folded, so it is the setTab that door makes. */
+async function reflect(p,ok,what){
+ if(await p.evaluate(()=>{const b=document.querySelector('#tabbar .tabtop[data-tabk="'+TAB.REFLECT+'"]'); return !!(b&&b.offsetParent);}))
+  return press(p,'#tabbar .tabtop[data-tabk="17"]',ok,what);
+ await p.evaluate(()=>setTab(TAB.REFLECT)); return true;}
 
 async function stFullGate(browser,FILE,ok,booted){
  for(const [w,h,wn] of WIDTHS){
@@ -96,8 +103,11 @@ async function stFullGate(browser,FILE,ok,booted){
     simple:!!document.querySelector('#stflow.st-simple'),
     door:d?d.getAttribute('aria-label'):null, on:d?d.classList.contains('on'):null};});
   ok(m0.dash===false&&!m0.full&&m0.simple,at+'the Journal lands on the mini dashboard, Simple, '+JSON.stringify(m0));
-  ok(m0.door==='Dashboard'&&m0.on===false,at+'and carries the Dashboard door, not pressed, '+JSON.stringify(m0));
-  await press(p,'#stdash',ok,at+'the Dashboard door, to open the journal and the imprints');
+  /* OVERRIDDEN, 4 December, his words: "Story is going to be our mini
+     dashboard. This is going to be purely conversational... we're going to
+     get rid of the dashboard icon." The door is Reflect on the bar now. */
+  ok(m0.door===null,at+'and carries no Dashboard icon, Reflect on the bar is the door, '+JSON.stringify(m0));
+  await reflect(p,ok,at+'the Reflect door, to open the journal and the imprints');
   const s0=await p.evaluate(async()=>{
    await new Promise(r=>setTimeout(r,320));
    const lc=document.getElementById('lcol');
@@ -326,7 +336,7 @@ async function stFullGate(browser,FILE,ok,booted){
       stored, so the Journal comes back Simple and the rail is the Full view's.
       The door is pressed to get back to it, the way a person would. */
    ok(k4.dash===false,at+'and a reload lands on the mini dashboard again, '+JSON.stringify(k4));
-   await press(p,'#stdash',ok,at+'the Dashboard door, after the reload');
+   await reflect(p,ok,at+'the Reflect door, after the reload');
    await p.waitForTimeout(250);
    await press(p,'#lfold',ok,at+'the Journal\'s own fold, open for what follows');
    await p.waitForTimeout(250);}

@@ -168,6 +168,10 @@ async function openLoaded(browser, w, h, o) {
   await p.evaluate(async () => { if (!ST_LISTEN) stMic();
     for (let i = 0; i < 120 && !__mic.live(); i++) await new Promise(r => setTimeout(r, 25));
     if (!__mic.say('I was afraid and angry all day. My chest is tight and I could not sleep.')) throw new Error('the stand-in recogniser was not live for the set-up sentence'); });
+  /* COMMIT IS ON REFLECT, 4 December: the Story tab carries no Commit, so
+     the set-up story said on Story is committed from Reflect's bank, the
+     way a person now finishes one */
+  await p.evaluate(() => { setTab(TAB.REFLECT); });
   await p.waitForFunction(() => document.getElementById('stapply') && getComputedStyle(document.getElementById('stapply')).display !== 'none', null, { timeout: 10000 }).catch(() => {});
   await p.waitForTimeout(800);
   await p.click('#stapply').catch(() => {});
@@ -175,7 +179,9 @@ async function openLoaded(browser, w, h, o) {
   await p.waitForTimeout(600);
   p.voice.length = 0;
   await p.reload({ waitUntil: 'load' }); await booted(p);
-  await p.evaluate(() => { setTab(TAB.STORY); render(); });
+  /* a reload clears STV.dash, so this is Story; the jump soak asks for
+     Reflect, where Commit still is (see the jump group) */
+  await p.evaluate(rf => { setTab(rf ? TAB.REFLECT : TAB.STORY); render(); }, !!(o && o.reflect));
   await p.waitForFunction(() => window.SrcFace && window.SrcFace.state().intro === null && document.getElementById('srcface') && !document.getElementById('srcface').hidden, null, { timeout: 40000 }).catch(() => {});
   await p.waitForTimeout(1500);
   /* the page's own render count, read by the checks that say a render did not happen */
@@ -348,7 +354,10 @@ const lostOk = p => !(p.lost || []).length;
        does, so it is what proves a card can open at all before the
        checks below trust that a quiet circle showing none is a real
        finding and not a broken probe. */
-    const mc = await p.evaluate(() => { const r = document.getElementById('sttype').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+    /* AND TO THE STORY DOOR ON THE BAR, 4 December: the keyboard left the
+       Story tab, and this group runs on Story. The bar's door carries a
+       title the same way, so it is the same proof that a card can open. */
+    const mc = await p.evaluate(() => { const r = document.querySelector('#tabbar .tabtop[data-tabk="0"]').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
     const h3 = await tipOpen(p, mc[0], mc[1], 15000);
     await p.mouse.move(2, 2); await tipGone(p); await p.waitForTimeout(500);
     /* and the watch the quiet hovers use sees that same card, so its false is a real false. Waited
@@ -569,7 +578,12 @@ const lostOk = p => !(p.lost || []).length;
   /* ---------- Commit does not move ---------- */
   if (ONLY.includes('jump')) {
     console.log('\n=== the round button holds still, sampled every 50 milliseconds for ' + SOAK + ' seconds ===');
-    const open1 = o => openLoaded(browser, o.w, o.h, { silenceMs: o.silence || 0, geometrySoak: true });
+    /* ON REFLECT, 4 December. Commit left the Story tab with the keyboard and
+       the Dashboard icon, so the jump his 18 November report named cannot
+       happen there any more. Reflect is where Commit is, and the recogniser
+       restarting under Talk still re-renders it every ten seconds, so it is
+       where the button is held still now. */
+    const open1 = o => openLoaded(browser, o.w, o.h, { silenceMs: o.silence || 0, geometrySoak: true, reflect: true });
     // Chrome throttles background pages. Give each 50 ms sampler its
     // own foreground interval, with the same soak and sample requirements.
     /* START RUNS BEFORE THE WATCH IS ARMED, NOT DURING IT. Found 28 November,
@@ -599,7 +613,7 @@ const lostOk = p => !(p.lost || []).length;
       return analyse(await readWatch(p));
     };
     const D = await open(browser, 1600, 1000, { geometrySoak: true });
-    await D.evaluate(() => stMic());
+    await D.evaluate(() => { setTab(TAB.REFLECT); stMic(); });
     await D.waitForFunction(() => document.getElementById('stapply')?.getBoundingClientRect().width > 0, null, { timeout: 8000 });
     const rd = await observe(D, p => p.evaluate(() => {
       window.__inj = 0;

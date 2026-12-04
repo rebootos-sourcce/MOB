@@ -53,7 +53,10 @@ let pass = 0, fail = 0;
 const ok = (c, m) => { if (c) { pass++; console.log('  ok   ' + m); } else { fail++; console.log('  FAIL ' + m); } };
 
 const booted = async p => { await p.waitForFunction(() => document.body.classList.contains('booted'), null, { timeout: 20000 }).catch(() => {}); };
-async function story(p) { await p.evaluate(() => setTab(TAB.STORY)); await p.waitForTimeout(300); }
+/* REFLECT, 4 December: every write this file holds ends in Commit, and
+   Commit left the Story tab's conversation for Reflect, the same page in
+   Full. So the page this file writes on is Reflect. */
+async function story(p) { await p.evaluate(() => setTab(TAB.REFLECT)); await p.waitForTimeout(300); }
 /* entryText reads the whole entry the conversation has built so far, sent
    but not yet committed: CURP.story.draft, through stDraft. */
 const entryText = p => p.evaluate(() => typeof ST_TEXT === 'string' ? ST_TEXT : null);

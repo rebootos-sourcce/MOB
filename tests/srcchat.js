@@ -313,6 +313,8 @@ require('./net.js').guardBrowser(browser);
      so Commit here finishes an entry that already carries every word. */
   await say(p, 'Then I left.');
   const parity = await p.evaluate(() => srcAsked(SRC_LOG, ST_TEXT.length));
+  /* Commit is on Reflect since 4 December: the Story tab carries none */
+  await p.evaluate(() => setTab(TAB.REFLECT)); await p.waitForTimeout(300);
   await p.click('#stapply'); await p.waitForTimeout(600);
   const g = await p.evaluate(() => { const es = CURP.story.entries, x = es[es.length - 1];
     return { x, keys: Object.keys(x).sort(), chat: SRC_CHAT.length, text: ST_TEXT, json: JSON.stringify(CURP) }; });

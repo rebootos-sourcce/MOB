@@ -284,7 +284,8 @@ console.log('\n=== the six masks, as pixels on the figure ===');
     in ui/storyui.js). #stapply still finishes the entry; only how the
     words reach ST_TEXT changed. */
  const commit=async t=>{
-  await sp.evaluate(t=>{loadP(0);setTab(TAB.STORY);stRender();srcTurnCommit(t);},t);
+  /* Reflect, 4 December: Commit left the Story tab's conversation */
+  await sp.evaluate(t=>{loadP(0);setTab(TAB.REFLECT);stRender();srcTurnCommit(t);},t);
   await sp.waitForTimeout(60);
   await sp.evaluate(()=>{const b=document.getElementById('stapply');if(b&&!b.disabled)b.click();});
   await sp.waitForTimeout(60);};
@@ -2194,7 +2195,7 @@ console.log('\n=== undo, on the three irreversible writes ===');
    offered and the field correctly did not come back. The commit refuses on a
    worked example now, and undo is checked where a person actually commits. */
 const un=await page.evaluate(()=>{
- loadP(0); setTab(TAB.STORY); render();
+ loadP(0); setTab(TAB.REFLECT); render();
  const o={hiddenAtRest:document.getElementById('undobtn').hidden};
  const before=JSON.stringify(S.charge);
  ST_TEXT='I could not stop going over it and it had me. I said nothing and I let it sit.';
@@ -3578,7 +3579,9 @@ console.log('\n=== the navigation is in the document and cannot drift ===');
 {const moved=await page.evaluate(async()=>{
   const b=[...document.querySelectorAll('#tabbar [data-tabk]')]
     .filter(x=>+x.getAttribute('data-tabk')!==S.tab)[0];
-  const want=+b.getAttribute('data-tabk');
+  /* TABREAL, 4 December: Reflect (17) is Story (0) in Full, so a press on
+     it lands S.tab on 0, which is the surface it asked for */
+  const want=TABREAL(+b.getAttribute('data-tabk'));
   b.click(); await new Promise(r=>setTimeout(r,320));
   return {want:want, got:S.tab,
           pressed:b.getAttribute('aria-pressed')};});
@@ -3714,11 +3717,16 @@ console.log('\n=== the bar is the loop\'s four sections over a row of tabs, and 
  /* DISCOVER IS TWO DOORS, 27 November, his ruling: Journal and Imprints.
     The 23 October one door, named Discover and marked as the section's own,
     is what this replaced; the Journal keeps integer 0 and is still home. */
- ok(nav.discover.def==='0:Journal:,15:Imprints:'&&nav.discover.btn==='0:Journal:,15:Imprints:'&&nav.discover.home===0,
-  '27 November: Discover has two doors, Journal then Imprints, neither marked as the section\'s own, in the engine and the markup, and the Journal is where the app opens, '+JSON.stringify(nav.discover));
- ok(nav.discover.story.length===0,'and the word Story is on no name, mark or title on the bar: '+JSON.stringify(nav.discover.story));
- ok(JSON.stringify(nav.first)==='{"discover":"Journal","play":"Field","flow":"Ritual","embody":"Knowledge base"}',
-  'a first visit to each section opens its first tab, Discover the Journal and Play the Field, '+JSON.stringify(nav.first));
+ ok(nav.discover.def==='0:Story:,17:Reflect:,15:Imprints:'&&nav.discover.btn==='0:Story:,17:Reflect:,15:Imprints:'&&nav.discover.home===0,
+  '4 December: Discover has three doors, Story, Reflect, then Imprints, none marked as the section\'s own, in the engine and the markup, and Story is where the app opens, '+JSON.stringify(nav.discover));
+ /* OVERRIDDEN, 4 December, his words: "we're going to have a new tab called
+    Story." The 23 October ruling held here was "we're removing the word
+    Story"; the word is back on exactly one door, integer 0, and the Discover
+    section's title that names its doors. */
+ ok(nav.discover.story.includes('Story')&&nav.discover.story.every(t=>t==='Discover'||/Story$/.test(t)),
+  'and the word Story is on the Story door and the section that names it, nowhere else: '+JSON.stringify(nav.discover.story));
+ ok(JSON.stringify(nav.first)==='{"discover":"Story","play":"Field","flow":"Ritual","embody":"Knowledge base"}',
+  'a first visit to each section opens its first tab, Discover the Story and Play the Field, '+JSON.stringify(nav.first));
  ok(nav.unsectioned.length===0,'every tab sits in a section, unsectioned: '+nav.unsectioned.join(', '));
  ok(nav.misgrouped.length===0,'and every button sits in its own section\'s group, misgrouped: '+nav.misgrouped.join(', '));
  ok(nav.secof.analytics==='embody'&&nav.secof.settings===null,
@@ -5321,8 +5329,9 @@ ok(tiers.small===0,'every control on the tiers meets the 44 pixel floor, '+tiers
  const go=async nm=>{await pa.$$eval('.tabtop',(a,i)=>a[i].click(),
    tabs.findIndex(t=>new RegExp(nm,'i').test(t))); await pa.waitForTimeout(600);};
  /* the journal page's door reads Journal since 27 November (Discover from
-    23 October until the split) */
- await go('Journal');
+    23 October until the split), and Reflect since 4 December for the view
+    that carries Commit: Story, the other door on 0, is conversation only */
+ await go('Reflect');
  /* voice only now, round of 29 October: srcTurnCommit is the one door */
  await pa.evaluate(()=>{srcTurnCommit('I was humiliated in the meeting and I said nothing. '
    +'My chest went tight and I felt ashamed the rest of the day.');});
@@ -7846,7 +7855,7 @@ console.log('\n=== the Field drawn three ways, and the switch between them (BP8)
     them, through the Story tab, on the person's own profile. */
  for(const t of ['My chest is tight in every meeting and I have told no one.',
                  'I felt nothing when we let forty people go and that frightens me.']){
-  await fp.evaluate(t=>{loadP(0);setTab(TAB.STORY);stRender();srcTurnCommit(t);},t);
+  await fp.evaluate(t=>{loadP(0);setTab(TAB.REFLECT);stRender();srcTurnCommit(t);},t);
   await fp.waitForTimeout(60);
   await fp.evaluate(()=>{const b=document.getElementById('stapply');if(b&&!b.disabled)b.click();});
   await fp.waitForTimeout(60);}

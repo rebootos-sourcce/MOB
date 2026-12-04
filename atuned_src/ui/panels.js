@@ -188,6 +188,13 @@ function setTab(i){
     used to be a tab is now a request for the tab that carries it. Routing
     every caller through TABREAL means the drills, the tools and any stored
     value keep working instead of landing on whatever happens to be first. */
+ /* REFLECT IS STORY IN FULL, 4 December (TAB.REFLECT, engine/core.js). The
+    integer is folded away on the next line, so what it asked for is said
+    here, before the fold and before anything below paints the bar or the
+    page: setTab(TAB.STORY) keeps whichever view STV.dash already holds,
+    as it always has, and only the Story door's own press puts it back to
+    the mini view (the bar's listener, below). */
+ if(i===TAB.REFLECT&&typeof STV!=='undefined')STV.dash=true;
  i=TABREAL(i);
  /* A HIDDEN SURFACE THAT KEEPS ITS LAST RENDER IS STILL ASSERTING IT. Summary
     and Analytics are the two surfaces on this bar that print a reading, and
@@ -236,6 +243,10 @@ function setTab(i){
     two lines rather than keep a second writer for one display. */
  TABDEF.concat(Object.keys(TABEXTRA).map(function(k){return TABEXTRA[k];})).forEach(function(T){
   var e=$(T.id); if(!e||T.id==='cv')return;
+  /* TABREAL AND NOT T.k, 4 December: Reflect shares #story with Story and
+     comes after it in TABDEF, so comparing its own 17 against 0 hid the
+     page this loop had just shown. Every other entry is its own TABREAL. */
+  if(TABREAL(T.k)!==T.k)return;
   e.classList.toggle('on',T.k===i);
   e.style.display=(T.k===i)?'flex':'none';});
  (function(){var sE=$('settings'); if(!sE)return;
@@ -351,12 +362,13 @@ function setTab(i){
   var e=$(id); if(e)e.style.display=(i===TAB.FIELD)?'':'none';});
  /* pressed state read off each button's own integer, never off its position
     in a list that could be a different length than TABDEF. */
+ var lit=tabLit(i);
  document.querySelectorAll('.tabtop').forEach(function(x){
-  x.setAttribute('aria-pressed',+x.getAttribute('data-tabk')===i);});
+  x.setAttribute('aria-pressed',+x.getAttribute('data-tabk')===lit);});
  /* the folded bar on a phone names the surface, GF. Settings has no tab of
     its own, so the folded bar says the button that opened it. */
  var nn=$('navnow');
- if(nn){var nT=TABDEF.filter(function(T){return T.k===i;})[0];
+ if(nn){var nT=TABDEF.filter(function(T){return T.k===lit;})[0];
   nn.textContent=nT?nT.nm:(i===TAB.SETTINGS?'Profile':nn.textContent);}
  secPaint(i);
  /* THE RAIL OPENS WHAT THE SURFACE IS ABOUT.
@@ -501,7 +513,10 @@ function tabTop(i){
     which is where a person on a keyboard already is and where a person on a
     pointer expects nothing. `preventScroll` because focusing is the thing
     that started this. */
- var btn=document.querySelector('.tabtop[data-tabk="'+i+'"]');
+ /* tabLit, 4 December: a press on Reflect resolves to 0 above, and focus
+    handed to 0's button put Story's own tooltip up under the pointer that
+    had just pressed Reflect, measured on the first real run */
+ var btn=document.querySelector('.tabtop[data-tabk="'+tabLit(i)+'"]');
  var a=document.activeElement;
  /* a section button keeps focus, KC: it is in the bar, so it cannot scroll
     anything, and handing focus on to the tab opened that tab's definition
@@ -528,12 +543,28 @@ function tabTop(i){
  var bar=$('tabbar'); if(!bar)return;
  bar.querySelectorAll('[data-tabk]').forEach(function(b){
   var k=+b.getAttribute('data-tabk');
-  b.setAttribute('aria-pressed',k===S.tab);
+  b.setAttribute('aria-pressed',k===tabLit(S.tab));
   /* THE PRESS SOUNDS, NOT THE ARRIVAL. setTab is called by a drill, a door and
      a restore as well, and a sound on those would be a sound with no press in
      front of it. Only these two listeners are a finger on the bar. */
-  b.addEventListener('click',function(){if(typeof sfx==='function')sfx('tap'); setTab(k);});});
+  b.addEventListener('click',function(){if(typeof sfx==='function')sfx('tap');
+   /* the Story door is the mini view, pressed from Reflect or anywhere */
+   if(k===TAB.STORY&&typeof STV!=='undefined'&&STV)STV.dash=false;
+   setTab(k);});});
 }());
+/* WHICH DOOR READS AS PRESSED, 4 December. Story and Reflect are one page,
+   S.tab 0 for both, so the integer alone cannot say which door a person is
+   behind: STV.dash does (TAB.REFLECT, engine/core.js). Read here, once, by
+   setTab, by the bar's wiring at boot and by stRender, which is where
+   Reflect's own Minimize flips STV.dash without a tab change. */
+function tabLit(i){
+ return (i===TAB.STORY&&typeof STV!=='undefined'&&STV&&STV.dash)?TAB.REFLECT:i;}
+function tabLitPaint(){
+ var k=tabLit(S.tab);
+ document.querySelectorAll('.tabtop').forEach(function(x){
+  x.setAttribute('aria-pressed',+x.getAttribute('data-tabk')===k);});
+ var nn=$('navnow');
+ if(nn){var nT=TABDEF.filter(function(T){return T.k===k;})[0]; if(nT)nn.textContent=nT.nm;}}
 /* ---- THE FIRST TIER, KC and KM in TASKS.md ----
    The sections over the tabs, the loop's four since KT. The section is read
    off the tab through SECOF in engine/core.js, never stored beside it, so the two cannot disagree.

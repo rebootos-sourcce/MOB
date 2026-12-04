@@ -508,6 +508,10 @@ function stRender(){
     Journal itself, because stCommit can redraw this page from another tab
     and the class must not outlive stRailClear there. */
  document.body.classList.toggle('st-full',!!STV.dash&&S.tab===TAB.STORY);
+ /* and the bar says Story or Reflect off the same STV.dash, 4 December:
+    Reflect's own Minimize below flips it with no tab change to repaint the
+    bar (tabLitPaint, ui/panels.js) */
+ if(S.tab===TAB.STORY&&typeof tabLitPaint==='function')tabLitPaint();
  stOwn(); stDraftBack();
  var p=ST_PARSED;
  /* THE FIVE MINI PICTURES READ THIS, 10 November. One compute() for
@@ -639,7 +643,20 @@ function stRender(){
       "type", since typing is only one of the two doors into that box
       here (voice is still the other). Hero and the crisis/novoice legacy
       box keep the wording they already had. */
-   +(STV.novoice||STV.crisis||!(STV.chat||STV.typed)?''
+   /* OFF THE STORY TAB, 4 December, his words on the mini dashboard: "This
+      is going to be purely conversational. So we're going to get rid of the
+      keyboard... All those items will be in the dashboard." The mini view
+      (!STV.dash) draws it only while STV.typed, which nothing on Story can
+      set any more: a box opened on Reflect and carried here by the Story
+      door still has its Close. Reflect (STV.dash) is unchanged.
+      SAFE FOR THE CRISIS DOOR AND FOR NOVOICE, read before this line was
+      written, because hiding this control once already broke both (1bfa921c,
+      3 December). Neither presses #sttype: crisisTalk (ui/crisis.js) and
+      stVoiceCant (below) set STV.chat false themselves, and this button was
+      never drawn in either state (the STV.novoice||STV.crisis gate below).
+      What broke on 3 December was display:none on .st-ed, the box itself,
+      which this does not touch. */
+   +(STV.novoice||STV.crisis||!(STV.chat||STV.typed)||(!STV.dash&&!STV.typed)?''
     :'<button type="button" class="st-type" id="sttype" aria-expanded="'+STV.typed+'" aria-label="'
     +(dashTB?'Your words':'Type instead')+'" title="'
     +(dashTB?(STV.typed?'Close. What is here stays in the entry.':'See your words and what is being read from them, or type instead of speaking.')
@@ -660,7 +677,10 @@ function stRender(){
       that mini dashboard button back") all still hold; only its seat in
       the row moved. Bound below, as #stdash's onclick near the foot of
       this function, unchanged. */
-   +(show?'':'<button class="st-dash'+(STV.dash?' on':'')+'" id="stdash" type="button" aria-label="'
+   /* AND OFF THE STORY TAB, 4 December, same words as the keyboard above:
+      the Reflect door on the bar (TAB.REFLECT, engine/core.js) is how Full
+      opens now. Reflect keeps this as Minimize, back to Story. */
+   +(show||!STV.dash?'':'<button class="st-dash'+(STV.dash?' on':'')+'" id="stdash" type="button" aria-label="'
     +(STV.dash?'Minimize':'Dashboard')+'" title="'
     +(STV.dash?'Minimize, back to the conversation alone':'Show your imprints beside the conversation')+'">'
    +'<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">'
@@ -994,7 +1014,16 @@ function stRender(){
       accepts ("the term is inside a carrier whose tooltip is that
       sentence") for a term in the table, so the same shape is used here
       for a count. */
-   +(STV.chat&&STV.dash?'':'<span class="st-ct" aria-hidden="true"></span>'
+   /* AND NOT ON THE STORY TAB'S CONVERSATION, 4 December, same words as
+      the keyboard: "we're going to get rid of the commit icon... All those
+      items will be in the dashboard." A turn said on Story stays in the
+      entry (ST_TEXT, kept by stDraft) and Reflect's bank commits it. So the
+      mini view's conversation, STV.chat with no box open, draws none; the
+      box doors keep theirs, because a person who can only type has to be
+      able to finish: the crisis door and novoice (!STV.chat), and a box
+      opened on Reflect and carried here (STV.typed). "Never neither" above
+      holds everywhere but the one view he asked to carry nothing. */
+   +(STV.chat&&(STV.dash||!STV.typed)?'':'<span class="st-ct" aria-hidden="true"></span>'
     +'<button class="btn pri st-send" id="stapply" aria-label="Commit'
     +(p&&p.imprints.length?', '+p.imprints.length+' imprints':'')+'" title="Commit'
     +(p&&p.imprints.length?', '+p.imprints.length+' imprints found in your words':'')+'"'+(p?'':' disabled')+'>'

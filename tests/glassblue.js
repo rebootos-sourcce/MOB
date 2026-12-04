@@ -131,7 +131,8 @@ const ratio = (a, b) => { const A = lum(a), B = lum(b); return (Math.max(A, B) +
 const within = (a, b, t) => a.every((v, i) => Math.abs(v - b[i]) <= t);
 
 /* open the page, optionally on a worked profile, in the Dashboard state the
-   picture was drawn in (the Journal's full view, the door #stdash) */
+   picture was drawn in (the Journal's full view, the door #stdash, and
+   from 4 December Reflect on the bar, TAB.REFLECT) */
 async function open(browser, W, H, opts) {
   const cx = await browser.newContext(Object.assign({ viewport: { width: W, height: H } }, (opts && opts.ctx) || {}));
   const pg = await cx.newPage(); const errs = [];
@@ -214,7 +215,7 @@ const settled = async pg => {
 async function dashboard(pg, lighting) {
   await pg.evaluate(l => { setLighting(l); }, lighting);
   await pg.waitForTimeout(500);
-  await pg.evaluate(() => { if (!document.body.classList.contains('st-full')) { const d = document.getElementById('stdash'); if (d) d.click(); } });
+  await pg.evaluate(() => { if (!document.body.classList.contains('st-full')) setTab(TAB.REFLECT); });
   await pg.waitForTimeout(1200); await settled(pg);
   await pg.evaluate(() => { status('Committed. 4 imprints written to the field.', 'ok'); });
   await pg.waitForTimeout(500);
@@ -370,7 +371,7 @@ async function dashboard(pg, lighting) {
     const pick = async () => {
       await pg.evaluate(() => setLighting('glassblue')); await pg.waitForTimeout(500);
       await pg.evaluate(() => setTab(TAB.STORY)); await pg.waitForTimeout(500);
-      await pg.evaluate(() => { if (!document.body.classList.contains('st-full')) { const d = document.getElementById('stdash'); if (d) d.click(); } });
+      await pg.evaluate(() => { if (!document.body.classList.contains('st-full')) setTab(TAB.REFLECT); });
       await pg.waitForTimeout(1200); await settled(pg);
       return readSurfaces(pg);
     };
@@ -676,7 +677,7 @@ async function dashboard(pg, lighting) {
        elementFromPoint, for every lighting LIGHTINGS names, on the three
        screens the menu has been lost on or kept on. */
     const views = [['Discover', () => { setTab(TAB.STORY); }], ['the Dashboard', () => { setTab(TAB.STORY);
-      const d = document.getElementById('stdash'); if (d && !document.body.classList.contains('st-full')) d.click(); }], ['the Field', () => { setTab(TAB.FIELD); }]];
+      if (!document.body.classList.contains('st-full')) setTab(TAB.REFLECT); }], ['the Field', () => { setTab(TAB.FIELD); }]];
     for (const [W, H] of [[1600, 1000], [1100, 800]]) for (const [vn, go] of views) {
       const { cx, pg, errs } = await open(browser, W, H);
       const ids = await pg.evaluate(() => LIGHTINGS.map(t => t[0]));

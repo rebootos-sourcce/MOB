@@ -95,7 +95,11 @@ const FLOOR_CANVAS=60;
   for(const who of ['blank','loaded']){
    if(who==='loaded')await p.evaluate(i=>loadP(i),L);
    for(const [nm,t,hid] of TABS){
-    await p.evaluate(k=>setTab(k),t); await p.waitForTimeout(420);
+    /* STORY AND REFLECT ARE ONE HOST, 4 December (TAB.REFLECT, engine/core.js):
+       Reflect sets STV.dash and only the Story door's own press clears it, so
+       the walk presses Story the way the bar does, or the loaded pass measured
+       Reflect's Full view twice under two names */
+    await p.evaluate(k=>{ if(k===TAB.STORY&&typeof STV!=='undefined')STV.dash=false; setTab(k); },t); await p.waitForTimeout(420);
     /* THE HOST IS LOOKED UP BY ITS ID, never by its position in the stage.
        This read the first visible child of .stage, and the Field's two key
        strips are visible children of .stage on every tab, so from the moment
@@ -229,11 +233,11 @@ const FLOOR_CANVAS=60;
        needs its own check after that, exactly as before. Both are put back
        on the way out so the walk leaves the page as it found it. The
        Imprints page is its own TABDEF entry and the walk above sees it. */
-    setTab(TAB.STORY); ST_TEXT=''; ST_PARSED=null; stRender(); await wait(); m('journal');
+    /* and Story is pressed as the bar presses it, then Reflect opens Full,
+       4 December: the Dashboard icon is not on Story any more */
+    STV.dash=false; setTab(TAB.STORY); ST_TEXT=''; ST_PARSED=null; stRender(); await wait(); m('journal');
     const dashWasOff=!STV.dash;
-    if(dashWasOff){
-     const d=document.getElementById('stdash');
-     if(d)d.click(); else {STV.dash=true; stRender();}}
+    if(dashWasOff)setTab(TAB.REFLECT);
     await wait();
     const fold=document.getElementById('lfold'), wasShut=document.body.classList.contains('lshut');
     if(wasShut&&fold)fold.click(); await wait(); m('full');

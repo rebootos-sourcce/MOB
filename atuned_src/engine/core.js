@@ -173,7 +173,20 @@ const TAB={STORY:0,SUMMARY:1,FIELD:2,ENERGY:3,ANALYTICS:4,INTAKE:5,KNOW:6,GAMES:
     playground for the energy views still being made. The word Energetics
     named TAB.INTAKE once (THE MENU RULE, below) and gave it up when that
     surface became the Avatar, so it names one surface again. */
- ENERGETICS:16};
+ ENERGETICS:16,
+ /* REFLECT IS 17, APPENDED, 4 December, on the same rule as every integer
+    above it. His words, on the mini dashboard: "Under the Discover tab,
+    we're going to have a new tab called Story. Story is going to be our
+    mini dashboard. This is going to be purely conversational... All those
+    items will be in the dashboard." Story is integer 0 under its new name;
+    the keyboard, Dashboard and Commit leave it. Reflect is the door to the
+    Full view of the same page, where those three still live, so it names
+    no surface of its own: TABFOLD answers it with TAB.STORY and setTab
+    opens that surface in Full (STV.dash, ui/storyui.js). An integer and
+    not a second button on 0, because the bar's own gates hold one button
+    per TABDEF entry by integer, and a press on Reflect has to be told apart
+    from a press on Story by what it carries, never by where it sits. */
+ REFLECT:17};
 /* TABDEF is DISPLAY order. TAB above is identity and does not move: the
    integers are persisted, compared and passed around, and renumbering them
    is the bug this file already warns about. Compass is a new integer at the
@@ -315,7 +328,18 @@ const TABDEF=[
     by the split below). Being first here is still what makes it the opening
     of its section, since secGo sends a first visit to a section's first
     entry, and TABHOME below is where the app itself opens. */
- {k:TAB.STORY,   id:'story', nm:'Journal',   cls:'tab-story',   sec:'discover'},
+ /* STORY, AND REFLECT BESIDE IT, 4 December. The door this entry carries
+    read Journal from 27 November; his words now: "we're going to have a new
+    tab called Story. Story is going to be our mini dashboard." Only the
+    word moved. TAB.STORY, the id story, tab-story, ui/storyui.js and every
+    ST and STV name are identity and keep their spelling, the Knowledge base
+    to Wisdom school precedent. The Full view, which read Journal too, is
+    Reflect, the team's pick from the board (cap-story-rename): it is where
+    a person reads back what they said against their imprints and commits
+    it, and a name that is not Journal again was the board's own ask. */
+ {k:TAB.STORY,   id:'story', nm:'Story',     cls:'tab-story',   sec:'discover'},
+ /* same host, same class: it is the same page in Full, see TAB.REFLECT */
+ {k:TAB.REFLECT, id:'story', nm:'Reflect',   cls:'tab-story',   sec:'discover'},
  /* DISCOVER SPLITS IN TWO, 27 November. His ruling: the page becomes two
     subsections, Journal and Imprints. The Journal is the conversation with
     Source AI and the imprints just read; the Imprints page is the bank, the
@@ -538,6 +562,11 @@ const TABOF=function(k){for(var i=0;i<TABDEF.length;i++)if(TABDEF[i].k===k)retur
    Summary. Games and Analytics were each folded this way before. */
 const TABFOLD={};
 TABFOLD[TAB.ACCOUNT]=TAB.RITUAL;
+/* AND REFLECT, 4 December, the one fold that keeps its door: the door is
+   the Full view of TAB.STORY's own page (the note at TAB.REFLECT). Folded so
+   S.tab never holds 17 and every S.tab===TAB.STORY test in the product,
+   st-full and tab-story among them, still reads true on it. */
+TABFOLD[TAB.REFLECT]=TAB.STORY;
 const TABREAL=function(k){
  if(TABFOLD[k]!==undefined)return TABFOLD[k];
  for(var i=0;i<TABDEF.length;i++)if(TABDEF[i].k===k)return k;
