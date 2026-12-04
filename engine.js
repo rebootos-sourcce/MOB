@@ -7854,6 +7854,8 @@ var UNPACK_BASE={
  'release':'Release is stored charge leaving your body through the nerves.',
 
  /* THE CHAIN OF PATTERNS */
+ 'the inversion':'The inversion is what sits on the other side of a pattern: the opposite behaviour and the capacity a release may make room for, which is potential and never a promise.',
+ 'insight wave':'A slow wave means no pattern is picked yet, so pick an address, a pattern or a row and Source AI reads it here.',
  'chain':'A chain is one line through your patterns, from the address that holds the charge up to your character, the parent above and the child below.',
  'address':'An address is one exact place in your body where a pattern sits.',
  'charge':'Charge is survival energy stuck at one place in your body.',
@@ -18490,13 +18492,26 @@ var INS_UP={sab:'cx',cx:'hy',hy:'sup'};
    are the three paragraphs that were already written, the fourth is the
    chain they used to fold into the first: what it is built from and what it
    feeds. */
-var INS_HEAD=['What it is.','How it works.','The behaviour.','The mechanic.'];
-var INS_REG=['what','how','behaviour','mechanic'];
-var INS_REG_NAME=['What it is','How it works','The behaviour','The mechanic'];
+var INS_HEAD=['What it is.','How it works.','The behaviour.','The mechanic.','The inversion.'];
+var INS_REG=['what','how','behaviour','mechanic','inversion'];
+var INS_REG_NAME=['What it is','How it works','The behaviour','The mechanic','The inversion'];
 /* the register ceilings. A page holds one register now, so 210 is no longer a
-   sum across three: each ceiling keeps one register inside a short scroll at
-   390, and the chain that moved out of the first is the fourth's own 70. */
-var INS_MAX=[70,70,60,70];
+   sum across three: each ceiling keeps one register to a screen at 390, and
+   the chain that moved out of the first is the fourth's own 70.
+
+   A FIFTH REGISTER, THE INVERSION, 4 December. The owner's brief of that day
+   (docs/briefs/insight-panel-v2-2026-12-04.md, R07, R26): "Preserve the four;
+   add a fifth dedicated Inversion/Reclamation page." What it says is only
+   what the engine already reads as an opposite: a child emotion's opp, a
+   saboteur card's a and op, a hyper complex card's inverseName and
+   inverseDefinition, and the opposite's installed percent. It speaks of
+   capacity a release may make room for, as potential and never a promise,
+   and never as a stand in for care. A selection with no opposite on file
+   gets one honest line saying so. The name is the team's pick, flagged in
+   DECISIONS.md. Its ceiling is 90, the longest, because a card's own
+   sentence is quoted whole, and a register that still runs past the screen
+   continues on the next page (ui/insightui.js), it is never cut. */
+var INS_MAX=[70,70,60,70,90];
 var INS_BAN=/\b(should|must|need to|needs to|have to|has to)\b/i;
 /* what a person sees on hover over a book line: where it came from, in words */
 var INS_SRC_WORDS={SABDEF:'the saboteur record',SABCARD:'the saboteur card',HCX_LIB:'the hyper complex record',
@@ -19345,7 +19360,81 @@ function insTitle(sel,r){
 /* an imprint is keyed by its address, so a second imprint opened is a new
    selection and starts on its first page */
 function insSelKey(sel){return sel?sel.kind+':'+(sel.kind==='addr'||(sel.kind==='atom'&&sel.i!=null)?sel.i:(sel.nm||'')):'';}
+/* ============================================================
+   THE INVERSION, the fifth register, 4 December. Built only from records the
+   engine already carries as an opposite (INS_MAX says which). It is a
+   reading of what sits on the other side of a pattern, as capacity that may
+   be reclaimed, and says so with may and never with will. INS_INV_BAN is the
+   list of promises it may not make, and tests/insightread.js holds every
+   page of every selection against it.
+   ============================================================ */
+var INS_INV_BAN=/\b(guarantee[sd]?|ensure[sd]?|promise[sd]?|cure[sd]?|heal(s|ed)?|fix(es|ed)?|always|certainly|definitely|will|prove[sn]?)\b/i;
+var INS_INV_ROOM='How much room it makes, and whether it fills, is not known ahead. A release sits beside care and does not stand in for it.';
+function insInvGap(why,kind){
+ return [insClause(insSeg(why,['gap:inversion'],'gap'),0)];}
+/* one child emotion's opposite, with the opposite's installed percent */
+function insInvFetSeg(c,first){
+ var p=S.replace[c.nm]||0;
+ return insClause(insSeg(c.opp+' is the opposite of '+c.nm+(p>0?', installed at '+fmtPct('installed',p)+'.':', not installed yet.'),
+  ['CHILD.'+c.nm+'.opp','S.replace.'+c.nm],'mine',p>0?{fig:[insFig('installed',p)]}:{}),first?0:1);}
+/* the release clause, only where a release is on offer and the safety check is off */
+function insInvRoom(lead,rel,safe){
+ if(safe||!rel||!rel.ok)return [];
+ return [insClause(insSeg(lead+' '+INS_INV_ROOM,['model:release'],'model'),1)];}
+function insInvFet(c,rel,safe){
+ var cl=[insInvFetSeg(c,true)];
+ if(safe)cl.push(insClause(insSeg(c.nm+' and '+insLow1(c.opp)+' are the two ends of one axis.',['CHILD.'+c.nm+'.opp'],'model'),1));
+ insInvRoom('Where '+c.nm+' is held, a release may make room for '+insLow1(c.opp)+'.',rel,safe).forEach(function(x){cl.push(x);});
+ return cl;}
+function insInvAddr(n,rel,safe){
+ var c=n.cf?CHILD.filter(function(x){return x.nm===n.cf;})[0]:null;
+ if(!c)return insInvGap('No child emotion is mapped to this address yet, so no opposite is on file for it.');
+ var cl=[insClause(insSeg('This address carries '+c.nm+'.',['NODES.'+n.i+'.cf'],'mine'),0)];
+ insInvFet(c,rel,safe).forEach(function(x){cl.push(x);});
+ return cl;}
+function insInvPattern(o,r,rel,safe){
+ if(o.over)return insInvGap('This is already the opposite, pushed past where it helps. No further opposite is on file for it.');
+ var cl=[], base=insBase(o), key=KB_KEY(base), card, def, words;
+ if(o.kind==='hy'){
+  var h=HCXCARD[key];
+  if(h&&h.inverseName&&insOk(h.inverseName))
+   cl.push(insClause(insSeg('Its opposite mode is '+h.inverseName+'.',['HCXCARD.'+key+'.inverseName'],'book'),0));
+  if(h&&h.inverseDefinition&&insOk(h.inverseDefinition)&&!INS_INV_BAN.test(h.inverseDefinition))
+   cl.push(insClause(insBook('The record says: ',h.inverseDefinition,['HCXCARD.'+key+'.inverseDefinition'],''),1));}
+ else{
+  var hs=insHeavySab(o), sb=hs&&!hs.over?hs:null, sk=sb?KB_KEY(insBase(sb)):'';
+  card=sk?SABCARD[sk]:null;
+  var lead=o.kind==='sab'?'':'Its heaviest part, '+(sb?insBase(sb):'')+', ';
+  if(card&&card.op&&insOk(card.op)){
+   words=String(card.op).split(/,\s*/).map(insLow1);
+   cl.push(insClause(insSeg((lead?lead+'opens toward ':'It opens toward ')+insAnd(words)+'.',['SABCARD.'+sk+'.op'],'book'),0));}
+  if(card&&card.a&&insOk(card.a)&&!INS_INV_BAN.test(card.a))
+   cl.push(insClause(insBook('The record says: ',card.a,['SABCARD.'+sk+'.a'],''),1));}
+ /* the opposites of the child emotions it runs on, the heaviest held first */
+ insFets(o).slice(0,2).forEach(function(c,i){cl.push(insInvFetSeg(c,!cl.length&&i===0));});
+ if(!cl.length)return insInvGap('No opposite is on file for this pattern yet.');
+ insInvRoom('Where it is held, a release may make room for what sits on the other side.',rel,safe).forEach(function(x){cl.push(x);});
+ return cl;}
+/* the fifth register, for any selection: the opposite on file, or one honest
+   line saying there is none and what is missing */
+function insInversion(sel,r,rel,safe){
+ var cl;
+ if(INS_LIST[sel.kind]){var p=insFind(r,sel.kind,sel.nm); cl=p?insInvPattern(p,r,rel,safe):insInvGap('No opposite is on file for this pattern yet.');}
+ else if(sel.kind==='fet'){
+  var c=CHILD.filter(function(x){return x.nm===sel.nm;})[0];
+  cl=c?insInvFet(c,rel,safe):insInvGap('No opposite is on file for this child emotion yet.');}
+ else if(sel.kind==='addr'||(sel.kind==='atom'&&sel.i!=null)){
+  var n=BY[sel.i]; cl=n?insInvAddr(n,rel,safe):insInvGap('No opposite is on file for this address yet.');}
+ else cl=insInvGap(insCap1(insKindNoun(sel.kind))+' has no opposite on file, so there is nothing to show here yet.');
+ return insPack(INS_HEAD[4],cl,INS_MAX[4]);}
+/* the four registers each reader writes, and the fifth appended here, so no
+   reader had to learn there are five */
 function insParas(sel,r,g,o){
+ var ps=insParas4(sel,r,g,o); if(!ps)return null;
+ var rel=insightRelease(sel,r,o||{});
+ ps.push(insInversion(sel,r,rel,!!(o&&o.safe)));
+ return ps;}
+function insParas4(sel,r,g,o){
  o=o||{};
  var safe=!!o.safe, rel=insightRelease(sel,r,o), ps;
  if(INS_LIST[sel.kind]){
@@ -19406,7 +19495,7 @@ function insightRead(sel,r,g,o){
   var ai=-1; ARCH.forEach(function(a,i){if(a.nm===sel.nm)ai=i;});
   if(ai>=0)fig=fmtPct('archetype',archExpr(ai));}
  var title=insTitle(sel,r);
- var order=o.safe?[2,0,1,3]:[0,1,2,3];
+ var order=o.safe?[2,0,1,3,4]:[0,1,2,3,4];
  var pages=order.map(function(j,i){
   return {key:insSelKey(sel)+'#'+INS_REG[j],sel:sel,title:title,reg:INS_REG[j],paras:[paras[j]],
    aria:'Page '+(i+1)+' of '+order.length+', '+INS_REG_NAME[j]+', '+title,
@@ -37521,7 +37610,7 @@ if(typeof module!=='undefined'&&module.exports){
                  srcVetLine:srcVetLine, srcLineDeclined:srcLineDeclined, srcLineCanon:srcLineCanon, srcGoodLine:srcGoodLine,
                  SRC_LINE_KIND:SRC_LINE_KIND, SRC_LINE_RULE:SRC_LINE_RULE, SRC_LINE_ALL:SRC_LINE_ALL,
   /* insight */  insightRead:insightRead, insightRelease:insightRelease, insightResolve:insightResolve,
-                 insightText:insightText, INS_HEAD:INS_HEAD, INS_MAX:INS_MAX, INS_LIST:INS_LIST, INS_REG:INS_REG,
+                 insightText:insightText, INS_HEAD:INS_HEAD, INS_MAX:INS_MAX, INS_LIST:INS_LIST, INS_REG:INS_REG, INS_REG_NAME:INS_REG_NAME, INS_INV_BAN:INS_INV_BAN,
                  INS_WORD:INS_WORD, INS_CAP:INS_CAP, patFam:patFam, patSeat:patSeat, leaves:leaves,
   /* undo */     undoPush:undoPush, undoPop:undoPop, undoDepth:undoDepth,
                  redoPop:redoPop, redoDepth:redoDepth, redoPeek:redoPeek,

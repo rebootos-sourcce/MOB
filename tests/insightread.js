@@ -79,9 +79,10 @@ ok(typeof insightRead==='function'&&typeof insightRelease==='function'&&typeof i
 /* 20 November, his words: "cycle through the depth of the insight... from what
    it is and how it works down to the behavior, down to the mechanic... not
    compressed insight on one page." Four registers, one a page, in his order. */
-ok(INS_HEAD.join('|')==='What it is.|How it works.|The behaviour.|The mechanic.','the four register headers are fixed labels, in his order');
-ok(INS_REG&&INS_REG.join('|')==='what|how|behaviour|mechanic','and each register has a key');
-ok(INS_MAX.length===4&&INS_MAX.every(x=>x<=70),'each register is held to a ceiling of 70 words or fewer, '+INS_MAX.join(', '));
+/* 4 December: a fifth register, the inversion, after the mechanic (owner's brief R07, R26) */
+ok(INS_HEAD.join('|')==='What it is.|How it works.|The behaviour.|The mechanic.|The inversion.','the five register headers are fixed labels, in his order');
+ok(INS_REG&&INS_REG.join('|')==='what|how|behaviour|mechanic|inversion','and each register has a key');
+ok(INS_MAX.length===5&&INS_MAX.slice(0,4).every(x=>x<=70)&&INS_MAX[4]<=90,'the first four registers hold a ceiling of 70 words or fewer and the inversion 90, '+INS_MAX.join(', '));
 ok(typeof E.leaves==='function'&&typeof E.patFam==='function','leaves and patFam live in the engine now');
 {
  const r=load(PEOPLE.find(p=>p.nm==='Lance 15'));
@@ -161,7 +162,7 @@ g('IN2 · what a reading says when the data is thin');
  const ra=load(PEOPLE.find(p=>p.nm==='Rosa'));
  if(!ra.unread){
   const c=insightRead({kind:'fet',nm:CHILD.find(x=>(S.charge[x.nm]||0)>0)?CHILD.find(x=>(S.charge[x.nm]||0)>0).nm:CHILD[0].nm},ra,null,{});
-  ok(c.ok&&c.pages.length===4&&c.pages.every(pg=>pg.paras.length===1&&pg.paras[0].segs.length>0),'a child emotion reads on a record with no patterns, all four registers');}
+  ok(c.ok&&c.pages.length===5&&c.pages.every(pg=>pg.paras.length===1&&pg.paras[0].segs.length>0),'a child emotion reads on a record with no patterns, all five registers');}
  /* an unnamed saboteur is named by its seat and its feeling, and borrows no card */
  const un=(r.sabs||[]).concat(...PEOPLE.map(p=>{const x=load(p);return x.sabs||[];})).find(s=>s.unnamed);
  if(un){
@@ -244,7 +245,7 @@ g('IN5 · the pages, and what they page through');
  const r=load(PEOPLE.find(p=>p.nm==='Lance 15'));
  const txt=(out,reg)=>pageOf(out,reg).paras[0].segs.map(s=>s.text).join(' ');
  const sup=r.sups[0], hy=insightRead({kind:'hy',nm:r.hys[0].nm},r,null,{});
- ok(hy.pages.map(pg=>pg.reg).join(',')==='what,how,behaviour,mechanic','the pages are the four registers, in his order: what it is, how it works, the behaviour, the mechanic');
+ ok(hy.pages.map(pg=>pg.reg).join(',')==='what,how,behaviour,mechanic,inversion','the pages are the five registers, in his order: what it is, how it works, the behaviour, the mechanic, the inversion');
  ok(hy.pages.every(pg=>pg.sel===hy.pages[0].sel&&pg.title===hy.id.title),'and paging never changes the selection: every page reads the one thing picked');
  const sp=insightRead({kind:'sup',nm:sup.nm},r,null,{});
  ok(/Nothing sits above it/.test(txt(sp,'mechanic'))&&!/Nothing sits above it/.test(['what','how','behaviour'].map(k=>txt(sp,k)).join(' ')),
@@ -259,8 +260,8 @@ g('IN5 · the pages, and what they page through');
  ok(runs.length&&runs.every(s=>txt(fet,'mechanic').indexOf(s.nm.replace(/ overshot$/,''))>=0),'a child emotion\'s mechanic names the saboteurs that run on it');
  const ad=W.slice().sort((a,b)=>b.sq-a.sq)[0], adr=insightRead({kind:'addr',i:ad.i},r,null,{});
  ok(/Running on it: |No saboteur runs on it yet/.test(txt(adr,'mechanic'))&&/passes \d+% of what reaches it/.test(txt(adr,'mechanic')),'an address\'s mechanic names what runs on it and the point it feeds');
- ok(fet.pages.every((pg,i)=>pg.aria==='Page '+(i+1)+' of 4, '+['What it is','How it works','The behaviour','The mechanic'][i]+', '+pg.title),'every dot has the name the rail gives it: its place, its register and the selection');
- ok(hy.pages.every((pg,i)=>pg.tip==='Page '+(i+1)+': '+['What it is','How it works','The behaviour','The mechanic'][i]+' of '+hy.id.title),'and a short sentence for hover and tap');
+ ok(fet.pages.every((pg,i)=>pg.aria==='Page '+(i+1)+' of 5, '+['What it is','How it works','The behaviour','The mechanic','The inversion'][i]+', '+pg.title),'every dot has the name the rail gives it: its place, its register and the selection');
+ ok(hy.pages.every((pg,i)=>pg.tip==='Page '+(i+1)+': '+['What it is','How it works','The behaviour','The mechanic','The inversion'][i]+' of '+hy.id.title),'and a short sentence for hover and tap');
  const rd=insightRead({kind:'hy',nm:r.hys[0].nm},r,null,{});
  ok(JSON.stringify(rd)===JSON.stringify(hy),'a second read gives the same pages');
  ok(hy.id.title===r.hys[0].nm&&hy.id.kindWord==='Hyper complex'&&/^\d+%$/.test(hy.id.fig),'the identity line is the name, the kind in words and a percent');
@@ -435,6 +436,75 @@ g('IN9 · a pattern takes the seat its charge sits in');
    const top=BANDS.filter(b=>by[b]>0).sort((a,b)=>by[b]-by[a])[0]||null;
    if(patSeat(o)!==top&&off.length<4)off.push(p.nm+' '+o.nm+': '+patSeat(o)+' not '+top);});});
  ok(n>100&&off.length===0,'across the roster every pattern ('+n+') reads the seat holding most of its charge: '+off.join(' | '));
+}
+
+/* THE INVERSION, 4 December. The owner's brief (docs/briefs/insight-panel-v2-2026-12-04.md,
+   R07 and R26): a fifth register after the mechanic that says what sits on the
+   other side of a pattern, as capacity a release may make room for, from
+   canonical opposites only, as potential and never a promise, and never as a
+   stand in for care. A kind with no opposite on file says so in one line. */
+g('IN10 · the inversion: opposites only from records, potential and not promise');
+{
+ const {INS_INV_BAN,INS_REG_NAME,CHILD,HCXCARD,SABCARD,KB_KEY}=E;
+ const inv=(sel,r,o)=>{const x=insightRead(sel,r,null,o||{}); return x.ok?pageOf(x,'inversion'):null;};
+ const segsOf=pg=>pg.paras[0].segs, textP=pg=>pg.paras[0].segs.map(s=>s.text).join(' ');
+ ok(INS_REG_NAME[4]==='The inversion','the fifth register is named in the house voice beside the four, '+INS_REG_NAME.join(' | '));
+ const stats={withOpp:0,empty:0,bad:[],noTrace:[],ban:[],room:0,care:0,gapBad:[],safeBad:[],pct:[]};
+ PEOPLE.forEach(p=>{
+  const r=load(p); if(r.unread)return;
+  selections(r).forEach(sel=>{
+   const pg=inv(sel,r); if(!pg){stats.bad.push(p.nm+' '+sel.kind+' has no inversion page'); return;}
+   const t=textP(pg), tag=p.nm+' '+(sel.nm||sel.i||sel.kind);
+   if(INS_INV_BAN.test(t)||/—/.test(t))stats.ban.push(tag+': '+t.slice(0,60));
+   /* every figure on this page is the opposite's installed percent and nothing else */
+   segsOf(pg).forEach(sg=>(sg.fig||[]).forEach(f=>{if(f[0]!=='installed')stats.pct.push(tag+' '+f[0]);}));
+   segsOf(pg).forEach(sg=>sg.src.forEach(sp=>{if(insightResolve(sp,r)===undefined)stats.noTrace.push(tag+' '+sp);}));
+   const gap=segsOf(pg).every(sg=>sg.kind==='gap');
+   if(gap){stats.empty++; if(segsOf(pg).length!==1||!/no opposite is on file|opposite on file|already the opposite/i.test(t))stats.gapBad.push(tag+': '+t);}
+   else{stats.withOpp++;
+    if(/release may make room/.test(t))stats.room++;
+    if(/beside care/.test(t))stats.care++;
+    /* the words trace: a child emotion's opposite is CHILD's own, a card's name and line are the card's own */
+    segsOf(pg).forEach(sg=>sg.src.forEach(sp=>{
+     const v=insightResolve(sp,r);
+     if(/^CHILD\.[^.]+\.opp$/.test(sp)&&sg.text.indexOf(v)<0)stats.bad.push(tag+' '+sp+' not in its text');
+     if(/^HCXCARD\./.test(sp)&&sg.text.indexOf(String(v).replace(/\.$/,''))<0)stats.bad.push(tag+' '+sp+' not in its text');
+     if(/^SABCARD\.[^.]+\.op$/.test(sp)){String(v).split(/,\s*/).forEach(w=>{if(sg.text.toLowerCase().indexOf(w.toLowerCase())<0)stats.bad.push(tag+' '+sp+' '+w+' missing');});}
+     if(/^SABCARD\.[^.]+\.a$/.test(sp)&&sg.q!==v)stats.bad.push(tag+' '+sp+' quote is not the record');}));}
+   /* with the safety check on, no release talk is made on this page at all */
+   const sp2=inv(sel,r,{safe:true}), st=sp2?textP(sp2):'';
+   if(!sp2||/release|make room/i.test(st))stats.safeBad.push(tag+': '+st.slice(0,50));});});
+ ok(stats.bad.length===0,'every selection has an inversion page, and each opposite named is the record\'s own: '+stats.bad.slice(0,3).join(' | '));
+ ok(stats.noTrace.length===0,'every source path on an inversion page resolves to a record: '+stats.noTrace.slice(0,3).join(' | '));
+ ok(stats.ban.length===0,'no inversion page promises, cures, ensures or says will: '+stats.ban.slice(0,3).join(' | '));
+ ok(stats.pct.length===0,'the only figure an inversion page prints is an installed percent: '+stats.pct.slice(0,3).join(' | '));
+ ok(stats.withOpp>200&&stats.empty>100,'the sweep met both kinds, with an opposite '+stats.withOpp+' and without '+stats.empty);
+ ok(stats.gapBad.length===0,'a selection with no opposite gets exactly one gap line that says so: '+stats.gapBad.slice(0,3).join(' | '));
+ ok(stats.room>50&&stats.care===stats.room&&stats.room<=stats.withOpp,'a release is spoken of only as may make room, and never without the line that it sits beside care, '+stats.room+' and '+stats.care);
+ ok(stats.safeBad.length===0,'with the safety check on the inversion says nothing about a release: '+stats.safeBad.slice(0,3).join(' | '));
+ const r=load(PEOPLE.find(p=>p.nm==='Lance 15'));
+ /* the kinds that have a canonical opposite, one at a time */
+ const hy=r.hys.find(h=>!h.over&&HCXCARD[KB_KEY(h.nm.replace(/ overshot$/,''))]);
+ if(hy){const t=textP(inv({kind:'hy',nm:hy.nm},r)), c=HCXCARD[KB_KEY(hy.nm.replace(/ overshot$/,''))];
+  ok(t.indexOf(c.inverseName)>=0&&t.indexOf(c.inverseDefinition)>=0,'a hyper complex reads its card\'s inverse name and its definition, whole, '+hy.nm);}
+ const sb=r.sabs.find(s=>!s.over&&SABCARD[KB_KEY(s.nm.replace(/ overshot$/,''))]);
+ const sc=SABCARD[KB_KEY(sb.nm.replace(/ overshot$/,''))], st2=textP(inv({kind:'sab',nm:sb.nm},r));
+ ok(st2.indexOf(sc.a)>=0&&sc.op.split(/,\s*/).every(w=>st2.toLowerCase().indexOf(w.toLowerCase())>=0),'a saboteur reads its card\'s line and its opposite words, '+sb.nm);
+ const fc=CHILD.find(c=>(S.replace[c.nm]||0)>0)||CHILD[0];
+ const ft=textP(inv({kind:'fet',nm:fc.nm},r));
+ ok(ft.indexOf(fc.opp+' is the opposite of '+fc.nm)>=0&&(((S.replace[fc.nm]||0)>0)===/installed at \d+%/.test(ft)),'a child emotion reads its own opposite and its installed percent only when there is one, '+fc.nm+': '+ft.slice(0,80));
+ const cx=r.cxs.find(c=>!c.over), cxt=cx?textP(inv({kind:'cx',nm:cx.nm},r)):'';
+ ok(!cx||/Its heaviest part, /.test(cxt)||/is the opposite of/.test(cxt),'a complex reads the opposite of its heaviest part or of its child emotions, '+(cx&&cx.nm));
+ const ov=[].concat(r.sabs,r.cxs,r.hys,r.sups).find(o=>o.over);
+ if(ov){const pg=inv({kind:ov.kind,nm:ov.nm},r); ok(segsOf(pg).length===1&&segsOf(pg)[0].kind==='gap'&&/already the opposite/.test(textP(pg)),'an overshot pattern says it is already the opposite and offers none further');}
+ const nocf=E.NODES.find(n=>n&&!n.cf); const noc=inv({kind:'addr',i:nocf.i},r);
+ ok(segsOf(noc).length===1&&/No child emotion is mapped to this address/.test(textP(noc)),'an address with no child emotion names what is missing, '+textP(noc));
+ ['dom','arch','mask','law','seat','core','path','bal','gates','pole'].forEach(k=>{
+  const sel=selections(r).find(x=>x.kind===k); const pg=sel&&inv(sel,r);
+  ok(pg&&segsOf(pg).length===1&&segsOf(pg)[0].kind==='gap'&&/has no opposite on file/.test(textP(pg)),'a '+k+' says it has no opposite on file and invents none, '+(pg&&textP(pg)));});
+ /* the order is the engine's: the safety line still leads, the inversion still closes */
+ const sf=insightRead({kind:'fet',nm:fc.nm},r,null,{safe:true});
+ ok(sf.pages.map(x=>x.reg).join()==='behaviour,what,how,mechanic,inversion','with the safety check on the behaviour page leads and the inversion still closes, '+sf.pages.map(x=>x.reg).join());
 }
 
 console.log('\n===== '+P+' passed, '+F+' failed =====');

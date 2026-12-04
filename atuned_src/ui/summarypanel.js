@@ -86,7 +86,7 @@ function smpSayHtml(){
      the whole reading while a page held three paragraphs; since 20 November a
      page holds one register, and this panel has no dots to page with, so it
      prints the three it printed before. The mechanic stays on the rail. */
-  +out.pages.filter(function(pg){return pg.reg!=='mechanic';}).map(function(pg){return pg.paras[0];})
+  +out.pages.filter(function(pg){return pg.reg!=='mechanic'&&pg.reg!=='inversion';}).map(function(pg){return pg.paras[0];})
    .filter(insParaOk).map(insParaHtml).join('')+'</div>';}
 /* IMPRESSIONS UNDERNEATH, filtered to this node's own addresses. Same
    data impRender already draws from (ST_PARSED.imprints), not a
