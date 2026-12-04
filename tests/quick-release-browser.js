@@ -35,14 +35,14 @@ function ok(c,msg){if(c){pass++;console.log('PASS '+msg);}else{fail++;console.er
       disabled:(function(){const g=qrGoReady(CURP,stRelModel().sel.length);
        return !panel.querySelector('#qr-text').disabled&&panel.querySelector('#qr-go').disabled===!g.ok&&btns.length===2&&btns[0].disabled===!g.ok&&btns[1].disabled;})(),
       labels:btns.map(x=>x.textContent.trim()).join(','),options:Array.from(sel.options).map(x=>x.value).join(','),
-      value:sel.value,summary:panel.querySelector('#qr-allowance').textContent,left:budget.left,
+      value:sel.value,summary:panel.querySelector('#qr-allowance').getAttribute('data-tip'),shown:panel.querySelector('#qr-allowance').textContent,left:budget.left,
       first:Math.min(budget.cap,25),above:!!(ordinary&&(panel.compareDocumentPosition(ordinary)&Node.DOCUMENT_POSITION_FOLLOWING)),
       ordinaryHeading:!!document.querySelector('#strel .st-rlhd'),ids:['qr-text','qr-limit','qr-go','qr-allowance'].every(id=>document.querySelectorAll('#'+id).length===1)};
     });
     ok(state.personal&&state.prompt==='Quick release'&&state.ph==='What you want to release.',tag+'personal Imprints header, the guidance in the placeholder');
     ok(state.disabled&&state.labels==='Text,Audio',tag+'box open, Audio off, Text and Go as qrGoReady says');
     ok(state.options==='25,50,100'&&state.value==='25',tag+'pattern options');
-    ok(state.summary.startsWith(state.left+' ')&&state.summary.includes('(local estimate)')&&state.summary.includes(state.first+' maximum'),tag+'native allowance and bounded first run');
+    ok(state.summary.startsWith(state.left+' ')&&state.summary.includes('by local estimate')&&state.summary.includes('at most '+state.first+';')&&state.shown===state.left+' left',tag+'native allowance and bounded first run, the figure shown and the sentence its tooltip');
     ok(state.above&&!state.ordinaryHeading&&state.ids,tag+'single panel above ordinary Release');
     await p.locator('#qr-limit').scrollIntoViewIfNeeded();
     await p.locator('#qr-limit').selectOption('100');

@@ -6290,6 +6290,17 @@ body.tab-story.st-full #stsrc:empty{display:none}
 .qr-prompt svg{flex:none;width:16px;height:16px;fill:none;stroke:var(--accent);stroke-width:1.6;
  stroke-linecap:round;stroke-linejoin:round}
 .qr-panel textarea::placeholder{color:var(--dim)}
+/* the header and the allowance chip on one line, the name left and the
+   figure right (qrPanelGiftHtml, ui/quickrelease.js) */
+.qr-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
+.qr-gift{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:var(--tap);padding:0 12px;
+ background:transparent;border:1px solid var(--edge);border-radius:999px;color:var(--mid);
+ font:inherit;font-size:12.5px;font-variant-numeric:tabular-nums;cursor:help;
+ transition:border-color var(--t-micro) var(--ease-out),color var(--t-micro) var(--ease-out)}
+.qr-gift:hover{border-color:var(--edge-2);color:var(--ink)}
+.qr-gift:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.qr-gift svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;
+ stroke-linecap:round;stroke-linejoin:round}
 .qr-panel textarea,.qr-patterns select{width:100%;min-width:0;background:var(--panel);color:var(--ink);border:1px solid var(--edge-2);border-radius:var(--r-xs);font:inherit;padding:8px}
 .qr-panel textarea{resize:none;min-height:56px}
 .qr-controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.2fr);gap:6px;align-items:end}

@@ -950,16 +950,45 @@ function qrGo(text,ids,limit){
 function qrPanelLimit(v){
  return [25,50,100].indexOf(v)>=0?v:25;
 }
-function qrPanelAllowance(profile,limit){
- if(!profile||typeof meterBudget!=='function'||typeof relPer!=='function')
-  return 'Pattern allowance unavailable.';
+/* what is left and which period it is left in, or null where the meter
+   cannot say. One reading for the chip's figure and its sentence, so the two
+   never disagree. */
+function qrPanelLeft(profile){
+ if(!profile||typeof meterBudget!=='function'||typeof relPer!=='function')return null;
  var b=meterBudget(profile),per=relPer(b.allow);
  if(!b.allow||!Number.isSafeInteger(b.left)||b.left<0||
-    !Number.isSafeInteger(b.cap)||b.cap<0)return 'Pattern allowance unavailable.';
- var period=per==='gift'?' in your gift':per==='month'?' this month':per==='week'?' this week':' in your current period';
- return b.left+' '+(b.left===1?'pattern':'patterns')+' left'+period+
-  ' (local estimate). '+Math.min(b.cap,qrPanelLimit(limit))+' maximum in the first run; the actual plan may be smaller.';
+    !Number.isSafeInteger(b.cap)||b.cap<0)return null;
+ return {left:b.left,cap:b.cap,per:per};}
+function qrPanelAllowance(profile,limit){
+ var a=qrPanelLeft(profile);
+ if(!a)return 'Pattern allowance unavailable.';
+ var period=a.per==='gift'?' in your gift':a.per==='month'?' this month':a.per==='week'?' this week':' in your current period';
+ return a.left+' '+(a.left===1?'pattern':'patterns')+' left'+period+
+  ', by local estimate. This run opens at most '+Math.min(a.cap,qrPanelLimit(limit))+'; your plan may open fewer.';
 }
+/* THE ALLOWANCE IS A FIGURE BESIDE A SYMBOL, NOT A SENTENCE, Imprints pass,
+   4 December. It was a printed paragraph under the controls, "100 patterns
+   left in your gift (local estimate). 25 maximum in the first run; the actual
+   plan may be smaller.", which is the product explaining its meter on the
+   surface: the caption the 27 November ruling strikes. What a person needs at
+   a glance is how many are left, so that is what shows; the sentence is the
+   chip's tooltip through the one tooltip there is (ui/tip.js, data-tip, which
+   opens on hover, tap and focus, where a native title opens on none of the
+   last two), followed by the gift's own definition of a pattern from the
+   glossary ('gift:pattern', engine/data/gloss.js), the same sentence Summary's
+   gift line unpacks. The id is the line's old one, so the binding and the
+   gates still find it. A paid period is not a gift, so the chip's name and
+   mark follow the period rather than always saying Gift. */
+const QR_GIFT_GL='<rect x="4" y="10" width="16" height="10" rx="1.5"/><path d="M3 10h18M12 10v10"/>'
+ +'<path d="M12 10C10.8 6.6 7 6 7 8.2S10.2 10 12 10zM12 10c1.2-3.4 5-4 5-1.8S13.8 10 12 10z"/>';
+function qrPanelGiftTip(profile,limit){
+ var s=qrPanelAllowance(profile,limit), d=typeof unpackOf==='function'?unpackOf('pattern','gift'):'';
+ return d?s+' '+d:s;}
+function qrPanelGiftHtml(profile,limit){
+ var a=qrPanelLeft(profile), gift=!!a&&a.per==='gift', k=gift?'Gift':'Patterns', tip=qrPanelGiftTip(profile,limit);
+ return '<button type="button" class="qr-gift" id="qr-allowance" data-tip-k="'+k+'" data-tip="'+esc(tip)+'" aria-label="'+esc(k+'. '+tip)+'">'
+  +'<svg viewBox="0 0 24 24" aria-hidden="true">'+(gift?QR_GIFT_GL:'<circle cx="12" cy="12" r="8"/>')+'</svg>'
+  +'<span data-say="value">'+(a?a.left+' left':'\u2013')+'</span></button>';}
 /* n is how many addresses are ticked, and draft the words already in the box,
    so a repaint of the panel never empties what a person was typing */
 function qrPanelHtml(profile,limit,n,draft){
@@ -975,9 +1004,9 @@ function qrPanelHtml(profile,limit,n,draft){
      goes the moment a person types. The button keeps "Quick Release", the
      owner's own capitals. Read off ST_MARK at call time, so a test that reads
      this file alone draws the header without the mark. */
-  +'<label class="qr-prompt" for="qr-text">'
+  +'<div class="qr-hd"><label class="qr-prompt" for="qr-text">'
   +(typeof ST_MARK!=='undefined'?'<svg viewBox="0 0 24 24" aria-hidden="true">'+ST_MARK.r+'</svg>':'')
-  +'Quick release</label>'
+  +'Quick release</label>'+qrPanelGiftHtml(profile,limit)+'</div>'
   +'<textarea id="qr-text" rows="2" placeholder="What you want to release."'+(QUICK_RELEASE_ENABLED?'':' disabled')+said+'>'+esc(typeof draft==='string'?draft:'')+'</textarea>'
   /* Text is the one mode the reviewed session runs; Audio stays off, since
      nothing in it speaks and a story fragment sent to the voice is AR-22 */
@@ -986,7 +1015,6 @@ function qrPanelHtml(profile,limit,n,draft){
   +'<label class="qr-patterns"><span>Patterns</span><select id="qr-limit">'
   +[25,50,100].map(function(n){return '<option value="'+n+'"'+(n===limit?' selected':'')+'>'+n+'</option>';}).join('')
   +'</select></label></div>'
-  +'<p id="qr-allowance" class="qr-note" aria-live="polite">'+esc(qrPanelAllowance(profile,limit))+'</p>'
   +(g.ok?'':'<p id="qr-unavailable" class="qr-note">'+esc(g.why)+'</p>')
   +'<button class="st-go" id="qr-go" type="button"'+off+said+'>Quick Release</button>'
   +'</section>';
@@ -997,7 +1025,11 @@ function qrPanelBind(host,readProfile,readIds){
  var limit=host.querySelector('#qr-limit'),note=host.querySelector('#qr-allowance');
  if(!limit||!note)return;
  limit.onchange=function(){
-  note.textContent=qrPanelAllowance(readProfile(),qrPanelLimit(+limit.value));
+  /* the figure is what is left and does not move with the ceiling; the
+     sentence does, so only the tooltip and the name read it again */
+  var tip=qrPanelGiftTip(readProfile(),qrPanelLimit(+limit.value));
+  note.setAttribute('data-tip',tip);
+  note.setAttribute('aria-label',note.getAttribute('data-tip-k')+'. '+tip);
  };
  var go=host.querySelector('#qr-go'),box=host.querySelector('#qr-text');
  if(go&&box&&typeof readIds==='function')go.onclick=function(){

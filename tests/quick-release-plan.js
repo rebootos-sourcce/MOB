@@ -119,13 +119,13 @@ const panel=new Function(get(schema,'meterBudget','allow:a};}')+'\n'+get(src,'re
  "function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;');}",
  "return {p,html:qrPanelHtml,summary:qrPanelAllowance,bind:qrPanelBind,limit:qrPanelLimit,set:a=>allowance=a,flag:v=>QUICK_RELEASE_ENABLED=v,ready:qrGoReady};"
 ].join('\n'))();
-ok('paid period and native cap displayed',panel.summary(panel.p,100)==='400 patterns left this month (local estimate). 25 maximum in the first run; the actual plan may be smaller.');
+ok('paid period and native cap displayed',panel.summary(panel.p,100)==='400 patterns left this month, by local estimate. This run opens at most 25; your plan may open fewer.');
 panel.set({source:'free',left:7});
-ok('free weekly remaining and native cap',panel.summary(panel.p,50).startsWith('7 patterns left this week (local estimate). 7 maximum'));
+ok('free weekly remaining and native cap',panel.summary(panel.p,50).startsWith('7 patterns left this week, by local estimate. This run opens at most 7;'));
 panel.set({source:'gift',inGift:true,left:1});
 ok('gift and singular allowance',panel.summary(panel.p,25).startsWith('1 pattern left in your gift'));
 panel.set({source:'one',left:0});
-ok('zero allowance stays zero',panel.summary(panel.p,100).includes('0 maximum'));
+ok('zero allowance stays zero',panel.summary(panel.p,100).includes('at most 0;'));
 ok('missing profile has no invented allowance',panel.summary(null,25)==='Pattern allowance unavailable.');
 panel.set(null);ok('missing allowance fails closed',panel.summary(panel.p,25)==='Pattern allowance unavailable.');
 panel.set({source:'one',left:NaN});ok('invalid allowance fails closed',panel.summary(panel.p,25)==='Pattern allowance unavailable.');
@@ -134,6 +134,12 @@ panel.flag(false);
 const h=panel.html(panel.p,50);
 ok('header and exactly three count options',h.includes('>Quick release</label>')&&h.includes('placeholder="What you want to release."')&&(h.match(/<option/g)||[]).length===3&&h.includes('value="50" selected'));
 ok('text audio and start all disabled',/<textarea[^>]+disabled/.test(h)&&/disabled>Text/.test(h)&&/disabled>Audio/.test(h)&&/id="qr-go"[^>]+disabled/.test(h));
+/* the allowance is a figure on a chip and its sentence the chip's tooltip,
+   Imprints pass, 4 December: no printed paragraph about the meter */
+ok('allowance is a chip: figure shown, sentence in data-tip, no printed line',/<button type="button" class="qr-gift" id="qr-allowance" data-tip-k="Patterns" data-tip="400 patterns left this month, by local estimate\. This run opens at most 25;[^"]*"/.test(h)&&/<span data-say="value">400 left<\/span>/.test(h)&&!/<p id="qr-allowance"/.test(h));
+panel.set({source:'gift',inGift:true,left:100});
+ok('in the gift the chip is named Gift',/class="qr-gift" id="qr-allowance" data-tip-k="Gift" data-tip="100 patterns left in your gift, by local estimate/.test(panel.html(panel.p,25)));
+panel.set({source:'one',left:400});
 ok('flag off: the panel says it is not available yet',h.includes('id="qr-unavailable"')&&h.includes('Not available yet.'));
 panel.flag(true);
 let g=panel.ready(panel.p,0),h2=panel.html(panel.p,50,0);
@@ -142,10 +148,10 @@ ok('a draft is kept and escaped, never an attribute',panel.html(panel.p,50,0,'a 
 panel.flag(false);
 ok('no input value or inline network event',!/<textarea[^>]+value=/.test(h)&&!h.includes('onclick=')&&!h.includes('http'));
 ok('invalid selection resets to allowed default',panel.limit(99)===25&&panel.html(panel.p,99).includes('value="25" selected'));
-const select={value:'100'},note={textContent:''};
+const select={value:'100'},note={a:{'data-tip-k':'Patterns'},setAttribute(k,v){this.a[k]=v;},getAttribute(k){return this.a[k];}};
 panel.bind({querySelector:q=>q==='#qr-limit'?select:note},()=>panel.p);
 panel.set({source:'free',left:3});select.onchange();
-ok('change reads current native allowance',note.textContent.startsWith('3 patterns left this week')&&note.textContent.includes('3 maximum'));
+ok('change reads current native allowance',note.a['data-tip'].startsWith('3 patterns left this week')&&note.a['data-tip'].includes('at most 3;')&&note.a['aria-label']==='Patterns. '+note.a['data-tip']);
 ok('panel is wired before ordinary release markup and binding after render',story.indexOf('qrPanelHtml(CURP')<story.indexOf('id="strun"')&&story.includes('qrPanelBind(e,function(){return CURP;}'));
 ok('ordinary action and worked example branch retained',story.includes('if(go)go.onclick=function(){')&&story.includes('srcStoryReleaseIntegrity(entry,ids).ok')&&story.includes("var qrVisible=!showOnly()"));
 ok('preview uses scoped responsive controls',sheet.includes('.qr-controls{display:grid;')&&sheet.includes('minmax(0,1fr)'));
