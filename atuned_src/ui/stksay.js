@@ -189,6 +189,12 @@ function stkSayCut(){
     the first cut did, silenced a line this button had only been talked over by */
  if(STK_SAY.phase==='speak'&&STK_SAY.vseq===SRC_VOICE.seq)srcVoiceCut();
  STK_SAY.phase='idle'; STK_SAY.playing=false; STK_SAY.live='';
+ /* THE SELECTION HARMONIC COMES BACK, 4 December, slice D (R25, and insharm.js's
+    own hook). This button's talk is over, by a press, a stop, an error or the
+    pattern leaving the reading, every path through this one function, so this
+    is the one place to let the hum back up. insHarmDuck re-reads the latest
+    focus itself, so whatever changed while this was speaking is what returns. */
+ if(typeof insHarmDuck==='function')insHarmDuck(false);
  return true;}
 function stkSayIdle(){ stkSayCut(); STK_SAY.line=''; STK_SAY.mode=''; STK_SAY.fscope=null; STK_SAY.fsel=null; stkSayPaint(); }
 /* the well's pin moved, its tab moved, or the pin left: what was being said
@@ -248,6 +254,13 @@ function stkSaySafe(){
 function stkSaySpeak(line,listen){
  var lines=[].concat(line), seq=++STK_SAY.seq;
  STK_SAY.phase='speak'; STK_SAY.line=lines.join(' '); STK_SAY.live=''; STK_SAY.playing=false;
+ /* THE SELECTION HARMONIC FADES UNDER SPEECH, 4 December, slice D of the
+    owner's brief (R25): this is the one door every line this button says goes
+    through, the well's and the Field's talk alike, and listening afterward
+    never leaves this phase either, so one call here covers speaking and
+    listening both. insHarmDuck is insharm.js's own hook (slice C); it takes
+    the hum down on its own fast curve and nothing here waits for it. */
+ if(typeof insHarmDuck==='function')insHarmDuck(true);
  stkSayPaint();
  (function one(i){
   if(seq!==STK_SAY.seq)return;

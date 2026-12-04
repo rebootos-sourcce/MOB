@@ -222,6 +222,227 @@ Rollback or feature-flag path:   revert the slice B commit; slice A stands alone
 - The brief's "every descendant" is reached one step at a time by exploring. A compact hierarchy map showing the whole tree at once, its lateral list continuation and the capacity evidence for the largest real graph (T09) are not built.
 - A marked set is lost on a reload, by design (page memory). The brief leaves basket persistence open.
 
+## Slice D: voice (R14, R15)
+
+```text
+Revision / date / commit:
+  4 December 2026, branch insight-v2-voice, from main 4f811325 (rebased onto
+  e54a9195 before merge). The merged commit is named in the handoff that
+  closed the slice.
+
+Owner requirement IDs:
+  R14 an upper right SOURCE control starts contextual speech to speech on
+      demand; no unsolicited speech.
+  R15 clearly indicate active voice; use the selected architecture and its
+      underlying records, not just the rendered text.
+
+Actual files and symbols reviewed:
+  ui/insightui.js (railInsight, insightAudioSlot, insFollow, the #insaudio
+  slot comment naming an unmerged branch, 50c53a04, that does not exist in
+  this repository's history or on any remote), ui/inforail.js (the .sum-hello
+  click delegate, fieldSayIsRailButton's dispatch), ui/stksay.js in full (the
+  well's dead STACK_TAB path, and "THE FIELD'S TALK", 1 December:
+  fieldSayPress, fieldSayGo, fieldSayHeard, fieldSayHelloPaint, stkSaySpeak,
+  stkSayCut, stkSayListen, stkSayCanHear), ui/sumtalk.js in full (the
+  Summary's own sibling talk button, sum-talk, and its data-talk CSS states),
+  ui/insharm.js in full (insHarmFollow, insHarmDuck, insHarmState,
+  insHarmStop), shell/body.html (#sumhello's placement, #insaudio's comment),
+  shell/head.html (#sumhello's CSS, .sum-talk's data-talk states and the
+  sumTalkPulse keyframe), ui/ui.js (grepped for stksay/talk wiring; the real
+  pattern lives in ui/stksay.js and ui/sumtalk.js, not ui.js).
+
+Baseline behavior and reproduction:
+  The upper right control the brief asks for already exists and already
+  speaks: #sumhello, at the Insight panel's top right (shell/body.html,
+  shell/head.html "position:absolute;top:4px;right:6px"), wired since 1
+  December ("THE FIELD'S TALK" in ui/stksay.js) through
+  ui/inforail.js's click delegate: on every tab but Story, a press calls
+  fieldSayPress(), which speaks the panel's own current reading through
+  stSrcSpeak (the existing TTS route, authVoice / v1/voice/synthesize)
+  and then listens through stkSayListen, the same closed set recogniser
+  stksay.js already runs elsewhere (stop, release, more, back, again). This
+  was confirmed live, not assumed: against this repository's own build, a
+  real press (Playwright's own pointer click, not a script dispatched one)
+  on #sumhello with a committed own-profile story reached
+  STK_SAY.phase 'speak' then 'listen', spoke through the routed voice
+  endpoint, and the panel's own harmonic (insHarmFollow) picked up the
+  selection's real tones. A separate, reserved slot, #insaudio, sits beside
+  it, empty (shell/head.html, ".ins-audio:empty{display:none}"); its own
+  comment in insightui.js names an "unmerged branch (50c53a04)" that would
+  fill it with a second button reading one paragraph. That branch is not in
+  this repository, not on origin, and not reachable by any ref: building a
+  second talk button into that slot, beside a first one that already does
+  the same job at the same corner of the same panel, would be two controls
+  for one act, the defect the project's own "one word per concept" and
+  "UNPACK EVERY SYMBOL" rulings name. Two real gaps were confirmed missing
+  before this slice: insHarmDuck (added 4 December, slice C) had no caller
+  anywhere in ui/stksay.js, so the selection hum never ducked for this
+  button's speech; and #sumhello's own data-fsay attribute (set by
+  fieldSayHelloPaint on every paint) had no CSS reading it, so the button
+  gave no visible sign of speaking or listening, unlike its sibling on the
+  Summary (.sum-talk[data-talk=...], which does).
+
+Decision and rationale:
+  The team's pick, named once: do not build a second talk button. #sumhello
+  already is the Insight panel's upper right SOURCE control, already starts
+  real speech to speech on demand with no unsolicited speech, already uses
+  the existing TTS route and the existing closed set recogniser, and already
+  reads the selected architecture's own reading (fieldSayPages, the same
+  pages insPage walks) rather than a separate composed answer. Building a
+  second, different button in the #insaudio slot the old comment reserved
+  would duplicate that control for no real gain, and the branch that comment
+  names does not exist to integrate. The honest, additive work left by R14
+  and R15 is wiring the two pieces that did not exist when #sumhello was
+  built: the selection harmonic's duck (slice C, 4 December, after this
+  button) and a visible busy state (R15's own words, "clearly indicate
+  active voice"), both reused from code already in the product rather than
+  invented. No new LLM integration, no free form conversation: the closed
+  set in stkSayHeard/fieldSayHeard is untouched, and the Source AI
+  Companion model seam is left to the agent building it.
+
+Files changed / integration boundaries:
+  edit  atuned_src/ui/stksay.js: insHarmDuck(true) at the top of
+        stkSaySpeak, the one function every line this button says passes
+        through (the well's dead path and the Field's talk alike), and
+        insHarmDuck(false) in stkSayCut, the one function every stop,
+        press, error or pattern-left-the-reading passes through. insHarmDuck
+        re-reads the latest focus on the way back up, so a selection that
+        changed mid conversation is the one that returns, per insharm.js's
+        own contract.
+  edit  atuned_src/shell/head.html: #sumhello[data-fsay=speak/listen] CSS,
+        copied from .sum-talk's own two states (the Summary's sibling
+        button) rather than invented: speaking lights the outer ring,
+        listening pulses it and lights the dot, the same sumTalkPulse
+        keyframe, srcc in place of accent because this ring already wears
+        Source AI's own colour at rest. Quiet and reduced motion both stop
+        the new pulse, the same guard the existing breathing ring already
+        has.
+  No file in atuned_src/ui/insightui.js changed: the #insaudio slot stays
+  empty, correctly, since nothing real fills it. No file in ui.js, sound.js
+  or storyui.js changed; srcAskStepsAside, srcPeerStance and every
+  sourceai-* branch were not touched.
+  The visual mark for Source AI's own composed words (the 15 November
+  ruling) needed no change: the reading this button speaks is the same
+  ins-p.src-ai markup railInsight already draws with srcMark() beside it
+  (ui/insightui.js, insParaHtml and insSecHtml), on screen whether or not
+  the button is pressed, so the spoken content already carries the mark.
+  Whether the button's own busy state additionally needed the mark is
+  judgement: it does not, because the ring is a control indicating a voice
+  state, a format itself (like a hover ring or a pressed state), not a
+  further piece of composed text that could be mistaken for the person's
+  own words, so the existing stand-alone icon-plus-colour convention is not
+  what applies to it.
+
+Tests run (exact commands, fixture, environment):
+  this box, shared with another agent's own worktree running its own gates
+  at the same time (tools/gate-status.sh showed a second session's
+  tests/functional.js holding the other slot throughout this run).
+    ./atuned_src/BUILD-engine.sh ; ./atuned_src/BUILD.sh
+    node tests/engine.js ; node tests/insightread.js
+    tools/gate-lock.sh (NODE_PATH=/opt/node22/lib/node_modules), one call a
+      gate: tests/insharm.js, tests/insightrail.js, tests/nocaption.js,
+      tests/collide.js, tests/design.js, tools/monitor.js, tests/funnel.js,
+      tests/boot.js (five times against two builds, see below),
+      tests/sound.js, tests/stksay.js, and a small local runner that calls
+      protocolGate directly with --disable-gpu --disable-dev-shm-usage in
+      place of a full tests/functional.js (its protocol section crashes,
+      "Target crashed", on this shared box on every build tried, this one
+      included, the same pre-existing flake tests/README.md and this
+      ledger's own slice A/B block record; confirmed again here, not caused
+      here).
+    python3 .claude/skills/atuned-voice/check.py --objections
+
+Results (pass/fail/blocked/not-run, denominator):
+  node tests/engine.js                 8652 passed, 0 failed, 0 expected red
+  node tests/insightread.js            368 passed, 0 failed
+  tests/insharm.js                     33 passed, 0 failed
+  tests/insightrail.js                 74 passed, 0 failed
+  tests/nocaption.js                   38 passed, 0 failed
+  tests/collide.js                     972 passed, 0 failed
+  tests/design.js                      216 passed, 0 failed
+  tools/monitor.js                     all surfaces render
+  tests/funnel.js                      298 passed, 0 failed
+  tests/boot.js, on this branch before rebasing onto e54a9195
+                                        28 passed, 1 failed, five runs in a
+                                        row, the same named check each time
+                                        ("raw, the navigation at 1600, the
+                                        tab for 17"); traced to a real,
+                                        already fixed bug upstream, not this
+                                        slice: e54a9195 changes exactly that
+                                        check (tests/boot.js, Reflect/17
+                                        folds onto Story/0, and the check
+                                        compared the raw tab number instead
+                                        of the folded one). Re-run after the
+                                        rebase, below.
+  tests/sound.js                       143 passed, 0 failed
+  tests/stksay.js                      2 passed, 4 failed, K1 cannot find
+                                        #stksay; red on main itself, dated
+                                        and named in CLAUDE.md, not touched
+                                        here (the well this gate measures
+                                        was cut 30 November; the button this
+                                        slice actually extends is #sumhello,
+                                        tests/stksay.js does not reach it)
+  tests/functional.js                  crashes in its protocol.js section,
+                                        the documented pre-existing flake;
+                                        substituted below
+  protocol.js alone, --disable-gpu
+   --disable-dev-shm-usage             18 passed, 0 failed, two runs
+  check.py --objections                15 findings, 0 at a severity that
+                                        stops a build, exit 0
+
+  After rebasing onto origin/main e54a9195 (which includes the boot.js fix
+  above) and rebuilding: tests/boot.js 29 passed, 0 failed. Every other gate
+  above was re-read off the rebased build and the counts did not move.
+
+Evidence (screenshots, recordings, logs without private data):
+  A plain Playwright script (own profile, loadP(0), a committed real story,
+  never a worked example, since a worked example refuses this button by
+  ruling), the voice route answered with a short real WAV and a stand-in
+  SpeechRecognition, at 1600x1000 and 390x844: idle (nothing selected, the
+  wave), rest (a selection made, the ring idle), speaking (STK_SAY.phase
+  'speak', data-fsay 'speak', the outer ring lit) and listening
+  (STK_SAY.phase 'listen', data-fsay 'listen', the outer ring pulsing,
+  insHarmState().ducked true). A tight crop of the ring alone at 3x device
+  scale (ring-idle.png, ring-speak.png, ring-listen.png) shows the three CSS
+  states distinctly. Screenshots are under
+  /tmp/claude-0/s/067154978568/scratchpad/shotsD/ in the session that built
+  this slice; they are not committed to the repository.
+
+Open defects and severity:
+  Low: the duck is wired through stkSaySpeak/stkSayCut, which also covers
+  the well's own dead STACK_TAB path (#stkwell, cut 30 November,
+  tests/stksay.js's own K1 failure). Harmless, since nothing renders that
+  button any more, but a future revival of the well would duck for free
+  and should be noted rather than rediscovered.
+  Low: #insaudio stays an empty, reserved slot. If a future slice wants a
+  second, differently scoped control there (reading one paragraph on
+  demand rather than the whole panel, say), it should read this block
+  first rather than the stale branch comment in insightui.js, which should
+  itself be retired once that decision is made.
+
+Unapproved design decisions / assumptions (the team's picks, owner's word needed):
+  1. No second talk button. #sumhello is the one upper right voice control
+     for the Insight panel; the #insaudio slot stays empty.
+  2. The busy state's visual treatment is copied from the Summary's own
+     sum-talk button rather than invented, for one consistent look across
+     both places Source AI's voice runs in place.
+  3. The button's own ring/dot busy indicator does not itself carry the 15
+     November Source AI mark (icon plus colour); the reading it speaks,
+     already marked on screen, does. A control state is read as a
+     different thing from composed text.
+
+Next executable action / dependency:
+  Nothing is blocked. If the Source AI Companion model seam (stage 7)
+  lands, it decides whether this same button's closed set grows into that
+  seam or stays as is; this slice took no position on that.
+
+Rollback or feature-flag path:
+  Revert the slice D commit. Both changes are additive guards
+  (typeof insHarmDuck==='function' before every call) and CSS keyed to an
+  attribute already written by existing code, so reverting removes the
+  duck and the busy state and leaves #sumhello exactly as main had it.
+```
+
 ## Results, slices A and B (read off the runs, 4 December)
 
 Environment: this box, shared; browser gates through `tools/gate-lock.sh`, one call a gate, against snapshots of the built `source.html` (`ATUNED_FILE`, `INSIGHT_HTML`, `INSHARM_HTML`). Each count is the gate's own.
