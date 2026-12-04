@@ -1704,7 +1704,11 @@ body.punch .tp{font-weight:600}
    this build is actually tested on, the stage itself is narrower than this
    and the cap never engages. Read the width off the run rather than this
    comment, the way the project already asks of a count. */
-.sum-wrap{width:100%;max-width:1880px;margin:0 auto}
+/* SUPERSEDED, 30 November, by the Summary rebuild: the side column this
+   ceiling made room for is gone, and the page is one centred column of 720
+   (ONE CENTRED COLUMN, below). Declared once, here, so tests/design.js does
+   not find the same name setting max-width twice. */
+.sum-wrap{width:100%;max-width:720px;margin:0 auto}
 
 /* the glance strip. every reading the product makes, in one row. */
 .s-glance{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:20px;
@@ -7174,9 +7178,9 @@ body.tab-summary:not(.lshut) #sumstack{display:block}
 .ss-f{font-style:normal;font-variant-numeric:tabular-nums;margin-left:6px}
 .ss-miss{grid-column:2/4;font-size:12px;color:var(--dim)}
 /* ONE CENTRED COLUMN, so the space either side of the Reading is equal and a
-   line stays readable. The name sits left and the Source AI button right on
+   line stays readable (the width itself is declared once, at .sum-wrap above).
+   The name sits left and the Source AI button right on
    the first line. */
-.sum-wrap{max-width:720px;margin:0 auto}
 .sg-name{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 24px}
 .sg-name .s-pl-l{min-width:0}
 /* THE TALK BUTTON, ON THE SUMMARY. The Journal's own control (.st-hello above)

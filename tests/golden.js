@@ -523,16 +523,21 @@ async function door(browser, SITE, cut, giftAt) {
      the figure stops moving. The percent is the registry's (engine/pct.js)
      and equals the plate's own ring. A bare figure, or a word outside the
      ladder, still fails. */
-  const sumCQ = await Q.settled('#sum .cr[title^="Coherence"] .v');
+  /* NAMED CHANGE, 30 November, the Summary rebuild (DECISIONS.md, "The
+     Summary is who I am today and what Source AI is seeing"): the plate and
+     its coherence ring are struck from the Summary, and the coherence figure
+     is held on the Field and Analytics. So the Summary is asserted to carry
+     no plate, and the figure the quiz printed is compared with the one the
+     Field's top bar prints for the same record, which is where a person now
+     reads it. The check below keeps its reason word for word. */
+  const sumPlate = await page.evaluate(() => document.querySelectorAll('#sum .s-plate, #sum .cr[title^="Coherence"]').length);
+  ok(sumPlate === 0, 'Summary carries no plate and no coherence ring, found ' + sumPlate,
+    'the struck plate is back on the Summary');
   const plate = await page.evaluate(() => { const R = compute(), c = accCover(R);
-    const a = document.querySelector('#sum .cr[title^="Coherence"] svg.arc circle:last-child');
-    const C = a ? parseFloat(a.getAttribute('stroke-dasharray')) : NaN, off = a ? parseFloat(a.getAttribute('stroke-dashoffset')) : NaN;
-    return { complete: !!c.complete, want: fmtPct('cq', R.CQ), fill: C > 0 ? 100 * (1 - off / C) : null }; });
-  ok(plate.complete
-      ? (sumCQ === plate.want && /^\d+%$/.test(sumCQ) && plate.fill !== null && Math.abs(num(sumCQ) - plate.fill) <= 1)
-      : (/^(early|partial)$/.test(sumCQ) && num(sumCQ) == null),
-    'Summary prints how much of the quiz\'s reading is in: a word while the laws are being answered, CQ as a percent equal to its ring once all are, ' + J({ sumCQ, plate }),
-    'Summary prints a bare coherence figure, a word outside the ladder, or a percent its ring does not draw');
+    return { complete: !!c.complete, want: fmtPct('cq', R.CQ) }; });
+  await Q.tab(2);
+  const fieldCQ = await Q.settled('#railtop .cr .v');
+  await Q.tab(1);
   /* ONE READING, ONE FIGURE, A PRESS APART. 31 October, the QA walk's F2:
      the quiz printed a bare "51" and Summary "51%" for the same record.
      Station 2 compared the two as numbers, which is why it never saw it, so
@@ -542,8 +547,8 @@ async function door(browser, SITE, cut, giftAt) {
      in each screen's own convention), so a byte-for-byte string match would
      now fail even when the reading is right. The numeric value still has
      to agree; each side's own non-bare printing is asserted separately. */
-  ok(!plate.complete || num(sumCQ) === num(quizCQ),
-    'the quiz printed the same coherence value Summary prints for the same record: quiz ' + J(quizCQ) + ', Summary ' + J(sumCQ),
+  ok(!plate.complete || (num(fieldCQ) === num(quizCQ) && num(fieldCQ) === num(plate.want)),
+    'the quiz printed the same coherence value the Field prints for the same record: quiz ' + J(quizCQ) + ', Field ' + J(fieldCQ) + ', registry ' + J(plate.want),
     'two figures for one reading, a press apart');
   /* NOBODY CALLED WEB. 31 October, the QA walk's F3: the quiz names the
      record it hands over "Web reading", a label for the record, and the plate
@@ -893,17 +898,14 @@ async function door(browser, SITE, cut, giftAt) {
   await Q.settled('#key [data-pair="coh"] .rb2-v');
   const key = await page.evaluate(() => { const e = document.querySelector('#key [data-pair="coh"] .rb2-k.l'); return e ? e.getAttribute('aria-label') : null; });
   await Q.tab(1);
-  const sum1 = await Q.settled('#sum .cr[title^="Coherence"] .v');
   const round = Math.round(L1.CQ);
   ok(num(top) === round, 'the Field\'s top bar prints it, ' + J(top) + ' against ' + round);
   ok(num(key) === round, 'the Field\'s left key prints it, ' + J(key) + ' against ' + round);
-  /* NAMED CHANGE, percent phase 2 slice 2, 17 October, the same change as
-     station 4: the plate prints the word while the laws are being answered
-     and CQ as the registry's percent once all are, the figure the Field's top
-     bar and key print beside it. */
-  const full1 = await page.evaluate(() => !!accCover(compute()).complete);
-  ok(full1 ? (sum1 === round + '%') : (/^(early|partial)$/.test(sum1) && num(sum1) == null),
-    'Summary prints how much is measured: a word while filling, CQ as a percent once every law is answered, ' + J({ sum1, full1, round }));
+  /* NAMED CHANGE, 30 November, the same change as station 4: the Summary
+     carries no plate, so the figure is held by the Field's top bar and key
+     above, and here the Summary is asserted to have stayed without one. */
+  const sum1 = await page.evaluate(() => document.querySelectorAll('#sum .s-plate, #sum .cr[title^="Coherence"]').length);
+  ok(sum1 === 0, 'Summary still carries no plate after the release, found ' + sum1);
 
   /* The Alpha gate stops after the accepted quiz-to-first-release walk.
      Billing, cross-device profile sync, and downloaded-file account creation

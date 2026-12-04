@@ -5228,6 +5228,10 @@ His words, angry, after real finished work sat on a branch overnight instead of 
 - **A genuinely open creative or legal call (his own taste, a legal position only he can take) still goes to him**, same as every other standing rule on this file already says; this ruling is about engineering work that is simply finished and tested, not about those.
 - **Applies retroactively to anything already sitting built and unmerged.** Found 4 December: three branches of real, tested work from 30 November (a Summary page rebuild, a Field rail Energetics merge, and Practitioner Phase 1) had sat on this one machine, never merged, because nobody had pushed them, let alone asked about them — the actual failure was work going unmerged by being forgotten, not by being held for approval. Both failure modes end here: find it, reconcile it against current main, get it gate-clean, merge it. Report what happened, do not ask first.
 
+## The Summary rebuild landed 4 December, and its 27 November ruling outranks the 30 November team's pick on What is running
+
+Found in the 4 December sweep of unmerged work: the Summary rebuild (his 27 November ruling, "The Summary is who I am today and what Source AI is seeing", below) sat on an unmerged branch, so the 30 November seat that took Psyche off the Field's rail could not see it and kept What is running on the Summary as "the team's pick". His ruling names it struck ("no What is running and no masks"), so with the rebuild on main the Summary carries neither, and `tests/psychepanel.js` D holds that. The team's pick is named once here as superseded; nothing else in the 30 November ruling moves.
+
 ## Psyche off the Field's rail, Energy nested in Root Energetics. Ruled 30 November.
 
 His words, on a screenshot of the Field's left rail: "The left-hand rail on the field where it says Psyche, I asked you to get rid of everything underneath that. Get rid of that, please. And then energy, merge with root energetics. And it will be nested under that tab. So a person will see their celestial and psychospiritual nested in there for now."
