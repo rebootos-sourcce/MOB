@@ -240,8 +240,17 @@ require('./net.js').guardBrowser(browser);
     const p = await open(browser, 1600, 1000);
     await p.evaluate(() => { srcAskVetted = function (turn, heard) { SRC_VET = null; return srcAsk(turn, heard && heard.top && heard.top.words); }; });
     const { c, d } = await talk(p);
-    ok(!(c.vet && c.vet.ok) && d.askQs.some(q => /Why there|takes you back|bottom of it/.test(q)),
-      'the check catches an unchecked ask: ' + JSON.stringify(d.askQs));
+    /* SINCE STAGE 5, 4 December, the unchecked ask no longer reaches the
+       screen at all: the one door every marked line goes through (srcLineOk,
+       ui/storyui.js) holds it at the pick, and the turn is answered by the
+       next line that passes. So the mutant is caught one of two ways, and
+       either is the check working: its ask is on screen and the ten points
+       name it, as before, or the door held it and counted the hold. What
+       may never happen is the bad ask on screen with nothing catching it. */
+    const held = await p.evaluate(() => (typeof SRC_LINE_TALLY === 'object' ? SRC_LINE_TALLY.held : 0));
+    const shown = d.askQs.some(q => /Why there|takes you back|bottom of it/.test(q));
+    ok(!(c.vet && c.vet.ok) && (shown || held > 0),
+      'the check catches an unchecked ask: ' + JSON.stringify({ askQs: d.askQs, heldAtTheDoor: held }));
     await p.cx.close();
   }
 
