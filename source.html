@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v3901 586c54c7 2026-12-04 11:35"><head><meta charset="utf-8">
+<html lang="en" data-build="v3910 f6b19821 2026-12-04 11:52"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -108789,6 +108789,10 @@ function authSignOut(){
  var namedPass=!!(f&&f.id&&f.credential);
  var body=namedPass?{funnel:{id:f.id,credential:f.credential}}:null;
  return authCall('POST','/v1/auth/signout',body,s.token).then(function(r){
+  // A replacement sign-in may have landed while the old request was in flight.
+  // Its session and first-visit pass belong to the new visit, not this response.
+  var current=authSession();
+  if(!current||current.token!==s.token)return {ok:false,stale:true,say:'The sign-in changed while signing out. The current visit was not changed.'};
   profileSyncStop();
   var gone=authForget(), visit=authFunnelClear();
   if(!gone)return {ok:false,
@@ -109157,6 +109161,15 @@ function authPlanRead(){
   var current=authSession();
   if(authPlanRead._requestId!==requestId||!current||current.token!==s.token||(typeof CURP==='undefined'?null:CURP)!==record)
    return {ok:false,took:'stale'};
+  if(r.status===401){
+   // A definitive refusal is not offline. Match the boot check: end this
+   // session without changing the established cached-plan/offline policy.
+   profileSyncStop(); authForget(); authPlanArm();
+   if(typeof S!=='undefined'&&typeof TAB!=='undefined'&&S.tab===TAB.SETTINGS
+    &&typeof renderAccount==='function')renderAccount();
+   status('Signed out. The server has ended the sign in on this browser. Log in again from Account.','fail');
+   return {ok:false,took:'ended',status:401};
+  }
   if(!r.ok||!r.body)return {ok:false, took:'unread', status:r.status};
   var took=authPlanTake(r.body.billing);
   authPlanArm();
@@ -122895,5 +122908,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="009358414"></div>
+<div id="eof" hidden data-len="009359270"></div>
 </body></html>

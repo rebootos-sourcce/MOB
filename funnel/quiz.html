@@ -2070,6 +2070,8 @@ const state = {
    silently restarting someone mid-reading.
    ============================================================ */
 const SAVE_KEY = 'atuned_quiz_session_v2';
+function validQuizScore(v){ return Number.isInteger(v) && v>=0 && v<=10; }
+function quizAnswered(){ return state.answers.length===TOTAL_Q && state.answers.every(validQuizScore); }
 function saveSession(){
  try{
   localStorage.setItem(SAVE_KEY, JSON.stringify({
@@ -2087,6 +2089,18 @@ function loadSession(){
   if(!raw) return null;
   var saved = JSON.parse(raw);
   if(!saved || !Array.isArray(saved.answers) || saved.answers.length!==TOTAL_Q) return null;
+  if(!Number.isInteger(saved.screen) || saved.screen<0) return null;
+  if(saved.answers.some(function(v){ return v!==null && v!=='NA' && !validQuizScore(v); })) return null;
+  // Older explicit N/A entries are unanswered in the current 0–10 flow.
+  // Preserve actual numeric scores, but do not let old skips finish a reading.
+  saved.answers=saved.answers.map(function(v){ return v==='NA'?null:v; });
+  if(!saved.answers.every(validQuizScore)) saved.completed=false;
+  if(!saved.shuffle || typeof saved.shuffle!=='object' || Array.isArray(saved.shuffle)) saved.shuffle={};
+  if(!saved.intake || typeof saved.intake!=='object' || Array.isArray(saved.intake)) saved.intake={};
+  ['first','middle','last','date','time','place'].forEach(function(k){
+   if(typeof saved.intake[k]!=='string') saved.intake[k]='';
+  });
+  if(!saved.timePerQuestion || typeof saved.timePerQuestion!=='object' || Array.isArray(saved.timePerQuestion)) saved.timePerQuestion={};
   return saved;
  }catch(e){ return null; }
 }
@@ -2162,7 +2176,9 @@ function shuffledOrder(n){
 }
 function ensureShuffle(){
  BLOCK_DEFS.forEach(function(b){
-  if(!Array.isArray(state.shuffle[b.key]) || state.shuffle[b.key].length!==b.items.length){
+  var order=state.shuffle[b.key];
+  if(!Array.isArray(order) || order.length!==b.items.length || new Set(order).size!==b.items.length ||
+   !order.every(function(i){ return Number.isInteger(i) && i>=0 && i<b.items.length; })){
    state.shuffle[b.key] = shuffledOrder(b.items.length);
   }
  });
@@ -2267,6 +2283,7 @@ function buildQuestionScreen(i){
 
 var autoAdvTimer = null;
 function setAnswer(i, val){
+ if(!Number.isInteger(i) || i<0 || i>=TOTAL_Q || !validQuizScore(val)) return;
  var now = Date.now();
  state.timePerQuestion[i] = now - (state.screenShownAt||now);
  state.answers[i] = val;
@@ -2493,6 +2510,12 @@ function stepScreenId(step){
 function showScreen(n){
  var step = STEPS[n];
  if(!step) return;
+ // The saved screen is not authority. Even a stale timer or a corrupt
+ // resume cannot take an unanswered reading into intake or results.
+ if((step.type==='intake' || step.type==='results') && !quizAnswered()){
+  n=STEPS.findIndex(function(s){return s.type==='q' && !validQuizScore(state.answers[s.qIndex]);});
+  step=STEPS[n]; if(!step)return;
+ }
  document.querySelectorAll('.screen').forEach(function(s){ s.classList.remove('active'); });
  if(step.type==='interstitial') renderInterstitial(step);
  var el = document.getElementById(stepScreenId(step));
@@ -2507,7 +2530,7 @@ function showScreen(n){
 function canAdvance(){
  var step = STEPS[state.screen];
  if(!step) return false;
- if(step.type==='q') return state.answers[step.qIndex]!==null;
+ if(step.type==='q') return validQuizScore(state.answers[step.qIndex]);
  return false; // interstitial advances on its own timer/tap; intake and results have their own controls
 }
 function goNext(){
@@ -2520,6 +2543,11 @@ function goBack(){
  if(state.screen>0) showScreen(state.screen-1);
 }
 function goToResults(){
+ if(!quizAnswered()){
+  state.completed=false;
+  showScreen(STEPS.findIndex(function(s){return s.type==='q' && !validQuizScore(state.answers[s.qIndex]);}));
+  return;
+ }
  state.completed = true;
  buildResults();
  saveSession();
@@ -2693,7 +2721,9 @@ function runRevealAnimation(targetCQ){
  animFrame = requestAnimationFrame(step);
 }
 
-function esc(s){ return String(s==null?'':s); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){
+ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+ }); }
 
 function reflectCopy(r){
  var p1 = '<p><b>What the number means.</b> Your coherence reading, <b>'+r.rawCQ+'</b>, is the sum of your 21 Law-of-Integrity '+
@@ -2956,6 +2986,7 @@ function quizRecord(r){
    fields); it needs no further finishing step before export. */
 function recordJSON(r){ return JSON.stringify(quizRecord(r), null, 1); }
 function recordLink(base, r){
+ if(!state.completed || !quizAnswered())return Promise.reject(new Error('IncompleteReading'));
  if(typeof CompressionStream!=='function'||typeof Response!=='function'
   ||typeof TextEncoder!=='function')return Promise.reject(new Error('NoCompression'));
  var raw = new TextEncoder().encode(recordJSON(r));
@@ -3060,11 +3091,17 @@ function wireResultsInteractions(r){
    state.intakeDone = saved.intakeDone;
    state.startedAt = saved.startedAt;
    state.timePerQuestion = saved.timePerQuestion;
-   state.completed = saved.completed;
+   state.completed = false;
    document.getElementById('autoAdvToggle').checked = !!state.autoAdvance;
    buildSteps();
    enterQuiz();
-   showScreen(Math.min(saved.screen, STEPS.length-1));
+   state.answers.forEach(function(v,i){refreshScaleUI(i);});
+   var target=Math.min(saved.screen, STEPS.length-1);
+   var missing=STEPS.findIndex(function(s){return s.type==='q' && !validQuizScore(state.answers[s.qIndex]);});
+   if(missing>=0 && missing<target)target=missing;
+   // A fully answered interrupted record resumes at intake, not an unbuilt result.
+   if(STEPS[target].type==='results')target=STEPS.findIndex(function(s){return s.type==='intake';});
+   showScreen(target);
   });
  }
 
