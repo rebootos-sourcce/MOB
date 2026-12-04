@@ -186,3 +186,66 @@ Percentages sit on the identity line of each kind and on the clause that names w
 - `tests/stksay.js` is red on main itself: 2 passed, 4 failed, K1 cannot find `#stksay`. Checked against the committed build before this change with `ATUNED_FILE`; the same four fail by the same names. Not touched, not caused here.
 - A register that continues leaves the lower part of its first screen empty when the next clause is long (seen on 390 with "Tomas, Dysregulation"). Splitting at a sentence inside a clause would use the room; held back because the clause is the unit the voice and the tests count.
 - 1280 by 720 continues the inversion on 22 of 302 pattern readings, 390 by 844 on 1 and 1600 by 1000 on none (read off the build with a probe over every pattern of every example profile).
+
+## Slice B: explore a part, go back, mark for release (R17 to R20)
+
+```text
+Revision / date / commit:        4 December 2026, branch insight-v2-panel, on slice A rebased onto main afa54466
+Owner requirement IDs:           R17, R18, R19, R20, and R05 in part (the registered children, one step down, each reachable)
+                                 tests the brief names: T12, T13, T14, T15, T16 (in part: Imprints is the existing flow)
+Actual files and symbols:        atuned_src/engine/insight.js  insKids, insMarkKey, insMarkSel, insMarkLive, insightReleaseSet
+                                 atuned_src/engine/export.js   the five names exported
+                                 atuned_src/engine/data/gloss.js  'parts', 'mark for release'
+                                 atuned_src/ui/insightui.js    INS_MARK, insMarkedSels, insReleasePlan, insMarkToggle, INS_HIST,
+                                   insFocusSel, insExplore, insBack, insBackHtml, insRelOpen (now plan aware)
+                                 atuned_src/ui/inforail.js     irMarkHtml, irPartsHtml, irPartsHd, IR_PP, irFootHtml (plan, count, clear),
+                                   the delegated presses (a rung now explores)
+                                 atuned_src/shell/head.html    .ich-mk, .ich-parts, .ich-pp, .ins-bk, .ir-n, .ir-clr
+                                 tests/insightread.js (IN11), tests/insightrail.js (PARTS, MARK, EXPLORE, BACK, RELEASE)
+Baseline behaviour, reproduced:  on slice A (before this slice): a rung of the Chain refocuses the reading but nothing remembers where it
+                                 came from; there is no list of a pattern's parts; Release hands Imprints the focused subject's addresses
+                                 only. Against slice A's build the new gate checks fail by name (see Results).
+Decision and rationale:          DECISIONS.md, "The Insight panel: explore a part, go back, mark for release".
+Files changed / boundaries:      the marked set is a plain object in insightui.js, in memory, never in the record or the browser store. It is
+                                 resolved by the engine's own resolver, insightRelease, once per marked thing, and unioned by address.
+                                 storyui.js, stksay.js and sound.js are not touched. Marking never reaches insFollow, so insHarmFollow is
+                                 not told; a rung or part press goes through railInsight, so it is.
+Open defects and severity:       see below.
+Unapproved design decisions:     see DECISIONS.md, the team's picks under this slice.
+Next executable action:          the voice slice (R14, R15), and the art slice (R27, R29, R30).
+Rollback or feature-flag path:   revert the slice B commit; slice A stands alone.
+```
+
+### Open defects
+
+- At 1600 the rail is 268 wide, so a row of the Chain or the Parts has about 90 pixels for its name beside the kind word and the 44 pixel mark, and "Micromanager + Hyper-Achiever" wraps to two lines. The art slice's wider-than-rail panel (R29) is the fix; nothing is cut.
+- The brief's "every descendant" is reached one step at a time by exploring. A compact hierarchy map showing the whole tree at once, its lateral list continuation and the capacity evidence for the largest real graph (T09) are not built.
+- A marked set is lost on a reload, by design (page memory). The brief leaves basket persistence open.
+
+## Results, slices A and B (read off the runs, 4 December)
+
+Environment: this box, shared; browser gates through `tools/gate-lock.sh`, one call a gate, against snapshots of the built `source.html` (`ATUNED_FILE`, `INSIGHT_HTML`, `INSHARM_HTML`). Each count is the gate's own.
+
+| Gate | Baseline on main 1b4e768a | Slice A (merged ac7630e6) | Slice B (on A) |
+|---|---|---|---|
+| `node tests/insightread.js` | 332 passed, 0 failed | 357 passed, 0 failed | 368 passed, 0 failed |
+| `node tests/insightrail.js` | 44 passed, 0 failed | 57 passed, 0 failed | 74 passed, 0 failed |
+| `node tests/engine.js` | 8651 passed, 0 failed | 8651 passed, 0 failed | 8652 passed, 0 failed, 0 expected red |
+| `node tests/evidence.js` | | 385 passed, 0 failed | 385 passed, 0 failed |
+| `node tests/srcline.js`, `srclinepage.js` | | 161, 25 passed | 161, 25 passed |
+| `tests/insharm.js` (the sound seat's gate, which reads the hook) | | 33 passed, 0 failed | 33 passed, 0 failed |
+| `tests/nocaption.js` | | 36 passed, 0 failed | 36 passed, 0 failed |
+| `tests/collide.js` | | 972 passed, 0 failed | 972 passed, 0 failed |
+| `tests/design.js` | | 215 passed, 0 failed | 215 passed, 0 failed |
+| `tests/pct.js` | | 486 passed, 0 failed | 486 passed, 0 failed |
+| `tests/boot.js` | | 29 passed, 0 failed | 29 passed, 0 failed (one run read 28 and 1 on the held arrival timing check, 29 and 0 on the rerun) |
+| `tests/funnel.js` | | 298 passed, 0 failed | 298 passed, 0 failed |
+| `tools/monitor.js` | | all surfaces render | all surfaces render |
+| `tests/functional.js` | | 3358 passed, 0 failed (main afa54466 plus A); 3345 passed, 0 failed (bd0b0f64 plus A) | 3345 passed, 0 failed |
+| `tests/protocol.js` alone, `--disable-gpu --disable-dev-shm-usage` | | 18 passed, 0 failed, three runs | same |
+| `check.py --objections` | | exit 0 | exit 0 |
+
+Notes the numbers do not say:
+- `tests/functional.js` runs `tests/protocol.js` in its own page, and on this shared box that page crashes ("Target crashed", protocol.js:75) from about 19:00 UTC on, on every build tried, main's own 1b4e768a included, though it passed in the 17:00 to 18:30 runs. The 3345 lines are functional with that one gate wrapped so its crash is logged and the run goes on (13 checks fewer than 3358); the protocol gate was then run alone with the GPU flags above and passes 18 of 18. Neither file in the repository was changed.
+- `tests/stksay.js` is red on main itself (2 passed, 4 failed) and was not touched.
+- Known bad builds. Slice A: against main's build `insightrail.js` reads 20 passed and 9 failed before throwing on a symbol main lacks, and `insightread.js` fails five checks and throws. Slice B: against slice A's build the gate throws on `insKids`, and nineteen mutants of the screen half were each caught by name (`MUTANTS=1 node tests/insightrail.js`); two engines with the address dedupe and the parts list broken fail IN11 by name.

@@ -240,6 +240,70 @@ function insightRelease(sel,r,o){
  opp=c?c.opp:'';
  return {ok:true,ids:ranked.map(function(n){return n.i;}),first:{i:first.i,k:first.k,sq:first.sq,cf:first.cf,opp:opp,fresh:fresh.length>0},why:''};}
 
+/* ============================================================
+   THE MARKED SET AND THE PARTS, 4 December, slice B of the owner's brief
+   (docs/briefs/insight-panel-v2-2026-12-04.md, R17 to R20).
+
+   A person explores a pattern's parts by refocusing the reading on one, and
+   separately marks any number of patterns and addresses for release without
+   moving the reading. These are the pure halves of both:
+
+   insMarkKey / insMarkSel   the one stable id a mark is kept under, and back.
+                             It is insSelKey's own form: 'sab:Name', 'addr:12'.
+   insKids                   the patterns and addresses registered directly
+                             under a pattern, read off the reading's own
+                             parts (compute() registers them) and never
+                             inferred: the heaviest first. An address has none.
+   insightReleaseSet         the addresses a marked set would release, each
+                             one through insightRelease, the same resolver the
+                             single selection uses, and each address once: a
+                             parent and a child marked together never count an
+                             address twice. A marked thing that cannot release
+                             is named and left out, never silently dropped.
+   ============================================================ */
+function insMarkKey(sel){return insSelKey(sel);}
+function insMarkSel(key){
+ var t=String(key||''), m=/^addr:(\d+)$/.exec(t);
+ if(m)return {kind:'addr',i:+m[1]};
+ var at=t.indexOf(':'); if(at<1)return null;
+ var k=t.slice(0,at); if(!INS_LIST[k])return null;
+ return {kind:k,nm:t.slice(at+1)};}
+/* a marked thing is live while the reading still has it */
+function insMarkLive(sel,r){
+ if(!sel||!r||r.unread)return false;
+ if(sel.kind==='addr')return !!BY[sel.i];
+ return !!insFind(r,sel.kind,sel.nm);}
+function insKids(sel,r){
+ if(!sel||!r||r.unread||!INS_LIST[sel.kind])return [];
+ var o=insFind(r,sel.kind,sel.nm); if(!o||!(o.parts||[]).length)return [];
+ var pats=[], addrs=[], seen={};
+ o.parts.forEach(function(p){
+  if(p&&p.kind&&INS_LIST[p.kind]){var k=insSelKey({kind:p.kind,nm:p.nm}); if(!seen[k]){seen[k]=1;pats.push(p);}}
+  else if(p&&p.i!==undefined&&BY[p.i]){var k2='addr:'+p.i; if(!seen[k2]){seen[k2]=1;addrs.push(BY[p.i]);}}});
+ var out=[];
+ insByW(pats).forEach(function(p){out.push({kind:p.kind,nm:p.nm,key:insSelKey({kind:p.kind,nm:p.nm}),label:p.nm,word:INS_WORD[p.kind]});});
+ insBySq(addrs).forEach(function(n){out.push({kind:'addr',i:n.i,key:'addr:'+n.i,label:n.k,word:'address'});});
+ return out;}
+function insightReleaseSet(sels,r,o){
+ o=o||{};
+ var base={ok:false,ids:[],first:null,why:'none',skipped:[],per:[]};
+ if(!r||r.unread){base.why='unread';return base;}
+ var seen={}, ids=[], per=[], skipped=[];
+ (sels||[]).forEach(function(sel){
+  var x=insightRelease(sel,r,o);
+  if(!x.ok){skipped.push({key:insSelKey(sel),why:x.why});return;}
+  per.push({key:insSelKey(sel),n:x.ids.length});
+  x.ids.forEach(function(i){if(!seen[i]){seen[i]=1;ids.push(i);}});});
+ base.skipped=skipped; base.per=per;
+ if(!ids.length){base.why=skipped.length?skipped[0].why:'none';return base;}
+ var list=ids.map(function(i){return BY[i];}).filter(Boolean);
+ var ranked=(typeof o.rank==='function')?o.rank(list):insBySq(list);
+ var rel=o.released||{}, fresh=ranked.filter(function(n){return !rel[n.i];}), first=(fresh[0]||ranked[0]);
+ var c=CHILD.filter(function(x){return x.nm===first.cf;})[0];
+ base.ok=true; base.why=''; base.ids=ranked.map(function(n){return n.i;});
+ base.first={i:first.i,k:first.k,sq:first.sq,cf:first.cf,opp:c?c.opp:'',fresh:fresh.length>0};
+ return base;}
+
 /* ---------- the trace graph, read for the entries that land ---------- */
 /* the distinct journal entries whose imprints land at any of these addresses,
    never edges: one entry that reaches three addresses is one entry */

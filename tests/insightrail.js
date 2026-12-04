@@ -437,6 +437,153 @@ async function gate(browser,file,ok){
  ok(hook.sel.join()==='hy:'+hook.sel[0].split(':')[1]&&hook.sel.length===1&&hook.again===0&&hook.paged===0&&hook.fwd===0&&hook.swap.length===1&&/^sab:/.test(hook.swap[0])&&hook.clear.join()==='idle'&&hook.still===0,
   'HOOK: insHarmFollow(sel,r) is told once when the focus changes and once, with null, when it clears, and never for a render that leaves it, a page, a screen or an arrow, '+JSON.stringify(hook));
 
+ /* SLICE B, 4 December, THE OWNER'S BRIEF (docs/briefs/insight-panel-v2-2026-12-04.md).
+    R17 and R18: explore a part by refocusing the reading on it, and a visible
+    way back that restores the subject and its screen. R19 and R20: mark any
+    row for release, independent of focus, without moving the reading, the
+    page, the voice or the sound, and Release hands Imprints ONLY the marked
+    set, each address once. */
+ const PARTS=await pg.evaluate(async()=>{
+  const w=ms=>new Promise(z=>setTimeout(z,ms));
+  loadP(PERSON('Lance 15')); setTab(TAB.FIELD); INS_MARK={}; INS_HIST=[];
+  const r=computeSeen(), o=r.hys[0]; S.pin=o; runDrill(o); render(); await w(150);
+  const kids=insKids({kind:o.kind,nm:o.nm},r);
+  const rows=[...document.querySelectorAll('#inspath .ich-parts .ich-r')];
+  const hd=document.querySelector('#inspath .ich-ph'), ch=document.querySelector('#inspath .ich-h:not(.ich-ph)');
+  const g=insGraph(), gk=traceNeighbors(g,traceKey('hyper_complex',o.nm),'supports').filter(e=>e.dir==='in').map(e=>traceSplit(e.key)).filter(s=>s.type==='complex').map(s=>'cx:'+s.id).sort();
+  return {n:kids.length,rows:rows.length,names:rows.map(x=>x.querySelector('.ich-nm').textContent),want:kids.slice(0,5).map(k=>k.label),
+   head:hd&&hd.textContent.trim(),tip:hd&&hd.getAttribute('data-tip'),gloss:unpackOf('parts'),
+   mk:rows.map(x=>{const b=x.querySelector('.ich-mk'); if(!b)return 'none'; const q=b.getBoundingClientRect(); return b.tagName+':'+Math.round(q.width)+'x'+Math.round(q.height);}),
+   graph:gk.join('|'), kids:kids.map(k=>k.key).sort().join('|'), above:!!hd&&!!ch&&hd.getBoundingClientRect().top<ch.getBoundingClientRect().top,
+   chainMk:[...document.querySelectorAll('#inspath .ich:not(.ich-parts) .ich-r:not(.ich-up)')].map(x=>!!x.querySelector('.ich-mk')).join()};});
+ ok(PARTS.n>=2&&PARTS.rows===Math.min(5,PARTS.n)&&PARTS.names.join('|')===PARTS.want.join('|')&&PARTS.head==='Parts'&&PARTS.tip===PARTS.gloss&&PARTS.above,
+  'PARTS: the registered parts of the selection stand above the Chain under their own heading, heaviest first, its meaning on hover, '+JSON.stringify({n:PARTS.n,rows:PARTS.rows,names:PARTS.names,head:PARTS.head,above:PARTS.above}));
+ ok(PARTS.graph===PARTS.kids&&PARTS.kids.length>0,'PARTS: they are the graph\'s own children of the selection, never inferred, '+JSON.stringify({graph:PARTS.graph,kids:PARTS.kids}));
+ ok(PARTS.mk.every(m=>/^(BUTTON|SPAN):44x44$/.test(m))&&!/false/.test(PARTS.chainMk),'MARK: every row, parts and Chain, carries a 44 pixel mark for release, '+JSON.stringify({mk:PARTS.mk,chain:PARTS.chainMk}));
+
+ /* the list pages when there are more than five, and paging it moves nothing else */
+ const PP=await pg.evaluate(async()=>{
+  const w=ms=>new Promise(z=>setTimeout(z,ms)), calls=[]; window.insHarmFollow=sel=>calls.push(sel?sel.kind:'idle');
+  let hit=null;
+  for(let pi=0;pi<PEOPLE.length&&!hit;pi++){loadP(pi);setTab(TAB.FIELD);const r=computeSeen();if(r.unread)continue;
+   for(const k of ['sabs','cxs','hys','sups'])for(const o of (r[k]||[])){if(insKids({kind:o.kind,nm:o.nm},r).length>5){hit={pi,o};break;}if(hit)break;}}
+  if(!hit){delete window.insHarmFollow; return null;}
+  loadP(hit.pi); setTab(TAB.FIELD); INS_MARK={}; const r=computeSeen(); S.pin=r.sabs.concat(r.cxs,r.hys,r.sups).find(o=>o.nm===hit.o.nm&&o.kind===hit.o.kind); runDrill(S.pin); render(); await w(150);
+  insPage(2); calls.length=0;
+  const kids=insKids({kind:S.pin.kind,nm:S.pin.nm},r), rdb=document.getElementById('insrd'), keyBefore=INS_KEY;
+  const names=()=>[...document.querySelectorAll('#inspath .ich-parts .ich-b')].map(x=>x.textContent.trim());
+  const ppn=()=>{const e=document.querySelector('#inspath .ich-ppn'); return e&&e.textContent.trim();};
+  const dis=()=>[...document.querySelectorAll('#inspath .ich-ppb')].map(b=>b.getAttribute('aria-disabled')==='true'?1:0).join('');
+  const o={total:kids.length,first:names(),ppn:ppn(),dis:dis(),tip:(document.querySelector('#inspath .ich-ppn')||{getAttribute:()=>''}).getAttribute('data-tip'),
+   sizes:[...document.querySelectorAll('#inspath .ich-ppb')].map(b=>Math.round(b.getBoundingClientRect().width)+'x'+Math.round(b.getBoundingClientRect().height))};
+  document.querySelectorAll('#inspath .ich-ppb')[1].click(); await w(80);
+  o.second=names(); o.ppn2=ppn(); o.dis2=dis();
+  o.moved={key:INS_KEY!==keyBefore,page:INS_PAGE!==2,reading:document.getElementById('insrd')!==rdb||!document.contains(rdb),calls:calls.length};
+  o.want2=kids.slice(5,10).map(k=>k.label);
+  delete window.insHarmFollow; return o;});
+ ok(PP&&PP.total>5&&PP.first.length===5&&/^1 of \d+$/.test(PP.ppn)&&PP.dis==='10'&&PP.sizes.every(z=>z==='44x44')&&/^Parts 1 to 5 of \d+\.$/.test(PP.tip),
+  'PARTS: more than five stand five a screen with their place and the total, back off on the first, 44 pixel arrows, '+JSON.stringify(PP));
+ ok(PP&&PP.second.join('|')===PP.want2.join('|')&&/^2 of \d+$/.test(PP.ppn2)&&PP.moved.key===false&&PP.moved.page===false&&PP.moved.reading===false&&PP.moved.calls===0,
+  'PARTS: the arrow steps the list and moves nothing else, not the focus, the page, the reading or the hook, '+JSON.stringify({s:PP&&PP.second,w:PP&&PP.want2,m:PP&&PP.moved}));
+
+ /* EXPLORE AND BACK */
+ const EXP=await pg.evaluate(async()=>{
+  const w=ms=>new Promise(z=>setTimeout(z,ms)), calls=[]; window.insHarmFollow=sel=>calls.push(sel?sel.kind+':'+(sel.nm||sel.i):'idle');
+  loadP(PERSON('Lance 15')); setTab(TAB.FIELD); INS_MARK={}; INS_HIST=[];
+  const r=computeSeen(), hy=r.hys[0]; S.pin=hy; runDrill(hy); render(); await w(150); calls.length=0;
+  const o={start:INS_KEY,startBack:!!document.querySelector('#insight .ins-bk')};
+  insPage(2);
+  const kid=document.querySelector('#inspath .ich-parts .ich-b'); const kidName=kid.textContent.trim(); kid.click(); await w(200);
+  o.kid=kidName; o.a={key:INS_KEY,name:(document.querySelector('#insight .ins-nm')||{}).textContent,pg:INS_PAGE,hist:INS_HIST.length,
+   back:!!document.querySelector('#insight .ins-bk'),backName:(document.querySelector('#insight .ins-bkn')||{}).textContent,calls:calls.slice(),
+   backH:Math.round((document.querySelector('#insight .ins-bk')||{getBoundingClientRect:()=>({height:0})}).getBoundingClientRect().height),
+   pin:S.pin&&S.pin.nm};
+  calls.length=0;
+  insPage(3); document.querySelectorAll('#inspath .ins-pb')[0].click(); await w(60);
+  o.pagerBack={hist:INS_HIST.length,key:INS_KEY,pg:INS_PAGE,calls:calls.length};
+  insPage(3);
+  const k2=document.querySelector('#inspath .ich-parts .ich-b'); o.kid2=k2.textContent.trim(); k2.click(); await w(200);
+  o.depth={hist:INS_HIST.length,key:INS_KEY}; calls.length=0;
+  {const bk=document.querySelector('#insight .ins-bk'); if(bk)bk.click();} await w(200);
+  o.b1={key:INS_KEY,pg:INS_PAGE,hist:INS_HIST.length,calls:calls.slice(),name:(document.querySelector('#insight .ins-bkn')||{}).textContent};
+  calls.length=0; {const bk=document.querySelector('#insight .ins-bk'); if(bk)bk.click();} await w(200);
+  o.b2={key:INS_KEY,pg:INS_PAGE,hist:INS_HIST.length,back:!!document.querySelector('#insight .ins-bk'),calls:calls.slice()};
+  /* a subject chosen any other way starts a new trail, and clearing ends it */
+  document.querySelector('#inspath .ich-parts .ich-b').click(); await w(150); o.pre=INS_HIST.length;
+  const r2=computeSeen(); S.pin=r2.sabs[0]; runDrill(S.pin); render(); await w(120); o.other={hist:INS_HIST.length,back:!!document.querySelector('#insight .ins-bk')};
+  document.querySelector('#inspath .ich-parts .ich-b'); const kk=document.querySelector('#inspath .ich-parts .ich-b'); if(kk){kk.click(); await w(150);} o.pre2=INS_HIST.length;
+  S.pin=null; rdClose(); render(); await w(120); o.cleared={hist:INS_HIST.length,back:!!document.querySelector('#insight .ins-bk')};
+  /* a rung of the Chain explores the same way, parent as well as child */
+  S.pin=hy; runDrill(hy); render(); await w(150); INS_HIST=[]; calls.length=0;
+  const up=[...document.querySelectorAll('#inspath .ich:not(.ich-parts) .ich-r:not(.sel) button.ich-b')][0];
+  o.rung={had:!!up}; if(up){up.click(); await w(200); o.rung.hist=INS_HIST.length; o.rung.calls=calls.length; o.rung.key=INS_KEY;}
+  delete window.insHarmFollow; return o;});
+ ok(EXP.start&&!EXP.startBack&&EXP.a.key!==EXP.start&&EXP.a.name===EXP.kid&&EXP.a.pg===0&&EXP.a.hist===1&&EXP.a.back&&EXP.a.calls.length===1&&EXP.a.backH>=44,
+  'EXPLORE: a press on a part refocuses the reading on it, on its first page, a visible Back appears, and the focus hook is told once, '+JSON.stringify(EXP.a));
+ ok(EXP.a.backName&&EXP.a.backName.length>2&&EXP.pagerBack.hist===1&&EXP.pagerBack.key===EXP.a.key&&EXP.pagerBack.pg===2&&EXP.pagerBack.calls===0,
+  'BACK: the pager\'s back steps a screen and Back steps a subject, two controls, and the first leaves the trail and the focus alone, '+JSON.stringify(EXP.pagerBack));
+ ok(EXP.depth.hist===2&&EXP.b1.hist===1&&EXP.b1.pg===3&&EXP.b1.key===EXP.a.key&&EXP.b1.calls.length===1&&EXP.b1.calls[0]===EXP.b1.key.replace(/^(\w+):/,'$1:')&&EXP.b2.hist===0&&!EXP.b2.back&&EXP.b2.key===EXP.start&&EXP.b2.pg===2&&EXP.b2.calls.length===1,
+  'BACK: back through two levels returns each subject on the screen it was left on, one hook call a step, and the control goes when the trail is empty, '+JSON.stringify({d:EXP.depth,b1:EXP.b1,b2:EXP.b2}));
+ ok(EXP.pre===1&&EXP.other.hist===0&&!EXP.other.back&&EXP.pre2===1&&EXP.cleared.hist===0&&!EXP.cleared.back,
+  'BACK: a subject chosen any other way starts a new trail and clearing the focus ends it, '+JSON.stringify({pre:EXP.pre,other:EXP.other,cleared:EXP.cleared}));
+ ok(EXP.rung.had&&EXP.rung.hist===1&&EXP.rung.calls===1,'EXPLORE: a rung of the Chain explores the same way, one step on the trail and one hook call, '+JSON.stringify(EXP.rung));
+
+ /* MARK FOR RELEASE */
+ const MK=await pg.evaluate(async()=>{
+  const w=ms=>new Promise(z=>setTimeout(z,ms)), calls=[]; window.insHarmFollow=sel=>calls.push(sel?sel.kind:'idle');
+  loadP(PERSON('Lance 15')); setTab(TAB.FIELD); INS_MARK={}; INS_HIST=[];
+  const r=computeSeen(), hy=r.hys[0]; S.pin=hy; runDrill(hy); render(); await w(150);
+  insPage(2); calls.length=0;
+  const rdb=document.getElementById('insrd'), pgEl=rdb.querySelector('.ins-pg[data-on]'), before={key:INS_KEY,pg:INS_PAGE,sub:INS_SUB,fk:INS_FKEY,text:document.getElementById('insight').innerHTML};
+  const kids=insKids({kind:hy.kind,nm:hy.nm},r), kid=kids.find(k=>insightRelease({kind:k.kind,nm:k.nm},r,insCtx()).ok);
+  const t1=document.querySelector('.ich-parts .ich-mk[data-mk="'+kid.key+'"]'); t1.click(); await w(80);
+  const t1b=document.querySelector('.ich-mk[data-mk="'+kid.key+'"]');
+  const o={key:kid.key,pressed:t1b.getAttribute('aria-pressed'),tick:t1b.querySelectorAll('path').length,label:t1b.getAttribute('aria-label'),focus:document.activeElement===t1b,
+   same:{key:INS_KEY===before.key,pg:INS_PAGE===before.pg&&INS_SUB===before.sub,fk:INS_FKEY===before.fk,reading:document.getElementById('insrd')===rdb&&pgEl.isConnected&&document.getElementById('insight').innerHTML===before.text,hist:INS_HIST.length===0},
+   calls:calls.length,marks:Object.keys(INS_MARK)};
+  /* one more, on the Chain's own rung for the selection: a parent and its part together */
+  const rung=document.querySelector('#inspath .ich:not(.ich-parts) .ich-r.sel .ich-mk'); o.rungMk=!!rung&&rung.tagName==='BUTTON';
+  if(rung){rung.click(); await w(80);}
+  const b=document.getElementById('bRel'); o.rel={drawn:!!b,label:b&&b.getAttribute('aria-label'),n:b&&(b.querySelector('.ir-n')||{}).textContent,clr:!!document.querySelector('.ir-clr')};
+  o.calls2=calls.length; o.marks2=Object.keys(INS_MARK).length;
+  /* Release hands over only the marked set, each address once */
+  const want=insightReleaseSet(insMarkedSels(computeSeen()),computeSeen(),insCtx()), whole=insightCanRelease({kind:hy.kind,nm:hy.nm},computeSeen()).ids;
+  IMP_PICK={}; const was=RUN.open; b.click(); await w(150);
+  const got=Object.keys(IMP_PICK).filter(k=>IMP_PICK[k]).map(Number);
+  o.sent={tab:S.tab===TAB.IMPRINTS,n:got.length,uniq:new Set(got).size===got.length,same:got.slice().sort((a,c)=>a-c).join()===want.ids.slice().sort((a,c)=>a-c).join(),
+   noRun:!(RUN.open&&!was),calls:calls.slice()};
+  /* a part alone, the parent unmarked: strictly the part's addresses */
+  setTab(TAB.FIELD); S.pin=hy; runDrill(hy); render(); await w(150);
+  const rung2=document.querySelector('#inspath .ich:not(.ich-parts) .ich-r.sel .ich-mk'); rung2.click(); await w(60);
+  const one=insightCanRelease({kind:kid.kind,nm:kid.nm},computeSeen()).ids;
+  IMP_PICK={}; document.getElementById('bRel').click(); await w(150);
+  const got2=Object.keys(IMP_PICK).filter(k=>IMP_PICK[k]).map(Number);
+  o.part={n:got2.length,wholeN:whole.length,same:got2.slice().sort((a,c)=>a-c).join()===one.slice().sort((a,c)=>a-c).join(),smaller:got2.length<whole.length};
+  setTab(TAB.FIELD); S.pin=hy; runDrill(hy); render(); await w(150);
+  /* clear marks */
+  const c=document.querySelector('.ir-clr'); o.clr=!!c; if(c){c.click(); await w(60);} o.cleared={marks:Object.keys(INS_MARK).length,n:!!document.querySelector('.ir-n'),key:INS_KEY===before.key};
+  /* no mark, the focused subject releases as it always did */
+  IMP_PICK={}; document.getElementById('bRel').click(); await w(150);
+  const got3=Object.keys(IMP_PICK).filter(k=>IMP_PICK[k]).map(Number); o.plain={same:got3.slice().sort((a,c)=>a-c).join()===whole.slice().sort((a,c)=>a-c).join()};
+  IMP_PICK={}; setTab(TAB.FIELD); INS_MARK={}; render();
+  delete window.insHarmFollow; return o;});
+ ok(MK.pressed==='true'&&MK.tick===2&&/^Marked for release, /.test(MK.label)&&MK.focus&&MK.marks.length===1,'MARK: a press sets the mark, the ring gains a tick and says so to a screen reader, and the focus stays on it, '+JSON.stringify({p:MK.pressed,t:MK.tick,l:MK.label,f:MK.focus}));
+ ok(MK.same.key&&MK.same.pg&&MK.same.fk&&MK.same.reading&&MK.same.hist&&MK.calls===0&&MK.calls2===0,'MARK: marking changes no focus, no page, no screen, not one character of the reading, and never calls the hook, '+JSON.stringify({s:MK.same,c:MK.calls,c2:MK.calls2}));
+ ok(MK.rungMk&&MK.rel.drawn&&/^Release, 2 marked$/.test(MK.rel.label||'')&&MK.rel.n==='2'&&MK.rel.clr&&MK.marks2===2,'MARK: a Chain rung marks the same way, and Release says how many are marked and offers to clear them, '+JSON.stringify(MK.rel));
+ ok(MK.sent.tab&&MK.sent.n>0&&MK.sent.uniq&&MK.sent.same&&MK.sent.noRun&&MK.sent.calls.every(c=>c==='idle'),'RELEASE: with a parent and its part both marked Imprints gets each address once, exactly the resolver\'s set, nothing started, and the only thing the hook hears is Imprints having no selection of its own, '+JSON.stringify(MK.sent));
+ ok(MK.part.same&&MK.part.smaller&&MK.part.n>0,'RELEASE: with only a part marked Imprints gets only that part\'s addresses, fewer than the whole selection\'s, '+JSON.stringify(MK.part));
+ ok(MK.clr&&MK.cleared.marks===0&&!MK.cleared.n&&MK.cleared.key&&MK.plain.same,'RELEASE: clearing the marks leaves the reading where it was, and with none marked the selection releases as it always did, '+JSON.stringify({c:MK.cleared,p:MK.plain}));
+
+ /* a row with nothing to release says so and cannot be marked */
+ const OFF=await pg.evaluate(()=>{
+  for(let pi=0;pi<PEOPLE.length;pi++){loadP(pi);setTab(TAB.FIELD);const r=computeSeen();if(r.unread)continue;
+   for(const k of ['sabs','cxs','hys','sups'])for(const o of (r[k]||[])){S.pin=o;runDrill(o);render();
+    const off=document.querySelector('#inspath .ich-mk.off'); if(off)return {tag:off.tagName,role:off.getAttribute('role'),label:off.getAttribute('aria-label'),tip:off.getAttribute('data-tip'),tab:off.tabIndex,
+     pressable:off.hasAttribute('data-mk'),p:PEOPLE[pi].nm+' '+o.nm};}}
+  return null;});
+ ok(OFF&&OFF.tag==='SPAN'&&OFF.role==='img'&&/^Nothing to release at /.test(OFF.label)&&OFF.tip.length>10&&OFF.tab===0&&!OFF.pressable,'MARK: a row that holds nothing to release draws a dashed ring that says why and takes no press, '+JSON.stringify(OFF));
+ await pg.evaluate(()=>{INS_MARK={}; INS_HIST=[]; loadP(PERSON('Lance 15'));setTab(TAB.FIELD);const r=computeSeen();S.pin=r.hys[0];runDrill(S.pin);render();});
+
  /* NO STACK AND NO FOLD, 30 November. His words: "anything that is beneath a
     summary panel, like where it says justification, entitlement, etc., we're
     going to cut that out", and "Get rid of that right panel's ability to
@@ -569,7 +716,7 @@ async function gate(browser,file,ok){
   +JSON.stringify(wrong.slice(0,3))+' of '+every.length);
  const follow=await pg.evaluate(async()=>{
   setTab(TAB.FIELD); const r=computeSeen(); S.pin=r.cxs[2]; runDrill(S.pin); render(); await new Promise(z=>setTimeout(z,60));
-  const rows=[...document.querySelectorAll('#inspath .ich-r')];
+  const rows=[...document.querySelectorAll('#inspath .ich:not(.ich-parts) .ich-r')];
   const sel=rows.filter(x=>x.classList.contains('sel')).map(x=>x.querySelector('.ich-nm').textContent);
   const up=[...document.querySelectorAll('#inspath .ich-up .ich-c')].map(c=>c.getAttribute('aria-label'));
   const kinds=rows.filter(x=>x.querySelector('.ich-k')).map(x=>x.querySelector('.ich-k').textContent);
@@ -750,7 +897,7 @@ async function gate(browser,file,ok){
   const fr=f.getBoundingClientRect();
   return {over:de.scrollWidth>de.clientWidth+1,lo:Math.round(lo),hi:Math.round(hi),W,left:Math.round(fr.left),right:Math.round(W-fr.right),
    disp:Math.round(document.getElementById('insdisp').getBoundingClientRect().height),
-   first:!!ins&&ins.querySelectorAll('.ins-p').length>=3,small:[...document.querySelectorAll('.ins-dot,.ins-pb,#bRel,.ins-rk,#sumhello')].filter(e=>{const r=e.getBoundingClientRect();return r.height>0&&(r.width<44||r.height<44);}).length};});
+   first:!!ins&&ins.querySelectorAll('.ins-p').length>=3,small:[...document.querySelectorAll('.ins-dot,.ins-pb,#bRel,.ins-rk,#sumhello,.ich-mk,.ich-ppb,.ins-bk,.ir-clr')].filter(e=>{const r=e.getBoundingClientRect();return r.height>0&&(r.width<44||r.height<44);}).length};});
  ok(!fit.over&&fit.lo>=0&&fit.hi<=fit.W&&fit.left>=12&&fit.right>=12&&fit.small===0&&fit.disp===506,
   '390: the rail fits, no sideways scroll, a gutter on both sides, every control 44 pixels, the display 506 tall, '+JSON.stringify(fit));
  const nf3=await nameFit(ph);
@@ -774,9 +921,9 @@ const MUT=[
  ['person-card-back',"<div class=\"lsec open\" data-rail=\"right\" data-sec=\"you\" data-fixed=\"1\">",'<div class="person" id="person">Blueprint Domain</div><div class="lsec open" data-rail="right" data-sec="you" data-fixed="1">','FIRST:'],
  ['flow-section-back','<!-- FLOW, SEATS, RUNNING NOW, THE LAWS AND THE OLD FOOT','<div class="lsec" data-rail="right" data-sec="flow"><button class="lsec-hd" type="button">Flow</button><div class="lsec-bd"><div id="eshelf">x</div></div></div><!-- FLOW, SEATS, RUNNING NOW, THE LAWS AND THE OLD FOOT','AFTER:'],
  ['dots-dead','function insPage(n){\n if(!INS_OUT)return;','function insPage(n){\n return;','PAGER: the first page is current'],
- ['no-arrow-keys',"if(e.key==='ArrowRight'){e.preventDefault(); insPage(INS_PAGE+1);}","",'PAGER: the arrow keys'],
+ ['no-arrow-keys',"if(e.key==='ArrowRight'){e.preventDefault(); insLat(1);}","",'PAGER: the arrow keys'],
  ['no-swipe','Math.abs(dx)>40&&','Math.abs(dx)>4000&&','PAGER: a swipe left'],
- ['page-kept-across-selections','if(out.id.key!==INS_KEY){INS_KEY=out.id.key; INS_PAGE=0;}','INS_KEY=out.id.key;','PAGER: a new selection starts'],
+ ['page-kept-across-selections','if(out.id.key!==INS_KEY){INS_KEY=out.id.key; INS_PAGE=0; INS_SUB=0; if(!INS_GO)INS_HIST=[];}','INS_KEY=out.id.key;','PAGER: a new selection starts'],
  ['borrowed-text-in-card',"+'<div class=\"pm-eye\">Addresses</div><div class=\"ad-rows\">'\n  +lv.slice(0,8)","+'<div class=\"pm-eye\">Made of</div><div class=\"ad-rows\">'\n  +lv.slice(0,8)",'CARD: the Selection card holds none'],
  ['decimal-in-identity',"if(obj)fig=fmtPct('chain',obj.w);","if(obj)fig=obj.w.toFixed(1)+'%';",'PERCENT:'],
  ['rail-off-the-journal','body.tab-story .lsec[data-rail="right"]:not(.st-rail):not([data-sec="sel"]):not([data-sec="you"]){display:none}','body.tab-story .lsec[data-rail="right"]:not(.st-rail):not([data-sec="sel"]){display:none}','EVERYWHERE: the rail'],
@@ -788,7 +935,7 @@ const MUT=[
  ['field-bead-first-address',"r.sabs.forEach(s=>bead(s,R.sab,5.4,patBc(s)));","r.sabs.forEach(s=>bead(s,R.sab,5.4,bc(s.parts[0].b)));",'FIELD:'],
  ['field-bead-root-when-empty',"function patBc(o){var b=patSeat(o); return b?bc(b):hx(GOLD);}","function patBc(o){var b=patSeat(o); return bc(b||'Root');}",'FIELD:'],
  ['laws-lost-from-intake',"if(f.parentNode!==host)host.appendChild(f);}","}",'LAWS: and the fold'],
- ['register-dropped',"+pg.paras.map(function(p){return '<p class=\"ins-p src-ai\">'","+pg.paras.slice(1).map(function(p){return '<p class=\"ins-p src-ai\">'",'READING: one register lit'],
+ ['register-dropped',"a.push({html:insSegHtml(sg),text:sg.text});});});","a.push({html:insSegHtml(sg).slice(0,0),text:sg.text});});});",'READING: longer than the old one line'],
  ['no-source-mark',"'<div class=\"ins-rg\">'+srcMark()+","'<div class=\"ins-rg\">'+",'READING: every register headed'],
  ['kind-printed-again',"<span class=\"ins-nm\">'+esc(out.id.title)+'</span></span>'","<span class=\"ins-nm\">'+esc(out.id.title)+'</span><span class=\"ins-kd\">'+esc(kw)+'</span></span>'",'HEADER: one line'],
  ['kind-unexplained',"+(say?' data-tip-k=\"'+esc(kw)+'\" data-tip=\"'+esc(say)+'\"':'')+'>'","+'>'",'HEADER: the kind rides on the ring'],
@@ -797,16 +944,25 @@ const MUT=[
  ['name-under-floor','for(var z=16;z>=14;z-=0.5)','for(var z=16;z>=9;z-=0.5)','NAMEFIT: at 390'],
  ['small-dots','.ins-dot{position:relative;flex:0 0 var(--tap);width:var(--tap);height:var(--tap);','.ins-dot{position:relative;flex:0 0 30px;width:30px;height:30px;','PAGER: between two and five'],
  ['pager-up-and-down','.ins-pager{display:grid;grid-template-columns:var(--tap) minmax(0,1fr) var(--tap);','.ins-pager{display:grid;grid-template-columns:var(--tap);','PAGER: left and right'],
- ['pager-back-wrong-way',"var d=+b.getAttribute('data-dir'), to=n+d,","var d=+b.getAttribute('data-dir'), to=n-d,",'PAGER: on the first page'],
- ['pager-in-display',"host.innerHTML=h+irFootHtml(r,!!h); insPagerPaint();}","host.innerHTML=h+irFootHtml(r,!!h).replace(insPagerHtml(),''); var ih=document.getElementById('insight'); if(ih)ih.insertAdjacentHTML('beforeend',insPagerHtml()); insPagerPaint();}",'DISPLAY:'],
+ ['pager-back-wrong-way',"var d=+b.getAttribute('data-dir'), to=f+d,","var d=+b.getAttribute('data-dir'), to=f-d,",'PAGER: on the first page'],
+ ['pager-in-display',"host.innerHTML=ph+h+irFootHtml(r,!!h); insPagerPaint();}","host.innerHTML=ph+h+irFootHtml(r,!!h).replace(insPagerHtml(),''); var ih=document.getElementById('insight'); if(ih)ih.insertAdjacentHTML('beforeend',insPagerHtml()); insPagerPaint();}",'DISPLAY:'],
  ['height-jumps','.ins-pg:last-child{margin-bottom:8px}','.ins-pg:last-child{margin-bottom:8px}.ins-pg:not([data-on]){display:none}.ins-disp{height:auto!important}','PAGER: the display never changes height'],
  ['stack-back',"railInsight(r); railChain(r); renderBal(r);","railInsight(r); railChain(r); renderBal(r); (function(){var y=document.querySelector('[data-sec=you] .lsec-bd'); if(y&&!document.getElementById('stack'))y.insertAdjacentHTML('beforeend','<div class=\"stack\" id=\"stack\"><section class=\"stk-lv\" data-lv=\"ego\"><div class=\"stk-row\">Justification</div></section></div>');})();",'NOSTACK:'],
  ['header-folds-again',"  if(sec.hasAttribute('data-fixed'))return;\n","",'NOFOLD:'],
  ['column-stays-shut','function railShut(){ return false; }',"function railShut(){ try{return STORE.get('rcol')==='shut';}catch(e){return false;} }",'STALE:'],
  ['release-runs-blind',"IMP_PICK={}; x.ids.forEach(function(i){IMP_PICK[i]=1;});\n setTab(TAB.IMPRINTS); render();","relPick(x.ids); if(RUN.open&&typeof relBegin==='function')relBegin();",'RELEASE: it opens Imprints'],
  ['release-keeps-old-picks',"IMP_PICK={}; x.ids.forEach(","x.ids.forEach(",'RELEASE: it opens Imprints'],
- ['release-mid-panel',"return (rel.ok?'<div class=\"ins-rel ir-rel'","return (rel.ok&&false?'<div class=\"ins-rel ir-rel'",'RELEASE: one Release'],
- ['blank-draws-reading',"if(r.unread){INS_KEY=''; host.innerHTML=''; if(slot)slot.innerHTML=''; return;}","",'BLANK:'],
+ ['release-mid-panel',"if(plan.ok)\n  btn='<div class=\"ins-rel ir-rel'","if(plan.ok&&false)\n  btn='<div class=\"ins-rel ir-rel'",'PAGER: on the first page back is off'],
+ ['blank-draws-reading',"if(r.unread){INS_KEY=''; INS_HIST=[]; insFollow(null,r); host.innerHTML=''; if(slot)slot.innerHTML=''; return;}","",'BLANK:'],
+ ['wave-says-nothing-selected',"var say=unpackOf('insight wave')||'No pattern is picked. Pick one and Source AI reads it here.';","var say='Nothing selected.';",'WAVE: with nothing picked'],
+ ['reading-scrolls-again','#insight .ins-rd{display:flex;overflow:hidden;padding-right:0}','#insight .ins-rd{display:flex;overflow-y:auto;padding-right:0}','LATERAL: nothing in the reading can scroll'],
+ ['no-continuation',"if(fits(atoms.map(function(x){return x.html;}).join(' '))){subs[i]=1; return;}","subs[i]=1; return;",'CONT: a register whose words run past'],
+ ['hook-on-every-render',"var k=sel?insSelKey(sel):'';\n if(k===INS_FKEY)return;","var k=sel?insSelKey(sel):'';",'HOOK:'],
+ ['mark-refocuses',"if(typeof railChain==='function')railChain(computeSeen());\n var b=document.querySelector('[data-mk=","render();\n var b=document.querySelector('[data-mk=",'MARK: marking changes no focus'],
+ ['mark-tells-the-sound',"if(INS_MARK[key])delete INS_MARK[key]; else INS_MARK[key]=1;","if(INS_MARK[key])delete INS_MARK[key]; else INS_MARK[key]=1; if(typeof insHarmFollow==='function')insHarmFollow(insSelNow(),computeSeen());",'MARK: marking changes no focus'],
+ ['release-ignores-marks',"if(marks.length){\n  var x=insightReleaseSet(marks,r,ctx);","if(false){\n  var x=insightReleaseSet(marks,r,ctx);",'RELEASE: with only a part marked'],
+ ['back-forgets-the-screen',"if(INS_OUT&&e.page<INS_OUT.pages.length)insSync(e.page,e.sub<(INS_SUBS[e.page]||1)?e.sub:0);","",'BACK: back through two levels'],
+ ['explore-keeps-no-trail',"if(from&&!same)INS_HIST.push(from);","",'EXPLORE: a press on a part'],
  ['rail-overflows-390','.ins-rd{position:relative;outline:none;border-radius:var(--r-xs);','.ins-rd{position:relative;outline:none;border-radius:var(--r-xs);min-width:900px;','390: the rail fits'],
 ];
 
