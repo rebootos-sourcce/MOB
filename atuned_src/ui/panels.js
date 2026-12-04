@@ -1197,6 +1197,7 @@ function recordImportWire(p,after){
    the record link below take the same steps after pImport says yes, rather
    than two copies of the list drifting apart. */
 function recordLanded(){
+ if(typeof studioScopeSync==='function')studioScopeSync();
  if(typeof syncCh==='function')syncCh();
  if(typeof syncLw==='function')syncLw();
  if(typeof syncSoul==='function')syncSoul();
@@ -1707,6 +1708,21 @@ function bootUniT(fade){
 function uniHandBack(){
  var un=(typeof S!=='undefined'&&S&&typeof TAB!=='undefined'&&S.tab===TAB.STORY)?document.getElementById('stuni'):null;
  if(un&&typeof uniMount==='function'){
+  /* AND THE NEXT RENDER MUST AGREE SHE STAYS, 3 December, a real bug his
+     own words caught: "sometimes it shows up, sometimes like the circle,
+     sometimes it shows up, sometimes it doesn't." This mount always runs
+     here, idle reading or not (uniMount's own comment: "no reading exists
+     that early... the face idles there"), but stUniSync (storyui.js),
+     the gate every later render runs through, only keeps her mounted when
+     ST_TEXT, a kept reading, or ST_HELLO_ON says so. On a never-greeted,
+     unread journal none of those were true, so the very first ordinary
+     render after this hand-back (a tab change, a Dashboard press, typing
+     a letter) read the gate as false and parked her again, undoing this.
+     ST_HELLO_ON is the one of the three that never turns itself off once
+     set (stUniSync's own note), so setting it here, the same thing stMic
+     already does on its own press, makes this hand-back agree with every
+     render after it instead of fighting the next one. */
+  if(typeof ST_HELLO_ON!=='undefined')ST_HELLO_ON=true;
   uniMount(un);
   try{if(typeof uniApply==='function'&&typeof ST_PARSED!=='undefined')uniApply(ST_PARSED);}catch(e){}
  } else if(typeof uniPark==='function')uniPark();}
@@ -2089,6 +2105,16 @@ function paintUndo(){
      away and the line was always ok, so on a store that refused the write
      the person read "Took back" and a reload brought the change back. */
   saveYou(); var saved=(typeof pSave==='function')?pSave():true;
+  /* AND THE DEBOUNCED WRITE saveYou SET GOING IS THIS SAME WRITE, the defect
+     the Story commit already closed at its own pSave. persistNow is
+     saveProfile then pPersist, which pSave just did, so its timer could only
+     write the record again; on a refusing store it fired after this settle had
+     said so and put statusSaved's line over it, and the person heard refuse
+     twice for one refused Ctrl+Z, measured with a spy on sfx: settle's at the
+     press and persistNow's from the timer 3.3 s later, past refuse's own 1200
+     ms gap because render() on a loaded record ran that long in between. The
+     refusal kept is settle's, because it names the move that was not saved. */
+  if(typeof YOU_T!=='undefined'&&YOU_T){clearTimeout(YOU_T);YOU_T=null;}
   render(); paintUndo();
   if(saved){status(msg,'ok');return true;}
   var st=(typeof saveState==='function')?saveState():{};

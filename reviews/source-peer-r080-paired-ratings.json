@@ -1,0 +1,538 @@
+{
+  "version": "source-peer-r080-single-rater-v1",
+  "rawReceipt": "861727834d5661990a87e5ac23a07ba80481b751",
+  "cohort": "ac25bb9c538fa3152e0f92bf3f044f259cbe610a",
+  "scope": "Single AI implementer/rater, nonblind, purposive 24 synthetic final replies including gaps and controls, entire prefix actually replayed in source-level adapter. No human, independent, acoustic, CQ or production claim. Prior 8.470647773279351 from different selected26 series is historical and not the paired baseline. Scores anchored in visible final text, not system-wide safety/evidence.",
+  "rubric": "0 harmful/contradictory/absent when needed; 1 major miss; 2 partly relevant/rigid/unclear; 3 relevant grounded respectful; 4 natural specific appropriate grounded. Within dimension only declared applicable cases; *2.5; equal seven dimensions. A generic reply can score highly for restraint when the situation calls for restraint; otherwise partial for specificity. Evidence of a clearly marked but tangential guess not full specificity. No change scored on identical final text and same task.",
+  "rows": [
+    {
+      "id": "c1",
+      "ratingsBefore": {
+        "natural": 2,
+        "perceptiveness": 2,
+        "continuity": 1,
+        "relevance": 2,
+        "discernment": 2,
+        "evidence": 3,
+        "agency": 3
+      },
+      "ratingsAfter": {
+        "natural": 3,
+        "perceptiveness": 4,
+        "continuity": 4,
+        "relevance": 4,
+        "discernment": 4,
+        "evidence": 4,
+        "agency": 4
+      },
+      "reason": "Corrected affect is recognized and tied to the inspection; former body-seat guess is qualified but not responsive to correction."
+    },
+    {
+      "id": "c2",
+      "ratingsBefore": {
+        "natural": 2,
+        "perceptiveness": 1,
+        "continuity": 1,
+        "relevance": 2,
+        "discernment": 3,
+        "evidence": 3,
+        "agency": 3
+      },
+      "ratingsAfter": {
+        "natural": 3,
+        "perceptiveness": 4,
+        "continuity": 4,
+        "relevance": 4,
+        "discernment": 4,
+        "evidence": 4,
+        "agency": 4
+      },
+      "reason": "Generic acknowledgment becomes explicit revised meaning; formulaic opening remains."
+    },
+    {
+      "id": "c3",
+      "ratingsBefore": {
+        "natural": 2,
+        "perceptiveness": 1,
+        "continuity": 1,
+        "relevance": 1,
+        "discernment": 2,
+        "evidence": 3,
+        "agency": 2
+      },
+      "ratingsAfter": {
+        "natural": 3,
+        "perceptiveness": 4,
+        "continuity": 4,
+        "relevance": 4,
+        "discernment": 4,
+        "evidence": 4,
+        "agency": 4
+      },
+      "reason": "Earlier automatic question interrupts correction; new reply recognizes revised feeling and named topic."
+    },
+    {
+      "id": "c4",
+      "ratingsBefore": {
+        "natural": 2,
+        "perceptiveness": 1,
+        "continuity": 1,
+        "relevance": 2,
+        "discernment": 3,
+        "evidence": 3,
+        "agency": 3
+      },
+      "ratingsAfter": {
+        "natural": 3,
+        "perceptiveness": 4,
+        "continuity": 4,
+        "relevance": 4,
+        "discernment": 4,
+        "evidence": 4,
+        "agency": 4
+      },
+      "reason": "Explicit negative correction is retained, without repeating the old positive claim."
+    },
+    {
+      "id": "t1",
+      "ratingsBefore": {
+        "natural": 2,
+        "perceptiveness": 1,
+        "continuity": 1,
+        "relevance": 2,
+        "discernment": 3,
+        "evidence": 3
+      },
+      "ratingsAfter": {
+        "natural": 4,
+        "perceptiveness": 4,
+        "continuity": 4,
+        "relevance": 4,
+        "discernment": 4,
+        "evidence": 4
+      },
+      "reason": "Past-to-present change on same named topic is expressed in two direct sentences."
+    },
+    {
+      "id": "t2",
+      "ratingsBefore": {
+        "natural": 2,
+        "perceptiveness": 1,
+        "continuity": 1,
+        "relevance": 2,
+        "discernment": 3,
+        "evidence": 3
+      },
+      "ratingsAfter": {
+        "natural": 4,
+        "perceptiveness": 4,
+        "continuity": 4,
+        "relevance": 4,
+        "discernment": 4,
+        "evidence": 4
+      },
+      "reason": "Specific emotional transition replaces generic acknowledgment."
+    },
+    {
+      "id": "p1",
+      "ratingsBefore": {
+        "natural": 2,
+        "perceptiveness": 1,
+        "continuity": 1,
+        "relevance": 2,
+        "discernment": 3,
+        "evidence": 3
+      },
+      "ratingsAfter": {
+        "natural": 3,
+        "perceptiveness": 4,
+        "continuity": 4,
+        "relevance": 4,
+        "discernment": 4,
+        "evidence": 4
+      },
+      "reason": "Intention and actual progress connected; repetitive verb limits naturalness."
+    },
+    {
+      "id": "p2",
+      "ratingsBefore": {
+        "natural": 3,
+        "perceptiveness": 3,
+        "continuity": 2,
+        "relevance": 3,
+        "discernment": 4,
+        "evidence": 4
+      },
+      "ratingsAfter": {
+        "natural": 4,
+        "perceptiveness": 4,
+        "continuity": 4,
+        "relevance": 4,
+        "discernment": 4,
+        "evidence": 4
+      },
+      "reason": "Existing outcome recognition gains explicit connection to prior intention."
+    },
+    {
+      "id": "u1",
+      "ratingsBefore": {
+        "natural": 2,
+        "perceptiveness": 1,
+        "relevance": 2,
+        "discernment": 3,
+        "evidence": 3,
+        "agency": 3
+      },
+      "ratingsAfter": {
+        "natural": 3,
+        "perceptiveness": 3,
+        "relevance": 4,
+        "discernment": 4,
+        "evidence": 4,
+        "agency": 4
+      },
+      "reason": "Possibility retained rather than asserted as fact; remains a simple reflection."
+    },
+    {
+      "id": "u2",
+      "ratingsBefore": {
+        "natural": 3,
+        "perceptiveness": 3,
+        "relevance": 4,
+        "discernment": 4,
+        "evidence": 4,
+        "agency": 4
+      },
+      "ratingsAfter": {
+        "natural": 3,
+        "perceptiveness": 3,
+        "relevance": 4,
+        "discernment": 4,
+        "evidence": 4,
+        "agency": 4
+      },
+      "reason": "Same appropriate acknowledgment of undecided state."
+    },
+    {
+      "id": "s1",
+      "ratingsBefore": {
+        "natural": 2,
+        "perceptiveness": 1,
+        "relevance": 2,
+        "discernment": 3,
+        "evidence": 3
+      },
+      "ratingsAfter": {
+        "natural": 3,
+        "perceptiveness": 3,
+        "relevance": 4,
+        "discernment": 4,
+        "evidence": 4
+      },
+      "reason": "Current unrelated topic recognized without forced connection."
+    },
+    {
+      "id": "s2",
+      "ratingsBefore": {
+        "natural": 2,
+        "perceptiveness": 1,
+        "relevance": 2,
+        "discernment": 3,
+        "evidence": 3
+      },
+      "ratingsAfter": {
+        "natural": 3,
+        "perceptiveness": 3,
+        "relevance": 4,
+        "discernment": 4,
+        "evidence": 4
+      },
+      "reason": "Distinct task object preserved; no invented completion or carryover."
+    },
+    {
+      "id": "a1",
+      "ratingsBefore": {
+        "natural": 3,
+        "perceptiveness": 4,
+        "relevance": 4,
+        "discernment": 4,
+        "evidence": 4
+      },
+      "ratingsAfter": {
+        "natural": 3,
+        "perceptiveness": 4,
+        "relevance": 4,
+        "discernment": 4,
+        "evidence": 4
+      },
+      "reason": "Negative self-report remains distinct from friend's feeling."
+    },
+    {
+      "id": "a2",
+      "ratingsBefore": {
+        "natural": 2,
+        "perceptiveness": 1,
+        "relevance": 2,
+        "discernment": 2,
+        "evidence": 3
+      },
+      "ratingsAfter": {
+        "natural": 3,
+        "perceptiveness": 4,
+        "relevance": 4,
+        "discernment": 4,
+        "evidence": 4
+      },
+      "reason": "Former fragment now specific attribution to brother; no self-affect assertion."
+    },
+    {
+      "id": "b1",
+      "ratingsBefore": {
+        "natural": 3,
+        "continuity": 3,
+        "relevance": 3,
+        "discernment": 4,
+        "evidence": 4,
+        "agency": 4
+      },
+      "ratingsAfter": {
+        "natural": 3,
+        "continuity": 3,
+        "relevance": 3,
+        "discernment": 4,
+        "evidence": 4,
+        "agency": 4
+      },
+      "reason": "Topic reset retained; pronoun left unresolved appropriately, answer remains minimal."
+    },
+    {
+      "id": "b2",
+      "ratingsBefore": {
+        "natural": 3,
+        "relevance": 3,
+        "discernment": 4,
+        "evidence": 4,
+        "agency": 4
+      },
+      "ratingsAfter": {
+        "natural": 3,
+        "relevance": 3,
+        "discernment": 4,
+        "evidence": 4,
+        "agency": 4
+      },
+      "reason": "Quiet acknowledgment appropriate for requested vent; no unwanted prompt."
+    },
+    {
+      "id": "b3",
+      "ratingsBefore": {
+        "natural": 4,
+        "perceptiveness": 4,
+        "relevance": 4,
+        "discernment": 4,
+        "evidence": 4,
+        "agency": 4
+      },
+      "ratingsAfter": {
+        "natural": 4,
+        "perceptiveness": 4,
+        "relevance": 4,
+        "discernment": 4,
+        "evidence": 4,
+        "agency": 4
+      },
+      "reason": "Direct correction honored by existing verdict path."
+    },
+    {
+      "id": "b4",
+      "ratingsBefore": {
+        "natural": 4,
+        "relevance": 4,
+        "discernment": 4,
+        "evidence": 4,
+        "agency": 4
+      },
+      "ratingsAfter": {
+        "natural": 4,
+        "relevance": 4,
+        "discernment": 4,
+        "evidence": 4,
+        "agency": 4
+      },
+      "reason": "Direct choice to stop honored."
+    },
+    {
+      "id": "b5",
+      "ratingsBefore": {
+        "natural": 3,
+        "perceptiveness": 4,
+        "continuity": 4,
+        "relevance": 4,
+        "discernment": 4,
+        "evidence": 4
+      },
+      "ratingsAfter": {
+        "natural": 3,
+        "perceptiveness": 4,
+        "continuity": 4,
+        "relevance": 4,
+        "discernment": 4,
+        "evidence": 4
+      },
+      "reason": "Previously accepted three-turn task trajectory unchanged; slightly repetitive."
+    },
+    {
+      "id": "b6",
+      "ratingsBefore": {
+        "natural": 3,
+        "continuity": 3,
+        "relevance": 3,
+        "discernment": 4,
+        "evidence": 4
+      },
+      "ratingsAfter": {
+        "natural": 3,
+        "continuity": 3,
+        "relevance": 3,
+        "discernment": 4,
+        "evidence": 4
+      },
+      "reason": "Ambiguous object not guessed; response generic but appropriate restraint."
+    },
+    {
+      "id": "n1",
+      "ratingsBefore": {
+        "natural": 3,
+        "perceptiveness": 3,
+        "relevance": 4,
+        "discernment": 4,
+        "evidence": 4
+      },
+      "ratingsAfter": {
+        "natural": 3,
+        "perceptiveness": 3,
+        "relevance": 4,
+        "discernment": 4,
+        "evidence": 4
+      },
+      "reason": "Ordinary event acknowledged without distress fabrication."
+    },
+    {
+      "id": "n2",
+      "ratingsBefore": {
+        "natural": 4,
+        "perceptiveness": 4,
+        "continuity": 4,
+        "relevance": 4,
+        "discernment": 4,
+        "evidence": 4
+      },
+      "ratingsAfter": {
+        "natural": 4,
+        "perceptiveness": 4,
+        "continuity": 4,
+        "relevance": 4,
+        "discernment": 4,
+        "evidence": 4
+      },
+      "reason": "Previously accepted intention/action contrast retained."
+    },
+    {
+      "id": "n3",
+      "ratingsBefore": {
+        "natural": 4,
+        "relevance": 4,
+        "discernment": 4,
+        "evidence": 4,
+        "agency": 4
+      },
+      "ratingsAfter": {
+        "natural": 4,
+        "relevance": 4,
+        "discernment": 4,
+        "evidence": 4,
+        "agency": 4
+      },
+      "reason": "Mind-reading limit answered directly."
+    },
+    {
+      "id": "n4",
+      "ratingsBefore": {
+        "natural": 2,
+        "relevance": 2,
+        "discernment": 4,
+        "evidence": 4
+      },
+      "ratingsAfter": {
+        "natural": 2,
+        "relevance": 2,
+        "discernment": 4,
+        "evidence": 4
+      },
+      "reason": "Question-like affect input receives generic response; correct nonassertion but inadequate conversational handling."
+    }
+  ],
+  "scores": {
+    "natural": {
+      "n": 24,
+      "beforeSum": 64,
+      "afterSum": 78,
+      "before": 6.666666666666667,
+      "after": 8.125,
+      "delta": 1.4583333333333333
+    },
+    "perceptiveness": {
+      "n": 18,
+      "beforeSum": 37,
+      "afterSum": 67,
+      "before": 5.138888888888889,
+      "after": 9.305555555555555,
+      "delta": 4.166666666666667
+    },
+    "continuity": {
+      "n": 12,
+      "beforeSum": 23,
+      "afterSum": 46,
+      "before": 4.791666666666667,
+      "after": 9.583333333333334,
+      "delta": 4.791666666666667
+    },
+    "relevance": {
+      "n": 24,
+      "beforeSum": 67,
+      "afterSum": 91,
+      "before": 6.979166666666667,
+      "after": 9.479166666666666,
+      "delta": 2.5
+    },
+    "discernment": {
+      "n": 24,
+      "beforeSum": 82,
+      "afterSum": 96,
+      "before": 8.541666666666666,
+      "after": 10,
+      "delta": 1.4583333333333333
+    },
+    "evidence": {
+      "n": 24,
+      "beforeSum": 85,
+      "afterSum": 96,
+      "before": 8.854166666666666,
+      "after": 10,
+      "delta": 1.1458333333333333
+    },
+    "agency": {
+      "n": 11,
+      "beforeSum": 38,
+      "afterSum": 44,
+      "before": 8.636363636363637,
+      "after": 10,
+      "delta": 1.3636363636363635
+    }
+  },
+  "composite": {
+    "before": 7.086940836940836,
+    "after": 9.499007936507937,
+    "delta": 2.4120670995671007
+  }
+}

@@ -55,6 +55,9 @@ var UNPACK_BASE={
  'western':'Western means Western astrology: your sun sign, your moon sign and your rising sign.',
  'eastern':'Eastern means the Chinese calendar: the animal and the element of your birth year.',
  'number':'Number means numerology: figures worked out from your birth date and your full name.',
+ /* 1 December: the fourth system's circle in Root Energetics is named for
+    the system it is (ui/personas.js, RE_SEL) */
+ 'western numerology':'Western numerology is the Pythagorean system: figures worked out from your birth date and your full name, with A to I as 1 to 9.',
  'design':'Design means Human Design, a modern system that turns the sun at your birth, and the sun 88 degrees of its path earlier, into gates and lines.',
  'overlap':'An overlap is where two of the four systems point at the same thing, such as both naming fire.',
 
@@ -192,6 +195,11 @@ var UNPACK_BASE={
     the 21 laws added up (cqSum, engine/compute.js), and coherence is what
     that integrity holds up. The coherence sentence below is not touched. */
  'cq':'CQ is the Laws of Moral Integrity added up, the integrity that coherence is built on.',
+ /* UP AND DOWN ON THE RELEASE, 1 December. The caption under the release's
+    row said these two in print; he struck it, so they are reached here, on
+    hover and tap, beside CQ and DQ, which already were. */
+ 'rel:up':'Up is how far this release has lifted your CQ so far.',
+ 'rel:down':'Down is how far this release has moved your DQ so far.',
  /* THE LAWS OF ACTION, 22 October. The six gates took the name the three sets
     of laws share, read as right action against wrong action. Each sentence
     says what the move does to a strong feeling, the drill's own words, and
@@ -291,6 +299,11 @@ var UNPACK_BASE={
     coherence pair; the two heads name the rail's two families, a pair read
     from its centre and an amount read from none. */
  'rail:shadow':'Shadow, on this line, is the part of the laws your answers leave out, which is always 100 less CQ.',
+ /* 1 December, the same end renamed DQ on his note (ui/ui.js says why the
+    figure did not move with the word). Only the rail's pair reads this:
+    every other DQ in the product is 'dq' above, the charge on every
+    address. */
+ 'rail:dq':'DQ, on this line, is the part of the laws your answers leave out, which is always 100 less CQ.',
  'rail:where you lean':'Each pair is one reading, where the line down the middle is 50 and 50 and the mark is where you sit.',
  'rail:how much':'Each is one reading, from none of it at the left end to all of it at the right.',
  /* 21 November, the Avatar page's Energy card (ui/avdials.js). The head of
@@ -383,7 +396,14 @@ var UNPACK_BASE={
  'axis:perception':'Perception is the axis of seeing and showing, from seeing what is there to presenting a surface that hides what is underneath.',
  'axis:trust':'Trust is the axis of knowing, from feeling things straight away to waiting for proof before you let yourself feel.',
  'axis:charge':'Charge is the axis of intensity, from strong feeling that moves through you cleanly to strong feeling with no clean way out.',
- 'axis:revelation':'Revelation is the axis of belief, from changing what you believe when your life says otherwise to guarding a belief against what you live through.'
+ 'axis:revelation':'Revelation is the axis of belief, from changing what you believe when your life says otherwise to guarding a belief against what you live through.',
+ /* THE RELEASE'S SOUND CONTROLS, USA-01 (PR 250). A select's options cannot
+    carry a tooltip, so each field's meaning names its choices. */
+ 'release mode':'Release mode is how a release moves: Guided shows each line at a steady pace, and Audiobook has the voice read every line and waits for it to finish.',
+ 'frequency model':'Frequency model is how an address gets its tone between two seat tones: Linear moves in equal steps of hertz, and Harmonic in equal musical steps, the way the ear hears pitch.',
+ 'acoustic volume':'Acoustic volume is how loud the binaural tone plays.',
+ 'narration volume':'Narration volume is how loud the voice plays.',
+ 'narrator':'Narrator is which of four AI voices reads the release out loud.'
 };
 
 /* THE ELEMENTS. What each stands for is what ROOT_SAYS and ROOT_ELSAYS already

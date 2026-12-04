@@ -104,8 +104,10 @@ const BANNED=[
 const REQUIRED=[
  ['privacy', [/\bfirst visit\b/i, /\bsends?\b/i, /\bserver\b/i, /\brandom code\b/i, /\btopic\b/i],
   'one plain sentence naming what a first visit sends'],
- ['privacy', [/\bname\b/i, /\bnever leaves this device\b/i],
-  'one sentence naming that the name never leaves the device'],
+ ['privacy', [/\bprofile name\b/i, /\bnot sent as a separate field\b/i],
+  'profile name is not sent as a separate field'],
+ ['privacy', [/\btext\b/i, /\bspeech\b/i, /\bHelp\b/, /\bidentifying details\b/i],
+  'speech and Help text can contain identifying details'],
  ['delete', [/\bour server\b/i, /\bfirst visit\b/i],
   'the delete screen says what our server still keeps'],
  /* THE CRISIS PANEL'S NUMBERS, 16 October (engine/data/crisis.js). A number
@@ -140,10 +142,18 @@ const REQUIRED=[
     line went to ElevenLabs, and it named none of the companies below. Each
     company that gets anything is named, and the terms hold the owner's own
     line, "we're not a clinician", and the US crisis numbers. */
- ['privacy-page', [/\bElevenLabs\b/, /\bvoice\b/i, /\bline\b/i],
-  'one sentence naming ElevenLabs and the voice lines it gets'],
- ['privacy-page', [/\bname\b/i, /\bnever leaves this device\b/i],
-  'one sentence naming that the name never leaves the device'],
+ ['privacy-page', [/\bOpenAI\b/, /\bvoice\b/i, /\blines?\b/i],
+  'one sentence naming OpenAI and the voice lines it gets'],
+ ['privacy-page', [/\bAudiobook\b/i, /\bnext line\b/i, /\bbefore you hear it\b/i],
+  'Audiobook can request the next line before playback'],
+ ['privacy-page', [/\b30 days\b/i, /\babuse.monitoring\b/i, /\bretained\b/i],
+  'published provider retention window'],
+ ['privacy-page', [/\bdo not promise zero retention\b/i],
+  'no unsupported zero retention promise'],
+ ['privacy-page', [/\bprofile name\b/i, /\bnot sent as a separate field\b/i],
+  'profile name is not sent as a separate field'],
+ ['privacy-page', [/\btext\b/i, /\bspeech\b/i, /\bHelp\b/, /\bidentifying details\b/i],
+  'speech and Help text can contain identifying details'],
  ['privacy-page', [/\bfirst visit\b/i, /\bsends?\b/i, /\bserver\b/i, /\brandom code\b/i, /\btopic\b/i],
   'one plain sentence naming what a first visit sends'],
  ['privacy-page', [/\bCloudflare\b/, /\bserver\b/i], 'Cloudflare, which runs the server'],
@@ -168,6 +178,11 @@ const REQUIRED=[
  ['privacy-page', [/\bsends nothing and reads nothing you write\b/i], 'that the crisis button sends nothing and reads nothing'],
  ['privacy-page', [/\bdialler or messages\b/i, /\bnever through us\b/i], 'that a crisis number is called from the phone and not through us'],
  ['privacy-page', [/\bjournal\b/i, /\bno person reads it\b/i], 'that the journal stays on the device and no person reads it'],
+ ['health-page', [/\bOpenAI\b/, /\btext\b/i, /\bvoice\b/i], 'speech processor and payload'],
+ ['health-page', [/\bAudiobook\b/i, /\bnext line\b/i, /\bin advance\b/i], 'advance narration requests'],
+ ['health-page', [/\btext\b/i, /\bidentifying details\b/i], 'identifying text caveat'],
+ ['health-page', [/\b30 days\b/i, /\babuse.monitoring\b/i], 'published retention window'],
+ ['terms-page', [/\bOpenAI\b/], 'the actual AI speech provider'],
  ['terms-page', [/\bnot a clinician\b/i], 'the owner\'s line, we are not a clinician'],
  ['terms-page', [/\bnot a substitute for care\b/i], 'that it is not a substitute for care'],
  ['terms-page', [/\bcall or text 988\b/i], 'the 988 line, call or text'],
@@ -182,7 +197,7 @@ const REQUIRED=[
  ['terms-page', [/\breads nothing you write\b/i, /\bsends nothing\b/i], 'that the crisis button reads nothing and sends nothing'],
  ['terms-page', [/\b988 also works in Canada\b/], 'where else 988 answers, as the panel says']];
 /* which funnel page answers to which set above, by the name the stage serves */
-const PAGE_NEED={'privacy.html':'privacy-page','terms.html':'terms-page'};
+const PAGE_NEED={'privacy.html':'privacy-page','terms.html':'terms-page','consumer-health-data.html':'health-page'};
 
 /* WHAT MAY LEAVE DURING THE WALK. [method, path, the body keys it may carry],
    read off ui/auth.js. The walk never signs in, so these are the only routes
@@ -222,7 +237,7 @@ function hold(scope,surface,text,need){
    trusted on anything real. */
 {const before=FAIL;
  const bad=banned('app','Nothing you write leaves this device.');
- const good=banned('app','Held in this browser. Your stories are not sent to us, and the name you enter never leaves this device.');
+ const good=banned('app','Your profile name is not sent as a separate field. Text you send for speech or Help can itself contain identifying details.');
  const quiz=banned('funnel','Nothing you answer leaves this browser. This page makes no request of any kind.');
  if(bad.length!==1)fail('self','the old first card line is not called banned: '+JSON.stringify(bad));
  if(good.length)fail('self','a true privacy line is called banned: '+JSON.stringify(good));
@@ -241,12 +256,14 @@ function hold(scope,surface,text,need){
  if(missing('crisis','Call or text 988 to reach the Suicide and Crisis Lifeline, where a trained person answers at any hour. '
   +'These are US numbers. Outside the US, call your local emergency number.').length!==NCRX)
   fail('self','the panel before the review, with no name opening any line, is not called incomplete on every row');
- if(missing('privacy','A first visit sends our server a random code, the topic you pick and whether you finish. The name you enter never leaves this device.').length)
+ if(missing('privacy','A first visit sends our server a random code, the topic you pick and whether you finish. Your profile name is not sent as a separate field. Text you send for speech or Help can itself contain identifying details.').length)
   fail('self','a complete privacy footer is called incomplete');
- /* the old draft's voice row, which named the browser's maker and not
-    ElevenLabs, must be called incomplete on the public page */
- if(missing('privacy-page','The words being spoken go to the browser\'s maker. The name you enter never leaves this device.').indexOf('one sentence naming ElevenLabs and the voice lines it gets')<0)
-  fail('self','a privacy page that does not name ElevenLabs is not called incomplete');
+ /* Old provider and absolute name claim must fail the new transport contract. */
+ const old=missing('privacy-page','The voice sends its lines to ElevenLabs. The name you enter never leaves this device.');
+ const voiceRequirements=['one sentence naming OpenAI and the voice lines it gets','profile name is not sent as a separate field','speech and Help text can contain identifying details','Audiobook can request the next line before playback','published provider retention window','no unsupported zero retention promise'];
+ if(!voiceRequirements.every(w=>old.includes(w)))fail('self','obsolete speech disclosure is not rejected');
+ const truthful='The voice sends its lines to OpenAI. Your profile name is not sent as a separate field. Text you send for speech or Help can itself contain identifying details. Audiobook may request the next line before you hear it. Abuse-monitoring logs may be retained for up to 30 days. We do not promise zero retention.';
+ if(missing('privacy-page',truthful).some(w=>voiceRequirements.includes(w)))fail('self','current speech disclosure is not accepted');
  /* and the Discord row before it said who else can read the channel */
  if(missing('privacy-page','Discord holds what you send from Help, in a channel our team reads.').indexOf('that anyone who can read the Discord channel can read what Help sends')<0)
   fail('self','a privacy page that says only our team reads the Discord channel is not called incomplete');

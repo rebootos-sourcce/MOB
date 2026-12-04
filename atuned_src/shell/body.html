@@ -429,12 +429,10 @@
        as data-build, where the boot guard already reads it and prints it in
        the failure message, and where anybody can read it from the console. It
        is off the card and it is not lost. -->
-  <!-- THE WORDS, 17 November. His: "Words come in, then fade out." One line,
-       one word at a time, under the card and timed in shell/head.html. A
-       definition in the house voice: present tense, a concrete noun, and the
-       product's whole mechanism in nine plain words. Shown only on the script
-       driven boot; a sheet with no script keeps the card as it always was. -->
-  <p class="bx-words"><span style="--w:0">Every</span> <span style="--w:1">story</span> <span style="--w:2">you</span> <span style="--w:3">tell</span> <span style="--w:4">lands</span> <span style="--w:5">somewhere</span> <span style="--w:6">in</span> <span style="--w:7">your</span> <span style="--w:8">body.</span></p>
+  <!-- THE WORDS ARE GONE, 2 December, overriding the 17 November ruling kept
+       here for the record ("Words come in, then fade out", one line under
+       the card). His words this round: no text at the bottom of the boot
+       screen. -->
   </div>
  <!-- THE WAY OUT WAS BUILT AND NEVER SHOWN.
 
@@ -1033,8 +1031,19 @@
          was rewritten. head.html, "ONE ACCORDION INSIDE ANOTHER", keeps the
          inner one shut when this one opens. -->
     <div class="lsec-bd"><div class="tier1 sum-lvl re-lvl">Celestial</div><div id="spirit"></div>
-    <div class="lsec" data-sec="soul">
-     <button class="lsec-hd" type="button"><span><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>Psychospiritual</span><i></i></button>
+    <!-- PSYCHOSPIRITUAL IS A HEADER AND NOT A DROPDOWN, 1 December, his
+         note on screenshot 117: under Root Energetics as a plain header, with
+         the domain and the archetype directly beneath it. The head is a
+         heading and not a button, so wireSections binds nothing to it
+         (ui/ui.js) and it carries no chevron; #awsum, the two lines that say
+         the domain and the archetype chosen, stands straight under it, before
+         the grids rather than after them, and is shown whether the grids are
+         open or shut. A press on either line is what shows or hides the grids
+         to change them (awSum, ui/railtiles.js), so nothing a person could
+         choose before is out of reach. Its key is still soul. -->
+    <div class="lsec ps-plain" data-sec="soul">
+     <div class="lsec-hd" role="heading" aria-level="3"><span><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>Psychospiritual</span></div>
+     <div class="aw-sum" id="awsum"></div>
      <div class="lsec-bd">
       <!-- The subtitles came out on the owner's ruling. Every one of them was
            a definition sitting permanently under a heading a person reads once,
@@ -1055,11 +1064,10 @@
       <div class="sub ar-sec">Secondary</div>
       <div class="g6" id="ar2"></div><div class="cap" id="capA"></div>
      </div>
-     <!-- THE FOLD, round OM. Shown only while the grids above are shut: the
-          domain and the archetype that were chosen, one line each.
-          ui/railtiles.js, awSum. Since the nesting it shows once Root
-          Energetics is open, not on arrival, because it sits inside it. -->
-     <div class="aw-sum" id="awsum"></div>
+     <!-- THE FOLD, round OM, the domain and the archetype that were chosen,
+          one line each, ui/railtiles.js awSum. It stood here, under the grids
+          and shown only while they were shut, until 1 December, when it moved
+          up under the heading (the note above says why). -->
     </div>
     </div>
    </div>
@@ -1093,6 +1101,17 @@
         don't even see it." It lies on the stage now, beside #fzoom. Still two
         rows: DQ and CQ, then the four. -->
    <div class="fdock" id="fdock" role="group" aria-label="Readings">
+    <!-- VITALITY, AWARENESS, WILL AND RADIANCE MOVE TO THE TOP, 2 December,
+         his words on this rail's order: "root energetics, vitality,
+         awareness, will, radiance... underneath that, the bar is CQ, DQ,
+         positive, negative, masculine, feminine, and then underneath that,
+         the right, wrong action, and then underneath that, flow." The four
+         were the last thing #keylo wrote, under Flow's own foot; they are
+         their own host now, #keytop, first inside #fdock so they sit right
+         under Root Energetics, which stands just above this div in the
+         document. ui/ui.js writes them here now and writes only Flow into
+         #keylo, which keeps its own place at the foot of the rail. -->
+    <div class="rb-orbs" id="keytop" role="group" aria-label="Vitality, awareness, will and radiance"></div>
     <!-- TWO FAMILIES, PAIRS FIRST, 30 October. r1 from mockups/dual-readings,
          picked by the owner for the left-hand side: "Yeah, those are the
          menus I like." A pair is one reading measured from a centre, so it is
@@ -1103,7 +1122,13 @@
          own mark and its one sentence, read off the meaning table at render,
          so the grammar is said where it is drawn. The ids are kept because
          every gate reads them; the order of the three hosts is what moved. -->
-    <div class="rb-fam" id="rbgha" tabindex="0" data-tip-k="Where you lean"><svg class="rb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v17M3.5 12h17"/><circle cx="16.5" cy="12" r="2.4"/></svg></div>
+    <!-- THE TWO FAMILY HEADS ARE GONE, 1 December, his red X on screenshot
+         117 of this rail: "remove the small X icons." #rbgha (Where you lean)
+         and #rbghb (How much) were a cross and a bar with a ring on it, a
+         mark and no word, and at 16 pixels in the dim ink they read as two
+         close buttons over the readings. The families are still two: the
+         hairline that stood on #rbghb's top edge is #keylo's own now
+         (head.html, "THE FOUR ARE BUTTONS"). -->
     <div class="fdrow">
      <div class="key" id="key" aria-label="What the instrument reads"></div>
     </div>
@@ -1132,7 +1157,32 @@
      <button type="button" class="bal" id="bal"
       aria-label="Balance. Masculine against feminine. Opens the reading."></button>
     </div>
-    <div class="rb-fam rb-fam2" id="rbghb" tabindex="0" data-tip-k="How much"><svg class="rb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7v10M3.5 12h11.5"/><circle cx="17.4" cy="12" r="2.4"/></svg></div>
+    <!-- ACTION IS BACK ON THE FIELD, 1 December, his words: "where are my
+         right and wrong action icons? I asked you to tear them out of the
+         center design and move them to that left rail." Cut from this rail
+         30 November; the reading itself was never gone, only its place on
+         this page. A first cut gave it #gaterows, the Journal's own six-bar
+         grid (renderGates, ui/ui.js) -- caught by tests/railmenu.js, because
+         this rail already has a shape for a pair (rbPair, the one #key,
+         #polbar and #bal already use) and six new rows was a second shape
+         for the one thing this rail is built to show as one. #actbar is
+         that same pair shape: right action on one end, wrong action on the
+         other, each carrying the strongest of its own three gates. Every
+         one of the six still has its own door, reached the way it always
+         was; nothing here reads it twice. -->
+    <!-- THE SIX, NOT THE ONE PAIR, 2 December, his words: "right action and
+         wrong action are the six prongs coming off the center of the CQ in
+         the Field node... those six buttons are the ones that should be on
+         the left-hand side... 3 icons on top, 3 icons on bottom." This
+         replaces the single pair bar above with the Field's own six gates
+         (VERP, engine/verp.js; GATEGLYPH, engine/data/canon.js), the same
+         rbOrb ring tile #keytop above already draws for Vitality and its
+         three, awareness/detachment/intention on top and
+         ignorance/attachment/aversion under, each still its own door
+         (stOpenVerp, ui/stdash.js, through runQDrill's own verp: case, ui/
+         drills.js). #actbar keeps its id for every gate and test that reads
+         it by name; only its own shape, a bar, is gone. -->
+    <div class="rb-orbs" id="actbar" role="group" aria-label="The six moves: awareness, detachment and intention against ignorance, attachment and aversion"></div>
     <div class="keylo" id="keylo" aria-label="What is moving through you"></div>
    </div>
    <!-- THE ENERGY AND PSYCHE BLOCKS ARE GONE FROM THE FIELD, 30 November, his
@@ -1304,11 +1354,12 @@
    <div id="imps" class="iq">
     <div class="imps-l" id="impsl">
      <div class="imps-sw" id="impsw" role="group" aria-label="Bank or vault">
-      <button type="button" class="imps-swb" data-impsw="bank" aria-pressed="true" title="Bank: every imprint you hold, to select what you release">Bank</button>
+      <button type="button" class="imps-swb" data-impsw="bank" aria-pressed="true" title="Bank: every imprint you hold, to select what you release">Bank<b id="stbn" title="How many addresses are held in your bank">–</b></button>
       <button type="button" class="imps-swb" data-impsw="vault" aria-pressed="false" title="Vault: what you have released, with how many points it holds">Vault<b id="stvn" title="How many points you have released">–</b></button>
      </div>
      <div id="imp"></div>
      <div id="impvault" hidden></div>
+     <div id="impbar"></div>
     </div>
     <div class="imps-r" id="impsr">
      <div class="st-rl" id="strel" aria-label="Release"></div>
@@ -1526,8 +1577,25 @@
     <button class="lsec-hd" type="button"><span><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.4" r="3.6"/><path d="M5.2 19.6c.9-3.6 3.6-5.6 6.8-5.6s5.9 2 6.8 5.6"/></svg>Client</span><i></i></button>
     <div class="lsec-bd"><div id="prrail"></div></div>
    </div>
-   <div class="lsec" data-rail="right" data-sec="sel">
-    <button class="lsec-hd" type="button"><span><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.8l12 7.4-5.4 1.4 3.2 6.2-2.6 1.4-3.2-6.2L6 18z"/></svg>Selection</span><i></i></button>
+   <!-- THE MENU IS GONE, 2 December, his words: "that selection menu needs
+        to go away" and its content styles "should be merged" with
+        Insight's own. Selection kept its own name, "Selection", and its
+        own clickable header/chevron for longer than that was the right
+        call, two things above the content itself: whether it could be
+        opened or shut, and that it stood as a second named display next
+        to Insight's. The outer div, its data-rail/data-sec and the two
+        ids inside it are untouched on purpose: a long list of per-tab
+        rules elsewhere in this build (shell/head.html, ui/practitioner.js,
+        tests/dashavatar.js, tests/insightrail.js) key on
+        .lsec[data-sec="sel"] to decide what stays visible on a given
+        surface, and none of that is what he asked changed. data-fixed is
+        the same attribute Insight's own header already carries for the
+        same reason (30 November, "get rid of that right panel's ability
+        to close"); its own CSS rule in shell/head.html gives this section
+        Insight's background, border and radius with no seam between
+        them, so the two read as one continuous display rather than two
+        stacked cards. -->
+   <div class="lsec" data-rail="right" data-sec="sel" data-fixed>
     <div class="lsec-bd">
      <div id="rdrill" style="display:none"></div>
      <div id="rdrill-none" class="rel-note"><b>Nothing selected.</b><span>Pick an address, a pattern or a row above to read it here.</span></div>

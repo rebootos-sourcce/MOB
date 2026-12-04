@@ -395,9 +395,34 @@ async function gate(browser,file,ok){
     hello:vis(h), helloFirst:vis(h)?[...you.querySelector('.lsec-bd').children].filter(vis)[0]===h:null,
     rungs:rungs.length, low:rungs.filter(r=>r.getBoundingClientRect().height<44).length,
     bare:rungs.filter(r=>r.classList.contains('ich-up')?[...r.querySelectorAll('.ich-c')].some(c=>!c.getAttribute('data-tip')):!(r.querySelector('.ich-k')||{getAttribute:()=>''}).getAttribute('data-tip')).length,
-    head:!!document.querySelector('#inspath .ich-h[data-tip]')});}
+    head:!!document.querySelector('#inspath .ich-h[data-tip]'),
+    sum:!!document.querySelector('#insight .ins-conv,#insight .ins-none')});
+   /* OVERRIDDEN, 2 December: "remove the right rail from the mini
+      dashboard." The column is Full's only again, STV.full true below is
+      where it is checked; on Simple (the pass this loop is on right now
+      for the Journal) col is false, by name, and nothing else about the
+      rail is asked of a surface that no longer carries one.
+      OVERRIDDEN same day, 1 December: his words, "the mini dashboard not
+      having an insight panel on the right side... this is for the mini
+      dashboard, please fix this." The column went back on Simple too,
+      same shape as Full: Insight first, the conversation's summary alone,
+      no Chain under it (stConvSumHtml, ui/storyui.js) -- until the
+      override above took Simple's column away again. What follows is the
+      ruling that one replaced, kept for the record: "the mini dashboard
+      (Simple, where the app lands) carries no column at all, and on Full
+      the Insight panel is the conversation's summary alone, so no Chain
+      under it." */
+   if(t.k===TAB.STORY){const o=out[out.length-1], was=STV.dash;
+    /* re-entered, because st-full is written by stRender on the way in */
+    STV.dash=true; setTab(TAB.STORY); render(); await new Promise(z=>setTimeout(z,120));
+    const fs=[...document.querySelectorAll('#rpanel>.lsec')].filter(vis).sort((a,b)=>a.getBoundingClientRect().top-b.getBoundingClientRect().top);
+    o.full={col:vis(document.getElementById('rcol')), first:fs.length?fs[0].getAttribute('data-sec'):'',
+     rungs:document.querySelectorAll('#inspath .ich-r').length, sum:!!document.querySelector('#insight .ins-conv,#insight .ins-none')};
+    STV.dash=was; setTab(TAB.STORY); render();}}
   return out;});
- const wrong=every.filter(e=>!e.col||e.first!=='you'||e.rungs<3||e.low||e.bare||!e.head||(e.nm==='Journal'?e.hello:!(e.hello&&e.helloFirst)));
+ const wrong=every.filter(e=>e.nm==='Journal'
+  ?(e.col||!e.full||!e.full.col||e.full.first!=='you'||e.full.rungs!==0||!e.full.sum)
+  :(!e.col||e.first!=='you'||e.rungs<3||e.low||e.bare||!e.head||!(e.hello&&e.helloFirst)));
  ok(every.length>=9&&wrong.length===0,
   'EVERYWHERE: the rail, Insight first, Talk to Source AI at its top and the Chain under the reading, on every page on the bar, '
   +JSON.stringify(wrong.slice(0,3))+' of '+every.length);
@@ -554,6 +579,13 @@ async function gate(browser,file,ok){
  await pg.context().close();
 
  /* ---------- an unread record: the doors and nothing else ---------- */
+ /* STILL SHOWS HERE, on the Field tab: the cut that removed this text was
+    scoped to the Journal's own rail alone (ui/ui.js, 3 December, his words
+    "that starting text in the Insight panel... get rid of all that
+    text"), because on the Field tab these doors are the only way in on an
+    unread screen and not a second, furniture copy of anything else there.
+    tests/functional.js, "an empty field is offered a way in rather than a
+    tooltip", is the gate that caught a first, too-broad cut of this. */
  const bl=await open(browser,file,1600,1000);
  await bl.evaluate(()=>{loadP(0);setTab(TAB.FIELD);S.pin=null;rdClose();render();});
  await bl.waitForTimeout(300);

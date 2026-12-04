@@ -62,7 +62,7 @@ function srcVoiceGraph(text,record,opts){
  var seats={};(voice.seats||[]).forEach(function(s){seats[s.seat]=s;});
  var nodes={};(g.nodes||[]).forEach(function(n){nodes[n.type+':'+n.id]=n;});
  var by={};
- (g.edges||[]).forEach(function(e){
+ traceStorySupportReadEdges(g,record).forEach(function(e){
   /* Known membership between the 108 somatic nodes and 4 field anchors is not evidence that
    * any pattern is embodied. Only a story's specific supports edge is. */
   if(e.edge!=='supports'||String(e.from).indexOf('story:')!==0||
@@ -117,6 +117,35 @@ function srcConfirmedStoryAddresses(text,record,opts){
 /* Stage 3: actual Source intelligence is a constrained READ of Source's
  * evidence ledger and record graph. The model can decide how to speak but
  * may never promote a read to an independently measured CQ or a diagnosis. */
+/* Read one explicitly requested public catalog relationship. This is not
+ * a profile trace, a semantic equivalence, or a personal reading. The
+ * registry supplies the evidence; missing or ambiguous links yield none.
+ */
+function srcKnowledgePair(db){
+ if(!db||!Array.isArray(db.records))return [];
+ var a=db.records.filter(function(r){return r&&r.id==='domain:01';});
+ var b=db.records.filter(function(r){return r&&r.id==='blueprint:personal-model';});
+ if(a.length!==1||b.length!==1)return [];
+ var from=a[0],to=b[0];
+ if(from.name!=='Knowledge'||to.name!=='Personal Blueprint'||from.displaySlotOnly||to.displaySlotOnly)return [];
+ if(!Array.isArray(from.linkedIds)||!Array.isArray(to.linkedIds)||
+    !from.linkedIds.includes(to.id)||!to.linkedIds.includes(from.id))return [];
+ function edges(r,other){
+  return (Array.isArray(r.relationships)?r.relationships:[]).filter(function(e){
+   return e&&e.fromId===r.id&&e.toId===other.id&&
+    e.type==='versioned_domain_to_blueprint_model'&&
+    e.status==='SOURCE_LEVEL_STRUCTURE_VERSIONED_NO_EQUIVALENCE'&&
+    e.reciprocalRequired===true&&typeof e.sourceRef==='string'&&e.sourceRef.trim();
+  });
+ }
+ var left=edges(from,to),right=edges(to,from);
+ if(left.length!==1||right.length!==1||left[0].sourceRef!==right[0].sourceRef)return [];
+ if(!/^[a-f0-9]{64}$/.test(from.sourceEvidenceDigest||'')||
+    !/^[a-f0-9]{64}$/.test(to.sourceEvidenceDigest||''))return [];
+ return [{from:from.id,to:to.id,relationship:left[0].type,source:left[0].sourceRef,
+  status:left[0].status,scope:'PUBLIC_CATALOG_ONLY',personalReading:false,
+  evidenceDigests:[from.sourceEvidenceDigest,to.sourceEvidenceDigest]}];
+}
 function srcVoiceIntelligence(text,record,opts){
  var o=opts||{}, t=String(text||'');
  var v=srcVoiceGraph(t,record,o);
@@ -138,6 +167,12 @@ function srcVoiceIntelligence(text,record,opts){
   return {voice:v.voice,intelligence:out};}
  /* Read user-attributed narrative over a bounded explicit session window.
   * No historic raw journal or user identifiers leave this function. */
+ if(o.knowledgeGraphPilot===true){
+  out.knowledgeEvidence=[];
+  if(/\bknowledge domain\b/i.test(t)&&/\bpersonal blueprint\b/i.test(t)&&
+     /\b(?:relat\w*|connect\w*|link\w*)\b/i.test(t)&&
+     typeof DEEP_PSYCHE!=='undefined')out.knowledgeEvidence=srcKnowledgePair(DEEP_PSYCHE);
+ }
  /* Keep positions for the session-local references but do not let a
   * held earlier turn become narrative or charge evidence on a later turn. */
  var userTurns=Array.isArray(o.turns)?o.turns.slice(-11).filter(function(x){return typeof x==='string';})

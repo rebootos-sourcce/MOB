@@ -2383,6 +2383,8 @@ function bmDrawFlow(g,vs){
   col.forEach(function(m){var c=bmSeatC(m.b),r=2.4;
    g.beginPath();g.arc(o,m.y,r,0,BMTAU);g.strokeStyle=bmRgba(c,.25);g.lineWidth=2*px;g.stroke();
    if(m.pass>0.005){g.beginPath();g.arc(o,m.y,r,-Math.PI/2,-Math.PI/2+BMTAU*m.pass);g.strokeStyle=bmRgba(c,.95);g.lineWidth=2.6*px;g.stroke();}
+   var sb=PMBANDS.find(function(b){return b.b===m.b;}),sf=sb?sonifyPulse('chakra:'+sb.k):0;
+   if(sf>0){g.beginPath();g.arc(o,m.y,r+2*px,0,BMTAU);g.strokeStyle=bmRgba(bmMix(c,[255,255,255],.6),.65*sf);g.lineWidth=2*px;g.stroke();}
    if(bmFlowStep(m.pass)==='blocked'){g.beginPath();g.moveTo(o-r*.8,m.y);g.lineTo(o+r*.8,m.y);
     g.strokeStyle=bmRgba(BMC.ink,.9);g.lineWidth=2.4*px;g.stroke();}});});
  bmTf(g);}
@@ -2601,7 +2603,8 @@ function bmNerves(g,v,alpha,sat,lit){var px=1/BM.pa.cam.z;
      the fix the spec asks for in 1A item 2 */
   var w=clamp(n.w*BM.pa.z0,0.7,2.2)*px;
   if(n.f&&n.t==='circle'){g.fillStyle=bmRgba(col,.10*alpha);g.fill(n.p);}
-  g.strokeStyle=bmRgba(col,n.o*alpha);g.lineWidth=lit?w*1.1:w;g.stroke(n.p);});}
+  g.strokeStyle=bmRgba(col,n.o*alpha);g.lineWidth=lit?w*1.1:w;g.stroke(n.p);
+  var sf=sonifyPulse('nerve:'+n.nm);if(sf>0){g.strokeStyle=bmRgba(bmMix(col,[255,255,255],.55),alpha*.65*sf);g.lineWidth=w*1.8;g.stroke(n.p);}});}
 
 /* ---------- the frame ---------- */
 function bmFrame(now){
@@ -2784,6 +2787,8 @@ function bmDrawSabs(g,vs,dl,dt){
     bmStroke(g,seg,-1,1e9,w+2.4*px,bmRgba(BMC.casing,.55*a));bmStroke(g,seg,-1,1e9,w,bmRgba(s.col,a));});
    ghost.forEach(function(seg){if(seg.length<2)return;g.setLineDash([3*px,3.5*px]);
     bmStroke(g,seg,-1,1e9,w*.8,bmRgba(s.col,a*.45));g.setLineDash([]);});
+   var sf=sonifyPulse('wire:'+sonifyPatternKey(s.o),now);
+   if(sf>0)bmStroke(g,P,0,L,w+1.8*px,bmRgba(bmMix(s.col,[255,255,255],.55),.55*sf));
    if(REDUCED||(hs&&!isHot(s.nm)))return;
    var sp=(0.07+0.15*Math.sqrt(s.T/10))*s.dir;
    s.pulses.forEach(function(pu){
@@ -2846,6 +2851,8 @@ function bmDrawAddr(g,vs,dl,dt){
    g.beginPath();g.arc(s[0],s[1],r,0,BMTAU);g.strokeStyle=bmRgba(col,(held?.35:.22)*ringA);g.lineWidth=1.2;g.stroke();
    if(held&&!ghost){g.beginPath();g.arc(s[0],s[1],r,-Math.PI/2,-Math.PI/2+BMTAU*ch/10);
     g.strokeStyle=bmRgba(col,.95*ringA);g.lineWidth=2;g.stroke();}
+   var sf=sonifyPulse(sonifyAddressKey(p.ids));
+   if(sf>0){g.beginPath();g.arc(s[0],s[1],r+4,0,BMTAU);g.strokeStyle=bmRgba(bmMix(col,[255,255,255],.6),.7*sf);g.lineWidth=1.6;g.stroke();}
    if(BM.hoverPlace===p&&v===BM.hoverView){g.beginPath();g.arc(s[0],s[1],r+4,0,BMTAU);
     g.strokeStyle=bmRgba(BMC.ink,.8);g.lineWidth=1.2;g.stroke();}
    if(mine&&!ghost){g.beginPath();g.arc(s[0],s[1],r+3,0,BMTAU);
@@ -2983,7 +2990,14 @@ function bmPick(sx,sy){var G=BMG,pi=bmPanAt(sx),w=bmS2W(sx,sy,pi),v=null;
  BM.sabs.forEach(function(s){if(!BM.ov.on.sab&&!(C.on&&C.sab[s.nm]))return;
   var c2=s.views[v];if(!c2||!c2.samp)return;
   for(var j=0;j<c2.samp.length;j+=2){var q=bmW2S(c2.samp[j][0],c2.samp[j][1]),d=Math.hypot(q[0]-sx,q[1]-sy);if(d<sd){sd=d;sab=s;}}});
- return {w:w,pi:pi,v:v,x:x,y:y,reg:reg,cell:cell,place:place,sab:sab,hub:hub};}
+ var nerve=null;
+ /* Lower precedence than the existing address, hub and cable targets. */
+ if(!place&&!hub&&!sab&&BM.mode!=='pain'&&bmClose(pi)&&G.probe.isPointInStroke){
+  var ctx=G.probe;ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.lineWidth=5/BM.pan[pi].cam.z;
+  for(var ni=G.nerv[v].length-1;ni>=0;ni--){var nn=G.nerv[v][ni];
+   if(nn.k!=='seat'&&nn.k!=='flow'&&Object.prototype.hasOwnProperty.call(SONIFY_NERVE_ROWS,nn.nm)&&ctx.isPointInStroke(nn.p,w[0],w[1])){nerve=nn;break;}}
+  ctx.restore();}
+ return {w:w,pi:pi,v:v,x:x,y:y,reg:reg,cell:cell,place:place,sab:sab,hub:hub,nerve:nerve};}
 
 /* ---------- the tooltip is the product's one, handed the canvas ----------
    Placed off the picture, as the Field's are, at the height of the mark:
@@ -3024,7 +3038,31 @@ function bmPlaceTip(p){
 const BMSPARK_Z=1.3;
 /* close is a panel's own: the pointer's panel is the one being looked into */
 function bmClose(i){var P=BM.pan[i||0];return !!(P&&P.z0&&P.cam.z>=P.z0*BMSPARK_Z);}
-function bmSpark(i){if(bmClose(i)&&typeof sfx==='function')sfx('spark');}
+function bmSpark(i,cable){if(BM.mode!=='pain'&&bmClose(i)&&typeof sfx==='function')sfx('spark',false,cable&&sonifyLink(sonifyPatternKey(cable.o),cable.nids,sonifyMode(),cable.T/10));}
+function bmSonReading(pk,seat){
+ if(BM.mode==='pain')return null;
+ if(seat)return sonifyRegister({kind:'chakra',id:seat.getAttribute('data-seat')},sonifyMode());
+ if(pk.hub)return null;
+ if(!pk.place)return pk.nerve?sonifyNerve(pk.nerve.nm,sonifyMode()):null;
+ var ids=pk.place.ids;
+ return ids.length===1?sonifyRegister({kind:'address',id:ids[0]},sonifyMode()):sonifyGroup(ids,sonifyMode());
+}
+function bmSonTapAllowed(e){return BM.mode!=='pain'&&!!e&&e.isTrusted===true&&(e.pointerType==='touch'||e.pointerType==='pen');}
+var BM_SON_AT=null,BM_SON_WIRE=null;
+/* A PRESS ON AN ADDRESS, A SEAT OR A NERVE SOUNDS ITS TONE, from a mouse as
+   well as a finger. The owner, 4 December: the seat tones could not be heard on
+   the Body. Traced: with a mouse the only tone here was the hover tick, -39
+   dBFS for 88 ms behind the atmosphere's hover limiter, because both press
+   sites were gated on bmSonTapAllowed, which is true for a finger or a pen
+   only, so a desktop click on an address was silent. The Field already sounds
+   a press on an address as the field fitting at that address's register, in
+   hitPress, so the Body sounds the same press the same way: one concept, one
+   sound, on every surface. A finger gets it too, in place of the hover tick it
+   had, because a fitting inside a press takes the surroundings' place. */
+function bmSonPress(e,r){
+ if(BM.mode==='pain'||!r||!e||e.isTrusted!==true||typeof sfx!=='function')return false;
+ return sfx('field',false,r);}
+function bmSonHover(pk,seat){var r=bmSonReading(pk,seat),key=r&&r.key||null,was=BM_SON_AT;BM_SON_AT=key;if(key&&key!==was)sonifyPoint(r);}
 /* ---------- pressing, pointing, painting ---------- */
 function bmWire(){
  var sv=BM.sv;
@@ -3053,7 +3091,13 @@ function bmWire(){
    return;}
   var pk=bmPick(p[0],p[1]);
   BM.hoverReg=pk.reg||null;BM.hoverCell=pk.cell||null;
-  if(pk.sab&&!pk.place&&pk.sab.nm!==BM.hoverSab){BM.hoverSab=pk.sab.nm;BM.traceT0=performance.now();bmSpark(pk.pi);}
+  var ss=BM.mode!=='pain'&&e.target.closest?e.target.closest('[data-seat]'):null;
+  var sonHover=e.pointerType!=='touch'&&!e.buttons&&BM.mode!=='pain'&&e.isTrusted!==false;
+  if(sonHover)bmSonHover(pk,ss);else BM_SON_AT=null;
+  var cable=pk.sab&&!pk.place&&!pk.hub&&!ss&&BM.mode!=='pain'?pk.sab:null;
+  var wire=cable&&bmClose(pk.pi)?sonifyPatternKey(cable.o):null, prior=BM_SON_WIRE;BM_SON_WIRE=sonHover?wire:null;
+  if(sonHover&&wire&&wire!==prior)bmSpark(pk.pi,cable);
+  if(cable&&cable.nm!==BM.hoverSab){BM.hoverSab=cable.nm;BM.traceT0=performance.now();}
   if(!pk.sab&&BM.hoverSab&&BM.hoverFrom!=='rail')BM.hoverSab=null;
   BM.hoverFrom='map';
   BM.hoverPlace=pk.place||null;BM.hoverView=pk.v;
@@ -3070,14 +3114,14 @@ function bmWire(){
   BM.dirty=true;});
  sv.addEventListener('pointerleave',function(){
   BM.hoverReg=null;BM.hoverCell=null;BM.hoverPlace=null;BM.hoverMask=null;BM.hoverMaskSab=null;BM.hoverHub=null;if(BM.hoverFrom!=='rail')BM.hoverSab=null;
-  BM.tipKey='';bmTip(null);BM.dirty=true;});
- sv.addEventListener('pointercancel',function(){BM.drag=null;});
+  BM_SON_AT=null;BM_SON_WIRE=null;BM.tipKey='';bmTip(null);BM.dirty=true;});
+ sv.addEventListener('pointercancel',function(){BM.drag=null;BM_SON_AT=null;BM_SON_WIRE=null;});
  sv.addEventListener('pointerup',function(e){
   var D=BM.drag;BM.drag=null;if(!D)return;
   var p=at(e);
   if(D.paint){if(D.lastReg)bmOpenReg(D.lastReg,false);return;}
   if(D.moved)return;
-  if(D.seat){var k=D.seat.getAttribute('data-seat');PMPICK=(PMPICK===k)?null:k;pmAnswer(PMPICK);return;}
+  if(D.seat){var k=D.seat.getAttribute('data-seat');bmSonPress(e,bmSonReading({},D.seat));PMPICK=(PMPICK===k)?null:k;pmAnswer(PMPICK);return;}
   var pk=bmPick(p[0],p[1]);
   /* A HUB OPENS ITS PATTERN, and holds it, so its connections light: "if I
      click on one of the lists it shows me the connections in my map". The
@@ -3087,7 +3131,7 @@ function bmWire(){
    PMPICK=(hk&&hk.kind===ho.kind&&hk.nm===ho.nm)?null:ho;S.pin=PMPICK;BM.traceT0=performance.now();pmAnswer(PMPICK);return;}
   if(pk.sab&&!pk.place){var o=pk.sab.o, same=(bmHoldNm()===o.nm);
    /* a finger has no hover, so its tap on a line is its arrival on it */
-   if(e.pointerType!=='mouse')bmSpark(pk.pi);
+   if(bmSonTapAllowed(e))bmSpark(pk.pi,pk.sab);
    PMPICK=same?null:o;S.pin=PMPICK;BM.traceT0=performance.now();pmAnswer(PMPICK);return;}
   /* A MASK OPENS ITS DRILL, the fix DY made on the Field carried to where
      the masks went: "I click on Ideological, I get nothing." pmAnswer sends
@@ -3096,6 +3140,7 @@ function bmWire(){
   if(D.mask&&!pk.place){var nm=D.mask.getAttribute('data-bmmask'),
     mo=((BM.r&&BM.r.maskRing)||[]).filter(function(x){return x.nm===nm;})[0];
    PMPICK=(!mo||bmHoldMask()===nm)?null:mo;S.pin=null;BM.dirty=true;pmAnswer(PMPICK);return;}
+  if(pk.place||pk.nerve)bmSonPress(e,bmSonReading(pk,null));
   if(pk.reg)bmOpenReg(pk.reg,true);});
  sv.addEventListener('dblclick',function(e){var p=at(e),pk=bmPick(p[0],p[1]);if(pk.reg)bmZoomReg(pk.reg);});
  /* THE WHEEL STOPS AT THE FRAME, AND LANDS ON IT. KV in TASKS.md, his words:
@@ -3554,6 +3599,16 @@ function bmPartIcon(pt,vn,on){
 function bmPartRegs(pt,vn){var nm=vn==='back'?pt.b:pt.f; if(!nm||!BMG)return [];
  var gp=vn+':'+nm;return BMG.reg.filter(function(q){return q.grp===gp;});}
 function bmPartName(pt,vn){return vn==='back'?(pt.b?bmNm(pt.b):null):pt.f;}
+/* THE WORD UNDER THE ICON, ONE WORD, NEVER TWO LINES. 1 December, his words:
+   "I don't want the text dropping 2 lines. I don't want them going wide,
+   just 1 word." bmPartName is already one word for every part but four,
+   where the region's own name (kept as is for the route and pain tables,
+   and for the fuller tooltip bmPartName still feeds) carries a second word
+   that says nothing a person standing in the Upper, Mid or Low row does not
+   already know from its row: the first word is dropped here, display only,
+   the same shortening bmNm already does for "Back of X". */
+function bmPtLabel(pt,vn){var nm=bmPartName(pt,vn); if(!nm)return '';
+ return nm==='Upper arm'?'Arm':nm.replace(/^(Upper|Mid|Low) back$/,'$1');}
 function bmPartOf(k){if(!k)return null;var s=String(k).split(':'), bk=s[0]==='back';
  return BMPART.filter(function(p){return (bk?p.b:p.f)===s[1];})[0]||null;}
 function bmSetFace(f){if(BM.face===f)return;BM.face=f;
@@ -3662,7 +3717,7 @@ function bmRegBar(){
      +', holds '+fmtPct('charge',top.sq)+' of the most it could.':' Nothing is held here.'));
   return '<button type="button" class="bm-pt'+(on?' on':'')+'" aria-pressed="'+on+'" data-bmpart="'+pt.k+'" data-bmpv="'+vn+'" '
    +'aria-label="'+esc(t+say)+'" data-tip-t="'+esc(t)+'"'+(FB_COARSE?'':' data-tip="'+esc(tip)+'"')+'>'
-   +bmPartIcon(pt,vn,on)+pill+'</button>';};
+   +bmPartIcon(pt,vn,on)+pill+'<span class="bm-ptnm" aria-hidden="true">'+esc(bmPtLabel(pt,vn))+'</span></button>';};
  /* the rows, two parts to a row, the same slots on both sides */
  /* the rule takes the middle track down every row first, so the grid's own
     placement steps every cell round it and no row can start in it */
@@ -3890,7 +3945,7 @@ function bmUse(host){
  if(v.mode){BM.mode=v.mode;BM.tr=null;BM.pg=BM.ph=(v.mode==='pain')?1:0;}
  if(v.face)BM.face=v.face;
  BM.hoverReg=BM.hoverCell=BM.hoverPlace=BM.hoverMask=BM.hoverMaskSab=BM.hoverHub=BM.hoverList=null;
- BM.drag=null; BM.tipKey='';}
+ BM.drag=null; BM.tipKey='';BM_SON_AT=null;BM_SON_WIRE=null;}
 /* the frame runs while a door showing the figure is up. The Intake's other
    seven layers draw through renderMap's own svg, and PMLAYER says which.
    The Masks door is not one any more: it became the Character page, round

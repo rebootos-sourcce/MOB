@@ -1,5 +1,30 @@
 name: nightly-gates
-# EVERY BROWSER GATE, AGAIN AND AGAIN, ON MAIN. 3 November.
+# The Actions list shows which kind of night each run was.
+run-name: >-
+  ${{ (github.event.schedule == '41 10 * * 0' || inputs.flake_hunt) && 'nightly-gates, flake hunt, every gate seven times' || 'nightly-gates, full regression, every gate once' }}
+# THE FULL REGRESSION, EVERY NIGHT, ON MAIN. 2 December, his words: "we'll
+# add the functional JS for nightly builds, but not for day building. I don't
+# care if it's get built overnight because I'll sleep for hours and it'll be
+# done in the morning." deploy.yml now runs only gates-fast and the day smoke
+# set on a push, and its gates-report job, the full regression set, functional
+# among it, is skipped there (its own header has the ruling and the alpha
+# reversal). This workflow is where those legs run.
+#
+# Six nights a week, Monday to Saturday in UTC, every leg of gates-browser and
+# gates-report runs ONCE on main's tip, as deploy.yml would run it: the build,
+# the gate step, the floor step. The table job puts one line on top of its run
+# page, GREEN or RED with the red gates named, then one row per gate, then
+# each failing check against the flake ledger. It goes red when any gate did,
+# and GitHub emails a failed scheduled run to whoever last changed its cron
+# line. On UTC Sunday it is the flake hunt below instead, which also runs
+# every leg, seven times each.
+#
+# By hand, from the Actions tab, on any branch: "Run workflow" with that
+# branch picked runs the full regression on that branch's code, or the flake
+# hunt with the box ticked. That is how a branch gets the whole set before it
+# merges, now that a pull request gets only the smoke set.
+#
+# THE FLAKE HUNT, ONE NIGHT A WEEK. 3 November.
 #
 # A flaky check passes most runs, so one CI run a pull request almost never
 # shows it, and when it does it reads as "that one again" and is waved
@@ -7,7 +32,9 @@ name: nightly-gates
 # of two pull requests before anybody counted (tests/flakes.json). It was
 # found by running it over and over, alone and four copies at once: 1 in 15
 # solo, 4 in 40 four way parallel. This is that method, every night, on
-# every browser leg deploy.yml names.
+# every browser leg deploy.yml names. Moved to Sunday, 2 December, so the
+# other six mornings have a plain pass or fail; its cost is about five times
+# a regression night.
 #
 # The legs are not typed here. The first job asks tools/gates.js, which reads
 # gates-browser and gates-report out of deploy.yml, so a gate added there is
@@ -23,16 +50,29 @@ name: nightly-gates
 # it. A red leg here is a lead, to be reproduced and then recorded with
 # tools/flakes.js record; wiring that in is the next step, not done here.
 #
-# COST. Every leg is a runner for its own runtime times about five (three
-# solo, then four at once, which runs slower than one). Read the real
-# figure off the run page's usage once it has run, not off this comment.
+# COST. A regression night is every leg once, a runner each for its own
+# runtime. A hunt night is about five times that (three solo, then four at
+# once, which runs slower than one). Read the real figure off the run page's
+# usage once it has run, not off this comment. functional's hunt leg is cut
+# off at six hours, GitHub's own ceiling, and seven runs of it may not fit.
 on:
   schedule:
     # 10:41 UTC, 02:41 in San Diego in winter, outside the busy hours and off
-    # the top of the hour, when scheduled runs are most often delayed
-    - cron: '41 10 * * *'
-  # by hand from the Actions tab, to see a night's run without waiting
+    # the top of the hour, when scheduled runs are most often delayed. The
+    # longest leg, functional, ran 43 and 44 minutes on 2 December, so the
+    # table is on the run page before five in the morning there.
+    - cron: '41 10 * * 1-6'
+    # the same time UTC Sunday, the flake hunt. The legs job tells the two
+    # apart by this exact string, so change both together.
+    - cron: '41 10 * * 0'
+  # by hand from the Actions tab, on any branch, without waiting for night
   workflow_dispatch:
+    inputs:
+      flake_hunt:
+        description: "Tick for the flake hunt: every gate three times alone, then four at once. Leave it for the full regression: every gate once."
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: read
@@ -53,14 +93,33 @@ jobs:
     outputs:
       legs: ${{ steps.list.outputs.legs }}
       source_sha: ${{ steps.pin.outputs.sha }}
+      mode: ${{ steps.mode.outputs.mode }}
+      solo: ${{ steps.mode.outputs.solo }}
+      parallel: ${{ steps.mode.outputs.parallel }}
     steps:
+      # No ref: a scheduled run checks out main, the default branch, and a run
+      # by hand checks out the branch it was started on.
       - uses: actions/checkout@v4
-        with: { ref: main }
-      # The first job resolves main once. Every repeated leg must test these
-      # exact bytes, even if another commit lands while the matrix runs.
-      - name: pin the revision used by every repeated gate
+      # The first job resolves the ref once. Every leg must test these exact
+      # bytes, even if another commit lands while the matrix runs.
+      - name: pin the revision used by every gate
         id: pin
         run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      # Which night this is. Read from the event through env, never pasted
+      # into the script.
+      - name: a full regression, or the flake hunt
+        id: mode
+        env:
+          FIRED: ${{ github.event.schedule }}
+          HUNT: ${{ inputs.flake_hunt }}
+        run: |
+          if [ "$FIRED" = '41 10 * * 0' ] || [ "$HUNT" = true ]; then
+            echo "the flake hunt: every gate three times alone, then four at once"
+            { echo "mode=hunt"; echo "solo=3"; echo "parallel=4"; } >> "$GITHUB_OUTPUT"
+          else
+            echo "the full regression: every gate once"
+            { echo "mode=regression"; echo "solo=1"; echo "parallel=0"; } >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
       - uses: actions/setup-python@v5
@@ -74,14 +133,15 @@ jobs:
           legs="$(node tools/gates.js --list --json)"
           n="$(node -e 'console.log(JSON.parse(process.argv[1]).length)' "$legs")"
           test "$n" -gt 0 || { echo "FAIL tools/gates.js listed no browser leg, so there is nothing to repeat"; exit 1; }
-          echo "repeating $n legs"
+          echo "running $n legs"
           echo "legs=$legs" >> "$GITHUB_OUTPUT"
 
   repeat:
     needs: [legs]
     name: repeat (${{ matrix.gate }})
     runs-on: ubuntu-24.04
-    timeout-minutes: ${{ matrix.nightly_timeout }}
+    # once: the leg's own deploy.yml timeout. The hunt: about five times it.
+    timeout-minutes: ${{ needs.legs.outputs.mode == 'hunt' && matrix.nightly_timeout || matrix.timeout }}
     strategy:
       fail-fast: false
       matrix:
@@ -111,12 +171,14 @@ jobs:
           echo "CHROME=$chrome" >> "$GITHUB_ENV"
       - name: build, the engine first
         run: ./atuned_src/BUILD-engine.sh && ./atuned_src/BUILD.sh && ./funnel/BUILD-single.sh
-      - name: three solo, then four at once
+      - name: the gate, once or the hunt's seven times
         env:
           GATE: ${{ matrix.gate }}
+          SOLO: ${{ needs.legs.outputs.solo }}
+          PARALLEL: ${{ needs.legs.outputs.parallel }}
         run: |
           mkdir -p "$RUNNER_TEMP/results"
-          node tools/gates-repeat.js "$GATE" --solo 3 --parallel 4 --out "$RUNNER_TEMP/results/$GATE.json"
+          node tools/gates-repeat.js "$GATE" --solo "$SOLO" --parallel "$PARALLEL" --out "$RUNNER_TEMP/results/$GATE.json"
       # the result is kept whatever the runs did, so the table below has it
       - name: keep the result for the table
         if: always()
@@ -135,7 +197,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ needs.legs.outputs.source_sha || 'main' }}
+          ref: ${{ needs.legs.outputs.source_sha || github.sha }}
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
       - uses: actions/download-artifact@v4
@@ -151,4 +213,7 @@ jobs:
           # or from a different revision. Both values come from the first job.
           ATUNED_EXPECTED_LEGS: ${{ needs.legs.outputs.legs }}
           ATUNED_EXPECTED_SHA: ${{ needs.legs.outputs.source_sha }}
+          # how many runs each leg was asked for, so one run is not "missing six"
+          ATUNED_EXPECTED_SOLO: ${{ needs.legs.outputs.solo }}
+          ATUNED_EXPECTED_PARALLEL: ${{ needs.legs.outputs.parallel }}
         run: node tools/gates-repeat.js --summary "$RUNNER_TEMP/results"

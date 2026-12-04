@@ -163,14 +163,20 @@ function irFootHtml(r,chained){
 function railChain(r){
  var host=document.getElementById('inspath'); if(!host)return;
  r=r||computeSeen();
- if(r.unread){host.innerHTML=''; return;}
+ /* the Journal's panel is the conversation's summary alone (railInsight) */
+ if(r.unread||S.tab===TAB.STORY){host.innerHTML=''; return;}
  var h=''; try{h=irChainHtml(r);}catch(e){h='';}
  host.innerHTML=h+irFootHtml(r,!!h); insPagerPaint();}
 
 /* the presses, delegated once: the rail is rebuilt on every render */
 document.addEventListener('click',function(e){
  var t=e.target; if(!t||!t.closest)return;
- if(t.closest('.sum-hello')){setTab(TAB.STORY); if(typeof stHello==='function')stHello(); return;}
+ /* The shared Insight ring talks in place. The separate Wisdom ring keeps
+    its existing route; the practitioner rail is not this rail. */
+ var hello=t.closest('.sum-hello');
+ if(hello){
+  if(typeof fieldSayIsRailButton==='function'&&fieldSayIsRailButton(hello)&&typeof fieldSayPress==='function'){fieldSayPress(); return;}
+  setTab(TAB.STORY); if(typeof stHello==='function')stHello(); return;}
  var ad=t.closest('[data-irad]');
  if(ad){var n=BY[+ad.getAttribute('data-irad')]; if(n){S.pin=null; runNodeDrill(n);} return;}
  var sk=t.closest('[data-irsk]');

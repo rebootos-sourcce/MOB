@@ -109,6 +109,25 @@ function suite(R,E,ok,g){
  const firstUn=F.patterns.findIndex(x=>x.state!=='confirmed'), lastC=F.patterns.map(x=>x.state==='confirmed').lastIndexOf(true);
  ok(lastC<firstUn,'every confirmed pattern comes before every unanswered one');
 
+ g('LR3a · a stored confirmation cannot overrule the same story verdict');
+ const declineSeat=E.B2K[E.NODES.find(n=>n.i===55).b];
+ const rejected=JSON.parse(J(pf));
+ rejected.story.entries[0].verdicts=[{seat:declineSeat,v:'no'}];
+ const denied=valid(E,rejected);
+ ok(!!denied,'historical confirmation and later verdict pass the existing boundary');
+ const snapshot=J(denied), D=R(denied), d55=row(D,'55');
+ ok(!d55||d55.state!=='confirmed','a stored support edge cannot silently confirm the declined seat');
+ ok(J(denied)===snapshot,'declining a historical support changes no stored graph or verdict bytes');
+ const independent=JSON.parse(J(rejected));
+ independent.story.entries[1].ob={yes:[55],no:[]};
+ const I=R(independent), i55=row(I,'55');
+ ok(i55&&i55.state==='confirmed'&&i55.by==='story','another story retains its own independent confirmation');
+ const corrected=JSON.parse(J(rejected));
+ corrected.story.entries[0].verdicts=[{seat:declineSeat,v:'fix',fix:'a different feeling'}];
+ const C=R(corrected), c55=row(C,'55');
+ ok(!c55||c55.state!=='confirmed','a correction also suppresses the historical seat confirmation');
+ ok(!row(D,'46')||row(D,'46').state==='confirmed','the separate accepted protocol is not revoked by a story verdict');
+
  g('LR4 · the why chain, from what was written to what was done');
  ok(f46&&J(f46.protocols)===J(['p1']),'46 carries the practice aimed at it, got '+J(f46&&f46.protocols));
  ok(f46&&f46.rituals===1,'and the ritual that runs it');
@@ -147,6 +166,10 @@ function mutants(E){
   ['opening lines confirms a pattern',p=>{const L=R(p); L.patterns.forEach(x=>{if(x.lines||x.truths)x.state='confirmed';}); return re(L);}],
   ['the fallback is read as the words',p=>{const L=R(p); L.patterns.forEach(x=>{x.named=true;}); return L;}],
   ['the order is weight alone',p=>{const L=R(p); L.patterns.sort((a,b)=>b.weight-a.weight||(a.key<b.key?-1:1)); return L;}],
+  ['a stored confirmation overrules a later verdict',p=>{
+   if(!p)return R(p);
+   const q=JSON.parse(J(p)); (q.story.entries||[]).forEach(e=>{delete e.verdicts;});
+   return R(q);}],
   ['a decline is dropped',p=>{const L=R(p); L.declined=[]; return L;}],
   ['a decline is given a reason nobody gave',p=>{const L=R(p); L.declined.forEach(d=>{d.why='it did not fit';}); return L;}],
   ['every scheduled practice is counted as done',p=>{const L=R(p);
