@@ -1,6 +1,6 @@
 /* Quick Release usage authority gate, 4 December. Real Chromium, the built file,
    the person's own blank record, all remote requests blocked.
-   Run: node tools/quick-release-usage-check.js   (ATUNED_FILE= for another build)
+   Run: node tests/quick-release-usage.js   (ATUNED_FILE= for another build)
 
    It drives qrSettleRun (ui/quickrelease.js), the settlement a finished
    reviewed session ends into: meterBudget read, relWrite, qrSettle, releaseWork,

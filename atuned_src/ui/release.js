@@ -235,9 +235,13 @@ var REL_ENTRY=['that I am '];
    THE SAME ORDER AND THE SAME INTENSITY ARE THE PLAN'S, not new arithmetic.
    An address runs left release, right release, left reframe, right reframe
    (CHAN), and a reframe block's head is the printed card's truth at the same
-   line number as the release block it answers (meterNext opens the two in
-   step), so "completely unsafe in the world" is answered by "safe", line for
-   line, which is the card's own pairing.
+   line number as the release block it answers, so "completely unsafe in the
+   world" is answered by "safe", line for line, which is the card's own
+   pairing. meterNext alone did not keep the two in step: End records only the
+   keys reached, so a stop between the release and the reframe left the reframe
+   a line behind and the next run paired release n+1 with reframe n. Since 4
+   December meterPlanWhole (engine/schema.js) plans the release at the lagging
+   reframe's line, already open and so free, and the pair holds.
 
    WHAT THE HEAD SAYS. A line on the engine's truth stem has the stem swapped
    for his, so the card's own words after "that I am" are untouched. An axes
