@@ -140,6 +140,47 @@ const booted = async p => {
 
   console.log('\n--- which path answered, out of ' + TURNS.length + ' turns ---');
   Object.keys(paths).sort().forEach(k => console.log('  ' + paths[k] + '  ' + k));
+
+  /* THE SIX, AND WAYS OF SAYING THEM THE RECOGNISER WAS NOT WRITTEN FROM, 4
+     December. Each line opens its own conversation, so nothing said before
+     it decides the reply. `held` marks the rewordings written down before
+     srcPeerStance (ui/storyui.js) was run on any of them, so the tally for
+     those is a measure of how far its grammar reaches and not of what it
+     was fitted to. A 2 marks the few that were probed, word for word or
+     near enough, while it was being written, so they are not counted as
+     held. A reply counts as a composer only when it comes from
+     contrast, discourse, event or whole; the body seat's own mirror is named
+     as such and the generic pool fails, the way the conversation above
+     judges it. */
+  const SIX = [
+    ['I have stage fright.', 0], ['I have really bad stage fright.', 0], ['I get really nervous on stage.', 1],
+    ['Public speaking terrifies me.', 2], ['I’ve got terrible stage fright.', 1], ['Speaking in front of people scares me.', 1],
+    ['My dad spanked me.', 0], ['My dad used to spank me.', 1], ['My father hit me when I was little.', 2],
+    ['Growing up my mom slapped me.', 1], ['When I was a kid my dad would beat me.', 1],
+    ['I’m afraid of heights.', 0], ['Heights scare me.', 1], ['I am terrified of high places.', 1],
+    ['I have a fear of heights.', 2], ['Being up high makes me dizzy.', 1],
+    ['I don’t like clowns.', 0], ['I can’t stand clowns.', 2], ['Clowns creep me out.', 2], ['I hate clowns.', 1], ['I’ve never liked clowns.', 1],
+    ['I never really liked going to the gym.', 0], ['I don’t enjoy the gym.', 1], ['I hate working out at the gym.', 1],
+    ['I avoid the gym.', 1], ['The gym makes me anxious.', 1],
+    ['I don’t know how to beat my negotiator.', 0], ['I can’t beat my negotiator.', 1], ['I can’t figure out how to stop my negotiator.', 1],
+    ['My negotiator always wins.', 1], ['I never know how to deal with my negotiator.', 1]
+  ];
+  console.log('\n=== the six and their rewordings, each in a conversation of its own ===');
+  const tally = { composer: [0, 0, 0], seat: [0, 0, 0], generic: [0, 0, 0] };
+  for (const [t, held] of SIX) {
+    const r = await p.evaluate(t => {
+      ST_TEXT = ''; srcFresh(); SRC_PASSED = false; ST_PARSED = parseStory(ST_TEXT); stRefresh();
+      srcTurnCommit(t);
+      const src = SRC_CHAT.filter(x => x.w === 'src'), last = src[src.length - 1] || {};
+      return { q: last.q || '', sp: last.sp || '', key: last.key || '', mine: SRC_CHAT.filter(x => x.w === 'me').length };
+    }, t);
+    const kind = path_(r.sp, r.key);
+    const cls = /^(?:contrast|discourse|event|whole)$/.test(kind) ? 'composer' : (/^(?:seat-mirror|ask)$/.test(kind) && !CANNED.test(r.q) ? 'seat' : 'generic');
+    tally[cls][held]++;
+    ok(r.mine === 1 && cls === 'composer', (['his   ', 'held  ', 'probed'][held]) + JSON.stringify(t) + ' -> ' + JSON.stringify(r.q) + '  [' + kind + ']');
+  }
+  console.log('\n--- of the six as he said them, the held rewordings, and the probed ones ---');
+  ['composer', 'seat', 'generic'].forEach(k => console.log('  ' + k + ': his ' + tally[k][0] + ', held ' + tally[k][1] + ', probed while written ' + tally[k][2]));
   await cx.close(); await browser.close();
   console.log('\n===== ' + (n - fails.length) + ' passed, ' + fails.length + ' failed =====');
   if (fails.length) { fails.forEach(f => console.log('  FAIL  ' + f)); process.exit(1); }
