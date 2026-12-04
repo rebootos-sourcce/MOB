@@ -5859,6 +5859,12 @@ body.tab-story:not(.st-full) #stdash{position:absolute;top:20px;left:72px;z-inde
 .st-hello .sth-dot{fill:var(--dim);transition:fill var(--t-surface) var(--ease-out)}
 .st-hello:hover .sth-dot,.st-hello:focus-visible .sth-dot{fill:var(--accent)}
 @keyframes sthBreathe{0%,100%{transform:scale(1);opacity:.5}50%{transform:scale(1.045);opacity:.7}}
+/* AND THE APP'S OWN QUIET, 4 December. This ring read only the system's
+   prefers-reduced-motion, so with Quiet on in Account it went on breathing:
+   measured on main, animation-name sthBreathe with body.quiet set. Every
+   other loop in this file is stilled by body.quiet and body.rm beside the
+   media query, which is the pattern this follows. */
+body.quiet .st-hello .sth-ring,body.rm .st-hello .sth-ring{animation:none}
 @media (prefers-reduced-motion:reduce){.st-hello .sth-ring{animation:none}}
 /* NO BUBBLE, NO BORDER, JUST THE WORDS, 10 November, on the complaint repeated
    past counting: "no two-way chat... just the user's input," and in the
@@ -7170,6 +7176,9 @@ body.tab-story .sum-hello{display:none}
 #sumhello .sth-ring{stroke:var(--srcc);stroke-width:2;opacity:.85}
 #sumhello .sth-dot{fill:var(--srcc)}
 #sumhello:hover,#sumhello:focus-visible{background:var(--panel-2)}
+/* the same ring on the Summary and the rail, the same defect and the same
+   answer as .st-hello's, above */
+body.quiet .sum-hello .sth-ring,body.rm .sum-hello .sth-ring{animation:none}
 @media (prefers-reduced-motion:reduce){.sum-hello .sth-ring{animation:none}}
 body.tab-summary .sum-hello{display:none}
 /* ---------- the Summary's own column and talk button, 27 November ----------

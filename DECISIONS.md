@@ -4348,6 +4348,25 @@ team's and not his own words it says so, and one word flips it.
   Source AI stays deterministic and offline: a conversation is not a language
   model, and the open decision about a model behind one server seam is still
   his, with the default of no.
+- **OVERRIDDEN, 4 December: yes, a language model may write Source AI's
+  words.** This is Decision 1 of the Source AI Companion plan sent to him 3
+  December (`Source_AI_Companion_Plan_2026-12-03.md`): whether a person's
+  words, turn by turn, leave the device and go to a model through the
+  existing server seam so Source AI can answer like a friend, instead of a
+  template. His words, after being told the dry, templated feeling he was
+  hearing is that architecture working as built, not a bug: "Yes, of course I
+  want it flipped on. That's why I had it designed. You shouldn't have to
+  ask." The plan's own privacy terms stand unless he says otherwise: the name
+  is removed on the device, no account id travels with it, nothing is kept on
+  the server, the provider must confirm in writing it keeps and trains on
+  nothing, each person sees one plain sentence and agrees once before their
+  first talk and can turn it off, and a monthly cost cap per person falls back
+  to the offline version. This is Stage 7 of that plan, and the plan's own
+  table has it depending on Stage 5 (one safety check on every Source AI
+  line, not today's three) landing first, sized by the plan itself as two
+  large, roughly week-scale pieces of work in sequence, not a flag flip.
+  Building it is in progress; this entry records the ruling, not that it is
+  live.
 - **Rituals move the Whole.** A ritual marked done moves the Avatar's slider.
   He observed that the engine has no math for the positive side (reframes,
   rituals): that math is to be built, data driven, with no points and no
