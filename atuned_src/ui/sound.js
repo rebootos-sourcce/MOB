@@ -186,6 +186,7 @@ function bedFollow(carrier,beat,fadeS,glideS){
 /* Volume belongs to every still sounding bed, including a paused fade and
    the short retirement after a rapid restart. A mute must reach them all. */
 function bedVolume(v){
+ if(typeof insHarmVolume==='function')insHarmVolume(v);
  var beds=BED_RETIRING.slice();if(BED_TAIL)beds.push(BED_TAIL.b);if(BED)beds.push(BED);
  beds.forEach(function(b){if(b.userGain)b.userGain.gain.setTargetAtTime(Math.max(0,Math.min(1,v)),b.ac.currentTime,0.03);});}
 function bedStop(s){
@@ -193,7 +194,7 @@ function bedStop(s){
  var d=s||BED_OUT; bedOff(d);
  clearTimeout(BED_NAP);
  BED_NAP=setTimeout(function(){
-  if(BED||!BED_AC||BED_AC.state!=='running')return;
+  if(BED||insHarmLive()||!BED_AC||BED_AC.state!=='running')return;
   try{ var r=BED_AC.suspend(); if(r&&r.catch)r.catch(function(){}); }catch(e){}},(d+0.3)*1000);}
 /* what is sounding, for the gate. The two ears are read off the oscillators
    rather than off what they were told, so the split can be held to what is
@@ -813,6 +814,8 @@ function sfxOnPress(e){
     it inside one */
  if((w===''||w==='release')&&sfxCtx())sfxNapLater(20000);
  if(typeof atmWatch==='function')atmWatch();
+ /* the selection harmonic waits on the same press, and is opened inside it */
+ if(typeof insHarmSync==='function')insHarmSync();
  sfxMarksTake();}
 /* SAFARI WAKES A CONTEXT ON A CLICK OR A TOUCH END AND NOT ON A POINTER DOWN.
    WebKit counts the end of a press as the gesture that may start audio, so a
@@ -864,7 +867,7 @@ function sfx(name,room,reading){
 function sfxNapLater(ms){
  clearTimeout(SFX_NAP);
  SFX_NAP=setTimeout(function(){
-  if(BED||!BED_AC||BED_AC.state!=='running')return;
+  if(BED||insHarmLive()||!BED_AC||BED_AC.state!=='running')return;
   if(typeof RIT!=='undefined'&&RIT&&RIT.run)return sfxNapLater(ms);
   try{ var r=BED_AC.suspend(); if(r&&r.catch)r.catch(function(){}); }catch(e){}},ms);}
 /* what is sounding, for the gate */

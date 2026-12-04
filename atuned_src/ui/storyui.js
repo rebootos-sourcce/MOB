@@ -1745,8 +1745,10 @@ function stImpsVault(){
  var v=document.getElementById('impvault'); if(!v)return;
  if(S.tab!==TAB.IMPRINTS){ if(v.innerHTML)v.innerHTML=''; return; }
  var n=stVaultRows().length;
- v.innerHTML='<div class="ip-hd"><span class="pm-eye" id="impvhd"></span>'
-  +'<span class="ip-n">'+(n||'\u2013')+'</span></div>'
+ /* the bank's header chip, the same pair in the same chip, so the two panes'
+    headers read as one design whichever is up (ui/imprints.js) */
+ v.innerHTML='<div class="ip-hd"><span class="ip-ns"><span class="ip-nc"><span class="pm-eye" id="impvhd"></span>'
+  +'<span class="ip-n">'+(n||'\u2013')+'</span></span></span></div>'
   +'<div class="imps-vl" id="impvl"></div>';
  /* THE FOOT BAR IS #impbar, 2 December, outside what scrolls: see head.html
     and ui/imprints.js's own note on #impbar for the real fix this is part
@@ -5970,6 +5972,59 @@ var ST_FLD_IC={speed:'<path d="M4.5 16a7.5 7.5 0 0 1 15 0"/><path d="M12 16l3.6-
  tone:'<path d="M4 12h1.5M8 8.5v7M12 5.5v13M16 9v6M20 11v2"/>',
  /* a speech bubble, for the fourth cell below */
  voice:'<path d="M4 7.5a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v5a3 3 0 0 1-3 3h-6.5l-3.8 2.8v-2.8H7a3 3 0 0 1-3-3v-5z"/>'};
+/* ============================================================
+   THE SETTINGS ROW, ONE COPY FOR TWO PANELS, 4 December. His words: "the
+   quick release should also have the same audio functionality as a normal
+   release: speed, patterns, audio, voice." Those four were written inline in
+   stRelPanel, once, for the ordinary Release, so the Quick Release panel
+   above it (ui/quickrelease.js, qrPanelHtml) offered Text and a disabled
+   Audio instead. Lifted out here so both panels print the same cells off the
+   same preferences, and the ordinary row's markup is unchanged byte for
+   byte. pre is the id prefix: 'str' for the ordinary row, 'qr' for Quick
+   Release, never 'rel', which #rel's own card owns (the A SEPARATE ID note
+   in stRelPanel says why two copies of one id cannot share a document).
+   ============================================================ */
+/* one cell: its ring icon and word as one header, the control under it */
+function stFld(ic,word,control){
+ return '<label class="rel-field st-fld"><span class="st-fldh"><svg viewBox="0 0 24 24" aria-hidden="true">'+ST_FLD_IC[ic]+'</svg>'+word+'</span>'+control+'</label>';}
+function stSwFld(ic,word,name,id,on){
+ return '<div class="st-relsws st-fld" title="'+name+'"><span class="st-fldh" aria-hidden="true"><svg viewBox="0 0 24 24">'+ST_FLD_IC[ic]+'</svg>'+word+'</span>'+accTog(name,id,on,'')+'</div>';}
+function stPaceFld(pre){
+ return stFld('speed','Speed','<input type="number" id="'+pre+'pace" min="0.5" max="2" step="0.1" value="'+RUN.pace+'">');}
+/* the two sound cells, each behind the same gate that decides whether it can
+   play at all, so a browser with no audio prints neither */
+function stToneCan(){return typeof accTog==='function'&&typeof bedCan==='function'&&bedCan();}
+function stVoiceCan(){return typeof accTog==='function'&&typeof relVoiceCan==='function'&&relVoiceCan();}
+function stSoundFlds(pre){
+ return (stToneCan()?stSwFld('tone','Audio','Binaural tone',pre+'tone',typeof relToneOn==='function'&&relToneOn()):'')
+  +(stVoiceCan()?stSwFld('voice','Voice','Voice narration',pre+'voice',typeof relVoiceWanted==='function'&&relVoiceWanted()):'');}
+function stSoundN(){return (stToneCan()?1:0)+(stVoiceCan()?1:0);}
+/* the handlers, which were strpace's, strtone's and strvoice's own. Every
+   Speed field on the page is the one RUN.pace, so a change to one sets the
+   others in place rather than redrawing, which would take the focus off the
+   field a person is tabbing to. repaint redraws the panel after a switch, so
+   both panels' switches say the same thing. */
+function stSoundBind(root,pre,repaint){
+ var f;
+ if((f=root.querySelector('#'+pre+'pace')))f.onchange=function(){
+  RUN.pace=Math.max(0.5,Math.min(2,Math.round((+this.value||1)*10)/10));
+  RUN.speed=2.2/RUN.pace; this.value=RUN.pace;
+  var me=this;
+  ['strpace','qrpace'].forEach(function(id){var x=document.getElementById(id); if(x&&x!==me)x.value=RUN.pace;});};
+ /* Match Release: Guided excludes voice; Audiobook allows both. Save once. */
+ if((f=root.querySelector('#'+pre+'tone')))f.onclick=function(){
+  if(typeof relToneOn!=='function'||typeof uiSet!=='function')return;
+  relAudioSet('tone',!relToneOn());
+  if(typeof relRender==='function')relRender();
+  if(repaint)repaint();};
+ /* VOICE, the same pair of calls as Binaural just above, writing the one
+    preference the full card's own Voice switch already reads and writes
+    (relVoiceWanted/relAudioSet('voice',...)), 2 December. */
+ if((f=root.querySelector('#'+pre+'voice')))f.onclick=function(){
+  if(typeof relVoiceWanted!=='function'||typeof relAudioSet!=='function')return;
+  relAudioSet('voice',!relVoiceWanted());
+  if(typeof relRender==='function')relRender();
+  if(repaint)repaint();};}
 function stReframeDraft(){
  if(!srcHistoryAllowed(SRC_HISTORY_GRANT)||STV.unsaved||ST_TEXT.trim())return null;
  return srcCheckingReframe(CURP,STV.lastT,true);
@@ -6099,9 +6154,7 @@ function stRelPanel(){
      number fields beside it, and a person who cares sets it once there
      and it holds for a run started from here too, the same way the
      Narrator pick already does. */
-  +(showOnly()?'':(function(){
-   var fldn=2+(typeof bedCan==='function'&&bedCan()?1:0)+(typeof relVoiceCan==='function'&&relVoiceCan()?1:0);
-   return '<div class="rel-fields st-fields" style="--fldn:'+fldn+'">';})()
+  +(showOnly()?'':'<div class="rel-fields st-fields" style="--fldn:'+(2+stSoundN())+'">'
    /* PACE READ RUN SPEED ALREADY ON THE CARD, round LY, his words then:
       "run speed instead of pace." This panel never got that update; round
       of 29 October his words made it plain it still said Pace, so it now
@@ -6119,9 +6172,9 @@ function stRelPanel(){
       .st-fld cell, the same width (a three column grid in the shell), a
       ring icon and its word as one header, and the control under it in one
       40px band, so the row reads as three equal settings. Ids, values and
-      the clamps below are untouched. */
-   +'<label class="rel-field st-fld"><span class="st-fldh"><svg viewBox="0 0 24 24" aria-hidden="true">'+ST_FLD_IC.speed+'</svg>Speed</span>'
-   +'<input type="number" id="strpace" min="0.5" max="2" step="0.1" value="'+RUN.pace+'"></label>'
+      the clamps below are untouched. The cells are stFld, stPaceFld and
+      stSoundFlds since 4 December, shared with Quick Release. */
+   +stPaceFld('str')
    /* PATTERNS, round of 29 October, overriding the 17 October ruling below
       kept for the record: his words then were that Times said is the
       card's own word for the allowance's real unit, not Patterns, because
@@ -6131,9 +6184,7 @@ function stRelPanel(){
       (ui/release.js) now read Patterns; a mismatch between the two was
       the thing the earlier rename existed to prevent, so both still
       agree, only on the opposite word. */
-   +'<label class="rel-field st-fld"><span class="st-fldh"><svg viewBox="0 0 24 24" aria-hidden="true">'+ST_FLD_IC.dose+'</svg>Patterns</span>'
-   +'<input type="number" id="strdose" min="1" max="'+stDoseMax()+'" step="1" value="'+RUN.dose+'"></label>'
-   +((typeof accTog==='function'&&typeof bedCan==='function'&&bedCan())
+   +stFld('dose','Patterns','<input type="number" id="strdose" min="1" max="'+stDoseMax()+'" step="1" value="'+RUN.dose+'">')
     /* title HERE, ON THE WRAPPER, 10 November: the standing-up switch now
        hides its own visible label (head.html's own rule, same round) to
        fit the one-line row his words asked for, the same move every pill
@@ -6144,14 +6195,12 @@ function stRelPanel(){
        tooltip of its own once it is off screen. */
     /* its header is printed here like the other two now, so accTog's own
        label is hidden in the shell and the switch's aria-label names it */
-    ?'<div class="st-relsws st-fld" title="Binaural tone"><span class="st-fldh" aria-hidden="true"><svg viewBox="0 0 24 24">'+ST_FLD_IC.tone+'</svg>Audio</span>'+accTog('Binaural tone','strtone',typeof relToneOn==='function'&&relToneOn(),'')+'</div>':'')
    /* VOICE, its own cell, 2 December: see THE BINAURAL TOGGLE MOVES INTO
       THIS SAME ROW above for the reason it is here and not a new row, and
       VOICE JOINS IT HERE for why. Same gate shape as Binaural's own
       (relVoiceCan, not bedCan), same accTog/strtone pattern, its own id
-      so the two switches cannot collide. */
-  +((typeof accTog==='function'&&typeof relVoiceCan==='function'&&relVoiceCan())
-    ?'<div class="st-relsws st-fld" title="Voice narration"><span class="st-fldh" aria-hidden="true"><svg viewBox="0 0 24 24">'+ST_FLD_IC.voice+'</svg>Voice</span>'+accTog('Voice narration','strvoice',typeof relVoiceWanted==='function'&&relVoiceWanted(),'')+'</div>':'')
+      so the two switches cannot collide. Both cells are stSoundFlds. */
+   +stSoundFlds('str')
   +'</div>')
   /* ENABLED ON A SELECTION, NOT ON A PRICE, so a spent allowance still
      reaches the card that refuses it and says why. */
@@ -6209,25 +6258,11 @@ function stRelPanel(){
  /* the card's own clamps, so a value typed here cannot be one the card
     would refuse */
  var f;
- if((f=document.getElementById('strpace')))f.onchange=function(){
-  RUN.pace=Math.max(0.5,Math.min(2,Math.round((+this.value||1)*10)/10));
-  RUN.speed=2.2/RUN.pace; this.value=RUN.pace;};
  if((f=document.getElementById('strdose')))f.onchange=function(){
   RUN.dose=Math.max(1,Math.min(stDoseMax(),Math.round(+this.value)||1)); this.value=RUN.dose;};
- /* Match Release: Guided excludes voice; Audiobook allows both. Save once. */
- if((f=document.getElementById('strtone')))f.onclick=function(){
-  if(typeof relToneOn!=='function'||typeof uiSet!=='function')return;
-  relAudioSet('tone',!relToneOn());
-  if(typeof relRender==='function')relRender();
-  stRelPanel();};
- /* VOICE, the same pair of calls as Binaural just above, writing the one
-    preference the full card's own Voice switch already reads and writes
-    (relVoiceWanted/relAudioSet('voice',...)), 2 December. */
- if((f=document.getElementById('strvoice')))f.onclick=function(){
-  if(typeof relVoiceWanted!=='function'||typeof relAudioSet!=='function')return;
-  relAudioSet('voice',!relVoiceWanted());
-  if(typeof relRender==='function')relRender();
-  stRelPanel();};
+ /* Speed, Audio and Voice, on both panels, through the one binder */
+ stSoundBind(document,'str',stRelPanel);
+ if(qrVisible)stSoundBind(e,'qr',stRelPanel);
  var reframe=document.getElementById('srcdraftreframe');
  if(reframe)reframe.onclick=function(){
   var current=stReframeDraft();

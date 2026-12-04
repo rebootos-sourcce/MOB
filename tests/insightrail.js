@@ -127,10 +127,16 @@ async function gate(browser,file,ok){
 
  /* NOTHING SELECTED: said in two parts, in both places */
  const none=await pg.evaluate(()=>({ins:(document.getElementById('insight')||{}).innerText||'',
+  /* the display's empty state is a halo whose sentences are its tooltip
+     since the Imprints pass of 4 December (insNoneHtml), so it is read off
+     the mark's own attributes and its printed text must be nothing */
+  nil:(function(){const e=document.querySelector('#insight .ins-nil');
+   return e?{k:e.getAttribute('data-tip-k'),tip:e.getAttribute('data-tip'),say:e.getAttribute('data-say'),txt:(e.innerText||'').trim(),svg:!!e.querySelector('svg')}:null;})(),
   sel:(document.getElementById('rdrill-none')||{}).innerText||'',bRel:!!document.getElementById('bRel'),
   dots:document.querySelectorAll('.ins-dot,.ins-pager').length}));
- ok(/Nothing selected\./.test(none.ins)&&/Pick an address, a pattern or a row below to read it here\./.test(none.ins)&&!none.bRel&&none.dots===0,
-  'NONE: with nothing picked Insight says so in two parts, draws no Release and no pager, '+JSON.stringify(none.ins.slice(0,90)));
+ ok(none.nil&&none.nil.k==='Nothing selected'&&none.nil.tip==='Pick an address, a pattern or a row below to read it here.'
+  &&none.nil.say==='empty'&&none.nil.txt===''&&none.nil.svg&&!none.bRel&&none.dots===0,
+  'NONE: with nothing picked Insight shows the empty halo, its two parts in the tooltip and none printed, no Release and no pager, '+JSON.stringify(none.nil));
  ok(/Nothing selected\./.test(none.sel)&&/Pick an address, a pattern or a row above to read it here\./.test(none.sel),
   'NONE: and so does Selection, in the same two parts, got '+JSON.stringify(none.sel.slice(0,90)));
 
@@ -237,7 +243,7 @@ async function gate(browser,file,ok){
    const card=document.getElementById('rdrill'), ins=document.getElementById('insight');
    const shown=card&&card.style.display!=='none'&&card.innerText.trim().length>0;
    out.push({nm,shown,nm2:(ins.querySelector('.ins-nm')||{}).textContent||'',
-    none:/Nothing selected/.test(ins.innerText),paras:ins.querySelectorAll('.ins-pg[data-on] .ins-p').length});});
+    none:!!ins.querySelector('.ins-none'),paras:ins.querySelectorAll('.ins-pg[data-on] .ins-p').length});});
   S.pin=null; rdClose();
   return out;});
  const bad=doors.filter(d=>d.err||!d.shown||d.none||!d.nm2||d.paras!==1);

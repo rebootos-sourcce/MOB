@@ -677,7 +677,7 @@ function pracFigPaint(host,carry,reduced){
    lives in ui/praclive.js beside the rest of its server reading. */
 function pracCentreData(p){
  var snap=pracRead(p);
- return {nm:p.nm, sub:p.role+(exampleAge(p)!==null?', '+String(exampleAge(p)):'')+'. Example person, not a client.',
+ return {nm:p.nm, sub:pracCap(p.role)+(exampleAge(p)!==null?', '+String(exampleAge(p)):'')+'. Example person, not a client.',
   unread:snap.unread, carry:snap.carry, tags:''};}
 /* ROLE AND AGE MOVE TO A HOVER, round [Phase 1], the symbol-first rule
    (CLAUDE.md, 16 November): "I should not have to read a bunch of text if

@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4040 346005e8 2026-12-04 18:53"><head><meta charset="utf-8">
+<html lang="en" data-build="v4041 b1a3f836 2026-12-04 19:02"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -2730,8 +2730,11 @@ body:not(.tab-field) .pol2{display:none}
 .ag-b{display:flex;gap:6px;flex:0 0 auto}
 /* the opening. only on screen while there is nothing to read. */
 .start{margin-bottom:16px}
+/* the eyebrow stood 11 above a lead line, and with the line gone (4 December)
+   it sat flush on the first door; 10 under it, the middle rung, so the name
+   of the block and the block read as two things */
+.start>.pm-eye{margin:0 0 10px}
 .start[hidden]{display:none}
-.st-lead{font-size:13.5px;line-height:1.6;color:var(--mid);margin:0 0 11px}
 .stbtn{display:block;width:100%;text-align:left;background:var(--sunk);border:1px solid var(--edge);
  border-radius:var(--r-s);padding:11px 13px;margin-bottom:7px;cursor:pointer;
  font:inherit;color:var(--ink);min-height:var(--tap)}
@@ -3569,13 +3572,23 @@ button.ich-b:hover{background:var(--panel-2)}
    is keyed on #insight. */
 /* THE KIND RIDES ON THE RING: a 44 pixel target round the 24 pixel ring, its
    meaning on hover, tap and focus. The negative margins put the drawn ring
-   where it stood, at the line's left, and the name 8 pixels after it. */
-#insight .ins-id{gap:8px;flex:0 0 auto}
+   where it stood, at the line's left, and the name 10 pixels after it.
+   10 and not 8 since the Imprints pass of 4 December: the rail's gaps sit on
+   three rungs, 6, 10 and 16, so a row two pixels off its neighbours stops
+   reading as a different spacing by accident. */
+#insight .ins-id{gap:10px;flex:0 0 auto}
 .ins-rk{flex:0 0 var(--tap);width:var(--tap);height:var(--tap);margin:0 -10px;display:flex;
  align-items:center;justify-content:center;border-radius:50%;cursor:help}
 .ins-rk:focus-visible{outline:2px solid var(--accent);outline-offset:-6px}
+/* THE RING STAYS 24, THE GLYPH IN IT IS 16, Imprints pass, 4 December. This
+   rule shrank the glyph to 14 while every other mark on the same rail, the
+   section's own icon and the release row's check, draws at 16 or more, so the
+   one mark that names the selection was the smallest on the rail. Only the
+   glyph override is cut. The ring keeps 24 on purpose: the shared rule above
+   is 28, and .ins-rk's -10 margins are worked out for a 24 ring inside a 44
+   target, so dropping both lines would have moved the drawn ring 2 pixels
+   off the line's left edge it is placed to sit on. */
 #insight .ins-ring{flex-basis:24px;width:24px;height:24px}
-#insight .ins-ring svg{width:14px;height:14px}
 #insight .ins-idt{display:block}
 /* one line, 16 down to 14 (insFit), then once more, balanced; a name that
    is two patterns joined by a plus can take a third line in the 1600 rail.
@@ -3592,6 +3605,12 @@ button.ich-b:hover{background:var(--panel-2)}
 .ins-none:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .ins-none b{font-weight:600;color:var(--ink)}
 .ins-none span{color:var(--mid)}
+/* the empty halo (insNoneHtml): centred in the display, a mark and not a
+   control, so no hover wash and the help cursor the tooltip's carriers use */
+.ins-none.ins-nil{align-items:center;justify-content:center;cursor:help}
+.ins-none.ins-nil:hover{background:transparent}
+.ins-nil svg{width:24px;height:24px;fill:none;stroke:var(--mid);stroke-width:1.5;
+ stroke-linecap:round;stroke-linejoin:round}
 /* THE JOURNAL'S SUMMARY OF THE CONVERSATION, 1 December (stConvSumHtml,
    ui/storyui.js): one line a seat, each Source AI's own, 12 apart so three
    lines read as three and not one paragraph, and the mark sits on the
@@ -4067,7 +4086,7 @@ body.punch .s-readbox,body.punch .s-out{background:var(--panel-2);border-color:t
 .sg-start .sum-start{grid-template-columns:1fr}
 .sg-start .sum-hero{margin-bottom:18px}
 .sg-folds.sg-one{grid-template-columns:1fr}
-.sum-start>.pm-eye,.sum-start>.st-lead{grid-column:1/-1;margin:0}
+.sum-start>.pm-eye{grid-column:1/-1;margin:0}
 @media (max-width:1100px){
  .sg-two,.sg-folds{grid-template-columns:1fr}}
 @media (max-width:700px){
@@ -6273,13 +6292,53 @@ body.tab-story.st-full #stsrc:empty{display:none}
 /* the release's name is the .st-mk lockup above; this class keeps only the
    phone rule that folds it away until the column is in use */
 .st-rlhd{flex:0 0 auto}
-.qr-panel{display:flex;flex-direction:column;gap:8px;padding:0 0 14px;margin:0 0 12px;border-bottom:1px solid var(--edge)}
-.qr-prompt{color:var(--ink);font-weight:600;font-size:.95rem}
+/* ITS OWN ZONE, Imprints pass, 4 December. Under one hairline the Quick
+   Release controls and the ordinary Release's list below them read as one
+   column, so a person could not tell where the quick path ends. The panel is
+   a tinted card now, on tokens the sheet already carries: the accent washed
+   7 percent into the panel, an edge leaning toward the accent, and a 3 pixel
+   accent spine on the left. The left padding is 2 short of the right so the
+   content sits equally far from both outer edges, spine included. */
+.qr-panel{display:flex;flex-direction:column;gap:8px;
+ background:color-mix(in srgb,var(--accent) 7%,var(--panel));
+ border:1px solid color-mix(in srgb,var(--accent) 22%,var(--edge));border-left:3px solid var(--accent);
+ border-radius:var(--r-s);padding:14px 14px 14px 12px;margin:0 0 14px}
+.qr-prompt{display:flex;align-items:center;gap:6px;color:var(--ink);font-weight:600;font-size:.95rem}
+/* the release's own mark, in the accent and at the stroke the .st-mk lockup
+   draws it, at 16 because this header is a section's and not the page's */
+.qr-prompt svg{flex:none;width:16px;height:16px;fill:none;stroke:var(--accent);stroke-width:1.6;
+ stroke-linecap:round;stroke-linejoin:round}
+.qr-panel textarea::placeholder{color:var(--dim)}
+/* the header and the allowance chip on one line, the name left and the
+   figure right (qrPanelGiftHtml, ui/quickrelease.js) */
+.qr-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
+.qr-gift{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:var(--tap);padding:0 12px;
+ background:transparent;border:1px solid var(--edge);border-radius:999px;color:var(--mid);
+ font:inherit;font-size:12.5px;font-variant-numeric:tabular-nums;cursor:help;
+ transition:border-color var(--t-micro) var(--ease-out),color var(--t-micro) var(--ease-out)}
+.qr-gift:hover{border-color:var(--edge-2);color:var(--ink)}
+.qr-gift:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.qr-gift svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;
+ stroke-linecap:round;stroke-linejoin:round}
 .qr-panel textarea,.qr-patterns select{width:100%;min-width:0;background:var(--panel);color:var(--ink);border:1px solid var(--edge-2);border-radius:var(--r-xs);font:inherit;padding:8px}
 .qr-panel textarea{resize:none;min-height:56px}
 .qr-controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.2fr);gap:6px;align-items:end}
 .qr-controls .btn,.qr-patterns select{min-height:44px;width:100%}
 .qr-patterns{display:flex;flex-direction:column;gap:3px;min-width:0;font-size:.78rem;color:var(--mid)}
+/* SPEED, PATTERNS, AUDIO, VOICE, 4 December: the row is the ordinary
+   Release's own cells (.rel-fields.st-fields, below), which outrank the
+   three track grid above, so the two panels read as one row twice. Its
+   Patterns is a select, which the cells' input rule does not reach, and its
+   controls stand at the 44px tap floor, the select, the box and the switch
+   bands alike, so the row is level with itself. */
+.qr-controls.st-fields{margin:0}
+/* each rule leads with .qr-panel: at the cells' own specificity it lost to
+   their 40px band on source order, measured 4 December */
+.qr-panel .qr-controls.st-fields .st-fld select{width:100%;max-width:72px;min-width:0;min-height:44px;height:44px;padding:0 4px;
+ background:transparent;color:var(--ink);border:1px solid var(--edge-2);border-radius:var(--r-xs);
+ font:inherit;font-variant-numeric:tabular-nums;font-size:15px;text-align:center}
+.qr-panel .qr-controls.st-fields .st-fld input{min-height:44px;height:44px}
+.qr-panel .qr-controls.st-fields .st-relsws .ac-row{min-height:44px;height:44px}
 .qr-note{margin:0;font-size:.78rem;line-height:1.4;color:var(--mid)}
 .qr-panel .st-go{margin-top:0}
 
@@ -6340,10 +6399,14 @@ body.tab-story.st-full #stsrc:empty{display:none}
    gap the same, so four picks read as four equal lines and not three and a
    stray. The row is the toggle; out of the run it steps back rather than
    going, so a second tap brings it back, as the rings did. */
-.st-rings{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
+.st-rings{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none}
 .st-rq-wrap{display:block;margin:0}
-.st-rq{display:flex;align-items:center;gap:12px;width:100%;min-height:var(--tap);
- padding:6px 12px 6px 6px;border:1px solid var(--edge);border-radius:var(--r-s);
+/* EVEN INSET, Imprints pass, 4 December: 6 on the ring's side and 12 on the
+   check's put the leading ring 6 pixels from the border and the trailing one
+   12, so the row looked pushed left. 10 both sides, and the gap on the same
+   rung. */
+.st-rq{display:flex;align-items:center;gap:10px;width:100%;min-height:var(--tap);
+ padding:6px 10px;border:1px solid var(--edge);border-radius:var(--r-s);
  background:color-mix(in srgb,var(--ink) 3%,transparent);color:var(--ink);cursor:pointer;text-align:left;
  transition:opacity var(--t-element) var(--ease-out),border-color var(--t-micro) var(--ease-out)}
 .st-rq:hover{border-color:var(--edge-2)}
@@ -6358,8 +6421,11 @@ body.tab-story.st-full #stsrc:empty{display:none}
 .st-rq-lb{font-size:13.5px;line-height:1.25;font-weight:500;color:var(--ink);overflow-wrap:break-word}
 .st-rq-pt{font-size:11.5px;line-height:1.2}
 /* in the run or out of it, as a ring with a check or an empty ring: icons
-   are ring, never fill */
-.st-rq-ck{flex:none;width:20px;height:20px;fill:none;stroke:var(--mid);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+   are ring, never fill. 24 and not 20 since 4 December: the row opens on
+   crNode's sm ring, which is a 24 box, and closed on a 20, so the two rings
+   that bracket every row were two sizes. At 24 the check's drawn circle and
+   the leading ring's measure within a pixel of each other. */
+.st-rq-ck{flex:none;width:24px;height:24px;fill:none;stroke:var(--mid);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .st-rq[aria-pressed="true"] .st-rq-ck{stroke:var(--glow)}
 /* AVS4, 17 November: an address the avatar put first wears the avatar's own
    dashed ring, the mark the Avatar page's seats wear for the same fact. A
@@ -6665,6 +6731,12 @@ body.tab-story .lsec[data-rail="right"]:not(.st-rail):not([data-sec="sel"]):not(
    a drill is up and back the moment it closes (rdOpen and rdClose,
    ui/drills.js, and the three surfaces that lend the panel). */
 body.tab-story .lsec[data-rail="right"][data-sec="sel"]:not(:has(#rdrill-none[style*="none"])){display:none}
+/* AND ON THE IMPRINTS PAGE, the same rule on the same signal, Imprints pass,
+   4 December: with nothing open, Selection there was "Nothing selected." a
+   second time under the Insight display's own empty mark. A Detail pressed
+   on the bank opens its drill here (imp-sel, ui/drills.js), which puts
+   #rdrill-none out of display, and the section comes back with it. */
+body.tab-imprints .lsec[data-rail="right"][data-sec="sel"]:not(:has(#rdrill-none[style*="none"])){display:none}
 /* THE FIELD'S RAIL HIDES NOTHING OF ITS OWN ANY MORE, 18 November. The four
    sections this block stepped aside on the Field alone (Flow, Running, Laws and
    the old foot button) are gone from the rail on every tab, not hidden: his
@@ -7723,8 +7795,12 @@ body.rm #stflow.st-simple .st-ed.open,body.quiet #stflow.st-simple .st-ed.open{a
 .src-cin::placeholder{color:var(--dim)}
 body.punch .src-cin{border-color:transparent;background:var(--panel-2)}
 /* ---------- imprints ---------- */
+/* 16 under the header and not 11, Imprints pass, 4 December: the grouping
+   pills and the first pill cloud read as one block with the bucket rule
+   between them, so the controls are given the top rung of the gap scale
+   (6, 10, 16) and sit apart from what they sort. */
 .ip-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;
- margin-bottom:11px;flex-wrap:wrap}
+ margin-bottom:16px;flex-wrap:wrap}
 /* TIGHTER AND A REAL BUTTON, 2 December, his words on this row: "the
    layout of these menu items and the design is terrible... taking up too
    much space, too much width... no defining region around them that says
@@ -7733,21 +7809,25 @@ body.punch .src-cin{border-color:transparent;background:var(--panel-2)}
    fill as .btn and the Bank|Vault switch two rows up, a pill and not a
    soft square so the two controls on this one page read as one family,
    and the padding is cut so six words fit without crowding. */
-.ip-ctl{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.ip-ctl{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .ip-g{background:var(--panel-2);border:1px solid var(--edge);color:var(--mid);border-radius:999px;
  padding:7px 11px;font-family:var(--sans);font-size:12.5px;cursor:pointer;transition:all var(--t-micro) var(--ease-out);
  min-height:var(--tap);display:inline-flex;align-items:center}
 .ip-g:hover{color:var(--ink);border-color:var(--edge-2)}
 .ip-g.on{background:var(--gold);border-color:var(--gold);color:var(--on-accent);font-weight:500}
-.ip-bh{margin:15px 0 7px;display:flex;justify-content:space-between;align-items:baseline;
+.ip-bh{margin:16px 0 8px;display:flex;justify-content:space-between;align-items:baseline;
  gap:10px;border-bottom:1px solid var(--edge);padding-bottom:5px;color:var(--c)}
 .ip-bh em{font-style:normal;color:var(--dim);font-weight:400;font-size:12px}
-.ip-cloud{display:flex;flex-wrap:wrap;gap:6px}
+/* 10 between pills and every pill on one centre line, Imprints pass, 4
+   December. At 6 a row of tinted pills read as one bar with seams in it, and
+   a pill whose name runs larger (the type steps with the charge) sat high on
+   the row's top edge instead of on its middle. */
+.ip-cloud{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 /* where the child sits. one row per pattern: the axis, then the seat and the
    address it is held at, then what it carries. The rule down the left is the
    seat's colour at the same intensity the pill's border takes, so the block
    and the pill it points at are visibly the same treatment. */
-.ip-kr{display:flex;align-items:baseline;gap:8px;padding:5px 0 5px 9px;
+.ip-kr{display:flex;align-items:baseline;gap:10px;padding:5px 0 5px 9px;
  border-left:2px solid color-mix(in srgb,var(--c) 88%,transparent)}
 /* THE NAME KEEPS THE SEAT'S HUE AND STILL HAS TO BE READ. Straight var(--c)
    put Heart at #5FD5A6 on Glass white's paper, which measures 1.5 to 1 and is
@@ -7767,7 +7847,17 @@ body.punch .src-cin{border-color:transparent;background:var(--panel-2)}
    label is a label and the number is a number, in the product's own
    numeral treatment. */
 .ip-n{font-family:var(--sans);font-size:13px;font-weight:500;color:var(--ink);
- font-variant-numeric:tabular-nums;margin:0 12px 0 5px}
+ font-variant-numeric:tabular-nums}
+/* ONE CHIP A PAIR, Imprints pass, 4 December. The label and its figure were
+   loose siblings of the grouping pills inside a space-between row, so the
+   free width was dealt out between every one of them: Held sat at the left,
+   its 10 a third of the way across, Child emotions in the middle and its 5
+   at the far right, and nothing said which number went with which word. The
+   pair is one chip now, the chips are one group 8 apart, and the row's
+   space-between has two things to place instead of five. */
+.ip-ns{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.ip-nc{display:inline-flex;align-items:center;gap:6px;background:var(--panel-2);
+ border-radius:999px;padding:4px 10px}
 .ip-none{font-size:14px;color:var(--dim);line-height:1.7;padding:18px 0;font-weight:300}
 .ip-foot{font-size:12.5px;color:var(--dim);margin-top:16px;padding-top:11px;
  border-top:1px solid var(--edge);line-height:1.6}
@@ -9661,7 +9751,10 @@ body.tab-ritual:not(.lshut) #rit .rv-addx{display:none}
     button. Tightened so the button clears the edge with margin instead of
     sitting on it, which also means less scroll to reach it while the panel
     is this gated, disabled preview. */
- #imps .qr-panel{gap:6px;padding-bottom:8px}
+ /* and the card's padding held even on all four sides at this width too,
+    rather than cut short only at the foot, the same 2 off the left for the
+    spine (4 December) */
+ #imps .qr-panel{gap:6px;padding:10px 10px 10px 8px}
  #imps .st-rings{margin:4px 0 0}
  #imps .st-go{margin:0;min-height:48px}
  .src-open,.src-q{font-size:18px}
@@ -13419,18 +13512,6 @@ body.punch .en-rail .fb-b{border-color:transparent;box-shadow:none}
         rail under the energetics looks nothing like our icons or buttons".
         Filled by coneOpen (ui/cone.js) for this door only. -->
    <div class="lown" id="enlrail"><div class="lown-hd">Views<span class="en-pill" tabindex="0" data-tip-k="Playground" data-tip="A place for the energy views still being made. They work, and they will change.">Playground</span></div><div id="enviews" class="bm-ov bm-rail en-rail" role="group" aria-label="Views"></div></div>
-   <!-- THE LEFT RAIL COMES BACK FOR PRACTITIONER, round [Phase 1]. His words:
-        "Bring back the left rail, and move the clients there." pracCss hides
-        every other .lsec on this tab the way the rest of this column already
-        hides its own strangers (data-sec with no CSS line shows every group
-        at once, the rule the fold comment above names), so this is the one
-        section the left rail shows while Practitioner is open. renderPrac
-        (ui/practitioner.js) writes its own innerHTML and nothing else in
-        this file ever does, the same ownership rule #sumrun and #avrel keep. -->
-   <div class="lsec open" data-rail="left" data-sec="prlist">
-    <button class="lsec-hd" type="button"><span><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7.2" r="3"/><circle cx="16" cy="8.4" r="2.5"/><path d="M4 18c.5-3.4 2.7-5.2 5-5.2s4.5 1.8 5 5.2M14.2 18c.3-2.4 1.6-3.8 3.1-3.8"/></svg>Clients</span><i></i></button>
-    <div class="lsec-bd"><div id="prlist"></div></div>
-   </div>
    <!-- THE FLOW INPUT MENU. Ruled round QF, 2 October, his words: "Left menu
         will be for inputting new." So on the Ritual page this column is the
         one place a person starts or changes a ritual: closed it is one press
@@ -13616,6 +13697,29 @@ body.punch .en-rail .fb-b{border-color:transparent;box-shadow:none}
    <div class="lsec av-rail open" data-rail="left" data-sec="avrel">
     <button class="lsec-hd" type="button"><span><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6" stroke-dasharray="2.2 2"/><path d="M5 20c.8-4 3.5-6 7-6s6.2 2 7 6" stroke-dasharray="2.2 2"/></svg>Release</span><i></i></button>
     <div class="lsec-bd"><div id="avrel"></div></div>
+   </div>
+   <!-- THE LEFT RAIL COMES BACK FOR PRACTITIONER, round [Phase 1]. His words:
+        "Bring back the left rail, and move the clients there." pracCss hides
+        every other .lsec on this tab the way the rest of this column already
+        hides its own strangers (data-sec with no CSS line shows every group
+        at once, the rule the fold comment above names), so this is the one
+        section the left rail shows while Practitioner is open. renderPrac
+        (ui/practitioner.js) writes its own innerHTML and nothing else in
+        this file ever does, the same ownership rule #sumrun and #avrel keep.
+
+        MOVED HERE, 4 December: a merge (f1b8b6e, reconciling the 30 November
+        Practitioner Phase 1 branch onto a main that had grown the Summary
+        rebuild underneath it) resolved a conflict by hand and left this
+        section standing ahead of Energetic summary in the document, a merge
+        artifact and not a ruling. #lpanel's fold padding is keyed to
+        data-sec, not to document position (head.html, ".lsec[data-sec=overlap]
+        .lsec-hd"), and this section is display:none everywhere but the
+        Practitioner tab (the rule above), so nothing visible moved; this
+        only restores Energetic summary as the rail's first .lsec on the
+        tab that actually shows it, which tests/functional.js asserts. -->
+   <div class="lsec open" data-rail="left" data-sec="prlist">
+    <button class="lsec-hd" type="button"><span><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7.2" r="3"/><circle cx="16" cy="8.4" r="2.5"/><path d="M4 18c.5-3.4 2.7-5.2 5-5.2s4.5 1.8 5 5.2M14.2 18c.3-2.4 1.6-3.8 3.1-3.8"/></svg>Clients</span><i></i></button>
+    <div class="lsec-bd"><div id="prlist"></div></div>
    </div>
    <!-- THE READINGS, AS CIRCLES, AT THE HEAD OF THE RAIL. ED in TASKS.md. CQ
         is the one large circle, "so it's in your face", the four that move
@@ -52052,6 +52156,78 @@ function sonifyBand(band,mode){
  return b?sonifyRegister({kind:'chakra',id:b.k},mode):null;
 }
 
+/* THE SELECTION HARMONIC'S SCOPE, 4 December, slice C of the Insight Panel
+   brief (R21 to R25). One pure answer to "what should be humming", read off
+   the selection and the reading and nothing else. It invents no pitch: every
+   carrier is a releaseRegister tone (an address) or a seat anchor (FLOWSEAT),
+   and the result is the same for the same input in any call order. The
+   caller plays it; nothing here touches the host.
+
+   The rules, each the team's pick where the canon is silent:
+     address (also an imprint, which sits at one)   its own register tone
+     seat, a point                                  its seat anchor
+     saboteur, complex, hyper complex, super complex, child emotion
+        the distinct register tones of its canonical leaves (sonifyPatternIds),
+        and when that is more than SONIFY_SCOPE_CAP, the distinct seat anchors
+        of those leaves, which are registered data and never more than seven.
+        Never an average, a mean pitch or a transposition.
+     no selection                                   the seat anchors of the
+        seats holding charge in the reading, so the hum is the active field;
+        an unread or empty field is silence
+     any kind with no leaves (a law, a mask, a domain...)   the field scope,
+        and why says so; it never guesses a tone for it
+   An address with no registered tone contributes nothing. The cap is the one
+   sonifyFitting already keeps for a press. The key names the scope and the
+   tones, so an unchanged key is a scope that must not restart. */
+var SONIFY_SCOPE_CAP=8;
+var SONIFY_SCOPE_SPACE={sab:1,cx:1,hy:1,sup:1,fet:1};
+function sonifySeatCarrier(b){
+ var p=PMBANDS.filter(function(x){return x.b===b;})[0], hz=seatHz(b);
+ return p&&hz!=null?{hz:hz,source:'seat-anchor',id:p.k}:null;
+}
+function sonifyScopeOf(ident,kind,carriers,why){
+ var seen={}, list=carriers.filter(function(c){if(!c||seen[c.hz])return false;seen[c.hz]=1;return true;})
+  .sort(function(a,b){return a.hz-b.hz;});
+ return {key:ident+'@'+list.map(function(c){return c.hz;}).join(','),kind:kind,carriers:list,why:why||''};
+}
+function sonifyFieldScope(r,why){
+ var seats=(r&&!r.unread&&r.seats)?r.seats.filter(function(s){return s&&s.weight>0;}):[];
+ return sonifyScopeOf('field','field',seats.map(function(s){return sonifySeatCarrier(s.seat);}),
+  why||(!r||r.unread?'no reading yet':seats.length?'':'no seat holds charge'));
+}
+function sonifyScope(sel,r,mode){
+ if(mode!=='linear'&&mode!=='harmonic')return null;
+ if(!sel||typeof sel!=='object'||Array.isArray(sel)||!sel.kind)return sonifyFieldScope(r);
+ var k=sel.kind, ids;
+ if(k==='addr'||k==='atom'){
+  var one=Number.isInteger(sel.i)?sonifyRegister({kind:'address',id:sel.i},mode):null;
+  if(!one)return sonifyFieldScope(r,'that address is not registered');
+  if(one.hz===null)return sonifyScopeOf('address:'+sel.i,'address',[],'that address has no registered tone');
+  return sonifyScopeOf('address:'+sel.i,'address',[{hz:one.hz,source:one.source,id:sel.i}],'');
+ }
+ if(k==='seat'){
+  var sc=typeof sel.nm==='string'?sonifySeatCarrier(sel.nm):null;
+  return sc?sonifyScopeOf('seat:'+sel.nm,'seat',[sc],''):sonifyFieldScope(r,'that point has no seat anchor');
+ }
+ if(SONIFY_SCOPE_SPACE[k]){
+  var tag=k+':'+sel.nm;
+  if(k==='fet')ids=sonifyPatternIds({parts:W.filter(function(n){return n.cf===sel.nm;})});
+  else{
+   var o=(r&&!r.unread&&typeof sel.nm==='string')?insFind(r,k,sel.nm):null;
+   if(!o)return sonifyFieldScope(r,'that '+k+' is not in this reading');
+   ids=sonifyPatternIds(o);
+  }
+  var rows=ids.map(function(i){return sonifyRegister({kind:'address',id:i},mode);})
+   .filter(function(x){return x&&x.hz!==null;});
+  var hz=[]; rows.forEach(function(x){if(hz.indexOf(x.hz)<0)hz.push(x.hz);});
+  if(hz.length<=SONIFY_SCOPE_CAP)
+   return sonifyScopeOf(tag,'group',rows.map(function(x){return {hz:x.hz,source:x.source,id:x.id};}),'');
+  var seats=[]; ids.forEach(function(i){var n=BY[i], c=n&&sonifySeatCarrier(n.b); if(c)seats.push(c);});
+  return sonifyScopeOf(tag,'group',seats,'more than '+SONIFY_SCOPE_CAP+' distinct tones, so its seat anchors');
+ }
+ return sonifyFieldScope(r,'a '+k+' has no leaves, so the field stays');
+}
+
 try{window.__at&&window.__at('engine/sonification.js');}catch(e){}
 
 /* ============================================================
@@ -52177,7 +52353,7 @@ if(typeof module!=='undefined'&&module.exports){
                   SABAUTH:SABAUTH, ARCH18:ARCH18, CHILD:CHILD, CHILD_VAL:CHILD_VAL, CHARGES:CHARGES,
                   DOMAINS:DOMAINS, ARCH:ARCH, ARCH_CREDIT:ARCH_CREDIT, SI:SI, SINAMES:SINAMES, MASKS:MASKS, MASKS_READ:MASKS_READ,
                   BANDS:BANDS, PAL:PAL, ROOTD:ROOTD, ROOTCOL:ROOTCOL, AFFIN:AFFIN,
-                  PRACTICE:PRACTICE, EXPR:EXPR, PMBANDS:PMBANDS, FLOWSEAT:FLOWSEAT, seatHz:seatHz, releaseRegister:releaseRegister, FIELDHZ:FIELDHZ, REGISTER_LO:REGISTER_LO, REGISTER_HI:REGISTER_HI, sonifyRegister:sonifyRegister, sonifyGroup:sonifyGroup, sonifyLink:sonifyLink, sonifyPatternIds:sonifyPatternIds, sonifyPatternKey:sonifyPatternKey, sonifyThread:sonifyThread, sonifyEnvelope:sonifyEnvelope, sonifyAddressKey:sonifyAddressKey, sonifyNerve:sonifyNerve, sonifyBand:sonifyBand,
+                  PRACTICE:PRACTICE, EXPR:EXPR, PMBANDS:PMBANDS, FLOWSEAT:FLOWSEAT, seatHz:seatHz, releaseRegister:releaseRegister, FIELDHZ:FIELDHZ, REGISTER_LO:REGISTER_LO, REGISTER_HI:REGISTER_HI, sonifyRegister:sonifyRegister, sonifyGroup:sonifyGroup, sonifyLink:sonifyLink, sonifyPatternIds:sonifyPatternIds, sonifyPatternKey:sonifyPatternKey, sonifyThread:sonifyThread, sonifyEnvelope:sonifyEnvelope, sonifyAddressKey:sonifyAddressKey, sonifyNerve:sonifyNerve, sonifyBand:sonifyBand, sonifyScope:sonifyScope, SONIFY_SCOPE_CAP:SONIFY_SCOPE_CAP,
                   TEACHER_PRACTICE:TEACHER_PRACTICE, BECOMING:BECOMING, becomingOf:becomingOf, becomingSteps:becomingSteps,
                   TEACHER_RECIPES:TEACHER_RECIPES, RECIPE_STEPS:RECIPE_STEPS, recipeOf:recipeOf,
                   recipeRitual:recipeRitual, recipeSteps:recipeSteps,
@@ -57183,9 +57359,14 @@ const STARTD=[
   'Three to eighteen. For anyone who cannot think of anything they identify with.'],
  ['avatar','Say who you are becoming',
   'The avatar.']];
-function startHTML(lead){
+/* THE LEAD LINE IS GONE, Imprints pass, 4 December. "Nothing has been read
+   yet. Four ways in." sat between the eyebrow and the four doors, a sentence
+   about the four buttons directly under it, which is the caption the 27
+   November ruling strikes: cover it and a person loses nothing about
+   themselves. The eyebrow names the block and the doors say the rest. The
+   lead argument went with it; Summary was its one caller. */
+function startHTML(){
  return '<div class="pm-eye">Where to start</div>'
-  +'<p class="st-lead">'+(lead||'Nothing has been read yet. Four ways in.')+'</p>'
   +STARTD.map(function(d){
    return '<button type="button" class="stbtn" data-start="'+d[0]+'"><b>'+d[1]+'</b>'
     +'<span>'+d[2]+'</span></button>';}).join('');}
@@ -57394,6 +57575,7 @@ function bedFollow(carrier,beat,fadeS,glideS){
 /* Volume belongs to every still sounding bed, including a paused fade and
    the short retirement after a rapid restart. A mute must reach them all. */
 function bedVolume(v){
+ if(typeof insHarmVolume==='function')insHarmVolume(v);
  var beds=BED_RETIRING.slice();if(BED_TAIL)beds.push(BED_TAIL.b);if(BED)beds.push(BED);
  beds.forEach(function(b){if(b.userGain)b.userGain.gain.setTargetAtTime(Math.max(0,Math.min(1,v)),b.ac.currentTime,0.03);});}
 function bedStop(s){
@@ -57401,7 +57583,7 @@ function bedStop(s){
  var d=s||BED_OUT; bedOff(d);
  clearTimeout(BED_NAP);
  BED_NAP=setTimeout(function(){
-  if(BED||!BED_AC||BED_AC.state!=='running')return;
+  if(BED||insHarmLive()||!BED_AC||BED_AC.state!=='running')return;
   try{ var r=BED_AC.suspend(); if(r&&r.catch)r.catch(function(){}); }catch(e){}},(d+0.3)*1000);}
 /* what is sounding, for the gate. The two ears are read off the oscillators
    rather than off what they were told, so the split can be held to what is
@@ -58021,6 +58203,8 @@ function sfxOnPress(e){
     it inside one */
  if((w===''||w==='release')&&sfxCtx())sfxNapLater(20000);
  if(typeof atmWatch==='function')atmWatch();
+ /* the selection harmonic waits on the same press, and is opened inside it */
+ if(typeof insHarmSync==='function')insHarmSync();
  sfxMarksTake();}
 /* SAFARI WAKES A CONTEXT ON A CLICK OR A TOUCH END AND NOT ON A POINTER DOWN.
    WebKit counts the end of a press as the gesture that may start audio, so a
@@ -58072,7 +58256,7 @@ function sfx(name,room,reading){
 function sfxNapLater(ms){
  clearTimeout(SFX_NAP);
  SFX_NAP=setTimeout(function(){
-  if(BED||!BED_AC||BED_AC.state!=='running')return;
+  if(BED||insHarmLive()||!BED_AC||BED_AC.state!=='running')return;
   if(typeof RIT!=='undefined'&&RIT&&RIT.run)return sfxNapLater(ms);
   try{ var r=BED_AC.suspend(); if(r&&r.catch)r.catch(function(){}); }catch(e){}},ms);}
 /* what is sounding, for the gate */
@@ -58777,6 +58961,174 @@ function sonifyFlash(el,key){
 }
 
 try{window.__at&&window.__at('ui/sound.js');}catch(e){}
+/* ============================================================
+   THE SELECTION HARMONIC, 4 December, slice C of the Insight Panel brief
+   (R21 to R25): a sustained, very quiet hum that says what the panel is
+   looking at. The panel calls insHarmFollow(sel,r) when its focus changes and
+   nothing else; a page change, a text reveal, a release mark never reach it.
+
+   WHAT SOUNDS is decided by sonifyScope (engine/sonification.js) and by
+   nothing here: an address's register tone, a seat's anchor, the distinct
+   tones of a parent's leaves, or the seats holding charge when nothing is
+   selected. This file invents no pitch. It plays what the engine names.
+
+   ONE CONTEXT. It uses the shared BED_AC, opened by sfxCtx the way every
+   other sound opens it, and puts its output through sndOut, the same stage
+   Source AI's speech ducks, so the speech duck already reaches it. It adds
+   its own duck, insHarmDuck, which takes it much lower than a third while a
+   voice is live, and restores the latest scope after.
+
+   SILENT WHENEVER sfxWhy says no: the interface sound switch is off, Quiet is
+   on, nobody has pressed anything yet, the browser has no audio. And while a
+   release run, or any bed, owns the context. The person's own acoustic
+   volume (relAudioVolume toneVolume) multiplies it. No new saved setting:
+   it follows the existing interface sound switch and Quiet, and a schema
+   change is the systems seat's to make, not this slice's.
+
+   NO CLICKS. Every voice is born at zero and rises on a setTargetAtTime
+   curve, a scope change keeps any voice whose tone is in both scopes and
+   glides its level, retires the rest on the same curve and stops each
+   oscillator only after its level has passed eight time constants, and the
+   same key is never touched. No gain is ever set to a non zero value in one
+   step.
+
+   LEVEL. INSH_LEVEL is the whole hum, peak, split across its voices so a
+   group of eight is no louder than one tone. 0.02 is 34 dB under full scale,
+   under the release bed's 0.025 in each ear (BED_GAIN) and well under every
+   fitting. It is a first value for the sound seat to tune by ear, which
+   cannot be done in a headless browser.
+   ============================================================ */
+var INSH_LEVEL=0.02, INSH_FADE=0.35, INSH_DUCK_TO=0.25, INSH_DUCK_IN=0.08, INSH_DUCK_OUT=0.6,
+    INSH_SYNC_MS=400, INSH_RETIRE_MAX=24;
+var INSH={ac:null, master:null, user:null, voices:[], retiring:[], latest:{sel:null,r:null},
+ scope:null, mode:null, why:'', ducked:false, timer:null, vol:null, seen:false};
+function insHarmLive(){ return INSH.voices.length>0; }
+/* why it is silent, or '' when it may sound. sfxWhy covers the switch, Quiet,
+   a release run and no press; the bed covers a release tone that is sounding
+   outside a run. */
+function insHarmGate(){
+ var w=sfxWhy();
+ if(w)return w;
+ if(typeof BED!=='undefined'&&BED)return 'release';
+ return '';}
+/* move a gain to a target on a curve, from wherever it is. cancelAndHoldAtTime
+   keeps the value the curve had reached, so a change in mid fade does not jump;
+   the fallback is what sndDuckSync does where it is missing. */
+function insHarmRamp(p,ac,target,tau){
+ var t=ac.currentTime;
+ try{ if(typeof p.cancelAndHoldAtTime==='function')p.cancelAndHoldAtTime(t); else p.cancelScheduledValues(t);
+  p.setTargetAtTime(target,t,tau); }catch(e){}}
+function insHarmGraph(ac){
+ if(INSH.ac===ac&&INSH.master)return true;
+ try{
+  var m=ac.createGain(), u=ac.createGain();
+  m.connect(u); u.connect(sndOut(ac));
+  INSH.ac=ac; INSH.master=m; INSH.user=u; INSH.voices=[]; INSH.retiring=[]; INSH.vol=null;
+  insHarmRamp(m.gain,ac,INSH.ducked?INSH_DUCK_TO:1,0.001);
+  return true;
+ }catch(e){ INSH.master=null; return false; }}
+function insHarmVolume(v){
+ if(!INSH.ac||!INSH.user)return;
+ var x=Math.max(0,Math.min(1,Number.isFinite(v)?v:1));
+ if(INSH.vol===x)return;
+ INSH.vol=x; insHarmRamp(INSH.user.gain,INSH.ac,x,0.03);}
+function insHarmVoice(ac,hz,level){
+ var o=ac.createOscillator(), g=ac.createGain(), t=ac.currentTime;
+ o.type='sine'; o.frequency.setValueAtTime(hz,t);
+ g.gain.setValueAtTime(0,t);
+ o.connect(g); g.connect(INSH.master); o.start(t);
+ g.gain.setTargetAtTime(level,t,INSH_FADE);
+ return {hz:hz,o:o,g:g};}
+function insHarmRetire(v,fast){
+ var ac=INSH.ac; if(!ac)return;
+ var tau=fast?0.05:INSH_FADE;
+ INSH.retiring.push(v);
+ insHarmRamp(v.g.gain,ac,0,tau);
+ try{ v.o.stop(ac.currentTime+tau*8); }catch(e){}
+ v.o.onended=function(){
+  INSH.retiring=INSH.retiring.filter(function(x){return x!==v;});
+  try{ v.g.disconnect(); }catch(e){}};}
+/* the voices become exactly these carriers. A tone in both scopes keeps its
+   oscillator and only moves its level, so a change that shares a tone does not
+   restart it. */
+function insHarmSet(ac,carriers){
+ var n=carriers.length, level=n?INSH_LEVEL/n:0, keep=[], next=[];
+ carriers.forEach(function(c){
+  var v=INSH.voices.filter(function(x){return x.hz===c.hz&&keep.indexOf(x)<0;})[0];
+  if(v){ keep.push(v); insHarmRamp(v.g.gain,ac,level,INSH_FADE); }
+  else v=insHarmVoice(ac,c.hz,level);
+  next.push(v);});
+ INSH.voices.forEach(function(v){ if(keep.indexOf(v)<0)insHarmRetire(v,INSH.retiring.length>=INSH_RETIRE_MAX); });
+ INSH.voices=next;}
+function insHarmQuiet(){
+ var ac=INSH.ac;
+ if(ac&&INSH.voices.length){
+  INSH.voices.forEach(function(v){ insHarmRetire(v,INSH.retiring.length>=INSH_RETIRE_MAX); });
+  INSH.voices=[];
+  /* the context is put to sleep once the last of it has faded, as the bed's is */
+  if(typeof sfxNapLater==='function')sfxNapLater(INSH_FADE*8*1000+1500);}
+ INSH.scope=null;}
+/* make the sound be what the latest focus says, or silence, and say which. The
+   same key on a running context changes nothing at all. */
+function insHarmApply(){
+ var why=insHarmGate(), mode=sonifyMode();
+ INSH.why=why; INSH.mode=mode;
+ if(why){ insHarmQuiet(); return; }
+ var sc=sonifyScope(INSH.latest.sel,INSH.latest.r,mode);
+ if(!sc||!sc.carriers.length){
+  insHarmQuiet(); INSH.scope=sc||null; return; }
+ var ac=sfxCtx();
+ if(!ac||!insHarmGraph(ac)){ INSH.why='no audio'; insHarmQuiet(); return; }
+ if(typeof relAudioVolume==='function')insHarmVolume(relAudioVolume('toneVolume'));
+ if(INSH.scope&&INSH.scope.key===sc.key&&INSH.voices.length)return;
+ INSH.scope=sc;
+ insHarmSet(ac,sc.carriers);}
+function insHarmTick(){
+ if(INSH.timer===null)return;
+ var ac=INSH.ac, why=insHarmGate();
+ var asleep=why===''&&INSH.voices.length&&ac&&(ac.state==='suspended'||ac.state==='interrupted');
+ if(why!==INSH.why||sonifyMode()!==INSH.mode||asleep)insHarmApply();}
+/* the press hook in sound.js, and the timer's own beat: re-read the gate. */
+function insHarmSync(){ if(INSH.seen)insHarmApply(); }
+/* THE PANEL'S ENTRY. Call it when the focus changes: sel is the panel's
+   selection ({kind,nm} or {kind:'addr',i}) or null for none, r the reading.
+   Clearing the focus is follow(null,r), and that is the field hum. */
+function insHarmFollow(sel,r){
+ INSH.seen=true;
+ INSH.latest={sel:sel||null,r:r||null};
+ insHarmApply();
+ if(INSH.timer===null)INSH.timer=setInterval(insHarmTick,INSH_SYNC_MS);
+ return insHarmState();}
+/* UNDER SPEECH. true takes it down on a short curve, false brings it back on a
+   long one and re-reads the latest focus, so a scope that changed while it was
+   down is the one that returns. */
+function insHarmDuck(on){
+ INSH.ducked=!!on;
+ if(INSH.ac&&INSH.master)insHarmRamp(INSH.master.gain,INSH.ac,on?INSH_DUCK_TO:1,on?INSH_DUCK_IN:INSH_DUCK_OUT);
+ if(!on&&INSH.seen)insHarmApply();
+ return insHarmState();}
+/* leave: fade it out and drop the timer. The panel closing is the caller. */
+function insHarmStop(){
+ INSH.seen=false; INSH.latest={sel:null,r:null};
+ if(INSH.timer!==null){ clearInterval(INSH.timer); INSH.timer=null; }
+ insHarmQuiet(); INSH.why='';
+ return insHarmState();}
+/* what is sounding, read off the oscillators and the context and not off what
+   this file intended, for the gate and for a truthful audio ready state:
+   'playing' only when the context runs and a voice is up, 'waiting' when
+   there is something to say and a press or a resume is what is missing, and
+   'silent' when the gate or the scope says nothing sounds. */
+function insHarmState(){
+ var ac=INSH.ac, ctx=ac?ac.state:(typeof BED_AC!=='undefined'&&BED_AC?BED_AC.state:'none');
+ var hz=INSH.voices.map(function(v){return v.o.frequency.value;}).sort(function(a,b){return a-b;});
+ var want=!!(INSH.scope&&INSH.scope.carriers.length);
+ var audio=!INSH.seen?'off':INSH.why==='no press yet'?'waiting'
+  :INSH.why?'silent':!want?'silent':(ctx==='running'&&hz.length)?'playing':'waiting';
+ return {audio:audio, why:INSH.why, key:INSH.scope?INSH.scope.key:'', kind:INSH.scope?INSH.scope.kind:'',
+  scopeWhy:INSH.scope?INSH.scope.why:'', hz:hz, voices:INSH.voices.length, retiring:INSH.retiring.length,
+  ducked:INSH.ducked, ctx:ctx, level:INSH_LEVEL, shared:!!ac&&ac===BED_AC};}
+
+try{window.__at&&window.__at('ui/insharm.js');}catch(e){}
 /* ============================================================
    UNI, as a real build component. Round TE, 8 November, his own words,
    asked directly after her engine bug was fixed earlier tonight: "thing
@@ -74885,12 +75237,15 @@ function impRender(){
     been found, and a figure reading nought is a claim about a person who
     has not written anything yet. */
  var kids=(IX.kid&&IX.kid.found)||[];
- var h='<div class="ip-hd"><span class="pm-eye">Held</span>'
-  +'<span class="ip-n">'+(held.length||'\u2013')+'</span>'
-  +(filled?'<span class="pm-eye">Filled in</span><span class="ip-n">'+filled+'</span>':'')
-  +(kids.length?'<span class="pm-eye">Child emotions</span><span class="ip-n">'+kids.length+'</span>':'')
-  +(ghosts.length?'<span class="pm-eye">Pending</span><span class="ip-n">'+ghosts.length+'</span>':'')
-  +'<div class="ip-ctl">';
+ /* EACH LABEL AND ITS FIGURE ARE ONE CHIP, and the chips one group, 4
+    December: as loose siblings in a space-between row the figures drifted
+    away from their words (head.html, .ip-nc, has the measurement). */
+ function chip(l,n){return '<span class="ip-nc"><span class="pm-eye">'+l+'</span><span class="ip-n">'+n+'</span></span>';}
+ var h='<div class="ip-hd"><span class="ip-ns">'+chip('Held',held.length||'\u2013')
+  +(filled?chip('Filled in',filled):'')
+  +(kids.length?chip('Child emotions',kids.length):'')
+  +(ghosts.length?chip('Pending',ghosts.length):'')
+  +'</span><div class="ip-ctl">';
  IMP_GROUPS.forEach(function(gp){
   h+='<button class="ip-g'+(IMP_GROUP===gp[0]?' on':'')+'" data-ig="'+gp[0]+'">'+gp[1]+'</button>';});
  /* THE FULL WIDTH TOGGLE WENT WITH THE MOVE. It hid the journal and spread
@@ -76802,8 +77157,10 @@ function stImpsVault(){
  var v=document.getElementById('impvault'); if(!v)return;
  if(S.tab!==TAB.IMPRINTS){ if(v.innerHTML)v.innerHTML=''; return; }
  var n=stVaultRows().length;
- v.innerHTML='<div class="ip-hd"><span class="pm-eye" id="impvhd"></span>'
-  +'<span class="ip-n">'+(n||'\u2013')+'</span></div>'
+ /* the bank's header chip, the same pair in the same chip, so the two panes'
+    headers read as one design whichever is up (ui/imprints.js) */
+ v.innerHTML='<div class="ip-hd"><span class="ip-ns"><span class="ip-nc"><span class="pm-eye" id="impvhd"></span>'
+  +'<span class="ip-n">'+(n||'\u2013')+'</span></span></span></div>'
   +'<div class="imps-vl" id="impvl"></div>';
  /* THE FOOT BAR IS #impbar, 2 December, outside what scrolls: see head.html
     and ui/imprints.js's own note on #impbar for the real fix this is part
@@ -81027,6 +81384,59 @@ var ST_FLD_IC={speed:'<path d="M4.5 16a7.5 7.5 0 0 1 15 0"/><path d="M12 16l3.6-
  tone:'<path d="M4 12h1.5M8 8.5v7M12 5.5v13M16 9v6M20 11v2"/>',
  /* a speech bubble, for the fourth cell below */
  voice:'<path d="M4 7.5a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v5a3 3 0 0 1-3 3h-6.5l-3.8 2.8v-2.8H7a3 3 0 0 1-3-3v-5z"/>'};
+/* ============================================================
+   THE SETTINGS ROW, ONE COPY FOR TWO PANELS, 4 December. His words: "the
+   quick release should also have the same audio functionality as a normal
+   release: speed, patterns, audio, voice." Those four were written inline in
+   stRelPanel, once, for the ordinary Release, so the Quick Release panel
+   above it (ui/quickrelease.js, qrPanelHtml) offered Text and a disabled
+   Audio instead. Lifted out here so both panels print the same cells off the
+   same preferences, and the ordinary row's markup is unchanged byte for
+   byte. pre is the id prefix: 'str' for the ordinary row, 'qr' for Quick
+   Release, never 'rel', which #rel's own card owns (the A SEPARATE ID note
+   in stRelPanel says why two copies of one id cannot share a document).
+   ============================================================ */
+/* one cell: its ring icon and word as one header, the control under it */
+function stFld(ic,word,control){
+ return '<label class="rel-field st-fld"><span class="st-fldh"><svg viewBox="0 0 24 24" aria-hidden="true">'+ST_FLD_IC[ic]+'</svg>'+word+'</span>'+control+'</label>';}
+function stSwFld(ic,word,name,id,on){
+ return '<div class="st-relsws st-fld" title="'+name+'"><span class="st-fldh" aria-hidden="true"><svg viewBox="0 0 24 24">'+ST_FLD_IC[ic]+'</svg>'+word+'</span>'+accTog(name,id,on,'')+'</div>';}
+function stPaceFld(pre){
+ return stFld('speed','Speed','<input type="number" id="'+pre+'pace" min="0.5" max="2" step="0.1" value="'+RUN.pace+'">');}
+/* the two sound cells, each behind the same gate that decides whether it can
+   play at all, so a browser with no audio prints neither */
+function stToneCan(){return typeof accTog==='function'&&typeof bedCan==='function'&&bedCan();}
+function stVoiceCan(){return typeof accTog==='function'&&typeof relVoiceCan==='function'&&relVoiceCan();}
+function stSoundFlds(pre){
+ return (stToneCan()?stSwFld('tone','Audio','Binaural tone',pre+'tone',typeof relToneOn==='function'&&relToneOn()):'')
+  +(stVoiceCan()?stSwFld('voice','Voice','Voice narration',pre+'voice',typeof relVoiceWanted==='function'&&relVoiceWanted()):'');}
+function stSoundN(){return (stToneCan()?1:0)+(stVoiceCan()?1:0);}
+/* the handlers, which were strpace's, strtone's and strvoice's own. Every
+   Speed field on the page is the one RUN.pace, so a change to one sets the
+   others in place rather than redrawing, which would take the focus off the
+   field a person is tabbing to. repaint redraws the panel after a switch, so
+   both panels' switches say the same thing. */
+function stSoundBind(root,pre,repaint){
+ var f;
+ if((f=root.querySelector('#'+pre+'pace')))f.onchange=function(){
+  RUN.pace=Math.max(0.5,Math.min(2,Math.round((+this.value||1)*10)/10));
+  RUN.speed=2.2/RUN.pace; this.value=RUN.pace;
+  var me=this;
+  ['strpace','qrpace'].forEach(function(id){var x=document.getElementById(id); if(x&&x!==me)x.value=RUN.pace;});};
+ /* Match Release: Guided excludes voice; Audiobook allows both. Save once. */
+ if((f=root.querySelector('#'+pre+'tone')))f.onclick=function(){
+  if(typeof relToneOn!=='function'||typeof uiSet!=='function')return;
+  relAudioSet('tone',!relToneOn());
+  if(typeof relRender==='function')relRender();
+  if(repaint)repaint();};
+ /* VOICE, the same pair of calls as Binaural just above, writing the one
+    preference the full card's own Voice switch already reads and writes
+    (relVoiceWanted/relAudioSet('voice',...)), 2 December. */
+ if((f=root.querySelector('#'+pre+'voice')))f.onclick=function(){
+  if(typeof relVoiceWanted!=='function'||typeof relAudioSet!=='function')return;
+  relAudioSet('voice',!relVoiceWanted());
+  if(typeof relRender==='function')relRender();
+  if(repaint)repaint();};}
 function stReframeDraft(){
  if(!srcHistoryAllowed(SRC_HISTORY_GRANT)||STV.unsaved||ST_TEXT.trim())return null;
  return srcCheckingReframe(CURP,STV.lastT,true);
@@ -81156,9 +81566,7 @@ function stRelPanel(){
      number fields beside it, and a person who cares sets it once there
      and it holds for a run started from here too, the same way the
      Narrator pick already does. */
-  +(showOnly()?'':(function(){
-   var fldn=2+(typeof bedCan==='function'&&bedCan()?1:0)+(typeof relVoiceCan==='function'&&relVoiceCan()?1:0);
-   return '<div class="rel-fields st-fields" style="--fldn:'+fldn+'">';})()
+  +(showOnly()?'':'<div class="rel-fields st-fields" style="--fldn:'+(2+stSoundN())+'">'
    /* PACE READ RUN SPEED ALREADY ON THE CARD, round LY, his words then:
       "run speed instead of pace." This panel never got that update; round
       of 29 October his words made it plain it still said Pace, so it now
@@ -81176,9 +81584,9 @@ function stRelPanel(){
       .st-fld cell, the same width (a three column grid in the shell), a
       ring icon and its word as one header, and the control under it in one
       40px band, so the row reads as three equal settings. Ids, values and
-      the clamps below are untouched. */
-   +'<label class="rel-field st-fld"><span class="st-fldh"><svg viewBox="0 0 24 24" aria-hidden="true">'+ST_FLD_IC.speed+'</svg>Speed</span>'
-   +'<input type="number" id="strpace" min="0.5" max="2" step="0.1" value="'+RUN.pace+'"></label>'
+      the clamps below are untouched. The cells are stFld, stPaceFld and
+      stSoundFlds since 4 December, shared with Quick Release. */
+   +stPaceFld('str')
    /* PATTERNS, round of 29 October, overriding the 17 October ruling below
       kept for the record: his words then were that Times said is the
       card's own word for the allowance's real unit, not Patterns, because
@@ -81188,9 +81596,7 @@ function stRelPanel(){
       (ui/release.js) now read Patterns; a mismatch between the two was
       the thing the earlier rename existed to prevent, so both still
       agree, only on the opposite word. */
-   +'<label class="rel-field st-fld"><span class="st-fldh"><svg viewBox="0 0 24 24" aria-hidden="true">'+ST_FLD_IC.dose+'</svg>Patterns</span>'
-   +'<input type="number" id="strdose" min="1" max="'+stDoseMax()+'" step="1" value="'+RUN.dose+'"></label>'
-   +((typeof accTog==='function'&&typeof bedCan==='function'&&bedCan())
+   +stFld('dose','Patterns','<input type="number" id="strdose" min="1" max="'+stDoseMax()+'" step="1" value="'+RUN.dose+'">')
     /* title HERE, ON THE WRAPPER, 10 November: the standing-up switch now
        hides its own visible label (head.html's own rule, same round) to
        fit the one-line row his words asked for, the same move every pill
@@ -81201,14 +81607,12 @@ function stRelPanel(){
        tooltip of its own once it is off screen. */
     /* its header is printed here like the other two now, so accTog's own
        label is hidden in the shell and the switch's aria-label names it */
-    ?'<div class="st-relsws st-fld" title="Binaural tone"><span class="st-fldh" aria-hidden="true"><svg viewBox="0 0 24 24">'+ST_FLD_IC.tone+'</svg>Audio</span>'+accTog('Binaural tone','strtone',typeof relToneOn==='function'&&relToneOn(),'')+'</div>':'')
    /* VOICE, its own cell, 2 December: see THE BINAURAL TOGGLE MOVES INTO
       THIS SAME ROW above for the reason it is here and not a new row, and
       VOICE JOINS IT HERE for why. Same gate shape as Binaural's own
       (relVoiceCan, not bedCan), same accTog/strtone pattern, its own id
-      so the two switches cannot collide. */
-  +((typeof accTog==='function'&&typeof relVoiceCan==='function'&&relVoiceCan())
-    ?'<div class="st-relsws st-fld" title="Voice narration"><span class="st-fldh" aria-hidden="true"><svg viewBox="0 0 24 24">'+ST_FLD_IC.voice+'</svg>Voice</span>'+accTog('Voice narration','strvoice',typeof relVoiceWanted==='function'&&relVoiceWanted(),'')+'</div>':'')
+      so the two switches cannot collide. Both cells are stSoundFlds. */
+   +stSoundFlds('str')
   +'</div>')
   /* ENABLED ON A SELECTION, NOT ON A PRICE, so a spent allowance still
      reaches the card that refuses it and says why. */
@@ -81266,25 +81670,11 @@ function stRelPanel(){
  /* the card's own clamps, so a value typed here cannot be one the card
     would refuse */
  var f;
- if((f=document.getElementById('strpace')))f.onchange=function(){
-  RUN.pace=Math.max(0.5,Math.min(2,Math.round((+this.value||1)*10)/10));
-  RUN.speed=2.2/RUN.pace; this.value=RUN.pace;};
  if((f=document.getElementById('strdose')))f.onchange=function(){
   RUN.dose=Math.max(1,Math.min(stDoseMax(),Math.round(+this.value)||1)); this.value=RUN.dose;};
- /* Match Release: Guided excludes voice; Audiobook allows both. Save once. */
- if((f=document.getElementById('strtone')))f.onclick=function(){
-  if(typeof relToneOn!=='function'||typeof uiSet!=='function')return;
-  relAudioSet('tone',!relToneOn());
-  if(typeof relRender==='function')relRender();
-  stRelPanel();};
- /* VOICE, the same pair of calls as Binaural just above, writing the one
-    preference the full card's own Voice switch already reads and writes
-    (relVoiceWanted/relAudioSet('voice',...)), 2 December. */
- if((f=document.getElementById('strvoice')))f.onclick=function(){
-  if(typeof relVoiceWanted!=='function'||typeof relAudioSet!=='function')return;
-  relAudioSet('voice',!relVoiceWanted());
-  if(typeof relRender==='function')relRender();
-  stRelPanel();};
+ /* Speed, Audio and Voice, on both panels, through the one binder */
+ stSoundBind(document,'str',stRelPanel);
+ if(qrVisible)stSoundBind(e,'qr',stRelPanel);
  var reframe=document.getElementById('srcdraftreframe');
  if(reframe)reframe.onclick=function(){
   var current=stReframeDraft();
@@ -84080,8 +84470,12 @@ function sumUnread(r){
      arithmetic is hidden, which is the product explaining itself to a person
      who did not ask, and then reassured them they would not need a term. The
      doors underneath are the route. */
-  +'<div class="sum-line">Nothing has been read yet.</div></div></div>'
-  +'<div class="sum-start">'+startHTML('Four ways in.')+'</div>';
+  /* AND THEN NOT EVEN THAT, Imprints pass, 4 December: the ring already
+     holds a dash, and "Nothing has been read yet." beside it was the second
+     of two copies on this one screen, over a doors block whose own lead said
+     "Four ways in." Both lines are cut; the dash and the four doors say it. */
+  +'</div></div>'
+  +'<div class="sum-start">'+startHTML()+'</div>';
  /* A NAME OR A BIRTH WAS ENTERED. Then the name stands at the head, with
     Source AI's button, and the four doors under it. The first drivers card
     that stood beside the doors is struck (27 November), and the birth's own
@@ -93037,6 +93431,12 @@ function relToneOn(){
 var REL_GLIDE=0.9;
 function relTone(){
  if(typeof bedFollow!=='function')return;
+ /* A QUICK RELEASE SESSION OWNS THE BED WHILE IT IS UP, 4 December. Its run
+    sits at phase idle between lines (relReviewedHost's native() puts it at run
+    only for the call), so relRender's own relTone, which a status line or a
+    resize sets off, read idle and stopped a tone the session had just started.
+    The session moves and stops the bed itself (relReviewedSound). */
+ if(RUN.phase==='idle'&&RUN.quickLimit!=null&&REL_REVIEWED_HOST)return;
  var live=RUN.open&&!RUN.paused&&(RUN.phase==='welcome'||RUN.phase==='opening'||RUN.phase==='run');
  var at=(live&&relToneOn())?relNow():null;
  var reading=(at&&at.n)?releaseRegister(at.n,relRegisterMode()):null;
@@ -94461,12 +94861,19 @@ function relReviewedSurface(){
  var h=document.getElementById('rel'),s=document.getElementById('relqr');
  return s&&h&&s!==h&&h.contains(s)&&RUN.id&&s.getAttribute('data-relqr')===String(RUN.id)?s:null;
 }
-function relReviewedHost(handle,surface,clock){
+/* sound, optional, is relReviewedSound's port. Absent, the host is silent and
+   its clock is the reading clock alone, exactly as before 4 December. Present,
+   each painted line is handed to it with the host's own hold and halt, so the
+   voice can move the advance to the end of what it said, and every way the
+   walk stops or pauses quiets it. It only ever receives a step whose text is
+   the walker's ticket, which is the row the reviewer passed. */
+function relReviewedHost(handle,surface,clock,sound){
  var detached=!!surface&&surface.isConnected===false;
  if(!RUN.open||RUN.phase!=='idle'||RUN.quickLimit==null||!handle||!handle.ok||
     typeof handle.walk!=='function'||typeof handle.step!=='function'||!surface||
     (!detached&&(surface.isConnected!==true||surface!==relReviewedSurface()))||
-    !clock||typeof clock.set!=='function'||typeof clock.clear!=='function'||REL_REVIEWED_HOST)return null;
+    !clock||typeof clock.set!=='function'||typeof clock.clear!=='function'||REL_REVIEWED_HOST||
+    (sound!=null&&(typeof sound.say!=='function'||typeof sound.quiet!=='function')))return null;
  var walk=handle.walk();if(!walk)return null;
  var id=RUN.id,profile=CURP,plan=RUN.plan,keys=Object.freeze(plan.slice()),dose=RUN.dose,phase='idle',timer=null,
   generation=0,busy=false,finishing=false,receipt=null,projection=null,host=null;
@@ -94477,10 +94884,37 @@ function relReviewedHost(handle,surface,clock){
   generation++;var old=timer;timer=null;
   if(old!==null)try{clock.clear(old);}catch(e){}
  }
+ function hush(state){if(sound)try{sound.quiet(state);}catch(e){}}
+ /* the one timer, set or moved for the line painted at stamp. Moving it does
+    not bump the generation, so the voice ending a line early or late re-aims
+    the same line's advance and can never advance another. alt, optional, runs
+    in place of the advance and answers false to hold the line. */
+ function hold(stamp,ticket,ms,alt){
+  if(receipt||phase!=='run'||stamp!==generation||!Number.isFinite(ms)||ms<0)return false;
+  var old=timer;timer=null;
+  if(old!==null)try{clock.clear(old);}catch(e){}
+  var token=clock.set(function(){
+   if(receipt||phase!=='run'||stamp!==generation)return;
+   if(alt&&alt()===false)return;
+   advance(ticket);
+  },ms);
+  if(receipt||stamp!==generation){try{clock.clear(token);}catch(e){}return false;}
+  timer=token;return true;
+ }
+ /* the voice asking for a pause, Audiobook's rule that a line not heard is
+    never counted. Only for the line it was given, and only while it runs.
+    Asked from inside paint, a pause would be reentry, which guard() treats
+    as revocation, so it is put on the clock and taken from there. */
+ function halt(stamp,ticket,why){
+  if(busy)return hold(stamp,ticket,0,function(){halt(stamp,ticket,why);return false;});
+  if(receipt||phase!=='run'||stamp!==generation||!host.pause())return false;
+  if(sound&&typeof sound.halted==='function')try{sound.halted(why);}catch(e){}
+  return true;
+ }
  function finish(state){
   if(receipt)return receipt;
   if(finishing){phase='revoked';return null;}
-  finishing=true;phase=state;clear();
+  finishing=true;phase=state;clear();hush(state);
   var count=walk.stop();
   if(!same()||count.phase==='revoked'||phase==='revoked'||count.phase!==state)phase='revoked';
   receipt=Object.freeze({phase:phase,acknowledged:count.acknowledged,reach:count.reach,planN:count.planN});
@@ -94508,7 +94942,7 @@ function relReviewedHost(handle,surface,clock){
   var view=native(ticket,function(){
    var st=relCur(handle.step),html=relCar(relSpan(ticket.idx),handle.step);
    if(!st||st.text!==ticket.text||html===null)return null;
-   return {html:html,ms:relStepSec(st)*1000};
+   return {html:html,ms:relStepSec(st)*1000,st:st};
   });
   if(!view||!same()||receipt||walk.current()!==ticket||!Number.isFinite(view.ms)||view.ms<=0)return finish('revoked'),false;
   surface.innerHTML=view.html;
@@ -94516,12 +94950,18 @@ function relReviewedHost(handle,surface,clock){
   if(!row)return finish('revoked'),false;
   row.setAttribute('aria-current','true');
   var stamp=++generation;
-  var token=clock.set(function(){
-   if(receipt||phase!=='run'||stamp!==generation)return;
-   advance(ticket);
-  },view.ms);
-  if(receipt||stamp!==generation){try{clock.clear(token);}catch(e){}return false;}
-  timer=token;return true;
+  if(!hold(stamp,ticket,view.ms))return false;
+  /* THE SOUND, after the line is on screen and its reading clock is set, so a
+     port that does nothing leaves the walk exactly as it was. It runs inside
+     native() because relTone, relBoundary and relSoon read the walker's place
+     off RUN, and it is host code, so the session is checked again after it. */
+  if(sound){
+   native(ticket,function(){
+    return sound.say(view.st,function(ms,alt){return hold(stamp,ticket,ms,alt);},
+     function(why){return halt(stamp,ticket,why);},handle.step);});
+   if(!receipt&&(!same()||walk.current()!==ticket))return finish('revoked'),false;
+  }
+  return !receipt&&stamp===generation;
  }
  var advance=guard(function(ticket){
   if(!same()||phase!=='run'||!walk.acknowledge(ticket))return finish('revoked'),false;
@@ -94532,7 +94972,7 @@ function relReviewedHost(handle,surface,clock){
  function no(){return false;}
  host=Object.freeze({
   start:guard(function(){if(phase!=='idle')return false;phase='run';return paint();},no),
-  pause:guard(function(){if(!same())return finish('revoked'),false;if(phase!=='run')return false;if(!walk.pause())return finish('revoked'),false;phase='paused';clear();return !receipt;},no),
+  pause:guard(function(){if(!same())return finish('revoked'),false;if(phase!=='run')return false;if(!walk.pause())return finish('revoked'),false;phase='paused';clear();hush();return !receipt;},no),
   resume:guard(function(){if(!same())return finish('revoked'),false;if(phase!=='paused')return false;if(!walk.resume())return finish('revoked'),false;phase='run';return paint();},no),
   bookmark:guard(function(){
    if(!same()||phase!=='run')return false;
@@ -94579,6 +95019,9 @@ function relReviewedHost(handle,surface,clock){
    exist. It speaks nothing, saves nothing and charges nothing, and the card
    it ends on says so in those words, because that is what happened.
    settlement() stays a candidate prefix and is never read here.
+   That paragraph is 3 December's. Since 4 December qrGo mounts it from the
+   public panel with a settlement behind it (onEnd), and with opts it sounds
+   (relReviewedSound); without either it is still exactly the above.
    ============================================================ */
 var REL_REVIEWED_VIEW=null;
 var REL_REVIEWED_CLOCK={set:function(fn,ms){return setTimeout(fn,ms);},clear:function(t){clearTimeout(t);}};
@@ -94592,13 +95035,72 @@ function relReviewedKept(h){
 function relReviewedUnview(){
  var v=REL_REVIEWED_VIEW; REL_REVIEWED_VIEW=null;
  if(v&&v.obs)try{v.obs.disconnect();}catch(e){}}
+/* ============================================================
+   THE SESSION'S SOUND, 4 December. His words: "the quick release should also
+   have the same audio functionality as a normal release: speed, patterns,
+   audio, voice." The ordinary walker's sound is relStep's: the boundary mark,
+   the binaural bed through relTone, and the line through relSay, with the
+   advance moved to where the voice ends, Guided keeping its spacing and
+   Audiobook pausing rather than count a line nobody heard. This is that same
+   code, called per line by relReviewedHost instead of by relStep, because the
+   reviewed walker and not RUN decides which line is live.
+
+   voiced is fixed when the session mounts and never read again: qrGo sets it
+   only for a script generated and reviewed in Audio mode, so the only words
+   this can send to the voice are rows the reviewer passed with no clause of
+   the person's in them. A Text script mounts silent and stays silent, whatever
+   the Voice switch says afterwards. The tone and the marks carry nothing off
+   the device and follow the switch at every line, as the ordinary run does.
+   ============================================================ */
+function relReviewedSound(voiced,onHalt){
+ return Object.freeze({
+  /* st is the painted step; hold(ms,alt) moves this line's advance; halt(why)
+     pauses on this line; step is the reviewed walker's, for the line after */
+  say:function(st,hold,halt,step){
+   relBoundary(); relTone();
+   if(!voiced||!st||!relList(st))return false;
+   var listen=relListenMode(), raw=relSec(st)*1000, est=relStepSec(st)*1000,
+       gap=listen?0:relSpace()*1000;
+   if(!relSay(st,function(ms,played){
+     var measured=listen?played:ms;
+     if(!Number.isFinite(measured)||measured<raw*0.25){
+      if(listen){halt('Audiobook paused because the line ended too soon. Press Play to retry it.');return;}
+      hold(Math.max(0,est-ms));return;}
+     RUN.spokeMs+=measured; RUN.spokeW+=relWords(st.text);
+     hold(ms<gap?gap-ms:0);},
+    function(){
+     if(listen)halt('Audiobook paused because the voice stopped. Press Play to retry this line, or choose Guided to read it.');
+     else hold(est);})){
+    if(listen)halt(!relVoiceOn()?'Audiobook paused. Turn Voice on and press Play to hear this line.'
+     :'Audiobook could not start this line. Press Play to retry it.');
+    return false;}
+   /* the walker's own guard, the estimate plus nine seconds, for a voice
+      that never reports an end */
+   hold(est+9000,listen?function(){
+    halt('Audiobook paused because narration did not finish. Press Play to retry this line.');return false;
+   }:function(){
+    speakStop();RUN.studioLost=true;status(relStudioLostSay(0),'fail');return true;});
+   if(listen&&typeof studioWarm==='function'){
+    var soon=relSoon(step);
+    if(soon)studioWarm(soon.text,'list');}
+   return true;},
+  quiet:function(state){
+   RUN.tok++;
+   if(typeof speakStop==='function')speakStop();
+   if(typeof bedStop==='function')bedStop();
+   if(state==='complete')relMark('close'); else if(state==='stopped')relMark('halt');},
+  halted:function(why){if(typeof onHalt==='function')onHalt(why);}});}
 /* onEnd, optional, is the settlement the session ends into (qrGo, ui/
    quickrelease.js). It is called once with how the walk ended and answers a
    promise of the sentence the card then says in place of "Saving.". With
-   none the card says nothing was saved or charged, which is then true. */
-function relReviewedOpen(handle,onEnd){
+   none the card says nothing was saved or charged, which is then true.
+   opts, optional, {voice}: with it the session sounds (relReviewedSound), and
+   speaks only when voice is true. Without it, silent, as every caller before
+   4 December was. */
+function relReviewedOpen(handle,onEnd,opts){
  var h=document.getElementById('rel');
  if(!h||!RUN.open||RUN.phase!=='idle'||RUN.quickLimit==null||REL_REVIEWED_HOST||!handle||!handle.ok)return null;
+ var voiced=!!(opts&&opts.voice===true);
  relReviewedUnview(); relCss();
  h.style.display='flex'; document.body.classList.add('rel-on');
  h.innerHTML='<div class="rel-card rel-hz rel-fs rel-running rel-qr" data-ph="quick">'
@@ -94606,8 +95108,8 @@ function relReviewedOpen(handle,onEnd){
   +'<div class="rel-top" id="reltop"><span class="rel-qrw">Quick Release</span><span></span></div>'
   /* the prompt, pinned as the ordinary list pins it. The screen reader line
      lives here and is polite: the ordinary list keeps aria-live off because
-     it would talk over the voice, and this session has no voice */
-  +'<div class="rel-pr" id="relqrpr"><span></span><b></b><span class="rel-sr" id="relqrsay" aria-live="polite"></span></div>'
+     it would talk over the voice, and so does a session that speaks */
+  +'<div class="rel-pr" id="relqrpr"><span></span><b></b><span class="rel-sr" id="relqrsay" aria-live="'+(voiced?'off':'polite')+'"></span></div>'
   +'<div class="rel-scroll" id="relsc"><div id="relqr" data-relqr="'+esc(RUN.id)+'"></div></div>'
   +'<div class="rel-foot rel-act" id="relfoot">'
    +'<button class="btn rel-b" id="relqrpause" type="button" aria-label="Pause">'+relIc('pause')+'<span>Pause</span></button>'
@@ -94615,7 +95117,10 @@ function relReviewedOpen(handle,onEnd){
    +'<button class="btn rel-b" id="relqrbook" type="button" aria-pressed="false" aria-label="Bookmark this line">'+relIc('book')+'<span>Bookmark</span></button>'
   +'</div></div>';
  var surface=document.getElementById('relqr');
- var host=relReviewedHost(handle,surface,REL_REVIEWED_CLOCK);
+ /* an Audiobook pause the voice asked for is the same pause the button makes,
+    so the button turns to Play and the status line says why */
+ var sound=opts?relReviewedSound(voiced,function(why){paused(true);if(why)status(why,'fail');}):null;
+ var host=relReviewedHost(handle,surface,REL_REVIEWED_CLOCK,sound);
  /* refused: the setup card comes back, and nothing was started */
  if(!host){relRender();return null;}
  var v=REL_REVIEWED_VIEW={id:RUN.id,host:host,surface:surface,obs:null,ended:false,
@@ -94628,6 +95133,9 @@ function relReviewedOpen(handle,onEnd){
   book.disabled=on;}
  pause.onclick=function(){
   var on=pause.getAttribute('aria-label')==='Play';
+  /* a deliberate Play retries a voice this run had given up on, the
+     ordinary Play's rule in Audiobook */
+  if(on&&voiced&&relListenMode())RUN.studioLost=false;
   if(on?host.resume():host.pause())paused(!on);};
  stop.onclick=function(){host.stop();};
  book.onclick=function(){
@@ -96233,7 +96741,18 @@ function qrGo(text,ids,limit){
  relPick(ids,{quickLimit:qrPanelLimit(limit)});
  var runId=RUN.id, profile=CURP, scope='device:'+runId;
  if(!RUN.open||!RUN.plan.length){relClose();status(qrStartSay('authority'),'fail');return Promise.resolve(qrFail('plan'));}
- var usage=qrUsage(qrLocalTransport('text',null),runId,profile), j=null;
+ /* THE VOICE DECIDES THE MODE, AT THE PRESS AND NEVER AFTER, 4 December. With
+    Voice on, every line goes to the voice provider, and the person's own
+    clause in a line there is unapproved external narrative processing
+    (AR-22, engine/qrgen.js). So the script is generated and reviewed in
+    Audio mode, where qrCompose never puts their clause in and qrRuleReviewer
+    refuses a row that carries one, and only a session mounted from that
+    script may speak (relReviewedOpen's voice). Turning Voice on mid session
+    cannot make a Text script speak, because the session was mounted silent.
+    Speed and the binaural tone carry nothing off the device and need no
+    such fence. */
+ var mode=(typeof relVoiceOn==='function'&&relVoiceOn())?'audio':'text';
+ var usage=qrUsage(qrLocalTransport(mode,null),runId,profile), j=null;
  function context(){return RUN.open&&RUN.id===runId&&CURP===profile?{run:RUN,profile:profile,scope:scope}:null;}
  function mount(h){
   /* the token: this run's reservation, review and claim all came back */
@@ -96243,8 +96762,8 @@ function qrGo(text,ids,limit){
     if(!out.ok&&out.code==='terminal-observation')return j.cancel().then(function(){return qrEndSay({ok:true},usage);});
     if(QR_JOURNEY===j)QR_JOURNEY=null;
     if(out.ok&&out.status==='committed'&&typeof render==='function')render();
-    return qrEndSay(out,usage);});});}
- j=qrAuthorizedTextJourney(context,usage,qrRuleReviewer('text',null),mount,null);
+    return qrEndSay(out,usage);});},{voice:mode==='audio'});}
+ j=qrAuthorizedTextJourney(context,usage,qrRuleReviewer(mode,null),mount,null);
  QR_JOURNEY=j;
  return j.start('qr-'+runId,t).then(function(out){
   if(!out.ok&&QR_JOURNEY===j){QR_JOURNEY=null;RUN.qrAuth=null;
@@ -96254,32 +96773,81 @@ function qrGo(text,ids,limit){
 function qrPanelLimit(v){
  return [25,50,100].indexOf(v)>=0?v:25;
 }
-function qrPanelAllowance(profile,limit){
- if(!profile||typeof meterBudget!=='function'||typeof relPer!=='function')
-  return 'Pattern allowance unavailable.';
+/* what is left and which period it is left in, or null where the meter
+   cannot say. One reading for the chip's figure and its sentence, so the two
+   never disagree. */
+function qrPanelLeft(profile){
+ if(!profile||typeof meterBudget!=='function'||typeof relPer!=='function')return null;
  var b=meterBudget(profile),per=relPer(b.allow);
  if(!b.allow||!Number.isSafeInteger(b.left)||b.left<0||
-    !Number.isSafeInteger(b.cap)||b.cap<0)return 'Pattern allowance unavailable.';
- var period=per==='gift'?' in your gift':per==='month'?' this month':per==='week'?' this week':' in your current period';
- return b.left+' '+(b.left===1?'pattern':'patterns')+' left'+period+
-  ' (local estimate). '+Math.min(b.cap,qrPanelLimit(limit))+' maximum in the first run; the actual plan may be smaller.';
+    !Number.isSafeInteger(b.cap)||b.cap<0)return null;
+ return {left:b.left,cap:b.cap,per:per};}
+function qrPanelAllowance(profile,limit){
+ var a=qrPanelLeft(profile);
+ if(!a)return 'Pattern allowance unavailable.';
+ var period=a.per==='gift'?' in your gift':a.per==='month'?' this month':a.per==='week'?' this week':' in your current period';
+ return a.left+' '+(a.left===1?'pattern':'patterns')+' left'+period+
+  ', by local estimate. This run opens at most '+Math.min(a.cap,qrPanelLimit(limit))+'; your plan may open fewer.';
 }
+/* THE ALLOWANCE IS A FIGURE BESIDE A SYMBOL, NOT A SENTENCE, Imprints pass,
+   4 December. It was a printed paragraph under the controls, "100 patterns
+   left in your gift (local estimate). 25 maximum in the first run; the actual
+   plan may be smaller.", which is the product explaining its meter on the
+   surface: the caption the 27 November ruling strikes. What a person needs at
+   a glance is how many are left, so that is what shows; the sentence is the
+   chip's tooltip through the one tooltip there is (ui/tip.js, data-tip, which
+   opens on hover, tap and focus, where a native title opens on none of the
+   last two), followed by the gift's own definition of a pattern from the
+   glossary ('gift:pattern', engine/data/gloss.js), the same sentence Summary's
+   gift line unpacks. The id is the line's old one, so the binding and the
+   gates still find it. A paid period is not a gift, so the chip's name and
+   mark follow the period rather than always saying Gift. */
+const QR_GIFT_GL='<rect x="4" y="10" width="16" height="10" rx="1.5"/><path d="M3 10h18M12 10v10"/>'
+ +'<path d="M12 10C10.8 6.6 7 6 7 8.2S10.2 10 12 10zM12 10c1.2-3.4 5-4 5-1.8S13.8 10 12 10z"/>';
+function qrPanelGiftTip(profile,limit){
+ var s=qrPanelAllowance(profile,limit), d=typeof unpackOf==='function'?unpackOf('pattern','gift'):'';
+ return d?s+' '+d:s;}
+function qrPanelGiftHtml(profile,limit){
+ var a=qrPanelLeft(profile), gift=!!a&&a.per==='gift', k=gift?'Gift':'Patterns', tip=qrPanelGiftTip(profile,limit);
+ return '<button type="button" class="qr-gift" id="qr-allowance" data-tip-k="'+k+'" data-tip="'+esc(tip)+'" aria-label="'+esc(k+'. '+tip)+'">'
+  +'<svg viewBox="0 0 24 24" aria-hidden="true">'+(gift?QR_GIFT_GL:'<circle cx="12" cy="12" r="8"/>')+'</svg>'
+  +'<span data-say="value">'+(a?a.left+' left':'\u2013')+'</span></button>';}
 /* n is how many addresses are ticked, and draft the words already in the box,
    so a repaint of the panel never empties what a person was typing */
 function qrPanelHtml(profile,limit,n,draft){
  limit=qrPanelLimit(limit);
  var g=qrGoReady(profile,n), off=g.ok?'':' disabled', said=g.ok?'':' aria-describedby="qr-unavailable"';
  return '<section class="qr-panel" aria-label="Quick Release">'
-  +'<label class="qr-prompt" for="qr-text">What needs to be released?</label>'
-  +'<textarea id="qr-text" rows="2"'+(QUICK_RELEASE_ENABLED?'':' disabled')+said+'>'+esc(typeof draft==='string'?draft:'')+'</textarea>'
-  /* Text is the one mode the reviewed session runs; Audio stays off, since
-     nothing in it speaks and a story fragment sent to the voice is AR-22 */
-  +'<div class="qr-controls"><button class="btn" type="button"'+(g.ok?' aria-pressed="true"':' disabled')+'>Text</button>'
-  +'<button class="btn" type="button" title="Audio is not available for Quick Release yet" disabled>Audio</button>'
-  +'<label class="qr-patterns"><span>Patterns</span><select id="qr-limit">'
-  +[25,50,100].map(function(n){return '<option value="'+n+'"'+(n===limit?' selected':'')+'>'+n+'</option>';}).join('')
-  +'</select></label></div>'
-  +'<p id="qr-allowance" class="qr-note" aria-live="polite">'+esc(qrPanelAllowance(profile,limit))+'</p>'
+  /* A SECTION HEADER, NOT A SECOND BUTTON LABEL, Imprints pass, 4 December.
+     "What needs to be released?" sat in bold over the box and "Quick Release"
+     in bold on the button under it, so the panel read as the same thing said
+     twice with a box in between. The header names the section in sentence
+     case, beside the release's own mark (ST_MARK.r, ui/storyui.js: a ring,
+     never a fill), and what goes in the box is the box's placeholder, which
+     goes the moment a person types. The button keeps "Quick Release", the
+     owner's own capitals. Read off ST_MARK at call time, so a test that reads
+     this file alone draws the header without the mark. */
+  +'<div class="qr-hd"><label class="qr-prompt" for="qr-text">'
+  +(typeof ST_MARK!=='undefined'?'<svg viewBox="0 0 24 24" aria-hidden="true">'+ST_MARK.r+'</svg>':'')
+  +'Quick release</label>'+qrPanelGiftHtml(profile,limit)+'</div>'
+  +'<textarea id="qr-text" rows="2" placeholder="What you want to release."'+(QUICK_RELEASE_ENABLED?'':' disabled')+said+'>'+esc(typeof draft==='string'?draft:'')+'</textarea>'
+  /* SPEED, PATTERNS, AUDIO, VOICE, 4 December, his words: "the quick release
+     should also have the same audio functionality as a normal release:
+     speed, patterns, audio, voice." This row was Text, a disabled Audio and
+     Patterns, because nothing in the reviewed session spoke and a story
+     fragment sent to the voice is AR-22. The session speaks now (qrGo), and
+     the fragment is kept off the voice by generating the whole script in
+     Audio mode whenever Voice is on, so the four cells are the ordinary
+     Release's own (ui/storyui.js, stFld and stSoundFlds), on the same
+     preferences, with this panel's Patterns, the run's ceiling, in the
+     second cell. Outside the app (a test reading this file alone) only
+     Patterns prints, since the cells' helpers are not there. */
+  +(function(){
+   var cells=typeof stSoundFlds==='function', sel='<select id="qr-limit">'
+    +[25,50,100].map(function(n){return '<option value="'+n+'"'+(n===limit?' selected':'')+'>'+n+'</option>';}).join('')+'</select>';
+   if(!cells)return '<div class="qr-controls"><label class="qr-patterns"><span>Patterns</span>'+sel+'</label></div>';
+   return '<div class="qr-controls rel-fields st-fields" style="--fldn:'+(2+stSoundN())+'">'
+    +stPaceFld('qr')+stFld('dose','Patterns',sel)+stSoundFlds('qr')+'</div>';})()
   +(g.ok?'':'<p id="qr-unavailable" class="qr-note">'+esc(g.why)+'</p>')
   +'<button class="st-go" id="qr-go" type="button"'+off+said+'>Quick Release</button>'
   +'</section>';
@@ -96290,7 +96858,11 @@ function qrPanelBind(host,readProfile,readIds){
  var limit=host.querySelector('#qr-limit'),note=host.querySelector('#qr-allowance');
  if(!limit||!note)return;
  limit.onchange=function(){
-  note.textContent=qrPanelAllowance(readProfile(),qrPanelLimit(+limit.value));
+  /* the figure is what is left and does not move with the ceiling; the
+     sentence does, so only the tooltip and the name read it again */
+  var tip=qrPanelGiftTip(readProfile(),qrPanelLimit(+limit.value));
+  note.setAttribute('data-tip',tip);
+  note.setAttribute('aria-label',note.getAttribute('data-tip-k')+'. '+tip);
  };
  var go=host.querySelector('#qr-go'),box=host.querySelector('#qr-text');
  if(go&&box&&typeof readIds==='function')go.onclick=function(){
@@ -116465,7 +117037,7 @@ function pracFigPaint(host,carry,reduced){
    lives in ui/praclive.js beside the rest of its server reading. */
 function pracCentreData(p){
  var snap=pracRead(p);
- return {nm:p.nm, sub:p.role+(exampleAge(p)!==null?', '+String(exampleAge(p)):'')+'. Example person, not a client.',
+ return {nm:p.nm, sub:pracCap(p.role)+(exampleAge(p)!==null?', '+String(exampleAge(p)):'')+'. Example person, not a client.',
   unread:snap.unread, carry:snap.carry, tags:''};}
 /* ROLE AND AGE MOVE TO A HOVER, round [Phase 1], the symbol-first rule
    (CLAUDE.md, 16 November): "I should not have to read a bunch of text if
@@ -123594,9 +124166,21 @@ function insParaOk(p){
 function insParaHtml(p){
  return '<p class="ins-p src-ai"><b>'+esc(p.h)+'</b> '
   +p.segs.map(insSegHtml).join(' ')+'</p>';}
+/* NOTHING SELECTED IS A MARK, NOT TWO PRINTED SENTENCES, Imprints pass, 4
+   December. On the Imprints page the rail said "Nothing selected. Pick an
+   address, a pattern or a row below to read it here." in the Insight display
+   and the same two sentences again in Selection under it, so the first thing
+   the rail offered a person was four lines about itself. The display holds an
+   empty halo now (GL_HALO, ui/component.js: a ring with nothing in it), and
+   the two sentences are its tooltip, reached on hover, tap and focus. It is
+   still the empty state, declared as one (data-say), and it still has no
+   press: outside the Journal, whose own #insnone button opens typing
+   (stConvSumHtml, ui/storyui.js), this block was never a control, and making
+   it one now would be behaviour nobody asked for. */
 function insNoneHtml(){
- return '<div class="ins-none"><b>Nothing selected.</b>'
-  +'<span>Pick an address, a pattern or a row below to read it here.</span></div>';}
+ return '<div class="ins-none ins-nil" data-say="empty" tabindex="0" role="img" aria-label="Nothing selected"'
+  +' data-tip-k="Nothing selected" data-tip="Pick an address, a pattern or a row below to read it here.">'
+  +'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+GL_HALO+'"/></svg></div>';}
 /* WHERE THE INSIGHT AUDIO BUTTON ATTACHES. The unmerged branch (50c53a04)
    adds a button that speaks one paragraph and opens its release. This is the
    one slot it goes in, called with what is on screen, and it draws nothing
@@ -126539,8 +127123,13 @@ function render(){
      a first cut here made that page as blank as the one he was actually
      complaining about. So this stays scoped to the one tab named. Summary
      keeps its own exclusion below it, unchanged. */
+  /* AND FROM THE IMPRINTS PAGE, Imprints pass, 4 December. Its own pill bank
+     is the way in on that page: on an unread record the bank's empty state
+     says what to do and the release beside it is where it goes, so the rail
+     repeating four doors there was a third column of the same offer. The
+     Field keeps them, for the reason above; nothing else moves. */
   (function(){var st=$('start'); if(!st)return;
-   if(!r.unread||S.tab===TAB.SUMMARY||S.tab===TAB.STORY){st.innerHTML='';st.hidden=true;return;}
+   if(!r.unread||S.tab===TAB.SUMMARY||S.tab===TAB.STORY||S.tab===TAB.IMPRINTS){st.innerHTML='';st.hidden=true;return;}
    st.hidden=false;
    st.innerHTML=startHTML();})();
   /* THE BLUEPRINT DOMAIN CARD LEFT THE TOP OF THIS RAIL, 18 November. It stood
@@ -127046,5 +127635,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="009608953"></div>
+<div id="eof" hidden data-len="009645564"></div>
 </body></html>
