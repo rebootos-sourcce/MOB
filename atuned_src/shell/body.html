@@ -942,6 +942,14 @@
         Every id it draws carries the st- prefix, because the bare ids it
         could have borrowed already mean other things in this shell. -->
    <div class="st-lrail" id="stleft"></div>
+   <!-- THE SUMMARY'S OWN RAIL, .lown, ruled 27 November. His words: the left
+        rail is the person's whole root energetics as bars stacked on top of
+        each other, with the names printed (Virgo, Aries, Capricorn), no hover
+        needed to read one. Nothing else stands in this column on that tab:
+        no birth suggestion, no What is running, no masks (head.html, .lown).
+        Filled by sumStackPaint, ui/sumstack.js. The host outlives the stage,
+        which is rebuilt on every render, so nothing is bound on it. -->
+   <section class="lown" id="sumstack" aria-labelledby="ss-h"><h2 class="ss-hd" id="ss-h">Root Energetics</h2><ol class="ss-list" id="sumstackl"></ol></section>
    <!-- ENERGETIC SUMMARY, MOVED TO THIS RAIL AND KEPT AT ITS HEAD. 3 October,
         his own words: "For the core energetics that's on the right hand menu
         at the very top, move that to the left hand menu at the very top.
@@ -1215,26 +1223,11 @@
         the Journal's rail (ui/stdash.js, st-verp), and the cell drill,
         runCellDrill, still has its caller on the Summary (ui/summary.js).
 
-        WHAT IS RUNNING STAYS, AND SO DOES THE HEADING OVER IT, ON THE SUMMARY
-        ONLY. Read before cutting: #sumrun below is the one host sumRunPaint
-        (ui/summary.js) writes, and it is the left panel his 20 November words
-        sent the masks to ("what's running is moving to the left panel"). It
-        was already off this rail on every tab but the Summary, so it was not
-        under Psyche on the Field he was looking at; cutting it would have
-        taken a separate ruling off another page. The heading is sum-only now
-        for the same reason, so the word Psyche is off the Field and every
-        other tab, and the Summary reads as it did. -->
-   <h2 class="rblk sum-only" data-blk="psyche">Psyche</h2>
-   <!-- WHAT IS RUNNING, ON THE SUMMARY ONLY, 20 November, his words: "get
-        rid of everything beneath Psyche... everything beneath your patterns
-        ... what's running is moving to the left panel." It stood in place of
-        Matrix, Superego and Action on the Summary; since 30 November those
-        are gone, and it is still the one thing under the heading there.
-        ui/summary.js, sumRunPaint. -->
-   <div class="lsec sum-only" data-sec="run">
-    <button class="lsec-hd" type="button"><span><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.4"/><path d="M8.4 12h7.2M12.8 9l2.8 3-2.8 3"/></svg>What is running</span><i></i></button>
-    <div class="lsec-bd"><div id="sumrun"></div></div>
-   </div>
+        WHAT IS RUNNING, AND THE PSYCHE HEADING THAT STOOD OVER IT ON THE
+        SUMMARY ONLY, ARE GONE TOO, on the 27 November Summary ruling (DECISIONS.md):
+        the Summary's left column is the person's root energetics as bars and
+        nothing else (#sumstack above, ui/sumstack.js), and sumRunPaint went
+        with its host. -->
   </div></div>
 
   <!-- ============ STAGE ============ -->
@@ -1520,17 +1513,12 @@
     <div class="lsec-hd" role="heading" aria-level="2"><span><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3.6" width="14" height="16.8" rx="2"/><path d="M8.6 8.4h6.8M8.6 12h6.8M8.6 15.6h4"/></svg>Insight</span></div>
     <span class="ins-audio" id="insaudio"></span>
     <div class="lsec-bd">
-     <!-- TALK TO SOURCE AI, ON THE SUMMARY ONLY, 21 November. The Summary
-          redesign asked for a talk button beside the Insight panel. There is
-          one conversation in this product and it lives on the Journal, where
-          the microphone, the face and the reply all are, so this does not
-          build a second one in a rail too narrow to hold her: it takes the
-          person there and presses the Journal's own hello (stHello,
-          ui/storyui.js), which is the same act the ring there performs.
-          Wired by sumHelloWire, ui/summary.js. Hidden off the Summary,
-          head.html .sum-hello. On every page since 29 November, and since
-          30 November a 44 pixel ring in the section's top right corner with
-          no word beside it, its name on hover and tap (head.html #sumhello). -->
+     <!-- TALK TO SOURCE AI, the information rail's door, on every page with
+          the rail since 29 November (ui/inforail.js delegates the press: it
+          takes the person to the Journal and presses its own hello, stHello,
+          ui/storyui.js). Stepped aside on the Journal, which is the
+          conversation itself, and on the Summary since 30 November, where
+          Source AI talks in place (ui/sumtalk.js, head.html .sum-hello). -->
      <button class="sum-hello" id="sumhello" type="button" aria-label="Talk to Source AI"
       data-tip-k="Talk to Source AI" data-tip="Opens Source AI on Discover, where you speak and she answers.">
       <svg viewBox="0 0 88 88" aria-hidden="true"><circle class="sth-ring2" cx="44" cy="44" r="40"></circle><circle class="sth-ring" cx="44" cy="44" r="30"></circle><circle class="sth-dot" cx="44" cy="44" r="3.2"></circle></svg>

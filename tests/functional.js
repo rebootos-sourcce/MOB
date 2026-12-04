@@ -2852,48 +2852,51 @@ const sum=await page.evaluate(()=>{
  loadP(PERSON('James')); setTab(TAB.SUMMARY);
  const q=s=>document.querySelectorAll(s).length;
  const body=document.getElementById('sumbody');
- /* every ring on this surface is the same object: icon, arc, pill */
- /* the page and its left rail, which since 20 November carries What is
-    running (#sumrun) and the celestial layer flat (#spirit): his words, "what's
-    running is moving to the left panel" */
- const rings=[...document.querySelectorAll('#sumbody .cr,#sumrun .cr')];
+ /* every ring on this surface is the same object: icon, arc, pill. The
+    Summary draws none on a read profile since 27 November (the coherence ring
+    is struck), so this holds the ones the unread page and the rail may draw
+    and passes with none. */
+ const rings=[...document.querySelectorAll('#sumbody .cr,#sumstack .cr')];
  const badRing=rings.filter(c=>!c.querySelector('svg.arc')||!c.querySelector('.gl svg'));
  /* a pill that is empty must not paint, or a colour marker grows a chip */
  const emptyPill=rings.filter(c=>{const v=c.querySelector('.v');
   return v&&!v.textContent.trim()&&getComputedStyle(v).display!=='none';});
+ const bars=[...document.querySelectorAll('#sumstack .ss-bar')];
  return {
   storyP:q('#sumbody .s-story .s-p'),
-  structRows:q('#sumrun .s-row'),
-  doms:q('#doms .ib:not(.rl-off)'),
-  chips:q('#spirit .sp-tile'),
-  /* no boxes around the spiritual glyphs, on the owner's ruling */
-  chipBox:[...document.querySelectorAll('#sumbody .s-chip')]
-   .filter(c=>getComputedStyle(c).borderTopWidth!=='0px').length,
-  numRows:q('#spirit .sp-line[data-sys=N] .sp-tile'),
+  bars:bars.length,
+  fills:q('#sumstack .ss-fill'),
+  /* every name printed, no hover needed: each bar's own text carries its value */
+  empty:bars.filter(b=>!(b.querySelector('.ss-v')||{}).textContent).length,
+  /* nothing he struck is still on the page */
+  struck:['sumday','sumrun','sumloop'].filter(i=>document.getElementById(i)).length
+   /* #sumhello stays in the document as the information rail's door on every
+      other page (29 November); here it must not show, the talk is in place */
+   +(((e)=>e&&getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().width>0)(document.getElementById('sumhello'))?1:0)
+   +q('#sumbody .s-plate,#sumbody .sg-drive,#sumbody .sg-today,#sumbody .s-src'),
+  /* no birth suggestion in the rail */
+  sug:q('#sumstack .sp-sugs,#sumstack .sp-sug'),
   rings:rings.length, badRing:badRing.length, emptyPill:emptyPill.length,
   /* nothing may run wider than its own column */
   over:[...body.querySelectorAll('*')].filter(e=>e.scrollWidth>e.clientWidth+2
    &&getComputedStyle(e).overflowX==='visible').length,
   text:(body.textContent||'').replace(/\s+/g,' ')};});
-/* RE-POINTED AND RETIRED BY NAME, 20 November, his words: "everything
-   beneath your patterns... what's running is moving to the left panel. And
-   then the rest of that looks like it's in analytics... where it says
-   oscillating 50%, just get rid of that entirely." What moved is read where
-   it went: the masks as What is running in the left rail (#sumrun), the
-   blueprint as the rail's own lit domain, the spiritual layer and the
-   numerology numbers as the rail's flat Root Energetics (#spirit). Two are
-   retired, not moved: the glance strip was the What it costs card and the
-   name parts were the full numerology card, both off this page now, and
-   Analytics carries the readings. Every ring the page and its rail draw is
-   still held to icon, arc and pill; there are fewer of them on the page, so
-   the count asks for one or more, not nine. */
+/* RE-POINTED, 27 November, his words: the Summary is "who I am today and what
+   Source AI is seeing", and the left rail is the root energetics as bars with
+   the names printed. What the page and its rail carry is read where it lives
+   now: the Reading as three paragraphs, and the stack as one bar per fact in
+   #sumstack, with at least one filled (the archetypes, the only readings that
+   carry a percent). What was struck is asserted absent: today's fields, What
+   is running, the 15 percent ring, What drives it, "Written from" and the
+   right rail's talk button. Every ring the page draws is still held to icon,
+   arc and pill, and with none drawn the check passes. */
 ok(sum.storyP===3,'the story is three paragraphs, got '+sum.storyP);
-ok(sum.structRows>0,'What is running lists the masks in the left rail, got '+sum.structRows);
-ok(sum.doms>0,'and the rail lights the blueprint selection, got '+sum.doms);
-ok(sum.chips>=5,'the celestial layer is a row of glyphs in the rail, got '+sum.chips);
-ok(sum.chipBox===0,'with no boxes around them, got '+sum.chipBox);
-ok(sum.numRows>=5,'numerology prints its numbers in the rail, got '+sum.numRows);
-ok(sum.rings>0&&sum.badRing===0,
+ok(sum.bars>=10,'the left rail is a stack of bars, one per fact, got '+sum.bars);
+ok(sum.fills>=1,'the archetype bars fill, got '+sum.fills);
+ok(sum.empty===0,'every bar prints its value, got '+sum.empty+' empty');
+ok(sum.struck===0,'nothing he struck is on the page, got '+sum.struck);
+ok(sum.sug===0,'no birth suggestion in the rail, got '+sum.sug);
+ok(sum.badRing===0,
  sum.rings+' rings and every one is icon, arc and pill, bad '+sum.badRing);
 ok(sum.emptyPill===0,'an empty value paints no pill, got '+sum.emptyPill);
 
@@ -2970,8 +2973,7 @@ ok(/blueprint you were born on|no birth data/.test(sum.text),
 ok(/Your energy leans (?:positive|negative)\b/.test(sum.text)&&!/the field leans/i.test(sum.text),
  'and closes on which way your energy leans, never the field');
 ok(!/undefined|NaN|\[object/.test(sum.text),'and nothing leaked a placeholder');
-console.log(' ',JSON.stringify({glance:sum.glance,rows:sum.structRows,chips:sum.chips,
- num:sum.numRows,rings:sum.rings}));
+console.log(' ',JSON.stringify({bars:sum.bars,fills:sum.fills,rings:sum.rings}));
 
 /* every control on the surface opens something. a button that does nothing is
    the defect this product keeps finding in itself. */
@@ -3000,7 +3002,8 @@ const numUI=await page.evaluate(()=>{
  loadP(PERSON('James'));
  const N=numerologyOf('James',null);
  setTab(TAB.SUMMARY);
- const txt=(document.getElementById('sumbody').textContent||'');
+ /* the six numbers are the left rail's bars now (#sumstack), 27 November */
+ const txt=(document.getElementById('sumbody').textContent||'')+' '+(document.getElementById('sumstack').textContent||'');
  return {full:N.parts.join(' '), inPage:txt.indexOf('James Edward Cavanaugh')>=0,
   lp:N.lifePath, hasLp:txt.indexOf('Life path')>=0,
   /* THE CONVERGENCE SHOWS ITS BASIS, never a bare percentage.
@@ -4677,6 +4680,22 @@ console.log('\n=== sign in, against a stub of the real server, and keeps nothing
   AUTH_API='http://127.0.0.1:1';
   o.offCheck=await authCheck(); o.offCheckHeld=held().indexOf('t-probe')>=0;
   AUTH_API=API; authForget();
+  authKeep({token:'t-stale',email:'probe@example.invalid'});
+  o.plan401=await authPlanRead(); o.plan401Held=held();
+  authKeep({token:'t-probe',email:'probe@example.invalid'});
+  AUTH_API='http://127.0.0.1:1';
+  o.planOffline=await authPlanRead(); o.planOfflineHeld=held();
+  AUTH_API=API;
+  // Deterministic delayed signout: a different sign-in lands before the
+  // old response. Only synthetic credentials and a stubbed response.
+  const originalCall=authCall; let finish;
+  try{
+   authCall=()=>new Promise(resolve=>{finish=resolve;});
+   const oldOut=authSignOut();
+   authKeep({token:'t-replacement',email:'new@example.invalid'});
+   finish({ok:true,status:200,body:{ok:true}});
+   o.lateOut=await oldOut; o.lateOutHeld=held();
+  }finally{authCall=originalCall;authForget();}
   /* THE LOGIN CARD. Same routes, and the card carries every result itself. */
   const card=()=>document.getElementById('login');
   const msg=()=>{const m=document.getElementById('loginmsg');return m?[m.textContent,m.getAttribute('data-kind')]:null;};
@@ -4811,6 +4830,9 @@ console.log('\n=== sign in, against a stub of the real server, and keeps nothing
  ok(o.stale==='ended'&&o.staleHeld===''&&/^Signed out\./.test(o.staleSaid[0])&&o.staleSaid[1]==='fail',
   'a session the server does not know is ended at boot and says so, got '+JSON.stringify(o.staleSaid));
  ok(o.offCheck==='unchecked'&&o.offCheckHeld,'a boot with no network keeps the session, because offline is not signed out');
+ ok(o.plan401.took==='ended'&&o.plan401.status===401&&o.plan401Held==='','a definitive 401 during billing refresh ends the session too');
+ ok(o.planOffline.took==='unread'&&/t-probe/.test(o.planOfflineHeld),'offline billing refresh does not sign the account out');
+ ok(o.lateOut.stale&&/t-replacement/.test(o.lateOutHeld),'an old signout response does not erase the replacement session');
  ok(o.cardFields,'the login card carries email, password, Log in and Create account, and no username');
  ok(o.cardOff&&o.cardOff[0]===reach&&o.cardOff[1]==='fail'&&o.cardStillOpen,
   'the card shows the failure itself, since it covers the status line, and stays open, got '+JSON.stringify(o.cardOff));
@@ -8740,9 +8762,19 @@ console.log('\n=== GB: the glass bar closes and opens, and accuracy takes no box
  const dqBg=await fill('#fdock .kb[data-q=flow]'), accBg=await fill('#accbtn');
  ok(accBg===dqBg,'hovered, accuracy draws what DQ draws behind it and no slab of its own, '+accBg+' against '+dqBg);
  await gp.mouse.move(800,900);
+ /* THE WORD IS GONE, 21 November: "get rid of the text accuracy and just
+    keep the icon of the pill". This check read the word's fill on Flat and
+    would now throw on a null, so it holds the ruling instead: no word on any
+    lighting, the circle still titled so the definition opens from it, and
+    the circle centred in its capsule now the word's inset is gone with it. */
  const flat=await gp.evaluate(()=>{setLighting('flat');render();
-  const w=getComputedStyle(document.querySelector('#acc .acc-l')).backgroundColor;setLighting('dark');return w;});
- ok(/rgba\(0, 0, 0, 0\)|transparent/.test(flat),'on Flat the word Accuracy sits on no box of its own, '+flat);
+  const a=document.getElementById('acc'),c=document.querySelector('#accbtn .cr');
+  const r=a.getBoundingClientRect(),q=c.getBoundingClientRect();
+  const o={word:!!a.querySelector('.acc-l'),text:a.innerText.replace(/\s+/g,' ').trim(),
+   title:c.getAttribute('title')||'',l:Math.round(q.left-r.left),rt:Math.round(r.right-q.right)};
+  setLighting('dark');return o;});
+ ok(!flat.word&&!/accuracy/i.test(flat.text)&&/^Accuracy, /.test(flat.title)&&Math.abs(flat.l-flat.rt)<=1,
+  'the word Accuracy is off the pill, the circle still carries its title, and it sits even in its capsule, '+JSON.stringify(flat));
  ok(gerr.length===0,'GB: no errors, '+gerr.join(' | '));
  await gx.close();
 }

@@ -151,6 +151,9 @@ BROWSER = {
     'dailyui':       ('node tests/dailyui.js', 20),
     'becoming':      ('node tests/becoming.js', 20),
     'loopui':        ('node tests/loopui.js', 20),
+# Source AI talking in place on the Summary, 30 November (tests/sumtalk.js),
+# wired into gates-report beside loopui the day it landed on main.
+    'sumtalk': ('node tests/sumtalk.js', 20),
     'personas-tier': ('node tests/personas-tier.js', 20),
     'valuefeltui':   ('node tests/valuefeltui.js', 20),
 # the record tells the truth, achievements Block 1 (tests/record.js): the

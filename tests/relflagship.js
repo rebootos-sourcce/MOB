@@ -67,6 +67,9 @@ try{
  ok(vd.ok&&vd.profile.meter.unique.length===6,
   'a key of another grammar still loads, so an older record is never refused at boot for it, '+J(vd.ok||vd.errs));
  ok(has('METER_FIELDS')||Array.isArray(E.METER_FIELDS),'the meter names its fields in one list');
+ const q=clone(p); q.meter.qr={runs:[],lines:0};
+ const vq=val(q);
+ ok(vq.ok&&J(vq.profile.meter.qr)===J({runs:[],lines:0}),'Quick Release\'s receipts are a named field and cross under their own boundary, '+J(vq.ok||vq.errs));
 }catch(e){F++; console.log('  FAIL  the group threw, which on a build without this work is the defect: '+e.message);}
 
 g('R2.1 · the generator has a version, and a sentence cannot move without it');
@@ -178,17 +181,21 @@ try{
  const p=fresh(); E.meterRun(p,[K('Llimit',1),K('Rlimit',1)],NOW);
  const plan=E.meterPlanWhole(p,[ADDR],CH,E.RUN_MAX);
  const line=ch=>{const k=plan.find(x=>x.split(':')[1]===ch); return k?+k.split(':')[2]:null;};
- ok(line('Llimit')===line('Ltruth')&&line('Rlimit')===line('Rtruth')&&line('Ltruth')===1,
-  'the next run says release 1 with reframe 1 on each side, '+J(plan));
+ ok(J(plan)===J([K('Ltruth',1),K('Rtruth',1)]),
+  'the next run says the two reframes at line 1 that answer the release lines already said, and no release line 2 against them, '+J(plan));
  const u0=p.meter.unique.length, m=E.meterRun(p,plan,NOW);
- ok(m.added===2&&m.repeated===2&&p.meter.unique.length===u0+2,'and the release lines it repeats cost nothing, '+J(m));
+ ok(m.added===2&&m.repeated===0&&p.meter.unique.length===u0+2,'every key it plans is new ground, '+J(m));
+ const after=E.meterPlanWhole(p,[ADDR],CH,E.RUN_MAX);
+ ok(J(after)===J(CH.map(c=>K(c,2))),'and the run after that is back in step at line 2 on every channel, '+J(after));
+ const three=fresh('three'); three.meter.unique=Array.from({length:E.LINES_PER_CH},(_,i)=>K('Llimit',i));
+ ok(E.meterPlanWhole(three,[ADDR],CH,3).length===3,'a side whose release is open and whose reframe is not still fits three patterns left');
  const q=E.blankProfile('new');
  ok(J(E.meterPlanWhole(q,[ADDR],CH,E.RUN_MAX))===J(CH.map(c=>K(c,0))),'a record with nothing open plans line 0 on every channel, as before');
  const r=E.blankProfile('full');
  for(let i=0;i<E.LINES_PER_CH;i++)E.meterRun(r,[K('Llimit',i)],NOW);
  for(let i=0;i<49;i++)E.meterRun(r,[K('Ltruth',i)],NOW);
  const pr=E.meterPlanWhole(r,[ADDR],['Llimit','Ltruth'],E.RUN_MAX);
- ok(J(pr)===J([K('Llimit',49),K('Ltruth',49)]),'a side whose release is fully open still says its last reframe after its pair, '+J(pr));
+ ok(J(pr)===J([K('Ltruth',49)]),'a side whose release is fully open still says its last reframe, '+J(pr));
  ok(J(E.meterPlanWhole(r,[ADDR],['Ltruth'],E.RUN_MAX))===J([K('Ltruth',49)]),'a caller planning one half is not paired');
 }catch(e){F++; console.log('  FAIL  the group threw, which on a build without this work is the defect: '+e.message);}
 

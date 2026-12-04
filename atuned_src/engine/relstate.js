@@ -258,17 +258,16 @@ function meterHeavyBack(p,k,ev,now){
    rule the axes, the laws, the work and the gates already keep (systems
    audit SG-09, 24 October): the meter read only the fields it named and
    dropped the rest with ok true, so a field added later was lost on its
-   first import with nothing said. Two are named and not read:
+   first import with nothing said. qr is Quick Release's receipts, read by
+   its own boundary (qrMeterCheck, engine/schema.js), named here since it
+   landed on main the same night. One is named and not read:
      patterns  written for one day, 18 September (5c7ac5e6), and renamed to
                lines the same day (2c47dc42). A record saved that day still
                carries it. Dropped on purpose, said here, never refused,
-               because refusing it would refuse that whole record at boot.
-     qr        Quick Release's receipts, written by its branch (PR #260),
-               which brings its own boundary (qrMeterCheck) when it lands.
-               Until then a record from its preview is not locked out. */
+               because refusing it would refuse that whole record at boot. */
 var METER_FIELDS=['lines','unique','firsts','first','last','giftAt','relLines','truthLines',
- 'heavy','said','heavyOf'];
-var METER_RETIRED=['patterns','qr'];
+ 'heavy','said','heavyOf','qr'];
+var METER_RETIRED=['patterns'];
 function meterFieldsWhy(o){
  if(!o||typeof o!=='object'||Array.isArray(o))return [];
  return Object.keys(o).filter(function(k){
