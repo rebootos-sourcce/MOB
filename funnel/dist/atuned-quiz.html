@@ -40916,10 +40916,26 @@ function qrCompose(request,opts){
   }
   if(!pr||!pr.state){
    var mv='moving toward '+opp.toLowerCase();
-   if(!fits(mv,true))return null;
-   take(mv);
-   return {tail:mv,prov:{kind:'composed',set:set.id,idx:null,band:b,pole:p,
-    parts:{mod:null,state:null,body:null,trig:null,trigFrom:null,ident:null,frame:'toward'}}};}
+   if(fits(mv,true)){
+    take(mv);
+    return {tail:mv,prov:{kind:'composed',set:set.id,idx:null,band:b,pole:p,
+     parts:{mod:null,state:null,body:null,trig:null,trigFrom:null,ident:null,frame:'toward'}}};}
+   /* A REFRAME WHOSE RELEASE WAS SAID IN AN EARLIER RUN, 4 December. This
+      branch returned null once "moving toward" was spent, so it held for one
+      step a run and no more. meterPlanWhole plans exactly this on purpose: a
+      run stopped after a side's release line and before its reframe leaves
+      the reframe alone in the next plan, with no release beside it, so every
+      second Quick Release on those addresses said "moving toward acceptance"
+      at pass 0, failed to say it again at pass 1, and came back "Quick
+      Release could not start." Measured on main: one, two or three keys of an
+      address reached, then a second run, refused at every dose. The release
+      it answers is not in this run, so its state is read where that release
+      would read it, this run's pool at this band, pole and pass, with the
+      modifier release() would put on it; the frames below then say it as
+      they say any paired one. "moving toward" stays first, so a run that
+      composed before composes exactly as it did. */
+   var oS=P.S[p][b], oL=oS.length, oe=oS[k%oL], ow=Math.floor(k/oL), oM=C3_MOD[b];
+   pr={canon:false,state:oe,mod:oe.bare?null:oM[(((h-ow*oL+ow)%oM.length)+oM.length)%oM.length]};}
   /* the paired release's own state, so release and truth match "in the same
      order, in the same intensity descriptor" (round QM). Retry: the next
      frame, the other body, no body. Never a different state word.

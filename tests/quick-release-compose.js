@@ -26,7 +26,8 @@ const snips=[release.match(/var CHAN=\[[^\n]+;/)[0],release.match(/var REL_DOSES
 const names=Object.keys(E).filter(k=>/^[A-Za-z_$][\w$]*$/.test(k));
 const A=new Function('E',names.map(k=>'var '+k+'=E.'+k+';').join('\n')+'\n'+snips+'\n'+qr+'\n'+
  'return {CHAN,prepare:qrPreparePassReview,prepare1:qrPrepare,bind:qrBindPassReview,bind1:qrBindResponse,heads:qrNativeHeads,'+
- 'owner:qrRequestOwner,transport:qrLocalTransport,reviewer:qrRuleReviewer,mark:qrMarkOf,provOf:qrProvOf,relShort,relSplit,relKnow};')(E);
+ 'owner:qrRequestOwner,transport:qrLocalTransport,reviewer:qrRuleReviewer,mark:qrMarkOf,provOf:qrProvOf,relShort,relSplit,relKnow,'+
+ 'allSaid:qrAllSaid,say:qrStartSay};')(E);
 
 let P=0,F=0;
 const ok=(m,c)=>{if(c){P++;}else{F++;console.log('FAIL '+m);}};
@@ -178,6 +179,74 @@ console.log('     '+cases+' cases');
   if(bound.ok)toReview.push({at:'spread '+[set,mode].join(' '),mode,set,pay:{version:2,requestId:p.request.requestId,dose:100,text:GT,lines:bound.review.lines}});}
 }
 
+/* ---- 3d. a second run on the same addresses ----
+   Written failing first, on the engine.js committed before the fix: every
+   case below with a reframe left alone came back null, which the panel
+   reported as "Quick Release could not start". A run stopped between a
+   side's release line and its reframe leaves the reframe planned alone in
+   the next run (meterPlanWhole pairs them across the stop on purpose), and
+   install() had one fixed line for a reframe with no release beside it.
+   The first run is the real plan in the real CHAN order, settled through
+   meterRun; the second is planned from what that left. Two shapes: the
+   first run stopped one, two, three or four lines into its first address
+   (a real prefix), and every address left with one, two or three lines said
+   (several stopped runs). Every pattern, both modes, rotating over the seats
+   at a dose of a hundred, and the address's own pattern at 25 and 50. */
+const CH=A.CHAN.map(c=>c[0]+c[2]);
+function secondRun(seat,dose,k,every){
+ const pick=seats[seat].slice(0,6),profile=E.blankProfile('Synthetic second run'),cap=Math.min(E.meterBudget(profile).cap,25);
+ const first=E.meterPlanWhole(profile,pick.map(n=>n.i),CH,cap,pick.map(n=>n.sq));
+ const said=every?pick.flatMap(n=>first.filter(x=>+x.split(':')[0]===n.i).slice(0,k)):first.slice(0,k);
+ E.meterRun(profile,said);
+ const run={id:'run-second-'+seat+'-'+dose+'-'+k+(every?'e':''),open:true,phase:'idle',quickLimit:25,dose,rerun:false,pick};
+ run.plan=E.meterPlanWhole(profile,pick.map(n=>n.i),CH,Math.min(E.meterBudget(profile).cap,run.quickLimit),pick.map(n=>n.sq));
+ return {run,profile,said};}
+{
+ const ST=Object.keys(seats),SECOND='I brace for it every time the house goes quiet and I feel abandoned';
+ let n2=0,alone=0;
+ const shapes=[[1,0],[2,0],[3,0],[4,0],[1,1],[2,1],[3,1]];
+ const plan2=[];
+ E.QR_CANON.map(s=>s.id).concat([null]).forEach((set,si)=>{for(const mode of ['text','audio'])for(const [k,ev] of shapes)
+  plan2.push({set,mode,dose:100,k,ev,seat:ST[(si+k+ev)%ST.length]});});
+ for(const dose of [25,50])for(const [k,ev] of shapes)plan2.push({set:null,mode:'text',dose,k,ev,seat:ST[(k+ev+dose)%ST.length]});
+ for(const c of plan2){
+  const {run,profile,said}=secondRun(c.seat,c.dose,c.k,c.ev);
+  const at=[c.set,c.seat,c.mode,c.dose,(c.ev?'every address ':'first address ')+c.k+' said'].join(' ');
+  okq('a second run is planned after the first charged lines',said.length>0&&run.plan.length>0&&run.plan.every(x=>!said.includes(x)));
+  /* a reframe whose release is not in this run: the case that failed */
+  const lone=run.plan.filter(x=>/truth$/.test(x.split(':')[1])&&!run.plan.includes(x.replace(/truth:\d+$/,'limit:'+x.split(':')[2])));
+  alone+=lone.length;
+  const p=A.prepare(run,profile,SCOPE,'s2-'+n2,SECOND);
+  okq('second run prepared',p.ok);
+  if(!p.ok){console.log('  '+p.code+' at '+at);continue;}
+  const out=E.qrCompose(p.request,{mode:c.mode,set:c.set});
+  okq('a second run on the same addresses composes, one, two, three or four lines said',!!out&&out.response.lines.length===p.request.steps.length);
+  if(!out){console.log('  null at '+at);continue;}
+  const bound=A.bind(p.snapshot,run,profile,SCOPE,out.response);
+  okq('and binds',bound.ok===true);
+  if(!bound.ok){console.log('  '+bound.code+' at '+at);continue;}
+  const bad=validate(out.response,out.prov,c.dose,c.mode,out.mirror.spans);
+  okq('and keeps the whole run rules',bad.length===0);
+  if(bad.length)console.log('  '+bad.slice(0,3).join(' | ')+' at '+at);
+  toReview.push({at:'second '+at,mode:c.mode,set:c.set,pay:{version:2,requestId:p.request.requestId,dose:c.dose,text:SECOND,lines:bound.review.lines}});
+  n2++;}
+ ok('the sweep reached reframes planned without their release ('+alone+')',alone>0);
+ /* EVERY LINE SAID. An address open to its last line on every channel plans
+    nothing, so Go never reaches the generator, and the panel names why
+    rather than calling it the allowance. The generator, handed nothing,
+    still fails closed. */
+ const pick=seats[ST[0]].slice(0,2),profile=E.blankProfile('Synthetic all said');
+ const all=pick.flatMap(n=>CH.flatMap(ch=>Array.from({length:E.LINES_PER_CH},(_,l)=>E.meterKey(n.i,ch,l))));
+ profile.meter.unique.push(...all);
+ ok('every line said at every picked address plans nothing',E.meterPlanWhole(profile,pick.map(n=>n.i),CH,25,pick.map(n=>n.sq)).length===0);
+ ok('and Go reads it as every line said, not the allowance',A.allSaid(profile,pick)===true&&A.allSaid(E.blankProfile('x'),pick)===false);
+ ok('one line left at one address is not every line said',(()=>{const q=E.blankProfile('y');q.meter.unique.push(...all.slice(1));return A.allSaid(q,pick)===false;})());
+ ok('the panel says so, by name, and that nothing was charged',/every line at the ticked addresses has been said/i.test(A.say('spent'))&&/nothing was charged/i.test(A.say('spent')));
+ ok('a run the rules cannot fill is named, never the bare could not start',A.say('generation-failed')!==A.say('unknown-code')&&/nothing was charged/i.test(A.say('generation-failed')));
+ ok('the generator handed no steps fails closed',E.qrCompose({version:2,requestId:'none',text:SECOND,dose:25,steps:[]},{mode:'text'})===null);
+ console.log('PASS second runs: '+n2+' of '+plan2.length+' composed, bound and kept the rules, '+alone+' reframes planned without their release');
+}
+
 /* ---- 3c. the pattern a person's plain words choose ----
    Written failing first: the first cut gave fear, rejection, shame, fear,
    grief, grief and grief for these seven. */
@@ -289,9 +358,12 @@ console.log('PASS refused spans and negation');
  const r2=runOf('Root',25);
  const stub=E.qrCompose(A.prepare(r2.run,r2.profile,SCOPE,'stub','nothing to read here').request,{mode:'text',set:'shame'});
  ok('a one word pool fails the whole run closed, never partial or repeated',stub===null);
- const owner2=A.owner(()=>({run:r2.run,profile:r2.profile,scope:SCOPE}),A.transport('text','shame'),fakeAbort,A.reviewer('text','shame'),2);
+ const tr2=A.transport('text','shame');
+ ok('a transport that has not been refused says so',tr2.refused()===false);
+ const owner2=A.owner(()=>({run:r2.run,profile:r2.profile,scope:SCOPE}),tr2,fakeAbort,A.reviewer('text','shame'),2);
  const z=await owner2.start('stub2','nothing to read here');
  ok('and the owner reports it as generation-failed',z.ok===false&&z.code==='generation-failed');
+ ok('and the transport records that the rules refused it, so Go names it',tr2.refused()===true);
  const restore=(o,j)=>{const v=JSON.parse(j);for(const k of Object.keys(v)){if(Array.isArray(o[k])){o[k].length=0;o[k].push(...v[k]);}else restore(o[k],JSON.stringify(v[k]));}};
  restore(E.C3_STATE,keep.st);restore(E.C3_MOD,keep.mod);restore(E.C3_IDENT,keep.id);
  E.QR_SET_TH.shame.length=0;E.QR_SET_TH.shame.push(...keep.th);Object.assign(E.C3_TRIG.shame,JSON.parse(keep.tr));
