@@ -2036,6 +2036,12 @@ function relToneOn(){
 var REL_GLIDE=0.9;
 function relTone(){
  if(typeof bedFollow!=='function')return;
+ /* A QUICK RELEASE SESSION OWNS THE BED WHILE IT IS UP, 4 December. Its run
+    sits at phase idle between lines (relReviewedHost's native() puts it at run
+    only for the call), so relRender's own relTone, which a status line or a
+    resize sets off, read idle and stopped a tone the session had just started.
+    The session moves and stops the bed itself (relReviewedSound). */
+ if(RUN.phase==='idle'&&RUN.quickLimit!=null&&REL_REVIEWED_HOST)return;
  var live=RUN.open&&!RUN.paused&&(RUN.phase==='welcome'||RUN.phase==='opening'||RUN.phase==='run');
  var at=(live&&relToneOn())?relNow():null;
  var reading=(at&&at.n)?releaseRegister(at.n,relRegisterMode()):null;
@@ -3456,12 +3462,19 @@ function relReviewedSurface(){
  var h=document.getElementById('rel'),s=document.getElementById('relqr');
  return s&&h&&s!==h&&h.contains(s)&&RUN.id&&s.getAttribute('data-relqr')===String(RUN.id)?s:null;
 }
-function relReviewedHost(handle,surface,clock){
+/* sound, optional, is relReviewedSound's port. Absent, the host is silent and
+   its clock is the reading clock alone, exactly as before 4 December. Present,
+   each painted line is handed to it with the host's own hold and halt, so the
+   voice can move the advance to the end of what it said, and every way the
+   walk stops or pauses quiets it. It only ever receives a step whose text is
+   the walker's ticket, which is the row the reviewer passed. */
+function relReviewedHost(handle,surface,clock,sound){
  var detached=!!surface&&surface.isConnected===false;
  if(!RUN.open||RUN.phase!=='idle'||RUN.quickLimit==null||!handle||!handle.ok||
     typeof handle.walk!=='function'||typeof handle.step!=='function'||!surface||
     (!detached&&(surface.isConnected!==true||surface!==relReviewedSurface()))||
-    !clock||typeof clock.set!=='function'||typeof clock.clear!=='function'||REL_REVIEWED_HOST)return null;
+    !clock||typeof clock.set!=='function'||typeof clock.clear!=='function'||REL_REVIEWED_HOST||
+    (sound!=null&&(typeof sound.say!=='function'||typeof sound.quiet!=='function')))return null;
  var walk=handle.walk();if(!walk)return null;
  var id=RUN.id,profile=CURP,plan=RUN.plan,keys=Object.freeze(plan.slice()),dose=RUN.dose,phase='idle',timer=null,
   generation=0,busy=false,finishing=false,receipt=null,projection=null,host=null;
@@ -3472,10 +3485,37 @@ function relReviewedHost(handle,surface,clock){
   generation++;var old=timer;timer=null;
   if(old!==null)try{clock.clear(old);}catch(e){}
  }
+ function hush(state){if(sound)try{sound.quiet(state);}catch(e){}}
+ /* the one timer, set or moved for the line painted at stamp. Moving it does
+    not bump the generation, so the voice ending a line early or late re-aims
+    the same line's advance and can never advance another. alt, optional, runs
+    in place of the advance and answers false to hold the line. */
+ function hold(stamp,ticket,ms,alt){
+  if(receipt||phase!=='run'||stamp!==generation||!Number.isFinite(ms)||ms<0)return false;
+  var old=timer;timer=null;
+  if(old!==null)try{clock.clear(old);}catch(e){}
+  var token=clock.set(function(){
+   if(receipt||phase!=='run'||stamp!==generation)return;
+   if(alt&&alt()===false)return;
+   advance(ticket);
+  },ms);
+  if(receipt||stamp!==generation){try{clock.clear(token);}catch(e){}return false;}
+  timer=token;return true;
+ }
+ /* the voice asking for a pause, Audiobook's rule that a line not heard is
+    never counted. Only for the line it was given, and only while it runs.
+    Asked from inside paint, a pause would be reentry, which guard() treats
+    as revocation, so it is put on the clock and taken from there. */
+ function halt(stamp,ticket,why){
+  if(busy)return hold(stamp,ticket,0,function(){halt(stamp,ticket,why);return false;});
+  if(receipt||phase!=='run'||stamp!==generation||!host.pause())return false;
+  if(sound&&typeof sound.halted==='function')try{sound.halted(why);}catch(e){}
+  return true;
+ }
  function finish(state){
   if(receipt)return receipt;
   if(finishing){phase='revoked';return null;}
-  finishing=true;phase=state;clear();
+  finishing=true;phase=state;clear();hush(state);
   var count=walk.stop();
   if(!same()||count.phase==='revoked'||phase==='revoked'||count.phase!==state)phase='revoked';
   receipt=Object.freeze({phase:phase,acknowledged:count.acknowledged,reach:count.reach,planN:count.planN});
@@ -3503,7 +3543,7 @@ function relReviewedHost(handle,surface,clock){
   var view=native(ticket,function(){
    var st=relCur(handle.step),html=relCar(relSpan(ticket.idx),handle.step);
    if(!st||st.text!==ticket.text||html===null)return null;
-   return {html:html,ms:relStepSec(st)*1000};
+   return {html:html,ms:relStepSec(st)*1000,st:st};
   });
   if(!view||!same()||receipt||walk.current()!==ticket||!Number.isFinite(view.ms)||view.ms<=0)return finish('revoked'),false;
   surface.innerHTML=view.html;
@@ -3511,12 +3551,18 @@ function relReviewedHost(handle,surface,clock){
   if(!row)return finish('revoked'),false;
   row.setAttribute('aria-current','true');
   var stamp=++generation;
-  var token=clock.set(function(){
-   if(receipt||phase!=='run'||stamp!==generation)return;
-   advance(ticket);
-  },view.ms);
-  if(receipt||stamp!==generation){try{clock.clear(token);}catch(e){}return false;}
-  timer=token;return true;
+  if(!hold(stamp,ticket,view.ms))return false;
+  /* THE SOUND, after the line is on screen and its reading clock is set, so a
+     port that does nothing leaves the walk exactly as it was. It runs inside
+     native() because relTone, relBoundary and relSoon read the walker's place
+     off RUN, and it is host code, so the session is checked again after it. */
+  if(sound){
+   native(ticket,function(){
+    return sound.say(view.st,function(ms,alt){return hold(stamp,ticket,ms,alt);},
+     function(why){return halt(stamp,ticket,why);},handle.step);});
+   if(!receipt&&(!same()||walk.current()!==ticket))return finish('revoked'),false;
+  }
+  return !receipt&&stamp===generation;
  }
  var advance=guard(function(ticket){
   if(!same()||phase!=='run'||!walk.acknowledge(ticket))return finish('revoked'),false;
@@ -3527,7 +3573,7 @@ function relReviewedHost(handle,surface,clock){
  function no(){return false;}
  host=Object.freeze({
   start:guard(function(){if(phase!=='idle')return false;phase='run';return paint();},no),
-  pause:guard(function(){if(!same())return finish('revoked'),false;if(phase!=='run')return false;if(!walk.pause())return finish('revoked'),false;phase='paused';clear();return !receipt;},no),
+  pause:guard(function(){if(!same())return finish('revoked'),false;if(phase!=='run')return false;if(!walk.pause())return finish('revoked'),false;phase='paused';clear();hush();return !receipt;},no),
   resume:guard(function(){if(!same())return finish('revoked'),false;if(phase!=='paused')return false;if(!walk.resume())return finish('revoked'),false;phase='run';return paint();},no),
   bookmark:guard(function(){
    if(!same()||phase!=='run')return false;
@@ -3574,6 +3620,9 @@ function relReviewedHost(handle,surface,clock){
    exist. It speaks nothing, saves nothing and charges nothing, and the card
    it ends on says so in those words, because that is what happened.
    settlement() stays a candidate prefix and is never read here.
+   That paragraph is 3 December's. Since 4 December qrGo mounts it from the
+   public panel with a settlement behind it (onEnd), and with opts it sounds
+   (relReviewedSound); without either it is still exactly the above.
    ============================================================ */
 var REL_REVIEWED_VIEW=null;
 var REL_REVIEWED_CLOCK={set:function(fn,ms){return setTimeout(fn,ms);},clear:function(t){clearTimeout(t);}};
@@ -3587,13 +3636,72 @@ function relReviewedKept(h){
 function relReviewedUnview(){
  var v=REL_REVIEWED_VIEW; REL_REVIEWED_VIEW=null;
  if(v&&v.obs)try{v.obs.disconnect();}catch(e){}}
+/* ============================================================
+   THE SESSION'S SOUND, 4 December. His words: "the quick release should also
+   have the same audio functionality as a normal release: speed, patterns,
+   audio, voice." The ordinary walker's sound is relStep's: the boundary mark,
+   the binaural bed through relTone, and the line through relSay, with the
+   advance moved to where the voice ends, Guided keeping its spacing and
+   Audiobook pausing rather than count a line nobody heard. This is that same
+   code, called per line by relReviewedHost instead of by relStep, because the
+   reviewed walker and not RUN decides which line is live.
+
+   voiced is fixed when the session mounts and never read again: qrGo sets it
+   only for a script generated and reviewed in Audio mode, so the only words
+   this can send to the voice are rows the reviewer passed with no clause of
+   the person's in them. A Text script mounts silent and stays silent, whatever
+   the Voice switch says afterwards. The tone and the marks carry nothing off
+   the device and follow the switch at every line, as the ordinary run does.
+   ============================================================ */
+function relReviewedSound(voiced,onHalt){
+ return Object.freeze({
+  /* st is the painted step; hold(ms,alt) moves this line's advance; halt(why)
+     pauses on this line; step is the reviewed walker's, for the line after */
+  say:function(st,hold,halt,step){
+   relBoundary(); relTone();
+   if(!voiced||!st||!relList(st))return false;
+   var listen=relListenMode(), raw=relSec(st)*1000, est=relStepSec(st)*1000,
+       gap=listen?0:relSpace()*1000;
+   if(!relSay(st,function(ms,played){
+     var measured=listen?played:ms;
+     if(!Number.isFinite(measured)||measured<raw*0.25){
+      if(listen){halt('Audiobook paused because the line ended too soon. Press Play to retry it.');return;}
+      hold(Math.max(0,est-ms));return;}
+     RUN.spokeMs+=measured; RUN.spokeW+=relWords(st.text);
+     hold(ms<gap?gap-ms:0);},
+    function(){
+     if(listen)halt('Audiobook paused because the voice stopped. Press Play to retry this line, or choose Guided to read it.');
+     else hold(est);})){
+    if(listen)halt(!relVoiceOn()?'Audiobook paused. Turn Voice on and press Play to hear this line.'
+     :'Audiobook could not start this line. Press Play to retry it.');
+    return false;}
+   /* the walker's own guard, the estimate plus nine seconds, for a voice
+      that never reports an end */
+   hold(est+9000,listen?function(){
+    halt('Audiobook paused because narration did not finish. Press Play to retry this line.');return false;
+   }:function(){
+    speakStop();RUN.studioLost=true;status(relStudioLostSay(0),'fail');return true;});
+   if(listen&&typeof studioWarm==='function'){
+    var soon=relSoon(step);
+    if(soon)studioWarm(soon.text,'list');}
+   return true;},
+  quiet:function(state){
+   RUN.tok++;
+   if(typeof speakStop==='function')speakStop();
+   if(typeof bedStop==='function')bedStop();
+   if(state==='complete')relMark('close'); else if(state==='stopped')relMark('halt');},
+  halted:function(why){if(typeof onHalt==='function')onHalt(why);}});}
 /* onEnd, optional, is the settlement the session ends into (qrGo, ui/
    quickrelease.js). It is called once with how the walk ended and answers a
    promise of the sentence the card then says in place of "Saving.". With
-   none the card says nothing was saved or charged, which is then true. */
-function relReviewedOpen(handle,onEnd){
+   none the card says nothing was saved or charged, which is then true.
+   opts, optional, {voice}: with it the session sounds (relReviewedSound), and
+   speaks only when voice is true. Without it, silent, as every caller before
+   4 December was. */
+function relReviewedOpen(handle,onEnd,opts){
  var h=document.getElementById('rel');
  if(!h||!RUN.open||RUN.phase!=='idle'||RUN.quickLimit==null||REL_REVIEWED_HOST||!handle||!handle.ok)return null;
+ var voiced=!!(opts&&opts.voice===true);
  relReviewedUnview(); relCss();
  h.style.display='flex'; document.body.classList.add('rel-on');
  h.innerHTML='<div class="rel-card rel-hz rel-fs rel-running rel-qr" data-ph="quick">'
@@ -3601,8 +3709,8 @@ function relReviewedOpen(handle,onEnd){
   +'<div class="rel-top" id="reltop"><span class="rel-qrw">Quick Release</span><span></span></div>'
   /* the prompt, pinned as the ordinary list pins it. The screen reader line
      lives here and is polite: the ordinary list keeps aria-live off because
-     it would talk over the voice, and this session has no voice */
-  +'<div class="rel-pr" id="relqrpr"><span></span><b></b><span class="rel-sr" id="relqrsay" aria-live="polite"></span></div>'
+     it would talk over the voice, and so does a session that speaks */
+  +'<div class="rel-pr" id="relqrpr"><span></span><b></b><span class="rel-sr" id="relqrsay" aria-live="'+(voiced?'off':'polite')+'"></span></div>'
   +'<div class="rel-scroll" id="relsc"><div id="relqr" data-relqr="'+esc(RUN.id)+'"></div></div>'
   +'<div class="rel-foot rel-act" id="relfoot">'
    +'<button class="btn rel-b" id="relqrpause" type="button" aria-label="Pause">'+relIc('pause')+'<span>Pause</span></button>'
@@ -3610,7 +3718,10 @@ function relReviewedOpen(handle,onEnd){
    +'<button class="btn rel-b" id="relqrbook" type="button" aria-pressed="false" aria-label="Bookmark this line">'+relIc('book')+'<span>Bookmark</span></button>'
   +'</div></div>';
  var surface=document.getElementById('relqr');
- var host=relReviewedHost(handle,surface,REL_REVIEWED_CLOCK);
+ /* an Audiobook pause the voice asked for is the same pause the button makes,
+    so the button turns to Play and the status line says why */
+ var sound=opts?relReviewedSound(voiced,function(why){paused(true);if(why)status(why,'fail');}):null;
+ var host=relReviewedHost(handle,surface,REL_REVIEWED_CLOCK,sound);
  /* refused: the setup card comes back, and nothing was started */
  if(!host){relRender();return null;}
  var v=REL_REVIEWED_VIEW={id:RUN.id,host:host,surface:surface,obs:null,ended:false,
@@ -3623,6 +3734,9 @@ function relReviewedOpen(handle,onEnd){
   book.disabled=on;}
  pause.onclick=function(){
   var on=pause.getAttribute('aria-label')==='Play';
+  /* a deliberate Play retries a voice this run had given up on, the
+     ordinary Play's rule in Audiobook */
+  if(on&&voiced&&relListenMode())RUN.studioLost=false;
   if(on?host.resume():host.pause())paused(!on);};
  stop.onclick=function(){host.stop();};
  book.onclick=function(){

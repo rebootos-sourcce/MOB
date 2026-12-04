@@ -929,7 +929,18 @@ function qrGo(text,ids,limit){
  relPick(ids,{quickLimit:qrPanelLimit(limit)});
  var runId=RUN.id, profile=CURP, scope='device:'+runId;
  if(!RUN.open||!RUN.plan.length){relClose();status(qrStartSay('authority'),'fail');return Promise.resolve(qrFail('plan'));}
- var usage=qrUsage(qrLocalTransport('text',null),runId,profile), j=null;
+ /* THE VOICE DECIDES THE MODE, AT THE PRESS AND NEVER AFTER, 4 December. With
+    Voice on, every line goes to the voice provider, and the person's own
+    clause in a line there is unapproved external narrative processing
+    (AR-22, engine/qrgen.js). So the script is generated and reviewed in
+    Audio mode, where qrCompose never puts their clause in and qrRuleReviewer
+    refuses a row that carries one, and only a session mounted from that
+    script may speak (relReviewedOpen's voice). Turning Voice on mid session
+    cannot make a Text script speak, because the session was mounted silent.
+    Speed and the binaural tone carry nothing off the device and need no
+    such fence. */
+ var mode=(typeof relVoiceOn==='function'&&relVoiceOn())?'audio':'text';
+ var usage=qrUsage(qrLocalTransport(mode,null),runId,profile), j=null;
  function context(){return RUN.open&&RUN.id===runId&&CURP===profile?{run:RUN,profile:profile,scope:scope}:null;}
  function mount(h){
   /* the token: this run's reservation, review and claim all came back */
@@ -939,8 +950,8 @@ function qrGo(text,ids,limit){
     if(!out.ok&&out.code==='terminal-observation')return j.cancel().then(function(){return qrEndSay({ok:true},usage);});
     if(QR_JOURNEY===j)QR_JOURNEY=null;
     if(out.ok&&out.status==='committed'&&typeof render==='function')render();
-    return qrEndSay(out,usage);});});}
- j=qrAuthorizedTextJourney(context,usage,qrRuleReviewer('text',null),mount,null);
+    return qrEndSay(out,usage);});},{voice:mode==='audio'});}
+ j=qrAuthorizedTextJourney(context,usage,qrRuleReviewer(mode,null),mount,null);
  QR_JOURNEY=j;
  return j.start('qr-'+runId,t).then(function(out){
   if(!out.ok&&QR_JOURNEY===j){QR_JOURNEY=null;RUN.qrAuth=null;
@@ -968,13 +979,23 @@ function qrPanelHtml(profile,limit,n,draft){
  return '<section class="qr-panel" aria-label="Quick Release">'
   +'<label class="qr-prompt" for="qr-text">What needs to be released?</label>'
   +'<textarea id="qr-text" rows="2"'+(QUICK_RELEASE_ENABLED?'':' disabled')+said+'>'+esc(typeof draft==='string'?draft:'')+'</textarea>'
-  /* Text is the one mode the reviewed session runs; Audio stays off, since
-     nothing in it speaks and a story fragment sent to the voice is AR-22 */
-  +'<div class="qr-controls"><button class="btn" type="button"'+(g.ok?' aria-pressed="true"':' disabled')+'>Text</button>'
-  +'<button class="btn" type="button" title="Audio is not available for Quick Release yet" disabled>Audio</button>'
-  +'<label class="qr-patterns"><span>Patterns</span><select id="qr-limit">'
-  +[25,50,100].map(function(n){return '<option value="'+n+'"'+(n===limit?' selected':'')+'>'+n+'</option>';}).join('')
-  +'</select></label></div>'
+  /* SPEED, PATTERNS, AUDIO, VOICE, 4 December, his words: "the quick release
+     should also have the same audio functionality as a normal release:
+     speed, patterns, audio, voice." This row was Text, a disabled Audio and
+     Patterns, because nothing in the reviewed session spoke and a story
+     fragment sent to the voice is AR-22. The session speaks now (qrGo), and
+     the fragment is kept off the voice by generating the whole script in
+     Audio mode whenever Voice is on, so the four cells are the ordinary
+     Release's own (ui/storyui.js, stFld and stSoundFlds), on the same
+     preferences, with this panel's Patterns, the run's ceiling, in the
+     second cell. Outside the app (a test reading this file alone) only
+     Patterns prints, since the cells' helpers are not there. */
+  +(function(){
+   var cells=typeof stSoundFlds==='function', sel='<select id="qr-limit">'
+    +[25,50,100].map(function(n){return '<option value="'+n+'"'+(n===limit?' selected':'')+'>'+n+'</option>';}).join('')+'</select>';
+   if(!cells)return '<div class="qr-controls"><label class="qr-patterns"><span>Patterns</span>'+sel+'</label></div>';
+   return '<div class="qr-controls rel-fields st-fields" style="--fldn:'+(2+stSoundN())+'">'
+    +stPaceFld('qr')+stFld('dose','Patterns',sel)+stSoundFlds('qr')+'</div>';})()
   +'<p id="qr-allowance" class="qr-note" aria-live="polite">'+esc(qrPanelAllowance(profile,limit))+'</p>'
   +(g.ok?'':'<p id="qr-unavailable" class="qr-note">'+esc(g.why)+'</p>')
   +'<button class="st-go" id="qr-go" type="button"'+off+said+'>Quick Release</button>'

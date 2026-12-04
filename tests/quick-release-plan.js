@@ -133,7 +133,12 @@ panel.set({source:'one',left:400});
 panel.flag(false);
 const h=panel.html(panel.p,50);
 ok('prompt and exactly three count options',h.includes('What needs to be released?')&&(h.match(/<option/g)||[]).length===3&&h.includes('value="50" selected'));
-ok('text audio and start all disabled',/<textarea[^>]+disabled/.test(h)&&/disabled>Text/.test(h)&&/disabled>Audio/.test(h)&&/id="qr-go"[^>]+disabled/.test(h));
+/* 4 December: the Text and Audio mode buttons are gone, replaced by the
+   ordinary Release's Speed, Audio and Voice cells (ui/storyui.js), which this
+   sandbox does not load, so only Patterns prints here; the browser gate
+   holds the four cells on the real page */
+ok('box and start disabled, no mode buttons, Patterns alone outside the app',/<textarea[^>]+disabled/.test(h)&&/id="qr-go"[^>]+disabled/.test(h)
+ &&!/>Text<|>Audio</.test(h)&&/<label class="qr-patterns"><span>Patterns<\/span><select id="qr-limit">/.test(h));
 ok('flag off: the panel says it is not available yet',h.includes('id="qr-unavailable"')&&h.includes('Not available yet.'));
 panel.flag(true);
 let g=panel.ready(panel.p,0),h2=panel.html(panel.p,50,0);
@@ -149,4 +154,17 @@ ok('change reads current native allowance',note.textContent.startsWith('3 patter
 ok('panel is wired before ordinary release markup and binding after render',story.indexOf('qrPanelHtml(CURP')<story.indexOf('id="strun"')&&story.includes('qrPanelBind(e,function(){return CURP;}'));
 ok('ordinary action and worked example branch retained',story.includes('if(go)go.onclick=function(){')&&story.includes('srcStoryReleaseIntegrity(entry,ids).ok')&&story.includes("var qrVisible=!showOnly()"));
 ok('preview uses scoped responsive controls',sheet.includes('.qr-controls{display:grid;')&&sheet.includes('minmax(0,1fr)'));
+/* THE VOICE DECIDES THE MODE, read off qrGo's own body: one mode, from
+   relVoiceOn, into the generator, the reviewer and the mount, so a script
+   that speaks was built and reviewed in Audio, where no clause of the
+   person's goes in (AR-22). The browser gate holds the behaviour. */
+const goBody=qr.slice(qr.indexOf('function qrGo('),qr.indexOf('function qrPanelLimit('));
+ok('qrGo reads one mode off relVoiceOn and hands it to generator, reviewer and mount',
+ /var mode=\(typeof relVoiceOn==='function'&&relVoiceOn\(\)\)\?'audio':'text';/.test(goBody)
+ &&goBody.includes('qrLocalTransport(mode,null)')&&goBody.includes('qrRuleReviewer(mode,null)')
+ &&goBody.includes("{voice:mode==='audio'}")&&!/qrLocalTransport\('text'|qrRuleReviewer\('text'/.test(goBody));
+ok('the row sits at the tap floor, select, box and switch alike',
+ sheet.includes('.qr-panel .qr-controls.st-fields .st-fld select{')&&/\.qr-panel \.qr-controls\.st-fields \.st-fld select\{[^}]*height:44px/.test(sheet)
+ &&sheet.includes('.qr-panel .qr-controls.st-fields .st-fld input{min-height:44px;height:44px}')
+ &&sheet.includes('.qr-panel .qr-controls.st-fields .st-relsws .ac-row{min-height:44px;height:44px}'));
 console.log(passed+' passed, 0 failed');

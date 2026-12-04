@@ -6280,6 +6280,20 @@ body.tab-story.st-full #stsrc:empty{display:none}
 .qr-controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.2fr);gap:6px;align-items:end}
 .qr-controls .btn,.qr-patterns select{min-height:44px;width:100%}
 .qr-patterns{display:flex;flex-direction:column;gap:3px;min-width:0;font-size:.78rem;color:var(--mid)}
+/* SPEED, PATTERNS, AUDIO, VOICE, 4 December: the row is the ordinary
+   Release's own cells (.rel-fields.st-fields, below), which outrank the
+   three track grid above, so the two panels read as one row twice. Its
+   Patterns is a select, which the cells' input rule does not reach, and its
+   controls stand at the 44px tap floor, the select, the box and the switch
+   bands alike, so the row is level with itself. */
+.qr-controls.st-fields{margin:0}
+/* each rule leads with .qr-panel: at the cells' own specificity it lost to
+   their 40px band on source order, measured 4 December */
+.qr-panel .qr-controls.st-fields .st-fld select{width:100%;max-width:72px;min-width:0;min-height:44px;height:44px;padding:0 4px;
+ background:transparent;color:var(--ink);border:1px solid var(--edge-2);border-radius:var(--r-xs);
+ font:inherit;font-variant-numeric:tabular-nums;font-size:15px;text-align:center}
+.qr-panel .qr-controls.st-fields .st-fld input{min-height:44px;height:44px}
+.qr-panel .qr-controls.st-fields .st-relsws .ac-row{min-height:44px;height:44px}
 .qr-note{margin:0;font-size:.78rem;line-height:1.4;color:var(--mid)}
 .qr-panel .st-go{margin-top:0}
 

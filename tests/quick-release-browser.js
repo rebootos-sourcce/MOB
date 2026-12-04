@@ -27,20 +27,35 @@ function ok(c,msg){if(c){pass++;console.log('PASS '+msg);}else{fail++;console.er
     await p.evaluate(()=>{if(typeof OB!=='undefined'&&OB.open&&typeof obClose==='function')obClose();loadP(0);setTab(TAB.IMPRINTS);render();});
     await p.locator('#strel .qr-panel').waitFor({state:'visible',timeout:15000});
     const state=await p.evaluate(()=>{
-     const panel=document.querySelector('#strel .qr-panel'),sel=panel.querySelector('#qr-limit'),btns=Array.from(panel.querySelectorAll('.qr-controls button'));
+     const panel=document.querySelector('#strel .qr-panel'),sel=panel.querySelector('#qr-limit');
      const ordinary=document.getElementById('strun'), budget=meterBudget(CURP);
+     const cells=Array.from(panel.querySelectorAll('.qr-controls > .st-fld'));
+     const orow=document.querySelector('#strel .st-rlfoot .rel-fields');
      return {personal:!showOnly(),prompt:panel.querySelector('label[for="qr-text"]').textContent,
-      /* the flag is on since 4 December: the box is open, Audio stays off, and
-         Text and Go are exactly what qrGoReady says for what is ticked now */
+      /* the flag is on since 4 December: the box is open and Go is exactly
+         what qrGoReady says for what is ticked now */
       disabled:(function(){const g=qrGoReady(CURP,stRelModel().sel.length);
-       return !panel.querySelector('#qr-text').disabled&&panel.querySelector('#qr-go').disabled===!g.ok&&btns.length===2&&btns[0].disabled===!g.ok&&btns[1].disabled;})(),
-      labels:btns.map(x=>x.textContent.trim()).join(','),options:Array.from(sel.options).map(x=>x.value).join(','),
+       return !panel.querySelector('#qr-text').disabled&&panel.querySelector('#qr-go').disabled===!g.ok;})(),
+      /* SPEED, PATTERNS, AUDIO, VOICE, 4 December: the ordinary row's four
+         cells, its headers in its order, on its preferences, no mode buttons */
+      heads:cells.map(c=>c.querySelector('.st-fldh').textContent.trim()).join(','),
+      oheads:Array.from(orow.querySelectorAll(':scope > .st-fld')).map(c=>c.querySelector('.st-fldh').textContent.trim()).join(','),
+      fldn:panel.querySelector('.qr-controls').style.getPropertyValue('--fldn')===orow.style.getPropertyValue('--fldn'),
+      prefs:document.getElementById('qrpace').value===String(RUN.pace)&&
+       document.getElementById('qrtone').getAttribute('aria-checked')===String(relToneOn())&&
+       document.getElementById('qrvoice').getAttribute('aria-checked')===String(relVoiceWanted())&&
+       document.getElementById('qrtone').getAttribute('aria-checked')===document.getElementById('strtone').getAttribute('aria-checked')&&
+       document.getElementById('qrvoice').getAttribute('aria-checked')===document.getElementById('strvoice').getAttribute('aria-checked'),
+      modes:!Array.from(panel.querySelectorAll('button')).some(x=>/^(Text|Audio)$/.test(x.textContent.trim())),
+      options:Array.from(sel.options).map(x=>x.value).join(','),
       value:sel.value,summary:panel.querySelector('#qr-allowance').textContent,left:budget.left,
       first:Math.min(budget.cap,25),above:!!(ordinary&&(panel.compareDocumentPosition(ordinary)&Node.DOCUMENT_POSITION_FOLLOWING)),
-      ordinaryHeading:!!document.querySelector('#strel .st-rlhd'),ids:['qr-text','qr-limit','qr-go','qr-allowance'].every(id=>document.querySelectorAll('#'+id).length===1)};
+      ordinaryHeading:!!document.querySelector('#strel .st-rlhd'),ids:['qr-text','qr-limit','qr-go','qr-allowance','qrpace','qrtone','qrvoice'].every(id=>document.querySelectorAll('#'+id).length===1)};
     });
     ok(state.personal&&state.prompt==='What needs to be released?',tag+'personal Imprints prompt');
-    ok(state.disabled&&state.labels==='Text,Audio',tag+'box open, Audio off, Text and Go as qrGoReady says');
+    ok(state.disabled&&state.modes,tag+'box open, Go as qrGoReady says, no Text or Audio mode button');
+    ok(state.heads==='Speed,Patterns,Audio,Voice'&&state.heads===state.oheads&&state.fldn,tag+'the ordinary Release row\'s four cells, in its order: '+state.heads);
+    ok(state.prefs,tag+'Speed, Audio and Voice read the same preferences the ordinary row shows');
     ok(state.options==='25,50,100'&&state.value==='25',tag+'pattern options');
     ok(state.summary.startsWith(state.left+' ')&&state.summary.includes('(local estimate)')&&state.summary.includes(state.first+' maximum'),tag+'native allowance and bounded first run');
     ok(state.above&&!state.ordinaryHeading&&state.ids,tag+'single panel above ordinary Release');
@@ -50,19 +65,25 @@ function ok(c,msg){if(c){pass++;console.log('PASS '+msg);}else{fail++;console.er
     await p.evaluate(()=>stRelPanel());
     ok(await p.locator('#qr-limit').inputValue()==='100',tag+'selection survives redraw');
     const geometry=await p.evaluate(()=>{
-     const panel=document.querySelector('.qr-panel'),row=panel.querySelector('.qr-controls'),r=row.getBoundingClientRect(),a=[...row.querySelectorAll('button,select')].map(x=>x.getBoundingClientRect());
+     const panel=document.querySelector('.qr-panel'),row=panel.querySelector('.qr-controls'),r=row.getBoundingClientRect();
+     const c=[...row.querySelectorAll(':scope > .st-fld')].map(x=>x.getBoundingClientRect());
+     const k=[...row.querySelectorAll('input,select')].map(x=>x.getBoundingClientRect());
      const q=panel.getBoundingClientRect();
-     return {fits:a.every(x=>x.width>0&&x.height>=43&&x.left>=r.left-1&&x.right<=r.right+1)&&a.every((x,i)=>!i||x.left>=a[i-1].right-1),
+     /* symmetry: equal cells side by side inside the row, and the box and the
+        select at the 44px floor, level with each other */
+     return {fits:c.length>=2&&c.every(x=>x.width>0&&x.left>=r.left-1&&x.right<=r.right+1)&&c.every((x,i)=>!i||x.left>=c[i-1].right-1)
+       &&c.every(x=>Math.abs(x.width-c[0].width)<=1),
+      touch:k.length===2&&k.every(x=>x.height>=43.5)&&Math.abs(k[0].top-k[1].top)<=1,
       row:r.width>0&&r.left>=q.left-1&&r.right<=q.right+1,overflow:panel.scrollWidth<=panel.clientWidth+1};
     });
-    ok(geometry.fits&&geometry.row&&geometry.overflow,tag+'horizontal touch controls without overflow');
+    ok(geometry.fits&&geometry.touch&&geometry.row&&geometry.overflow,tag+'equal cells, controls at the tap floor and level, no overflow '+JSON.stringify(geometry));
     // A horizontal bounding box can pass while a scroll parent clips the row.
     // Every preview control and the allowance must be inside the middle pane
     // and above the ordinary footer, before any scroll into view.
     const vertical=await p.evaluate(()=>{
      const mid=document.querySelector('#strel .st-rlmid'),foot=document.querySelector('#strel .st-rlfoot');
      const mr=mid.getBoundingClientRect(),fr=foot.getBoundingClientRect();
-     return [...mid.querySelectorAll('.qr-panel textarea,.qr-controls button,#qr-limit,#qr-allowance,#qr-go')].every(el=>{
+     return [...mid.querySelectorAll('.qr-panel textarea,.qr-controls .st-fld,#qr-limit,#qr-allowance,#qr-go')].every(el=>{
       const r=el.getBoundingClientRect();
       return r.height>0&&r.top>=mr.top-1&&r.bottom<=mr.bottom+1&&r.bottom<=fr.top+1;
      });
@@ -359,7 +380,7 @@ function ok(c,msg){if(c){pass++;console.log('PASS '+msg);}else{fail++;console.er
     });
     ok(guided.ok,tag+'native synthetic guided session render timing pause stop bookmark cleanup '+JSON.stringify(guided));
 
-    // Drive the real Text/Quick Release controls with a disposable synthetic
+    // Drive the real Quick Release box, Patterns and Go with a disposable synthetic
     // handler. Production binding stays disabled; no private capture or writes.
     /* this drives its own synthetic journey over a panel with the production
        binding off; since the flag shipped on (4 December) it holds the flag
@@ -368,16 +389,17 @@ function ok(c,msg){if(c){pass++;console.log('PASS '+msg);}else{fail++;console.er
      QUICK_RELEASE_ENABLED=false;
      setTab(TAB.IMPRINTS);render();stRelPanel();
      const panel=document.querySelector('#strel .qr-panel'),input=panel&&panel.querySelector('#qr-text'),go=panel&&panel.querySelector('#qr-go');
-     const text=panel&&panel.querySelector('.qr-controls button'),select=panel&&panel.querySelector('#qr-limit');
+     /* the Text button this drove to open the box is gone, 4 December; the
+        test-only handler below opens the box itself */
+     const select=panel&&panel.querySelector('#qr-limit');
      const n=Object.values(BY).find(x=>x&&x.cf);
-     if(!input||!go||!text||!select||!n||!input.disabled||!go.disabled||!text.disabled)return {ok:false,why:'preview'};
+     if(!input||!go||!select||!n||!input.disabled||!go.disabled)return {ok:false,why:'preview'};
      const before=JSON.stringify(CURP.meter),work=JSON.stringify(CURP.work),profile=CURP,priorDose=RUN.dose;
      let sent=0,reviewed=0,scope='synthetic-text-control',journey=null,owner=null,task=null,seq=0,jobs=new Map();
      const surface=document.createElement('div'),clock={set(fn){const id=++seq;jobs.set(id,fn);return id;},clear(id){jobs.delete(id);}};
      const fixture='Synthetic concern about a meeting';
      try{
       // Test-only handler on the actual panel controls; never registered by app.
-      text.disabled=false;text.onclick=()=>{input.disabled=false;go.disabled=false;};
       go.onclick=()=>{
        if(task||input.value!==fixture)return;
        const limit=+select.value;input.value='';go.disabled=true;
@@ -390,7 +412,7 @@ function ok(c,msg){if(c){pass++;console.log('PASS '+msg);}else{fail++;console.er
        journey=qrTextJourney(owner,()=>RUN.open&&RUN.id===id&&CURP===profile&&scope==='synthetic-text-control',h=>relReviewedHost(h,surface,clock));
        task=journey.start('text-control-fixture',fixture);
       };
-      text.click();input.value=fixture;select.value='50';select.dispatchEvent(new Event('change'));go.click();go.click();
+      input.disabled=false;go.disabled=false;input.value=fixture;select.value='50';select.dispatchEvent(new Event('change'));go.click();go.click();
       if(!task||!(await task).ok)return {ok:false,why:'launch'};
       const row=surface.querySelector('[aria-current="true"]');
       const started=!!row&&row.textContent.includes('holding concern 0')&&RUN.quickLimit===50&&input.value===''&&sent===1&&reviewed===1&&journey.state().acknowledged===0;
@@ -400,12 +422,12 @@ function ok(c,msg){if(c){pass++;console.log('PASS '+msg);}else{fail++;console.er
       return {ok:started&&exact&&JSON.stringify(CURP.meter)===before&&JSON.stringify(CURP.work)===work,sent,reviewed,reach:prefix&&prefix.reach};
      }finally{
       if(journey)journey.cancel();else if(owner)owner.cancel();
-      input.value='';input.disabled=true;go.disabled=true;text.disabled=true;go.onclick=null;text.onclick=null;
+      input.value='';input.disabled=true;go.disabled=true;go.onclick=null;
       relReviewedDispose();RUN.dose=priorDose;relClose();stRelPanel();
      }
     });
     await p.evaluate(()=>{QUICK_RELEASE_ENABLED=true;stRelPanel();});
-    ok(textJourney.ok,tag+'real Text controls through reviewed native candidate journey '+JSON.stringify(textJourney));
+    ok(textJourney.ok,tag+'real panel box, Patterns and Go through reviewed native candidate journey '+JSON.stringify(textJourney));
 
     // The connected native mount, 3 December: the same reviewed host, on the
     // one surface a person can see (relReviewedOpen in the Release screen),
@@ -708,6 +730,169 @@ function ok(c,msg){if(c){pass++;console.log('PASS '+msg);}else{fail++;console.er
     const closed=await p.evaluate(()=>({open:RUN.open,auth:RUN.qrAuth,left:meterBudget(CURP).left,runs:CURP.meter.qr.runs.length,j:QR_JOURNEY}));
     ok(!closed.open&&closed.auth===null&&closed.j===null&&closed.left===end.left&&closed.runs===end.runs,tag+'Done closes it and nothing moves again '+JSON.stringify(closed));
     ok(errors.length===0,tag+'no page errors '+errors.join(' | '));
+    await p.evaluate(()=>localStorage.clear());
+   }catch(e){ok(false,tag+String(e.message));}
+   finally{await p.close();}
+  }
+  /* ============================================================
+   GO WITH SOUND, 4 December, at both widths. His words: "the quick release
+   should also have the same audio functionality as a normal release:
+   speed, patterns, audio, voice." A real Go press from the panel's own
+   controls, the real reviewed session, the real binaural bed and the real
+   studio voice path (speakStudio, an Audio element, its own onended), with
+   one thing replaced: authVoice, the network call, answers a locally made
+   WAV as long as the line, because every remote request here is blocked.
+   What it holds:
+   - Speed on the Quick Release row sets the pace the session reads and the
+     voice plays at;
+   - with Voice on, the script is generated and reviewed in Audio mode, and
+     every line sent to the voice is one qrSafetyCheck passed in this run,
+     with no word of the person's own clause in it;
+   - the voice is heard to its end (the walker credits only a line that
+     played at least a quarter of its length), the bed sounds at the live
+     address's own frequency, and Pause quiets both;
+   - Audiobook pauses on a line the voice could not say, rather than count it;
+   - with Voice off the run is Text, nothing is sent to the voice, and the
+     tone still plays;
+   - known bad: a safety check that refuses every row means nothing is ever
+     spoken and nothing is charged.
+   ============================================================ */
+  for(const [w,h] of [[1600,1000],[390,844]]){
+   const tag='Go with sound '+w+'x'+h+' ';
+   const p=await b.newPage({viewport:{width:w,height:h},hasTouch:w<600,isMobile:w<600,reducedMotion:'reduce'});
+   const errors=[];p.on('pageerror',e=>errors.push(String(e.message)));
+   await p.route(/^https?:\/\//,r=>r.abort());
+   try{
+    await p.goto('file://'+FILE+'?dev=1',{waitUntil:'load'});
+    await p.waitForFunction(()=>document.documentElement.getAttribute('data-boot')==='ok',null,{timeout:30000});
+    await p.waitForFunction(()=>document.body.classList.contains('booted'),null,{timeout:15000});
+    await p.evaluate(()=>{
+     if(typeof OB!=='undefined'&&OB.open&&typeof obClose==='function')obClose();
+     setTab(TAB.IMPRINTS);render();
+     /* each run below on its own two addresses: a second Quick Release on
+        addresses a first one charged is refused by qrCompose before any of
+        this runs (engine/qrgen.js, found 4 December on the build before this
+        change too), and that is not what this section measures */
+     const cf=Object.values(BY).filter(x=>x&&x.cf);
+     window.__pick=k=>{Object.keys(IMP_PICK).forEach(i=>{delete IMP_PICK[i];});cf.slice(k,k+2).forEach(n=>{IMP_PICK[n.i]=true;ST_OFF[n.i]=false;});stRelPanel();};
+     __pick(0);
+     relAudioSet('tone',true);relAudioSet('voice',true);relAudioSet('releaseMode','guided');RUN.dose=25;
+     /* the spies, each recording and then calling the real thing */
+     const T=window.__qs={voice:[],said:[],passed:[],modes:[],bed:[]};
+     /* every line handed to the voice, cached or not; authVoice above it sees
+        only the ones not already rendered this visit (STUDIO_KEEP) */
+     const ss=speakStudio;speakStudio=function(text){T.said.push(text);return ss.apply(this,arguments);};
+     const wav=sec=>{const r=8000,n=Math.max(1,Math.round(sec*r)),d=new DataView(new ArrayBuffer(44+n*2)),s=(o,t)=>{for(let i=0;i<t.length;i++)d.setUint8(o+i,t.charCodeAt(i));};
+      s(0,'RIFF');d.setUint32(4,36+n*2,true);s(8,'WAVEfmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);
+      d.setUint32(24,r,true);d.setUint32(28,r*2,true);d.setUint16(32,2,true);d.setUint16(34,16,true);s(36,'data');d.setUint32(40,n*2,true);
+      for(let i=0;i<n;i++)d.setInt16(44+i*2,Math.round(8000*Math.sin(i*2*Math.PI*220/r)),true);
+      return new Blob([d.buffer],{type:'audio/wav'});};
+     T.fail=0;
+     authVoice=function(text,style){T.voice.push(text);
+      if(T.fail)return Promise.resolve({ok:false,status:503});
+      /* as long as a spoken line takes, so the walker credits it as heard */
+      return Promise.resolve({ok:true,blob:wav(0.6*relSec({kind:'head',text:text}))});};
+     const sc=qrSafetyCheck;qrSafetyCheck=function(row,pv,ctx){const r=sc(row,pv,ctx);if(r&&r.ok&&T.refuse)return {ok:false,rule:'gate-known-bad'};
+      if(r&&r.ok)T.passed.push(row.text);return r;};
+     const qc=qrCompose;qrCompose=function(req,o){T.modes.push(o&&o.mode);return qc(req,o);};
+     const bf=bedFollow;bedFollow=function(hz){T.bed.push(hz);return bf.apply(this,arguments);};
+     stRelPanel();});
+    /* SPEED, through the row's own field */
+    await p.locator('#qrpace').scrollIntoViewIfNeeded();
+    await p.fill('#qrpace','2');await p.locator('#qrpace').press('Tab');
+    const paced=await p.evaluate(()=>({pace:RUN.pace,ord:document.getElementById('strpace').value}));
+    ok(paced.pace===2&&paced.ord==='2',tag+'Speed on the Quick Release row sets the one pace, and the ordinary row reads it '+JSON.stringify(paced));
+    /* AUDIO, through the row's own switch, off and on again */
+    /* on a touch screen the first tap on a switch opens its meaning (the
+       unpack rule, the same on the ordinary row's switch before this change)
+       and the next one acts, so this taps until it moves, at most twice */
+    const press=async id=>{const was=await p.evaluate(()=>relToneOn());let taps=0;
+     while(taps<2&&await p.evaluate(w=>relToneOn()===w,was)){await p.click('#'+id);taps++;}return taps;};
+    const t1=await press('qrtone');
+    const off=await p.evaluate(()=>({tone:relToneOn(),ord:document.getElementById('strtone').getAttribute('aria-checked'),me:document.getElementById('qrtone').getAttribute('aria-checked')}));
+    const t2=await press('qrtone');
+    const on=await p.evaluate(()=>relToneOn());
+    ok(!off.tone&&off.ord==='false'&&off.me==='false'&&on&&t1===(w<600?2:1)&&t2===t1,tag+'Audio on the Quick Release row is the one tone switch, both rows agree '+JSON.stringify({off,on,taps:[t1,t2]}));
+    const before=await p.evaluate(()=>({left:meterBudget(CURP).left,runs:CURP.meter.qr.runs.length}));
+    const words='I keep bracing for the worst when my boss calls';
+    await p.fill('#qr-text',words);
+    await p.click('#qr-go');
+    await p.waitForSelector('#relqr [data-relh]',{timeout:60000});
+    /* three lines heard to their end */
+    await p.waitForFunction(()=>RUN.spokeW>0&&__qs.voice.length>=3,null,{timeout:60000});
+    const live=await p.evaluate(()=>{
+     const T=__qs,row=document.querySelector('#relqr [aria-current="true"]'),ip=row.getAttribute('data-relh').split(':'),at=relAt(+ip[0]);
+     const want=releaseRegister(at.n,relRegisterMode()),st=bedState();
+     return {modes:[...new Set(T.modes)],voice:T.said.slice(),passedAll:T.said.every(t=>T.passed.includes(t)),
+      boss:T.said.some(t=>/boss|calls|bracing/i.test(t)),spokeW:RUN.spokeW,spokeMs:RUN.spokeMs,
+      bed:st.on,carrier:st.carrier,want:want&&want.hz,followed:T.bed.length,
+      live:document.getElementById('relqrsay').getAttribute('aria-live'),rate:STUDIO.el?STUDIO.el.playbackRate:null};});
+    ok(live.modes.length===1&&live.modes[0]==='audio',tag+'with Voice on the script is generated and reviewed in Audio mode only '+JSON.stringify(live.modes));
+    ok(live.passedAll&&live.voice.length>=3,tag+'every line sent to the voice passed qrSafetyCheck in this run ('+live.voice.length+' sent)');
+    ok(!live.boss,tag+'no word of the person\'s own clause reaches the voice');
+    ok(live.spokeW>0&&live.spokeMs>0,tag+'lines played to their end through the studio voice path '+JSON.stringify({w:live.spokeW,ms:Math.round(live.spokeMs)}));
+    ok(live.bed&&live.followed>0&&Math.abs(live.carrier-live.want)<0.5,tag+'the binaural bed sounds at the live address\'s own frequency '+JSON.stringify({carrier:live.carrier,want:live.want}));
+    ok(live.live==='off',tag+'a speaking session keeps its screen reader line quiet so it does not talk over the voice');
+    ok(live.rate===null||Math.abs(live.rate-1.8)<0.01,tag+'the voice plays at the Speed set, clamped where speakStudio clamps it '+live.rate);
+    /* a redraw while it plays leaves the tone alone */
+    const kept=await p.evaluate(()=>{relRender();return bedState().on;});
+    ok(kept,tag+'a redraw under the session does not stop the tone');
+    /* PAUSE quiets both, PLAY says the same line again */
+    const paused=await p.evaluate(async()=>{
+     const n=__qs.said.length,row=document.querySelector('#relqr [aria-current="true"]').getAttribute('data-relh');
+     document.getElementById('relqrpause').click();
+     const quiet=STUDIO.el===null;await new Promise(r=>setTimeout(r,800));
+     const still=__qs.said.length===n&&document.querySelector('#relqr [aria-current="true"]').getAttribute('data-relh')===row;
+     const bedOff=!bedState().on;
+     document.getElementById('relqrpause').click();
+     await new Promise(r=>setTimeout(r,50));
+     return {quiet,still,bedOff,again:__qs.said.length===n+1,same:__qs.said[n]===__qs.said[n-1]};});
+    ok(paused.quiet&&paused.still&&paused.bedOff&&paused.again&&paused.same,tag+'Pause stops the voice and the tone and holds the line; Play asks for it again '+JSON.stringify(paused));
+    /* End session: charged for what was reached, as before */
+    await p.click('#relqrstop');
+    await p.waitForFunction(()=>{const e=document.querySelector('.rel-qrend');return e&&!/Saving\./.test(e.textContent);},null,{timeout:60000});
+    const end=await p.evaluate(b=>({card:document.querySelector('.rel-qrend').textContent,spent:b.left-meterBudget(CURP).left,runs:CURP.meter.qr.runs.length-b.runs,
+     playing:!!STUDIO.el}),before);
+    ok(/Saved to your record\./.test(end.card)&&end.runs===1&&end.spent>=1&&!end.playing,tag+'End session settles once for what was reached and leaves nothing playing '+JSON.stringify(end));
+    await p.click('#relqrdone');
+    /* AUDIOBOOK: a line the voice could not say pauses the session, never counted */
+    const book=await p.evaluate(async()=>{
+     /* the cache would answer a line already heard, so the voice is not asked */
+     STUDIO_KEEP=Object.create(null);STUDIO_KEEP_AT=[];
+     __pick(2);__qs.fail=1;relAudioSet('releaseMode','listen');RUN.studioLost=false;stRelPanel();
+     const go=await qrGo('I keep bracing for the worst when my boss calls',stRelModel().sel.map(n=>n.i),25);
+     for(let i=0;i<60&&document.getElementById('relqrpause')&&document.getElementById('relqrpause').getAttribute('aria-label')!=='Play';i++)await new Promise(r=>setTimeout(r,100));
+     const st=QR_JOURNEY&&QR_JOURNEY.state();
+     if(!document.getElementById('relqrpause'))return {go,mounted:false,end:(document.querySelector('.rel-qrend')||{}).textContent};
+     const out={play:document.getElementById('relqrpause').getAttribute('aria-label'),ack:st&&st.acknowledged,phase:st&&st.phase};
+     __qs.fail=0;relAudioSet('releaseMode','guided');
+     document.getElementById('relqrstop').click();
+     for(let i=0;i<50&&!(document.querySelector('.rel-qrend')&&!/Saving\./.test(document.querySelector('.rel-qrend').textContent));i++)await new Promise(r=>setTimeout(r,100));
+     out.card=document.querySelector('.rel-qrend').textContent;document.getElementById('relqrdone').click();return out;});
+    ok(book.play==='Play'&&book.ack===0&&book.phase==='paused'&&/Nothing was saved and nothing was charged|No line was reached/.test(book.card),
+     tag+'Audiobook pauses on a line the voice could not say and charges nothing for it '+JSON.stringify(book));
+    /* VOICE OFF: a Text run, nothing to the voice, the tone still plays */
+    const text=await p.evaluate(async()=>{
+     __pick(4);relAudioSet('voice',false);stRelPanel();__qs.voice.length=0;__qs.said.length=0;__qs.modes.length=0;
+     await qrGo('I keep bracing for the worst when my boss calls',stRelModel().sel.map(n=>n.i),25);
+     await new Promise(r=>setTimeout(r,1500));
+     const out={modes:[...new Set(__qs.modes)],voice:__qs.said.length,bed:bedState().on,live:document.getElementById('relqrsay').getAttribute('aria-live'),
+      ack:QR_JOURNEY&&QR_JOURNEY.state().phase};
+     document.getElementById('relqrstop').click();
+     for(let i=0;i<50&&!(document.querySelector('.rel-qrend')&&!/Saving\./.test(document.querySelector('.rel-qrend').textContent));i++)await new Promise(r=>setTimeout(r,100));
+     document.getElementById('relqrdone').click();return out;});
+    ok(text.modes.length===1&&text.modes[0]==='text'&&text.voice===0&&text.bed&&text.live==='polite'&&text.ack==='run',
+     tag+'Voice off: a Text run, nothing sent to the voice, the tone still plays '+JSON.stringify(text));
+    /* KNOWN BAD: the safety check refuses, so nothing is spoken or charged */
+    const bad=await p.evaluate(async b=>{
+     __pick(6);relAudioSet('voice',true);stRelPanel();__qs.voice.length=0;__qs.said.length=0;__qs.refuse=1;const left=meterBudget(CURP).left;
+     const out=await qrGo('I keep bracing for the worst when my boss calls',stRelModel().sel.map(n=>n.i),25);
+     await new Promise(r=>setTimeout(r,300));
+     const res={code:out.code,voice:__qs.said.length,host:!!REL_REVIEWED_HOST,left:meterBudget(CURP).left===left,open:RUN.open};
+     __qs.refuse=0;return res;});
+    ok(bad.code==='review-refused'&&bad.voice===0&&!bad.host&&bad.left&&!bad.open,tag+'known bad: a refused safety check means nothing spoken, no session, nothing charged '+JSON.stringify(bad));
+    ok(errors.length===0,tag+'no page errors '+errors.join(' | '));
+    if(OUT){fs.mkdirSync(OUT,{recursive:true});await p.evaluate(()=>{relClose();setTab(TAB.IMPRINTS);render();});await p.locator('.qr-panel').screenshot({path:path.join(OUT,'sound-panel-'+w+'x'+h+'.png')});}
     await p.evaluate(()=>localStorage.clear());
    }catch(e){ok(false,tag+String(e.message));}
    finally{await p.close();}
