@@ -177,12 +177,12 @@ function pracCss(){
   '.pr-fig-cv{position:absolute;inset:0;width:100%;height:100%}',
   '.pr-fig-ov{position:absolute;inset:0;width:100%;height:100%}',
   '.pr-fig-ring{pointer-events:none}',
-  /* THE HIT TARGET IS THE WHOLE DISK, not its stroke: a transparent fill with
-     pointer-events:all catches a finger anywhere inside the circle, the way
+  /* THE HIT TARGET IS THE WHOLE CELL, not its stroke: a transparent fill with
+     pointer-events:all catches a finger anywhere inside the shape, the way
      the Body page's own seat arcs widen a thin stroke into a 40 unit band to
-     meet the same 44px floor (pracArcs, round QB). r is picked in viewBox
-     units so it clears 22px of radius at the figure's narrowest rendered
-     width, a 320px phone showing one 100-unit-wide view: see pracFigOverlay. */
+     meet the same 44px floor (pracArcs, round QB). Each cell is the part of
+     its place's reach nearer to it than to any other place, PRAC_REACH and
+     pracFigCells, because a whole disc per place overlapped its neighbours. */
   '.pr-fig-hit{cursor:pointer;pointer-events:all;fill:transparent}',
   '.pr-fig-hit:focus{outline:none}',
   '.pr-fig-hit.pr-sel{stroke:currentColor;stroke-opacity:.9!important}',
@@ -587,18 +587,64 @@ function pracFigPlaces(carry){
 function pracFigViews(v){
  if(v==='both')return [0,1];
  return [v==='back'?1:0];}
+/* HOW FAR A PRESS REACHES FROM A PLACE, in viewBox units. 7.8 clears 22px
+   of radius at the figure's narrowest rendered width, a 320px phone showing
+   one view (tests/design.js reads it off data-reach). It used to be the
+   radius of a disc per place, and a disc that size overlapped every
+   neighbour it had: carried places sit a median 1.3 units apart and the
+   closest two 0.15, so at 1600 wide each 68px disc covered dozens of others
+   and a press on Fear's own centre landed on whichever disc was drawn last
+   (tests/collide.js, the practitioner page, 106 of 125 controls). */
+var PRAC_REACH=7.8;
+/* EACH PLACE OWNS THE POINTS NEARER TO IT THAN TO ANY OTHER, out to the
+   reach and no further, which is the Body page's own answer to a press
+   (bmPick, ui/map.js: the nearest place within its reach wins) drawn as
+   shapes so the browser can hit test them. A polygon around the reach,
+   circumscribed so the reach is never short, is cut by the perpendicular
+   bisector toward every place close enough to share it. The cells cannot
+   overlap and their union is exactly the union of every place's reach disc,
+   so no place loses a point a finger near it could have pressed, and a
+   crowded place gets its share instead of its neighbour's. Pure geometry
+   over the points it is handed, which are one figure's views at a time. */
+function pracFigCells(pts,R){
+ var N=32, k=R/Math.cos(Math.PI/N);
+ return pts.map(function(a,i){
+  var poly=[];
+  for(var j=0;j<N;j++){var t=j/N*2*Math.PI; poly.push([a[0]+k*Math.cos(t),a[1]+k*Math.sin(t)]);}
+  pts.forEach(function(b,m){
+   if(m===i||!poly.length)return;
+   var dx=b[0]-a[0], dy=b[1]-a[1]; if(dx*dx+dy*dy>4*k*k)return;
+   /* keep p where it is no further from a than from b */
+   var c=(b[0]*b[0]+b[1]*b[1]-a[0]*a[0]-a[1]*a[1])/2;
+   var side=function(p){return p[0]*dx+p[1]*dy-c;}, nx=[];
+   poly.forEach(function(p,q){
+    var r=poly[(q+1)%poly.length], sp=side(p), sr=side(r);
+    if(sp<=0)nx.push(p);
+    if((sp<0&&sr>0)||(sp>0&&sr<0)){var u=sp/(sp-sr); nx.push([p[0]+u*(r[0]-p[0]),p[1]+u*(r[1]-p[1])]);}});
+   poly=nx;});
+  return poly;});}
 function pracFigOverlay(places,reduced){
- var out=[];
+ var marks=[];
  places.forEach(function(x){
   pracFigViews(x.p.view).forEach(function(v){
    if(reduced&&v!==(PRAC_FACE==='back'?1:0))return;
-   var x0=bmPlaceX(x.p,v)+bmVX(v), y0=x.p.y;
-   out.push('<circle class="pr-fig-ring" cx="'+x0.toFixed(1)+'" cy="'+y0.toFixed(1)+'" r="1.8" fill="none" '
-    +'stroke="'+seatCol(x.b)+'" stroke-width="1.1"/>'
-    +'<circle class="pr-fig-hit" cx="'+x0.toFixed(1)+'" cy="'+y0.toFixed(1)+'" r="7.8" stroke="'+seatCol(x.b)+'" stroke-width="0"'
-    +' data-prd="addr:'+x.i+'" tabindex="0" role="button" aria-label="'+esc(BY[x.i]?BY[x.i].k:'')+'">'
-    +'<title>'+esc(BY[x.i]?BY[x.i].k:'')+'</title></circle>');});});
- return out.join('');}
+   marks.push({x:x, at:[bmPlaceX(x.p,v)+bmVX(v), x.p.y]});});});
+ var cells=pracFigCells(marks.map(function(m){return m.at;}),PRAC_REACH);
+ var rings=[], hits=[];
+ marks.forEach(function(m,j){
+  var x=m.x, nm=esc(BY[x.i]?BY[x.i].k:'');
+  rings.push('<circle class="pr-fig-ring" cx="'+m.at[0].toFixed(1)+'" cy="'+m.at[1].toFixed(1)+'" r="1.8" fill="none" '
+   +'stroke="'+seatCol(x.b)+'" stroke-width="1.1"/>');
+  /* three places, not one: two carried places 0.15 apart get cells a
+     fraction of a unit wide, and rounding to tenths moved the edge between
+     them past one of the places it was dividing */
+  hits.push('<path class="pr-fig-hit" d="M'+cells[j].map(function(p){return p[0].toFixed(3)+' '+p[1].toFixed(3);}).join('L')+'Z"'
+   +' data-reach="'+PRAC_REACH+'" stroke="'+seatCol(x.b)+'" stroke-width="0"'
+   +' data-prd="addr:'+x.i+'" tabindex="0" role="button" aria-label="'+nm+'">'
+   +'<title>'+nm+'</title></path>');});
+ /* every ring before every cell, so no ring is ever drawn over a
+    neighbour's cell; the rings take no pointer either way */
+ return rings.join('')+hits.join('');}
 /* reduced: true below 900px, one figure, front or back, with the toggle
    pills; false (or omitted) above it, both figures side by side the way the
    real Body page's own two panels sit, because a practitioner reading a

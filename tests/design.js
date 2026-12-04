@@ -390,11 +390,16 @@ console.log('\n=== 8 \u00b7 the tap floor. 44 by 44, every interactive element. 
 console.log('\n=== 8b · the Practitioner page\'s own targets, gate 8 cannot see ===');
 /* GATE 8 WALKS button,select,input,textarea,[role=tab], and a place ring on
    the body figure (ui/practitioner.js, pracFig) is none of those: it is an
-   svg circle with role="button", because a 112-address figure drawn as a
+   svg shape with role="button", because a 112-address figure drawn as a
    grid of real <button>s would break the figure's own geometry. Its hit
-   target is a disk, not a button box, so this reads its radius rather than
-   a bounding rect: the plan's own floor is 22px of radius, measured against
-   the figure's narrowest rendered width, a 390px phone showing one view. */
+   target is the part of a place's reach nearer to it than to any other
+   place (pracFigCells), so this reads that reach, data-reach, rather than a
+   bounding rect: the plan's own floor is 22px of radius, measured against
+   the figure's narrowest rendered width, a 390px phone showing one view.
+   It read the attribute r while each target was a whole disc of that
+   radius, and the discs overlapped one another, which tests/collide.js
+   caught at 1600; the reach is the same number, kept, now cut between
+   neighbours instead of drawn over them. */
 {
  const page3b=await browser.newPage({viewport:{width:390,height:844}});
  await page3b.goto(FILE,{waitUntil:'load'}); await booted(page3b); await page3b.waitForTimeout(900);
@@ -410,8 +415,8 @@ console.log('\n=== 8b · the Practitioner page\'s own targets, gate 8 cannot see
   const svg=document.querySelector('#prac svg.pr-fig-ov');
   const sr=svg.getBoundingClientRect(), vb=svg.viewBox.baseVal;
   const px=sr.width/vb.width;
-  const bad=hits.filter(h=>+h.getAttribute('r')*px<22)
-   .map(h=>Math.round(+h.getAttribute('r')*px));
+  const bad=hits.filter(h=>!(+h.getAttribute('data-reach')*px>=22))
+   .map(h=>Math.round(+h.getAttribute('data-reach')*px));
   const pills=[...document.querySelectorAll('#lpanel .pr-sort button,#lpanel .pr-rail-h button')]
    .filter(b=>b.offsetParent).map(b=>b.getBoundingClientRect())
    .filter(r=>r.width<44||r.height<44).length;
