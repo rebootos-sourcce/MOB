@@ -31787,7 +31787,20 @@ function srcEcho(text,line){
  var aw=a.split(' '), bw=b.split(' ');
  if(aw.length>=2&&(' '+b+' ').indexOf(' '+a+' ')>=0)return true;
  if(aw.length<3)return false;
- var n=0; aw.forEach(function(w){if(bw.indexOf(w)>=0)n++;});
+ /* A WORD IS MATCHED NO MORE TIMES THAN THE LINE SAYS IT, 4 December. This
+    counted a word as the line's every time it appeared in what was heard,
+    so "Afraid, afraid, afraid." scored three in three against "You said
+    “afraid”. My guess is it sits at the base of your spine." and was
+    dropped as Source AI's own voice. Reproduced on the live build: Move on
+    after that said back line, then the person's word three times inside the
+    echo window, while "Cool." was still being fetched and so was not yet the
+    line held against them, and the turn never landed (tests/srcchat.js, the
+    two Move on checks). An echo of a line cannot say a word more often than
+    the line did, so each of the line's words is used up once it is
+    matched. A person saying their own word over and over is theirs. */
+ var left={}, n=0;
+ bw.forEach(function(w){left[w]=(left[w]||0)+1;});
+ aw.forEach(function(w){if(left[w]>0){left[w]--; n++;}});
  return n/aw.length>=0.8;}
 /* REVIVED 17 NOVEMBER from the closed voice prototype (PR 163, rejected 8
  * November; its last commit is aa449a80 on origin/source-voice-prototype).
