@@ -1007,9 +1007,13 @@ function pracOpen(k){
  if(kind==='pat')return pracDrillPat(p,R,key);
  if(kind==='dec')return pracDrillDec(p,R,key);}
 /* which element is open in Selection, marked on the page so the eye can go
-   from the answer back to the question */
+   from the answer back to the question. #prrail is in the list because the
+   Client rail's pattern rows are presses too (pracRail wires them through
+   pracWireIn) and this walk left it out: a pattern pressed there opened its
+   drill in Selection with nothing on the page marked, which
+   tests/practitioner.js caught as the one red on the branch's own build. */
 function pracMark(){
- ['prlist','prac','prrun'].forEach(function(id){
+ ['prlist','prac','prrun','prrail'].forEach(function(id){
   var host=$(id); if(!host)return;
   host.querySelectorAll('[data-prd]').forEach(function(e){
    var on=e.getAttribute('data-prd')===PRAC_PICK;
