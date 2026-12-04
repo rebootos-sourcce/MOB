@@ -712,6 +712,71 @@ function ok(c,msg){if(c){pass++;console.log('PASS '+msg);}else{fail++;console.er
    }catch(e){ok(false,tag+String(e.message));}
    finally{await p.close();}
   }
+  /* ============================================================
+   A SECOND GO, THE SAME TWO ADDRESSES, AFTER A CHARGED FIRST RUN. 4
+   December's own defect, reproduced here instead of by hand: a first Quick
+   Release stopped early, before the native walker leaves its first key,
+   charges that key's own lines and nothing beside it, which is exactly the
+   shape meterPlanWhole leaves for the next run on that address (engine/
+   schema.js, "A RELEASE AND ITS REFRAME STAY PAIRED": that side's release
+   is left out and its reframe, caught up to it, is what carries over).
+   Before the qrgen.js fix this gate carries, qrCompose returned null for
+   that shape and the second Go refused, the status line reading "Quick
+   Release could not start. Nothing was charged." The section above never
+   exercises this: it is one Go, start to finish, never a second on ground
+   the first already opened. This one is. */
+  {
+   const tag='Go again, same addresses ';
+   const p=await b.newPage({viewport:{width:1600,height:1000},reducedMotion:'reduce'});
+   const errors=[];p.on('pageerror',e=>errors.push(String(e.message)));
+   await p.route(/^https?:\/\//,r=>r.abort());
+   try{
+    await p.goto('file://'+FILE+'?dev=1',{waitUntil:'load'});
+    await p.waitForFunction(()=>document.documentElement.getAttribute('data-boot')==='ok',null,{timeout:30000});
+    await p.waitForFunction(()=>document.body.classList.contains('booted'),null,{timeout:15000});
+    await p.evaluate(()=>{if(typeof OB!=='undefined'&&OB.open&&typeof obClose==='function')obClose();setTab(TAB.IMPRINTS);render();
+     Object.values(BY).filter(x=>x&&x.cf).slice(0,2).forEach(n=>{IMP_PICK[n.i]=true;ST_OFF[n.i]=false;});
+     RUN.dose=25;REL_REVIEWED_CLOCK={set:function(fn){return setTimeout(fn,2);},clear:function(t){clearTimeout(t);}};
+     stRelPanel();});
+    const text='I keep bracing for the worst when my boss calls';
+    await p.fill('#qr-text',text);
+    await p.click('#qr-go');
+    await p.waitForSelector('#relqr [data-relh]',{timeout:60000});
+    // Stopped early, on purpose: enough real time for the first key's own
+    // lines to advance, never enough for the whole plan, so the keys this
+    // charges are uneven when the next plan is read.
+    await p.waitForTimeout(400);
+    await p.click('#relqrstop');
+    await p.waitForSelector('.rel-qrend',{timeout:60000});
+    await p.waitForFunction(()=>!/Saving\./.test(document.querySelector('.rel-qrend').textContent),null,{timeout:60000});
+    const first=await p.evaluate(()=>{
+     const ids=stRelModel().sel.map(n=>n.i),cap=Math.min(meterBudget(CURP).cap,25);
+     const whole=meterPlanWhole(CURP,ids,['Llimit','Ltruth','Rlimit','Rtruth'],cap,stRelModel().sel.map(n=>n.sq));
+     return {opened:CURP.meter.unique.length,nextPlan:whole.length};});
+    ok(first.opened>0&&first.opened<200,tag+'the first run, stopped early, opened some lines and not the whole plan '+JSON.stringify(first));
+    ok(first.nextPlan>0&&first.nextPlan<8,tag+'the next plan on the same two addresses is uneven, fewer than all eight channels '+JSON.stringify(first));
+    await p.click('#relqrdone');
+    const ready2=await p.evaluate(()=>{stRelPanel();const g=document.getElementById('qr-go'),u=document.getElementById('qr-unavailable');
+     return {go:g.disabled,why:u?u.textContent:null};});
+    ok(!ready2.go&&ready2.why===null,tag+'the same two addresses are still ready for Quick Release '+JSON.stringify(ready2));
+    await p.fill('#qr-text',text);
+    await p.click('#qr-go');
+    const outcome=await p.waitForFunction(()=>{
+     if(document.querySelector('#relqr [data-relh]'))return 'started';
+     var s=document.getElementById('status');
+     if(s&&s.getAttribute('data-kind')==='fail')return s.textContent;
+     return false;},null,{timeout:30000}).then(h=>h.jsonValue());
+    ok(outcome==='started',tag+'a second Go on ground the first already opened starts, where main refused it: '+JSON.stringify(outcome));
+    await p.waitForSelector('.rel-qrend',{timeout:60000});
+    await p.waitForFunction(()=>!/Saving\./.test(document.querySelector('.rel-qrend').textContent),null,{timeout:120000});
+    const second=await p.evaluate(()=>({card:document.querySelector('.rel-qrend').textContent}));
+    ok(/Saved to your record\. \d+ new lines? charged/.test(second.card),tag+'and settles, the card saying what was saved '+JSON.stringify(second.card));
+    await p.click('#relqrdone');
+    ok(errors.length===0,tag+'no page errors '+errors.join(' | '));
+    await p.evaluate(()=>localStorage.clear());
+   }catch(e){ok(false,tag+String(e.message));}
+   finally{await p.close();}
+  }
  }finally{await b.close();}
  console.log(pass+' passed, '+fail+' failed');
  if(fail)process.exitCode=1;

@@ -178,6 +178,47 @@ console.log('     '+cases+' cases');
   if(bound.ok)toReview.push({at:'spread '+[set,mode].join(' '),mode,set,pay:{version:2,requestId:p.request.requestId,dose:100,text:GT,lines:bound.review.lines}});}
 }
 
+/* ---- 3d. a partial address, three of four channels ----
+   meterPlanWhole (engine/schema.js) leaves a side's release out of the plan
+   on purpose once its reframe lags behind a release already said in an
+   earlier run, its own header: "A RELEASE AND ITS REFRAME STAY PAIRED...
+   that side's release is left out of this run and the reframe it was
+   waiting for is said". Reproduced here the same way a second real Quick
+   Release on the same two addresses does: charge one address's left release
+   line before planning, which drops that side's Llimit and leaves it at
+   three of its four channels, the second address kept whole at four.
+   KNOWN BAD FIRST: before the qrCompose fix this gate's own commit carries,
+   this exact plan composed null at every dose. install() had one fallback
+   for a truth with no release to pair, the invariant literal "moving
+   toward X", which only its first occurrence across the whole run could
+   ever pass the unique-across-the-run check; the second pass of that same
+   truth always failed it and the whole run came back null. Checked by hand
+   against the pre-fix generator before the fix landed. */
+for(const seat of Object.keys(seats))for(const mode of ['text','audio'])for(const dose of [25,50,100]){
+ const profile=E.blankProfile('Synthetic partial address fixture'),pick=seats[seat].slice(0,2);
+ const droppedKey=E.meterKey(pick[0].i,'Llimit',0), pairedKey=E.meterKey(pick[0].i,'Ltruth',0);
+ profile.meter.unique.push(droppedKey);
+ const run={id:'run-partial-'+seat+'-'+dose+'-'+mode,open:true,phase:'idle',quickLimit:25,dose,rerun:false,pick};
+ run.plan=E.meterPlanWhole(profile,pick.map(n=>n.i),A.CHAN.map(c=>c[0]+c[2]),Math.min(E.meterBudget(profile).cap,run.quickLimit),pick.map(n=>n.sq));
+ okq('the fixture plan actually drops the charged side and keeps its reframe',run.plan.indexOf(droppedKey)<0&&run.plan.indexOf(pairedKey)>=0&&run.plan.length===7);
+ const p=A.prepare(run,profile,SCOPE,'partial-'+seat+dose+mode,FIX);
+ okq('v2 request prepared for a partial plan',p.ok);
+ if(!p.ok){console.log('  prepare failed at '+[seat,mode,dose].join(' '));continue;}
+ const out=E.qrCompose(p.request,{mode});
+ okq('a plan with one side\'s release missing still composes a full run',!!out&&out.response.lines.length===p.request.steps.length);
+ if(!out){console.log('  at '+[seat,mode,dose].join(' '));continue;}
+ const bound=A.bind(p.snapshot,run,profile,SCOPE,out.response);
+ okq('and binds through the real qrBindPassReview',bound.ok===true);
+ if(!bound.ok)console.log('  '+bound.code+' at '+[seat,mode,dose].join(' '));
+ const bad=validate(out.response,out.prov,dose,mode,out.mirror.spans);
+ okq('and keeps the whole run rules on a reduced plan',bad.length===0);
+ if(bad.length)console.log('  '+bad.slice(0,3).join(' | ')+' at '+[seat,mode,dose].join(' '));
+ const pairedTails=out.response.lines.filter(l=>l.key===pairedKey).map(l=>l.tail);
+ okq('the unpaired truth is said every pass, never the same sentence twice',pairedTails.length===dose&&new Set(pairedTails).size===dose);
+ if(bound.ok)toReview.push({at:'partial '+[seat,mode,dose].join(' '),mode,set:null,pay:{version:2,requestId:p.request.requestId,dose,text:FIX,lines:bound.review.lines}});
+}
+console.log('PASS a partial address (three of four channels) composes at doses 25, 50 and 100, Text and Audio');
+
 /* ---- 3c. the pattern a person's plain words choose ----
    Written failing first: the first cut gave fear, rejection, shame, fear,
    grief, grief and grief for these seven. */

@@ -393,12 +393,25 @@ function qrCompose(request,opts){
       the deepest frames below it, band 3's, which already answer identity
       collapse ("not defined by", "more than"), rather than to nothing. */
   }
+  /* NOTHING TO PAIR WITH, 4 December. meterPlanWhole can leave this side's
+     release out of the plan on purpose, where the reframe lags behind a
+     release already said in an earlier run (its own header, "A RELEASE AND
+     ITS REFRAME STAY PAIRED"): this run's text never named a state for it,
+     and the architecture never stores one run's words for the next to read.
+     The release this answers is not in THIS run to look up, but it is still
+     the same deterministic pool a release at this pole, band and position
+     would have drawn from, so that is what stands in for it: the state a
+     release here would choose by default, same k as a release reads, no
+     modifier (nothing retried it). It then falls through the paired install
+     code below like any other, so it gets the same per-pass variety and the
+     same unique-across-the-run check, rather than one fixed phrase that
+     could only ever be said once. Measured on main before this: every pass
+     of a truth with no release in the plan said the identical "moving
+     toward X", which the second one always failed as a repeat and the whole
+     run came back null. */
   if(!pr||!pr.state){
-   var mv='moving toward '+opp.toLowerCase();
-   if(!fits(mv,true))return null;
-   take(mv);
-   return {tail:mv,prov:{kind:'composed',set:set.id,idx:null,band:b,pole:p,
-    parts:{mod:null,state:null,body:null,trig:null,trigFrom:null,ident:null,frame:'toward'}}};}
+   var Sg=P.S[p][b];
+   pr={canon:false,state:Sg[k%Sg.length],mod:null};}
   /* the paired release's own state, so release and truth match "in the same
      order, in the same intensity descriptor" (round QM). Retry: the next
      frame, the other body, no body. Never a different state word.
