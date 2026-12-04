@@ -235,9 +235,13 @@ var REL_ENTRY=['that I am '];
    THE SAME ORDER AND THE SAME INTENSITY ARE THE PLAN'S, not new arithmetic.
    An address runs left release, right release, left reframe, right reframe
    (CHAN), and a reframe block's head is the printed card's truth at the same
-   line number as the release block it answers (meterNext opens the two in
-   step), so "completely unsafe in the world" is answered by "safe", line for
-   line, which is the card's own pairing.
+   line number as the release block it answers, so "completely unsafe in the
+   world" is answered by "safe", line for line, which is the card's own
+   pairing. meterNext alone did not keep the two in step: End records only the
+   keys reached, so a stop between the release and the reframe left the reframe
+   a line behind and the next run paired release n+1 with reframe n. Since 4
+   December meterPlanWhole (engine/schema.js) plans the release at the lagging
+   reframe's line, already open and so free, and the pair holds.
 
    WHAT THE HEAD SAYS. A line on the engine's truth stem has the stem swapped
    for his, so the card's own words after "that I am" are untouched. An axes
@@ -1958,7 +1962,26 @@ function relCoolDown(){
  /* and the after, once the write and the save have landed. A mark the run
     earned is one the ladder reads now and did not read before, so it is
     derived from the record and never awarded here. */
- compute(); RUN.bank1=relBankN(); RUN.vault1=relVaultN();
+ var _post=compute(); RUN.bank1=relBankN(); RUN.vault1=relVaultN();
+ /* THE RECEIPT, 4 December (rcptWrite, engine/capture.js). Only for a run
+    the record kept: a refused save restored the record above, so a receipt
+    for it would claim a release the record does not hold. Keyed on the run's
+    own id, so this line reached twice for one run writes one receipt and
+    the second answers dup. Written after the save on purpose and said when
+    it fails, because the release itself did land: the person is told the
+    receipt is missing rather than told the release is. No words go on it,
+    only the entry's timestamp (RUN.storyT), never its text. */
+ RUN.rcpt=null;
+ if(RUN.saved&&CURP&&RUN.id&&RUN.queue.length&&typeof rcptWrite==='function'){
+  var _rq=function(v){return (typeof v==='number'&&isFinite(v))?v:null;};
+  RUN.rcpt=rcptWrite(CURP,{id:RUN.id, pid:CURP.id, t:new Date().toISOString(),
+   origin:RUN.rerun?'rerun':'release', addr:RUN.queue.map(function(n){return n.i;}),
+   lines:(RUN.plan||[]).length, said:tally.said|0, put:tally.put|0,
+   fresh:((RUN.meter&&RUN.meter.fresh)||[]).length, halted:!!RUN.halted,
+   cq0:_rq(RUN.cq0), cq1:_rq(_post&&_post.CQ), dq0:_rq(RUN.dq0), dq1:_rq(_post&&_post.DQ),
+   entry:RUN.storyT||null});
+  if(!RUN.rcpt.ok&&typeof status==='function')
+   status('The release is on your record. This browser would not keep its receipt, so the Timeline will not list it.','fail');}
  RUN.marksNew=(function(a){var was={}; (RUN.marks0||[]).forEach(function(k){was[k]=1;});
   return a.filter(function(m){return !was[m.k];});})(relMarksNow(true));
  RUN.log.forEach(function(x){var n=BY[x.node]; x.sq1=n?n.sq:null;});

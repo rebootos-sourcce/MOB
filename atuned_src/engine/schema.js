@@ -729,9 +729,27 @@ function pNew(name){ var p=blankProfile(name); PROFILES.push(p); CURP=p; pPersis
    the person's own store, which is the leak ui/personas.js now refuses. Fixing
    the leak is what makes this path reachable, so the report comes with it. The
    host decides what to say; this only reports what happened. */
+/* THE WEEK'S ROW RIDES IN THE SAME WRITE, 4 December (tlCapture, engine/
+   capture.js). Every save that lands writes the current week's value per
+   address, so the Timeline has real weeks from the day it shipped and none
+   invented before it. Written after the record is known to be a record and
+   taken back on a refusal, the way pSnap takes its history row back, so a
+   week never lands on the disk with a save the person was told failed. */
 function pSave(){ if(!CURP)return false; saveProfile(CURP);
  if(PROFILES.indexOf(CURP)<0){ SAVE_OK=false; SAVE_ERR='NotARecord'; return false; }
- return pPersist(); }
+ var tl0=tlHold(CURP); tlTry(CURP,tl0);
+ if(!pPersist()){ tlBack(CURP,tl0); return false; }
+ return true; }
+/* the timeline as it stood, for a refused write to put back. Rows are
+   replaced whole by tlCapture and never written into, so the list's copy is
+   the whole of it; undefined is a record that had none, and stays without. */
+function tlHold(p){ return Array.isArray(p.timeline)?p.timeline.slice():undefined; }
+function tlBack(p,held){ if(held===undefined)delete p.timeline; else p.timeline=held; }
+/* AND A WEEK THAT CANNOT BE READ NEVER COSTS THE SAVE IT RIDES IN. The row
+   is a reading of the field, compute() writes it, and a throw there would
+   otherwise take the person's own write down with it. The week is put back
+   as it was and the save goes on; the next save reads the week again. */
+function tlTry(p,held){ try{ return tlCapture(p); }catch(e){ tlBack(p,held); return null; } }
 /* checked before the push, so a history nobody can read does not grow */
 /* AND A REFUSED WRITE TAKES ITS ROW BACK OUT. The row was pushed and left in
    memory when pPersist failed, so the next save that did land wrote it to disk
@@ -752,7 +770,7 @@ function pSnap(){ if(!CURP)return false;
    row so a later retry cannot silently save a phantom duplicate. */
 function pSaveSnap(){
  if(!CURP)return false;
- var history=null, n=null;
+ var history=null, n=null, tl0=null;
  try{
   saveProfile(CURP);
   if(PROFILES.indexOf(CURP)<0){ SAVE_OK=false; SAVE_ERR='NotARecord'; return false; }
@@ -760,10 +778,13 @@ function pSaveSnap(){
   n=history.length;
   var row=snapshot(CURP);
   history.push(row);
-  if(!pPersist()){ history.length=n; return false; }
+  /* and the week's row, pSave's reason, in this same single write */
+  tl0=tlHold(CURP); tlTry(CURP,tl0);
+  if(!pPersist()){ history.length=n; tlBack(CURP,tl0); tl0=null; return false; }
   return true;
  }catch(e){
   if(history&&n!==null)history.length=n;
+  if(tl0!==null)tlBack(CURP,tl0);
   SAVE_OK=false; SAVE_ERR=(e&&e.name)||'error';
   return false;
  }
@@ -1467,6 +1488,12 @@ function validateProfile(o,ctx){
    if(sr!==null&&sr.trim())p.story.reply=sr;}}
  else if(o.story!==undefined&&o.story!==null)errs.push('story is not an object');
  if(o.meter&&typeof o.meter==='object'){
+  /* A FIELD THE METER DOES NOT NAME IS REFUSED BY NAME, 4 December, the
+     Release flagship's statement ledger (engine/relstate.js, METER_FIELDS).
+     This block copied the fields it knew and dropped the rest with ok true,
+     so meter.said and meter.heavyOf would have been lost on their first
+     import with nothing said, the defect SG-09 closed for the axes. */
+  meterFieldsWhy(o.meter).forEach(function(e){errs.push(e);});
   var mp=vRange(errs,'meter.lines',o.meter.lines,0,1e9);
   if(mp!==null)p.meter.lines=Math.floor(mp);
   /* the split, round LY. Missing is an older record and reads as the blank's
@@ -1475,9 +1502,23 @@ function validateProfile(o,ctx){
   if(mrl!==null)p.meter.relLines=Math.floor(mrl);
   var mtl=vRange(errs,'meter.truthLines',o.meter.truthLines,0,1e9);
   if(mtl!==null)p.meter.truthLines=Math.floor(mtl);
-  if(Array.isArray(o.meter.unique))
-   p.meter.unique=o.meter.unique.filter(function(k){return typeof k==='string'&&k.length<64;});
+  /* REFUSED BY NAME, NO LONGER FILTERED, 4 December. A stray entry was
+     dropped without a word, which shrank the count a tier is priced on and
+     said ok. Refused here is only what no build could have written: a key
+     that is not a string, an empty one, or one of 64 characters or more. The
+     key's grammar is not checked, on purpose: records from before the three
+     part key (address:channel, see THE KEY below) and every fixture that
+     seeds the allowance with made up keys hold other shapes, and a grammar
+     refusal here would refuse a person's whole record at boot. */
+  if(Array.isArray(o.meter.unique)){
+   var ubad=0, ufirst=-1;
+   o.meter.unique.forEach(function(k,i){if(typeof k!=='string'||!k||k.length>=64){ubad++; if(ufirst<0)ufirst=i;}});
+   if(ubad)errs.push('meter.unique holds '+ubad+' '+(ubad===1?'entry':'entries')+' that '+(ubad===1?'is':'are')
+    +' not a line key, the first at meter.unique['+ufirst+']');
+   else p.meter.unique=o.meter.unique.slice();}
   else if(o.meter.unique!==undefined)errs.push('meter.unique is not a list');
+  /* the positions said, before heavy, which may mark one (engine/relstate.js) */
+  meterSaidCheck(errs,p,o.meter);
   if(typeof o.meter.first==='string')p.meter.first=o.meter.first;
   if(typeof o.meter.last==='string')p.meter.last=o.meter.last;
   /* when the gift ran out. Absent or null is an older record, or one still
@@ -1834,6 +1875,10 @@ function validateProfile(o,ctx){
     reads back exactly as it went in. */
  if(o.journey!==undefined&&o.journey!==null)
   p.journey=journeyValidate(errs,o.journey,'journey',{stored:stored});
+ /* THE STATEMENT LEDGER'S MARKS, meter.heavyOf (engine/relstate.js), read
+    here and not inside the meter block because it is bounded by heavy, which
+    that block has finished writing by now. */
+ if(o.meter&&typeof o.meter==='object')meterLedgerCheck(errs,p,o.meter);
  /* THE RELEASE HIT LOG, through its own boundary (relHitValidate, engine/
     relhit.js), the same way and for the same reason as the journey. Without
     this line the key was not refused, it was dropped: validateProfile builds
@@ -1843,6 +1888,14 @@ function validateProfile(o,ctx){
     exactly as it went in. */
  if(o.relhit!==undefined&&o.relhit!==null)
   p.relhit=relHitValidate(errs,o.relhit,'relhit',{stored:stored});
+ /* THE TIMELINE'S WEEKS, through their own boundary (tlValidate, engine/
+    capture.js), for the reason the hit log above gives: a key this function
+    does not name is dropped, and pStore runs every stored record through here
+    at boot, so without this line every week a save wrote would be gone at the
+    next reload. Not in the blank, so a record saved before the Timeline
+    existed reads back exactly as it went in, with no weeks, which is true. */
+ if(o.timeline!==undefined&&o.timeline!==null)
+  p.timeline=tlValidate(errs,o.timeline,'timeline');
  return errs.length?{ok:false, errs:errs}:{ok:true, profile:p};}
 
 /* Atomic. Nothing is pushed and CURP is not moved until the profile has
@@ -1941,9 +1994,32 @@ function meterPlanWhole(p,nodeIds,chans,cap,wts){
  var blocks=[], seenId={};
  (nodeIds||[]).forEach(function(id,a){
   if(seenId[id])return; seenId[id]=1;
+  /* A RELEASE AND ITS REFRAME STAY PAIRED, 4 December, the Release
+     flagship (R2.5). End records only the keys reached, so a run stopped
+     after the release lines at line n and before the reframe holds Llimit:n
+     and not Ltruth:n. meterNext then answered n+1 for the release and n for
+     the reframe, and the next run said release line n+1 against reframe line
+     n: two sentences the card prints on different rows, paired as if they
+     were one. Measured on main before this: Llimit:1 planned with Ltruth:0.
+     So where a reframe lags its release on the same side, that side's
+     release is left out of this run and the reframe it was waiting for is
+     said: release n in the run that stopped, reframe n in this one, the
+     card's own pair across the stop. The first cut planned release n again
+     beside it, free because it is open, and Quick Release's own checks
+     caught what that cost: a repeat counted against the room, so three
+     patterns left could no longer finish a three line reframe, and a plan
+     whose keys had all been opened since it was shown read as unchanged.
+     This way every key planned is new ground, as it always was. Derived from
+     unique every time and never stored, for the reason meterNext gives. Only
+     when both halves of a side are in chans: a caller planning one half has
+     nothing to pair. */
+  var at={};
+  (chans||[]).forEach(function(ch){at[ch]=meterNext(p,id,ch);});
   var keys=[];
   (chans||[]).forEach(function(ch){
-   var n=meterNext(p,id,ch); if(n>=0)keys.push(meterKey(id,ch,n));});
+   var n=at[ch], tw=/limit$/.test(ch)?ch.replace(/limit$/,'truth'):null;
+   if(tw&&tw in at&&at[tw]>=0&&(n<0||at[tw]<n))return;
+   if(n>=0)keys.push(meterKey(id,ch,n));});
   var w=(wts&&isFinite(+wts[a]))?+wts[a]:0;
   if(keys.length)blocks.push({a:a,w:w,keys:keys});});
  var room=lim, take={};
@@ -2309,7 +2385,14 @@ function meterHeavyWhy(p,k){
  if(!m||+m[3]>=LINES_PER_CH)
   return 'is not a line key, address:channel:line with the line under '+LINES_PER_CH;
  var open=(p&&p.meter&&Array.isArray(p.meter.unique))?p.meter.unique:[];
- if(open.indexOf(k)<0)return 'is not a line this record has opened';
+ /* OR SAID, 4 December. A mark is on the sentence that was heard, and a
+    pass says positions down the card that were never a head line, so they
+    are in the said ledger (meterSaidHas, engine/relstate.js) and not in
+    unique. Before this, a mark on pass 7 could only be kept as the head line
+    of its block, whose words it never was. Still nothing that was never
+    opened or said, so a mark cannot invent ground. */
+ if(open.indexOf(k)<0&&!(typeof meterSaidHas==='function'&&meterSaidHas(p,k)))
+  return 'is not a line this record has opened or said';
  return null;}
 /* the stored order: address, then channel, then line as a number. Called on
    keys that already passed meterHeavyWhy, because it parses them. */

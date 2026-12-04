@@ -847,6 +847,9 @@ function qrSettleRun(runId,plan,dose,obs,profile){
  var historyKey=undoRec(), undoBefore=undoList().slice(), redoBefore=redoList().slice();
  var reached={}; st.keys.forEach(function(k){reached[String(k).split(':')[0]]=1;});
  var queue=(RUN.queue||[]).filter(function(n){return reached[n.i];});
+ /* CQ and DQ before the write, for the receipt below, read where relCoolDown
+    reads its own: before the first relWrite moves anything */
+ var pre=compute();
  undoPush('the Quick Release at '+queue.length+(queue.length===1?' address':' addresses'));
  queue.forEach(function(n){relWrite(queue,n,n.sq*10);});
  var r=qrSettle(CURP,runId,st.keys), ok=!!(r&&r.settled);
@@ -869,7 +872,22 @@ function qrSettleRun(runId,plan,dose,obs,profile){
    loadProfile(CURP); UNDO[historyKey]=undoBefore; REDO[historyKey]=redoBefore;
   }catch(e){}
   return {ok:false,code:'save-refused'};}
- compute();
+ var post=compute();
+ /* THE SAME RECEIPT A REGULAR RELEASE LEAVES, 4 December (rcptWrite, engine/
+    capture.js). The handoff: "a release is a release regardless of origin",
+    so the Timeline lists a Quick Release beside a regular one, marked quick.
+    meter.qr.runs above is the spend's own receipt and stays what qrSettle
+    checks a retry against; this is the history's, written only after the
+    save landed and keyed on the same run id, so a retry that reaches here
+    writes nothing twice. Said when it fails, because the release did land. */
+ var rq=function(v){return (typeof v==='number'&&isFinite(v))?v:null;};
+ var said2=qrSaidSplit(plan,dose,obs.acknowledged);
+ var rc=(typeof rcptWrite==='function')?rcptWrite(CURP,{id:runId, pid:CURP.id, t:new Date().toISOString(),
+  origin:'quick', addr:queue.map(function(n){return n.i;}), lines:st.keys.length,
+  said:said2.said|0, put:said2.put|0, fresh:(r.fresh||[]).length, halted:false,
+  cq0:rq(pre&&pre.CQ), cq1:rq(post&&post.CQ), dq0:rq(pre&&pre.DQ), dq1:rq(post&&post.DQ), entry:null}):null;
+ if(rc&&!rc.ok&&typeof status==='function')
+  status('The release is on your record. This browser would not keep its receipt, so the Timeline will not list it.','fail');
  return {ok:true,status:'committed',added:r.added};}
 /* openUsage for qrAuthorizedTextJourney: reserve against the allowance,
    generate on the device, and hand back complete and cancel for the run.

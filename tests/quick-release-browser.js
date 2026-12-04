@@ -1,8 +1,8 @@
 /* Quick Release preview acceptance on the actual delivery build.
    Uses the repo's Playwright/CHROME convention. No live provider, account,
    microphone, or remote data; all HTTP(S) requests are blocked.
-   Run: node tools/quick-release-browser-check.js
-   ATUNED_FILE=atuned-packed.html node tools/quick-release-browser-check.js */
+   Run: node tests/quick-release-browser.js
+   ATUNED_FILE=atuned-packed.html node tests/quick-release-browser.js */
 'use strict';
 const {chromium}=require('playwright');
 const fs=require('fs'),path=require('path');

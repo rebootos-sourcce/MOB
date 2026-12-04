@@ -2501,6 +2501,15 @@ body.quiet .rb-cell.hd::before,body.rm .rb-cell.hd::before{animation:none;opacit
 .rbar.off .rb-v,.rbar.off .rb-n{color:var(--dim)}
 .rbar.off .rb-n .rb-ic{color:var(--dim)}
 body.quiet .rb-f::before,body.rm .rb-f::before{animation:none}
+/* THE RELEASE'S WASH IS STILLED BY QUIET TOO, 4 December, the Release
+   flagship (R1.3 e, R3.8). Every breathing surface in this sheet answers
+   body.quiet and body.rm, and the release's .rel-far, whose sheet ui/release.js
+   writes at run time, answered only the operating system's reduced motion, so
+   a person who had switched Quiet on still had the whole background of a run
+   breathing at them. Held here and not in relCss because Quick Release is
+   rewriting that sheet in an open branch; body plus three classes outranks the
+   card's own two whatever order the sheets land in. tests/relguards.js. */
+body.quiet .rel-fs>.rel-far,body.rm .rel-fs>.rel-far{animation:none;transition:none}
 @media (prefers-reduced-motion:reduce){
  .rb-f::before{animation:none}}
 .fdock .kb:hover,#gaterows .kb:hover{background:transparent}
