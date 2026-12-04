@@ -1142,7 +1142,6 @@ function render(){
     line it fed (.psay below): that line was its only remaining reader here,
     and nothing else in this function asks who the record belongs to. */
  const r=computeSeen();
- lockTabs();
  /* the tier is a name for a person. it is not printed off the defaults, and it
     never appears without what it owes: the definition, the behaviour and the
     direction. Hover gives all three, the compass drill gives them in full. */
@@ -1648,7 +1647,7 @@ function render(){
     alone on it, which he ruled replaced in full. */
  else if(S.tab===TAB.MASKS)renderCharacter(r);
  /* a profile loaded while the Summary is open is that profile's first open */
- else if(S.tab===TAB.SUMMARY){sumRender(); if(typeof sumDayOpen==='function')sumDayOpen();}
+ else if(S.tab===TAB.SUMMARY){sumRender();}
  else if(S.tab===TAB.ANALYTICS)anaRender();
  /* a release, an undo and a profile change all move what the Story's
     release column offers and what its vault holds, and none of them passes

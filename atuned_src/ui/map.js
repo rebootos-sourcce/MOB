@@ -2114,11 +2114,10 @@ function bmHoldMask(){
 function bmDrawMasks(g,vs,dt){
  /* JQ put them here with no switch; KU gives them one, his words: "I can
     click on or off my saboteurs, complexes, hypercomplexes, or masks" */
- /* THE MASKS ARE THE TIER'S, ruled 1 October ("or the child masks"). The
-    overlay's own switch is greyed by bmOvPaint, and this is the other half: a
-    switch that was left on, in a store or a state restored from before the
-    plan lapsed, must not draw what the plan cannot see. */
- if(!BM.ov.on.masks||!lockSees('mask')||vs.indexOf(0)<0||!BMG.masks||!BM.r)return;
+ /* the masks were the tier's from 1 October, and this also asked lockSees
+    ('mask'). Open to every tier since 3 December, his words: "The masks,
+    let's have it open to everyone." So only the switch decides. */
+ if(!BM.ov.on.masks||vs.indexOf(0)<0||!BMG.masks||!BM.r)return;
  var Pm=BM.pa, sd=Math.max(2,Math.round(BMMP*Pm.cam.z*0.7)), hold=bmHoldMask(), hov=BM.hoverMask;
  /* painting is the one job that wants the body clear, so they step back */
  var A=1-0.7*BM.pg;
@@ -2163,7 +2162,7 @@ function bmDrawMasks(g,vs,dt){
 function bmMaskHits(r){
  var g=BM.sv&&BM.sv.querySelector('[data-bmmasks]'); if(!g||!BMG||!BMG.masks)return;
  /* off, a mask is not drawn, so it is not a thing that can be pressed */
- if(!BM.ov.on.masks||!lockSees('mask')){g.innerHTML='';return;}
+ if(!BM.ov.on.masks){g.innerHTML='';return;}
  var z0=BM.pan[0].z0, hmin=z0>2?44/z0:0, pl=function(n,w){return n+' '+(n===1?w:w==='story'?'stories':w+'s');};
  g.innerHTML=BMG.masks.map(function(k){var b=k.box,rd=bmMaskRead(k,r);
   var h=Math.max(b[3]-b[1],hmin), y=(b[1]+b[3])/2-h/2;

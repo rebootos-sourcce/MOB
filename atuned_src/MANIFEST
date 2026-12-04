@@ -159,5 +159,7 @@ ui/valuefelt.js
 ui/insightui.js
 ui/inforail.js
 ui/stksay.js
+ui/sumstack.js
+ui/sumtalk.js
 ui/ui.js
 shell/foot.html

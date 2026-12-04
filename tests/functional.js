@@ -642,9 +642,8 @@ console.log('\n=== Character: the five masks, the overlays, Runs under (gone fro
    ru={gone:!d.querySelector('[data-rununder]')&&!/Runs under|Made of/.test(d.textContent)
      &&/Addresses/.test(d.textContent)&&d.querySelectorAll('.ad-r').length>0,sab:s0.nm};}
   o.ru=ru; rdClose();
-  /* the rung that carries the masks, and the one under it, off the table */
-  const keys=PLANS.map(p=>p.k), need=planNeed('mask').k;
-  o.need=need; o.below=keys[keys.indexOf(need)-1];
+  /* no rung carries the masks since 3 December: the table has no row for them */
+  o.need=planNeed('mask');
   return o;});
  ok(ms.masks.every(x=>x.on===x.nm&&x.pick===x.nm&&x.kept===x.nm&&x.drawn===x.nm),
   'each mask press presses that one mask and no other, is kept on the profile and drawn, '+ms.masks.map(x=>x.nm+' '+x.on).join(', '));
@@ -660,10 +659,13 @@ console.log('\n=== Character: the five masks, the overlays, Runs under (gone fro
   '5dcb45d: the pick is the profile\'s own, Derek who never picked opens on '+ms.derek.on+' after James picked Adult, James comes back on '+ms.jamesBack);
  ok(ms.ru.gone,
   'a saboteur\'s card in the rail carries no Runs under and no Made of, and lists its addresses as rows, '+JSON.stringify({sab:ms.ru.sab}));
- /* THE LOCK, on two pages of their own: the seed every page here carries is
-    overridden by a later init script, the rung under the masks' and the
-    masks' own. */
- for(const [tier,sees] of [[ms.below,false],[ms.need,true]]){
+ /* NO LOCK, on two pages of their own: the seed every page here carries is
+    overridden by a later init script. Until 3 December this was the rung under
+    the masks' and the masks' own, the first holding the lock's panel; his
+    words that day, "The masks, let's have it open to everyone.", took the row
+    out of SIGHT, so free and tier four now both draw the page. */
+ ok(ms.need===null,'no tier opens the masks, they are on every tier, '+JSON.stringify(ms.need));
+ for(const [tier,sees] of [['free',true],['four',true]]){
   const lp=await browser.newPage({viewport:{width:1600,height:1000}});
   await lp.addInitScript("window.SIGHT_PLAN={tier:'"+tier+"',status:'active'};");
   const lpErr=[]; lp.on('pageerror',e=>lpErr.push(e.message));
@@ -672,7 +674,7 @@ console.log('\n=== Character: the five masks, the overlays, Runs under (gone fro
    loadP(PERSON('James')); setTab(TAB.MASKS); render();
    await new Promise(q=>requestAnimationFrame(()=>requestAnimationFrame(q)));
    const host=document.getElementById('masksview'), door=document.querySelector('.tabtop[data-tabk="'+TAB.MASKS+'"]');
-   return {sees:lockSees('mask'),panel:!!host.querySelector('.lk-panel[data-lock-panel="mask"] .lk-go'),
+   return {sees:true,panel:!!host.querySelector('.lk-panel[data-lock-panel="mask"] .lk-go'),
     cv:host.querySelectorAll('canvas').length,masks:host.querySelectorAll('[data-chmask]').length,
     rail:((document.getElementById('charrail')||{}).textContent||'').length,sc:!!CHV.sc,door:door?door.getAttribute('data-lock'):'none',held:!tabOnBar(TAB.MASKS)};});
   ok(lk.sees===sees&&(sees
@@ -2850,48 +2852,51 @@ const sum=await page.evaluate(()=>{
  loadP(PERSON('James')); setTab(TAB.SUMMARY);
  const q=s=>document.querySelectorAll(s).length;
  const body=document.getElementById('sumbody');
- /* every ring on this surface is the same object: icon, arc, pill */
- /* the page and its left rail, which since 20 November carries What is
-    running (#sumrun) and the celestial layer flat (#spirit): his words, "what's
-    running is moving to the left panel" */
- const rings=[...document.querySelectorAll('#sumbody .cr,#sumrun .cr')];
+ /* every ring on this surface is the same object: icon, arc, pill. The
+    Summary draws none on a read profile since 27 November (the coherence ring
+    is struck), so this holds the ones the unread page and the rail may draw
+    and passes with none. */
+ const rings=[...document.querySelectorAll('#sumbody .cr,#sumstack .cr')];
  const badRing=rings.filter(c=>!c.querySelector('svg.arc')||!c.querySelector('.gl svg'));
  /* a pill that is empty must not paint, or a colour marker grows a chip */
  const emptyPill=rings.filter(c=>{const v=c.querySelector('.v');
   return v&&!v.textContent.trim()&&getComputedStyle(v).display!=='none';});
+ const bars=[...document.querySelectorAll('#sumstack .ss-bar')];
  return {
   storyP:q('#sumbody .s-story .s-p'),
-  structRows:q('#sumrun .s-row'),
-  doms:q('#doms .ib:not(.rl-off)'),
-  chips:q('#spirit .sp-tile'),
-  /* no boxes around the spiritual glyphs, on the owner's ruling */
-  chipBox:[...document.querySelectorAll('#sumbody .s-chip')]
-   .filter(c=>getComputedStyle(c).borderTopWidth!=='0px').length,
-  numRows:q('#spirit .sp-line[data-sys=N] .sp-tile'),
+  bars:bars.length,
+  fills:q('#sumstack .ss-fill'),
+  /* every name printed, no hover needed: each bar's own text carries its value */
+  empty:bars.filter(b=>!(b.querySelector('.ss-v')||{}).textContent).length,
+  /* nothing he struck is still on the page */
+  struck:['sumday','sumrun','sumloop'].filter(i=>document.getElementById(i)).length
+   /* #sumhello stays in the document as the information rail's door on every
+      other page (29 November); here it must not show, the talk is in place */
+   +(((e)=>e&&getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().width>0)(document.getElementById('sumhello'))?1:0)
+   +q('#sumbody .s-plate,#sumbody .sg-drive,#sumbody .sg-today,#sumbody .s-src'),
+  /* no birth suggestion in the rail */
+  sug:q('#sumstack .sp-sugs,#sumstack .sp-sug'),
   rings:rings.length, badRing:badRing.length, emptyPill:emptyPill.length,
   /* nothing may run wider than its own column */
   over:[...body.querySelectorAll('*')].filter(e=>e.scrollWidth>e.clientWidth+2
    &&getComputedStyle(e).overflowX==='visible').length,
   text:(body.textContent||'').replace(/\s+/g,' ')};});
-/* RE-POINTED AND RETIRED BY NAME, 20 November, his words: "everything
-   beneath your patterns... what's running is moving to the left panel. And
-   then the rest of that looks like it's in analytics... where it says
-   oscillating 50%, just get rid of that entirely." What moved is read where
-   it went: the masks as What is running in the left rail (#sumrun), the
-   blueprint as the rail's own lit domain, the spiritual layer and the
-   numerology numbers as the rail's flat Root Energetics (#spirit). Two are
-   retired, not moved: the glance strip was the What it costs card and the
-   name parts were the full numerology card, both off this page now, and
-   Analytics carries the readings. Every ring the page and its rail draw is
-   still held to icon, arc and pill; there are fewer of them on the page, so
-   the count asks for one or more, not nine. */
+/* RE-POINTED, 27 November, his words: the Summary is "who I am today and what
+   Source AI is seeing", and the left rail is the root energetics as bars with
+   the names printed. What the page and its rail carry is read where it lives
+   now: the Reading as three paragraphs, and the stack as one bar per fact in
+   #sumstack, with at least one filled (the archetypes, the only readings that
+   carry a percent). What was struck is asserted absent: today's fields, What
+   is running, the 15 percent ring, What drives it, "Written from" and the
+   right rail's talk button. Every ring the page draws is still held to icon,
+   arc and pill, and with none drawn the check passes. */
 ok(sum.storyP===3,'the story is three paragraphs, got '+sum.storyP);
-ok(sum.structRows>0,'What is running lists the masks in the left rail, got '+sum.structRows);
-ok(sum.doms>0,'and the rail lights the blueprint selection, got '+sum.doms);
-ok(sum.chips>=5,'the celestial layer is a row of glyphs in the rail, got '+sum.chips);
-ok(sum.chipBox===0,'with no boxes around them, got '+sum.chipBox);
-ok(sum.numRows>=5,'numerology prints its numbers in the rail, got '+sum.numRows);
-ok(sum.rings>0&&sum.badRing===0,
+ok(sum.bars>=10,'the left rail is a stack of bars, one per fact, got '+sum.bars);
+ok(sum.fills>=1,'the archetype bars fill, got '+sum.fills);
+ok(sum.empty===0,'every bar prints its value, got '+sum.empty+' empty');
+ok(sum.struck===0,'nothing he struck is on the page, got '+sum.struck);
+ok(sum.sug===0,'no birth suggestion in the rail, got '+sum.sug);
+ok(sum.badRing===0,
  sum.rings+' rings and every one is icon, arc and pill, bad '+sum.badRing);
 ok(sum.emptyPill===0,'an empty value paints no pill, got '+sum.emptyPill);
 
@@ -2968,8 +2973,7 @@ ok(/blueprint you were born on|no birth data/.test(sum.text),
 ok(/Your energy leans (?:positive|negative)\b/.test(sum.text)&&!/the field leans/i.test(sum.text),
  'and closes on which way your energy leans, never the field');
 ok(!/undefined|NaN|\[object/.test(sum.text),'and nothing leaked a placeholder');
-console.log(' ',JSON.stringify({glance:sum.glance,rows:sum.structRows,chips:sum.chips,
- num:sum.numRows,rings:sum.rings}));
+console.log(' ',JSON.stringify({bars:sum.bars,fills:sum.fills,rings:sum.rings}));
 
 /* every control on the surface opens something. a button that does nothing is
    the defect this product keeps finding in itself. */
@@ -2998,7 +3002,8 @@ const numUI=await page.evaluate(()=>{
  loadP(PERSON('James'));
  const N=numerologyOf('James',null);
  setTab(TAB.SUMMARY);
- const txt=(document.getElementById('sumbody').textContent||'');
+ /* the six numbers are the left rail's bars now (#sumstack), 27 November */
+ const txt=(document.getElementById('sumbody').textContent||'')+' '+(document.getElementById('sumstack').textContent||'');
  return {full:N.parts.join(' '), inPage:txt.indexOf('James Edward Cavanaugh')>=0,
   lp:N.lifePath, hasLp:txt.indexOf('Life path')>=0,
   /* THE CONVERGENCE SHOWS ITS BASIS, never a bare percentage.
@@ -5238,7 +5243,7 @@ ok(!/\b(level|rank|better|worse|behind|lower|beginner|advanced|mastery)\b/i.test
 ok(/Your tier\s*Free/.test(tiers.text)&&/You see your own reading, without what is running it/.test(tiers.text),
  'the page says first which tier the person has and what it shows: '+tiers.text.slice(0,260));
 ok(/Unlocks saboteurs/.test(tiers.rowSees.one||'')&&/Unlocks complexes/.test(tiers.rowSees.two||'')
- &&/Unlocks hyper complexes, super complexes, the registers and the masks/.test(tiers.rowSees.three||'')
+ &&/Unlocks hyper complexes, super complexes and the registers/.test(tiers.rowSees.three||'')
  &&/Shows everything the tier below shows/.test(tiers.rowSees.four||''),
  'every other tier says what it unlocks to see, off the table: '+JSON.stringify(tiers.rowSees));
 ok(/Does not show saboteurs, complexes, hyper complexes and super complexes/.test(tiers.rowSees.free||''),
@@ -8738,9 +8743,19 @@ console.log('\n=== GB: the glass bar closes and opens, and accuracy takes no box
  const dqBg=await fill('#fdock .kb[data-q=flow]'), accBg=await fill('#accbtn');
  ok(accBg===dqBg,'hovered, accuracy draws what DQ draws behind it and no slab of its own, '+accBg+' against '+dqBg);
  await gp.mouse.move(800,900);
+ /* THE WORD IS GONE, 21 November: "get rid of the text accuracy and just
+    keep the icon of the pill". This check read the word's fill on Flat and
+    would now throw on a null, so it holds the ruling instead: no word on any
+    lighting, the circle still titled so the definition opens from it, and
+    the circle centred in its capsule now the word's inset is gone with it. */
  const flat=await gp.evaluate(()=>{setLighting('flat');render();
-  const w=getComputedStyle(document.querySelector('#acc .acc-l')).backgroundColor;setLighting('dark');return w;});
- ok(/rgba\(0, 0, 0, 0\)|transparent/.test(flat),'on Flat the word Accuracy sits on no box of its own, '+flat);
+  const a=document.getElementById('acc'),c=document.querySelector('#accbtn .cr');
+  const r=a.getBoundingClientRect(),q=c.getBoundingClientRect();
+  const o={word:!!a.querySelector('.acc-l'),text:a.innerText.replace(/\s+/g,' ').trim(),
+   title:c.getAttribute('title')||'',l:Math.round(q.left-r.left),rt:Math.round(r.right-q.right)};
+  setLighting('dark');return o;});
+ ok(!flat.word&&!/accuracy/i.test(flat.text)&&/^Accuracy, /.test(flat.title)&&Math.abs(flat.l-flat.rt)<=1,
+  'the word Accuracy is off the pill, the circle still carries its title, and it sits even in its capsule, '+JSON.stringify(flat));
  ok(gerr.length===0,'GB: no errors, '+gerr.join(' | '));
  await gx.close();
 }
