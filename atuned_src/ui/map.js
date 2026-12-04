@@ -4010,8 +4010,22 @@ function bmUse(host){
    The Masks door is not one any more: it became the Character page, round
    LP, which draws no figure. Left in, the Body's frame went on drawing into
    its hidden host every frame a person sat on Character, measured at 30
-   draws in 30 frames after a visit to the Body. */
-function bmLive(){return S.tab===TAB.ENERGY&&PMLAYER==='map';}
+   draws in 30 frames after a visit to the Body.
+
+   AND IT ASKS THE HOST IT IS MOUNTED IN, NOT THE BODY TAB, 4 December.
+   bmRender takes its host the way frMount and avBind take theirs, and
+   renderMasks hands it a second one, but this answered S.tab===TAB.ENERGY,
+   so the figure on any other host drew its first frame and stopped: measured
+   on main, a visible host on the Avatar page with a canvas in it and 0 draws
+   in a second, while #emap on the Body drew every tick. Live now means the
+   host is in the document and laid out, which a host inside a hidden tab is
+   not (no client rects under display none), so the 30 draws behind Character
+   stay at 0. #emap keeps its own extra condition: the Intake's other layers
+   draw into that host through renderMap's own svg. */
+function bmLive(){
+ var h=BM.host;
+ if(!h||!h.isConnected||!h.getClientRects().length)return false;
+ return h.id!=='emap'||(S.tab===TAB.ENERGY&&PMLAYER==='map');}
 function bmBuild(host){
  host.innerHTML='<div class="pm-well">'
   +'<canvas id="bmcv" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;display:block"></canvas>'
