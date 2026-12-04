@@ -29,10 +29,16 @@
         the grids and hides the fold. The inner header stands on a hairline
         one section gap under Celestial, and the outer body ends on the same
         16 pixels every section ends on (CLAUDE.md, "Symmetry in space").
-     D  THE SUMMARY IS AS IT WAS. What is running and its Psyche heading are
-        the Summary's (ui/summary.js, sumRunPaint, ruled 20 November) and are
-        shown there with a reading; Celestial, Root, Domain and Archetype run
-        in that order.
+     D  THE SUMMARY IS WHO I AM TODAY. OVERRIDDEN 4 December, when the 27
+        November Summary rebuild landed: his ruling strikes What is running
+        and the masks from the Summary ("no What is running and no masks",
+        DECISIONS.md, "The Summary is who I am today and what Source AI is
+        seeing"), and the 30 November team's pick that kept them here was
+        made without that unmerged ruling in sight. So on the Summary the
+        Psyche heading and What is running are absent, and the old level
+        rail (Celestial, Root, Domain, Archetype) is replaced by the stack of
+        bars, #sumstack (ui/sumstack.js), held by tests/sumtalk.js and
+        tests/unpack.js.
      E  AN OLD STORE. A browser carrying the removed sections' keys loads
         without an error.
      F  THE CHAIN'S MEANING HAS ITS CALLER. Carried from the gate this one
@@ -156,9 +162,8 @@ window.__shown=function(el){return !!el&&getComputedStyle(el).display!=='none'&&
     const run=document.querySelector('.lsec[data-sec=run]');
     return {head:window.__shown(h), run:window.__shown(run), empty:!!run&&run.classList.contains('sum-empty'),
      lvls:[...document.querySelectorAll('#lpanel .sum-lvl')].filter(window.__shown).map(x=>x.textContent.trim())};});
-   if(st==='loaded')ok(D.head&&D.run,'D '+tag+'on the Summary, What is running stands under its Psyche heading as it did, '+J(D));
-   else ok(D.head===D.run,'D '+tag+'on the Summary with nothing read, the heading goes with the empty section, '+J(D));
-   ok(J(D.lvls)===J(['Celestial','Root','Domain','Archetype']),'D '+tag+'the Summary\'s rail still reads Celestial, Root, Domain, Archetype, got '+J(D.lvls));
+   ok(!D.head&&!D.run,'D '+tag+'on the Summary, neither What is running nor its Psyche heading is shown, '+J(D));
+   ok(D.lvls.length===0,'D '+tag+'the Summary\'s old level rail is gone, the stack stands in its place, got '+J(D.lvls));
   }
   /* ---------------- F ---------------- */
   const F=await page.evaluate(()=>{

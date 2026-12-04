@@ -4842,6 +4842,52 @@ changed and why, so a later seat reads it as the ruling and not a regression:
 takes on the real voice against the thirty second cut (`SRC_VOICE_MAX`); the
 longest is a few hundred characters, and the real voice's pace has not been
 timed.
+
+## The Summary is who I am today and what Source AI is seeing, with her button on the page. Ruled 27 November
+
+His words: "I also want my Source AI button here so I can press it and have
+Source AI talk to me about this stuff... that shouldn't take me to a brand new
+page. That should be a little button that activates source as a conversational
+AI on that page."
+
+**What it overrides, and how far.** "No two-way chat, anywhere, including the
+voice" (10 November) is overridden for the Summary, as it already is for the
+Insight well (17 November) and the Avatar page (18 November). Named once: the
+21 November Summary button that took a person to Discover and pressed the
+Journal's hello there (`sumHelloWire`) is gone, because it was exactly the
+jump to another page he has now ruled out.
+
+**What the page is.** His words: the Summary is "who I am today and what
+Source AI is seeing". So it is the name at the top left, the Source AI button
+at the top right, and the Reading directly under them. Struck, each by name:
+"Who this is" and its icon, the right rail, the 15 percent ring, the three
+Today fields, What drives it, Your Patterns and "Written from the nine axes".
+The left rail is the person's whole root energetics as bars stacked on top of
+each other with every name printed, so no hover is needed to read one: the
+birth, Sun, Moon, Rising, the Chinese year, the numbers, the Design profile
+and gates, the roots, the domain and the two archetypes. No birth suggestion,
+no What is running and no masks.
+
+**What the button does** (`ui/sumtalk.js`, a sibling of `ui/stksay.js`):
+
+- A press speaks the first sentence of each Reading paragraph through
+  `stSrcSpeak`, the one voice, then listens on its own recogniser.
+- What the person says is matched against a closed set: the stack, the body,
+  the energy, the blueprint, stop. Anything else gets one fixed line. Every
+  word is read off the Reading the page holds.
+- It never writes to the journal. Nothing reaches `ST_TEXT` or `SRC_CHAT`, and
+  the conversation is not kept: leaving the tab, or changing profile, ends it.
+  The Journal's conversation could not be reused for this, because every turn
+  of it is committed into the journal entry (`srcTurnCommit`).
+- The safety door comes first, as in the well. A worked example refuses the
+  press. One microphone at a time: the Journal's and the release's mic presses
+  cut this one.
+
+**Cost of the strike, named.** Today's summary (`#sumday`) and Your Patterns
+had no other home on the page. The day is no longer saved on opening the
+Summary, because a day nobody sees is not a record of a day. The engine's
+`loopRead` and `ui/daily.js` stay.
+
 ## Glass blue, an eighth lighting, from the palette board's variant B. Ruled 18 November.
 
 His words, verbatim, choosing between two pictures of the same screen on the
@@ -5181,6 +5227,10 @@ His words, angry, after real finished work sat on a branch overnight instead of 
 - **The only thing that ever holds work off main is the gates themselves being red**, never a request for his sign-off. A red gate is not reported as "waiting on you to approve a merge"; it is reported as "still being fixed," and work continues on it rather than stopping to ask. The one exception already on file and unchanged by this ruling: a feature he has explicitly said to hold back from going live even once it works (Quick Release's own button, held at his own word until its two remaining pieces are real) — that is his own instruction standing, not a request for approval to merge.
 - **A genuinely open creative or legal call (his own taste, a legal position only he can take) still goes to him**, same as every other standing rule on this file already says; this ruling is about engineering work that is simply finished and tested, not about those.
 - **Applies retroactively to anything already sitting built and unmerged.** Found 4 December: three branches of real, tested work from 30 November (a Summary page rebuild, a Field rail Energetics merge, and Practitioner Phase 1) had sat on this one machine, never merged, because nobody had pushed them, let alone asked about them — the actual failure was work going unmerged by being forgotten, not by being held for approval. Both failure modes end here: find it, reconcile it against current main, get it gate-clean, merge it. Report what happened, do not ask first.
+
+## The Summary rebuild landed 4 December, and its 27 November ruling outranks the 30 November team's pick on What is running
+
+Found in the 4 December sweep of unmerged work: the Summary rebuild (his 27 November ruling, "The Summary is who I am today and what Source AI is seeing", below) sat on an unmerged branch, so the 30 November seat that took Psyche off the Field's rail could not see it and kept What is running on the Summary as "the team's pick". His ruling names it struck ("no What is running and no masks"), so with the rebuild on main the Summary carries neither, and `tests/psychepanel.js` D holds that. The team's pick is named once here as superseded; nothing else in the 30 November ruling moves.
 
 ## Psyche off the Field's rail, Energy nested in Root Energetics. Ruled 30 November.
 

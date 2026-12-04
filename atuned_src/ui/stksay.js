@@ -402,11 +402,11 @@ function fieldSayVersion(p){
  if(!p||typeof p.id!=='string'||!p.id||S.rec!==p.id||typeof lockSees!=='function')return null;
  try{return JSON.stringify([p.updated||null,(p.story&&p.story.entries||[]).length,
   S.charge,S.replace,S.addr,S.law,S.doms,S.arcs,S.roots,
-  ['sab','cx','hy','sup','mask','reg'].map(function(k){return !!lockSees(k);})]);}
+  ['sab','cx','hy','sup','reg'].map(function(k){return !!lockSees(k);})]);}
  catch(e){return null;}}
 function fieldSayAllowed(sel){
  if(!sel||!Object.prototype.hasOwnProperty.call(INS_CAP,sel.kind))return false;
- return !(INS_LIST[sel.kind]||sel.kind==='mask')||
+ return !INS_LIST[sel.kind]||
   (typeof lockSees==='function'&&lockSees(sel.kind));}
 function fieldSayRead(){
  var p=typeof CURP==='undefined'?null:CURP;
@@ -415,8 +415,10 @@ function fieldSayRead(){
 function fieldSayGraph(r){
  if(!r||typeof traceFromRecord!=='function')return null;
  try{
-  var p=CURP, rd=lockSees('mask')?r:Object.assign({},r,{maskRing:[]});
-  return traceFromRecord(p,p.practice&&typeof practiceTraceIntents==='function'?practiceTraceIntents(p.practice):[],rd);
+  /* the masks' ring was emptied here below their tier; open to every tier
+     since 3 December, so the reading goes through whole */
+  var p=CURP;
+  return traceFromRecord(p,p.practice&&typeof practiceTraceIntents==='function'?practiceTraceIntents(p.practice):[],r);
  }catch(e){return null;}}
 function fieldSayScopeMatches(scope,tab,profile,key,show){
  return !!scope&&scope.tab===tab&&scope.profile===profile&&scope.key===key
@@ -516,7 +518,7 @@ function fieldSayHeard(text){
  if(/^(more|next|go on|continue|keep going)$/.test(w)){ stkSayNote('asked'); fieldSayGo((STK_SAY.fpg||0)+1); return; }
  if(/^(again|repeat)$/.test(w)){ stkSayNote('asked'); fieldSayGo(STK_SAY.fpg||0); return; }
  if(/^(back|previous|before that)$/.test(w)){ stkSayNote('asked'); fieldSayGo(Math.max(0,(STK_SAY.fpg||0)-1)); return; }
- var context=insightConversationContext(STK_SAY.fsel,r,fieldSayGraph(r),Object.assign({},insCtx(),{addresses:W,graphRecord:r.rec,upper:lockSees('mask')}));
+ var context=insightConversationContext(STK_SAY.fsel,r,fieldSayGraph(r),Object.assign({},insCtx(),{addresses:W,graphRecord:r.rec,upper:true}));
  var answer=insightConversationAnswer(context,text);
  if(answer&&fieldSayCurrent()){
   stkSayNote('asked');

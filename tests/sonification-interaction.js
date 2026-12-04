@@ -6,7 +6,7 @@ const read=p=>fs.readFileSync(path.join(__dirname,'..','atuned_src','ui',p),'utf
 function runSonificationInteraction(sound,map,wheel=read('ui.js')){
  function cut(s,a,b){var i=s.indexOf(a),j=s.indexOf(b,i);if(i<0||j<=i)throw Error('missing source '+a);return s.slice(i,j);}
  const code=[
- 'var CURP={ui:{}},RUN=null,COOLING=[],SFX_SESSION=true,SFX_DEAF=false,pressed=true,can=true,clock=10000,played=0,events=[];',
+ 'var REGISTER_LO=174,REGISTER_HI=1185;var CURP={ui:{}},RUN=null,COOLING=[],SFX_SESSION=true,SFX_DEAF=false,pressed=true,can=true,clock=10000,played=0,events=[];',
  'var Date={now:()=>clock};function sfxGestured(){return pressed;}function bedCan(){return can;}',
  cut(sound,'function sfxRoomHeld(){','/* WHETHER THE SWITCH'),
  cut(sound,'function sfxIsOn(){','/* the one writer'),
@@ -29,7 +29,7 @@ function runSonificationInteraction(sound,map,wheel=read('ui.js')){
  eq(E.events[0].o.registers,[396],'registered carrier');
  eq(E.point(r),false,'repeat suppressed');
  E.set('clock',11501);eq(E.point(r),'hover','arrival after dedupe');
- for(const x of [null,{key:'x',hz:null},{key:'x',hz:0},{key:'x',hz:964},{key:'x',members:[]},{key:'x',members:[{hz:396},null]},{key:'x',members:Array.from({length:9},(_,i)=>({hz:396+i}))}])eq(E.point(x),false,'unresolved or over-budget silent');
+ for(const x of [null,{key:'x',hz:null},{key:'x',hz:0},{key:'x',hz:1186},{key:'x',hz:173},{key:'x',members:[]},{key:'x',members:[{hz:396},null]},{key:'x',members:Array.from({length:9},(_,i)=>({hz:396+i}))}])eq(E.point(x),false,'unresolved or over-budget silent');
  eq(E.point({key:'g',members:[{hz:396},{hz:639},{hz:396}]}),'hover','group allowed');
  eq(E.events[2].o.registers,[396,639],'group deduped');
  const pk={place:{ids:[1]}};const cable={o:{},nids:[1],T:5};const seat={getAttribute:()=> 'heart'};

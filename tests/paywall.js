@@ -505,12 +505,25 @@ async function page(browser,W,H,o){
    const noBack=R.filter(o=>!(o.shut&&o.back));
    ok(noBack.length===0,'@'+W+' '+tier+': Escape closes it and puts focus back on the control that opened it, '+JSON.stringify(noBack.slice(0,2)));
    console.log('  @'+W+' '+tier+': '+R.length+' locked controls pressed, on '+[...new Set(R.map(o=>o.tab))].join(', '));
-   /* Close puts focus back as well, through the real button */
+   /* Close puts focus back as well, through the real button. This pressed
+      the Character page's lock panel until 3 December, when his words "The
+      masks, let's have it open to everyone." took that lock away, so it
+      presses the first visible lock panel on any tab, and failing one, the
+      first locked control through its tip's own go, the two routes the
+      loop above presses. */
    const cl=await pg.evaluate(async()=>{
-    setTab(TAB.MASKS); render(); await new Promise(r=>setTimeout(r,120));
-    const b=document.querySelector('.tabtop[data-tabk="'+TAB.MASKS+'"]');
-    const vis=[...document.querySelectorAll('.lk-panel .lk-go')].find(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0;});
-    const el=vis||b; if(!el)return null;
+    const wait=ms=>new Promise(r=>setTimeout(r,ms)), vis=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0;};
+    let el=null, ctl=null;
+    for(const t of TABDEF){ setTab(t.k); render(); await wait(120);
+     el=[...document.querySelectorAll('.lk-panel .lk-go')].find(vis)||null; if(el)break;
+     ctl=ctl||(()=>{const c=[...document.querySelectorAll('[data-lock][aria-disabled="true"]')].find(vis);return c?{t:t.k,c}:null;})();}
+    if(!el&&ctl){ setTab(ctl.t); render(); await wait(120);
+     const c=[...document.querySelectorAll('[data-lock][aria-disabled="true"]')].find(vis); if(!c)return null;
+     c.focus(); TIP.show(c); await wait(30); const go=document.querySelector('#tip .tip-go'); if(!go)return null;
+     go.click(); await wait(60);
+     const open=paywallIsOpen(), x=document.getElementById('pwx'); if(x)x.click(); await wait(30);
+     return {open,shut:!paywallIsOpen(),back:document.activeElement===c,via:'tip'};}
+    if(!el)return null;
     el.focus(); el.click(); await new Promise(r=>setTimeout(r,60));
     const open=paywallIsOpen(); document.getElementById('pwx').click(); await new Promise(r=>setTimeout(r,30));
     return {open,shut:!paywallIsOpen(),back:document.activeElement===el};});
