@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v3922 9c76549a 2026-12-04 00:09"><head><meta charset="utf-8">
+<html lang="en" data-build="v3960 2dba6549 2026-12-04 00:39"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -9538,6 +9538,14 @@ body.tab-ritual:not(.lshut) #rit .rv-addx{display:none}
  #imps .st-rl:has(.qr-panel){height:auto}
  #imps .st-rl:has(.qr-panel)>.st-rlmid{flex:0 0 auto;overflow:visible}
  #imps .st-rl:has(.qr-panel) .st-rings{max-height:150px;overflow-y:auto}
+ /* Found by tests/collide.js, a real browser Chromium check: on a 390 by 844
+    phone, the gated preview's own Quick Release button landed with its
+    centre a fraction of a pixel inside the raw page edge, which
+    document.elementFromPoint reads as nothing there at all, not as the
+    button. Tightened so the button clears the edge with margin instead of
+    sitting on it, which also means less scroll to reach it while the panel
+    is this gated, disabled preview. */
+ #imps .qr-panel{gap:6px;padding-bottom:8px}
  #imps .st-rings{margin:4px 0 0}
  #imps .st-go{margin:0;min-height:48px}
  .src-open,.src-q{font-size:18px}
@@ -124121,5 +124129,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="009423644"></div>
+<div id="eof" hidden data-len="009424167"></div>
 </body></html>
