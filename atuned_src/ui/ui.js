@@ -806,6 +806,7 @@ function colKey(){
  if(S.tab===TAB.STORY)return 'lcols';
  if(S.tab===TAB.SUMMARY)return 'lcolsum';
  if(S.tab===TAB.ENERGY)return 'lcolb';
+ if(S.tab===TAB.PRACTITIONER)return 'lcolpr';
  return 'lcol'; }
 function colShut(){
  /* RITUAL'S OWN RAIL NEVER SHUTS, round SW, his words: "get rid of the
@@ -844,7 +845,15 @@ function colShut(){
     rail in its place is the one he asked to see. Energetics, 30 November,
     the same reason: its two views are buttons in that column and nowhere
     else, so the column arrives open. */
- var dflt=(k==='lcolf'||k==='lcols'||k==='lcolsum'||k==='lcolb'||k==='lcolc'||k==='lcolen')?false:(k==='lcolk')?true:beside;
+ /* AND THE CLIENTS PAGE, 4 December, open, the Energetics reason once
+    more. Practitioner fell through to the Field's 'lcol', so it arrived on
+    the Field's shut default and a fold made on either page moved the other.
+    Its left column is the Clients rail, the only place the roster and the
+    Invite button are drawn, so a practitioner arriving fresh saw a figure
+    with no way to reach a client or ask for one: tests/praclive.js could
+    not press Invite without opening the column itself first. Its own key,
+    so a practitioner who shuts it here keeps it shut here. */
+ var dflt=(k==='lcolf'||k==='lcols'||k==='lcolsum'||k==='lcolb'||k==='lcolc'||k==='lcolen'||k==='lcolpr')?false:(k==='lcolk')?true:beside;
  var shut=dflt;
  /* THE JOURNAL'S OWN RAIL FOLDS AGAIN, 17 November, OVERRIDDEN from the
     10 November ruling kept below for the record: his new annotated

@@ -1139,6 +1139,19 @@ function renderPrac(){
  /* the information rail's Client section, 29 November (pracRail below) */
  pracRail();
  pracMark();}
+/* THE FIGURE IS CHOSEN FOR A WIDTH, so it is chosen again when the width
+   crosses the line. renderPrac reads (max-width:900px) once and draws two
+   views or one with its Front/Back pills off that answer, and nothing drew
+   it again: a window narrowed to 390 kept both 560px figures and no pills,
+   which tests/praclive.js P4 at 390 caught. The media query's own change
+   event, not resize, because it fires on the crossing and on nothing else;
+   and only while this page is the one showing, since a hidden page is drawn
+   fresh by setTab on the way in anyway. */
+(function(){
+ if(!window.matchMedia)return;
+ var mq=window.matchMedia('(max-width:900px)');
+ var redraw=function(){if(typeof S!=='undefined'&&S&&S.tab===TAB.PRACTITIONER)renderPrac();};
+ if(mq.addEventListener)mq.addEventListener('change',redraw); else if(mq.addListener)mq.addListener(redraw);})();
 
 function pracWire(){
  var lhost=$('prlist'); if(!lhost)return;

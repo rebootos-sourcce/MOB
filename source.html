@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v3878 f1b8b6eb 2026-12-04 05:40"><head><meta charset="utf-8">
+<html lang="en" data-build="v3879 1e34e6dc 2026-12-04 09:03"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -106037,6 +106037,17 @@ function setTab(i){
      nothing in the rail any more. */
   /* the Character page's words are the right rail's own section, round PE */
   WANT[TAB.MASKS]={right:['chr']};
+  /* the Clients rail is the left column's only section on Practitioner and
+     the only place Invite is drawn. Its markup says open (shell/body.html,
+     data-sec="prlist"), but paintSections repaints every section from
+     OPENSEC and prlist was in neither set, so it arrived folded inside a
+     column that had just been opened for it: a fresh practitioner saw one
+     header and no way to reach a client, which tests/praclive.js met as an
+     Invite button that was in the document and never visible. What is
+     running (prrun) on the right is the same markup, the same miss and the
+     only place New ritual is drawn, which P5 met next. Notes is drawn
+     folded in the markup and stays so. */
+  WANT[TAB.PRACTITIONER]={left:['prlist'],right:['prrun']};
   /* the Summary seeded the rail's Today section open here until 21 November,
      when Today moved into the page's own centre (sumToday, ui/summary.js).
      A centre zone has no fold to open, so the Summary seeds nothing. */
@@ -111853,12 +111864,12 @@ function pracCss(){
   '.pr-fig-cv{position:absolute;inset:0;width:100%;height:100%}',
   '.pr-fig-ov{position:absolute;inset:0;width:100%;height:100%}',
   '.pr-fig-ring{pointer-events:none}',
-  /* THE HIT TARGET IS THE WHOLE DISK, not its stroke: a transparent fill with
-     pointer-events:all catches a finger anywhere inside the circle, the way
+  /* THE HIT TARGET IS THE WHOLE CELL, not its stroke: a transparent fill with
+     pointer-events:all catches a finger anywhere inside the shape, the way
      the Body page's own seat arcs widen a thin stroke into a 40 unit band to
-     meet the same 44px floor (pracArcs, round QB). r is picked in viewBox
-     units so it clears 22px of radius at the figure's narrowest rendered
-     width, a 320px phone showing one 100-unit-wide view: see pracFigOverlay. */
+     meet the same 44px floor (pracArcs, round QB). Each cell is the part of
+     its place's reach nearer to it than to any other place, PRAC_REACH and
+     pracFigCells, because a whole disc per place overlapped its neighbours. */
   '.pr-fig-hit{cursor:pointer;pointer-events:all;fill:transparent}',
   '.pr-fig-hit:focus{outline:none}',
   '.pr-fig-hit.pr-sel{stroke:currentColor;stroke-opacity:.9!important}',
@@ -112263,18 +112274,64 @@ function pracFigPlaces(carry){
 function pracFigViews(v){
  if(v==='both')return [0,1];
  return [v==='back'?1:0];}
+/* HOW FAR A PRESS REACHES FROM A PLACE, in viewBox units. 7.8 clears 22px
+   of radius at the figure's narrowest rendered width, a 320px phone showing
+   one view (tests/design.js reads it off data-reach). It used to be the
+   radius of a disc per place, and a disc that size overlapped every
+   neighbour it had: carried places sit a median 1.3 units apart and the
+   closest two 0.15, so at 1600 wide each 68px disc covered dozens of others
+   and a press on Fear's own centre landed on whichever disc was drawn last
+   (tests/collide.js, the practitioner page, 106 of 125 controls). */
+var PRAC_REACH=7.8;
+/* EACH PLACE OWNS THE POINTS NEARER TO IT THAN TO ANY OTHER, out to the
+   reach and no further, which is the Body page's own answer to a press
+   (bmPick, ui/map.js: the nearest place within its reach wins) drawn as
+   shapes so the browser can hit test them. A polygon around the reach,
+   circumscribed so the reach is never short, is cut by the perpendicular
+   bisector toward every place close enough to share it. The cells cannot
+   overlap and their union is exactly the union of every place's reach disc,
+   so no place loses a point a finger near it could have pressed, and a
+   crowded place gets its share instead of its neighbour's. Pure geometry
+   over the points it is handed, which are one figure's views at a time. */
+function pracFigCells(pts,R){
+ var N=32, k=R/Math.cos(Math.PI/N);
+ return pts.map(function(a,i){
+  var poly=[];
+  for(var j=0;j<N;j++){var t=j/N*2*Math.PI; poly.push([a[0]+k*Math.cos(t),a[1]+k*Math.sin(t)]);}
+  pts.forEach(function(b,m){
+   if(m===i||!poly.length)return;
+   var dx=b[0]-a[0], dy=b[1]-a[1]; if(dx*dx+dy*dy>4*k*k)return;
+   /* keep p where it is no further from a than from b */
+   var c=(b[0]*b[0]+b[1]*b[1]-a[0]*a[0]-a[1]*a[1])/2;
+   var side=function(p){return p[0]*dx+p[1]*dy-c;}, nx=[];
+   poly.forEach(function(p,q){
+    var r=poly[(q+1)%poly.length], sp=side(p), sr=side(r);
+    if(sp<=0)nx.push(p);
+    if((sp<0&&sr>0)||(sp>0&&sr<0)){var u=sp/(sp-sr); nx.push([p[0]+u*(r[0]-p[0]),p[1]+u*(r[1]-p[1])]);}});
+   poly=nx;});
+  return poly;});}
 function pracFigOverlay(places,reduced){
- var out=[];
+ var marks=[];
  places.forEach(function(x){
   pracFigViews(x.p.view).forEach(function(v){
    if(reduced&&v!==(PRAC_FACE==='back'?1:0))return;
-   var x0=bmPlaceX(x.p,v)+bmVX(v), y0=x.p.y;
-   out.push('<circle class="pr-fig-ring" cx="'+x0.toFixed(1)+'" cy="'+y0.toFixed(1)+'" r="1.8" fill="none" '
-    +'stroke="'+seatCol(x.b)+'" stroke-width="1.1"/>'
-    +'<circle class="pr-fig-hit" cx="'+x0.toFixed(1)+'" cy="'+y0.toFixed(1)+'" r="7.8" stroke="'+seatCol(x.b)+'" stroke-width="0"'
-    +' data-prd="addr:'+x.i+'" tabindex="0" role="button" aria-label="'+esc(BY[x.i]?BY[x.i].k:'')+'">'
-    +'<title>'+esc(BY[x.i]?BY[x.i].k:'')+'</title></circle>');});});
- return out.join('');}
+   marks.push({x:x, at:[bmPlaceX(x.p,v)+bmVX(v), x.p.y]});});});
+ var cells=pracFigCells(marks.map(function(m){return m.at;}),PRAC_REACH);
+ var rings=[], hits=[];
+ marks.forEach(function(m,j){
+  var x=m.x, nm=esc(BY[x.i]?BY[x.i].k:'');
+  rings.push('<circle class="pr-fig-ring" cx="'+m.at[0].toFixed(1)+'" cy="'+m.at[1].toFixed(1)+'" r="1.8" fill="none" '
+   +'stroke="'+seatCol(x.b)+'" stroke-width="1.1"/>');
+  /* three places, not one: two carried places 0.15 apart get cells a
+     fraction of a unit wide, and rounding to tenths moved the edge between
+     them past one of the places it was dividing */
+  hits.push('<path class="pr-fig-hit" d="M'+cells[j].map(function(p){return p[0].toFixed(3)+' '+p[1].toFixed(3);}).join('L')+'Z"'
+   +' data-reach="'+PRAC_REACH+'" stroke="'+seatCol(x.b)+'" stroke-width="0"'
+   +' data-prd="addr:'+x.i+'" tabindex="0" role="button" aria-label="'+nm+'">'
+   +'<title>'+nm+'</title></path>');});
+ /* every ring before every cell, so no ring is ever drawn over a
+    neighbour's cell; the rings take no pointer either way */
+ return rings.join('')+hits.join('');}
 /* reduced: true below 900px, one figure, front or back, with the toggle
    pills; false (or omitted) above it, both figures side by side the way the
    real Body page's own two panels sit, because a practitioner reading a
@@ -112769,6 +112826,19 @@ function renderPrac(){
  /* the information rail's Client section, 29 November (pracRail below) */
  pracRail();
  pracMark();}
+/* THE FIGURE IS CHOSEN FOR A WIDTH, so it is chosen again when the width
+   crosses the line. renderPrac reads (max-width:900px) once and draws two
+   views or one with its Front/Back pills off that answer, and nothing drew
+   it again: a window narrowed to 390 kept both 560px figures and no pills,
+   which tests/praclive.js P4 at 390 caught. The media query's own change
+   event, not resize, because it fires on the crossing and on nothing else;
+   and only while this page is the one showing, since a hidden page is drawn
+   fresh by setTab on the way in anyway. */
+(function(){
+ if(!window.matchMedia)return;
+ var mq=window.matchMedia('(max-width:900px)');
+ var redraw=function(){if(typeof S!=='undefined'&&S&&S.tab===TAB.PRACTITIONER)renderPrac();};
+ if(mq.addEventListener)mq.addEventListener('change',redraw); else if(mq.addListener)mq.addListener(redraw);})();
 
 function pracWire(){
  var lhost=$('prlist'); if(!lhost)return;
@@ -121214,6 +121284,7 @@ function colKey(){
  if(S.tab===TAB.STORY)return 'lcols';
  if(S.tab===TAB.SUMMARY)return 'lcolsum';
  if(S.tab===TAB.ENERGY)return 'lcolb';
+ if(S.tab===TAB.PRACTITIONER)return 'lcolpr';
  return 'lcol'; }
 function colShut(){
  /* RITUAL'S OWN RAIL NEVER SHUTS, round SW, his words: "get rid of the
@@ -121252,7 +121323,15 @@ function colShut(){
     rail in its place is the one he asked to see. Energetics, 30 November,
     the same reason: its two views are buttons in that column and nowhere
     else, so the column arrives open. */
- var dflt=(k==='lcolf'||k==='lcols'||k==='lcolsum'||k==='lcolb'||k==='lcolc'||k==='lcolen')?false:(k==='lcolk')?true:beside;
+ /* AND THE CLIENTS PAGE, 4 December, open, the Energetics reason once
+    more. Practitioner fell through to the Field's 'lcol', so it arrived on
+    the Field's shut default and a fold made on either page moved the other.
+    Its left column is the Clients rail, the only place the roster and the
+    Invite button are drawn, so a practitioner arriving fresh saw a figure
+    with no way to reach a client or ask for one: tests/praclive.js could
+    not press Invite without opening the column itself first. Its own key,
+    so a practitioner who shuts it here keeps it shut here. */
+ var dflt=(k==='lcolf'||k==='lcols'||k==='lcolsum'||k==='lcolb'||k==='lcolc'||k==='lcolen'||k==='lcolpr')?false:(k==='lcolk')?true:beside;
  var shut=dflt;
  /* THE JOURNAL'S OWN RAIL FOLDS AGAIN, 17 November, OVERRIDDEN from the
     10 November ruling kept below for the record: his new annotated
@@ -122398,5 +122477,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="009324402"></div>
+<div id="eof" hidden data-len="009329372"></div>
 </body></html>

@@ -383,6 +383,17 @@ function setTab(i){
      nothing in the rail any more. */
   /* the Character page's words are the right rail's own section, round PE */
   WANT[TAB.MASKS]={right:['chr']};
+  /* the Clients rail is the left column's only section on Practitioner and
+     the only place Invite is drawn. Its markup says open (shell/body.html,
+     data-sec="prlist"), but paintSections repaints every section from
+     OPENSEC and prlist was in neither set, so it arrived folded inside a
+     column that had just been opened for it: a fresh practitioner saw one
+     header and no way to reach a client, which tests/praclive.js met as an
+     Invite button that was in the document and never visible. What is
+     running (prrun) on the right is the same markup, the same miss and the
+     only place New ritual is drawn, which P5 met next. Notes is drawn
+     folded in the markup and stays so. */
+  WANT[TAB.PRACTITIONER]={left:['prlist'],right:['prrun']};
   /* the Summary seeded the rail's Today section open here until 21 November,
      when Today moved into the page's own centre (sumToday, ui/summary.js).
      A centre zone has no fold to open, so the Summary seeds nothing. */

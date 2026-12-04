@@ -519,9 +519,10 @@ for(const w of [[1600,1000],[390,844]]){
  await p.setViewportSize({width:w[0],height:w[1]});await p.waitForTimeout(200);
  await p.evaluate(()=>{pracSwitch(true); setTab(TAB.PRACTITIONER);});
  await p.waitForTimeout(300);
- /* THE LEFT COLUMN STARTS SHUT ON HIS OWN RULING (GO, ui/ui.js colFold),
-    the same default every tab keeps, so Clients is opened here or none of
-    its own pills and rows would be on screen for this probe to measure. */
+ /* THE LEFT COLUMN OPENS ON ITS OWN HERE since 4 December (ui/ui.js colShut,
+    'lcolpr'), because Clients is the only thing in it. Kept as a guard: if
+    that default ever regresses, Clients is still opened here so its own
+    pills and rows are on screen for this probe to measure. */
  await p.evaluate(()=>{if(document.body.classList.contains('lshut'))document.getElementById('lfold').click();});
  await p.waitForTimeout(200);
  /* a figure's own ring, pressed, puts a real drill in Selection, so the

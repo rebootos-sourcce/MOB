@@ -67,6 +67,10 @@ function worker(){
  const p2=await pr.pg.evaluate(()=>document.querySelector('#sheet-card').innerText);
  ok(/Pending/.test(p2)&&/Not used yet/.test(p2),'P2: Pending lists the open link, in the same sheet');
  await pr.pg.screenshot({path:OUT+'/p1-invite.png'});
+ /* and closed the way a person closes it, because P1 and P2 moved from rail
+    cards into this sheet at round [Phase 1] and the sheet stood over the
+    roster: P3's press on the client row landed on #sheet instead */
+ await pr.pg.keyboard.press('Escape'); await wait(200);
 
  console.log('C1: the client opens the link and answers');
  const tok=link.split('#prac=')[1];
@@ -80,7 +84,14 @@ function worker(){
  ok(!/#prac=/.test(await cl.pg.evaluate(()=>location.href)),'the link is cleared from the address bar');
  await cl.pg.screenshot({path:OUT+'/c1-accept.png'});
  await cl.pg.click('#sheet-card [data-plc1s="body"]'); await wait(200);
- await cl.pg.click('#sheet-card [data-plc1="yes"]'); await wait(1500);
+ await cl.pg.click('#sheet-card [data-plc1="yes"]');
+ /* WAITS ON THE ANSWER, NOT ON A CLOCK. Accept is three round trips in a
+    row (accept, then pracMineRead, then pracPublish), and on 4 December the
+    accept answered 200 and said Connected while PL.mine was still read
+    empty at the old fixed 1500ms: the snapshot PUT landed about seven
+    seconds after the accept on a 9MB build. A clock that short failed a
+    flow that worked; a clock long enough would hide one that hangs. */
+ await cl.pg.waitForFunction(()=>PL.mine&&PL.mine.grants.length&&PL.pubAt>0,null,{timeout:20000}).catch(()=>{});
  const st=await cl.pg.evaluate(()=>({mine:PL.mine&&PL.mine.grants.map(g=>[g.status,g.sight]), own:ritOwn(), pub:PL.pubAt}));
  ok(st.mine&&st.mine[0][0]==='active'&&st.mine[0][1].body===true&&st.mine[0][1].field===false,'C1: live with Summary and Body '+JSON.stringify(st.mine));
  ok(st.pub>0,'the client device published its snapshot (own record '+st.own+')');
