@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v3879 1e34e6dc 2026-12-04 09:03"><head><meta charset="utf-8">
+<html lang="en" data-build="v3881 079cc2db 2026-12-04 09:44"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -18729,13 +18729,40 @@ var PAINREG=[
 
 /* Release audio register, derived from the canonical figure's undisplaced
    coordinates. An unmeasured address remains at its filed seat. The first
-   listening QA model clamps the range to the seven anchors. Field anchors
-   have no anatomical coordinate and are not Release targets. */
-function releaseRegister(n,mode){
- if(!n||!Number.isInteger(n.i)||n.i<1||n.i>112)return null;
- if(mode!=='linear'&&mode!=='harmonic')return null;
- var parent=seatHz(n.b);
- if(parent==null)return {hz:null,source:'field-unassigned'};
+   listening QA model clamps the range to the seven anchors.
+
+   ONE TONE PER ADDRESS, ALL 112, ruled by the owner (DECISIONS.md, "one tone
+   per address"). Measured on main at bf85d3f3 before this: the seven seat
+   anchors, and the 108 somatic addresses landing on 60 distinct tones in
+   each model, the four field anchors on none. Two things collapsed them. A
+   left and right pair stands at one height on the figure, so the height read
+   one tone for two addresses; and every address above the Crown's anchor or
+   below the Root's clamped onto 963 or 396, six of them. The scheme is kept
+   and only its position is made unique: inside each of the six intervals
+   between neighbouring seat anchors, the addresses that fall there are
+   ordered by height, then by raw height past the clamp, then by id, and the
+   k-th of n takes the step (k+1)/(n+1) of that interval, equal hertz in the
+   linear model and an equal ratio in the harmonic one, exactly the
+   interpolation the height used. No address sits on an anchor, so a seat's
+   own tone stays the seat's. The one address with no measured point keeps
+   its seat's tone, as before, rather than be given a guessed place.
+
+   THE FOUR FIELD ANCHORS continue the scale's own step outward. The solfeggio
+   numbers this table borrows climb 111 at a time from Solar up, 528, 639,
+   (741), 852, 963, and the extended set already published with them carries
+   the same step below Root, 285 and 174. So the two below the body take
+   those, Earth Star the nearer at 285 and Gaia Gateway the farther at 174,
+   and the two above continue past Crown on the same step, Soul Star at 1074
+   and Stellar Gateway at 1185. reviews/NEUROHARMONICS-SPEC.md flags every one
+   of these numbers as unvalidated, and an extension of it is no more than
+   that: a sound reference, never a measured physiological frequency. */
+var FIELDHZ={109:1074,110:1185,111:285,112:174};
+/* the whole register's span, the one place a player bounds a carrier */
+var REGISTER_LO=174, REGISTER_HI=1185;
+function regAnchors(){
+ return PMBANDS.map(function(b){return {y:b.yp,hz:seatHz(b.b)};}).sort(function(a,b){return a.y-b.y;});}
+/* an address's measured height on the figure and its provenance, or a null y */
+function regHeight(n){
  var row=ANAT.find(function(r){return r.ids.indexOf(n.i)!==-1;});
  var y=null,source='seat-fallback';
  if(row){
@@ -18748,14 +18775,35 @@ function releaseRegister(n,mode){
    else {y=p[1];source='chart-coordinate';}
   }
  }
- if(!Number.isFinite(y))return {hz:parent,source:source};
- var anchors=PMBANDS.map(function(b){return {y:b.yp,hz:seatHz(b.b)};}).sort(function(a,b){return a.y-b.y;});
- if(anchors.length!==7||anchors.some(function(a){return !Number.isFinite(a.y)||!(a.hz>0);}))return {hz:parent,source:'seat-fallback'};
- var pos=Math.max(anchors[0].y,Math.min(anchors[6].y,y)),i=0;
- while(i<5&&pos>anchors[i+1].y)i++;
- var lo=anchors[i],hi=anchors[i+1],t=(pos-lo.y)/(hi.y-lo.y);
+ return {y:y,source:source};}
+/* each measured address's interval and its rank inside it, built once: the
+   figure, the seats and the addresses are constants */
+var REG_RANK=null;
+function regRank(){
+ if(REG_RANK)return REG_RANK;
+ var A=regAnchors(), seg=[[],[],[],[],[],[]], out={};
+ NODES.forEach(function(n){
+  if(seatHz(n.b)==null)return;
+  var m=regHeight(n); if(!Number.isFinite(m.y))return;
+  var pos=Math.max(A[0].y,Math.min(A[6].y,m.y)),i=0;
+  while(i<5&&pos>A[i+1].y)i++;
+  seg[i].push({i:n.i,pos:pos,y:m.y,src:m.source+(pos!==m.y?'-clamped':'')});});
+ seg.forEach(function(list,i){
+  list.sort(function(a,b){return a.pos-b.pos||a.y-b.y||a.i-b.i;});
+  list.forEach(function(x,k){out[x.i]={seg:i,t:(k+1)/(list.length+1),source:x.src};});});
+ REG_RANK=out; return out;}
+function releaseRegister(n,mode){
+ if(!n||!Number.isInteger(n.i)||n.i<1||n.i>112)return null;
+ if(mode!=='linear'&&mode!=='harmonic')return null;
+ var parent=seatHz(n.b);
+ if(parent==null)return FIELDHZ[n.i]?{hz:FIELDHZ[n.i],source:'field-anchor'}:{hz:null,source:'field-unassigned'};
+ var A=regAnchors();
+ if(A.length!==7||A.some(function(a){return !Number.isFinite(a.y)||!(a.hz>0);}))return {hz:parent,source:'seat-fallback'};
+ var r=regRank()[n.i];
+ if(!r)return {hz:parent,source:regHeight(n).source};
+ var lo=A[r.seg],hi=A[r.seg+1],t=r.t;
  var hz=mode==='harmonic'?lo.hz*Math.pow(hi.hz/lo.hz,t):lo.hz+(hi.hz-lo.hz)*t;
- return {hz:Math.round(hz*100)/100,source:source+(pos!==y?'-clamped':'')};
+ return {hz:Math.round(hz*100)/100,source:r.source};
 }
 
 try{window.__at&&window.__at('engine/data/practice.js');}catch(e){}
@@ -50535,7 +50583,7 @@ if(typeof module!=='undefined'&&module.exports){
                   SABAUTH:SABAUTH, ARCH18:ARCH18, CHILD:CHILD, CHILD_VAL:CHILD_VAL, CHARGES:CHARGES,
                   DOMAINS:DOMAINS, ARCH:ARCH, ARCH_CREDIT:ARCH_CREDIT, SI:SI, SINAMES:SINAMES, MASKS:MASKS, MASKS_READ:MASKS_READ,
                   BANDS:BANDS, PAL:PAL, ROOTD:ROOTD, ROOTCOL:ROOTCOL, AFFIN:AFFIN,
-                  PRACTICE:PRACTICE, EXPR:EXPR, PMBANDS:PMBANDS, FLOWSEAT:FLOWSEAT, seatHz:seatHz, releaseRegister:releaseRegister, sonifyRegister:sonifyRegister, sonifyGroup:sonifyGroup, sonifyLink:sonifyLink, sonifyPatternIds:sonifyPatternIds, sonifyPatternKey:sonifyPatternKey, sonifyThread:sonifyThread, sonifyEnvelope:sonifyEnvelope, sonifyAddressKey:sonifyAddressKey, sonifyNerve:sonifyNerve, sonifyBand:sonifyBand,
+                  PRACTICE:PRACTICE, EXPR:EXPR, PMBANDS:PMBANDS, FLOWSEAT:FLOWSEAT, seatHz:seatHz, releaseRegister:releaseRegister, FIELDHZ:FIELDHZ, REGISTER_LO:REGISTER_LO, REGISTER_HI:REGISTER_HI, sonifyRegister:sonifyRegister, sonifyGroup:sonifyGroup, sonifyLink:sonifyLink, sonifyPatternIds:sonifyPatternIds, sonifyPatternKey:sonifyPatternKey, sonifyThread:sonifyThread, sonifyEnvelope:sonifyEnvelope, sonifyAddressKey:sonifyAddressKey, sonifyNerve:sonifyNerve, sonifyBand:sonifyBand,
                   TEACHER_PRACTICE:TEACHER_PRACTICE, BECOMING:BECOMING, becomingOf:becomingOf, becomingSteps:becomingSteps,
                   TEACHER_RECIPES:TEACHER_RECIPES, RECIPE_STEPS:RECIPE_STEPS, recipeOf:recipeOf,
                   recipeRitual:recipeRitual, recipeSteps:recipeSteps,
@@ -55491,8 +55539,11 @@ function sfxState(){
    own logarithm, so every notch of the wheel is the same step. One reader for
    the Field press and for the room under a zoom. */
 function sfxZoomL(s,max){ return (s>1.0005&&max>1)?Math.min(1,Math.log(s)/Math.log(max)):0; }
+/* only on the Field: the Body's press plays the field fitting too, and its own
+   zoom is not the Field's, so a Field left zoomed in must not lift it there */
 function sfxFieldL(){
- try{ if(typeof fieldZoom!=='function')return 0; var f=fieldZoom(); return sfxZoomL(f.s,f.max); }catch(e){ return 0; }}
+ try{ if(typeof fieldZoom!=='function')return 0;
+  if(typeof S!=='undefined'&&typeof TAB!=='undefined'&&S.tab!==TAB.FIELD)return 0; var f=fieldZoom(); return sfxZoomL(f.s,f.max); }catch(e){ return 0; }}
 /* the gain a row plays at: 1, or for a row with a lift, up by lift decibels
    at full zoom. The last one used is kept for the gate. */
 var SFX_LIFT=null;
@@ -55722,7 +55773,7 @@ function atmRow(k,o){
  o=o||{};
  var x=ATM_BY[k]; if(!x)return null;
  var hz=atmHz(o.seat||x.seat||ATM_NOSEAT)*(x.oct||1), db=ATM_DB[k], amp=atmLin(db)*ATM_MASTER;
- if(k==='hover'&&Array.isArray(o.registers)&&o.registers.length&&o.registers.length<=8&&o.registers.every(function(f){return Number.isFinite(f)&&f>=396&&f<=963;})){
+ if(k==='hover'&&Array.isArray(o.registers)&&o.registers.length&&o.registers.length<=8&&o.registers.every(function(f){return Number.isFinite(f)&&f>=REGISTER_LO&&f<=REGISTER_HI;})){
   var a=o.registers;
   return {k:k,max:120,gap:x.gap,hz:a[0],registers:a.slice(),db:db,parts:a.map(function(f){return {w:'sine',f:f,at:0,a:8,h:10,r:70,pk:amp*.87/a.length,lp:2400};})};
  }
@@ -56110,26 +56161,38 @@ function speakStudio(text,rate,style,onend,onfail){
 function sonifyMode(){return typeof relRegisterMode==='function'?relRegisterMode():'linear';}
 function sonifyFitting(row,reading){
  var members=reading.members||[reading], hz=[];
- if(!members.length||members.some(function(r){return !r||!Number.isFinite(r.hz)||r.hz<396||r.hz>963;}))return row;
+ if(!members.length||members.some(function(r){return !r||!Number.isFinite(r.hz)||r.hz<REGISTER_LO||r.hz>REGISTER_HI;}))return row;
  members.forEach(function(r){if(hz.indexOf(r.hz)<0)hz.push(r.hz);});
  if(hz.length>8)return row;
  var out=Object.assign({},row);
+ /* THE TONE IS AS LOUD AS THE PRESS IT REPLACES, and it was not. The owner, 4
+    December: he could not hear the seat tones on the Field or the Body. Offline
+    in Chromium the neutral Field press peaked at -19.5 dBFS and this variant of
+    it, which is what every press on an address or seat plays, at -28.9, quieter
+    than a plain button click at -27.6; the spark's carriers sat at -28.2 under a
+    neutral spark of -21.8. The variant was written at .035 and .022 against no
+    measurement, so the press that carries the address's own pitch was the one
+    press a person could barely hear. Each now sums to the neutral row's own
+    peak, the field body's 0.1 and the spark's measured 0.08, divided across the
+    carriers so a group of eight still lands under the row's ceiling. */
  if(row.k==='spark'){
   var t=Number.isFinite(reading.tension)?Math.max(0,Math.min(1,reading.tension)):0;
   out.parts=row.parts.map(function(p){return Object.assign({},p,{pk:p.pk*(.02+.025*t),bp:p.q===9?hz[0]:p.bp});});
-  hz.forEach(function(f){out.parts.push({w:'sine',f:f,at:3,a:8,h:12,r:90,pk:.022/hz.length,lp:2400});});
+  hz.forEach(function(f){out.parts.push({w:'sine',f:f,at:3,a:8,h:12,r:90,pk:.08/hz.length,lp:2400});});
  }else{
-  out.parts=hz.map(function(f){return {w:'sine',f:f,at:0,a:8,h:12,r:85,pk:.035/hz.length,lp:2200};});
+  out.parts=hz.map(function(f){return {w:'sine',f:f,at:0,a:8,h:12,r:85,pk:.1/hz.length,lp:2200};});
  }
  return out;
 }
-/* A point arrival uses the existing atmospheric hover budget. Unassigned
+/* A point arrival uses the existing atmospheric hover budget. The span is
+   REGISTER_LO to REGISTER_HI and not the seven seats' 396 to 963, because the
+   four field anchors carry tones past both ends since 4 December. Unassigned
    or groups over eight distinct carriers remain silent rather than invent a pitch. */
 var SONIFY_HOVER_LAST=new Map();
 function sonifyPoint(reading){
  if(!reading)return false;
  var members=reading.members||[reading],hz=[];
- if(!members.length||members.some(function(r){return !r||!Number.isFinite(r.hz)||r.hz<396||r.hz>963;}))return false;
+ if(!members.length||members.some(function(r){return !r||!Number.isFinite(r.hz)||r.hz<REGISTER_LO||r.hz>REGISTER_HI;}))return false;
  members.forEach(function(r){if(hz.indexOf(r.hz)<0)hz.push(r.hz);});
  if(hz.length>8)return false;
  var now=Date.now(), key=reading.key;
@@ -69018,6 +69081,19 @@ function bmSonReading(pk,seat){
 }
 function bmSonTapAllowed(e){return BM.mode!=='pain'&&!!e&&e.isTrusted===true&&(e.pointerType==='touch'||e.pointerType==='pen');}
 var BM_SON_AT=null,BM_SON_WIRE=null;
+/* A PRESS ON AN ADDRESS, A SEAT OR A NERVE SOUNDS ITS TONE, from a mouse as
+   well as a finger. The owner, 4 December: the seat tones could not be heard on
+   the Body. Traced: with a mouse the only tone here was the hover tick, -39
+   dBFS for 88 ms behind the atmosphere's hover limiter, because both press
+   sites were gated on bmSonTapAllowed, which is true for a finger or a pen
+   only, so a desktop click on an address was silent. The Field already sounds
+   a press on an address as the field fitting at that address's register, in
+   hitPress, so the Body sounds the same press the same way: one concept, one
+   sound, on every surface. A finger gets it too, in place of the hover tick it
+   had, because a fitting inside a press takes the surroundings' place. */
+function bmSonPress(e,r){
+ if(BM.mode==='pain'||!r||!e||e.isTrusted!==true||typeof sfx!=='function')return false;
+ return sfx('field',false,r);}
 function bmSonHover(pk,seat){var r=bmSonReading(pk,seat),key=r&&r.key||null,was=BM_SON_AT;BM_SON_AT=key;if(key&&key!==was)sonifyPoint(r);}
 /* ---------- pressing, pointing, painting ---------- */
 function bmWire(){
@@ -69077,7 +69153,7 @@ function bmWire(){
   var p=at(e);
   if(D.paint){if(D.lastReg)bmOpenReg(D.lastReg,false);return;}
   if(D.moved)return;
-  if(D.seat){var k=D.seat.getAttribute('data-seat');if(bmSonTapAllowed(e))sonifyPoint(bmSonReading({},D.seat));PMPICK=(PMPICK===k)?null:k;pmAnswer(PMPICK);return;}
+  if(D.seat){var k=D.seat.getAttribute('data-seat');bmSonPress(e,bmSonReading({},D.seat));PMPICK=(PMPICK===k)?null:k;pmAnswer(PMPICK);return;}
   var pk=bmPick(p[0],p[1]);
   /* A HUB OPENS ITS PATTERN, and holds it, so its connections light: "if I
      click on one of the lists it shows me the connections in my map". The
@@ -69096,7 +69172,7 @@ function bmWire(){
   if(D.mask&&!pk.place){var nm=D.mask.getAttribute('data-bmmask'),
     mo=((BM.r&&BM.r.maskRing)||[]).filter(function(x){return x.nm===nm;})[0];
    PMPICK=(!mo||bmHoldMask()===nm)?null:mo;S.pin=null;BM.dirty=true;pmAnswer(PMPICK);return;}
-  if(bmSonTapAllowed(e)&&(pk.place||pk.nerve))sonifyPoint(bmSonReading(pk,null));
+  if(pk.place||pk.nerve)bmSonPress(e,bmSonReading(pk,null));
   if(pk.reg)bmOpenReg(pk.reg,true);});
  sv.addEventListener('dblclick',function(e){var p=at(e),pk=bmPick(p[0],p[1]);if(pk.reg)bmZoomReg(pk.reg);});
  /* THE WHEEL STOPS AT THE FRAME, AND LANDS ON IT. KV in TASKS.md, his words:
@@ -107770,6 +107846,16 @@ function paintUndo(){
      away and the line was always ok, so on a store that refused the write
      the person read "Took back" and a reload brought the change back. */
   saveYou(); var saved=(typeof pSave==='function')?pSave():true;
+  /* AND THE DEBOUNCED WRITE saveYou SET GOING IS THIS SAME WRITE, the defect
+     the Story commit already closed at its own pSave. persistNow is
+     saveProfile then pPersist, which pSave just did, so its timer could only
+     write the record again; on a refusing store it fired after this settle had
+     said so and put statusSaved's line over it, and the person heard refuse
+     twice for one refused Ctrl+Z, measured with a spy on sfx: settle's at the
+     press and persistNow's from the timer 3.3 s later, past refuse's own 1200
+     ms gap because render() on a loaded record ran that long in between. The
+     refusal kept is settle's, because it names the move that was not saved. */
+  if(typeof YOU_T!=='undefined'&&YOU_T){clearTimeout(YOU_T);YOU_T=null;}
   render(); paintUndo();
   if(saved){status(msg,'ok');return true;}
   var st=(typeof saveState==='function')?saveState():{};
@@ -122477,5 +122563,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="009329372"></div>
+<div id="eof" hidden data-len="009335060"></div>
 </body></html>

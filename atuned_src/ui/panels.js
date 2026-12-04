@@ -2116,6 +2116,16 @@ function paintUndo(){
      away and the line was always ok, so on a store that refused the write
      the person read "Took back" and a reload brought the change back. */
   saveYou(); var saved=(typeof pSave==='function')?pSave():true;
+  /* AND THE DEBOUNCED WRITE saveYou SET GOING IS THIS SAME WRITE, the defect
+     the Story commit already closed at its own pSave. persistNow is
+     saveProfile then pPersist, which pSave just did, so its timer could only
+     write the record again; on a refusing store it fired after this settle had
+     said so and put statusSaved's line over it, and the person heard refuse
+     twice for one refused Ctrl+Z, measured with a spy on sfx: settle's at the
+     press and persistNow's from the timer 3.3 s later, past refuse's own 1200
+     ms gap because render() on a loaded record ran that long in between. The
+     refusal kept is settle's, because it names the move that was not saved. */
+  if(typeof YOU_T!=='undefined'&&YOU_T){clearTimeout(YOU_T);YOU_T=null;}
   render(); paintUndo();
   if(saved){status(msg,'ok');return true;}
   var st=(typeof saveState==='function')?saveState():{};
