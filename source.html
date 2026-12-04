@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v3964 017a8869 2026-12-04 09:53"><head><meta charset="utf-8">
+<html lang="en" data-build="v3966 79fb0047 2026-12-04 10:05"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -94460,10 +94460,12 @@ function qrMarkOf(prov,key,pass,tail){
    once. Nothing is sent anywhere; the receipt stays on the device with the
    rest of meter, until record sync exists (DECISIONS.md).
 
-   ONE FLAG FOR EVERYONE, held off until the whole chain is proven in a real
-   browser, the way PROFILE_SYNC_ENABLED ships held off (ui/auth.js).
+   ONE FLAG FOR EVERYONE, held off until the whole chain was proven in a real
+   browser, the way PROFILE_SYNC_ENABLED ships held off (ui/auth.js). On, 4
+   December, after one real Go press over http://localhost settled exactly
+   once against the meter. Setting it false is the whole rollback.
    ============================================================ */
-var QUICK_RELEASE_ENABLED=false;
+var QUICK_RELEASE_ENABLED=true;
 var QR_JOURNEY=null;
 /* whether Go may be pressed, and why not. n is how many addresses are
    ticked for release. why is shown in the panel when ok is false. */
@@ -124650,5 +124652,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="009457510"></div>
+<div id="eof" hidden data-len="009457658"></div>
 </body></html>

@@ -799,10 +799,12 @@ function qrMarkOf(prov,key,pass,tail){
    once. Nothing is sent anywhere; the receipt stays on the device with the
    rest of meter, until record sync exists (DECISIONS.md).
 
-   ONE FLAG FOR EVERYONE, held off until the whole chain is proven in a real
-   browser, the way PROFILE_SYNC_ENABLED ships held off (ui/auth.js).
+   ONE FLAG FOR EVERYONE, held off until the whole chain was proven in a real
+   browser, the way PROFILE_SYNC_ENABLED ships held off (ui/auth.js). On, 4
+   December, after one real Go press over http://localhost settled exactly
+   once against the meter. Setting it false is the whole rollback.
    ============================================================ */
-var QUICK_RELEASE_ENABLED=false;
+var QUICK_RELEASE_ENABLED=true;
 var QR_JOURNEY=null;
 /* whether Go may be pressed, and why not. n is how many addresses are
    ticked for release. why is shown in the panel when ok is false. */

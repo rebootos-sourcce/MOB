@@ -30,14 +30,17 @@ function ok(c,msg){if(c){pass++;console.log('PASS '+msg);}else{fail++;console.er
      const panel=document.querySelector('#strel .qr-panel'),sel=panel.querySelector('#qr-limit'),btns=Array.from(panel.querySelectorAll('.qr-controls button'));
      const ordinary=document.getElementById('strun'), budget=meterBudget(CURP);
      return {personal:!showOnly(),prompt:panel.querySelector('label[for="qr-text"]').textContent,
-      disabled:panel.querySelector('#qr-text').disabled&&panel.querySelector('#qr-go').disabled&&btns.length===2&&btns.every(x=>x.disabled),
+      /* the flag is on since 4 December: the box is open, Audio stays off, and
+         Text and Go are exactly what qrGoReady says for what is ticked now */
+      disabled:(function(){const g=qrGoReady(CURP,stRelModel().sel.length);
+       return !panel.querySelector('#qr-text').disabled&&panel.querySelector('#qr-go').disabled===!g.ok&&btns.length===2&&btns[0].disabled===!g.ok&&btns[1].disabled;})(),
       labels:btns.map(x=>x.textContent.trim()).join(','),options:Array.from(sel.options).map(x=>x.value).join(','),
       value:sel.value,summary:panel.querySelector('#qr-allowance').textContent,left:budget.left,
       first:Math.min(budget.cap,25),above:!!(ordinary&&(panel.compareDocumentPosition(ordinary)&Node.DOCUMENT_POSITION_FOLLOWING)),
       ordinaryHeading:!!document.querySelector('#strel .st-rlhd'),ids:['qr-text','qr-limit','qr-go','qr-allowance'].every(id=>document.querySelectorAll('#'+id).length===1)};
     });
     ok(state.personal&&state.prompt==='What needs to be released?',tag+'personal Imprints prompt');
-    ok(state.disabled&&state.labels==='Text,Audio',tag+'text/audio/run disabled');
+    ok(state.disabled&&state.labels==='Text,Audio',tag+'box open, Audio off, Text and Go as qrGoReady says');
     ok(state.options==='25,50,100'&&state.value==='25',tag+'pattern options');
     ok(state.summary.startsWith(state.left+' ')&&state.summary.includes('(local estimate)')&&state.summary.includes(state.first+' maximum'),tag+'native allowance and bounded first run');
     ok(state.above&&!state.ordinaryHeading&&state.ids,tag+'single panel above ordinary Release');
@@ -358,7 +361,11 @@ function ok(c,msg){if(c){pass++;console.log('PASS '+msg);}else{fail++;console.er
 
     // Drive the real Text/Quick Release controls with a disposable synthetic
     // handler. Production binding stays disabled; no private capture or writes.
+    /* this drives its own synthetic journey over a panel with the production
+       binding off; since the flag shipped on (4 December) it holds the flag
+       off for its own length and puts it back after */
     const textJourney=await p.evaluate(async()=>{
+     QUICK_RELEASE_ENABLED=false;
      setTab(TAB.IMPRINTS);render();stRelPanel();
      const panel=document.querySelector('#strel .qr-panel'),input=panel&&panel.querySelector('#qr-text'),go=panel&&panel.querySelector('#qr-go');
      const text=panel&&panel.querySelector('.qr-controls button'),select=panel&&panel.querySelector('#qr-limit');
@@ -397,6 +404,7 @@ function ok(c,msg){if(c){pass++;console.log('PASS '+msg);}else{fail++;console.er
       relReviewedDispose();RUN.dose=priorDose;relClose();stRelPanel();
      }
     });
+    await p.evaluate(()=>{QUICK_RELEASE_ENABLED=true;stRelPanel();});
     ok(textJourney.ok,tag+'real Text controls through reviewed native candidate journey '+JSON.stringify(textJourney));
 
     // The connected native mount, 3 December: the same reviewed host, on the
@@ -663,7 +671,9 @@ function ok(c,msg){if(c){pass++;console.log('PASS '+msg);}else{fail++;console.er
     const ready=()=>p.evaluate(()=>{stRelPanel();const g=document.getElementById('qr-go'),u=document.getElementById('qr-unavailable');
      return {go:!!g&&g.disabled,text:document.getElementById('qr-text').disabled,why:u?u.textContent:null};});
     await p.evaluate(()=>{if(typeof OB!=='undefined'&&OB.open&&typeof obClose==='function')obClose();setTab(TAB.IMPRINTS);render();
-     Object.values(BY).filter(x=>x&&x.cf).slice(0,2).forEach(n=>{IMP_PICK[n.i]=true;ST_OFF[n.i]=false;});});
+     Object.values(BY).filter(x=>x&&x.cf).slice(0,2).forEach(n=>{IMP_PICK[n.i]=true;ST_OFF[n.i]=false;});
+     /* the build ships the flag on; off is the rollback, so it is held here */
+     QUICK_RELEASE_ENABLED=false;});
     let r=await ready();
     ok(r.go&&r.text&&/Not available yet/.test(r.why||''),tag+'flag off: Go and the box disabled, and the panel says why '+JSON.stringify(r));
     const blocked=await p.evaluate(()=>{const ids=stRelModel().sel.map(n=>n.i);relPick(ids,{quickLimit:25});
