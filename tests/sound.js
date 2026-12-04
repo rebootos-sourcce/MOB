@@ -48,7 +48,7 @@
    methods before the page loads. An offline context is not counted,
    because the gate's own renders use one.
    ============================================================ */
-const path=require('path');
+const path=require('path'), fs=require('fs');
 
 async function soundGate(browser,FILE,ok,booted){
  const COUNT=`(function(){
@@ -659,6 +659,55 @@ async function soundGate(browser,FILE,ok,booted){
  ok(bad.r===false&&bad.on===true&&bad.kind==='fail'&&/this visit only/.test(bad.line),
   'a browser that will not keep the setting is told so, and the switch still does what it was asked, '+JSON.stringify(bad));
  }
+ /* ---------- 11. the bed steps back under Source AI's voice, 4 December ----------
+    Measured on rendered audio and not read off the code: a steady tone sent
+    through sndOut renders at full while no voice plays, at two thirds while a
+    voice element is playing, and back at full once it pauses, with two voices
+    recovering only when both are quiet. The voice is a stand in element that
+    fires the same media events a real one does; the stage reads nothing else
+    off it. Checked against the build before this change first: there is no
+    sndOut, so the first check fails by name. */
+ const duck=await pg.evaluate(async()=>{
+  if(typeof sndOut!=='function'||typeof sndDuckEl!=='function')return {missing:true};
+  var keep={ac:SND_DUCK.ac,node:SND_DUCK.node,els:SND_DUCK.els.slice()};
+  function voice(){var h={}, el={paused:true,ended:false,
+   addEventListener:function(k,f){(h[k]=h[k]||[]).push(f);}};
+   el.fire=function(k){ if(k==='playing')el.paused=false; if(k==='pause')el.paused=true; if(k==='ended')el.ended=true;
+    (h[k]||[]).forEach(function(f){f();}); };
+   return el;}
+  async function level(){
+   SND_DUCK.ac=null; SND_DUCK.node=null;
+   var SR=44100, ac=new OfflineAudioContext(1,SR,SR), o=ac.createOscillator(), g=ac.createGain();
+   o.frequency.value=440; g.gain.value=0.2; o.connect(g); g.connect(sndOut(ac)); o.start(0); o.stop(1);
+   sndDuckSync();
+   var x=(await ac.startRendering()).getChannelData(0), s=0, a=Math.round(0.5*SR), b=Math.round(0.9*SR);
+   for(var i=a;i<b;i++)s+=x[i]*x[i];
+   return Math.sqrt(s/(b-a));}
+  SND_DUCK.els=[];
+  var v1=voice(), v2=voice(); sndDuckEl(v1); sndDuckEl(v2);
+  var quiet=await level();
+  v1.fire('playing'); var one=await level();
+  v2.fire('playing'); v1.fire('pause'); var stillOne=await level();
+  v2.fire('ended'); var back=await level();
+  /* a voice that went quiet without an event is dropped on the next ask */
+  v1.fire('playing'); v1.paused=true; var lost=sndDucked();
+  SND_DUCK.ac=keep.ac; SND_DUCK.node=keep.node; SND_DUCK.els=keep.els;
+  return {quiet:quiet, one:one, stillOne:stillOne, back:back, lost:lost};});
+ ok(!duck.missing,'the bed has one stage in front of the speakers that a voice can lower (sndOut, sndDuckEl)');
+ if(!duck.missing){
+  const r=x=>Math.round(x/duck.quiet*1000)/1000;
+  ok(Math.abs(r(duck.one)-2/3)<0.02,'while Source AI\'s voice plays the tone renders at two thirds, '+r(duck.one));
+  ok(Math.abs(r(duck.stillOne)-2/3)<0.02,'and stays down while a second voice is still playing after the first stops, '+r(duck.stillOne));
+  ok(Math.abs(r(duck.back)-1)<0.02,'and comes back to full once both are quiet, '+r(duck.back));
+  ok(duck.lost===false,'a voice that went quiet without telling anyone does not hold the bed down');}
+ const duckSrc=fs.readFileSync(path.join(__dirname,'..','atuned_src','ui','sound.js'),'utf8');
+ /* the stage's own body is the one place allowed to reach the speakers */
+ const dk0=duckSrc.indexOf('function sndOut('), dk1=duckSrc.indexOf('function sndDucked(');
+ const rest=dk0>0&&dk1>dk0?duckSrc.slice(0,dk0)+duckSrc.slice(dk1):duckSrc;
+ const live=rest.split('\n').filter(l=>/ac\.destination/.test(l)&&!/^\s*(\/\*|\*)/.test(l)&&!/straight to ac\.destination/.test(l));
+ ok(live.length===0,'no tone, effect, bed or ambience goes to the speakers around the stage: '+JSON.stringify(live));
+ const storySrc=fs.readFileSync(path.join(__dirname,'..','atuned_src','ui','storyui.js'),'utf8');
+ ok(/sndDuckEl\(el\)/.test(duckSrc)&&/sndDuckEl\(a\)/.test(storySrc),'both voices hand their element to it, the studio line and the Journal\'s spoken reply');
  ok(err.length===0,'no page errors, '+err.join(' | '));
  await ctx.close();
  await atmGate(browser,FILE,ok,booted);}
