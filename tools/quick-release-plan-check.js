@@ -109,12 +109,15 @@ ok('ordinary duplicate cooldown retains no-op',fence.events.length===0);
 /* Quick Release preview reads the exact native allowance and period functions.
    Fixture DOM objects, no browser, private input, microphone or server calls. */
 const qr=read('atuned_src/ui/quickrelease.js'),story=read('atuned_src/ui/storyui.js'),sheet=read('atuned_src/shell/head.html');
-const panelCode=qr.slice(qr.indexOf('function qrPanelLimit('));
+/* from the flag on, so qrGoReady and QUICK_RELEASE_ENABLED come with the
+   panel that reads them (4 December). The fixture sets the flag itself, so
+   these checks hold whichever value the build ships. */
+const panelCode=qr.slice(qr.indexOf('var QUICK_RELEASE_ENABLED='));
 const panel=new Function(get(schema,'meterBudget','allow:a};}')+'\n'+get(src,'relPer',"return t?t.per:'';}")+'\n'+panelCode+'\n'+[
  "var RUN_MAX=25, PLAN_BY={free:{per:'week'},one:{per:'month'},two:{per:'month'}}, p={meter:{unique:[]}}, allowance={source:'one',left:400};",
  "function meterGiftAt(){return null;} function planAllowance(){return allowance;}",
  "function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;');}",
- "return {p,html:qrPanelHtml,summary:qrPanelAllowance,bind:qrPanelBind,limit:qrPanelLimit,set:a=>allowance=a};"
+ "return {p,html:qrPanelHtml,summary:qrPanelAllowance,bind:qrPanelBind,limit:qrPanelLimit,set:a=>allowance=a,flag:v=>QUICK_RELEASE_ENABLED=v,ready:qrGoReady};"
 ].join('\n'))();
 ok('paid period and native cap displayed',panel.summary(panel.p,100)==='400 patterns left this month (local estimate). 25 maximum in the first run; the actual plan may be smaller.');
 panel.set({source:'free',left:7});
@@ -127,16 +130,23 @@ ok('missing profile has no invented allowance',panel.summary(null,25)==='Pattern
 panel.set(null);ok('missing allowance fails closed',panel.summary(panel.p,25)==='Pattern allowance unavailable.');
 panel.set({source:'one',left:NaN});ok('invalid allowance fails closed',panel.summary(panel.p,25)==='Pattern allowance unavailable.');
 panel.set({source:'one',left:400});
+panel.flag(false);
 const h=panel.html(panel.p,50);
 ok('prompt and exactly three count options',h.includes('What needs to be released?')&&(h.match(/<option/g)||[]).length===3&&h.includes('value="50" selected'));
 ok('text audio and start all disabled',/<textarea[^>]+disabled/.test(h)&&/disabled>Text/.test(h)&&/disabled>Audio/.test(h)&&/id="qr-go"[^>]+disabled/.test(h));
+ok('flag off: the panel says it is not available yet',h.includes('id="qr-unavailable"')&&h.includes('Not available yet.'));
+panel.flag(true);
+let g=panel.ready(panel.p,0),h2=panel.html(panel.p,50,0);
+ok('flag on, the reviewer and usage authority not loaded: Go disabled and the reason names review',!g.ok&&/review is not available/.test(g.why)&&/id="qr-go"[^>]+disabled/.test(h2)&&!/<textarea[^>]+disabled/.test(h2));
+ok('a draft is kept and escaped, never an attribute',panel.html(panel.p,50,0,'a <b> & c').includes('>a &lt;b> &amp; c</textarea>'));
+panel.flag(false);
 ok('no input value or inline network event',!/<textarea[^>]+value=/.test(h)&&!h.includes('onclick=')&&!h.includes('http'));
 ok('invalid selection resets to allowed default',panel.limit(99)===25&&panel.html(panel.p,99).includes('value="25" selected'));
 const select={value:'100'},note={textContent:''};
 panel.bind({querySelector:q=>q==='#qr-limit'?select:note},()=>panel.p);
 panel.set({source:'free',left:3});select.onchange();
 ok('change reads current native allowance',note.textContent.startsWith('3 patterns left this week')&&note.textContent.includes('3 maximum'));
-ok('panel is wired before ordinary release markup and binding after render',story.indexOf('qrPanelHtml(CURP')<story.indexOf('id="strun"')&&story.includes('qrPanelBind(e,function(){return CURP;})'));
+ok('panel is wired before ordinary release markup and binding after render',story.indexOf('qrPanelHtml(CURP')<story.indexOf('id="strun"')&&story.includes('qrPanelBind(e,function(){return CURP;}'));
 ok('ordinary action and worked example branch retained',story.includes('if(go)go.onclick=function(){')&&story.includes('srcStoryReleaseIntegrity(entry,ids).ok')&&story.includes("var qrVisible=!showOnly()"));
 ok('preview uses scoped responsive controls',sheet.includes('.qr-controls{display:grid;')&&sheet.includes('minmax(0,1fr)'));
 console.log(passed+' passed, 0 failed');
