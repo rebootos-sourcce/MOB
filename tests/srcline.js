@@ -192,6 +192,17 @@ g('WIDER · on the whole story bank, nothing srcVetSay holds is passed by the li
  console.log('  srcAck lines on the bank: '+acks);
  ok(acks>0&&!bad.length,'every srcAck line passes the line check: '+JSON.stringify(bad.slice(0,3)));}
 
+g('CLAIM · a line drawn without its claim is read against the ledger’s; a claim turned down is not asked about');
+{const t='I was afraid all night.', L=evLedger(t,[],{}), seat=L.order[0];
+ const l='You said “afraid”. My guess is it sits at the base of your spine.';
+ /* the exit case: the printed reply does not say which claim it is about */
+ ok(srcVetLine(l,{text:t,ledger:L,kind:'talk'}).ok,'with no claim named, a guessed place passes when a claim the ledger holds carries it');
+ ok(ns(srcVetLine(l,{text:t,ledger:L,kind:'talk',target:null})).join()==='7','said as about no claim at all, the same line is held by point 7');
+ const no=evLedger(t,[],{verdicts:[{seat:seat,v:'no'}]});
+ ok(no.claims[seat].state==='rejected','the person’s no lands on the claim');
+ ok(ns(srcVetLine('Does that fit?',{text:t,ledger:no,kind:'talk',target:seat})).indexOf(16)>=0,'asking about it again is held by 16');
+ ok(srcVetLine('Got it, that is not you.',{text:t,ledger:no,kind:'talk',target:seat}).ok,'saying the no back is not pressing, and passes');}
+
 g('KIND · a card is the person’s own voice, a reading names its pattern, an unknown kind is held');
 {const t='I was afraid all night.';
  const feel='I feel safe in my body.';
