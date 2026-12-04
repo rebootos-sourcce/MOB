@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4030 f6f2f0dd 2026-12-04 17:36"><head><meta charset="utf-8">
+<html lang="en" data-build="v4048 23ab2ba1 2026-12-04 18:05"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -51748,6 +51748,78 @@ function sonifyBand(band,mode){
  return b?sonifyRegister({kind:'chakra',id:b.k},mode):null;
 }
 
+/* THE SELECTION HARMONIC'S SCOPE, 4 December, slice C of the Insight Panel
+   brief (R21 to R25). One pure answer to "what should be humming", read off
+   the selection and the reading and nothing else. It invents no pitch: every
+   carrier is a releaseRegister tone (an address) or a seat anchor (FLOWSEAT),
+   and the result is the same for the same input in any call order. The
+   caller plays it; nothing here touches the host.
+
+   The rules, each the team's pick where the canon is silent:
+     address (also an imprint, which sits at one)   its own register tone
+     seat, a point                                  its seat anchor
+     saboteur, complex, hyper complex, super complex, child emotion
+        the distinct register tones of its canonical leaves (sonifyPatternIds),
+        and when that is more than SONIFY_SCOPE_CAP, the distinct seat anchors
+        of those leaves, which are registered data and never more than seven.
+        Never an average, a mean pitch or a transposition.
+     no selection                                   the seat anchors of the
+        seats holding charge in the reading, so the hum is the active field;
+        an unread or empty field is silence
+     any kind with no leaves (a law, a mask, a domain...)   the field scope,
+        and why says so; it never guesses a tone for it
+   An address with no registered tone contributes nothing. The cap is the one
+   sonifyFitting already keeps for a press. The key names the scope and the
+   tones, so an unchanged key is a scope that must not restart. */
+var SONIFY_SCOPE_CAP=8;
+var SONIFY_SCOPE_SPACE={sab:1,cx:1,hy:1,sup:1,fet:1};
+function sonifySeatCarrier(b){
+ var p=PMBANDS.filter(function(x){return x.b===b;})[0], hz=seatHz(b);
+ return p&&hz!=null?{hz:hz,source:'seat-anchor',id:p.k}:null;
+}
+function sonifyScopeOf(ident,kind,carriers,why){
+ var seen={}, list=carriers.filter(function(c){if(!c||seen[c.hz])return false;seen[c.hz]=1;return true;})
+  .sort(function(a,b){return a.hz-b.hz;});
+ return {key:ident+'@'+list.map(function(c){return c.hz;}).join(','),kind:kind,carriers:list,why:why||''};
+}
+function sonifyFieldScope(r,why){
+ var seats=(r&&!r.unread&&r.seats)?r.seats.filter(function(s){return s&&s.weight>0;}):[];
+ return sonifyScopeOf('field','field',seats.map(function(s){return sonifySeatCarrier(s.seat);}),
+  why||(!r||r.unread?'no reading yet':seats.length?'':'no seat holds charge'));
+}
+function sonifyScope(sel,r,mode){
+ if(mode!=='linear'&&mode!=='harmonic')return null;
+ if(!sel||typeof sel!=='object'||Array.isArray(sel)||!sel.kind)return sonifyFieldScope(r);
+ var k=sel.kind, ids;
+ if(k==='addr'||k==='atom'){
+  var one=Number.isInteger(sel.i)?sonifyRegister({kind:'address',id:sel.i},mode):null;
+  if(!one)return sonifyFieldScope(r,'that address is not registered');
+  if(one.hz===null)return sonifyScopeOf('address:'+sel.i,'address',[],'that address has no registered tone');
+  return sonifyScopeOf('address:'+sel.i,'address',[{hz:one.hz,source:one.source,id:sel.i}],'');
+ }
+ if(k==='seat'){
+  var sc=typeof sel.nm==='string'?sonifySeatCarrier(sel.nm):null;
+  return sc?sonifyScopeOf('seat:'+sel.nm,'seat',[sc],''):sonifyFieldScope(r,'that point has no seat anchor');
+ }
+ if(SONIFY_SCOPE_SPACE[k]){
+  var tag=k+':'+sel.nm;
+  if(k==='fet')ids=sonifyPatternIds({parts:W.filter(function(n){return n.cf===sel.nm;})});
+  else{
+   var o=(r&&!r.unread&&typeof sel.nm==='string')?insFind(r,k,sel.nm):null;
+   if(!o)return sonifyFieldScope(r,'that '+k+' is not in this reading');
+   ids=sonifyPatternIds(o);
+  }
+  var rows=ids.map(function(i){return sonifyRegister({kind:'address',id:i},mode);})
+   .filter(function(x){return x&&x.hz!==null;});
+  var hz=[]; rows.forEach(function(x){if(hz.indexOf(x.hz)<0)hz.push(x.hz);});
+  if(hz.length<=SONIFY_SCOPE_CAP)
+   return sonifyScopeOf(tag,'group',rows.map(function(x){return {hz:x.hz,source:x.source,id:x.id};}),'');
+  var seats=[]; ids.forEach(function(i){var n=BY[i], c=n&&sonifySeatCarrier(n.b); if(c)seats.push(c);});
+  return sonifyScopeOf(tag,'group',seats,'more than '+SONIFY_SCOPE_CAP+' distinct tones, so its seat anchors');
+ }
+ return sonifyFieldScope(r,'a '+k+' has no leaves, so the field stays');
+}
+
 try{window.__at&&window.__at('engine/sonification.js');}catch(e){}
 
 /* ============================================================
@@ -51871,7 +51943,7 @@ if(typeof module!=='undefined'&&module.exports){
                   SABAUTH:SABAUTH, ARCH18:ARCH18, CHILD:CHILD, CHILD_VAL:CHILD_VAL, CHARGES:CHARGES,
                   DOMAINS:DOMAINS, ARCH:ARCH, ARCH_CREDIT:ARCH_CREDIT, SI:SI, SINAMES:SINAMES, MASKS:MASKS, MASKS_READ:MASKS_READ,
                   BANDS:BANDS, PAL:PAL, ROOTD:ROOTD, ROOTCOL:ROOTCOL, AFFIN:AFFIN,
-                  PRACTICE:PRACTICE, EXPR:EXPR, PMBANDS:PMBANDS, FLOWSEAT:FLOWSEAT, seatHz:seatHz, releaseRegister:releaseRegister, FIELDHZ:FIELDHZ, REGISTER_LO:REGISTER_LO, REGISTER_HI:REGISTER_HI, sonifyRegister:sonifyRegister, sonifyGroup:sonifyGroup, sonifyLink:sonifyLink, sonifyPatternIds:sonifyPatternIds, sonifyPatternKey:sonifyPatternKey, sonifyThread:sonifyThread, sonifyEnvelope:sonifyEnvelope, sonifyAddressKey:sonifyAddressKey, sonifyNerve:sonifyNerve, sonifyBand:sonifyBand,
+                  PRACTICE:PRACTICE, EXPR:EXPR, PMBANDS:PMBANDS, FLOWSEAT:FLOWSEAT, seatHz:seatHz, releaseRegister:releaseRegister, FIELDHZ:FIELDHZ, REGISTER_LO:REGISTER_LO, REGISTER_HI:REGISTER_HI, sonifyRegister:sonifyRegister, sonifyGroup:sonifyGroup, sonifyLink:sonifyLink, sonifyPatternIds:sonifyPatternIds, sonifyPatternKey:sonifyPatternKey, sonifyThread:sonifyThread, sonifyEnvelope:sonifyEnvelope, sonifyAddressKey:sonifyAddressKey, sonifyNerve:sonifyNerve, sonifyBand:sonifyBand, sonifyScope:sonifyScope, SONIFY_SCOPE_CAP:SONIFY_SCOPE_CAP,
                   TEACHER_PRACTICE:TEACHER_PRACTICE, BECOMING:BECOMING, becomingOf:becomingOf, becomingSteps:becomingSteps,
                   TEACHER_RECIPES:TEACHER_RECIPES, RECIPE_STEPS:RECIPE_STEPS, recipeOf:recipeOf,
                   recipeRitual:recipeRitual, recipeSteps:recipeSteps,
@@ -57093,6 +57165,7 @@ function bedFollow(carrier,beat,fadeS,glideS){
 /* Volume belongs to every still sounding bed, including a paused fade and
    the short retirement after a rapid restart. A mute must reach them all. */
 function bedVolume(v){
+ if(typeof insHarmVolume==='function')insHarmVolume(v);
  var beds=BED_RETIRING.slice();if(BED_TAIL)beds.push(BED_TAIL.b);if(BED)beds.push(BED);
  beds.forEach(function(b){if(b.userGain)b.userGain.gain.setTargetAtTime(Math.max(0,Math.min(1,v)),b.ac.currentTime,0.03);});}
 function bedStop(s){
@@ -57100,7 +57173,7 @@ function bedStop(s){
  var d=s||BED_OUT; bedOff(d);
  clearTimeout(BED_NAP);
  BED_NAP=setTimeout(function(){
-  if(BED||!BED_AC||BED_AC.state!=='running')return;
+  if(BED||insHarmLive()||!BED_AC||BED_AC.state!=='running')return;
   try{ var r=BED_AC.suspend(); if(r&&r.catch)r.catch(function(){}); }catch(e){}},(d+0.3)*1000);}
 /* what is sounding, for the gate. The two ears are read off the oscillators
    rather than off what they were told, so the split can be held to what is
@@ -57720,6 +57793,8 @@ function sfxOnPress(e){
     it inside one */
  if((w===''||w==='release')&&sfxCtx())sfxNapLater(20000);
  if(typeof atmWatch==='function')atmWatch();
+ /* the selection harmonic waits on the same press, and is opened inside it */
+ if(typeof insHarmSync==='function')insHarmSync();
  sfxMarksTake();}
 /* SAFARI WAKES A CONTEXT ON A CLICK OR A TOUCH END AND NOT ON A POINTER DOWN.
    WebKit counts the end of a press as the gesture that may start audio, so a
@@ -57771,7 +57846,7 @@ function sfx(name,room,reading){
 function sfxNapLater(ms){
  clearTimeout(SFX_NAP);
  SFX_NAP=setTimeout(function(){
-  if(BED||!BED_AC||BED_AC.state!=='running')return;
+  if(BED||insHarmLive()||!BED_AC||BED_AC.state!=='running')return;
   if(typeof RIT!=='undefined'&&RIT&&RIT.run)return sfxNapLater(ms);
   try{ var r=BED_AC.suspend(); if(r&&r.catch)r.catch(function(){}); }catch(e){}},ms);}
 /* what is sounding, for the gate */
@@ -58476,6 +58551,174 @@ function sonifyFlash(el,key){
 }
 
 try{window.__at&&window.__at('ui/sound.js');}catch(e){}
+/* ============================================================
+   THE SELECTION HARMONIC, 4 December, slice C of the Insight Panel brief
+   (R21 to R25): a sustained, very quiet hum that says what the panel is
+   looking at. The panel calls insHarmFollow(sel,r) when its focus changes and
+   nothing else; a page change, a text reveal, a release mark never reach it.
+
+   WHAT SOUNDS is decided by sonifyScope (engine/sonification.js) and by
+   nothing here: an address's register tone, a seat's anchor, the distinct
+   tones of a parent's leaves, or the seats holding charge when nothing is
+   selected. This file invents no pitch. It plays what the engine names.
+
+   ONE CONTEXT. It uses the shared BED_AC, opened by sfxCtx the way every
+   other sound opens it, and puts its output through sndOut, the same stage
+   Source AI's speech ducks, so the speech duck already reaches it. It adds
+   its own duck, insHarmDuck, which takes it much lower than a third while a
+   voice is live, and restores the latest scope after.
+
+   SILENT WHENEVER sfxWhy says no: the interface sound switch is off, Quiet is
+   on, nobody has pressed anything yet, the browser has no audio. And while a
+   release run, or any bed, owns the context. The person's own acoustic
+   volume (relAudioVolume toneVolume) multiplies it. No new saved setting:
+   it follows the existing interface sound switch and Quiet, and a schema
+   change is the systems seat's to make, not this slice's.
+
+   NO CLICKS. Every voice is born at zero and rises on a setTargetAtTime
+   curve, a scope change keeps any voice whose tone is in both scopes and
+   glides its level, retires the rest on the same curve and stops each
+   oscillator only after its level has passed eight time constants, and the
+   same key is never touched. No gain is ever set to a non zero value in one
+   step.
+
+   LEVEL. INSH_LEVEL is the whole hum, peak, split across its voices so a
+   group of eight is no louder than one tone. 0.02 is 34 dB under full scale,
+   under the release bed's 0.025 in each ear (BED_GAIN) and well under every
+   fitting. It is a first value for the sound seat to tune by ear, which
+   cannot be done in a headless browser.
+   ============================================================ */
+var INSH_LEVEL=0.02, INSH_FADE=0.35, INSH_DUCK_TO=0.25, INSH_DUCK_IN=0.08, INSH_DUCK_OUT=0.6,
+    INSH_SYNC_MS=400, INSH_RETIRE_MAX=24;
+var INSH={ac:null, master:null, user:null, voices:[], retiring:[], latest:{sel:null,r:null},
+ scope:null, mode:null, why:'', ducked:false, timer:null, vol:null, seen:false};
+function insHarmLive(){ return INSH.voices.length>0; }
+/* why it is silent, or '' when it may sound. sfxWhy covers the switch, Quiet,
+   a release run and no press; the bed covers a release tone that is sounding
+   outside a run. */
+function insHarmGate(){
+ var w=sfxWhy();
+ if(w)return w;
+ if(typeof BED!=='undefined'&&BED)return 'release';
+ return '';}
+/* move a gain to a target on a curve, from wherever it is. cancelAndHoldAtTime
+   keeps the value the curve had reached, so a change in mid fade does not jump;
+   the fallback is what sndDuckSync does where it is missing. */
+function insHarmRamp(p,ac,target,tau){
+ var t=ac.currentTime;
+ try{ if(typeof p.cancelAndHoldAtTime==='function')p.cancelAndHoldAtTime(t); else p.cancelScheduledValues(t);
+  p.setTargetAtTime(target,t,tau); }catch(e){}}
+function insHarmGraph(ac){
+ if(INSH.ac===ac&&INSH.master)return true;
+ try{
+  var m=ac.createGain(), u=ac.createGain();
+  m.connect(u); u.connect(sndOut(ac));
+  INSH.ac=ac; INSH.master=m; INSH.user=u; INSH.voices=[]; INSH.retiring=[]; INSH.vol=null;
+  insHarmRamp(m.gain,ac,INSH.ducked?INSH_DUCK_TO:1,0.001);
+  return true;
+ }catch(e){ INSH.master=null; return false; }}
+function insHarmVolume(v){
+ if(!INSH.ac||!INSH.user)return;
+ var x=Math.max(0,Math.min(1,Number.isFinite(v)?v:1));
+ if(INSH.vol===x)return;
+ INSH.vol=x; insHarmRamp(INSH.user.gain,INSH.ac,x,0.03);}
+function insHarmVoice(ac,hz,level){
+ var o=ac.createOscillator(), g=ac.createGain(), t=ac.currentTime;
+ o.type='sine'; o.frequency.setValueAtTime(hz,t);
+ g.gain.setValueAtTime(0,t);
+ o.connect(g); g.connect(INSH.master); o.start(t);
+ g.gain.setTargetAtTime(level,t,INSH_FADE);
+ return {hz:hz,o:o,g:g};}
+function insHarmRetire(v,fast){
+ var ac=INSH.ac; if(!ac)return;
+ var tau=fast?0.05:INSH_FADE;
+ INSH.retiring.push(v);
+ insHarmRamp(v.g.gain,ac,0,tau);
+ try{ v.o.stop(ac.currentTime+tau*8); }catch(e){}
+ v.o.onended=function(){
+  INSH.retiring=INSH.retiring.filter(function(x){return x!==v;});
+  try{ v.g.disconnect(); }catch(e){}};}
+/* the voices become exactly these carriers. A tone in both scopes keeps its
+   oscillator and only moves its level, so a change that shares a tone does not
+   restart it. */
+function insHarmSet(ac,carriers){
+ var n=carriers.length, level=n?INSH_LEVEL/n:0, keep=[], next=[];
+ carriers.forEach(function(c){
+  var v=INSH.voices.filter(function(x){return x.hz===c.hz&&keep.indexOf(x)<0;})[0];
+  if(v){ keep.push(v); insHarmRamp(v.g.gain,ac,level,INSH_FADE); }
+  else v=insHarmVoice(ac,c.hz,level);
+  next.push(v);});
+ INSH.voices.forEach(function(v){ if(keep.indexOf(v)<0)insHarmRetire(v,INSH.retiring.length>=INSH_RETIRE_MAX); });
+ INSH.voices=next;}
+function insHarmQuiet(){
+ var ac=INSH.ac;
+ if(ac&&INSH.voices.length){
+  INSH.voices.forEach(function(v){ insHarmRetire(v,INSH.retiring.length>=INSH_RETIRE_MAX); });
+  INSH.voices=[];
+  /* the context is put to sleep once the last of it has faded, as the bed's is */
+  if(typeof sfxNapLater==='function')sfxNapLater(INSH_FADE*8*1000+1500);}
+ INSH.scope=null;}
+/* make the sound be what the latest focus says, or silence, and say which. The
+   same key on a running context changes nothing at all. */
+function insHarmApply(){
+ var why=insHarmGate(), mode=sonifyMode();
+ INSH.why=why; INSH.mode=mode;
+ if(why){ insHarmQuiet(); return; }
+ var sc=sonifyScope(INSH.latest.sel,INSH.latest.r,mode);
+ if(!sc||!sc.carriers.length){
+  insHarmQuiet(); INSH.scope=sc||null; return; }
+ var ac=sfxCtx();
+ if(!ac||!insHarmGraph(ac)){ INSH.why='no audio'; insHarmQuiet(); return; }
+ if(typeof relAudioVolume==='function')insHarmVolume(relAudioVolume('toneVolume'));
+ if(INSH.scope&&INSH.scope.key===sc.key&&INSH.voices.length)return;
+ INSH.scope=sc;
+ insHarmSet(ac,sc.carriers);}
+function insHarmTick(){
+ if(INSH.timer===null)return;
+ var ac=INSH.ac, why=insHarmGate();
+ var asleep=why===''&&INSH.voices.length&&ac&&(ac.state==='suspended'||ac.state==='interrupted');
+ if(why!==INSH.why||sonifyMode()!==INSH.mode||asleep)insHarmApply();}
+/* the press hook in sound.js, and the timer's own beat: re-read the gate. */
+function insHarmSync(){ if(INSH.seen)insHarmApply(); }
+/* THE PANEL'S ENTRY. Call it when the focus changes: sel is the panel's
+   selection ({kind,nm} or {kind:'addr',i}) or null for none, r the reading.
+   Clearing the focus is follow(null,r), and that is the field hum. */
+function insHarmFollow(sel,r){
+ INSH.seen=true;
+ INSH.latest={sel:sel||null,r:r||null};
+ insHarmApply();
+ if(INSH.timer===null)INSH.timer=setInterval(insHarmTick,INSH_SYNC_MS);
+ return insHarmState();}
+/* UNDER SPEECH. true takes it down on a short curve, false brings it back on a
+   long one and re-reads the latest focus, so a scope that changed while it was
+   down is the one that returns. */
+function insHarmDuck(on){
+ INSH.ducked=!!on;
+ if(INSH.ac&&INSH.master)insHarmRamp(INSH.master.gain,INSH.ac,on?INSH_DUCK_TO:1,on?INSH_DUCK_IN:INSH_DUCK_OUT);
+ if(!on&&INSH.seen)insHarmApply();
+ return insHarmState();}
+/* leave: fade it out and drop the timer. The panel closing is the caller. */
+function insHarmStop(){
+ INSH.seen=false; INSH.latest={sel:null,r:null};
+ if(INSH.timer!==null){ clearInterval(INSH.timer); INSH.timer=null; }
+ insHarmQuiet(); INSH.why='';
+ return insHarmState();}
+/* what is sounding, read off the oscillators and the context and not off what
+   this file intended, for the gate and for a truthful audio ready state:
+   'playing' only when the context runs and a voice is up, 'waiting' when
+   there is something to say and a press or a resume is what is missing, and
+   'silent' when the gate or the scope says nothing sounds. */
+function insHarmState(){
+ var ac=INSH.ac, ctx=ac?ac.state:(typeof BED_AC!=='undefined'&&BED_AC?BED_AC.state:'none');
+ var hz=INSH.voices.map(function(v){return v.o.frequency.value;}).sort(function(a,b){return a-b;});
+ var want=!!(INSH.scope&&INSH.scope.carriers.length);
+ var audio=!INSH.seen?'off':INSH.why==='no press yet'?'waiting'
+  :INSH.why?'silent':!want?'silent':(ctx==='running'&&hz.length)?'playing':'waiting';
+ return {audio:audio, why:INSH.why, key:INSH.scope?INSH.scope.key:'', kind:INSH.scope?INSH.scope.kind:'',
+  scopeWhy:INSH.scope?INSH.scope.why:'', hz:hz, voices:INSH.voices.length, retiring:INSH.retiring.length,
+  ducked:INSH.ducked, ctx:ctx, level:INSH_LEVEL, shared:!!ac&&ac===BED_AC};}
+
+try{window.__at&&window.__at('ui/insharm.js');}catch(e){}
 /* ============================================================
    UNI, as a real build component. Round TE, 8 November, his own words,
    asked directly after her engine bug was fixed earlier tonight: "thing
@@ -126818,5 +127061,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="009593732"></div>
+<div id="eof" hidden data-len="009607105"></div>
 </body></html>

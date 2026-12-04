@@ -6847,6 +6847,9 @@ g('Sonification · shared register and semantic link contract');
  const r=require('./sonification-interaction.js')(read('sound.js'),read('map.js'));
  ok(r.checks>0&&r.failures===0,'sonification source interaction contract '+r.checks+' assertions');}
 
+g('Sonification · the selection harmonic scope (slice C, Insight Panel)');
+{const r=require('./sonification-scope.js')(E);ok(r.checks>0,'sonifyScope resolves from registered tones only, '+r.checks+' assertions');}
+
 g('41 · the twenty one on every history row, and a record from before still loads');
 /* Ruled 26 September, answering BW Q2: keep the twenty one law values on the
    saved history so a graph can replay one law over time. What is asserted:

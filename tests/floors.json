@@ -1,6 +1,7 @@
 {
   "about": [
     "Raised 4 December: quick-release-plan 70 to 74 and quick-release-browser 67 to 103, Quick Release audio (speed, patterns, audio, voice) on branch qr-audio-20261204, merged with main 1299b515 (the Imprints pass, whose two allowance chip checks are two of the four added to quick-release-plan). Read off local runs of each on the merged, rebuilt tree: 74 passed, 0 failed and 103 passed, 0 failed. The browser gate's new Go with sound section, both widths, was proven against known bad copies first: the build before the change failed it, a copy with the session's sound removed failed it (75 passed, 2 failed), and a copy that mounts a Text script as speaking failed it (97 passed, 6 failed, the person's own words reaching the voice).",
+    "Added 4 December: insharm 33 (node tests/insharm.js, real Chromium, the selection harmonic of ui/insharm.js, slice C of the Insight Panel brief), read off its own green run under tools/gate-lock.sh, 33 passed, 0 failed. It fails on main's build by name at its first check and a mutant that sets a gain in one step fails its CLICKS check. The engine gate gains one check, the sonifyScope group, which is 18299 assertions counted as one; its floor is not moved here.",
     "Raised 4 December: quick-release-usage 16 to 17, the Capture slice's one added browser check, that a settled Quick Release run leaves exactly one Timeline receipt marked quick through the settle and its retry (rcptWrite, engine/capture.js). Read off a run under tools/gate-lock.sh on the merged tree, 17 passed, 0 failed; against the build before the receipt was wired the same check fails.",
     "Added 4 December: capture 81 (node tests/capture.js, headless), the Capture module's first slice: one sentence committed, released, receipted and read back as this week's Timeline value, plus the release receipt ledger and the weekly value per address in engine/capture.js. Read off its own green run on this change after main 4 December (Quick Release) was merged in and its settle wired to the same receipt, 81 passed, 0 failed. Checked against known bad builds first: six engines each with one guard removed (the run id dedupe, the boundary line that carries the weeks through a boot, undo carrying the receipts, the week taken back on a refused save, the closed week refusal, the key guard that keeps words off a receipt) each fail it by name.",
     "Added 4 December: Quick Release's own checks, moved from tools/ to tests/ (Release plan R3.0), floors read off local runs at the branch release-flagship-20261204 on main 2921dfa7 plus that branch: quick-release-plan 70, quick-release-response 56, quick-release-lifecycle 220 and quick-release-native-safety 24 in gates-fast; quick-release-compose 2145, quick-release-usage 16 and quick-release-browser 67 nightly. Each 0 failed.",
@@ -263,7 +264,8 @@
     "quick-release-native-safety": 24,
     "quick-release-compose": 2145,
     "quick-release-usage": 17,
-    "quick-release-browser": 103
+    "quick-release-browser": 103,
+    "insharm": 33
   },
   "no_count": {
     "monitor": "all surfaces render"
