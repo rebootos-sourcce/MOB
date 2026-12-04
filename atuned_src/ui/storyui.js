@@ -3056,6 +3056,17 @@ function srcPaint(){
     !stSafe()&&srcLatestUserTurn()&&srcPeerDiscourseDefersAsk(srcHeardLines(false))){
   turn={move:'listen'};
  }
+ /* ASK MODE IS A PERMISSION, NOT AN OVERRIDE, 4 December. srcTurn returns
+    ask for every turn once a seat reaches two mentions, and mentions are
+    counted over the whole conversation and only grow, so from the second
+    "afraid" on every reply was a family question or, once those ran out, a
+    bare "Okay." The composers srcHeardLines carries were never reached. The
+    owner's six sentences through the live build read as a script for that
+    reason. srcAskStepsAside says when the question gives way; the engine's
+    srcTurn is unchanged. */
+ if(turn.move==='ask'&&!turn.act&&!SRC_CPRESS&&!stSafe()&&srcAskStepsAside(turn,heard)){
+  turn={move:'listen'};
+ }
  /* THE LIVE MARK. A dot beside the name that breathes while Source AI is
     idle and holds lit while it is reading, see srcHearing. It is drawn and
     carries no word, because "thinking" printed on a scripted reader would be
@@ -3545,6 +3556,18 @@ function srcPeerLeaveEarlierSeat(heard,keys){
  var L=srcLedgerNow(), seat=L.thread||heard.top.seat;
  return keys.some(function(k){return k==='say|'+seat||k.indexOf('ask|'+seat+'|')===0;});
 }
+/* the newest turn's stance, vetted against that turn alone, and whether the
+   turn carries a seat's own words; srcChatCur reads it two ways below */
+function srcPeerStanceNow(){
+ var row=srcLatestUserTurn(); if(!row||row.a<SRC_FROM||srcSafe(ST_TEXT))return null;
+ var line=srcPeerStance(row.t);
+ if(!line||!srcVetSay(line,{text:row.t,ledger:evLedger(row.t,[],{})},null).ok)return null;
+ var norm=function(v){return ' '+String(v||'').toLowerCase().replace(/’/g,"'").replace(/[^\p{L}\p{N}']+/gu,' ').trim()+' ';};
+ var low=norm(row.t), has=function(w){var n=norm(w); return n.trim()&&low.indexOf(n)>=0;};
+ return {line:line, any:function(ws){return (ws||[]).some(has);}, all:function(ws){return !!(ws||[]).length&&(ws||[]).every(has);}};}
+function srcPeerStanceOverThread(){
+ var s=srcPeerStanceNow(), L=srcLedgerNow(), c=L.thread&&L.claims[L.thread];
+ return s&&c&&!s.any(c.words)?s.line:'';}
 function srcChatCur(turn,heard,q,ask){
  var top=heard&&heard.top, r={rg:top?top.rung:0, bd:turn.band||(top?top.band:null), mv:turn.move};
  if(turn.move==='open'){r.key='open|'+q; r.q=q; r.w='src'; return r;}
@@ -3557,7 +3580,7 @@ function srcChatCur(turn,heard,q,ask){
     them. said is srcSaidBefore, the lines the person has replied under,
     which leaves out the row being repainted, so a repaint picks what the
     push picked. */
- var said=srcSaidBefore(), keys=srcChatKeysBefore(), lines;
+ var said=srcSaidBefore(), keys=srcChatKeysBefore(), lines, stanceLine='';
  var quiet=turn.move==='vent'||turn.move==='pass';
  var hl=srcHeardLines(quiet);
  if(turn.act==='listen_pause'){r.key='act|listen_pause'; lines=['I’ll just listen.'];}
@@ -3595,7 +3618,13 @@ function srcChatCur(turn,heard,q,ask){
   if(keys.some(function(k){return /^pass/.test(k);})){r.key='pass|'; lines=[];} else {r.key='pass'; lines=['Cool.'];}}
  else if(turn.move==='vent'){
   if(keys.some(function(k){return /^vent/.test(k);})){r.key='vent|'; lines=[];} else {r.key='vent'; lines=[SRC_LISTENING];}}
- else if(!top&&srcClarifyNow()){var cl=srcClarifyNow(); r.key='clar|'+cl; lines=[cl];}
+ /* NOT WHEN THE TURN SAYS WHOSE IT IS, 4 December. "Public speaking
+    terrifies me." and "Growing up my mom slapped me." were asked "What do
+    you mean by that?" as if the feeling's owner were unclear, when the
+    sentence ends on "me". A stance srcPeerStance recognises is the person's
+    own by its grammar, so it is said back instead; "You feel useless when
+    nobody calls." still has no owner and is still asked about. */
+ else if(!top&&!srcPeerStanceNow()&&srcClarifyNow()){var cl=srcClarifyNow(); r.key='clar|'+cl; lines=[cl];}
  else if(turn.reflection){r.key='reflect'; lines=[turn.reflection];}
  else if(SRC_CPRESS&&!SRC_DNONE){r.key='q|'+q; lines=[q]; r.mv='asked';}
  /* LISTENING, IT SAYS BACK THE THREAD, round SK. Two changes, both his
@@ -3622,6 +3651,17 @@ function srcChatCur(turn,heard,q,ask){
   var priorLedger=srcLedgerNow(), priorClaim=priorLedger.claims[priorLedger.thread||top.seat];
   hl=srcPeerDropEarlierWords(hl,((priorClaim&&priorClaim.words)||[]).concat(top.words||[]));
  }
+ /* THE TURN'S OWN STANCE OVER AN OLDER THREAD, 4 December. Listening said
+    back the ledger's thread, and the thread is the seat with the most
+    evidence so far, so "I am afraid of heights" said straight after a turn
+    about crying was answered "You said “cried” and “crying”. My guess is it
+    sits around your heart.", the earlier turn's words, measured in
+    tests/srcai-companion-stage0.js. When the newest turn states a stance
+    (srcPeerStance) and carries none of the thread's own words, the stance is
+    what was just said and is said back instead. When it does carry them,
+    the mirror and its guess stand exactly as before. */
+ else if(turn.move==='listen'&&top&&(stanceLine=srcPeerStanceOverThread()))
+  {r.key='say|'; lines=[stanceLine];}
  else if(top){var L=srcLedgerNow(), c=(L.thread&&L.claims[L.thread])||top, w=srcQuote(c.words), ctx={text:srcConvText(), ledger:L};
   /* SAID AS FACT ONCE THE PERSON SAID IT FITS, SAID AS A GUESS BEFORE, 17
      November. It used to drop the place outright until a yes, which is why
@@ -3631,12 +3671,20 @@ function srcChatCur(turn,heard,q,ask){
      is the move that never asks, and the question "Does that fit?" sits on
      the verdict row, beside the three ways to answer it (srcVerdictHtml). */
   var fact=EV_PLACEABLE.indexOf(c.state)>=0;
-  var line=(w?srcMirror(w)+' ':'')+(fact?'It lands '+srcPlace(c.band)+'.':srcGuessAt(c.band));
-  if(!srcVetSay(line,ctx,c.seat).ok)line=w?srcMirror(w):'';
+  /* THEIR CLAUSE, NOT ONLY THEIR WORD, 4 December. When the newest turn
+     carries every one of the thread's words inside a stance srcPeerStance
+     recognises, the mirror is that clause said back, "You’re afraid of
+     heights.", where it was the word alone, "You said “afraid”.". The
+     weight registered and the guess at the place follow it exactly as
+     before, through the same checks; any other turn keeps the word. */
+  var own=srcPeerStanceNow(); own=own&&own.all(c.words)?own.line:'';
+  var lead=own||(w?srcMirror(w):'');
+  var line=(lead?lead+' ':'')+(fact?'It lands '+srcPlace(c.band)+'.':srcGuessAt(c.band));
+  if(!srcVetSay(line,ctx,c.seat).ok)line=lead;
   /* the same word said again is said back with how often, and only when
      that count is the ledger's own and the line passes the same checks */
   var more=(w&&(c.words||[]).length===1&&(+c.mentions||0)>1)?'You said '+w+' '+srcTimes(c.mentions)+'.':'';
-  r.key='say|'+c.seat; lines=[srcAckIn(line,c.seat,keys)].concat(more&&srcVetSay(more,ctx,c.seat).ok?[more]:[]);}
+  r.key='say|'+c.seat; lines=[srcAckIn(line,c.seat,keys,own)].concat(more&&srcVetSay(more,ctx,c.seat).ok?[more]:[]);}
  else{r.key='say|'; lines=[];}
  /* WHAT STANDS BEHIND EVERY LIST IS SRC_HEARD AND, FIRST, A WORD OF THE
     PERSON'S OWN WHEN THE ENGINE HOLDS ONE, 18 November: see srcHeardLines.
@@ -3660,6 +3708,7 @@ function srcChatCur(turn,heard,q,ask){
   if(turn.history)r.q+=turn.history;
  }
  if(hl.sp&&hl.lines[0]===r.q)r.sp=hl.sp;
+ else if(stanceLine&&r.q===stanceLine)r.sp='whole|'+stanceLine.toLowerCase();
  r.w='src'; return r;}
 /* THE FIRST RESPONSE SAYS THE WEIGHT REGISTERED, 29 November, TASKS.md SK13.
    srcAck (engine/qcheck.js) is the line and says why it reads as it does.
@@ -3670,10 +3719,13 @@ function srcChatCur(turn,heard,q,ask){
    read off the rows the person has already replied under (keys,
    srcChatKeysBefore), so a repaint of the row being drawn keeps it and the
    row after a reply does not say it again. */
-function srcAckIn(line,seat,keys){
+function srcAckIn(line,seat,keys,lead){
  line=String(line||'');
  if(!line||(keys||[]).some(function(k){return /^(say\|.|ask\|)/.test(k);}))return line;
  var ack=srcAck({text:srcConvText(), ledger:srcLedgerNow()},seat); if(!ack)return line;
+ /* a clause said back is the person's own words too, and the weight
+    registered goes straight after it, srcChatCur's own */
+ if(lead&&line.indexOf(lead)===0)return lead+' '+ack+line.slice(lead.length);
  var q=line.indexOf('\u201d'), at=/^You said /.test(line)&&q>0?line.indexOf('. ',q):-1;
  return at>0?line.slice(0,at+1)+' '+ack+line.slice(at+1):ack+' '+line;}
 /* WHOSE FEELING IT IS, ASKED, 29 November, TASKS.md SK2's second half. With
@@ -3782,7 +3834,13 @@ function srcChatNote(cur){
  var L=li>=0?SRC_CHAT[li]:null;
  if(after){SRC_CHAT.push(cur); return true;}
  if(L&&L.key===cur.key){SRC_CHAT[li]=cur; return false;}
- if(L&&/^(open|q|say)\|/.test(L.key)){SRC_CHAT[li]=cur; return false;}
+ /* Move on and venting are a press, not a repaint, 4 December. Once ask
+    mode gave way (srcAskStepsAside) a said back line was often the last row
+    when Move on was pressed, and this took "Cool." as its repaint: the line
+    the person heard vanished from the thread, "Cool." was never spoken, and
+    their next "Afraid, afraid, afraid." was dropped by srcEcho as an echo
+    of the said back line still standing as the last thing spoken. */
+ if(L&&/^(open|q|say)\|/.test(L.key)&&!/^(pass|vent)/.test(cur.key)){SRC_CHAT[li]=cur; return false;}
  SRC_CHAT.push(cur);
  return !/^open\|/.test(cur.key);}
 /* A TURN LANDS. The reply joins the entry on its own line, see the block
@@ -4168,9 +4226,84 @@ function srcPeerAdjacentRelation(text,prior){
  var q=srcPeerRelation(a+', '+b.charAt(0).toLowerCase()+b.slice(1));
  return q&&q.kind==='contrast'?q:null;
 }
+/* A STANCE THE PERSON STATED, SAID BACK TO THEM, 4 December. The owner's six
+   sentences ("I have stage fright", "my dad spanked me", "I'm afraid of
+   heights", "I don't like clowns", "I never really liked going to the gym",
+   "I don't know how to beat my negotiator") went to the generic pool, "I
+   hear you.", on every turn, because every composer above keys off a closed
+   set of neutral events and plain intentions, and srcPeerWhole's own guards
+   refuse "not", "never", "when" and "because", which is how people say what
+   they fear, dislike, cannot do, or what was done to them. Probed one by one
+   through srcPeerContrast, srcPeerRelation, srcPeerEvent and srcPeerWhole,
+   all six came back empty; "afraid of heights" alone was heard, as a seat.
+
+   This recognises those frames by their grammar, never by their nouns, so a
+   reworded sentence lands the same way: a fear or dread stated by the
+   person, a dislike or an inability ("don't", "can't", "never really"), a
+   named condition they have ("stage fright", "a fear of", "a hard time"),
+   something that does a thing to them ("X scares me", "X makes my stomach
+   drop"), something done to them by a named person in their life ("my dad
+   spanked me"), and a "whenever I X, Y" pairing. It says the clause back in
+   the second person and adds nothing: no feeling they did not name, no
+   cause they did not give, no history, no advice. A "because" they said is
+   kept because it is theirs.
+
+   What it refuses on purpose. "I am" and "I have" are open only to a closed
+   list of fear words and of conditions, because flipping the person on any
+   copula says "You're worthless." back to someone who wrote "I'm
+   worthless", which reads as agreeing with them. Anything addressed to
+   "you" or "we", any reported speech or thought ("said", "told", "think"),
+   any hedge or condition ("maybe", "if", "unless"), and a dislike aimed at
+   themselves are left to the older listeners. The caller still vets the
+   line (srcVetSay) against the person's own words. */
+function srcPeerStance(text){
+ var raw=String(text||'').trim().replace(/[.]+$/,'');
+ if(!raw||raw.length>160||/["“”‘\n\r?!:;]/.test(raw))return '';
+ var t=raw.replace(/’/g,"'").replace(/\s+/g,' ');
+ if(/\b(?:you|your|yours|yourself|we|us|our|ours)\b/i.test(t)||
+    /\b(?:said|says|told|tell|tells|asked|asks|think|thinks|thought|wonder|wondered|believe|believed|pretend|pretended|might|maybe|perhaps|probably|if|unless|although|though|feel like|felt like|as if)\b/i.test(t))return '';
+ var lead='(?:(?:when i was (?:little|a kid|a child|young|younger|small|a teenager)|as a (?:kid|child|teenager)|growing up|ever since i was (?:little|a kid|a child|young)),? )?';
+ var adv='(?:(?:really|so|very|pretty|kind of|kinda|a bit|a little|always|still|just|honestly|actually|totally|seriously|absolutely|genuinely|truly) )*';
+ var tail="[a-z0-9][a-z0-9' ,-]{0,90}";
+ var fear='(?:afraid|scared|terrified|frightened|nervous|anxious|petrified|uneasy)';
+ var cond="(?:(?:really |pretty |so |such )?(?:bad|terrible|awful|serious|severe|crippling|major|real|horrible|some|a lot of) )?(?:stage fright|social anxiety|(?:a )?(?:fear|phobia|terror|dread) of "+tail+"|anxiety(?: about "+tail+")?|nerves(?: about "+tail+")?|panic attacks(?: "+tail+")?|(?:a )?(?:hard|tough|difficult) time "+tail+"|trouble "+tail+"|(?:a|an) (?:problem|issue|thing) (?:with|about) "+tail+")";
+ var person='(?:dad|father|mom|mum|mother|parents|stepdad|stepmom|stepmum|stepfather|stepmother|grandfather|grandmother|grandma|grandpa|granddad|nan|brother|sister|uncle|aunt|cousin|teacher|coach|boss|manager|ex|husband|wife|partner|boyfriend|girlfriend|friend|friends|babysitter|neighbou?r|family|classmates)';
+ var self=/\b(?:myself|my life|being alive|living|existing)\b/i;
+ var m=function(p){return new RegExp('^'+p+'$','i').exec(t);}, q;
+ var ok=false;
+ if(m(lead+'i(?:\'m| am| was| feel| felt| get| got) '+adv+fear+'(?: (?:of|to|about|around|on|in|at|before|with|when|whenever|every time) '+tail+')?'))ok=true;
+ else if(m(lead+'i(?: have| had|\'ve got| have got| get| got) '+adv+cond))ok=true;
+ else if((q=m(lead+'i(?:\'ve| have)? '+adv+'(?:don\'t|do not|didn\'t|did not|can\'t|cannot|can not|couldn\'t|could not|never) (?:really |ever |even |actually |quite |truly )?(?:like|liked|love|loved|enjoy|enjoyed|trust|trusted|stand|handle|deal with|know how to|knew how to|figure out how to|understand|understood|bring myself to|say no to|stop|beat|face|cope with|fit in(?: with| at)?|feel (?:safe|comfortable|at ease)(?: with| around| at| in)?) ('+tail+')'))&&!self.test(q[1]))ok=true;
+ else if((q=m(lead+'i '+adv+'(?:hate|hated|dread|dreaded|avoid|avoided|loathe|loathed|despise|despised|can\'t stand|resent|resented) ('+tail+')'))&&!self.test(q[1]))ok=true;
+ else if(m('(?:even )?(?:the |a |an |my |all |any |those |these |that |this )?[a-z][a-z\'-]*(?: [a-z][a-z\'-]*){0,5} (?:has |have |always |still |really |just |kind of |kinda )*'+
+   '(?:(?:scares?|scared|frightens?|frightened|terrif(?:y|ies|ied)|bother(?:s|ed)?|upset(?:s)?|gets? to|got to) me|(?:freak|creep|stress)(?:s|es|ed)? me out|(?:makes?|made) me [a-z]+|(?:makes?|made) my [a-z]+ [a-z]+)(?: '+tail+')?'))ok=true;
+ else if(m(lead+'my '+person+' (?:used to |would |always |often )?[a-z]+(?: at| on)? me(?: '+tail+')?'))ok=true;
+ else if((q=/^(every time|whenever) i (.+?),? (i|my [a-z]+) ([a-z].*)$/i.exec(t))){
+  /* split at the last second subject, so "whenever I see my dad my hands
+     shake" is "whenever you see your dad, your hands shake" and not cut at
+     the first "my" */
+  var at=Math.max(t.toLowerCase().lastIndexOf(' my '),t.toLowerCase().lastIndexOf(' i '));
+  if(at>q[1].length+3){
+   var head=t.slice(0,at).replace(/,$/,''), rest=t.slice(at+1);
+   if(/^(?:i|my [a-z]+) [a-z]/i.test(rest)&&!/\b(?:said|told|asked)\b/i.test(rest))return srcPeerStanceSay(head+', '+rest);}
+ }
+ return ok?srcPeerStanceSay(t):'';
+}
+/* the person, moved to the second person and nothing else; "I was" before
+   "I", so the verb moves with the subject */
+function srcPeerStanceSay(t){
+ var s=String(t).replace(/\bI'm\b/gi,'you’re').replace(/\bI am\b/gi,'you are').replace(/\bI was\b/gi,'you were')
+  .replace(/\bI've\b/gi,'you’ve').replace(/\bI'd\b/gi,'you’d').replace(/\bI'll\b/gi,'you’ll')
+  .replace(/\bmyself\b/gi,'yourself').replace(/\bmine\b/gi,'yours').replace(/\bmy\b/gi,'your').replace(/\bme\b/gi,'you')
+  .replace(/\bI\b/g,'you').replace(/(^|\s)i(?=\s)/g,'$1you').replace(/'/g,'’');
+ return s.charAt(0).toUpperCase()+s.slice(1)+'.';
+}
 function srcPeerWhole(text,prior,quiet){
  var raw=String(text||'').trim().replace(/\.$/,'');
- if(!raw||raw.length>180||/["“”‘\n?!:;]/.test(raw)||(/\b(?:because|unless|although|when|if|while|as though)\b/i.test(raw)&&!/^(?:my \w+|he|she|they) asked me if i /i.test(raw)))return '';
+ if(!raw||raw.length>180||/["“”‘\n?!:;]/.test(raw))return '';
+ /* a clause the guard below refuses may still be a stance the person
+    stated, see srcPeerStance; every other line keeps the older guard */
+ if(/\b(?:because|unless|although|when|if|while|as though)\b/i.test(raw)&&!/^(?:my \w+|he|she|they) asked me if i /i.test(raw))return srcPeerStance(raw);
  var t=raw.replace(/’/g,"'");
  var noun='(?:(?!and\\b|but\\b|or\\b|i\\b|he\\b|she\\b|they\\b|we\\b|you\\b|said\\b|asked\\b|told\\b|not\\b|never\\b|might\\b|maybe\\b)[a-z][a-z-]*)(?: (?:(?!and\\b|but\\b|or\\b|i\\b|he\\b|she\\b|they\\b|we\\b|you\\b|said\\b|asked\\b|told\\b|not\\b|never\\b|might\\b|maybe\\b)[a-z][a-z-]*)){0,5}';
  var match=function(pattern){return new RegExp(pattern,'i').test(t);};
@@ -4200,7 +4333,8 @@ function srcPeerWhole(text,prior,quiet){
  }
  if(/^(?:It was (?:good|nice|great) to see (?:someone|them|my [a-z]+)|I was talking about (?:the|my) [a-z][a-z-]*(?: [a-z][a-z-]*){0,4}|It(?:'s| is) more about .+ than .+)$/i.test(t)&&!/\b(?:said|asked|told|you|we|he|she|they)\b/i.test(t))return quote(raw);
  if(!quiet&&/^(?:but )?I (?:didn't|did not) get around to it$/i.test(t)&&new RegExp('^'+intention+'\\.?$','i').test(String(prior||'')))return 'You mentioned “'+prior.replace(/\.$/,'')+'”, and now “'+raw+'”.';
- return '';
+ /* last, so every shape above keeps the line it always gave */
+ return srcPeerStance(raw);
 }
 /* A quiet response can reflect only the latest neutral, committed turn.
    Never use previous turns, evidence seats or a new question here. */
@@ -4535,6 +4669,44 @@ function srcPeerDiscourseQuestion(turns){
 
 function srcPeerDiscourseDefersAsk(h){
  return !!h&&typeof h.sp==='string'&&/^contrast\|discourse\|(?:transition|correction|attribution|uncertainty_question|referent)\|/.test(h.sp);
+}
+/* WHEN AN UNASKED QUESTION GIVES WAY, read by srcPaint, 4 December. Each
+   reason is a turn the Stage 0 conversation (tests/srcai-companion-stage0.js)
+   showed being answered with the next family question:
+   - the person asked their own question: "Do you think that is weird?" got
+     "Got it." because the ask move had run out of wordings and the pool
+     stood behind it;
+   - they apologised, or said goodbye: neither is a cue to excavate;
+   - they changed the subject: srcTurnCommit moves SRC_FROM to the turn that
+     shifted, so a conversation that starts on this turn is a new one;
+   - Source AI's own last reply was already a question: "And then what
+     happened?", "When else does this show up for you?", "What did you want
+     to do instead?" ran four turns in a row, which is an interview;
+   - a composer has something to say about this turn, which is about what
+     was just said and not about a seat counted three turns ago;
+   - and the vetted question is empty, which used to leave the ask move to
+     say a bare acknowledgement under an ask key.
+   The question is still offered on any other turn, so a seat that keeps
+   coming back is still asked about, one turn in two at most. */
+var SRC_ASK_BYE=/\b(?:bye|goodbye|good ?night|gotta go|got to go|have to go|need to go|talk (?:to you )?later|see you|ttyl)\b/i;
+var SRC_ASK_SORRY=/\b(?:sorry|apologi[sz]e|apologies)\b/i;
+function srcAskStepsAside(turn,heard){
+ var latest=srcLatestUserTurn(); if(!latest)return false;
+ var t=String(latest.t||'');
+ if(t.indexOf('?')>=0||SRC_ASK_SORRY.test(t)||SRC_ASK_BYE.test(t))return true;
+ if(latest.a>0&&SRC_FROM===latest.a)return true;
+ for(var i=SRC_CHAT.indexOf(latest)-1;i>=0;i--){var r=SRC_CHAT[i];
+  if(r.w!=='src')continue;
+  if(/^ask\|/.test(r.key||'')||/\?\s*$/.test(r.q||''))return true;
+  break;}
+ if(/^(?:contrast|event|whole)\|/.test(srcHeardLines(false).sp||''))return true;
+ /* a question already asked in this conversation is not one to ask again:
+    srcPick skips a said line and the pool stood in under an ask key. The
+    Space (SRC_SPACE, what srcAskBuild returns once every candidate fails)
+    is still said once, round SK, and the turn after it is listened to,
+    which is this same test: it has been said. */
+ var ask=srcAskVetted(turn,heard);
+ return !ask||srcSaidBefore().some(function(s){return s.indexOf(ask)>=0;});
 }
 function srcHeardLines(noAsk){
  if(noAsk)return {lines:SRC_QUIET_HEARD.slice(), sp:''};
