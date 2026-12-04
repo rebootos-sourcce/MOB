@@ -2520,9 +2520,23 @@ function srcMark(tip){
    The held words are not kept anywhere, only the rule numbers that held
    them, the CQ spec's privacy line for a hold. */
 var SRC_LINE_TALLY={checked:0, held:0, rules:{}}, SRC_LINE_SEEN={}, SRC_LINE_SEEN_N=0;
+/* THE SAFETY LINE IS NEVER READ, at any door. A line that is one of
+   CRISIS_SAY's own values, matched by identity and nothing looser, passes
+   straight and is not counted. Found by tests/insightrail.js on the first
+   run with every site routed: the Insight rail's behaviour register under
+   the safety check is CRISIS_SAY.q, "Do you need to reach someone right
+   now, or would you like to talk it through?", and the check read it as two
+   questions and as "you need to" and held it, which took the one line that
+   matters most off the rail. The voice already let it through by force; now
+   every door does, because a fault in the check may only ever silence
+   Source AI, never the door to help. */
+function srcLineSafeSay(s){
+ if(typeof CRISIS_SAY!=='object'||!CRISIS_SAY)return false;
+ return Object.keys(CRISIS_SAY).some(function(k){return typeof CRISIS_SAY[k]==='string'&&CRISIS_SAY[k].trim()===s;});}
 function srcLineOk(line,ctx){
  ctx=ctx||{};
  var s=String(line==null?'':line).trim(); if(!s)return false;
+ if(srcLineSafeSay(s))return true;
  var k=[ctx.kind||'talk',s,ctx.text||'',ctx.target===undefined?'\u0001':ctx.target,!!ctx.passed,!!ctx.no,ctx.last||'',
   (ctx.asked||[]).join('\u0002'),ctx.ledger&&ctx.ledger===SRC_LEDGER?SRC_LEDGER_K:(ctx.ledger?'L':'')].join('\u0000');
  if(SRC_LINE_SEEN.hasOwnProperty(k))return SRC_LINE_SEEN[k];

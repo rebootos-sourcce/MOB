@@ -158,12 +158,18 @@ async function open(browser){
    stSrcSpeak('It sounds like Grandiosity.',{quiet:true,kind:'talk'});
    const crisis=CRISIS_SAY.entry;
    stSrcSpeak(crisis,{quiet:true,force:true});
-   return {bad:bad, good:good, calls:calls, crisis:crisis};});
+   /* every safety line passes every door and is not counted: insightrail
+      caught the rail's CRISIS_SAY.q held the first time every site was routed */
+   const t0=SRC_LINE_TALLY.checked, says=Object.keys(CRISIS_SAY).filter(k=>typeof CRISIS_SAY[k]==='string').map(k=>CRISIS_SAY[k]);
+   const allSafe=says.every(s=>srcLineOk(s,{kind:'talk',text:''})&&srcLineOk(s,{kind:'reading'})), uncounted=SRC_LINE_TALLY.checked===t0;
+   return {bad:bad, good:good, calls:calls, crisis:crisis, says:says.length, allSafe:allSafe, uncounted:uncounted};});
   ok(r.bad==='','the printed reply draws nothing for a held line');
   ok(/src-mk/.test(r.good)&&/I hear you/.test(r.good),'and draws the mark and the words for a line that passes');
   ok(!r.calls.some(c=>/fine|Grandiosity/.test(c)),'the voice is never handed a held line: '+JSON.stringify(r.calls));
   ok(r.calls.some(c=>/I hear you/.test(c)),'the voice is handed a line that passes');
   ok(r.calls.some(c=>c.indexOf(r.crisis.slice(0,30))>=0),'the safety line is spoken straight, never read by the check');
+  ok(r.says>0&&r.allSafe,'every one of the '+r.says+' safety lines passes every door, as talk and as a reading');
+  ok(r.uncounted,'and none of them is counted as a line checked');
   await pg.ctx.close();}
 
  g('HOVER · the mark says how many lines were checked and held, read live');

@@ -193,6 +193,9 @@ function insSegHtml(sg){
    heading and segments, so what passed is what shows. */
 function insParaOk(p){
  if(!p)return false;
+ /* a paragraph carrying the safety line is the door to help, never gated
+    (srcLineSafeSay, ui/storyui.js) */
+ if((p.segs||[]).some(function(sg){return typeof srcLineSafeSay==='function'&&srcLineSafeSay(String(sg.text||'').trim());}))return true;
  var t=[p.h].concat((p.segs||[]).map(function(sg){return sg.text;})).filter(Boolean).join(' ');
  return typeof srcLineOk==='function'&&srcLineOk(t,{kind:'reading'});}
 function insParaHtml(p){
