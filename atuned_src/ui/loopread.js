@@ -45,9 +45,11 @@ function loopSig(p){
  if(!p)return '';
  try{
   var es=(p.story&&p.story.entries)||[];
-  return JSON.stringify([p.id||null, es.map(function(e){return [e&&e.t,e&&e.text,e&&e.lex];}),
-   (p.meter&&p.meter.unique)||[], (p.rituals||[]).map(function(x){return [x&&x.t,x&&x.done];}),
-   p.practice||null, p.trace||null, p.soul||null]);}
+  /* The mirror Yes and the Journal verdict are part of the graph's answer,
+     even when the story's text, date and lexicon have not changed. */
+  return JSON.stringify([p.id||null, es.map(function(e){return e?[e.t,e.text,e.lex,e.imprints,e.ob,e.verdicts]:null;}),
+   (p.meter&&p.meter.unique)||[], (p.rituals||[]).map(function(x){return x?[x.t,x.done,x.band,x.track,x.steps,x.min]:null;}),
+   p.practice||null, p.trace||null, p.soul||null, p.archSeed||null]);}
  catch(e){return String(Math.random());}}
 /* AND THE READING IT IS HANDED, through the plan's lock, so the graph under the
    loop read carries the chain this plan may see (readSeenOf, ui/lock.js; the

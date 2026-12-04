@@ -252,22 +252,20 @@ async function lockGate(browser,FILE,ok,booted){
    ok(bd[k]&&!bd[k].lock,tag+'the Body\'s '+k+' overlay is not a rung and is never locked');
   ok(bd.engine>0&&bd.lines===0&&bd.hubs===0,tag+'the Body draws no saboteur line and no hub while the engine holds '+bd.engine+', lines '+bd.lines+', hubs '+bd.hubs);
 
-  /* ---- 6 · THE COMPASS, REGISTERS ---- */
-  /* the figure, not the climb the tab opens on since d39316eb: .cone-fig.climb
-     hides #cnbar, so the Registers circle measured 0 by 0 there. Put back to
-     the climb once this block is read. */
-  await pg.evaluate(()=>{CONE.climb=false;CONE.clSel=null;CONE.shells=true;CONE.top=false;setTab(TAB.COMPASS);coneOpen(true);}); await pg.waitForTimeout(700);
-  const cn=await pg.evaluate(()=>{const e=document.querySelector('#cone [data-cn="shells"]'),r=e.getBoundingClientRect();
+  /* ---- 6 · ENERGETICS, REGISTERS ---- */
+  /* the Registers left the Compass for Energetics on 30 November, and their
+     key is in that door's left rail, #enviews, beside Top */
+  await pg.evaluate(()=>{CONE.clSel=null;CONE.shells=true;CONE.top=false;setTab(TAB.ENERGETICS);coneOpen(true);}); await pg.waitForTimeout(700);
+  const cn=await pg.evaluate(()=>{const e=document.querySelector('#enviews [data-env="shells"]'),r=e.getBoundingClientRect();
    return {lock:e.getAttribute('data-lock'),dis:e.getAttribute('aria-disabled'),pr:e.getAttribute('aria-pressed'),mark:!!e.querySelector('.lk-mk'),
     w:r.width,h:r.height,tip:e.getAttribute('data-tip')||'',shells:CONE.shells,
-    top:document.querySelector('#cone [data-cn="top"]').getAttribute('data-lock')};});
+    top:document.querySelector('#enviews [data-env="top"]').getAttribute('data-lock'),onTop:CONE.top};});
   ok(cn.lock==='reg'&&cn.dis==='true'&&cn.mark&&cn.pr==='false'&&cn.h>=44,tag+'the Registers view is locked and still 44 pixels tall, '+JSON.stringify(cn));
-  ok(cn.shells===false,tag+'a Registers view left on from before is put back to the needle and not drawn');
+  ok(cn.shells===false&&cn.onTop===true,tag+'a Registers view left on from before is put back to Top and not drawn');
   ok(cn.tip.indexOf(G.tierNm[need('reg')].toLowerCase())>=0&&/point cloud/.test(cn.tip),tag+'and the description names the point cloud and the tier SIGHT says, '+need('reg'));
   ok(!cn.top,tag+'Top is not a rung and is not locked');
-  await pg.evaluate(()=>{document.querySelector('#cone [data-cn="shells"]').click();}); await pg.waitForTimeout(300);
+  await pg.evaluate(()=>{document.querySelector('#enviews [data-env="shells"]').click();}); await pg.waitForTimeout(300);
   ok(await pg.evaluate(()=>CONE.shells===false),tag+'pressing it does not turn Registers on');
-  await pg.evaluate(()=>{CONE.climb=true;});
 
   /* ---- 7 · THE CHARACTER PAGE ---- */
   const ch=await pg.evaluate(()=>{
@@ -305,19 +303,29 @@ async function lockGate(browser,FILE,ok,booted){
      nothing is running, that the chain tabs were locked without a count and
      the fetters were not, and that an open locked tab showed the lock's panel.
      They hold the same three things of the levels. */
+  /* THE STACK LEFT THE RAIL, 30 November (THE DISPLAY, ui/insightui.js), and
+     the Chain is the rail's one line of what is running. It stops at the
+     first level the plan cannot see and stands the lock's brief panel at the
+     top of the line there (irChainHtml, ui/inforail.js). The same three
+     things are held of it: it says locked and never nothing, the level it
+     names is the first locked one above the address and no rung of a locked
+     kind is printed, and the panel is the lock's own, its sentence and its
+     button. */
   const rl=await pg.evaluate(()=>{
-   const lv=[...document.querySelectorAll('#stack .stk-lv')].map(l=>({k:l.getAttribute('data-lv'),
-    panel:!!l.querySelector('.lk-panel'),n:(l.querySelector('.stk-lc')||{}).textContent||'',
-    h:l.querySelector('.stk-lh').getBoundingClientRect().height}));
-   return {text:document.getElementById('stack').textContent.replace(/\s+/g,' '),
-    panels:document.querySelectorAll('#stack .lk-panel').length,lv:lv};});
-  ok(rl.panels>=2&&!/Nothing is running|Nothing running|None running/.test(rl.text),
+   const chain=document.getElementById('inspath'), kinds=['sab','cx','hy','sup'];
+   const first=kinds.filter(k=>!lockSees(k))[0]||'';
+   const words={sab:'saboteur',cx:'complex',hy:'hyper complex',sup:'super complex'};
+   const printed=[...chain.querySelectorAll('.ich-k')].map(e=>e.textContent);
+   const p=chain.querySelector('.lk-panel');
+   return {text:chain.textContent.replace(/\s+/g,' '),first,panels:chain.querySelectorAll('.lk-panel').length,
+    named:p?p.getAttribute('data-lock-panel'):'',
+    leaked:kinds.filter(k=>!lockSees(k)).filter(k=>printed.indexOf(words[k])>=0),
+    say:p?(p.querySelector('p')||{}).textContent||'':'',go:!!(p&&p.querySelector('.lk-go'))};});
+  ok(rl.panels>=1&&!/Nothing is running|Nothing running|None running/.test(rl.text),
    tag+'the rail says it is locked and never that nothing is running, '+rl.text.slice(0,120));
-  ok(rl.lv.filter(t=>['sup','hy','cx','sab'].indexOf(t.k)>=0).every(t=>t.panel&&t.n==='')
-   &&rl.lv.filter(t=>['sup','hy','cx','sab'].indexOf(t.k)>=0).length===4
-   &&rl.lv.find(t=>t.k==='fet')&&!rl.lv.find(t=>t.k==='fet').panel&&rl.lv.find(t=>t.k==='fet').n!=='',
-   tag+'the stack\'s chain levels are locked and print no count, the child emotions are not, '+JSON.stringify(rl.lv));
-  ok(rl.panels>=4,tag+'every locked level shows the lock\'s panel and not an empty list');
+  ok(rl.first&&rl.named===rl.first&&rl.panels===1&&rl.leaked.length===0,
+   tag+'the Chain stops at the first locked level, names it, and prints no rung of a locked kind, '+JSON.stringify({first:rl.first,named:rl.named,leaked:rl.leaked}));
+  ok(rl.say.length>10&&rl.go,tag+'the locked level shows the lock\'s panel, its sentence and its button, and not an empty list');
   /* summary, analytics, imprints, avatar, drill */
   await pg.evaluate(()=>{setTab(TAB.SUMMARY);render();}); await pg.waitForTimeout(700);
   /* THE CHAIN IS RETIRED FROM THE SUMMARY OUTRIGHT, 20 November (cd55089c,
@@ -368,8 +376,8 @@ async function lockGate(browser,FILE,ok,booted){
    ok(v.kinds===wantKinds,tag+'on tier '+tier+' the wheel holds targets for exactly '+(wantKinds||'none')+', got '+(v.kinds||'none'));
    for(const [k,lk] of Object.entries(BAR))
     ok((v.vis.indexOf(lk)>=0)===seen(tier,k),tag+'on tier '+tier+' '+lk+' is '+(seen(tier,k)?'drawn':'not drawn'));
-   await pg.evaluate(()=>{setTab(TAB.COMPASS);CONE.shells=false;coneOpen(true);}); await pg.waitForTimeout(500);
-   const rg=await pg.evaluate(()=>document.querySelector('#cone [data-cn="shells"]').getAttribute('data-lock'));
+   await pg.evaluate(()=>{setTab(TAB.ENERGETICS);CONE.shells=false;coneOpen(true);}); await pg.waitForTimeout(500);
+   const rg=await pg.evaluate(()=>document.querySelector('#enviews [data-env="shells"]').getAttribute('data-lock'));
    ok((rg===null)===seen(tier,'reg'),tag+'on tier '+tier+' the Registers are '+(seen(tier,'reg')?'open':'locked')+', SIGHT says '+need('reg'));
    await pg.evaluate(()=>{setTab(TAB.MASKS);render();}); await pg.waitForTimeout(600);
    const mk=await pg.evaluate(()=>({masks:document.querySelectorAll('#masksview [data-chmask]').length,cv:document.querySelectorAll('#masksview canvas').length,
@@ -399,7 +407,11 @@ async function lockGate(browser,FILE,ok,booted){
   /* ---- 11 · A LAPSED PLAN READS AS FREE ---- */
   for(const st of ['canceled','unpaid','something_new']){
    await as('three',st);
-   const lp=await pg.evaluate(()=>({n:[...document.querySelectorAll('[data-lock]')].filter(e=>e.getClientRects().length>0).length,seen:computeSeen().sabs.length}));
+   /* a lock panel counts as a lock on screen, the way shown() above counts it:
+      at 390 the glass bar's locked switches are off the screen, and since
+      30 November the rail says locked with the Chain's panel rather than the
+      stack's locked level headers, which were what this counted there */
+   const lp=await pg.evaluate(()=>({n:[...document.querySelectorAll('[data-lock],.lk-panel')].filter(e=>e.getClientRects().length>0).length,seen:computeSeen().sabs.length}));
    ok(lp.n>0&&lp.seen===0,tag+'a tier three record that is '+st+' reads free, so the chain is locked again, '+JSON.stringify(lp));}
   await as('three','past_due');
   ok((await shown()).length===0,tag+'while past due keeps sight, as it keeps access, '+(await shown()).join());

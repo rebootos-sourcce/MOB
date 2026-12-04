@@ -122,15 +122,21 @@ const INSIDE=[
      and the intercostal nerves (54) are the ventral rami */
   [53,'is a branch of',57],[57,'is a branch of',64],
   [61,'is part of',51],[63,'is part of',49],[62,'arises from',72],
-  [66,'is a branch of',65],[67,'is a branch of',65],[74,'is a branch of',75]]},
+  [66,'is a branch of',65],[67,'is a branch of',65],[74,'is a branch of',75],
+  /* 30 November: 71 is the internal branch of the superior laryngeal nerve now */
+  [71,'is a branch of',66]]},
  {region:'3rd Eye and Crown',src:'BI3b',rows:[
   [89,'sits inside',93],[93,'sits inside',94],[106,'is nearly all of',94],
   [104,'sits inside',102],[86,'sits inside',103],[80,'is part of',105],
   [101,'is part of',105],[92,'sits inside',96],[83,'sits inside',87],
   [95,'is a hub of',99]],
-  also:'82, 91, 95, 97 and 102 are all cortex, so each sits inside 94 and 106 as well. 76, 79, 83, 85 and 82 lie along one visual pathway. 90, 98 and 100 are an axis, an axis and a tract that run through other addresses.'},
+  also:'82, 91, 95, 97 and 102 are all cortex, so each sits inside 94 and 106 as well. 76, 79, 83, 85 and 82 lie along one visual pathway. 90 and 100 are tracts that run through other addresses, 90 from in front of the hypothalamus to the habenula beside the pineal; 98, an axis when this was written, has been the amygdala since 30 November.'},
  {region:'Root, Sacral and Solar',src:'BI3c',rows:[
-  [29,'sits inside',3],[39,'sits inside',38]],
+  [29,'sits inside',3],[39,'sits inside',38],
+  /* 30 November. 25 is the uterovaginal part of the inferior hypogastric
+     plexus (3), and 32, the dorsal nerve of the penis or clitoris, is a
+     branch of the pudendal nerve (2) */
+  [25,'is part of',3],[32,'is a branch of',2]],
   also:'29 sits inside 26 as well, since 3 and 26 are one plexus. This pass named nesting where it met it and did not count it.'}];
 
 /* the headline chain, drawn over the head on the plate */

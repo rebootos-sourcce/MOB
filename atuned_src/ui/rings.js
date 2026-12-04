@@ -499,6 +499,8 @@ function glowApply(r){
  var stage=document.querySelector('.stage'), cone=document.getElementById('cone'), emap=document.getElementById('emap');
  if(stage)stage.style.backgroundImage=(css&&S.tab===TAB.FIELD&&FVIEW==='wheel')?css:'';
  if(cone)cone.style.backgroundImage=css;
+ /* and Energetics, the same card on its own door, 30 November */
+ var cnen=document.getElementById('cnen'); if(cnen)cnen.style.backgroundImage=css;
  /* THE BODY TOO, round OI. His words: "I want that in the background of
     field, body, compass and character... and have it fill the frame." The
     pools are sized off the farthest corner, so they fill the whole host and
@@ -858,7 +860,7 @@ function frFrames(M,r){
   r.sabs.forEach(function(s,k){var p=tr.at(th(M.tSab[k])),kk=w01(s);at.sab[k]=p;
    s.parts.forEach(function(n){var sl=M.slotByI[n.i],q=sl&&tip[sl.s];if(!q)return;
     var d=frBowD(q,p,cx,cy,frSag(n,.16));
-    P.push('<path class="F-addr" d="'+d+'" fill="none" stroke="'+rgba(M.seat(n.b),.16+kk*.22)
+    P.push('<path data-h="'+M.hid({k:'sonwire',son:sonifyThread(n,s,frTen(n))})+'" class="F-addr" d="'+d+'" fill="none" stroke="'+rgba(M.seat(n.b),.16+kk*.22)
      +'" stroke-width="'+(.7+kk*1).toFixed(2)+'"'+(s.unnamed?' stroke-dasharray="3 3"':'')+'/>');
     frFlow(M,'L-patterns','F-addr',d,M.seat(n.b),.16+kk*.22,.7+kk*1,frTen(n));});});
   r.sabs.forEach(function(s,k){var p=at.sab[k],c=M.seat(patSeat(s)),rb=(2.6+w01(s)*3.4)*Math.max(sc,.6);
@@ -907,7 +909,7 @@ function frChains(M,r,at,tiers,th,sc,frames){
   list.forEach(function(o,k){var p=at[key][k],kk=clamp((o.w-3.5)/3,0,1);
    o.parts.forEach(function(pt){var q=from[ixf.get(pt)];if(!q)return;
     var d=frBowD(q,p,cx,cy,pull);
-    Cn.push('<path class="T-'+key+' F-'+T[7]+'" d="'+d+'" fill="none" stroke="'+rgba(c,(frames?.18:.16)+kk*.26)
+    Cn.push('<path data-h="'+M.hid({k:'sonwire',son:sonifyThread(pt,o,clamp(((+pt.w||0)-3.5)/3,0,1))})+'" class="T-'+key+' F-'+T[7]+'" d="'+d+'" fill="none" stroke="'+rgba(c,(frames?.18:.16)+kk*.26)
      +'" stroke-width="'+(wd*(.45+kk*.7)).toFixed(2)+'"/>');
     /* a thread further in pulls by the weight of the thing at its outer end,
        the wheel's own tension for these tiers */
@@ -1013,7 +1015,7 @@ function frDial(M,r){
   r.sabs.forEach(function(s,k){var p=at.sab[k],kk=w01(s);
    s.parts.forEach(function(n){var sl=M.slotByI[n.i],q=sl&&tip[sl.s];if(!q)return;
     var d=frBowD(q,p,cx,cy,frSag(n,.10));
-    P.push('<path class="F-addr" d="'+d+'" fill="none" stroke="'+rgba(M.seat(n.b),.15+kk*.2)
+    P.push('<path data-h="'+M.hid({k:'sonwire',son:sonifyThread(n,s,frTen(n))})+'" class="F-addr" d="'+d+'" fill="none" stroke="'+rgba(M.seat(n.b),.15+kk*.2)
      +'" stroke-width="'+(.6+kk*.9).toFixed(2)+'"'+(s.unnamed?' stroke-dasharray="2 3"':'')+'/>');
     frFlow(M,'L-patterns','F-addr',d,M.seat(n.b),.15+kk*.2,.6+kk*.9,frTen(n));});});
   r.sabs.forEach(function(s,k){var p=at.sab[k],c=M.seat(patSeat(s)),rr=(2.4+w01(s)*3.2)*Math.max(sc,.6),h=M.hid({k:'sab',o:s});

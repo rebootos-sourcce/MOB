@@ -747,6 +747,33 @@ const LAW_TEACHER={
 /* a teacher's laws, by pole key, in SI's own order */
 function compassLawsOf(k){
  return SINAMES.filter(function(n){return LAW_TEACHER[n]===k;});}
+/* ---- THE CLIMB'S PATTERNS BY THEIR LAW'S NAME. 30 NOVEMBER ----
+   His round 2 notes on the Compass, approved that night: match the climb
+   pattern names to the real Universal Laws of Integrity where a clean
+   citation exists. The laws are HARM's spirit family, E29 to E49 in
+   engine/data/kb.js, the twenty one that family carries.
+
+   CLEAN HAS ONE MEANING HERE, and it is checkable: the law is already one
+   of that pole's own affirmed laws in LAW_TEACHER above, and its own words
+   in HARM are the pole's quality stated as a law. Seven pass. The prior pass
+   proposed ten and three of them fail the first half. Clarity to Awareness
+   is the one that matters: Awareness is affirmed at Transmutation (RE), and
+   Clarity (SA) affirms no law at all, so naming Clarity for it would print
+   one law on two stations of the same Crown turn. Grounded Fire, Liberation,
+   Clarity and Transmutation keep the pole's own word: Transmutation's law
+   of that name is E07, a Law of Nature and not one of the twenty one.
+   Keyed by pole, which is identity, never by a printed name. */
+const CLIMB_LAW={PO:'E43', TR:'E35', IL:'E36', TU:'E29', PE:'E44', NA:'E49', DE:'E38'};
+/* the law a climb pattern is named for, as HARM carries it, or null */
+function climbLawOf(k){
+ var c=CLIMB_LAW[k]; if(!c||typeof HARM==='undefined')return null;
+ for(var i=0;i<HARM.length;i++)if(HARM[i].c===c)return HARM[i];
+ return null;}
+/* the one name the climb prints for a pole: its law's where it has one, the
+   pole's own word where it does not */
+function climbNameOf(k){
+ var l=climbLawOf(k); if(l)return l.t;
+ var p=compassPoleOf(k); return p?p.up:k;}
 /* THE CASCADE'S SIX MARKS, 27 November. This note said CASCADE had no icons
    on purpose, because nothing rendered it and a path nobody draws is dead
    weight, and that it gets icons on the turn something renders it. The dark

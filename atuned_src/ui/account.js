@@ -326,6 +326,7 @@ function accToOwn(){
 function accSwitched(){
  PROF_BY[PEOPLE[0].nm]=CURP;
  mirrorYou();
+ if(typeof studioScopeSync==='function')studioScopeSync();
  var sel=$('psel'); if(sel)sel.value='0';
  /* a rename lands here too, and the bar's entry carries the name, round RB */
  if(typeof pselOwnSync==='function')pselOwnSync();
@@ -505,8 +506,8 @@ function accPrivacy(){
    /* "Held in this browser and nowhere else" was false twice: the plan row is
       read off the server, and the topic picked on a first visit is sent there.
       The name half is DECISIONS.md, "The name never leaves". */
-   'Held in this browser. Your stories are not sent to us, and the name you '
-   +'enter never leaves this device.');
+   'Your record is held in this browser. Your profile name is not sent as a separate field. '
+   +'Text you send for speech or Help can itself contain identifying details.');
  /* WHAT IS SENT, read off ui/auth.js on 9 October and held by tests/copy.js,
     which also fails on any key the walk sends that its SENDS table does not
     name. authFunnelStart sends the code, authFunnelCheckpoint the topic and
@@ -1032,11 +1033,12 @@ function accAccountDelete(){
    clears the other in the same write. Binaural and Voice were two saves, and a
    refused second one left a record with both set (PR #246, reproduced 28
    November against 8d9fc106 with the second persist refused). */
-function uiSet(k,v,exclusive){
+function uiSet(k,v,exclusive,enable){
  if(!CURP)return false;
  if(!CURP.ui||typeof CURP.ui!=='object')CURP.ui={};
  CURP.ui[k]=v;
  if(v&&exclusive)CURP.ui[exclusive]=false;
+ if(v&&enable)CURP.ui[enable]=true;
  pSave();
  if(!statusSaved())return false;
  applyUiPrefs(); return true;}

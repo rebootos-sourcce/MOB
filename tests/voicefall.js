@@ -157,7 +157,7 @@ async function voiceFallGate(browser,FILE,ok,booted){
    const errs=[]; p.on('pageerror',e=>errs.push(e.message.slice(0,160)));
    const s0=await read(p);
    ok(s0.chat===true&&!s0.box&&s0.fields===0,at+'the Journal lands with chat on and no text field, the 29 October ruling, '+JSON.stringify({chat:s0.chat,box:s0.box,fields:s0.fields}));
-   await press(p,'#stmic',ok,at+'Chat, with no speech recognition');
+   await press(p,'.st-glow',ok,at+'Chat, with no speech recognition');
    await p.waitForTimeout(200);
    const s1=await read(p);
    ok(/no speech recognition/.test(s1.status)&&/Typing works/.test(s1.status),at+'no speech recognition: the status line says so and says typing works, '+JSON.stringify(s1.status));
@@ -180,7 +180,7 @@ async function voiceFallGate(browser,FILE,ok,booted){
 
   /* 5, a page that is not a secure context, recogniser present */
   {const p=await open(browser,w,h,[[FAKE,''],[INSECURE]],FILE,booted);
-   await press(p,'#stmic',ok,at+'Chat, on a page that is not secure');
+   await press(p,'.st-glow',ok,at+'Chat, on a page that is not secure');
    await p.waitForTimeout(200);
    const s=await read(p);
    ok(/secure page/.test(s.status)&&/Typing works/.test(s.status),at+'not a secure page: the status line says so and says typing works, '+JSON.stringify(s.status));
@@ -192,7 +192,7 @@ async function voiceFallGate(browser,FILE,ok,booted){
   /* 6 to 8, voice can run: no box in any of these */
   for(const [fail,nm] of [['','voice that can run'],['not-allowed','permission refused'],['no-speech','silence']]){
    const p=await open(browser,w,h,[[FAKE,fail]],FILE,booted);
-   await press(p,'#stmic',ok,at+'Chat, '+nm);
+   await press(p,'.st-glow',ok,at+'Chat, '+nm);
    await p.waitForTimeout(250);
    const s=await read(p);
    ok(s.chat===true&&!s.novoice&&!s.box&&s.fields===0,at+nm+': chat stays on and no text field is drawn, '+JSON.stringify({chat:s.chat,novoice:s.novoice,box:s.box,fields:s.fields}));
@@ -213,7 +213,7 @@ async function voiceFallGate(browser,FILE,ok,booted){
   for(const [fail,nm] of [['not-allowed','permission refused, then playback refused late'],['','voice that can run, then playback refused late']]){
    const p=await open(browser,w,h,[[FAKE,{fail,afterPlay:true}],[LATE_PLAY_BLOCK]],FILE,booted);
    const errs=[]; p.on('pageerror',e=>errs.push(e.message.slice(0,160)));
-   await press(p,'#stmic',ok,at+'Chat, '+nm);
+   await press(p,'.st-glow',ok,at+'Chat, '+nm);
    await p.waitForTimeout(700);
    const s=await read(p);
    const played=await p.evaluate(()=>window.__plays);
@@ -230,7 +230,7 @@ async function voiceFallGate(browser,FILE,ok,booted){
    await lateVoiceFail(p);
    const errs=[]; p.on('pageerror',e=>errs.push(e.message.slice(0,160)));
    const s0=await read(p);
-   await press(p,'#stmic',ok,at+'Chat, '+code);
+   await press(p,'.st-glow',ok,at+'Chat, '+code);
    await p.waitForTimeout(900);
    const s=await read(p);
    const line={'audio-capture':/No microphone was found/,'service-not-allowed':/blocked speech recognition/,'network':/could not reach the network/}[code];
@@ -247,7 +247,7 @@ async function voiceFallGate(browser,FILE,ok,booted){
     const s3=await read(p);
     ok(s3.entries===s0.entries+1&&s3.chat===false&&s3.boxSeen,at+code+': Commit keeps the entry and the box, entries '+s0.entries+' to '+s3.entries);
     await p.evaluate(()=>{ window.__srFail=''; });
-    await press(p,'#stmic',ok,at+code+': Chat again, voice back');
+    await press(p,'.st-glow',ok,at+code+': Chat again, voice back');
     await p.waitForTimeout(300);
     const s4=await read(p);
     ok(s4.listen&&s4.boxSeen,at+code+': Chat pressed again from the box listens, and the box stays, '+JSON.stringify({listen:s4.listen,box:s4.boxSeen,status:s4.status}));}
@@ -263,7 +263,7 @@ async function voiceFallGate(browser,FILE,ok,booted){
    await cdp.send('Browser.setPermission',{permission:{name:'microphone'},setting:'denied',browserContextId:bcid});
    const q=await p.evaluate(async()=>{ try{ return (await navigator.permissions.query({name:'microphone'})).state; }catch(e){ return 'threw'; } });
    ok(q==='denied',at+'blocked for good: the probe first, the page\'s real Permissions API reads the block, '+q);
-   await press(p,'#stmic',ok,at+'Chat, microphone blocked for good');
+   await press(p,'.st-glow',ok,at+'Chat, microphone blocked for good');
    await p.waitForTimeout(600);
    const s=await read(p);
    ok(/blocked the microphone/.test(s.status)&&/site settings/.test(s.status)&&/Typing works/.test(s.status),at+'blocked for good: the line says where it is undone and that typing works, '+JSON.stringify(s.status));
@@ -274,21 +274,21 @@ async function voiceFallGate(browser,FILE,ok,booted){
   /* 12 and 13, start() itself throws */
   {const p=await open(browser,w,h,[[FAKE,{throws:1}]],FILE,booted);
    const errs=[]; p.on('pageerror',e=>errs.push(e.message.slice(0,160)));
-   await press(p,'#stmic',ok,at+'Chat, start throws once');
+   await press(p,'.st-glow',ok,at+'Chat, start throws once');
    await p.waitForTimeout(250);
    const s=await read(p);
    ok(/could not start/.test(s.status)&&/Press Chat to try again/.test(s.status)&&!/Typing works/.test(s.status),at+'start throws once: says to press Chat again and does not claim typing works, '+JSON.stringify(s.status));
    ok(s.chat===true&&!s.novoice&&!s.box&&!s.listen,at+'start throws once: no box, chat stays on, '+JSON.stringify({chat:s.chat,box:s.box,listen:s.listen}));
-   await press(p,'#stmic',ok,at+'Chat again, start works now');
+   await press(p,'.st-glow',ok,at+'Chat again, start works now');
    await p.waitForTimeout(250);
    const s2=await read(p);
    ok(s2.listen&&s2.chat===true&&!s2.box,at+'start throws once: the next press listens, chat on, no box, '+JSON.stringify({listen:s2.listen,chat:s2.chat,box:s2.box}));
    ok(errs.length===0,at+'start throws once: no page errors, '+JSON.stringify(errs));
    await p.close();}
   {const p=await open(browser,w,h,[[FAKE,{throws:2}]],FILE,booted);
-   await press(p,'#stmic',ok,at+'Chat, start throws, first');
+   await press(p,'.st-glow',ok,at+'Chat, start throws, first');
    await p.waitForTimeout(200);
-   await press(p,'#stmic',ok,at+'Chat, start throws, second');
+   await press(p,'.st-glow',ok,at+'Chat, start throws, second');
    await p.waitForTimeout(250);
    const s=await read(p);
    ok(/could not start again/.test(s.status)&&/Typing works/.test(s.status),at+'start throws twice in a row: its line says typing works, '+JSON.stringify(s.status));

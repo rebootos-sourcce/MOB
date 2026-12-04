@@ -26,10 +26,18 @@
  * evidence-only intelligence report. No writes, no independent CQ scores.
  */
 function srcVoiceGraph(text,record,opts){
- var o=opts||{}, voice=srcVoiceSniff(text,o.prior,o.active);
+ var o=opts||{}, t=String(text||'');
  var base={status:'UNREAD',engine:'MOB/traceFromRecord',scope:'ACTIVE_RECORD_ONLY',
   matched:[], graphNodes:0, graphEdges:0, structures:[], gaps:0, refused:0};
- if(!String(text||'').trim())return {voice:voice,graph:base};
+ /* A stopped or revoked turn has no reason to traverse a personal graph.
+  * Keep the existing safety inquiry, but never consult the supplied record. */
+ if(o.revoked===true){base.status='REVOKED';return {voice:srcVoiceSniff(''),graph:base};}
+ if(!t.trim())return {voice:srcVoiceSniff(''),graph:base};
+ if(srcSafe(t))return {voice:srcVoiceSniff(t),graph:base};
+ /* The caller's prior counts and active seats describe profile context,
+  * not the current turn. A denied or absent record cannot lend support. */
+ var permitted=o.allowProfile===true&&record&&typeof record==='object'&&!Array.isArray(record);
+ var voice=srcVoiceSniff(t,permitted?o.prior:null,permitted?o.active:null);
  if(o.allowProfile!==true){base.status='CONSENT_REQUIRED';return {voice:voice,graph:base};}
  if(!record||typeof record!=='object'||Array.isArray(record)){
   base.status='NO_RECORD';return {voice:voice,graph:base};}
@@ -54,7 +62,7 @@ function srcVoiceGraph(text,record,opts){
  var seats={};(voice.seats||[]).forEach(function(s){seats[s.seat]=s;});
  var nodes={};(g.nodes||[]).forEach(function(n){nodes[n.type+':'+n.id]=n;});
  var by={};
- (g.edges||[]).forEach(function(e){
+ traceStorySupportReadEdges(g,record).forEach(function(e){
   /* Known membership between the 108 somatic nodes and 4 field anchors is not evidence that
    * any pattern is embodied. Only a story's specific supports edge is. */
   if(e.edge!=='supports'||String(e.from).indexOf('story:')!==0||
@@ -77,7 +85,7 @@ function srcVoiceGraph(text,record,opts){
    address or shared seat alone cannot establish a returning pattern. */
 function srcConfirmedStoryAddresses(text,record,opts){
  var o=opts||{};
- if(o.allowProfile!==true||!record||!String(text||'').trim()||srcSafe(text))return [];
+ if(o.revoked===true||o.allowProfile!==true||!record||typeof record!=='object'||Array.isArray(record)||!String(text||'').trim()||srcSafe(text))return [];
  var named=Object.create(null);
  parseStory(text,o.verdicts).imprints.forEach(function(im){
   if(!im.inferred&&im.node!=null)named[traceKey('pattern',im.node)]=im.node;
@@ -88,7 +96,7 @@ function srcConfirmedStoryAddresses(text,record,opts){
  var needed=new Set(Object.keys(named)), matching=[];
  for(var i=stories.length-1;i>=0&&needed.size;i--){
   var entry=stories[i], yes=entry&&entry.ob&&entry.ob.yes;
-  if(!Array.isArray(yes))continue;
+  if(!Array.isArray(yes)||(typeof entry.text==='string'&&srcSafe(entry.text)))continue;
   var declined=storyDeclinedSeats(entry.verdicts), found=false;
   yes.forEach(function(addr){
    var node=BY[addr], key=traceKey('pattern',addr);
@@ -109,6 +117,35 @@ function srcConfirmedStoryAddresses(text,record,opts){
 /* Stage 3: actual Source intelligence is a constrained READ of Source's
  * evidence ledger and record graph. The model can decide how to speak but
  * may never promote a read to an independently measured CQ or a diagnosis. */
+/* Read one explicitly requested public catalog relationship. This is not
+ * a profile trace, a semantic equivalence, or a personal reading. The
+ * registry supplies the evidence; missing or ambiguous links yield none.
+ */
+function srcKnowledgePair(db){
+ if(!db||!Array.isArray(db.records))return [];
+ var a=db.records.filter(function(r){return r&&r.id==='domain:01';});
+ var b=db.records.filter(function(r){return r&&r.id==='blueprint:personal-model';});
+ if(a.length!==1||b.length!==1)return [];
+ var from=a[0],to=b[0];
+ if(from.name!=='Knowledge'||to.name!=='Personal Blueprint'||from.displaySlotOnly||to.displaySlotOnly)return [];
+ if(!Array.isArray(from.linkedIds)||!Array.isArray(to.linkedIds)||
+    !from.linkedIds.includes(to.id)||!to.linkedIds.includes(from.id))return [];
+ function edges(r,other){
+  return (Array.isArray(r.relationships)?r.relationships:[]).filter(function(e){
+   return e&&e.fromId===r.id&&e.toId===other.id&&
+    e.type==='versioned_domain_to_blueprint_model'&&
+    e.status==='SOURCE_LEVEL_STRUCTURE_VERSIONED_NO_EQUIVALENCE'&&
+    e.reciprocalRequired===true&&typeof e.sourceRef==='string'&&e.sourceRef.trim();
+  });
+ }
+ var left=edges(from,to),right=edges(to,from);
+ if(left.length!==1||right.length!==1||left[0].sourceRef!==right[0].sourceRef)return [];
+ if(!/^[a-f0-9]{64}$/.test(from.sourceEvidenceDigest||'')||
+    !/^[a-f0-9]{64}$/.test(to.sourceEvidenceDigest||''))return [];
+ return [{from:from.id,to:to.id,relationship:left[0].type,source:left[0].sourceRef,
+  status:left[0].status,scope:'PUBLIC_CATALOG_ONLY',personalReading:false,
+  evidenceDigests:[from.sourceEvidenceDigest,to.sourceEvidenceDigest]}];
+}
 function srcVoiceIntelligence(text,record,opts){
  var o=opts||{}, t=String(text||'');
  var v=srcVoiceGraph(t,record,o);
@@ -120,6 +157,7 @@ function srcVoiceIntelligence(text,record,opts){
   gaps:['ancestral lineage relationships not independently measured',
    'CQDQ law grades and full knowledge graph traversal not connected to voice'],
   instruction:'Respond to actual words. An inference is not an identity or a cause. Never auto-prompt.'};
+ if(o.revoked===true){out.status='UNREAD';return {voice:v.voice,intelligence:out};}
  if(!t.trim())return {voice:v.voice,intelligence:out};
  /* An entry srcSafe (engine/safe.js) stops is heard as nothing everywhere
   * else in the engine, so it is read as nothing here: no evidence, no
@@ -129,7 +167,16 @@ function srcVoiceIntelligence(text,record,opts){
   return {voice:v.voice,intelligence:out};}
  /* Read user-attributed narrative over a bounded explicit session window.
   * No historic raw journal or user identifiers leave this function. */
- var userTurns=Array.isArray(o.turns)?o.turns.slice(-11).filter(function(x){return typeof x==='string';}):[];
+ if(o.knowledgeGraphPilot===true){
+  out.knowledgeEvidence=[];
+  if(/\bknowledge domain\b/i.test(t)&&/\bpersonal blueprint\b/i.test(t)&&
+     /\b(?:relat\w*|connect\w*|link\w*)\b/i.test(t)&&
+     typeof DEEP_PSYCHE!=='undefined')out.knowledgeEvidence=srcKnowledgePair(DEEP_PSYCHE);
+ }
+ /* Keep positions for the session-local references but do not let a
+  * held earlier turn become narrative or charge evidence on a later turn. */
+ var userTurns=Array.isArray(o.turns)?o.turns.slice(-11).filter(function(x){return typeof x==='string';})
+  .map(function(x){return srcSafe(x)?'':x;}):[];
  if(userTurns[userTurns.length-1]!==t)userTurns.push(t);
  out.narrative=srcVoiceNarrative(userTurns);
  /* The TULA episode reader is a pure report of explicit user turns. A rank
@@ -138,9 +185,10 @@ function srcVoiceIntelligence(text,record,opts){
  /* A tool consumer must not get any historical raw journal text or profile
   * identifiers. The ledger is computed locally; only this turn's words and
   * the non-identifying claim state leave this seam. */
- var entries=(o.allowProfile===true&&record&&record.story&&
+ var permitted=v.graph.status==='READ'||v.graph.status==='PARTIAL';
+ var entries=(permitted&&record.story&&
   Array.isArray(record.story.entries))?record.story.entries:[];
- var ledger=evLedger(t,entries,{active:o.active||null});
+ var ledger=evLedger(t,entries,{active:permitted?o.active||null:null});
  out.evidence=(ledger.ev||[]).filter(function(e){return e.src!=='earlier';})
   .slice(0,12).map(function(e){return {
    source:'current_turn',text:typeof e.text==='string'?e.text.slice(0,80):null,

@@ -114,6 +114,8 @@ a{color:var(--accent);text-underline-offset:3px}
 a:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 /* a link in a sentence is prose and is held to a 24 pixel floor by tests/funnel.js */
 p a,li a{padding:2px 0}
+/* List links are controls under the funnel's existing 44px gate. */
+li a{display:inline-flex;align-items:center;min-height:var(--tap);min-width:var(--tap);max-width:100%;overflow-wrap:anywhere;vertical-align:middle}
 .stamp{color:var(--dim);font-size:15px}
 
 /* THE DRAFT WARNING. One element, one id, so it can be deleted in one edit when

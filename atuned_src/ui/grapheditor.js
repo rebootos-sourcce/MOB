@@ -22,7 +22,20 @@
    so through statusSaved, the same words every other save uses. A refusal
    repeats the engine's reason, which names the rule that was missing.
    ============================================================ */
-var GE={from:'goal', edge:'requires', to:'behavior', fid:'', tid:'', src:'proposed', css:false};
+var GE={from:'goal', edge:'requires', to:'behavior', fid:'', tid:'', src:'proposed', css:false, view:null, serial:0};
+function geSession(){return typeof authSession==='function'?authSession():null;}
+function geProfile(){return typeof CURP!=='undefined'?CURP:null;}
+function geSame(v){return !!v&&v.p===geProfile()&&v.auth===geSession()&&v.trace===(v.p&&v.p.trace);}
+function geGuard(serial){
+ if(!geOn()||!geIsOpen()){status('Open the developer graph editor before changing an edge.','fail');return false;}
+ if(!geSame(GE.view)||(serial!=null&&GE.view.serial!==serial)){
+  GE.fid=GE.tid='';geDraw();status('The record, session or graph changed. Review the current graph before editing.','fail');return false;
+ }
+ var p=geProfile();
+ if(!p){status('No record is open, so nothing was saved.','fail');return false;}
+ if(typeof PROFILES==='undefined'||PROFILES.indexOf(p)<0){status('This is a worked example, so nothing was saved.','fail');return false;}
+ return true;
+}
 function geOn(){ return typeof DEV_SKIP!=='undefined'&&!!DEV_SKIP; }
 function geIsOpen(){ var h=document.getElementById('graphed'); return !!h&&!h.hidden; }
 function geCss(){
@@ -65,7 +78,9 @@ function geIds(id,type){
  return '<datalist id="'+id+'">'+ids.slice(0,200).map(function(v){return '<option value="'+esc(v)+'"></option>';}).join('')+'</datalist>';}
 function geDraw(){
  var h=document.getElementById('graphed'); if(!h)return;
- var p=(typeof CURP!=='undefined')?CURP:null, types=traceEditTypes(), R=traceEditRules(), list=p?traceEditList(p):[];
+ var p=geProfile(), types=traceEditTypes(), R=traceEditRules(), list=p?traceEditList(p):[];
+ if(GE.view&&!geSame(GE.view))GE.fid=GE.tid='';
+ var view=GE.view={p:p,auth:geSession(),trace:p&&p.trace,serial:++GE.serial};
  h.innerHTML='<div class="ge-h"><span>Graph editor</span>'
   +'<button type="button" class="msg-b" id="gex" aria-label="Close">'
   +'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" '
@@ -94,36 +109,36 @@ function geDraw(){
  var $g=function(id){return document.getElementById(id);};
  $g('gex').onclick=geShut;
  ['gefrom','geedge','geto','gesrc'].forEach(function(id){
-  $g(id).onchange=function(){geRead(); if(id==='gefrom'||id==='geto')geDraw();};});
- $g('geadd').onclick=function(){geRead(); geAdd();};
+  $g(id).onchange=function(){if(!geSame(view)||GE.view!==view){GE.fid=GE.tid='';geDraw();return;}geRead(); if(id==='gefrom'||id==='geto')geDraw();};});
+ $g('geadd').onclick=function(){if(!geGuard(view.serial))return;geRead();geAdd(view.serial);};
  [].forEach.call(h.querySelectorAll('[data-germ]'),function(b){
-  b.onclick=function(){var e=list[+b.getAttribute('data-germ')]; if(e)geRemove(e);};});}
+  b.onclick=function(){var e=list[+b.getAttribute('data-germ')]; if(e)geRemove(e,view.serial);};});}
 function geRead(){
  var v=function(id){var x=document.getElementById(id); return x?x.value:'';};
  GE.from=v('gefrom')||GE.from; GE.edge=v('geedge')||GE.edge; GE.to=v('geto')||GE.to;
  GE.src=v('gesrc')||GE.src; GE.fid=v('gefid').trim(); GE.tid=v('getid').trim();}
 /* the one writer. The old layer comes back when the save does not land. */
-function geCommit(next,said){
- var p=(typeof CURP!=='undefined')?CURP:null;
- if(!p){status('No record is open, so nothing was saved.','fail'); return false;}
+function geCommit(next,said,serial){
+ if(!geGuard(serial))return false;
+ var p=geProfile();
  var keep=p.trace; p.trace=next;
  if(!pSave()){ p.trace=keep; statusSaved(); geDraw(); return false; }
  if(typeof CHV!=='undefined'&&CHV)CHV.tg=null;
  status(said); geDraw(); return true;}
-function geAdd(){
- var p=(typeof CURP!=='undefined')?CURP:null;
- if(!p){status('No record is open, so nothing was saved.','fail'); return false;}
+function geAdd(serial){
+ if(!geGuard(serial))return false;
+ var p=geProfile();
  var r=traceEditAdd(p,{type:GE.from,id:GE.fid},GE.edge,{type:GE.to,id:GE.tid},GE.src);
  if(!r.ok){status('Edge refused: '+r.why+'.','fail'); return false;}
- var ok=geCommit(r.trace,r.promoted?'Edge confirmed.':'Edge added.');
+ var ok=geCommit(r.trace,r.promoted?'Edge confirmed.':'Edge added.',serial);
  if(ok){GE.fid=''; GE.tid=''; geDraw();}
  return ok;}
-function geRemove(e){
- var p=(typeof CURP!=='undefined')?CURP:null;
- if(!p){status('No record is open, so nothing was saved.','fail'); return false;}
+function geRemove(e,serial){
+ if(!geGuard(serial))return false;
+ var p=geProfile();
  var r=traceEditRemove(p,e.from,e.edge,e.to);
  if(!r.ok){status('Edge not removed: '+r.why+'.','fail'); return false;}
- return geCommit(r.trace,'Edge removed.');}
+ return geCommit(r.trace,'Edge removed.',serial);}
 function geOpen(){
  if(!geOn()){status('The graph editor opens only with dev=1 on the address.','fail'); return false;}
  geCss();
@@ -133,7 +148,7 @@ function geOpen(){
  geDraw(); h.hidden=false;
  var f=document.getElementById('gefrom'); if(f)f.focus();
  return true;}
-function geShut(){ var h=document.getElementById('graphed'); if(h)h.hidden=true; }
+function geShut(){ var h=document.getElementById('graphed'); if(h)h.hidden=true; GE.view=null;GE.fid=GE.tid=''; }
 (function(){
  if(typeof document==='undefined')return;
  document.addEventListener('keydown',function(ev){

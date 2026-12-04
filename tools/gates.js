@@ -48,7 +48,9 @@
    gates-pass never waits for it. Here the same: its legs run and are
    printed, and the exit code is 0 only when every gates-fast step, every
    gates-browser leg and the final floors pass, which is gates-pass's own
-   rule.
+   rule. Since 2 December gates-report also has if: false, because CI runs
+   it nightly and not on a push; a full run here still runs it, and --day
+   leaves it out, which is exactly what a push to main waits for.
 
    THE FOOTER is stamped: the commit, the md5 of source.html as this run
    built it, whether the tree was dirty before the run and after it, the
@@ -59,6 +61,8 @@
 
      node tools/gates.js                  everything CI runs, in CI's order
      node tools/gates.js --fast           gates-fast only, and the floors
+     node tools/gates.js --day            what a push runs in CI until alpha:
+                                          gates-fast and the day smoke set
      node tools/gates.js --jobs 4         run four matrix legs at once
      node tools/gates.js --keep DIR       logs in DIR, kept, instead of a temp dir
      node tools/gates.js --verbose        every step's output, as it runs
@@ -83,6 +87,14 @@ const FAST = ['gates-fast'];
 // what the three builds write; a tree dirty only in these was rebuilt by the run
 const PRODUCTS = /^(source\.html|engine\.js|atuned-packed\.html|atuned-slim\.html|funnel\/tokens\.css|funnel\/dist\/.*)$/;
 const JOB_IF_OK = new Set(["inputs.rollback_ref == ''"]);
+// THE NIGHTLY SET, 2 December. gates-report carries if: false in deploy.yml:
+// CI skips it on every push and pull request, and nightly-gates.yml runs its
+// legs once a night through --list below. A run here is the full regression
+// on purpose, so it runs them, marked nightly. Only a report only job may say
+// it: a required job that never runs would make gates-pass a lie.
+const JOB_IF_NIGHTLY = new Set(['false']);
+// what a push to main or a pull request runs in CI until alpha: --day
+const DAY = ['gates-fast', 'gates-browser'];
 
 /* Setup actions. A local checkout already is what each of these makes. */
 const ENV_ACTIONS = {
@@ -212,7 +224,10 @@ function plan(doc, jobs) {
     if (!job || typeof job !== 'object') { out.problems.push(jid + ' is not a job in the workflow, so gates.js has nothing to run for it'); continue; }
     const J = { id: jid, report: job['continue-on-error'] === true || String(job['continue-on-error']).trim() === 'true',
       timeout: job['timeout-minutes'], shared: [], perLeg: [], legs: null, envProblems: [] };
-    if ('if' in job && !JOB_IF_OK.has(String(job.if).trim()))
+    if ('if' in job && JOB_IF_NIGHTLY.has(String(job.if).trim())) {
+      J.nightly = true;
+      if (!J.report) out.problems.push(jid + ' has if: false and is not report only, so CI never runs a job gates-pass counts on');
+    } else if ('if' in job && !JOB_IF_OK.has(String(job.if).trim()))
       out.problems.push(jid + ' has if: ' + JSON.stringify(job.if) + ', which gates.js does not evaluate');
     for (const k of ['container', 'services', 'uses'])
       if (k in job) out.problems.push(jid + ' has ' + k + ':, which gates.js cannot stand up locally');
@@ -382,7 +397,7 @@ async function runAll(P, opt) {
   for (const J of P.jobs) {
     const timeoutMin = typeof J.timeout === 'number' ? J.timeout : null;
     const env = Object.assign(baseEnv(P, tmp), J.env);
-    console.log('--- ' + J.id + (J.report ? ', report only' : '') + ' ---');
+    console.log('--- ' + J.id + (J.report ? ', report only' : '') + (J.nightly ? ', run nightly in CI, not on a push' : '') + ' ---');
     const sharedOk = await runSteps(J.shared, { job: J.id, report: J.report, env, tmp, timeoutMin, results, opt });
     if (!J.legs) { if (!J.report) required.push(...floorNames(J)); continue; }
     if (!J.report) required.push(...J.legs.map(l => l.gate));
@@ -456,7 +471,7 @@ function printPlan(P, json) {
     return P.problems.length ? 1 : 0;
   }
   for (const J of P.jobs) {
-    console.log(J.id + (J.report ? ' (report only)' : '') + ': ' + J.stepCount + ' steps');
+    console.log(J.id + (J.report ? ' (report only)' : '') + (J.nightly ? ' (nightly in CI)' : '') + ': ' + J.stepCount + ' steps');
     for (const s of J.shared) console.log('  ' + s.c.kind.padEnd(10) + ' ' + s.name + (s.c.why ? ': ' + s.c.why : ''));
     if (J.legs) {
       for (const s of J.perLeg) console.log('  per leg    ' + s.name);
@@ -474,7 +489,7 @@ function printPlan(P, json) {
 function listLegs(P) {
   const out = [];
   for (const J of P.jobs) for (const l of (J.legs || []))
-    out.push({ gate: l.gate, command: l.command, timeout: l.timeout, job: J.id, required: !J.report,
+    out.push({ gate: l.gate, command: l.command, timeout: l.timeout, job: J.id, required: !J.report, nightly: !!J.nightly,
       nightly_timeout: Math.min(360, (typeof l.timeout === 'number' ? l.timeout : 20) * 5) });
   return out;
 }
@@ -482,10 +497,11 @@ function listLegs(P) {
 function readStdin() { return fs.readFileSync(0, 'utf8'); }
 
 async function main(argv) {
-  const opt = { fast: false, jobs: 1, keep: null, verbose: false, plan: false, json: false, list: false, workflowFile: null, workflowJson: null };
+  const opt = { fast: false, day: false, jobs: 1, keep: null, verbose: false, plan: false, json: false, list: false, workflowFile: null, workflowJson: null };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--fast') opt.fast = true;
+    else if (a === '--day') opt.day = true;
     else if (a === '--jobs') { opt.jobs = parseInt(argv[++i], 10); if (!(opt.jobs >= 1)) { console.log('FAIL --jobs takes a whole number above zero'); return 2; } }
     else if (a === '--keep') opt.keep = argv[++i];
     else if (a === '--verbose') opt.verbose = true;
@@ -501,7 +517,7 @@ async function main(argv) {
     doc = opt.workflowJson ? JSON.parse(opt.workflowJson === '-' ? readStdin() : fs.readFileSync(opt.workflowJson, 'utf8'))
       : loadYaml(opt.workflowFile || WORKFLOW);
   } catch (e) { console.log('FAIL the workflow cannot be read: ' + e.message); return 1; }
-  const P = plan(doc, opt.fast ? FAST : JOBS);
+  const P = plan(doc, opt.fast ? FAST : opt.day ? DAY : JOBS);
   if (opt.list) {
     const legs = listLegs(P);
     if (opt.json) process.stdout.write(JSON.stringify(legs) + '\n');
@@ -518,6 +534,6 @@ async function main(argv) {
   return runAll(P, opt);
 }
 
-module.exports = { plan, classify, listLegs, loadYaml, fill, floorNames, runScript, readEnvFile, JOBS, FAST, ROOT, WORKFLOW };
+module.exports = { plan, classify, listLegs, loadYaml, fill, floorNames, runScript, readEnvFile, JOBS, FAST, DAY, ROOT, WORKFLOW };
 
 if (require.main === module) main(process.argv.slice(2)).then(c => process.exit(c), e => { console.log('FAIL gates.js threw: ' + (e && e.stack || e)); process.exit(1); });

@@ -299,7 +299,7 @@ const analyse = w => {
 const watched = (r, all) => r.samples + ' samples, ' + ((all ? r.seenMs : r.shownMs) / 1000).toFixed(1) + ' s of ' + SOAK + (all ? ' watched' : ' seen on screen') + ' at ' + JUMP_MS + ' ms or finer, longest gap ' + r.maxGap + ' ms';
 const enough = ms => ms >= SOAK * 1000 * COVER;
 
-async function pressTalk(p) { await p.click('#stmic'); }
+async function pressTalk(p) { await p.click('.st-glow'); }
 
 /* A STAND-IN RESULT IS ONLY A RESULT IF A LIVE RECOGNISER TOOK IT. __mic.say
    answers false while the recogniser is between restarts or held for Source
@@ -328,8 +328,8 @@ const lostOk = p => !(p.lost || []).length;
     console.log('\n=== the circle on a real own record, 1600 by 1000: hover at rest, Talk, silence, words ===');
     const p = await openLoaded(browser, 1600, 1000, { wavSec: 3 });
     await p.evaluate(BRIGHT);
-    const pre = await p.evaluate(() => ({ face: !!document.getElementById('srcface') && !document.getElementById('srcface').hidden, mic: !!document.getElementById('stmic'), listen: ST_LISTEN, log: MSG_LOG.length }));
-    ok(pre.face && pre.mic && !pre.listen, 'the owner\'s screen: a mounted circle, a Talk button, the microphone off: ' + JSON.stringify(pre));
+    const pre = await p.evaluate(() => ({ face: !!document.getElementById('srcface') && !document.getElementById('srcface').hidden, glow: !!document.querySelector('.st-glow'), listen: ST_LISTEN, log: MSG_LOG.length }));
+    ok(pre.face && pre.glow && !pre.listen, 'the owner\'s screen: a mounted circle, the circle itself the talk control, the microphone off: ' + JSON.stringify(pre));
     /* the voice answers at three seconds from here on, as the real greeting does */
     p.hold.sec = 3;
 
@@ -340,8 +340,15 @@ const lostOk = p => !(p.lost || []).length;
         up: !!c.closest('[title],[data-tip],[data-tip-t]'), key: /^Source's reading circle\nDots:/.test(key) && /Gold arc/.test(key) && key.split('\n').length >= 6 }; });
     ok(!k.title && !k.tip && !k.up, 'the canvas carries no title and no data-tip, and nothing above it does: ' + JSON.stringify(k));
     ok(k.aria && k.key, 'the label stays on the canvas and the key text stays in the data, SrcFace.key(): ' + JSON.stringify({ aria: k.aria, key: k.key }));
-    /* the control goes first now, so its measured time can size the quiet windows after it */
-    const mc = await p.evaluate(() => { const r = document.getElementById('stmic').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+    /* THE POSITIVE CONTROL MOVES TO THE KEYBOARD ICON, 1 December. The
+       circle itself carries no title any more (#stmic is gone, and the
+       circle's own click wrapper, .st-glow, deliberately carries none
+       either, see its own note in ui/storyui.js: a title there would
+       make it a hover carrier for this same TIP system). #sttype still
+       does, so it is what proves a card can open at all before the
+       checks below trust that a quiet circle showing none is a real
+       finding and not a broken probe. */
+    const mc = await p.evaluate(() => { const r = document.getElementById('sttype').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
     const h3 = await tipOpen(p, mc[0], mc[1], 15000);
     await p.mouse.move(2, 2); await tipGone(p); await p.waitForTimeout(500);
     /* and the watch the quiet hovers use sees that same card, so its false is a real false. Waited
@@ -386,14 +393,26 @@ const lostOk = p => !(p.lost || []).length;
     if (SHOTS) await snap(p, 'talk-pressed-early-1600.png');
 
     /* 1 and 2, silence, sampled for nine seconds from the press */
-    const silent = []; let engagedEver = false, wordEver = '';
+    const silent = [], breaths = []; let engagedEver = false, wordEver = '', listenAll = true;
     while (Date.now() - t0 < 9500) {
       silent.push(await p.evaluate(() => window.__bright()));
       const f = await face(p); if (f.engaged || f.reading || f.speaking) engagedEver = true; if (f.word) wordEver = f.word;
+      const b = await p.evaluate(() => { const s = SrcFace.state(); return { br: s.breath, act: s.act }; });
+      breaths.push(b.br); if (!(b.act > 0)) listenAll = false;
       await p.waitForTimeout(250); }
-    const over = silent.filter(x => x > restMax * 1.5).length;
     ok(!engagedEver && wordEver === '', 'Talk on and nothing said: the face never reports engaged, reading, speaking or a word, for nine seconds: ' + JSON.stringify({ engagedEver, wordEver }));
-    ok(mean(silent) < restMean * 1.4 && over <= 1, 'and the lit pixels stay at rest: mean ' + Math.round(mean(silent)) + ' against rest ' + Math.round(restMean) + ', ' + over + ' of ' + silent.length + ' samples above one and a half times the rest maximum ' + restMax);
+    /* OVERRIDDEN 3 December: this used to hold the lit pixels at rest while
+       nothing was said (18 November). His 3 December words replaced the red
+       ring with a breath inside the circle: "When it's on, I want the
+       animation inside of it to show me that it's active, not the red box
+       around it... The dots in the eyes could breathe or pulsate"
+       (01cce79e). So the extra light is now required, and what is held is
+       that it is that breath and nothing else: the listening envelope is on
+       for the whole window and the breath cycles, while the check above
+       still holds that nothing reads, speaks or prints a word. */
+    const rmq = await p.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const brLo = Math.min.apply(null, breaths), brHi = Math.max.apply(null, breaths);
+    ok(listenAll && (rmq || brHi - brLo > 0.2), 'and the light that rises is the listening breath, not a reading: listening on in every sample, breath from ' + brLo.toFixed(2) + ' to ' + brHi.toFixed(2) + ', lit mean ' + Math.round(mean(silent)) + ' against rest ' + Math.round(restMean));
     await shot(p, 'talk-silent-1600.png');
 
     /* 2 and 3, late, when the bar would have gone and the caption would still be up */
@@ -413,11 +432,13 @@ const lostOk = p => !(p.lost || []).length;
     if (SHOTS) await snap(p, 'talk-silent-hover-1600.png');
     await p.mouse.move(2, 2); await p.waitForTimeout(400);
 
-    /* 2. the person's own words still show, and the circle does not move for them */
+    /* 2. the person's own words are not printed (1 December), and the circle does not move for them */
     await p.evaluate(() => __mic.interim('the words I am saying right now')); await p.waitForTimeout(200);
     const w1 = await p.evaluate(() => (document.getElementById('stlivecap') || {}).textContent);
     const cTop1 = (await circleOf(p)).top;
-    ok(w1 === 'the words I am saying right now', 'the person\'s own interim words show in the caption while they speak: ' + JSON.stringify(w1));
+    /* REVERSED, 1 December: what is said goes to the imprints and not the
+       screen, his words, so the caption stays empty while they speak */
+    ok(w1 === '', 'the person\'s own interim words are not printed while they speak: ' + JSON.stringify(w1));
     await shot(p, 'talk-interim-1600.png');
     ok(Math.abs(cTop1 - cTop0) <= 1, 'and the circle does not move when words arrive or leave: ' + cTop0 + ' then ' + cTop1);
     await p.evaluate(() => __mic.interim('')); await p.waitForTimeout(200);
@@ -457,7 +478,7 @@ const lostOk = p => !(p.lost || []).length;
     console.log('\n=== a result with no word in it is not a turn, and a real answer still is ===');
     const p = await open(browser, 1600, 1000);
     await p.evaluate(() => { window.__renders = 0; const f = window.stRender; window.stRender = function () { window.__renders++; return f.apply(this, arguments); }; });
-    await p.click('#stmic', { timeout: 6000 });
+    await p.click('.st-glow', { timeout: 6000 });
     await p.waitForFunction(() => __mic.live() && !ST_HUSH, null, { timeout: 8000 }).catch(() => {});
     await p.waitForTimeout(400);
     const b0 = await p.evaluate(() => ({ text: ST_TEXT, chat: SRC_CHAT.length, renders: window.__renders, face: SrcFace.state().engaged, spoken: 0 }));
@@ -555,7 +576,7 @@ const lostOk = p => !(p.lost || []).length;
        reproduced directly: at 390 four samples at 70-220ms always read
        290,751 against a steady 290,778, a real eleven pixel measured
        distance, max(0,27)=27 past the 4px margin, never at 1600 and never
-       on the page that presses nothing. #stapply sits beside #stmic in
+       on the page that presses nothing. #stapply sits beside the circle in
        .st-hdbtns, which wraps at 390 (head.html, the .st-colw,.st-hd>*
        rule), and Talk's own label is longer once listening, so the one
        press that turns Talk on reflows the row once, which moves Commit

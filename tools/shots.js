@@ -26,7 +26,9 @@ const booted=async p=>{try{await p.waitForFunction(
    27 November, and is shot beside it. */
 const TABS=[['discover',0],['imprints',15],['summary',1],['field',2],['energy',3],['analytics',4],
  ['intake',5],['knowledge',6],['compass',8],['settings',9],['ritual',10],
- ['masks',11],['intake-page',13]];
+ ['masks',11],['intake-page',13],
+ /* Energetics, 30 November: Top and the Registers on their own door */
+ ['energetics',16]];
 (async()=>{
  fs.mkdirSync(OUT,{recursive:true});
  const b=await chromium.launch({executablePath:process.env.CHROME||require('playwright').chromium.executablePath()});

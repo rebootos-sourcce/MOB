@@ -343,6 +343,23 @@ g('SK2b · a turn that is only talk: a check, a question to Source AI, a greetin
  ok(a('I was afraid all night.')===null&&a('')===null,'and a feeling is not an act at all');
  ok(a('Can you hear me? I have been so anxious about the meeting tomorrow morning at the office.')===null,'a long turn is never an act, whatever it opens on');}
 
+g('SOURCE peer: conversational controls respect speech attribution and clause scope');
+{const cases=[["Please just hear me out.","vent"],["I only want you to listen.","vent"],["Can you just listen for now?","listen_pause"],["I just want to be heard.","vent"],["Please stop asking me questions.","move_on"],["I want to talk about something different.","shift"],["Can we move on?","move_on"],["I just need to vent.","vent"],["That is not me.","reject"],["My friend said, I don't need advice right now.",null],["I wish my boss would just hear me out.",null],["My sister asked me to stop asking questions.",null],["I told her I only want you to listen.",null],["I don't want you to just listen.",null],["I said, let's leave that there.",null],["I don't mind advice right now.",null],["I don't need advice about the printer.",null],["She asked me to change the subject.",null],["My brother said that's not me.",null],["She said, what do you mean?",null],["I said no. Can we move on?","move_on"],["I wish my mother would just listen to me",null],["I just want to talk about my day",null],["My dad told me to stop talking at dinner",null],["I told her I need to vent",null],["Just listen.","vent"],["I just want to vent","vent"],["Let me vent","vent"],["Never mind.","move_on"],["Let's move on.","move_on"],["Drop it.","move_on"],["Okay that is enough","move_on"],["Stop asking","move_on"],["I can't move on from him",null],["I don't want to vent",null],["Can we talk about something else?","shift"],["Let's change the subject","shift"],["My sister asked me to talk about work instead.",null],["I said no. That's not me.","reject"],["I said no. What do you mean?","clarify"],["She told me to change the subject. Let's change the subject.","shift"],["Please just hear me out about work.",null],["I only want you to listen to my favorite song.",null]];
+ for(const [input,want] of cases){const it=E.srcIntent(input);ok((it?it.intent:null)===want,'conversation control: '+JSON.stringify({input,want,got:it}));}}
+
+g('SOURCE peer: reported speech is not a direct conversational act');
+{const cases=[["My sister asked, are you human?",null],["I asked him, can you hear me?",null],["My dad said what do you do?",null],["She asked me: 'Who are you?'",null],["He said, are you there?",null],["I told her, how are you?",null],["She said, you keep repeating yourself.",null],["She asked me. Can you hear me?","check"],["She said no. Who are you?","ask"],["No, can you hear me?","check"],["Hello, can you hear me?","check"],["Can you hear me?","check"],["Are you there?","check"],["Are you human?","ask"],["Who are you?","ask"],["How does this work?","ask"],["Well, how are you?","greet"],["Hi.","greet"],["You keep repeating yourself.","complain"],["Thank you.","thanks"],["Goodbye.","bye"],["Okay.","brief"],["I said hi to him and he walked off.",null],["I was afraid all night.",null],["Okay so then she left.",null],["She asked me; are you there?","check"],["She asked me\nCan you hear me?","check"],["He said no, can you hear me?","check"],["I asked her why.",null],["She asked, who are you? Who are you?","ask"],["He said. You keep repeating yourself.","complain"],["You said that already.","complain"],["She said, you already asked.",null],["What is this?","ask"],["No.","brief"]];
+ for(const [input,want] of cases){const act=E.srcAct(input);ok((act?act.act:null)===want,'reported/direct act: '+JSON.stringify({input,want,got:act}));}}
+
+g('SOURCE peer: scoped controls and reporting tags');
+{const cases=[["Just listen for now.","listen_pause"],["Please just listen for now.","listen_pause"],["Please listen without questions for now.","listen_pause"],["You can ask questions again.","listen_resume"],["Okay, you can ask questions again.","listen_resume"],["Can we go back to questions?","listen_resume"],["Please ask questions again.","listen_resume"],["I don't need advice right now.","decline_advice"],["I don’t want advice.","decline_advice"],["No advice please.","decline_advice"],["Please don't give me advice.","decline_advice"],["I'd rather not answer that.","decline_question"],["I would rather not answer this question.","decline_question"],["I don't want to answer that question.","decline_question"],["Can we skip that question?","decline_question"],["Please skip this question.","decline_question"],["I told her to just listen for now.",null],["My sister said, can you just listen for now?",null],["He asked me if we can go back to questions.",null],["I don't want you to ask questions again.",null],["You can ask questions again about the printer.",null],["I told him I'd rather not answer that.",null],["I'd rather not answer that, she said.",null],["I don't want to answer that email.",null],["I need advice.",null],["\"Can you just listen for now?\"",null],["\"You can ask questions again.\"",null],["\"I'd rather not answer that.\"",null],["I don't want to change the subject.",null],["I need to vent, my sister said.",null],["I didn't want to change the subject.",null],["I don't want to talk about work instead.",null],["I don't want to change the subject. Can we move on?","move_on"],["I don't want to change the subject. Let's change the subject.","shift"],["Change the subject, he said.",null]];
+ for(const [input,want] of cases){const it=E.srcIntent(input);ok((it?it.intent:null)===want,'scoped control: '+JSON.stringify({input,want,got:it}));}
+ const acts=[["Who are you, she asked.",null],["Can you hear me? she asked.",null],["Can you hear me, she asked.",null],["Can you hear? she asked.",null],["Are you there? he asked.",null],["Can you hear me? She left.","check"],["Who are you, she asked. Who are you?","ask"],["Can you hear me, please?","check"]];
+ for(const [input,want] of acts){const act=E.srcAct(input);ok((act?act.act:null)===want,'attribution: '+JSON.stringify({input,want,got:act}));}}
+
+g('SOURCE peer: setting aside one question is not Move on');
+{const cases=[["Let's leave that question there.","decline_question"],["Let's leave this question there.","decline_question"],["She said, let's leave that question there.",null],["I don't want to leave that question there.",null],["\"Let's leave that question there.\"",null],["No more questions.","move_on"]];for(const [input,want] of cases){const it=E.srcIntent(input);ok((it?it.intent:null)===want,'question scope: '+JSON.stringify({input,want,got:it}));}}
+
 g('SK3 · the package\'s thirty vectors, run against this engine: what holds, and what is known not to');
 {const fs=require('fs'), crypto=require('crypto'), f=path.resolve('tests/fixtures/source_semantic_contract_vectors.json');
  const raw=fs.readFileSync(f);
@@ -561,6 +578,173 @@ g('SK1b · a correction\'s own words are kept with the entry, now the privacy wo
  ok(!bad.ok&&bad.errs.join(' ').indexOf('belongs only to a correction')>=0,'words on any answer but a correction are refused by name: '+(bad.errs||[]).join(' ').slice(0,100));
  const num=rec([{seat:seat,v:'fix',fix:7}]);
  ok(!num.ok,'and words that are not text are refused, never turned into text: '+(num.errs||[]).join(' ').slice(0,100));}
+
+g('Reported yes/no question is observed text, not a self-report or denial');
+{const cases=[
+ [
+  "They asked me if I felt worried.",
+  [
+   "worried"
+  ],
+  [],
+  []
+ ],
+ [
+  "They asked whether I was worried.",
+  [
+   "worried"
+  ],
+  [],
+  []
+ ],
+ [
+  "My sister asked me if I felt worried.",
+  [
+   "worried"
+  ],
+  [],
+  []
+ ],
+ [
+  "She asked me whether I was very angry.",
+  [
+   "angry"
+  ],
+  [],
+  []
+ ],
+ [
+  "They asked me if I felt grief.",
+  [
+   "grief"
+  ],
+  [],
+  []
+ ],
+ [
+  "They asked me if I was not worried.",
+  [
+   "worried"
+  ],
+  [],
+  []
+ ],
+ [
+  "They asked me if I felt worried, but I felt angry.",
+  [
+   "worried"
+  ],
+  [
+   "solar"
+  ],
+  []
+ ],
+ [
+  "They asked me if I felt worried and I said I was angry.",
+  [
+   "worried"
+  ],
+  [
+   "solar"
+  ],
+  []
+ ],
+ [
+  "They asked me if I felt worried. I felt worried.",
+  [
+   "worried"
+  ],
+  [
+   "root"
+  ],
+  []
+ ],
+ [
+  "I felt worried.",
+  [],
+  [
+   "root"
+  ],
+  []
+ ],
+ [
+  "She felt worried.",
+  [],
+  [],
+  []
+ ],
+ [
+  "I was not worried.",
+  [],
+  [],
+  [
+   "worried"
+  ]
+ ],
+ [
+  "They said I felt worried.",
+  [],
+  [
+   "root"
+  ],
+  []
+ ],
+ [
+  "They asked me to say I felt worried.",
+  [],
+  [
+   "root"
+  ],
+  []
+ ],
+ [
+  "They asked me if I felt worried, but I was not angry.",
+  [
+   "worried"
+  ],
+  [],
+  [
+   "angry"
+  ]
+ ],
+ [
+  "They asked me whether I felt worried. I was not worried.",
+  [
+   "worried"
+  ],
+  [],
+  [
+   "worried"
+  ]
+ ],
+ [
+  "My father died.",
+  [],
+  [
+   "heart"
+  ],
+  []
+ ],
+ [
+  "My boss humiliated me.",
+  [],
+  [
+   "solar"
+  ],
+  []
+ ]
+];
+ for(const [t,q,seat,den] of cases){
+  const p=parseStory(t), m=marksOf(t,p), L=evLedger(t,[],{}), h=srcHear(t,null);
+  const eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+  const got={q:m.filter(x=>x.question).map(x=>t.slice(x.s,x.e)),
+   ev:L.ev.filter(x=>x.src==='mark'&&x.question).map(x=>x.text),
+   seat:h.seats.map(x=>x.seat).sort(), claims:Object.keys(L.claims).sort(),
+   den:m.filter(x=>x.neg).map(x=>t.slice(x.s,x.e))};
+  const held=m.filter(x=>x.question).every(x=>x.other&&!x.neg&&!x.unclear)&&L.ev.filter(x=>x.question).every(x=>x.said==='other'&&!x.unclear);
+  const aside=E.asideSay(E.asideOf(t,p));
+  ok(eq(got.q,q)&&eq(got.ev,q)&&eq(got.seat,seat)&&eq(got.claims,seat)&&eq(got.den,den)&&held&&(!q.length||aside.includes('reported question')),'reported question scope: '+JSON.stringify({t,got,q,seat,den,aside}));
+ }}
 
 console.log('\n===== '+P+' passed, '+F+' failed =====');
 process.exit(F?1:0);

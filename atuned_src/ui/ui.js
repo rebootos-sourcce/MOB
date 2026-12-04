@@ -214,7 +214,7 @@ function hitPress(h,e){
  /* ONE SOUND FOR A PRESS ON A MARK, on the wheel and on both renditions, since
     all three come through here. Before this the Field made no sound at all:
     the owner pressed it with the switch on and heard nothing, 2 October. */
- if(typeof sfx==='function')sfx('field');
+ if(typeof sfx==='function')sfx('field',false,fieldSonReading(h));
  if(h.k==='node'&&h.n.cf){ /* a tap reads the address, it never writes it */
   S.pin=null; runNodeDrill(h.n); render(); return;}
  /* the same setters as the left rail's icons, so the same guard, notYours in
@@ -341,15 +341,15 @@ cv.addEventListener('pointerup',function(e){
      that lands on a thread sparks; a mouse already sparked on the way in. A
      frame that moved under the pointer is a new frame, so whatever thread is
      under it now is taken in without a sound. */
-  else if(!moved&&e.pointerType!=='mouse'&&wireOn(px0,py0)&&typeof sfx==='function')sfx('spark');
-  if(moved){var Lm=loc(e);WIRE_AT=wireOn(Lm[0],Lm[1]);}
+  else if(!moved&&e.pointerType!=='mouse'){var sw=wireOn(px0,py0);if(sw&&typeof sfx==='function')sfx('spark',false,fieldWireReading(sw));}
+  if(moved){var Lm=loc(e);WIRE_AT=wireKey(wireOn(Lm[0],Lm[1]));}
   return;}
  /* A MOUSE PRESS ON AN ADDRESS THAT NEVER MOVED IS A TAP, and it sounds like
     one. It arms the drag at the press and opens the drill here, so it never
     reaches hitPress, and the Field press was silent on the one mark a person
     presses most. A drag that moved is setting a value, not pressing, and
     stays silent. */
- if(DRAG&&!DRAG.moved&&DRAG.node){var n=DRAG.node;DRAG=null;if(typeof sfx==='function')sfx('field');S.pin=null;runNodeDrill(n);render();return;}
+ if(DRAG&&!DRAG.moved&&DRAG.node){var n=DRAG.node;DRAG=null;if(typeof sfx==='function')sfx('field',false,fieldSonReading({k:'node',n:n}));S.pin=null;runNodeDrill(n);render();return;}
  DRAG=null;});
 cv.addEventListener('pointercancel',function(){PAN=null;DRAG=null;TAP=null;cv.style.cursor='';});
 /* double click puts the frame back, the same thing F does, because a person
@@ -381,11 +381,12 @@ cv.addEventListener('pointermove',function(e){
     picture: the overlay that "dominates" in GF, measured at 390 as a 158 by
     147 panel reading "mask Ideological" on top of the core mid pinch. A tap
     opens the mark's reading instead, on its release. */
- if(e.pointerType==='touch')return;
+ if(e.pointerType==='touch'||e.buttons||e.isTrusted===false)return;
  var h=hitTest(x,y),pr=$('probe');
  /* the tension lines, touched: a spark on arriving at one, on bare canvas
     only, since a mark under the pointer is what it is pointing at */
  wireTouch(h?null:wireOn(x,y));
+ fieldSonHover(h);
  S.hover=h?(h.n||h.o||null):null;
  rlEcho(h);
  if(!h){pr.classList.remove('on');cv.style.cursor='crosshair';return;}
@@ -431,7 +432,7 @@ function probeAt(pr,el,x,y){
  pr.style.left=side(sx,pw,box.clientWidth)+'px';
  pr.style.top=side(sy,ph,box.clientHeight)+'px';
  pr.classList.add('on');}
-cv.addEventListener('pointerleave',function(){S.hover=null;DRAG=null;rlEcho(null);$('probe').classList.remove('on');WIRE_AT=null;});
+cv.addEventListener('pointerleave',function(){S.hover=null;DRAG=null;rlEcho(null);$('probe').classList.remove('on');WIRE_AT=null;FIELD_SON_AT=null;});
 /* ============================================================
    THE TENSION LINES SPARK. 2 October, the owner: "Make sure there's sound
    effects for the tension lines on the field." The lines are the threads
@@ -446,18 +447,25 @@ cv.addEventListener('pointerleave',function(){S.hover=null;DRAG=null;rlEcho(null
    gap. Off a line, WIRE_AT is cleared, so coming back to the same line is
    arriving again.
 
-   ONLY ON THE WHEEL. Frames and Dial draw their threads as their own
-   pictures, ui/rings.js, and are not wired here. The wheel is the default
-   and the one every Field check in tests/ measures, and the frames are a
-   second set of hooks for a second time.
+   The Wheel uses its canvas hit record; Frames and Dial pass the same
+   semantic descriptors from their SVG paths into wireTouch.
    ============================================================ */
 var WIRE_AT=null;
 function wireOn(x,y){
  if(S.tab!==TAB.FIELD||(typeof fviewOn==='function'&&fviewOn()))return null;
- return threadAt(x,y);}
+ return threadAt(x,y,true);}
+function wireKey(k){return k&&k.key||null;}
+function fieldWireReading(k){return k&&k.ids.length?sonifyLink(k.key,k.ids,sonifyMode(),k.tension):null;}
 function wireTouch(k){
- var was=WIRE_AT; WIRE_AT=k;
- if(k&&k!==was&&typeof sfx==='function')sfx('spark');}
+ var was=WIRE_AT; WIRE_AT=wireKey(k);
+ if(WIRE_AT&&WIRE_AT!==was&&typeof sfx==='function')sfx('spark',false,fieldWireReading(k));}
+var FIELD_SON_AT=null;
+function fieldSonReading(h){
+ if(!h)return null;
+ if(h.k==='seat')return sonifyBand(h.b,sonifyMode());
+ return (h.k==='node'||h.k==='anchor'||h.k==='atom')&&h.n?sonifyRegister({kind:'address',id:h.n.i},sonifyMode()):null;
+}
+function fieldSonHover(h){var r=fieldSonReading(h), key=r&&r.key||null, was=FIELD_SON_AT;FIELD_SON_AT=key;if(key&&key!==was)sonifyPoint(r);}
 /* ============================================================
    THE RENDITIONS ANSWER THE WAY THE WHEEL DOES. BP8.
 
@@ -490,22 +498,26 @@ function frDescribe(h,r){
   return t?(FR_HIT[+t.getAttribute('data-h')]||null):null;};
  fr.addEventListener('pointermove',function(e){
   /* a finger has no hover, the wheel's own reason above */
-  if(e.pointerType==='touch')return;
-  var h=hitOf(e),pr=$('probe'); if(!pr)return;
+  if(e.pointerType==='touch'||e.buttons||FZDRAG||fieldFingers()>1||e.isTrusted===false)return;
+  var h=hitOf(e),pr=$('probe'); wireTouch(h&&h.k==='sonwire'?h.son:null);fieldSonHover(h); if(!pr)return;
+  var vr=h&&h.k==='sonwire'&&h.son?{key:'wire:'+h.son.key}:fieldSonReading(h);
+  if(vr&&e.target.closest)sonifyFlash(e.target.closest('[data-h]'),vr.key);
+  if(h&&h.k==='sonwire'){pr.classList.remove('on');return;}
   var t=h?frDescribe(h,computeSeen()):'';
   if(!t){pr.classList.remove('on');return;}
   pr.innerHTML=t;
   var b=fr.getBoundingClientRect();
   probeAt(pr,fr,e.clientX-b.left,e.clientY-b.top);});
- fr.addEventListener('pointerleave',function(){$('probe').classList.remove('on');});
+ fr.addEventListener('pointerleave',function(){FIELD_SON_AT=null;WIRE_AT=null;$('probe').classList.remove('on');});
  fr.addEventListener('click',function(e){
   var h=hitOf(e); if(!h)return;
   $('probe').classList.remove('on');
   /* an address outside the body holds no charge of its own and has no drill
      yet, so its readout promises nothing and the press does nothing */
   if(h.k==='anchor')return;
+  if(h.k==='sonwire'){if(e.isTrusted&&e.pointerType!=='mouse'&&h.son){sfx('spark',false,fieldWireReading(h.son));if(e.target.closest)sonifyFlash(e.target.closest('[data-h]'),'wire:'+h.son.key);}return;}
   if(h.k==='core'){S.pin=null;runCoreDrill();render();return;}
-  hitPress(h,e);});})();
+  hitPress(h,e);var vr=fieldSonReading(h);if(vr&&e.target.closest)sonifyFlash(e.target.closest('[data-h]'),vr.key);});})();
 
 /* ============================================================
    THE PINCH. GF in TASKS.md, 27 September, his words: "I want to be able to
@@ -640,6 +652,13 @@ function railOf(sec){return sec.dataset.rail||'left';}
 function wireSections(){
  document.querySelectorAll('.lsec').forEach(function(sec){
   var hd=sec.querySelector('.lsec-hd'); if(!hd||hd._w)return; hd._w=1;
+  /* a fixed section is always open and its head presses nothing: Insight,
+     30 November, "Get rid of that right panel's ability to close" */
+  if(sec.hasAttribute('data-fixed'))return;
+  /* a head that is not a button is a plain header and presses nothing:
+     Psychospiritual, 1 December, his words, "a plain header, not a
+     dropdown". Its grids open from the two lines under it (awSum) */
+  if(hd.tagName!=='BUTTON')return;
   /* OPENING A SECTION USED TO THROW THE RAIL DOWN THE PAGE.
 
      Opening Matrix put 171 cells into the rail, the column grew by 264px,
@@ -682,15 +701,21 @@ function wireSections(){
       The rail carries a tail below its last section so there is always room
       to finish the move. Without it scrollTop clamped and the header stopped
       530px short, which is a movement that starts and does not arrive. */
-   var top=sc.getBoundingClientRect().top;
+   /* the top is the rail's padding edge and not its border edge, 30 November.
+      Measured from the border edge the header landed flush on the panel's
+      rim, 16 pixels above where the rail's first line sits. A bare word there
+      read as merely tight; once the left rail's headers became outlined rows
+      (head.html, "THE LEFT RAIL'S HEADERS ARE BUTTONS") the rim and its
+      rounded corner cut the row's top edge off on every press. */
+   var top=sc.getBoundingClientRect().top+(parseFloat(getComputedStyle(sc).paddingTop)||0);
    sc.scrollTop+=(hd.getBoundingClientRect().top-top);
    void was; void opening;};});
  paintSections();}
 function paintSections(){
  document.querySelectorAll('.lsec').forEach(function(sec){
-  var on=!!OPENSEC[railOf(sec)][sec.dataset.sec];
+  var fixed=sec.hasAttribute('data-fixed'), on=fixed||!!OPENSEC[railOf(sec)][sec.dataset.sec];
   sec.classList.toggle('open',on);
-  var hd=sec.querySelector('.lsec-hd');if(hd)hd.setAttribute('aria-expanded',on?'true':'false');});}
+  var hd=sec.querySelector('.lsec-hd');if(hd&&!fixed&&hd.tagName==='BUTTON')hd.setAttribute('aria-expanded',on?'true':'false');});}
 /* THE LEFT COLUMN CLOSES, EZ in TASKS.md: "I want to be able to close up that
    column." A section folds its own body; this folds the whole column to the
    width of the one control that opens it again, and the stage takes the rest.
@@ -775,6 +800,7 @@ var LCOLS_OPEN=false;
 function colKey(){
  if(typeof TAB==='undefined'||!S)return 'lcol';
  if(S.tab===TAB.COMPASS)return 'lcolc';
+ if(S.tab===TAB.ENERGETICS)return 'lcolen';
  if(S.tab===TAB.RITUAL)return 'lcolf';
  if(S.tab===TAB.KNOW)return 'lcolk';
  if(S.tab===TAB.STORY)return 'lcols';
@@ -815,8 +841,10 @@ function colShut(){
     and a fold made on the Field no longer moves it. OVERRIDDEN for the
     Compass: round OU, "I want the compass left panel to start closed. Yeah,
     the root energetics panel." That panel is gone from the Compass, and the
-    rail in its place is the one he asked to see. */
- var dflt=(k==='lcolf'||k==='lcols'||k==='lcolsum'||k==='lcolb'||k==='lcolc')?false:(k==='lcolk')?true:beside;
+    rail in its place is the one he asked to see. Energetics, 30 November,
+    the same reason: its two views are buttons in that column and nowhere
+    else, so the column arrives open. */
+ var dflt=(k==='lcolf'||k==='lcols'||k==='lcolsum'||k==='lcolb'||k==='lcolc'||k==='lcolen')?false:(k==='lcolk')?true:beside;
  var shut=dflt;
  /* THE JOURNAL'S OWN RAIL FOLDS AGAIN, 17 November, OVERRIDDEN from the
     10 November ruling kept below for the record: his new annotated
@@ -851,59 +879,28 @@ function colFold(){
    opens on option one, the bars, and a person who never types the address
    never meets this. The sheet that draws it is the last in head.html. */
 try{if(/[?&]rail=2(&|$)/.test(location.search))document.body.classList.add('rail2');}catch(e){}
-/* THE RIGHT COLUMN CLOSES, LO in TASKS.md: "Add a widget to the right menu to
-   collapse it." colFold's shape, and deliberately not its default. The left
-   starts shut on his ruling, GO; nobody has ruled the right shut, and it holds
-   the Reading and Selection, where every press on every surface answers. So
-   it opens unless this person shut it, on every width, and a store that
-   throws opens it too.
-   Kept in the store as lcol is and not on the profile the way Quiet is: two
-   columns folding in one browser is one person's arrangement of the screen,
-   and a fold that moved with the profile picker would open and shut the
-   column every time a worked example was loaded. */
-function railFoldPaint(shut){
- document.body.classList.toggle('rshut',shut);
- var b=$('rfold'); if(!b)return;
- var say=shut?'Open the right column':'Close the right column';
- b.setAttribute('aria-expanded',shut?'false':'true');
- b.setAttribute('aria-label',say); fbTip(b,say);}
-/* THE RIGHT COLUMN'S KEY, PER SURFACE, round RB. One shared key opened the
-   right column on Knowledge whenever it was open anywhere, which is every
-   surface, since it defaults open. Knowledge carries its own key and its own
-   default, shut, on his ruling above colKey. Every other surface keeps the
-   one shared key and the default it always had, open. */
-function railKey(){
- return (typeof TAB!=='undefined'&&S&&S.tab===TAB.KNOW)?'rcolk':'rcol';}
-function railShut(){
- /* RITUAL'S OWN RAIL NEVER SHUTS EITHER, round SW, and this is the one that
-    actually mattered: rcol is the shared key above, Field's, Compass's,
-    Journal's and Ritual's alike, since only Knowledge carries its own. A
-    right rail shut on any one of those already reads back shut on every
-    other, Ritual included, so without this a rail someone shut on the
-    Field would arrive shut here too, with no press left on this tab to
-    open it again. Returned before the store is read, and nothing is
-    written to it from here, so leaving Ritual leaves that shared choice
-    exactly as whichever surface that still carries the fold left it. */
- if(typeof TAB!=='undefined'&&S&&S.tab===TAB.RITUAL)return false;
- var k=railKey(), dflt=(k==='rcolk');
- try{var got=STORE.get(k); return got?(got==='shut'):dflt;}catch(e){return false;}}
-function railTab(){ railFoldPaint(railShut()); }
-function railFold(){
- railFoldPaint(railShut());
- var b=$('rfold'); if(!b)return;
- /* the control is pinned over the rail's head, and once the rail has
-    scrolled it takes the panel's ground, head.html beside .rfold */
- var p=$('rpanel');
- if(p)p.addEventListener('scroll',function(){p.classList.toggle('scrolled',p.scrollTop>2);},{passive:true});
- b.onclick=function(){
-  /* THE IMPRINTS PAGE FOLDS LIKE EVERY OTHER NOW, 29 November. From 27
-     November its rail came only with a Detail drill and this press closed
-     the drill instead of folding; the info rail stands beside every page
-     since the 29th (ui/inforail.js), so the fold is the fold here too. */
-  var now=!document.body.classList.contains('rshut');
-  railFoldPaint(now);
-  try{STORE.set(railKey(),now?'shut':'open');}catch(e){}
-  if(!now&&typeof fitGrids==='function')requestAnimationFrame(fitGrids);};}
+/* THE RIGHT COLUMN CLOSED FROM LO in TASKS.md ("Add a widget to the right
+   menu to collapse it") to 30 November, with its own key per surface from
+   round RB (rcol, and rcolk on Knowledge). Both are retired below. rshut is
+   still the one class the sheet reads for a shut column, so this keeps it
+   off. */
+function railFoldPaint(shut){ document.body.classList.toggle('rshut',!!shut); }
+/* THE RIGHT COLUMN NO LONGER SHUTS, 30 November. His words, on the Insight
+   display: "Get rid of that right panel's ability to close", and he is
+   moving away from the fold entirely. #rfold is gone from shell/body.html
+   and nothing writes rcol or rcolk any more. This answers open on every tab
+   whatever the store holds, because a person who shut the column before
+   today still has 'shut' stored, and with the control gone that column
+   would have stayed shut with nothing on the screen to open it. The keys are
+   left in the store rather than cleared: reading them is harmless now and a
+   write here would be one more thing that can fail. railTab still runs on
+   every tab change (ui/panels.js) and paints open, so a body still carrying
+   rshut from before the change loses it on the first one. Ritual's own
+   reason for never shutting, round SW, is the rule for every page now. */
+function railShut(){ return false; }
+function railTab(){ railFoldPaint(railShut());
+ /* the Field's talk is about the Field, so a tab change stops it */
+ if(typeof fieldSayLeave==='function')fieldSayLeave(); }
 
 /* ============================================================
    RENDER. One truth, five windows. Nothing here holds its own copy
@@ -915,8 +912,10 @@ function railFold(){
    The five tabs, the nested cascade, the well and insightSay (Built from,
    Feeds, Reading) are gone: his words, "Let's unnest them", and "This should
    just be the bars". railStack, stkAmount and stkFetBar kept their names and
-   live there now. DECISIONS.md, 18 November, names each earlier ruling this
-   replaces. */
+   lived there until 30 November, when the stack was cut from the rail on his
+   words, "anything that is beneath a summary panel... we're going to cut
+   that out" (THE DISPLAY, ui/insightui.js). DECISIONS.md, 18 November, names
+   each earlier ruling this replaces. */
 /* THE BALANCE STRIP, AND WHICH END IS WHICH.
 
    The two poles are masculine and feminine. cards.js states the codex
@@ -1230,6 +1229,53 @@ function render(){
   pb.setAttribute('aria-label',rbPairAria('Orientation',spec,say,''));
   pb.removeAttribute('title');
   rbPairSet('lean',spec);})();
+ /* ACTION, AS SIX ICONS, 2 December, overriding "ACTION, AS ONE BAR" below,
+    kept for the record since it is the reason the pair shape was tried
+    first. His words this round: "right action and wrong action are the six
+    prongs coming off the center of the CQ in the Field node... those six
+    buttons are the ones that should be on the left-hand side... instead of
+    it being a bar, it should be 3 icons on top, 3 icons on bottom." The six
+    are VERP (engine/verp.js) read through verpRead(), the same gates the
+    wheel's own fan draws (verpArrows, ui/wheel.js) and GATEGLYPH
+    (engine/data/canon.js) the same glyphs. Each is its own rbOrb ring tile,
+    the shape #keytop already uses for Vitality and its three, so a six-gate
+    row and a four-gate row read as one family rather than two. The three
+    higher gates (awareness, detachment, intention) sit in Heart's colour
+    and the three lower (ignorance, attachment, aversion) in Root's, the
+    same split the wheel's own fan colours its up and down arcs. Each tile
+    opens its own gate's reading (stOpenVerp, ui/stdash.js, through
+    runQDrill's 'verp:' case, ui/drills.js) -- the thing the "one bar" note
+    below calls "every one of the six still reads on its own door" is true
+    here too, only now each door has its own visible tile instead of
+    sharing one pair's two ends.
+    ACTION, AS ONE BAR, 1 December, OVERRIDDEN above. His words then: "where
+    are my right and wrong action icons? I asked you to tear them out of
+    the center design and move them to that left rail." A first cut gave
+    this rail #gaterows, the six-bar grid renderGates already draws for the
+    Journal: tests/railmenu.js caught it at once, because this rail already
+    carried its own shape for a pair (rbPair, the one CQ/DQ, Balance and
+    Orientation use) and six new rows was a second shape for one thing, so
+    the six were folded into that one pair, each end wearing its strongest
+    gate's own mark. His own next round asked for the six back, visibly,
+    which this override builds. */
+ (function(){
+  var ag=$('actbar'); if(!ag)return;
+  var V=verpRead(), evid=V.some(function(v){return v.pct>0;});
+  var hi=V.filter(function(v){return v.side==='higher';}), lo=V.filter(function(v){return v.side==='lower';});
+  var tile=function(v){
+   /* rbSay HARDCODES THE RAIL CONTEXT, which only Vitality/Awareness/Will/
+      Radiance/Flow/Orientation/Balance have sentences under (rail:, gloss.js).
+      These six already have their own sentences, written 10 November for the
+      Journal's own action bars (gate:, gloss.js) -- the real meaning each
+      tile's hover and tap need, so this reads that table directly rather
+      than through rbSay, which would hand four of the six no sentence at
+      all (unpackKey's bare-key fallback made Awareness and Intention look
+      fine by accident, off an unrelated bare entry, which is how this stayed
+      hidden). */
+   return rbOrb('verp:'+v.k,v.nm,evid?v.pct:0,evid?fmtPct('gate',v.pct):'–',
+    {unread:!evid,fk:'verp',ic:'<path d="'+GATEGLYPH[v.k]+'"/>',
+     col:seatCol(v.side==='higher'?'Heart':'Root'),title:unpackOf(v.nm,'gate')});};
+  ag.innerHTML=hi.map(tile).join('')+lo.map(tile).join('');})();
  /* THE READINGS ARE BARS, round OG. His words, on the circles under Root
     Energetics: "we've got a bunch of icons all varying size. So for the root
     energetics, instead of the circles, have those horizontal bars stacked on
@@ -1299,8 +1345,18 @@ function render(){
    L:{nm:'CQ',ic:'cq',c:'var(--accent)',v:read?r.CQ:0,q:'cq',fk:'laws',kind:'cq',
     sw:read&&half>0.05?function(t){return rbDrift(t)*half;}:null,
     note:read?'The pale band is the range your coherence swings in, the faint mark moves through it, and the solid mark is where it stands now.':wait},
-   R:{nm:'Shadow',ic:'shadow',c:seatCol('Root'),v:read?r.lawSQ:0,q:'cq',fk:'laws',kind:'lawsq',
-    note:read?'It is 100 less CQ, read from your law answers alone. The charge you carry, DQ, is its own reading under How much.':wait},
+   /* THE OTHER END SAYS DQ, 1 December, his note on screenshot 117: where
+      the rail labels one side CQ, the opposite side reads DQ. A word moved
+      and no figure did: the end is still drawn to lawSQ, 100 less CQ,
+      because rbPair draws one lean and not two amounts (the 15 November
+      note above says why that is a rebuild and not a label). So this DQ is
+      not r.DQ, the charge on every address: on Marcus the end reads 38 where
+      r.DQ is 11. Its meaning on this line is its own gloss entry,
+      'rail:dq', reached on hover and tap, and the row that printed r.DQ
+      under it is gone (the next block says why), so no second DQ on this
+      rail prints a different number beside it. */
+   R:{nm:'DQ',ic:'shadow',c:seatCol('Root'),v:read?r.lawSQ:0,q:'cq',fk:'laws',kind:'lawsq',
+    note:read?'':wait},
    band:read&&half>0.05?[cr0.lo,cr0.hi]:null};
   $('key').innerHTML=rbPair('coh',spec);
   rbPairSet('coh',spec);})();
@@ -1345,25 +1401,49 @@ function render(){
      colour, because it is the brightness of the field and not a seat, the
      r1 review's reading of round RZ. The ink, warmed by the Solar seat, so a
      lighting that turns the ink dark turns Radiance with it. */
-  lo.innerHTML=
-   rbRow('dq','DQ',pct('dq',r.DQ),fmtPct('dq',r.DQ,u),
-    {unread:r.unread,fk:'shadow',ic:'dq',col:seatCol('Root'),bad:true,title:rbSay('DQ')+nr})
-  +rbRow('xyz','Vitality',pct('vitality',r.X),fmtPct('vitality',r.X,u),
+  /* THE DQ ROW IS GONE, 1 December, his note on screenshot 117: "Flow
+     already shows the shadow weight." Checked against compute.js before it
+     came off, not taken on the word: r.DQ is every address's sq summed over
+     the most the body could hold (compute.js, DQ), and Flow's seven cells
+     are each seat's pass, one less 1.35 times the sq its loaded addresses
+     carry (seatRows). One charge, read twice: the total as a figure, and
+     where it sits, seat by seat, as how much it holds back. The pair above
+     now carries the word DQ at its other end, and r.DQ itself still reads in
+     Analytics' Shadow row and on the Character page.
+
+     AND THE FOUR ARE BUTTONS, the same day and the same screenshot: "the
+     same pattern as the Body page's address, charge and saboteur buttons."
+     The Body page's keys are fbOrb tiles (ui/map.js, bmOvBuild): a ring that
+     carries the figure, the mark inside it, the figure in a pill at its
+     lower right, the name under it, on a raised tile. rbOrb (ui/component.js)
+     writes that markup as a string, because this host is rewritten whole on
+     every render and fbOrb builds a node. Each is still the same door its bar
+     was, .kb with data-q and data-fk, so runQDrill opens the same reading.
+
+     THEIR COLOURS ARE THE FIELD'S OWN, the team's pick and not his ruling.
+     His words read both ways ("the colors should be the chakra colors... so
+     these should just keep these colors for the field, keep them as they
+     are"), and keeping round OT's seat colours, his "Vitality to me is
+     energy. Energy is yellow. Awareness is Indigo will is blue", is the
+     plainer reading and the one a single word puts back. Open to his
+     correction. */
+  /* VITALITY, AWARENESS, WILL AND RADIANCE MOVED OUT OF THIS HOST, 2
+     December: see "VITALITY, AWARENESS, WILL AND RADIANCE MOVE TO THE TOP"
+     at #keytop in shell/body.html. #keylo now writes Flow alone; the grid
+     writes into #keytop, still from this same read so the two can never
+     disagree with each other about one person's own numbers. */
+  var top=$('keytop');
+  if(top)top.innerHTML=rbOrb('xyz','Vitality',pct('vitality',r.X),fmtPct('vitality',r.X,u),
     {unread:r.unread,fk:'core',ic:'vitality',col:seatCol('Solar'),title:rbSay('Vitality')+nr})
-  +rbRow('xyz','Awareness',pct('awareness',r.Y),fmtPct('awareness',r.Y,u),
+   +rbOrb('xyz','Awareness',pct('awareness',r.Y),fmtPct('awareness',r.Y,u),
     {unread:r.unread,fk:'core',ic:'awareness',col:seatCol('3rd Eye'),title:rbSay('Awareness')+nr})
-  +rbRow('xyz','Will',pct('will',r.Z),fmtPct('will',r.Z,u),
+   +rbOrb('xyz','Will',pct('will',r.Z),fmtPct('will',r.Z,u),
     {unread:r.unread,fk:'core',ic:'will',col:seatCol('Throat'),title:rbSay('Will')+nr})
-  +rbRow('xyz','Radiance',r.unread?0:pct('radiance',r.radiance),fmtPct('radiance',r.radiance,u),
-    {unread:r.unread,fk:'core',ic:'rad',col:'color-mix(in srgb,var(--ink) 86%,'+seatCol('Solar')+')',title:rbSay('Radiance')+nr})
-  +rbRow('flow','Flow',pct('flow',f),fmtPct('flow',f,u),
+   +rbOrb('xyz','Radiance',r.unread?0:pct('radiance',r.radiance),fmtPct('radiance',r.radiance,u),
+    {unread:r.unread,fk:'core',ic:'rad',col:'color-mix(in srgb,var(--ink) 86%,'+seatCol('Solar')+')',title:rbSay('Radiance')+nr});
+  lo.innerHTML=rbRow('flow','Flow',pct('flow',f),fmtPct('flow',f,u),
     {unread:r.unread,fk:'seats',ic:'flow',col:'var(--ink)',cells:seatPass,held:seatHeld,names:seatNames,
      title:rbSay('Flow')+flowCopy});})();
- /* THE TWO FAMILY HEADS carry their sentence from the meaning table, the
-    same way every word on the rail does, so the tooltip, the spoken name and
-    the gate read one sentence (body.html says why they are there) */
- [['rbgha','Where you lean'],['rbghb','How much']].forEach(function(h){var e=$(h[0]); if(!e)return;
-  var say=rbSay(h[1]); e.setAttribute('data-tip',say); e.setAttribute('aria-label',h[1]+'. '+say);});
  /* the Insight card: the summary box, and the doors while nothing is read */
  (function(){
  /* THE INSIGHT CARD, 4 November, his annotated screenshot of this rail
@@ -1389,18 +1469,22 @@ function render(){
     are gone, and Analytics and the wheel read the direction it records, so
     the call is kept rather than left to whichever of them draws first. */
   if(typeof hotTrack==='function')hotTrack();
-  /* WHERE TO START. Only while there is nothing to read, because a call to
-     action that survives the action is furniture. Two doors and a line saying
-     what each one is for, so nobody has to remember a term to find one. */
+  /* WHERE TO START IS GONE FROM THE JOURNAL'S OWN RAIL ONLY, 3 December,
+     his words on the Journal's Insight panel specifically: "that starting
+     text in the Insight panel, please get rid of all that text. I don't
+     understand what it is. It's nonsensical." On the Journal the circle
+     itself (press to talk, or type) is already a way in, so the rail's
+     second copy of the same four doors was furniture there. It is not
+     furniture everywhere this rail shows: tests/functional.js, "an empty
+     field is offered a way in rather than a tooltip", caught it the first
+     time this was tried as a blanket cut (was `if(!st)return; st.innerHTML
+     =''; st.hidden=true;` with nothing else) -- on the Field tab these
+     doors are the ONLY thing on an unread screen a person can press, and
+     a first cut here made that page as blank as the one he was actually
+     complaining about. So this stays scoped to the one tab named. Summary
+     keeps its own exclusion below it, unchanged. */
   (function(){var st=$('start'); if(!st)return;
-   /* ONE SET OF DOORS PER SCREEN. The summary carries the same four, and the
-      summary is the opening surface, so on that tab the rail was printing a
-      second copy of them beside the first. The rail keeps them everywhere
-      else, because everywhere else there is nothing on screen offering a way
-      in. */
-   if(!r.unread||S.tab===TAB.SUMMARY){st.innerHTML='';st.hidden=true;return;}
-   /* the doors and their wiring moved to component.js, because the summary
-      needs the same four and two sets of one id is a broken document. */
+   if(!r.unread||S.tab===TAB.SUMMARY||S.tab===TAB.STORY){st.innerHTML='';st.hidden=true;return;}
    st.hidden=false;
    st.innerHTML=startHTML();})();
   /* THE BLUEPRINT DOMAIN CARD LEFT THE TOP OF THIS RAIL, 18 November. It stood
@@ -1411,7 +1495,7 @@ function render(){
      AI's reading." A domain is one more thing the reading reads when it is
      selected (railInsight, ui/insightui.js), and pressing a domain still
      opens its full card in Selection (runDomDrill). */})();
- railInsight(r); railChain(r); railStack(r); renderBal(r);
+ railInsight(r); railChain(r); renderBal(r);
  /* THE INSTRUMENTS ROW CAME OFF THIS CARD, 4 November. His words, live, on
     this panel: "Everything under instruments get rid of because we've got
     that on the opposite side." Integrity, law reach, pole, overshoot and
@@ -1531,7 +1615,7 @@ function render(){
  /* the dock's circles move into their values rather than snapping, and only
     after all three of its hosts are written, so one stagger runs across the
     two rows in reading order. ui/component.js, crMotion. */
- crMotion([$('acc')]); rbMotion([$('key'),$('keylo'),$('gaterows')]); rbRate(r); rlArcs(r);
+ crMotion([$('acc')]); rbMotion([$('key'),$('keylo'),$('gaterows'),$('keytop'),$('actbar')]); rbRate(r); rlArcs(r);
  /* the rail's pairs take their elements and their fades after the rows have
     been written, ui/component.js rbPairs. The wire the six rows used to hang
     on is gone, rounds RZ and RB: it was the vertical bar he asked about, "I
@@ -1721,7 +1805,7 @@ step('layout',layout);
 step('matrix key',mxKey);
 step('rail sections',wireSections);
 step('left column fold',colFold);
-step('right column fold',railFold);
+step('right column',railTab);
 step('tools bar fold',fbShutWire);
 step('first profile',function(){loadP(0);});
 /* A saved record is the person's own state, so it wins over the demo "You"
@@ -1785,6 +1869,7 @@ step('the stored record',function(){
     gone after a reload with no error shown. The cache points at the record. */
  PROF_BY[PEOPLE[0].nm]=CURP;
  loadProfile(CURP);
+ if(typeof studioScopeSync==='function')studioScopeSync();
  /* AND THE MIRROR IS FILLED FROM IT, because loadProfile writes S and nothing
     else. PEOPLE[0] is what loadP(0) reads the person's field back out of, and
     at boot it still held the persona table's zeros, so the first visit to a
