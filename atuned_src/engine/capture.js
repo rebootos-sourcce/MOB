@@ -15,17 +15,22 @@
    releases had to re-derive them from those side effects.
 
    WHY THE RECEIPTS ARE NOT ON THE RECORD. pPersist writes the whole profile
-   list over one key, so a second tab holding a record read before the first
-   tab's release writes that older record straight over it on its next save,
-   slider drags included, and the release is gone from the record with no
-   trace that it happened. A receipt written into that same list would go
-   with it. So the ledger is its own key in the same bound store, the way the
-   device setting is (DEVKEY, engine/schema.js), and every write reads the
-   ledger fresh off the store, adds one row and reads it back: a stale tab
-   appends to what is there instead of replacing it. What this does not do,
-   said plainly: it does not stop the stale tab's profile write from taking
-   the meter back; it means the receipt survives that write, so the loss can
-   be seen rather than being invisible.
+   list over one key. Since 4 December it folds another tab's meter into the
+   one it writes (meterMerge, TWO TABS, ONE METER, engine/schema.js), so the
+   spend survives a second tab; the rest of the record, the field and the
+   history rows, is still the last writer's. A receipt written into that list
+   would be only as safe as the field. So the ledger is its own key in the
+   same bound store, the way the device setting is (DEVKEY), and every write
+   reads it fresh off the store, adds one row and reads it back: any tab
+   appends to what is there instead of replacing it, and nothing written over
+   the profile key, by any tab or any version, can take a receipt with it.
+
+   NOT meter.qr.runs. Quick Release keeps its own receipts inside the meter
+   (qrSettle), capped at QR_RUNS_MAX, holding the line keys a run opened, so a
+   retried run is never spent twice. That is the spend's ledger, and it
+   stays the one qrSettle reads. This one is the history's: every release from
+   every door, the ordinary walker, a rerun and Quick Release alike, never
+   dropped for age, with the before and after a weekly reading needs.
 
    A RECEIPT CARRIES NO WORDS. The handoff: "Logs must exclude raw stories,
    voice and private content." It names the run's id, the profile's id, the
@@ -167,6 +172,10 @@ function rcptRead(){
  return {ok:true, rows:o.rows};}
 
 /* why a receipt cannot be kept, or null when it can */
+/* where a release came from: the ordinary walker, a rerun of ground already
+   open, or Quick Release (qrSettleRun, ui/quickrelease.js). Recorded, never
+   weighed: the same release has the same effect whichever door it came in. */
+var RCPT_ORIGINS=['release','rerun','quick'];
 var RCPT_KEYS=['id','pid','t','origin','addr','lines','said','put','fresh','halted',
  'cq0','cq1','dq0','dq1','entry','undone'];
 function rcptWhy(r){
@@ -178,7 +187,7 @@ function rcptWhy(r){
  if(typeof r.id!=='string'||!RCPT_ID.test(r.id))return 'has no run id';
  if(typeof r.pid!=='string'||!r.pid)return 'names no profile';
  if(!capIso(r.t))return 'has no date';
- if(r.origin!=='release'&&r.origin!=='rerun')return 'has an origin that is not release or rerun';
+ if(RCPT_ORIGINS.indexOf(r.origin)<0)return 'has an origin that is not '+RCPT_ORIGINS.join(', ');
  if(!Array.isArray(r.addr)||!r.addr.length||!r.addr.every(function(i){return !!BY[i];}))
   return 'names an address that does not exist';
  var bad=['lines','said','put','fresh'].filter(function(k){return !capInt(r[k],0,1e7);});

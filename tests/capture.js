@@ -110,11 +110,13 @@ ok(ledger().filter(r=>r.id===R.r.id).length===1,'one receipt for that run on the
 ok(ledger().every(r=>!('text' in r))&&mem[E.RCPT_KEY].indexOf('boss')<0,
  'and none of the sentence\'s words are on it');
 
-g('C · a second tab\'s stale write takes the meter back, and the receipt stays');
-/* a tab that read the store before the release, then saved */
+g('C · a write over the profile key, from anywhere, leaves the receipt');
+/* a write that bypasses this tab entirely, an older version or a tab that
+   never read: meterMerge (engine/schema.js) now keeps the spend for a tab
+   that goes through pPersist, and the receipt does not depend on either */
 const stale=JSON.parse(mem[E.PKEY]).map(x=>{if(x.id===p.id){x.meter={lines:0,unique:[],first:null,last:null,giftAt:null};}return x;});
 mem[E.PKEY]=JSON.stringify(stale);
-ok(JSON.parse(mem[E.PKEY]).filter(x=>x.id===p.id)[0].meter.unique.length===0,'the stale write took the meter off the record');
+ok(JSON.parse(mem[E.PKEY]).filter(x=>x.id===p.id)[0].meter.unique.length===0,'the write took the meter off the stored record');
 ok(E.rcptOf(p.id).some(r=>r.id===R.r.id),'and the receipt is still on the store, so the loss can be seen');
 /* and that tab's own release appends to the ledger it reads fresh, never over it */
 const other={id:'release_othertab01',pid:p.id,t:new Date().toISOString(),origin:'release',addr:[R.q[0].i],
@@ -204,6 +206,11 @@ const at=relSrc.indexOf('rcptWrite(CURP'), saveAt=relSrc.indexOf('RUN.saved=!!(C
 ok(at>0&&saveAt>0&&at>saveAt,'relCoolDown writes the receipt after pSaveSnap, not before it');
 ok(/if\(RUN\.saved&&CURP&&RUN\.id&&RUN\.queue\.length&&typeof rcptWrite/.test(relSrc),'and only when the save landed');
 ok(/id:RUN\.id/.test(relSrc),'keyed on the run\'s own id');
+const qrSrc=fs.readFileSync(path.join(__dirname,'..','atuned_src','ui','quickrelease.js'),'utf8');
+const qa=qrSrc.indexOf("origin:'quick'"), qs=qrSrc.indexOf('ok=pSaveSnap();');
+ok(qa>0&&qs>0&&qa>qs,'Quick Release writes the same receipt, marked quick, after its own save');
+ok(/rcptWrite\(CURP,\{id:runId/.test(qrSrc),'keyed on the Quick Release run\'s own id');
+{const w=E.rcptWhy(Object.assign({},R.r,{origin:'quick'}));ok(w===null,'and the ledger takes a quick receipt: '+w);}
 const undoSrc=fs.readFileSync(path.join(__dirname,'..','atuned_src','engine','undo.js'),'utf8');
 ok(/rcptRestore\(CURP\.id,s\.rcpt\)/.test(undoSrc),'and undo carries the receipts with the meter');
 
@@ -212,7 +219,7 @@ g('K · every refusal says why, one row a reason');
  const base={id:'release_tablerow01',pid:'px',t:new Date().toISOString(),origin:'rerun',addr:[1],
   lines:1,said:1,put:0,fresh:0,halted:true,cq0:1,cq1:1,dq0:1,dq1:1,entry:null};
  ok(E.rcptWhy(base)===null,'a well formed rerun receipt is accepted');
- [[null,/not a receipt/],[{pid:''},/no profile/],[{t:'yesterday'},/no date/],[{origin:'quick'},/origin/],
+ [[null,/not a receipt/],[{pid:''},/no profile/],[{t:'yesterday'},/no date/],[{origin:'instant'},/origin/],
   [{addr:[]},/address/],[{addr:[9999]},/address/],[{said:1.5},/whole number: said/],[{halted:'no'},/stopped/],
   [{cq1:'up'},/quotient.*cq1/],[{entry:'my story'},/journal entry/],[{undone:'later'},/undo mark/]]
  .forEach(([o,re])=>{const w=E.rcptWhy(o===null?null:Object.assign({},base,o));

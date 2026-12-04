@@ -217,6 +217,8 @@ if(typeof module!=='undefined'&&module.exports){
                   meterLast:meterLast, meterRerunPlan:meterRerunPlan, meterRerun:meterRerun,
                   meterRerunOrder:meterRerunOrder, meterHeavy:meterHeavy, meterHeavyClear:meterHeavyClear,
                   meterHeavyWhy:meterHeavyWhy,
+                  QR_RUNS_MAX:QR_RUNS_MAX, qrMeterFill:qrMeterFill, qrMeterCheck:qrMeterCheck,
+                  qrSettle:qrSettle, meterMerge:meterMerge,
                   LINES_PER_CH:LINES_PER_CH, MARKERS:MARKERS, markersFor:markersFor, PAT_PER_YEAR:PAT_PER_YEAR,
                   PAT_GEN:PAT_GEN, PAT_REF_AGE:PAT_REF_AGE,
                   profiles:function(){return PROFILES;}, current:function(){return CURP;}, SCHEMA_V:SCHEMA_V,

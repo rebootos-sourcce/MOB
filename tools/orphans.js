@@ -75,6 +75,15 @@ const MANUAL = {
      Wire the real gates-browser step into deploy.yml and drop this line
      once those are resolved and the file is confirmed clean. */
   'vocab.js': 'reads 15 passed, 5 failed on the merged tree; not clean yet, see tests/vocab.js and this file\'s own comment',
+  /* 4 December, sourceai-stage0-1-unstick-20261204. A measurement and not a
+     gate: one conversation of the owner's own sentences and rewordings of
+     them, each reply judged against the turn it answers, and a tally of
+     which path answered. It fails on purpose on what is still missing (an
+     apology, a goodbye and the person's own question met by the generic
+     pool, a negated fear asked about as theirs), so wiring it in would
+     block every deploy on work nobody has built yet. Its tallies are read
+     off the run and quoted in the commits that move them. */
+  'srcai-companion-stage0.js': 'a measurement of Source AI against the owner\'s own sentences, red by design on the gaps it names; run by hand and its tallies quoted in the commit',
   /* 27 November, 0ce41adf. Practitioner sharing end to end: it spawns the
      reboot-os Worker (atuned/server/test/serve.mjs) from a checkout named by
      ROS and walks two browser profiles against it. reboot-os is a private

@@ -13535,5 +13535,166 @@ g('the Field colours a saboteur at the seat its charge sits in, not its first ad
  ok(OFF.every(f=>/patSeat\(/.test(read(f))),'and each of them asks patSeat');
 }
 
+g('Quick Release receipts on the record (meter.qr), 4 December');
+/* QUICK RELEASE SPENDS FROM THE ONE METER AND KEEPS A RECEIPT PER RUN. Every
+   check below fails on the engine before this field: that engine has no
+   qrMeterCheck, so the first line fails, and it drops meter.qr at the
+   boundary without a word, so a broken one validated and a good one was
+   lost through every export and load. Each group runs under T, so a throw on
+   an older engine fails by name instead of stopping the suite. */
+{
+ const {blankProfile,validateProfile,loadProfile,meterKey,QR_RUNS_MAX,RUN_MAX}=E;
+ const T=(n,f)=>{try{f();}catch(e){ok(false,'the '+n+' group threw on this engine: '+((e&&e.message)||e));}};
+ ok(typeof E.qrMeterCheck==='function'&&typeof E.qrMeterFill==='function'&&QR_RUNS_MAX===200,
+  'the receipt boundary and its fill are reachable from the contract, the cap is 200');
+ /* a record that opened six lines, two runs settled on it */
+ const opened=()=>{const p=JSON.parse(JSON.stringify(blankProfile('qr1')));
+  p.meter.unique=[0,1,2,3,4,5].map(i=>meterKey(7,'Llimit',i)); p.meter.lines=6;
+  p.meter.qr={runs:[{id:'release_a',at:'2026-12-04T01:00:00.000Z',keys:4},{id:'release_b',at:'2026-12-04T02:00:00.000Z',keys:2}],lines:6};
+  return p;};
+ const refused=(p,re,m)=>{const v=validateProfile(p);
+  ok(!v.ok&&v.errs.some(e=>re.test(e)),m+', got '+JSON.stringify(v.errs));};
+ T('blank and older',()=>{
+  const b=blankProfile('qr0');
+  ok(b.meter.qr&&Array.isArray(b.meter.qr.runs)&&b.meter.qr.runs.length===0&&b.meter.qr.lines===0,
+   'a blank record carries no receipts and nought lines');
+  const old=JSON.parse(JSON.stringify(b)); delete old.meter.qr;
+  const v=validateProfile(old);
+  ok(v.ok&&v.profile.meter.qr.runs.length===0&&v.profile.meter.qr.lines===0,
+   'a record saved before the field validates and opens with the blank\'s receipts');
+  const l=JSON.parse(JSON.stringify(b)); delete l.meter.qr; loadProfile(l);
+  ok(l.meter.qr&&Array.isArray(l.meter.qr.runs)&&l.meter.qr.lines===0,'and loads with the field filled');});
+ T('round trip',()=>{
+  const v=validateProfile(opened());
+  ok(v.ok,'a record with two receipts validates: '+JSON.stringify(v.errs));
+  ok(v.ok&&JSON.stringify(v.profile.meter.qr)===JSON.stringify(opened().meter.qr),
+   'and keeps both receipts and its lines exactly, where the engine before this dropped them');});
+ T('named refusals',()=>{
+  let p=opened(); p.meter.qr=[]; refused(p,/^meter\.qr is not an object$/,'a list where the receipts go is refused by name');
+  p=opened(); p.meter.qr='x'; refused(p,/^meter\.qr is not an object$/,'and so is a string');
+  p=opened(); p.meter.qr.runs={}; refused(p,/^meter\.qr\.runs is not a list$/,'receipts that are not a list are refused by name');
+  p=opened(); p.meter.qr.paid=true; refused(p,/^meter\.qr may not carry paid$/,'a field the writer never writes is refused by name');
+  p=opened(); p.meter.qr.runs[1].keys=RUN_MAX+1; refused(p,/^meter\.qr\.runs held 1 bad row, the first: meter\.qr\.runs\[1\] keys is not a whole number/,'a receipt over the run ceiling is a bad row');
+  p=opened(); p.meter.qr.runs[0].keys=1.5; refused(p,/held 1 bad row/,'and so is a fraction of a key');
+  p=opened(); p.meter.qr.runs[0].at='yesterday'; refused(p,/runs\[0\] is not dated/,'an undated receipt is a bad row');
+  p=opened(); p.meter.qr.runs[0].id=''; refused(p,/runs\[0\] has no run id/,'a receipt with no run id is a bad row');
+  p=opened(); p.meter.qr.runs[1].id='release_a'; refused(p,/runs\[1\] repeats a run id/,'the same run twice is a bad row, since a receipt list is a set');
+  p=opened(); p.meter.qr.runs[0].text='my words'; refused(p,/runs\[0\] may not carry text/,'and a receipt carrying words is refused, so no story ever rides on one');
+  p=opened(); p.meter.qr.runs=Array.from({length:QR_RUNS_MAX+1},(_,i)=>({id:'r'+i,at:'2026-12-04T01:00:00.000Z',keys:0}));
+  refused(p,/^meter\.qr\.runs holds 201 receipts, over 200$/,'more receipts than the cap is refused by name');
+  p=opened(); p.meter.qr.lines=-1; refused(p,/^meter\.qr\.lines is -1, outside 0/,'negative lines are out of range');
+  p=opened(); p.meter.qr.lines=6.5; refused(p,/not a whole number of lines/,'fractional lines are refused, never floored');
+  p=opened(); p.meter.qr.lines=5; refused(p,/fewer than the 6 its own receipts opened/,'lines below what its receipts add to is refused');
+  p=opened(); p.meter.qr.lines=7; refused(p,/more than the 6 lines this record has opened/,'lines above what the record has opened is refused, not clamped');});
+ /* AND AN IMPORT CARRYING ONE IS REFUSED WHOLE. pImport is the boundary's
+    caller for everything a person can paste: nothing pushed, CURP unmoved. */
+ T('import refused whole',()=>{
+  const {bindStore,pNew,pImport,profiles,current,importError}=E;
+  const mem={}; bindStore(k=>mem[k]===undefined?null:mem[k],(k,v)=>{mem[k]=v;});
+  const L=profiles(); L.length=0;
+  const mine=pNew('mine'), disk=mem[E.PKEY], n=L.length;
+  const bad=opened(); bad.meter.qr.runs[0].keys=-3;
+  ok(pImport(JSON.stringify(bad))===null,'a record with a broken receipt is not imported');
+  ok(/meter\.qr\.runs held 1 bad row/.test(String(importError())),'and says which field, by name: '+importError());
+  ok(profiles().length===n&&current()===mine&&mem[E.PKEY]===disk,'nothing pushed, the current record unmoved, the disk untouched');
+  ok(pImport(JSON.stringify(opened()))!==null,'and the same record with good receipts imports');
+  bindStore(()=>null,()=>{}); profiles().length=0;});
+
+ /* QRSETTLE, THE ONE WRITER. A run id already held writes nothing; the same
+    keys under a new id are a repeat and spend nothing; the allowance moves
+    by exactly the new ground. */
+ const K=i=>meterKey(9,'Rlimit',i);
+ T('settle',()=>{
+  const {qrSettle,meterBudget}=E, p=blankProfile('qr2'), left0=meterBudget(p).left;
+  const a=qrSettle(p,'release_one',[K(0),K(1),K(2)]);
+  ok(a.settled&&!a.dup&&a.added===3&&a.fresh.length===3,'a first settlement spends its three keys: '+JSON.stringify(a));
+  ok(meterBudget(p).left===left0-3,'and the allowance falls by exactly three, '+left0+' to '+meterBudget(p).left);
+  ok(p.meter.qr.runs.length===1&&p.meter.qr.runs[0].id==='release_one'&&p.meter.qr.runs[0].keys===3&&p.meter.qr.lines===3,
+   'one receipt, the run id, the three keys it opened: '+JSON.stringify(p.meter.qr));
+  const n=p.meter.unique.length, lines=p.meter.lines;
+  const b=qrSettle(p,'release_one',[K(3),K(4)]);
+  ok(!b.settled&&b.dup===true,'the same run settled again with different keys is refused as a repeat: '+JSON.stringify(b));
+  ok(p.meter.unique.length===n&&p.meter.lines===lines&&p.meter.qr.runs.length===1&&meterBudget(p).left===left0-3,
+   'and writes nothing at all, where the key check alone would have spent the two new keys');
+  const c=qrSettle(p,'release_two',[K(0),K(1),K(2)]);
+  ok(c.settled&&c.added===0&&c.repeated===3&&meterBudget(p).left===left0-3,'the same keys under a new run id spend nothing');
+  ok(p.meter.qr.runs[1].keys===0&&p.meter.qr.lines===3,'and its receipt says it opened nothing');
+  ok(!qrSettle(p,'',[K(5)]).settled&&!qrSettle(p,'r',[]).settled&&!qrSettle(p,'r',Array.from({length:RUN_MAX+1},(_,i)=>K(i))).settled,
+   'no run id, no keys, or more than a run may spend, and nothing settles');
+  ok(p.meter.unique.length===n,'and none of those three wrote a key');
+  const v=validateProfile(JSON.parse(JSON.stringify(p)));
+  ok(v.ok&&JSON.stringify(v.profile.meter.qr)===JSON.stringify(p.meter.qr),'what qrSettle writes crosses the boundary unchanged: '+JSON.stringify(v.errs));
+  const w=blankProfile('qr3');
+  for(let i=0;i<QR_RUNS_MAX+5;i++)w.meter.qr.runs.push({id:'old'+i,at:'2026-12-01T00:00:00.000Z',keys:0});
+  qrSettle(w,'newest',[K(0)]);
+  ok(w.meter.qr.runs.length===QR_RUNS_MAX&&w.meter.qr.runs[QR_RUNS_MAX-1].id==='newest'&&w.meter.qr.runs[0].id==='old6',
+   'the receipts keep the newest 200, oldest dropped first');});
+
+ /* TWO TABS. meterMerge on its own, then the real save path with a second tab
+    writing the same record under it. */
+ T('merge',()=>{
+  const {meterMerge,qrSettle}=E;
+  const base=blankProfile('qr4'); qrSettle(base,'r0',[K(0),K(1)]);
+  const A=JSON.parse(JSON.stringify(base)), B=JSON.parse(JSON.stringify(base));
+  qrSettle(A,'ra',[K(2),K(3),K(4)]); qrSettle(B,'rb',[K(5),K(6)]);
+  const m=meterMerge(A.meter,B.meter,base.meter);
+  ok(m.unique.length===7&&[0,1,2,3,4,5,6].every(i=>m.unique.includes(K(i))),'the merge keeps every key both tabs opened: '+m.unique.length);
+  ok(m.lines===7&&m.qr.lines===7,'and counts each tab\'s work once, 2 shared plus 3 plus 2, got lines '+m.lines+' and '+m.qr.lines);
+  ok(m.qr.runs.map(r=>r.id).sort().join()==='r0,ra,rb','and every receipt, by run id, once');
+  const mx=meterMerge(A.meter,B.meter,null);
+  ok(mx.unique.length===7&&mx.qr.lines===5,'with no base the counters keep the larger, never less than either tab, got '+mx.qr.lines);
+  ok(A.meter.unique.length===5&&B.meter.unique.length===4,'and neither argument was written');
+  const self=meterMerge(A.meter,A.meter,A.meter);
+  ok(JSON.stringify(self.unique)===JSON.stringify(A.meter.unique)&&self.lines===A.meter.lines,'a meter merged with itself is itself');
+  /* AN UNDONE RELEASE STAYS UNDONE. Since main's 4a784cab undo restores the
+     meter, so a key the tab in hand removed and the other tab never touched
+     must not come back from the disk. A plain union brought it back. */
+  const was=JSON.parse(JSON.stringify(A.meter));                /* A saved its run, so the disk and base hold it */
+  const Bn=JSON.parse(JSON.stringify(was)); qrSettle({meter:Bn,plan:null},'rb2',[K(8)]);
+  const undone=JSON.parse(JSON.stringify(base.meter));         /* A then undid back to before its run */
+  const u=meterMerge(undone,Bn,was);
+  ok(![2,3,4].some(i=>u.unique.includes(K(i)))&&u.unique.includes(K(8))&&u.unique.length===3,
+   'a release one tab undid stays undone while the other tab\'s new line is kept: '+u.unique.join(' '));
+  ok(u.lines===3&&u.qr.lines===3&&!u.qr.runs.some(r=>r.id==='ra')&&u.qr.runs.some(r=>r.id==='rb2'),
+   'and its lines and its receipt go with it, got lines '+u.lines+', receipts '+u.qr.runs.map(r=>r.id).join(' '));});
+ T('two tabs through the save',()=>{
+  const {pNew,pSave,bindStore,profiles,qrSettle,PKEY,validateProfile}=E;
+  const mem={}; bindStore(k=>mem[k]===undefined?null:mem[k],(k,v)=>{mem[k]=v;});
+  const L=profiles(); L.length=0;
+  const p=pNew('twotab');
+  ok(typeof mem[PKEY]==='string','the first tab wrote its record');
+  /* the second tab: reads the disk, settles its own run, writes the whole list back */
+  const disk=JSON.parse(mem[PKEY]), q=disk.find(x=>x.id===p.id);
+  qrSettle(q,'tab-b',[K(10),K(11)]); mem[PKEY]=JSON.stringify(disk);
+  /* the first tab knows nothing of it, settles its own run and saves */
+  qrSettle(p,'tab-a',[K(20),K(21),K(22)]);
+  ok(pSave(),'the first tab\'s save lands');
+  const r=JSON.parse(mem[PKEY]).find(x=>x.id===p.id);
+  ok([10,11,20,21,22].every(i=>r.meter.unique.includes(K(i)))&&r.meter.unique.length===5,
+   'the disk holds both tabs\' spend, where the last writer used to erase the other\'s: '+r.meter.unique.join(' '));
+  ok(r.meter.qr.lines===5&&r.meter.qr.runs.map(x=>x.id).sort().join()==='tab-a,tab-b','and both receipts, five lines');
+  ok(validateProfile(r).ok,'and what it wrote still crosses the boundary');
+  ok(p.meter.unique.length===5,'the tab in hand now reads the same meter the disk does');
+  /* one tab alone writes exactly what it holds: the merge runs only when the disk moved */
+  qrSettle(p,'tab-a2',[K(30)]); pSave();
+  /* the record, not the whole key: pPersist also writes back STORE_KEPT, the
+     records an earlier group's boundary refused, so the key's bytes are not
+     profiles() whenever any group before this one left one on disk */
+  ok(JSON.stringify(JSON.parse(mem[PKEY]).find(x=>x.id===p.id))===JSON.stringify(p),
+   'a save with nobody else writing is the record as it stands, byte for byte');
+  /* and through the real undo: the first tab releases and saves, the second
+     writes a line of its own, the first undoes and saves again */
+  const {undoPush,undoPop}=E;
+  undoPush('a quick release'); qrSettle(p,'tab-a3',[K(40),K(41)]); pSave();
+  const d2=JSON.parse(mem[PKEY]), q2=d2.find(x=>x.id===p.id);
+  qrSettle(q2,'tab-b3',[K(50)]); mem[PKEY]=JSON.stringify(d2);
+  undoPop(); pSave();
+  const r2=JSON.parse(mem[PKEY]).find(x=>x.id===p.id);
+  ok(!r2.meter.unique.includes(K(40))&&!r2.meter.unique.includes(K(41))&&r2.meter.unique.includes(K(50))
+   &&!r2.meter.qr.runs.some(x=>x.id==='tab-a3')&&r2.meter.qr.runs.some(x=>x.id==='tab-b3'),
+   'an undo in one tab stays undone on the disk, and the other tab\'s line and receipt stay: '+r2.meter.unique.join(' '));
+  bindStore(()=>null,()=>{}); L.length=0;});
+}
+
 console.log('\n===== '+P+' passed, '+F+' failed, '+XF+' expected red =====');
 process.exit(F?1:0);

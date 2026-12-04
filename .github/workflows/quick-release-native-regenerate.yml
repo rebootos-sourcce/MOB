@@ -1,0 +1,119 @@
+name: Quick Release candidate native reconciliation
+# Temporary, branch-only reconciliation and generated product recovery. No production deploy.
+on:
+  push:
+    branches: [feature/quick-release-native-planning-20261130]
+    paths: [.github/workflows/quick-release-native-regenerate.yml]
+permissions:
+  contents: write
+jobs:
+  regenerate:
+    if: github.repository == 'rebootos-sourcce/MOB' && github.ref == 'refs/heads/feature/quick-release-native-planning-20261130'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify pinned main ancestry in the candidate only
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$GITHUB_REF" = refs/heads/feature/quick-release-native-planning-20261130
+          accepted=86bf011a10c8f0d14088587d0e1f353f86a5ceba
+          git merge-base --is-ancestor "$accepted" HEAD
+          python3 - "$accepted" <<'PY'
+          import subprocess,sys
+          allowed={'atuned_src/MANIFEST','atuned_src/shell/head.html','atuned_src/ui/storyui.js','tools/quick-release-browser-check.js','atuned_src/ui/release.js','atuned_src/ui/quickrelease.js','tools/quick-release-plan-check.js','tools/quick-release-response-check.js','tools/quick-release-lifecycle-check.js','tools/quick-release-native-safety-check.js','.github/workflows/quick-release-native-regenerate.yml','source.html','atuned-packed.html'}
+          changes=set(subprocess.check_output(['git','diff','--name-only',sys.argv[1],'HEAD'],text=True).splitlines())
+          assert changes <= allowed, ('unexpected candidate-only paths',changes-allowed)
+          print('Candidate paths against accepted main:',sorted(changes))
+          PY
+      - name: Verify reviewed narrow integration and tracked build dependency
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD:atuned_src/MANIFEST)" = "88e226203235d2daadb9191002307b3f14c6af2d"
+          test "$(git rev-parse HEAD:atuned_src/shell/head.html)" = "2c63d03ba84cf1a7cf71776164776e9b13181e1c"
+          test "$(git rev-parse HEAD:atuned_src/ui/release.js)" = "bb5f51712d17a04ddc14578255794601b67fdac3"
+          test "$(git rev-parse HEAD:atuned_src/ui/storyui.js)" = "957717de975df854263b155a445dfa59543a7216"
+          git diff --exit-code 86bf011a10c8f0d14088587d0e1f353f86a5ceba HEAD -- node_modules
+          node -e "if(require('typescript/package.json').version!=='5.9.3')process.exit(1)"
+          git diff --exit-code
+      - name: Canonical regeneration and candidate probes
+        run: |
+          set -euo pipefail
+          git merge-base --is-ancestor "$GITHUB_SHA" HEAD
+          test "$GITHUB_REF" = refs/heads/feature/quick-release-native-planning-20261130
+          ./atuned_src/BUILD-engine.sh
+          ./atuned_src/BUILD.sh
+          ./funnel/BUILD-single.sh
+          node tools/quick-release-plan-check.js
+          node tools/quick-release-response-check.js
+          node tools/quick-release-lifecycle-check.js
+          # R43 composes the existing authority port with the owned Text journey; full R40 and existing gates retained.
+          node tools/quick-release-native-safety-check.js
+          node tests/engine.js
+      - name: Install the repository's pinned browser
+        run: |
+          set -euo pipefail
+          npm install -g --no-audit --no-fund playwright@1.56.1
+          npx playwright install --with-deps chromium
+          root="$(npm root -g)"
+          echo "NODE_PATH=$root" >> "$GITHUB_ENV"
+          chrome="$(NODE_PATH="$root" node -e "console.log(require('playwright').chromium.executablePath())")"
+          test -x "$chrome"
+          echo "CHROME=$chrome" >> "$GITHUB_ENV"
+      - name: Quick Release delivery browser acceptance
+        run: |
+          set -euo pipefail
+          QR_SHOTS="$RUNNER_TEMP/qr-shots" node tools/quick-release-browser-check.js | tee "$RUNNER_TEMP/qr-source-browser.log"
+          QR_SHOTS="$RUNNER_TEMP/qr-shots" ATUNED_FILE=atuned-packed.html node tools/quick-release-browser-check.js | tee "$RUNNER_TEMP/qr-packed-browser.log"
+          grep -Fx '54 passed, 0 failed' "$RUNNER_TEMP/qr-source-browser.log"
+          grep -Fx '54 passed, 0 failed' "$RUNNER_TEMP/qr-packed-browser.log"
+          printf '## Quick Release candidate browser acceptance\n\nRun %s, trigger %s\n\n' "$GITHUB_RUN_ID" "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+          tail -n 1 "$RUNNER_TEMP/qr-source-browser.log" >> "$GITHUB_STEP_SUMMARY"
+          tail -n 1 "$RUNNER_TEMP/qr-packed-browser.log" >> "$GITHUB_STEP_SUMMARY"
+      - name: Retain synthetic browser evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: quick-release-browser-evidence
+          path: |
+            ${{ runner.temp }}/qr-source-browser.log
+            ${{ runner.temp }}/qr-packed-browser.log
+            ${{ runner.temp }}/qr-shots/*.png
+          retention-days: 7
+          if-no-files-found: error
+      - name: Commit only generated delivery products and verify
+        run: |
+          set -euo pipefail
+          git diff --exit-code -- node_modules
+          git add -- engine.js source.html atuned-packed.html funnel/tokens.css funnel/dist
+          python3 - <<'PY'
+          import subprocess
+          allowed={'engine.js','source.html','atuned-packed.html','funnel/tokens.css','funnel/dist/atuned-about.html','funnel/dist/atuned-buy.html','funnel/dist/atuned-faq.html','funnel/dist/atuned-funnel.html','funnel/dist/atuned-quiz.html','funnel/dist/consumer-health-data.html','funnel/dist/privacy.html','funnel/dist/terms.html'}
+          changes=set(subprocess.check_output(['git','diff','--cached','--name-only'],text=True).splitlines())
+          tracked=set(subprocess.check_output(['git','diff','--name-only'],text=True).splitlines())
+          assert changes and changes <= allowed and not tracked, (changes-allowed,tracked)
+          print('Verified generated paths:',sorted(changes))
+          PY
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Quick Release: regenerate canonical candidate delivery products' -m "Candidate run $GITHUB_RUN_ID; trigger $GITHUB_SHA; source browser $(tail -n 1 "$RUNNER_TEMP/qr-source-browser.log"); packed browser $(tail -n 1 "$RUNNER_TEMP/qr-packed-browser.log")"
+          node tools/products.js --self-test
+          node tools/products.js
+          git show --stat --oneline HEAD
+      - name: Publish verified products to exact candidate branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/feature/quick-release-native-planning-20261130
+          git merge-base --is-ancestor "$GITHUB_SHA" HEAD
+          git merge-base --is-ancestor 86bf011a10c8f0d14088587d0e1f353f86a5ceba HEAD
+          test "$(git rev-parse HEAD^)" = "$GITHUB_SHA"
+          git -c credential.helper= -c 'credential.helper=!f() { echo username=x-access-token; echo password=$GH_TOKEN; }; f' push origin HEAD:refs/heads/feature/quick-release-native-planning-20261130

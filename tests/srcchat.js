@@ -360,9 +360,30 @@ require('./net.js').guardBrowser(browser);
   console.log('\n=== a long conversation about one seat ===');
   {
     const q = await open(browser, 1600, 1000);
-    const said = ['I was afraid all night.', 'Still afraid.', 'afraid of him.', 'afraid again.', 'so afraid.', 'afraid today.', 'afraid now.',
-      'afraid still.', 'afraid, afraid.', 'afraid at work.', 'afraid at home.', 'afraid in bed.', 'afraid when he called.', 'afraid all day.'];
-    for (const t of said) { await q.evaluate(t => srcTurnCommit(t), t); await q.waitForTimeout(60); }
+    /* TALKED UNTIL THE QUESTIONS RUN OUT, NOT FOR A COUNTED NUMBER OF TURNS,
+       4 December. This said fourteen fixed turns, which was "long enough"
+       only at the rate the ask move used to run, one question every turn
+       from the second, so the Space landed on turn nine. srcAskStepsAside
+       (ui/storyui.js) asks one turn in two at most, the fix for "two
+       questions in a row", so the same family runs out later: measured on
+       the same fourteen turns, the seventh question was the last row and
+       the Space came on turn sixteen, with every turn after it listened to.
+       The rule held is unchanged. Only the length is read off the run now,
+       the way a count is read and never typed: the person keeps talking
+       until the Space has been said, then three turns more to hold that
+       nothing after it asks. The bound is only there so a build that never
+       says the Space fails here instead of hanging; a working one is
+       nowhere near it. */
+    const place = ['all night', 'still', 'of him', 'again', 'so much', 'today', 'now', 'at work', 'at home', 'in bed', 'when he called',
+      'all day', 'tonight', 'always', 'at the door', 'in the car', 'on the phone', 'at dinner', 'in the morning', 'at the shop'];
+    const space = await q.evaluate(() => SRC_SPACE);
+    let after = -1;
+    for (let i = 0; i < 3 * place.length && after < 3; i++) {
+      const t = (i ? 'afraid ' : 'I was afraid ') + place[i % place.length] + (i >= place.length ? ' ' + (i / place.length | 0) : '') + '.';
+      await q.evaluate(t => srcTurnCommit(t), t); await q.waitForTimeout(60);
+      if (after >= 0) after++;
+      else if (await q.evaluate(s => SRC_CHAT.some(r => r.w === 'src' && r.q === s), space)) after = 0;
+    }
     const rows = await q.evaluate(() => SRC_CHAT.filter(r => r.w === 'src').map(r => r.q));
     ok(rows.every(r => String(r || '').trim()), 'no Source AI turn is ever empty: ' + JSON.stringify(rows.map(r => String(r).slice(-30))));
     /* 31 October. This read the last row as the Space, which held only

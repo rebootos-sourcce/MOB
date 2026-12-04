@@ -4680,6 +4680,22 @@ console.log('\n=== sign in, against a stub of the real server, and keeps nothing
   AUTH_API='http://127.0.0.1:1';
   o.offCheck=await authCheck(); o.offCheckHeld=held().indexOf('t-probe')>=0;
   AUTH_API=API; authForget();
+  authKeep({token:'t-stale',email:'probe@example.invalid'});
+  o.plan401=await authPlanRead(); o.plan401Held=held();
+  authKeep({token:'t-probe',email:'probe@example.invalid'});
+  AUTH_API='http://127.0.0.1:1';
+  o.planOffline=await authPlanRead(); o.planOfflineHeld=held();
+  AUTH_API=API;
+  // Deterministic delayed signout: a different sign-in lands before the
+  // old response. Only synthetic credentials and a stubbed response.
+  const originalCall=authCall; let finish;
+  try{
+   authCall=()=>new Promise(resolve=>{finish=resolve;});
+   const oldOut=authSignOut();
+   authKeep({token:'t-replacement',email:'new@example.invalid'});
+   finish({ok:true,status:200,body:{ok:true}});
+   o.lateOut=await oldOut; o.lateOutHeld=held();
+  }finally{authCall=originalCall;authForget();}
   /* THE LOGIN CARD. Same routes, and the card carries every result itself. */
   const card=()=>document.getElementById('login');
   const msg=()=>{const m=document.getElementById('loginmsg');return m?[m.textContent,m.getAttribute('data-kind')]:null;};
@@ -4814,6 +4830,9 @@ console.log('\n=== sign in, against a stub of the real server, and keeps nothing
  ok(o.stale==='ended'&&o.staleHeld===''&&/^Signed out\./.test(o.staleSaid[0])&&o.staleSaid[1]==='fail',
   'a session the server does not know is ended at boot and says so, got '+JSON.stringify(o.staleSaid));
  ok(o.offCheck==='unchecked'&&o.offCheckHeld,'a boot with no network keeps the session, because offline is not signed out');
+ ok(o.plan401.took==='ended'&&o.plan401.status===401&&o.plan401Held==='','a definitive 401 during billing refresh ends the session too');
+ ok(o.planOffline.took==='unread'&&/t-probe/.test(o.planOfflineHeld),'offline billing refresh does not sign the account out');
+ ok(o.lateOut.stale&&/t-replacement/.test(o.lateOutHeld),'an old signout response does not erase the replacement session');
  ok(o.cardFields,'the login card carries email, password, Log in and Create account, and no username');
  ok(o.cardOff&&o.cardOff[0]===reach&&o.cardOff[1]==='fail'&&o.cardStillOpen,
   'the card shows the failure itself, since it covers the status line, and stays open, got '+JSON.stringify(o.cardOff));
@@ -8743,9 +8762,19 @@ console.log('\n=== GB: the glass bar closes and opens, and accuracy takes no box
  const dqBg=await fill('#fdock .kb[data-q=flow]'), accBg=await fill('#accbtn');
  ok(accBg===dqBg,'hovered, accuracy draws what DQ draws behind it and no slab of its own, '+accBg+' against '+dqBg);
  await gp.mouse.move(800,900);
+ /* THE WORD IS GONE, 21 November: "get rid of the text accuracy and just
+    keep the icon of the pill". This check read the word's fill on Flat and
+    would now throw on a null, so it holds the ruling instead: no word on any
+    lighting, the circle still titled so the definition opens from it, and
+    the circle centred in its capsule now the word's inset is gone with it. */
  const flat=await gp.evaluate(()=>{setLighting('flat');render();
-  const w=getComputedStyle(document.querySelector('#acc .acc-l')).backgroundColor;setLighting('dark');return w;});
- ok(/rgba\(0, 0, 0, 0\)|transparent/.test(flat),'on Flat the word Accuracy sits on no box of its own, '+flat);
+  const a=document.getElementById('acc'),c=document.querySelector('#accbtn .cr');
+  const r=a.getBoundingClientRect(),q=c.getBoundingClientRect();
+  const o={word:!!a.querySelector('.acc-l'),text:a.innerText.replace(/\s+/g,' ').trim(),
+   title:c.getAttribute('title')||'',l:Math.round(q.left-r.left),rt:Math.round(r.right-q.right)};
+  setLighting('dark');return o;});
+ ok(!flat.word&&!/accuracy/i.test(flat.text)&&/^Accuracy, /.test(flat.title)&&Math.abs(flat.l-flat.rt)<=1,
+  'the word Accuracy is off the pill, the circle still carries its title, and it sits even in its capsule, '+JSON.stringify(flat));
  ok(gerr.length===0,'GB: no errors, '+gerr.join(' | '));
  await gx.close();
 }
