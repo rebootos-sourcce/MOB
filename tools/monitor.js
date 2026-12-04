@@ -244,9 +244,9 @@ const FLOOR_CANVAS=60;
     ST_TEXT='My chest was tight and I felt scared when he shouted at me.'; ST_PARSED=parseStory(ST_TEXT);
     stDashLeft(); m('full story');
     ST_TEXT=t0; ST_PARSED=p0; if(wasShut&&fold)fold.click();
-    if(dashWasOff){
-     const d=document.getElementById('stdash');
-     if(d)d.click(); else {STV.dash=false; stRender();}}
+    /* back to Story the way its door leaves Reflect, 4 December: #stdash
+       is gone from both views */
+    if(dashWasOff){STV.dash=false; stRender();}
     stRender();
     return out;});
    jr.forEach(r=>{

@@ -130,13 +130,6 @@ async function open(browser,w,h,inits,FILE,booted,story){
     origin/main bd0b0f64 under a loaded box. The bar's own press is held by
     tests/functional.js and tests/tabtips.js. */
  await p.evaluate(async()=>{ setTab(TAB.REFLECT); await new Promise(r=>setTimeout(r,320)); });
- /* THE JOURNAL LANDS ON THE MINI DASHBOARD AGAIN, 30 November, and this file
-    holds the Dashboard's own type control, so the door is pressed the way a
-    person presses it. Where it is not drawn (a browser that cannot run voice
-    lands in the crisis and novoice box, which has no door) nothing is
-    pressed and the page is read as it lands. */
- if(await p.evaluate(()=>!!document.getElementById('stdash')&&!STV.dash)){
-  await p.click('#stdash',{timeout:5000}); await p.waitForTimeout(320);}
  return p;}
 
 /* THE HOLD IS GONE, 1 December, with the talk bubble it folded into.

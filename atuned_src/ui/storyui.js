@@ -509,8 +509,8 @@ function stRender(){
     and the class must not outlive stRailClear there. */
  document.body.classList.toggle('st-full',!!STV.dash&&S.tab===TAB.STORY);
  /* and the bar says Story or Reflect off the same STV.dash, 4 December:
-    Reflect's own Minimize below flips it with no tab change to repaint the
-    bar (tabLitPaint, ui/panels.js) */
+    anything that sets STV.dash and renders without a tab change still
+    repaints the bar (tabLitPaint, ui/panels.js) */
  if(S.tab===TAB.STORY&&typeof tabLitPaint==='function')tabLitPaint();
  stOwn(); stDraftBack();
  var p=ST_PARSED;
@@ -675,18 +675,18 @@ function stRender(){
       swap, and the 30 November restoration after Discover's split ("after
       the intro animation, it should land on the mini dashboard... bring
       that mini dashboard button back") all still hold; only its seat in
-      the row moved. Bound below, as #stdash's onclick near the foot of
-      this function, unchanged. */
-   /* AND OFF THE STORY TAB, 4 December, same words as the keyboard above:
-      the Reflect door on the bar (TAB.REFLECT, engine/core.js) is how Full
-      opens now. Reflect keeps this as Minimize, back to Story. */
-   +(show||!STV.dash?'':'<button class="st-dash'+(STV.dash?' on':'')+'" id="stdash" type="button" aria-label="'
-    +(STV.dash?'Minimize':'Dashboard')+'" title="'
-    +(STV.dash?'Minimize, back to the conversation alone':'Show your imprints beside the conversation')+'">'
-   +'<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">'
-   +'<rect x="3.5" y="3.5" width="7" height="7" rx="1.4"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.4"/>'
-   +'<rect x="3.5" y="13.5" width="7" height="7" rx="1.4"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.4"/></svg>'
-   +'</button>')
+      the row moved. */
+   /* AND GONE FROM BOTH VIEWS, 4 December, two of his rulings the same
+      night. On the main dashboard: "we want to get rid of the minimize
+      icon" (f8eb9721 hid it there in the shell, body.st-full #stdash,
+      while another seat held this file). On the mini dashboard, now the
+      Story tab: "we're going to get rid of the dashboard icon... All those
+      items will be in the dashboard." With neither view showing it, the
+      button and its onclick were drawn only to be hidden, so both are cut.
+      Full opens from the Reflect door on the bar (TAB.REFLECT,
+      engine/core.js) and Story's own door, or the brand mark, comes back.
+      The shell rule stays, inert, the one place the Minimize ruling is
+      written beside its CSS. */
    +'</div>'
   +'</div>'
   /* SOURCE AI AND THE JOURNAL'S MENU CHANGED PLACES, round LO, his words: "I
@@ -1257,24 +1257,14 @@ function stRender(){
     ever; resuming the conversation from inside the box is two presses
     now instead of one, not zero. */
  if(ty)ty.onclick=stType;
- /* DASHBOARD TOGGLES, ON THIS SCREEN, round of 29 October. His words: "when
-    I land on this page it starts off in simple mode... if I press it
-    dashboard icon is lit up." It no longer leaves the Journal for the
-    Avatar tab; it shows or hides the real Imprints and Release columns
-    already built beside it, nothing invented. stRender() repaints the
-    whole flow, so the hidden columns' own content stays current under
-    .st-flow.st-simple's display:none the moment Dashboard opens them.
-
-    AND IT TOGGLES THE FULL VIEW'S TWO RAILS, ruled 2 November, his words:
-    "use a left menu and the right menu." The body's st-full class says the
-    Journal is in Full, and the shell reads it to give #lcol back to this tab
-    with #stleft in it (ui/stdash.js). The class is written at the head of
-    stRender from STV.dash and nowhere else, so this press, a return to the
-    tab and a profile change all leave it agreeing with the flow's own
-    st-simple: STV.dash outlives a tab change, and a class set only here
-    would have been gone from a person who left in Full and came back. */
- var dash=document.getElementById('stdash');
- if(dash)dash.onclick=function(){STV.dash=!STV.dash; stRender();};
+ /* THE DASHBOARD TOGGLE HAD ITS ONCLICK HERE, 29 October to 4 December; the
+    button is gone (see .st-hdbtns above) and STV.dash is set by the bar's
+    Story and Reflect doors (setTab and its listener, ui/panels.js). What
+    the toggle's own note said still holds for whoever sets it: the body's
+    st-full class, which gives #lcol back to this tab with #stleft in it
+    (ui/stdash.js), is written at the head of stRender from STV.dash and
+    nowhere else, so a door, a return to the tab and a profile change all
+    leave it agreeing with the flow's own st-simple. */
  srcChatWire();
  stUniSync(r);
  stHeroPlace();

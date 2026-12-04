@@ -555,8 +555,8 @@ function tabTop(i){
 /* WHICH DOOR READS AS PRESSED, 4 December. Story and Reflect are one page,
    S.tab 0 for both, so the integer alone cannot say which door a person is
    behind: STV.dash does (TAB.REFLECT, engine/core.js). Read here, once, by
-   setTab, by the bar's wiring at boot and by stRender, which is where
-   Reflect's own Minimize flips STV.dash without a tab change. */
+   setTab, by the bar's wiring at boot and by stRender, so a change to
+   STV.dash that renders without a tab change still lights the right door. */
 function tabLit(i){
  return (i===TAB.STORY&&typeof STV!=='undefined'&&STV&&STV.dash)?TAB.REFLECT:i;}
 function tabLitPaint(){
