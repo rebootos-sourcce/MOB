@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4032 537540c7 2026-12-04 16:48"><head><meta charset="utf-8">
+<html lang="en" data-build="v4033 44b93b29 2026-12-04 16:55"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -3602,6 +3602,12 @@ button.ich-b:hover{background:var(--panel-2)}
 .ins-none:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .ins-none b{font-weight:600;color:var(--ink)}
 .ins-none span{color:var(--mid)}
+/* the empty halo (insNoneHtml): centred in the display, a mark and not a
+   control, so no hover wash and the help cursor the tooltip's carriers use */
+.ins-none.ins-nil{align-items:center;justify-content:center;cursor:help}
+.ins-none.ins-nil:hover{background:transparent}
+.ins-nil svg{width:24px;height:24px;fill:none;stroke:var(--mid);stroke-width:1.5;
+ stroke-linecap:round;stroke-linejoin:round}
 /* THE JOURNAL'S SUMMARY OF THE CONVERSATION, 1 December (stConvSumHtml,
    ui/storyui.js): one line a seat, each Source AI's own, 12 apart so three
    lines read as three and not one paragraph, and the mark sits on the
@@ -122701,9 +122707,21 @@ function insSegHtml(sg){
 function insParaHtml(p){
  return '<p class="ins-p src-ai"><b>'+esc(p.h)+'</b> '
   +p.segs.map(insSegHtml).join(' ')+'</p>';}
+/* NOTHING SELECTED IS A MARK, NOT TWO PRINTED SENTENCES, Imprints pass, 4
+   December. On the Imprints page the rail said "Nothing selected. Pick an
+   address, a pattern or a row below to read it here." in the Insight display
+   and the same two sentences again in Selection under it, so the first thing
+   the rail offered a person was four lines about itself. The display holds an
+   empty halo now (GL_HALO, ui/component.js: a ring with nothing in it), and
+   the two sentences are its tooltip, reached on hover, tap and focus. It is
+   still the empty state, declared as one (data-say), and it still has no
+   press: outside the Journal, whose own #insnone button opens typing
+   (stConvSumHtml, ui/storyui.js), this block was never a control, and making
+   it one now would be behaviour nobody asked for. */
 function insNoneHtml(){
- return '<div class="ins-none"><b>Nothing selected.</b>'
-  +'<span>Pick an address, a pattern or a row below to read it here.</span></div>';}
+ return '<div class="ins-none ins-nil" data-say="empty" tabindex="0" role="img" aria-label="Nothing selected"'
+  +' data-tip-k="Nothing selected" data-tip="Pick an address, a pattern or a row below to read it here.">'
+  +'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+GL_HALO+'"/></svg></div>';}
 /* WHERE THE INSIGHT AUDIO BUTTON ATTACHES. The unmerged branch (50c53a04)
    adds a button that speaks one paragraph and opens its release. This is the
    one slot it goes in, called with what is on screen, and it draws nothing
@@ -126149,5 +126167,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="009552454"></div>
+<div id="eof" hidden data-len="009553833"></div>
 </body></html>
