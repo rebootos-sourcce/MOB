@@ -104,7 +104,10 @@ const CQ_MODEL=2;
    release is one pattern of new ground: the meter's own unit, and the unit
    MARKERS already reads his fifteen thousand in. A rerun of ground already
    open is free and moves nothing, so the lift cannot be farmed, and it cannot
-   outrun the ground there is: 200 patterns an address, 21,400 in the body.
+   outrun the ground there is: 200 patterns an address (four channels of
+   LINES_PER_CH lines), times every address carrying a fetter. The body's
+   total stood here as 21,400 from when 107 addresses carried one; 108 do on
+   4 December, so the total is read off W and not typed here.
 
    THE SEAT IS SI's OWN. Every law in SI is seated at a band, and compute()
    already reads that seating one way: a closed law relieves the charge at its

@@ -53,6 +53,12 @@ async function settleChecks(p){
   const r2=qrSettleRun(a.id,a.plan,25,full(a.plan),CURP);
   add('the same run settled again is committed once, as a repeat: '+JSON.stringify(r2),r2.ok&&r2.dup===true);
   add('and moves nothing, meter, history or field',JSON.stringify({m:CURP.meter,h:CURP.history.length,s:S.charge})===snap&&meterBudget(CURP).left===left0-a.plan.length);
+  /* AND THE TIMELINE'S RECEIPT, 4 December (rcptWrite, engine/capture.js): the
+     same run leaves exactly one, marked quick, on its own key, through the
+     first settle and the repeat alike, and it carries the addresses it ran */
+  const tl=(typeof rcptOf==='function')?rcptOf(CURP.id).filter(x=>x.id===a.id):[];
+  add('one Timeline receipt for the run, marked quick, after the settle and its repeat: '+tl.length,
+   tl.length===1&&tl[0].origin==='quick'&&tl[0].addr.length===2&&tl[0].dq1<=tl[0].dq0);
   /* ended early: two addresses' worth of keys said, three keys reached */
   const left1=meterBudget(CURP).left, b=quick([cf[2].i,cf[3].i]);
   const r3=qrSettleRun(b.id,b.plan,25,{phase:'stopped',acknowledged:2*25+3,planN:b.plan.length,reach:3},CURP);

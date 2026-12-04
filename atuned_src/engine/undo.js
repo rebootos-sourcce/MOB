@@ -110,6 +110,14 @@ function undoState(){
     array rather than its length is what lets redo put the row back. */
  var mt=(typeof CURP!=='undefined'&&CURP)?(CURP.meter?JSON.parse(JSON.stringify(CURP.meter)):null):undefined;
  var hs=(typeof CURP!=='undefined'&&CURP&&Array.isArray(CURP.history))?CURP.history.slice():undefined;
+ /* AND WHICH RELEASE RECEIPTS WERE LIVE, 4 December (engine/capture.js).
+    The receipt ledger is its own key in the store, so the meter and the
+    history above coming back would have left an undone release's receipt on
+    the Timeline as a release that happened. The entry carries the ids that
+    were live when it was taken, and undoApply marks every later one undone,
+    and clears the mark on these, so redo brings the receipt back with the
+    meter. Ids only: a receipt is marked, never copied or deleted. */
+ var rc=(typeof CURP!=='undefined'&&CURP&&CURP.id&&typeof rcptLive==='function')?rcptLive(CURP.id):undefined;
  /* AND WHERE THE RELEASE HIT LOG STOOD, 4 December, the Release flagship
     (R3.4). Undo after a release put the field back and left the session on
     the log, so its confirmed hits still counted for a release that, as far
@@ -121,7 +129,7 @@ function undoState(){
     same morning; the hit log is the one release record that is kept and
     marked rather than rolled back, because it is the person's own verdicts. */
  var rh=(typeof CURP!=='undefined'&&CURP&&CURP.relhit&&Array.isArray(CURP.relhit.log))?CURP.relhit.log.length:0;
- return {charge:c, replace:o, law:l, work:wk, seed:sd, meter:mt, history:hs, rh:rh,
+ return {charge:c, replace:o, law:l, work:wk, seed:sd, meter:mt, history:hs, rcpt:rc, rh:rh,
   addr:Object.assign({},S.addr||{}),
   doms:S.doms.slice(), arcs:S.arcs.slice(), roots:S.roots.slice(),
   dom:S.dom, a1:S.a1, a2:S.a2};}
@@ -162,6 +170,9 @@ function undoApply(s){
     record had none, which schema.js fills on the next load. */
  if(s.meter!==undefined&&typeof CURP!=='undefined'&&CURP)CURP.meter=s.meter?JSON.parse(JSON.stringify(s.meter)):s.meter;
  if(Array.isArray(s.history)&&typeof CURP!=='undefined'&&CURP)CURP.history=s.history.slice();
+ /* the receipts the same way: an entry taken before they rode with it leaves
+    the ledger alone */
+ if(Array.isArray(s.rcpt)&&typeof CURP!=='undefined'&&CURP&&typeof rcptRestore==='function')rcptRestore(CURP.id,s.rcpt);
  /* and an entry taken before the address layer rode with it leaves the layer
     alone, which is what undo did for every entry until this */
  if(s.addr&&typeof s.addr==='object')S.addr=Object.assign({},s.addr);

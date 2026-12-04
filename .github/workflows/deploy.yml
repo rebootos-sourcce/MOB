@@ -257,6 +257,13 @@ jobs:
       # Node only, run against the engine assembled above.
       - name: imported plan entitlement boundary
         run: node tests/plan-selfgrant.js 2>&1 | tee "$RUNNER_TEMP/gates/plan-selfgrant.log"
+      # THE CAPTURE MODULE'S FIRST SLICE, 4 December: one sentence committed,
+      # released, receipted and read back as this week's Timeline value, with
+      # the release receipt (one per run id, its own store key, read fresh on
+      # every write) and the weekly value per address (engine/capture.js).
+      # Node only, against the engine just built.
+      - name: release receipt and the Timeline's weekly value
+        run: node tests/capture.js 2>&1 | tee "$RUNNER_TEMP/gates/capture.log"
       # THE RELEASE FLAGSHIP'S ENGINE HALF, 4 December: the statement ledger,
       # exact heavy marks and their lifecycle, release and reframe kept paired,
       # the write scaled by what was reached, and undo voiding the session.
@@ -325,7 +332,7 @@ jobs:
       # A gate that lost its tests still exits 0. The floors are in
       # tests/floors.json and are raised on purpose, never lowered to get green.
       - name: floors
-        run: node tools/floors.js --self-test && node tools/floors.js engine funnel-package plan-selfgrant anatomy records relflagship quick-release-plan quick-release-response quick-release-lifecycle quick-release-native-safety
+        run: node tools/floors.js --self-test && node tools/floors.js engine funnel-package plan-selfgrant anatomy records relflagship quick-release-plan quick-release-response quick-release-lifecycle quick-release-native-safety capture
 
   # The required browser gates, one job each, in parallel, each on its own
   # runner with the chromium that playwright 1.56.1 installs. CHROME carries

@@ -1745,8 +1745,10 @@ function stImpsVault(){
  var v=document.getElementById('impvault'); if(!v)return;
  if(S.tab!==TAB.IMPRINTS){ if(v.innerHTML)v.innerHTML=''; return; }
  var n=stVaultRows().length;
- v.innerHTML='<div class="ip-hd"><span class="pm-eye" id="impvhd"></span>'
-  +'<span class="ip-n">'+(n||'\u2013')+'</span></div>'
+ /* the bank's header chip, the same pair in the same chip, so the two panes'
+    headers read as one design whichever is up (ui/imprints.js) */
+ v.innerHTML='<div class="ip-hd"><span class="ip-ns"><span class="ip-nc"><span class="pm-eye" id="impvhd"></span>'
+  +'<span class="ip-n">'+(n||'\u2013')+'</span></span></span></div>'
   +'<div class="imps-vl" id="impvl"></div>';
  /* THE FOOT BAR IS #impbar, 2 December, outside what scrolls: see head.html
     and ui/imprints.js's own note on #impbar for the real fix this is part
@@ -7409,6 +7411,9 @@ function stSrcSpeak(line,o){
      and still holds the recording, but the face never hears it, because
      hearing a voice is what wakes the face for good (srcface.js, voice). */
   if(window.SrcFace&&!o.rest)window.SrcFace.voice(a,text);
+  /* and the bed and the effects step back while it is heard (sndDuckEl,
+     ui/sound.js), read off this element's own playing and stopping */
+  if(typeof sndDuckEl==='function')sndDuckEl(a);
   SRC_VOICE.said=text; SRC_VOICE.endAt=0;
   var played=false;
   SRC_VOICE.finish=function(){fin(played);};

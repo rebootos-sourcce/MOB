@@ -31,7 +31,7 @@ function ok(c,msg){if(c){pass++;console.log('PASS '+msg);}else{fail++;console.er
      const ordinary=document.getElementById('strun'), budget=meterBudget(CURP);
      const cells=Array.from(panel.querySelectorAll('.qr-controls > .st-fld'));
      const orow=document.querySelector('#strel .st-rlfoot .rel-fields');
-     return {personal:!showOnly(),prompt:panel.querySelector('label[for="qr-text"]').textContent,
+     return {personal:!showOnly(),prompt:panel.querySelector('label[for="qr-text"]').textContent,ph:panel.querySelector('#qr-text').placeholder,
       /* the flag is on since 4 December: the box is open and Go is exactly
          what qrGoReady says for what is ticked now */
       disabled:(function(){const g=qrGoReady(CURP,stRelModel().sel.length);
@@ -48,16 +48,16 @@ function ok(c,msg){if(c){pass++;console.log('PASS '+msg);}else{fail++;console.er
        document.getElementById('qrvoice').getAttribute('aria-checked')===document.getElementById('strvoice').getAttribute('aria-checked'),
       modes:!Array.from(panel.querySelectorAll('button')).some(x=>/^(Text|Audio)$/.test(x.textContent.trim())),
       options:Array.from(sel.options).map(x=>x.value).join(','),
-      value:sel.value,summary:panel.querySelector('#qr-allowance').textContent,left:budget.left,
+      value:sel.value,summary:panel.querySelector('#qr-allowance').getAttribute('data-tip'),shown:panel.querySelector('#qr-allowance').textContent,left:budget.left,
       first:Math.min(budget.cap,25),above:!!(ordinary&&(panel.compareDocumentPosition(ordinary)&Node.DOCUMENT_POSITION_FOLLOWING)),
       ordinaryHeading:!!document.querySelector('#strel .st-rlhd'),ids:['qr-text','qr-limit','qr-go','qr-allowance','qrpace','qrtone','qrvoice'].every(id=>document.querySelectorAll('#'+id).length===1)};
     });
-    ok(state.personal&&state.prompt==='What needs to be released?',tag+'personal Imprints prompt');
+    ok(state.personal&&state.prompt==='Quick release'&&state.ph==='What you want to release.',tag+'personal Imprints header, the guidance in the placeholder');
     ok(state.disabled&&state.modes,tag+'box open, Go as qrGoReady says, no Text or Audio mode button');
     ok(state.heads==='Speed,Patterns,Audio,Voice'&&state.heads===state.oheads&&state.fldn,tag+'the ordinary Release row\'s four cells, in its order: '+state.heads);
     ok(state.prefs,tag+'Speed, Audio and Voice read the same preferences the ordinary row shows');
     ok(state.options==='25,50,100'&&state.value==='25',tag+'pattern options');
-    ok(state.summary.startsWith(state.left+' ')&&state.summary.includes('(local estimate)')&&state.summary.includes(state.first+' maximum'),tag+'native allowance and bounded first run');
+    ok(state.summary.startsWith(state.left+' ')&&state.summary.includes('by local estimate')&&state.summary.includes('at most '+state.first+';')&&state.shown===state.left+' left',tag+'native allowance and bounded first run, the figure shown and the sentence its tooltip');
     ok(state.above&&!state.ordinaryHeading&&state.ids,tag+'single panel above ordinary Release');
     await p.locator('#qr-limit').scrollIntoViewIfNeeded();
     await p.locator('#qr-limit').selectOption('100');

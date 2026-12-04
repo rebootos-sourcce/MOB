@@ -1814,9 +1814,14 @@ const STARTD=[
   'Three to eighteen. For anyone who cannot think of anything they identify with.'],
  ['avatar','Say who you are becoming',
   'The avatar.']];
-function startHTML(lead){
+/* THE LEAD LINE IS GONE, Imprints pass, 4 December. "Nothing has been read
+   yet. Four ways in." sat between the eyebrow and the four doors, a sentence
+   about the four buttons directly under it, which is the caption the 27
+   November ruling strikes: cover it and a person loses nothing about
+   themselves. The eyebrow names the block and the doors say the rest. The
+   lead argument went with it; Summary was its one caller. */
+function startHTML(){
  return '<div class="pm-eye">Where to start</div>'
-  +'<p class="st-lead">'+(lead||'Nothing has been read yet. Four ways in.')+'</p>'
   +STARTD.map(function(d){
    return '<button type="button" class="stbtn" data-start="'+d[0]+'"><b>'+d[1]+'</b>'
     +'<span>'+d[2]+'</span></button>';}).join('');}

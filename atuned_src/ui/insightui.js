@@ -190,9 +190,21 @@ function insSegHtml(sg){
 function insParaHtml(p){
  return '<p class="ins-p src-ai"><b>'+esc(p.h)+'</b> '
   +p.segs.map(insSegHtml).join(' ')+'</p>';}
+/* NOTHING SELECTED IS A MARK, NOT TWO PRINTED SENTENCES, Imprints pass, 4
+   December. On the Imprints page the rail said "Nothing selected. Pick an
+   address, a pattern or a row below to read it here." in the Insight display
+   and the same two sentences again in Selection under it, so the first thing
+   the rail offered a person was four lines about itself. The display holds an
+   empty halo now (GL_HALO, ui/component.js: a ring with nothing in it), and
+   the two sentences are its tooltip, reached on hover, tap and focus. It is
+   still the empty state, declared as one (data-say), and it still has no
+   press: outside the Journal, whose own #insnone button opens typing
+   (stConvSumHtml, ui/storyui.js), this block was never a control, and making
+   it one now would be behaviour nobody asked for. */
 function insNoneHtml(){
- return '<div class="ins-none"><b>Nothing selected.</b>'
-  +'<span>Pick an address, a pattern or a row below to read it here.</span></div>';}
+ return '<div class="ins-none ins-nil" data-say="empty" tabindex="0" role="img" aria-label="Nothing selected"'
+  +' data-tip-k="Nothing selected" data-tip="Pick an address, a pattern or a row below to read it here.">'
+  +'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+GL_HALO+'"/></svg></div>';}
 /* WHERE THE INSIGHT AUDIO BUTTON ATTACHES. The unmerged branch (50c53a04)
    adds a button that speaks one paragraph and opens its release. This is the
    one slot it goes in, called with what is on screen, and it draws nothing

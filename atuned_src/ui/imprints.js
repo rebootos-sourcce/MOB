@@ -210,12 +210,15 @@ function impRender(){
     been found, and a figure reading nought is a claim about a person who
     has not written anything yet. */
  var kids=(IX.kid&&IX.kid.found)||[];
- var h='<div class="ip-hd"><span class="pm-eye">Held</span>'
-  +'<span class="ip-n">'+(held.length||'\u2013')+'</span>'
-  +(filled?'<span class="pm-eye">Filled in</span><span class="ip-n">'+filled+'</span>':'')
-  +(kids.length?'<span class="pm-eye">Child emotions</span><span class="ip-n">'+kids.length+'</span>':'')
-  +(ghosts.length?'<span class="pm-eye">Pending</span><span class="ip-n">'+ghosts.length+'</span>':'')
-  +'<div class="ip-ctl">';
+ /* EACH LABEL AND ITS FIGURE ARE ONE CHIP, and the chips one group, 4
+    December: as loose siblings in a space-between row the figures drifted
+    away from their words (head.html, .ip-nc, has the measurement). */
+ function chip(l,n){return '<span class="ip-nc"><span class="pm-eye">'+l+'</span><span class="ip-n">'+n+'</span></span>';}
+ var h='<div class="ip-hd"><span class="ip-ns">'+chip('Held',held.length||'\u2013')
+  +(filled?chip('Filled in',filled):'')
+  +(kids.length?chip('Child emotions',kids.length):'')
+  +(ghosts.length?chip('Pending',ghosts.length):'')
+  +'</span><div class="ip-ctl">';
  IMP_GROUPS.forEach(function(gp){
   h+='<button class="ip-g'+(IMP_GROUP===gp[0]?' on':'')+'" data-ig="'+gp[0]+'">'+gp[1]+'</button>';});
  /* THE FULL WIDTH TOGGLE WENT WITH THE MOVE. It hid the journal and spread
