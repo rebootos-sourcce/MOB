@@ -90,6 +90,7 @@ engine/showonly.js
 engine/archseed.js
 engine/sabseed.js
 engine/affirmgen.js
+engine/capture.js
 engine/data/funnelquiz.js
 ui/component.js
 ui/sound.js

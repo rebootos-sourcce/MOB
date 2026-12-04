@@ -1,5 +1,6 @@
 {
   "about": [
+    "Added 4 December: capture 78 (node tests/capture.js, headless), the Capture module's first slice: one sentence committed, released, receipted and read back as this week's Timeline value, plus the release receipt ledger and the weekly value per address in engine/capture.js. Read off its own green run on this change, 78 passed, 0 failed. Checked against known bad builds first: six engines each with one guard removed (the run id dedupe, the boundary line that carries the weeks through a boot, undo carrying the receipts, the week taken back on a refused save, the closed week refusal, the key guard that keeps words off a receipt) each fail it by name.",
     "Lowered 4 December, pct 558 to 486 and unpack 874 to 832, with the 27 November Summary rebuild landing on main (the plate, the coherence ring, What is running and the blueprint card struck from the Summary on his ruling). Proved, not assumed, on one machine the same hour: main's own build bf85d3f3 under main's own gates reads pct 558 passed, 0 failed and unpack 874 passed, 0 failed; the merged build under the merged gates reads 486 and 832, 0 failed. pct, logged per surface on both builds: every one of the 36 percent readings that left is on the Summary (the coherence plate and the five #sumrun bars, three people, two widths), two checks each (F and A), 72; no other surface moved by one reading. unpack, every check name logged on both builds: 46 left, all inside the struck blueprint card (34 per term, 8 'the card names'), the sign chips' drill (2) and the Reading's 'blueprint' (2); 4 came in, 'every bar in the stack carries its meaning' (2) and one more rail row tooltip (the stack carries 10 rows to the old rail's 9). No check on anything a person can still reach was let off.",
     "Added 30 November: sumtalk 34, with the Summary rebuild landing on main (cherry-picked from summary-rebuild-27nov at 2e3bf6a4 onto c3baa41e). Read off its own green run on the merged tree: 34 passed, 0 failed. Proven on its branch against two known bad copies, one that writes a heard sentence to the journal and one that jumps the press to Discover; both fail it. Wired into deploy.yml gates-browser the same day so tools/orphans.js holds.",
     "Raised 2 December: srcconvo 134 to 135, after cumulative integration checks passed (135 passed, 0 failed) in canonical run 47184283551.",
@@ -204,6 +205,7 @@
     "quit": 87,
     "alpha-journey": 63,
     "plan-selfgrant": 27,
+    "capture": 78,
     "honest": 32,
     "dailyui": 69,
     "becoming": 52,

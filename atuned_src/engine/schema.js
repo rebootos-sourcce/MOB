@@ -681,9 +681,27 @@ function pNew(name){ var p=blankProfile(name); PROFILES.push(p); CURP=p; pPersis
    the person's own store, which is the leak ui/personas.js now refuses. Fixing
    the leak is what makes this path reachable, so the report comes with it. The
    host decides what to say; this only reports what happened. */
+/* THE WEEK'S ROW RIDES IN THE SAME WRITE, 4 December (tlCapture, engine/
+   capture.js). Every save that lands writes the current week's value per
+   address, so the Timeline has real weeks from the day it shipped and none
+   invented before it. Written after the record is known to be a record and
+   taken back on a refusal, the way pSnap takes its history row back, so a
+   week never lands on the disk with a save the person was told failed. */
 function pSave(){ if(!CURP)return false; saveProfile(CURP);
  if(PROFILES.indexOf(CURP)<0){ SAVE_OK=false; SAVE_ERR='NotARecord'; return false; }
- return pPersist(); }
+ var tl0=tlHold(CURP); tlTry(CURP,tl0);
+ if(!pPersist()){ tlBack(CURP,tl0); return false; }
+ return true; }
+/* the timeline as it stood, for a refused write to put back. Rows are
+   replaced whole by tlCapture and never written into, so the list's copy is
+   the whole of it; undefined is a record that had none, and stays without. */
+function tlHold(p){ return Array.isArray(p.timeline)?p.timeline.slice():undefined; }
+function tlBack(p,held){ if(held===undefined)delete p.timeline; else p.timeline=held; }
+/* AND A WEEK THAT CANNOT BE READ NEVER COSTS THE SAVE IT RIDES IN. The row
+   is a reading of the field, compute() writes it, and a throw there would
+   otherwise take the person's own write down with it. The week is put back
+   as it was and the save goes on; the next save reads the week again. */
+function tlTry(p,held){ try{ return tlCapture(p); }catch(e){ tlBack(p,held); return null; } }
 /* checked before the push, so a history nobody can read does not grow */
 /* AND A REFUSED WRITE TAKES ITS ROW BACK OUT. The row was pushed and left in
    memory when pPersist failed, so the next save that did land wrote it to disk
@@ -704,7 +722,7 @@ function pSnap(){ if(!CURP)return false;
    row so a later retry cannot silently save a phantom duplicate. */
 function pSaveSnap(){
  if(!CURP)return false;
- var history=null, n=null;
+ var history=null, n=null, tl0=null;
  try{
   saveProfile(CURP);
   if(PROFILES.indexOf(CURP)<0){ SAVE_OK=false; SAVE_ERR='NotARecord'; return false; }
@@ -712,10 +730,13 @@ function pSaveSnap(){
   n=history.length;
   var row=snapshot(CURP);
   history.push(row);
-  if(!pPersist()){ history.length=n; return false; }
+  /* and the week's row, pSave's reason, in this same single write */
+  tl0=tlHold(CURP); tlTry(CURP,tl0);
+  if(!pPersist()){ history.length=n; tlBack(CURP,tl0); tl0=null; return false; }
   return true;
  }catch(e){
   if(history&&n!==null)history.length=n;
+  if(tl0!==null)tlBack(CURP,tl0);
   SAVE_OK=false; SAVE_ERR=(e&&e.name)||'error';
   return false;
  }
@@ -1793,6 +1814,14 @@ function validateProfile(o,ctx){
     exactly as it went in. */
  if(o.relhit!==undefined&&o.relhit!==null)
   p.relhit=relHitValidate(errs,o.relhit,'relhit',{stored:stored});
+ /* THE TIMELINE'S WEEKS, through their own boundary (tlValidate, engine/
+    capture.js), for the reason the hit log above gives: a key this function
+    does not name is dropped, and pStore runs every stored record through here
+    at boot, so without this line every week a save wrote would be gone at the
+    next reload. Not in the blank, so a record saved before the Timeline
+    existed reads back exactly as it went in, with no weeks, which is true. */
+ if(o.timeline!==undefined&&o.timeline!==null)
+  p.timeline=tlValidate(errs,o.timeline,'timeline');
  return errs.length?{ok:false, errs:errs}:{ok:true, profile:p};}
 
 /* Atomic. Nothing is pushed and CURP is not moved until the profile has
