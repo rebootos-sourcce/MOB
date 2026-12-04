@@ -118,6 +118,12 @@ BROWSER = {
     'srcintro':      ('node tests/srcintro.js', 20),
     'sniffpage':     ('node tests/sniffpage.js', 20),
     'srcchat':       ('node tests/srcchat.js', 20),
+# Stage 5, one safety check on every line Source AI shows, speaks or reads,
+# extended from 2 of 12 render sites to all of them, 4 December. srclinepage
+# is the real-browser half (srcline itself runs headless, in gates-fast);
+# added to deploy.yml's gates-browser matrix but left out of this registry
+# the day it landed, failing R2 on the very next build.
+    'srclinepage':   ('node tests/srclinepage.js', 20),
     'source-alpha-flow': ('node tests/source-alpha-flow.js', 20),
     'practitioner':  ('node tests/practitioner.js', 20),
     'release-screen': ('node tests/release-screen.js', 20),

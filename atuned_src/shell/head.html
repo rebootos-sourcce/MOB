@@ -3514,7 +3514,7 @@ body.snow .rootb[aria-pressed=true],body.glasswhite .rootb[aria-pressed=true]{co
  border:1px solid var(--srcl);border-radius:14px;
  background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 7%,var(--panel)),var(--scrbg) 160px)}
 .ins-disp:has(#insight:empty){display:none}
-.ins-disp:has(.ins-none){height:auto;padding-bottom:16px}
+.ins-disp:has(.ins-none),.ins-disp:has(.ins-wave){height:auto;padding-bottom:16px}
 .ins-disp #insight{position:relative;height:100%}
 /* THE CHAIN, 29 November (railChain, ui/inforail.js). Framed the way the
    stack under it is, the same rule above it, the same 16 and 18 around its
@@ -3631,8 +3631,6 @@ button.ich-b:hover{background:var(--panel-2)}
    with its own heading, so the bold label a paragraph opened on is gone. */
 .ins-rd{position:relative;outline:none;border-radius:var(--r-xs);flex:1 1 auto;min-height:0;overflow-y:auto;
  overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--srcl) transparent;padding-right:4px}
-#insight.more::after{content:"";position:absolute;left:0;right:0;bottom:0;height:48px;pointer-events:none;
- background:linear-gradient(180deg,transparent,var(--scrbg))}
 .ins-rd:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
 .ins-mk{display:flex;align-items:center;gap:6px;margin:0 0 10px;font-size:12px;line-height:1.3;color:var(--mid)}
 .ins-mk .src-mk{margin-right:0;vertical-align:0}
@@ -3645,6 +3643,46 @@ button.ich-b:hover{background:var(--panel-2)}
 .ins-pg[data-on]{opacity:1;border-left-color:var(--srcl)}
 @media (prefers-reduced-motion:reduce){.ins-pg{transition:none}}
 body.rm .ins-pg{transition:none}
+/* THE READING IS PAGED SIDEWAYS AND NEVER SCROLLS, 4 December (the owner's
+   brief, R07 and R08: "Vertical scrolling: Replace with lateral pagination, no
+   vertical scroll in the Insight experience."). OVERRIDES 30 November's "the
+   four registers stand one under the other ... and scroll". Every screen is
+   one reading wide and the screen's own height, laid on one row and slid
+   sideways to the one being read; a register that does not fit continues on
+   the next screen (insPaginate, ui/insightui.js). Scoped to #insight, because
+   the Wisdom school's rail (ui/kbtable.js) borrows the .ins-rd classes for
+   its one page and keeps its own rules. A screen out of view is hidden from
+   the eye, the tab key and a screen reader once it has slid away. Still
+   under reduced motion and under the app's Quiet. */
+#insight .ins-rd{display:flex;overflow:hidden;padding-right:0}
+#insight .ins-pgs{display:flex;flex:0 0 100%;min-width:0;width:100%;
+ transform:translateX(calc(var(--fp,0) * -100%));transition:transform var(--t-element) var(--ease-out)}
+#insight .ins-pgs.ins-nt{transition:none}
+#insight .ins-pg{flex:0 0 100%;min-width:0;box-sizing:border-box;overflow:hidden;margin:0;opacity:1;
+ border-left-color:var(--srcl);visibility:hidden;transition:visibility 0s linear var(--t-element)}
+#insight .ins-pg[data-on]{visibility:visible;transition-delay:0s}
+@media (prefers-reduced-motion:reduce){#insight .ins-pgs,#insight .ins-pg{transition:none}}
+body.rm #insight .ins-pgs,body.quiet #insight .ins-pgs,body.rm #insight .ins-pg,body.quiet #insight .ins-pg{transition:none}
+/* THE POSITION INSIDE A REGISTER: a pip a screen under its ring, ring and not
+   fill, the one on screen wider. None on a register that fits one screen. */
+.ins-sp{position:absolute;left:0;right:0;bottom:5px;display:flex;justify-content:center;align-items:center;gap:3px;
+ pointer-events:none;text-decoration:none}
+.ins-sp b{display:block;width:4px;height:4px;border-radius:50%;box-sizing:border-box;border:1px solid currentColor;background:var(--sunk)}
+.ins-sp b.on{width:7px;height:7px;border-width:1.5px}
+/* THE IDLE WAVE, 4 December (insNoneHtml): nothing is picked, a slow wave, ring
+   and not fill, in Source AI's colour at a low weight, fading out at both
+   edges. Still under the Quiet switch and under reduced motion. */
+.ins-wave{display:block;width:100%;height:64px;border-radius:var(--r-xs);color:var(--srcc);cursor:help;overflow:hidden;
+ -webkit-mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);
+ mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent)}
+.ins-wave svg{display:block;width:100%;height:100%}
+.ins-wave path{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;vector-effect:non-scaling-stroke;opacity:.6}
+.ins-wave path.w2{opacity:.3}
+.ins-wave .ins-wv{animation:insWave 14s linear infinite}
+@keyframes insWave{to{transform:translateX(-120px)}}
+@media (prefers-reduced-motion:reduce){.ins-wave .ins-wv{animation:none}}
+body.rm .ins-wave .ins-wv,body.quiet .ins-wave .ins-wv{animation:none}
+.ins-wave:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .ins-rg{display:flex;align-items:center;gap:8px;min-height:24px;font-size:12px;line-height:1.3;color:var(--srcc);font-weight:600}
 .ins-rg .src-mk{margin:0}
 .ins-rn{border-radius:4px;outline-offset:2px}
@@ -3667,6 +3705,17 @@ body.rm .ins-pg{transition:none}
    motion. */
 .ins-pager{display:grid;grid-template-columns:var(--tap) minmax(0,1fr) var(--tap);align-items:center;column-gap:4px;
  margin-top:16px;padding-top:16px;border-top:1px solid var(--edge)}
+/* FIVE RINGS NEED 316 PIXELS ON ONE ROW WITH THE TWO ARROWS, 4 December: five
+   targets of 44 and two more, and the 1600 rail is 268. Where the rail is
+   narrower than that the arrows drop to a row of their own under the rings,
+   back at the left edge and forward at the right, still on equal tracks, so
+   no target is ever made smaller than 44. The Chain's host is the container. */
+#inspath{container-type:inline-size}
+@container (max-width:315px){
+ .ins-pager{grid-template-areas:"t t t" "b . f";row-gap:4px}
+ .ins-pager .ins-trk{grid-area:t}
+ .ins-pager .ins-pb:first-child{grid-area:b}
+ .ins-pager .ins-pb:last-child{grid-area:f}}
 .ins-pb{width:var(--tap);height:var(--tap);display:flex;align-items:center;justify-content:center;padding:0;
  border:0;border-radius:50%;background:none;color:var(--srcc);cursor:pointer;
  transition:background-color var(--t-micro) var(--ease-out),color var(--t-micro) var(--ease-out),transform var(--t-micro) var(--ease-out)}
