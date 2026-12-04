@@ -3047,6 +3047,15 @@ function srcPaint(){
  if(reflection||history){
   turn={move:'listen',reflection:reflection,history:history};
  }
+ /* A fresh explicit discourse transition has more current evidence than
+    an automatic question about an earlier repeated cue. Only defer an
+    unsolicited ask when the actual vetted listener selected the transition.
+    Do not replace an explicit question, quiet boundary, correction,
+    history reflection, safety move, or an already offered question. */
+ if(turn.move==='ask'&&!turn.act&&!SRC_CPRESS&&!SRC_PASSED&&!SRC_VENT&&!SRC_LISTEN_PAUSE&&
+    !stSafe()&&srcLatestUserTurn()&&srcPeerDiscourseDefersAsk(srcHeardLines(false))){
+  turn={move:'listen'};
+ }
  /* THE LIVE MARK. A dot beside the name that breathes while Source AI is
     idle and holds lit while it is reading, see srcHearing. It is drawn and
     carries no word, because "thinking" printed on a scripted reader would be
@@ -3934,6 +3943,13 @@ function srcPeerContrast(text,prior){
  m=new RegExp('^(but|yet) i '+didNot+'$').exec(literalNow);
  p=new RegExp('^i '+simplePlan+'$').exec(before);
  if(m&&p)return 'You '+perspective(p[1])+', '+m[1]+' you '+m[2]+'.';
+ /* A named plan and an adjacent negative of the same verb can be
+    connected without guessing a referent. Limit the object to a named
+    everyday task; no new speaker, cause, or ambiguous verb substitution. */
+ var namedTask='(?:the (?:application|report|assignment|letter|form|project|book|message)|my (?:application|report|assignment|letter|form|project|book|message))';
+ p=new RegExp('^i (wanted|meant|planned|hoped|intended) to (send|finish|write|read|complete|return) ('+namedTask+')$').exec(before);
+ m=/^(but|yet) i (didn't|did not) (send|finish|write|read|complete|return) it$/.exec(literalNow);
+ if(p&&m&&p[2]===m[3])return 'You '+p[1]+' to '+p[2]+' '+perspective(p[3])+', '+m[1]+' you '+m[2]+' '+m[3]+' it.';
  /* A present intention can be contrasted with a completed action. Keep
     their stated timing; this does not mean the intention caused the act. */
  m=new RegExp('^i '+present+',? (but|yet) i '+acted+'$').exec(now);
@@ -4010,8 +4026,11 @@ function srcPeerSocialGreeting(text){
 }
 function srcPeerUncertainBrief(text){
  var t=String(text||'').trim().replace(/[.!]+$/,'').replace(/’/g,"'");
- return /^(?:i (?:don't|do not) know(?: yet)?|i(?:'m| am) not sure(?: yet)?)$/i.test(t)
-  ?['It’s okay not to know.','You don’t have to settle that now.']:null;
+ var q=/^i (?:don't|do not) know( yet)?$/i.exec(t);
+ if(q)return ['You don’t know'+(q[1]?' yet':'')+'.','You don’t have an answer'+(q[1]?' yet':'')+'.'];
+ q=/^i(?:'m| am) not sure( yet)?$/i.exec(t);
+ if(q)return ['You’re not sure'+(q[1]?' yet':'')+'.','You’re unsure'+(q[1]?' yet':'')+'.'];
+ return null;
 }
 /* Answer the direct question using its recognized cue, without new evidence or history. */
 function srcPeerDirectAsk(text,quiet){
@@ -4074,12 +4093,91 @@ function srcPeerEvent(text){
 /* Whole-clause listening. Preserve explicit events, modality, and reported
    speech. No inferred feeling, cause, advice or history. Existing exact
    contrast and event recognizers take precedence. */
+/* Speech-ready language for explicit, bounded self-reports. Transform
+   subject and stated modality only. The caller still vets the output
+   against current evidence. Ambiguous clauses keep the older fallback. */
+function srcPeerExpress(text,prior,quiet){
+ var raw=String(text||'').trim().replace(/\.$/,'');
+ if(!raw||raw.length>180||/["“”‘\n\r?!:;]/.test(raw))return '';
+ var t=raw.replace(/’/g,"'");
+ var m=/^I(?:'m| am) looking forward to ([a-z][a-z -]{0,65}),? but I will miss ([a-z][a-z -]{0,65})$/i.exec(t);
+ var plain=function(v){return !/\b(?:I|you|he|she|they|we|said|told|asked|if|when|because|though|while|but|and|or|not|never|might|maybe|would|could|should)\b/i.test(v);};
+ var own=function(v){return v.replace(/\bmy\b/gi,'your').replace(/\bme\b/gi,'you');};
+ if(m&&plain(m[1])&&plain(m[2]))return 'You’re looking forward to '+own(m[1])+', but you will miss '+own(m[2])+'.';
+ m=/^Part of me feels ([a-z][a-z -]{0,40}) and part of me (doesn't|does not)$/i.exec(t);
+ if(m&&plain(m[1]))return 'Part of you feels '+own(m[1])+', and part of you doesn’t.';
+ if(/^I (?:haven't|have not) (?:made a decision|decided(?: yet)?)$/i.test(t))return 'You'+(/^I haven't/i.test(t)?' haven’t':' have not')+t.replace(/^I (?:haven't|have not)/i,'')+'.';
+ if(/^I (?:don't|do not) need to decide(?: how I feel)?(?: today| yet| now)?$/i.test(t))return 'You don’t need to decide'+t.replace(/^I (?:don't|do not) need to decide/i,'').replace(/\bI feel\b/gi,'you feel')+'.';
+ if(/^I have a lot on my mind$/i.test(t))return 'There’s a lot on your mind.';
+ if(/^It was (?:good|nice|great) to see (?:someone|them|my [a-z]+)$/i.test(t))return 'It was '+own(raw.slice(7))+'.';
+ if(!quiet&&/^(?:but )?I (?:didn't|did not) get around to it$/i.test(t)){
+  var p=String(prior||'').trim().replace(/\.$/,'');
+  var q=/^I (hoped|meant|planned|wanted|intended) to (finish|renew|send|write|read|visit|call|return|make|start|complete) ([a-z][a-z -]{0,65})$/i.exec(p);
+  if(q&&plain(q[3]))return 'You '+q[1].toLowerCase()+' to '+q[2].toLowerCase()+' '+own(q[3])+', but you didn’t get around to it.';
+ }
+ return '';
+}
+/* Explicit relationships: preserve time, attribution and stated intention/output.
+   No inferred cause, condition, emotion or decision. */
+function srcPeerRelation(text){
+ var raw=String(text||'').trim().replace(/\.$/,'');
+ if(!raw||raw.length>180||/[."“”‘\n\r?!:;]/.test(raw))return null;
+ var t=raw.replace(/’/g,"'");
+ var affect='(?:worried|afraid|upset|sad|angry|relieved|calm|calmer|happy|glad|ready|excited|tired|frustrated|disappointed|confused|hopeful)';
+ var action='(?:stay|leave|wait|speak up|stay quiet|go home|rest|work|study|ask for help|take a break|say no|say yes|make a decision)';
+ var person='(?:sister|brother|mother|father|friend|partner|colleague|manager|teacher|daughter|son|child|neighbor|neighbour)';
+ var r=function(kind,line){return {kind:kind,line:line};}, m=function(p){return new RegExp(p,'i').exec(t);};
+ var q=m('^I used to (want to|feel) ('+action+'|'+affect+'),? (?:but )?now I (want to|feel) ('+action+'|'+affect+')$');
+ if(q&&q[1].toLowerCase()===q[3].toLowerCase()){
+  var v=q[1].toLowerCase(), valid=new RegExp('^'+(v==='feel'?affect:action)+'$','i');
+  if(valid.test(q[2])&&valid.test(q[4])&&q[2].toLowerCase()!==q[4].toLowerCase())return r('contrast','You used to '+v+' '+q[2]+'. Now you '+v+' '+q[4]+'.');
+ }
+ q=m('^I (was|felt) ('+affect+') (earlier|yesterday|this morning|last night),? (?:but )?now I (am|feel) ('+affect+')$');
+ if(q&&q[2].toLowerCase()!==q[5].toLowerCase())return r('contrast','You '+(q[1].toLowerCase()==='was'?'were':'felt')+' '+q[2]+' '+q[3]+'. Now you '+(q[4].toLowerCase()==='am'?'are':'feel')+' '+q[5]+'.');
+ q=m('^I said I was (fine|okay|all right|alright),? (?:when|but) I was actually ('+affect+')$');
+ if(q)return r('contrast','You said you were '+q[1]+', but you were actually '+q[2]+'.');
+ q=m("^I told myself I(?:'d| would) ("+action+"),? then I (couldn't|could not) (get a word out|say anything|speak up|say no|leave|ask for help)$");
+ if(q)return r('contrast','You told yourself you’d '+q[1]+', then you '+q[2]+' '+q[3]+'.');
+ var task='(?:the|my|a) (?:application|report|project|assignment|letter|form|message|book|course|essay|document)';
+ var duration='(?:all week|all day|for (?:one|two|three|four|five|six|seven|several|a few) (?:days|weeks|hours)|until today)';
+ q=m('^I finally (sent|finished|completed|submitted|returned|wrote) ('+task+') after putting it off ('+duration+')$');
+ if(q)return r('contrast','You finally '+q[1]+' '+q[2].replace(/\bmy\b/gi,'your')+' after putting it off '+q[3]+'.');
+ q=m('^Part of me wants to ('+action+') (and|but) part of me wants to ('+action+')$');
+ if(q&&q[1].toLowerCase()!==q[3].toLowerCase())return r('contrast','Part of you wants to '+q[1]+', '+q[2].toLowerCase()+' part of you wants to '+q[3]+'.');
+ q=m('^My ('+person+') (said|told me) (he|she|they) (felt|was|were) ('+affect+')$');
+ if(q)return r('whole','Your '+q[1]+' '+q[2].replace(/\bme\b/gi,'you')+' '+q[3]+' '+q[4]+' '+q[5]+'.');
+ q=m('^My ('+person+') asked me if I (was|felt) ('+affect+')$');
+ if(q)return r('whole','Your '+q[1]+' asked you if you '+(q[2].toLowerCase()==='was'?'were':'felt')+' '+q[3]+'.');
+ q=m('^(He|She|They) asked me if I (was|felt) ('+affect+')$');
+ if(q)return r('whole',q[1].charAt(0).toUpperCase()+q[1].slice(1).toLowerCase()+' asked if you '+(q[2].toLowerCase()==='was'?'were':'felt')+' '+q[3]+'.');
+ var topic='(?:the|my) (?:timing|task|noise|person|report|letter|meeting|call|appointment|conversation|decision|schedule|plan|message|work)';
+ q=m("^It(?:'s| is) more about ("+topic+") than ("+topic+")$");
+ if(q&&q[1].toLowerCase()!==q[2].toLowerCase())return r('whole','For you, it’s more about '+q[1].replace(/\bmy\b/gi,'your')+' than '+q[2].replace(/\bmy\b/gi,'your')+'.');
+ q=m('^I was talking about ('+topic+')$');
+ if(q)return r('whole','You were talking about '+q[1].replace(/\bmy\b/gi,'your')+'.');
+ q=m('^My ('+person+') called,? and I talked with (him|her|them) for (an hour|a few minutes|two hours|half an hour)$');
+ if(q)return r('whole','Your '+q[1]+' called, and you talked with '+q[2]+' for '+q[3]+'.');
+ return null;
+}
+/* Link only the immediately preceding committed self-report with an
+   explicit continuation. No pronoun resolution, inferred cause or history. */
+function srcPeerAdjacentRelation(text,prior){
+ var a=String(prior||'').trim().replace(/\.$/,''), b=String(text||'').trim().replace(/\.$/,'');
+ if(!a||!b||a.length+b.length>178||/[."“”‘\n\r?!:;]/.test(a)||/[."“”‘\n\r?!:;]/.test(b))return null;
+ if(!/^(?:(?:but )?now I |then I |but I was actually )/i.test(b))return null;
+ var q=srcPeerRelation(a+', '+b.charAt(0).toLowerCase()+b.slice(1));
+ return q&&q.kind==='contrast'?q:null;
+}
 function srcPeerWhole(text,prior,quiet){
  var raw=String(text||'').trim().replace(/\.$/,'');
- if(!raw||raw.length>180||/["“”‘\n?!:;]/.test(raw)||(/\b(?:because|unless|although|when|if|while|as though)\b/i.test(raw)&&!/^my \w+ asked me if i /i.test(raw)))return '';
+ if(!raw||raw.length>180||/["“”‘\n?!:;]/.test(raw)||(/\b(?:because|unless|although|when|if|while|as though)\b/i.test(raw)&&!/^(?:my \w+|he|she|they) asked me if i /i.test(raw)))return '';
  var t=raw.replace(/’/g,"'");
  var noun='(?:(?!and\\b|but\\b|or\\b|i\\b|he\\b|she\\b|they\\b|we\\b|you\\b|said\\b|asked\\b|told\\b|not\\b|never\\b|might\\b|maybe\\b)[a-z][a-z-]*)(?: (?:(?!and\\b|but\\b|or\\b|i\\b|he\\b|she\\b|they\\b|we\\b|you\\b|said\\b|asked\\b|told\\b|not\\b|never\\b|might\\b|maybe\\b)[a-z][a-z-]*)){0,5}';
  var match=function(pattern){return new RegExp(pattern,'i').test(t);};
+ var relation=!quiet?srcPeerRelation(raw):null;
+ if(relation&&relation.kind==='whole')return relation.line;
+ var express=srcPeerExpress(raw,prior,quiet);
+ if(express)return express;
  var quote=function(s){return 'I hear you: “'+s+'”.';};
  var safeClause=function(s){return !/\b(?:said|asked|told|thought|wondered|might|maybe|probably|could|would|should|not|never|he|she|they|we|you|his|her|their)\b/i.test(s)&&!/\b\w+n['’]t\b/i.test(s);};
  var say=function(s){return s.replace(/^I was\b/i,'You were').replace(/^I\b/i,'You').replace(/\bmy\b/gi,'your').replace(/\bme\b/gi,'you').replace(/\bI\b/g,'you')+'.';};
@@ -4096,7 +4194,10 @@ function srcPeerWhole(text,prior,quiet){
  var intention='I (?:hoped|meant|planned|wanted|intended) to (?:finish|renew|send|write|read|visit|call|return|make|start|complete) '+noun;
  if(match('^(?:'+intention+'|I ended up (?:returning|making|finishing|writing|sending|taking|going to|reading) '+noun+')$')&&safeClause(t))return say(raw);
  if(match('^'+intention+',? but I (?:ran out of time|forgot|got distracted|missed it)$')&&safeClause(t))return say(raw);
- if(match('^(?:the|my) '+noun+' was late and I missed '+noun+'$')&&safeClause(t))return quote(raw);
+ if(match('^(?:the|my) '+noun+' was late and I missed '+noun+'$')&&safeClause(t)){
+  var line=say(raw);
+  return line.charAt(0).toUpperCase()+line.slice(1);
+ }
  if(/^(?:It was (?:good|nice|great) to see (?:someone|them|my [a-z]+)|I was talking about (?:the|my) [a-z][a-z-]*(?: [a-z][a-z-]*){0,4}|It(?:'s| is) more about .+ than .+)$/i.test(t)&&!/\b(?:said|asked|told|you|we|he|she|they)\b/i.test(t))return quote(raw);
  if(!quiet&&/^(?:but )?I (?:didn't|did not) get around to it$/i.test(t)&&new RegExp('^'+intention+'\\.?$','i').test(String(prior||'')))return 'You mentioned “'+prior.replace(/\.$/,'')+'”, and now “'+raw+'”.';
  return '';
@@ -4119,6 +4220,322 @@ function srcPeerDropEarlierWords(heardLines,words){
  var collision=(words||[]).some(function(w){var term=norm(w);return term.trim()&&line.indexOf(term)>=0;});
  return collision?{lines:heardLines.lines.slice(1),sp:''}:heardLines;
 }
+/* Speak a supported, explicit clause pair as conversation rather than
+   reading two quotations aloud. The existing recognizer owns acceptance.
+   Ambiguous address, nested speech or perspective stays verbatim. */
+function srcPeerSpeakableContrast(text,peer){
+ if(!peer||peer!==srcPeerClausePair(text))return peer;
+ var raw=String(text||'').trim().replace(/\.$/,'');
+ var pair=/^(I .+?),?\s+(but|yet|and)\s+(I .+)$/i.exec(raw);
+ if(!pair)return peer;
+ var a=pair[1], b=pair[3];
+ var ambiguous=/\b(?:you|your|yours|yourself|he|she|they|we|him|her|them|his|their|our|us|myself|ourselves|themselves|himself|herself|say|said|tell|told|ask|asked|think|thought|wonder|wondered|believed|knew|heard|saw|felt like|feel like|as if)\b/i;
+ if(ambiguous.test(a)||ambiguous.test(b)||/\bI\b/i.test(a.slice(2))||/\bI\b/i.test(b.slice(2)))return peer;
+ var person=function(v){
+  return v.replace(/^I was\b/i,'you were').replace(/^I am\b/i,'you are')
+   .replace(/^I\b/i,'you').replace(/\bmy\b/gi,'your').replace(/\bme\b/gi,'you');
+ };
+ var first=person(a);
+ return first.charAt(0).toUpperCase()+first.slice(1)+', '+pair[2].toLowerCase()+' '+person(b)+'.';
+}
+
+/* A local discourse representation. Parse an explicit self-report into a
+   proposition (speaker, stance, time, polarity, topic, task, stage).
+   This is a small grammar, not a lookup table of complete replies. Open
+   topic spans are copied, never guessed. No diagnosis, inferred cause,
+   private history or ungrounded referent. The current entry is the limit.
+   An unresolved or ambiguous phrase returns no proposition. */
+function srcPeerDiscourseFrame(input){
+ var raw=String(input||'').trim().replace(/\.$/,'').replace(/’/g,"'");
+ if(!raw||raw.length>180||/["“”‘\n\r.!?:;]/.test(raw))return null;
+ var words=raw.split(/\s+/), low=words.map(function(w){return w.toLowerCase();});
+ var at=0, time='';
+ if(low[0]==='now'){time='now';at++;}
+ if(low[at]!=='i')return null;at++;
+ if(low[at]==='now'){if(time)return null;time='now';at++;}
+ var verb=low[at++], polarity='positive', stance='', stage='', topic='', task='', affect='', gerund='';
+ // Explicit negative auxiliaries are part of the proposition, not a cue
+ // that can be dropped during realization. Do not double-negate.
+ var auxiliaryNegative=false;
+ if((verb==="don't"||verb==="didn't")&&low[at]==='feel'){
+  auxiliaryNegative=true;polarity='negative';verb=verb==="didn't"?'felt':'feel';at++;
+ }else if((verb==='do'||verb==='did')&&low[at]==='not'&&low[at+1]==='feel'){
+  auxiliaryNegative=true;polarity='negative';verb=verb==='did'?'felt':'feel';at+=2;
+ }
+ var span=function(start,end){
+  var w=words.slice(start,end), l=low.slice(start,end);
+  if(!w.length||w.length>8||w.some(function(x){return !/^[a-z][a-z-]*$/i.test(x);}))return '';
+  if(l.some(function(x){return /^(i|you|your|yours|he|she|they|we|him|her|them|his|their|our|us|me|myself|itself|and|but|or|yet|if|when|because|unless|although|while|who|which|that|said|says|asked|told|think|thought|wonder|believe|not|never|maybe|might|could|would|should|always|everyone|nobody)$/.test(x);}))return '';
+  return w.join(' ');
+ };
+ var key=function(v){return v.toLowerCase();};
+ var say=function(v){return v.replace(/\bmy\b/gi,'your');};
+ if(verb==='felt'||verb==='feel'){
+  var about=low.indexOf('about',at);
+  if(about<0)return null;
+  var states=low.slice(at,about);
+  if(states[0]==='not'){if(auxiliaryNegative)return null;polarity='negative';states.shift();}
+  if(states.length===2&&/^(more|less|still|very)$/.test(states[0])){}
+  else if(states.length!==1)return null;
+  if(!/^(afraid|angry|anxious|ashamed|calm|confident|confused|disappointed|excited|frustrated|glad|grateful|guilty|happy|hopeful|nervous|overwhelmed|relieved|sad|secure|tense|uncertain|uneasy|unsure|upset|worried)$/.test(states[states.length-1]))return null;
+  topic=span(about+1,words.length);if(!topic||/^(it|this|something|anything)$/i.test(topic))return null;
+  affect=states.join(' ');
+  return {kind:'affect',speaker:'self',time:time,tense:verb==='felt'?'past':'present',polarity:polarity,affect:affect,topic:key(topic),spokenTopic:say(topic)};
+ }
+ // A bounded morphology table relates an action to its own gerund. The
+ // object is open vocabulary, not a predefined list of tasks.
+ var morphology={repair:'repairing',paint:'painting',repaint:'repainting',write:'writing',read:'reading',build:'building',clean:'cleaning',sort:'sorting',organize:'organizing',organise:'organising',finish:'finishing',prepare:'preparing',review:'reviewing',edit:'editing',pack:'packing',plan:'planning',complete:'completing',assemble:'assembling',restore:'restoring',replace:'replacing',polish:'polishing',wash:'washing',design:'designing',draft:'drafting',record:'recording',practice:'practicing',practise:'practising',study:'studying',learn:'learning',check:'checking',fix:'fixing',update:'updating',sign:'signing',submit:'submitting',schedule:'scheduling',install:'installing',publish:'publishing',send:'sending',renew:'renewing',file:'filing',translate:'translating',measure:'measuring'};
+ if(/^(wanted|planned|hoped|intended|meant|want|plan|hope|intend)$/.test(verb)&&low[at]==='to'){
+  stage='intention';stance=verb;at++;
+ }else if(/^(started|began|continued|finished|completed)$/.test(verb)){
+  stage=/^(finished|completed)$/.test(verb)?'outcome':'progress';stance=verb;
+ }else return null;
+ if(stage!=='intention'&&at===words.length-1&&low[at]==='it')
+  return {kind:'task',speaker:'self',time:time,stage:stage,stance:stance,ref:'it',polarity:polarity};
+ var action=low[at++];
+ if(stage==='intention'){
+  if(!Object.prototype.hasOwnProperty.call(morphology,action))return null;
+  gerund=morphology[action];
+ }else{
+  gerund=action;action=Object.keys(morphology).filter(function(k){return morphology[k]===gerund;})[0];
+  if(!action)return null;
+ }
+ topic=span(at,words.length);
+ if(!topic||!/^(?:the |my )/i.test(topic)||/^(?:the|my) (?:thing|stuff|one)$/i.test(topic))return null;
+ task=action+' '+key(topic);
+ return {kind:'task',speaker:'self',time:time,stage:stage,stance:stance,polarity:polarity,task:task,action:action,gerund:gerund,spokenTopic:say(topic)};
+}
+function srcPeerDiscourseCompose(turns){
+ if(!Array.isArray(turns)||!turns.length||turns.length>3)return null;
+ var current=String(turns[turns.length-1]||'');
+ // Explicit contrast within one turn: keep both stated experiences and
+ // their own distinct topics, not an emotional label inferred from a seat.
+ var parts=current.trim().replace(/\.$/,'').split(/,?\s+(but|yet|and)\s+(?=I\s)/i);
+ if(parts.length===3){
+  var a=srcPeerDiscourseFrame(parts[0]), b=srcPeerDiscourseFrame(parts[2]);
+  if(a&&b&&a.kind==='affect'&&b.kind==='affect'&&a.topic!==b.topic&&a.affect!==b.affect){
+   var feeling=function(f){return (f.polarity==='negative'?(f.tense==='past'?'didn’t feel':'don’t feel'):(f.tense==='past'?'felt':'feel'))+' '+f.affect+' about '+f.spokenTopic;};
+   return {kind:'contrast',line:'You '+feeling(a)+', '+parts[1].toLowerCase()+' you '+feeling(b)+'.',support:current};
+  }
+ }
+ if(turns.length!==3)return null;
+ var f=turns.map(srcPeerDiscourseFrame), x=f[0],y=f[1],z=f[2];
+ if(!x||!y||!z||x.kind!==y.kind||y.kind!==z.kind)return null;
+ if(x.kind==='task'){
+  // Require two consecutive, explicitly named instances of the same
+  // task before resolving a single "it". No across-topic coreference.
+  if(x.stage!=='intention'||!/^(wanted|planned|hoped|intended|meant)$/.test(x.stance)||y.stage!=='progress'||z.stage!=='outcome'||!x.task||x.task!==y.task||(!z.ref&&z.task!==x.task))return null;
+  var progress=y.stance==='continued'?'kept working on it':'got started';
+  return {kind:'task_progress',line:'You '+x.stance+' to '+x.action+' '+x.spokenTopic+'. You '+progress+', and you’ve '+z.stance+' it.',support:turns.join('\n')};
+ }
+ if(x.kind==='affect'&&x.topic===y.topic&&y.topic===z.topic&&z.time==='now'&&z.tense==='present'&&
+    x.polarity==='positive'&&y.polarity==='positive'&&z.polarity==='positive'&&x.affect!==z.affect&&y.affect===x.affect){
+  return {kind:'transition',line:'You '+(x.tense==='past'?'felt':'feel')+' '+x.affect+' about '+x.spokenTopic+'. Now you feel '+z.affect+'.',support:turns.join('\n')};
+ }
+ return null;
+}
+/* A session-local view derived from the existing exact committed rows.
+   Edits, topic reset, an uncommitted tail, safety or any explicit boundary
+   cut the window. It is never saved or sent as a second transcript. */
+function srcPeerDiscourseWindow(rows,text,from,limit){
+ limit=limit===6?6:3;
+ if(typeof text!=='string'||!Number.isInteger(from)||from<0||srcSafe(text))return [];
+ var me=rows.filter(function(r){return r.w==='me';}), latest=me[me.length-1], out=[];
+ if(!srcPeerRowMatches(latest,text)||latest.a<from||latest.b!==text.trimEnd().length)return out;
+ for(var i=me.length-1;i>=0&&out.length<limit;i--){
+  var r=me[i], next=me[i+1];
+  if(!srcPeerRowMatches(r,text)||r.a<from||srcSafe(r.t)||srcIntent(r.t)||r.scope||
+     (next&&(r.b>next.a||/\S/.test(text.slice(r.b,next.a)))))break;
+  out.unshift(r.t);
+ }
+ return out;
+}
+
+
+/* A correction is a revision of a stated proposition, not a verdict on
+   a computed record. Match the topic and ownership before replacing what
+   the person meant. A new subject, another speaker, and uncertainty are
+   distinct. All returns carry the exact local support used by srcVetSay. */
+function srcPeerDiscourseNext(turns){
+ if(!Array.isArray(turns)||turns.length<1||turns.length>3)return null;
+ var current=String(turns[turns.length-1]||'').trim();
+ if(!current||current.length>180)return null;
+ var previous=turns.length>1?srcPeerDiscourseFrame(turns[turns.length-2]):null;
+ var correction=/^(?:Actually|I mean|To be clear),\s+(.+)$/i.exec(current);
+ var self=srcPeerDiscourseFrame(correction?correction[1]:current);
+ // Carry only a verified self-correction into another statement about
+ // that same subject. No saved verdict or record changes here.
+ if(!previous&&turns.length===3&&self&&self.kind==='affect'&&(correction||self.time==='now')){
+  var earlier=srcPeerDiscourseFrame(turns[0]);
+  var amended=/^(?:Actually|I mean|To be clear),\s+(.+)$/i.exec(String(turns[1]||'').trim());
+  var revised=amended&&srcPeerDiscourseFrame(amended[1]);
+  if(earlier&&revised&&earlier.kind==='affect'&&revised.kind==='affect'&&
+     earlier.topic===revised.topic&&revised.topic===self.topic&&earlier.tense===revised.tense&&
+     (earlier.affect!==revised.affect||earlier.polarity!==revised.polarity))previous=revised;
+ }
+ var sayFeeling=function(f){
+  return (f.polarity==='negative'?(f.tense==='past'?'didn’t feel':'don’t feel'):(f.tense==='past'?'felt':'feel'))+' '+f.affect+' about '+f.spokenTopic;
+ };
+ var answer=function(kind,line,support){return {kind:kind,line:line,support:support||current};};
+ var pair=turns.slice(-2).join('\n');
+ // Resolve "it" only after two consecutive, explicit, same-subject
+ // self-reports. The last statement still owns tense and polarity.
+ if(turns.length===3&&previous&&previous.kind==='affect'){
+  var earlierRef=srcPeerDiscourseFrame(turns[0]);
+  var ref=/^((?:Actually, |I mean, |To be clear, )?(?:Now )?I (?:now )?(?:feel|felt|do not feel|did not feel|don't feel|didn't feel) [^.!?:;]+ about )it\.?$/i.exec(current.replace(/’/g,"'"));
+  if(earlierRef&&earlierRef.kind==='affect'&&earlierRef.topic===previous.topic&&
+     /^(?:the|my) [a-z-]+$/i.test(previous.topic)&&
+     !/ (?:thing|stuff|one|other|same|rest|past|future|everything|nothing)$/i.test(previous.topic)&&ref){
+   var named=ref[1]+previous.topic+'.';
+   var rev=/^(?:Actually|I mean|To be clear),\s+(.+)$/i.exec(named);
+   var resolved=srcPeerDiscourseFrame(rev?rev[1]:named);
+   if(resolved&&resolved.kind==='affect'&&(!rev||
+     (resolved.tense===previous.tense&&(resolved.affect!==previous.affect||resolved.polarity!==previous.polarity)))){
+    return answer(rev?'correction':'referent',(rev?(/^I mean,/i.test(current)?'I see. ':'Got it. '):'')+'You '+sayFeeling(resolved)+'.',turns.join('\n'));
+   }
+  }
+ }
+ if(correction){
+  // Explicit correction of the current topic. Do not replay the replaced
+  // feeling, nor assert that an earlier event or record was erased.
+  if(previous&&previous.kind==='affect'&&self&&self.kind==='affect'&&
+    previous.topic===self.topic&&previous.tense===self.tense&&
+    (previous.affect!==self.affect||previous.polarity!==self.polarity))
+   return answer('correction',(/^I mean,/i.test(current)?'I see. ':'Got it. ')+'You '+sayFeeling(self)+'.',pair);
+  // Attribution is explicit; do not turn another person's report into
+  // an inference about the speaker. Only a named relationship, not an
+  // unresolved third-person pronoun, can be corrected here.
+  var other=/^my (sister|brother|mother|father|friend|partner|colleague|teacher|manager|child|son|daughter|neighbor|neighbour) (felt|feels) (.+)$/i.exec(correction[1]);
+  if(other&&previous&&previous.kind==='affect'){
+   var attributed=srcPeerDiscourseFrame('I '+(other[2].toLowerCase()==='felt'?'felt':'feel')+' '+other[3]);
+   if(attributed&&attributed.topic===previous.topic&&attributed.tense===previous.tense&&attributed.polarity==='positive')
+    return answer('attribution','Your '+other[1]+' '+other[2]+' '+attributed.affect+' about '+attributed.spokenTopic+'.',pair);
+  }
+  return null;
+ }
+ if(previous&&self&&previous.kind==='affect'&&self.kind==='affect'){
+  if(previous.topic===self.topic&&previous.tense==='past'&&self.time==='now'&&self.tense==='present'&&
+     previous.polarity==='positive'&&self.polarity==='positive'&&previous.affect!==self.affect)
+   return answer('transition','You '+sayFeeling(previous)+'. Now you feel '+self.affect+'.',pair);
+  if(previous.topic!==self.topic&&self.time!=='now')
+   return answer('current','You '+sayFeeling(self)+'.',current);
+ }
+ if(previous&&self&&previous.kind==='task'&&self.kind==='task'&&self.task&&previous.task){
+  // Two explicitly named tasks are sufficient when they agree exactly.
+  // A pronoun alone is not: the three-turn rule still owns that case.
+  if(previous.stage==='intention'&&/^(wanted|planned|hoped|intended|meant)$/.test(previous.stance)&&
+    previous.task===self.task&&(self.stage==='progress'||self.stage==='outcome'))
+   return answer('task_progress','You '+previous.stance+' to '+previous.action+' '+previous.spokenTopic+
+    ', and you’ve '+(self.stage==='outcome'?self.stance+' it':self.stance==='continued'?'kept working on it':self.stance==='began'?'begun':'started')+'.',pair);
+  if(previous.task!==self.task&&self.stage==='progress')
+   return answer('current','You '+self.stance+' '+self.gerund+' '+self.spokenTopic+'.',current);
+ }
+ // Preserve a possible action as possible. Reuse the task parser for the
+ // action/object grammar; the modal is not interpreted as an intention,
+ // completed event or suggestion. A prior topical frame is required here.
+ var modal=/^I (might|may) (.+?)\.?$/i.exec(current);
+ if(previous&&modal){
+  var candidate=srcPeerDiscourseFrame('I wanted to '+modal[2]);
+  // Modal-only actions: reuse the bounded object parser without treating
+  // the possible action as a completed or intended task.
+  if(!candidate){
+   var extra=/^(cancel|reschedule|attend) (.+)$/i.exec(modal[2]);
+   var parsed=extra&&srcPeerDiscourseFrame('I wanted to check '+extra[2]);
+   if(parsed&&parsed.kind==='task'){
+    var action=extra[1].toLowerCase();
+    candidate={kind:'task',action:action,task:action+' '+parsed.task.slice('check '.length),spokenTopic:parsed.spokenTopic};
+   }
+  }
+  if(candidate&&candidate.kind==='task'){
+   // Link an explicitly stated current feeling to a possible
+   // action on the exact same named subject. Never infer a cause or decision.
+   if(previous.kind==='affect'&&previous.tense==='present'&&previous.polarity==='positive'&&
+      candidate.task===candidate.action+' '+previous.topic)
+    return answer('uncertainty','You '+sayFeeling(previous)+', and you '+modal[1].toLowerCase()+' '+candidate.action+' it.',pair);
+   return answer('uncertainty','You '+modal[1].toLowerCase()+' '+candidate.action+' '+candidate.spokenTopic+'.',current);
+  }
+ }
+ return null;
+}
+
+
+/* A longer explicit trajectory. Every intervening proposition must name
+   exactly the same task and describe its progress. One final "it" may be
+   resolved from that uninterrupted chain. No skip-over topic matching.
+   Keep the window bounded and express the progress without replaying
+   the transcript or implying a duration, cause, or unstated feeling. */
+/* Continue an uninterrupted chain of explicit self-corrections.
+   Every revision must refer to the same named subject and tense,
+   with a real change in the stated feeling or polarity. Never carry
+   a correction across another speaker, a topic boundary or a question.
+   The existing two-turn realization owns the final wording. */
+function srcPeerDiscourseRevisedChain(turns){
+ if(!Array.isArray(turns)||turns.length<4||turns.length>6)return null;
+ var first=srcPeerDiscourseFrame(turns[0]), previous=first, body='';
+ if(!first||first.kind!=='affect')return null;
+ for(var i=1;i<turns.length-1;i++){
+  var m=/^(?:Actually|I mean|To be clear),\s+(.+)$/i.exec(String(turns[i]||'').trim());
+  var next=m&&srcPeerDiscourseFrame(m[1]);
+  if(!next||next.kind!=='affect'||next.topic!==first.topic||next.tense!==first.tense||
+     (next.affect===previous.affect&&next.polarity===previous.polarity))return null;
+  previous=next;body=m[1];
+ }
+ var current=String(turns[turns.length-1]||'').trim();
+ var answer=srcPeerDiscourseNext([body,current]);
+ if(!answer||!/^(?:correction|transition)$/.test(answer.kind))return null;
+ return {kind:answer.kind,line:answer.line,support:turns.join('\n')};
+}
+
+
+/* Choose the longest contiguous valid correction suffix of the scoped
+   committed window. Do not skip intervening turns or include unrelated
+   preceding support. Existing window and evidence checks still apply. */
+function srcPeerDiscourseCorrectionSuffix(turns){
+ if(!Array.isArray(turns)||turns.length<4||turns.length>6)return null;
+ for(var i=0;i<=turns.length-4;i++){
+  var answer=srcPeerDiscourseRevisedChain(turns.slice(i));
+  if(answer)return answer;
+ }
+ return null;
+}
+
+function srcPeerDiscourseLong(turns){
+ if(!Array.isArray(turns)||turns.length<4||turns.length>6)return null;
+ var f=turns.map(srcPeerDiscourseFrame), first=f[0], last=f[f.length-1];
+ if(!first||!last||first.kind!=='task'||first.stage!=='intention'||!first.task||
+    !/^(wanted|planned|hoped|intended|meant)$/.test(first.stance)||
+    last.kind!=='task'||last.stage!=='outcome'||(!last.ref&&last.task!==first.task))return null;
+ var middle=f.slice(1,-1);
+ if(!middle.every(function(x,k){return x&&x.kind==='task'&&x.stage==='progress'&&x.task===first.task&&
+   (k===0?/^(started|began)$/.test(x.stance):x.stance==='continued');}))return null;
+ return {kind:'task_progress',line:'You '+first.stance+' to '+first.action+' '+first.spokenTopic+
+   '. You kept working on it, and you’ve '+last.stance+' it.',support:turns.join('\n')};
+}
+/* A question-shaped self-report is not a confirmed feeling. It is
+   appropriate to state our uncertainty without turning it into a new
+   probing question or interpreting the person's emotional state. */
+function srcPeerDiscourseQuestion(turns){
+ if(!Array.isArray(turns)||!turns.length)return null;
+ var current=String(turns[turns.length-1]||'').trim();
+ // A question about another person's feeling is not a self-report
+ // or a confirmed attribution. Require an exact preceding named subject.
+ var other=/^(?:Actually, |I mean, |To be clear, )?my (sister|brother|mother|father|friend|partner|colleague|teacher|manager|child|son|daughter|neighbor|neighbour) (felt|feels) ([^?]+)\?$/i.exec(current);
+ if(other&&turns.length>=2){
+  var prior=srcPeerDiscourseFrame(turns[turns.length-2]);
+  var verb=other[2].toLowerCase(), named=srcPeerDiscourseFrame('I '+(verb==='felt'?'felt':'feel')+' '+other[3]);
+  if(prior&&named&&prior.kind==='affect'&&named.kind==='affect'&&
+     named.topic===prior.topic&&named.tense===prior.tense&&named.polarity==='positive')
+   return {kind:'uncertainty_question',line:'I’m not sure if you mean your '+other[1].toLowerCase()+' '+verb+' '+named.affect+' about '+named.spokenTopic+'.',support:current};
+ }
+ if(!/^I (?:feel|felt) [^?]+\?$/i.test(current))return null;
+ var f=srcPeerDiscourseFrame(current.slice(0,-1));
+ if(!f||f.kind!=='affect'||f.polarity!=='positive')return null;
+ return {kind:'uncertainty_question',line:'I’m not sure if you mean you '+(f.tense==='past'?'felt':'feel')+' '+f.affect+' about '+f.spokenTopic+'.',support:current};
+}
+
+function srcPeerDiscourseDefersAsk(h){
+ return !!h&&typeof h.sp==='string'&&/^contrast\|discourse\|(?:transition|correction|attribution|uncertainty_question|referent)\|/.test(h.sp);
+}
 function srcHeardLines(noAsk){
  if(noAsk)return {lines:SRC_QUIET_HEARD.slice(), sp:''};
  var t=null, done=[], pend=null, previous=null, latest=null;
@@ -4129,6 +4546,27 @@ function srcHeardLines(noAsk){
  if(!latest||latest!==srcLatestUserTurn())return {lines:SRC_HEARD.slice(),sp:''};
  var prior=srcPeerAdjacent(previous,latest,ST_TEXT,SRC_FROM);
  var peer=t&&!srcSafe(t)?srcPeerContrast(t,prior):'';
+ var relation=!peer&&t&&!srcSafe(t)?srcPeerRelation(t):null;
+ if(relation&&relation.kind==='contrast'&&srcVetSay(relation.line,{text:t,ledger:evLedger(t,[],{})},null).ok)peer=relation.line;
+ if(!peer&&t&&prior&&!srcSafe(t)){
+  var link=srcPeerAdjacentRelation(t,prior);
+  if(link&&srcVetSay(link.line,{text:prior+'\n'+t,ledger:evLedger(t,[],{})},null).ok)peer=link.line;
+ }
+ // A compositional discourse answer is the next listening fallback.
+ // Existing accepted direct replies retain priority. The exact support
+ // window is vetted locally, and the existing reply lifecycle owns speech.
+ if(!peer){
+  var fullWindow=srcPeerDiscourseWindow(SRC_CHAT,ST_TEXT,SRC_FROM,6), windowRows=fullWindow.slice(-3);
+  var discourse=srcPeerDiscourseCorrectionSuffix(fullWindow)||srcPeerDiscourseLong(fullWindow)||srcPeerDiscourseCompose(windowRows)||srcPeerDiscourseNext(windowRows)||srcPeerDiscourseQuestion(windowRows);
+  if(discourse){
+   var dk='contrast|discourse|'+discourse.kind+'|'+discourse.line.toLowerCase();
+   if(!done.some(function(r){return r.sp===dk;})&&srcVetSay(discourse.line,{text:discourse.support,ledger:evLedger(t,[],{})},null).ok)
+    return {lines:[discourse.line].concat(SRC_HEARD),sp:dk};
+  }
+ }
+ // Prefer a grounded conversational rendering, never bypass the original vet.
+ var spoken=srcPeerSpeakableContrast(t,peer);
+ if(spoken!==peer&&srcVetSay(spoken,{text:prior?prior+'\n'+t:t,ledger:evLedger(t,[],{})},null).ok)peer=spoken;
  var peerKey='contrast|'+peer.toLowerCase();
  if(peer&&!done.some(function(r){return r.sp===peerKey;})&&
     srcVetSay(peer,{text:prior?prior+'\n'+t:t,ledger:evLedger(t,[],{})},null).ok)
@@ -6613,6 +7051,34 @@ function srcVoiceReconcilePeer(){
    Use small pitch-preserving changes only for spontaneous, current peer
    speech. Keep requests, safety, history and explicit playback at the
    provider's original rate. Never send new information to the provider. */
+/* Fixed provider delivery follows the reply's structure, not an inferred
+   mood. Safety, history, narration and explicit playback retain frame. */
+function srcPeerVoiceStyle(ticket,text,o){
+ o=o||{};
+ if(!ticket||o.force||o.rest||o.quiet||o.historyGrant||ticket.q!==text||!String(text||'').trim())return 'frame';
+ if(/^ask\|/.test(ticket.key||'')&&/\?$/.test(text))return 'peer_question';
+ var mark=String(ticket.sp||'');
+ // Composed, vetted multi-clause replies carry a different exact marker.
+ // Select delivery from that reply alone, never from an inferred feeling.
+ if(ticket.key==='say|'&&!/\?/.test(text)){
+  var reflectKinds=['contrast','transition','task_progress'];
+  if(reflectKinds.some(function(k){return mark==='contrast|discourse|'+k+'|'+text.toLowerCase();})||
+     (mark==='contrast|discourse|uncertainty|'+text.toLowerCase()&&/, and you (?:might|may) /i.test(text)))
+   return 'peer_reflect';
+ }
+ if(mark==='contrast|'+text.toLowerCase()||
+    (mark==='whole|'+text.toLowerCase()&&/\b(?:but|yet|instead|part of you)\b/i.test(text)))return 'peer_reflect';
+ if(!/[?]/.test(text)&&String(text).trim().split(/\s+/).length<=6)return 'peer_brief';
+ return 'peer';
+}
+/* Old servers reject an unknown style before charging. Retry once on a
+   current reply only; never retry quota, provider, or authentication errors. */
+function srcPeerVoiceRequest(text,style,current,send){
+ return Promise.resolve(send(text,style)).then(function(r){
+  if(style!=='frame'&&r&&!r.ok&&r.status===400&&!r.late&&current())return send(text,'frame');
+  return r;
+ });
+}
 function srcPeerCadence(ticket,text,o){
  o=o||{};
  if(!ticket||o.force||o.rest||o.quiet||o.historyGrant||ticket.q!==text)return 1;
@@ -6684,7 +7150,10 @@ function stSrcSpeak(line,o){
   fin(false);
  };
  var request;
- try{request=authVoice(text,'frame');}
+ try{request=srcPeerVoiceRequest(text,srcPeerVoiceStyle(peerTicket,text,o),function(){
+  return seq===SRC_VOICE.seq&&(!peerTicket||srcPeerVoiceCurrent(peerTicket))&&
+   (!historyGrant||srcHistoryAllowed(historyGrant))&&!(ST_LISTEN&&ST_LIVE&&String(ST_LIVE).trim());
+ },authVoice);}
  catch(e){requestFailed(); return;}
  Promise.resolve(request).then(function(r){
   if(seq!==SRC_VOICE.seq){ fin(false); return; }

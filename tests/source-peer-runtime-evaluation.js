@@ -7,14 +7,16 @@
 'use strict';
 const fs=require('fs'), path=require('path'), crypto=require('crypto'), assert=require('node:assert/strict');
 const {pathToFileURL}=require('url');
-const fixture=require('./fixtures/source_peer_runtime_r054_v1.json');
+const paired=process.argv.includes('--paired-r080');
+const rawPaired=paired?require('./fixtures/source_peer_r080_paired_v1.json'):null;
+const fixture=paired?{version:rawPaired.version,scope:rawPaired.scope,scenarios:rawPaired.cases.map(s=>({...s,review:s.expect}))}:require('./fixtures/source_peer_runtime_r054_v1.json');
 function validFixture(f){
  const ids=new Set();
- assert.equal(f.version,'source-peer-runtime-r054-v1');
- assert.equal(f.scenarios.length,12);
+ assert.equal(f.version,paired?'source-peer-r080-paired-v1':'source-peer-runtime-r054-v1');
+ assert.equal(f.scenarios.length,paired?24:12);
  for(const s of f.scenarios){
   assert.ok(s.id&&!ids.has(s.id)&&s.review);ids.add(s.id);
-  assert.equal(s.turns.length,3);
+  if(paired)assert.ok(s.turns.length>=2&&s.turns.length<=3);else assert.equal(s.turns.length,3);
   for(const t of s.turns)assert.ok(typeof t==='string'&&t.trim()===t&&t.length>0);
  }
 }
@@ -115,6 +117,7 @@ async function main(){
  const result={version:fixture.version,artifactSHA256:hash,scope:fixture.scope,metrics:summary(scenarios),scenarios};
  // A successful collection is not a quality pass. Human ratings are external.
  console.log(JSON.stringify(result,null,2));
- if(result.metrics.turns!==36||result.metrics.retained!==36||result.metrics.completePrefixTurns!==36||result.metrics.pageErrors)process.exitCode=1;
+ const expectedTurns=fixture.scenarios.reduce((n,s)=>n+s.turns.length,0);
+ if(result.metrics.turns!==expectedTurns||result.metrics.retained!==expectedTurns||result.metrics.completePrefixTurns!==expectedTurns||result.metrics.pageErrors)process.exitCode=1;
 }
 main().catch(e=>{console.error(e);process.exitCode=1;});

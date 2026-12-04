@@ -172,6 +172,7 @@ function evLedger(text,entries,o){
      still said:'other' and still counted for nobody. It carries the flag
      and the stretch the page's own aside quotes (asideOf), so Source AI can
      ask whose it is in the person's own letters. */
+  if(m.question)x.question=true;
   if(m.unclear&&!m.neg){x.unclear=true; x.quote=t.slice(m.whoFrom!=null?m.whoFrom:m.s,m.e);}
   out.ev.push(x);});
  /* EVIDENCE, the behaviours, SK3. srcBehave's rows, each with the kind of

@@ -579,5 +579,172 @@ g('SK1b · a correction\'s own words are kept with the entry, now the privacy wo
  const num=rec([{seat:seat,v:'fix',fix:7}]);
  ok(!num.ok,'and words that are not text are refused, never turned into text: '+(num.errs||[]).join(' ').slice(0,100));}
 
+g('Reported yes/no question is observed text, not a self-report or denial');
+{const cases=[
+ [
+  "They asked me if I felt worried.",
+  [
+   "worried"
+  ],
+  [],
+  []
+ ],
+ [
+  "They asked whether I was worried.",
+  [
+   "worried"
+  ],
+  [],
+  []
+ ],
+ [
+  "My sister asked me if I felt worried.",
+  [
+   "worried"
+  ],
+  [],
+  []
+ ],
+ [
+  "She asked me whether I was very angry.",
+  [
+   "angry"
+  ],
+  [],
+  []
+ ],
+ [
+  "They asked me if I felt grief.",
+  [
+   "grief"
+  ],
+  [],
+  []
+ ],
+ [
+  "They asked me if I was not worried.",
+  [
+   "worried"
+  ],
+  [],
+  []
+ ],
+ [
+  "They asked me if I felt worried, but I felt angry.",
+  [
+   "worried"
+  ],
+  [
+   "solar"
+  ],
+  []
+ ],
+ [
+  "They asked me if I felt worried and I said I was angry.",
+  [
+   "worried"
+  ],
+  [
+   "solar"
+  ],
+  []
+ ],
+ [
+  "They asked me if I felt worried. I felt worried.",
+  [
+   "worried"
+  ],
+  [
+   "root"
+  ],
+  []
+ ],
+ [
+  "I felt worried.",
+  [],
+  [
+   "root"
+  ],
+  []
+ ],
+ [
+  "She felt worried.",
+  [],
+  [],
+  []
+ ],
+ [
+  "I was not worried.",
+  [],
+  [],
+  [
+   "worried"
+  ]
+ ],
+ [
+  "They said I felt worried.",
+  [],
+  [
+   "root"
+  ],
+  []
+ ],
+ [
+  "They asked me to say I felt worried.",
+  [],
+  [
+   "root"
+  ],
+  []
+ ],
+ [
+  "They asked me if I felt worried, but I was not angry.",
+  [
+   "worried"
+  ],
+  [],
+  [
+   "angry"
+  ]
+ ],
+ [
+  "They asked me whether I felt worried. I was not worried.",
+  [
+   "worried"
+  ],
+  [],
+  [
+   "worried"
+  ]
+ ],
+ [
+  "My father died.",
+  [],
+  [
+   "heart"
+  ],
+  []
+ ],
+ [
+  "My boss humiliated me.",
+  [],
+  [
+   "solar"
+  ],
+  []
+ ]
+];
+ for(const [t,q,seat,den] of cases){
+  const p=parseStory(t), m=marksOf(t,p), L=evLedger(t,[],{}), h=srcHear(t,null);
+  const eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+  const got={q:m.filter(x=>x.question).map(x=>t.slice(x.s,x.e)),
+   ev:L.ev.filter(x=>x.src==='mark'&&x.question).map(x=>x.text),
+   seat:h.seats.map(x=>x.seat).sort(), claims:Object.keys(L.claims).sort(),
+   den:m.filter(x=>x.neg).map(x=>t.slice(x.s,x.e))};
+  const held=m.filter(x=>x.question).every(x=>x.other&&!x.neg&&!x.unclear)&&L.ev.filter(x=>x.question).every(x=>x.said==='other'&&!x.unclear);
+  const aside=E.asideSay(E.asideOf(t,p));
+  ok(eq(got.q,q)&&eq(got.ev,q)&&eq(got.seat,seat)&&eq(got.claims,seat)&&eq(got.den,den)&&held&&(!q.length||aside.includes('reported question')),'reported question scope: '+JSON.stringify({t,got,q,seat,den,aside}));
+ }}
+
 console.log('\n===== '+P+' passed, '+F+' failed =====');
 process.exit(F?1:0);

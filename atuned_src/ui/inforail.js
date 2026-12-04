@@ -171,11 +171,11 @@ function railChain(r){
 /* the presses, delegated once: the rail is rebuilt on every render */
 document.addEventListener('click',function(e){
  var t=e.target; if(!t||!t.closest)return;
- /* on the Field the ring talks where it is, 1 December (fieldSayPress,
-    ui/stksay.js, has his words); on every other page it still goes to the
-    Journal and presses its hello */
- if(t.closest('.sum-hello')){
-  if(S.tab===TAB.FIELD&&typeof fieldSayPress==='function'){fieldSayPress(); return;}
+ /* The shared Insight ring talks in place. The separate Wisdom ring keeps
+    its existing route; the practitioner rail is not this rail. */
+ var hello=t.closest('.sum-hello');
+ if(hello){
+  if(typeof fieldSayIsRailButton==='function'&&fieldSayIsRailButton(hello)&&typeof fieldSayPress==='function'){fieldSayPress(); return;}
   setTab(TAB.STORY); if(typeof stHello==='function')stHello(); return;}
  var ad=t.closest('[data-irad]');
  if(ad){var n=BY[+ad.getAttribute('data-irad')]; if(n){S.pin=null; runNodeDrill(n);} return;}

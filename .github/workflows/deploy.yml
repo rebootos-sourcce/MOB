@@ -519,6 +519,8 @@ jobs:
           # unnested six-level stack's own real-Chromium walk. Both orphaned
           # the same way avatarpurpose was.
           - { gate: insightread, timeout: 20, command: node tests/insightread.js }
+          # SOURCE shared rail synthetic browser acceptance; measured 24/24 in canonical 46989531855.
+          - { gate: source-insight-conversation, timeout: 20, command: node tests/source-insight-conversation.js }
           - { gate: insightrail, timeout: 20, command: node tests/insightrail.js }
           # ADDED 21 November, the same pattern: avState() now calls wholeOf()
           # for the Avatar page's own hero percent (commit 8ec9e4cf). Real

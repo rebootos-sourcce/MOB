@@ -188,7 +188,7 @@ function stkSayCut(){
  if(STK_SAY.phase==='speak'&&STK_SAY.vseq===SRC_VOICE.seq)srcVoiceCut();
  STK_SAY.phase='idle'; STK_SAY.playing=false; STK_SAY.live='';
  return true;}
-function stkSayIdle(){ stkSayCut(); STK_SAY.line=''; STK_SAY.mode=''; stkSayPaint(); }
+function stkSayIdle(){ stkSayCut(); STK_SAY.line=''; STK_SAY.mode=''; STK_SAY.fscope=null; STK_SAY.fsel=null; stkSayPaint(); }
 /* the well's pin moved, its tab moved, or the pin left: what was being said
    was about something no longer on screen. Read on every railStack. */
 function stkSayHold(){
@@ -248,18 +248,22 @@ function stkSaySpeak(line,listen){
  STK_SAY.phase='speak'; STK_SAY.line=lines.join(' '); STK_SAY.live=''; STK_SAY.playing=false;
  stkSayPaint();
  (function one(i){
+  if(seq!==STK_SAY.seq)return;
+  if(!fieldSayCurrent()||(STK_SAY.mode==='field'&&STK_SAY.fsel&&stSafe())){ stkSayIdle(); return; }
   /* the number stSrcSpeak is about to take. Any other line that goes out
      after this one moves it, and then this line was talked over, not
      finished, so the microphone does not open under it */
   var vseq=SRC_VOICE.seq+1; STK_SAY.vseq=vseq;
   stSrcSpeak(lines[i],{
-   onPlay:function(){ if(seq!==STK_SAY.seq)return; STK_SAY.playing=true; stkSayNote('spoke'); stkSayPaint(); },
+   onPlay:function(){ if(seq!==STK_SAY.seq)return; if(!fieldSayCurrent()||(STK_SAY.mode==='field'&&STK_SAY.fsel&&stSafe())){stkSayIdle();return;} STK_SAY.playing=true; stkSayNote('spoke'); stkSayPaint(); },
    onEnd:function(played){
     if(seq!==STK_SAY.seq)return;
+    if(!fieldSayCurrent()||(STK_SAY.mode==='field'&&STK_SAY.fsel&&stSafe())){ stkSayIdle(); return; }
     if(!played){ if(SRC_VOICE.fail)stkSayNote('fail'+SRC_VOICE.fail); stkSayIdle(); return; }
     if(i+1<lines.length&&vseq===SRC_VOICE.seq){ one(i+1); return; }
     if(listen&&vseq===SRC_VOICE.seq&&stkSayCanHear())stkSayListen(seq); else stkSayIdle(); }});})(0);}
 function stkSayListen(seq){
+ if(seq!==STK_SAY.seq||!fieldSayCurrent()||(STK_SAY.mode==='field'&&STK_SAY.fsel&&stSafe())){stkSayIdle();return;}
  var SR=window.SpeechRecognition||window.webkitSpeechRecognition, rec;
  try{ rec=new SR(); }catch(e){ stkSayIdle(); status('Recording could not start. Press Hear to try again.','fail'); return; }
  rec.continuous=true; rec.interimResults=true; rec.lang='en-US';
@@ -268,6 +272,7 @@ function stkSayListen(seq){
  /* by index, never by text, the ST_REC_DONE rule: a browser that reports a
     final twice must not be answered twice */
  rec.onresult=function(e){ if(seq!==STK_SAY.seq)return;
+  if(!fieldSayCurrent()){ stkSayIdle(); return; }
   var fin='',live='';
   for(var i=e.resultIndex;i<e.results.length;i++){
    var t=e.results[i][0].transcript;
@@ -281,6 +286,7 @@ function stkSayListen(seq){
  /* the browser ends a continuous recording on its own; while the button
     still says Listening that end is the browser's, so it starts again */
  rec.onend=function(){ if(seq!==STK_SAY.seq||STK_SAY.rec!==rec)return;
+  if(!fieldSayCurrent()||(STK_SAY.mode==='field'&&STK_SAY.fsel&&stSafe())){ stkSayIdle(); return; }
   try{ rec.start(); }catch(e){ stkSayIdle(); }};
  STK_SAY.phase='listen'; STK_SAY.live=''; STK_SAY.rec=rec;
  try{ rec.start(); }catch(e){ STK_SAY.rec=null; stkSayIdle(); status('Recording could not start. Press Hear to try again.','fail'); return; }
@@ -388,16 +394,63 @@ function stkSayRelease(o){
    and a second press stop it the way they stop the well's button. Leaving
    the Field stops it (fieldSayLeave, called by railTab on every tab change).
    ============================================================ */
+/* The shared Insight rail talks in place. Bind the actual tab, profile and
+   selection identity. None of this identity is sent to the voice server. */
+/* Record and plan binding use the same loaded-record and sight authority as
+   the trace cards. This is an in-memory revocation token, not an upload. */
+function fieldSayVersion(p){
+ if(!p||typeof p.id!=='string'||!p.id||S.rec!==p.id||typeof lockSees!=='function')return null;
+ try{return JSON.stringify([p.updated||null,(p.story&&p.story.entries||[]).length,
+  S.charge,S.replace,S.addr,S.law,S.doms,S.arcs,S.roots,
+  ['sab','cx','hy','sup','mask','reg'].map(function(k){return !!lockSees(k);})]);}
+ catch(e){return null;}}
+function fieldSayAllowed(sel){
+ if(!sel||!Object.prototype.hasOwnProperty.call(INS_CAP,sel.kind))return false;
+ return !(INS_LIST[sel.kind]||sel.kind==='mask')||
+  (typeof lockSees==='function'&&lockSees(sel.kind));}
+function fieldSayRead(){
+ var p=typeof CURP==='undefined'?null:CURP;
+ if(fieldSayVersion(p)===null||typeof readSeenOf!=='function'||typeof showOnly!=='function'||showOnly(p))return null;
+ var r=readSeenOf(p);return r&&r.rec===p.id&&!r.unread?r:null;}
+function fieldSayGraph(r){
+ if(!r||typeof traceFromRecord!=='function')return null;
+ try{
+  var p=CURP, rd=lockSees('mask')?r:Object.assign({},r,{maskRing:[]});
+  return traceFromRecord(p,p.practice&&typeof practiceTraceIntents==='function'?practiceTraceIntents(p.practice):[],rd);
+ }catch(e){return null;}}
+function fieldSayScopeMatches(scope,tab,profile,key,show){
+ return !!scope&&scope.tab===tab&&scope.profile===profile&&scope.key===key
+  &&(scope.key===''||show===false);}
+function fieldSayIsRailButton(b){
+ return !!b&&b.id==='sumhello'&&typeof TAB!=='undefined'&&S.tab!==TAB.STORY;}
+function fieldSayCurrent(){
+ if(STK_SAY.mode!=='field')return true;
+ var scope=STK_SAY.fscope;
+ var p=typeof CURP==='undefined'?null:CURP;
+ return fieldSayScopeMatches(scope,S.tab,p,
+  scope&&scope.key===''?'':insSelKey(insSelNow()),
+  typeof showOnly==='function'?!!showOnly():true)&&
+  (scope.key===''||(scope.version!==null&&scope.version===fieldSayVersion(p)&&fieldSayAllowed(STK_SAY.fsel)));}
+function fieldSayBind(sel){
+ var p=typeof CURP==='undefined'?null:CURP;
+ STK_SAY.fscope={tab:S.tab,profile:p,key:insSelKey(sel),version:sel?fieldSayVersion(p):null};
+ STK_SAY.fsel=sel?Object.assign({},sel):null;}
+function fieldSayHold(){
+ if(STK_SAY.mode==='field'&&STK_SAY.phase!=='idle'&&
+    (!fieldSayCurrent()||(STK_SAY.fsel&&stSafe()))){
+  stkSayCut(); STK_SAY.line=''; STK_SAY.mode=''; STK_SAY.fscope=null; STK_SAY.fsel=null;
+ }}
 function fieldSayAbout(r){
  var sel=insSelNow();
- if(sel&&insightRead(sel,r,insGraph(),insCtx()).ok)return {sel:sel,on:true};
+ if(sel)return fieldSayAllowed(sel)&&insightRead(sel,r,fieldSayGraph(r),insCtx()).ok?{sel:sel,on:true}:null;
+ if(S.tab!==TAB.FIELD)return null;
  var h=insByW(r.sabs||[])[0];
  return h?{sel:{kind:'sab',nm:h.nm},on:false}:null;}
 /* the pages as the panel draws them, insPagesOf, which moves the "It joins"
    sentence up to What it is: read off out.pages raw, the voice said that
    sentence on a different page from the one the screen showed it on */
 function fieldSayPages(r){
- var out=STK_SAY.fsel?insightRead(STK_SAY.fsel,r,insGraph(),insCtx()):null;
+ var out=r&&fieldSayCurrent()&&STK_SAY.fsel?insightRead(STK_SAY.fsel,r,fieldSayGraph(r),insCtx()):null;
  return out&&out.ok?insPagesOf(out):null;}
 /* sentences, packed under the voice server's 600 characters a request, and a
    sentence longer than that on its own split at its last space under it */
@@ -419,7 +472,7 @@ function fieldSayOffer(r,more){
  o.push('stop');
  return 'Say '+stkSayList(o).replace(/ and (?=[^,]*$)/,' or ')+'.';}
 function fieldSayGo(n){
- var r=computeSeen(), pages=fieldSayPages(r);
+ var r=fieldSayRead(), pages=fieldSayPages(r);
  if(!pages){ stkSayIdle(); status('That is not in this reading any more. Pick it again.','fail'); return; }
  if(n>=pages.length){ stkSaySpeak(fieldSayChunks('That is all it holds. '+fieldSayOffer(r,false)),true); return; }
  n=Math.max(0,n); STK_SAY.fpg=n;
@@ -434,33 +487,40 @@ function fieldSayPress(){
  if(STK_SAY.phase!=='idle'){ stkSayIdle(); return; }
  if(stSafe()){
   var w0=srcVoiceWhyNot(); if(w0){ status(w0,'fail'); return; }
-  stkSayNote('safe'); STK_SAY.mode='field'; STK_SAY.key='field'; STK_SAY.fsel=null;
+  stkSayNote('safe'); STK_SAY.mode='field'; STK_SAY.key='field'; fieldSayBind(null);
   stkSaySpeak(srcSayNow(),false); return; }
- var r=computeSeen();
- if(r.unread){ status('Nothing read yet. Record a story, then press this again.','fail'); return; }
+ if(showRefuse('talk'))return;
+ var r=fieldSayRead();
+ if(!r){ status('Nothing read yet. Record a story, then press this again.','fail'); return; }
  var ab=fieldSayAbout(r);
  if(!ab){ status('Pick an address or a pattern first.','fail'); return; }
- if(showRefuse('talk'))return;
  if(typeof authVoice!=='function'){ status('Source AI cannot speak in this build.','fail'); return; }
  var why=srcVoiceWhyNot();
  if(why){ status(why,'fail'); return; }
  if(!ab.on){ insDoor(ab.sel.kind,ab.sel.nm); insTake(); insRefresh(); }
  stkSayNote('field');
  stkSayJournalOff();
- STK_SAY.mode='field'; STK_SAY.key='field|'+insSelKey(ab.sel); STK_SAY.fsel=ab.sel;
+ STK_SAY.mode='field'; STK_SAY.key='field|'+insSelKey(ab.sel); fieldSayBind(ab.sel);
  fieldSayGo(ab.on?INS_PAGE:0);}
 /* what was heard, against the same narrow set: stop, release, more, again,
    back, and one fixed line for everything else, which says what it can do
    rather than inventing an answer */
 function fieldSayHeard(text){
- if(stSafe()){ stkSaySpeak(srcSayNow(),false); return; }
- var it=stkSayIntent(text), w=' '+stkSayWords(text)+' ', r=computeSeen();
+ if(!fieldSayCurrent()){ stkSayIdle(); return; }
+ if(stSafe()){ fieldSayBind(null); stkSaySpeak(srcSayNow(),false); return; }
+ var it=/\?/.test(text)?'':stkSayIntent(text), w=stkSayWords(text), r=fieldSayRead();
+ if(!r){ stkSayIdle(); return; }
  if(it==='stop'){ stkSayIdle(); return; }
  if(it==='release'){ var sel=STK_SAY.fsel; stkSayIdle();
   if(!showRefuse('release'))insRelOpen(sel); return; }
- if(/ (more|next|go on|continue|keep going) /.test(w)){ stkSayNote('asked'); fieldSayGo((STK_SAY.fpg||0)+1); return; }
- if(/ (again|repeat) /.test(w)){ stkSayNote('asked'); fieldSayGo(STK_SAY.fpg||0); return; }
- if(/ (back|previous|before that) /.test(w)){ stkSayNote('asked'); fieldSayGo(Math.max(0,(STK_SAY.fpg||0)-1)); return; }
+ if(/^(more|next|go on|continue|keep going)$/.test(w)){ stkSayNote('asked'); fieldSayGo((STK_SAY.fpg||0)+1); return; }
+ if(/^(again|repeat)$/.test(w)){ stkSayNote('asked'); fieldSayGo(STK_SAY.fpg||0); return; }
+ if(/^(back|previous|before that)$/.test(w)){ stkSayNote('asked'); fieldSayGo(Math.max(0,(STK_SAY.fpg||0)-1)); return; }
+ var context=insightConversationContext(STK_SAY.fsel,r,fieldSayGraph(r),Object.assign({},insCtx(),{addresses:W,graphRecord:r.rec,upper:lockSees('mask')}));
+ var answer=insightConversationAnswer(context,text);
+ if(answer&&fieldSayCurrent()){
+  stkSayNote('asked');
+  stkSaySpeak(fieldSayChunks(answer.segments.map(function(s){return s.text;}).join(' ')),true); return; }
  var pages=fieldSayPages(r);
  stkSaySpeak(fieldSayChunks('I can only read what this holds. '
   +fieldSayOffer(r,!!pages&&(STK_SAY.fpg||0)+1<pages.length)),true);}
@@ -468,11 +528,10 @@ function fieldSayHeard(text){
    other page it takes the person to the Journal. Pressed only while the voice
    is really playing or the microphone really open. */
 function fieldSayHelloPaint(){
- var onF=typeof TAB!=='undefined'&&S.tab===TAB.FIELD;
  var live=STK_SAY.mode==='field'&&((STK_SAY.phase==='speak'&&STK_SAY.playing)||STK_SAY.phase==='listen');
  var busy=STK_SAY.mode==='field'&&STK_SAY.phase!=='idle';
  document.querySelectorAll('.sum-hello').forEach(function(b){
-  if(!onF){ if(b.hasAttribute('data-fsay')){ b.removeAttribute('data-fsay'); b.removeAttribute('aria-pressed');
+  if(!fieldSayIsRailButton(b)){ if(b.hasAttribute('data-fsay')){ b.removeAttribute('data-fsay'); b.removeAttribute('aria-pressed');
     b.setAttribute('aria-label','Talk to Source AI');
     b.setAttribute('data-tip','Opens Source AI on Discover, where you speak and she answers.'); }
    return; }
@@ -481,8 +540,7 @@ function fieldSayHelloPaint(){
   b.setAttribute('aria-label',busy?'Stop Source AI':'Talk to Source AI about this');
   b.setAttribute('data-tip',busy?'Stop.':'Source AI reads this aloud, then listens.');});}
 function fieldSayLeave(){
- if(STK_SAY.mode==='field'&&STK_SAY.phase!=='idle'&&S.tab!==TAB.FIELD)stkSayIdle();
- else fieldSayHelloPaint();}
+ fieldSayHold(); fieldSayHelloPaint();}
 
 document.addEventListener('click',function(e){
  var b=e.target.closest?e.target.closest('#stksay'):null;

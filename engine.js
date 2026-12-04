@@ -19289,6 +19289,237 @@ function insightText(paras,speakOnly){
  return paras.map(function(p){
   return p.h+' '+p.segs.filter(function(s){return !speakOnly||s.speak;}).map(function(s){return s.text;}).join(' ');}).join(' ');}
 
+/* Read-only structural index for contextual Insight conversation. Unlike the
+   display's top-three summary, this keeps every registered edge below the
+   chosen pattern and every parent path above it. It never expands an
+   ancestor's unrelated children. Identity only: no story, raw record, body
+   place, figure, provider payload or action. The host must establish record
+   access and current selection before calling; this is not authorization.
+   Other selection types and evidence retrieval are separate host adapters. */
+function insightPatternCascade(sel,r,o){
+ if(!sel||!r||r.unread)return {ok:false,why:'unread'};
+ if(!o||o.safe!==false)return {ok:false,why:'unavailable'};
+ var kinds=['sab','cx','hy','sup'];
+ var address=sel.kind==='addr'&&Number.isInteger(sel.i)&&Array.isArray(o.addresses)&&o.addresses.some(function(n){return n&&n.i===sel.i;});
+ if(!address&&(kinds.indexOf(sel.kind)<0||typeof sel.nm!=='string'))return {ok:false,why:'unsupported'};
+ var locked=Array.isArray(r.locked)?r.locked:[];
+ var nodes=new Map(), down=new Map(), up=new Map(), visited=new Set();
+ function identity(x){
+  if(!x||typeof x!=='object')return null;
+  if(kinds.indexOf(x.kind)>=0&&locked.indexOf(x.kind)<0&&typeof x.nm==='string'&&x.nm)
+   return {key:x.kind+':'+x.nm,kind:x.kind,nm:x.nm};
+  if(!x.parts&&Number.isInteger(x.i)&&x.i>=0)
+   return {key:'addr:'+x.i,kind:'addr',i:x.i};
+  return null;
+ }
+ function link(a,b){
+  if(a===b)return;
+  if(!down.has(a))down.set(a,new Set());
+  if(!up.has(b))up.set(b,new Set());
+  down.get(a).add(b); up.get(b).add(a);
+ }
+ function scan(x){
+  var n=identity(x);if(!n)return;
+  if(!nodes.has(n.key))nodes.set(n.key,n);
+  if(visited.has(x))return;
+  visited.add(x);
+  if(n.kind==='addr'||!Array.isArray(x.parts))return;
+  x.parts.forEach(function(c){
+   var d=identity(c);if(!d)return;
+   // Only real downward pattern rungs or an address leaf.
+   if(d.kind!=='addr'&&kinds.indexOf(d.kind)>=kinds.indexOf(n.kind))return;
+   if(!nodes.has(d.key))nodes.set(d.key,d);
+   link(n.key,d.key);scan(c);
+  });
+ }
+ kinds.forEach(function(k){(Array.isArray(r[INS_LIST[k]])?r[INS_LIST[k]]:[]).forEach(scan);});
+ var root=address?'addr:'+sel.i:sel.kind+':'+sel.nm;
+ if(address&&!nodes.has(root))nodes.set(root,{key:root,kind:'addr',i:sel.i});
+ if(!address&&(!insFind(r,sel.kind,sel.nm)||!nodes.has(root)))return {ok:false,why:'gone'};
+ function walk(index,reverse){
+  var seen=new Set([root]),queue=[root],edges=[];
+  for(var i=0;i<queue.length;i++){
+   var a=queue[i];
+   (index.get(a)||[]).forEach(function(b){
+    edges.push(reverse?{parent:b,child:a}:{parent:a,child:b});
+    if(!seen.has(b)){seen.add(b);queue.push(b);}
+   });
+  }
+  return {nodes:queue.slice(1).map(function(k){return nodes.get(k);}),edges:edges};
+ }
+ var below=walk(down,false),above=walk(up,true);
+ return {ok:true,root:nodes.get(root),descendants:below.nodes,ancestors:above.nodes,
+  edges:above.edges.concat(below.edges)};
+}
+
+/* The conversation reads only the selected record and its registered paths.
+   Address leaves use the loaded canonical address table, never a guessed
+   node. A child emotion joins only paths from its own addresses. Other
+   selections keep the existing four Insight registers, without inventing
+   a hierarchy. The host supplies its current plan-filtered reading. */
+
+/* Read the already-derived trace hierarchy, never a second model. Only a
+   same-record graph supplied by the authorized host is eligible. Copy
+   identities and registered supports edges, not attributes or raw records.
+   A selected root walks up and down independently; never sideways through
+   an ancestor's other children. Fetter unions start at its own addresses. */
+function insightTraceScope(sel,r,g,o,base){
+ if(!g||!Array.isArray(g.nodes)||!Array.isArray(g.edges)||!r.rec||o.graphRecord!==r.rec)return null;
+ var types=['pattern','saboteur','complex','hyper_complex','super_complex','mask','archetype','domain','character'];
+ var kinds=['addr','sab','cx','hy','sup','mask','arch','dom','character'];
+ var locked=Array.isArray(r.locked)?r.locked:[], upper=o.upper===true&&locked.indexOf('mask')<0;
+ var addresses=new Set((o.addresses||[]).filter(function(n){return n&&Number.isInteger(n.i);}).map(function(n){return n.i;}));
+ var ids=new Map(), nodes=new Map(), up=new Map(), down=new Map(), edges=new Map();
+ g.nodes.forEach(function(n){
+  if(!n||typeof n.id!=='string')return;
+  var i=types.indexOf(n.type), k=kinds[i], x;
+  if(i<0||locked.indexOf(k)>=0||i>=5&&!upper)return;
+  if(i===0){
+   if(n.src!=='known'||!/^(0|[1-9][0-9]*)$/.test(n.id)||!addresses.has(+n.id))return;
+   x={key:'addr:'+n.id,kind:'addr',i:+n.id};
+  }else{
+   if(n.src!=='inferred'||!n.id)return;
+   if(i<5&&!insFind(r,k,n.id)&&!(k==='sup'&&r.psychopathy&&r.psychopathy.named===n.id))return;
+   if(k==='mask'&&!(r.maskRing||[]).some(function(m){return m.nm===n.id;}))return;
+   if(k==='character'&&n.id!==r.rec)return;
+   x={key:k+':'+(k==='character'?'whole':n.id),kind:k,nm:k==='character'?'Character':n.id};
+  }
+  ids.set(n.type+':'+n.id,x);nodes.set(x.key,x);
+ });
+ g.edges.forEach(function(e){
+  if(!e||e.edge!=='supports'||e.src!=='inferred'||e.derived!==true)return;
+  var child=ids.get(e.from),parent=ids.get(e.to);
+  if(!child||!parent||kinds.indexOf(parent.kind)!==kinds.indexOf(child.kind)+1)return;
+  var key=parent.key+'\u0000'+child.key;
+  if(edges.has(key))return;
+  var link={parent:parent.key,child:child.key};
+  edges.set(key,link);
+  if(!up.has(child.key))up.set(child.key,[]);
+  if(!down.has(parent.key))down.set(parent.key,[]);
+  up.get(child.key).push(link);down.get(parent.key).push(link);
+ });
+ var root=base&&base.root?base.root.key:insSelKey(sel);
+ var roots=sel.kind==='fet'&&base?base.descendants.map(function(n){return n.key;}):[root];
+ function walk(index,reverse){
+  var seen=new Set(roots), queue=roots.slice(), links=new Map(), found=new Map();
+  for(var j=0;j<queue.length;j++)(index.get(queue[j])||[]).forEach(function(e){
+   var next=reverse?e.parent:e.child;
+   links.set(e.parent+'\u0000'+e.child,e);
+   if(!seen.has(next)){seen.add(next);queue.push(next);found.set(next,nodes.get(next));}
+  });
+  return {found:found,links:links};
+ }
+ var above=walk(up,true),below=walk(down,false);
+ var c=base?{ok:true,root:base.root,ancestors:base.ancestors.slice(),descendants:base.descendants.slice(),edges:base.edges.slice()}:null;
+ if(!c&&nodes.has(root))c={ok:true,root:nodes.get(root),ancestors:[],descendants:[],edges:[]};
+ if(!c)return null;
+ function union(list,map){var have=new Set(list.map(function(x){return x.key;}));map.forEach(function(n,k){if(!have.has(k)){have.add(k);list.push(n);}});}
+ union(c.ancestors,above.found);union(c.descendants,below.found);
+ var have=new Set(c.edges.map(function(e){return e.parent+'\u0000'+e.child;}));
+ [above.links,below.links].forEach(function(m){m.forEach(function(e,k){if(!have.has(k)){have.add(k);c.edges.push(e);}});});
+ /* Count only this selection's own address supports, not the addresses of
+    its ancestors. Keep story IDs local; no dates, quotations or text in
+    context. Inferred and confirmed are independent sets, possibly overlapping. */
+ var own=new Set([c.root].concat(c.descendants).filter(function(n){return n.kind==='addr';}).map(function(n){return 'pattern:'+n.i;}));
+ var storyKeys=new Set(g.nodes.filter(function(n){return n&&n.type==='story'&&n.src==='known'&&typeof n.id==='string';}).map(function(n){return 'story:'+n.id;}));
+ var inferred=new Set(), confirmed=new Set();
+ g.edges.forEach(function(e){
+  if(!e||e.derived!==true||e.edge!=='supports'||!own.has(e.to)||!storyKeys.has(e.from))return;
+  if(e.src==='inferred')inferred.add(e.from);
+  if(e.src==='user_confirmed')confirmed.add(e.from);
+ });
+ return {cascade:c,provenance:own.size?{inferred:inferred.size,confirmed:confirmed.size,total:new Set(Array.from(inferred).concat(Array.from(confirmed))).size}:null};
+}
+function insightQuestionKey(t){return String(t).toLowerCase().replace(/[^a-z0-9' ]+/g,' ').replace(/ +/g,' ').trim();}
+function insightNodeSource(n){
+ if(n.kind==='addr')return 'NODES.'+n.i+'.k';
+ return INS_LIST[n.kind]?'r.'+INS_LIST[n.kind]+':'+n.nm:'trace:'+n.key;
+}
+function insightRelatedAnswer(ctx,q){
+ var c=ctx.cascade;
+ if(!c)return null;
+ var m=/^(?:how does (.+) relate to (?:it|this)|what is the link (?:to|with) (.+)|is (.+) (?:part of|above|below|related to) (?:it|this))$/.exec(q);
+ if(!m)return null;
+ var name=m[1]||m[2]||m[3], matches=[];
+ ['ancestors','descendants'].forEach(function(dir){c[dir].forEach(function(n){
+  if(typeof n.nm==='string'&&insightQuestionKey(n.nm)===name)matches.push({n:n,dir:dir});
+ });});
+ if(matches.length!==1)return null;
+ var x=matches[0], label=x.n.nm.replace(/ [+\/] /g,' with ');
+ return {kind:'relation',keys:[x.n.key],segments:[
+  {text:label+' sits '+(x.dir==='ancestors'?'above':'below')+' this selection in the reading.',kind:'mine',src:[insightNodeSource(x.n)]},
+  {text:'That is a registered link, not a cause.',kind:'model',src:['model:trace']}
+ ]};
+}
+
+function insightConversationContext(sel,r,g,o){
+ if(!sel||!r||r.unread||!o||o.safe!==false)return null;
+ var read=insightRead(sel,r,g,o);
+ if(!read||!read.ok||read.safe)return null;
+ var opts={safe:false,addresses:o.addresses}, cascade=insightPatternCascade(sel,r,opts);
+ if(sel.kind==='fet'&&Array.isArray(o.addresses)){
+  var leaves=o.addresses.filter(function(n){return n&&n.cf===sel.nm&&Number.isInteger(n.i);});
+  var root={key:insSelKey(sel),kind:'fet',nm:sel.nm}, ancestors=new Map(), descendants=new Map(), edges=new Map();
+  leaves.forEach(function(n){
+   var x=insightPatternCascade({kind:'addr',i:n.i},r,opts);
+   if(!x.ok)return;
+   descendants.set(x.root.key,x.root);
+   x.ancestors.forEach(function(a){ancestors.set(a.key,a);});
+   x.edges.forEach(function(a){edges.set(JSON.stringify([a.parent,a.child]),a);});
+  });
+  cascade={ok:true,root:root,ancestors:Array.from(ancestors.values()),descendants:Array.from(descendants.values()),edges:Array.from(edges.values())};
+ }
+ var pages=read.pages.map(function(p){
+  var segments=[];
+  (p.paras||[]).forEach(function(pa){(pa.segs||[]).forEach(function(s){
+   if(s&&s.speak===true&&typeof s.text==='string'&&s.text&&s.kind!=='quote'&&s.kind!=='offer'
+       &&Array.isArray(s.src)&&s.src.length&&!/%/.test(s.text))
+    segments.push({text:s.text,kind:s.kind,src:s.src.slice()});
+  });});
+  return {reg:p.reg,segments:segments};
+ });
+ var scoped=insightTraceScope(sel,r,g,o,cascade.ok?cascade:null);
+ return {key:read.id.key,title:read.id.title,pages:pages,cascade:scoped?scoped.cascade:(cascade.ok?cascade:null),provenance:scoped?scoped.provenance:null};
+}
+/* A bounded question vocabulary, not a second conversation engine or a
+   generative claim. No arbitrary utterance or private record leaves this
+   function. Exact known registers and registered chain relations only. */
+function insightConversationAnswer(ctx,text){
+ if(!ctx||typeof text!=='string')return null;
+ var q=insightQuestionKey(text);
+ if(!q||q.length>240)return null;
+ var c=ctx.cascade, reg='';
+ if(/^(?:what (?:evidence|supports this|supports it)|what is the evidence|where (?:does (?:it|this) come from|did this come from)|how do you know)$/.test(q)&&ctx.provenance){
+  var p=ctx.provenance;
+  return {kind:'provenance',segments:[{text:p.total?'The reading links '+p.total+' journal '+(p.total===1?'entry':'entries')+' to the addresses in this selection.':'No journal entry is linked to these addresses in this reading.',kind:'mine',src:['trace:story-support-count']},
+   {text:'The reading inferred links from '+p.inferred+' '+(p.inferred===1?'entry':'entries')+'. You confirmed links from '+p.confirmed+' '+(p.confirmed===1?'entry':'entries')+'. Those groups can overlap.',kind:'mine',src:['trace:story-support-provenance']},
+   {text:'A link is not proof of a cause.',kind:'model',src:['model:trace']}]};
+ }
+ var related=insightRelatedAnswer(ctx,q);if(related)return related;
+ var direct={
+  'what is it':'what','what is this':'what','what does it mean':'what','what does this mean':'what','explain this':'what',
+  'how does it work':'how','how does this work':'how','how does it work through me':'how','how does this work through me':'how',
+  'what does it do':'how','what does this do':'how','what can i do about it':'behaviour','what can i do about this':'behaviour',
+  'how is it built':'mechanic','how is this built':'mechanic','what is the mechanism':'mechanic'
+ };
+ reg=Object.prototype.hasOwnProperty.call(direct,q)?direct[q]:'';
+ if(reg){
+  var page=ctx.pages.filter(function(p){return p.reg===reg;})[0];
+  return page&&page.segments.length?{segments:page.segments.slice(),kind:'register'}:null;
+ }
+ var direction=/^(?:what (?:does (?:it|this) feed(?: into)?|sits above (?:it|this))|(?:what|which) (?:are )?(?:the |its )?(?:parents|ancestors)|(?:show|tell) me (?:the |its )?(?:parents|ancestors))$/.test(q)?'ancestors':
+  /^(?:what (?:is (?:it|this) (?:made|built) (?:of|from)|sits (?:under|below) (?:it|this))|(?:what|which) (?:are )?(?:the |its )?(?:children|descendants)|(?:show|tell) me (?:the |its )?(?:children|descendants))$/.test(q)?'descendants':'';
+ if(!c||!direction)return null;
+ var nodes=c[direction], names=nodes.filter(function(n){return typeof n.nm==='string';}), addresses=nodes.filter(function(n){return n.kind==='addr';});
+ var labels=names.map(function(n){return n.nm.replace(/ [+\/] /g,' with ');});
+ var segments=[];
+ if(labels.length)segments.push({text:(direction==='ancestors'?'The reading links it upward to ':'The reading links it downward to ')+labels.join(', ')+'.',kind:'mine',src:names.map(function(n){return insightNodeSource(n);})});
+ if(addresses.length)segments.push({text:'The reading includes '+addresses.length+' '+(addresses.length===1?'address.':'addresses.'),kind:'model',src:addresses.map(function(n){return 'NODES.'+n.i+'.k';})});
+ if(!segments.length)segments.push({text:'No '+(direction==='ancestors'?'higher pattern':'lower part')+' is visible in this reading.',kind:'gap',src:['gap:visible-chain']});
+ else segments.push({text:'These are links in the reading, not causes.',kind:'model',src:['model:trace']});
+ return {kind:'relation',segments:segments,keys:nodes.map(function(n){return n.key;})};
+}
+
 /* ============================================================
    SOURCE PROFILE SCHEMA v1 · the cross-compatibility contract.
    Every number in the app derives from this and nothing else.
@@ -26272,12 +26503,36 @@ function whoOf(t,ws,i){
    return {k:j,j:j};
   if(whoStartName(t,ws,j))return {k:j,j:j,unclear:true};}
  return null;}
+/* A reported yes/no question is a mention, not the writer's assertion.
+   Bound this to an explicit other speaker asking if/whether I/we felt or
+   was something, with only a small degree/negation modifier before the hit.
+   Do not carry the scope through a new predicate or comma group. */
+function whoQuestion(t,ws,i){
+ var g=ws[i].g, j=i-1;
+ function at(k){return k>=0&&ws[k].g===g?ws[k].w:'';}
+ if(/^(very|really|so|quite|still)$/.test(at(j)))j--;
+ if(at(j)==='not')j--;
+ if(!/^(felt|feel|was|am|were|are|wasnt|arent|werent)$/.test(at(j--)))return null;
+ if(!/^(i|we)$/.test(at(j--)))return null;
+ if(!/^(if|whether)$/.test(at(j--)))return null;
+ if(/^(me|us)$/.test(at(j)))j--;
+ if(!/^(asked|asks)$/.test(at(j)))return null;
+ return whoOf(t,ws,j);
+}
 function sniffWho(t,nm,hits){
  var ws=null, byAt=null;
  hits.forEach(function(h){
-  if(h.band==='coherent'||h.neg||whoLoss(h))return;
   if(!ws){ws=wordsOf(t,nm); byAt={}; ws.forEach(function(w,i){byAt[w.at]=i;});}
   var i=byAt[h.at]; if(i===undefined)return;
+  var q=whoQuestion(t,ws,i);
+  if(q){
+   h.question=true; h.other=true; h.whoAt=ws[q.k].at;
+   h.who=ws.slice(q.k,q.j+1).map(function(x){return x.w;}).join(' ');
+   // A negation inside the question is not the writer's denial either.
+   if(h.neg){delete h.neg;delete h.negw;delete h.negAt;}
+   return;
+  }
+  if(h.band==='coherent'||h.neg||whoLoss(h))return;
   var r=whoOf(t,ws,i); if(!r)return;
   h.other=true; h.whoAt=ws[r.k].at;
   h.who=ws.slice(r.k,r.j+1).map(function(x){return x.w;}).join(' ');
@@ -26911,7 +27166,8 @@ function marksOf(t,p){
    whoFrom:(h.other&&h.whoAt!=null&&nm.map[h.whoAt+1]!=null)?nm.map[h.whoAt+1]:null,
    origin:h.origin||null, originWho:h.originWho||null,
    originFrom:(h.origin&&h.originAt!=null&&nm.map[h.originAt+1]!=null)?nm.map[h.originAt+1]:null,
-   originCat:h.originCat||null});});
+   originCat:h.originCat||null});
+  if(h.question)raw[raw.length-1].question=true;});
  raw.sort(function(a,b){return a.s-b.s||(b.e-b.s)-(a.e-a.s);});
  var keep=[], last=-1;
  raw.forEach(function(m){
@@ -26945,7 +27201,7 @@ function asideOf(t,p){
  t=String(t||'');
  var out={denied:[],others:[],unclear:[]};
  marksOf(t,p).forEach(function(m){
-  var l=m.neg?out.denied:m.other?(m.unclear?out.unclear:out.others):null; if(!l)return;
+  var l=m.question?(out.questions||(out.questions=[])):m.neg?out.denied:m.other?(m.unclear?out.unclear:out.others):null; if(!l)return;
   var from=m.neg?m.negFrom:m.whoFrom;
   var q=t.slice(from!=null?from:m.s,m.e);
   if(l.indexOf(q)<0)l.push(q);});
@@ -26959,7 +27215,8 @@ function asideList(q){
  q=q.map(function(x){return '“'+x+'”';});
  return q.length<3?q.join(' and '):q.slice(0,-1).join(', ')+' and '+q[q.length-1];}
 function asideSay(a){
- a=a||{}; var out=[], d=a.denied||[], o=a.others||[], u=a.unclear||[];
+ a=a||{}; var out=[], d=a.denied||[], o=a.others||[], u=a.unclear||[], q=a.questions||[];
+ if(q.length)out.push(asideList(q)+(q.length===1?' is not counted, because it is a reported question, not a feeling you said you had.':' are not counted, because they are reported questions, not feelings you said you had.'));
  if(d.length)out.push(asideList(d)+(d.length===1?' is not counted, because you said no to it.'
   :' are not counted, because you said no to them.'));
  if(o.length)out.push(asideList(o)+(o.length===1?' is not counted, because it is about someone else. '
@@ -29140,6 +29397,7 @@ function evLedger(text,entries,o){
      still said:'other' and still counted for nobody. It carries the flag
      and the stretch the page's own aside quotes (asideOf), so Source AI can
      ask whose it is in the person's own letters. */
+  if(m.question)x.question=true;
   if(m.unclear&&!m.neg){x.unclear=true; x.quote=t.slice(m.whoFrom!=null?m.whoFrom:m.s,m.e);}
   out.ev.push(x);});
  /* EVIDENCE, the behaviours, SK3. srcBehave's rows, each with the kind of
