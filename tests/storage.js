@@ -175,7 +175,12 @@ const covered = (pg, scope) => pg.evaluate(scope => {
     const r = a.getBoundingClientRect(); if (x < r.left || x > r.right || y < r.top || y > r.bottom) return true; } return false; };
   const out = { n: 0, bad: [] };
   if (!root) return out;
-  root.querySelectorAll('button,a[href],input,select').forEach(el => {
+  /* AND [role=button], 4 December: the Story tab's one control is the
+     circle itself (.st-glow, role=button, ui/storyui.js) since the keyboard,
+     the Dashboard icon and Commit left it, and a probe that counted only
+     native buttons found nothing to measure there and could say nothing
+     about whether the line covers the one way to talk */
+  root.querySelectorAll('button,a[href],input,select,[role=button]').forEach(el => {
     if (line && line.contains(el)) return;
     const cs = getComputedStyle(el); if (cs.visibility === 'hidden' || cs.pointerEvents === 'none') return;
     const r = el.getBoundingClientRect(); if (r.width < 1 || r.height < 1) return;
