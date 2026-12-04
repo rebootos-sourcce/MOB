@@ -4680,6 +4680,22 @@ console.log('\n=== sign in, against a stub of the real server, and keeps nothing
   AUTH_API='http://127.0.0.1:1';
   o.offCheck=await authCheck(); o.offCheckHeld=held().indexOf('t-probe')>=0;
   AUTH_API=API; authForget();
+  authKeep({token:'t-stale',email:'probe@example.invalid'});
+  o.plan401=await authPlanRead(); o.plan401Held=held();
+  authKeep({token:'t-probe',email:'probe@example.invalid'});
+  AUTH_API='http://127.0.0.1:1';
+  o.planOffline=await authPlanRead(); o.planOfflineHeld=held();
+  AUTH_API=API;
+  // Deterministic delayed signout: a different sign-in lands before the
+  // old response. Only synthetic credentials and a stubbed response.
+  const originalCall=authCall; let finish;
+  try{
+   authCall=()=>new Promise(resolve=>{finish=resolve;});
+   const oldOut=authSignOut();
+   authKeep({token:'t-replacement',email:'new@example.invalid'});
+   finish({ok:true,status:200,body:{ok:true}});
+   o.lateOut=await oldOut; o.lateOutHeld=held();
+  }finally{authCall=originalCall;authForget();}
   /* THE LOGIN CARD. Same routes, and the card carries every result itself. */
   const card=()=>document.getElementById('login');
   const msg=()=>{const m=document.getElementById('loginmsg');return m?[m.textContent,m.getAttribute('data-kind')]:null;};
@@ -4814,6 +4830,9 @@ console.log('\n=== sign in, against a stub of the real server, and keeps nothing
  ok(o.stale==='ended'&&o.staleHeld===''&&/^Signed out\./.test(o.staleSaid[0])&&o.staleSaid[1]==='fail',
   'a session the server does not know is ended at boot and says so, got '+JSON.stringify(o.staleSaid));
  ok(o.offCheck==='unchecked'&&o.offCheckHeld,'a boot with no network keeps the session, because offline is not signed out');
+ ok(o.plan401.took==='ended'&&o.plan401.status===401&&o.plan401Held==='','a definitive 401 during billing refresh ends the session too');
+ ok(o.planOffline.took==='unread'&&/t-probe/.test(o.planOfflineHeld),'offline billing refresh does not sign the account out');
+ ok(o.lateOut.stale&&/t-replacement/.test(o.lateOutHeld),'an old signout response does not erase the replacement session');
  ok(o.cardFields,'the login card carries email, password, Log in and Create account, and no username');
  ok(o.cardOff&&o.cardOff[0]===reach&&o.cardOff[1]==='fail'&&o.cardStillOpen,
   'the card shows the failure itself, since it covers the status line, and stays open, got '+JSON.stringify(o.cardOff));
