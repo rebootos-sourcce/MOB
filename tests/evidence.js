@@ -477,6 +477,11 @@ g('SK13 · what the microphone may hand in, three more acts, a short leash for v
   'a single word of it, a sentence of the person\'s own, and an empty line are not');
  ok(srcEcho('what are we talking about uh today',L)&&!srcEcho('we are talking about my boss today ok',L)===true,
   'three words or more of which four in five are its own are its echo, and a person\'s sentence that borrows a few is not');
+ /* 4 December: a word the person says again and again is theirs, even when the line just said it once.
+    Fails on the srcEcho from before this date, which counted every repeat as the line's. */
+ const M='You said “afraid”. My guess is it sits at the base of your spine.';
+ ok(!srcEcho('Afraid, afraid, afraid.',M)&&!srcEcho('afraid afraid afraid afraid',M)&&srcEcho('afraid my guess is it sits',M)&&srcEcho('my guess is it sits at the base',M),
+  'a word said over and over is not an echo of a line that said it once, and a real run of the line still is');
  /* three acts */
  ok(a('You keep repeating yourself.')==='complain'&&a('You already asked me that')==='complain'&&a('you just said that')==='complain'&&a('stop repeating')==='complain',
   'a complaint that it repeats is heard');
