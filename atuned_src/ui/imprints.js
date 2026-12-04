@@ -15,9 +15,25 @@ var ST_TEXT='', ST_PARSED=null, ST_REC=null, ST_LISTEN=false, ST_LIVE='', ST_WAN
    stOwn in ui/storyui.js moves it, and every reader asks stMine first. */
 var ST_OWN=null;
 function stMine(){ return !ST_OWN||typeof CURP==='undefined'||ST_OWN===CURP; }
+/* TRIED STORY AS THE DEFAULT AND REVERTED, same round, 3 December. His
+   words: "my options in my imprint being recorded, like the sentences,
+   it's not displaying." The sentences DO draw, correctly, under the
+   Story door (ents.slice().reverse()... below); Point was only ever a
+   different cut of the same held set, never missing them. Making Story
+   the opening door broke a real, tested guarantee this page otherwise
+   keeps everywhere else: the panel marks exactly what the engine found
+   (tests/functional.js, Gordon's child patterns, 9 found and 3 shown).
+   Story is not a full cut of `live` the way Point, Charge, Saboteur,
+   Expression and Child emotions are; it is a recency window, the last 6
+   entries only, by construction (ents.slice().reverse().slice(0,6)). An
+   address held from entry 7 or earlier is real and counted everywhere
+   else on this page and silently absent only here. That is the wrong
+   trade for a default. Point stays the door this page opens on; Story
+   is a real, named, one-press-away button beside it (IMP_GROUPS below),
+   same as it always was. */
 var IMP_GROUP='band', IMP_PICK={};
 var IMP_GROUPS=[['band','Point'],['charge','Charge'],['sab','Saboteur'],
-                ['story','Story'],['expr','Expression']];
+                ['story','Story'],['expr','Expression'],['child','Child emotions']];
 function impLive(){
  return W.filter(function(n){return n.sq>=4||n.pole>=4;}).sort(function(a,b){return b.sq-a.sq;});}
 /* pending imprints the sniffer has found but that are not committed yet.
@@ -152,6 +168,15 @@ function impRender(){
  var live=impLive(), ghosts=impGhosts(), IX=impIndex();
  var maxW=live.length?live[0].sq:1;
  var total=live.reduce(function(a,n){return a+n.sq;},0);
+ /* THE SWITCH'S OWN TOTAL, 1 December, his words: "somewhere in this menu
+    I should see the total number of patterns in my bank, and I should see
+    the total number of patterns in my vault." Vault already carried #stvn
+    beside its name; Bank carried nothing beside its own. Read the same way
+    as the Held figure below, off this same live list, so the two can never
+    disagree. Set here and not in a separate reader so one render is the one
+    writer, same discipline as stVaultCount is its own. */
+ var bn=document.getElementById('stbn');
+ if(bn){var heldAll=live.filter(function(n){return n.sq>=4;}).length; bn.textContent=heldAll?String(heldAll):'–';}
  /* THE PANEL WAS COUNTING THE CURE AS THE DISEASE.
 
     `impLive` returns everything at or above the line on EITHER side: sq is
@@ -178,15 +203,17 @@ function impRender(){
     two counts are their own figures rather than a clause. */
  /* AND THE PANEL SAID NOTHING ABOUT WHICH OF THEM ARE CHILDREN, which is the
     one distinction the owner has called special. It is its own figure, its
-    label is one word for the same reason the other three are, and it is
-    absent rather than zero when nothing is found: off a blank profile nothing
-    lights because nothing has been found, and a figure reading nought is a
-    claim about a person who has not written anything yet. */
+    label is the name this concept already carries everywhere else it shows
+    (fieldbar.js's own fetters key, stdash.js, knowledge.js), not a shortened
+    one coined for this row alone, and it is absent rather than zero when
+    nothing is found: off a blank profile nothing lights because nothing has
+    been found, and a figure reading nought is a claim about a person who
+    has not written anything yet. */
  var kids=(IX.kid&&IX.kid.found)||[];
  var h='<div class="ip-hd"><span class="pm-eye">Held</span>'
   +'<span class="ip-n">'+(held.length||'\u2013')+'</span>'
   +(filled?'<span class="pm-eye">Filled in</span><span class="ip-n">'+filled+'</span>':'')
-  +(kids.length?'<span class="pm-eye">Child</span><span class="ip-n">'+kids.length+'</span>':'')
+  +(kids.length?'<span class="pm-eye">Child emotions</span><span class="ip-n">'+kids.length+'</span>':'')
   +(ghosts.length?'<span class="pm-eye">Pending</span><span class="ip-n">'+ghosts.length+'</span>':'')
   +'<div class="ip-ctl">';
  IMP_GROUPS.forEach(function(gp){
@@ -215,27 +242,14 @@ function impRender(){
      +' and nothing reaches the line yet. An address shows here once it does.</div>'
    : '<div class="ip-none">You have not written anything yet. '
      +'Whatever you write gets pulled apart and collected here.</div>';
-  /* the foot bar stands on an empty bank too, so the pane's foot stays
-     level with Run across the page whatever the bank holds */
-  h+='<div class="ip-bar"><span class="ip-sel"></span><button class="btn" id="impinfo" disabled>Detail</button></div>';
-  host.innerHTML=h; impWire(); return;}
- /* AND IT SAYS WHERE THE CHILD SITS, in the seat's own terms and not in a
-    second vocabulary: the axis, the seat it is held at, the address inside
-    that seat, and what the address is carrying. It sits above the groupings
-    because it is true of all five of them, and it is drawn in the seat's
-    colour for the same reason the pill is. The seats are counted off the rows
-    rather than stated, which is the rule this repository has been bitten by
-    nine times for breaking. */
- if(kids.length){
-  var kseats={}; kids.forEach(function(k){kseats[k.seat]=1;});
-  var ksn=Object.keys(kseats).length;
-  h+='<div class="ip-bh ip-kh">Child patterns<em class="plain">across '
-   +ksn+(ksn===1?' point':' points')+'</em></div>';
-  kids.forEach(function(k){
-   h+='<div class="ip-kr" style="--c:'+seatCol(k.seat)+'">'
-    +'<span class="ip-kn">'+esc(k.ax)+'</span>'
-    +'<span class="ip-ka">at the '+esc(String(k.seat).toLowerCase())+', '
-    +esc(k.at.k)+'</span><b>'+fmtPct('weight',k.at.sq)+'</b></div>';});}
+  host.innerHTML=h;
+  /* THE FOOT BAR IS #impbar NOW, 2 December, not part of what scrolls here;
+     see head.html's own note on #impbar for why. It still stands on an
+     empty bank, so the pane's foot stays level with Run across the page
+     whatever the bank holds. */
+  var ib=document.getElementById('impbar');
+  if(ib)ib.innerHTML='<div class="ip-bar"><span class="ip-sel"></span><button class="btn" id="impinfo" disabled>Detail</button></div>';
+  impWire(); return;}
  function cloud(list,gl,gi){var s='<div class="ip-cloud">';
   list.forEach(function(n){s+=impPill(n,maxW,IX,gl?gl[n.i]:0,gi&&gi[n.i]);});return s+'</div>';}
  if(IMP_GROUP==='band'){
@@ -294,6 +308,26 @@ function impRender(){
     +'<em class="plain">'+new Date(e.t).toLocaleDateString()+', '+e.imprints+' imprints</em></div>'
     +'<div class="ad-q">'+esc(e.text.slice(0,130))+(e.text.length>130?'…':'')+'</div>'
     +cloud(seg.slice(0,12));});
+ } else if(IMP_GROUP==='child'){
+  /* AND IT SAYS WHERE THE CHILD SITS, in the seat's own terms and not in a
+     second vocabulary: the axis, the seat it is held at, the address inside
+     that seat, and what the address is carrying. MOVED INTO ITS OWN TAB, 1
+     December, his words: it used to sit above all five other groupings
+     because it is true of all of them; he asked for it to stand on its own
+     instead, the same door every other grouping already gets. The seats are
+     counted off the rows rather than stated, which is the rule this
+     repository has been bitten by nine times for breaking. */
+  if(!kids.length) h+='<div class="ip-none">No child emotion has crossed its own line yet.</div>';
+  else{
+   var kseats={}; kids.forEach(function(k){kseats[k.seat]=1;});
+   var ksn=Object.keys(kseats).length;
+   h+='<div class="ip-bh ip-kh">Child emotions<em class="plain">across '
+    +ksn+(ksn===1?' point':' points')+'</em></div>';
+   kids.forEach(function(k){
+    h+='<div class="ip-kr" style="--c:'+seatCol(k.seat)+'">'
+     +'<span class="ip-kn">'+esc(k.ax)+'</span>'
+     +'<span class="ip-ka">at the '+esc(String(k.seat).toLowerCase())+', '
+     +esc(k.at.k)+'</span><b>'+fmtPct('weight',k.at.sq)+'</b></div>';});}
  } else {
   /* expression. what is unfilled leaks the named shadow. */
   exprRead().sort(function(a,b){return a.fill-b.fill;}).forEach(function(e){
@@ -306,14 +340,24 @@ function impRender(){
  /* HS sweep: "click a pill to select" told a person how to use the panel.
     The pills are buttons and the two controls beside this are disabled until
     one is pressed, so the empty half of this slot says nothing. */
- h+='<div class="ip-bar"><span class="ip-sel">'
+ host.innerHTML=h;
+ /* THE BAR IS #impbar NOW, 2 December, a real fix and not a padding guess
+    (head.html has the full account): a footer that both scrolls with its
+    list and stays pinned to that list's own floor overlaps whatever real
+    content the list's own last pixel reaches, for any list only a little
+    taller than its pane, no scroll amount fixes it, reproduced at 1280 by
+    600 against tests/collide.js. #impbar is a plain sibling of #imp and
+    #impvault, outside what scrolls, so the bar's screen position is fixed
+    and never shares a pixel with a pill. RELEASE LEFT THIS BAR, 27
+    November: on the Imprints page the release stands beside the bank with
+    its own Run, which runs exactly what is picked here (stRelModel), so a
+    second Release button one pane over was the same job twice. impWire
+    still binds #imprun if it is ever drawn. */
+ var ib=document.getElementById('impbar');
+ if(ib)ib.innerHTML='<div class="ip-bar"><span class="ip-sel">'
   +(picked.length?picked.length+' selected':'')+'</span>'
   +'<button class="btn" id="impinfo"'+(picked.length===1?'':' disabled')+'>Detail</button></div>';
- /* RELEASE LEFT THIS BAR, 27 November. On the Imprints page the release
-    stands beside the bank with its own Run, which runs exactly what is
-    picked here (stRelModel), so a second Release button one pane over was
-    the same job twice. impWire still binds #imprun if it is ever drawn. */
- host.innerHTML=h; impWire();
+ impWire();
  /* the Saboteur grouping is the chain's first rung, so its button is the plan's */
  lockApply(host.querySelector('[data-ig="sab"]'),'sab');}
 function impWire(){

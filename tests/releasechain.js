@@ -93,9 +93,22 @@ const booted = async p => {
 };
 // The persisted-record assertions need the new app to finish booting.
 const reloadBooted = async page => {
-  await page.reload({ waitUntil: 'commit' });
-  await page.waitForFunction(() => document.documentElement.getAttribute('data-boot') === 'ok', null, { timeout: 30000 });
-  await booted(page);
+  const events=[];
+  const req=r=>{if(r.isNavigationRequest())events.push(['request',r.method()]);};
+  const fail=r=>{if(r.isNavigationRequest())events.push(['failed',r.failure()?.errorText]);};
+  const frame=f=>{if(f===page.mainFrame())events.push(['committed']);};
+  const crash=()=>events.push(['crash']),close=()=>events.push(['close']);
+  const listeners=[['request',req],['requestfailed',fail],['framenavigated',frame],['crash',crash],['close',close]];
+  listeners.forEach(([name,fn])=>page.on(name,fn));
+  const start=Date.now();
+  try {
+    await page.reload({ waitUntil: 'commit' });
+    await page.waitForFunction(() => document.documentElement.getAttribute('data-boot') === 'ok', null, { timeout: 30000 });
+    await booted(page);
+  } catch(e) {
+    console.log('RELOAD_DIAGNOSTIC '+J({elapsedMs:Date.now()-start,closed:page.isClosed(),events}));
+    throw e;
+  } finally {listeners.forEach(([name,fn])=>page.off(name,fn));}
 };
 /* a read that throws on a build missing what it reads reports as a failed
    check rather than ending the run, so a known bad build names every miss */
@@ -181,8 +194,11 @@ const ev = async (page, fn, arg) => { try { return await page.evaluate(fn, arg);
       await page.click('#relgo');
       await page.waitForFunction(() => RUN.phase === 'run', null, { timeout: 20000 }).catch(() => { });
       await page.waitForTimeout(100);
-      const plate = await ev(page, () => { var t = (document.querySelector('#relhd .rel-ct') || {}).textContent || ''; var m = t.match(/(\d+) (release )?lines? this session/); return { t: t, n: m ? +m[1] : null }; });
-      ok(s6.setup != null && plate.n === s6.setup, '6. the run states the session in the setup\'s count: setup ' + s6.setup + ', run ' + J(plate.t));
+      /* 1 December: the plate's "N release lines this session" was struck on
+         his screenshot, so the run carries no second count of the session to
+         disagree with the setup's; the setup still states it */
+      const plate = await ev(page, () => { var t = (document.querySelector('#relhd') || {}).textContent || ''; return { t: t, n: /this session|Pass \d/.test(t) }; });
+      ok(s6.setup != null && s6.setup > 0 && plate.n === false, '6. the setup states the session\'s count and the run screen does not repeat it: setup ' + s6.setup + ', plate ' + J(plate.t));
       await page.waitForFunction(() => RUN.phase === 'done' && RUN.cool >= COOLING.length, null, { timeout: 180000 }).catch(() => { });
       const r = await ev(page, () => ({ done: RUN.phase === 'done' && RUN.cool >= COOLING.length, lost: RUN.studioLost, shown: window.__shown,
         unique: CURP.meter.unique.slice(), vault: relVaultN(), fresh: (RUN.meter && RUN.meter.added) || 0 }));

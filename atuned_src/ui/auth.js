@@ -80,7 +80,12 @@ function authSession(){
    engine/schema.js proves its own. A set that did not throw is not a set that
    landed. */
 function authKeep(s){
+ var changed=AUTH_S!==s||!s;
  AUTH_S=s; AUTH_READ=true;
+ /* A local Source history opt-in belongs to the session that made it.
+    Do not carry it into sign-in, sign-out or a replacement session. */
+ if(changed&&typeof srcChangeHistory==='function')srcChangeHistory(null);
+ if(typeof studioScopeSync==='function')studioScopeSync();
  if(typeof STORE_BOUND==='undefined'||!STORE_BOUND)return false;
  var txt=s?JSON.stringify(s):'';
  try{ STORE.set(AUTH_KEY,txt); return STORE.get(AUTH_KEY)===txt; }catch(e){ return false; }}
@@ -307,6 +312,7 @@ function profileSyncImport(remote,remoteVersion){
     the older entry, so pImport must not give it a fresh id as a copy */
  var imported=pImport(text,true);
  if(!imported)return {ok:false};
+ if(typeof studioScopeSync==='function')studioScopeSync();
  var list=profiles();
  for(var i=list.length-1;i>=0;i--){
   if(list[i]&&list[i].id===imported.id&&list[i]!==imported)list.splice(i,1);
@@ -701,6 +707,7 @@ function authReset(pw,again){
    saying the session had already ended, which is the same result. */
 function authSignOut(){
  var s=authSession();
+ if(typeof srcChangeHistory==='function')srcChangeHistory(null);
  if(!s){profileSyncStop();return Promise.resolve({ok:true, say:'Not signed in.'});}
  /* Name this browser's pass so the Worker can end it. A 200 from the sign-out
     route only proves that the account session ended: the Worker separately
@@ -753,6 +760,7 @@ function authSignOut(){
 function authAccountDelete(){
  var s=authSession();
  if(!s)return Promise.resolve({ok:false, say:'Not signed in, so there is no account here to delete.'});
+ if(typeof srcChangeHistory==='function')srcChangeHistory(null);
  return authCall('DELETE','/v1/me',null,s.token).then(function(r){
   var b=(r.body&&typeof r.body==='object')?r.body:{};
   if(r.ok&&b.deleted===true)return authGone(b);
@@ -885,8 +893,8 @@ function authPlanCheckout(tier){
   if(typeof url!=='string'||!url)
    return {ok:false, say:'The server answered without a checkout page. Nothing has changed.'};
   return {ok:true, url:url};});}
-/* THE VOICE, one line of audio from the reboot-os Worker's
-   POST /v1/voice/synthesize, which asks ElevenLabs with a key that lives only
+/* THE VOICE, one line of OpenAI audio from the reboot-os Worker's
+   POST /v1/voice/synthesize, which asks OpenAI with a key that lives only
    on the server. D17 in QUESTIONS.md is why it goes this way round: a key in
    this file is a key every person who opens the file can read and spend, so
    this side holds nothing but a random code of its own, plus the person's
@@ -920,8 +928,11 @@ function authVoiceDevice(){
  VOICE_DEV=v;
  try{ if(typeof STORE_BOUND!=='undefined'&&STORE_BOUND)STORE.set(VOICE_DEV_KEY,v); }catch(e){}
  return v;}
-function authVoice(text,style){
- var s=authSession(), b={text:text, style:style||'list'};
+function authVoice(text,style,voice){
+ // The UI offers four allowlisted OpenAI voices. Send only the name, not a model or key.
+ var pick=voice||(typeof CURP!=='undefined'&&CURP&&CURP.ui&&CURP.ui.voiceName)||'marin';
+ if(['marin','cedar','coral','sage'].indexOf(pick)<0)pick='marin';
+ var s=authSession(), b={text:text, style:style||'list', voice:pick};
  if(!s)b.device=authVoiceDevice();
  return authCall('POST','/v1/voice/synthesize',b,s?s.token:null,true).then(function(r){
   if(r.ok&&r.body&&typeof r.body.size==='number'&&r.body.size>0)return {ok:true, blob:r.body};

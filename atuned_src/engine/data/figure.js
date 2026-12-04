@@ -152,8 +152,21 @@ var ANAT=[
  {s:'Hypothalamus, with the supraoptic nucleus and the medial forebrain bundle',
   ids:[103,86,100], h:[[0.2,-11.1]]},
  /* axes are not places. Each sits at the middle of the two it names. */
- {s:'Pineal to hypothalamus, the middle of the axis', ids:[90], h:[[0.4,-5.05]]},
- {s:'Pineal to amygdala, the middle of the axis', ids:[98], h:[[-11.2,-8.55]]},
+ /* 90 is named the stria medullaris of the thalamus since 30 November, the
+    tract that runs between this row's two ends (Rohen 7e p.108), so the
+    middle of them is still where it stands. */
+ {s:'Stria medullaris of the thalamus, between the pineal and the hypothalamus', ids:[90], h:[[0.4,-5.05]]},
+ /* 98 was the pineal to amygdala axis, stood at the middle of its two ends,
+    and is named the amygdala since 30 November (Rohen 7e p.107, p.110,
+    p.111, p.116). So it moves onto the amygdala end. That end is not typed
+    here: the old row's middle was the pineal (0.6, 1.0) and the amygdala
+    averaged, so the amygdala is twice the middle less the pineal, (-23.0,
+    -18.1), the second pass's own measured centroid recovered exactly. It is
+    the left amygdala only, because the axis was only ever computed to the
+    left one, and an atlas centroid stands where it was measured, so one
+    point is not a half lost. The right one needs that pass's measurement,
+    which is not in this repository. */
+ {s:'Amygdala, the left one, as the second pass measured it', ids:[98], h:[[-23.0,-18.1]]},
  /* the brainstem, upper part the midbrain. The oculomotor nerve leaves the
     midbrain and the dorsal raphe sits in it. The abducens and trigeminal
     nerves leave the pons, inside the reticular formation's own span. */
@@ -343,6 +356,34 @@ var ANAT=[
     and the trunks end at the ganglion impar (38) on the coccyx. From the
     promontory, 24.5, to the tailbone, 30, the middle is 27.25. */
  {s:'Sacral splanchnic nerves, in front of the sacrum', ids:[27], v:[[27.25,-1.6],[27.25,1.6]]},
+ /* 10 and 20, the obturator nerve, out of BMPROP on 30 November: the last
+    rows there. The 29 November cut left them because the canal is below the
+    tailbone knot and nothing sourced reached the thigh. Both halves of that
+    were checked and neither holds. The canal is above the last knot on this
+    figure, and the landmark is bony, read off a real plate as a proportion,
+    the method the anatomy skill sets out.
+    Rohen 7e p.444 is the pelvis from in front: both anterior superior iliac
+    spines (5), the promontory (4) and the obturator canal (16) on one
+    photograph. Read off it at 300 dpi, the canal stands 0.537 of the spine
+    to spine half width out from the midline and 0.732 of it below the line
+    of the two spines (0.571 out if the midline is taken at the pubic arch,
+    not between the spines). p.445 labels the canal again under the pubic
+    bone, p.471 (item 6) runs the nerve through it, and p.481 (items 17, 27,
+    28) takes its two branches down the inner thigh.
+    The spines stand at L5 to S1, 24.5 (p.472, as 7 reads them), and 5.8 out,
+    which is 7's offset: BMPROP's, carried unchanged, the one typed number
+    here, as on every v: row. So the canal is 0.537 of 5.8 out, 3.1, and
+    0.732 of 5.8 below the spines, which is the height of level 28.4, inside
+    the ruler. One scale for both directions, as the head ruler uses one.
+    What that leaves open: the plate is a photograph of a tilted pelvis, so
+    its depth is foreshortened and the canal reads high, and the place lands
+    about a unit above the groin's chart point, where the canal is usually
+    a little below the pubic tubercle. The drawn obturator nerve (BMNERVE,
+    map.js) passes within a unit of it. A team pick, open to correction, and
+    the canal and not the thigh because the canal is the one landmark the
+    figure can be held to. research.js SAME says 10 and 20 are one nerve,
+    so both stand on it. */
+ {s:'Obturator nerve, at the obturator canal under the pubic bone, where it leaves for the inner thigh', ids:[10,20], v:[[28.4,-3.1],[28.4,3.1]]},
  /* FROM THE TWO CHARTS. Graded a fail again on 26 September against a
     classical marma chart and a 112 node chart, with "as close as 1:1 as
     possible". Measured before this (proto/anatomy-ref, 26 September): of 48
@@ -386,11 +427,19 @@ var ANAT=[
  {s:'Parshvasandhi, the flank over the kidneys: renal and suprarenal plexuses, the adrenal',
   ids:[38,39,43,45], c:['m.parshva','112.kidney'], f:[[45,42.5],[55,42.5]]},
  {s:'Nabhi, the navel: the inferior mesenteric plexus', ids:[44], c:['m.nabhi','112.navel'], f:[[50,43.07]]},
- {s:'Basti, above the pubic bone: the hypogastric plexuses, the pelvic splanchnic nerves that drive the bladder, the ganglia inside the plexus',
-  ids:[3,26,22,5,24,21,30,29], c:['m.basti','112.belly'], f:[[50,47.7]]},
- {s:'Guda: the pudendal nerve and its perineal branch',
+ /* 25, the uterovaginal plexus, joined this place out of BMPROP on 30
+    November. Rohen 7e labels no uterovaginal plexus on any plate, and its own
+    index lists none (plexus, p.517 on: inferior hypogastric 347, 359 and 472,
+    and the uterine plexus only as venous, 367). It is the part of the inferior
+    hypogastric plexus that goes to the uterus and the vagina, so by this
+    file's own rule, a part inside the structure that holds it, it stands
+    where 3 and 26 stand, as 29, the ganglia inside the plexus, already does.
+    research.js INSIDE carries the relation. */
+ {s:'Basti, above the pubic bone: the hypogastric plexuses, the pelvic splanchnic nerves that drive the bladder, the ganglia inside the plexus, and its uterovaginal part',
+  ids:[3,26,22,5,24,21,30,29,25], c:['m.basti','112.belly'], f:[[50,47.7]]},
+ {s:'Guda: the pudendal nerve, its perineal branch and its dorsal nerve',
   ids:[2,19,11,32], c:['m.guda'], f:[[50,53.93]]},
- {s:'The pelvic floor: the nerve to it', ids:[12], c:['112.floor','m.guda'], f:[[50,52.28]]},
+ {s:'The pelvic floor: the nerve to levator ani', ids:[12], c:['112.floor','m.guda'], f:[[50,52.28]]},
  {s:'Kukundara, the dimples over the sacroiliac joints: the sacral plexus and its roots',
   ids:[17,28,4,13], c:['m.kukundara','112.sacral'], f:[[47.49,49.33],[52.51,49.33]]},
  /* the two charts put Katikataruna 12 percent of a height apart, one beside

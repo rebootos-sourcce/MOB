@@ -377,6 +377,7 @@ function setTab(i){
      nothing on the left opens by itself on the Field any more */
   WANT[TAB.FIELD]={left:[],right:['you']};
   WANT[TAB.COMPASS]={right:['you']};
+  WANT[TAB.ENERGETICS]={right:['you']};
   /* the Story's rail carried the imprints from GO until 27 November, when
      they became the Imprints page (TAB.IMPRINTS), so the Journal seeds
      nothing in the rail any more. */
@@ -442,7 +443,14 @@ function setTab(i){
     frame loop, so entering the tab opens it and leaving it stops the loop
     rather than leaving a requestAnimationFrame running behind another
     surface. */
- if(i===TAB.COMPASS)coneOpen(true); else if(CONE.open&&CONE.tab)coneClose();
+ /* AND ENERGETICS IS THE SAME CARD ON ITS OWN DOOR, 30 November. Two tabs,
+    one renderer, so the one in front is closed before the other opens: a
+    card left open in #cone while #cnen draws would be two frame loops on
+    one CONE, and a press on either would repaint the wrong host. */
+ if(i===TAB.COMPASS||i===TAB.ENERGETICS){var en=i===TAB.ENERGETICS;
+  if(CONE.open&&!!CONE.en!==en)coneClose();
+  CONE.en=en; coneOpen(true);}
+ else if(CONE.open&&CONE.tab)coneClose();
  render(); paintSections();
  tabTop(i);}
 /* A NEW SURFACE STARTS AT ITS OWN TOP.
@@ -784,7 +792,13 @@ LIGHTINGS.forEach(function(t,i){
 (function(){
  var b=$('brand'); if(!b)return;
  /* home is where the app opens */
- b.addEventListener('click',function(){setTab(TABHOME);});})();
+ /* AND HOME IS THE MINI DASHBOARD, 30 November, his words: "After the intro
+    animation, it should land on the mini dashboard." STV.dash outlives a tab
+    change, so without this a person who had opened Full and pressed the
+    wordmark came home to the journal and the imprints and not to where the
+    app lands. Only the name of the product resets it; a return through the
+    bar still finds the Journal as it was left. */
+ b.addEventListener('click',function(){if(typeof STV!=='undefined')STV.dash=false; setTab(TABHOME);});})();
 /* the font tuner is gone on the owner's ruling. one face, narrower, no
    per person override to keep working across every surface. */
 
@@ -1183,6 +1197,7 @@ function recordImportWire(p,after){
    the record link below take the same steps after pImport says yes, rather
    than two copies of the list drifting apart. */
 function recordLanded(){
+ if(typeof studioScopeSync==='function')studioScopeSync();
  if(typeof syncCh==='function')syncCh();
  if(typeof syncLw==='function')syncLw();
  if(typeof syncSoul==='function')syncSoul();
@@ -1693,6 +1708,21 @@ function bootUniT(fade){
 function uniHandBack(){
  var un=(typeof S!=='undefined'&&S&&typeof TAB!=='undefined'&&S.tab===TAB.STORY)?document.getElementById('stuni'):null;
  if(un&&typeof uniMount==='function'){
+  /* AND THE NEXT RENDER MUST AGREE SHE STAYS, 3 December, a real bug his
+     own words caught: "sometimes it shows up, sometimes like the circle,
+     sometimes it shows up, sometimes it doesn't." This mount always runs
+     here, idle reading or not (uniMount's own comment: "no reading exists
+     that early... the face idles there"), but stUniSync (storyui.js),
+     the gate every later render runs through, only keeps her mounted when
+     ST_TEXT, a kept reading, or ST_HELLO_ON says so. On a never-greeted,
+     unread journal none of those were true, so the very first ordinary
+     render after this hand-back (a tab change, a Dashboard press, typing
+     a letter) read the gate as false and parked her again, undoing this.
+     ST_HELLO_ON is the one of the three that never turns itself off once
+     set (stUniSync's own note), so setting it here, the same thing stMic
+     already does on its own press, makes this hand-back agree with every
+     render after it instead of fighting the next one. */
+  if(typeof ST_HELLO_ON!=='undefined')ST_HELLO_ON=true;
   uniMount(un);
   try{if(typeof uniApply==='function'&&typeof ST_PARSED!=='undefined')uniApply(ST_PARSED);}catch(e){}
  } else if(typeof uniPark==='function')uniPark();}

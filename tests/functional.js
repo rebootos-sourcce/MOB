@@ -53,11 +53,12 @@ const booted=async p=>{
     measurement taken then measures the animation. Waited out rather than
     turned off, because it is real and a person sees it. */
  await ready(p,()=>typeof enterOver!=='function'||enterOver(),10000,'the Field entrance never finished');
- /* AND THE COMPASS IS THE FIGURE HERE. Since 21 November the tab opens on
-    the climb (ui/cone.js, clSvg), and every Compass check in this file is of
-    the figure, its canvas and its two panels. The climb, its poles and its
-    rail are held in tests/collide.js. */
- await p.evaluate(()=>{if(typeof CONE!=='undefined')CONE.climb=false;});};
+ /* THE COMPASS WAS THE FIGURE HERE until 30 November, by setting
+    CONE.climb false before every check. The figure is cut from the product
+    (his round 2 notes) and coneOpen now sets that flag from the door, so the
+    line would do nothing: the view from above that the checks below were
+    about is Energetics' (TAB.ENERGETICS), and they open that door. */
+};
 const ok=(c,m)=>{if(c)PASS++;else{FAIL++;console.log('  FAIL '+m);}};
 (async()=>{
 const browser=await chromium.launch({executablePath:process.env.CHROME||require('playwright').chromium.executablePath()});
@@ -870,6 +871,16 @@ console.log('\n=== the Body\'s overlays, the Field\'s bar on the map ===');
   const rule=rg.querySelector('.bm-prule'), rr=rule?bx(rule):null;
   const fr=bx(rg.querySelector('.bm-pt[data-bmpv="front"]')), br=bx(rg.querySelector('.bm-pt[data-bmpv="back"]'));
   o.rule=rr?[R(rr.width),R(rr.left-(fr.left+2*44+8)),R(br.left-rr.right),R(rr.height)>=R(44*8)]:null;
+  /* THE WORD UNDER EVERY ICON, ONE LINE, 1 December. bmPtLabel (ui/map.js)
+     is already down to one short word per part; the check here is that the
+     browser agrees. A label taller than one line's own height, or wider
+     than the tile that holds it (its own scrollWidth past its clientWidth),
+     is the regression to catch. */
+  o.lblBad=[];
+  rg.querySelectorAll('.bm-pt .bm-ptnm').forEach(function(nm){
+   const h=bx(nm), lh=parseFloat(getComputedStyle(nm).lineHeight)||h.height, bt=nm.closest('.bm-pt');
+   if(!nm.textContent||R(h.height)>R(lh)+1||R(nm.scrollWidth)>R(nm.clientWidth)+1)
+    o.lblBad.push(bt.getAttribute('data-bmpart')+':'+bt.getAttribute('data-bmpv')+':'+nm.textContent);});
   const rgr=bx(rg), ovr=bx(document.getElementById('bmov'));
   o.sep=[getComputedStyle(rg).borderTopWidth,R(rgr.top-ovr.bottom),R(parseFloat(getComputedStyle(rg).paddingTop))];
   o.pillBad=[]; o.pills=0;
@@ -936,6 +947,7 @@ console.log('\n=== the Body\'s overlays, the Field\'s bar on the map ===');
  ok(lm.slots.length===0&&lm.level.length===0,'each part has the same slot on both sides of the rule, level across it, and a side without that part keeps the slot empty, '
   +JSON.stringify({slots:lm.slots,level:lm.level}));
  ok(lm.size.length===0,'every part is a 44 by 44 button, '+JSON.stringify(lm.size));
+ ok(lm.lblBad.length===0,'the word under every part icon is one line and fits the tile that holds it, '+JSON.stringify(lm.lblBad));
  ok(lm.rule&&lm.rule[0]===1&&lm.rule[1]===lm.rule[2]&&lm.rule[3],'a one pixel rule runs down the middle, the same distance from the front buttons as from the back ones, '+JSON.stringify(lm.rule));
  ok(lm.sep[0]==='1px'&&lm.sep[1]===16&&lm.sep[2]===16,'a one pixel rule under the overlay keys, sixteen above it and sixteen below, '+JSON.stringify(lm.sep));
  ok(lm.pills>0&&lm.pillBad.length===0,'a part wears a pill exactly where its region carries charge, with the region\'s own heaviest address, and never an empty one, '
@@ -980,12 +992,18 @@ console.log('\n=== the Body\'s overlays, the Field\'s bar on the map ===');
   rl.querySelector('[data-cl]').click();
   try{clPress=real;}catch(e){} window.clPress=real;
   o.fires=n;
-  const c0=CONE.climb;
-  document.querySelector('#clhead [data-clview="figure"]').click(); await w();
-  o.fig=[CONE.climb,document.querySelector('#clhead [data-clview="figure"]').getAttribute('aria-pressed'),
-   document.getElementById('clrail').querySelectorAll('[data-cl]').length>0&&vis(document.getElementById('clrail'))];
-  document.querySelector('#clhead [data-clview="climb"]').click(); await w();
-  o.climb=CONE.climb; if(!c0){CONE.climb=false;coneOpen(CONE.tab);}
+  /* the Figure is cut, 30 November: no switch at the rail's head, and a
+     flag left false from before cannot open the Compass on anything but
+     the climb */
+  o.sw=document.querySelectorAll('[data-clview]').length; o.hd=document.getElementById('clhead').textContent;
+  CONE.climb=false; coneOpen(CONE.tab); await w();
+  o.climb=CONE.climb&&!!document.querySelector('#cone .cone-fig.climb');
+  o.cnms=document.querySelectorAll('.cn-nms,[data-cnax],[data-cnpole]').length;
+  setTab(TAB.ENERGETICS); render(); await w();
+  o.en=kids(); o.envs=[...document.querySelectorAll('#enviews [data-env]')].filter(vis).map(b=>b.getAttribute('data-env'));
+  o.enms=document.querySelectorAll('.cn-nms,[data-cnax],[data-cnpole]').length;
+  o.enOn=[...document.querySelectorAll('#enviews [data-env].on')].length;
+  setTab(TAB.COMPASS); render(); await w();
   if(was){fold.click(); await w();}
   setTab(TAB.ENERGY); render(); await w();
   return o;});
@@ -994,7 +1012,9 @@ console.log('\n=== the Body\'s overlays, the Field\'s bar on the map ===');
  ok(lr.turn===lr.phone&&lr.turned,'the Turn circle is shown on a phone only, and it turns the figure, '+JSON.stringify({phone:lr.phone,turn:lr.turn}));
  ok(lr.cone.join()==='cnlrail'&&lr.clIn,'on the Compass the rail shows only the climb, and the climb list is in the left column and not the stage, '+JSON.stringify(lr.cone));
  ok(lr.fires===1,'a press on a climb row fires once, however many times the card was rebuilt, '+lr.fires);
- ok(lr.fig.join()==='false,true,true'&&lr.climb===true,'Climb and Figure switch CONE.climb, and the climb list stays in the rail in both, '+JSON.stringify(lr));
+ ok(lr.sw===0&&lr.hd==='Climb'&&lr.climb===true&&lr.cnms===0,'30 November: the Figure is cut, the rail\'s head is the word Climb with no switch, the Compass is the climb whatever was set, and neither side column is in the document, '+JSON.stringify({sw:lr.sw,hd:lr.hd,climb:lr.climb,cnms:lr.cnms}));
+ ok(lr.en.join()==='enlrail'&&lr.envs.join()==='top,shells'&&lr.enOn===1&&lr.enms===0,
+  'Energetics owns the left column: its two views as keys and nothing else, exactly one on, and no side column in the document, '+JSON.stringify({en:lr.en,envs:lr.envs,on:lr.enOn,cnms:lr.enms}));
  /* KV: "If I scroll on the body map, I can't frame it." */
  const sv=await page.evaluate(()=>{const b=BM.sv.getBoundingClientRect();return {x:b.left,y:b.top};});
  await page.mouse.move(sv.x+140,sv.y+140);
@@ -1087,13 +1107,13 @@ console.log('\n=== the Body\'s two panels, a camera each ===');
  /* what moves on its own moves once a frame and not once a panel: a pulse on a
     line advances by its speed times the frame's time, and two panels drawing
     the frame must not advance it twice */
- /* read after the frame clock has moved 0.4 s, not after a fixed wait, so a slow runner reads the same thing */
- const pls=await page.evaluate(()=>new Promise(res=>{const s=BM.sabs.find(x=>x.pulses.length);if(!s||REDUCED)return res(null);
-  const u=s.pulses[0],q0=u.q,t0=BM.t,d0=s.dir,w0=performance.now();
-  (function f(){if(BM.t-t0<0.4&&performance.now()-w0<9000)return requestAnimationFrame(f);
-   const dt=BM.t-t0,dq=((u.q-q0)%1+1)%1,sp=(0.07+0.15*Math.sqrt(s.T/10))*d0;
-   res({same:s.dir===d0,ratio:(d0>0?dq:1-dq)/(Math.abs(sp)*dt),dt:dt});})();}));
- ok(pls&&pls.same&&pls.dt>=0.4&&Math.abs(pls.ratio-1)<0.08,'a pulse on a line moves once a frame, not once a panel, '+JSON.stringify(pls));
+ /* Verify the exact probe against known-good and known-bad synthetic frames
+    before measuring the actual rendered body. No gate or tolerance is lowered. */
+ const {pulseProbe,pulsePass}=require('./pulse-probe.js');
+ const pulseFixtures=await require('./pulse-probe-fixture.js').verify();
+ console.log('pulse probe fixtures: '+pulseFixtures+' passed, 0 failed');
+ const pls=await page.evaluate(pulseProbe);
+ ok(pulsePass(pls),'a pulse on a line moves once a frame, not once a panel, '+JSON.stringify(pls));
 
  /* ---- 1. zoom one, the other does not move ---- */
  const base=await cams(); const p0b=await pic(0), p1b=await pic(1);
@@ -1354,7 +1374,18 @@ for(const nm of people){
    const ids=['story','sum','cv','emap','ana'];
    const e=document.getElementById(ids[tt]);
    return tt===2?(typeof HIT!=='undefined'?HIT.length:0):(e?e.textContent.trim().length:0);},t);
-  ok(len>50,nm+'/tab'+t+': content length '+len);
+  /* YOU, TAB0, IS THE ONE REAL EXCEPTION TO THE FLOOR BELOW, not a flake. The
+     blank custom persona has written nothing, so the Journal correctly shows
+     only the short "where to start" prompt ("What are we talking about
+     today?", measured 32 characters) instead of a reading, per the 23
+     October ruling that an unread surface shows the four doors and not a
+     stale page. Every other persona/tab pair has real content and clears 50;
+     this one pair is the one place a short page is the product working, so
+     it gets its own floor instead of weakening the real check for everyone
+     else. Confirmed by running tests/sound.js and this block alone, twice,
+     before this was trusted as real rather than timing noise.*/
+  const floor=(nm==='You'&&t===0)?20:50;
+  ok(len>floor,nm+'/tab'+t+': content length '+len);
   line.push(len);}
  console.log(' ',nm.padEnd(8),line.join('  '));}
 
@@ -1451,7 +1482,7 @@ const kb=await page.evaluate(()=>{
  /* THE FIVE TABS ARE GONE, 18 November: the stack is six levels now, each a
     header, and the child emotions' header carries the name in its aria-label
     where the tab did. Read off the headers in the order they stand. */
- const stack=[...document.querySelectorAll('#stack .stk-lv .stk-lh')]
+ const stack=[...document.querySelectorAll('#rpanel .stk-lv .stk-lh,#stack')]
   .map(e=>(e.getAttribute('aria-label')||'').trim().replace(/\s+/g,' '));
  const text=document.body.innerText;
  return {secs,all,hit,none,foundAll,opened,walked,marks,empty,pool,held,chip,dash,rail,stack,text,
@@ -1516,8 +1547,12 @@ const kb=await page.evaluate(()=>{
   'and the rail no longer calls the nine fetters');
  /* the word moved off the tab's face to its aria-label, 14 November, but
     the name itself is unchanged: child emotions, not fetters. */
- ok(kb.stack.some(h=>/^Child emotions/.test(h)),
-  'the stack level\'s aria-label calls them child emotions, got '+kb.stack.join(' | '));
+ /* THE STACK LEFT THE RAIL, 30 November (THE DISPLAY, ui/insightui.js): "anything
+   that is beneath a summary panel... we're going to cut that out". Its child
+   emotions level was where this held the name; the name is held on the deck
+   that carries them, and the rail is held to draw no level at all. */
+ok(kb.stack.length===0&&kb.names.indexOf('Child emotions')>=0,
+  'the rail draws no stack level and the child emotions keep their name on their deck, got '+JSON.stringify({levels:kb.stack.length}));
  ok(!/child fetter/i.test(kb.text),
   'and the phrase child fetter reaches no surface');}
 /* ALL 112, NEVER 108. W is the 108 somatic addresses and the four field
@@ -2242,7 +2277,10 @@ const tapped=await tapPg.evaluate(()=>{
  runDomDrill(d0); render();
  const d=(document.getElementById('rdrill').textContent||'').replace(/\s+/g,' ');
  const ins=document.getElementById('insight');
- return {none, name:(ins.querySelector('.ins-nm')||{}).textContent||'', kind:(ins.querySelector('.ins-kd')||{}).textContent||'',
+ /* the kind left the line under the name for the ring, 30 November (THE
+    DISPLAY, ui/insightui.js: "I want everything to fit on one line"), and is
+    read off the ring's own name, which is what a screen reader says */
+ return {none, name:(ins.querySelector('.ins-nm')||{}).textContent||'', kind:(ins.querySelector('.ins-rk')||{getAttribute:()=>''}).getAttribute('aria-label')||'',
   paras:ins.querySelectorAll('.ins-pg[data-on] .ins-p').length, dom:d0.nm, opened:d.length,
   full:/Blueprint domain/i.test(d)&&/cluster/i.test(d)&&(/Read clear/i.test(d)||/What it is/i.test(d))};});
 ok(!tapped.none.psum&&!tapped.none.person,'the blueprint domain card is not on the rail');
@@ -2404,7 +2442,7 @@ const rel=await page.evaluate(()=>{
     press. Where it is drawn the press goes through the same refusal. */
  const b=document.getElementById('bRel');
  if(b)b.click();
- insRunRelease(null);
+ insRelOpen(null);
  return {l0, wait:true, drawn:!!b};});
 await page.waitForTimeout(3200);
 const relAfter=await page.evaluate(()=>SINAMES.map(l=>S.law[l]).join());
@@ -2498,7 +2536,8 @@ console.log('\n=== GF: two fingers zoom the picture, and nothing else ===');
   await touchPg.waitForTimeout(300);
   return touchPg.evaluate(()=>{const t=document.getElementById('tip'),d=document.getElementById('rdrill');
    return {tip:!!(t&&t.classList.contains('on')),drill:d.style.display!=='none'&&(d.textContent||'').trim().length>0};});};
- for(const sel of ['#fdock .kb[data-q=cq]','#fdock .kb[data-q=dq]','#accbtn']){
+ /* the DQ row left the dock on 1 December, so the bar held is Flow's */
+ for(const sel of ['#fdock .kb[data-q=cq]','#fdock .kb[data-q=flow]','#accbtn']){
   const tap=await hold(sel,60), held=await hold(sel,1650);
   ok(tap.drill&&!tap.tip,sel+': a tap opens the reading and no definition, '+JSON.stringify(tap));
   ok(held.tip&&!held.drill,sel+': a hold of 1.5s opens the definition, keeps it, and opens nothing else, '+JSON.stringify(held));}
@@ -3641,7 +3680,7 @@ console.log('\n=== the bar is the loop\'s four sections over a row of tabs, and 
   out.searched={tab:S.tab===TAB.KNOW, q:KB_Q, closed:!document.getElementById('srch').classList.contains('open')};
   KB_Q=''; setTab(TAB.FIELD); await wait();
   return out;});
- ok(nav.tab==='{"STORY":0,"SUMMARY":1,"FIELD":2,"ENERGY":3,"ANALYTICS":4,"INTAKE":5,"KNOW":6,"GAMES":7,"COMPASS":8,"SETTINGS":9,"RITUAL":10,"MASKS":11,"PRACTITIONER":12,"QUESTIONS":13,"ACCOUNT":14,"IMPRINTS":15}',
+ ok(nav.tab==='{"STORY":0,"SUMMARY":1,"FIELD":2,"ENERGY":3,"ANALYTICS":4,"INTAKE":5,"KNOW":6,"GAMES":7,"COMPASS":8,"SETTINGS":9,"RITUAL":10,"MASKS":11,"PRACTITIONER":12,"QUESTIONS":13,"ACCOUNT":14,"IMPRINTS":15,"ENERGETICS":16}',
   'every identity integer holds its value, '+nav.tab);
  ok(JSON.stringify(nav.loopKeys)==='["discover","play","flow","embody"]'&&JSON.stringify(nav.shownKeys)===JSON.stringify(nav.loopKeys),
   'the first tier is discover, play, flow, embody, in his order, and with practitioner mode off those four are all the bar shows, '+JSON.stringify(nav.shownKeys));
@@ -3661,8 +3700,10 @@ console.log('\n=== the bar is the loop\'s four sections over a row of tabs, and 
  /* OVERRIDDEN, 20 November, his words: "change the title path back to
     compass, I think it's a better title." Only the word moved; the 17
     November placement this block checks did not. */
- ok(nav.play==='Field,Body,Compass,Avatar / Field,Body,Compass,Avatar',
-  '20 November: Play reads Field, Body, Compass, Avatar, in the engine and the bar alike, '+nav.play);
+ /* AND ENERGETICS, 30 November, right of the Avatar where he placed it:
+    Top and the Registers, off the Compass onto a door of their own */
+ ok(nav.play==='Field,Body,Compass,Avatar,Energetics / Field,Body,Compass,Avatar,Energetics',
+  '30 November: Play reads Field, Body, Compass, Avatar, Energetics, in the engine and the bar alike, '+nav.play);
  ok(nav.embody==='Knowledge base,Summary,Intake,Analytics / Knowledge base,Summary,Intake,Analytics',
   '20 November: Embody reads Knowledge base again (Wisdom school from 18 November, Lyceum briefly on 20 November, reverted the same day), then Summary, Intake and Analytics in the order they stood in Play, in the engine and the bar alike, '+nav.embody);
  /* DISCOVER IS TWO DOORS, 27 November, his ruling: Journal and Imprints.
@@ -4124,7 +4165,9 @@ console.log('\n=== a worked example never reaches the person\'s own record ===')
      example is show only (engine/showonly.js), so the journal is the preview
      line and Commit is not drawn. The refusal is still the thing measured:
      the press is the same stCommit the button called, made directly. */
-  o.stArmed=!document.getElementById('stapply')&&!!document.querySelector('#story .stmk-ex');
+  /* the Example chip under the sphere came off on 1 December ("it's junk"),
+     so the example is known by its refusal alone and not by that mark */
+  o.stArmed=!document.getElementById('stapply');
   stCommit();
   o.stEntries=((exRec&&exRec.story&&exRec.story.entries)||[]).length-ent0;
   o.stWho=S.who; o.stExample=gi;
@@ -4414,21 +4457,15 @@ const cone=await page.evaluate(()=>{
   const d=g.getImageData(0,0,cv.width,cv.height).data;
   let lit=0; for(let i=3;i<d.length;i+=4*97)if(d[i]>8)lit++;
   o.lit=lit;}
- /* every pole is inside the box at the default view, which is the thing that
-    broke first: a tilted ring reaches lower than the axis point it sits on. */
- const W=cv.width/CONE.dpr, H=cv.height/CONE.dpr;
- const off=[];
- for(let m=0;m<8;m++){
-  [0,100].forEach(function(q){
-   const p=conePt(q,m,W,H);
-   if(p.x<0||p.x>W||p.y<24||p.y>H-24)off.push(MIRROR[m].k+'@'+q);});}
- o.off=off;
- /* drag turns it, and the tilt never passes the point where up stops being up */
+ /* the poles-in-the-box and tilt checks measured the arrow figure (conePt,
+    CONE.tilt), deleted with the Figure on 30 November; the sheet a drill
+    throws up is the climb now, and the climb's poles are held in
+    tests/collide.js. A drag on the canvas still turns it. */
  const s0=CONE.spin;
  cv.dispatchEvent(new PointerEvent('pointerdown',{clientX:400,clientY:300,pointerId:1,bubbles:true}));
  cv.dispatchEvent(new PointerEvent('pointermove',{clientX:520,clientY:900,pointerId:1,bubbles:true}));
  cv.dispatchEvent(new PointerEvent('pointerup',{clientX:520,clientY:900,pointerId:1,bubbles:true}));
- o.spun=(CONE.spin!==s0); o.tilt=CONE.tilt;
+ o.spun=(CONE.spin!==s0);
  coneClose(); o.shut=CONE.open;
  o.gone=!document.getElementById('conecv');
  return o;});
@@ -4436,10 +4473,7 @@ ok(cone.fromUp&&cone.fromDn,'both ends of the flat compass open the volume');
 ok(cone.open&&cone.cv,'it opens with a canvas of its own');
 ok(cone.w>200&&cone.h>200,'sized, got '+cone.w+' by '+cone.h);
 ok(cone.lit>40,'and draws something, '+cone.lit+' lit samples');
-ok(cone.off.length===0,'every pole is inside the box: '+cone.off.join(', '));
 ok(cone.spun,'a drag turns it');
-ok(cone.tilt<=0.92&&cone.tilt>=0.08,'and the tilt never passes where up stops being up, '
- +cone.tilt.toFixed(2));
 ok(cone.shut===false&&cone.gone,'and it closes clean, taking its canvas with it');
 
 console.log('\n=== the compass from above, and a release moves it ===');
@@ -4466,8 +4500,9 @@ console.log('\n=== the compass from above, and a release moves it ===');
   for(let i=0;i<63;i++)CURP.intake.answers[i]=5;
   iqApply(CURP); syncLw();
   CHARGES.forEach(c=>{S.charge[c]=7;});
-  setTab(TAB.COMPASS); render(); await wait(300);
-  o.above=!CONE.side&&!!CONE.mir;
+  CONE.top=true; CONE.shells=false;
+  setTab(TAB.ENERGETICS); render(); await wait(300);
+  o.above=!!CONE.mir&&CONE.top;
   const cv=CONE.cv, W=cv.width/CONE.dpr, H=cv.height/CONE.dpr;
   const R=Math.min(W,H)/2-(W<520?24:34), per=(R-R*.2)/100;
   const before=CONE.mir.ax.map(a=>a.tgt);
@@ -4475,7 +4510,7 @@ console.log('\n=== the compass from above, and a release moves it ===');
   const r0=compute();
   relPick(r0.carrying.slice(0,6).map(n=>n.i));
   RUN.phase='run'; RUN.idx=RUN.plan.length; relCoolDown(); relClose();
-  setTab(TAB.COMPASS);
+  setTab(TAB.ENERGETICS);
   const after=CONE.mir.ax.map(a=>a.tgt), drawn=CONE.mir.ax.map(a=>a.x);
   let big=0, bi=-1;
   after.forEach((v,i)=>{const d=Math.abs(v-before[i]); if(d>big){big=d;bi=i;}});
@@ -4490,42 +4525,20 @@ console.log('\n=== the compass from above, and a release moves it ===');
   const done=()=>CONE.mir.ax.every(a=>Math.abs(a.x-a.tgt)<0.5);
   for(let f=0;f<180&&!done();f++)await new Promise(r=>requestAnimationFrame(r));
   o.settled=done();
-  /* the colours. A worked example with a reading under the oscillating band,
-     so the marker is where the old code reached for Root. */
-  let low=-1;
-  for(let i=0;i<PEOPLE.length&&low<0;i++){loadP(i); const r=compute();
-   if(!r.unread&&r.complete&&r.CQ<45)low=i;}
-  o.low=low;
-  if(low>=0){
-   loadP(low); setLighting('lumen'); CONE.side=true; CONE.reg=true; coneOpen(true);
-   const g=CONE.g, seen=[], P=CanvasRenderingContext2D.prototype;
-   ['fillStyle','strokeStyle'].forEach(k=>{const d=Object.getOwnPropertyDescriptor(P,k);
-    Object.defineProperty(g,k,{configurable:true,get(){return d.get.call(this);},
-     set(v){seen.push(String(v)); d.set.call(this,v);}});});
-   coneDraw(); delete g.fillStyle; delete g.strokeStyle;
-   const darkRoot='rgba('+hx(PAL.Root).join(',')+',';
-   o.darkRoot=seen.filter(s=>s.indexOf(darkRoot)===0).length;
-   const cq=clamp(compute().CQ,0,100);
-   o.tier=tierOf(cq).nm;
-   o.marker=seen.indexOf('rgba('+hx(TIERCOL[o.tier]).join(',')+',0.950)')>=0;
-   CONE.side=false; CONE.reg=false; setLighting('dark'); coneOpen(true);}
-  const row=document.querySelector('#cone .cn-nr[data-cnax="0"]');
-  const want='rgba('+hx(seatCol(MIRROR[0].seat)).join(',')+',0.720)';
-  o.axd=row?row.getAttribute('style'):'';
-  o.axdOk=o.axd.indexOf('--axd:'+want)>=0;
+  /* THE SIDE VIEW'S COLOURS AND THE ROW'S INVERTED TOKEN WENT WITH THEIR
+     SUBJECTS, 30 November. Both were checks of the cut figure: the arrow
+     figure behind CONE.side, which coneOpen no longer opens, and the
+     inverted pole's token on an axis row in the side columns, which are no
+     longer in the document. Nothing they held is drawn anywhere now. */
   o.dull=typeof coneDull;
   return o;});
  await cp.close();
- ok(o.above,'the Compass tab opens on the view from above');
+ ok(o.above,'Energetics opens on the view from above');
  ok(o.px>=1,'a release moves an axis on the figure: '+o.axis+' by '+o.pts+' points, '
   +o.px.toFixed(1)+' pixels');
  ok(o.arrives,'and it arrives by the spring from where it was, not already there');
  ok(o.dir!==0,'and the axis keeps the direction it moved in');
  ok(o.settled,'and it settles');
- ok(o.low>=0,'a worked example reads under 45, so the marker colour was checked');
- ok(o.darkRoot===0,'the side view under Lumen paints nothing in the Dark Root, '+o.darkRoot+' found');
- ok(o.marker,'a low reading marks in its tier colour, '+o.tier+', not a seat red');
- ok(o.axdOk,'the inverted pole is the seat token at an opacity: '+o.axd);
  ok(o.dull==='undefined','the mixed grey is gone');}
 
 console.log('\n=== sign in, against a stub of the real server, and keeps nothing on the record ===');
@@ -5562,11 +5575,15 @@ const relOffer=await page.evaluate(async()=>{
   const pool=[].concat(r.sups,r.hys,r.cxs,r.sabs).filter(o=>!o.over&&leaves(o).some(n=>n.cf&&n.sq>=1));
   const pick=pool.sort((a,b)=>b.w-a.w)[k%Math.max(1,pool.length)];
   S.pin=pick||null; if(pick)runDrill(pick); render();
-  const b=document.getElementById('bRel');
+  /* 30 November: Release opens the Imprints picker with the pattern's
+     addresses picked (insRelOpen) instead of the release card, so offered
+     means the picker opened holding picks, and the next pass goes back */
+  const b=document.getElementById('bRel'); IMP_PICK={};
   if(b)b.click();
   await new Promise(z=>setTimeout(z,60));
-  seen.push({run:k+1,carrying:r.carrying.length,picked:!!pick,drawn:!!b,opened:RUN.open,q:RUN.queue.length});
-  if(RUN.open){RUN.phase='run';RUN.idx=1e9;relCoolDown();relClose();}
+  const picks=Object.keys(IMP_PICK).filter(x=>IMP_PICK[x]).length;
+  seen.push({run:k+1,carrying:r.carrying.length,picked:!!pick,drawn:!!b,opened:S.tab===TAB.IMPRINTS&&picks>0&&!RUN.open,q:picks});
+  IMP_PICK={}; setTab(TAB.FIELD); render();
  }
  return seen;});
 relOffer.forEach(s=>{
@@ -6129,10 +6146,22 @@ console.log('\n=== a teacher on the compass opens the behaviour complex and adds
  await tp.goto(FILE,{waitUntil:'load'}); await booted(tp);
  const o=await tp.evaluate(async()=>{
   const wait=ms=>new Promise(r=>setTimeout(r,ms||250));
-  loadP(0); setTab(TAB.COMPASS); await wait(400);
+  /* THE PRESS IS ON THE POLE ITSELF NOW, 30 November. It was the axis row
+     in the Compass's side column, and both columns are cut with the figure.
+     The view from above is Energetics', and its poles are the press: the
+     hit the canvas recorded for PE is pressed as a pointer does it. */
+  /* and a pole is only drawn, and only a target, where there is a reading
+     to place it (conePlan), so profile 0 is given one first, the way the
+     view from above's own block below gives it one */
+  loadP(0); for(let a=0;a<63;a++)CURP.intake.answers[a]=5; iqApply(CURP); syncLw();
+  CHARGES.forEach(c=>{S.charge[c]=7;});
+  CONE.top=true; CONE.shells=false; setTab(TAB.ENERGETICS); await wait(400);
   const i=MIRROR.findIndex(m=>m.k==='PE');
-  const row=document.querySelector('#cone .cn-nr[data-cnax="'+i+'"]');
-  row.click(); await wait();
+  const hit=(CONE.hits||[]).find(h=>h.m===MIRROR[i]);
+  const row=!!hit;
+  if(hit){const b=CONE.cv.getBoundingClientRect(), at={clientX:b.left+hit.x,clientY:b.top+hit.y,pointerId:1,bubbles:true};
+   CONE.cv.dispatchEvent(new PointerEvent('pointerdown',at)); CONE.cv.dispatchEvent(new PointerEvent('pointerup',at));}
+  await wait();
   const box=document.querySelector('#rdrill .tcx'), rc=recipeOf('PE');
   const lis=sel=>box?[...box.querySelectorAll(sel+' li')].map(l=>l.textContent):[];
   const o={row:!!row, box:!!box, pole:box?box.getAttribute('data-tcx'):null,
@@ -6145,6 +6174,9 @@ console.log('\n=== a teacher on the compass opens the behaviour complex and adds
    text:(document.getElementById('rdrill')||{}).textContent||'',
    oldBlock:!!document.querySelector('#rdrill .tb-rit')};
   o.wantRel=rc.release.slice(); o.wantIns=rc.install.slice(); o.wantN=rc.rituals.length;
+  /* no panel opened: return what was found, so the checks below fail by
+     name instead of this block throwing and ending the gate */
+  if(!box)return o;
   /* pick the second ritual, which must change in place and write nothing */
   const second=box.querySelectorAll('[data-tcxr]')[1];
   second.click(); await wait(80);
@@ -6171,10 +6203,9 @@ console.log('\n=== a teacher on the compass opens the behaviour complex and adds
   /* the inverted end opens the same pair, because it is one pole */
   runTeacherDrill(MIRROR[i],'dn'); await wait(100);
   o.inverted=!!document.querySelector('#rdrill .tcx');
-  /* the path badge: a hit is registered for each of the five, and a press on
-     one standing on no axis opens a panel carrying its own recipe */
-  CONE.side=false; CONE.top=false; coneOpen(true); await wait(1200);
-  o.pathHits=(CONE.hits||[]).filter(h=>h.path!=null).length; o.pathN=PATHS.length;
+  /* a path standing on no axis opens a panel carrying its own recipe. The
+     needle's path badges that also pressed it were deleted with the needle,
+     30 November, so the count of their hits went with them */
   const own=PATHS.filter(p=>!MIRROR.some(m=>m.up===p.up&&m.upd===p.upd))[0];
   runPathDrill(own); await wait(100);
   const pb=document.querySelector('#rdrill .tcx');
@@ -6215,7 +6246,6 @@ console.log('\n=== a teacher on the compass opens the behaviour complex and adds
  ok(o.saved,'it is in the store beside the record, carrying the teacher');
  ok(o.active==='1'&&o.goText==='Open the ritual'&&o.pickKept===o.pickWas,'the card then says Active, keeps the pick and offers the ritual page, '+o.active+' '+o.goText);
  ok(o.inverted,'the inverted end opens the same pair');
- ok(o.pathHits===o.pathN,'every path badge on the needle is pressable, '+o.pathHits+' of '+o.pathN);
  ok(o.pathBox===o.pathK,'a path on no axis opens its own recipe, '+o.pathBox);
  ok(o.row===1,'and the Active list names the teacher, '+o.row);
  ok(!o.exBtn&&!o.exSays,'a worked example offers no button, and no line saying it is one');
@@ -6271,8 +6301,8 @@ console.log('\n=== the welcome after paying shows once and says the loop ===');
  await tp.close();
 }
 
-console.log('\n=== the voice: ElevenLabs only, no sign in needed, and a failure is silence with a word, never another voice ===');
-/* The ElevenLabs path (ui/sound.js, THE STUDIO VOICE), which is the only voice
+console.log('\n=== the voice: OpenAI only, no sign in needed, and a failure is silence with a word, never another voice ===');
+/* The OpenAI path (ui/sound.js, THE STUDIO VOICE), which is the only voice
    there is: the owner ruled on 9 October that the audio must not default to
    the browser's own voice, and there is no fallback to it, and then that it
    must be automatic, with no sign in. The Worker is faked with a route, so the
@@ -6288,7 +6318,7 @@ console.log('\n=== the voice: ElevenLabs only, no sign in needed, and a failure 
  await tp.route('https://voice.stub.test/**',r=>{
   const b=JSON.parse(r.request().postData()||'{}');
   reqs.push({auth:r.request().headers()['authorization']||'', body:b});
-  if(b.text==='refused')return r.fulfill({status:503,contentType:'application/json',body:JSON.stringify({error:'the voice is not connected on this server yet: ELEVENLABS_API_KEY is not set'})});
+  if(b.text==='refused')return r.fulfill({status:503,contentType:'application/json',body:JSON.stringify({error:'the voice is not connected on this server yet: OPENAI_API_KEY is not set'})});
   return r.fulfill({status:200,contentType:'audio/mpeg',body:Buffer.from([0x49,0x44,0x33,4])});});
  const o=await tp.evaluate(async()=>{
   const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -6328,20 +6358,20 @@ console.log('\n=== the voice: ElevenLabs only, no sign in needed, and a failure 
   out.ss=window.__ss;
   authVoice=av0; AUTH_API=api0; RUN.studioLost=false; authForget();
   return out;});
- ok(o.outOn===true&&/ElevenLabs, a voice company/.test(o.outRow),'signed out the voice is on and the switch says who speaks the line: no sign in is asked for');
+ ok(o.outOn===true&&/AI narration by OpenAI/.test(o.outRow),'signed out the voice is on and the switch says who speaks the line: no sign in is asked for');
  ok(o.outCall.ok===true&&o.outSize===4,'and a signed out request is answered with the audio bytes, '+JSON.stringify(o.outCall));
  const anon=reqs.filter(q=>!q.auth);
- ok(anon.length>=2&&anon.every(q=>typeof q.body.device==='string'&&/^[A-Za-z0-9_-]{16,64}$/.test(q.body.device)&&Object.keys(q.body).sort().join()==='device,style,text'),'it sends the line, its style and a device code and nothing else, with no session, '+JSON.stringify(anon.slice(0,1)));
+ ok(anon.length>=2&&anon.every(q=>typeof q.body.device==='string'&&/^[A-Za-z0-9_-]{16,64}$/.test(q.body.device)&&q.body.voice==='marin'&&Object.keys(q.body).sort().join()==='device,style,text,voice'),'it sends the line, its style and a device code and nothing else, with no session, '+JSON.stringify(anon.slice(0,1)));
  ok(anon.length>=2&&anon[0].body.device===anon[1].body.device&&o.dev===anon[0].body.device,'the same device code every time, and kept in the browser, '+o.dev);
- ok(o.inRow.indexOf('ElevenLabs')>=0&&o.blankOn===true,'signed in, the same switch, on until the person turns it off');
+ ok(/AI narration by OpenAI/.test(o.inRow)&&o.blankOn===true,'signed in, the same switch, on until the person turns it off');
  const inn=reqs.filter(q=>q.auth);
- ok(inn.length===1&&inn[0].auth==='Bearer tok_test'&&Object.keys(inn[0].body).sort().join()==='style,text','signed in it sends the session and no device code, '+JSON.stringify(inn[0]));
+ ok(inn.length===1&&inn[0].auth==='Bearer tok_test'&&inn[0].body.voice==='marin'&&Object.keys(inn[0].body).sort().join()==='style,text,voice','signed in it sends the session and no device code, '+JSON.stringify(inn[0]));
  ok(o.real.ok===true&&o.realSize===4,'a yes from the server comes back as the audio bytes, '+JSON.stringify(o.real));
  ok(o.refused.ok===false&&o.refused.status===503,'a refusal comes back as its status, '+JSON.stringify(o.refused));
  ok(o.offOn===false&&o.offSay===false,'switched off, nothing is said and nothing is asked');
  ok(o.chosenOn===true,'switched on again, the run uses it');
  ok(o.asked[0]==='list'&&o.failed===1,'a refused line is reported once and is not said by anything else, '+JSON.stringify(o));
- ok(o.lost===true&&/not switched on at the server/.test(o.status)&&/reads on the screen/.test(o.status)&&!/ELEVENLABS/.test(o.status),'the run says why in words, never the server setting, and says it reads on the screen, '+o.status);
+ ok(o.lost===true&&/not switched on at the server/.test(o.status)&&/reads on the screen/.test(o.status)&&!/OPENAI|API_KEY/.test(o.status),'the run says why in words, never the server setting, and says it reads on the screen, '+o.status);
  ok(o.second===false&&o.askedAfter===1,'and the rest of the run does not ask again');
  ok(o.frame==='frame','the words around the list ask for the frame style');
  ok(o.lateEl===null&&o.lateFired===0,'a line that arrives after a stop never plays and never reports');
@@ -6400,10 +6430,17 @@ console.log('\n=== the child pattern is found, marked and located ===');
   /* #imp is the Imprints page's since 27 November */
   setTab(TAB.IMPRINTS);
   await new Promise(r=>setTimeout(r,200));
+  /* CHILD IS ITS OWN TAB NOW, 1 December, the same door every other
+     grouping already gets, so its button (data-ig="child") reads "Child
+     emotions" in the row of tabs whether or not anything is found, the
+     same as Point or Charge would. What stays absent on a blank profile
+     is the FIGURE, the count badge beside the header's own label, which
+     this file's own header render only ever writes when kids.length is
+     truthy (ui/imprints.js), never as a zero. */
   return {engine:childFound(compute()).n,
    pills:document.querySelectorAll('#imp .ip.kid').length,
    rows:document.querySelectorAll('#imp .ip-kr').length,
-   figure:/Child/.test(document.getElementById('imp').innerHTML),
+   figure:/Child emotions<\/span><span class="ip-n">\d/.test(document.getElementById('imp').innerHTML),
    held:compute().loaded.length};});
  ok(blank.held===0,'the blank profile holds nothing, got '+blank.held);
  ok(blank.engine===0,'and the engine finds no child pattern on it, got '+blank.engine);
@@ -6416,6 +6453,13 @@ console.log('\n=== the child pattern is found, marked and located ===');
   await new Promise(r=>setTimeout(r,250));
   const k=childFound(compute());
   const pills=[...document.querySelectorAll('#imp .ip.kid')].map(e=>+e.dataset.imp);
+  /* a located row (.ip-kr) only prints under the Child emotions tab itself
+     (ui/imprints.js's own IMP_GROUP==='child' branch), one door among six,
+     the same as a Point row only prints under Point. A real press opens
+     it, the same route impWire wires for every tab. */
+  const childTab=document.querySelector('#imp [data-ig="child"]');
+  if(childTab)childTab.click();
+  await new Promise(r=>setTimeout(r,100));
   return {read:k.read, n:k.n, ids:k.found.map(x=>x.at.i), pills:pills,
    rows:[...document.querySelectorAll('#imp .ip-kr')].map(e=>e.textContent),
    held:compute().loaded.length,
@@ -6432,8 +6476,8 @@ console.log('\n=== the child pattern is found, marked and located ===');
  ok(noWhere.length===0,noWhere.length+' located rows say where');
  ok(on.n<=on.held,'and the child figure cannot exceed the held figure, '
   +on.n+' of '+on.held);
- ok(new RegExp('Child'+on.n).test(on.figure.replace(/\s+/g,'')),
-  'the header carries the figure beside its one word label, got '
+ ok(new RegExp('Childemotions'+on.n).test(on.figure.replace(/\s+/g,'')),
+  'the header carries the figure beside its own label, got '
   +JSON.stringify(on.figure.replace(/\s+/g,' ').trim().slice(0,60)));
  console.log('  reading    '+on.read);
  console.log('  loaded     '+on.pills.length+' marked, '+on.rows.length
@@ -7136,6 +7180,9 @@ console.log('\n=== "it can\'t hear me": no-speech alone is never read as a failu
 console.log('\n=== the seat tone is binaural, and it is the seat\'s own ===');
 {const tp=await (await browser.newContext({viewport:{width:1600,height:1000}})).newPage(); /* a context of its own, so persisted() can open a second page in it */
  const terr=[]; tp.on('pageerror',e=>terr.push('PAGEERROR: '+e.message));
+ /* The acoustic gate may now have both channels enabled. Block voice requests
+    at the browser boundary, including after the preference reload. No provider spend. */
+ await tp.route('**/v1/voice/synthesize*',route=>route.fulfill({status:503,contentType:'application/json',body:'{"error":"test stub"}',headers:{'access-control-allow-origin':'*'}}));
  await tp.goto(FILE,{waitUntil:'load'}); await booted(tp);
  /* the two beats, read off the page, so no number here can drift from them */
  const [THETA,ALPHA]=await tp.evaluate(()=>[BED_THETA,BED_ALPHA]);
@@ -7318,6 +7365,7 @@ console.log('\n=== the seat tone is binaural, and it is the seat\'s own ===');
  ok(!quietEnd.sw,'and the finished card offers no switch, because nothing is left to sound');
  await tp.evaluate(()=>relClose());
  /* ON, BY A PRESS, SAVED THROUGH THE ONE WRITER, AND NOTHING SOUNDS YET */
+ await tp.evaluate(()=>{relAudioSet('voice',true);});
  await pick();
  await tp.click('#reltone'); await toneSaved(true);
  const s1=await sw(), b1=await bed(), k1=await kept();
@@ -7325,15 +7373,15 @@ console.log('\n=== the seat tone is binaural, and it is the seat\'s own ===');
     and a legacy record with both flags set follows its binaural choice */
  const exclusive=await tp.evaluate(()=>{
   const stored=JSON.parse(localStorage.getItem(PKEY)||'[]').find(r=>r.id===CURP.id);
-  return !!(stored&&stored.ui.tone===true&&stored.ui.voice===false&&!relVoiceWanted());
+  return !!(stored&&stored.ui.tone===true&&stored.ui.voice===true&&relVoiceWanted());
  });
- ok(exclusive,'binaural and voice changes persist together');
+ ok(exclusive,'turning the bed on preserves the independent voice preference');
  const legacyVoice=await tp.evaluate(()=>{
   const was=CURP.ui.voice; CURP.ui.voice=true;
   try{return relVoiceWanted();}
   finally{CURP.ui.voice=was;}
  });
- ok(!legacyVoice,'a legacy record with both flags set follows its explicit binaural choice');
+ ok(legacyVoice,'a current record can use both audio channels');
  const said1=await tp.evaluate(()=>document.getElementById('status').textContent);
  ok(s1&&s1.checked==='true'&&k1===true,'a press turns it on and it is saved to the record, '
   +JSON.stringify([s1&&s1.checked,k1]));
@@ -7345,13 +7393,15 @@ console.log('\n=== the seat tone is binaural, and it is the seat\'s own ===');
  await persisted(tp,id=>{try{const me=JSON.parse(localStorage.getItem('source.profiles')||'[]').filter(r=>r.id===id)[0];
    return !!(me&&me.ui&&me.ui.tone===true);}catch(e){return false;}},toneId,'the tone switch had not left the page before the reload');
  await tp.reload({waitUntil:'load'}); await booted(tp);
+ /* The reload has proved persistence. Keep the waveform portion deterministic. */
+ await tp.evaluate(()=>{relAudioSet('voice',false);});
  await pick();
  const s2=await sw();
  ok(s2&&s2.checked==='true','remembered across a reload, '+JSON.stringify(s2));
  /* BEGIN IS THE PRESS THAT OPENS THE CHANNEL, and the tone is the first seat's */
  await tp.click('#relgo'); await bedOnWait(null);
  await tp.evaluate(()=>clearInterval(RUN.timer));
- const want=await tp.evaluate(()=>RUN.queue.map(function(n){return {b:n.b,hz:seatHz(n.b),col:seatCol(n.b)};}));
+ const want=await tp.evaluate(()=>RUN.queue.map(function(n){return {b:n.b,hz:releaseRegister(n,relRegisterMode()).hz,col:seatCol(n.b)};}));
  const b2=await bed(), s3=await sw();
  ok(b2.on&&b2.ctx==='running'&&b2.carrier===want[0].hz&&b2.beat===THETA,
   'Begin opens the channel inside the press and sounds the first seat, '+want[0].b+' at '
@@ -7404,11 +7454,12 @@ console.log('\n=== the seat tone is binaural, and it is the seat\'s own ===');
  const b9=await bed();
  ok(b9.on&&b9.carrier===want[1].hz,'and turned back on it returns at the seat the card is on, '
   +JSON.stringify(b9));
- /* VOICE TURNS THE RUNNING BED OFF, and the save says tone off, in one write */
- await tp.click('#relvoice'); await toneSaved(false); await bedOffWait();
- const voiceOnly=await tp.evaluate(()=>relVoiceWanted()&&!relToneOn());
- ok(voiceOnly,'Voice stops the running binaural bed and persists tone off');
- await tp.click('#reltone'); await toneSaved(true); await bedOnWait(want[1].hz);
+ /* Both voice toggles leave the live acoustic bed and saved tone intact. */
+ await tp.click('#relvoice'); await toneSaved(true); await bedOnWait(want[1].hz);
+ const voiceAgain=await tp.evaluate(()=>relVoiceWanted()&&relToneOn());
+ await tp.click('#relvoice'); await toneSaved(true); await bedOnWait(want[1].hz);
+ const voiceOff=await tp.evaluate(()=>!relVoiceWanted()&&relToneOn()&&!STUDIO.el);
+ ok(voiceOff&&voiceAgain,'Voice can stop and restart independently of the acoustic bed');
  /* STOP ENDS IT, AND THE CHANNEL IS PUT TO SLEEP ONCE THE FADE IS OVER */
  await tp.click('#relstop'); await tp.waitForTimeout(150);
  const b10=await bed(), end=await tp.evaluate(()=>({phase:RUN.phase,sw:!!document.getElementById('reltone')}));
@@ -7911,8 +7962,18 @@ console.log('\n=== the Field drawn three ways, and the switch between them (BP8)
      root red, Radiance is drawn in light (the ink warmed by Solar), and Flow
      is seven cells in its seats' own colours with its mark in the ink, so the
      two that kept the ramp under round OG do not any more. */
-  const want=[['DQ',pct('dq',R.DQ),seatCol('Root')],['Vitality',pct('vitality',R.X),seatCol('Solar')],['Awareness',pct('awareness',R.Y),seatCol('3rd Eye')],['Will',pct('will',R.Z),seatCol('Throat')],
-   ['Radiance',pct('radiance',R.radiance),'color-mix(in srgb,var(--ink) 86%,'+seatCol('Solar')+')'],['Flow',pct('flow',f),'var(--ink)']];
+  /* NAMED CHANGE, 1 December, screenshot 117: the DQ row is gone (Flow
+     shows the shadow weight seat by seat, ui/ui.js says how that was
+     checked), and Vitality, Awareness, Will and Radiance are the Body page's
+     ring buttons (rbOrb), so Flow is the one bar left and the four are
+     measured as rings below, against the same figures and colours. */
+  const want=[['Flow',pct('flow',f),'var(--ink)']];
+  const owant=[['Vitality',pct('vitality',R.X),seatCol('Solar')],['Awareness',pct('awareness',R.Y),seatCol('3rd Eye')],['Will',pct('will',R.Z),seatCol('Throat')],
+   ['Radiance',pct('radiance',R.radiance),'color-mix(in srgb,var(--ink) 86%,'+seatCol('Solar')+')']];
+  /* MOVED TO #keytop, 2 December: Vitality, Awareness, Will and Radiance
+     left #keylo for their own host, first inside #fdock, above the pairs
+     (ui/ui.js, atuned_src/shell/body.html). #keylo kept only Flow. */
+  const orbs=[...d.querySelectorAll('#keytop .rb-orb')], orc=orbs.map(e=>e.getBoundingClientRect());
   const pairs=[...d.querySelectorAll('.rb2')];
   const sp=v=>String(v||'').replace(/\s+/g,'').toLowerCase();
   const bar={names:bars.map(e=>e.querySelector('.rb-n').textContent),
@@ -7934,6 +7995,21 @@ console.log('\n=== the Field drawn three ways, and the switch between them (BP8)
     const ics=p.querySelectorAll('.rb2-p .rb-ic').length;
     return ps.length===2&&ics===2&&p.querySelectorAll('.rb2-v').length===1&&ps.every(x=>x.top>=b.top-0.5&&x.bottom<=b.bottom+0.5&&x.left>=b.left&&x.right<=b.right)&&ps[0].right<=f.left&&f.right<=ps[1].left;}),
    twice:d.querySelectorAll('.rb-over').length,
+   orbNames:orbs.map(e=>e.querySelector('.fb-nm').textContent),
+   orbFills:orbs.map((e,i)=>Math.abs(parseFloat(e.querySelector('.fb-arc .val').getAttribute('stroke-dasharray'))-Math.max(0,Math.min(100,owant[i][1])))<0.1),
+   orbColours:orbs.map((e,i)=>sp(e.style.getPropertyValue('--c'))===sp(owant[i][2])),
+   /* TWO ROWS OF TWO, NOT ONE ROW OF FOUR, 1 December, his words: "do those
+      2 by 2... what can we do to maximize their button space." Same four,
+      same reading order, the top pair level with each other and the
+      bottom pair level with each other, the bottom pair strictly under
+      the top one, so a reader's eye still lands on Vitality first. */
+   orbOneRow:orc.length===4&&Math.round(orc[0].top)===Math.round(orc[1].top)
+    &&Math.round(orc[2].top)===Math.round(orc[3].top)&&orc[2].top>orc[0].bottom-0.5,
+   orbTap:orc.every(r=>r.width>=44&&r.height>=44),
+   /* the grid still starts and ends on Flow's own track edges, column
+      position carrying that regardless of how many rows sit under it */
+   orbEdges:orc.length===4&&bars.length===1?[+(orc[0].left-bars[0].querySelector('.rb-t').getBoundingClientRect().left).toFixed(1),
+    +(orc[3].right-bars[0].querySelector('.rb-t').getBoundingClientRect().right).toFixed(1)]:null,
    /* the wire is gone and gives its gutter back: nothing in the dock to the
       left of the bars */
    wire:!!d.querySelector('.rw-bus,.rw-rad'), gutter:Math.round(rr[0].left-d.getBoundingClientRect().left)};
@@ -7951,14 +8027,23 @@ console.log('\n=== the Field drawn three ways, and the switch between them (BP8)
     mirror:+Math.abs((ab.left-s.left)-(s.right-Math.max(...zs.map(r=>r.right)))).toFixed(2),
     overlay:typeof OVERLAY!=='undefined'&&OVERLAY.indexOf('acc')>=0}};});
  ok(dock.inLeft&&!dock.inStage&&dock.keylo,'the readings sit at the head of the left rail and none of them along the stage\'s foot');
- ok(JSON.stringify(dock.bar.names)==='["DQ","Vitality","Awareness","Will","Radiance","Flow"]',
-  'r1: six amounts in reading order, DQ leading them, '+JSON.stringify(dock.bar.names));
- ok(JSON.stringify(dock.bar.pairNames)==='[["CQ","Shadow"],["Positive","Negative"],["Masculine","Feminine"]]',
-  'r1: three pairs, CQ against its own shadow and not against DQ, '+JSON.stringify(dock.bar.pairNames));
- ok(dock.bar.stacked&&dock.bar.oneColumn,'r1: all nine stacked one on top of the next, in one column of one width, '+JSON.stringify({stacked:dock.bar.stacked,oneColumn:dock.bar.oneColumn}));
+ ok(JSON.stringify(dock.bar.names)==='["Flow"]',
+  '1 December: Flow is the one amount left as a bar, the DQ row is gone, '+JSON.stringify(dock.bar.names));
+ ok(JSON.stringify(dock.bar.orbNames)==='["Vitality","Awareness","Will","Radiance"]'&&dock.bar.orbOneRow&&dock.bar.orbTap,
+  '1 December: the four are buttons 2 by 2, in reading order, each at the 44px floor, '+JSON.stringify(dock.bar.orbNames));
+ ok(dock.bar.orbFills.every(Boolean)&&dock.bar.orbColours.every(Boolean),
+  'OG, OT: each ring is filled to its own figure in its element\'s colour, radiance in light, '+JSON.stringify([dock.bar.orbFills,dock.bar.orbColours]));
+ ok(dock.bar.orbEdges&&dock.bar.orbEdges.every(x=>Math.abs(x)<1),
+  '16 November symmetry: the grid of four starts and ends on Flow\'s own edges, '+JSON.stringify(dock.bar.orbEdges));
+ /* THREE PAIRS, NOT FOUR, 2 December: action left the pair shape for six
+    ring tiles (#actbar), the same shape the four above already use, so it
+    never enters this list; see tests/railmenu.js RM1/RM4 for that check. */
+ ok(JSON.stringify(dock.bar.pairNames)==='[["CQ","DQ"],["Positive","Negative"],["Masculine","Feminine"]]',
+  '30 October: three pairs, and the coherence pair reads CQ at one end and DQ at the other, '+JSON.stringify(dock.bar.pairNames));
+ ok(dock.bar.stacked&&dock.bar.oneColumn,'r1: every bar stacked one on top of the next, in one column of one width, '+JSON.stringify({stacked:dock.bar.stacked,oneColumn:dock.bar.oneColumn}));
  ok(dock.bar.tall>=44,'r1: every row at the 44px floor, '+JSON.stringify(dock.bar.heights));
  ok(dock.bar.fills.every(Boolean),'OG, r1: every amount is filled to its own figure, and Flow is its cells, '+JSON.stringify(dock.bar.fills));
- ok(dock.bar.colours.every(Boolean),'OT, r1: DQ in the root red, vitality, awareness and will in their element\'s colour, radiance in light, flow\'s mark in the ink, '+JSON.stringify(dock.bar.colours));
+ ok(dock.bar.colours.every(Boolean),'OT, r1: flow\'s mark in the ink, '+JSON.stringify(dock.bar.colours));
  ok(dock.bar.inside&&dock.bar.twice===0,'r1: the name and the number sit on one line above the track, never inside a fill and never drawn twice, '+JSON.stringify({inside:dock.bar.inside,twice:dock.bar.twice}));
  ok(dock.bar.pairInside,'r1: in every pair both poles\' marks and words sit on the row\'s line, each at its own end, with one figure between them');
  ok(!dock.bar.wire&&dock.bar.gutter<=1,'RB, RZ: the unnamed wire beside the bars is gone and its gutter with it, '+JSON.stringify({wire:dock.bar.wire,gutter:dock.bar.gutter}));
@@ -7977,7 +8062,12 @@ console.log('\n=== the Field drawn three ways, and the switch between them (BP8)
     the change lands: it leaves from where it stood for the new figure, which
     is a sweep and not a snap whatever the machine's frame rate. */
  const mo=await fp.evaluate(async()=>{loadP(PERSON('Marcus'));render();
-  const bar=()=>document.querySelector('#keylo .rbar[data-q=xyz] .rb-f');
+  /* VITALITY IS A RING SINCE 1 DECEMBER (rbOrb), swept by the same mover
+     the bar was (RB_ROW, ui/component.js), so its fill is the ring's dash */
+  /* MOVED TO #keytop, 2 December: see the comment above dock.bar.orbs. */
+  const row=()=>document.querySelector('#keytop .rb-orb[data-q=xyz]');
+  const bar=()=>{const c=row().querySelector('.fb-arc .val');
+   return {style:{width:c.getAttribute('stroke-dasharray').split(' ')[0]}};};
   /* AND THE ROW HAS TO BE ON SCREEN TO SWEEP AT ALL, 17 November. #keylo is
      display:none off the Field (head.html, body:not(.tab-field)), and the
      Field's own left column can be shut, which is the same thing again: with
@@ -7987,10 +8077,10 @@ console.log('\n=== the Field drawn three ways, and the switch between them (BP8)
      fine, the same trap tests/seed.js's LCOL_SEED was written for. So the
      precondition is measured and carried out, rather than assumed: a check
      that cannot see its own row says so instead of blaming the sweep. */
-  const shown=!!document.querySelector('#keylo .rbar[data-q=xyz]').offsetParent;
+  const shown=!!row().offsetParent;
   await new Promise(r=>setTimeout(r,ENTER_SPAN+9*ENTER_STAGGER+250));
   const was=parseFloat(bar().style.width), cqWas=RB2.coh.l1; loadP(PERSON('James'));render();
-  const goal2=parseFloat(document.querySelector('#keylo .rbar[data-q=xyz]').getAttribute('data-w'));
+  const goal2=parseFloat(row().getAttribute('data-w'));
   const cqFrom=RB2.coh.l0, cqTo=RB2.coh.l1;
   /* WATCHED, NOT SAMPLED AT ONE GUESSED INSTANT, 17 November, after three
      measured attempts at an instant all missed. The old reading took two
@@ -8015,9 +8105,12 @@ console.log('\n=== the Field drawn three ways, and the switch between them (BP8)
   /* by the row's own identity and never by where it sits, which is this
      project's own rule and the reason the render watch once measured one
      strip nine times */
-  var hk=document.getElementById('keylo');
-  var rows=Array.prototype.slice.call(hk.querySelectorAll('.rbar'));
-  var mk=RBMO['keylo:'+rows.indexOf(document.querySelector('#keylo .rbar[data-q=xyz]'))];
+  /* MOVED TO #keytop, 2 December: rbMotion keys its movers by host id and
+     the row's own index inside that host (ui/component.js), so the key
+     moved with the row. */
+  var hk=document.getElementById('keytop');
+  var rows=Array.prototype.slice.call(hk.querySelectorAll(RB_ROW));
+  var mk=RBMO['keytop:'+rows.indexOf(row())];
   const laid=!!mk&&!mk.done&&Math.abs(mk.w0-was)<1&&Math.abs(mk.w1-goal2)<0.05;
   const seen=[]; const t0w=performance.now();
   while(performance.now()-t0w<ENTER_SPAN+60){
@@ -8088,7 +8181,13 @@ console.log('\n=== the Field drawn three ways, and the switch between them (BP8)
    shadowCircle:(document.querySelector('#fbar [data-fb=shadow]')||{getAttribute:()=>''}).getAttribute('aria-label'),
    overlay:!!document.getElementById('rlink'),
    rail2:document.body.classList.contains('rail2')};});
- ok(om.rows===9&&om.hashes===0&&om.cohName==='CQ,Shadow'&&om.dqRow,'r1: nine rows, no hash column, coherence is CQ against its shadow and DQ is a row of its own, '+JSON.stringify([om.rows,om.hashes,om.cohName,om.dqRow]));
+ /* NAMED CHANGE, 2 December, overriding the 1 December round 2 note kept
+    for the record: Action left the pair shape for six ring tiles
+    (#actbar), the same shape the four above already use, so coh/lean/bal
+    and Flow are the only rows left, four of them, and the six gates are
+    buttons and not rows, same as the four orbs above and DQ still no row
+    of its own. */
+ ok(om.rows===4&&om.hashes===0&&om.cohName==='CQ,DQ'&&!om.dqRow,'30 October, 2 December: four rows, no hash column, coherence is CQ against DQ and DQ is no row of its own, '+JSON.stringify([om.rows,om.hashes,om.cohName,om.dqRow]));
  ok(om.cells===7&&om.wave===0&&om.flTall>=44,'r1: Flow is seven cells, one a seat, and the wave is gone, '+JSON.stringify({cells:om.cells,wave:om.wave,tall:om.flTall}));
  ok(om.healthyEnd===0&&Math.abs(om.tomEnd-(100-om.tomFlow))<0.1,
   'OM, r1: a healthy chain\'s step ends at the top, and a heavy person\'s ends at what reaches the crown, '+JSON.stringify({healthy:om.healthyEnd,tomas:om.tomEnd,flow:+om.tomFlow.toFixed(2)}));
@@ -8122,7 +8221,9 @@ console.log('\n=== the Field drawn three ways, and the switch between them (BP8)
   'an anchor\'s drill states its point average and never "held 0.0, left after that" more');
  ok(ck.hover.indexOf('average weight of the root point it extends, <b>'+ck.below+'%</b>')>=0&&/decoherence/.test(ck.hover),
   'an anchor\'s hover on a rendition carries its weight and where it counts');
- await fp.evaluate(()=>{const s=document.querySelector('#lpanel .lsec[data-sec=soul]');if(s&&!s.classList.contains('open'))s.querySelector('.lsec-hd').click();});
+ /* Psychospiritual's head is a plain header since 1 December; its grids
+    open from the domain line under it (awSum, ui/railtiles.js) */
+ await fp.evaluate(()=>{const s=document.querySelector('#lpanel .lsec[data-sec=soul]');if(s&&!s.classList.contains('open'))s.querySelector('#awsum .aw-r').click();});
  await fp.waitForTimeout(300);
 
  /* EVERY LAYER STARTS ON, EZ: "everything should start on." A fresh page on
@@ -8151,7 +8252,9 @@ console.log('\n=== the Field drawn three ways, and the switch between them (BP8)
  /* capitalised on FV, his words: "I want energetics capitalized" */
  ok(re.name==='Root Energetics'&&re.closed&&re.above&&re.holds,'Root Energetics sits above the readings, holds the birth data, and opens closed, '
   +JSON.stringify({name:re.name,closed:re.closed,above:re.above}));
- ok(/Western,Eastern,Number,Design/.test(re.heads)&&!re.states,'it is States moved, not beside it: '+re.heads);
+ /* the fourth is named for its system since 1 December, Western numerology
+    (ui/personas.js, RE_SEL, says why) */
+ ok(/Western,Eastern,Western numerology,Design/.test(re.heads)&&!re.states,'it is States moved, not beside it: '+re.heads);
  ok(re.nums.length>=4&&re.match,'and it carries the name\'s numerology, the same figures numerologyOf gives, '+JSON.stringify(re.nums));
  /* CHANGED 30 NOVEMBER, his words: "get rid of everything underneath [Psyche]
     ... And then energy, merge with root energetics. And it will be nested
@@ -8197,11 +8300,11 @@ console.log('\n=== the Field drawn three ways, and the switch between them (BP8)
    bare:[...document.querySelectorAll('.lsec-hd')].filter(h=>!h.querySelector('svg')).map(h=>h.textContent.trim()),
    mx:/Architect|Engine|Weaver|Witness/.test((document.getElementById('mxk')||{}).textContent||''),
    /* RUNNING NOW LEFT THE RAIL, 18 November ("Running now, grandiosity, that's all
-      repeat, get rid of that"), and the stack under the Insight reading is the
-      one list of what is running. This held that every Running chip was a badge
-      with its pill and its tier's mark. It holds that every pattern row of the
-      stack is a bar with its figure and its track. */
-   run:[...document.querySelectorAll('#stack .stk-row .stk-am')].map(e=>!!e.querySelector('.rb-v')&&!!e.querySelector('.rb-t')),
+      repeat, get rid of that"), and the stack under the Insight reading became
+      the one list of what is running, until 30 November cut it too. What runs
+      is read on the Chain now, parent to child. This held a Running chip, then a
+      stack bar; it holds that every Chain rung wears its mark and its name. */
+   run:[...document.querySelectorAll('#inspath .ich-r')].map(e=>!!e.querySelector('.ich-g svg,.ich-c .ich-g svg')&&!!e.querySelector('.ich-nm')),
    heads:[...document.querySelectorAll('#spirit .sp-hd')].every(h=>!!h.querySelector('svg'))};
   sec.querySelector('.lsec-hd').click();
   /* a blank profile has no birth, and the summary says what unlocks it */
@@ -8237,7 +8340,7 @@ console.log('\n=== the Field drawn three ways, and the switch between them (BP8)
  ok(!fv.bare.length,'every section header carries its mark, bare: '+fv.bare.join(', '));
  ok(fv.heads,'and every Root Energetics heading its system\'s');
  ok(!fv.mx,'the matrix carries no root names');
- ok(fv.run.length&&fv.run.every(Boolean),'every pattern row of the stack is a bar with its figure and its track, '+fv.run.length);
+ ok(fv.run.length&&fv.run.every(Boolean),'every rung of the Chain wears its mark and its name, '+fv.run.length);
  for(const v of ['frames','dial']){const x=fv.fe[v];
   /* three paths a feather, and a reading at nought draws none, so the count
      is a multiple of three up to the layer's size and never empty */
@@ -8251,7 +8354,8 @@ console.log('\n=== the Field drawn three ways, and the switch between them (BP8)
     closed, so it is opened first, as a person reaches them; a shut section
     measures every target at nought */
  await fp.evaluate(()=>['energetics','soul'].forEach(k=>{const s=document.querySelector('#lpanel .lsec[data-sec='+k+']');
-  if(s&&!s.classList.contains('open'))s.querySelector(':scope>.lsec-hd').click();}));
+  /* Psychospiritual opens from its domain line since 1 December */
+  if(s&&!s.classList.contains('open'))s.querySelector(k==='soul'?'#awsum .aw-r':':scope>.lsec-hd').click();}));
  /* and let the rail's own entrance finish: opening a section staggers its
     circles in (ui/railmotion.js), and a circle measured mid entrance read
     under 44 on one run and whole on the next */
@@ -8285,31 +8389,29 @@ console.log('\n=== the Field drawn three ways, and the switch between them (BP8)
   return {kept,open:!document.body.classList.contains('lshut')&&!!document.getElementById('fdock').offsetParent,
    exp:document.getElementById('lfold').getAttribute('aria-expanded'),stored:STORE.get('lcol')};});
  ok(fold2.kept&&fold2.open&&fold2.exp==='true'&&fold2.stored==='open','a reload keeps it shut, and one press opens it again, '+JSON.stringify(fold2));
- /* AND THE RIGHT ONE, LO: "Add a widget to the right menu to collapse it."
-    The same four things held of it, and one more: a surface with no right
-    column in its row, Settings, keeps its one track with both shut rather
-    than being laid into the 58 pixel one the fold adds. */
+ /* AND THE RIGHT ONE NO LONGER SHUTS, 30 November, his words: "Get rid of that
+    right panel's ability to close." LO's control is gone, the column holds the
+    stage to its width, Settings with the left shut keeps its one full track,
+    and a shut stored before the change does not survive a reload, because
+    with no control there would be no way to open it again. */
  const rf=await fp.evaluate(async()=>{const st=()=>document.getElementById('stage').getBoundingClientRect().width;
   const two=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
-  const b=document.getElementById('rfold'), open0=!document.body.classList.contains('rshut'), w0=st();
-  b.click(); await two();
-  const shut={w:st(),exp:b.getAttribute('aria-expanded'),stored:STORE.get('rcol'),
-   seen:[...document.getElementById('rpanel').children].filter(e=>e.offsetParent).map(e=>e.id),
-   tap:b.getBoundingClientRect().width>=44&&b.getBoundingClientRect().height>=44};
+  const w0=st(), shut0=document.body.classList.contains('rshut');
+  railTab(); await two();
+  const o={w0,shut0,fold:!!document.getElementById('rfold'),w1:st(),shut1:document.body.classList.contains('rshut'),
+   seen:!!document.getElementById('rdrill-none').closest('.lsec').offsetParent};
   document.getElementById('lfold').click(); setTab(TAB.SETTINGS); await two();
-  const set=document.getElementById('settings').getBoundingClientRect().width;
+  o.set=document.getElementById('settings').getBoundingClientRect().width;
   setTab(TAB.FIELD); document.getElementById('lfold').click(); await two();
-  return {open0,w0,shut,set,vw:innerWidth};});
- ok(rf.open0&&rf.shut.w>rf.w0+150&&rf.shut.exp==='false'&&rf.shut.seen.join()==='rfold'&&rf.shut.tap&&rf.shut.stored==='shut',
-  'the right column opens by default, and shuts to its one control with the stage taking the width, '
-  +Math.round(rf.w0)+' to '+Math.round(rf.shut.w)+', '+JSON.stringify(rf.shut));
- ok(rf.set>rf.vw*0.8,'Settings with both columns shut keeps its one full track, '+Math.round(rf.set)+' of '+rf.vw);
+  o.vw=innerWidth; try{STORE.set('rcol','shut');}catch(e){}
+  return o;});
+ ok(!rf.fold&&!rf.shut0&&!rf.shut1&&rf.seen&&Math.abs(rf.w1-rf.w0)<1,
+  'the right column has no fold control and stays open, the stage keeping its width, '+JSON.stringify(rf));
+ ok(rf.set>rf.vw*0.8,'Settings with the left column shut keeps its one full track, '+Math.round(rf.set)+' of '+rf.vw);
  await fp.reload({waitUntil:'load'}); await booted(fp); await frame(fp);
- const rf2=await fp.evaluate(async()=>{const kept=document.body.classList.contains('rshut');
-  document.getElementById('rfold').click(); await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
-  return {kept,open:!document.body.classList.contains('rshut')&&!!document.getElementById('rdrill-none').closest('.lsec').offsetParent,
-   exp:document.getElementById('rfold').getAttribute('aria-expanded'),stored:STORE.get('rcol')};});
- ok(rf2.kept&&rf2.open&&rf2.exp==='true'&&rf2.stored==='open','a reload keeps the right one shut too, and one press opens it again, '+JSON.stringify(rf2));
+ const rf2=await fp.evaluate(async()=>({stored:STORE.get('rcol'),shut:document.body.classList.contains('rshut'),
+  open:!!document.getElementById('rdrill-none').closest('.lsec').offsetParent}));
+ ok(rf2.stored==='shut'&&!rf2.shut&&rf2.open,'a shut stored before the fold went does not shut the right column after a reload, '+JSON.stringify(rf2));
  ok(on.view===3&&on.custom===null&&on.off.length===0&&on.n===on.want,'every layer starts on, Blueprint, nothing off on the bar: '
   +JSON.stringify(on));
  await fp.evaluate(()=>{layPick(1);render();});
@@ -8631,7 +8733,9 @@ console.log('\n=== GB: the glass bar closes and opens, and accuracy takes no box
     pointer, accuracy draws, and on Flat its word carries no fill at rest */
  const fill=async sel=>{await gp.hover(sel);await gp.waitForTimeout(250);
   return gp.evaluate(s=>getComputedStyle(document.querySelector(s)).backgroundColor,sel);};
- const dqBg=await fill('#fdock .kb[data-q=dq]'), accBg=await fill('#accbtn');
+ /* Flow's bar since 1 December, when DQ's row left the dock: the same
+    .kb.rbar, so the same reference */
+ const dqBg=await fill('#fdock .kb[data-q=flow]'), accBg=await fill('#accbtn');
  ok(accBg===dqBg,'hovered, accuracy draws what DQ draws behind it and no slab of its own, '+accBg+' against '+dqBg);
  await gp.mouse.move(800,900);
  const flat=await gp.evaluate(()=>{setLighting('flat');render();

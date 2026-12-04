@@ -213,17 +213,37 @@ const FLOOR_CANVAS=60;
       pills:el?el.querySelectorAll('.st-pl').length:0,
       none:!!sl.querySelector('#st-energy-none')});};
     const t0=ST_TEXT, p0=ST_PARSED;
-    /* SIMPLE AND FULL ARE ONE VIEW SINCE 27 November: the Journal always
-       lands in what Full was, with its left rail shut on every load. So it is
-       watched as it lands, then with the rail opened by its own fold, and the
-       rail is shut again on the way out so the walk leaves it as it found it.
-       The Imprints page is its own TABDEF entry and the walk above sees it. */
+    /* SIMPLE AND FULL WERE ONE VIEW FROM 27 TO 30 November, when the Journal
+       always landed in what Full was. 30 November, his words: "After the
+       intro animation, it should land on the mini dashboard... bring that
+       mini dashboard button back." The Journal now lands on Simple (STV.dash
+       starts false) and #stdash opens Full; stDashLeft itself stays silent
+       on Simple (storyui.js, STV.dash is its own guard), so #stleft would
+       read empty forever without opening Full first. On the loaded
+       persona, which loadP marks as a worked example, #stdash is not drawn
+       at all (showOnly(), storyui.js: no control on an example toggles
+       anything), so there is no button to press; STV.dash is set directly
+       instead, the same way this walk already sets ST_TEXT and ST_PARSED
+       below rather than typing through the chat. The global left rail's own
+       fold (#lfold/lshut, a shell fixture, separate from STV.dash) still
+       needs its own check after that, exactly as before. Both are put back
+       on the way out so the walk leaves the page as it found it. The
+       Imprints page is its own TABDEF entry and the walk above sees it. */
     setTab(TAB.STORY); ST_TEXT=''; ST_PARSED=null; stRender(); await wait(); m('journal');
+    const dashWasOff=!STV.dash;
+    if(dashWasOff){
+     const d=document.getElementById('stdash');
+     if(d)d.click(); else {STV.dash=true; stRender();}}
+    await wait();
     const fold=document.getElementById('lfold'), wasShut=document.body.classList.contains('lshut');
     if(wasShut&&fold)fold.click(); await wait(); m('full');
     ST_TEXT='My chest was tight and I felt scared when he shouted at me.'; ST_PARSED=parseStory(ST_TEXT);
     stDashLeft(); m('full story');
-    ST_TEXT=t0; ST_PARSED=p0; if(wasShut&&fold)fold.click(); stRender();
+    ST_TEXT=t0; ST_PARSED=p0; if(wasShut&&fold)fold.click();
+    if(dashWasOff){
+     const d=document.getElementById('stdash');
+     if(d)d.click(); else {STV.dash=false; stRender();}}
+    stRender();
     return out;});
    jr.forEach(r=>{
     const bad=r.story<FLOOR

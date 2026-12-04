@@ -102,14 +102,12 @@ var GUIDE={
    say:'Words handed down to you: parental, and ancestral. Each tile opens every word it found.'},
   {q:'#stch', ic:'chart', nm:'Imprints, as read',
    say:'Your imprints drawn as a chart. Press it to read them in full.'},
-  {q:'#stmic', ic:'talk', nm:'Talk',
-   say:'Speak your story instead of typing it.'},
+  {q:'.st-glow', ic:'talk', nm:'Talk',
+   say:'Press the circle to speak your story instead of typing it. Press it again to stop.'},
   {q:'#sttype', ic:'words', nm:'Your words',
    say:'See what you have said and what is being read from it, or type.'},
   {q:'#stuni', ic:'circle', nm:'Reading circle',
    say:'Seven rings, root at the centre and crown outside. Each dot is a body address, brighter where it holds more charge.'},
-  {q:'#stsort', ic:'sort', nm:'Sort',
-   say:'Order the list by body point, by when it was heard, or by weight.'},
   {q:'#stapply', ic:'bank', nm:'Bank',
    say:'Put what this story found into your imprints.'}]},
  /* THE IMPRINTS PAGE, 27 November: the bank, the vault and the release that
@@ -140,13 +138,7 @@ var GUIDE={
   {q:'#lfold', ic:'fold', nm:'Left column',
    say:'Opens and closes the left column.'},
   {q:'#insight', ic:'insight', nm:'Insight',
-   say:'Reads whatever you pick: an address on the wheel, a pattern, or a row below.'},
-  {q:'#stkpick', ic:'pick', nm:'Pick several',
-   say:'Choose more than one row to read them together.'},
-  {q:'#stack', ic:'stack', nm:'What is running',
-   say:'Superego, saboteurs, child emotions and more, tier by tier. Each bar is how much of it you hold.'},
-  {q:'#rfold', ic:'fold', nm:'Right column',
-   say:'Folds this column away to give the wheel more room.'}]},
+   say:'Reads whatever you pick: an address on the wheel, a pattern, or a row below.'}]},
  avatar:{nm:'Avatar', rows:[
   {q:'#iq .avs-top .avs-subs', ic:'faces', nm:'Avatar, Boundary, Masks',
    say:'Three faces of your avatar. This is the first.'},
@@ -172,9 +164,10 @@ var GUIDE={
    say:'Hold the slider to see your avatar with that share of your banked charge released. Let go and it goes back. Nothing is changed.'}]}};
 
 /* which key the screen on show answers to, or '' for one with no guide yet.
-   The Journal was two screens, the conversation alone and the Dashboard, and
-   since 27 November only the Dashboard is reachable (STV.dash starts true);
-   the Imprints page answers to its own id, imps, below. The Avatar tab is
+   The Journal is two screens, the conversation alone and the Dashboard. From
+   27 to 30 November only the Dashboard was reachable; since 30 November the
+   Journal lands on the conversation alone again and #stdash opens the
+   Dashboard, so both keys are live (only dashboard has a guide); the Imprints page answers to its own id, imps, below. The Avatar tab is
    three faces; each is its own key so a future pass can write one without
    the other. */
 function guideKey(){

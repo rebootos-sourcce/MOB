@@ -143,6 +143,16 @@ const live = p => p.waitForFunction(() => __mic.live(), null, { timeout: 8000 })
 const say = async (p, t, wait) => { await live(p); const r = await p.evaluate(t => __mic.say(t), t); await p.waitForTimeout(wait == null ? 330 : wait); return r; };
 const rows = p => p.evaluate(() => ({ me: SRC_CHAT.filter(r => r.w === 'me').map(r => r.t), src: SRC_CHAT.filter(r => r.w === 'src').map(r => ({ k: r.key, q: r.q })), text: ST_TEXT }));
 const fast = p => p.evaluate(() => { SRC_TAIL_MS = 90; });
+/* A superseded greeting may own a URL while the next synthesis starts.
+   Check exact ownership rather than counting its legitimate cleanup as
+   allocation by the failing request. Missing, duplicate and foreign
+   revocations still fail, as does allocation during a URL-creation error. */
+function voiceSetupUrls(previous,allocated,revoked,expectedNew){
+  const expected=(previous?[previous]:[]).concat(allocated);
+  return allocated.length===expectedNew&&new Set(expected).size===expected.length&&
+    revoked.length===expected.length&&expected.every(url=>revoked.filter(v=>v===url).length===1);
+}
+
 
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.CHROME || require('playwright').chromium.executablePath() });
@@ -259,7 +269,7 @@ const fast = p => p.evaluate(() => { SRC_TAIL_MS = 90; });
     await p.evaluate(() => stMic());            /* and on again */
     await p.waitForFunction(() => __mic.live(), null, { timeout: 8000 }).catch(() => {});
     await p.waitForTimeout(800);                /* the old recording's end lands in here */
-    const a = await p.evaluate(() => ({ listen: ST_LISTEN, want: ST_WANT_LISTEN, live: __mic.live(), on: /\bon\b/.test((document.getElementById('stmic') || {}).className || ''), made: __mic.FakeSR.made.length }));
+    const a = await p.evaluate(() => ({ listen: ST_LISTEN, want: ST_WANT_LISTEN, live: __mic.live(), on: /\bon\b/.test((document.querySelector('.st-glow') || {}).className || ''), made: __mic.FakeSR.made.length }));
     ok(a.made >= 2 && a.listen && a.want && a.live, 'the new recording is live and the page still knows it: ' + JSON.stringify(a));
     ok(a.on, 'and the button still says it is on');
     await say(p, 'my boss called me in again', 330);
@@ -369,14 +379,48 @@ const fast = p => p.evaluate(() => { SRC_TAIL_MS = 90; });
     /* the circle draws no word of its own at its centre, and still draws the
        seat labels, so this is not a check on a canvas that draws nothing */
     const p = await open(browser, 1600, 1000); await fast(p);
-    await p.evaluate(() => { window.__ft = []; const o = CanvasRenderingContext2D.prototype.fillText;
-      CanvasRenderingContext2D.prototype.fillText = function (t) { if (this.canvas && this.canvas.id === 'srcface') window.__ft.push(String(t)); return o.apply(this, arguments); }; });
+    await p.evaluate(() => {
+      window.__ft = []; window.__visibleSeats = [];
+      const o = CanvasRenderingContext2D.prototype.fillText;
+      CanvasRenderingContext2D.prototype.fillText = function (t) {
+        const cv = this.canvas, result = o.apply(this, arguments);
+        if (cv && cv.id === 'srcface') {
+          const label = String(t); window.__ft.push(label);
+          if (BANDS.some(b => label === b || label.startsWith(b + ', '))) {
+            const box = cv.getBoundingClientRect(), st = SrcFace.state(), host = document.getElementById('stuni');
+            // Positive control: the actual label is painted on the visible
+            // Journal canvas while a reading is running, not in a parked face.
+            if (host && host.contains(cv) && !cv.hidden && box.width > 100 && box.height > 100
+                && getComputedStyle(cv).visibility === 'visible' && st.running && st.reading)
+              window.__visibleSeats.push({label, w:box.width, h:box.height});
+          }
+        }
+        return result;
+      };
+    });
+    // The desktop Story hero may mount the face at zero width. Test the
+    // actual visible Dashboard canvas, not an unpaintable host.
+    await p.evaluate(() => { STV.dash = true; stRender(); });
     await talk(p);
-    await say(p, 'I was afraid all night. I felt so guilty about it.', 330);
+    // A blank unread Dashboard can park the face until the first real
+    // sentence. stUniSync mounts on text/reading or an explicit hello,
+    // not merely because Talk started. Observe mounting at the paint.
+    await p.evaluate(() => { window.__visibleSeats = []; window.__ft = []; });
+    const input = 'I was afraid all night. I felt so guilty about it.';
+    const delivered = await say(p, input, 330);
+    // Keep the same observation window and bounded positive-control budget.
     await p.waitForTimeout(3500);
+    const drewSeat = await p.waitForFunction(() => window.__visibleSeats.length > 0, null,
+      { timeout: 8000 }).then(() => true, () => false);
     const ft = await p.evaluate(() => window.__ft.slice());
     const words = ft.filter(t => /^(Listening|Weighing|Found|Holding|Answering|Waiting)$/.test(t));
-    ok(ft.length > 0, 'the circle drew text at all, its seat labels: ' + JSON.stringify([...new Set(ft)].slice(0, 6)));
+    const diag = await p.evaluate(input => {
+      const cv = document.getElementById('srcface'), st = SrcFace.state();
+      return { w: cv?.clientWidth, h: cv?.clientHeight, running: st.running, reading: st.reading,
+        landed: SRC_CHAT.some(row => row.w === 'me' && row.t === input),
+        visibleSeats: window.__visibleSeats.slice(0, 3) };
+    }, input);
+    ok(delivered && diag.landed && drewSeat, 'the visible circle drew canonical seat labels: ' + JSON.stringify([...new Set(ft)].slice(0, 6)) + ' delivered ' + delivered + ', drewSeat ' + drewSeat + ', canvas ' + JSON.stringify(diag));
     ok(words.length === 0, 'and none of it is a state word at the centre: ' + JSON.stringify([...new Set(words)]));
     await p.cx.close();
   }
@@ -406,12 +450,21 @@ const fast = p => p.evaluate(() => { SRC_TAIL_MS = 90; });
       return { on: true, pct: 100 * diff / n, gold, engaged: SrcFace.state().engaged }; });
     const mean = xs => xs.reduce((a, x) => a + x, 0) / xs.length;
     const rest = []; for (let i = 0; i < 3; i++) { rest.push(await probe()); await p.waitForTimeout(500); }
+    /* OVERRIDDEN IN PART, 3 December, his words: "When it's on, I want the animation inside of it to
+       show me that it's active... The dots in the eyes could breathe or pulsate." While the microphone is
+       live the dots now breathe on purpose (SrcFace.listen, ui/srcface.js), so the pixel limits below
+       are read once Talk is pressed again and the breath has eased out, which is what the 18 November
+       report was about: the beat and trace running on for the rest of the page's life. While listening
+       the circle must breathe and still never engage: no centre beat, no pattern trace. */
     await talk(p); await p.waitForTimeout(1800);
-    const quiet = []; for (let i = 0; i < 5; i++) { quiet.push(await probe()); await p.waitForTimeout(400); }
-    const rp = mean(rest.map(x => x.pct)), qp = mean(quiet.map(x => x.pct)), rg = Math.max(...rest.map(x => x.gold)), qg = mean(quiet.map(x => x.gold));
-    ok(rest.every(x => x.on) && quiet.every(x => x.on), 'the circle is on screen to be measured, on a record with a reading');
-    ok(quiet.every(x => !x.engaged), 'Talk pressed, the greeting over, nothing said: the circle is not engaged in any of the ' + quiet.length + ' samples');
-    ok(qp <= rp * 1.2 + 0.3, 'and it moves no more than it did at rest: ' + qp.toFixed(2) + ' percent of its pixels change in 700 ms, at rest ' + rp.toFixed(2));
+    const quiet = []; for (let i = 0; i < 5; i++) { quiet.push({ ...(await probe()), act: await p.evaluate(() => SrcFace.state().act) }); await p.waitForTimeout(400); }
+    ok(quiet.every(x => x.act > 0.9), 'Talk pressed, the microphone live: the dots breathe, act ' + JSON.stringify(quiet.map(x => +x.act.toFixed(2))));
+    await p.evaluate(() => { if (ST_LISTEN) stMic(); }); await p.waitForTimeout(1800);
+    const after = []; for (let i = 0; i < 5; i++) { after.push(await probe()); await p.waitForTimeout(400); }
+    const rp = mean(rest.map(x => x.pct)), qp = mean(after.map(x => x.pct)), rg = Math.max(...rest.map(x => x.gold)), qg = mean(after.map(x => x.gold));
+    ok(rest.every(x => x.on) && quiet.every(x => x.on) && after.every(x => x.on), 'the circle is on screen to be measured, on a record with a reading');
+    ok(quiet.every(x => !x.engaged) && after.every(x => !x.engaged), 'Talk pressed, the greeting over, nothing said, then stopped: the circle is not engaged in any of the ' + (quiet.length + after.length) + ' samples');
+    ok(qp <= rp * 1.2 + 0.3, 'and once stopped it moves no more than it did at rest: ' + qp.toFixed(2) + ' percent of its pixels change in 700 ms, at rest ' + rp.toFixed(2));
     ok(qg <= rg + 10, 'and the gold trace is not drawn: ' + Math.round(qg) + ' gold pixels against ' + rg + ' at rest');
     await p.cx.close();
   }
@@ -443,7 +496,9 @@ const fast = p => p.evaluate(() => { SRC_TAIL_MS = 90; });
     await p.evaluate(() => __mic.interim('my boss called me'));
     await p.waitForTimeout(150);
     const iv = await p.evaluate(() => { const e = document.getElementById('stlivecap'); const r = e.getBoundingClientRect(); return { text: e.textContent, w: Math.round(r.width), h: Math.round(r.height) }; });
-    ok(iv.text === 'my boss called me' && iv.w > 20 && iv.h > 8, w + ': and the person\'s own words are shown as they say them: ' + JSON.stringify(iv));
+    /* REVERSED, 1 December, his words: "Any information that I say that the
+       sniffer catches should show up in my imprints, not on the screen." */
+    ok(iv.text === '' && iv.h > 8, w + ': the person\'s own words are not printed as they say them, and the caption keeps its line: ' + JSON.stringify(iv));
     /* the hover. His later ruling the same day, on the silence round: "this
        tooltip isn't working. Let's turn that off for now." So the canvas
        carries no title at all. The one line this round wrote is not kept:
@@ -531,6 +586,152 @@ const fast = p => p.evaluate(() => { SRC_TAIL_MS = 90; });
     const seat = (/^(?:ask|say)\|([^|]+)/.exec(before.key) || [])[1];
     ok(seat && after.verd.length === 1 && after.verd[0] === seat + ':no', 'the no lands on the seat Source AI had just said, ' + JSON.stringify([before.key, after.verd]));
     ok(after.last.key === 'act|reject' && !/following you|Keep going|Still here/.test(after.last.q), 'and it is answered as a no and not as more talk: ' + JSON.stringify(after.last));
+    await p.cx.close();
+  }
+
+  /* --------------------------------------------------------------- 10 */
+  if (sel('10')) console.log('\n=== 10. history grant belongs to the active local record and account session ===');
+  if (sel('10')) for (const [w,h] of [[1600,1000],[390,844]]) {
+    const p=await open(browser,w,h);
+    const checks=await p.evaluate(() => {
+      const out=[], check=(name,pass)=>out.push({name,pass:!!pass});
+      const record=CURP, sessionA={token:'synthetic-test-a',email:'a@example.invalid'}, sessionB={token:'synthetic-test-b',email:'b@example.invalid'};
+      authKeep(sessionA); srcChangeHistory(null);
+      record.story.entries=[{t:'2026-11-28T12:00:00Z',text:'I feel afraid.',bands:{root:1},ob:{yes:[1],no:[]}}];
+      ST_TEXT='I feel afraid.'; const row={w:'me',t:ST_TEXT,a:0,b:ST_TEXT.length}; SRC_CHAT=[row]; SRC_VERDICTS=[];
+      check('no access before opt-in',srcHistoryEntries().length===0);
+      srcChangeHistory(record); const grant=SRC_HISTORY_GRANT;
+      check('local grant reads actual record',srcHistoryAllowed(grant)&&srcHistoryEntries()===record.story.entries);
+      check('finalized turn connects confirmed graph address',/confirmed/.test(srcHistoryLine(row)));
+      check('opaque grant contains no record or credential',Object.keys(grant).length===0);
+      check('copied turn is not finalized',srcHistoryLine(Object.assign({},row))==='');
+      ST_TEXT='I feel sad.'; check('edited turn is not finalized',srcHistoryLine(row)===''); ST_TEXT=row.t;
+      SRC_CHAT.push({w:'src',q:'PRIVATE HISTORY',withoutHistory:'NEUTRAL',historyGrant:grant});
+      SRC_SHOWN='PRIVATE HISTORY'; SRC_VOICE.pendingHistory=grant; const seq=SRC_VOICE.seq;
+      SRC_LEDGER={private:true}; SRC_LEDGER_K='private'; STR.heard={private:true};
+      authKeep(sessionB);
+      check('account replacement revokes access',!srcHistoryAllowed(grant)&&srcHistoryEntries().length===0);
+      check('old history reply is removed',SRC_CHAT[1].q==='NEUTRAL'&&!SRC_CHAT[1].historyGrant&&SRC_SHOWN==='NEUTRAL');
+      check('pending history audio invalidated',!SRC_VOICE.pendingHistory&&SRC_VOICE.seq>seq);
+      check('derived evidence caches cleared',SRC_LEDGER===null&&SRC_LEDGER_K===''&&STR.heard===null);
+      authKeep(sessionA); check('old account cannot revive grant',!srcHistoryAllowed(grant));
+      srcChangeHistory(record); const fresh=SRC_HISTORY_GRANT;
+      check('new opt-in requires new grant',fresh!==grant&&srcHistoryAllowed(fresh));
+      authForget(); check('signout revokes same local record',!srcHistoryAllowed(fresh));
+      srcChangeHistory(record); const guest=SRC_HISTORY_GRANT; check('guest opt-in still works',srcHistoryAllowed(guest));
+      authKeep(sessionB); check('guest grant revoked when signing in',!srcHistoryAllowed(guest));
+      return out;
+    });
+    checks.forEach(c=>ok(c.pass,w+': '+c.name));
+    ok(!p.errs.length,w+': no page errors: '+p.errs.join(' | '));
+    await p.cx.close();
+  }
+
+  /* --------------------------------------------------------------- 11 */
+  if(sel('11')) console.log('\n=== 11. graph consumer cache follows explicit user verdicts ===');
+  if(sel('11')) for(const [w,h] of [[1600,1000],[390,844]]) {
+    const p=await open(browser,w,h);
+    const checks=await p.evaluate(()=>{
+      const out=[],check=(name,pass)=>out.push({name,pass:!!pass});
+      const profile=blankProfile('SYNTHETIC_GRAPH_CACHE'), entry={t:'2026-11-28T12:00:00Z',text:'I feel afraid.',bands:{root:1},ob:{yes:[1],no:[]}};
+      profile.story.entries=[entry]; const initial=loopOf(profile);
+      check('initial confirmed graph',initial.confirmed===1);
+      check('unchanged input reuses memo',loopOf(profile)===initial);
+      entry.verdicts=[{seat:'root',v:'no'}]; const actual=loopRead(profile), current=loopOf(profile);
+      check('rejection refreshes cached consumer',actual.confirmed===0&&current.confirmed===actual.confirmed&&current!==initial);
+      delete entry.verdicts; check('removing verdict restores explicit yes',loopOf(profile).confirmed===1);
+      entry.ob.yes=[]; check('removing yes refreshes confirmation',loopOf(profile).confirmed===0);
+      entry.ob.yes=[1]; check('new yes refreshes confirmation',loopOf(profile).confirmed===1);
+      return out;
+    });
+    checks.forEach(c=>ok(c.pass,w+': '+c.name));
+    ok(!p.errs.length,w+': no page errors: '+p.errs.join(' | '));
+    await p.cx.close();
+  }
+
+  /* --------------------------------------------------------------- 12 */
+  if(sel('12')) console.log('\n=== 12. local voice setup failure releases the hold and completes the caller ===');
+  if(sel('12')){
+    const p=await open(browser,1600,1000);
+    await fast(p); await talk(p);
+    for(const kind of ['url','audio','play','quietAudio']){
+      const result=await p.evaluate(async kind=>{
+        const original={create:URL.createObjectURL,revoke:URL.revokeObjectURL,audio:window.Audio,status:status};
+        const reports=[],urls=[],allocated=[],ends=[],previous=SRC_VOICE.url;
+        try{
+          status=(m)=>reports.push(m);
+          URL.createObjectURL=function(blob){if(kind==='url')throw Error('synthetic URL error');const url=original.create.call(URL,blob);allocated.push(url);return url;};
+          URL.revokeObjectURL=function(url){urls.push(url);return original.revoke.call(URL,url);};
+          window.Audio=function(url){
+            if(kind==='audio'||kind==='quietAudio')throw Error('synthetic constructor error');
+            const a=new original.audio(url);
+            if(kind==='play')a.play=()=>{throw Error('synthetic synchronous play error');};
+            return a;
+          };
+          const result=await new Promise(resolve=>{
+            const t=setTimeout(()=>resolve('timeout'),1200);
+            stSrcSpeak('A synthetic voice check.',{quiet:kind==='quietAudio',onEnd:v=>{ends.push(v);clearTimeout(t);resolve('completed');}});
+          });
+          await new Promise(resolve=>setTimeout(resolve,SRC_TAIL_MS+150));
+          return {result,ends,reports,previous,allocated,revoked:urls,empty:!SRC_VOICE.el&&!SRC_VOICE.url,held:ST_HUSH,live:__mic.live()};
+        }finally{URL.createObjectURL=original.create;URL.revokeObjectURL=original.revoke;window.Audio=original.audio;status=original.status;}
+      },kind);
+      ok(result.result==='completed'&&JSON.stringify(result.ends)==='[false]'&&result.empty&&!result.held&&result.live&&
+        result.reports.length===(kind==='quietAudio'?0:1)&&voiceSetupUrls(result.previous,result.allocated,result.revoked,kind==='url'?0:1),
+        kind+': one failed completion, no retained URL or microphone hold: '+JSON.stringify(result));
+    }
+    for(const kind of ['throw','reject','quietReject','mutedReject','staleReject']){
+      const result=await p.evaluate(async kind=>{
+        const saved={auth:authVoice,status:status}, reports=[],ends=[];
+        try{
+          status=m=>reports.push(m);
+          SRC_VOICE.fail=0; SRC_VOICE.muteFail=kind==='mutedReject';
+          authVoice=()=>{if(kind==='throw')throw Error('synthetic request throw');
+            return new Promise((resolve,reject)=>{setTimeout(()=>{
+              if(kind==='staleReject')SRC_VOICE.seq++;
+              reject(Error('synthetic request rejection'));
+            },0);});};
+          const completed=await new Promise(resolve=>{
+            const timer=setTimeout(()=>resolve(false),1200);
+            stSrcSpeak('Synthetic request recovery.',{quiet:kind==='quietReject',onEnd:v=>{ends.push(v);clearTimeout(timer);resolve(true);}});
+          });
+          return {completed,ends,reports,failed:SRC_VOICE.fail,pending:!!SRC_VOICE.pendingHistory,held:ST_HUSH};
+        }finally{authVoice=saved.auth;status=saved.status;SRC_VOICE.muteFail=false;SRC_VOICE.fail=0;}
+      },kind);
+      ok(result.completed&&JSON.stringify(result.ends)==='[false]'&&!result.pending&&!result.held&&
+        result.failed===(kind==='staleReject'?0:-1)&&result.reports.length===(kind==='throw'||kind==='reject'?1:0),
+        kind+': request failure completes once and only current audible errors are reported: '+JSON.stringify(result));
+    }
+    for(const kind of ['notPlaying','playing','pauseThrows']){
+      const result=await p.evaluate(async kind=>{
+        const original=window.Audio, ends=[], starts=[]; let media;
+        try{
+          window.Audio=function(url){
+            const listeners={}; media={ended:false,onended:null,onerror:null,
+              addEventListener:(n,f)=>(listeners[n]??=[]).push(f),
+              emit:n=>(listeners[n]||[]).forEach(f=>f()),
+              play(){if(kind==='playing')this.emit('playing');return Promise.resolve();},
+              pause(){if(kind==='pauseThrows')throw Error('synthetic pause failure');}};
+            return media;
+          };
+          stSrcSpeak('Synthetic stopped voice.',{onPlay:()=>starts.push(true),onEnd:v=>ends.push(v)});
+          await new Promise(resolve=>setTimeout(resolve,100));
+          const allocated=!!media&&SRC_VOICE.el===media;
+          srcVoiceCut();
+          const atCut={ends:ends.slice(),starts:starts.length,empty:!SRC_VOICE.el&&!SRC_VOICE.url};
+          if(media){media.emit('playing');media.emit('pause');}
+          srcVoiceCut();
+          await new Promise(resolve=>setTimeout(resolve,SRC_TAIL_MS+150));
+          return {allocated,atCut,ends,starts:starts.length,held:ST_HUSH,live:__mic.live()};
+        }finally{window.Audio=original;}
+      },kind);
+      const played=kind==='playing';
+      ok(result.allocated&&result.atCut.empty&&JSON.stringify(result.atCut.ends)===JSON.stringify([played])&&
+        result.atCut.starts===Number(played)&&JSON.stringify(result.ends)===JSON.stringify([played])&&
+        result.starts===Number(played)&&!result.held&&result.live,
+        kind+': cutting completes once even without pause event; late playback cannot revive it: '+JSON.stringify(result));
+    }
+    ok(!p.errs.length,'local media setup failures produce no page errors: '+p.errs.join(' | '));
     await p.cx.close();
   }
 

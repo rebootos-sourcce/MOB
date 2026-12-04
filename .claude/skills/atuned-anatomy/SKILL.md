@@ -106,8 +106,9 @@ source as the endpoints, drawn as a curve.
 
 ## Four resolution tiers. Pick one before starting a pass, name which tier a change is in.
 
-    1  Eyeball        (today's state for 28 addresses, and some of the 80
-                       with wrong names). Free. Not defensible if challenged.
+    1  Eyeball        (BMPROP, whose rows are this tier; empty since 30
+                       November, and tests/anatomy.js group 2 prints how
+                       many it holds). Free. Not defensible if challenged.
     2  Landmark-sourced   Every point gets a named bony landmark, a
                        measured fraction, and a citation to a real atlas
                        page. Cheap (labor only). Makes every point
@@ -508,6 +509,59 @@ renamed, and `tests/engine.js` group RG failed: they are amplifiers, and
 nodes.js header. Before renaming any address, run
 `grep -n '"<old name>"' vendor/reboot-os/canon.json`; a hit means the rename
 goes into Reboot-OS's canon first and arrives here with the next vendored copy.
+
+**Used, 30 November: BMPROP empty, five more names, three left and why.**
+The owner's word that day: finish the nerves, plexuses and positions now, and
+treat any mismatch with the fetter layer as QA afterward. Parts read, each
+offset checked against a printed page head, not assumed:
+
+    Anatomy_Atlas_Lite_Part_3    printed = file page + 352   (p.353 to 532,
+                                 and it carries the whole index from p.517)
+    Anatomy_Atlas_90pg_02.pdf    printed = file page + 76    (as logged)
+    Atlas_Retry_Part_6.pdf       printed = file page + 436   (as logged)
+
+Lite Part 3 is the lower limb as well as the pelvis, so the thigh is
+delivered: p.479 to 481 (the thigh, anterior), with the obturator nerve's two
+branches at p.481 items 27 and 28.
+
+    10, 20  the obturator nerve, placed at the obturator canal by landmark
+            and proportion. p.444 is the pelvis from in front with both
+            anterior superior iliac spines (5), the promontory (4) and the
+            canal (16) on one photograph; read at 300 dpi, the canal is
+            0.537 of the spine to spine half width out (0.571 off the pubic
+            arch) and 0.732 of it below the spines. Carried onto the figure
+            through 7's spines (L5 to S1, p.472) and 7's 5.8 offset, BMPROP's
+            own: level 28.4, 3.1 out. The skill's method, and the one typed
+            number is the one every v: row carries. Reads a little high,
+            since the photograph is a tilted pelvis.
+    25      the uterovaginal plexus. Not on any plate, and the index (Plexus,
+            p.517 on) has none: inferior hypogastric 347, 359, 472, and the
+            uterine plexus only as venous, 367. It is the inferior
+            hypogastric plexus's part for the uterus, so it stands on 3 and
+            26's chart place, as 29 does. research.js INSIDE carries it.
+
+So the old reason, "nothing sourced reaches the thigh", was wrong twice: the
+canal is above the tailbone knot on this figure, and a frontal pelvis plate
+gives it by proportion. No chart point is the obturator nerve: Lohitaksha is
+the femoral triangle (marma-validation item 12) and 112.thigh names no
+checked structure, so neither was used.
+
+Renamed, each the team's pick, open to correction, with the page beside the
+row in nodes.js: 12 Nerve to Levator Ani (the nerve unlabelled, its muscle on
+p.471 item 9 and p.364 item 17, as 74 stands on its muscle); 32 Dorsal Nerve
+of the Penis or Clitoris (p.471 item 10, p.364 item 5; the perineal is 11);
+71 Internal Branch of the Superior Laryngeal Nerve (p.162 item 8); 90 Stria
+Medullaris of Thalamus (p.108 item 14, with the hypothalamic nuclei and the
+pineal on one section; p.99 item 17, p.106 item 9); 98 Amygdala (p.107 item
+12, p.110, p.111, p.116), moved onto the amygdala end of its old axis row,
+(-23.0, -18.1), which is that row's own measured end recovered exactly.
+
+Not renamed, and why. 37: page found, canon.json holds it (above). 99: a real
+network, not a non structure; its best single hub, the precuneus, is in no
+page and not in the index, and moving 99 there needs a measured centroid; the
+two papers that print one were outside this session's network. 108: not
+anatomy in any sense (BI3b), nothing to build from. Read off tests/anatomy.js
+group 6 on the day: 3 still name no real structure, 37, 99 and 108.
 
 *(Extend this log, don't replace it, as more parts arrive or more pages
 get confirmed. Cite page numbers as PRINTED in the book, not a PDF file's

@@ -316,7 +316,7 @@ body.glasswhite{
  --fringe-a:rgba(47,110,146,.42);
  --fringe-b:rgba(198,132,96,.34);
 }
-body.glasswhite .stage,body.glasswhite #emap,body.glasswhite #masksview,body.glasswhite #cone{background:#F2F1EC}
+body.glasswhite .stage,body.glasswhite #emap,body.glasswhite #masksview,body.glasswhite :is(#cone,#cnen){background:#F2F1EC}
 body.glasswhite #bgaura{opacity:.55}
 body.glasswhite .pm-art{filter:invert(1) brightness(.32);opacity:.82}
 body.glasswhite .panel,body.glasswhite .glass{
@@ -365,7 +365,7 @@ body.glassblue{
  --edge:rgba(20,24,34,.10); --edge-2:rgba(20,24,34,.18);
  --ink:#13181F; --mid:#454B52; --dim:#656B72; --um:#13181F;
  --shadow:0 20px 52px rgba(20,26,36,.14)}
-body.glassblue .stage,body.glassblue #emap,body.glassblue #masksview,body.glassblue #cone{background:#E9EEF3}
+body.glassblue .stage,body.glassblue #emap,body.glassblue #masksview,body.glassblue :is(#cone,#cnen){background:#E9EEF3}
 
 /* ============================================================
    SIX. FLAT.
@@ -437,8 +437,8 @@ body.lumen{
 /* THE CENTRE DISPLAY AREA IS THE ONE THING THAT STAYS BLACK. Stated twice by
    him and unchanged across both rulings. The tools draw on it, and the vibrant
    hues above were chosen to sit on this as well as on paper. */
-body.lumen .stage,body.lumen #emap,body.lumen #masksview,body.lumen #cone,body.lumen #cv,
-body.lumen .cone-cv,body.lumen .cone-hint,body.lumen .cone-key,body.lumen .pm-well{background:#101010}
+body.lumen .stage,body.lumen #emap,body.lumen #masksview,body.lumen :is(#cone,#cnen),body.lumen #cv,
+body.lumen .cone-cv,body.lumen .cone-key,body.lumen .pm-well{background:#101010}
 body.lumen .stage{--ink:#F7F7F7; --mid:#B6B6BC; --dim:#8C8C94;
  --panel:#171717; --panel-2:#1F1F22; --sunk:#0A0A0A;
  --edge:rgba(255,255,255,.14); --edge-2:rgba(255,255,255,.24);
@@ -456,10 +456,10 @@ body.lumen .stage{--ink:#F7F7F7; --mid:#B6B6BC; --dim:#8C8C94;
 body.lumen .glass,body.lumen .vt,body.lumen .ib,body.lumen .btn,body.lumen .cr,
 body.lumen .pm-lb,body.lumen .pm-rb,body.lumen .iq-law,body.lumen .iq-n,
 body.lumen .rd-card,body.lumen .sum-card,body.lumen .sum-l,body.lumen .sum-ai,
-body.lumen .st-mic,body.lumen .ab-f,body.lumen .ad-r,body.lumen .rel-row,
+body.lumen .ab-f,body.lumen .ad-r,body.lumen .rel-row,
 body.lumen .ac-grp,body.lumen .ac-row,body.lumen .seg,body.lumen .cn-gr,
 body.lumen .ob-a,body.lumen .iq-qc,body.lumen .iq-seg{border-color:transparent}
-body.lumen .vt,body.lumen .btn,body.lumen .pm-lb,body.lumen .st-mic,
+body.lumen .vt,body.lumen .btn,body.lumen .pm-lb,
 body.lumen .ob-a,body.lumen .cn-sb{background:var(--panel-2)}
 /* the icons themselves carry more weight, because a ring at 1.5 on a black
    panel next to a white ground reads thinner than it measures. */
@@ -497,7 +497,7 @@ body.flat{
  --shadow:none;
  --r:4px; --r-s:4px; --r-xs:3px;
 }
-body.flat .stage,body.flat #emap,body.flat #masksview,body.flat #cone{background:#0A0B0E}
+body.flat .stage,body.flat #emap,body.flat #masksview,body.flat :is(#cone,#cnen){background:#0A0B0E}
 body.flat *{box-shadow:none!important;backdrop-filter:none!important;
  -webkit-backdrop-filter:none!important}
 body.flat .panel,body.flat .glass,body.flat .set-sec,body.flat .kb-gloss,
@@ -519,7 +519,7 @@ body.flat .crb-v{background:var(--panel-2);border-color:var(--edge-2)}
    because a focus ring is not decoration and removing it would take the
    keyboard with it. */
 body.flat .btn,body.flat .vt,body.flat .cn-sb,body.flat .pm-lb,body.flat .pm-rb,
-body.flat .st-mic,body.flat .ac-ixb,body.flat .ad-r,body.flat .rel-row,
+body.flat .ac-ixb,body.flat .ad-r,body.flat .rel-row,
 body.flat .iq-n,body.flat .cr,body.flat .tab,body.flat .acc-l,body.flat .rt-t,
 body.flat .ab-f,body.flat .cn-gmore,body.flat .ob-b{
  border-color:transparent;background:var(--panel-2)}
@@ -594,7 +594,7 @@ body.glass.tab-field .top,body.glass.tab-field .subbar{
  background:rgba(18,20,27,.72)}
 body.glass.tab-field .vt,body.glass.tab-field .btn,body.glass.tab-field .ib,
 body.glass.tab-field .kb-t,body.glass.tab-field .pm-lb,
-body.glass.tab-field .s-dom,body.glass.tab-field .ip-g,body.glass.tab-field .st-mic{
+body.glass.tab-field .s-dom,body.glass.tab-field .ip-g{
  background:rgba(255,255,255,.085)}
 body.glasswhite.tab-field .glass,body.glasswhite.tab-field .panel,
 body.glasswhite.tab-field .top,body.glasswhite.tab-field .subbar{
@@ -603,7 +603,6 @@ body.glasswhite.tab-field .vt,body.glasswhite.tab-field .btn,
 body.glasswhite.tab-field .ib,
 body.glasswhite.tab-field .kb-t,body.glasswhite.tab-field .pm-lb,
 body.glasswhite.tab-field .s-dom,body.glasswhite.tab-field .ip-g,
-body.glasswhite.tab-field .st-mic{background:rgba(255,255,255,.72)}
 /* Glass blue takes the same denser ground on the Field, in its own tint: the
    same two steps of white at .86 and .72, with the red lowered by ten and the
    green by five as --panel is, so a pane on the Field is not a pure white
@@ -615,7 +614,6 @@ body.glassblue.tab-field .vt,body.glassblue.tab-field .btn,
 body.glassblue.tab-field .ib,body.glassblue.tab-field .stk-t,
 body.glassblue.tab-field .kb-t,body.glassblue.tab-field .pm-lb,
 body.glassblue.tab-field .s-dom,body.glassblue.tab-field .ip-g,
-body.glassblue.tab-field .st-mic{background:rgba(245,250,255,.72)}
 /* raised: anything a person summoned. more blur, brighter edge, longer shadow. */
 body.glass .sheet-card,body.glass .rd-card,body.glass .gmenu,body.glass .cone-card{
  -webkit-backdrop-filter:blur(38px) saturate(1.8);
@@ -624,7 +622,7 @@ body.glass .sheet-card,body.glass .rd-card,body.glass .gmenu,body.glass .cone-ca
  box-shadow:0 34px 90px rgba(0,0,0,.58), inset 0 1px 0 rgba(255,255,255,.19)}
 /* controls are small panes, not painted rectangles */
 body.glass .vt,body.glass .btn,body.glass .ib,body.glass .kb-t,
-body.glass .pm-lb,body.glass .s-dom,body.glass .ip-g,body.glass .st-mic{
+body.glass .pm-lb,body.glass .s-dom,body.glass .ip-g{
  background:rgba(255,255,255,.055);border-color:var(--edge);
  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 body.glass .vt:hover,body.glass .btn:hover,body.glass .ib:hover{
@@ -653,8 +651,8 @@ body.glass .vt[aria-pressed=true]{background:transparent;border-color:transparen
 body.punch .glass,body.punch .vt,body.punch .ib,body.punch .btn,body.punch .cr,
 body.punch .pm-lb,body.punch .pm-rb,body.punch .iq-law,body.punch .iq-n,
 body.punch .rd-card,body.punch .sum-card,body.punch .sum-l,body.punch .sum-ai,
-body.punch .st-mic,body.punch .ab-f,body.punch .ad-r,body.punch .rel-row{border-color:transparent}
-body.punch .vt,body.punch .btn,body.punch .pm-lb,body.punch .st-mic{background:var(--panel-2)}
+body.punch .ab-f,body.punch .ad-r,body.punch .rel-row{border-color:transparent}
+body.punch .vt,body.punch .btn,body.punch .pm-lb{background:var(--panel-2)}
 /* AND THE PRESSED ONE STILL READS. body.punch .vt outranks .vt[aria-pressed],
    so in Punch every tab looked the same and the surface you were on was not
    marked at all. Punch removes outlines, not state. */
@@ -1469,6 +1467,31 @@ body:not(.hassub) .subbar{display:none}
    solved by removing a spacer that was never part of this rail's own
    count. */
 body.tab-story.st-full #lpanel.panel.sc::after{display:none}
+/* THE BODY'S OWN RAIL, SAME FIX, 1 December. His words that night named the
+   Body directly: "remove that scroll bar. I don't want to be able to
+   scroll up or down. So the icons need to fit into that left rail." The
+   Body's rail does not scroll itself either (BMOV's keys plus bmRegBar's
+   part grid, nothing opens inside it the way Matrix opens inside the
+   Field's), so the same 88vh tail has nothing to reach for here. Measured
+   directly, with the part icons shrunk to carry a one word label (bm-pt,
+   ui/map.js bmPtLabel) rather than grown past the 44 pixel floor: 861px of
+   content in 867px of room at 1600x1000, so the room was already the
+   tight part and nothing here was cut to make it close; at and under
+   1180, where the columns stack, the rail was never bound by this height
+   in the first place. */
+body.tab-energy #lpanel.panel.sc::after{display:none}
+/* THE FIELD'S OWN RAIL, SAME FIX, 2 December. His words: "I want that
+   scroll bar removed. So this left menu, this left rail will be fixed.
+   You should not be able to scroll down." Nothing in this rail opens
+   inside itself either (Root Energetics' own grids are the one thing that
+   can grow it, and they fold shut by default); the same 88vh tail a
+   pressed header would need to reach has nothing to reach for here.
+   Measured directly, after moving Vitality/Awareness/Will/Radiance to the
+   top of #fdock and the six Laws of Action gates in for the one pair bar
+   they replaced: 829px of real content (#lfold through #fdock's own
+   foot) in 867px of room at 1600x1000, so the room was already enough
+   and nothing here was cut to make it close. */
+body.tab-field #lpanel.panel.sc::after{display:none}
 .panel.sc::-webkit-scrollbar{width:6px}
 .panel.sc::-webkit-scrollbar-thumb{background:var(--edge-2);border-radius:3px}
 
@@ -1834,8 +1857,8 @@ body.punch .s-row{border-bottom-color:transparent}
 
    Scoped to the three surfaces that were ruled. A reading surface sits on
    the panel, where it can be read. */
-body.tab-field .stage,body.tab-energy .stage,body.tab-compass .stage,body.tab-masksview .stage,
-#emap,#masksview,#cone{background:#101010}
+body.tab-field .stage,body.tab-energy .stage,body.tab-compass .stage,body.tab-energetics .stage,body.tab-masksview .stage,
+#emap,#masksview,:is(#cone,#cnen){background:#101010}
 /* THREE ROWS, NOT TWO. The third is the legend's, and it is its own row
    because the alternatives both failed a gate. Under the wheel it ran through
    the lower key strip, and then through the wheel's own nameplates at depth 3,
@@ -2062,10 +2085,10 @@ body:not(.tab-field) .fbar,body:not(.tab-field) .fb-float{display:none!important
    because under Snow the theme's tokens are paper ink and the stage stays
    the ruled #101010: the bar needs the ground's ink, which INK() and frMount
    already choose the same way. */
-.fbar,.fb-float,.fview,.fzoom,.cn-zoom,.cnbar,.cnview,.cn-pan,.bm-rail,.bm-parts,#railtop,#acc{--ink:#EFEDE8;--mid:#B4B0A8;--dim:#94908A;--accent:#7EB8D4;
+.fbar,.fb-float,.fview,.fzoom,.cn-zoom,.cnbar,.cn-pan,.bm-rail,.bm-parts,#railtop,#acc{--ink:#EFEDE8;--mid:#B4B0A8;--dim:#94908A;--accent:#7EB8D4;
  --edge-2:rgba(255,255,255,.14);--edge:rgba(255,255,255,.09);
  --fb-glass:rgba(22,24,32,.74);--fb-glass-on:rgba(40,44,58,.86);--fb-shade:rgba(0,0,0,.30);--fb-pillbg:#161820}
-.fbar.fb-lt,.fb-float.fb-lt,.fview.fb-lt,.fzoom.fb-lt,.cn-zoom.fb-lt,.cnbar.fb-lt,.cnview.fb-lt,.cn-pan.fb-lt,.bm-rail.fb-lt,.bm-parts.fb-lt,#railtop.fb-lt,#acc.fb-lt{--ink:#14161C;--mid:#4A4843;--dim:#6E6B65;--accent:#2F6E92;
+.fbar.fb-lt,.fb-float.fb-lt,.fview.fb-lt,.fzoom.fb-lt,.cn-zoom.fb-lt,.cnbar.fb-lt,.cn-pan.fb-lt,.bm-rail.fb-lt,.bm-parts.fb-lt,#railtop.fb-lt,#acc.fb-lt{--ink:#14161C;--mid:#4A4843;--dim:#6E6B65;--accent:#2F6E92;
  --edge-2:rgba(20,22,28,.16);--edge:rgba(20,22,28,.10);
  --fb-glass:rgba(252,252,250,.80);--fb-glass-on:rgba(255,255,255,.94);--fb-shade:rgba(20,22,28,.14);--fb-pillbg:#FAFAF7}
 /* ---- one layer, one object. 44 by 44, the tap floor ---- */
@@ -2255,19 +2278,114 @@ body:not(.tab-field) .fdock{display:none}
 .fdock{gap:2px}
 .fdock .fdrow{display:block;min-width:0}
 .fdock .fdrow .key,.fdock .keylo{display:flex;flex-direction:column;align-items:stretch;gap:4px;flex-wrap:nowrap}
-/* THE FAMILY HEADS: the family's mark, its word, and its sentence one hold
-   or one focus away. A carrier the keyboard reaches, so at the 44px floor. */
-.rb-fam{display:flex;align-items:center;gap:8px;min-height:var(--tap);padding:0 2px;color:var(--mid);
- font-size:12px;font-weight:500;border-radius:var(--r-xs);cursor:help}
-.rb-fam .rb-ic{width:16px;height:16px;margin:0;color:var(--dim)}
-.rb-fam:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
-.rb-fam2{margin-top:8px;border-top:1px solid var(--edge);border-radius:0}
+/* THE FAMILY HEADS ARE GONE, 1 December (shell/body.html says his words).
+   Their hairline is #keylo's, so the pairs and the amounts are still two. */
+/* THE FOUR ARE BUTTONS, AND THE SPACING IS ONE NUMBER, 1 December. His
+   words on screenshot 117: Vitality, Awareness, Will and Radiance in "the
+   same pattern as the Body page's" buttons, and the buttons row and the Flow
+   row "symmetrically spaced", the 16 November ruling, "your spacing should
+   be even". So the hairline, the four and Flow stand 16 apart, and the
+   dock's own foot (.fdock, padding-bottom 16) is the same 16: one gap, three
+   times. The tile is .bm-rail .fb-b's, the Body page's key, to the rule:
+   the raised ground, the edge, a hover that lifts it and a press that gives.
+   Four across in one row, 6 apart, inset the 2 Flow's own row is inset, so
+   the row starts and ends on Flow's track edges, which is what lines the two
+   rows up, and the longest name, Awareness, fits a tile at 1600 unclipped. Its
+   glass reads the theme's own panel and ink, not the stage's dark set
+   (.bm-rail carries that), because this column is the theme's ground. */
+.fdock .keylo{gap:16px;margin-top:6px;padding-top:16px;border-top:1px solid var(--edge)}
+/* Flow's row carries 6 above and 8 below its words inside the 44 floor, so
+   under the four it read 22 down and 24 to the foot against the 16 above
+   them. Here it carries none: its words, cells and seat names are 67 tall,
+   past the floor on their own, and every gap is the gap above. */
+.fdock .keylo>.kb.rbar{padding-top:0;padding-bottom:0}
+/* FLOW READS AS A BUTTON NOW, 1 December, his words: "let's also make it a
+   button." It already was one (data-q="flow", the same delegated door
+   every reading here opens, runQDrill), so what was missing was only the
+   look: it sat flat, background transparent, border none, the one row on
+   this rail with no edge of its own. The same raised card every dial tile
+   above it already carries, not a new affordance, one it was quietly
+   missing. */
+/* NO HORIZONTAL PADDING, on purpose: .rb-seats inside this same button is
+   already a tight seven-column grid at the row's full width, and padding
+   here took 22px straight out of it (the border included), enough to clip
+   "Throat" and "Crown" (tests/railmenu.js RM11 caught it). Vertical padding
+   only, same as every dial tile above it already does with its own 0
+   horizontal padding. */
+/* NO SLAB, AT REST OR ON HOVER. "The flow, let's also make it a button"
+   asked for a border, not a fill: Flow is the DQ row's replacement for
+   the Accuracy box's own reference (ui/personas.js's accbtn, tests/
+   functional.js's own "no slab of its own" check, in place since before
+   tonight), so whatever Flow draws, Accuracy draws, and Accuracy's own
+   button is deliberately background:transparent at rest and on hover
+   (head.html .acc-b). A --panel-2 fill here was the one place on the
+   rail where a button treatment quietly broke that older rule, and it
+   also sat against the product's own standing voice rule, "icons are
+   ring, not fill": the border alone already reads as a button, the way
+   a ring reads as a control everywhere else in this build. */
+.fdock .keylo>.kb.rbar.rb-flow{padding:12px 0;border:1px solid var(--edge-2);border-radius:var(--r-s);
+ background:transparent;
+ transition:border-color var(--t-micro) var(--ease-out),transform var(--t-micro) var(--ease-out)}
+.fdock .keylo>.kb.rbar.rb-flow:hover{border-color:var(--c)}
+.fdock .keylo>.kb.rbar.rb-flow:active{transform:scale(.99);box-shadow:inset 0 1px 2px rgba(0,0,0,.18)}
+.fdock .keylo>.kb.rbar.rb-flow:focus-visible{outline:2px solid var(--c);outline-offset:1px}
+.rb-orbs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:0 2px;
+ --fb-glass:color-mix(in srgb,var(--ink) 5%,var(--panel));--fb-glass-on:color-mix(in srgb,var(--ink) 9%,var(--panel));
+ --fb-shade:rgba(0,0,0,.18);--fb-pillbg:var(--panel)}
+/* TWO BY TWO, 1 December, his words: "Vitality, awareness, will, and
+   radiance. Do those 2 by 2." Only the Field's own four (.fdock), never
+   the Body page's reuse of the same .rb-orbs class elsewhere, which this
+   selector does not reach. Two columns instead of four leaves each tile
+   twice the width for the same rail, so the tile itself grows too (the
+   next rule), which is also his "maximize their button space" in the
+   same breath. */
+/* FLUSH TO FLOW'S OWN EDGES, the 16 November symmetry ruling, measured
+   rather than guessed: the base rule's 2px side padding (above) left the
+   grid 1px shy of the track on each side once it went 2 columns wide
+   (tests/functional.js's own edge check caught it), and dropping the
+   padding to 0 overshot by 1px the other way, the orb tile's own 1px
+   border eating into its content box. 1px either side lands exactly on
+   the track's own line, read off a real render and not estimated. */
+.fdock .rb-orbs{grid-template-columns:repeat(2,minmax(0,1fr));padding:0 1px}
+/* THREE BY TWO, 2 December, his words on the six gates that replace the
+   action bar: "3 icons on top, 3 icons on bottom." #actbar is the same
+   .rb-orbs tile this rule already sizes for Vitality's four; the id beats
+   the class above so this one grid alone goes three columns instead of
+   two, the shape six items in two real rows (higher, lower) asks for. */
+#actbar.rb-orbs{grid-template-columns:repeat(3,minmax(0,1fr))}
+.fdock .rb-orbs .rb-orb{width:auto;min-width:0;height:104px;box-sizing:border-box;padding:16px 0 12px;
+ justify-content:flex-start;gap:6px;color:var(--ink);
+ border:1px solid var(--edge-2);border-radius:var(--r-s);background:var(--panel-2);
+ box-shadow:inset 0 1px 0 color-mix(in srgb,var(--ink) 6%,transparent),0 2px 6px var(--fb-shade);
+ transition:background-color var(--t-micro) var(--ease-out),border-color var(--t-micro) var(--ease-out),
+  box-shadow var(--t-micro) var(--ease-out),transform var(--t-micro) var(--ease-out)}
+.fdock .rb-orbs .rb-orb:hover{border-color:var(--c);background:color-mix(in srgb,var(--ink) 7%,var(--panel-2))}
+.fdock .rb-orbs .rb-orb:active{transform:scale(.97);box-shadow:inset 0 1px 2px var(--fb-shade)}
+.fdock .rb-orbs .rb-orb:focus-visible{outline:2px solid var(--c);outline-offset:1px}
+/* a reading and not a switch, so the ring always carries its colour; the
+   mark takes it too, as the bar's name mark did (.rb-n .rb-ic) */
+.rb-orbs .fb-arc .val{opacity:1}
+/* the ring is swept frame by frame by the bars' own mover (rbPaint,
+   ui/component.js), so the transition .fb-arc .val carries would trail it */
+.rb-orbs .fb-arc .val{transition:none}
+.rb-orbs .fb-gl{color:var(--c)}
+.rb-orbs .fb-gl .rb-ic{width:18px;height:18px}
+/* the pill rides the ring's lower right as on the Body page, but measured
+   from its right end: from the left, at 24, it ran 9 past a 60 wide tile at
+   1600, which is a figure hanging off its own button */
+.rb-orbs .fb-v{left:auto;right:-7px}
+.rb-orbs .fb-nm{display:block;max-width:100%;overflow:hidden;text-overflow:clip;white-space:nowrap;
+ font-size:11px;font-weight:500;line-height:14px;text-align:center;letter-spacing:0}
+/* .fb-b's pill is dim unless the key is on; these are never on, so a read
+   one wears the lit pill outright */
+.rb-orbs .fb-b:not(.off) .fb-v{background:color-mix(in srgb,var(--c) 30%,var(--fb-pillbg));color:var(--ink);
+ border-color:color-mix(in srgb,var(--c) 55%,transparent)}
+.rb-orbs .off .fb-v{background:var(--fb-pillbg);color:var(--dim);border-color:color-mix(in srgb,var(--ink) 22%,transparent)}
+.rb-orbs .off .fb-nm{color:var(--dim)}
+body.punch .fdock .rb-orbs .rb-orb{border-color:transparent;box-shadow:none}
 .fdock .kb.rbar,#gaterows .kb.rbar{position:relative;display:block;width:100%;min-width:0;min-height:var(--tap);
  padding:6px 2px 8px;border:0;border-radius:var(--r-xs);background:transparent;box-shadow:none;
  text-align:left;white-space:nowrap;cursor:pointer;color:var(--ink)}
-/* round 3 of the r1 review: DQ is the one amount where more is worse, so it
-   has a gap of its own above the five where more is better */
-#keylo .rbar[data-q=dq]{margin-bottom:10px}
 .rb-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px;height:22px}
 .rb-n{display:inline-flex;align-items:center;gap:7px;min-width:0;font-size:13px;font-weight:500;line-height:1.2;
  color:var(--ink);letter-spacing:.01em}
@@ -2330,12 +2448,29 @@ body:not(.tab-field) .fdock{display:none}
    the cell was covered by the cell's own colour wherever it was full. */
 .rb-t.rb-cells{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;height:24px;
  background:transparent;border-radius:0;overflow:visible}
-.rb-cell{position:relative;display:block;border-radius:3px;overflow:hidden;
- background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--ink) 11%,transparent) 0 1.5px,transparent 1.5px 4px),rgba(128,128,128,.14)}
+.rb-cell{position:relative;display:block;border-radius:3px;overflow:hidden;background:rgba(128,128,128,.14)}
 .rb-cell:first-child{border-radius:8px 3px 3px 8px}
 .rb-cell:nth-child(7){border-radius:3px 8px 8px 3px}
 .rb-cell b{position:absolute;inset:0;display:block;background:var(--sc);transform-origin:50% 100%}
 .rb-cell.bk::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1.5px var(--ink)}
+/* THE HATCH IS ITS OWN LAYER NOW, moved off .rb-cell's background so a held
+   seat's own hatch can breathe on top of the fill without the fill's own
+   colour moving under it. Un-held, this is pixel for pixel what the hatch
+   already was: opacity holds at .5 + .3*0, the resting figure below. */
+.rb-cell::before{content:"";position:absolute;inset:0;
+ background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--ink) 11%,transparent) 0 1.5px,transparent 1.5px 4px);
+ opacity:calc(.5 + .3*var(--hb,0))}
+/* A HELD SEAT'S OWN HATCH BREATHES, root to crown a beat apart, at the
+   Field's own rate (--rate, rbRate from DQ): not how much is held, --hb
+   already draws that as the hatch's resting depth, but that it is held at
+   all. Opacity only, so reduced motion drops the keyframe below and the
+   hatch simply sits at its own deeper figure. */
+.rb-cell.hd::before{animation:rbhold calc(var(--t-breath) * 1.5 / var(--rate,1)) var(--ease-breath) infinite;
+ animation-delay:calc(var(--ci,0) * var(--t-stagger))}
+@keyframes rbhold{0%,100%{opacity:calc(.5 + .3*var(--hb,0))}50%{opacity:calc(.5 + .5*var(--hb,0))}}
+body.quiet .rb-cell.hd::before,body.rm .rb-cell.hd::before{animation:none;opacity:calc(.5 + .5*var(--hb,0))}
+@media (prefers-reduced-motion:reduce){
+ .rb-cell.hd::before{animation:none;opacity:calc(.5 + .5*var(--hb,0))}}
 .rb-step{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .rb-step path{fill:none;stroke:var(--ink);stroke-width:1.5;vector-effect:non-scaling-stroke;opacity:.9}
 .rb-seats{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin-top:4px;font-size:11px;
@@ -2730,6 +2865,38 @@ body.punch .rt-cell{box-shadow:none;background:var(--panel-2)}
 .lsec-hd>span{display:inline-flex;align-items:center;gap:9px;min-width:0}
 .lsec-ic{width:16px;height:16px;flex:0 0 auto;fill:none;stroke:currentColor;
  stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+/* THE LEFT RAIL'S HEADERS ARE BUTTONS, 30 November. His words on the live
+   Field: "the buttons for the field left menu. I asked for buttons, and I
+   want those as buttons." Since task 64 took Psyche off, this rail is Root
+   Energetics and Psychospiritual and nothing else, and both were a bare word
+   on the panel with a chevron 8 pixels wide as the only sign they open. This
+   is not a new shape: Punch has drawn these headers as a filled row since it
+   landed (body.punch .lsec-hd, near the top of this sheet). The other themes
+   take the same row outlined, the ground and edge the rail's own root tiles
+   and .btn stand on, with .btn's hover ground and a press that gives. The
+   Summary is left as it was: there these headers are one flat reading with
+   no press at all (the rules keyed body.tab-summary #lcol, far below), so a
+   button shape there would promise a control that does nothing. Root
+   Energetics stops short of the fold key over its right end instead of
+   running under it, so the fold is still its own target. */
+body:not(.tab-summary) #lpanel .lsec-hd{margin:0 0 10px;padding:0 12px;
+ background:var(--panel-2);border:1px solid var(--edge);border-radius:var(--r-xs);
+ transition:background-color var(--t-micro) var(--ease-out),border-color var(--t-micro) var(--ease-out),
+  color var(--t-micro) var(--ease-out),transform var(--t-micro) var(--ease-out)}
+body:not(.tab-summary) #lpanel .lsec-hd:hover{background:var(--sunk);border-color:var(--edge-2)}
+body:not(.tab-summary) #lpanel .lsec-hd:active{transform:scale(.985)}
+body:not(.tab-summary) #lpanel .lsec.open>.lsec-hd{border-color:color-mix(in srgb,var(--gold) 40%,var(--edge))}
+body:not(.tab-summary) #lpanel .lsec[data-sec=energetics]>.lsec-hd{width:calc(100% - 52px)}
+body.punch:not(.tab-summary) #lpanel .lsec-hd{border-color:transparent}
+/* EXCEPT PSYCHOSPIRITUAL, 1 December: a header and not a button, his words
+   "a plain header, not a dropdown", so it takes none of the button's ground,
+   edge, hover or press above. Measured on the first build of the change: it
+   kept the 30 November box while doing nothing on a press, which is a
+   picture of a control and the exact thing that ruling was against. Its
+   word keeps the line every heading on this rail keeps. */
+body:not(.tab-summary) #lpanel .lsec.ps-plain>.lsec-hd,
+body:not(.tab-summary) #lpanel .lsec.ps-plain>.lsec-hd:hover,
+body:not(.tab-summary) #lpanel .lsec.ps-plain>.lsec-hd:active{padding:0 2px;background:transparent;border-color:transparent;transform:none}
 /* YOUR PATTERNS, ui/loopread.js. The Field's rail copy of this block came
    off 14 November, his words, "I'm not quite certain what that does or
    what it's for"; its hide rule went with it. Summary's own zone, #sumloop,
@@ -2911,43 +3078,12 @@ body.lshut .lfold .lf-ch{transform:rotate(180deg)}
    stacked, where shut is simply the panel folded to its control. */
 @media (min-width:1181px){
  body.lshut:not(.tab-settings) .mid{grid-template-columns:58px 1fr 336px}}
-/* ---- AND THE RIGHT COLUMN'S. LO in TASKS.md: "Add a widget to the right menu
-   to collapse it." ui/ui.js, railFold. The left fold mirrored, and its own
-   class rather than lfold's, because every shut rule above is keyed on lfold
-   and a shared class would have folded this control with the other column.
-   It sits where lfold sits, the head of the rail at its right corner.
-
-   PINNED, WHERE LFOLD SCROLLS AWAY. This rail moves itself: Selection opens
-   and is brought to the top on every press of every surface, and measured on
-   the Compass at 1600 the rail stood 1,843 pixels down with the control 1,705
-   pixels above the screen. A fold that has to be scrolled back to is not
-   there. So it is sticky at the rail's top with no height of its own, and
-   every header on this rail keeps its right end free for it, so no chevron
-   and no word is ever under it. Scrolled, it takes the panel's ground, so
-   what passes beneath it does not show through the mark. ui/ui.js railFold
-   says when the rail is scrolled. Pinned sixteen pixels up, into the panel's
-   own padding, because that is where a pressed header is brought to: at top
-   nought it stood half a row under the header beside it, measured. */
-.rfold{position:sticky;top:-16px;align-self:flex-end;flex:0 0 auto;margin:0 -10px -44px 0;z-index:3;
- width:var(--tap);height:var(--tap);
- display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:var(--r-xs);
- background:transparent;color:var(--mid);cursor:pointer;
- transition:background-color var(--t-micro) var(--ease-out),color var(--t-micro) var(--ease-out)}
-#rpanel.scrolled .rfold{background:var(--panel);box-shadow:0 0 0 1px var(--edge)}
-.rfold:hover,#rpanel.scrolled .rfold:hover{background:var(--sunk);color:var(--ink)}
-.rfold svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.rfold .lf-ch{transform-box:fill-box;transform-origin:center;transition:transform var(--t-element) var(--ease-out)}
-.lsec[data-rail=right] .lsec-hd{padding-right:52px}
-/* important, because the Run a release row at the rail's foot carries its
-   display inline and stood alone in the shut column without it, measured */
-body.rshut #rpanel>*:not(.rfold){display:none!important}
-body.rshut #rpanel{padding:6px;align-items:center}
-body.rshut #rpanel::after{display:none}
-body.rshut .rfold{position:static;margin:0;align-self:center}
-/* stacked, the rail does not scroll: the page does, and sticky there would
-   hold the control at the top of the phone's screen over whatever is under it */
-@media (max-width:1180px){.rfold{position:relative;top:0}}
-body.rshut .rfold .lf-ch{transform:rotate(180deg)}
+/* ---- THE RIGHT COLUMN'S FOLD, .rfold, LO in TASKS.md, is gone, 30 November
+   (railShut, ui/ui.js, says why in his words). Its pinned control, its
+   scrolled ground and the 52 pixels every right rail header kept clear for
+   it went with it; the Insight header keeps its own 52, for the Source AI
+   ring that now stands where the fold stood. body.rshut is never set any
+   more, so the shut grid rules below and on other tabs are inert. */
 /* the stage takes the width. Three surfaces have no right column in the row
    at all, and a shut one must not put a 58 pixel track back into it: Settings
    and the practitioner's page are one track, and the Story without its bank
@@ -3257,17 +3393,8 @@ body.snow .rootb[aria-pressed=true],body.glasswhite .rootb[aria-pressed=true]{co
 #spirit .sp-sysrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:4px 0 10px}
 #spirit .sp-line{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-top:1px solid var(--edge)}
 #spirit .sp-line[hidden]{display:none}
-/* WHAT THE BIRTH SUGGESTS, 21 November (bsHtml, ui/personas.js). One row per
-   suggestion, mark first, name second, the press at the end, with even
-   spacing between rows. */
-#spirit .sp-sugs{display:flex;flex-direction:column;gap:8px;padding:10px 0;border-top:1px solid var(--edge)}
-#spirit .sp-sug{display:flex;align-items:center;gap:10px;min-height:var(--tap)}
-#spirit .sp-sug .sp-gi{flex:0 0 20px;width:20px;height:20px;fill:none;stroke:var(--gold);stroke-width:1.6;
- stroke-linecap:round;stroke-linejoin:round}
-#spirit .sp-sug-t{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
-#spirit .sp-sug-t em{font-style:normal;color:var(--dim);font-size:12px}
-#spirit .sp-sug-b{flex:0 0 auto;min-height:var(--tap)}
-#spirit .sp-sug-h{flex:0 0 auto;color:var(--dim);font-size:12px}
+/* WHAT THE BIRTH SUGGESTS CAME OFF THE RAIL, 1 December (ui/personas.js says
+   his words), and its rules with it. */
 #spirit .sp-lm{flex:0 0 16px;width:16px;height:16px;margin-top:14px;fill:none;stroke:var(--dim);stroke-width:1.6;
  stroke-linecap:round;stroke-linejoin:round}
 #spirit .sp-tiles{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;flex:1 1 auto;min-width:0}
@@ -3308,8 +3435,9 @@ body.snow .rootb[aria-pressed=true],body.glasswhite .rootb[aria-pressed=true]{co
    what the appropriate actions are. And then underneath that, it lists the
    stack from superego down, which I can run protocols against." One sunk
    frame (var(--sunk), the display area he asked for on 14 November), in this
-   order: the word Insight, what is selected, the reading, its dots, one
-   Release, a hairline, the stack. The Blueprint domain card that was the first
+   order, since 30 November: the word Insight with Source AI's ring at its
+   right, the display (what is selected, then the reading), the Chain,
+   Release, the pager. The stack is cut (THE DISPLAY, ui/insightui.js). The Blueprint domain card that was the first
    thing in this rail (#person, a fixed library blurb, not a reading of
    anything selected) is gone, and its job went to the reading when a domain is
    what is selected.
@@ -3317,24 +3445,55 @@ body.snow .rootb[aria-pressed=true],body.glasswhite .rootb[aria-pressed=true]{co
    EVEN, NOTHING FLUSH, his 16 November symmetry ruling: 16px between blocks,
    12px inside one, 14px gutters, so the frame reads as one piece at 1600 and
    at 390. It scrolls with the rail (17 November): no sticky box, no inner
-   scroller. padding-right on the header clears the pinned fold control, which
-   now stands over this header's right end. */
-.lsec[data-rail="right"][data-sec="you"]{position:relative;background:var(--sunk);
+   scroller; the reading's own screen is the one inner scroller now.
+   padding-right on the header clears Source AI's ring at its right end. */
+.lsec[data-rail="right"][data-sec="you"]{--srcc:color-mix(in srgb,var(--accent) 58%,var(--ink));
+ --srcl:color-mix(in srgb,var(--accent) 26%,transparent);--scrbg:color-mix(in srgb,var(--accent) 5%,var(--panel));
+ --disp:clamp(504px,60vh,600px);position:relative;background:var(--sunk);
  border:1px solid var(--edge-2);border-radius:var(--r-s);margin:0 0 14px;padding:0 14px 14px;
  box-shadow:inset 0 1px 0 rgba(255,255,255,.03)}
 .lsec[data-rail="right"][data-sec="you"] .lsec-hd{min-height:52px;padding:8px 52px 8px 0;
  border-bottom:1px solid var(--edge);color:var(--ink);font-size:16px;font-weight:600;letter-spacing:0}
 .lsec[data-rail="right"][data-sec="you"] .lsec-hd:hover{color:var(--ink)}
+.lsec[data-fixed] .lsec-hd{cursor:default}
 .lsec[data-rail="right"][data-sec="you"] .lsec-ic{width:20px;height:20px;color:var(--accent)}
-.lsec[data-rail="right"][data-sec="you"] .lsec-hd i{margin-right:0}
 .lsec[data-rail="right"][data-sec="you"] .lsec-bd{padding:16px 0 0}
+/* SELECTION'S OWN MENU AND CARD ARE GONE, 2 December, his words: "those
+   content styles should be merged, and that selection menu needs to go
+   away." The header (the clickable "Selection" row, its icon and its
+   chevron) is removed outright in shell/body.html rather than hidden, and
+   this section no longer carries its own box: Insight's own background,
+   border and radius above it (the rule this one sits right after) are
+   repeated here with the top edge open and pulled up by Insight's own
+   bottom margin, so the two read as a single continuous display and never
+   as two cards stacked with a seam between them. The outer element and
+   its data-sec="sel" are kept (see the body.html comment at this section
+   for the long list of rules elsewhere that key on it), only its own
+   visual identity is gone. */
+.lsec[data-rail="right"][data-sec="sel"]{background:var(--sunk);
+ border:1px solid var(--edge-2);border-top:0;border-top-left-radius:0;border-top-right-radius:0;
+ border-bottom-left-radius:var(--r-s);border-bottom-right-radius:var(--r-s);
+ margin:-14px 0 14px;padding:0 14px 14px}
+.lsec[data-rail="right"][data-sec="sel"] .lsec-bd{padding-top:14px}
 /* the one slot the Insight audio button attaches to, drawn only when something
    is in it, so the rail never shows a button that cannot run */
 .ins-audio{position:absolute;top:4px;right:84px;width:var(--tap);height:var(--tap);
  display:flex;align-items:center;justify-content:center}
 .ins-audio:empty{display:none}
-#insight{display:flex;flex-direction:column;gap:16px}
+#insight{display:flex;flex-direction:column;gap:12px}
 #insight:empty{display:none}
+/* THE DISPLAY, 30 November (ui/insightui.js says it in his words). A fixed
+   screen, its height the display's and never the words': 600 on a 1000 tall
+   desktop, 506 on a phone, 504 at the least. A faint wash of the accent
+   behind it and a hairline of Source AI's colour round it, so it reads as
+   the one thing on the rail that she is saying. Nothing selected is two
+   lines, so the screen takes their height rather than standing empty. */
+.ins-disp{height:var(--disp);margin:0 0 16px;padding:16px 14px 8px;box-sizing:border-box;
+ border:1px solid var(--srcl);border-radius:14px;
+ background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 7%,var(--panel)),var(--scrbg) 160px)}
+.ins-disp:has(#insight:empty){display:none}
+.ins-disp:has(.ins-none){height:auto;padding-bottom:16px}
+.ins-disp #insight{position:relative;height:100%}
 /* THE CHAIN, 29 November (railChain, ui/inforail.js). Framed the way the
    stack under it is, the same rule above it, the same 16 and 18 around its
    header, so the two read as one column of levels. One row a rung, a tap
@@ -3342,6 +3501,8 @@ body.snow .rootb[aria-pressed=true],body.glasswhite .rootb[aria-pressed=true]{co
    mark to mark, the name, and the kind in words at the right, whose meaning
    is on hover and tap. */
 .ich-w{margin-top:16px;padding-top:22px;border-top:1px solid var(--edge)}
+/* under the display, the display's own edge is the rule above the Chain */
+.ins-disp+.ich-w{margin-top:0;padding-top:8px;border-top:0}
 .ich-w:empty{display:none}
 .ich{list-style:none;margin:4px 0 0;padding:0}
 .ich-r{position:relative;display:flex;align-items:center;gap:10px;min-height:var(--tap)}
@@ -3356,12 +3517,16 @@ button.ich-b:hover{background:var(--panel-2)}
 /* a long name wraps rather than losing its end: "Control Freak + Hyper-Vigilant" is two patterns, and cut at the plus it read as one */
 .ich-nm{min-width:0;overflow-wrap:anywhere;padding:5px 0}
 .ich-r.sel .ich-b{background:color-mix(in srgb,var(--c,var(--accent)) 16%,transparent)}
-/* the row above the patterns: three symbols, even thirds, parent at the left */
-.ich-up{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:8px}
+/* the row above the patterns: the symbols side by side, parent at the left,
+   each as wide as its name. Even thirds cut "Imperium" short at a phone's
+   width, so the approved display set them in a row that wraps. */
+.ich-up{display:flex;flex-wrap:wrap;column-gap:12px}
 .ich-c{display:flex;align-items:center;gap:8px;min-width:0;min-height:var(--tap);font-size:13px;line-height:1.3;
  color:var(--ink);cursor:help;border-radius:var(--r-xs)}
 .ich-c:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .ich-c .ich-nm{padding:0}
+.ich-up .ich-c{flex:0 0 auto;gap:6px}
+.ich-up .ich-c .ich-g{flex-basis:18px;width:18px;height:18px}
 .ich-k{flex:0 0 auto;display:flex;align-items:center;justify-content:flex-end;min-width:var(--tap);min-height:var(--tap);
  padding:0 2px;font-size:11px;color:var(--mid);cursor:help;border-radius:var(--r-xs)}
 /* WHAT IS SELECTED: its chain mark in a ring, its name, its kind in words and
@@ -3376,12 +3541,45 @@ button.ich-b:hover{background:var(--panel-2)}
 .ins-nm{font-size:15px;font-weight:600;line-height:1.25;color:var(--ink);
  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ins-kd{font-size:12px;line-height:1.3;color:var(--mid)}
+/* THE INSIGHT HEADER, ONE LINE, 30 November, and only there. The rules above
+   are shared: the Wisdom school's table rail (kbtable.js) and the
+   practitioner's client rail (practitioner.js) draw the same header with its
+   kind printed under the name, and nobody ruled theirs changed. The first cut
+   of this rewrote the shared rules and took the kind line's style off both,
+   which tests/design.js caught as a class with no rule. So everything below
+   is keyed on #insight. */
+/* THE KIND RIDES ON THE RING: a 44 pixel target round the 24 pixel ring, its
+   meaning on hover, tap and focus. The negative margins put the drawn ring
+   where it stood, at the line's left, and the name 8 pixels after it. */
+#insight .ins-id{gap:8px;flex:0 0 auto}
+.ins-rk{flex:0 0 var(--tap);width:var(--tap);height:var(--tap);margin:0 -10px;display:flex;
+ align-items:center;justify-content:center;border-radius:50%;cursor:help}
+.ins-rk:focus-visible{outline:2px solid var(--accent);outline-offset:-6px}
+#insight .ins-ring{flex-basis:24px;width:24px;height:24px}
+#insight .ins-ring svg{width:14px;height:14px}
+#insight .ins-idt{display:block}
+/* one line, 16 down to 14 (insFit), then once more, balanced; a name that
+   is two patterns joined by a plus can take a third line in the 1600 rail.
+   Never cut: the shared rule's ellipsis cut a name mid word on a phone. */
+#insight .ins-nm{display:block;font-size:16px;overflow:visible;text-overflow:clip}
+#insight .ins-nm.ins-wrap{white-space:normal;text-wrap:balance}
 .ins-fg{flex:0 0 auto;font-family:var(--num);font-variant-numeric:tabular-nums;
  font-size:15px;font-weight:600;color:var(--ink)}
 /* NOTHING SELECTED, the two parts in order: a bold line, then a muted one */
-.ins-none{display:flex;flex-direction:column;gap:4px;font-size:13px;line-height:1.5}
+.ins-none{display:flex;flex-direction:column;gap:4px;font-size:13px;line-height:1.5;width:100%;
+ min-height:var(--tap);background:transparent;border:0;border-radius:var(--r-xs);cursor:pointer;
+ text-align:left;font:inherit;padding:2px}
+.ins-none:hover{background:var(--sunk)}
+.ins-none:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .ins-none b{font-weight:600;color:var(--ink)}
 .ins-none span{color:var(--mid)}
+/* THE JOURNAL'S SUMMARY OF THE CONVERSATION, 1 December (stConvSumHtml,
+   ui/storyui.js): one line a seat, each Source AI's own, 12 apart so three
+   lines read as three and not one paragraph, and the mark sits on the
+   line's first word */
+.ins-conv{display:flex;flex-direction:column;gap:12px}
+.ins-conv .ins-p{margin:0}
+.ins-conv .src-mk{margin-right:6px;vertical-align:-2px}
 /* THE READING. One Source AI mark heads the block (the Journal's own mark, one
    concept one mark) and the words wear the Source AI colour, 15 November. No
    italic: the embedded Inter has no italic face, so three paragraphs of the
@@ -3389,37 +3587,74 @@ button.ich-b:hover{background:var(--panel-2)}
    paragraphs. The three headers are fixed labels. A book line is quoted in the
    person's ink with its source on hover. The height of the block is held at
    its tallest page (railInsight sets min-height), so paging never moves the
-   rail. */
-.ins-rd{position:relative;outline:none;border-radius:var(--r-xs)}
+   rail.
+   30 November: the four registers stand one under another in the display's
+   own scroller, the one being read lit and the rest at 62 percent, each
+   with its own heading, so the bold label a paragraph opened on is gone. */
+.ins-rd{position:relative;outline:none;border-radius:var(--r-xs);flex:1 1 auto;min-height:0;overflow-y:auto;
+ overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--srcl) transparent;padding-right:4px}
+#insight.more::after{content:"";position:absolute;left:0;right:0;bottom:0;height:48px;pointer-events:none;
+ background:linear-gradient(180deg,transparent,var(--scrbg))}
 .ins-rd:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
 .ins-mk{display:flex;align-items:center;gap:6px;margin:0 0 10px;font-size:12px;line-height:1.3;color:var(--mid)}
 .ins-mk .src-mk{margin-right:0;vertical-align:0}
 .ins-rd{touch-action:pan-y}
-/* every page sits in the same grid cell, so the block is as tall as its tallest
-   page without a single measurement, and a page change is a crossfade */
-.ins-pgs{display:grid}
-.ins-pg{grid-area:1/1;display:flex;flex-direction:column;gap:10px;opacity:0;visibility:hidden;
- transition:opacity var(--t-element) var(--ease-out),visibility 0s linear var(--t-element)}
-.ins-pg[data-on]{opacity:1;visibility:visible;transition-delay:0s}
+.ins-pgs{display:block}
+.ins-pg{display:flex;flex-direction:column;gap:10px;margin:0 0 20px;padding:0 0 0 14px;opacity:.62;
+ border-left:2px solid color-mix(in srgb,var(--accent) 12%,transparent);
+ transition:opacity var(--t-element) var(--ease-out),border-color var(--t-element) var(--ease-out)}
+.ins-pg:last-child{margin-bottom:8px}
+.ins-pg[data-on]{opacity:1;border-left-color:var(--srcl)}
 @media (prefers-reduced-motion:reduce){.ins-pg{transition:none}}
+body.rm .ins-pg{transition:none}
+.ins-rg{display:flex;align-items:center;gap:8px;min-height:24px;font-size:12px;line-height:1.3;color:var(--srcc);font-weight:600}
+.ins-rg .src-mk{margin:0}
+.ins-rn{border-radius:4px;outline-offset:2px}
 .ins-p{margin:0;font-size:14px;line-height:22px}
+#insight .ins-p{font-size:15px;line-height:24px}
 .ins-rd .src-ai{font-style:normal}
 .ins-p b{color:var(--ink);font-weight:600}
 .ins-q{color:var(--ink)}
-/* THE DOTS. One ring a page, an 8px ring in a 44px hit area (the tap floor).
-   The current page is the same ring drawn long, in the accent with a light
-   wash: a ring, never a filled disc. */
-.ins-dots{display:flex;justify-content:center;min-height:var(--tap)}
-.ins-dot{flex:0 0 var(--tap);width:var(--tap);height:var(--tap);display:flex;align-items:center;
- justify-content:center;padding:0;border:0;background:transparent;color:var(--mid);cursor:pointer;
- border-radius:var(--r-xs)}
-.ins-dot i{display:block;width:8px;height:8px;border-radius:50%;box-sizing:border-box;
- border:1.5px solid currentColor;transition:width var(--t-micro) var(--ease-out),border-radius var(--t-micro) var(--ease-out)}
+/* THE PAGER, LEFT AND RIGHT, 30 November. His words: "instead of the arrows
+   going up and down, which is odd, have it go left and right, which is the
+   way people read. And then have those look aesthetically pleasing." Under
+   Release, on its own hairline: back, the rings, forward, the two chevrons
+   on equal tracks either side so the rings sit in the dead centre of the
+   panel. The rings are the Chain's own drawing laid on its side, one a
+   register on one line, and each a 44 pixel target. Ahead: a quiet ring.
+   Read: the accent's tint. On screen: wider, in Source AI's colour, a soft
+   halo round it. Every one is knocked out of the line by the panel's own
+   ground, so none is ever filled. A press settles the control by 8 percent,
+   a hover lifts the ring a size, and nothing moves at all under reduced
+   motion. */
+.ins-pager{display:grid;grid-template-columns:var(--tap) minmax(0,1fr) var(--tap);align-items:center;column-gap:4px;
+ margin-top:16px;padding-top:16px;border-top:1px solid var(--edge)}
+.ins-pb{width:var(--tap);height:var(--tap);display:flex;align-items:center;justify-content:center;padding:0;
+ border:0;border-radius:50%;background:none;color:var(--srcc);cursor:pointer;
+ transition:background-color var(--t-micro) var(--ease-out),color var(--t-micro) var(--ease-out),transform var(--t-micro) var(--ease-out)}
+.ins-pb svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ins-pb:hover:not([aria-disabled]){background:var(--panel-2);color:var(--ink)}
+.ins-pb:active:not([aria-disabled]){transform:scale(.92)}
+.ins-pb:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.ins-pb[aria-disabled]{color:var(--dim);opacity:.4;cursor:default}
+.ins-trk{position:relative;display:flex;justify-content:space-between;align-items:center;min-width:0}
+.ins-trk::before{content:"";position:absolute;left:22px;right:22px;top:50%;border-top:1px solid color-mix(in srgb,var(--mid) 45%,transparent);pointer-events:none}
+.ins-dot{position:relative;flex:0 0 var(--tap);width:var(--tap);height:var(--tap);display:flex;align-items:center;
+ justify-content:center;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;
+ color:color-mix(in srgb,var(--mid) 70%,transparent)}
+.ins-dot i{display:block;width:10px;height:10px;border-radius:50%;box-sizing:border-box;border:1.5px solid currentColor;
+ background:var(--sunk);transition:width var(--t-micro) var(--ease-out),height var(--t-micro) var(--ease-out),
+ box-shadow var(--t-micro) var(--ease-out),transform var(--t-micro) var(--ease-out)}
+.ins-dot.seen{color:color-mix(in srgb,var(--accent) 55%,var(--mid))}
 .ins-dot:hover{color:var(--ink)}
-.ins-dot:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
-.ins-dot[aria-current="true"] i{width:20px;border-radius:4px;border-color:var(--accent);
- background:color-mix(in srgb,var(--accent) 22%,transparent)}
-@media (prefers-reduced-motion:reduce){.ins-dot i{transition:none}}
+.ins-dot:hover:not([aria-current]) i{transform:scale(1.2)}
+.ins-dot:active i{transform:scale(.9)}
+.ins-dot[aria-current="true"]{color:var(--srcc)}
+.ins-dot[aria-current="true"] i{width:14px;height:14px;border-width:2px;
+ box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 14%,transparent)}
+.ins-dot:focus-visible{outline:2px solid var(--accent);outline-offset:-4px}
+@media (prefers-reduced-motion:reduce){.ins-dot i,.ins-pb{transition:none}}
+body.rm .ins-dot i,body.rm .ins-pb{transition:none}
 /* THE ONE ACTION. A ring pill: the accent outline, the word in ink. */
 .ins-rel{display:flex;justify-content:center}
 #bRel{min-height:var(--tap);padding:0 24px;border-radius:999px;border:1.5px solid var(--accent);
@@ -3427,6 +3662,15 @@ button.ich-b:hover{background:var(--panel-2)}
  display:inline-flex;align-items:center;gap:8px;
  transition:background var(--t-micro) var(--ease-out)}
 #bRel svg{width:16px;height:16px;fill:none;stroke:var(--accent);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+/* AT THE FOOT OF THE CHAIN, 30 November (irFootHtml, ui/inforail.js): the
+   Chain's own line runs on from the address rung down into it, and it takes
+   the panel's width so it lines up with the display above. */
+.ir-rel{position:relative;margin-top:16px}
+.ir-rel.ir-tied{padding-top:16px}
+.ir-rel.ir-tied::before{content:"";position:absolute;left:10.5px;top:-16px;height:32px;pointer-events:none;
+ border-left:1px solid color-mix(in srgb,var(--mid) 45%,transparent)}
+.ir-rel #bRel{width:100%;justify-content:center;border-color:var(--srcl)}
+.ir-rel #bRel:hover{background:var(--panel-2);border-color:var(--accent)}
 #bRel:hover{background:color-mix(in srgb,var(--accent) 16%,transparent)}
 #bRel:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 /* the Selection section's own empty state, said in the same two parts */
@@ -3845,11 +4089,7 @@ body.punch .s-readbox,body.punch .s-out{background:var(--panel-2);border-color:t
 .cn-b.on{border-color:var(--accent);color:var(--accent);font-weight:500}
 /* the switch's mark before its word, LO, CN_IC in ui/cone.js. Its own class,
    because the seat buttons in the same class carry a ring in their seat's
-   colour that a rule on every svg in .cn-b would have turned to ink */
-.cn-ic{width:15px;height:15px;flex:0 0 auto;margin:0 7px 0 -2px;fill:none;stroke:currentColor;
- stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.cn-sp{flex:1 1 auto;min-width:6px}
-body.punch .cn-b{border-color:transparent;background:var(--panel-2)}
+   colour that a rule on every svg in .cn-b would have turned to ink */body.punch .cn-b{border-color:transparent;background:var(--panel-2)}
 /* the Story's segmented choices, the sort and the pace. The release settings
    they were first written for went into the Story's third column, round IJ,
    and the rows, the list and the foot that held them went with it.
@@ -4044,13 +4284,6 @@ body:not(.tab-field) .keylo{display:none}
 .cnbar .fb-tog{order:-1}
 .cnbar.shut>*:not(.fb-tog){display:none}
 .cnbar.shut .fb-tog .lf-ch{transform:rotate(180deg)}
-/* HOW IT IS DRAWN is one of two, so it is the Field's capsule: the circles sit
-   on a lozenge of the glass because they are one control choosing, where the
-   bar's circles are separate switches. The same three rules .fview has. */
-.cnview{display:flex;align-items:center;flex:0 0 auto;padding:2px;border-radius:999px;
- background:var(--fb-glass);border:1px solid var(--edge-2);
- box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 8px 22px var(--fb-shade)}
-.cnview .fb-grp{gap:4px}
 /* A WAY OF DRAWING HAS NO READING, so it carries no pill and its ring is
    whole while it is on and absent while it is off, the rule .fview gives a
    rendition. A dash of nought with a round cap is a dot, and a dot at twelve
@@ -4058,32 +4291,14 @@ body:not(.tab-field) .keylo{display:none}
 .cn-st .fb-arc .val{stroke:var(--accent);stroke-dasharray:100 100}
 .cn-st:not(.on) .fb-arc .val{opacity:0}
 .cn-st .fb-arc .val,.cn-b .fb-arc .val,.cn-sb2 .fb-arc .val{transition:opacity var(--t-micro) var(--ease-out)}
-.cone-info{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:14px;min-width:0}
-.cone-mid{min-height:0;overflow-y:auto;scrollbar-width:thin}
-/* UNDER THE FIGURE MEANS UNDER IT, NOT ON IT. The hint was absolute at bottom
-   10 of .cone-fig, which is the canvas's bottom edge, and the canvas draws
-   "Decoherent" at by+30 (ui/cone.js), the same band. Measured on Abraham,
-   every lighting: at 1600 "Press any name" sat across "Decoherent", and at
-   390 the hint wraps to two lines and both were overprinted with the label.
-   Found beside the header collision above and the same kind of defect: a
-   block pinned over a drawing that was never told it was there. In flow it
-   takes its own line under the canvas at every width.
-
-   And it stays on the well. The first cut put it in flow on the stage, which
-   is the ruled #101010, and under Snow the hint's own --dim measured 2.94 to 1
-   there against the light well it had been sitting on. So the well grows a
-   line instead: the hint carries the canvas's ground and the canvas gives up
-   its lower corners to it, which is the look it had, without the overprint. */
+/* THE CANVAS GIVES UP ITS LOWER CORNERS to the key under it, which carries
+   the canvas's ground (.cone-key, below), so the two read as one well. The
+   hint that first took that line went with the Figure, 30 November. */
 .cone-cv{border-radius:var(--r-s) var(--r-s) 0 0}
-.cone-hint{margin:0;padding:4px 12px 10px;font-size:11.5px;line-height:1.5;
- background:var(--sunk);border-radius:0 0 var(--r-s) var(--r-s);
- color:var(--dim);pointer-events:none}
-/* THE KEY TO REGULATION AND LAYERS, which used to be painted across the
-   figure at nine and a half pixels (ui/cone.js, coneKey). On the well, like
-   the hint, and in the name rail's own type so the two read as one surface:
-   the label is .cn-nq's quiet 11 and 500, the name is .cn-nu's 12.5 in its
-   colour. The value drops to the mid ink, because the colour already says
-   which arrow and the number is the one thing that should not shout. */
+/* THE KEY TO LAYERS, which used to be painted across the figure at nine and
+   a half pixels (ui/cone.js, coneKey). On the well, in a quiet 11 and 500
+   label over each name in its colour. Its Regulation rows, with their arrows
+   and values, drew on the arrow figure and went with it, 30 November. */
 .cone-key{display:flex;flex-wrap:wrap;gap:10px 28px;margin:0;padding:8px 12px 4px;
  background:var(--sunk)}
 .ck-g{display:flex;flex-direction:column;gap:4px;min-width:0}
@@ -4091,9 +4306,6 @@ body:not(.tab-field) .keylo{display:none}
 .ck-rows{display:flex;flex-wrap:wrap;gap:3px 14px}
 .ck-r{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;
  line-height:1.35;color:var(--ax)}
-.ck-v{font-family:var(--num);font-variant-numeric:tabular-nums;font-weight:500;
- color:var(--mid)}
-.cone-txt{display:flex;flex-direction:column;gap:9px}
 .cone-p{margin:0;font-size:13px;line-height:1.6;color:var(--mid);max-width:68ch}
 /* ---------- coherence over time ---------- */
 .cn-gr{border:1px solid var(--edge);border-radius:var(--r-s);padding:12px 13px 11px;
@@ -4521,17 +4733,37 @@ select#psel optgroup{background:var(--sunk);color:var(--dim);font-style:normal;
  font-size:12.5px;font-weight:600;color:var(--ink);cursor:help}
 .bm-ph svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .bm-prule{grid-column:3;justify-self:center;width:1px;background:color-mix(in srgb,var(--ink) 12%,transparent)}
+/* A WORD UNDER EVERY ICON, STILL AT THE 44 PIXEL FLOOR, 1 December. His
+   words: "if I know I'm selecting the head, I don't want the text dropping
+   2 lines... the icons need to fit into that left rail." Growing the tile
+   to fit a label would have pushed this grid past the room #lpanel has at
+   1600x1000 and brought the scroll bar back by another road, so the icon
+   shrinks instead, to the 18px the rail's own Front/Back header icons
+   already use (.bm-ph svg), and the word sits under it inside the same
+   44 by 44 tile: bmPtLabel (ui/map.js) is already down to one short word
+   for every part, so one line at this size clips only if a theme's own
+   type ran wider than this build's own. */
 .bm-pt0{width:44px;height:44px}
-.bm-pt{position:relative;display:flex;align-items:center;justify-content:center;width:44px;height:44px;box-sizing:border-box;
- padding:0;margin:0;background:var(--panel-2);border:1px solid var(--edge);border-radius:var(--r-xs);
+.bm-pt{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+ width:44px;height:44px;box-sizing:border-box;padding:3px 0;margin:0;background:var(--panel-2);
+ border:1px solid var(--edge);border-radius:var(--r-xs);
  color:var(--mid);cursor:pointer;touch-action:manipulation;
  transition:border-color var(--t-micro) var(--ease-out),background-color var(--t-micro) var(--ease-out)}
-.bm-pt svg{width:24px;height:24px}
+.bm-pt svg{width:16px;height:16px;flex:none}
+/* 11px is the type floor (tests/design.js, check 4), never argued around.
+   The tile is 44 wide and every word fits inside that at this size, letter
+   spacing and weight included: measured per word, not assumed. */
+.bm-ptnm{display:block;max-width:100%;overflow:hidden;white-space:nowrap;
+ font-size:11px;font-weight:400;letter-spacing:-.65px;line-height:12px;color:var(--ink)}
 .bm-pt:hover{color:var(--ink);border-color:var(--mid)}
+/* the press the overlay keys above it give, so one rail presses one way */
+.bm-pt:active{transform:scale(.95)}
 .bm-pt:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .bm-pt.on{background:var(--gold);border-color:var(--gold)}
-/* the keys' pill, moved from over a ring to over a tile's corner */
-.bm-pt .fb-v{left:auto;top:auto;right:-6px;bottom:-6px;z-index:1;pointer-events:none}
+.bm-pt.on .bm-ptnm{color:inherit}
+/* the keys' pill, over the icon's corner now that the tile's own foot holds
+   the word */
+.bm-pt .fb-v{left:auto;bottom:auto;top:-6px;right:-6px;z-index:1;pointer-events:none}
 /* Punch outlines nothing: the tile is solid there, as every pm-lb is */
 body.punch .bm-pt{border-color:transparent}
 .pm-aura{position:absolute;inset:-18%;pointer-events:none;z-index:0;filter:blur(40px);
@@ -5188,9 +5420,7 @@ body.tab-story.st-full #stjr{
    inside it should read its ink from a theme either. .st-dash needs no
    entry here: inside the Dashboard it is always .on, already painted
    --on-accent on a filled accent circle, themed correctly already. */
-body.tab-story.st-full #stjr .st-mic,
 body.tab-story.st-full #stjr .st-type{color:var(--uni-well-ink)}
-body.tab-story.st-full #stjr .st-mic:hover,
 body.tab-story.st-full #stjr .st-type:hover,
 body.tab-story.st-full #stjr .st-type[aria-expanded="true"]{color:#fff}
 /* HER OWN BOX STOPPED GROWING TO FILL WHATEVER WAS LEFT, same round, his
@@ -5524,14 +5754,17 @@ body.tab-story:not(.st-full) #stjr{position:static;padding:0;justify-content:cen
    has not seen yet. */
 body.tab-story:not(.st-full) #stjr.st-rest #stsrc,
 body.tab-story:not(.st-full) #stjr.st-rest .st-bar:not(.st-bar-crx){display:none}
-/* THE KEYBOARD STAYS FOLDED AT REST TOO, 14 November, now that it lives in
-   .st-hdbtns and not .st-bar (see the long comment at #sttype in
-   ui/storyui.js). The rule above only ever reached it by being inside the
-   bar it hid whole; moved out, it needs its own line here or it would sit
-   as a permanent third icon beside Talk even with nothing happening, which
-   is exactly the "no third icon at rest" ruling (10 November) this round
-   does not touch. */
-body.tab-story:not(.st-full) #stjr.st-rest .st-hdbtns #sttype{display:none}
+/* THE KEYBOARD STAYS VISIBLE AT REST NOW, 1 December. It used to fold away
+   here too, 14 November, on the 10 November "no third icon at rest"
+   ruling, because a held press of the talk bubble (#stmic, now gone)
+   still reached typing with nothing extra on screen. That hold had
+   nowhere else to go once #stmic was removed (his words: "clicking on
+   source will activate it," not "and hold it"), and leaving the keyboard
+   hidden here with it would have meant a person arriving fresh in this
+   view had no way to reach typing at all without first starting to talk
+   by accident. Team's pick, open to correction: visible beats hidden, so
+   the control stays reachable rather than folded for a count that no
+   longer holds once #stmic is gone. */
 /* THE HALO IS #stsrc's OWN, AND GOES QUIET WITH IT. .st-glow::before (the
    "passing light and the scan" round, above) bleeds a few pixels past
    Source AI's small prompt box; .st-chat .st-glow is flex:1 1 auto and
@@ -5558,26 +5791,35 @@ body.tab-story:not(.st-full) #stjr .st-glow::before{display:none}
    justify-content (above) has nothing to centre once .st-glow already
    fills all of #stjr's height. */
 body.tab-story:not(.st-full) #stjr .st-glow{justify-content:center}
-/* THE TWO ICONS SIT AT THE STAGE'S OWN CORNERS, never the narrower
+/* THE TWO ICONS SIT AT THE STAGE'S OWN CORNER, never the narrower
    column's. .st-hd stays a flex row in the markup (nothing moved there),
-   only its two children leave that row's flow; the row itself is left
-   with no height anything needs, since nothing of it still displays. */
-body.tab-story:not(.st-full) #stmic{position:absolute;top:20px;left:20px;z-index:2}
-body.tab-story:not(.st-full) #stdash{position:absolute;top:20px;right:20px;z-index:2}
-/* THE KEYBOARD NEEDS THE SAME ESCAPE, 14 November, found by CI and not by
-   the testing this round actually ran. #sttype moved into .st-hdbtns
-   beside #stmic (see the long comment at #sttype in ui/storyui.js), which
-   works in the Full Dashboard, where #stmic is still a plain flex child
-   of that row. In THIS view #stmic and #stdash leave the row entirely
-   (the two rules above, 10 November: "these are the only icons on the
-   screen"), so .st-hdbtns collapses to whatever is left in it, #sttype
-   alone, at #stmic's own corner -- and #stmic, still painted on top as a
-   positioned element, covers it. tests/collide.js caught the real
-   overlap (#sttype's own centre landing on #stmic) that every manual
-   check this round ran against the Full Dashboard only missed. #sttype
-   gets the same absolute escape, parked beside #stmic with the row's own
-   8px gap (20+44+8), not under it. */
-body.tab-story:not(.st-full) #stmic~#sttype{position:absolute;top:20px;left:72px;z-index:2}
+   only its children leave that row's flow; the row itself is left with
+   no height anything needs, since nothing of it still displays.
+   OVERRIDDEN, 1 December: both icons on the left now, not one on each
+   corner -- his words, "the mini dashboard icon to the right of source,
+   we're going to move that to the left," and #stmic is gone with the
+   talk control itself (see .st-glow above and stWire in ui/storyui.js).
+   #sttype takes the corner #stmic used to hold; #stdash, moved into
+   .st-hdbtns beside it in the markup, takes the spot beside it, the same
+   8px gap the two used to keep (20+44+8). stHeroPlace (ui/storyui.js)
+   still arcs both around the circle at runtime; these are the resting
+   positions under it. */
+body.tab-story:not(.st-full) #sttype{position:absolute;top:20px;left:20px;z-index:2}
+body.tab-story:not(.st-full) #stdash{position:absolute;top:20px;left:72px;z-index:2}
+/* TRIED AND REVERTED, 3 December, same round. His words were "the text
+   keyboard, let's hide it for now... on the regular dashboard, let's hide
+   the keyboard area as well," read off a screenshot where the box showed
+   stretched and the circle behind it had ballooned (stVoiceCant's own
+   fallback, the real zoom bug fixed above). Hiding #sttype and .st-ed
+   with display:none looked right and reproduced wrong: tests/functional.js
+   (tests/typein.js, boxSeen) failed 24 ways, because this box is never
+   furniture. It renders ONLY when a person chose Type instead, when voice
+   genuinely cannot run (STV.novoice, "a person always has a way to say
+   something"), or at the crisis door, which has its own ruling that this
+   exact box is the one safe way through it with no second control beside
+   it. Hiding it with CSS left all three with nothing on screen to type
+   into. The box's shape and the circle's size were the real bugs; both
+   are fixed above without touching this. Left here, not re-applied. */
 /* THE HELLO CONTROL, 21 November, his words: "a button on top of the
    center of the interface... very benign. When you click on it, it
    activates it." Sits inside .st-glow (already position:relative, above),
@@ -6132,8 +6374,14 @@ body.tab-story.st-full #stsrc:empty{display:none}
    header over a 40px band holding the control, centred, so the three
    captions sit on one line and the three controls on another. The boxes
    lose the number spinners, which drew a second, smaller control inside a
-   52px box, and take the panel's own hairline instead of a filled box. */
-.rel-fields.st-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 14px}
+   52px box, and take the panel's own hairline instead of a filled box.
+   FOUR, NOW, WHEN VOICE IS ONE OF THEM, 2 December: Voice joined Binaural
+   in this same row (see ui/storyui.js, stRelPanel, VOICE JOINS IT HERE),
+   so the column count is no longer always three. --fldn, set inline by
+   stRelPanel from the same bedCan/relVoiceCan gates that decide which
+   cells actually print, reads 2, 3 or 4; the default of 3 only covers a
+   caller that forgot to set it. */
+.rel-fields.st-fields{display:grid;grid-template-columns:repeat(var(--fldn,3),minmax(0,1fr));gap:10px;margin:0 0 14px}
 .st-fld{display:flex;flex-direction:column;align-items:center;gap:8px;margin:0;min-width:0}
 .rel-fields.st-fields .st-fldh{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;
  letter-spacing:.04em;color:var(--dim);line-height:1;white-space:nowrap}
@@ -6219,9 +6467,9 @@ body.tab-story.st-full #stsrc:empty{display:none}
    so the wide pill padding built for icon-plus-word goes with it, and the
    flat panel-2 fill (a grey in every lighting but Snow) goes too: at rest
    this is a bare icon, the glow ring below the only thing marking it as a
-   control. Listening still fills solid alarm red and Dashboard-open solid
-   accent, both real state and neither one grey; see .st-mic.on and
-   .st-dash.on below, unchanged. */
+   control. Dashboard-open fills solid accent, see .st-dash.on below,
+   unchanged. Listening used to fill .st-mic solid alarm red; that moved
+   to .st-glow.on below, 1 December, with the talk control itself. */
 /* THE KEYBOARD JOINS THIS SAME RING, 14 November. His words: "the entire
    interface and UI UX feels like it's integrated into one design." It had
    its own bare, ringless treatment before (the now-deleted .st-type rule
@@ -6229,16 +6477,16 @@ body.tab-story.st-full #stsrc:empty{display:none}
    Dashboard; moved into their own row (.st-hdbtns, see ui/storyui.js), it
    reads as a third member of the same control rather than a second
    language, which is the "one design" he is naming, not a separate ask. */
-.st-mic,.st-dash,.st-type{min-height:var(--tap);min-width:var(--tap);display:inline-flex;align-items:center;
+.st-dash,.st-type{min-height:var(--tap);min-width:var(--tap);display:inline-flex;align-items:center;
  justify-content:center;gap:6px;background:none;border:0;color:var(--ink);font-weight:600;
  border-radius:50%;padding:0 10px;font-family:var(--sans);font-size:13.5px;cursor:pointer;
  box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 30%,transparent);
  transition:background var(--t-element) var(--ease-out),border-color var(--t-element) var(--ease-out),
   color var(--t-element) var(--ease-out),box-shadow var(--t-element) var(--ease-out),
   transform var(--t-micro) var(--ease-out)}
-.st-mic svg,.st-dash svg,.st-type svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;
+.st-dash svg,.st-type svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;
  stroke-linejoin:round;flex:0 0 auto}
-.st-mic:hover,.st-dash:hover,.st-type:hover{color:var(--ink);transform:translateY(-1px);
+.st-dash:hover,.st-type:hover{color:var(--ink);transform:translateY(-1px);
  box-shadow:0 0 0 1.5px var(--accent),0 4px 14px color-mix(in srgb,var(--accent) 30%,transparent)}
 /* Dashboard filled when it is open, the same accent-on-accent pairing the
    Commit button already carries, so "on" reads as on and not just outlined.
@@ -6250,26 +6498,42 @@ body.tab-story.st-full #stsrc:empty{display:none}
    for the ruling. tier1 is the house's own small-label class; this only
    tightens the gap to the glow it sits beside. */
 .st-talklbl{margin:0 0 6px 2px}
-.st-dot{width:8px;height:8px;border-radius:50%;flex:0 0 auto;position:relative;
+/* TALK MOVES ONTO THE CIRCLE ITSELF, 1 December. His words: "to talk and to
+   stop talking to source, you click the image of source. So clicking on
+   source will activate it." .st-mic is gone; .st-glow (the wrapper that
+   already holds #stuni and outlives every repaint under it, see
+   ui/storyui.js) is a real button now, and carries what .st-mic used to:
+   a visible focus ring for the keyboard, and the dot that showed green
+   while recording, red while typing, now anchored to the glow's own corner
+   instead of sitting inline beside a word. A ring, not a solid fill: this
+   wrapper also holds the face itself, so painting it solid alarm red the
+   way the small pill used to would have fought the reading drawn inside
+   it, not sat beside it. */
+.st-glow{cursor:pointer}
+.st-glow:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:var(--r-s)}
+/* NO RING ROUND THE CIRCLE WHILE ON, 3 December, his words: "I want the
+   animation inside of it to show me that it's active, not the red box
+   around it." The 1.5px alarm ring and its 16px glow drew round the whole
+   .st-glow box, which is wider than the circle, so "on" read as a hard
+   rectangle laid over the face. The signal is inside the circle now: the
+   dots breathe while Source AI listens and pulse while it speaks
+   (SrcFace.listen, ui/srcface.js). The recording dot below stays, the one
+   piece of the alarm colour story kept. */
+.st-dot{width:8px;height:8px;border-radius:50%;flex:0 0 auto;position:absolute;top:10px;right:10px;z-index:2;
  background:var(--alarm);transition:background var(--t-element) var(--ease-out)}
-.st-mic.on{background:var(--alarm);border-color:var(--alarm);color:#fff;font-weight:500;
- box-shadow:0 0 0 1.5px var(--alarm),0 2px 12px color-mix(in srgb,var(--alarm) 38%,transparent)}
-.st-mic.on .st-dot{background:#fff;animation:micPulse 1.15s ease-in-out infinite}
+.st-glow.on .st-dot{background:#fff;animation:micPulse 1.15s ease-in-out infinite}
 /* the ring is the dot's own ::after, not a third element, so it travels
    with it and needs nothing wired */
-.st-mic.on .st-dot::after{content:"";position:absolute;inset:-5px;border-radius:50%;
+.st-glow.on .st-dot::after{content:"";position:absolute;inset:-5px;border-radius:50%;
  border:1.5px solid #fff;opacity:0;pointer-events:none;
  animation:micRing 1.15s ease-out infinite}
 @keyframes micPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.78)}}
 @keyframes micRing{0%{opacity:.55;transform:scale(.35)}100%{opacity:0;transform:scale(2)}}
-/* mm:ss, ROUND LV. The same numeric family the chart's own figures use, so
-   it reads as a measurement and not as more label. */
-.st-mictime{font-family:var(--num);font-variant-numeric:tabular-nums;font-size:13px;opacity:.92}
-body.quiet .st-mic.on .st-dot,body.rm .st-mic.on .st-dot{animation:none;opacity:1}
-body.quiet .st-mic.on .st-dot::after,body.rm .st-mic.on .st-dot::after{animation:none;opacity:0}
+body.quiet .st-glow.on .st-dot,body.rm .st-glow.on .st-dot{animation:none;opacity:1}
+body.quiet .st-glow.on .st-dot::after,body.rm .st-glow.on .st-dot::after{animation:none;opacity:0}
 @media (prefers-reduced-motion:reduce){
- .st-mic.on .st-dot{animation:none;opacity:1}
- .st-mic.on .st-dot::after{animation:none;opacity:0}}
+ .st-glow.on .st-dot{animation:none;opacity:1}
+ .st-glow.on .st-dot::after{animation:none;opacity:0}}
 /* ============================================================
    THE EDITOR IS TWO LAYERS IN REGISTER.
 
@@ -6358,6 +6622,15 @@ body.quiet .st-mic.on .st-dot::after,body.rm .st-mic.on .st-dot::after{animation
    which is where Detail on an imprint opens its drill. */
 body:not(.tab-story) .lsec.st-rail{display:none}
 body.tab-story .lsec[data-rail="right"]:not(.st-rail):not([data-sec="sel"]):not([data-sec="you"]){display:none}
+/* AND SELECTION ONLY WHILE IT HOLDS SOMETHING, 1 December, his red X on
+   screenshot 118 over Selection on the Journal: this rail carries the
+   conversation's summary (railInsight, ui/insightui.js) and nothing else.
+   A drill opened from the Journal's own left rail still answers here, so
+   the section comes back while one is open, read off the one thing every
+   writer of the panel sets: #rdrill-none is put out of display the moment
+   a drill is up and back the moment it closes (rdOpen and rdClose,
+   ui/drills.js, and the three surfaces that lend the panel). */
+body.tab-story .lsec[data-rail="right"][data-sec="sel"]:not(:has(#rdrill-none[style*="none"])){display:none}
 /* THE FIELD'S RAIL HIDES NOTHING OF ITS OWN ANY MORE, 18 November. The four
    sections this block stepped aside on the Field alone (Flow, Running, Laws and
    the old foot button) are gone from the rail on every tab, not hidden: his
@@ -6398,8 +6671,38 @@ body.tab-story #lcol{display:none}
 body{--rtrack:336px}
 body.rshut{--rtrack:58px}
 @media (min-width:1181px){
- body.tab-story:not(.st-bank) .mid{grid-template-columns:minmax(0,1fr) var(--rtrack)}
- body.tab-story.st-bank .mid{grid-template-columns:minmax(0,1fr) var(--rtrack)}}
+ body.tab-story.st-full .mid{grid-template-columns:minmax(0,1fr) var(--rtrack)}}
+/* OVERRIDDEN, 2 December: "remove the right rail from the mini dashboard."
+   This is new information, not a relitigation of the 1 December ruling
+   right above (kept, unedited, for the record) that put the column back on
+   Simple. The column (Insight summary, Selection) is Full's only now; the
+   stage takes the whole row on Simple, which is what "the mini dashboard"
+   names (STV.dash false, the Journal without st-full, the head of
+   stRender, ui/storyui.js). #rcol is hidden outright rather than left an
+   empty track, the same rule a hidden surface never sits in the document
+   follows everywhere else in this file.
+   OVERRIDDEN same day, 1 December: his words afterward, "the mini dashboard
+   not having an insight panel on the right side... this is for the mini
+   dashboard, please fix this." What follows is the ruling that one
+   replaced, kept for the record: the block below hid #rcol on Simple
+   entirely, reading his red X on screenshot 119 as "no Insight panel at
+   all on this surface." That removed the raw leaked transcript field,
+   which was the real defect, but also took the column itself off Simple.
+   His new word was new information, not a relitigation: the column
+   (Insight summary, no Chain, no raw text) went back on Simple too, same
+   as Full, so there was one Insight-panel rule for the Journal regardless
+   of Simple or Full -- until the override above put Simple back to having
+   none.
+   The old text: "the Insight panel should not be on the Simple view at
+   all. Simple is the Journal without st-full (the head of stRender,
+   ui/storyui.js), the face alone, his 'there should be no text there,'
+   and the 29 November return of the column put the Insight section and
+   Selection beside it. The column goes on Simple only, and the stage
+   takes its track; Full keeps it. The bank still brings it back, because
+   the bank is where the column carries Imprints." */
+body.tab-story:not(.st-full) #rcol{display:none}
+@media (min-width:1181px){
+ body.tab-story:not(.st-full) .mid{grid-template-columns:minmax(0,1fr)}}
 /* AND IT COMES BACK IN THE FULL VIEW, AS THE JOURNAL'S OWN. Ruled 2 November,
    his words: "use a left menu and the right menu." Full only: Simple keeps
    the ruling above word for word, because st-full is written only while
@@ -6827,6 +7130,18 @@ body.tab-story .sum-hello{display:none}
 .sum-hello:hover .sth-ring,.sum-hello:focus-visible .sth-ring{stroke:var(--accent);opacity:.85}
 .sum-hello:hover .sth-ring2,.sum-hello:focus-visible .sth-ring2{opacity:.4}
 .sum-hello:hover .sth-dot,.sum-hello:focus-visible .sth-dot{fill:var(--accent)}
+/* THE RAIL'S OWN, A RING IN THE CORNER, 30 November: no word beside it and no
+   full width row, his round 2 note on the display. It stands where the fold
+   stood, centred on the Insight header's 52 pixel line, and set in so the
+   drawn ring's right edge meets the panel's content edge, the 14 pixels the
+   display keeps on its left. Its name is on hover and tap (data-tip). It
+   still waits for data-boot to show: display is left to the rules above. */
+#sumhello{position:absolute;top:4px;right:6px;width:var(--tap);height:var(--tap);margin:0;padding:0;gap:0;
+ border:0;border-radius:50%;justify-content:center;background:none;z-index:3;box-shadow:inset 0 0 0 1px var(--srcl)}
+#sumhello svg{width:28px;height:28px}
+#sumhello .sth-ring{stroke:var(--srcc);stroke-width:2;opacity:.85}
+#sumhello .sth-dot{fill:var(--srcc)}
+#sumhello:hover,#sumhello:focus-visible{background:var(--panel-2)}
 @media (prefers-reduced-motion:reduce){.sum-hello .sth-ring{animation:none}}
 /* TODAY, THE CENTRE'S FIRST ZONE. A silent day (nothing read yet, or a
    record the moment before its day is frozen) takes the whole section with
@@ -7080,7 +7395,16 @@ body.punch .src-new{border-color:transparent;background:var(--panel-2)}
 .src-livecap{min-height:1.55em}
 @keyframes capPulse{0%,100%{opacity:1}50%{opacity:.55}}
 body.quiet .src-livecap,body.rm .src-livecap{animation:none;opacity:.85}
-.src-say,.src-livecap.src-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);
+/* TOP AND LEFT ARE NOT DECORATION HERE. Without them an absolutely
+   positioned box with no offset falls back to its static position, which on
+   a long page can sit far down the document, and a descendant's static
+   position still counts toward its positioned ancestor's scrollable
+   overflow even though the box itself is invisible. Found on the Journal at
+   390: #micsay sat at the very foot of the whole page, after the site
+   footer, stretching body's own scrollHeight past every real control on a
+   short page and making "scrolled to the end" land on nothing. Pinned to
+   the corner it is always clipped at, this never happens again. */
+.src-say,.src-livecap.src-sr{position:absolute;top:0;left:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);
  white-space:nowrap;margin:0;animation:none}
 .src-row{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-top:8px}
 .src-gauge{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--dim)}
@@ -7163,9 +7487,14 @@ body.quiet .src-livecap,body.rm .src-livecap{animation:none;opacity:.85}
    column held (the thread above her own cap, the keyboard panel below);
    a fixed height means neither can move her, and #stflow.st-simple's own
    id beats .st-chat .st-uni's class-only specificity, so this wins over
-   it without touching that rule for the full Dashboard view, which he
-   has not asked for yet. */
-#stflow.st-simple .st-chat .st-uni{flex:none;height:min(50vh,420px)}
+   it. THE FULL DASHBOARD GOT ITS OWN COPY OF THIS CAP LATER (9439 below),
+   off .st-chat the same way, 3 December, once he asked for it there too. */
+/* THE SAME CAP, OFF .st-chat, 3 December. See the full dashboard's own copy
+   of this note just above: losing .st-chat (stVoiceCant's own fallback when
+   the browser's speech recogniser fails) used to lose this cap with it, and
+   the mini dashboard is where he actually caught it, "there's a bug where it
+   automatically zooms in." Fixed height here too, chat or not. */
+#stflow.st-simple .st-uni{flex:none;height:min(50vh,420px)}
 /* THE KEYBOARD IS A FIXED STRIP, NOT A SWAP, same round. tests/srcchat.js
    holds #sttext absent from the DOM until the keyboard is actually
    pressed (see the ruling in ui/storyui.js), so this is still a
@@ -7183,8 +7512,21 @@ body.quiet .src-livecap,body.rm .src-livecap{animation:none;opacity:.85}
    the same width as #stsrc's own shrunk card just above, so typing and
    her last words line up as one narrow column under her instead of two
    full width bars. */
+/* HORIZONTAL, NOT A COLUMN, 3 December, a real bug his own words caught:
+   "the keyboard design on the mini dashboard is broken. The width should
+   be horizontal, not vertical." height:128px above only sets this box's
+   flex-basis; .st-ed's own base rule (further up this file) carries
+   flex:1 1 auto, whose grow of 1 was never reset here, so #stjr's column
+   handed this box every pixel of its own leftover height, measured at
+   748px tall. And with no width of its own, align-items:stretch never
+   ran either: it shrank to its content's own narrow default instead of
+   the max-width below, measured at 224px wide. Together: a 224x748
+   sliver reading as a vertical column, not the wide, short bar this rule
+   already meant to draw. flex:0 0 auto holds the box at its own
+   height:128px no matter how much room the column has; width:100% gives
+   margin:auto something to centre, up to the same max-width as before. */
 #stflow.st-simple .st-ed.open{height:128px;min-height:0;margin:10px auto 0;
- max-width:calc(46ch + 32px);
+ flex:0 0 auto;width:100%;max-width:calc(46ch + 32px);
  animation:stEdIn var(--t-element) var(--ease-out)}
 #stflow.st-simple .st-ed .st-ta,#stflow.st-simple .st-ed .st-hl{min-height:0;height:100%;
  padding:12px 14px;font-size:15px;line-height:1.5}
@@ -7277,12 +7619,20 @@ body.punch .src-cin{border-color:transparent;background:var(--panel-2)}
 /* ---------- imprints ---------- */
 .ip-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;
  margin-bottom:11px;flex-wrap:wrap}
-.ip-ctl{display:flex;gap:3px;align-items:center}
-.ip-g{background:var(--sunk);border:0;color:var(--mid);border-radius:var(--r-xs);
- padding:8px 13px;font-family:var(--sans);font-size:12.5px;cursor:pointer;transition:all var(--t-micro) var(--ease-out);
+/* TIGHTER AND A REAL BUTTON, 2 December, his words on this row: "the
+   layout of these menu items and the design is terrible... taking up too
+   much space, too much width... no defining region around them that says
+   this is a button." background:var(--sunk) on border:0 read as the
+   page's own surface, not a control; it now carries the same border and
+   fill as .btn and the Bank|Vault switch two rows up, a pill and not a
+   soft square so the two controls on this one page read as one family,
+   and the padding is cut so six words fit without crowding. */
+.ip-ctl{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.ip-g{background:var(--panel-2);border:1px solid var(--edge);color:var(--mid);border-radius:999px;
+ padding:7px 11px;font-family:var(--sans);font-size:12.5px;cursor:pointer;transition:all var(--t-micro) var(--ease-out);
  min-height:var(--tap);display:inline-flex;align-items:center}
-.ip-g:hover{color:var(--ink)}
-.ip-g.on{background:var(--gold);color:var(--on-accent);font-weight:500}
+.ip-g:hover{color:var(--ink);border-color:var(--edge-2)}
+.ip-g.on{background:var(--gold);border-color:var(--gold);color:var(--on-accent);font-weight:500}
 .ip-bh{margin:15px 0 7px;display:flex;justify-content:space-between;align-items:baseline;
  gap:10px;border-bottom:1px solid var(--edge);padding-bottom:5px;color:var(--c)}
 .ip-bh em{font-style:normal;color:var(--dim);font-weight:400;font-size:12px}
@@ -8505,9 +8855,14 @@ body.tab-imprints .lsec[data-rail="right"]:not([data-sec="sel"]):not([data-sec="
 /* the switch, Bank | Vault, his words: a plain two way toggle with its
    words, not icons. One pill, the pressed half on the accent, the same
    pressed reading .st-dash.on and .st-type carried. */
-.imps-sw{display:flex;flex:0 0 auto;align-self:flex-start;gap:4px;padding:3px;
+/* NARROWER, 2 December, his words: "taking up too much space... too much
+   width." 88 of min-width plus 18 a side read as a button sized for a much
+   longer word than Bank or Vault; cut to fit the two real words with the
+   tap floor still the whole target (padding carries the width now, not a
+   floor under it) and the pill's own gap and skin trimmed to match. */
+.imps-sw{display:flex;flex:0 0 auto;align-self:flex-start;gap:3px;padding:2px;
  border-radius:999px;border:1px solid var(--edge)}
-.imps-swb{min-height:var(--tap);min-width:88px;padding:0 18px;border:0;border-radius:999px;
+.imps-swb{min-height:var(--tap);padding:0 14px;border:0;border-radius:999px;
  background:transparent;color:var(--mid);font:inherit;font-size:14px;cursor:pointer;
  display:inline-flex;align-items:center;justify-content:center;gap:8px;
  transition:background-color var(--t-micro) var(--ease-out),color var(--t-micro) var(--ease-out)}
@@ -8515,14 +8870,33 @@ body.tab-imprints .lsec[data-rail="right"]:not([data-sec="sel"]):not([data-sec="
 .imps-swb[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
 .imps-swb:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .imps-swb b{font-weight:600;font-variant-numeric:tabular-nums}
-/* the list scrolls inside the pane and its foot bar stands on the pane's
-   floor: margin-top:auto takes it down on a short list, sticky holds it
-   there on a long one */
+/* THE FOOT BAR IS OUT OF THE SCROLLING BOX, 2 December, a real fix and not
+   a padding guess. It used to be the last child inside the pane it scrolls
+   (#imp or #impvault), held to the floor by margin-top:auto on a short
+   list and position:sticky;bottom:0 on a long one. Sticky to the bottom of
+   a box that is itself scrolling pins the bar to that box's own last 52
+   pixels for the box's ENTIRE scroll range, because reaching its true,
+   unstuck position by scrolling to the very end is the same screen
+   position as being stuck: there is no scroll amount at which it is both
+   visible and not overlapping whatever real content's natural height
+   also reaches past that boundary. A list a little taller than its pane
+   (reproduced at 1280 by 600, tests/collide.js: the pane overflowed by 31
+   of the 52 the bar needs) put its own last pill exactly there, under a
+   bar a press could not reach. Padding added after the content, tried
+   first here, changed nothing, because the bar's screen position never
+   moved: only where the content's OWN last pixel falls, against that same
+   fixed boundary, decides the overlap, and no footer inside a list can
+   both scroll with it and never fall where a user's eye already read it
+   as fixed. So the bar is now #impbar, a plain sibling of #imp and
+   #impvault inside #impsl's own column, never inside the part that
+   scrolls, the same split a chat input bar below its own message list
+   uses. impRender and stImpsVault (ui/imprints.js, ui/storyui.js) each
+   paint it, whichever pane is the one currently shown. */
 #imp,#impvault{flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;
  scrollbar-width:thin;scrollbar-color:var(--edge-2) transparent}
 #imp[hidden],#impvault[hidden]{display:none}
-#imps .ip-bar{margin-top:auto;padding-top:12px;min-height:52px;position:sticky;bottom:0;
- background:var(--sunk);flex:0 0 auto}
+#impbar{flex:0 0 auto}
+#impbar .ip-bar{margin-top:0;padding-top:12px;min-height:52px;background:var(--sunk)}
 #imps .imps-vl{flex:0 0 auto}
 /* the five groupings wrap rather than run off the pane, the rail's own
    reason (.st-rail .ip-ctl, below) */
@@ -8707,6 +9081,8 @@ span.chr-ar{cursor:default}
    backdrop, which is right for something a drill throws up over your reading
    and wrong for a surface you navigated to. In tab mode it is the stage. */
 body.tab-compass #cone{display:flex!important}
+/* and Energetics, the same card on its own door, 30 November */
+body.tab-energetics #cnen{display:flex!important}
 /* THE RITUAL AS A SURFACE. Same shape as the compass: #rit is .rel, a modal
    overlay, and in tab mode it stops being fixed to the viewport, drops its
    scrim and its shadow, and fills the centre stage like any other surface.
@@ -8766,9 +9142,9 @@ body:not(.tab-ritual) .fl-rail{display:none}
    later turns up on neither. The third line carries no !important on
    purpose: body.lshut #lpanel>*:not(.lfold) outweighs it, so folding the
    column still folds a tab's own rail. */
-body:is(.tab-energy,.tab-compass) #lpanel>*:not(.lfold):not(.lown){display:none!important}
+body:is(.tab-energy,.tab-compass,.tab-energetics) #lpanel>*:not(.lfold):not(.lown){display:none!important}
 .lown{display:none}
-body.tab-energy #bmlrail,body.tab-compass #cnlrail{display:block}
+body.tab-energy #bmlrail,body.tab-compass #cnlrail,body.tab-energetics #enlrail{display:block}
 /* the head row: the fold's own height, its right corner left to the fold */
 .lown-hd{display:flex;align-items:center;gap:8px;min-height:var(--tap);margin:0 0 12px;padding:0 52px 0 2px;
  font-size:16px;font-weight:600;color:var(--ink)}
@@ -8782,10 +9158,28 @@ body.tab-energy #bmlrail,body.tab-compass #cnlrail{display:block}
    every row centred: the symmetry ruling of 16 November. */
 .bm-rail{display:flex;flex-direction:column;align-items:center;gap:12px;flex:none;order:0;padding:0}
 .bm-rail .fb-grp{display:flex;justify-content:center;gap:12px}
+/* A KEY IS A BUTTON YOU CAN SEE IS ONE, 30 November. His words on the live
+   page: "Please do the cosmetic changes for the body, for the buttons ... I
+   asked for buttons, and I want those as buttons." BR1 asked for "buttons in
+   the left rail" and they landed as a hairline frame on a transparent ground,
+   so a key that was off (Pain, Flow, the three complexes) read as an empty
+   card around a dim ring, which is a picture of a control and not one. They
+   take the ground the part tiles under them already stand on (.bm-pt,
+   --panel-2 inside the rail's own edge), so the rail is one set of buttons
+   in one language: a hover that lifts the ground, a press that gives under
+   the finger, and on is an accent ground as well as an accent edge, so on
+   and off differ by more than a line one pixel wide. Nothing they do moved. */
 .bm-rail .fb-b{width:76px;height:92px;box-sizing:border-box;padding:9px 4px 8px;justify-content:flex-start;gap:6px;
- border:1px solid var(--edge-2);border-radius:var(--r-s);background:transparent}
-.bm-rail .fb-b:hover{border-color:var(--mid)}
-.bm-rail .fb-b.on{border-color:color-mix(in srgb,var(--accent) 55%,var(--edge-2))}
+ border:1px solid var(--edge-2);border-radius:var(--r-s);background:var(--panel-2);
+ box-shadow:inset 0 1px 0 color-mix(in srgb,var(--ink) 6%,transparent),0 2px 6px var(--fb-shade);
+ transition:background-color var(--t-micro) var(--ease-out),border-color var(--t-micro) var(--ease-out),
+  box-shadow var(--t-micro) var(--ease-out),transform var(--t-micro) var(--ease-out)}
+.bm-rail .fb-b:hover{border-color:var(--mid);background:color-mix(in srgb,var(--ink) 7%,var(--panel-2))}
+.bm-rail .fb-b:active{transform:scale(.97);box-shadow:inset 0 1px 2px var(--fb-shade)}
+.bm-rail .fb-b.on{border-color:color-mix(in srgb,var(--accent) 55%,var(--edge-2));
+ background:color-mix(in srgb,var(--accent) 14%,var(--panel-2))}
+/* Punch outlines nothing, as .bm-pt there: the ground alone carries it */
+body.punch .bm-rail .fb-b{border-color:transparent;box-shadow:none}
 /* A FIXED TWO LINE BOX FOR EVERY NAME, 29 November, top aligned, so a row
    where Hyper complexes and Super complexes break over two lines keeps the
    same top for its rings and its first line as a row where every name is
@@ -8938,8 +9332,8 @@ body.tab-ritual:not(.lshut) #rit .rv-addx{display:none}
    its own rather than .acs's cursor:help. */
 .acs-hist{--c:var(--mid);margin-left:auto;min-width:48px;background:var(--panel);border:1px solid var(--edge);cursor:pointer}
 .acs-hist:hover{background:var(--sunk);border-color:var(--edge-2);color:var(--ink)}
-#cone.tabmode{position:absolute;z-index:5;background:transparent;backdrop-filter:none}
-#cone.tabmode .cone-card{width:100%;max-height:none;border:0;background:transparent;
+:is(#cone,#cnen).tabmode{position:absolute;z-index:5;background:transparent;backdrop-filter:none}
+:is(#cone,#cnen).tabmode .cone-card{width:100%;max-height:none;border:0;background:transparent;
  box-shadow:none;padding:14px 18px 18px}
 /* THE COMPASS IS A FEATURE AND DOES NOT HOLD THE DOMINANT SPACE. Ruled.
 
@@ -8947,7 +9341,7 @@ body.tab-ritual:not(.lshut) #rit .rv-addx{display:none}
    scroll, which is what put the reading, the record and the spans below the
    fold and made them feel like a second page. The figure keeps the larger
    column and gives back the height it was not using. */
-#cone.tabmode .cone-cv{height:min(52vh,430px)}
+:is(#cone,#cnen).tabmode .cone-cv{height:min(52vh,430px)}
 /* EVERYTHING ON ONE SCREEN. #cone is .rel, which centres its card, and a card
    taller than the host then hangs off both ends with no way to scroll to the
    top of it. Measured: a 1522px card in a 903px host put the figure at y minus
@@ -8957,7 +9351,7 @@ body.tab-ritual:not(.lshut) #rit .rv-addx{display:none}
    The card fills the host instead of being centred in it, and the information
    column takes its own scrollbar, so the figure and its switches stay put
    while the column beside them moves. */
-#cone.tabmode{align-items:stretch;justify-content:stretch}
+:is(#cone,#cnen).tabmode{align-items:stretch;justify-content:stretch}
 /* AND THE CARD SCROLLS NOW, because the column that scrolled is gone. The
    information went to the rail, which left overflow:hidden guarding nothing
    but the figure's own well, and the Regulation and Layers key made that well
@@ -8965,10 +9359,8 @@ body.tab-ritual:not(.lshut) #rit .rv-addx{display:none}
    by 720 the hint ended 25 pixels past the card and at 1024 by 768 it ended
    136 past, cut off with no way to reach it. With both off the figure still
    fits, so nothing scrolls unless the key is open. */
-#cone.tabmode .cone-card{height:100%;min-height:0;overflow-x:hidden;overflow-y:auto}
-#cone.tabmode .cone-body{height:100%;min-height:0}
-#cone.tabmode .cone-info{max-height:100%;min-height:0;padding-right:4px}
-
+:is(#cone,#cnen).tabmode .cone-card{height:100%;min-height:0;overflow-x:hidden;overflow-y:auto}
+:is(#cone,#cnen).tabmode .cone-body{height:100%;min-height:0}
 /* ============================================================
    RESPONSIVE
    Below 1180 the original set .col{display:none}, which took away every
@@ -9072,7 +9464,18 @@ body.tab-ritual:not(.lshut) #rit .rv-addx{display:none}
     no floor, so a share of nothing is 0: measured at 390, 298 by 0 the
     moment the column stacked. The hero view's own fixed height, held to the
     Dashboard's own cap. */
- body.tab-story.st-full .st-chat .st-uni{flex:none;height:min(42vh,380px)}
+ /* THE CAP HELD ONLY WHILE CHATTING, a real bug his own words caught, 3
+    December: "when I go to press in the dashboard... to activate source AI
+    to talk to me, it doesn't... there's a bug where it automatically zooms
+    in." .st-chat drops off #stjr the moment STV.chat goes false, which
+    stVoiceCant does on purpose when the browser's own speech recogniser
+    fails (the exact case his screenshot shows, "speech recognition model
+    download failed"), and this rule's own cap went with it: .st-uni fell
+    back to width:100% at aspect-ratio 640/520 (the base rule above),
+    stretching to whatever width the full column gave it instead of staying
+    the fixed hero the 9 November ruling asked for. The cap is hers in
+    either state now. */
+ body.tab-story.st-full .st-uni{flex:none;height:min(42vh,380px)}
  .st-colw,.st-colb,.st-colz{gap:8px}
  /* FOUR AND THREE FIT 1600, NOT 390. Each .st-mini6-row (four cards, then
     three, 19 November above) would squeeze its own mini pictures under
@@ -9225,7 +9628,7 @@ body.tab-ritual:not(.lshut) #rit .rv-addx{display:none}
     all. Same cause as .iq and .emap, which were both released from absolute in
     this band while #cone was missed, so it is the same one line fix. The card
     inside it is given the square the canvas needs, in flow. */
- #cone.tabmode{position:static;inset:auto;overflow:visible;width:100%;
+ :is(#cone,#cnen).tabmode{position:static;inset:auto;overflow:visible;width:100%;
   padding:14px 0;order:0}
  /* and the ritual, for the same reason and with the same one line. A surface
     absolutely positioned inside a column that has collapsed measures ten
@@ -9234,14 +9637,10 @@ body.tab-ritual:not(.lshut) #rit .rv-addx{display:none}
   padding:8px 0;order:0}
  body.tab-ritual #rit .rit-card{padding:4px 0 18px}
  body.tab-ritual #rit .rel-act{position:static;background:transparent}
- #cone.tabmode .cone-cv{height:min(88vw,400px)}
+ :is(#cone,#cnen).tabmode .cone-cv{height:min(88vw,400px)}
  /* one scroll on the phone, which is the page's. A column that scrolls inside
     a page that scrolls is two scrolls under one thumb. */
- #cone.tabmode .cone-card,#cone.tabmode .cone-body{height:auto;overflow:visible}
- #cone.tabmode .cone-info{max-height:none;overflow:visible;display:flex;
-  flex-direction:column}
- #cone.tabmode .cone-mid{overflow:visible}
- /* THE BODY DREW NO BODY. .pm-svg measured 374 by 0. It is absolute inset:0
+ :is(#cone,#cnen).tabmode .cone-card,:is(#cone,#cnen).tabmode .cone-body{height:auto;overflow:visible} /* THE BODY DREW NO BODY. .pm-svg measured 374 by 0. It is absolute inset:0
     against .pm-well, and .pm-well is flex:1 with min-height:0 inside .emap.
     Releasing .emap from absolute in this band left it auto height, so the flex
     child resolved to zero and the figure had no box to draw in. The well gets
@@ -9277,7 +9676,6 @@ body.tab-ritual:not(.lshut) #rit .rv-addx{display:none}
     to 432. Everything in the chain is allowed to shrink, and the mic keeps its
     tap height while its label wraps. */
  .st-colw,.st-hd>*{min-width:0}
- .st-mic{flex-wrap:wrap;height:auto;padding-top:6px;padding-bottom:6px}
  /* and the lighting switch is a segmented row of six that cannot fit on one */
  #setthemes{flex-wrap:wrap}
  .tl,.howto{position:static;transform:none;text-align:left;max-width:none;
@@ -9548,18 +9946,11 @@ body.tab-ritual:not(.lshut) #rit .rv-addx{display:none}
    The fade itself is unchanged, .24s on the same curve, from 7.76. */
 .boot.bx.bx-uni{animation-delay:calc(7.76s + var(--hold))}
 .boot.bx.bx-uni .boot-wm{animation-delay:4.95s,calc(7.05s + var(--hold))}
-/* THE WORDS, one line under the card, word by word. Each word rises 6
-   pixels and arrives over 260ms on the house ease out, 90ms after the one
-   before it, from 5.35; the whole line holds, and leaves with the card at
-   7.05 on the house ease in. Absolute, so the ruled card does not move a
-   pixel to make room. Only on the script driven boot. */
-.bx-words{display:none}
-.boot.bx-uni .bx-words{display:block;position:absolute;left:50%;top:calc(100% + 22px);
- transform:translateX(-50%);white-space:nowrap;margin:0;font-family:var(--sans);
- font-size:15px;font-weight:400;letter-spacing:.01em;line-height:1.3;color:rgba(239,237,232,.80)}
-.boot.bx-uni .bx-words>span{display:inline-block;opacity:0;
- animation:bxWord .26s cubic-bezier(.22,1,.36,1) calc(5.35s + var(--w) * .09s) both}
-@keyframes bxWord{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+/* THE WORDS ARE GONE, 2 December, overriding the 17 November ruling this
+   comment block once described (one line under the card, word by word).
+   His words this round: no text at the bottom of the boot screen. The
+   markup is gone too (shell/body.html); nothing else reads .bx-words or
+   bxWord. */
 .boot-wm{position:relative}
 @keyframes bxPush{
  0%{scale:1;opacity:1;animation-timing-function:cubic-bezier(.45,0,.55,1)}
@@ -9914,63 +10305,39 @@ body.tab-ritual:not(.lshut) #rit .rv-addx{display:none}
 .cn-nr:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .cn-pr{display:flex;flex-direction:column;gap:6px;flex:0 0 auto}
 .cn-tx{display:flex;flex-direction:column;gap:1px;min-width:0}
-/* THE POLE'S CIRCLE: the bar's disc, ringed in the axis's own seat token, its
-   ring the reading. Its mark is ink when its row faces the viewer and mid
-   when it does not, the bar's on and off. */
+/* THE POLE'S CIRCLE: the bar's disc, ringed in the station's own seat token.
+   Its mark is ink when its row is pressed or under the pointer and mid when
+   it is not, the bar's on and off. */
 .cn-or{--c:var(--ax);color:var(--mid)}
-.cn-or.inv{--c:var(--axd);color:var(--dim)}
-.cn-or .val{opacity:1;transition:none}
-.cn-or.inv .trk{stroke:var(--axd);stroke-dasharray:3 3}
+
 .cn-nr.front .cn-or,.cn-nr:hover .cn-or{color:var(--ink)}
 .cn-nr.front .fb-orb,.cn-nr:hover .fb-orb{background:var(--fb-glass-on)}
 body.punch .cn-nr.front .fb-orb{background:var(--c)}
 body.punch .cn-nr.front .fb-gl svg{stroke:var(--on-flat)}
-/* the pill rides the lower right of the pair, away from the type, so on the
-   right panel, whose circles are on the far side, it rides the lower left */
 /* THE TYPE IS THE SEAT'S TOKEN LEANED TOWARD THE INK, ON EVERY GROUND. Measured
    on the first cut against each panel's own glass: Root's name read 4.45 and
    its inversion at the brand's seventy two per cent 2.86, under the 4.5 the
    type needs, and on Glass white the names read 1.72 and 1.47, because the
    seat tokens are made for a dark ground. --ink turns with the glass, so one
    mix does both: 85 per cent token on the dark glass, 50 on the light, which
-   measures 5.3 and 5.2 at the worst of the seven seats. The inversion's type
-   is the same colour in a lighter weight, since a darker one could not be read;
-   what says it is the other pole is its broken ring, its place and its weight. */
+   measures 5.3 and 5.2 at the worst of the seven seats. */
 .cn-pan{--tm:85%}
 .cn-pan.fb-lt{--tm:50%}
 .cn-pan .cn-nu{color:color-mix(in srgb,var(--ax) var(--tm),var(--ink))}
-.cn-pan .cn-nd{color:color-mix(in srgb,var(--ax) var(--tm),var(--ink));font-weight:500}
 .cn-pan.fb-lt .cn-or{--c:color-mix(in srgb,var(--ax) 60%,var(--ink))}
-.cn-pan.fb-lt .cn-or.inv{--c:var(--axd)}
-.cn-nms-r .cn-nr{flex-direction:row-reverse;text-align:right;gap:12px}
-.cn-nms-r .cn-tx{align-items:flex-end}
-.cn-nms-r .cn-or .fb-v{left:auto;right:24px}
 /* THE QUALITY, IN SENTENCE CASE AT THE TYPE FLOOR. It was 9px and uppercased,
    which broke two gates at once and both were right. Nine is under the floor
    and this is a string a person reads to use the thing, not a wordmark read
    once. And uppercase as a way of making a label quieter is the habit the
    all caps rule exists to stop: the way to make a line recede is colour and
-   weight, which is what it does now. */
-.cn-nq{font-size:11px;font-weight:500;letter-spacing:.02em;
- color:var(--dim);line-height:1.3}
-.cn-nu{font-size:12.5px;font-weight:600;color:var(--ax);line-height:1.25;
+   weight, which is what it does now. */.cn-nu{font-size:12.5px;font-weight:600;color:var(--ax);line-height:1.25;
  display:flex;align-items:center;gap:5px}
-.cn-nd{font-size:11.5px;font-weight:500;color:var(--axd);line-height:1.25;
- display:flex;align-items:center;gap:5px}
-/* THE POLES ON NO AXIS, round RB. Their ring is whole, at half the seat's
-   token, and holds no reading, which the caption over them says in words:
-   there is no seat, so there is no position. The caption is the quality
-   line's size and colour, so it recedes the way a label does. */
+/* A STATION'S RING IS WHOLE, at half the seat's token, and holds no reading:
+   a station on the climb has no position to say (cnOrb, ui/cone.js). It was
+   the poles on no axis' ring, round RB, and the climb's rail is the one
+   place it is drawn since the side columns were cut, 30 November. */
 .cn-or.bare .trk{stroke:color-mix(in srgb,var(--c) 50%,transparent)}
-.cn-grp{margin:4px 6px 0;font-size:11px;font-weight:500;line-height:1.3;
- letter-spacing:.02em;color:var(--dim)}
-.cn-grp i{display:block;font-style:normal;font-weight:400}
-.cn-nms-r .cn-grp{text-align:right}
-.cone-fig.stk .cn-grp{grid-column:1 / -1;text-align:left}
-/* the icon sits on the figure side of its name, so the pair reads as one
-   object, which is how the canvas drew it before the names moved out */
-.cn-gl{width:13px;height:13px;flex:0 0 13px;display:block}
-/* the same icon on a drill row, where the type is a shade larger */
+
 /* THE FOUR LENSES. One reading each, and each says what it was read off,
    which is what stops a lens being a horoscope. */
 /* .cv-legend went with the legend, ruled 25 September (BA9). Why it was
@@ -10961,14 +11328,15 @@ body.punch .obx .ob-seat.on,body.punch .obx .ob-as>.ob-a.on{color:var(--on-accen
 /* THE PANE IS THE CENTRE OF THREE, round OJ. A panel, the pane, a panel, as
    the Field is composed: the picture in the middle and a rail each side. The
    figure keeps the pane to itself, so the canvas gets no lane for the names
-   and no padding to keep the drawing out from under them. */
-.cone-fig{position:relative;display:grid;
- grid-template-columns:minmax(156px,188px) minmax(0,1fr) minmax(156px,188px);
+   and no padding to keep the drawing out from under them.
+   AND THEN THE PANE WAS ALL OF IT, 30 November. Both side panels left the
+   document with the figure (coneOpen), on the Compass and on Energetics, so
+   the two columns kept for them were empty lanes either side of a pane a
+   third the stage wide, measured on the first Energetics cut. One column. */
+.cone-fig{position:relative;display:grid;grid-template-columns:minmax(0,1fr);
  column-gap:10px;align-items:stretch}
-.cone-fig>.cn-nms-l{grid-column:1;grid-row:1 / span 2}
-.cone-fig>.cn-cvw{grid-column:2;grid-row:1}
-.cone-fig>.cn-nms-r{grid-column:3;grid-row:1 / span 2}
-.cone-fig>.cone-key{grid-column:2;grid-row:2}
+.cone-fig>.cn-cvw{grid-column:1;grid-row:1}
+.cone-fig>.cone-key{grid-column:1;grid-row:2}
 /* A TALL FIGURE IN A NARROW PLACE: stacked. ui/cone.js coneFit puts .stk on
    the figure when the window is under 900 or the pane would be under 760
    once the panels had their share, which is a left column opened at 1280 as
@@ -10985,18 +11353,12 @@ body.punch .obx .ob-seat.on,body.punch .obx .ob-as>.ob-a.on{color:var(--on-accen
 .cone-fig.stk .cnbar{display:contents}
 .cone-fig.stk .cnbar .fb-tog{order:0}
 .cone-fig.stk .cnbar>.fb-grp{order:1}
-.cone-fig.stk .cnview{order:2;margin-left:auto}
 .cone-fig.stk .cnbar>.cn-seatgrp{order:3;flex:1 0 100%;justify-content:space-between}
 .cone-fig.stk .cone-key{order:1}
-.cone-fig.stk .cn-nms-l{order:2;margin-top:10px}
-.cone-fig.stk .cn-nms-r{order:3;margin-top:10px}
 .cone-fig.stk .cn-pan{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.cone-fig.stk .cn-nms-r .cn-nr{flex-direction:row;text-align:left}
-.cone-fig.stk .cn-nms-r .cn-tx{align-items:flex-start}
-.cone-fig.stk .cn-nms-r .cn-or .fb-v{left:24px;right:auto}
 /* the card's own title is the tab's name over again, and the Field and the
    Body carry none: the pane is the figure and what changes it */
-#cone.tabmode .cone-hd{display:none}
+:is(#cone,#cnen).tabmode .cone-hd{display:none}
 .boot-wm{display:flex;flex-direction:column;align-items:center;gap:4px;opacity:0;
  /* kept at the same delay as .bx .boot-wm above, 4.90s since 11 November,
     though .bx .boot-wm's own two-animation shorthand is what actually wins
@@ -11683,6 +12045,14 @@ body.quiet .sp-pulse,body.rm .sp-pulse{display:none}
    the breath of the chosen. */
 .aw-sum{display:flex;flex-direction:column;gap:2px;padding-bottom:12px}
 .lsec.open .aw-sum{display:none}
+/* PSYCHOSPIRITUAL, A PLAIN HEADER, 1 December (shell/body.html says his
+   words). The head is a heading, so it takes no pointer, no hover and the
+   steady ink of a name and not the dim of a shut fold, and the two lines
+   under it stay whether its grids are open or shut, because they are now the
+   press that opens them. Specific enough to outrank ONE ACCORDION INSIDE
+   ANOTHER above; the Summary's own #lcol rules still win there. */
+.lsec-bd>.lsec.ps-plain>.lsec-hd,.lsec-bd>.lsec.ps-plain>.lsec-hd:hover{cursor:default;color:var(--ink)}
+.lsec-bd>.lsec.ps-plain>.aw-sum{display:flex}
 .aw-r{display:flex;align-items:center;gap:10px;width:100%;min-height:var(--tap);padding:0 2px;background:transparent;
  border:0;border-radius:var(--r-xs);cursor:pointer;color:var(--ink);font:inherit;text-align:left}
 .aw-r:hover{background:var(--sunk)}
@@ -11883,7 +12253,7 @@ body.tab-summary #spirit .sp-tile.rl-off{color:var(--dim)}
    canvas keeps its size underneath and is not shown, so "The figure" swaps
    back without a relayout. */
 .cone-fig.climb .cone-cv{visibility:hidden}
-.cone-fig.climb #cnbar,.cone-fig.climb #cnview,.cone-fig.climb #cnzoom,.cone-fig.climb .cone-key{display:none}
+.cone-fig.climb #cnbar,.cone-fig.climb #cnzoom,.cone-fig.climb .cone-key{display:none}
 .cn-climb{position:absolute;z-index:2;overflow:hidden;border-radius:var(--r-s)}
 .cone-fig:not(.climb) .cn-climb{display:none}
 .cl-svg{display:block}
@@ -11950,7 +12320,6 @@ body.tab-summary #spirit .sp-tile.rl-off{color:var(--dim)}
 .cl-pole-dn .cl-pa path{stroke:rgba(230,150,140,1)}
 .cl-pole:hover .cl-pr,.cl-pole:focus-visible .cl-pr{stroke-width:2.8}
 .cl-svg .cl-pn{text-anchor:start;font-size:12.5px;font-weight:600;fill:var(--ink)}
-.cl-svg .cl-ps{text-anchor:start;font-size:11px;fill:var(--mid)}
 /* THE AVATAR'S GLOW IS ITS CQ (clSvg, --g is CQ over 100): the radiance
    ring's reach and light both scale with it, so a person at 90 glows and a
    person at 45 barely does */
@@ -11963,19 +12332,6 @@ body.tab-summary #spirit .sp-tile.rl-off{color:var(--dim)}
 .cl-av.below .cl-avq{text-anchor:start}
 @keyframes clpulse{0%,100%{stroke-opacity:.9}50%{stroke-opacity:.25}}
 @media (prefers-reduced-motion:reduce){.cl-av .halo{animation:none}}
-/* CLIMB OR FIGURE, the switch at the head of the left rail (coneOpen),
-   27 November. It was .cl-tog, one button on the board. Each half is a
-   button 44 tall, the tap floor (tests/design.js gate 8), measured on the
-   button and not on the capsule round it, so the two are framed apart rather
-   than inset in one frame; and equal, so neither word reads as the one that
-   matters more. */
-.cl-sw{display:flex;flex:1 1 auto;gap:4px}
-.cl-swb{flex:1 1 0;min-height:44px;padding:0 12px;border:1px solid var(--edge-2);border-radius:var(--r-s);background:transparent;
- color:var(--mid);font:inherit;font-size:13px;font-weight:500;cursor:pointer;
- transition:background-color var(--t-micro) var(--ease-out),color var(--t-micro) var(--ease-out)}
-.cl-swb:hover{color:var(--ink)}
-.cl-swb.on{background:color-mix(in srgb,var(--ink) 10%,transparent);border-color:var(--mid);color:var(--ink)}
-.cl-swb:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .cl-card{display:flex;flex-direction:column;gap:10px}
 .cl-hd{display:flex;gap:12px;align-items:center}
 .cl-hic svg{width:34px;height:34px;fill:none;stroke:var(--ink);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
@@ -12014,9 +12370,6 @@ body.tab-summary #spirit .sp-tile.rl-off{color:var(--dim)}
    column scrolls it, so it does not keep a scroll of its own. It keeps the
    .cn-pan class for the glass inks it is drawn in, and drops that glass's
    card, because the column is already the card. */
-.cone-fig.climb{grid-template-columns:minmax(0,1fr)}
-.cone-fig.climb>.cn-cvw{grid-column:1}
-.cone-fig.climb>.cone-key{grid-column:1}
 #lpanel .cl-rail{overflow:visible;justify-content:flex-start;padding:0;background:none;border:0;box-shadow:none}
 .cl-rail{justify-content:space-between;gap:6px;padding:10px 8px;overflow-y:auto}
 .cone-fig.stk .cl-rail{display:flex;flex-direction:column;justify-content:flex-start;gap:10px;overflow:visible}
@@ -12024,14 +12377,12 @@ body.tab-summary #spirit .sp-tile.rl-off{color:var(--dim)}
 .cl-rail .fb-orb,.cl-rail .fb-arc{width:34px;height:34px}
 .cl-rail .fb-gl svg{width:16px;height:16px}
 .clr-seat{display:flex;flex-direction:column;gap:1px}
-.clr-hd{display:flex;align-items:center;gap:8px;padding:0 8px;font-size:11px;line-height:1.3;color:var(--dim)}
+.clr-hd{display:flex;align-items:center;gap:8px;padding:0 8px;font-size:11px;line-height:1.3;color:var(--dim);
+ border-radius:var(--r-xs);cursor:help}
+.clr-hd:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .clr-mk{width:16px;height:16px;flex:0 0 16px;fill:none;stroke:var(--ax);stroke-width:1.6}
 .clr-nm{font-size:12px;font-weight:600;color:color-mix(in srgb,var(--ax) var(--tm),var(--ink))}
-.clr-rg{margin-left:auto;font-variant-numeric:tabular-nums}
 .clr-hd.sel .clr-nm{text-decoration:underline;text-underline-offset:3px}
-.clr-at{display:block;font-size:11px;line-height:1.3;color:var(--mid);font-variant-numeric:tabular-nums;
- white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.clr-lw{color:var(--dim)}
 .clr-paths{display:flex;align-items:center;gap:2px;padding-left:0}
 .clr-paths .cn-tx{padding-left:8px}
 .cl-rail .clr-pt{width:44px;min-width:44px;height:44px;padding:5px;flex:0 0 44px;justify-content:center}
@@ -12046,4 +12397,60 @@ body.tab-summary #spirit .sp-tile.rl-off{color:var(--dim)}
 .clr-pole-dn .cn-or{--c:rgba(220,135,125,.9);color:rgba(230,150,140,1)}
 .clr-pole .fb-gl svg{stroke-width:2}
 .cn-pan.fb-lt .clr-pole-up .cn-or{--c:#8A7440;color:#8A7440}
+/* A ROW IS A BUTTON YOU CAN SEE IS ONE, 30 November, his round 2 notes on
+   this rail, approved that night ("The buttons on that left rail are
+   okay"): a filled ground, a hover that lifts it, a press that gives under
+   the finger, green where a station is open and red where it is still shut.
+   The two are the theme's own --good and --bad, mixed into the panel's
+   ground at a low share so the rail reads as seven turns of buttons and not
+   as a traffic light, and the edge carries the colour at a higher share so
+   the state survives a glance. They replace the .cn-nr hover wash, which
+   was the only sign these rows could be pressed. The poles at the two ends
+   are neither open nor shut in that sense, so they take the same button in
+   the panel's own ground. Punch outlines nothing, so there the ground alone
+   carries it. */
+.cl-rail :is(.clr-t,.clr-pt,.clr-pole){--st:var(--mid);
+ background:color-mix(in srgb,var(--st) 6%,var(--panel-2));border:1px solid color-mix(in srgb,var(--st) 22%,var(--edge-2));
+ border-radius:var(--r-xs);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--ink) 6%,transparent);
+ transition:background-color var(--t-micro) var(--ease-out),border-color var(--t-micro) var(--ease-out),transform var(--t-micro) var(--ease-out)}
+.cl-rail :is(.clr-t,.clr-pt,.clr-pole)::before{display:none}
+.cl-rail :is(.clr-t,.clr-pt).open{--st:var(--good)}
+.cl-rail :is(.clr-t,.clr-pt).shut{--st:var(--bad)}
+.cl-rail :is(.clr-t,.clr-pt,.clr-pole).open{background:color-mix(in srgb,var(--st) 12%,var(--panel-2));border-color:color-mix(in srgb,var(--st) 45%,var(--edge-2))}
+.cl-rail :is(.clr-t,.clr-pt).shut{background:color-mix(in srgb,var(--st) 10%,var(--panel-2));border-color:color-mix(in srgb,var(--st) 40%,var(--edge-2))}
+.cl-rail :is(.clr-t,.clr-pt,.clr-pole):hover{background:color-mix(in srgb,var(--st) 20%,var(--panel-2))}
+.cl-rail :is(.clr-t,.clr-pt,.clr-pole).front{background:color-mix(in srgb,var(--st) 26%,var(--panel-2));border-color:var(--st)}
+.cl-rail :is(.clr-t,.clr-pt,.clr-pole):active{transform:scale(.98)}
+body.punch .cl-rail :is(.clr-t,.clr-pt,.clr-pole){border-color:transparent;box-shadow:none}
+.cl-rail .clr-t,.cl-rail .clr-pole{margin:0 0 6px}
+.clr-paths{gap:6px}
+/* the one number: alone and in the seat's colour when open, in a pill with
+   the padlock when shut. The pill is the shut state's own red, so the
+   number and its button never disagree about which they are. */
+.clr-q{flex:none;margin-left:auto;padding:0 4px;font-size:12px;font-weight:600;line-height:1;
+ font-variant-numeric:tabular-nums;white-space:nowrap}
+.clr-q.open{color:color-mix(in srgb,var(--ax,var(--ink)) var(--tm,85%),var(--ink))}
+.clr-q.shut{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px 0 6px;border-radius:11px;
+ color:var(--ink);background:color-mix(in srgb,var(--bad) 22%,transparent);border:1px solid color-mix(in srgb,var(--bad) 50%,transparent)}
+.clr-lk{width:12px;height:12px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.clr-pole-up .clr-q.open{color:var(--ink)}
+/* ENERGETICS, 30 November. Its two views are the Body rail's keys, and on
+   this door they are filled buttons in their own right, whatever ground the
+   Body rail's keys are drawn on: a panel ground, a hover that lifts it, a
+   press that gives, and on as an accent ground as well as an accent edge. */
+.en-rail .fb-b{width:76px;height:92px;box-sizing:border-box;padding:9px 4px 8px;justify-content:flex-start;gap:6px;
+ border:1px solid var(--edge-2);border-radius:var(--r-s);background:var(--panel-2);
+ box-shadow:inset 0 1px 0 color-mix(in srgb,var(--ink) 6%,transparent);
+ transition:background-color var(--t-micro) var(--ease-out),border-color var(--t-micro) var(--ease-out),transform var(--t-micro) var(--ease-out)}
+.en-rail .fb-b:hover{border-color:var(--mid);background:color-mix(in srgb,var(--ink) 7%,var(--panel-2))}
+.en-rail .fb-b:active{transform:scale(.97)}
+.en-rail .fb-b.on{border-color:color-mix(in srgb,var(--accent) 55%,var(--edge-2));background:color-mix(in srgb,var(--accent) 14%,var(--panel-2))}
+body.punch .en-rail .fb-b{border-color:transparent;box-shadow:none}
+/* THE PLAYGROUND IS MARKED AS ONE, on purpose: a dashed frame round the pane
+   and one pill on the rail's head. The frame is inset so it never meets the
+   stage's own edge, and it is the only dashed frame on the page. */
+.cn-cvw.en-play{outline:1px dashed var(--edge-2);outline-offset:-8px;border-radius:var(--r-s)}
+.en-pill{display:inline-flex;align-items:center;height:22px;padding:0 10px;border-radius:11px;
+ font-size:11px;font-weight:600;color:var(--mid);border:1px dashed var(--edge-2);cursor:help}
+.en-pill:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 </style></head>

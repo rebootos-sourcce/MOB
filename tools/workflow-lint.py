@@ -17,11 +17,15 @@ cut of this lint could not see:
       would publish a public preview of onboarding, the 2 October exposure,
       which only the owner can delete.
   R2  Jobs. gates-fast. gates-browser, the required browser gates, one matrix
-      leg each. gates-report, the browser gates that report and hold nothing
-      back yet. gates-pass, the one check branch protection will require.
-      gates-report-summary, which shows each report only leg's result and
-      warns on every one that is not green. deploy, which needs gates-pass and
-      never waits for gates-report.
+      leg each: the day smoke set since 2 December, ALWAYS_REQUIRED below.
+      gates-report, the browser gates that report and hold nothing back: the
+      full regression set, skipped on every event this workflow sees and run
+      once a night by nightly-gates.yml through tools/gates.js, until alpha
+      (NIGHT in the scenarios, NIGHTLY_ONLY below). gates-pass, the one check
+      branch protection will require. gates-report-summary, which shows each
+      report only leg's result and warns on every one that is not green,
+      dormant while gates-report runs at night. deploy, which needs gates-pass
+      and never waits for gates-report.
       tools/gates.js, the one local command that runs what this file runs,
       can run every step of gates-fast, gates-browser and gates-report, asked
       with this file's own parsed contents, so a step it cannot run is red
@@ -89,9 +93,10 @@ ROLLBACK = '8f565af'
 
 # gate: (command, least timeout in minutes). Each runs exactly once, in
 # gates-browser, where a red run fails gates-pass and holds back the deploy, or
-# in gates-report, which reports and holds nothing back. boot, collide and
-# funnel, functional, design and monitor must sit in gates-browser. The rest may move
-# there by a one line change, which this lint allows without an edit here.
+# in gates-report, which reports and holds nothing back and, until alpha, runs
+# only at night. ALWAYS_REQUIRED must sit in gates-browser and NIGHTLY_ONLY in
+# gates-report. The rest may move by a one line change, which this lint allows
+# without an edit here.
 BROWSER = {
     'boot':       ('node tests/boot.js',       20),
     'collide':    ('node tests/collide.js',    20),
@@ -107,6 +112,7 @@ BROWSER = {
     'landing':       ('node tests/landing.js', 20),
     'quit':          ('node tests/quit.js', 20),
     'voice':         ('node tests/voice.js', 20),
+    'audiobook':     ('node tests/audiobook.js', 20),
     'journey2':      ('node tests/journey2.js', 20),
     'onboarding2':   ('node tests/onboarding2.js', 20),
     'srcintro':      ('node tests/srcintro.js', 20),
@@ -123,6 +129,7 @@ BROWSER = {
 # (tests/ownbirth.js). Real Chromium gate, wired the same day it was written.
     'ownbirth': ('node tests/ownbirth.js', 20),
     'insightread': ('node tests/insightread.js', 20),
+    'source-insight-conversation': ('node tests/source-insight-conversation.js', 20),
     'insightrail': ('node tests/insightrail.js', 20),
     'affirm': ('node tests/affirm.js', 20),
 # avState() calling wholeOf() for the Avatar page's own hero percent, 21
@@ -231,11 +238,24 @@ BROWSER = {
 # 29 November (tests/grapheditor.js). Report only until three green runs.
     'grapheditor':   ('node tests/grapheditor.js', 20),
 }
-# P0 Alpha acceptance: move to the blocking browser matrix, and mutation-test each
-# one so a future refactor cannot silently return it to report-only.
-ALWAYS_REQUIRED = ('boot', 'collide', 'funnel', 'functional', 'design', 'monitor', 'voice',
-                   'storage', 'firstrelease', 'journey2', 'onboarding2', 'release-screen',
-                   'alpha-journey')
+# THE DAY SMOKE SET, each one mutation-tested in BREAKS so a refactor cannot
+# silently return it to report only. OVERRIDDEN, 2 December, his words: "we'll
+# add the functional JS for nightly builds, but not for day building", and "I'd
+# rather have the speed of the site being updated so I can test". This was the
+# fourteen gate P0 Alpha acceptance set (boot, collide, funnel, functional,
+# design, monitor, voice, audiobook, storage, firstrelease, journey2,
+# onboarding2, release-screen, alpha-journey). It is now the few that are
+# fast and catch what cannot wait for morning: the app opens, every surface
+# renders, the front door works, nameplates do not collide, the crisis door
+# holds, a save is not lost, a new person reaches a first release. safepage
+# joined; the rest went to gates-report, which runs nightly. AT ALPHA put the
+# fourteen back here, empty NIGHTLY_ONLY, restore their "moved to
+# gates-report" breaks and swap NIGHT for ALL in r2_conditions: deploy.yml's
+# own header lists every step.
+ALWAYS_REQUIRED = ('boot', 'collide', 'funnel', 'monitor', 'safepage', 'storage', 'alpha-journey')
+# Ruled nightly by name, so a promotion cannot quietly put it back on every
+# push. Empty at alpha.
+NIGHTLY_ONLY = ('functional', 'source-insight-conversation')
 GATE_JOBS = ['gates-fast', 'gates-browser']             # what gates-pass needs
 MATRIX_JOBS = ['gates-browser', 'gates-report']
 JOBS = ['gates-fast', 'gates-browser', 'gates-report', 'gates-pass',
@@ -1226,21 +1246,27 @@ class Lint:
         def res(fast='success', browser='success', report='success'):
             return {'gates-fast': fast, 'gates-browser': browser, 'gates-report': report}
         OKR, RAN, SK = res(), 'ran', 'skipped'
-        ALL = {'gates-fast': RAN, 'gates-browser': RAN, 'gates-report': RAN, 'gates-report-summary': RAN}
+        # NIGHT, 2 December: the day smoke set runs, and the full regression
+        # set and its summary are skipped on every event this file sees,
+        # because nightly-gates.yml runs them. At alpha, ALL comes back:
+        # ALL = {'gates-fast': RAN, 'gates-browser': RAN, 'gates-report': RAN, 'gates-report-summary': RAN}
+        # and every NIGHT below is ALL again, and each scenario below that
+        # names 'gates-report-summary' expects RAN again, as it did before.
+        NIGHT = {'gates-fast': RAN, 'gates-browser': RAN, 'gates-report': SK, 'gates-report-summary': SK}
         NONE = {'gates-fast': SK, 'gates-browser': SK, 'gates-report': SK, 'gates-pass': SK, 'gates-report-summary': SK}
         scenarios = [
             ('a pull request', 'pull_request', PR_REF, None, OKR, False,
-             dict(ALL, **{'gates-pass': 'success', 'deploy': SK})),
+             dict(NIGHT, **{'gates-pass': 'success', 'deploy': SK})),
             ('a pull request with a red fast gate', 'pull_request', PR_REF, None, res(fast='failure'), False,
-             {'gates-pass': 'failure', 'gates-report-summary': RAN, 'deploy': SK}),
+             {'gates-pass': 'failure', 'gates-report-summary': SK, 'deploy': SK}),
             ('a pull request with a red browser gate', 'pull_request', PR_REF, None, res(browser='failure'), False,
              {'gates-pass': 'failure', 'deploy': SK}),
             ('a pull request with a red report gate', 'pull_request', PR_REF, None, res(report='failure'), False,
-             {'gates-pass': 'success', 'gates-report-summary': RAN, 'deploy': SK}),
+             {'gates-pass': 'success', 'gates-report-summary': SK, 'deploy': SK}),
             ('a pull request, cancelled', 'pull_request', PR_REF, None, OKR, True,
              {'gates-pass': 'failure', 'deploy': SK}),
             ('a push to main', 'push', MAIN, None, OKR, False,
-             dict(ALL, **{'gates-pass': 'success', 'deploy': RAN})),
+             dict(NIGHT, **{'gates-pass': 'success', 'deploy': RAN})),
             ('a push to main with a red fast gate', 'push', MAIN, None, res(fast='failure'), False,
              {'gates-pass': 'failure', 'deploy': SK}),
             ('a push to main with a red browser gate', 'push', MAIN, None, res(browser='failure'), False,
@@ -1248,15 +1274,15 @@ class Lint:
             ('a push to main with a cancelled browser gate', 'push', MAIN, None, res(browser='cancelled'), False,
              {'gates-pass': 'failure', 'deploy': SK}),
             ('a push to main with a red report gate', 'push', MAIN, None, res(report='failure'), False,
-             {'gates-pass': 'success', 'gates-report-summary': RAN, 'deploy': RAN}),
+             {'gates-pass': 'success', 'gates-report-summary': SK, 'deploy': RAN}),
             ('a push to main with a cancelled report gate', 'push', MAIN, None, res(report='cancelled'), False,
-             {'gates-pass': 'success', 'gates-report-summary': RAN, 'deploy': RAN}),
+             {'gates-pass': 'success', 'gates-report-summary': SK, 'deploy': RAN}),
             ('a push to main, cancelled', 'push', MAIN, None, OKR, True,
              {'deploy': SK}),
             ('a push to a branch', 'push', BRANCH, None, OKR, False,
              {'deploy': SK}),
             ('a dispatch on main with no rollback_ref', 'workflow_dispatch', MAIN, '', OKR, False,
-             dict(ALL, **{'gates-pass': 'success', 'deploy': RAN})),
+             dict(NIGHT, **{'gates-pass': 'success', 'deploy': RAN})),
             ('a dispatch on main with no rollback_ref and a red gate', 'workflow_dispatch', MAIN, '', res(browser='failure'), False,
              {'gates-pass': 'failure', 'deploy': SK}),
             ('a dispatch on a branch with no rollback_ref', 'workflow_dispatch', BRANCH, '', OKR, False,
@@ -1481,6 +1507,9 @@ class Lint:
         for g in ALWAYS_REQUIRED:
             self.ok(seen.get(g) == ['gates-browser'],
                     'R2 %s runs in %s; it must run in gates-browser, where a red run holds back the deploy.' % (g, ' and '.join(seen.get(g, [])) or 'neither'))
+        for g in NIGHTLY_ONLY:
+            self.ok(seen.get(g) == ['gates-report'],
+                    'R2 %s runs in %s; it must run in gates-report, which runs nightly. He ruled it out of the day build on 2 December, so every push would wait on it again.' % (g, ' and '.join(seen.get(g, [])) or 'neither'))
 
     # R2, the report only legs, shown and warned on -------------------------
     def r2_report_summary(self):
@@ -1679,7 +1708,24 @@ class Lint:
                     tostr(depth[0]) or 'unset', tostr(depth[1]) or 'unset'))
         self.ok(ref == ('', ''),
                 "R4 the deploy checkout takes ref %r. It must take none, the run's own commit: on a rollback the guard moves to the commit it verified, after verifying it." % (ref[0],))
-        if all(k in idx for k in ('secrets', 'order', 'guard', 'install', 'deploy', 'confirm')):
+        # Preserve the dispatching main's contract before the historical checkout;
+        # run it against the rebuilt target before any production publication.
+        copies = [i for i, s in enumerate(st) if str(s.get('run', '')).strip() ==
+                  'cp tools/rollback-reader.js "$RUNNER_TEMP/atuned-rollback-reader.js"']
+        probes = [i for i, s in enumerate(st) if str(s.get('run', '')).strip() ==
+                  'node "$RUNNER_TEMP/atuned-rollback-reader.js" engine.js']
+        if self.ok(len(copies) == 1 and len(probes) == 1,
+                   'R4 deploy must retain the current reader contract and check the rebuilt target exactly once.'):
+            a, b = copies[0], probes[0]
+            self.ok(ci < a < idx.get('guard', -1) < b < idx.get('deploy', -1)
+                    and built is not None and built[0] < b,
+                    'R4 reader contract must be copied before historical checkout and tested after build, before publication.')
+            order_id = str(st[idx['order']].get('id', '')).lower() if 'order' in idx else 'order'
+            publishing_push = dict(push, steps={order_id: {'outputs': {'publish': 'true'}}})
+            self.ok(all(runs_on(st[i], publishing_push) and runs_on(st[i], rb) for i in (a, b)),
+                    'R4 current reader contract must run on both normal deploy and rollback.')
+            idx['reader'] = b
+        if all(k in idx for k in ('secrets', 'order', 'guard', 'install', 'deploy', 'confirm', 'reader')):
             self.r4_walk(job, idx)
 
     def cf_reads(self, who, calls, acct, tok, most=None):
@@ -1855,6 +1901,7 @@ class Lint:
             ('a dispatch on main with no rollback_ref', 'workflow_dispatch', '', 't', 'a', 'same', True),
             ('a rollback the guard passes', 'workflow_dispatch', ROLLBACK, 't', 'a', 'same', True),
             ('a rollback the guard refuses', 'workflow_dispatch', ROLLBACK, 't', 'a', 'same', False),
+            ('a rollback with incompatible sealed days', 'workflow_dispatch', ROLLBACK, 't', 'a', 'incompatible-reader', True),
             ('a rollback with no token', 'workflow_dispatch', ROLLBACK, '', 'a', 'same', True),
         ]
         for name, event, rb, tok, acct, tip, guard_ok in paths:
@@ -1882,6 +1929,8 @@ class Lint:
                         outcome, outputs = ('success' if r.code == 0 else 'failure'), r.outputs
                     elif i == idx['guard']:
                         outcome, outputs = ('success', {'sha': 'f' * 40}) if guard_ok else ('failure', {})
+                    elif i == idx['reader'] and tip == 'incompatible-reader':
+                        outcome = 'failure'
                     failed = failed or outcome == 'failure'
                 if s.get('id'):
                     steps[str(s['id']).lower()] = {'outputs': outputs, 'outcome': outcome, 'conclusion': outcome}
@@ -1897,7 +1946,7 @@ class Lint:
                 self.ok(not published and result == 'failure',
                         'R4 on %s, the deploy job %s; it must fail, so the run is red.' % (name, 'publishes' if published else 'reads %s with nothing published' % result))
                 continue
-            if rb and not guard_ok:
+            if rb and (not guard_ok or tip == 'incompatible-reader'):
                 self.ok(not published and result == 'failure',
                         'R4 on %s, the deploy job %s; it must fail and publish nothing.' % (name, 'publishes' if published else 'reads %s' % result))
                 continue
@@ -2319,21 +2368,34 @@ BREAKS = [
     ('deploy waits for gates-report-summary', lambda d: _job(d, 'deploy').__setitem__('needs', ['gates-pass', 'gates-report-summary'])),
     ('every required leg allowed to fail', lambda d: _job(d, 'gates-browser').__setitem__('continue-on-error', True)),
     ('the report legs made required', lambda d: _job(d, 'gates-report').__setitem__('continue-on-error', False)),
+    # every gate in the day smoke set, ALWAYS_REQUIRED, moved out of it one at
+    # a time. 2 December: functional, design, firstrelease, journey2,
+    # onboarding2 and release-screen lost their breaks here when they went to
+    # the nightly set by his ruling; they come back at alpha with the gates.
     ('boot moved to gates-report', lambda d: _move(d, 'boot', 'gates-browser', 'gates-report')),
-    ('functional moved to gates-report', lambda d: _move(d, 'functional', 'gates-browser', 'gates-report')),
-    ('design moved to gates-report', lambda d: _move(d, 'design', 'gates-browser', 'gates-report')),
+    ('collide moved to gates-report', lambda d: _move(d, 'collide', 'gates-browser', 'gates-report')),
+    ('funnel moved to gates-report', lambda d: _move(d, 'funnel', 'gates-browser', 'gates-report')),
     ('monitor moved to gates-report', lambda d: _move(d, 'monitor', 'gates-browser', 'gates-report')),
+    ('safepage moved to gates-report', lambda d: _move(d, 'safepage', 'gates-browser', 'gates-report')),
     ('storage moved to gates-report', lambda d: _move(d, 'storage', 'gates-browser', 'gates-report')),
-    ('firstrelease moved to gates-report', lambda d: _move(d, 'firstrelease', 'gates-browser', 'gates-report')),
-    ('journey2 moved to gates-report', lambda d: _move(d, 'journey2', 'gates-browser', 'gates-report')),
-    ('onboarding2 moved to gates-report', lambda d: _move(d, 'onboarding2', 'gates-browser', 'gates-report')),
-    ('release-screen moved to gates-report', lambda d: _move(d, 'release-screen', 'gates-browser', 'gates-report')),
     ('alpha-journey moved to gates-report', lambda d: _move(d, 'alpha-journey', 'gates-browser', 'gates-report')),
+    # and the other way: what he ruled out of the day build, put back into it
+    ('functional moved to gates-browser', lambda d: _move(d, 'functional', 'gates-report', 'gates-browser')),
+    # the nightly set run on every push again before alpha, even report only:
+    # seventy legs queue for runners and the smoke set waits behind them
+    ('the nightly set run on a push', lambda d: _job(d, 'gates-report').__setitem__('if', "inputs.rollback_ref == ''")),
+    # the nightly switch copied onto the wrong job: the smoke set never runs
+    ('the day smoke set put to sleep', lambda d: _job(d, 'gates-browser').__setitem__('if', False)),
     ('a gate in both matrices', lambda d: _legs(d, 'gates-browser').append(dict(_legs(d, 'gates-report')[0]))),
     ('fail-fast left on', lambda d: _job(d, 'gates-browser')['strategy'].pop('fail-fast')),
     ('the report legs renamed', lambda d: _job(d, 'gates-report').__setitem__('name', 'report ${{ matrix.gate }}')),
     ('functional cut to a 20 minute timeout', lambda d: [l.update({'timeout': 20}) for j in MATRIX_JOBS for l in _legs(d, j) if l.get('gate') == 'functional']),
-    ('the report summary only when every leg passed', lambda d: _job(d, 'gates-report-summary').__setitem__('if', "inputs.rollback_ref == ''")),
+    # 2 December: was 'the report summary only when every leg passed', which
+    # set if: inputs.rollback_ref == ''. With gates-report skipped on every
+    # event that skips too, so it no longer breaks anything this lint can see.
+    # Woken on a push while its legs sleep, it reads none and is red on every
+    # push; the break that matters now is that one. Restore the old one at alpha.
+    ('the report summary woken while its legs sleep', lambda d: _job(d, 'gates-report-summary').__setitem__('if', "always() && inputs.rollback_ref == ''")),
     ('the report warnings dropped', lambda d: _sub(d, 'gates-report-summary', r'gh api', WARN, '')),
     ('the report summary without actions: read', lambda d: _job(d, 'gates-report-summary').pop('permissions')),
     ('the report summary green when it read nothing', lambda d: _sub(d, 'gates-report-summary', r'gh api', 'exit 1', 'exit 0')),
@@ -2403,6 +2465,9 @@ BREAKS = [
     ('the rollback guard runs off main', lambda d: _sub(d, 'deploy', GUARD, '!= refs/heads/main ]', '= refs/heads/nowhere ]')),
     ('the rollback guard publishes the dispatch commit', lambda d: _sub(d, 'deploy', GUARD, 'git checkout --quiet --force --detach "$sha"', ':')),
     ('a rollback checkout with no history', lambda d: _checkout(d).pop('with')),
+    ('rollback reader guard not retained', lambda d: _drop(d, r'cp tools/rollback-reader\.js')),
+    ('rollback reader target not tested', lambda d: _drop(d, r'node .*atuned-rollback-reader\.js')),
+    ('rollback reader target skips rollback', lambda d: _step(d, 'deploy', r'node .*atuned-rollback-reader\.js').__setitem__('if', "inputs.rollback_ref == ''")),
     ('no production check after the upload', lambda d: _drop(d, CONFIRM)),
     ('the production check takes any commit', lambda d: _sub(d, 'deploy', CONFIRM, '[ "$commit" = "$published" ]', 'true')),
     ('the production check takes a stage that is not deploy', lambda d: _sub(d, 'deploy', CONFIRM, '[ "$stage" = deploy ]', 'true')),

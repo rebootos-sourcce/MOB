@@ -137,16 +137,19 @@ const FOLDOF={};
 /* 0 is the journal page, named Discover since 23 October */
 const TABN=['Discover','Summary','Field','Energy','Analytics','Intake','Knowledge base',
  'Games','Compass','Settings','Ritual','Character','Practitioner','Intake page'];
+/* 16 is Energetics, 30 November, the Compass's card on its own door: the
+   two share a renderer, so they are the pair most likely to show at once */
+TABN[16]='Energetics';
 /* 11 is the Character page, LP, in the host the Masks door had (LE). It sits
    over the same stage as the Body, so the two are the pair most likely to
    show through each other, and both are swept */
 /* 12 is the practitioner sketch, LL, swept with its door shut, because setTab
    still opens it and a surface whose door is shut is still a surface */
-for(const i of [0,1,2,3,4,6,7,8,11,12]){
+for(const i of [0,1,2,3,4,6,7,8,11,12,16]){
  await page.evaluate(n=>setTab(n),i);
  await page.waitForTimeout(260);
  const vis=await page.evaluate(()=>{
-  const ids=['story','sum','cv','emap','ana','know','games','cone','masksview','prac'];
+  const ids=['story','sum','cv','emap','ana','know','games','cone','cnen','masksview','prac'];
   return ids.filter(id=>{const e=document.getElementById(id);if(!e)return false;
    const r=e.getBoundingClientRect();
    return getComputedStyle(e).display!=='none'&&r.width>0&&r.height>0;});});
@@ -1627,7 +1630,13 @@ console.log('\n=== a figure is legible against the ground it is printed on ===')
   +seen.chip.plain.n+' on '+seen.chip.plain.seat);
  console.log('  chip hot   '+seen.chip.hot.r.toFixed(2)+'  worst of '
   +seen.chip.hot.n+' on '+seen.chip.hot.seat);
- ok(seen.dial.length===6,'the three pairs have one figure each to measure in two colours, got '+seen.dial.length);
+ /* 2 December Field layout: Action is six rbOrb tiles, not a fourth rb2.
+    Keep the exact remaining pair identities and both pole measurements;
+    railmenu separately holds the six Action tiles, their figures and doors. */
+ const expectedDial=['bal:l','bal:r','coh:l','coh:r','lean:l','lean:r'];
+ const pairTotal=(await fg.evaluate(()=>document.querySelectorAll('#fdock .rb2').length))*2;
+ ok(seen.dial.length===pairTotal&&JSON.stringify(seen.dial.map(d=>d.lean).sort())===JSON.stringify(expectedDial),
+  'the three Field pairs each have a figure measured in both pole colours: '+JSON.stringify(seen.dial.map(d=>d.lean)));
  seen.dial.forEach(d=>{
   ok(d.r>=FLOOR,'the '+d.lean+' figure holds '+FLOOR+' to 1 on the panel when that side is the one leaned to, '
    +d.r+' at '+d.px+'px');
