@@ -507,5 +507,77 @@ g('IN10 · the inversion: opposites only from records, potential and not promise
  ok(sf.pages.map(x=>x.reg).join()==='behaviour,what,how,mechanic,inversion','with the safety check on the behaviour page leads and the inversion still closes, '+sf.pages.map(x=>x.reg).join());
 }
 
+/* THE PARTS AND THE MARKED SET, 4 December, slice B of the owner's brief
+   (docs/briefs/insight-panel-v2-2026-12-04.md, R05, R17 to R20). The parts of a
+   pattern are the ones the reading registered, never inferred; a marked set is
+   resolved through insightRelease, the resolver a single selection uses, and
+   each address is counted once however many parents and children are marked. */
+g('IN11 · the parts of a pattern, and a marked set resolved once');
+{
+ const {insKids,insMarkKey,insMarkSel,insMarkLive,insightReleaseSet,insightRelease,leaves}=E;
+ const UP={sab:'cx',cx:'hy',hy:'sup'}, DOWN={sup:'hy',hy:'cx',cx:'sab',sab:'addr'};
+ const bad=[], badSet=[]; let nParents=0, nSets=0, overlapSets=0, skippedSets=0;
+ PEOPLE.forEach(p=>{
+  const r=load(p); if(r.unread)return;
+  const pats=[].concat(r.sups||[],r.hys||[],r.cxs||[],r.sabs||[]);
+  pats.forEach(o=>{
+   const sel={kind:o.kind,nm:o.nm}, kids=insKids(sel,r), tag=p.nm+' '+o.nm; nParents++;
+   /* the kids are the reading's own parts, one step down, each once, and no other */
+   const want=(o.parts||[]).map(x=>x.kind&&INS_LIST[x.kind]?x.kind+':'+x.nm:'addr:'+x.i);
+   if(JSON.stringify(kids.map(k=>k.key).sort())!==JSON.stringify([...new Set(want)].sort()))bad.push(tag+': kids are not the registered parts');
+   if(kids.some(k=>k.kind!==DOWN[o.kind]))bad.push(tag+': a part of the wrong kind');
+   if(new Set(kids.map(k=>k.key)).size!==kids.length)bad.push(tag+': a part twice');
+   /* heaviest first */
+   const w=kids.map(k=>k.kind==='addr'?(BY[k.i].sq||0):((insFindW(r,k)||0)));
+   for(let i=1;i<w.length;i++)if(w[i]>w[i-1]+1e-9){bad.push(tag+': not heaviest first');break;}
+   /* every part is a thing the reading still has, and round trips through its mark key */
+   kids.forEach(k=>{const sk=insMarkSel(k.key); if(!sk||insMarkKey(sk)!==k.key||!insMarkLive(sk,r))bad.push(tag+': '+k.key+' does not round trip');});
+   /* the marked set: a parent and every one of its parts together name each address once */
+   if(kids.length){
+    const sels=[sel].concat(kids.map(k=>k.kind==='addr'?{kind:'addr',i:k.i}:{kind:k.kind,nm:k.nm}));
+    const set=insightReleaseSet(sels,r,{}), one=insightRelease(sel,r,{}); nSets++;
+    if(new Set(set.ids).size!==set.ids.length)badSet.push(tag+': an address twice');
+    const sorted=a=>a.slice().sort((x,y)=>x-y).join();
+    if(one.ok&&!set.ok)badSet.push(tag+': the parent alone releases and the set does not');
+    if(set.ok&&one.ok&&sorted(set.ids)!==sorted(one.ids))badSet.push(tag+': a parent and its parts name other addresses than the parent alone');
+    if(set.ok){overlapSets++; const ls=new Set(leaves(o).map(n=>n.i)); if(set.ids.some(i=>!ls.has(i)))badSet.push(tag+': an address outside the parent');}
+    if(set.skipped.length)skippedSets++;}});});
+ /* the resolver the set uses is the single selection's own */
+ function insFindW(r,k){const o=E.INS_LIST[k.kind]?(r[E.INS_LIST[k.kind]]||[]).filter(x=>x.nm===k.nm)[0]:null;return o?o.w:0;}
+ ok(nParents>100&&bad.length===0,'across the roster the parts of every pattern ('+nParents+') are its registered parts, one step down, each once, heaviest first: '+bad.slice(0,3).join(' | '));
+ ok(nSets>80&&badSet.length===0&&overlapSets>50,'a parent and all of its parts marked together name each address once, and the same addresses as the parent alone ('+nSets+' sets): '+badSet.slice(0,3).join(' | '));
+ const r=load(PEOPLE.find(p=>p.nm==='Lance 15'));
+ /* kinds that have no parts, and a thing that is gone */
+ ok(insKids({kind:'addr',i:W[0].i},r).length===0&&insKids({kind:'fet',nm:CHILD[0].nm},r).length===0&&insKids({kind:'dom',nm:E.DOMAINS[0].nm},r).length===0&&insKids({kind:'sab',nm:'No Such'},r).length===0&&insKids(null,r).length===0,
+  'an address, a child emotion, a domain, a pattern that is gone and nothing have no parts');
+ ok(insMarkSel('addr:12').i===12&&insMarkSel('sab:Control Freak').nm==='Control Freak'&&insMarkSel('hy:A: B').nm==='A: B'&&insMarkSel('fet:Fear')===null&&insMarkSel('')===null&&insMarkSel('nothing')===null,'a mark key reads back to its selection, and a key for a kind that cannot be marked reads as nothing');
+ ok(insMarkLive({kind:'addr',i:W[0].i},r)&&!insMarkLive({kind:'sab',nm:'No Such'},r)&&!insMarkLive({kind:'addr',i:99999},r)&&!insMarkLive(null,r),'a marked thing is live only while the reading has it');
+ /* one against the other: the set of one is the single selection's answer, in its order */
+ const sab=r.sabs.find(x=>!x.over&&insightRelease({kind:'sab',nm:x.nm},r,{}).ok), one=insightRelease({kind:'sab',nm:sab.nm},r,{}), set1=insightReleaseSet([{kind:'sab',nm:sab.nm}],r,{});
+ ok(set1.ok&&set1.ids.join()===one.ids.join()&&set1.first.i===one.first.i&&set1.per.length===1,'a set of one is the single selection\'s answer, addresses and order, '+sab.nm);
+ /* two siblings that share an address name it once */
+ const share=(()=>{for(const cx of r.cxs){const parts=(cx.parts||[]).filter(x=>x.kind==='sab');for(let a=0;a<parts.length;a++)for(let b=a+1;b<parts.length;b++){
+   const la=new Set(leaves(parts[a]).map(n=>n.i)); if(leaves(parts[b]).some(n=>la.has(n.i)))return [parts[a],parts[b]];}}return null;})();
+ if(share){const st=insightReleaseSet(share.map(x=>({kind:'sab',nm:x.nm})),r,{}), un=new Set(share.reduce((a,x)=>a.concat(leaves(x).filter(n=>n.cf&&n.sq>=1).map(n=>n.i)),[]));
+  ok(st.ids.length===un.size&&new Set(st.ids).size===st.ids.length,'two siblings that share an address count it once, '+share.map(x=>x.nm).join(' and ')+': '+st.ids.length+' of '+un.size);}
+ else ok(true,'(no two sibling saboteurs share an address on this record)');
+ /* the honest refusals: a marked thing that cannot release is named, and a set of nothing releasable is not ok */
+ const over=[].concat(r.sabs,r.cxs,r.hys,r.sups).find(o=>o.over);
+ if(over){const lone=insightReleaseSet([{kind:over.kind,nm:over.nm}],r,{});
+  ok(!lone.ok&&lone.why==='over'&&lone.skipped.length===1&&lone.ids.length===0,'a set of one overshot pattern is not ok, says over and names it, '+over.nm);
+  const mixed=insightReleaseSet([{kind:over.kind,nm:over.nm},{kind:'sab',nm:sab.nm}],r,{});
+  ok(mixed.ok&&mixed.skipped.length===1&&mixed.skipped[0].why==='over'&&mixed.ids.join()===one.ids.join(),'with a releasable one beside it the set runs on that one and names the overshot one it left out');}
+ const quiet=insightReleaseSet([{kind:'addr',i:E.NODES.find(n=>n&&!n.cf).i}],r,{});
+ ok(!quiet.ok&&quiet.why==='quiet'&&quiet.skipped.length===1,'an address with no child emotion is left out and named quiet');
+ ok(!insightReleaseSet([],r,{}).ok&&insightReleaseSet([],r,{}).why==='none'&&!insightReleaseSet([{kind:'sab',nm:sab.nm}],{unread:true},{}).ok,'nothing marked releases nothing, and an unread record releases nothing');
+ /* the host's own rank and released set order and freshen it, as for one selection */
+ const rank=list=>list.slice().sort((a,b)=>a.i-b.i), rel={}; rel[one.ids[0]]=1;
+ const rk=insightReleaseSet([{kind:'sab',nm:sab.nm}],r,{rank,released:rel});
+ ok(rk.ids.join()===rank(one.ids.map(i=>BY[i])).map(n=>n.i).join()&&(rk.ids.length<2||rk.first.i!==one.ids[0]||rk.ids[0]!==one.ids[0]),'the host\'s rank orders the set and an address already opened is not the first');
+ /* reading a set changes nothing it reads */
+ const before=JSON.stringify({c:S.charge,rp:S.replace,l:S.law}); insightReleaseSet(r.sabs.map(x=>({kind:'sab',nm:x.nm})),r,{}); insKids({kind:'sup',nm:r.sups[0].nm},r);
+ ok(JSON.stringify({c:S.charge,rp:S.replace,l:S.law})===before,'resolving a set and reading the parts change nothing in the record');
+}
+
 console.log('\n===== '+P+' passed, '+F+' failed =====');
 process.exit(F?1:0);

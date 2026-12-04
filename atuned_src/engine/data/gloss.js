@@ -150,6 +150,8 @@ var UNPACK_BASE={
 
  /* THE CHAIN OF PATTERNS */
  'the inversion':'The inversion is what sits on the other side of a pattern: the opposite behaviour and the capacity a release may make room for, which is potential and never a promise.',
+ 'parts':'Parts are the patterns or addresses registered directly under the one you picked, and a press on one opens it in Insight.',
+ 'mark for release':'Marking sets a pattern or an address aside for a release, keeps your reading where it is, and starts nothing.',
  'insight wave':'A slow wave means no pattern is picked yet, so pick an address, a pattern or a row and Source AI reads it here.',
  'chain':'A chain is one line through your patterns, from the address that holds the charge up to your character, the parent above and the child below.',
  'address':'An address is one exact place in your body where a pattern sits.',

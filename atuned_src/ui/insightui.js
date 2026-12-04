@@ -154,12 +154,84 @@ function insWhySay(why){
    earlier pick is cleared first: picks left from another pattern would run
    with this one under its name. */
 function insRelOpen(sel){
- var r=computeSeen(), x=insightCanRelease(sel,r);
+ var r=computeSeen(), x=insReleasePlan(sel,r);
  if(!x.ok){var say=insWhySay(x.why); if(say)status(say,'warn'); return false;}
  IMP_PICK={}; x.ids.forEach(function(i){IMP_PICK[i]=1;});
  setTab(TAB.IMPRINTS); render();
  if(typeof stRelPanel==='function')stRelPanel();
+ /* a marked thing that holds nothing to release is named and left out, never dropped in silence */
+ if(x.set&&x.skipped&&x.skipped.length)status(x.skipped.length===1?'One marked pattern holds nothing to release and was left out.'
+  :x.skipped.length+' marked patterns hold nothing to release and were left out.','warn');
  return true;}
+/* ============================================================
+   THE MARKED SET, 4 December, slice B of the owner's brief (R19, R20). A
+   person marks patterns and addresses for release without moving the
+   reading: a mark changes the Chain and Parts rows and nothing else, so it
+   never changes the focus, the page, the voice or the sound, and never calls
+   insHarmFollow. The set is page memory, in this tab only: it is not the
+   record, it is not saved, and a new profile empties it. Release hands
+   Imprints ONLY the marked set when there is one, and the focused subject
+   when there is none (the 30 November behaviour), each address once
+   (insightReleaseSet, engine/insight.js).
+   ============================================================ */
+var INS_MARK={}, INS_MARKP=null;
+function insMarkedSels(r){
+ if(typeof CURP!=='undefined'&&INS_MARKP!==CURP){INS_MARK={}; INS_HIST=[]; INS_MARKP=CURP;}
+ var out=[];
+ Object.keys(INS_MARK).forEach(function(k){
+  var sel=insMarkSel(k);
+  if(sel&&insMarkLive(sel,r))out.push(sel); else delete INS_MARK[k];});
+ return out;}
+/* what a press on Release would hand to Imprints: the marked set if any,
+   otherwise the focused subject. The host's safety check hides both. */
+function insReleasePlan(sel,r){
+ var ctx=insCtx(), marks=insMarkedSels(r);
+ if(marks.length){
+  var x=insightReleaseSet(marks,r,ctx); x.set=true; x.marked=marks.length;
+  if(x.ok&&ctx.safe){x.ok=false; x.ids=[]; x.first=null; x.why='safe';}
+  return x;}
+ var y=sel?insightCanRelease(sel,r,ctx):{ok:false,ids:[],first:null,why:'none'};
+ y.marked=0; return y;}
+function insMarkToggle(key){
+ if(INS_MARK[key])delete INS_MARK[key]; else INS_MARK[key]=1;
+ /* the Chain and Parts only: the reading is not rebuilt, so nothing in it moves */
+ if(typeof railChain==='function')railChain(computeSeen());
+ var b=document.querySelector('[data-mk="'+key.replace(/["\\]/g,'\\$&')+'"]'); if(b&&b.focus)b.focus();}
+/* ============================================================
+   EXPLORE AND BACK, 4 December (R17, R18). Pressing a part, or a rung of the
+   Chain, refocuses the reading on it through the same doors the Chain always
+   used; the subject it left, and the screen it was on, are kept so Back can
+   return to them. Back through subjects is a different control from the
+   pager's back through screens. The trail is page memory, never the record.
+   A subject chosen any other way starts a new trail, and clearing the focus
+   ends it.
+   ============================================================ */
+var INS_HIST=[], INS_GO=0;
+function insFocusSel(sel){
+ var r=computeSeen();
+ if(sel.kind==='addr'){var n=BY[sel.i]; if(!n)return false; S.pin=null; runNodeDrill(n); return true;}
+ var o=insFind(r,sel.kind,sel.nm); if(!o)return false;
+ S.pin=o; runDrill(S.pin); render(); return true;}
+function insExplore(sel){
+ /* only a subject Back can put down again is kept: a pattern or an address */
+ var cur=insSelNow(), from=cur&&(INS_LIST[cur.kind]||cur.kind==='addr')?{sel:{kind:cur.kind,nm:cur.nm,i:cur.i},page:INS_PAGE,sub:INS_SUB}:null;
+ var same=!!from&&insSelKey(from.sel)===insSelKey(sel);
+ if(from&&!same)INS_HIST.push(from);
+ INS_GO=1; var ok=false; try{ok=insFocusSel(sel);}finally{INS_GO=0;}
+ if(!ok&&from&&!same)INS_HIST.pop();
+ return ok;}
+function insBack(){
+ var e=INS_HIST.pop(); if(!e)return false;
+ INS_GO=1; var ok=false; try{ok=insFocusSel(e.sel);}finally{INS_GO=0;}
+ if(!ok){status('That one is not in this reading any more.','warn'); insRefresh(); return false;}
+ /* its screen, if it is still there at this width */
+ if(INS_OUT&&e.page<INS_OUT.pages.length)insSync(e.page,e.sub<(INS_SUBS[e.page]||1)?e.sub:0);
+ return true;}
+function insBackHtml(r){
+ if(!INS_HIST.length)return '';
+ var e=INS_HIST[INS_HIST.length-1], nm=insTitle(e.sel,r)||'the last subject';
+ return '<button type="button" class="ins-bk" aria-label="'+esc('Back to '+nm)+'" data-tip-k="Back" data-tip="'+esc('Back to '+nm+', on the screen you left it.')+'">'
+  +svgI(INS_BACK)+'<span class="ins-bkn">'+esc(nm)+'</span></button>';}
 
 /* ---------- what a selection looks like ---------- */
 function insGlyphFor(sel){
@@ -381,15 +453,15 @@ function railInsight(r){
  INS_OUT=null;
  /* a record nobody has read says nothing here: the doors are the one thing
     that speaks (#start), and a zero nobody entered is not a reading */
- if(r.unread){INS_KEY=''; insFollow(null,r); host.innerHTML=''; if(slot)slot.innerHTML=''; return;}
+ if(r.unread){INS_KEY=''; INS_HIST=[]; insFollow(null,r); host.innerHTML=''; if(slot)slot.innerHTML=''; return;}
  var sel=insSelNow();
  /* a selection that was put down and picked up again is a new selection, so it
     starts on its first page: the key is forgotten whenever nothing is read */
- if(!sel){INS_KEY=''; insFollow(null,r); host.innerHTML=insNoneHtml(); if(slot)slot.innerHTML=''; return;}
+ if(!sel){INS_KEY=''; INS_HIST=[]; insFollow(null,r); host.innerHTML=insNoneHtml(); if(slot)slot.innerHTML=''; return;}
  var ctx=insCtx();
  var out=insightRead(sel,r,insGraph(),ctx);
- if(!out.ok){INS_KEY=''; insFollow(null,r); host.innerHTML=insNoneHtml(); if(slot)slot.innerHTML=''; return;}
- if(out.id.key!==INS_KEY){INS_KEY=out.id.key; INS_PAGE=0; INS_SUB=0;}
+ if(!out.ok){INS_KEY=''; INS_HIST=[]; insFollow(null,r); host.innerHTML=insNoneHtml(); if(slot)slot.innerHTML=''; return;}
+ if(out.id.key!==INS_KEY){INS_KEY=out.id.key; INS_PAGE=0; INS_SUB=0; if(!INS_GO)INS_HIST=[];}
  if(INS_PAGE>=out.pages.length)INS_PAGE=0;
  var pages=insPagesOf(out); out.pages=pages; INS_OUT=out;
  insFollow(sel,r);
@@ -404,7 +476,7 @@ function railInsight(r){
     matched there. */
  var srcKey=(sel.kind==='mask'||sel.kind==='dom'||sel.kind==='arch')?sel.kind+':'+sel.nm:'';
  var srcAttr=srcKey?' data-src="'+esc(srcKey)+'"':'';
- host.innerHTML=insIdHtml(sel,r,out,srcAttr)
+ host.innerHTML=insBackHtml(r)+insIdHtml(sel,r,out,srcAttr)
   +'<div class="ins-rd" id="insrd" tabindex="0" role="group" aria-roledescription="carousel"'
    +' aria-label="Source AI\'s reading of '+esc(out.id.title)+'">'+insPagesHtml(pages)+'</div>';
  /* fit the registers to the screen, then set the track where the reader is,
@@ -530,6 +602,8 @@ function insRefresh(){
  if(typeof rbPairs==='function')rbPairs();}
 document.addEventListener('click',function(e){
  var t=e.target; if(!t||!t.closest)return;
+ var bk=t.closest('.ins-bk'); if(bk){insBack(); return;}
+ var mk=t.closest('.ich-mk[data-mk]'); if(mk){insMarkToggle(mk.getAttribute('data-mk')); return;}
  var dot=t.closest('.ins-dot[data-pg]');
  if(dot){insPage(+dot.getAttribute('data-pg')); return;}
  var pb=t.closest('.ins-pb');

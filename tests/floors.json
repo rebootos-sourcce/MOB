@@ -1,5 +1,6 @@
 {
   "about": [
+    "Raised 4 December, insightrail 57 to 74 and insightread 357 to 368, with slice B of the owner's Insight brief (the Parts list, explore and back, the mark for release and the marked set going to Imprints, ui/insightui.js, ui/inforail.js, engine/insight.js). insightrail gains 17: PARTS (5), BACK (3), EXPLORE (2), MARK (4), RELEASE (2) and the dashed ring for a row with nothing to release. insightread gains 11: IN11, the parts of every pattern on every record and a marked set resolved once. Read off the green runs on this change, 74 passed, 0 failed and 368 passed, 0 failed. Checked against known bad builds first: against slice A's own build the gate throws on the first symbol it lacks (insKids), and sixteen mutants of the screen half (a mark that rebuilds the reading, a mark that tells the sound, a Release that ignores the marks, a Back that forgets its screen, a press that keeps no trail, among them) each fail it by name; two engines with the address dedupe and the parts list broken fail IN11 by name.",
     "Raised 4 December: quick-release-plan 70 to 74 and quick-release-browser 67 to 103, Quick Release audio (speed, patterns, audio, voice) on branch qr-audio-20261204, merged with main 1299b515 (the Imprints pass, whose two allowance chip checks are two of the four added to quick-release-plan). Read off local runs of each on the merged, rebuilt tree: 74 passed, 0 failed and 103 passed, 0 failed. The browser gate's new Go with sound section, both widths, was proven against known bad copies first: the build before the change failed it, a copy with the session's sound removed failed it (75 passed, 2 failed), and a copy that mounts a Text script as speaking failed it (97 passed, 6 failed, the person's own words reaching the voice).",
     "Added 4 December: insharm 33 (node tests/insharm.js, real Chromium, the selection harmonic of ui/insharm.js, slice C of the Insight Panel brief), read off its own green run under tools/gate-lock.sh, 33 passed, 0 failed. It fails on main's build by name at its first check and a mutant that sets a gain in one step fails its CLICKS check. The engine gate gains one check, the sonifyScope group, which is 18299 assertions counted as one; its floor is not moved here.",
     "Raised 4 December, insightrail 44 to 57 and insightread 332 to 357, with the Insight panel paged sideways in five registers (slice A of the owner's brief, docs/briefs/insight-panel-v2-2026-12-04.md, ui/insightui.js). insightrail gains 13 net: WAVE (2), LATERAL (3), NOSCROLL, CONT (5), INVERSION and HOOK, and its READING, DISPLAY, NONE and PAGER checks were turned to the five registers and the sideways display, none let off. insightread gains 25: IN10, the inversion, held against every record in the roster. Read off the green runs on this change, 57 passed, 0 failed and 357 passed, 0 failed. Against main's build the new checks fail by name: insightrail reads 20 passed, 9 failed and then throws on a symbol main does not have, insightread throws on the export main does not have after five red checks.",
@@ -237,9 +238,9 @@
     "avatarpurpose": 55,
     "ownbirth": 24,
     "lightmenu": 5172,
-    "insightread": 357,
+    "insightread": 368,
     "source-insight-conversation": 24,
-    "insightrail": 57,
+    "insightrail": 74,
     "affirm": 74,
     "exampleprofiles": 334,
     "psychepanel": 65,

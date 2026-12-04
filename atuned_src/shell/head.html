@@ -3551,6 +3551,53 @@ button.ich-b:hover{background:var(--panel-2)}
 .ich-up .ich-c .ich-g{flex-basis:18px;width:18px;height:18px}
 .ich-k{flex:0 0 auto;display:flex;align-items:center;justify-content:flex-end;min-width:var(--tap);min-height:var(--tap);
  padding:0 2px;font-size:11px;color:var(--mid);cursor:help;border-radius:var(--r-xs)}
+/* THE MARK FOR RELEASE, THE PARTS AND THE WAY BACK, 4 December, slice B of the
+   owner's brief (ui/inforail.js, ui/insightui.js say it). The mark is a 44
+   pixel ring at the end of a row, a tick inside when set, so it never rides on
+   colour; a row with nothing to release draws it dashed and says why. The
+   Parts are a list of siblings, so no line joins them the way it joins the
+   Chain. Back stands above the header, a chevron and the name it returns to,
+   only while there is somewhere to return to. */
+.ich-mk{flex:0 0 var(--tap);width:var(--tap);height:var(--tap);display:flex;align-items:center;justify-content:center;
+ padding:0;border:0;border-radius:50%;background:none;color:var(--mid);cursor:pointer;
+ transition:background-color var(--t-micro) var(--ease-out),color var(--t-micro) var(--ease-out)}
+.ich-mk svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ich-mk:hover{background:var(--panel-2);color:var(--ink)}
+.ich-mk.on{color:var(--accent)}
+.ich-mk.on svg{stroke-width:2.1}
+.ich-mk.off{cursor:help;color:var(--dim);opacity:.55}
+.ich-mk.off svg{stroke-dasharray:2.5 3}
+.ich-mk:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+@media (prefers-reduced-motion:reduce){.ich-mk{transition:none}}
+body.rm .ich-mk,body.quiet .ich-mk{transition:none}
+.ich-parts .ich-r::before{display:none}
+.ich-parts+.ich-h,.ich-pp+.ich-h{margin-top:20px}
+.ich-pp{display:grid;grid-template-columns:var(--tap) minmax(0,1fr) var(--tap);align-items:center;margin-top:4px}
+.ich-ppb{width:var(--tap);height:var(--tap);display:flex;align-items:center;justify-content:center;padding:0;border:0;
+ border-radius:50%;background:none;color:var(--srcc);cursor:pointer}
+.ich-ppb svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ich-ppb:hover:not([aria-disabled]){background:var(--panel-2);color:var(--ink)}
+.ich-ppb[aria-disabled]{color:var(--dim);opacity:.4;cursor:default}
+.ich-ppb:focus-visible,.ich-ppn:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.ich-ppn{text-align:center;font-family:var(--num);font-variant-numeric:tabular-nums;font-size:13px;color:var(--mid);cursor:help;
+ min-height:var(--tap);display:flex;align-items:center;justify-content:center;border-radius:var(--r-xs)}
+.ins-bk{display:flex;align-items:center;gap:6px;flex:0 0 auto;min-height:var(--tap);padding:0 10px 0 4px;margin:-6px 0 -6px -4px;
+ border:0;border-radius:var(--r-xs);background:none;color:var(--srcc);font-family:var(--sans);font-size:13px;line-height:1.3;
+ text-align:left;cursor:pointer;align-self:flex-start;max-width:100%}
+.ins-bk svg{flex:0 0 22px;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ins-bk:hover{background:var(--panel-2);color:var(--ink)}
+.ins-bk:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.ins-bkn{min-width:0;overflow-wrap:anywhere;color:var(--mid)}
+.ins-rel{gap:8px;align-items:center}
+/* the clear button stands to the right of Release, so an empty 44 pixel track
+   stands to its left and the pill stays on the centre of the panel */
+.ins-rel:has(.ir-clr)::before{content:"";flex:0 0 var(--tap)}
+.ir-n{margin-left:2px;font-family:var(--num);font-variant-numeric:tabular-nums;font-weight:600;color:var(--accent)}
+.ir-clr{flex:0 0 var(--tap);width:var(--tap);height:var(--tap);display:flex;align-items:center;justify-content:center;padding:0;
+ border:0;border-radius:50%;background:none;color:var(--mid);cursor:pointer}
+.ir-clr svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ir-clr:hover{background:var(--panel-2);color:var(--ink)}
+.ir-clr:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 /* WHAT IS SELECTED: its chain mark in a ring, its name, its kind in words and
    its percent. Identity and nothing else, symbol first, header second. */
 .ins-id{display:flex;align-items:center;gap:12px;min-height:var(--tap)}

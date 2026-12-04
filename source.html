@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4065 de40304f 2026-12-04 20:34"><head><meta charset="utf-8">
+<html lang="en" data-build="v451 8e9fdf35 2026-12-04 21:09"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -3551,6 +3551,53 @@ button.ich-b:hover{background:var(--panel-2)}
 .ich-up .ich-c .ich-g{flex-basis:18px;width:18px;height:18px}
 .ich-k{flex:0 0 auto;display:flex;align-items:center;justify-content:flex-end;min-width:var(--tap);min-height:var(--tap);
  padding:0 2px;font-size:11px;color:var(--mid);cursor:help;border-radius:var(--r-xs)}
+/* THE MARK FOR RELEASE, THE PARTS AND THE WAY BACK, 4 December, slice B of the
+   owner's brief (ui/inforail.js, ui/insightui.js say it). The mark is a 44
+   pixel ring at the end of a row, a tick inside when set, so it never rides on
+   colour; a row with nothing to release draws it dashed and says why. The
+   Parts are a list of siblings, so no line joins them the way it joins the
+   Chain. Back stands above the header, a chevron and the name it returns to,
+   only while there is somewhere to return to. */
+.ich-mk{flex:0 0 var(--tap);width:var(--tap);height:var(--tap);display:flex;align-items:center;justify-content:center;
+ padding:0;border:0;border-radius:50%;background:none;color:var(--mid);cursor:pointer;
+ transition:background-color var(--t-micro) var(--ease-out),color var(--t-micro) var(--ease-out)}
+.ich-mk svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ich-mk:hover{background:var(--panel-2);color:var(--ink)}
+.ich-mk.on{color:var(--accent)}
+.ich-mk.on svg{stroke-width:2.1}
+.ich-mk.off{cursor:help;color:var(--dim);opacity:.55}
+.ich-mk.off svg{stroke-dasharray:2.5 3}
+.ich-mk:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+@media (prefers-reduced-motion:reduce){.ich-mk{transition:none}}
+body.rm .ich-mk,body.quiet .ich-mk{transition:none}
+.ich-parts .ich-r::before{display:none}
+.ich-parts+.ich-h,.ich-pp+.ich-h{margin-top:20px}
+.ich-pp{display:grid;grid-template-columns:var(--tap) minmax(0,1fr) var(--tap);align-items:center;margin-top:4px}
+.ich-ppb{width:var(--tap);height:var(--tap);display:flex;align-items:center;justify-content:center;padding:0;border:0;
+ border-radius:50%;background:none;color:var(--srcc);cursor:pointer}
+.ich-ppb svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ich-ppb:hover:not([aria-disabled]){background:var(--panel-2);color:var(--ink)}
+.ich-ppb[aria-disabled]{color:var(--dim);opacity:.4;cursor:default}
+.ich-ppb:focus-visible,.ich-ppn:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.ich-ppn{text-align:center;font-family:var(--num);font-variant-numeric:tabular-nums;font-size:13px;color:var(--mid);cursor:help;
+ min-height:var(--tap);display:flex;align-items:center;justify-content:center;border-radius:var(--r-xs)}
+.ins-bk{display:flex;align-items:center;gap:6px;flex:0 0 auto;min-height:var(--tap);padding:0 10px 0 4px;margin:-6px 0 -6px -4px;
+ border:0;border-radius:var(--r-xs);background:none;color:var(--srcc);font-family:var(--sans);font-size:13px;line-height:1.3;
+ text-align:left;cursor:pointer;align-self:flex-start;max-width:100%}
+.ins-bk svg{flex:0 0 22px;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ins-bk:hover{background:var(--panel-2);color:var(--ink)}
+.ins-bk:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.ins-bkn{min-width:0;overflow-wrap:anywhere;color:var(--mid)}
+.ins-rel{gap:8px;align-items:center}
+/* the clear button stands to the right of Release, so an empty 44 pixel track
+   stands to its left and the pill stays on the centre of the panel */
+.ins-rel:has(.ir-clr)::before{content:"";flex:0 0 var(--tap)}
+.ir-n{margin-left:2px;font-family:var(--num);font-variant-numeric:tabular-nums;font-weight:600;color:var(--accent)}
+.ir-clr{flex:0 0 var(--tap);width:var(--tap);height:var(--tap);display:flex;align-items:center;justify-content:center;padding:0;
+ border:0;border-radius:50%;background:none;color:var(--mid);cursor:pointer}
+.ir-clr svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ir-clr:hover{background:var(--panel-2);color:var(--ink)}
+.ir-clr:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 /* WHAT IS SELECTED: its chain mark in a ring, its name, its kind in words and
    its percent. Identity and nothing else, symbol first, header second. */
 .ins-id{display:flex;align-items:center;gap:12px;min-height:var(--tap)}
@@ -22575,6 +22622,8 @@ var UNPACK_BASE={
 
  /* THE CHAIN OF PATTERNS */
  'the inversion':'The inversion is what sits on the other side of a pattern: the opposite behaviour and the capacity a release may make room for, which is potential and never a promise.',
+ 'parts':'Parts are the patterns or addresses registered directly under the one you picked, and a press on one opens it in Insight.',
+ 'mark for release':'Marking sets a pattern or an address aside for a release, keeps your reading where it is, and starts nothing.',
  'insight wave':'A slow wave means no pattern is picked yet, so pick an address, a pattern or a row and Source AI reads it here.',
  'chain':'A chain is one line through your patterns, from the address that holds the charge up to your character, the parent above and the child below.',
  'address':'An address is one exact place in your body where a pattern sits.',
@@ -33413,6 +33462,70 @@ function insightRelease(sel,r,o){
  var c=CHILD.filter(function(x){return x.nm===first.cf;})[0];
  opp=c?c.opp:'';
  return {ok:true,ids:ranked.map(function(n){return n.i;}),first:{i:first.i,k:first.k,sq:first.sq,cf:first.cf,opp:opp,fresh:fresh.length>0},why:''};}
+
+/* ============================================================
+   THE MARKED SET AND THE PARTS, 4 December, slice B of the owner's brief
+   (docs/briefs/insight-panel-v2-2026-12-04.md, R17 to R20).
+
+   A person explores a pattern's parts by refocusing the reading on one, and
+   separately marks any number of patterns and addresses for release without
+   moving the reading. These are the pure halves of both:
+
+   insMarkKey / insMarkSel   the one stable id a mark is kept under, and back.
+                             It is insSelKey's own form: 'sab:Name', 'addr:12'.
+   insKids                   the patterns and addresses registered directly
+                             under a pattern, read off the reading's own
+                             parts (compute() registers them) and never
+                             inferred: the heaviest first. An address has none.
+   insightReleaseSet         the addresses a marked set would release, each
+                             one through insightRelease, the same resolver the
+                             single selection uses, and each address once: a
+                             parent and a child marked together never count an
+                             address twice. A marked thing that cannot release
+                             is named and left out, never silently dropped.
+   ============================================================ */
+function insMarkKey(sel){return insSelKey(sel);}
+function insMarkSel(key){
+ var t=String(key||''), m=/^addr:(\d+)$/.exec(t);
+ if(m)return {kind:'addr',i:+m[1]};
+ var at=t.indexOf(':'); if(at<1)return null;
+ var k=t.slice(0,at); if(!INS_LIST[k])return null;
+ return {kind:k,nm:t.slice(at+1)};}
+/* a marked thing is live while the reading still has it */
+function insMarkLive(sel,r){
+ if(!sel||!r||r.unread)return false;
+ if(sel.kind==='addr')return !!BY[sel.i];
+ return !!insFind(r,sel.kind,sel.nm);}
+function insKids(sel,r){
+ if(!sel||!r||r.unread||!INS_LIST[sel.kind])return [];
+ var o=insFind(r,sel.kind,sel.nm); if(!o||!(o.parts||[]).length)return [];
+ var pats=[], addrs=[], seen={};
+ o.parts.forEach(function(p){
+  if(p&&p.kind&&INS_LIST[p.kind]){var k=insSelKey({kind:p.kind,nm:p.nm}); if(!seen[k]){seen[k]=1;pats.push(p);}}
+  else if(p&&p.i!==undefined&&BY[p.i]){var k2='addr:'+p.i; if(!seen[k2]){seen[k2]=1;addrs.push(BY[p.i]);}}});
+ var out=[];
+ insByW(pats).forEach(function(p){out.push({kind:p.kind,nm:p.nm,key:insSelKey({kind:p.kind,nm:p.nm}),label:p.nm,word:INS_WORD[p.kind]});});
+ insBySq(addrs).forEach(function(n){out.push({kind:'addr',i:n.i,key:'addr:'+n.i,label:n.k,word:'address'});});
+ return out;}
+function insightReleaseSet(sels,r,o){
+ o=o||{};
+ var base={ok:false,ids:[],first:null,why:'none',skipped:[],per:[]};
+ if(!r||r.unread){base.why='unread';return base;}
+ var seen={}, ids=[], per=[], skipped=[];
+ (sels||[]).forEach(function(sel){
+  var x=insightRelease(sel,r,o);
+  if(!x.ok){skipped.push({key:insSelKey(sel),why:x.why});return;}
+  per.push({key:insSelKey(sel),n:x.ids.length});
+  x.ids.forEach(function(i){if(!seen[i]){seen[i]=1;ids.push(i);}});});
+ base.skipped=skipped; base.per=per;
+ if(!ids.length){base.why=skipped.length?skipped[0].why:'none';return base;}
+ var list=ids.map(function(i){return BY[i];}).filter(Boolean);
+ var ranked=(typeof o.rank==='function')?o.rank(list):insBySq(list);
+ var rel=o.released||{}, fresh=ranked.filter(function(n){return !rel[n.i];}), first=(fresh[0]||ranked[0]);
+ var c=CHILD.filter(function(x){return x.nm===first.cf;})[0];
+ base.ok=true; base.why=''; base.ids=ranked.map(function(n){return n.i;});
+ base.first={i:first.i,k:first.k,sq:first.sq,cf:first.cf,opp:c?c.opp:'',fresh:fresh.length>0};
+ return base;}
 
 /* ---------- the trace graph, read for the entries that land ---------- */
 /* the distinct journal entries whose imprints land at any of these addresses,
@@ -52471,6 +52584,7 @@ if(typeof module!=='undefined'&&module.exports){
                  srcVetLine:srcVetLine, srcLineDeclined:srcLineDeclined, srcLineCanon:srcLineCanon, srcGoodLine:srcGoodLine,
                  SRC_LINE_KIND:SRC_LINE_KIND, SRC_LINE_RULE:SRC_LINE_RULE, SRC_LINE_ALL:SRC_LINE_ALL,
   /* insight */  insightRead:insightRead, insightRelease:insightRelease, insightResolve:insightResolve,
+                 insKids:insKids, insMarkKey:insMarkKey, insMarkSel:insMarkSel, insMarkLive:insMarkLive, insightReleaseSet:insightReleaseSet,
                  insightText:insightText, INS_HEAD:INS_HEAD, INS_MAX:INS_MAX, INS_LIST:INS_LIST, INS_REG:INS_REG, INS_REG_NAME:INS_REG_NAME, INS_INV_BAN:INS_INV_BAN,
                  INS_WORD:INS_WORD, INS_CAP:INS_CAP, patFam:patFam, patSeat:patSeat, leaves:leaves,
   /* undo */     undoPush:undoPush, undoPop:undoPop, undoDepth:undoDepth,
@@ -124394,12 +124508,84 @@ function insWhySay(why){
    earlier pick is cleared first: picks left from another pattern would run
    with this one under its name. */
 function insRelOpen(sel){
- var r=computeSeen(), x=insightCanRelease(sel,r);
+ var r=computeSeen(), x=insReleasePlan(sel,r);
  if(!x.ok){var say=insWhySay(x.why); if(say)status(say,'warn'); return false;}
  IMP_PICK={}; x.ids.forEach(function(i){IMP_PICK[i]=1;});
  setTab(TAB.IMPRINTS); render();
  if(typeof stRelPanel==='function')stRelPanel();
+ /* a marked thing that holds nothing to release is named and left out, never dropped in silence */
+ if(x.set&&x.skipped&&x.skipped.length)status(x.skipped.length===1?'One marked pattern holds nothing to release and was left out.'
+  :x.skipped.length+' marked patterns hold nothing to release and were left out.','warn');
  return true;}
+/* ============================================================
+   THE MARKED SET, 4 December, slice B of the owner's brief (R19, R20). A
+   person marks patterns and addresses for release without moving the
+   reading: a mark changes the Chain and Parts rows and nothing else, so it
+   never changes the focus, the page, the voice or the sound, and never calls
+   insHarmFollow. The set is page memory, in this tab only: it is not the
+   record, it is not saved, and a new profile empties it. Release hands
+   Imprints ONLY the marked set when there is one, and the focused subject
+   when there is none (the 30 November behaviour), each address once
+   (insightReleaseSet, engine/insight.js).
+   ============================================================ */
+var INS_MARK={}, INS_MARKP=null;
+function insMarkedSels(r){
+ if(typeof CURP!=='undefined'&&INS_MARKP!==CURP){INS_MARK={}; INS_HIST=[]; INS_MARKP=CURP;}
+ var out=[];
+ Object.keys(INS_MARK).forEach(function(k){
+  var sel=insMarkSel(k);
+  if(sel&&insMarkLive(sel,r))out.push(sel); else delete INS_MARK[k];});
+ return out;}
+/* what a press on Release would hand to Imprints: the marked set if any,
+   otherwise the focused subject. The host's safety check hides both. */
+function insReleasePlan(sel,r){
+ var ctx=insCtx(), marks=insMarkedSels(r);
+ if(marks.length){
+  var x=insightReleaseSet(marks,r,ctx); x.set=true; x.marked=marks.length;
+  if(x.ok&&ctx.safe){x.ok=false; x.ids=[]; x.first=null; x.why='safe';}
+  return x;}
+ var y=sel?insightCanRelease(sel,r,ctx):{ok:false,ids:[],first:null,why:'none'};
+ y.marked=0; return y;}
+function insMarkToggle(key){
+ if(INS_MARK[key])delete INS_MARK[key]; else INS_MARK[key]=1;
+ /* the Chain and Parts only: the reading is not rebuilt, so nothing in it moves */
+ if(typeof railChain==='function')railChain(computeSeen());
+ var b=document.querySelector('[data-mk="'+key.replace(/["\\]/g,'\\$&')+'"]'); if(b&&b.focus)b.focus();}
+/* ============================================================
+   EXPLORE AND BACK, 4 December (R17, R18). Pressing a part, or a rung of the
+   Chain, refocuses the reading on it through the same doors the Chain always
+   used; the subject it left, and the screen it was on, are kept so Back can
+   return to them. Back through subjects is a different control from the
+   pager's back through screens. The trail is page memory, never the record.
+   A subject chosen any other way starts a new trail, and clearing the focus
+   ends it.
+   ============================================================ */
+var INS_HIST=[], INS_GO=0;
+function insFocusSel(sel){
+ var r=computeSeen();
+ if(sel.kind==='addr'){var n=BY[sel.i]; if(!n)return false; S.pin=null; runNodeDrill(n); return true;}
+ var o=insFind(r,sel.kind,sel.nm); if(!o)return false;
+ S.pin=o; runDrill(S.pin); render(); return true;}
+function insExplore(sel){
+ /* only a subject Back can put down again is kept: a pattern or an address */
+ var cur=insSelNow(), from=cur&&(INS_LIST[cur.kind]||cur.kind==='addr')?{sel:{kind:cur.kind,nm:cur.nm,i:cur.i},page:INS_PAGE,sub:INS_SUB}:null;
+ var same=!!from&&insSelKey(from.sel)===insSelKey(sel);
+ if(from&&!same)INS_HIST.push(from);
+ INS_GO=1; var ok=false; try{ok=insFocusSel(sel);}finally{INS_GO=0;}
+ if(!ok&&from&&!same)INS_HIST.pop();
+ return ok;}
+function insBack(){
+ var e=INS_HIST.pop(); if(!e)return false;
+ INS_GO=1; var ok=false; try{ok=insFocusSel(e.sel);}finally{INS_GO=0;}
+ if(!ok){status('That one is not in this reading any more.','warn'); insRefresh(); return false;}
+ /* its screen, if it is still there at this width */
+ if(INS_OUT&&e.page<INS_OUT.pages.length)insSync(e.page,e.sub<(INS_SUBS[e.page]||1)?e.sub:0);
+ return true;}
+function insBackHtml(r){
+ if(!INS_HIST.length)return '';
+ var e=INS_HIST[INS_HIST.length-1], nm=insTitle(e.sel,r)||'the last subject';
+ return '<button type="button" class="ins-bk" aria-label="'+esc('Back to '+nm)+'" data-tip-k="Back" data-tip="'+esc('Back to '+nm+', on the screen you left it.')+'">'
+  +svgI(INS_BACK)+'<span class="ins-bkn">'+esc(nm)+'</span></button>';}
 
 /* ---------- what a selection looks like ---------- */
 function insGlyphFor(sel){
@@ -124621,15 +124807,15 @@ function railInsight(r){
  INS_OUT=null;
  /* a record nobody has read says nothing here: the doors are the one thing
     that speaks (#start), and a zero nobody entered is not a reading */
- if(r.unread){INS_KEY=''; insFollow(null,r); host.innerHTML=''; if(slot)slot.innerHTML=''; return;}
+ if(r.unread){INS_KEY=''; INS_HIST=[]; insFollow(null,r); host.innerHTML=''; if(slot)slot.innerHTML=''; return;}
  var sel=insSelNow();
  /* a selection that was put down and picked up again is a new selection, so it
     starts on its first page: the key is forgotten whenever nothing is read */
- if(!sel){INS_KEY=''; insFollow(null,r); host.innerHTML=insNoneHtml(); if(slot)slot.innerHTML=''; return;}
+ if(!sel){INS_KEY=''; INS_HIST=[]; insFollow(null,r); host.innerHTML=insNoneHtml(); if(slot)slot.innerHTML=''; return;}
  var ctx=insCtx();
  var out=insightRead(sel,r,insGraph(),ctx);
- if(!out.ok){INS_KEY=''; insFollow(null,r); host.innerHTML=insNoneHtml(); if(slot)slot.innerHTML=''; return;}
- if(out.id.key!==INS_KEY){INS_KEY=out.id.key; INS_PAGE=0; INS_SUB=0;}
+ if(!out.ok){INS_KEY=''; INS_HIST=[]; insFollow(null,r); host.innerHTML=insNoneHtml(); if(slot)slot.innerHTML=''; return;}
+ if(out.id.key!==INS_KEY){INS_KEY=out.id.key; INS_PAGE=0; INS_SUB=0; if(!INS_GO)INS_HIST=[];}
  if(INS_PAGE>=out.pages.length)INS_PAGE=0;
  var pages=insPagesOf(out); out.pages=pages; INS_OUT=out;
  insFollow(sel,r);
@@ -124644,7 +124830,7 @@ function railInsight(r){
     matched there. */
  var srcKey=(sel.kind==='mask'||sel.kind==='dom'||sel.kind==='arch')?sel.kind+':'+sel.nm:'';
  var srcAttr=srcKey?' data-src="'+esc(srcKey)+'"':'';
- host.innerHTML=insIdHtml(sel,r,out,srcAttr)
+ host.innerHTML=insBackHtml(r)+insIdHtml(sel,r,out,srcAttr)
   +'<div class="ins-rd" id="insrd" tabindex="0" role="group" aria-roledescription="carousel"'
    +' aria-label="Source AI\'s reading of '+esc(out.id.title)+'">'+insPagesHtml(pages)+'</div>';
  /* fit the registers to the screen, then set the track where the reader is,
@@ -124770,6 +124956,8 @@ function insRefresh(){
  if(typeof rbPairs==='function')rbPairs();}
 document.addEventListener('click',function(e){
  var t=e.target; if(!t||!t.closest)return;
+ var bk=t.closest('.ins-bk'); if(bk){insBack(); return;}
+ var mk=t.closest('.ich-mk[data-mk]'); if(mk){insMarkToggle(mk.getAttribute('data-mk')); return;}
  var dot=t.closest('.ins-dot[data-pg]');
  if(dot){insPage(+dot.getAttribute('data-pg')); return;}
  var pb=t.closest('.ins-pb');
@@ -124847,6 +125035,19 @@ try{window.__at&&window.__at('ui/insightui.js');}catch(e){}
    A pattern rung presses the way its bar in the stack does; an address
    opens its card. Every kind word carries its meaning from the glossary on
    hover, tap and focus, and nothing is printed under a rung.
+
+   PARTS AND MARKS, 4 December, slice B of the owner's brief (R17 to R20,
+   docs/briefs/insight-panel-v2-2026-12-04.md). Above the Chain stands a
+   second list, the Parts: the patterns or addresses registered directly
+   under the one selected (insKids, engine/insight.js, read off the reading's
+   own parts and never inferred), five a screen with its place and total
+   when there are more. A press on a part, or on a rung, refocuses the
+   reading on it and keeps the way back (insExplore, ui/insightui.js). Every
+   row also carries a mark for release, a separate control that changes
+   nothing a person is reading: it is a ring with a tick inside when set, so
+   it never rides on colour, and a row that holds nothing to release says so
+   on its ring and cannot be marked. Release hands Imprints the marked set
+   when there is one and the selection when there is not.
    ============================================================ */
 var IR_KIND={saboteur:'sab',complex:'cx',hyper_complex:'hy',super_complex:'sup'};
 var IR_WORD={pattern:'address',saboteur:'saboteur',complex:'complex',hyper_complex:'hyper complex',
@@ -124875,7 +125076,21 @@ function irPick(r,L,g){
      parent while another mask led on to the archetype, domain and character */
   for(var j=0;j<ps.length;j++){var up=traceSummary(g,ps[j].key); if(up.ok&&(up.parents||[]).length)return ps[j];}
   return null;};}
-function irRung(type,id,label,r,selKey){
+var IR_TYPE={sab:'saboteur',cx:'complex',hy:'hyper_complex',sup:'super_complex'};
+var IR_CTX=null, IR_PP={key:'',pg:0}, IR_PER=5;
+var IR_MKRING=chainRing(12,12,8), IR_MKTICK='M8.4 12.3l2.5 2.5 4.7-5.2';
+/* THE MARK FOR RELEASE on one row: a 44 pixel ring, a tick inside when set.
+   A row that holds nothing to release draws the ring dashed and says why. */
+function irMarkHtml(mkSel,label,r){
+ if(!mkSel)return '';
+ var key=insSelKey(mkSel), on=!!INS_MARK[key], x=insightRelease(mkSel,r,IR_CTX||insCtx());
+ if(!x.ok&&!on)
+  return '<span class="ich-mk off" tabindex="0" role="img" aria-label="'+esc('Nothing to release at '+label)+'" data-tip-k="Mark for release"'
+   +' data-tip="'+esc(insWhySay(x.why)||'Nothing here to release.')+'">'+svgI('<path d="'+IR_MKRING+'"/>')+'</span>';
+ return '<button type="button" class="ich-mk'+(on?' on':'')+'" data-mk="'+esc(key)+'" aria-pressed="'+(on?'true':'false')+'"'
+  +' aria-label="'+esc((on?'Marked for release, ':'Mark for release, ')+label)+'" data-tip-k="Mark for release" data-tip="'+esc(unpackOf('mark for release'))+'">'
+  +svgI('<path d="'+IR_MKRING+'"/>'+(on?'<path d="'+IR_MKTICK+'"/>':''))+'</button>';}
+function irRung(type,id,label,r,selKey,kid){
  var word=IR_WORD[type]||type, k=IR_KIND[type], o=k?insFind(r,k,id):null;
  var col='var(--accent)', glyph=INS_PLAINGLYPH, press='';
  if(type==='pattern'){var n=BY[+id]; if(n){col=seatCol(n.b); glyph=INS_ADDRGLYPH; press=' data-irad="'+n.i+'"';}}
@@ -124885,17 +125100,43 @@ function irRung(type,id,label,r,selKey){
  else if(type==='archetype')col=insColFor({kind:'arch',nm:id},r);
  var on=(k&&selKey===k+':'+id)||(type==='pattern'&&selKey==='addr:'+id);
  var nm='<span class="ich-nm">'+esc(label)+'</span>';
- return '<li class="ich-r'+(on?' sel':'')+'" style="--c:'+col+'">'
+ return '<li class="ich-r'+(on?' sel':'')+(kid?' ich-kid':'')+'" style="--c:'+col+'">'
   +'<span class="ich-g" aria-hidden="true">'+svgI('<path d="'+glyph+'"/>')+'</span>'
   +(press?'<button type="button" class="ich-b"'+press+' aria-label="'+esc(label+', '+word)+'">'+nm+'</button>'
    :'<span class="ich-b ich-st">'+nm+'</span>')
-  +'<span class="ich-k"'+unpAttr(word,null,word.charAt(0).toUpperCase()+word.slice(1))+'>'+esc(word)+'</span></li>';}
+  +'<span class="ich-k"'+unpAttr(word,null,word.charAt(0).toUpperCase()+word.slice(1))+'>'+esc(word)+'</span>'
+  +irMarkHtml(type==='pattern'?(BY[+id]?{kind:'addr',i:+id}:null):(k&&o?{kind:k,nm:o.nm}:null),label,r)+'</li>';}
 /* the Chain's heading, its glyph, its name and its meaning on hover and tap */
 function irChainHd(){
  var tip=unpackOf('chain');
  return '<div class="stk-lh ich-h" tabindex="0" role="heading" aria-level="3" data-tip-k="Chain" data-tip="'+esc(tip)+'"'
   +' aria-label="'+esc('Chain. '+tip)+'">'+svgI('<path d="'+IR_CHAINGLYPH+'"/>')+'<b>Chain</b></div>';}
+/* THE PARTS, under a heading of their own. Five a screen: its place and the
+   total are drawn when there are more, and the two arrows step it. A page of
+   the list changes the list only, never the reading. */
+function irPartsHd(sel,total){
+ var tip=unpackOf('parts');
+ return '<div class="stk-lh ich-h ich-ph" tabindex="0" role="heading" aria-level="3" data-tip-k="Parts" data-tip="'+esc(tip)+'"'
+  +' aria-label="'+esc('Parts. '+tip)+'">'+svgI('<path d="'+IR_CHAINGLYPH+'"/>')+'<b>Parts</b></div>';}
+function irPartsHtml(r){
+ var sel=insSelNow(); if(!sel||!INS_OUT)return '';
+ var kids=insKids(sel,r); if(!kids.length)return '';
+ var key=insSelKey(sel); if(IR_PP.key!==key){IR_PP.key=key; IR_PP.pg=0;}
+ var pages=Math.ceil(kids.length/IR_PER); if(IR_PP.pg>=pages)IR_PP.pg=pages-1; if(IR_PP.pg<0)IR_PP.pg=0;
+ var at=IR_PP.pg*IR_PER, show=kids.slice(at,at+IR_PER);
+ var rows=show.map(function(k){
+  return irRung(k.kind==='addr'?'pattern':IR_TYPE[k.kind],k.kind==='addr'?k.i:k.nm,k.label,r,'',true);}).join('');
+ var pp='';
+ if(pages>1){
+  var arrow=function(d,svg){var to=IR_PP.pg+d, off=to<0||to>=pages, word=d<0?'Back':'Forward';
+   return '<button type="button" class="ich-ppb" data-pp="'+d+'"'+(off?' aria-disabled="true"':'')+' aria-label="'+esc(word+(off?', none':', parts '+(to*IR_PER+1)+' to '+Math.min(kids.length,(to+1)*IR_PER)))+'"'
+    +' data-tip-k="'+word+'" data-tip="'+esc(off?'This is the '+(d<0?'first':'last')+' page of the parts.':'Parts '+(to*IR_PER+1)+' to '+Math.min(kids.length,(to+1)*IR_PER)+' of '+kids.length+'.')+'">'+svgI(svg)+'</button>';};
+  pp='<div class="ich-pp" role="group" aria-label="Pages of the parts">'+arrow(-1,INS_BACK)
+   +'<span class="ich-ppn" role="status" tabindex="0" data-tip-k="Parts" data-tip="'+esc('Parts '+(at+1)+' to '+(at+show.length)+' of '+kids.length+'.')+'"'
+   +' aria-label="'+esc('Parts '+(at+1)+' to '+(at+show.length)+' of '+kids.length)+'">'+(IR_PP.pg+1)+' of '+pages+'</span>'+arrow(1,INS_FWD)+'</div>';}
+ return irPartsHd(sel,kids.length)+'<ol class="ich ich-parts" aria-label="'+esc('Parts, '+kids.length+' in all')+'">'+rows+'</ol>'+pp;}
 function irChainHtml(r){
+ IR_CTX=insCtx();
  var g=insGraph(); if(!g)return '';
  var sel=insSelNow(), i0=irChainFrom(sel,r);
  /* NO LINE, BECAUSE THE PLAN LOCKS IT, 30 November. With nothing selected
@@ -124950,19 +125191,24 @@ function irChip(type,label,r){
    the safety check and a pattern with nothing to work still draw none), and
    it opens the Imprints picker (insRelOpen), not a run. */
 function irFootHtml(r,chained){
- var sel=insSelNow(); if(!INS_OUT||!sel)return '';
- var rel=insightCanRelease(sel,r);
- return (rel.ok?'<div class="ins-rel ir-rel'+(chained?' ir-tied':'')+'"><button type="button" class="btn" id="bRel" data-tip-k="Release"'
-   +' data-tip="Opens Imprints with every place this holds picked.">'
-   +svgI(INS_RUNGLYPH)+'Release</button></div>':'')
-  +insPagerHtml();}
+ var sel=INS_OUT?insSelNow():null, plan=insReleasePlan(sel,r), n=plan.marked||0;
+ var btn='';
+ if(plan.ok)
+  btn='<div class="ins-rel ir-rel'+(chained?' ir-tied':'')+'"><button type="button" class="btn" id="bRel" data-tip-k="Release"'
+   +(n?' aria-label="'+esc('Release, '+n+' marked')+'"':'')
+   +' data-tip="'+(n?'Opens Imprints with every place in the marked patterns picked.':'Opens Imprints with every place this holds picked.')+'">'
+   +svgI(INS_RUNGLYPH)+'Release'+(n?'<span class="ir-n" aria-hidden="true">'+n+'</span>':'')+'</button>'
+   +(n?'<button type="button" class="ir-clr" data-mkclear="1" aria-label="Clear the marks" data-tip-k="Clear marks" data-tip="Takes every mark off. The reading stays where it is.">'
+    +svgI('<path d="'+IR_MKRING+'"/><path d="M9.6 9.6l4.8 4.8M14.4 9.6l-4.8 4.8"/>')+'</button>':'')+'</div>';
+ return btn+insPagerHtml();}
 function railChain(r){
  var host=document.getElementById('inspath'); if(!host)return;
  r=r||computeSeen();
  /* the Journal's panel is the conversation's summary alone (railInsight) */
  if(r.unread||S.tab===TAB.STORY){host.innerHTML=''; return;}
- var h=''; try{h=irChainHtml(r);}catch(e){h='';}
- host.innerHTML=h+irFootHtml(r,!!h); insPagerPaint();}
+ IR_CTX=null; var h=''; try{h=irChainHtml(r);}catch(e){h='';}
+ var ph=''; try{ph=irPartsHtml(r);}catch(e){ph='';}
+ host.innerHTML=ph+h+irFootHtml(r,!!h); insPagerPaint();}
 
 /* the presses, delegated once: the rail is rebuilt on every render */
 document.addEventListener('click',function(e){
@@ -124973,12 +125219,17 @@ document.addEventListener('click',function(e){
  if(hello){
   if(typeof fieldSayIsRailButton==='function'&&fieldSayIsRailButton(hello)&&typeof fieldSayPress==='function'){fieldSayPress(); return;}
   setTab(TAB.STORY); if(typeof stHello==='function')stHello(); return;}
+ var pp=t.closest('[data-pp]');
+ if(pp){if(pp.getAttribute('aria-disabled')!=='true'){IR_PP.pg+=+pp.getAttribute('data-pp'); railChain(computeSeen());
+   var again=document.querySelector('.ich-ppb[data-pp="'+pp.getAttribute('data-pp')+'"]'); if(again&&again.getAttribute('aria-disabled')!=='true')again.focus();} return;}
+ if(t.closest('[data-mkclear]')){INS_MARK={}; railChain(computeSeen()); return;}
  var ad=t.closest('[data-irad]');
- if(ad){var n=BY[+ad.getAttribute('data-irad')]; if(n){S.pin=null; runNodeDrill(n);} return;}
+ if(ad){var n=BY[+ad.getAttribute('data-irad')]; if(n)insExplore({kind:'addr',i:n.i}); return;}
  var sk=t.closest('[data-irsk]');
  if(sk){
   var rs=computeSeen(), po=(rs[INS_LIST[sk.getAttribute('data-irsk')]]||[])[+sk.getAttribute('data-irsi')];
-  if(po){var same=S.pin&&S.pin.nm===po.nm&&S.pin.kind===po.kind; S.pin=same?null:po; runDrill(S.pin); render();}}},false);
+  if(po){var same=S.pin&&S.pin.nm===po.nm&&S.pin.kind===po.kind;
+   if(same){S.pin=null; runDrill(S.pin); render();} else insExplore({kind:po.kind,nm:po.nm});}}},false);
 
 try{window.__at&&window.__at('ui/inforail.js');}catch(e){}
 /* ============================================================
@@ -128004,5 +128255,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="009671153"></div>
+<div id="eof" hidden data-len="009689014"></div>
 </body></html>
