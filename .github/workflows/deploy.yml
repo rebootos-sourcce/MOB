@@ -386,6 +386,11 @@ jobs:
           # of this batch carries. Promoted because 3 is what the rule asks
           # for, flagged here because the margin is thinner than usual.
           - { gate: loopui, timeout: 20, command: node tests/loopui.js }
+          # ADDED 30 November, Source AI talking in place on the Summary
+          # (ui/sumtalk.js, the 27 November ruling): the press stays on the
+          # page, answers from the Reading and writes nothing to the journal.
+          # Wired the day it lands on main, so it is never an orphan.
+          - { gate: sumtalk, timeout: 20, command: node tests/sumtalk.js }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
