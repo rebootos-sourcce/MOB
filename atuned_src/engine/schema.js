@@ -514,7 +514,9 @@ var PROFILES=[], CURP=null;
 var STORE={get:function(){return null;}, set:function(){}}, STORE_BOUND=false;
 /* a host binds its own. exported, because module.exports captures the value of
    STORE and not the binding, so an outside caller cannot assign to it. */
-function bindStore(get,set,remove){ STORE={get:get,set:set,remove:remove}; STORE_BOUND=true; return STORE; }
+/* a new store is a new disk, so the base the two tab merge reads (STORE_SEEN)
+   is forgotten: bytes another store held are not this one's history */
+function bindStore(get,set,remove){ STORE={get:get,set:set,remove:remove}; STORE_BOUND=true; STORE_SEEN=null; STORE_SEEN_SET=false; return STORE; }
 /* A DEVICE SETTING IS THE BROWSER'S, NOT THE PERSON'S RECORD.
 
    The sound switch was written onto the profile with uiSet, which saves the
@@ -598,6 +600,8 @@ function storeSetAside(txt,why){
 function pStore(){
  var raw, txt=STORE.get(PKEY);
  STORE_UNREAD=null; STORE_REFUSED=[]; STORE_KEPT=[];
+ /* the bytes this tab now knows, the base pPersist merges a meter against */
+ STORE_SEEN=txt; STORE_SEEN_SET=true;
  try{ raw=JSON.parse(txt||'[]'); }catch(e){ return storeSetAside(String(txt),'it does not parse'); }
  if(!Array.isArray(raw)) return storeSetAside(String(txt),'it is not a list of profiles');
  var out=[];
@@ -629,18 +633,49 @@ function storeUnread(){ return STORE_UNREAD?Object.assign({},STORE_UNREAD):null;
    told nobody, and the intake button said "Saved" regardless. The engine still
    does not render anything: it reports, and the UI decides what to show. */
 var SAVE_OK=true, SAVE_ERR=null;
+/* what this tab last read from or wrote to the key. Unset until the store is
+   first read, so a tab that never read has no base to merge against. */
+var STORE_SEEN=null, STORE_SEEN_SET=false;
+/* fold each stored record's meter into the record in hand with the same id.
+   Bytes that do not parse, a list that is not one, a record this tab does not
+   hold: each leaves the record in hand as it was, which is the write as it
+   always was. */
+function storeMergeMeters(prior,seen){
+ var disk, base=[];
+ try{ disk=JSON.parse(prior); }catch(e){ return 0; }
+ if(!Array.isArray(disk))return 0;
+ try{ var b=JSON.parse(seen||'[]'); if(Array.isArray(b))base=b; }catch(e){}
+ var byId=function(list,id){ for(var i=0;i<list.length;i++)if(list[i]&&list[i].id===id)return list[i]; return null; };
+ var n=0;
+ PROFILES.forEach(function(p){
+  if(!p||!p.id||!p.meter)return;
+  var q=byId(disk,p.id); if(!q||!q.meter||typeof q.meter!=='object')return;
+  if(JSON.stringify(q.meter)===JSON.stringify(p.meter))return;
+  var z=byId(base,p.id);
+  /* written into the meter in hand, never a new object in its place */
+  var m=meterMerge(p.meter,q.meter,z&&z.meter);
+  Object.keys(p.meter).forEach(function(k){delete p.meter[k];});
+  Object.keys(m).forEach(function(k){p.meter[k]=m[k];}); n++;});
+ return n;}
 function pPersist(){
  if(!STORE_BOUND){ SAVE_OK=false; SAVE_ERR='NoStore'; return false; }
  /* the one copy of a store nobody could read is still under the key */
  if(STORE_UNREAD&&!STORE_UNREAD.key){ SAVE_OK=false; SAVE_ERR='UnreadableStore'; return false; }
  /* the records the boundary would not read go back untouched, at the end, so
     a save never costs a person data this version happens not to understand. */
- var all=PROFILES.concat(STORE_KEPT), payload=JSON.stringify(all), prior;
+ var all, payload, prior;
  /* Read old durable bytes before attempting a replacement. This lets the
     engine restore the prior snapshot if an adapter writes corrupt bytes and
     then returns without throwing. */
  try{ prior=STORE.get(PKEY); }
  catch(e){ SAVE_OK=false; SAVE_ERR=(e&&e.name)||'ReadBeforeWrite'; return false; }
+ /* ANOTHER TAB WROTE SINCE THIS ONE LAST READ OR WROTE, so its spend is folded
+    in before this write replaces it (meterMerge, TWO TABS, ONE METER). Only
+    then: when the disk still holds what this tab last saw there is nobody
+    else's work to keep, and a single tab saves exactly what it saved before. */
+ if(STORE_SEEN_SET&&prior!==STORE_SEEN&&prior!==null&&prior!==undefined){
+  storeMergeMeters(prior,STORE_SEEN); STORE_SEEN=prior;}
+ all=PROFILES.concat(STORE_KEPT); payload=JSON.stringify(all);
  var restoreValue=(prior===null||prior===undefined)?'[]':prior;
  function restorePrior(){
   try{
@@ -668,7 +703,7 @@ function pPersist(){
    restorePrior();
    return false;
   }
-  SAVE_OK=true; SAVE_ERR=null;
+  SAVE_OK=true; SAVE_ERR=null; STORE_SEEN=payload; STORE_SEEN_SET=true;
  }catch(e){
   SAVE_OK=false; SAVE_ERR=(e&&e.name)||'error';
   /* set() can mutate storage before an adapter throws, or readback itself can
@@ -2123,6 +2158,89 @@ function qrMeterCheck(errs,p,v){
   if(lines<sum)errs.push('meter.qr.lines is '+lines+', fewer than the '+sum+' its own receipts opened');
   else if(lines>p.meter.unique.length)errs.push('meter.qr.lines is '+lines+', more than the '+p.meter.unique.length+' lines this record has opened');}
  if(errs.length===n0)p.meter.qr={runs:runs,lines:lines};}
+/* THE ONE WRITER OF A QUICK RELEASE SPEND. The run id is checked first and a
+   run already held writes nothing, then the keys go through meterRun, the
+   one writer of unique, so a line either route already opened is a repeat
+   and is never spent twice. The receipt records the new ground the run
+   actually opened, read off meterRun's own answer and never off the plan.
+   It is called only after the rule and safety reviewer approved the run and
+   the walk was acknowledged, so a refused run never reaches it. Nothing is
+   saved here: the caller saves once, with the rest of the release
+   (pSaveSnap), and restores the record if that save is refused. */
+function qrSettle(p,runId,keys){
+ if(!p)return {settled:false,dup:false,why:'no record'};
+ if(typeof runId!=='string'||!runId||runId.length>128||runId!==runId.trim())
+  return {settled:false,dup:false,why:'no run id'};
+ /* a run spends at most RUN_MAX and never nothing: a run that reached no
+    line is released by its caller and has no receipt to keep */
+ if(!Array.isArray(keys)||!keys.length||keys.length>RUN_MAX||
+    keys.some(function(k){return typeof k!=='string'||!k;}))
+  return {settled:false,dup:false,why:'not a run of line keys'};
+ if(p.meter){qrMeterFill(p.meter);
+  if(p.meter.qr.runs.some(function(r){return r&&r.id===runId;}))return {settled:false,dup:true};}
+ var r=meterRun(p,keys);
+ /* refused on a worked example (engine/showonly.js), and nothing was written */
+ if(!r)return {settled:false,dup:false,why:'refused'};
+ qrMeterFill(p.meter);
+ var q=p.meter.qr;
+ q.runs.push({id:runId,at:p.meter.last||new Date().toISOString(),keys:r.added});
+ while(q.runs.length>QR_RUNS_MAX)q.runs.shift();
+ q.lines+=r.added;
+ return {settled:true,dup:false,added:r.added,repeated:r.repeated,fresh:r.fresh};}
+
+/* ============================================================
+   TWO TABS, ONE METER, 4 December. pPersist writes the whole record list,
+   so of two tabs open on one record the one that saved last overwrote the
+   other's spend: the lines it opened came back unopened and the allowance
+   rose by what was already used. Regular Release has had this since the
+   meter existed; Quick Release would have inherited it.
+
+   meterMerge(mine, theirs, base) is the meter both tabs' work implies.
+   base is what this tab last saw on disk, so a counter is theirs plus what
+   this tab added since base, which is exact: keeping the larger of the two,
+   the first design, reads 10+3 and 10+5 as 15 where the work was 18. With
+   no base it falls back to the larger, which never loses a spend. Sets are
+   unions: unique (this tab's order, then theirs), heavy, firsts by key at
+   the earlier date, receipts by run id in date order under the cap. first
+   and giftAt take the earlier date, last the later. Every field read off
+   theirs is typed here, because theirs is bytes off disk that no boundary
+   has crossed in this tab. Pure: it reads its arguments and writes neither.
+   ============================================================ */
+function meterMerge(a,b,base){
+ a=(a&&typeof a==='object')?a:{}; b=(b&&typeof b==='object')?b:{};
+ var o=JSON.parse(JSON.stringify(a)), z=(base&&typeof base==='object')?base:null;
+ var str=function(k){return typeof k==='string'&&k.length>0&&k.length<64;};
+ var num=function(v){return typeof v==='number'&&isFinite(v)&&v>=0?v:0;};
+ function count(get){
+  var x=num(get(a)), y=num(get(b));
+  if(!z)return Math.max(x,y);
+  return y+Math.max(0,x-num(get(z)));}
+ var have={}, uni=[];
+ (Array.isArray(a.unique)?a.unique:[]).concat(Array.isArray(b.unique)?b.unique:[]).forEach(function(k){
+  if(str(k)&&!have[k]){have[k]=1;uni.push(k);}});
+ o.unique=uni;
+ o.lines=count(function(m){return m.lines;});
+ o.relLines=count(function(m){return m.relLines;});
+ o.truthLines=count(function(m){return m.truthLines;});
+ var hv={};
+ (Array.isArray(a.heavy)?a.heavy:[]).concat(Array.isArray(b.heavy)?b.heavy:[]).forEach(function(k){if(str(k)&&have[k])hv[k]=1;});
+ o.heavy=meterHeavySort(Object.keys(hv));
+ var fk={};
+ (Array.isArray(a.firsts)?a.firsts:[]).concat(Array.isArray(b.firsts)?b.firsts:[]).forEach(function(f){
+  if(!f||!str(f.k)||typeof f.t!=='string'||isNaN(Date.parse(f.t)))return;
+  if(!fk[f.k]||Date.parse(f.t)<Date.parse(fk[f.k].t))fk[f.k]={k:f.k,t:f.t,nm:typeof f.nm==='string'?f.nm:f.k};});
+ o.firsts=Object.keys(fk).map(function(k){return fk[k];}).sort(function(x,y){return Date.parse(x.t)-Date.parse(y.t);});
+ function when(v){return typeof v==='string'&&!isNaN(Date.parse(v))?v:null;}
+ function early(x,y){x=when(x);y=when(y);return !x?y:!y?x:(Date.parse(x)<=Date.parse(y)?x:y);}
+ function late(x,y){x=when(x);y=when(y);return !x?y:!y?x:(Date.parse(x)>=Date.parse(y)?x:y);}
+ o.first=early(a.first,b.first); o.last=late(a.last,b.last); o.giftAt=early(a.giftAt,b.giftAt);
+ var qa=(a.qr&&typeof a.qr==='object')?a.qr:{}, qb=(b.qr&&typeof b.qr==='object')?b.qr:{}, seen={}, runs=[];
+ (Array.isArray(qa.runs)?qa.runs:[]).concat(Array.isArray(qb.runs)?qb.runs:[]).forEach(function(r){
+  if(qrRunWhy(r,seen))return; seen[r.id]=1; runs.push({id:r.id,at:r.at,keys:r.keys});});
+ runs.sort(function(x,y){return Date.parse(x.at)-Date.parse(y.at);});
+ o.qr={runs:runs.slice(Math.max(0,runs.length-QR_RUNS_MAX)),
+  lines:Math.min(uni.length,count(function(m){return m.qr&&m.qr.lines;}))};
+ return o;}
 
 /* ============================================================
    RERUN V2, round OG. His words: "rerunning is a line you marked heavy. And

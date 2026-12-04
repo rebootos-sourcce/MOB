@@ -13553,6 +13553,79 @@ g('Quick Release receipts on the record (meter.qr), 4 December');
   p=opened(); p.meter.qr.lines=6.5; refused(p,/not a whole number of lines/,'fractional lines are refused, never floored');
   p=opened(); p.meter.qr.lines=5; refused(p,/fewer than the 6 its own receipts opened/,'lines below what its receipts add to is refused');
   p=opened(); p.meter.qr.lines=7; refused(p,/more than the 6 lines this record has opened/,'lines above what the record has opened is refused, not clamped');});
+
+ /* QRSETTLE, THE ONE WRITER. A run id already held writes nothing; the same
+    keys under a new id are a repeat and spend nothing; the allowance moves
+    by exactly the new ground. */
+ const K=i=>meterKey(9,'Rlimit',i);
+ T('settle',()=>{
+  const {qrSettle,meterBudget}=E, p=blankProfile('qr2'), left0=meterBudget(p).left;
+  const a=qrSettle(p,'release_one',[K(0),K(1),K(2)]);
+  ok(a.settled&&!a.dup&&a.added===3&&a.fresh.length===3,'a first settlement spends its three keys: '+JSON.stringify(a));
+  ok(meterBudget(p).left===left0-3,'and the allowance falls by exactly three, '+left0+' to '+meterBudget(p).left);
+  ok(p.meter.qr.runs.length===1&&p.meter.qr.runs[0].id==='release_one'&&p.meter.qr.runs[0].keys===3&&p.meter.qr.lines===3,
+   'one receipt, the run id, the three keys it opened: '+JSON.stringify(p.meter.qr));
+  const n=p.meter.unique.length, lines=p.meter.lines;
+  const b=qrSettle(p,'release_one',[K(3),K(4)]);
+  ok(!b.settled&&b.dup===true,'the same run settled again with different keys is refused as a repeat: '+JSON.stringify(b));
+  ok(p.meter.unique.length===n&&p.meter.lines===lines&&p.meter.qr.runs.length===1&&meterBudget(p).left===left0-3,
+   'and writes nothing at all, where the key check alone would have spent the two new keys');
+  const c=qrSettle(p,'release_two',[K(0),K(1),K(2)]);
+  ok(c.settled&&c.added===0&&c.repeated===3&&meterBudget(p).left===left0-3,'the same keys under a new run id spend nothing');
+  ok(p.meter.qr.runs[1].keys===0&&p.meter.qr.lines===3,'and its receipt says it opened nothing');
+  ok(!qrSettle(p,'',[K(5)]).settled&&!qrSettle(p,'r',[]).settled&&!qrSettle(p,'r',Array.from({length:RUN_MAX+1},(_,i)=>K(i))).settled,
+   'no run id, no keys, or more than a run may spend, and nothing settles');
+  ok(p.meter.unique.length===n,'and none of those three wrote a key');
+  const v=validateProfile(JSON.parse(JSON.stringify(p)));
+  ok(v.ok&&JSON.stringify(v.profile.meter.qr)===JSON.stringify(p.meter.qr),'what qrSettle writes crosses the boundary unchanged: '+JSON.stringify(v.errs));
+  const w=blankProfile('qr3');
+  for(let i=0;i<QR_RUNS_MAX+5;i++)w.meter.qr.runs.push({id:'old'+i,at:'2026-12-01T00:00:00.000Z',keys:0});
+  qrSettle(w,'newest',[K(0)]);
+  ok(w.meter.qr.runs.length===QR_RUNS_MAX&&w.meter.qr.runs[QR_RUNS_MAX-1].id==='newest'&&w.meter.qr.runs[0].id==='old6',
+   'the receipts keep the newest 200, oldest dropped first');});
+
+ /* TWO TABS. meterMerge on its own, then the real save path with a second tab
+    writing the same record under it. */
+ T('merge',()=>{
+  const {meterMerge,qrSettle}=E;
+  const base=blankProfile('qr4'); qrSettle(base,'r0',[K(0),K(1)]);
+  const A=JSON.parse(JSON.stringify(base)), B=JSON.parse(JSON.stringify(base));
+  qrSettle(A,'ra',[K(2),K(3),K(4)]); qrSettle(B,'rb',[K(5),K(6)]);
+  const m=meterMerge(A.meter,B.meter,base.meter);
+  ok(m.unique.length===7&&[0,1,2,3,4,5,6].every(i=>m.unique.includes(K(i))),'the merge keeps every key both tabs opened: '+m.unique.length);
+  ok(m.lines===7&&m.qr.lines===7,'and counts each tab\'s work once, 2 shared plus 3 plus 2, got lines '+m.lines+' and '+m.qr.lines);
+  ok(m.qr.runs.map(r=>r.id).sort().join()==='r0,ra,rb','and every receipt, by run id, once');
+  const mx=meterMerge(A.meter,B.meter,null);
+  ok(mx.unique.length===7&&mx.qr.lines===5,'with no base the counters keep the larger, never less than either tab, got '+mx.qr.lines);
+  ok(A.meter.unique.length===5&&B.meter.unique.length===4,'and neither argument was written');
+  const self=meterMerge(A.meter,A.meter,A.meter);
+  ok(JSON.stringify(self.unique)===JSON.stringify(A.meter.unique)&&self.lines===A.meter.lines,'a meter merged with itself is itself');});
+ T('two tabs through the save',()=>{
+  const {pNew,pSave,bindStore,profiles,qrSettle,PKEY,validateProfile}=E;
+  const mem={}; bindStore(k=>mem[k]===undefined?null:mem[k],(k,v)=>{mem[k]=v;});
+  const L=profiles(); L.length=0;
+  const p=pNew('twotab');
+  ok(typeof mem[PKEY]==='string','the first tab wrote its record');
+  /* the second tab: reads the disk, settles its own run, writes the whole list back */
+  const disk=JSON.parse(mem[PKEY]), q=disk.find(x=>x.id===p.id);
+  qrSettle(q,'tab-b',[K(10),K(11)]); mem[PKEY]=JSON.stringify(disk);
+  /* the first tab knows nothing of it, settles its own run and saves */
+  qrSettle(p,'tab-a',[K(20),K(21),K(22)]);
+  ok(pSave(),'the first tab\'s save lands');
+  const r=JSON.parse(mem[PKEY]).find(x=>x.id===p.id);
+  ok([10,11,20,21,22].every(i=>r.meter.unique.includes(K(i)))&&r.meter.unique.length===5,
+   'the disk holds both tabs\' spend, where the last writer used to erase the other\'s: '+r.meter.unique.join(' '));
+  ok(r.meter.qr.lines===5&&r.meter.qr.runs.map(x=>x.id).sort().join()==='tab-a,tab-b','and both receipts, five lines');
+  ok(validateProfile(r).ok,'and what it wrote still crosses the boundary');
+  ok(p.meter.unique.length===5,'the tab in hand now reads the same meter the disk does');
+  /* one tab alone writes exactly what it holds: the merge runs only when the disk moved */
+  qrSettle(p,'tab-a2',[K(30)]); pSave();
+  /* the record, not the whole key: pPersist also writes back STORE_KEPT, the
+     records an earlier group's boundary refused, so the key's bytes are not
+     profiles() whenever any group before this one left one on disk */
+  ok(JSON.stringify(JSON.parse(mem[PKEY]).find(x=>x.id===p.id))===JSON.stringify(p),
+   'a save with nobody else writing is the record as it stands, byte for byte');
+  bindStore(()=>null,()=>{}); L.length=0;});
 }
 
 console.log('\n===== '+P+' passed, '+F+' failed, '+XF+' expected red =====');
