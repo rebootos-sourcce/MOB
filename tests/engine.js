@@ -13584,6 +13584,19 @@ g('Quick Release receipts on the record (meter.qr), 4 December');
   p=opened(); p.meter.qr.lines=6.5; refused(p,/not a whole number of lines/,'fractional lines are refused, never floored');
   p=opened(); p.meter.qr.lines=5; refused(p,/fewer than the 6 its own receipts opened/,'lines below what its receipts add to is refused');
   p=opened(); p.meter.qr.lines=7; refused(p,/more than the 6 lines this record has opened/,'lines above what the record has opened is refused, not clamped');});
+ /* AND AN IMPORT CARRYING ONE IS REFUSED WHOLE. pImport is the boundary's
+    caller for everything a person can paste: nothing pushed, CURP unmoved. */
+ T('import refused whole',()=>{
+  const {bindStore,pNew,pImport,profiles,current,importError}=E;
+  const mem={}; bindStore(k=>mem[k]===undefined?null:mem[k],(k,v)=>{mem[k]=v;});
+  const L=profiles(); L.length=0;
+  const mine=pNew('mine'), disk=mem[E.PKEY], n=L.length;
+  const bad=opened(); bad.meter.qr.runs[0].keys=-3;
+  ok(pImport(JSON.stringify(bad))===null,'a record with a broken receipt is not imported');
+  ok(/meter\.qr\.runs held 1 bad row/.test(String(importError())),'and says which field, by name: '+importError());
+  ok(profiles().length===n&&current()===mine&&mem[E.PKEY]===disk,'nothing pushed, the current record unmoved, the disk untouched');
+  ok(pImport(JSON.stringify(opened()))!==null,'and the same record with good receipts imports');
+  bindStore(()=>null,()=>{}); profiles().length=0;});
 
  /* QRSETTLE, THE ONE WRITER. A run id already held writes nothing; the same
     keys under a new id are a repeat and spend nothing; the allowance moves
