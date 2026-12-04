@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4033 44b93b29 2026-12-04 16:55"><head><meta charset="utf-8">
+<html lang="en" data-build="v4034 211e7ea3 2026-12-04 17:03"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -2730,8 +2730,11 @@ body:not(.tab-field) .pol2{display:none}
 .ag-b{display:flex;gap:6px;flex:0 0 auto}
 /* the opening. only on screen while there is nothing to read. */
 .start{margin-bottom:16px}
+/* the eyebrow stood 11 above a lead line, and with the line gone (4 December)
+   it sat flush on the first door; 10 under it, the middle rung, so the name
+   of the block and the block read as two things */
+.start>.pm-eye{margin:0 0 10px}
 .start[hidden]{display:none}
-.st-lead{font-size:13.5px;line-height:1.6;color:var(--mid);margin:0 0 11px}
 .stbtn{display:block;width:100%;text-align:left;background:var(--sunk);border:1px solid var(--edge);
  border-radius:var(--r-s);padding:11px 13px;margin-bottom:7px;cursor:pointer;
  font:inherit;color:var(--ink);min-height:var(--tap)}
@@ -4083,7 +4086,7 @@ body.punch .s-readbox,body.punch .s-out{background:var(--panel-2);border-color:t
 .sg-start .sum-start{grid-template-columns:1fr}
 .sg-start .sum-hero{margin-bottom:18px}
 .sg-folds.sg-one{grid-template-columns:1fr}
-.sum-start>.pm-eye,.sum-start>.st-lead{grid-column:1/-1;margin:0}
+.sum-start>.pm-eye{grid-column:1/-1;margin:0}
 @media (max-width:1100px){
  .sg-two,.sg-folds{grid-template-columns:1fr}}
 @media (max-width:700px){
@@ -56499,9 +56502,14 @@ const STARTD=[
   'Three to eighteen. For anyone who cannot think of anything they identify with.'],
  ['avatar','Say who you are becoming',
   'The avatar.']];
-function startHTML(lead){
+/* THE LEAD LINE IS GONE, Imprints pass, 4 December. "Nothing has been read
+   yet. Four ways in." sat between the eyebrow and the four doors, a sentence
+   about the four buttons directly under it, which is the caption the 27
+   November ruling strikes: cover it and a person loses nothing about
+   themselves. The eyebrow names the block and the doors say the rest. The
+   lead argument went with it; Summary was its one caller. */
+function startHTML(){
  return '<div class="pm-eye">Where to start</div>'
-  +'<p class="st-lead">'+(lead||'Nothing has been read yet. Four ways in.')+'</p>'
   +STARTD.map(function(d){
    return '<button type="button" class="stbtn" data-start="'+d[0]+'"><b>'+d[1]+'</b>'
     +'<span>'+d[2]+'</span></button>';}).join('');}
@@ -83228,8 +83236,12 @@ function sumUnread(r){
      arithmetic is hidden, which is the product explaining itself to a person
      who did not ask, and then reassured them they would not need a term. The
      doors underneath are the route. */
-  +'<div class="sum-line">Nothing has been read yet.</div></div></div>'
-  +'<div class="sum-start">'+startHTML('Four ways in.')+'</div>';
+  /* AND THEN NOT EVEN THAT, Imprints pass, 4 December: the ring already
+     holds a dash, and "Nothing has been read yet." beside it was the second
+     of two copies on this one screen, over a doors block whose own lead said
+     "Four ways in." Both lines are cut; the dash and the four doors say it. */
+  +'</div></div>'
+  +'<div class="sum-start">'+startHTML()+'</div>';
  /* A NAME OR A BIRTH WAS ENTERED. Then the name stands at the head, with
     Source AI's button, and the four doors under it. The first drivers card
     that stood beside the doors is struck (27 November), and the birth's own
@@ -126167,5 +126179,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="009553833"></div>
+<div id="eof" hidden data-len="009554563"></div>
 </body></html>

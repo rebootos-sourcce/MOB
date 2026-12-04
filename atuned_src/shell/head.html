@@ -2730,8 +2730,11 @@ body:not(.tab-field) .pol2{display:none}
 .ag-b{display:flex;gap:6px;flex:0 0 auto}
 /* the opening. only on screen while there is nothing to read. */
 .start{margin-bottom:16px}
+/* the eyebrow stood 11 above a lead line, and with the line gone (4 December)
+   it sat flush on the first door; 10 under it, the middle rung, so the name
+   of the block and the block read as two things */
+.start>.pm-eye{margin:0 0 10px}
 .start[hidden]{display:none}
-.st-lead{font-size:13.5px;line-height:1.6;color:var(--mid);margin:0 0 11px}
 .stbtn{display:block;width:100%;text-align:left;background:var(--sunk);border:1px solid var(--edge);
  border-radius:var(--r-s);padding:11px 13px;margin-bottom:7px;cursor:pointer;
  font:inherit;color:var(--ink);min-height:var(--tap)}
@@ -4083,7 +4086,7 @@ body.punch .s-readbox,body.punch .s-out{background:var(--panel-2);border-color:t
 .sg-start .sum-start{grid-template-columns:1fr}
 .sg-start .sum-hero{margin-bottom:18px}
 .sg-folds.sg-one{grid-template-columns:1fr}
-.sum-start>.pm-eye,.sum-start>.st-lead{grid-column:1/-1;margin:0}
+.sum-start>.pm-eye{grid-column:1/-1;margin:0}
 @media (max-width:1100px){
  .sg-two,.sg-folds{grid-template-columns:1fr}}
 @media (max-width:700px){

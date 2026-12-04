@@ -723,8 +723,12 @@ function sumUnread(r){
      arithmetic is hidden, which is the product explaining itself to a person
      who did not ask, and then reassured them they would not need a term. The
      doors underneath are the route. */
-  +'<div class="sum-line">Nothing has been read yet.</div></div></div>'
-  +'<div class="sum-start">'+startHTML('Four ways in.')+'</div>';
+  /* AND THEN NOT EVEN THAT, Imprints pass, 4 December: the ring already
+     holds a dash, and "Nothing has been read yet." beside it was the second
+     of two copies on this one screen, over a doors block whose own lead said
+     "Four ways in." Both lines are cut; the dash and the four doors say it. */
+  +'</div></div>'
+  +'<div class="sum-start">'+startHTML()+'</div>';
  /* A NAME OR A BIRTH WAS ENTERED. Then the name stands at the head, with
     Source AI's button, and the four doors under it. The first drivers card
     that stood beside the doors is struck (27 November), and the birth's own
