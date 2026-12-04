@@ -2503,6 +2503,56 @@ function srcMark(tip){
  return '<span class="src-mk" role="img" aria-label="Source AI" tabindex="0" data-tip-k="Source AI" data-tip="'+esc(tip||SRC_MARK_TIP)+'">'
   +'<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.4"/>'
   +'<circle cx="8" cy="8" r="2.2" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></span>';}
+/* THE ONE DOOR EVERY MARKED LINE GOES THROUGH, Stage 5 of the Source AI
+   Companion plan (srcVetLine, engine/qcheck.js, says what it checks and
+   why). The mark was drawn in thirteen files and the check ran in two, so
+   the ring said "Source AI wrote this" over lines nothing had read. Every
+   site that draws srcMark now asks srcLineOk first and prints the line, with
+   its mark, only on a yes; a line that is held is not printed, not spoken
+   and not read out, and the site says what it says when it has nothing.
+
+   A REPAINT IS NOT A NEW LINE. srcPaint runs on every key press and the
+   rails repaint on every render, so the answer is kept per line and per
+   what it was read against, and the tally counts a line once, the first
+   time it is read, which is what "lines checked" means to a person. The
+   keep is cleared when it grows past a few hundred, and the tally is not.
+   Page memory only: never the record, never the browser store, never sent.
+   The held words are not kept anywhere, only the rule numbers that held
+   them, the CQ spec's privacy line for a hold. */
+var SRC_LINE_TALLY={checked:0, held:0, rules:{}}, SRC_LINE_SEEN={}, SRC_LINE_SEEN_N=0;
+function srcLineOk(line,ctx){
+ ctx=ctx||{};
+ var s=String(line==null?'':line).trim(); if(!s)return false;
+ var k=[ctx.kind||'talk',s,ctx.text||'',ctx.target===undefined?'\u0001':ctx.target,!!ctx.passed,!!ctx.no,ctx.last||'',
+  (ctx.asked||[]).join('\u0002'),ctx.ledger&&ctx.ledger===SRC_LEDGER?SRC_LEDGER_K:(ctx.ledger?'L':'')].join('\u0000');
+ if(SRC_LINE_SEEN.hasOwnProperty(k))return SRC_LINE_SEEN[k];
+ if(++SRC_LINE_SEEN_N>600){SRC_LINE_SEEN={}; SRC_LINE_SEEN_N=1;}
+ var r=srcVetLine(s,ctx);
+ SRC_LINE_TALLY.checked++;
+ if(!r.ok){SRC_LINE_TALLY.held++;
+  r.fails.forEach(function(f){SRC_LINE_TALLY.rules[f.n]=(SRC_LINE_TALLY.rules[f.n]||0)+1;});}
+ return (SRC_LINE_SEEN[k]=r.ok);}
+/* the context a conversation line is read against: the whole entry and,
+   when the person granted it, their earlier entries, because a line may
+   quote either and point 3 holds a quote to words they wrote */
+function srcTalkCtx(more){
+ var hist=(typeof srcHistoryEntries==='function')?srcHistoryEntries():[];
+ var text=ST_TEXT+(hist.length?'\n'+hist.map(function(e){return e&&e.text||'';}).join('\n'):'');
+ var last=(typeof srcLatestUserTurn==='function')?srcLatestUserTurn():null;
+ var c={kind:'talk', text:text, ledger:srcLedgerNow(), last:last?last.t:'', passed:SRC_PASSED};
+ for(var k in (more||{}))c[k]=more[k];
+ return c;}
+/* the lines of a list that pass, in the list's own order, for a composer's
+   picker to choose among: "a failing line is rewritten from the plan, then a
+   line that already passed, never filler" */
+function srcLineKeep(lines,ctx){
+ return (lines||[]).filter(function(x){return x&&srcLineOk(x,ctx);});}
+/* what the mark's hover adds, read live by tip.js so a cached row never
+   shows a stale count */
+function srcLineTallySay(){
+ var T=SRC_LINE_TALLY;
+ return 'Every line with this mark is checked before you see or hear it. Since this page opened, '
+  +T.checked+(T.checked===1?' line':' lines')+' checked, '+T.held+' held back.';}
 /* THE REPLY, ON SCREEN AGAIN, 17 November. The owner: "All right, let's bring
    back replies." The line Source AI says to a turn (cur.q, the same words
    stSrcSpeak reads aloud) prints marked, one line, the newest only, and on the
@@ -2512,6 +2562,10 @@ function srcMark(tip){
    a speech bubble are not what he reversed, the silence is. */
 function srcReplyHtml(line){
  if(!line)return '';
+ /* the exit's own lock, Stage 5: the reply was picked from lines that
+    passed (srcChatCur), and an ask was built through srcVet, and this is
+    the last read before it prints, so nothing reaches the screen around it */
+ if(!srcLineOk(line,srcTalkCtx()))return '';
  /* no aria-live here: #srcsay already says the same line to a screen
     reader, and two live regions would read every turn twice */
  return '<p class="src-reply src-ai" id="srcreply">'+srcMark()+'<span class="src-ai-t">'+esc(line)+'</span></p>';}
@@ -2923,8 +2977,10 @@ function stConvSumHtml(){
  if(!t)return '<button type="button" class="ins-none" id="insnone"><b>Nothing said yet.</b><span>Talk or write, and the conversation is summed up here.</span></button>';
  if(stSafe())return '';
  var h=srcHeardNow(), seats=((h&&h.seats)||[]).filter(function(s){return s.words&&s.words.length;}).slice(0,3);
- var lines=seats.length?seats.map(function(s){return srcMirror(srcQuote(s.words))+' '+srcGuessAt(s.band);})
-  :[srcNone()];
+ var talk=srcTalkCtx();
+ var lines=srcLineKeep(seats.length?seats.map(function(s){return srcMirror(srcQuote(s.words))+' '+srcGuessAt(s.band);})
+  :[srcNone()],talk);
+ if(!lines.length)return '';
  return '<div class="ins-conv">'+lines.map(function(l){return '<p class="ins-p src-ai">'+srcMark()+esc(l)+'</p>';}).join('')+'</div>';}
 /* History is opt-in for this active local record, account session and
    page load. The opaque grant carries no credential or profile data. Only
@@ -3700,16 +3756,47 @@ function srcChatCur(turn,heard,q,ask){
   var currentLine=srcPeerQuietCurrent();
   if(currentLine&&said.indexOf(currentLine)<0)replies=[currentLine];
  }
- r.q=srcPick(turn.act&&replies.some(Boolean)?replies:replies.concat(hl.lines),said);
+ /* THE PICK IS FROM LINES THAT PASS, Stage 5. Every line the composers
+    offered is read through the one check (srcLineOk) before srcPick chooses,
+    so a line that fails is passed over for the next one in the composer's
+    own order, never swapped for filler. When none passes, r.q is empty and
+    Source AI says nothing, which is section 23's Space. */
+ var talk=srcTalkCtx();
+ var pool=srcLineKeep(turn.act&&replies.some(Boolean)?replies:replies.concat(hl.lines),talk);
+ r.q=srcPick(pool,said);
  var usedPrior=(heard&&heard.seats||[]).some(function(seat){return seat.earlier>0;});
  if(r.q&&(turn.history||usedPrior)&&srcHistoryAllowed(SRC_HISTORY_GRANT)){
   r.historyGrant=SRC_HISTORY_GRANT;
   r.withoutHistory=usedPrior&&!turn.reflection?SRC_LISTENING:r.q;
   if(turn.history)r.q+=turn.history;
  }
+ /* the history sentence is joined after the pick, so the joined line is
+    read again, and when it fails the line said is the picked one alone */
+ if(r.q&&!srcLineOk(r.q,talk))r.q=srcPick(pool,said);
  if(hl.sp&&hl.lines[0]===r.q)r.sp=hl.sp;
  else if(stanceLine&&r.q===stanceLine)r.sp='whole|'+stanceLine.toLowerCase();
+ r.q=srcGoodIn(r.q,turn,said,talk);
  r.w='src'; return r;}
+/* THE GOOD LINE, SAID RARELY, Stage 5's better angel duty (srcGoodLine,
+   engine/qcheck.js, says what it is and why it is the person's own sentence
+   turned round and nothing more). Said at most once in a conversation: the
+   rows the person already replied under are read, so a repaint of this row
+   keeps it and the next row does not say it again. Never on a question,
+   never while they vent or after Move on, never after a no, never under the
+   safety door, never on a talk act (hello, can you hear me), and only when
+   the joined reply still passes the one check and fits in the reply's
+   length. */
+var SRC_GOOD_SAID={};
+function srcGoodIn(q,turn,said,talk){
+ if(!q||/\?\s*$/.test(q)||turn.act||turn.move==='vent'||turn.move==='pass'||turn.move==='safe'||SRC_PASSED||stSafe())return q;
+ if((said||[]).some(function(x){return Object.keys(SRC_GOOD_SAID).some(function(g){return String(x).indexOf(g)>=0;});}))return q;
+ if(srcLineDeclined(talk))return q;
+ var row=srcLatestUserTurn(), g=row?srcGoodLine(row.t,{ledger:talk.ledger, last:row.t}):'';
+ if(!g||q.indexOf(g)>=0)return q;
+ var both=q+' '+g;
+ if(both.split(/\s+/).length>QC_WORDS||!srcLineOk(both,talk))return q;
+ SRC_GOOD_SAID[g]=1;
+ return both;}
 /* THE FIRST RESPONSE SAYS THE WEIGHT REGISTERED, 29 November, TASKS.md SK13.
    srcAck (engine/qcheck.js) is the line and says why it reads as it does.
    This is where it goes: into the first Source AI row of the conversation
@@ -5035,7 +5122,12 @@ function srcVerdictHtml(){
  var L=srcLedgerNow(), k=SRC_LEDGER_K+'\u0000'+JSON.stringify(SRC_VERDICTS)+'\u0000'+SRC_VFIX+'\u0000'+S.theme;
  if(k===SRC_VK)return SRC_VH;
  var ctx={text:srcConvText(), ledger:L}, rows='';
- var vet=function(line,seat){return srcVetSay(line,ctx,seat).ok?line:'';};
+ /* and then the one door, Stage 5. The rows are a standing control beside
+    the person's own buttons, not a reply to their newest turn, so their
+    newest turn and Move on are not read against them: a row asking "Does
+    that fit?" is how a person turns a reading down at all */
+ var vet=function(line,seat){
+  return srcVetSay(line,ctx,seat).ok&&srcLineOk(line,srcTalkCtx({target:seat, passed:false, last:''}))?line:'';};
  (L.order||[]).forEach(function(seat){
   var c=L.claims[seat]; if(!c||!(c.mentions>0))return;
   var w=srcQuote(c.words), said=w?vet(srcMirror(w),seat):''; if(!said)return;
@@ -7277,6 +7369,14 @@ function stSrcSpeak(line,o){
  if(peerTicket&&!o.force&&!srcPeerVoiceCurrent(peerTicket)){fin(false); return;}
  if(historyGrant&&!srcHistoryAllowed(historyGrant)){fin(false); return;}
  var text=String(line==null?srcSayNow():line).trim(); if(!text){ fin(false); return; }
+ /* THE VOICE'S OWN LOCK, Stage 5. Every line spoken is read through the one
+    check first, as talk unless the caller says it is a reading (the Insight
+    well, the Summary's talk, the intro's worked example). A line that is held
+    is not spoken and nothing is said in its place. The safety door is never
+    read: under it, or with force (the crisis line, srcPaint), the line is
+    spoken straight, because a fault in the check may only ever silence
+    Source AI, never the door to help. */
+ if(!o.force&&!stSafe()&&!srcLineOk(text,o.kind&&o.kind!=='talk'?{kind:o.kind}:srcTalkCtx())){ fin(false); return; }
  /* a press with no line given speaks what srcSayNow chose: if that was the
     opener and the voice never plays it, the next press may say it again,
     and every other line it chose is remembered so it is not said twice

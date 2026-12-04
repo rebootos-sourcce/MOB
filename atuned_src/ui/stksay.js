@@ -165,7 +165,9 @@ function stkSayBtn(o,r){
 function stkSayRow(o,r,reading){
  var mine=STK_SAY.phase!=='idle'&&STK_SAY.key===stkSayKey(o);
  if(mine&&STK_SAY.phase==='listen'&&STK_SAY.live)return '<span class="stk-live">'+esc(STK_SAY.live)+'</span>';
- if(mine&&STK_SAY.line)return '<span class="src-ai">'+srcMark()+esc(STK_SAY.line)+'</span>';
+ /* through the one door, Stage 5, as a reading: a held line is not shown
+    under the mark, and the row keeps its own reading instead */
+ if(mine&&STK_SAY.line&&srcLineOk(STK_SAY.line,{kind:'reading'}))return '<span class="src-ai">'+srcMark()+esc(STK_SAY.line)+'</span>';
  return reading;}
 
 function stkSayPaint(){
@@ -254,7 +256,7 @@ function stkSaySpeak(line,listen){
      after this one moves it, and then this line was talked over, not
      finished, so the microphone does not open under it */
   var vseq=SRC_VOICE.seq+1; STK_SAY.vseq=vseq;
-  stSrcSpeak(lines[i],{
+  stSrcSpeak(lines[i],{kind:'reading',
    onPlay:function(){ if(seq!==STK_SAY.seq)return; if(!fieldSayCurrent()||(STK_SAY.mode==='field'&&STK_SAY.fsel&&stSafe())){stkSayIdle();return;} STK_SAY.playing=true; stkSayNote('spoke'); stkSayPaint(); },
    onEnd:function(played){
     if(seq!==STK_SAY.seq)return;

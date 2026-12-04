@@ -94,6 +94,9 @@ function lgLine(n){
    ruling, never the icon alone */
 function lgAi(L){return !!(L&&L.ai)&&typeof srcMark==='function';}
 function lgMk(L){return lgAi(L)?srcMark(AXC_AI_TIP):'';}
+/* a composed line through the one door as a card, Stage 5; a printed line
+   from the book is not Source AI's and is not read */
+function lgSays(L,t){return !lgAi(L)||srcLineOk(t,{kind:'card'});}
 
 /* ---- the match ---- */
 var MT={cards:[], open:[], found:0, lock:false, pick:null};
@@ -211,9 +214,9 @@ function gmRender(){
     var n=LG.cards[LG.open].n, L=lgLine(n);
     var pl=C3_POLE.filter(function(p){return p.k===LG.pole;})[0];
     h+='<div class="gm-say"><div class="pm-eye">'+esc(n.b)+', '+esc(n.n||'field')+'</div>'
-     +(L.track?'<p class="gm-track'+(lgAi(L)?' src-ai':'')+'">'+lgMk(L)+esc(L.track)+'</p>':'')
-     +'<p class="gm-line'+(lgAi(L)?' src-ai':'')+'">'+lgMk(L)+esc(L.rel)+'</p>'
-     +'<p class="gm-line tru'+(lgAi(L)?' src-ai':'')+'">'+lgMk(L)+esc(L.tru)+'</p>'
+     +(L.track&&lgSays(L,L.track)?'<p class="gm-track'+(lgAi(L)?' src-ai':'')+'">'+lgMk(L)+esc(L.track)+'</p>':'')
+     +(lgSays(L,L.rel)?'<p class="gm-line'+(lgAi(L)?' src-ai':'')+'">'+lgMk(L)+esc(L.rel)+'</p>':'')
+     +(lgSays(L,L.tru)?'<p class="gm-line tru'+(lgAi(L)?' src-ai':'')+'">'+lgMk(L)+esc(L.tru)+'</p>':'')
      +'<div class="gm-src">'+esc(L.src)+'. '
      +(L.split?esc(pl.ch)+', '+esc(pl.ans)+'.':'Bilateral, both channels at once.')+'</div>'
      +'<p class="gm-p">Say both, feel where they land, then put the card down.</p></div>';}

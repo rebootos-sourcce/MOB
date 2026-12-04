@@ -346,8 +346,11 @@ function ritGoalHtml(st){
       ruling: the app read it off the bank, so it wears srcMark and the src-ai
       treatment. The avatar line above it is the person's own and never does,
       and the schedule line beside it is a fact of their plan. */
-   :'<p class="rv-why-p src-ai">'+(typeof srcMark==='function'?srcMark():'')+'You are holding on to <b>'+esc(String(bc.n.k).toLowerCase())+'</b> at '
-    +esc(ritThe(bc.seat))+'. Set up a release schedule for it?</p>';
+   /* through the one door as a reading, Stage 5; a held sentence is not
+      drawn and the two buttons beside it still offer the schedule */
+   :((typeof srcLineOk==='function'&&srcLineOk('You are holding on to '+String(bc.n.k).toLowerCase()+' at '+ritThe(bc.seat)+'. Set up a release schedule for it?',{kind:'reading'}))
+    ?'<p class="rv-why-p src-ai">'+srcMark()+'You are holding on to <b>'+esc(String(bc.n.k).toLowerCase())+'</b> at '
+    +esc(ritThe(bc.seat))+'. Set up a release schedule for it?</p>':'');
   var acts=on?'':'<span class="rv-acts rv-why-a">'
    +'<button type="button" class="btn pri" data-act="why" data-d="7">A week</button>'
    +'<button type="button" class="btn pri" data-act="why" data-d="14">Two weeks</button></span>';
@@ -356,7 +359,8 @@ function ritGoalHtml(st){
  else if(last)
   h+='<div class="rv-why" style="--c:var(--accent)"><div class="rv-why-t"><span class="rv-lb">Your avatar wants to be</span>'
    +'<p class="rv-why-be">"'+esc(String(last.be).trim().replace(/^"+|"+$/g,''))+'"</p>'
-   +'<p class="rv-why-p src-ai">'+(typeof srcMark==='function'?srcMark():'')+'Nothing held at four or more stands in the way of it yet.</p></div></div>';
+   +((typeof srcLineOk==='function'&&srcLineOk('Nothing held at four or more stands in the way of it yet.',{kind:'reading'}))
+    ?'<p class="rv-why-p src-ai">'+srcMark()+'Nothing held at four or more stands in the way of it yet.</p>':'')+'</div></div>';
  /* with no goal written the card says nothing in its place, round RB, his
     words on this page: "Get rid of all the sec[ond] third tier text." The
     card's own line above already says what goes here, so the card is never

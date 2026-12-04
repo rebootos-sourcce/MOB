@@ -127,8 +127,10 @@ function sumTalkBtn(r){
    person's are upright and in the ink, and what is being heard shows plain */
 function sumTalkPanel(){
  var h=SUM_TALK.turns.map(function(t){
+  /* Source AI's rows go through the one door, Stage 5, as a reading: a held
+     row is not printed (the voice's own lock in stSrcSpeak holds it unspoken) */
   return t.w==='src'
-   ?'<p class="src-ai">'+srcMark()+'<span class="src-ai-t">'+esc(t.t)+'</span></p>'
+   ?(srcLineOk(t.t,{kind:'reading'})?'<p class="src-ai">'+srcMark()+'<span class="src-ai-t">'+esc(t.t)+'</span></p>':'')
    :'<p class="me">'+esc(t.t)+'</p>';}).join('');
  if(SUM_TALK.phase==='listen'&&SUM_TALK.live)h+='<p class="me live">'+esc(SUM_TALK.live)+'</p>';
  return h;}
@@ -209,7 +211,7 @@ function sumTalkSpeak(line,listen){
     after this one moves it, and then this line was talked over, not
     finished, so the microphone does not open under it */
  var vseq=SRC_VOICE.seq+1; SUM_TALK.vseq=vseq;
- stSrcSpeak(line,{
+ stSrcSpeak(line,{kind:'reading',
   onPlay:function(){ if(seq!==SUM_TALK.seq)return; SUM_TALK.playing=true; sumTalkPaint(); },
   onEnd:function(played){
    if(seq!==SUM_TALK.seq)return;

@@ -1284,6 +1284,9 @@ var KB_SAID_TIP='Source AI wrote this line from what the instrument holds about 
 function kbSaid(t,composed){
  if(!(typeof kbAnsOn==='function'&&kbAnsOn()))return '';
  if(!t)return kbGap();
+ /* a composed definition through the one door, Stage 5, as a definition;
+    a held one leaves the gap, the same as nothing on file */
+ if(composed&&!(typeof srcLineOk==='function'&&srcLineOk(t,{kind:'define'})))return kbGap();
  return '<div class="pm-eye">What it is</div>'
   +(composed&&typeof srcMark==='function'
    ?'<p class="ad-p src-ai">'+srcMark(KB_SAID_TIP)+'<span class="src-ai-t">'+esc(t)+'</span></p>'
@@ -1307,6 +1310,7 @@ function childSubHtml(c){
  var mark=typeof srcMark==='function'?srcMark(KB_SAID_TIP):'';
  return '<div class="pm-eye">Two forms it runs as</div>'
   +c.sub.map(function(f){
+   if(!(typeof srcLineOk==='function'&&srcLineOk(f.nm+', '+(CHILD_VAL[f.val]||'')+' '+f.d,{kind:'define'})))return '';
    return '<p class="ad-p src-ai">'+mark+'<span class="src-ai-t"><b>'+esc(f.nm)+'</b>, '
     +esc((CHILD_VAL[f.val]||'').charAt(0).toLowerCase()+(CHILD_VAL[f.val]||'').slice(1))
     +' '+esc(f.d)+'</span></p>';}).join('');}

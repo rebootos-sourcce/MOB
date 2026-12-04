@@ -248,6 +248,13 @@ jobs:
       # Journal Mode blueprint's P0. Node only, against the engine just built.
       - name: evidence ledger and question check
         run: node tests/evidence.js 2>&1 | tee "$RUNNER_TEMP/gates/evidence.log"
+      # Stage 5 of the Source AI Companion plan, 4 December: one check on
+      # every Source AI line (srcVetLine, engine/qcheck.js). Every known bad
+      # line held by its own rule, every target line passed, every composed
+      # card and definition walked whole. Node only. It is in front of Stage 7,
+      # a model writing the words, so a red here blocks the release.
+      - name: one check on every Source AI line
+        run: node tests/srcline.js 2>&1 | tee "$RUNNER_TEMP/gates/srcline.log"
       # Read-only capability diagnostic; fixed scenarios are not human quality ratings.
       - name: SOURCE peer capability diagnostic
         run: node tests/source-peer-capability.js
@@ -304,7 +311,7 @@ jobs:
       # A gate that lost its tests still exits 0. The floors are in
       # tests/floors.json and are raised on purpose, never lowered to get green.
       - name: floors
-        run: node tools/floors.js --self-test && node tools/floors.js engine funnel-package plan-selfgrant anatomy records
+        run: node tools/floors.js --self-test && node tools/floors.js engine funnel-package plan-selfgrant anatomy records srcline
 
   # The required browser gates, one job each, in parallel, each on its own
   # runner with the chromium that playwright 1.56.1 installs. CHROME carries
@@ -352,6 +359,7 @@ jobs:
           - { gate: monitor, timeout: 20, command: node tools/monitor.js }
           - { gate: storage, timeout: 20, command: node tests/storage.js }
           - { gate: safepage, timeout: 20, command: node tests/safepage.js }
+          - { gate: srclinepage, timeout: 20, command: node tests/srclinepage.js }
           - { gate: alpha-journey, timeout: 20, command: ATUNED_ALPHA_QUIZ_ONLY=1 node tests/golden.js }
     steps:
       - uses: actions/checkout@v4

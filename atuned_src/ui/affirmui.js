@@ -132,6 +132,10 @@ function affRowsHtml(){
  var r=AFF.res;
  if(!r||!r.ok)return '';
  return r.lines.map(function(l,i){
+  /* each line through the one door as a card, Stage 5: a line the person
+     says as their own, so first person and strength words are theirs. A held
+     line is not drawn; the index is kept so Keep still lines up */
+  if(!(typeof srcLineOk==='function'&&srcLineOk(AFF.creator?l.wrapped:l.plain,{kind:'card'})))return '';
   var on=!!(AFF.keep&&AFF.keep[i]), col=seatCol(l.b);
   return '<li class="aff-li" style="--c:'+col+'"><button type="button" class="aff-row'+(on?' aff-on':'')+'" data-affrow="'+i+'" aria-pressed="'+on+'"'
    +' aria-label="'+esc(l.b+' point: '+(AFF.creator?l.wrapped:l.plain)+(on?' Kept.':' Left out.'))+'">'

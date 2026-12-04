@@ -34,6 +34,17 @@
    thigh, voice box), and where a plain word would overstate it (71, 75, 80)
    the line names no place at all.
 
+   THREE LINES WERE REWORDED BY THE ONE LINE CHECK, 4 December (srcVetLine,
+   engine/qcheck.js, Stage 5 of the Source AI Companion plan). Every line here
+   is Source AI's, so every line now goes through the door kbSaid opens, and
+   three were held: Projection said "What you will not see", which reads as a
+   prediction about the person (rule 14), and Lack Of Discernment and Endless
+   Seeking said "you never", which casts the person as always or never
+   (point 5, the same words a question is refused for). Each meaning is kept
+   and only those words moved: "refuse to see", "what was never checked gets
+   trusted", "you do not let happen". Held instead, each would have opened on
+   the gap again. tests/srcline.js walks every line in this file.
+
    Two lines were cut on that rule by the gate that holds it (tests/engine.js):
    Victimhood and Projection both close on Blame, and both first drafts said
    blame, so the card would have said it twice.
@@ -130,12 +141,12 @@ const ADDR_SAY=[
  {i:79,k:"Hypervigilance",m:"Every corner of the view gets scanned at once, and the mind runs the same check over and over."},
  {i:80,k:"Dogma",m:"A belief sets like concrete, and anything that does not fit it gets turned away at the door."},
  {i:81,k:"Overanalysis",m:"The mind turns one question over until the jaw locks and no move gets made."},
- {i:82,k:"Projection",m:"What you will not see in yourself gets cast outward, and the other person is made to carry it."},
+ {i:82,k:"Projection",m:"What you refuse to see in yourself gets cast outward, and the other person is made to carry it."},
  {i:83,k:"Paranoia",m:"Fear feeds the eye, and the mind builds a plot out of every glance."},
  {i:84,k:"Distortion",m:"The picture arrives bent, and you act on the bend instead of what is there."},
  {i:85,k:"Doubt",m:"The first signal reaches you clean, and you wave it off before it lands."},
  {i:86,k:"Idealism",m:"You hold up the picture of how it should be and refuse the one in front of you."},
- {i:87,k:"Lack Of Discernment",m:"Everything comes through the same gate unfiltered, so you trust what you never checked."},
+ {i:87,k:"Lack Of Discernment",m:"Everything comes through the same gate unfiltered, so what was never checked gets trusted."},
  {i:88,k:"Doubt Of God",m:"Faith and reason stop talking across the bridge between them, and each side stands alone."},
  {i:89,k:"Hubris",m:"The steering moves from alignment to you, and you mistake your own will for the higher one."},
  {i:90,k:"Spiritual Pride",m:"An insight you earned becomes a rung you stand on above other people."},
@@ -156,7 +167,7 @@ const ADDR_SAY=[
  {i:105,k:"Denial Of Light",m:"When something is shown to you, you look away and keep to the dark you know."},
  {i:106,k:"Rejection Of Unity",m:"You cut the wires that join you to everything else and call the silence independence."},
  {i:107,k:"Self-Exclusion",m:"You step outside the circle first, so nobody gets to leave you out."},
- {i:108,k:"Endless Seeking",m:"You keep moving toward an arrival you never let happen, and nothing you find is ever enough."}];
+ {i:108,k:"Endless Seeking",m:"You keep moving toward an arrival you do not let happen, and nothing you find is ever enough."}];
 
 /* THE INFERRED SABOTEURS, keyed by the name UNNAMED gives them
    (engine/core.js: the seat and INFER_NOUN's agent noun, or Diffuse and the
