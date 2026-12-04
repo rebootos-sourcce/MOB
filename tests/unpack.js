@@ -457,7 +457,7 @@ for(const [w,h,wn] of [[1600,1000,'1600'],[390,844,'390']]){
   const ax=await hold('axis card','#rdrill');
   ok(ax.found.some(f=>f.term==='installed'),'the axis card prints Installed');
   await p.evaluate(()=>{var r=compute();ANA_PICK=null;ANA_TRAIL=[];
-   if(lockSees('mask')&&r.maskRing&&r.maskRing.length)anaGo('mask',r.maskRing[0].nm,true);}); await p.waitForTimeout(200);
+   if(r.maskRing&&r.maskRing.length)anaGo('mask',r.maskRing[0].nm,true);}); await p.waitForTimeout(200);
   (await carriersOf()).forEach(c=>{(said[c.w]=said[c.w]||new Set()).add(c.say);});
   /* a saboteur's own card, where the saboteur ring's card stood until The
      chain was removed, 27 November */

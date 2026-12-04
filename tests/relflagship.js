@@ -276,7 +276,10 @@ try{
  const c=E.relHitCount(p);
  ok(c.hits===0&&c.sessions===0,'undo takes the session back: no hit and no session count, '+J(c));
  ok(u&&J(u.voided)===J([SID])&&E.relHitSession(p,SID)&&E.relHitSession(p,SID).void===true,'and says which session it voided, '+J(u));
- ok(p.meter.unique.length===u0,'the meter is not refunded: the lines were said');
+ /* the meter is what undo restores since 4a784cab (the same morning): the
+    lines this release opened go back with it. The hit log is not rolled back,
+    it is marked, because its lines are the person's own verdicts. */
+ ok(p.meter.unique.length===u0&&E.relHitSession(p,SID)!==null,'the meter goes back to the push, and the session stays on the log, marked');
  ok(E.relHitDecide(p,{ev:'ev_flagship_2',sid:SID,pat:pat,cmd:'reject'},NOW).ok===false,'nothing is decided on an undone release');
  const r=E.redoPop();
  ok(r&&J(r.unvoided)===J([SID])&&E.relHitCount(p).hits===1,'redo puts it back, '+J(r));

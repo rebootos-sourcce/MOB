@@ -96,15 +96,32 @@ function undoState(){
     3.98 after, 0.204 after the undo, and 0.204 still after a reload because
     the settle saves it to the record. Copied, because the layer is written
     in place and a shared object would move with it. */
+ /* AND THE RELEASE'S CREDIT IS AN INPUT, 4 December. A release writes the
+    record's meter (the lines it opened in meter.unique, the dated firsts,
+    relLines and truthLines) and then one history row in pSaveSnap, all after
+    the undoPush in ui/release.js. This entry took the work and neither of
+    those, so an undone release put the field and CQ back and left the lines
+    counted, the firsts dated and the row in the history: measured headless,
+    meter.unique ["1:limit","1:truth"] and one history row before the undo
+    and exactly the same after it, while engine/avatar.js already told a
+    person that undo restores meter.unique. The meter is copied deep because
+    meterRun writes into it in place. The history is copied shallow, because a
+    row is pushed whole and never written into afterwards, and copying the
+    array rather than its length is what lets redo put the row back. */
+ var mt=(typeof CURP!=='undefined'&&CURP)?(CURP.meter?JSON.parse(JSON.stringify(CURP.meter)):null):undefined;
+ var hs=(typeof CURP!=='undefined'&&CURP&&Array.isArray(CURP.history))?CURP.history.slice():undefined;
  /* AND WHERE THE RELEASE HIT LOG STOOD, 4 December, the Release flagship
     (R3.4). Undo after a release put the field back and left the session on
     the log, so its confirmed hits still counted for a release that, as far
     as the field is concerned, never ran. The log is append only and is not
     restored: its length is noted here, and undoPop marks every session
     executed after it void (relHitVoid, engine/relhit.js), which redo
-    reverses. A number and not a copy, because the log only ever grows. */
+    reverses. A number and not a copy, because the log only ever grows. The
+    meter, by contrast, IS restored, by the lines just above, since 4a784cab the
+    same morning; the hit log is the one release record that is kept and
+    marked rather than rolled back, because it is the person's own verdicts. */
  var rh=(typeof CURP!=='undefined'&&CURP&&CURP.relhit&&Array.isArray(CURP.relhit.log))?CURP.relhit.log.length:0;
- return {charge:c, replace:o, law:l, work:wk, seed:sd, rh:rh,
+ return {charge:c, replace:o, law:l, work:wk, seed:sd, meter:mt, history:hs, rh:rh,
   addr:Object.assign({},S.addr||{}),
   doms:S.doms.slice(), arcs:S.arcs.slice(), roots:S.roots.slice(),
   dom:S.dom, a1:S.a1, a2:S.a2};}
@@ -140,6 +157,11 @@ function undoApply(s){
  if(s.work!=null&&typeof CURP!=='undefined'&&CURP)CURP.work=JSON.parse(JSON.stringify(s.work));
  /* and an entry taken before the seed rode with it leaves the seed alone */
  if(s.seed!==undefined&&typeof CURP!=='undefined'&&CURP)CURP.seed=s.seed?JSON.parse(JSON.stringify(s.seed)):null;
+ /* the meter and the history the same way: an entry taken before they rode
+    with it leaves them alone. A null meter is restored as null only if the
+    record had none, which schema.js fills on the next load. */
+ if(s.meter!==undefined&&typeof CURP!=='undefined'&&CURP)CURP.meter=s.meter?JSON.parse(JSON.stringify(s.meter)):s.meter;
+ if(Array.isArray(s.history)&&typeof CURP!=='undefined'&&CURP)CURP.history=s.history.slice();
  /* and an entry taken before the address layer rode with it leaves the layer
     alone, which is what undo did for every entry until this */
  if(s.addr&&typeof s.addr==='object')S.addr=Object.assign({},s.addr);

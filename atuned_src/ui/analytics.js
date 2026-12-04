@@ -348,7 +348,6 @@ function anaTmHtml(r){
  var html={};
  ANA_TM_LENSES.forEach(function(lens){
   var k=lens.k;
-  if(k==='mask'&&!lockSees('mask')){html[k]=anaTmStillHtml(lens,lockPanelHtml('mask',{brief:true}));return;}
   /* nothing of the chain is visible on this plan: the box says so rather
      than drawing an empty chain over a chain somebody has */
   if(k==='chain'&&r.locked&&r.locked.length===SEE_ORDER.length){html[k]=anaTmStillHtml(lens,lockPanelHtml('sab',{brief:true}));return;}

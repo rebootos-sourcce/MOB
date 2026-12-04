@@ -244,12 +244,16 @@ async function lockGate(browser,FILE,ok,booted){
     o[k]={lock:e.getAttribute('data-lock'),dis:e.getAttribute('aria-disabled'),mark:!!e.querySelector('.lk-mk'),
      w:r.width,h:r.height,tip:e.getAttribute('data-tip')||''};});
    o.lines=BM.sabs.length; o.hubs=(BM.hubs||[]).length; o.engine=compute().sabs.length; return o;});
-  for(const [k,g] of [['sab','sab'],['cx','cx'],['hy','hy'],['sup','sup'],['masks','mask']]){
+  /* the masks are open on every tier since his 3 December ruling, "The
+     masks, let's have it open to everyone", so their overlay is checked
+     with the ones that are never locked, below */
+  for(const [k,g] of [['sab','sab'],['cx','cx'],['hy','hy'],['sup','sup']]){
    const e=bd[k];
    ok(e&&e.lock===g&&e.dis==='true'&&e.mark&&e.w>=44&&e.h>=44,tag+'the Body\'s '+k+' overlay is locked and still 44 pixels, '+JSON.stringify(e));
    ok(e&&e.tip.indexOf(G.tierNm[need(g)].toLowerCase())>=0,tag+'and names the tier that opens it, '+need(g));}
   for(const k of ['addr','pain','flow'])
    ok(bd[k]&&!bd[k].lock,tag+'the Body\'s '+k+' overlay is not a rung and is never locked');
+  ok(bd.masks&&!bd.masks.lock&&bd.masks.dis!=='true'&&!bd.masks.mark,tag+'and the masks overlay is open on free, '+JSON.stringify(bd.masks));
   ok(bd.engine>0&&bd.lines===0&&bd.hubs===0,tag+'the Body draws no saboteur line and no hub while the engine holds '+bd.engine+', lines '+bd.lines+', hubs '+bd.hubs);
 
   /* ---- 6 · ENERGETICS, REGISTERS ---- */
@@ -268,31 +272,21 @@ async function lockGate(browser,FILE,ok,booted){
   ok(await pg.evaluate(()=>CONE.shells===false),tag+'pressing it does not turn Registers on');
 
   /* ---- 7 · THE CHARACTER PAGE ---- */
+  /* OPEN ON FREE SINCE 3 DECEMBER, his words: "The masks, let's have it open
+     to everyone." This section held the lock's panel, its See tiers and the
+     paywall it opened; with no lock on the masks there is no panel to press,
+     so it now holds the opposite: no padlock on the door, and the page drawn,
+     its canvas and its masks, with no lock panel in it. */
   const ch=await pg.evaluate(()=>{
    const t=document.querySelector('.tabtop[data-tabk="'+TAB.MASKS+'"]');
    /* held off the bar since 17 November ("hide character for now"): no door to padlock */
    if(!t)return {held:!tabOnBar(TAB.MASKS)};
-   const r=t.getBoundingClientRect();
-   return {lock:t.getAttribute('data-lock'),dis:t.getAttribute('aria-disabled'),mark:!!t.querySelector('.lk-mk'),h:r.height,w:r.width};});
-  ok(ch.held||(ch.lock==='mask'&&ch.dis==='true'&&ch.mark),tag+(ch.held?'the Character door is held off the bar, so there is none to padlock, ':'the Character door is greyed and padlocked, ')+JSON.stringify(ch));
+   return {lock:t.getAttribute('data-lock'),dis:t.getAttribute('aria-disabled'),mark:!!t.querySelector('.lk-mk')};});
+  ok(ch.held||(!ch.lock&&ch.dis!=='true'&&!ch.mark),tag+(ch.held?'the Character door is held off the bar, ':'the Character door carries no padlock, ')+JSON.stringify(ch));
   await pg.evaluate(()=>{setTab(TAB.MASKS);render();}); await pg.waitForTimeout(700);
-  const cp=await pg.evaluate(()=>{const h=document.getElementById('masksview'), b=h.querySelector('.lk-go'), r=b?b.getBoundingClientRect():null;
-   return {panel:!!h.querySelector('.lk-panel'),text:h.textContent.replace(/\s+/g,' '),grids:h.querySelectorAll('canvas,[data-chmask],[data-chov]').length,
-    go:b?b.textContent.trim():'',gw:r?r.width:0,gh:r?r.height:0};});
-  /* the fifth build draws a canvas and two rows of buttons, and the fourth
-     build's .chv-m grids are gone: counting those passed against a page that
-     could not have drawn any, so this counts what the page draws now */
-  ok(cp.panel&&cp.grids===0,tag+'the Character page holds the lock\'s panel and nothing drawn, no canvas and no mask or overlay buttons, '+cp.grids+' found');
-  ok(/Unlocked on tier three and above|Unlocked on tier \w+ and above/.test(cp.text)&&cp.go==='See tiers'&&cp.gw>=44&&cp.gh>=44,
-   tag+'saying which tier opens it, with a 44 pixel See tiers, '+cp.text+' '+cp.gw+'x'+cp.gh);
-  await pg.evaluate(()=>{document.querySelector('#masksview .lk-go').click();}); await pg.waitForTimeout(500);
-  /* the panel's See tiers opens the paywall too, over the Character page,
-     with the masks marked and their tier as the door (17 October) */
-  const mp=await pg.evaluate(()=>({open:paywallIsOpen(),k:PW.k,door:PW.door,on:S.tab===TAB.MASKS,
-   came:document.querySelectorAll('#paywall .pw-rg.came[data-k="mask"]').length}));
-  ok(mp.open&&mp.on&&mp.k==='mask'&&mp.door===need('mask')&&mp.came>0,
-   tag+'and that button opens the paywall over the Character page at the tier that opens the masks, '+JSON.stringify(mp));
-  await pg.evaluate(()=>paywallClose());
+  const cp=await pg.evaluate(()=>{const h=document.getElementById('masksview');
+   return {panel:!!h.querySelector('.lk-panel'),cv:h.querySelectorAll('canvas').length,masks:h.querySelectorAll('[data-chmask]').length};});
+  ok(!cp.panel&&cp.cv===1&&cp.masks>0,tag+'the Character page is drawn on free, its canvas and its masks and no lock panel, '+JSON.stringify(cp));
 
   /* ---- 8 · THE RAIL AND THE LISTS, which must say locked and not nothing ---- */
   await as('free');
@@ -383,8 +377,9 @@ async function lockGate(browser,FILE,ok,booted){
    const mk=await pg.evaluate(()=>({masks:document.querySelectorAll('#masksview [data-chmask]').length,cv:document.querySelectorAll('#masksview canvas').length,
     panel:!!document.querySelector('#masksview .lk-panel'),held:!tabOnBar(TAB.MASKS),
     door:(document.querySelector('.tabtop[data-tabk="'+TAB.MASKS+'"]')||{getAttribute:()=>'none'}).getAttribute('data-lock')}));
-   ok((mk.masks>0&&mk.cv===1)===seen(tier,'mask')&&mk.panel===!seen(tier,'mask')&&(mk.held?mk.door==='none':(mk.door===null)===seen(tier,'mask')),
-    tag+'on tier '+tier+' the Character page is '+(seen(tier,'mask')?'drawn, its canvas and its masks':'the lock\'s panel')+', SIGHT says '+need('mask')+', '+JSON.stringify(mk));
+   /* the masks are on every tier since 3 December, so every tier draws the page */
+   ok(mk.masks>0&&mk.cv===1&&!mk.panel&&(mk.held?mk.door==='none':mk.door===null),
+    tag+'on tier '+tier+' the Character page is drawn, its canvas and its masks, no lock, '+JSON.stringify(mk));
    await pg.evaluate(()=>{setTab(TAB.FIELD);render();});}
 
   /* ---- 10 · TIER FOUR AND PAYING: nothing is locked, and the lock goes ---- */
@@ -424,6 +419,22 @@ async function lockGate(browser,FILE,ok,booted){
   ok(!/\b(level|rank|better|worse|behind|lower|beginner|advanced|mastery|upgrade now|only|miss|missing out)\b/i.test(words)&&!/\u2014/.test(words),
    tag+'no lock says a locked tier is a lower person, and none pressures: the view is part of a tier, payment is not mastery, '+words.slice(0,160));
   ok(err.length===0,tag+'no page errors, '+err.slice(0,2).join(' | '));
+
+  /* ---- 13 · THE PRACTITIONER'S OWN FIGURE CARRIES NO LOCK ---- */
+  /* round [Phase 1]: the body figure reads a client's own structure, never
+     the practitioner's plan, so a tier that cannot see its own Body still
+     reads every client's figure in full. SIGHT has no row for this page at
+     all; this checks that readSeenOf's own lock never reaches it by way of
+     some shared selector, on the tier that would feel it first if it did. */
+  await as('free');
+  await pg.evaluate(()=>{pracSwitch(true); setTab(TAB.PRACTITIONER);});
+  await pg.waitForTimeout(400);
+  const figLock=await pg.evaluate(()=>{
+   const host=document.getElementById('prac');
+   return {n:host?host.querySelectorAll('[data-lock]').length:-1,
+    rings:host?host.querySelectorAll('.pr-fig-hit').length:0};});
+  ok(figLock.n===0,tag+'no [data-lock] lands on the practitioner figure on the lowest tier, got '+figLock.n);
+  ok(figLock.rings>0,tag+'the figure still draws its own pressable rings, got '+figLock.rings);
   await pg.close();}}
 
 module.exports={lockGate};

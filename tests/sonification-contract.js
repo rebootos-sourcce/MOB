@@ -21,17 +21,22 @@ function runSonificationContract(E){
    eq(r.key,'address:'+n.i,'stable address key');
    eq(r,E.sonifyRegister({kind:'address',id:n.i,x:123,y:456,charge:10,surface:'body'},mode),'presentation-independent result');
    if(r.hz===null){counts[mode].unassigned++;eq(r.source,'field-unassigned','unassigned provenance');}
-   else {counts[mode].assigned++;yes(Number.isFinite(r.hz)&&r.hz>=396&&r.hz<=963,'bounded carrier');}
+   else {counts[mode].assigned++;yes(Number.isFinite(r.hz)&&r.hz>=174&&r.hz<=1185,'bounded carrier');
+    /* the seven seats keep 396 to 963; only the four field anchors sit past them */
+    yes(/^Field/.test(n.b)?r.source==='field-anchor':r.hz>=396&&r.hz<=963,'somatic carriers stay inside the seats');}
   });
   E.FLOWSEAT.forEach(function(s){
    var r=E.sonifyRegister({kind:'chakra',id:s.k},mode);
    eq([r.hz,r.key,r.source],[s.hz,'chakra:'+s.k,'seat-anchor'],'chakra anchor');
   });
-  eq(counts[mode],{assigned:108,unassigned:4},'coverage');
+  /* ONE TONE PER ADDRESS, ruled by the owner, 4 December. This held 108
+     assigned and 4 unassigned, and 60 distinct carriers among the 108. */
+  eq(counts[mode],{assigned:112,unassigned:0},'coverage');
+  eq(new Set(E.NODES.map(function(n){return E.sonifyRegister({kind:'address',id:n.i},mode).hz;})).size,112,'one distinct tone per address');
   var group=E.sonifyGroup([112,1,2,1],mode);
   eq(group,E.sonifyGroup([2,1,112],mode),'group order and dedupe');
   eq(group.members.map(function(r){return r.id;}),[1,2,112],'retain every member');
-  eq(group.members[2].hz,null,'unassigned group member stays unassigned');
+  eq([group.members[2].hz,group.members[2].source],[174,'field-anchor'],'a field anchor carries its own tone');
   eq(E.sonifyLink('sab:example',[2,1],mode),E.sonifyLink('sab:example',[1,2],mode),'semantic link stable');
   yes(E.sonifyLink('sab:example',[1],mode).key!==E.sonifyLink('sab:other',[1],mode).key,'relationship identity separate');
   eq(E.sonifyLink('',[1],mode),null,'invalid relationship');
