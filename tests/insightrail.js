@@ -357,7 +357,7 @@ async function gate(browser,file,ok){
   'RELEASE: it opens Imprints with exactly this selection\'s addresses picked, an older pick cleared, the release panel drawn and no run started, '+JSON.stringify(rel));
 
  /* THE REPEAT BLOCKS ARE GONE FROM EVERY SURFACE, and nothing renders after Selection */
- const surf=await pg.evaluate(async()=>{
+ const surfR=await pg.evaluate(async()=>{
   const out=[]; const tabs=TABDEF.map(t=>t.k).concat(Object.keys(TABEXTRA||{}).map(k=>TABEXTRA[k].k));
   const dupe=(a)=>a.filter((x,i)=>a.indexOf(x)===i);
   for(const k of dupe(tabs)){
@@ -369,17 +369,27 @@ async function gate(browser,file,ok){
    const after=kids.slice(selI+1).filter(e=>e.getBoundingClientRect().height>0&&getComputedStyle(e).display!=='none'&&!e.classList.contains('rfold'));
    out.push({k,selI,after:after.map(e=>e.id||e.getAttribute('data-sec')||e.className),
     bad:!!rp.querySelector('#eshelf,#run,#fire,[data-sec="flow"],[data-sec="running"],[data-sec="laws"]')});}
-  return out;});
- ok(surf.length>=8&&surf.every(s=>s.selI>=0&&s.after.length===0&&!s.bad),
-  'AFTER: on every surface nothing renders after Selection and Flow, Seats, Running now and the Laws are not on the rail, '
-  +JSON.stringify(surf.filter(s=>s.selI<0||s.after.length||s.bad).slice(0,3))+' of '+surf.length);
+  return {rows:out, prac:TAB.PRACTITIONER};});
+ /* THE PRACTITIONER PAGE IS THE ONE NAMED EXCEPTION, round [Phase 1], his own
+    words quoted in CLAUDE.md: "the right rail is our system information
+    window," What is running in front of Selection and Notes behind it, in
+    that order, on that one tab. Everywhere else the 18 November rule still
+    holds exactly as before: nothing at all after Selection. TAB only exists
+    inside the page, so its own value for Practitioner rides out with the
+    rows rather than being read a second time out here, where it is not
+    defined at all. */
+ const surf=surfR.rows, afterOk=s=>s.k===surfR.prac?JSON.stringify(s.after)==='["prnotes"]':s.after.length===0;
+ ok(surf.length>=8&&surf.every(s=>s.selI>=0&&afterOk(s)&&!s.bad),
+  'AFTER: on every surface nothing renders after Selection, Practitioner excepted for Notes, and Flow, Seats, Running now and the Laws are not on the rail, '
+  +JSON.stringify(surf.filter(s=>s.selI<0||!afterOk(s)||s.bad).slice(0,3))+' of '+surf.length);
  /* EVERYWHERE, 29 November, his words: the info rail is on the right "regardless
     of the section of the app that they're in", Source AI at its very top, then
     the patterns parent to child. Measured before it was built, the Insight
     section was missing on the Journal, Imprints and Ritual. On every page on the
     bar but two the column is drawn, the Insight section is its first visible
     section, the Talk control stands first in it (stepped aside on the Journal,
-    which is the conversation), and the Chain is a line of real rungs, each a
+    which is the conversation, and on the Summary, where Source AI talks in
+    place since 30 November, ui/sumtalk.js), and the Chain is a line of real rungs, each a
     tap tall, each kind word carrying its meaning. The Wisdom school keeps its
     own rail (tests/kbtable.js) and Clients carries the client's
     (tests/practitioner.js). */
@@ -391,7 +401,7 @@ async function gate(browser,file,ok){
    const secs=[...document.querySelectorAll('#rpanel>.lsec')].filter(vis).sort((a,b)=>a.getBoundingClientRect().top-b.getBoundingClientRect().top);
    const you=document.querySelector('#rpanel .lsec[data-sec="you"]'), h=document.getElementById('sumhello');
    const rungs=[...document.querySelectorAll('#inspath .ich-r')];
-   out.push({nm:t.nm, col:vis(document.getElementById('rcol')), first:secs.length?secs[0].getAttribute('data-sec'):'',
+   out.push({nm:t.nm, aside:t.k===TAB.STORY||t.k===TAB.SUMMARY, col:vis(document.getElementById('rcol')), first:secs.length?secs[0].getAttribute('data-sec'):'',
     hello:vis(h), helloFirst:vis(h)?[...you.querySelector('.lsec-bd').children].filter(vis)[0]===h:null,
     rungs:rungs.length, low:rungs.filter(r=>r.getBoundingClientRect().height<44).length,
     bare:rungs.filter(r=>r.classList.contains('ich-up')?[...r.querySelectorAll('.ich-c')].some(c=>!c.getAttribute('data-tip')):!(r.querySelector('.ich-k')||{getAttribute:()=>''}).getAttribute('data-tip')).length,
@@ -422,7 +432,7 @@ async function gate(browser,file,ok){
   return out;});
  const wrong=every.filter(e=>e.nm==='Journal'
   ?(e.col||!e.full||!e.full.col||e.full.first!=='you'||e.full.rungs!==0||!e.full.sum)
-  :(!e.col||e.first!=='you'||e.rungs<3||e.low||e.bare||!e.head||!(e.hello&&e.helloFirst)));
+  :(!e.col||e.first!=='you'||e.rungs<3||e.low||e.bare||!e.head||(e.aside?e.hello:!(e.hello&&e.helloFirst))));
  ok(every.length>=9&&wrong.length===0,
   'EVERYWHERE: the rail, Insight first, Talk to Source AI at its top and the Chain under the reading, on every page on the bar, '
   +JSON.stringify(wrong.slice(0,3))+' of '+every.length);

@@ -1704,7 +1704,11 @@ body.punch .tp{font-weight:600}
    this build is actually tested on, the stage itself is narrower than this
    and the cap never engages. Read the width off the run rather than this
    comment, the way the project already asks of a count. */
-.sum-wrap{width:100%;max-width:1880px;margin:0 auto}
+/* SUPERSEDED, 30 November, by the Summary rebuild: the side column this
+   ceiling made room for is gone, and the page is one centred column of 720
+   (ONE CENTRED COLUMN, below). Declared once, here, so tests/design.js does
+   not find the same name setting max-width twice. */
+.sum-wrap{width:100%;max-width:720px;margin:0 auto}
 
 /* the glance strip. every reading the product makes, in one row. */
 .s-glance{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:20px;
@@ -2644,7 +2648,13 @@ body.punch .crb-v{border-color:transparent;background:var(--c);color:var(--on-ac
  padding:2px;border-radius:999px;background:var(--fb-glass);border:1px solid var(--edge-2);
  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 8px 22px var(--fb-shade)}
 .acc-b{display:flex;align-items:center;gap:8px;background:transparent;border:0;
- padding:0 0 0 14px;border-radius:999px;color:inherit;font:inherit;cursor:pointer;min-height:var(--tap)}
+ padding:0;border-radius:999px;color:inherit;font:inherit;cursor:pointer;min-height:var(--tap)}
+/* THE 14 ON THE LEFT HELD THE WORD OFF THE CAPSULE'S EDGE, and the word came
+   off on 21 November ("just keep the icon of the pill"). Left in, it sat the
+   circle 17 from the left of the capsule and 3 from the right, measured, which
+   is a dead strip on one side and the even spacing he ruled on 16 November
+   broken on the one control left. With it gone the capsule's own 2 is the
+   edge on all four sides. */
 /* AND ACCURACY TAKES NO BOX THE OTHER CIRCLES DO NOT. GB in TASKS.md, his
    words: "The accuracy pill is bigger than everything else. Make all of
    those uniform." Its ring and value pill were already the orb size, DQ's to
@@ -2926,6 +2936,15 @@ body:not(.tab-summary) #lpanel .lsec.ps-plain>.lsec-hd:active{padding:0 2px;back
 .lp-st{flex:0 0 auto;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;
  border:1px solid var(--edge-2);color:var(--dim)}
 .lp-st.lp-confirmed{border-color:var(--accent);color:var(--accent)}
+/* UNANSWERED HAD NO RULE OF ITS OWN, confirmed and declined did (the line
+   above, and .lp-declined in ui/practitioner.js, which draws it dashed),
+   so a pattern waiting for an answer fell back to the bare .lp-st look
+   with no mark saying which state that was. Caught by tests/design.js
+   gate 3 once the Practitioner page started auto opening its first client
+   (round [Phase 1]) and actually rendered one on every sweep; the gap is
+   older than that change, not caused by it. Dotted, between confirmed's
+   solid accent and declined's dashed: waiting is neither yet. */
+.lp-st.lp-unanswered{border-style:dotted}
 .lp-chain{list-style:none;margin:0;padding:2px 12px 12px 12px;display:flex;flex-direction:column}
 .lp-chain li{position:relative;display:grid;grid-template-columns:78px minmax(0,1fr);gap:8px;
  padding:5px 0 5px 18px;font-size:13px;line-height:1.5}
@@ -4049,7 +4068,6 @@ body.punch .s-readbox,body.punch .s-out{background:var(--panel-2);border-color:t
     day slot and the output row to follow the story, the drivers and the birth
     marks, with the detail cards after them. */
  .sum-wrap{display:flex;flex-direction:column}
- .sum-wrap>.sg-today{order:1}
  .sum-wrap>.sg-lead{order:1}
  .sum-wrap>.sg-loop{order:2}
  .sum-wrap>.sg-marks{order:3}
@@ -7134,23 +7152,92 @@ body.tab-story .sum-hello{display:none}
 #sumhello .sth-dot{fill:var(--srcc)}
 #sumhello:hover,#sumhello:focus-visible{background:var(--panel-2)}
 @media (prefers-reduced-motion:reduce){.sum-hello .sth-ring{animation:none}}
-/* TODAY, THE CENTRE'S FIRST ZONE. A silent day (nothing read yet, or a
-   record the moment before its day is frozen) takes the whole section with
-   it, so a date never stands over an empty card. */
-.sg-today.dl-empty{display:none}
-.sg-today-c{gap:0}
-.sg-date{margin:0 0 16px;font-family:var(--num);font-size:22px;font-weight:600;line-height:1.25;color:var(--ink)}
-/* THE BLOCKS STAND IN EVEN COLUMNS ACROSS THE CARD. The rail was a 300 pixel
-   column and every sentence here was set for it; across the centre's full
-   width at 1600 one line ran to about 120 characters, twice a readable
-   measure. Columns of at least 300 keep the rail's measure, balance to equal
-   heights so neither side stands longer (CLAUDE.md, "Symmetry in space,
-   everywhere, forever"), and fall to one column on a phone with no rule of
-   their own. The written-at line, the aim and the past days are one thought
-   each and span the card rather than break across a gutter. */
-.sg-today .dl{column-width:300px;column-gap:44px;padding:0}
-.sg-today .dl-blk{break-inside:avoid}
-.sg-today :is(.dl-when,.dl-aim,.dl-bank,.dl-quiet){column-span:all}
+body.tab-summary .sum-hello{display:none}
+/* ---------- the Summary's own column and talk button, 27 November ----------
+   His words: Summary is "who I am today and what Source AI is seeing", the
+   left rail is the person's root energetics as bars stacked on top of each
+   other with the names printed. So on this tab the left column shows its own
+   host (#sumstack, .lown) and nothing else. A folded left column still folds
+   this rail, because the first rule below sets no !important on its own
+   display and body.lshut #lpanel>*:not(.lfold) does.
+   THE RIGHT RAIL STAYS, OVERRIDING THAT PLAN'S "the right rail is struck": on
+   29 November he ruled the right rail is the information rail on every page
+   (ui/inforail.js), which is the newer ruling. What steps aside on this tab is
+   the rail's own Source AI door, the same way it steps aside on the Journal:
+   the conversation is on this page, in place (ui/sumtalk.js), so a second
+   control that walks the person to another page would be two buttons for one
+   act. Team's pick, merged 30 November.
+   The Body and Compass builds write the same rule for their own rails
+   (.lown); on whichever lands second the two lists fold into one :is(). */
+body.tab-summary #lpanel>*:not(.lfold):not(.lown){display:none!important}
+#sumstack{display:none}
+body.tab-summary:not(.lshut) #sumstack{display:block}
+/* THE STACK, one bar per fact, every name printed. A bar is a row of three
+   cells, the mark, the name of the fact, and the value, so the value is the
+   biggest thing in it and a long one (Capricorn, Water Snake) wraps inside
+   its own cell and never under the mark. Equal 8 pixel gaps, the 16 November
+   symmetry ruling. Only the archetypes fill, because only they carry a
+   percent (ui/sumstack.js). */
+.ss-hd{margin:4px 52px 16px 0;font-size:14px;font-weight:600;color:var(--ink)}
+.ss-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.ss-bar{display:grid;grid-template-columns:20px auto minmax(0,1fr);align-items:center;column-gap:10px;
+ min-height:44px;padding:6px 12px;border:1px solid var(--edge);border-radius:var(--r-s);background:var(--sunk)}
+.ss-bar:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ss-fill{background:linear-gradient(90deg,color-mix(in srgb,var(--c) 24%,var(--sunk)) calc(var(--v)*1%),var(--sunk) 0)}
+.ss-ic{display:flex;align-items:center;justify-content:center}
+.ss-ic svg{width:20px;height:20px;fill:none;stroke:var(--mid);stroke-width:1.6}
+.ss-g{font-size:18px;line-height:20px;color:var(--mid)}
+.ss-k{font-size:13px;color:var(--dim)}
+.ss-v{font-size:15px;font-weight:500;color:var(--ink);text-align:right;min-width:0;overflow-wrap:anywhere}
+.ss-x{display:block;font-size:12px;font-weight:400;color:var(--dim)}
+.ss-f{font-style:normal;font-variant-numeric:tabular-nums;margin-left:6px}
+.ss-miss{grid-column:2/4;font-size:12px;color:var(--dim)}
+/* ONE CENTRED COLUMN, so the space either side of the Reading is equal and a
+   line stays readable (the width itself is declared once, at .sum-wrap above).
+   The name sits left and the Source AI button right on
+   the first line. */
+.sg-name{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 24px}
+.sg-name .s-pl-l{min-width:0}
+/* THE TALK BUTTON, ON THE SUMMARY. The Journal's own control (.st-hello above)
+   drawn the same three circles in the same order, ring not fill, so it reads as
+   one control and not a second design for the same act. Symbol first and the
+   name second; what it does is one hover or tap away in its tip. It talks in
+   place (ui/sumtalk.js) and never takes the person to another page. */
+.sum-talk{display:flex;align-items:center;gap:12px;flex:0 0 auto;min-height:44px;
+ padding:4px 14px 4px 8px;border:1px solid var(--edge);border-radius:12px;
+ background:none;color:var(--ink);font:inherit;font-size:14px;font-weight:500;
+ cursor:pointer;outline-offset:4px;
+ transition:border-color var(--t-surface) var(--ease-out)}
+.sum-talk:hover,.sum-talk:focus-visible{border-color:var(--accent)}
+.sum-talk svg{flex:0 0 auto;width:36px;height:36px;overflow:visible}
+.sum-talk .sth-ring{fill:none;stroke:var(--dim);stroke-width:1.6;opacity:.55;
+ transform-origin:50% 50%;animation:sthBreathe 5.2s ease-in-out infinite}
+.sum-talk .sth-ring2{fill:none;stroke:var(--accent);stroke-width:1;opacity:0;
+ transform-origin:50% 50%;transition:opacity var(--t-surface) var(--ease-out)}
+.sum-talk .sth-dot{fill:var(--dim);transition:fill var(--t-surface) var(--ease-out)}
+.sum-talk:hover .sth-ring,.sum-talk:focus-visible .sth-ring{stroke:var(--accent);opacity:.85}
+.sum-talk:hover .sth-ring2,.sum-talk:focus-visible .sth-ring2{opacity:.4}
+.sum-talk:hover .sth-dot,.sum-talk:focus-visible .sth-dot{fill:var(--accent)}
+/* speaking: both rings in the accent. listening: the dot in the accent and the
+   outer ring pulses. Greyed: the rings dim and nothing breathes. */
+.sum-talk[data-talk=speak] .sth-ring,.sum-talk[data-talk=speak] .sth-ring2{stroke:var(--accent);opacity:.85}
+.sum-talk[data-talk=listen] .sth-dot{fill:var(--accent)}
+.sum-talk[data-talk=listen] .sth-ring2{stroke:var(--accent);animation:sumTalkPulse 1.6s ease-in-out infinite}
+.sum-talk[aria-disabled=true]{cursor:default}
+.sum-talk[aria-disabled=true] .sth-ring{stroke:var(--dim);opacity:.4;animation:none}
+.sum-talk[aria-disabled=true] .sth-ring2{opacity:0}
+.sum-talk[aria-disabled=true]:hover{border-color:var(--edge)}
+@keyframes sumTalkPulse{0%,100%{opacity:.2;transform:scale(1)}50%{opacity:.7;transform:scale(1.06)}}
+@media (prefers-reduced-motion:reduce){.sum-talk .sth-ring,.sum-talk[data-talk=listen] .sth-ring2{animation:none}}
+/* THE CONVERSATION, under the name and above the Reading, and only while there
+   are turns. Source AI's rows wear her mark (.src-ai, one concept, one mark);
+   the person's are upright and in the ink. */
+.sum-talkp{display:flex;flex-direction:column;gap:10px;max-height:260px;overflow:auto;margin:0 0 24px;
+ padding:16px;border:1px solid var(--edge);border-radius:var(--r)}
+.sum-talkp:empty{display:none}
+.sum-talkp p{margin:0;font-size:15px;line-height:1.5}
+.sum-talkp .me{align-self:flex-end;max-width:80%;text-align:right;color:var(--ink)}
+.sum-talkp .me.live{color:var(--dim)}
 .dl{padding:2px 2px 0}
 .dl-when{font-size:13px;line-height:1.6;color:var(--dim);margin:2px 0 16px}
 .dl-blk{margin:0 0 15px}
@@ -12156,90 +12243,20 @@ body.rail2 .rbar .rb-row,body.rail2 .rbar::before{pointer-events:none}
    switch, and by the media query for a page whose script is late */
 .sx.sx-still *,.sx.sx-still *::after{transition:none!important;animation:none!important}
 @media (prefers-reduced-motion:reduce){.sx *,.sx *::after{transition:none!important;animation:none!important}}
-/* ============================================================
-   THE SUMMARY'S LEFT RAIL IS ONE FLAT READING, 20 November, his words: "On
-   the left side panel, I want a person's celestial information down to their
-   archetypes exposed with their percents. So no nested tables, everything's
-   just visible. The elements that they are not are dimmed out... get rid of
-   everything beneath Psyche."
-
-   Scoped to body.tab-summary and nothing else, because this rail is shared
-   by every tab: the Field keeps its folds, its Matrix, Superego and Action,
-   and its own choice of what is open.
-
-   FLAT. Root Energetics, Awareness and What is running stand open with no
-   fold on them, which overrides the EZ ruling that Root Energetics opens
-   closed on this tab only. The four systems' lines all show, so the four
-   system switches that hid them have nothing to switch and go. The folded
-   two line summary (#awsum) goes, because the grids it summarised are open.
-   The archetypes are one grid: #ar1 already marks the primary as pressed and
-   every secondary as data-r 2 (syncSoul, ui/panels.js), so #ar2 printed the
-   same twelve circles a second time to say what the first grid says.
-
-   FOUR LEVELS, FOUR NAMES. Celestial, Root, Domain, Archetype, the order the
-   reading runs from the sky down, on even spacing so no level sits flush on
-   the one above it (CLAUDE.md, "Symmetry in space, everywhere, forever").
-
-   LIT AND DIM (ui/railtiles.js, rlSumPaint). A dim mark keeps its row, its
-   ring size and its gutter, so the grid does not move when a choice does.
-   Nothing is faded with opacity: Sol measured ink at 40 percent on --panel
-   at 3.40, under the floor, where --dim holds 5.30. The ring mixes the seat
-   colour thirty percent into --dim, the mark inside it is --dim, and the
-   seat's dot beside a domain goes; the seat colour never goes on a name. A dim mark does not breathe, because breath on this rail says a
-   circle carries real weight and a dim one is not his.
-   ============================================================ */
-body:not(.tab-summary) #lcol .sum-only,body:not(.tab-summary) #lcol .sum-lvl{display:none}
+/* THE SUMMARY'S LEFT RAIL WAS ONE FLAT READING until 27 November, a run of
+   rules that dimmed what a person was not and opened Root Energetics, Awareness
+   and What is running with no fold on them. All of it went with the rail's
+   old content: the column shows #sumstack alone now (ui/sumstack.js, and
+   "the Summary's own column" above), so there is nothing left for those rules
+   to style. The one that stays is the level headings: they are still in the
+   document inside Root Energetics, and ui/railtiles.js reads them, so they
+   stay hidden everywhere. */
+#lcol .sum-lvl{display:none}
 /* Celestial names one of the two things Root Energetics holds since 30
    November, his words, "a person will see their celestial and
    psychospiritual nested in there", so off the Summary it stands as the
    label over #spirit that Psychospiritual's header is over the grids */
 body:not(.tab-summary) #lcol .sum-lvl.re-lvl{display:block}
-/* Matrix, Superego and Action were taken off here by key until 30 November,
-   when they left the markup (shell/body.html); only the empty What is
-   running still is */
-body.tab-summary #lcol .lsec[data-sec=run].sum-empty{display:none}
-/* and on a page with nothing read, What is running is empty and is the only
-   thing under Psyche here, so the heading goes with it rather than stand over
-   nothing */
-body.tab-summary #lcol:has(.lsec[data-sec=run].sum-empty) .rblk[data-blk=psyche]{display:none}
-body.tab-summary #lcol .lsec:is([data-sec=energetics],[data-sec=soul],[data-sec=run]) .lsec-bd{display:block}
-body.tab-summary #lcol .lsec:is([data-sec=energetics],[data-sec=soul],[data-sec=run]) .lsec-hd{
- pointer-events:none;cursor:default;color:var(--ink)}
-body.tab-summary #lcol .lsec:is([data-sec=energetics],[data-sec=soul],[data-sec=run]) .lsec-hd i{display:none}
-body.tab-summary #lcol #awsum,
-body.tab-summary #lcol #ar2,
-body.tab-summary #lcol .ar-sec,
-body.tab-summary #lcol #rootlegend,
-body.tab-summary #lcol .lsec[data-sec=soul] .tier1:not(.sum-lvl),
-body.tab-summary #spirit .sp-sys{display:none}
-body.tab-summary #spirit .sp-line[hidden]{display:flex}
-/* with the four switches gone the birth's own mark was left alone at the far
-   end of an empty row; it stands where the tiles under it start, the line
-   mark's 16 and the line's gap of 10 in from the edge */
-body.tab-summary #spirit .sp-born{margin-left:26px}
-body.tab-summary #lcol .sum-lvl{display:block;margin:20px 0 10px;color:var(--dim)}
-body.tab-summary #lcol .lsec-bd>.sum-lvl:first-child{margin-top:4px}
-/* the caption under each grid names what is lit, in ink, and the archetype's
-   figure beside its name, in tabular figures so two of them stand level */
-body.tab-summary #lcol .cap{min-height:0;margin:10px 0 0}
-body.tab-summary #lcol #capD b{color:var(--ink)!important;font-weight:500}
-body.tab-summary #capA .rl-lit{display:inline-flex;align-items:baseline;gap:6px;margin-right:14px}
-body.tab-summary #capA .rl-lit b{color:var(--ink);font-weight:500}
-body.tab-summary #capA .rl-fig{font-style:normal;color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
-/* dim */
-body.tab-summary #lcol .ib.rl-off{cursor:default}
-body.tab-summary #lcol .ib.rl-off svg:not(.ib-arc){stroke:var(--dim)}
-body.tab-summary #lcol .ib.rl-off .rt{display:none}
-body.tab-summary #lcol .ib.rl-off .ib-arc .val{stroke:color-mix(in srgb,var(--c) 30%,var(--dim));opacity:1}
-body.tab-summary #lcol .ib.rl-off .ib-arc,
-body.tab-summary #lcol .ib.rl-off::after{animation:none}
-body.tab-summary #lcol .rootb.rl-off{color:var(--dim);font-weight:400;cursor:default;
- border-color:var(--edge);background:transparent}
-body.tab-summary #lcol .rootb.rl-off svg{stroke:color-mix(in srgb,var(--rc) 30%,var(--dim))}
-body.tab-summary #lcol .rootb.rl-off::after{display:none}
-body.tab-summary #lcol .rootb:not(.rl-off):not([aria-pressed=true]){color:var(--ink);font-weight:500}
-body.tab-summary #spirit .sp-tile.rl-off{color:var(--dim)}
-
 /* THE CLIMB (ui/cone.js, clSvg). The board takes the canvas's own box; the
    canvas keeps its size underneath and is not shown, so "The figure" swaps
    back without a relayout. */

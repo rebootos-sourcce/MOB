@@ -106,7 +106,9 @@ function lockSees(k){ return planSees(lockPlan(),k,lockGift()); }
    switch: the key kept the rung's old name when the owner gave the word
    Character to the whole of it, 23 October, because a key is identity */
 const LOCK_OF_LAYER={saboteurs:'sab',complexes:'cx',hyper:'hy',character:'sup',
- sab:'sab',cx:'cx',hy:'hy',sup:'sup',masks:'mask',mask:'mask',registers:'reg',reg:'reg',
+ /* masks and mask left this table on 3 December with the masks' SIGHT row:
+    open to every tier, so the Body's masks overlay is never padlocked */
+ sab:'sab',cx:'cx',hy:'hy',sup:'sup',registers:'reg',reg:'reg',
  /* the Kundalini's computation is real (engine/rise.js, 27 October); its
     screen is not built yet, so SIGHT still carries it built:false and
     sightRows() still leaves it off the tiers page. This entry only readies
@@ -259,15 +261,10 @@ function readSeenSig(r){
  var ring=(Array.isArray(r.maskRing)?r.maskRing:[]).map(function(m){return m?m.nm+'~'+Math.round((+m.w||0)*10):'';}).join(',');
  return [all(r.sabs),all(r.cxs),all(r.hys),all(r.sups),r.psychopathy?r.psychopathy.named+one(r.psychopathy):'',ring,r.pi+'/'+r.si].join('|');}
 
-/* THE DOORS. A page that is locked has its button in the bar greyed too, so the
-   lock is on the way in as well as on the page. Painted on every render and in
-   setTab, because a payment or a lapse moves the plan with a surface already
-   open. TAB.MASKS is looked up by its integer and the button by its data-tabk,
-   never by where either sits. */
-function lockTabs(){
- if(typeof document==='undefined')return;
- var b=document.querySelector('.tabtop[data-tabk="'+TAB.MASKS+'"]');
- if(b)lockApply(b,'mask');}
+/* THE DOORS WERE lockTabs, which greyed the Character door below the tier
+   that carried the masks. It was the only door a plan locked, and his 3
+   December ruling opened the masks to every tier ("The masks, let's have it
+   open to everyone.", DECISIONS.md), so it and its two callers are gone. */
 
 /* ---- the one handler ---- */
 /* A press on a locked control explains and does not act, on every pointer. It

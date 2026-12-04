@@ -387,6 +387,49 @@ console.log('\n=== 8 \u00b7 the tap floor. 44 by 44, every interactive element. 
  await page3.close();
 }
 
+console.log('\n=== 8b · the Practitioner page\'s own targets, gate 8 cannot see ===');
+/* GATE 8 WALKS button,select,input,textarea,[role=tab], and a place ring on
+   the body figure (ui/practitioner.js, pracFig) is none of those: it is an
+   svg shape with role="button", because a 112-address figure drawn as a
+   grid of real <button>s would break the figure's own geometry. Its hit
+   target is the part of a place's reach nearer to it than to any other
+   place (pracFigCells), so this reads that reach, data-reach, rather than a
+   bounding rect: the plan's own floor is 22px of radius, measured against
+   the figure's narrowest rendered width, a 390px phone showing one view.
+   It read the attribute r while each target was a whole disc of that
+   radius, and the discs overlapped one another, which tests/collide.js
+   caught at 1600; the reach is the same number, kept, now cut between
+   neighbours instead of drawn over them. */
+{
+ const page3b=await browser.newPage({viewport:{width:390,height:844}});
+ await page3b.goto(FILE,{waitUntil:'load'}); await booted(page3b); await page3b.waitForTimeout(900);
+ const rings=await page3b.evaluate(async()=>{
+  pracSwitch(true); setTab(TAB.PRACTITIONER); await new Promise(r=>setTimeout(r,250));
+  /* the left column starts shut on his own ruling (GO, ui/ui.js colFold),
+     so its own pills are opened here or offsetParent would filter every
+     one of them out and the check below would pass on nothing to check */
+  if(document.body.classList.contains('lshut'))document.getElementById('lfold').click();
+  await new Promise(r=>setTimeout(r,150));
+  const hits=[...document.querySelectorAll('#prac .pr-fig-hit')];
+  if(!hits.length)return {n:0,bad:[],pills:0,days:0};
+  const svg=document.querySelector('#prac svg.pr-fig-ov');
+  const sr=svg.getBoundingClientRect(), vb=svg.viewBox.baseVal;
+  const px=sr.width/vb.width;
+  const bad=hits.filter(h=>!(+h.getAttribute('data-reach')*px>=22))
+   .map(h=>Math.round(+h.getAttribute('data-reach')*px));
+  const pills=[...document.querySelectorAll('#lpanel .pr-sort button,#lpanel .pr-rail-h button')]
+   .filter(b=>b.offsetParent).map(b=>b.getBoundingClientRect())
+   .filter(r=>r.width<44||r.height<44).length;
+  const days=[...document.querySelectorAll('#prrun .pr-day')].filter(b=>b.offsetParent)
+   .map(b=>b.getBoundingClientRect()).filter(r=>r.width<44||r.height<44).length;
+  return {n:hits.length,bad:bad,pills:pills,days:days};});
+ ok(rings.n>0,'the figure draws at least one pressable place ring at 390, got '+rings.n);
+ ok(rings.bad.length===0,rings.bad.length+' place rings read under 22px of radius at 390, '+rings.bad.join(','));
+ ok(rings.pills===0,rings.pills+' left-rail pills (Attention/Name/Clients/Examples) are under the 44px tap floor');
+ ok(rings.days===0,rings.days+' day cells in What is running are under the 44px tap floor');
+ await page3b.close();
+}
+
 console.log('\n=== 9 \u00b7 four lightings, each its own ===');
 /* A lighting is not a skin. Each has to resolve its own tokens and produce its
    own ground, and nothing checked that: snow was asserted by the shots tool and
@@ -978,22 +1021,26 @@ console.log('\n=== the alarm law ===');
     like that it says I am 88 per cent embodied and the colour is not
     symbolic. We have got our ten tiers now, we should have colours that
     reflect those tiers." */
- /* RE-POINTED 20 November, off '.s-pband b' and onto the plate's own ring.
-    The band was sumStatus(), the "Oscillating / Searching / Where it goes"
-    block, and he ruled it off the Summary in his words: "where it says
-    oscillating 50%, just get rid of that entirely." The tier's colour did not
-    leave with it: sumPlate draws the Coherence ring in TIERCOL[r.tier]
-    (ui/summary.js), so the ruling this gate holds is held on the one mark
-    on the page that still carries it. Same assertion, same colour. */
+ /* RE-POINTED AGAIN, 27 November, off the plate's own ring and onto the Tier
+    row of the profile sheet. The first pointing was the Summary's band
+    (.s-pband b, struck 20 November), the second its plate's Coherence ring
+    (struck 27 November with the plate, his words, DECISIONS.md "The Summary is
+    who I am today and what Source AI is seeing"). The tier word still wears
+    its colour somewhere a person reads it: profileSheet's Tier row
+    (ui/panels.js), coloured TIERCOL[r.tier] on its own element. Same
+    assertion, same colour, read where the mark still lives. */
  const tc=await page.evaluate(()=>{
   const r=compute();
-  const e=document.querySelector('#sumbody .s-plate .cr .arc circle:last-child');
-  return {tier:r.tier, want:TIERCOL[r.tier]||null,
-    got:e?getComputedStyle(e).stroke:null};});
+  profileSheet();
+  const row=[...document.querySelectorAll('#sheet-card .sh-row')].find(x=>x.firstChild&&x.firstChild.textContent==='Tier');
+  const e=row&&row.querySelector('b');
+  const out={tier:r.tier, want:TIERCOL[r.tier]||null, got:e?getComputedStyle(e).color:null};
+  try{sheetShut();}catch(x){}
+  return out;});
  ok(tc.want!==null,'every tier has a colour, missing for '+tc.tier);
  const hex2rgb=h=>'rgb('+[1,3,5].map(i=>parseInt(h.substr(i,2),16)).join(', ')+')';
  ok(tc.got===hex2rgb(tc.want),
-   'and the ring on the plate wears it, wanted '+hex2rgb(tc.want)+' got '+tc.got);
+   'and the Tier row of the profile sheet wears it, wanted '+hex2rgb(tc.want)+' got '+tc.got);
 }
 
 /* ============================================================

@@ -13470,7 +13470,21 @@ function undoState(){
     3.98 after, 0.204 after the undo, and 0.204 still after a reload because
     the settle saves it to the record. Copied, because the layer is written
     in place and a shared object would move with it. */
- return {charge:c, replace:o, law:l, work:wk, seed:sd,
+ /* AND THE RELEASE'S CREDIT IS AN INPUT, 4 December. A release writes the
+    record's meter (the lines it opened in meter.unique, the dated firsts,
+    relLines and truthLines) and then one history row in pSaveSnap, all after
+    the undoPush in ui/release.js. This entry took the work and neither of
+    those, so an undone release put the field and CQ back and left the lines
+    counted, the firsts dated and the row in the history: measured headless,
+    meter.unique ["1:limit","1:truth"] and one history row before the undo
+    and exactly the same after it, while engine/avatar.js already told a
+    person that undo restores meter.unique. The meter is copied deep because
+    meterRun writes into it in place. The history is copied shallow, because a
+    row is pushed whole and never written into afterwards, and copying the
+    array rather than its length is what lets redo put the row back. */
+ var mt=(typeof CURP!=='undefined'&&CURP)?(CURP.meter?JSON.parse(JSON.stringify(CURP.meter)):null):undefined;
+ var hs=(typeof CURP!=='undefined'&&CURP&&Array.isArray(CURP.history))?CURP.history.slice():undefined;
+ return {charge:c, replace:o, law:l, work:wk, seed:sd, meter:mt, history:hs,
   addr:Object.assign({},S.addr||{}),
   doms:S.doms.slice(), arcs:S.arcs.slice(), roots:S.roots.slice(),
   dom:S.dom, a1:S.a1, a2:S.a2};}
@@ -13506,6 +13520,11 @@ function undoApply(s){
  if(s.work!=null&&typeof CURP!=='undefined'&&CURP)CURP.work=JSON.parse(JSON.stringify(s.work));
  /* and an entry taken before the seed rode with it leaves the seed alone */
  if(s.seed!==undefined&&typeof CURP!=='undefined'&&CURP)CURP.seed=s.seed?JSON.parse(JSON.stringify(s.seed)):null;
+ /* the meter and the history the same way: an entry taken before they rode
+    with it leaves them alone. A null meter is restored as null only if the
+    record had none, which schema.js fills on the next load. */
+ if(s.meter!==undefined&&typeof CURP!=='undefined'&&CURP)CURP.meter=s.meter?JSON.parse(JSON.stringify(s.meter)):s.meter;
+ if(Array.isArray(s.history)&&typeof CURP!=='undefined'&&CURP)CURP.history=s.history.slice();
  /* and an entry taken before the address layer rode with it leaves the layer
     alone, which is what undo did for every entry until this */
  if(s.addr&&typeof s.addr==='object')S.addr=Object.assign({},s.addr);
@@ -14625,10 +14644,13 @@ function childFound(r){
    THE TIERS OF THE TWO THAT ARE NOT RUNGS. The owner ruled the point cloud
    on 1 October, in answer to the question this table asked: "Tier three
    unlocks the point cloud." That is the Compass's Registers view, so reg is
-   tier three. He has not named a tier for the masks, which he listed with
-   "how the point cloud is expressed or the child masks", so the masks are
-   PROPOSED at tier three, where the super complex that lights them sits.
-   That one is still open, and moving it is one word in this table.
+   tier three. The masks were PROPOSED at tier three, where the super complex
+   that lights them sits, until he named them on 3 December: "The masks,
+   let's have it open to everyone." (DECISIONS.md, "Masks opens to every
+   tier".) So their row is gone from this table, which is the table of what
+   a tier sells, and every lockSees('mask') under ui/ went with it. Not
+   need:'free': that sells the masks as free's own addition on the tiers
+   page and breaks the floor the gate holds, that free adds nothing.
 
    THE FOURTH RUNG IS super complexes, 23 October. It was character, and the
    owner ruled the word for the rung above the hyper complex is super complex
@@ -14648,9 +14670,7 @@ const SIGHT=[
  {k:'kund', nm:'the Kundalini', need:'two', layer:false, built:false,
   what:'How far the Kundalini has risen up your seven assemblage points.'},
  {k:'reg', nm:'the registers', need:'three', layer:false,
-  what:'The registers, your point cloud: where each pattern sits in the compass.'},
- {k:'mask', nm:'the masks', need:'three', layer:false,
-  what:'The six masks, and how your chain lights each one.'}];
+  what:'The registers, your point cloud: where each pattern sits in the compass.'}];
 /* the rows a person can be told about: the table less any with no surface */
 function sightRows(){ return SIGHT.filter(function(g){return g.built!==false;}); }
 const SEE_ORDER=SIGHT.filter(function(g){return g.layer;}).map(function(g){return g.k;});

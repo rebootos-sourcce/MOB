@@ -204,7 +204,12 @@ function setTab(i){
  if(S.tab===TAB.SUMMARY&&i!==TAB.SUMMARY){
   var sb=$('sumbody'); if(sb)sb.innerHTML='';
   /* and its side column, today's sentences, for the same reason */
-  if(typeof sumDayClear==='function')sumDayClear();}
+  if(typeof sumDayClear==='function')sumDayClear();
+  /* the left rail's bars carry an archetype's figure, so they go with the
+     page for the same reason, and what Source AI was saying here ends and is
+     not kept (ui/sumtalk.js) */
+  if(typeof sumStackClear==='function')sumStackClear();
+  if(typeof sumTalkReset==='function')sumTalkReset();}
  if(S.tab===TAB.ANALYTICS&&i!==TAB.ANALYTICS){
   var ab=$('ana'); if(ab)ab.innerHTML='';}
  /* and Knowledge hands the drill panel back to the rail, which it lends to
@@ -348,8 +353,6 @@ function setTab(i){
     in a list that could be a different length than TABDEF. */
  document.querySelectorAll('.tabtop').forEach(function(x){
   x.setAttribute('aria-pressed',+x.getAttribute('data-tabk')===i);});
- /* a door above the plan is greyed again after the loop wrote its pressed state */
- lockTabs();
  /* the folded bar on a phone names the surface, GF. Settings has no tab of
     its own, so the folded bar says the button that opened it. */
  var nn=$('navnow');
@@ -383,6 +386,17 @@ function setTab(i){
      nothing in the rail any more. */
   /* the Character page's words are the right rail's own section, round PE */
   WANT[TAB.MASKS]={right:['chr']};
+  /* the Clients rail is the left column's only section on Practitioner and
+     the only place Invite is drawn. Its markup says open (shell/body.html,
+     data-sec="prlist"), but paintSections repaints every section from
+     OPENSEC and prlist was in neither set, so it arrived folded inside a
+     column that had just been opened for it: a fresh practitioner saw one
+     header and no way to reach a client, which tests/praclive.js met as an
+     Invite button that was in the document and never visible. What is
+     running (prrun) on the right is the same markup, the same miss and the
+     only place New ritual is drawn, which P5 met next. Notes is drawn
+     folded in the markup and stays so. */
+  WANT[TAB.PRACTITIONER]={left:['prlist'],right:['prrun']};
   /* the Summary seeded the rail's Today section open here until 21 November,
      when Today moved into the page's own centre (sumToday, ui/summary.js).
      A centre zone has no fold to open, so the Summary seeds nothing. */
@@ -432,9 +446,11 @@ function setTab(i){
     called both on entry to Summary, back when Analytics had no door of its
     own and rode in on Summary's arrival; now each tab renders only itself,
     the same shape as every other entry below. */
- /* and entering the Summary is the open that freezes today's summary, once
-    a local day, after the page is painted and never inside its render */
- if(i===TAB.SUMMARY){sumRender(); if(typeof sumDayOpen==='function')sumDayOpen();}
+ /* NO DAY IS SAVED HERE ANY MORE, 27 November. Entering the Summary used to
+    be the open that froze today's summary (sumDayOpen), once a local day.
+    Today's fields are struck from the page, and a day nobody sees is not a
+    record of a day, so nothing writes it from here. */
+ if(i===TAB.SUMMARY){sumRender();}
  else if(i===TAB.ANALYTICS)anaRender();
  /* THE COMPASS HAS A FRONT DOOR. It was three clicks deep: click one end of
     the cone marker on the Field stage, then a button inside the drill that
