@@ -203,6 +203,25 @@ g('CLAIM · a line drawn without its claim is read against the ledger’s; a cla
  ok(ns(srcVetLine('Does that fit?',{text:t,ledger:no,kind:'talk',target:seat})).indexOf(16)>=0,'asking about it again is held by 16');
  ok(srcVetLine('Got it, that is not you.',{text:t,ledger:no,kind:'talk',target:seat}).ok,'saying the no back is not pressing, and passes');}
 
+g('ECHO · the person’s own sentence said back is theirs; the same words from Source AI are not');
+/* tests/srcchat.js caught 13 and 14 holding the composers' turned round
+   clauses on the first merged run. Each pair below is one the composers
+   really say (srcchat's own fixtures) and passes; each line after them is the
+   same kind of words with no sentence of the person's under them, and is
+   held, so the exemption is the echo and nothing wider. */
+{[['I am looking forward to the trip, but I will miss home.','You are looking forward to the trip, but you will miss home.'],
+  ['My friend said she felt angry.','Your friend said she felt angry.'],
+  ['I used to want to leave, but now I want to stay.','You used to want to leave. Now you want to stay.'],
+  ['I think I will be fine.','You will be fine.'],
+  /* the composer's own line, opened contraction and all, as the page said it */
+  ['I am looking forward to the trip, but I will miss home.','You\u2019re looking forward to the trip, but you will miss home.']].forEach(([t,l])=>{
+  const r=srcVetLine(l,ctxOf(t,{last:t}));
+  ok(r.ok,'their own sentence said back passes: '+JSON.stringify(l)+' '+JSON.stringify(r.fails.map(f=>f.n+' '+f.why)));});
+ [['I was scared at work.','You will be fine.',14],['I was scared at work.','She felt angry too.',13],
+  ['I will miss home.','You will miss home and it will pass.',14],['I am a failure.','You are a failure.',12]].forEach(([t,l,n])=>{
+  const r=srcVetLine(l,ctxOf(t,{last:t}));
+  ok(ns(r).indexOf(n)>=0,'not their sentence, held by '+n+': '+JSON.stringify(l)+' got '+JSON.stringify(ns(r)));});}
+
 g('KIND · a card is the person’s own voice, a reading names its pattern, an unknown kind is held');
 {const t='I was afraid all night.';
  const feel='I feel safe in my body.';

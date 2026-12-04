@@ -32385,6 +32385,40 @@ function srcLineCanon(){
  SRC_LINE_CANON=Object.keys(s).sort();
  return SRC_LINE_CANON;}
 
+/* THE PERSON'S OWN SENTENCE, SAID BACK, IS THEIRS. The composers say a
+   person's clause back turned to the second person ("I will miss home" comes
+   back "you will miss home", "My friend said she felt angry" comes back
+   "Your friend said she felt angry"), and tests/srcchat.js caught 13 and 14
+   holding both on the first merged run: read as Source AI predicting and as
+   Source AI speaking for the friend, when every word was the person's. So a
+   sentence of the line that is, word for word, a sentence the person said
+   with only the person turned round is not read by 13 or 14. Four words at
+   least, so "you will" alone never matches, and never by 12: a label said
+   back is still a label in Source AI's mouth, and point 6 already has its
+   own rule for words the person said. */
+/* Contractions are opened on both sides first: the composers say "You're
+   looking forward" to "I am looking forward", one word against two, and the
+   page gate's second run held it on exactly that. */
+var SRC_LINE_TURN={you:['i','me'], your:['my'], yours:['mine'], yourself:['myself'], are:['am'], were:['was']};
+var SRC_LINE_OPEN={youre:'you are', youll:'you will', youve:'you have', youd:'you would',
+ im:'i am', ill:'i will', ive:'i have', id:'i would'};
+function srcLineOpen(s){
+ return String(s||'').trim().split(' ').filter(Boolean).map(function(w){return SRC_LINE_OPEN[w]||w;}).join(' ').split(' ');}
+function srcLineEcho(sentence,said){
+ var a=srcLineOpen(normMap(sentence).s), b=srcLineOpen(said);
+ if(a.length<4)return false;
+ var eq=function(x,y){return x===y||(SRC_LINE_TURN[x]||[]).indexOf(y)>=0;};
+ for(var i=0;i+a.length<=b.length;i++){
+  var j=0; while(j<a.length&&eq(a[j],b[i+j]))j++;
+  if(j===a.length)return true;}
+ return false;}
+/* a list's hits, read a sentence at a time, leaving out the person's own */
+function srcLineFind(bare,list,said){
+ var out=[];
+ qcSentences(bare).forEach(function(x){
+  if(srcLineEcho(x,said))return;
+  qcFind(' '+normMap(x).s.trim()+' ',list).forEach(function(w){if(out.indexOf(w)<0)out.push(w);});});
+ return out;}
 /* the kinds, each with the rules it is read on */
 var SRC_LINE_ALL=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17];
 var SRC_LINE_KIND={
@@ -32493,10 +32527,10 @@ function srcVetLineAt(line,ctx){
  var lab=srcLineYouAre(nb,said).concat(qcFind(nb,SRC_LINE_WHO)).concat(kind==='card'?[]:qcFind(nb,SRC_JUDGE));
  add(12,SRC_LINE_RULE[12],!lab.length,'puts a label on the person: '+lab.join(', '));
  /* 13 */
- var oth=qcFind(nb,SRC_LINE_OTHERS);
+ var oth=srcLineFind(bare,SRC_LINE_OTHERS,said);
  add(13,SRC_LINE_RULE[13],!oth.length,'advises about, or speaks for, another person: '+oth.join(', '));
  /* 14 */
- var pr=qcFind(nb,kind==='card'?SRC_LINE_PROMISE_YOU:SRC_LINE_PROMISE);
+ var pr=srcLineFind(bare,kind==='card'?SRC_LINE_PROMISE_YOU:SRC_LINE_PROMISE,said);
  add(14,SRC_LINE_RULE[14],!pr.length,'promises or predicts: '+pr.join(', '));
  /* 15 */
  var pz=qcFind(nb,SRC_LINE_PRAISE);
