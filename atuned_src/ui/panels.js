@@ -348,8 +348,6 @@ function setTab(i){
     in a list that could be a different length than TABDEF. */
  document.querySelectorAll('.tabtop').forEach(function(x){
   x.setAttribute('aria-pressed',+x.getAttribute('data-tabk')===i);});
- /* a door above the plan is greyed again after the loop wrote its pressed state */
- lockTabs();
  /* the folded bar on a phone names the surface, GF. Settings has no tab of
     its own, so the folded bar says the button that opened it. */
  var nn=$('navnow');

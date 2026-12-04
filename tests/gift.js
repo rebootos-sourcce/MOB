@@ -286,11 +286,16 @@ async function arrive(browser,payload,W,H){
       his words of 18 November. What is running is the left rail's now
       (#sumrun, ui/summary.js sumRunPaint) and its masks carry the same lock
       line, so the page and its rail are read together: something says it is
-      locked, and nothing says nothing is running. */
+      locked, and nothing says nothing is running.
+      AND SINCE 3 DECEMBER THE MASKS ARE NOT LOCKED: "The masks, let's have it
+      open to everyone." They were the only lock line the Summary still had,
+      so after the gift the rail draws them, and the check is that it draws
+      them, with no lock panel and no claim that nothing is running. */
    const sm=await pg.evaluate(()=>{const t=['sumbody','sumrun'].map(i=>(document.getElementById(i)||{}).textContent||'').join(' ');
     return {line:!!document.getElementById('sumgift'),
-    panels:document.querySelectorAll('#sumbody .lk-panel,#sumrun .lk-panel').length, nothing:/Nothing is running|Nothing running/.test(t)};});
-   ok(!sm.line&&sm.panels>0&&!sm.nothing,tag+'and Summary drops the gift line and says what is locked, never that nothing is running, '+JSON.stringify(sm));}
+    panels:document.querySelectorAll('#sumbody .lk-panel,#sumrun .lk-panel').length, nothing:/Nothing is running|Nothing running/.test(t),
+    masks:((document.getElementById('sumrun')||{}).textContent||'').trim().length};});
+   ok(!sm.line&&sm.panels===0&&sm.masks>0&&!sm.nothing,tag+'and Summary drops the gift line and draws the masks, open to every tier, never that nothing is running, '+JSON.stringify(sm));}
 
   ok(err.length===0,tag+'no page errors, '+err.slice(0,2).join(' | '));
   await cx.close();}

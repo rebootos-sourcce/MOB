@@ -349,7 +349,8 @@ require('./net.js').guardBrowser(b);
   o.badgeOk=o.badges.every(x=>x.want===x.got)&&o.badges.some(x=>x.got>0);
   setTab(TAB.MASKS); render(); await w(150);
   const rail=document.getElementById('charrail');
-  o.locked=!lockSees('mask');
+  /* the masks are on every tier since 3 December, so nothing here is locked */
+  o.locked=!!document.querySelector('#masksview .lk-panel');
   if(!o.locked){
    const arch=[...rail.querySelectorAll('.chr-ar')];
    o.twelve=arch.length===ARCH.length;

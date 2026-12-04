@@ -458,10 +458,8 @@ function sumArch(r){
 function sumMasks(r,from,to){
  /* masks. weight on 0 to 10, so the arc is the weight and the pill is the value. */
  if(!(r.maskRing&&r.maskRing.length))return '';
- /* THE MASKS ARE THE TIER'S, ruled 1 October. The list is replaced by the
-    lock's own line and not left empty or shortened, so the section never
-    reads as if a person had no masks. Said once, on the first slice. */
- if(!lockSees('mask'))return from?'':lockPanelHtml('mask',{brief:true});
+ /* the lock's line stood here below the masks' tier, ruled 1 October, and
+    went on 3 December: "The masks, let's have it open to everyone." */
  return r.maskRing.slice(from,to).map(function(m){
    /* the mask's behaviour, not its two seats. the seats are the ring colour
       and the drill, and a person cannot do anything with "Root and Sacral". */
