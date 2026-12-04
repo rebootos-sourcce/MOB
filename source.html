@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4019 8a9a5c16 2026-12-04 14:24"><head><meta charset="utf-8">
+<html lang="en" data-build="v389 3854e2a 2026-12-04 15:18"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -13410,18 +13410,6 @@ body.punch .en-rail .fb-b{border-color:transparent;box-shadow:none}
         rail under the energetics looks nothing like our icons or buttons".
         Filled by coneOpen (ui/cone.js) for this door only. -->
    <div class="lown" id="enlrail"><div class="lown-hd">Views<span class="en-pill" tabindex="0" data-tip-k="Playground" data-tip="A place for the energy views still being made. They work, and they will change.">Playground</span></div><div id="enviews" class="bm-ov bm-rail en-rail" role="group" aria-label="Views"></div></div>
-   <!-- THE LEFT RAIL COMES BACK FOR PRACTITIONER, round [Phase 1]. His words:
-        "Bring back the left rail, and move the clients there." pracCss hides
-        every other .lsec on this tab the way the rest of this column already
-        hides its own strangers (data-sec with no CSS line shows every group
-        at once, the rule the fold comment above names), so this is the one
-        section the left rail shows while Practitioner is open. renderPrac
-        (ui/practitioner.js) writes its own innerHTML and nothing else in
-        this file ever does, the same ownership rule #sumrun and #avrel keep. -->
-   <div class="lsec open" data-rail="left" data-sec="prlist">
-    <button class="lsec-hd" type="button"><span><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7.2" r="3"/><circle cx="16" cy="8.4" r="2.5"/><path d="M4 18c.5-3.4 2.7-5.2 5-5.2s4.5 1.8 5 5.2M14.2 18c.3-2.4 1.6-3.8 3.1-3.8"/></svg>Clients</span><i></i></button>
-    <div class="lsec-bd"><div id="prlist"></div></div>
-   </div>
    <!-- THE FLOW INPUT MENU. Ruled round QF, 2 October, his words: "Left menu
         will be for inputting new." So on the Ritual page this column is the
         one place a person starts or changes a ritual: closed it is one press
@@ -13607,6 +13595,29 @@ body.punch .en-rail .fb-b{border-color:transparent;box-shadow:none}
    <div class="lsec av-rail open" data-rail="left" data-sec="avrel">
     <button class="lsec-hd" type="button"><span><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6" stroke-dasharray="2.2 2"/><path d="M5 20c.8-4 3.5-6 7-6s6.2 2 7 6" stroke-dasharray="2.2 2"/></svg>Release</span><i></i></button>
     <div class="lsec-bd"><div id="avrel"></div></div>
+   </div>
+   <!-- THE LEFT RAIL COMES BACK FOR PRACTITIONER, round [Phase 1]. His words:
+        "Bring back the left rail, and move the clients there." pracCss hides
+        every other .lsec on this tab the way the rest of this column already
+        hides its own strangers (data-sec with no CSS line shows every group
+        at once, the rule the fold comment above names), so this is the one
+        section the left rail shows while Practitioner is open. renderPrac
+        (ui/practitioner.js) writes its own innerHTML and nothing else in
+        this file ever does, the same ownership rule #sumrun and #avrel keep.
+
+        MOVED HERE, 4 December: a merge (f1b8b6e, reconciling the 30 November
+        Practitioner Phase 1 branch onto a main that had grown the Summary
+        rebuild underneath it) resolved a conflict by hand and left this
+        section standing ahead of Energetic summary in the document, a merge
+        artifact and not a ruling. #lpanel's fold padding is keyed to
+        data-sec, not to document position (head.html, ".lsec[data-sec=overlap]
+        .lsec-hd"), and this section is display:none everywhere but the
+        Practitioner tab (the rule above), so nothing visible moved; this
+        only restores Energetic summary as the rail's first .lsec on the
+        tab that actually shows it, which tests/functional.js asserts. -->
+   <div class="lsec open" data-rail="left" data-sec="prlist">
+    <button class="lsec-hd" type="button"><span><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7.2" r="3"/><circle cx="16" cy="8.4" r="2.5"/><path d="M4 18c.5-3.4 2.7-5.2 5-5.2s4.5 1.8 5 5.2M14.2 18c.3-2.4 1.6-3.8 3.1-3.8"/></svg>Clients</span><i></i></button>
+    <div class="lsec-bd"><div id="prlist"></div></div>
    </div>
    <!-- THE READINGS, AS CIRCLES, AT THE HEAD OF THE RAIL. ED in TASKS.md. CQ
         is the one large circle, "so it's in your face", the four that move
@@ -114911,7 +114922,7 @@ function pracFigPaint(host,carry,reduced){
    lives in ui/praclive.js beside the rest of its server reading. */
 function pracCentreData(p){
  var snap=pracRead(p);
- return {nm:p.nm, sub:p.role+(exampleAge(p)!==null?', '+String(exampleAge(p)):'')+'. Example person, not a client.',
+ return {nm:p.nm, sub:pracCap(p.role)+(exampleAge(p)!==null?', '+String(exampleAge(p)):'')+'. Example person, not a client.',
   unread:snap.unread, carry:snap.carry, tags:''};}
 /* ROLE AND AGE MOVE TO A HOVER, round [Phase 1], the symbol-first rule
    (CLAUDE.md, 16 November): "I should not have to read a bunch of text if
@@ -125469,5 +125480,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="009508210"></div>
+<div id="eof" hidden data-len="009508961"></div>
 </body></html>
