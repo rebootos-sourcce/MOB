@@ -1,6 +1,6 @@
 {
   "about": [
-    "Added 4 December: relflagship 67, the Release flagship engine half (tests/relflagship.js, 67 passed, 0 failed, read off a local run at the branch release-flagship-20261204), and protocol 18, End charges only what was said, moved from inside the nightly functional to gates-browser on every push (18 passed, 0 failed, same run). And relguards 14, Quiet stills the release and the reminder stays out of a run (tests/relguards.js, 14 passed, 0 failed, same branch; 8 passed, 6 failed on the unfixed build, the known bad case).",
+    "Added 4 December: relflagship 67, the Release flagship engine half (tests/relflagship.js, 67 passed, 0 failed, read off a local run at the branch release-flagship-20261204), and protocol 18, End charges only what was said, moved from inside the nightly functional to gates-browser on every push (18 passed, 0 failed, same run). And relguards 16 with a ceiling of 2 expected red: Quiet stills the release and the reminder stays out of a run (tests/relguards.js, 16 passed, 0 failed, 2 expected red, same branch; the two fixed guards read 6 failed on the unfixed build, the known bad case), and the Audiobook line drawn before its voice is asked for, held red at both widths until plan R4.1 lands on top of Quick Release.",
     "Raised 2 December: srcconvo 134 to 135, after cumulative integration checks passed (135 passed, 0 failed) in canonical run 47184283551.",
     "Added 2 December: source-insight-conversation 24, exact unchanged browser fixture read off canonical run 46989531855 job 143852398097 (24 passed, 0 failed); register in nightly matrix, not daytime smoke. Latest reconciled candidate must pass anew.",
     "Raised 2 December: srcchat 211 to 215, after cumulative integration checks passed (215 passed, 0 failed) in canonical run 46974199294.",
@@ -168,7 +168,8 @@
     "golden": 1,
     "storage": 0,
     "alpha-journey": 0,
-    "anatomy": 1
+    "anatomy": 1,
+    "relguards": 2
   },
   "floors": {
     "engine": 8585,
@@ -247,7 +248,7 @@
     "audiobook": 13,
     "relflagship": 67,
     "protocol": 18,
-    "relguards": 14
+    "relguards": 16
   },
   "no_count": {
     "monitor": "all surfaces render"
