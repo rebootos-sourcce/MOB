@@ -1960,6 +1960,28 @@ g('18b \u00b7 undo');
     and the next group reads an empty field */
  E.undoPop();
  E.undoClear();
+ /* A RELEASE IS UNDONE WITH ITS CREDIT, 4 December. The release writes the
+    meter (the lines it opened, the dated firsts, the lifetime counts) and one
+    history row after its undoPush. The entry took neither, so an undone
+    release left the lines counted and the row in the history while the
+    Avatar's hover said undo restores meter.unique. Measured before the fix:
+    the meter and the one row identical before and after the undo. The write
+    is the same sequence ui/release.js runs, in the same order. */
+ E.pImport(JSON.stringify(E.blankProfile('history release')));
+ const pr=E.current(), m0=JSON.stringify(pr.meter), h0=pr.history.length;
+ const rk=[E.NODES[0].i+':limit',E.NODES[0].i+':truth'];
+ E.undoPush('the release at 1 addresses');
+ E.meterRun(pr,rk); pr.meter.relLines=(pr.meter.relLines||0)+2;
+ E.meterFirst(pr,'addr:'+E.NODES[0].i,'a first');
+ E.pSaveSnap();
+ const m1=JSON.stringify(pr.meter), h1=pr.history.length;
+ ok(m1!==m0&&h1===h0+1,'the release opened lines, dated a first and wrote a row, '+m1);
+ E.undoPop();
+ ok(JSON.stringify(E.current().meter)===m0,'undoing it takes the lines, the first and the counts back, '+JSON.stringify(E.current().meter));
+ ok(E.current().history.length===h0,'and the history row, '+E.current().history.length+' rows against '+h0);
+ E.redoPop();
+ ok(JSON.stringify(E.current().meter)===m1&&E.current().history.length===h1,'and redo puts both back');
+ E.undoClear();
 }
 
 g('19a \u00b7 the roster covers the scale');
@@ -3074,14 +3096,16 @@ g('23 \u00b7 the plan. what it grants, what it lets you see, and what it refuses
  ok(seen('four')===seen('three'),'tier four sees what tier three sees, and buys the lead suite instead');
  /* the three that are not rungs. The registers are the point cloud, ruled tier
     three by the owner on 1 October. The Kundalini is ruled tier two and has no
-    surface yet, so it answers planSees and no copy mentions it. The masks are
-    PROPOSED at tier three and still open. */
+    surface yet, so it answers planSees and no copy mentions it. The masks were
+    proposed at tier three until his 3 December ruling, "The masks, let's have
+    it open to everyone": their row left the table, which is what a tier
+    sells, so no tier names them and no lock can ask for them. */
  ok(!planSees(mk('free'),'reg')&&!planSees(mk('two'),'reg')&&planSees(mk('three'),'reg')&&planSees(mk('four'),'reg'),
   'the registers, the point cloud, need tier three');
  ok(!planSees(mk('one'),'kund')&&planSees(mk('two'),'kund')&&planSees(mk('four'),'kund'),
   'the Kundalini needs tier two, as ruled');
- ok(!planSees(mk('two'),'mask')&&planSees(mk('three'),'mask')&&planSees(mk('four'),'mask'),
-  'the masks need tier three');
+ ok(!SIGHT.some(g=>g.k==='mask')&&planNeed('mask')===null,
+  'the masks are no tier\'s to sell: no row in SIGHT and no tier that opens them');
  /* A LAPSED OR UNKNOWN PLAN READS AS FREE, through planOf, the way it does for
     the allowance. The failure this holds is a cancelled tier three still
     seeing hyper complexes. */
@@ -3104,7 +3128,7 @@ g('23 \u00b7 the plan. what it grants, what it lets you see, and what it refuses
  ok(planNeed('hy').k==='three'&&planNeed('nonsense')===null,'planNeed names the tier row, or null for a key it does not hold');
  const ps=planSight(mk('one'));
  ok(ps.tier==='one'&&ps.sees.sab===true&&ps.sees.cx===false&&!ps.all,'planSight says the rung in force and what it sees');
- ok(ps.locked.map(g=>g.k).join()==='cx,hy,sup,reg,mask','and what is locked, in table order, got '+ps.locked.map(g=>g.k).join());
+ ok(ps.locked.map(g=>g.k).join()==='cx,hy,sup,reg','and what is locked, in table order, got '+ps.locked.map(g=>g.k).join());
  ok(SIGHT.filter(g=>g.built===false).map(g=>g.k).join()==='kund'&&planSight(null).locked.every(g=>g.k!=='kund'),
   'a row with no surface is in the table and in planSees but is never offered as a lock');
  ok(planSight(mk('four')).all&&planSight(mk('four')).locked.length===0,'tier four has nothing locked');
@@ -3113,7 +3137,7 @@ g('23 \u00b7 the plan. what it grants, what it lets you see, and what it refuses
  ok(planAdds('free').length===0,'free adds nothing, it is the floor');
  ok(planAdds('one').map(g=>g.k).join()==='sab','tier one adds saboteurs');
  ok(planAdds('two').map(g=>g.k).join()==='cx','tier two adds complexes, and not the Kundalini, which has no surface to sell');
- ok(planAdds('three').map(g=>g.k).join()==='hy,sup,reg,mask','tier three adds hyper complexes, super complexes, the registers and the masks');
+ ok(planAdds('three').map(g=>g.k).join()==='hy,sup,reg','tier three adds hyper complexes, super complexes and the registers');
  ok(planAdds('four').length===0,'tier four adds no sight over tier three');
  ok(planSeesAt('three').length===SIGHT.filter(g=>g.built!==false).length&&planSeesAt('free').length===0&&planSeesAt('nonsense').length===0,
   'what a tier sees is every built row at or below it, and a tier that does not exist sees none');
@@ -3147,14 +3171,14 @@ g('23 \u00b7 the plan. what it grants, what it lets you see, and what it refuses
   const g=planSight(null,true);
   ok(g.all&&g.locked.length===0&&SIGHT.every(r=>g.sees[r.k]===true),'inside the gift every row of SIGHT is seen and nothing is locked');
   ok(g.tier==='free'&&g.gift===true&&planOf(null).k==='free','and the rung in force is still free: the gift opens sight and moves nobody up the ladder');
-  ok(SEE_ORDER.every(r=>planSees(null,r,true))&&planSees(null,'reg',true)&&planSees(null,'mask',true),
-   'saboteurs, complexes, hyper complexes, super complexes, the registers and the masks are all visible on the gift');
+  ok(SEE_ORDER.every(r=>planSees(null,r,true))&&planSees(null,'reg',true),
+   'saboteurs, complexes, hyper complexes, super complexes and the registers are all visible on the gift');
   ok(planSees(null,'nonsense',true)===false,'a key SIGHT does not hold is still not visible, gift or not');
   ok(SEE_ORDER.every(r=>!planSees(null,r,false)&&!planSees(null,r)),'with the gift spent, or not asked, free sees exactly what it saw before');
-  ok(planSight(mk('one'),true).all&&planSight(mk('one'),false).locked.map(x=>x.k).join()==='cx,hy,sup,reg,mask',
+  ok(planSight(mk('one'),true).all&&planSight(mk('one'),false).locked.map(x=>x.k).join()==='cx,hy,sup,reg',
    'a paid tier inside the gift sees everything, and after it sees its own rung');
   ok(planNextSight(null,true)===null&&planNextSight(null,false).to.k==='one','inside the gift there is no next rung of sight to name');
-  ok(E.planSightSay(null,true)==='your own reading, with saboteurs, complexes, hyper complexes, super complexes, the registers and the masks, while your gift lasts',
+  ok(E.planSightSay(null,true)==='your own reading, with saboteurs, complexes, hyper complexes, super complexes and the registers, while your gift lasts',
    'what the gift sees is said off the table, '+E.planSightSay(null,true));
   ok(planUpgrade(null)&&planUpgrade(null).to.k==='one'&&E.planBuyable('one')&&!E.planBuyable('gift'),
    'the gift buys nothing and is never bought: the ladder and checkout read the plan alone');}
@@ -6770,7 +6794,7 @@ g('40 · the seat tone is the seat\'s own, and it is off until turned on');
   'a profile saved before the switch existed loads with it off, filled from the blank');
  const register=E.releaseRegister;
  const rows=NODES.map(n=>({n,l:register(n,'linear'),h:register(n,'harmonic')}));
- const valid=rows.every(({n,l,h})=>/^Field/.test(n.b)?l.hz===null&&h.hz===null:
+ const valid=rows.every(({n,l,h})=>/^Field/.test(n.b)?l.hz===E.FIELDHZ[n.i]&&h.hz===l.hz:
   [l.hz,h.hz].every(hz=>Number.isFinite(hz)&&hz>=396&&hz<=963));
  const different=rows.filter(({l,h})=>l.hz!==h.hz).length;
 
@@ -6783,15 +6807,24 @@ g('40 · the seat tone is the seat\'s own, and it is off until turned on');
   (i===0||(a.y>anchors[i-1].y&&a.hz<anchors[i-1].hz))),
   'acoustic register has seven strictly ordered reference anchors');
  ok(rows.every(({n,l,h})=>l.source===h.source&&(/^Field/.test(n.b)?
-  l.source==='field-unassigned':l.source==='seat-fallback'||sources.test(l.source))),
+  l.source==='field-anchor':l.source==='seat-fallback'||sources.test(l.source))),
   'both models agree on coordinate, fallback or field provenance');
  ok(rows.filter(({l})=>l.source==='seat-fallback').every(({n,l,h})=>
   l.hz===E.seatHz(n.b)&&h.hz===l.hz),'unmeasured addresses retain their canonical seat frequency');
- ok(rows.filter(({l})=>l.source.endsWith('-clamped')).every(({l,h})=>
-  (l.hz===low||l.hz===high)&&l.hz===h.hz),'clamped coordinates resolve to identical boundary anchors');
+ /* ONE TONE PER ADDRESS, ruled by the owner, 4 December. These two checks
+    held that a clamped address resolved onto its boundary anchor and that
+    the four field anchors had no carrier; the register then read 60 distinct
+    tones for 108 addresses and none for 4. A clamped address now ranks
+    inside its end interval, so it stays inside the anchors without landing
+    on one, and the field anchors continue the scale's own 111 hertz step. */
+ const meas=rows.filter(({l})=>l.source!=='seat-fallback'&&l.source!=='field-anchor');
+ ok(meas.every(({l,h})=>l.hz>low&&l.hz<high&&h.hz>low&&h.hz<high&&
+  anchors.every(a=>a.hz!==l.hz&&a.hz!==h.hz)),'a measured address never lands on a seat anchor, clamped or not');
+ ok(['linear','harmonic'].every(m=>new Set(NODES.map(n=>register(n,m).hz)).size===112),
+  'one distinct tone per address, all 112, in both models, '+['linear','harmonic'].map(m=>new Set(NODES.map(n=>register(n,m).hz)).size).join(' and '));
  ok(rows.filter(({n})=>/^Field/.test(n.b)).length===4&&
-  rows.filter(({n})=>/^Field/.test(n.b)).every(({l,h})=>l.hz===null&&h.hz===null),
-  'four field anchors have no acoustic carrier');
+  JSON.stringify(rows.filter(({n})=>/^Field/.test(n.b)).map(({n,l})=>[n.i,l.hz]))==='[[109,1074],[110,1185],[111,285],[112,174]]',
+  'the four field anchors continue the 111 hertz step past both ends, 1074 and 1185 above, 285 and 174 below');
  ok(rows.every(({l,h})=>l.hz===null||h.hz<=l.hz+.000001),
   'geometric interpolation never exceeds the linear interpolation between positive anchors');
  ok([null,{}, {i:0},{i:113},{i:1.5},{i:'1'}].every(n=>register(n,'linear')===null)&&

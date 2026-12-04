@@ -2351,8 +2351,8 @@ function avPurBind(host){
                  three quarters here
      the pick    CURP.ui.chmask through chLast and uiSet, the Character page's
                  "the user's last open", so either page opens on the same mask
-     the lock    lockSees('mask') and its own panel, ruled 1 October: below the
-                 tier that carries the masks nothing of them is drawn
+     the lock    none since his 3 December ruling, "The masks, let's have it open to everyone." (DECISIONS.md):
+                 it was lockSees('mask') and its own panel, ruled 1 October
    What the section looks like in its new place is his to shape once it is
    live. This puts it there, wired, and adds no reading of its own.
 
@@ -2379,8 +2379,6 @@ function avMaskTip(m,ld,unread){
  return chSentence('Worn over the '+chSeats(m))+' '+chSentence('It '+m.v)
   +' The arc is the charge it carries: '+(unread?'nothing read yet.':(p?fmtPct('portion',ld)+' of the most it can.':'nothing yet.'));}
 function avMasksHTML(st){
- if(typeof lockSees==='function'&&!lockSees('mask'))
-  return '<section class="avmk" aria-label="Masks"><div class="lk-page">'+lockPanelHtml('mask')+'</div></section>';
  if(typeof MASKS_READ==='undefined'||typeof chMaskSvg!=='function')return '';
  var unread=!!(st.r&&st.r.unread), pick=avMaskPick(), col=CHC.maskCols(pick);
  var row=MASKS_READ.map(function(m){var on=m.nm===pick.nm, c=CHC.maskCols(m), ld=avMaskLoad(m,unread);

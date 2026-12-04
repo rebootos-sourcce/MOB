@@ -45,10 +45,12 @@
    level, every time it is entered (charGrow), so a person watches their own
    coherence arrive.
 
-   THE LOCK IS UNCHANGED. The masks are the tier's (SIGHT, engine/plan.js, key
-   mask), ruled 1 October: "they can't see ... the child masks". Below the tier
-   that carries them the host holds the lock's own panel and nothing drawn, the
-   door is greyed (lockTabs) and the rail's section is empty.
+   THERE IS NO LOCK ANY MORE. The masks were the tier's (SIGHT, engine/plan.js,
+   key mask), ruled 1 October: "they can't see ... the child masks", and below
+   that tier the host held the lock's own panel and the door was greyed. His 3
+   December ruling took it off: "The masks, let's have it open to everyone."
+   (DECISIONS.md). The row left SIGHT, and the panel, the greyed door and the
+   check went with it, so nothing on this page asks a plan.
    ============================================================ */
 
 /* the page's own state. CHV and not CH: CH is the Field canvas's height, a let
@@ -539,7 +541,7 @@ function chRail(r){
    ============================================================ */
 function chLive(){
  var host=$('masksview');
- return !!(CHV.sc&&host&&host.isConnected&&S.tab===TAB.MASKS&&document.body.classList.contains('tab-masksview')&&lockSees('mask'));}
+ return !!(CHV.sc&&host&&host.isConnected&&S.tab===TAB.MASKS&&document.body.classList.contains('tab-masksview'));}
 function chStart(){
  if(CHV.raf||!CHV.sc)return;
  CHV.last=0; CHV.live=false; CHV.raf=requestAnimationFrame(chFrame);}
@@ -609,19 +611,6 @@ function chAura(sc){
 function renderCharacter(r){
  var host=$('masksview'); if(!host)return;
  var rail=$('charrail');
- /* THE MASKS ARE THE TIER'S, ruled 1 October. Below the tier that carries them
-    the host holds the lock's own panel and nothing drawn, the rail's section is
-    emptied, and the scene is dropped, so a stored tab, a drill that names a
-    mask or a plan that lapsed with the page open all land on the panel and
-    never on a picture of what the plan cannot see. */
- if(!lockSees('mask')){
-  CHV.sc=null; CHV.built=false; CHV.rail=''; CHV.sel=-1; CHV.selAddr=-1; CHV.tg=null;
-  host.classList.remove('chp-tracing');
-  if(rail&&rail.innerHTML)rail.innerHTML='';
-  var lh='<div class="lk-page">'+lockPanelHtml('mask')+'</div>';
-  if(host._lk!==lh){host._lk=lh; host.innerHTML=lh;}
-  return;}
- if(host._lk){host._lk=null; CHV.built=false;}
  if(!CHV.pick||CHV.pickFor!==chWho()){CHV.pick=chLast();CHV.pickFor=chWho();}
  chBuild(host);
  CHV.r=r;
