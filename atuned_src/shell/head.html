@@ -3569,13 +3569,23 @@ button.ich-b:hover{background:var(--panel-2)}
    is keyed on #insight. */
 /* THE KIND RIDES ON THE RING: a 44 pixel target round the 24 pixel ring, its
    meaning on hover, tap and focus. The negative margins put the drawn ring
-   where it stood, at the line's left, and the name 8 pixels after it. */
-#insight .ins-id{gap:8px;flex:0 0 auto}
+   where it stood, at the line's left, and the name 10 pixels after it.
+   10 and not 8 since the Imprints pass of 4 December: the rail's gaps sit on
+   three rungs, 6, 10 and 16, so a row two pixels off its neighbours stops
+   reading as a different spacing by accident. */
+#insight .ins-id{gap:10px;flex:0 0 auto}
 .ins-rk{flex:0 0 var(--tap);width:var(--tap);height:var(--tap);margin:0 -10px;display:flex;
  align-items:center;justify-content:center;border-radius:50%;cursor:help}
 .ins-rk:focus-visible{outline:2px solid var(--accent);outline-offset:-6px}
+/* THE RING STAYS 24, THE GLYPH IN IT IS 16, Imprints pass, 4 December. This
+   rule shrank the glyph to 14 while every other mark on the same rail, the
+   section's own icon and the release row's check, draws at 16 or more, so the
+   one mark that names the selection was the smallest on the rail. Only the
+   glyph override is cut. The ring keeps 24 on purpose: the shared rule above
+   is 28, and .ins-rk's -10 margins are worked out for a 24 ring inside a 44
+   target, so dropping both lines would have moved the drawn ring 2 pixels
+   off the line's left edge it is placed to sit on. */
 #insight .ins-ring{flex-basis:24px;width:24px;height:24px}
-#insight .ins-ring svg{width:14px;height:14px}
 #insight .ins-idt{display:block}
 /* one line, 16 down to 14 (insFit), then once more, balanced; a name that
    is two patterns joined by a plus can take a third line in the 1600 rail.
@@ -6340,10 +6350,14 @@ body.tab-story.st-full #stsrc:empty{display:none}
    gap the same, so four picks read as four equal lines and not three and a
    stray. The row is the toggle; out of the run it steps back rather than
    going, so a second tap brings it back, as the rings did. */
-.st-rings{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
+.st-rings{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none}
 .st-rq-wrap{display:block;margin:0}
-.st-rq{display:flex;align-items:center;gap:12px;width:100%;min-height:var(--tap);
- padding:6px 12px 6px 6px;border:1px solid var(--edge);border-radius:var(--r-s);
+/* EVEN INSET, Imprints pass, 4 December: 6 on the ring's side and 12 on the
+   check's put the leading ring 6 pixels from the border and the trailing one
+   12, so the row looked pushed left. 10 both sides, and the gap on the same
+   rung. */
+.st-rq{display:flex;align-items:center;gap:10px;width:100%;min-height:var(--tap);
+ padding:6px 10px;border:1px solid var(--edge);border-radius:var(--r-s);
  background:color-mix(in srgb,var(--ink) 3%,transparent);color:var(--ink);cursor:pointer;text-align:left;
  transition:opacity var(--t-element) var(--ease-out),border-color var(--t-micro) var(--ease-out)}
 .st-rq:hover{border-color:var(--edge-2)}
@@ -6358,8 +6372,11 @@ body.tab-story.st-full #stsrc:empty{display:none}
 .st-rq-lb{font-size:13.5px;line-height:1.25;font-weight:500;color:var(--ink);overflow-wrap:break-word}
 .st-rq-pt{font-size:11.5px;line-height:1.2}
 /* in the run or out of it, as a ring with a check or an empty ring: icons
-   are ring, never fill */
-.st-rq-ck{flex:none;width:20px;height:20px;fill:none;stroke:var(--mid);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+   are ring, never fill. 24 and not 20 since 4 December: the row opens on
+   crNode's sm ring, which is a 24 box, and closed on a 20, so the two rings
+   that bracket every row were two sizes. At 24 the check's drawn circle and
+   the leading ring's measure within a pixel of each other. */
+.st-rq-ck{flex:none;width:24px;height:24px;fill:none;stroke:var(--mid);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .st-rq[aria-pressed="true"] .st-rq-ck{stroke:var(--glow)}
 /* AVS4, 17 November: an address the avatar put first wears the avatar's own
    dashed ring, the mark the Avatar page's seats wear for the same fact. A
@@ -7723,8 +7740,12 @@ body.rm #stflow.st-simple .st-ed.open,body.quiet #stflow.st-simple .st-ed.open{a
 .src-cin::placeholder{color:var(--dim)}
 body.punch .src-cin{border-color:transparent;background:var(--panel-2)}
 /* ---------- imprints ---------- */
+/* 16 under the header and not 11, Imprints pass, 4 December: the grouping
+   pills and the first pill cloud read as one block with the bucket rule
+   between them, so the controls are given the top rung of the gap scale
+   (6, 10, 16) and sit apart from what they sort. */
 .ip-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;
- margin-bottom:11px;flex-wrap:wrap}
+ margin-bottom:16px;flex-wrap:wrap}
 /* TIGHTER AND A REAL BUTTON, 2 December, his words on this row: "the
    layout of these menu items and the design is terrible... taking up too
    much space, too much width... no defining region around them that says
@@ -7733,21 +7754,25 @@ body.punch .src-cin{border-color:transparent;background:var(--panel-2)}
    fill as .btn and the Bank|Vault switch two rows up, a pill and not a
    soft square so the two controls on this one page read as one family,
    and the padding is cut so six words fit without crowding. */
-.ip-ctl{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.ip-ctl{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .ip-g{background:var(--panel-2);border:1px solid var(--edge);color:var(--mid);border-radius:999px;
  padding:7px 11px;font-family:var(--sans);font-size:12.5px;cursor:pointer;transition:all var(--t-micro) var(--ease-out);
  min-height:var(--tap);display:inline-flex;align-items:center}
 .ip-g:hover{color:var(--ink);border-color:var(--edge-2)}
 .ip-g.on{background:var(--gold);border-color:var(--gold);color:var(--on-accent);font-weight:500}
-.ip-bh{margin:15px 0 7px;display:flex;justify-content:space-between;align-items:baseline;
+.ip-bh{margin:16px 0 8px;display:flex;justify-content:space-between;align-items:baseline;
  gap:10px;border-bottom:1px solid var(--edge);padding-bottom:5px;color:var(--c)}
 .ip-bh em{font-style:normal;color:var(--dim);font-weight:400;font-size:12px}
-.ip-cloud{display:flex;flex-wrap:wrap;gap:6px}
+/* 10 between pills and every pill on one centre line, Imprints pass, 4
+   December. At 6 a row of tinted pills read as one bar with seams in it, and
+   a pill whose name runs larger (the type steps with the charge) sat high on
+   the row's top edge instead of on its middle. */
+.ip-cloud{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 /* where the child sits. one row per pattern: the axis, then the seat and the
    address it is held at, then what it carries. The rule down the left is the
    seat's colour at the same intensity the pill's border takes, so the block
    and the pill it points at are visibly the same treatment. */
-.ip-kr{display:flex;align-items:baseline;gap:8px;padding:5px 0 5px 9px;
+.ip-kr{display:flex;align-items:baseline;gap:10px;padding:5px 0 5px 9px;
  border-left:2px solid color-mix(in srgb,var(--c) 88%,transparent)}
 /* THE NAME KEEPS THE SEAT'S HUE AND STILL HAS TO BE READ. Straight var(--c)
    put Heart at #5FD5A6 on Glass white's paper, which measures 1.5 to 1 and is
@@ -7767,7 +7792,17 @@ body.punch .src-cin{border-color:transparent;background:var(--panel-2)}
    label is a label and the number is a number, in the product's own
    numeral treatment. */
 .ip-n{font-family:var(--sans);font-size:13px;font-weight:500;color:var(--ink);
- font-variant-numeric:tabular-nums;margin:0 12px 0 5px}
+ font-variant-numeric:tabular-nums}
+/* ONE CHIP A PAIR, Imprints pass, 4 December. The label and its figure were
+   loose siblings of the grouping pills inside a space-between row, so the
+   free width was dealt out between every one of them: Held sat at the left,
+   its 10 a third of the way across, Child emotions in the middle and its 5
+   at the far right, and nothing said which number went with which word. The
+   pair is one chip now, the chips are one group 8 apart, and the row's
+   space-between has two things to place instead of five. */
+.ip-ns{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.ip-nc{display:inline-flex;align-items:center;gap:6px;background:var(--panel-2);
+ border-radius:999px;padding:4px 10px}
 .ip-none{font-size:14px;color:var(--dim);line-height:1.7;padding:18px 0;font-weight:300}
 .ip-foot{font-size:12.5px;color:var(--dim);margin-top:16px;padding-top:11px;
  border-top:1px solid var(--edge);line-height:1.6}
