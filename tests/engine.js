@@ -13502,5 +13502,58 @@ g('the Field colours a saboteur at the seat its charge sits in, not its first ad
  ok(OFF.every(f=>/patSeat\(/.test(read(f))),'and each of them asks patSeat');
 }
 
+g('Quick Release receipts on the record (meter.qr), 4 December');
+/* QUICK RELEASE SPENDS FROM THE ONE METER AND KEEPS A RECEIPT PER RUN. Every
+   check below fails on the engine before this field: that engine has no
+   qrMeterCheck, so the first line fails, and it drops meter.qr at the
+   boundary without a word, so a broken one validated and a good one was
+   lost through every export and load. Each group runs under T, so a throw on
+   an older engine fails by name instead of stopping the suite. */
+{
+ const {blankProfile,validateProfile,loadProfile,meterKey,QR_RUNS_MAX,RUN_MAX}=E;
+ const T=(n,f)=>{try{f();}catch(e){ok(false,'the '+n+' group threw on this engine: '+((e&&e.message)||e));}};
+ ok(typeof E.qrMeterCheck==='function'&&typeof E.qrMeterFill==='function'&&QR_RUNS_MAX===200,
+  'the receipt boundary and its fill are reachable from the contract, the cap is 200');
+ /* a record that opened six lines, two runs settled on it */
+ const opened=()=>{const p=JSON.parse(JSON.stringify(blankProfile('qr1')));
+  p.meter.unique=[0,1,2,3,4,5].map(i=>meterKey(7,'Llimit',i)); p.meter.lines=6;
+  p.meter.qr={runs:[{id:'release_a',at:'2026-12-04T01:00:00.000Z',keys:4},{id:'release_b',at:'2026-12-04T02:00:00.000Z',keys:2}],lines:6};
+  return p;};
+ const refused=(p,re,m)=>{const v=validateProfile(p);
+  ok(!v.ok&&v.errs.some(e=>re.test(e)),m+', got '+JSON.stringify(v.errs));};
+ T('blank and older',()=>{
+  const b=blankProfile('qr0');
+  ok(b.meter.qr&&Array.isArray(b.meter.qr.runs)&&b.meter.qr.runs.length===0&&b.meter.qr.lines===0,
+   'a blank record carries no receipts and nought lines');
+  const old=JSON.parse(JSON.stringify(b)); delete old.meter.qr;
+  const v=validateProfile(old);
+  ok(v.ok&&v.profile.meter.qr.runs.length===0&&v.profile.meter.qr.lines===0,
+   'a record saved before the field validates and opens with the blank\'s receipts');
+  const l=JSON.parse(JSON.stringify(b)); delete l.meter.qr; loadProfile(l);
+  ok(l.meter.qr&&Array.isArray(l.meter.qr.runs)&&l.meter.qr.lines===0,'and loads with the field filled');});
+ T('round trip',()=>{
+  const v=validateProfile(opened());
+  ok(v.ok,'a record with two receipts validates: '+JSON.stringify(v.errs));
+  ok(v.ok&&JSON.stringify(v.profile.meter.qr)===JSON.stringify(opened().meter.qr),
+   'and keeps both receipts and its lines exactly, where the engine before this dropped them');});
+ T('named refusals',()=>{
+  let p=opened(); p.meter.qr=[]; refused(p,/^meter\.qr is not an object$/,'a list where the receipts go is refused by name');
+  p=opened(); p.meter.qr='x'; refused(p,/^meter\.qr is not an object$/,'and so is a string');
+  p=opened(); p.meter.qr.runs={}; refused(p,/^meter\.qr\.runs is not a list$/,'receipts that are not a list are refused by name');
+  p=opened(); p.meter.qr.paid=true; refused(p,/^meter\.qr may not carry paid$/,'a field the writer never writes is refused by name');
+  p=opened(); p.meter.qr.runs[1].keys=RUN_MAX+1; refused(p,/^meter\.qr\.runs held 1 bad row, the first: meter\.qr\.runs\[1\] keys is not a whole number/,'a receipt over the run ceiling is a bad row');
+  p=opened(); p.meter.qr.runs[0].keys=1.5; refused(p,/held 1 bad row/,'and so is a fraction of a key');
+  p=opened(); p.meter.qr.runs[0].at='yesterday'; refused(p,/runs\[0\] is not dated/,'an undated receipt is a bad row');
+  p=opened(); p.meter.qr.runs[0].id=''; refused(p,/runs\[0\] has no run id/,'a receipt with no run id is a bad row');
+  p=opened(); p.meter.qr.runs[1].id='release_a'; refused(p,/runs\[1\] repeats a run id/,'the same run twice is a bad row, since a receipt list is a set');
+  p=opened(); p.meter.qr.runs[0].text='my words'; refused(p,/runs\[0\] may not carry text/,'and a receipt carrying words is refused, so no story ever rides on one');
+  p=opened(); p.meter.qr.runs=Array.from({length:QR_RUNS_MAX+1},(_,i)=>({id:'r'+i,at:'2026-12-04T01:00:00.000Z',keys:0}));
+  refused(p,/^meter\.qr\.runs holds 201 receipts, over 200$/,'more receipts than the cap is refused by name');
+  p=opened(); p.meter.qr.lines=-1; refused(p,/^meter\.qr\.lines is -1, outside 0/,'negative lines are out of range');
+  p=opened(); p.meter.qr.lines=6.5; refused(p,/not a whole number of lines/,'fractional lines are refused, never floored');
+  p=opened(); p.meter.qr.lines=5; refused(p,/fewer than the 6 its own receipts opened/,'lines below what its receipts add to is refused');
+  p=opened(); p.meter.qr.lines=7; refused(p,/more than the 6 lines this record has opened/,'lines above what the record has opened is refused, not clamped');});
+}
+
 console.log('\n===== '+P+' passed, '+F+' failed, '+XF+' expected red =====');
 process.exit(F?1:0);

@@ -100,7 +100,18 @@ function blankProfile(name){
       in RUN.heavy, which is keyed by plan index and pass and is gone when the
       card closes. The rerun reads it (meterRerunOrder). Nothing that prices a
       run reads it: the allowance counts unique and never this. */
-   heavy:[]},
+   heavy:[],
+   /* QUICK RELEASE'S RECEIPTS, 4 December. Quick Release spends from this same
+      unique list through meterRun, so a line opened by either route is open
+      and a second saying is a repeat, never a second spend. What the key
+      check cannot see is the same run settled twice with different keys
+      computed the second time (a retried press, a save that failed and a
+      retry after it), which looks like fresh ground. So qrSettle keeps the
+      run's id here and refuses a run it already holds. runs is the last
+      QR_RUNS_MAX receipts, oldest dropped first, {id, at, keys} with keys the
+      new ground that run opened; lines is the running total of that ground.
+      Nothing here prices a run: the allowance still counts unique. */
+   qr:{runs:[],lines:0}},
   /* THE PLAN. Written by the record store from the processor's own state and
      never by the app, because a record a person can edit must not be able to
      grant itself a tier. Everything here is either the processor's word for
@@ -264,6 +275,8 @@ function loadProfile(p){
  /* an older record has no heavy marks, which is a record that never marked
     one and not a broken one, so it opens with an empty list */
  if(!Array.isArray(p.meter.heavy))p.meter.heavy=[];
+ /* and no Quick Release receipts, which is a record that never ran one */
+ qrMeterFill(p.meter);
  /* an older record has no plan, which is a free record and not a broken one */
  if(!p.plan)p.plan={tier:'free',status:'',granted:0,carried:0,base:null,since:null,until:null,ends:null};
  /* a missing baseline is filled as missing. A 0 already on disk is left as
@@ -1474,7 +1487,9 @@ function validateProfile(o,ctx){
      if(why){errs.push('meter.heavy['+i+'] '+why+(typeof k==='string'?': '+k.slice(0,40):''));return;}
      if(hvSeen[k]){errs.push('meter.heavy lists '+k+' twice');return;}
      hvSeen[k]=1; hvKeep.push(k);});
-    p.meter.heavy=meterHeavySort(hvKeep);}}}
+    p.meter.heavy=meterHeavySort(hvKeep);}}
+  /* the Quick Release receipts, after unique, because lines is bounded by it */
+  qrMeterCheck(errs,p,o.meter.qr);}
  /* THE RELEASES SINCE EACH LAW WAS ANSWERED. Read after the meter, because the
     meter is what bounds them: a count is patterns of new ground at the law's
     seat, every one of them is a key in meter.unique, and a new answer only ever
@@ -2051,6 +2066,63 @@ function meterRun(p,keys,at){
  /* fresh is the new ground by key, which is what the release lift counts:
     the address in each key names the seat whose laws it lifts. */
  return {added:added, repeated:repeated, fresh:fresh};}
+
+/* ============================================================
+   QUICK RELEASE'S RECEIPTS, 4 December. The field is described where the
+   blank declares it (meter.qr). These three keep it: the fill an older
+   record takes, the boundary a pasted one crosses, and the one writer.
+   ============================================================ */
+const QR_RUNS_MAX=200;
+/* loadProfile trusts its input, so this only supplies what an older record
+   never had. It never repairs a wrong one: that is the boundary's job, and a
+   repaired receipt list is one a retried run could settle past. */
+function qrMeterFill(m){
+ if(!m)return m;
+ if(!m.qr||typeof m.qr!=='object'||Array.isArray(m.qr))m.qr={runs:[],lines:0};
+ if(!Array.isArray(m.qr.runs))m.qr.runs=[];
+ if(typeof m.qr.lines!=='number')m.qr.lines=0;
+ return m;}
+/* why one receipt is not a receipt, or null. A row is exactly id, at and keys,
+   because qrSettle writes exactly those three. */
+function qrRunWhy(r,seen){
+ if(!r||typeof r!=='object'||Array.isArray(r))return 'is not an object';
+ var extra=Object.keys(r).filter(function(k){return k!=='id'&&k!=='at'&&k!=='keys';});
+ if(extra.length)return 'may not carry '+extra[0];
+ if(typeof r.id!=='string'||!r.id||r.id.length>128||r.id!==r.id.trim())return 'has no run id';
+ if(seen[r.id])return 'repeats a run id';
+ if(typeof r.at!=='string'||isNaN(new Date(r.at).getTime()))return 'is not dated';
+ if(!Number.isSafeInteger(r.keys)||r.keys<0||r.keys>RUN_MAX)return 'keys is not a whole number from 0 to '+RUN_MAX;
+ return null;}
+/* REFUSED BY NAME AND NEVER FILTERED, the rule meter.heavy keeps. unique
+   drops a stray key without a word, and that shape would be wrong here: a
+   receipt dropped at the boundary is a run qrSettle no longer recognises,
+   so the same run could be settled again after an export and a load. A
+   whole number of lines that is more than the record has opened, or fewer
+   than its own receipts add to, is a file edited by hand, refused by name
+   rather than clamped. Missing is an older record and keeps the blank. */
+function qrMeterCheck(errs,p,v){
+ if(v===undefined)return;
+ if(!v||typeof v!=='object'||Array.isArray(v)){errs.push('meter.qr is not an object');return;}
+ var n0=errs.length, runs=[], lines=0, sum=0;
+ Object.keys(v).forEach(function(k){if(k!=='runs'&&k!=='lines')errs.push('meter.qr may not carry '+k);});
+ if(v.runs!==undefined){
+  if(!Array.isArray(v.runs))errs.push('meter.qr.runs is not a list');
+  else{
+   if(v.runs.length>QR_RUNS_MAX)errs.push('meter.qr.runs holds '+v.runs.length+' receipts, over '+QR_RUNS_MAX);
+   var seen={}, bad=0, first='';
+   v.runs.forEach(function(r,i){
+    var why=qrRunWhy(r,seen);
+    if(why){if(!bad)first='meter.qr.runs['+i+'] '+why;bad++;return;}
+    seen[r.id]=1; sum+=r.keys; runs.push({id:r.id,at:r.at,keys:r.keys});});
+   if(bad)errs.push('meter.qr.runs held '+bad+' bad '+(bad===1?'row':'rows')+', the first: '+first);}}
+ if(v.lines!==undefined){
+  var ln=vRange(errs,'meter.qr.lines',v.lines,0,1e9);
+  if(ln!==null&&!Number.isSafeInteger(ln))errs.push('meter.qr.lines is '+ln+', not a whole number of lines');
+  else if(ln!==null)lines=ln;}
+ if(errs.length===n0){
+  if(lines<sum)errs.push('meter.qr.lines is '+lines+', fewer than the '+sum+' its own receipts opened');
+  else if(lines>p.meter.unique.length)errs.push('meter.qr.lines is '+lines+', more than the '+p.meter.unique.length+' lines this record has opened');}
+ if(errs.length===n0)p.meter.qr={runs:runs,lines:lines};}
 
 /* ============================================================
    RERUN V2, round OG. His words: "rerunning is a line you marked heavy. And
