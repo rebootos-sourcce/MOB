@@ -825,8 +825,11 @@ function sfxState(){
    own logarithm, so every notch of the wheel is the same step. One reader for
    the Field press and for the room under a zoom. */
 function sfxZoomL(s,max){ return (s>1.0005&&max>1)?Math.min(1,Math.log(s)/Math.log(max)):0; }
+/* only on the Field: the Body's press plays the field fitting too, and its own
+   zoom is not the Field's, so a Field left zoomed in must not lift it there */
 function sfxFieldL(){
- try{ if(typeof fieldZoom!=='function')return 0; var f=fieldZoom(); return sfxZoomL(f.s,f.max); }catch(e){ return 0; }}
+ try{ if(typeof fieldZoom!=='function')return 0;
+  if(typeof S!=='undefined'&&typeof TAB!=='undefined'&&S.tab!==TAB.FIELD)return 0; var f=fieldZoom(); return sfxZoomL(f.s,f.max); }catch(e){ return 0; }}
 /* the gain a row plays at: 1, or for a row with a lift, up by lift decibels
    at full zoom. The last one used is kept for the gate. */
 var SFX_LIFT=null;
@@ -1056,7 +1059,7 @@ function atmRow(k,o){
  o=o||{};
  var x=ATM_BY[k]; if(!x)return null;
  var hz=atmHz(o.seat||x.seat||ATM_NOSEAT)*(x.oct||1), db=ATM_DB[k], amp=atmLin(db)*ATM_MASTER;
- if(k==='hover'&&Array.isArray(o.registers)&&o.registers.length&&o.registers.length<=8&&o.registers.every(function(f){return Number.isFinite(f)&&f>=396&&f<=963;})){
+ if(k==='hover'&&Array.isArray(o.registers)&&o.registers.length&&o.registers.length<=8&&o.registers.every(function(f){return Number.isFinite(f)&&f>=REGISTER_LO&&f<=REGISTER_HI;})){
   var a=o.registers;
   return {k:k,max:120,gap:x.gap,hz:a[0],registers:a.slice(),db:db,parts:a.map(function(f){return {w:'sine',f:f,at:0,a:8,h:10,r:70,pk:amp*.87/a.length,lp:2400};})};
  }
@@ -1444,26 +1447,38 @@ function speakStudio(text,rate,style,onend,onfail){
 function sonifyMode(){return typeof relRegisterMode==='function'?relRegisterMode():'linear';}
 function sonifyFitting(row,reading){
  var members=reading.members||[reading], hz=[];
- if(!members.length||members.some(function(r){return !r||!Number.isFinite(r.hz)||r.hz<396||r.hz>963;}))return row;
+ if(!members.length||members.some(function(r){return !r||!Number.isFinite(r.hz)||r.hz<REGISTER_LO||r.hz>REGISTER_HI;}))return row;
  members.forEach(function(r){if(hz.indexOf(r.hz)<0)hz.push(r.hz);});
  if(hz.length>8)return row;
  var out=Object.assign({},row);
+ /* THE TONE IS AS LOUD AS THE PRESS IT REPLACES, and it was not. The owner, 4
+    December: he could not hear the seat tones on the Field or the Body. Offline
+    in Chromium the neutral Field press peaked at -19.5 dBFS and this variant of
+    it, which is what every press on an address or seat plays, at -28.9, quieter
+    than a plain button click at -27.6; the spark's carriers sat at -28.2 under a
+    neutral spark of -21.8. The variant was written at .035 and .022 against no
+    measurement, so the press that carries the address's own pitch was the one
+    press a person could barely hear. Each now sums to the neutral row's own
+    peak, the field body's 0.1 and the spark's measured 0.08, divided across the
+    carriers so a group of eight still lands under the row's ceiling. */
  if(row.k==='spark'){
   var t=Number.isFinite(reading.tension)?Math.max(0,Math.min(1,reading.tension)):0;
   out.parts=row.parts.map(function(p){return Object.assign({},p,{pk:p.pk*(.02+.025*t),bp:p.q===9?hz[0]:p.bp});});
-  hz.forEach(function(f){out.parts.push({w:'sine',f:f,at:3,a:8,h:12,r:90,pk:.022/hz.length,lp:2400});});
+  hz.forEach(function(f){out.parts.push({w:'sine',f:f,at:3,a:8,h:12,r:90,pk:.08/hz.length,lp:2400});});
  }else{
-  out.parts=hz.map(function(f){return {w:'sine',f:f,at:0,a:8,h:12,r:85,pk:.035/hz.length,lp:2200};});
+  out.parts=hz.map(function(f){return {w:'sine',f:f,at:0,a:8,h:12,r:85,pk:.1/hz.length,lp:2200};});
  }
  return out;
 }
-/* A point arrival uses the existing atmospheric hover budget. Unassigned
+/* A point arrival uses the existing atmospheric hover budget. The span is
+   REGISTER_LO to REGISTER_HI and not the seven seats' 396 to 963, because the
+   four field anchors carry tones past both ends since 4 December. Unassigned
    or groups over eight distinct carriers remain silent rather than invent a pitch. */
 var SONIFY_HOVER_LAST=new Map();
 function sonifyPoint(reading){
  if(!reading)return false;
  var members=reading.members||[reading],hz=[];
- if(!members.length||members.some(function(r){return !r||!Number.isFinite(r.hz)||r.hz<396||r.hz>963;}))return false;
+ if(!members.length||members.some(function(r){return !r||!Number.isFinite(r.hz)||r.hz<REGISTER_LO||r.hz>REGISTER_HI;}))return false;
  members.forEach(function(r){if(hz.indexOf(r.hz)<0)hz.push(r.hz);});
  if(hz.length>8)return false;
  var now=Date.now(), key=reading.key;

@@ -1884,6 +1884,57 @@ function bmChargeTop(){
   if(n&&(n.sq||0)>0&&(!top||n.sq>top.sq))top=n;});});
  return top;}
 
+/* THE PRACTITIONER'S BORROWED HEAT, Phase 1 of the Practitioner rebuild. The
+   real Body page shows one field, the loaded profile's, because bmChargeTop
+   and bmChargeRebuild both read charge off BY, which is the shared state the
+   whole app is loaded against (CLAUDE.md, the impure core). A practitioner's
+   figure needs the same gradient for somebody who is not the loaded profile,
+   and writing a second heat function off a list of numbers would drift from
+   the real one the day either changed, the same reasoning pracRead already
+   gives for calling compute() rather than copying its arithmetic.
+
+   So this borrows BY itself. list is [{i,sq}], the addresses this one
+   client's own structure carries. Every one is a node pracRead's caller took
+   off W, and W[i]===BY[i]: W is built in core.js by filtering NODES into SOM
+   with no clone and pushing those same objects into band order, and BY maps
+   NODES by .i the same way, so a write through either name reaches the one
+   object bmChargeRebuild reads with BY[id].sq. The old value is saved before
+   the write and put back after the draw, inside this one call, with no
+   await and no frame between: the real Body page, mid paint, must never
+   read somebody else's charge as the loaded profile's own, which is exactly
+   the failure a borrow left open across an await would be.
+
+   THE DRAW ITSELF IS THE REAL ONE, lifted rather than re-approximated: the
+   same clip (G.body[v], the figure's own silhouette, built in the same
+   world units BMXA/BMYA/BMU already grid) and the same rectangle bmRender
+   draws G.cheat[v] into on the real page (BMXA+bmVX(v), BMYA, BMCOLS*BMU,
+   BMROWS*BMU). What is missing on purpose, for Phase 1: no camera, no panel,
+   no paint layer, no masks and no flow, because this card asks one question,
+   where does the charge sit, and the full Body page answers a dozen others
+   this one does not carry. views is the list of 0/1 to draw, [0] for front
+   alone (the narrow layout's toggle), [0,1] for both at once; the canvas is
+   sized off its own CSS width each call, so a column that resizes is read
+   fresh rather than kept at whatever width it opened at. */
+function bmPracHeat(cv,list,views){
+ if(!BMG)bmInit();
+ var G=BMG, old=[];
+ (list||[]).forEach(function(x){var n=BY[x.i]; if(n){old.push([n,n.sq]); n.sq=x.sq;}});
+ bmChargeRebuild();
+ views=(views&&views.length)?views:[0,1];
+ var one=views.length<2, vx0=one?bmVX(views[0]):0;
+ var ww=one?BMCOLS*BMU:BMOX+BMCOLS*BMU, hh=BMROWS*BMU;
+ var dpr=Math.min(2,window.devicePixelRatio||1), cssW=cv.clientWidth||ww*4;
+ cv.width=Math.max(1,Math.round(cssW*dpr)); cv.height=Math.max(1,Math.round(cssW*(hh/ww)*dpr));
+ var g=cv.getContext('2d'), kx=cv.width/ww, ky=cv.height/hh;
+ g.setTransform(kx,0,0,ky,-(BMXA+vx0)*kx,-BMYA*ky);
+ views.forEach(function(v){
+  g.save();g.clip(G.body[v]);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+  g.drawImage(G.cheat[v],BMXA+bmVX(v),BMYA,BMCOLS*BMU,BMROWS*BMU);g.restore();});
+ old.forEach(function(p){p[0].sq=p[1];});
+ /* the real page's own next paint must not skip a rebuild because this left
+    the signature looking like the field it just borrowed */
+ BMCH.sig='';}
+
 /* ---------- the six masks, as pixels on the figure ----------
    CH in TASKS.md, his words: "the masks are what block the character, and
    all our light is behind the masks. It may be as a person's telling their
@@ -3049,6 +3100,19 @@ function bmSonReading(pk,seat){
 }
 function bmSonTapAllowed(e){return BM.mode!=='pain'&&!!e&&e.isTrusted===true&&(e.pointerType==='touch'||e.pointerType==='pen');}
 var BM_SON_AT=null,BM_SON_WIRE=null;
+/* A PRESS ON AN ADDRESS, A SEAT OR A NERVE SOUNDS ITS TONE, from a mouse as
+   well as a finger. The owner, 4 December: the seat tones could not be heard on
+   the Body. Traced: with a mouse the only tone here was the hover tick, -39
+   dBFS for 88 ms behind the atmosphere's hover limiter, because both press
+   sites were gated on bmSonTapAllowed, which is true for a finger or a pen
+   only, so a desktop click on an address was silent. The Field already sounds
+   a press on an address as the field fitting at that address's register, in
+   hitPress, so the Body sounds the same press the same way: one concept, one
+   sound, on every surface. A finger gets it too, in place of the hover tick it
+   had, because a fitting inside a press takes the surroundings' place. */
+function bmSonPress(e,r){
+ if(BM.mode==='pain'||!r||!e||e.isTrusted!==true||typeof sfx!=='function')return false;
+ return sfx('field',false,r);}
 function bmSonHover(pk,seat){var r=bmSonReading(pk,seat),key=r&&r.key||null,was=BM_SON_AT;BM_SON_AT=key;if(key&&key!==was)sonifyPoint(r);}
 /* ---------- pressing, pointing, painting ---------- */
 function bmWire(){
@@ -3108,7 +3172,7 @@ function bmWire(){
   var p=at(e);
   if(D.paint){if(D.lastReg)bmOpenReg(D.lastReg,false);return;}
   if(D.moved)return;
-  if(D.seat){var k=D.seat.getAttribute('data-seat');if(bmSonTapAllowed(e))sonifyPoint(bmSonReading({},D.seat));PMPICK=(PMPICK===k)?null:k;pmAnswer(PMPICK);return;}
+  if(D.seat){var k=D.seat.getAttribute('data-seat');bmSonPress(e,bmSonReading({},D.seat));PMPICK=(PMPICK===k)?null:k;pmAnswer(PMPICK);return;}
   var pk=bmPick(p[0],p[1]);
   /* A HUB OPENS ITS PATTERN, and holds it, so its connections light: "if I
      click on one of the lists it shows me the connections in my map". The
@@ -3127,7 +3191,7 @@ function bmWire(){
   if(D.mask&&!pk.place){var nm=D.mask.getAttribute('data-bmmask'),
     mo=((BM.r&&BM.r.maskRing)||[]).filter(function(x){return x.nm===nm;})[0];
    PMPICK=(!mo||bmHoldMask()===nm)?null:mo;S.pin=null;BM.dirty=true;pmAnswer(PMPICK);return;}
-  if(bmSonTapAllowed(e)&&(pk.place||pk.nerve))sonifyPoint(bmSonReading(pk,null));
+  if(pk.place||pk.nerve)bmSonPress(e,bmSonReading(pk,null));
   if(pk.reg)bmOpenReg(pk.reg,true);});
  sv.addEventListener('dblclick',function(e){var p=at(e),pk=bmPick(p[0],p[1]);if(pk.reg)bmZoomReg(pk.reg);});
  /* THE WHEEL STOPS AT THE FRAME, AND LANDS ON IT. KV in TASKS.md, his words:

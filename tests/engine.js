@@ -1960,6 +1960,28 @@ g('18b \u00b7 undo');
     and the next group reads an empty field */
  E.undoPop();
  E.undoClear();
+ /* A RELEASE IS UNDONE WITH ITS CREDIT, 4 December. The release writes the
+    meter (the lines it opened, the dated firsts, the lifetime counts) and one
+    history row after its undoPush. The entry took neither, so an undone
+    release left the lines counted and the row in the history while the
+    Avatar's hover said undo restores meter.unique. Measured before the fix:
+    the meter and the one row identical before and after the undo. The write
+    is the same sequence ui/release.js runs, in the same order. */
+ E.pImport(JSON.stringify(E.blankProfile('history release')));
+ const pr=E.current(), m0=JSON.stringify(pr.meter), h0=pr.history.length;
+ const rk=[E.NODES[0].i+':limit',E.NODES[0].i+':truth'];
+ E.undoPush('the release at 1 addresses');
+ E.meterRun(pr,rk); pr.meter.relLines=(pr.meter.relLines||0)+2;
+ E.meterFirst(pr,'addr:'+E.NODES[0].i,'a first');
+ E.pSaveSnap();
+ const m1=JSON.stringify(pr.meter), h1=pr.history.length;
+ ok(m1!==m0&&h1===h0+1,'the release opened lines, dated a first and wrote a row, '+m1);
+ E.undoPop();
+ ok(JSON.stringify(E.current().meter)===m0,'undoing it takes the lines, the first and the counts back, '+JSON.stringify(E.current().meter));
+ ok(E.current().history.length===h0,'and the history row, '+E.current().history.length+' rows against '+h0);
+ E.redoPop();
+ ok(JSON.stringify(E.current().meter)===m1&&E.current().history.length===h1,'and redo puts both back');
+ E.undoClear();
 }
 
 g('19a \u00b7 the roster covers the scale');
@@ -6770,7 +6792,7 @@ g('40 · the seat tone is the seat\'s own, and it is off until turned on');
   'a profile saved before the switch existed loads with it off, filled from the blank');
  const register=E.releaseRegister;
  const rows=NODES.map(n=>({n,l:register(n,'linear'),h:register(n,'harmonic')}));
- const valid=rows.every(({n,l,h})=>/^Field/.test(n.b)?l.hz===null&&h.hz===null:
+ const valid=rows.every(({n,l,h})=>/^Field/.test(n.b)?l.hz===E.FIELDHZ[n.i]&&h.hz===l.hz:
   [l.hz,h.hz].every(hz=>Number.isFinite(hz)&&hz>=396&&hz<=963));
  const different=rows.filter(({l,h})=>l.hz!==h.hz).length;
 
@@ -6783,15 +6805,24 @@ g('40 · the seat tone is the seat\'s own, and it is off until turned on');
   (i===0||(a.y>anchors[i-1].y&&a.hz<anchors[i-1].hz))),
   'acoustic register has seven strictly ordered reference anchors');
  ok(rows.every(({n,l,h})=>l.source===h.source&&(/^Field/.test(n.b)?
-  l.source==='field-unassigned':l.source==='seat-fallback'||sources.test(l.source))),
+  l.source==='field-anchor':l.source==='seat-fallback'||sources.test(l.source))),
   'both models agree on coordinate, fallback or field provenance');
  ok(rows.filter(({l})=>l.source==='seat-fallback').every(({n,l,h})=>
   l.hz===E.seatHz(n.b)&&h.hz===l.hz),'unmeasured addresses retain their canonical seat frequency');
- ok(rows.filter(({l})=>l.source.endsWith('-clamped')).every(({l,h})=>
-  (l.hz===low||l.hz===high)&&l.hz===h.hz),'clamped coordinates resolve to identical boundary anchors');
+ /* ONE TONE PER ADDRESS, ruled by the owner, 4 December. These two checks
+    held that a clamped address resolved onto its boundary anchor and that
+    the four field anchors had no carrier; the register then read 60 distinct
+    tones for 108 addresses and none for 4. A clamped address now ranks
+    inside its end interval, so it stays inside the anchors without landing
+    on one, and the field anchors continue the scale's own 111 hertz step. */
+ const meas=rows.filter(({l})=>l.source!=='seat-fallback'&&l.source!=='field-anchor');
+ ok(meas.every(({l,h})=>l.hz>low&&l.hz<high&&h.hz>low&&h.hz<high&&
+  anchors.every(a=>a.hz!==l.hz&&a.hz!==h.hz)),'a measured address never lands on a seat anchor, clamped or not');
+ ok(['linear','harmonic'].every(m=>new Set(NODES.map(n=>register(n,m).hz)).size===112),
+  'one distinct tone per address, all 112, in both models, '+['linear','harmonic'].map(m=>new Set(NODES.map(n=>register(n,m).hz)).size).join(' and '));
  ok(rows.filter(({n})=>/^Field/.test(n.b)).length===4&&
-  rows.filter(({n})=>/^Field/.test(n.b)).every(({l,h})=>l.hz===null&&h.hz===null),
-  'four field anchors have no acoustic carrier');
+  JSON.stringify(rows.filter(({n})=>/^Field/.test(n.b)).map(({n,l})=>[n.i,l.hz]))==='[[109,1074],[110,1185],[111,285],[112,174]]',
+  'the four field anchors continue the 111 hertz step past both ends, 1074 and 1185 above, 285 and 174 below');
  ok(rows.every(({l,h})=>l.hz===null||h.hz<=l.hz+.000001),
   'geometric interpolation never exceeds the linear interpolation between positive anchors');
  ok([null,{}, {i:0},{i:113},{i:1.5},{i:'1'}].every(n=>register(n,'linear')===null)&&

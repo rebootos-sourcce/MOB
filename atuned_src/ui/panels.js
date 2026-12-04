@@ -383,6 +383,17 @@ function setTab(i){
      nothing in the rail any more. */
   /* the Character page's words are the right rail's own section, round PE */
   WANT[TAB.MASKS]={right:['chr']};
+  /* the Clients rail is the left column's only section on Practitioner and
+     the only place Invite is drawn. Its markup says open (shell/body.html,
+     data-sec="prlist"), but paintSections repaints every section from
+     OPENSEC and prlist was in neither set, so it arrived folded inside a
+     column that had just been opened for it: a fresh practitioner saw one
+     header and no way to reach a client, which tests/praclive.js met as an
+     Invite button that was in the document and never visible. What is
+     running (prrun) on the right is the same markup, the same miss and the
+     only place New ritual is drawn, which P5 met next. Notes is drawn
+     folded in the markup and stays so. */
+  WANT[TAB.PRACTITIONER]={left:['prlist'],right:['prrun']};
   /* the Summary seeded the rail's Today section open here until 21 November,
      when Today moved into the page's own centre (sumToday, ui/summary.js).
      A centre zone has no fold to open, so the Summary seeds nothing. */
@@ -2105,6 +2116,16 @@ function paintUndo(){
      away and the line was always ok, so on a store that refused the write
      the person read "Took back" and a reload brought the change back. */
   saveYou(); var saved=(typeof pSave==='function')?pSave():true;
+  /* AND THE DEBOUNCED WRITE saveYou SET GOING IS THIS SAME WRITE, the defect
+     the Story commit already closed at its own pSave. persistNow is
+     saveProfile then pPersist, which pSave just did, so its timer could only
+     write the record again; on a refusing store it fired after this settle had
+     said so and put statusSaved's line over it, and the person heard refuse
+     twice for one refused Ctrl+Z, measured with a spy on sfx: settle's at the
+     press and persistNow's from the timer 3.3 s later, past refuse's own 1200
+     ms gap because render() on a loaded record ran that long in between. The
+     refusal kept is settle's, because it names the move that was not saved. */
+  if(typeof YOU_T!=='undefined'&&YOU_T){clearTimeout(YOU_T);YOU_T=null;}
   render(); paintUndo();
   if(saved){status(msg,'ok');return true;}
   var st=(typeof saveState==='function')?saveState():{};

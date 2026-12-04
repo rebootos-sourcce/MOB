@@ -4269,13 +4269,40 @@ var PAINREG=[
 
 /* Release audio register, derived from the canonical figure's undisplaced
    coordinates. An unmeasured address remains at its filed seat. The first
-   listening QA model clamps the range to the seven anchors. Field anchors
-   have no anatomical coordinate and are not Release targets. */
-function releaseRegister(n,mode){
- if(!n||!Number.isInteger(n.i)||n.i<1||n.i>112)return null;
- if(mode!=='linear'&&mode!=='harmonic')return null;
- var parent=seatHz(n.b);
- if(parent==null)return {hz:null,source:'field-unassigned'};
+   listening QA model clamps the range to the seven anchors.
+
+   ONE TONE PER ADDRESS, ALL 112, ruled by the owner (DECISIONS.md, "one tone
+   per address"). Measured on main at bf85d3f3 before this: the seven seat
+   anchors, and the 108 somatic addresses landing on 60 distinct tones in
+   each model, the four field anchors on none. Two things collapsed them. A
+   left and right pair stands at one height on the figure, so the height read
+   one tone for two addresses; and every address above the Crown's anchor or
+   below the Root's clamped onto 963 or 396, six of them. The scheme is kept
+   and only its position is made unique: inside each of the six intervals
+   between neighbouring seat anchors, the addresses that fall there are
+   ordered by height, then by raw height past the clamp, then by id, and the
+   k-th of n takes the step (k+1)/(n+1) of that interval, equal hertz in the
+   linear model and an equal ratio in the harmonic one, exactly the
+   interpolation the height used. No address sits on an anchor, so a seat's
+   own tone stays the seat's. The one address with no measured point keeps
+   its seat's tone, as before, rather than be given a guessed place.
+
+   THE FOUR FIELD ANCHORS continue the scale's own step outward. The solfeggio
+   numbers this table borrows climb 111 at a time from Solar up, 528, 639,
+   (741), 852, 963, and the extended set already published with them carries
+   the same step below Root, 285 and 174. So the two below the body take
+   those, Earth Star the nearer at 285 and Gaia Gateway the farther at 174,
+   and the two above continue past Crown on the same step, Soul Star at 1074
+   and Stellar Gateway at 1185. reviews/NEUROHARMONICS-SPEC.md flags every one
+   of these numbers as unvalidated, and an extension of it is no more than
+   that: a sound reference, never a measured physiological frequency. */
+var FIELDHZ={109:1074,110:1185,111:285,112:174};
+/* the whole register's span, the one place a player bounds a carrier */
+var REGISTER_LO=174, REGISTER_HI=1185;
+function regAnchors(){
+ return PMBANDS.map(function(b){return {y:b.yp,hz:seatHz(b.b)};}).sort(function(a,b){return a.y-b.y;});}
+/* an address's measured height on the figure and its provenance, or a null y */
+function regHeight(n){
  var row=ANAT.find(function(r){return r.ids.indexOf(n.i)!==-1;});
  var y=null,source='seat-fallback';
  if(row){
@@ -4288,14 +4315,35 @@ function releaseRegister(n,mode){
    else {y=p[1];source='chart-coordinate';}
   }
  }
- if(!Number.isFinite(y))return {hz:parent,source:source};
- var anchors=PMBANDS.map(function(b){return {y:b.yp,hz:seatHz(b.b)};}).sort(function(a,b){return a.y-b.y;});
- if(anchors.length!==7||anchors.some(function(a){return !Number.isFinite(a.y)||!(a.hz>0);}))return {hz:parent,source:'seat-fallback'};
- var pos=Math.max(anchors[0].y,Math.min(anchors[6].y,y)),i=0;
- while(i<5&&pos>anchors[i+1].y)i++;
- var lo=anchors[i],hi=anchors[i+1],t=(pos-lo.y)/(hi.y-lo.y);
+ return {y:y,source:source};}
+/* each measured address's interval and its rank inside it, built once: the
+   figure, the seats and the addresses are constants */
+var REG_RANK=null;
+function regRank(){
+ if(REG_RANK)return REG_RANK;
+ var A=regAnchors(), seg=[[],[],[],[],[],[]], out={};
+ NODES.forEach(function(n){
+  if(seatHz(n.b)==null)return;
+  var m=regHeight(n); if(!Number.isFinite(m.y))return;
+  var pos=Math.max(A[0].y,Math.min(A[6].y,m.y)),i=0;
+  while(i<5&&pos>A[i+1].y)i++;
+  seg[i].push({i:n.i,pos:pos,y:m.y,src:m.source+(pos!==m.y?'-clamped':'')});});
+ seg.forEach(function(list,i){
+  list.sort(function(a,b){return a.pos-b.pos||a.y-b.y||a.i-b.i;});
+  list.forEach(function(x,k){out[x.i]={seg:i,t:(k+1)/(list.length+1),source:x.src};});});
+ REG_RANK=out; return out;}
+function releaseRegister(n,mode){
+ if(!n||!Number.isInteger(n.i)||n.i<1||n.i>112)return null;
+ if(mode!=='linear'&&mode!=='harmonic')return null;
+ var parent=seatHz(n.b);
+ if(parent==null)return FIELDHZ[n.i]?{hz:FIELDHZ[n.i],source:'field-anchor'}:{hz:null,source:'field-unassigned'};
+ var A=regAnchors();
+ if(A.length!==7||A.some(function(a){return !Number.isFinite(a.y)||!(a.hz>0);}))return {hz:parent,source:'seat-fallback'};
+ var r=regRank()[n.i];
+ if(!r)return {hz:parent,source:regHeight(n).source};
+ var lo=A[r.seg],hi=A[r.seg+1],t=r.t;
  var hz=mode==='harmonic'?lo.hz*Math.pow(hi.hz/lo.hz,t):lo.hz+(hi.hz-lo.hz)*t;
- return {hz:Math.round(hz*100)/100,source:source+(pos!==y?'-clamped':'')};
+ return {hz:Math.round(hz*100)/100,source:r.source};
 }
 /* ============================================================
    THE STARTER RECIPE FOR EACH TEACHER. Round PL, block J14. His words, the
@@ -13728,7 +13776,21 @@ function undoState(){
     3.98 after, 0.204 after the undo, and 0.204 still after a reload because
     the settle saves it to the record. Copied, because the layer is written
     in place and a shared object would move with it. */
- return {charge:c, replace:o, law:l, work:wk, seed:sd,
+ /* AND THE RELEASE'S CREDIT IS AN INPUT, 4 December. A release writes the
+    record's meter (the lines it opened in meter.unique, the dated firsts,
+    relLines and truthLines) and then one history row in pSaveSnap, all after
+    the undoPush in ui/release.js. This entry took the work and neither of
+    those, so an undone release put the field and CQ back and left the lines
+    counted, the firsts dated and the row in the history: measured headless,
+    meter.unique ["1:limit","1:truth"] and one history row before the undo
+    and exactly the same after it, while engine/avatar.js already told a
+    person that undo restores meter.unique. The meter is copied deep because
+    meterRun writes into it in place. The history is copied shallow, because a
+    row is pushed whole and never written into afterwards, and copying the
+    array rather than its length is what lets redo put the row back. */
+ var mt=(typeof CURP!=='undefined'&&CURP)?(CURP.meter?JSON.parse(JSON.stringify(CURP.meter)):null):undefined;
+ var hs=(typeof CURP!=='undefined'&&CURP&&Array.isArray(CURP.history))?CURP.history.slice():undefined;
+ return {charge:c, replace:o, law:l, work:wk, seed:sd, meter:mt, history:hs,
   addr:Object.assign({},S.addr||{}),
   doms:S.doms.slice(), arcs:S.arcs.slice(), roots:S.roots.slice(),
   dom:S.dom, a1:S.a1, a2:S.a2};}
@@ -13764,6 +13826,11 @@ function undoApply(s){
  if(s.work!=null&&typeof CURP!=='undefined'&&CURP)CURP.work=JSON.parse(JSON.stringify(s.work));
  /* and an entry taken before the seed rode with it leaves the seed alone */
  if(s.seed!==undefined&&typeof CURP!=='undefined'&&CURP)CURP.seed=s.seed?JSON.parse(JSON.stringify(s.seed)):null;
+ /* the meter and the history the same way: an entry taken before they rode
+    with it leaves them alone. A null meter is restored as null only if the
+    record had none, which schema.js fills on the next load. */
+ if(s.meter!==undefined&&typeof CURP!=='undefined'&&CURP)CURP.meter=s.meter?JSON.parse(JSON.stringify(s.meter)):s.meter;
+ if(Array.isArray(s.history)&&typeof CURP!=='undefined'&&CURP)CURP.history=s.history.slice();
  /* and an entry taken before the address layer rode with it leaves the layer
     alone, which is what undo did for every entry until this */
  if(s.addr&&typeof s.addr==='object')S.addr=Object.assign({},s.addr);
@@ -36431,7 +36498,7 @@ if(typeof module!=='undefined'&&module.exports){
                   SABAUTH:SABAUTH, ARCH18:ARCH18, CHILD:CHILD, CHILD_VAL:CHILD_VAL, CHARGES:CHARGES,
                   DOMAINS:DOMAINS, ARCH:ARCH, ARCH_CREDIT:ARCH_CREDIT, SI:SI, SINAMES:SINAMES, MASKS:MASKS, MASKS_READ:MASKS_READ,
                   BANDS:BANDS, PAL:PAL, ROOTD:ROOTD, ROOTCOL:ROOTCOL, AFFIN:AFFIN,
-                  PRACTICE:PRACTICE, EXPR:EXPR, PMBANDS:PMBANDS, FLOWSEAT:FLOWSEAT, seatHz:seatHz, releaseRegister:releaseRegister, sonifyRegister:sonifyRegister, sonifyGroup:sonifyGroup, sonifyLink:sonifyLink, sonifyPatternIds:sonifyPatternIds, sonifyPatternKey:sonifyPatternKey, sonifyThread:sonifyThread, sonifyEnvelope:sonifyEnvelope, sonifyAddressKey:sonifyAddressKey, sonifyNerve:sonifyNerve, sonifyBand:sonifyBand,
+                  PRACTICE:PRACTICE, EXPR:EXPR, PMBANDS:PMBANDS, FLOWSEAT:FLOWSEAT, seatHz:seatHz, releaseRegister:releaseRegister, FIELDHZ:FIELDHZ, REGISTER_LO:REGISTER_LO, REGISTER_HI:REGISTER_HI, sonifyRegister:sonifyRegister, sonifyGroup:sonifyGroup, sonifyLink:sonifyLink, sonifyPatternIds:sonifyPatternIds, sonifyPatternKey:sonifyPatternKey, sonifyThread:sonifyThread, sonifyEnvelope:sonifyEnvelope, sonifyAddressKey:sonifyAddressKey, sonifyNerve:sonifyNerve, sonifyBand:sonifyBand,
                   TEACHER_PRACTICE:TEACHER_PRACTICE, BECOMING:BECOMING, becomingOf:becomingOf, becomingSteps:becomingSteps,
                   TEACHER_RECIPES:TEACHER_RECIPES, RECIPE_STEPS:RECIPE_STEPS, recipeOf:recipeOf,
                   recipeRitual:recipeRitual, recipeSteps:recipeSteps,
