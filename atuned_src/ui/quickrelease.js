@@ -700,19 +700,23 @@ var QR_PROV=(typeof WeakMap==='function')?new WeakMap():null;
 function qrProvOf(response){
  return QR_PROV&&response&&typeof response==='object'?QR_PROV.get(response)||null:null;}
 function qrLocalTransport(mode,set){
- var m=mode==='audio'?'audio':'text', s=typeof set==='string'&&set?set:null, last=null;
+ var m=mode==='audio'?'audio':'text', s=typeof set==='string'&&set?set:null, last=null, refused=false;
  function transport(req,signal){
   return Promise.resolve().then(function(){
    if(signal&&signal.aborted)throw Error('cancelled');
    if(typeof qrCompose!=='function')throw Error('generator-unavailable');
    var out=qrCompose(req,{mode:m,set:s});
-   if(!out)throw Error('generation-failed');
+   if(!out){refused=true;throw Error('generation-failed');}
    if(signal&&signal.aborted)throw Error('cancelled');
    if(QR_PROV)QR_PROV.set(out.response,out.prov);
    last=out.mirror;
    return out.response;});}
  /* the pattern the last run read, for the panel's value and its hover */
  transport.mirror=function(){return last;};
+ /* whether the rules could not fill the last run. qrUsage reports any throw
+    as unavailable, which the journey's allowed codes need, so Go reads this
+    to say why rather than the bare "could not start" */
+ transport.refused=function(){return refused;};
  return transport;}
 /* how many runs each safety rule refused this session, by rule name only,
    for a monitor or a gate to read. No words, no record, never stored. */
@@ -926,6 +930,12 @@ function qrEndSay(out,usage){
  return 'It could not be saved. Nothing was charged.';}
 /* why a start was refused, in the panel's status line */
 function qrStartSay(code){
+ /* NAMED, NEVER BARE, 4 December. An empty plan said "No patterns left in
+    your allowance" whatever emptied it, so a person with patterns left whose
+    ticked addresses had every line said was told their allowance was spent.
+    And the rules refusing a run said only "could not start". */
+ if(code==='spent')return 'Every line at the ticked addresses has been said. Nothing was charged. Tick another address above.';
+ if(code==='generation-failed')return 'Quick Release could not write a full set of lines for these addresses. Nothing was charged. Regular Release is still available below.';
  if(code==='safety-route')return 'Quick Release does not run on these words. Regular Release is still available below.';
  if(code==='review-refused')return 'Quick Release stopped before it began: a line did not pass review. Nothing was charged.';
  if(code==='authority')return 'No patterns left in your allowance. Nothing was charged.';
@@ -938,6 +948,11 @@ function qrJourneyClose(){
 /* GO. The ticked addresses, the person's words and the pattern ceiling, into
    relPick's quick plan, then the authorized journey: reserve and generate,
    review, mount the session, and on its end the settlement. */
+/* whether every channel at every picked address is open to its last line,
+   which is the one empty plan the allowance is not the reason for */
+function qrAllSaid(profile,pick){
+ return !!(pick&&pick.length)&&pick.every(function(n){
+  return CHAN.every(function(c){return meterNext(profile,n.i,c[0]+c[2])<0;});});}
 function qrGo(text,ids,limit){
  var ready=qrGoReady(CURP,(ids||[]).length);
  if(!ready.ok){status(ready.why,'fail');return Promise.resolve(qrFail('not-ready'));}
@@ -946,7 +961,9 @@ function qrGo(text,ids,limit){
  if(QR_JOURNEY)qrJourneyClose();
  relPick(ids,{quickLimit:qrPanelLimit(limit)});
  var runId=RUN.id, profile=CURP, scope='device:'+runId;
- if(!RUN.open||!RUN.plan.length){relClose();status(qrStartSay('authority'),'fail');return Promise.resolve(qrFail('plan'));}
+ if(!RUN.open||!RUN.plan.length){
+  var why=RUN.open&&qrAllSaid(profile,RUN.pick)?'spent':'authority';
+  relClose();status(qrStartSay(why),'fail');return Promise.resolve(qrFail(why==='spent'?'spent':'plan'));}
  /* THE VOICE DECIDES THE MODE, AT THE PRESS AND NEVER AFTER, 4 December. With
     Voice on, every line goes to the voice provider, and the person's own
     clause in a line there is unapproved external narrative processing
@@ -958,7 +975,7 @@ function qrGo(text,ids,limit){
     Speed and the binaural tone carry nothing off the device and need no
     such fence. */
  var mode=(typeof relVoiceOn==='function'&&relVoiceOn())?'audio':'text';
- var usage=qrUsage(qrLocalTransport(mode,null),runId,profile), j=null;
+ var tr=qrLocalTransport(mode,null), usage=qrUsage(tr,runId,profile), j=null;
  function context(){return RUN.open&&RUN.id===runId&&CURP===profile?{run:RUN,profile:profile,scope:scope}:null;}
  function mount(h){
   /* the token: this run's reservation, review and claim all came back */
@@ -974,7 +991,7 @@ function qrGo(text,ids,limit){
  return j.start('qr-'+runId,t).then(function(out){
   if(!out.ok&&QR_JOURNEY===j){QR_JOURNEY=null;RUN.qrAuth=null;
    if(RUN.open&&RUN.id===runId)relClose();
-   status(qrStartSay(out.code),'fail');}
+   status(qrStartSay(tr.refused()?'generation-failed':out.code),'fail');}
   return out;});}
 function qrPanelLimit(v){
  return [25,50,100].indexOf(v)>=0?v:25;

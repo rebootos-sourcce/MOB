@@ -729,6 +729,37 @@ function ok(c,msg){if(c){pass++;console.log('PASS '+msg);}else{fail++;console.er
     await p.click('#relqrdone');
     const closed=await p.evaluate(()=>({open:RUN.open,auth:RUN.qrAuth,left:meterBudget(CURP).left,runs:CURP.meter.qr.runs.length,j:QR_JOURNEY}));
     ok(!closed.open&&closed.auth===null&&closed.j===null&&closed.left===end.left&&closed.runs===end.runs,tag+'Done closes it and nothing moves again '+JSON.stringify(closed));
+    /* A SECOND AND A THIRD GO ON THE SAME ADDRESSES, 4 December. Found that
+       day: after a Quick Release charged lines, the next one on the same
+       addresses said "Quick Release could not start." The run above ends at
+       a whole address, which never showed it; a run ended part way through
+       an address leaves that address's reframe planned without its release,
+       and qrCompose could say that once a run. So the second run's clock
+       stops after a few dozen steps, End settles what it reached, and the
+       third Go must mount a session. Failed on the build before the fix. */
+    const again=await p.evaluate(async()=>{
+     const ids=stRelModel().sel.map(n=>n.i);
+     let ticks=0;REL_REVIEWED_CLOCK={set:function(fn){ticks++;return ticks>40?0:setTimeout(fn,2);},clear:function(t){clearTimeout(t);}};
+     const g2=await qrGo('I keep bracing for the worst when my boss calls',ids,25);
+     for(let i=0;i<100&&ticks<=40;i++)await new Promise(r=>setTimeout(r,20));
+     const u0=CURP.meter.unique.length;
+     document.getElementById('relqrstop').click();
+     for(let i=0;i<100&&!(document.querySelector('.rel-qrend')&&!/Saving\./.test(document.querySelector('.rel-qrend').textContent));i++)await new Promise(r=>setTimeout(r,50));
+     const card2=(document.querySelector('.rel-qrend')||{}).textContent||'', added=CURP.meter.unique.length-u0;
+     document.getElementById('relqrdone').click();
+     /* which reframes the next plan carries without their release */
+     relPick(ids,{quickLimit:25});const plan=RUN.plan.slice();relClose();
+     const lone=plan.filter(k=>/truth:/.test(k)&&!plan.includes(k.replace(/truth:(\d+)$/,'limit:$1')));
+     REL_REVIEWED_CLOCK={set:function(fn){return setTimeout(fn,2);},clear:function(t){clearTimeout(t);}};
+     const g3=await qrGo('I keep bracing for the worst when my boss calls',ids,25);
+     const mounted=!!document.querySelector('#relqr [data-relh]'), say=(document.getElementById('status')||{}).textContent||'';
+     if(document.getElementById('relqrstop')){document.getElementById('relqrstop').click();
+      for(let i=0;i<100&&!(document.querySelector('.rel-qrend')&&!/Saving\./.test(document.querySelector('.rel-qrend').textContent));i++)await new Promise(r=>setTimeout(r,50));
+      document.getElementById('relqrdone').click();}
+     return {g2:g2.ok,card2:card2.slice(0,60),added,lone:lone.length,g3:g3.ok,code:g3.code||null,mounted,bare:/could not start/.test(say)};});
+    ok(again.g2&&/Saved to your record\./.test(again.card2)&&again.added%4!==0&&again.lone>0,
+     tag+'a second Go on the same addresses, ended part way through an address, leaves a reframe without its release '+JSON.stringify(again));
+    ok(again.g3&&again.mounted&&!again.bare,tag+'and a third Go on the same addresses starts its session, never "could not start" '+JSON.stringify(again));
     ok(errors.length===0,tag+'no page errors '+errors.join(' | '));
     await p.evaluate(()=>localStorage.clear());
    }catch(e){ok(false,tag+String(e.message));}
@@ -769,10 +800,11 @@ function ok(c,msg){if(c){pass++;console.log('PASS '+msg);}else{fail++;console.er
     await p.evaluate(()=>{
      if(typeof OB!=='undefined'&&OB.open&&typeof obClose==='function')obClose();
      setTab(TAB.IMPRINTS);render();
-     /* each run below on its own two addresses: a second Quick Release on
-        addresses a first one charged is refused by qrCompose before any of
-        this runs (engine/qrgen.js, found 4 December on the build before this
-        change too), and that is not what this section measures */
+     /* each run below on its own two addresses, so each measures one thing.
+        This was written while a second Quick Release on addresses a first
+        one charged was refused by qrCompose; that is fixed and held by the
+        Go section above, and the separate addresses are kept because a run
+        on fresh ground is still what this section means to measure */
      const cf=Object.values(BY).filter(x=>x&&x.cf);
      window.__pick=k=>{Object.keys(IMP_PICK).forEach(i=>{delete IMP_PICK[i];});cf.slice(k,k+2).forEach(n=>{IMP_PICK[n.i]=true;ST_OFF[n.i]=false;});stRelPanel();};
      __pick(0);
