@@ -47,6 +47,7 @@ engine/insight.js
 engine/schema.js
 engine/journey.js
 engine/relhit.js
+engine/relstate.js
 engine/practice.js
 engine/valuefelt.js
 engine/loop.js

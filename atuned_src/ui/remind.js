@@ -46,6 +46,14 @@ function remindQuiet(){
     the same test profileSyncEligible reads (ui/auth.js) */
  if(typeof S!=='undefined'&&S.who&&S.who!==0)return true;
  if(document.querySelector('[aria-modal="true"]'))return true;
+ /* NOR OVER A RELEASE, 4 December, the Release flagship (R1.3 f, R3.8). The
+    line above stands down for a modal, and the release card sets no
+    aria-modal, so the once-a-day pop-up could open in the middle of a run,
+    over the lines a person has their eyes shut for. Read off RUN.open, the
+    card's own state, and not off the markup, because Quick Release is
+    rewriting the card tonight and the flag outlives any one layout of it.
+    tests/relguards.js holds it. */
+ if(typeof RUN!=='undefined'&&RUN&&RUN.open)return true;
  return false;}
 /* the day a ritual was last marked done, as the Ritual page names a day
    (ritDayName, ui/ritual.js), so the two read the same */

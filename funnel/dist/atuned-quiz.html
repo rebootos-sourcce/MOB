@@ -8821,6 +8821,16 @@ const C3_SHORT={
     'connected',{s:'cared for',w:'cared'},'loved','received','steady']};
 /* what the mark on a generated line says on hover and tap */
 const C3_GEN_TIP='Source AI wrote this line from the card\'s own rules. Lines without the mark are printed on the card.';
+/* THE GENERATOR'S VERSION, 4 December, the Release flagship (R2.1). The
+   words at a key moved twice under keys that did not move (c393e8f1, the
+   Surprise card; b4ce1623), so a mark kept as a key alone came back with
+   words the person never marked. A heavy mark now keeps its words and this
+   number beside them (meterHeavyMark, engine/relstate.js), and
+   tests/relflagship.js hashes every sentence relLine can say and fails when
+   the hash moves and this does not. Bump it with any change to a C3_ table,
+   a printed card or the generator that changes a sentence, and re-pin the
+   hash in that test in the same commit. */
+const C3_GEN_V=1;
 
 function c3Ent(e){return typeof e==='string'?{s:e,w:e}:e;}
 function c3Words(t){return String(t||'').toLowerCase().match(/[a-z]+/g)||[];}
@@ -15300,7 +15310,15 @@ function undoState(){
     3.98 after, 0.204 after the undo, and 0.204 still after a reload because
     the settle saves it to the record. Copied, because the layer is written
     in place and a shared object would move with it. */
- return {charge:c, replace:o, law:l, work:wk, seed:sd,
+ /* AND WHERE THE RELEASE HIT LOG STOOD, 4 December, the Release flagship
+    (R3.4). Undo after a release put the field back and left the session on
+    the log, so its confirmed hits still counted for a release that, as far
+    as the field is concerned, never ran. The log is append only and is not
+    restored: its length is noted here, and undoPop marks every session
+    executed after it void (relHitVoid, engine/relhit.js), which redo
+    reverses. A number and not a copy, because the log only ever grows. */
+ var rh=(typeof CURP!=='undefined'&&CURP&&CURP.relhit&&Array.isArray(CURP.relhit.log))?CURP.relhit.log.length:0;
+ return {charge:c, replace:o, law:l, work:wk, seed:sd, rh:rh,
   addr:Object.assign({},S.addr||{}),
   doms:S.doms.slice(), arcs:S.arcs.slice(), roots:S.roots.slice(),
   dom:S.dom, a1:S.a1, a2:S.a2};}
@@ -15351,9 +15369,19 @@ function undoApply(s){
 function redoPop(){
  var R=redoList(); if(!R.length)return null;
  var e=R.pop();
- undoList().push({s:undoState(), nm:e.nm, t:e.t});
+ undoList().push({s:undoState(), nm:e.nm, t:e.t, voided:e.voided||[]});
  undoApply(e.s);
- return {nm:e.nm, t:e.t};}
+ return {nm:e.nm, t:e.t, unvoided:undoVoid(e.voided,false)};}
+/* the sessions undo took back, and redo puts back. Each goes through the hit
+   log's own writer, so a session already where it is going writes nothing,
+   and a write the log refuses (it is full) is reported, never hidden. */
+function undoVoid(sids,v){
+ var done=[];
+ if(typeof CURP==='undefined'||!CURP||typeof relHitVoid!=='function')return done;
+ (sids||[]).forEach(function(sid){
+  var r=relHitVoid(CURP,sid,v);
+  if(r&&r.ok&&!r.noop)done.push(sid);});
+ return done;}
 
 /* restore, and return what was undone so the host can say so. A failed undo
    returns null rather than half applying: the state is replaced wholesale or
@@ -15361,12 +15389,18 @@ function redoPop(){
 function undoPop(){
  var U=undoList(); if(!U.length)return null;
  var e=U.pop();
+ /* the sessions this step takes back: every one executed since the entry
+    was pushed, and any a redo of this same step put back */
+ var sids=[];
+ if(typeof CURP!=='undefined'&&CURP&&typeof relHitSince==='function'&&e.s&&typeof e.s.rh==='number')
+  sids=relHitSince(CURP,e.s.rh);
+ (e.voided||[]).forEach(function(sid){if(sids.indexOf(sid)<0)sids.push(sid);});
  /* where it is standing goes onto the forward stack before it moves, under
     the name of the change being taken back, so the forward control can say
     what it will put back. */
- redoList().push({s:undoState(), nm:e.nm, t:e.t});
+ redoList().push({s:undoState(), nm:e.nm, t:e.t, voided:sids});
  undoApply(e.s);
- return {nm:e.nm, t:e.t};}
+ return {nm:e.nm, t:e.t, voided:undoVoid(sids,true)};}
 
 /* ============================================================
    COMPUTE. Everything downstream is a pure function of this.
@@ -22512,6 +22546,12 @@ function validateProfile(o,ctx){
    if(sr!==null&&sr.trim())p.story.reply=sr;}}
  else if(o.story!==undefined&&o.story!==null)errs.push('story is not an object');
  if(o.meter&&typeof o.meter==='object'){
+  /* A FIELD THE METER DOES NOT NAME IS REFUSED BY NAME, 4 December, the
+     Release flagship's statement ledger (engine/relstate.js, METER_FIELDS).
+     This block copied the fields it knew and dropped the rest with ok true,
+     so meter.said and meter.heavyOf would have been lost on their first
+     import with nothing said, the defect SG-09 closed for the axes. */
+  meterFieldsWhy(o.meter).forEach(function(e){errs.push(e);});
   var mp=vRange(errs,'meter.lines',o.meter.lines,0,1e9);
   if(mp!==null)p.meter.lines=Math.floor(mp);
   /* the split, round LY. Missing is an older record and reads as the blank's
@@ -22520,9 +22560,23 @@ function validateProfile(o,ctx){
   if(mrl!==null)p.meter.relLines=Math.floor(mrl);
   var mtl=vRange(errs,'meter.truthLines',o.meter.truthLines,0,1e9);
   if(mtl!==null)p.meter.truthLines=Math.floor(mtl);
-  if(Array.isArray(o.meter.unique))
-   p.meter.unique=o.meter.unique.filter(function(k){return typeof k==='string'&&k.length<64;});
+  /* REFUSED BY NAME, NO LONGER FILTERED, 4 December. A stray entry was
+     dropped without a word, which shrank the count a tier is priced on and
+     said ok. Refused here is only what no build could have written: a key
+     that is not a string, an empty one, or one of 64 characters or more. The
+     key's grammar is not checked, on purpose: records from before the three
+     part key (address:channel, see THE KEY below) and every fixture that
+     seeds the allowance with made up keys hold other shapes, and a grammar
+     refusal here would refuse a person's whole record at boot. */
+  if(Array.isArray(o.meter.unique)){
+   var ubad=0, ufirst=-1;
+   o.meter.unique.forEach(function(k,i){if(typeof k!=='string'||!k||k.length>=64){ubad++; if(ufirst<0)ufirst=i;}});
+   if(ubad)errs.push('meter.unique holds '+ubad+' '+(ubad===1?'entry':'entries')+' that '+(ubad===1?'is':'are')
+    +' not a line key, the first at meter.unique['+ufirst+']');
+   else p.meter.unique=o.meter.unique.slice();}
   else if(o.meter.unique!==undefined)errs.push('meter.unique is not a list');
+  /* the positions said, before heavy, which may mark one (engine/relstate.js) */
+  meterSaidCheck(errs,p,o.meter);
   if(typeof o.meter.first==='string')p.meter.first=o.meter.first;
   if(typeof o.meter.last==='string')p.meter.last=o.meter.last;
   /* when the gift ran out. Absent or null is an older record, or one still
@@ -22877,6 +22931,10 @@ function validateProfile(o,ctx){
     reads back exactly as it went in. */
  if(o.journey!==undefined&&o.journey!==null)
   p.journey=journeyValidate(errs,o.journey,'journey',{stored:stored});
+ /* THE STATEMENT LEDGER'S MARKS, meter.heavyOf (engine/relstate.js), read
+    here and not inside the meter block because it is bounded by heavy, which
+    that block has finished writing by now. */
+ if(o.meter&&typeof o.meter==='object')meterLedgerCheck(errs,p,o.meter);
  /* THE RELEASE HIT LOG, through its own boundary (relHitValidate, engine/
     relhit.js), the same way and for the same reason as the journey. Without
     this line the key was not refused, it was dropped: validateProfile builds
@@ -22984,9 +23042,28 @@ function meterPlanWhole(p,nodeIds,chans,cap,wts){
  var blocks=[], seenId={};
  (nodeIds||[]).forEach(function(id,a){
   if(seenId[id])return; seenId[id]=1;
+  /* A RELEASE AND ITS REFRAME STAY PAIRED, 4 December, the Release
+     flagship (R2.5). End records only the keys reached, so a run stopped
+     after the release lines at line n and before the reframe holds Llimit:n
+     and not Ltruth:n. meterNext then answered n+1 for the release and n for
+     the reframe, and the next run said release line n+1 against reframe line
+     n: two sentences the card prints on different rows, paired as if they
+     were one. Measured on main before this: Llimit:1 planned with Ltruth:0.
+     So where a reframe lags its release on the same side, the release is
+     planned at the reframe's line, a line already open, which meterRun
+     counts as a repeat and charges nothing, and the reframe it was waiting
+     for is said after it. Derived from unique every time and never stored,
+     for the reason meterNext gives. Only when both halves of a side are in
+     chans: a caller planning one half has nothing to pair. The room below
+     still counts the repeat as a key, which is the conservative side: a run
+     is never longer than its cap. */
+  var at={};
+  (chans||[]).forEach(function(ch){at[ch]=meterNext(p,id,ch);});
   var keys=[];
   (chans||[]).forEach(function(ch){
-   var n=meterNext(p,id,ch); if(n>=0)keys.push(meterKey(id,ch,n));});
+   var n=at[ch], tw=/limit$/.test(ch)?ch.replace(/limit$/,'truth'):null;
+   if(tw&&tw in at&&at[tw]>=0&&(n<0||at[tw]<n))n=at[tw];
+   if(n>=0)keys.push(meterKey(id,ch,n));});
   var w=(wts&&isFinite(+wts[a]))?+wts[a]:0;
   if(keys.length)blocks.push({a:a,w:w,keys:keys});});
  var room=lim, take={};
@@ -23193,7 +23270,14 @@ function meterHeavyWhy(p,k){
  if(!m||+m[3]>=LINES_PER_CH)
   return 'is not a line key, address:channel:line with the line under '+LINES_PER_CH;
  var open=(p&&p.meter&&Array.isArray(p.meter.unique))?p.meter.unique:[];
- if(open.indexOf(k)<0)return 'is not a line this record has opened';
+ /* OR SAID, 4 December. A mark is on the sentence that was heard, and a
+    pass says positions down the card that were never a head line, so they
+    are in the said ledger (meterSaidHas, engine/relstate.js) and not in
+    unique. Before this, a mark on pass 7 could only be kept as the head line
+    of its block, whose words it never was. Still nothing that was never
+    opened or said, so a mark cannot invent ground. */
+ if(open.indexOf(k)<0&&!(typeof meterSaidHas==='function'&&meterSaidHas(p,k)))
+  return 'is not a line this record has opened or said';
  return null;}
 /* the stored order: address, then channel, then line as a number. Called on
    keys that already passed meterHeavyWhy, because it parses them. */
@@ -24222,7 +24306,17 @@ const RELHIT_VOICE_RAW_MAX=60;
 /* a voice line's raw: the heard phrase folded to lower case words, closed to
    letters, digits and single spaces, so no free text or markup rides in */
 var RH_RAW=/^[a-z0-9]+(?: [a-z0-9]+)*$/;
-const RELHIT_KINDS=['execute','decide'];
+/* outcome, 4 December, the Release flagship (R2.8 and R3.4): what happened
+   to a session after it ran, appended and never written into the execute
+   line, because the log is append only and an execute line is the fact the
+   release ran. See THE SESSION'S OUTCOME, below. */
+const RELHIT_KINDS=['execute','decide','outcome'];
+/* how the rest after a release ended: sat through, left before the end, or
+   skipped from the start; and whether the check after it was answered */
+const RELHIT_COOL=['full','left','skipped'];
+const RELHIT_VERIFY=['answered','skipped'];
+/* which part of the product opened the session, a module's own short name */
+var RH_ORIGIN=/^[a-z][a-z0-9_\-]{0,31}$/;
 /* the families a pattern can come from, the three relHits presents */
 const RELHIT_FAM=['sab','cx','hy'];
 /* a busy person runs a release a day and judges a handful of patterns on
@@ -24251,11 +24345,12 @@ function relHitPat(fam,nm){
 
 /* ---------------- one log line, the boundary's own check ---------------- */
 var RH_KEYS={execute:['seq','ev','kind','at','sid','pats'],
+ outcome:['seq','ev','kind','at','sid','cooldown','verify','origin','void'],
  decide:['seq','ev','kind','at','sid','pat','cmd','mode','raw','conf','from','to']};
 function rhLine(errs,x,i,nowMs){
  var path='relhit.log['+i+']';
  if(!x||typeof x!=='object'||Array.isArray(x)){errs.push(path+' is not an object'); return null;}
- if(RELHIT_KINDS.indexOf(x.kind)<0){errs.push(path+'.kind is not execute or decide'); return null;}
+ if(RELHIT_KINDS.indexOf(x.kind)<0){errs.push(path+'.kind is not execute or decide or outcome'); return null;}
  var n=errs.length;
  vKeys(errs,path,x,RH_KEYS[x.kind]);
  /* worded apart from jyLog's line on purpose: tests/journey.js breaks that
@@ -24276,6 +24371,18 @@ function rhLine(errs,x,i,nowMs){
   if(errs.length>n)return null;
   return {seq:x.seq, ev:x.ev, kind:'execute', at:x.at, sid:x.sid,
    pats:x.pats.map(function(q){return {id:q.id, nm:q.nm};})};}
+ if(x.kind==='outcome'){
+  /* every field present and null when the line does not set it, so a line
+     reads the same whoever wrote it, and at least one of them set, because a
+     line that changes nothing is a line nothing should have written */
+  if(x.cooldown!==null&&RELHIT_COOL.indexOf(x.cooldown)<0)errs.push(path+'.cooldown is not null, full, left or skipped');
+  if(x.verify!==null&&RELHIT_VERIFY.indexOf(x.verify)<0)errs.push(path+'.verify is not null, answered or skipped');
+  if(x.origin!==null&&(typeof x.origin!=='string'||!RH_ORIGIN.test(x.origin)))errs.push(path+'.origin is not null or a module name');
+  if(x.void!==null&&typeof x.void!=='boolean')errs.push(path+'.void is not null, true or false');
+  if(x.cooldown===null&&x.verify===null&&x.origin===null&&x.void===null)errs.push(path+' sets nothing');
+  if(errs.length>n)return null;
+  return {seq:x.seq, ev:x.ev, kind:'outcome', at:x.at, sid:x.sid,
+   cooldown:x.cooldown, verify:x.verify, origin:x.origin, void:x.void};}
  if(typeof x.pat!=='string'||!RH_PAT.test(x.pat))errs.push(path+'.pat is not a pattern id');
  if(!Object.prototype.hasOwnProperty.call(RELHIT_CMDS,x.cmd))errs.push(path+'.cmd is not hold, hit or reject');
  if(RELHIT_MODES.indexOf(x.mode)<0)errs.push(path+'.mode is not a modality this build records');
@@ -24314,9 +24421,15 @@ function rhReplay(log,errs){
    if(ses[e.sid]){if(errs)errs.push(path+' executes release '+e.sid+' a second time'); return;}
    var it={}, ids=[];
    e.pats.forEach(function(q){if(!it[q.id]){it[q.id]={id:q.id, nm:q.nm, state:'shown', events:0}; ids.push(q.id);}});
-   ses[e.sid]={sid:e.sid, at:e.at, items:it, ids:ids}; order.push(e.sid); return;}
+   ses[e.sid]={sid:e.sid, at:e.at, items:it, ids:ids, seq:e.seq, cooldown:null, verify:null, origin:null, void:false};
+   order.push(e.sid); return;}
   var s=ses[e.sid];
-  if(!s){if(errs)errs.push(path+' decides on release '+e.sid+', which is not executed earlier on the log'); return;}
+  if(!s){if(errs)errs.push(path+' '+(e.kind==='outcome'?'records an outcome for':'decides on')+' release '+e.sid+', which is not executed earlier on the log'); return;}
+  if(e.kind==='outcome'){
+   ['cooldown','verify','origin'].forEach(function(f){if(e[f]!==null)s[f]=e[f];});
+   if(e.void!==null)s.void=e.void;
+   return;}
+  if(s.void){if(errs)errs.push(path+' decides on release '+e.sid+', which was undone earlier on the log'); return;}
   var x=s.items[e.pat];
   if(!x){if(errs)errs.push(path+' decides on '+e.pat+', which release '+e.sid+' did not present'); return;}
   if(x.state!==e.from){if(errs)errs.push(path+'.from is '+e.from+' and the item was '+x.state); return;}
@@ -24409,6 +24522,7 @@ function relHitDecide(p,a,now){
  if(typeof a.ev==='string'&&log.some(function(e){return e.ev===a.ev;}))return {ok:true, dup:true};
  var rp=rhReplay(log,null), s=rp.ses[a.sid];
  if(!s)return {ok:false, why:'release '+String(a.sid).slice(0,80)+' is not on this record'};
+ if(s.void)return {ok:false, why:'release '+String(a.sid).slice(0,80)+' was undone, so nothing is decided on it'};
  var x=s.items[a.pat];
  if(!x)return {ok:false, why:String(a.pat).slice(0,80)+' was not presented by this release'};
  var to=RELHIT_CMDS[a.cmd];
@@ -24418,6 +24532,50 @@ function relHitDecide(p,a,now){
   raw:a.raw===undefined?a.cmd:a.raw, conf:a.conf===undefined?null:a.conf, from:x.state, to:to},now);
  if(!r.ok)return r;
  return {ok:true, event:r.event, state:to};}
+
+/* ============================================================
+   THE SESSION'S OUTCOME, 4 December, the Release flagship (R2.8, R3.4).
+   The rest after a release (sat through, left, skipped) and the check after
+   it (answered, skipped) were recorded nowhere, so skipping both read the
+   same as sitting through both. And undo put the field back and left the
+   session on this log as if it had run: measured on main, undo after a
+   release with a hit confirmed, relHitCount still read one hit.
+
+   Each is one outcome line naming the session, appended, so the execute
+   line stays the fact that the release ran and nothing is rewritten. void
+   is set by undo and cleared by redo (engine/undo.js). A void session keeps
+   every line it had and counts for nothing: no hit, no session, and no new
+   decision lands on it. The meter is not refunded and is not meant to be:
+   the lines were said (meterRerun's comment, engine/schema.js).
+
+   The same guards as every other line: an event id already on the log is a
+   duplicate, an outcome that changes nothing writes nothing, and the replay
+   reads the last value of each field.
+   ============================================================ */
+/* f = {cooldown, verify, origin, void}, each optional. */
+function relHitOutcome(p,sid,f,now){
+ if(!p)return {ok:false, why:'no record'};
+ if(typeof sid!=='string'||!RH_SID.test(sid))return {ok:false, why:'a release session id is needed'};
+ f=f||{};
+ var R=rhOf(p), log=R?R.log:[];
+ var s=rhReplay(log,null).ses[sid];
+ if(!s)return {ok:false, why:'release '+sid.slice(0,80)+' is not on this record'};
+ var line={cooldown:null, verify:null, origin:null, void:null}, any=false;
+ ['cooldown','verify','origin','void'].forEach(function(k){
+  if(f[k]===undefined||f[k]===null)return;
+  if(s[k]===f[k])return;
+  line[k]=f[k]; any=true;});
+ if(!any)return {ok:true, noop:true};
+ var ev=('o'+(log.length+1)+'_'+sid).slice(0,80);
+ return rhAppend(p,Object.assign({ev:ev, kind:'outcome', sid:sid},line),now);}
+/* undo's and redo's one call. v true takes the session back, false puts it back. */
+function relHitVoid(p,sid,v,now){return relHitOutcome(p,sid,{void:v!==false},now);}
+/* the sessions executed after a point on the log, by sequence number, which is
+   what undo needs: the log's length is taken when the undo entry is pushed,
+   so every execute line after it belongs to what is being taken back */
+function relHitSince(p,seq){
+ var R=rhOf(p); if(!R)return [];
+ return R.log.filter(function(e){return e.kind==='execute'&&e.seq>(seq|0);}).map(function(e){return e.sid;});}
 
 /* ---------------- speech, as a phrase and as a path ---------------- */
 /* The phrase table turned into a lookup once, at load: each normalised phrase
@@ -24512,7 +24670,7 @@ function relHitVoice(p,a,now){
 function relHitSession(p,sid){
  var R=rhOf(p); if(!R)return null;
  var s=rhReplay(R.log,null).ses[sid]; if(!s)return null;
- return {sid:s.sid, at:s.at, executed:true,
+ return {sid:s.sid, at:s.at, executed:true, void:s.void, cooldown:s.cooldown, verify:s.verify, origin:s.origin,
   items:s.ids.map(function(id){var x=s.items[id]; return {id:id, nm:x.nm, state:x.state};})};}
 function relHitState(p,sid,pat){
  var s=relHitSession(p,sid); if(!s)return null;
@@ -24523,11 +24681,14 @@ function relHitState(p,sid,pat){
    how many different patterns that covers; by is per pattern. A release that
    ran and was never judged adds a session and no hit. */
 function relHitCount(p){
- var R=rhOf(p), out={hits:0, patterns:0, sessions:0, held:0, rejected:0, by:{}};
+ var R=rhOf(p), out={hits:0, patterns:0, sessions:0, held:0, rejected:0, voided:0, by:{}};
  if(!R)return out;
  var rp=rhReplay(R.log,null);
  rp.order.forEach(function(sid){
-  var s=rp.ses[sid]; out.sessions++;
+  var s=rp.ses[sid];
+  /* an undone release counts for nothing, its decisions included */
+  if(s.void){out.voided++; return;}
+  out.sessions++;
   s.ids.forEach(function(id){
    var st=s.items[id].state;
    if(st==='confirmed'){out.hits++; out.by[id]=(out.by[id]||0)+1;}
@@ -24535,6 +24696,373 @@ function relHitCount(p){
    else if(st==='rejected')out.rejected++;});});
  out.patterns=Object.keys(out.by).length;
  return out;}
+/* ============================================================
+   THE RELEASE'S STATEMENT LEDGER, 4 December. The engine half of the
+   Release flagship (DECISIONS.md, "Release flagship: five linear nerve
+   states, a spoken hit keeps its sentence in circulation, a first line is
+   used once", 3 December, and the team plan's phase 2).
+
+   WHAT WAS WRONG, read off the code and not off the handoff:
+
+   1. NOTHING KNEW WHICH SENTENCE WAS SAID. A plan key is address, channel
+      and line, and a block says that key's line and then pass after pass
+      down the card from it (relPassAt in ui/release.js, line plus pass),
+      so a dose of a hundred says fifty positions twice. Billing counts the
+      head line (meter.unique), the body counts whole addresses and the
+      lifetime totals count lines said. Three counts, none of them "this
+      exact sentence at this position". meter.said is that fourth thing: a
+      mask over the fifty positions of each address and channel, set when a
+      position is said. Billing never reads it. The allowance is still
+      meter.unique's length and nothing here can move it.
+
+   2. HEAVY KEPT THE BLOCK, NOT THE SENTENCE. relHeavyKeys folds a mark at
+      pass 4 and a mark at pass 7 into the one plan key they share, so two
+      different sentences a person marked became one mark on the line the
+      block opened with, whose words neither of them were. A mark is now a
+      position key (meterPosKey) and carries the exact words it was marked
+      on and the generator version that wrote them (heavyOf). A mark made
+      before this landed has no words on the record and is never shown as
+      if it did: meterHeavyText says so by name (legacy).
+
+   3. HEAVY NEVER WENT AWAY. meterHeavyClear existed and nothing called it,
+      because there was no ruling on how a mark is withdrawn. The plan's is
+      built here: a mark comes off only when that same position was said to
+      the end in a rerun and left unmarked, the history stays on heavyOf
+      with an off stamp, and it comes back only as a new mark that names its
+      evidence, never by being quietly re-added.
+
+   4. ONE LINE WROTE THE WHOLE ADDRESS. relCoolDown hands each reached
+      address to relWrite whole, so a stop after the first release line
+      wrote the full release and the full reframe. relWritePart scales the
+      two halves by the keys actually reached and leaves relWrite's body and
+      signature exactly as they were, so a full run writes byte for byte
+      what it always did. It is not wired into relCoolDown here: Quick
+      Release rewrites that function's reach slicing (relSettlementSlice) in
+      an open branch tonight, and the wiring lands on top of it.
+
+   HOST FREE. No document, no store, no clock it was not handed except as
+   the default. Every writer refuses by name and changes nothing, or changes
+   the record whole, the way meterHeavy does.
+
+   NO SCHEMA_V BUMP. Both meter fields are additive and are NOT in the
+   blank: a record that never said a position or marked a line exactly
+   carries neither and gains neither, so every such record reads back
+   exactly as it went in. That is the journey's and the hit log's rule.
+   ============================================================ */
+
+/* the version of what relLine says. Bumped whenever the words a key and a
+   position produce move, so a mark kept with its words can say which
+   generator wrote them. Lives with the cards (engine/data/cards.js,
+   C3_GEN_V); read here and never redefined. */
+function relGenV(){return (typeof C3_GEN_V==='number')?C3_GEN_V:0;}
+
+/* ---------------- the position ---------------- */
+/* WHERE A PASS LANDS ON THE CARD. relPassAt in ui/release.js says line plus
+   pass, and addrLine takes that index modulo the side, so pass 0 at line 49
+   and pass 1 at line 0 are different sentences and pass 50 at line 0 is line
+   0 again. This is that arithmetic, once, in the engine, so a mark and the
+   ledger name the sentence that was actually heard. release.js keeps its own
+   copy until its wiring moves onto this (plan R3.1), because Quick Release is
+   rewriting relStepAt in an open branch and the two must not race. */
+function relPos(line,pass){
+ var n=((line|0)+(pass|0))%LINES_PER_CH;
+ return n<0?n+LINES_PER_CH:n;}
+/* the position key for a plan key and a pass, or null for anything that is
+   not a line key. Same grammar as a heavy key, so a position is a key every
+   reader of meter.heavy already parses. */
+function meterPosKey(key,pass){
+ var m=HEAVY_KEY.exec(String(key||''));
+ if(!m||+m[3]>=LINES_PER_CH)return null;
+ return meterKey(+m[1],m[2],relPos(+m[3],pass));}
+
+/* ---------------- what was said ---------------- */
+/* AN ADDRESS AND A CHANNEL, the key of one fifty position mask. */
+var SAID_CH=/^(\d+):([LR](?:limit|truth))$/;
+/* fifty bits do not fit a 32 bit operator, and every bitwise operator in
+   JavaScript truncates to 32, so the mask is held as a number under 2^50
+   (exact, under 2^53) and walked with arithmetic, and stored as lower case
+   hex so a person reading the record can see it is a mask and not a count. */
+var SAID_TOP=Math.pow(2,LINES_PER_CH);
+function saidNum(h){
+ if(typeof h!=='string'||!/^[0-9a-f]{1,13}$/.test(h))return null;
+ var v=parseInt(h,16); return (isFinite(v)&&v<SAID_TOP)?v:null;}
+function saidBit(v,i){return Math.floor(v/Math.pow(2,i))%2===1;}
+function saidOf(p){
+ var s=p&&p.meter&&p.meter.said;
+ return (s&&typeof s==='object'&&!Array.isArray(s))?s:null;}
+/* was this position key said on this record */
+function meterSaidHas(p,key){
+ var m=HEAVY_KEY.exec(String(key||'')), s=saidOf(p);
+ if(!m||!s||+m[3]>=LINES_PER_CH)return false;
+ var v=saidNum(s[m[1]+':'+m[2]]);
+ return v!==null&&saidBit(v,+m[3]);}
+/* MARK POSITIONS SAID. Called at a block boundary and at the commit with
+   the position keys that were heard to the end. Refuses by name anything
+   that is not a position key. A position already said is not an error and
+   is reported as already. Touches meter.said and nothing else, so it cannot
+   cost anything: planAllowance reads unique and never this. */
+function meterSaidMark(p,keys){
+ var out={marked:[], already:[], refused:[]};
+ if(!p||!p.meter){(keys||[]).forEach(function(k){out.refused.push({key:k, why:'has no record to be said on'});}); return out;}
+ /* show only on a worked example, engine/showonly.js */
+ if(showRefuse('release',p)){(keys||[]).forEach(function(k){out.refused.push({key:k, why:'is on a worked example'});}); return out;}
+ var s=saidOf(p)||{}, touched=false;
+ (keys||[]).forEach(function(k){
+  var m=HEAVY_KEY.exec(String(k||''));
+  if(typeof k!=='string'||!m||+m[3]>=LINES_PER_CH||!BY[+m[1]]){
+   out.refused.push({key:k, why:'is not a position key, address:channel:position with the position under '+LINES_PER_CH}); return;}
+  var ch=m[1]+':'+m[2], v=saidNum(s[ch])||0, i=+m[3];
+  if(saidBit(v,i)){out.already.push(k); return;}
+  s[ch]=(v+Math.pow(2,i)).toString(16); touched=true; out.marked.push(k);});
+ if(touched)p.meter.said=s;
+ return out;}
+/* how many positions this record has said, over every address and channel */
+function meterSaidCount(p){
+ var s=saidOf(p), n=0; if(!s)return 0;
+ Object.keys(s).forEach(function(ch){var v=saidNum(s[ch]);
+  if(v!==null)for(var i=0;i<LINES_PER_CH;i++)if(saidBit(v,i))n++;});
+ return n;}
+
+/* ---------------- heavy, exactly ---------------- */
+const HEAVY_PILES=['bank','shadow'];
+/* the person's own word on a mark after the run, ordered heaviest first */
+const HEAVY_DISP=['still','lighter','cleared'];
+/* a mark's words are one card sentence; the longest the generator builds is
+   well under this, and a record carrying more was not written by this file */
+const HEAVY_X_MAX=400;
+/* the history a position keeps of its earlier marks, oldest dropped first */
+const HEAVY_HIST_MAX=16;
+var HEAVY_EV=/^[a-z]+:[A-Za-z0-9_.:\-]{1,120}$/;
+function heavyOfOf(p){
+ var h=p&&p.meter&&p.meter.heavyOf;
+ return (h&&typeof h==='object'&&!Array.isArray(h))?h:null;}
+function heavyNow(now){
+ return (typeof now==='string'&&!isNaN(Date.parse(now)))?now:new Date().toISOString();}
+/* MARK SENTENCES HEAVY, EXACTLY. marks is [{key, x, sid, pile}] where key is
+   a position key (meterPosKey), x the words that were on the screen and in
+   the voice at that position, sid the release session, pile bank or shadow.
+   The key goes into meter.heavy through meterHeavy, the one writer of that
+   list, so the rerun reads it as it always has; the words and where they
+   came from go into heavyOf beside it. Two passes at two positions are two
+   marks. A position marked again is already, and its first words stand,
+   because that is when it landed. A position whose earlier mark was
+   withdrawn is marked again as a new mark, citing this run as its evidence,
+   and the earlier one moves into its history. */
+function meterHeavyMark(p,marks,now){
+ var out={marked:[], already:[], refused:[]};
+ var m=(p&&p.meter)||null;
+ if(m&&showRefuse('release',p)){(marks||[]).forEach(function(x){out.refused.push({key:x&&x.key, why:'is on a worked example'});}); return out;}
+ var t=heavyNow(now), H=heavyOfOf(p)||{}, touched=false;
+ (marks||[]).forEach(function(x){
+  var k=x&&x.key;
+  if(!m){out.refused.push({key:k, why:'has no record to be marked on'}); return;}
+  if(!x||typeof x.x!=='string'||!x.x.trim()||x.x.length>HEAVY_X_MAX){
+   out.refused.push({key:k, why:'an exact mark carries the words it was marked on'}); return;}
+  if(x.pile!=null&&HEAVY_PILES.indexOf(x.pile)<0){out.refused.push({key:k, why:'pile is not bank or shadow'}); return;}
+  if(x.sid!=null&&(typeof x.sid!=='string'||!RH_SID.test(x.sid))){out.refused.push({key:k, why:'sid is not a release session id'}); return;}
+  var r=meterHeavy(p,[k]);
+  if(r.refused.length){out.refused.push(r.refused[0]); return;}
+  var was=H[k], fresh={t:t, sid:x.sid||null, g:relGenV(), pile:x.pile||null, x:x.x};
+  if(r.already.length&&was&&!was.off){out.already.push(k); return;}
+  if(was&&was.off){
+   fresh.ev='run:'+(x.sid||t);
+   fresh.prev=heavyHist(was);}
+  H[k]=fresh; touched=true; out.marked.push(k);});
+ if(touched)m.heavyOf=H;
+ return out;}
+function heavyHist(was){
+ var h=(Array.isArray(was.prev)?was.prev:[]).concat([{t:was.t, sid:was.sid, g:was.g, pile:was.pile, x:was.x, off:was.off||null}]);
+ while(h.length>HEAVY_HIST_MAX)h.shift();
+ return h;}
+/* WHAT A HEAVY MARK SAYS, for a screen. A mark made before the words were
+   kept is legacy: exact is false and x is null, so no surface can print the
+   words a later generator puts at that key as if they were the ones marked. */
+function meterHeavyText(p,k){
+ var held=(p&&p.meter&&Array.isArray(p.meter.heavy))?p.meter.heavy:[];
+ var e=(heavyOfOf(p)||{})[k];
+ var active=held.indexOf(k)>=0;
+ if(!active&&!e)return null;
+ if(!e)return {key:k, active:true, exact:false, legacy:true, x:null, g:null, pile:null, disp:null};
+ return {key:k, active:active&&!e.off, exact:typeof e.x==='string', legacy:typeof e.x!=='string',
+  x:typeof e.x==='string'?e.x:null, g:e.g==null?null:e.g, pile:e.pile||null, disp:e.disp||null,
+  off:e.off||null, sid:e.sid||null};}
+/* THE ORDER A SCREEN LISTS THEM IN, derived and never stored: still heavy,
+   then lighter, then the rest in the stored order (meterHeavySort). There is
+   no priority field because a stored priority and the dispositions it was
+   read from would be two answers to one question. */
+function meterHeavyOrder(p){
+ var held=(p&&p.meter&&Array.isArray(p.meter.heavy))?p.meter.heavy:[];
+ var H=heavyOfOf(p)||{}, rank={still:0, lighter:1};
+ return held.map(function(k,i){var d=H[k]&&H[k].disp; return {k:k, r:(d in rank)?rank[d]:2, i:i};})
+  .sort(function(a,b){return a.r-b.r||a.i-b.i;}).map(function(x){return x.k;});}
+/* TAKE A MARK OFF, WITH THE REASON KEPT. The one route by which meter.heavy
+   ever shrinks. off is {t, sid, why}. A legacy mark, which had no entry,
+   gets one at withdrawal, so its history survives as well. */
+function heavyOff(p,k,sid,why,t){
+ var H=heavyOfOf(p)||{}, e=H[k]||{t:null, sid:null, g:null, pile:null, x:null};
+ meterHeavyClear(p,[k]);
+ e.off={t:t, sid:sid||null, why:why}; delete e.disp;
+ H[k]=e; p.meter.heavyOf=H;}
+/* THE RERUN WITHDRAWS WHAT IT SAID TO THE END AND LEFT UNMARKED. done is the
+   position keys a rerun said to the end; marked is the keys marked in it.
+   A heavy key in done and not in marked comes off. A heavy key the rerun
+   only reached part of is not in done and keeps its mark, which is the
+   difference between "said it and it did not land" and "stopped before it".
+   Nothing here prices anything: meter.heavy is still the set the free rerun
+   reads, and unique is untouched. */
+function meterHeavyWithdraw(p,done,marked,sid,now){
+ var out={withdrawn:[], kept:[]};
+ var m=(p&&p.meter)||null; if(!m||showRefuse('release',p))return out;
+ var held=Array.isArray(m.heavy)?m.heavy.slice():[], mk={}, t=heavyNow(now);
+ (marked||[]).forEach(function(k){mk[k]=1;});
+ (done||[]).forEach(function(k){
+  if(held.indexOf(k)<0||out.withdrawn.indexOf(k)>=0)return;
+  if(mk[k]){out.kept.push(k); return;}
+  heavyOff(p,k,sid,'said to the end in a rerun and left unmarked',t);
+  out.withdrawn.push(k);});
+ return out;}
+/* THE PERSON'S OWN WORD ON A MARK, after the run: still heavy, lighter, or
+   cleared. Cleared is the person saying it is done and is a withdrawal with
+   that as its reason; the other two stay heavy and only change the order. */
+function meterHeavyDisp(p,k,disp,now){
+ var m=(p&&p.meter)||null;
+ if(!m)return {ok:false, why:'no record'};
+ if(HEAVY_DISP.indexOf(disp)<0)return {ok:false, why:'a disposition is still, lighter or cleared, not '+JSON.stringify(disp)};
+ if(!Array.isArray(m.heavy)||m.heavy.indexOf(k)<0)return {ok:false, why:String(k).slice(0,40)+' is not marked heavy'};
+ if(showRefuse('release',p))return {ok:false, why:'a worked example is shown, never changed'};
+ var t=heavyNow(now);
+ if(disp==='cleared'){heavyOff(p,k,null,'the person said it cleared',t); return {ok:true, withdrawn:true};}
+ var H=heavyOfOf(p)||{}, e=H[k]||{t:null, sid:null, g:null, pile:null, x:null};
+ e.disp=disp; e.dt=t; H[k]=e; m.heavyOf=H;
+ return {ok:true};}
+/* A WITHDRAWN MARK COMES BACK ONLY ON EVIDENCE. ev names it, kind:id, such
+   as story:<t> for a later story that landed at the address, or run:<sid>.
+   Time alone brings nothing back. Refused by name when there is no
+   evidence, when the position was never withdrawn, or when it is heavy now. */
+function meterHeavyBack(p,k,ev,now){
+ var m=(p&&p.meter)||null, H=heavyOfOf(p), e=H&&H[k];
+ if(!m)return {ok:false, why:'no record'};
+ if(typeof ev!=='string'||!HEAVY_EV.test(ev))return {ok:false, why:'a mark comes back only with the evidence that brought it, kind:id'};
+ if(!e||!e.off)return {ok:false, why:String(k).slice(0,40)+' was never withdrawn'};
+ if(showRefuse('release',p))return {ok:false, why:'a worked example is shown, never changed'};
+ var r=meterHeavy(p,[k]);
+ if(r.refused.length)return {ok:false, why:r.refused[0].why};
+ H[k]={t:heavyNow(now), sid:null, g:e.g==null?null:e.g, pile:e.pile||null, x:e.x==null?null:e.x, ev:ev, prev:heavyHist(e)};
+ return {ok:true};}
+
+/* ---------------- the boundary ---------------- */
+/* EVERY FIELD A BUILD OF THIS PRODUCT HAS WRITTEN ON THE METER. Anything
+   else is refused by name (meterFieldsWhy, called by validateProfile), the
+   rule the axes, the laws, the work and the gates already keep (systems
+   audit SG-09, 24 October): the meter read only the fields it named and
+   dropped the rest with ok true, so a field added later was lost on its
+   first import with nothing said. Two are named and not read:
+     patterns  written for one day, 18 September (5c7ac5e6), and renamed to
+               lines the same day (2c47dc42). A record saved that day still
+               carries it. Dropped on purpose, said here, never refused,
+               because refusing it would refuse that whole record at boot.
+     qr        Quick Release's receipts, written by its branch (PR #260),
+               which brings its own boundary (qrMeterCheck) when it lands.
+               Until then a record from its preview is not locked out. */
+var METER_FIELDS=['lines','unique','firsts','first','last','giftAt','relLines','truthLines',
+ 'heavy','said','heavyOf'];
+var METER_RETIRED=['patterns','qr'];
+function meterFieldsWhy(o){
+ if(!o||typeof o!=='object'||Array.isArray(o))return [];
+ return Object.keys(o).filter(function(k){
+  return METER_FIELDS.indexOf(k)<0&&METER_RETIRED.indexOf(k)<0;})
+  .map(function(k){return 'meter may not carry '+String(k).slice(0,40);});}
+function heavyEntryWhy(e,path,errs,legacyOk){
+ if(!e||typeof e!=='object'||Array.isArray(e)){errs.push(path+' is not an object'); return null;}
+ var n=errs.length;
+ vKeys(errs,path,e,['t','sid','g','pile','x','off','disp','dt','ev','prev']);
+ var dt=function(f,v,nul){if(v===null&&nul)return; if(typeof v!=='string'||isNaN(Date.parse(v)))errs.push(path+'.'+f+' is not a date');};
+ dt('t',e.t,legacyOk);
+ if(e.sid!==null&&e.sid!==undefined&&(typeof e.sid!=='string'||!RH_SID.test(e.sid)))errs.push(path+'.sid is not a release session id');
+ if(e.g!==null&&e.g!==undefined&&!(Number.isSafeInteger(e.g)&&e.g>=0))errs.push(path+'.g is not a generator version');
+ if(e.pile!==null&&e.pile!==undefined&&HEAVY_PILES.indexOf(e.pile)<0)errs.push(path+'.pile is not bank or shadow');
+ if(e.x!==null&&e.x!==undefined&&(typeof e.x!=='string'||!e.x.trim()||e.x.length>HEAVY_X_MAX))errs.push(path+'.x is not the words of one line');
+ if(e.disp!==undefined&&HEAVY_DISP.indexOf(e.disp)<0)errs.push(path+'.disp is not still, lighter or cleared');
+ if(e.dt!==undefined)dt('dt',e.dt,false);
+ if(e.ev!==undefined&&(typeof e.ev!=='string'||!HEAVY_EV.test(e.ev)))errs.push(path+'.ev is not an evidence reference');
+ if(e.off!==undefined&&e.off!==null){
+  if(typeof e.off!=='object'||Array.isArray(e.off))errs.push(path+'.off is not an object');
+  else{vKeys(errs,path+'.off',e.off,['t','sid','why']);
+   dt('off.t',e.off.t,false);
+   if(e.off.sid!==null&&e.off.sid!==undefined&&(typeof e.off.sid!=='string'||!RH_SID.test(e.off.sid)))errs.push(path+'.off.sid is not a release session id');
+   if(typeof e.off.why!=='string'||!e.off.why||e.off.why.length>120)errs.push(path+'.off.why is not a reason');}}
+ if(e.prev!==undefined){
+  if(!Array.isArray(e.prev)||e.prev.length>HEAVY_HIST_MAX)errs.push(path+'.prev is not a history of at most '+HEAVY_HIST_MAX);
+  else e.prev.forEach(function(q,i){
+   if(q&&typeof q==='object'&&!Array.isArray(q)&&q.prev!==undefined)errs.push(path+'.prev['+i+'] nests a history');
+   else heavyEntryWhy(q,path+'.prev['+i+']',errs,true);});}
+ if(errs.length>n)return null;
+ return JSON.parse(JSON.stringify(e));}
+/* THE TWO NEW FIELDS, refused by name and never filtered, each read once
+   what bounds it is on p: a position in said must
+   be a real address and channel, a heavyOf key must be one this record has
+   opened or said, an entry for a key not heavy now must say when it came
+   off (an orphan is a file edited by hand), and an entry for a key that is
+   heavy now must not. Missing is an older record and keeps nothing. */
+/* said is read inside the meter block, straight after unique and before
+   heavy, because a heavy key is checked against what was opened or said and
+   said has to be on p by then; heavyOf after heavy, below. */
+function meterSaidCheck(errs,p,o){
+ if(!o||typeof o!=='object'||Array.isArray(o))return;
+ if(o.said!==undefined&&o.said!==null){
+  if(typeof o.said!=='object'||Array.isArray(o.said))errs.push('meter.said is not an object');
+  else{var s={}, n0=errs.length;
+   Object.keys(o.said).forEach(function(ch){
+    var m=SAID_CH.exec(ch);
+    if(!m||!BY[+m[1]]){errs.push('meter.said may not carry '+String(ch).slice(0,40)); return;}
+    var v=saidNum(o.said[ch]);
+    if(v===null||v===0){errs.push('meter.said.'+ch+' is not a mask of '+LINES_PER_CH+' positions'); return;}
+    s[ch]=v.toString(16);});
+   if(errs.length===n0&&Object.keys(s).length)p.meter.said=s;}}}
+function meterLedgerCheck(errs,p,o){
+ if(!o||typeof o!=='object'||Array.isArray(o))return;
+ if(o.heavyOf!==undefined&&o.heavyOf!==null){
+  if(typeof o.heavyOf!=='object'||Array.isArray(o.heavyOf)){errs.push('meter.heavyOf is not an object'); return;}
+  var H={}, n1=errs.length, held=Array.isArray(p.meter.heavy)?p.meter.heavy:[];
+  Object.keys(o.heavyOf).forEach(function(k){
+   var path='meter.heavyOf['+String(k).slice(0,40)+']';
+   var why=meterHeavyWhy(p,k);
+   if(why){errs.push(path+' '+why); return;}
+   var e=heavyEntryWhy(o.heavyOf[k],path,errs,true);
+   if(!e)return;
+   var active=held.indexOf(k)>=0;
+   if(active&&e.off){errs.push(path+' is heavy and also stamped off'); return;}
+   if(!active&&!e.off){errs.push(path+' is not heavy and says nothing about coming off'); return;}
+   H[k]=e;});
+  if(errs.length===n1&&Object.keys(H).length)p.meter.heavyOf=H;}}
+
+/* ---------------- a write by what was reached ---------------- */
+/* ONE ADDRESS'S WRITE, SCALED BY THE KEYS REACHED. lim and tru are
+   {r, of}: limit keys reached and planned at this address, and truth keys
+   reached and planned. The charge half is scaled by limit keys, the install
+   half (S.replace) by truth keys, so a stop before the reframe installs
+   nothing, a stop at nought writes nothing, and a full run is relWrite
+   exactly: at a factor of one the value relWrite wrote is left as it wrote
+   it, never recomputed, so not even the last bit of a float moves. Spoken
+   passes are never the unit, the plan's keys are. The remainder stays in
+   S.charge and comes back through meterNext, which opens the next unreached
+   line, with no second charge, because the meter only ever holds what was
+   reached. relWrite is called unchanged and undone where it overshot. */
+function relFrac(x){
+ var r=x&&+x.r, of=x&&+x.of;
+ if(!(of>0)||!(r>0))return 0;
+ return Math.min(1,r/of);}
+function relWritePart(q,n,w0,lim,tru){
+ var fc=relFrac(lim), fr=relFrac(tru);
+ var c0=S.charge[n.cf]||0, r0=S.replace[n.cf]||0;
+ var w=relWrite(q,n,w0);
+ if(w.refused)return {d:w.d, w1:w.w1, fc:0, fr:0, refused:w.refused};
+ var c1=S.charge[n.cf], r1=S.replace[n.cf];
+ if(fc!==1)S.charge[n.cf]=clamp(c0+(c1-c0)*fc,0,10);
+ if(fr!==1)S.replace[n.cf]=clamp(r0+(r1-r0)*fr,0,10);
+ if(fc===1)return {d:w.d, w1:w.w1, fc:fc, fr:fr};
+ var d=w.d*fc;
+ return {d:d, w1:Math.max(0,w0+d), fc:fc, fr:fr};}
 
 /* ============================================================
    PRACTICE. The P0 domain of the Practice TDD
@@ -38158,6 +38686,17 @@ if(typeof module!=='undefined'&&module.exports){
                   relHitBlank:relHitBlank, relHitPat:relHitPat, relHitValidate:relHitValidate,
                   relHitExecute:relHitExecute, relHitDecide:relHitDecide,
                   relHitSession:relHitSession, relHitState:relHitState, relHitCount:relHitCount,
+  /* the release's statement ledger, engine/relstate.js: the position a pass
+     lands on, what was said, heavy kept exactly, its lifecycle, the meter's
+     own field list and the write scaled by what was reached */
+                  C3_GEN_V:C3_GEN_V, relGenV:relGenV, relPos:relPos, meterPosKey:meterPosKey,
+                  meterSaidMark:meterSaidMark, meterSaidHas:meterSaidHas, meterSaidCount:meterSaidCount,
+                  HEAVY_PILES:HEAVY_PILES, HEAVY_DISP:HEAVY_DISP, HEAVY_X_MAX:HEAVY_X_MAX, HEAVY_HIST_MAX:HEAVY_HIST_MAX,
+                  meterHeavyMark:meterHeavyMark, meterHeavyText:meterHeavyText, meterHeavyOrder:meterHeavyOrder,
+                  meterHeavyWithdraw:meterHeavyWithdraw, meterHeavyDisp:meterHeavyDisp, meterHeavyBack:meterHeavyBack,
+                  METER_FIELDS:METER_FIELDS, METER_RETIRED:METER_RETIRED, meterFieldsWhy:meterFieldsWhy,
+                  meterSaidCheck:meterSaidCheck, meterLedgerCheck:meterLedgerCheck, relWritePart:relWritePart,
+                  relHitOutcome:relHitOutcome, relHitVoid:relHitVoid, relHitSince:relHitSince, RELHIT_COOL:RELHIT_COOL, RELHIT_VERIFY:RELHIT_VERIFY,
                   RV_METRIC:RV_METRIC, RV_ANSWERS:RV_ANSWERS, RV_SAY:RV_SAY,
   /* the codes, engine/codes.js and engine/data/codes.js: one fixed code per
      thing the engine names and the door every label goes through. The

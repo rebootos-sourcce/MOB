@@ -68,7 +68,8 @@ name: deploy
 #      insightread, insightrail, avatarwhole, dashavatar, relvoice, kbtable,
 #      affirm, honest, dailyui, becoming, personas-tier, valuefeltui, record,
 #      ritweek, ritlaw, examples-showonly, paywall, allowance, gift, money,
-#      releasechain, pct, loopui). safepage never left.
+#      releasechain, pct, loopui). safepage never left, and protocol joined
+#      on 4 December, both to stay.
 #   3. In tools/workflow-lint.py put those fourteen back in ALWAYS_REQUIRED,
 #      empty NIGHTLY_ONLY, put back the "<gate> moved to gates-report"
 #      breaks, and swap the scenarios' NIGHT for ALL. The commit that made
@@ -256,6 +257,13 @@ jobs:
       # Node only, run against the engine assembled above.
       - name: imported plan entitlement boundary
         run: node tests/plan-selfgrant.js 2>&1 | tee "$RUNNER_TEMP/gates/plan-selfgrant.log"
+      # THE RELEASE FLAGSHIP'S ENGINE HALF, 4 December: the statement ledger,
+      # exact heavy marks and their lifecycle, release and reframe kept paired,
+      # the write scaled by what was reached, and undo voiding the session.
+      # Each group reproduces a defect the 3 December plan named and failed on
+      # main for that reason before its fix. Node only, about a second.
+      - name: release flagship, engine half
+        run: node tests/relflagship.js 2>&1 | tee "$RUNNER_TEMP/gates/relflagship.log"
       # THE VOICE PROTOTYPE'S READ ONLY LAYER, revived dormant 17 November
       # (#88 and #89, DECISIONS.md "The voice prototype's read only layer,
       # revived"). No screen calls it, so these five are the only thing that
@@ -304,7 +312,7 @@ jobs:
       # A gate that lost its tests still exits 0. The floors are in
       # tests/floors.json and are raised on purpose, never lowered to get green.
       - name: floors
-        run: node tools/floors.js --self-test && node tools/floors.js engine funnel-package plan-selfgrant anatomy records
+        run: node tools/floors.js --self-test && node tools/floors.js engine funnel-package plan-selfgrant anatomy records relflagship
 
   # The required browser gates, one job each, in parallel, each on its own
   # runner with the chromium that playwright 1.56.1 installs. CHROME carries
@@ -324,6 +332,10 @@ jobs:
   #                  release: a stranger on the live site, not a cosmetic
   #   storage        a save that is lost is not brought back by a rollback
   #   alpha-journey  a new person gets from the quiz to a first release
+  #   protocol       End charges only what was said, 4 December, the Release
+  #                  flagship's start gate (plan R1.4): it ran only inside the
+  #                  nightly functional, so a day push that charged the whole
+  #                  plan for one line would have gone live until morning
   # design stays nightly on purpose: it is the look held to its floors, the
   # look is what he is changing and testing live through the day, and it has
   # five suspected flakes in tests/flakes.json.
@@ -353,6 +365,7 @@ jobs:
           - { gate: storage, timeout: 20, command: node tests/storage.js }
           - { gate: safepage, timeout: 20, command: node tests/safepage.js }
           - { gate: alpha-journey, timeout: 20, command: ATUNED_ALPHA_QUIZ_ONLY=1 node tests/golden.js }
+          - { gate: protocol, timeout: 20, command: node tests/protocol.js }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -476,6 +489,11 @@ jobs:
           # engine/traceedit.js, ui/grapheditor.js). Headless on engine.js, then
           # real Chromium at both widths. New, so report only first.
           - { gate: grapheditor, timeout: 20, command: node tests/grapheditor.js }
+          # 4 December: two guards around a running release, the Release
+          # flagship (tests/relguards.js): Quiet stills the release's wash and
+          # the ritual reminder stays out of a run. Real Chromium at both
+          # widths. New, so report only first.
+          - { gate: relguards, timeout: 20, command: node tests/relguards.js }
           # MOVED HERE FROM gates-browser, 2 December: the day smoke ruling at
           # the top of this file. Each kept the comment it had there, so its
           # history reads as it did. At alpha they move back up, by the list

@@ -237,6 +237,13 @@ BROWSER = {
 # the graph editor, the stored layer's write path and its developer screen,
 # 29 November (tests/grapheditor.js). Report only until three green runs.
     'grapheditor':   ('node tests/grapheditor.js', 20),
+# End charges only what was said (tests/protocol.js), 4 December, the Release
+# flagship's start gate, plan R1.4. Run only inside functional until now, so
+# only at night; on every push from this day, in gates-browser.
+    'protocol':      ('node tests/protocol.js', 20),
+# Quiet stills the release, the reminder stays out of a run (tests/relguards.js),
+# 4 December, the Release flagship. Report only until three green runs.
+    'relguards':     ('node tests/relguards.js', 20),
 }
 # THE DAY SMOKE SET, each one mutation-tested in BREAKS so a refactor cannot
 # silently return it to report only. OVERRIDDEN, 2 December, his words: "we'll
