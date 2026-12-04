@@ -6717,6 +6717,12 @@ body.tab-story .lsec[data-rail="right"]:not(.st-rail):not([data-sec="sel"]):not(
    a drill is up and back the moment it closes (rdOpen and rdClose,
    ui/drills.js, and the three surfaces that lend the panel). */
 body.tab-story .lsec[data-rail="right"][data-sec="sel"]:not(:has(#rdrill-none[style*="none"])){display:none}
+/* AND ON THE IMPRINTS PAGE, the same rule on the same signal, Imprints pass,
+   4 December: with nothing open, Selection there was "Nothing selected." a
+   second time under the Insight display's own empty mark. A Detail pressed
+   on the bank opens its drill here (imp-sel, ui/drills.js), which puts
+   #rdrill-none out of display, and the section comes back with it. */
+body.tab-imprints .lsec[data-rail="right"][data-sec="sel"]:not(:has(#rdrill-none[style*="none"])){display:none}
 /* THE FIELD'S RAIL HIDES NOTHING OF ITS OWN ANY MORE, 18 November. The four
    sections this block stepped aside on the Field alone (Flow, Running, Laws and
    the old foot button) are gone from the rail on every tab, not hidden: his

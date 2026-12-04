@@ -1491,8 +1491,13 @@ function render(){
      a first cut here made that page as blank as the one he was actually
      complaining about. So this stays scoped to the one tab named. Summary
      keeps its own exclusion below it, unchanged. */
+  /* AND FROM THE IMPRINTS PAGE, Imprints pass, 4 December. Its own pill bank
+     is the way in on that page: on an unread record the bank's empty state
+     says what to do and the release beside it is where it goes, so the rail
+     repeating four doors there was a third column of the same offer. The
+     Field keeps them, for the reason above; nothing else moves. */
   (function(){var st=$('start'); if(!st)return;
-   if(!r.unread||S.tab===TAB.SUMMARY||S.tab===TAB.STORY){st.innerHTML='';st.hidden=true;return;}
+   if(!r.unread||S.tab===TAB.SUMMARY||S.tab===TAB.STORY||S.tab===TAB.IMPRINTS){st.innerHTML='';st.hidden=true;return;}
    st.hidden=false;
    st.innerHTML=startHTML();})();
   /* THE BLUEPRINT DOMAIN CARD LEFT THE TOP OF THIS RAIL, 18 November. It stood
