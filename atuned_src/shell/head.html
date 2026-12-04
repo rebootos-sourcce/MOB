@@ -6283,7 +6283,17 @@ body.tab-story.st-full #stsrc:empty{display:none}
 /* the release's name is the .st-mk lockup above; this class keeps only the
    phone rule that folds it away until the column is in use */
 .st-rlhd{flex:0 0 auto}
-.qr-panel{display:flex;flex-direction:column;gap:8px;padding:0 0 14px;margin:0 0 12px;border-bottom:1px solid var(--edge)}
+/* ITS OWN ZONE, Imprints pass, 4 December. Under one hairline the Quick
+   Release controls and the ordinary Release's list below them read as one
+   column, so a person could not tell where the quick path ends. The panel is
+   a tinted card now, on tokens the sheet already carries: the accent washed
+   7 percent into the panel, an edge leaning toward the accent, and a 3 pixel
+   accent spine on the left. The left padding is 2 short of the right so the
+   content sits equally far from both outer edges, spine included. */
+.qr-panel{display:flex;flex-direction:column;gap:8px;
+ background:color-mix(in srgb,var(--accent) 7%,var(--panel));
+ border:1px solid color-mix(in srgb,var(--accent) 22%,var(--edge));border-left:3px solid var(--accent);
+ border-radius:var(--r-s);padding:14px 14px 14px 12px;margin:0 0 14px}
 .qr-prompt{display:flex;align-items:center;gap:6px;color:var(--ink);font-weight:600;font-size:.95rem}
 /* the release's own mark, in the accent and at the stroke the .st-mk lockup
    draws it, at 16 because this header is a section's and not the page's */
@@ -9712,7 +9722,10 @@ body.tab-ritual:not(.lshut) #rit .rv-addx{display:none}
     button. Tightened so the button clears the edge with margin instead of
     sitting on it, which also means less scroll to reach it while the panel
     is this gated, disabled preview. */
- #imps .qr-panel{gap:6px;padding-bottom:8px}
+ /* and the card's padding held even on all four sides at this width too,
+    rather than cut short only at the foot, the same 2 off the left for the
+    spine (4 December) */
+ #imps .qr-panel{gap:6px;padding:10px 10px 10px 8px}
  #imps .st-rings{margin:4px 0 0}
  #imps .st-go{margin:0;min-height:48px}
  .src-open,.src-q{font-size:18px}
