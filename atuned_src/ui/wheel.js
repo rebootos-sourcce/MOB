@@ -1703,6 +1703,13 @@ function drawWheel0(r,L){
   b2.addColorStop(1,rgba(mixc(c,[0,0,0],.45),1));
   g.fillStyle=b2;g.beginPath();g.arc(x,y,s,0,TAU);g.fill();
   g.beginPath();g.arc(x-s*.32,y-s*.36,s*.24,0,TAU);g.fillStyle='rgba(255,255,255,.7)';g.fill();
+  /* THE FIELD ECHO, EXPERIMENT ONLY (R28, see ui/insightui.js, FIELD_ECHO
+     and fechoOn): one faint ring, never a fill, round a bead the Insight
+     panel's own current lineage touches. Off by default and behind
+     ?fecho=1; never moves the bead, never changes HIT, never fires on its
+     own, drawn only when the Field itself was already going to redraw. */
+  if(typeof fechoOn==='function'&&fechoOn()&&FIELD_ECHO&&FIELD_ECHO[o.kind+':'+o.nm]){
+   g.beginPath();g.arc(x,y,s+5,0,TAU);g.strokeStyle=rgba(c,.24);g.lineWidth=1.3;g.stroke();}
   /* inward, so a hovered name stays inside the ring like the rest */
   /* a name asked for by the pointer is set at any zoom: hover is the person
      asking for the word, which is not the same as the picture printing it */

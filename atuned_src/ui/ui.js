@@ -888,6 +888,21 @@ function colFold(){
    opens on option one, the bars, and a person who never types the address
    never meets this. The sheet that draws it is the last in head.html. */
 try{if(/[?&]rail=2(&|$)/.test(location.search))document.body.classList.add('rail2');}catch(e){}
+/* THE INSIGHT PANEL TRIM, three live silhouettes, 4 December, R29 and R30 of
+   the Insight Panel brief (docs/briefs/insight-panel-v2-2026-12-04.md): "a
+   subtly wider-than-rail distinctive panel silhouette... not circular,"
+   compared in place rather than as a mockup, the same door ?rail=2 already
+   opens and nowhere else. ?insTrim=1, 2 or 3 picks one; the page opens on
+   the shipped display and a person who never types the address never meets
+   any of the three. The CSS is in shell/head.html, kept with .ins-disp. */
+try{var itm=/(?:^|[?&])insTrim=([123])(?:&|$)/.exec(location.search); if(itm)document.body.classList.add('itrim'+itm[1]);}catch(e){}
+/* THE FIELD ECHO, EXPERIMENT ONLY, 4 December, R28 and R35 of the same
+   brief: a faint synchronized ring on the Field's own figure for whatever
+   the Insight panel currently has focused, off by default and reached only
+   behind the address. ?fecho=1 turns it on. The hook is insFieldEchoFollow
+   (ui/map.js), told from insFollow (ui/insightui.js) exactly when
+   insHarmFollow is, and nowhere else: never on a page turn or a mark. */
+try{if(/[?&]fecho=1(&|$)/.test(location.search))document.body.classList.add('fecho');}catch(e){}
 /* THE RIGHT COLUMN CLOSED FROM LO in TASKS.md ("Add a widget to the right
    menu to collapse it") to 30 November, with its own key per surface from
    round RB (rcol, and rcolk on Knowledge). Both are retired below. rshut is

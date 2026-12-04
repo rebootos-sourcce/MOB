@@ -3516,6 +3516,49 @@ body.snow .rootb[aria-pressed=true],body.glasswhite .rootb[aria-pressed=true]{co
 .ins-disp:has(#insight:empty){display:none}
 .ins-disp:has(.ins-none),.ins-disp:has(.ins-wave){height:auto;padding-bottom:16px}
 .ins-disp #insight{position:relative;height:100%}
+/* THE INSIGHT PANEL TRIM, THREE LIVE VARIANTS, 4 December (R29, R30 of the
+   brief: "a subtly wider-than-rail distinctive panel silhouette... not
+   circular," compared in place behind ?insTrim=1|2|3, ui/ui.js). Each
+   widens the merged Insight ("you") and Selection ("sel") box, which read
+   as one continuous display already (the rule above this one says why),
+   past the rail's own 272 pixel reading width. What it reclaims is room
+   nobody else is standing on: the 10 pixel gap this column has from the
+   stage (.mid, above) on its left, and part of this panel's own padding
+   (#rpanel, 18px) on its right, never the column's own track width, so no
+   other section of this rail, and no other tab's layout, moves at all. The
+   icons inside stay rings, never fill (the house rule); only the frame's
+   own outline changes. Below 1181 the columns already stack full width
+   (RESPONSIVE, further down), so there is no narrow rail to be wider than
+   and the bleed does not apply; the trims still show there. Never circular:
+   every variant is a rounded rectangle, the display's own family, each with
+   its own distinctive silhouette.
+   itrim1, "beveled shoulders": the smallest widen, 8px in all, with the
+   Insight card's own top corners opened a little past the display's 14px.
+   itrim2, "the extended reading surface": a plainer, wider widen, 14px in
+   all, same radius throughout, so the whole silhouette simply reads larger.
+   itrim3, "the sculpted frame with living trim": the widest of the three,
+   18px in all, asymmetric corners top and bottom, and a hairline down the
+   left edge in Source AI's own colour that breathes slowly, ring coloured
+   and not filled, the one moving thing on an otherwise still frame. Still
+   under reduced motion and the app's own Quiet, the rule every animation on
+   this rail already keeps. */
+@media (min-width:1181px){
+ body.itrim1 .lsec[data-rail="right"][data-sec="you"],body.itrim1 .lsec[data-rail="right"][data-sec="sel"]{
+  margin-left:-4px;margin-right:-4px;width:calc(100% + 8px)}
+ body.itrim1 .lsec[data-rail="right"][data-sec="you"]{border-radius:18px 18px 14px 14px}
+ body.itrim1 .lsec[data-rail="right"][data-sec="sel"]{border-bottom-left-radius:16px;border-bottom-right-radius:16px}
+ body.itrim2 .lsec[data-rail="right"][data-sec="you"],body.itrim2 .lsec[data-rail="right"][data-sec="sel"]{
+  margin-left:-7px;margin-right:-7px;width:calc(100% + 14px)}
+ body.itrim3 .lsec[data-rail="right"][data-sec="you"],body.itrim3 .lsec[data-rail="right"][data-sec="sel"]{
+  margin-left:-9px;margin-right:-9px;width:calc(100% + 18px)}
+ body.itrim3 .lsec[data-rail="right"][data-sec="you"]{border-radius:10px 20px 14px 14px}
+ body.itrim3 .lsec[data-rail="right"][data-sec="sel"]{border-bottom-left-radius:10px;border-bottom-right-radius:20px}}
+body.itrim3 .lsec[data-rail="right"][data-sec="you"]::before{content:"";position:absolute;left:0;top:10px;bottom:10px;
+ width:2px;border-radius:2px;background:var(--srcl);animation:itrimBreathe 5s ease-in-out infinite;pointer-events:none}
+@media (prefers-reduced-motion:reduce){body.itrim3 .lsec[data-rail="right"][data-sec="you"]::before{animation:none;opacity:.7}}
+body.rm.itrim3 .lsec[data-rail="right"][data-sec="you"]::before,
+body.quiet.itrim3 .lsec[data-rail="right"][data-sec="you"]::before{animation:none;opacity:.7}
+@keyframes itrimBreathe{0%,100%{opacity:.3}50%{opacity:.8}}
 /* THE CHAIN, 29 November (railChain, ui/inforail.js). Framed the way the
    stack under it is, the same rule above it, the same 16 and 18 around its
    header, so the two read as one column of levels. One row a rung, a tap
@@ -7360,6 +7403,18 @@ body.tab-story .sum-hello{display:none}
 body.quiet .sum-hello .sth-ring,body.rm .sum-hello .sth-ring{animation:none}
 @media (prefers-reduced-motion:reduce){.sum-hello .sth-ring{animation:none}}
 body.tab-summary .sum-hello{display:none}
+/* THIS RING'S OWN BUSY STATE, 4 December, slice D of the owner's brief (R15:
+   "Clearly indicate active voice"). data-fsay is fieldSayHelloPaint's own
+   word (ui/stksay.js), set and read already; only the look was missing. The
+   same two states .sum-talk draws on the Summary (speaking lights both
+   rings, listening pulses the outer ring and lights the dot), the same
+   keyframe, srcc in place of accent because this ring already wears Source
+   AI's own colour at rest and not the dim default. */
+#sumhello[data-fsay=speak] .sth-ring2{stroke:var(--srcc);opacity:.4}
+#sumhello[data-fsay=listen] .sth-dot{fill:var(--srcc)}
+#sumhello[data-fsay=listen] .sth-ring2{stroke:var(--srcc);animation:sumTalkPulse 1.6s ease-in-out infinite}
+body.quiet #sumhello[data-fsay=listen] .sth-ring2,body.rm #sumhello[data-fsay=listen] .sth-ring2{animation:none}
+@media (prefers-reduced-motion:reduce){#sumhello[data-fsay=listen] .sth-ring2{animation:none}}
 /* ---------- the Summary's own column and talk button, 27 November ----------
    His words: Summary is "who I am today and what Source AI is seeing", the
    left rail is the person's root energetics as bars stacked on top of each

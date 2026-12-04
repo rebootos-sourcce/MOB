@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4074 e54a9195 2026-12-04 22:59"><head><meta charset="utf-8">
+<html lang="en" data-build="v457 71fcce69 2026-12-04 23:04"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -3516,6 +3516,49 @@ body.snow .rootb[aria-pressed=true],body.glasswhite .rootb[aria-pressed=true]{co
 .ins-disp:has(#insight:empty){display:none}
 .ins-disp:has(.ins-none),.ins-disp:has(.ins-wave){height:auto;padding-bottom:16px}
 .ins-disp #insight{position:relative;height:100%}
+/* THE INSIGHT PANEL TRIM, THREE LIVE VARIANTS, 4 December (R29, R30 of the
+   brief: "a subtly wider-than-rail distinctive panel silhouette... not
+   circular," compared in place behind ?insTrim=1|2|3, ui/ui.js). Each
+   widens the merged Insight ("you") and Selection ("sel") box, which read
+   as one continuous display already (the rule above this one says why),
+   past the rail's own 272 pixel reading width. What it reclaims is room
+   nobody else is standing on: the 10 pixel gap this column has from the
+   stage (.mid, above) on its left, and part of this panel's own padding
+   (#rpanel, 18px) on its right, never the column's own track width, so no
+   other section of this rail, and no other tab's layout, moves at all. The
+   icons inside stay rings, never fill (the house rule); only the frame's
+   own outline changes. Below 1181 the columns already stack full width
+   (RESPONSIVE, further down), so there is no narrow rail to be wider than
+   and the bleed does not apply; the trims still show there. Never circular:
+   every variant is a rounded rectangle, the display's own family, each with
+   its own distinctive silhouette.
+   itrim1, "beveled shoulders": the smallest widen, 8px in all, with the
+   Insight card's own top corners opened a little past the display's 14px.
+   itrim2, "the extended reading surface": a plainer, wider widen, 14px in
+   all, same radius throughout, so the whole silhouette simply reads larger.
+   itrim3, "the sculpted frame with living trim": the widest of the three,
+   18px in all, asymmetric corners top and bottom, and a hairline down the
+   left edge in Source AI's own colour that breathes slowly, ring coloured
+   and not filled, the one moving thing on an otherwise still frame. Still
+   under reduced motion and the app's own Quiet, the rule every animation on
+   this rail already keeps. */
+@media (min-width:1181px){
+ body.itrim1 .lsec[data-rail="right"][data-sec="you"],body.itrim1 .lsec[data-rail="right"][data-sec="sel"]{
+  margin-left:-4px;margin-right:-4px;width:calc(100% + 8px)}
+ body.itrim1 .lsec[data-rail="right"][data-sec="you"]{border-radius:18px 18px 14px 14px}
+ body.itrim1 .lsec[data-rail="right"][data-sec="sel"]{border-bottom-left-radius:16px;border-bottom-right-radius:16px}
+ body.itrim2 .lsec[data-rail="right"][data-sec="you"],body.itrim2 .lsec[data-rail="right"][data-sec="sel"]{
+  margin-left:-7px;margin-right:-7px;width:calc(100% + 14px)}
+ body.itrim3 .lsec[data-rail="right"][data-sec="you"],body.itrim3 .lsec[data-rail="right"][data-sec="sel"]{
+  margin-left:-9px;margin-right:-9px;width:calc(100% + 18px)}
+ body.itrim3 .lsec[data-rail="right"][data-sec="you"]{border-radius:10px 20px 14px 14px}
+ body.itrim3 .lsec[data-rail="right"][data-sec="sel"]{border-bottom-left-radius:10px;border-bottom-right-radius:20px}}
+body.itrim3 .lsec[data-rail="right"][data-sec="you"]::before{content:"";position:absolute;left:0;top:10px;bottom:10px;
+ width:2px;border-radius:2px;background:var(--srcl);animation:itrimBreathe 5s ease-in-out infinite;pointer-events:none}
+@media (prefers-reduced-motion:reduce){body.itrim3 .lsec[data-rail="right"][data-sec="you"]::before{animation:none;opacity:.7}}
+body.rm.itrim3 .lsec[data-rail="right"][data-sec="you"]::before,
+body.quiet.itrim3 .lsec[data-rail="right"][data-sec="you"]::before{animation:none;opacity:.7}
+@keyframes itrimBreathe{0%,100%{opacity:.3}50%{opacity:.8}}
 /* THE CHAIN, 29 November (railChain, ui/inforail.js). Framed the way the
    stack under it is, the same rule above it, the same 16 and 18 around its
    header, so the two read as one column of levels. One row a rung, a tap
@@ -7360,6 +7403,18 @@ body.tab-story .sum-hello{display:none}
 body.quiet .sum-hello .sth-ring,body.rm .sum-hello .sth-ring{animation:none}
 @media (prefers-reduced-motion:reduce){.sum-hello .sth-ring{animation:none}}
 body.tab-summary .sum-hello{display:none}
+/* THIS RING'S OWN BUSY STATE, 4 December, slice D of the owner's brief (R15:
+   "Clearly indicate active voice"). data-fsay is fieldSayHelloPaint's own
+   word (ui/stksay.js), set and read already; only the look was missing. The
+   same two states .sum-talk draws on the Summary (speaking lights both
+   rings, listening pulses the outer ring and lights the dot), the same
+   keyframe, srcc in place of accent because this ring already wears Source
+   AI's own colour at rest and not the dim default. */
+#sumhello[data-fsay=speak] .sth-ring2{stroke:var(--srcc);opacity:.4}
+#sumhello[data-fsay=listen] .sth-dot{fill:var(--srcc)}
+#sumhello[data-fsay=listen] .sth-ring2{stroke:var(--srcc);animation:sumTalkPulse 1.6s ease-in-out infinite}
+body.quiet #sumhello[data-fsay=listen] .sth-ring2,body.rm #sumhello[data-fsay=listen] .sth-ring2{animation:none}
+@media (prefers-reduced-motion:reduce){#sumhello[data-fsay=listen] .sth-ring2{animation:none}}
 /* ---------- the Summary's own column and talk button, 27 November ----------
    His words: Summary is "who I am today and what Source AI is seeing", the
    left rail is the person's root energetics as bars stacked on top of each
@@ -67056,6 +67111,13 @@ function drawWheel0(r,L){
   b2.addColorStop(1,rgba(mixc(c,[0,0,0],.45),1));
   g.fillStyle=b2;g.beginPath();g.arc(x,y,s,0,TAU);g.fill();
   g.beginPath();g.arc(x-s*.32,y-s*.36,s*.24,0,TAU);g.fillStyle='rgba(255,255,255,.7)';g.fill();
+  /* THE FIELD ECHO, EXPERIMENT ONLY (R28, see ui/insightui.js, FIELD_ECHO
+     and fechoOn): one faint ring, never a fill, round a bead the Insight
+     panel's own current lineage touches. Off by default and behind
+     ?fecho=1; never moves the bead, never changes HIT, never fires on its
+     own, drawn only when the Field itself was already going to redraw. */
+  if(typeof fechoOn==='function'&&fechoOn()&&FIELD_ECHO&&FIELD_ECHO[o.kind+':'+o.nm]){
+   g.beginPath();g.arc(x,y,s+5,0,TAU);g.strokeStyle=rgba(c,.24);g.lineWidth=1.3;g.stroke();}
   /* inward, so a hovered name stays inside the ring like the rest */
   /* a name asked for by the pointer is set at any zoom: hover is the person
      asking for the word, which is not the same as the picture printing it */
@@ -124843,7 +124905,11 @@ function insFollow(sel,r){
  var k=sel?insSelKey(sel):'';
  if(k===INS_FKEY)return;
  INS_FKEY=k;
- if(typeof insHarmFollow==='function')insHarmFollow(sel,r);}
+ if(typeof insHarmFollow==='function')insHarmFollow(sel,r);
+ /* THE FIELD ECHO, EXPERIMENT ONLY (R28, R35, 4 December brief): told on the
+    same change and at no other time, the same rule as the sound hook just
+    above. ui/map.js owns what it draws with it; this file only says when. */
+ if(typeof insFieldEchoFollow==='function')insFieldEchoFollow(sel,r);}
 
 /* ---------- the pager, under Release at the foot of the Chain ---------- */
 /* back, one ring a register on one line, forward. Each ring is a 44 pixel
@@ -124941,6 +125007,29 @@ function stkLineage(sel,r){
   (r.sabs||[]).forEach(function(s){if(leaves(s).some(function(m){return m.i===n.i;}))L['sab:'+s.nm]=1;});
   return L;}
  return null;}
+/* ============================================================
+   THE FIELD ECHO, EXPERIMENT ONLY, 4 December (R28, R35 of the owner's
+   Insight Panel brief, docs/briefs/insight-panel-v2-2026-12-04.md): a faint
+   ring on every bead the Field tab's own default view draws (ui/wheel.js,
+   the view fviewOn() leaves off, which is what the Field tab opens on) that
+   stands in the Insight panel's own current lineage, exactly what
+   stkLineage already resolves for the Chain above: the thing itself, its
+   ancestors, its descendants and its fetters. Reused rather than invented,
+   so the echo never shows a relationship the Chain itself would not also
+   show. FIELD_ECHO is that same lineage map, 'kind:nm' keys, the same
+   format wheel.js's own beads carry as o.kind and o.nm.
+   Told from insFollow, exactly when insHarmFollow is: never on a page
+   turn, a mark for release, or a render that leaves the focus where it
+   stood. Off by default; ?fecho=1 (ui/ui.js) turns it on. DRAW_SIG is
+   wheel.js's own redraw cache key; clearing it is the one safe way to tell
+   a file loaded earlier in MANIFEST to draw again without this file
+   reaching into its draw loop. The alternate Field sub-view, ringsDraw in
+   ui/rings.js, is not wired: a named limit, not a silent gap. */
+var FIELD_ECHO=null;
+function insFieldEchoFollow(sel,r){
+ FIELD_ECHO=sel?stkLineage(sel,r):null;
+ if(typeof DRAW_SIG!=='undefined')DRAW_SIG=null;}
+function fechoOn(){try{return document.body.classList.contains('fecho');}catch(e){return false;}}
 
 /* ============================================================
    THE PRESSES. One delegated handler, because the rail is rebuilt on every
@@ -127135,6 +127224,21 @@ function colFold(){
    opens on option one, the bars, and a person who never types the address
    never meets this. The sheet that draws it is the last in head.html. */
 try{if(/[?&]rail=2(&|$)/.test(location.search))document.body.classList.add('rail2');}catch(e){}
+/* THE INSIGHT PANEL TRIM, three live silhouettes, 4 December, R29 and R30 of
+   the Insight Panel brief (docs/briefs/insight-panel-v2-2026-12-04.md): "a
+   subtly wider-than-rail distinctive panel silhouette... not circular,"
+   compared in place rather than as a mockup, the same door ?rail=2 already
+   opens and nowhere else. ?insTrim=1, 2 or 3 picks one; the page opens on
+   the shipped display and a person who never types the address never meets
+   any of the three. The CSS is in shell/head.html, kept with .ins-disp. */
+try{var itm=/(?:^|[?&])insTrim=([123])(?:&|$)/.exec(location.search); if(itm)document.body.classList.add('itrim'+itm[1]);}catch(e){}
+/* THE FIELD ECHO, EXPERIMENT ONLY, 4 December, R28 and R35 of the same
+   brief: a faint synchronized ring on the Field's own figure for whatever
+   the Insight panel currently has focused, off by default and reached only
+   behind the address. ?fecho=1 turns it on. The hook is insFieldEchoFollow
+   (ui/map.js), told from insFollow (ui/insightui.js) exactly when
+   insHarmFollow is, and nowhere else: never on a page turn or a mark. */
+try{if(/[?&]fecho=1(&|$)/.test(location.search))document.body.classList.add('fecho');}catch(e){}
 /* THE RIGHT COLUMN CLOSED FROM LO in TASKS.md ("Add a widget to the right
    menu to collapse it") to 30 November, with its own key per surface from
    round RB (rcol, and rcolk on Knowledge). Both are retired below. rshut is
@@ -128250,5 +128354,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="009688643"></div>
+<div id="eof" hidden data-len="009696556"></div>
 </body></html>

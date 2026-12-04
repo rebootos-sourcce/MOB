@@ -494,7 +494,11 @@ function insFollow(sel,r){
  var k=sel?insSelKey(sel):'';
  if(k===INS_FKEY)return;
  INS_FKEY=k;
- if(typeof insHarmFollow==='function')insHarmFollow(sel,r);}
+ if(typeof insHarmFollow==='function')insHarmFollow(sel,r);
+ /* THE FIELD ECHO, EXPERIMENT ONLY (R28, R35, 4 December brief): told on the
+    same change and at no other time, the same rule as the sound hook just
+    above. ui/map.js owns what it draws with it; this file only says when. */
+ if(typeof insFieldEchoFollow==='function')insFieldEchoFollow(sel,r);}
 
 /* ---------- the pager, under Release at the foot of the Chain ---------- */
 /* back, one ring a register on one line, forward. Each ring is a 44 pixel
@@ -592,6 +596,29 @@ function stkLineage(sel,r){
   (r.sabs||[]).forEach(function(s){if(leaves(s).some(function(m){return m.i===n.i;}))L['sab:'+s.nm]=1;});
   return L;}
  return null;}
+/* ============================================================
+   THE FIELD ECHO, EXPERIMENT ONLY, 4 December (R28, R35 of the owner's
+   Insight Panel brief, docs/briefs/insight-panel-v2-2026-12-04.md): a faint
+   ring on every bead the Field tab's own default view draws (ui/wheel.js,
+   the view fviewOn() leaves off, which is what the Field tab opens on) that
+   stands in the Insight panel's own current lineage, exactly what
+   stkLineage already resolves for the Chain above: the thing itself, its
+   ancestors, its descendants and its fetters. Reused rather than invented,
+   so the echo never shows a relationship the Chain itself would not also
+   show. FIELD_ECHO is that same lineage map, 'kind:nm' keys, the same
+   format wheel.js's own beads carry as o.kind and o.nm.
+   Told from insFollow, exactly when insHarmFollow is: never on a page
+   turn, a mark for release, or a render that leaves the focus where it
+   stood. Off by default; ?fecho=1 (ui/ui.js) turns it on. DRAW_SIG is
+   wheel.js's own redraw cache key; clearing it is the one safe way to tell
+   a file loaded earlier in MANIFEST to draw again without this file
+   reaching into its draw loop. The alternate Field sub-view, ringsDraw in
+   ui/rings.js, is not wired: a named limit, not a silent gap. */
+var FIELD_ECHO=null;
+function insFieldEchoFollow(sel,r){
+ FIELD_ECHO=sel?stkLineage(sel,r):null;
+ if(typeof DRAW_SIG!=='undefined')DRAW_SIG=null;}
+function fechoOn(){try{return document.body.classList.contains('fecho');}catch(e){return false;}}
 
 /* ============================================================
    THE PRESSES. One delegated handler, because the rail is rebuilt on every

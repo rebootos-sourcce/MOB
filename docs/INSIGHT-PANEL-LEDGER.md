@@ -249,3 +249,186 @@ Notes the numbers do not say:
 - `tests/functional.js` runs `tests/protocol.js` in its own page, and on this shared box that page crashes ("Target crashed", protocol.js:75) from about 19:00 UTC on, on every build tried, main's own 1b4e768a included, though it passed in the 17:00 to 18:30 runs. The 3345 lines are functional with that one gate wrapped so its crash is logged and the run goes on (13 checks fewer than 3358); the protocol gate was then run alone with the GPU flags above and passes 18 of 18. Neither file in the repository was changed.
 - `tests/stksay.js` is red on main itself (2 passed, 4 failed) and was not touched.
 - Known bad builds. Slice A: against main's build `insightrail.js` reads 20 passed and 9 failed before throwing on a symbol main lacks, and `insightread.js` fails five checks and throws. Slice B: against slice A's build the gate throws on `insKids`, and nineteen mutants of the screen half were each caught by name (`MUTANTS=1 node tests/insightrail.js`); two engines with the address dedupe and the parts list broken fail IN11 by name.
+
+## Slice E: the panel trim, three live variants, and the field echo. R27, R28, R29, R30, R35.
+
+```text
+Revision / date / commit:
+  4 December 2026, branch insight-v2-look, from origin/main 4f811325, built
+  in an isolated worktree so this slice never shares a working tree with the
+  voice slice landing the same day on insight-v2-voice. The merged commit is
+  named in the handoff that closes this slice.
+
+Owner requirement IDs:
+  R27 visualise the connected architecture in the panel, wherever practical.
+  R29 a distinctive panel area, a little wider than the rail where layout
+      permits, not circular.
+  R30 prototype living trim and silhouette variants, choose after review.
+  R28 prototype a faint, synchronised echo in the main field, experiment
+      only, panel stays primary, no selection mutation or added friction.
+  R35 the echo independently switchable, off by default.
+
+Actual files and symbols reviewed:
+  atuned_src/ui/insightui.js (the whole file: insFollow, stkLineage, the
+  selection model), atuned_src/shell/head.html (THE INSIGHT FRAME, THE
+  DISPLAY, lines c. 3452 to 3520), atuned_src/shell/body.html (the right
+  rail's actual nesting: #rcol > #rpanel > .lsec[data-sec="you"], which
+  carries #insdisp AND #inspath, the Chain, in the same box, and the fused
+  .lsec[data-sec="sel"] under it), atuned_src/ui/ui.js (the existing
+  ?rail=2 door, the pattern this slice copies), atuned_src/ui/map.js (the
+  Body page's own address figure, bmDrawAddr, bmConnNow, bmHeldObj: read in
+  full, then NOT used, see Decision), atuned_src/ui/wheel.js (draw, bead,
+  drawSig, DRAW_SIG: the Field tab's own default view and the actual hook
+  point), atuned_src/ui/rings.js (ringsDraw, fviewOn: the Field's alternate
+  sub-view, read, not wired, see Open defects), docs/INSIGHT-PANEL-LEDGER.md
+  itself (slice B's own open defect, the 268px rail).
+
+Baseline behaviour and reproduction:
+  The panel's outer frame on main is already a rounded rectangle
+  (.ins-disp, border-radius 14px), not circular; what is round is its icons
+  and controls (ring, not fill, the house rule), which this slice does not
+  touch. Measured on the built main source.html at 1600: the merged "you"
+  plus "sel" box is 298px wide, its reading content 272px (268 after the
+  thin scrollbar, matching slice B's own figure), and on the persona Lance
+  15, Grandiosity selected, two of its Parts rows ("Micromanager +
+  Hyper-Achiever", "Diffuse Striker + Dramatizer") wrap to two lines at that
+  width, exactly the slice B defect. The Field tab had no echo of the
+  Insight selection at all: selecting a hyper complex in Insight left the
+  Field's own beads undecorated, confirmed by diffing two screenshots of
+  the same selection with and without a flag, 0 changed pixels before this
+  slice's code existed.
+
+Decision and rationale:
+  Part 1. Rather than widen the whole right rail column (.mid's third
+  track, 336px, hardcoded again on Analytics and Ritual), which would
+  reopen every rail surface's own layout at once, the merged Insight and
+  Selection box is widened in place, by negative margin and a matching
+  width, reclaiming room nobody else stands on: up to 9px of the 10px gap
+  this column already keeps from the stage on its left, and part of
+  #rpanel's own 18px padding on its right. Below 1181px the columns already
+  stack full width (RESPONSIVE, shell/head.html), so there is no narrow
+  rail to be wider than; the bleed is gated to that breakpoint and the trim
+  styling alone still applies on a phone. Three variants, one body class
+  each behind ?insTrim=1|2|3, the same door ?rail=2 already opens and
+  nowhere else:
+    itrim1  "beveled shoulders"            8px wider in all, opened top corners
+    itrim2  "the extended reading surface" 14px wider in all, same radius throughout
+    itrim3  "the sculpted frame with living trim" 18px wider in all, asymmetric
+            corners, and a 2px hairline down the left edge in Source AI's own
+            colour that breathes slowly (opacity .3 to .8, 5s), still under
+            reduced motion and the app's own Quiet
+  Part 2. The brief says "the Field tab's visualisation." ui/map.js's own
+  address figure is the Body page, a different tab (TAB.BODY), confirmed by
+  reading TAB.FIELD's own renderers in ui/panels.js, ui/ui.js and
+  ui/rings.js: the Field tab is drawn by ui/wheel.js's draw() (the default
+  sub-view, fviewOn() false) or ui/rings.js's ringsDraw() (the alternate).
+  A first pass wired the echo into map.js, verified working by every
+  measure except the one that matters, that it was the wrong tab; reverted
+  once the mistake was found, named here rather than left silent. The real
+  hook: insFieldEchoFollow(sel,r) in ui/insightui.js, called from insFollow
+  exactly when insHarmFollow already is (same timing rule: never on a page,
+  a mark or a render that leaves the focus where it was), sets FIELD_ECHO
+  to stkLineage(sel,r), the same lineage map the Chain already draws from,
+  so the echo can never show a relationship the Chain itself would not
+  also show. ui/wheel.js's bead() draws one faint ring (never a fill) round
+  any bead whose own o.kind+':'+o.nm is in that lineage, in the bead's own
+  colour, when fechoOn() (document.body.classList.contains('fecho')) is
+  true. DRAW_SIG, wheel.js's own redraw cache key, is cleared on every
+  follow call so a change is never left undrawn, though in practice a real
+  selection change already moves S.pin, which is itself part of drawSig's
+  signature. Off by default; reached only behind ?fecho=1. The alternate
+  Field sub-view, ringsDraw in ui/rings.js, is not wired: a named limit for
+  a later pass, not a silent gap.
+
+Files changed / integration boundaries:
+  edit  atuned_src/ui/ui.js: two query string doors, ?insTrim=1|2|3 and
+        ?fecho=1, beside the existing ?rail=2 one.
+  edit  atuned_src/shell/head.html: the three @media (min-width:1181px)
+        trim rules and the itrim3 hairline, kept with .ins-disp.
+  edit  atuned_src/ui/insightui.js: FIELD_ECHO, insFieldEchoFollow, fechoOn,
+        and the one new line in insFollow that calls it.
+  edit  atuned_src/ui/wheel.js: one ring drawn inside bead(), gated on
+        fechoOn() and FIELD_ECHO.
+  ui/map.js is unchanged in the merged result: the Body-page attempt was
+  built, measured and reverted inside this same branch before merge.
+
+Tests run (exact commands, fixture, environment):
+  ./atuned_src/BUILD-engine.sh ; ./atuned_src/BUILD.sh
+  node tests/engine.js ; node tests/insightread.js
+  NODE_PATH=/opt/node22/lib/node_modules tools/gate-lock.sh node tests/insightrail.js
+  (...) node tests/nocaption.js, tests/collide.js, tests/design.js,
+  tools/monitor.js, tests/funnel.js, tests/boot.js, tests/insharm.js,
+  tests/functional.js
+  python3 .claude/skills/atuned-voice/check.py --objections
+  Direct verification beyond the gates: a headless Playwright script reading
+  FIELD_ECHO, fechoOn() and the merged box's own getBoundingClientRect() at
+  each trim level and both widths; a pixel diff (PIL) of the Field tab with
+  the same selection and ?fecho=1 on versus off, at 1600, both animated and
+  under reducedMotion:'reduce' (a true still comparison, no animation-phase
+  confound).
+
+Results (pass/fail/blocked/not-run, denominator):
+  every count read off this slice's own run is in the handoff; each matches
+  its slice B figure except where this slice's own files changed, and
+  tests/boot.js's one named exception below.
+
+Evidence (screenshots, recordings, logs without private data):
+  /tmp/claude-0/s/067154978568/scratchpad/shotsE/ : trim0 (baseline) through
+  trim3 at 1600x1000 and 390x844 (eight files), trim3-box-crop.png (the
+  living trim hairline, visible), wheel-echo-off.png and wheel-echo-on.png
+  (full Field tab, same selection), wheel-echo-off-zoom.png and
+  wheel-echo-on-zoom.png (a 360x200 region at 3x, the ring plainly visible
+  on two beads in the "on" pair and absent in "off"). Measured: box width
+  298 (base), 306, 312, 316px across the three variants at 1600; unchanged
+  at 346px at 390 for all four (the bleed is gated off below 1181, by
+  design). A pixel diff of the reduced-motion field pair showed a real,
+  non-zero difference confined to the figure once the correct canvas (id
+  "cv") was captured; the first attempt, against the wrong id, read a false
+  zero and was corrected before being reported.
+
+Open defects and severity:
+  Low: the 1600 Chain wrap defect (slice B) is measurably improved (272 to
+  290px of reading width, the itrim3 figure) and not fully fixed: the two
+  longest double-pattern names in the Lance 15 fixture still wrap at all
+  three variants. A further pass would need to also trim the row's own
+  fixed elements (the glyph, the 44px mark) or accept the wrap as the
+  product's own floor.
+  Low: the Field's alternate sub-view (ringsDraw, ui/rings.js) does not
+  draw the echo; a person who switches to it sees none.
+  Low: the echo is static in the alternate Field view by construction
+  (never built there) and intentionally non-animated in the default view's
+  own draw() cache (a redraw, not a loop); it is faint but does not breathe
+  the way the harmonic hook's sound does. A later pass could drive it off
+  the same insHarmFollow timing if a continuous look is wanted.
+
+Unapproved design decisions / assumptions (the team's picks, owner's word needed):
+  see the team's picks below.
+
+Next executable action / dependency:
+  owner review of the three trim variants and the echo on/off pair; if
+  approved, retire the other two trims and the ?insTrim door, and either
+  promote ?fecho=1 to a real setting or retire the experiment per R35's own
+  instruction, never ship an experimental flag on by default.
+
+Rollback or feature-flag path:
+  Nothing calls either new door unless the query string does; removing
+  ?insTrim and ?fecho from a URL is a complete rollback with no code
+  change. Reverting the four edited files removes both doors outright.
+```
+
+**The team's pick, open to his correction:** itrim2, "the extended reading
+surface." It is the plainest of the three and the most legible: itrim1's
+opened corners read as a rounding inconsistency beside the Chain's own
+unchanged radius below it, and itrim3's hairline, while faint, is one more
+moving thing on a rail the Dashboard ruling already asks to read as calm.
+itrim2 is simply a little more room, which is what R29 actually asks for,
+with nothing added to look at.
+
+**Why the field echo stayed at the Field tab's default view only.** The
+brief names "the Field tab's visualisation." ui/map.js's own address figure
+belongs to the Body page, a separate tab with its own integer; building the
+echo there first was a real mistake, caught before merge by checking which
+renderer TAB.FIELD actually calls (ui/panels.js, ui/ui.js), not by assuming
+from the name "the Field." The correction is in Decision and rationale,
+above, rather than only in a commit message, so a later reader does not
+repeat the same wrong turn.
