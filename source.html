@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v3887 9ef88625 2026-12-04 11:23"><head><meta charset="utf-8">
+<html lang="en" data-build="v3908 e7a8cf35 2026-12-04 11:33"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -8729,7 +8729,18 @@ body.punch #avbody .avd{border-color:transparent}
 .avd-glow{will-change:opacity,transform;transform-origin:50% 50%;opacity:.55}
 .avd-mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;pointer-events:none}
 .avd-mid svg.rb-ic{width:20px;height:20px;color:var(--c);fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.avd-nm{font-size:13px;font-weight:500;letter-spacing:.01em;line-height:1}
+/* THE WORD SITS IN THE ARC'S OPEN GAP, 4 December, because the pill crossed
+   it. The pill rides the tip at radius 48 of 120 and is about 40 pixels
+   wide, so it reaches 26 pixels from the centre at its nearest, and
+   Awareness is 70 pixels wide under the icon: measured at 1600 with a loaded
+   profile, the pill covered the word at every reading from 3 to 19 and from
+   81 to 97, 98 square pixels of it at 95. Smaller type on either, and the
+   pill pushed out to radius 54, each still overlapped. The arc never enters its bottom quarter, so the word stands there,
+   on the dial's own bottom edge, below the face and below the pill at either
+   end, and the icon keeps the centre alone. Swept 0 to 100 on all four dials
+   at 1600, 1280 and 390: no overlap at any reading. */
+.avd-nm{position:absolute;left:50%;bottom:0;transform:translateX(-50%);white-space:nowrap;
+ font-size:13px;font-weight:500;letter-spacing:.01em;line-height:1}
 .avd-tw{position:absolute;inset:0;pointer-events:none;will-change:transform}
 .avd-v{position:absolute;transform:translate(-50%,-50%);font-size:14px;font-weight:600;letter-spacing:-.01em;line-height:1;
  font-variant-numeric:tabular-nums;white-space:nowrap;padding:4px 7px;border-radius:999px;background:var(--bg);color:var(--ink);
@@ -122725,5 +122736,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="009345148"></div>
+<div id="eof" hidden data-len="009346016"></div>
 </body></html>
