@@ -6594,6 +6594,22 @@ body.tab-story.st-full #stsrc:empty{display:none}
    aria-expanded is this button's own "on," so it reads the same as Dashboard's. */
 .st-dash.on,.st-type[aria-expanded="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent);
  box-shadow:0 0 0 1.5px var(--accent),0 2px 12px color-mix(in srgb,var(--accent) 38%,transparent)}
+/* NO MINIMIZE ON THE MAIN DASHBOARD, 4 December, his words: "On the main
+   dashboard, we want to get rid of the minimize icon." It is this same door
+   pressed: in the Full view #stdash reads Minimize (aria-label and title,
+   stRender in ui/storyui.js) and is the four squares filled in accent, the
+   one control on that screen whose job is to shrink it back to the
+   conversation alone. Hidden here and not cut from the markup, because the
+   same button is the mini dashboard's Dashboard door, which stays, and
+   because storyui.js was another seat's file that night; the Minimize
+   wording in its ternaries is now unreachable and goes when that file is
+   free. display:none takes it out of the tab order and the accessibility
+   tree too, so a keyboard cannot land on a control nobody can see. The way
+   back to the conversation alone is the brand mark, Home, which clears
+   STV.dash before it lands (ui/panels.js), and a reload, since STV.dash is
+   never stored. The .on rule above still paints the pressed fill should
+   this ever be shown again. */
+body.st-full #stdash{display:none}
 /* the eyebrow above Source AI's own line, round of 29 October: see storyui.js
    for the ruling. tier1 is the house's own small-label class; this only
    tightens the gap to the glow it sits beside. */

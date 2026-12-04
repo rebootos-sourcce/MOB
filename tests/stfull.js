@@ -106,8 +106,13 @@ async function stFullGate(browser,FILE,ok,booted){
     key:STORE.get('lcols')||null, lcol:getComputedStyle(lc).display,
     cols:[...document.querySelectorAll('#stflow>*')].map(e=>e.className.split(' ')[0]).join(','),
     gone:['stmini6','strel','stbank','stvault','zfold','rowfold'].filter(id=>document.querySelector('#story #'+id)),
-    hasHost:!!document.getElementById('stleft'), door:(document.getElementById('stdash')||{}).ariaLabel||null};});
-  ok(s0.hasHost&&s0.door==='Minimize',at+'the Journal carries #stleft in the shell and the door now reads Minimize, '+JSON.stringify(s0));
+    hasHost:!!document.getElementById('stleft'),
+    doorShown:(function(){const d=document.getElementById('stdash');return !!(d&&d.getClientRects().length);})()};});
+  /* NO MINIMIZE ON THE MAIN DASHBOARD, 4 December, his words: "On the main
+     dashboard, we want to get rid of the minimize icon." This item used to
+     assert the pressed door read Minimize; it now asserts nothing of it is
+     on the screen (shell/head.html, body.st-full #stdash). */
+  ok(s0.hasHost&&!s0.doorShown,at+'the Journal carries #stleft in the shell and no Minimize door is on the Dashboard, '+JSON.stringify(s0));
   ok(s0.chat===true&&s0.dash===true&&s0.full&&!s0.simple,at+'Dashboard opens Full with chat on, '+JSON.stringify(s0));
   ok(s0.cols==='st-colw,st-colb'&&s0.gone.length===0,at+'the flow is Source AI\'s card and the imprints card and nothing else, '+JSON.stringify({cols:s0.cols,gone:s0.gone}));
   ok(s0.shut&&s0.key===null&&s0.lcol==='flex',at+'and the left rail lands shut, as a strip, with nothing stored, '+JSON.stringify(s0));
