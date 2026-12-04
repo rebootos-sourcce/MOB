@@ -720,6 +720,17 @@ const MASKS=[
    sits at Solar and Heart now, so the reason for hiding it is gone and the
    hide itself is not. Bringing it back is his to rule. */
 const MASKS_READ=MASKS.filter(m=>m.nm!=='Professional');
+/* ONE MASK, TWO NAMES, 29 November. CANON-MERGE-PLAN.md D7, the systems
+   seat's recommendation applied on the owner's word: canon.json's Religious
+   or Moral mask, "Values held as position rather than practice", and the
+   Ideological mask here, which "answers from the position instead of the
+   moment", are the same idea. Kept the way SAB_PI_AS keeps Chamine's name for
+   S02: MOB's name, then the other name it is also known by. A display name
+   only. MASKS keeps one row, Ideological, at its own seat, so nothing a
+   reading stores or shows moves, and maskNamed in engine/codes.js answers with
+   that one row for either name. Adult against Relational are two different
+   ideas and stay two, and the seats are still his. */
+const MASK_AS={Ideological:'Religious or Moral'};
 
 /* ============================================================
    WHAT A LABEL OWES THE PERSON IT IS PUT ON.

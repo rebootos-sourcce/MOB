@@ -34,7 +34,7 @@ const booted=async p=>{try{await p.waitForFunction(()=>document.body.classList.c
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 
 (async()=>{
- const b=await chromium.launch({executablePath:process.env.CHROME||'/opt/pw-browsers/chromium-1194/chrome-linux/chrome'});
+ const b=await chromium.launch({executablePath:process.env.CHROME||require('playwright').chromium.executablePath()});
 require('./net.js').guardBrowser(b);
  const p=await b.newPage({viewport:{width:1600,height:1000}});
  const errs=[]; p.on('pageerror',e=>errs.push(String(e.message)));
@@ -181,17 +181,22 @@ require('./net.js').guardBrowser(b);
   o.addrSeats=[...document.querySelectorAll('#knowbody [data-kbpn]')].map(x=>x.dataset.kbpn).join(',');
   KB_SEC='all'; KB_SEAT='Crown'; kbRender();
   /* opened here, it stays open here, and the Field is not moved by it */
-  document.getElementById('rfold').click();
+  /* the right column has no fold since 30 November, so nothing is pressed:
+     what is held is that it never reads shut anywhere */
+  o.rcol=getComputedStyle(document.getElementById('rcol')).display;
   setTab(TAB.FIELD); render(); o.fieldAfter=document.body.classList.contains('rshut');
   setTab(TAB.KNOW); kbRender(); o.knowAfter=document.body.classList.contains('rshut');
   return o;});
  ok(!k.fieldR,'the Field\'s right column is open, as it always was');
- ok(k.l&&k.r,'Knowledge arrives with both columns shut');
+ /* the left arrives shut, and the right is not drawn on this page at all
+    (head.html, THE WISDOM SCHOOL HAS NO SIDE COLUMNS EITHER), which since the
+    right column lost its fold, 30 November, is how it is held off this page */
+ ok(k.l&&!k.r&&k.rcol==='none','Knowledge arrives with the left column shut and the right one not drawn, '+JSON.stringify({l:k.l,r:k.r,rcol:k.rcol}));
  ok(k.tiles===k.order,'seven tiles in the Intake page\'s order, '+k.tiles);
  ok(k.open==='Crown','one seat open on arrival, the crown, '+k.open);
  ok(k.heart==='Heart'&&k.heartRows>10&&k.pressed==='true','a tile opens its seat, '+k.heartRows+' rows at the heart');
  ok(k.addr===112&&k.addrSeats.split(',').length===7,'a kind shows across all seven seats, all 112 addresses, '+k.addrSeats);
- ok(!k.fieldAfter&&!k.knowAfter,'opened on Knowledge it stays open there, and the Field is untouched');
+ ok(!k.fieldAfter&&!k.knowAfter,'the right column never reads shut, on Knowledge or on the Field');
 
  console.log('\n=== Summary: renders after a real entry, the old what-to-do layout gone ===');
  /* THIS WHOLE BLOCK USED TO CHECK THE "WHAT TO DO" COLUMN'S OWN LAYOUT
@@ -310,7 +315,8 @@ require('./net.js').guardBrowser(b);
   const keep=window.avRank; window.avRank=L=>L.sort((a,c)=>c.sq-a.sq);
   o.bad=order()[0]===lite.i; window.avRank=keep;
   o.tagKept=(CURP.avatar.tags[lite.b].add||[]).indexOf(lite.k)>=0;
-  setTab(TAB.STORY); render(); await w(100);
+  /* the release is the Imprints page's since 27 November */
+  setTab(TAB.IMPRINTS); render(); await w(100);
   o.mark=document.querySelectorAll('#strel .st-rq-av').length;
   o.markSays=/First, because you tagged/.test((document.querySelector('#strel .st-rq-av .st-rq')||{}).title||'');
   Object.keys(IMP_PICK).forEach(k=>delete IMP_PICK[k]);

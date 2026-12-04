@@ -19,7 +19,7 @@ if(typeof module!=='undefined'&&module.exports){
                  srcHyperSeats:srcHyperSeats,
                  srcHear:srcHear, srcHear:srcHear, srcPrior:srcPrior, srcTurn:srcTurn,
                  srcVoiceSniff:srcVoiceSniff, srcVoiceNarrative:srcVoiceNarrative, srcVoiceChargeCycle:srcVoiceChargeCycle, SRC_TULA_LADDERS:SRC_TULA_LADDERS,
-                 srcVoiceGraph:srcVoiceGraph, srcVoiceIntelligence:srcVoiceIntelligence, srcVoiceCanon:srcVoiceCanon, srcVoicePattern:srcVoicePattern, srcVoiceEvidenceBus:srcVoiceEvidenceBus,
+                 srcVoiceGraph:srcVoiceGraph, srcVoiceIntelligence:srcVoiceIntelligence, srcConfirmedStoryAddresses:srcConfirmedStoryAddresses, srcCheckingReflection:srcCheckingReflection, srcCheckingHistory:srcCheckingHistory, srcCheckingReframe:srcCheckingReframe, srcStoryReleaseIntegrity:srcStoryReleaseIntegrity, srcVoiceCanon:srcVoiceCanon, srcVoicePattern:srcVoicePattern, srcVoiceEvidenceBus:srcVoiceEvidenceBus,
                  SRC_DIM_ORDER:SRC_DIM_ORDER, SRC_DIM_CUE:SRC_DIM_CUE, SRC_DO:SRC_DO,
                  srcDims:srcDims, srcNext:srcNext,
                  SRC_BEHAVE:SRC_BEHAVE, SRC_BEHAVE_ORDER:SRC_BEHAVE_ORDER, SRC_BEHAVE_DIM:SRC_BEHAVE_DIM,
@@ -44,10 +44,10 @@ if(typeof module!=='undefined'&&module.exports){
                  QC_JARGON:QC_JARGON, QC_CAUSE:QC_CAUSE, QC_FORCE:QC_FORCE, QC_LABELS:QC_LABELS,
                  QC_AGAIN:QC_AGAIN, QC_LANDS:QC_LANDS, qcGrade:qcGrade, qcSyl:qcSyl, qcCanon:qcCanon, qcPlaces:qcPlaces,
                  srcVet:srcVet, srcVetSay:srcVetSay, srcChoose:srcChoose, qcFamilyOf:qcFamilyOf, srcFamilyCands:srcFamilyCands,
-                 SRC_RESTATE:SRC_RESTATE, srcRestate:srcRestate,
+                 SRC_RESTATE:SRC_RESTATE, srcRestate:srcRestate, srcClarify:srcClarify, SRC_ACK:SRC_ACK, srcAck:srcAck, evSentences:evSentences,
   /* insight */  insightRead:insightRead, insightRelease:insightRelease, insightResolve:insightResolve,
-                 insightText:insightText, INS_HEAD:INS_HEAD, INS_MAX:INS_MAX, INS_LIST:INS_LIST,
-                 INS_WORD:INS_WORD, INS_CAP:INS_CAP, patFam:patFam,
+                 insightText:insightText, INS_HEAD:INS_HEAD, INS_MAX:INS_MAX, INS_LIST:INS_LIST, INS_REG:INS_REG,
+                 INS_WORD:INS_WORD, INS_CAP:INS_CAP, patFam:patFam, patSeat:patSeat, leaves:leaves,
   /* undo */     undoPush:undoPush, undoPop:undoPop, undoDepth:undoDepth,
                  redoPop:redoPop, redoDepth:redoDepth, redoPeek:redoPeek,
                   undoPeek:undoPeek, undoClear:undoClear, UNDO_MAX:UNDO_MAX,
@@ -60,6 +60,7 @@ if(typeof module!=='undefined'&&module.exports){
                  avatarDaysLeft:avatarDaysLeft, avatarGap:avatarGap,
                  avatarProgress:avatarProgress, AV_MONTH:AV_MONTH,
                  wholeOf:wholeOf, wholeDays:wholeDays, wholeGround:wholeGround,
+                 avatarBecoming:avatarBecoming, avatarPotential:avatarPotential, AV_POT_STOPS:AV_POT_STOPS,
                  WHOLE_W:WHOLE_W, WHOLE_DAYS:WHOLE_DAYS, WHOLE_OWNER_LINES:WHOLE_OWNER_LINES,
                  WHOLE_OWNER_CLOSED:WHOLE_OWNER_CLOSED, WHOLE_R_LINE:WHOLE_R_LINE,
                  WHOLE_MEANS:WHOLE_MEANS, wholeSay:wholeSay,
@@ -90,7 +91,7 @@ if(typeof module!=='undefined'&&module.exports){
                  ageFinding:ageFinding, AGE_WORKED:AGE_WORKED,
   /* compass */  MIRROR:MIRROR, PATHS:PATHS, MASTERS:MASTERS, BLUEPRINT:BLUEPRINT, CIRCLES:CIRCLES,
                  CASCADE:CASCADE, DESCENT:DESCENT, DESCENT_REFER:DESCENT_REFER,
-                 mirrorAt:mirrorAt, darkRead:darkRead, circleAt:circleAt,
+                 mirrorAt:mirrorAt, compassAt:compassAt, darkRead:darkRead, circleAt:circleAt,
                  descentStep:descentStep, descentHeld:descentHeld,
                  DARK_MAL:DARK_MAL, DARK_CQ:DARK_CQ,
                  GOVERN:GOVERN, quadrant:quadrant, outwardShare:outwardShare, organisedShare:organisedShare, ORG_W:ORG_W,
@@ -112,11 +113,14 @@ if(typeof module!=='undefined'&&module.exports){
                   CARDSET:CARDSET, CARD_OPEN:CARD_OPEN, CARD_SHUT:CARD_SHUT, CARD_STEP:CARD_STEP,
                   AXCARD:AXCARD, AXC_UN:AXC_UN, CARD_BY:CARD_BY, AXC_BY:AXC_BY,
                   cardLine:cardLine, cardDepth:cardDepth, axLine:axLine, addrLine:addrLine, relLine:relLine, c3Band:c3Band,
+                  C3_SIDE:C3_SIDE, C3_MOD:C3_MOD, C3_STATE:C3_STATE, C3_SEATBODY:C3_SEATBODY, C3_EASE:C3_EASE,
+                  C3_TRIG:C3_TRIG, C3_CARDTH:C3_CARDTH, C3_IDENT:C3_IDENT, C3_TFRAME:C3_TFRAME, C3_SHORT:C3_SHORT,
+                  C3_GEN_TIP:C3_GEN_TIP, c3Ent:c3Ent, c3Plan:c3Plan, c3Gen:c3Gen, c3CardOf:c3CardOf, c3AxOf:c3AxOf,
                   HARM_AX:HARM_AX, HARM_FILM:HARM_FILM, KB_RENAME:KB_RENAME, KB_KEY:KB_KEY, INFER_NOUN:INFER_NOUN,
                   SABAUTH:SABAUTH, ARCH18:ARCH18, CHILD:CHILD, CHILD_VAL:CHILD_VAL, CHARGES:CHARGES,
                   DOMAINS:DOMAINS, ARCH:ARCH, ARCH_CREDIT:ARCH_CREDIT, SI:SI, SINAMES:SINAMES, MASKS:MASKS, MASKS_READ:MASKS_READ,
                   BANDS:BANDS, PAL:PAL, ROOTD:ROOTD, ROOTCOL:ROOTCOL, AFFIN:AFFIN,
-                  PRACTICE:PRACTICE, EXPR:EXPR, PMBANDS:PMBANDS, FLOWSEAT:FLOWSEAT, seatHz:seatHz,
+                  PRACTICE:PRACTICE, EXPR:EXPR, PMBANDS:PMBANDS, FLOWSEAT:FLOWSEAT, seatHz:seatHz, releaseRegister:releaseRegister, sonifyRegister:sonifyRegister, sonifyGroup:sonifyGroup, sonifyLink:sonifyLink, sonifyPatternIds:sonifyPatternIds, sonifyPatternKey:sonifyPatternKey, sonifyThread:sonifyThread, sonifyEnvelope:sonifyEnvelope, sonifyAddressKey:sonifyAddressKey, sonifyNerve:sonifyNerve, sonifyBand:sonifyBand,
                   TEACHER_PRACTICE:TEACHER_PRACTICE, BECOMING:BECOMING, becomingOf:becomingOf, becomingSteps:becomingSteps,
                   TEACHER_RECIPES:TEACHER_RECIPES, RECIPE_STEPS:RECIPE_STEPS, recipeOf:recipeOf,
                   recipeRitual:recipeRitual, recipeSteps:recipeSteps,
@@ -134,7 +138,7 @@ if(typeof module!=='undefined'&&module.exports){
      copy the engine already keeps, not a second one to drift from it. */
                   FAM_POLE:FAM_POLE,
   /* soul */      buildSoul:buildSoul, affinity:affinity, bandIg:bandIg,
-  /* engine */    compute:compute, suscAll:suscAll, balance:balance, OUTWARD:OUTWARD, INWARD:INWARD,
+  /* engine */    compute:compute, bodyTop3:bodyTop3, suscAll:suscAll, balance:balance, OUTWARD:OUTWARD, INWARD:INWARD,
   /* the child pattern, and the reading of it that is assumed. Both exported,
      because a gate that cannot reach the constant cannot tell whether the
      count it read belongs to the reading it thinks it is looking at. */
@@ -242,7 +246,9 @@ if(typeof module!=='undefined'&&module.exports){
                   CQ_CLIMB_FLOOR:CQ_CLIMB_FLOOR, CLIMB_SEAT_PICK:CLIMB_SEAT_PICK, POLE_UNLOCK:POLE_UNLOCK,
                   compassBandOf:compassBandOf, compassClimbSeat:compassClimbSeat, compassUnlockOf:compassUnlockOf,
                   SEAT_FETTER_PAIR:SEAT_FETTER_PAIR, LAW_TEACHER:LAW_TEACHER, compassLawsOf:compassLawsOf,
-  /* sniffer */   scanStory:scanStory, normMap:normMap, maskedRuns:maskedRuns, maskedSay:maskedSay, clauseFloor:clauseFloor, clauseCeil:clauseCeil, marksOf:marksOf, parseStory:parseStory, applyStory:applyStory, applyStoryAddr:applyStoryAddr, uniFromParsed:uniFromParsed,
+  /* 30 November: the climb's patterns named for their own law where one is clean */
+                  CLIMB_LAW:CLIMB_LAW, climbLawOf:climbLawOf, climbNameOf:climbNameOf,
+  /* sniffer */   scanStory:scanStory, normMap:normMap, maskedRuns:maskedRuns, maskedSay:maskedSay, clauseFloor:clauseFloor, clauseCeil:clauseCeil, marksOf:marksOf, parseStory:parseStory, parseStoryEntry:parseStoryEntry, applyStory:applyStory, applyStoryAddr:applyStoryAddr, uniFromParsed:uniFromParsed,
                   wordsOf:wordsOf, unmarkedOf:unmarkedOf,
                   sniffDeny:sniffDeny, NEG_NOT_DENY:NEG_NOT_DENY, storyHits:storyHits,
                   asideOf:asideOf, asideSay:asideSay,
@@ -308,7 +314,7 @@ if(typeof module!=='undefined'&&module.exports){
                   NORM_APOS:NORM_APOS,
                   pathOf:pathOf, seatOf:seatOf, SEATXY:SEATXY, PATHSEAT:PATHSEAT,
   /* birth */     sunSign:sunSign, moonSign:moonSign, risingSign:risingSign,
-                  lifePath:lifePath, bornAge:bornAge, exampleAge:exampleAge, exampleWho:exampleWho, exampleRecord:exampleRecord, spiritual:spiritual, converge:converge, bornAsBirth:bornAsBirth,
+                  lifePath:lifePath, bornAge:bornAge, exampleAge:exampleAge, exampleWho:exampleWho, exampleRecord:exampleRecord, spiritual:spiritual, converge:converge, birthSuggest:birthSuggest, LP2ARCH:LP2ARCH, bornAsBirth:bornAsBirth,
                   /* the rest of the module. they were reachable as browser
                      globals but absent from the contract, so nothing outside
                      a page could test them. */
@@ -350,7 +356,7 @@ if(typeof module!=='undefined'&&module.exports){
   /* the trace graph, engine/trace.js. The vocabularies and the rule table
      are exported so the gate asserts them against the document rather than
      against a copy typed into the test. */
-                  TRACE_V:TRACE_V, TRACE_ALG:TRACE_ALG, TRACE_NODE_TYPES:TRACE_NODE_TYPES, TRACE_CHAIN:TRACE_CHAIN,
+                  TRACE_V:TRACE_V, TRACE_ALG:TRACE_ALG, TRACE_NODE_TYPES:TRACE_NODE_TYPES, TRACE_CHAIN:TRACE_CHAIN, TRACE_ABOVE:TRACE_ABOVE, TRACE_DERIVED:TRACE_DERIVED, TRACE_SHADOW:TRACE_SHADOW,
                   TRACE_EDGE_TYPES:TRACE_EDGE_TYPES, TRACE_SRC:TRACE_SRC, TRACE_RULES:TRACE_RULES,
                   TRACE_LOOP:TRACE_LOOP, TRACE_INVERSE:TRACE_INVERSE, TRACE_SYMMETRIC:TRACE_SYMMETRIC,
                   TRACE_CAUSE_SRC:TRACE_CAUSE_SRC, TRACE_PROMOTE:TRACE_PROMOTE, TRACE_TABLE:TRACE_TABLE,
@@ -366,11 +372,19 @@ if(typeof module!=='undefined'&&module.exports){
   /* the parent/child blend summarizer, engine/tracesummary.js: a sibling
      file, never a block inside trace.js itself, see its own header */
                   traceSummary:traceSummary,
+  /* the stored layer's write path, engine/traceedit.js, under the developer
+     screen ui/grapheditor.js */
+                  TRACE_EDIT_SRC:TRACE_EDIT_SRC, traceEditRules:traceEditRules, traceEditTypes:traceEditTypes,
+                  traceEditList:traceEditList, traceEditIds:traceEditIds, traceEditAdd:traceEditAdd,
+                  traceEditRemove:traceEditRemove,
   /* the loop read, engine/loop.js: the one read of the graph a screen asks */
                   loopRead:loopRead, LOOP_SHOW:LOOP_SHOW,
   /* a worked example's history, engine/pracex.js, for the practitioner page */
                   PRACEX_DAYS:PRACEX_DAYS, PRACEX_HIST:PRACEX_HIST, pracexRecord:pracexRecord,
                   pracexDays:pracexDays, pracexRead:pracexRead,
+                  /* round PS: what a client's device shares with a practitioner, engine/pracshare.js */
+                  PRACSHARE_V:PRACSHARE_V, pracShareSum:pracShareSum, pracShareBody:pracShareBody, pracShareField:pracShareField,
+                  pracShareBuild:pracShareBuild, pracShareCheck:pracShareCheck, pracPropCheck:pracPropCheck,
   /* a worked example's bank and vault, engine/exdepth.js */
                   EXDEPTH_HIST:EXDEPTH_HIST, exdepthFill:exdepthFill, exdepthHas:exdepthHas,
                   exdepthAt:exdepthAt, relQueueOf:relQueueOf, relWrite:relWrite,
@@ -391,9 +405,12 @@ if(typeof module!=='undefined'&&module.exports){
                   practiceTransition:practiceTransition, practiceMissRead:practiceMissRead,
                   practiceInvestigate:practiceInvestigate, practiceEffectAffect:practiceEffectAffect,
                   practiceOutcomeRead:practiceOutcomeRead, practiceStage:practiceStage,
+                  practiceLongitudinalRead:practiceLongitudinalRead,
                   practiceReleasePlan:practiceReleasePlan, practiceReleaseVerify:practiceReleaseVerify,
                   practiceTraceIntents:practiceTraceIntents, practiceIntentOk:practiceIntentOk,
                   practiceFromLegacy:practiceFromLegacy, practicePatternOk:practicePatternOk,
+                  practicePlanCheck:practicePlanCheck, practiceSchedCheck:practiceSchedCheck,
+                  PR_PLANS_CAP:PR_PLANS_CAP, PR_SCHED_CAP:PR_SCHED_CAP, RIT_MISS:RIT_MISS,
                   PR_SRC:PR_SRC, PR_LIFE:PR_LIFE, PR_CLASS:PR_CLASS, PR_STEP:PR_STEP, PR_EV_ST:PR_EV_ST,
                   PR_EVID_SOURCE:PR_EVID_SOURCE, PR_EVID_TYPE:PR_EVID_TYPE, PR_OUT_ST:PR_OUT_ST,
                   PR_MISS:PR_MISS, PR_ADAPT:PR_ADAPT, PR_EVENTS:PR_EVENTS, PR_NODE:PR_NODE, PR_EDGE:PR_EDGE,
@@ -456,6 +473,8 @@ if(typeof module!=='undefined'&&module.exports){
                   CODE_SOURCES:CODE_SOURCES, CODE_KINDS:CODE_KINDS, CODE_FAMILY:CODE_FAMILY,
                   CODE_STRUCT:CODE_STRUCT, CODE_ARCH:CODE_ARCH, CODE_EMOTION:CODE_EMOTION,
                   CODE_ALIAS:CODE_ALIAS, CODE_UNMAPPED:CODE_UNMAPPED, CODE_RETIRED:CODE_RETIRED,
+                  CODE_PARTS:CODE_PARTS, structPartsOf:structPartsOf, structsFiring:structsFiring,
+                  MASK_AS:MASK_AS, maskNamed:maskNamed,
                   CODE_SIGN:CODE_SIGN, CODE_ANIMAL:CODE_ANIMAL,
                   codeKey:codeKey, codeOf:codeOf, codeKind:codeKind, codeName:codeName,
                   codeList:codeList, codeOfEntry:codeOfEntry, codeEmotionOf:codeEmotionOf,
@@ -467,6 +486,11 @@ if(typeof module!=='undefined'&&module.exports){
                   ORGAN:ORGAN, CHARGE_QUADRANT:CHARGE_QUADRANT, DERIVED_MEASURE:DERIVED_MEASURE,
                   ASTRO_OVERLAY:ASTRO_OVERLAY, REG_MAP:REG_MAP, regDiff:regDiff, ladderPlaces:ladderPlaces,
                   CX_DEEP:CX_DEEP, CX_DEEP_AMEND:CX_DEEP_AMEND, cxDeep:cxDeep, cxAmend:cxAmend,
+  /* the rest of canon.json as records, engine/data/canonrec.js, and their
+     join to the graph, engine/canonrec.js, 29 November */
+                  CANON_REC:CANON_REC, CANON_NOJOIN:CANON_NOJOIN, TRACE_REFERENCE:TRACE_REFERENCE,
+                  canonRecHas:canonRecHas, canonRecOf:canonRecOf, canonJoins:canonJoins,
+                  canonJoinWhy:canonJoinWhy, traceCanonJoin:traceCanonJoin,
   /* util */      clamp:clamp, leaves:(typeof leaves==='function'?leaves:null)
  };
 }

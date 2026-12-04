@@ -52,7 +52,7 @@
 const path=require('path');
 const {chromium}=require('playwright');
 const FILE='file://'+path.resolve(process.env.ATUNED_FILE||'source.html')+'?dev=1';
-const CHROME=process.env.CHROME||'/opt/pw-browsers/chromium-1194/chrome-linux/chrome';
+const CHROME=process.env.CHROME||require('playwright').chromium.executablePath();
 let PASS=0,FAIL=0;
 const ok=(c,m)=>{ if(c){PASS++;} else {FAIL++; console.log('  FAIL '+m);} };
 const booted=async p=>{
@@ -96,6 +96,7 @@ const TEXT='I was furious and ashamed and I could not stop going over it. I said
   const examples=await pg.evaluate(()=>PEOPLE.map((p,i)=>({i:i,nm:p.nm,you:!!p.you})).filter(p=>!p.you));
   ok(examples.length>0,'the roster has examples to measure, read off PEOPLE: '+examples.length);
 
+  let selectedPreviewChecks=0;
   for(const ex of examples){
    const r=await pg.evaluate(async a=>{
     const i=a.i, TEXT=a.T, wait=ms=>new Promise(res=>setTimeout(res,ms));
@@ -124,12 +125,13 @@ const TEXT='I was furious and ashamed and I could not stop going over it. I said
     /* 2 . the Story page */
     setTab(TAB.STORY); await wait(30);
     out.ctl.story=!document.getElementById('sttext')&&!document.getElementById('stapply')
-     &&!document.getElementById('stcin')&&!document.getElementById('stmic')&&!document.getElementById('sttalk')
+     &&!document.getElementById('stcin')&&!document.getElementById('sttalk')
      /* THE LINE IS BEHIND THE MARK, NOT A PARAGRAPH, 17 November: the mini view
         wears the Full Dashboard's own chip with no word on it (stShowChip, ui/
         storyui.js), so the sentence is the chip's accessible name and its tip,
         and no .show-note paragraph is printed on the canvas. */
-     &&((document.querySelector('#story .st-colw .stmk-ex')||{}).getAttribute('aria-label')||'')==='Worked example. '+line('story')
+     /* and the chip itself came off, 1 December, his words: "it's junk" */
+     &&![...document.querySelectorAll('#story .stmk-ex')].some(e=>/^Worked example/.test(e.getAttribute('aria-label')||''))
      &&!document.querySelector('#story .st-colw .show-note');
     /* AND SOURCE'S FACE IS ON IT, 17 November, his report "source ai not
        loading in big dashboard" off an example's Dashboard: the example's
@@ -138,8 +140,27 @@ const TEXT='I was furious and ashamed and I could not stop going over it. I said
        #stuni, not hidden, and a box with real size */
     const fc=document.getElementById('srcface'), un=document.getElementById('stuni'), fb=fc&&fc.getBoundingClientRect();
     out.ctl.face=!!(fc&&un&&un.contains(fc)&&!fc.hidden&&fb.width>100&&fb.height>100);
-    out.ctl.strun=!document.getElementById('strun')
-     &&((document.querySelector('#strel .show-note')||{}).textContent||'')===line('release');
+    /* the release is the Imprints page's since 27 November, so it is read
+       there and the Journal put back for the commit below */
+    setTab(TAB.IMPRINTS); await wait(30);
+    /* The latest owner ruling restores the preview, never the live button.
+       Prove it stays a preview even with a real bank selection, and that
+       selecting changes no record or stored bytes. */
+    const rawBefore=STORE.get(PKEY), fpBefore=fp(), phaseBefore=RUN.phase;
+    const preview=()=>!document.getElementById('strun')&&
+     ((document.querySelector('#strel .show-note')||{}).textContent||'')===line('release');
+    const before=preview(); let chosen=null;
+    if(stRelModel().sel.length===0){
+     const pill=[...document.querySelectorAll('#imp button[data-imp]')].find(e=>!e.disabled&&BY[+e.dataset.imp]?.cf);
+     if(pill){chosen=pill.dataset.imp; pill.click(); await wait(30);}
+    }
+    out.ctl.selectedPreview=stRelModel().sel.length>0&&preview();
+    const after=preview();
+    if(chosen!==null&&IMP_PICK[+chosen]){
+     const pill=document.querySelector('#imp button[data-imp="'+chosen+'"]'); if(pill){pill.click(); await wait(30);}
+    }
+    out.ctl.strun=before&&after&&preview()&&RUN.phase===phaseBefore&&fp()===fpBefore&&STORE.get(PKEY)===rawBefore&&CURP===rec0;
+    setTab(TAB.STORY); await wait(30);
     /* 3 . the story commit, the way the button calls it */
     clear(); ST_TEXT=TEXT; ST_PARSED=parseStory(TEXT);
     const sc=stCommit(); out.refused.commit=!!sc&&sc.ok===false&&sc.why==='example'; heard('story','commit');
@@ -198,7 +219,8 @@ const TEXT='I was furious and ashamed and I could not stop going over it. I said
    /* 2 */
    ok(r.ctl.story,tier+' / '+r.nm+': the Story journal is the preview line, with no box, Talk, Record or Commit');
    ok(r.ctl.face,tier+' / '+r.nm+': Source\'s face is mounted in #stuni over the preview line, not parked');
-   ok(r.ctl.strun,tier+' / '+r.nm+': the Story release column has the preview line where Run release was');
+   ok(r.ctl.strun,tier+' / '+r.nm+': the Imprints Release preview has no live button before or after selection and changes no record, '+JSON.stringify({selected:!!r.ctl.selectedPreview}));
+   if(r.ctl.selectedPreview)selectedPreviewChecks++;
    ok(r.ctl.card&&r.ctl.begin,tier+' / '+r.nm+': the release card opens as a reading and offers no Begin, '+JSON.stringify({card:r.ctl.card,begin:r.ctl.begin}));
    ok(r.ctl.intake,tier+' / '+r.nm+': the Intake answers are drawn disabled under the preview line');
    /* 3 */
@@ -214,6 +236,7 @@ const TEXT='I was furious and ashamed and I could not stop going over it. I said
     :'Open your own profile to run it.';
    ok(r.line.endsWith(' '+tail),tier+' / '+r.nm+': the second sentence is the sight table\'s for '+tier+', '+JSON.stringify(r.line));}
 
+  ok(selectedPreviewChecks>0,tier+': at least one real selected example remains a Release preview, '+selectedPreviewChecks);
   /* 5 . the own record is untouched by every visit */
   const own1=await pg.evaluate(nm=>{
    const raw=STORE.get(PKEY); let all=[]; try{all=JSON.parse(raw)||[];}catch(e){}

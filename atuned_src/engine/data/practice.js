@@ -315,3 +315,34 @@ var PAINREG=[
  {k:'feet',box:[[39,89,61,99]],nm:'Feet',bands:['Root'],y0:90,y1:99,
   common:'plantar fasciitis, arch collapse, numbness',
   pattern:'Contact with the ground refused. The root address will not discharge.'}];
+
+/* Release audio register, derived from the canonical figure's undisplaced
+   coordinates. An unmeasured address remains at its filed seat. The first
+   listening QA model clamps the range to the seven anchors. Field anchors
+   have no anatomical coordinate and are not Release targets. */
+function releaseRegister(n,mode){
+ if(!n||!Number.isInteger(n.i)||n.i<1||n.i>112)return null;
+ if(mode!=='linear'&&mode!=='harmonic')return null;
+ var parent=seatHz(n.b);
+ if(parent==null)return {hz:null,source:'field-unassigned'};
+ var row=ANAT.find(function(r){return r.ids.indexOf(n.i)!==-1;});
+ var y=null,source='seat-fallback';
+ if(row){
+  var j=row.ids.indexOf(n.i),pts=row.h||row.v||row.f;
+  if(pts&&pts.length){
+   var p=pts[j%pts.length];
+   if(row.h){var H=ANATHEAD;y=H.ytop+(H.topZ-p[1])/((H.topZ-H.earZ)/(H.year-H.ytop));source='head-coordinate';}
+   else if(row.v){var R=ANATSPINE,k=0;while(k<R.length-2&&p[0]>R[k+1][0])k++;
+    var a=R[k],b=R[k+1];y=a[1]+(p[0]-a[0])*(b[1]-a[1])/(b[0]-a[0]);source='spine-coordinate';}
+   else {y=p[1];source='chart-coordinate';}
+  }
+ }
+ if(!Number.isFinite(y))return {hz:parent,source:source};
+ var anchors=PMBANDS.map(function(b){return {y:b.yp,hz:seatHz(b.b)};}).sort(function(a,b){return a.y-b.y;});
+ if(anchors.length!==7||anchors.some(function(a){return !Number.isFinite(a.y)||!(a.hz>0);}))return {hz:parent,source:'seat-fallback'};
+ var pos=Math.max(anchors[0].y,Math.min(anchors[6].y,y)),i=0;
+ while(i<5&&pos>anchors[i+1].y)i++;
+ var lo=anchors[i],hi=anchors[i+1],t=(pos-lo.y)/(hi.y-lo.y);
+ var hz=mode==='harmonic'?lo.hz*Math.pow(hi.hz/lo.hz,t):lo.hz+(hi.hz-lo.hz)*t;
+ return {hz:Math.round(hz*100)/100,source:source+(pos!==y?'-clamped':'')};
+}

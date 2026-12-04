@@ -16,7 +16,7 @@ const booted=async p=>{try{await p.waitForFunction(
  catch(e){/* reduced motion clears it synchronously; a miss is not a failure */}};
 let PASS=0,FAIL=0;const ok=(c,m)=>{if(c)PASS++;else{FAIL++;console.log('  FAIL '+m);}};
 (async()=>{
-const b=await chromium.launch({executablePath:process.env.CHROME||'/opt/pw-browsers/chromium-1194/chrome-linux/chrome'});
+const b=await chromium.launch({executablePath:process.env.CHROME||require('playwright').chromium.executablePath()});
 require('./net.js').guardBrowser(b);
 const p=await b.newPage({viewport:{width:1680,height:1020}});
 /* the wheel is measured with every layer on, tests/seed.js: the tier ruling
@@ -190,102 +190,16 @@ for(const w of [[1680,1020],[390,844]]){
    renamed class cannot pass by finding nothing. Run first against the
    build before the fix: it failed there at 390 on every lighting.
    ============================================================ */
-console.log('\n=== compass controls clear of the axis names, every lighting ===');
-{const ab=people.indexOf('Abraham');
- const was=await p.evaluate(()=>S.theme);
- for(const w of [[1680,1020],[390,844]]){
-  await p.setViewportSize({width:w[0],height:w[1]});await p.waitForTimeout(160);
-  const lights=await p.evaluate(()=>LIGHTINGS.map(t=>t[0]));
-  let nb=0,nr=0;const bad=[];
-  for(const L of lights){
-   await p.evaluate(a=>{loadP(a[0]);setTab(TAB.COMPASS);setLighting(a[1]);render();},[ab<0?0:ab,L]);
-   await p.waitForTimeout(120);
-   const res=await p.evaluate(()=>{
-    const bx=e=>e.getBoundingClientRect();
-    const hit=(a,c)=>a.left<c.right-0.5&&c.left<a.right-0.5&&a.top<c.bottom-0.5&&c.top<a.bottom-0.5;
-    const btn=[...document.querySelectorAll('#cone .cone-ctl .cn-b')];
-    const row=[...document.querySelectorAll('#cone .cn-nr')];
-    const over=[];
-    btn.forEach(x=>row.forEach(y=>{if(hit(bx(x),bx(y)))
-     over.push(x.textContent.trim()+' over '+(y.querySelector('.cn-nq')||y).textContent.trim());}));
-    const h=document.querySelector('#cone .cone-hint'),cv=document.getElementById('conecv');
-    if(h&&cv&&hit(bx(h),bx(cv)))over.push('the hint over the figure');
-    return {b:btn.length,r:row.length,over:over};});
-   nb+=res.b;nr+=res.r;
-   ok(res.over.length===0,w.join('x')+'/'+L+': '+res.over.join(', '));
-   if(res.over.length)bad.push(L);}
-  ok(nb>0&&nr>0,w.join('x')+'/compass: found '+nb+' controls and '+nr+' names, so nothing was checked');
-  console.log('  '+w.join('x')+': '+lights.length+' lightings, '+nb+' controls against '+nr+' names, '
-   +(bad.length?'overlapping on '+bad.join(' '):'none overlapping'));}
- await p.evaluate(k=>setLighting(k),was);}
 /* ============================================================
-   No words painted on the Compass figure but its two pole words, and
-   the figure whole inside its own canvas.
-
-   FW in TASKS.md, 27 September: "The Compass is completely broken. The
-   hero graphic is being truncated by a bunch of small text." Regulation
-   and Layers painted thirty words and numbers across the figure at 9.5
-   to 10.5 pixels, and at 390 the halo sat on the canvas's top edge.
-   Nothing above could see either: a painted word has no box. So the
-   canvas's own fillText is wrapped and every string it is handed is
-   read, with all three switches on and the figure turned, which is the
-   state that painted the most. The pole glyphs are measured against the
-   canvas the same way, and the key that now carries the words is held
-   to the type floor, under the figure and not on it.
-
-   Run first against the build before the fix: it failed at both widths
-   on the painted words, and at 390 on the halo.
+   TWO BLOCKS RETIRED WITH THEIR SUBJECTS, 30 November. "compass controls
+   clear of the axis names" held the overlay controls off the side columns'
+   axis names, and "compass figure carries no painted words" measured the
+   arrow figure behind CONE.side. His round 2 notes cut the Figure: both side
+   columns are out of the document on both doors (coneOpen), and the arrow
+   figure was reachable only from a test before that (no control on main
+   ever set CONE.side). Neither has anything left on screen to hold. The view
+   from above, which Energetics still draws, is held below as it was.
    ============================================================ */
-console.log('\n=== compass figure carries no painted words, and fits its canvas ===');
-for(const w of [[1680,1020],[1280,800],[390,844]]){
- await p.setViewportSize({width:w[0],height:w[1]});await p.waitForTimeout(160);
- for(const turned of [false,true]){
-  const res=await p.evaluate(tn=>{
-   loadP(0);setTab(TAB.COMPASS);render();
-   /* the arrow figure is the side view since round IA; the view from above
-      is measured in its own block below */
-   CONE.side=true;
-   CONE.reg=true;CONE.layers=true;CONE.flat=!tn;CONE.tilt=0.92;coneOpen(true);
-   const said=[];const g=CONE.g;const ft=g.fillText;
-   g.fillText=function(s){said.push(String(s));return ft.apply(this,arguments);};
-   /* the halo and the fork go through coneGlyph, which strokes a Path2D at a
-      translate; the pole words sit 22 inside each, so they bound the glyphs */
-   const at=[];const tx=g.translate;
-   g.translate=function(x,y){at.push(y);return tx.apply(this,arguments);};
-   coneDraw();g.fillText=ft;g.translate=tx;
-   const cv=CONE.cv,H=cv.height/CONE.dpr,bx=cv.getBoundingClientRect();
-   const key=document.querySelector('#cone .cone-key');
-   const kb=key&&key.getBoundingClientRect();
-   const small=[...document.querySelectorAll('#cone .cone-key *')].filter(e=>
-    e.childNodes.length&&[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())
-    &&parseFloat(getComputedStyle(e).fontSize)<11).map(e=>e.textContent.trim());
-   /* on a phone the names follow the figure; at desk they flank it */
-   const nm=document.querySelector('#cone .cn-nms');
-   const nmb=nm&&nm.getBoundingClientRect();
-   const res={said:said.filter(s=>s!=='Coherent'&&s!=='Decoherent'),
-    poles:said.length-said.filter(s=>s!=='Coherent'&&s!=='Decoherent').length,
-    glyphs:at.length,top:Math.min(...at),bot:Math.max(...at)+17,H:H,
-    key:!!key,keyOn:kb?kb.top>=bx.bottom-0.5:false,small:small,
-    rows:key?key.querySelectorAll('.ck-r').length:0,
-    /* a build without the key has none of these, and is reported, not thrown */
-    want:typeof coneKey==='function'?CONE_HI.length+CONE_LO.length
-     +coneRegLaws().up.length+coneRegLaws().dn.length:-1,
-    phoneNames:nmb&&innerWidth<900?nmb.top>=bx.bottom-0.5:null};
-   CONE.reg=false;CONE.layers=false;CONE.flat=true;CONE.tilt=0.60;CONE.side=false;coneOpen(true);
-   return res;},turned);
-  const tag=w.join('x')+(turned?'/turned':'/flat');
-  ok(res.said.length===0,tag+': words painted on the figure: '+res.said.join(', '));
-  ok(res.poles===2&&res.glyphs===2,tag+': the pole words and glyphs were not found ('
-   +res.poles+' words, '+res.glyphs+' glyphs), so nothing was checked');
-  ok(res.top>=0&&res.bot<=res.H,tag+': a pole glyph runs off the canvas, '
-   +Math.round(res.top)+' to '+Math.round(res.bot)+' in '+Math.round(res.H));
-  ok(res.key&&res.rows===res.want,tag+': the key under the figure carries '+res.rows+' rows, want '+res.want);
-  ok(res.keyOn,tag+': the key sits on the figure rather than under it');
-  ok(res.small.length===0,tag+': key text under the 11px floor: '+res.small.join(', '));
-  if(res.phoneNames!==null)ok(res.phoneNames,tag+': the names print in front of the figure');
-  console.log('  '+tag+': '+(res.said.length?res.said.length+' painted words':'no painted words')
-   +', glyphs '+Math.round(res.top)+' to '+Math.round(res.bot)+' of '+Math.round(res.H)
-   +', key '+res.rows+' rows');}}
 /* ============================================================
    The view from above, round IA, held to the same two rules: no word
    painted on the figure at all, and every glyph inside the canvas. It
@@ -299,8 +213,9 @@ console.log('\n=== compass from above carries no painted words, and fits its can
 for(const w of [[1680,1020],[1280,800],[390,844]]){
  await p.setViewportSize({width:w[0],height:w[1]});await p.waitForTimeout(160);
  const res=await p.evaluate(()=>{
-  loadP(0);setTab(TAB.COMPASS);render();
-  CONE.side=false;CONE.reg=true;CONE.layers=true;coneOpen(true);
+  /* Energetics' since 30 November: Top left the Compass for its own door */
+  loadP(0);CONE.top=true;CONE.shells=false;setTab(TAB.ENERGETICS);render();
+  CONE.layers=true;coneOpen(true);
   const said=[],box=[];const g=CONE.g,ft=g.fillText,tx=g.translate,sc=g.scale;let at=null;
   g.fillText=function(s){said.push(String(s));return ft.apply(this,arguments);};
   g.translate=function(x,y){at=[x,y];return tx.apply(this,arguments);};
@@ -308,11 +223,11 @@ for(const w of [[1680,1020],[1280,800],[390,844]]){
   coneDraw();g.fillText=ft;g.translate=tx;g.scale=sc;
   const cv=CONE.cv,W=cv.width/CONE.dpr,H=cv.height/CONE.dpr;
   const off=box.filter(b=>b[0]<0||b[1]<0||b[0]+b[2]>W||b[1]+b[2]>H).length;
-  const key=document.querySelector('#cone .cone-key');
+  const key=document.querySelector('#cnen .cone-key');
   const res={said:said,glyphs:box.length,off:off,W:W,H:H,
    rows:key?key.querySelectorAll('.ck-r').length:0,want:CONE_HI.length+CONE_LO.length,
-   axes:MIRROR.length,regBtn:!!document.querySelector('#cone [data-cn="reg"]')};
-  CONE.reg=false;CONE.layers=false;coneOpen(true);
+   axes:MIRROR.length,regBtn:!!document.querySelector('#cnen [data-cn="reg"]')};
+  CONE.layers=false;coneOpen(true);setTab(TAB.COMPASS);
   return res;});
  const tag=w.join('x')+'/above';
  ok(res.said.length===0,tag+': words painted on the figure: '+res.said.join(', '));
@@ -397,7 +312,9 @@ for(const w of [[1680,1020],[1440,960],[1280,900],[1180,820],[2560,1400]]){
    Measured as a press at each control's centre, the way a hand lands, and not
    as a rectangle compared with a rectangle.
    ============================================================ */
-/* the journal page, named Discover since 23 October; the integer is still TAB.STORY */
+/* the journal page, named Discover since 23 October and Journal since 27
+   November, when Discover split into Journal and Imprints; the integer is
+   still TAB.STORY, and the Imprints page is TAB.IMPRINTS */
 console.log('\n=== Discover: every visible control takes a press, short windows too ===');
 /* AND IN THE FULL VIEW, 2 November, his words: "use a left menu and the right
    menu." Dashboard brings back the left column with the Journal's own rail in
@@ -405,7 +322,12 @@ console.log('\n=== Discover: every visible control takes a press, short windows 
    press is measured three ways at every window: Simple, which is where a
    person lands and is the row this check always measured, Full, and Full
    with the bank open, which is the widest the row gets. */
-for(const w of [[1366,657],[1280,600],[1600,700],[1600,1000],[390,844]])for(const md of ['simple','full','full, bank open']){
+/* SPLIT, 27 November: Simple and Full are one view now (STV.dash starts true
+   and its door is not drawn), and the bank is a page of its own, so the press
+   is measured on the Journal and on the Imprints page at every window, the
+   Journal with its rail shut as it lands and opened by its fold, and the
+   Imprints page with a pick made so Detail is live. */
+for(const w of [[1366,657],[1280,600],[1600,700],[1600,1000],[390,844]])for(const md of ['journal','journal, rail open','imprints']){
  await p.setViewportSize({width:w[0],height:w[1]});await p.waitForTimeout(200);
  /* EACH WINDOW STARTS CLEAN, with no drill carried over from an earlier
     section of this file. The bank shows the rail's Selection section, where a
@@ -415,14 +337,17 @@ for(const w of [[1366,657],[1280,600],[1600,700],[1600,1000],[390,844]])for(cons
     drill opened on purpose in the bank, on main and on this branch, Simple
     and Full: Close takes the press every time. A carried over drill is state
     from another check, so it is shut here, the way loadP resets the person. */
- await p.evaluate(md=>{if(typeof rdClose==='function')rdClose();loadP(0);STV.dash=md!=='simple';setTab(TAB.STORY);render();
-  if((md==='full, bank open')!==!!STV.bank)stBank();},md);await p.waitForTimeout(400);
+ await p.evaluate(md=>{if(typeof rdClose==='function')rdClose();loadP(0);setTab(TAB.STORY);render();
+  var shut=document.body.classList.contains('lshut');
+  if((md==='journal, rail open')===shut){var f=document.getElementById('lfold'); if(f)f.click();}},md);await p.waitForTimeout(400);
  /* THE JOURNAL IS VOICE ONLY NOW, round of 29 October: there is no reply box
     or send to fill, only srcTurnCommit, the one door a turn lands through
     whether it is typed or spoken (see the ruling at stMic in ui/storyui.js).
     No real microphone in this check, so it calls the door directly. */
  await p.evaluate(()=>{srcTurnCommit('I keep replaying what she said and I am furious and ashamed.');});
  await p.waitForTimeout(500);
+ if(md==='imprints'){await p.evaluate(()=>{setTab(TAB.IMPRINTS);render();
+  var pill=document.querySelector('#imp [data-imp]'); if(pill)pill.click();});await p.waitForTimeout(400);}
  const r=await p.evaluate(()=>{
   const vw=innerWidth,vh=innerHeight,out={n:0,bad:[]};
   const clipped=(el,x,y)=>{for(let a=el.parentElement;a&&a!==document.documentElement;a=a.parentElement){
@@ -438,9 +363,146 @@ for(const w of [[1366,657],[1280,600],[1600,700],[1600,1000],[390,844]])for(cons
    if(h!==el&&!el.contains(h))out.bad.push((el.id?'#'+el.id:el.tagName.toLowerCase()+'.'+String(el.className).split(' ')[0])
     +' "'+(el.textContent||el.value||'').trim().slice(0,18)+'" at '+Math.round(y)+'px under '+(h?(h.id?'#'+h.id:h.tagName.toLowerCase()):'nothing'));});
   return out;});
- ok(r.n>0&&r.bad.length===0,'Discover'+(md==='simple'?'':', '+md+',')+' at '+w[0]+' by '+w[1]+': each of '+r.n+' visible controls takes a press at its centre'
-  +(r.bad.length?': '+r.bad.join('; '):''));}
-await p.evaluate(()=>{if(STV.bank)stBank(); STV.dash=false; stRender();});
+ ok(r.n>0&&r.bad.length===0,'Discover, '+md+', at '+w[0]+' by '+w[1]+': each of '+r.n+' visible controls takes a press at its centre'
+  +(r.bad.length?': '+r.bad.join('; '):''));
+ if(md==='imprints'){
+  const separate=await p.evaluate(()=>{
+   const list=document.getElementById('imp'), footHost=document.getElementById('impbar'),
+    foot=footHost&&footHost.querySelector(':scope > .ip-bar');
+   if(!list||!foot||list.parentElement!==footHost.parentElement)return {ok:false,reason:'missing sibling list/footer'};
+   const a=list.getBoundingClientRect(),b=foot.getBoundingClientRect();
+   const saved=list.scrollTop, max=list.scrollHeight-list.clientHeight, bad=[];
+   let tested=0;
+   for(const fraction of [0,.25,.5,.75,1]){
+    list.scrollTop=Math.max(0,max)*fraction;
+    list.querySelectorAll('button[data-imp]').forEach(el=>{
+     const q=el.getBoundingClientRect(),x=q.left+q.width/2,y=q.top+q.height/2;
+     if(x<a.left||x>=a.right||y<a.top||y>=a.bottom||x<0||x>=innerWidth||y<0||y>=innerHeight)return;
+     tested++;const hit=document.elementFromPoint(x,y);
+     if(hit!==el&&!el.contains(hit))bad.push(el.dataset.imp);
+    });
+   }
+   list.scrollTop=saved;
+   return {ok:a.height>0&&b.height>0&&a.bottom<=b.top+1&&getComputedStyle(list).overflowY==='auto'&&bad.length===0&&
+     (!list.querySelector('button[data-imp]')||tested>0),
+    tested,bad,listBottom:a.bottom,footerTop:b.top};
+  });
+  ok(separate.ok,'Discover, Imprints list and footer do not overlap at '+w[0]+' by '+w[1]+': '+JSON.stringify(separate));
+ }}
+await p.evaluate(()=>{setTab(TAB.STORY); render();});
+/* ============================================================
+   THE CLIMB, 21 November. The board the Compass tab opens on, its two poles
+   (first an up arrow and a down arrow, on his words "a distinct point on
+   the bottom and a distinct point on top... an arrow up, arrow down"; then,
+   the same day, a cloud named Coherence and a flame named Decoherence, on
+   his words "instead of saying source with a little arrow at the top, I'm
+   not sure what that is"), and the rail beside it, seats Crown to Root,
+   which holds the teachers the board no longer draws. Held
+   to the same rule as every surface here, nothing printed over anything,
+   and to the defect the first climb shipped with: a card's title behind the
+   sticky "Back to the compass" bar.
+   ============================================================ */
+console.log('\n=== the climb: two poles clear of everything, the rail in seat order, a card under its bar ===');
+for(const w of [[1600,1000],[390,844]]){
+ await p.setViewportSize({width:w[0],height:w[1]});await p.waitForTimeout(160);
+ for(const who of [0,1]){
+  const r=await p.evaluate(async who=>{
+   const wait=ms=>new Promise(r=>setTimeout(r,ms));
+   loadP(who);setTab(TAB.COMPASS);CONE.climb=true;CONE.clSel=null;coneOpen(true);render();await wait(300);
+   const bx=e=>e.getBoundingClientRect();
+   const hit=(a,c)=>a.left<c.right-0.5&&c.left<a.right-0.5&&a.top<c.bottom-0.5&&c.top<a.bottom-0.5;
+   const nm=e=>(e.textContent||e.getAttribute('class')||'').trim().slice(0,24);
+   const svg=document.querySelector('#cnclimb .cl-svg'), sb=svg&&bx(svg);
+   const poles=[...document.querySelectorAll('#cnclimb .cl-pole')];
+   const own=[...document.querySelectorAll('#cnclimb .cl-pole .cl-pr,#cnclimb .cl-pole text')];
+   const other=[...document.querySelectorAll('#cnclimb text,#cnclimb .cl-n,#cnclimb .cl-dstep circle,#cnclimb .cl-av .core')]
+    .filter(e=>!e.closest('.cl-pole'));
+   const over=[];own.forEach(a=>other.forEach(c=>{if(hit(bx(a),bx(c)))over.push(nm(a)+' over '+nm(c));}));
+   const st=[...document.querySelectorAll('#cnclimb .cl-st .cl-n,#cnclimb .cl-dstep circle')].map(e=>bx(e));
+   /* the descent's marks: the roster grew from eight to twenty seven on 21
+      November and their names printed over each other, so every mark is
+      held apart from every other */
+   const dm=[...document.querySelectorAll('#cnclimb .cl-dstep circle:not(.cl-hit)')].map(e=>bx(e));
+   let dover=0;for(let i=0;i<dm.length;i++)for(let j=i+1;j<dm.length;j++)if(hit(dm[i],dm[j]))dover++;
+   const dtext=document.querySelectorAll('#cnclimb .cl-dstep text').length;
+   const up=document.querySelector('#cnclimb .cl-pole-up .cl-pr'), dn=document.querySelector('#cnclimb .cl-pole-dn .cl-pr');
+   const ub=up&&bx(up), db=dn&&bx(dn);
+   const inside=q=>sb&&q.left>=sb.left-0.5&&q.right<=sb.right+0.5&&q.top>=sb.top-0.5&&q.bottom<=sb.bottom+0.5;
+   /* the rail is in the left column since 27 November, his words: "The table
+      that has Crown, Transmutation, Clarity ... moves into the left rail" */
+   const rail=document.getElementById('clrail'), rb=rail&&bx(rail);
+   const inLeft=!!rail&&document.getElementById('lpanel').contains(rail)&&!document.getElementById('cone').contains(rail);
+   const seats=[...document.querySelectorAll('#clrail .clr-nm')].map(e=>e.textContent);
+   const parts=[...document.querySelectorAll('#clrail>.clr-pole,#clrail .clr-hd,#clrail .cn-nr')];
+   const rover=[];for(let i=0;i<parts.length;i++)for(let j=i+1;j<parts.length;j++)
+    if(!parts[i].contains(parts[j])&&hit(bx(parts[i]),bx(parts[j])))rover.push(nm(parts[i])+' / '+nm(parts[j]));
+   const lastB=parts.length?Math.max(...parts.map(e=>bx(e).bottom)):0;
+   const railEnds=[...rail.children].map(e=>e.getAttribute('data-cl')).filter(Boolean);
+   /* NO CAPTION ON THE RAIL, 30 November, his round 2 notes: the range and
+      the "opens at" line came off every row. tests/nocaption.js skips text
+      inside a <button> and every row is one, which is how those lines got
+      past it, so the rail's own text is read here: each entry is a name and
+      at most one number, and a row's state and its number agree, green and
+      open with the number bare, red and shut with the number in the pill. */
+   /* each text node read on its own and joined with a space: textContent
+      runs the name and the number together ("Transmutation99"), since they
+      are two spans with nothing between them, which read every correct row
+      as wrong on the first run of this check */
+   const words=e=>{const w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT),a=[];let n;
+    while((n=w.nextNode()))if(n.nodeValue.trim())a.push(n.nodeValue.trim());return a.join(' ').replace(/\s+/g,' ');};
+   const capt=[...rail.querySelectorAll('.clr-t,.clr-pt,.clr-pole,.clr-paths,.clr-hd')]
+    .map(words)
+    /* an icon-only entry, the three paths, has no words at all: its name is
+       its label and its hover, and no words is not a caption */
+    .filter(t=>t&&(!/^[A-Za-z0-9 ]*[A-Za-z](?: \d{1,3})?$/.test(t)||/\bto\b|opens?\b/i.test(t)));
+   const state=[...rail.querySelectorAll('.clr-t')].filter(e=>{const q=e.querySelector('.clr-q');
+    return !q||e.classList.contains('open')!==q.classList.contains('open')||e.classList.contains('shut')!==q.classList.contains('shut')
+     ||(q.classList.contains('shut')&&!q.querySelector('.clr-lk'));}).map(e=>e.getAttribute('data-cl'));
+   const tips=[...rail.querySelectorAll('.clr-t,.clr-pt,.clr-pole,.clr-hd')].filter(e=>!e.getAttribute('data-tip')).length;
+   /* a press on the rail opens the station's card, and its title sits under the bar */
+   const row=document.querySelector('#clrail .clr-t');const k=row&&row.getAttribute('data-cl');
+   if(row)row.click();await wait(350);
+   const bar=document.querySelector('.rd-top'), ttl=document.querySelector('.cl-card .sh-h');
+   const card={k:k,sel:CONE.clSel,bar:bar?bx(bar).bottom:null,title:ttl?bx(ttl).top:null,
+    /* the teachers left the board for the rail (clPlace, 21 November), so
+       a press on a teacher's row marks the row, and its laws on the board */
+    marked:!!document.querySelector('#clrail .front[data-cl="'+k+'"]')
+     &&(LAW_TEACHER&&Object.keys(LAW_TEACHER).some(n=>LAW_TEACHER[n]===k)
+      ?!!document.querySelector('#cnclimb .cl-st.sel'):true),
+    recipes:document.querySelectorAll('.cl-card .cl-rc').length,
+    wantRecipes:(recipeOf(k)||{rituals:[]}).rituals.length};
+   try{rdClose();}catch(e){}
+   return {poles:poles.length,over:over,dn:dm.length,dover:dover,dtext:dtext,want:DESCENT.length,upIn:!!ub&&inside(ub),dnIn:!!db&&inside(db),
+    upTop:!!ub&&st.every(q=>ub.bottom<=q.top+0.5),dnBot:!!db&&st.every(q=>db.top>=q.bottom-0.5),
+    seats:seats,wantSeats:BANDS.slice().reverse(),rover:rover,clipped:rail&&innerWidth>=900?lastB>rb.bottom+0.5:false,
+    ends:railEnds,card:card,inLeft:inLeft,capt:capt,state:state,tips:tips,
+    /* his words, 21 November: the teachers out of the centre into the rail,
+       and the two poles named Coherence and Decoherence */
+    tchOnBoard:document.querySelectorAll('#cnclimb .cl-t').length,
+    poleNames:[...document.querySelectorAll('#cnclimb .cl-pole .cl-pn')].map(e=>e.textContent)};},who);
+  const tag=w.join('x')+'/profile '+who;
+  ok(r.poles===2,tag+': the climb draws its two poles, saw '+r.poles);
+  ok(r.over.length===0,tag+': a pole prints over the board: '+r.over.slice(0,4).join('; '));
+  ok(r.upIn&&r.dnIn,tag+': a pole runs off the board (up '+r.upIn+', down '+r.dnIn+')');
+  ok(r.upTop,tag+': the up arrow is not above every station');
+  ok(r.dnBot,tag+': the down arrow is not below every station and descent step');
+  ok(r.dn===r.want&&r.dover===0&&r.dtext===0,tag+': the descent draws '+r.dn+' of '+r.want+' marks, '+r.dover+' touching, '+r.dtext+' names printed');
+  ok(r.seats.join()===r.wantSeats.join(),tag+': the rail reads '+r.seats.join(', ')+', want Crown to Root');
+  ok(r.inLeft,tag+': the climb\'s rail is not in the left column');
+  ok(r.ends[0]==='src'&&r.ends[r.ends.length-1]==='descent',tag+': the rail does not open on Source and close on the descent: '+r.ends.join());
+  ok(r.rover.length===0,tag+': rail entries print over each other: '+r.rover.slice(0,3).join('; '));
+  ok(!r.clipped,tag+': the rail runs past its own bottom');
+  ok(r.capt.length===0,tag+': rail entries carry more than a name and a number: '+r.capt.slice(0,4).join(' | '));
+  ok(r.state.length===0,tag+': a row\'s state and its number disagree, or a shut one has no padlock: '+r.state.join(', '));
+  ok(r.tips===0,tag+': '+r.tips+' rail entries have no meaning on hover, tap or focus');
+  ok(r.card.sel===r.card.k&&r.card.marked,tag+': a press on the rail did not select its station on the board ('+r.card.k+')');
+  ok(r.tchOnBoard===0,tag+': '+r.tchOnBoard+' teachers still drawn on the board, they belong to the rail');
+  ok(r.poleNames.join()==='Coherence,Decoherence',tag+': the poles read '+r.poleNames.join(', ')+', want Coherence, Decoherence');
+  ok(r.card.recipes===r.card.wantRecipes&&r.card.recipes>0,tag+': the card lists '+r.card.recipes+' recipes of '+r.card.wantRecipes+' for '+r.card.k);
+  ok(r.card.bar!==null&&r.card.title!==null&&r.card.title>=r.card.bar-0.5,tag+': the card title sits behind the back bar, title '
+   +r.card.title+' bar '+r.card.bar);
+  console.log('  '+tag+': poles '+r.poles+', '+r.seats.length+' seats on the rail, card '+r.card.k+' title at '
+   +Math.round(r.card.title)+' under the bar at '+Math.round(r.card.bar));}}
 await p.setViewportSize({width:1680,height:1020});await p.waitForTimeout(160);
 
 await b.close();

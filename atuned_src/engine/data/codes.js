@@ -91,7 +91,7 @@
                     the day and the reason. Refused by name.
    A source's own row answers for its own kind before any name in MOB's
    tables does, because it says what that source means: canon.json's
-   Entitlement is address 8, where MOB's is 38.
+   Entitlement is address 8, where MOB's bare Entitlement is 38.
 
    Every row says where it was read. Book line numbers are for v192, md5
    3d2671d9, the copy reboot-os holds. canon.json is 1.0.1, md5 79951697,
@@ -101,10 +101,20 @@
    21 November at md5 8961dd1f, reboot-os a18cc55d, which adds
    registers.complexDeep and changes nothing else in the file, so every row
    read at 79951697 reads the same here and the version is still 1.0.1.
+
+   AND RE-VENDORED 27 November at md5 4c83cf8c, because a18cc55d branched
+   from before his closure of ruling 5 and reboot-os main (8c3aeea, the last
+   commit to touch the file) has the closure and no complexDeep. No single
+   reboot-os commit holds both, so this copy is main's file with
+   registers.complexDeep taken from a18cc55d, in the same place, written in
+   the vendored file's own layout. Every other part is main's, compared part
+   by part when it was made. What that moves: open ruling 5 leaves
+   open_rulings for a new resolved_rulings, and the Justification amplifier's
+   tag goes from I to R. Nothing else, so the version is still 1.0.1.
    ============================================================ */
 const CODE_SOURCES=[
  ['mob','this repository: its own tables, SNIFFER_SPEC.md and DESCENT'],
- ['canon','reboot-os atuned/data/canon.json, SOURCE OS CANON 1.0.1, issued 8 September by the owner, amended 27 October (The Performer, Borderline-Sociopath), complexDeep added 15 November, md5 8961dd1f, the copy held at vendor/reboot-os/canon.json'],
+ ['canon','reboot-os atuned/data/canon.json, SOURCE OS CANON 1.0.1, issued 8 September by the owner, amended 27 October (The Performer, Borderline-Sociopath), complexDeep added 15 November, ruling 5 closed 27 October, md5 4c83cf8c, the copy held at vendor/reboot-os/canon.json'],
  ['book','The Mechanics of Being v192, reboot-os atuned/data/corpus/MOB_Complete_v192.txt, md5 3d2671d9'],
  ['app','the reboot-os app tables, atuned/data/canon_tables: SAB33, SABAUTH, HYPER, NODEREG'],
  ['nodes112','reboot-os atuned/data/nodes_112.json'],
@@ -140,8 +150,9 @@ const CODE_FAMILY=[['K1','Grandiosity','I'],['K2','Predatory','II'],['K3','Colla
 /* [code, name, register it is filed in, its row in that register, R ruled by
    the owner or I inferred]. Generated from canon.json on 23 October. The
    tag is kept because canon.json's own rule is that an inferred record shows
-   as inferred everywhere it appears. No children: what each is made of is
-   content, and content is phase two. */
+   as inferred everywhere it appears. No children here: what each is made of
+   is CODE_PARTS below, 29 November, kept apart so this table's five fields
+   stay the identity they were born as. */
 const CODE_STRUCT=[
  ["X01","Dominance Enforcement","complex",0,"R"],
  ["X02","Blame Displacement","complex",1,"R"],
@@ -184,7 +195,32 @@ const CODE_STRUCT=[
     researched entries for them would not resolve without one. A new code,
     never a renamed one, per this file's own rule above. */
  ["X33","Dysregulation","hyper_complex",9,"R"],
- ["X34","Dissociation","hyper_complex",10,"R"]];
+ ["X34","Dissociation","hyper_complex",10,"R"],
+ /* X35 TO X53, ADDED 21 NOVEMBER 2026. DESCENT's reference rows for the
+    rest of the shadow roster (compass.js, "THE REST OF THE ROSTER") would not
+    resolve without a structure code, the same gap X33 and X34 closed. New
+    codes, never renamed ones. Tagged I: the names are shipped and ruled
+    words, but filing them in this register is the gate's need and not a
+    ruling on their tier, which stays his (TASKS.md round SM, SM9, SM16). */
+ ["X35","Gatekeeping","hyper_complex",11,"I"],
+ ["X36","Judgment","hyper_complex",12,"I"],
+ ["X37","Insatiability","hyper_complex",13,"I"],
+ ["X38","Possessiveness","hyper_complex",14,"I"],
+ ["X39","Reactivity","hyper_complex",15,"I"],
+ ["X40","Vengeance","hyper_complex",16,"I"],
+ ["X41","Violence","hyper_complex",17,"I"],
+ ["X42","Fraud","hyper_complex",18,"I"],
+ ["X43","Shadow","hyper_complex",19,"I"],
+ ["X44","Compulsive Craving","hyper_complex",20,"I"],
+ ["X45","Engineered Chaos","hyper_complex",21,"I"],
+ ["X46","Sacrificial Extraction","hyper_complex",22,"I"],
+ ["X47","Extractive Control","hyper_complex",23,"I"],
+ ["X48","Deception","hyper_complex",24,"I"],
+ ["X49","Sabotage","hyper_complex",25,"I"],
+ ["X50","Forced Growth","hyper_complex",26,"I"],
+ ["X51","Poisoning","hyper_complex",27,"I"],
+ ["X52","Coercive Abduction","hyper_complex",28,"I"],
+ ["X53","Forced Alteration","hyper_complex",29,"I"]];
 
 /* BLAME DISPLACEMENT AND ANTISOCIAL ARE TWO CODES, X02 AND X06. canon.json
    gives both the same two saboteurs, Aggressor and Deflector, and tags both
@@ -201,6 +237,69 @@ const CODE_STRUCT=[
    every record still resolves. Two codes merged later is additive. One code
    split later is not, because a record holding it cannot say which half it
    meant. */
+
+/* WHAT EACH NAMED STRUCTURE IS MADE OF, 29 November. [structure code, its
+   parts]. CANON-MERGE-PLAN.md D4, "keep both, joined", the systems seat's
+   recommendation, applied on the owner's word that every recommendation
+   already written ships as the team's pick.
+
+   compute() makes its own complexes, two saboteurs of one family, and that
+   rung is unchanged. canon.json names its own structures, and some of them
+   put their saboteurs in two or three of this repository's families, so
+   compute() can never make them: among them five he ruled by name,
+   Superiority-Persecution, Oscillation, Attention Seeking, Threat Scanning
+   and Scatter. This table is the join between the two. It says which
+   saboteurs make each of canon.json's complexes, and which complexes make
+   each of its hyper-complexes, so a reading could name his structure when
+   its members fire. Where a reading prints it is the ai-director's call, so
+   nothing reads this table yet but the gate and structPartsOf and
+   structsFiring in engine/codes.js, and compute() reads the same with it
+   scrambled.
+
+   Read off canon.json's registers.complexes and registers.hyper_complexes,
+   field 2, in canon.json's own order within each row, and written as codes
+   rather than names: a complex's parts are saboteur codes, read through the
+   door with source canon, so canon.json's Controller is S02; a
+   hyper-complex's parts are structure codes. Each row is found by the row
+   canon.json files the record at, never by the name, for the reason CX_DEEP
+   gives: canon.json still says Rigidity where this repository says
+   Unbending. X33 to X53 are this repository's own structures, with no
+   canon.json record and so no parts written anywhere, and carry no row here.
+   The gate holds every row to the vendored file, so a merge that moves a
+   part is a named failure. */
+const CODE_PARTS=[
+ ["X01",["S02","S11"]],
+ ["X02",["S21","S12"]],
+ ["X03",["S06","S03"]],
+ ["X04",["S02","S06","S11"]],
+ ["X05",["S24","S17"]],
+ ["X06",["S21","S12"]],
+ ["X07",["S13","S09","S03"]],
+ ["X08",["S03","S16","S20"]],
+ ["X09",["S10","S04","S08"]],
+ ["X10",["S13","S16","S18"]],
+ ["X11",["S14","S08","S33"]],
+ ["X12",["S03","S29","S15"]],
+ ["X13",["S09","S18","S20"]],
+ ["X14",["S25","S19","S33"]],
+ ["X15",["S30","S14","S08"]],
+ ["X16",["S27","S23","S29"]],
+ ["X17",["S15","S26","S18"]],
+ ["X18",["S07","S17","S11"]],
+ ["X19",["S05","S16","S31"]],
+ ["X20",["S22","S03","S31"]],
+ ["X21",["S24","S21","S12"]],
+ ["X22",["S04","S10","S11"]],
+ ["X23",["S20","S12","S25"]],
+ ["X24",["X04","X06"]],
+ ["X25",["X04","X18"]],
+ ["X26",["X04","X06","X21"]],
+ ["X27",["X05","X01"]],
+ ["X28",["X04","X01","X03"]],
+ ["X29",["X04","X03","X02"]],
+ ["X30",["X04","X05","X06"]],
+ ["X31",["X12","X08","X20"]],
+ ["X32",["X04","X21","X03"]]];
 
 /* [code, ARCH's name]. Row i is ARCH[i], and the gate fails if either moves. */
 const CODE_ARCH=[['AR01','Warrior'],['AR02','Sage'],['AR03','Rebel'],['AR04','Caregiver'],
@@ -246,10 +345,18 @@ const CODE_ALIAS=[
  ['any','family','Narcissism','K1',"the book names cluster I Narcissism (v192 line 4501), and SNIFFER_SPEC.md section 5 maps Grandiosity to cluster I, Narcissism"],
  /* archetypes */
  ['any','archetype','Caretaker','AR04',"SNIFFER_SPEC.md section 4 and canon.json's jungian register name it Caretaker. ARCH, ARCH18, the app's ARCH12 and ARCH18 and canon.json's archetype register name it Caregiver, and none of those tables carries both"],
+ /* ONE EACH, 29 November, CANON-MERGE-PLAN.md D6, the systems seat's
+    recommendation applied on the owner's word. Both were CODE_UNMAPPED rows
+    until then, "whether they are one is the owner's call". Aliases of the
+    code only: ARCH's own names and order, which every record stores, do not
+    move, and ARCH18 keeps its Outlaw, Orphan and Everyman rows as they were,
+    so no reading that looks a row up by name changes. */
+ ['any','archetype','Outlaw','AR03',"the book prints \"Outlaw (Rebel)\" as one row, SNIFFER_SPEC.md section 4 and canon.json's jungian register carry Outlaw where ARCH carries Rebel, and ui/avatarui.js and ui/analytics.js already read ARCH18's Outlaw row for the Rebel. One archetype, ruled by the plan's D6 on 29 November"],
+ ['any','archetype','Orphan','AR11',"SNIFFER_SPEC.md section 4 and canon.json's jungian register carry Orphan where ARCH carries Everyman, and in Pearson's later book with Margaret Mark the Orphan's place is taken by the Everyman. One archetype, ruled by the plan's D6 on 29 November. ARCH18 still carries an Orphan row and an Everyman row, and the readers find the Everyman row by name"],
  /* emotions */
  ['any','emotion','Sadness','Sad',"the Sad axis as MOB's node map, SAB33, canon.json's ladders and the book's bands spell it. REROUTE, CHG2FET and compute() already read the two as one"],
  /* addresses, named or numbered otherwise */
- [['canon','book'],'address','Entitlement','8',"canon.json and the book (v192 line 8776) name this Root address Entitlement, where MOB holds it unnamed as Root_08_Unnamed, which is the owner's call. MOB gives the name Entitlement to its Solar address at the Renal Plexus"],
+ [['canon','book'],'address','Entitlement','8',"canon.json and the book (v192 line 8776) name this Root address Entitlement. MOB names it Entitlement (Root) since 29 November, because MOB gives the bare name Entitlement to its Solar address at the Renal Plexus"],
  [['canon','book'],'address','Entitlement (Will-based)','38',"canon.json and the book (v192 line 8808) name this Solar address so. MOB names it Entitlement"],
  [['canon','book'],'address','Resentment','43',"canon.json and the book (v192 line 8813) name this address Resentment. MOB names it Resentment (Solar), beside its Resentment (Heart)"],
  [['canon','book'],'address','Self-Judgment','46',"canon.json and the book (v192 line 8816) name this address Self-Judgment. MOB names it Self-Judgment (Solar), beside its Self-Judgment (Heart)"],
@@ -264,7 +371,7 @@ const CODE_ALIAS=[
  [['canon','book'],'address','111','109',"canon.json and the book number the field nodes in another order. Their 111 is Soul Star, MOB's 109, Sol Star"],
  [['canon','book'],'address','112','110',"canon.json and the book number the field nodes in another order. Their 112 is Stellar Gateway, MOB's 110"],
  ['any','address','Soul Star','109',"every source but MOB spells MOB's Sol Star this way: canon.json, the book, the app's NODEREG and nodes_112"],
- ['app','address','Entitlement (Root)','8',"the app's NODEREG names the unnamed Root address so. MOB holds it unnamed as Root_08_Unnamed"]];
+ ['mob','address','Root_08_Unnamed','8',"address 8's key until 29 November, when MOB named it Entitlement (Root), the name the app's NODEREG already gave it. The app's own row for that name was dropped the same day, since it is now MOB's own name and the row would say nothing"]];
 
 const CODE_UNMAPPED=[
  /* emotions: labels for a charge that are not one of the child emotions */
@@ -289,8 +396,6 @@ const CODE_UNMAPPED=[
  ['app','saboteur','Rescuer',"the app's SABAUTH carries it. canon.json's open ruling 7 rules it a head archetype, not one of the saboteurs"],
  ['app','saboteur','The Withholder',"the app's last SAB33 row, where MOB and canon.json carry Avoider, with another charge profile, fear and silence. reboot-os records Avoider as missing from that table, not renamed (atuned/docs/ATUNED_SUCCESS_AND_DECISION_LOGGING_RULE_2026-10-18.md line 47)"],
  /* archetypes outside ARCH */
- ['any','archetype','Outlaw',"canon.json's archetype register carries Outlaw and Rebel as two. SNIFFER_SPEC.md section 4 and canon.json's jungian register carry Outlaw where ARCH carries Rebel. Whether they are one is the owner's call"],
- ['any','archetype','Orphan',"ARCH18 and canon.json's archetype register carry Orphan and Everyman as two. SNIFFER_SPEC.md section 4 and canon.json's jungian register carry Orphan where ARCH carries Everyman. Whether they are one is the owner's call"],
  ['any','archetype','Hero',"carried by ARCH18 and canon.json's archetype register, not by ARCH, the roster a record stores. The roster's count is open (SNIFFER_SPEC.md section 4)"],
  ['any','archetype','Mentor',"carried by ARCH18 and canon.json's archetype register, not by ARCH, the roster a record stores. The roster's count is open (SNIFFER_SPEC.md section 4)"],
  ['any','archetype','Shadow',"carried by ARCH18 and canon.json's archetype register, not by ARCH, the roster a record stores. The roster's count is open (SNIFFER_SPEC.md section 4)"],

@@ -17,7 +17,7 @@
 const {chromium}=require('playwright');
 const path=require('path');
 const FILE='file://'+path.resolve(process.env.ATUNED_FILE||'source.html')+'?dev=1';
-const CHROME=process.env.CHROME||'/opt/pw-browsers/chromium-1194/chrome-linux/chrome';
+const CHROME=process.env.CHROME||require('playwright').chromium.executablePath();
 
 const booted=async p=>{try{await p.waitForFunction(
  ()=>document.body.classList.contains('booted'),null,{timeout:12000});}
@@ -193,10 +193,38 @@ const rail=await p.evaluate(()=>{var rc=document.getElementById('rcol').getBound
   .map(e=>e.getAttribute('data-sec'));
  return {beside:rc.width>200&&rc.left>=pr.right-2, shown:shown.join(',')};});
 ok(rail.beside,'the right rail stands beside the page at 1600');
-ok(rail.shown==='sel','the rail shows Selection alone on this page, got "'+rail.shown+'"');
+/* 29 November, the info rail: "the right practitioner rail will give
+   information on that particular user". The client's own section stands
+   above Selection; the practitioner's own Insight does not show here. */
+ok(rail.shown==='client,sel','the rail shows the client section above Selection and none of the practitioner\'s own reading, got "'+rail.shown+'"');
 const dIdx=await p.evaluate(()=>PEOPLE.findIndex(x=>x.nm==='Diane'));
 await p.evaluate(i=>document.querySelector('#prac [data-pri="'+i+'"]').click(),dIdx);
 await p.waitForTimeout(150);
+/* THE CLIENT RAIL, 29 November (pracRail, ui/practitioner.js). It reads the
+   summary the page reads and nothing wider: the 26 November ruling
+   (DECISIONS.md) that a practitioner sees patterns and figures and never a
+   story. Every story line on the client's record and on the practitioner's
+   own is looked for in it, and none may be there. */
+const cr=await p.evaluate(async()=>{var h=document.getElementById('prrail'), t=h?h.innerText:'', pp=PEOPLE[PRAC_SEL], R=pracEx(pp), snap=pracRead(pp);
+ var lines=function(rec){return ((rec&&rec.story&&rec.story.entries)||[]).map(function(e){return String(e.text||'');}).filter(function(x){return x.length>12;});};
+ /* an example's own words are its says line, the worked example's story; a
+    record's are its story entries. Both are looked for. */
+ var st=lines(PROF_BY[pp.nm]).concat(pp.says?[String(pp.says)]:[]), mine=lines(typeof CURP!=='undefined'?CURP:null);
+ var leak=st.concat(mine).filter(function(x){return t.indexOf(x.slice(0,40))>=0;});
+ var pats=R.loop.patterns.slice(0,LOOP_SHOW).map(function(x){return x.name;});
+ var tips=[].every.call(h.querySelectorAll('.ich-k'),function(k){return !!k.getAttribute('data-tip');});
+ var pr=h.querySelector('[data-prd^="pat:"]'); if(pr)pr.click();
+ await new Promise(function(z){setTimeout(z,80);});
+ var opened=!!document.querySelector('#rdrill [data-prdrill="Diane"]');
+ pracDrillClear(); pracMark();
+ return {name:/^Diane/.test(t.trim()), tier:t.indexOf(pracCap(pracTierWord(snap)))>=0, pats:pats.every(function(n){return t.indexOf(n)>=0;}),
+  npats:pats.length, leak:leak.length, lines:st.length+mine.length, opened:opened, tips:tips,
+  ins:getComputedStyle(document.querySelector('#rpanel .lsec[data-sec="you"]')).display};});
+ok(cr.name&&cr.tier&&cr.pats&&cr.npats>0,'CLIENT RAIL: it names the client, their tier and their patterns, read off the same summary the page reads, '+JSON.stringify(cr));
+ok(cr.leak===0&&cr.lines>0,'CLIENT RAIL: no story line reaches it, the client\'s or the practitioner\'s own, '+cr.leak+' of '+cr.lines+' found');
+ok(cr.ins==='none','CLIENT RAIL: the practitioner\'s own Insight and Chain stay off this page, got '+cr.ins);
+ok(cr.opened,'CLIENT RAIL: a pattern pressed on it opens in Selection, named for the client');
+ok(cr.tips,'CLIENT RAIL: every state word on it carries its meaning on hover and tap');
 /* the four figures are loopRead's own answer for the same record */
 const figs=await p.evaluate(()=>{var R=pracEx(PEOPLE[PRAC_SEL]), L=R.loop;
  var v=k=>((document.querySelector('#prac [data-prd="fig:'+k+'"] .lp-fv')||{}).textContent||'');

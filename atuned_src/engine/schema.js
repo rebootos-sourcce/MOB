@@ -65,7 +65,7 @@ function blankProfile(name){
      voice (9 October, no fallback to a browser voice), so the one switch is
      voice above, and studio is kept only so a record written before the
      ruling still validates; nothing reads it. */
-  ui:{quiet:false, model:false, tone:false, voice:true, buzz:false, practitioner:false, sfx:false, sfxoff:false, onboarded:false, tutorialSeen:false, paidWelcomed:false, studio:false},
+  ui:{quiet:false, model:false, tone:false, voice:true, voiceName:'marin', releaseMode:'guided', harmonic:false, audioV2:true, toneVolume:1, voiceVolume:1, buzz:false, practitioner:false, sfx:false, sfxoff:false, onboarded:false, tutorialSeen:false, paidWelcomed:false, studio:false},
   /* what the person said their type is, and what it wrote. null until stated. */
   seed:null,
   /* THE METER. One pattern is one release line delivered: one channel over
@@ -1071,10 +1071,10 @@ function vEntryOb(errs,path,x){
      seat   a seat key, the sniffer's own (K2BAND), the seat the answer is about
      v      yes, no, fix or unsure, the four the ledger takes (EV_VERDICT)
      fix    a correction's own words, the shape ob.fixes uses: a string, and
-            no length invented. REFUSED WHILE EV_KEEP_FIX IS FALSE, by name,
-            because the privacy words do not yet say these words are kept a
-            second time (evidence.js says why), and a record that carries
-            them did not come from this build
+            no length invented. Taken since 29 November, when EV_KEEP_FIX
+            was turned on after the privacy words said these words are kept
+            a second time; refused by name on any build where it is off, and
+            on any answer but fix
 
    Every other rule is vEntryOb's. Missing is an older entry, or one nothing
    was answered about, and stays missing: filling it would claim the person
@@ -1359,8 +1359,15 @@ function validateProfile(o,ctx){
  if(o.ui&&typeof o.ui==='object'){
   /* a key missing from this list is dropped on every load, so the switch
      would read on for one session and off after a reload with nothing said */
-  ['quiet','model','tone','voice','buzz','practitioner','sfx','sfxoff','onboarded','tutorialSeen','paidWelcomed','studio'].forEach(function(k){
+  ['quiet','model','tone','voice','harmonic','buzz','practitioner','sfx','sfxoff','onboarded','tutorialSeen','paidWelcomed','studio'].forEach(function(k){
    if(o.ui[k]!==undefined)p.ui[k]=!!o.ui[k];});
+  if(['marin','cedar','coral','sage'].indexOf(o.ui.voiceName)>=0)p.ui.voiceName=o.ui.voiceName;
+  if(o.ui.releaseMode==='listen'||o.ui.releaseMode==='guided')p.ui.releaseMode=o.ui.releaseMode;
+  ['toneVolume','voiceVolume'].forEach(function(k){
+   if(typeof o.ui[k]==='number'&&Number.isFinite(o.ui[k]))p.ui[k]=Math.max(0,Math.min(1,o.ui[k]));});
+  /* Legacy Guided dual flags meant tone only. Never implicitly enable narration. */
+  if(o.ui.audioV2!==true&&p.ui.releaseMode!=='listen'&&p.ui.tone)p.ui.voice=false;
+  p.ui.audioV2=true;
   /* THE ONE TEXT PREFERENCE, the Character page's last open mask, written by
      uiSet('chmask') from ui/character.js, ui/drills.js and ui/storyui.js. The
      list above is booleans only and never named it, so it was written to disk
@@ -1397,6 +1404,13 @@ function validateProfile(o,ctx){
   if(o.story.draft!==undefined&&o.story.draft!==null){
    var sd=vStr(errs,'story.draft',o.story.draft);
    if(sd!==null&&sd.trim())p.story.draft=sd;}
+  if(o.story.draftVerdicts!==undefined){
+   var dv=vEntryVerdicts(errs,'story.draftVerdicts',o.story.draftVerdicts);
+   if(dv&&dv.length){
+    if(!p.story.draft)errs.push('story.draftVerdicts requires a draft');
+    else p.story.draftVerdicts=dv;
+   }
+  }
   /* THE REPLY LINE'S OWN DRAFT, round of 28 October: a reply typed and not
      yet sent, held the same way the entry's own draft is. Same rule, same
      reason: only a string, never capped, missing or empty is no draft. */
@@ -2051,11 +2065,12 @@ function meterRun(p,keys,at){
    opens the lowest unopened number first, and a key is address, channel and
    that number. So a line's place on the curve is its line number, ascending,
    and nothing is invented here: no rating per line exists and none is added.
-   What is NOT in the code is the curve as a shape. relLine says the printed
-   card's five lines round and round (cardLine reads i modulo the card's depth)
-   and says one sentence for every number at an address with no card, so the
-   words at line 7 are the words at line 2. The number orders the rerun and
-   does not yet change a sentence. The hertz per seat (FLOWSEAT) is a tone and
+   This paragraph said the printed card's five lines came round and round, so
+   the words at line 7 were the words at line 2. Since 1 December they are
+   not: past the printed lines relLine reads the generator in engine/data/
+   cards.js, which builds line n in band c3Band(n+1), so the words do climb
+   with the number. What this function reads is still the number alone and
+   no rating per line. The hertz per seat (FLOWSEAT) is a tone and
    the lever's bell (compute.js) is over an address's weight, and neither is
    an intensity per line, so neither is read here. The questions this leaves
    are in DECISIONS.md under round OG.
@@ -2330,6 +2345,15 @@ function pImport(txt,keepId){
  var o; try{ o=JSON.parse(txt); }catch(e){ IMPORT_ERR=['not valid JSON']; return null; }
  var v=validateProfile(o);
  if(!v.ok){ IMPORT_ERR=v.errs; return null; }
+ /* A BACKUP IS A RECORD OF WORK, NOT PROOF OF PAYMENT. J11: a pasted
+    plan:{tier:'four',status:'active'} used to open every paid sight layer.
+    A JSON file, URL fragment and sync snapshot are all user-editable; even
+    a syntactically valid plan in them cannot carry billing authority.
+    Start from the engine's canonical free plan. A legitimate signed-in
+    subscription is applied separately by ui/auth.js from /v1/me, and
+    offline imports remain free until the server can verify them.
+    This is a client display boundary, not a substitute for server gates. */
+ v.profile.plan=blankProfile('Imported').plan;
  /* A RECORD THAT REACHED THIS BOUNDARY IS NEVER A BLANK FIRST RUN. The
     onboarding tour exists for a person with nothing read yet; the quiz
     link, a pasted record and a restored file all carry a real story

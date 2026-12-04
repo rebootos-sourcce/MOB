@@ -19,7 +19,7 @@ const booted=async p=>{try{await p.waitForFunction(
 const ok=(c,m)=>{if(c)PASS++;else{FAIL++;console.log('  FAIL '+m);}};
 
 (async()=>{
-const browser=await chromium.launch({executablePath:process.env.CHROME||'/opt/pw-browsers/chromium-1194/chrome-linux/chrome'});
+const browser=await chromium.launch({executablePath:process.env.CHROME||require('playwright').chromium.executablePath()});
 require('./net.js').guardBrowser(browser);
 /* every page measures the full reading, tests/seed.js: the tier ruling of 1
    October put the chain behind a plan and every persona is a free record */
@@ -58,6 +58,7 @@ const shell=await page.evaluate(()=>({
  axes:document.querySelectorAll('#chg .nf').length,
  chg:!!document.getElementById('chg'),
  mx:document.querySelectorAll('#mx button').length,
+ mxHost:!!document.getElementById('mx'),
  tabdef:TABDEF.length,
  eshelf:!!document.getElementById('eshelf')}));
 /* COUNTED FROM TABDEF, NOT WRITTEN DOWN. This said eight, and eight was right
@@ -83,7 +84,12 @@ ok(shell.laws===21,'21 law fields, got '+shell.laws);
    opposite, in the left rail's Child emotions section. The section and its
    host are gone, so it asks that there are none and no host left behind. */
 ok(shell.axes===0&&!shell.chg,'no axis fields and no host for them: Child emotions left the left rail, 18 November, got '+shell.axes);
-ok(shell.mx===171,'171 matrix cells, got '+shell.mx);
+/* CHANGED 30 NOVEMBER, his words: "The left-hand rail on the field where it
+   says Psyche, I asked you to get rid of everything underneath that." This
+   said 171 matrix cells. The Matrix and its host left the rail with Superego
+   and Action, so it asks that there are none and no host left behind, in the
+   same place, so the count is unchanged. */
+ok(shell.mx===0&&!shell.mxHost,'no matrix cells and no host for them: the Matrix left the left rail, 30 November, got '+shell.mx);
 /* THE ENERGY SHELF LEFT THE RAIL, 18 November: Flow, Seats, Running now and the
    Laws are not under Selection on any tab. This held that #eshelf existed. It
    holds that it does not, in the same place, so the count is unchanged. */
@@ -131,16 +137,19 @@ const FOLDOF={};
 /* 0 is the journal page, named Discover since 23 October */
 const TABN=['Discover','Summary','Field','Energy','Analytics','Intake','Knowledge base',
  'Games','Compass','Settings','Ritual','Character','Practitioner','Intake page'];
+/* 16 is Energetics, 30 November, the Compass's card on its own door: the
+   two share a renderer, so they are the pair most likely to show at once */
+TABN[16]='Energetics';
 /* 11 is the Character page, LP, in the host the Masks door had (LE). It sits
    over the same stage as the Body, so the two are the pair most likely to
    show through each other, and both are swept */
 /* 12 is the practitioner sketch, LL, swept with its door shut, because setTab
    still opens it and a surface whose door is shut is still a surface */
-for(const i of [0,1,2,3,4,6,7,8,11,12]){
+for(const i of [0,1,2,3,4,6,7,8,11,12,16]){
  await page.evaluate(n=>setTab(n),i);
  await page.waitForTimeout(260);
  const vis=await page.evaluate(()=>{
-  const ids=['story','sum','cv','emap','ana','know','games','cone','masksview','prac'];
+  const ids=['story','sum','cv','emap','ana','know','games','cone','cnen','masksview','prac'];
   return ids.filter(id=>{const e=document.getElementById(id);if(!e)return false;
    const r=e.getBoundingClientRect();
    return getComputedStyle(e).display!=='none'&&r.width>0&&r.height>0;});});
@@ -528,7 +537,7 @@ console.log('\n=== 9 \u00b7 four lightings, each its own ===');
   return {btns:lb?lb.querySelectorAll('button').length:0,shown:lb?getComputedStyle(lb).display!=='none':false};});
  ok(row.btns===0&&!row.shown,'the Body has no layer row, '+JSON.stringify(row));
  for(const [k,label,want] of [['addr','Addresses',null],['masks','Masks',null],['sab','Saboteurs','sabs'],
-   ['cx','Complexes','cxs'],['hy','Hyper complexes','hys'],['flow','Flow',null]]){
+   ['cx','Complexes','cxs'],['hy','Hyper complexes','hys'],['sup','Super complexes','sups'],['flow','Flow',null],['heat','Charge',null]]){
   const m=await p5.evaluate(([k,want])=>{const r=compute(),b=document.querySelector('#bmov [data-bmov="'+k+'"]');
    return {has:!!b,pill:b&&b.querySelector('.fb-v')?b.querySelector('.fb-v').textContent:null,
     n:want?r[want].length:null,on:b?b.getAttribute('aria-pressed'):null};},[k,want]);
@@ -1393,7 +1402,8 @@ console.log('\n=== the child treatment holds on every lighting LIGHTINGS names =
   for(const L of LIGHTINGS.map(x=>x[0])){
    setLighting(L);
    let gi=0; for(let i=0;i<PEOPLE.length;i++)if(PEOPLE[i].nm==='Gordon')gi=i;
-   loadP(gi); setTab(TAB.STORY); stRender();
+   /* the bank, #imp, is the Imprints page's since 27 November */
+   loadP(gi); setTab(TAB.IMPRINTS); render();
    await new Promise(r=>setTimeout(r,220));
    /* READ ONCE THE LIGHTING HAS ARRIVED. The body's background transitions
       between lightings, measured at 208 on its way to 232 on glasswhite 220ms
@@ -1582,7 +1592,13 @@ console.log('\n=== a figure is legible against the ground it is printed on ===')
   +seen.chip.plain.n+' on '+seen.chip.plain.seat);
  console.log('  chip hot   '+seen.chip.hot.r.toFixed(2)+'  worst of '
   +seen.chip.hot.n+' on '+seen.chip.hot.seat);
- ok(seen.dial.length===6,'the three pairs have one figure each to measure in two colours, got '+seen.dial.length);
+ /* 2 December Field layout: Action is six rbOrb tiles, not a fourth rb2.
+    Keep the exact remaining pair identities and both pole measurements;
+    railmenu separately holds the six Action tiles, their figures and doors. */
+ const expectedDial=['bal:l','bal:r','coh:l','coh:r','lean:l','lean:r'];
+ const pairTotal=(await fg.evaluate(()=>document.querySelectorAll('#fdock .rb2').length))*2;
+ ok(seen.dial.length===pairTotal&&JSON.stringify(seen.dial.map(d=>d.lean).sort())===JSON.stringify(expectedDial),
+  'the three Field pairs each have a figure measured in both pole colours: '+JSON.stringify(seen.dial.map(d=>d.lean)));
  seen.dial.forEach(d=>{
   ok(d.r>=FLOOR,'the '+d.lean+' figure holds '+FLOOR+' to 1 on the panel when that side is the one leaned to, '
    +d.r+' at '+d.px+'px');
@@ -1639,9 +1655,15 @@ console.log('\n=== the release runs to its end in silence, and says what it spea
   if(!go)return {go:false,setup:setup};
   go.click();
   const t0=Date.now();
-  while(!(RUN.phase==='done'&&RUN.cool>=COOLING.length)&&Date.now()-t0<90000)
+  /* Four-way Chromium contention outlasted the fixed 90s deadline on the
+     full default dose (four blocks x 100 passes); three solo runs passed.
+     Do not loosen the every-line, cooldown, or meter assertions below.
+     Allow up to 450ms per required line under load, never below 90s.
+     An actually stuck run will still time out and fail the same checks. */
+  const limitMs=Math.max(90000,plan.length*dose*450);
+  while(!(RUN.phase==='done'&&RUN.cool>=COOLING.length)&&Date.now()-t0<limitMs)
    await new Promise(r=>setTimeout(r,50));
-  const out={go:true,setup:setup,plan:plan,dose:dose,lpc:LINES_PER_CH,
+  const out={go:true,setup:setup,plan:plan,dose:dose,lpc:LINES_PER_CH,limitMs:limitMs,
    seen:window.__relSeen.slice(),spoken:spoken,opening:OPENING.slice(),cooling:COOLING.slice(),
    stem:C3_STEM,phase:RUN.phase,cool:RUN.cool,ms:Date.now()-t0,
    eye:(document.querySelector('#rel .pm-eye')||{}).textContent||'',
@@ -1680,7 +1702,7 @@ console.log('\n=== the release runs to its end in silence, and says what it spea
   ok(head&&head.text.indexOf(q.stem)===0,
    'the first statement opens on the six channels: '+(head?head.text:'none'));
   ok(JSON.stringify(cool)===JSON.stringify(q.cooling),'and the cooldown shows every line: '+cool.join(' / '));
-  ok(q.phase==='done'&&/Released/.test(q.eye),'the run completes to Released, '+q.phase+' '+q.eye);
+  ok(q.phase==='done'&&/Released/.test(q.eye),'the run completes to Released, '+q.phase+' '+q.eye+' ('+q.ms+'ms / '+q.limitMs+'ms budget)');
   ok(q.spent===q.plan.length,'and charges exactly the plan it was shown, '+q.spent+' of '+q.plan.length);
   ok(q.spoken.length===0&&q.bed.ctx==='none','and with the sound off nothing was spoken and no audio channel '
    +'was opened, '+q.spoken.length+' lines, context '+q.bed.ctx);

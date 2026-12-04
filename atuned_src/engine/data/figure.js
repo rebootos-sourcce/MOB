@@ -18,6 +18,19 @@
    and the code for it is written and correct. A host that has the
    files sets these two and everything downstream works unchanged.
    Nothing is requested until one of them is named.
+
+   AND THE DETAILED FIGURE IS NOT WAITING ON THESE, checked 22 November.
+   A board line read the empty names as "the Body falls back to a plain
+   outline until the detailed front and back art is supplied". It does not.
+   The detailed figure was ruled on 27 September, his words, "lock that in
+   as our kind of starting point": the front and back nervous system man,
+   FW option A, carried as vector data in BMNERVE (ui/map.js) and drawn by
+   the canvas map, which is the only figure the Body page shows. The outline
+   below stands in for a raster only inside the seven layers' renderer,
+   which nothing on the page reaches since round KV. BODY-MAP-SPEC.md
+   section 8 also rules raster display art out of the one file on size, so
+   no supplied picture is pending for display: anything he supplies now is a
+   placement reference (section 6), kept outside the build.
    ============================================================ */
 var FIG_FETTER='', FIG_PAIN='';
 var FIG_FETTER_AR=0.50395, FIG_PAIN_AR=0.47925;
@@ -79,8 +92,26 @@ var BODYPATH='M282 16C283.5 15.8 287.5 15.2 290 16C292.5 16.8 295.5 18.5 297 21C
 var ANATHEAD={ytop:4.2, year:12.0, topZ:100.2, earZ:-48.0};
 /* The spine ruler: vertebral level to figure height, through the four seats
    whose own text names a level. Heart T4 to T5, Solar T12 to L1, Sacral L5,
-   Root the tailbone. */
-var ANATSPINE=[[11.5,30.51],[19.5,40.21],[24,47.02],[30,53.55]];
+   Root the tailbone.
+
+   AND TWO KNOTS IN THE NECK, 21 November, off the back figure's own vertebral
+   labels (map.js BMSPINE, C1 at 13 and C7 at 19). The four seat knots stop at
+   T4, so every address above the upper chest had nothing to stand on: a
+   level there was extrapolated down the Heart to Solar slope, which put C1 at
+   17.78, below the chin, and that is why five neck addresses sat in BMPROP
+   with no derived place. The fifth seat with a level in its text, Throat, is
+   no help: FLOWSEAT gives it C1 to C4 and seats it at the suprasternal notch,
+   which is the Throat seat's own contradiction (TASKS.md BI3a) and would have
+   put the pharynx on the collarbone. The back figure's labels are the one
+   neck calibration this codebase already draws by: C1 level with the ear and
+   C7 at the base of the neck, which is where the atlas has them (Rohen 7e
+   p.237, the suboccipital triangle at C1 under the occiput, and p.226 to 242,
+   the vertebra prominens at the base of the nuchal region). Ruled by the
+   owner the same day: place the nerves where they are, words after. Nothing
+   at T4 or below moves, because every existing level is 11.5 or more and
+   reads the same segment it always did; the gap the anatomy gate holds open
+   between the two rulers closes at C1 and C7 and stays open below. */
+var ANATSPINE=[[1,13],[7,19],[11.5,30.51],[19.5,40.21],[24,47.02],[30,53.55]];
 var ANAT=[
  /* 3rd Eye. The chiasm is the brow line, which is where the seat's own text
     puts it: between the eyebrows. */
@@ -121,8 +152,21 @@ var ANAT=[
  {s:'Hypothalamus, with the supraoptic nucleus and the medial forebrain bundle',
   ids:[103,86,100], h:[[0.2,-11.1]]},
  /* axes are not places. Each sits at the middle of the two it names. */
- {s:'Pineal to hypothalamus, the middle of the axis', ids:[90], h:[[0.4,-5.05]]},
- {s:'Pineal to amygdala, the middle of the axis', ids:[98], h:[[-11.2,-8.55]]},
+ /* 90 is named the stria medullaris of the thalamus since 30 November, the
+    tract that runs between this row's two ends (Rohen 7e p.108), so the
+    middle of them is still where it stands. */
+ {s:'Stria medullaris of the thalamus, between the pineal and the hypothalamus', ids:[90], h:[[0.4,-5.05]]},
+ /* 98 was the pineal to amygdala axis, stood at the middle of its two ends,
+    and is named the amygdala since 30 November (Rohen 7e p.107, p.110,
+    p.111, p.116). So it moves onto the amygdala end. That end is not typed
+    here: the old row's middle was the pineal (0.6, 1.0) and the amygdala
+    averaged, so the amygdala is twice the middle less the pineal, (-23.0,
+    -18.1), the second pass's own measured centroid recovered exactly. It is
+    the left amygdala only, because the axis was only ever computed to the
+    left one, and an atlas centroid stands where it was measured, so one
+    point is not a half lost. The right one needs that pass's measurement,
+    which is not in this repository. */
+ {s:'Amygdala, the left one, as the second pass measured it', ids:[98], h:[[-23.0,-18.1]]},
  /* the brainstem, upper part the midbrain. The oculomotor nerve leaves the
     midbrain and the dorsal raphe sits in it. The abducens and trigeminal
     nerves leave the pons, inside the reticular formation's own span. */
@@ -159,16 +203,187 @@ var ANAT=[
     the cauda equina sits in the vertebral canal on the midline, so 0 is not
     a typed offset, it is where the structure is. */
  {s:'Cauda equina, the lumbar and sacral roots below the conus medullaris', ids:[8], v:[[23,0]]},
- /* 40 (Superior Mesenteric Plexus) is sourced to this same level, Rohen 7e
-    p.328, and is NOT moved here. At L1 on the midline it lands on the same
-    point as 16, one thousandth of a unit apart (tests/anatomy.js group 5),
-    and 16 and 40 are not one structure, so research.js cannot say they
-    share a place. v: has no front-to-back axis to tell a structure deep in
-    the spinal canal from one on the front of the aorta; giving it any other
-    level would be a typed guess, the thing this method forbids. Left in
-    BMPROP (map.js) with the same citation, for the owner's call: add a
-    depth axis, or rule that a shared level may share a point the way a
-    shared plexus already does. */
+ /* 40, the superior mesenteric plexus, moved from BMPROP on 21 November, a
+    team pick open to the owner's correction. Rohen 7e p.328 ("Kidney:
+    Arteries") labels the superior mesenteric artery leaving the front of the
+    aorta beside the body of L1, the level 16 stands at. The first cut held it
+    back because at L1 on the midline it landed on 16's own point, one
+    thousandth of a unit apart, and 16 (the end of the cord, in the canal) and
+    40 (on the front of the aorta) are not one structure. The two real
+    options were a false merge onto 16's point or the aorta's own side, and
+    the aorta is the one that is anatomy: the abdominal aorta runs on the left
+    of the vertebral bodies, which this map already drew for 35, the aortic
+    plexus, one unit to the person's left (BMPROP then, ANAT since 29
+    November, below). So 40 stands on the same
+    side at the same one unit, at L1, and tests/anatomy.js lists it one
+    sided. The unit is the table's own aorta offset, not an atlas
+    measurement. */
+ {s:'Superior mesenteric plexus, round the artery\'s origin from the aorta at L1',
+  ids:[40], v:[[20,1]]},
+ /* THE NECK, moved from BMPROP on 21 November on the owner's ruling ("place
+    the plexus and the nerves where they're supposed to be, and we'll figure
+    out what words go there"), on the two neck knots ANATSPINE gained the same
+    day. The names are untouched: they are his, and placement and naming are
+    two calls. Each level is a landmark the atlas draws; each offset from the
+    midline is BMPROP's own, carried over unchanged from the prototype he
+    approved on 27 September (FW), because v: takes a typed offset and no page
+    read gives one. Levels count C1 as 1.
+    70 at C2, the angle of the jaw, where the glossopharyngeal nerve curves
+    forward below it after the jugular foramen (Rohen 7e p.31 and p.33 to 34,
+    the cranial nerves by their exit foramen). 68 at C2 to C3, the middle
+    constrictor, where the vagus's pharyngeal branch joins the pharyngeal
+    plexus (p.165). 72 at C4.5, the middle of the cervical sympathetic chain
+    from the superior ganglion at C2 to the stellate at C7 and T1 (p.185). */
+ {s:'Glossopharyngeal nerve, below the angle of the jaw at C2', ids:[70], v:[[2,-2.4],[2,2.4]]},
+ {s:'Pharyngeal branch of the vagus, at the pharyngeal plexus, C2 to C3', ids:[68], v:[[2.5,-1.2],[2.5,1.2]]},
+ {s:'Cervical sympathetic ganglia, the chain beside C2 to C7', ids:[72], v:[[4.5,-1.9],[4.5,1.9]]},
+ /* 74 at T1, the first rib, which is where the subclavius rises to the
+    clavicle and the nerve to it, off the upper trunk of the brachial plexus,
+    meets it (p.413, the plexus dissected behind the clavicle). The nerve
+    itself is not labelled on any page read, so the landmark is the muscle's
+    and the plexus's, not the nerve's. */
+ {s:'Nerve to subclavius, at the first rib under the clavicle', ids:[74], v:[[8,-5.6],[8,5.6]]},
+ /* 57, the phrenic nerves, C3 to C5 by root but drawn where they run, down
+    each side of the pericardium, so at the cardiac level, T4 to T5, the
+    Heart seat's own knot. */
+ {s:'Phrenic nerves, down each side of the pericardium at T4 to T5', ids:[57], v:[[11.5,-4.4],[11.5,4.4]]},
+ /* 23, the pudendal plexus, S2 to S4 (Rohen 7e p.470, the lumbosacral
+    schematic, which brackets it by those roots). S3 is 27 on this count.
+    Offset BMPROP's. */
+ {s:'Pudendal plexus, S2 to S4, low in the pelvis', ids:[23], v:[[27,-1.8],[27,1.8]]},
+ /* 46, the anterior cutaneous branches of the thoraco-abdominal nerves, T7 to
+    T9 (p.214 and p.216 label them, p.217 the epigastric region they supply).
+    They come through under the xiphoid, and the xiphisternal joint is level
+    with T9, 16 on this count. Offset BMPROP's. */
+ {s:'Anterior cutaneous branches of the thoraco-abdominal nerves, under the xiphoid at T9', ids:[46], v:[[16,-2],[16,2]]},
+ /* THE REST OF BMPROP THAT A PAGE REACHES, 29 November, the same ruling and the same
+    method as the eight above: a level read off a structure or a landmark a
+    page of Rohen 7e labels, and the offset from the midline carried over
+    from BMPROP unchanged, because v: takes a typed offset and no page read
+    gives one. Where the page prints the level in words it says so; where
+    the landmark is labelled and its vertebra is standard anatomy (the n-th
+    rib at Tn, as 74 already reads the first rib, the oesophageal opening at
+    T10, the inferior mesenteric artery at L3) that is said too, so nothing
+    here passes off a convention as a measurement. A nerve with a course
+    stands at the middle of it, the rule 72 already follows, and a branch
+    with no level of its own stands at the structure it leaves from, the
+    rule this file's header gives. Every page below was read off the parts
+    delivered to Lance's Drive (Lite Part 2, book p.170 to 352; Retry Part 6,
+    p.437 to 486), not from memory. Left in BMPROP after this: 10 and 20,
+    the obturator nerve into the thigh, whose landmark (the obturator canal
+    under the pubic bone, p.365, p.471) is below the ruler's last knot at
+    the tailbone, so a level there is extrapolation; and 25, the
+    uterovaginal plexus, which no page read labels (p.359 draws the uterus
+    with the superior hypogastric plexus only).
+
+    15, the lumbar part of each sympathetic trunk. p.335 labels it on both
+    sides (items 45 and 60) below the position of the twelfth rib (56), and
+    p.471 runs the trunk (18) past the body of L4 (14) to the sacral
+    promontory (17). From T12 to L1 down to the promontory, L5 to S1, so
+    19.5 to 24.5, and 22, L3, is the middle. */
+ {s:'Lumbar sympathetic trunks, down the lumbar vertebral bodies, at L3', ids:[15], v:[[22,-1.5],[22,1.5]]},
+ /* 34, the greater splanchnic nerve. p.280 (item 12) draws it on the
+    thoracic vertebrae below the right primary bronchus (5) down to the
+    diaphragm (20); p.327 (items 4, 5 and 7) takes it through the lumbar part
+    of the diaphragm into the celiac ganglion. From the bronchi at the
+    tracheal bifurcation, T4 to T5, the Heart knot 11.5, to the celiac at
+    19.5, both knots this ruler already has, so 15.5 is the middle. */
+ {s:'Greater splanchnic nerves, from the thoracic chain to the celiac ganglion, the middle of the course', ids:[34], v:[[15.5,-2],[15.5,2]]},
+ /* 37, the lesser splanchnic nerve, which BMPROP's own research and
+    NOSTRUCT's near candidate both read "Splanchnic Plexus" as. nodes.js
+    keeps that name until canon.json moves; its header says why.
+    p.327 (item 5) draws it with the greater through the lumbar part of the
+    diaphragm, and p.334's schematic (item 32) brings it into the celiac and
+    aorticorenal ganglia (9 and 37) just below the twelfth rib. A short
+    course whose middle is the crus, T12, 19. */
+ {s:'Lesser splanchnic nerves, through the crus of the diaphragm at T12', ids:[37], v:[[19,-2.6],[19,2.6]]},
+ /* 41, the splenic plexus. p.279 labels the splenic artery and splenic
+    plexus (20) leaving the celiac trunk and celiac plexus (21) for the
+    spleen (18), so it stands at the celiac level, 19.5, on the left. */
+ {s:'Splenic plexus, along the splenic artery from the celiac trunk', ids:[41], v:[[19.5,6.8]]},
+ /* 42, the pancreatic plexus. No page read labels the plexus itself, so the
+    landmark is the organ, as 74's is the muscle: p.325's horizontal section
+    is printed as "at the level of 12th thoracic vertebra" and carries the
+    pancreas (25) beside the superior mesenteric artery (23). T12 is 19. */
+ {s:'Pancreatic plexus, over the body of the pancreas at T12', ids:[42], v:[[19,2.4]]},
+ /* 48, the hepatic plexus. p.279 labels the proper hepatic artery and
+    hepatic plexus (10) off the same celiac trunk (21), so the celiac level,
+    on the right, the liver's side. */
+ {s:'Hepatic plexus, along the hepatic artery from the celiac trunk', ids:[48], v:[[19.5,-3.4]]},
+ /* 47, the hepatic branches of the anterior vagal trunk. p.327 (item 2)
+    labels the anterior and posterior vagal trunks where the oesophagus
+    passes the diaphragm, and p.278's schematic marks that narrowing "at the
+    level of the diaphragm" (C). The oesophageal opening is at T10, 17,
+    standard and not printed. The branches leave the trunk there for the
+    liver, on the right. */
+ {s:'Hepatic branches of the anterior vagal trunk, at the oesophageal opening, T10', ids:[47], v:[[17,-4.8]]},
+ /* 35, the aortic plexus on the front of the abdominal aorta, between the
+    superior and inferior mesenteric arteries: p.335 labels both ganglia on
+    the aorta (10 and 25) and p.328 both arteries (2 and 25). The superior
+    is at L1 (p.328 and 40 above); the inferior has no vertebra on any page
+    read and is taken at L3, standard. L2, 21, is the middle, on the
+    aorta's left like 40. A team pick, open to correction. */
+ {s:'Aortic plexus, on the abdominal aorta between the two mesenteric arteries, L2', ids:[35], v:[[21,1]]},
+ /* 52, the thoracic aortic plexus. The plexus is unlabelled on every page
+    read; the descending aorta is p.278's item 25, from the aortic arch (19)
+    to the diaphragm, where p.334's schematic carries it into the abdomen.
+    The arch is the Heart knot, 11.5, and the celiac trunk leaves the aorta
+    just below the diaphragm at 19.5, so the middle is 15.5, on the left. */
+ {s:'Thoracic aortic plexus, on the descending aorta, the middle of its course', ids:[52], v:[[15.5,1.3]]},
+ /* 51, the two vagus nerves in the thorax. p.278 draws both down the
+    oesophagus and names two of its narrowings by level: "at the level of
+    the aortic arch" (B), the Heart knot 11.5, and "at the level of the
+    diaphragm" (C), T10, 17, as for 47. The middle is 14.25. */
+ {s:'The two vagus nerves beside the oesophagus, between the aortic arch and the diaphragm', ids:[51], v:[[14.25,-1.2],[14.25,1.2]]},
+ /* 61, the pulmonary branches of the vagus. p.278 labels them (5) at the
+    bifurcation of the trachea (6), the lung roots, which is T4 to T5, the
+    Heart knot. */
+ {s:'Pulmonary branches of the vagus, at the tracheal bifurcation, T4 to T5', ids:[61], v:[[11.5,-2.6],[11.5,2.6]]},
+ /* 60, the pectoral nerves. p.207 labels the lateral pectoral nerves with
+    pectoralis major (15) over the second rib (8) below the clavicle (6),
+    and p.214 the medial ones at pectoralis minor (13). The second rib read
+    at T2, 9, the way 74 reads the first rib at T1. */
+ {s:'Pectoral nerves, under the clavicle at the second rib', ids:[60], v:[[9,-6.5],[9,6.5]]},
+ /* 7, the iliohypogastric nerve (named so in nodes.js since 29 November). p.470
+    labels its anterior cutaneous branch (23) on the lower abdominal wall,
+    and p.472's photograph labels the anterior superior iliac spine (5) at
+    the height of the sacral promontory (13), L5 to S1, 24.5. The nerve
+    pierces the muscle wall just inside that spine. */
+ {s:'Iliohypogastric nerve, inside the anterior superior iliac spine', ids:[7], v:[[24.5,-5.8],[24.5,5.8]]},
+ /* 27, the sacral splanchnic nerves (named so in nodes.js since 29 November).
+    p.334's schematic (item 34) runs them from the sacral ganglia of the
+    trunk, in front of the sacrum, to the inferior hypogastric plexus (35),
+    and the trunks end at the ganglion impar (38) on the coccyx. From the
+    promontory, 24.5, to the tailbone, 30, the middle is 27.25. */
+ {s:'Sacral splanchnic nerves, in front of the sacrum', ids:[27], v:[[27.25,-1.6],[27.25,1.6]]},
+ /* 10 and 20, the obturator nerve, out of BMPROP on 30 November: the last
+    rows there. The 29 November cut left them because the canal is below the
+    tailbone knot and nothing sourced reached the thigh. Both halves of that
+    were checked and neither holds. The canal is above the last knot on this
+    figure, and the landmark is bony, read off a real plate as a proportion,
+    the method the anatomy skill sets out.
+    Rohen 7e p.444 is the pelvis from in front: both anterior superior iliac
+    spines (5), the promontory (4) and the obturator canal (16) on one
+    photograph. Read off it at 300 dpi, the canal stands 0.537 of the spine
+    to spine half width out from the midline and 0.732 of it below the line
+    of the two spines (0.571 out if the midline is taken at the pubic arch,
+    not between the spines). p.445 labels the canal again under the pubic
+    bone, p.471 (item 6) runs the nerve through it, and p.481 (items 17, 27,
+    28) takes its two branches down the inner thigh.
+    The spines stand at L5 to S1, 24.5 (p.472, as 7 reads them), and 5.8 out,
+    which is 7's offset: BMPROP's, carried unchanged, the one typed number
+    here, as on every v: row. So the canal is 0.537 of 5.8 out, 3.1, and
+    0.732 of 5.8 below the spines, which is the height of level 28.4, inside
+    the ruler. One scale for both directions, as the head ruler uses one.
+    What that leaves open: the plate is a photograph of a tilted pelvis, so
+    its depth is foreshortened and the canal reads high, and the place lands
+    about a unit above the groin's chart point, where the canal is usually
+    a little below the pubic tubercle. The drawn obturator nerve (BMNERVE,
+    map.js) passes within a unit of it. A team pick, open to correction, and
+    the canal and not the thigh because the canal is the one landmark the
+    figure can be held to. research.js SAME says 10 and 20 are one nerve,
+    so both stand on it. */
+ {s:'Obturator nerve, at the obturator canal under the pubic bone, where it leaves for the inner thigh', ids:[10,20], v:[[28.4,-3.1],[28.4,3.1]]},
  /* FROM THE TWO CHARTS. Graded a fail again on 26 September against a
     classical marma chart and a 112 node chart, with "as close as 1:1 as
     possible". Measured before this (proto/anatomy-ref, 26 September): of 48
@@ -189,8 +404,16 @@ var ANAT=[
   ids:[54], c:['m.stanamula','112.breast'], f:[[44.98,31.03],[55.02,31.03]]},
  {s:'Apastambha, the bronchi: the pulmonary plexus',
   ids:[58], c:['m.apastambha'], f:[[47.73,21.28],[52.27,21.28]]},
- {s:'Vitapa, the groin: the genitofemoral nerve',
-  ids:[18], c:['m.vitapa'], f:[[49,52.68],[51,52.68]]},
+ /* 31, the ilio-inguinal nerve (named so in nodes.js since 29 November),
+    joined this place out of BMPROP that day. It comes out through the
+    superficial inguinal ring beside the genital branch of the
+    genitofemoral, Rohen 7e p.220 (items 5, 17, 20 and 22) and p.218 (items
+    12 and 37), which is the cord match.js already reads Vitapa as. Two
+    nerves through one ring is the shared place the 26 September ruling
+    allows. Below the tailbone the spine ruler cannot reach it, and this
+    chart point is the one sourced place there. */
+ {s:'Vitapa, the groin: the genitofemoral nerve, and the ilio-inguinal beside it through the superficial ring',
+  ids:[18,31], c:['m.vitapa'], f:[[49,52.68],[51,52.68]]},
  {s:'Apalapa, the side of the chest: the side branches of the intercostal nerves',
   ids:[56], c:['m.apalapa'], f:[[42.06,29.69],[57.94,29.69]]},
  {s:'Under the sternocleidomastoid: the cervical plexus',
@@ -204,11 +427,19 @@ var ANAT=[
  {s:'Parshvasandhi, the flank over the kidneys: renal and suprarenal plexuses, the adrenal',
   ids:[38,39,43,45], c:['m.parshva','112.kidney'], f:[[45,42.5],[55,42.5]]},
  {s:'Nabhi, the navel: the inferior mesenteric plexus', ids:[44], c:['m.nabhi','112.navel'], f:[[50,43.07]]},
- {s:'Basti, above the pubic bone: the hypogastric plexuses, the pelvic splanchnic nerves that drive the bladder, the ganglia inside the plexus',
-  ids:[3,26,22,5,24,21,30,29], c:['m.basti','112.belly'], f:[[50,47.7]]},
- {s:'Guda: the pudendal nerve and its perineal branch',
+ /* 25, the uterovaginal plexus, joined this place out of BMPROP on 30
+    November. Rohen 7e labels no uterovaginal plexus on any plate, and its own
+    index lists none (plexus, p.517 on: inferior hypogastric 347, 359 and 472,
+    and the uterine plexus only as venous, 367). It is the part of the inferior
+    hypogastric plexus that goes to the uterus and the vagina, so by this
+    file's own rule, a part inside the structure that holds it, it stands
+    where 3 and 26 stand, as 29, the ganglia inside the plexus, already does.
+    research.js INSIDE carries the relation. */
+ {s:'Basti, above the pubic bone: the hypogastric plexuses, the pelvic splanchnic nerves that drive the bladder, the ganglia inside the plexus, and its uterovaginal part',
+  ids:[3,26,22,5,24,21,30,29,25], c:['m.basti','112.belly'], f:[[50,47.7]]},
+ {s:'Guda: the pudendal nerve, its perineal branch and its dorsal nerve',
   ids:[2,19,11,32], c:['m.guda'], f:[[50,53.93]]},
- {s:'The pelvic floor: the nerve to it', ids:[12], c:['112.floor','m.guda'], f:[[50,52.28]]},
+ {s:'The pelvic floor: the nerve to levator ani', ids:[12], c:['112.floor','m.guda'], f:[[50,52.28]]},
  {s:'Kukundara, the dimples over the sacroiliac joints: the sacral plexus and its roots',
   ids:[17,28,4,13], c:['m.kukundara','112.sacral'], f:[[47.49,49.33],[52.51,49.33]]},
  /* the two charts put Katikataruna 12 percent of a height apart, one beside

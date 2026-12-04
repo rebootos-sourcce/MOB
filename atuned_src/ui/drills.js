@@ -14,6 +14,15 @@ function rdOpen(){
  if(typeof kbAnsHome==='function'&&typeof TAB!=='undefined'&&S.tab!==TAB.KNOW)kbAnsHome();
  var b=document.getElementById('rdrill');if(!b)return null;
  b.style.display='block';
+ /* the Imprints page has no rail of its own, so a drill opened there brings
+    the column beside the page for as long as it is open (shell/head.html,
+    body.imp-sel), and rdClose and leaving the tab take it away again */
+ if(typeof TAB!=='undefined'&&S.tab===TAB.IMPRINTS){ document.body.classList.add('imp-sel');
+  /* a rail shut on another surface would come in as a strip with the answer
+     hidden in it; this one exists to show the answer, so it comes in open,
+     for this drill only (the store is not written, railTab repaints it on
+     the next tab change) */
+  if(typeof railFoldPaint==='function')railFoldPaint(false); }
  var none=document.getElementById('rdrill-none'); if(none)none.style.display='none';
  /* open Selection, and leave open whatever else the person had open. */
  if(typeof OPENSEC==='object'&&OPENSEC&&OPENSEC.right){OPENSEC.right.sel=1;
@@ -96,6 +105,7 @@ function rdOpen(){
   catch(e){go.scrollIntoView();}}
  return b;}
 function rdClose(){ANA_PICK=null;S.pin=null;
+ document.body.classList.remove('imp-sel');
  if(typeof insClear==='function')insClear();
  /* AND BODY'S PICK GOES DOWN WITH THE ANSWER, now that Body answers here. The
     way back is where every surface puts its pick down, the Field's S.pin and
@@ -759,6 +769,11 @@ function runQDrill(q){
  if(q==='cq'){runCoreDrill();return;}
  if(q==='xyz'){runXYZDrill();return;}
  if(q==='flow'){runFlowDrill();return;}
+ /* ACTION, AS SIX ICONS, 2 December: each of the Field rail's six gate
+    tiles (#actbar, ui/ui.js) carries its own door through the one real
+    opener a single gate already has, stOpenVerp (ui/stdash.js), the same
+    card the mini dashboard's own VERP pills open. */
+ if(q.indexOf('verp:')===0){if(typeof stOpenVerp==='function')stOpenVerp(q.slice(5));return;}
  var r=compute(), h='';
  if(q==='dq'){
   var top=r.loaded.slice().sort(function(a,b){return b.sq-a.sq;}).slice(0,5);
@@ -838,7 +853,9 @@ function runXYZDrill(){
    whole and not summarised, and the address it landed on is named with what
    it is standing on and what it costs. */
 function runAtomDrill(n,x){
- insDoor('atom','Imprint');
+ /* the address goes with it, so Insight reads the imprint that is open and
+    not one word that is the same for every imprint (insParasAtom) */
+ insDoor('atom','Imprint',n.i);
  var d=''; try{d=new Date(x.t).toLocaleDateString(undefined,
    {year:'numeric',month:'long',day:'numeric'});}catch(e){d='';}
  var cf=CHILD.filter(function(y){return y.nm===n.cf;})[0];
@@ -1546,7 +1563,24 @@ function runPoleDrill(end){
       return '<div class="ad-r static'+(dk.step&&dk.step.nm===d.nm?' on':'')
        +'" title="'+esc(d.d)+'"><span class="ad-k">'+esc(d.nm)+'</span>'
        +'<span class="ad-v">'+esc(d.kind)+'</span></div>';}).join('')+'</div>';
-   if(dk.refer)h+='<p class="ad-p"><b>'+esc(DESCENT_REFER)+'</b></p>';}
+   if(dk.refer)h+='<p class="ad-p"><b>'+esc(DESCENT_REFER)+'</b></p>';
+   /* THE CASCADE, BEHIND THE SAME GATE AND AFTER THE REFERRAL. CASCADE sat in
+      engine/data/compass.js as six named states that nothing drew. It is
+      inside dk.dark and not beside it, so a field that is not malignant and
+      decoherent at once is never shown it, and it comes after the referral so
+      the clinician line is never pushed below a list. It is not gated on
+      dk.refer as well: the six span early decoherence to full fragmentation,
+      by their own table's heading, and the referral is the floor of that.
+
+      NO ROW IS LIT. The descent's rows light the step darkRead chose; nothing
+      in the engine reads which cascade state a field is in, so lighting one
+      here would be a label the chain does not support. The row shape is the
+      blueprint's, mark then name, the line on hover. */
+   h+='<div class="pm-eye">The cascade, '+NUMWORD(CASCADE.length).replace(/^The /,'')+' states</div>'
+    +'<p class="ad-p">From going through the motions to harm done on purpose. Each row names a behaviour.</p>'
+    +'<div class="ad-rows">'+CASCADE.map(function(c){
+      return '<div class="ad-r static" data-cascade="'+esc(c.nm)+'" title="'+esc(c.d)+'">'
+       +'<span class="ad-k">'+adGl(c.ic)+esc(c.nm)+'</span></div>';}).join('')+'</div>';}
  }
  /* one row of doors, on BOTH ends of the cone, so the volume is reachable
     from the flat reading rather than only from a tab nobody has found. This

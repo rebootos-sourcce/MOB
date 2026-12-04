@@ -145,8 +145,67 @@ SUITES.schema=function(E,ok){
  /* malformed */
  bad(Q=>{Q.goals[0].title='x'.repeat(201);},'is 201 characters and the cap is 200','a title over its cap, refused and not cut');
  bad(Q=>{Q.goals[0].mood='calm';},'practice.goals[0] may not carry mood','a key nobody declared');
- bad(Q=>{Q.v=2;},'not a practice schema this build reads','a newer practice schema');
- bad(Q=>{Q.goals[0].schema_version=2;},'schema_version is 2, outside 1 to 1','an object at a newer schema version');
+ bad(Q=>{Q.v=E.PRACTICE_SCHEMA_V+1;},'not a practice schema this build reads','a newer practice schema');
+ bad(Q=>{Q.goals[0].schema_version=E.PRACTICE_SCHEMA_V+1;},'schema_version is '+(E.PRACTICE_SCHEMA_V+1)+', outside 1 to '+E.PRACTICE_SCHEMA_V,'an object at a newer schema version');
+
+ /* ---- PRACTICE SCHEMA 2, 21 November: the Ritual tab's plans and its
+    affirmation and challenge rows ride the record. A 1 loads with both
+    empty; every field out of shape is refused by its own path; a whole
+    record with plans goes out through the export and back in unchanged. ---- */
+ ok(E.PRACTICE_SCHEMA_V>=2,'the practice schema is at 2 or later, the version that carries plans and rows');
+ {const v1=clone(W); v1.v=1; delete v1.plans; delete v1.sched;
+  const e1=[], P1=E.practiceValidate(e1,v1,'practice');
+  ok(!e1.length&&J(P1.plans)==='[]'&&J(P1.sched)==='[]','a practice object at version 1 loads, its plans and rows filled empty from the blank: '+J(e1.slice(0,2)));
+  const old=clone(E.saveProfile(E.blankProfile('v1'))); old.practice=clone(v1);
+  const vo=E.validateProfile(old);
+  ok(vo.ok&&J(vo.profile.practice.plans)==='[]'&&J(vo.profile.practice.sched)==='[]','a whole record carrying a version 1 practice object crosses the boundary with empty plans and rows');}
+ const PLAN={id:'r1', steps:['box','noting'], when:'after waking', where:'', days:7, from:T0, stop:null,
+  band:'Heart', track:'', rel:null, tc:null, tags:['Heart'], on:[0,2,4], tm:10, at:'07:30', ex:[20400]};
+ const ROW={id:'ch:abc', kind:'chal', on:null, at:'', from:T0, days:14, ex:null,
+  miss:{k:'own', own:'I walk for ten minutes'}, ack:null, ans:[{d:20400, why:'the train was late'}]};
+ {const Q=clone(W); Q.plans=[clone(PLAN)]; Q.sched=[clone(ROW),{id:'aff', kind:'aff', on:[0,1,2,3,4], at:'21:00', from:T0, days:0, ex:null, miss:null, ack:null, ans:[]}];
+  const e=[], P=E.practiceValidate(e,Q,'practice');
+  ok(!e.length&&J(P.plans)===J(Q.plans)&&J(P.sched)===J(Q.sched),'a plan and two rows in their written shape cross the boundary unchanged: '+J(e.slice(0,2)));
+  const rec=clone(E.saveProfile(E.blankProfile('carry'))); rec.practice=P;
+  const back=E.validateProfile(JSON.parse(JSON.stringify(rec)));
+  ok(back.ok&&J(back.profile.practice.plans)===J(Q.plans)&&J(back.profile.practice.sched)===J(Q.sched),
+   'and a whole record carrying them goes out as text and back in through the boundary with them intact');}
+ const badP=(mut,frag,what)=>{const Q=clone(W); Q.plans=[clone(PLAN)]; Q.sched=[clone(ROW)]; mut(Q);
+  const errs=[]; const P=E.practiceValidate(errs,Q,'practice');
+  ok(errs.join(' | ').indexOf(frag)>=0,what+' is refused by name: '+J(errs.slice(0,2)));};
+ badP(Q=>{Q.plans='r1';},'practice.plans is not a list','plans that are not a list');
+ badP(Q=>{Q.sched={};},'practice.sched is not a list','rows that are not a list');
+ badP(Q=>{Q.plans=Array(E.PR_PLANS_CAP+1).fill(null);},'more than '+E.PR_PLANS_CAP,'plans over their ceiling, refused and not cut');
+ badP(Q=>{Q.plans[0]=7;},'practice.plans[0] is not an object','a plan that is a number');
+ badP(Q=>{Q.plans[0].colour='red';},'practice.plans[0] may not carry colour','a plan key nobody declared');
+ badP(Q=>{Q.plans[0].steps=['levitation'];},'practice.plans[0].steps[0] names no practice','a plan step naming no practice');
+ badP(Q=>{Q.plans[0].steps=[];},'practice.plans[0].steps is not a list','a plan with no steps');
+ badP(Q=>{Q.plans[0].days=9999;},'practice.plans[0].days is 9999, not a whole number of days','a plan length of 9999 days, refused and never clamped');
+ badP(Q=>{Q.plans[0].days='7';},'practice.plans[0].days is "7"','a plan length that is text');
+ badP(Q=>{Q.plans[0].from='Tuesday';},'practice.plans[0].from is not a date','a start that is not a date');
+ badP(Q=>{Q.plans[0].at='24:00';},'practice.plans[0].at is "24:00", not a time of day','24:00, refused and never rounded');
+ badP(Q=>{Q.plans[0].on=[0,0];},'practice.plans[0].on is not a list of weekdays','a weekday twice');
+ badP(Q=>{Q.plans[0].tm=0;},'practice.plans[0].tm is 0','a timer of no minutes');
+ badP(Q=>{Q.plans[0].tags=['Spleen'];},'practice.plans[0].tags is not a list of points','a free text tag (TG4)');
+ badP(Q=>{Q.plans[0].band='Spleen';},'practice.plans[0].band is not a point','a seat that is not a seat');
+ badP(Q=>{Q.plans[0].rel=999999;},'practice.plans[0].rel is not an address','a release tied to no address');
+ badP(Q=>{Q.plans[0].tc='nobody';},'practice.plans[0].tc names no teacher','a becoming toward no teacher');
+ badP(Q=>{Q.plans[0].ex=[3,3];},'practice.plans[0].ex is not a list of distinct day numbers','a day set Once twice');
+ badP(Q=>{Q.plans[0].when='x'.repeat(E.RIT_PLAN_MAX+1);},'practice.plans[0].when is not text of','a when over its cap');
+ badP(Q=>{Q.plans.push(clone(PLAN));},'practice.plans[1].id "r1" is already used','two plans with one id');
+ badP(Q=>{Q.sched[0].id='aff';},'practice.sched[0] is not an affirmation row (aff) or a challenge row','a challenge row wearing the affirmations\' id');
+ badP(Q=>{Q.sched[0].miss={k:'pushups'};},'practice.sched[0].miss.k is not one of why, own','a miss cost that is not one of the two');
+ badP(Q=>{Q.sched[0].miss.own='x'.repeat(141);},'practice.sched[0].miss.own is not text of','a miss cost in the person\'s words over its cap');
+ badP(Q=>{Q.sched[0].miss='push ups';},'practice.sched[0].miss is not an object','a miss cost that is text');
+ badP(Q=>{Q.sched[0].ans=[{d:1.5, why:'x'}];},'practice.sched[0].ans[0].d is not a day number','an answer on half a day');
+ badP(Q=>{Q.sched[0].ans=[{d:1, why:'x', mood:'sad'}];},'practice.sched[0].ans[0] may not carry mood','an answer key nobody declared');
+ badP(Q=>{Q.sched[0].at='7:5';},'practice.sched[0].at is "7:5", not a time of day','a row time of 7:5');
+ badP(Q=>{Q.sched[0].ack='yes';},'practice.sched[0].ack is not a day number','an acknowledgement that is text');
+ badP(Q=>{Q.sched[0].days=-1;},'practice.sched[0].days is -1','a row length below nothing');
+ /* and the gate bites: every refusal above refuses the whole record at the profile boundary, atomically */
+ {const rec=clone(E.saveProfile(E.blankProfile('bad'))); rec.practice=clone(W); rec.practice.plans=[Object.assign(clone(PLAN),{at:'25:00'})];
+  const vb=E.validateProfile(rec);
+  ok(!vb.ok&&(vb.errors||vb.errs||[]).join(' | ').indexOf('practice.plans[0].at')>=0,'a whole record carrying one bad plan is refused, by that plan\'s path: '+J((vb.errors||vb.errs||[]).slice(0,1)));}
  bad(Q=>{Q.goals='g1';},'practice.goals is not a list','a list that is not a list');
  bad(Q=>{Q.goals=Array(E.PR_CAP.goals+1).fill(null);},'more than '+E.PR_CAP.goals,'a list over its cap');
  bad(Q=>{Q.practice_events[0].execution.steps_completed=2;},'is completed with 2 of 3 steps, which is partial','completed with steps missing');
@@ -482,8 +541,225 @@ SUITES.evidence=function(E,ok){
  ok(E.practiceEffectAffect(d.P,{ritual_id:'r1'}).affect.quality.length===1,'how it felt is affect, from the practice\'s own quality');
  ok(E.practiceOutcomeRead(d.P,'pe2').status==='unclear','and a practice that felt good, with nothing recorded, is still unclear');
  /* negative evidence argues against its pattern */
+ /* Legacy read-only fixtures. A negative report is evidence against,
+    not support for a claim; a release verification is an answer, not effect. */
+ const old=clone(d.P), oldEvent=old.practice_events.find(x=>x.id==='pe1');
+ const oldOutcome=old.outcomes.find(x=>x.id==='o1');
+ old.evidence.push(Object.assign({},old.evidence.find(x=>x.id==='f1'),{id:'old-verification',metric:'release_verification',dimension:'effect'}));
+ oldEvent.evidence_ids=['old-verification'];
+ oldOutcome.evidence_ids=['old-verification'];
+ const oldBytes=J(old);
+ ok(E.practiceOutcomeRead(old,'pe1').status==='unclear','legacy effect-tagged verification cannot support change');
+ ok(E.practiceStage(old,'pe1')==='completed','verification-only legacy outcome does not advance practice stage');
+ ok(J(old)===oldBytes,'outcome read never rewrites the older record');
+ oldEvent.evidence_ids=['n1']; oldOutcome.evidence_ids=['n1'];
+ ok(E.practiceOutcomeRead(old,'pe1').status==='unclear','negative-only report is not outcome support');
+ ok(E.practiceStage(old,'pe1')==='evidence','negative report remains evidence without certifying an outcome');
+ oldEvent.evidence_ids=['n1','old-verification','f1']; oldOutcome.evidence_ids=['n1','old-verification','f1'];
+ ok(J(E.practiceOutcomeRead(old,'pe1').evidence)===J(['f1']),'only actual effect support is named in a mixed report');
+ ok(E.practiceStage(old,'pe1')==='outcome','real effect evidence retains the recorded outcome');
+ oldOutcome.evidence_ids=[]; oldOutcome.status='unclear';
+ ok(E.practiceStage(old,'pe1')==='outcome','explicit unclear outcome remains a recorded stage, not a change verdict');
  const ti=E.practiceTraceIntents(d.P).filter(i=>i.from.id==='n1');
  ok(ti.length===1&&ti[0].edge==='contradicts'&&ti[0].to.id===A,'negative evidence contradicts its pattern in the intents');
+};
+
+SUITES.attribution=function(E,ok){
+ const d=door(E,ok);
+ d.go('goal_create',{id:'g1',title:'Goal one'});
+ d.go('goal_create',{id:'g2',title:'Goal two'});
+ d.go('behavior_define',{id:'b1',goal_id:'g1',behavior:'Speak'});
+ d.go('protocol_add',{id:'p1',class:'body',objective_id:'b1',steps:[{type:'behavior',instruction:'Walk'}]});
+ d.go('ritual_create',{id:'r1',protocol_id:'p1',title:'First'});
+ d.go('protocol_add',{id:'p2',class:'body',steps:[{type:'behavior',instruction:'Walk'}]});
+ d.go('ritual_create',{id:'r2',protocol_id:'p2',title:'Second'});
+ d.go('event_schedule',{id:'pe1',ritual_id:'r1',scheduled_at:T0});
+ const e={source:'user',type:'behavioral',dimension:'effect',metric:'walks',before:1,after:2};
+ d.go('evidence_record',Object.assign({},e,{id:'e1',goal_id:'g1',practice_event_id:'pe1'}));
+ d.go('evidence_record',Object.assign({},e,{id:'e2',goal_id:'g2'}));
+ d.go('evidence_record',Object.assign({},e,{id:'e3',protocol_id:'p2',ritual_id:'r2'}));
+ const o={id:'o1',goal_id:'g1',metric:'walks',status:'improved',evidence_ids:['e1']};
+ const prior=J(d.P);
+ d.go('outcome_record',Object.assign({},o,{goal_id:'g2'}),T0,false);
+ d.go('outcome_record',Object.assign({},o,{evidence_ids:['e1','e2']}),T0,false);
+ d.go('outcome_record',Object.assign({},o,{goal_id:'g2',evidence_ids:['e2'],practice_event_id:'pe1'}),T0,false);
+ d.go('outcome_record',Object.assign({},o,{evidence_ids:['e3'],practice_event_id:'pe1'}),T0,false);
+ ['protocol_id','ritual_id','goal_id'].forEach((k,i)=>d.go('evidence_record',Object.assign({},e,{id:'bad',practice_event_id:'pe1',[k]:['p2','r2','g2'][i]}),T0,false));
+ ok(J(d.P)===prior,'refused attributions leave record and log unchanged');
+ const legacy=clone(d.P); legacy.practice_events[0].evidence_ids=['e3'];
+ ok(E.practiceOutcomeRead(legacy,'pe1').status==='unclear','legacy mismatched evidence is not a measured event outcome');
+ d.go('outcome_record',Object.assign({},o,{practice_event_id:'pe1'}));
+};
+
+SUITES.longitudinal=function(E,ok){
+ const d=door(E,ok);
+ d.go('goal_create',{id:'g1',title:'One'});
+ d.go('goal_create',{id:'g2',title:'Other'});
+ d.go('behavior_define',{id:'b1',goal_id:'g1',behavior:'Speak'});
+ d.go('protocol_add',{id:'p1',class:'body',objective_id:'b1',steps:[{type:'behavior',instruction:'Walk'}]});
+ d.go('ritual_create',{id:'r1',protocol_id:'p1',title:'First'});
+ [5,35,65].forEach(day=>{
+  const id='pe'+day,t=at(day);
+  d.go('event_schedule',{id,ritual_id:'r1',scheduled_at:t},t);
+  if(day===35)d.go('event_move',{id,to:'missed'},at(day+3));
+  else ['available','started','completed'].forEach(to=>d.go('event_move',{id,to},t));
+ });
+ const ev=(id,type,dimension,day,extra)=>d.go('evidence_record',Object.assign({id,source:'user',type,dimension,goal_id:'g1',metric:'test',before:8,after:3},extra||{}),at(day));
+ ev('i1','internal','affect',5,{later:8,context:'A'});
+ ev('b1e','behavioral','effect',35,{context:'B'});
+ ev('n1','negative','effect',65,{context:'A'});
+ ev('c1','behavioral','effect',65,{metric:'completion'});
+ ev('f1','internal','affect',91); ev('other','outcome','effect',65,{goal_id:'g2'});
+ d.go('outcome_record',{id:'o1',goal_id:'g1',metric:'test',status:'improved',evidence_ids:['b1e']},at(66));
+ const prior=J(d.P),r=E.practiceLongitudinalRead(d.P,'g1',at(90)),[a,b,c]=r.windows;
+ ok(r.ok&&J(r.windows.map(w=>w.days))===J([30,60,90]),'three explicit trailing windows');
+ ok(a.fidelity.scheduled===1&&b.fidelity.scheduled===2&&c.fidelity.scheduled===3,'window boundaries are exact');
+ ok(b.fidelity.missed===1&&b.fidelity.completed===1&&c.fidelity.completed===2&&c.fidelity.attempted===2,'recorded execution separated from misses');
+ ok(c.dimensions.internal.length===1&&c.dimensions.internal[0].before===8&&c.dimensions.internal[0].after===3&&c.dimensions.internal[0].later===8,'before after and later preserved; future excluded');
+ ok(c.dimensions.outcome.length===0,'foreign goal excluded');
+ ok(a.negativeEvidence.length===1&&J(a.completionEvidenceRefs)===J(['c1']),'negative and completion evidence separate');
+ ok(a.reportedOutcomes[0].reportedStatus==='improved','reported verdict not inferred');
+ ok(c.distinctReportedContexts===2&&c.contextTransfer==='NOT_ASSESSED','multiple contexts are not proof of transfer');
+ ok(r.windows.every(w=>w.integration==='NOT_ASSESSED'&&w.causation==='NOT_ASSESSED'),'no inference of resolution or causation');
+ ok(J(d.P)===prior&&J(r)===J(E.practiceLongitudinalRead(d.P,'g1',at(90))),'pure and deterministic');
+ ok(!E.practiceLongitudinalRead(d.P,'missing',at(90)).ok&&!E.practiceLongitudinalRead(d.P,'g1','invalid').ok,'invalid scope refused');
+ const legacy=clone(d.P); legacy.practice_events[0].evidence_ids=['other'];
+ ok(E.practiceEffectAffect(legacy,{practice_event_id:'pe5'}).effect.n===0&&E.practiceStage(legacy,'pe5')==='completed','legacy wrong evidence cannot advance existing readers');
+ /* A legacy outcome can cite unbound evidence. A goal projection may
+    report a change only when the cited evidence belongs to that goal. */
+ const q=clone(d.P), template=q.evidence.find(e=>e.id==='b1e');
+ const make=(id,protocol_id)=>Object.assign({},template,{id,goal_id:null,protocol_id:protocol_id||null,timestamp:at(65)});
+ q.behavior_objectives.push(Object.assign({},q.behavior_objectives[0],{id:'b2',goal_id:'g2'}));
+ q.protocols.push(Object.assign({},q.protocols[0],{id:'p2',objective_id:'b2'}));
+ const local=make('scope-local','p1'), foreign=make('scope-foreign','p2'), unknown=make('scope-unknown',null);
+ q.evidence.push(local,foreign,unknown);
+ q.practice_events[2].evidence_ids.push(local.id);
+ q.practice_events.push(Object.assign({},q.practice_events[2],{id:'foreign-event',protocol_id:'p2',evidence_ids:[foreign.id]}));
+ const baseOutcome=q.outcomes.find(o=>o.id==='o1');
+ [local,foreign,unknown].forEach(e=>q.outcomes.push(Object.assign({},baseOutcome,{id:'out-'+e.id,evidence_ids:[e.id]})));
+ const snap=J(q), scoped=E.practiceLongitudinalRead(q,'g1',at(90)).windows[0];
+ ok(scoped.reportedOutcomes.some(o=>o.id==='out-scope-local'),'historical same-goal event can establish unbound evidence scope');
+ ok(scoped.excludedOutcomeRefs.indexOf('out-scope-foreign')>=0,'foreign event evidence cannot support goal-scoped reported outcome');
+ ok(scoped.excludedOutcomeRefs.indexOf('out-scope-unknown')>=0,'unattributed evidence does not establish goal-scoped reported outcome');
+ ok(scoped.reportedOutcomes.some(o=>o.id==='o1'),'direct goal attribution retained');
+ ok(J(q)===snap,'legacy outcome projection leaves original evidence and claims intact');
+ const patterns=clone(d.P);
+ const set=(id,p,more)=>Object.assign(patterns.evidence.find(e=>e.id===id),{pattern_id:p},more||{});
+ set('i1','addr:1',{metric:'duration',unit:'min'});
+ set('b1e','addr:2');
+ set('n1','addr:1');
+ set('c1','addr:1');
+ set('f1','addr:1');
+ set('other','addr:1');
+ patterns.evidence.push(Object.assign({},patterns.evidence.find(e=>e.id==='n1'),{id:'invalid-pattern',pattern_id:'invalid'}));
+ const pSnap=J(patterns), pw=E.practiceLongitudinalRead(patterns,'g1',at(90)).windows[2];
+ const group=id=>pw.patternEvidence.find(p=>p.patternId===id);
+ ok(pw.patternEvidence.length===2,'exact recorded pattern identities remain separate');
+ ok(J(group('addr:1').evidenceRefs)===J(['i1','n1']),'negative evidence retains pattern without completion or future evidence');
+ ok(J(group('addr:2').evidenceRefs)===J(['b1e']),'second pattern is not merged by common goal');
+ ok(pw.unassignedPatternEvidenceRefs.indexOf('invalid-pattern')>=0,'invalid legacy pattern is unassigned, not inferred');
+ ok(pw.dimensions.internal[0].patternId==='addr:1'&&pw.dimensions.internal[0].metric==='duration'&&pw.dimensions.internal[0].unit==='min','recorded measurement identity and unit retained');
+ ok(pw.negativeEvidence.some(e=>e.id==='n1')&&pw.completionEvidenceRefs.indexOf('c1')>=0,'negative and completion remain separate from positive measurements');
+ ok(J(patterns)===pSnap,'pattern grouping writes no record');
+ const signals=clone(d.P);
+ const templateE=signals.evidence.find(e=>e.id==='i1');
+ signals.evidence.push(Object.assign({},templateE,{id:'legacy-verification',metric:'release_verification',dimension:'effect',timestamp:at(65)}));
+ signals.outcomes.push(Object.assign({},signals.outcomes[0],{id:'verification-only',evidence_ids:['legacy-verification']}));
+ const missedEvent=signals.practice_events.find(e=>e.id==='pe35');
+ signals.practice_events.push(Object.assign({},missedEvent,{id:'later-edited-miss',updated_at:at(91)}));
+ signals.practice_events.push(Object.assign({},missedEvent,{id:'skipped-event',status:'skipped'}));
+ const signalSnap=J(signals), sw=E.practiceLongitudinalRead(signals,'g1',at(90)).windows[2];
+ const signal=kind=>sw.failureSignals.find(s=>s.classification===kind);
+ ok(J(signal('LOW_INTERVENTION_FIDELITY').eventRefs)===J(['pe35']),'only a recorded as-of missed event is low fidelity evidence');
+ ok(J(signal('NEGATIVE_EVIDENCE').evidenceRefs)===J(['n1']),'negative evidence classified only from recorded negative rows');
+ ok(sw.fidelity.statusUnknown===1&&sw.fidelity.skipped===1,'unknown future-edited and skipped events are not misses');
+ ok(J(sw.verificationEvidenceRefs)===J(['legacy-verification']),'release verification has a separate reference bucket');
+ ok(!sw.dimensions.internal.some(e=>e.id==='legacy-verification'),'verification is not measured change');
+ ok(sw.excludedOutcomeRefs.indexOf('verification-only')>=0,'verification alone cannot support an improved outcome');
+ ok(sw.reportedOutcomes.some(o=>o.id==='o1'),'valid outcome support remains');
+ ok(sw.completionEvidenceRefs.indexOf('c1')>=0,'completion is still distinct');
+ ok(sw.causation==='NOT_ASSESSED'&&sw.integration==='NOT_ASSESSED','recorded signals do not certify causation or integration');
+ ok(J(signals)===signalSnap,'signal classification is read only');
+ ok(E.practiceLongitudinalRead(d.P,'g1',at(30)).windows[0].failureSignals.length===0,'no classification without recorded signal');
+ /* Reported direction is explicit; a numeric delta is not a verdict. */
+ const change=clone(d.P), te=change.evidence[0], to=change.outcomes[0];
+ change.evidence=[]; change.outcomes=[];
+ const add=(id,pattern_id,type,status,extra,oe)=>{
+  change.evidence.push(Object.assign({},te,{id,pattern_id,type,dimension:'effect',metric:id,unit:null,timestamp:at(65),src:'known'},extra||{}));
+  change.outcomes.push(Object.assign({},to,{id:'o-'+id,metric:id,status,evidence_ids:[id],timestamp:at(66),src:'known'},oe||{}));
+ };
+ add('i','addr:1','internal','improved'); add('b','addr:1','behavioral','unchanged'); add('o','addr:1','outcome','unchanged');
+ add('b2','addr:2','behavioral','improved'); add('i2','addr:2','internal','unchanged');
+ add('i3','addr:3','internal','improved');
+ add('b3','addr:3','behavioral','improved',{src:'inferred'});
+ add('b4','addr:3','behavioral','improved',{}, {metric:'other'});
+ add('b5','addr:3','behavioral','improved',{dimension:'affect'});
+ const csnap=J(change), cw=E.practiceLongitudinalRead(change,'g1',at(90)).windows[0];
+ const cls=(id,w)=>w.changeSignals.find(x=>x.patternId===id);
+ ok(cls('addr:1',cw).classification==='INTERNAL_CHANGE_ONLY','explicit internal improvement and unchanged behavior and outcome');
+ ok(cls('addr:2',cw).classification==='BEHAVIORAL_CHANGE','behavioral change without claiming somatic resolution');
+ ok(!cls('addr:3',cw),'missing, inferred, mismatched and affect-only evidence cannot create a verdict');
+ ok(J(cls('addr:1',cw).evidenceRefs)===J(['i','b','o']),'classification names all supporting records');
+ const conflict=clone(change); conflict.outcomes.push(Object.assign({},conflict.outcomes.find(o=>o.id==='o-b2'),{id:'conflict',status:'unchanged'}));
+ ok(!cls('addr:2',E.practiceLongitudinalRead(conflict,'g1',at(90)).windows[0]),'conflicting reported direction blocks classification');
+ const mixed=clone(change); mixed.outcomes.find(o=>o.id==='o-b2').evidence_ids.push('i2');
+ ok(!cls('addr:2',E.practiceLongitudinalRead(mixed,'g1',at(90)).windows[0]),'mixed measurement verdict is not attributed to a single dimension');
+ ok(cw.integration==='NOT_ASSESSED'&&cw.causation==='NOT_ASSESSED','direction does not certify integration or causation');
+ ok(J(change)===csnap,'classification preserves original records');
+ ok(cw.changeSignals.length===2,'only evidence-backed pattern classifications');
+ /* Explicit and comparable context measurements, not context counts. */
+ const contexts=clone(d.P); contexts.evidence=[]; contexts.outcomes=[];
+ const ctxAdd=(id,pattern_id,type,context,status)=>{
+  const metric=type==='internal'?'charge':'speaking';
+  contexts.evidence.push(Object.assign({},te,{id,pattern_id,type,context,metric,unit:type==='internal'?'scale':'count',dimension:'effect',timestamp:at(65),src:'known'}));
+  contexts.outcomes.push(Object.assign({},to,{id:'o-'+id,metric,status,evidence_ids:[id],timestamp:at(66),src:'known'}));
+ };
+ ['addr:1','addr:2'].forEach((pattern,j)=>['private-A','private-B'].forEach((label,i)=>['internal','behavioral'].forEach(type=>ctxAdd('ctx'+j+type+i,pattern,type,label,j===0&&i===1?'unchanged':'improved'))));
+ const contextSnap=J(contexts), contextRead=q=>E.practiceLongitudinalRead(q,'g1',at(90)).windows[0], cv=contextRead(contexts);
+ const contextSignal=(w,id)=>w.contextSignals.find(s=>s.patternId===id);
+ const cs=contextSignal(cv,'addr:1'), ct=contextSignal(cv,'addr:2');
+ ok(cs&&cs.classification==='CONTEXT_SPECIFIC'&&cs.improvedContexts===1&&cs.comparedContexts===2,'one improved and one explicitly limited comparable context');
+ ok(ct&&ct.classification==='CONTEXTUAL_TRANSFER'&&ct.improvedContexts===2&&ct.comparedContexts===2,'both dimensions improve across comparable recorded contexts');
+ const altered=(mut)=>{const q=clone(contexts);mut(q);return contextRead(q);};
+ const evCtx=q=>q.evidence.find(e=>e.id==='ctx1behavioral1'), outCtx=q=>q.outcomes.find(o=>o.id==='o-ctx1behavioral1');
+ ok(!contextSignal(altered(q=>{evCtx(q).context=null;}),'addr:2'),'missing context does not establish transfer');
+ ok(!contextSignal(altered(q=>{evCtx(q).unit='other';}),'addr:2'),'incompatible units do not establish transfer');
+ ok(!contextSignal(altered(q=>q.outcomes.push(Object.assign({},outCtx(q),{id:'ctx-conflict',status:'unchanged'}))),'addr:2'),'contradictory context verdict does not establish transfer');
+ ok(!contextSignal(altered(q=>outCtx(q).evidence_ids.push('ctx1behavioral0')),'addr:2'),'mixed context citations cannot distribute direction');
+ ok(!contextSignal(altered(q=>{evCtx(q).src='inferred';}),'addr:2'),'inferred evidence does not establish transfer');
+ ok(!contextSignal(altered(q=>{evCtx(q).timestamp=at(91); }),'addr:2'),'future evidence does not establish transfer');
+ ok(!J(cv.contextSignals).includes('private-'),'no raw context labels in derived signals');
+ ok(cv.contextSignals.every(s=>s.evidenceRefs.length===4),'each context verdict carries its four evidence references');
+ ok(cv.integration==='NOT_ASSESSED'&&cv.causation==='NOT_ASSESSED'&&cv.contextTransfer==='NOT_ASSESSED','scoped signal is not whole-goal integration or transfer');
+ ok(J(contexts)===contextSnap,'context projection does not modify records');
+ ok(cv.contextSignals.length===2,'only explicitly supported context signals');
+ /* Replacement is a candidate from opposing, paired, explicit changes. */
+ const replace=clone(d.P); replace.evidence=[]; replace.outcomes=[];
+ const replaceAdd=(id,pattern_id,status,before,after,extra,oe)=>{
+  replace.evidence.push(Object.assign({},te,{id,pattern_id,type:'internal',context:'private-replacement',metric:'charge',unit:'scale',dimension:'effect',timestamp:at(65),src:'known',before,after},extra||{}));
+  replace.outcomes.push(Object.assign({},to,{id:'o-'+id,metric:'charge',status,evidence_ids:[id],timestamp:at(66),src:'known'},oe||{}));
+ };
+ replaceAdd('weak','addr:1','improved',8,3);
+ replaceAdd('strong','addr:2','worsened',3,8);
+ const replacementSnap=J(replace), replacementRead=q=>E.practiceLongitudinalRead(q,'g1',at(90)).windows[0], rw=replacementRead(replace);
+ const candidate=rw.replacementSignals[0];
+ ok(rw.replacementSignals.length===1&&candidate.classification==='PATTERN_REPLACEMENT'&&candidate.status==='CANDIDATE','paired opposing measurements suggest a replacement candidate');
+ ok(candidate.weakeningPatternId==='addr:1'&&candidate.strengtheningPatternId==='addr:2','direction and exact identities preserved');
+ ok(J(candidate.evidenceRefs)===J(['weak','strong'])&&J(candidate.outcomeRefs)===J(['o-weak','o-strong']),'both evidence and outcome references retained');
+ const changedReplace=mut=>{const q=clone(replace);mut(q);return replacementRead(q).replacementSignals.length;};
+ const strongE=q=>q.evidence.find(e=>e.id==='strong'), strongO=q=>q.outcomes.find(o=>o.id==='o-strong');
+ ok(!changedReplace(q=>{strongE(q).context='other';}),'different contexts are not a pair');
+ ok(!changedReplace(q=>{strongE(q).unit='other';}),'incompatible units are not a pair');
+ ok(!changedReplace(q=>{strongE(q).timestamp=at(64); }),'different observation times are not a pair');
+ ok(!changedReplace(q=>{strongE(q).after=2;}),'numeric direction must agree with explicit report');
+ ok(!changedReplace(q=>{strongE(q).src='inferred';}),'inferred direction cannot establish candidate');
+ ok(!changedReplace(q=>{strongE(q).pattern_id='addr:01';}),'address alias cannot create second mechanism');
+ ok(!changedReplace(q=>{strongE(q).metric='duration';strongO(q).metric='duration';}),'unrelated metric cannot establish candidate');
+ ok(!changedReplace(q=>q.outcomes.push(Object.assign({},strongO(q),{id:'replacement-conflict',status:'unchanged'}))),'conflicting directions block candidate');
+ ok(!changedReplace(q=>{q.evidence.push(Object.assign({},strongE(q),{id:'third',pattern_id:'addr:3'}));q.outcomes.push(Object.assign({},strongO(q),{id:'o-third',evidence_ids:['third']}));}),'ambiguous competing mechanisms are not arbitrarily paired');
+ ok(!J(rw.replacementSignals).includes('private-replacement'),'raw context label omitted');
+ ok(rw.replacement==='NOT_ASSESSED'&&rw.integration==='NOT_ASSESSED'&&rw.causation==='NOT_ASSESSED','candidate is not a proven replacement, integration or cause');
+ ok(J(replace)===replacementSnap,'replacement read does not modify records');
 };
 
 SUITES.provenance=function(E,ok){
@@ -650,6 +926,9 @@ SUITES.trace=function(E,ok){
    first, so a mutation that silently did not apply cannot pass as a bite.
    ============================================================ */
 const MUTANTS=[
+ {suite:'evidence',what:'verification or negative report accepted as event outcome support',
+  from:"!prIsVerify(e)&&e.type!=='negative'&&e.dimension==='effect'&&e.metric!==PR_COMPLETION",to:"e.dimension==='effect'&&e.metric!==PR_COMPLETION"},
+ {suite:'attribution', what:'explicit cross-goal evidence accepted', from:'if(mismatch){errs.push(mismatch);return null;}\n  P.outcomes.push(x);', to:'P.outcomes.push(x);'},
  {suite:'state', what:'a missed practice can be rewritten as completed',
   from:"partial:[], completed:[], skipped:[], missed:[]};", to:"partial:[], completed:[], skipped:[], missed:['completed']};"},
  {suite:'state', what:'a miss written while the day can still be marked',

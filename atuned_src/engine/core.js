@@ -159,7 +159,21 @@ const TAB={STORY:0,SUMMARY:1,FIELD:2,ENERGY:3,ANALYTICS:4,INTAKE:5,KNOW:6,GAMES:
     That ruling is superseded, not erased. The integer names a surface of its
     own now, host #acct, and DESIGN-flow-tools.md is where the split is
     written down with a gate under every rule. */
- ACCOUNT:14};
+ ACCOUNT:14,
+ /* IMPRINTS IS 15, APPENDED, 27 November, on the same rule as every integer
+    above it. His words: Discover splits into two, the Journal and the
+    Imprints. The Journal keeps integer 0 and everything stored against it;
+    the Imprints page is a surface of its own, the bank, the vault and the
+    release side by side, host #imps in shell/body.html. */
+ IMPRINTS:15,
+ /* ENERGETICS IS 16, APPENDED, 30 November, on the same rule as every
+    integer above it. His round 2 notes on the Compass, approved that night:
+    the Compass keeps the climb alone, and Top and the Registers move off it
+    onto a door of their own on the Play bar, to the right of the Avatar, a
+    playground for the energy views still being made. The word Energetics
+    named TAB.INTAKE once (THE MENU RULE, below) and gave it up when that
+    surface became the Avatar, so it names one surface again. */
+ ENERGETICS:16};
 /* TABDEF is DISPLAY order. TAB above is identity and does not move: the
    integers are persisted, compared and passed around, and renumbering them
    is the bug this file already warns about. Compass is a new integer at the
@@ -295,12 +309,23 @@ const SECTIONS=[
     switch is off, which is how nearly everyone will see it. */
  {k:'practitioner', nm:'Practitioner', mode:'practitioner'}];
 const TABDEF=[
- /* DISCOVER'S ONE DOOR, 23 October: the journal, the imprints and the release,
-    which are this page's three columns. See the note above SECTIONS. Being
-    first here is still what makes it the opening of its section, since secGo
-    sends a first visit to a section's first entry, and TABHOME below is where
-    the app itself opens. */
- {k:TAB.STORY,   id:'story', nm:'Discover',  cls:'tab-story',   sec:'discover', door:'section'},
+ /* DISCOVER'S FIRST DOOR. From 23 October to 27 November it was the section's
+    one door, the journal, the imprints and the release as one page's three
+    columns (the note above SECTIONS, whose ONE DOOR paragraph is overridden
+    by the split below). Being first here is still what makes it the opening
+    of its section, since secGo sends a first visit to a section's first
+    entry, and TABHOME below is where the app itself opens. */
+ {k:TAB.STORY,   id:'story', nm:'Journal',   cls:'tab-story',   sec:'discover'},
+ /* DISCOVER SPLITS IN TWO, 27 November. His ruling: the page becomes two
+    subsections, Journal and Imprints. The Journal is the conversation with
+    Source AI and the imprints just read; the Imprints page is the bank, the
+    vault and the release. So Discover is no longer its own door: it has two
+    real tabs now, the way Play has four, and door:'section' came off the
+    entry above. The Journal stays first, so secGo still opens it the first
+    time and TABHOME, every stored tab and every setTab(TAB.STORY) caller
+    keep meaning what they meant. The Imprints page is a real tab and not a
+    fold, so nothing goes in TABFOLD; TABREAL answers 15 with itself. */
+ {k:TAB.IMPRINTS,id:'imps',  nm:'Imprints',  cls:'tab-imprints', sec:'discover'},
  /* "I want to move all the tools to play. And then get rid of the tools
     tab." The instruments are Play. The app opened on the Field and Play was
     the section pressed at start until 23 October; it opens on Discover now,
@@ -371,6 +396,15 @@ const TABDEF=[
     history, from when this surface was the intake; the door called Intake
     below is a different tab, TAB.QUESTIONS. Two integers, one word each. */
  {k:TAB.INTAKE,  id:'iq',    nm:'Avatar',    cls:'tab-intake',  sec:'play'},
+ /* ENERGETICS, TO THE RIGHT OF THE AVATAR, 30 November, his words on the
+    round 2 Compass: "it looks like you've gotten rid of that extra tab.
+    That's good... let's go ahead and lock these in." The extra tab was the
+    Compass's Climb and Figure switch. The Figure is cut, and the two views
+    of the same canvas that stood behind it, Top and the Registers, are this
+    door: the same renderer, ui/cone.js, drawn into its own host #cnen, so a
+    number on it cannot disagree with the climb's. A playground and marked
+    as one, on purpose. */
+ {k:TAB.ENERGETICS, id:'cnen', nm:'Energetics', cls:'tab-energetics', sec:'play'},
  /* "Flow is ritual and accountability." The Ritual tab carries both the
     building of a ritual and the accountability for keeping it, so the whole
     tab moves and nothing is split. */

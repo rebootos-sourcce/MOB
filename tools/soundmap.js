@@ -42,7 +42,7 @@ function wav(x){
  for(let i=0;i<n;i++){ const v=Math.max(-1,Math.min(1,x[i])); b.writeInt16LE(Math.round(v*32767),44+i*2); }
  return b;}
 (async()=>{
- const br=await chromium.launch({executablePath:process.env.CHROME||'/opt/pw-browsers/chromium-1194/chrome-linux/chrome'});
+ const br=await chromium.launch({executablePath:process.env.CHROME||require('playwright').chromium.executablePath()});
  const pg=await br.newPage({viewport:{width:1600,height:1000}});
  await pg.goto(FILE,{waitUntil:'load'}); await booted(pg);
  const D=await pg.evaluate(async({SR,wantWav})=>{
@@ -86,6 +86,32 @@ function wav(x){
     var lm=meter(lb,0.01); e.top={db:lm.db,rms:lm.rms};
     if(wantWav){ out.wav[s.k+'-1x']=Array.prototype.slice.call(fb); out.wav[s.k+'-full-zoom']=Array.prototype.slice.call(lb); }}
    out.sfx[s.k]=e;}
+  /* Registered variants are measured separately from the neutral table. */
+  out.son=[];
+  for(var hz of FLOWSEAT.map(function(s){return s.hz;})){
+   for(var k of ['hover','field','spark']){
+    var row=k==='hover'?atmRow('hover',{registers:[hz]}):sonifyFitting(SFX_BY[k],{hz:hz,tension:1});
+    var buf=await render(.5,function(ac){sfxRender(ac,ac.destination,row,.01);});
+    var m=meter(buf,.01);out.son.push({k:k,hz:hz,db:m.db,rms:m.rms,ms:m.ms,cen:m.cen});
+   }
+  }
+  /* Grouped voices, including real interpolated addresses in both models.
+     These are bounded acoustic tests, not claims about biological resonance. */
+  out.sonGroups=[];
+  var anchors=FLOWSEAT.map(function(s){return s.hz;});
+  var groups=[{name:'seven anchors',hz:anchors}];
+  for(var mode of ['linear','harmonic']){
+   var carriers=[];
+   NODES.forEach(function(n){var r=sonifyRegister({kind:'address',id:n.i},mode);
+    if(r&&Number.isFinite(r.hz)&&carriers.indexOf(r.hz)<0&&carriers.length<8)carriers.push(r.hz);});
+   groups.push({name:mode+' eight distinct address carriers',hz:carriers});
+  }
+  for(var gr of groups)for(var k of ['hover','field','spark']){
+   var row=k==='hover'?atmRow('hover',{registers:gr.hz}):sonifyFitting(SFX_BY[k],{members:gr.hz.map(function(f){return {hz:f};}),tension:1});
+   var buf=await render(.5,function(ac){sfxRender(ac,ac.destination,row,.01);});
+   var m=meter(buf,.01);
+   out.sonGroups.push({name:gr.name,k:k,hz:gr.hz,db:m.db,rms:m.rms,ms:m.ms,cen:m.cen});
+  }
   /* the room under a zoom: steady at four levels, and a zoom heard whole */
   out.amb=[];
   for(var L of [0.25,0.5,0.75,1]){
@@ -196,12 +222,26 @@ sound echoes something the screen already shows.
   refuse:'played inside status for every refusal, so no call site can miss one',mark:'the one fitting that rises; replaces kept or done for that press',
   done:'the heaviest thing a person does outside a release',time:'the one sound with no press in front of it; a person timing a practice may have their eyes shut',
   tap:'the bar\'s own tabs; takes the atmosphere\'s click for that press',field:'the Field press, with its lift above',begin:'one of the two sounds that play inside a release, once per run',
-  spark:'a wire touched: ticks only, no body; once on arrival on a line, never again while it rests there'};
+  spark:'neutral unresolved wire; registered variants measured below; once on arrival, never again while it rests there'};
  Object.values(F).forEach(f=>{
   md+=`| ${esc(f.at.charAt(0).toUpperCase()+f.at.slice(1))} | ${f.k} | peak ${d1(f.db)}, rms ${d1(f.rms)} dBFS, ${r0(f.ms)} ms, centroid ${r0(f.cen)} Hz | ${esc(fitRule[f.k]||'')}${fitRule[f.k]?'; ':''}${f.gap} ms gap, peak cap ${f.ceil} of full scale${f.buzz?', vibrates with the vibration switch on':''} |\n`;});
  md+=`| A release running | the seat tone and the release's four marks, on the release's own switches | not measured here; the release's own checks hold them | every sound above is held silent inside a run, the first release too, which is read by the app's voice; begin and done are the two boundaries let through |
 `;
  md+=`
+## Registered interaction variants (seven anchors, maximum modeled tension)
+
+| Event | Carrier | Measured |
+|---|---:|---|
+${D.son.map(r=>'| '+r.k+' | '+r.hz+' Hz | '+meas([r])+' |').join('\n')}
+
+### Grouped carrier measurements
+
+| Group | Event | Carriers (Hz) | Measured |
+|---|---|---|---|
+${D.sonGroups.map(r=>'| '+r.name+' | '+r.k+' | '+r.hz.join(', ')+' | '+meas([r])+' |').join('\n')}
+
+Registered groups share the same total gain budget; unresolved or over-eight-carrier wires retain the neutral spark. These are digital measurements, not listening or biological evidence.
+
 ## Every silence, one line each
 
 | Silent when | Rule |

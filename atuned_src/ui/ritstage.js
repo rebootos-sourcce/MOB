@@ -147,14 +147,24 @@ function ritCap(s){s=String(s||''); return s.charAt(0).toUpperCase()+s.slice(1);
 function ritSugHtml(st){
  /* a practice already picked in the builder above is that choice being made,
     so it is not offered a second time underneath. A release schedule is tied
-    to a place and is a different choice, so it stays. */
+    to a place and is a different choice, so it stays.
+    EXCEPT THE ONE ritRender PICKED FOR THE PERSON, round SW. RIT.autoK is
+    the key ritRender's own guard auto picked on a fresh open (ui/ritual.js),
+    never a choice the person made, and this list is exactly where they would
+    otherwise learn that practice exists and why: hiding its card the moment
+    it is auto picked would have made the very suggestion the fix exists to
+    put in front of them vanish from under it. Found as FT16's own regression,
+    a seat an avatar story lands on no longer offered because the practice
+    its track calls for happened to be what a fresh arrival had already
+    picked. A step the person themselves takes (any other key) still drops
+    its card, exactly as before. */
  /* ROUND QX: one saved for later or dismissed is not offered again here. A
     saved one is under Saved for later; a dismissed one comes back with Put
     back, or with Bring back dismissed at the foot of the list. */
  var MO=(typeof ritMore==='function')?ritMore():{save:[],gone:[]}, held={};
  MO.save.forEach(function(s){held[ritSugKey(s)]=1;}); MO.gone.forEach(function(k){held[k]=1;});
  var all0=ritSuggest(st), all=all0.filter(function(x){return !held[ritSugKey(x)];});
- var list=all.filter(function(x){return x.rel!=null||!RIT.sel[x.k];}); RIT.sug=list;
+ var list=all.filter(function(x){return x.rel!=null||x.k===RIT.autoK||!RIT.sel[x.k];}); RIT.sug=list;
  var saved=(typeof ritSavedHtml==='function')?ritSavedHtml():'';
  var undo=RIT.sgGone?'<div class="rv-gone" role="status"><span>Dismissed '+esc(RIT.sgGone.nm)+'.</span>'
   +'<button type="button" class="btn" data-act="sug-back">Put back</button></div>':'';
@@ -162,8 +172,17 @@ function ritSugHtml(st){
  /* and when the builder holds every suggestion there is, the section says
     nothing: "Nothing to suggest yet" under a builder holding the suggestion
     would be untrue */
- if(!list.length&&all.length&&!undo)return saved;
- var body=!list.length?'<p class="rv-empty">'+(all0.length?'Nothing else called for. Each one is added, saved or dismissed.':'Nothing called for yet. Record a story to fill it.')+'</p>'
+ /* the affirmations lead the list, ritAffCardHtml (ui/ritweek.js) says why */
+ var aff=(typeof ritAffCardHtml==='function')?ritAffCardHtml(st):'';
+ /* and the law of the week closes the list, ui/ritlaw.js. Like the
+    affirmations' row it is not in RIT.sug, and like it, it keeps the section
+    up when nothing else is called for. With it on the list a blank profile's
+    line is "Nothing else", because "Nothing called for yet" under a card
+    would be the contradiction SV16 took off this list. */
+ var law=(typeof ritLawCardHtml==='function')?ritLawCardHtml(st):'';
+ if(!list.length&&all.length&&!undo&&!aff&&!law)return saved;
+ var body=!list.length?(aff||law?'<ul class="rv-sugl">'+aff+law+'</ul>':'')+'<p class="rv-empty" data-say="empty">'+(all0.length?'Nothing else called for. Each one is added, saved or dismissed.'
+   :law?'Nothing else called for yet. Record a story to fill it.':'Nothing called for yet. Record a story to fill it.')+'</p>'
   /* THE CARD IS ritBankCard NOW, 20 November (ui/ritbank.js), so a Path or
      Avatar host draws this same card and not its own. This is its only
      caller: measured at D-4, neither page draws one yet. The rulings that
@@ -174,7 +193,11 @@ function ritSugHtml(st){
      his three, add, save and dismiss, with an accessible name that keeps the
      span a press sets. The line under the heading said "Its mark is the
      point" until D-4 took the mark off the card, a sentence about nothing. */
-  :'<ul class="rv-sugl">'+list.map(function(x,i){return ritBankCard(x,i,st);}).join('')+'</ul>';
+  /* the law card goes LAST, after the practice cards: they are dragged onto
+     the week and sit under it so the drag is a short reach, and it is never
+     dragged. Ahead of them it pushed the first card a row further from the
+     week, which tests/ritweek.js RW8 measured as a drop that never landed. */
+  :'<ul class="rv-sugl">'+aff+list.map(function(x,i){return ritBankCard(x,i,st);}).join('')+law+'</ul>';
  /* CALLED FOR, NOT SUGGESTED, SV16. His words: "the suggested aren't
     suggested, those are pulled from your ritual selectors. It's the stuff it
     picks up based off your story." True of the code: every card is one of
@@ -183,9 +206,17 @@ function ritSugHtml(st){
     asks for (the builder's tile prints it, ritFor names it), and From your
     story was not true of every card, since the field can carry charge from
     the quiz. Where the cards come from is said in the line under it. */
- return '<div class="rv-sec rv-sug"><div class="rv-hd"><span class="rv-h">Called for</span></div>'
-  +'<p class="rv-mean">Read from your story, your avatar\'s stories and the places you hold the most charge. '
-  +'Each is the practice that point calls for at the charge you carry now. Its colour is its track.</p>'+undo+body+foot+'</div>'+saved;}
+ /* THE HEADING READS TODAY NOW, round SW, his words: "Where it says Called
+    For, change that to Today." Called for is still the house's own word for
+    why a card is on the list, still true of every card and still said in
+    the line under this heading and on the builder's own tile, so nothing
+    below this line changed; only the word a person reads at the top of the
+    card did. */
+ return '<div class="rv-sec rv-sug rv-cfw"><div class="rv-hd"><span class="rv-h">Today</span></div>'
+  /* the law card's source is named only while there is one, so the line is
+     never true of a card that is not on the list */
+  +'<p class="rv-mean">Read from your story, your avatar\'s stories'+(law?', the places you hold the most charge and the laws your intake has not measured. ':' and the places you hold the most charge. ')
+  +'Each is the practice that point calls for at the charge you carry now. Its colour is its kind. Drag one onto a day to set it once.</p>'+undo+body+foot+'</div>'+saved;}
 /* ---------------- ritual to avatar ----------------
    ROUND QS made this card a picture first. His words: "everything like the
    rest of the app has to be visually symbolic ... more show less tell if you
@@ -439,9 +470,17 @@ function ritLiveHtml(){
    which is what shipped, and it is done because this is his current word; the
    PR says so. It sits under Today: the week, what is due today, then what the
    days are for. Avatar was not named this round and stays in the right menu. */
+/* THE CENTRE, 21 November, approved: the top row of the Goal and the
+   challenges, the week of blocks coloured by kind, Called for as short cards
+   right under the week so a drag onto a day is a short reach, then Keep or
+   delete while a ritual ends. The Today card is gone (ui/ritcal.js lists
+   where each of its controls went), the Goal card is the top row's first
+   tile and its pop-up, and Success over time moved under Accountability in
+   the right rail, merged with the thirty days (ui/accountability.js). The
+   grid keeps the name rv-six: the gates, the shot tool and the phone order
+   find the stage by it. */
 function ritStageHtml(st,P){
- return '<div class="rv-six">'+ritWeekCalHtml(st)+ritTodayCardHtml(st,P)+ritGoalHtml(st)+ritKeepHtml(st)
-  +ritSuccessHtml(st,P.chain)+'</div>';}
+ return '<div class="rv-six">'+ritTopHtml(st)+ritWeekCalHtml(st)+P.sug+ritKeepHtml(st)+'</div>';}
 
 function ritStageCss(){
  if(document.getElementById('rit2-css'))return;
@@ -522,7 +561,10 @@ function ritStageCss(){
   '.rv-c-ana .rv-chain{margin-bottom:14px}',
   '.rv-anag{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px}',
   '@container (max-width:560px){.rv .rv-anag{grid-template-columns:minmax(0,1fr)}}',
-  '.rv-ana1 .rv-lb{margin-bottom:8px}',
+  /* the Kept by point press is .rit-more .rv-more-t, shared with Rituals
+     and History (ui/ritual.js, ui/accountability.js), so only its own
+     box's gap to the list it opens is said here */
+  '.rv-ana1 .rv-more-t{margin-bottom:8px}',
   '.rv-sbars{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}',
   '.rv-sbars li{display:grid;grid-template-columns:72px minmax(0,1fr) 62px;align-items:center;gap:8px;font-size:13px}',
   '.rv-sbn{color:var(--mid)}',

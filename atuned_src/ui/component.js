@@ -222,15 +222,19 @@ function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'
    way a renderer puts it on a screen, and it is not a new component: the
    product already has one tooltip, ui/tip.js, which opens on hover, on a tap
    and on keyboard focus, and the sheet sets the one class that says a word
-   carries something, .tipu, a dotted underline. So a term that has no room for
-   its sentence beside it becomes a carrier of that sentence, and a term that
-   has room is followed by the sentence itself.
+   carries something, .tipu, a dotted underline. So every term becomes a
+   carrier of its sentence. OVERRIDDEN in part, 27 November (CO-33): this said a
+   term that has room is followed by the sentence itself, and that printed line
+   is the caption he struck as junk on every page. The sentence is the
+   tooltip and is never set beside the term on a surface.
 
      unp(term,label,ctx)     the term as a carrier, or plain text when the table
                              has no sentence for it. Never a guess.
      unpAttr(term,ctx,label) the same three attributes, for an element a caller
                              already owns, such as a chip that is a button.
-     unpSay(term,ctx)        the sentence, escaped, for a line that prints it.
+     unpSay(term,ctx)        the sentence, escaped. FOR A DRILL THE PERSON OPENED
+                             (#rdrill) AND NEVER FOR A SURFACE: tests/nocaption.js
+                             fails a surface that prints it as a line.
 
    The meaning is always in the same element as the term or on the term itself,
    never behind a link to another page. The rule and its reason are in
@@ -687,7 +691,25 @@ function rbRow(q,nm,pct,raw,o){
   if(read)sub='<em class="rb-sub'+(bl<0?'':' bk')+'"'+(bl<0?'':' style="--bc:'+seatCol(BANDS[bl])+'"')+'>'
    +(bl<0?'no point blocked':'blocked at '+esc((o.names||BANDS)[bl]))+'</em>';
   track='<span class="rb-t rb-cells" aria-hidden="true">'
-   +BANDS.map(function(b,i){return '<i class="rb-cell'+(i===bl?' bk':'')+'" style="--sc:'+seatCol(b)+'">'
+   +BANDS.map(function(b,i){
+    /* THE NEGATIVE SPACE IS SHADOW, 1 December, his words: "for the flow
+       area, the negative space, that is shadow. Is there anything we can
+       do with that?" The hatch above each cell's fill was always exactly
+       that: what the seat holds back, 1 minus pass, drawn and never
+       moving. A held seat's own hatch breathes now, --hb carrying how
+       much there is to hold, the animation (head.html, .rb-cell.hd) tied
+       to the Field's own --rate, the same clock the fill's own sweep
+       already runs on. An unheld seat's hatch stays exactly as still as
+       it always was: only a seat that is really holding gets a pulse,
+       so the eye finds where without reading a word. */
+    var held=read&&o.held&&o.held[i];
+    /* --ci, root to crown, is the cell's own stagger: --k above it is the
+       whole ROW's place among the rail's bars (the fill's own sweep reads
+       it), and every cell in one row would inherit the same --k, so seven
+       hatches would have breathed as one held breath rather than root to
+       crown a beat apart. */
+    return '<i class="rb-cell'+(i===bl?' bk':'')+(held?' hd':'')+'" style="--sc:'+seatCol(b)+';--ci:'+i
+     +(held?';--hb:'+(1-(sv?sv[i]:0)).toFixed(4):'')+'">'
     +'<b style="transform:scaleY('+(sv?sv[i]:0).toFixed(4)+')"></b></i>';}).join('')
    +(sv?'<svg class="rb-step" viewBox="0 0 700 100" preserveAspectRatio="none"><path d="'+rbStepD(sv)+'"/></svg>':'')
    +'</span>';
@@ -713,6 +735,28 @@ function rbRow(q,nm,pct,raw,o){
   +'<span class="rb-v">'+esc(raw)+'</span></span>'
   +track+seats
   +'<span class="rb-d" aria-hidden="true"></span></button>';}
+/* ONE READING AS THE BODY PAGE'S BUTTON, 1 December, for the Field's four
+   (ui/ui.js says his words). fbOrb's markup (ui/fieldbar.js) to the class,
+   so .fb-orb, .fb-arc, .fb-v and .fb-nm draw it with no rule of their own,
+   written as a string because #keylo is rewritten whole on every render.
+   The ring is filled to pct and the pill prints raw, rbRow's two numbers, so
+   the ring and the figure are one reading. It is rbRow's door and not a
+   switch: .kb and data-q, the delegated press in ui/ui.js, and no .on,
+   because nothing here is turned on or off. Unread draws the track, a dash
+   and the dim ink, the way rbRow's .off does. */
+function rbOrb(q,nm,pct,raw,o){
+ o=o||{};
+ var read=!o.unread, p=read?Math.max(0,Math.min(100,+pct||0)):0;
+ return '<button type="button" class="kb fb-b rb-orb'+(read?'':' off')+'" data-q="'+q+'" data-w="'+p.toFixed(2)+'"'
+  +(o.fk?' data-fk="'+o.fk+'"':'')+' data-v="'+esc(raw)+'" style="--c:'+(read?o.col:'var(--dim)')+'"'
+  +(o.title?' data-tip-k="'+esc(nm)+'" data-tip="'+esc(o.title)+'"':'')
+  +' aria-label="'+esc(rbAria(nm,raw,read,o.title,'Opens the reading.'))+'">'
+  +'<span class="fb-orb"><svg class="fb-arc" viewBox="0 0 40 40" aria-hidden="true">'
+  +'<circle class="trk" cx="20" cy="20" r="18"/>'
+  +'<circle class="val" cx="20" cy="20" r="18" pathLength="100" stroke-dasharray="'+p.toFixed(1)+' 100"/></svg>'
+  +'<span class="fb-gl">'+rbIcon(o.ic)+'</span>'
+  +'<span class="fb-v">'+esc(raw)+'</span></span>'
+  +'<span class="fb-nm">'+esc(nm)+'</span></button>';}
 /* THE BARS RUN AT THE FIELD'S OWN RATE. pulseRate in ui/wheel.js is the one
    clock every thread on the Field runs on, and it is the Shadow layer's: DQ
    sets how fast. A bar's light sweeps at that rate, so a person carrying more
@@ -800,12 +844,21 @@ function rbFx(m,el,f,now){
   a=1-rbE3(k/RB_HEAD);}
  hd.style.transform='translateX('+Math.max(0,Math.min(m.tw,x)).toFixed(2)+'px)';
  hd.style.opacity=a.toFixed(3);}
+/* THE FIELD'S FOUR BUTTONS RIDE THE SAME MOVER, 1 December. Vitality,
+   Awareness, Will and Radiance became rbOrb's ring tiles, and a ring written
+   into markup rewritten on every render can never run a CSS transition, so
+   it snapped where its bar had swept (EZ: "I want to be able to see the
+   animations on these"). RB_ROW is every row the mover drives, so an orb
+   takes the bar's record, its sweep and its count; its fill is the ring's
+   dash and its figure is the pill. */
+var RB_ROW='.rbar,.rb-orb';
 function rbPaint(m,now){
- var h=document.getElementById(m.host), el=h?h.querySelectorAll('.rbar')[m.j]:null; if(!el)return;
+ var h=document.getElementById(m.host), el=h?h.querySelectorAll(RB_ROW)[m.j]:null; if(!el)return;
  var e=crMoAt(m,now), f=m.w0+(m.w1-m.w0)*e, i=el.querySelector('.rb-f');
  if(i)i.style.width=f.toFixed(2)+'%';
+ var arc=el.querySelector('.fb-arc .val'); if(arc)arc.setAttribute('stroke-dasharray',f.toFixed(2)+' 100');
  if(m.n0!==null&&m.n1!==null){var txt=(m.n0+(m.n1-m.n0)*e).toFixed(m.dp)+m.suf;
-  el.querySelectorAll('.rb-v').forEach(function(pv){pv.textContent=txt;});}
+  el.querySelectorAll('.rb-v,.fb-v').forEach(function(pv){pv.textContent=txt;});}
  if(m.s1&&m.s0&&m.s1!==m.s0){
   /* FLOW'S SEVEN CELLS fill between the old passes and the new on the row's
      own ease, and the step line is redrawn through them, so the line and the
@@ -825,7 +878,7 @@ function rbMotion(hosts){
  var who=((typeof CURP!=='undefined'&&CURP&&CURP.id)||'')+':'+S.who, arrival=(who!==RB_WHO); RB_WHO=who;
  hosts.forEach(function(h){
   if(!h)return;
-  h.querySelectorAll('.rbar').forEach(function(el,j){
+  h.querySelectorAll(RB_ROW).forEach(function(el,j){
    /* read off the row and not its host, as crMotion does: #key takes no box
       of its own in the dock */
    if(!el.offsetParent)return;
@@ -840,7 +893,7 @@ function rbMotion(hosts){
        A person arriving got six chips over their own readings, the thing
        rbMotion's arrival rule exists to prevent. Measured 30 October on
        Diane at 1600, the old build and this one alike. */
-    pv=el.querySelector('.rb-v'), num=crMoNum(el.getAttribute('data-v')||(pv?pv.textContent:'')), n1=num?num.n:null,
+    pv=el.querySelector('.rb-v,.fb-v'), num=crMoNum(el.getAttribute('data-v')||(pv?pv.textContent:'')), n1=num?num.n:null,
     tt=el.querySelector('.rb-t'), sv=rbSeatsOf(el);
    if(m&&Math.abs(m.w1-to)<.05&&m.n1===n1){
     m.tw=tt?tt.offsetWidth:0; m.s1=sv;
@@ -1262,8 +1315,11 @@ function crbNode(n,size,o){o=o||{};
    hot:p.w>=9 stays as the caller's word, and cr() keeps it off the arc because
    the figure is a percent; overshot is said in the title. */
 function crPat(p,size,o){o=o||{};
- var lv=leaves(p), b=(lv[0]||{}).b||'Heart', f=fmtPct('chain',p.w);
+ /* the seat its charge sits in, patSeat; a pattern with none claims no seat
+    and is drawn in the accent, the same neutral the Insight rail uses */
+ var b=patSeat(p), f=fmtPct('chain',p.w);
  return cr(b, pct('chain',p.w)||0, Object.assign({size:size||'md', raw:f, label:p.nm,
+  color:b?seatCol(b):'var(--accent)',
   hot:p.w>=9||!!p.over,
   title:p.nm+', weight '+f+(p.over?', overshot':'')},o));}
 /* leaves() and patFam() live in engine/insight.js now, 18 November: the
@@ -1342,6 +1398,14 @@ function bc(b){
          : LIGHT()           ? PAL_LIGHT
          : PAL;
  return hx(P[b]);}
+/* A PATTERN'S PAINT ON A CANVAS, 27 November, his words: "Colour Field
+   saboteurs by charge, not first address." The seat its charge sits in,
+   patSeat (engine/insight.js), and the accent when none of its addresses
+   carries any, the neutral the Insight rail and the frames' own M.seat
+   already fall back to. Never the seat of its first listed address, which is
+   SAB_LIB's fixed order and drew Tomas's Avoider root red while the crown
+   holds the most of it. tests/insightrail.js FIELD holds it. */
+function patBc(o){var b=patSeat(o); return b?bc(b):hx(GOLD);}
 function nodeCol(n){const base=bc(n.b),ld=clamp(n.disp/10,0,1);
  return mixc(mixc(base,LIGHT()?(COOL()?[229,234,240]:[238,236,230]):[150,160,180],.74),base,Math.pow(ld,.55));}
 /* ---- the one status writer ----
@@ -1767,7 +1831,7 @@ addEventListener('click',function(e){
   /* voice is the one door now, round of 29 October; #sttext is still the
      crisis path's own box and still gets the focus when that is what is
      on screen (STV.crisis&&!STV.chat) */
-  var ta=document.getElementById('sttext')||document.getElementById('stmic'); if(ta)ta.focus(); return;}
+  var ta=document.getElementById('sttext')||document.querySelector('.st-glow'); if(ta)ta.focus(); return;}
  if(k==='nine'){runRecogniseDrill();return;}
  if(k==='ages'){runAgeDrill();return;}
  if(k==='avatar'){runAvatarDrill();return;}});

@@ -65,9 +65,10 @@
    time. A verdict is page memory in P0, passed in by the caller, and the
    ledger itself never reaches the record. Since 16 November (SK1) the
    entry keeps a seat key and an answer for each verdict, through evKept
-   below and the boundary's vEntryVerdicts, and still never a correction's
-   own words: EV_KEEP_FIX says why. Nothing reads them back into a later
-   entry's ledger yet; srcPrior still carries seat keys and counts only.
+   below and the boundary's vEntryVerdicts, and since 29 November a
+   correction's own words too, once the privacy words said so: EV_KEEP_FIX
+   says where. Nothing reads them back into a later entry's ledger yet;
+   srcPrior still carries seat keys and counts only.
 
    THE ENGINE MAY NOT TOUCH THE HOST, and this file does not.
    ============================================================ */
@@ -152,6 +153,9 @@ function evCueRows(t,dims,nm){
 function evLedger(text,entries,o){
  o=o||{};
  var t=String(text||''), out={ev:[], claims:{}, order:[], thread:null, root:null, verdicts:[], behave:{}};
+ /* The safety stop applies before earlier evidence, cues or active claims.
+    A stopped turn has no ledger reading, even with a populated record. */
+ if(srcSafe(t))return out;
  var prior=srcPrior(entries||[]);
  var heard=srcHear(t,prior,o.active||null);
  var p=t.trim()?parseStory(t):null, nm=normMap(t);
@@ -160,9 +164,17 @@ function evLedger(text,entries,o){
     about someone else. Neither is ever counted for a claim. */
  var marks=p?marksOf(t,p):[];
  marks.forEach(function(m,i){
-  out.ev.push({id:'w'+i, src:'mark', s:m.s, e:m.e, text:t.slice(m.s,m.e),
+  var x={id:'w'+i, src:'mark', s:m.s, e:m.e, text:t.slice(m.s,m.e),
    seat:m.seat||null, kind:m.seat?'seat':(m.coh?'coherent':'word'),
-   said:m.neg?'denied':(m.other?'other':'said'), state:'observed'});});
+   said:m.neg?'denied':(m.other?'other':'said'), state:'observed'};
+  /* SK2, 29 November: a word whose owner the sniffer holds unclear (a
+     generic "you", a name opening the clause, whoOf in engine/sniff.js) is
+     still said:'other' and still counted for nobody. It carries the flag
+     and the stretch the page's own aside quotes (asideOf), so Source AI can
+     ask whose it is in the person's own letters. */
+  if(m.question)x.question=true;
+  if(m.unclear&&!m.neg){x.unclear=true; x.quote=t.slice(m.whoFrom!=null?m.whoFrom:m.s,m.e);}
+  out.ev.push(x);});
  /* EVIDENCE, the behaviours, SK3. srcBehave's rows, each with the kind of
     behaviour it is and whether the writer said it, said it with a no, or
     said it about someone else, read by the sniffer's own three readers.
@@ -230,19 +242,50 @@ function evLedger(text,entries,o){
  Object.keys(prior).forEach(function(k){if(!out.claims[k]&&K2BAND[k])out.claims[k]=mk(k,null);});
  Object.keys(o.active||{}).forEach(function(k){if(!out.claims[k]&&K2BAND[k])out.claims[k]=mk(k,null);});
  Object.keys(out.claims).forEach(function(k){if(!out.claims[k].state)delete out.claims[k];});
+ /* COHERENT EVIDENCE, ITS OWN FIELD, SK12, 29 November. The package keeps
+    coherent and shadow evidence per candidate and forbids one being read as
+    one minus the other. Shadow is what a claim already cites (c.ev). A
+    coherent word has no seat (the lexicon files calm, settled and grateful
+    under the coherent band and nowhere else), so it cannot be keyed to a
+    claim by where it lands. It is keyed by where it was said: a coherent
+    word the writer said as their own, in the same sentence as a word the
+    claim cites, is coherent evidence about that claim ("I was afraid, and
+    now I am calm about it"). A rule a person can check by reading the
+    sentence. It is read from the person's letters and never from the
+    claim's counts, so it moves no state, no rung and no shadow row: the two
+    lists are independent by construction, and the gate holds that adding
+    or removing either one leaves the other unchanged. out.coherent is every
+    coherent word the writer said in the entry, the entry level list. A
+    coherent word said with a no ("I am not calm") or about someone else is
+    neither. */
+ var sentAt=evSentences(t);
+ out.coherent=out.ev.filter(function(r){return r.kind==='coherent'&&r.said==='said';}).map(function(r){return r.id;});
+ var byId={}; out.ev.forEach(function(r){byId[r.id]=r;});
+ Object.keys(out.claims).forEach(function(k){var c=out.claims[k], sn={};
+  c.ev.forEach(function(id){var r=byId[id]; if(r&&r.s!=null)sn[sentAt(r.s)]=1;});
+  c.coh=out.coherent.filter(function(id){return sn[sentAt(byId[id].s)];});});
+ /* WHOSE FEELING IT IS, ASKED, SK2's second half, 29 November. out.unclear
+    is every word whose owner is unclear. out.clarify is the package's
+    "CLARIFY only when unclear and material", read as a rule: material when
+    the unclear words are the only feeling words in the conversation, so no
+    claim of the writer's own has words in it. When the writer has a feeling
+    of their own in it, that is the thread and Source AI stays on it; the
+    unclear word is already set aside, by name, in the page's own aside
+    line (asideSay, engine/sniff.js). The team's pick, 29 November. */
+ out.unclear=out.ev.filter(function(r){return r.unclear;}).map(function(r){return r.id;});
  /* VERDICTS, the person's, last one wins. A verdict about a seat nothing was
     heard at is still the person's word and is held: it is not the engine's
     to drop. A verdict that is not one of the four answers is refused here by
     name and never applied. */
  (o.verdicts||[]).forEach(function(v){
-  var r=evVerdictOk(v);
+  var r=evVerdictOk(v,true);
   if(!r.ok){out.verdicts.push({seat:v&&v.seat, refused:r.why}); return;}
   var c=out.claims[v.seat]||(out.claims[v.seat]=mk(v.seat,null));
   var to=EV_VERDICT[v.v], from=c.state||'unknown';
   /* the same answer twice is the same state, and anything else must be an
      arrow EV_MOVES draws, so the table is the rule and not a comment */
   if(from!==to&&!evCan(from,to)){out.verdicts.push({seat:v.seat, v:v.v, refused:'no move from '+from+' to '+to}); return;}
-  c.verdict={v:v.v, fix:v.v==='fix'?String(v.fix).trim():null};
+  c.verdict={v:v.v, fix:v.v==='fix'&&v.fix?String(v.fix).trim():null};
   c.state=to;
   out.verdicts.push({seat:v.seat, v:v.v});});
  Object.keys(out.claims).forEach(function(k){var c=out.claims[k];
@@ -250,8 +293,16 @@ function evLedger(text,entries,o){
  out.order=evOrder(out.claims);
  out.thread=evThread(out.claims,heard.seats);
  out.root=evRoot(out.claims);
+ out.clarify=out.unclear.length>0&&!Object.keys(out.claims).some(function(k){return out.claims[k].mentions>0;});
  out.dims=dims;
  return out;}
+/* which sentence an offset sits in: the count of sentence ends before it,
+   the same ends qcSentences (engine/qcheck.js) splits Source AI's own lines
+   on, plus a line break, which is how a spoken turn lands in the box */
+function evSentences(t){
+ var ends=[], re=/[.!?\n]+/g, m;
+ while((m=re.exec(t)))ends.push(m.index);
+ return function(at){var n=0; while(n<ends.length&&ends[n]<at)n++; return n;};}
 /* ============================================================
    SK11 AND SK12, together, read only. The seam package's third JSON
    Schema (examples/source_output_example.json, contract_version
@@ -287,10 +338,12 @@ function evLedger(text,entries,o){
    a mark with no seat and its own coh flag is the coherent side, kind
    'coherent' (evLedger above). shadow_evidence is this claim's own
    cited marks (c.ev, the w-prefixed rows only: 'e:'+seat has no text
-   to cite). coherent_evidence has no seat to key it to a claim by, so
-   it is the entry's own coherent marks, the same list on every
-   candidate from this entry: the honest answer given what the engine
-   actually computes, not a per-claim correlation nothing here measures.
+   to cite). coherent_evidence is the claim's own coherent field, c.coh,
+   since 29 November: the coherent words the writer said as their own in
+   a sentence the claim cites. It was the entry's whole coherent list,
+   the same on every candidate, and counted a coherent word said with a
+   no; evLedger says why the sentence is the key. Neither list is ever
+   computed from the other.
 
    CHAKRA_CANDIDATES gates on EV_PLACEABLE, the same gate srcWhy and
    the bubble's own seat colour answer to elsewhere (confirmed or
@@ -309,7 +362,7 @@ function srcOutputV1Candidate(c,out){
  var ev=(out&&out.ev)||[];
  var byId={}; ev.forEach(function(r){byId[r.id]=r;});
  var shadow=(c.ev||[]).filter(function(id){return byId[id]&&byId[id].text;});
- var coherent=ev.filter(function(r){return r.kind==='coherent';}).map(function(r){return r.id;});
+ var coherent=(c.coh||[]).filter(function(id){return byId[id];});
  var cite=function(ids){return ids.map(function(id){var r=byId[id];
   return r&&r.text?id+':'+r.text:id;});};
  return {
@@ -324,11 +377,11 @@ function srcOutputV1Candidate(c,out){
   chakra_candidates:EV_PLACEABLE.indexOf(c.state)>=0?[c.band]:[],
   law_candidate_ids:[]};}
 /* a verdict the ledger will take, or the reason it will not */
-function evVerdictOk(v){
+function evVerdictOk(v,allowStored){
  if(!v||typeof v!=='object')return {ok:false, why:'a verdict is an object'};
  if(!K2BAND[v.seat])return {ok:false, why:'no point called '+JSON.stringify(v.seat)};
  if(!EV_VERDICT.hasOwnProperty(v.v))return {ok:false, why:'the answers are yes, no, fix and unsure, not '+JSON.stringify(v.v)};
- if(v.v==='fix'&&!String(v.fix||'').trim())return {ok:false, why:'a correction needs the person\'s own words'};
+ if(v.v==='fix'&&!String(v.fix||'').trim()&&!(allowStored===true&&v.fix===undefined))return {ok:false, why:'a correction needs the person\'s own words'};
  return {ok:true};}
 /* ADD A VERDICT, returning the new list and never touching the one given.
    The one door into a person state. */
@@ -370,14 +423,21 @@ function evVerdict(verdicts,seat,v,fix){
    rest of the entry, in page memory, where every verdict lived before
    this. Turning it on is one flag here, after the words are written, never
    before. */
-var EV_KEEP_FIX=false;
+/* TURNED ON 29 November, TASKS.md SK1. The privacy words now say it, in the
+   two places a person reads what is kept: the status line under Not quite
+   (SRC_VSTAT, ui/storyui.js) and the list of what is held on this device
+   (ACC_HELD, ui/account.js), which names the corrections, in the person's
+   own words, kept with the story. A fix row restored from a draft or a
+   record written before this carries no words, and keeps none: nothing is
+   invented for it. */
+var EV_KEEP_FIX=true;
 function evKept(verdicts,ledger){
  var claims=(ledger&&ledger.claims)||{}, out=[], at={};
  (verdicts||[]).forEach(function(v){
-  if(!evVerdictOk(v).ok)return;
+  if(!evVerdictOk(v,true).ok)return;
   var c=claims[v.seat]; if(!c||!(c.mentions>0))return;
   var row={seat:v.seat, v:v.v};
-  if(v.v==='fix'&&EV_KEEP_FIX)row.fix=String(v.fix).trim();
+  if(v.v==='fix'&&EV_KEEP_FIX&&typeof v.fix==='string'&&v.fix.trim())row.fix=v.fix.trim();
   if(at.hasOwnProperty(v.seat))out[at[v.seat]]=row;
   else{at[v.seat]=out.length; out.push(row);}});
  return out;}
@@ -582,8 +642,60 @@ var SRC_INTENT_MAXW={'just listen':5, 'never mind':4, 'nevermind':4, 'drop it':4
    phrase, for vent and move on only. */
 var SRC_REPORT=['told','tells','asked','asks','said','says','yelled','shouted','screamed','begged','ordered'];
 var SRC_SHIFT_PAIR=[['talk about','instead']];
+/* Reported speech is not a live conversational instruction. */
+function srcPeerReportedAfter(raw,nm,at,phrase){
+ var end=nm.map[at+phrase.length];
+ if(typeof end!=='number')return false;
+ var tail=raw.slice(end+1);
+ if(phrase==='can you hear')tail=tail.replace(/^\s+me\b/i,'');
+ var m=/^[\s"'”’]*([,?!])([\s"'”’]*)((?:(?:i|he|she|they|we|you)|(?:my|his|her|their|our)\s+[a-z]+))\s+(?:said|asked|told|says|asks|tells|shouted|yelled)\b/i.exec(tail);
+ return !!m&&(m[1]===','||/[\"'”’]/.test(m[2])||m[3]===m[3].toLowerCase());
+}
+function srcPeerDeclinesShift(s,at,floor){
+ return /\b(?:dont|do not|didnt|did not|doesnt|does not|wouldnt|would not)\s+(?:(?:really|actually)\s+)?want\s+to\s*$/.test(s.slice(Math.max(0,floor+1),at+1));
+}
 function srcIntent(turn){
- var nm=normMap(String(turn||'')), s=nm.s, words=s.trim()?s.trim().split(' ').length:0;
+ var raw=String(turn||''), nm=normMap(raw), s=nm.s, words=s.trim()?s.trim().split(' ').length:0;
+ /* Guard every control against reported speech. Negation and short
+    directive bounds belong to the direct clause, not an earlier sentence. */
+ function clause(at){
+  var pos=nm.map[at+1], before=raw.slice(0,pos), tail=before.split(/[.!?;\n]/).pop();
+  var boundary=before.length-tail.length-1, floor=-1;
+  if(boundary>=0)for(var x=at;x>=0;x--)if(nm.map[x]<=boundary){floor=x;break;}
+  var part=normMap(tail+raw.slice(pos).split(/[.!?;\n]/)[0]).s.trim();
+  return {floor:floor,words:part?part.split(' ').length:0,reported:normMap(tail).s.trim().split(' ').slice(-6).some(function(w){return SRC_REPORT.indexOf(w)>=0;})};
+ }
+ /* Direct whole-turn listening requests use the existing entry-wide
+    vent contract. Advice-only and one-question declines are separate. */
+ /* Scope is explicit. A temporary pause, an individual decline and a
+    request not to give advice do not grant permission to change the entry. */
+ var direct=raw.trim().replace(/[.!?]+$/,'').trim().replace(/[’]/g,"'");
+ var quoted=/^["“']|["”']$/.test(direct);
+ /* Asking whether stopping is allowed is not a decision to Move on. */
+ if(/^can i stop talking$/.test(s.trim()))return null;
+ if(!quoted){
+  /* An explicit correction must not be swallowed by its own negation.
+     Reported or quoted instructions cannot land a verdict or scope. */
+  if(/^(?:no[,.]?\s+)?(?:that|this) (?:doesn't|does not) fit(?: me)?$/i.test(direct))
+   return {intent:'reject',cue:s.trim()};
+  if(/^(?:please )?(?:don't|do not) ask me (?:any )?(?:more )?questions(?: for now| right now)$/i.test(direct))
+   return {intent:'listen_pause',cue:s.trim()};
+  if(/^(?:please )?(?:don't|do not) ask me (?:any )?(?:more )?questions$/i.test(direct))
+   return {intent:'move_on',cue:s.trim()};
+  if(/^(?:i (?:want|would like) to leave (?:that|this)(?: question)? unanswered|(?:please )?leave (?:that|this)(?: question)? unanswered)$/i.test(direct))
+   return {intent:'decline_question',cue:s.trim()};
+  if(/^(?:please )?(?:can you )?just listen for now$/i.test(direct)||/^(?:please )?listen without questions for now$/i.test(direct))
+   return {intent:'listen_pause',cue:s.trim()};
+  if(/^(?:okay[,.]?\s+)?(?:you can ask questions again|please ask questions again|we can go back to questions|can we go back to questions)$/i.test(direct))
+   return {intent:'listen_resume',cue:s.trim()};
+  if(/^(?:i (?:don't|do not) (?:need|want) advice(?: right now)?|no advice(?: please)?|please don't give me advice)$/i.test(direct))
+   return {intent:'decline_advice',cue:s.trim()};
+  if(/^(?:i(?:'d| would) rather not answer (?:that|this)(?: question)?|i (?:don't|do not) want to answer (?:that|this)(?: question)?|can we skip (?:that|this) question|please skip (?:that|this) question|let's leave (?:that|this) question there)$/i.test(direct))
+   return {intent:'decline_question',cue:s.trim()};
+ }
+ if(quoted&&/^(?:please )?(?:can you )?just listen for now$/.test(s.trim()))return null;
+ if(/^(?:please )?(?:just hear me out|i only want you to listen|i just want to be heard)$/.test(s.trim()))
+  return {intent:'vent',cue:s.trim()};
  if(!words)return null;
  for(var i=0;i<SRC_INTENT_ORDER.length;i++){var k=SRC_INTENT_ORDER[i], list=SRC_INTENT[k];
   /* VENT AND MOVE ON ARE SHORT TURNS TOO, 18 November. They were the two
@@ -596,14 +708,15 @@ function srcIntent(turn){
   if((k==='reject'||k==='clarify'||k==='vent'||k==='move_on')&&words>SRC_INTENT_SHORT)continue;
   for(var j=0;j<list.length;j++){var c=' '+list[j]+' ', at=s.indexOf(c);
    if(at<0)continue;
-   if(SRC_INTENT_MAXW[list[j]]&&words>SRC_INTENT_MAXW[list[j]])continue;
-   if((k==='vent'||k==='move_on')&&s.slice(0,at).trim().split(' ').slice(-6).some(function(w){return SRC_REPORT.indexOf(w)>=0;}))continue;
+   while(at>=0&&(clause(at).reported||srcPeerReportedAfter(raw,nm,at,list[j])||(k==='shift'&&srcPeerDeclinesShift(s,at,clause(at).floor))))at=s.indexOf(c,at+1);
+   if(at<0)continue;
+   if(SRC_INTENT_MAXW[list[j]]&&clause(at).words>SRC_INTENT_MAXW[list[j]])continue;
    /* the phrases that carry their own no are read as said; the others are
       set aside when a no stands before them, except clarify's, above */
-   if(k!=='clarify'&&!/^(dont|do not)/.test(list[j])&&srcNegated(s,at+1))continue;
+   if(k!=='clarify'&&!/^(dont|do not)/.test(list[j])&&srcNegated(s,at+1,clause(at).floor))continue;
    return {intent:k, cue:list[j]};}
   if(k==='shift')for(var q=0;q<SRC_SHIFT_PAIR.length;q++){var a=s.indexOf(' '+SRC_SHIFT_PAIR[q][0]+' ');
-   if(a>=0&&!srcNegated(s,a+1)&&s.indexOf(' '+SRC_SHIFT_PAIR[q][1]+' ',a)>a)
+   if(a>=0&&!clause(a).reported&&!srcPeerDeclinesShift(s,a,clause(a).floor)&&!srcNegated(s,a+1,clause(a).floor)&&s.indexOf(' '+SRC_SHIFT_PAIR[q][1]+' ',a)>a)
     return {intent:'shift', cue:SRC_SHIFT_PAIR[q].join(' ')};}}
  return null;}
 
@@ -670,8 +783,15 @@ var SRC_ACT_ORDER=['check','complain','ask','thanks','bye','greet','brief'];
 var SRC_ACT_MAXW={'you keep saying':6,'you keep asking':6};
 var SRC_ACT_SHORT={check:8, complain:SRC_INTENT_SHORT, ask:SRC_INTENT_SHORT, thanks:5, bye:4, greet:6, brief:5};
 function srcAct(turn){
- var s=normMap(String(turn||'')).s, ws=s.trim()?s.trim().split(' '):[];
+ var raw=String(turn||''), nm=normMap(raw), s=nm.s, ws=s.trim()?s.trim().split(' '):[];
  if(!ws.length)return null;
+ /* Role and choice questions must occupy the whole turn. */
+ var direct=raw.trim().replace(/[.!?]+$/,'').trim();
+ if(!/^["“'‘]|["”'’]$/.test(direct)){
+  var role=s.trim();
+  if(/^(?:are you a (?:therapist|clinician)|can you diagnose me|do you diagnose people|why (?:do you ask|are you asking) questions|do i have to answer(?: your questions)?|can i (?:stop talking|leave that unanswered)|(?:can|will) you tell me what to do|can you read my mind|do you know what i am thinking|can i (?:correct you|disagree with you|change my mind|skip this question|choose not to answer|just be quiet|ask you to stop)|what if you (?:get it wrong|misunderstand me)|do i need to explain|are you (?:a doctor|a real person)|do you have feelings|can you (?:feel what i feel|make decisions for me))$/.test(role))
+   return {act:'ask',cue:role};
+ }
  for(var i=0;i<SRC_ACT_ORDER.length;i++){var k=SRC_ACT_ORDER[i], list=SRC_ACT[k];
   if(ws.length>SRC_ACT_SHORT[k])continue;
   if(k==='brief'){
@@ -679,6 +799,19 @@ function srcAct(turn){
    continue;}
   for(var j=0;j<list.length;j++){var at=s.indexOf(' '+list[j]+' ');
    if(at<0)continue;
+   /* A reported question belongs to the story, not to Source AI.
+      Match within the same clause, and keep later direct occurrences. */
+   if(k==='ask'||k==='check'||k==='complain'||k==='greet'){
+    while(at>=0){
+     var before=raw.slice(0,nm.map[at+1]), clause=before.split(/[.!?;\n]/).pop();
+     var prefix=normMap(clause).s.trim().split(' '), last=prefix.pop();
+     if(k==='complain'&&last==='keep'&&prefix[prefix.length-1]==='you'){prefix.pop(); last=prefix.pop();}
+     if(/^(me|him|her|us|them|you)$/.test(last))last=prefix.pop();
+     if(SRC_REPORT.indexOf(last)<0&&!srcPeerReportedAfter(raw,nm,at,list[j]))break;
+     at=s.indexOf(' '+list[j]+' ',at+1);
+    }
+    if(at<0)continue;
+   }
    /* a greeting opens the turn, "hi" anywhere else is a word in a story;
       "how are you" is the one asked anywhere in it. NO NEGATION GUARD,
       unlike srcIntent: every act but brief is a question to Source AI, and

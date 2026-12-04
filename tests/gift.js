@@ -52,7 +52,7 @@ const {throughIntro}=require('./intro.js');
 const ROOT=path.resolve(__dirname,'..');
 const SRC=path.resolve(process.env.ATUNED_FILE||path.join(ROOT,'source.html'));
 const QUIZ=path.join(ROOT,'funnel','quiz.html');
-const CHROME=process.env.CHROME||'/opt/pw-browsers/chromium-1194/chrome-linux/chrome';
+const CHROME=process.env.CHROME||require('playwright').chromium.executablePath();
 let PASS=0,FAIL=0,HELD=0;
 /* HELD, the same mechanism BUILD.sh's CLAIMS GATE already uses for a known,
    dated, tracked finding that is not this gate's to resolve: printed, not
@@ -177,13 +177,14 @@ async function arrive(browser,payload,W,H){
   const fl=await pg.evaluate(SH=>new Function('return ('+SH+')()')(),SHOWN.toString());
   ok(fl.length===0,tag+'nothing on the Field carries a lock, '+fl.join());
   await pg.evaluate(()=>{setTab(TAB.ENERGY);render();}); await pg.waitForTimeout(900);
-  const bd=await pg.evaluate(()=>{const o={}; ['sab','cx','hy','masks'].forEach(k=>{
+  const bd=await pg.evaluate(()=>{const o={}; ['sab','cx','hy','sup','masks'].forEach(k=>{
     const e=document.querySelector('#bmov [data-bmov="'+k+'"]'); o[k]=e?e.getAttribute('data-lock'):'missing';});
    o.lines=BM.sabs.length; return o;});
-  ok(['sab','cx','hy','masks'].every(k=>bd[k]===null)&&bd.lines>0,tag+'the Body\'s chain overlays are open and it draws saboteur lines, '+JSON.stringify(bd));
-  await pg.evaluate(()=>{setTab(TAB.COMPASS);coneOpen(true);}); await pg.waitForTimeout(700);
-  const reg=await pg.evaluate(()=>{const e=document.querySelector('#cone [data-cn="shells"]'); return e?e.getAttribute('data-lock'):'missing';});
-  ok(reg===null,tag+'the Compass\'s Registers, the point cloud, are open, '+reg);
+  ok(['sab','cx','hy','sup','masks'].every(k=>bd[k]===null)&&bd.lines>0,tag+'the Body\'s chain overlays are open and it draws saboteur lines, '+JSON.stringify(bd));
+  /* the Registers are Energetics' since 30 November, a key in its left rail */
+  await pg.evaluate(()=>{setTab(TAB.ENERGETICS);}); await pg.waitForTimeout(700);
+  const reg=await pg.evaluate(()=>{const e=document.querySelector('#enviews [data-env="shells"]'); return e?e.getAttribute('data-lock'):'missing';});
+  ok(reg===null,tag+'the Registers, the point cloud, are open on Energetics, '+reg);
   await pg.evaluate(()=>{setTab(TAB.MASKS);render();}); await pg.waitForTimeout(800);
   /* the door is held off the bar since 17 November; with no door, none is locked */
   const ch=await pg.evaluate(()=>({door:(document.querySelector('.tabtop[data-tabk="'+TAB.MASKS+'"]')||{getAttribute:()=>null}).getAttribute('data-lock'),

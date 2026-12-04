@@ -653,8 +653,9 @@ function compassPoleLines(m,end){
    reads what a person did and never a reading of them, and CQ is a reading.
    His ruling above is newer and places teachers by CQ; the Lines reaches in
    6c (Say it, Walk it, Hold it) are untouched and still read only what was
-   done. NOTHING RENDERS THESE YET: no screen reads POLE_UNLOCK at this
-   commit, so the trail that would draw them is the next build, not this one. */
+   done. The climb on the Compass tab (clSvg, ui/cone.js, 21 November) is
+   the screen that reads POLE_UNLOCK: each teacher is a station at its own
+   number there, and the path is lit to the highest CQ a person has stood at. */
 const CQ_CLIMB_FLOOR=41;
 const CLIMB_SEAT_PICK={SA:'Crown'};
 const POLE_UNLOCK={CH:49, DE:57, PO:66, TR:72, IL:74, TU:81, OR:83, PE:91,
@@ -746,10 +747,62 @@ const LAW_TEACHER={
 /* a teacher's laws, by pole key, in SI's own order */
 function compassLawsOf(k){
  return SINAMES.filter(function(n){return LAW_TEACHER[n]===k;});}
-/* CASCADE HAS NO ICONS AND THAT IS DELIBERATE. Nothing in the build renders
-   it, so an icon there would be a path nobody draws, which is the same class
-   of dead weight as the release animation that sat in the frame loop for
-   weeks. It gets icons on the turn something renders it. */
+/* ---- THE CLIMB'S PATTERNS BY THEIR LAW'S NAME. 30 NOVEMBER ----
+   His round 2 notes on the Compass, approved that night: match the climb
+   pattern names to the real Universal Laws of Integrity where a clean
+   citation exists. The laws are HARM's spirit family, E29 to E49 in
+   engine/data/kb.js, the twenty one that family carries.
+
+   CLEAN HAS ONE MEANING HERE, and it is checkable: the law is already one
+   of that pole's own affirmed laws in LAW_TEACHER above, and its own words
+   in HARM are the pole's quality stated as a law. Seven pass. The prior pass
+   proposed ten and three of them fail the first half. Clarity to Awareness
+   is the one that matters: Awareness is affirmed at Transmutation (RE), and
+   Clarity (SA) affirms no law at all, so naming Clarity for it would print
+   one law on two stations of the same Crown turn. Grounded Fire, Liberation,
+   Clarity and Transmutation keep the pole's own word: Transmutation's law
+   of that name is E07, a Law of Nature and not one of the twenty one.
+   Keyed by pole, which is identity, never by a printed name. */
+const CLIMB_LAW={PO:'E43', TR:'E35', IL:'E36', TU:'E29', PE:'E44', NA:'E49', DE:'E38'};
+/* the law a climb pattern is named for, as HARM carries it, or null */
+function climbLawOf(k){
+ var c=CLIMB_LAW[k]; if(!c||typeof HARM==='undefined')return null;
+ for(var i=0;i<HARM.length;i++)if(HARM[i].c===c)return HARM[i];
+ return null;}
+/* the one name the climb prints for a pole: its law's where it has one, the
+   pole's own word where it does not */
+function climbNameOf(k){
+ var l=climbLawOf(k); if(l)return l.t;
+ var p=compassPoleOf(k); return p?p.up:k;}
+/* THE CASCADE'S SIX MARKS, 27 November. This note said CASCADE had no icons
+   on purpose, because nothing rendered it and a path nobody draws is dead
+   weight, and that it gets icons on the turn something renders it. The dark
+   read in runPoleDrill (ui/drills.js) renders it now, behind the descent's own
+   gate and after its referral, so this is that turn.
+
+   Same 24 unit grid, ring not fill, each argued from what the state does and
+   none reused: no other table carries these six as names with a mark. GOVERN
+   prints The Devil and The Demon as corners and draws no icon for either, so
+   there was no existing mark to reuse. That is also one word naming two
+   concepts across two tables (a corner of the stack there, a state of the
+   cascade here), which is the owner's to rule on and is not renamed here.
+   GOVERN reads no icon through icOf, so these keys cannot reach a corner. */
+/* arms out in front and the legs still walking, under a head that is only a
+   ring: the motions go on and nothing is home */
+IC_NEW['The Zombie']='M12 3.4a2.6 2.6 0 110 5.2 2.6 2.6 0 010-5.2M12 8.6v6.4M12 10.6h7M12 12.8h7M12 15l-3 5.6M12 15l3 5.6';
+/* three identical steps, each taken because the one ahead was: navigation
+   handed to whatever is in front */
+IC_NEW['The Drone']='M6 4.5l6 4 6-4M6 10.5l6 4 6-4M6 16.5l6 4 6-4';
+/* a ring with nothing at its centre and three lines arriving from outside:
+   every reference point comes in, none starts here */
+IC_NEW['The NPC']='M12 8.5a3.5 3.5 0 110 7 3.5 3.5 0 010-7M12 2.5V7M10.6 5.6L12 7l1.4-1.4M2.5 12H7M5.6 10.6L7 12l-1.4 1.4M21.5 12H17M18.4 10.6L17 12l1.4 1.4';
+/* two fangs over the drop they take: it runs on current it did not make */
+IC_NEW['The Energy Vampire']='M4 5.5h16M7.5 5.5l1.8 5.5 1.8-5.5M12.9 5.5l1.8 5.5 1.8-5.5M12 14c1.8 2.4 2.6 3.6 2.6 4.8a2.6 2.6 0 01-5.2 0c0-1.2.8-2.4 2.6-4.8';
+/* a discharge with no gap in it, what lands and what goes out in one stroke */
+IC_NEW['The Demon']='M13.5 2.5L7 13h5l-1.5 8.5L17 11h-5z';
+/* an eye wide open under horns: it sees clearly, and aims what it sees */
+IC_NEW['The Devil']='M2.5 13c2.6-4 6-6 9.5-6s6.9 2 9.5 6c-2.6 4-6 6-9.5 6s-6.9-2-9.5-6zM12 10.5a2.5 2.5 0 110 5 2.5 2.5 0 010-5M8 8L6 3.5M16 8l2-4.5';
+CASCADE.forEach(function(c){c.ic=icOf(c.nm);});
 
 /* ---- THE NARCISSISM DESCENT ----
    The last step is not ours to work on. The codex
@@ -1059,6 +1112,147 @@ const DESCENT=[
     finding:'The crosswalk is exact and not invented: HCX_LIB\u2019s Dissociation row is built from the two saboteurs the library itself ties to it, Hyper-Rational and Escapist, and compute() compounds them into the Dissociation hyper complex only when both have formed and their paired weight reaches the same 6.5 gate every hyper complex uses; were this wired into this table it would be read exactly the way Sociopathy already reads Predatory, never a new kind of edge. Because malig in this engine is computed from CQ alone rather than an independent outward-harm measure, the dark gate can fire for this withdrawal-shaped family on low coherence alone, the same as for an outward-pointing family, which the falsification checks above account for. No practitioner-sight machinery for this content exists yet: CLAUDE.md requires explicit consent, a visible list of who has sight, and revocation before any practitioner sees a person\u2019s self report, and engine/practitioner.js\u2019s own header says none of the three is built, so this object is not ship-ready for any screen, practitioner included, until that grant exists; the one piece of this family already reaching a screen, HCX_LIB\u2019s d line, reaches only the person it is about, and the product\u2019s own ruling keeps the clinical correspondence off that same screen by name.'}
   ]
  }},
+ /* THE REST OF THE ROSTER, ADDED 21 NOVEMBER. His words: "for compass
+    descent unreachable, there should be way more than 8 entries. You should
+    have Charon as whatever its behavior name is, Geryon as whatever its
+    behavior name is, Cerberus as whatever its name is, etc."
+
+    Every row below is a figure from the Pass 1 roster in
+    reviews/shadow-figure-research-2026-10-30.md, shown by the behaviour
+    word this product ALREADY prints for it somewhere else (the CIRCLES by
+    field, a MIRROR or HOME_POLES or PATHS dn, a BLUEPRINT nm), never by the
+    figure's name, per the 30 October ruling. No word here is new. The d
+    line is the same figure's own line from the same table.
+
+    THESE ARE REFERENCE ROWS, THE SAME PRECEDENT AS DYSREGULATION AND
+    DISSOCIATION ABOVE. No fam and no pair, so descentHeld() never holds one
+    and darkRead() never chooses one as the step. The dark read lists them
+    and never lights one. Whether any of them is a super complex, a pair of
+    hyper complexes, is his open call (TASKS.md round SM, SM9 and SM16) and
+    nothing here answers it.
+
+    LEFT OUT ON PURPOSE. Manipulation (Baal): the narrative review's own
+    call was to show nothing until an opposite is documented, and that is
+    honoured here. The Harpies, Nimrod and Ephialtes: no table in the engine
+    carries them, so there is no shipped word to reuse. Satan frozen, the
+    ninth governor: it is Lucifer at the ninth circle, so Shadow carries it.
+
+    THE TEAM'S PICK, under his 21 November ruling to stop the blockers from
+    building. His to correct on the live app, by one word per row. */
+ {nm:'Gatekeeping', kind:'circle governor',
+  d:'Threshold paralysis. Cannot cross what cannot be measured. The rational mind forever preparing to arrive.',
+  content:{inferred:true,
+   inferenceBasis:'Name-correspondence reference row. The shown word and its d line are already shipped elsewhere in this build: CIRCLES circle 1 (Limbo), by:\'Gatekeeping\', and MIRROR TR\'s dn, accepted 17 November (DECISIONS.md). d is TR\'s own dnd. The figure behind it, Charon, is a trace name from reviews/shadow-figure-research-2026-10-30.md, Pass 1 roster, and is never printed. Added 21 November 2026 as the team’s own pick, from already ruled material with no new word.',
+   crosswalk:'No fam and no pair, the same precedent Dysregulation and Dissociation set: read by name only through descentStep(), never held by descentHeld(), never chosen by darkRead(), so it is listed in the dark read and never lit. No fetter, saboteur or complex parentage is invented. Its code in engine/data/codes.js exists because the codes gate needs every DESCENT name to resolve to a structure, and that filing is not a ruling on its tier.',
+   reviewStatus:'team-pick-21-november; open to the owner on the live app; no research pass of its own, the word and the line are both reused'}},
+ {nm:'Judgment', kind:'circle governor',
+  d:'Grandiose entitlement. Appointing the self arbiter of all things.',
+  content:{inferred:true,
+   inferenceBasis:'Name-correspondence reference row. The shown word and its d line are already shipped elsewhere in this build: CIRCLES circle 2 (Lust), by:\'Judgment\', accepted 17 November as a circle governor (DECISIONS.md). d is circle 2\'s own p with its clinical first word and its person word taken out, so it names a pattern and not a person. The figure behind it, Minos, is a trace name from reviews/shadow-figure-research-2026-10-30.md, Pass 1 roster, and is never printed. Added 21 November 2026 as the team’s own pick, from already ruled material with no new word.',
+   crosswalk:'No fam and no pair, the same precedent Dysregulation and Dissociation set: read by name only through descentStep(), never held by descentHeld(), never chosen by darkRead(), so it is listed in the dark read and never lit. No fetter, saboteur or complex parentage is invented. Its code in engine/data/codes.js exists because the codes gate needs every DESCENT name to resolve to a structure, and that filing is not a ruling on its tier.',
+   reviewStatus:'team-pick-21-november; open to the owner on the live app; no research pass of its own, the word and the line are both reused'}},
+ {nm:'Insatiability', kind:'circle governor',
+  d:'Consumption as substitution. Appetite replacing connection. Each mouth feeds and none is filled.',
+  content:{inferred:true,
+   inferenceBasis:'Name-correspondence reference row. The shown word and its d line are already shipped elsewhere in this build: CIRCLES circle 3 (Gluttony), by:\'Insatiability\', accepted 17 November (DECISIONS.md). d is circle 3\'s own p. The figure behind it, Cerberus, is a trace name from reviews/shadow-figure-research-2026-10-30.md, Pass 1 roster, and is never printed. Added 21 November 2026 as the team’s own pick, from already ruled material with no new word.',
+   crosswalk:'No fam and no pair, the same precedent Dysregulation and Dissociation set: read by name only through descentStep(), never held by descentHeld(), never chosen by darkRead(), so it is listed in the dark read and never lit. No fetter, saboteur or complex parentage is invented. Its code in engine/data/codes.js exists because the codes gate needs every DESCENT name to resolve to a structure, and that filing is not a ruling on its tier.',
+   reviewStatus:'team-pick-21-november; open to the owner on the live app; no research pass of its own, the word and the line are both reused'}},
+ {nm:'Possessiveness', kind:'circle governor',
+  d:'Scarcity identity. Accumulation as self proof. Worth measured in possession.',
+  content:{inferred:true,
+   inferenceBasis:'Name-correspondence reference row. The shown word and its d line are already shipped elsewhere in this build: CIRCLES circle 4 (Greed), by:\'Possessiveness\', accepted 17 November (DECISIONS.md). d is circle 4\'s own p. The figure behind it, Plutus, is a trace name from reviews/shadow-figure-research-2026-10-30.md, Pass 1 roster, and is never printed. Added 21 November 2026 as the team’s own pick, from already ruled material with no new word.',
+   crosswalk:'No fam and no pair, the same precedent Dysregulation and Dissociation set: read by name only through descentStep(), never held by descentHeld(), never chosen by darkRead(), so it is listed in the dark read and never lit. No fetter, saboteur or complex parentage is invented. Its code in engine/data/codes.js exists because the codes gate needs every DESCENT name to resolve to a structure, and that filing is not a ruling on its tier.',
+   reviewStatus:'team-pick-21-november; open to the owner on the live app; no research pass of its own, the word and the line are both reused'}},
+ {nm:'Reactivity', kind:'circle governor',
+  d:'Charge split at the root. Outward as rage or inward as paralysis. The same current, no clean exit.',
+  content:{inferred:true,
+   inferenceBasis:'Name-correspondence reference row. The shown word and its d line are already shipped elsewhere in this build: CIRCLES circle 5 (Wrath and sloth), by:\'Reactivity\', and MIRROR CH\'s dn, accepted 17 November (DECISIONS.md). d is CH\'s own dnd. The figure behind it, Phlegyas, is a trace name from reviews/shadow-figure-research-2026-10-30.md, Pass 1 roster, and is never printed. Added 21 November 2026 as the team’s own pick, from already ruled material with no new word.',
+   crosswalk:'No fam and no pair, the same precedent Dysregulation and Dissociation set: read by name only through descentStep(), never held by descentHeld(), never chosen by darkRead(), so it is listed in the dark read and never lit. No fetter, saboteur or complex parentage is invented. Its code in engine/data/codes.js exists because the codes gate needs every DESCENT name to resolve to a structure, and that filing is not a ruling on its tier.',
+   reviewStatus:'team-pick-21-november; open to the owner on the live app; no research pass of its own, the word and the line are both reused'}},
+ {nm:'Vengeance', kind:'circle governor',
+  d:'The map takes the place of the ground, for good. The belief system is guarded against any experience that contradicts it.',
+  content:{inferred:true,
+   inferenceBasis:'Name-correspondence reference row. The shown word and its d line are already shipped elsewhere in this build: CIRCLES circle 6 (Heresy), by:\'Vengeance\', and MIRROR RE\'s dn, accepted 17 November (DECISIONS.md). d is RE\'s own dnd. The figure behind it, The Furies, is a trace name from reviews/shadow-figure-research-2026-10-30.md, Pass 1 roster, and is never printed. Added 21 November 2026 as the team’s own pick, from already ruled material with no new word.',
+   crosswalk:'No fam and no pair, the same precedent Dysregulation and Dissociation set: read by name only through descentStep(), never held by descentHeld(), never chosen by darkRead(), so it is listed in the dark read and never lit. No fetter, saboteur or complex parentage is invented. Its code in engine/data/codes.js exists because the codes gate needs every DESCENT name to resolve to a structure, and that filing is not a ruling on its tier.',
+   reviewStatus:'team-pick-21-november; open to the owner on the live app; no research pass of its own, the word and the line are both reused'}},
+ {nm:'Violence', kind:'circle governor',
+  d:'Against others, against the self, against order. The pattern has escaped containment.',
+  content:{inferred:true,
+   inferenceBasis:'Name-correspondence reference row. The shown word and its d line are already shipped elsewhere in this build: CIRCLES circle 7, by:\'Violence\', accepted 17 November (DECISIONS.md). d is circle 7\'s own p. The figure behind it, the Minotaur, is a trace name from reviews/shadow-figure-research-2026-10-30.md, Pass 1 roster, and is never printed. Added 21 November 2026 as the team’s own pick, from already ruled material with no new word.',
+   crosswalk:'No fam and no pair, the same precedent Dysregulation and Dissociation set: read by name only through descentStep(), never held by descentHeld(), never chosen by darkRead(), so it is listed in the dark read and never lit. No fetter, saboteur or complex parentage is invented. Its code in engine/data/codes.js exists because the codes gate needs every DESCENT name to resolve to a structure, and that filing is not a ruling on its tier.',
+   reviewStatus:'team-pick-21-november; open to the owner on the live app; no research pass of its own, the word and the line are both reused'}},
+ {nm:'Fraud', kind:'circle governor',
+  d:'Engineered surface. Beautiful above, serpentine beneath. Perception itself weaponised.',
+  content:{inferred:true,
+   inferenceBasis:'Name-correspondence reference row. The shown word and its d line are already shipped elsewhere in this build: CIRCLES circle 8, by:\'Fraud\', and MIRROR PE\'s dn. Ruled 30 October, his words "Geryon is fraud" (TASKS.md round SM, SM15). d is PE\'s own dnd. The figure behind it, Geryon, is a trace name from reviews/shadow-figure-research-2026-10-30.md, Pass 1 roster, and is never printed. Added 21 November 2026 as the team’s own pick, from already ruled material with no new word.',
+   crosswalk:'No fam and no pair, the same precedent Dysregulation and Dissociation set: read by name only through descentStep(), never held by descentHeld(), never chosen by darkRead(), so it is listed in the dark read and never lit. No fetter, saboteur or complex parentage is invented. Its code in engine/data/codes.js exists because the codes gate needs every DESCENT name to resolve to a structure, and that filing is not a ruling on its tier.',
+   reviewStatus:'team-pick-21-november; open to the owner on the live app; no research pass of its own, the word and the line are both reused'}},
+ {nm:'Shadow', kind:'inversion',
+  d:'Pride as false light. Shine performed for reflection, not generated from Source.',
+  content:{inferred:true,
+   inferenceBasis:'Name-correspondence reference row. The shown word and its d line are already shipped elsewhere in this build: MIRROR IL\'s dn and BLUEPRINT\'s Shadow row, the word the vocabulary sweep settled (DECISIONS.md, "Grace against Shadow"), which replaced the 17 November False Light. d is IL\'s own dnd. The figure behind it, Lucifer, is a trace name from reviews/shadow-figure-research-2026-10-30.md, Pass 1 roster, and is never printed. Added 21 November 2026 as the team’s own pick, from already ruled material with no new word.',
+   crosswalk:'No fam and no pair, the same precedent Dysregulation and Dissociation set: read by name only through descentStep(), never held by descentHeld(), never chosen by darkRead(), so it is listed in the dark read and never lit. No fetter, saboteur or complex parentage is invented. Its code in engine/data/codes.js exists because the codes gate needs every DESCENT name to resolve to a structure, and that filing is not a ruling on its tier.',
+   reviewStatus:'team-pick-21-november; open to the owner on the live app; no research pass of its own, the word and the line are both reused'}},
+ {nm:'Compulsive Craving', kind:'inversion',
+  d:'Craving without closure. Appetite that cannot satisfy. Having never resolves the wanting.',
+  content:{inferred:true,
+   inferenceBasis:'Name-correspondence reference row. The shown word and its d line are already shipped elsewhere in this build: MIRROR DE\'s dn, accepted 17 November (DECISIONS.md). d is DE\'s own dnd. The figure behind it, Asmodeus, is a trace name from reviews/shadow-figure-research-2026-10-30.md, Pass 1 roster, and is never printed. Added 21 November 2026 as the team’s own pick, from already ruled material with no new word.',
+   crosswalk:'No fam and no pair, the same precedent Dysregulation and Dissociation set: read by name only through descentStep(), never held by descentHeld(), never chosen by darkRead(), so it is listed in the dark read and never lit. No fetter, saboteur or complex parentage is invented. Its code in engine/data/codes.js exists because the codes gate needs every DESCENT name to resolve to a structure, and that filing is not a ruling on its tier.',
+   reviewStatus:'team-pick-21-november; open to the owner on the live app; no research pass of its own, the word and the line are both reused'}},
+ {nm:'Engineered Chaos', kind:'inversion',
+  d:'Chaos engineered to prevent coherence. Betrayal as systemic strategy. Disruption from inside trusted systems.',
+  content:{inferred:true,
+   inferenceBasis:'Name-correspondence reference row. The shown word and its d line are already shipped elsewhere in this build: MIRROR OR\'s dn and BLUEPRINT\'s Engineered Chaos row, accepted 17 November (DECISIONS.md). d is OR\'s own dnd. The figure behind it, Set, is a trace name from reviews/shadow-figure-research-2026-10-30.md, Pass 1 roster, and is never printed. Added 21 November 2026 as the team’s own pick, from already ruled material with no new word.',
+   crosswalk:'No fam and no pair, the same precedent Dysregulation and Dissociation set: read by name only through descentStep(), never held by descentHeld(), never chosen by darkRead(), so it is listed in the dark read and never lit. No fetter, saboteur or complex parentage is invented. Its code in engine/data/codes.js exists because the codes gate needs every DESCENT name to resolve to a structure, and that filing is not a ruling on its tier.',
+   reviewStatus:'team-pick-21-november; open to the owner on the live app; no research pass of its own, the word and the line are both reused'}},
+ {nm:'Sacrificial Extraction', kind:'inversion',
+  d:'Power that extracts from others. The machine that must be fed. Discipline that others pay for.',
+  content:{inferred:true,
+   inferenceBasis:'Name-correspondence reference row. The shown word and its d line are already shipped elsewhere in this build: MIRROR PO\'s dn, accepted 17 November (DECISIONS.md). d is PO\'s own dnd. The figure behind it, Moloch, is a trace name from reviews/shadow-figure-research-2026-10-30.md, Pass 1 roster, and is never printed. Added 21 November 2026 as the team’s own pick, from already ruled material with no new word.',
+   crosswalk:'No fam and no pair, the same precedent Dysregulation and Dissociation set: read by name only through descentStep(), never held by descentHeld(), never chosen by darkRead(), so it is listed in the dark read and never lit. No fetter, saboteur or complex parentage is invented. Its code in engine/data/codes.js exists because the codes gate needs every DESCENT name to resolve to a structure, and that filing is not a ruling on its tier.',
+   reviewStatus:'team-pick-21-november; open to the owner on the live app; no research pass of its own, the word and the line are both reused'}},
+ {nm:'Extractive Control', kind:'inversion',
+  d:'Cold, structured adversarial behaviour. Organised extraction. Order in service of control, not governance. The King inverted.',
+  content:{inferred:true,
+   inferenceBasis:'Name-correspondence reference row. The shown word and its d line are already shipped elsewhere in this build: BLUEPRINT\'s Extractive Control row, accepted 17 November as the word that replaced Malak (DECISIONS.md). d is that row\'s own d. The figure behind it, Malak, is a trace name from reviews/shadow-figure-research-2026-10-30.md, Pass 1 roster, and is never printed. Added 21 November 2026 as the team’s own pick, from already ruled material with no new word.',
+   crosswalk:'No fam and no pair, the same precedent Dysregulation and Dissociation set: read by name only through descentStep(), never held by descentHeld(), never chosen by darkRead(), so it is listed in the dark read and never lit. No fetter, saboteur or complex parentage is invented. Its code in engine/data/codes.js exists because the codes gate needs every DESCENT name to resolve to a structure, and that filing is not a ruling on its tier.',
+   reviewStatus:'team-pick-21-november; open to the owner on the live app; no research pass of its own, the word and the line are both reused'}},
+ {nm:'Deception', kind:'inversion',
+  d:'The smaller thing said to keep the room warm. The plumb line broken and turned aside.',
+  content:{inferred:true,
+   inferenceBasis:'Name-correspondence reference row. The shown word and its d line are already shipped elsewhere in this build: HOME_POLES TU\'s dn. Ruled 30 October, his words "is the lie instead of that is deception, more appropriate word, or deceiver" (TASKS.md round SM, SM13, opposite Honesty at SM14). d joins TU\'s own recipe line in teachers_recipes.js and the Lie\'s mark as the narrative review describes it. The figure behind it, Druj, is a trace name from reviews/shadow-figure-research-2026-10-30.md, Pass 1 roster, and is never printed. Added 21 November 2026 as the team’s own pick, from already ruled material with no new word.',
+   crosswalk:'No fam and no pair, the same precedent Dysregulation and Dissociation set: read by name only through descentStep(), never held by descentHeld(), never chosen by darkRead(), so it is listed in the dark read and never lit. No fetter, saboteur or complex parentage is invented. Its code in engine/data/codes.js exists because the codes gate needs every DESCENT name to resolve to a structure, and that filing is not a ruling on its tier.',
+   reviewStatus:'team-pick-21-november; open to the owner on the live app; no research pass of its own, the word and the line are both reused'}},
+ {nm:'Sabotage', kind:'inversion',
+  d:'Light taken in and nothing passed on.',
+  content:{inferred:true,
+   inferenceBasis:'Name-correspondence reference row. The shown word and its d line are already shipped elsewhere in this build: HOME_POLES SA\'s dn, accepted 17 November (DECISIONS.md). d is SA\'s own recipe line in teachers_recipes.js, "Take it in and pass nothing on", read as a pattern rather than an instruction. The figure behind it, Apep, is a trace name from reviews/shadow-figure-research-2026-10-30.md, Pass 1 roster, and is never printed. Added 21 November 2026 as the team’s own pick, from already ruled material with no new word.',
+   crosswalk:'No fam and no pair, the same precedent Dysregulation and Dissociation set: read by name only through descentStep(), never held by descentHeld(), never chosen by darkRead(), so it is listed in the dark read and never lit. No fetter, saboteur or complex parentage is invented. Its code in engine/data/codes.js exists because the codes gate needs every DESCENT name to resolve to a structure, and that filing is not a ruling on its tier.',
+   reviewStatus:'team-pick-21-november; open to the owner on the live app; no research pass of its own, the word and the line are both reused'}},
+ {nm:'Forced Growth', kind:'inversion',
+  d:'The shoot pulled up to help it grow. The hand meant to help breaks the root.',
+  content:{inferred:true,
+   inferenceBasis:'Name-correspondence reference row. The shown word and its d line are already shipped elsewhere in this build: HOME_POLES NA\'s dn, accepted 17 November (DECISIONS.md). d is NA\'s own recipe line in teachers_recipes.js and the mechanic in compass.js\'s own note over HOME_POLES. The figure behind it, the farmer of Song, is a trace name from reviews/shadow-figure-research-2026-10-30.md, Pass 1 roster, and is never printed. Added 21 November 2026 as the team’s own pick, from already ruled material with no new word.',
+   crosswalk:'No fam and no pair, the same precedent Dysregulation and Dissociation set: read by name only through descentStep(), never held by descentHeld(), never chosen by darkRead(), so it is listed in the dark read and never lit. No fetter, saboteur or complex parentage is invented. Its code in engine/data/codes.js exists because the codes gate needs every DESCENT name to resolve to a structure, and that filing is not a ruling on its tier.',
+   reviewStatus:'team-pick-21-november; open to the owner on the live app; no research pass of its own, the word and the line are both reused'}},
+ {nm:'Poisoning', kind:'inversion',
+  d:'Flow held in one pool until it turns to poison. The river still runs, and nothing downstream can drink from it.',
+  content:{inferred:true,
+   inferenceBasis:'Name-correspondence reference row. The shown word and its d line are already shipped elsewhere in this build: PATHS FL\'s dn, accepted 17 November (DECISIONS.md). d is FL\'s own dnd. The figure behind it, Kaliya, is a trace name from reviews/shadow-figure-research-2026-10-30.md, Pass 1 roster, and is never printed. Added 21 November 2026 as the team’s own pick, from already ruled material with no new word.',
+   crosswalk:'No fam and no pair, the same precedent Dysregulation and Dissociation set: read by name only through descentStep(), never held by descentHeld(), never chosen by darkRead(), so it is listed in the dark read and never lit. No fetter, saboteur or complex parentage is invented. Its code in engine/data/codes.js exists because the codes gate needs every DESCENT name to resolve to a structure, and that filing is not a ruling on its tier.',
+   reviewStatus:'team-pick-21-november; open to the owner on the live app; no research pass of its own, the word and the line are both reused'}},
+ {nm:'Coercive Abduction', kind:'inversion',
+  d:'Learning and power with no line held. The law is known and crossed, because the wanting outranks it.',
+  content:{inferred:true,
+   inferenceBasis:'Name-correspondence reference row. The shown word and its d line are already shipped elsewhere in this build: PATHS AL\'s dn, accepted 17 November (DECISIONS.md). d is AL\'s own dnd with its person word taken out. The figure behind it, Ravana, is a trace name from reviews/shadow-figure-research-2026-10-30.md, Pass 1 roster, and is never printed. Added 21 November 2026 as the team’s own pick, from already ruled material with no new word.',
+   crosswalk:'No fam and no pair, the same precedent Dysregulation and Dissociation set: read by name only through descentStep(), never held by descentHeld(), never chosen by darkRead(), so it is listed in the dark read and never lit. No fetter, saboteur or complex parentage is invented. Its code in engine/data/codes.js exists because the codes gate needs every DESCENT name to resolve to a structure, and that filing is not a ruling on its tier.',
+   reviewStatus:'team-pick-21-november; open to the owner on the live app; no research pass of its own, the word and the line are both reused'}},
+ {nm:'Forced Alteration', kind:'inversion',
+  d:'Haste that means well. Openings forced into what was whole, one a day, until it died.',
+  content:{inferred:true,
+   inferenceBasis:'Name-correspondence reference row. The shown word and its d line are already shipped elsewhere in this build: PATHS HO\'s dn, accepted 17 November (DECISIONS.md). d is HO\'s own dnd with its person words taken out. The figure behind it, Shu and Hu, is a trace name from reviews/shadow-figure-research-2026-10-30.md, Pass 1 roster, and is never printed. Added 21 November 2026 as the team’s own pick, from already ruled material with no new word.',
+   crosswalk:'No fam and no pair, the same precedent Dysregulation and Dissociation set: read by name only through descentStep(), never held by descentHeld(), never chosen by darkRead(), so it is listed in the dark read and never lit. No fetter, saboteur or complex parentage is invented. Its code in engine/data/codes.js exists because the codes gate needs every DESCENT name to resolve to a structure, and that filing is not a ruling on its tier.',
+   reviewStatus:'team-pick-21-november; open to the owner on the live app; no research pass of its own, the word and the line are both reused'}},
  /* A SUPER COMPLEX, AND ONE PARTICULAR ONE. The kind stands: he ruled it a
     super complex. What 0e53d037 struck was it standing as a flat kind lit for
     anybody, and pair is the fix: it is held only where compute() finds both

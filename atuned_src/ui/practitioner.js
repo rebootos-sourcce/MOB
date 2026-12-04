@@ -100,7 +100,8 @@ function pracCss(){
      the two lines Ritual and Accountability already carry for a page with a
      right rail and no left one. */
   'body.tab-prac .mid>#lcol{display:none}',
-  'body.tab-prac #rpanel>*:not(.rfold):not([data-sec="sel"]){display:none!important}',
+  /* and the client's own section above it, 29 November (pracRail below) */
+  'body.tab-prac #rpanel>*:not(.rfold):not([data-sec="sel"]):not([data-sec="client"]){display:none!important}',
   '@media (min-width:1181px){body.tab-prac .mid,body.lshut.tab-prac .mid{grid-template-columns:minmax(0,1fr) 336px}'
    +'body.rshut.tab-prac .mid,body.lshut.rshut.tab-prac .mid{grid-template-columns:minmax(0,1fr) 58px}}',
   /* the Selection empty line names what to press on this page and not the
@@ -481,8 +482,13 @@ function pracList(){
      system print here any more */
   /* the second sentence moved to Your clients above, round RB, which is
      where the real list now says it is empty and why */
-  +'<div class="ac-gf">Ten of the product’s worked examples, not clients, picked to cover the '
-  +'whole range from the heaviest field to the lightest. Open one to practise reading.</div>';}
+  /* WHAT THE LIST IS, IN FIVE WORDS. It said "Ten of the product's worked
+     examples, not clients, picked to cover the whole range from the heaviest
+     field to the lightest. Open one to practise reading", which is how the
+     list was chosen and what to do with it, the caption he struck as junk on
+     27 November, CO-33. Only the disclosure that these are not clients stays,
+     because a person reading them as their own clients would be misled. */
+  +'<div class="ac-gf" data-say="disclosure">Worked examples, not clients</div>';}
 /* ONE RING, SEVEN SEATS. Each arc is one of the seven seats (BANDS), equal
    angle so the shape never distorts, its colour at full strength and the
    rest dimmed by how much that seat actually holds against the heaviest
@@ -737,7 +743,10 @@ function pracNotesCard(p){
    what (DECISIONS.md, "The practitioner": the tier scope, structure only or
    story with its own yes) is still open, and a field list written now would
    be a schema nobody ruled on. */
-function pracSightList(){return [];}
+/* THE LIVE LIST, round PS, 26 November: the server piece exists now
+   (reboot-os atuned/server/src/prac.js) and ui/praclive.js reads it. Only
+   connections the client has said yes to are counted, never one waiting. */
+function pracSightList(){return (typeof pracLiveActive==='function')?pracLiveActive():[];}
 function pracSightGroup(){
  var L=pracSightList();
  return accGroup('Your clients',
@@ -762,7 +771,7 @@ function pracModeGroup(){
 
 function pracDetail(){
  if(PRAC_SEL==null||!PEOPLE[PRAC_SEL])
-  return '<div class="pr-mid" id="prmid"><div class="ac-grp pr-head"><div class="pr-empty">'
+  return '<div class="pr-mid" id="prmid"><div class="ac-grp pr-head"><div class="pr-empty" data-say="empty">'
    +'Open a worked example on the left to read it.</div></div></div>';
  var p=PEOPLE[PRAC_SEL], snap=pracRead(p);
  pracSeenSet(p.nm,pracTierWord(snap));
@@ -958,10 +967,10 @@ function pracDrillClear(){
  var b=document.getElementById('rdrill');
  if(b&&b.querySelector('[data-prdrill]')){b.innerHTML='';b.style.display='none';
   var n=document.getElementById('rdrill-none'); if(n)n.style.display='';}}
-function pracLeave(){pracDrillClear(); var h=$('prac'); if(h)h.innerHTML='';}
+function pracLeave(){pracDrillClear(); var h=$('prac'); if(h)h.innerHTML=''; var rr=$('prrail'); if(rr)rr.innerHTML='';}
 function pracSelNone(open){
  var none=document.getElementById('rdrill-none'), d=document.getElementById('pr-selnone');
- if(!d&&none&&none.parentNode){d=document.createElement('div'); d.id='pr-selnone'; d.className='rel-note';
+ if(!d&&none&&none.parentNode){d=document.createElement('div'); d.id='pr-selnone'; d.className='rel-note'; d.setAttribute('data-say','empty');
   none.parentNode.insertBefore(d,none.nextSibling);}
  if(d)d.textContent=open
   ?'Nothing selected. Press a figure, a day, a pattern or a point on '+open.nm+'’s page to read it here.'
@@ -971,6 +980,7 @@ function pracWire(host){
  host.querySelectorAll('[data-pri]').forEach(function(b){
   b.onclick=function(){var i=+b.getAttribute('data-pri');
    if(i!==PRAC_SEL){pracDrillClear(); PRAC_ALLPAT=false;}
+   if(typeof pracLiveClear==='function')pracLiveClear();
    PRAC_SEL=i; renderPrac();};});
  host.querySelectorAll('[data-prs]').forEach(function(b){
   b.onclick=function(){PRAC_SORT=b.getAttribute('data-prs'); renderPrac();};});
@@ -978,7 +988,7 @@ function pracWire(host){
  var all=host.querySelector('[data-prall]');
  if(all)all.onclick=function(){PRAC_ALLPAT=!PRAC_ALLPAT; renderPrac();};
  var back=host.querySelector('.pr-back');
- if(back)back.onclick=function(){pracDrillClear(); PRAC_SEL=null; renderPrac();};
+ if(back)back.onclick=function(){pracDrillClear(); PRAC_SEL=null; if(typeof pracLiveClear==='function')pracLiveClear(); renderPrac();};
  var accb=host.querySelector('#pracacc');
  if(accb)accb.onclick=function(){ACC_OPEN='account'; setTab(TAB.SETTINGS);};
  var f=host.querySelector('#prnoteform');
@@ -991,8 +1001,12 @@ function renderPrac(){
  var host=$('prac'); if(!host)return;
  pracCss();
  var open=(PRAC_SEL!=null&&PEOPLE[PRAC_SEL])?PEOPLE[PRAC_SEL]:null;
+ /* A REAL CLIENT OPEN, round PS: ui/praclive.js draws them. Its open client
+    and an example are never open at once: pressing one clears the other. */
+ var live=(typeof pracLiveOpen==='function')&&pracLiveOpen();
+ var side=(!open&&!live&&typeof pracLiveSide==='function')?pracLiveSide():'';
  pracSelNone(open);
- host.innerHTML='<div class="pr-wrap" style="--c:'+seatCol('Throat')+'" data-open="'+(open?'1':'0')+'">'
+ host.innerHTML='<div class="pr-wrap" style="--c:'+seatCol('Throat')+'" data-open="'+(open||live?'1':'0')+'">'
   +'<div class="ac-hd"><div class="pm-eye">Practitioner</div><h2 class="kb-h">Clients</h2></div>'
   /* WHAT THIS MODE IS, said on the page it opens, round RB: the page used to
      begin on a list of names with nothing saying whose they were or what a
@@ -1002,9 +1016,68 @@ function renderPrac(){
   +'<button type="button" class="btn pr-back">Back to clients</button>'
   +'<div class="pr-cols">'
   +'<div class="pr-list-col">'
-  +pracSightGroup()
+  +((typeof pracLiveList==='function')?pracLiveList():pracSightGroup())
   +'<div class="ac-grp"><div class="ac-gh">Worked examples</div>'+pracList()+'</div>'+pracModeGroup()+'</div>'
-  +pracDetail()
+  +(live?pracLiveDetail():side&&!open?side:pracDetail())
   +'</div></div>';
  pracWire(host);
+ if(typeof pracLiveWire==='function')pracLiveWire(host);
+ pracRail();
  pracMark();}
+
+/* ============================================================
+   THE CLIENT, ON THE RIGHT RAIL, 29 November. His words: "the right
+   practitioner rail will give information on that particular user". The
+   universal info rail (ui/inforail.js) reads the person signed in; on this
+   page the person being read is the client, so the rail carries the client
+   and the practitioner's own Insight steps aside (pracCss above).
+
+   THE BOUNDARY IS THE PAGE'S, AND NOTHING WIDER. Ruled 26 November
+   (DECISIONS.md): a practitioner sees a client's summary, patterns and
+   figures, and never a story or a journal line. This reads exactly what the
+   centre already reads: for a worked example, pracRead's snapshot (tier,
+   CQ, the heaviest address) and pracEx's practice history (the patterns and
+   their state); for a live client, the published summary and, only where
+   the client turned Field on, the field's patterns (pracLiveRail,
+   ui/praclive.js, the same test plDetail makes). No other field of either
+   is touched, and tests/practitioner.js holds that no story text reaches
+   this rail.
+
+   Drawn in the info rail's own parts, the Insight identity row and the
+   chain's rows, so it reads as the same rail on a different person. A
+   worked example's rows press into Selection the way the page's own do
+   (data-prd, pracOpen); a live client's are read only, as the page's are.
+   ============================================================ */
+var PRAC_PERSONGLYPH='M12 4.8a3.6 3.6 0 110 7.2 3.6 3.6 0 010-7.2zM5.2 19.6c.9-3.6 3.6-5.6 6.8-5.6s5.9 2 6.8 5.6';
+function pracRailRow(glyph,col,label,word,ctx,prd){
+ var nm='<span class="ich-nm">'+esc(label)+'</span>';
+ return '<li class="ich-r" style="--c:'+col+'"><span class="ich-g" aria-hidden="true">'+svgI('<path d="'+glyph+'"/>')+'</span>'
+  +(prd?'<button type="button" class="ich-b" data-prd="'+esc(prd)+'" aria-label="'+esc(label+', '+word)+'">'+nm+'</button>'
+   :'<span class="ich-b ich-st">'+nm+'</span>')
+  +'<span class="ich-k"'+unpAttr(word,ctx,pracCap(word))+'>'+esc(word)+'</span></li>';}
+function pracRailHtml(nm,s,L,press){
+ if(!s)return nm?'<div class="rel-note" data-say="empty"><b>'+esc(nm)+'</b><span>No reading is published yet.</span></div>'
+  :'<div class="rel-note" data-say="empty"><b>Nothing open.</b><span>Open a client to read them here.</span></div>';
+ if(s.unread)return '<div class="rel-note" data-say="empty"><b>'+esc(nm)+'</b><span>Nothing read yet.</span></div>';
+ var now=pracTierWord(s), cq=(typeof s.cq==='number')?pct('cq',s.cq):null;
+ var col=s.darkB?seatCol(s.darkB):'var(--accent)';
+ var h='<div class="ins-id" style="--c:'+col+'">'
+  +'<span class="ins-ring" aria-hidden="true">'+svgI('<path d="'+PRAC_PERSONGLYPH+'"/>')+'</span>'
+  +'<span class="ins-idt"><span class="ins-nm">'+esc(nm)+'</span>'
+  +'<span class="ins-kd">'+(s.tierDef?unp(now,pracCap(now),'tier'):esc(pracCap(now)))+'</span></span>'
+  +(cq!=null?'<span class="ins-fg"'+unpAttr('cq',null,'CQ')+'>'+cq+'%</span>':'')+'</div>';
+ var heavy=(s.loaded&&s.loaded.length)?s.loaded[0]:s.heaviest, rows='';
+ if(heavy)rows+=pracRailRow(INS_ADDRGLYPH,seatCol(heavy.b),heavy.k,'address',null,press?'addr:'+pracAddrIdx(heavy):'');
+ if(L)(L.patterns||[]).slice(0,LOOP_SHOW).forEach(function(x){
+  var seat=pracPatSeat(x);
+  rows+=pracRailRow(INS_PLAINGLYPH,seat?seatCol(seat):'var(--accent)',x.name,x.state,'client',press?'pat:'+x.key:'');});
+ return h+(rows?'<ol class="ich pr-rl" aria-label="'+esc(nm+', heaviest first')+'">'+rows+'</ol>':'');}
+function pracRail(){
+ var host=$('prrail'); if(!host)return;
+ var live=(typeof pracLiveRail==='function')?pracLiveRail():null;
+ if(live){host.innerHTML=pracRailHtml(live.nm,live.s,live.L,false); return;}
+ var p=(PRAC_SEL!=null&&PEOPLE[PRAC_SEL])?PEOPLE[PRAC_SEL]:null;
+ if(!p){host.innerHTML=pracRailHtml('',null,null,false); return;}
+ var snap=pracRead(p), R=snap.unread?null:pracEx(p);
+ host.innerHTML=pracRailHtml(p.nm,snap,R&&R.loop,true);
+ pracWireIn(host);}

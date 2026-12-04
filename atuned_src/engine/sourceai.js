@@ -115,13 +115,17 @@ function srcNegated(src,at,floor){
  var run=before.slice(Math.max(0,before.length-SRC_NEG_W));
  return run.some(function(w){return SRC_NEG.indexOf(w)>=0;});}
 
-/* how many earlier committed entries touched each seat. Reads only the seat
-   keys a commit already stored, never the text. */
+/* How many eligible earlier commits touched each seat. Text is checked only
+   for the existing safety stop, never exported or used as historical wording.
+   A legacy/imported band map cannot bring a held entry back into the read. */
 function srcPrior(entries){
  var out={};
  (entries||[]).forEach(function(e){
-  Object.keys((e&&e.bands)||{}).forEach(function(k){
-   if(K2BAND[k]&&(e.bands[k]||0)>0)out[k]=(out[k]||0)+1;});});
+  var bands=(e&&e.bands)||{}, keys=Object.keys(bands);
+  if(!keys.length||(e&&typeof e.text==='string'&&srcSafe(e.text)))return;
+  var declined=storyDeclinedSeats(e&&e.verdicts);
+  keys.forEach(function(k){
+   if(!declined[k]&&K2BAND[k]&&(e.bands[k]||0)>0)out[k]=(out[k]||0)+1;});});
  return out;}
 
 /* the rung for one seat, from the three counts, and now a fourth: whether
@@ -215,6 +219,79 @@ function srcHear(text,prior,active){
  out.asks=!!(out.top&&out.top.rung>=SRC_ASK);
  out.root=(out.top&&out.top.rung>=SRC_ROOT)?out.top:null;
  return out;}
+
+/* Reflect a checking action and its stated consequence on a finalized turn.
+   Each supported construction contributes only the speaker's own clauses. */
+function srcCheckingAction(text){
+ var t=String(text||'').trim();
+ if(!t||srcSafe(t))return null;
+ var m=/^If I don['’]t (check [a-z][a-z ’'-]{0,119}), ([a-z][a-z ,’'-]{0,119})[.!]?$/i.exec(t);
+ if(m)return {action:m[1],consequence:m[2],conditional:true};
+ m=/^I keep (checking [a-z][a-z ,’'-]{0,119}) because I (?:think|expect|believe) ([a-z][a-z ,’'-]{0,119})[.!]?$/i.exec(t);
+ return m?{action:m[1].replace(/^checking/i,'check'),reported:m[1],consequence:m[2],conditional:false}:null;
+}
+function srcCheckingReflection(text){
+ var found=srcCheckingAction(text);
+ if(!found)return '';
+ if(found.conditional){
+  var action=found.action.replace(/\bmyself\b/gi,'yourself').replace(/\bmy\b/gi,'your');
+  return 'You’re saying that if you don’t '+action+', '+found.consequence+'.';
+ }
+ return 'You keep '+found.reported.replace(/\bmy\b/gi,'your')+'. Your concern is, “'+found.consequence+'.”';
+}
+
+/* Every applicable check has to pass independently. The result describes
+   the proposed operation and its evidence. */
+function srcIntegrityDecision(checks){
+ var blocked=Object.keys(checks).filter(function(check){return checks[check]!==true;});
+ return {ok:blocked.length===0,blocked:blocked};
+}
+
+/* A second report of checking supports recurrence of the action. The
+   consequences stay distinct unless the person connects them. */
+function srcCheckingHistory(turn,record,allowProfile,current){
+ if(allowProfile!==true||!record||!srcCheckingReflection(turn))return false;
+ var entries=(record.story&&record.story.entries)||[];
+ return entries.some(function(entry){
+  return entry&&entry!==current&&(!current||entry.t!==current.t)&&typeof entry.text==='string'&&!srcSafe(entry.text)&&
+   !Object.keys(storyDeclinedSeats(entry.verdicts)).length&&
+   entry.text.split(/\n+/).some(function(text){return text.trim()!==turn.trim()&&!!srcCheckingReflection(text);});
+ });
+}
+
+/* Offer one direction from a saved story only when another entry gives
+   independent evidence of the action. The person's confirmation opens the
+   editable draft and saving stays with Affirm. */
+function srcCheckingReframe(record,storyTime,allowProfile){
+ if(allowProfile!==true||typeof storyTime!=='string'||!storyTime)return null;
+ var entries=record&&record.story&&record.story.entries;
+ if(!Array.isArray(entries))return null;
+ var entry=entries.find(function(item){return item&&item.t===storyTime;});
+ if(!entry||typeof entry.text!=='string'||srcSafe(entry.text)||
+    Object.keys(storyDeclinedSeats(entry.verdicts)).length)return null;
+ var turns=entry.text.split(/\n+/);
+ for(var i=turns.length-1;i>=0;i--){
+  var turn=turns[i], found=srcCheckingAction(turn);
+  if(!found||!srcCheckingHistory(turn,record,allowProfile,entry))continue;
+  var intention='I can choose when to '+found.action.trim();
+  var draft='I know '+intention+'.';
+  if(draft.length<=80&&affSafe(draft).ok&&!affShape(intention).refuse)return draft;
+ }
+ return null;
+}
+
+/* Verify Release against the current story and its verdicts at execution. */
+function srcStoryReleaseIntegrity(entry,ids){
+ var readable=!!entry&&typeof entry.text==='string'&&!!entry.text.trim()&&!srcSafe(entry.text);
+ var imprints=readable?parseStoryEntry(entry).imprints.filter(function(im){return im.node!=null&&BY[im.node]&&BY[im.node].cf;}):[];
+ var named=imprints.filter(function(im){return !im.inferred;});
+ var eligible=new Set((named.length?named:imprints).map(function(im){return im.node;}));
+ return srcIntegrityDecision({
+  nonHarm:readable,
+  responsibility:Array.isArray(ids)&&ids.length>0&&new Set(ids).size===ids.length,
+  truth:Array.isArray(ids)&&ids.every(function(id){return eligible.has(id);})
+ });
+}
 
 /* WHAT SOURCE AI DOES NEXT. One of four moves, and the person's own choices
    decide it, never the depth of what was found.
@@ -448,6 +525,49 @@ var SRC_JUDGE_STEP=['such','a','an','just','too','being','bit','total','complete
    never"), so it answers belief and leaves "What did you do?" open. */
 var SRC_BEHAVE_DIM={avoidance:'behaviour', withdrawal:'behaviour', inhibited_speech:'behaviour',
  loss_of_control:'behaviour', delay:'behaviour', self_judgement:'belief'};
+/* THE SIX REFRAMES, ONE PER BEHAVIOUR ABOVE, 21 November. The table the
+   ritual week plan (section B5, source 2) held back: "a new table of six rows
+   turns a behaviour you described into its opposite, as a short reframe plus
+   one existing practice. For example, avoidance becomes Make the Call." He
+   corrected the board on it the same day: "you haven't produced them, so I
+   don't know why this is red." So they are produced, here, and his to change.
+
+   ONE ROW PER KIND IN SRC_BEHAVE_ORDER, keyed by it, and never a seventh: a
+   reframe for a behaviour this reader cannot see would be offered on
+   nothing. The practice is the one whose own how text in
+   engine/data/practice.js is the opposite act, read off the text and not off
+   its track, the rule RIT_KIND_OF keeps: avoidance is Make the Call, the call
+   held still done before it is rehearsed; withdrawal is Tell One Person;
+   inhibited speech is The Plain Word; loss of control is Ten Minutes, the
+   room left and come back to; delay is The Small Version, which the practice
+   itself names as the honest part on a day the whole cannot be done; and a
+   verdict on yourself is Name It, a feeling named in one word where the name
+   for yourself went.
+
+   to is the opposite as a short name, the face of a card. line is the
+   reframe, a physical act in the present tense, and it is the name's meaning
+   in the same place, the unpack rule. Each line went through the voice gate
+   one at a time with no hard failure.
+
+   NOT DRAWN YET, AND THAT IS THE PLAN'S ORDER AND NOT A GAP. The plan shows a
+   behaviour card only where the evidence is at least supported, the reading
+   having found it more than once (EV_NAMEABLE, engine/evidence.js), never on
+   one mention, and holds the source back until he has seen the six. Nothing
+   reads this table but tests/ritweek.js RW12, which fails on a behaviour with
+   no row, a row for no behaviour, and a practice the library lacks. */
+var SRC_REFRAME={
+ avoidance:{to:'Go toward it', pr:'fl_call',
+  line:'You do the thing you were going around, before you rehearse it.'},
+ withdrawal:{to:'Stay in reach', pr:'tr_tell',
+  line:'You let one person hear from you today, in two sentences.'},
+ inhibited_speech:{to:'Say it once', pr:'tu_plain',
+  line:'You say the true sentence out loud and stop where it ends.'},
+ loss_of_control:{to:'Leave, then come back', pr:'ch_ten',
+  line:'When the heat rises at somebody, you leave the room for ten minutes and come back.'},
+ delay:{to:'Do the small version', pr:'po_small',
+  line:'You do the smallest honest part of it today, ready or not.'},
+ self_judgement:{to:'Name the feeling', pr:'pe_name',
+  line:'When you start calling yourself a name, you name what you feel in one word.'}};
 /* EVERY BEHAVIOUR IN AN ENTRY, in the order written. Each row is
    {behave, dim, cue, at, s, e, said, who?, unclear?}: at is the leading space
    in normMap's copy, which is what a sniffer hit's at is, s to e the raw

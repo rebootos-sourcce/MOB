@@ -65,7 +65,7 @@ const FLOOR_CANVAS=60;
  const subject=sh('git -C '+path.dirname(FILE)+' log -1 --pretty=%s');
  const dirty=sh('git -C '+path.dirname(FILE)+' status --porcelain')?'DIRTY':'clean';
  const rows=[], fails=[];
- const b=await chromium.launch({executablePath:process.env.CHROME||'/opt/pw-browsers/chromium-1194/chrome-linux/chrome'});
+ const b=await chromium.launch({executablePath:process.env.CHROME||require('playwright').chromium.executablePath()});
 
  /* the noscript guard, checked first because it is the cheapest and it is the
     one that prevents the failure mode that has already cost a mayday. */
@@ -194,18 +194,44 @@ const FLOOR_CANVAS=60;
       pills:el?el.querySelectorAll('.st-pl').length:0,
       none:!!sl.querySelector('#st-energy-none')});};
     const t0=ST_TEXT, p0=ST_PARSED;
-    setTab(TAB.STORY); STV.dash=false; stRender(); await wait(); m('simple');
-    STV.dash=true; ST_TEXT=''; ST_PARSED=null; stRender(); await wait(); m('full');
+    /* SIMPLE AND FULL WERE ONE VIEW FROM 27 TO 30 November, when the Journal
+       always landed in what Full was. 30 November, his words: "After the
+       intro animation, it should land on the mini dashboard... bring that
+       mini dashboard button back." The Journal now lands on Simple (STV.dash
+       starts false) and #stdash opens Full; stDashLeft itself stays silent
+       on Simple (storyui.js, STV.dash is its own guard), so #stleft would
+       read empty forever without opening Full first. On the loaded
+       persona, which loadP marks as a worked example, #stdash is not drawn
+       at all (showOnly(), storyui.js: no control on an example toggles
+       anything), so there is no button to press; STV.dash is set directly
+       instead, the same way this walk already sets ST_TEXT and ST_PARSED
+       below rather than typing through the chat. The global left rail's own
+       fold (#lfold/lshut, a shell fixture, separate from STV.dash) still
+       needs its own check after that, exactly as before. Both are put back
+       on the way out so the walk leaves the page as it found it. The
+       Imprints page is its own TABDEF entry and the walk above sees it. */
+    setTab(TAB.STORY); ST_TEXT=''; ST_PARSED=null; stRender(); await wait(); m('journal');
+    const dashWasOff=!STV.dash;
+    if(dashWasOff){
+     const d=document.getElementById('stdash');
+     if(d)d.click(); else {STV.dash=true; stRender();}}
+    await wait();
+    const fold=document.getElementById('lfold'), wasShut=document.body.classList.contains('lshut');
+    if(wasShut&&fold)fold.click(); await wait(); m('full');
     ST_TEXT='My chest was tight and I felt scared when he shouted at me.'; ST_PARSED=parseStory(ST_TEXT);
     stDashLeft(); m('full story');
-    ST_TEXT=t0; ST_PARSED=p0; STV.dash=false; stRender();
+    ST_TEXT=t0; ST_PARSED=p0; if(wasShut&&fold)fold.click();
+    if(dashWasOff){
+     const d=document.getElementById('stdash');
+     if(d)d.click(); else {STV.dash=false; stRender();}}
+    stRender();
     return out;});
    jr.forEach(r=>{
     const bad=r.story<FLOOR
-     ||(r.nm==='simple'&&(r.shown||r.left>0))
+     ||(r.nm==='journal'&&r.shown)
      ||(r.nm==='full'&&(!r.shown||r.none||r.pills!==7))
      ||(r.nm==='full story'&&(!r.shown||r.pills!==7||r.left<FLOOR));
-    rows.push([wn,who,{simple:'jnl simple',full:'jnl full','full story':'jnl story'}[r.nm],bad?'EMPTY':'ok',r.story,r.text,
+    rows.push([wn,who,{journal:'jnl',full:'jnl rail','full story':'jnl story'}[r.nm],bad?'EMPTY':'ok',r.story,r.text,
      'Journal '+r.nm+': #story, #stleft '+(r.shown?'shown':'hidden')+' '+r.left+' markup, '+r.pills+' seats'+(r.none?', nothing read yet':'')]);
     if(bad)fails.push(wn+'/'+who+'/journal '+r.nm+' did not render as it should: '+JSON.stringify(r));});
    /* THE RELEASE IS NOT IN TABDEF, so this watch never saw it, and it is the

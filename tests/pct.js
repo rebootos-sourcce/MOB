@@ -105,7 +105,7 @@ const READ=`(function(){
  return out;})()`;
 
 (async()=>{
- const browser=await chromium.launch({executablePath:process.env.CHROME||'/opt/pw-browsers/chromium-1194/chrome-linux/chrome'});
+ const browser=await chromium.launch({executablePath:process.env.CHROME||require('playwright').chromium.executablePath()});
  require('./net.js').guardBrowser(browser);
  const people=['', 'Marcus', 'James', 'Diane'];
  for(const [W,H] of [[1600,1000],[390,844]]){
@@ -156,7 +156,13 @@ const READ=`(function(){
     /* NAMED CHANGE, 30 October, r1: the coherence pair prints one figure, so
        CQ is read off its own door's spoken name, and DQ is an amount row */
     const cqDoor=document.querySelector('#key .rb2-k.l'), cqSaid=cqDoor?(/^CQ, ([^.]*%|–)/.exec(cqDoor.getAttribute('aria-label')||'')||[])[1]:null;
-    const dock={}; document.querySelectorAll('#keylo .rbar').forEach(b=>{dock[(b.querySelector('.rb-n')||{}).textContent.trim()]=(b.querySelector('.rb-v')||{}).textContent.trim();});
+    /* NAMED CHANGE, 1 December: Vitality is a ring button (rbOrb) whose
+       figure is its pill, and DQ has no row, so dq is read off nothing here.
+       NAMED CHANGE, 2 December: Vitality, Awareness, Will and Radiance moved
+       to their own host, #keytop, first inside #fdock, above the pairs; only
+       Flow stayed in #keylo (ui/ui.js, atuned_src/shell/body.html). Read
+       both hosts so the figure is found where it now stands. */
+    const dock={}; document.querySelectorAll('#keylo .rbar,#keylo .rb-orb,#keytop .rb-orb').forEach(b=>{dock[(b.querySelector('.rb-n,.fb-nm')||{}).textContent.trim()]=(b.querySelector('.rb-v,.fb-v')||{}).textContent.trim();});
     const pol=t('#pol2 .pol2-c');
     return {unread:!!R.unread,
      /* seats and shadow left the glass bar 3 November (ui/fieldbar.js,
@@ -175,6 +181,7 @@ const READ=`(function(){
    for(const k of Object.keys(s.want)){
     /* seats: Assemblage points left the glass bar at SV18 (FB_OFFBAR in
        ui/fieldbar.js), so its pill is not in the document to print anything */
+    if(k==='dq'&&s.got[k]===undefined)continue;
     if(s.got[k]===null&&(k==='acc'||k==='pol'||k==='vit'||k==='flow'||k==='seats'))continue;
     ok(s.got[k]===s.want[k],'S1: '+tag+k+' prints the registry\'s form, '+J(s.got[k])+' against '+J(s.want[k]));}
    /* s.node (every crNode-built address ring with a " seat. " title) is the
@@ -228,26 +235,28 @@ const READ=`(function(){
    const s=await page.evaluate(async who=>{
     loadP(PEOPLE.findIndex(x=>x.nm===who)); setTab(TAB.ANALYTICS); render();
     await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
-    const R=compute(), acc=accuracy(R), ana=document.getElementById('ana');
+    const R=compute(), ana=document.getElementById('ana');
     const t=ana?ana.innerText:'';
     const badges=ana?Array.from(ana.querySelectorAll('.crb .crb-v,.cr .v')).map(e=>e.textContent.trim()):[];
-    const bubbles=ana?Array.from(ana.querySelectorAll('.ab-v')).map(e=>e.textContent.trim()):[];
-    const accFig=ana?((ana.querySelector('.ab-acc b')||{}).textContent||'').trim():null;
-    /* every one of the six readings opened as a card, so the trail's figures are read too */
-    const cards=[];
-    for(const k of Object.keys(ANA_MET)){const h=anaMetCard(R,k); if(h)cards.push(h.replace(/<[^>]+>/g,' '));}
+    /* the treemap's own figures, 27 November: the bubbles and the
+       identification figure went with the strip down */
+    const bubbles=ana?Array.from(ana.querySelectorAll('.ana-tm-v')).map(e=>e.textContent.trim()):[];
+    /* the six reading cards this opened and read are retired, 28 November
+       (ANA_MET, ui/analytics.js): no page could open them, so their figures
+       were checks on markup no person sees. The trail's cards that a press
+       can still reach are read by their own gates. */
     const rec=document.getElementById('rec');
     const recCells=rec?Array.from(rec.querySelectorAll('.rec-row')).map(x=>({k:(x.querySelector('.rec-k')||{}).textContent,
      a:(x.querySelector('.rec-a')||{}).textContent,b:(x.querySelector('.rec-b')||{}).textContent,d:(x.querySelector('.rec-d')||{}).textContent})):[];
-    return {unread:!!R.unread,badges,bubbles,accFig,accWant:fmtPct('accuracy',acc.pct),t,cards,recCells};},who);
-   ok(!s.unread&&s.badges.length>0,'S3: '+tag+'Analytics reads, with badges to check');
+    return {unread:!!R.unread,badges,bubbles,t,recCells};},who);
+   /* a record with nothing past five has no Running hot badges, and since
+      the strip down, 27 November, the treemap's figures are the rest of
+      what Analytics prints, so either is something to check */
+   ok(!s.unread&&s.badges.length+s.bubbles.length>0,'S3: '+tag+'Analytics reads, with figures to check');
    const dec=v=>/^\d+\.\d+$/.test(v);
    ok(!s.badges.some(dec),'S3: '+tag+'no badge on Analytics prints a decimal, '+J(s.badges.filter(dec).slice(0,6)));
-   ok(!s.bubbles.some(dec),'S3: '+tag+'no bubble prints a decimal or its size floor, '+J(s.bubbles.filter(dec).slice(0,6)));
-   ok(s.accFig===s.accWant,'S3: '+tag+'identification prints the registry\'s form, '+J(s.accFig)+' against '+J(s.accWant));
+   ok(s.bubbles.length>0&&!s.bubbles.some(dec),'S3: '+tag+'no treemap square prints a decimal or its size floor, '+J(s.bubbles.filter(dec).slice(0,6)));
    ok(!/\bCQ (?:up|down) \d/.test(s.t)&&!/ per cent\b/.test(s.t),'S3: '+tag+'no change in CQ is a signed move and no figure says per cent');
-   const cardDec=s.cards.map(c=>(c.match(/(?<![\d.×])\b\d+\.\d{1,2}\b(?!\s*(?:Hz|×))/g)||[])).reduce((a,b)=>a.concat(b),[]);
-   ok(cardDec.length===0,'S3: '+tag+'the six reading cards print no decimal figure, '+J(cardDec.slice(0,6)));
    const kinded=s.recCells.filter(c=>/Coherence|Shadow|Carried|installed|Overshot/.test(c.k||''));
    ok(kinded.every(c=>/^(\d+%|–)$/.test((c.a||'').trim())&&/^(\d+%|–)$/.test((c.b||'').trim())&&!/[+−-]\d/.test(c.d||'')),
     'S3: '+tag+'the record prints each score as two percents and a word, '+J(kinded.slice(0,3)));
@@ -287,7 +296,9 @@ const READ=`(function(){
    await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
    const t=q=>{const e=document.querySelector(q); return e?e.textContent.trim():null;};
    return {unread:!!compute().unread,v:[t('#fbar [data-fb=laws] .fb-v'),t('#railtop .cr .v')]
-    .concat(Array.from(document.querySelectorAll('#key .rb2-v,#keylo .rb-v')).map(e=>e.textContent.trim()))};});
+    /* the four's figures are their rings' pills since 1 December (rbOrb),
+       moved to their own host, #keytop, on 2 December; #keylo keeps Flow */
+    .concat(Array.from(document.querySelectorAll('#key .rb2-v,#keylo .rb-v,#keylo .rb-orb .fb-v,#keytop .rb-orb .fb-v,#actbar .rb-orb .fb-v')).map(e=>e.textContent.trim()))};});
   ok(u.unread&&u.v.length>=5&&u.v.every(v=>v===null||v==='–'),'S1: '+W+' blank: an unread field prints the dash everywhere, '+J(u.v));
   ok(errs.length===0,'no page error at '+W+': '+errs.slice(0,3).join(' | '));
   await page.close();

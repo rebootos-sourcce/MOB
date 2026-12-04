@@ -858,6 +858,42 @@ SUITES.clock=function(E,ok){
  ok(E.validateProfile(clone(raw),{stored:true}).ok,'and the stored read of it passes');
 };
 
+/* A bounded reader bridge for frozen graph algorithm-6 history. The day
+   fixtures use the same schema and preserve the explicit provenance stamp.
+   This is storage compatibility, not a claim that algorithm 5 derives
+   the same graph as algorithm 6. */
+SUITES.compat=function(E,ok){
+ const store={}; E.bindStore(k=>store[k]??null,(k,v)=>{store[k]=v;});
+ const p=E.pNew('Synthetic compatibility');
+ const o1=E.dlyDayOpen(p,NOW,E.pSave), o2=E.dlyDayOpen(p,at(1),E.pSave);
+ ok(!!o1.day&&!!o2.day&&o1.day.alg===E.TRACE_ALG&&o2.day.alg===E.TRACE_ALG,'new seals use the actual writer algorithm');
+ const aim=E.dlyAimSet(p,at(1),'Take a walk today','Throat');
+ if(aim.ok)p.summaries=aim.S;
+ ok(aim.ok,'the second day has an associated event');
+ const fixture=JSON.parse(E.pExport());
+ fixture.summaries.days[0].alg=5; fixture.summaries.days[1].alg=6;
+ const wanted=J(fixture.summaries), errs=[];
+ const clean=E.dlyValidate(errs,clone(fixture.summaries),'summaries',{now:at(2)});
+ ok(!errs.length&&J(clean)===wanted,'the bank validator accepts 5 and 6 and preserves both stamps and events');
+ const v=E.validateProfile(clone(fixture));
+ ok(v.ok&&J(v.profile.summaries)===wanted,'the profile boundary preserves the mixed-version bank');
+ const b=E.pImport(J(fixture));
+ ok(!!b&&J(b.summaries)===wanted,'import preserves mixed-version frozen history');
+ if(!b)return;
+ ok(J(JSON.parse(E.pExport()).summaries)===wanted,'export preserves frozen days and event references byte for byte');
+ ok(E.pSave(),'the mixed bank can be saved');
+ const back=E.pStore().find(x=>x.id===b.id);
+ ok(!!back&&J(back.summaries)===wanted,'stored read preserves the mixed bank exactly');
+ const previous=J(JSON.parse(E.pExport()).summaries);
+ const future=clone(fixture); future.summaries.days[1].alg=Math.max(E.TRACE_ALG,6)+1;
+ ok(!E.validateProfile(future).ok,'unknown future algorithm is refused');
+ ok(E.pImport(J(future))===null&&J(JSON.parse(E.pExport()).summaries)===previous,'future-version import is atomic and leaves current history intact');
+ const reopened=E.dlyDayOpen(b,at(1),E.pSave);
+ ok(reopened.result==='already'&&reopened.day.alg===6,'reopening an old frozen day never recomposes or restamps it');
+ const next=E.dlyDayOpen(b,at(2),E.pSave);
+ ok(!!next.day&&next.day.alg===E.TRACE_ALG&&J(b.summaries.days.slice(0,2))===J(fixture.summaries.days),'new seals use the writer version while earlier seals remain exact');
+};
+
 /* THE SIZE, MEASURED, ON A YEAR. It is slow beside the rest, so it runs once, on
    the clean copy, and no bite is aimed at it. */
 SUITES.size=function(E,ok,say){
@@ -900,6 +936,8 @@ SUITES.size=function(E,ok,say){
    first, so a mutation that silently did not apply cannot pass as a bite.
    ============================================================ */
 const MUTANTS=[
+ {suite:'compat', what:'known algorithm-6 history is refused',
+  from:"o.alg=dlyInt(errs,path+'.alg',x.alg,1,Math.max(TRACE_ALG,6));", to:"o.alg=dlyInt(errs,path+'.alg',x.alg,1,Math.min(TRACE_ALG,5));"},
  {suite:'freeze', what:'a sealed day is replaced by a later one',
   from:"old.days.forEach(function(x){seen[x.d]=1;});", to:"old.days=old.days.filter(function(x){return x.d!==d;});"},
  {suite:'shape', what:'the same day twice is accepted',

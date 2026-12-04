@@ -105,7 +105,7 @@ function kbRows(sec){
    than being put in a seat that would be a guess. */
 function kbSeatsOf(x){
  if(x.k==='mask')return ((x.o&&x.o.b)||[]).filter(function(b){return BANDS.indexOf(b)>=0;});
- if(x.k==='dom'||x.k==='band'||x.k==='kind'||x.k==='pole'||x.k==='gloss')return [];
+ if(x.k==='dom'||x.k==='psyche'||x.k==='band'||x.k==='kind'||x.k==='pole'||x.k==='gloss')return [];
  if(x.k==='axcard'&&!(x.o&&x.o.ax))return [];
  return BANDS.indexOf(x.seat)>=0?[x.seat]:[];}
 function kbRowsOf(sec){
@@ -201,6 +201,17 @@ function kbRowsOf(sec){
     the product uses, so the row states it outright rather than being forced
     through a seat that would pick the wrong one. DOMAIN is normalised to the
     strongest lobe, so the percent says so. */
+ /* Generated Deep Psyche records are source-registry references.
+    Visual-only slots stay in the data inventory, not the named domain deck. */
+ /* One row per name: the registry keeps three candidate lists that repeat
+    the same domain names, and the deck shows each name once. The other
+    copies stay reachable through Connected records in the drill. */
+ if(sec==='psyche'&&typeof DEEP_PSYCHE!=='undefined'){
+  var dpSeen={};
+  DEEP_PSYCHE.records.filter(function(item){return !item.displaySlotOnly;})
+   .forEach(function(item){var key=String(item.name).trim().toLowerCase();
+    if(dpSeen[key])return; dpSeen[key]=1;
+    out.push(kbRow('psyche',item.name,kbPsyType(item.type),null,null,null,item));});}
  if(sec==='dom') DOMAINS.forEach(function(d,i){
   out.push(kbRow('dom', d.nm, d.r, 'Heart', kbPct100(DOMAIN[i]), d.ic||null, d,
    rootPlain(d.r)||null));});
@@ -294,7 +305,9 @@ function kbRowsOf(sec){
       60%" on a person who had entered nothing. lawIn is the engine's own
       answer to whether a law was entered. Round J13. */
    scored&&S.law[e.t]!=null&&(typeof lawIn!=='function'||lawIn(e.t))?kbPct(S.law[e.t]):null,
-   (si&&si.ic)||fam.ic||null, e);
+   /* a law's own mark first, HARM_IC, 21 November, so a row in this deck
+      and its tile on the table above draw the same one */
+   (si&&si.ic)||HARM_IC[e.c]||fam.ic||null, e);
   /* what the row says when nothing above it names the family */
   row.fam=HARM_AX[e.a]||e.a;
   row.axis=e.a; out.push(row);});
@@ -353,7 +366,7 @@ function kbRowsOf(sec){
    same eleven decks exactly reversed, and the page opens on the first of
    them. Order only: no key, name or deck changed. */
 const KB_SECS=[['harm','Universal laws'],['seat','The stack'],['card','The cards'],
- ['gate','Laws of Action'],['arch','Archetypes'],['dom','Domains'],['mask','Masks'],
+ ['gate','Laws of Action'],['arch','Archetypes'],['dom','Domains'],['psyche','Deep Psyche'],['mask','Masks'],
  ['law','Laws of Moral Integrity'],['hcx','Hyper complexes'],['sab','Saboteurs'],
  ['fetter','Child emotions'],['addr','Fetters']];
 /* HYPER COMPLEXES GET A DECK, round LY. The six families were written in
@@ -381,7 +394,7 @@ const KB_OF={
  seat:'of the point’s addresses carrying charge',
  card:'of the axis the card releases, where the card names one',
  harm:'of the law kept, where the intake scores it',
- gloss:''};
+ gloss:'',psyche:''};
 
 /* the axis headings on the universal laws, which is the only deck that breaks
    into sections. The words are the book's own: Sat, Chit and Ananda are what
@@ -405,7 +418,7 @@ function kbMatch(row,q){
    identity and the labels are what a person sees. */
 const KB_KIND={node:'Fetter',fetter:'Child emotion',sab:'Saboteur',hcx:'Hyper complex',
  law:'Law of Moral Integrity',dom:'Domain',arch:'Archetype',gate:'Law of Action',
- harm:'Universal law',gloss:'Term',seat:'Point',mask:'Mask',card:'Card',
+ harm:'Universal law',gloss:'Term',seat:'Point',mask:'Mask',psyche:'Deep Psyche',card:'Card',
  axcard:'Card',band:'Band',kind:'Pattern',pole:'Pole',cq:'Formula'};
 
 /* in order is the default, because he ruled that the universal laws go in
@@ -660,9 +673,18 @@ function kbRender(){
   +'<p class="kb-p">'
   +(deckSize()?'<b>'+deckSize()+'</b> cards in the deck.':'Nothing is held above the line yet, so the deck is empty.')+'</p>'
   +'<button class="btn pri" id="kbdeck"'+(deckSize()?'':' disabled')+'>Deal a card</button></div>';
+ /* and the Let Go list's packs under it, the list's lines read and kept at
+    a person's own pace, where the deck above is the person's own charge */
+ h+=lgPacksHtml();
 
+ /* THE TABLE LEADS THE DEFAULT VIEW, 21 November (ui/kbtable.js). Above the
+    seven assemblage points and only when nothing narrows the page, so a deck
+    or a search reads exactly as it did. A repaint is a fresh board: nothing
+    is left open across one, because the open tile's markup has just gone. */
+ if(bySeat){KBT.open=null; KBT.hover=null; kbtCss(); h=kbtHtml()+h;}
  kbpCss(); kbsCss();
  host.innerHTML=h;
+ if(bySeat)kbtWire();
  var qi=document.getElementById('kbq');
  if(qi){qi.oninput=function(){KB_Q=qi.value; kbRender();
    var e=document.getElementById('kbq'); if(e){e.focus(); try{e.setSelectionRange(e.value.length,e.value.length);}catch(err){}}};}
@@ -679,7 +701,8 @@ function kbRender(){
  var fd=host.querySelector('.kbs-fold');
  if(fd)fd.addEventListener('toggle',function(){KB_ANY=fd.open;});
  var dk=document.getElementById('kbdeck');
- if(dk)dk.onclick=function(){deckDeal();};}
+ if(dk)dk.onclick=function(){deckDeal();};
+ lgPacksWire(host);}
 /* whether the fold of what belongs to no seat was left open, kept through a
    repaint because the page is rewritten whole on every press */
 var KB_ANY=false;
@@ -724,6 +747,128 @@ function kbsCss(){
   ' .kbs-tile .iqa-tn{font-size:11.5px}',
   ' .kbs-pn{padding:6px 8px 10px}',
   ' .kbs-fb{padding:0 8px 10px}}'
+ ].join('\n');
+ document.head.appendChild(st);}
+
+/* ============================================================
+   THE LET GO PACKS, 21 November. The owner: "the 96 patterns, the 17,000
+   lines, let's get that in too." The second of the two jobs named for the
+   list: packs a person can open and take away. ui/letgopacks.js is every
+   distinct written line of the list's cards, filed by the feeling word it
+   opens on (tools/regen-letgo.cjs says how and what was left out).
+
+   ONE TILE PER PACK, AND ONE PANEL UNDER THEM ALL. Sixteen packs sit four
+   across, four rows, even on every side. The first cut opened a pack in
+   place across the full width, which left fifteen tiles and a hole in the
+   last row whenever one was open; the shot at 1600 showed it, and the
+   standing ruling is symmetry in space. So a tile only says which pack is
+   open (aria-pressed) and its lines show in one panel under the grid.
+
+   ITS LINES ARE WRITTEN ONLY WHEN IT OPENS. Fear alone is near two thousand
+   lines and kbRender rewrites the whole page on every key typed into the
+   search, so the panel carries the first few lines of the open pack only,
+   and the whole pack goes into the file. Which one is open is kept through
+   a repaint the way KB_ANY keeps the fold.
+
+   SAVE IS A TEXT FILE, said only once the browser has it, the house rule
+   keepFile (ui/keep.js) already follows: status() reports the name, or that
+   nothing was saved. Nothing is stored and nothing is sent anywhere.
+   ============================================================ */
+var LG_OPEN=null, LG_SHOW=12;
+function lgPacks(){return (typeof LETGO_PACKS!=='undefined'&&LETGO_PACKS&&LETGO_PACKS.packs)||[];}
+function lgPackOf(id){var a=lgPacks();for(var i=0;i<a.length;i++)if(a[i].id===id)return a[i];return null;}
+/* what a pack holds, in one sentence, so the name never stands alone */
+function lgPackSay(p){
+ if(!p.lead.length)return 'Lines that open on a feeling none of the other packs take.';
+ var w=p.lead.slice(0,4).map(function(x){return x.charAt(0).toUpperCase()+x.slice(1);});
+ return 'Lines that open on '+w.slice(0,-1).join(', ')+' or '+w[w.length-1]+(p.lead.length>4?', and '+(p.lead.length-4)+' more words like them':'')+'.';}
+/* a ring open on its right side and a stroke leaving through the gap:
+   something held, let go of. Ring, never fill. The first cut opened the ring
+   at the top with a line through the gap, which is the power button's glyph
+   and read as one in the shot at 1600. */
+function lgIc(){
+ return '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'
+  +'<path d="M17.2 7.6A7.5 7.5 0 1 0 17.2 16.4"/><path d="M11 12h10M18 9l3 3-3 3"/></svg>';}
+function lgPacksHtml(){
+ var ps=lgPacks(); if(!ps.length)return '';
+ lgCss();
+ var n=ps.reduce(function(a,p){return a+p.lines.length;},0), op=LG_OPEN?lgPackOf(LG_OPEN):null;
+ return '<section class="kb-deck lg" aria-labelledby="lgh">'
+  +'<div class="lg-hd"><span class="lg-ic" data-tip-k="Let go packs" data-tip="'
+  +esc('The Let Go list is a library of release lines, each one a feeling and what it is about. A pack is every line that opens on one family of feeling. Open one to read it, or save it as a text file.')
+  +'">'+lgIc()+'</span><h3 class="lg-h" id="lgh">Let go packs</h3>'
+  +'<span class="lg-n"><b>'+n.toLocaleString('en-US')+'</b> lines</span></div>'
+  +'<div class="lg-g" role="group" aria-label="Let go packs">'+ps.map(function(p){
+    var on=LG_OPEN===p.id;
+    return '<button type="button" class="lg-p" data-lgp="'+esc(p.id)+'" aria-pressed="'+on+'" aria-controls="lgb">'
+     +'<span class="lg-pn">'+esc(p.nm)+'</span><span class="lg-pc">'+p.lines.length.toLocaleString('en-US')+'</span></button>';}).join('')
+  +'</div>'
+  +'<div class="lg-b" id="lgb" aria-live="polite">'+(op?lgBodyHtml(op):'')+'</div></section>';}
+function lgBodyHtml(p){
+ return '<div class="lg-bh"><span class="lg-bn">'+esc(p.nm)+'</span><span class="lg-say">'+esc(lgPackSay(p))+'</span></div>'
+  +'<ol class="lg-l">'+p.lines.slice(0,LG_SHOW).map(function(l){return '<li>'+esc(l)+'</li>';}).join('')+'</ol>'
+  +'<button type="button" class="btn lg-save" data-lgsave="'+esc(p.id)+'">Save all '
+  +p.lines.length.toLocaleString('en-US')+' lines</button>';}
+/* a press opens a pack, and pressing the open one again closes it, the way
+   a kind on the strip above goes back on a second press. The section is
+   repainted on its own so the rest of the page, and the search box's focus,
+   are left alone. */
+function lgPacksWire(host){
+ var sec=host.querySelector('.kb-deck.lg'); if(!sec)return;
+ sec.querySelectorAll('[data-lgp]').forEach(function(t){t.onclick=function(){
+  var id=t.getAttribute('data-lgp');
+  LG_OPEN=(LG_OPEN===id)?null:id;
+  sec.outerHTML=lgPacksHtml();
+  lgPacksWire(host);
+  var again=host.querySelector('.kb-deck.lg [data-lgp="'+id+'"]'); if(again)again.focus();};});
+ lgSaveWire(sec);}
+function lgSaveWire(el){
+ el.querySelectorAll('[data-lgsave]').forEach(function(b){b.onclick=function(){lgSave(b.getAttribute('data-lgsave'));};});}
+function lgSave(id){
+ var p=lgPackOf(id); if(!p){status('That pack is not in this build. Nothing was saved.','fail'); return false;}
+ var nm='atuned-letgo-'+p.id+'.txt', url=null;
+ try{
+  var txt='Let go pack: '+p.nm+'\n'+lgPackSay(p)+'\n\n'
+   +p.lines.map(function(l,i){return (i+1)+'. '+l;}).join('\n')+'\n';
+  var blob=new Blob([txt],{type:'text/plain;charset=utf-8'});
+  if(!blob.size)throw new Error('empty');
+  url=URL.createObjectURL(blob);
+  var a=document.createElement('a');
+  a.href=url; a.download=nm; a.style.display='none';
+  document.body.appendChild(a); a.click(); a.remove();
+ }catch(e){
+  if(url){try{URL.revokeObjectURL(url);}catch(e2){}}
+  status('Could not make the file. Nothing was saved.','fail');
+  return false;}
+ setTimeout(function(){try{URL.revokeObjectURL(url);}catch(e){}},60000);
+ status('Sent to your downloads as '+nm+'.','ok');
+ return true;}
+function lgCss(){
+ if(document.getElementById('lg-css'))return;
+ var st=document.createElement('style'); st.id='lg-css';
+ st.textContent=[
+  '.kb-deck.lg{align-items:stretch;gap:14px}',
+  '.lg-hd{display:flex;align-items:center;gap:10px}',
+  '.lg-ic{display:inline-grid;place-items:center;width:var(--tap,44px);height:var(--tap,44px);margin:-8px 0 -8px -8px;color:var(--accent);cursor:help}',
+  '.lg-h{margin:0;font-size:16px;font-weight:600;color:var(--ink)}',
+  '.lg-n{margin-left:auto;font-size:13px;color:var(--dim)}',
+  '.lg-n b{color:var(--ink);font-weight:600}',
+  '.lg-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:1fr;gap:10px}',
+  '.lg-p{display:flex;align-items:center;gap:10px;min-height:var(--tap,44px);padding:8px 14px;text-align:left;cursor:pointer;',
+  ' border:1px solid var(--edge);border-radius:var(--r-s);background:var(--panel);color:var(--ink);font:inherit}',
+  '.lg-p[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}',
+  '.lg-pn{font-size:14px;font-weight:500;min-width:0;line-height:1.3}',
+  '.lg-pc{margin-left:auto;font-size:12.5px;color:var(--dim);font-variant-numeric:tabular-nums}',
+  '.lg-b{display:flex;flex-direction:column;gap:10px;align-items:flex-start;padding:14px 16px;',
+  ' border:1px solid var(--edge);border-radius:var(--r-s);background:var(--panel)}',
+  '.lg-b:empty{display:none}',
+  '.lg-bh{display:flex;flex-direction:column;gap:3px}',
+  '.lg-bn{font-size:15px;font-weight:600;color:var(--ink)}',
+  '.lg-say{font-size:13px;color:var(--dim)}',
+  '.lg-l{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:5px;font-size:13.5px;line-height:1.5;color:var(--mid)}',
+  /* four across or two, never three: sixteen tiles in threes leave one
+     alone on the last row */
+  '@media (max-width:900px){.lg-g{grid-template-columns:repeat(2,minmax(0,1fr))}}'
  ].join('\n');
  document.head.appendChild(st);}
 
@@ -1000,6 +1145,78 @@ function kbAnsCss(){
  ].join('\n');
  document.head.appendChild(st);}
 
+/* Plain names for the registry's record types. The registry's own type,
+   status, evidence and reference tokens are research data and never print
+   on a surface: the 27 November unpack every symbol ruling. */
+var KB_PSY_TYPE={psychological_root:'Root',behavioral_domain:'Domain',
+ archetype_candidate:'Archetype',conscious_domain:'Conscious domain',
+ conscious_figure_mapping:'Figure',mapping_record:'Mapping',
+ blueprint_domain_slot:'Blueprint position',canonical_domain_candidate:'Domain',
+ v341_domain_candidate:'Domain',related_consciousness_candidate:'Related concept',
+ blueprint_model:'Blueprint',consciousness_category:'Category'};
+function kbPsyType(t){return KB_PSY_TYPE[t]||'Record';}
+/* a family that is a dotted or underscored token is a registry path, not a name */
+function kbPsyFam(f){f=String(f||'');return /^[\w.]+$/.test(f)&&/[_.]/.test(f)?'':f;}
+/* One Deep Psyche record, with its connected records to follow. */
+function kbPsycheDrill(d){
+ if(!d||typeof DEEP_PSYCHE==='undefined')return;
+ var lookup={};
+ DEEP_PSYCHE.records.forEach(function(r){lookup[r.id]=r;});
+ var detail=(d.description||d.body||'')+
+  (d.clear?' / Clear: '+d.clear:'')+
+  (d.distorted?' / Distorted: '+d.distorted:'');
+ /* the parent and children a ruling placed (parentId), then the linked
+    records, each name once: two candidate lists repeat the same domains */
+ var kin=[];
+ if(d.parentId)kin.push(d.parentId);
+ DEEP_PSYCHE.records.forEach(function(r){if(r.parentId===d.id)kin.push(r.id);});
+ var seenName={};
+ var relationButtons=kin.concat(d.linkedIds||[]).map(function(id){
+  var other=lookup[id]; if(!other||other.displaySlotOnly||other.id===d.id)return '';
+  var nk=String(other.name).trim().toLowerCase(); if(seenName[nk])return ''; seenName[nk]=1;
+  return '<button type="button" class="btn" data-dp-link="'+esc(other.id)+'">'
+    +esc(other.name)+' <span class="ad-sub">'+esc(kbPsyType(other.type))+'</span></button>';
+ }).join('');
+ var nativeButtons=(typeof kbRowsOf==='function'?(d.nativeNavigationCandidates||[]).map(function(ref,i){
+  var matches=kbRowsOf(ref.kind).filter(function(x){
+   return String(x.t||'').trim().toLowerCase()===String(ref.targetName||ref.name||'').trim().toLowerCase();
+  });
+  if(matches.length!==1)return '<div class="ad-sub" data-dp-unresolved="'+esc(d.id)+'" data-dp-native-index="'+i+'">'
+   +esc(ref.name)+'</div>';
+  return '<button type="button" class="btn" data-dp-native="'+esc(d.id)+'" data-dp-native-index="'+i+'">'
+   +esc(ref.name)+(ref.targetName&&ref.name!=='Controller'?' → '+esc(ref.targetName):'')+'</button>';
+ }):[]).join('');
+ var fam=kbPsyFam(d.family);
+ rdShell('<div class="pm-eye">Deep Psyche / '+esc(kbPsyType(d.type))+'</div>'
+  +'<div class="ad-nm">'+esc(d.displaySlotOnly?kbPsyType(d.type):d.name)+'</div>'
+  +(fam?'<div class="ad-sub">'+esc(fam)+'</div>':'')
+  +(detail?'<p class="ad-p">'+esc(detail)+'</p>':'')
+  +(relationButtons?'<div class="pm-eye">Connected records</div>'+relationButtons:'')
+  +(nativeButtons?'<div class="pm-eye">In the instrument</div>'+nativeButtons:''));
+}
+/* A connected Deep Psyche record opens the same source-backed drill. */
+addEventListener('click',function(e){
+ var el=e.target&&e.target.closest?e.target.closest('[data-dp-link]'):null;
+ if(!el||typeof DEEP_PSYCHE==='undefined')return;
+ var id=el.getAttribute('data-dp-link');
+ var item=DEEP_PSYCHE.records.filter(function(r){return r.id===id;})[0];
+ if(item)kbOpen({k:'psyche',o:item});
+});
+/* Exact-label navigation into the native app records. */
+addEventListener('click',function(e){
+ var el=e.target&&e.target.closest?e.target.closest('[data-dp-native]'):null;
+ if(!el||typeof DEEP_PSYCHE==='undefined'||typeof kbRowsOf!=='function')return;
+ var record=DEEP_PSYCHE.records.filter(function(r){return r.id===el.getAttribute('data-dp-native');})[0];
+ var rawIndex=el.getAttribute('data-dp-native-index');
+ if(!record||typeof rawIndex!=='string'||! /^(0|[1-9][0-9]*)$/.test(rawIndex))return;
+ var index=Number(rawIndex);
+ if(!Number.isSafeInteger(index))return;
+ var ref=(record.nativeNavigationCandidates||[])[index];if(!ref)return;
+ var targets=kbRowsOf(ref.kind).filter(function(x){
+  return String(x.t||'').trim().toLowerCase()===String(ref.targetName||ref.name||'').trim().toLowerCase();
+ });
+ if(targets.length===1)kbOpen(targets[0]);
+});
 /* one row, one door. every kind routes to the drill that already exists for it. */
 function kbOpen(x){
  if(!x)return;
@@ -1044,6 +1261,7 @@ function kbOpenIn(x){
  if(x.k==='cq'){runCoreDrill(); return;}
  if(x.k==='gloss'){runKbDrill('Glossary', x.o.t, '', x.o.d); return;}
  if(x.k==='dom'){runDomDrill(x.o); return;}
+ if(x.k==='psyche'){kbPsycheDrill(x.o);return;}
  /* the archetype and the mask drills live in drills.js now, because the
     Field opens them too and one thing has one wording */
  if(x.k==='arch'){runArchDrill(x.o); return;}
@@ -1087,6 +1305,12 @@ function runCardDrill(c){
 
 /* one axis card: the track the pattern speaks, the release, the install. */
 function runAxCardDrill(c){
+ /* a card Source AI composed (c.ai, engine/data/cards.js) wears the one mark
+    and the src-ai treatment on every line it wrote, never the icon alone,
+    the 15 November ruling */
+ var ai=!!c.ai&&typeof srcMark==='function';
+ var said=function(cls,t,st){return '<p class="'+cls+(ai?' src-ai':'')+'"'+(st?' style="'+st+'"':'')+'>'
+   +(ai?srcMark(AXC_AI_TIP):'')+esc(t)+'</p>';};
  /* a sentence, not a name, so it keeps sentence case. See the label gate. */
  var h='<div class="pm-eye plain">Letting go card, axis '+esc(c.num)+'</div>'
   +'<div class="ad-nm">'+esc(c.ax||c.un)+'</div>'
@@ -1095,11 +1319,11 @@ function runAxCardDrill(c){
      Nothing a person can do with it, so it is gone. The name line above already
      carries the card's own name when there is no axis to name. */
   +'<div class="pm-eye">What the pattern says</div>'
-  +'<p class="kb-rel" style="font-style:italic">'+esc(c.track)+'</p>'
+  +said('kb-rel',c.track,'font-style:italic')
   +'<div class="pm-eye">Release</div>'
-  +'<p class="kb-rel">'+esc(axLine(c.ax||c.un))+'</p>'
+  +said('kb-rel',axLine(c.ax||c.un))
   +'<div class="pm-eye">Install</div>'
-  +'<p class="kb-tru">'+esc(c.inst)+'</p>'
+  +said('kb-tru',c.inst)
   +'<div class="pm-eye">How it is run</div>'
   +CARD_STEP.map(function(t,i){return '<p class="ad-p"><b>'+(i+1)+'.</b> '+esc(t)+'</p>';}).join('');
  rdShell(h);}

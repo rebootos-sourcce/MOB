@@ -16,6 +16,9 @@ engine/data/people.js
 engine/data/zones.js
 engine/data/catalog.js
 engine/data/kb.js
+engine/data/archdom.js
+engine/data/letgo.js
+engine/data/deep_psyche.js
 engine/data/sabcard.js
 engine/data/hcxcard.js
 engine/data/kbsay.js
@@ -25,6 +28,7 @@ engine/data/gloss.js
 engine/data/onboarding.js
 engine/data/crisis.js
 engine/data/registers.js
+engine/data/canonrec.js
 engine/data/codes.js
 engine/data/safe.js
 engine/pct.js
@@ -38,6 +42,7 @@ engine/plan.js
 engine/avatar.js
 engine/trace.js
 engine/tracesummary.js
+engine/traceedit.js
 engine/insight.js
 engine/schema.js
 engine/journey.js
@@ -46,6 +51,7 @@ engine/practice.js
 engine/valuefelt.js
 engine/loop.js
 engine/pracex.js
+engine/pracshare.js
 engine/exdepth.js
 engine/intake.js
 engine/intakemore.js
@@ -71,11 +77,15 @@ engine/outbox.js
 engine/profiles.js
 engine/codes.js
 engine/registers.js
+engine/canonrec.js
+engine/sonification.js
 engine/export.js
 engine/charfield.js
 engine/rise.js
 engine/ritex.js
 engine/archexpr.js
+engine/archdom.js
+engine/letgo.js
 engine/showonly.js
 engine/archseed.js
 engine/sabseed.js
@@ -101,6 +111,7 @@ ui/stdash.js
 ui/summary.js
 ui/daily.js
 ui/analytics.js
+ui/avdials.js
 ui/avatarui.js
 ui/intakeui.js
 ui/release.js
@@ -109,12 +120,16 @@ ui/accountability.js
 ui/ritstage.js
 ui/ritcal.js
 ui/ritbank.js
+ui/ritweek.js
+ui/ritlaw.js
 ui/affirmui.js
 ui/cone.js
 ui/tracesummaryui.js
 ui/drills.js
 ui/summarypanel.js
 ui/knowledge.js
+ui/kbtable.js
+ui/letgopacks.js
 ui/record.js
 ui/games.js
 ui/panels.js
@@ -124,6 +139,8 @@ ui/plans.js
 ui/account.js
 ui/paywall.js
 ui/practitioner.js
+ui/praclive.js
+ui/guide.js
 ui/personas.js
 ui/rootsum.js
 ui/loopread.js
@@ -132,10 +149,12 @@ ui/railmotion.js
 ui/crisis.js
 ui/onboard.js
 ui/login.js
+ui/grapheditor.js
 ui/remind.js
 ui/srcintro.js
 ui/valuefelt.js
 ui/insightui.js
+ui/inforail.js
 ui/stksay.js
 ui/ui.js
 shell/foot.html

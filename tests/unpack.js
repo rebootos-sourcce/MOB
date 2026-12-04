@@ -40,6 +40,20 @@ const T=E.unpackAll();
 let PASS=0,FAIL=0;
 const ok=(c,m)=>{if(c)PASS++;else{FAIL++;console.log('  FAIL '+m);}};
 const booted=async p=>{try{await p.waitForFunction(()=>document.body.classList.contains('booted'),null,{timeout:12000});}catch(e){}};
+/* A MEANING IS CARRIED, NOT PRINTED. Ruled 27 November, CO-33: on a surface a
+   term's sentence reaches the person as its tooltip (a data-tip, which opens on
+   hover, tap and focus), and inline is allowed only inside a drill a press
+   opened (#rdrill). This reports both shapes for one sentence under one scope,
+   so a surface still printing it beside the term, which the builds in flight
+   have not swept yet, and a surface that has moved it into the tooltip both
+   pass, and neither run breaks. A caller that wants the future state only
+   asserts r.tip. The sentence is matched whole, character for character, the
+   way the table gate above holds a page to gloss.js. */
+const carrying=(p,sel,sentence)=>p.evaluate(([sel,sent])=>{
+ const root=document.querySelector(sel); if(!root)return {missing:true,tip:false,inline:false};
+ const tip=[root].concat(Array.prototype.slice.call(root.querySelectorAll('[data-tip]')))
+  .some(x=>(x.getAttribute('data-tip')||'')===sent);
+ return {missing:false,tip,inline:(root.innerText||'').replace(/\s+/g,' ').indexOf(sent)>=0};},[sel,sentence]);
 
 /* THE SEEDED TERMS A SURFACE MUST NOT PRINT BARE. [name, pattern, table key].
    The pattern finds the term as a symbol and the key is the table's sentence
@@ -90,7 +104,7 @@ function scan(arg){
  return {missing:false,found:found};}
 
 (async()=>{
-const b=await chromium.launch({executablePath:process.env.CHROME||'/opt/pw-browsers/chromium-1194/chrome-linux/chrome'});
+const b=await chromium.launch({executablePath:process.env.CHROME||require('playwright').chromium.executablePath()});
 require('./net.js').guardBrowser(b);
 const sentences=Object.keys(T).map(k=>T[k]);
 const run=(p,sel,rules)=>p.evaluate(scan,{sel,rules,table:T,sentences});
@@ -124,8 +138,11 @@ for(const [w,h,wn] of [[1600,1000,'1600'],[390,844,'390']]){
  const lead=await p.evaluate(()=>document.querySelector('.s-story').innerText);
  ok(/The blueprint you were born on reads earth, which is the Architect root, on life path 9, the one who completes\./.test(lead),
   'the lead sentence still reads as the owner heard it');
- ok(/symbolic reading is a meaning an old system gives to a date or a name, and nothing in your body is measured/.test(lead),
-  'the reading says it is a symbolic reading and not a measurement');
+ /* the meaning of "symbolic reading" is CARRIED or said, from the table's own
+    sentence: the tooltip is the ruled shape, and the inline sentence is the
+    old one the Summary rebuild has not swept yet */
+ const sym=await carrying(p,'.s-story',T['symbolic reading']);
+ ok(sym.tip||sym.inline,'the reading carries what a symbolic reading is, as a tooltip or beside it, in the table\'s sentence: '+JSON.stringify(sym));
 
  /* ---- the blueprint card, with its fold open ---- */
  await p.evaluate(()=>{document.querySelectorAll('.sg-drive details').forEach(d=>d.open=true);});
@@ -222,29 +239,24 @@ for(const [w,h,wn] of [[1600,1000,'1600'],[390,844,'390']]){
  ok(carriers.every(heldOnly),'every dotted carrier on the Summary says only sentences the table holds: '+carriers.filter(s=>!heldOnly(s)).slice(0,3));
 
  /* ---- the Compass: every pole, phrase by phrase ---- */
- await p.evaluate(()=>setTab(TAB.COMPASS)); await p.waitForTimeout(700);
- /* the axis rows only. Round RB put the poles on no axis on the same panels,
-    and they are checked on their own just below */
- const axs=await p.evaluate(()=>Array.prototype.map.call(document.querySelectorAll('.cn-nr[data-cnax]'),function(x){
-  return {q:x.querySelector('.cn-nq').textContent,t:x.getAttribute('data-tip')||'',ti:x.getAttribute('title')||''};}));
- ok(axs.length===E.MIRROR.length,'the Compass lists every axis, saw '+axs.length);
- /* ROUND RB. Every pole on no axis is named on the panels, and its word carries
-    the pole's own line from the recipe table as its meaning, never the Heart
-    axis's sentence (Akhenaten's Light is not the axis called Light) */
- const offs=await p.evaluate(()=>Array.prototype.map.call(document.querySelectorAll('.cn-nr[data-cnpole]'),function(x){
-  return {k:x.getAttribute('data-cnpole'),q:x.querySelector('.cn-nq').textContent,t:x.getAttribute('data-tip')||''};}));
+ /* THE POLES' MEANINGS ARE ON THE CLIMB'S RAIL NOW, 30 November. The
+    side columns that listed the axes and the poles on no axis are cut with
+    the Figure, and every one of those poles is a station on the climb. So
+    each pole on no axis is read off its rail entry: its own line from the
+    recipe table is in its hover, and a press opens its card, which leads
+    with that line. The axis sentences went with the axis rows; the drills
+    below still carry every phrase's meaning, pole by pole. */
+ await p.evaluate(()=>{setTab(TAB.COMPASS);}); await p.waitForTimeout(700);
  const offWant=E.compassOffAxis().map(x=>x.k);
- ok(offs.map(x=>x.k).join()===offWant.join(),'the Compass names every pole on no axis, in the roster order, saw '+JSON.stringify(offs.map(x=>x.k)));
- offs.forEach(o=>ok(o.t===E.recipeOf(o.k).line+'.','pole '+o.k+' ('+o.q+') carries its own line as its meaning, has "'+o.t.slice(0,60)+'"'));
- ok(await p.evaluate(()=>!!document.querySelector('#cone .cn-grp i')),'and the caption over them says why they carry no number');
  for(const k of offWant){
-  const got=await p.evaluate(k=>{const b=document.querySelector('#cone [data-cnpole="'+k+'"]'); if(!b)return null; b.click();
-   const d=document.querySelector('#rdrill .tcx');
-   return d?{k:d.getAttribute('data-tcx'),txt:d.innerText,tips:Array.prototype.map.call(d.querySelectorAll('.ad-sub .tipu'),c=>c.getAttribute('data-tip'))}:{};},k);
+  const got=await p.evaluate(k=>{const b=document.querySelector('#clrail [data-cl="'+k+'"]'); if(!b)return null;
+   const tip=b.getAttribute('data-tip')||''; b.click();
+   const c=document.querySelector('#rdrill .cl-card, .cl-card');
+   return {tip:tip,card:c?c.innerText:''};},k);
   await p.waitForTimeout(120);
-  ok(got&&got.k===k&&got.txt.indexOf(E.recipeOf(k).line)>=0,'pressing pole '+k+' on the panel opens its behaviour panel, saw '+(got&&got.k));
-  ok(got&&got.tips&&got.tips.indexOf(T['axis:light'])<0,'and pole '+k+' does not borrow the Heart axis\'s meaning');}
- axs.forEach(a=>ok(a.t===T['axis:'+a.q.toLowerCase()],'axis '+a.q+' says what it measures in the table\'s sentence, has "'+(a.t||a.ti).slice(0,60)+'"'));
+  ok(got&&got.tip.indexOf(E.recipeOf(k).line)>=0,'pole '+k+' on the climb\'s rail carries its own line as its meaning, has "'+(got?got.tip.slice(0,60):'no entry')+'"');
+  ok(got&&got.card.indexOf(E.recipeOf(k).line)>=0,'and pressing it opens its card, led by that line');
+  ok(got&&got.tip.indexOf(T['axis:light'])<0,'and pole '+k+' does not borrow the Heart axis\'s meaning');}
 
  const pairsIn=(m,end)=>{const a=end==='dn'?m.dnm:m.upm; return a&&a.length?a:[];};
  const hasPair=async(pair)=>p.evaluate(a=>{
@@ -421,24 +433,36 @@ for(const [w,h,wn] of [[1600,1000,'1600'],[390,844,'390']]){
    'and the integrity probe sees "Your integrity is 62%" on the known bad line');
   await p.evaluate(()=>{document.getElementById('unp-bad').remove();});
 
-  /* the Analytics tiles, and every reading card with its name */
+  /* THE READING CARDS ARE RETIRED, 28 November (ui/analytics.js, ANA_MET).
+     This walked the five that printed Pull, Self-read shadow, Expression,
+     Overshoot and Installed, held at #rdrill where they were drawn, and they
+     had had no door on any page since the strip down of 27 November. With
+     them gone no surface prints Pull or Self-read shadow as a label, so the
+     walk below holds the cards that still print a reading word: the session
+     card, the axis card, the pole drill and the Compass. Overshoot and
+     Installed are still found there, and the coverage check at the end of
+     this block still asks for both. */
   await p.evaluate(()=>{try{rdClose();}catch(e){} ANA_PICK=null;ANA_TRAIL=[];setTab(TAB.ANALYTICS);});
   await p.waitForTimeout(500);
-  await hold('Analytics readings','#ana .ana-tiles');
-  for(const k of ['lawsq','pull','ex','jq','pole']){
-   await p.evaluate(k=>{ANA_PICK=null;ANA_TRAIL=[];anaGo('met',k,true);},k); await p.waitForTimeout(200);
-   await hold('Analytics card '+k,'#ana');}
-  /* the session card, the axis card and a mask card */
-  await p.evaluate(()=>{ANA_PICK=null;ANA_TRAIL=[];anaGo('sess','0',true);}); await p.waitForTimeout(200);
-  const sess=await hold('session card','#ana');
+  ok(await p.evaluate(()=>typeof ANA_MET==='undefined'&&typeof anaMetCard==='undefined'&&anaCard(computeSeen(),{k:'met',nm:'pull'})===null),
+   'the retired reading cards are gone: no ANA_MET, no anaMetCard, and the met kind draws no card');
+  /* the session card, the axis card and a mask card. No roster record
+     carries a session, so two are written first, or the session card opens
+     on "Not running now" and holds nothing */
+  await p.evaluate(()=>{CURP.history=(CURP.history||[]).concat([snapshot(CURP),snapshot(CURP)]);
+   ANA_PICK=null;ANA_TRAIL=[];anaGo('sess','1',true);}); await p.waitForTimeout(200);
+  const sess=await hold('session card','#rdrill');
   ok(['overshoot','installed'].every(t=>sess.found.some(f=>f.term===t)),'the session card prints Overshoot and Installed, so the gate has something to hold: '+JSON.stringify(sess.found.map(f=>f.term)));
   await p.evaluate(()=>{ANA_PICK=null;ANA_TRAIL=[];anaGo('axis',CHILD[0].nm,true);}); await p.waitForTimeout(200);
-  const ax=await hold('axis card','#ana');
+  const ax=await hold('axis card','#rdrill');
   ok(ax.found.some(f=>f.term==='installed'),'the axis card prints Installed');
   await p.evaluate(()=>{var r=compute();ANA_PICK=null;ANA_TRAIL=[];
    if(lockSees('mask')&&r.maskRing&&r.maskRing.length)anaGo('mask',r.maskRing[0].nm,true);}); await p.waitForTimeout(200);
   (await carriersOf()).forEach(c=>{(said[c.w]=said[c.w]||new Set()).add(c.say);});
-  await p.evaluate(()=>{ANA_PICK=null;ANA_TRAIL=[];anaGo('rung','sab',true);}); await p.waitForTimeout(200);
+  /* a saboteur's own card, where the saboteur ring's card stood until The
+     chain was removed, 27 November */
+  await p.evaluate(()=>{var r=computeSeen();ANA_PICK=null;ANA_TRAIL=[];
+   if(r.sabs&&r.sabs.length)anaGo('chain',r.sabs[0].nm,true);}); await p.waitForTimeout(200);
   (await carriersOf()).forEach(c=>{(said[c.w]=said[c.w]||new Set()).add(c.say);});
   /* the pole drill, the energy drill and the Compass with its record */
   await p.evaluate(()=>{ANA_PICK=null;ANA_TRAIL=[];setTab(TAB.FIELD);});
@@ -454,9 +478,16 @@ for(const [w,h,wn] of [[1600,1000,'1600'],[390,844,'390']]){
   const cn=await hold('Compass reading and record','#rdrill');
   const cnt=await p.evaluate(()=>document.getElementById('rdrill').innerText.replace(/\s+/g,' '));
   ok(!/\bintegrity\s+(is\s+)?\d+%/i.test(cnt),'the Compass does not call the r.Ig figure integrity: '+(cnt.match(/.{0,40}integrity is.{0,20}/i)||[''])[0]);
-  ok(cnt.indexOf(T['integrity'])>=0,'the Compass still says what integrity is, in the table\'s sentence');
+  /* inside the drill a press opened, inline is allowed, so the sentence may
+    stand in the text or be carried by a term in it */
+  const intg=await carrying(p,'#rdrill',T['integrity']);
+  ok(cnt.indexOf(T['integrity'])>=0||intg.tip,'the Compass still says what integrity is, in the table\'s sentence, inline in the drill or as a tooltip');
   await p.evaluate(()=>{try{rdClose();}catch(e){}});
-  ['pull','overshoot','installed','self-read shadow'].forEach(t=>ok(seenW.has(t),'the walk finds '+t+' printed somewhere, so the gate has something to hold: saw '+Array.from(seenW)));
+  /* Pull and Self-read shadow left the walk with the reading cards, 28
+     November, and nothing prints either as a label now; if one comes back
+     the glossed check above holds it wherever it lands. */
+  ['overshoot','installed'].forEach(t=>ok(seenW.has(t),'the walk finds '+t+' printed somewhere, so the gate has something to hold: saw '+Array.from(seenW)));
+  ok(!seenW.has('pull')&&!seenW.has('self-read shadow'),'no walked surface prints Pull or Self-read shadow as a label since the reading cards were retired, saw '+Array.from(seenW));
 
   /* ONE SENTENCE EACH, across every carrier the walk opened */
   SEVEN.map(x=>x[0]).concat(TWO.map(x=>x[0])).forEach(w=>{

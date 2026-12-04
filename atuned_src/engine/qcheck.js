@@ -323,7 +323,9 @@ function srcVet(cand,ctx){
  var qOf=function(x){return normMap(qcAsked(qcSplit(String(x)).bare)).s.trim();};
  var nq=qOf(q), rep=!!nq&&(ctx.asked||[]).some(function(a){return qOf(a)===nq;});
  var closed=!!(claim&&(claim.state==='rejected'||claim.state==='corrected'));
- var stop=need==='unclear';
+ /* clarification waits for the ledger to say what is unclear and that it
+    matters (out.clarify, engine/evidence.js, SK2, 29 November) */
+ var stop=need==='unclear'&&!(L&&L.clarify);
  add(10,'necessary now',!ctx.passed&&!rep&&!closed&&!stop,
   ctx.passed?'the person moved on':(rep?'already asked in this entry':
   (closed?'the person already answered this claim':'nothing has said what is unclear')));
@@ -393,6 +395,48 @@ var SRC_RESTATE={family:'clarification', need:'asked', dim:null, q:'What part ke
 function srcRestate(ctx,target){
  return srcVet({q:SRC_RESTATE.q, base:SRC_RESTATE.q, family:SRC_RESTATE.family, need:SRC_RESTATE.need,
   dim:SRC_RESTATE.dim, target:target||null},ctx);}
+/* SOURCE AI ASKS WHOSE IT IS, the CLARIFY family chosen by Source AI itself,
+   29 November, TASKS.md SK2's second half. The family's own line, "What do
+   you mean by that?", word for word, after the person's own stretch said
+   back, the one the page's aside already quotes ("you feel useless"). Only
+   when the ledger says the unclear word is material (out.clarify): it is
+   the only feeling in the conversation, so nothing else is being asked
+   about. The newest one, because that is what the person is writing about
+   now (evThread's rule for a claim). Through all ten points like any
+   question, so it is asked once in an entry (point 10) and never after
+   Move on. Returns srcVet's result, or null when there is nothing to ask. */
+function srcClarify(ctx){
+ var L=ctx&&ctx.ledger; if(!L||!L.clarify)return null;
+ var row=null;
+ (L.ev||[]).forEach(function(r){if(r.unclear&&(!row||r.s>row.s))row=r;});
+ if(!row)return null;
+ var lead='You said \u201c'+String(row.quote||row.text).trim()+'\u201d.', f=SRC_FAMILY[0];
+ return srcVet({q:lead+' '+f.q, base:f.q, family:f.family, need:f.need, dim:f.dim, target:null},ctx);}
+/* THE FIRST RESPONSE SAYS THE WEIGHT REGISTERED, 29 November, TASKS.md SK13.
+   The package's anchor, 06_DIALOGUE_TDD.md, is "It sounds like you're still
+   carrying that." Two parts of it are this house's own and are kept:
+   carrying, the word the product already uses for a charge a person holds
+   ("the heaviest story still carrying", ui/avatarui.js), which is a
+   physical picture with mass in it, and the second person. Two parts are
+   not: "It sounds like" is a hedge in front of a fact the engine did read,
+   and E7 says confidence comes from the sentence stopping; and "still"
+   claims the weight has been there a while, which is true only when an
+   earlier entry is behind the claim (REPEATED, evSeamState). So:
+
+     once   You are carrying that.         a claim heard in this entry
+     again  You are still carrying that.   heard here and in an earlier one
+
+   The team's pick, open to the owner on the live build. Said once in a
+   conversation, after the person's own words are said back, never about a
+   claim they turned down, corrected or are not sure of, and only when it
+   passes the three points a said line answers to (srcVetSay). Returns the
+   line or ''. Pure. */
+var SRC_ACK={once:'You are carrying that.', again:'You are still carrying that.'};
+function srcAck(ctx,target){
+ var L=ctx&&ctx.ledger, c=L&&L.claims&&target?L.claims[target]:null;
+ if(!c||!(c.mentions>0)||['rejected','corrected','unknown'].indexOf(c.state)>=0)return '';
+ var line=c.earlier>0?SRC_ACK.again:SRC_ACK.once;
+ return srcVetSay(line,ctx,target).ok?line:'';}
 /* A LINE THAT SAYS AND DOES NOT ASK, section 23's Mirror and Name. Three of
    the ten points are about any line Source AI says, not only a question: the
    quotes are the person's (3), nothing is diagnosed (6), and no claim is

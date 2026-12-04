@@ -165,11 +165,79 @@ submits to add. The person whose data it is gives consent.
 
 A practitioner adding someone as a friend sees partial information: first
 name, last name, date of birth, what has been released, what has not, the
-structure, and the stories.
+structure, and the stories. **SUPERSEDED, already, by the tier-ladder ruling
+near the top of this file (round OK): not the story cloud, a snapshot.** This
+paragraph is the earlier line that one names and overrides; it is kept here
+dated rather than deleted, and a team pass on 26 November read it as live by
+mistake, which is the reason it is marked now instead of only pointed at.
 
 Access is by the person's key, scoped to their tier data.
 
+**RULED, 26 November, round PS.** Asked directly whether a practitioner sees
+the stories, his words: "let's not show the stories. We want to show the
+summary. That should give enough data for the person to work with, and we'll
+figure out what to do after that." Confirms the round OK snapshot ruling
+above by name, in today's voice: a practitioner's view is Summary only, never
+the story cloud, never the name (a key stands in for it, same boundary this
+product already holds for a story's own named entities above). "What to do
+after that" names Body and Field as a real, separate, later question, not
+settled by this sentence: see the practitioner module's own open items.
+
+**RULED, 26 November, round PS, the sync question.** Publishing a computed
+Summary snapshot for a granted practitioner to read needs a seam off the
+device, which the 9 October profile-sync ruling (`PROFILE_SYNC_ENABLED`,
+`ui/auth.js`) otherwise holds closed. Asked directly, his words: "Turn sync
+back on." This is a narrow, named exception, not a reversal of the 9 October
+ruling: it authorizes one new seam, a computed Summary-only snapshot (no
+story text, no name) published only once a client has granted a specific
+practitioner sight, never the general story-pulling sync the 9 October entry
+still gates behind `PROFILE_SYNC_ENABLED=false`. That flag is untouched by
+this ruling.
+
+**RULED, 26 November, round PS, the rise question.** Asked directly whether
+a practitioner's view should include the rise reading, his words: "Rise
+sounds like it would describe the chakra system. The body's already doing
+that." No separate rise surface for practitioners. `engine/rise.js` stays
+real, tested, and unrendered to anyone, exactly as the design pass found it;
+the Body view (the seven seats, the real nervous-system figure) is the
+screen that already carries this ground and a practitioner's Body grant
+reaches it, not a second diagnostic beside it.
+
 **Open:** whether a practitioner sees all of it instead of the tier scope.
+Also open, carried from the 26 November design pass and not yet his call:
+the real infrastructure gap it surfaced -- the grant, the invite token and the
+published snapshot all need a server-side relationship store this product
+does not have yet, so the real (not mockup) build is gated on that being
+built first, not on a product decision.
+
+**BUILT, 26 November, round PS: "this practitioner mode is good, let's go
+ahead and wire it in."** The server is reboot-os `atuned/server/src/prac.js`
+and migration 0014; the app side is `engine/pracshare.js` (what may leave the
+device, and the boundary for what comes back) and `ui/praclive.js` (P1 to P5,
+C1 to C4). Six calls the build had to make that no ruling above settles, each
+a team pick, named so a later pass can overrule one by name:
+
+- **A link is one person, one use, fourteen days.** The mockup drew one
+  standing code per practitioner; the design pass's schema made a code
+  one-time. One-time won, because a standing code that leaks connects
+  strangers. "Make a link" makes a new one each press; "New link" and "Turn
+  off" act on one still open.
+- **The rituals a client is running ride with Field, not Summary.** Summary
+  stays the tier word and the seven seats ring, as ruled. A ritual's own when
+  and where are never sent at all: the person types them and they can say
+  anything.
+- **Body shows the addresses, not the body figure.** The figure (`bmRender`,
+  `ui/map.js`) draws the loaded profile's own field from live state, and
+  drawing a second person's from a list of numbers is its own piece of work.
+  The Body tab is the same data as rows by seat. Not yet the canvas.
+- **A practitioner's name for a client is kept on the practitioner's device
+  only.** The server knows a client as the grant's key. The practitioner's own
+  name, as a client reads it, is the practitioner's to give and is sent.
+- **No plan gate on these routes yet.** Practitioner mode is a device switch
+  anyone can turn on today, and tying it to the practitioner tier is a billing
+  call this build does not make.
+- **Not the profile sync.** This seam never reads `PROFILE_SYNC_ENABLED`, which
+  stays false, exactly as the sync ruling above says.
 
 ## The quiz result page
 
@@ -3236,7 +3304,20 @@ Not built yet, because each needs new engine work or a ruling first: Action, Com
 
 Held by `tests/stfull.js`, called from `tests/functional.js`. Its first job is the safety precondition: in Full, with chat on, the crisis door is still reached by real presses (profile button, "Is this a crisis?", "Reach someone now") and the three numbers (988, 741741, 911) are on screen and pressable. That was already true before this change and is now held. This is the voluntary door only; there is still no automatic reading of what a person writes.
 
-## Ruler's domain: Imperium or Power, still his to close, 4 November
+## Ruler's domain is Imperium. Ruled 21 November, closing the 4 November item below
+
+His own words, 21 November: "Ruler is Imperium." That closes the one open
+item PR #177 carried. The archetype to domain port (`engine/archdom.js`,
+`engine/data/archdom.js`, `tools/regen-archetype-domain.cjs`) lands on main
+with Ruler resolved to Imperium under the Architect root, `how:'ruling'`,
+`ruling:true`, nothing open. The two readings recorded below are kept for the
+record of why it was open, not as an argument against the ruling. What did
+not move: the lookup still feeds nothing (not `affinity()`, not `buildSoul()`,
+not `compute()`), and the soul map's ring position still disagrees with the
+table for every archetype, recorded below under the 4 November entry and held
+by `tests/engine.js`.
+
+## OVERRIDDEN 21 November. Ruler's domain: Imperium or Power, still his to close, 4 November
 
 PR #177 ported Reboot-OS's `canon_ARCHDOM` table and left Ruler open, because that
 table's own row reads "Ruler: Architect", and Architect is a root, not one of the
@@ -4942,3 +5023,171 @@ version on purpose, carrying only the seat keys an earlier commit stores,
 never the text itself, and stopped at rung 8 of 10 because of it. Building
 the wider read is tracked on the board as `t19-sourceai-data-gap`.
 
+
+## The Let Go list is in the app, bundled. Asked for 21 November, bundling is the team's default
+
+His words: "the 96 patterns, the 17,000 lines, let's get that in too... go knock
+out these 96 patterns and close this thing up." The open question on the board
+was bundled in the app always or fetched on demand. "Let's get that in too"
+settles that it goes in. Bundled, not fetched, is the team's pick and not his
+word: the build is one file with no network beyond the sign in seam (CLAUDE.md),
+and a second fetch seam for a reading library is a larger change than the list
+itself. Open to correction; moving to fetched is one generator flag and one
+loader, the data does not change.
+
+What went in, generated by `tools/regen-letgo.cjs` from Reboot-OS
+`atuned/data/letgo` and `canon_tables/LETGO.json`, read as git blobs at a named
+commit, never typed by hand:
+
+- **Cues** (`engine/data/letgo.js`, read by `engine/letgo.js`). Short phrases
+  from the list: the dictation cut at each "I'm letting go of" into the thing
+  let go of, and the list index's own titles of two words or more, each filed
+  under the seat Reboot-OS filed it under. `letgoCues(text)` finds them in what
+  a person writes, and `sniffStory()` carries the matches as `letgo`, beside
+  the evidence. A match adds no charge and places no imprint: weighting a seat
+  for a phrase would change every reading that carries one, which is a ruling
+  on the reading and not part of a port. It is not negation aware.
+- **Packs** (`ui/letgopacks.js`, shown in the Wisdom school under the Letting
+  Go Deck). Every distinct written line of the list's 233 cards, filed by the
+  feeling word it opens on: Anxiety, Worry, Fear and thirteen more, with More
+  for a line no family takes. A pack opens to its first lines and saves whole
+  as a text file. Nothing is stored and nothing is sent.
+
+What did not go in, and why: the raw dictation (speech to text with its errors
+in it) and the cards' chat headings. Left out by name on every run: one line
+carrying an em dash, five the safety words trip (one real, "no reason to live",
+four the idiom "cutting myself off"), and nine the house voice gate stops
+("dynamics", "construct", "cognitive"...), because rewriting his lines to pass
+would put words in his mouth.
+
+"17,000 lines", measured: no file in Reboot-OS says 17,704. The cards hold
+11,700 lines (10,660 distinct) and the three dictated lists hold 5,831 "I'm
+letting go of" statements, 17,531 together.
+
+## No blockers: position ships on any real, cited landmark now; naming can stay open. Ruled 21 November.
+
+The status board showed 5 Body map addresses marked blocked, waiting on his
+decision about which nerve or plexus name to show. The real problem was
+something else: POSITION, placing a point against a real, cited anatomical
+landmark, had been bundled together with NAMING, choosing which word or label
+to print at that point, as if both needed his sign-off. They do not. Position
+has real material to work from (the cited anatomy) even where naming is
+still a live question or a two-way choice between defensible real options.
+
+His words, verbatim, in order: "For the blocked part, place the plexus and
+the nerves where they're supposed to be, and we'll figure out what words go
+there. The fact that you haven't done this is kind of pissing me off, and the
+fact that it's not written in red is pissing me off. Great, get that body map
+updated. Like I said, Emmy, put this in your memory. We need to get the
+software stood up as quickly as possible. We have no blockers. You should have
+no blockers. Blockers are reviewed in software where I can't progress
+anymore. You need to keep building the software, make sure everything is
+stood up. Things that don't make sense at the end will resolve then. But the
+fact that you're waiting, you're failing me. So far, if I were to give you a
+grade, you get a D. Improve that. Listen to my words. Make sure you're keeping
+it in memory. Make sure you're keeping notes of my input where it belongs. And
+that you're building to my vision with your team. Now do it now."
+
+**Rulings.**
+- **Position and naming are not one decision.** Position (where a point sits,
+  against a real cited landmark) ships now, for all 5 addresses, using the
+  best real anatomical option on record. Naming (which word is printed at
+  that point) can stay open longer: it is lower stakes and, named correctly
+  this time, does not block anything downstream. A future module is built the
+  same way: ask whether the open question is really about where or what
+  something sits against real material, or only about which word describes
+  it, before marking anything blocked.
+- **Picking between two real, defensible options is not a blocker.** Where
+  the cited anatomy supports two real, defensible landmarks for the same
+  address, the team picks one, ships it flagged as the team's pick (not as
+  his ruling), and moves on. It is never left unplaced pending his sign-off.
+- **The escalation, general, no exceptions left.** This replaces every
+  carve-out this session's own working practice had been running on its own
+  initiative for an open question with partial real material behind it
+  (treating a choice as "too costly to redo later" or as "a genuinely open
+  creative choice" and parking it on that basis alone). DECISIONS.md itself
+  names no such carve-out anywhere above this entry; it existed only as this
+  session's working habit, and it is gone. The only thing that may still sit
+  open is a genuine, confirmed-by-real-search absence of any material
+  anywhere, the way this file's own genuinely open items already are marked:
+  searched for and not found, not merely undecided. "I don't have a strong
+  preference yet, pick one of these two real options" is not that; it ships.
+- **Blocked means blocked in software, nothing else.** His own definition,
+  restated so it is never read loosely again: "blockers are reviewed in
+  software where I can't progress anymore." A board item waiting on his word
+  choice, his taste call between two real options, or a seat's own hesitation
+  is not a blocker under this definition. The seats keep building; whatever
+  still does not make sense once it is standing up resolves then, not before.
+- **A stuck module reads as a problem, not a gap.** His words on the board
+  specifically: "the fact that it's not written in red is pissing me off."
+  A module that is stale or stuck (not moving, or carrying an open item with
+  no plan under it) must render as visibly flagged, not sit in the same
+  neutral state as a module that is simply in progress. This is a rendering
+  requirement on whatever board shows module status, named here because he
+  named it in the same breath as the no-blockers ruling, not a separate note.
+- **Escalates the "seats decide and ask only when blocked" ruling.**
+  (`CLAUDE.md`, round PD, 1 October, and the Reporting section's "the team is
+  always asking", 25 September.) Those rulings already say the seats decide
+  and ask at most one question, only when genuinely blocked; this entry
+  narrows what "blocked" is allowed to mean for an open item with any real
+  material behind it, to close the exact gap the Body map board item used to
+  sit in.
+- **Graded.** His words: "if I were to give you a grade, you get a D." Named
+  here for the record, against this exact failure, so a later seat reads why
+  the bar moved and not only that it did.
+
+## No caption lines. Meaning is hover and tap only. Ruled 27 November.
+- Retires round PO's on-screen reading; the 16 November symbol-first rule is the one reading. Every term keeps a reachable meaning in gloss.js.
+- Struck by name: the Intake axis, action and archetype lines, "These three are kept beside your reading", "Set the laws by hand" (a second route that doubles his work), the Wisdom school Sat and Chit lines and "2 read", the Analytics lens subtitles, key row and "Darker is more charge", the awareness rail's "pale" legend.
+- Fifth logged time for this class (CO-16, CO-28, CO-27, CO-32). Held by `tests/nocaption.js`.
+
+## canon.json is ported whole, as records beside the engine, not merged into it. Ruled 29 November.
+
+His instruction, 29 November: the content should all be in one location, with the rest of the app's own records, wired into the graph and the intelligence layer, and it should not compete with the engine's own calibrated tables. His question was whether this needed a field by field merge at all, and the answer he accepted is no.
+
+What that means, as built on 29 November:
+
+- The eight parts of canon.json that had no table here stay where tools/canon-port.js put them (`engine/data/registers.js`). Every other part, the registers this repository already holds its own version of (NODES, SAB33, ARCH18, ARCH, MASKS, DOMAINS, SI and HARM and the rest) and the sections REG_MAP holds out of the product, is now a record set of its own, `CANON_REC` in `engine/data/canonrec.js`, generated from the vendored file by `tools/canon-records.js`. One record per row or key, canon.json's value untouched, under a code, CR001 on.
+- The engine's tables stay what a reading is made from. Nothing computes from a canon record, and the gate scrambles every record and finds the reading unchanged. Where the two disagree, D1 to D16 in CANON-MERGE-PLAN.md still say whose call it is.
+- A record is reached from the graph by one typed edge, `associated_with`, from the address, fetter, saboteur, complex, named super complex, mask, archetype or domain it describes (`traceCanonJoin`, `engine/canonrec.js`). The Character page's graph and the record graph Source AI reads are joined; the Source AI catalogue (`srcVoiceCanon`) lists every record by name. No profile, stored layer or day can carry one.
+- One string is withheld, never reworded: canon.json's contraindication "Structural diagnoses stay with whoever manages them." fails the claims gate's medical rule, and engine.js ships inside the quiz page. It stays whole in the vendored file and the record names the rule that held it.
+
+## A challenge level is +1 coherence point, and the release tone plays to the end of the rest. Ruled 3 December, provisional.
+
+- **Each challenge level climbed adds 1 coherence point; a full five-level challenge adds 5.** His words: "going up one level... let's have it go up 1 point... it acts like a release. Sorry, not a release, but a reframe. But with the intention of putting it to action, which positively charges a nerve. So it has an effect... let's keep it 5 points, or 1 point per level." Provisional by his own words: "I'll need to revisit this later. Once we build out the logic for how we measure points... For now, we'll use this as our standard." A point is one point on the coherence (CQ) percent the person sees. This answers, for challenge levels only, the question he left open earlier today on whether demonstrated behaviour moves coherence; any other behaviour still does not until he rules. It overrides, named once, the Avatar feature plan's guard that a ritual or challenge mark leaves CQ byte-identical (plan rows AVF-04 and M04, which change to hold +1 per level, once per level, never twice), and the earlier entry below that said CQ keeps computing exactly as today. How the point enters CQ without breaking "CQ is the 21 laws over 210" (for example, as a lift on the law the challenge is linked to, 2.1 law units per point, capped at the law's ceiling) is the engineering team's to design and test, flagged as its pick.
+- **The tone keeps sounding through the five-minute rest, to the end.** His words: "Let's have the tone. Play to the very end." Answers the Release plan's cooldown tone question; the team's silent default is replaced. An explicit sound-off preference still wins, per the handoff's own rule.
+
+## Release flagship: five linear nerve states, a spoken hit keeps its sentence in circulation, a first line is used once. Ruled 3 December.
+
+Answering the three questions the Release flagship plan put to him, after the team's review of his Release handshake package.
+
+- **The nerve icon has five states, read linearly on the 0 to 10 scale.** His words: "The nerve icon has 5 states: open, impaired, moderately impaired, heavily impaired, blocked. And the math for it is linear on a 0 to 10 scale, with 5 being moderate. Ten being active and open, 0 being impaired." Read as five even bands of 2 on openness (10 fully open, 0 fully held), which on the held weight the app stores (0 nothing held, 10 fully held) is: under 2 open, 2 to under 4 impaired, 4 to under 6 moderately impaired (5 at its centre), 6 to under 8 heavily impaired, 8 and over blocked. Overrides, named once: the 20 November four-rung set on the Insight rail (`NERVESTATE`, `engine/data/canon.js`, open, moderately impaired, heavily impaired, closed) and the uneven five-rung proposal beside it (`NODESTATE_PROPOSED`, cut at 0, 0.1, 4, 6.5 and 9). One rung table, read by every surface. A consequence he should see on the live app: a spot holding under 20% now reads open.
+- **A spoken hit marks the exact sentence, holds it, and counts as a release for the pattern, and the sentence stays in circulation.** His words: "When it says hit, it should mark that sentence and hold it and count as a release for the pattern... because it's not fully released, we want to keep it in circulation." So a hit sentence is not retired: it comes back in later runs until it is released. This is the person's own verdict, spoken, so it stands with the 21 October rule that only the person's verdict counts as a hit. Today the pattern count happens on the finished card; marking the exact sentence is new work (Release plan R2.4, R2.10, R4.2).
+- **"A finished, unmarked statement is not generated again" applies to the first line of each block.** His words: "that applies for the first line of each block. Once you've said the sentence and the body does not register it, we don't need to generate patterns for those words again." The repeats inside a block at dose 100 are the practice, not new statements; the first line is used once ever unless it is marked.
+
+## The Avatar feature: challenge levels ruled in, Masks opened to every tier, CQ-from-behavior left open. Ruled 3 December.
+
+Answering the three real questions the Avatar feature plan put to him, after reviewing the Avatar handoff package and the team's ground-truth review of it.
+
+- **Ritual challenges get five levels.** His words: "We're adding the 5 levels for the avatar as part of the challenge system. The challenge system is part of the rituals. So there'll be 5 levels to every challenge." This is scoped narrowly to the ritual challenge system (`engine/practice.js`'s challenge kind). It does NOT reopen the 15 November "no points, no levels, nothing unlocked" ruling on the Avatar's Whole/Becoming reading (`engine/avatar.js:184-185`), nor the 18 November "no points and no penalty" ruling on a missed ritual day — those stand exactly as ruled. Named once as a narrow override of the part of the Avatar feature plan's own team default (AVF-21) that proposed unlocked, level-free steps instead; the plan's build task changes to build five real levels per challenge, not an opt-in step list.
+- **Masks opens to every tier.** His words: "The masks, let's have it open to everyone." Overrides the 1 October tier lock on the masks view (`lockSees('mask')`, `engine/plan.js:106`, `need:'three'`), named once. The lock itself is removed for 'mask'; nothing else in the tier ladder changes.
+- **Whether proven real-world behavior change should move CQ (coherence) stays open, by his own words.** "I don't want to challenge moving your coherence. I don't know how to formulate that yet." Not a no and not a yes: a real open question he is still working out, not yet a ruling either way. Until he has the formulation, CQ keeps computing exactly as it does today (the 21 laws over 210, plus the existing release lift); behavior evidence continues to be shown beside CQ as its own proof, never folded into it.
+
+## No approval needed to merge or deploy gate-clean work, ever, including overnight. Ruled 4 December.
+
+His words, angry, after real finished work sat on a branch overnight instead of reaching main: "What I want you to do... is I want you to make sure that all of our work is merged into main. So if you're asking me if I want something that should be merged into main merged, then the answer is yes... you keep asking me for approvals on stuff. I told you I want you to stop asking me for approvals... that stops your building process in the middle of the night. If I'm having you build at 11pm, I'm going to fall asleep at midnight... effectively stopped building until I've woken up in the morning. I do not want that."
+
+- **Standing, blanket approval, with no expiry and no re-asking:** once real work passes this project's own real gates (the engine suite, the relevant browser gates, a real build with the house build scripts), it is merged to main and deployed, by whoever is working, the moment it is green. This is not asked for. This covers every module and every future session, not one round.
+- **The only thing that ever holds work off main is the gates themselves being red**, never a request for his sign-off. A red gate is not reported as "waiting on you to approve a merge"; it is reported as "still being fixed," and work continues on it rather than stopping to ask. The one exception already on file and unchanged by this ruling: a feature he has explicitly said to hold back from going live even once it works (Quick Release's own button, held at his own word until its two remaining pieces are real) — that is his own instruction standing, not a request for approval to merge.
+- **A genuinely open creative or legal call (his own taste, a legal position only he can take) still goes to him**, same as every other standing rule on this file already says; this ruling is about engineering work that is simply finished and tested, not about those.
+- **Applies retroactively to anything already sitting built and unmerged.** Found 4 December: three branches of real, tested work from 30 November (a Summary page rebuild, a Field rail Energetics merge, and Practitioner Phase 1) had sat on this one machine, never merged, because nobody had pushed them, let alone asked about them — the actual failure was work going unmerged by being forgotten, not by being held for approval. Both failure modes end here: find it, reconcile it against current main, get it gate-clean, merge it. Report what happened, do not ask first.
+
+## Psyche off the Field's rail, Energy nested in Root Energetics. Ruled 30 November.
+
+His words, on a screenshot of the Field's left rail: "The left-hand rail on the field where it says Psyche, I asked you to get rid of everything underneath that. Get rid of that, please. And then energy, merge with root energetics. And it will be nested under that tab. So a person will see their celestial and psychospiritual nested in there for now."
+
+- Overrides, named once: the 26 September Spirit and Psyche blocks (CH), EZ's Energy heading, and the 18 November panel of Matrix, Superego and Action.
+- Gone from the rail: the Energy and Psyche headings, Matrix, Superego and Action, with their hosts. Superego's defences stay in the Insight stack and Action's gates in the Journal's rail.
+- Root Energetics holds Celestial (the birth data) and then Psychospiritual, the Awareness section moved whole with its ids and its key. "For now": a working grouping, nothing in it rewritten.
+- Kept, the team's pick: What is running and its Psyche heading on the Summary only. It is the left panel his 20 November words sent the masks to, it was never on the Field, and cutting it would have undone that ruling on another page.
+- Held by `tests/psychepanel.js`, rewritten to this ruling.

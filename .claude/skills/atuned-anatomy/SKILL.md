@@ -106,8 +106,9 @@ source as the endpoints, drawn as a curve.
 
 ## Four resolution tiers. Pick one before starting a pass, name which tier a change is in.
 
-    1  Eyeball        (today's state for 28 addresses, and some of the 80
-                       with wrong names). Free. Not defensible if challenged.
+    1  Eyeball        (BMPROP, whose rows are this tier; empty since 30
+                       November, and tests/anatomy.js group 2 prints how
+                       many it holds). Free. Not defensible if challenged.
     2  Landmark-sourced   Every point gets a named bony landmark, a
                        measured fraction, and a citation to a real atlas
                        page. Cheap (labor only). Makes every point
@@ -387,6 +388,180 @@ glossopharyngeal, cervical ganglia, nerve to subclavius) stay in BMPROP:
 giving `ANATSPINE` a real cervical point is the same owner's call group 9
 already names, and extending it here without that call would draw a
 guess, not a sourced position.
+
+**Used, later 21 November: the owner ruled, and eight addresses moved into
+ANAT.** His words: "place the plexus and the nerves where they're supposed
+to be, and we'll figure out what words go there... We have no blockers."
+Placement and naming are split from here on: an address with any real
+landmark is placed, and its name stays his call. What moved, each cited in
+figure.js beside its row:
+
+    ANATSPINE   two neck knots read off BMSPINE, C1 at 13 and C7 at 19,
+                prepended. Every level at T4 or below reads the same
+                segment it always did, so nothing already placed moved.
+                tests/anatomy.js group 7 now accepts a knot at a seat
+                height OR on BMSPINE's own label for that level, and
+                research.js RULER carries the two. Group 9's held gap
+                closes at C1 and C7 and stays open below.
+    70          C2, the angle of the jaw (p.31, p.33-34)
+    68          C2 to C3, the pharyngeal plexus (p.165)
+    72          C4.5, the chain from the superior ganglion to the stellate (p.185)
+    74          T1, the first rib where the subclavius rises (p.413; the
+                nerve itself is still unlabelled on every page read)
+    57          T4 to T5, down the sides of the pericardium
+    23          S3, the middle of S2 to S4 (p.470)
+    46          T9, the xiphisternal joint (p.214, p.216, p.217)
+    40          L1, one unit to the person's left, on the aorta (p.328).
+                A team pick open to his correction: the other real option
+                was a false merge onto 16's point.
+
+Every offset from the midline on these rows is BMPROP's own, carried over
+unchanged from the prototype he approved (FW, 27 September), because `v:`
+takes a typed offset and no page read gives one. That is said at each row.
+Still in BMPROP after this, read off group 2: the rows with no level or
+landmark on any page read (the thigh, the visceral plexuses with no
+vertical landmark, the thoracic vagus).
+
+**Used, 29 November: BMPROP down to the rows no page reaches, and the
+ambiguous names a page settles.** Read off parts pulled from the same Drive
+folder (`16MeAJTOyeorPc7ACw6QXv_XyFBaOFJSI`) with the Drive connector's
+`download_file_content`, which saves the PDF to disk rather than into the
+conversation, then `pdftotext -layout` and `pdftoppm` for the plates. Each
+part has its own offset, so "about 14 pages ahead" below is not a rule. These
+are checked against each page's own printed number and title:
+
+    Anatomy_Atlas_90pg_02.pdf    printed = file page + 76    (p.77 to 166)
+    Anatomy_Atlas_90pg_03.pdf    printed = file page + 166   (p.167 to 256)
+    Anatomy_Atlas_Lite_Part_2    printed = file page + 169   (p.170 to 352)
+    Anatomy_Atlas_Lite_Part_3    printed = file page + 352   (p.353 on)
+    Atlas_Retry_Part_6.pdf       printed = file page + 436   (p.437 to 486)
+    Atlas_Retry_Part_7.pdf       the index, S to Z only, 8 pages
+
+Lite Part 3 is read now and is not a duplicate: it opens at p.353, the male
+and female pelvis (p.353 to 365), and runs on into the limbs. The index puts
+the sympathetic trunk at p.279 ff, 327, 333 to 335 and 471 f.
+
+The torso pages that carry the most, worth reaching for first:
+
+    p.278   posterior mediastinum, and a schematic that prints levels in
+            words: the oesophagus narrows "at the level of the cricoid",
+            "of the aortic arch" and "of the diaphragm". Item 5, the
+            pulmonary branches at the tracheal bifurcation (6).
+    p.280   greater splanchnic nerve (12) on the thoracic vertebrae, the
+            sympathetic ganglia (2, 3). The ribs are not numbered.
+    p.325   a horizontal CT printed "at the level of 12th thoracic vertebra",
+            carrying the pancreas, the superior mesenteric artery and the
+            aorta. Item 16, the splenic artery, is on the photograph above
+            it and not on the CT: check which picture a label sits on.
+    p.327   the splanchnic nerves through the lumbar part of the diaphragm
+            (4, 5) into the celiac ganglion (7). Its L2 label (22) is on the
+            X-ray, not the dissection.
+    p.334   the autonomic schematic: lesser (32), lumbar (33) and sacral (34)
+            splanchnic nerves, inferior hypogastric plexus (35), ganglion
+            impar (38), the three cervical ganglia (27, 29, 30). p.335's
+            legend is shared with this page.
+    p.335   the retroperitoneal dissection: lumbar sympathetic trunks (45,
+            60) below the position of the twelfth rib (56), the iliac crest
+            (48), the superior hypogastric plexus (13).
+    p.471   the sympathetic trunk (18) past the body of L4 (14) to the
+            promontory (17).
+    p.472   a sagittal bone photograph labelling T12, L1, L3, L5, the
+            promontory, the coccyx and the anterior superior iliac spine, the
+            spine level with the promontory; and a schematic with each
+            nerve's roots printed (iliohypogastric Th12 and L1, and so on).
+
+Placed in ANAT, each cited at its row in figure.js: 15 (L3, the middle of the
+lumbar trunk), 34 (the middle of its course, 15.5), 37 (T12), 41 and 48 (the
+celiac level, the artery each leaves from), 42 (T12, p.325), 47 (T10), 35
+(L2), 52 (the middle of the descending aorta), 51 (between the aortic arch
+and the diaphragm), 61 (T4 to T5), 60 (the second rib at T2, the way 74 reads
+the first at T1), 7 (the anterior superior iliac spine, L5 to S1), 27 (in
+front of the sacrum), and 31 onto Vitapa's chart point beside 18, through the
+superficial ring (p.218, p.220). Offsets are BMPROP's own, as on 21 November.
+Where a level is a convention and not printed (T10 for the oesophageal
+opening, L3 for the inferior mesenteric artery, the n-th rib at Tn), the row
+says so.
+
+Still in BMPROP, and why: 10 and 20, the obturator nerve into the thigh,
+whose landmark (the canal under the pubic bone, p.365, p.471) is below the
+spine ruler's last knot, and nothing sourced reaches the thigh; and 25, the
+uterovaginal plexus, which no page read labels (p.359 draws the uterus with
+the superior hypogastric plexus only). The thigh needs a sourced type of its
+own, the way the head has h:, before 10 and 20 can move.
+
+Renamed, each cited after its row in nodes.js and listed in research.js
+(AMBIG for a real name that meant two or more, OLDNAME, NOSTRUCT): 7
+Iliohypogastric Nerve, 31 Ilio-inguinal Nerve, 22 Superior Hypogastric
+Plexus, 50 Dorsal Rami of Thoracic Nerves (p.226), 59 Thoracic Sympathetic
+Ganglia, 61 Pulmonary Branches of the Vagus Nerve, 68 Pharyngeal Plexus
+(p.165), 72 Cervical Sympathetic Ganglia, 84 Greater Occipital Nerve (p.77,
+p.81, p.85), 9 Inferior Gluteal Nerve (p.483), 11 Perineal Nerve (p.471;
+p.484 item 2 is the other perineal branch), 62 Middle Cervical Cardiac Nerve
+(p.162, "great cardiac" was its older name), 27 Sacral Splanchnic Nerves
+(p.334).
+
+**A trap found: canon.json carries some nerve names.** 29, 37 and 40 have a
+page (the inferior hypogastric ganglia, p.335; the lesser splanchnic nerve,
+p.327 and p.334; the superior mesenteric plexus, p.328 and p.335), were
+renamed, and `tests/engine.js` group RG failed: they are amplifiers, and
+`vendor/reboot-os/canon.json` writes each amplifier's nerve beside it, which
+`regDiff` holds NODES to. Held back, names unchanged, the reason in the
+nodes.js header. Before renaming any address, run
+`grep -n '"<old name>"' vendor/reboot-os/canon.json`; a hit means the rename
+goes into Reboot-OS's canon first and arrives here with the next vendored copy.
+
+**Used, 30 November: BMPROP empty, five more names, three left and why.**
+The owner's word that day: finish the nerves, plexuses and positions now, and
+treat any mismatch with the fetter layer as QA afterward. Parts read, each
+offset checked against a printed page head, not assumed:
+
+    Anatomy_Atlas_Lite_Part_3    printed = file page + 352   (p.353 to 532,
+                                 and it carries the whole index from p.517)
+    Anatomy_Atlas_90pg_02.pdf    printed = file page + 76    (as logged)
+    Atlas_Retry_Part_6.pdf       printed = file page + 436   (as logged)
+
+Lite Part 3 is the lower limb as well as the pelvis, so the thigh is
+delivered: p.479 to 481 (the thigh, anterior), with the obturator nerve's two
+branches at p.481 items 27 and 28.
+
+    10, 20  the obturator nerve, placed at the obturator canal by landmark
+            and proportion. p.444 is the pelvis from in front with both
+            anterior superior iliac spines (5), the promontory (4) and the
+            canal (16) on one photograph; read at 300 dpi, the canal is
+            0.537 of the spine to spine half width out (0.571 off the pubic
+            arch) and 0.732 of it below the spines. Carried onto the figure
+            through 7's spines (L5 to S1, p.472) and 7's 5.8 offset, BMPROP's
+            own: level 28.4, 3.1 out. The skill's method, and the one typed
+            number is the one every v: row carries. Reads a little high,
+            since the photograph is a tilted pelvis.
+    25      the uterovaginal plexus. Not on any plate, and the index (Plexus,
+            p.517 on) has none: inferior hypogastric 347, 359, 472, and the
+            uterine plexus only as venous, 367. It is the inferior
+            hypogastric plexus's part for the uterus, so it stands on 3 and
+            26's chart place, as 29 does. research.js INSIDE carries it.
+
+So the old reason, "nothing sourced reaches the thigh", was wrong twice: the
+canal is above the tailbone knot on this figure, and a frontal pelvis plate
+gives it by proportion. No chart point is the obturator nerve: Lohitaksha is
+the femoral triangle (marma-validation item 12) and 112.thigh names no
+checked structure, so neither was used.
+
+Renamed, each the team's pick, open to correction, with the page beside the
+row in nodes.js: 12 Nerve to Levator Ani (the nerve unlabelled, its muscle on
+p.471 item 9 and p.364 item 17, as 74 stands on its muscle); 32 Dorsal Nerve
+of the Penis or Clitoris (p.471 item 10, p.364 item 5; the perineal is 11);
+71 Internal Branch of the Superior Laryngeal Nerve (p.162 item 8); 90 Stria
+Medullaris of Thalamus (p.108 item 14, with the hypothalamic nuclei and the
+pineal on one section; p.99 item 17, p.106 item 9); 98 Amygdala (p.107 item
+12, p.110, p.111, p.116), moved onto the amygdala end of its old axis row,
+(-23.0, -18.1), which is that row's own measured end recovered exactly.
+
+Not renamed, and why. 37: page found, canon.json holds it (above). 99: a real
+network, not a non structure; its best single hub, the precuneus, is in no
+page and not in the index, and moving 99 there needs a measured centroid; the
+two papers that print one were outside this session's network. 108: not
+anatomy in any sense (BI3b), nothing to build from. Read off tests/anatomy.js
+group 6 on the day: 3 still name no real structure, 37, 99 and 108.
 
 *(Extend this log, don't replace it, as more parts arrive or more pages
 get confirmed. Cite page numbers as PRINTED in the book, not a PDF file's

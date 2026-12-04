@@ -86,7 +86,9 @@ ok(EXPR.length===10,'10 expressions');
 ok(new Set(NODES.map(n=>n.i)).size===112,'node ids unique');
 ok(W.every(n=>BANDS.includes(n.b)),'every address seats at a known band');
 ok(SI.every(l=>BANDS.includes(l.b)),'every law seats at a known band');
-ok(W.filter(n=>!n.cf).length===1,'exactly one address has no fetter (Root_08, his open ruling)');
+ok(W.filter(n=>!n.cf).length===0,'every somatic address has a fetter, address 8 included since it was named Entitlement (Root) on 29 November');
+ok(E.BY[8].k==='Entitlement (Root)'&&E.BY[8].cf==='Anger'&&E.BY[8].a==='Privilege'&&E.BY[8].d==='Deservingness',
+ 'address 8 is Entitlement (Root), filed under Anger like the Solar Entitlement at 38, its a and d kept');
 ok(SAB33.every(r=>r[1].every(p=>p[1]<=p[2])),'every saboteur range is lo<=hi');
 
 g('2 · determinism');
@@ -525,8 +527,11 @@ g('OW1 · the character field: the 112, the seven seats, the light and the openi
  ok(A.every((a,j)=>a.sq===Math.min(10,Math.max(0,NODES[j].sq))),'sq is what compute() left on the address, held to 0 to 10');
  ok(A.every(a=>a.name&&!/_/.test(a.name)),'no stored key reaches a person, no underscore in any name');
  ok(A.every(a=>a.channel===(NODES[a.i-1].c||null)&&a.pattern===(NODES[a.i-1].cf||null)),'channel and pattern are the table\'s own');
- /* THE ONE ADDRESS WITH NO NAME */
- ok(A.find(a=>a.key==='Root_08_Unnamed').name==='Unnamed, Root 08','Root_08_Unnamed reads as Unnamed, Root 08');
+ /* THE ONE ADDRESS THAT HAD NO NAME. Address 8 is Entitlement (Root) since
+    29 November; the helper still reads the unnamed key shape for any future
+    row, and never prints a storage key */
+ ok(A.find(a=>a.i===8).name==='Entitlement (Root)'&&charAddrName('Root_08_Unnamed')==='Unnamed, Root 08',
+  'address 8 reads as Entitlement (Root), and an unnamed key still reads as Unnamed, Root 08');
  ok(charAddrName('Doubt Of God')==='Doubt of God'&&charAddrName('Self-Exclusion')==='Self-exclusion'
   &&charAddrName('Resentment (Solar)')==='Resentment (Solar)'&&charAddrName('Celiac Plexus')==='Celiac plexus'
   &&charAddrName('Sol Star')==='Sol Star'&&charAddrName('Gaia Gateway')==='Gaia Gateway',
@@ -2280,23 +2285,29 @@ g('20 \u00b7 the pattern catalog');
  const l=cardLine('Anger','m',0);
  ok(l&&l.rel.indexOf(C3_STEM)===0,'a card line is built on the strict stem');
  ok(l&&l.tru.indexOf(C3_TRUTH)===0,'and its truth on the truth stem');
- /* the port never invents. an axis with no card returns nothing. */
+ /* the port never invents. an axis with no printed card returns nothing. */
  ok(cardLine('Surprise','m',0)===null,'an axis with no printed card returns null');
  ok(cardDepth('Surprise','m')===0,'and reads zero deep');
  ok(cardLine('Anger','m',99)===null,'and a position past the card returns null');
 
- /* the nine axes cards. seven match an engine axis, two do not, and the two
-    are kept rather than merged into a neighbour. */
- ok(AXCARD.length===9,'nine axes cards, got '+AXCARD.length);
+ /* the axes cards. nine printed, seven of them on an engine axis and two
+    not, the two kept rather than merged into a neighbour; and a tenth,
+    Surprise, composed by Source AI on 29 November and marked so */
+ ok(AXCARD.length===10,'ten axes cards, got '+AXCARD.length);
  ok(AXC_UN.length===2,'two of them name no engine axis, got '+AXC_UN.length);
- ok(AXCARD.filter(c=>c.ax).length===7,'seven land on an engine axis');
+ ok(AXCARD.filter(c=>c.ax).length===8,'eight land on an engine axis');
+ ok(AXCARD.filter(c=>c.ai).map(c=>c.ax).join()==='Surprise','one is composed, and it is Surprise');
+ ok(AXC_BY.Surprise&&AXC_BY.Surprise.cop==='Readiness'&&AXC_BY.Surprise.cop===CHILD.find(c=>c.nm==='Surprise').opp,
+  'the Surprise card runs toward Readiness, CHILD\'s own opposite');
+ ok(CHILD.every(c=>AXC_BY[c.nm]||CARD_BY[c.nm]),'every one of the nine child fetters has a card');
  ok(AXCARD.filter(c=>c.ax).every(c=>axn.indexOf(c.ax)>=0),'and each of those axes is real');
  ok(AXC_UN.map(c=>c.un).sort().join()==='Grief,Receiving blocked',
   'the two unmatched keep their own names');
  ok(AXCARD.every(c=>c.track&&c.rel&&c.inst),'every axes card carries a track, a release and an install');
  ok(axLine('Fear')===C3_STEM+AXC_BY.Fear.rel,
   'the axes line is on the one stem, and the card body after it is untouched');
- ok(axLine('Surprise')===null,'and an axis with no card returns null');
+ ok(axLine('Surprise')===C3_STEM+AXC_BY.Surprise.rel,'the Surprise card is on the same stem');
+ ok(axLine('Nonesuch')===null,'and an axis with no card returns null');
 
  /* THE RELEASE READS THE SIX. relLine is what the release card prints for the
     plan key it is on, so these are the sentences a person actually runs. All
@@ -2305,7 +2316,18 @@ g('20 \u00b7 the pattern catalog');
  const ADDR=Object.values(E.BY).filter(n=>n&&n.cf);
  const byAx=ax=>ADDR.find(n=>n.cf===ax);
  const onCard=byAx('Anger'), onAx=byAx('Fear');
- const bare=ADDR.find(n=>!CARD_BY[n.cf]&&!AXC_BY[n.cf]);
+ /* every real address has a card since the Surprise card, so the strict
+    syntax is held on a stand in address whose fetter has no card */
+ ok(!ADDR.some(n=>!CARD_BY[n.cf]&&!AXC_BY[n.cf]),'no real address falls back to the strict syntax');
+ const bare={i:0,k:'Test Address',b:'Root',cf:'Nonesuch'};
+ ['Panic','Oversensitivity','Betrayal'].forEach(k=>{const n=ADDR.find(x=>x.k===k);
+  const L=n&&addrLine(n,'m',0);
+  ok(n&&n.cf==='Surprise'&&L&&L.src==='Letting go card, axis 10'&&L.ai===true&&L.rel===C3_STEM+AXC_BY.Surprise.rel&&L.tru===AXC_BY.Surprise.inst,
+   k+' runs the Surprise card, marked composed: '+(L&&L.src));
+  const R=n&&relLine(n,'Llimit',0);
+  ok(R&&R.ai===true,'and relLine carries the mark for '+k);});
+ const n8=E.BY[8], L8=addrLine(n8,'m',0);
+ ok(L8&&L8.src==='Release protocol card, Anger'&&!L8.ai,'address 8 runs the printed Anger card: '+(L8&&L8.src));
  [['a printed card',onCard],['an axes card',onAx],['no card',bare]].forEach(([what,n])=>{
   ok(!!n,'a reference address exists for '+what);
   if(!n)return;
@@ -2327,8 +2349,141 @@ g('20 \u00b7 the pattern catalog');
     sentence and the next key is the next statement */
  ok(relLine(onCard,'Rlimit',1).text===cardLine('Anger','m',1).rel,
   'line one of a pass is statement one of the card');
- ok(relLine(onCard,'Rlimit',cardDepth('Anger','m')).text===relLine(onCard,'Rlimit',0).text,
-  'a position past the card cycles rather than running off it');
+ /* 1 December: past the printed lines the generator speaks, so the side is
+    fifty long and it is the fifty that cycles, not the five */
+ ok(relLine(onCard,'Rlimit',E.C3_SIDE).text===relLine(onCard,'Rlimit',0).text,
+  'a position past the side cycles rather than running off it');
+ ok(relLine(onCard,'Rlimit',cardDepth('Anger','m')).text!==relLine(onCard,'Rlimit',0).text,
+  'and the position after the printed lines is a new line, not line 0 again');
+
+ /* THE GENERATOR, 1 December. The owner: "Source AI should be auto-generating
+    these based off of the rules that I've given it." Each check below is one
+    of his rules, held over every address and both sides, so a new address or
+    a new card is checked without a line added here. */
+ {
+  const {C3_SIDE,C3_STATE,C3_SHORT,C3_TRIG,C3_CARDTH,C3_THEME:TH,C3_GEN_TIP,c3Ent,c3Band:band}=E;
+  ok(C3_SIDE===50,'a side is the fifty of the curve, got '+C3_SIDE);
+  const words=t=>String(t).toLowerCase().match(/[a-z]+/g)||[];
+  const head=e=>c3Ent(e).w;
+  /* the pools: one word per entry, no word twice in a pole, and the two poles
+     share none, so a side drawing on its own pool cannot mix them */
+  const poolOf=p=>C3_STATE[p].flat().map(head);
+  ['m','f'].forEach(p=>ok(new Set(poolOf(p)).size===poolOf(p).length,p+' state pool repeats no word'));
+  const mset=new Set(poolOf('m')); const shared=poolOf('f').filter(w=>mset.has(w));
+  ok(shared.length===0,'the two poles share no state word'+(shared.length?': '+shared.join():''));
+  ok(C3_STATE.m.length===5&&C3_STATE.f.length===5,'a pool per band, five bands');
+  ok(Object.keys(C3_TRIG).every(t=>TH.indexOf(t)>=0)&&TH.every(t=>C3_TRIG[t]),
+   'a trigger set for every one of the ten themes and no other');
+  ok(Object.values(C3_CARDTH).every(a=>a.length>=2&&a.length<=4&&a.every(t=>TH.indexOf(t)>=0)),
+   'every card carries two to four of the ten themes, the spec\'s rule');
+  ok(CARDSET.every(c=>C3_CARDTH['card:'+c.nm])&&AXCARD.every(c=>C3_CARDTH['ax:'+(c.ax||c.un)]),
+   'and every card has its themes');
+
+  const sides=[];   /* every side of every real address */
+  ADDR.forEach(n=>['m','f'].forEach(p=>sides.push([n,p])));
+  let verb=0, gen=0, fell=0, bad=[], unmarked=[], marked=[], dup=[], cross=[], syntax=[],
+   truthLong=[], noBody=[], advice=[], bandOff=[], tdup=[];
+  const tipOK=[];
+  sides.forEach(([n,p])=>{
+   const d=cardDepth(n.cf,p)||1, axc=!CARD_BY[n.cf];
+   const own=new Set(poolOf(p)), other=new Set(poolOf(p==='m'?'f':'m'));
+   const ownShort=new Set(C3_SHORT[p].map(head));
+   const seenRel={}, seenTru={};
+   for(let i=0;i<C3_SIDE;i++){
+    const L=addrLine(n,p,i);
+    if(!L){bad.push(n.k+' '+p+' '+i);continue;}
+    if(i<d){verb++; if(L.ai&&!(axc&&AXC_BY[n.cf]&&AXC_BY[n.cf].ai))marked.push(n.k+' '+i); continue;}
+    if(!L.gen){fell++; continue;}
+    gen++;
+    if(!L.ai)unmarked.push(n.k+' '+p+' '+i);
+    if(L.aitip===C3_GEN_TIP)tipOK.push(1);
+    /* the exact syntax: the stem, one sentence, a period, nothing a template left */
+    const tail=L.rel.slice(C3_STEM.length);
+    if(L.rel.indexOf(C3_STEM)!==0||/\.\s/.test(tail)||!/\.$/.test(tail)||/undefined|null|NaN|#/.test(L.rel+L.tru))
+     syntax.push(n.k+' '+p+' '+i+': '+tail);
+    if(L.tru.indexOf(C3_TRUTH)!==0)syntax.push(n.k+' '+p+' '+i+' truth: '+L.tru);
+    /* one emotional word a line, never twice on a side, never the other pole's */
+    const w=words(tail), mine=w.filter(x=>own.has(x));
+    if(mine.length!==1)dup.push(n.k+' '+p+' '+i+' carries '+mine.length+' state words: '+tail);
+    mine.forEach(x=>{if(seenRel[x])dup.push(n.k+' '+p+' '+x+' at '+seenRel[x]+' and '+i); seenRel[x]=i;});
+    if(w.some(x=>other.has(x)))cross.push(n.k+' '+p+' '+i+': '+tail);
+    /* the band climbs: the state word sits in the band of its position */
+    const b=E.C3_BAND.indexOf(band(i+1));
+    if(mine.length&&C3_STATE[p][b].map(head).indexOf(mine[0])<0)bandOff.push(n.k+' '+p+' '+i+' '+mine[0]);
+    /* a body in every release line */
+    if(!/ in my [a-z ]+ when /.test(tail))noBody.push(n.k+' '+p+' '+i+': '+tail);
+    /* never advice: every line is said in the first person about the person,
+       so a second person or a should is a line telling them what to do */
+    if(/\b(you|your|should|try to|need to|remember to)\b/i.test(L.rel+' '+L.tru))advice.push(n.k+' '+i);
+    /* the truth: its first sentence fits a pass (relRefTail takes eight words),
+       and its emotional word is new on the side */
+    const tfirst=L.tru.slice(C3_TRUTH.length).split(/\.\s/)[0].replace(/\.$/,'');
+    if(tfirst.split(/\s+/).length>8)truthLong.push(tfirst);
+    const tw=i>=40?c3Ent(C3_SHORT[p].find(e=>c3Ent(e).s===tfirst)||{s:'',w:'?'}).w:mine[0];
+    if(seenTru[tw]!==undefined)tdup.push(n.k+' '+p+' '+tw); seenTru[tw]=i;
+    if(i>=40&&!ownShort.has(tw))tdup.push(n.k+' '+p+' '+i+' short truth not from the pool: '+tfirst);
+   }});
+  ok(bad.length===0,'every position on every side returns a line'+(bad.length?': '+bad.slice(0,3).join(' | '):''));
+  ok(fell===0,'no generated position falls back to cycling a printed line, '+fell+' did');
+  ok(gen===sides.reduce((s,[n,p])=>s+C3_SIDE-(cardDepth(n.cf,p)||1),0),
+   'every position past the printed lines is generated, '+gen+' lines, against '+verb+' printed');
+  ok(unmarked.length===0,'every generated line is marked as Source AI\'s'+(unmarked.length?': '+unmarked[0]:''));
+  ok(tipOK.length===gen,'and carries the generator\'s own tip, '+tipOK.length+' of '+gen);
+  ok(marked.length===0,'no printed line of his is marked'+(marked.length?': '+marked[0]:''));
+  ok(syntax.length===0,'every generated line keeps the stem and one sentence'+(syntax.length?': '+syntax[0]:''));
+  ok(dup.length===0,'one state word a line and none repeated on a side'+(dup.length?': '+dup.slice(0,2).join(' | '):''));
+  ok(cross.length===0,'no side borrows the other pole\'s words'+(cross.length?': '+cross[0]:''));
+  ok(bandOff.length===0,'each state word sits in its position\'s band'+(bandOff.length?': '+bandOff[0]:''));
+  ok(noBody.length===0,'every generated release names a place in the body'+(noBody.length?': '+noBody[0]:''));
+  ok(advice.length===0,'no generated line turns into advice'+(advice.length?': '+advice[0]:''));
+  ok(truthLong.length===0,'every generated truth\'s first sentence fits a pass'+(truthLong.length?': '+truthLong[0]:''));
+  ok(tdup.length===0,'no truth word repeats on a side, and the last ten are the short pool'+(tdup.length?': '+tdup.slice(0,2).join(' | '):''));
+
+  /* a word his printed side already says is never said again by Source AI */
+  const anx=ADDR.find(n=>n.cf==='Anticipation');
+  const said=new Set(words(CARD_BY.Anticipation.m.rel.join(' ')+' '+CARD_BY.Anticipation.m.tru.join(' ')));
+  let again=[];
+  for(let i=5;i<C3_SIDE;i++){const L=addrLine(anx,'m',i);
+   const w=words(L.rel.slice(C3_STEM.length)).filter(x=>poolOf('m').indexOf(x)>=0);
+   w.forEach(x=>{if(said.has(x))again.push(x);});}
+  ok(said.has('overwhelmed')&&again.length===0,
+   'the Anxiety card says overwhelmed and doomed, and the generator does not say them again'+(again.length?': '+again.join():''));
+
+  /* his lines are untouched and in place: the printed five, and the axes card's one */
+  ok(CARDSET.every(c=>['m','f'].every(p=>{const n=ADDR.find(x=>x.cf===c.ax);
+   return c[p].rel.every((r,i)=>{const L=addrLine(n,p,i);
+    return L.rel===C3_STEM+r+'.'&&L.tru===C3_TRUTH+c[p].tru[i]+'.'&&!L.gen&&L.src==='Release protocol card, '+c.ax;});})),
+   'every printed line is at its own position, word for word, on both sides');
+  ok(Object.keys(AXC_BY).filter(ax=>!CARD_BY[ax]).every(ax=>{const n=ADDR.find(x=>x.cf===ax);
+   return !n||['m','f'].every(p=>{const L=addrLine(n,p,0);return L.rel===C3_STEM+AXC_BY[ax].rel&&L.tru===AXC_BY[ax].inst&&!L.gen;});}),
+   'every axes card\'s statement and install stay at position 0 on both sides');
+
+  /* the same key is the same sentence: built twice, and from a copy of the
+     address, nothing differs */
+  const n0=ADDR[17], again2=ADDR.map(n=>Object.assign({},n));
+  let moved=0;
+  for(let i=0;i<C3_SIDE;i++)['Rlimit','Llimit','Rtruth','Ltruth'].forEach(ch=>{
+   const a=relLine(n0,ch,i).text, b=relLine(again2[17],ch,i).text, c=relLine(n0,ch,i+C3_SIDE*3).text;
+   if(a!==b||a!==c)moved++;});
+  ok(moved===0,'the same key is the same sentence, rebuilt, copied or a cycle on, '+moved+' moved');
+  /* an address with no index and a seat the table does not name (a record
+     from before either) is seeded by its name and placed on the pole's own
+     body list, and is still the same sentence twice */
+  const loose={k:'Pride',b:'Nowhere',cf:'Anger'}, l1=addrLine(loose,'m',20), l2=addrLine(Object.assign({},loose),'m',20);
+  ok(l1&&l1.gen&&l1.rel===l2.rel&&/ in my (jaw|shoulders) /.test(l1.rel),
+   'an address with no index or known seat is seeded by its name, on the pole\'s body: '+(l1&&l1.rel.slice(C3_STEM.length)));
+  /* a pool that runs dry answers with the printed line, never a repeat */
+  const plan=E.c3Plan({key:'card:Dry',v:5,txt:C3_STATE.m[2].map(e=>c3Ent(e).w).join(' ')},'m');
+  ok(plan.slice(20,30).every(x=>x===null)&&E.c3Gen(onCard,{key:'card:Dry',v:5,txt:''},'m',25)===null,
+   'a band whose every word the side already says generates nothing there');
+  /* and the release and truth of a position are paired on one state word */
+  const pr=addrLine(onCard,'m',23), sw=words(pr.rel.slice(C3_STEM.length)).find(x=>poolOf('m').indexOf(x)>=0);
+  ok(sw&&pr.tru.indexOf(sw)>0,'a generated truth answers its own release, on '+sw+': '+pr.tru);
+  /* the strict syntax is still what an address with no card says */
+  ok(!addrLine(bare,'m',7).gen&&!addrLine(bare,'m',7).ai,'an address with no card is never generated for');
+  const all2=JSON.stringify([C3_STATE,C3_SHORT,C3_TRIG,E.C3_IDENT,E.C3_TFRAME,E.C3_MOD,E.C3_EASE,C3_GEN_TIP]);
+  ok(!/[—–]/.test(all2)&&all2.indexOf('108')<0,'the generator\'s tables carry no dash and never say 108');
+ }
  ok(relLine(null,'Rlimit',0)===null,'no address, no line, never an invented one');
 
  /* the house voice applies to ported text too */
@@ -2497,6 +2652,29 @@ ok(MIRROR.some(m=>m.k==='IL'&&m.up==='Grace'&&m.dn==='Shadow'),'light is Grace a
  ok(CIRCLES.length===9&&CIRCLES.every((c,i)=>c.c===i+1),'nine circles in order');
  ok(CIRCLES.every(c=>c.by&&c.p&&c.at),'each circle names its governor, its pattern and its seat');
  ok(CASCADE.length===6,'six cascade states, got '+CASCADE.length);
+ /* THE CASCADE WEARS SIX MARKS SINCE THE DARK READ DRAWS IT, 27 November.
+    The six names are held as test data so a rename is a named diff, and each
+    mark is held distinct from every other mark the compass hands a screen, so
+    a state can never borrow a figure's icon by accident. */
+ {ok(CASCADE.map(c=>c.nm).join('|')==='The Zombie|The Drone|The NPC|The Energy Vampire|The Demon|The Devil',
+   'the six cascade states keep their names and their order, saw '+CASCADE.map(c=>c.nm).join('|'));
+  const bare=CASCADE.filter(c=>typeof c.ic!=='string'||!/^M\d/.test(c.ic)).map(c=>c.nm);
+  ok(bare.length===0,'every cascade state carries a path mark'+(bare.length?'  bare: '+bare.join(', '):''));
+  ok(new Set(CASCADE.map(c=>c.ic)).size===CASCADE.length,'and no two cascade states share one');
+  const others=[].concat(MIRROR.map(m=>m.ic),MIRROR.map(m=>m.dic),MASTERS.map(m=>m.ic),
+   BLUEPRINT.map(b=>b.ic),CIRCLES.map(c=>c.ic),E.PATHS.map(p=>p.ic),E.PATHS.map(p=>p.dic)).filter(Boolean);
+  const clash=CASCADE.filter(c=>others.indexOf(c.ic)>=0).map(c=>c.nm);
+  ok(clash.length===0,'and none wears a mark another compass figure already wears'+(clash.length?'  '+clash.join(', '):''));
+  /* ON THE 24 GRID, read off the absolute commands only. The arcs here write
+     their flags packed ("110 5.2" is 1, 1, 0 and 5.2), which a number regex
+     reads as a hundred and ten, so a probe walking relative arcs would report
+     a mark off the grid that is drawing correctly. Checked against a known
+     bad case: an M at 30 fails it. */
+  const offGrid=d=>(d.match(/[MLHV][^A-Za-z]*/g)||[]).some(seg=>
+   (seg.slice(1).match(/-?\d*\.?\d+/g)||[]).map(Number).some(v=>v<0||v>24));
+  ok(offGrid('M30 2L4 4')&&!offGrid('M12 2L4 4'),'the grid probe fails a known bad mark and passes a good one');
+  const off=CASCADE.filter(c=>offGrid(c.ic)).map(c=>c.nm);
+  ok(off.length===0,'and every cascade mark sits on the 24 unit grid'+(off.length?'  off: '+off.join(', '):''));}
 
  /* the position on an axis is read, not asked */
  ok(mirrorAt(0,10)===100,'a clear seat with full integrity sits at the coherent pole');
@@ -3323,10 +3501,12 @@ g('25 \u00b7 the key. one thought line, at an address, by way of a channel');
  ok(meterKey(7,'Rlimit',0)!==meterKey(8,'Rlimit',0),'and two addresses are still two');
 
  /* THE CEILING. 107 releasable addresses, four channels, fifty lines. */
+ /* 108 since 29 November, when address 8 was named Entitlement (Root) and
+    took the Anger fetter: it was 107 while that address had none */
  const releasable=W.filter(n=>n.cf).length;
- ok(releasable===107,'a hundred and seven addresses carry an axis, got '+releasable);
- ok(releasable*4*LINES_PER_CH===21400,
-  'so the product holds twenty one thousand four hundred units of new ground, got '
+ ok(releasable===108,'every one of the 108 somatic addresses carries an axis, got '+releasable);
+ ok(releasable*4*LINES_PER_CH===21600,
+  'so the product holds twenty one thousand six hundred units of new ground, got '
   +(releasable*4*LINES_PER_CH));
 
  /* THE CURSOR IS READ, NEVER STORED. A stored cursor and a stored key list are
@@ -4066,6 +4246,17 @@ console.log('\n28 · no title is a truncation');
   ok(ks.every(k=>/^[A-Za-z0-9_-]{25,}$/.test(F[k].id)&&/\.mp4$/.test(F[k].file)&&F[k].file.indexOf(F[k].n+' ')===0),
    'and each names a Drive file id and an mp4 whose title starts with its own number');
   ok(F.E07.n===8&&F.E08.n===7,'Transmutation is film 8 and Cause and Effect film 7, kept by code');}
+ /* A STRAY SPACE INSIDE A NAME, 21 November. E75 read "Meta- Awareness", a
+    line break from the book's layout kept as a space, and the table of
+    universal laws (ui/kbtable.js) prints every name on a tile of its own. */
+ ok(E.HARM.every(x=>!/\S- \S/.test(x.t)),'no universal law name carries a space after a hyphen');
+ ok(byc('E75')==='Meta-Awareness','E75 is Meta-Awareness, one word');
+ /* THE THREE THE BOOK HAS NOT CONFIRMED. The table draws a tile dashed and
+    says "Not yet confirmed in the book" off its own text, the words "pending
+    confirmation", never off a list of codes. So the list is held here: the
+    day kb.js confirms one and drops the words, this names which. */
+ const pend=E.HARM.filter(x=>/pending confirmation/i.test(x.d||'')).map(x=>x.c).join(',');
+ ok(pend==='E65,E67,E68','the unconfirmed universal laws are E65, E67 and E68: '+pend);
 }
 
 console.log('\n29 · every archetype is seated');
@@ -5475,14 +5666,21 @@ g('36b · the fitted CQ model, reproduced from the simulation that fitted it');
  ok(r1(w5.CQ,1)===50&&r1(w5.DQ,1)===0&&r1(w5.PULL,3)===0&&r1(w5.EX,1)===50,
   'every law 5, nothing held: CQ 50, DQ 0, pull 0, expression 50, got '
   +[w5.CQ,w5.DQ,w5.PULL,w5.EX].map(v=>v.toFixed(3)).join(', '));
- ok(r1(w5h.CQ,1)===50&&r1(w5h.DQ,1)===47.9&&r1(w5h.PULL,3)===0.413&&r1(w5h.EX,1)===29.4,
-  'every law 5, heavily loaded: CQ 50, DQ 47.9, pull 0.413, expression 29.4, got '
+ /* MOVED 29 November, on purpose, when address 8 was named Entitlement (Root)
+    and took the Anger fetter: a heavily loaded field now carries charge at
+    108 addresses where it carried it at 107, so the loaded figures rise. Read
+    off this gate's own run on that change; the blank row above did not move.
+    They were DQ 47.9, pull 0.413, expression 29.4 at law 5, DQ 35.2, pull
+    0.199, expression 80.1 at law 10, and 16 addresses at 7 or more, now 19. */
+ ok(r1(w5h.CQ,1)===50&&r1(w5h.DQ,1)===48.6&&r1(w5h.PULL,3)===0.422&&r1(w5h.EX,1)===28.9,
+  'every law 5, heavily loaded: CQ 50, DQ 48.6, pull 0.422, expression 28.9, got '
   +[w5h.CQ,w5h.DQ,w5h.PULL,w5h.EX].map(v=>v.toFixed(3)).join(', '));
- ok(r1(w10h.CQ,1)===100&&r1(w10h.DQ,1)===35.2&&r1(w10h.PULL,3)===0.199&&r1(w10h.EX,1)===80.1,
-  'every law 10, heavily loaded: CQ 100, DQ 35.2, pull 0.199, expression 80.1, got '
+ ok(r1(w10h.CQ,1)===100&&r1(w10h.DQ,1)===35.7&&r1(w10h.PULL,3)===0.206&&r1(w10h.EX,1)===79.4,
+  'every law 10, heavily loaded: CQ 100, DQ 35.7, pull 0.206, expression 79.4, got '
   +[w10h.CQ,w10h.DQ,w10h.PULL,w10h.EX].map(v=>v.toFixed(3)).join(', '));
- ok(w5h.SQ.filter(v=>v>=7).length===16&&w10h.SQ.filter(v=>v>=7).length===0,
-  'and the heavy one at law 5 has 16 addresses at 7 or more where the one at law 10 has none');
+ ok(w5h.SQ.filter(v=>v>=7).length===19&&w10h.SQ.filter(v=>v>=7).length===0,
+  'and the heavy one at law 5 has 19 addresses at 7 or more where the one at law 10 has none, got '
+  +w5h.SQ.filter(v=>v>=7).length+' and '+w10h.SQ.filter(v=>v>=7).length);
 
  /* THE 112, AND THE FOUR OUTSIDE. SQ is one value per address in NODES order,
     and the four field anchors take the mean of the seat they extend. */
@@ -6570,10 +6768,51 @@ g('40 · the seat tone is the seat\'s own, and it is off until turned on');
  const back=validateProfile(old);
  ok(back.ok&&back.profile.ui.tone===false,
   'a profile saved before the switch existed loads with it off, filled from the blank');
- ok(back.ok&&back.profile.ui.quiet===false&&back.profile.ui.model===false,
-  'and the two preferences beside it are untouched');
+ const register=E.releaseRegister;
+ const rows=NODES.map(n=>({n,l:register(n,'linear'),h:register(n,'harmonic')}));
+ const valid=rows.every(({n,l,h})=>/^Field/.test(n.b)?l.hz===null&&h.hz===null:
+  [l.hz,h.hz].every(hz=>Number.isFinite(hz)&&hz>=396&&hz<=963));
+ const different=rows.filter(({l,h})=>l.hz!==h.hz).length;
+
+ /* Register contract: provenance is part of the result, not merely a label.
+    Keep the two models separate and never guess a missing anatomical point. */
+ const sources=/^(head-coordinate|spine-coordinate|chart-coordinate)(-clamped)?$/;
+ const anchors=E.PMBANDS.map(b=>({y:b.yp,hz:E.seatHz(b.b)})).sort((a,b)=>a.y-b.y);
+ const low=Math.min(...anchors.map(a=>a.hz)),high=Math.max(...anchors.map(a=>a.hz));
+ ok(anchors.length===7&&anchors.every((a,i)=>Number.isFinite(a.y)&&Number.isFinite(a.hz)&&
+  (i===0||(a.y>anchors[i-1].y&&a.hz<anchors[i-1].hz))),
+  'acoustic register has seven strictly ordered reference anchors');
+ ok(rows.every(({n,l,h})=>l.source===h.source&&(/^Field/.test(n.b)?
+  l.source==='field-unassigned':l.source==='seat-fallback'||sources.test(l.source))),
+  'both models agree on coordinate, fallback or field provenance');
+ ok(rows.filter(({l})=>l.source==='seat-fallback').every(({n,l,h})=>
+  l.hz===E.seatHz(n.b)&&h.hz===l.hz),'unmeasured addresses retain their canonical seat frequency');
+ ok(rows.filter(({l})=>l.source.endsWith('-clamped')).every(({l,h})=>
+  (l.hz===low||l.hz===high)&&l.hz===h.hz),'clamped coordinates resolve to identical boundary anchors');
+ ok(rows.filter(({n})=>/^Field/.test(n.b)).length===4&&
+  rows.filter(({n})=>/^Field/.test(n.b)).every(({l,h})=>l.hz===null&&h.hz===null),
+  'four field anchors have no acoustic carrier');
+ ok(rows.every(({l,h})=>l.hz===null||h.hz<=l.hz+.000001),
+  'geometric interpolation never exceeds the linear interpolation between positive anchors');
+ ok([null,{}, {i:0},{i:113},{i:1.5},{i:'1'}].every(n=>register(n,'linear')===null)&&
+  [null,'unknown','LINEAR'].every(mode=>register(NODES[0],mode)===null),
+  'invalid address IDs and unknown register modes fail closed');
+ ok(rows.every(({n,l,h})=>JSON.stringify(l)===JSON.stringify(register(n,'linear'))&&
+  JSON.stringify(h)===JSON.stringify(register(n,'harmonic'))),
+  'register results are deterministic for the canonical address and mode');
+ const legacy=JSON.parse(JSON.stringify(bp));delete legacy.ui.audioV2;legacy.ui.voice=true;
+ const migrated=validateProfile(legacy);
+ ok(back.ok&&back.profile.ui.quiet===false&&back.profile.ui.model===false&&valid&&different>0&&
+  migrated.ok&&migrated.profile.ui.tone===true&&migrated.profile.ui.voice===false,
+  'other preferences preserved; both address registers bounded; legacy tone remains without implicit voice, '+different+' differing addresses');
  console.log('  '+BANDS.map(b=>b+' '+seatHz(b)).join(', '));
 }
+
+g('Sonification · shared register and semantic link contract');
+{const r=require('./sonification-contract.js')(E);ok(r.checks>0,'sonification contract '+r.checks+' assertions');}
+{const fs=require('fs'),path=require('path');const read=f=>fs.readFileSync(path.join(__dirname,'..','atuned_src','ui',f),'utf8');
+ const r=require('./sonification-interaction.js')(read('sound.js'),read('map.js'));
+ ok(r.checks>0&&r.failures===0,'sonification source interaction contract '+r.checks+' assertions');}
 
 g('41 · the twenty one on every history row, and a record from before still loads');
 /* Ruled 26 September, answering BW Q2: keep the twenty one law values on the
@@ -7433,8 +7672,9 @@ g('LL · practitioner mode, the switch and its integer');
   'and it is a boolean on the way in, as every preference beside it is');
  /* THE INTEGER IS APPENDED AND NOTHING BEFORE IT MOVED. Written out in full
     rather than counted, because this is the one table in the product where a
-    changed value is the defect and not the product growing. */
- ok(JSON.stringify(E.TAB)==='{"STORY":0,"SUMMARY":1,"FIELD":2,"ENERGY":3,"ANALYTICS":4,"INTAKE":5,"KNOW":6,"GAMES":7,"COMPASS":8,"SETTINGS":9,"RITUAL":10,"MASKS":11,"PRACTITIONER":12,"QUESTIONS":13,"ACCOUNT":14}',
+    changed value is the defect and not the product growing. Imprints, 15,
+    appended 27 November when Discover split in two. */
+ ok(JSON.stringify(E.TAB)==='{"STORY":0,"SUMMARY":1,"FIELD":2,"ENERGY":3,"ANALYTICS":4,"INTAKE":5,"KNOW":6,"GAMES":7,"COMPASS":8,"SETTINGS":9,"RITUAL":10,"MASKS":11,"PRACTITIONER":12,"QUESTIONS":13,"ACCOUNT":14,"IMPRINTS":15,"ENERGETICS":16}',
   'Practitioner is 12 and every integer before it holds its value, '+JSON.stringify(E.TAB));
 }
 
@@ -8081,6 +8321,10 @@ require('./trace.js')(E,ok,g);
    sibling file on purpose (see its own header). Its gate is its own file
    too, reporting through this one's ok() the same way. */
 require('./tracesummary.js')(E,ok,g);
+/* the rest of canon.json as records, and their join to the graph,
+   engine/data/canonrec.js and engine/canonrec.js, 29 November. Its own file,
+   reporting through this one's ok() the same way */
+require('./canonregistry.js')(E,ok,g);
 /* the loop read over it, engine/loop.js: the one read of the graph a screen
    asks. Its own file, reporting through this one's ok() */
 require('./loop.js')(E,ok,g);
@@ -8121,7 +8365,7 @@ require('./relhit.js')(E,ok,g);
  ok(again.added===0&&again.held===it.length,'and replaying them on every save is safe: nothing added, all held, '+JSON.stringify({added:again.added,held:again.held}));
 })();
 
-g('SK1 · what the person answered in the Journal is kept on the entry, a seat and an answer, never a correction\'s words');
+g('SK1 · what the person answered in the Journal is kept on the entry, a seat and an answer, and since 29 November a correction\'s words');
 {
  /* SK1, 16 November. A verdict was page memory and srcFresh threw it away at
     Commit. evKept is the one writer, vEntryVerdicts the boundary, and the
@@ -8132,7 +8376,8 @@ g('SK1 · what the person answered in the Journal is kept on the entry, a seat a
     recorded for ob. */
  const {evLedger,evVerdict,evKept,evKeptMax,EV_KEEP_FIX,EV_VERDICT,K2BAND,ENT_KEYS,ENT_VERDICT_KEYS,OB_NEVER,
   blankProfile,saveProfile,validateProfile}=E;
- ok(EV_KEEP_FIX===false,'the correction\'s own words are not kept: the privacy words for them do not exist yet');
+ /* 29 November: the privacy words now say it (SRC_VSTAT in ui/storyui.js, ACC_HELD in ui/account.js), and the flag is on */
+ ok(EV_KEEP_FIX===true,'the correction\'s own words are kept, now the privacy words say so');
  const text='I was afraid all night. I felt so guilty about it.';
  const L=evLedger(text,[],{});
  const heard=Object.keys(L.claims).filter(k=>L.claims[k].mentions>0);
@@ -8144,9 +8389,9 @@ g('SK1 · what the person answered in the Journal is kept on the entry, a seat a
   const r=evVerdict(vs,x[0],x[1],x[2]); if(r.ok)vs=r.verdicts;});
  vs=vs.concat([{seat:'spleen',v:'no'},{seat:a,v:'maybe'}]);
  const kept=evKept(vs,L);
- ok(JSON.stringify(kept)===JSON.stringify([{seat:a,v:'yes'},{seat:b,v:'fix'}]),
+ ok(JSON.stringify(kept)===JSON.stringify([{seat:a,v:'yes'},{seat:b,v:'fix',fix:'it is shame, not guilt'}]),
   'one row a seat and the last answer wins, in the order each was first answered; a seat this entry did not read, an unknown seat and an unknown answer are not kept, got '+JSON.stringify(kept));
- ok(kept.every(r=>!('fix' in r))&&JSON.stringify(kept).indexOf('shame')<0,'a correction keeps its seat and its answer and none of the words typed');
+ ok(kept.filter(r=>'fix' in r).length===1&&kept[1].fix==='it is shame, not guilt','a correction keeps its seat, its answer and the words typed, trimmed, and nothing else does');
  ok(JSON.stringify(evKept([],L))==='[]'&&JSON.stringify(evKept(vs,null))==='[]','nothing answered, or no ledger, keeps nothing');
  const lv=evLedger(text,[],{verdicts:vs});
  ok(lv.claims[b].state==='corrected'&&lv.claims[b].verdict.fix==='it is shame, not guilt',
@@ -8171,7 +8416,9 @@ g('SK1 · what the person answered in the Journal is kept on the entry, a seat a
  refuse([{seat:a,v:'maybe'}],'is not an answer','an answer the ledger does not take');
  refuse([{seat:a,v:'no'},{seat:a,v:'yes'}],'repeats '+a,'a seat twice, which the writer cannot produce');
  refuse([{seat:a,v:'no',text:'x'}],'may not carry text','a key nobody declared');
- refuse([{seat:b,v:'fix',fix:'it is shame'}],'which this build does not keep','a correction carrying its own words while the privacy words do not exist');
+ refuse([{seat:a,v:'yes',fix:'it is shame'}],'belongs only to a correction','words on an answer that is not a correction');
+ {const x=validateProfile(withEnt(ent([{seat:b,v:'fix',fix:'it is shame'}])));
+  ok(x.ok&&x.profile.story.entries[0].verdicts[0].fix==='it is shame','a correction carrying its own words loads exactly as written, errs '+JSON.stringify(x.errs||[]));}
  refuse(Object.keys(K2BAND).concat(['x']).map(k=>({seat:k,v:'no'})),'more than the '+evKeptMax(),'a record longer than one answer a seat');
 }
 
@@ -8742,6 +8989,17 @@ g('PO · unpack every symbol: the meaning table and the pole meanings');
    'each of the four defences has its own mark, plain path data, and no mark stands for a defence the Field does not draw');
   ok(FOURD.every(n=>/^[A-Z][a-z]+ is /.test(T['superego:'+n.toLowerCase()]||'')&&T['superego:'+n.toLowerCase()].indexOf(n)===0),
    'each defence has a sentence that opens on its own name');
+  /* EVERY AMPLIFIER ROW, NOT ONLY THE FOUR THE PANEL DRAWS. Judgment and
+     Comparison rejoined AMPLIFIER as rows five and six with no superego:
+     sentence, so unpackOf(nm,'superego') fell through to '' and a drill opened
+     on either address by any route said nothing about the defence (the board's
+     superego-two-symbols-unexplained, fixed at fc67a0df). The check above holds
+     FOURD only, a typed list, so it stayed green across that hole and would
+     again. This one reads the table. */
+  {const bare=E.AMPLIFIER.filter(a=>{const s=unpackOf(a.nm,'superego');
+    return s!==T['superego:'+a.nm.toLowerCase()]||s.indexOf(a.nm+' is ')!==0;}).map(a=>a.nm);
+   ok(E.AMPLIFIER.length>FOURD.length&&bare.length===0,
+    'every one of the '+E.AMPLIFIER.length+' amplifier rows has its own superego sentence, opening on its name, bare: '+JSON.stringify(bare));}
   /* the figure under a symbol is the charge held at its place, and the sentence says so and nothing larger */
   ok(FOURD.every(n=>/the charge held at its place in the body|no story reaches its place in the body yet/.test(T['superego:'+n.toLowerCase()])),
    'every defence sentence says its figure is the charge at its place in the body, never how much of the defence a person shows');
@@ -8759,9 +9017,16 @@ g('PO · unpack every symbol: the meaning table and the pole meanings');
      any screen asked for it, which the skeptic found: a sentence no surface can
      reach is dead data that rots. Each tier keeps its own entry. tests/
      psychepanel.js holds the other half, that every entry the round added has a
-     caller in the page. */
-  ok(!Object.prototype.hasOwnProperty.call(T,'chain')&&['saboteur','complex','hyper complex','super complex'].every(k=>T[k]),
-   'there is no meaning entry for the chain that no screen asks for, and each of its four tiers keeps its own');}
+     caller in the page.
+     AND NOW ONE SCREEN DOES, 29 November: the info rail's Chain header
+     (railChain, ui/inforail.js) reads unpackOf('chain') on hover, tap and
+     focus, so the entry is back with a caller, and the rule above holds by
+     checking the caller rather than the absence: an entry with no reader
+     still fails here. */
+  {const src=require('fs').readFileSync(require('path').resolve(__dirname,'..','atuned_src','ui','inforail.js'),'utf8');
+   ok(/^A chain is /.test(T.chain||'')&&/unpackOf\('chain'\)/.test(src)
+    &&['saboteur','complex','hyper complex','super complex'].every(k=>T[k]),
+    'the chain\'s meaning entry has its one caller, the info rail\'s Chain header, and each of its four tiers keeps its own');}}
  /* the two anatomy words among the seat spots carry a sentence that names them */
  ok(E.FLOWSEAT.filter(s=>/notch|sternum/i.test(s.seat)).every(s=>T['spot:'+s.k]&&T['spot:'+s.k].toLowerCase().indexOf(s.seat.replace(/^the /,'').toLowerCase())>=0),
   'every anatomy word among the seat spots has a sentence naming it');
@@ -8777,6 +9042,15 @@ g('PO · unpack every symbol: the meaning table and the pole meanings');
   const via=E.GLOSS.filter(g=>T[g.t.toLowerCase()]===first(g)), left=E.GLOSS.filter(g=>!T[g.t.toLowerCase()]);
   ok(via.length>0,'the glossary reaches the meaning table: '+via.length+' GLOSS words carry their own first sentence, '
    +'and these carry none: '+JSON.stringify(left.map(g=>g.t)));}
+ /* EVERY PAYWALL RING'S MEANING IS IN THIS TABLE. pwMean (ui/paywall.js)
+    tries the ring's name, then singular, and falls back to SIGHT's own lock
+    line when none resolves, which is what the registers ring did until
+    fc67a0df gave 'register' its entry (the board's paywall-registers-no-entry).
+    A fallback is still a sentence on screen, so the page gate's tip check
+    stayed green while the ring read a second source. This holds the table end. */
+ {const sing=g=>{const nm=g.nm.replace(/^the /,''); return [nm,nm.replace(/es$/,''),nm.replace(/s$/,'')];};
+  const bare=E.SIGHT.filter(g=>g.built!==false&&!sing(g).some(t=>unpackOf(t))).map(g=>g.k);
+  ok(E.SIGHT.length>0&&bare.length===0,'every built paywall ring has its own meaning in the table, none falls back to its lock line, bare: '+JSON.stringify(bare));}
  ok(unpackOf('Brow','seat')===T['seat:3rd eye']&&unpackKey('Virgo','sign')==='sign:virgo'&&unpackOf('nothing at all')==='',
   'the lookup folds case, reads Brow as the 3rd Eye, and returns nothing for a term it does not hold');
  /* THE FOURTH RUNG AND THE TOP ARE TWO WORDS, ruled 23 October (DECISIONS.md,
@@ -10944,7 +11218,11 @@ g('ID · one fixed code per thing the engine names, and one door every label goe
  no('Rebel',null,'ambiguous','Rebel is an archetype and a retired saboteur');
  is('Rebel',{kind:'archetype'},'AR03','as an archetype');
  no('Rebel',{kind:'saboteur'},'open ruling 6','as a saboteur it has no code, and says whose ruling');
- no('Outlaw',null,'owner\'s call','Outlaw is no code until he says whether it is Rebel');
+ /* CHANGED 29 NOVEMBER, CANON-MERGE-PLAN.md D6, one each: this said Outlaw is
+    no code until he says whether it is Rebel. He confirmed the seat's
+    recommendation, so Outlaw is the Rebel's code and Orphan the Everyman's. */
+ is('Outlaw',null,'AR03','Outlaw is the Rebel, by D6');
+ is('Orphan',{source:'canon'},'AR11','and Orphan is the Everyman, by D6');
  is('Sadness',{kind:'emotion'},'Sad','Sadness is the Sad axis');
  no('Joy',{kind:'emotion'},'REROUTE','Joy is a charge label routed by rule, not a child emotion');
  /* bad input is refused, never thrown */
@@ -11219,7 +11497,17 @@ g('RC · a code for every row of the ported registers, and the door reads each o
   ok(am.address===37,'and the amplifier says the address it stands on, '+JSON.stringify(am));
   const en=is('Entitlement',{kind:'amplifier'},'AM01','canon.json\'s amplifier Entitlement');
   ok(en.address===8,'stands on address 8, where NODES\'s own Entitlement is 38, '+JSON.stringify(en));
-  is('Justification',null,'AM06','Justification is an amplifier and nothing else here');
+  const ju=is('Justification',null,'AM06','Justification is an amplifier and nothing else here');
+  /* RULING 5 IS CLOSED, 27 October, and this row said inferred for a month
+     after, because the copy vendored on 21 November came from a branch cut
+     before the closure. regDiff holds the tag to the file; this holds the
+     file to the closure, so a copy taken from that branch again fails here
+     by name and not as one tag among the registers. */
+  {const C=JSON.parse(require('fs').readFileSync(require('path').resolve('vendor/reboot-os/canon.json'),'utf8'));
+   const op=(C.open_rulings||[]).filter(r=>r.id===5), rs=(C.resolved_rulings||[]).filter(r=>r.id===5);
+   ok(op.length===0&&rs.length===1&&rs[0].ruled_by==='Lance Powell','canon.json files ruling 5 as resolved by him and not as open, open '+op.length+', resolved '+rs.length);
+   ok(ju.address===34&&ju.tag==='R','and Justification stands on address 34, ruled and not inferred, '+JSON.stringify(ju));
+   ok(E.BY[34]&&E.BY[34].k==='Arrogance','and address 34 keeps the name Arrogance: he put the two together, he did not rename it, '+JSON.stringify(E.BY[34]&&E.BY[34].k));}
   is('Right-Front',null,'BQ01','a body quadrant');
   is('right front',null,'BQ01','spelled with a space');
   is('Dermis',null,'OG10','an organ');
@@ -11563,15 +11851,124 @@ console.log('\nGW · the glossary reaches every tooltip it should, task #80');
     type are gone, and the table is asked in their place. */
  const fs=require('fs'), path=require('path'), src=f=>fs.readFileSync(path.join(__dirname,'..','atuned_src','ui',f),'utf8');
  const ana=src('analytics.js'), sd=src('stdash.js');
+ /* THE TILES ARE RETIRED, 28 November, with the rest of the reading cards
+    (ANA_MET, ui/analytics.js), so there is no tip left to ask for. What
+    this held still holds: no typed CQ or DQ sentence is back in the file,
+    and no var ANA_MET with a getter of its own has crept back either. */
  ok(ana.indexOf("CQ is your coherence number, built only")<0&&ana.indexOf("Shadow is all the charge left")<0
-  &&/get tip\(\)\{return unpackOf\('cq'\);\}/.test(ana)&&/get tip\(\)\{return unpackOf\('dq'\);\}/.test(ana),
-  'the Analytics CQ and DQ tiles read their tip from the glossary, no typed copy left');
+  &&!/var ANA_MET\s*=/.test(ana)&&!/function anaMetCard\(/.test(ana),
+  'the Analytics CQ and DQ tiles are retired with no typed copy left behind');
  ok(sd.indexOf('across all 112 addresses')<0&&sd.indexOf('how well your 21 laws of moral integrity hold')<0
   &&/unpackOf\('cq'\)/.test(sd)&&/unpackOf\('dq'\)/.test(sd),
   'the rail Compass\'s CQ and DQ titles read the glossary, and the flat 112 is gone');
  ok(/var STPSY_TERM=\{sab:'saboteur',cx:'complex',hy:'hyper complex',sup:'super complex'\}/.test(sd)
   &&(sd.match(/stPsyMean\(/g)||[]).length>=3,
   'the Psyche stack tiles and the card they open read one key table, defined once and used by both');
+}
+
+g('CM · the canon merge decisions D1 to D9, held where they land');
+/* CANON-MERGE-PLAN.md's decisions for the owner, closed 29 November on his
+   word that every recommendation already written ships as the team's pick.
+   D1, D2, D3, D5 and D9 keep this repository's tables, and the checks below
+   say so of the tables as they stand, so a later change to any of them is a
+   named failure and not a silent reversal. D4, D6 and D7 add a join, two
+   aliases and a second name, and nothing a reading stores or shows moves.
+   D8 was answered by his book and is not here. Codes and names below are
+   typed on purpose: they are what is being held. */
+{
+ const fs=require('fs'), path=require('path');
+ const VEND=path.resolve('vendor/reboot-os/canon.json');
+ const canon=JSON.parse(fs.readFileSync(VEND,'utf8')), R=canon.registers;
+ const {codeOf,codesCheck,codeTables,structPartsOf,structsFiring,maskNamed,CODE_PARTS,CODE_STRUCT,MASK_AS}=E;
+ ok(Array.isArray(CODE_PARTS)&&typeof structPartsOf==='function'&&typeof structsFiring==='function'&&typeof maskNamed==='function',
+  'the engine carries CODE_PARTS, structPartsOf, structsFiring, MASK_AS and maskNamed');
+ /* D1. Keep this repository's field node numbers. */
+ ok(['109 Sol Star','110 Stellar Gateway','111 Earth Star','112 Gaia Gateway'].every(x=>{const [i,...n]=x.split(' ');return E.BY[+i]&&E.BY[+i].k===n.join(' ');}),
+  'D1: NODES keeps 109 Sol Star, 110 Stellar Gateway, 111 Earth Star, 112 Gaia Gateway');
+ ok(codeOf('109',{source:'canon'}).code==='112'&&codeOf('112',{source:'canon'}).code==='110',
+  'D1: and canon.json\'s numbers are translated by the alias rows, never stored');
+ /* D2. Keep the node map and the child emotions; REROUTE bridges the labels. */
+ const REROUTE=codeTables().REROUTE;
+ ok(REROUTE.Joy==='Apathy'&&REROUTE.Resentment==='Anger'&&REROUTE.Sadness==='Sad',
+  'D2: REROUTE still bridges the node map\'s extra charge labels onto the child emotions');
+ ok(JSON.stringify(CHILD.map(c=>c.nm))===JSON.stringify(E.CODE_EMOTION),'D2: and CHILD is the frozen nine');
+ /* D3. Keep SAB33. A spot of its own rows, so a port of canon.json's bands over it fails here. */
+ {const av=SAB33.find(r=>r[0]==='Avoider'), cv=R.saboteurs.find(r=>r[0]==='Avoider');
+  ok(av&&cv&&JSON.stringify(av[1])!==JSON.stringify(cv[1]),'D3: SAB33\'s Avoider is still its own bands and not canon.json\'s');}
+ /* D5. Keep ARCH18, the book's roster, and the readers that read it. */
+ {const a18=Object.fromEntries(E.ARCH18.map(r=>[r[0],r]));
+  ok(a18.Jester[1]==='Avoider'&&a18.Explorer[1]==='Avoider'&&a18.Magician[2]==='Crown'&&a18.Orphan[2]==='Root'&&a18.Warrior[1]==='Micromanager',
+   'D5: ARCH18 keeps the book\'s rows: Jester and Explorer on Avoider, Magician at the crown, Orphan at the root, the Warrior on S02');
+  ok(E.ARCH18.every(r=>r.length===3),'D5: and carries one saboteur and one seat a row, no second column');}
+ /* D9. Keep HARM's names at 40 and 43. */
+ {const H=codeTables().HARM, at=c=>(H.find(x=>x.c===c)||{}).t;
+  ok(at('E40')==='Accountability'&&at('E43')==='Responsibility'&&SINAMES.indexOf('Accountability')>=0&&SINAMES.indexOf('Responsibility')>=0,
+   'D9: HARM keeps Accountability at 40 and Responsibility at 43, and the instrument measures both, got '+JSON.stringify([at('E40'),at('E43')]));}
+ /* D4. KEEP BOTH, JOINED. Every row of CODE_PARTS is canon.json's own, by
+    the row it files the record at, read through the door. */
+ const want=[];
+ [['complexes','complex','saboteur'],['hyper_complexes','hyper_complex','structure']].forEach(([reg,filed,kind])=>{
+  R[reg].forEach((r,i)=>{const s=CODE_STRUCT.find(x=>x[2]===filed&&x[3]===i);
+   want.push([s?s[0]:null,r[2].map(n=>{const c=codeOf(n,{source:'canon',kind});return c.ok?c.code:null;})]);});});
+ ok(JSON.stringify(CODE_PARTS)===JSON.stringify(want),'D4: CODE_PARTS is canon.json\'s complexes and hyper-complexes, part for part, as codes');
+ ok(E.CX_DEEP.every(d=>{const p=CODE_PARTS.find(x=>x[0]===d.c), l=d.links.filter(x=>/^sab:/.test(x)).map(x=>codeOf(x.slice(4),{source:'canon',kind:'saboteur'}).code);
+   return p&&JSON.stringify(p[1])===JSON.stringify(l);}),'D4: and agrees with every deep record\'s own saboteur links');
+ {const t=JSON.parse(JSON.stringify(codeTables()));['ZSIGN','ZI','CHINESE','HARM','NODES','SAB33','SABDEF'].forEach(k=>{if(!(k in t))t[k]=codeTables()[k];});
+  const bites=(what,mut,word)=>{const c=JSON.parse(JSON.stringify(t)); Object.keys(t).forEach(k=>{if(!(k in c))c[k]=t[k];}); mut(c);
+   const p=codesCheck(c); ok(p.some(x=>x.indexOf(word)>=0),'D4: the check catches '+what+', got '+JSON.stringify(p.slice(0,3)));};
+  bites('a complex made of a structure',c=>{c.CODE_PARTS[0][1]=['X02','S11'];},'not a saboteur code');
+  bites('a hyper-complex made of a saboteur',c=>{c.CODE_PARTS[23][1]=['S02','X06'];},'not a structure code');
+  bites('a part named twice',c=>{c.CODE_PARTS[3][1]=['S02','S02','S11'];},'twice in X04');
+  bites('a row for no structure',c=>{c.CODE_PARTS.push(['X99',['S01','S02']]);},'not a structure code');
+  bites('one structure given parts twice',c=>{c.CODE_PARTS.push(['X01',['S02','S11']]);},'X01 its parts twice');
+  bites('a hyper-complex made of a hyper-complex',c=>{c.CODE_PARTS[23][1]=['X04','X25'];},'not filed a complex');}
+ /* his five ruled cross family complexes are each named, and each spans
+    more than one family, which is why compute() can never make them */
+ ['Superiority-Persecution','Oscillation','Attention Seeking','Threat Scanning','Scatter'].forEach(n=>{const r=structPartsOf(n);
+  ok(r.ok&&r.tag==='R'&&r.filed==='complex'&&r.fams.length>1,'D4: '+n+' is ruled and sits across '+(r.fams||[]).join(', ')+', '+JSON.stringify(r.ok?r.code:r.why));});
+ {const split=CODE_PARTS.filter(p=>p[0]<'X24').map(p=>structPartsOf(p[0])).filter(r=>r.fams.length>1).map(r=>r.nm);
+  const port=(T=>T.report(canon,E,T.engineRealm()))(require(path.resolve('tools/canon-port.js'))).find(l=>/^complexes:/.test(l))||'';
+  ok(split.length>0&&split.every(n=>port.indexOf(n)>=0),'D4: structPartsOf finds the same split complexes the merge report names: '+split.join(', '));}
+ ok(structPartsOf('Rigidity').code==='X09'&&structPartsOf('Unbending').code==='X09','D4: canon.json\'s old name and his rename find one structure');
+ {const r=structPartsOf('X24');
+  ok(r.ok&&r.filed==='hyper_complex'&&JSON.stringify(r.parts)==='["X04","X06"]'&&JSON.stringify(r.sabs)==='["S02","S06","S11","S21","S12"]',
+   'D4: a hyper-complex opens its complexes into the saboteurs under them, once each, '+JSON.stringify(r));}
+ ok(!structPartsOf('X40').ok&&/no parts written/.test(structPartsOf('X40').why),'D4: a structure of this repository\'s own with no canon.json record is refused by name');
+ ok(!structPartsOf('Judge').ok&&!structPartsOf(null).ok,'D4: a saboteur or nothing is not a structure, refused and never thrown');
+ {const f=structsFiring(['Micromanager','Hyper-Achiever','Judge','S21','Deflector','Nobody']), names=f.structures.map(x=>x.code);
+  ok(JSON.stringify(names)==='["X01","X02","X04","X06","X24"]'&&JSON.stringify(f.skipped)==='["Nobody"]',
+   'D4: structsFiring names each complex whose saboteurs all fire, then the hyper-complex they make, and passes over what is no saboteur, '+JSON.stringify([names,f.skipped]));
+  ok(structsFiring(['Micromanager']).structures.length===0&&structsFiring(null).structures.length===0,'D4: one saboteur makes no structure, and nothing makes nothing');
+  ok(structsFiring(['Controller','Judge']).structures.map(x=>x.code).join()==='X01','D4: and an old name reads through the door');}
+ /* D6. ONE EACH. Aliases of the code; ARCH, its order, and ARCH18's rows do not move. */
+ ok(codeOf('Outlaw',{kind:'archetype'}).code==='AR03'&&codeOf('Orphan',{kind:'archetype'}).code==='AR11'&&codeOf('Caretaker').code==='AR04',
+  'D6: Outlaw is the Rebel, Orphan the Everyman, Caretaker the Caregiver');
+ ok(JSON.stringify(ARCH.map(a=>a.nm))==='["Warrior","Sage","Rebel","Caregiver","Creator","Magician","Ruler","Explorer","Lover","Jester","Everyman","Innocent"]',
+  'D6: ARCH keeps every name and its order, which every record stores');
+ ok(!E.CODE_UNMAPPED.some(r=>r[1]==='archetype'&&(r[2]==='Outlaw'||r[2]==='Orphan')),'D6: and neither is refused any more');
+ ok(R.jungian.every(r=>codeOf(r[0],{source:'canon',kind:'archetype'}).ok),'D6: every one of canon.json\'s jungian twelve has an archetype code');
+ {const ev=E.ARCH18.filter(x=>x[0]==='Everyman')[0];
+  ok(ev&&ev[1]==='Pleaser'&&ev[2]==='Heart','D6: the Everyman still reads ARCH18\'s own Everyman row by name, so no reading moved, '+JSON.stringify(ev));}
+ /* D7. One mask, two names. */
+ ok(JSON.stringify(MASK_AS)==='{"Ideological":"Religious or Moral"}','D7: MASK_AS keeps Religious or Moral as the Ideological mask\'s second name');
+ ok(['Ideological','Religious or Moral','religious / moral','Religious / Moral Mask'].every(n=>(maskNamed(n)||{}).nm==='Ideological'),
+  'D7: maskNamed finds the one Ideological row by either name, in canon.json\'s spelling too');
+ ok(maskNamed('Relational')===null&&maskNamed('')===null&&maskNamed(null)===null&&(maskNamed('Adult')||{}).nm==='Adult','D7: Relational stays its own idea and is no mask here; nothing is no mask');
+ ok(MASKS.filter(m=>m.nm==='Ideological').length===1&&MASKS.length===6&&!MASKS.some(m=>/Religious/.test(m.nm)),
+  'D7: MASKS keeps one Ideological row and adds none, so ui.chmask and every reading read as they did');
+ {const m=maskNamed('Ideological'); m.nm='x'; ok(MASKS.some(k=>k.nm==='Ideological'),'D7: maskNamed hands back a copy');}
+ /* NOTHING READS THEM. compute() reads the same with the join and the second name scrambled. */
+ {const sweep=()=>{const out=[]; let seed=2911; const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648;};
+   for(let i=0;i<24;i++){reset(0,0,6);
+    CHARGES.forEach(c=>{S.charge[c]=Math.round(rnd()*100)/10;S.replace[c]=Math.round(rnd()*100)/10;});
+    SINAMES.forEach(l=>S.law[l]=Math.round(rnd()*10)); lawsIn(); out.push(JSON.stringify(compute()));}
+   return out;};
+  const before=sweep(), was=CODE_PARTS.map(r=>[r[0],r[1].slice()]), wasAs=Object.assign({},MASK_AS);
+  CODE_PARTS.forEach(r=>{r[1]=r[1].slice().reverse().map(()=>'S01');}); MASK_AS.Ideological='x'; MASK_AS.Adult='y';
+  const after=sweep();
+  CODE_PARTS.forEach((r,i)=>{r[1]=was[i][1];}); delete MASK_AS.Adult; Object.assign(MASK_AS,wasAs);
+  ok(after.every((x,i)=>x===before[i]),'compute() reads the same over '+before.length+' fields with CODE_PARTS and MASK_AS scrambled');
+  ok(JSON.stringify(CODE_PARTS)===JSON.stringify(want)&&JSON.stringify(MASK_AS)===JSON.stringify(wasAs),'and both are put back exactly');}
 }
 
 g('SK3 · what a person does is read as behaviour evidence, never as a seat');
@@ -12032,7 +12429,7 @@ g('WHOLE · the Avatar\'s one percent, read from acts');
  /* A19, a key the meter could not have written counts nothing. validateProfile
     keeps any short string in meter.unique, so the boundary passes these and
     the reading must refuse them: the first cut read 70% off the junk alone */
- const bad=['999:Llimit:0','3:Llimit:'+LINES_PER_CH,'3:Llimit','3:Xtruth:0','8:Llimit:0',
+ const bad=['999:Llimit:0','3:Llimit:'+LINES_PER_CH,'3:Llimit','3:Xtruth:0','109:Llimit:0',
   '0'+cf[0].i+':Llimit:0',cf[0].i+':Llimit:00',cf[0].i+':limit:0',' '+cf[0].i+':Ltruth:0'];
  for(let i=0;i<10700;i++)bad.push('x:limit:'+i,'x:truth:'+i);
  const p19=mk(); p19.meter.unique=bad.slice();
@@ -12825,6 +13222,284 @@ g('CMP21 · teachers by coherence, the Crown pair, and laws to teachers, 21 Nove
  ok(heart.every(n=>n>0),'the Heart\'s laws are split between Light and Trust, not dumped on one, '+heart);
  ok(compassLawsOf('TU').indexOf('Truth')>=0&&compassLawsOf('NA').indexOf('Nature')>=0,
   'and the two home poles keep the law their quality already names');
+
+ /* THE CLIMB'S PATTERNS BY THEIR LAW, 30 November. Clean means two things
+    and both are held: the law is one of the twenty one (HARM's spirit
+    family), and it is already one of that pole's own affirmed laws, so no
+    station prints a law another station affirms. Read off the tables. */
+ const {CLIMB_LAW,climbLawOf,climbNameOf}=E;
+ const spirit=E.HARM.filter(x=>x.a==='spirit');
+ ok(spirit.length===21,'the Laws of Integrity are twenty one, '+spirit.length);
+ const unclean=Object.keys(CLIMB_LAW).filter(k=>{const l=climbLawOf(k);
+  return !l||l.a!=='spirit'||compassLawsOf(k).indexOf(l.t)<0||!compassClimbSeat(k);});
+ ok(Object.keys(CLIMB_LAW).length>0&&unclean.length===0,
+  'every climb pattern named for a law is seated and names one of its own affirmed laws, unclean: '+unclean.join(', '));
+ const names=Object.keys(POLE_UNLOCK).filter(k=>compassClimbSeat(k)).map(climbNameOf);
+ ok(new Set(names).size===names.length,'no two seated climb stations print one name, '+names.join(', '));
+ ok(climbNameOf('SA')===compassPoleOf('SA').up&&climbLawOf('SA')===null,
+  'Clarity keeps its own word: it affirms no law, and Awareness is Transmutation\'s');
+ ok(climbNameOf('nobody')==='nobody'&&climbLawOf('nobody')===null,'an unknown pole answers its own key and no law');
+}
+
+g('the three places carrying the most, one function for the Body card and the Body page key');
+{
+ /* bodyTop3 is what the Dashboard's Body card calls (ui/storyui.js
+    stMiniBody, drawn by ui/map.js bodyTop3Html). The Body page key that was
+    to call it too is held back on 21 November, see the note in ui/map.js,
+    so the key's half of this group's name waits for it. Checked against a
+    known case first: a field with every charge at nought reads nothing. */
+ const {bodyTop3,OB_PLACES,pct}=E;
+ ok(bodyTop3(reset(0,0,6)).length===0,'a field carrying nothing names no place, so the card draws the dash and the key hides');
+ ok(bodyTop3({unread:true,seats:[]}).length===0,'an unread reading names no place');
+ const r=reset(5,0,6), t=bodyTop3(r);
+ ok(t.length>0&&t.length<=3,'at most three places, '+t.length);
+ const words=OB_PLACES.map(p=>p.n);
+ ok(t.every(x=>words.indexOf(x.nm)>=0),'every place is one of the product\'s seven words, '+t.map(x=>x.nm).join(', '));
+ ok(t.every((x,i)=>i===0||t[i-1].v>=x.v),'heaviest first, '+t.map(x=>x.nm+' '+x.pct).join(', '));
+ /* each place's own fullness, the ruled default, and not its share of the
+    whole: the percent is the seat's own weight, so three of them need not
+    sum to anything */
+ ok(t.every(x=>{const s=r.seats.filter(q=>q.seat===x.seat)[0]; return s&&x.pct===pct('weight',s.weight*10);}),
+  'each percent is that place\'s own fullness, its seat weight as a whole percent');
+ ok(t.every(x=>Number.isInteger(x.pct)&&x.pct>0&&x.pct<=100),'a whole percent and never a nought, '+t.map(x=>x.pct).join(', '));
+ const heavy=r.seats.slice().sort((a,b)=>b.weight-a.weight)[0];
+ ok(t[0].seat===heavy.seat,'the first place is the heaviest seat, '+t[0].seat+' against '+heavy.seat);
+ ok(t.every(x=>!x.top||(x.top.k&&r.carrying.some(n=>n.i===x.top.i&&n.b===x.seat))),
+  'the pattern and nerve the hover carries are the heaviest address in that same place');
+}
+
+g('archetype to domain, ported from Reboot-OS canon_ARCHDOM (engine/archdom.js)');
+/* A LOOKUP, HELD TO THE TABLES IT POINTS INTO. The snapshot is generated by
+   tools/regen-archetype-domain.cjs, whose --self-test proves its own refusals
+   against planted bad sources. This group needs no Reboot-OS checkout, so CI
+   runs it: archDomFaults is run on the real snapshot (known good) and on six
+   broken copies (known bad), and each break must be caught by name. */
+{
+ const {archDomain,archDomainAll,archDomainOf,archDomFaults,ARCHDOM_SNAPSHOT:SN}=E;
+ ok(typeof archDomain==='function'&&typeof archDomainAll==='function'&&typeof archDomainOf==='function'&&typeof archDomFaults==='function'&&SN,
+  'archDomain, archDomainAll, archDomainOf, archDomFaults and the snapshot are exported');
+ const roster=E.ARCH18.map(a=>a[0]);
+ const faults=s=>archDomFaults(s,ARCH,DOMAINS,E.ROOTD,roster);
+ ok(faults(SN).length===0,'the real snapshot points only into tables that exist, faults: '+JSON.stringify(faults(SN)));
+ const clone=()=>JSON.parse(JSON.stringify(SN));
+ [['a word resolving to a domain DOMAINS lacks',s=>{s.words.Power.nm='Might';},/Might, which is not a DOMAINS name/],
+  ['an archetype recorded open whose word already resolves',s=>{s.open.Ruler={why:'planted',read:[{nm:'Imperium',cite:[]}]};},/Ruler is recorded open and its word resolves to Imperium/],
+  ['an archetype of the roster with no row',s=>{delete s.rows.Healer;},/roster Healer reaches no row/],
+  ['the Rebel alias pointing at no row',s=>{s.alias.Rebel.as='Rebellion';},/alias Rebel points at a row that does not exist/],
+  ['a row naming a word with no route',s=>{s.rows.Sage='Wisdom';},/row Sage names the word Wisdom, which has no route/],
+  ['an em dash in a value',s=>{s.quotes.extra='a'+String.fromCharCode(0x2014)+'b';},/em dash/]]
+ .forEach(([what,f,re])=>{const s=clone();f(s);const r=faults(s);
+  ok(r.some(x=>re.test(x)),'archDomFaults catches '+what+', reported '+JSON.stringify(r));});
+ ok(archDomFaults(null).length===1&&archDomFaults({rows:{}}).length===1,'and a thing that is not a snapshot is one named fault, never a throw');
+
+ /* the twelve, as the port resolves them. Ruler was the one left open; the
+    owner ruled it Imperium 4 November, reopened it with a question, and
+    closed it 21 November: "Ruler is Imperium." So all twelve resolve. */
+ const want={Warrior:'Power',Sage:'Knowledge',Rebel:'Dissolution',Caregiver:'Restoration',Creator:'Creation',
+  Magician:'Mystery',Ruler:'Imperium',Explorer:'Nature',Lover:'Connection',Jester:'Play',Everyman:'Exchange',Innocent:'Nature'};
+ const all=archDomainAll();
+ const off=all.map((r,i)=>[ARCH[i].nm,r&&r.nm]).filter(([n,d])=>!(n in want)||want[n]!==d);
+ ok(all.length===ARCH.length&&off.length===0,'every one of the '+ARCH.length+' archetypes in ARCH reads the domain the port resolved, off: '+JSON.stringify(off));
+ ok(all.every((r,i)=>JSON.stringify(r)===JSON.stringify(archDomain(i))),'archDomain(i) is archDomainAll()[i]');
+ ok(all.filter(r=>r.nm).every(r=>DOMAINS.filter(d=>d.nm===r.nm)[0].r===r.root),'a resolved answer carries the root DOMAINS gives its domain, never one of its own');
+ const ru=archDomainOf('Ruler');
+ ok(ru&&ru.nm==='Imperium'&&ru.root==='Architect'&&ru.open===false&&ru.how==='ruling'&&ru.ruling===true&&!('read' in ru),
+  'Ruler reads Imperium by the owner\'s own ruling, closed 21 November, not the open root any more, '+JSON.stringify(ru));
+ ok(all.filter(r=>r.open).length===0,'and nothing is open');
+ const rb=archDomainOf('Rebel');
+ ok(rb&&rb.upstream==='Outlaw'&&rb.word==='Destruction'&&rb.nm==='Dissolution'&&rb.how==='book'&&rb.n==='VI',
+  'Rebel reaches Reboot-OS\'s Outlaw row by the alias, and its Destruction is the book\'s heading VI, which DOMDEF files as Dissolution');
+ ok(['Caregiver','Lover','Everyman'].every(n=>{const r=archDomainOf(n);return r.how==='codex'&&E.KB_RENAME[r.nm.toLowerCase()]===r.word;}),
+  'Healing, Love and Communication reach their domains through KB_RENAME, so the word Reboot-OS uses is the name kb.js already records beside the engine\'s');
+ ok(Object.keys(SN.rows).length===roster.length&&roster.every(n=>archDomainOf(n)&&archDomainOf(n).upstream===n),
+  'every archetype ARCH18 names has its own Reboot-OS row, all of the records and not only the twelve');
+ ok(archDomain(ARCH.length)===null&&archDomainOf('')===null&&archDomainOf('Nobody')===null&&archDomainOf(undefined)===null,
+  'a name or index with no row answers null');
+
+ /* A LOOKUP DOES NOT MOVE. The same answers on a blank field and a loaded
+    one, and an answer a caller changes is not the next caller's answer. */
+ reset(0); const blank=JSON.stringify(archDomainAll());
+ reset(8,2); const loaded=JSON.stringify(archDomainAll());
+ ok(blank===loaded,'the answers are the same on a blank field and a loaded one');
+ const a1=archDomain(0); a1.nm='Changed'; a1.read=['x'];
+ ok(archDomain(0).nm==='Power'&&SN.words.Power.nm==='Power','an answer a caller edits leaves the next answer and the snapshot as they were');
+ reset();
+
+ /* RECORDED, NOT RULED. buildSoul() and affinity() couple archetypes to
+    domains by position on two rings, and for none of the archetypes this
+    table resolves is the domain under the arc, or under the lobe's centre,
+    the one ARCHDOM names. Recomputed here with core.js's own geometry. This
+    holds the measurement, not a ruling on the soul map: if it goes red the
+    soul map moved, and DECISIONS.md's 4 November entry needs its update. */
+ const DARC=360/19, agree={arc:0,lobe:0}, resolved=all.filter(r=>r.nm);
+ all.forEach((r,j)=>{if(!r.nm)return;
+  let best=-1,bi=-1;DOMAINS.forEach((d,i)=>{const o=Math.max(0,Math.min((i+1)*DARC,j*30+30)-Math.max(i*DARC,j*30));if(o>best){best=o;bi=i;}});
+  if(DOMAINS[bi].nm===r.nm)agree.arc++;
+  if(DOMAINS[Math.round((j/12)*19+19/24)%19].nm===r.nm)agree.lobe++;});
+ ok(resolved.length===12&&agree.arc===0&&agree.lobe===0,'the soul map\'s ring position agrees with ARCHDOM for none of the '+resolved.length+' resolved archetypes, as recorded: '+JSON.stringify(agree));
+}
+
+g('the birth chart suggests, the person confirms (birthSuggest, engine/birth.js, TASKS.md SM1)');
+{
+ /* THE KNOWN CASES FIRST, found by a sweep rather than typed: one birth where
+    the life path's archetype points at a domain under the root the birth
+    element reads, and one where the two disagree. */
+ const BS=E.birthSuggest, days=[];
+ for(let y=1970;y<2000;y++)for(const md of ['01-15','04-20','07-10','10-05'])days.push(y+'-'+md);
+ let agreeSp=null, differSp=null;
+ days.forEach(d=>{const sp=E.spiritualOf({d,t:'12:00',p:'London',z:'Europe/London'});
+  if(!sp||!sp.root)return; const r=BS(sp,{doms:[],arcs:[]});
+  if(r&&r.dom&&!agreeSp)agreeSp=sp; if(r&&r.arch&&!r.dom&&!differSp)differSp=sp;});
+ ok(!!agreeSp&&!!differSp,'the sweep finds a birth that suggests a domain and one that does not');
+ if(agreeSp&&differSp){
+  const a=BS(agreeSp,{doms:[],arcs:[]}), an=E.LP2ARCH[agreeSp.lp], d=E.archDomainOf(an);
+  ok(a.arch.nm===an&&E.ARCH[a.arch.i].nm===an,'the archetype is the life path\'s own, LP2ARCH, got '+a.arch.nm);
+  ok(a.dom.nm===d.nm&&E.DOMAINS[a.dom.i].nm===d.nm&&d.root===agreeSp.root,'the domain is the one that archetype points at, under the root the birth element reads');
+  const b=BS(differSp,{doms:[],arcs:[]});
+  ok(b.dom===null&&b.open.some(x=>/disagree/.test(x)),'where the two disagree nothing is suggested, and it says why');
+  const h=BS(agreeSp,{doms:[a.dom.i],arcs:[a.arch.i]});
+  ok(h.arch.held&&h.dom.held,'a suggestion already picked is marked as the person\'s own');
+  ok(!a.arch.held&&!a.dom.held,'and one not picked is not');}
+ /* it writes nothing: S is exactly as it was after a call */
+ const before=JSON.stringify([E.S.doms,E.S.arcs,E.S.dom,E.S.a1,E.S.a2]);
+ if(agreeSp)BS(agreeSp,{doms:E.S.doms,arcs:E.S.arcs});
+ ok(JSON.stringify([E.S.doms,E.S.arcs,E.S.dom,E.S.a1,E.S.a2])===before,'a suggestion writes nothing to the soul');
+ ok(BS(null,{})===null,'no birth is no suggestion');
+ /* AND NOTHING DRAWS IT ON THE RAIL ANY MORE, 1 December, his red X on
+    screenshot 117 over "suggested by your birth... sage, first archetype,
+    use". The press that was its only writer went with the block (bsHtml and
+    bsWire, ui/personas.js), so the reading above stays a pure call with no
+    surface and no writer; this holds that neither came back by accident. */
+ const ui=require('fs').readFileSync(require('path').resolve(__dirname,'../atuned_src/ui/personas.js'),'utf8');
+ ok(ui.indexOf('function bsHtml')<0&&ui.indexOf('function bsWire')<0&&ui.indexOf('data-bsug')<0,
+  'Root Energetics draws no birth suggestion and has no press that writes one');
+}
+
+g('the Let Go list: its phrases found in a story (engine/letgo.js) and its packs (ui/letgopacks.js)');
+/* PORTED 21 November by tools/regen-letgo.cjs from Reboot-OS atuned/data/letgo.
+   The cues are engine data and are held here against the sniffer's own
+   normalisation; the packs are a ui data file with no document in it, so
+   they are read here in a VM and held to the rules the generator claims:
+   every line distinct, every line filed by the word it opens on, nothing
+   the build refuses and nothing the safety words trip. */
+{
+ const {letgoCues,letgoCount,LETGO_SNAPSHOT:LS,normMap,srcSafe}=E;
+ ok(typeof letgoCues==='function'&&typeof letgoCount==='function'&&LS&&Array.isArray(LS.cues),
+  'letgoCues, letgoCount and the snapshot are exported');
+ ok(letgoCount()===LS.cues.length&&LS.counts.cues===LS.cues.length&&LS.cues.length>0,
+  'every row of the snapshot is a cue, and the count it records is its own length: '+LS.cues.length);
+ ok(/^[0-9a-f]{40}$/.test(LS.origin.from.commit)&&LS.origin.from.files.every(f=>/^[0-9a-f]{40}$/.test(f.sha)),
+  'the snapshot names the Reboot-OS commit and every blob it was read from');
+ const bad=LS.cues.filter(r=>(normMap(r[0]).s.trim())!==r[0]);
+ ok(bad.length===0,'every cue is written exactly as normMap turns it, so the matcher can find it, off: '+JSON.stringify(bad.slice(0,3)));
+ const seatKeys=['crown','eye','throat','heart','solar','sacral','root'];
+ ok(LS.cues.every(r=>r[1].split(' ').every(k=>seatKeys.indexOf(k)>=0)),'every cue is filed under one or more of the seven seats');
+ ok(LS.cues.every(r=>r[0].split(' ').length>=2),'no cue is one word, which the lexicon already reads');
+ ok(LS.cues.every((r,i)=>i===0||LS.cues[i-1][0].length>=r[0].length),'the cues run longest first, so a longer phrase is claimed before a shorter one inside it');
+
+ const t='I keep giving up on myself. I am afraid of change, and work is hard.';
+ const r=letgoCues(t), cs=r.hits.map(h=>h.cue);
+ ok(cs.indexOf('giving up on myself')>=0&&cs.indexOf('giving up')<0,'"giving up on myself" is one hit and does not also count "giving up", read '+JSON.stringify(cs));
+ ok(cs.indexOf('afraid of change')>=0&&cs.indexOf('work is hard')>=0,'a tail of the dictation is found in ordinary writing, read '+JSON.stringify(cs));
+ ok(r.hits.every(h=>normMap(t.slice(h.at,h.end)).s.trim()===h.cue),'each hit\'s raw offsets cover exactly the person\'s own characters for that phrase');
+ ok(r.hits.every((h,i)=>i===0||r.hits[i-1].at<=h.at),'hits come back in the order they occur');
+ ok(r.hits.every(h=>h.seats.length&&h.seats.every(b=>BANDS.indexOf(b)>=0)),'a hit names its seats by the BANDS names the rest of the engine uses');
+ const tot=Object.keys(r.seats).reduce((a,k)=>a+r.seats[k],0);
+ ok(tot===r.hits.reduce((a,h)=>a+h.seats.length,0),'the per seat tally is the hits\' own seats counted, '+JSON.stringify(r.seats));
+ const ix=r.hits.filter(h=>h.from==='index')[0];
+ ok(ix&&ix.n>0&&typeof ix.channel==='string'&&typeof ix.layer==='string','a hit from the index carries its topic number, channel and layer, '+JSON.stringify(ix));
+ const curly=letgoCues('I don’t love myself');
+ ok(curly.hits.some(h=>h.cue==='dont love myself'),'a phone\'s curly apostrophe matches, as normMap drops it');
+ ok(letgoCues('').hits.length===0&&letgoCues(null).hits.length===0&&letgoCues(undefined).hits.length===0&&letgoCues('ok').hits.length===0,
+  'empty text, null and undefined are no hits and never a throw');
+ ok(letgoCues('upgiving up on myselfish').hits.length===0,'a cue is only found between word boundaries');
+ const a1=letgoCues(t); a1.hits[0].seats.push('Nowhere'); a1.hits[0].cue='changed';
+ ok(JSON.stringify(letgoCues(t))===JSON.stringify(r),'an answer a caller edits leaves the next answer as it was');
+
+ /* ON THE CONTRACT, BESIDE THE EVIDENCE AND NOT IN IT */
+ const sn=E.sniffStory(t);
+ ok(sn.letgo&&JSON.stringify(sn.letgo)===JSON.stringify(r),'sniffStory carries the same matches as letgo');
+ ok(JSON.stringify(E.sniffStory('Nothing here matches the list at all, a plain sentence.').letgo.hits)==='[]','and an entry that carries none says so with an empty list');
+
+ /* THE PACKS */
+ const vm=require('vm'),fs=require('fs'),path=require('path');
+ const cx={};vm.createContext(cx);
+ vm.runInContext(fs.readFileSync(path.join(__dirname,'..','atuned_src','ui','letgopacks.js'),'utf8')+';this.LP=LETGO_PACKS;',cx);
+ const LP=cx.LP, all=[].concat(...LP.packs.map(p=>p.lines));
+ ok(LP.packs.length>1&&all.length===LP.counts.carried,'the packs carry '+all.length+' lines, the count the snapshot records');
+ ok(LP.counts.carried+LP.counts.dropped+LP.counts.held+LP.counts.voice===LP.counts.distinct,'every distinct line of the cards is carried or left out by name: '+JSON.stringify(LP.counts));
+ ok(new Set(all.map(l=>normMap(l).s)).size===all.length,'no line is carried twice, even in two packs');
+ ok(all.every(l=>l.indexOf(String.fromCharCode(0x2014))<0),'no line carries an em dash');
+ const trip=all.filter(l=>srcSafe(l));
+ ok(trip.length===0,'no line carried trips the safety words, so a pack never puts one in front of a person alone: '+JSON.stringify(trip.slice(0,3)));
+ const misfiled=[];LP.packs.forEach(p=>{if(!p.lead.length)return;p.lines.forEach(l=>{const w=normMap(l).s.trim().split(' ');
+  if(p.lead.indexOf(w[0])<0&&!(w[0]==='feeling'&&p.lead.indexOf(w[1])>=0))misfiled.push([p.id,l]);});});
+ ok(misfiled.length===0,'every line is in the pack of the feeling word it opens on, off: '+JSON.stringify(misfiled.slice(0,3)));
+ const leadAll=[].concat(...LP.packs.map(p=>p.lead));
+ const more=LP.packs.filter(p=>!p.lead.length);
+ ok(more.length===1&&more[0].lines.every(l=>{const w=normMap(l).s.trim().split(' ');return leadAll.indexOf(w[0])<0&&!(w[0]==='feeling'&&leadAll.indexOf(w[1])>=0);}),
+  'the one pack with no words of its own takes only lines no other pack would');
+ ok(['anxiety','worry'].every(id=>LP.packs.some(p=>p.id===id&&p.lines.length>0)),'the two packs he named, anxiety and worry, are there and not empty');
+}
+
+g('the Field colours a saboteur at the seat its charge sits in, not its first address (patSeat, 27 November)');
+{
+ /* his words: "Colour Field saboteurs by charge, not first address." The
+    seat is patSeat's (engine/insight.js, fe9d8268), the one the Insight rail
+    reads; this group holds the Field to it. Two saboteurs at different
+    charges, each listed with its LIGHT address first, which is how SAB_LIB's
+    fixed order hands the address route its parts. */
+ const ps=E.patSeat;
+ const A={kind:'sab',nm:'A',w:6.3,parts:[{i:1,b:'Root',sq:2},{i:2,b:'Crown',sq:9},{i:3,b:'Crown',sq:8}]};
+ const B={kind:'sab',nm:'B',w:4.0,parts:[{i:4,b:'Sacral',sq:1},{i:5,b:'Throat',sq:6},{i:6,b:'Heart',sq:5}]};
+ ok(ps(A)==='Crown'&&A.parts[0].b==='Root','the heavier saboteur sits at the crown, where 17 of its 19 points are, though its first address is the root');
+ ok(ps(B)==='Throat'&&B.parts[0].b==='Sacral','the lighter one sits at the throat, not the sacral it is listed from');
+ ok(ps({kind:'sab',parts:[{i:9,b:'Heart',sq:5},{i:10,b:'Sacral',sq:5}]})==='Sacral','a tie goes to the root end, in BANDS order, the tie rule sabSeatMain already rules');
+ ok(ps({kind:'sab',over:true,parts:[{i:11,b:'Root',sq:0,jq:1},{i:12,b:'Throat',sq:0,jq:7}]})===null,
+  'a saboteur none of whose addresses holds charge claims no seat, and the Field draws it in the accent');
+
+ /* the real case: every persona, every saboteur, seated where the most of
+    its charge is, and some of them are not where their first address is, or
+    this group proves nothing. A range match stands on its own band only. */
+ let moved=0; const bad=[];
+ PEOPLE.forEach(p=>{
+  S.doms=[p.dom];S.arcs=[p.a1,p.a2];S.roots=[];buildSoul();
+  CHARGES.forEach(c=>{S.charge[c]=(p.c&&p.c[c])||0;S.replace[c]=(p.rep&&p.rep[c])||0;});
+  const LS=LAWSET[p.nm]||{_:E.LAW_DEFAULT};
+  SINAMES.forEach(l=>S.law[l]=LS[l]!==undefined?LS[l]:LS._); lawsIn();
+  compute().sabs.forEach(s=>{const b=ps(s), at={};
+   s.parts.forEach(n=>{if(n.sq>0)at[n.b]=(at[n.b]||0)+n.sq;});
+   if(b!==null&&!BANDS.includes(b))bad.push(p.nm+' '+s.nm+' no such seat');
+   if(b===null&&Object.keys(at).length)bad.push(p.nm+' '+s.nm+' carries charge and claims no seat');
+   if(b&&Object.keys(at).some(x=>at[x]>at[b]))bad.push(p.nm+' '+s.nm+' a seat holds more than '+b);
+   if(b&&s.named&&!s.parts.every(n=>n.b===b))bad.push(p.nm+' '+s.nm+' range match moved off its band');
+   if(b&&b!==s.parts[0].b)moved++;});});
+ ok(bad.length===0,'every saboteur on the roster is seated at its heaviest seat: '+JSON.stringify(bad.slice(0,3)));
+ ok(moved>0,'and '+moved+' of them are not where their first address is, so the first address was the wrong colour for them');
+ const tm=ref('Tomas').sabs.filter(s=>s.nm==='Avoider')[0];
+ ok(tm&&tm.parts[0].b==='Root'&&ps(tm)==='Crown','Tomas\'s Avoider stands on the root first and carries the most at the crown, so it is coloured crown');
+
+ /* AND THE FIELD ASKS IT. Every renderer that paints a saboteur on the Field
+    reads patSeat, none takes the seat of parts[0] or of the first leaf, and
+    none falls back to a seat colour for a pattern with no charge. */
+ const fsx=require('fs'),px=require('path');
+ const FIELD=['ui/wheel.js','ui/rings.js','ui/fieldbar.js','ui/component.js','ui/insightui.js'];
+ const read=f=>fsx.readFileSync(px.join(__dirname,'..','atuned_src',f),'utf8');
+ const stale=FIELD.filter(f=>/parts\[0\](\]|\)|\s|&&\s*\w+\.parts\[0\])*\s*\.b\b|\(lv\[0\]\|\|\{\}\)\.b|patSeat\([^)]*\)\s*\|\|\s*'(Root|Heart)'/.test(read(f)));
+ ok(stale.length===0,'no Field renderer colours a pattern off its first address, or paints a seat for one with no charge: '+JSON.stringify(stale));
+ ok(FIELD.every(f=>/patSeat\(|patBc\(/.test(read(f))),'and every one of them asks patSeat');
+
+ /* AND OFF THE FIELD, his second ask the same day: "Seat patterns by charge
+    off the Field too." The Body page's pattern rings and its saboteur lines'
+    fallback, the Analytics pattern row, the release's reach rows and the
+    ritual's challenge, which prints the seat as a place ("at the crown"),
+    each took the first address. The Body page's family colour (fam.b) is a
+    ruling of its own and is left; only its fallback moved. */
+ const OFF=['ui/map.js','ui/analytics.js','ui/release.js','ui/ritcal.js'];
+ const FIRST=/parts\[0\](\]|\)|\s|&&\s*\w+\.parts\[0\])*\s*\.b\b|parts\[0\]\|\|\{\}\)\.b|\(lv\[0\]\|\|\{\}\)\.b|patSeat\([^)]*\)\s*\|\|\s*'(Root|Heart)'/;
+ const offStale=OFF.filter(f=>FIRST.test(read(f)));
+ ok(offStale.length===0,'no surface off the Field seats a pattern at its first address either: '+JSON.stringify(offStale));
+ ok(OFF.every(f=>/patSeat\(/.test(read(f))),'and each of them asks patSeat');
 }
 
 console.log('\n===== '+P+' passed, '+F+' failed, '+XF+' expected red =====');

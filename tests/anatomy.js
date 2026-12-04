@@ -101,9 +101,10 @@ const ROUND_TRIP=1e-9;         /* measure.js's own bound for its landmark round 
    place of two points mirrors; a single point off the midline must be on this
    list, with the side the person has it on (their left is the viewer's right).
    Each is a fact of anatomy, and each row's own sentence says so or names the
-   organ: the aorta and the splenic artery run left of centre, the pancreatic
+   organ: the aorta and the splenic artery run left of centre, and 40 (since
+   21 November) leaves the front of that aorta, the pancreatic
    body lies left of centre, the liver is on the right. */
-const ONESIDE={35:'left', 41:'left', 42:'left', 47:'right', 48:'right', 52:'left'};
+const ONESIDE={35:'left', 40:'left', 41:'left', 42:'left', 47:'right', 48:'right', 52:'left'};
 /* The names corrected on 12 and 13 November, each from a page of the atlas the
    owner sent (nodes.js says which). Pinned so a change to one is a named diff
    in this file and not a silent edit to a data table. */
@@ -112,7 +113,18 @@ const PINNED={16:'Conus Medullaris', 28:'Lumbosacral Trunk',
  56:'Lateral Cutaneous Branches of Intercostal Nerves', 85:'Optic Radiation',
  /* added 21 November, each from a real Rohen 7e page (nodes.js says which) */
  47:'Hepatic Branches of the Anterior Vagal Trunk', 48:'Hepatic Plexus',
- 52:'Thoracic Aortic Plexus', 60:'Pectoral Nerves'};
+ 52:'Thoracic Aortic Plexus', 60:'Pectoral Nerves',
+ /* added 29 November: two from NOSTRUCT, one from OLDNAME, the rest from
+    research.js AMBIG, each from a Rohen 7e page nodes.js names */
+ 27:'Sacral Splanchnic Nerves', 62:'Middle Cervical Cardiac Nerve',
+ 7:'Iliohypogastric Nerve', 31:'Ilio-inguinal Nerve', 22:'Superior Hypogastric Plexus',
+ 50:'Dorsal Rami of Thoracic Nerves',
+ 59:'Thoracic Sympathetic Ganglia', 61:'Pulmonary Branches of the Vagus Nerve', 68:'Pharyngeal Plexus',
+ 72:'Cervical Sympathetic Ganglia', 84:'Greater Occipital Nerve', 9:'Inferior Gluteal Nerve', 11:'Perineal Nerve',
+ /* added 30 November, five from NOSTRUCT, each the team's pick of a real
+    structure (nodes.js says which page and why) */
+ 12:'Nerve to Levator Ani', 32:'Dorsal Nerve of the Penis or Clitoris',
+ 71:'Internal Branch of the Superior Laryngeal Nerve', 90:'Stria Medullaris of Thalamus', 98:'Amygdala'};
 /* vertebrae counted C1 as 1 through the tailbone as 30, which is how figure.js
    counts them and how map.js bmLvY reads a level name */
 function lvIndex(lv){const k=lv.charAt(0), n=parseInt(lv.slice(1),10);
@@ -152,7 +164,7 @@ function load(){
  const mc=/^var\s+BMCM\s*=\s*([\d.]+)\s*\/\s*([\d.]+)/m.exec(map);
  if(!mc)throw new Error('tests/anatomy.js cannot find "var BMCM=stature/height" in '+from+'. If it moved, point the gate at it. It must not go blind.');
  D.STATURE=+mc[1]; D.CMUNIT=+mc[1]/+mc[2];
- D.R=JSON.parse(JSON.stringify({NOSTRUCT:RS.NOSTRUCT,OLDNAME:RS.OLDNAME,SAME:RS.SAME,INSIDE:RS.INSIDE,HEADMAP:RS.HEADMAP,RULER:RS.RULER}));
+ D.R=JSON.parse(JSON.stringify({NOSTRUCT:RS.NOSTRUCT,OLDNAME:RS.OLDNAME,AMBIG:RS.AMBIG,SAME:RS.SAME,INSIDE:RS.INSIDE,HEADMAP:RS.HEADMAP,RULER:RS.RULER}));
  D.CH=JSON.parse(JSON.stringify({FIGS:CH.FIGS,PTS:CH.PTS,MATCH:MA.MATCH}));
  return D;}
 
@@ -229,6 +241,7 @@ function audit(D){
  const rel=related(D);
  const nostruct=new Map(D.R.NOSTRUCT.map(r=>[r.i,r]));
  const oldname=new Map((D.R.OLDNAME||[]).map(r=>[r.i,r]));
+ const ambig=new Map((D.R.AMBIG||[]).map(r=>[r.i,r]));
 
  /* 2 coverage */
  const ids=somatic.map(n=>n.i).sort((a,b)=>a-b);
@@ -320,15 +333,21 @@ function audit(D){
  pinned.filter(i=>fixed.indexOf(i)<0).forEach(i=>out.names.push('this gate pins a corrected name for address '+i+' and nodes.js records no correction beside it'));
  pinned.forEach(i=>{const n=D.NODES.find(t=>t.i===i);
   if(n&&n.n!==PINNED[i])out.names.push('address '+i+' reads "'+n.n+'" and the corrected name pinned here is "'+PINNED[i]+'"');});
- fixed.filter(i=>!nostruct.has(i)&&!oldname.has(i)).forEach(i=>out.names.push('nodes.js records a correction beside address '+i+', which research.js lists in neither NOSTRUCT nor OLDNAME'));
+ fixed.filter(i=>!nostruct.has(i)&&!oldname.has(i)&&!ambig.has(i)).forEach(i=>out.names.push('nodes.js records a correction beside address '+i+', which research.js lists in none of NOSTRUCT, OLDNAME and AMBIG'));
+ /* a row in AMBIG or OLDNAME is a claim that a correction was made, so one
+    with no correction beside it in nodes.js is a list that ran ahead of the table */
+ [...oldname.keys(),...ambig.keys()].filter(i=>fixed.indexOf(i)<0).forEach(i=>out.names.push('research.js lists address '+i+' as corrected out of a retired or ambiguous name, and nodes.js records no correction beside it'));
  D.R.NOSTRUCT.filter(r=>!have.has(r.i)).forEach(r=>out.names.push('NOSTRUCT lists address '+r.i+', which is no somatic address'));
- info.nostruct=D.R.NOSTRUCT.map(r=>r.i); info.corrected=fixed;
+ info.nostruct=D.R.NOSTRUCT.map(r=>r.i); info.corrected=fixed; info.ambig=[...ambig.keys()]; info.oldname=[...oldname.keys()];
  info.open=info.nostruct.filter(i=>fixed.indexOf(i)<0);
 
  /* 7 rulers */
  const R=D.ANATSPINE, Hd=D.ANATHEAD;
  for(let i=1;i<R.length;i++)if(!(R[i][0]>R[i-1][0]&&R[i][1]>R[i-1][1]))out.ruler.push('the spine ruler does not rise strictly at knot '+i+' ('+JSON.stringify(R[i-1])+' then '+JSON.stringify(R[i])+')');
- R.forEach(k=>{if(!D.PMBANDS.some(b=>Math.abs(b.yp-k[1])<0.005))out.ruler.push('the spine ruler knot at level '+k[0]+' stands at '+k[1]+', which is no seat\'s height in PMBANDS, and the ruler is the one through the seats');});
+ /* a knot stands at a seat, or, in the neck since 21 November, on the back
+    figure's own label for that vertebra (BMSPINE). Either way it is read off
+    something the page already draws, never a free number */
+ R.forEach(k=>{if(!D.PMBANDS.some(b=>Math.abs(b.yp-k[1])<0.005)&&!D.BMSPINE.some(s=>lvIndex(s.lv)===k[0]&&Math.abs(s.y-k[1])<0.005))out.ruler.push('the spine ruler knot at level '+k[0]+' stands at '+k[1]+', which is no seat\'s height in PMBANDS and no BMSPINE label for that level, and the ruler is read off one of the two');});
  if(JSON.stringify(R)!==JSON.stringify(D.R.RULER.map(r=>[r[0],r[1]])))out.ruler.push('ANATSPINE and research.js RULER disagree: '+JSON.stringify(R)+' against '+JSON.stringify(D.R.RULER.map(r=>[r[0],r[1]])));
  const HM=D.R.HEADMAP;
  [['ytop',Hd.ytop,HM.ytop],['year',Hd.year,HM.year],['topZ',Hd.topZ,HM.vertexZ],['earZ',Hd.earZ,HM.earZ]].forEach(t=>{
@@ -394,6 +413,7 @@ g('6 · names: a nerve name on every somatic address, and the open ones counted'
 say('research.js NOSTRUCT lists '+I.nostruct.length+' addresses that name no real structure: '+I.nostruct.join(', '));
 say('nodes.js records a correction beside '+I.corrected.length+' of them: '+I.corrected.join(', '));
 say(I.open.length+' still name no real structure, read as the first list less the second: '+I.open.join(', '));
+say('corrected out of a retired name (OLDNAME) '+I.oldname.length+': '+I.oldname.join(', ')+'; out of an ambiguous one (AMBIG) '+I.ambig.length+': '+I.ambig.join(', '));
 ok(O.names.length===0,'names: '+O.names.join('; '));
 
 g('7 · rulers: the spine and the head');
@@ -409,7 +429,8 @@ say('same vertebra, two heights, figure units (a unit is '+D.CMUNIT.toFixed(2)+'
 I.rulerGaps.forEach(r=>say('  '+r.lv.padEnd(3)+' BMSPINE '+String(r.bm).padStart(5)+'   ANATSPINE '+String(r.anat).padStart(6)+'   apart '+r.gap));
 /* EXPECTED RED, counted. Not a mis-typed number: ANATSPINE is built through the
    four seats whose own text names a level, BMSPINE through the labels on the
-   back figure, and they place T4 at 29.9 and at 24.2. Which is right is the
+   back figure, and they place T4 at 29.9 and at 24.2 (C1 and C7 agree since 21
+   November, when ANATSPINE took its neck knots off BMSPINE). Which is right is the
    owner's and the anatomy's to say, and moving either moves the cardiac,
    celiac, lumbar and coccygeal rows on screen. The gate holds the gap open and
    turns green-to-red the day the two agree, so the item comes off by hand. */
@@ -424,40 +445,56 @@ xf(O.rulerGap.length===0,'ANATSPINE and BMSPINE give a different height for the 
 g('10 · the known bad cases: each check must fail on a damaged copy and name the address');
 const clone=()=>JSON.parse(JSON.stringify(D));
 const firstOf=(arr,f)=>arr.findIndex(f);
-const bmPair=firstOf(D.BMPROP,r=>r.pts.length===2), bmPair2=D.BMPROP.findIndex((r,i)=>i>bmPair&&r.pts.length===2);
-const bmSingle=firstOf(D.BMPROP,r=>r.pts.length===1&&Math.abs(r.pts[0][0]-50)<=MID);
+/* BMPROP IS EMPTY SINCE 30 NOVEMBER, its last rows placed in ANAT, and five
+   cases below were built on its rows. Built on nothing, a case would throw or
+   name nothing, and a gate whose bad cases cannot be built has gone blind
+   without saying so. So the mirror and outline cases are built on the first
+   two pairs of spine rows in ANAT, which are drawn the same way, and the
+   cases that need a BMPROP row put one back on the copy, so the path that
+   reads BMPROP is still held while the table itself is empty. */
+const vPair=firstOf(D.ANAT,r=>r.v&&r.v.length===2), vPair2=D.ANAT.findIndex((r,i)=>i>vPair&&r.v&&r.v.length===2);
+const anV2=D.ANAT.findIndex((r,i)=>i>firstOf(D.ANAT,t=>t.v)&&r.v);
+/* the case below drops a single point row from a table. It was BMPROP's one
+   midline single, 40, until 40 moved into ANAT on 21 November and BMPROP kept
+   no midline single, so it is now the first spine row in ANAT */
+const anV=firstOf(D.ANAT,r=>r.v);
 const anPairF=firstOf(D.ANAT,r=>r.f&&r.f.length===2), anPairH=firstOf(D.ANAT,r=>r.h&&r.h.length===2);
 const anF1=firstOf(D.ANAT,r=>r.f&&r.f.length===1&&r.c);
 const anRowF=firstOf(D.ANAT,r=>r.f&&r.c);
-/* two addresses the research does not relate, one in BMPROP row 0 and one in ANAT row 0 */
+/* two addresses the research does not relate: one stood by a BMPROP row put
+   back on the copy, onto the first point of an ANAT row it is not related to */
 const relD=related(D); let unrelated=null;
-D.BMPROP.forEach((br,bi)=>D.ANAT.forEach((ar,ai)=>{
- if(unrelated||ar.at!==undefined||!ar.ids.length)return;
- if(br.ids.every(x=>ar.ids.every(y=>!relD(x,y))))unrelated={bi,ai};}));
+D.ANAT.forEach((br,bi)=>D.ANAT.forEach((ar,ai)=>{
+ if(unrelated||ai===bi||ar.at!==undefined||br.at!==undefined||!ar.ids.length)return;
+ if(ar.ids.every(y=>!relD(br.ids[0],y)))unrelated={id:br.ids[0],ai};}));
 const BAD=[
- ['an address moved outside the body','outside',d=>{d.BMPROP[0].pts[0]=[5,5];},D.BMPROP[0].ids],
- ['a mirror deleted (one half of a pair gone)','mirror',d=>{d.BMPROP[bmPair].pts.splice(1,1);},D.BMPROP[bmPair].ids],
- ['a mirror that does not mirror (one half nudged)','mirror',d=>{d.BMPROP[bmPair2].pts[1][0]+=0.7;},D.BMPROP[bmPair2].ids],
+ ['an address moved outside the body','outside',d=>{d.ANAT[vPair].v[0]=[20,-45];},D.ANAT[vPair].ids],
+ ['a proposed row put outside the body','outside',d=>{d.BMPROP.push({ids:[D.ANAT[anV].ids[0]],pts:[[5,5],[95,5]],s:'a proposed row'});},[D.ANAT[anV].ids[0]]],
+ ['a mirror deleted (one half of a pair gone)','mirror',d=>{d.ANAT[vPair].v.splice(1,1);},D.ANAT[vPair].ids],
+ ['a mirror that does not mirror (one half nudged)','mirror',d=>{d.ANAT[vPair2].v[1][1]+=0.7;},D.ANAT[vPair2].ids],
  ['a chart pair listed the wrong way round','mirror',d=>{d.ANAT[anPairF].f.reverse();},D.ANAT[anPairF].ids],
  ['both atlas halves on one side of the midline','mirror',d=>{d.ANAT[anPairH].h[1][0]=d.ANAT[anPairH].h[0][0];},D.ANAT[anPairH].ids],
- ['a one sided organ moved to the other side','mirror',d=>{const r=d.BMPROP.find(t=>t.ids.indexOf(47)>=0);r.pts[0][0]=100-r.pts[0][0];},[47]],
+ /* 47 was in BMPROP until 29 November and is a spine row in ANAT since */
+ ['a one sided organ moved to the other side','mirror',d=>{const r=d.ANAT.find(t=>t.ids.indexOf(47)>=0);r.v[0][1]=-r.v[0][1];},[47]],
+ ['an ambiguous name listed as corrected with no correction','names',d=>{d.fixed=d.fixed.filter(f=>f.i!==7);},[7]],
  ['an atlas address moved outside the body','outside',d=>{d.ANAT[anPairH].h[0]=[-4000,0];},D.ANAT[anPairH].ids],
  ['a chart address moved outside the body','outside',d=>{d.ANAT[anF1].f[0]=[5,5];},D.ANAT[anF1].ids],
- ['an address in no table','coverage',d=>{d.BMPROP.splice(bmSingle,1);},D.BMPROP[bmSingle].ids],
+ ['an address in no table','coverage',d=>{d.ANAT.splice(anV,1);},D.ANAT[anV].ids],
  ['a chart address dropped from ANAT, so in no table','coverage',d=>{d.ANAT.splice(anF1,1);},D.ANAT[anF1].ids],
  ['an address id duplicated in the node list','coverage',d=>{d.NODES.push(Object.assign({},d.NODES.find(t=>t.i===40)));},[40]],
- ['an address listed twice in one table','coverage',d=>{d.BMPROP[1].ids.push(D.BMPROP[0].ids[0]);},[D.BMPROP[0].ids[0]]],
- ['an address in two tables','coverage',d=>{d.BMPROP[0].ids.push(D.ANAT[anF1].ids[0]);},[D.ANAT[anF1].ids[0]]],
+ ['an address listed twice in one table','coverage',d=>{d.ANAT[anV2].ids.push(D.ANAT[anV].ids[0]);},[D.ANAT[anV].ids[0]]],
+ ['an address in two tables','coverage',d=>{d.BMPROP.push({ids:[D.ANAT[anF1].ids[0]],pts:[[50,40]],s:'a proposed row'});},[D.ANAT[anF1].ids[0]]],
  ['a table placing an address that does not exist','coverage',d=>{d.ANAT[0].ids.push(999);},[999]],
  ['a row with two sources','shape',d=>{d.ANAT[anF1].h=[[0,0]];},D.ANAT[anF1].ids],
- ['two unrelated addresses on one point','identical',d=>{const p=places(d).pts.find(t=>t.row==='A'+unrelated.ai);d.BMPROP[unrelated.bi].pts[0]=[p.x,p.y];},D.BMPROP[unrelated.bi].ids],
+ ['two unrelated addresses on one point','identical',d=>{const p=places(d).pts.find(t=>t.row==='A'+unrelated.ai);d.BMPROP.push({ids:[unrelated.id],pts:[[p.x,p.y]],s:'a proposed row'});},[unrelated.id]],
  ['a nerve name nulled','names',d=>{d.NODES[4].n=null;},[D.NODES[4].i]],
  ['one name on two addresses research does not relate','names',d=>{d.NODES[0].n=d.NODES[1].n;},[D.NODES[0].i,D.NODES[1].i]],
  ['a corrected name changed','names',d=>{d.NODES.find(t=>t.i===16).n='Spinal Cord Base';},[16]],
  ['a correction with no record of it','names',d=>{d.fixed=d.fixed.filter(f=>f.i!==56);},[56]],
  ['the filed with none address no longer called a non structure','coverage',d=>{d.R.NOSTRUCT=d.R.NOSTRUCT.filter(r=>r.i!==D.ANAT.find(t=>t.at!==undefined).ids[0]);},D.ANAT.find(t=>t.at!==undefined).ids],
  ['a spine ruler that does not rise','ruler',d=>{d.ANATSPINE[1][1]=d.ANATSPINE[0][1];},[]],
- ['a neck address asking the ruler to extrapolate','ruler',d=>{d.ANAT.push({s:'a neck row',ids:[D.NODES[0].i],v:[[3,0]]});},[D.NODES[0].i]],
+ /* above C1 since the ruler took its neck knots, 21 November: C3 is measured now */
+ ['an address above the ruler asking it to extrapolate','ruler',d=>{d.ANAT.push({s:'a skull row',ids:[D.NODES[0].i],v:[[0.5,0]]});},[D.NODES[0].i]],
  ['a head ruler that left the research','ruler',d=>{d.ANATHEAD.topZ+=1;},[]],
  ['a chart row moved half a unit','chart',d=>{d.ANAT[anRowF].f[0][0]+=0.5;},D.ANAT[anRowF].ids]];
 /* The addresses a finding names are the numbers that follow the word address,

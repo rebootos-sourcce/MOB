@@ -235,7 +235,7 @@ function atomIndex(){
  ents.forEach(function(e,ei){
   if(!e||!e.text)return;
   var im;
-  try{im=parseStory(e.text).imprints;}catch(err){return;}
+  try{im=parseStoryEntry(e).imprints;}catch(err){return;}
   im.forEach(function(x){
    (by[x.node]=by[x.node]||[]).push({amt:x.amt,ei:ei,t:e.t,
     text:String(e.text).replace(/\s+/g,' ').trim()});});});
@@ -1097,7 +1097,10 @@ function pulses(list,r){
   if(p.qx!==undefined)g.quadraticCurveTo(p.qx,p.qy,p.x1,p.y1); else g.lineTo(p.x1,p.y1);
   g.strokeStyle=rgba(mixc(p.c,[255,255,255],.42),p.a*(0.28+0.72*t));
   g.lineWidth=Math.max(1.2,p.w*0.9);
-  g.stroke();}
+  g.stroke();
+  var flash=p.son?sonifyPulse('wire:'+p.son.key):0;
+  if(flash>0){g.setLineDash([]);g.lineDashOffset=0;g.strokeStyle=rgba(mixc(p.c,[255,255,255],.65),p.a*.65*flash);g.lineWidth=Math.max(1.4,p.w*1.6);g.stroke();}
+ }
  g.setLineDash([]); g.lineDashOffset=0; g.restore();}
 /* THE THREAD UNDER A POINT, for the spark a live wire makes when the pointer
    arrives on it (ui/sound.js, the spark row). PUL is the list the frame just
@@ -1111,7 +1114,7 @@ function pulses(list,r){
    is the thread's two ends, which do not shake, so the same wire is the same
    wire from one frame to the next while its middle trembles. */
 const THREAD_NEAR=4;
-function threadAt(x,y){
+function threadAt(x,y,semantic){
  for(var i=PUL.length-1;i>=0;i--){var p=PUL[i];
   if(!(p.a>0.05))continue;
   var near=THREAD_NEAR+(p.w||1)/2, ax=p.x0, ay=p.y0;
@@ -1120,7 +1123,7 @@ function threadAt(x,y){
    else{bx=p.x0+(p.x1-p.x0)*u; by=p.y0+(p.y1-p.y0)*u;}
    var dx=bx-ax, dy=by-ay, l2=dx*dx+dy*dy, s=l2?clamp(((x-ax)*dx+(y-ay)*dy)/l2,0,1):0;
    if(Math.hypot(x-(ax+dx*s),y-(ay+dy*s))<=near)
-    return Math.round(p.x0)+','+Math.round(p.y0)+','+Math.round(p.x1)+','+Math.round(p.y1);
+    {var key=Math.round(p.x0)+','+Math.round(p.y0)+','+Math.round(p.x1)+','+Math.round(p.y1);return semantic?(p.son||{key:key,ids:[]}):key;}
    ax=bx; ay=by;}}
  return null;}
 /* ============================================================
@@ -1311,7 +1314,17 @@ function drawWheel0(r,L){
     weight/tension tier() machinery built for a thing that compounds. D
     gates it the same way lay() gates everything else: drawn only while
     fetters or their fade is still live. */
- if(D.fetters&&D.addresses){
+ /* AND NOT ON AN UNREAD FIELD, 21 November. Every other bead tier iterates
+    r.sabs, r.cxs, r.hys or r.sups, which compute() leaves empty when nothing
+    has been read, so those tiers fall silent on their own. The fetters iterate
+    CHILD, a fixed table of nine, so on a blank device they drew nine coloured
+    beads and a 0.14 alpha chord from every one of the 108 addresses into them.
+    Lance reported it from a screenshot as data points trying to render with no
+    profile selected, and it was: measured in a real Chromium on a blank
+    profile, unread true, every fetter's charge 0, nine fet targets on the
+    wheel. This gates on r.unread for the reason the law ticks below do: a read
+    field with a fetter at nought is still structure and still draws. */
+ if(D.fetters&&D.addresses&&!r.unread){
   var fetA2=LA.fetters.v;
   CHILD.forEach(function(c){
    var held=Math.min(1,(S.charge[c.nm]||0)/10), al=(0.14+held*0.34)*fetA2;
@@ -1438,14 +1451,14 @@ function drawWheel0(r,L){
      from, so how fast it runs and how straight it hangs are one reading.
      jk, when given, is the owning pattern's own w01: past 0.5 the control
      point shakes, see jitOff above. */
-  const quad=(a0,r0,a1,r1,pull,c,a,w,dash,t,jk)=>{const am=meanAng([a0,a1]),rm=(r0+r1)/2*pull;
+  const quad=(a0,r0,a1,r1,pull,c,a,w,dash,t,jk,son)=>{const am=meanAng([a0,a1]),rm=(r0+r1)/2*pull;
    const x0=CX+Math.cos(a0)*r0,y0=CY+Math.sin(a0)*r0;
    var qx=CX+Math.cos(am)*rm,qy=CY+Math.sin(am)*rm;
    const x1=CX+Math.cos(a1)*r1,y1=CY+Math.sin(a1)*r1;
    const j=jitOff(x0,y0,jk); if(j){qx+=j[0];qy+=j[1];}
    g.beginPath();g.moveTo(x0,y0);g.quadraticCurveTo(qx,qy,x1,y1);
    if(dash)g.setLineDash(dash);g.strokeStyle=rgba(c,a);g.lineWidth=w;g.stroke();g.setLineDash([]);
-   PUL.push({x0:x0,y0:y0,qx:qx,qy:qy,x1:x1,y1:y1,c:c,a:Math.min(1,a*1.6)*TIER_A,w:w,t:t});};
+   PUL.push({x0:x0,y0:y0,qx:qx,qy:qy,x1:x1,y1:y1,c:c,a:Math.min(1,a*1.6)*TIER_A,w:w,t:t,son:son?Object.assign({},son,{tension:t}):null});};
   /* the sag, from slack to taut. The old constants were .42 to .48 and the
      range is opened around them rather than replaced, so a chord at middling
      tension sits where every chord used to. */
@@ -1463,16 +1476,16 @@ function drawWheel0(r,L){
   tier('saboteurs','addresses',()=>r.sabs.forEach(s=>{const k=w01(s);
    s.parts.forEach(n=>quad(n.ang,R.shell*.92,s.ang,R.sab,sag(.42,ten01(n)),
     bc(n.b),al(.46*(0.55+k*0.80),s),wd(1.6*(0.45+k*1.45),s),
-    s.unnamed?[3,3]:null,ten01(n),k));}));
+    s.unnamed?[3,3]:null,ten01(n),k,sonifyThread(n,s)));}));
   tier('complexes','saboteurs',()=>r.cxs.forEach(c=>{const k=w01(c);
    c.parts.forEach(s=>quad(s.ang,R.sab,c.ang,R.cx,sag(.44,w01(s)),
-    bc('Solar'),al(.62*(0.55+k*0.80),c),wd(2.4*(0.45+k*1.45),c),null,w01(s),k));}));
+    bc('Solar'),al(.62*(0.55+k*0.80),c),wd(2.4*(0.45+k*1.45),c),null,w01(s),k,sonifyThread(s,c)));}));
   tier('hyper','complexes',()=>r.hys.forEach(h=>{const k=w01(h);
    h.parts.forEach(c=>quad(c.ang,R.cx,h.ang,R.hy,sag(.46,w01(c)),
-    bc('Sacral'),al(.74*(0.60+k*0.70),h),wd(3.2*(0.50+k*1.30),h),null,w01(c),k));}));
+    bc('Sacral'),al(.74*(0.60+k*0.70),h),wd(3.2*(0.50+k*1.30),h),null,w01(c),k,sonifyThread(c,h)));}));
   tier('character','hyper',()=>r.sups.forEach(u=>{const k=w01(u);
    u.parts.forEach(h=>quad(h.ang,R.hy,u.ang,R.sup,sag(.48,w01(h)),
-    bc('Root'),al(.9*(0.60+k*0.70),u),wd(4*(0.50+k*1.30),u),null,w01(h)));}));
+    bc('Root'),al(.9*(0.60+k*0.70),u),wd(4*(0.50+k*1.30),u),null,w01(h),undefined,sonifyThread(h,u)));}));
  }else if(L===1&&D.saboteurs&&D.addresses){
   const k0=Math.min(LA.saboteurs.v,LA.addresses.v);
   g.save();g.globalAlpha*=k0;
@@ -1481,7 +1494,7 @@ function drawWheel0(r,L){
    g.lineTo(CX+Math.cos(s.ang)*R.sab,CY+Math.sin(s.ang)*R.sab);
    g.strokeStyle=rgba(bc(n.b),.24);g.lineWidth=1;g.stroke();
    PUL.push({x0:CX+Math.cos(n.ang)*R.shell*.92,y0:CY+Math.sin(n.ang)*R.shell*.92,
-    x1:CX+Math.cos(s.ang)*R.sab,y1:CY+Math.sin(s.ang)*R.sab,c:bc(n.b),a:.5*k0,w:1,t:frTen(n)});}));
+    x1:CX+Math.cos(s.ang)*R.sab,y1:CY+Math.sin(s.ang)*R.sab,c:bc(n.b),a:.5*k0,w:1,t:frTen(n),son:sonifyThread(n,s,frTen(n))});}));
   g.restore();}
  /* the tension, running. Over every thread, after all of them, so a pulse is
     never under the thread beside it. See pulses() above. */
@@ -1529,9 +1542,19 @@ function drawWheel0(r,L){
     The tier is coherence said as a word, which was the fourth printing. */
 
  /* --- archetypes, C and D --- */
+ /* NOT ON AN UNREAD FIELD, 21 November, the follow up to the fetters above.
+    A blank profile carries the schema's default soul, arcs [0,1] and doms
+    [0] (engine/schema.js, from:'default'), and r.aff and DOMAIN are bumps
+    centred on it, so a person who had entered nothing saw the first
+    archetype lit as their lead at 12 o'clock, the second as their second,
+    and the first domain selected. Measured on a blank profile: unread true,
+    pi 0, si 1, aff[0] 1, doms [0]. That says something about them nobody
+    has said, which is what CLAUDE.md's unread ruling exists to stop. Both
+    rings draw at their floor on unread and keep their targets, as the law
+    ticks do, so an arc can still be pressed. */
  lay('archetypes',()=>{for(let j=0;j<12;j++){
-  const a0=j*30/360*TAU-Math.PI/2,a1=a0+30/360*TAU,v=r.aff[j],am=(a0+a1)/2;
-  const lead=j===r.pi,sec=j===r.si;
+  const a0=j*30/360*TAU-Math.PI/2,a1=a0+30/360*TAU,v=r.unread?0:r.aff[j],am=(a0+a1)/2;
+  const lead=!r.unread&&j===r.pi,sec=!r.unread&&j===r.si;
   arcP(R.arch-U*.016,R.arch,a0+.012,a1-.012);
   g.fillStyle=rgba(gc,lead?.55+v*.4:sec?.28+v*.28:.05+v*.1);g.fill();
   /* inward from the ring's own inner edge. Outward from 0.048 inside it, the
@@ -1571,6 +1594,7 @@ function drawWheel0(r,L){
   if(n.disp>=6.5){g.shadowColor=rgba(c,.9);g.shadowBlur=16;g.fill();g.shadowBlur=0;}
   if(n.disp>=9){g.strokeStyle=rgba(hx('#FF2E1F'),.85);g.lineWidth=1.4;g.stroke();}
   if(S.hover===n||S.pin===n){g.strokeStyle=rgba(gc,1);g.lineWidth=2;g.stroke();}
+  var sf=sonifyPulse('address:'+n.i);if(sf>0){g.strokeStyle=rgba(mixc(c,[255,255,255],.65),.7*sf);g.lineWidth=2+sf;g.stroke();}
   if(fg>0&&carrying)fetGrown(n,a,hw,r0,c,ld,fg,fn,rs);
   /* the target grows with the shape. r0 is where the address now starts. */
   /* THE TARGET IS WHERE IT LANDS, NOT WHERE IT IS MID FLIGHT. A hit box that
@@ -1635,8 +1659,10 @@ function drawWheel0(r,L){
   if(!seg.length)return;
   var am=meanAng(seg.map(n=>n.ang));
   var angs=seg.map(n=>n.ang).sort(function(x,y){return x-y;});
+  var sb=PMBANDS.find(function(p){return p.b===b;}),sf=sb?sonifyPulse('chakra:'+sb.k):0;
   var wd=arcTxt(b,am,seatR,seatFs,mixc(bc(b),ink,.18),.95,600,
    angs[angs.length-1]-angs[0]+TAU/108,halo);
+  if(sf>0){g.beginPath();g.arc(CX,CY,R.shell,angs[0]-TAU/216,angs[angs.length-1]+TAU/216);g.strokeStyle=rgba(mixc(bc(b),[255,255,255],.55),.65*sf);g.lineWidth=2;g.stroke();}
   HIT.push({k:'seat',b:b,cx:CX,cy:CY,
    a0:angs[0]-TAU/216, a1:angs[angs.length-1]+TAU/216,
    r0:R.shell-U*.02, r1:R.shell+U*.02});
@@ -1649,10 +1675,11 @@ function drawWheel0(r,L){
     stage and not on LIGHT(), because on Snow the two disagree and the stage
     is right: the ring sits on #101010 there and already read 5.51, which the
     Snow palette would have taken down. Lumen draws as it shipped. */
+ /* the default domain is not lit on unread either, see the archetype ring */
  lay('domains',()=>{const rootP=S.theme==='lumen'?null:(stageLight()?PAL_LIGHT:PAL);
  for(let d=0;d<19;d++){
   const a0=d*(TAU/19)-Math.PI/2,a1=a0+TAU/19,am=a0+TAU/38,rn=DOMAINS[d].r;
-  const c=hx(rootP?rootP[ROOTSEAT[rn]]:ROOTCOL[rn]),sel=S.doms.indexOf(d)>=0,v=DOMAIN[d];
+  const c=hx(rootP?rootP[ROOTSEAT[rn]]:ROOTCOL[rn]),sel=!r.unread&&S.doms.indexOf(d)>=0,v=r.unread?0:DOMAIN[d];
   arcP(R.dom-U*.012,R.dom,a0+.008,a1-.008);g.fillStyle=rgba(c,sel?.95:.08+v*.45);g.fill();
   /* round its own nineteenth of the ring, just inside it, for the seat
      names' reason. Radially outward from the ring these were the furthest
@@ -1680,7 +1707,7 @@ function drawWheel0(r,L){
   /* a name asked for by the pointer is set at any zoom: hover is the person
      asking for the word, which is not the same as the picture printing it */
   if(on){const ta=TXT_A;TXT_A=1;radialTxt(o.nm,o.ang,rad-s-10,12.5,ink,.95,600,true);TXT_A=ta;}
-  HIT.push({k:o.kind,o,x,y,rad:s+10});}
+  HIT.push({k:o.kind,o,x,y,rad:s+10,c});}
  /* NAMEPLATES. Two patterns at nearly the same angle wrote over each other.
     A plate reserves an angular slot at its own radius. A newcomer gets two
     chances to clear by moving along its bearing, and if it still collides it
@@ -1778,18 +1805,21 @@ function drawWheel0(r,L){
     unlike a saboteur's own object which compute() rebuilds each call; CHILD
     needs no such rebuild because it carries no per-frame reading of its
     own, only S.charge beside it. Size reads real held charge, same pattern
-    every other bead already scales by its own weight. All nine draw always
-    (there are only nine, and a fetter has nothing to be "not running":
+    every other bead already scales by its own weight. All nine draw on any
+    read field, and none on an unread one (there are only nine, and a fetter has nothing to be "not running":
     trace.js's own words, "carries no address-level content of its own", so
     there is no running/not-running split to draw here the way a saboteur
     has one). */
- lay('fetters',()=>{CHILD.forEach(c=>bead(c,R.fet,4.2+Math.min(1,(S.charge[c.nm]||0)/10)*2.4,bc(c.seat)));
+ /* the beads go silent on unread with their chords, see FETTER CHORDS above */
+ lay('fetters',()=>{if(r.unread)return;CHILD.forEach(c=>bead(c,R.fet,4.2+Math.min(1,(S.charge[c.nm]||0)/10)*2.4,bc(c.seat)));
   if(L===1)CHILD.forEach(c=>nameplate(c,R.fet,bc(c.seat),5.4));});
- lay('saboteurs',()=>{r.sabs.forEach(s=>bead(s,R.sab,5.4,bc(s.parts[0].b)));
+ /* coloured at the seat its charge sits in, patBc (ui/component.js) off
+    patSeat (engine/insight.js), never at its first listed address */
+ lay('saboteurs',()=>{r.sabs.forEach(s=>bead(s,R.sab,5.4,patBc(s)));
   /* B names the saboteurs, because they are the layer. C and D name only the
      heaviest things: the wheel is showing structure by then, and the right rail
      carries every name in full. */
-  if(L===1)r.sabs.slice(0,6).forEach(s=>nameplate(s,R.sab,bc(s.parts[0].b),6.2));});
+  if(L===1)r.sabs.slice(0,6).forEach(s=>nameplate(s,R.sab,patBc(s),6.2));});
  lay('complexes',()=>r.cxs.forEach(c=>bead(c,R.cx,7.2,bc('Solar'))));
  /* the inner rings hold the heaviest, longest names. Radial text has no room
     between the hyper ring and the archetypes, so these set horizontally beside

@@ -377,15 +377,15 @@ function setTab(i){
      nothing on the left opens by itself on the Field any more */
   WANT[TAB.FIELD]={left:[],right:['you']};
   WANT[TAB.COMPASS]={right:['you']};
-  /* the Story's rail is the imprints since GO, opened by the bank now. The
-     release went into the Story's own third column, round IJ, so it has no
-     rail section left to open. */
-  WANT[TAB.STORY]={right:['simp']};
+  WANT[TAB.ENERGETICS]={right:['you']};
+  /* the Story's rail carried the imprints from GO until 27 November, when
+     they became the Imprints page (TAB.IMPRINTS), so the Journal seeds
+     nothing in the rail any more. */
   /* the Character page's words are the right rail's own section, round PE */
   WANT[TAB.MASKS]={right:['chr']};
-  /* the Summary's rail is today's summary, ui/daily.js, opened the first
-     time the page is reached */
-  WANT[TAB.SUMMARY]={right:['today']};
+  /* the Summary seeded the rail's Today section open here until 21 November,
+     when Today moved into the page's own centre (sumToday, ui/summary.js).
+     A centre zone has no fold to open, so the Summary seeds nothing. */
   var w=WANT[i]; if(!w)return;
   SEC_SEEDED=SEC_SEEDED||{};
   if(SEC_SEEDED[i])return; SEC_SEEDED[i]=1;
@@ -419,6 +419,10 @@ function setTab(i){
     once was. */
  if(i===TAB.PRACTITIONER&&typeof renderPrac==='function')renderPrac();
  if(i===TAB.GAMES){ if(!GAME)GAME='lg'; gmRender(); } else lgStop();
+ /* THE IMPRINTS PAGE, 27 November: drawn on the way in and emptied on the
+    way out, the rule Summary keeps, because #imp and #strel are static
+    hosts and stPaintAll reaches them on every keystroke on the Journal. */
+ if(i===TAB.IMPRINTS)stImpsRender(); else stImpsClear();
  if(i===TAB.STORY)stRender();
  else { if(typeof stRailClear==='function')stRailClear();
   /* round TF: she only runs where she is seen, same rule pause/resume
@@ -439,7 +443,14 @@ function setTab(i){
     frame loop, so entering the tab opens it and leaving it stops the loop
     rather than leaving a requestAnimationFrame running behind another
     surface. */
- if(i===TAB.COMPASS)coneOpen(true); else if(CONE.open&&CONE.tab)coneClose();
+ /* AND ENERGETICS IS THE SAME CARD ON ITS OWN DOOR, 30 November. Two tabs,
+    one renderer, so the one in front is closed before the other opens: a
+    card left open in #cone while #cnen draws would be two frame loops on
+    one CONE, and a press on either would repaint the wrong host. */
+ if(i===TAB.COMPASS||i===TAB.ENERGETICS){var en=i===TAB.ENERGETICS;
+  if(CONE.open&&!!CONE.en!==en)coneClose();
+  CONE.en=en; coneOpen(true);}
+ else if(CONE.open&&CONE.tab)coneClose();
  render(); paintSections();
  tabTop(i);}
 /* A NEW SURFACE STARTS AT ITS OWN TOP.
@@ -698,7 +709,16 @@ function setLighting(k){
  var lb=$('lightbtn');
  if(lb){var e=LIGHTINGS.filter(function(t){return t[0]===k;})[0];
   if(e){lb.setAttribute('aria-label','Lighting, '+e[1]); lb.title='Lighting, '+e[1];}}
- rebuildSwatches(); render();}
+ rebuildSwatches(); render();
+ /* THE AVATAR PAGE REPAINTS ONLY WHEN ASKED, and render() never asks: it is
+    drawn on setTab and on the intake's own presses (renderIntake, then
+    avRefresh). So a lighting changed while it was open left the ring and
+    the energy dials in the old lighting's seat colours, measured 21
+    November: in Snow the dials still carried Dark's hex and Radiance's
+    icon, drawn in Dark's pale ink, all but vanished on Snow's pale face.
+    avSig already keys on S.theme, so this only asks; it repaints when the
+    lighting moved and does nothing otherwise. */
+ if(S.tab===TAB.INTAKE&&typeof avRefresh==='function')avRefresh();}
 LIGHTINGS.forEach(function(t,i){
  var b=document.createElement('button');b.type='button';
  b.setAttribute('aria-pressed',i===0);
@@ -772,7 +792,13 @@ LIGHTINGS.forEach(function(t,i){
 (function(){
  var b=$('brand'); if(!b)return;
  /* home is where the app opens */
- b.addEventListener('click',function(){setTab(TABHOME);});})();
+ /* AND HOME IS THE MINI DASHBOARD, 30 November, his words: "After the intro
+    animation, it should land on the mini dashboard." STV.dash outlives a tab
+    change, so without this a person who had opened Full and pressed the
+    wordmark came home to the journal and the imprints and not to where the
+    app lands. Only the name of the product resets it; a return through the
+    bar still finds the Journal as it was left. */
+ b.addEventListener('click',function(){if(typeof STV!=='undefined')STV.dash=false; setTab(TABHOME);});})();
 /* the font tuner is gone on the owner's ruling. one face, narrower, no
    per person override to keep working across every surface. */
 
@@ -842,12 +868,13 @@ ROOTD.forEach(function(rn){
   buildSoul();S.pin=null;syncSoul();saveYou();render();
   railPick(b,'root');});
  $('roots').appendChild(b);});
-/* What the two states mean, in the rail, once. A legend is cheaper than a
-   person guessing, and there is nowhere else on this row to put it. */
-(function(){
- var r=$('roots'); if(!r||!r.parentNode)return;
- var d=document.createElement('div'); d.className='rootlegend'; d.id='rootlegend';
- r.parentNode.insertBefore(d,r.nextSibling);})();
+/* THE LEGEND IS GONE, 27 November, CO-33. A line under the row said "filled,
+   you added" and "pale, something you picked is in here", which is how the
+   buttons are drawn and not a fact about the person: the caption he struck as
+   junk on every page. Both states were already in each button's own title, set
+   a few lines above ("Filled means you added it. Pale means something you
+   picked is already in it."), and ui/tip.js opens a title on hover, tap and
+   focus, so the meaning is reachable and nothing is lost. */
 /* ESCAPED, ROUND RA: S.roots comes from soul.roots, which the schema boundary
    only checks is an array of strings, not their content (engine/schema.js);
    DOMAINS[i].nm is the fixed table and needs nothing. */
@@ -992,13 +1019,6 @@ function syncSoul(){
   b.setAttribute('aria-pressed',on);
   /* added wins over lit, because a fill and a wash on one control is noise */
   if(!on&&lit[b.dataset.r]){b.dataset.lit='1';nlit++;}else delete b.dataset.lit;});
- var lg=$('rootlegend');
- if(lg)lg.textContent=(S.roots.length?'filled, you added':'')
-  +(S.roots.length&&nlit?' \u00b7 ':'')
-  +(nlit?'pale, something you picked is in here':'');
- /* HS sweep: with nothing added and nothing pale this printed "click a root
-    to add every domain under it", a how to line under a row of buttons. The
-    legend now speaks only when there is a state on the row to key. */
  capD();capA();awSum();}
 function rebuildSwatches(){
  /* every colour the rail's grids wear is per lighting now, so all three move
@@ -1116,6 +1136,24 @@ function recordImportHtml(p){
   +'<p class="sh-p sh-impmsg" id="'+p+'impmsg"></p>'
   +'<input type="file" id="'+p+'impfile" accept="application/json,.json" hidden>'
   +'</div>';}
+/* A LOAD RESETS THE PLAN TO FREE ON PURPOSE (see pImport's own comment,
+   engine/schema.js): the record's stored plan is never trusted, only the
+   server's. For someone signed OUT that is the whole story, and the message
+   says to sign in. It used to say the same thing to someone already signed
+   IN, who then waited on the ordinary hourly timer (AUTH_PLAN_EVERY_MS,
+   ui/auth.js) before their own paid layers came back -- so a signed-in
+   person restoring their own backup, or opening their own quiz link, could
+   read as Free and be told to sign in when they already had. Read the plan
+   again right now instead of waiting on that timer, and say so, rather than
+   send someone who is signed in off to sign in again. The tail opens with
+   the period that ends its caller's "Loaded X" sentence: both callers
+   append it straight after the name, and tests/golden.js and
+   tests/recordlink.js read that period. */
+function recordPlanTail(){
+ if(typeof authSession==='function'&&authSession()){
+  if(typeof authPlanRead==='function')authPlanRead();
+  return '. The imported plan was reset to Free. Checking your plan with the server.';}
+ return '. The imported plan was reset to Free. Sign in to check any paid tier with the server.';}
 /* THE IMPORT, WIRED. Every write that can fail reports rather than claiming
    success, which is the standing rule in this product. `after` is called only on
    a load that landed, so a host that draws the record's own name can redraw it
@@ -1143,7 +1181,7 @@ function recordImportWire(p,after){
      first and the message goes onto whatever element is on the screen when it
      is read, which is what impSay does by looking the id up at call time. */
   if(typeof after==='function')after(np);
-  impSay('Loaded '+(np.name||'the record')+(copied?' as a second copy, since this record is already on this device':'')+'. Nothing else was touched.');};
+  impSay('Loaded '+(np.name||'the record')+(copied?' as a second copy, since this record is already on this device':'')+recordPlanTail());};
  var ig;
  if((ig=$(p+'keepsave'))&&typeof keepFile==='function')ig.onclick=function(){keepFile();};
  if((ig=$(p+'impgo')))ig.onclick=function(){impRun(($(p+'imp')||{}).value||'');};
@@ -1159,6 +1197,7 @@ function recordImportWire(p,after){
    the record link below take the same steps after pImport says yes, rather
    than two copies of the list drifting apart. */
 function recordLanded(){
+ if(typeof studioScopeSync==='function')studioScopeSync();
  if(typeof syncCh==='function')syncCh();
  if(typeof syncLw==='function')syncLw();
  if(typeof syncSoul==='function')syncSoul();
@@ -1286,7 +1325,17 @@ function recordLinkBoot(){
      random journey id, reuses an existing session, and never sends the story
      or name; the app still owns the record and the release itself. */
   if(typeof authFunnelStart==='function')authFunnelStart();
-  recordLinkSay('Loaded '+(np.name||'the record')+' from the link'+(copied?' as a second copy, since this record is already on this device':'')+'. Nothing else was touched.'+still,
+  /* recordPlanTail (above) returns its tail starting with the period that
+     ends this sentence; a prior commit (969f2a19, PR #245) added a second
+     period here and "Loaded " a second time on the copied branch, on a
+     base from before recordPlanTail carried its own leading period
+     (46ac818c, also on main). Rebasing the PR onto the current build
+     combined both fixes textually with no conflict, since they touch
+     different lines of this file, and printed "from the link.. The
+     imported plan...". Restored to one period, matching recordImportHtml's
+     impSay call above and the invariant recordPlanTail's own comment
+     states. tests/recordlink.js's exact-text check caught it. */
+  recordLinkSay('Loaded '+(np.name||'the record')+' from the link'+(copied?' as a second copy, since this record is already on this device':'')+recordPlanTail()+still,
    still?'fail':'');
   return np;});}
 function profileSheet(){
@@ -1659,6 +1708,21 @@ function bootUniT(fade){
 function uniHandBack(){
  var un=(typeof S!=='undefined'&&S&&typeof TAB!=='undefined'&&S.tab===TAB.STORY)?document.getElementById('stuni'):null;
  if(un&&typeof uniMount==='function'){
+  /* AND THE NEXT RENDER MUST AGREE SHE STAYS, 3 December, a real bug his
+     own words caught: "sometimes it shows up, sometimes like the circle,
+     sometimes it shows up, sometimes it doesn't." This mount always runs
+     here, idle reading or not (uniMount's own comment: "no reading exists
+     that early... the face idles there"), but stUniSync (storyui.js),
+     the gate every later render runs through, only keeps her mounted when
+     ST_TEXT, a kept reading, or ST_HELLO_ON says so. On a never-greeted,
+     unread journal none of those were true, so the very first ordinary
+     render after this hand-back (a tab change, a Dashboard press, typing
+     a letter) read the gate as false and parked her again, undoing this.
+     ST_HELLO_ON is the one of the three that never turns itself off once
+     set (stUniSync's own note), so setting it here, the same thing stMic
+     already does on its own press, makes this hand-back agree with every
+     render after it instead of fighting the next one. */
+  if(typeof ST_HELLO_ON!=='undefined')ST_HELLO_ON=true;
   uniMount(un);
   try{if(typeof uniApply==='function'&&typeof ST_PARSED!=='undefined')uniApply(ST_PARSED);}catch(e){}
  } else if(typeof uniPark==='function')uniPark();}
@@ -1709,8 +1773,39 @@ function bootUniLand(){
    and on the sheet's end the face is handed home at exactly the size and
    place it already shows. Where the Journal is not what is under the sheet
    (the sign in door is up, or another tab), there is nowhere honest to land,
-   so the face settles where it stands and fades with the card instead. */
-function bootUniFly(st,host){
+   so the face settles where it stands and fades with the card instead.
+
+   THE FLIGHT RUNS ON THE SHEET'S CLOCK, 21 November. His words: "I want to
+   have it line up perfectly with where it starts in the dashboard." It ran
+   720ms of wall time from whichever frame first read 7.20, while the hand
+   home is the sheet's own end at 8.00, so the two raced with 80ms between
+   them. Measured on the build before this change, a frame that read the
+   clock late left the face still at its start box at 7.90 on the sheet's
+   clock, 1058 by 494 against the Journal's 900 by 420 at 1600, and the hand
+   home then cut it 89 pixels down and 17.5 percent smaller in one frame:
+   two things with a cut between them, not one shape landing. Now the
+   flight is pinned to the sheet's timeline and finishes at 7.92, before
+   the hand home, from wherever the clock stands when it starts; a late
+   start flies the same path in less time rather than arriving mid air.
+   And the box is read again on every frame of the flight (bootUniFlyTrack,
+   below), so a Journal that moves while the sheet still covers it is where
+   the last frame lands, not where it stood at 7.20.
+
+   REDUCED MOTION, rbStill (ui/component.js), the media query and the
+   person's own quiet switch alike: no journey. The face is handed home at
+   the settle, under the sheet that still covers it, and the sheet's own
+   fade uncovers it already in place. */
+var BOOT_UNI_LANDED=7.92;
+function bootUniFlyTrack(st){
+ if(!st||!st.fly||st.landed)return;
+ var su=document.getElementById('stuni'); if(!su)return;
+ var b=su.getBoundingClientRect(); if(!(b.width>40&&b.height>40))return;
+ var f=st.fly.style, l=parseFloat(f.left), t=parseFloat(f.top), w=parseFloat(f.width), h=parseFloat(f.height);
+ if(Math.abs(l-b.left)<0.5&&Math.abs(t-b.top)<0.5&&Math.abs(w-b.width)<0.5&&Math.abs(h-b.height)<0.5)return;
+ f.left=b.left+'px'; f.top=b.top+'px'; f.width=b.width+'px'; f.height=b.height+'px';
+ try{if(window.SrcFace&&window.SrcFace.refit)window.SrcFace.refit();}catch(e){}}
+function bootUniFly(st,host,t,fade){
+ if(typeof rbStill==='function'&&rbStill()){ bootUniLand(); return; }
  var dest=null, stuni=document.getElementById('stuni');
  try{
   if(stuni&&typeof S!=='undefined'&&S&&typeof TAB!=='undefined'&&S.tab===TAB.STORY){
@@ -1736,11 +1831,20 @@ function bootUniFly(st,host){
  document.body.appendChild(fly); fly.appendChild(wid);
  try{if(window.SrcFace&&window.SrcFace.refit)window.SrcFace.refit();}catch(e){}
  st.fly=fly;
+ /* what is left of the 720 before 7.92: all of it on time, less on a late
+    frame, never under the 280 a surface move needs to read as a move */
+ var tc=(typeof t==='number'&&isFinite(t))?t:BOOT_UNI_SETTLE;
+ var dur=Math.round(Math.min(720,Math.max(280,(BOOT_UNI_LANDED-tc)*1000)));
  try{
   st.flyAnim=fly.animate([
    {transform:T0,easing:'cubic-bezier(.45,0,.55,1)'},
    {transform:'translate('+dx.toFixed(1)+'px,'+dy.toFixed(1)+'px) scale('+(k*0.97).toFixed(4)+')',offset:120/720,easing:'cubic-bezier(.22,1,.36,1)'},
-   {transform:'none'}],{duration:720,fill:'forwards'});
+   {transform:'none'}],{duration:dur,fill:'forwards'});
+  /* pinned to the sheet's own timeline at the clock's reading, so the end
+     falls at 7.92 on that clock however late this frame ran */
+  if(fade&&fade.startTime!=null&&(fade.playbackRate||1)===1){
+   var d0=fade.effect.getComputedTiming().delay;
+   st.flyAnim.startTime=fade.startTime+d0+(tc-BOOT_UNI_FADE_AT)*1000;}
  }catch(e){fly.style.transform='none';}}
 /* THE ENHANCEMENT ITSELF. Mounts the face into #bootuni (shell/body.html) and
    drives it off the boot clock above. Reduced motion is checked first and
@@ -1822,7 +1926,8 @@ function bootUni(){
   var t=clock();
   if(t==null){st.done=true; BOOT_UNI_RAF=0; bootUniLand(); return;}
   if(face){
-   if(!st.settled&&t>=BOOT_UNI_SETTLE){st.settled=true; try{bootUniFly(st,host);}catch(e){host.classList.add('bx-uni-out');}}
+   if(!st.settled&&t>=BOOT_UNI_SETTLE){st.settled=true; try{bootUniFly(st,host,t,fade);}catch(e){host.classList.add('bx-uni-out');}}
+   else if(st.fly)bootUniFlyTrack(st);
   }else{
    if(!st.g1&&t>=0.80){st.g1=true; try{window.Uni.setGaze(0.6,0);}catch(e){}}
    if(!st.g2&&t>=1.25){st.g2=true; try{window.Uni.setGaze(-0.6,0);}catch(e){}}
@@ -1890,13 +1995,21 @@ var BOOT_FLOOR_AT=0;
  floor(5450);
  try{ var fade=el.getAnimations().filter(function(a){return a.animationName==='bootOut';})[0];
   if(fade){ var set=function(){ if(gone)return;
-    /* the fade's end on the page's own clock. The document timeline and
-       performance.now share an origin, and the timeline's time is the last
-       frame's, which during a long script is well behind now, so the end is
-       taken from the start time and not from the current time */
+    /* A resumed, previously paused fade has a pending play request. Its
+       startTime can still refer to the original first painted frame while
+       playback is pending; using it here makes the floor fire in 200ms,
+       before the full .24s fade or its animationend can finish. The boot
+       gate's held-long/no-press case caught this on every solo run.
+       Never arm a time derived from that stale clock. Keep a bounded
+       watchdog and replace it after the ready promise updates startTime. */
+    if(fade.pending&&fade.ready){
+     floor(5450);
+     fade.ready.then(set,function(){});
+     return;}
+    /* The end is on the page's own timeline, not a hardcoded duration.
+       Leave 200ms for the terminal animation event before the watchdog. */
     var end=fade.effect.getComputedTiming().endTime;
-    floor(Math.max(0,(fade.startTime!=null?fade.startTime+end-performance.now():end-(fade.currentTime||0)))+200);
-    if(fade.pending&&fade.ready)fade.ready.then(set,function(){}); };
+    floor(Math.max(0,(fade.startTime!=null?fade.startTime+end-performance.now():end-(fade.currentTime||0)))+200); };
    set(); retime=set; } }catch(e){}
  /* AND THERE IS A WAY OUT. Anything over 600ms needs one, and this is five
     seconds. It is the overture and it is worth watching, so it is not

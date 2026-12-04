@@ -142,6 +142,15 @@ async function open(browser, w, h, o) {
     return route.fulfill({ status: 200, headers: Object.assign({ 'content-type': 'audio/wav' }, CORS), body: wav(hold.sec) });
   });
   await cx.addInitScript(MIC); await cx.addInitScript(LCOL_SEED); await cx.addInitScript(FULL_SIGHT);
+  if (o.geometrySoak) await cx.addInitScript(() => {
+    // Software WebGL can starve the geometry sampler on CI. The decorative
+    // cloud has a separate browser test. Keep the Talk view and its CSS live.
+    const getContext = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (kind, ...args) {
+      if (this.id === 'unicloud' && kind === 'webgl2') return null;
+      return getContext.call(this, kind, ...args);
+    };
+  });
   const p = await cx.newPage();
   p.errs = []; p.on('pageerror', e => p.errs.push(String(e && e.message || e))); p.voice = voice; p.cx = cx; p.hold = hold;
   await p.goto(FILE, { waitUntil: 'load' }); await booted(p);
@@ -218,7 +227,38 @@ const addedText = (before, after) => { const left = before.slice(), add = [];
 const circleOf = p => p.evaluate(() => { const c = document.getElementById('srcface'); const r = c.getBoundingClientRect(); const R = Math.max(12, Math.min(r.width, r.height) / 2 - 2);
   return { cx: r.left + r.width / 2, cy: r.top + r.height / 2, R, box: [r.left, r.top, r.width, r.height], top: Math.round(r.top) }; });
 const tipOn = p => p.evaluate(() => { const t = document.getElementById('tip'); return !!(t && t.classList.contains('on')); });
-const hover = async (p, x, y, ms) => { await p.mouse.move(x - 40, y - 40); await p.mouse.move(x, y, { steps: 4 }); await p.waitForTimeout(ms || 1000); const on = await tipOn(p); return on; };
+/* A HOVER IS WATCHED FOR ITS WHOLE WINDOW, AND THE WINDOW IS THE ONE THE PAGE
+   NEEDED. This slept a fixed 1100 milliseconds and read #tip once at the end.
+   With four copies of this gate on one CI box the page's own 380 millisecond
+   hover delay, and the frame after it that adds .on, landed later than 1100
+   of ours, so Talk's own card, the positive control, read as never opening
+   while nothing in the product was wrong (nightly 45886220916, parallel 1 and
+   4). A fixed sleep assumes the page's clock kept pace with the test's, and
+   under load it does not. It also cut the other way: a quiet hover read once
+   could miss a card that opened and closed inside the window. So the page now
+   records from inside itself whether #tip carried .on at any moment of the
+   window, and the control is run first and timed in wall clock: tipOpen gives
+   how long Talk's card really took, and every hover that must open nothing
+   waits at least twice that, so a quiet circle is quiet for longer than a
+   working card needed to appear on this same page, on this same box. */
+/* only an opening counts: a card from the hover before, still easing out
+   under its grace when the window starts, is not this hover's card */
+const TIPWATCH = () => { window.__tipEver = false; if (window.__tipMo) window.__tipMo.disconnect();
+  window.__tipMo = new MutationObserver(ms => ms.forEach(m => { const t = m.target;
+    if (t.id === 'tip' && t.classList.contains('on') && !/(^|\s)on(\s|$)/.test(m.oldValue || '')) window.__tipEver = true; }));
+  window.__tipMo.observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ['class'], attributeOldValue: true }); };
+const tipEver = p => p.evaluate(() => { if (window.__tipMo) window.__tipMo.disconnect(); const t = document.getElementById('tip');
+  return !!window.__tipEver || !!(t && t.classList.contains('on')); });
+const pointTo = async (p, x, y) => { await p.mouse.move(x - 40, y - 40); await p.mouse.move(x, y, { steps: 4 }); };
+const HOVER_MIN = 1100;
+/* the watch goes on before the pointer moves: on a starved page the evaluate after the move
+   can land past the 380 ms delay, and the opening it was there to see has already happened */
+const hover = async (p, x, y, ms) => { await p.evaluate(TIPWATCH); await pointTo(p, x, y); await p.waitForTimeout(Math.max(HOVER_MIN, ms || 0)); return tipEver(p); };
+/* the control: how long, in real milliseconds, a card the product does show took to open here. null if it never did */
+const tipOpen = async (p, x, y, limit) => { await pointTo(p, x, y); const t0 = Date.now();
+  const on = await p.waitForFunction(() => { const t = document.getElementById('tip'); return !!(t && t.classList.contains('on')); }, null, { timeout: limit, polling: 50 }).then(() => true, () => false);
+  return on ? Date.now() - t0 : null; };
+const tipGone = p => p.waitForFunction(() => { const t = document.getElementById('tip'); return !(t && t.classList.contains('on')); }, null, { timeout: 8000, polling: 50 }).catch(() => {});
 
 /* THE JUMP DETECTOR. Every 50 milliseconds the rectangle of the round button.
    Steady is the place it most often sat; an excursion is a sample more than 4
@@ -229,14 +269,37 @@ const WATCH = () => { window.__tr = 0; window.__rects = []; window.__t0 = perfor
   window.__iv = setInterval(() => { const e = document.getElementById('stapply'); const r = e ? e.getBoundingClientRect() : null;
     window.__rects.push([Math.round(performance.now() - window.__t0), r ? Math.round(r.left) : 0, r ? Math.round(r.top) : 0, r ? Math.round(r.width) : 0]); }, 50); };
 const readWatch = p => p.evaluate(() => { clearInterval(window.__iv); return { tr: window.__tr, rects: window.__rects }; });
+/* WHAT WAS WATCHED IS READ OFF THE SAMPLES' OWN TIMES, NOT OFF HOW MANY THERE
+   WERE. The checks below asked for more than 500 samples, which is 25 of the
+   40 seconds only if every 50 millisecond tick landed on time. Under load
+   Chrome runs a late interval once rather than catching up, so on a busy CI
+   box a page that held perfectly still read 294 and 398 samples and failed,
+   and the same count would pass a run that sampled fast for 25 seconds and
+   then went blind for 15. A margin on the count fixes the first by making the
+   second worse. So a sample now counts only for the stretch since the one
+   before it, and only when that stretch is no longer than JUMP_MS: the
+   known bad case below injects a jump that lasts JUMP_MS, so a gap of that
+   length or less cannot have hidden one, and a longer gap is blind time that
+   is reported and never credited. The requirement is the one the count meant,
+   COVER of the soak seen at that resolution, now measured rather than
+   assumed. */
+const JUMP_MS = 150, COVER = 500 / 800;
 const analyse = w => {
   const vis = w.rects.filter(r => r[3] > 0), tally = {};
   vis.forEach(r => { const k = r[1] + ',' + r[2]; tally[k] = (tally[k] || 0) + 1; });
   const mode = Object.keys(tally).sort((a, b) => tally[b] - tally[a])[0] || '0,0', [mx, my] = mode.split(',').map(Number);
   const out = vis.filter(r => Math.max(Math.abs(r[1] - mx), Math.abs(r[2] - my)) > 4);
-  return { samples: w.rects.length, shown: vis.length, steady: [mx, my], excursions: out.length, first: out.slice(0, 4), tr: w.tr }; };
+  let seenMs = 0, shownMs = 0, maxGap = 0;
+  for (let i = 1; i < w.rects.length; i++) {
+    const gap = w.rects[i][0] - w.rects[i - 1][0]; maxGap = Math.max(maxGap, gap);
+    if (gap > JUMP_MS) continue;
+    seenMs += gap; if (w.rects[i][3] > 0 && w.rects[i - 1][3] > 0) shownMs += gap; }
+  return { samples: w.rects.length, shown: vis.length, seenMs, shownMs, maxGap, steady: [mx, my], excursions: out.length, first: out.slice(0, 4), tr: w.tr }; };
+/* Talk off draws no Commit at all, so that page is credited for time watched, not time the button was on screen */
+const watched = (r, all) => r.samples + ' samples, ' + ((all ? r.seenMs : r.shownMs) / 1000).toFixed(1) + ' s of ' + SOAK + (all ? ' watched' : ' seen on screen') + ' at ' + JUMP_MS + ' ms or finer, longest gap ' + r.maxGap + ' ms';
+const enough = ms => ms >= SOAK * 1000 * COVER;
 
-async function pressTalk(p) { await p.click('#stmic'); }
+async function pressTalk(p) { await p.click('.st-glow'); }
 
 /* A STAND-IN RESULT IS ONLY A RESULT IF A LIVE RECOGNISER TOOK IT. __mic.say
    answers false while the recogniser is between restarts or held for Source
@@ -254,15 +317,19 @@ async function say(p, t) {
 const lostOk = p => !(p.lost || []).length;
 
 (async () => {
-  const browser = guardBrowser(await chromium.launch({ executablePath: process.env.CHROME || '/opt/pw-browsers/chromium-1194/chrome-linux/chrome' }));
+  /* Keep 50ms movement sampling faithful when CI places other pages in the background. */
+  const browser = guardBrowser(await chromium.launch({
+    executablePath: process.env.CHROME || require('playwright').chromium.executablePath(),
+    args: ['--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows']
+  }));
 
   /* ---------- the group on the owner's own screen, 1600 by 1000 ---------- */
   if (ONLY.includes('l1')) {
     console.log('\n=== the circle on a real own record, 1600 by 1000: hover at rest, Talk, silence, words ===');
     const p = await openLoaded(browser, 1600, 1000, { wavSec: 3 });
     await p.evaluate(BRIGHT);
-    const pre = await p.evaluate(() => ({ face: !!document.getElementById('srcface') && !document.getElementById('srcface').hidden, mic: !!document.getElementById('stmic'), listen: ST_LISTEN, log: MSG_LOG.length }));
-    ok(pre.face && pre.mic && !pre.listen, 'the owner\'s screen: a mounted circle, a Talk button, the microphone off: ' + JSON.stringify(pre));
+    const pre = await p.evaluate(() => ({ face: !!document.getElementById('srcface') && !document.getElementById('srcface').hidden, glow: !!document.querySelector('.st-glow'), listen: ST_LISTEN, log: MSG_LOG.length }));
+    ok(pre.face && pre.glow && !pre.listen, 'the owner\'s screen: a mounted circle, the circle itself the talk control, the microphone off: ' + JSON.stringify(pre));
     /* the voice answers at three seconds from here on, as the real greeting does */
     p.hold.sec = 3;
 
@@ -273,13 +340,30 @@ const lostOk = p => !(p.lost || []).length;
         up: !!c.closest('[title],[data-tip],[data-tip-t]'), key: /^Source's reading circle\nDots:/.test(key) && /Gold arc/.test(key) && key.split('\n').length >= 6 }; });
     ok(!k.title && !k.tip && !k.up, 'the canvas carries no title and no data-tip, and nothing above it does: ' + JSON.stringify(k));
     ok(k.aria && k.key, 'the label stays on the canvas and the key text stays in the data, SrcFace.key(): ' + JSON.stringify({ aria: k.aria, key: k.key }));
-    const h1 = await hover(p, c0.cx, c0.cy, 1100);
-    ok(!h1, 'no hover card at the middle of the circle after a second');
-    const h2 = await hover(p, c0.box[0] + 24, c0.cy, 1100);
+    /* THE POSITIVE CONTROL MOVES TO THE KEYBOARD ICON, 1 December. The
+       circle itself carries no title any more (#stmic is gone, and the
+       circle's own click wrapper, .st-glow, deliberately carries none
+       either, see its own note in ui/storyui.js: a title there would
+       make it a hover carrier for this same TIP system). #sttype still
+       does, so it is what proves a card can open at all before the
+       checks below trust that a quiet circle showing none is a real
+       finding and not a broken probe. */
+    const mc = await p.evaluate(() => { const r = document.getElementById('sttype').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+    const h3 = await tipOpen(p, mc[0], mc[1], 15000);
+    await p.mouse.move(2, 2); await tipGone(p); await p.waitForTimeout(500);
+    /* and the watch the quiet hovers use sees that same card, so its false is a real false. Waited
+       for, not slept on: one timed opening is not a promise about the next one on a loaded box,
+       measured at 657 ms for the first and more than 1314 for the second on the same page */
+    await p.evaluate(TIPWATCH); await pointTo(p, mc[0], mc[1]); const tw = Date.now();
+    const h3w = await p.waitForFunction(() => window.__tipEver, null, { timeout: 15000, polling: 50 }).then(() => Date.now() - tw, () => null);
+    await tipEver(p);
+    const quiet = 2 * Math.max(h3 || HOVER_MIN, h3w || HOVER_MIN);
+    ok(h3 !== null && h3w !== null, 'the probe can see a card: Talk\'s own hover still opens one, so a quiet circle is not a tooltip that is off for everyone, opened in ' + h3 + ' ms, and seen by the window watch in ' + h3w + ' ms');
+    await p.mouse.move(2, 2); await tipGone(p); await p.waitForTimeout(500);
+    const h1 = await hover(p, c0.cx, c0.cy, quiet);
+    ok(!h1, 'no hover card at the middle of the circle at any moment of ' + Math.max(HOVER_MIN, quiet) + ' ms, twice what Talk\'s card took');
+    const h2 = await hover(p, c0.box[0] + 24, c0.cy, quiet);
     ok(!h2, 'and none over the empty corner of its box, where the card used to open');
-    const mc = await p.evaluate(() => { const r = document.getElementById('stmic').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
-    const h3 = await hover(p, mc[0], mc[1], 1100);
-    ok(h3, 'the probe can see a card: Talk\'s own hover still opens one, so a quiet circle is not a tooltip that is off for everyone');
     await p.mouse.move(2, 2); await p.waitForTimeout(500);
 
     /* 1. the circle at rest, measured against itself */
@@ -309,14 +393,26 @@ const lostOk = p => !(p.lost || []).length;
     if (SHOTS) await snap(p, 'talk-pressed-early-1600.png');
 
     /* 1 and 2, silence, sampled for nine seconds from the press */
-    const silent = []; let engagedEver = false, wordEver = '';
+    const silent = [], breaths = []; let engagedEver = false, wordEver = '', listenAll = true;
     while (Date.now() - t0 < 9500) {
       silent.push(await p.evaluate(() => window.__bright()));
       const f = await face(p); if (f.engaged || f.reading || f.speaking) engagedEver = true; if (f.word) wordEver = f.word;
+      const b = await p.evaluate(() => { const s = SrcFace.state(); return { br: s.breath, act: s.act }; });
+      breaths.push(b.br); if (!(b.act > 0)) listenAll = false;
       await p.waitForTimeout(250); }
-    const over = silent.filter(x => x > restMax * 1.5).length;
     ok(!engagedEver && wordEver === '', 'Talk on and nothing said: the face never reports engaged, reading, speaking or a word, for nine seconds: ' + JSON.stringify({ engagedEver, wordEver }));
-    ok(mean(silent) < restMean * 1.4 && over <= 1, 'and the lit pixels stay at rest: mean ' + Math.round(mean(silent)) + ' against rest ' + Math.round(restMean) + ', ' + over + ' of ' + silent.length + ' samples above one and a half times the rest maximum ' + restMax);
+    /* OVERRIDDEN 3 December: this used to hold the lit pixels at rest while
+       nothing was said (18 November). His 3 December words replaced the red
+       ring with a breath inside the circle: "When it's on, I want the
+       animation inside of it to show me that it's active, not the red box
+       around it... The dots in the eyes could breathe or pulsate"
+       (01cce79e). So the extra light is now required, and what is held is
+       that it is that breath and nothing else: the listening envelope is on
+       for the whole window and the breath cycles, while the check above
+       still holds that nothing reads, speaks or prints a word. */
+    const rmq = await p.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const brLo = Math.min.apply(null, breaths), brHi = Math.max.apply(null, breaths);
+    ok(listenAll && (rmq || brHi - brLo > 0.2), 'and the light that rises is the listening breath, not a reading: listening on in every sample, breath from ' + brLo.toFixed(2) + ' to ' + brHi.toFixed(2) + ', lit mean ' + Math.round(mean(silent)) + ' against rest ' + Math.round(restMean));
     await shot(p, 'talk-silent-1600.png');
 
     /* 2 and 3, late, when the bar would have gone and the caption would still be up */
@@ -330,17 +426,19 @@ const lostOk = p => !(p.lost || []).length;
 
     /* the hover again, now that the circle has moved up under a pointer that was left on Talk */
     const c1 = await circleOf(p);
-    const h4 = await hover(p, c1.cx, c1.cy, 1100);
+    const h4 = await hover(p, c1.cx, c1.cy, quiet);
     ok(!h4, 'no hover card on the circle while the microphone is open either');
     /* the picture is taken with the pointer still on the circle, where the owner's card was */
     if (SHOTS) await snap(p, 'talk-silent-hover-1600.png');
     await p.mouse.move(2, 2); await p.waitForTimeout(400);
 
-    /* 2. the person's own words still show, and the circle does not move for them */
+    /* 2. the person's own words are not printed (1 December), and the circle does not move for them */
     await p.evaluate(() => __mic.interim('the words I am saying right now')); await p.waitForTimeout(200);
     const w1 = await p.evaluate(() => (document.getElementById('stlivecap') || {}).textContent);
     const cTop1 = (await circleOf(p)).top;
-    ok(w1 === 'the words I am saying right now', 'the person\'s own interim words show in the caption while they speak: ' + JSON.stringify(w1));
+    /* REVERSED, 1 December: what is said goes to the imprints and not the
+       screen, his words, so the caption stays empty while they speak */
+    ok(w1 === '', 'the person\'s own interim words are not printed while they speak: ' + JSON.stringify(w1));
     await shot(p, 'talk-interim-1600.png');
     ok(Math.abs(cTop1 - cTop0) <= 1, 'and the circle does not move when words arrive or leave: ' + cTop0 + ' then ' + cTop1);
     await p.evaluate(() => __mic.interim('')); await p.waitForTimeout(200);
@@ -380,7 +478,7 @@ const lostOk = p => !(p.lost || []).length;
     console.log('\n=== a result with no word in it is not a turn, and a real answer still is ===');
     const p = await open(browser, 1600, 1000);
     await p.evaluate(() => { window.__renders = 0; const f = window.stRender; window.stRender = function () { window.__renders++; return f.apply(this, arguments); }; });
-    await p.click('#stmic', { timeout: 6000 });
+    await p.click('.st-glow', { timeout: 6000 });
     await p.waitForFunction(() => __mic.live() && !ST_HUSH, null, { timeout: 8000 }).catch(() => {});
     await p.waitForTimeout(400);
     const b0 = await p.evaluate(() => ({ text: ST_TEXT, chat: SRC_CHAT.length, renders: window.__renders, face: SrcFace.state().engaged, spoken: 0 }));
@@ -471,29 +569,77 @@ const lostOk = p => !(p.lost || []).length;
   /* ---------- Commit does not move ---------- */
   if (ONLY.includes('jump')) {
     console.log('\n=== the round button holds still, sampled every 50 milliseconds for ' + SOAK + ' seconds ===');
-    const open1 = o => openLoaded(browser, o.w, o.h, { silenceMs: o.silence || 0 });
-    const [A, B, C, D] = await Promise.all([open1({ w: 1600, h: 1000, silence: 6000 }), open1({ w: 1600, h: 1000 }), open1({ w: 390, h: 844, silence: 6000 }), open(browser, 1600, 1000)]);
-    for (const p of [A, B, C, D]) await p.evaluate(WATCH);
-    /* the known bad case, on a blank page: a jump to the upper left every ten seconds, for 150 milliseconds */
-    await D.evaluate(() => stMic()); await D.waitForFunction(() => document.getElementById('stapply') && document.getElementById('stapply').getBoundingClientRect().width > 0, null, { timeout: 8000 }).catch(() => {});
-    await D.evaluate(() => { window.__inj = 0; setInterval(() => { const e = document.getElementById('stapply'); if (!e) return; window.__inj++; const was = e.style.transform;
-      e.style.transform = 'translate(-1200px,-900px)'; setTimeout(() => { e.style.transform = was; }, 150); }, 10000); });
-    /* Talk on in the two loaded pages that go quiet, Talk left off in the third */
-    const [tA, tC] = await Promise.all([A.evaluate(TEXTS), C.evaluate(TEXTS)]);
-    await Promise.all([pressTalk(A), pressTalk(C)]);
-    await A.waitForTimeout(1500);
-    if (SHOTS) await snap(C, 'talk-pressed-early-390.png');
-    await wait(SOAK * 1000 - 1500);
-    const [wa, wb, wc, wd] = await Promise.all([A, B, C, D].map(readWatch));
-    const [ra, rb, rc, rd] = [wa, wb, wc, wd].map(analyse);
-    const made = await Promise.all([A, C].map(p => p.evaluate(() => ({ starts: window.__micCfg.starts, renders: window.__renders }))));
-    ok(ra.shown > 500 && ra.samples > 500, 'Talk on at 1600: the button was sampled ' + ra.samples + ' times and was on screen for ' + ra.shown);
-    ok(made[0].starts >= 5 && made[0].renders >= 4, 'and the recogniser went quiet and was restarted ' + (made[0].starts - 1) + ' times, rendering the page ' + made[0].renders + ' times, as Chrome\'s does about every ten seconds');
-    ok(ra.excursions === 0 && ra.tr === 0, 'Talk on at 1600: it never left its place, ' + ra.excursions + ' samples away from ' + ra.steady + ', and the browser started ' + ra.tr + ' glides on left or top: ' + JSON.stringify(ra.first));
-    ok(rc.shown > 500 && rc.excursions === 0 && rc.tr === 0 && made[1].starts >= 5, 'Talk on at 390: the same, ' + rc.shown + ' samples on screen, ' + rc.excursions + ' away from ' + rc.steady + ', ' + rc.tr + ' glides, ' + (made[1].starts - 1) + ' restarts: ' + JSON.stringify(rc.first));
-    ok(rb.samples > 500 && rb.excursions === 0 && rb.tr === 0, 'Talk off at 1600: nothing moves, ' + rb.samples + ' samples, ' + rb.excursions + ' excursions, ' + rb.tr + ' glides');
-    ok(rd.shown > 300 && rd.excursions >= 2, 'known bad first: a jump injected every ten seconds is caught, ' + rd.excursions + ' samples away in ' + rd.shown + ', ' + (await D.evaluate(() => window.__inj)) + ' injected: ' + JSON.stringify(rd.first));
+    const open1 = o => openLoaded(browser, o.w, o.h, { silenceMs: o.silence || 0, geometrySoak: true });
+    // Chrome throttles background pages. Give each 50 ms sampler its
+    // own foreground interval, with the same soak and sample requirements.
+    /* START RUNS BEFORE THE WATCH IS ARMED, NOT DURING IT. Found 28 November,
+       reproduced directly: at 390 four samples at 70-220ms always read
+       290,751 against a steady 290,778, a real eleven pixel measured
+       distance, max(0,27)=27 past the 4px margin, never at 1600 and never
+       on the page that presses nothing. #stapply sits beside the circle in
+       .st-hdbtns, which wraps at 390 (head.html, the .st-colw,.st-hd>*
+       rule), and Talk's own label is longer once listening, so the one
+       press that turns Talk on reflows the row once, which moves Commit
+       down 27 pixels in the same frame, with __tr staying 0 throughout:
+       no transition fires, because nothing is animated, a layout jump
+       settled before the old order's own first tick. Starting the watch
+       first and pressing after measured that one-time, expected move as
+       if it were the bug his own report named, the button gliding to the
+       corner every ten seconds on a page already standing still. Pressing
+       first and watching only once the row has already taken its final
+       shape measures what the assertions below say they measure, Commit
+       while Talk is on, and still catches the known bad case: that page
+       presses nothing itself, so its own injected jump at the ten second
+       mark lands exactly as before. */
+    const observe = async (p, start) => {
+      await p.bringToFront();
+      if (start) await start(p);
+      await p.evaluate(WATCH);
+      await wait(SOAK * 1000);
+      return analyse(await readWatch(p));
+    };
+    const D = await open(browser, 1600, 1000, { geometrySoak: true });
+    await D.evaluate(() => stMic());
+    await D.waitForFunction(() => document.getElementById('stapply')?.getBoundingClientRect().width > 0, null, { timeout: 8000 });
+    const rd = await observe(D, p => p.evaluate(() => {
+      window.__inj = 0;
+      setInterval(() => {
+        const e = document.getElementById('stapply');
+        if (!e) return;
+        window.__inj++;
+        const was = e.style.transform;
+        e.style.transform = 'translate(-1200px,-900px)';
+        setTimeout(() => { e.style.transform = was; }, 150);
+      }, 10000);
+    }));
+    const injected = await D.evaluate(() => window.__inj);
+    await D.cx.close();
+    const B = await open1({ w: 1600, h: 1000 });
+    const rb = await observe(B);
+    await B.cx.close();
+    const A = await open1({ w: 1600, h: 1000, silence: 6000 });
+    const tA = await A.evaluate(TEXTS);
+    const ra = await observe(A, pressTalk);
+    const aState = await A.evaluate(() => ({ starts: window.__micCfg.starts, renders: window.__renders }));
+    const xA = addedText(tA, await A.evaluate(TEXTS));
     await shot(A, 'talk-silent-after-soak-1600.png');
+    await A.cx.close();
+    const C = await open1({ w: 390, h: 844, silence: 6000 });
+    const tC = await C.evaluate(TEXTS);
+    const rc = await observe(C, async p => {
+      await pressTalk(p);
+      if (SHOTS) {
+        await p.waitForTimeout(1500);
+        await snap(p, 'talk-pressed-early-390.png');
+      }
+    });
+    const cStarts = await C.evaluate(() => window.__micCfg.starts);
+    ok(enough(ra.shownMs), 'Talk on at 1600: the button was watched on screen, ' + watched(ra));
+    ok(aState.starts >= 5 && aState.renders >= 4, 'and the recogniser went quiet and was restarted ' + (aState.starts - 1) + ' times, rendering the page ' + aState.renders + ' times, as Chrome\'s does about every ten seconds');
+    ok(ra.excursions === 0 && ra.tr === 0, 'Talk on at 1600: it never left its place, ' + ra.excursions + ' samples away from ' + ra.steady + ', and the browser started ' + ra.tr + ' glides on left or top: ' + JSON.stringify(ra.first));
+    ok(enough(rc.shownMs) && rc.excursions === 0 && rc.tr === 0 && cStarts >= 5, 'Talk on at 390: the same, ' + watched(rc) + ', ' + rc.excursions + ' away from ' + rc.steady + ', ' + rc.tr + ' glides, ' + (cStarts - 1) + ' restarts: ' + JSON.stringify(rc.first));
+    ok(enough(rb.seenMs) && rb.excursions === 0 && rb.tr === 0, 'Talk off at 1600: nothing moves, ' + watched(rb, true) + ', ' + rb.excursions + ' excursions, ' + rb.tr + ' glides');
+    ok(rd.shown > 0 && rd.excursions >= 2, 'known bad first: a jump injected every ten seconds is caught, ' + rd.excursions + ' samples away, ' + watched(rd) + ', ' + injected + ' injected: ' + JSON.stringify(rd.first));
     await shot(C, 'talk-silent-after-soak-390.png');
 
     /* the same pages are the 390 hover check: the structure, and a tap on the circle that opens nothing */
@@ -504,12 +650,12 @@ const lostOk = p => !(p.lost || []).length;
     ok(!(await tipOn(C)), 'and a tap on the circle at 390 opens no card');
     const seen390 = await C.evaluate(SEEN);
     ok(seen390.length === 0, 'and at 390 there is no visible word Listening or Press again to stop: ' + JSON.stringify(seen390));
-    const [xA, xC] = [addedText(tA, await A.evaluate(TEXTS)), addedText(tC, await C.evaluate(TEXTS))];
+    const xC = addedText(tC, await C.evaluate(TEXTS));
     ok(xA.length === 0 && xC.length === 0, 'forty seconds after Talk, at 1600 and at 390, the page shows no word it did not show before Talk: ' + JSON.stringify({ at1600: xA, at390: xC }));
     await shot(C, 'talk-silent-tap-390.png');
     const errs = [A, B, C, D].map(p => p.errs.join(' | ')).filter(Boolean);
     ok(!errs.length, 'no page errors in any of the four pages: ' + errs.join(' || '));
-    for (const p of [A, B, C, D]) await p.cx.close();
+    await C.cx.close();
   }
 
   await browser.close();

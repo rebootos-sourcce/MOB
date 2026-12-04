@@ -400,7 +400,7 @@ async function door(browser, SITE, cut, giftAt) {
   fs.copyFileSync(APP, path.join(tmp, 'atuned.html'));
   const site = await serve(tmp);
   const SITE = site.origin, cut = [];
-  const browser = await chromium.launch({ executablePath: process.env.CHROME || '/opt/pw-browsers/chromium-1194/chrome-linux/chrome',
+  const browser = await chromium.launch({ executablePath: process.env.CHROME || require('playwright').chromium.executablePath(),
     args: ['--autoplay-policy=no-user-gesture-required'] });
 
   /* =================================================================
@@ -803,10 +803,42 @@ async function door(browser, SITE, cut, giftAt) {
      ordinary flow, so the story reaches ST_TEXT through srcTurnCommit, the
      one door a turn lands through whether it is typed or spoken. */
   await page.evaluate(t => { if (typeof srcTurnCommit === 'function') srcTurnCommit(t); }, STORY).catch(() => {});
-  await page.waitForTimeout(500);
-  ok(await Q.click('#stapply'), 'the story is written and Commit is there to press', 'no way to keep a story');
+  /* A fixed 500ms pause inspected half-painted UI under parallel browser
+     load. Require a genuinely visible, enabled control, not just a hidden
+     DOM node, and preserve structural diagnostics without story words. */
+  const commitStarted = Date.now();
+  const commitVisible = await page.waitForFunction(() => {
+    const b = document.getElementById('stapply'); if (!b || b.disabled) return false;
+    const r = b.getBoundingClientRect();
+    return r.width > 0 && r.height > 0
+      && b.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true });
+  }, null, { timeout: 5000 }).then(() => true, () => false);
+  // Resolve the live control on each actionability retry. A handle obtained
+  // between render frames can detach even after the visibility check.
+  let commitClickError = null;
+  const commitPressed = commitVisible && await page.locator('#stapply').click({ timeout: 5000 })
+    .then(() => true, e => { commitClickError = String(e.message).split('\n')[0]; return false; });
+  const commitWaitMs = Date.now() - commitStarted;
+  const commitDiag = commitPressed ? null : await page.evaluate(() => {
+    const b = document.getElementById('stapply');
+    return { exists: !!b, disabled: b ? b.disabled : null,
+      visible: b ? getComputedStyle(b).visibility : null,
+      storyLength: typeof ST_TEXT === 'string' ? ST_TEXT.length : null,
+      parsed: typeof ST_PARSED !== 'undefined' && !!ST_PARSED,
+      dash: typeof STV !== 'undefined' ? !!STV.dash : null,
+      chat: typeof STV !== 'undefined' ? !!STV.chat : null,
+      tab: typeof S !== 'undefined' ? S.tab : null };
+  }).catch(() => ({ inspect: 'page could not be inspected' }));
+  ok(commitPressed,
+    'the story is written and Commit is visibly enabled to press after ' + commitWaitMs + 'ms',
+    'no visible way to keep a story after ' + commitWaitMs + 'ms: ' + J({ state: commitDiag, click: commitClickError }));
   const kept = await Q.waitSaid(/^\|Committed\. \d+ imprints? written to the field\./, 5000);
   ok(!!kept, 'Commit says it kept the story, ' + J(kept));
+  /* the release is on the Imprints page since 27 November, Discover's
+     second door, and the Journal's status line names it */
+  ok(/on Imprints/.test(kept || ''), 'and it says where the banked imprints went, ' + J(kept));
+  await Q.tab(15);
+  ok(await page.evaluate(() => S.tab === TAB.IMPRINTS), 'the Imprints door opens the bank and the release');
   await page.evaluate(SHRINK);
   await page.evaluate(() => { const d = document.getElementById('strdose'); if (d) { d.value = '1'; d.dispatchEvent(new Event('change')); } });
   const sel = await page.evaluate(() => document.querySelectorAll('#strel [data-rq][aria-pressed="true"]').length);

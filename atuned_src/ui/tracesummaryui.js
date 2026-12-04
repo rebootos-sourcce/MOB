@@ -71,7 +71,8 @@ function tsWord(type,id){
  if(type==='pattern'&&/^fetter:/.test(String(id)))return 'fetter';
  if(type==='pattern')return 'address';
  return {saboteur:'saboteur', complex:'complex', hyper_complex:'hyper-complex',
-  super_complex:'super-complex'}[type]||type;}
+  super_complex:'super-complex', mask:'mask', archetype:'archetype', domain:'domain',
+  character:'character'}[type]||type;}
 
 /* one resolved parent or child, as a row: its name, its kind, and its own
    real content quoted exactly as traceSummaryCard reads it (coherent and
@@ -118,6 +119,25 @@ function tsChainUp(g,key){
   levels.push(next);
   frontier=next.map(function(pt){return pt.key;});}
  return levels;}
+/* ONE LINE OF THE SAME CLIMB, 29 November, for the info rail's Chain block
+   (railChain, ui/inforail.js). tsChainUp above takes every parent of every
+   node on a rung, so from one address it fans out to six saboteurs and five
+   masks: right for a drill that lists a rung, too wide for one line a person
+   reads parent to child. This walks the same real 'supports' edges, one
+   traceSummary call a rung exactly as tsChainUp does, and keeps one parent a
+   rung: the one pick(parents) names, or the first. Same entries, same
+   decorated shape, and the same stop at the chain's own floor; seen guards
+   the same loop. */
+function tsChainLine(g,key,pick){
+ if(!traceIsGraph(g)||typeof key!=='string')return [];
+ var seen={}, line=[], k=key; seen[k]=true;
+ for(;;){
+  var res=traceSummary(g,k); if(!res.ok)break;
+  var ps=(res.parents||[]).filter(function(pt){return !seen[pt.key];});
+  if(!ps.length)break;
+  var pt=(pick&&pick(ps))||ps[0];
+  seen[pt.key]=true; line.push({pt:pt,n:ps.length}); k=pt.key;}
+ return line;}
 
 /* THE BLOCK ITSELF, appended to an existing drill. type/id are the real
    graph key (traceKey): 'pattern'/address-number for an address,

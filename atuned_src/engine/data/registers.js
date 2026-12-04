@@ -78,18 +78,31 @@ const CHARGE_LADDER=[
    to compare, and a nerve that moves in NODES is a named difference.
 
    Two of the names are not the name NODES gives the address. Entitlement is
-   at address 8, which NODES holds unnamed as Root_08_Unnamed, the owner's
-   call; NODES's own Entitlement is address 38. Justification is inferred at
-   address 34, which NODES and canon.json's own nodes register both name
-   Arrogance. canon.json's open ruling 5: "Justification has no node.
-   Component two of four in narcissism. Inferred candidate: node 034." */
+   at address 8, which NODES names Entitlement (Root) since 29 November (it
+   was Root_08_Unnamed); NODES's bare Entitlement is address 38. Justification is at address
+   34, which NODES and canon.json's own nodes register both name Arrogance.
+
+   It was inferred there, tag I, under canon.json's open ruling 5,
+   "Justification has no node. Component two of four in narcissism. Inferred
+   candidate: node 034." He closed it on 27 October, reboot-os fb80f085, and
+   this row still said I a month later, because the copy vendored here on 21
+   November was cut from a branch that added complexDeep on top of the file
+   from before the closure, while reboot-os main had moved on without
+   complexDeep. Neither copy had both. His words, now in canon.json's
+   resolved_rulings: "Justification and arrogance in many ways share similar
+   features. Justification is rejection of accountability. Arrogance is using
+   intimidation to avoid accountability. So they share a trait. I would put
+   them together." So the tag is R and the address does not move. Address 34
+   keeps the name Arrogance in NODES: he put the two together, he did not
+   rename the address, and renaming it would change every reading that
+   prints it. */
 const AMPLIFIER=[
  {c:"AM01",nm:"Entitlement",i:8,tag:"R"},
  {c:"AM02",nm:"Obsession",i:29,tag:"R"},
  {c:"AM03",nm:"Judgment",i:37,tag:"R"},
  {c:"AM04",nm:"Perfectionism",i:40,tag:"R"},
  {c:"AM05",nm:"Comparison",i:69,tag:"R"},
- {c:"AM06",nm:"Justification",i:34,tag:"I"}];
+ {c:"AM06",nm:"Justification",i:34,tag:"R"}];
 
 /* QUADRANTS, canon.json registers.quadrants. The body in four, right and left
    by front and back. Not the Compass's quadrant() (engine/data/compass.js),
@@ -230,8 +243,8 @@ const DERIVED_MEASURE=[
    gate holds it: compute() reads the same with every vector here scrambled.
    The signs and animals are the ones ZSIGN and CHINESE hold, and each has a
    code (CODE_SIGN, CODE_ANIMAL). The archetypes are canon.json's labels:
-   Orphan and Outlaw have no code here until he rules on the jungian twelve,
-   and Caretaker is AR04, Caregiver. */
+   Orphan is AR11, Everyman, and Outlaw is AR03, Rebel, by CANON-MERGE-PLAN.md
+   D6 on 29 November, and Caretaker is AR04, Caregiver. */
 const ASTRO_OVERLAY={
  west:{
   Aries:[3,0,-2,3,2,2,-2,1],Taurus:[-1,1,2,-3,0,0,3,3],Gemini:[1,2,-2,1,0,3,-2,-1],

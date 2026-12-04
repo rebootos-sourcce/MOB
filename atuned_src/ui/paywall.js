@@ -161,8 +161,11 @@ function pwN(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,','); }
 /* a ring's name, off SIGHT: "the masks" is Masks on a ring */
 function pwName(g){ var s=g.nm.replace(/^the /,''); return s.charAt(0).toUpperCase()+s.slice(1); }
 /* A RING'S MEANING IS THE GLOSSARY'S, the one table of what a term means, read
-   singular because that is how it is keyed. The registers have no entry, so
-   they say SIGHT's own sentence, which is the lock's. */
+   singular because that is how it is keyed. g.what is a fallback for a ring
+   the table has no entry for, and no built ring should reach it: the
+   registers did, and read SIGHT's lock line from a second source until
+   fc67a0df keyed 'register' in UNPACK_BASE. tests/engine.js and
+   tests/paywall.js now fail on any ring that falls back. */
 function pwMean(g){
  var nm=g.nm.replace(/^the /,''), t=[nm,nm.replace(/es$/,''),nm.replace(/s$/,'')], i, m='';
  if(typeof unpackOf==='function')for(i=0;i<t.length&&!m;i++)m=unpackOf(t[i]);
@@ -342,7 +345,7 @@ function paywallOpen(k,back){
   document.body.appendChild(PW.el); pwWireOnce();}
  PW.el.hidden=false; PW.open=true;
  document.body.classList.add('pw-on');
- pwDraw();
+ pwDraw(); pwDockRoom();
  /* FOCUS GOES TO THE DIALOG, not to its first button. A screen reader reads
     the title from there, the next Tab reaches Close, and a pointer that opened
     the sheet does not find a focus ring drawn on a control it never touched */
@@ -364,6 +367,31 @@ function paywallClose(){
  var b=PW.back; PW.back=null;
  if(b&&b.isConnected&&typeof b.focus==='function'){try{b.focus({preventScroll:true});}catch(e){}}}
 function paywallIsOpen(){ return PW.open; }
+/* ROOM FOR THE MESSAGE DOCK, 21 November. Start pressed while signed out
+   answers "Sign in first" through status(), and status() writes into the
+   one dock, fixed at the bottom centre of the screen at z 94 (component.js,
+   head.html). This sheet's foot, Billing, Sign in, Terms and Privacy, also
+   sits at the bottom centre, under it at z 92, so for the dock's three
+   seconds and its fade the refusal was painted over the very link it names.
+   Measured on a real press, three runs at 1600 and three at 390: every
+   sample with the dock up overlapped Sign in, and at 390 all four links.
+   Not a race and not a z-index slip: the dock's comment lists every fixed
+   thing at the bottom it has to clear, and the paywall was not on it.
+   Raising the dock would only move it onto the Start buttons, so the sheet
+   makes the room instead: while the dock shows, the sheet's bottom padding
+   is the distance from its own bottom edge to the dock's top, plus one 12px
+   step, so the foot rises clear of the message for exactly as long as the
+   message is up. Read off the two real boxes, not a typed height, because
+   the dock wraps to three lines at 390 and two at 1600. A ResizeObserver
+   on the dock calls this when it appears, rewraps and goes (display:none
+   reads as zero), and paywallOpen calls it once for a message already up. */
+function pwDockRoom(){
+ if(!PW.el)return;
+ var d=document.getElementById('msgdock'), s=PW.open&&PW.el.querySelector('.pw-sheet'),
+  r=d&&d.getBoundingClientRect(), room=0;
+ if(s&&r&&r.height>0)room=Math.max(0,Math.ceil(s.getBoundingClientRect().bottom-r.top+12));
+ PW.el.classList.toggle('pw-dock',room>0);
+ PW.el.style.setProperty('--pw-dock',room+'px');}
 
 function pwWireOnce(){
  PW.el.addEventListener('click',function(e){
@@ -404,7 +432,10 @@ function pwWireOnce(){
    var i=f.indexOf(document.activeElement);
    if(e.shiftKey&&(i<=0)){e.preventDefault(); f[f.length-1].focus();}
    else if(!e.shiftKey&&(i<0||i===f.length-1)){e.preventDefault(); f[0].focus();}}},true);
- addEventListener('resize',function(){if(PW.open)pwTipHide();});}
+ addEventListener('resize',function(){if(PW.open){pwTipHide(); pwDockRoom();}});
+ var dk=document.getElementById('msgdock');
+ if(dk&&typeof ResizeObserver==='function')
+  new ResizeObserver(function(){if(PW.open)pwDockRoom();}).observe(dk);}
 
 /* ---- the sheet's own rules, injected once, the way plans.js and lock.js
    carry theirs, because the shell stylesheet is held by another seat ---- */
@@ -418,6 +449,9 @@ function pwCss(){
      show the screen behind through the cards. */
   '.pw-scrim{position:fixed;inset:0;z-index:92;background:rgba(5,6,9,.78)}',
   '.pw-scrim[hidden]{display:none}',
+  /* the dock's room, pwDockRoom: three classes so it outranks the sheet's
+     own padding at every width, the phone rule included */
+  '.pw-scrim.pw-dock .pw-sheet{padding-bottom:var(--pw-dock,0px)}',
   '.pw-sheet{position:absolute;inset:12px;display:flex;flex-direction:column;padding:16px 28px 4px;',
   ' border-radius:var(--r,16px);color:var(--ink);background:linear-gradient(var(--panel),var(--panel)),var(--bg);overflow:hidden;outline:none}',
   '.pw-ri{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;display:block}',

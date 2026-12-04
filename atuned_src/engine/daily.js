@@ -274,7 +274,11 @@ function dlyRefWhy(type,id){
     October, and the grounding still hands it none, for the reason given
     there). Refused by name, so a day citing a rung
     is somebody's decision and not a side effect of a vocabulary growing. */
- if(TRACE_CHAIN.indexOf(type)>=0)return 'names a rung of the chain, which a day does not cite: '+type;
+ /* and the rungs above it, 21 November (TRACE_ABOVE), for the same reason */
+ if(TRACE_DERIVED.indexOf(type)>=0)return 'names a rung of the chain, which a day does not cite: '+type;
+ /* and a canon record, 29 November (TRACE_REFERENCE): a description of a
+    thing, joined on a read, and never evidence about the person */
+ if(TRACE_REFERENCE.indexOf(type)>=0)return 'names a canon record, which a day does not cite: '+type;
  if(TRACE_NODE_TYPES.indexOf(type)>=0)return null;
  return 'names no kind of evidence this build holds';}
 function dlyStValid(errs,path,x,names){
@@ -364,7 +368,10 @@ function dlyDayValid(errs,path,x,names,now,seen){
  o.rv=dlyInt(errs,path+'.rv',x.rv,1,DLY_RULES);
  o.lex=dlyStr(errs,path+'.lex',x.lex,40);
  o.cq=dlyInt(errs,path+'.cq',x.cq,0,CQ_MODEL);
- o.alg=dlyInt(errs,path+'.alg',x.alg,1,TRACE_ALG);
+ /* Read the known algorithm-6 stamp before its writer rolls out. A rollback
+    reader preserves frozen days and their events without recomposing them;
+    the writer still stamps TRACE_ALG. Unknown later versions remain refused. */
+ o.alg=dlyInt(errs,path+'.alg',x.alg,1,Math.max(TRACE_ALG,6));
  var g=x.generated_by;
  if(!g||typeof g!=='object'||Array.isArray(g))errs.push(path+'.generated_by is not an object');
  else{
@@ -600,7 +607,7 @@ function dlyReadOf(p,entry,seat,memo){
   /* borrowing the record's soul rebuilds the susceptibilities, which is the
      expensive part, so one read of one entry is kept for the length of one
      composition and one grounding pass */
-  var parse=function(){return parseStory(entry.text||'').imprints;};
+  var parse=function(){return parseStoryEntry(entry).imprints;};
   (memo&&memo.__soul?parse():traceWithSoul(p,parse)).forEach(function(x){
    if(x.node===null||x.node===undefined||!BY[x.node]||seen[x.node])return;
    seen[x.node]=1; all.push({addr:x.node, band:x.band});});
