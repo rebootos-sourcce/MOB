@@ -295,6 +295,32 @@ async function soundGate(browser,FILE,ok,booted){
  await pg.evaluate(()=>{ S.zoom=1; S.panx=0; S.pany=0; reframe(); render(); });
  await pg.waitForTimeout(1400);
 
+ /* ---------- 8b. A MOUSE PRESS ON A BODY ADDRESS SOUNDS ITS TONE ----------
+    4 December, the owner could not hear the seat tones on the Body. Both press
+    sites there were gated on a finger or a pen, so a desktop click on an
+    address played nothing and the only tone was the -39 dBFS hover tick. The
+    address is found by the Body's own picker, scanned over its own surface,
+    and pressed with a real mouse; the field fitting must sound once, carrying
+    that address's register, and the press must not be lifted by a Field zoom
+    it is not on. Checked against the build before the fix: field false. */
+ await pg.evaluate(()=>{ sheetShut(); S.zoom=4; setTab(TAB.ENERGY); PMLAYER='map'; BM.mode='pattern'; render(); });
+ await pg.waitForTimeout(1200);
+ const bodyAt=await pg.evaluate(()=>{ if(!BM||!BM.sv)return null; const b=BM.sv.getBoundingClientRect();
+  for(let y=8;y<b.height-8;y+=3)for(let x=8;x<b.width-8;x+=3){ const pk=bmPick(x,y);
+   if(pk&&pk.place&&!pk.hub&&pk.place.ids.length===1){ const el=document.elementFromPoint(b.left+x,b.top+y);
+    if(el&&BM.sv.contains(el)&&!(el.closest&&el.closest('[data-seat],[data-bmmask]')))return {x:b.left+x,y:b.top+y,id:pk.place.ids[0]}; }}
+  return null;});
+ let bp=null;
+ if(bodyAt){ const b0=await pg.evaluate(()=>({t:SFX_LAST.field||0, p:SFX_PLAYED}));
+  await pg.mouse.click(bodyAt.x,bodyAt.y); await pg.waitForTimeout(160);
+  bp=await pg.evaluate(b0=>({field:(SFX_LAST.field||0)>b0.t, played:SFX_PLAYED-b0.p,
+   lift:SFX_LIFT, hz:(SONIFY_VISUAL&&SONIFY_VISUAL.key)||null}),b0);
+  bp.want='address:'+bodyAt.id; }
+ ok(bodyAt&&bp&&bp.field&&bp.played===1&&bp.hz===bp.want&&bp.lift&&bp.lift.db===0,
+  'a real mouse press on an address on the Body sounds the Field press at that address\'s tone, once, and unlifted, '+JSON.stringify({at:bodyAt,r:bp}));
+ await pg.evaluate(()=>{ sheetShut(); S.zoom=1; setTab(TAB.FIELD); render(); });
+ await pg.waitForTimeout(1400);
+
  /* ---------- 9. THE TENSION LINES SPARK ----------
     2 October, the owner: "Make sure there's sound effects for the tension
     lines on the field. And the body when you zoom in, close to the tension
@@ -522,6 +548,15 @@ async function soundGate(browser,FILE,ok,booted){
   var keepRoom=window.sfxRoomHeld;
   if(bite)window.sfxRoomHeld=function(){return false;};
   relPick(compute().carrying.slice(0,1).map(n=>n.i));
+  /* ONE PASS A LINE, the floor the run's own dose field clamps to, because
+     this walks every phase and not every line. Since 1 December one address
+     plans four lines, so the default dose of 100 is about four hundred steps,
+     each a relRender. Measured 4 December at a load average of 30 on four
+     cores: at 100 the walk was in the run at the 60 second cap, and at the
+     smallest preset, 25, it had reached the third line's eighth pass, so the
+     check failed on time and not on sound. Every phase still comes and still
+     takes its three probes. */
+  RUN.dose=1;
   var probes=[], n0=0;
   var orig=window.relRender;
   window.relRender=function(){ orig();

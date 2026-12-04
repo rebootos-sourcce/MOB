@@ -3049,6 +3049,19 @@ function bmSonReading(pk,seat){
 }
 function bmSonTapAllowed(e){return BM.mode!=='pain'&&!!e&&e.isTrusted===true&&(e.pointerType==='touch'||e.pointerType==='pen');}
 var BM_SON_AT=null,BM_SON_WIRE=null;
+/* A PRESS ON AN ADDRESS, A SEAT OR A NERVE SOUNDS ITS TONE, from a mouse as
+   well as a finger. The owner, 4 December: the seat tones could not be heard on
+   the Body. Traced: with a mouse the only tone here was the hover tick, -39
+   dBFS for 88 ms behind the atmosphere's hover limiter, because both press
+   sites were gated on bmSonTapAllowed, which is true for a finger or a pen
+   only, so a desktop click on an address was silent. The Field already sounds
+   a press on an address as the field fitting at that address's register, in
+   hitPress, so the Body sounds the same press the same way: one concept, one
+   sound, on every surface. A finger gets it too, in place of the hover tick it
+   had, because a fitting inside a press takes the surroundings' place. */
+function bmSonPress(e,r){
+ if(BM.mode==='pain'||!r||!e||e.isTrusted!==true||typeof sfx!=='function')return false;
+ return sfx('field',false,r);}
 function bmSonHover(pk,seat){var r=bmSonReading(pk,seat),key=r&&r.key||null,was=BM_SON_AT;BM_SON_AT=key;if(key&&key!==was)sonifyPoint(r);}
 /* ---------- pressing, pointing, painting ---------- */
 function bmWire(){
@@ -3108,7 +3121,7 @@ function bmWire(){
   var p=at(e);
   if(D.paint){if(D.lastReg)bmOpenReg(D.lastReg,false);return;}
   if(D.moved)return;
-  if(D.seat){var k=D.seat.getAttribute('data-seat');if(bmSonTapAllowed(e))sonifyPoint(bmSonReading({},D.seat));PMPICK=(PMPICK===k)?null:k;pmAnswer(PMPICK);return;}
+  if(D.seat){var k=D.seat.getAttribute('data-seat');bmSonPress(e,bmSonReading({},D.seat));PMPICK=(PMPICK===k)?null:k;pmAnswer(PMPICK);return;}
   var pk=bmPick(p[0],p[1]);
   /* A HUB OPENS ITS PATTERN, and holds it, so its connections light: "if I
      click on one of the lists it shows me the connections in my map". The
@@ -3127,7 +3140,7 @@ function bmWire(){
   if(D.mask&&!pk.place){var nm=D.mask.getAttribute('data-bmmask'),
     mo=((BM.r&&BM.r.maskRing)||[]).filter(function(x){return x.nm===nm;})[0];
    PMPICK=(!mo||bmHoldMask()===nm)?null:mo;S.pin=null;BM.dirty=true;pmAnswer(PMPICK);return;}
-  if(bmSonTapAllowed(e)&&(pk.place||pk.nerve))sonifyPoint(bmSonReading(pk,null));
+  if(pk.place||pk.nerve)bmSonPress(e,bmSonReading(pk,null));
   if(pk.reg)bmOpenReg(pk.reg,true);});
  sv.addEventListener('dblclick',function(e){var p=at(e),pk=bmPick(p[0],p[1]);if(pk.reg)bmZoomReg(pk.reg);});
  /* THE WHEEL STOPS AT THE FRAME, AND LANDS ON IT. KV in TASKS.md, his words:
