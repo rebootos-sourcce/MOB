@@ -2940,6 +2940,10 @@ function relCar(sp,reviewedStep){
 function relRow(k,num,text,col,ai,tip){
  var v=RUN.heavy[k], pile=v?relPileOf(v):'';
  ai=!!ai&&typeof srcMark==='function';
+ /* a line Source AI composed goes through the one door as a card, Stage 5:
+    the person says it as their own. A held line is not drawn at all,
+    because drawn without the mark it would be Source AI's words unmarked */
+ if(ai&&!srcLineOk(text,{kind:'card'}))return '';
  return '<button type="button" class="rel-cr-i" data-relh="'+k+'" aria-pressed="'+!!v+'"'+(pile?' data-pile="'+pile+'"':'')
   +(col?' style="--c:'+esc(col)+'"':'')
   +(v==='kept'?' data-kept="1"':'')+(RUN.books&&RUN.books[k]?' data-book="1"':'')+'>'

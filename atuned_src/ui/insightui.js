@@ -187,6 +187,17 @@ function insSegHtml(sg){
    +'<span class="ins-q" data-tip-k="From the record" data-tip="'+esc(insFrom(sg))+'">'+esc(q)+'</span>'
    +esc(sg.text.slice(at+q.length));}
  return esc(sg.text);}
+/* A READING PARAGRAPH THROUGH THE ONE DOOR, Stage 5, as a reading: it names
+   the selected pattern on purpose (the 4 November right rail ruling), and is
+   held to every other rule. The words read are the words drawn, its own
+   heading and segments, so what passed is what shows. */
+function insParaOk(p){
+ if(!p)return false;
+ /* a paragraph carrying the safety line is the door to help, never gated
+    (srcLineSafeSay, ui/storyui.js) */
+ if((p.segs||[]).some(function(sg){return typeof srcLineSafeSay==='function'&&srcLineSafeSay(String(sg.text||'').trim());}))return true;
+ var t=[p.h].concat((p.segs||[]).map(function(sg){return sg.text;})).filter(Boolean).join(' ');
+ return typeof srcLineOk==='function'&&srcLineOk(t,{kind:'reading'});}
 function insParaHtml(p){
  return '<p class="ins-p src-ai"><b>'+esc(p.h)+'</b> '
   +p.segs.map(insSegHtml).join(' ')+'</p>';}
@@ -244,7 +255,7 @@ function insPagesHtml(pages){
   var nm=insRegName(pg);
   return '<section class="ins-pg" data-pg="'+i+'" data-reg="'+esc(pg.reg||'')+'"'+(i===INS_PAGE?' data-on="1"':'')+'>'
    +'<div class="ins-rg">'+srcMark()+'<span class="ins-rn" tabindex="0" data-tip-k="'+esc(nm)+'" data-tip="'+esc(pg.tip+'.')+'">'+esc(nm)+'</span></div>'
-   +pg.paras.map(function(p){return '<p class="ins-p src-ai">'+p.segs.map(insSegHtml).join(' ')+'</p>';}).join('')
+   +pg.paras.map(function(p){return insParaOk({segs:p.segs})?'<p class="ins-p src-ai">'+p.segs.map(insSegHtml).join(' ')+'</p>':'';}).join('')
    +'</section>';}).join('')+'</div>';}
 /* THE HEADER, ONE LINE: the ring, the name, the percent. The kind rides on
    the ring, a 44 pixel target round a 24 pixel ring, with the glossary's

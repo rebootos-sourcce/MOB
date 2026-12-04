@@ -1309,7 +1309,10 @@ function runAxCardDrill(c){
     and the src-ai treatment on every line it wrote, never the icon alone,
     the 15 November ruling */
  var ai=!!c.ai&&typeof srcMark==='function';
- var said=function(cls,t,st){return '<p class="'+cls+(ai?' src-ai':'')+'"'+(st?' style="'+st+'"':'')+'>'
+ /* each composed line through the one door as a card, Stage 5; a held one
+    is not drawn */
+ var said=function(cls,t,st){if(ai&&!srcLineOk(t,{kind:'card'}))return '';
+  return '<p class="'+cls+(ai?' src-ai':'')+'"'+(st?' style="'+st+'"':'')+'>'
    +(ai?srcMark(AXC_AI_TIP):'')+esc(t)+'</p>';};
  /* a sentence, not a name, so it keeps sentence case. See the label gate. */
  var h='<div class="pm-eye plain">Letting go card, axis '+esc(c.num)+'</div>'

@@ -152,7 +152,7 @@ function srcIntroRead(){
 function srcIntroSpeak(){
  if(!SX||SX.voiced)return; SX.voiced=true;
  if(typeof stSrcSpeak!=='function'){ return; }
- stSrcSpeak(SRC_INTRO_SAY,{quiet:true,
+ stSrcSpeak(SRC_INTRO_SAY,{quiet:true, kind:'reading',
   onPlay:function(){ if(SX)SX.playing=true; },
   onEnd:function(played){ if(!SX)return; SX.playing=false; SX.spoke=!!played;
    /* a line that failed before 10.4 waits for the fallback, so a voice that

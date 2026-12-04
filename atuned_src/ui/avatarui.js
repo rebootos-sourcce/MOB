@@ -2591,9 +2591,12 @@ function avRate(n){
    treatment, both, never the icon alone, the 15 November ruling.
    ============================================================ */
 var AV_AI_HALF=['Who you are not','Who you are','Who you are not'];
+var AV_AI_DONE='That is every question. What you said is on the left, under Release.';
 function avAiVet(q){
  if(typeof srcVet!=='function')return true;
- return srcVet({q:q, family:'body', dim:'body', target:null},{text:'', ledger:null, asked:[]}).ok;}
+ /* and the one door, Stage 5, as talk with nothing said yet */
+ return srcVet({q:q, family:'body', dim:'body', target:null},{text:'', ledger:null, asked:[]}).ok
+  &&(typeof srcLineOk==='function'&&srcLineOk(q,{kind:'talk', text:'', ledger:null, target:null}));}
 /* the next question that passes, from this point's index on, and null once
    all three here have been asked or none passes */
 function avAiAt(b){
@@ -2608,7 +2611,7 @@ function avAiHTML(st){
  var a=avAiNow(st), mk=(typeof srcMark==='function')?srcMark('Source AI asks this. It is a question, never a reading.'):'';
  var head=function(x){return '<div class="avai-hd">'+mk+'<b>Source AI</b>'+(x||'')+'</div>';};
  if(!a)return '<section class="av-card avai" aria-label="Source AI">'+head()
-  +'<p class="avai-q src-ai">That is every question. What you said is on the left, under Release.</p></section>';
+  +((typeof srcLineOk==='function'&&srcLineOk(AV_AI_DONE,{kind:'talk', text:'', ledger:null, target:null}))?'<p class="avai-q src-ai">'+esc(AV_AI_DONE)+'</p>':'')+'</section>';
  var A=AV_OF[a.b];
  return '<section class="av-card avai" aria-label="Source AI" style="--c:'+seatCol(a.b)+'">'
   +head('<span class="avai-half"><span class="avai-ic" aria-hidden="true">'+avSvg(AV_IC[A.k])+'</span>'

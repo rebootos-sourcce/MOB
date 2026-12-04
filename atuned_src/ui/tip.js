@@ -121,6 +121,11 @@ var TIP=(function(){
   if(b==null)b=e.getAttribute('title');
   if(b==null)b=e.getAttribute('data-tip-held');   /* see hold(), below */
   if(!b)return null;
+  /* the Source AI mark's count of lines checked and held is read at hover,
+     never baked into the attribute, because rows carrying the mark are
+     cached (srcVerdictHtml) and a baked count would go stale (srcLineTallySay,
+     ui/storyui.js, Stage 5) */
+  if(e.classList&&e.classList.contains('src-mk')&&typeof srcLineTallySay==='function')b+=' '+srcLineTallySay();
   var n=(e.getAttribute('data-tip-n')||'').split(';').filter(Boolean)
         .map(function(s){return s.split('|');});
   return {t:e.getAttribute('data-tip-t')||'',

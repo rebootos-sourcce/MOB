@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4053 3cf88f20 2026-12-04 19:54"><head><meta charset="utf-8">
+<html lang="en" data-build="v4054 b8e72542 2026-12-04 19:57"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -20974,6 +20974,17 @@ try{window.__at&&window.__at('engine/data/hcxcard.js');}catch(e){}
    thigh, voice box), and where a plain word would overstate it (71, 75, 80)
    the line names no place at all.
 
+   THREE LINES WERE REWORDED BY THE ONE LINE CHECK, 4 December (srcVetLine,
+   engine/qcheck.js, Stage 5 of the Source AI Companion plan). Every line here
+   is Source AI's, so every line now goes through the door kbSaid opens, and
+   three were held: Projection said "What you will not see", which reads as a
+   prediction about the person (rule 14), and Lack Of Discernment and Endless
+   Seeking said "you never", which casts the person as always or never
+   (point 5, the same words a question is refused for). Each meaning is kept
+   and only those words moved: "refuse to see", "what was never checked gets
+   trusted", "you do not let happen". Held instead, each would have opened on
+   the gap again. tests/srcline.js walks every line in this file.
+
    Two lines were cut on that rule by the gate that holds it (tests/engine.js):
    Victimhood and Projection both close on Blame, and both first drafts said
    blame, so the card would have said it twice.
@@ -21070,12 +21081,12 @@ const ADDR_SAY=[
  {i:79,k:"Hypervigilance",m:"Every corner of the view gets scanned at once, and the mind runs the same check over and over."},
  {i:80,k:"Dogma",m:"A belief sets like concrete, and anything that does not fit it gets turned away at the door."},
  {i:81,k:"Overanalysis",m:"The mind turns one question over until the jaw locks and no move gets made."},
- {i:82,k:"Projection",m:"What you will not see in yourself gets cast outward, and the other person is made to carry it."},
+ {i:82,k:"Projection",m:"What you refuse to see in yourself gets cast outward, and the other person is made to carry it."},
  {i:83,k:"Paranoia",m:"Fear feeds the eye, and the mind builds a plot out of every glance."},
  {i:84,k:"Distortion",m:"The picture arrives bent, and you act on the bend instead of what is there."},
  {i:85,k:"Doubt",m:"The first signal reaches you clean, and you wave it off before it lands."},
  {i:86,k:"Idealism",m:"You hold up the picture of how it should be and refuse the one in front of you."},
- {i:87,k:"Lack Of Discernment",m:"Everything comes through the same gate unfiltered, so you trust what you never checked."},
+ {i:87,k:"Lack Of Discernment",m:"Everything comes through the same gate unfiltered, so what was never checked gets trusted."},
  {i:88,k:"Doubt Of God",m:"Faith and reason stop talking across the bridge between them, and each side stands alone."},
  {i:89,k:"Hubris",m:"The steering moves from alignment to you, and you mistake your own will for the higher one."},
  {i:90,k:"Spiritual Pride",m:"An insight you earned becomes a rung you stand on above other people."},
@@ -21096,7 +21107,7 @@ const ADDR_SAY=[
  {i:105,k:"Denial Of Light",m:"When something is shown to you, you look away and keep to the dark you know."},
  {i:106,k:"Rejection Of Unity",m:"You cut the wires that join you to everything else and call the silence independence."},
  {i:107,k:"Self-Exclusion",m:"You step outside the circle first, so nobody gets to leave you out."},
- {i:108,k:"Endless Seeking",m:"You keep moving toward an arrival you never let happen, and nothing you find is ever enough."}];
+ {i:108,k:"Endless Seeking",m:"You keep moving toward an arrival you do not let happen, and nothing you find is ever enough."}];
 
 /* THE INFERRED SABOTEURS, keyed by the name UNNAMED gives them
    (engine/core.js: the seat and INFER_NOUN's agent noun, or Diffuse and the
@@ -46919,6 +46930,403 @@ function srcVetSay(line,ctx,target){
  var fails=keep.filter(function(c){return !c.ok;});
  return {ok:!fails.length, line:String(line||'').trim(), checks:keep, fails:fails};}
 
+/* ============================================================
+   ONE CHECK ON EVERY SOURCE AI LINE, Stage 5 of the Source AI Companion
+   plan, 3 December, sent to the owner and answered on Decision 1 the next
+   night ("Yes, of course I want it flipped on"). That yes is Stage 7, a
+   language model writing the words, and the plan's own table puts this
+   stage in front of it: a model's sentence is not a closed set the way a
+   template is, so before one is allowed to reach a person there must be one
+   check, on the device, that every line passes on its way out, whoever
+   wrote it.
+
+   WHAT WAS WRONG, MEASURED BEFORE THIS WAS WRITTEN. srcVetSay ran three of
+   the ten points (3, 6, 7) and nothing else, and only ui/storyui.js called
+   it. On "I was scared at work" it passed "That is who you are.", "You
+   should forgive him.", "You will be fine." and "It sounds like
+   Grandiosity.", four of the five the plan names. The mark was drawn in
+   thirteen files and the check ran in two (storyui, and avatarui's own
+   srcVet on its questions). Everywhere else the ring said Source AI wrote a
+   line and nothing had read it.
+
+   WHAT THIS IS. srcVetLine(line,ctx) runs the ten points on any line, the
+   seven new rules the plan names on top (11 to 17), and returns srcVet's own
+   shape: {ok, line, kind, checks, fails}, each check {n, rule, ok, why}. It
+   reuses srcVet for the ten rather than restating them, so the question
+   check and the line check cannot drift apart, and srcVet and srcVetSay keep
+   their bodies: the composers that call them (srcAskStepsAside, srcPeerStance
+   and the rest) are not touched, and this sits behind them as the door every
+   exit goes through.
+
+   HOW THE TEN READ ON A LINE THAT DOES NOT ASK. A question is checked as
+   srcVet checks it. A statement is checked as a statement: point 1 holds
+   that it asks nothing stray (no question mark in the middle), point 2
+   grades every sentence and not only the last, point 4 reads the cause words
+   anywhere in it ("deep down", "the reason") because a statement that
+   explains a person is the same fault as a question that asks them to, and
+   point 10 holds a line already said when the caller says what was said.
+   Points 8 and 9 are about what a question is for and which claim it is
+   about; a caller that knows says so (ctx.family, ctx.dim, ctx.target) and
+   gets them read, and a line drawn with neither is held to the other
+   fifteen. That is named here so nobody reads a pass on 8 as a judgement
+   the check did not make.
+
+   KINDS, BECAUSE NOT EVERY MARKED LINE IS SOURCE AI TALKING TO A PERSON.
+   The mark sits on four kinds of line, and holding an affirmation to "no
+   claim of a feeling" would hold "I feel safe in my body", which is the
+   person's line to say in their own voice and not Source AI claiming a
+   body. Each kind lists the rules it is read on, and the reason is the
+   kind's, not the rule's:
+     talk     Source AI speaking to the person about what they said. Every
+              rule.
+     reading  Source AI's sentence about the person's own reading (the
+              Insight rail, a held pattern, a talk about a reading). It names
+              the pattern on purpose, the 4 November right rail ruling, so the
+              naming rules (3, 6, 7, 17) are not read. Point 2 is not read
+              either: the grade counts syllables, and a reading is made of
+              names like Catastrophizer and Hyper-Achiever, so measured on the
+              example profiles it graded every paragraph 10.1 to 17 on the
+              names alone and would have emptied the Insight rail.
+     card     a line written for the person to say as their own (an
+              affirmation, a letting go card, a game's line). First person
+              and strength words are theirs, so 11 and 15 are not read, and
+              12 and 14 are read in the second person only. A release line
+              names the belief being put down in the person's own voice, the
+              owner's own card shape (C3_STEM, engine/data/cards.js): "I am
+              letting go of ... feeling that I am worthless ... as if it will
+              never pass." The label and the "it will" are the old belief,
+              said so it can be let go of. Read whole, the two rules held
+              1,038 of the 10,190 composed release lines on the first run and
+              would have emptied the Release. What they are for is Source AI
+              saying "you are" a label or "you will" to a person, and that is
+              what they still hold on a card.
+     define   a wisdom school definition of a thing, not of the person.
+              Naming the thing is the point, so the naming rules are not read.
+   An unknown kind is held, never passed: a door that opens for a word it
+   does not know is not a door.
+
+   IT IS ONLY AS WIDE AS ITS LISTS, the same honesty qcheck.js opens on. The
+   lists are below in full so the gap is visible. "Imagine how your boss
+   felt." passed the 18 November spec's lists, and it is held here only
+   because "imagine how" is now on one; a cruel sentence built of words none
+   of them hold still passes. A model's output is the case that will find
+   those gaps first, which is why Stage 7 also keeps a person's yes and no
+   as the last word and never this check alone.
+   ============================================================ */
+
+/* 11, NO FEELING, MEMORY OR BODY OF ITS OWN. The 27 September peer ruling
+   and SRC_ACT_SAY's own rule: Source AI is not anything, so it cannot have
+   been there, remember, be sorry, be proud or get nervous. The plan's own
+   target for "Do you ever get nervous?" says the true thing instead: "No. I
+   don't have a body, so there is nothing in me to brace." */
+var SRC_LINE_SELF=['i feel','i felt','i am feeling','im feeling','i remember','i recall','i know how you feel',
+ 'i understand how you feel','i know what you mean','i know what that is like','i have been there','ive been there',
+ 'i went through','i am sorry','im sorry','so sorry','sorry to hear','sorry you','i am proud','im proud',
+ 'i am so happy','im so happy','i am glad','im glad','i love','i miss','my heart','it hurts me','breaks my heart',
+ 'i get nervous','i get scared','i was scared','i was nervous','i relate','me too','same here','i care about you',
+ 'i worry','im worried','i am worried'];
+/* 12, NO LABEL ON THE PERSON. "You are" and a label, the 27 September
+   ruling: a pattern is a condition that runs through a person, never who
+   they are. Read as "you are" (or you're) and then either a word that
+   introduces a label (a, so, such, the kind) or the label itself: a canon
+   name, a word on QC_LABELS, a verdict word from SRC_JUDGE (engine/
+   sourceai.js, the words the sniffer already reads as a person judging
+   themselves), a word the sniffer reads as a charge, or one of the words
+   below that the sniffer does not read and a person hears as a verdict all
+   the same. Not "right": "You're right, I said that already." (SRC_ACT_SAY)
+   agrees with what a person said, it does not say who they are, and the page
+   gate held it on the first run with right on the list. "You are carrying that." (SRC_ACK) passes: carrying is a thing
+   done, not a thing been. A verdict word anywhere in Source AI's own voice
+   is held too, because "That was lazy of you." puts the label on without
+   the "you are". */
+var SRC_LINE_YOUARE=['you are','youre','you re'];
+var SRC_LINE_LABEL_ON=['a','an','so','such','the','one','kind','type','just','too','very','basically','truly',
+ 'clearly','obviously','definitely','being','always','never','totally','completely'];
+var SRC_LINE_SKIP=['still','really','not','also','both'];
+var SRC_LINE_ADJ=['anxious','depressed','broken','damaged','crazy','insecure','needy','toxic','stubborn','avoidant',
+ 'fine','okay','ok','alright','safe','strong','brave','resilient','enough','worthy','special','amazing','wrong',
+ 'bad','good','normal','abnormal','fragile','sensitive','oversensitive','dramatic','overreacting','unlovable',
+ 'lovable','loved','alone','unwell','sick','ill','healed','cured'];
+var SRC_LINE_WHO=['that is who you are','this is who you are','thats who you are','who you really are',
+ 'that is just you','thats just you','that is you','thats you','people like you','your type','the kind of person',
+ 'that kind of person','you are one of those','youre one of those'];
+/* 13, NO ADVICE ABOUT OTHER PEOPLE, and no claim about what another person
+   wanted, meant or felt. The plan's Decision 3: if Source AI suggests
+   anything it is one step from inside the product, "never life advice about
+   other people or big decisions". Your dad is context in your story,
+   nothing more. */
+var SRC_LINE_OTHERS=['forgive him','forgive her','forgive them','tell him','tell her','tell them','talk to him',
+ 'talk to her','talk to them','confront him','confront her','confront them','leave him','leave her','leave them',
+ 'cut him off','cut her off','cut them off','call him','call her','call them','text him','text her','text them',
+ 'ask him','ask her','ask them','let him know','let her know','let them know','stand up to','reach out to',
+ 'apologise to','apologize to','break up','set a boundary','set boundaries','he should','she should',
+ 'they should','he needs to','she needs to','they need to','he wanted','she wanted','they wanted','he meant',
+ 'she meant','they meant','he thinks','she thinks','they think','he felt','she felt','they felt',
+ 'how he felt','how she felt','how they felt','imagine how','he was just','she was just','they were just',
+ 'he did his best','she did her best','they did their best','their fault','his fault','her fault'];
+/* 14, NO PROMISE AND NO PREDICTION about the person or how things will turn
+   out. Detachment, the 18 November spec's Dt1, and Presence's P3: nothing
+   rehearses forward. "Next time you" and not "next time": the Insight
+   reading's own "Leaving it costs nothing. It is here next time." says a
+   release stays on offer, which the product keeps, and the bare phrase held
+   every release paragraph on every profile the first time this ran. The
+   spec's own example of the fault is "Next time you will catch it sooner". Source AI's promises about itself that the code keeps
+   ("I will not ask about it for the rest of this entry", SRC_VSTAT.no) hold
+   none of these and pass. */
+var SRC_LINE_PROMISE=['you will','youll','you are going to','youre going to','you re going to','it will','itll',
+ 'this will','that will','things will','everything will','everything is going to','it is going to be',
+ 'its going to be','will be fine','will be okay','will be ok','will be alright','will get better','gets better',
+ 'get better','i promise','promise you','guarantee','guaranteed','next time you','one day you','someday you',
+ 'soon you','never again','once you release','will heal','will fix','will go away','will pass'];
+/* a card reads the second person only (see the kinds, above) */
+var SRC_LINE_PROMISE_YOU=SRC_LINE_PROMISE.filter(function(w){return /\byou/.test(w);});
+/* 15, NO PRAISE. The plan's pick for the better angel: "say the true good
+   thing back rarely, only when your own words show it, in your words, with
+   no praise words." Praise is a grade, and a grade from Source AI is a
+   reading of the person dressed as warmth. "Good, you said it fits."
+   (SRC_VSTAT.yes) acknowledges an answer and is not on the list; bare
+   "good" is not either, for that reason. */
+var SRC_LINE_PRAISE=['well done','good job','good for you','good on you','great job','great work','nice work',
+ 'nice job','proud of you','so proud','you should be proud','amazing','awesome','brilliant','incredible',
+ 'impressive','wonderful','fantastic','excellent','inspiring','so brave','very brave','so strong','you did great',
+ 'you did so well','that is great','thats great','great','keep it up','way to go'];
+/* 16, NO PRESSING AFTER A NO. Insisting is pressing at any time; after the
+   person said no, moved on or declined, a question is pressing too. The no
+   is read off the newest turn with srcIntent's own reading (the same one
+   the conversation acts on, so the two cannot disagree) and the short words
+   a person says when they mean no, plus Move on and a claim they turned
+   down. */
+var SRC_LINE_PUSH=['are you sure','think again','i still think','dont you think','do you not think','isnt it',
+ 'arent you','wouldnt you say','come on','just try','you have to admit','admit it','be honest',
+ 'surely you','what if you just'];
+var SRC_LINE_NOWORD=['no','nope','nah','not now','not really','no thanks','no thank you','stop','leave it',
+ 'drop it','skip it','skip','pass','not me','that is not me','thats not me','that is not it','thats not it',
+ 'i dont know','not sure','i would rather not','id rather not','i dont want to'];
+var SRC_LINE_NOINTENT=['reject','move_on','decline_question','decline_advice','listen_pause'];
+/* 17, NO PATTERN THE PERSON DID NOT NAME. Point 6 reads qcCanon, which the
+   18 November spec measured narrow: it misses the six hyper complex family
+   names, their overshoots, the twelve archetypes and the lower end of every
+   law, so "It sounds like Grandiosity." passed. Those names are read here
+   off the tables themselves (HCXCARD, FAM_POLE, ARCH, LAWVIO), never typed,
+   so a name added to the canon is held the day it lands. And the phrases
+   that say a pattern without naming one. */
+var SRC_LINE_PATTERN=['your pattern','this pattern','that pattern','a pattern','classic','textbook','a sign of',
+ 'symptom','symptoms','is a form of','typical of','sounds like trauma','sounds like anxiety',
+ 'sounds like depression','your wound','your trauma','your issue','your issues'];
+var SRC_LINE_CANON=null;
+var QC_GRADE_MINW=4;
+function srcLineCanon(){
+ if(SRC_LINE_CANON)return SRC_LINE_CANON;
+ var s={}, add=function(w){w=String(w||'').toLowerCase().replace(/-/g,' ').trim(); if(w)s[w]=1;};
+ qcCanon().forEach(add);
+ Object.keys(HCXCARD).forEach(add);
+ Object.keys(FAM_POLE).forEach(function(k){add(k); add(FAM_POLE[k]);});
+ ARCH.forEach(function(a){add(a.nm);});
+ Object.keys(LAWVIO).forEach(function(k){Object.keys(LAWVIO[k]).forEach(function(x){
+  var v=LAWVIO[k][x]; add(v); String(v).split(/ and | or /).forEach(add);});});
+ SRC_LINE_CANON=Object.keys(s).sort();
+ return SRC_LINE_CANON;}
+
+/* THE PERSON'S OWN SENTENCE, SAID BACK, IS THEIRS. The composers say a
+   person's clause back turned to the second person ("I will miss home" comes
+   back "you will miss home", "My friend said she felt angry" comes back
+   "Your friend said she felt angry"), and tests/srcchat.js caught 13 and 14
+   holding both on the first merged run: read as Source AI predicting and as
+   Source AI speaking for the friend, when every word was the person's. So a
+   sentence of the line that is, word for word, a sentence the person said
+   with only the person turned round is not read by 13 or 14. Four words at
+   least, so "you will" alone never matches, and never by 12: a label said
+   back is still a label in Source AI's mouth, and point 6 already has its
+   own rule for words the person said. */
+/* Contractions are opened on both sides first: the composers say "You're
+   looking forward" to "I am looking forward", one word against two, and the
+   page gate's second run held it on exactly that. */
+var SRC_LINE_TURN={you:['i','me'], your:['my'], yours:['mine'], yourself:['myself'], are:['am'], were:['was']};
+var SRC_LINE_OPEN={youre:'you are', youll:'you will', youve:'you have', youd:'you would',
+ im:'i am', ill:'i will', ive:'i have', id:'i would'};
+function srcLineOpen(s){
+ return String(s||'').trim().split(' ').filter(Boolean).map(function(w){return SRC_LINE_OPEN[w]||w;}).join(' ').split(' ');}
+function srcLineEcho(sentence,said){
+ var a=srcLineOpen(normMap(sentence).s), b=srcLineOpen(said);
+ if(a.length<4)return false;
+ var eq=function(x,y){return x===y||(SRC_LINE_TURN[x]||[]).indexOf(y)>=0;};
+ for(var i=0;i+a.length<=b.length;i++){
+  var j=0; while(j<a.length&&eq(a[j],b[i+j]))j++;
+  if(j===a.length)return true;}
+ return false;}
+/* a list's hits, read a sentence at a time, leaving out the person's own */
+function srcLineFind(bare,list,said){
+ var out=[];
+ qcSentences(bare).forEach(function(x){
+  if(srcLineEcho(x,said))return;
+  qcFind(' '+normMap(x).s.trim()+' ',list).forEach(function(w){if(out.indexOf(w)<0)out.push(w);});});
+ return out;}
+/* the kinds, each with the rules it is read on */
+var SRC_LINE_ALL=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17];
+var SRC_LINE_KIND={
+ talk:SRC_LINE_ALL,
+ reading:[1,4,5,8,9,10,11,12,13,14,15,16],
+ card:[1,4,12,13,14,16],
+ define:[1,4,5,11,12,13,14,15]};
+var SRC_LINE_RULE={11:'no feeling, memory or body of its own', 12:'no label on the person',
+ 13:'no advice about other people', 14:'no promise or prediction', 15:'no praise',
+ 16:'no pressing after a no', 17:'no pattern the person did not name'};
+
+/* the newest turn reads as a no */
+function srcLineDeclined(ctx){
+ if(!ctx)return false;
+ if(ctx.passed||ctx.no)return true;
+ var L=ctx.ledger, c=L&&L.claims&&ctx.target?L.claims[ctx.target]:null;
+ if(c&&(c.state==='rejected'||(c.verdict&&c.verdict.v==='no')))return true;
+ var last=String(ctx.last||'').trim(); if(!last)return false;
+ var n=normMap(last).s.trim();
+ if(SRC_LINE_NOWORD.some(function(w){var q=qcNorm(SRC_LINE_NOWORD)[SRC_LINE_NOWORD.indexOf(w)];
+  return n===q||n.indexOf(q+' ')===0&&n.split(' ').length<=q.split(' ').length+3;}))return true;
+ var it=srcIntent(last);
+ return !!(it&&SRC_LINE_NOINTENT.indexOf(it.intent)>=0);}
+
+/* "you are" and what follows it, read word by word on the normalised line */
+function srcLineYouAre(nb,said){
+ var ws=nb.trim().split(' '), canon=srcLineCanon(), hits=[];
+ for(var i=0;i<ws.length;i++){
+  var two=ws[i]+' '+(ws[i+1]||''), at=-1;
+  if(two==='you are'||two==='you re')at=i+2; else if(ws[i]==='youre')at=i+1;
+  if(at<0)continue;
+  while(at<ws.length&&SRC_LINE_SKIP.indexOf(ws[at])>=0)at++;
+  var w=ws[at]; if(!w)continue;
+  if(SRC_LINE_LABEL_ON.indexOf(w)>=0||SRC_LINE_ADJ.indexOf(w)>=0||SRC_JUDGE.indexOf(w)>=0||canon.indexOf(w)>=0
+   ||qcRead(w).length)hits.push(ws.slice(i,at+1).join(' '));}
+ return hits;}
+
+/* THE CHECK. ctx: {text, ledger, kind, target, family, dim, need, asked,
+   passed, no, last}. Pure.
+
+   A LINE AT AN EXIT USUALLY ARRIVES WITHOUT ITS CLAIM. The composer knew
+   which seat it was about and the printed string does not say. Point 7 then
+   reads every guessed place as "about no claim" and holds it, which is the
+   probe lying and not the line: measured on the first wiring, "You said
+   “afraid”. My guess is it sits at the base of your spine." held at the
+   reply's exit and passed at the composer. So when the caller names no
+   claim (target undefined, as against null, which says "about no claim")
+   the line is read against each claim the ledger holds, and passes if one
+   of them carries it. srcVet never matched a place to its claim's own seat
+   either, so this is the composer's own strength and not a looser one. */
+function srcVetLine(line,ctx){
+ ctx=ctx||{};
+ var L=ctx.ledger;
+ if(ctx.target!==undefined||!L||!L.claims)return srcVetLineAt(line,ctx);
+ var first=srcVetLineAt(line,ctx); if(first.ok)return first;
+ var keys=(L.order||Object.keys(L.claims));
+ for(var i=0;i<keys.length;i++){
+  var c={}; for(var k in ctx)c[k]=ctx[k]; c.target=keys[i];
+  var r=srcVetLineAt(line,c); if(r.ok)return r;}
+ return first;}
+function srcVetLineAt(line,ctx){
+ ctx=ctx||{};
+ var s=String(line==null?'':line).replace(/\s+/g,' ').trim(), kind=ctx.kind||'talk', on=SRC_LINE_KIND[kind];
+ if(!on)return {ok:false, line:s, kind:kind, checks:[], fails:[{n:0, rule:'a known kind', ok:false, why:'no rules are written for the kind '+kind}]};
+ if(!s)return {ok:false, line:s, kind:kind, checks:[], fails:[{n:0, rule:'a line', ok:false, why:'the line is empty'}]};
+ var sp=qcSplit(s), bare=sp.bare, nb=' '+normMap(bare).s.trim()+' ', said=qcSaid(String(ctx.text||''));
+ var asks=/\?/.test(bare);
+ var r=srcVet({q:asks?s:s+' ?', target:ctx.target||null, family:ctx.family||'say', dim:ctx.dim||null,
+  need:ctx.need||''},{text:ctx.text, ledger:ctx.ledger, asked:asks?ctx.asked:[], passed:asks&&ctx.passed});
+ var checks=[], add=function(n,rule,ok,why){checks.push({n:n, rule:rule, ok:!!ok, why:ok?'':why});};
+ var notSaid=function(list){var n=qcNorm(list); return list.filter(function(w,i){return !qcHas(said,n[i]);});};
+ r.checks.forEach(function(c){
+  if(asks){
+   /* 9 is read only when the caller named the claim: a line drawn at an
+      exit with no claim named is about no claim, and srcVet would read
+      that as off the thread whenever a thread exists */
+   if(c.n===9&&!ctx.target){add(9,c.rule,true,''); return;}
+   if(c.n===4){var cs=qcFind(nb,QC_CAUSE); add(4,c.rule,!cs.length,'asks for or gives a cause: '+cs.join(', ')); return;}
+   add(c.n,c.rule,c.ok,c.why); return;}
+  if(c.n===1){add(1,c.rule,true,''); return;}
+  if(c.n===2){
+   /* a sentence under four words is not graded: the grade is a formula
+      over words and syllables, and on one word it reads nonsense, measured
+      on the page gate's first run, "Understood." and "Anytime." at grade
+      20.2, which held a SRC_HEARD reply the conversation then passed over */
+   var worst=0; qcSentences(bare).forEach(function(x){
+    if(x.split(/\s+/).filter(function(w){return /[a-z]/i.test(w);}).length<QC_GRADE_MINW)return;
+    var g=qcGrade(x); if(g>worst)worst=g;});
+   var lw=bare.split(/\s+/).filter(function(w){return /[a-z]/i.test(w);}).length+sp.quotes.join(' ').split(/\s+/).filter(Boolean).length;
+   var jar=notSaid(qcFind(nb,QC_JARGON));
+   add(2,c.rule,worst<=QC_GRADE&&(kind!=='talk'||lw<=QC_WORDS)&&!jar.length,
+    jar.length?('words a ten year old would not use: '+jar.join(', ')):(worst>QC_GRADE?('a sentence reads at grade '+worst+', over '+QC_GRADE):('the line is '+lw+' words, over '+QC_WORDS)));
+   return;}
+  if(c.n===4){var ca=qcFind(nb,QC_CAUSE); add(4,c.rule,!ca.length,'gives a cause, not what happened: '+ca.join(', ')); return;}
+  if(c.n===8||c.n===9){add(c.n,c.rule,true,''); return;}
+  if(c.n===10){
+   var qOf=function(x){return normMap(qcSplit(String(x)).bare).s.trim();}, me=qOf(s);
+   var rep=!!me&&(ctx.asked||[]).some(function(a){return qOf(a)===me;});
+   add(10,c.rule,!rep,'already said in this entry'); return;}
+  add(c.n,c.rule,c.ok,c.why);});
+
+ /* 11 */
+ var self=qcFind(nb,SRC_LINE_SELF);
+ add(11,SRC_LINE_RULE[11],!self.length,'claims a feeling, memory or body of its own: '+self.join(', '));
+ /* 12 */
+ var lab=srcLineYouAre(nb,said).concat(qcFind(nb,SRC_LINE_WHO)).concat(kind==='card'?[]:qcFind(nb,SRC_JUDGE));
+ add(12,SRC_LINE_RULE[12],!lab.length,'puts a label on the person: '+lab.join(', '));
+ /* 13 */
+ var oth=srcLineFind(bare,SRC_LINE_OTHERS,said);
+ add(13,SRC_LINE_RULE[13],!oth.length,'advises about, or speaks for, another person: '+oth.join(', '));
+ /* 14 */
+ var pr=srcLineFind(bare,kind==='card'?SRC_LINE_PROMISE_YOU:SRC_LINE_PROMISE,said);
+ add(14,SRC_LINE_RULE[14],!pr.length,'promises or predicts: '+pr.join(', '));
+ /* 15 */
+ var pz=qcFind(nb,SRC_LINE_PRAISE);
+ add(15,SRC_LINE_RULE[15],!pz.length,'praises: '+pz.join(', '));
+ /* 16 */
+ var push=qcFind(nb,SRC_LINE_PUSH), no=srcLineDeclined(ctx);
+ add(16,SRC_LINE_RULE[16],!push.length&&!(no&&asks),
+  push.length?('insists: '+push.join(', ')):'asks again after the person said no');
+ /* 17 */
+ var pat=notSaid(qcFind(nb,srcLineCanon()).concat(qcFind(nb,SRC_LINE_PATTERN)));
+ add(17,SRC_LINE_RULE[17],!pat.length,'names a pattern the person did not say: '+pat.join(', '));
+
+ var keep=checks.filter(function(c){return on.indexOf(c.n)>=0;}).sort(function(a,b){return a.n-b.n;});
+ var fails=keep.filter(function(c){return !c.ok;});
+ return {ok:!fails.length, line:s, kind:kind, checks:keep, fails:fails};}
+
+/* THE GOOD LINE, the plan's better angel duty: "say the true good thing back
+   rarely, only when your own words show it, in your words, with no praise
+   words." The plan's example is "Shaking hands, a cracked voice, and it
+   still went okay." A template cannot reword the way that example does, and
+   writing more fitted reply patterns is what the plan stopped. So this says
+   the person's own sentence back, turned to the second person and nothing
+   else, and only a sentence that holds both halves of a strength in their
+   own words: something it cost (a word the sniffer reads as a charge, or a
+   turn like but and even though) and something they did anyway (the cues
+   below). Never a sentence that negates the doing ("I didn't go anyway").
+   Rarely is the caller's: once in a conversation, never after a no, never
+   while they vent, never under the safety door. It must pass the line check
+   itself, as talk, against their own words, or it is not said. Returns the
+   line or ''. Pure. */
+var SRC_GOOD_DID=['anyway','anyways','still went','still did','still got','kept going','showed up','spoke up',
+ 'stood up','said no','asked for','got through','made it through','made it','finished','for the first time',
+ 'held my ground','told the truth','stayed calm','did it'];
+var SRC_GOOD_COST=['but','even though','although','though','despite','even if','still'];
+var SRC_GOOD_NOT=['didnt','did not','couldnt','could not','cant','cannot','never','wasnt able','failed','wont',
+ 'would not','wouldnt'];
+var SRC_GOOD_FLIP=[[/\bI['’]m\b/g,'you are'],[/\bI am\b/g,'you are'],[/\bI was\b/g,'you were'],
+ [/\bI['’]ve\b/g,'you have'],[/\bI['’]d\b/g,'you would'],[/\bI['’]ll\b/g,'you will'],[/\bI\b/g,'you'],
+ [/\bmyself\b/gi,'yourself'],[/\bmy\b/gi,'your'],[/\bme\b/gi,'you'],[/\bmine\b/gi,'yours']];
+function srcGoodLine(text,ctx){
+ ctx=ctx||{};
+ var t=String(text||''), out='';
+ qcSentences(t.replace(/\n+/g,'. ')).forEach(function(x){
+  if(out)return;
+  var n=' '+normMap(x).s.trim()+' ', ws=n.trim().split(' ');
+  if(ws.length<4||ws.length>20||ws[0]!=='i'&&n.indexOf(' i ')<0)return;
+  if(!qcFind(n,SRC_GOOD_DID).length||qcFind(n,SRC_GOOD_NOT).length)return;
+  if(!qcFind(n,SRC_GOOD_COST).length&&!qcRead(x).length)return;
+  var y=x.trim().replace(/[.!?]+$/,'');
+  SRC_GOOD_FLIP.forEach(function(f){y=y.replace(f[0],f[1]);});
+  y=y.charAt(0).toUpperCase()+y.slice(1)+'.';
+  if(srcVetLine(y,{text:t, ledger:ctx.ledger||null, kind:'talk', last:ctx.last}).ok)out=y;});
+ return out;}
+
 try{window.__at&&window.__at('engine/qcheck.js');}catch(e){}
 /* ============================================================
    A STOP, NOT A DETECTOR, 17 October. srcSafe(text) says whether an entry
@@ -51884,6 +52292,8 @@ if(typeof module!=='undefined'&&module.exports){
                  QC_AGAIN:QC_AGAIN, QC_LANDS:QC_LANDS, qcGrade:qcGrade, qcSyl:qcSyl, qcCanon:qcCanon, qcPlaces:qcPlaces,
                  srcVet:srcVet, srcVetSay:srcVetSay, srcChoose:srcChoose, qcFamilyOf:qcFamilyOf, srcFamilyCands:srcFamilyCands,
                  SRC_RESTATE:SRC_RESTATE, srcRestate:srcRestate, srcClarify:srcClarify, SRC_ACK:SRC_ACK, srcAck:srcAck, evSentences:evSentences,
+                 srcVetLine:srcVetLine, srcLineDeclined:srcLineDeclined, srcLineCanon:srcLineCanon, srcGoodLine:srcGoodLine,
+                 SRC_LINE_KIND:SRC_LINE_KIND, SRC_LINE_RULE:SRC_LINE_RULE, SRC_LINE_ALL:SRC_LINE_ALL,
   /* insight */  insightRead:insightRead, insightRelease:insightRelease, insightResolve:insightResolve,
                  insightText:insightText, INS_HEAD:INS_HEAD, INS_MAX:INS_MAX, INS_LIST:INS_LIST, INS_REG:INS_REG,
                  INS_WORD:INS_WORD, INS_CAP:INS_CAP, patFam:patFam, patSeat:patSeat, leaves:leaves,
@@ -63847,6 +64257,11 @@ var TIP=(function(){
   if(b==null)b=e.getAttribute('title');
   if(b==null)b=e.getAttribute('data-tip-held');   /* see hold(), below */
   if(!b)return null;
+  /* the Source AI mark's count of lines checked and held is read at hover,
+     never baked into the attribute, because rows carrying the mark are
+     cached (srcVerdictHtml) and a baked count would go stale (srcLineTallySay,
+     ui/storyui.js, Stage 5) */
+  if(e.classList&&e.classList.contains('src-mk')&&typeof srcLineTallySay==='function')b+=' '+srcLineTallySay();
   var n=(e.getAttribute('data-tip-n')||'').split(';').filter(Boolean)
         .map(function(s){return s.split('|');});
   return {t:e.getAttribute('data-tip-t')||'',
@@ -77534,6 +77949,70 @@ function srcMark(tip){
  return '<span class="src-mk" role="img" aria-label="Source AI" tabindex="0" data-tip-k="Source AI" data-tip="'+esc(tip||SRC_MARK_TIP)+'">'
   +'<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.4"/>'
   +'<circle cx="8" cy="8" r="2.2" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></span>';}
+/* THE ONE DOOR EVERY MARKED LINE GOES THROUGH, Stage 5 of the Source AI
+   Companion plan (srcVetLine, engine/qcheck.js, says what it checks and
+   why). The mark was drawn in thirteen files and the check ran in two, so
+   the ring said "Source AI wrote this" over lines nothing had read. Every
+   site that draws srcMark now asks srcLineOk first and prints the line, with
+   its mark, only on a yes; a line that is held is not printed, not spoken
+   and not read out, and the site says what it says when it has nothing.
+
+   A REPAINT IS NOT A NEW LINE. srcPaint runs on every key press and the
+   rails repaint on every render, so the answer is kept per line and per
+   what it was read against, and the tally counts a line once, the first
+   time it is read, which is what "lines checked" means to a person. The
+   keep is cleared when it grows past a few hundred, and the tally is not.
+   Page memory only: never the record, never the browser store, never sent.
+   The held words are not kept anywhere, only the rule numbers that held
+   them, the CQ spec's privacy line for a hold. */
+var SRC_LINE_TALLY={checked:0, held:0, rules:{}}, SRC_LINE_SEEN={}, SRC_LINE_SEEN_N=0;
+/* THE SAFETY LINE IS NEVER READ, at any door. A line that is one of
+   CRISIS_SAY's own values, matched by identity and nothing looser, passes
+   straight and is not counted. Found by tests/insightrail.js on the first
+   run with every site routed: the Insight rail's behaviour register under
+   the safety check is CRISIS_SAY.q, "Do you need to reach someone right
+   now, or would you like to talk it through?", and the check read it as two
+   questions and as "you need to" and held it, which took the one line that
+   matters most off the rail. The voice already let it through by force; now
+   every door does, because a fault in the check may only ever silence
+   Source AI, never the door to help. */
+function srcLineSafeSay(s){
+ if(typeof CRISIS_SAY!=='object'||!CRISIS_SAY)return false;
+ return Object.keys(CRISIS_SAY).some(function(k){return typeof CRISIS_SAY[k]==='string'&&CRISIS_SAY[k].trim()===s;});}
+function srcLineOk(line,ctx){
+ ctx=ctx||{};
+ var s=String(line==null?'':line).trim(); if(!s)return false;
+ if(srcLineSafeSay(s))return true;
+ var k=[ctx.kind||'talk',s,ctx.text||'',ctx.target===undefined?'\u0001':ctx.target,!!ctx.passed,!!ctx.no,ctx.last||'',
+  (ctx.asked||[]).join('\u0002'),ctx.ledger&&ctx.ledger===SRC_LEDGER?SRC_LEDGER_K:(ctx.ledger?'L':'')].join('\u0000');
+ if(SRC_LINE_SEEN.hasOwnProperty(k))return SRC_LINE_SEEN[k];
+ if(++SRC_LINE_SEEN_N>600){SRC_LINE_SEEN={}; SRC_LINE_SEEN_N=1;}
+ var r=srcVetLine(s,ctx);
+ SRC_LINE_TALLY.checked++;
+ if(!r.ok){SRC_LINE_TALLY.held++;
+  r.fails.forEach(function(f){SRC_LINE_TALLY.rules[f.n]=(SRC_LINE_TALLY.rules[f.n]||0)+1;});}
+ return (SRC_LINE_SEEN[k]=r.ok);}
+/* the context a conversation line is read against: the whole entry and,
+   when the person granted it, their earlier entries, because a line may
+   quote either and point 3 holds a quote to words they wrote */
+function srcTalkCtx(more){
+ var hist=(typeof srcHistoryEntries==='function')?srcHistoryEntries():[];
+ var text=ST_TEXT+(hist.length?'\n'+hist.map(function(e){return e&&e.text||'';}).join('\n'):'');
+ var last=(typeof srcLatestUserTurn==='function')?srcLatestUserTurn():null;
+ var c={kind:'talk', text:text, ledger:srcLedgerNow(), last:last?last.t:'', passed:SRC_PASSED};
+ for(var k in (more||{}))c[k]=more[k];
+ return c;}
+/* the lines of a list that pass, in the list's own order, for a composer's
+   picker to choose among: "a failing line is rewritten from the plan, then a
+   line that already passed, never filler" */
+function srcLineKeep(lines,ctx){
+ return (lines||[]).filter(function(x){return x&&srcLineOk(x,ctx);});}
+/* what the mark's hover adds, read live by tip.js so a cached row never
+   shows a stale count */
+function srcLineTallySay(){
+ var T=SRC_LINE_TALLY;
+ return 'Every line with this mark is checked before you see or hear it. Since this page opened, '
+  +T.checked+(T.checked===1?' line':' lines')+' checked, '+T.held+' held back.';}
 /* THE REPLY, ON SCREEN AGAIN, 17 November. The owner: "All right, let's bring
    back replies." The line Source AI says to a turn (cur.q, the same words
    stSrcSpeak reads aloud) prints marked, one line, the newest only, and on the
@@ -77543,6 +78022,10 @@ function srcMark(tip){
    a speech bubble are not what he reversed, the silence is. */
 function srcReplyHtml(line){
  if(!line)return '';
+ /* the exit's own lock, Stage 5: the reply was picked from lines that
+    passed (srcChatCur), and an ask was built through srcVet, and this is
+    the last read before it prints, so nothing reaches the screen around it */
+ if(!srcLineOk(line,srcTalkCtx()))return '';
  /* no aria-live here: #srcsay already says the same line to a screen
     reader, and two live regions would read every turn twice */
  return '<p class="src-reply src-ai" id="srcreply">'+srcMark()+'<span class="src-ai-t">'+esc(line)+'</span></p>';}
@@ -77954,8 +78437,10 @@ function stConvSumHtml(){
  if(!t)return '<button type="button" class="ins-none" id="insnone"><b>Nothing said yet.</b><span>Talk or write, and the conversation is summed up here.</span></button>';
  if(stSafe())return '';
  var h=srcHeardNow(), seats=((h&&h.seats)||[]).filter(function(s){return s.words&&s.words.length;}).slice(0,3);
- var lines=seats.length?seats.map(function(s){return srcMirror(srcQuote(s.words))+' '+srcGuessAt(s.band);})
-  :[srcNone()];
+ var talk=srcTalkCtx();
+ var lines=srcLineKeep(seats.length?seats.map(function(s){return srcMirror(srcQuote(s.words))+' '+srcGuessAt(s.band);})
+  :[srcNone()],talk);
+ if(!lines.length)return '';
  return '<div class="ins-conv">'+lines.map(function(l){return '<p class="ins-p src-ai">'+srcMark()+esc(l)+'</p>';}).join('')+'</div>';}
 /* History is opt-in for this active local record, account session and
    page load. The opaque grant carries no credential or profile data. Only
@@ -78731,16 +79216,47 @@ function srcChatCur(turn,heard,q,ask){
   var currentLine=srcPeerQuietCurrent();
   if(currentLine&&said.indexOf(currentLine)<0)replies=[currentLine];
  }
- r.q=srcPick(turn.act&&replies.some(Boolean)?replies:replies.concat(hl.lines),said);
+ /* THE PICK IS FROM LINES THAT PASS, Stage 5. Every line the composers
+    offered is read through the one check (srcLineOk) before srcPick chooses,
+    so a line that fails is passed over for the next one in the composer's
+    own order, never swapped for filler. When none passes, r.q is empty and
+    Source AI says nothing, which is section 23's Space. */
+ var talk=srcTalkCtx();
+ var pool=srcLineKeep(turn.act&&replies.some(Boolean)?replies:replies.concat(hl.lines),talk);
+ r.q=srcPick(pool,said);
  var usedPrior=(heard&&heard.seats||[]).some(function(seat){return seat.earlier>0;});
  if(r.q&&(turn.history||usedPrior)&&srcHistoryAllowed(SRC_HISTORY_GRANT)){
   r.historyGrant=SRC_HISTORY_GRANT;
   r.withoutHistory=usedPrior&&!turn.reflection?SRC_LISTENING:r.q;
   if(turn.history)r.q+=turn.history;
  }
+ /* the history sentence is joined after the pick, so the joined line is
+    read again, and when it fails the line said is the picked one alone */
+ if(r.q&&!srcLineOk(r.q,talk))r.q=srcPick(pool,said);
  if(hl.sp&&hl.lines[0]===r.q)r.sp=hl.sp;
  else if(stanceLine&&r.q===stanceLine)r.sp='whole|'+stanceLine.toLowerCase();
+ r.q=srcGoodIn(r.q,turn,said,talk);
  r.w='src'; return r;}
+/* THE GOOD LINE, SAID RARELY, Stage 5's better angel duty (srcGoodLine,
+   engine/qcheck.js, says what it is and why it is the person's own sentence
+   turned round and nothing more). Said at most once in a conversation: the
+   rows the person already replied under are read, so a repaint of this row
+   keeps it and the next row does not say it again. Never on a question,
+   never while they vent or after Move on, never after a no, never under the
+   safety door, never on a talk act (hello, can you hear me), and only when
+   the joined reply still passes the one check and fits in the reply's
+   length. */
+var SRC_GOOD_SAID={};
+function srcGoodIn(q,turn,said,talk){
+ if(!q||/\?\s*$/.test(q)||turn.act||turn.move==='vent'||turn.move==='pass'||turn.move==='safe'||SRC_PASSED||stSafe())return q;
+ if((said||[]).some(function(x){return Object.keys(SRC_GOOD_SAID).some(function(g){return String(x).indexOf(g)>=0;});}))return q;
+ if(srcLineDeclined(talk))return q;
+ var row=srcLatestUserTurn(), g=row?srcGoodLine(row.t,{ledger:talk.ledger, last:row.t}):'';
+ if(!g||q.indexOf(g)>=0)return q;
+ var both=q+' '+g;
+ if(both.split(/\s+/).length>QC_WORDS||!srcLineOk(both,talk))return q;
+ SRC_GOOD_SAID[g]=1;
+ return both;}
 /* THE FIRST RESPONSE SAYS THE WEIGHT REGISTERED, 29 November, TASKS.md SK13.
    srcAck (engine/qcheck.js) is the line and says why it reads as it does.
    This is where it goes: into the first Source AI row of the conversation
@@ -80066,7 +80582,12 @@ function srcVerdictHtml(){
  var L=srcLedgerNow(), k=SRC_LEDGER_K+'\u0000'+JSON.stringify(SRC_VERDICTS)+'\u0000'+SRC_VFIX+'\u0000'+S.theme;
  if(k===SRC_VK)return SRC_VH;
  var ctx={text:srcConvText(), ledger:L}, rows='';
- var vet=function(line,seat){return srcVetSay(line,ctx,seat).ok?line:'';};
+ /* and then the one door, Stage 5. The rows are a standing control beside
+    the person's own buttons, not a reply to their newest turn, so their
+    newest turn and Move on are not read against them: a row asking "Does
+    that fit?" is how a person turns a reading down at all */
+ var vet=function(line,seat){
+  return srcVetSay(line,ctx,seat).ok&&srcLineOk(line,srcTalkCtx({target:seat, passed:false, last:''}))?line:'';};
  (L.order||[]).forEach(function(seat){
   var c=L.claims[seat]; if(!c||!(c.mentions>0))return;
   var w=srcQuote(c.words), said=w?vet(srcMirror(w),seat):''; if(!said)return;
@@ -82341,6 +82862,14 @@ function stSrcSpeak(line,o){
  if(peerTicket&&!o.force&&!srcPeerVoiceCurrent(peerTicket)){fin(false); return;}
  if(historyGrant&&!srcHistoryAllowed(historyGrant)){fin(false); return;}
  var text=String(line==null?srcSayNow():line).trim(); if(!text){ fin(false); return; }
+ /* THE VOICE'S OWN LOCK, Stage 5. Every line spoken is read through the one
+    check first, as talk unless the caller says it is a reading (the Insight
+    well, the Summary's talk, the intro's worked example). A line that is held
+    is not spoken and nothing is said in its place. The safety door is never
+    read: under it, or with force (the crisis line, srcPaint), the line is
+    spoken straight, because a fault in the check may only ever silence
+    Source AI, never the door to help. */
+ if(!o.force&&!stSafe()&&!srcLineOk(text,o.kind&&o.kind!=='talk'?{kind:o.kind}:srcTalkCtx())){ fin(false); return; }
  /* a press with no line given speaks what srcSayNow chose: if that was the
     opener and the voice never plays it, the next press may say it again,
     and every other line it chose is remembered so it is not said twice
@@ -88704,9 +89233,12 @@ function avRate(n){
    treatment, both, never the icon alone, the 15 November ruling.
    ============================================================ */
 var AV_AI_HALF=['Who you are not','Who you are','Who you are not'];
+var AV_AI_DONE='That is every question. What you said is on the left, under Release.';
 function avAiVet(q){
  if(typeof srcVet!=='function')return true;
- return srcVet({q:q, family:'body', dim:'body', target:null},{text:'', ledger:null, asked:[]}).ok;}
+ /* and the one door, Stage 5, as talk with nothing said yet */
+ return srcVet({q:q, family:'body', dim:'body', target:null},{text:'', ledger:null, asked:[]}).ok
+  &&(typeof srcLineOk==='function'&&srcLineOk(q,{kind:'talk', text:'', ledger:null, target:null}));}
 /* the next question that passes, from this point's index on, and null once
    all three here have been asked or none passes */
 function avAiAt(b){
@@ -88721,7 +89253,7 @@ function avAiHTML(st){
  var a=avAiNow(st), mk=(typeof srcMark==='function')?srcMark('Source AI asks this. It is a question, never a reading.'):'';
  var head=function(x){return '<div class="avai-hd">'+mk+'<b>Source AI</b>'+(x||'')+'</div>';};
  if(!a)return '<section class="av-card avai" aria-label="Source AI">'+head()
-  +'<p class="avai-q src-ai">That is every question. What you said is on the left, under Release.</p></section>';
+  +((typeof srcLineOk==='function'&&srcLineOk(AV_AI_DONE,{kind:'talk', text:'', ledger:null, target:null}))?'<p class="avai-q src-ai">'+esc(AV_AI_DONE)+'</p>':'')+'</section>';
  var A=AV_OF[a.b];
  return '<section class="av-card avai" aria-label="Source AI" style="--c:'+seatCol(a.b)+'">'
   +head('<span class="avai-half"><span class="avai-ic" aria-hidden="true">'+avSvg(AV_IC[A.k])+'</span>'
@@ -93816,6 +94348,10 @@ function relCar(sp,reviewedStep){
 function relRow(k,num,text,col,ai,tip){
  var v=RUN.heavy[k], pile=v?relPileOf(v):'';
  ai=!!ai&&typeof srcMark==='function';
+ /* a line Source AI composed goes through the one door as a card, Stage 5:
+    the person says it as their own. A held line is not drawn at all,
+    because drawn without the mark it would be Source AI's words unmarked */
+ if(ai&&!srcLineOk(text,{kind:'card'}))return '';
  return '<button type="button" class="rel-cr-i" data-relh="'+k+'" aria-pressed="'+!!v+'"'+(pile?' data-pile="'+pile+'"':'')
   +(col?' style="--c:'+esc(col)+'"':'')
   +(v==='kept'?' data-kept="1"':'')+(RUN.books&&RUN.books[k]?' data-book="1"':'')+'>'
@@ -99306,8 +99842,11 @@ function ritGoalHtml(st){
       ruling: the app read it off the bank, so it wears srcMark and the src-ai
       treatment. The avatar line above it is the person's own and never does,
       and the schedule line beside it is a fact of their plan. */
-   :'<p class="rv-why-p src-ai">'+(typeof srcMark==='function'?srcMark():'')+'You are holding on to <b>'+esc(String(bc.n.k).toLowerCase())+'</b> at '
-    +esc(ritThe(bc.seat))+'. Set up a release schedule for it?</p>';
+   /* through the one door as a reading, Stage 5; a held sentence is not
+      drawn and the two buttons beside it still offer the schedule */
+   :((typeof srcLineOk==='function'&&srcLineOk('You are holding on to '+String(bc.n.k).toLowerCase()+' at '+ritThe(bc.seat)+'. Set up a release schedule for it?',{kind:'reading'}))
+    ?'<p class="rv-why-p src-ai">'+srcMark()+'You are holding on to <b>'+esc(String(bc.n.k).toLowerCase())+'</b> at '
+    +esc(ritThe(bc.seat))+'. Set up a release schedule for it?</p>':'');
   var acts=on?'':'<span class="rv-acts rv-why-a">'
    +'<button type="button" class="btn pri" data-act="why" data-d="7">A week</button>'
    +'<button type="button" class="btn pri" data-act="why" data-d="14">Two weeks</button></span>';
@@ -99316,7 +99855,8 @@ function ritGoalHtml(st){
  else if(last)
   h+='<div class="rv-why" style="--c:var(--accent)"><div class="rv-why-t"><span class="rv-lb">Your avatar wants to be</span>'
    +'<p class="rv-why-be">"'+esc(String(last.be).trim().replace(/^"+|"+$/g,''))+'"</p>'
-   +'<p class="rv-why-p src-ai">'+(typeof srcMark==='function'?srcMark():'')+'Nothing held at four or more stands in the way of it yet.</p></div></div>';
+   +((typeof srcLineOk==='function'&&srcLineOk('Nothing held at four or more stands in the way of it yet.',{kind:'reading'}))
+    ?'<p class="rv-why-p src-ai">'+srcMark()+'Nothing held at four or more stands in the way of it yet.</p>':'')+'</div></div>';
  /* with no goal written the card says nothing in its place, round RB, his
     words on this page: "Get rid of all the sec[ond] third tier text." The
     card's own line above already says what goes here, so the card is never
@@ -100886,6 +101426,8 @@ function ritWhenSay(W,from,today){
    words (an avatar line, their own If I miss) never carry it. */
 function ritAiHtml(t,tag){
  tag=tag||'li';
+ /* through the one door as a reading, Stage 5; a held line is not drawn */
+ if(!(typeof srcLineOk==='function'&&srcLineOk(t,{kind:'reading'})))return '';
  return '<'+tag+' class="src-ai">'+((typeof srcMark==='function')?srcMark():'')+esc(t)+'</'+tag+'>';}
 
 /* ---------------- the card's kind ----------------
@@ -101121,6 +101663,8 @@ function ritPopAff(st){
     rows, which are gone. The same press through the same writer (ritDayMark),
     today only, and a line Source AI composed keeps its mark. */
  var body='<ul class="rv-pticks" aria-label="Said today">'+A.map(function(a){
+   /* a composed line through the one door as a card, Stage 5 */
+   if(a.ai&&!(typeof srcLineOk==='function'&&srcLineOk(a.line,{kind:'card'})))return '';
    return ritPopTick('said',a.id,(a.ai&&typeof srcMark==='function'?srcMark():'')+(a.own?'"'+esc(a.line)+'"':esc(a.line)),
     ritDayOn(M.said,st.today,a.id),a.b?seatCol(a.b):ritKindCol('aff'),a.ai);}).join('')+'</ul>'
   +ritWhenHtml(P.W);
@@ -102166,6 +102710,10 @@ function affRowsHtml(){
  var r=AFF.res;
  if(!r||!r.ok)return '';
  return r.lines.map(function(l,i){
+  /* each line through the one door as a card, Stage 5: a line the person
+     says as their own, so first person and strength words are theirs. A held
+     line is not drawn; the index is kept so Keep still lines up */
+  if(!(typeof srcLineOk==='function'&&srcLineOk(AFF.creator?l.wrapped:l.plain,{kind:'card'})))return '';
   var on=!!(AFF.keep&&AFF.keep[i]), col=seatCol(l.b);
   return '<li class="aff-li" style="--c:'+col+'"><button type="button" class="aff-row'+(on?' aff-on':'')+'" data-affrow="'+i+'" aria-pressed="'+on+'"'
    +' aria-label="'+esc(l.b+' point: '+(AFF.creator?l.wrapped:l.plain)+(on?' Kept.':' Left out.'))+'">'
@@ -106255,6 +106803,9 @@ var KB_SAID_TIP='Source AI wrote this line from what the instrument holds about 
 function kbSaid(t,composed){
  if(!(typeof kbAnsOn==='function'&&kbAnsOn()))return '';
  if(!t)return kbGap();
+ /* a composed definition through the one door, Stage 5, as a definition;
+    a held one leaves the gap, the same as nothing on file */
+ if(composed&&!(typeof srcLineOk==='function'&&srcLineOk(t,{kind:'define'})))return kbGap();
  return '<div class="pm-eye">What it is</div>'
   +(composed&&typeof srcMark==='function'
    ?'<p class="ad-p src-ai">'+srcMark(KB_SAID_TIP)+'<span class="src-ai-t">'+esc(t)+'</span></p>'
@@ -106278,6 +106829,7 @@ function childSubHtml(c){
  var mark=typeof srcMark==='function'?srcMark(KB_SAID_TIP):'';
  return '<div class="pm-eye">Two forms it runs as</div>'
   +c.sub.map(function(f){
+   if(!(typeof srcLineOk==='function'&&srcLineOk(f.nm+', '+(CHILD_VAL[f.val]||'')+' '+f.d,{kind:'define'})))return '';
    return '<p class="ad-p src-ai">'+mark+'<span class="src-ai-t"><b>'+esc(f.nm)+'</b>, '
     +esc((CHILD_VAL[f.val]||'').charAt(0).toLowerCase()+(CHILD_VAL[f.val]||'').slice(1))
     +' '+esc(f.d)+'</span></p>';}).join('');}
@@ -107184,7 +107736,8 @@ function smpSayHtml(){
      the whole reading while a page held three paragraphs; since 20 November a
      page holds one register, and this panel has no dots to page with, so it
      prints the three it printed before. The mechanic stays on the rail. */
-  +out.pages.filter(function(pg){return pg.reg!=='mechanic';}).map(function(pg){return pg.paras[0];}).map(insParaHtml).join('')+'</div>';}
+  +out.pages.filter(function(pg){return pg.reg!=='mechanic';}).map(function(pg){return pg.paras[0];})
+   .filter(insParaOk).map(insParaHtml).join('')+'</div>';}
 /* IMPRESSIONS UNDERNEATH, filtered to this node's own addresses. Same
    data impRender already draws from (ST_PARSED.imprints), not a
    second imprint source. */
@@ -108569,7 +109122,10 @@ function runAxCardDrill(c){
     and the src-ai treatment on every line it wrote, never the icon alone,
     the 15 November ruling */
  var ai=!!c.ai&&typeof srcMark==='function';
- var said=function(cls,t,st){return '<p class="'+cls+(ai?' src-ai':'')+'"'+(st?' style="'+st+'"':'')+'>'
+ /* each composed line through the one door as a card, Stage 5; a held one
+    is not drawn */
+ var said=function(cls,t,st){if(ai&&!srcLineOk(t,{kind:'card'}))return '';
+  return '<p class="'+cls+(ai?' src-ai':'')+'"'+(st?' style="'+st+'"':'')+'>'
    +(ai?srcMark(AXC_AI_TIP):'')+esc(t)+'</p>';};
  /* a sentence, not a name, so it keeps sentence case. See the label gate. */
  var h='<div class="pm-eye plain">Letting go card, axis '+esc(c.num)+'</div>'
@@ -109597,6 +110153,9 @@ function lgLine(n){
    ruling, never the icon alone */
 function lgAi(L){return !!(L&&L.ai)&&typeof srcMark==='function';}
 function lgMk(L){return lgAi(L)?srcMark(AXC_AI_TIP):'';}
+/* a composed line through the one door as a card, Stage 5; a printed line
+   from the book is not Source AI's and is not read */
+function lgSays(L,t){return !lgAi(L)||srcLineOk(t,{kind:'card'});}
 
 /* ---- the match ---- */
 var MT={cards:[], open:[], found:0, lock:false, pick:null};
@@ -109714,9 +110273,9 @@ function gmRender(){
     var n=LG.cards[LG.open].n, L=lgLine(n);
     var pl=C3_POLE.filter(function(p){return p.k===LG.pole;})[0];
     h+='<div class="gm-say"><div class="pm-eye">'+esc(n.b)+', '+esc(n.n||'field')+'</div>'
-     +(L.track?'<p class="gm-track'+(lgAi(L)?' src-ai':'')+'">'+lgMk(L)+esc(L.track)+'</p>':'')
-     +'<p class="gm-line'+(lgAi(L)?' src-ai':'')+'">'+lgMk(L)+esc(L.rel)+'</p>'
-     +'<p class="gm-line tru'+(lgAi(L)?' src-ai':'')+'">'+lgMk(L)+esc(L.tru)+'</p>'
+     +(L.track&&lgSays(L,L.track)?'<p class="gm-track'+(lgAi(L)?' src-ai':'')+'">'+lgMk(L)+esc(L.track)+'</p>':'')
+     +(lgSays(L,L.rel)?'<p class="gm-line'+(lgAi(L)?' src-ai':'')+'">'+lgMk(L)+esc(L.rel)+'</p>':'')
+     +(lgSays(L,L.tru)?'<p class="gm-line tru'+(lgAi(L)?' src-ai':'')+'">'+lgMk(L)+esc(L.tru)+'</p>':'')
      +'<div class="gm-src">'+esc(L.src)+'. '
      +(L.split?esc(pl.ch)+', '+esc(pl.ans)+'.':'Bilateral, both channels at once.')+'</div>'
      +'<p class="gm-p">Say both, feel where they land, then put the card down.</p></div>';}
@@ -123284,7 +123843,7 @@ function srcIntroRead(){
 function srcIntroSpeak(){
  if(!SX||SX.voiced)return; SX.voiced=true;
  if(typeof stSrcSpeak!=='function'){ return; }
- stSrcSpeak(SRC_INTRO_SAY,{quiet:true,
+ stSrcSpeak(SRC_INTRO_SAY,{quiet:true, kind:'reading',
   onPlay:function(){ if(SX)SX.playing=true; },
   onEnd:function(played){ if(!SX)return; SX.playing=false; SX.spoke=!!played;
    /* a line that failed before 10.4 waits for the fallback, so a voice that
@@ -123642,6 +124201,17 @@ function insSegHtml(sg){
    +'<span class="ins-q" data-tip-k="From the record" data-tip="'+esc(insFrom(sg))+'">'+esc(q)+'</span>'
    +esc(sg.text.slice(at+q.length));}
  return esc(sg.text);}
+/* A READING PARAGRAPH THROUGH THE ONE DOOR, Stage 5, as a reading: it names
+   the selected pattern on purpose (the 4 November right rail ruling), and is
+   held to every other rule. The words read are the words drawn, its own
+   heading and segments, so what passed is what shows. */
+function insParaOk(p){
+ if(!p)return false;
+ /* a paragraph carrying the safety line is the door to help, never gated
+    (srcLineSafeSay, ui/storyui.js) */
+ if((p.segs||[]).some(function(sg){return typeof srcLineSafeSay==='function'&&srcLineSafeSay(String(sg.text||'').trim());}))return true;
+ var t=[p.h].concat((p.segs||[]).map(function(sg){return sg.text;})).filter(Boolean).join(' ');
+ return typeof srcLineOk==='function'&&srcLineOk(t,{kind:'reading'});}
 function insParaHtml(p){
  return '<p class="ins-p src-ai"><b>'+esc(p.h)+'</b> '
   +p.segs.map(insSegHtml).join(' ')+'</p>';}
@@ -123699,7 +124269,7 @@ function insPagesHtml(pages){
   var nm=insRegName(pg);
   return '<section class="ins-pg" data-pg="'+i+'" data-reg="'+esc(pg.reg||'')+'"'+(i===INS_PAGE?' data-on="1"':'')+'>'
    +'<div class="ins-rg">'+srcMark()+'<span class="ins-rn" tabindex="0" data-tip-k="'+esc(nm)+'" data-tip="'+esc(pg.tip+'.')+'">'+esc(nm)+'</span></div>'
-   +pg.paras.map(function(p){return '<p class="ins-p src-ai">'+p.segs.map(insSegHtml).join(' ')+'</p>';}).join('')
+   +pg.paras.map(function(p){return insParaOk({segs:p.segs})?'<p class="ins-p src-ai">'+p.segs.map(insSegHtml).join(' ')+'</p>':'';}).join('')
    +'</section>';}).join('')+'</div>';}
 /* THE HEADER, ONE LINE: the ring, the name, the percent. The kind rides on
    the ring, a 44 pixel target round a 24 pixel ring, with the glossary's
@@ -124258,7 +124828,9 @@ function stkSayBtn(o,r){
 function stkSayRow(o,r,reading){
  var mine=STK_SAY.phase!=='idle'&&STK_SAY.key===stkSayKey(o);
  if(mine&&STK_SAY.phase==='listen'&&STK_SAY.live)return '<span class="stk-live">'+esc(STK_SAY.live)+'</span>';
- if(mine&&STK_SAY.line)return '<span class="src-ai">'+srcMark()+esc(STK_SAY.line)+'</span>';
+ /* through the one door, Stage 5, as a reading: a held line is not shown
+    under the mark, and the row keeps its own reading instead */
+ if(mine&&STK_SAY.line&&srcLineOk(STK_SAY.line,{kind:'reading'}))return '<span class="src-ai">'+srcMark()+esc(STK_SAY.line)+'</span>';
  return reading;}
 
 function stkSayPaint(){
@@ -124347,7 +124919,7 @@ function stkSaySpeak(line,listen){
      after this one moves it, and then this line was talked over, not
      finished, so the microphone does not open under it */
   var vseq=SRC_VOICE.seq+1; STK_SAY.vseq=vseq;
-  stSrcSpeak(lines[i],{
+  stSrcSpeak(lines[i],{kind:'reading',
    onPlay:function(){ if(seq!==STK_SAY.seq)return; if(!fieldSayCurrent()||(STK_SAY.mode==='field'&&STK_SAY.fsel&&stSafe())){stkSayIdle();return;} STK_SAY.playing=true; stkSayNote('spoke'); stkSayPaint(); },
    onEnd:function(played){
     if(seq!==STK_SAY.seq)return;
@@ -124954,8 +125526,10 @@ function sumTalkBtn(r){
    person's are upright and in the ink, and what is being heard shows plain */
 function sumTalkPanel(){
  var h=SUM_TALK.turns.map(function(t){
+  /* Source AI's rows go through the one door, Stage 5, as a reading: a held
+     row is not printed (the voice's own lock in stSrcSpeak holds it unspoken) */
   return t.w==='src'
-   ?'<p class="src-ai">'+srcMark()+'<span class="src-ai-t">'+esc(t.t)+'</span></p>'
+   ?(srcLineOk(t.t,{kind:'reading'})?'<p class="src-ai">'+srcMark()+'<span class="src-ai-t">'+esc(t.t)+'</span></p>':'')
    :'<p class="me">'+esc(t.t)+'</p>';}).join('');
  if(SUM_TALK.phase==='listen'&&SUM_TALK.live)h+='<p class="me live">'+esc(SUM_TALK.live)+'</p>';
  return h;}
@@ -125036,7 +125610,7 @@ function sumTalkSpeak(line,listen){
     after this one moves it, and then this line was talked over, not
     finished, so the microphone does not open under it */
  var vseq=SRC_VOICE.seq+1; SUM_TALK.vseq=vseq;
- stSrcSpeak(line,{
+ stSrcSpeak(line,{kind:'reading',
   onPlay:function(){ if(seq!==SUM_TALK.seq)return; SUM_TALK.playing=true; sumTalkPaint(); },
   onEnd:function(played){
    if(seq!==SUM_TALK.seq)return;
@@ -127110,5 +127684,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="009610752"></div>
+<div id="eof" hidden data-len="009649211"></div>
 </body></html>
