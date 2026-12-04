@@ -1,4 +1,7 @@
-/* Quick Release generation boundary. No network, persistence or meter writes.
+/* Quick Release generation boundary. No network. No persistence or meter
+   write anywhere above THE USAGE AUTHORITY at the foot of this file, which
+   is the one place this file spends and saves, through qrSettle and
+   pSaveSnap, after review.
    The host owns the request, cancellation, authenticated scope and revision.
    A structurally valid candidate is NOT an approved script: semantic/channel
    review and the native safety route are still required before presentation. */
@@ -675,7 +678,11 @@ function qrAuthorizedTextJourney(readContext,openUsage,reviewer,mount,makeAbort)
      That is billing and is owned elsewhere.
    Until the third is real the button stays disabled and relQuickBlocked
    keeps any quick plan out of the ordinary walker and writer. When Go is
-   enabled this gate's browser and plan checks change in the same commit. */
+   enabled this gate's browser and plan checks change in the same commit.
+   4 DECEMBER, all three exist: the reviewer also asks qrSafetyCheck of every
+   row, and THE USAGE AUTHORITY below spends from the one meter through
+   qrSettle. Go now reads qrGoReady, which is false while
+   QUICK_RELEASE_ENABLED is, so this note's last sentence is the rollout. */
 /* ============================================================
    THE LOCAL GENERATOR, AS A TRANSPORT. 3 December. The request owner
    calls a transport with the exact request it built and a cancellation
@@ -783,6 +790,161 @@ function qrMarkOf(prov,key,pass,tail){
  var you=pv&&pv.parts&&pv.parts.trigFrom==='you';
  return {ai:true,aitip:pv&&typeof QR_GEN_TIP==='string'?(you?QR_GEN_TIP_YOU:QR_GEN_TIP):null,src:null};}
 
+/* ============================================================
+   THE USAGE AUTHORITY, 4 December. qrAuthorizedTextJourney has had a slot
+   for one since it was written, filled only by test stand-ins. This fills it
+   with the record's own meter, the same pool and keys regular Release
+   spends, in relCoolDown's own order: meterBudget read, relWrite at each
+   reached address, qrSettle where meterRun stands, releaseWork, pSaveSnap
+   once. Nothing is sent anywhere; the receipt stays on the device with the
+   rest of meter, until record sync exists (DECISIONS.md).
+
+   ONE FLAG FOR EVERYONE, held off until the whole chain is proven in a real
+   browser, the way PROFILE_SYNC_ENABLED ships held off (ui/auth.js).
+   ============================================================ */
+var QUICK_RELEASE_ENABLED=false;
+var QR_JOURNEY=null;
+/* whether Go may be pressed, and why not. n is how many addresses are
+   ticked for release. why is shown in the panel when ok is false. */
+function qrGoReady(profile,n){
+ if(!QUICK_RELEASE_ENABLED)return {ok:false,why:'Not available yet. Regular Release is still available below.'};
+ if(typeof qrSafetyCheck!=='function'||typeof qrRuleReviewer!=='function'||typeof qrCompose!=='function')
+  return {ok:false,why:'Quick Release review is not available. Regular Release is still available below.'};
+ if(typeof qrSettle!=='function'||typeof qrUsage!=='function'||typeof pSaveSnap!=='function'||typeof meterBudget!=='function')
+  return {ok:false,why:'Quick Release usage is not available. Regular Release is still available below.'};
+ if(!profile||(typeof showOnly==='function'&&showOnly()))return {ok:false,why:'Open your own profile to use Quick Release.'};
+ var b=meterBudget(profile);
+ if(!b.allow||!(b.left>0))return {ok:false,why:'No patterns left in your allowance.'};
+ if(!(n>0))return {ok:false,why:'Tick an address above to release.'};
+ return {ok:true,why:''};}
+/* lines said per half, read off the acknowledged count the way relCounts
+   reads the ordinary walker: each plan key said dose times, in plan order */
+function qrSaidSplit(plan,dose,ack){
+ var out={said:0,put:0};
+ plan.forEach(function(k,i){
+  var n=Math.max(0,Math.min(dose,ack-i*dose));
+  if(/truth$/.test(String(k).split(':')[1]||''))out.put+=n; else out.said+=n;});
+ return out;}
+/* THE WRITE, once the walk has ended and only for what it reached. Answers
+   the receipt shapes qrAuthorizedTextJourney accepts: committed when the
+   record took it, released when nothing was owed, and a named failure with
+   the record restored when the browser refused the save. */
+function qrSettleRun(runId,plan,dose,obs,profile){
+ if(!profile||CURP!==profile||RUN.id!==runId||!RUN.qrAuth||RUN.qrAuth.runId!==runId)return {ok:false,code:'stale'};
+ var st=relReviewedSettlement(runId,plan,dose,obs);
+ if(!st)return {ok:false,code:'terminal'};
+ if(!st.keys.length)return {ok:true,status:'released',added:0};
+ /* settled already, by a retry or by this run in another tab: committed,
+    and nothing written a second time, field or meter */
+ qrMeterFill(CURP.meter||(CURP.meter={lines:0,unique:[],first:null,last:null,giftAt:null}));
+ if(CURP.meter.qr.runs.some(function(r){return r.id===runId;}))return {ok:true,status:'committed',added:0,dup:true};
+ if(showRefuse('release'))return {ok:false,code:'authority'};
+ var b=meterBudget(CURP);
+ if(!b.allow)return {ok:false,code:'authority'};
+ var before=null; try{before=JSON.stringify(CURP);}catch(e){return {ok:false,code:'save-refused'};}
+ var historyKey=undoRec(), undoBefore=undoList().slice(), redoBefore=redoList().slice();
+ var reached={}; st.keys.forEach(function(k){reached[String(k).split(':')[0]]=1;});
+ var queue=(RUN.queue||[]).filter(function(n){return reached[n.i];});
+ undoPush('the Quick Release at '+queue.length+(queue.length===1?' address':' addresses'));
+ queue.forEach(function(n){relWrite(queue,n,n.sq*10);});
+ var r=qrSettle(CURP,runId,st.keys), ok=!!(r&&r.settled);
+ if(ok){
+  var said=qrSaidSplit(plan,dose,obs.acknowledged);
+  CURP.meter.relLines=(CURP.meter.relLines||0)+said.said;
+  CURP.meter.truthLines=(CURP.meter.truthLines||0)+said.put;
+  releaseWork(CURP,r.fresh||[]);
+  queue.forEach(function(n){meterFirst(CURP,'addr:'+n.i,n.k+', '+n.b);});
+  var seats={}; queue.forEach(function(n){seats[n.b]=1;});
+  Object.keys(seats).forEach(function(s0){meterFirst(CURP,'seat:'+s0,'first release at the '+String(s0).toLowerCase());});
+  ok=pSaveSnap();}
+ if(!ok){
+  /* relCoolDown's own restore: the record, the reading built from it, and
+     both undo stacks, so a refused save leaves nothing tentative behind */
+  try{
+   var prev=JSON.parse(before);
+   Object.keys(CURP).forEach(function(k){delete CURP[k];});
+   Object.keys(prev).forEach(function(k){CURP[k]=prev[k];});
+   loadProfile(CURP); UNDO[historyKey]=undoBefore; REDO[historyKey]=redoBefore;
+  }catch(e){}
+  return {ok:false,code:'save-refused'};}
+ compute();
+ return {ok:true,status:'committed',added:r.added};}
+/* openUsage for qrAuthorizedTextJourney: reserve against the allowance,
+   generate on the device, and hand back complete and cancel for the run.
+   A refusal is a named code the journey already knows, never a throw, so a
+   generator failure is not reported as a lost reservation. */
+function qrUsage(transport,runId,profile){
+ var last=null;
+ function usage(req,signal){
+  return Promise.resolve().then(async function(){
+   if(!profile||CURP!==profile||RUN.id!==runId)return {ok:false,code:'stale'};
+   var b=meterBudget(profile), keys=req&&req.version===2&&Array.isArray(req.steps)
+    ?Array.from(new Set(req.steps.map(function(x){return x.key;}))):[];
+   if(!b.allow||!keys.length||keys.length>b.cap)return {ok:false,code:'authority'};
+   var response;
+   try{response=await transport(req,signal);}
+   catch(e){return {ok:false,code:signal&&signal.aborted?'cancelled':'unavailable'};}
+   var plan=RUN.plan.slice(), dose=RUN.dose, done=null;
+   return {ok:true,response:response,
+    cancel:async function(){return {ok:true,status:'released'};},
+    complete:async function(o){
+     if(done)return done;
+     if(!o||!o.acknowledged)return (done={ok:true,status:'released'});
+     done=qrSettleRun(runId,plan,dose,o,profile); last=done;
+     return done;}};});}
+ usage.last=function(){return last;};
+ return usage;}
+/* what the card says after the settlement, read off its answer */
+function qrEndSay(out,usage){
+ var r=usage&&usage.last&&usage.last();
+ if(out&&out.ok&&out.status==='committed'){
+  var n=(r&&r.added)||0;
+  if(r&&r.dup)return 'Already saved to your record. Nothing was charged twice.';
+  return 'Saved to your record. '+n+' new '+(n===1?'line':'lines')+' charged to your allowance.';}
+ if(out&&out.ok)return 'No line was reached. Nothing was saved and nothing was charged.';
+ if(out&&out.code==='save-refused')return 'This browser would not save. Nothing was charged and your record is as it was.';
+ return 'It could not be saved. Nothing was charged.';}
+/* why a start was refused, in the panel's status line */
+function qrStartSay(code){
+ if(code==='safety-route')return 'Quick Release does not run on these words. Regular Release is still available below.';
+ if(code==='review-refused')return 'Quick Release stopped before it began: a line did not pass review. Nothing was charged.';
+ if(code==='authority')return 'No patterns left in your allowance. Nothing was charged.';
+ if(code==='input')return 'Write what needs to be released first.';
+ return 'Quick Release could not start. Nothing was charged.';}
+/* relClose's release of a journey that never reached its settlement */
+function qrJourneyClose(){
+ var j=QR_JOURNEY; QR_JOURNEY=null; RUN.qrAuth=null;
+ if(j)try{j.cancel();}catch(e){}}
+/* GO. The ticked addresses, the person's words and the pattern ceiling, into
+   relPick's quick plan, then the authorized journey: reserve and generate,
+   review, mount the session, and on its end the settlement. */
+function qrGo(text,ids,limit){
+ var ready=qrGoReady(CURP,(ids||[]).length);
+ if(!ready.ok){status(ready.why,'fail');return Promise.resolve(qrFail('not-ready'));}
+ var t=qrPlain(text,1200);
+ if(!t){status(qrStartSay('input'),'fail');return Promise.resolve(qrFail('input'));}
+ if(QR_JOURNEY)qrJourneyClose();
+ relPick(ids,{quickLimit:qrPanelLimit(limit)});
+ var runId=RUN.id, profile=CURP, scope='device:'+runId;
+ if(!RUN.open||!RUN.plan.length){relClose();status(qrStartSay('authority'),'fail');return Promise.resolve(qrFail('plan'));}
+ var usage=qrUsage(qrLocalTransport('text',null),runId,profile), j=null;
+ function context(){return RUN.open&&RUN.id===runId&&CURP===profile?{run:RUN,profile:profile,scope:scope}:null;}
+ function mount(h){
+  /* the token: this run's reservation, review and claim all came back */
+  RUN.qrAuth={runId:runId};
+  return relReviewedOpen(h,function(){
+   return j.settle().then(function(out){
+    if(!out.ok&&out.code==='terminal-observation')return j.cancel().then(function(){return qrEndSay({ok:true},usage);});
+    if(QR_JOURNEY===j)QR_JOURNEY=null;
+    if(out.ok&&out.status==='committed'&&typeof render==='function')render();
+    return qrEndSay(out,usage);});});}
+ j=qrAuthorizedTextJourney(context,usage,qrRuleReviewer('text',null),mount,null);
+ QR_JOURNEY=j;
+ return j.start('qr-'+runId,t).then(function(out){
+  if(!out.ok&&QR_JOURNEY===j){QR_JOURNEY=null;RUN.qrAuth=null;
+   if(RUN.open&&RUN.id===runId)relClose();
+   status(qrStartSay(out.code),'fail');}
+  return out;});}
 function qrPanelLimit(v){
  return [25,50,100].indexOf(v)>=0?v:25;
 }
@@ -796,26 +958,37 @@ function qrPanelAllowance(profile,limit){
  return b.left+' '+(b.left===1?'pattern':'patterns')+' left'+period+
   ' (local estimate). '+Math.min(b.cap,qrPanelLimit(limit))+' maximum in the first run; the actual plan may be smaller.';
 }
-function qrPanelHtml(profile,limit){
+/* n is how many addresses are ticked, and draft the words already in the box,
+   so a repaint of the panel never empties what a person was typing */
+function qrPanelHtml(profile,limit,n,draft){
  limit=qrPanelLimit(limit);
+ var g=qrGoReady(profile,n), off=g.ok?'':' disabled', said=g.ok?'':' aria-describedby="qr-unavailable"';
  return '<section class="qr-panel" aria-label="Quick Release">'
   +'<label class="qr-prompt" for="qr-text">What needs to be released?</label>'
-  +'<textarea id="qr-text" rows="2" disabled aria-describedby="qr-unavailable"></textarea>'
-  +'<div class="qr-controls"><button class="btn" type="button" disabled>Text</button>'
-  +'<button class="btn" type="button" disabled>Audio</button>'
+  +'<textarea id="qr-text" rows="2"'+(QUICK_RELEASE_ENABLED?'':' disabled')+said+'>'+esc(typeof draft==='string'?draft:'')+'</textarea>'
+  /* Text is the one mode the reviewed session runs; Audio stays off, since
+     nothing in it speaks and a story fragment sent to the voice is AR-22 */
+  +'<div class="qr-controls"><button class="btn" type="button"'+(g.ok?' aria-pressed="true"':' disabled')+'>Text</button>'
+  +'<button class="btn" type="button" title="Audio is not available for Quick Release yet" disabled>Audio</button>'
   +'<label class="qr-patterns"><span>Patterns</span><select id="qr-limit">'
   +[25,50,100].map(function(n){return '<option value="'+n+'"'+(n===limit?' selected':'')+'>'+n+'</option>';}).join('')
   +'</select></label></div>'
   +'<p id="qr-allowance" class="qr-note" aria-live="polite">'+esc(qrPanelAllowance(profile,limit))+'</p>'
-  +'<p id="qr-unavailable" class="qr-note">Not available yet. Regular Release is still available below.</p>'
-  +'<button class="st-go" id="qr-go" type="button" disabled aria-describedby="qr-unavailable">Quick Release</button>'
+  +(g.ok?'':'<p id="qr-unavailable" class="qr-note">'+esc(g.why)+'</p>')
+  +'<button class="st-go" id="qr-go" type="button"'+off+said+'>Quick Release</button>'
   +'</section>';
 }
-function qrPanelBind(host,readProfile){
+/* readIds, optional, answers the addresses ticked now; Go is bound only
+   when the panel was drawn ready, and asks again on the press */
+function qrPanelBind(host,readProfile,readIds){
  var limit=host.querySelector('#qr-limit'),note=host.querySelector('#qr-allowance');
  if(!limit||!note)return;
  limit.onchange=function(){
   note.textContent=qrPanelAllowance(readProfile(),qrPanelLimit(+limit.value));
  };
+ var go=host.querySelector('#qr-go'),box=host.querySelector('#qr-text');
+ if(go&&box&&typeof readIds==='function')go.onclick=function(){
+  if(go.disabled)return;
+  qrGo(box.value,readIds(),+limit.value);};
 }
 

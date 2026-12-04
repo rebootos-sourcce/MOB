@@ -639,6 +639,69 @@ function ok(c,msg){if(c){pass++;console.log('PASS '+msg);}else{fail++;console.er
    }catch(e){ok(false,tag+String(e.message));}
    finally{await p.close();}
   }
+  /* ============================================================
+   GO, 4 December, on the person's own record. QUICK_RELEASE_ENABLED decides
+   whether Go may be pressed, qrGoReady says why not, and relQuickBlocked
+   needs a token bound to this run. Three states, the design's own:
+   - flag off: Go disabled, and a quick plan with no token is closed and told;
+   - flag on and the usage authority missing: Go disabled, the reason names it;
+   - everything ready: a real Go press, the reviewed session, one settlement
+     exactly once, and while the token is live the ordinary walker is refused
+     without closing the session.
+   The session's clock is the one thing replaced, by a fast timer the host
+   already takes (REL_REVIEWED_CLOCK), so a dose of 25 does not take minutes.
+   ============================================================ */
+  {
+   const tag='Go 1600x1000 ';
+   const p=await b.newPage({viewport:{width:1600,height:1000},reducedMotion:'reduce'});
+   const errors=[];p.on('pageerror',e=>errors.push(String(e.message)));
+   await p.route(/^https?:\/\//,r=>r.abort());
+   try{
+    await p.goto('file://'+FILE+'?dev=1',{waitUntil:'load'});
+    await p.waitForFunction(()=>document.documentElement.getAttribute('data-boot')==='ok',null,{timeout:30000});
+    await p.waitForFunction(()=>document.body.classList.contains('booted'),null,{timeout:15000});
+    const ready=()=>p.evaluate(()=>{stRelPanel();const g=document.getElementById('qr-go'),u=document.getElementById('qr-unavailable');
+     return {go:!!g&&g.disabled,text:document.getElementById('qr-text').disabled,why:u?u.textContent:null};});
+    await p.evaluate(()=>{if(typeof OB!=='undefined'&&OB.open&&typeof obClose==='function')obClose();setTab(TAB.IMPRINTS);render();
+     Object.values(BY).filter(x=>x&&x.cf).slice(0,2).forEach(n=>{IMP_PICK[n.i]=true;ST_OFF[n.i]=false;});});
+    let r=await ready();
+    ok(r.go&&r.text&&/Not available yet/.test(r.why||''),tag+'flag off: Go and the box disabled, and the panel says why '+JSON.stringify(r));
+    const blocked=await p.evaluate(()=>{const ids=stRelModel().sel.map(n=>n.i);relPick(ids,{quickLimit:25});
+     /* relBegin asks relQuickBlocked(false), which refuses without closing;
+        relStep asks it with close set, which closes */
+     const open=RUN.open;relBegin();const phase=RUN.phase;relStep();return {open,phase,after:RUN.open,auth:RUN.qrAuth};});
+    ok(blocked.open&&blocked.phase==='idle'&&!blocked.after&&blocked.auth===null,tag+'a quick plan with no token is refused the walker and closed by relQuickBlocked '+JSON.stringify(blocked));
+    r=await p.evaluate(()=>{QUICK_RELEASE_ENABLED=true;var keep=qrSettle;qrSettle=undefined;stRelPanel();
+     const g=document.getElementById('qr-go'),u=document.getElementById('qr-unavailable'),out={go:g.disabled,why:u?u.textContent:null};
+     qrSettle=keep;return out;});
+    ok(r.go&&/usage/.test(r.why||''),tag+'flag on and the usage authority missing: Go disabled, the reason names it '+JSON.stringify(r));
+    r=await ready();
+    ok(!r.go&&!r.text&&r.why===null,tag+'flag on and everything ready: Go and the box enabled '+JSON.stringify(r));
+    const before=await p.evaluate(()=>({left:meterBudget(CURP).left,u:CURP.meter.unique.length,runs:CURP.meter.qr.runs.length}));
+    await p.evaluate(()=>{RUN.dose=25;REL_REVIEWED_CLOCK={set:function(fn){return setTimeout(fn,2);},clear:function(t){clearTimeout(t);}};});
+    await p.fill('#qr-text','I keep bracing for the worst when my boss calls');
+    await p.click('#qr-go');
+    await p.waitForSelector('#relqr [data-relh]',{timeout:60000});
+    const live=await p.evaluate(()=>{const id=RUN.id,had=!!RUN.qrAuth&&RUN.qrAuth.runId===id;relBegin();relStep();
+     return {had,open:RUN.open,host:!!REL_REVIEWED_HOST,id:RUN.id===id,plan:RUN.plan.length};});
+    ok(live.had&&live.open&&live.host&&live.id,tag+'with a live token the ordinary walker is refused and the session stays up '+JSON.stringify(live));
+    await p.waitForSelector('.rel-qrend',{timeout:120000});
+    await p.waitForFunction(()=>!/Saving\./.test(document.querySelector('.rel-qrend').textContent),null,{timeout:60000});
+    const end=await p.evaluate(()=>{const id=RUN.id,disk=JSON.parse(localStorage.getItem(PKEY)).find(x=>x.id===CURP.id);
+     return {card:document.querySelector('.rel-qrend').textContent,left:meterBudget(CURP).left,u:CURP.meter.unique.length,
+      mine:CURP.meter.qr.runs.filter(x=>x.id===id).length,runs:CURP.meter.qr.runs.length,
+      disk:disk.meter.qr.runs.filter(x=>x.id===id).length,plan:RUN.plan.length};});
+    ok(/Saved to your record\. \d+ new lines? charged/.test(end.card),tag+'the card says what was saved, after it was '+JSON.stringify(end.card));
+    ok(end.left===before.left-end.plan&&end.u===before.u+end.plan&&end.runs===before.runs+1&&end.mine===1&&end.disk===1,
+     tag+'one Go settles exactly once: '+end.plan+' keys, the allowance '+before.left+' to '+end.left+', one receipt on the record and the disk');
+    await p.click('#relqrdone');
+    const closed=await p.evaluate(()=>({open:RUN.open,auth:RUN.qrAuth,left:meterBudget(CURP).left,runs:CURP.meter.qr.runs.length,j:QR_JOURNEY}));
+    ok(!closed.open&&closed.auth===null&&closed.j===null&&closed.left===end.left&&closed.runs===end.runs,tag+'Done closes it and nothing moves again '+JSON.stringify(closed));
+    ok(errors.length===0,tag+'no page errors '+errors.join(' | '));
+    await p.evaluate(()=>localStorage.clear());
+   }catch(e){ok(false,tag+String(e.message));}
+   finally{await p.close();}
+  }
  }finally{await b.close();}
  console.log(pass+' passed, '+fail+' failed');
  if(fail)process.exitCode=1;

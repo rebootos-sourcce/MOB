@@ -294,7 +294,7 @@ var RUN={open:false,id:null,first:false,queue:[],plan:[],sec:0,idx:0,phase:'idle
          tally:null,hits:null,settleAt:0,settled:false,
          heavy:{},look:false,rerun:false,pick:[],studioLost:false,
          ask:false,said:null,skip:false,storyT:null,grp:'story',gfocus:0,books:{},
-         mini:false,doseHeld:null,quickLimit:null};
+         mini:false,doseHeld:null,quickLimit:null,qrAuth:null};
 /* THE RUN IS A PLAN OF THOUGHT LINES, ruled. One pattern is one thought line
    and the line targets the address by way of the channel, so a run is a list
    of address, channel and line, capped at RUN_MAX. It is built when the run is
@@ -395,11 +395,21 @@ function relRerunSay(){
    play and the voice is not spoken for a run the end of it would refuse. */
 /* Quick Release planning is present before the authorized Text host.
    Never turn an explicit quick plan into an ordinary run, including via
-   rerun, Skip, timer callbacks or the native record writer. Remove this
-   closed gate only when the reviewed script and server usage authority
-   are bound to this exact run. Normal release has quickLimit == null. */
+   rerun, Skip, timer callbacks or the native record writer. Normal release
+   has quickLimit == null.
+   A QUICK PLAN WITH A REAL TOKEN IS STILL NOT AN ORDINARY RUN, 4 December.
+   The design said to return false once RUN.qrAuth is bound to this run. The
+   four callers are the ordinary walker (relBegin, relStep, relAdvance) and
+   the ordinary writer (relCoolDown), and a tokened quick plan let through
+   the writer would relWrite its addresses a second time after qrSettleRun
+   (ui/quickrelease.js) already wrote them, which is the double write the
+   receipts exist to stop. So the token changes what the refusal does, not
+   whether it refuses: the reviewed session on screen is the real one, so
+   nothing is closed and nothing is said. A quick plan with no token is closed
+   and told, whatever QUICK_RELEASE_ENABLED says. */
 function relQuickBlocked(close){
  if(RUN.quickLimit==null)return false;
+ if(RUN.open&&RUN.qrAuth&&RUN.qrAuth.runId===RUN.id)return true;
  if(close&&RUN.open)relClose();
  if(typeof status==='function')status('Quick Release is not available yet. Start a regular Release instead.','fail');
  return true;
@@ -526,6 +536,8 @@ function relPick(nodeIds,from){
  RUN.pick=RUN.queue.slice(); RUN.rerun=false; RUN.reach=null; RUN.planN=0;
  RUN.quickLimit=from&&Object.prototype.hasOwnProperty.call(from,'quickLimit')
   ?([25,50,100].indexOf(from.quickLimit)>=0?from.quickLimit:0):null;
+ /* a token is this run's or nobody's: a new pick never inherits one */
+ RUN.qrAuth=null;
  RUN.resShown=false; RUN.ask=false; RUN.said=null; RUN.skip=false; RUN.storyT=(from&&typeof from.story_t==='string')?from.story_t:null;
  /* BUG #164: a release run against the entry the Story page's own panel is
     still offering closes that offer, so coming back to a blank page never
@@ -1982,7 +1994,10 @@ function relCoolDown(){
 function relCancel(){
  relClose();
  status('Release closed. Nothing was started and nothing was charged.');}
-function relClose(){relReviewedDispose();relHvStop();relHush();relTicker(false);RUN.open=false;RUN.phase='idle';RUN.paused=false;relRender();render();}
+/* a Quick Release journey still holding its reservation is released on the
+   way out (qrJourneyClose, ui/quickrelease.js), and one already settling is
+   left to finish: close() hands back the settlement in flight */
+function relClose(){if(typeof qrJourneyClose==='function')qrJourneyClose();relReviewedDispose();relHvStop();relHush();relTicker(false);RUN.open=false;RUN.phase='idle';RUN.paused=false;relRender();render();}
 /* ============================================================
    THE SEAT TONE FOLLOWS THE CARD.
 
@@ -3567,7 +3582,11 @@ function relReviewedKept(h){
 function relReviewedUnview(){
  var v=REL_REVIEWED_VIEW; REL_REVIEWED_VIEW=null;
  if(v&&v.obs)try{v.obs.disconnect();}catch(e){}}
-function relReviewedOpen(handle){
+/* onEnd, optional, is the settlement the session ends into (qrGo, ui/
+   quickrelease.js). It is called once with how the walk ended and answers a
+   promise of the sentence the card then says in place of "Saving.". With
+   none the card says nothing was saved or charged, which is then true. */
+function relReviewedOpen(handle,onEnd){
  var h=document.getElementById('rel');
  if(!h||!RUN.open||RUN.phase!=='idle'||RUN.quickLimit==null||REL_REVIEWED_HOST||!handle||!handle.ok)return null;
  relReviewedUnview(); relCss();
@@ -3589,7 +3608,8 @@ function relReviewedOpen(handle){
  var host=relReviewedHost(handle,surface,REL_REVIEWED_CLOCK);
  /* refused: the setup card comes back, and nothing was started */
  if(!host){relRender();return null;}
- var v=REL_REVIEWED_VIEW={id:RUN.id,host:host,surface:surface,obs:null,ended:false};
+ var v=REL_REVIEWED_VIEW={id:RUN.id,host:host,surface:surface,obs:null,ended:false,
+  onEnd:typeof onEnd==='function'?onEnd:null};
  var pause=document.getElementById('relqrpause'),stop=document.getElementById('relqrstop'),book=document.getElementById('relqrbook');
  function paused(on){
   pause.setAttribute('aria-label',on?'Play':'Pause');
@@ -3640,11 +3660,20 @@ function relReviewedSync(v){
 function relReviewedEnded(v){
  v.ended=true;
  var st=v.host.state(), ph=st&&st.phase;
- var say=(ph==='complete'?'Quick Release finished.':ph==='revoked'?'Quick Release stopped because its plan changed.':'Quick Release ended.')
-  +' Nothing was saved and nothing was charged.';
+ var lead=ph==='complete'?'Quick Release finished.':ph==='revoked'?'Quick Release stopped because its plan changed.':'Quick Release ended.';
+ /* SAID ONLY ONCE IT IS TRUE, 4 December. With a settlement behind the
+    session the card says Saving. while it runs and then the settlement's
+    own sentence, read off what qrSettle and pSaveSnap answered; it never
+    says saved or charged before either has happened. */
+ var say=lead+(v.onEnd?' Saving.':' Nothing was saved and nothing was charged.');
  var P=document.getElementById('relqrpr'),sc=document.getElementById('relsc'),f=document.getElementById('relfoot');
  if(P)P.innerHTML='';
  if(sc&&!sc.querySelector('.rel-qrend'))sc.insertAdjacentHTML('afterbegin','<div class="rel-qrend" role="status">'+esc(say)+'</div>');
+ if(v.onEnd){
+  var end=v.onEnd; v.onEnd=null;
+  Promise.resolve().then(function(){return end(ph);}).then(function(t){
+   var box=sc&&sc.querySelector('.rel-qrend'); if(box&&t)box.textContent=lead+' '+t;},
+   function(){var box=sc&&sc.querySelector('.rel-qrend'); if(box)box.textContent=lead+' The save could not be confirmed.';});}
  if(f){f.innerHTML='<button class="btn" id="relqrdone" type="button">Done</button>';
   var d=document.getElementById('relqrdone'); d.onclick=relClose;
   try{d.focus({preventScroll:true});}catch(e){}}}
