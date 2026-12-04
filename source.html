@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4021 3854e2a4 2026-12-04 15:44"><head><meta charset="utf-8">
+<html lang="en" data-build="v4022 c5ed5194 2026-12-04 15:52"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -2501,6 +2501,15 @@ body.quiet .rb-cell.hd::before,body.rm .rb-cell.hd::before{animation:none;opacit
 .rbar.off .rb-v,.rbar.off .rb-n{color:var(--dim)}
 .rbar.off .rb-n .rb-ic{color:var(--dim)}
 body.quiet .rb-f::before,body.rm .rb-f::before{animation:none}
+/* THE RELEASE'S WASH IS STILLED BY QUIET TOO, 4 December, the Release
+   flagship (R1.3 e, R3.8). Every breathing surface in this sheet answers
+   body.quiet and body.rm, and the release's .rel-far, whose sheet ui/release.js
+   writes at run time, answered only the operating system's reduced motion, so
+   a person who had switched Quiet on still had the whole background of a run
+   breathing at them. Held here and not in relCss because Quick Release is
+   rewriting that sheet in an open branch; body plus three classes outranks the
+   card's own two whatever order the sheets land in. tests/relguards.js. */
+body.quiet .rel-fs>.rel-far,body.rm .rel-fs>.rel-far{animation:none;transition:none}
 @media (prefers-reduced-motion:reduce){
  .rb-f::before{animation:none}}
 .fdock .kb:hover,#gaterows .kb:hover{background:transparent}
@@ -21529,6 +21538,16 @@ const C3_SHORT={
     'connected',{s:'cared for',w:'cared'},'loved','received','steady']};
 /* what the mark on a generated line says on hover and tap */
 const C3_GEN_TIP='Source AI wrote this line from the card\'s own rules. Lines without the mark are printed on the card.';
+/* THE GENERATOR'S VERSION, 4 December, the Release flagship (R2.1). The
+   words at a key moved twice under keys that did not move (c393e8f1, the
+   Surprise card; b4ce1623), so a mark kept as a key alone came back with
+   words the person never marked. A heavy mark now keeps its words and this
+   number beside them (meterHeavyMark, engine/relstate.js), and
+   tests/relflagship.js hashes every sentence relLine can say and fails when
+   the hash moves and this does not. Bump it with any change to a C3_ table,
+   a printed card or the generator that changes a sentence, and re-pin the
+   hash in that test in the same commit. */
+const C3_GEN_V=1;
 
 function c3Ent(e){return typeof e==='string'?{s:e,w:e}:e;}
 function c3Words(t){return String(t||'').toLowerCase().match(/[a-z]+/g)||[];}
@@ -28358,7 +28377,26 @@ function undoState(){
     array rather than its length is what lets redo put the row back. */
  var mt=(typeof CURP!=='undefined'&&CURP)?(CURP.meter?JSON.parse(JSON.stringify(CURP.meter)):null):undefined;
  var hs=(typeof CURP!=='undefined'&&CURP&&Array.isArray(CURP.history))?CURP.history.slice():undefined;
- return {charge:c, replace:o, law:l, work:wk, seed:sd, meter:mt, history:hs,
+ /* AND WHICH RELEASE RECEIPTS WERE LIVE, 4 December (engine/capture.js).
+    The receipt ledger is its own key in the store, so the meter and the
+    history above coming back would have left an undone release's receipt on
+    the Timeline as a release that happened. The entry carries the ids that
+    were live when it was taken, and undoApply marks every later one undone,
+    and clears the mark on these, so redo brings the receipt back with the
+    meter. Ids only: a receipt is marked, never copied or deleted. */
+ var rc=(typeof CURP!=='undefined'&&CURP&&CURP.id&&typeof rcptLive==='function')?rcptLive(CURP.id):undefined;
+ /* AND WHERE THE RELEASE HIT LOG STOOD, 4 December, the Release flagship
+    (R3.4). Undo after a release put the field back and left the session on
+    the log, so its confirmed hits still counted for a release that, as far
+    as the field is concerned, never ran. The log is append only and is not
+    restored: its length is noted here, and undoPop marks every session
+    executed after it void (relHitVoid, engine/relhit.js), which redo
+    reverses. A number and not a copy, because the log only ever grows. The
+    meter, by contrast, IS restored, by the lines just above, since 4a784cab the
+    same morning; the hit log is the one release record that is kept and
+    marked rather than rolled back, because it is the person's own verdicts. */
+ var rh=(typeof CURP!=='undefined'&&CURP&&CURP.relhit&&Array.isArray(CURP.relhit.log))?CURP.relhit.log.length:0;
+ return {charge:c, replace:o, law:l, work:wk, seed:sd, meter:mt, history:hs, rcpt:rc, rh:rh,
   addr:Object.assign({},S.addr||{}),
   doms:S.doms.slice(), arcs:S.arcs.slice(), roots:S.roots.slice(),
   dom:S.dom, a1:S.a1, a2:S.a2};}
@@ -28399,6 +28437,9 @@ function undoApply(s){
     record had none, which schema.js fills on the next load. */
  if(s.meter!==undefined&&typeof CURP!=='undefined'&&CURP)CURP.meter=s.meter?JSON.parse(JSON.stringify(s.meter)):s.meter;
  if(Array.isArray(s.history)&&typeof CURP!=='undefined'&&CURP)CURP.history=s.history.slice();
+ /* the receipts the same way: an entry taken before they rode with it leaves
+    the ledger alone */
+ if(Array.isArray(s.rcpt)&&typeof CURP!=='undefined'&&CURP&&typeof rcptRestore==='function')rcptRestore(CURP.id,s.rcpt);
  /* and an entry taken before the address layer rode with it leaves the layer
     alone, which is what undo did for every entry until this */
  if(s.addr&&typeof s.addr==='object')S.addr=Object.assign({},s.addr);
@@ -28414,9 +28455,19 @@ function undoApply(s){
 function redoPop(){
  var R=redoList(); if(!R.length)return null;
  var e=R.pop();
- undoList().push({s:undoState(), nm:e.nm, t:e.t});
+ undoList().push({s:undoState(), nm:e.nm, t:e.t, voided:e.voided||[]});
  undoApply(e.s);
- return {nm:e.nm, t:e.t};}
+ return {nm:e.nm, t:e.t, unvoided:undoVoid(e.voided,false)};}
+/* the sessions undo took back, and redo puts back. Each goes through the hit
+   log's own writer, so a session already where it is going writes nothing,
+   and a write the log refuses (it is full) is reported, never hidden. */
+function undoVoid(sids,v){
+ var done=[];
+ if(typeof CURP==='undefined'||!CURP||typeof relHitVoid!=='function')return done;
+ (sids||[]).forEach(function(sid){
+  var r=relHitVoid(CURP,sid,v);
+  if(r&&r.ok&&!r.noop)done.push(sid);});
+ return done;}
 
 /* restore, and return what was undone so the host can say so. A failed undo
    returns null rather than half applying: the state is replaced wholesale or
@@ -28424,12 +28475,18 @@ function redoPop(){
 function undoPop(){
  var U=undoList(); if(!U.length)return null;
  var e=U.pop();
+ /* the sessions this step takes back: every one executed since the entry
+    was pushed, and any a redo of this same step put back */
+ var sids=[];
+ if(typeof CURP!=='undefined'&&CURP&&typeof relHitSince==='function'&&e.s&&typeof e.s.rh==='number')
+  sids=relHitSince(CURP,e.s.rh);
+ (e.voided||[]).forEach(function(sid){if(sids.indexOf(sid)<0)sids.push(sid);});
  /* where it is standing goes onto the forward stack before it moves, under
     the name of the change being taken back, so the forward control can say
     what it will put back. */
- redoList().push({s:undoState(), nm:e.nm, t:e.t});
+ redoList().push({s:undoState(), nm:e.nm, t:e.t, voided:sids});
  undoApply(e.s);
- return {nm:e.nm, t:e.t};}
+ return {nm:e.nm, t:e.t, voided:undoVoid(sids,true)};}
 
 try{window.__at&&window.__at('engine/undo.js');}catch(e){}
 
@@ -28538,7 +28595,10 @@ const CQ_MODEL=2;
    release is one pattern of new ground: the meter's own unit, and the unit
    MARKERS already reads his fifteen thousand in. A rerun of ground already
    open is free and moves nothing, so the lift cannot be farmed, and it cannot
-   outrun the ground there is: 200 patterns an address, 21,400 in the body.
+   outrun the ground there is: 200 patterns an address (four channels of
+   LINES_PER_CH lines), times every address carrying a fetter. The body's
+   total stood here as 21,400 from when 107 addresses carried one; 108 do on
+   4 December, so the total is read off W and not typed here.
 
    THE SEAT IS SI's OWN. Every law in SI is seated at a band, and compute()
    already reads that seating one way: a closed law relieves the charge at its
@@ -34902,9 +34962,27 @@ function pNew(name){ var p=blankProfile(name); PROFILES.push(p); CURP=p; pPersis
    the person's own store, which is the leak ui/personas.js now refuses. Fixing
    the leak is what makes this path reachable, so the report comes with it. The
    host decides what to say; this only reports what happened. */
+/* THE WEEK'S ROW RIDES IN THE SAME WRITE, 4 December (tlCapture, engine/
+   capture.js). Every save that lands writes the current week's value per
+   address, so the Timeline has real weeks from the day it shipped and none
+   invented before it. Written after the record is known to be a record and
+   taken back on a refusal, the way pSnap takes its history row back, so a
+   week never lands on the disk with a save the person was told failed. */
 function pSave(){ if(!CURP)return false; saveProfile(CURP);
  if(PROFILES.indexOf(CURP)<0){ SAVE_OK=false; SAVE_ERR='NotARecord'; return false; }
- return pPersist(); }
+ var tl0=tlHold(CURP); tlTry(CURP,tl0);
+ if(!pPersist()){ tlBack(CURP,tl0); return false; }
+ return true; }
+/* the timeline as it stood, for a refused write to put back. Rows are
+   replaced whole by tlCapture and never written into, so the list's copy is
+   the whole of it; undefined is a record that had none, and stays without. */
+function tlHold(p){ return Array.isArray(p.timeline)?p.timeline.slice():undefined; }
+function tlBack(p,held){ if(held===undefined)delete p.timeline; else p.timeline=held; }
+/* AND A WEEK THAT CANNOT BE READ NEVER COSTS THE SAVE IT RIDES IN. The row
+   is a reading of the field, compute() writes it, and a throw there would
+   otherwise take the person's own write down with it. The week is put back
+   as it was and the save goes on; the next save reads the week again. */
+function tlTry(p,held){ try{ return tlCapture(p); }catch(e){ tlBack(p,held); return null; } }
 /* checked before the push, so a history nobody can read does not grow */
 /* AND A REFUSED WRITE TAKES ITS ROW BACK OUT. The row was pushed and left in
    memory when pPersist failed, so the next save that did land wrote it to disk
@@ -34925,7 +35003,7 @@ function pSnap(){ if(!CURP)return false;
    row so a later retry cannot silently save a phantom duplicate. */
 function pSaveSnap(){
  if(!CURP)return false;
- var history=null, n=null;
+ var history=null, n=null, tl0=null;
  try{
   saveProfile(CURP);
   if(PROFILES.indexOf(CURP)<0){ SAVE_OK=false; SAVE_ERR='NotARecord'; return false; }
@@ -34933,10 +35011,13 @@ function pSaveSnap(){
   n=history.length;
   var row=snapshot(CURP);
   history.push(row);
-  if(!pPersist()){ history.length=n; return false; }
+  /* and the week's row, pSave's reason, in this same single write */
+  tl0=tlHold(CURP); tlTry(CURP,tl0);
+  if(!pPersist()){ history.length=n; tlBack(CURP,tl0); tl0=null; return false; }
   return true;
  }catch(e){
   if(history&&n!==null)history.length=n;
+  if(tl0!==null)tlBack(CURP,tl0);
   SAVE_OK=false; SAVE_ERR=(e&&e.name)||'error';
   return false;
  }
@@ -35640,6 +35721,12 @@ function validateProfile(o,ctx){
    if(sr!==null&&sr.trim())p.story.reply=sr;}}
  else if(o.story!==undefined&&o.story!==null)errs.push('story is not an object');
  if(o.meter&&typeof o.meter==='object'){
+  /* A FIELD THE METER DOES NOT NAME IS REFUSED BY NAME, 4 December, the
+     Release flagship's statement ledger (engine/relstate.js, METER_FIELDS).
+     This block copied the fields it knew and dropped the rest with ok true,
+     so meter.said and meter.heavyOf would have been lost on their first
+     import with nothing said, the defect SG-09 closed for the axes. */
+  meterFieldsWhy(o.meter).forEach(function(e){errs.push(e);});
   var mp=vRange(errs,'meter.lines',o.meter.lines,0,1e9);
   if(mp!==null)p.meter.lines=Math.floor(mp);
   /* the split, round LY. Missing is an older record and reads as the blank's
@@ -35648,9 +35735,23 @@ function validateProfile(o,ctx){
   if(mrl!==null)p.meter.relLines=Math.floor(mrl);
   var mtl=vRange(errs,'meter.truthLines',o.meter.truthLines,0,1e9);
   if(mtl!==null)p.meter.truthLines=Math.floor(mtl);
-  if(Array.isArray(o.meter.unique))
-   p.meter.unique=o.meter.unique.filter(function(k){return typeof k==='string'&&k.length<64;});
+  /* REFUSED BY NAME, NO LONGER FILTERED, 4 December. A stray entry was
+     dropped without a word, which shrank the count a tier is priced on and
+     said ok. Refused here is only what no build could have written: a key
+     that is not a string, an empty one, or one of 64 characters or more. The
+     key's grammar is not checked, on purpose: records from before the three
+     part key (address:channel, see THE KEY below) and every fixture that
+     seeds the allowance with made up keys hold other shapes, and a grammar
+     refusal here would refuse a person's whole record at boot. */
+  if(Array.isArray(o.meter.unique)){
+   var ubad=0, ufirst=-1;
+   o.meter.unique.forEach(function(k,i){if(typeof k!=='string'||!k||k.length>=64){ubad++; if(ufirst<0)ufirst=i;}});
+   if(ubad)errs.push('meter.unique holds '+ubad+' '+(ubad===1?'entry':'entries')+' that '+(ubad===1?'is':'are')
+    +' not a line key, the first at meter.unique['+ufirst+']');
+   else p.meter.unique=o.meter.unique.slice();}
   else if(o.meter.unique!==undefined)errs.push('meter.unique is not a list');
+  /* the positions said, before heavy, which may mark one (engine/relstate.js) */
+  meterSaidCheck(errs,p,o.meter);
   if(typeof o.meter.first==='string')p.meter.first=o.meter.first;
   if(typeof o.meter.last==='string')p.meter.last=o.meter.last;
   /* when the gift ran out. Absent or null is an older record, or one still
@@ -36007,6 +36108,10 @@ function validateProfile(o,ctx){
     reads back exactly as it went in. */
  if(o.journey!==undefined&&o.journey!==null)
   p.journey=journeyValidate(errs,o.journey,'journey',{stored:stored});
+ /* THE STATEMENT LEDGER'S MARKS, meter.heavyOf (engine/relstate.js), read
+    here and not inside the meter block because it is bounded by heavy, which
+    that block has finished writing by now. */
+ if(o.meter&&typeof o.meter==='object')meterLedgerCheck(errs,p,o.meter);
  /* THE RELEASE HIT LOG, through its own boundary (relHitValidate, engine/
     relhit.js), the same way and for the same reason as the journey. Without
     this line the key was not refused, it was dropped: validateProfile builds
@@ -36016,6 +36121,14 @@ function validateProfile(o,ctx){
     exactly as it went in. */
  if(o.relhit!==undefined&&o.relhit!==null)
   p.relhit=relHitValidate(errs,o.relhit,'relhit',{stored:stored});
+ /* THE TIMELINE'S WEEKS, through their own boundary (tlValidate, engine/
+    capture.js), for the reason the hit log above gives: a key this function
+    does not name is dropped, and pStore runs every stored record through here
+    at boot, so without this line every week a save wrote would be gone at the
+    next reload. Not in the blank, so a record saved before the Timeline
+    existed reads back exactly as it went in, with no weeks, which is true. */
+ if(o.timeline!==undefined&&o.timeline!==null)
+  p.timeline=tlValidate(errs,o.timeline,'timeline');
  return errs.length?{ok:false, errs:errs}:{ok:true, profile:p};}
 
 /* Atomic. Nothing is pushed and CURP is not moved until the profile has
@@ -36114,9 +36227,32 @@ function meterPlanWhole(p,nodeIds,chans,cap,wts){
  var blocks=[], seenId={};
  (nodeIds||[]).forEach(function(id,a){
   if(seenId[id])return; seenId[id]=1;
+  /* A RELEASE AND ITS REFRAME STAY PAIRED, 4 December, the Release
+     flagship (R2.5). End records only the keys reached, so a run stopped
+     after the release lines at line n and before the reframe holds Llimit:n
+     and not Ltruth:n. meterNext then answered n+1 for the release and n for
+     the reframe, and the next run said release line n+1 against reframe line
+     n: two sentences the card prints on different rows, paired as if they
+     were one. Measured on main before this: Llimit:1 planned with Ltruth:0.
+     So where a reframe lags its release on the same side, that side's
+     release is left out of this run and the reframe it was waiting for is
+     said: release n in the run that stopped, reframe n in this one, the
+     card's own pair across the stop. The first cut planned release n again
+     beside it, free because it is open, and Quick Release's own checks
+     caught what that cost: a repeat counted against the room, so three
+     patterns left could no longer finish a three line reframe, and a plan
+     whose keys had all been opened since it was shown read as unchanged.
+     This way every key planned is new ground, as it always was. Derived from
+     unique every time and never stored, for the reason meterNext gives. Only
+     when both halves of a side are in chans: a caller planning one half has
+     nothing to pair. */
+  var at={};
+  (chans||[]).forEach(function(ch){at[ch]=meterNext(p,id,ch);});
   var keys=[];
   (chans||[]).forEach(function(ch){
-   var n=meterNext(p,id,ch); if(n>=0)keys.push(meterKey(id,ch,n));});
+   var n=at[ch], tw=/limit$/.test(ch)?ch.replace(/limit$/,'truth'):null;
+   if(tw&&tw in at&&at[tw]>=0&&(n<0||at[tw]<n))return;
+   if(n>=0)keys.push(meterKey(id,ch,n));});
   var w=(wts&&isFinite(+wts[a]))?+wts[a]:0;
   if(keys.length)blocks.push({a:a,w:w,keys:keys});});
  var room=lim, take={};
@@ -36482,7 +36618,14 @@ function meterHeavyWhy(p,k){
  if(!m||+m[3]>=LINES_PER_CH)
   return 'is not a line key, address:channel:line with the line under '+LINES_PER_CH;
  var open=(p&&p.meter&&Array.isArray(p.meter.unique))?p.meter.unique:[];
- if(open.indexOf(k)<0)return 'is not a line this record has opened';
+ /* OR SAID, 4 December. A mark is on the sentence that was heard, and a
+    pass says positions down the card that were never a head line, so they
+    are in the said ledger (meterSaidHas, engine/relstate.js) and not in
+    unique. Before this, a mark on pass 7 could only be kept as the head line
+    of its block, whose words it never was. Still nothing that was never
+    opened or said, so a mark cannot invent ground. */
+ if(open.indexOf(k)<0&&!(typeof meterSaidHas==='function'&&meterSaidHas(p,k)))
+  return 'is not a line this record has opened or said';
  return null;}
 /* the stored order: address, then channel, then line as a number. Called on
    keys that already passed meterHeavyWhy, because it parses them. */
@@ -37515,7 +37658,17 @@ const RELHIT_VOICE_RAW_MAX=60;
 /* a voice line's raw: the heard phrase folded to lower case words, closed to
    letters, digits and single spaces, so no free text or markup rides in */
 var RH_RAW=/^[a-z0-9]+(?: [a-z0-9]+)*$/;
-const RELHIT_KINDS=['execute','decide'];
+/* outcome, 4 December, the Release flagship (R2.8 and R3.4): what happened
+   to a session after it ran, appended and never written into the execute
+   line, because the log is append only and an execute line is the fact the
+   release ran. See THE SESSION'S OUTCOME, below. */
+const RELHIT_KINDS=['execute','decide','outcome'];
+/* how the rest after a release ended: sat through, left before the end, or
+   skipped from the start; and whether the check after it was answered */
+const RELHIT_COOL=['full','left','skipped'];
+const RELHIT_VERIFY=['answered','skipped'];
+/* which part of the product opened the session, a module's own short name */
+var RH_ORIGIN=/^[a-z][a-z0-9_\-]{0,31}$/;
 /* the families a pattern can come from, the three relHits presents */
 const RELHIT_FAM=['sab','cx','hy'];
 /* a busy person runs a release a day and judges a handful of patterns on
@@ -37544,11 +37697,12 @@ function relHitPat(fam,nm){
 
 /* ---------------- one log line, the boundary's own check ---------------- */
 var RH_KEYS={execute:['seq','ev','kind','at','sid','pats'],
+ outcome:['seq','ev','kind','at','sid','cooldown','verify','origin','void'],
  decide:['seq','ev','kind','at','sid','pat','cmd','mode','raw','conf','from','to']};
 function rhLine(errs,x,i,nowMs){
  var path='relhit.log['+i+']';
  if(!x||typeof x!=='object'||Array.isArray(x)){errs.push(path+' is not an object'); return null;}
- if(RELHIT_KINDS.indexOf(x.kind)<0){errs.push(path+'.kind is not execute or decide'); return null;}
+ if(RELHIT_KINDS.indexOf(x.kind)<0){errs.push(path+'.kind is not execute or decide or outcome'); return null;}
  var n=errs.length;
  vKeys(errs,path,x,RH_KEYS[x.kind]);
  /* worded apart from jyLog's line on purpose: tests/journey.js breaks that
@@ -37569,6 +37723,18 @@ function rhLine(errs,x,i,nowMs){
   if(errs.length>n)return null;
   return {seq:x.seq, ev:x.ev, kind:'execute', at:x.at, sid:x.sid,
    pats:x.pats.map(function(q){return {id:q.id, nm:q.nm};})};}
+ if(x.kind==='outcome'){
+  /* every field present and null when the line does not set it, so a line
+     reads the same whoever wrote it, and at least one of them set, because a
+     line that changes nothing is a line nothing should have written */
+  if(x.cooldown!==null&&RELHIT_COOL.indexOf(x.cooldown)<0)errs.push(path+'.cooldown is not null, full, left or skipped');
+  if(x.verify!==null&&RELHIT_VERIFY.indexOf(x.verify)<0)errs.push(path+'.verify is not null, answered or skipped');
+  if(x.origin!==null&&(typeof x.origin!=='string'||!RH_ORIGIN.test(x.origin)))errs.push(path+'.origin is not null or a module name');
+  if(x.void!==null&&typeof x.void!=='boolean')errs.push(path+'.void is not null, true or false');
+  if(x.cooldown===null&&x.verify===null&&x.origin===null&&x.void===null)errs.push(path+' sets nothing');
+  if(errs.length>n)return null;
+  return {seq:x.seq, ev:x.ev, kind:'outcome', at:x.at, sid:x.sid,
+   cooldown:x.cooldown, verify:x.verify, origin:x.origin, void:x.void};}
  if(typeof x.pat!=='string'||!RH_PAT.test(x.pat))errs.push(path+'.pat is not a pattern id');
  if(!Object.prototype.hasOwnProperty.call(RELHIT_CMDS,x.cmd))errs.push(path+'.cmd is not hold, hit or reject');
  if(RELHIT_MODES.indexOf(x.mode)<0)errs.push(path+'.mode is not a modality this build records');
@@ -37607,9 +37773,15 @@ function rhReplay(log,errs){
    if(ses[e.sid]){if(errs)errs.push(path+' executes release '+e.sid+' a second time'); return;}
    var it={}, ids=[];
    e.pats.forEach(function(q){if(!it[q.id]){it[q.id]={id:q.id, nm:q.nm, state:'shown', events:0}; ids.push(q.id);}});
-   ses[e.sid]={sid:e.sid, at:e.at, items:it, ids:ids}; order.push(e.sid); return;}
+   ses[e.sid]={sid:e.sid, at:e.at, items:it, ids:ids, seq:e.seq, cooldown:null, verify:null, origin:null, void:false};
+   order.push(e.sid); return;}
   var s=ses[e.sid];
-  if(!s){if(errs)errs.push(path+' decides on release '+e.sid+', which is not executed earlier on the log'); return;}
+  if(!s){if(errs)errs.push(path+' '+(e.kind==='outcome'?'records an outcome for':'decides on')+' release '+e.sid+', which is not executed earlier on the log'); return;}
+  if(e.kind==='outcome'){
+   ['cooldown','verify','origin'].forEach(function(f){if(e[f]!==null)s[f]=e[f];});
+   if(e.void!==null)s.void=e.void;
+   return;}
+  if(s.void){if(errs)errs.push(path+' decides on release '+e.sid+', which was undone earlier on the log'); return;}
   var x=s.items[e.pat];
   if(!x){if(errs)errs.push(path+' decides on '+e.pat+', which release '+e.sid+' did not present'); return;}
   if(x.state!==e.from){if(errs)errs.push(path+'.from is '+e.from+' and the item was '+x.state); return;}
@@ -37702,6 +37874,7 @@ function relHitDecide(p,a,now){
  if(typeof a.ev==='string'&&log.some(function(e){return e.ev===a.ev;}))return {ok:true, dup:true};
  var rp=rhReplay(log,null), s=rp.ses[a.sid];
  if(!s)return {ok:false, why:'release '+String(a.sid).slice(0,80)+' is not on this record'};
+ if(s.void)return {ok:false, why:'release '+String(a.sid).slice(0,80)+' was undone, so nothing is decided on it'};
  var x=s.items[a.pat];
  if(!x)return {ok:false, why:String(a.pat).slice(0,80)+' was not presented by this release'};
  var to=RELHIT_CMDS[a.cmd];
@@ -37711,6 +37884,50 @@ function relHitDecide(p,a,now){
   raw:a.raw===undefined?a.cmd:a.raw, conf:a.conf===undefined?null:a.conf, from:x.state, to:to},now);
  if(!r.ok)return r;
  return {ok:true, event:r.event, state:to};}
+
+/* ============================================================
+   THE SESSION'S OUTCOME, 4 December, the Release flagship (R2.8, R3.4).
+   The rest after a release (sat through, left, skipped) and the check after
+   it (answered, skipped) were recorded nowhere, so skipping both read the
+   same as sitting through both. And undo put the field back and left the
+   session on this log as if it had run: measured on main, undo after a
+   release with a hit confirmed, relHitCount still read one hit.
+
+   Each is one outcome line naming the session, appended, so the execute
+   line stays the fact that the release ran and nothing is rewritten. void
+   is set by undo and cleared by redo (engine/undo.js). A void session keeps
+   every line it had and counts for nothing: no hit, no session, and no new
+   decision lands on it. The meter is not refunded and is not meant to be:
+   the lines were said (meterRerun's comment, engine/schema.js).
+
+   The same guards as every other line: an event id already on the log is a
+   duplicate, an outcome that changes nothing writes nothing, and the replay
+   reads the last value of each field.
+   ============================================================ */
+/* f = {cooldown, verify, origin, void}, each optional. */
+function relHitOutcome(p,sid,f,now){
+ if(!p)return {ok:false, why:'no record'};
+ if(typeof sid!=='string'||!RH_SID.test(sid))return {ok:false, why:'a release session id is needed'};
+ f=f||{};
+ var R=rhOf(p), log=R?R.log:[];
+ var s=rhReplay(log,null).ses[sid];
+ if(!s)return {ok:false, why:'release '+sid.slice(0,80)+' is not on this record'};
+ var line={cooldown:null, verify:null, origin:null, void:null}, any=false;
+ ['cooldown','verify','origin','void'].forEach(function(k){
+  if(f[k]===undefined||f[k]===null)return;
+  if(s[k]===f[k])return;
+  line[k]=f[k]; any=true;});
+ if(!any)return {ok:true, noop:true};
+ var ev=('o'+(log.length+1)+'_'+sid).slice(0,80);
+ return rhAppend(p,Object.assign({ev:ev, kind:'outcome', sid:sid},line),now);}
+/* undo's and redo's one call. v true takes the session back, false puts it back. */
+function relHitVoid(p,sid,v,now){return relHitOutcome(p,sid,{void:v!==false},now);}
+/* the sessions executed after a point on the log, by sequence number, which is
+   what undo needs: the log's length is taken when the undo entry is pushed,
+   so every execute line after it belongs to what is being taken back */
+function relHitSince(p,seq){
+ var R=rhOf(p); if(!R)return [];
+ return R.log.filter(function(e){return e.kind==='execute'&&e.seq>(seq|0);}).map(function(e){return e.sid;});}
 
 /* ---------------- speech, as a phrase and as a path ---------------- */
 /* The phrase table turned into a lookup once, at load: each normalised phrase
@@ -37805,7 +38022,7 @@ function relHitVoice(p,a,now){
 function relHitSession(p,sid){
  var R=rhOf(p); if(!R)return null;
  var s=rhReplay(R.log,null).ses[sid]; if(!s)return null;
- return {sid:s.sid, at:s.at, executed:true,
+ return {sid:s.sid, at:s.at, executed:true, void:s.void, cooldown:s.cooldown, verify:s.verify, origin:s.origin,
   items:s.ids.map(function(id){var x=s.items[id]; return {id:id, nm:x.nm, state:x.state};})};}
 function relHitState(p,sid,pat){
  var s=relHitSession(p,sid); if(!s)return null;
@@ -37816,11 +38033,14 @@ function relHitState(p,sid,pat){
    how many different patterns that covers; by is per pattern. A release that
    ran and was never judged adds a session and no hit. */
 function relHitCount(p){
- var R=rhOf(p), out={hits:0, patterns:0, sessions:0, held:0, rejected:0, by:{}};
+ var R=rhOf(p), out={hits:0, patterns:0, sessions:0, held:0, rejected:0, voided:0, by:{}};
  if(!R)return out;
  var rp=rhReplay(R.log,null);
  rp.order.forEach(function(sid){
-  var s=rp.ses[sid]; out.sessions++;
+  var s=rp.ses[sid];
+  /* an undone release counts for nothing, its decisions included */
+  if(s.void){out.voided++; return;}
+  out.sessions++;
   s.ids.forEach(function(id){
    var st=s.items[id].state;
    if(st==='confirmed'){out.hits++; out.by[id]=(out.by[id]||0)+1;}
@@ -37830,6 +38050,374 @@ function relHitCount(p){
  return out;}
 
 try{window.__at&&window.__at('engine/relhit.js');}catch(e){}
+/* ============================================================
+   THE RELEASE'S STATEMENT LEDGER, 4 December. The engine half of the
+   Release flagship (DECISIONS.md, "Release flagship: five linear nerve
+   states, a spoken hit keeps its sentence in circulation, a first line is
+   used once", 3 December, and the team plan's phase 2).
+
+   WHAT WAS WRONG, read off the code and not off the handoff:
+
+   1. NOTHING KNEW WHICH SENTENCE WAS SAID. A plan key is address, channel
+      and line, and a block says that key's line and then pass after pass
+      down the card from it (relPassAt in ui/release.js, line plus pass),
+      so a dose of a hundred says fifty positions twice. Billing counts the
+      head line (meter.unique), the body counts whole addresses and the
+      lifetime totals count lines said. Three counts, none of them "this
+      exact sentence at this position". meter.said is that fourth thing: a
+      mask over the fifty positions of each address and channel, set when a
+      position is said. Billing never reads it. The allowance is still
+      meter.unique's length and nothing here can move it.
+
+   2. HEAVY KEPT THE BLOCK, NOT THE SENTENCE. relHeavyKeys folds a mark at
+      pass 4 and a mark at pass 7 into the one plan key they share, so two
+      different sentences a person marked became one mark on the line the
+      block opened with, whose words neither of them were. A mark is now a
+      position key (meterPosKey) and carries the exact words it was marked
+      on and the generator version that wrote them (heavyOf). A mark made
+      before this landed has no words on the record and is never shown as
+      if it did: meterHeavyText says so by name (legacy).
+
+   3. HEAVY NEVER WENT AWAY. meterHeavyClear existed and nothing called it,
+      because there was no ruling on how a mark is withdrawn. The plan's is
+      built here: a mark comes off only when that same position was said to
+      the end in a rerun and left unmarked, the history stays on heavyOf
+      with an off stamp, and it comes back only as a new mark that names its
+      evidence, never by being quietly re-added.
+
+   4. ONE LINE WROTE THE WHOLE ADDRESS. relCoolDown hands each reached
+      address to relWrite whole, so a stop after the first release line
+      wrote the full release and the full reframe. relWritePart scales the
+      two halves by the keys actually reached and leaves relWrite's body and
+      signature exactly as they were, so a full run writes byte for byte
+      what it always did. It is not wired into relCoolDown here: Quick
+      Release rewrites that function's reach slicing (relSettlementSlice) in
+      an open branch tonight, and the wiring lands on top of it.
+
+   HOST FREE. No document, no store, no clock it was not handed except as
+   the default. Every writer refuses by name and changes nothing, or changes
+   the record whole, the way meterHeavy does.
+
+   NO SCHEMA_V BUMP. Both meter fields are additive and are NOT in the
+   blank: a record that never said a position or marked a line exactly
+   carries neither and gains neither, so every such record reads back
+   exactly as it went in. That is the journey's and the hit log's rule.
+   ============================================================ */
+
+/* the version of what relLine says. Bumped whenever the words a key and a
+   position produce move, so a mark kept with its words can say which
+   generator wrote them. Lives with the cards (engine/data/cards.js,
+   C3_GEN_V); read here and never redefined. */
+function relGenV(){return (typeof C3_GEN_V==='number')?C3_GEN_V:0;}
+
+/* ---------------- the position ---------------- */
+/* WHERE A PASS LANDS ON THE CARD. relPassAt in ui/release.js says line plus
+   pass, and addrLine takes that index modulo the side, so pass 0 at line 49
+   and pass 1 at line 0 are different sentences and pass 50 at line 0 is line
+   0 again. This is that arithmetic, once, in the engine, so a mark and the
+   ledger name the sentence that was actually heard. release.js keeps its own
+   copy until its wiring moves onto this (plan R3.1), because Quick Release is
+   rewriting relStepAt in an open branch and the two must not race. */
+function relPos(line,pass){
+ var n=((line|0)+(pass|0))%LINES_PER_CH;
+ return n<0?n+LINES_PER_CH:n;}
+/* the position key for a plan key and a pass, or null for anything that is
+   not a line key. Same grammar as a heavy key, so a position is a key every
+   reader of meter.heavy already parses. */
+function meterPosKey(key,pass){
+ var m=HEAVY_KEY.exec(String(key||''));
+ if(!m||+m[3]>=LINES_PER_CH)return null;
+ return meterKey(+m[1],m[2],relPos(+m[3],pass));}
+
+/* ---------------- what was said ---------------- */
+/* AN ADDRESS AND A CHANNEL, the key of one fifty position mask. */
+var SAID_CH=/^(\d+):([LR](?:limit|truth))$/;
+/* fifty bits do not fit a 32 bit operator, and every bitwise operator in
+   JavaScript truncates to 32, so the mask is held as a number under 2^50
+   (exact, under 2^53) and walked with arithmetic, and stored as lower case
+   hex so a person reading the record can see it is a mask and not a count. */
+var SAID_TOP=Math.pow(2,LINES_PER_CH);
+function saidNum(h){
+ if(typeof h!=='string'||!/^[0-9a-f]{1,13}$/.test(h))return null;
+ var v=parseInt(h,16); return (isFinite(v)&&v<SAID_TOP)?v:null;}
+function saidBit(v,i){return Math.floor(v/Math.pow(2,i))%2===1;}
+function saidOf(p){
+ var s=p&&p.meter&&p.meter.said;
+ return (s&&typeof s==='object'&&!Array.isArray(s))?s:null;}
+/* was this position key said on this record */
+function meterSaidHas(p,key){
+ var m=HEAVY_KEY.exec(String(key||'')), s=saidOf(p);
+ if(!m||!s||+m[3]>=LINES_PER_CH)return false;
+ var v=saidNum(s[m[1]+':'+m[2]]);
+ return v!==null&&saidBit(v,+m[3]);}
+/* MARK POSITIONS SAID. Called at a block boundary and at the commit with
+   the position keys that were heard to the end. Refuses by name anything
+   that is not a position key. A position already said is not an error and
+   is reported as already. Touches meter.said and nothing else, so it cannot
+   cost anything: planAllowance reads unique and never this. */
+function meterSaidMark(p,keys){
+ var out={marked:[], already:[], refused:[]};
+ if(!p||!p.meter){(keys||[]).forEach(function(k){out.refused.push({key:k, why:'has no record to be said on'});}); return out;}
+ /* show only on a worked example, engine/showonly.js */
+ if(showRefuse('release',p)){(keys||[]).forEach(function(k){out.refused.push({key:k, why:'is on a worked example'});}); return out;}
+ var s=saidOf(p)||{}, touched=false;
+ (keys||[]).forEach(function(k){
+  var m=HEAVY_KEY.exec(String(k||''));
+  if(typeof k!=='string'||!m||+m[3]>=LINES_PER_CH||!BY[+m[1]]){
+   out.refused.push({key:k, why:'is not a position key, address:channel:position with the position under '+LINES_PER_CH}); return;}
+  var ch=m[1]+':'+m[2], v=saidNum(s[ch])||0, i=+m[3];
+  if(saidBit(v,i)){out.already.push(k); return;}
+  s[ch]=(v+Math.pow(2,i)).toString(16); touched=true; out.marked.push(k);});
+ if(touched)p.meter.said=s;
+ return out;}
+/* how many positions this record has said, over every address and channel */
+function meterSaidCount(p){
+ var s=saidOf(p), n=0; if(!s)return 0;
+ Object.keys(s).forEach(function(ch){var v=saidNum(s[ch]);
+  if(v!==null)for(var i=0;i<LINES_PER_CH;i++)if(saidBit(v,i))n++;});
+ return n;}
+
+/* ---------------- heavy, exactly ---------------- */
+const HEAVY_PILES=['bank','shadow'];
+/* the person's own word on a mark after the run, ordered heaviest first */
+const HEAVY_DISP=['still','lighter','cleared'];
+/* a mark's words are one card sentence; the longest the generator builds is
+   well under this, and a record carrying more was not written by this file */
+const HEAVY_X_MAX=400;
+/* the history a position keeps of its earlier marks, oldest dropped first */
+const HEAVY_HIST_MAX=16;
+var HEAVY_EV=/^[a-z]+:[A-Za-z0-9_.:\-]{1,120}$/;
+function heavyOfOf(p){
+ var h=p&&p.meter&&p.meter.heavyOf;
+ return (h&&typeof h==='object'&&!Array.isArray(h))?h:null;}
+function heavyNow(now){
+ return (typeof now==='string'&&!isNaN(Date.parse(now)))?now:new Date().toISOString();}
+/* MARK SENTENCES HEAVY, EXACTLY. marks is [{key, x, sid, pile}] where key is
+   a position key (meterPosKey), x the words that were on the screen and in
+   the voice at that position, sid the release session, pile bank or shadow.
+   The key goes into meter.heavy through meterHeavy, the one writer of that
+   list, so the rerun reads it as it always has; the words and where they
+   came from go into heavyOf beside it. Two passes at two positions are two
+   marks. A position marked again is already, and its first words stand,
+   because that is when it landed. A position whose earlier mark was
+   withdrawn is marked again as a new mark, citing this run as its evidence,
+   and the earlier one moves into its history. */
+function meterHeavyMark(p,marks,now){
+ var out={marked:[], already:[], refused:[]};
+ var m=(p&&p.meter)||null;
+ if(m&&showRefuse('release',p)){(marks||[]).forEach(function(x){out.refused.push({key:x&&x.key, why:'is on a worked example'});}); return out;}
+ var t=heavyNow(now), H=heavyOfOf(p)||{}, touched=false;
+ (marks||[]).forEach(function(x){
+  var k=x&&x.key;
+  if(!m){out.refused.push({key:k, why:'has no record to be marked on'}); return;}
+  if(!x||typeof x.x!=='string'||!x.x.trim()||x.x.length>HEAVY_X_MAX){
+   out.refused.push({key:k, why:'an exact mark carries the words it was marked on'}); return;}
+  if(x.pile!=null&&HEAVY_PILES.indexOf(x.pile)<0){out.refused.push({key:k, why:'pile is not bank or shadow'}); return;}
+  if(x.sid!=null&&(typeof x.sid!=='string'||!RH_SID.test(x.sid))){out.refused.push({key:k, why:'sid is not a release session id'}); return;}
+  var r=meterHeavy(p,[k]);
+  if(r.refused.length){out.refused.push(r.refused[0]); return;}
+  var was=H[k], fresh={t:t, sid:x.sid||null, g:relGenV(), pile:x.pile||null, x:x.x};
+  if(r.already.length&&was&&!was.off){out.already.push(k); return;}
+  if(was&&was.off){
+   fresh.ev='run:'+(x.sid||t);
+   fresh.prev=heavyHist(was);}
+  H[k]=fresh; touched=true; out.marked.push(k);});
+ if(touched)m.heavyOf=H;
+ return out;}
+function heavyHist(was){
+ var h=(Array.isArray(was.prev)?was.prev:[]).concat([{t:was.t, sid:was.sid, g:was.g, pile:was.pile, x:was.x, off:was.off||null}]);
+ while(h.length>HEAVY_HIST_MAX)h.shift();
+ return h;}
+/* WHAT A HEAVY MARK SAYS, for a screen. A mark made before the words were
+   kept is legacy: exact is false and x is null, so no surface can print the
+   words a later generator puts at that key as if they were the ones marked. */
+function meterHeavyText(p,k){
+ var held=(p&&p.meter&&Array.isArray(p.meter.heavy))?p.meter.heavy:[];
+ var e=(heavyOfOf(p)||{})[k];
+ var active=held.indexOf(k)>=0;
+ if(!active&&!e)return null;
+ if(!e)return {key:k, active:true, exact:false, legacy:true, x:null, g:null, pile:null, disp:null};
+ return {key:k, active:active&&!e.off, exact:typeof e.x==='string', legacy:typeof e.x!=='string',
+  x:typeof e.x==='string'?e.x:null, g:e.g==null?null:e.g, pile:e.pile||null, disp:e.disp||null,
+  off:e.off||null, sid:e.sid||null};}
+/* THE ORDER A SCREEN LISTS THEM IN, derived and never stored: still heavy,
+   then lighter, then the rest in the stored order (meterHeavySort). There is
+   no priority field because a stored priority and the dispositions it was
+   read from would be two answers to one question. */
+function meterHeavyOrder(p){
+ var held=(p&&p.meter&&Array.isArray(p.meter.heavy))?p.meter.heavy:[];
+ var H=heavyOfOf(p)||{}, rank={still:0, lighter:1};
+ return held.map(function(k,i){var d=H[k]&&H[k].disp; return {k:k, r:(d in rank)?rank[d]:2, i:i};})
+  .sort(function(a,b){return a.r-b.r||a.i-b.i;}).map(function(x){return x.k;});}
+/* TAKE A MARK OFF, WITH THE REASON KEPT. The one route by which meter.heavy
+   ever shrinks. off is {t, sid, why}. A legacy mark, which had no entry,
+   gets one at withdrawal, so its history survives as well. */
+function heavyOff(p,k,sid,why,t){
+ var H=heavyOfOf(p)||{}, e=H[k]||{t:null, sid:null, g:null, pile:null, x:null};
+ meterHeavyClear(p,[k]);
+ e.off={t:t, sid:sid||null, why:why}; delete e.disp;
+ H[k]=e; p.meter.heavyOf=H;}
+/* THE RERUN WITHDRAWS WHAT IT SAID TO THE END AND LEFT UNMARKED. done is the
+   position keys a rerun said to the end; marked is the keys marked in it.
+   A heavy key in done and not in marked comes off. A heavy key the rerun
+   only reached part of is not in done and keeps its mark, which is the
+   difference between "said it and it did not land" and "stopped before it".
+   Nothing here prices anything: meter.heavy is still the set the free rerun
+   reads, and unique is untouched. */
+function meterHeavyWithdraw(p,done,marked,sid,now){
+ var out={withdrawn:[], kept:[]};
+ var m=(p&&p.meter)||null; if(!m||showRefuse('release',p))return out;
+ var held=Array.isArray(m.heavy)?m.heavy.slice():[], mk={}, t=heavyNow(now);
+ (marked||[]).forEach(function(k){mk[k]=1;});
+ (done||[]).forEach(function(k){
+  if(held.indexOf(k)<0||out.withdrawn.indexOf(k)>=0)return;
+  if(mk[k]){out.kept.push(k); return;}
+  heavyOff(p,k,sid,'said to the end in a rerun and left unmarked',t);
+  out.withdrawn.push(k);});
+ return out;}
+/* THE PERSON'S OWN WORD ON A MARK, after the run: still heavy, lighter, or
+   cleared. Cleared is the person saying it is done and is a withdrawal with
+   that as its reason; the other two stay heavy and only change the order. */
+function meterHeavyDisp(p,k,disp,now){
+ var m=(p&&p.meter)||null;
+ if(!m)return {ok:false, why:'no record'};
+ if(HEAVY_DISP.indexOf(disp)<0)return {ok:false, why:'a disposition is still, lighter or cleared, not '+JSON.stringify(disp)};
+ if(!Array.isArray(m.heavy)||m.heavy.indexOf(k)<0)return {ok:false, why:String(k).slice(0,40)+' is not marked heavy'};
+ if(showRefuse('release',p))return {ok:false, why:'a worked example is shown, never changed'};
+ var t=heavyNow(now);
+ if(disp==='cleared'){heavyOff(p,k,null,'the person said it cleared',t); return {ok:true, withdrawn:true};}
+ var H=heavyOfOf(p)||{}, e=H[k]||{t:null, sid:null, g:null, pile:null, x:null};
+ e.disp=disp; e.dt=t; H[k]=e; m.heavyOf=H;
+ return {ok:true};}
+/* A WITHDRAWN MARK COMES BACK ONLY ON EVIDENCE. ev names it, kind:id, such
+   as story:<t> for a later story that landed at the address, or run:<sid>.
+   Time alone brings nothing back. Refused by name when there is no
+   evidence, when the position was never withdrawn, or when it is heavy now. */
+function meterHeavyBack(p,k,ev,now){
+ var m=(p&&p.meter)||null, H=heavyOfOf(p), e=H&&H[k];
+ if(!m)return {ok:false, why:'no record'};
+ if(typeof ev!=='string'||!HEAVY_EV.test(ev))return {ok:false, why:'a mark comes back only with the evidence that brought it, kind:id'};
+ if(!e||!e.off)return {ok:false, why:String(k).slice(0,40)+' was never withdrawn'};
+ if(showRefuse('release',p))return {ok:false, why:'a worked example is shown, never changed'};
+ var r=meterHeavy(p,[k]);
+ if(r.refused.length)return {ok:false, why:r.refused[0].why};
+ H[k]={t:heavyNow(now), sid:null, g:e.g==null?null:e.g, pile:e.pile||null, x:e.x==null?null:e.x, ev:ev, prev:heavyHist(e)};
+ return {ok:true};}
+
+/* ---------------- the boundary ---------------- */
+/* EVERY FIELD A BUILD OF THIS PRODUCT HAS WRITTEN ON THE METER. Anything
+   else is refused by name (meterFieldsWhy, called by validateProfile), the
+   rule the axes, the laws, the work and the gates already keep (systems
+   audit SG-09, 24 October): the meter read only the fields it named and
+   dropped the rest with ok true, so a field added later was lost on its
+   first import with nothing said. qr is Quick Release's receipts, read by
+   its own boundary (qrMeterCheck, engine/schema.js), named here since it
+   landed on main the same night. One is named and not read:
+     patterns  written for one day, 18 September (5c7ac5e6), and renamed to
+               lines the same day (2c47dc42). A record saved that day still
+               carries it. Dropped on purpose, said here, never refused,
+               because refusing it would refuse that whole record at boot. */
+var METER_FIELDS=['lines','unique','firsts','first','last','giftAt','relLines','truthLines',
+ 'heavy','said','heavyOf','qr'];
+var METER_RETIRED=['patterns'];
+function meterFieldsWhy(o){
+ if(!o||typeof o!=='object'||Array.isArray(o))return [];
+ return Object.keys(o).filter(function(k){
+  return METER_FIELDS.indexOf(k)<0&&METER_RETIRED.indexOf(k)<0;})
+  .map(function(k){return 'meter may not carry '+String(k).slice(0,40);});}
+function heavyEntryWhy(e,path,errs,legacyOk){
+ if(!e||typeof e!=='object'||Array.isArray(e)){errs.push(path+' is not an object'); return null;}
+ var n=errs.length;
+ vKeys(errs,path,e,['t','sid','g','pile','x','off','disp','dt','ev','prev']);
+ var dt=function(f,v,nul){if(v===null&&nul)return; if(typeof v!=='string'||isNaN(Date.parse(v)))errs.push(path+'.'+f+' is not a date');};
+ dt('t',e.t,legacyOk);
+ if(e.sid!==null&&e.sid!==undefined&&(typeof e.sid!=='string'||!RH_SID.test(e.sid)))errs.push(path+'.sid is not a release session id');
+ if(e.g!==null&&e.g!==undefined&&!(Number.isSafeInteger(e.g)&&e.g>=0))errs.push(path+'.g is not a generator version');
+ if(e.pile!==null&&e.pile!==undefined&&HEAVY_PILES.indexOf(e.pile)<0)errs.push(path+'.pile is not bank or shadow');
+ if(e.x!==null&&e.x!==undefined&&(typeof e.x!=='string'||!e.x.trim()||e.x.length>HEAVY_X_MAX))errs.push(path+'.x is not the words of one line');
+ if(e.disp!==undefined&&HEAVY_DISP.indexOf(e.disp)<0)errs.push(path+'.disp is not still, lighter or cleared');
+ if(e.dt!==undefined)dt('dt',e.dt,false);
+ if(e.ev!==undefined&&(typeof e.ev!=='string'||!HEAVY_EV.test(e.ev)))errs.push(path+'.ev is not an evidence reference');
+ if(e.off!==undefined&&e.off!==null){
+  if(typeof e.off!=='object'||Array.isArray(e.off))errs.push(path+'.off is not an object');
+  else{vKeys(errs,path+'.off',e.off,['t','sid','why']);
+   dt('off.t',e.off.t,false);
+   if(e.off.sid!==null&&e.off.sid!==undefined&&(typeof e.off.sid!=='string'||!RH_SID.test(e.off.sid)))errs.push(path+'.off.sid is not a release session id');
+   if(typeof e.off.why!=='string'||!e.off.why||e.off.why.length>120)errs.push(path+'.off.why is not a reason');}}
+ if(e.prev!==undefined){
+  if(!Array.isArray(e.prev)||e.prev.length>HEAVY_HIST_MAX)errs.push(path+'.prev is not a history of at most '+HEAVY_HIST_MAX);
+  else e.prev.forEach(function(q,i){
+   if(q&&typeof q==='object'&&!Array.isArray(q)&&q.prev!==undefined)errs.push(path+'.prev['+i+'] nests a history');
+   else heavyEntryWhy(q,path+'.prev['+i+']',errs,true);});}
+ if(errs.length>n)return null;
+ return JSON.parse(JSON.stringify(e));}
+/* THE TWO NEW FIELDS, refused by name and never filtered, each read once
+   what bounds it is on p: a position in said must
+   be a real address and channel, a heavyOf key must be one this record has
+   opened or said, an entry for a key not heavy now must say when it came
+   off (an orphan is a file edited by hand), and an entry for a key that is
+   heavy now must not. Missing is an older record and keeps nothing. */
+/* said is read inside the meter block, straight after unique and before
+   heavy, because a heavy key is checked against what was opened or said and
+   said has to be on p by then; heavyOf after heavy, below. */
+function meterSaidCheck(errs,p,o){
+ if(!o||typeof o!=='object'||Array.isArray(o))return;
+ if(o.said!==undefined&&o.said!==null){
+  if(typeof o.said!=='object'||Array.isArray(o.said))errs.push('meter.said is not an object');
+  else{var s={}, n0=errs.length;
+   Object.keys(o.said).forEach(function(ch){
+    var m=SAID_CH.exec(ch);
+    if(!m||!BY[+m[1]]){errs.push('meter.said may not carry '+String(ch).slice(0,40)); return;}
+    var v=saidNum(o.said[ch]);
+    if(v===null||v===0){errs.push('meter.said.'+ch+' is not a mask of '+LINES_PER_CH+' positions'); return;}
+    s[ch]=v.toString(16);});
+   if(errs.length===n0&&Object.keys(s).length)p.meter.said=s;}}}
+function meterLedgerCheck(errs,p,o){
+ if(!o||typeof o!=='object'||Array.isArray(o))return;
+ if(o.heavyOf!==undefined&&o.heavyOf!==null){
+  if(typeof o.heavyOf!=='object'||Array.isArray(o.heavyOf)){errs.push('meter.heavyOf is not an object'); return;}
+  var H={}, n1=errs.length, held=Array.isArray(p.meter.heavy)?p.meter.heavy:[];
+  Object.keys(o.heavyOf).forEach(function(k){
+   var path='meter.heavyOf['+String(k).slice(0,40)+']';
+   var why=meterHeavyWhy(p,k);
+   if(why){errs.push(path+' '+why); return;}
+   var e=heavyEntryWhy(o.heavyOf[k],path,errs,true);
+   if(!e)return;
+   var active=held.indexOf(k)>=0;
+   if(active&&e.off){errs.push(path+' is heavy and also stamped off'); return;}
+   if(!active&&!e.off){errs.push(path+' is not heavy and says nothing about coming off'); return;}
+   H[k]=e;});
+  if(errs.length===n1&&Object.keys(H).length)p.meter.heavyOf=H;}}
+
+/* ---------------- a write by what was reached ---------------- */
+/* ONE ADDRESS'S WRITE, SCALED BY THE KEYS REACHED. lim and tru are
+   {r, of}: limit keys reached and planned at this address, and truth keys
+   reached and planned. The charge half is scaled by limit keys, the install
+   half (S.replace) by truth keys, so a stop before the reframe installs
+   nothing, a stop at nought writes nothing, and a full run is relWrite
+   exactly: at a factor of one the value relWrite wrote is left as it wrote
+   it, never recomputed, so not even the last bit of a float moves. Spoken
+   passes are never the unit, the plan's keys are. The remainder stays in
+   S.charge and comes back through meterNext, which opens the next unreached
+   line, with no second charge, because the meter only ever holds what was
+   reached. relWrite is called unchanged and undone where it overshot. */
+function relFrac(x){
+ var r=x&&+x.r, of=x&&+x.of;
+ if(!(of>0)||!(r>0))return 0;
+ return Math.min(1,r/of);}
+function relWritePart(q,n,w0,lim,tru){
+ var fc=relFrac(lim), fr=relFrac(tru);
+ var c0=S.charge[n.cf]||0, r0=S.replace[n.cf]||0;
+ var w=relWrite(q,n,w0);
+ if(w.refused)return {d:w.d, w1:w.w1, fc:0, fr:0, refused:w.refused};
+ var c1=S.charge[n.cf], r1=S.replace[n.cf];
+ if(fc!==1)S.charge[n.cf]=clamp(c0+(c1-c0)*fc,0,10);
+ if(fr!==1)S.replace[n.cf]=clamp(r0+(r1-r0)*fr,0,10);
+ if(fc===1)return {d:w.d, w1:w.w1, fc:fc, fr:fr};
+ var d=w.d*fc;
+ return {d:d, w1:Math.max(0,w0+d), fc:fc, fr:fr};}
+
+try{window.__at&&window.__at('engine/relstate.js');}catch(e){}
 
 /* ============================================================
    PRACTICE. The P0 domain of the Practice TDD
@@ -50406,7 +50994,12 @@ function profDelete(id){
   try{ loadProfile(CURP); }
   catch(e){ back(); PROF_ERR=['could not load: '+((e&&e.message)||'error')]; return null; }}
  if(!pPersist()){ back(); PROF_ERR=['could not save: '+(SAVE_ERR||'error')]; return null; }
- return {name:p.name, id:p.id, moved:cur};}
+ /* AND ITS RELEASE RECEIPTS GO WITH IT, 4 December (rcptForget, engine/
+    capture.js), after the profile's own removal has landed and never before
+    it, so a refused delete keeps both. kept is how many receipts the store
+    would not let go, 0 when they all went, so a host can say so. */
+ var rf=(typeof rcptForget==='function')?rcptForget(p.id):{ok:true,gone:0};
+ return {name:p.name, id:p.id, moved:cur, receiptsKept:rf.ok?0:rcptOf(p.id,true).length};}
 
 try{window.__at&&window.__at('engine/profiles.js');}catch(e){}
 /* ============================================================
@@ -51897,6 +52490,17 @@ if(typeof module!=='undefined'&&module.exports){
                   relHitBlank:relHitBlank, relHitPat:relHitPat, relHitValidate:relHitValidate,
                   relHitExecute:relHitExecute, relHitDecide:relHitDecide,
                   relHitSession:relHitSession, relHitState:relHitState, relHitCount:relHitCount,
+  /* the release's statement ledger, engine/relstate.js: the position a pass
+     lands on, what was said, heavy kept exactly, its lifecycle, the meter's
+     own field list and the write scaled by what was reached */
+                  C3_GEN_V:C3_GEN_V, relGenV:relGenV, relPos:relPos, meterPosKey:meterPosKey,
+                  meterSaidMark:meterSaidMark, meterSaidHas:meterSaidHas, meterSaidCount:meterSaidCount,
+                  HEAVY_PILES:HEAVY_PILES, HEAVY_DISP:HEAVY_DISP, HEAVY_X_MAX:HEAVY_X_MAX, HEAVY_HIST_MAX:HEAVY_HIST_MAX,
+                  meterHeavyMark:meterHeavyMark, meterHeavyText:meterHeavyText, meterHeavyOrder:meterHeavyOrder,
+                  meterHeavyWithdraw:meterHeavyWithdraw, meterHeavyDisp:meterHeavyDisp, meterHeavyBack:meterHeavyBack,
+                  METER_FIELDS:METER_FIELDS, METER_RETIRED:METER_RETIRED, meterFieldsWhy:meterFieldsWhy,
+                  meterSaidCheck:meterSaidCheck, meterLedgerCheck:meterLedgerCheck, relWritePart:relWritePart,
+                  relHitOutcome:relHitOutcome, relHitVoid:relHitVoid, relHitSince:relHitSince, RELHIT_COOL:RELHIT_COOL, RELHIT_VERIFY:RELHIT_VERIFY,
                   RV_METRIC:RV_METRIC, RV_ANSWERS:RV_ANSWERS, RV_SAY:RV_SAY,
   /* the codes, engine/codes.js and engine/data/codes.js: one fixed code per
      thing the engine names and the door every label goes through. The
@@ -54308,6 +54912,302 @@ if(typeof module!=='undefined'&&module.exports){
 
 try{window.__at&&window.__at('engine/affirmgen.js');}catch(e){}
 /* ============================================================
+   THE RELEASE RECEIPT AND THE TIMELINE'S WEEKLY VALUE. 4 December, the
+   Capture module (Story, Journal, Imprints, Releases, Timeline), built from
+   the Dashboard Creative TDD handoff of 3 December. Two records the handoff
+   needs before any weekly screen or reflection can be honest, and neither
+   existed:
+
+   A RECEIPT, one per release that landed. The handoff's contract: "Unique
+   idempotency key ... repeated requests, reloads, simultaneous tabs and
+   replays must not double-charge quota, duplicate Vault entries or double-
+   apply CQ changes." Until this a finished release left its trace only as
+   side effects spread over the record (meter.unique, the firsts, a history
+   row, the field), so nothing could say "this run happened once, at this
+   moment, and moved CQ from here to here", and a later reader counting
+   releases had to re-derive them from those side effects.
+
+   WHY THE RECEIPTS ARE NOT ON THE RECORD. pPersist writes the whole profile
+   list over one key. Since 4 December it folds another tab's meter into the
+   one it writes (meterMerge, TWO TABS, ONE METER, engine/schema.js), so the
+   spend survives a second tab; the rest of the record, the field and the
+   history rows, is still the last writer's. A receipt written into that list
+   would be only as safe as the field. So the ledger is its own key in the
+   same bound store, the way the device setting is (DEVKEY), and every write
+   reads it fresh off the store, adds one row and reads it back: any tab
+   appends to what is there instead of replacing it, and nothing written over
+   the profile key, by any tab or any version, can take a receipt with it.
+
+   NOT meter.qr.runs. Quick Release keeps its own receipts inside the meter
+   (qrSettle), capped at QR_RUNS_MAX, holding the line keys a run opened, so a
+   retried run is never spent twice. That is the spend's ledger, and it
+   stays the one qrSettle reads. This one is the history's: every release from
+   every door, the ordinary walker, a rerun and Quick Release alike, never
+   dropped for age, with the before and after a weekly reading needs.
+
+   A RECEIPT CARRIES NO WORDS. The handoff: "Logs must exclude raw stories,
+   voice and private content." It names the run's id, the profile's id, the
+   moment, the addresses by number, the counts, CQ and DQ before and after,
+   and the journal entry it was planned off by that entry's timestamp only.
+
+   THE TIMELINE'S VALUE, one per address, once a week. The handoff: "Store one
+   logical weekly checkpoint with deterministic period/timezone, idempotent
+   capture and explicit missing weeks; no fabricated backfill." So the record
+   carries timeline, a list of week rows. Every save that lands writes the
+   current week's row from the field as it stands; a week that has closed is
+   never written again, and a week nothing was saved in has no row and is
+   listed as missing, never filled from its neighbours. Nothing before the
+   first row exists, so nothing before it is drawn.
+
+   THE NAME IS TIMELINE, the team's pick of 4 December, open to his
+   correction: the handoff called the weekly history Vault, and Vault already
+   means "what you have released" on the shipped Story page (stVaultRows,
+   ui/storyui.js). One word per concept, so the new thing took the new word.
+
+   HOST FREE. The moment and the clock offset are parameters a host may pass,
+   and default to the Date the language itself carries, never a browser API.
+   ============================================================ */
+
+var RCPT_KEY=PKEY+'.receipts', RCPT_V=1;
+var RCPT_ID=/^release_[A-Za-z0-9_-]{4,80}$/;
+var TL_WEEK=/^(\d{4})-W(\d{2})$/;
+var TL_KEYS=['w','t','tz','m','cq','dq','a'];
+
+function capIso(s){return typeof s==='string'&&!isNaN(Date.parse(s));}
+function capInt(v,lo,hi){return typeof v==='number'&&isFinite(v)&&Math.floor(v)===v&&v>=lo&&v<=hi;}
+
+/* ---------- THE WEEK ----------
+   An ISO 8601 week, Monday first, read in the person's own clock at the
+   moment of the save. The offset is getTimezoneOffset's sign, minutes to add
+   to local time to reach UTC, so Auckland in summer is -780. Kept on the row,
+   so the week a row was written in is read back the same way after a move
+   across a timezone, which is the "deterministic period/timezone" the handoff
+   asks for. Week 1 holds the year's first Thursday. */
+function tlOffset(t){
+ var d=new Date(capIso(t)?t:Date.now()), o=d.getTimezoneOffset();
+ return capInt(o,-840,840)?o:0;}
+/* the local Monday at 00:00, as a UTC millisecond count in local wall time */
+function tlMondayOf(t,off){
+ var d=new Date(Date.parse(t)-off*60000);
+ var day=d.getUTCDay()||7;
+ return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())-(day-1)*DAY_MS;}
+function tlKeyAt(monday){
+ var th=new Date(monday+3*DAY_MS), y=th.getUTCFullYear();
+ var n=1+Math.floor((th.getTime()-Date.UTC(y,0,1))/(7*DAY_MS));
+ return y+'-W'+(n<10?'0':'')+n;}
+function tlWeekOf(t,off){return tlKeyAt(tlMondayOf(t,off));}
+
+/* ---------- THE WEEKLY ROW ----------
+   a is the held weight of every one of the 108 somatic addresses that holds
+   anything, keyed by the address's own number and stored as tenths of the 0
+   to 10 scale, so 42 is 4.2. An address missing from a is at zero, which is
+   a value and not an absence. The four field anchors are left out because
+   they are derived from the seat means of the 108 (compute.js) and storing
+   them would store a second copy of numbers already on the row. cq and dq
+   are the two quotients compute() gave at the same moment, rounded the way a
+   history row rounds them, and m says which arithmetic wrote them. */
+function tlRowNow(t,off){
+ var r=compute(), a={};
+ W.forEach(function(n){var v=Math.round((n.sq||0)*10); if(v>0)a[n.i]=Math.min(100,v);});
+ return {w:tlWeekOf(t,off), t:t, tz:off, m:CQ_MODEL,
+  cq:Math.round(r.CQ*10)/10, dq:Math.round(r.DQ*100)/100, a:a};}
+function tlSame(x,y){
+ return !!x&&!!y&&x.w===y.w&&x.tz===y.tz&&x.m===y.m&&x.cq===y.cq&&x.dq===y.dq
+  &&JSON.stringify(x.a)===JSON.stringify(y.a);}
+
+/* WRITE THIS WEEK'S ROW. Called inside the save, before the store write, so
+   the row and the state it describes land in the one write or neither does
+   (pSave and pSaveSnap take it back on a refusal, the way pSnap takes its
+   history row back). Answers what it did:
+     {w, wrote:true}            a new week, or this week's values moved
+     {w, same:true}             this week's row already says exactly this
+     {w, refused:'closed'}      the clock reads a week before the last row's,
+                                and a closed week is never rewritten
+     null                       no record, or a worked example (show only)
+   The row is replaced whole, never written into, so a shallow copy of the
+   list is a complete copy of it. */
+function tlCapture(p,now,off){
+ if(!p||typeof p!=='object')return null;
+ if(typeof showOnly==='function'&&showOnly(p))return null;
+ var t=capIso(now)?now:new Date().toISOString();
+ var o=capInt(off,-840,840)?off:tlOffset(t);
+ var row=tlRowNow(t,o);
+ if(!Array.isArray(p.timeline))p.timeline=[];
+ var L=p.timeline, last=L[L.length-1];
+ if(last&&last.w===row.w){
+  if(tlSame(last,row))return {w:row.w, same:true};
+  L[L.length-1]=row; return {w:row.w, wrote:true};}
+ /* ISO keys sort as strings, year first and the week zero padded */
+ if(last&&last.w>row.w)return {w:row.w, refused:'closed'};
+ L.push(row); return {w:row.w, wrote:true};}
+
+/* THE BOUNDARY for the list, in validateProfile's errs so one bad row refuses
+   the record and pImport stays atomic. A key the row does not name is
+   refused by name, the SG-09 rule, and so is a week out of order or twice. */
+function tlValidate(errs,v,path){
+ var out=[];
+ if(!Array.isArray(v)){errs.push(path+' is not a list');return out;}
+ var prev='';
+ v.forEach(function(r,i){
+  var at=path+'['+i+']';
+  if(!r||typeof r!=='object'||Array.isArray(r)){errs.push(at+' is not a week');return;}
+  var bad=Object.keys(r).filter(function(k){return TL_KEYS.indexOf(k)<0;});
+  if(bad.length){errs.push(at+' may not carry '+bad.join(', '));return;}
+  var m=TL_WEEK.exec(r.w);
+  if(!m||+m[2]<1||+m[2]>53){errs.push(at+'.w is not a week like 2026-W49');return;}
+  if(r.w<=prev){errs.push(at+'.w '+r.w+' is not after '+prev);return;}
+  if(!capIso(r.t)){errs.push(at+'.t is not a date');return;}
+  if(!capInt(r.tz,-840,840)){errs.push(at+'.tz is not a clock offset in minutes');return;}
+  if(!capInt(r.m,0,CQ_MODEL)){errs.push(at+'.m is not 0 to '+CQ_MODEL);return;}
+  if(typeof r.cq!=='number'||!isFinite(r.cq)||r.cq<0||r.cq>100){errs.push(at+'.cq is not 0 to 100');return;}
+  if(typeof r.dq!=='number'||!isFinite(r.dq)||r.dq<0||r.dq>100){errs.push(at+'.dq is not 0 to 100');return;}
+  if(!r.a||typeof r.a!=='object'||Array.isArray(r.a)){errs.push(at+'.a is not a set of addresses');return;}
+  var a={}, ok=true;
+  Object.keys(r.a).forEach(function(k){
+   if(!ok)return;
+   if(!BY[+k]||String(+k)!==k){errs.push(at+'.a may not carry '+k);ok=false;return;}
+   if(!capInt(r.a[k],1,100)){errs.push(at+'.a.'+k+' is not 1 to 100');ok=false;return;}
+   a[k]=r.a[k];});
+  if(!ok)return;
+  prev=r.w;
+  out.push({w:r.w, t:r.t, tz:r.tz, m:r.m, cq:r.cq, dq:r.dq, a:a});});
+ return out;}
+
+/* ---------- THE RECEIPT LEDGER ---------- */
+function rcptRead(){
+ var txt;
+ try{ txt=STORE.get(RCPT_KEY); }catch(e){ return {ok:false, why:'it could not be read'}; }
+ if(txt===null||txt===undefined)return {ok:true, rows:[]};
+ var o;
+ try{ o=JSON.parse(txt); }catch(e){ return {ok:false, why:'it does not parse'}; }
+ if(!o||typeof o!=='object'||!Array.isArray(o.rows)||o.v!==RCPT_V)
+  return {ok:false, why:'it is not a receipt ledger this version reads'};
+ return {ok:true, rows:o.rows};}
+
+/* why a receipt cannot be kept, or null when it can */
+/* where a release came from: the ordinary walker, a rerun of ground already
+   open, or Quick Release (qrSettleRun, ui/quickrelease.js). Recorded, never
+   weighed: the same release has the same effect whichever door it came in. */
+var RCPT_ORIGINS=['release','rerun','quick'];
+var RCPT_KEYS=['id','pid','t','origin','addr','lines','said','put','fresh','halted',
+ 'cq0','cq1','dq0','dq1','entry','undone'];
+function rcptWhy(r){
+ if(!r||typeof r!=='object'||Array.isArray(r))return 'is not a receipt';
+ /* a key it does not name is refused by name, and that is what holds "a
+    receipt carries no words": a caller cannot add the story to one */
+ var extra=Object.keys(r).filter(function(k){return RCPT_KEYS.indexOf(k)<0;});
+ if(extra.length)return 'may not carry '+extra.join(', ');
+ if(typeof r.id!=='string'||!RCPT_ID.test(r.id))return 'has no run id';
+ if(typeof r.pid!=='string'||!r.pid)return 'names no profile';
+ if(!capIso(r.t))return 'has no date';
+ if(RCPT_ORIGINS.indexOf(r.origin)<0)return 'has an origin that is not '+RCPT_ORIGINS.join(', ');
+ if(!Array.isArray(r.addr)||!r.addr.length||!r.addr.every(function(i){return !!BY[i];}))
+  return 'names an address that does not exist';
+ var bad=['lines','said','put','fresh'].filter(function(k){return !capInt(r[k],0,1e7);});
+ if(bad.length)return 'has a count that is not a whole number: '+bad.join(', ');
+ if(typeof r.halted!=='boolean')return 'does not say whether it was stopped';
+ var nums=['cq0','cq1','dq0','dq1'].filter(function(k){
+  return r[k]!==null&&!(typeof r[k]==='number'&&isFinite(r[k]));});
+ if(nums.length)return 'has a quotient that is not a number: '+nums.join(', ');
+ if(r.entry!==null&&!capIso(r.entry))return 'names a journal entry that is not a date';
+ if(r.undone!==undefined&&!capIso(r.undone))return 'has an undo mark that is not a date';
+ return null;}
+
+/* THE ONE WRITER. Answers {ok, dup, row} or {ok:false, err}. The id is the
+   run's own (relRunId, ui/release.js), so the same run handed in twice, from
+   a second call or a second tab that read it off the store, writes nothing
+   the second time and says dup. A ledger that cannot be read is never
+   written over: it may be the only copy of every receipt this browser holds,
+   the rule pPersist keeps for an unreadable profile store. Not on a worked
+   example, engine/showonly.js. */
+function rcptWrite(p,r){
+ if(!STORE_BOUND)return {ok:false, err:'NoStore'};
+ if(!p||typeof showOnly==='function'&&showOnly(p))return {ok:false, err:'example'};
+ var why=rcptWhy(r); if(why)return {ok:false, err:'the receipt '+why};
+ if(r.pid!==p.id)return {ok:false, err:'the receipt names another profile'};
+ var L=rcptRead(); if(!L.ok)return {ok:false, err:'UnreadableLedger'};
+ for(var i=0;i<L.rows.length;i++)if(L.rows[i]&&L.rows[i].id===r.id)return {ok:true, dup:true, row:L.rows[i]};
+ var row={}; Object.keys(r).forEach(function(k){row[k]=Array.isArray(r[k])?r[k].slice():r[k];});
+ var rows=L.rows.concat([row]), txt=JSON.stringify({v:RCPT_V, rows:rows});
+ try{
+  STORE.set(RCPT_KEY,txt);
+  if(STORE.get(RCPT_KEY)!==txt)return {ok:false, err:'NotKept'};
+ }catch(e){ return {ok:false, err:(e&&e.name)||'error'}; }
+ return {ok:true, dup:false, row:row};}
+
+/* a profile's receipts, oldest first. Undone receipts only when asked. */
+function rcptOf(pid,withUndone){
+ var L=rcptRead(); if(!L.ok)return [];
+ return L.rows.filter(function(r){return r&&r.pid===pid&&(withUndone||!r.undone);});}
+/* the live receipt ids, for an undo entry to carry (engine/undo.js) */
+function rcptLive(pid){return rcptOf(pid,false).map(function(r){return r.id;});}
+
+/* UNDO AND REDO MOVE THE RECEIPTS WITH THE RELEASE. An undo entry carries the
+   ids that were live when it was taken. Putting that entry back marks every
+   receipt of this profile not in the list as undone, and clears the mark on
+   every one that is, so undo takes a release's receipt off the Timeline and
+   redo puts it back. A receipt is marked and never deleted: the run did
+   happen, and was taken back, and both are facts. */
+function rcptRestore(pid,live,now){
+ if(!STORE_BOUND||!pid||!Array.isArray(live))return {ok:false, err:'NoStore'};
+ var L=rcptRead(); if(!L.ok)return {ok:false, err:'UnreadableLedger'};
+ var keep={}; live.forEach(function(id){keep[id]=1;});
+ var t=capIso(now)?now:new Date().toISOString(), moved=0;
+ L.rows.forEach(function(r){
+  if(!r||r.pid!==pid)return;
+  if(keep[r.id]&&r.undone){delete r.undone; moved++;}
+  else if(!keep[r.id]&&!r.undone){r.undone=t; moved++;}});
+ if(!moved)return {ok:true, moved:0};
+ var txt=JSON.stringify({v:RCPT_V, rows:L.rows});
+ try{
+  STORE.set(RCPT_KEY,txt);
+  if(STORE.get(RCPT_KEY)!==txt)return {ok:false, err:'NotKept'};
+ }catch(e){ return {ok:false, err:(e&&e.name)||'error'}; }
+ return {ok:true, moved:moved};}
+
+/* A DELETED PROFILE TAKES ITS RECEIPTS WITH IT. Records off a device mean a
+   controller exists, and deletion obligations attach (CLAUDE.md); a person
+   who deletes a profile is not leaving its release history behind under
+   another key. Answers how many went. */
+function rcptForget(pid){
+ if(!STORE_BOUND||!pid)return {ok:false, err:'NoStore'};
+ var L=rcptRead(); if(!L.ok)return {ok:false, err:'UnreadableLedger'};
+ var rows=L.rows.filter(function(r){return !r||r.pid!==pid;});
+ var gone=L.rows.length-rows.length; if(!gone)return {ok:true, gone:0};
+ var txt=JSON.stringify({v:RCPT_V, rows:rows});
+ try{
+  STORE.set(RCPT_KEY,txt);
+  if(STORE.get(RCPT_KEY)!==txt)return {ok:false, err:'NotKept'};
+ }catch(e){ return {ok:false, err:(e&&e.name)||'error'}; }
+ return {ok:true, gone:gone};}
+
+/* ---------- WHAT THE TIMELINE READS ----------
+   Every week from the first row to the week now, newest last, each with its
+   row or missing:true, and the receipts that landed in it. A receipt belongs
+   to the week its moment falls in on that week's own clock, or on the clock
+   now for a week with no row. No screen reads this yet: it is what the
+   Timeline screen (cap-timeline-screen) is to be built on. */
+function tlWeeks(p,now,off){
+ if(!p||!Array.isArray(p.timeline)||!p.timeline.length)return [];
+ var t=capIso(now)?now:new Date().toISOString();
+ var o=capInt(off,-840,840)?off:tlOffset(t);
+ var by={}; p.timeline.forEach(function(r){by[r.w]=r;});
+ var first=p.timeline[0], from=tlMondayOf(first.t,first.tz), to=tlMondayOf(t,o);
+ var rc=rcptOf(p.id,false), out=[];
+ for(var m=from;m<=to;m+=7*DAY_MS){
+  var w=tlKeyAt(m), row=by[w]||null, z=row?row.tz:o;
+  out.push({w:w, row:row, missing:!row,
+   rel:rc.filter(function(r){return tlWeekOf(r.t,z)===w;})});}
+ return out;}
+
+if(typeof module!=='undefined'&&module.exports){
+ Object.assign(module.exports,{RCPT_KEY:RCPT_KEY, tlOffset:tlOffset, tlWeekOf:tlWeekOf,
+  tlCapture:tlCapture, tlValidate:tlValidate, tlWeeks:tlWeeks,
+  rcptRead:rcptRead, rcptWhy:rcptWhy, rcptWrite:rcptWrite, rcptOf:rcptOf, rcptLive:rcptLive,
+  rcptRestore:rcptRestore, rcptForget:rcptForget});}
+
+try{window.__at&&window.__at('engine/capture.js');}catch(e){}
+/* ============================================================
    THE FUNNEL/QUIZ SELF-REPORT STATEMENTS. The pre-account quiz asks one
    first-person statement per law, per archetype and per self-reported
    saboteur, 0 to 10, "how true is this of you right now." This is that
@@ -56455,7 +57355,7 @@ function bedFollow(carrier,beat,fadeS,glideS){
   if(BED.c!==carrier||BED.b!==beat)bedTo(carrier,beat,glideS); return true;}
  var ac=bedCtx(); if(!ac)return false;
  clearTimeout(BED_NAP);
- bedOn(ac,ac.destination,carrier,beat,BED_GAIN,fadeS);
+ bedOn(ac,sndOut(ac),carrier,beat,BED_GAIN,fadeS);
  return true;}
 /* Volume belongs to every still sounding bed, including a paused fade and
    the short retirement after a rapid restart. A mute must reach them all. */
@@ -56517,8 +57417,8 @@ function tone(o){
   g.gain.exponentialRampToValueAtTime(0.0001,end);
   g.connect(f);
   var p=ac.createStereoPanner?ac.createStereoPanner():null;
-  if(p){ p.pan.value=o.pan||0; f.connect(p); p.connect(ac.destination); }
-  else f.connect(ac.destination);
+  if(p){ p.pan.value=o.pan||0; f.connect(p); p.connect(sndOut(ac)); }
+  else f.connect(sndOut(ac));
   osc.start(t); osc.stop(end+0.08);
   return true;
  }catch(e){ return false; }}
@@ -56976,6 +57876,55 @@ function sfxWhy(room){
    this, whichever is first, because a browser caps how many a page may hold.
    It never speaks through status: a refusal sounds from inside status, and a
    context that will not open is told once and then left alone. */
+/* ============================================================
+   DUCKING UNDER SOURCE AI'S VOICE, 4 December. The Dashboard Creative TDD:
+   "Duck below Source speech; preserve mute/volume, accessibility and audio
+   lifecycle", and the Capture board's own line, "background tone and sound
+   effects quiet by about a third while Source AI is speaking, then recover".
+
+   Every tone, effect, the release's bed and the Field's ambience went
+   straight to ac.destination, so nothing sat between them and the speakers
+   that could lower them all at once. sndOut is that one stage: a gain in
+   front of the output, one per context, and every live sound connects to it
+   instead. It never mutes and never touches a person's own volume settings,
+   which stay on each sound's own gain (bedVolume, relAudioVolume): it
+   multiplies them by two thirds while a voice plays, and by one otherwise.
+
+   WHILE A VOICE PLAYS, read off the voice's own media element and nothing
+   else: sndDuckEl hears its playing, pause, ended, error and emptied events,
+   so a line that is stopped, fails, or runs out recovers the bed the same
+   way. Both voices hand their element here, the studio line (speakStudio,
+   below) and the Journal's spoken reply (ui/storyui.js). Held as a set of
+   elements and re-read on every event, so two voices overlapping recover
+   only when both are quiet, and an element that went quiet without an
+   event is dropped the next time anything is asked. Down in about a tenth
+   of a second, back up over about a second, so the voice's first word is
+   clear and the return is not a jump.
+   ============================================================ */
+var SND_DUCK={ac:null, node:null, els:[]}, SND_DUCK_TO=2/3, SND_DUCK_IN=0.04, SND_DUCK_OUT=0.3;
+function sndOut(ac){
+ if(!ac)return null;
+ if(SND_DUCK.ac!==ac||!SND_DUCK.node){
+  try{ var g=ac.createGain(); g.gain.value=sndDucked()?SND_DUCK_TO:1; g.connect(ac.destination);
+   SND_DUCK.ac=ac; SND_DUCK.node=g; }
+  catch(e){ return ac.destination; }}
+ return SND_DUCK.node;}
+function sndDucked(){
+ SND_DUCK.els=SND_DUCK.els.filter(function(el){return el&&!el.paused&&!el.ended;});
+ return SND_DUCK.els.length>0;}
+function sndDuckSync(){
+ var on=sndDucked(), g=SND_DUCK.node, ac=SND_DUCK.ac;
+ if(!g||!ac)return on;
+ try{ g.gain.cancelScheduledValues(ac.currentTime);
+  g.gain.setTargetAtTime(on?SND_DUCK_TO:1,ac.currentTime,on?SND_DUCK_IN:SND_DUCK_OUT); }catch(e){}
+ return on;}
+function sndDuckEl(el){
+ if(!el||typeof el.addEventListener!=='function')return false;
+ var on=function(){ if(SND_DUCK.els.indexOf(el)<0)SND_DUCK.els.push(el); sndDuckSync(); };
+ var off=function(){ sndDuckSync(); };
+ el.addEventListener('playing',on);
+ ['pause','ended','error','emptied'].forEach(function(k){el.addEventListener(k,off);});
+ return true;}
 function sfxCtx(){
  if(SFX_DEAF)return null;
  if(!BED_AC){
@@ -57068,7 +58017,7 @@ function sfx(name,room,reading){
  var ac=sfxCtx(); if(!ac)return false;
  try{
   var visualStart=performance.now()+5;
-  var end=sfxRender(ac,ac.destination,x,ac.currentTime+0.005,sfxLiftOf(x));
+  var end=sfxRender(ac,sndOut(ac),x,ac.currentTime+0.005,sfxLiftOf(x));
   if(x!==neutral&&reading&&ac.state==='running')sonifyPublish(reading,visualStart,sfxLen(x));
   SFX_LAST[x.k]=now; SFX_RECENT.push(now); SFX_PLAYED++; SFX_AT=now;
   /* ONE SOUND PER PRESS. A fitting that sounds inside a press takes the
@@ -57367,7 +58316,7 @@ function atmPlay(k,o,soft){
   if(ATM_RECENT.length&&now-ATM_RECENT[ATM_RECENT.length-1]<ATM_SPACE)return false;}
  var ac=sfxCtx(); if(!ac)return false;
  try{
-  var row=atmRow(k,o), visualStart=performance.now()+5, end=sfxRender(ac,ac.destination,row,ac.currentTime+0.005);
+  var row=atmRow(k,o), visualStart=performance.now()+5, end=sfxRender(ac,sndOut(ac),row,ac.currentTime+0.005);
   if(o&&o.reading&&row.registers&&ac.state==='running')sonifyPublish(o.reading,visualStart,sfxLen(row));
   ATM_LAST[k]=now; ATM_AT=now; ATM_PLAYED++; ATM_ROW={k:k,hz:row.hz,db:row.db,registers:row.registers||null};
   if(soft)ATM_HOV.push(now); else{ ATM_RECENT.push(now); if(ATM_PEND)ATM_PEND.drop=true; }
@@ -57537,7 +58486,7 @@ function atmZoom(s,max){
  if(!ATM_AMB&&!(L>0))return false;
  var ac=sfxCtx(); if(!ac)return false;
  try{
-  if(!ATM_AMB)ATM_AMB=atmAmbBuild(ac,ac.destination);
+  if(!ATM_AMB)ATM_AMB=atmAmbBuild(ac,sndOut(ac));
   atmAmbTo(ATM_AMB,L,ac.currentTime);
   clearTimeout(ATM_AMB_T); ATM_AMB_T=setTimeout(atmAmbEnd,(ATM_AMB_END+0.15)*1000);
   sfxNapLater((ATM_AMB_END+20)*1000);
@@ -57691,6 +58640,8 @@ function speakStudio(text,rate,style,onend,onfail){
   var el, url;
   try{ url=URL.createObjectURL(r.blob); STUDIO.url=url; el=new Audio(url); }catch(e){ clearTimeout(wait); lose(0); return; }
   STUDIO.el=el; STUDIO.url=url;
+  /* the bed and the effects step back while this line is heard (sndDuckEl) */
+  sndDuckEl(el);
   if(typeof relAudioVolume==='function')studioVolume(relAudioVolume('voiceVolume'));
   /* the server renders at the voice's own speed and pace is applied here,
      so one render serves
@@ -81548,6 +82499,9 @@ function stSrcSpeak(line,o){
      and still holds the recording, but the face never hears it, because
      hearing a voice is what wakes the face for good (srcface.js, voice). */
   if(window.SrcFace&&!o.rest)window.SrcFace.voice(a,text);
+  /* and the bed and the effects step back while it is heard (sndDuckEl,
+     ui/sound.js), read off this element's own playing and stopping */
+  if(typeof sndDuckEl==='function')sndDuckEl(a);
   SRC_VOICE.said=text; SRC_VOICE.endAt=0;
   var played=false;
   SRC_VOICE.finish=function(){fin(played);};
@@ -90215,9 +91169,13 @@ var REL_ENTRY=['that I am '];
    THE SAME ORDER AND THE SAME INTENSITY ARE THE PLAN'S, not new arithmetic.
    An address runs left release, right release, left reframe, right reframe
    (CHAN), and a reframe block's head is the printed card's truth at the same
-   line number as the release block it answers (meterNext opens the two in
-   step), so "completely unsafe in the world" is answered by "safe", line for
-   line, which is the card's own pairing.
+   line number as the release block it answers, so "completely unsafe in the
+   world" is answered by "safe", line for line, which is the card's own
+   pairing. meterNext alone did not keep the two in step: End records only the
+   keys reached, so a stop between the release and the reframe left the reframe
+   a line behind and the next run paired release n+1 with reframe n. Since 4
+   December meterPlanWhole (engine/schema.js) plans the release at the lagging
+   reframe's line, already open and so free, and the pair holds.
 
    WHAT THE HEAD SAYS. A line on the engine's truth stem has the stem swapped
    for his, so the card's own words after "that I am" are untouched. An axes
@@ -91938,7 +92896,26 @@ function relCoolDown(){
  /* and the after, once the write and the save have landed. A mark the run
     earned is one the ladder reads now and did not read before, so it is
     derived from the record and never awarded here. */
- compute(); RUN.bank1=relBankN(); RUN.vault1=relVaultN();
+ var _post=compute(); RUN.bank1=relBankN(); RUN.vault1=relVaultN();
+ /* THE RECEIPT, 4 December (rcptWrite, engine/capture.js). Only for a run
+    the record kept: a refused save restored the record above, so a receipt
+    for it would claim a release the record does not hold. Keyed on the run's
+    own id, so this line reached twice for one run writes one receipt and
+    the second answers dup. Written after the save on purpose and said when
+    it fails, because the release itself did land: the person is told the
+    receipt is missing rather than told the release is. No words go on it,
+    only the entry's timestamp (RUN.storyT), never its text. */
+ RUN.rcpt=null;
+ if(RUN.saved&&CURP&&RUN.id&&RUN.queue.length&&typeof rcptWrite==='function'){
+  var _rq=function(v){return (typeof v==='number'&&isFinite(v))?v:null;};
+  RUN.rcpt=rcptWrite(CURP,{id:RUN.id, pid:CURP.id, t:new Date().toISOString(),
+   origin:RUN.rerun?'rerun':'release', addr:RUN.queue.map(function(n){return n.i;}),
+   lines:(RUN.plan||[]).length, said:tally.said|0, put:tally.put|0,
+   fresh:((RUN.meter&&RUN.meter.fresh)||[]).length, halted:!!RUN.halted,
+   cq0:_rq(RUN.cq0), cq1:_rq(_post&&_post.CQ), dq0:_rq(RUN.dq0), dq1:_rq(_post&&_post.DQ),
+   entry:RUN.storyT||null});
+  if(!RUN.rcpt.ok&&typeof status==='function')
+   status('The release is on your record. This browser would not keep its receipt, so the Timeline will not list it.','fail');}
  RUN.marksNew=(function(a){var was={}; (RUN.marks0||[]).forEach(function(k){was[k]=1;});
   return a.filter(function(m){return !was[m.k];});})(relMarksNow(true));
  RUN.log.forEach(function(x){var n=BY[x.node]; x.sq1=n?n.sq:null;});
@@ -95108,6 +96085,9 @@ function qrSettleRun(runId,plan,dose,obs,profile){
  var historyKey=undoRec(), undoBefore=undoList().slice(), redoBefore=redoList().slice();
  var reached={}; st.keys.forEach(function(k){reached[String(k).split(':')[0]]=1;});
  var queue=(RUN.queue||[]).filter(function(n){return reached[n.i];});
+ /* CQ and DQ before the write, for the receipt below, read where relCoolDown
+    reads its own: before the first relWrite moves anything */
+ var pre=compute();
  undoPush('the Quick Release at '+queue.length+(queue.length===1?' address':' addresses'));
  queue.forEach(function(n){relWrite(queue,n,n.sq*10);});
  var r=qrSettle(CURP,runId,st.keys), ok=!!(r&&r.settled);
@@ -95130,7 +96110,22 @@ function qrSettleRun(runId,plan,dose,obs,profile){
    loadProfile(CURP); UNDO[historyKey]=undoBefore; REDO[historyKey]=redoBefore;
   }catch(e){}
   return {ok:false,code:'save-refused'};}
- compute();
+ var post=compute();
+ /* THE SAME RECEIPT A REGULAR RELEASE LEAVES, 4 December (rcptWrite, engine/
+    capture.js). The handoff: "a release is a release regardless of origin",
+    so the Timeline lists a Quick Release beside a regular one, marked quick.
+    meter.qr.runs above is the spend's own receipt and stays what qrSettle
+    checks a retry against; this is the history's, written only after the
+    save landed and keyed on the same run id, so a retry that reaches here
+    writes nothing twice. Said when it fails, because the release did land. */
+ var rq=function(v){return (typeof v==='number'&&isFinite(v))?v:null;};
+ var said2=qrSaidSplit(plan,dose,obs.acknowledged);
+ var rc=(typeof rcptWrite==='function')?rcptWrite(CURP,{id:runId, pid:CURP.id, t:new Date().toISOString(),
+  origin:'quick', addr:queue.map(function(n){return n.i;}), lines:st.keys.length,
+  said:said2.said|0, put:said2.put|0, fresh:(r.fresh||[]).length, halted:false,
+  cq0:rq(pre&&pre.CQ), cq1:rq(post&&post.CQ), dq0:rq(pre&&pre.DQ), dq1:rq(post&&post.DQ), entry:null}):null;
+ if(rc&&!rc.ok&&typeof status==='function')
+  status('The release is on your record. This browser would not keep its receipt, so the Timeline will not list it.','fail');
  return {ok:true,status:'committed',added:r.added};}
 /* openUsage for qrAuthorizedTextJourney: reserve against the allowance,
    generate on the device, and hand back complete and cancel for the run.
@@ -121965,6 +122960,14 @@ function remindQuiet(){
     the same test profileSyncEligible reads (ui/auth.js) */
  if(typeof S!=='undefined'&&S.who&&S.who!==0)return true;
  if(document.querySelector('[aria-modal="true"]'))return true;
+ /* NOR OVER A RELEASE, 4 December, the Release flagship (R1.3 f, R3.8). The
+    line above stands down for a modal, and the release card sets no
+    aria-modal, so the once-a-day pop-up could open in the middle of a run,
+    over the lines a person has their eyes shut for. Read off RUN.open, the
+    card's own state, and not off the markup, because Quick Release is
+    rewriting the card tonight and the flag outlives any one layout of it.
+    tests/relguards.js holds it. */
+ if(typeof RUN!=='undefined'&&RUN&&RUN.open)return true;
  return false;}
 /* the day a ritual was last marked done, as the Ritual page names a day
    (ritDayName, ui/ritual.js), so the two read the same */
@@ -125992,5 +126995,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="009543376"></div>
+<div id="eof" hidden data-len="009605660"></div>
 </body></html>

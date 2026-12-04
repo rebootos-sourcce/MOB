@@ -110,7 +110,26 @@ function undoState(){
     array rather than its length is what lets redo put the row back. */
  var mt=(typeof CURP!=='undefined'&&CURP)?(CURP.meter?JSON.parse(JSON.stringify(CURP.meter)):null):undefined;
  var hs=(typeof CURP!=='undefined'&&CURP&&Array.isArray(CURP.history))?CURP.history.slice():undefined;
- return {charge:c, replace:o, law:l, work:wk, seed:sd, meter:mt, history:hs,
+ /* AND WHICH RELEASE RECEIPTS WERE LIVE, 4 December (engine/capture.js).
+    The receipt ledger is its own key in the store, so the meter and the
+    history above coming back would have left an undone release's receipt on
+    the Timeline as a release that happened. The entry carries the ids that
+    were live when it was taken, and undoApply marks every later one undone,
+    and clears the mark on these, so redo brings the receipt back with the
+    meter. Ids only: a receipt is marked, never copied or deleted. */
+ var rc=(typeof CURP!=='undefined'&&CURP&&CURP.id&&typeof rcptLive==='function')?rcptLive(CURP.id):undefined;
+ /* AND WHERE THE RELEASE HIT LOG STOOD, 4 December, the Release flagship
+    (R3.4). Undo after a release put the field back and left the session on
+    the log, so its confirmed hits still counted for a release that, as far
+    as the field is concerned, never ran. The log is append only and is not
+    restored: its length is noted here, and undoPop marks every session
+    executed after it void (relHitVoid, engine/relhit.js), which redo
+    reverses. A number and not a copy, because the log only ever grows. The
+    meter, by contrast, IS restored, by the lines just above, since 4a784cab the
+    same morning; the hit log is the one release record that is kept and
+    marked rather than rolled back, because it is the person's own verdicts. */
+ var rh=(typeof CURP!=='undefined'&&CURP&&CURP.relhit&&Array.isArray(CURP.relhit.log))?CURP.relhit.log.length:0;
+ return {charge:c, replace:o, law:l, work:wk, seed:sd, meter:mt, history:hs, rcpt:rc, rh:rh,
   addr:Object.assign({},S.addr||{}),
   doms:S.doms.slice(), arcs:S.arcs.slice(), roots:S.roots.slice(),
   dom:S.dom, a1:S.a1, a2:S.a2};}
@@ -151,6 +170,9 @@ function undoApply(s){
     record had none, which schema.js fills on the next load. */
  if(s.meter!==undefined&&typeof CURP!=='undefined'&&CURP)CURP.meter=s.meter?JSON.parse(JSON.stringify(s.meter)):s.meter;
  if(Array.isArray(s.history)&&typeof CURP!=='undefined'&&CURP)CURP.history=s.history.slice();
+ /* the receipts the same way: an entry taken before they rode with it leaves
+    the ledger alone */
+ if(Array.isArray(s.rcpt)&&typeof CURP!=='undefined'&&CURP&&typeof rcptRestore==='function')rcptRestore(CURP.id,s.rcpt);
  /* and an entry taken before the address layer rode with it leaves the layer
     alone, which is what undo did for every entry until this */
  if(s.addr&&typeof s.addr==='object')S.addr=Object.assign({},s.addr);
@@ -166,9 +188,19 @@ function undoApply(s){
 function redoPop(){
  var R=redoList(); if(!R.length)return null;
  var e=R.pop();
- undoList().push({s:undoState(), nm:e.nm, t:e.t});
+ undoList().push({s:undoState(), nm:e.nm, t:e.t, voided:e.voided||[]});
  undoApply(e.s);
- return {nm:e.nm, t:e.t};}
+ return {nm:e.nm, t:e.t, unvoided:undoVoid(e.voided,false)};}
+/* the sessions undo took back, and redo puts back. Each goes through the hit
+   log's own writer, so a session already where it is going writes nothing,
+   and a write the log refuses (it is full) is reported, never hidden. */
+function undoVoid(sids,v){
+ var done=[];
+ if(typeof CURP==='undefined'||!CURP||typeof relHitVoid!=='function')return done;
+ (sids||[]).forEach(function(sid){
+  var r=relHitVoid(CURP,sid,v);
+  if(r&&r.ok&&!r.noop)done.push(sid);});
+ return done;}
 
 /* restore, and return what was undone so the host can say so. A failed undo
    returns null rather than half applying: the state is replaced wholesale or
@@ -176,9 +208,15 @@ function redoPop(){
 function undoPop(){
  var U=undoList(); if(!U.length)return null;
  var e=U.pop();
+ /* the sessions this step takes back: every one executed since the entry
+    was pushed, and any a redo of this same step put back */
+ var sids=[];
+ if(typeof CURP!=='undefined'&&CURP&&typeof relHitSince==='function'&&e.s&&typeof e.s.rh==='number')
+  sids=relHitSince(CURP,e.s.rh);
+ (e.voided||[]).forEach(function(sid){if(sids.indexOf(sid)<0)sids.push(sid);});
  /* where it is standing goes onto the forward stack before it moves, under
     the name of the change being taken back, so the forward control can say
     what it will put back. */
- redoList().push({s:undoState(), nm:e.nm, t:e.t});
+ redoList().push({s:undoState(), nm:e.nm, t:e.t, voided:sids});
  undoApply(e.s);
- return {nm:e.nm, t:e.t};}
+ return {nm:e.nm, t:e.t, voided:undoVoid(sids,true)};}

@@ -469,6 +469,17 @@ if(typeof module!=='undefined'&&module.exports){
                   relHitBlank:relHitBlank, relHitPat:relHitPat, relHitValidate:relHitValidate,
                   relHitExecute:relHitExecute, relHitDecide:relHitDecide,
                   relHitSession:relHitSession, relHitState:relHitState, relHitCount:relHitCount,
+  /* the release's statement ledger, engine/relstate.js: the position a pass
+     lands on, what was said, heavy kept exactly, its lifecycle, the meter's
+     own field list and the write scaled by what was reached */
+                  C3_GEN_V:C3_GEN_V, relGenV:relGenV, relPos:relPos, meterPosKey:meterPosKey,
+                  meterSaidMark:meterSaidMark, meterSaidHas:meterSaidHas, meterSaidCount:meterSaidCount,
+                  HEAVY_PILES:HEAVY_PILES, HEAVY_DISP:HEAVY_DISP, HEAVY_X_MAX:HEAVY_X_MAX, HEAVY_HIST_MAX:HEAVY_HIST_MAX,
+                  meterHeavyMark:meterHeavyMark, meterHeavyText:meterHeavyText, meterHeavyOrder:meterHeavyOrder,
+                  meterHeavyWithdraw:meterHeavyWithdraw, meterHeavyDisp:meterHeavyDisp, meterHeavyBack:meterHeavyBack,
+                  METER_FIELDS:METER_FIELDS, METER_RETIRED:METER_RETIRED, meterFieldsWhy:meterFieldsWhy,
+                  meterSaidCheck:meterSaidCheck, meterLedgerCheck:meterLedgerCheck, relWritePart:relWritePart,
+                  relHitOutcome:relHitOutcome, relHitVoid:relHitVoid, relHitSince:relHitSince, RELHIT_COOL:RELHIT_COOL, RELHIT_VERIFY:RELHIT_VERIFY,
                   RV_METRIC:RV_METRIC, RV_ANSWERS:RV_ANSWERS, RV_SAY:RV_SAY,
   /* the codes, engine/codes.js and engine/data/codes.js: one fixed code per
      thing the engine names and the door every label goes through. The
