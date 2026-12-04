@@ -29,8 +29,9 @@
      nothing renders after Selection, on every surface
      whatever is selected is read: every kind of door fills Insight, and
        Insight never says nothing is selected while Selection shows a card
-     the reading is four registers in his order, each headed by Source AI's
-       mark and its name, in a display of fixed size that scrolls inside
+     the reading is five registers in his order, each headed by Source AI's
+       mark and its name, in a display of fixed size that never scrolls: the
+       registers are laid on one row and paged sideways, 4 December
      the header is one line, ring, name and percent; the kind is on the ring,
        unpacked; every example profile's pattern names fit it, never cut and
        never under 14 pixels
@@ -134,9 +135,22 @@ async function gate(browser,file,ok){
    return e?{k:e.getAttribute('data-tip-k'),tip:e.getAttribute('data-tip'),say:e.getAttribute('data-say'),txt:(e.innerText||'').trim(),svg:!!e.querySelector('svg')}:null;})(),
   sel:(document.getElementById('rdrill-none')||{}).innerText||'',bRel:!!document.getElementById('bRel'),
   dots:document.querySelectorAll('.ins-dot,.ins-pager').length}));
- ok(none.nil&&none.nil.k==='Nothing selected'&&none.nil.tip==='Pick an address, a pattern or a row below to read it here.'
-  &&none.nil.say==='empty'&&none.nil.txt===''&&none.nil.svg&&!none.bRel&&none.dots===0,
-  'NONE: with nothing picked Insight shows the empty halo, its two parts in the tooltip and none printed, no Release and no pager, '+JSON.stringify(none.nil));
+ /* 4 December, the owner's brief R13 and R31: the idle panel is an inviting wave
+    and never the words Nothing selected, which would sit beside a selection
+    claim. Its accessible name is the glossary's. */
+ const wave=await pg.evaluate(()=>{const w=document.querySelector('#insight .ins-wave');
+  return {n:document.querySelectorAll('#insight .ins-wave').length,role:w&&w.getAttribute('role'),label:w&&w.getAttribute('aria-label'),
+   tip:w&&w.getAttribute('data-tip'),gloss:unpackOf('insight wave'),svg:!!(w&&w.querySelector('svg path')),
+   fill:w?[...w.querySelectorAll('path')].map(p=>getComputedStyle(p).fill):[],text:(document.getElementById('insight').innerText||'').trim(),
+   tab:w&&w.tabIndex,h:w?Math.round(w.getBoundingClientRect().height):0};});
+ ok(wave.n===1&&wave.role==='img'&&wave.label&&wave.label===wave.gloss&&wave.tip===wave.gloss&&wave.svg&&wave.fill.every(f=>f==='none')&&wave.tab===0&&wave.h>=40,
+  'WAVE: with nothing picked Insight draws one inviting wave, ring and not fill, named from the glossary and reachable by hover, tap and focus, '+JSON.stringify(wave));
+ ok(wave.text===''&&!/Nothing selected|Pick an address/.test(none.ins)&&!none.bRel&&none.dots===0,
+  'NONE: and says no words of a selection, draws no Release and no pager, '+JSON.stringify(none.ins.slice(0,90)));
+ const still=await pg.evaluate(()=>{const g=()=>{const w=document.querySelector('#insight .ins-wv'); return w?getComputedStyle(w).animationName:'absent';};
+  const a=g(); document.body.classList.add('quiet'); const q=g(); document.body.classList.remove('quiet');
+  document.body.classList.add('rm'); const m=g(); document.body.classList.remove('rm'); return {moving:a,quiet:q,rm:m};});
+ ok(still.moving!=='absent'&&still.moving!=='none'&&still.quiet==='none'&&still.rm==='none','WAVE: it moves slowly, and is still under the app\'s Quiet and under reduced motion, '+JSON.stringify(still));
  ok(/Nothing selected\./.test(none.sel)&&/Pick an address, a pattern or a row above to read it here\./.test(none.sel),
   'NONE: and so does Selection, in the same two parts, got '+JSON.stringify(none.sel.slice(0,90)));
 
@@ -162,17 +176,18 @@ async function gate(browser,file,ok){
    idH:id?Math.round(id.getBoundingClientRect().height):0,rkW:rk?Math.round(rk.getBoundingClientRect().width):0,
    rdH:rdb?Math.round(rdb.getBoundingClientRect().height):0,
    selHead:(document.getElementById('rdrill')||{}).innerText||''};});
- ok(rd&&rd.paras===1&&rd.pages===4&&rd.heads.join('|')==='What it is|How it works|The behaviour|The mechanic'&&rd.bold===0,
-  'READING: one register lit at a time, the four in his order, each under its own name and not a bold label, '+JSON.stringify(rd&&{on:rd.paras,pages:rd.pages,h:rd.heads,b:rd.bold}));
- ok(rd&&rd.marks===4&&rd.ai===4&&!rd.italic,
+ ok(rd&&rd.paras===1&&rd.pages>=5&&[...new Set(rd.heads)].join('|')==='What it is|How it works|The behaviour|The mechanic|The inversion'&&rd.bold===0,
+  'READING: one register on screen at a time, the five in his order, each under its own name and not a bold label, '+JSON.stringify(rd&&{on:rd.paras,pages:rd.pages,h:rd.heads,b:rd.bold}));
+ ok(rd&&rd.marks===rd.pages&&rd.ai===rd.pages&&!rd.italic,
   'READING: every register headed by the Source AI mark, every register in the Source AI colour, none slanted, '+JSON.stringify({m:rd&&rd.marks,ai:rd&&rd.ai}));
- ok(rd&&rd.words.reduce((a,b)=>a+b,0)>=60&&rd.words.every(w=>w<=72),'READING: longer than the old one line in all, and no register past its ceiling, '+(rd&&rd.words.join(',')));
+ ok(rd&&rd.words.reduce((a,b)=>a+b,0)>=60&&rd.words.every(w=>w<=92),'READING: longer than the old one line in all, and no register past its ceiling, '+(rd&&rd.words.join(',')));
  ok(rd&&rd.name&&/^\d+%$/.test(rd.fig)&&rd.idH<=44&&!rd.kindPrinted,
   'HEADER: one line, the name and a percent, no kind printed under it, '+JSON.stringify(rd&&{n:rd.name,f:rd.fig,h:rd.idH,kd:rd.kindPrinted}));
  ok(rd&&rd.kind==='Hyper complex'&&rd.kindTip.length>20&&rd.rkW>=44,
   'HEADER: the kind rides on the ring, a 44 pixel target, its meaning on hover and tap, '+JSON.stringify(rd&&{k:rd.kind,t:rd.kindTip.slice(0,40),w:rd.rkW}));
  /* THE DISPLAY, 30 November: a fixed screen, 600 on a 1000 tall desktop, that
-    holds its height whatever it says and scrolls inside */
+    holds its height whatever it says. 4 December: it no longer scrolls inside,
+    it pages sideways (brief R08). */
  const disp=await pg.evaluate(()=>{
   const d=()=>Math.round(document.getElementById('insdisp').getBoundingClientRect().height);
   const r=computeSeen(), hs=[];
@@ -182,9 +197,9 @@ async function gate(browser,file,ok){
      first failed on a correct build */
   S.pin=r.hys[0]; runDrill(S.pin); render();
   const rdb=document.getElementById('insrd');
-  return {hs,ov:getComputedStyle(rdb).overflowY,inner:rdb.scrollHeight>rdb.clientHeight,pager:!!document.querySelector('#insight .ins-pager,#insight .ins-dots')};});
- ok(disp.hs.every(h=>h===600)&&/auto|scroll/.test(disp.ov)&&disp.inner&&!disp.pager,
-  'DISPLAY: a fixed 600 pixel screen at 1600 by 1000, the same height for four different readings, scrolling inside, with no pager in it, '+JSON.stringify(disp));
+  return {hs,ov:getComputedStyle(rdb).overflowY,inner:rdb.scrollHeight>rdb.clientHeight+1,pager:!!document.querySelector('#insight .ins-pager,#insight .ins-dots')};});
+ ok(disp.hs.every(h=>h===600)&&disp.ov==='hidden'&&!disp.inner&&!disp.pager,
+  'DISPLAY: a fixed 600 pixel screen at 1600 by 1000, the same height for four different readings, nothing to scroll inside it, with no pager in it, '+JSON.stringify(disp));
 
  const nf=await nameFit(pg);
  ok(nf.n>50&&!nf.small.length&&!nf.cut.length&&!nf.three.length,
@@ -282,8 +297,13 @@ async function gate(browser,file,ok){
   const pb=[...document.querySelectorAll('#inspath .ins-pager .ins-pb')], ds=[...document.querySelectorAll('#inspath .ins-pager .ins-dot')];
   const box=e=>e.getBoundingClientRect(), mid=e=>Math.round(box(e).top+box(e).height/2);
   const o={pb:pb.length,sizes:pb.map(b=>Math.round(box(b).width)+'x'+Math.round(box(b).height)),
-   backLeft:pb.length===2&&ds.length>1&&box(pb[0]).right<=box(ds[0]).left+1&&box(ds[ds.length-1]).right<=box(pb[1]).left+1,
-   row:new Set([...pb,...ds].map(mid)).size===1,
+   /* 4 December: five 44 pixel rings and two arrows need 316 on one row and the
+      1600 rail is 268, so under 316 the arrows take a row of their own under
+      the rings, back at the left and forward at the right. Either shape keeps
+      back left of forward and the rings in one line, and no target under 44. */
+   backLeft:pb.length===2&&ds.length>1&&(box(pb[0]).right<=box(ds[0]).left+1&&box(ds[ds.length-1]).right<=box(pb[1]).left+1
+    ||(mid(pb[0])===mid(pb[1])&&mid(pb[0])>mid(ds[0])&&box(pb[0]).left<=box(ds[0]).left+1&&box(pb[1]).right>=box(ds[ds.length-1]).right-1)),
+   row:new Set([...pb,...ds].map(mid)).size===1||(new Set(ds.map(mid)).size===1&&mid(pb[0])===mid(pb[1])),
    rightward:ds.every((d,i)=>i===0||box(d).left>box(ds[i-1]).left),
    firstBack:pb[0]&&pb[0].getAttribute('aria-disabled')==='true',
    fwdName:pb[1]&&pb[1].getAttribute('aria-label')};
@@ -317,6 +337,105 @@ async function gate(browser,file,ok){
   S.pin=r.sabs[1];runDrill(S.pin);render();
   return [...document.querySelectorAll('#inspath .ins-dot')].findIndex(d=>d.getAttribute('aria-current')==='true');});
  ok(reset===0,'PAGER: a new selection starts at the first page, '+reset);
+
+ /* SLICE A, 4 December, THE OWNER'S BRIEF (docs/briefs/insight-panel-v2-2026-12-04.md).
+    R07 and R08: five registers, paged laterally, no vertical scroll anywhere
+    in the reading, one register a screen, and a register that does not fit
+    continues on the next screen of the SAME register, reached by the same
+    control. R26: the fifth register, the inversion. R13 and R31: the wave.
+    The hook for the sound builder. */
+ const lat=await pg.evaluate(async()=>{
+  const r=computeSeen(); S.pin=r.hys[0]; runDrill(S.pin); render(); insPage(0); await new Promise(z=>setTimeout(z,300));
+  const rdb=document.getElementById('insrd'), b=e=>e.getBoundingClientRect(), rb=b(rdb);
+  const secs=[...rdb.querySelectorAll('.ins-pg')], on=secs.filter(x=>x.hasAttribute('data-on'));
+  const o={n:secs.length,on:on.length,onIn:on[0]&&Math.abs(b(on[0]).left-rb.left)<=14&&Math.abs(b(on[0]).width-rb.width)<=14,
+   rest:secs.filter(x=>!x.hasAttribute('data-on')).every(x=>b(x).left>=rb.right-1||b(x).right<=rb.left+1),
+   hidden:secs.filter(x=>!x.hasAttribute('data-on')).every(x=>getComputedStyle(x).visibility==='hidden'),
+   ov:getComputedStyle(rdb).overflowY, ovx:getComputedStyle(rdb).overflowX, scrollY:rdb.scrollHeight>rdb.clientHeight+1,
+   secOver:secs.filter(x=>x.scrollHeight>x.clientHeight+1).length, track:getComputedStyle(rdb.querySelector('.ins-pgs')).transitionDuration,
+   fs:Math.min.apply(null,[...rdb.querySelectorAll('.ins-p')].map(p=>parseFloat(getComputedStyle(p).fontSize)))};
+  /* every register in turn, each on its own screen, at its own place on the row */
+  o.walk=[]; for(let i=0;i<5;i++){insPage(i); await new Promise(z=>setTimeout(z,500));
+   const cur=[...rdb.querySelectorAll('.ins-pg[data-on]')]; o.walk.push([INS_PAGE,cur.length,cur[0]&&cur[0].dataset.reg,Math.round(Math.abs(b(cur[0]).left-rb.left))]);}
+  insPage(0); return o;});
+ ok(lat.n>=5&&lat.on===1&&lat.onIn&&lat.rest&&lat.hidden,'LATERAL: the registers lie on one row, one screen wide each, one on screen and the rest off to the side and hidden from the eye and the tab key, '+JSON.stringify(lat));
+ ok(lat.ov==='hidden'&&lat.ovx==='hidden'&&!lat.scrollY&&lat.secOver===0,'LATERAL: nothing in the reading can scroll, vertical or sideways, and no screen holds words past its own edge, '+JSON.stringify({ov:lat.ov,ovx:lat.ovx,scrollY:lat.scrollY,over:lat.secOver}));
+ ok(lat.fs>=14&&lat.walk.map(w=>w[2]).join()==='what,how,behaviour,mechanic,inversion'&&lat.walk.every(w=>w[0]===lat.walk.indexOf(w)&&w[1]===1&&w[3]<=14),
+  'LATERAL: the five in his order, each brought to the front in turn, none under the 14 pixel floor, '+JSON.stringify({walk:lat.walk,fs:lat.fs}));
+
+ /* NO SCROLL ANYWHERE: every pattern of every example profile, every screen */
+ const noscroll=await pg.evaluate(async()=>{
+  const out={n:0,bad:[],cont:0,max:0}; const cur=CURP;
+  for(let pi=0;pi<PEOPLE.length;pi++){
+   loadP(pi); setTab(TAB.FIELD); const r=computeSeen(); if(r.unread)continue;
+   for(const k of ['sups','hys','cxs','sabs'])for(const o of (r[k]||[])){
+    S.pin=o; railInsight(r); const rdb=document.getElementById('insrd'); if(!rdb)continue; out.n++;
+    const secs=[...rdb.querySelectorAll('.ins-pg')];
+    if(secs.some(x=>x.scrollHeight>x.clientHeight+1)||rdb.scrollHeight>rdb.clientHeight+1)out.bad.push(PEOPLE[pi].nm+' '+o.nm);
+    if(INS_FLAT.length>5)out.cont++; out.max=Math.max(out.max,INS_FLAT.length);
+    if(INS_FLAT.length!==INS_SUBS.reduce((a,b)=>a+b,0)||secs.length!==INS_FLAT.length)out.bad.push('flat '+o.nm);}}
+  loadP(PERSON('Lance 15')); setTab(TAB.FIELD); S.pin=null; render(); return out;});
+ ok(noscroll.n>50&&noscroll.bad.length===0,'NOSCROLL: at 1600 every pattern in every example profile, '+noscroll.n+' readings, fits its screens with nothing to scroll, '+JSON.stringify(noscroll.bad.slice(0,3))+', most screens '+noscroll.max+', continued '+noscroll.cont);
+
+ /* A REGISTER THAT DOES NOT FIT CONTINUES, same register, same control, nothing cut */
+ const cont=await pg.evaluate(async()=>{
+  const r=computeSeen(); S.pin=r.hys[0]; runDrill(S.pin); render(); await new Promise(z=>setTimeout(z,200));
+  const long=[]; for(let i=0;i<14;i++)long.push({t:'text',text:'Continuation clause number '+i+' keeps going with enough plain words to take a line or three of the screen at this width.',src:['model:test'],kind:'model',speak:true});
+  const before=INS_OUT.pages[4].paras[0].segs.length, want=INS_OUT.pages[4].paras[0].segs.concat(long).map(x=>x.text).join(' ').replace(/\s+/g,' ');
+  INS_OUT.pages[4].paras[0].segs=INS_OUT.pages[4].paras[0].segs.concat(long);
+  insRefit(); await new Promise(z=>setTimeout(z,300));
+  const rdb=document.getElementById('insrd'), secs=[...rdb.querySelectorAll('.ins-pg[data-reg="inversion"]')];
+  const got=secs.map(x=>x.querySelector('.ins-p').textContent.trim()).join(' ').replace(/\s+/g,' ');
+  const o={subs:INS_SUBS.slice(),flat:INS_FLAT.length,secs:secs.length,fits:secs.every(x=>x.scrollHeight<=x.clientHeight+1),
+   whole:got===want,heads:secs.map(x=>x.querySelector('.ins-rn').textContent).join('|'),
+   labels:secs.map(x=>x.getAttribute('aria-label')),fs:Math.min.apply(null,secs.map(x=>parseFloat(getComputedStyle(x.querySelector('.ins-p')).fontSize))),
+   scroll:rdb.scrollHeight>rdb.clientHeight+1};
+  const dots=[...document.querySelectorAll('#inspath .ins-dot')], pips=dots.map(d=>d.querySelectorAll('.ins-sp b').length);
+  insPage(4); o.pips=pips.join(); o.pipOn=dots[4]?dots[4].querySelectorAll('.ins-sp b.on').length:-1; o.tip=dots[4]?dots[4].getAttribute('data-tip'):'';
+  /* forward from the first register walks every screen, the continuation included, by the same control */
+  insPage(0); const seq=[]; const pb=()=>document.querySelectorAll('#inspath .ins-pb')[1];
+  for(let i=0;i<20&&!pb().hasAttribute('aria-disabled');i++){pb().click(); await new Promise(z=>setTimeout(z,40)); seq.push(INS_PAGE+'.'+INS_SUB);}
+  o.seq=seq.join(' '); o.fwdLabel=null;
+  const keys=[]; rdb.focus(); const k=key=>rdb.dispatchEvent(new KeyboardEvent('keydown',{key,bubbles:true}));
+  insPage(4); k('ArrowRight'); keys.push(INS_PAGE+'.'+INS_SUB); k('ArrowLeft'); keys.push(INS_PAGE+'.'+INS_SUB);
+  o.keys=keys.join(' '); o.back=document.querySelectorAll('#inspath .ins-pb')[0].getAttribute('aria-label');
+  insPage(0); return o;});
+ ok(cont.secs>=2&&cont.subs[4]===cont.secs&&cont.fits&&cont.whole&&!cont.scroll&&cont.fs>=14,
+  'CONT: a register whose words run past the screen continues on the next screen of the SAME register, whole, nothing cut, nothing shrunk, nothing scrolling, '+JSON.stringify({subs:cont.subs,secs:cont.secs,fits:cont.fits,whole:cont.whole,fs:cont.fs}));
+ ok(new Set(cont.heads.split('|')).size===1&&cont.labels[0]&&/part 1 of \d/.test(cont.labels[0])&&/part \d of \d/.test(cont.labels[cont.labels.length-1]),'CONT: each continuation carries its own register\'s heading and says its part to a screen reader, '+JSON.stringify(cont.labels));
+ ok(cont.pips.split(',').slice(0,4).every(x=>+x===0)&&+cont.pips.split(',')[4]===cont.secs&&cont.pipOn===1&&/runs over \d+ screens/.test(cont.tip),
+  'CONT: the pager shows the position honestly, a pip a screen under the register\'s ring, one lit, the same said on hover, '+JSON.stringify({pips:cont.pips,on:cont.pipOn,tip:cont.tip}));
+ ok(cont.seq===['1.0','2.0','3.0','4.0'].concat(Array.from({length:cont.secs-1},(_,i)=>'4.'+(i+1))).join(' '),'CONT: forward walks every screen in order, the continuation after its register, by the same control, '+cont.seq);
+ ok(cont.keys==='4.1 4.0','CONT: the arrow keys step into a continuation and back out of it, '+cont.keys);
+ await pg.evaluate(()=>{const r=computeSeen();S.pin=r.hys[0];runDrill(S.pin);render();});
+
+ /* THE INVERSION on screen: the opposite named, as potential */
+ const invp=await pg.evaluate(async()=>{
+  const r=computeSeen(); S.pin=r.hys[0]; runDrill(S.pin); render(); insPage(4); await new Promise(z=>setTimeout(z,300));
+  const on=document.querySelector('#insight .ins-pg[data-on]'), dot=document.querySelectorAll('#inspath .ins-dot')[4];
+  return {reg:on&&on.dataset.reg,name:on&&on.querySelector('.ins-rn').textContent,text:on?on.querySelector('.ins-p').textContent:'',
+   dotLabel:dot&&dot.getAttribute('aria-label'),dotTip:dot&&dot.getAttribute('data-tip'),gloss:unpackOf('the inversion'),
+   ban:INS_INV_BAN.test(on?on.textContent:'')};});
+ ok(invp.reg==='inversion'&&invp.name==='The inversion'&&/opposite/i.test(invp.text)&&!invp.ban&&/^Page 5 of 5, The inversion, /.test(invp.dotLabel)&&invp.gloss&&invp.dotTip.indexOf(invp.gloss)>=0,
+  'INVERSION: the fifth ring names The inversion and carries the glossary\'s meaning on hover, and the screen names an opposite without a promise, '+JSON.stringify(invp).slice(0,300));
+ await pg.evaluate(()=>{const r=computeSeen();S.pin=r.hys[0];runDrill(S.pin);render();insPage(0);});
+
+ /* THE HOOK THE SOUND BUILDER READS, 4 December: told when the focus changes or
+    clears, and at no other time */
+ const hook=await pg.evaluate(async()=>{
+  const calls=[]; window.insHarmFollow=function(sel,r){calls.push(sel?(sel.kind+':'+(sel.nm||sel.i)):'idle'+(r?'':'!'));};
+  const r=computeSeen(), A=r.hys[0], B=r.sabs[0], w=ms=>new Promise(z=>setTimeout(z,ms));
+  S.pin=null; rdClose(); render(); await w(80); const idle=calls.length; calls.length=0;
+  S.pin=A; runDrill(A); render(); await w(80); const sel=calls.slice(); calls.length=0;
+  render(); render(); await w(60); const again=calls.length;
+  insPage(2); insPage(4); insLat(-1); document.querySelectorAll('#inspath .ins-dot')[1].click(); await w(80); const paged=calls.length;
+  const pb=document.querySelectorAll('#inspath .ins-pb')[1]; if(pb)pb.click(); await w(60); const fwd=calls.length;
+  S.pin=B; runDrill(B); render(); await w(80); const swap=calls.slice(); calls.length=0;
+  S.pin=null; rdClose(); render(); await w(80); const clear=calls.slice(); calls.length=0;
+  S.pin=null; render(); await w(60); const still=calls.length;
+  delete window.insHarmFollow; return {idle,sel,again,paged,fwd,swap,clear,still};});
+ ok(hook.sel.join()==='hy:'+hook.sel[0].split(':')[1]&&hook.sel.length===1&&hook.again===0&&hook.paged===0&&hook.fwd===0&&hook.swap.length===1&&/^sab:/.test(hook.swap[0])&&hook.clear.join()==='idle'&&hook.still===0,
+  'HOOK: insHarmFollow(sel,r) is told once when the focus changes and once, with null, when it clears, and never for a render that leaves it, a page, a screen or an arrow, '+JSON.stringify(hook));
 
  /* NO STACK AND NO FOLD, 30 November. His words: "anything that is beneath a
     summary panel, like where it says justification, entitlement, etc., we're
@@ -412,7 +531,7 @@ async function gate(browser,file,ok){
     rungs:rungs.length, low:rungs.filter(r=>r.getBoundingClientRect().height<44).length,
     bare:rungs.filter(r=>r.classList.contains('ich-up')?[...r.querySelectorAll('.ich-c')].some(c=>!c.getAttribute('data-tip')):!(r.querySelector('.ich-k')||{getAttribute:()=>''}).getAttribute('data-tip')).length,
     head:!!document.querySelector('#inspath .ich-h[data-tip]'),
-    sum:!!document.querySelector('#insight .ins-conv,#insight .ins-none')});
+    sum:!!document.querySelector('#insight .ins-conv,#insight .ins-none,#insight .ins-wave')});
    /* OVERRIDDEN, 2 December: "remove the right rail from the mini
       dashboard." The column is Full's only again, STV.full true below is
       where it is checked; on Simple (the pass this loop is on right now
@@ -433,7 +552,7 @@ async function gate(browser,file,ok){
     STV.dash=true; setTab(TAB.STORY); render(); await new Promise(z=>setTimeout(z,120));
     const fs=[...document.querySelectorAll('#rpanel>.lsec')].filter(vis).sort((a,b)=>a.getBoundingClientRect().top-b.getBoundingClientRect().top);
     o.full={col:vis(document.getElementById('rcol')), first:fs.length?fs[0].getAttribute('data-sec'):'',
-     rungs:document.querySelectorAll('#inspath .ich-r').length, sum:!!document.querySelector('#insight .ins-conv,#insight .ins-none')};
+     rungs:document.querySelectorAll('#inspath .ich-r').length, sum:!!document.querySelector('#insight .ins-conv,#insight .ins-none,#insight .ins-wave')};
     STV.dash=was; setTab(TAB.STORY); render();}}
   return out;});
  const wrong=every.filter(e=>e.nm==='Journal'
@@ -619,7 +738,7 @@ async function gate(browser,file,ok){
  await ph.waitForTimeout(400);
  const fit=await ph.evaluate(()=>{
   const de=document.documentElement, W=innerWidth;
-  const els=[...document.querySelectorAll('#insdisp,#insight .ins-id,#insight .ins-rd,.ins-pager,#bRel,#inspath .ich-r,#insight .ins-p')];
+  const els=[...document.querySelectorAll('#insdisp,#insight .ins-id,#insight .ins-rd,.ins-pager,#bRel,#inspath .ich-r,#insight .ins-pg[data-on] .ins-p')];
   const lo=Math.min.apply(null,els.map(e=>e.getBoundingClientRect().left)), hi=Math.max.apply(null,els.map(e=>e.getBoundingClientRect().right));
   const ins=document.getElementById('insight'); const f=document.querySelector('#rpanel .lsec[data-sec="you"]');
   const fr=f.getBoundingClientRect();

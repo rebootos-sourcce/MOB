@@ -88,6 +88,13 @@
    the same four registers: two controls that set one thing is the defect
    the 27 November ruling names. */
 var INS_SEL=null, INS_PENDING=null, INS_PAGE=0, INS_KEY='', INS_OUT=null;
+/* THE LATERAL PAGE, 4 December. INS_PAGE is still the register (0 to 4, what
+   the voice and the pager's rings count). INS_SUB is the screen inside it, 0
+   unless a register's words run past the fixed screen and continue on the
+   next. INS_SUBS says how many screens each register took at this width, and
+   INS_FLAT lists every screen in order, {reg, sub}, which is what back and
+   forward walk. INS_FKEY is the last focus the harmonic hook was told. */
+var INS_SUB=0, INS_SUBS=[], INS_FLAT=[], INS_FKEY=null;
 /* which registers of this selection have been on screen, so the pager can
    draw a read one apart from one still ahead. In memory only, and keyed by
    the selection, so a new selection starts unread. */
@@ -201,21 +208,26 @@ function insParaOk(p){
 function insParaHtml(p){
  return '<p class="ins-p src-ai"><b>'+esc(p.h)+'</b> '
   +p.segs.map(insSegHtml).join(' ')+'</p>';}
-/* NOTHING SELECTED IS A MARK, NOT TWO PRINTED SENTENCES, Imprints pass, 4
-   December. On the Imprints page the rail said "Nothing selected. Pick an
-   address, a pattern or a row below to read it here." in the Insight display
-   and the same two sentences again in Selection under it, so the first thing
-   the rail offered a person was four lines about itself. The display holds an
-   empty halo now (GL_HALO, ui/component.js: a ring with nothing in it), and
-   the two sentences are its tooltip, reached on hover, tap and focus. It is
-   still the empty state, declared as one (data-say), and it still has no
-   press: outside the Journal, whose own #insnone button opens typing
-   (stConvSumHtml, ui/storyui.js), this block was never a control, and making
-   it one now would be behaviour nobody asked for. */
+/* OVERRIDDEN, 4 December, same day, by the owner's brief (R13, R31): the empty
+   halo and its tooltip of "Nothing selected" that the Imprints pass drew here
+   (a ring with nothing in it, GL_HALO, its two sentences on hover) is replaced
+   by the wave below. The halo's reasoning stands, the mark carries the empty
+   state and the sentences are reached on hover, tap and focus, and so does the
+   declaration of an empty state (data-say). What changed is the words: they
+   said "Nothing selected" beside a Selection card that could stand open, and
+   the brief rules that contradiction out. */
+/* THE IDLE PANEL, 4 December (brief R13, R31). Nothing is picked, so nothing is
+   claimed: a slow wave, ring and not fill, that invites a pick. It says no
+   selection exists, reads nothing, and is never drawn while one does. What
+   puts a reading here is the glossary's ('insight wave'), on hover, tap and
+   focus, and it is the wave's accessible name. It is still under the Quiet
+   switch and under reduced motion (shell/head.html, .ins-wave). */
 function insNoneHtml(){
- return '<div class="ins-none ins-nil" data-say="empty" tabindex="0" role="img" aria-label="Nothing selected"'
-  +' data-tip-k="Nothing selected" data-tip="Pick an address, a pattern or a row below to read it here.">'
-  +'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+GL_HALO+'"/></svg></div>';}
+ var say=unpackOf('insight wave')||'No pattern is picked. Pick one and Source AI reads it here.';
+ var wv='M0 28C20 8 40 8 60 28S100 48 120 28S160 8 180 28S220 48 240 28S280 8 300 28S340 48 360 28S400 8 420 28S460 48 480 28';
+ return '<div class="ins-wave" data-say="empty" tabindex="0" role="img" aria-label="'+esc(say)+'" data-tip-k="Insight" data-tip="'+esc(say)+'">'
+  +'<svg viewBox="0 0 240 56" preserveAspectRatio="none" aria-hidden="true" focusable="false">'
+  +'<g class="ins-wv"><path d="'+wv+'"/><path class="w2" d="'+wv+'" transform="translate(-40 0)"/></g></svg></div>';}
 /* WHERE THE INSIGHT AUDIO BUTTON ATTACHES. The unmerged branch (50c53a04)
    adds a button that speaks one paragraph and opens its release. This is the
    one slot it goes in, called with what is on screen, and it draws nothing
@@ -247,16 +259,88 @@ function insPagesOf(out){
  if(w&&m&&w.paras[0])m.paras.forEach(function(p){
   for(var i=0;i<p.segs.length;i++)if(/^It joins /.test(p.segs[i].text)){w.paras[0].segs.push(p.segs[i]); p.segs.splice(i,1); break;}});
  return pages;}
-/* a register: Source AI's mark and the register's name, then its words. The
-   page's own heading replaces the bold label each paragraph opened on, which
-   said the same name a second time. */
+/* A SCREEN OF A REGISTER: Source AI's mark and the register's name, then its
+   words. The page's own heading replaces the bold label each paragraph opened
+   on, which said the same name a second time. A register that continues
+   repeats the mark and name and says which part it is to a screen reader;
+   the sighted reader has the pager's pips. */
+function insRegTip(pg){
+ var g=pg.reg==='inversion'?unpackOf('the inversion'):'';
+ return pg.tip+'.'+(g?' '+g:'');}
+function insSecHtml(pg,reg,sub,subs,inner){
+ var nm=insRegName(pg);
+ return '<section class="ins-pg" data-pg="'+reg+'" data-sub="'+sub+'" data-reg="'+esc(pg.reg||'')+'"'
+  +(subs>1?' aria-label="'+esc(nm+', part '+(sub+1)+' of '+subs)+'"':'')+'>'
+  +'<div class="ins-rg">'+srcMark()+'<span class="ins-rn" tabindex="0" data-tip-k="'+esc(nm)+'" data-tip="'+esc(insRegTip(pg))+'">'+esc(nm)+'</span></div>'
+  +'<p class="ins-p src-ai">'+inner+'</p></section>';}
+/* the clauses of a page, every paragraph's, in order: the unit a screen is
+   filled with, and never cut inside */
+function insAtoms(pg){
+ /* a paragraph the one door refuses (Stage 5, insParaOk) is not drawn, here as everywhere */
+ var a=[]; pg.paras.forEach(function(p){if(!insParaOk({segs:p.segs}))return; p.segs.forEach(function(sg){a.push({html:insSegHtml(sg),text:sg.text});});});
+ return a;}
+/* THE TRACK, 4 December: every register on one row, one screen wide each,
+   slid sideways. Built a screen a register and then fitted (insPaginate). */
 function insPagesHtml(pages){
  return '<div class="ins-pgs">'+pages.map(function(pg,i){
-  var nm=insRegName(pg);
-  return '<section class="ins-pg" data-pg="'+i+'" data-reg="'+esc(pg.reg||'')+'"'+(i===INS_PAGE?' data-on="1"':'')+'>'
-   +'<div class="ins-rg">'+srcMark()+'<span class="ins-rn" tabindex="0" data-tip-k="'+esc(nm)+'" data-tip="'+esc(pg.tip+'.')+'">'+esc(nm)+'</span></div>'
-   +pg.paras.map(function(p){return insParaOk({segs:p.segs})?'<p class="ins-p src-ai">'+p.segs.map(insSegHtml).join(' ')+'</p>':'';}).join('')
-   +'</section>';}).join('')+'</div>';}
+  return insSecHtml(pg,i,0,1,insAtoms(pg).map(function(x){return x.html;}).join(' '));}).join('')+'</div>';}
+/* THE FLAT LIST OF SCREENS, and where the current one is in it */
+function insFlatten(){
+ INS_FLAT=[]; var L=INS_OUT?INS_OUT.pages.length:0;
+ for(var i=0;i<L;i++)for(var j=0;j<(INS_SUBS[i]||1);j++)INS_FLAT.push({reg:i,sub:j});}
+function insFlatAt(reg,sub){
+ for(var i=0;i<INS_FLAT.length;i++)if(INS_FLAT[i].reg===reg&&INS_FLAT[i].sub===sub)return i;
+ return 0;}
+/* A REGISTER THAT DOES NOT FIT CONTINUES, never scrolls, never shrinks and is
+   never cut (the owner's brief, R08: "Vertical scrolling: Replace with lateral
+   pagination, no vertical scroll in the Insight experience."). Measured on the
+   screen as it is drawn: a section is the height of the screen, so its
+   content running past it is exactly "does not fit". The register's clauses
+   go in one at a time and a new screen starts at the clause that overflows. A
+   single clause taller than the whole screen, which no record holds at any
+   width measured, is split at a word so the rule holds even then. A hidden
+   rail measures nothing and is fitted on its next render. */
+function insWordParts(text,fits){
+ var w=String(text).split(/\s+/), out=[], i=0;
+ while(i<w.length){
+  var lo=1, hi=w.length-i, best=1;
+  while(lo<=hi){var mid=(lo+hi)>>1; if(fits(esc(w.slice(i,i+mid).join(' ')))){best=mid; lo=mid+1;} else hi=mid-1;}
+  out.push(esc(w.slice(i,i+best).join(' '))); i+=best;}
+ return out;}
+function insPaginate(){
+ var rd=document.getElementById('insrd'); if(!rd||!INS_OUT)return false;
+ var tr=rd.querySelector('.ins-pgs'); if(!tr||!rd.clientWidth||!rd.clientHeight)return false;
+ var secs=[].slice.call(tr.children), subs=[];
+ secs.forEach(function(sec,i){
+  var pg=INS_OUT.pages[i], p=sec.querySelector('.ins-p'), atoms=insAtoms(pg);
+  var fits=function(h){p.innerHTML=h; return sec.scrollHeight<=sec.clientHeight+1;};
+  if(fits(atoms.map(function(x){return x.html;}).join(' '))){subs[i]=1; return;}
+  var groups=[], cur=[];
+  atoms.forEach(function(a){
+   if(cur.length&&fits(cur.concat([a.html]).join(' '))){cur.push(a.html); return;}
+   if(cur.length){groups.push(cur); cur=[];}
+   if(fits(a.html)){cur=[a.html]; return;}
+   var parts=insWordParts(a.text,fits); cur=[parts.pop()]; parts.forEach(function(x){groups.push([x]);});});
+  if(cur.length)groups.push(cur);
+  subs[i]=groups.length;
+  sec.insertAdjacentHTML('beforebegin',groups.map(function(g,j){return insSecHtml(pg,i,j,groups.length,g.join(' '));}).join(''));
+  sec.parentNode.removeChild(sec);});
+ INS_SUBS=subs; insFlatten();
+ if(INS_PAGE>=subs.length)INS_PAGE=0;
+ if(INS_SUB>=(subs[INS_PAGE]||1))INS_SUB=0;
+ return true;}
+/* the track slid to the current screen, or set there with no slide (a new
+   build of the track is not a movement). Quiet and reduced motion never slide
+   either, in the stylesheet, so the screen simply changes. */
+function insTrack(slide){
+ var tr=document.querySelector('#insrd .ins-pgs'); if(!tr)return;
+ var fp=insFlatAt(INS_PAGE,INS_SUB);
+ if(!slide)tr.classList.add('ins-nt');
+ tr.style.setProperty('--fp',fp);
+ tr.querySelectorAll('.ins-pg').forEach(function(sec){
+  var on=+sec.getAttribute('data-pg')===INS_PAGE&&+sec.getAttribute('data-sub')===INS_SUB;
+  if(on)sec.setAttribute('data-on','1'); else sec.removeAttribute('data-on');});
+ if(!slide){void tr.offsetWidth; tr.classList.remove('ins-nt');}}
 /* THE HEADER, ONE LINE: the ring, the name, the percent. The kind rides on
    the ring, a 44 pixel target round a 24 pixel ring, with the glossary's
    meaning on hover, tap and focus. An overshot pattern says what overshot
@@ -278,15 +362,6 @@ function insFit(){
  el.classList.remove('ins-wrap');
  for(var z=16;z>=14;z-=0.5){el.style.fontSize=z+'px'; if(el.scrollWidth<=el.clientWidth+0.5)return;}
  el.style.fontSize='14px'; el.classList.add('ins-wrap');}
-/* the screen says there is more below its edge by drawing it, a fade at the
-   foot, and stops saying so at the end */
-function insMore(){
- var rd=document.getElementById('insrd'), ins=document.getElementById('insight'); if(!rd||!ins)return;
- ins.classList.toggle('more',rd.scrollHeight-rd.clientHeight-rd.scrollTop>4);}
-/* A RENDER REBUILDS THE SCREEN, and render runs on every press anywhere, so
-   the place a person had read down to is kept for the same selection */
-var INS_TOP={key:'',top:0};
-function insKeep(){var rd=document.getElementById('insrd'); if(rd&&INS_TOP.key===INS_KEY&&INS_TOP.top)rd.scrollTop=INS_TOP.top;}
 
 function railInsight(r){
  var host=document.getElementById('insight'); if(!host)return;
@@ -306,17 +381,18 @@ function railInsight(r){
  INS_OUT=null;
  /* a record nobody has read says nothing here: the doors are the one thing
     that speaks (#start), and a zero nobody entered is not a reading */
- if(r.unread){INS_KEY=''; host.innerHTML=''; if(slot)slot.innerHTML=''; return;}
+ if(r.unread){INS_KEY=''; insFollow(null,r); host.innerHTML=''; if(slot)slot.innerHTML=''; return;}
  var sel=insSelNow();
  /* a selection that was put down and picked up again is a new selection, so it
     starts on its first page: the key is forgotten whenever nothing is read */
- if(!sel){INS_KEY=''; host.innerHTML=insNoneHtml(); if(slot)slot.innerHTML=''; return;}
+ if(!sel){INS_KEY=''; insFollow(null,r); host.innerHTML=insNoneHtml(); if(slot)slot.innerHTML=''; return;}
  var ctx=insCtx();
  var out=insightRead(sel,r,insGraph(),ctx);
- if(!out.ok){INS_KEY=''; host.innerHTML=insNoneHtml(); if(slot)slot.innerHTML=''; return;}
- if(out.id.key!==INS_KEY){INS_KEY=out.id.key; INS_PAGE=0;}
+ if(!out.ok){INS_KEY=''; insFollow(null,r); host.innerHTML=insNoneHtml(); if(slot)slot.innerHTML=''; return;}
+ if(out.id.key!==INS_KEY){INS_KEY=out.id.key; INS_PAGE=0; INS_SUB=0;}
  if(INS_PAGE>=out.pages.length)INS_PAGE=0;
  var pages=insPagesOf(out); out.pages=pages; INS_OUT=out;
+ insFollow(sel,r);
  (INS_SEEN[INS_KEY]=INS_SEEN[INS_KEY]||{})[INS_PAGE]=1;
  /* THE RECEIPT. A mask or an archetype reached here from its own cell on the
     squarified treemap, round <ana-squarified-treemap>, his words on Mockup
@@ -331,8 +407,22 @@ function railInsight(r){
  host.innerHTML=insIdHtml(sel,r,out,srcAttr)
   +'<div class="ins-rd" id="insrd" tabindex="0" role="group" aria-roledescription="carousel"'
    +' aria-label="Source AI\'s reading of '+esc(out.id.title)+'">'+insPagesHtml(pages)+'</div>';
- insKeep(); insFit(); insMore();
+ /* fit the registers to the screen, then set the track where the reader is,
+    with no slide: a render is not a movement */
+ INS_SUBS=[]; insFlatten(); insPaginate(); insTrack(false); insFit();
  if(slot)slot.innerHTML=insightAudioSlot(out,r);}
+/* THE HOOK THE SOUND BUILT ON, 4 December. insHarmFollow(sel,r) is told when
+   the focused selection changes, and when it clears (sel null: idle), and at
+   no other time: not on a page, a continuation screen, a mark for release or
+   any render that leaves the focus where it was. The first call after a load
+   is the first idle or the first selection. The Journal does not call, since
+   it reads no selection there and leaves the focus where it stands. Whoever
+   implements it owns it; this file only says when. */
+function insFollow(sel,r){
+ var k=sel?insSelKey(sel):'';
+ if(k===INS_FKEY)return;
+ INS_FKEY=k;
+ if(typeof insHarmFollow==='function')insHarmFollow(sel,r);}
 
 /* ---------- the pager, under Release at the foot of the Chain ---------- */
 /* back, one ring a register on one line, forward. Each ring is a 44 pixel
@@ -346,58 +436,62 @@ function insPagerHtml(){
   +'<button type="button" class="ins-pb" data-dir="-1">'+svgI(INS_BACK)+'</button>'
   +'<div class="ins-trk">'+out.pages.map(function(pg,i){var nm=insRegName(pg);
     return '<button type="button" class="ins-dot" data-pg="'+i+'" aria-label="'+esc(pg.aria)+'"'
-     +' data-tip-k="'+esc(nm)+'" data-tip="'+esc(pg.tip+'.')+'"><i></i></button>';}).join('')+'</div>'
+     +' data-tip-k="'+esc(nm)+'" data-tip="'+esc(insRegTip(pg))+'"><i></i><u class="ins-sp" aria-hidden="true"></u></button>';}).join('')+'</div>'
   +'<button type="button" class="ins-pb" data-dir="1">'+svgI(INS_FWD)+'</button></div>';}
+/* THE POSITION, SAID HONESTLY. A register that took more than one screen at
+   this width draws a pip a screen under its ring, the one on screen wider;
+   a register on one screen draws none. The pips are rings too. The same
+   position is on the ring's hover and tap, and on a screen reader's label
+   for back and forward, so nothing rides on the drawing alone. */
+function insPartWord(reg,sub){
+ var n=INS_SUBS[reg]||1; return n>1?'part '+(sub+1)+' of '+n:'';}
 function insPagerPaint(){
  var pg=document.querySelector('.ins-pager'); if(!pg||!INS_OUT)return;
- var L=INS_OUT.pages.length, n=INS_PAGE, seen=INS_SEEN[INS_KEY]||{};
+ var L=INS_FLAT.length, f=insFlatAt(INS_PAGE,INS_SUB), n=INS_PAGE, seen=INS_SEEN[INS_KEY]||{};
  pg.querySelectorAll('.ins-pb').forEach(function(b){
-  var d=+b.getAttribute('data-dir'), to=n+d, word=d<0?'Back':'Forward';
+  var d=+b.getAttribute('data-dir'), to=f+d, word=d<0?'Back':'Forward';
   if(to<0||to>=L){b.setAttribute('aria-disabled','true'); b.removeAttribute('data-go');
    b.setAttribute('aria-label',word+', none'); b.setAttribute('data-tip-k',word); b.setAttribute('data-tip','This is the '+(d<0?'first':'last')+' page.'); return;}
-  var nm=insRegName(INS_OUT.pages[to]);
+  var t=INS_FLAT[to], nm=insRegName(INS_OUT.pages[t.reg]), part=insPartWord(t.reg,t.sub);
   b.removeAttribute('aria-disabled'); b.setAttribute('data-go',to);
-  b.setAttribute('aria-label',word+', '+nm); b.setAttribute('data-tip-k',word); b.setAttribute('data-tip',INS_OUT.pages[to].tip+'.');});
- pg.querySelectorAll('.ins-dot').forEach(function(d){var i=+d.getAttribute('data-pg');
+  b.setAttribute('aria-label',word+', '+nm+(part?', '+part:'')); b.setAttribute('data-tip-k',word);
+  b.setAttribute('data-tip',INS_OUT.pages[t.reg].tip+'.'+(part?' '+insCap1(part)+'.':''));});
+ pg.querySelectorAll('.ins-dot').forEach(function(d){var i=+d.getAttribute('data-pg'), subs=INS_SUBS[i]||1, pg0=INS_OUT.pages[i];
   if(i===n)d.setAttribute('aria-current','true'); else d.removeAttribute('aria-current');
-  d.classList.toggle('seen',!!seen[i]&&i!==n);});}
-/* the register on screen, lit, and the pager told. Nothing is rebuilt. */
-function insSync(n){
- INS_PAGE=n; (INS_SEEN[INS_KEY]=INS_SEEN[INS_KEY]||{})[n]=1;
- document.querySelectorAll('#insight .ins-pg').forEach(function(p){
-  if(+p.getAttribute('data-pg')===n)p.setAttribute('data-on','1'); else p.removeAttribute('data-on');});
- insPagerPaint();}
-/* A PAGE PRESS SCROLLS THE SCREEN TO THAT REGISTER, and the scroll it causes
-   is the press's and not the reader's, so it never relights a register on
-   its way. It is ignored until it arrives, at the register or at the end of
-   the screen, whichever is nearer, and not for a fixed time: measured on a
-   short last pair, a press on the third register could not lift it to the
-   top, the screen stopped at its end, and a guard that ran out on a clock
-   then read that end as the fourth register and lit the wrong one. */
-var INS_JUMP={t:0,top:0};
+  d.classList.toggle('seen',!!seen[i]&&i!==n);
+  var sp=d.querySelector('.ins-sp'), h='';
+  if(sp){for(var j=0;j<subs&&subs>1;j++)h+='<b'+(i===n&&j===INS_SUB?' class="on"':'')+'></b>'; sp.innerHTML=h;}
+  d.setAttribute('data-tip',insRegTip(pg0)+(subs>1?' It runs over '+subs+' screens.':''));});}
+/* the screen shown, lit, slid to, and the pager told. Nothing is rebuilt.
+   slide is false for a build of the track, true for a press. */
+function insSync(n,sub){
+ INS_PAGE=n; INS_SUB=sub||0; (INS_SEEN[INS_KEY]=INS_SEEN[INS_KEY]||{})[n]=1;
+ insTrack(true); insPagerPaint();}
+/* A PAGE PRESS GOES TO THE REGISTER'S FIRST SCREEN. The voice, the rings and
+   the arrow keys of a register all come through here; back and forward step
+   the flat list of screens (insGo) so a continuation is reached by the same
+   control and never by a scroll. */
 function insPage(n){
  if(!INS_OUT)return;
- n=Math.max(0,Math.min(INS_OUT.pages.length-1,n));
- var rd=document.getElementById('insrd'), sec=rd&&rd.querySelector('.ins-pg[data-pg="'+n+'"]');
- if(sec){var to=Math.max(0,Math.min(sec.offsetTop,rd.scrollHeight-rd.clientHeight));
-  INS_TOP.key=INS_KEY; INS_TOP.top=to;
-  if(Math.abs(rd.scrollTop-to)>2){INS_JUMP={t:Date.now(),top:to};
-   var still=matchMedia('(prefers-reduced-motion:reduce)').matches||document.body.classList.contains('rm');
-   rd.scrollTo({top:to,behavior:still?'auto':'smooth'});}}
- insSync(n);}
-/* reading down the screen by hand moves the lit register with the eye, and
-   the end of the screen is the last register even when it is too short to
-   reach the top */
-document.addEventListener('scroll',function(e){
- if(!e.target||e.target.id!=='insrd')return;
- var rd=e.target; INS_TOP.key=INS_KEY; INS_TOP.top=rd.scrollTop; insMore();
- if(INS_JUMP.t){if(Math.abs(rd.scrollTop-INS_JUMP.top)<=2||Date.now()-INS_JUMP.t>1500)INS_JUMP.t=0; return;}
+ insSync(Math.max(0,Math.min(INS_OUT.pages.length-1,n)),0);}
+function insGo(fp){
+ if(!INS_OUT||!INS_FLAT.length)return;
+ var t=INS_FLAT[Math.max(0,Math.min(INS_FLAT.length-1,fp))]; insSync(t.reg,t.sub);}
+function insLat(d){insGo(insFlatAt(INS_PAGE,INS_SUB)+d);}
+/* a new width or height is a new screen, so the registers are fitted again and
+   the reader is kept where they were, if that screen still exists */
+function insRefit(){
+ var tr=document.querySelector('#insrd .ins-pgs'); if(!tr||!INS_OUT)return;
+ var reg=INS_PAGE, sub=INS_SUB;
+ tr.outerHTML=insPagesHtml(INS_OUT.pages);
+ INS_SUBS=[]; insFlatten(); insPaginate();
+ INS_PAGE=reg; INS_SUB=sub; if(INS_PAGE>=INS_OUT.pages.length)INS_PAGE=0; if(INS_SUB>=(INS_SUBS[INS_PAGE]||1))INS_SUB=0;
+ insTrack(false); insPagerPaint();}
+var INS_RZ=0;
+addEventListener('resize',function(){
+ insFit();
  if(!INS_OUT)return;
- var n=0, end=rd.scrollTop+rd.clientHeight>=rd.scrollHeight-4;
- rd.querySelectorAll('.ins-pg').forEach(function(p){if(p.offsetTop<=rd.scrollTop+48)n=+p.getAttribute('data-pg');});
- if(end)n=INS_OUT.pages.length-1;
- if(n!==INS_PAGE)insSync(n);},true);
-addEventListener('resize',function(){insFit(); insMore();});
+ clearTimeout(INS_RZ); INS_RZ=setTimeout(insRefit,150);});
 
 /* ============================================================
    THE STACK, UNNESTED
@@ -439,14 +533,14 @@ document.addEventListener('click',function(e){
  var dot=t.closest('.ins-dot[data-pg]');
  if(dot){insPage(+dot.getAttribute('data-pg')); return;}
  var pb=t.closest('.ins-pb');
- if(pb){if(pb.hasAttribute('data-go'))insPage(+pb.getAttribute('data-go')); return;}
+ if(pb){if(pb.hasAttribute('data-go'))insGo(+pb.getAttribute('data-go')); return;}
  if(t.closest('#bRel')){insRelOpen(insSelNow()); return;}},false);
 /* arrow keys page the reading when it has the focus */
 document.addEventListener('keydown',function(e){
  var rd=e.target&&e.target.closest?e.target.closest('#insrd'):null;
  if(!rd||!INS_OUT)return;
- if(e.key==='ArrowRight'){e.preventDefault(); insPage(INS_PAGE+1);}
- else if(e.key==='ArrowLeft'){e.preventDefault(); insPage(INS_PAGE-1);}});
+ if(e.key==='ArrowRight'){e.preventDefault(); insLat(1);}
+ else if(e.key==='ArrowLeft'){e.preventDefault(); insLat(-1);}});
 /* a swipe across the reading pages it, the main gesture on a phone */
 (function(){
  var X=null, Y=null;
@@ -456,5 +550,5 @@ document.addEventListener('keydown',function(e){
  document.addEventListener('pointerup',function(e){
   if(X===null||!INS_OUT)return;
   var dx=e.clientX-X, dy=e.clientY-Y; X=null;
-  if(Math.abs(dx)>40&&Math.abs(dx)>2*Math.abs(dy))insPage(INS_PAGE+(dx<0?1:-1));},true);
+  if(Math.abs(dx)>40&&Math.abs(dx)>2*Math.abs(dy))insLat(dx<0?1:-1);},true);
  document.addEventListener('pointercancel',function(){X=null;},true);})();
