@@ -1,4 +1,4 @@
-/* Quick Release boundary source probe. node tools/quick-release-response-check.js
+/* Quick Release boundary source probe. node tests/quick-release-response.js
    Uses exact native planning functions, synthetic addresses and a deliberately
    mocked safety decision. No actual provider or semantic acceptance. */
 'use strict';

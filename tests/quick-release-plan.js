@@ -1,5 +1,5 @@
 /* Isolated source-level Quick Release planning probe. Run from repository root:
-   node tools/quick-release-plan-check.js
+   node tests/quick-release-plan.js
    Real native planning functions, synthetic addresses, mocked allowance and
    host operations. Not a browser, server, or full release acceptance gate. */
 'use strict';

@@ -1,5 +1,6 @@
 {
   "about": [
+    "Added 4 December: Quick Release's own checks, moved from tools/ to tests/ (Release plan R3.0), floors read off local runs at the branch release-flagship-20261204 on main 2921dfa7 plus that branch: quick-release-plan 70, quick-release-response 56, quick-release-lifecycle 220 and quick-release-native-safety 24 in gates-fast; quick-release-compose 2145, quick-release-usage 16 and quick-release-browser 67 nightly. Each 0 failed.",
     "Added 4 December: relflagship 67, the Release flagship engine half (tests/relflagship.js, 67 passed, 0 failed, read off a local run at the branch release-flagship-20261204), and protocol 18, End charges only what was said, moved from inside the nightly functional to gates-browser on every push (18 passed, 0 failed, same run). And relguards 16 with a ceiling of 2 expected red: Quiet stills the release and the reminder stays out of a run (tests/relguards.js, 16 passed, 0 failed, 2 expected red, same branch; the two fixed guards read 6 failed on the unfixed build, the known bad case), and the Audiobook line drawn before its voice is asked for, held red at both widths until plan R4.1 lands on top of Quick Release.",
     "Lowered 4 December, pct 558 to 486 and unpack 874 to 832, with the 27 November Summary rebuild landing on main (the plate, the coherence ring, What is running and the blueprint card struck from the Summary on his ruling). Proved, not assumed, on one machine the same hour: main's own build bf85d3f3 under main's own gates reads pct 558 passed, 0 failed and unpack 874 passed, 0 failed; the merged build under the merged gates reads 486 and 832, 0 failed. pct, logged per surface on both builds: every one of the 36 percent readings that left is on the Summary (the coherence plate and the five #sumrun bars, three people, two widths), two checks each (F and A), 72; no other surface moved by one reading. unpack, every check name logged on both builds: 46 left, all inside the struck blueprint card (34 per term, 8 'the card names'), the sign chips' drill (2) and the Reading's 'blueprint' (2); 4 came in, 'every bar in the stack carries its meaning' (2) and one more rail row tooltip (the stack carries 10 rows to the old rail's 9). No check on anything a person can still reach was let off.",
     "Added 30 November: sumtalk 34, with the Summary rebuild landing on main (cherry-picked from summary-rebuild-27nov at 2e3bf6a4 onto c3baa41e). Read off its own green run on the merged tree: 34 passed, 0 failed. Proven on its branch against two known bad copies, one that writes a heard sentence to the journal and one that jumps the press to Discover; both fail it. Wired into deploy.yml gates-browser the same day so tools/orphans.js holds.",
@@ -251,7 +252,14 @@
     "audiobook": 13,
     "relflagship": 67,
     "protocol": 18,
-    "relguards": 16
+    "relguards": 16,
+    "quick-release-plan": 70,
+    "quick-release-response": 56,
+    "quick-release-lifecycle": 220,
+    "quick-release-native-safety": 24,
+    "quick-release-compose": 2145,
+    "quick-release-usage": 16,
+    "quick-release-browser": 67
   },
   "no_count": {
     "monitor": "all surfaces render"

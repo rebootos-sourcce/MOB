@@ -264,6 +264,19 @@ jobs:
       # main for that reason before its fix. Node only, about a second.
       - name: release flagship, engine half
         run: node tests/relflagship.js 2>&1 | tee "$RUNNER_TEMP/gates/relflagship.log"
+      # QUICK RELEASE'S OWN CHECKS, moved from tools/ to tests/ on 4 December
+      # (Release plan R3.0). They ran only in quick-release-native-regenerate,
+      # which fires on Quick Release's feature branch alone, so from the moment
+      # it merged nothing ran them. These four read the real planning source
+      # with mocked hosts and take seconds; the Release flagship's pairing
+      # change was caught by two of them before it merged. The sweep and the
+      # two browser checks are nightly, in gates-report.
+      - name: quick release plan, response, lifecycle and safety
+        run: |
+          node tests/quick-release-plan.js 2>&1 | tee "$RUNNER_TEMP/gates/quick-release-plan.log"
+          node tests/quick-release-response.js 2>&1 | tee "$RUNNER_TEMP/gates/quick-release-response.log"
+          node tests/quick-release-lifecycle.js 2>&1 | tee "$RUNNER_TEMP/gates/quick-release-lifecycle.log"
+          node tests/quick-release-native-safety.js 2>&1 | tee "$RUNNER_TEMP/gates/quick-release-native-safety.log"
       # THE VOICE PROTOTYPE'S READ ONLY LAYER, revived dormant 17 November
       # (#88 and #89, DECISIONS.md "The voice prototype's read only layer,
       # revived"). No screen calls it, so these five are the only thing that
@@ -312,7 +325,7 @@ jobs:
       # A gate that lost its tests still exits 0. The floors are in
       # tests/floors.json and are raised on purpose, never lowered to get green.
       - name: floors
-        run: node tools/floors.js --self-test && node tools/floors.js engine funnel-package plan-selfgrant anatomy records relflagship
+        run: node tools/floors.js --self-test && node tools/floors.js engine funnel-package plan-selfgrant anatomy records relflagship quick-release-plan quick-release-response quick-release-lifecycle quick-release-native-safety
 
   # The required browser gates, one job each, in parallel, each on its own
   # runner with the chromium that playwright 1.56.1 installs. CHROME carries
@@ -494,6 +507,12 @@ jobs:
           # the ritual reminder stays out of a run. Real Chromium at both
           # widths. New, so report only first.
           - { gate: relguards, timeout: 20, command: node tests/relguards.js }
+          # 4 December: Quick Release's slow sweep (every pattern through the
+          # rule reviewer, minutes) and its two browser checks, moved from
+          # tools/ (Release plan R3.0). New to this matrix, so report only.
+          - { gate: quick-release-compose, timeout: 30, command: node tests/quick-release-compose.js }
+          - { gate: quick-release-usage, timeout: 20, command: node tests/quick-release-usage.js }
+          - { gate: quick-release-browser, timeout: 20, command: node tests/quick-release-browser.js }
           # MOVED HERE FROM gates-browser, 2 December: the day smoke ruling at
           # the top of this file. Each kept the comment it had there, so its
           # history reads as it did. At alpha they move back up, by the list

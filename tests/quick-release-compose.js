@@ -1,4 +1,4 @@
-/* Quick Release generator gate. node tools/quick-release-compose-check.js [engine.js]
+/* Quick Release generator gate. node tests/quick-release-compose.js [engine.js]
    Runs engine/qrgen.js's qrCompose through the real binder (qrBindPassReview,
    qrBindResponse), the native heads, the request owner with the local
    transport and the rule reviewer, and the reviewed walker, on the built
