@@ -132,7 +132,7 @@ panel.set({source:'one',left:NaN});ok('invalid allowance fails closed',panel.sum
 panel.set({source:'one',left:400});
 panel.flag(false);
 const h=panel.html(panel.p,50);
-ok('prompt and exactly three count options',h.includes('What needs to be released?')&&(h.match(/<option/g)||[]).length===3&&h.includes('value="50" selected'));
+ok('header and exactly three count options',h.includes('>Quick release</label>')&&h.includes('placeholder="What you want to release."')&&(h.match(/<option/g)||[]).length===3&&h.includes('value="50" selected'));
 ok('text audio and start all disabled',/<textarea[^>]+disabled/.test(h)&&/disabled>Text/.test(h)&&/disabled>Audio/.test(h)&&/id="qr-go"[^>]+disabled/.test(h));
 ok('flag off: the panel says it is not available yet',h.includes('id="qr-unavailable"')&&h.includes('Not available yet.'));
 panel.flag(true);

@@ -29,7 +29,7 @@ function ok(c,msg){if(c){pass++;console.log('PASS '+msg);}else{fail++;console.er
     const state=await p.evaluate(()=>{
      const panel=document.querySelector('#strel .qr-panel'),sel=panel.querySelector('#qr-limit'),btns=Array.from(panel.querySelectorAll('.qr-controls button'));
      const ordinary=document.getElementById('strun'), budget=meterBudget(CURP);
-     return {personal:!showOnly(),prompt:panel.querySelector('label[for="qr-text"]').textContent,
+     return {personal:!showOnly(),prompt:panel.querySelector('label[for="qr-text"]').textContent,ph:panel.querySelector('#qr-text').placeholder,
       /* the flag is on since 4 December: the box is open, Audio stays off, and
          Text and Go are exactly what qrGoReady says for what is ticked now */
       disabled:(function(){const g=qrGoReady(CURP,stRelModel().sel.length);
@@ -39,7 +39,7 @@ function ok(c,msg){if(c){pass++;console.log('PASS '+msg);}else{fail++;console.er
       first:Math.min(budget.cap,25),above:!!(ordinary&&(panel.compareDocumentPosition(ordinary)&Node.DOCUMENT_POSITION_FOLLOWING)),
       ordinaryHeading:!!document.querySelector('#strel .st-rlhd'),ids:['qr-text','qr-limit','qr-go','qr-allowance'].every(id=>document.querySelectorAll('#'+id).length===1)};
     });
-    ok(state.personal&&state.prompt==='What needs to be released?',tag+'personal Imprints prompt');
+    ok(state.personal&&state.prompt==='Quick release'&&state.ph==='What you want to release.',tag+'personal Imprints header, the guidance in the placeholder');
     ok(state.disabled&&state.labels==='Text,Audio',tag+'box open, Audio off, Text and Go as qrGoReady says');
     ok(state.options==='25,50,100'&&state.value==='25',tag+'pattern options');
     ok(state.summary.startsWith(state.left+' ')&&state.summary.includes('(local estimate)')&&state.summary.includes(state.first+' maximum'),tag+'native allowance and bounded first run');

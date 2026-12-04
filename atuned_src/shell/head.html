@@ -6284,7 +6284,12 @@ body.tab-story.st-full #stsrc:empty{display:none}
    phone rule that folds it away until the column is in use */
 .st-rlhd{flex:0 0 auto}
 .qr-panel{display:flex;flex-direction:column;gap:8px;padding:0 0 14px;margin:0 0 12px;border-bottom:1px solid var(--edge)}
-.qr-prompt{color:var(--ink);font-weight:600;font-size:.95rem}
+.qr-prompt{display:flex;align-items:center;gap:6px;color:var(--ink);font-weight:600;font-size:.95rem}
+/* the release's own mark, in the accent and at the stroke the .st-mk lockup
+   draws it, at 16 because this header is a section's and not the page's */
+.qr-prompt svg{flex:none;width:16px;height:16px;fill:none;stroke:var(--accent);stroke-width:1.6;
+ stroke-linecap:round;stroke-linejoin:round}
+.qr-panel textarea::placeholder{color:var(--dim)}
 .qr-panel textarea,.qr-patterns select{width:100%;min-width:0;background:var(--panel);color:var(--ink);border:1px solid var(--edge-2);border-radius:var(--r-xs);font:inherit;padding:8px}
 .qr-panel textarea{resize:none;min-height:56px}
 .qr-controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.2fr);gap:6px;align-items:end}

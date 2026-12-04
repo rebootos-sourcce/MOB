@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4029 78ddf023 2026-12-04 15:53"><head><meta charset="utf-8">
+<html lang="en" data-build="v4030 590e49b9 2026-12-04 16:05"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -6284,7 +6284,12 @@ body.tab-story.st-full #stsrc:empty{display:none}
    phone rule that folds it away until the column is in use */
 .st-rlhd{flex:0 0 auto}
 .qr-panel{display:flex;flex-direction:column;gap:8px;padding:0 0 14px;margin:0 0 12px;border-bottom:1px solid var(--edge)}
-.qr-prompt{color:var(--ink);font-weight:600;font-size:.95rem}
+.qr-prompt{display:flex;align-items:center;gap:6px;color:var(--ink);font-weight:600;font-size:.95rem}
+/* the release's own mark, in the accent and at the stroke the .st-mk lockup
+   draws it, at 16 because this header is a section's and not the page's */
+.qr-prompt svg{flex:none;width:16px;height:16px;fill:none;stroke:var(--accent);stroke-width:1.6;
+ stroke-linecap:round;stroke-linejoin:round}
+.qr-panel textarea::placeholder{color:var(--dim)}
 .qr-panel textarea,.qr-patterns select{width:100%;min-width:0;background:var(--panel);color:var(--ink);border:1px solid var(--edge-2);border-radius:var(--r-xs);font:inherit;padding:8px}
 .qr-panel textarea{resize:none;min-height:56px}
 .qr-controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.2fr);gap:6px;align-items:end}
@@ -95339,8 +95344,19 @@ function qrPanelHtml(profile,limit,n,draft){
  limit=qrPanelLimit(limit);
  var g=qrGoReady(profile,n), off=g.ok?'':' disabled', said=g.ok?'':' aria-describedby="qr-unavailable"';
  return '<section class="qr-panel" aria-label="Quick Release">'
-  +'<label class="qr-prompt" for="qr-text">What needs to be released?</label>'
-  +'<textarea id="qr-text" rows="2"'+(QUICK_RELEASE_ENABLED?'':' disabled')+said+'>'+esc(typeof draft==='string'?draft:'')+'</textarea>'
+  /* A SECTION HEADER, NOT A SECOND BUTTON LABEL, Imprints pass, 4 December.
+     "What needs to be released?" sat in bold over the box and "Quick Release"
+     in bold on the button under it, so the panel read as the same thing said
+     twice with a box in between. The header names the section in sentence
+     case, beside the release's own mark (ST_MARK.r, ui/storyui.js: a ring,
+     never a fill), and what goes in the box is the box's placeholder, which
+     goes the moment a person types. The button keeps "Quick Release", the
+     owner's own capitals. Read off ST_MARK at call time, so a test that reads
+     this file alone draws the header without the mark. */
+  +'<label class="qr-prompt" for="qr-text">'
+  +(typeof ST_MARK!=='undefined'?'<svg viewBox="0 0 24 24" aria-hidden="true">'+ST_MARK.r+'</svg>':'')
+  +'Quick release</label>'
+  +'<textarea id="qr-text" rows="2" placeholder="What you want to release."'+(QUICK_RELEASE_ENABLED?'':' disabled')+said+'>'+esc(typeof draft==='string'?draft:'')+'</textarea>'
   /* Text is the one mode the reviewed session runs; Audio stays off, since
      nothing in it speaks and a story fragment sent to the voice is AR-22 */
   +'<div class="qr-controls"><button class="btn" type="button"'+(g.ok?' aria-pressed="true"':' disabled')+'>Text</button>'
@@ -126077,5 +126093,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="009547232"></div>
+<div id="eof" hidden data-len="009548428"></div>
 </body></html>

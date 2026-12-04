@@ -966,8 +966,19 @@ function qrPanelHtml(profile,limit,n,draft){
  limit=qrPanelLimit(limit);
  var g=qrGoReady(profile,n), off=g.ok?'':' disabled', said=g.ok?'':' aria-describedby="qr-unavailable"';
  return '<section class="qr-panel" aria-label="Quick Release">'
-  +'<label class="qr-prompt" for="qr-text">What needs to be released?</label>'
-  +'<textarea id="qr-text" rows="2"'+(QUICK_RELEASE_ENABLED?'':' disabled')+said+'>'+esc(typeof draft==='string'?draft:'')+'</textarea>'
+  /* A SECTION HEADER, NOT A SECOND BUTTON LABEL, Imprints pass, 4 December.
+     "What needs to be released?" sat in bold over the box and "Quick Release"
+     in bold on the button under it, so the panel read as the same thing said
+     twice with a box in between. The header names the section in sentence
+     case, beside the release's own mark (ST_MARK.r, ui/storyui.js: a ring,
+     never a fill), and what goes in the box is the box's placeholder, which
+     goes the moment a person types. The button keeps "Quick Release", the
+     owner's own capitals. Read off ST_MARK at call time, so a test that reads
+     this file alone draws the header without the mark. */
+  +'<label class="qr-prompt" for="qr-text">'
+  +(typeof ST_MARK!=='undefined'?'<svg viewBox="0 0 24 24" aria-hidden="true">'+ST_MARK.r+'</svg>':'')
+  +'Quick release</label>'
+  +'<textarea id="qr-text" rows="2" placeholder="What you want to release."'+(QUICK_RELEASE_ENABLED?'':' disabled')+said+'>'+esc(typeof draft==='string'?draft:'')+'</textarea>'
   /* Text is the one mode the reviewed session runs; Audio stays off, since
      nothing in it speaks and a story fragment sent to the voice is AR-22 */
   +'<div class="qr-controls"><button class="btn" type="button"'+(g.ok?' aria-pressed="true"':' disabled')+'>Text</button>'
