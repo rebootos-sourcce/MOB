@@ -1960,6 +1960,28 @@ g('18b \u00b7 undo');
     and the next group reads an empty field */
  E.undoPop();
  E.undoClear();
+ /* A RELEASE IS UNDONE WITH ITS CREDIT, 4 December. The release writes the
+    meter (the lines it opened, the dated firsts, the lifetime counts) and one
+    history row after its undoPush. The entry took neither, so an undone
+    release left the lines counted and the row in the history while the
+    Avatar's hover said undo restores meter.unique. Measured before the fix:
+    the meter and the one row identical before and after the undo. The write
+    is the same sequence ui/release.js runs, in the same order. */
+ E.pImport(JSON.stringify(E.blankProfile('history release')));
+ const pr=E.current(), m0=JSON.stringify(pr.meter), h0=pr.history.length;
+ const rk=[E.NODES[0].i+':limit',E.NODES[0].i+':truth'];
+ E.undoPush('the release at 1 addresses');
+ E.meterRun(pr,rk); pr.meter.relLines=(pr.meter.relLines||0)+2;
+ E.meterFirst(pr,'addr:'+E.NODES[0].i,'a first');
+ E.pSaveSnap();
+ const m1=JSON.stringify(pr.meter), h1=pr.history.length;
+ ok(m1!==m0&&h1===h0+1,'the release opened lines, dated a first and wrote a row, '+m1);
+ E.undoPop();
+ ok(JSON.stringify(E.current().meter)===m0,'undoing it takes the lines, the first and the counts back, '+JSON.stringify(E.current().meter));
+ ok(E.current().history.length===h0,'and the history row, '+E.current().history.length+' rows against '+h0);
+ E.redoPop();
+ ok(JSON.stringify(E.current().meter)===m1&&E.current().history.length===h1,'and redo puts both back');
+ E.undoClear();
 }
 
 g('19a \u00b7 the roster covers the scale');
