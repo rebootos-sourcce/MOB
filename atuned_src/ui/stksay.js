@@ -460,9 +460,20 @@ function fieldSayHold(){
 function fieldSayAbout(r){
  var sel=insSelNow();
  if(sel)return fieldSayAllowed(sel)&&insightRead(sel,r,fieldSayGraph(r),insCtx()).ok?{sel:sel,on:true}:null;
- if(S.tab!==TAB.FIELD)return null;
- var h=insByW(r.sabs||[])[0];
- return h?{sel:{kind:'sab',nm:h.nm},on:false}:null;}
+ /* THE FALLBACK IS EVERY RAIL'S, 5 December, not the Field's alone. When the
+    ring went to every page (6f4859ab) this line kept the old Field gate, so
+    with nothing picked the press refused everywhere else. That reads as a
+    hint on Body or Imprints, where the page itself picks; on Ritual and
+    Energetics nothing on the page can pick a pattern (a tap on the
+    Energetics figure opens a Compass pole, which the reading cannot read),
+    so the panel there was the idle wave and the Chain and the ring could
+    say nothing about either. Measured on Lance 15: fieldSayAbout returned
+    null on both while the Chain under it started from Micromanager. The
+    Journal never gets here (fieldSayIsRailButton). A plan that cannot see
+    saboteurs is refused here, by name, instead of after the press had
+    already selected one it would not read (fieldSayCurrent). */
+ var h=insByW(r.sabs||[])[0], hs=h?{kind:'sab',nm:h.nm}:null;
+ return hs&&fieldSayAllowed(hs)?{sel:hs,on:false}:null;}
 /* the pages as the panel draws them, insPagesOf, which moves the "It joins"
    sentence up to What it is: read off out.pages raw, the voice said that
    sentence on a different page from the one the screen showed it on */

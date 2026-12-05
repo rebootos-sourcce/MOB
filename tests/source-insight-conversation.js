@@ -98,6 +98,28 @@ async function main(){
     ok(await pg.evaluate(()=>S.tab===TAB.FIELD),'Navigation revokes Compass session');
    }
   }
+  /* RITUAL AND ENERGETICS, NOTHING PICKED, 5 December. Neither page has a
+     surface that picks a pattern (a tap on the Energetics figure opens a
+     Compass pole's drill, and Ritual's presses run rituals), so the ring's
+     own fallback, the pattern the Chain starts from, is the only way the
+     press can talk there. It was the Field's alone, and on these two pages
+     the press refused with "Pick an address or a pattern first." over a
+     Chain it could have read. The press selects that pattern first, so the
+     panel shows the reading it is saying, the way it already did on the
+     Field. */
+  for(const [name,tab] of [['Ritual','RITUAL'],['Energetics','ENERGETICS']]){
+   const want=await pg.evaluate(tab=>{setTab(TAB[tab]);S.pin=null;insClear();render();
+    const r=readSeenOf(CURP), h=insByW(r.sabs||[])[0];
+    return {key:h?'sab:'+h.nm:'',before:insSelNow()===null&&!document.querySelector('#insight .ins-id')};},tab);
+   const start=sent.length;
+   await pg.locator('#sumhello').click();
+   let heard=true; try{await listen();}catch(e){heard=false;}
+   const got=await pg.evaluate(()=>({tab:S.tab,key:STK_SAY.fscope&&STK_SAY.fscope.key,phase:STK_SAY.phase,
+    sel:insSelKey(insSelNow()),read:!!document.querySelector('#insight .ins-id')}));
+   ok(want.before&&want.key&&heard&&got.key===want.key&&got.sel===want.key&&got.read&&sent.length>start,
+    name+': with nothing picked the ring talks about the pattern the Chain starts from, and the panel reads it, '+JSON.stringify({want,got,heard}));
+   await pg.evaluate(()=>{stkSayIdle();setTab(TAB.FIELD);render();});await idle();
+  }
   const beforeExample=sent.length;
   await pg.evaluate(()=>{loadP(PEOPLE.findIndex(p=>!p.you));setTab(TAB.FIELD);const r=computeSeen();S.pin=r.sabs[0]||null;if(S.pin)runDrill(S.pin);render();});
   await pg.locator('#sumhello').click();await pg.waitForTimeout(500);

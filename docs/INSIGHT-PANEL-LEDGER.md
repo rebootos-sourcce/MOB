@@ -4,6 +4,16 @@ One block per slice of the owner's 4 December Insight Panel brief, in the
 brief's section 11 format. A slice appends its own block and leaves the
 others alone.
 
+## Where it stands, 5 December
+
+All five build slices are merged to main: A, the five registers, the
+inversion and the idle wave (ac7630e6); B, explore, back and mark for release
+(4f811325); C, the selection harmonic (afa54466); E, the trim variants and the
+field echo (78cd1859); D, the voice (910ab15b). Each slice's own "Next
+executable action" line below is what was next on the day it was written and
+is kept as written; none of them is open now. What is still open is the open
+defects each block names, and the follow up at the foot of this file.
+
 ## Slice C: the selection harmonic (R21 to R25)
 
 ```text
@@ -653,3 +663,28 @@ renderer TAB.FIELD actually calls (ui/panels.js, ui/ui.js), not by assuming
 from the name "the Field." The correction is in Decision and rationale,
 above, rather than only in a commit message, so a later reader does not
 repeat the same wrong turn.
+
+## Follow up, 5 December: the talk ring on Ritual and Energetics
+
+The owner, on the live app: "It looks like the ritual and the energy system in
+the insight panel have one main element left per." Measured before anything
+changed: with a selection, the panel on Ritual and on Energetics is the same
+markup as on Imprints, the Field, Body and Compass (identity, five registers,
+Parts, Chain, Release, pager, talk ring), and a Chain rung press fills it on
+all six. What differed is what a person can do there with nothing picked.
+Neither page has a surface that picks a pattern (a tap on the Energetics figure
+opens a Compass pole's drill, which the reading cannot read; Ritual's presses
+run rituals), so the panel stood as the idle wave and the Chain, and the talk
+ring refused with "Pick an address or a pattern first." Its fallback, the
+pattern the Chain starts from, was gated to the Field (`fieldSayAbout`,
+ui/stksay.js, the gate kept when 6f4859ab took the ring to every page).
+
+Fix: the fallback is every rail's. A plan that cannot see saboteurs is refused
+up front instead of after the press had selected one. Held by
+tests/source-insight-conversation.js, which failed on both pages before the
+fix and passes after.
+
+Not changed, and named: on Ritual the Insight section still stands under the
+accountability tracker, the 29 November team pick, because his round SW words
+put the tracker above the fold and tests/ritweek.js RW14 holds it there.
+
