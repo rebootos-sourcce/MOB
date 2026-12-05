@@ -13237,18 +13237,21 @@ const TABDEF=[
     by the split below). Being first here is still what makes it the opening
     of its section, since secGo sends a first visit to a section's first
     entry, and TABHOME below is where the app itself opens. */
- /* STORY, AND REFLECT BESIDE IT, 4 December. The door this entry carries
-    read Journal from 27 November; his words now: "we're going to have a new
-    tab called Story. Story is going to be our mini dashboard." Only the
-    word moved. TAB.STORY, the id story, tab-story, ui/storyui.js and every
-    ST and STV name are identity and keep their spelling, the Knowledge base
-    to Wisdom school precedent. The Full view, which read Journal too, is
-    Reflect, the team's pick from the board (cap-story-rename): it is where
-    a person reads back what they said against their imprints and commits
-    it, and a name that is not Journal again was the board's own ask. */
+ /* STORY, AND JOURNAL BESIDE IT, 4 December. The door this entry carries
+    read Journal from 27 November; his words then: "we're going to have a
+    new tab called Story. Story is going to be our mini dashboard." Only
+    the mini view's own word moved. TAB.STORY, the id story, tab-story,
+    ui/storyui.js and every ST and STV name are identity and keep their
+    spelling, the Knowledge base to Wisdom school precedent. The Full view
+    briefly read Reflect, the team's own pick (cap-story-rename), without
+    his sign-off; OVERRIDDEN, 5 December, his words: "you change the title
+    reflect from journal. I never asked for you to do that. Change it back
+    to journal." It reads Journal again. TAB.REFLECT is still the integer
+    that opens the Full view and still keeps its own name, identity only;
+    it names no surface a person reads. */
  {k:TAB.STORY,   id:'story', nm:'Story',     cls:'tab-story',   sec:'discover'},
  /* same host, same class: it is the same page in Full, see TAB.REFLECT */
- {k:TAB.REFLECT, id:'story', nm:'Reflect',   cls:'tab-story',   sec:'discover'},
+ {k:TAB.REFLECT, id:'story', nm:'Journal',   cls:'tab-story',   sec:'discover'},
  /* DISCOVER SPLITS IN TWO, 27 November. His ruling: the page becomes two
     subsections, Journal and Imprints. The Journal is the conversation with
     Source AI and the imprints just read; the Imprints page is the bank, the
