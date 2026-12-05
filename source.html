@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4100 c9a61e2a 2026-12-05 07:40"><head><meta charset="utf-8">
+<html lang="en" data-build="v4102 35d8c417 2026-12-05 08:12"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -2257,7 +2257,7 @@ body.punch .fb-v{background:var(--c);color:var(--on-flat);border-color:var(--c)}
    is still a button that opens its reading on the right; only where it sits
    and the shape it is drawn in changed. */
 .fdock{display:flex;flex-direction:column;align-items:stretch;gap:16px;min-width:0;position:relative;
- padding:4px 0 16px;margin:0 0 12px;border-bottom:1px solid var(--edge)}
+ --rg:12px;padding:var(--rg) 0;margin:0 0 12px;border-bottom:1px solid var(--edge)}
 body:not(.tab-field) .fdock{display:none}
 /* CQ AND DQ, A PAIR. "Line those up so they don't look like a design element
    that's not quite designed right, but has a symmetry, and I do want the CQ
@@ -2297,8 +2297,26 @@ body:not(.tab-field) .fdock{display:none}
    review said made a lean and an amount look alike, and it is gone. Every
    row is still a door at the 44px floor: the words, the gap and the track
    are 57 between them. */
-.fdock{gap:2px}
-.fdock .fdrow{display:block;min-width:0}
+/* ONE GAP, MEASURED ON THE INK, 5 December. The owner on this rail: "I
+   want that left panel symmetrical ... make it aesthetically pleasing so
+   it's not touching the edges ... the flow, just make it all symmetrical."
+   The team's pick (art direction, Bjorn Haraldsson on grid), open to his
+   correction on the live app. Measured before, at 1600 on Marcus: 4 above
+   the first tile and 16 under Flow, 2 from the tiles to the CQ pair, 6 then
+   4 between the three pairs, 2 from the pairs to the six, 25 and a hairline
+   from the six to Flow, 6 between tiles, and Flow's words and cells 1 from
+   its own border. Eight different gaps on one rail.
+
+   Now every gap a person sees is --rg, 12, measured from what is drawn and
+   not from a box: a tile's or Flow's border, a pair's line of words at its
+   top and its track at its foot. A pair carries 3.75 of air over its words
+   inside its 22 line and 4 under its track, so the boxes stand 8 from a
+   tile and 4 from each other, and the ink lands 12 apart every time. Flow
+   is a bordered card like the tiles now, so the hairline over it went: it
+   was a second separator beside a border that already separates. */
+.fdock{gap:0}
+.fdock .fdrow{display:block;min-width:0;margin-top:8px}
+.fdock #actbar{margin-top:8px}
 .fdock .fdrow .key,.fdock .keylo{display:flex;flex-direction:column;align-items:stretch;gap:4px;flex-wrap:nowrap}
 /* THE FAMILY HEADS ARE GONE, 1 December (shell/body.html says his words).
    Their hairline is #keylo's, so the pairs and the amounts are still two. */
@@ -2315,7 +2333,7 @@ body:not(.tab-field) .fdock{display:none}
    rows up, and the longest name, Awareness, fits a tile at 1600 unclipped. Its
    glass reads the theme's own panel and ink, not the stage's dark set
    (.bm-rail carries that), because this column is the theme's ground. */
-.fdock .keylo{gap:16px;margin-top:6px;padding-top:16px;border-top:1px solid var(--edge)}
+.fdock .keylo{gap:var(--rg);margin-top:var(--rg);padding-top:0;border-top:0}
 /* Flow's row carries 6 above and 8 below its words inside the 44 floor, so
    under the four it read 22 down and 24 to the foot against the 16 above
    them. Here it carries none: its words, cells and seat names are 67 tall,
@@ -2345,7 +2363,14 @@ body:not(.tab-field) .fdock{display:none}
    also sat against the product's own standing voice rule, "icons are
    ring, not fill": the border alone already reads as a button, the way
    a ring reads as a control everywhere else in this build. */
-.fdock .keylo>.kb.rbar.rb-flow{padding:12px 0;border:1px solid var(--edge-2);border-radius:var(--r-s);
+/* AND NOW IT HAS SIDE PADDING, 5 December, the owner's "not touching the
+   edges": the word Flow, its figure, the first and last cells and the seat
+   names sat 1 from the border. --rg on all four sides, so the card's
+   content stands as far from its edge as the card stands from the six
+   above it. The seat names still fit at 1600 because the names sit under
+   the cells without a gap of their own and reach a little into this
+   padding (.fdock .rb-seats, below, says by how much). */
+.fdock .keylo>.kb.rbar.rb-flow{padding:var(--rg);border:1px solid var(--edge-2);border-radius:var(--r-s);
  background:transparent;
  transition:border-color var(--t-micro) var(--ease-out),transform var(--t-micro) var(--ease-out)}
 .fdock .keylo>.kb.rbar.rb-flow:hover{border-color:var(--c)}
@@ -2368,15 +2393,15 @@ body:not(.tab-field) .fdock{display:none}
    padding to 0 overshot by 1px the other way, the orb tile's own 1px
    border eating into its content box. 1px either side lands exactly on
    the track's own line, read off a real render and not estimated. */
-.fdock .rb-orbs{grid-template-columns:repeat(2,minmax(0,1fr));padding:0 1px}
+.fdock .rb-orbs{grid-template-columns:repeat(2,minmax(0,1fr));padding:0;gap:var(--rg)}
 /* THREE BY TWO, 2 December, his words on the six gates that replace the
    action bar: "3 icons on top, 3 icons on bottom." #actbar is the same
    .rb-orbs tile this rule already sizes for Vitality's four; the id beats
    the class above so this one grid alone goes three columns instead of
    two, the shape six items in two real rows (higher, lower) asks for. */
 #actbar.rb-orbs{grid-template-columns:repeat(3,minmax(0,1fr))}
-.fdock .rb-orbs .rb-orb{width:auto;min-width:0;height:104px;box-sizing:border-box;padding:16px 0 12px;
- justify-content:flex-start;gap:6px;color:var(--ink);
+.fdock .rb-orbs .rb-orb{width:auto;min-width:0;height:114px;box-sizing:border-box;padding:14px 0;
+ justify-content:flex-start;gap:14px;color:var(--ink);
  border:1px solid var(--edge-2);border-radius:var(--r-s);background:var(--panel-2);
  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--ink) 6%,transparent),0 2px 6px var(--fb-shade);
  transition:background-color var(--t-micro) var(--ease-out),border-color var(--t-micro) var(--ease-out),
@@ -2405,6 +2430,27 @@ body:not(.tab-field) .fdock{display:none}
 .rb-orbs .off .fb-v{background:var(--fb-pillbg);color:var(--dim);border-color:color-mix(in srgb,var(--ink) 22%,transparent)}
 .rb-orbs .off .fb-nm{color:var(--dim)}
 body.punch .fdock .rb-orbs .rb-orb{border-color:transparent;box-shadow:none}
+/* THE MARK FILLS ITS TILE, 5 December, the owner: "those icons are really
+   tiny, and the buttons are really large ... make them larger so that they
+   fill in their kind of button space." The team's pick (Petra Nikau on
+   composition), open to his correction. Measured before at 1600: an 18
+   pixel mark in a 40 ring in a 128 by 104 tile, the mark a seventh of the
+   tile's width. Now a 30 mark in a 56 ring: the mark is a little over half
+   its ring, so it has a clear 13 all round and never touches the ring, and the ring
+   is two thirds of the six's narrowest tile (80 at 1600), so it fills the
+   button without meeting its edge. The tile is 14 above the ring, 14 from
+   ring to name and 14 under the name, 114 tall with its two border
+   pixels (at 112 the name's box was squeezed to 12 and cut the tail off
+   the y in Vitality and the g in Ignorance): one number inside, as --rg is one
+   number outside. The figure's pill straddles the ring's foot on the
+   centre line instead of hanging off its lower right, so the tile is
+   symmetric about its own middle. The ring's stroke is thinned in its own
+   units so it draws 3 pixels at the larger size, about what it drew at 40. */
+.fdock .rb-orbs .fb-orb{width:56px;height:56px}
+.fdock .rb-orbs .fb-arc{width:56px;height:56px}
+.fdock .rb-orbs .fb-arc circle{stroke-width:2.2}
+.fdock .rb-orbs .fb-gl .rb-ic{width:30px;height:30px;stroke-width:1.7}
+.fdock .rb-orbs .fb-v{left:50%;right:auto;top:auto;bottom:-9px;transform:translateX(-50%)}
 .fdock .kb.rbar,#gaterows .kb.rbar{position:relative;display:block;width:100%;min-width:0;min-height:var(--tap);
  padding:6px 2px 8px;border:0;border-radius:var(--r-xs);background:transparent;box-shadow:none;
  text-align:left;white-space:nowrap;cursor:pointer;color:var(--ink)}
@@ -2499,6 +2545,14 @@ body.quiet .rb-cell.hd::before,body.rm .rb-cell.hd::before{animation:none;opacit
  color:var(--dim);text-align:center}
 .rb-seats span{overflow:hidden;white-space:nowrap}
 .rb-seats .bk{font-weight:600;color:color-mix(in srgb,var(--bc) 70%,var(--ink))}
+/* inside Flow's padded card the names take the cells' two pixel gap back
+   and reach 6 into the card's padding each side: at 1600 a cell is 32 wide
+   and Throat and Crown are 34 at 11 pixels, and with no room of their own
+   Heart and Throat read as one word. A name needs no gap the way a filled
+   cell does; this gives each 36, about 4 between the two longest, and the
+   last letter of Crown still stands 8 inside the card's border. Column
+   centres move under a pixel against the cells above them. */
+.fdock .rb-seats{gap:0;margin-left:-6px;margin-right:-6px;letter-spacing:-.01em}
 /* the chip, on the line of words beside the figure it is the change in. In
    over 90ms and a 4px rise to rest, held, out by 2.2s; set by a negative
    delay so a rewrite continues it. */
@@ -10082,7 +10136,6 @@ body.tab-ritual:not(.lshut) #rit .rv-addx{display:none}
     is in the left rail now, as circles, which a phone reads as a column of
     its own, so it takes nothing from the picture. */
  .kb{flex:0 0 auto}
- .fdock{padding-top:10px}
  /* THE GLASS BAR TAKES A ROW ABOVE THE PICTURE on a phone. The stage is one
     column here, so the bar is in flow before the canvas and does not lie over
     the ring, and the strip the stage keeps clear for it on a desktop goes. */
@@ -12362,7 +12415,10 @@ body.punch .ac-gf{border-top-color:transparent;background:var(--panel)}
     ACCURACY LEFT THE FIRST ROW FOR THE STAGE, round LR in TASKS.md, so that
     row is two columns, DQ and CQ, still flush left to right. On the stage it
     keeps its ring, as zoom beside it keeps its circles. */
- .fdock{gap:6px}
+ /* gap 0 on a phone too, 5 December: the dock's own spacing is --rg on
+    the ink ("ONE GAP, MEASURED ON THE INK"), and a 6 here stacked on it
+    read 18 between groups at 390 against 12 at 1600 */
+ .fdock{gap:0}
  .fdock .kb:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 }
 
@@ -12501,7 +12557,7 @@ body.quiet .sp-pulse,body.rm .sp-pulse{display:none}
    the panel's own colour so it reads over either fill, is the figure printed.
    Every position is a percent transform on a layer of its own.
    ============================================================ */
-.fdock .rb2{position:relative;display:block;width:100%;min-width:0;min-height:var(--tap);padding:6px 2px 8px;
+.fdock .rb2{position:relative;display:block;width:100%;min-width:0;min-height:var(--tap);padding:1.5px 2px 4px;
  border-radius:var(--r-xs);white-space:nowrap;text-align:left}
 .rb2-ln{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px;height:22px}
 .rb2-p{display:inline-flex;align-items:center;gap:6px;min-width:0;color:var(--dim)}
@@ -16337,17 +16393,29 @@ const CHARGES=CHILD.map(c=>c.nm);
 /* Ten of the 33 are Shirzad Chamine's Positive Intelligence saboteurs, the
    Judge and its nine accomplices. They are marked so the product gives the
    source its due. The other 23 are SOURCE's own extension of the library. */
-/* the six gate glyphs, 24 unit box, stroked. the eye open and shut for
-   awareness and ignorance, the dot outside the ring for detachment, the
-   raised arrow for intention, the link for attachment, the path bending
-   around the dot for aversion. */
+/* the six gate glyphs, 24 unit box, stroked. what each one draws is in the
+   note below, which replaced the first set. */
+/* THE SIX AS THREE PAIRS, 5 December, the owner's note on the Field's left
+   rail: "I want those icons redesigned so they are symbolically, visually
+   representative." The team's pick (art direction, Petra Nikau on symbol),
+   open to his correction on the live app. Each move is drawn as the same
+   object as the move it stands across from (VERP_VS, engine/verp.js), with
+   one thing changed, so a pair reads as a pair before a word is read:
+     awareness / ignorance    the eye open, and the same eye shut
+     attachment / detachment  two links joined, and the same links opened
+     intention / aversion     a line straight into the centre of a target,
+                              and a line bending around one
+   The intention arrow was an up arrow, which Will on the same rail already
+   is; the detachment dot outside a ring read as a stray mark. 24 unit box,
+   stroked, ring and never fill, and each one checked at 15 pixels for the
+   wheel's own fan. */
 const GATEGLYPH={
- aware:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 12m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0',
- detach:'M10 14m-6 0a6 6 0 1 0 12 0a6 6 0 1 0-12 0M19 5m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0',
- intent:'M12 20V5M6 11l6-6 6 6',
- ignore:'M2 12s4 5 10 5 10-5 10-5M6 15l-2 3M12 17v3M18 15l2 3',
- attach:'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.5 1.5M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.5-1.5',
- averse:'M3 19C3 9 21 9 21 19M12 15m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0'};
+ aware:'M2.5 12C5 7.6 8.3 5.5 12 5.5s7 2.1 9.5 6.5c-2.5 4.4-5.8 6.5-9.5 6.5S5 16.4 2.5 12zM12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6',
+ detach:'M9 8.5H5.5a3.5 3.5 0 0 0 0 7H9M15 8.5h3.5a3.5 3.5 0 0 1 0 7H15M12 4v3M12 17v3',
+ intent:'M10.5 7a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13M10.5 11a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5M21 3l-8.7 8.7M15.3 11.7h-3v-3',
+ ignore:'M2.5 10.5c2.5 4 5.8 6 9.5 6s7-2 9.5-6M6.2 14.4l-1.7 2.6M12 16.5v3.2M17.8 14.4l1.7 2.6',
+ attach:'M5.5 8.5h5a3.5 3.5 0 0 1 0 7h-5a3.5 3.5 0 0 1 0-7zM13.5 8.5h5a3.5 3.5 0 0 1 0 7h-5a3.5 3.5 0 0 1 0-7z',
+ averse:'M12 11a4.5 4.5 0 1 0 0 9a4.5 4.5 0 1 0 0-9M12 13.7a1.8 1.8 0 1 0 0 3.6a1.8 1.8 0 1 0 0-3.6M3.5 20C3.5 3 20.5 3 20.5 20M18.2 17.7l2.3 2.3 2.3-2.3'};
 /* THE FOUR SUPEREGO SYMBOLS, 18 November, his words: "super ego, make those
    icons. 4 icons horizontal. And make them symbolic." Keyed by the name the
    AMPLIFIER table carries (engine/data/registers.js), so the Field's row and
@@ -57129,8 +57197,11 @@ function rbOn(p,bad){var c=cqRamp(bad?100-p:p),f=function(v){v/=255;return v<=.0
    reader's name and the gate all read the same sentence. */
 var RB_IC={cq:'<path d="M3 9c3-3.5 6 3.5 9 0s6 3.5 9 0M3 15c3-3.5 6 3.5 9 0s6 3.5 9 0"/>',
  dq:'<path d="M12 3.5a8.5 8.5 0 100 17 8.5 8.5 0 000-17M4.2 14.2h15.6"/>',
- rad:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1'
-  +'M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
+ /* the sun, redrawn 5 December with the Field rail's other three: the
+    cardinal rays long and the diagonals short, so it reads as light and
+    not as a gear when it is drawn at the rail's larger size */
+ rad:'<circle cx="12" cy="12" r="4"/><path d="M18.6 12h3.6M16.67 16.67l1.69 1.69M12 18.6v3.6M7.33 16.67l-1.69 1.69'
+  +'M5.4 12H1.8M7.33 7.33L5.64 5.64M12 5.4V1.8M16.67 7.33l1.69-1.69"/>',
  /* THE SELF-READ SHADOW, 30 October, from the r1 mockup the owner picked
     (mockups/dual-readings). CQ's other half, so the ring is split where CQ
     ends and the shadow side is hatched. Ring, never fill. */
@@ -57739,16 +57810,31 @@ function qp(d){return '<path d="'+d+'"/>';}
 const QICON_D={
  /* VITALITY. What is left after apathy and the shadow weight, so it is a
     shoot: the thing that grows back when the weight comes off. */
- vitality:'M12 21v-8M12 13c0-3.4 2.4-6 5.6-6.4C17.2 10 15 12.6 12 13'
-   +'M12 13c0-2.8-2-5-4.7-5.4C7.7 10.4 9.6 12.4 12 13M9 21h6',
+ /* REDRAWN 5 December, the owner's note on the Field's left rail: "those
+    icons are really tiny ... redesigned so they are symbolically, visually
+    representative." The team's pick (art direction, Petra Nikau on
+    symbol), open to his correction. The shoot read as a cup at 18 pixels.
+    His own word for this reading is energy ("Vitality to me is energy.
+    Energy is yellow."), so it is a flame, with the second flame inside it
+    that is what is left when the weight comes off. */
+ vitality:'M12 21a6.5 6.5 0 0 1-6.5-6.5c0-3.6 2.4-5.6 4-8 .4 1.7 1.2 2.8 2.5 3.3'
+   +'C12 6.6 13.4 4.2 15.6 2.6c.2 3.6 3.4 6.4 3.4 11.9A6.5 6.5 0 0 1 12 21z'
+   +'M12 13c1.4 1.7 3 2.9 3 4.9a3 3 0 0 1-6 0c0-2 1.6-3.2 3-4.9z',
  /* AWARENESS. Law reach read against distortion. An aperture, because
     awareness in this product is the width of what gets through, and the eye
-    is already spoken for by perception. */
- awareness:'M12 3.5a8.5 8.5 0 110 17 8.5 8.5 0 010-17M12 3.5L17.8 9.3'
-   +'M20.5 12h-8.2M17.8 14.7L12 20.5M6.2 14.7L12 8.9M3.5 12h8.2M6.2 9.3L12 15.1',
- /* WILL. Integrity carried through a clear segment, so it is force through a
-    gap: the shaft goes all the way and the gap is what it had to pass. */
- will:'M12 21V4M12 4l-4 4M12 4l4 4M5 13.5h3.2M15.8 13.5H19',
+    is already spoken for by the awareness gate (GATEGLYPH, engine/data/
+    canon.js), the move made in one moment. The team's pick: the two
+    Awarenesses on the Field's rail are kin, a lens and an eye, and not one
+    mark, because one is how wide attention runs and the other is a move
+    made once. The old eight spokes read as a crossed out circle; this is
+    a six blade iris, a hexagon open at its centre, each blade carried to
+    the rim. */
+ awareness:'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 8L20.93 13.15M15.46 10L15.46 20.31'
+   +'M15.46 14L6.54 19.15M12 16L3.07 10.85M8.54 14L8.54 3.69M8.54 10L17.46 4.85',
+ /* WILL. Integrity carried through, so it is force through a wall: the
+    shaft goes all the way and the wall it parted stands either side of it.
+    The old barrier was two short dashes and the whole mark read as a tree. */
+ will:'M12 21V3.5M8 7.5l4-4 4 4M3 13h6v4.5H3zM15 13h6v4.5h-6z',
  /* FLOW. Every seat multiplied by the next, root to crown, so it is what
     rises through and keeps rising. */
  flow:'M6 19c3-2.4 3-5.6 0-8 3-2.4 3-5.6 0-8M12 19c3-2.4 3-5.6 0-8 3-2.4 3-5.6 0-8'
@@ -129611,5 +129697,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="009777455"></div>
+<div id="eof" hidden data-len="009783862"></div>
 </body></html>
