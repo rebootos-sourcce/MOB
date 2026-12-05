@@ -112,8 +112,27 @@ check on the device before a person sees or hears it. Branch
 - [ ] **SRC5-9, the count is per page, not per device.** The 18 November spec
   wanted it kept on the device under `source.cq`. Not built: page memory only,
   and the hover says "since this page opened", which is true.
-- [ ] **SRC7, the model writes the words.** Not built. This stage is its
-  safety prerequisite, not the feature.
+- [~] **SRC7, the model writes the words.** Built 5 December, off on the
+  server until he picks the company and sets the key (DECISIONS.md, "Source
+  AI's written replies, Stage 7"). Device half `engine/srcmodel.js`, page half
+  `srcModelAsk` in `ui/storyui.js`, request `authTalk` in `ui/auth.js`, route
+  reboot-os `atuned/server/src/talk.js`. Gates `tests/srcmodel.js`,
+  `tests/srcmodelpage.js`, reboot-os `test/talk.test.mjs`. Open:
+  - [ ] SRC7-1, his: the company, the model, the key, and the company's
+    written keep-nothing, train-on-nothing promise filed and named in
+    `TALK_PROVIDER_CONFIRMED`.
+  - [ ] SRC7-2, measured with a real model: how often its lines pass
+    srcVetLine on the owner's own sentences (tests/srcai-companion-stage0.js
+    is the harness), and whether the fixed instructions need tuning. Not
+    measurable until SRC7-1.
+  - [ ] SRC7-3, the privacy page and policy say nothing yet about a turn
+    leaving the device on a yes. `PRIVACY-POLICY.md` and the funnel's
+    privacy page need one paragraph naming the company once it is picked.
+  - [ ] SRC7-4, a person who only talks with the box shut is not shown the
+    sentence until the box opens (the 17 November no text under the circle
+    ruling). Whether the sentence may be the one exception is his call.
+  - [ ] SRC7-5, the yes is per browser, not per person: two profiles on one
+    device share it. Fine for one person a device; revisit with sync.
 
 ## 088. DELIVERED 20 SEPTEMBER. THE LOGOTYPE, DRAWN.
 
