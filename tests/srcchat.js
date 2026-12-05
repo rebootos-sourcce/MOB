@@ -195,6 +195,24 @@ async function open(browser, w, h, opt) {
   p.cx = cx; return p;
 }
 
+/* R062 used to fire a whole batch of replay() calls into Promise.all at
+   once, up to eight: eight concurrent contexts, each a full boot of the
+   build, on a box already running whatever else this project has running
+   at once (tools/gate-lock.sh's own measured ceiling is two full Chromium
+   gates; a context here is lighter than a whole gate, but the eight-wide
+   batch still crashed Chromium outright under real load, not a timeout, a
+   crash). This caps how many of a batch's calls are ever in flight together,
+   the same two-at-once ceiling gate-lock.sh already measured as safe, while
+   every call still runs and the results still come back in the same order
+   Promise.all would have given, so nothing reading the array by index below
+   changes. */
+async function pooled(limit, items, fn) {
+  const out = new Array(items.length); let next = 0;
+  async function worker() { for (;;) { const i = next++; if (i >= items.length) return; out[i] = await fn(items[i]); } }
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+  return out;
+}
+
 /* the conversation every check below walks: a negation that must not reach
    across a turn, a seat that comes back across turns until it is asked
    about, and an answer to that ask that must not raise a second one. The
@@ -1668,15 +1686,15 @@ require('./net.js').guardBrowser(browser);
     const mixed=await replay(["I am looking forward to the trip, but I will miss home."]);
     ok([event,adjacent,mixed].every(valid)&&/came home early and cooked lunch/i.test(event.rows[0].line)&&/colleague stopped by yesterday/i.test(event.rows[1].line)&&/finish the letter/i.test(adjacent.rows[1].line)&&/get around to it/i.test(adjacent.rows[1].line)&&/looking forward to the trip/i.test(mixed.rows[0].line)&&/will miss home/i.test(mixed.rows[0].line),
       'whole events, mixed preferences and adjacent intentions remain grounded: '+JSON.stringify({event,adjacent,mixed}));
-    const spokenPairs=await Promise.all([["I wanted to call my sister, but I got distracted."],["I was going to take the train, but I missed it."],["I want to be close to my family and I also need space."]].map(replay));
+    const spokenPairs=await pooled(2,[["I wanted to call my sister, but I got distracted."],["I was going to take the train, but I missed it."],["I want to be close to my family and I also need space."]],replay);
     const spokenExpected=["You wanted to call your sister, but you got distracted.","You were going to take the train, but you missed it.","You want to be close to your family, and you also need space."];
     ok(spokenPairs.every((x,i)=>valid(x)&&x.rows[0].line===spokenExpected[i]),
       'accepted clause pairs speak in ordinary second-person phrasing: '+JSON.stringify(spokenPairs));
-    const relations=await Promise.all([["I used to want to leave, but now I want to stay."],["I said I was fine when I was actually upset."],["I finally sent the application after putting it off all week."],["Part of me wants to stay and part of me wants to leave."],["My friend said she felt angry."],["My teacher asked me if I was ready."]].map(replay));
+    const relations=await pooled(2,[["I used to want to leave, but now I want to stay."],["I said I was fine when I was actually upset."],["I finally sent the application after putting it off all week."],["Part of me wants to stay and part of me wants to leave."],["My friend said she felt angry."],["My teacher asked me if I was ready."]],replay);
     const relationExpected=["You used to want to leave. Now you want to stay.","You said you were fine, but you were actually upset.","You finally sent the application after putting it off all week.","Part of you wants to stay, and part of you wants to leave.","Your friend said she felt angry.","Your teacher asked you if you were ready."];
     ok(relations.every((x,i)=>valid(x)&&x.rows[0].line===relationExpected[i]),
       'explicit relationships preserve time, intention, output and attribution: '+JSON.stringify(relations));
-    const linked=await Promise.all([["I used to want to leave.","But now I want to stay."],["I used to feel worried.","Now I feel relieved."],["I felt afraid yesterday.","But now I am ready."],["I was upset earlier.","Now I feel calmer."],["I said I was fine.","But I was actually upset."],["I said I was okay.","But I was actually worried."],["I told myself I'd speak up.","Then I couldn't get a word out."],["I told myself I would ask for help.","Then I could not say anything."]].map(replay));
+    const linked=await pooled(2,[["I used to want to leave.","But now I want to stay."],["I used to feel worried.","Now I feel relieved."],["I felt afraid yesterday.","But now I am ready."],["I was upset earlier.","Now I feel calmer."],["I said I was fine.","But I was actually upset."],["I said I was okay.","But I was actually worried."],["I told myself I'd speak up.","Then I couldn't get a word out."],["I told myself I would ask for help.","Then I could not say anything."]],replay);
     const linkedExpected=["You used to want to leave. Now you want to stay.","You used to feel worried. Now you feel relieved.","You felt afraid yesterday. Now you are ready.","You were upset earlier. Now you feel calmer.","You said you were fine, but you were actually upset.","You said you were okay, but you were actually worried.","You told yourself you’d speak up, then you couldn't get a word out.","You told yourself you’d ask for help, then you could not say anything."];
     const boundary=await replay(['I used to feel worried.','Can we talk about something else?','Now I feel relieved.']);
     ok(linked.every((x,i)=>valid(x)&&x.rows[1].line===linkedExpected[i])&&valid(boundary)&&!boundary.rows[2].line.includes('used to feel worried'),
