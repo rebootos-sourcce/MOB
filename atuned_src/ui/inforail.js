@@ -107,19 +107,34 @@ function irMarkHtml(mkSel,label,r){
   +' aria-label="'+esc((on?'Marked for release, ':'Mark for release, ')+label)+'" data-tip-k="Mark for release" data-tip="'+esc(unpackOf('mark for release'))+'">'
   +svgI('<path d="'+IR_MKRING+'"/>'+(on?'<path d="'+IR_MKTICK+'"/>':''))+'</button>';}
 function irRung(type,id,label,r,selKey,kid){
- var word=IR_WORD[type]||type, k=IR_KIND[type], o=k?insFind(r,k,id):null;
+ var word=IR_WORD[type]||type, k=IR_KIND[type], o=k?insFind(r,k,id):null, n=null;
  var col='var(--accent)', glyph=INS_PLAINGLYPH, press='';
- if(type==='pattern'){var n=BY[+id]; if(n){col=seatCol(n.b); glyph=INS_ADDRGLYPH; press=' data-irad="'+n.i+'"';}}
+ if(type==='pattern'){n=BY[+id]; if(n){col=seatCol(n.b); glyph=INS_ADDRGLYPH; press=' data-irad="'+n.i+'"';}}
  else if(k){glyph=CHAINGLYPH[k]; if(o){col=insColFor({kind:k,nm:o.nm},r);
   press=' data-irsk="'+k+'" data-irsi="'+(r[INS_LIST[k]]||[]).indexOf(o)+'"';}}
  else if(type==='mask')col=insColFor({kind:'mask',nm:id},r);
  else if(type==='archetype')col=insColFor({kind:'arch',nm:id},r);
  var on=(k&&selKey===k+':'+id)||(type==='pattern'&&selKey==='addr:'+id);
  var nm='<span class="ich-nm">'+esc(label)+'</span>';
+ /* THE ROW'S OWN PERCENT, requirement 3 of the 5 December unify brief. His
+    words, confirming the Chain's structure: "Chain. Yeah, I think you got
+    it," then asking each row carry real information, not name and kind word
+    alone. The simplest real fact already resolved for every row is its own
+    charge, so this reuses the exact field and the exact format the main
+    reading already prints beside the same two shapes: a pattern (saboteur,
+    complex, hyper complex, super complex) is 'o' here, its own weight is
+    o.w, fmtPct('chain', o.w) (engine/insight.js, e.g. insSab). An address is
+    'n' (BY[+id]) here, its own weight is n.sq, fmtPct('weight', n.sq)
+    (engine/insight.js, ui/character.js, ui/analytics.js, the same pair).
+    A mask, an archetype, a domain and the character rung carry no weight of
+    their own in this graph (irPick's own comment says why), so they print no
+    percent rather than a guessed one. */
+ var pctTxt=type==='pattern'?(n?fmtPct('weight',n.sq):''):(o?fmtPct('chain',o.w):'');
  return '<li class="ich-r'+(on?' sel':'')+(kid?' ich-kid':'')+'" style="--c:'+col+'">'
   +'<span class="ich-g" aria-hidden="true">'+svgI('<path d="'+glyph+'"/>')+'</span>'
   +(press?'<button type="button" class="ich-b"'+press+' aria-label="'+esc(label+', '+word)+'">'+nm+'</button>'
    :'<span class="ich-b ich-st">'+nm+'</span>')
+  +(pctTxt?'<span class="ich-pc">'+esc(pctTxt)+'</span>':'')
   +'<span class="ich-k"'+unpAttr(word,null,word.charAt(0).toUpperCase()+word.slice(1))+'>'+esc(word)+'</span>'
   +irMarkHtml(type==='pattern'?(BY[+id]?{kind:'addr',i:+id}:null):(k&&o?{kind:k,nm:o.nm}:null),label,r)+'</li>';}
 /* the Chain's heading, its glyph, its name and its meaning on hover and tap */

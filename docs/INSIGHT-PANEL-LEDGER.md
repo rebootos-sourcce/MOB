@@ -688,3 +688,187 @@ Not changed, and named: on Ritual the Insight section still stands under the
 accountability tracker, the 29 November team pick, because his round SW words
 put the tracker above the fold and tests/ritweek.js RW14 holds it there.
 
+## Slice F: the Chain's own percent, and the voice leads with the why (requirements 3 and 4 of the 5 December unify round)
+
+```text
+Revision / date / commit:
+  5 December 2026, branch insight-v2-unify, from origin/main 9f330789. The
+  merged commit is named in the handoff that closes this slice.
+
+Owner requirement IDs:
+  Requirement 3: each Chain row carries real information, not name and kind
+  word alone. His words, confirming the Chain's structure stands:
+  "Chain. Yeah, I think you got it."
+  Requirement 4: a press of the talk button gives the why first, not a
+  definition read three "more"s deep. His words: "gives me the why of how
+  it runs through me."
+
+Actual files and symbols reviewed:
+  atuned_src/ui/inforail.js (irRung, irChainHtml, irPartsHtml, IR_KIND,
+  IR_WORD, IR_TYPE), atuned_src/shell/head.html (.ich-k and the Chain row's
+  own CSS), atuned_src/engine/insight.js (insP1Pattern, insP1Addr, INS_HEAD,
+  INS_REG, insightRead, insightText, insPagesOf), atuned_src/engine/pct.js
+  (fmtPct, PCT_KIND.chain, PCT_KIND.weight), atuned_src/ui/stksay.js in full
+  (fieldSayPress, fieldSayGo, fieldSayAbout, fieldSayOffer, fieldSayBind,
+  fieldSayHeard), tests/insightrail.js, tests/nocaption.js,
+  tests/source-peer-capability.js (its own captured slice of stksay.js,
+  fieldSayVersion to fieldSayAbout, confirmed untouched by this change).
+
+Baseline behavior and reproduction:
+  On origin/main 9f330789, a Chain row (irRung) drew a glyph, the pattern or
+  point's own name, and its kind word in grey on the right: pure navigation,
+  no data. Confirmed by reading the function before editing it.
+  A press of the talk button (#sumhello, fieldSayPress) called
+  fieldSayGo(ab.on?INS_PAGE:0), which read page 0, "What it is," a
+  definition, and left "The mechanic," the page that actually narrates
+  cause and effect, three "more"s away. Confirmed by reading fieldSayGo and
+  INS_HEAD/INS_REG before editing them.
+
+Decision and rationale:
+  Requirement 3. The simplest real fact already resolved for every row is
+  its own charge, read with the exact field and the exact format the main
+  reading already prints beside the same two shapes: a pattern (saboteur,
+  complex, hyper complex, super complex) is 'o' here, fmtPct('chain', o.w),
+  the same call insP1Pattern makes (engine/insight.js:355); an address is
+  'n' (BY[+id]), fmtPct('weight', n.sq), the same call insP1Addr makes
+  (engine/insight.js:591). A mask, an archetype, a domain or the character
+  rung carry no weight of their own in this graph (irPick's own comment
+  says why), so they print no percent rather than a guessed one. The glyph
+  and the kind word are untouched; one new span, .ich-pc, sits between the
+  name and the kind word.
+  Requirement 4. fieldSayGo gained a second, optional argument, lead, true
+  only on the one call fieldSayPress itself makes. On that call, starting
+  from page 0, it finds "The mechanic" by its own register key ('mechanic'
+  in INS_REG), never by position, so the safe-mode reorder cannot make it
+  read the wrong page. It reads "What it is" straight into "The mechanic,"
+  both already composed verbatim by insightRead and read through
+  insightText exactly as a plain press already reads one page: no sentence
+  was written for this. The remaining pages (how, behaviour, inversion) go
+  into STK_SAY.fqueue in their own order; fieldSayHeard's "more" drains that
+  queue first, so every register the lead combo skipped stays reachable,
+  falling back to the plain n+1 walk once the queue is empty or on the
+  ordinary, non-lead path. "again," "back," "release" and "stop" are
+  untouched.
+
+Files changed / integration boundaries:
+  edit  atuned_src/ui/inforail.js: irRung computes pctTxt and prints it in
+        a new span, .ich-pc, between the name and the kind word.
+  edit  atuned_src/shell/head.html: one new CSS rule, .ich-pc.
+  edit  atuned_src/ui/stksay.js: fieldSayGo takes a second argument, lead;
+        fieldSayBind resets STK_SAY.fqueue; fieldSayPress passes lead=true;
+        fieldSayHeard's "more" drains STK_SAY.fqueue first.
+  atuned_src/ui/storyui.js (srcAskStepsAside, srcPeerStance, every
+  sourceai-* branch) was not touched, per instruction. Requirements 1 and 2
+  (the visual seam and the idle wave) were dropped from this slice: a
+  separate, parallel session landed origin/main 9f330789 ("the idle wave
+  becomes a harmonic button beside Source AI, and the selected reading
+  moves to the top of the panel"), which covers the same owner complaint,
+  so building a second, competing implementation here was stopped before
+  any file for those two requirements was edited.
+
+Tests run (exact commands, fixture, environment):
+  ./atuned_src/BUILD-engine.sh ; ./atuned_src/BUILD.sh
+  node tests/engine.js ; node tests/insightread.js
+  tools/gate-lock.sh (NODE_PATH=/opt/node22/lib/node_modules), one call a
+    gate: tests/insightrail.js, tests/nocaption.js, tests/collide.js,
+    tests/design.js, tools/monitor.js, tests/funnel.js, tests/boot.js,
+    tests/insharm.js, tests/sound.js
+  python3 .claude/skills/atuned-voice/check.py --objections
+  node tests/stksay.js (pre-existing red on main, run anyway to confirm no
+    new failure)
+  node tests/source-peer-capability.js (not in the required list; run
+    anyway since it captures a slice of stksay.js, to confirm that slice's
+    own checks still pass unchanged)
+
+Results (pass/fail/blocked/not-run, denominator):
+  ./atuned_src/BUILD-engine.sh         engine ok, 1323 exports, host free
+  ./atuned_src/BUILD.sh                built, div balance 0, no em dashes
+  node tests/engine.js                 8652 passed, 0 failed, 0 expected red
+  node tests/insightread.js            368 passed, 0 failed
+  tests/insightrail.js                 74 passed, 0 failed
+  tests/nocaption.js                   38 passed, 0 failed (the new .ich-pc
+                                        span is not among the flagged lines:
+                                        it is a short value carrying a digit)
+  tests/collide.js                     972 passed, 0 failed
+  tests/design.js                      216 passed, 0 failed
+  tools/monitor.js                     all surfaces render
+  tests/funnel.js                      298 passed, 0 failed
+  tests/boot.js                        29 passed, 0 failed
+  tests/insharm.js                     33 passed, 0 failed
+  tests/sound.js                       143 passed, 0 failed
+  check.py --objections                15 findings, 0 at a severity that
+                                        stops a build, exit 0
+  tests/stksay.js                      2 passed, 4 failed; the same four
+                                        named failures as main itself (K1 the
+                                        button's name, K1 the mark, K1 the
+                                        tooltip, and the gate's own throw on
+                                        locator('#stksay') timing out): this
+                                        gate measures the well, which this
+                                        slice does not touch, not #sumhello
+  tests/source-peer-capability.js      Contextual Insight scope checks
+                                        29/29 (not in the required list; run
+                                        because it captures fieldSayVersion
+                                        to fieldSayAbout out of ui/stksay.js
+                                        verbatim, confirming that slice of
+                                        the file is unmoved)
+  tests/functional.js                  crashes in its protocol.js section
+                                        on this shared box ("Target
+                                        crashed"), the documented
+                                        pre-existing flake; substituted below
+  tests/protocol.js alone,
+   --disable-gpu --disable-dev-shm-usage   18 passed, 0 failed
+
+Evidence (screenshots, recordings, logs without private data):
+  /tmp/claude-0/s/067154978568/scratchpad/shotsF/ : chain-row-1600.png and
+  chain-row-390.png, a close crop of a Chain row showing its new percent
+  ("Worrywart + Pleaser  58%  complex"); panel-loaded-1600.png and
+  panel-loaded-390.png, the full rail with a real reading and the Chain
+  below it (two addresses and one saboteur row, each its own percent:
+  Hyper-Vigilant 74% saboteur, Fear 65% address, seen on panel-idle-1600.png
+  before a selection is made); talk-pressed-1600.png and -390.png, the
+  panel just after the talk button's first press, settled on The mechanic
+  (insPage's own display rule). The spoken text itself was read off
+  STK_SAY.line rather than captured as real audio, which CLAUDE.md allows
+  for this proof: the first press composed "What it is. Its line: 'the
+  structure gives way downward and stays down'. The mechanic. Nothing above
+  it is joined to it yet. Each step is a registration the reading made, not
+  a cause. Say more for the next part, release to open it or stop." (What
+  it is plus The mechanic, verbatim, nothing invented), STK_SAY.fpg left at
+  3 (the mechanic's own page index) with STK_SAY.fqueue [1,2,4] (how,
+  behaviour, inversion). Three successive "more" presses then read, in
+  order: "How it works..." (fpg 1), "The behaviour..." (fpg 2), "The
+  inversion..." (fpg 4, fqueue empty), proving every register the lead
+  combo skipped stays reachable. Logged with
+  /tmp/claude-0/s/067154978568/scratchpad/debug-voice.js and the final run
+  of /tmp/claude-0/s/067154978568/scratchpad/shots.js, both run against an
+  own profile with a real committed story (a worked example refuses the
+  voice by ruling, fieldSayAbout).
+
+Open defects and severity:
+  None found this slice. Requirements 1 and 2 of the owner's original brief
+  are not built here; they are being built by the parallel session that
+  landed 9f330789, confirmed real by reading DECISIONS.md and origin/main's
+  own log before this slice started.
+
+Unapproved design decisions / assumptions (the team's picks, owner's word
+needed):
+  1. The percent's own colour is the row's own --c (the glyph's colour),
+     not the kind word's grey: a real value reads differently from a label,
+     the same distinction the main reading already draws with its own
+     percent figures.
+  2. "more," after the lead press, walks the remaining registers in their
+     natural order (how, behaviour, inversion) rather than resuming a plain
+     n+1 walk from the mechanic page, so none of them become unreachable.
+
+Next executable action / dependency:
+  None. Both requirements are additive and gate-clean; nothing here blocks
+  or is blocked by the other session's work on requirements 1 and 2.
+
+Rollback or feature-flag path:
+  Revert this slice's commit. Requirement 3's own change is one new local
+  variable and one new conditional span in irRung, plus one CSS rule;
+  requirement 4's is contained to fieldSayGo, fieldSayBind, fieldSayPress
+  and fieldSayHeard in ui/stksay.js. Neither touches the engine, the
+  schema, or any file the owner named as another agent's work.
+```
+

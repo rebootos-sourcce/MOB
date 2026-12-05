@@ -3594,6 +3594,12 @@ button.ich-b:hover{background:var(--panel-2)}
 .ich-up .ich-c .ich-g{flex-basis:18px;width:18px;height:18px}
 .ich-k{flex:0 0 auto;display:flex;align-items:center;justify-content:flex-end;min-width:var(--tap);min-height:var(--tap);
  padding:0 2px;font-size:11px;color:var(--mid);cursor:help;border-radius:var(--r-xs)}
+/* THE ROW'S OWN PERCENT, 5 December, requirement 3 of the unify brief: a
+   real figure (the row's own charge), never a caption, so it sits beside the
+   grey kind word in the row's own colour rather than the kind word's grey,
+   which is how the rest of this rail already tells a real value from a
+   label (fmtPct's own callers, analytics.js, character.js). */
+.ich-pc{flex:0 0 auto;padding:0 2px;font-size:11px;font-weight:600;color:var(--c,var(--accent))}
 /* THE MARK FOR RELEASE, THE PARTS AND THE WAY BACK, 4 December, slice B of the
    owner's brief (ui/inforail.js, ui/insightui.js say it). The mark is a 44
    pixel ring at the end of a row, a tick inside when set, so it never rides on

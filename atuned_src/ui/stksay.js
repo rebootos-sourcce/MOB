@@ -451,7 +451,10 @@ function fieldSayCurrent(){
 function fieldSayBind(sel){
  var p=typeof CURP==='undefined'?null:CURP;
  STK_SAY.fscope={tab:S.tab,profile:p,key:insSelKey(sel),version:sel?fieldSayVersion(p):null};
- STK_SAY.fsel=sel?Object.assign({},sel):null;}
+ STK_SAY.fsel=sel?Object.assign({},sel):null;
+ /* a fresh selection starts with nothing queued for 'more'; fieldSayGo's
+    own lead press fills this in, requirement 4 of the 5 December brief */
+ STK_SAY.fqueue=null;}
 function fieldSayHold(){
  if(STK_SAY.mode==='field'&&STK_SAY.phase!=='idle'&&
     (!fieldSayCurrent()||(STK_SAY.fsel&&stSafe()))){
@@ -499,14 +502,44 @@ function fieldSayOffer(r,more){
  if(insightCanRelease(STK_SAY.fsel,r).ok)o.push('release to open it');
  o.push('stop');
  return 'Say '+stkSayList(o).replace(/ and (?=[^,]*$)/,' or ')+'.';}
-function fieldSayGo(n){
+/* THE WHY FIRST, requirement 4 of the 5 December unify brief. His words: he
+   wants a press to communicate the reading intuitively and give him "the
+   why of how it runs through me," not a definition he has to say "more"
+   three times past to reach the one page that actually narrates cause and
+   effect. lead is true only on the call fieldSayPress itself makes (never
+   on 'more', 'again' or 'back', which still call this with one argument).
+   On that call, starting from page 0, this reads 'What it is' straight
+   into 'The mechanic' (found by its own register key, never by position,
+   so the safe reorder cannot make it read the wrong page twice), both
+   already composed verbatim by insightRead and read through insightText
+   exactly as a plain press already reads one page: no sentence here is
+   new. fieldSayChunks still splits whatever this hands it under the
+   voice's own 600 character limit, unchanged.
+   WHAT 'MORE' DOES AFTERWARD. The mechanic page is spoken out of its
+   natural place, so a plain n+1 walk from it would skip every page between
+   'what' and 'mechanic' forever. STK_SAY.fqueue holds the pages still
+   unspoken, in their own order, and fieldSayHeard's 'more' drains it first;
+   once it is empty (or on the ordinary, non-lead path, where it is never
+   filled) 'more' falls back to the plain n+1 walk it always did. 'again'
+   and 'back' are untouched: they still read STK_SAY.fpg, the last page
+   actually spoken, exactly as before. */
+function fieldSayGo(n,lead){
  var r=fieldSayRead(), pages=fieldSayPages(r);
  if(!pages){ stkSayIdle(); status('That is not in this reading any more. Pick it again.','fail'); return; }
  if(n>=pages.length){ stkSaySpeak(fieldSayChunks('That is all it holds. '+fieldSayOffer(r,false)),true); return; }
- n=Math.max(0,n); STK_SAY.fpg=n;
+ n=Math.max(0,n);
+ var said, mi=-1;
+ if(lead&&n===0)for(var i=0;i<pages.length;i++)if(pages[i].reg==='mechanic'){mi=i;break;}
+ if(mi>0){
+  said=insightText(pages[0].paras,true)+' '+insightText(pages[mi].paras,true);
+  n=mi;
+  STK_SAY.fqueue=[];
+  for(var j=0;j<pages.length;j++)if(j!==0&&j!==mi)STK_SAY.fqueue.push(j);
+ } else said=insightText(pages[n].paras,true);
+ STK_SAY.fpg=n;
  if(INS_OUT&&typeof insPage==='function')insPage(n);
- var said=insightText(pages[n].paras,true);
- stkSaySpeak(fieldSayChunks(said+' '+fieldSayOffer(r,n+1<pages.length)),true);}
+ var more=!!(STK_SAY.fqueue&&STK_SAY.fqueue.length)||n+1<pages.length;
+ stkSaySpeak(fieldSayChunks(said+' '+fieldSayOffer(r,more)),true);}
 /* THE PRESS, its refusals in stkSayPress's order: the safety door first and
    never refused, nothing read, nothing to talk about, a worked example
    (showRefuse, before anything is spoken), no voice from this page. A press
@@ -529,7 +562,7 @@ function fieldSayPress(){
  stkSayNote('field');
  stkSayJournalOff();
  STK_SAY.mode='field'; STK_SAY.key='field|'+insSelKey(ab.sel); fieldSayBind(ab.sel);
- fieldSayGo(ab.on?INS_PAGE:0);}
+ fieldSayGo(ab.on?INS_PAGE:0,true);}
 /* what was heard, against the same narrow set: stop, release, more, again,
    back, and one fixed line for everything else, which says what it can do
    rather than inventing an answer */
@@ -541,7 +574,12 @@ function fieldSayHeard(text){
  if(it==='stop'){ stkSayIdle(); return; }
  if(it==='release'){ var sel=STK_SAY.fsel; stkSayIdle();
   if(!showRefuse('release'))insRelOpen(sel); return; }
- if(/^(more|next|go on|continue|keep going)$/.test(w)){ stkSayNote('asked'); fieldSayGo((STK_SAY.fpg||0)+1); return; }
+ if(/^(more|next|go on|continue|keep going)$/.test(w)){ stkSayNote('asked');
+  /* the lead press left what it skipped past in STK_SAY.fqueue, in their
+     own order; drain that first so 'more' still reaches every register
+     the lead combo did not already speak, requirement 4 */
+  if(STK_SAY.fqueue&&STK_SAY.fqueue.length){ fieldSayGo(STK_SAY.fqueue.shift()); return; }
+  fieldSayGo((STK_SAY.fpg||0)+1); return; }
  if(/^(again|repeat)$/.test(w)){ stkSayNote('asked'); fieldSayGo(STK_SAY.fpg||0); return; }
  if(/^(back|previous|before that)$/.test(w)){ stkSayNote('asked'); fieldSayGo(Math.max(0,(STK_SAY.fpg||0)-1)); return; }
  var context=insightConversationContext(STK_SAY.fsel,r,fieldSayGraph(r),Object.assign({},insCtx(),{addresses:W,graphRecord:r.rec,upper:true}));
