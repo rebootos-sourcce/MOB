@@ -13700,5 +13700,90 @@ g('Quick Release receipts on the record (meter.qr), 4 December');
   bindStore(()=>null,()=>{}); L.length=0;});
 }
 
+g('AVF-07 · the Avatar harmonic signature, off seven clear shares');
+/* The digest is checked against the standard's own vectors first, so a broken
+   hash cannot pass as a stable fingerprint. */
+{
+ const {ahsSha256,ahsOf,ahsSc,ahsNow,ahsLargestRemainder,AHS_ALG,FLOWSEAT,snapshot,validateProfile,blankProfile}=E;
+ ok(ahsSha256('abc')==='ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad','SHA-256 of abc is the FIPS 180-4 vector');
+ ok(ahsSha256('')==='e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855','and of the empty string');
+ ok(ahsSha256('a'.repeat(1000))==='41edece42d63e8d9bf515a9ba6932e1c20cbc9f5a5d134645adb5db1b9737ea3','and across more than one block');
+ const hz=FLOWSEAT.map(f=>f.hz), one=i=>FLOWSEAT.map((f,j)=>j===i?1:0);
+ ok(ahsOf(one(6)).hz===hz[6],'one point alone sounds its own anchor, '+hz[6]);
+ const two=FLOWSEAT.map((f,j)=>j===0||j===6?1:0);
+ ok(ahsOf(two).hz===(hz[0]+hz[6])/2,'two points at equal power sit at the midpoint');
+ const w=FLOWSEAT.map((f,j)=>j===6?1:j===0?0.5:0);
+ near(ahsOf(w).hz,(hz[6]*1+hz[0]*0.25)/1.25,0.01,'power is the share squared, so half as clear counts a quarter');
+ ok(ahsOf([0,0,0,0,0,0,0])===null,'a zero total is not measured');
+ ok(ahsOf([1,1,1])===null&&ahsOf([1,1,1,1,1,1,2])===null&&ahsOf([1,1,1,1,1,1,NaN])===null&&ahsOf('x')===null,'a malformed input is null, never a default pitch');
+ const a=[0.9,0.81,0.77,1,0.95,0.6,0.88], s1=ahsOf(a), s2=ahsOf(a.slice());
+ ok(s1.fp===s2.fp&&s1.id===s2.id&&s1.hz===s2.hz,'the same shares are the same signature');
+ ok(/^AHS1\|q1000\|(\d+,){6}\d+$/.test(s1.fp)&&s1.fp.split('|')[2].split(',').reduce((t,v)=>t+(+v),0)===1000,
+  'the fingerprint is AHS1|q1000| and seven integers that sum to exactly 1000: '+s1.fp);
+ ok(/^[0-9a-f]{64}$/.test(s1.id)&&s1.short===s1.id.slice(0,8)&&s1.alg===AHS_ALG,'id is its SHA-256 and short its first eight');
+ ok(JSON.stringify(ahsLargestRemainder([1,1,1],3,1000))==='[334,333,333]','largest remainder hands the odd thousandth to the first of a tie');
+ ok(ahsOf(a.map(v=>v*0.5)).fp===s1.fp,'a uniform scale keeps the shares, so it keeps the fingerprint');
+ /* the field: unread is null, never the 648 Hz mean of the anchors */
+ E.loadProfile(blankProfile('ahs blank'));
+ ok(compute().unread&&ahsNow()===null,'a blank profile has no signature');
+ ok(ahsOf([1,1,1,1,1,1,1]).hz===hz.reduce((t,v)=>t+v,0)/7,'which is why: a blank field is all clear and would read the plain mean');
+ E.applyStory('I am terrified of losing my job'); const r=compute();
+ const sc=ahsSc(r);
+ ok(!r.unread&&Array.isArray(sc)&&sc.length===7&&sc.every(v=>v>=0&&v<=1),'a read field gives seven clear shares: '+JSON.stringify(sc));
+ const pb=FLOWSEAT.map(f=>E.PMBANDS.find(x=>x.k===f.k).b);
+ ok(sc.every((v,i)=>Math.abs(v-r.seats.find(s=>s.seat===pb[i]).open)<0.0006),'each is that point\'s open, in FLOWSEAT order');
+ ok(ahsNow().fp===ahsOf(sc).fp,'and the signature now is the one its row will replay');
+ /* on the row, and through the boundary */
+ const row=snapshot(E.blankProfile('x'));
+ ok(JSON.stringify(row.sc)===JSON.stringify(sc),'snapshot writes sc beside the twenty one');
+ const rec=blankProfile('rows'); rec.history=[row, Object.assign({},row,{t:'2026-11-01T00:00:00.000Z'})];
+ delete rec.history[1].sc;
+ const v=validateProfile(JSON.parse(JSON.stringify(rec)));
+ ok(v.ok&&JSON.stringify(v.profile.history[0].sc)===JSON.stringify(sc)&&v.profile.history[1].sc===undefined,
+  'a row keeps its sc across the boundary, and a row without one stays without: '+(v.errs||[]).join('; '));
+ const bad=k=>{const q=JSON.parse(JSON.stringify(rec)); q.history[0].sc=k; const z=validateProfile(q); return z.ok?'':z.errs.join('; ');};
+ ok(/history\[0\]\.sc is not seven clear shares/.test(bad([1,1])),'six or fewer shares are refused by name');
+ ok(/history\[0\]\.sc\[2\] is 1\.5, outside 0 to 1/.test(bad([1,1,1.5,1,1,1,1])),'a share over 1 is refused, never clamped');
+ ok(/history\[0\]\.sc\[3\] is not a number/.test(bad([1,1,1,null,1,1,1])),'a null share is refused, not dropped');
+ ok(bad(null)==='','a whole null is an unread row and is kept');
+ const bytes=JSON.stringify({sc:sc}).length-2;
+ ok(bytes<=60,'sc costs '+bytes+' bytes a row');
+}
+
+g('AVF-08 · the derived timeline stores nothing and reads the record');
+{
+ const {avatarTimeline,avatarTimelineRef,AVT_GONE,ahsOf,blankProfile,CQ_MODEL}=E;
+ const p=blankProfile('tl'), NOW=Date.parse('2026-12-05T09:00:00Z');
+ ok(avatarTimeline(p,NOW).length===0,'a blank record has an empty timeline');
+ const sc0=[1,1,1,1,1,1,0.5], sc1=[1,1,1,1,1,0.9,0.5], sc2=[1,1,1,1,1,0.9,0.5001];
+ p.history=[{t:'2026-11-01T09:00:00.000Z',m:CQ_MODEL,cq:40,sc:sc0},
+  {t:'2026-11-02T09:00:00.000Z',m:CQ_MODEL,cq:41},
+  {t:'2026-11-03T09:00:00.000Z',m:CQ_MODEL,cq:42,sc:sc1},
+  {t:'2026-11-04T09:00:00.000Z',m:CQ_MODEL,cq:42,sc:sc2},
+  {t:'2026-11-05T09:00:00.000Z',m:CQ_MODEL-1,cq:42,sc:sc0}];
+ p.meter.firsts=[{k:'addr:12',t:'2026-11-02T10:00:00.000Z',nm:'x'}];
+ p.avatar.reviewedAt='2026-11-06T00:00:00.000Z';
+ p.rituals=[{t:'2026-11-03T08:00:00.000Z',done:true,min:5,steps:[]}];
+ const before=JSON.stringify(p), T=avatarTimeline(p,NOW);
+ ok(JSON.stringify(p)===before,'reading the timeline writes nothing');
+ ok(T.every(x=>typeof x.type==='string'&&typeof x.id==='string'&&typeof x.t==='string'),'every item is {type, id, t}');
+ ok(!JSON.stringify(T).includes(p.id)&&!T.some(x=>'pid' in x||'profileId' in x),'no profile id anywhere');
+ ok(T.every((x,i)=>!i||Date.parse(T[i-1].t)<=Date.parse(x.t)),'sorted by time, so previous is whatever came before');
+ const types=new Set(T.map(x=>x.type));
+ ok(['reading','first','mark','review'].every(k=>types.has(k)),'readings, firsts, marks and the review are all read: '+[...types].join(' '));
+ const R=T.filter(x=>x.type==='reading');
+ ok(R[0].hz===ahsOf(sc0).hz&&R[0].dHz===null,'the first reading has a composite and no previous one');
+ ok(R[1].hz===null&&R[1].dHz===null,'a row from before the signature reads as not recorded, nothing back filled');
+ ok(R[2].dHz===Math.round((ahsOf(sc1).hz-ahsOf(sc0).hz)*100)/100&&R[2].dHz!==null,'the next is signed against the last reading that had one: '+R[2].dHz);
+ ok(R[3].dHz===null&&R[3].hz!==null,'under one hertz at display resolution is hidden, not printed as a change');
+ ok(R[4].dHz===null,'and a row under another arithmetic is never compared with one under this');
+ /* references resolve, or say they no longer do */
+ ok(avatarTimelineRef(p,R[0]).gone===false&&avatarTimelineRef(p,R[0]).ref.cq===40,'a reading resolves to its row');
+ const q=JSON.parse(before); q.history.splice(0,1);
+ const gone=avatarTimelineRef(q,R[0]);
+ ok(gone.gone===true&&gone.say===AVT_GONE&&AVT_GONE==='no longer on the record','an undone row reads no longer on the record');
+ ok(avatarTimeline(q,NOW).filter(x=>x.type==='reading').length===4,'and is simply gone from the timeline, corrections follow the record');
+}
+
 console.log('\n===== '+P+' passed, '+F+' failed, '+XF+' expected red =====');
 process.exit(F?1:0);

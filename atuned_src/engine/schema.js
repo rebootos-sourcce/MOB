@@ -436,7 +436,7 @@ function snapshot(p){
   sq:Math.round(r.SQm*100)/100, pole:Math.round(r.poleMean*100)/100,
   jq:Math.round(r.JQ*100)/100, ig:Math.round(r.Ig*100)/100, rad:Math.round(r.radiance*1000)/1000,
   loaded:r.loaded.length, sab:r.sabs.length, cx:r.cxs.length, hy:r.hys.length, ch:r.sups.length,
-  dark:r.darkB, tier:r.tier, arch:ARCH[r.pi].nm, lawNow:snapLaws()};}
+  dark:r.darkB, tier:r.tier, arch:ARCH[r.pi].nm, lawNow:snapLaws(), sc:ahsSc(r)};}
 /* ============================================================
    THE TWENTY ONE, ON EVERY ROW. Ruled 26 September, answering BW Q2:
    "keeping track of the laws over time is excellent, and being able to show
@@ -1840,6 +1840,23 @@ function validateProfile(o,ctx){
      var v=vRange(errs,lp+'.'+k,x.lawNow[k],0,10);
      if(v!==null)lw[nm]=v;});
     q.lawNow=lw;}}
+  /* THE SEVEN CLEAR SHARES ON THE ROW, AVF-07 (ahsSc, engine/harmonic.js),
+     named here for the reason the twenty one above are: a key this list does
+     not name is gone at the next read off the disk. Absent is a row written
+     before the signature existed and stays absent, never filled. null is a
+     row written while the reading was unread, which ahsSc answers with null,
+     and stays null. Present, it is exactly seven numbers from 0 to 1 in
+     FLOWSEAT order, refused by name otherwise and never clamped. */
+  if(x.sc!==undefined){
+   var sp='history['+i+'].sc';
+   if(x.sc===null)q.sc=null;
+   else if(!Array.isArray(x.sc)||x.sc.length!==FLOWSEAT.length)errs.push(sp+' is not seven clear shares');
+   else{
+    var scv=[];
+    x.sc.forEach(function(v,j){
+     if(v===null||v===undefined){errs.push(sp+'['+j+'] is not a number'); scv.push(null); return;}
+     scv.push(vRange(errs,sp+'['+j+']',v,0,1));});
+    if(scv.every(function(v){return v!==null;}))q.sc=scv;}}
   return q;}).filter(Boolean);
  /* A SIGN IN IS THE BROWSER'S AND NEVER THE RECORD'S. The brief that wired
     sign in, 30 September, asked for the bearer token to be added here as a

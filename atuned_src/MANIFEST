@@ -82,6 +82,7 @@ engine/codes.js
 engine/registers.js
 engine/canonrec.js
 engine/sonification.js
+engine/harmonic.js
 engine/export.js
 engine/charfield.js
 engine/rise.js
