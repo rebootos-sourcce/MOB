@@ -3,7 +3,7 @@
    app's own stylesheet. The funnel and the app have to look like one
    product, and a palette copied by hand is correct on the day it is copied
    and wrong afterwards. Change a value in head.html and run the tool.
-   54 tokens. */
+   63 tokens. */
 :root{
  /* THE SURFACE RAMP WAS NARROWER THAN A PRINTING TOLERANCE.
 
@@ -37,6 +37,24 @@
  --ink:#EFEDE8; --mid:#B4B0A8; --dim:#94908A;
  --root:#D6524C; --sacral:#D8924E; --solar:#DABF6A;
  --heart:#5FD5A6; --throat:#5EBBDB; --eye:#7D93E0; --crown:#A77EDB;
+ /* THE AVATAR'S LIGHT, AVF-11, 5 December. The handshake's design
+    metaphor: "The light remains constant; conditioning obscures it." So the
+    figure has a substrate, --av-light, and the conditioning is drawn over it
+    as tesserae, --av-tess-<seat>, with --av-bloom the substrate's own glow.
+    White does not work as the substrate: #FFFFFF measured 18.52 to 1 on Dark
+    and 1.19 to 1 on Snow, and five of the seven seat colours fall under 3 to
+    1 on white. And no one set clears both grounds: on Dark the seat colours
+    and the ground are only about 4 to 1 apart, so a substrate cannot sit 3 to
+    1 from each. So there are two sets, keyed on the ground. A dark ground
+    takes a warm paper light under deep tesserae, the deep seat colours Snow
+    already prints ink in; a light ground takes a deep light under the bright
+    seat colours Dark already uses. tests/design.js holds every lighting
+    LIGHTINGS names to it: every tessera 3 to 1 on --av-light, --av-light 3
+    to 1 on --bg, and the light never brighter than the frame it sits in.
+    The two sets and their values are the team's pick, open to his eye. */
+ --av-light:#D6D1C7; --av-bloom:color-mix(in srgb,var(--av-light) 38%,transparent);
+ --av-tess-root:#9B4B47; --av-tess-sacral:#8E6231; --av-tess-solar:#7E6C29; --av-tess-heart:#2A7A5C;
+ --av-tess-throat:#2C6F88; --av-tess-eye:#4C5F9E; --av-tess-crown:#6E5490;
  --alarm:#FF2E1F; --alarm-soft:rgba(255,46,31,.16);
  /* THE ACCENT IS BLUE. Ruled. It was gold since the rebuild and the owner
     never chose it: he chose the blue, which is the original app's own

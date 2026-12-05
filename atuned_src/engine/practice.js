@@ -1443,7 +1443,14 @@ function practiceTraceIntents(P){
  /* a release verification is never an edge, see RV_METRIC: no evidence node
     is made for it, so it cannot read as support, and the graph does not
     count it as evidence bearing on nothing either */
+ /* AND A POINT EMBODIED IS NEVER SUPPORT FOR THE PATTERN THERE (AVF-09,
+    embodyDid in engine/ladder.js). Its pattern_id only says which of the
+    seven points the person acted at, so the act read as "evidence supports"
+    the address would be the graph saying that doing the brave thing proves
+    the fear, the same inversion the release verification above is kept out
+    for. It stays evidence, and an outcome may still cite it. */
  P.evidence.forEach(function(e){
+  if(typeof EMB_METRIC==='string'&&e.metric===EMB_METRIC)return;
   if(e.pattern_id&&!prIsVerify(e))put('evidence',e.id,'pattern',e.pattern_id,e.type==='negative'?'contradicts':'supports',e.src);});
  P.outcomes.forEach(function(o){
   o.evidence_ids.forEach(function(id){var e=ix.evidence[id];
