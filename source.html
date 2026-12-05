@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4139 d64163d5 2026-12-05 19:50"><head><meta charset="utf-8">
+<html lang="en" data-build="v4140 20f2eb0a 2026-12-05 21:47"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -22911,7 +22911,7 @@ var UNPACK_BASE={
  'assemblage point':'An assemblage point, or point, is one of seven places along the middle of your body where the instrument reads what is held.',
  'seat:root':'Root is the point at the base of the spine, and it holds what you stand on.',
  'seat:sacral':'Sacral is the point in the lower belly, and it holds what you want.',
- 'seat:solar':'Solar is the point in the upper belly behind the stomach, and it holds what you carry.',
+ 'seat:solar':'Solar is the point at the diaphragm, and it holds what you carry.',
  'seat:heart':'Heart is the point in the middle of the chest, and it holds what you give.',
  'seat:throat':'Throat is the point at the neck, and it holds what you say.',
  'seat:3rd eye':'The 3rd Eye is the point in the forehead, and it holds what you see.',
@@ -23560,7 +23560,7 @@ var OB_FEELS=[{k:'heavy',n:'Heavy'},{k:'tight',n:'Tight'},{k:'numb',n:'Numb'},
    tinted with seatCol, because this one is an engine fact: the place really
    is that seat and nothing here is guessing. */
 var OB_PLACES=[{k:'pelvis',n:'Pelvis',b:'Root'},{k:'belly',n:'Belly',b:'Sacral'},
- {k:'stomach',n:'Stomach',b:'Solar'},{k:'chest',n:'Chest',b:'Heart'},
+ {k:'stomach',n:'Stomach',b:'Sacral'},{k:'chest',n:'Chest',b:'Heart'},
  {k:'throat',n:'Throat',b:'Throat'},{k:'forehead',n:'Forehead',b:'3rd Eye'},
  {k:'head',n:'Head',b:'Crown'}];
 
@@ -80733,7 +80733,7 @@ function srcDyn(heard,entries,text){
    not spoken about. At most two seats, heaviest rung first, because one or two
    sentences is the length and the chart beside it already shows every lane. */
 var SRC_WHY_AT={'Root':'at the base of your spine','Sacral':'low in your belly',
- 'Solar':'behind your stomach','Heart':'around your heart','Throat':'in your throat',
+ 'Solar':'at your diaphragm','Heart':'around your heart','Throat':'in your throat',
  '3rd Eye':'behind your eyes','Crown':'at the top of your head'};
 function srcWhy(heard){
  var at=((heard&&heard.seats)||[]).filter(function(s){
@@ -132099,5 +132099,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="009940956"></div>
+<div id="eof" hidden data-len="009940934"></div>
 </body></html>

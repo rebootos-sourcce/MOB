@@ -3004,7 +3004,7 @@ function srcDyn(heard,entries,text){
    not spoken about. At most two seats, heaviest rung first, because one or two
    sentences is the length and the chart beside it already shows every lane. */
 var SRC_WHY_AT={'Root':'at the base of your spine','Sacral':'low in your belly',
- 'Solar':'behind your stomach','Heart':'around your heart','Throat':'in your throat',
+ 'Solar':'at your diaphragm','Heart':'around your heart','Throat':'in your throat',
  '3rd Eye':'behind your eyes','Crown':'at the top of your head'};
 function srcWhy(heard){
  var at=((heard&&heard.seats)||[]).filter(function(s){

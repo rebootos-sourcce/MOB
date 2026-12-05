@@ -95,7 +95,7 @@ var UNPACK_BASE={
  'assemblage point':'An assemblage point, or point, is one of seven places along the middle of your body where the instrument reads what is held.',
  'seat:root':'Root is the point at the base of the spine, and it holds what you stand on.',
  'seat:sacral':'Sacral is the point in the lower belly, and it holds what you want.',
- 'seat:solar':'Solar is the point in the upper belly behind the stomach, and it holds what you carry.',
+ 'seat:solar':'Solar is the point at the diaphragm, and it holds what you carry.',
  'seat:heart':'Heart is the point in the middle of the chest, and it holds what you give.',
  'seat:throat':'Throat is the point at the neck, and it holds what you say.',
  'seat:3rd eye':'The 3rd Eye is the point in the forehead, and it holds what you see.',
