@@ -192,8 +192,8 @@ g('QC5 · point 7: a pattern is said only about a claim with the evidence for it
   'and still refused once it came back: since the seam package a place needs the person\'s yes, not only more evidence');
  ok(fails(vet('You wrote “furious” twice. What did you do?',twice,{cand:{target:'solar',dim:'behaviour'}})).indexOf(7)<0,
   'saying the word came back twice is allowed: it is their own words, counted');
- ok(fails(vet('You wrote “furious”. It lands behind your stomach. What did you do?',twice,{cand:{target:'solar',dim:'behaviour'},verdicts:[{seat:'solar',v:'yes'}]})).indexOf(7)<0,
-  'and the place is allowed once the person said yes to it');
+ ok(fails(vet('You wrote “furious”. It lands behind your stomach. What did you do?',twice,{cand:{target:'solar',dim:'behaviour'},verdicts:[{seat:'solar',v:'yes'}]})).indexOf(7)>=0,
+  'OVERRIDDEN 5 December: a yes to the word is not a yes to a place, so the place is still refused (the owner: "ask them", not guess)');
  ok(fails(vet('Where in your chest do you feel it?','My chest is tight. My chest is tight.',{cand:{target:'heart',dim:'body'}})).indexOf(7)<0,
   'a place word the person wrote is their own language and is always theirs to hear back');}
 
@@ -255,13 +255,13 @@ g('QC8 · a line that says and does not ask: Mirror is always allowed, Name only
 {const once='I was furious at him.', L=evLedger(once,[],{});
  ok(srcVetSay('You wrote “furious”.',{text:once,ledger:L},'solar').ok,'saying the person\'s own word back passes');
  ok(!srcVetSay('You wrote “furious”. It lands behind your stomach.',{text:once,ledger:L},'solar').ok,'saying where one mention lands does not');
- ok(srcVetSay('You wrote “furious”. It lands behind your stomach.',{text:once,ledger:evLedger(once,[],{verdicts:[{seat:'solar',v:'yes'}]})},'solar').ok,
-  'unless the person already said yes to it');
+ ok(!srcVetSay('You wrote “furious”. It lands behind your stomach.',{text:once,ledger:evLedger(once,[],{verdicts:[{seat:'solar',v:'yes'}]})},'solar').ok,
+  'and not after a yes either, 5 December: only the person\'s own place word places it');
  ok(srcVetSay('x',{text:'x'},null).checks.map(c=>c.n).join()==='3,6,7','and it is points 3, 6 and 7 of the same code, not a second rule');}
 
 g('QC8b · a place said as a guess, 17 November: allowed from the first mention, and only when the same sentence says it is a guess');
 {const once='I was furious at him.', L=evLedger(once,[],{}), say=(l,LL,t)=>srcVetSay(l,{text:once,ledger:LL||L},t===undefined?'solar':t).ok;
- ok(say('You said “furious”. My guess is it sits behind your stomach.'),'a guess about one mention passes: Source AI may think out loud');
+ ok(!say('You said “furious”. My guess is it sits behind your stomach.'),'OVERRIDDEN 5 December: a guessed place is held, the owner: "doesn\'t need to guess the person\'s body location. It needs to ask them."');
  ok(!say('You said “furious”. It lands behind your stomach.'),'the same place said flat on one mention is still refused: the invariant holds');
  ok(!say('It lands behind your stomach. Maybe.'),'a hedge in the next sentence does not hedge this one, point 7 reads sentences apart');
  ok(!say('My guess is it sits behind your stomach.',evLedger(once,[],{verdicts:[{seat:'solar',v:'no'}]})),'no guess about a seat the person already turned down');
@@ -269,6 +269,44 @@ g('QC8b · a place said as a guess, 17 November: allowed from the first mention,
  ok(!say('My guess is it sits behind your stomach.',L,null),'and none about no claim at all');
  ok(EV_PLACEABLE.join()==='confirmed,corrected'&&E.EV_GUESSABLE.indexOf('candidate')>=0&&E.EV_GUESSABLE.indexOf('rejected')<0,
   'the fact gate is unchanged, and the guess gate is the wider one beside it');}
+
+g('PLACE · ask where, do not guess where, 5 December: "It needs to ask them. And it doesn\'t need to ask them right out of the gate."');
+{const srcVetLine=E.srcVetLine, say=(l,t,L,seat)=>srcVetLine(l,{text:t,ledger:L,kind:'talk',target:seat}).ok;
+ /* the repro: on one mention the old engine let the guess through */
+ const one='I was furious at him.', L1=evLedger(one,[],{});
+ ok(!say('You said “furious”. My guess is it sits behind your stomach.',one,L1),'no guessed place on the first word, at any exit, about any claim');
+ ok(!say('You said “furious”. My guess is it sits behind your stomach.',one,L1,'solar'),'and not about the claim it would be guessing at');
+ ok(say('You said “furious”.',one,L1,'solar'),'their word back still passes');
+ /* srcPlaceSaid reads only where the person said */
+ ok(typeof E.srcPlaceSaid==='function'&&Object.keys(E.srcPlaceSaid(one).seats).length===0&&E.srcPlaceSaid(one).words.length===0,'"I was furious" names no place, so nothing is placed');
+ const ps=E.srcPlaceSaid('It sits in my upper belly and my hands shake.');
+ ok(ps.seats.solar==='upper belly'&&ps.words.length===1,'a two word place outranks its word, and an ordinary-sense word (hands) is left out: '+JSON.stringify(ps));
+ ok(Object.keys(E.srcPlaceSaid('I want to end my life. My chest hurts.').seats).length===0,'nothing is read off an entry the safety stop holds');
+ /* the ledger carries it, and point 7 answers to it alone */
+ const four='I was furious at him. He yelled at me. Still furious tonight. It sits in my upper belly.', L4=evLedger(four,[],{});
+ ok(L4.claims.solar&&L4.claims.solar.placed==='upper belly','the claim is placed by the person\'s own place word');
+ ok(say('It lands behind your stomach.',four,L4,'solar'),'and once placed, the place is said back as fact');
+ ok(!say('It lands behind your stomach.',four,evLedger(four,[],{verdicts:[{seat:'solar',v:'no'}]}),'solar'),'but never over a no');
+ const yes=evLedger(one,[],{verdicts:[{seat:'solar',v:'yes'}]});
+ ok(!say('It lands behind your stomach.',one,yes,'solar'),'a yes to the word is not a yes to a place');
+ /* the pacing, the team's pick: three things said, and the feeling came back */
+ const r=(t)=>{const L=evLedger(t,[],{}); return E.srcPlaceReady(L,t,L.thread);};
+ ok(E.SRC_PICTURE===3,'the picture is three things said (the team\'s pick, open to his correction)');
+ ok(!r(one).ok&&/building the picture/.test(r(one).why),'not right out of the gate: one thing said, '+r(one).why);
+ ok(!r('I was furious at him. Still furious.').ok,'not at two');
+ ok(!r('I was furious at him. He yelled at me. I left the room.').ok&&/come back/.test(r('I was furious at him. He yelled at me. I left the room.').why),
+  'not at three when the feeling was said once: the picture is of something that comes back');
+ const three='I was furious at him. He yelled at me. Still furious tonight.';
+ ok(r(three).ok,'three things said and the feeling came back: it may ask where, '+r(three).why);
+ ok(!r(three+' My chest is tight.').ok&&/already said where/.test(r(three+' My chest is tight.').why),'never once they said where');
+ const L3=evLedger(three,[],{});
+ ok(!E.srcPlaceReady(L3,three,L3.thread,{passed:true}).ok,'never after Move on');
+ ok(!E.srcPlaceReady(evLedger(three,[],{verdicts:[{seat:'solar',v:'no'}]}),three,'solar').ok,'never about a claim they turned down');
+ /* the question is his document's own, and passes all ten checks when it is time */
+ const body=SRC_FAMILY.find(f=>f.family==='body');
+ ok(body&&body.q==='Where do you feel it right now?','the question is his document\'s own body line, word for word');
+ ok(srcVet(Object.assign({},body,{target:L3.thread}),{text:three,ledger:L3,asked:[]}).ok,'and it passes all ten checks once the picture is built');
+ ok(srcVetLine('You said “furious”. '+body.q,{text:three,ledger:L3,kind:'talk',target:L3.thread}).ok,'and the line check, Stage 5, with their word in front of it');}
 
 g('SK1 · the seam package\'s lifecycle: each of the eight states lands on one of its states, or on none, and the one-event rule holds');
 {const {evSeamState,EV_SEAM_STATES,EV_SEAM_NEVER}=E;

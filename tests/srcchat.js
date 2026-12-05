@@ -1479,7 +1479,8 @@ require('./net.js').guardBrowser(browser);
     ok(r.mk && r.ring && r.focus && /Source AI/.test(r.tip) && /guess/.test(r.tip), w + ': it carries the ring mark, ring and not fill, reachable by keyboard, its meaning on it: ' + JSON.stringify({ tip: r.tip }));
     ok(r.italic && r.colour !== r.ink, w + ': and the words themselves wear the mark too, an italic and a colour apart from the ink: ' + JSON.stringify({ c: r.colour, ink: r.ink }));
     ok(r.vet, w + ': and the reply passes the same three checks every said line does: ' + r.line);
-    ok(/My guess is it sits /.test(r.line) && !/lands/.test(r.line), w + ': on a first mention it guesses the place out loud, framed as a guess, never as fact: ' + r.line);
+    /* OVERRIDDEN 5 December, the owner: "The Source AI doesn't need to guess the person's body location. It needs to ask them." */
+    ok(!/My guess|\bsits\b|lands/.test(r.line), w + ': on a first mention it says no place at all, not as a guess and not as fact: ' + r.line);
     /* the hero view. Box shut: nothing under the face. Box open, the typing
        display: the reply alone shows of #stsrc, the rest stays hidden there as
        ruled on 10 November, and the display is still no visual design, no
@@ -1502,6 +1503,40 @@ require('./net.js').guardBrowser(browser);
     await q.cx.close();
   }
 
+  console.log('\n=== PLACE, 5 December: ask where, do not guess where, and not right out of the gate ===');
+  /* the owner, live: "The Source AI doesn't need to guess the person's body
+     location. It needs to ask them. And it doesn't need to ask them right out
+     of the gate. It needs to kind of build up a picture before it starts
+     asking." Failing first on the build before this: its first reply said
+     "My guess is it sits behind your stomach." and it never asked where. */
+  {
+    const q = await open(browser, 1600, 1000);
+    await q.evaluate(() => { STV.dash = true; stRender(); });
+    const turn = async t => { await q.evaluate(t => srcTurnCommit(t), t); await q.waitForTimeout(120);
+      return q.evaluate(() => { const s = SRC_CHAT.filter(r => r.w === 'src').slice(-1)[0] || {};
+        stType(); const rows = [...document.querySelectorAll('#stsrc [data-srcvrow] .ob-rowp')].map(x => x.textContent);
+        return { q: s.q || '', key: s.key || '', rows: rows, all: SRC_CHAT.filter(r => r.w === 'src').map(r => r.q) }; }); };
+    const WHERE = /Where do you feel it/, PLACE = /My guess|\bsits\b|lands|behind your stomach/;
+    const t1 = await turn('I was furious at him.');
+    ok(!PLACE.test(t1.q) && !WHERE.test(t1.q), 'the first reply guesses no place and does not ask where yet: ' + JSON.stringify(t1.q));
+    ok(t1.rows.every(r => !PLACE.test(r)), 'and the answer row under it guesses no place either: ' + JSON.stringify(t1.rows));
+    const t2 = await turn('He yelled at me in front of everyone.');
+    ok(!t2.all.some(x => WHERE.test(x)), 'two things said: still building the picture, nothing asks where: ' + JSON.stringify(t2.all));
+    const t3 = await turn('I am still furious tonight.');
+    ok(WHERE.test(t3.q) && /^ask\|/.test(t3.key), 'three things said and the feeling came back: now it asks where, in his document\'s own words: ' + JSON.stringify(t3.q));
+    const ready = await q.evaluate(() => SRC_PLACE_READY && SRC_PLACE_READY.ok);
+    ok(ready, 'and the decision it made is the engine\'s, srcPlaceReady');
+    const t4 = await turn('It sits in my upper belly, like a knot.');
+    ok(t4.q === 'You said “upper belly”.', 'their answer is said back in their own words: ' + JSON.stringify(t4.q));
+    const t5 = await turn('I keep thinking about what he said.');
+    ok(t5.all.filter(x => WHERE.test(x)).length === 1, 'and once they said where, it is never asked again: ' + JSON.stringify(t5.all));
+    const vet = await q.evaluate(() => SRC_CHAT.filter(r => r.w === 'src').every(r => srcLineOk(r.q, srcTalkCtx())));
+    ok(vet, 'every line it said in this conversation passes the one line check, Stage 5');
+    ok(!t5.all.concat(t5.rows).some(x => /My guess/.test(x)), 'and no guess was said anywhere in it');
+    ok(!q.errs.length, 'no page errors: ' + q.errs.join(' | '));
+    await q.cx.close();
+  }
+
   console.log('\n=== SK13 and SK2, 29 November: the first reply says the weight registered once, and an unclear feeling is asked about ===');
   {
     const q = await open(browser, 1600, 1000);
@@ -1509,8 +1544,8 @@ require('./net.js').guardBrowser(browser);
     const said = async t => { await q.evaluate(t => srcTurnCommit(t), t); await q.waitForTimeout(80); return q.evaluate(() => SRC_CHAT.filter(r => r.w === 'src').map(r => r.q)); };
     const r1 = await said('I was afraid all night.');
     const first = r1[r1.length - 1] || '';
-    ok(/^You said “.+”\. You are carrying that\. /.test(first) && /My guess is it sits /.test(first),
-      'the first reply about a seat says the person\'s words back, then that the weight registered, then the guess: ' + JSON.stringify(first));
+    ok(/^You said “.+”\. You are carrying that\./.test(first) && !/My guess|\bsits\b|lands/.test(first),
+      'the first reply about a seat says the person\'s words back, then that the weight registered, and no guessed place (5 December): ' + JSON.stringify(first));
     const r2 = await said('It kept me up.');
     const r3 = await said('I felt so guilty about it.');
     ok(r2.length >= 2 && r3.length > r2.length && r3.filter(x => /carrying that/.test(x)).length === 1 && /carrying that/.test(r3.find(x => /^You said /.test(x)) || ''),
@@ -1568,9 +1603,10 @@ require('./net.js').guardBrowser(browser);
     /* LOOSENED, 17 November: before an answer the row now guesses the place
        out loud, and the invariant is that it is never said as fact. "lands"
        is the fact word (EV_PLACEABLE); a guess sentence says "My guess". */
-    ok(rows.every(r => !/lands/.test(r.line) && /^You said “/.test(r.line) && (/My guess is it sits/.test(r.line) || !/ sits /.test(r.line))),
-      'before an answer a row says the person\'s own words back, and a place only as a guess, never as fact: ' + JSON.stringify(rows.map(r => r.line)));
-    ok(rows.some(r => /My guess is it sits .+\. Does that fit\?$/.test(r.line)), 'and at least one row guesses and asks whether it fits: ' + JSON.stringify(rows.map(r => r.line)));
+    /* 5 December: no row guesses a place. It asks whether the word is theirs. */
+    ok(rows.every(r => !/lands|My guess|\bsits\b/.test(r.line) && /^You said “/.test(r.line)),
+      'before an answer a row says the person\'s own words back and no place, guessed or flat: ' + JSON.stringify(rows.map(r => r.line)));
+    ok(rows.some(r => /Does that sound like you\?$/.test(r.line)), 'and at least one row asks whether the word is theirs: ' + JSON.stringify(rows.map(r => r.line)));
     const vetAll = () => q.evaluate(() => [...document.querySelectorAll('#stsrc .src-v p')].map(p => {
       const r = p.closest('[data-srcvrow]'); return { t: p.textContent,
         ok: srcVetSay(p.textContent, { text: srcConvText(), ledger: srcLedgerNow() }, r ? r.getAttribute('data-srcvrow') : null).ok }; }));
@@ -1582,7 +1618,8 @@ require('./net.js').guardBrowser(browser);
     ok(r1 && r1.on.join() === 'no' && /not you/.test(r1.st) && s1.f === 'no', 'and the row stays, Not me pressed, its status under it, the focus back on the button: ' + JSON.stringify(r1));
     await q.click('[data-srcv="yes"][data-seat="' + b + '"]'); await q.waitForTimeout(80);
     const r2 = (await rowsOf()).find(r => r.seat === b);
-    ok(r2 && r2.on.join() === 'yes' && /lands/.test(r2.line) && !/guess/i.test(r2.line), 'That fits confirms it, and only then is the place said as fact: ' + JSON.stringify(r2 && r2.line));
+    /* 5 December: a yes to the word is not a yes to a place, so That fits confirms the word and says no place the person did not say */
+    ok(r2 && r2.on.join() === 'yes' && !/lands|guess|\bsits\b/i.test(r2.line), 'That fits confirms the word, and no place is said that they did not say: ' + JSON.stringify(r2 && r2.line));
     ok(r1 && !/lands|sits/.test(r1.line), 'and after Not me no place is said at all, as fact or as a guess: ' + JSON.stringify(r1 && r1.line));
     const fixWords = 'It is more like shame than fear.';
     await q.click('[data-srcv="fix"][data-seat="' + a + '"]'); await q.waitForTimeout(80);
