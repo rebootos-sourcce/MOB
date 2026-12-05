@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4100 c9a61e2a 2026-12-05 07:40"><head><meta charset="utf-8">
+<html lang="en" data-build="v4102 35d8c417 2026-12-05 08:04"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -76294,6 +76294,9 @@ function impPill(n,maxW,IX,ghost,inferred){
   +(ghost&&inferred&&!(gx&&gx.named)?' infer':'')
   +(kid?' kid':'')
   +(installed?' inst':'')+'" data-imp="'+n.i+'" '
+  /* the feeling an inferred ghost prints, so a pick reads that and not the
+     address (impFocus, below) */
+  +((ghost&&inferred)?'data-fet="'+esc(fl)+'" ':'')
   +'style="--c:'+c+';font-size:'+fs+'px;padding:'+pad+'px '+(+pad+7)+'px" '
   +'title="'+esc(ttl)+'">'+esc(lbl)+'<b>'+val+'</b></button>';}
 function impRender(){
@@ -76501,11 +76504,56 @@ function impRender(){
  impWire();
  /* the Saboteur grouping is the chain's first rung, so its button is the plan's */
  lockApply(host.querySelector('[data-ig="sab"]'),'sab');}
+/* A PICK IS A SELECTION, 5 December. The owner, live, on this page: "when I
+   select a pattern in my imprint, nothing shows up in my insight." The
+   Insight reading follows one selection (ONE SELECTION DRIVES IT,
+   ui/insightui.js), and a door joins it only by saying what it opened,
+   insDoor then insTake. Every door on the Field, the Body and Summary says
+   it on the way into rdShell. A pill here never did: on 30 November it
+   became the release picker's own press (IMP_PICK, run by stRelModel), and
+   on 4 December the empty Selection section stepped aside on this page
+   with the card only behind Detail. Between the two, the press that a
+   person reads as choosing something changed the release beside it and
+   told the reading nothing, so Insight stayed empty however many pills
+   were lit, and only Detail, the one press that goes through rdShell,
+   ever filled it. Measured on Lance 15 and Sofia at 1600 before this:
+   INS_SEL null and #insight empty after every pick and unpick.
+
+   So a pick says itself the way the Summary panel's Source AI press does
+   (ui/summarypanel.js), without opening a card, because the 4 December
+   ruling keeps Selection away until Detail. The newest pick is read. A
+   pick taken out hands the reading back to the newest one still lit, or
+   puts it down, but never while a Detail card stands open, since that card
+   and the reading are about the same address and the card is still up. A
+   new pick while a card is open closes the card first, so the two never
+   name different things. An inferred ghost is read as the feeling the words
+   named, never as its address, for the reason impPill gives: that name was
+   arithmetic and not what was said. */
+var IMP_ORDER=[], IMP_FSEL={};
+function impFocus(id,on,fet){
+ if(typeof insDoor!=='function'||!BY[id])return;
+ var dr=document.getElementById('rdrill'), open=!!dr&&dr.style.display!=='none';
+ IMP_ORDER=IMP_ORDER.filter(function(k){return k!==id&&IMP_PICK[k];});
+ if(on){
+  var sel=fet?(CHILD.some(function(c){return c.nm===fet;})?{kind:'fet',nm:fet}:null):{kind:'addr',i:id};
+  if(!sel)return;
+  if(open&&typeof rdClose==='function')rdClose();
+  IMP_ORDER.push(id); IMP_FSEL[id]=sel;
+  insDoor(sel.kind,sel.nm,sel.i); insTake();}
+ else{
+  var was=IMP_FSEL[id]; delete IMP_FSEL[id];
+  if(open||!was||typeof insSelKey!=='function'||!INS_SEL||insSelKey(INS_SEL)!==insSelKey(was))return;
+  var back=null;
+  for(var j=IMP_ORDER.length-1;j>=0&&!back;j--)back=IMP_FSEL[IMP_ORDER[j]]||null;
+  if(back){insDoor(back.kind,back.nm,back.i); insTake();} else insClear();}
+ if(typeof insRefresh==='function')insRefresh();}
 function impWire(){
  document.querySelectorAll('[data-ig]').forEach(function(el){el.onclick=function(){
   IMP_GROUP=el.dataset.ig; impRender();};});
  document.querySelectorAll('[data-imp]').forEach(function(el){el.onclick=function(){
-  var id=+el.dataset.imp; IMP_PICK[id]=!IMP_PICK[id]; impRender();
+  var id=+el.dataset.imp; IMP_PICK[id]=!IMP_PICK[id];
+  impFocus(id,!!IMP_PICK[id],el.getAttribute('data-fet'));
+  impRender();
   /* what is picked here is what the Story's release column runs, round IG:
      "In that imprints I can select what I want to be released". stRelPanel
      loads after this file and runs at click time. */
@@ -129611,5 +129659,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="009777455"></div>
+<div id="eof" hidden data-len="009780300"></div>
 </body></html>
