@@ -583,8 +583,11 @@ function rbOn(p,bad){var c=cqRamp(bad?100-p:p),f=function(v){v/=255;return v<=.0
    reader's name and the gate all read the same sentence. */
 var RB_IC={cq:'<path d="M3 9c3-3.5 6 3.5 9 0s6 3.5 9 0M3 15c3-3.5 6 3.5 9 0s6 3.5 9 0"/>',
  dq:'<path d="M12 3.5a8.5 8.5 0 100 17 8.5 8.5 0 000-17M4.2 14.2h15.6"/>',
- rad:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1'
-  +'M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
+ /* the sun, redrawn 5 December with the Field rail's other three: the
+    cardinal rays long and the diagonals short, so it reads as light and
+    not as a gear when it is drawn at the rail's larger size */
+ rad:'<circle cx="12" cy="12" r="4"/><path d="M18.6 12h3.6M16.67 16.67l1.69 1.69M12 18.6v3.6M7.33 16.67l-1.69 1.69'
+  +'M5.4 12H1.8M7.33 7.33L5.64 5.64M12 5.4V1.8M16.67 7.33l1.69-1.69"/>',
  /* THE SELF-READ SHADOW, 30 October, from the r1 mockup the owner picked
     (mockups/dual-readings). CQ's other half, so the ring is split where CQ
     ends and the shadow side is hatched. Ring, never fill. */
@@ -1193,16 +1196,31 @@ function qp(d){return '<path d="'+d+'"/>';}
 const QICON_D={
  /* VITALITY. What is left after apathy and the shadow weight, so it is a
     shoot: the thing that grows back when the weight comes off. */
- vitality:'M12 21v-8M12 13c0-3.4 2.4-6 5.6-6.4C17.2 10 15 12.6 12 13'
-   +'M12 13c0-2.8-2-5-4.7-5.4C7.7 10.4 9.6 12.4 12 13M9 21h6',
+ /* REDRAWN 5 December, the owner's note on the Field's left rail: "those
+    icons are really tiny ... redesigned so they are symbolically, visually
+    representative." The team's pick (art direction, Petra Nikau on
+    symbol), open to his correction. The shoot read as a cup at 18 pixels.
+    His own word for this reading is energy ("Vitality to me is energy.
+    Energy is yellow."), so it is a flame, with the second flame inside it
+    that is what is left when the weight comes off. */
+ vitality:'M12 21a6.5 6.5 0 0 1-6.5-6.5c0-3.6 2.4-5.6 4-8 .4 1.7 1.2 2.8 2.5 3.3'
+   +'C12 6.6 13.4 4.2 15.6 2.6c.2 3.6 3.4 6.4 3.4 11.9A6.5 6.5 0 0 1 12 21z'
+   +'M12 13c1.4 1.7 3 2.9 3 4.9a3 3 0 0 1-6 0c0-2 1.6-3.2 3-4.9z',
  /* AWARENESS. Law reach read against distortion. An aperture, because
     awareness in this product is the width of what gets through, and the eye
-    is already spoken for by perception. */
- awareness:'M12 3.5a8.5 8.5 0 110 17 8.5 8.5 0 010-17M12 3.5L17.8 9.3'
-   +'M20.5 12h-8.2M17.8 14.7L12 20.5M6.2 14.7L12 8.9M3.5 12h8.2M6.2 9.3L12 15.1',
- /* WILL. Integrity carried through a clear segment, so it is force through a
-    gap: the shaft goes all the way and the gap is what it had to pass. */
- will:'M12 21V4M12 4l-4 4M12 4l4 4M5 13.5h3.2M15.8 13.5H19',
+    is already spoken for by the awareness gate (GATEGLYPH, engine/data/
+    canon.js), the move made in one moment. The team's pick: the two
+    Awarenesses on the Field's rail are kin, a lens and an eye, and not one
+    mark, because one is how wide attention runs and the other is a move
+    made once. The old eight spokes read as a crossed out circle; this is
+    a six blade iris, a hexagon open at its centre, each blade carried to
+    the rim. */
+ awareness:'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 8L20.93 13.15M15.46 10L15.46 20.31'
+   +'M15.46 14L6.54 19.15M12 16L3.07 10.85M8.54 14L8.54 3.69M8.54 10L17.46 4.85',
+ /* WILL. Integrity carried through, so it is force through a wall: the
+    shaft goes all the way and the wall it parted stands either side of it.
+    The old barrier was two short dashes and the whole mark read as a tree. */
+ will:'M12 21V3.5M8 7.5l4-4 4 4M3 13h6v4.5H3zM15 13h6v4.5h-6z',
  /* FLOW. Every seat multiplied by the next, root to crown, so it is what
     rises through and keeps rising. */
  flow:'M6 19c3-2.4 3-5.6 0-8 3-2.4 3-5.6 0-8M12 19c3-2.4 3-5.6 0-8 3-2.4 3-5.6 0-8'

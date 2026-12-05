@@ -8040,10 +8040,15 @@ console.log('\n=== the Field drawn three ways, and the switch between them (BP8)
    orbOneRow:orc.length===4&&Math.round(orc[0].top)===Math.round(orc[1].top)
     &&Math.round(orc[2].top)===Math.round(orc[3].top)&&orc[2].top>orc[0].bottom-0.5,
    orbTap:orc.every(r=>r.width>=44&&r.height>=44),
-   /* the grid still starts and ends on Flow's own track edges, column
-      position carrying that regardless of how many rows sit under it */
-   orbEdges:orc.length===4&&bars.length===1?[+(orc[0].left-bars[0].querySelector('.rb-t').getBoundingClientRect().left).toFixed(1),
-    +(orc[3].right-bars[0].querySelector('.rb-t').getBoundingClientRect().right).toFixed(1)]:null,
+   /* the grid still starts and ends on Flow's own edges, column position
+      carrying that regardless of how many rows sit under it. NAMED
+      CHANGE, 5 December: measured against Flow's card and no longer its
+      track. Flow is a bordered card with 12 of padding on every side now
+      (head.html, "ONE GAP, MEASURED ON THE INK"), so its track sits 13
+      inside the card, and the tiles' borders line up with the card's
+      border, which is the edge the eye reads. */
+   orbEdges:orc.length===4&&bars.length===1?[+(orc[0].left-bars[0].getBoundingClientRect().left).toFixed(1),
+    +(orc[3].right-bars[0].getBoundingClientRect().right).toFixed(1)]:null,
    /* the wire is gone and gives its gutter back: nothing in the dock to the
       left of the bars */
    wire:!!d.querySelector('.rw-bus,.rw-rad'), gutter:Math.round(rr[0].left-d.getBoundingClientRect().left)};
