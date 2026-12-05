@@ -13895,5 +13895,78 @@ g('AVF-10 · the kept affirmations are a versioned protocol on the record');
  ok(affThat('Nothing')===null,'a name that is no pattern gives no line');
 }
 
+g('AVF-18 · Source AI\'s milestone lines cite what they read and never claim a cause');
+{
+ const {ahsSay,ahsOf,AHS_CAUSAL,AHS_SAY_MAX,srcVetLine,FLOWSEAT}=E;
+ /* the lint is checked against a known bad case first, or a regex that
+    matched nothing would pass every line forever */
+ ok(['It moved because you released.','The release caused it.','That led to a change.','Thanks to the ritual it rose.','As a result it rose.']
+  .every(l=>AHS_CAUSAL.test(l))&&!AHS_CAUSAL.test('Your signature read 612 Hz on 3 Dec and reads 640 Hz now.'),
+  'the causal lint catches every word it names and passes a plain line');
+ const fr=(sc,when,now,t)=>{const s=ahsOf(sc); return {sig:s, hz:s.hz, when:when, now:!!now, t:t||null};};
+ const A=fr([1,1,1,0.4,1,1,1],'on 3 Dec 09:12',false,'2026-12-03T09:12:00.000Z'),
+       B=fr([1,1,1,0.9,1,1,1],'now',true,null),
+       Z=fr([0.2,0.2,0.2,0.2,0.2,0.2,0.2],'now',true,null);
+ const d=Math.round((B.hz-A.hz)*100)/100;
+ const S=ahsSay(A,B,d,[{type:'first',id:'addr:3'},{type:'log',id:'7'}]);
+ const all=[].concat(S.observed,S.inferred,S.unknown);
+ ok(S.observed[0].line==='Your signature read '+Math.round(A.hz)+' Hz on 3 Dec 09:12 and reads '+Math.round(B.hz)+' Hz now.'
+  &&S.observed[0].cite.join()==='2026-12-03T09:12:00.000Z,now','a move is said with both numbers, cited by the row t and now: '+S.observed[0].line);
+ ok(S.observed.some(o=>o.line==='The clear share at Heart rose the most between these two milestones.'),'the point whose clear share rose most is named');
+ ok(S.observed.some(o=>o.line==='2 entries were added to your record between these two milestones.'&&o.cite.join()==='first:addr:3,log:7'),
+  'items between the two are counted and cited by type and id');
+ ok(S.inferred.length===0,'inferred stays empty: nothing in two frames of sound is a sniffer candidate');
+ ok(S.unknown.length===1&&S.unknown[0].line==='The record does not say what moved it.','the one unknown is said when there is a move');
+ ok(S.observed.length<=AHS_SAY_MAX,'at most '+AHS_SAY_MAX+' observed lines');
+ /* no move, no unknown and no before and after line */
+ const S2=ahsSay(A,B,null,[]);
+ ok(!S2.observed.some(o=>/^Your signature read/.test(o.line))&&!S2.unknown.length,'with no reportable move there is no move line and no unknown');
+ /* a tie for loudest says nothing about loudest */
+ const S3=ahsSay(null,Z,null,[]);
+ ok(!S3.observed.length&&!S3.unknown.length,'seven equal powers have no loudest, and nothing is said rather than the first of seven');
+ ok(ahsSay(null,null,null,[]).observed.length===0,'no frame, no lines');
+ /* the lint over every fixture: a spread of shares, both orders, with and
+    without items between, every line through the causal regex, the "you
+    have" rule, and the one door every marked line goes through */
+ const rnd=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(7);
+ let lines=0, bad=[];
+ for(let k=0;k<60;k++){
+  const sa=FLOWSEAT.map(()=>Math.round(rnd()*1000)/1000), sb=FLOWSEAT.map(()=>Math.round(rnd()*1000)/1000);
+  if(!ahsOf(sa)||!ahsOf(sb))continue;
+  const a=fr(sa,'on 1 Dec 08:00',false,'2026-12-01T08:00:00.000Z'), b=fr(sb,k%2?'now':'on 2 Dec 08:00',k%2,k%2?null:'2026-12-02T08:00:00.000Z');
+  const dd=Math.round((b.hz-a.hz)*100)/100, X=ahsSay(a,b,Math.abs(Math.round(dd))>=1?dd:null,k%3?[{type:'mark',id:'m'+k}]:[]);
+  [].concat(X.observed,X.inferred,X.unknown).forEach(o=>{lines++;
+   if(AHS_CAUSAL.test(o.line)||/\byou have\b/i.test(o.line))bad.push('lint: '+o.line);
+   const v=srcVetLine(o.line,{kind:'reading',text:'',ledger:null,target:null});
+   if(!v.ok)bad.push('held '+v.fails.map(f=>f.n).join('/')+': '+o.line);});}
+ ok(lines>100&&!bad.length,lines+' composed lines, none causal, none "you have", every one passes srcVetLine as a reading: '+bad.slice(0,3).join(' | '));
+ ok(all.every(o=>Array.isArray(o.cite)),'every line carries its cite list');
+}
+
+g('AVF-17 · Play sounds the seven seat tones at the square root of their power, under its ceiling');
+{
+ const {ahsVoices,ahsOf,FLOWSEAT}=E, CEIL=0.06, SR=48000, N=SR;
+ const sc=[1,0.9,0.8,0.5,0.3,0.6,0.2], sig=ahsOf(sc), V=ahsVoices(sig,CEIL);
+ ok(V.length===7&&V.every((v,i)=>v.hz===FLOWSEAT[i].hz),'one voice a point, at its seat tone and no other');
+ const sum=V.reduce((a,v)=>a+v.amp,0);
+ ok(Math.abs(sum-CEIL)<1e-12,'the amplitudes sum to the ceiling, so no phase can pass it: '+sum);
+ ok(V.every((v,i)=>Math.abs(v.amp/V[0].amp-sc[i]/sc[0])<1e-9),'each amplitude is the square root of its power, its clear share, relative to the others');
+ /* a headless DFT at the seven bins: synthesise one second of the voices and
+    read each seat tone's magnitude back. A 1 second window at 48 kHz puts
+    every whole hertz on its own bin, so the read is exact, and a bin with
+    no voice reads near zero, which is the known bad case for the probe */
+ const x=new Float64Array(N);
+ V.forEach(v=>{for(let n=0;n<N;n++)x[n]+=v.amp*Math.sin(2*Math.PI*v.hz*n/SR);});
+ const mag=f=>{let re=0,im=0;for(let n=0;n<N;n++){const a=2*Math.PI*f*n/SR;re+=x[n]*Math.cos(a);im-=x[n]*Math.sin(a);}return 2*Math.hypot(re,im)/N;};
+ const got=V.map(v=>mag(v.hz));
+ ok(got.every((m,i)=>Math.abs(m-V[i].amp)<1e-6),'each of the seven bins reads back its own amplitude: '+got.map(m=>m.toFixed(5)).join(' '));
+ ok(mag(500)<1e-6&&mag(700)<1e-6,'and a bin with no voice reads nothing, so the probe is not reading everything as sound');
+ let peak=0; for(let n=0;n<N;n++)peak=Math.max(peak,Math.abs(x[n]));
+ ok(peak<=CEIL+1e-12,'the mix peaks at '+peak.toFixed(5)+', under the '+CEIL+' ceiling');
+ ok(ahsVoices(null,CEIL).length===0&&ahsVoices(sig,0).length===0,'no signature or no ceiling, no voices');
+ const one=ahsVoices(ahsOf([0,0,0,1,0,0,0]),CEIL);
+ ok(one.length===1&&one[0].hz===639&&Math.abs(one[0].amp-CEIL)<1e-12,'a point sounding alone is one voice at the whole ceiling, and silent points make no voice');
+}
+
 console.log('\n===== '+P+' passed, '+F+' failed, '+XF+' expected red =====');
 process.exit(F?1:0);

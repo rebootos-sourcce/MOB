@@ -194,7 +194,7 @@ function bedStop(s){
  var d=s||BED_OUT; bedOff(d);
  clearTimeout(BED_NAP);
  BED_NAP=setTimeout(function(){
-  if(BED||insHarmLive()||!BED_AC||BED_AC.state!=='running')return;
+  if(BED||insHarmLive()||sndHarmLive()||!BED_AC||BED_AC.state!=='running')return;
   try{ var r=BED_AC.suspend(); if(r&&r.catch)r.catch(function(){}); }catch(e){}},(d+0.3)*1000);}
 /* what is sounding, for the gate. The two ears are read off the oscillators
    rather than off what they were told, so the split can be held to what is
@@ -865,6 +865,12 @@ function sfx(name,room,reading){
   sfxNapLater(Math.max(0,(end-ac.currentTime))*1000+20000);
   return x.k;
  }catch(e){ return false; }}
+/* THE HARMONIC SIGNATURE IS PLAYING (ui/avharm.js, AVF-17), so the context
+   is not idle. A mark pressed during Play schedules a nap like any other,
+   and the nap checked only the bed and the Insight hum, so it would have
+   put the context to sleep under a sound a person asked for and cut it off
+   mid tone. Read through typeof because that file loads after this one. */
+function sndHarmLive(){ return typeof avhLive==='function'&&avhLive(); }
 /* PUT THE CONTEXT TO SLEEP once it has been idle a while, as the bed does,
    because a running context with nothing in it holds a phone's audio awake.
    The next press wakes it. Not while the bed is sounding, and not while a
@@ -873,7 +879,7 @@ function sfx(name,room,reading){
 function sfxNapLater(ms){
  clearTimeout(SFX_NAP);
  SFX_NAP=setTimeout(function(){
-  if(BED||insHarmLive()||!BED_AC||BED_AC.state!=='running')return;
+  if(BED||insHarmLive()||sndHarmLive()||!BED_AC||BED_AC.state!=='running')return;
   if(typeof RIT!=='undefined'&&RIT&&RIT.run)return sfxNapLater(ms);
   try{ var r=BED_AC.suspend(); if(r&&r.catch)r.catch(function(){}); }catch(e){}},ms);}
 /* what is sounding, for the gate */

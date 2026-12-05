@@ -128,3 +128,79 @@ function ahsSc(r){
  return out;}
 /* the reading now. compute() first: the field is whatever it last wrote. */
 function ahsNow(){ var sc=ahsSc(compute()); return sc?ahsOf(sc):null; }
+
+/* ============================================================
+   WHAT SOURCE AI SAYS ABOUT A MILESTONE, AVF-18, 5 December. Stage 3b.
+   Rules only, on the device, the insightSay family: a line is built from
+   numbers the two frames already carry and from nothing else, so it can
+   always be traced back to the row it was read off.
+
+   THREE SLOTS, the plan's own. Observed lines carry cite, the identities
+   they were read off: a history row's t, or 'now' for the reading on the
+   screen, and the timeline items they counted (type:id). Inferred is
+   empty, on purpose: the plan fills it from sniffer candidates, and the
+   sniffer reads a story, not a sound, so nothing in these two frames is a
+   candidate. An inferred line made up from the numbers here would be an
+   observation dressed as a guess. Unknown is the one thing the record
+   cannot say, and it is said only when there is a move to say it about.
+
+   NO CAUSE, EVER. A signature moves when a release clears a point, when a
+   story loads one, and when a new answer moves the field, and the record
+   keeps no thread from one act to one hertz. So no line joins two facts
+   with because, caused, led to, thanks to or as a result, and
+   tests/engine.js fails the build on any of those words in any line this
+   writes, over every fixture it is given. Never "you have" either: a
+   reading of a sound is not a property of the person.
+
+   a and b are frames, {hz, sig (an ahsOf package), when, now, t}, a the
+   earlier one or null, when the words that say when ('now', 'on 3 Dec
+   09:12'), worded by the caller because a date is the host's to format.
+   dHz is b's signed move from a, already filtered by avatarTimeline's two
+   guards (same algorithm, same arithmetic, one hertz or more), and null
+   when there is no move to report. between is the timeline items, other
+   than readings, that fall after a and up to b.
+   ============================================================ */
+var AHS_SAY_RISE=0.05, AHS_SAY_MAX=4;
+var AHS_CAUSAL=/\b(because|caused|causes|led to|leads to|thanks to|as a result|due to|so that)\b/i;
+function ahsSeatNm(k){
+ var b=PMBANDS.filter(function(x){return x.k===k;})[0];
+ return b?b.nm:null;}
+function ahsSay(a,b,dHz,between){
+ var out={observed:[], inferred:[], unknown:[]};
+ if(!b||!b.sig||!Array.isArray(b.sig.comps))return out;
+ var cite=function(f){return f.now&&!f.t?'now':f.t;}, bw=b.when||'', B=Math.round(b.hz);
+ var moved=!!(a&&a.sig&&typeof dHz==='number'&&Math.abs(Math.round(dHz))>=1);
+ if(moved)out.observed.push({line:'Your signature read '+Math.round(a.hz)+' Hz '+a.when+' and '
+  +(b.now?'reads ':'read ')+B+' Hz '+bw+'.', cite:[cite(a),cite(b)]});
+ /* the loudest point is the largest power, the clear share squared, which
+    is what the bars under the number are as long as. A tie is no single
+    loudest, so nothing is said rather than the first of two. */
+ var C=b.sig.comps.slice().sort(function(x,y){return y.p-x.p;});
+ if(C.length>1&&C[0].p>C[1].p&&ahsSeatNm(C[0].k))
+  out.observed.push({line:ahsSeatNm(C[0].k)+' carries the largest share of the sound in this frame.', cite:[cite(b)]});
+ if(a&&a.sig&&Array.isArray(a.sig.comps)){
+  var best=null;
+  b.sig.comps.forEach(function(c,i){var p=a.sig.comps[i]; if(!p||p.k!==c.k)return;
+   var d=c.sc-p.sc; if(d>=AHS_SAY_RISE&&(!best||d>best.d))best={k:c.k, d:d};});
+  if(best&&ahsSeatNm(best.k))
+   out.observed.push({line:'The clear share at '+ahsSeatNm(best.k)+' rose the most between these two milestones.', cite:[cite(a),cite(b)]});
+  var n=(between||[]).length;
+  if(n)out.observed.push({line:n+(n===1?' entry was':' entries were')+' added to your record between these two milestones.',
+   cite:(between||[]).map(function(x){return x.type+':'+x.id;})});}
+ if(moved)out.unknown.push({line:'The record does not say what moved it.', cite:[]});
+ out.observed=out.observed.slice(0,AHS_SAY_MAX);
+ return out;}
+
+/* THE VOICES OF A SIGNATURE, AVF-17, for the Play press (ui/avharm.js) to
+   sound and for tests/engine.js to check without a browser. One sine a
+   point that has any power, at its seat tone, with an amplitude of the
+   square root of its power, which is its clear share, scaled so the seven
+   amplitudes sum to ceil. A sum of sines can never peak above the sum of
+   their amplitudes, so the mix is under ceil in every phase. Pure. */
+function ahsVoices(sig,ceil){
+ if(!sig||!Array.isArray(sig.comps)||!(ceil>0))return [];
+ var amp=sig.comps.map(function(c){return Math.sqrt(Math.max(0,c.p));});
+ var sum=amp.reduce(function(a,x){return a+x;},0);
+ if(!(sum>0))return [];
+ return sig.comps.map(function(c,i){return {k:c.k, hz:c.hz, amp:ceil*amp[i]/sum};})
+  .filter(function(v){return v.amp>0;});}

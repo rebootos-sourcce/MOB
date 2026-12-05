@@ -196,6 +196,10 @@ function setTab(i){
     the mini view (the bar's listener, below). */
  if(i===TAB.REFLECT&&typeof STV!=='undefined')STV.dash=true;
  i=TABREAL(i);
+ /* A PLAYING HARMONIC SIGNATURE ENDS WITH ITS PAGE, AVF-17 (ui/avharm.js):
+    moving to another tab is one of the things that ramps it to zero, and
+    nothing starts it again but Play */
+ if(i!==S.tab&&typeof avhStop==='function')avhStop('tab');
  /* A HIDDEN SURFACE THAT KEEPS ITS LAST RENDER IS STILL ASSERTING IT. Summary
     and Analytics are the two surfaces on this bar that print a reading, and
     both are rebuilt on entry, so what they hold while hidden is whatever was

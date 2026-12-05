@@ -149,6 +149,10 @@ BROWSER = {
 # orphaned at first the same way avatarpurpose was; wired into deploy.yml's
 # gates-browser matrix the same round this registry entry lands.
     'avatarwhole': ('node tests/avatarwhole.js', 20),
+# Harmonics in full, Stage 3b of the Avatar build, 5 December
+# (tests/avharm.js, ui/avharm.js): the strip, the glyph, Play and every way it
+# ends, Source AI's milestone lines and the next door. Wired the day it lands.
+    'avharm': ('node tests/avharm.js', 20),
     'release-percent': ('node tests/release-percent.js', 20),
     'unpack':        ('node tests/unpack.js', 20),
     'recordlink':    ('node tests/recordlink.js', 20),

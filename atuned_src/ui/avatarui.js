@@ -1757,6 +1757,9 @@ var AV_SUBIC={
 var AV_ARCH_SHOWN=false;
 function avSubsShown(){return AV_SUBS.filter(function(s){return s[0]!=='arch'||AV_ARCH_SHOWN;});}
 function avSub(k){
+ /* a change of view takes a playing signature down, AVF-17: a sound keeps
+    going only on the view that shows what it is */
+ if(typeof avhStop==='function')avhStop('mode');
  if(k==='intake'){AV.sub='becoming'; AV.face='iq'; renderAvatar(); return;}
  if(!avSubsShown().some(function(s){return s[0]===k;}))return;
  AV.sub=k; renderAvatar();
@@ -2283,33 +2286,19 @@ function avHead(st){
   +avSubsShown().map(function(s){var on=AV.sub===s[0];
    return '<button type="button" class="avs-sb'+(on?' av-on':'')+'" aria-pressed="'+on+'" data-avsub="'+s[0]+'" aria-label="'+s[1]+'"'
     +' data-tip-t="'+s[1]+'">'
-    +(AV_SUBIC[s[0]]?avSvg(AV_SUBIC[s[0]],'avs-sbi'):'')+'<span>'+s[1]+'</span></button>';}).join('')
+    +(s[0]==='harm'&&typeof avhGlyphNow==='function'?avSvg(avhGlyphNow(st),'avs-sbi')
+     :AV_SUBIC[s[0]]?avSvg(AV_SUBIC[s[0]],'avs-sbi'):'')+'<span>'+s[1]+'</span></button>';}).join('')
   +'</div><div class="avw avw-r">'+(edB?'':avIdHTML())+'</div></header>';
  if(edR)h+=avShedForm(); else if(edB)h+=avIdHTML();
  /* THE LINE IS GONE, round LV. What used to sit here in its place: the tag
     summary, above the ring rather than a paragraph explaining the ring. */
  if(AV.sub==='becoming')h+=avTagSummary(st);
  return h;}
-/* HARMONICS, the third pill, 5 December (AVF-14). The signature AVF-07 put
-   on every history row (engine/harmonic.js) had no screen. This is its
-   first: the composite in whole hertz, and the seven seat tones it is made
-   of, each with a line as long as that point's share of the power. The
-   number, the delta from the last milestone, the glyph and the timeline are
-   AVF-16, Stage 3b, and are not here. Nothing for a reading nobody has made:
-   ahsOf answers null for it, and the empty state says what puts one in. */
-function avHarmHTML(st){
- var sc=(!st.r.unread&&typeof ahsSc==='function')?ahsSc(st.r):null, sig=sc?ahsOf(sc):null;
- if(!sig)return '<section class="av-card avhm avhm-none" aria-label="Harmonics"><p class="avr-none">Answer the questions or write a story, and your harmonic signature shows here.</p></section>';
- var tot=sig.comps.reduce(function(a,c){return a+c.p;},0)||1;
- var rows=sig.comps.map(function(c){
-  var b=PMBANDS.filter(function(x){return x.k===c.k;})[0]; if(!b)return '';
-  return '<li class="avhm-r" style="--c:'+seatCol(b.b)+';--w:'+(c.p/tot*100).toFixed(1)+'%">'
-   +'<svg viewBox="0 0 24 24" aria-hidden="true">'+(SEATGLYPH[b.b]||SEATGLYPH._)+'</svg>'
-   +'<span class="avhm-nm">'+esc(b.nm)+'</span><span class="avhm-bar" aria-hidden="true"></span>'
-   +'<span class="avhm-hz"'+unpAttr('seat tone',null,b.nm)+'>'+Math.round(c.hz)+' Hz</span></li>';}).join('');
- return '<section class="av-card avhm" aria-label="Harmonics">'
-  +'<div class="avhm-top"><span class="avhm-n">'+Math.round(sig.hz)+'</span><span class="avhm-u">'+unp('seat tone','Hz')+'</span></div>'
-  +'<ul class="avhm-list">'+rows+'</ul></section>';}
+/* HARMONICS, the third pill, AVF-14 then AVF-16 to 18. avHarmHTML, the
+   strip, Play, Source AI's milestone lines and the next door are all in
+   ui/avharm.js, the Harmonics view's own file; this page only routes to it
+   (renderAvatar's 'harm' branch, avBind's avhBind) and lends it the pill
+   glyph in avHead. */
 function renderAvatar(){
  var host=document.getElementById('avbody'); if(!host)return;
  if(typeof iqEnsure==='function')iqEnsure();
@@ -2320,7 +2309,9 @@ function renderAvatar(){
  var who=S.who+'|'+(CURP&&CURP.id);
  if(AV.who!==who){AV.who=who; AV.arch=null; AV.trace=null; AV.q=null; AV.seat=null;
   AV.ask={}; AV.drafts={}; AV.edit=null; AV.tag=null; AV.tagOpen=false; AV.tagQ='';
-  AV.idEdit=false; AV.shedEdit=false; AV.side=null; AV.said={}; AV.quiet={}; AV.no={}; AVF.open=false;}
+  AV.idEdit=false; AV.shedEdit=false; AV.side=null; AV.said={}; AV.quiet={}; AV.no={}; AVF.open=false;
+  /* and the Harmonics frame and its sound are one person's too (AVF-17) */
+  if(typeof avhStop==='function'){avhStop('profile'); AVH.at=null;}}
  /* a hidden or unknown view is Becoming, AV_ARCH_SHOWN above says why */
  if(!avSubsShown().some(function(s){return s[0]===AV.sub;}))AV.sub='becoming';
  var st=avState(), h='<div class="av">'+avHead(st);
@@ -2496,7 +2487,8 @@ function avBind(host,st){
   el.onscroll=function(){var hl=el.parentNode.querySelector('.st-hl'); if(hl)hl.scrollTop=el.scrollTop;};});
  on('[data-avadd]',function(el){avSeatAdd(el.dataset.avadd);});
  on('[data-avdid]',function(el){avDid(el.dataset.avdid);});
- avAiBind(host,st); avPotBind(host,st); avFigBind(host);}
+ avAiBind(host,st); avPotBind(host,st); avFigBind(host);
+ if(AV.sub==='harm'&&typeof avhBind==='function')avhBind(host,st);}
 
 /* ============================================================
    WHO THE AVATAR IS, round RB, Becoming slice S2, the document's layer A.

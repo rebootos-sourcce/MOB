@@ -603,6 +603,10 @@ jobs:
           # for the Avatar page's own hero percent (commit 8ec9e4cf). Real
           # Chromium gate, orphaned at first the same way avatarpurpose was.
           - { gate: avatarwhole, timeout: 20, command: node tests/avatarwhole.js }
+          # ADDED 5 December, Avatar Stage 3b: Harmonics in full (ui/avharm.js),
+          # the strip, the glyph, Play on a real AudioContext and every way it
+          # ends, Source AI's milestone lines and the next door.
+          - { gate: avharm, timeout: 20, command: node tests/avharm.js }
           # ADDED 21 November, the Avatar module round: avatarBecoming, the one
           # read the Avatar page and the Discover card share, the Release and
           # Become panels, the potential slider, the Source AI corner and the

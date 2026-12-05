@@ -52,6 +52,10 @@ function insHarmGate(){
  var w=sfxWhy();
  if(w)return w;
  if(typeof BED!=='undefined'&&BED)return 'release';
+ /* the harmonic signature on the Avatar is playing (ui/avharm.js, AVF-17):
+    the hum stands aside rather than sound a second picture of one field on
+    top of it, and the timer brings it back when Play ends */
+ if(typeof avhLive==='function'&&avhLive())return 'harmonizer';
  return '';}
 /* move a gain to a target on a curve, from wherever it is. cancelAndHoldAtTime
    keeps the value the curve had reached, so a change in mid fade does not jump;
@@ -253,9 +257,12 @@ function insHarmWhySay(w){
  return ({off:'The harmonic is silent while interface sound is off.',
   quiet:'The harmonic is silent while Quiet is on.',
   release:'The harmonic is silent during a release.',
-  'no audio':'This browser gave the harmonic no audio.'})[w]||'';}
+  'no audio':'This browser gave the harmonic no audio.',
+  harmonizer:'The harmonic is silent while your harmonic signature plays.'})[w]||'';}
 function insHarmPress(){
- var st=insHarmIsolate(!INSH.iso), w=sfxWhy();
+ /* insHarmGate and not sfxWhy alone, so a press while the harmonic
+    signature plays says why it is silent rather than lighting over silence */
+ var st=insHarmIsolate(!INSH.iso), w=insHarmGate();
  if(w&&w!=='no press yet'){ status(insHarmWhySay(w)||'The harmonic is silent for now.'); return st; }
  status(!st.iso?'The harmonic plays the whole field.'
   :INSH.latest.sel?'The harmonic plays only what you picked.'

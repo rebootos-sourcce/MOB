@@ -153,6 +153,13 @@ var UNPACK_BASE={
  'parts':'Parts are the patterns or addresses registered directly under the one you picked, and a press on one opens it in Insight.',
  'mark for release':'Marking sets a pattern or an address aside for a release, keeps your reading where it is, and starts nothing.',
  'harmonic':'The harmonic is the low hum of everything running in your field, and a press isolates what you picked, its parts sounding together, until a second press brings the whole field back.',
+ /* AVF-16 and AVF-17, the Harmonics page. The number, the move since the
+    last saved reading, the strip of saved readings and the Play press each
+    carry their meaning here and nowhere on the screen. */
+ 'harmonic signature':'Your harmonic signature is one sound made of the seven point notes, each as loud as that point is clear, and the number is where that sound centres, in hertz.',
+ 'previous milestone':'A milestone is a moment your reading was saved, when you committed a story or ran a release, and this is how far the number moved since the one before it.',
+ 'harmonic timeline':'Each stop on this line is a saved reading, oldest on the left and now on the right, and moving along it shows the signature you had then without changing anything.',
+ 'harmonic play':'Play sounds the seven point notes of the moment you are looking at, each as loud as that point is clear, until it ends on its own or you press Stop.',
  'chain':'A chain is one line through your patterns, from the address that holds the charge up to your character, the parent above and the child below.',
  'address':'An address is one exact place in your body where a pattern sits.',
  'charge':'Charge is survival energy stuck at one place in your body.',
