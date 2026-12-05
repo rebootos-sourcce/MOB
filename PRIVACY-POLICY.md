@@ -1,6 +1,6 @@
 # Privacy
 
-Last changed 28 November 2026.
+Last changed 5 December 2026.
 
 ## 1. Who we are
 
@@ -17,6 +17,7 @@ Write to hello@atuned.world about anything on this page.
 - A first visit sends our server a random code made for this browser and the topic you pick, and later a mark for each step you finish.
 - An account sends our server your email and your password.
 - The AI voice that reads a release out loud sends the lines it needs to OpenAI, a company that turns text into speech. In Audiobook mode it may also request the next line before you hear it. A line can contain personal pattern words. Voice is on unless you turn it off; choosing Audiobook enables it.
+- Source AI can answer in words written by OpenAI, but only after you say yes. One thing you just said goes, with your name taken out first. Section 4 says exactly what goes.
 - A few other companies help run Atüned. Section 5 names every one, with what it gets.
 - What you send from Help goes to a channel on our Discord server, and anyone who can read that channel can read it.
 - We never sell your data. We do not use it for ads. No AI model, which is a program that learns from text, is trained on what you write.
@@ -63,13 +64,15 @@ The app and the pages load no ads, no tracking tools, no outside fonts and no ou
 
 The topic you pick can say something about how you feel, such as anxiety, grief or pain. We treat it as health information (section 9).
 
-Every time your browser reaches our site or our server, it carries your IP address, which is the number that names your internet connection. Cloudflare sees it on every request. Our server uses it for two things only. It counts failed log in tries, and those counts are deleted after 15 minutes. And it caps how much the voice can speak in one day: the address is scrambled together with the day's date first, so it cannot be followed from one day to the next, and that count is deleted after about two days.
+**Written replies from Source AI.** In the journal on the Discover page, Source AI can answer what you say in words written by OpenAI, a company that runs an AI model, instead of from the lines stored in the app. It does this only after you press Send my words under a plain question that names OpenAI. Press Keep them here and nothing is sent, and you are not asked again. The switch Let OpenAI write Source AI's replies, beside the conversation, turns it off at any time. If we ever move to a different company, you are asked again. What goes is the one thing you just said or typed, up to 600 characters. Before it leaves your device, the app takes out your name as you entered it, any email address, any run of seven or more digits such as a phone or card number, and anything shaped like an account code or key, and puts a word in brackets, such as [name], in its place. It takes out only those things. Another person's name, a place, or any other detail in your words still goes. Nothing else goes with it: not what you said before, and not your other entries, your answers, your readings or your birth details. Some turns never leave your device: anything said while the app is showing crisis help, a turn where you asked to be heard and not answered, a short reply such as yes, and a question about Source AI itself. Our server receives the turn and a random browser code, and never your sign in key or your account. It passes OpenAI the turn and our own fixed instructions, and nothing that names you: not the browser code and not your IP address. Our server keeps neither your words nor the reply. It keeps only a count of replies for the month, under a scrambled browser code and a scrambled IP address, so it can cap how many each person gets, and it deletes each count once the month after it ends. The reply is checked on your device before you see or hear it. If it fails that check, does not arrive, or this month's replies are used up, Source AI answers from the lines in the app instead.
+
+Every time your browser reaches our site or our server, it carries your IP address, which is the number that names your internet connection. Cloudflare sees it on every request. Our server uses it for three things only. It counts failed log in tries, and those counts are deleted after 15 minutes. It caps how much the voice can speak in one day: the address is scrambled together with the day's date first, so it cannot be followed from one day to the next, and that count is deleted after about two days. And it caps how many written replies Source AI can get in one month: the address is scrambled together with the month first, and that count is deleted once the month after it ends.
 
 ## 5. The companies that help run Atüned
 
 - **Cloudflare** hosts atuned.world, runs our server, and holds our main database. It sees every request, with your IP address.
 - **Supabase** runs the database that holds your first visit: the random code, the topic, the marks and the starter gift.
-- **OpenAI** generates AI speech from the requested text. Its published API data controls say speech inputs are not used for training by default and abuse-monitoring logs may be retained for up to 30 days, with exceptions for legal or safety requirements. See [OpenAI API data controls](https://developers.openai.com/api/docs/guides/your-data). We do not promise zero retention.
+- **OpenAI** generates AI speech from the requested text, and, only after you say yes, writes Source AI's replies from the one turn described in section 4. Its published API data controls say speech inputs are not used for training by default and abuse-monitoring logs may be retained for up to 30 days, with exceptions for legal or safety requirements. See [OpenAI API data controls](https://developers.openai.com/api/docs/guides/your-data). We do not promise zero retention.
 - **Resend** sends the password reset email. It gets your email address and the link.
 - **Discord** holds what you send from Help, in a channel on our Discord server, and anyone who can read that channel can read it.
 - **Stripe** will take payment when paid plans open. It will get your account code, your plan, your email and your card.
@@ -84,6 +87,7 @@ Each company handles what it gets under its own privacy policy. They are based i
 - **Your first visit.** The random code, the topic, the marks and the starter gift, at Supabase.
 - **An activity list.** The dates the account signed up, logged in, reset its password, opened billing, paid, asked for a copy and was deleted. It sits under a random account code.
 - **Voice counts.** How many letters the voice spoke each day, for about two days. Not the lines.
+- **Reply counts.** How many written replies a scrambled browser code and a scrambled IP address got in a month, until the month after it ends. Not the words and not the replies.
 - **An error log.** What broke on our server and where. It holds no story text.
 
 Our server does not keep your name, your birth details, your stories or your answers. We share nothing for research, and no research sharing is offered. Nobody at Atüned can see what stays on your device. The people who run Atüned can see what our server keeps, so they can fix faults and answer you.
@@ -99,6 +103,8 @@ Our server does not keep your name, your birth details, your stories or your ans
 | Counts of failed log in tries | 15 minutes |
 | Voice counts | About two days |
 | Voice text sent to OpenAI | Subject to OpenAI's API data controls described in section 5. Our speech route does not store a shared audio cache or the spoken text. |
+| Reply counts | Until the month after the count's month ends |
+| A turn sent to OpenAI for a written reply | Our server stores neither the turn nor the reply. What OpenAI keeps is under its own API terms (section 5). |
 | A first visit that joined an account | Until you delete the account |
 | A first visit that never joined an account | No end date is set yet. It holds the random code, the topic and the marks, and nothing that names you. |
 | The activity list | 24 months after you delete the account, under the random account code and with no email |
@@ -173,6 +179,7 @@ ops.js). No lawyer has read it. Open for counsel:
 - Whether explicit consent is needed for the topic picked on a first visit,
   which is sent before any account and can be health information.
 - 28 November draft: speech provider changed to OpenAI on the paired feature branch. Confirm the production account's retention configuration, processor agreement, applicable health-data consent and deletion obligations before publishing. No zero-retention or legal-compliance claim is made.
+- 5 December: written replies (Source AI Stage 7, OpenAI chat completions) added from MOB engine/srcmodel.js, ui/storyui.js, ui/auth.js and Reboot-OS atuned/server/src/talk.js. The OpenAI training and retention wording for chat completions was NOT verified on 5 December: the session that wrote this could not reach openai.com or developers.openai.com. The section 5 OpenAI sentence was written for speech on 28 November. Confirm it covers chat completions before the switch goes on. The in-app consent line (engine/srcmodel.js, SRC_MODEL_SAY.ask) says OpenAI "keeps none of it", which is a zero retention claim this page does not make; it rests on TALK_PROVIDER_CONFIRMED naming a filed written confirmation, which only the owner can supply.
 - The 30 day backup ceiling is the providers' published windows (Cloudflare D1
   Time Travel, Supabase backups), not a setting read off this account.
 - The 24 month activity list is the cleanup round ruling in DECISIONS.md. No
