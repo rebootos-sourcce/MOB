@@ -288,18 +288,17 @@ function insParaHtml(p){
    declaration of an empty state (data-say). What changed is the words: they
    said "Nothing selected" beside a Selection card that could stand open, and
    the brief rules that contradiction out. */
-/* THE IDLE PANEL, 4 December (brief R13, R31). Nothing is picked, so nothing is
-   claimed: a slow wave, ring and not fill, that invites a pick. It says no
-   selection exists, reads nothing, and is never drawn while one does. What
-   puts a reading here is the glossary's ('insight wave'), on hover, tap and
-   focus, and it is the wave's accessible name. It is still under the Quiet
-   switch and under reduced motion (shell/head.html, .ins-wave). */
-function insNoneHtml(){
- var say=unpackOf('insight wave')||'No pattern is picked. Pick one and Source AI reads it here.';
- var wv='M0 28C20 8 40 8 60 28S100 48 120 28S160 8 180 28S220 48 240 28S280 8 300 28S340 48 360 28S400 8 420 28S460 48 480 28';
- return '<div class="ins-wave" data-say="empty" tabindex="0" role="img" aria-label="'+esc(say)+'" data-tip-k="Insight" data-tip="'+esc(say)+'">'
-  +'<svg viewBox="0 0 240 56" preserveAspectRatio="none" aria-hidden="true" focusable="false">'
-  +'<g class="ins-wv"><path d="'+wv+'"/><path class="w2" d="'+wv+'" transform="translate(-40 0)"/></g></svg></div>';}
+/* THE IDLE PANEL IS EMPTY, 5 December, OVERRIDING the wave of 4 December
+   (brief R13, R31) that stood here as insNoneHtml. His words: "The waveform
+   design is terrible... That waveform becomes a button, a harmonic button the
+   user can play just to the left of the source AI button. Remove it from
+   where it is right now." So nothing picked draws nothing here, the display
+   folds away (.ins-disp:has(#insight:empty)), and the first thing under the
+   header is the Selection card when the page has one open (the Body page's
+   region was under a 64 pixel band and the whole Chain), or the Chain when
+   it has none. The halo's and the wave's rule still holds by construction:
+   an empty Insight claims no selection, because it says nothing at all. The
+   button is #insharm (shell/body.html, ui/insharm.js). */
 /* WHERE THE INSIGHT AUDIO BUTTON ATTACHES. The unmerged branch (50c53a04)
    adds a button that speaks one paragraph and opens its release. This is the
    one slot it goes in, called with what is on screen, and it draws nothing
@@ -457,10 +456,10 @@ function railInsight(r){
  var sel=insSelNow();
  /* a selection that was put down and picked up again is a new selection, so it
     starts on its first page: the key is forgotten whenever nothing is read */
- if(!sel){INS_KEY=''; INS_HIST=[]; insFollow(null,r); host.innerHTML=insNoneHtml(); if(slot)slot.innerHTML=''; return;}
+ if(!sel){INS_KEY=''; INS_HIST=[]; insFollow(null,r); host.innerHTML=''; if(slot)slot.innerHTML=''; return;}
  var ctx=insCtx();
  var out=insightRead(sel,r,insGraph(),ctx);
- if(!out.ok){INS_KEY=''; INS_HIST=[]; insFollow(null,r); host.innerHTML=insNoneHtml(); if(slot)slot.innerHTML=''; return;}
+ if(!out.ok){INS_KEY=''; INS_HIST=[]; insFollow(null,r); host.innerHTML=''; if(slot)slot.innerHTML=''; return;}
  if(out.id.key!==INS_KEY){INS_KEY=out.id.key; INS_PAGE=0; INS_SUB=0; if(!INS_GO)INS_HIST=[];}
  if(INS_PAGE>=out.pages.length)INS_PAGE=0;
  var pages=insPagesOf(out); out.pages=pages; INS_OUT=out;

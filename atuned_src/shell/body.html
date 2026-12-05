@@ -1535,6 +1535,22 @@
     <div class="lsec-hd" role="heading" aria-level="2"><span><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3.6" width="14" height="16.8" rx="2"/><path d="M8.6 8.4h6.8M8.6 12h6.8M8.6 15.6h4"/></svg>Insight</span></div>
     <span class="ins-audio" id="insaudio"></span>
     <div class="lsec-bd">
+     <!-- THE HARMONIC, 5 December, his words on the idle wave that stood in
+          the display: "That waveform becomes a button, a harmonic button the
+          user can play just to the left of the source AI button. Remove it
+          from where it is right now." The hum it controls is ui/insharm.js:
+          the whole field by default, and pressed, the composite of what is
+          picked, his own spec of the same day (THE HARMONIC BUTTON in that
+          file has it). Page memory only, and the lasting off is still the
+          interface sound switch. Its meaning is the glossary's ('harmonic'), written into
+          data-tip by insHarmPaint at load, so there is one copy of the
+          sentence; its state is aria-pressed and data-harm, painted there
+          too. Stepped aside on the Journal, where the panel reads no
+          selection and so nothing follows one. -->
+     <button class="ins-harm" id="insharm" type="button" aria-label="Harmonic" aria-pressed="false"
+      data-tip-k="Harmonic" data-tip="">
+      <svg viewBox="0 0 28 28" aria-hidden="true"><circle class="ihm-g1" cx="10.8" cy="14" r="6.2"></circle><circle class="ihm-g2" cx="17.2" cy="14" r="6.2"></circle></svg>
+      </button>
      <!-- TALK TO SOURCE AI, the information rail's door, on every page with
           the rail since 29 November (ui/inforail.js delegates the press: it
           takes the person to the Journal and presses its own hello, stHello,
@@ -1551,11 +1567,30 @@
          while there is nothing to read. -->
      <div class="start" id="start"></div>
      <div class="ins-disp" id="insdisp"><div id="insight"></div></div>
-     <!-- THE CHAIN, 29 November: one line from the address up to the
-          character, parent above child, written by railChain (ui/inforail.js)
-          off the same graph the trace card reads. -->
-     <div class="ich-w" id="inspath"></div>
     </div>
+   </div>
+   <!-- THE CHAIN, 29 November: one line from the address up to the
+        character, parent above child, written by railChain (ui/inforail.js)
+        off the same graph the trace card reads.
+        ITS OWN SECTION SINCE 5 DECEMBER, and still the Insight frame's. His
+        words, on the Body page with Chest picked: "see this information down
+        at the bottom where it says front... This is the selected
+        information. This is what belongs actually under the Insight panel."
+        That reading is the Selection card (#rdrill, below), which the page
+        owns and Insight does not read, and it stood under the Chain because
+        the Chain sat inside this frame and the card is a sibling section of
+        it, so no order inside the frame could put the card first. The Chain
+        came out to a sibling of its own, and the sheet (shell/head.html,
+        .ins-chs) puts it under the card exactly when the card is the only
+        reading: Insight holds nothing and the card is open. When Insight
+        holds its own reading, that reading is already first and the Chain
+        stays right under it, where Release and the pager page it. It carries
+        data-sec="you" on purpose, so every per tab rule that shows or hides
+        Insight shows or hides its Chain with it, as it did from inside; every
+        lookup that wants the frame itself takes the first match, which is
+        still the frame above. -->
+   <div class="lsec open ins-chs" data-rail="right" data-sec="you" data-fixed="1">
+    <div class="lsec-bd"><div class="ich-w" id="inspath"></div></div>
    </div>
 
    <!-- THE CHARACTER PAGE'S WORDS, round PE: "all information is on the right

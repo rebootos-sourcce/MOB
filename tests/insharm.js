@@ -126,6 +126,30 @@ async function gate(browser,file,ok){
  await pg.waitForTimeout(200);
  ok((await cnt()).osc===o0&&(await st()).key===s1.key,'SAME: the same focus five more times creates no oscillator and keeps its key');
 
+ /* AMBIENT AND ISOLATE, 5 December, his words: "When I'm on the field page, I
+    hear the ambient sounds of all the ones running... If I press the sound
+    button, it stops the ambient sound and isolates the sound and plays the
+    collective sound, like the parent and its children... down to the
+    individual fetter where there is no composite." Unpressed, a pick leaves
+    the field hum sounding; the harmonic button, pressed for real, isolates
+    the pick's own composite; pressed again it is the field. Everything after
+    this runs isolated, so the scope checks below read the pick's own tones. */
+ const am=await pg.evaluate(s=>{ insHarmFollow(s,window.__r); return insHarmState(); },S.parent);
+ ok(am.kind==='field'&&am.key===s1.key&&am.iso===false,'AMBIENT: unpressed, a parent picked leaves the whole field sounding, '+JSON.stringify({kind:am.kind,iso:am.iso}));
+ /* a real press on a button also sounds the interface's own click (the
+    atmosphere, ui/sound.js), whose ramps are not this module's, so CLICKS
+    stops counting across the two presses and starts again after */
+ await pg.evaluate(()=>{window.__rec=false;});
+ await pg.click('#insharm'); await pg.waitForTimeout(3500);
+ const is=await pg.evaluate(()=>({st:insHarmState(),pressed:document.getElementById('insharm').getAttribute('aria-pressed')}));
+ const wantP=await pg.evaluate(s=>sonifyScope(s,window.__r,sonifyMode()).carriers.map(c=>c.hz),S.parent);
+ ok(is.st.iso&&is.pressed==='true'&&is.st.kind==='group'&&JSON.stringify(is.st.hz)===JSON.stringify(wantP)&&is.st.retiring===0,
+  'ISOLATE: the harmonic button pressed plays only the parent\'s composite, its children\'s tones together, '+JSON.stringify({kind:is.st.kind,hz:is.st.hz,want:wantP,p:is.pressed}));
+ await pg.click('#insharm'); await pg.waitForTimeout(3500);
+ const back=await pg.evaluate(()=>({st:insHarmState(),pressed:document.getElementById('insharm').getAttribute('aria-pressed')}));
+ ok(!back.st.iso&&back.pressed==='false'&&back.st.kind==='field'&&back.st.key===s1.key,'ISOLATE: pressed again, the whole field is back, '+JSON.stringify({kind:back.st.kind,p:back.pressed}));
+ await pg.evaluate(()=>{ insHarmFollow(null,window.__r); insHarmIsolate(true); }); await pg.waitForTimeout(3500);
+ await pg.evaluate(()=>{window.__rec=true;});
  /* SCOPE: a change crossfades */
  const k=await pg.evaluate(s=>{ insHarmFollow(s,window.__r); return insHarmState(); },S.addr);
  ok(k.kind==='address'&&k.voices===1&&k.retiring>=1,'SCOPE: an address crossfades in at once, its one voice up and the field voices retiring, '+JSON.stringify({kind:k.kind,v:k.voices,ret:k.retiring}));

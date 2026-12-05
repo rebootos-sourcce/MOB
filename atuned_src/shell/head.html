@@ -3492,7 +3492,9 @@ body.snow .rootb[aria-pressed=true],body.glasswhite .rootb[aria-pressed=true]{co
  --disp:clamp(504px,60vh,600px);position:relative;background:var(--sunk);
  border:1px solid var(--edge-2);border-radius:var(--r-s);margin:0 0 14px;padding:0 14px 14px;
  box-shadow:inset 0 1px 0 rgba(255,255,255,.03)}
-.lsec[data-rail="right"][data-sec="you"] .lsec-hd{min-height:52px;padding:8px 52px 8px 0;
+/* 102 on the right since 5 December: the header's line carries two rings at
+   its right end now, the harmonic (.ins-harm) and Source AI's, 44 each */
+.lsec[data-rail="right"][data-sec="you"] .lsec-hd{min-height:52px;padding:8px 102px 8px 0;
  border-bottom:1px solid var(--edge);color:var(--ink);font-size:16px;font-weight:600;letter-spacing:0}
 .lsec[data-rail="right"][data-sec="you"] .lsec-hd:hover{color:var(--ink)}
 .lsec[data-fixed] .lsec-hd{cursor:default}
@@ -3515,9 +3517,57 @@ body.snow .rootb[aria-pressed=true],body.glasswhite .rootb[aria-pressed=true]{co
  border-bottom-left-radius:var(--r-s);border-bottom-right-radius:var(--r-s);
  margin:-14px 0 14px;padding:0 14px 14px}
 .lsec[data-rail="right"][data-sec="sel"] .lsec-bd{padding-top:14px}
+/* THE CHAIN'S OWN SECTION, 5 December (shell/body.html says why it left the
+   frame). It is the frame's lower part and must not read as a second card:
+   the same sunk ground and side edges, no top edge, and it is pulled up over
+   the frame's own 14 of bottom padding and 14 of margin, so the frame's
+   bottom edge and corners are under it and no seam is drawn. position
+   relative because the frame is positioned (its rings are placed against
+   it), and of two positioned siblings the later paints on top; without it
+   the frame's bottom edge drew a line through the join. The id in the
+   selector is for weight: the trim variants below name data-sec="you" with
+   body and a class in front, which this section also carries. */
+#rpanel .lsec.ins-chs[data-rail="right"][data-sec="you"]{position:relative;margin:-28px 0 14px;padding:0 14px 14px;
+ border-top:0;border-top-left-radius:0;border-top-right-radius:0;box-shadow:none}
+#rpanel .lsec.ins-chs[data-rail="right"][data-sec="you"]::before{content:none}
+#rpanel .lsec.ins-chs[data-rail="right"][data-sec="you"] .lsec-bd{padding:0}
+.ins-chs:has(#inspath:empty){display:none}
+/* the display's own edge, or the header's rule, is the rule above the Chain,
+   as .ins-disp+.ich-w said while the two were siblings */
+.ins-chs .ich-w{margin-top:0;padding-top:8px;border-top:0}
+/* THE SELECTED READING LEADS, 5 December, his words: "This is the selected
+   information. This is what belongs actually under the Insight panel. It's
+   the text my eye should go to immediately under the Insight panel." When
+   the page's own card is open (the Body page's region, and any drill Insight
+   does not read) and Insight itself holds nothing, the card is the only
+   reading, so it comes straight under the header and the Chain goes under
+   it. The rail is a flex column (.panel), so this is order and nothing
+   moves in the document: the Chain is order 1 and Notes, the one section
+   drawn after Selection, is 2 so it stays last. The card is pulled up over
+   the frame's bottom the way the Chain is, and loses its own bottom edge so
+   the Chain closes the frame. Not on the Avatar page, where Become stands
+   between Insight and Selection and Selection itself is hidden. When Insight
+   holds its own reading (every door tests/insightrail.js lists, a pattern,
+   an address, a law), that reading is first already and nothing here
+   applies, so the Chain, Release and the pager stay right under it. */
+body:not(.tab-intake) #rpanel:has(#insight:empty):has(#rdrill-none[style*="none"])>.ins-chs{order:1}
+body:not(.tab-intake) #rpanel:has(#insight:empty):has(#rdrill-none[style*="none"])>.lsec[data-sec="prnotes"]{order:2}
+/* The first cut also met the rail's scroll tail (.panel.sc::after, 88vh of
+   empty room), a flex item of order 0, and put the Chain under it: 880
+   pixels of nothing between the card and the Chain, measured at 1600. The
+   right rail's tail is gone since 95af003d (#rpanel.panel.sc::after
+   display none), so no order is given to it here; a tail brought back to
+   this rail needs order 3 or the Chain falls under it again. */
+body:not(.tab-intake) #rpanel:has(#insight:empty):has(#rdrill-none[style*="none"])>.lsec[data-rail="right"][data-sec="sel"]{
+ position:relative;margin:-28px 0 0;padding-bottom:0;border-bottom:0;border-bottom-left-radius:0;border-bottom-right-radius:0}
+body:not(.tab-intake) #rpanel:has(#insight:empty):has(#rdrill-none[style*="none"])>.lsec[data-rail="right"][data-sec="sel"]>.lsec-bd{padding-top:0}
+body:not(.tab-intake) #rpanel:has(#insight:empty):has(#rdrill-none[style*="none"])>.lsec.ins-chs[data-rail="right"][data-sec="you"]{margin-top:0}
+body:not(.tab-intake) #rpanel:has(#insight:empty):has(#rdrill-none[style*="none"])>.ins-chs .ich-w{margin-top:0;padding-top:22px;border-top:1px solid var(--edge)}
 /* the one slot the Insight audio button attaches to, drawn only when something
-   is in it, so the rail never shows a button that cannot run */
-.ins-audio{position:absolute;top:4px;right:84px;width:var(--tap);height:var(--tap);
+   is in it, so the rail never shows a button that cannot run. Moved left with
+   the harmonic's arrival, 5 December, so the day it lands it does not sit on
+   the harmonic's ring. */
+.ins-audio{position:absolute;top:4px;right:102px;width:var(--tap);height:var(--tap);
  display:flex;align-items:center;justify-content:center}
 .ins-audio:empty{display:none}
 #insight{display:flex;flex-direction:column;gap:12px}
@@ -3532,7 +3582,7 @@ body.snow .rootb[aria-pressed=true],body.glasswhite .rootb[aria-pressed=true]{co
  border:1px solid var(--srcl);border-radius:14px;
  background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 7%,var(--panel)),var(--scrbg) 160px)}
 .ins-disp:has(#insight:empty){display:none}
-.ins-disp:has(.ins-none),.ins-disp:has(.ins-wave){height:auto;padding-bottom:16px}
+.ins-disp:has(.ins-none){height:auto;padding-bottom:16px}
 .ins-disp #insight{position:relative;height:100%}
 /* THE INSIGHT PANEL TRIM, THREE LIVE VARIANTS, 4 December (R29, R30 of the
    brief: "a subtly wider-than-rail distinctive panel silhouette... not
@@ -3783,20 +3833,13 @@ body.rm #insight .ins-pgs,body.quiet #insight .ins-pgs,body.rm #insight .ins-pg,
  pointer-events:none;text-decoration:none}
 .ins-sp b{display:block;width:4px;height:4px;border-radius:50%;box-sizing:border-box;border:1px solid currentColor;background:var(--sunk)}
 .ins-sp b.on{width:7px;height:7px;border-width:1.5px}
-/* THE IDLE WAVE, 4 December (insNoneHtml): nothing is picked, a slow wave, ring
-   and not fill, in Source AI's colour at a low weight, fading out at both
-   edges. Still under the Quiet switch and under reduced motion. */
-.ins-wave{display:block;width:100%;height:64px;border-radius:var(--r-xs);color:var(--srcc);cursor:help;overflow:hidden;
- -webkit-mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);
- mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent)}
-.ins-wave svg{display:block;width:100%;height:100%}
-.ins-wave path{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;vector-effect:non-scaling-stroke;opacity:.6}
-.ins-wave path.w2{opacity:.3}
-.ins-wave .ins-wv{animation:insWave 14s linear infinite}
-@keyframes insWave{to{transform:translateX(-120px)}}
-@media (prefers-reduced-motion:reduce){.ins-wave .ins-wv{animation:none}}
-body.rm .ins-wave .ins-wv,body.quiet .ins-wave .ins-wv{animation:none}
-.ins-wave:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* THE IDLE WAVE THAT STOOD HERE, 4 December, is gone from the display, 5
+   December, his words: "The waveform design is terrible... That waveform
+   becomes a button, a harmonic button the user can play just to the left of
+   the source AI button." It was a 64 pixel band, the first thing under the
+   Insight header whenever nothing was picked, and on the Body page with a
+   region open it sat above the region's own reading. The button is
+   .ins-harm, below, with #sumhello's. */
 .ins-rg{display:flex;align-items:center;gap:8px;min-height:24px;font-size:12px;line-height:1.3;color:var(--srcc);font-weight:600}
 .ins-rg .src-mk{margin:0}
 .ins-rn{border-radius:4px;outline-offset:2px}
@@ -7439,6 +7482,51 @@ body.tab-story .sum-hello{display:none}
 #sumhello .sth-ring{stroke:var(--srcc);stroke-width:2;opacity:.85}
 #sumhello .sth-dot{fill:var(--srcc)}
 #sumhello:hover,#sumhello:focus-visible{background:var(--panel-2)}
+/* THE HARMONIC, 5 December (shell/body.html has his words). "Beat", the
+   art team's pick of three mockups (Direction B), shipped as the default and
+   open to his correction once he sees it live: two small rings overlapping
+   by about half, the two tones of the sound, side by side, so it can never
+   be read as Source AI's ring within a ring beside it. Ring and not fill.
+   Its colour is the picked seat's (--seat, set by insHarmPaint from the
+   panel's own focus colour), muted toward the rail's mid tone, and never
+   --srcc: that colour means Source AI composed something. A press pulls the
+   rings together and they spring apart; while the hum sounds
+   (data-harm="playing", read off the oscillators by insHarmState) they drift
+   apart and back through each other, one swelling as the other shrinks, on
+   one 2.4 second beat; pressed, isolating what is picked (aria-pressed), the
+   strokes go heavier and nearer the ink. Dimmed while Source AI speaks
+   (data-duck). Still under Quiet and reduced motion. The same 44 pixel
+   target as #sumhello, 4 to its left on the 52 pixel header line, and it
+   waits for data-boot like the ring beside it. Where Source AI's ring steps
+   aside (the Summary) it takes that place, so no hole is left at the end of
+   the line; on the Journal it steps aside too, since the panel there reads
+   no selection and nothing follows one. */
+.ins-harm{--seat:var(--dim);--hs:color-mix(in srgb,var(--seat) 72%,var(--mid));--hl:color-mix(in srgb,var(--seat) 24%,transparent);
+ display:none;position:absolute;top:4px;right:54px;width:var(--tap);height:var(--tap);margin:0;padding:0;
+ align-items:center;justify-content:center;border:0;border-radius:50%;background:none;cursor:pointer;
+ z-index:3;box-shadow:inset 0 0 0 1px var(--hl);outline-offset:4px;
+ transition:background-color var(--t-surface) var(--ease-out),box-shadow var(--t-surface) var(--ease-out),opacity var(--t-surface) var(--ease-out)}
+[data-boot="ok"] .ins-harm{display:flex}
+body.tab-story .ins-harm{display:none}
+body.tab-summary .ins-harm{right:6px}
+.ins-harm:hover,.ins-harm:focus-visible{background:var(--panel-2)}
+.ins-harm svg{width:28px;height:28px;overflow:visible;transition:transform var(--t-element) var(--ease-out)}
+.ins-harm:active svg{transform:scale(.88)}
+.ins-harm circle{fill:none;stroke:var(--hs);stroke-width:1.15;vector-effect:non-scaling-stroke;
+ transform-box:fill-box;transform-origin:center;transition:stroke var(--t-surface) var(--ease-out),opacity var(--t-surface) var(--ease-out)}
+.ins-harm .ihm-g2{opacity:.6}
+.ins-harm:active .ihm-g1{transform:translateX(2.7px)}
+.ins-harm:active .ihm-g2{transform:translateX(-2.7px)}
+.ins-harm[aria-pressed="true"]{--hs:color-mix(in srgb,var(--seat) 88%,var(--ink));--hl:color-mix(in srgb,var(--seat) 46%,transparent)}
+.ins-harm[aria-pressed="true"] circle{stroke-width:1.4}
+.ins-harm[aria-pressed="true"] .ihm-g2{opacity:.75}
+.ins-harm[data-harm="playing"] .ihm-g1{animation:ihmBeat1 2.4s ease-in-out infinite}
+.ins-harm[data-harm="playing"] .ihm-g2{animation:ihmBeat2 2.4s ease-in-out infinite}
+.ins-harm[data-duck]{opacity:.55}
+@keyframes ihmBeat1{0%,100%{transform:translateX(0) scale(1.08)}25%{transform:translateX(-1.6px) scale(1)}50%{transform:translateX(0) scale(.92)}75%{transform:translateX(1.6px) scale(1)}}
+@keyframes ihmBeat2{0%,100%{transform:translateX(0) scale(.92)}25%{transform:translateX(1.6px) scale(1)}50%{transform:translateX(0) scale(1.08)}75%{transform:translateX(-1.6px) scale(1)}}
+body.quiet .ins-harm circle,body.rm .ins-harm circle{animation:none!important;transition:none}
+@media (prefers-reduced-motion:reduce){.ins-harm circle{animation:none!important;transition:none}}
 /* the same ring on the Summary and the rail, the same defect and the same
    answer as .st-hello's, above */
 body.quiet .sum-hello .sth-ring,body.rm .sum-hello .sth-ring{animation:none}

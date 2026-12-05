@@ -107,6 +107,29 @@ async function nameFit(pg){
   return {n:out.length,small:out.filter(x=>x.fs<14),cut:out.filter(x=>x.cut),three:out.filter(x=>x.lines>(/ \+ /.test(x.n)?3:2)),
    shrunk:out.filter(x=>x.fs<16&&x.lines===1).length,wrapped:out.filter(x=>x.lines===2).map(x=>x.n)};});}
 
+async function readOrder(pg){
+ /* THE SELECTED READING LEADS, 5 December, his words on the Body page with
+    Chest open: "This is the selected information. This is what belongs
+    actually under the Insight panel." The Body page's region card is a
+    Selection card Insight does not read, so with it open the card stands
+    straight under the header and the Chain under the card; a pattern is read
+    by Insight itself, so the reading stands first and the Chain stays under
+    it, above the card. Read off the drawn boxes, top to bottom. */
+ return pg.evaluate(()=>{
+  const T=s=>{const e=document.querySelector(s); if(!e)return null; const r=e.getBoundingClientRect(); return r.height?{t:Math.round(r.top),b:Math.round(r.bottom)}:null;};
+  loadP(PERSON('Lance 15')); setTab(TAB.ENERGY); S.pin=null; rdClose(); render();
+  const reg=BMG.reg.find(q=>q.v===0&&/chest/i.test(q.nm)); bmOpenKey(reg.key,false);
+  const body={hd:T('#rpanel .lsec[data-sec="you"] .lsec-hd'),ins:T('#insdisp'),card:T('#rdrill'),chain:T('#inspath'),
+   text:((document.getElementById('rdrill')||{}).innerText||'').slice(0,200)};
+  setTab(TAB.FIELD); S.pin=null; rdClose(); const r=computeSeen(); S.pin=r.hys[0]; runDrill(S.pin); render();
+  const pat={hd:T('#rpanel .lsec[data-sec="you"] .lsec-hd'),ins:T('#insdisp'),card:T('#rdrill'),chain:T('#inspath')};
+  S.pin=null; rdClose(); render();
+  return {body,pat};});}
+function orderOk(o){
+ const b=o.body, p=o.pat;
+ return !!(b.hd&&!b.ins&&b.card&&b.chain&&/Chest/.test(b.text)&&b.card.t>=b.hd.b&&b.card.t-b.hd.b<=40&&b.chain.t>=b.card.b&&b.chain.t-b.card.b<=80
+  &&p.ins&&p.chain&&p.card&&p.ins.t-p.hd.b<=40&&p.chain.t>=p.ins.b&&p.card.t>=p.chain.b);}
+
 /* the gate itself. ok() records into one list, so MUTANTS=1 can read which
    check noticed each break. */
 async function gate(browser,file,ok){
@@ -135,25 +158,60 @@ async function gate(browser,file,ok){
    return e?{k:e.getAttribute('data-tip-k'),tip:e.getAttribute('data-tip'),say:e.getAttribute('data-say'),txt:(e.innerText||'').trim(),svg:!!e.querySelector('svg')}:null;})(),
   sel:(document.getElementById('rdrill-none')||{}).innerText||'',bRel:!!document.getElementById('bRel'),
   dots:document.querySelectorAll('.ins-dot,.ins-pager').length}));
- /* 4 December, the owner's brief R13 and R31: the idle panel is an inviting wave
-    and never the words Nothing selected, which would sit beside a selection
-    claim. Its accessible name is the glossary's. */
- const wave=await pg.evaluate(()=>{const w=document.querySelector('#insight .ins-wave');
-  return {n:document.querySelectorAll('#insight .ins-wave').length,role:w&&w.getAttribute('role'),label:w&&w.getAttribute('aria-label'),
-   tip:w&&w.getAttribute('data-tip'),gloss:unpackOf('insight wave'),svg:!!(w&&w.querySelector('svg path')),
-   fill:w?[...w.querySelectorAll('path')].map(p=>getComputedStyle(p).fill):[],text:(document.getElementById('insight').innerText||'').trim(),
-   tab:w&&w.tabIndex,h:w?Math.round(w.getBoundingClientRect().height):0};});
- ok(wave.n===1&&wave.role==='img'&&wave.label&&wave.label===wave.gloss&&wave.tip===wave.gloss&&wave.svg&&wave.fill.every(f=>f==='none')&&wave.tab===0&&wave.h>=40,
-  'WAVE: with nothing picked Insight draws one inviting wave, ring and not fill, named from the glossary and reachable by hover, tap and focus, '+JSON.stringify(wave));
- ok(wave.text===''&&!/Nothing selected|Pick an address/.test(none.ins)&&!none.bRel&&none.dots===0,
+ /* OVERRIDDEN, 5 December: the idle wave of 4 December (R13, R31) is gone from
+    the display, his words: "That waveform becomes a button, a harmonic button
+    the user can play just to the left of the source AI button. Remove it from
+    where it is right now." With nothing picked Insight draws nothing, its
+    display folds away, and no wave is anywhere in the rail. */
+ const idle=await pg.evaluate(()=>({html:(document.getElementById('insight')||{}).innerHTML,
+  wave:document.querySelectorAll('#rpanel .ins-wave').length,
+  disp:getComputedStyle(document.getElementById('insdisp')).display}));
+ ok(idle.html===''&&idle.wave===0&&idle.disp==='none',
+  'NONE: with nothing picked Insight draws nothing, no wave, and its display folds away, '+JSON.stringify(idle));
+ ok(!/Nothing selected|Pick an address/.test(none.ins)&&!none.bRel&&none.dots===0,
   'NONE: and says no words of a selection, draws no Release and no pager, '+JSON.stringify(none.ins.slice(0,90)));
- const still=await pg.evaluate(()=>{const g=()=>{const w=document.querySelector('#insight .ins-wv'); return w?getComputedStyle(w).animationName:'absent';};
-  const a=g(); document.body.classList.add('quiet'); const q=g(); document.body.classList.remove('quiet');
-  document.body.classList.add('rm'); const m=g(); document.body.classList.remove('rm'); return {moving:a,quiet:q,rm:m};});
- ok(still.moving!=='absent'&&still.moving!=='none'&&still.quiet==='none'&&still.rm==='none','WAVE: it moves slowly, and is still under the app\'s Quiet and under reduced motion, '+JSON.stringify(still));
+ /* THE HARMONIC, 5 December: the wave's place is a 44 pixel ring in the
+    header, immediately left of Source AI's, its own name and meaning on
+    hover, tap and focus, ring and not fill, and a press pauses the hum that
+    follows the selection and the next press plays it again */
+ const harm=await pg.evaluate(()=>{
+  const b=document.getElementById('insharm'), h=document.getElementById('sumhello'); if(!b||!h)return null;
+  const rb=b.getBoundingClientRect(), rh=h.getBoundingClientRect();
+  return {w:Math.round(rb.width),hgt:Math.round(rb.height),dy:Math.round(Math.abs(rb.top-rh.top)),gap:Math.round(rh.left-rb.right),
+   tag:b.tagName,label:b.getAttribute('aria-label'),hlabel:h.getAttribute('aria-label'),tip:b.getAttribute('data-tip'),htip:h.getAttribute('data-tip'),
+   gloss:unpackOf('harmonic'),pressed:b.getAttribute('aria-pressed'),
+   fill:[...b.querySelectorAll('circle,path')].map(e=>getComputedStyle(e).fill),
+   inHead:b.closest('.lsec[data-sec="you"]')===h.closest('.lsec[data-sec="you"]')};});
+ ok(harm&&harm.tag==='BUTTON'&&harm.w>=44&&harm.hgt>=44&&harm.dy<=1&&harm.gap>=0&&harm.gap<=8&&harm.inHead,
+  'HARMONIC: a 44 pixel button on the Insight header line, immediately to the left of Source AI\'s ring, '+JSON.stringify(harm));
+ ok(harm&&harm.label==='Harmonic'&&harm.label!==harm.hlabel&&harm.gloss&&harm.tip===harm.gloss&&harm.tip!==harm.htip&&harm.fill.every(f=>f==='none'),
+  'HARMONIC: its own name, its own meaning from the glossary on hover, tap and focus, distinct from Source AI\'s, ring and not fill, '+JSON.stringify(harm&&{l:harm.label,t:harm.tip,f:harm.fill}));
+ const press=await pg.evaluate(async()=>{
+  const b=document.getElementById('insharm'), st=()=>(document.getElementById('status')||{}).textContent||'';
+  const tick=()=>new Promise(z=>setTimeout(z,60));
+  const a={pressed:b.getAttribute('aria-pressed'),iso:insHarmState().iso};
+  b.click(); await tick();
+  const p={pressed:b.getAttribute('aria-pressed'),iso:insHarmState().iso,say:st()};
+  b.click(); await tick();
+  const q={pressed:b.getAttribute('aria-pressed'),iso:insHarmState().iso,say:st()};
+  /* the slow breath is drawn only while it sounds, and is still under Quiet and reduced motion */
+  b.setAttribute('data-harm','playing');
+  const g=()=>getComputedStyle(b.querySelector('.ihm-g1')).animationName;
+  const m=g(); document.body.classList.add('quiet'); const qq=g(); document.body.classList.remove('quiet');
+  document.body.classList.add('rm'); const rm=g(); document.body.classList.remove('rm');
+  insHarmPaint();
+  return {a,p,q,anim:{m,qq,rm}};});
+ ok(press.a.pressed==='false'&&press.a.iso===false&&press.p.pressed==='true'&&press.p.iso===true&&press.p.say.length>0
+  &&press.q.pressed==='false'&&press.q.iso===false&&/whole field/.test(press.q.say),
+  'HARMONIC: unpressed it is the whole field, a press isolates what is picked and says so, the next press is the field again, '+JSON.stringify(press));
+ ok(press.anim.m!=='none'&&press.anim.qq==='none'&&press.anim.rm==='none',
+  'HARMONIC: its two rings beat while the hum sounds, and is still under Quiet and reduced motion, '+JSON.stringify(press.anim));
  ok(/Nothing selected\./.test(none.sel)&&/Pick an address, a pattern or a row above to read it here\./.test(none.sel),
   'NONE: and so does Selection, in the same two parts, got '+JSON.stringify(none.sel.slice(0,90)));
 
+ const ord=await readOrder(pg);
+ ok(orderOk(ord),'ORDER: at 1600 a Body region\'s card stands right under the Insight header and the Chain under it, and a pattern\'s own reading stands first with the Chain under it, '+JSON.stringify(ord));
+ await pg.evaluate(()=>{loadP(PERSON('Lance 15'));setTab(TAB.FIELD);S.pin=null;rdClose();render();});
  /* A HYPER COMPLEX SELECTED: the reading */
  await pg.evaluate(()=>{const r=computeSeen();S.pin=r.hys[0];runDrill(S.pin);render();});
  await pg.waitForTimeout(250);
@@ -677,11 +735,11 @@ async function gate(browser,file,ok){
    const you=document.querySelector('#rpanel .lsec[data-sec="you"]'), h=document.getElementById('sumhello');
    const rungs=[...document.querySelectorAll('#inspath .ich-r')];
    out.push({nm:t.nm, aside:t.k===TAB.STORY||t.k===TAB.REFLECT||t.k===TAB.SUMMARY, col:vis(document.getElementById('rcol')), first:secs.length?secs[0].getAttribute('data-sec'):'',
-    hello:vis(h), helloFirst:vis(h)?[...you.querySelector('.lsec-bd').children].filter(vis)[0]===h:null,
+    hello:vis(h), helloFirst:vis(h)?(function(){const k=[...you.querySelector('.lsec-bd').children].filter(vis); return !!k[0]&&k[0].id==='insharm'&&k[1]===h;})():null,
     rungs:rungs.length, low:rungs.filter(r=>r.getBoundingClientRect().height<44).length,
     bare:rungs.filter(r=>r.classList.contains('ich-up')?[...r.querySelectorAll('.ich-c')].some(c=>!c.getAttribute('data-tip')):!(r.querySelector('.ich-k')||{getAttribute:()=>''}).getAttribute('data-tip')).length,
     head:!!document.querySelector('#inspath .ich-h[data-tip]'),
-    sum:!!document.querySelector('#insight .ins-conv,#insight .ins-none,#insight .ins-wave')});
+    sum:!!document.querySelector('#insight .ins-conv,#insight .ins-none')});
    /* OVERRIDDEN, 2 December: "remove the right rail from the mini
       dashboard." The column is Full's only again, STV.full true below is
       where it is checked; on Simple (the pass this loop is on right now
@@ -702,7 +760,7 @@ async function gate(browser,file,ok){
     STV.dash=true; setTab(TAB.STORY); render(); await new Promise(z=>setTimeout(z,120));
     const fs=[...document.querySelectorAll('#rpanel>.lsec')].filter(vis).sort((a,b)=>a.getBoundingClientRect().top-b.getBoundingClientRect().top);
     o.full={col:vis(document.getElementById('rcol')), first:fs.length?fs[0].getAttribute('data-sec'):'',
-     rungs:document.querySelectorAll('#inspath .ich-r').length, sum:!!document.querySelector('#insight .ins-conv,#insight .ins-none,#insight .ins-wave')};
+     rungs:document.querySelectorAll('#inspath .ich-r').length, sum:!!document.querySelector('#insight .ins-conv,#insight .ins-none')};
     STV.dash=was; setTab(TAB.STORY); render();}}
   return out;});
  /* the Journal's door reads Story since 4 December, and Journal itself,
@@ -908,6 +966,8 @@ async function gate(browser,file,ok){
  const order=await ph.evaluate(()=>{const g=id=>{const e=document.getElementById(id); return e?e.getBoundingClientRect().top:-1;};
   return {stage:document.querySelector('.stage').getBoundingClientRect().top,insight:g('insight'),chain:g('inspath'),sel:document.getElementById('rdrill').getBoundingClientRect().top};});
  ok(order.insight>order.stage&&order.chain>order.insight&&order.sel>order.chain,'390: stacked under the stage in the same order, the reading, the Chain, then Selection, '+JSON.stringify(order));
+ const ord3=await readOrder(ph);
+ ok(orderOk(ord3),'ORDER: at 390 the same, a Body region\'s card under the header and the Chain under the card, '+JSON.stringify(ord3));
  ok(ph.errs.length===0,'390: no page error, '+JSON.stringify(ph.errs.slice(0,2)));
  await ph.context().close();
 }
@@ -954,7 +1014,11 @@ const MUT=[
  ['release-keeps-old-picks',"IMP_PICK={}; x.ids.forEach(","x.ids.forEach(",'RELEASE: it opens Imprints'],
  ['release-mid-panel',"if(plan.ok)\n  btn='<div class=\"ins-rel ir-rel'","if(plan.ok&&false)\n  btn='<div class=\"ins-rel ir-rel'",'PAGER: on the first page back is off'],
  ['blank-draws-reading',"if(r.unread){INS_KEY=''; INS_HIST=[]; insFollow(null,r); host.innerHTML=''; if(slot)slot.innerHTML=''; return;}","",'BLANK:'],
- ['wave-says-nothing-selected',"var say=unpackOf('insight wave')||'No pattern is picked. Pick one and Source AI reads it here.';","var say='Nothing selected.';",'WAVE: with nothing picked'],
+ ['wave-back',"if(!sel){INS_KEY=''; INS_HIST=[]; insFollow(null,r); host.innerHTML='';","if(!sel){INS_KEY=''; INS_HIST=[]; insFollow(null,r); host.innerHTML='<div class=\"ins-wave\" role=\"img\" aria-label=\"x\"></div>';",'NONE: with nothing picked'],
+ ['chain-above-card','>.ins-chs{order:1}','>.ins-chs{order:0}','ORDER: at 1600'],
+ ['harm-isolates-nothing',"var st=insHarmIsolate(!INSH.iso), w=sfxWhy();","var st=insHarmState(), w=sfxWhy();",'HARMONIC: unpressed'],
+ ['harm-no-meaning',"if(say&&b.getAttribute('data-tip')!==say)b.setAttribute('data-tip',say);","",'HARMONIC: its own name'],
+ ['harm-not-beside-talk',' display:none;position:absolute;top:4px;right:54px;',' display:none;position:absolute;top:4px;right:154px;','HARMONIC: a 44 pixel button'],
  ['reading-scrolls-again','#insight .ins-rd{display:flex;overflow:hidden;padding-right:0}','#insight .ins-rd{display:flex;overflow-y:auto;padding-right:0}','LATERAL: nothing in the reading can scroll'],
  ['no-continuation',"if(fits(atoms.map(function(x){return x.html;}).join(' '))){subs[i]=1; return;}","subs[i]=1; return;",'CONT: a register whose words run past'],
  ['hook-on-every-render',"var k=sel?insSelKey(sel):'';\n if(k===INS_FKEY)return;","var k=sel?insSelKey(sel):'';",'HOOK:'],

@@ -9,6 +9,11 @@
    tones of a parent's leaves, or the seats holding charge when nothing is
    selected. This file invents no pitch. It plays what the engine names.
 
+   OVERRIDDEN IN PART, 5 December: "what the panel is looking at" sounds only
+   while the harmonic button isolates it. Unpressed, the hum is the field's
+   whatever is focused. THE HARMONIC BUTTON, at the end of this file, has his
+   words and the reasoning.
+
    ONE CONTEXT. It uses the shared BED_AC, opened by sfxCtx the way every
    other sound opens it, and puts its output through sndOut, the same stage
    Source AI's speech ducks, so the speech duck already reaches it. It adds
@@ -38,7 +43,7 @@
 var INSH_LEVEL=0.02, INSH_FADE=0.35, INSH_DUCK_TO=0.25, INSH_DUCK_IN=0.08, INSH_DUCK_OUT=0.6,
     INSH_SYNC_MS=400, INSH_RETIRE_MAX=24;
 var INSH={ac:null, master:null, user:null, voices:[], retiring:[], latest:{sel:null,r:null},
- scope:null, mode:null, why:'', ducked:false, timer:null, vol:null, seen:false};
+ scope:null, mode:null, why:'', ducked:false, timer:null, vol:null, seen:false, iso:false};
 function insHarmLive(){ return INSH.voices.length>0; }
 /* why it is silent, or '' when it may sound. sfxWhy covers the switch, Quiet,
    a release run and no press; the bed covers a release tone that is sounding
@@ -110,8 +115,12 @@ function insHarmQuiet(){
 function insHarmApply(){
  var why=insHarmGate(), mode=sonifyMode();
  INSH.why=why; INSH.mode=mode;
+ insHarmPaintLater();
  if(why){ insHarmQuiet(); return; }
- var sc=sonifyScope(INSH.latest.sel,INSH.latest.r,mode);
+ /* AMBIENT UNLESS ISOLATED, 5 December (the harmonic button, below): the
+    whole field sounds whatever is picked, and the pick's own composite
+    sounds only while the button holds it */
+ var sc=sonifyScope(INSH.iso?INSH.latest.sel:null,INSH.latest.r,mode);
  if(!sc||!sc.carriers.length){
   insHarmQuiet(); INSH.scope=sc||null; return; }
  var ac=sfxCtx();
@@ -141,6 +150,7 @@ function insHarmFollow(sel,r){
    down is the one that returns. */
 function insHarmDuck(on){
  INSH.ducked=!!on;
+ insHarmPaintLater();
  if(INSH.ac&&INSH.master)insHarmRamp(INSH.master.gain,INSH.ac,on?INSH_DUCK_TO:1,on?INSH_DUCK_IN:INSH_DUCK_OUT);
  if(!on&&INSH.seen)insHarmApply();
  return insHarmState();}
@@ -161,6 +171,99 @@ function insHarmState(){
  var want=!!(INSH.scope&&INSH.scope.carriers.length);
  var audio=!INSH.seen?'off':INSH.why==='no press yet'?'waiting'
   :INSH.why?'silent':!want?'silent':(ctx==='running'&&hz.length)?'playing':'waiting';
- return {audio:audio, why:INSH.why, key:INSH.scope?INSH.scope.key:'', kind:INSH.scope?INSH.scope.kind:'',
+ return {audio:audio, why:INSH.why, iso:INSH.iso, key:INSH.scope?INSH.scope.key:'', kind:INSH.scope?INSH.scope.kind:'',
   scopeWhy:INSH.scope?INSH.scope.why:'', hz:hz, voices:INSH.voices.length, retiring:INSH.retiring.length,
   ducked:INSH.ducked, ctx:ctx, level:INSH_LEVEL, shared:!!ac&&ac===BED_AC};}
+/* ============================================================
+   THE HARMONIC BUTTON, 5 December. #insharm, in the Insight header
+   (shell/body.html), in place of the idle wave. His words, the button first:
+   "That waveform becomes a button, a harmonic button the user can play just
+   to the left of the source AI button." And then what it does: "When I'm on
+   the field page, I hear the ambient sounds of all the ones running... If I
+   press the Source AI button, the sound dims and Source AI comes up. If I
+   press the sound button, it stops the ambient sound and isolates the sound
+   and plays the collective sound, like the parent and its children, or
+   whatever parent and children I happen to have selected, down to the
+   individual fetter where there is no composite."
+
+   SO THE HUM IS AMBIENT BY DEFAULT, AND THE BUTTON ISOLATES. Before this
+   button the hum switched to the selection's composite on every change of
+   focus with nothing pressed (the 4 December brief, R21 to R25). That would
+   leave the button nothing to do, and it contradicts "I hear the ambient
+   sounds of all the ones running" with something picked. So unpressed, the
+   scope is the field's, every seat holding charge (sonifyScope with no
+   selection, which is sonifyFieldScope), whatever the panel has focused.
+   Pressed, it is the focus's own scope from the same engine call: a parent
+   is its leaves' tones together, capped at SONIFY_SCOPE_CAP and above that
+   its seats' anchors, and an address or a seat is its one tone, which is the
+   individual end "where there is no composite". A press again is ambient.
+   The press is a mode and not a pick: it stays pressed through a change of
+   focus, so the next pick is isolated too, and with nothing picked there is
+   nothing to isolate and the field plays. Page memory, like the rest of this
+   file; a reload is ambient. The lasting off is still the interface sound
+   switch, which this button does not touch or duplicate. Source AI's dim is
+   insHarmDuck, from ui/stksay.js, unchanged.
+
+   NOT BUILT HERE, named so it is not mistaken for done: "when I zoom in...
+   via stereo, the sound gets louder to the one I'm closest to." Nothing
+   ties the Field's camera to the hum's voices today. The zoom has its own
+   room (atmZoom, ui/sound.js), one level for the whole bed, no panning, no
+   per voice nearness. A per voice level and a stereo pan from the camera in
+   ui/wheel.js is a piece of its own.
+
+   A PRESS THAT CANNOT SOUND SAYS WHY. The switch, Quiet, a release and a
+   browser with no audio still silence it, and the press reports the reason
+   through status() rather than lighting a ring over silence; the mode still
+   changes, so the sound is right the moment the reason goes.
+
+   WHAT IT DRAWS: aria-pressed is the mode, data-harm is insHarmState's own
+   word, playing, waiting, silent or off, read off the oscillators, data-duck
+   is Source AI speaking, and --seat is the focus's own colour. The two rings
+   beat only on playing (shell/head.html, "Beat", the art team's pick).
+   ============================================================ */
+var INSH_PAINT=0;
+function insHarmPaint(){
+ INSH_PAINT=0;
+ var b=document.getElementById('insharm'); if(!b)return;
+ b.setAttribute('aria-pressed',INSH.iso?'true':'false');
+ b.setAttribute('data-harm',insHarmState().audio);
+ if(INSH.ducked)b.setAttribute('data-duck','1'); else b.removeAttribute('data-duck');
+ /* the picked seat's colour, the panel's own (insColFor, ui/insightui.js),
+    and the rail's dim when nothing is picked; never Source AI's */
+ var col='';
+ try{ if(INSH.latest.sel&&typeof insColFor==='function')col=insColFor(INSH.latest.sel,INSH.latest.r||computeSeen())||''; }catch(e){ col=''; }
+ if(col)b.style.setProperty('--seat',col); else b.style.removeProperty('--seat');
+ var say=typeof unpackOf==='function'?unpackOf('harmonic'):'';
+ if(say&&b.getAttribute('data-tip')!==say)b.setAttribute('data-tip',say);}
+/* the state moves on curves and on a timer, so a paint waits a frame and is
+   asked for once however many times apply runs inside it */
+function insHarmPaintLater(){
+ if(INSH_PAINT)return;
+ INSH_PAINT=1;
+ try{ (typeof requestAnimationFrame==='function'?requestAnimationFrame:setTimeout)(insHarmPaint); }catch(e){ INSH_PAINT=0; }}
+/* isolate, or back to the field. The gate calls it directly; the button
+   calls it through insHarmPress */
+function insHarmIsolate(on){
+ INSH.iso=!!on;
+ if(INSH.seen)insHarmApply();
+ insHarmPaint();
+ return insHarmState();}
+/* why it is silent, in words a person reads, for a press that cannot sound */
+function insHarmWhySay(w){
+ return ({off:'The harmonic is silent while interface sound is off.',
+  quiet:'The harmonic is silent while Quiet is on.',
+  release:'The harmonic is silent during a release.',
+  'no audio':'This browser gave the harmonic no audio.'})[w]||'';}
+function insHarmPress(){
+ var st=insHarmIsolate(!INSH.iso), w=sfxWhy();
+ if(w&&w!=='no press yet'){ status(insHarmWhySay(w)||'The harmonic is silent for now.'); return st; }
+ status(!st.iso?'The harmonic plays the whole field.'
+  :INSH.latest.sel?'The harmonic plays only what you picked.'
+  :'Nothing is picked, so the whole field plays until you pick.');
+ return st;}
+try{
+ document.addEventListener('click',function(e){
+  var b=e.target&&e.target.closest&&e.target.closest('#insharm');
+  if(b)insHarmPress();});
+ insHarmPaint();
+}catch(e){}
