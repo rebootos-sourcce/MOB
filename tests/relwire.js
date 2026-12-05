@@ -30,7 +30,7 @@
 const {chromium}=require('playwright');
 const path=require('path');
 const FILE='file://'+path.resolve(process.env.ATUNED_FILE||'source.html')+'?dev=1';
-const DONE={r31:true, r32:true, r35:true, r39:true, r33:false};
+const DONE={r31:true, r32:true, r35:true, r39:true, r33:true};
 let PASS=0,FAIL=0,XF=0;
 const J=JSON.stringify;
 const ok=(c,m)=>{if(c){PASS++; console.log('  ok   '+m);} else {FAIL++; console.log('  FAIL '+m);}};

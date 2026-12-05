@@ -1953,6 +1953,12 @@ step('practitioner door',function(){pracPaint();});
    same surface: they both read TABHOME now. The first arrival from the funnel
    or the first run is still sent to Summary, once, by tabLandFirst in
    ui/panels.js, which says why. */
+/* A RELEASE A RELOAD CUT OFF IS SETTLED AS END, 5 December (relResume,
+   ui/release.js). After the stored record, because it is that record's own
+   run and is settled only on it, and before the opening surface, so the
+   surface drawn first already carries what the run wrote. Its own step, so
+   a store that throws costs the settle and not the start up. */
+step('an interrupted release',function(){if(typeof relResume==='function')relResume();});
 step('opening surface',function(){var k=(typeof tabRead==='function')?tabRead():null; setTab(k===null?TABHOME:k);});
 /* LOGIN, AFTER THE BOOT SHEET HAS GONE so the two do not stack. Round MH
    and MI, ui/login.js: the login screen is the return door, met on every

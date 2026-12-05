@@ -521,6 +521,8 @@ function relPick(nodeIds,from){
  /* another run picked over a rest still running leaves that rest, said on
     the session it belonged to before RUN.id moves (relOutcome) */
  if(relResting())relOutcome({cooldown:'left'},true);
+ /* a new pick is a deliberate act, so a run left journalled is not settled */
+ relJournalClear(RUN.jpid); RUN.jpid=null;
  relReviewedDispose();
  /* a new run is a new session: a microphone still listening for the last
     card's row would mark a pattern this run never presented */
@@ -884,6 +886,8 @@ function relStep(){
   return;
  }
  relBoundary();
+ /* where the walker stands, kept against a reload (relJournal) */
+ relJournal();
  relRender();
  /* raw is how long the line takes to say, and is what the quarter test below
     judges a voice by. est is how long the card holds it, which on the list is
@@ -1758,6 +1762,8 @@ function relHvHeard(text,conf){
  REL_HV.pat=x.id; REL_HV.say=''; relHvPaint();}
 function relCoolDown(){
  if(relQuickBlocked(true)||RUN.done)return;
+ /* the run is being settled here, so a reload must not settle it again */
+ relJournalClear(RUN.jpid||(CURP&&CURP.id));
  /* Until the one durable write succeeds, treat every release mutation as
     tentative. If it fails, restore the in-memory profile too, otherwise a
     later unrelated save could persist the failed release without its history. */
@@ -2085,14 +2091,16 @@ function relCoolDown(){
  /* WHAT CHANGED IS ASKED FROM HERE, after the write and only after it: a run
     refused on a worked example returned above and is never asked, and a run
     that wrote is asked once, on the finished card, with nothing chosen. */
- RUN.ask=!!(CURP&&RUN.queue.length&&RUN.saved); RUN.said=null; RUN.saidSaved=null; RUN.skip=false;
- relMark(RUN.halted?'halt':'close');
+ RUN.ask=!!(CURP&&RUN.queue.length&&RUN.saved&&!RUN.resumed); RUN.said=null; RUN.saidSaved=null; RUN.skip=false;
+ if(!RUN.resumed)relMark(RUN.halted?'halt':'close');
  /* THE RUN HAS ENDED, SOUNDED ONCE, AFTER THE WRITE LANDED. Here and not at the
     top: a run refused on a worked example returns above and never reaches
     this line, so a refusal is heard as the refusal and not as a finish. The
     room argument lets it through the release's own hold. */
- if(typeof sfx==='function')sfx('done',true);
- if(RUN.saved&&RUN.halted&&reach<planN&&typeof status==='function')
+ /* a run settled at boot (relResume) is not heard ending: nobody pressed
+    anything, and relResume says what was kept in its own words */
+ if(!RUN.resumed&&typeof sfx==='function')sfx('done',true);
+ if(!RUN.resumed&&RUN.saved&&RUN.halted&&reach<planN&&typeof status==='function')
   status(RUN.rerun?'Rerun ended early. A rerun costs nothing.'
    :'Release ended early. You were charged only for the lines you reached.');
  syncCh();relRender();render();
@@ -2105,8 +2113,89 @@ function relCancel(){
 /* a Quick Release journey still holding its reservation is released on the
    way out (qrJourneyClose, ui/quickrelease.js), and one already settling is
    left to finish: close() hands back the settlement in flight */
+/* ============================================================
+   A RUN CUT OFF BY A RELOAD IS SETTLED AS END, 5 December (plan R3.3).
+
+   Nothing reaches the record until relCoolDown, so a reload, a crash or a
+   tab closed in the middle of a list lost every line said: nothing charged,
+   which is right, and nothing kept, which is not, because the lines were
+   said. Quick Release has no journal to reuse (its settlement runs inside
+   the journey and is handed back on close), so this is the smallest one
+   that survives a reload: while the list runs, each line writes where the
+   walker stands into the browser store, under the record it belongs to, and
+   the next boot on that record runs the ordinary End over it. End is
+   already the rule for a run that stopped part way (END CHARGES WHAT WAS
+   REACHED, in relCoolDown), so a cut off run is charged, written and
+   counted exactly as if End had been pressed on that line, and nothing new
+   decides what it costs.
+
+   WHAT IT IS NOT. Not the record: it holds keys, indices and marks, never a
+   word of a story, and is removed before it is settled, so a settle that
+   throws can never settle twice. Not a resume: the card is not reopened and
+   the cooldown is not said at boot, because a full screen card arriving
+   over an app somebody just opened is a surprise, and a browser will not
+   play a sound before a press anyway. The person is told once, through
+   status(), what was kept. Not for Quick Release, which settles its own
+   journey, nor for a worked example, which runs nothing. Closing the card
+   on purpose, or picking another run, removes it, so only a run nobody
+   ended is settled.
+
+   ACROSS AN ACCOUNT SWITCH it waits. It is keyed by the id of the record the
+   run began on (RUN.jpid, set at the first line), and is settled only when
+   a boot opens that record, so a switch to another person never writes one
+   person's release onto the other.
+   ============================================================ */
+var REL_JOURNAL='source.relrun.';
+function relJournalOn(){return typeof STORE_BOUND!=='undefined'&&STORE_BOUND&&typeof STORE!=='undefined'&&!!STORE;}
+function relJournal(){
+ if(!relJournalOn()||RUN.phase!=='run'||!RUN.open||RUN.quickLimit!=null||!CURP||!CURP.id||showOnly(CURP))return;
+ if(!RUN.jpid)RUN.jpid=CURP.id;
+ if(RUN.jpid!==CURP.id)return;
+ try{STORE.set(REL_JOURNAL+RUN.jpid,JSON.stringify({v:1, id:RUN.id, pid:RUN.jpid, t:new Date().toISOString(),
+  rerun:!!RUN.rerun, first:!!RUN.first, dose:RUN.dose, plan:(RUN.plan||[]).slice(),
+  queue:(RUN.queue||[]).map(function(n){return n.i;}), idx:RUN.idx, pass:RUN.pass,
+  heavy:RUN.heavy||{}, storyT:RUN.storyT||null}));}catch(e){}}
+function relJournalClear(pid){
+ if(!relJournalOn()||!pid)return;
+ try{if(typeof STORE.remove==='function')STORE.remove(REL_JOURNAL+pid); else STORE.set(REL_JOURNAL+pid,'');}catch(e){}}
+/* the journal read back, or null for anything this file did not write: a
+   stale or hand edited entry is dropped, never settled */
+function relJournalRead(raw,pid){
+ var j; try{j=JSON.parse(raw);}catch(e){return null;}
+ if(!j||j.v!==1||j.pid!==pid||typeof j.id!=='string'||!/^[A-Za-z0-9_\-]{8,80}$/.test(j.id))return null;
+ if(!Array.isArray(j.plan)||!j.plan.length||j.plan.length>RUN_MAX)return null;
+ if(!j.plan.every(function(k){var m=/^(\d+):([LR](?:limit|truth)):(\d+)$/.exec(String(k)); return !!m&&!!BY[+m[1]]&&+m[3]<LINES_PER_CH;}))return null;
+ if(!Array.isArray(j.queue)||!j.queue.every(function(i){return BY[i]&&BY[i].cf;}))return null;
+ var dmax=REL_DOSES[REL_DOSES.length-1];
+ if(!Number.isSafeInteger(j.dose)||j.dose<1||j.dose>dmax)return null;
+ if(!Number.isSafeInteger(j.idx)||j.idx<0||j.idx>j.plan.length||!Number.isSafeInteger(j.pass)||j.pass<0||j.pass>=j.dose)return null;
+ if(!j.heavy||typeof j.heavy!=='object'||Array.isArray(j.heavy))j.heavy={};
+ return j;}
+/* THE BOOT'S ONE CALL (ui/ui.js, the step "an interrupted release"). Puts
+   the run back as it stood at its last line and presses End on it. */
+function relResume(){
+ if(!relJournalOn()||typeof CURP==='undefined'||!CURP||!CURP.id||showOnly(CURP))return false;
+ var raw=null; try{raw=STORE.get(REL_JOURNAL+CURP.id);}catch(e){return false;}
+ if(!raw)return false;
+ relJournalClear(CURP.id);
+ var j=relJournalRead(raw,CURP.id); if(!j)return false;
+ /* relPick resets every field a run carries, then the run is put back as it
+    was journalled, closed, so nothing is drawn and nothing is said */
+ relPick(j.queue,j.storyT?{story_t:j.storyT}:null);
+ RUN.open=false; RUN.id=j.id; RUN.jpid=j.pid; RUN.rerun=j.rerun; RUN.first=j.first;
+ RUN.dose=j.dose; RUN.plan=j.plan.slice(); RUN.queue=relReached(RUN.pick,RUN.plan); RUN.heavy=j.heavy;
+ RUN.phase='run'; RUN.idx=j.idx; RUN.pass=j.pass; RUN.halted=true; RUN.paused=false;
+ if(!RUN.queue.length||relReach()===0){RUN.phase='idle'; relRender(); return false;}
+ RUN.resumed=true;
+ try{relCoolDown();}finally{RUN.resumed=false; relTicker(false);}
+ if(RUN.saved){
+  relOutcome({cooldown:'left'},true);
+  if(typeof status==='function')status('Your last '+(RUN.rerun?'rerun':'release')+' stopped before its end. The '
+   +RUN.reach+' of '+RUN.planN+(RUN.planN===1?' line':' lines')+' you reached '+(RUN.reach===1?'is':'are')+' on your record'
+   +(RUN.rerun?'.':', and you were charged only for those.'));}
+ return !!RUN.saved;}
 /* a card closed while its rest is still running is a rest left (relOutcome) */
-function relClose(){if(relResting())relOutcome({cooldown:'left'},true);if(typeof qrJourneyClose==='function')qrJourneyClose();relReviewedDispose();relHvStop();relHush();relTicker(false);RUN.open=false;RUN.phase='idle';RUN.paused=false;relRender();render();}
+function relClose(){relJournalClear(RUN.jpid);if(relResting())relOutcome({cooldown:'left'},true);if(typeof qrJourneyClose==='function')qrJourneyClose();relReviewedDispose();relHvStop();relHush();relTicker(false);RUN.open=false;RUN.phase='idle';RUN.paused=false;relRender();render();}
 /* ============================================================
    THE SEAT TONE FOLLOWS THE CARD.
 

@@ -530,6 +530,12 @@ jobs:
           # the ritual reminder stays out of a run. Real Chromium at both
           # widths. New, so report only first.
           - { gate: relguards, timeout: 20, command: node tests/relguards.js }
+          # 5 December: the Release flagship's call sites in ui/release.js
+          # (tests/relwire.js): exact heavy marks, End credits only what was
+          # reached, the session's outcome, a rerun's withdrawal, and a run
+          # cut off by a reload settled as End. Real Chromium, one width,
+          # with a reload. New, so report only first.
+          - { gate: relwire, timeout: 20, command: node tests/relwire.js }
           # 4 December: Quick Release's slow sweep (every pattern through the
           # rule reviewer, minutes) and its two browser checks, moved from
           # tools/ (Release plan R3.0). New to this matrix, so report only.
