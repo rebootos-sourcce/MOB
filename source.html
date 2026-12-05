@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4098 de7bff8d 2026-12-05 08:02"><head><meta charset="utf-8">
+<html lang="en" data-build="v4106 1f62cd2a 2026-12-05 08:10"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -39445,6 +39445,14 @@ var PR_SPEC={
   evidence_requirements:{t:'obj',keys:{evidence_types:{t:'list',max:PR_EVID_TYPE.length,uniq:1,
    of:{t:'enum',of:PR_EVID_TYPE}}}},
   adaptation_rules:{t:'obj',keys:{rule_ids:{t:'list',max:PR_STRS_MAX,of:{t:'id'}}}},
+  /* WHEN IT WAS READ ACROSS FROM THE BROWSER, AVF-10, 5 December. The kept
+     affirmations lived under their own browser key and are moved onto the
+     record once, as a protocol of affirmation steps (affKeptWrite, engine/
+     affirmgen.js). Additive and optional: every protocol before this has
+     none and is filled with null, and a protocol built on the record from
+     the start has none either. Kept on the version that did the move, so the
+     record itself says the move happened and it is never done twice. */
+  moved_at:PR_S.ndate,
   created_at:PR_S.date, updated_at:PR_S.date}),
  /* practice is the one field added to a step: the key of a row in the
     practice library a behavior step asks for, so Box Breathing is the
@@ -40067,7 +40075,8 @@ var PR_ACT={
    target_patterns:{pattern_ids:a.target_patterns||[]}, steps:{step_ids:stepIds},
    conditions:a.conditions, schedule:a.schedule, progression:a.progression,
    verification:a.verification, evidence_requirements:a.evidence_requirements,
-   adaptation_rules:a.adaptation_rules, created_at:t, updated_at:t},src,t,{id:id,generated_by:a.generated_by,
+   adaptation_rules:a.adaptation_rules, moved_at:a.moved_at==null?null:a.moved_at,
+   created_at:t, updated_at:t},src,t,{id:id,generated_by:a.generated_by,
    contract_version:a.contract_version, algorithm_version:a.algorithm_version});
   if(!gen)o.approved_by={user:true, at:t};
   P.protocols.push(o);
@@ -40103,6 +40112,9 @@ var PR_ACT={
   var src=prCreateSrc(a,errs,'a revision');
   var nv=JSON.parse(JSON.stringify(old));
   nv.version=old.version+1; nv.created_at=t; nv.updated_at=t;
+ /* a revision is written here and was not read across from anywhere, so it
+    never inherits the version before it's moved_at (AVF-10) */
+ if(nv.moved_at!==undefined)nv.moved_at=null;
   var m=prMeta(src,t,a); Object.keys(m).forEach(function(k){nv[k]=m[k];});
   nv.status=gen?'proposed':'accepted'; nv.approved_by=gen?{user:false,at:null}:{user:true,at:t};
   var ch=a.set||{};
@@ -40257,7 +40269,7 @@ var PR_ARGS={
   'quality_dimensions','priority'].concat(PR_GEN_ARGS),
  behavior_update:['id','set','to'], confirm:['kind','id'],
  protocol_add:['id','class','objective_id','target_patterns','steps','conditions','schedule','progression',
-  'verification','evidence_requirements','adaptation_rules'].concat(PR_GEN_ARGS),
+  'verification','evidence_requirements','adaptation_rules','moved_at'].concat(PR_GEN_ARGS),
  protocol_accept:['id'], protocol_reject:['id'],
  protocol_revise:['id','reason','set','adaptation','classification'].concat(PR_GEN_ARGS),
  ritual_create:['id','protocol_id','title','cadence','days','start_at','end_at','timer','order','tags','src'],
@@ -56249,12 +56261,91 @@ function affKeptOk(row){
  if(row.src!=null&&(typeof row.src!=='string'||row.src.length>40))return false;
  return true;}
 
+/* ============================================================
+   THE KEPT SET ON THE RECORD, AVF-10, 5 December. It lived beside the record
+   under atuned-affirm-kept (ui/affirmui.js), which said why: "a new field is
+   schema v2, his call". It does not need a new field. The record already has
+   the place a practice lives, p.practice, with a step type for exactly this,
+   affirmation, and versioning that keeps every old wording (rule 11, section
+   27 of the Practice TDD). So the kept set is one protocol, AFF_PROTO_ID, its
+   steps the lines in point order, and a new Add is a new version of it, the
+   old one kept: PROTOCOL_VERSIONED on the log, never an overwrite.
+
+   PROVENANCE IS SAID. The lines are composed here, by Source AI, and the
+   person keeps them by pressing Add, so each version is written proposed
+   with generated_by naming this composer and then accepted by the person's
+   own press: user_confirmed, approved_by the user. Nothing claims the person
+   wrote them.
+
+   A STEP CARRIES THE SPOKEN LINE, core and tail as one instruction. A core
+   never holds a comma (affShape refuses one in the theme and no frame writes
+   one), and every tail opens on ", ", so the first ", " splits them back
+   exactly, which tests/engine.js holds for every frame. The point is read off
+   the anchor the core opens on, AFF_ANCHOR, whose seven are unchanged.
+
+   How the lines are said, with All that is or without, is a switch on the
+   sheet and not a property of the lines, so it stays on the device.
+   ============================================================ */
+var AFF_PROTO_ID='aff-kept', AFF_GEN='source-affirm';
+function affPointOf(core){
+ var best=-1;
+ AFF_ANCHOR.forEach(function(a,i){if(core.indexOf(a+' ')===0&&(best<0||a.length>AFF_ANCHOR[best].length))best=i;});
+ return best<0?null:BANDS[best];}
+/* the kept rows of the latest version the person accepted, or null */
+function affKeptFromProto(P){
+ if(!P||!Array.isArray(P.protocols))return null;
+ var ix=prIndex(P), e=ix.protocols[AFF_PROTO_ID], v=e&&e.accepted;
+ if(!v)return null;
+ var rows=(v.steps.step_ids||[]).map(function(id){return ix.protocol_steps[id];})
+  .filter(function(s){return s&&s.type==='affirmation'&&typeof s.instruction==='string';})
+  .map(function(s){
+   var t=s.instruction, k=t.indexOf(', '), core=k<0?t:t.slice(0,k), tail=k<0?'':t.slice(k), b=affPointOf(core);
+   return b?{b:b, core:core, tail:tail, src:null, composed:true}:null;})
+  .filter(function(r){return r&&affKeptOk(r);});
+ return rows.length?{rows:rows, version:v.version, moved_at:v.moved_at||null}:null;}
+/* THE ONE WRITER. A first set is a new protocol, a later one a revision;
+   either way proposed by the composer and then accepted, in one pure pass
+   through practiceDo, so a refusal at any step leaves P exactly as it was.
+   movedAt is given only by the read across from the browser. */
+function affKeptWrite(P,rows,now,movedAt){
+ var t=(typeof now==='string'&&!isNaN(Date.parse(now)))?now:new Date().toISOString();
+ var good=(rows||[]).filter(affKeptOk);
+ if(!good.length||good.length!==(rows||[]).length)return {ok:false, errs:['a line is not one the sheet writes']};
+ var steps=good.map(function(r){return {type:'affirmation', instruction:r.core+(r.tail||'')};});
+ var gen={system:AFF_GEN, model_version:null, timestamp:t};
+ var had=!!(P&&Array.isArray(P.protocols)&&P.protocols.some(function(x){return x&&x.id===AFF_PROTO_ID;}));
+ var r1=had
+  ?practiceDo(P,'protocol_revise',{id:AFF_PROTO_ID, reason:'modify', set:{steps:steps}, generated_by:gen},t)
+  :practiceDo(P,'protocol_add',Object.assign({id:AFF_PROTO_ID, class:'custom', steps:steps, generated_by:gen},
+    movedAt?{moved_at:movedAt}:{}),t);
+ if(!r1.ok)return {ok:false, errs:r1.errs};
+ var r2=practiceDo(r1.P,'protocol_accept',{id:AFF_PROTO_ID},t);
+ return r2.ok?{ok:true, P:r2.P}:{ok:false, errs:r2.errs};}
+
+/* "I AM THE [QUALITY] THAT [ACTS ON THE PATTERN]", AVF-10, built from his
+   two examples: "I am the light that dissolves shame" and "I am the truth
+   that liberates my voice." The pattern-linked form: the quality is the
+   pattern's own opposite in CHILD (engine/data/canon.js), said as a noun,
+   and the act is dissolves, his first example's verb. One line per pattern,
+   a different line from the seven point lines, which keep their anchors.
+   The quality's noun is the team's pick where CHILD's word is not one
+   (Happy is said as happiness, and Sad as sadness). The word divine never reaches a line: the
+   locked term is Source (canonrec.js), and this form has no slot for it. */
+var AFF_THAT_Q={Happy:'happiness'}, AFF_THAT_P={Sad:'sadness'};
+function affThat(patternNm){
+ var c=CHILD.filter(function(x){return x.nm===patternNm;})[0];
+ if(!c)return null;
+ var q=(AFF_THAT_Q[c.opp]||c.opp).toLowerCase(), line='I am the '+q+' that dissolves '+(AFF_THAT_P[c.nm]||c.nm).toLowerCase();
+ if(/divine/i.test(line))return null;
+ return {pattern:c.nm, b:c.seat, quality:q, line:line, form:'that'};}
+
 if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{AFF_ANCHOR:AFF_ANCHOR, AFF_PRE:AFF_PRE, AFF_SUF:AFF_SUF, AFF_SAY:AFF_SAY,
   AFF_FRAMES:AFF_FRAMES, AFF_ADJ:AFF_ADJ, AFF_VOICE:AFF_VOICE, AFF_THIN:AFF_THIN, AFF_PERSON:AFF_PERSON,
   AFF_STOP:AFF_STOP, affFlips:affFlips, affSafe:affSafe, affShape:affShape, affCompose:affCompose,
   affSources:affSources, affWeave:affWeave, affWeaves:affWeaves, affPlain:affPlain, affKeptOk:affKeptOk,
-  affLineOf:affLineOf});}
+  affLineOf:affLineOf, AFF_PROTO_ID:AFF_PROTO_ID, affPointOf:affPointOf, affKeptFromProto:affKeptFromProto,
+  affKeptWrite:affKeptWrite, affThat:affThat});}
 
 try{window.__at&&window.__at('engine/affirmgen.js');}catch(e){}
 /* ============================================================
@@ -104524,22 +104615,36 @@ function affCopy(){
  said(old());}
 
 /* ---------------- the kept set ----------------
-   Beside the record, under its own key, the posture RIT_MORE_KEY and the
-   Ritual page's plans already take: the boundary rebuilds a record from the
-   fields it names, and a new field is schema v2, his call. It survives a
-   reload and does not travel with an export. One set per profile, and a new
-   Add replaces it. */
+   It lived beside the record under its own key and did not travel with an
+   export. Since 5 December (AVF-10) it is a protocol of affirmation steps on
+   CURP.practice, and a new Add is a new version with the old one kept. The
+   key now holds only the All that is switch, and a set an older build left
+   in it, which affKept reads across once. */
 function affKeptAll(){
  if(typeof STORE==='undefined')return {};
  try{var o=JSON.parse(STORE.get(AFF_KEPT_KEY)||'{}');
   return (o&&typeof o==='object'&&!Array.isArray(o))?o:{};}catch(e){return {};}}
-/* every read goes through affKeptOk, the engine's read boundary for a row */
+/* every read goes through affKeptOk, the engine's read boundary for a row.
+   ON THE RECORD FIRST, AVF-10 (affKeptFromProto, engine/affirmgen.js). A set
+   still under the browser key is read across once, here, the avatarMoveSide
+   posture: written onto the record with moved_at, saved, and only then let
+   go from the key, so there is no moment when neither place holds it. A move
+   that cannot save leaves the key as it was and reads from it, and the next
+   read tries again. The switch for All that is stays on the device. */
 function affKept(){
  if(!CURP||!CURP.id)return null;
- var e=affKeptAll()[CURP.id];
+ var e=affKeptAll()[CURP.id], creator=!!(e&&typeof e==='object'&&e.creator===true);
+ var on=affKeptFromProto(CURP.practice);
+ if(on)return {creator:creator, rows:on.rows};
  if(!e||typeof e!=='object'||!Array.isArray(e.rows))return null;
  var rows=e.rows.filter(affKeptOk).slice(0,7);
- return rows.length?{creator:e.creator===true, rows:rows}:null;}
+ if(!rows.length)return null;
+ if(typeof STORE_BOUND!=='undefined'&&STORE_BOUND&&!showOnly()){
+  var t=new Date().toISOString(), w=affKeptWrite(CURP.practice,rows,t,t), was=CURP.practice;
+  if(w.ok){CURP.practice=w.P;
+   if(pSave()===true){try{var all=affKeptAll(); all[CURP.id]={creator:creator}; STORE.set(AFF_KEPT_KEY,JSON.stringify(all));}catch(err){}}
+   else CURP.practice=was;}}
+ return {creator:creator, rows:rows};}
 /* what the Ritual page's Today affirmations say, read by ritAffirm. The id
    keys on the core, so a tick said today survives the switch. */
 function affKeptLines(){
@@ -104556,11 +104661,14 @@ function affAdd(){
   .map(function(l){return {b:l.b, core:l.core, tail:l.tail||'', src:l.src||null, composed:true};})
   .filter(affKeptOk);
  if(!rows.length)return false;
+ /* ONTO THE RECORD, AVF-10: a new version of the kept protocol, through
+    affKeptWrite and pSave, and the practice as it was put back if the save
+    is refused. The device keeps only how the lines are said. */
  var ok=false;
  if(typeof STORE_BOUND!=='undefined'&&STORE_BOUND&&CURP&&CURP.id){
-  try{var all=affKeptAll(); all[CURP.id]={at:new Date().toISOString(), creator:AFF.creator, rows:rows};
-   STORE.set(AFF_KEPT_KEY,JSON.stringify(all)); ok=true;}
-  catch(err){ok=false;}}
+  var w=affKeptWrite(CURP.practice,rows), was=CURP.practice;
+  if(w.ok){CURP.practice=w.P; ok=pSave()===true; if(!ok)CURP.practice=was;}
+  if(ok)try{var all=affKeptAll(); all[CURP.id]={creator:AFF.creator}; STORE.set(AFF_KEPT_KEY,JSON.stringify(all));}catch(err){}}
  if(!ok){status('Not saved. Your browser refused the write. Nothing changed.','fail'); return false;}
  sheetShut();
  status(rows.length===1?'Added. One line is in your ritual.':'Added. '+rows.length+' lines are in your ritual.','ok');
@@ -129801,5 +129909,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="009790171"></div>
+<div id="eof" hidden data-len="009797334"></div>
 </body></html>

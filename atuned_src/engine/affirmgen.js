@@ -242,9 +242,88 @@ function affKeptOk(row){
  if(row.src!=null&&(typeof row.src!=='string'||row.src.length>40))return false;
  return true;}
 
+/* ============================================================
+   THE KEPT SET ON THE RECORD, AVF-10, 5 December. It lived beside the record
+   under atuned-affirm-kept (ui/affirmui.js), which said why: "a new field is
+   schema v2, his call". It does not need a new field. The record already has
+   the place a practice lives, p.practice, with a step type for exactly this,
+   affirmation, and versioning that keeps every old wording (rule 11, section
+   27 of the Practice TDD). So the kept set is one protocol, AFF_PROTO_ID, its
+   steps the lines in point order, and a new Add is a new version of it, the
+   old one kept: PROTOCOL_VERSIONED on the log, never an overwrite.
+
+   PROVENANCE IS SAID. The lines are composed here, by Source AI, and the
+   person keeps them by pressing Add, so each version is written proposed
+   with generated_by naming this composer and then accepted by the person's
+   own press: user_confirmed, approved_by the user. Nothing claims the person
+   wrote them.
+
+   A STEP CARRIES THE SPOKEN LINE, core and tail as one instruction. A core
+   never holds a comma (affShape refuses one in the theme and no frame writes
+   one), and every tail opens on ", ", so the first ", " splits them back
+   exactly, which tests/engine.js holds for every frame. The point is read off
+   the anchor the core opens on, AFF_ANCHOR, whose seven are unchanged.
+
+   How the lines are said, with All that is or without, is a switch on the
+   sheet and not a property of the lines, so it stays on the device.
+   ============================================================ */
+var AFF_PROTO_ID='aff-kept', AFF_GEN='source-affirm';
+function affPointOf(core){
+ var best=-1;
+ AFF_ANCHOR.forEach(function(a,i){if(core.indexOf(a+' ')===0&&(best<0||a.length>AFF_ANCHOR[best].length))best=i;});
+ return best<0?null:BANDS[best];}
+/* the kept rows of the latest version the person accepted, or null */
+function affKeptFromProto(P){
+ if(!P||!Array.isArray(P.protocols))return null;
+ var ix=prIndex(P), e=ix.protocols[AFF_PROTO_ID], v=e&&e.accepted;
+ if(!v)return null;
+ var rows=(v.steps.step_ids||[]).map(function(id){return ix.protocol_steps[id];})
+  .filter(function(s){return s&&s.type==='affirmation'&&typeof s.instruction==='string';})
+  .map(function(s){
+   var t=s.instruction, k=t.indexOf(', '), core=k<0?t:t.slice(0,k), tail=k<0?'':t.slice(k), b=affPointOf(core);
+   return b?{b:b, core:core, tail:tail, src:null, composed:true}:null;})
+  .filter(function(r){return r&&affKeptOk(r);});
+ return rows.length?{rows:rows, version:v.version, moved_at:v.moved_at||null}:null;}
+/* THE ONE WRITER. A first set is a new protocol, a later one a revision;
+   either way proposed by the composer and then accepted, in one pure pass
+   through practiceDo, so a refusal at any step leaves P exactly as it was.
+   movedAt is given only by the read across from the browser. */
+function affKeptWrite(P,rows,now,movedAt){
+ var t=(typeof now==='string'&&!isNaN(Date.parse(now)))?now:new Date().toISOString();
+ var good=(rows||[]).filter(affKeptOk);
+ if(!good.length||good.length!==(rows||[]).length)return {ok:false, errs:['a line is not one the sheet writes']};
+ var steps=good.map(function(r){return {type:'affirmation', instruction:r.core+(r.tail||'')};});
+ var gen={system:AFF_GEN, model_version:null, timestamp:t};
+ var had=!!(P&&Array.isArray(P.protocols)&&P.protocols.some(function(x){return x&&x.id===AFF_PROTO_ID;}));
+ var r1=had
+  ?practiceDo(P,'protocol_revise',{id:AFF_PROTO_ID, reason:'modify', set:{steps:steps}, generated_by:gen},t)
+  :practiceDo(P,'protocol_add',Object.assign({id:AFF_PROTO_ID, class:'custom', steps:steps, generated_by:gen},
+    movedAt?{moved_at:movedAt}:{}),t);
+ if(!r1.ok)return {ok:false, errs:r1.errs};
+ var r2=practiceDo(r1.P,'protocol_accept',{id:AFF_PROTO_ID},t);
+ return r2.ok?{ok:true, P:r2.P}:{ok:false, errs:r2.errs};}
+
+/* "I AM THE [QUALITY] THAT [ACTS ON THE PATTERN]", AVF-10, built from his
+   two examples: "I am the light that dissolves shame" and "I am the truth
+   that liberates my voice." The pattern-linked form: the quality is the
+   pattern's own opposite in CHILD (engine/data/canon.js), said as a noun,
+   and the act is dissolves, his first example's verb. One line per pattern,
+   a different line from the seven point lines, which keep their anchors.
+   The quality's noun is the team's pick where CHILD's word is not one
+   (Happy is said as happiness, and Sad as sadness). The word divine never reaches a line: the
+   locked term is Source (canonrec.js), and this form has no slot for it. */
+var AFF_THAT_Q={Happy:'happiness'}, AFF_THAT_P={Sad:'sadness'};
+function affThat(patternNm){
+ var c=CHILD.filter(function(x){return x.nm===patternNm;})[0];
+ if(!c)return null;
+ var q=(AFF_THAT_Q[c.opp]||c.opp).toLowerCase(), line='I am the '+q+' that dissolves '+(AFF_THAT_P[c.nm]||c.nm).toLowerCase();
+ if(/divine/i.test(line))return null;
+ return {pattern:c.nm, b:c.seat, quality:q, line:line, form:'that'};}
+
 if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{AFF_ANCHOR:AFF_ANCHOR, AFF_PRE:AFF_PRE, AFF_SUF:AFF_SUF, AFF_SAY:AFF_SAY,
   AFF_FRAMES:AFF_FRAMES, AFF_ADJ:AFF_ADJ, AFF_VOICE:AFF_VOICE, AFF_THIN:AFF_THIN, AFF_PERSON:AFF_PERSON,
   AFF_STOP:AFF_STOP, affFlips:affFlips, affSafe:affSafe, affShape:affShape, affCompose:affCompose,
   affSources:affSources, affWeave:affWeave, affWeaves:affWeaves, affPlain:affPlain, affKeptOk:affKeptOk,
-  affLineOf:affLineOf});}
+  affLineOf:affLineOf, AFF_PROTO_ID:AFF_PROTO_ID, affPointOf:affPointOf, affKeptFromProto:affKeptFromProto,
+  affKeptWrite:affKeptWrite, affThat:affThat});}
