@@ -169,18 +169,26 @@ async function width(browser, W, H) {
   /* ADD, AND A RELOAD */
   await pg.click('#affadd'); await pg.waitForTimeout(400);
   const add = await pg.evaluate(() => {
-    const k = JSON.parse(STORE.get('atuned-affirm-kept') || '{}')[CURP.id];
+    /* ON THE RECORD SINCE AVF-10, 5 December: the lines are a protocol of
+       affirmation steps on CURP.practice and the browser key keeps only the
+       All that is switch, so the rows are read where they now live and the
+       key is held to carry no line at all. */
+    const dev = JSON.parse(STORE.get('atuned-affirm-kept') || '{}')[CURP.id];
+    const on = affKeptFromProto(CURP.practice);
+    const k = on ? { rows: on.rows, creator: !!(dev && dev.creator), keyRows: !!(dev && dev.rows) } : null;
+    const rec = JSON.stringify(CURP.practice || {});
     /* the Today card is gone, 21 November (ui/ritcal.js): the kept lines are
        read in the affirmations' pop-up, where their said rings went */
     const shut = document.getElementById('sheet').hidden;
     ritBankOpen({ t: 'aff' });
     const lines = [...document.querySelectorAll('#sheet-card .rv-ptk .rv-ptq')];
-    const out = { rows: k && k.rows.length, creator: k && k.creator, tab: S.tab === TAB.RITUAL, shut,
+    const out = { rows: k && k.rows.length, creator: k && k.creator, keyRows: k && k.keyRows, tab: S.tab === TAB.RITUAL, shut,
       shown: lines.map(e => e.textContent), marked: lines.length > 0 && lines.every(e => e.querySelector('.src-mk') && e.classList.contains('src-ai')),
-      story: JSON.stringify(k || {}).indexOf('keeps his word') >= 0 && JSON.stringify(k || {}).indexOf('Someone who') >= 0 };
+      story: rec.indexOf('keeps his word') >= 0 && rec.indexOf('Someone who') >= 0 };
     sheetShut(); RIT.pop = null; return out;
   });
   ok(add.rows === 7 && add.creator === true && add.shut && add.tab, 'Add keeps the seven pressed lines with the switch as set, shuts the sheet and lands on the Ritual page');
+  ok(add.keyRows === false, 'and the lines are on the record, not in the browser key beside it');
   ok(add.shown.length === 7 && add.shown[0].indexOf('I am the creator of all that is, I am built to keep my word') === 0, 'the Today affirmations say the kept set, ' + JSON.stringify(add.shown[0]));
   ok(add.marked, 'with the Source AI mark on every kept line');
   ok(!add.story, 'and the words the line came from are not stored, only the line and a source key');

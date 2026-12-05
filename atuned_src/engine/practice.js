@@ -255,6 +255,14 @@ var PR_SPEC={
   evidence_requirements:{t:'obj',keys:{evidence_types:{t:'list',max:PR_EVID_TYPE.length,uniq:1,
    of:{t:'enum',of:PR_EVID_TYPE}}}},
   adaptation_rules:{t:'obj',keys:{rule_ids:{t:'list',max:PR_STRS_MAX,of:{t:'id'}}}},
+  /* WHEN IT WAS READ ACROSS FROM THE BROWSER, AVF-10, 5 December. The kept
+     affirmations lived under their own browser key and are moved onto the
+     record once, as a protocol of affirmation steps (affKeptWrite, engine/
+     affirmgen.js). Additive and optional: every protocol before this has
+     none and is filled with null, and a protocol built on the record from
+     the start has none either. Kept on the version that did the move, so the
+     record itself says the move happened and it is never done twice. */
+  moved_at:PR_S.ndate,
   created_at:PR_S.date, updated_at:PR_S.date}),
  /* practice is the one field added to a step: the key of a row in the
     practice library a behavior step asks for, so Box Breathing is the
@@ -877,7 +885,8 @@ var PR_ACT={
    target_patterns:{pattern_ids:a.target_patterns||[]}, steps:{step_ids:stepIds},
    conditions:a.conditions, schedule:a.schedule, progression:a.progression,
    verification:a.verification, evidence_requirements:a.evidence_requirements,
-   adaptation_rules:a.adaptation_rules, created_at:t, updated_at:t},src,t,{id:id,generated_by:a.generated_by,
+   adaptation_rules:a.adaptation_rules, moved_at:a.moved_at==null?null:a.moved_at,
+   created_at:t, updated_at:t},src,t,{id:id,generated_by:a.generated_by,
    contract_version:a.contract_version, algorithm_version:a.algorithm_version});
   if(!gen)o.approved_by={user:true, at:t};
   P.protocols.push(o);
@@ -913,6 +922,9 @@ var PR_ACT={
   var src=prCreateSrc(a,errs,'a revision');
   var nv=JSON.parse(JSON.stringify(old));
   nv.version=old.version+1; nv.created_at=t; nv.updated_at=t;
+ /* a revision is written here and was not read across from anywhere, so it
+    never inherits the version before it's moved_at (AVF-10) */
+ if(nv.moved_at!==undefined)nv.moved_at=null;
   var m=prMeta(src,t,a); Object.keys(m).forEach(function(k){nv[k]=m[k];});
   nv.status=gen?'proposed':'accepted'; nv.approved_by=gen?{user:false,at:null}:{user:true,at:t};
   var ch=a.set||{};
@@ -1067,7 +1079,7 @@ var PR_ARGS={
   'quality_dimensions','priority'].concat(PR_GEN_ARGS),
  behavior_update:['id','set','to'], confirm:['kind','id'],
  protocol_add:['id','class','objective_id','target_patterns','steps','conditions','schedule','progression',
-  'verification','evidence_requirements','adaptation_rules'].concat(PR_GEN_ARGS),
+  'verification','evidence_requirements','adaptation_rules','moved_at'].concat(PR_GEN_ARGS),
  protocol_accept:['id'], protocol_reject:['id'],
  protocol_revise:['id','reason','set','adaptation','classification'].concat(PR_GEN_ARGS),
  ritual_create:['id','protocol_id','title','cadence','days','start_at','end_at','timer','order','tags','src'],

@@ -13834,5 +13834,56 @@ g('AVF-09 · a point is embodied by a confirmed act and fresh ground after it, n
  ok(embodyKeys(p,'Heart')===2&&embodyKeys(p,'Crown')===0,'the keys counted are the point\'s own');
 }
 
+g('AVF-10 · the kept affirmations are a versioned protocol on the record');
+{
+ const {blankProfile,affCompose,affKeptWrite,affKeptFromProto,affPointOf,affThat,AFF_PROTO_ID,AFF_ANCHOR,BANDS,CHILD,validateProfile,practiceTraceIntents}=E;
+ const kept=th=>affCompose(th,'typed').lines.map(l=>({b:l.b,core:l.core,tail:l.tail,src:null,composed:true}));
+ const T0='2026-12-05T09:00:00.000Z', T1='2026-12-06T09:00:00.000Z';
+ /* the split back is exact for every frame the composer writes */
+ const themes=['calm','courage','steady','money','my voice','rest'];
+ const all=[].concat(...themes.map(t=>{const r=affCompose(t,'typed'); return r.ok?r.lines:[];}));
+ ok(all.length>=7&&all.every(l=>l.core.indexOf(', ')<0&&(!l.tail||l.tail.indexOf(', ')===0)),
+  'no core holds ", " and every tail opens on it, across '+all.length+' composed lines, so one instruction splits back exactly');
+ ok(all.every(l=>affPointOf(l.core)===l.b),'and the point is read back off the anchor the core opens on');
+ ok(JSON.stringify(AFF_ANCHOR)===JSON.stringify(['I am','I magnetize','I command','I receive','I speak','I foresee','I empower']),'the seven anchors are unchanged');
+ const p=blankProfile('aff'); const a=kept('calm');
+ const w=affKeptWrite(p.practice,a,T0,T0);
+ ok(w.ok,'a first set writes: '+(w.errs||[]).join('; '));
+ const r=affKeptFromProto(w.P);
+ ok(r&&JSON.stringify(r.rows)===JSON.stringify(a)&&r.version===1&&r.moved_at===T0,'and reads back line for line, version 1, with when it was read across');
+ const pr=w.P.protocols.find(x=>x.id===AFF_PROTO_ID&&x.version===1);
+ ok(pr.status==='accepted'&&pr.src==='user_confirmed'&&pr.approved_by.user===true&&pr.generated_by.system==='source-affirm',
+  'composed by Source AI and kept by the person\'s own press, and the record says both');
+ ok(w.P.protocol_steps.filter(s=>s.protocol_id===AFF_PROTO_ID).every(s=>s.type==='affirmation'),'every line is an affirmation step');
+ /* a new Add is a new version, the old one kept */
+ const b=kept('courage'), w2=affKeptWrite(w.P,b,T1);
+ const r2=affKeptFromProto(w2.P);
+ ok(w2.ok&&r2.version===2&&JSON.stringify(r2.rows)===JSON.stringify(b)&&r2.moved_at===null,'a new Add is version 2, and a revision was not moved from anywhere');
+ ok(w2.P.protocols.filter(x=>x.id===AFF_PROTO_ID).length===2&&w2.P.log.some(l=>l.type==='PROTOCOL_VERSIONED'),'the old wording is kept and the log says it was versioned');
+ const v1=w2.P.protocols.find(x=>x.id===AFF_PROTO_ID&&x.version===1);
+ ok(v1.moved_at===T0,'version 1 still says when it was read across');
+ /* refusals leave P exactly as it was */
+ const bad=a.slice(); bad[0]=Object.assign({},bad[0],{core:'I want calm'});
+ const before=JSON.stringify(w2.P), wb=affKeptWrite(w2.P,bad,T1);
+ ok(!wb.ok&&JSON.stringify(w2.P)===before,'a line the sheet could not have written is refused and nothing moves');
+ ok(!affKeptWrite(w2.P,[],T1).ok,'and an empty set is refused, never written as nothing kept');
+ /* through the boundary, so it travels with an export */
+ p.practice=w2.P;
+ const v=validateProfile(JSON.parse(JSON.stringify(p)));
+ ok(v.ok&&JSON.stringify(affKeptFromProto(v.profile.practice).rows)===JSON.stringify(b),'the kept set crosses the boundary and still reads: '+(v.errs||[]).join('; '));
+ const old=blankProfile('older');
+ ok(validateProfile(old).ok&&affKeptFromProto(validateProfile(old).profile.practice)===null,'a record from before has none and gains none');
+ const q=JSON.parse(JSON.stringify(p)); q.practice.protocols[0].moved_at='soon';
+ ok(!validateProfile(q).ok,'a moved_at that is not a date is refused at the boundary');
+ /* the affirmation protocol targets no pattern, so it draws no edge */
+ ok(!practiceTraceIntents(p.practice).some(i=>i.from.type==='protocol'&&i.from.id===AFF_PROTO_ID),'the kept set draws nothing on the trace graph');
+ /* the pattern-linked form, from his two examples */
+ const t=affThat('Shame');
+ ok(t&&t.line==='I am the worth that dissolves shame'&&t.b==='Sacral','a pattern gives "I am the [quality] that dissolves [pattern]": '+(t&&t.line));
+ ok(CHILD.every(c=>{const x=affThat(c.nm); return x&&/^I am the [a-z]+ that dissolves [a-z]+$/.test(x.line)&&!/divine/i.test(x.line);}),
+  'every one of the nine reads as that form, as plain words, and none says divine: '+CHILD.map(c=>affThat(c.nm).line).join(' | '));
+ ok(affThat('Nothing')===null,'a name that is no pattern gives no line');
+}
+
 console.log('\n===== '+P+' passed, '+F+' failed, '+XF+' expected red =====');
 process.exit(F?1:0);
