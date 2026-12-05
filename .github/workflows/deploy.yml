@@ -256,6 +256,13 @@ jobs:
       # a model writing the words, so a red here blocks the release.
       - name: one check on every Source AI line
         run: node tests/srcline.js 2>&1 | tee "$RUNNER_TEMP/gates/srcline.log"
+      # Stage 7, 5 December: Source AI's written replies, the pure half
+      # (engine/srcmodel.js). The name is taken out on the device in every way
+      # a person writes it, which turns may leave, a yes to a named company,
+      # the month's cap, and every typical model line held by the same
+      # srcVetLine as Stage 5. A known bad strip is run first and must leak.
+      - name: written replies, the device half
+        run: node tests/srcmodel.js 2>&1 | tee "$RUNNER_TEMP/gates/srcmodel.log"
       # Read-only capability diagnostic; fixed scenarios are not human quality ratings.
       - name: SOURCE peer capability diagnostic
         run: node tests/source-peer-capability.js
@@ -339,7 +346,7 @@ jobs:
       # A gate that lost its tests still exits 0. The floors are in
       # tests/floors.json and are raised on purpose, never lowered to get green.
       - name: floors
-        run: node tools/floors.js --self-test && node tools/floors.js engine funnel-package plan-selfgrant anatomy records relflagship quick-release-plan quick-release-response quick-release-lifecycle quick-release-native-safety capture srcline
+        run: node tools/floors.js --self-test && node tools/floors.js engine funnel-package plan-selfgrant anatomy records relflagship quick-release-plan quick-release-response quick-release-lifecycle quick-release-native-safety capture srcline srcmodel
 
   # The required browser gates, one job each, in parallel, each on its own
   # runner with the chromium that playwright 1.56.1 installs. CHROME carries
@@ -392,6 +399,7 @@ jobs:
           - { gate: storage, timeout: 20, command: node tests/storage.js }
           - { gate: safepage, timeout: 20, command: node tests/safepage.js }
           - { gate: srclinepage, timeout: 20, command: node tests/srclinepage.js }
+          - { gate: srcmodelpage, timeout: 20, command: node tests/srcmodelpage.js }
           - { gate: alpha-journey, timeout: 20, command: ATUNED_ALPHA_QUIZ_ONLY=1 node tests/golden.js }
           - { gate: protocol, timeout: 20, command: node tests/protocol.js }
     steps:

@@ -45,6 +45,12 @@ if(typeof module!=='undefined'&&module.exports){
                  QC_AGAIN:QC_AGAIN, QC_LANDS:QC_LANDS, qcGrade:qcGrade, qcSyl:qcSyl, qcCanon:qcCanon, qcPlaces:qcPlaces,
                  srcVet:srcVet, srcVetSay:srcVetSay, srcChoose:srcChoose, qcFamilyOf:qcFamilyOf, srcFamilyCands:srcFamilyCands,
                  SRC_RESTATE:SRC_RESTATE, srcRestate:srcRestate, srcClarify:srcClarify, SRC_ACK:SRC_ACK, srcAck:srcAck, evSentences:evSentences,
+                 /* Stage 7, engine/srcmodel.js: Source AI's written replies */
+                 SRC_MODEL_MAX_TURN:SRC_MODEL_MAX_TURN, SRC_MODEL_MAX_REPLY:SRC_MODEL_MAX_REPLY, SRC_MODEL_PH:SRC_MODEL_PH,
+                 SRC_MODEL_WORD_NAMES:SRC_MODEL_WORD_NAMES, SRC_MODEL_SAY:SRC_MODEL_SAY, srcModelNameParts:srcModelNameParts,
+                 srcModelWho:srcModelWho, srcModelStrip:srcModelStrip, srcModelEligible:srcModelEligible,
+                 srcModelMonth:srcModelMonth, srcModelCapped:srcModelCapped, srcModelBudget:srcModelBudget,
+                 srcModelConsent:srcModelConsent, srcModelTake:srcModelTake,
                  srcVetLine:srcVetLine, srcLineDeclined:srcLineDeclined, srcLineCanon:srcLineCanon, srcGoodLine:srcGoodLine,
                  SRC_LINE_KIND:SRC_LINE_KIND, SRC_LINE_RULE:SRC_LINE_RULE, SRC_LINE_ALL:SRC_LINE_ALL,
   /* insight */  insightRead:insightRead, insightRelease:insightRelease, insightResolve:insightResolve,

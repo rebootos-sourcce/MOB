@@ -40,10 +40,26 @@ function answer(route) {
   return route.fulfill({ status: 200, headers: Object.assign({ 'content-type': 'audio/wav' }, CORS), body: WAV });
 }
 const STANDIN = () => { window.SRC_VOICE_STANDIN = true; };
+/* AND NEVER FOR A WRITTEN REPLY, 5 December. Source AI's written replies
+   (Stage 7, ui/auth.js authTalkState and authTalk) ask the same Worker
+   whether they are on and, on a yes, send it a turn. A guarded page stands
+   in for the hosted copy, so it would ask the live server, which is the
+   owner's model bill and a real person's month. Answered here as off, the
+   state the server is in until he turns it on, so every gate sees the
+   product it saw before Stage 7: the offline composers, and no sentence
+   asking for consent. tests/srcmodelpage.js registers its own answers after
+   this and wins, as tests/voice.js does for the voice. */
+const TALK = /\.workers\.dev\/v1\/talk(\/reply)?$/;
+function talkOff(route) {
+  if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });
+  const reply = /\/reply$/.test(route.request().url());
+  return route.fulfill({ status: reply ? 503 : 200, headers: Object.assign({ 'content-type': 'application/json' }, CORS),
+    body: JSON.stringify(reply ? { error: 'written replies are not connected (tests/net.js)', code: 'off' } : { on: false }) });
+}
 function guardBrowser(browser) {
   const newPage = browser.newPage.bind(browser), newContext = browser.newContext.bind(browser);
-  browser.newPage = async function () { const p = await newPage.apply(null, arguments); await p.route(ROUTE, answer); await p.addInitScript(STANDIN); return p; };
-  browser.newContext = async function () { const c = await newContext.apply(null, arguments); await c.route(ROUTE, answer); await c.addInitScript(STANDIN); return c; };
+  browser.newPage = async function () { const p = await newPage.apply(null, arguments); await p.route(ROUTE, answer); await p.route(TALK, talkOff); await p.addInitScript(STANDIN); return p; };
+  browser.newContext = async function () { const c = await newContext.apply(null, arguments); await c.route(ROUTE, answer); await c.route(TALK, talkOff); await c.addInitScript(STANDIN); return c; };
   return browser;
 }
-module.exports = { guardBrowser, WAV };
+module.exports = { guardBrowser, WAV, TALK };

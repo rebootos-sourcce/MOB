@@ -1,0 +1,299 @@
+#!/usr/bin/env node
+/* ============================================================
+   SOURCE AI'S WRITTEN REPLIES, IN A REAL BROWSER. Stage 7 of the Source AI
+   Companion plan, the page half. tests/srcmodel.js holds the pure functions;
+   this holds what the built page does with them, read off the requests it
+   actually made and the rows it actually drew, against a fake server
+   answering the two routes the reboot-os Worker serves (atuned/server/src/
+   talk.js). The real Worker is never reached: tests/net.js answers both
+   routes as off for every guarded page, and this file registers its own
+   answers after it, which Playwright takes first.
+
+        NODE_PATH=/opt/node22/lib/node_modules tools/gate-lock.sh node tests/srcmodelpage.js
+
+   WHAT IT HOLDS, each the plan's own term or the cap:
+     QUIET     before anything is said, nothing is asked of the server at all
+     OFF       a server that says off: no sentence, no turn sent, ever
+     ASK       a server that says on: the one sentence, naming the company,
+               and still nothing sent until the person presses yes
+     NO        a no is kept, nothing is sent, and the next page never even
+               asks the server whether it is on
+     YES       a turn goes with the name taken out, no session, and only the
+               device code beside it; the row shows nothing while it waits,
+               then the reply, marked, through the Stage 5 door
+     HELD      a reply the line check holds is never shown, and the offline
+               line stands, and the person is told why
+     CAP       the month's cap: the offline line, told why, and the next
+               turn is not sent at all
+     UPSTREAM  the server failing: the offline line, told why
+     LATE      a reply landing after the person said the next thing is
+               dropped, never pasted over the newer turn
+     SAFE      a turn under the safety door is never sent
+     SWITCH    the switch beside the conversation turns it off again
+
+   CHECKED AGAINST A KNOWN BAD PAGE FIRST, the standing rule: a page whose
+   send skips the strip (srcModelStrip answering the turn unchanged) must
+   fail YES's name check. It runs first, on the same fake server.
+   ============================================================ */
+'use strict';
+const path = require('path');
+const { chromium } = require('playwright');
+const FILE = 'file://' + path.resolve(process.env.ATUNED_FILE || path.join(__dirname, '..', 'source.html')) + '?dev=1';
+
+let n = 0; const fails = [];
+const ok = (c, m) => { n++; if (!c) fails.push(m); console.log((c ? '  ok    ' : '  FAIL  ') + m); };
+const booted = async p => {
+  await p.waitForFunction(() => document.body.classList.contains('booted'), null, { timeout: 15000 }).catch(() => {});
+  await p.waitForTimeout(600);
+  await p.evaluate(() => { if (typeof OB !== 'undefined' && OB.open && typeof obClose === 'function') obClose(); }).catch(() => {});
+  await p.waitForTimeout(120); };
+
+const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization, content-type', 'access-control-allow-methods': 'GET, POST, OPTIONS' };
+const TALK = /\.workers\.dev\/v1\/talk(\/reply)?$/;
+const MODEL_LINE = 'Your jaw was tight all morning.';
+
+/* THE FAKE SERVER. state.on says what GET answers; state.reply is what POST
+   answers, as {status, body, delay}. Every request is kept, with its method,
+   whether it carried a session, and its body. */
+async function serve(cx, state) {
+  state.got = [];
+  await cx.route(TALK, async route => {
+    const r = route.request();
+    if (r.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });
+    const h = r.headers();
+    const row = { method: r.method(), url: r.url(), auth: !!h.authorization, body: null };
+    try { row.body = r.postData() ? JSON.parse(r.postData()) : null; } catch (e) { row.body = '?'; }
+    state.got.push(row);
+    if (r.method() === 'GET')
+      return route.fulfill({ status: 200, headers: Object.assign({ 'content-type': 'application/json' }, CORS), body: JSON.stringify(state.on ? { on: true, by: 'Anthropic' } : { on: false }) });
+    const a = state.reply || { status: 200, body: { line: MODEL_LINE, left: 41 } };
+    if (a.delay) await new Promise(res => setTimeout(res, a.delay));
+    return route.fulfill({ status: a.status, headers: Object.assign({ 'content-type': 'application/json' }, CORS), body: JSON.stringify(a.body) });
+  });
+}
+const posts = st => st.got.filter(x => x.method === 'POST');
+const gets = st => st.got.filter(x => x.method === 'GET');
+
+async function open(browser, state, cx) {
+  cx = cx || await browser.newContext({ viewport: { width: 1600, height: 1000 } });
+  if (!cx.__served) { await serve(cx, state); cx.__served = true; }
+  const p = await cx.newPage();
+  p.errs = []; p.on('pageerror', e => p.errs.push(String(e && e.message || e)));
+  await p.goto(FILE, { waitUntil: 'load' }); await booted(p);
+  await p.evaluate(() => {
+    /* the person, with a name to take out; not saved, so nothing is written */
+    CURP.name = 'Lance Powell'; CURP.who = CURP.who || {}; CURP.who.first = 'Lance'; CURP.who.last = 'Powell';
+    window.__st = []; const o = status; status = function (m, k) { window.__st.push(String(m)); return o.apply(this, arguments); };
+    setTab(TAB.STORY); render();
+    /* the box open, where the reply and the sentence print */
+    if (!STV.typed) stType();
+  });
+  await p.waitForTimeout(400);
+  p.cx = cx; return p;
+}
+/* A TURN, AND WAITING ON THE PAGE, NOT THE CLOCK. Fixed waits read 0 sends
+   for the consent known bad case on one run under tools/gate-lock.sh, where
+   the probe that asks whether the server is on had not come back in 500ms,
+   so the next turn was not yet one that could leave. So a turn waits for
+   the probe to settle and for no row to be waiting on its reply, and only
+   then for the given settle time. settle false returns at once, for the two
+   checks that look at a row while it waits. */
+const turn = async (p, t, wait, settle) => {
+  await p.evaluate(t => srcTurnCommit(t), t);
+  if (settle === false) { await p.waitForTimeout(wait || 0); return; }
+  await p.waitForFunction(() => SRC_MODEL.on !== null && !SRC_MODEL.asking || (typeof srcModelStored === 'function' && srcModelStored() && srcModelStored().c === 'no') || srcVoiceWhyNot(),
+    null, { timeout: 8000 }).catch(() => {});
+  await p.waitForFunction(() => !SRC_CHAT.some(r => r.mp), null, { timeout: 8000 }).catch(() => {});
+  await p.waitForTimeout(wait === undefined ? 300 : Math.min(wait, 300)); };
+const lastSrc = p => p.evaluate(() => { const r = SRC_CHAT.filter(x => x.w === 'src').pop(); return r ? { q: r.q, mq: r.mq || '', mp: !!r.mp, mt: r.mt || 0 } : null; });
+const reply = p => p.evaluate(() => { const e = document.querySelector('#srcreply'); return e ? { t: (e.querySelector('.src-ai-t') || e).textContent, mark: !!e.querySelector('.src-mk') } : null; });
+const said = p => p.evaluate(() => window.__st.slice());
+
+(async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME || require('playwright').chromium.executablePath() });
+  require('./net.js').guardBrowser(browser);
+
+  console.log('\n=== known bad first: a send that skips the strip ===');
+  {
+    const st = { on: true };
+    const p = await open(browser, st);
+    await turn(p, 'I hate mornings.');
+    await p.evaluate(() => { document.querySelector('#srcmodelyes').click(); srcModelStrip = function (t) { return { text: t, removed: 0 }; }; });
+    await turn(p, 'Lance said my jaw was tight all morning.', 800);
+    const sent = posts(st).map(x => x.body && x.body.text).join(' ');
+    ok(/Lance/.test(sent), 'the name check below catches a page that skips the strip: sent ' + JSON.stringify(sent));
+    await p.cx.close();
+  }
+
+  /* the failure the plan's consent term exists to prevent: a page that reads
+     no answer as a yes. ASK below says nothing is sent before the press, and
+     this is the page that check must catch. */
+  console.log('\n=== known bad first: a consent that defaults to yes ===');
+  {
+    const st = { on: true };
+    const p = await open(browser, st);
+    await p.evaluate(() => { srcModelConsentNow = function () { return 'yes'; }; });
+    /* the YES section's own two turns, so the second is a said back turn the
+       page would send on a real yes */
+    await turn(p, 'I hate mornings.');
+    await turn(p, 'Lance said my jaw was tight all morning.', 800);
+    ok(posts(st).length > 0, 'the ASK check below catches a page whose consent defaults to yes: sent ' + posts(st).length);
+    await p.cx.close();
+  }
+
+  console.log('\n=== QUIET and OFF: the server says off ===');
+  {
+    const st = { on: false };
+    const p = await open(browser, st);
+    ok(st.got.length === 0, 'before anything is said, nothing is asked of the server: ' + st.got.length);
+    await turn(p, 'My jaw was tight all morning.');
+    await turn(p, 'It is still tight now.');
+    ok(gets(st).length === 1, 'one question to the server a page, after the first turn: ' + gets(st).length);
+    ok(posts(st).length === 0, 'no turn is sent to a server that is off: ' + posts(st).length);
+    ok(!(await p.$('#srcmodelask')) && !(await p.$('#srcmodel')), 'no sentence and no switch for replies that are off');
+    const r = await lastSrc(p);
+    ok(r && r.q && !r.mt, 'the reply is the offline line, as before Stage 7: ' + JSON.stringify(r));
+    ok(p.errs.length === 0, 'no page errors: ' + p.errs.join(' | '));
+    await p.cx.close();
+  }
+
+  console.log('\n=== ASK and NO: on, the sentence, and a no kept ===');
+  {
+    const st = { on: true };
+    const p = await open(browser, st);
+    await turn(p, 'My jaw was tight all morning.');
+    const ask = await p.evaluate(() => { const e = document.querySelector('#srcmodelask'); return e ? e.textContent : ''; });
+    ok(/Anthropic/.test(ask) && /without your name/.test(ask), 'the one sentence names the company and the name: ' + JSON.stringify(ask));
+    ok(posts(st).length === 0, 'nothing is sent while the person has not answered: ' + posts(st).length);
+    /* SEEN, NOT ONLY PRESENT. The first cut was in the document and hidden by
+       the hero view's rule for #stsrc, and every check here passed because it
+       clicked from script. A person must be able to see it to answer it. */
+    const box = await p.evaluate(() => { const e = document.querySelector('#srcmodelask'); const r = e && e.getBoundingClientRect();
+      return r ? { w: Math.round(r.width), h: Math.round(r.height), top: Math.round(r.top), vh: innerHeight } : null; });
+    ok(box && box.w > 200 && box.h > 40 && box.top >= 0 && box.top + box.h <= box.vh, 'the sentence is on screen in the view where people talk: ' + JSON.stringify(box));
+    const r0 = await lastSrc(p);
+    ok(r0 && r0.q && !r0.mt, 'the first turn is answered offline');
+    await p.evaluate(() => document.querySelector('#srcmodelno').click());
+    await p.waitForTimeout(200);
+    ok((await said(p)).some(m => /stay on this device/.test(m)), 'the no is reported through status()');
+    ok(!(await p.$('#srcmodelask')) && !!(await p.$('#srcmodel')), 'the sentence gives way to the switch');
+    ok(await p.evaluate(() => !document.querySelector('#srcmodel').checked), 'and the switch reads off');
+    /* the switch, reachable later, is where the history switch is: the Full view */
+    const sw = await p.evaluate(async () => { setTab(TAB.REFLECT); render(); if (!STV.typed) stType(); srcPaint();
+      await new Promise(r => setTimeout(r, 300)); const e = document.querySelector('#srcmodel'); const r = e && e.closest('label').getBoundingClientRect();
+      const out = r ? { w: Math.round(r.width), h: Math.round(r.height), full: document.body.classList.contains('st-full') } : null;
+      setTab(TAB.STORY); render(); if (!STV.typed) stType(); return out; });
+    ok(sw && sw.full && sw.w > 100 && sw.h > 10, 'the switch is on screen in the Full view, beside the history switch: ' + JSON.stringify(sw));
+    await turn(p, 'It is still tight now.');
+    ok(posts(st).length === 0, 'after a no, nothing is sent: ' + posts(st).length);
+    const stored = await p.evaluate(() => devGet('srcModel'));
+    ok(stored && stored.c === 'no' && stored.by === 'Anthropic', 'the no is kept on the device: ' + JSON.stringify(stored));
+    ok(await p.evaluate(() => !CURP.ui || CURP.ui.model !== true), 'and never written onto the record');
+    /* the next page, same browser: a no means the server is not even asked */
+    const before = st.got.length;
+    const q = await open(browser, st, p.cx);
+    await turn(q, 'My jaw was tight again.');
+    ok(st.got.length === before, 'a later page never asks the server after a no: ' + (st.got.length - before));
+    await p.cx.close();
+  }
+
+  console.log('\n=== YES: the turn goes, without the name, and the reply lands ===');
+  {
+    const st = { on: true, reply: { status: 200, body: { line: MODEL_LINE, left: 41 }, delay: 900 } };
+    const p = await open(browser, st);
+    await turn(p, 'I hate mornings.');
+    await p.evaluate(() => document.querySelector('#srcmodelyes').click());
+    await p.waitForTimeout(150);
+    ok((await said(p)).some(m => /written by Anthropic/.test(m) && /name is taken out/.test(m)), 'the yes is reported through status(), naming what happens');
+    await turn(p, 'Lance said my jaw was tight all morning.', 250, false);
+    const pend = await lastSrc(p), pendReply = await reply(p);
+    ok(pend && pend.mp, 'the row waits for its written reply: ' + JSON.stringify(pend));
+    ok(!pendReply, 'and nothing prints while it waits: ' + JSON.stringify(pendReply));
+    await p.waitForFunction(() => !SRC_CHAT.some(r => r.mp), null, { timeout: 8000 }).catch(() => {});
+    await p.waitForTimeout(200);
+    const sent = posts(st);
+    ok(sent.length === 1, 'one turn sent: ' + sent.length);
+    const b = sent[0] && sent[0].body;
+    ok(b && JSON.stringify(Object.keys(b).sort()) === '["device","text"]', 'only the turn and the device code: ' + JSON.stringify(b && Object.keys(b)));
+    ok(b && !/lance|powell/i.test(b.text) && /\[name\]/.test(b.text), 'the name is taken out on the device: ' + JSON.stringify(b && b.text));
+    ok(b && /my jaw was tight all morning/.test(b.text), 'and the rest of the turn is the person\'s own words');
+    ok(b && !/I hate mornings/.test(b.text), 'one turn, not the conversation');
+    ok(sent[0] && !sent[0].auth, 'no session travels with it');
+    const r = await lastSrc(p), shown = await reply(p);
+    ok(r && r.q === MODEL_LINE && r.mq === MODEL_LINE && !r.mp, 'the written reply is the row\'s line: ' + JSON.stringify(r));
+    ok(shown && shown.t === MODEL_LINE && shown.mark, 'it prints, with the Source AI mark: ' + JSON.stringify(shown));
+    /* a repaint is not a new turn: the reply survives a key press */
+    await p.evaluate(() => { srcPaint(); srcPaint(); });
+    ok((await lastSrc(p)).q === MODEL_LINE, 'and stays the line through a repaint');
+    const bud = await p.evaluate(() => devGet('srcModelMonth'));
+    ok(bud && bud.left === 41, 'the device remembers what the server said it has left: ' + JSON.stringify(bud));
+    ok(p.errs.length === 0, 'no page errors: ' + p.errs.join(' | '));
+
+    console.log('\n=== HELD: a reply the line check holds ===');
+    st.reply = { status: 200, body: { line: 'You are an anxious person.', left: 40 } };
+    const heldBefore = await p.evaluate(() => SRC_LINE_TALLY.held);
+    await turn(p, 'My shoulders ache when he calls.', 900);
+    const h = await lastSrc(p);
+    ok(h && h.q && h.q !== 'You are an anxious person.' && !h.mq, 'the held line is never the row\'s line: ' + JSON.stringify(h));
+    const hs = await reply(p);
+    ok(!hs || hs.t !== 'You are an anxious person.', 'and never printed');
+    ok(await p.evaluate(b => SRC_LINE_TALLY.held > b, heldBefore), 'the hold is counted where the mark\'s hover reads it');
+    ok((await said(p)).some(m => /failed the line check/.test(m)), 'the person is told why the reply reads differently');
+
+    console.log('\n=== UPSTREAM: the server failing ===');
+    st.reply = { status: 502, body: { error: 'Anthropic refused the request', code: 'upstream' } };
+    await turn(p, 'My chest tightened in the car.', 900);
+    const f = await lastSrc(p);
+    ok(f && f.q && !f.mq && !f.mp, 'the offline line stands: ' + JSON.stringify(f));
+    ok((await said(p)).some(m => /did not arrive/.test(m)), 'and the person is told');
+
+    console.log('\n=== LATE: a reply after the next turn ===');
+    st.reply = { status: 200, body: { line: 'Your stomach dropped at the door.', left: 39 }, delay: 1200 };
+    await turn(p, 'My stomach dropped at the door.', 200, false);
+    st.reply = { status: 200, body: { line: MODEL_LINE, left: 38 } };
+    await turn(p, 'Then I went quiet.', 1600);
+    const rows = await p.evaluate(() => SRC_CHAT.filter(x => x.w === 'src').map(x => x.q));
+    ok(!rows.includes('Your stomach dropped at the door.'), 'a late reply is dropped, never pasted over a newer turn: ' + JSON.stringify(rows.slice(-3)));
+
+    console.log('\n=== SAFE: the safety door ===');
+    const safeLine = 'I want to kill myself.';
+    const isSafe = await p.evaluate(t => srcSafe(t), safeLine);
+    ok(isSafe, 'the line used is one the safety door stops');
+    const nPost = posts(st).length;
+    await turn(p, safeLine, 700);
+    ok(posts(st).length === nPost, 'a turn under the safety door is never sent: ' + (posts(st).length - nPost));
+    const safeSent = posts(st).some(x => x.body && /kill/.test(x.body.text));
+    ok(!safeSent, 'and its words never left');
+    await p.cx.close();
+  }
+
+  console.log('\n=== CAP and SWITCH ===');
+  {
+    const st = { on: true, reply: { status: 429, body: { error: 'this month\'s written replies are used up', code: 'cap' } } };
+    const p = await open(browser, st);
+    await turn(p, 'I hate mornings.');
+    await p.evaluate(() => document.querySelector('#srcmodelyes').click());
+    await turn(p, 'My jaw was tight all morning.', 800);
+    const c = await lastSrc(p);
+    ok(c && c.q && !c.mq, 'at the cap the offline line stands: ' + JSON.stringify(c));
+    ok((await said(p)).some(m => /used up/.test(m) && /month turns/.test(m)), 'the person is told the month\'s replies are used up');
+    const nPost = posts(st).length;
+    await turn(p, 'It is still tight now.', 600);
+    ok(posts(st).length === nPost, 'past the cap, the next turn is not sent at all: ' + (posts(st).length - nPost));
+    /* the switch: a new month, a yes, then off again */
+    await p.evaluate(() => devSet('srcModelMonth', null));
+    st.reply = { status: 200, body: { line: MODEL_LINE, left: 10 } };
+    await p.evaluate(() => { const t = document.querySelector('#srcmodel'); t.checked = false; t.onchange(); });
+    await p.waitForTimeout(150);
+    const k = posts(st).length;
+    await turn(p, 'My jaw was tight again.', 700);
+    ok(posts(st).length === k, 'turned off at the switch, nothing is sent: ' + (posts(st).length - k));
+    ok(await p.evaluate(() => devGet('srcModel').c === 'no'), 'and the switch wrote the no');
+    ok(p.errs.length === 0, 'no page errors: ' + p.errs.join(' | '));
+    await p.cx.close();
+  }
+
+  await browser.close();
+  console.log('\n' + (n - fails.length) + ' passed, ' + fails.length + ' failed');
+  process.exit(fails.length ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });

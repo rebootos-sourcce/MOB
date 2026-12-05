@@ -6099,7 +6099,7 @@ body.quiet .st-hello .sth-ring,body.rm .st-hello .sth-ring{animation:none}
    (textContent is readable on a hidden element), so that assumption would
    have shipped a silent regression no gate here catches; left in place
    instead, on the stricter reading. */
-body.tab-story:not(.st-full) #stsrc:not(:has(#stsafe)):not(:has(.src-reply)){display:none}
+body.tab-story:not(.st-full) #stsrc:not(:has(#stsafe)):not(:has(.src-reply)):not(:has(#srcmodelask)){display:none}
 /* THE REPLY IS THE OTHER EXCEPTION, 17 November, AND IT LIVES ON THE TEXT
    SCREEN. The owner: "All right, let's bring back replies." Then, on the line
    standing loose under the reading circle: "The text that pops up on the
@@ -6114,9 +6114,26 @@ body.tab-story:not(.st-full) #stsrc:not(:has(#stsafe)):not(:has(.src-reply)){dis
    starts 64 pixels down, clear of the three round controls the column carries
    at its top (measured 390 wide: they run the width, and the card sat under
    them). */
-body.tab-story:not(.st-full) #stsrc:has(.src-reply)>:not(.src-reply):not(#stsafe){display:none}
+/* THE ONE SENTENCE IS THE THIRD EXCEPTION, 5 December, Stage 7 of the Source
+   AI Companion plan. Before a turn may leave the device the person is asked
+   once (#srcmodelask, srcModelDoorHtml in ui/storyui.js), and the two rules
+   here hid it in the hero view with the rest of #stsrc, so the view where
+   people talk had no way to say yes and every turn stayed offline for ever,
+   found by looking at the screen, since the gate clicked it from script.
+   It shows here on the same terms as the reply: srcPaint writes it only
+   while the text box is open, so nothing appears under the face at rest
+   (17 November). Once answered it gives way to a switch, and the switch
+   stays where the history switch is, in the Full view. */
+body.tab-story:not(.st-full) #stsrc:has(.src-reply)>:not(.src-reply):not(#stsafe):not(#srcmodelask){display:none}
 body.tab-story:not(.st-full) #stsrc:has(.src-reply){width:-moz-fit-content;width:fit-content;max-width:min(92%,34em);
  margin:64px auto 12px}
+body.tab-story:not(.st-full) #stsrc:has(#srcmodelask){max-width:min(92%,34em);margin:64px auto 12px}
+/* its own space above, not an adjacency rule: hidden rows of #stsrc sit
+   between it and the reply in the document, so .src-reply+ never matched */
+.src-mconsent{max-width:46ch;margin-top:14px}
+.src-mconsent:first-child{margin-top:0}
+.src-mconsent p{margin:0 0 10px;font-size:15px;line-height:1.5}
+.src-mconsent .src-row{display:flex;gap:10px;flex-wrap:wrap}
 /* THE SOURCE AI MARK, the owner's 15 November ruling, CLAUDE.md: anything
    Source AI composes "looks like a slightly different format or color". The
    format is an italic, the colour is the accent mixed into the ink so it

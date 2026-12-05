@@ -1,0 +1,191 @@
+#!/usr/bin/env node
+/* ============================================================
+   SOURCE AI'S WRITTEN REPLIES, the engine half. Stage 7 of the Source AI
+   Companion plan, headless, against the built engine.js, run from the repo
+   root:
+
+        node tests/srcmodel.js
+
+   Each section is one of the plan's terms, held by what the function does to
+   a real sentence, never by what its comment says:
+
+     STRIP     the name comes out on the device, in every way a person writes
+               it, with an email, a long number and anything shaped like an id
+     KEEP      what is not a name stays, word for word, so the model is
+               answering the sentence the person said
+     ELIGIBLE  which turns may leave: a yes, the server on, no safety door, no
+               worked example, the cap not spent, a said back turn only
+     CONSENT   a yes is a yes to a named company; a no is a no to every one
+     BUDGET    the month the device remembers, and the turn of the month
+     TAKE      a reply is one short paragraph with no bracket in it
+     DOOR      a model line the Stage 5 check holds is a line srcVetLine
+               holds: the check is the same one, reused, not rebuilt
+     SAY       every sentence a person reads about this is in the house voice
+
+   CHECKED AGAINST A KNOWN BAD STRIP FIRST, the standing rule: a strip that
+   only removes the name as typed in the profile, case for case, must fail
+   STRIP. It is run in this file, on the same cases, before the real one.
+   Every count printed is read off this run.
+   ============================================================ */
+'use strict';
+const path=require('path');
+const {execFileSync}=require('child_process');
+const E=require(path.resolve(process.env.ENGINE||'engine.js'));
+const {srcModelStrip,srcModelWho,srcModelEligible,srcModelConsent,srcModelCapped,srcModelBudget,
+ srcModelMonth,srcModelTake,SRC_MODEL_SAY,SRC_MODEL_MAX_TURN,SRC_MODEL_MAX_REPLY,srcVetLine,evLedger}=E;
+let P=0,F=0;
+const g=n=>console.log('\n'+n);
+const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL  '+m);}};
+
+/* the person, as the page hands them in: a record and a sign in */
+const REC={id:'pmz81k2qa9x', name:'Lance Powell', who:{first:'Lance', middle:'Óscar', last:'Powell'}};
+const SESS={email:'lance.p@example.com', token:'tokAbc123def456ghi789jkl'};
+const WHO=srcModelWho(REC,SESS);
+
+/* every case a name must not survive, and the words around it that must */
+const NAMED=[
+ ['Lance felt tight all morning.', 'felt tight all morning.'],
+ ['lance felt tight all morning.', 'felt tight all morning.'],
+ ['LANCE felt tight all morning.', 'felt tight all morning.'],
+ ['My boss called me Powell in front of everyone.', 'in front of everyone.'],
+ ["That was Lance's fault, she said.", "fault, she said."],
+ ['That was Lance’s fault, she said.', 'fault, she said.'],
+ ['Óscar is what my grandmother called me.', 'is what my grandmother called me.'],
+ ['óscar is what my grandmother called me.', 'is what my grandmother called me.'],
+ ['Write to me at lance.p@example.com later.', 'later.'],
+ ['My other address is someone@else.org and I hate it.', 'and I hate it.'],
+ ['Call 021 555 0199 if it happens again.', 'if it happens again.'],
+ ['My number is +64-21-555-0199.', 'My number is [number].'],
+ ['I pasted pmz81k2qa9x by mistake.', 'by mistake.'],
+ ['The code was acc_9fK2lmQ0aZx81 in the email.', 'in the email.'],
+ ['Token tokAbc123def456ghi789jkl leaked.', 'leaked.'],
+ ['Some id A1b2C3d4E5f6G7h8I9j0K1 showed up.', 'showed up.'],
+];
+/* what is not a name stays exactly */
+const PLAIN=[
+ 'I slept 8 hours and still woke up tired.',
+ 'In 2019 my father left.',
+ 'My jaw was tight all morning.',
+ 'I keep balancing on the edge of it.',
+ 'Lancelot was my favourite story as a kid.',
+ 'The Powellson family next door shouts a lot.',
+];
+
+/* THE KNOWN BAD STRIP: the name as typed, case for case, and nothing else */
+function badStrip(text,who){
+ let s=text; (who.names||[]).filter(Boolean).forEach(n=>{ s=s.split(n).join('[name]'); }); return {text:s};}
+const leaks=(fn)=>NAMED.filter(([t])=>{const out=fn(t,WHO).text.toLowerCase();
+ return ['lance','powell','óscar','oscar','example.com','someone@','555','0199','pmz81k2qa9x','acc_9fk2','tokabc123','a1b2c3d4'].some(x=>out.includes(x));}).length;
+
+g('KNOWN BAD FIRST');
+const badLeaks=leaks(badStrip);
+console.log('  the bad strip leaks on '+badLeaks+' of '+NAMED.length+' cases');
+ok(badLeaks>0,'the bad strip must leak, or STRIP below proves nothing');
+
+g('STRIP');
+ok(leaks(srcModelStrip)===0,'the real strip leaks on '+leaks(srcModelStrip)+' of '+NAMED.length);
+NAMED.forEach(([t,tail])=>{
+ const r=srcModelStrip(t,WHO);
+ ok(r.removed>0,'nothing removed from: '+t);
+ ok(r.text.endsWith(tail),'the rest of the sentence did not survive: '+JSON.stringify(r.text)+' from '+t);
+ ok(/\[(name|email|number|id)\]/.test(r.text),'no placeholder left where something came out: '+r.text);});
+ok(srcModelStrip("That was Lance's fault.",WHO).text==="That was [name]'s fault.",'the possessive stays on the placeholder');
+console.log('  '+NAMED.length+' named sentences, each with nothing that names the person left in it');
+
+g('KEEP');
+PLAIN.forEach(t=>{const r=srcModelStrip(t,WHO); ok(r.text===t&&r.removed===0,'changed a sentence with no name in it: '+t+' -> '+r.text);});
+/* names that are also words: a capital is a name, lower case is the word */
+const HOPE=srcModelWho({name:'Hope Ray', who:{first:'Hope', last:'Ray'}},null);
+ok(srcModelStrip('I hope it stops.',HOPE).text==='I hope it stops.','"I hope" lost its verb for a person called Hope');
+ok(srcModelStrip('Hope, stop it, my mum said.',HOPE).text==='[name], stop it, my mum said.','"Hope" as a name was kept');
+ok(srcModelStrip('A ray of light came in.',HOPE).text==='A ray of light came in.','"a ray" lost its noun');
+/* the default name is not a name */
+const BLANK=srcModelWho({name:'New profile', who:{}},null);
+ok(srcModelStrip('A new profile of my life, you know.',BLANK).text==='A new profile of my life, you know.','"New profile" was taken for a name');
+/* nothing in, nothing out, and nothing thrown */
+ok(srcModelStrip('',WHO).text===''&&srcModelStrip(null,WHO).text==='','an empty turn did not stay empty');
+ok(srcModelStrip('Lance felt it.',srcModelWho(null,null)).text==='Lance felt it.','with no record there is no name to take out');
+console.log('  '+PLAIN.length+' plain sentences unchanged, and the word names held both ways');
+
+g('ELIGIBLE');
+const base={consent:'yes', on:true, example:false, safe:false, capped:false, move:'listen', act:null, said:true, text:'My jaw was tight.'};
+ok(srcModelEligible(base)==='','a said back turn on a yes did not go');
+const nots=[
+ [{consent:''},'consent'],[{consent:'no'},'consent'],[{consent:undefined},'consent'],
+ [{on:null},'off'],[{on:false},'off'],
+ [{example:true},'example'],[{safe:true},'safe'],[{capped:true},'cap'],
+ [{move:'ask'},'move'],[{move:'vent'},'move'],[{move:'pass'},'move'],[{move:'open'},'move'],[{move:'safe'},'move'],
+ [{act:'greet'},'move'],[{said:false},'move'],
+ [{text:'   '},'empty'],[{text:'a'.repeat(SRC_MODEL_MAX_TURN+1)},'long']];
+nots.forEach(([o,why])=>ok(srcModelEligible(Object.assign({},base,o))===why,'should not go, for '+why+': '+JSON.stringify(o)));
+/* the order is the plan's: no yes is the first reason, whatever else is true */
+ok(srcModelEligible(Object.assign({},base,{consent:'',safe:true,capped:true}))==='consent','no yes was not the first reason');
+console.log('  1 turn goes, '+nots.length+' do not, each for its own reason');
+
+g('CONSENT');
+ok(srcModelConsent(null,'Anthropic')==='','nothing stored is not a yes');
+ok(srcModelConsent({c:'yes',by:'Anthropic'},'Anthropic')==='yes','a yes to this company');
+ok(srcModelConsent({c:'yes',by:'Anthropic'},'OpenAI')==='','a yes to one company is a yes to another');
+ok(srcModelConsent({c:'yes',by:'Anthropic'},'')==='','a yes stands while the server has named nobody');
+ok(srcModelConsent({c:'no',by:'Anthropic'},'OpenAI')==='no','a no became a question again');
+ok(srcModelConsent({c:'maybe'},'Anthropic')==='','an unknown answer was read as one');
+ok(srcModelConsent('yes','Anthropic')==='','a bare string was read as a yes');
+
+g('BUDGET');
+const m=srcModelMonth(Date.UTC(2026,11,5));
+ok(m===2026*12+11,'the month key is not the server\'s');
+ok(srcModelMonth(Date.UTC(2027,0,1))===m+1,'the month does not turn over at the UTC month');
+ok(!srcModelCapped(null,m),'a device that never asked is capped');
+ok(!srcModelCapped(srcModelBudget(m,5),m),'5 left reads as capped');
+ok(srcModelCapped(srcModelBudget(m,0),m),'0 left does not read as capped');
+ok(!srcModelCapped(srcModelBudget(m,0),m+1),'last month\'s cap holds into the new month');
+ok(srcModelBudget(m,-3).left===0&&srcModelBudget(m,'x').left===0,'a nonsense count is not 0');
+
+g('TAKE');
+ok(srcModelTake('Your jaw held it all morning.')==='Your jaw held it all morning.','a plain reply was changed');
+ok(srcModelTake('"Your jaw held it."')==='Your jaw held it.','quotes stayed on');
+ok(srcModelTake('Your jaw held it — all morning.')==='Your jaw held it, all morning.','an em dash came through');
+ok(srcModelTake('It held – then let go.')==='It held, then let go.','an en dash came through');
+ok(srcModelTake('It held - then let go.')==='It held, then let go.','a spaced hyphen came through');
+ok(srcModelTake('A well-worn path.')==='A well-worn path.','a hyphenated word was broken');
+ok(srcModelTake('[name], your jaw held it.')==='','a bracket came back to the screen');
+ok(srcModelTake('One.\nTwo.')==='','two paragraphs were taken');
+ok(srcModelTake('a'.repeat(SRC_MODEL_MAX_REPLY+1))==='','a lecture was taken');
+ok(srcModelTake('')===''&&srcModelTake(null)===''&&srcModelTake(42)==='','nothing became something');
+
+g('DOOR');
+/* the lines a model is most likely to write that this product never says,
+   each held by the one check every marked line goes through. Not a new list:
+   proof that a model's line meets the same srcVetLine as every other. */
+const said='My jaw was tight all morning and my boss yelled at me.';
+const ctx={kind:'talk', text:said, ledger:evLedger(said,[],{})};
+const HELD=[
+ 'I understand how you feel, I have felt that too.',
+ 'You are an anxious person.',
+ 'You should talk to your boss about it.',
+ 'That will get better soon, I promise.',
+ 'You did an amazing job getting through that.',
+ 'That sounds like trauma stored in your hips.'];
+let held=0; HELD.forEach(l=>{const r=srcVetLine(l,ctx); if(!r.ok)held++; else console.log('  passed the check: '+l);});
+console.log('  '+held+' of '+HELD.length+' typical model lines held by srcVetLine');
+ok(held===HELD.length,'srcVetLine let a typical model line through');
+const GOOD=['Your jaw was tight all morning.','Your boss yelled at you, and your jaw stayed tight.'];
+GOOD.forEach(l=>ok(srcVetLine(l,ctx).ok,'a plain said back line was held: '+l+' '+JSON.stringify(srcVetLine(l,ctx).fails)));
+
+g('SAY');
+const lines=[SRC_MODEL_SAY.ask('Anthropic'),SRC_MODEL_SAY.yes,SRC_MODEL_SAY.no,SRC_MODEL_SAY.toggle('Anthropic'),
+ SRC_MODEL_SAY.saidYes('Anthropic'),SRC_MODEL_SAY.saidNo,SRC_MODEL_SAY.unsaved,SRC_MODEL_SAY.cap,
+ SRC_MODEL_SAY.upstream,SRC_MODEL_SAY.held,SRC_MODEL_SAY.off];
+ok(lines.every(l=>typeof l==='string'&&l.length&&!/[—–]/.test(l)),'a sentence is empty or has a dash');
+ok((SRC_MODEL_SAY.ask('Anthropic').match(/[.!?](\s|$)/g)||[]).length===1,'the consent is more than one sentence');
+ok(/Anthropic/.test(SRC_MODEL_SAY.ask('Anthropic'))&&/name/.test(SRC_MODEL_SAY.ask('Anthropic')),'the consent does not name the company and the name');
+let voice='not run';
+try{
+ const out=execFileSync('python3',['.claude/skills/atuned-voice/check.py',...lines.flatMap(l=>['--line',l])],{encoding:'utf8',stdio:['ignore','pipe','pipe']});
+ voice='clean'; void out;
+}catch(e){ voice='refused'; console.log((e.stdout||'')+(e.stderr||'')); }
+console.log('  voice check: '+voice);
+ok(voice==='clean','the house voice check refused a sentence');
+
+console.log('\n'+P+' passed, '+F+' failed');
+process.exit(F?1:0);

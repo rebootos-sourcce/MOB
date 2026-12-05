@@ -3280,7 +3280,12 @@ function srcPaint(){
      through ST_REC.onresult, one commit per utterance, so fresh flips
      once per thing said; a typed turn lands the moment the keyboard box
      closes and STV.typed goes false again, never on a key before that. */
-  if(fresh&&ST_WANT_LISTEN&&!STV.typed){var ticket=srcPeerVoiceTicket(cur); if(ticket)stSrcSpeak(cur.q,{historyGrant:cur.historyGrant,peerTicket:ticket});}
+  /* STAGE 7: a turn that may leave is sent first and spoken when its reply
+     lands (srcModelLand); the probe that learns whether the server is on
+     is asked here, at the first turn, and never before anything is said */
+  if(fresh&&STV.chat)srcModelProbe();
+  var toModel=fresh&&!srcModelWhyNotRow(turn,cur)&&srcModelAsk(cur);
+  if(fresh&&!toModel&&ST_WANT_LISTEN&&!STV.typed){var ticket=srcPeerVoiceTicket(cur); if(ticket)stSrcSpeak(cur.q,{historyGrant:cur.historyGrant,peerTicket:ticket});}
   o=srcThread(turn,heard,cur,acts,why);}
  /* SAFE, TALKING: THE PERSON'S OWN WORDS STAY ON THE PAGE, 3 November. The
     conversation became the Journal's only state on 28 October, and the
@@ -3396,7 +3401,7 @@ function srcPaint(){
     that shows of #stsrc (head.html hides the set aside sentence, the chain
     line and the verdict rows there, as ruled on 10 November), and in the Full
     Dashboard they print beside it, as 16 November ruled. */
- var reply=(STV.typed&&ST_TEXT.trim()&&turn.move!=='safe')?srcReplyHtml(cur?cur.q:(turn.move==='ask'?ask:'')):'';
+ var reply=(STV.typed&&ST_TEXT.trim()&&turn.move!=='safe')?srcReplyHtml(cur?srcRowSay(cur):(turn.move==='ask'?ask:'')):'';
  /* NOTHING PRINTS UNDER THE CIRCLE WHILE THE BOX IS SHUT, 17 November, his
     words, on the reply standing under the face on the Dashboard with Talk on
     and the box closed: "You're still having text show up on the source AI
@@ -3421,6 +3426,7 @@ function srcPaint(){
  if(boxOpen&&STV.chat&&CURP&&!showOnly()&&turn.move!=='safe'){
   o+='<label class="ob-dim"><input id="srchistory" type="checkbox"'
    +(srcHistoryAllowed(SRC_HISTORY_GRANT)?' checked':'')+'> Use my past entries to connect patterns</label>';
+  o+=srcModelDoorHtml();
  }
  h.innerHTML=o;
  var historyDoor=h.querySelector('#srchistory'), historyProfile=CURP;
@@ -3432,7 +3438,8 @@ function srcPaint(){
   stRelPanel();
  };
  srcVerdictWire(h);
- SRC_SHOWN=cur?cur.q:((turn.move==='pass'||turn.move==='safe')?'':q);
+ srcModelDoorWire(h);
+ SRC_SHOWN=cur?srcRowSay(cur):((turn.move==='pass'||turn.move==='safe')?'':q);
  srcLock(h);
  srcHearing(h);
  /* NO LONGER SAID OUT LOUD, 11 November, the Source AI round's locked plan,
@@ -3955,7 +3962,7 @@ function srcChatNote(cur){
  SRC_CHAT.forEach(function(r,i){if(r.w==='src'){li=i; after=false;} else if(li>=0)after=true;});
  var L=li>=0?SRC_CHAT[li]:null;
  if(after){SRC_CHAT.push(cur); return true;}
- if(L&&L.key===cur.key){SRC_CHAT[li]=cur; return false;}
+ if(L&&L.key===cur.key){srcModelCarry(L,cur); SRC_CHAT[li]=cur; return false;}
  /* Move on and venting are a press, not a repaint, 4 December. Once ask
     mode gave way (srcAskStepsAside) a said back line was often the last row
     when Move on was pressed, and this took "Cool." as its repaint: the line
@@ -3965,6 +3972,143 @@ function srcChatNote(cur){
  if(L&&/^(open|q|say)\|/.test(L.key)&&!/^(pass|vent)/.test(cur.key)){SRC_CHAT[li]=cur; return false;}
  SRC_CHAT.push(cur);
  return !/^open\|/.test(cur.key);}
+/* ============================================================
+   SOURCE AI'S WORDS, WRITTEN BY A LANGUAGE MODEL. Stage 7 of the Source AI
+   Companion plan, his yes of 4 December (DECISIONS.md, "OVERRIDDEN, 4
+   December"). engine/srcmodel.js is the pure half and says which turns may
+   leave and how the name comes out; ui/auth.js (authTalk) is the request;
+   this is the page: the one sentence, the stored yes or no, the turn sent,
+   and the reply landed or the offline line kept.
+
+   HOW A TURN GOES. srcChatCur composes the offline line exactly as before,
+   every time, so there is always a line to fall back to. When the turn may
+   leave (srcModelEligible), the new row is marked pending and its line is
+   neither printed nor spoken; the turn, with the name taken out, goes to the
+   server; and what comes back is read by srcLineOk, the Stage 5 door every
+   marked line goes through. A reply that passes becomes the row's line and
+   is printed and spoken. Anything else, a refusal, a cap, a timeout, a line
+   the check holds, a person who has already said the next thing, and the
+   offline line is printed and spoken instead, and status() says why, once a
+   page for each reason, so the change in how replies read is never silent.
+
+   A REPAINT IS NOT A NEW TURN. srcPaint recomposes the row on every paint
+   and srcChatNote swaps the new row in for the old one under the same key,
+   which would put the offline line back over a landed reply on the next key
+   press. srcModelCarry moves the reply and the pending mark onto the row
+   that replaces it, and only under the same key: a press that changes the
+   key (Move on, a new question) is a new row with nothing to carry.
+
+   THE YES OR NO IS THE DEVICE'S, NEVER THE RECORD'S (devSet, engine/
+   schema.js), for the reason engine/srcmodel.js gives: a record travels on
+   Export, and a yes written onto it would arrive somewhere nobody said yes.
+   The record's own ui.model is a different and retired promise (ui/
+   account.js, WP2a-4) and is not read: a record that still holds true from
+   it was never shown this sentence. Never a default yes: nothing is sent
+   until the person presses the yes, and the sentence is shown only once the
+   server says replies are on and who writes them.
+
+   ASKING THE SERVER WHETHER IT IS ON IS ITSELF A REQUEST, so it is made
+   once a page, only after the person has said something, never after a no,
+   and never from a copy opened off disk (srcVoiceWhyNot, the voice's own
+   rule, since the server refuses that origin for both). It carries nothing.
+   ============================================================ */
+var SRC_MODEL={on:null, by:'', asking:false, n:0, told:{}, page:null};
+/* devGet answers what the browser kept; a choice it would not keep lives on
+   this page in SRC_MODEL.page and is read first (srcModelSet) */
+function srcModelStored(){return SRC_MODEL.page||(typeof devGet==='function'?devGet('srcModel'):null);}
+function srcModelConsentNow(){return srcModelConsent(srcModelStored(),SRC_MODEL.by);}
+function srcModelCappedNow(){
+ return srcModelCapped(typeof devGet==='function'?devGet('srcModelMonth'):null,srcModelMonth(Date.now()));}
+function srcModelTell(k,line){
+ if(SRC_MODEL.told[k])return; SRC_MODEL.told[k]=1; status(line,'fail');}
+function srcModelProbe(){
+ if(SRC_MODEL.on!==null||SRC_MODEL.asking)return;
+ var st=srcModelStored(); if(st&&st.c==='no')return;
+ if(srcVoiceWhyNot())return;
+ SRC_MODEL.asking=true;
+ authTalkState().then(function(r){
+  SRC_MODEL.asking=false; SRC_MODEL.on=!!r.on; SRC_MODEL.by=r.on?r.by:'';
+  /* a yes given while replies were on, and the server off now: said once */
+  if(!r.on&&st&&st.c==='yes')srcModelTell('off',SRC_MODEL_SAY.off);
+  srcPaint();});}
+/* the person's answer, from the sentence's two buttons or the switch */
+function srcModelSet(yes){
+ var by=SRC_MODEL.by; if(!by)return;
+ var w=devSet('srcModel',{c:yes?'yes':'no', by:by, at:new Date().toISOString()});
+ if(!w.ok){
+  /* not kept, so it holds for this page only, and the person is told; a
+     yes that cannot be saved is still their yes for the page they gave it
+     on, and the next page asks again, which is the true state */
+  SRC_MODEL.page={c:yes?'yes':'no', by:by};
+  status(SRC_MODEL_SAY.unsaved,'fail');
+ }else{SRC_MODEL.page=null; status(yes?SRC_MODEL_SAY.saidYes(by):SRC_MODEL_SAY.saidNo,'ok');}
+ srcPaint();}
+/* the sentence before the first turn that would leave, or the switch after,
+   beside the history switch and under the same conditions */
+function srcModelDoorHtml(){
+ if(SRC_MODEL.on!==true||!SRC_MODEL.by)return '';
+ var c=srcModelConsentNow(), by=SRC_MODEL.by;
+ if(!c)return '<div class="src-mconsent" id="srcmodelask" role="group" aria-label="Written replies">'
+  +'<p>'+esc(SRC_MODEL_SAY.ask(by))+'</p>'
+  +'<div class="src-row"><button type="button" class="btn" id="srcmodelyes">'+esc(SRC_MODEL_SAY.yes)+'</button>'
+  +'<button type="button" class="btn" id="srcmodelno">'+esc(SRC_MODEL_SAY.no)+'</button></div></div>';
+ return '<label class="ob-dim"><input id="srcmodel" type="checkbox"'+(c==='yes'?' checked':'')+'> '
+  +esc(SRC_MODEL_SAY.toggle(by))+'</label>';}
+function srcModelDoorWire(h){
+ var y=h.querySelector('#srcmodelyes'), n=h.querySelector('#srcmodelno'), t=h.querySelector('#srcmodel');
+ if(y)y.onclick=function(){srcModelSet(true);};
+ if(n)n.onclick=function(){srcModelSet(false);};
+ if(t)t.onchange=function(){srcModelSet(t.checked);};}
+/* may this new row's turn leave? engine/srcmodel.js decides; this reads the
+   page for it */
+function srcModelWhyNotRow(turn,cur){
+ var user=srcLatestUserTurn();
+ return srcModelEligible({consent:srcModelConsentNow(), on:SRC_MODEL.on, example:showOnly(), safe:stSafe(),
+  capped:srcModelCappedNow(), move:turn.move, act:turn.act, said:!!(cur&&cur.q), text:user?user.t:''});}
+function srcModelCarry(from,to){
+ if(!from.mt)return;
+ to.mt=from.mt; to.mp=from.mp;
+ if(from.mq){to.tq=to.q; to.q=from.mq; to.mq=from.mq;}}
+/* what the row shows and says: nothing while its written reply is coming */
+function srcRowSay(cur){return cur&&!cur.mp?cur.q:'';}
+/* THE TURN GOES. The row is pending until the answer lands, and the ticket
+   is the voice's own (srcPeerVoiceTicket): who, which turn, which entry,
+   which row. A reply that lands after any of them has moved is for a turn
+   that is no longer the newest and is dropped, and the offline line, which
+   by then is an earlier row the person already replied under, stands. */
+function srcModelAsk(cur){
+ var user=srcLatestUserTurn(); if(!user)return false;
+ var ticket=srcPeerVoiceTicket(cur); if(!ticket)return false;
+ var mt=++SRC_MODEL.n; cur.mt=mt; cur.mp=true;
+ var sent=srcModelStrip(user.t,srcModelWho(CURP,authSession()));
+ authTalk(sent.text).then(function(r){srcModelLand(ticket,mt,r);});
+ return true;}
+function srcModelRow(mt){
+ for(var i=SRC_CHAT.length-1;i>=0;i--)if(SRC_CHAT[i].w==='src'&&SRC_CHAT[i].mt===mt)return SRC_CHAT[i];
+ return null;}
+function srcModelCurrent(ticket,row){
+ var last=SRC_CHAT[SRC_CHAT.length-1];
+ return ticket.owner===ST_OWN&&ticket.text===ST_TEXT&&ticket.user===srcLatestUserTurn()&&!stSafe()&&
+  last===row&&row.key===ticket.key;}
+function srcModelLand(ticket,mt,r){
+ var row=srcModelRow(mt); if(!row)return;
+ row.mp=false;
+ if(r.ok&&typeof r.left==='number')devSet('srcModelMonth',srcModelBudget(srcModelMonth(Date.now()),r.left));
+ if(!r.ok&&r.code==='cap'){devSet('srcModelMonth',srcModelBudget(srcModelMonth(Date.now()),0)); srcModelTell('cap',SRC_MODEL_SAY.cap);}
+ else if(!r.ok&&r.code==='off'){SRC_MODEL.on=false; srcModelTell('off',SRC_MODEL_SAY.off);}
+ else if(!r.ok)srcModelTell('upstream',SRC_MODEL_SAY.upstream);
+ var current=srcModelCurrent(ticket,row), line=r.ok?srcModelTake(r.line):'';
+ if(r.ok&&!line)srcModelTell('upstream',SRC_MODEL_SAY.upstream);
+ if(line&&current){
+  /* THE STAGE 5 DOOR, the same one every marked line goes through, read
+     against the same context the offline reply is (srcTalkCtx) */
+  if(srcLineOk(line,srcTalkCtx())){row.tq=row.q; row.q=line; row.mq=line;}
+  else srcModelTell('held',SRC_MODEL_SAY.held);}
+ if(!current)return;
+ srcPaint();
+ /* spoken now, the line on the screen, where the offline line would have
+    been spoken the moment the row was noted */
+ if(ST_WANT_LISTEN&&!STV.typed){var t2=srcPeerVoiceTicket(row); if(t2)stSrcSpeak(row.q,{historyGrant:row.historyGrant,peerTicket:t2});}}
 /* A TURN LANDS. The reply joins the entry on its own line, see the block
    above for why a newline and why the trailing spaces go, and the page
    reads it the way a key in the box is read: parse, then stRefresh, which
