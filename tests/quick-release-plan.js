@@ -28,7 +28,7 @@ const a=new Function(native+'\n'+[
  "var disposed=0, REL_REVIEWED_HOST={stop(){disposed++;}}, RUN={speed:2.2,dose:100,quickLimit:null}, CURP={meter:{unique:[]}}, left=100, BY={};",
  "for(var i=1;i<=30;i++)BY[i]={i:i,cf:'fixture',sq:i};",
  "function planAllowance(){return {left:left};} function meterGiftAt(){return null;}",
- "function relHvStop(){} function relRunId(){return 'fixture';} function relHush(){}",
+ "function relHvStop(){} function relLvStop(){} function relRunId(){return 'fixture';} function relHush(){}",
  "function relTicker(){} function relGroups(){return [];} function relRender(){}",
  "function relRerunPlan(){return ['1:Llimit:0'];}",
  "return {RUN:RUN,CURP:CURP,pick:relPick,mode:relMode,setLeft:n=>left=n,nativeMax:RUN_MAX,disposed:()=>disposed,ids:Object.keys(BY).map(Number)};"
@@ -81,6 +81,7 @@ const fence=new Function(fenceSource+'\n'+[
  "function clearTimeout(){events.push('timer-clear');} function relCur(){events.push('script-read');return null;}",
  "function status(t,k){events.push('status:'+k+':'+t);} function relClose(){events.push('close');RUN.open=false;RUN.phase='idle';}",
  "function relWelcome(){events.push('welcome-read');return [];}",
+ "function relLvStart(){} function relLvStop(){} function relLvLine(){}",
  "return {RUN:RUN,events:events,begin:relBegin,step:relStep,advance:relAdvance,save:relCoolDown};"
 ].join('\n'))();
 const reset=(limit,phase='idle')=>{Object.assign(fence.RUN,{quickLimit:limit,open:true,phase,done:false,idx:0,pass:0,dose:25});fence.events.length=0;};
