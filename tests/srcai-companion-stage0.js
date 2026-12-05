@@ -181,6 +181,44 @@ const booted = async p => {
   }
   console.log('\n--- of the six as he said them, the held rewordings, and the probed ones ---');
   ['composer', 'seat', 'generic'].forEach(k => console.log('  ' + k + ': his ' + tally[k][0] + ', held ' + tally[k][1] + ', probed while written ' + tally[k][2]));
+
+  /* THE COMPOSER GAPS, 5 December (board item sourceai-composer-gaps). Each
+     kind the conversation above met with the generic pool or misread, in a
+     conversation of its own, judged on what the reply must be and not only
+     on what it must not be. Written against the build before the fix first:
+     every one of these failed there. `want` is the reply's own test, and
+     every reply is read once more through the one line check (srcVetLine,
+     as srcLineOk reads it), the way every Source AI line is. */
+  const GAPS = [
+    ['an apology', 'Sorry, I am rambling.', r => r.key === 'act|sorry'],
+    ['a goodbye behind "okay"', 'Okay, I gotta go, talk later.', r => r.key === 'act|bye'],
+    ['their own question back, a grade', 'Do you think that is weird?', r => r.key === 'act|ask' && !/weird/i.test(r.q)],
+    ['their own question back, a cause', 'Why do I keep doing that?', r => r.key === 'act|ask' && !/\bwhy\b|because/i.test(r.q)],
+    ['a fear denied', 'I am not afraid of heights.', r => /^You(?:’re| are) not afraid of heights\.$/.test(r.q)],
+    ['a fear that is someone else’s', 'My sister is afraid of heights.', r => /^Your sister is afraid of heights\.$/.test(r.q)],
+    ['a seat-heavy stance', 'I get really nervous on stage.', r => r.q.indexOf('You get really nervous on stage.') === 0 && /^whole\|/.test(r.sp)],
+    ['a stance the line check held', 'I’m afraid of heights.', r => r.q.indexOf('You’re afraid of heights.') === 0],
+    ['a "makes me" the line check held', 'The gym makes me anxious.', r => r.q.indexOf('The gym makes you anxious.') === 0],
+    ['a "never" the line check held', 'I never really liked going to the gym.', r => r.q === 'You never really liked going to the gym.']
+  ];
+  console.log('\n=== the composer gaps, each in a conversation of its own ===');
+  for (const [what, t, want] of GAPS) {
+    const r = await p.evaluate(t => {
+      ST_TEXT = ''; srcFresh(); SRC_PASSED = false; ST_PARSED = parseStory(ST_TEXT); stRefresh();
+      srcTurnCommit(t);
+      const src = SRC_CHAT.filter(x => x.w === 'src'), last = src[src.length - 1] || {};
+      const q = last.q || '', v = q ? srcVetLine(q, srcTalkCtx()) : { ok: false, fails: [] };
+      return { q, sp: last.sp || '', key: last.key || '', vet: v.ok, why: v.fails.map(f => f.n + ' ' + f.why) };
+    }, t);
+    const why = [];
+    if (!r.q) why.push('silent');
+    if (CANNED.test(r.q)) why.push('canned');
+    if (PARROT.test(r.q)) why.push('parrot');
+    if (isQ(r.q)) why.push('a question back');
+    if (r.q && !r.vet) why.push('fails the line check: ' + r.why.join('; '));
+    if (r.q && !want(r)) why.push('not the reply it should be');
+    ok(!why.length, what + ': ' + JSON.stringify(t) + ' -> ' + JSON.stringify(r.q) + '  [' + r.key + (r.sp ? ' ' + r.sp.split('|')[0] : '') + ']' + (why.length ? '  ' + why.join(', ') : ''));
+  }
   await cx.close(); await browser.close();
   console.log('\n===== ' + (n - fails.length) + ' passed, ' + fails.length + ' failed =====');
   if (fails.length) { fails.forEach(f => console.log('  FAIL  ' + f)); process.exit(1); }

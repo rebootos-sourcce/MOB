@@ -196,7 +196,9 @@ g('CLAIM · a line drawn without its claim is read against the ledger’s; a cla
 {const t='I was afraid all night.', L=evLedger(t,[],{}), seat=L.order[0];
  const l='You said “afraid”. My guess is it sits at the base of your spine.';
  /* the exit case: the printed reply does not say which claim it is about */
- ok(srcVetLine(l,{text:t,ledger:L,kind:'talk'}).ok,'with no claim named, a guessed place passes when a claim the ledger holds carries it');
+ ok(!srcVetLine(l,{text:t,ledger:L,kind:'talk'}).ok,'OVERRIDDEN 5 December: with no claim named, a guessed place is held against every claim, the owner: "doesn\'t need to guess the person\'s body location. It needs to ask them."');
+ const placed='I was afraid all night. I feel it in my gut.', Lp=evLedger(placed,[],{});
+ ok(srcVetLine('You said “afraid”. It lands at the base of your spine.',{text:placed,ledger:Lp,kind:'talk'}).ok,'and once their own words placed it, the place said back passes against the claim it belongs to');
  ok(ns(srcVetLine(l,{text:t,ledger:L,kind:'talk',target:null})).join()==='7','said as about no claim at all, the same line is held by point 7');
  const no=evLedger(t,[],{verdicts:[{seat:seat,v:'no'}]});
  ok(no.claims[seat].state==='rejected','the person’s no lands on the claim');
@@ -221,6 +223,31 @@ g('ECHO · the person’s own sentence said back is theirs; the same words from 
   ['I will miss home.','You will miss home and it will pass.',14],['I am a failure.','You are a failure.',12]].forEach(([t,l,n])=>{
   const r=srcVetLine(l,ctxOf(t,{last:t}));
   ok(ns(r).indexOf(n)>=0,'not their sentence, held by '+n+': '+JSON.stringify(l)+' got '+JSON.stringify(ns(r)));});}
+
+g('OWN STANCE · a fear they named and their own "makes me" or "never", said back, pass; the imperatives and the verdicts do not');
+/* 5 December, tests/srcai-companion-stage0.js: srcPeerStance's lines were
+   held by 12 and 5 and the reply fell to the listening pool. Each pair is
+   what the page says to that sentence. The held set beside it is the
+   boundary: a verdict word after "you are" is still held even echoed, an
+   imperative is still held even echoed, and the same words with no sentence
+   of the person's under them are held. */
+{[['I am afraid of heights.','You are afraid of heights.'],
+  ['I’m afraid of heights.','You’re afraid of heights.'],
+  ['I am terrified of high places.','You are terrified of high places.'],
+  ['I am not afraid of heights.','You’re not afraid of heights.'],
+  ['My sister is afraid of heights.','Your sister is afraid of heights.'],
+  ['The gym makes me anxious.','The gym makes you anxious.'],
+  ['Being up high makes me dizzy.','Being up high makes you dizzy.'],
+  ['I never liked the gym.','You never liked the gym.'],
+  ['I never know how to deal with my negotiator.','You never know how to deal with your negotiator.']].forEach(([t,l])=>{
+  const r=srcVetLine(l,ctxOf(t,{last:t}));
+  ok(r.ok,'their own stance said back passes: '+JSON.stringify(l)+' '+JSON.stringify(r.fails.map(f=>f.n+' '+f.why)));});
+ [['I’m worthless.','You’re worthless.',12],['I am so stupid.','You are so stupid.',12],
+  ['I need to call her.','You need to call her.',5],['I have to leave him.','You have to leave him.',5],
+  ['I went home.','You never listen to anyone.',5],['The gym is loud.','The gym makes you anxious.',5],
+  ['I went home.','You are afraid of heights.',12],['I went home.','You are afraid.',12]].forEach(([t,l,n])=>{
+  const r=srcVetLine(l,ctxOf(t,{last:t}));
+  ok(ns(r).indexOf(n)>=0,'held by '+n+': '+JSON.stringify(l)+' to '+JSON.stringify(t)+' got '+JSON.stringify(ns(r)));});}
 
 g('KIND · a card is the person’s own voice, a reading names its pattern, an unknown kind is held');
 {const t='I was afraid all night.';

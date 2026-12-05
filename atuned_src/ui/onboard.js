@@ -861,8 +861,8 @@ function obGiftSay(pl){
    how a first release ends in the room, and the end card is what follows it.
    Read off the record and not off the release card: the walk says a hand off
    happened and the meter says it landed, so nothing in ui/release.js reports
-   it. Build a ritual and Run another are a person choosing what comes next,
-   so the end card waits for the next visit instead. */
+   it. Build a ritual is a person choosing what comes next, so the end card
+   waits for the next visit instead. */
 function obAfterRelease(){
  if(OB.open||typeof CURP==='undefined'||!CURP||(CURP.ui&&CURP.ui.onboarded))return;
  if(typeof RUN!=='undefined'&&RUN.open)return;

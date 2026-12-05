@@ -285,17 +285,25 @@ function srcVet(cand,ctx){
   var ns=normMap(s).s, hit=notSaid(qcFind(ns,placeList)); if(!hit.length)return;
   var into=qcFind(ns,QC_GUESS).length?guessed:where;
   hit.forEach(function(w){into.push(w);});});
- var placeable=!!(claim&&EV_PLACEABLE.indexOf(claim.state)>=0);
- var guessable=!!(claim&&EV_GUESSABLE.indexOf(claim.state)>=0);
+ /* ASK WHERE, DO NOT GUESS WHERE, 5 December, the owner: "The Source AI
+    doesn't need to guess the person's body location. It needs to ask them."
+    A place, said flat or said as a guess, is said only about a claim the
+    person's own words placed (claim.placed, srcPlaceSaid in engine/
+    sourceai.js). This retires the 17 November guess (EV_GUESSABLE) and the
+    round SK yes (EV_PLACEABLE) as reasons a place may be said: the yes was
+    given to a guessed place, and with no guess shown a yes is a yes to the
+    word and never to where it sits. A claim not in an unsaid state still
+    needs to be live: no place over a no or a correction. */
+ var placed=!!(claim&&claim.placed&&claim.state!=='rejected'&&claim.state!=='corrected');
  var need=cand.need||'';
  var fam=need==='supported'||need==='history';
  var okAgain=(!says.length||nameable)&&(!fam||nameable);
- var okWhere=(!where.length||placeable)&&(!guessed.length||guessable);
+ var okWhere=(!where.length||placed)&&(!guessed.length||placed);
  if(!okWhere&&!where.length)where=guessed;
  var okHist=need!=='history'||!!(claim&&claim.earlier>0);
  add(7,'no unsupported pattern',okAgain&&okWhere&&okHist,
   !claim&&(says.length||where.length||fam)?'it says a pattern and is about no claim':
-  (!okWhere?('says where it lands, '+where.join(', ')+', about a claim the person has not confirmed, held as '+claim.state):
+  (!okWhere?('says where it sits, '+where.join(', ')+', and the person has not said where in their body, held as '+claim.state):
   (!okAgain?('says '+(says.join(', ')||cand.family)+' about a claim held only as '+claim.state):
   'asks about history before the point has come back across entries')));
 
@@ -658,7 +666,9 @@ function srcLineCanon(){
    with only the person turned round is not read by 13 or 14. Four words at
    least, so "you will" alone never matches, and never by 12: a label said
    back is still a label in Source AI's mouth, and point 6 already has its
-   own rule for words the person said. */
+   own rule for words the person said. (Since 5 December one narrow
+   exception to 12, a fear word the person named, and part of 5: see
+   SRC_LINE_FORCE_OWN below.) */
 /* Contractions are opened on both sides first: the composers say "You're
    looking forward" to "I am looking forward", one word against two, and the
    page gate's second run held it on exactly that. */
@@ -675,6 +685,42 @@ function srcLineEcho(sentence,said){
   var j=0; while(j<a.length&&eq(a[j],b[i+j]))j++;
   if(j===a.length)return true;}
  return false;}
+/* TWO MORE THINGS A PERSON'S OWN SENTENCE MAY SAY, 5 December, measured on
+   tests/srcai-companion-stage0.js. srcPeerStance says a stance back turned
+   round, and this check then held eight of its lines, so the reply fell to
+   "I hear you.": "You’re afraid of heights." by 12 and "The gym makes you
+   anxious." and "You never liked the gym." by 5. Each is the person's own
+   sentence, word for word, with only the person turned round.
+
+     5   "makes you", "made you", "make you", "you always" and "you never"
+         in an echoed sentence are the person's framing, not Source AI
+         casting them as pushed. The imperatives on that list ("you should",
+         "you need to", "you have to", "you must") are never let through:
+         "I need to call her" said back is advice in Source AI's mouth.
+     12  "you are" followed by a fear word from srcPeerStance's own closed
+         list is a state the person named, not a verdict on who they are.
+         Every other word after "you are" is still held, echoed or not:
+         "You're worthless." said back to "I'm worthless" agrees with them.
+
+   Four words at least, srcLineEcho's floor, so a bare "you never" or "you
+   are afraid" from Source AI itself is still held. */
+var SRC_LINE_FORCE_OWN=['made you','make you','makes you','you always','you never'];
+var SRC_LINE_STATE=['afraid','scared','terrified','frightened','nervous','anxious','petrified','uneasy'];
+function srcLineForce(bare,said){
+ var out=[];
+ qcSentences(bare).forEach(function(x){
+  var own=srcLineEcho(x,said);
+  qcFind(' '+normMap(x).s.trim()+' ',QC_FORCE).forEach(function(w){
+   if(own&&SRC_LINE_FORCE_OWN.indexOf(w)>=0)return;
+   if(out.indexOf(w)<0)out.push(w);});});
+ return out;}
+function srcLineOwnState(bare,said){
+ var out=[];
+ qcSentences(bare).forEach(function(x){
+  if(!srcLineEcho(x,said))return;
+  srcLineYouAre(' '+normMap(x).s.trim()+' ',said).forEach(function(h){
+   if(SRC_LINE_STATE.indexOf(h.split(' ').pop())>=0)out.push(h);});});
+ return out;}
 /* a list's hits, read a sentence at a time, leaving out the person's own */
 function srcLineFind(bare,list,said){
  var out=[];
@@ -777,6 +823,7 @@ function srcVetLineAt(line,ctx){
    return;}
   if(c.n===4){var ca=qcFind(nb,QC_CAUSE); add(4,c.rule,!ca.length,'gives a cause, not what happened: '+ca.join(', ')); return;}
   if(c.n===8||c.n===9){add(c.n,c.rule,true,''); return;}
+  if(c.n===5){var fo=srcLineForce(bare,said); add(5,c.rule,!fo.length,'casts the person as pushed or told: '+fo.join(', ')); return;}
   if(c.n===10){
    var qOf=function(x){return normMap(qcSplit(String(x)).bare).s.trim();}, me=qOf(s);
    var rep=!!me&&(ctx.asked||[]).some(function(a){return qOf(a)===me;});
@@ -787,7 +834,9 @@ function srcVetLineAt(line,ctx){
  var self=qcFind(nb,SRC_LINE_SELF);
  add(11,SRC_LINE_RULE[11],!self.length,'claims a feeling, memory or body of its own: '+self.join(', '));
  /* 12 */
- var lab=srcLineYouAre(nb,said).concat(qcFind(nb,SRC_LINE_WHO)).concat(kind==='card'?[]:qcFind(nb,SRC_JUDGE));
+ var ownSt=srcLineOwnState(bare,said);
+ var lab=srcLineYouAre(nb,said).filter(function(h){var i=ownSt.indexOf(h); if(i<0)return true; ownSt.splice(i,1); return false;})
+  .concat(qcFind(nb,SRC_LINE_WHO)).concat(kind==='card'?[]:qcFind(nb,SRC_JUDGE));
  add(12,SRC_LINE_RULE[12],!lab.length,'puts a label on the person: '+lab.join(', '));
  /* 13 */
  var oth=srcLineFind(bare,SRC_LINE_OTHERS,said);

@@ -391,21 +391,40 @@ function impRender(){
    name different things. An inferred ghost is read as the feeling the words
    named, never as its address, for the reason impPill gives: that name was
    arithmetic and not what was said. */
-var IMP_ORDER=[], IMP_FSEL={};
+var IMP_ORDER=[], IMP_FSEL={}, IMP_TOG=null;
+/* SEVERAL PICKS ARE READ TOGETHER, 5 December, TASKS.md SI3. Each pill still
+   reads itself as it is pressed, which is the "tells you about each". Once two
+   or more lit addresses sit in one pattern the reading already built, the
+   reading moves to that pattern (insTogether, engine/insight.js), which is
+   the "how they work through you together", computed and not written. Only
+   addresses join: an inferred ghost is read as a feeling, for the reason
+   impPill gives, so it is not counted toward a pattern of addresses. IMP_TOG
+   remembers that the reading on screen is this joined one, so taking a pill
+   out reads the rest again instead of leaving a pattern up that no longer
+   holds what is lit. */
+function impTogether(){
+ if(typeof insTogether!=='function'||typeof compute!=='function')return null;
+ var ids=IMP_ORDER.filter(function(k){return IMP_PICK[k]&&IMP_FSEL[k]&&IMP_FSEL[k].kind==='addr';});
+ return ids.length>=2?insTogether(compute(),ids):null;}
 function impFocus(id,on,fet){
  if(typeof insDoor!=='function'||!BY[id])return;
  var dr=document.getElementById('rdrill'), open=!!dr&&dr.style.display!=='none';
  IMP_ORDER=IMP_ORDER.filter(function(k){return k!==id&&IMP_PICK[k];});
+ var tog;
  if(on){
   var sel=fet?(CHILD.some(function(c){return c.nm===fet;})?{kind:'fet',nm:fet}:null):{kind:'addr',i:id};
   if(!sel)return;
   if(open&&typeof rdClose==='function')rdClose();
   IMP_ORDER.push(id); IMP_FSEL[id]=sel;
-  insDoor(sel.kind,sel.nm,sel.i); insTake();}
+  tog=impTogether(); IMP_TOG=tog?insSelKey(tog):null;
+  if(tog){insDoor(tog.kind,tog.nm); insTake();}
+  else {insDoor(sel.kind,sel.nm,sel.i); insTake();}}
  else{
   var was=IMP_FSEL[id]; delete IMP_FSEL[id];
-  if(open||!was||typeof insSelKey!=='function'||!INS_SEL||insSelKey(INS_SEL)!==insSelKey(was))return;
-  var back=null;
+  var mine=!!INS_SEL&&typeof insSelKey==='function'&&(insSelKey(INS_SEL)===IMP_TOG||(was&&insSelKey(INS_SEL)===insSelKey(was)));
+  if(open||!was||!mine)return;
+  tog=impTogether(); IMP_TOG=tog?insSelKey(tog):null;
+  var back=tog?{kind:tog.kind,nm:tog.nm}:null;
   for(var j=IMP_ORDER.length-1;j>=0&&!back;j--)back=IMP_FSEL[IMP_ORDER[j]]||null;
   if(back){insDoor(back.kind,back.nm,back.i); insTake();} else insClear();}
  if(typeof insRefresh==='function')insRefresh();}

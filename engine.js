@@ -1389,17 +1389,29 @@ const CHARGES=CHILD.map(c=>c.nm);
 /* Ten of the 33 are Shirzad Chamine's Positive Intelligence saboteurs, the
    Judge and its nine accomplices. They are marked so the product gives the
    source its due. The other 23 are SOURCE's own extension of the library. */
-/* the six gate glyphs, 24 unit box, stroked. the eye open and shut for
-   awareness and ignorance, the dot outside the ring for detachment, the
-   raised arrow for intention, the link for attachment, the path bending
-   around the dot for aversion. */
+/* the six gate glyphs, 24 unit box, stroked. what each one draws is in the
+   note below, which replaced the first set. */
+/* THE SIX AS THREE PAIRS, 5 December, the owner's note on the Field's left
+   rail: "I want those icons redesigned so they are symbolically, visually
+   representative." The team's pick (art direction, Petra Nikau on symbol),
+   open to his correction on the live app. Each move is drawn as the same
+   object as the move it stands across from (VERP_VS, engine/verp.js), with
+   one thing changed, so a pair reads as a pair before a word is read:
+     awareness / ignorance    the eye open, and the same eye shut
+     attachment / detachment  two links joined, and the same links opened
+     intention / aversion     a line straight into the centre of a target,
+                              and a line bending around one
+   The intention arrow was an up arrow, which Will on the same rail already
+   is; the detachment dot outside a ring read as a stray mark. 24 unit box,
+   stroked, ring and never fill, and each one checked at 15 pixels for the
+   wheel's own fan. */
 const GATEGLYPH={
- aware:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 12m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0',
- detach:'M10 14m-6 0a6 6 0 1 0 12 0a6 6 0 1 0-12 0M19 5m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0',
- intent:'M12 20V5M6 11l6-6 6 6',
- ignore:'M2 12s4 5 10 5 10-5 10-5M6 15l-2 3M12 17v3M18 15l2 3',
- attach:'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.5 1.5M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.5-1.5',
- averse:'M3 19C3 9 21 9 21 19M12 15m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0'};
+ aware:'M2.5 12C5 7.6 8.3 5.5 12 5.5s7 2.1 9.5 6.5c-2.5 4.4-5.8 6.5-9.5 6.5S5 16.4 2.5 12zM12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6',
+ detach:'M9 8.5H5.5a3.5 3.5 0 0 0 0 7H9M15 8.5h3.5a3.5 3.5 0 0 1 0 7H15M12 4v3M12 17v3',
+ intent:'M10.5 7a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13M10.5 11a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5M21 3l-8.7 8.7M15.3 11.7h-3v-3',
+ ignore:'M2.5 10.5c2.5 4 5.8 6 9.5 6s7-2 9.5-6M6.2 14.4l-1.7 2.6M12 16.5v3.2M17.8 14.4l1.7 2.6',
+ attach:'M5.5 8.5h5a3.5 3.5 0 0 1 0 7h-5a3.5 3.5 0 0 1 0-7zM13.5 8.5h5a3.5 3.5 0 0 1 0 7h-5a3.5 3.5 0 0 1 0-7z',
+ averse:'M12 11a4.5 4.5 0 1 0 0 9a4.5 4.5 0 1 0 0-9M12 13.7a1.8 1.8 0 1 0 0 3.6a1.8 1.8 0 1 0 0-3.6M3.5 20C3.5 3 20.5 3 20.5 20M18.2 17.7l2.3 2.3 2.3-2.3'};
 /* THE FOUR SUPEREGO SYMBOLS, 18 November, his words: "super ego, make those
    icons. 4 icons horizontal. And make them symbolic." Keyed by the name the
    AMPLIFIER table carries (engine/data/registers.js), so the Field's row and
@@ -7922,6 +7934,20 @@ var UNPACK_BASE={
     hover and tap, beside CQ and DQ, which already were. */
  'rel:up':'Up is how far this release has lifted your CQ so far.',
  'rel:down':'Down is how far this release has moved your DQ so far.',
+ /* THE RELEASE'S RESULTS CARD, 5 December. Each of these was a muted line
+    printed under its figure on the card that closes a release, the caption
+    the 27 November ruling strikes everywhere. The words moved here, onto the
+    label they explained, reached on hover, tap and focus, the same move the
+    1 December round made for Up and Down on the running card. */
+ 'rel:line':'A line here is one release line, and each one is said once.',
+ 'rel:released':'Released counts the release lines said, each one beginning I am letting go of and ending that I am.',
+ 'rel:recharged':'Recharged counts the reframe lines said, each one beginning I know that I am.',
+ 'rel:bank':'Your bank is what is still held in your body, waiting to be released.',
+ 'rel:vault':'Your vault is every address you have ever released, kept on your record.',
+ 'rel:weight':'Weight at a point is the charge held at the addresses this release worked there, added up, and each address reads nought to ten.',
+ 'rel:bookmarked':'A bookmark marks a line from this release to come back to.',
+ 'rel:hit':'Reaching a pattern is not a hit, so mark Hit where you felt this release land, Hold to keep it for another pass, or Not a hit to set it aside.',
+ 'rel:every':'These are the addresses this release worked, each with its weight before, and Heavy marks the ones your body still holds.',
  /* THE LAWS OF ACTION, 22 October. The six gates took the name the three sets
     of laws share, read as right action against wrong action. Each sentence
     says what the move does to a strong feeling, the drill's own words, and
@@ -18693,6 +18719,40 @@ function insNodeAt(n){
 function insBase(o){return traceSummaryBase(o.nm);}
 function insFirst(s){var t=String(s||'').trim(), m=/^(.*?[.!?])(\s|$)/.exec(t);return m?m[1]:t;}
 function insFind(r,kind,nm){return (r[INS_LIST[kind]]||[]).filter(function(x){return x.nm===nm;})[0]||null;}
+/* HOW SEVERAL ADDRESSES WORK TOGETHER, 5 December, TASKS.md SI3: "press
+   several and it tells you about each, and then how they work through you
+   together", whose own note says the engine already builds this, since
+   compute() pairs saboteurs into complexes, complexes into hyper complexes
+   and those into super complexes. Nothing asked it. The Imprints page read
+   only the newest pill pressed, so two pills from one saboteur read as two
+   unrelated addresses, one after the other, and the pattern they make
+   together was never named.
+
+   So this asks the reading the one question: of the patterns it already
+   built, which one holds the most of these addresses, at least two. Most
+   held first, because a complex that holds all three picks says more about
+   the three than a saboteur that holds two of them. Then the lowest rung,
+   because a saboteur that holds both picks is the nearest true answer and
+   the super complex above it holds them only by holding everything. Then
+   the heavier, the order the reading itself ranks by. Null when no pattern
+   holds two: a selection the reading never joined is not joined here,
+   which is the rule the Chain keeps (it never claims a relationship
+   compute() did not build). */
+var INS_RUNG=['sab','cx','hy','sup'];
+function insTogether(r,ids){
+ if(!r||r.unread)return null;
+ var want={}, n=0;
+ (ids||[]).forEach(function(i){if(BY[i]&&!want[i]){want[i]=1;n++;}});
+ if(n<2)return null;
+ var best=null;
+ INS_RUNG.forEach(function(kind,rung){
+  (r[INS_LIST[kind]]||[]).forEach(function(p){
+   var held=leaves(p).filter(function(x){return want[x.i];}).map(function(x){return x.i;});
+   if(held.length<2)return;
+   var c={kind:kind,nm:p.nm,ids:held,rung:rung,w:+p.w||0};
+   if(!best||c.ids.length>best.ids.length
+    ||(c.ids.length===best.ids.length&&(c.rung<best.rung||(c.rung===best.rung&&c.w>best.w))))best=c;});});
+ return best?{kind:best.kind,nm:best.nm,ids:best.ids}:null;}
 function insUp(o,r){
  var up=INS_UP[o.kind]; if(!up)return null;
  return (r[INS_LIST[up]]||[]).filter(function(p){
@@ -29980,6 +30040,81 @@ var SRC_FEEL_NOT=['like','that','as','in','at','on','for','about','when','if','i
 function srcCue(src,c){return src.indexOf(' '+c+' ')>=0;}
 
 /* ============================================================
+   ASK WHERE, DO NOT GUESS WHERE. Ruled 5 December, the owner, live: "The
+   Source AI doesn't need to guess the person's body location. It needs to
+   ask them. And it doesn't need to ask them right out of the gate. It needs
+   to kind of build up a picture before it starts asking."
+
+   WHAT IT REPLACES. Since 17 November the first reply about a seat said
+   where it sat as a guess, "You said “furious”. My guess is it sits behind
+   your stomach.", from the first word. The place was the lexicon's seat for
+   the word, which is a table lookup, and the person had said nothing about
+   their body. That is the guess he ruled out. A place is now said only when
+   the person's own words put it there (srcPlaceSaid), and otherwise Source
+   AI asks, once the picture is built (srcPlaceReady).
+
+   srcPlaceSaid READS WHERE THE PERSON SAID. Their place words, seated by the
+   sniffer's own place table (SOMA_PLACE, engine/sniff.js), the same table
+   that already moves a sensation word to the place it was felt. A two word
+   place outranks the word inside it, as everywhere else in the scanner. A
+   place word with no seat, back or hands, is a place the person named and a
+   seat nobody may claim for them, so it is listed and seats nothing. Words
+   ordinary sentences use for something else (SRC_BODY_NOT) are left out.
+   Pure, and reads nothing but the text. */
+function srcPlaceSaid(text){
+ var out={seats:{}, words:[]};
+ var t=String(text||''); if(!t.trim()||srcSafe(t))return out;
+ var ws=normMap(t).s.trim().split(' ').filter(Boolean), used={};
+ Object.keys(SOMA_PLACE.phrase).forEach(function(ph){
+  var pw=ph.split(' ');
+  for(var i=0;i+pw.length<=ws.length;i++){
+   var k, hit=true;
+   for(k=0;k<pw.length;k++)if(ws[i+k]!==pw[k]||used[i+k]){hit=false; break;}
+   if(!hit)continue;
+   for(k=0;k<pw.length;k++)used[i+k]=1;
+   out.words.push({w:ph, seat:SOMA_PLACE.phrase[ph]});
+   if(!out.seats[SOMA_PLACE.phrase[ph]])out.seats[SOMA_PLACE.phrase[ph]]=ph;}});
+ ws.forEach(function(w,i){
+  if(used[i]||SOMA_PLACE_WORDS.indexOf(w)<0||SRC_BODY_NOT.indexOf(w)>=0)return;
+  var seat=SOMA_PLACE.seat[w]||null;
+  out.words.push({w:w, seat:seat});
+  if(seat&&!out.seats[seat])out.seats[seat]=w;});
+ return out;}
+
+/* THE PICTURE, BEFORE THE QUESTION. The team's pick, 5 December, open to his
+   correction: he said build up a picture and did not say how big. Three
+   things said, counted as sentences or lines of the person's own, is the
+   smallest picture that holds what happened, how it felt and one more turn,
+   and the seat has to have come back (two mentions, an earlier entry, or the
+   person's yes), which is the same evidence of return the rung asks before
+   Source AI asks anything at all (SRC_ASK). Both are counts a person can
+   check by reading their own words, which is the explainability duty. */
+var SRC_PICTURE=3;
+function srcPicture(text){
+ return String(text||'').split(/[.!?\n]+/).filter(function(x){return /[a-z]/i.test(x);}).length;}
+/* MAY SOURCE AI ASK WHERE IT IS FELT, about this claim, now. Returns
+   {ok, why}, and the why is a sentence a gate and a reviewer can read. Never
+   when the entry stopped for safety, never once the person moved on, never
+   about a claim they turned down or corrected, and never once they have
+   already said where in their body: a place said is answered, and asking it
+   again is the over-questioning his document's failure tests name. */
+function srcPlaceReady(L,text,target,o){
+ o=o||{};
+ var t=String(text||'');
+ if(!t.trim()||srcSafe(t))return {ok:false, why:'nothing to ask about'};
+ if(o.passed)return {ok:false, why:'the person moved on'};
+ var c=(L&&L.claims&&target)?L.claims[target]:null;
+ if(!c||!(c.mentions>0))return {ok:false, why:'no feeling of theirs in this entry to ask about'};
+ if(c.state==='rejected'||c.state==='corrected')return {ok:false, why:'the person already answered this one'};
+ var said=srcPlaceSaid(t);
+ if(said.words.length)return {ok:false, why:'they already said where: '+said.words.map(function(x){return x.w;}).join(', ')};
+ var n=srcPicture(t);
+ if(n<SRC_PICTURE)return {ok:false, why:'still building the picture: '+n+' of '+SRC_PICTURE+' things said'};
+ var back=c.mentions>=2||c.earlier>0||c.state==='confirmed'||c.state==='supported';
+ if(!back)return {ok:false, why:'the feeling has not come back yet'};
+ return {ok:true, why:n+' things said, and the feeling came back'};}
+
+/* ============================================================
    WHAT A PERSON DOES, READ AS BEHAVIOUR AND NEVER AS A SEAT. TASKS.md SK3,
    the signal extractor. Measured on the 4 October document's own section 40
    session before this, five turns: "I keep avoiding things lately", "I put
@@ -30679,6 +30814,15 @@ function evLedger(text,entries,o){
  Object.keys(prior).forEach(function(k){if(!out.claims[k]&&K2BAND[k])out.claims[k]=mk(k,null);});
  Object.keys(o.active||{}).forEach(function(k){if(!out.claims[k]&&K2BAND[k])out.claims[k]=mk(k,null);});
  Object.keys(out.claims).forEach(function(k){if(!out.claims[k].state)delete out.claims[k];});
+ /* WHERE THE PERSON SAID IT SITS, 5 December (srcPlaceSaid, engine/
+    sourceai.js). A claim is placed only when the person's own place word
+    seats at that claim's seat; out.placed is every place word they said,
+    seated or not. Point 7 (engine/qcheck.js) reads c.placed, and only it,
+    before any line may say where a feeling sits: a yes to a word is not a
+    yes to a place. */
+ var ps=srcPlaceSaid(t);
+ out.placed=ps.words;
+ Object.keys(out.claims).forEach(function(k){out.claims[k].placed=ps.seats[k]||null;});
  /* COHERENT EVIDENCE, ITS OWN FIELD, SK12, 29 November. The package keeps
     coherent and shadow evidence per candidate and forbids one being read as
     one minus the other. Shadow is what a claim already cites (c.ev). A
@@ -31215,10 +31359,36 @@ var SRC_ACT={
   'repeating yourself','repeat yourself','stop repeating'],
  thanks:['thanks','thank you','thankyou','thx','cheers','much appreciated'],
  bye:['bye','goodbye','good bye','goodnight','good night','see you','see ya','talk later',
-  'talk to you later','thats all','that is all','gotta go','got to go']};
-var SRC_ACT_ORDER=['check','complain','ask','thanks','bye','greet','brief'];
+  'talk to you later','thats all','that is all','gotta go','got to go','have to go','need to go'],
+ /* AN APOLOGY TO SOURCE AI, 5 December, tests/srcai-companion-stage0.js:
+    "Sorry, I am rambling." was answered "Got it." from the listening pool,
+    because no act read it. It opens the turn, like a thanks, and carries no
+    other person (SRC_ACT_SORRY_NOT): "sorry I hurt her" is a story. */
+ sorry:['sorry','im sorry','i am sorry','so sorry','my bad','apologies','i apologise','i apologize','pardon me']};
+var SRC_ACT_ORDER=['check','complain','ask','thanks','bye','sorry','greet','brief'];
 var SRC_ACT_MAXW={'you keep saying':6,'you keep asking':6};
-var SRC_ACT_SHORT={check:8, complain:SRC_INTENT_SHORT, ask:SRC_INTENT_SHORT, thanks:5, bye:4, greet:6, brief:5};
+var SRC_ACT_SHORT={check:8, complain:SRC_INTENT_SHORT, ask:SRC_INTENT_SHORT, thanks:5, bye:5, sorry:6, greet:6, brief:5};
+/* THE WORDS A PERSON PUTS IN FRONT OF A THANKS, A GOODBYE OR A SORRY, 5
+   December. "Okay, I gotta go, talk later." was read as a story because the
+   goodbye did not open the turn. These are stepped over before the opening
+   is judged and before the turn is counted, and nothing else is: "she said
+   bye" still belongs to the story. A lone "i" may stand between them and
+   the cue, "okay I gotta go". */
+var SRC_ACT_LEAD=['okay','ok','alright','well','anyway','anyways','right','so','oh','um','uh','hey','but'];
+var SRC_ACT_OPENS=['thanks','bye','sorry'];
+var SRC_ACT_SORRY_NOT=['he','she','they','him','her','them','his','their','my','your','you','we','us','hurt','died',
+ 'loss','lost','did','said','told','about'];
+/* TWO QUESTIONS PUT BACK TO SOURCE AI, 5 December, the same check. "Do you
+   think that is weird?" asks for a grade and "Why do I keep doing that?"
+   asks for a cause, and both were met by "I'm with you." and "I'm
+   following.", unanswered. Source AI gives neither a grade (point 12) nor a
+   cause (point 4), so it says that it does not, in a statement, and asks
+   nothing back: srcPeerDirectAsk (ui/storyui.js) holds the lines. Whole turn
+   only, the way the role questions above are. */
+var SRC_ACT_GRADE_W='(?:weird|strange|normal|crazy|odd|bad|stupid|silly|wrong|dumb|okay|ok|abnormal|messed up|too much)';
+var SRC_ACT_GRADE_RX=new RegExp('^(?:(?:do you think|would you say|would you call) (?:that|this|it|i|im|i am|thats|that s)(?: (?:is|was|am|s))? (?:(?:a bit|kind of|kinda|really|so|too) )?'+SRC_ACT_GRADE_W+
+ '|(?:is|isnt) (?:that|this|it) (?:(?:a bit|kind of|kinda|really|so|too) )?'+SRC_ACT_GRADE_W+'|am i (?:(?:a bit|kind of|kinda|really|so|too) )?'+SRC_ACT_GRADE_W+')$');
+var SRC_ACT_WHY_RX=/^why (?:do|did|does|am|cant|can t|cannot|wont|is it that) i (?:(?:keep|always|never|still) )?[a-z]+(?: [a-z]+){0,4}$/;
 function srcAct(turn){
  var raw=String(turn||''), nm=normMap(raw), s=nm.s, ws=s.trim()?s.trim().split(' '):[];
  if(!ws.length)return null;
@@ -31228,9 +31398,17 @@ function srcAct(turn){
   var role=s.trim();
   if(/^(?:are you a (?:therapist|clinician)|can you diagnose me|do you diagnose people|why (?:do you ask|are you asking) questions|do i have to answer(?: your questions)?|can i (?:stop talking|leave that unanswered)|(?:can|will) you tell me what to do|can you read my mind|do you know what i am thinking|can i (?:correct you|disagree with you|change my mind|skip this question|choose not to answer|just be quiet|ask you to stop)|what if you (?:get it wrong|misunderstand me)|do i need to explain|are you (?:a doctor|a real person)|do you have feelings|can you (?:feel what i feel|make decisions for me))$/.test(role))
    return {act:'ask',cue:role};
+  if(SRC_ACT_GRADE_RX.test(role))return {act:'ask',cue:role,kind:'grade'};
+  if(SRC_ACT_WHY_RX.test(role))return {act:'ask',cue:role,kind:'why'};
  }
+ /* the lead words, counted off the front, and where the cue may start */
+ var lead=0; while(lead<ws.length-1&&SRC_ACT_LEAD.indexOf(ws[lead])>=0)lead++;
+ var offAt=function(k){return k?ws.slice(0,k).join(' ').length+1:0;};
+ var opens=[offAt(lead)].concat(ws[lead]==='i'?[offAt(lead+1)]:[]);
  for(var i=0;i<SRC_ACT_ORDER.length;i++){var k=SRC_ACT_ORDER[i], list=SRC_ACT[k];
-  if(ws.length>SRC_ACT_SHORT[k])continue;
+  var opener=SRC_ACT_OPENS.indexOf(k)>=0;
+  if((opener?ws.length-lead:ws.length)>SRC_ACT_SHORT[k])continue;
+  if(k==='sorry'&&(' '+ws.join(' ')+' ').replace(' my bad ',' ').trim().split(' ').some(function(w){return SRC_ACT_SORRY_NOT.indexOf(w)>=0;}))continue;
   if(k==='brief'){
    if(ws.every(function(w){return list.indexOf(w)>=0;}))return {act:k, cue:ws.join(' ')};
    continue;}
@@ -31259,11 +31437,11 @@ function srcAct(turn){
    /* a thanks and a goodbye open the turn, the way a greeting does: "I said
       thanks and then she left" and "she said bye" are stories. A no before
       a thanks declines something, and a no, thanks is not one. */
-   if((k==='thanks'||k==='bye')&&at!==0)continue;
+   if(opener&&opens.indexOf(at)<0)continue;
    /* "Thanks for nothing, he said." is a sentence from a story, and so is
       "bye, she said": a word that reports what someone said, anywhere in
       the turn, makes the thanks or the goodbye that person's. */
-   if((k==='thanks'||k==='bye')&&ws.some(function(w){return SRC_REPORT.indexOf(w)>=0;}))continue;
+   if(opener&&ws.some(function(w){return SRC_REPORT.indexOf(w)>=0;}))continue;
    /* and two of the complaint's phrases are also what is said about someone
       else, "you keep saying that I should relax" to the person in the story:
       read only in a short turn, which is how a complaint to Source AI runs */
@@ -32369,17 +32547,25 @@ function srcVet(cand,ctx){
   var ns=normMap(s).s, hit=notSaid(qcFind(ns,placeList)); if(!hit.length)return;
   var into=qcFind(ns,QC_GUESS).length?guessed:where;
   hit.forEach(function(w){into.push(w);});});
- var placeable=!!(claim&&EV_PLACEABLE.indexOf(claim.state)>=0);
- var guessable=!!(claim&&EV_GUESSABLE.indexOf(claim.state)>=0);
+ /* ASK WHERE, DO NOT GUESS WHERE, 5 December, the owner: "The Source AI
+    doesn't need to guess the person's body location. It needs to ask them."
+    A place, said flat or said as a guess, is said only about a claim the
+    person's own words placed (claim.placed, srcPlaceSaid in engine/
+    sourceai.js). This retires the 17 November guess (EV_GUESSABLE) and the
+    round SK yes (EV_PLACEABLE) as reasons a place may be said: the yes was
+    given to a guessed place, and with no guess shown a yes is a yes to the
+    word and never to where it sits. A claim not in an unsaid state still
+    needs to be live: no place over a no or a correction. */
+ var placed=!!(claim&&claim.placed&&claim.state!=='rejected'&&claim.state!=='corrected');
  var need=cand.need||'';
  var fam=need==='supported'||need==='history';
  var okAgain=(!says.length||nameable)&&(!fam||nameable);
- var okWhere=(!where.length||placeable)&&(!guessed.length||guessable);
+ var okWhere=(!where.length||placed)&&(!guessed.length||placed);
  if(!okWhere&&!where.length)where=guessed;
  var okHist=need!=='history'||!!(claim&&claim.earlier>0);
  add(7,'no unsupported pattern',okAgain&&okWhere&&okHist,
   !claim&&(says.length||where.length||fam)?'it says a pattern and is about no claim':
-  (!okWhere?('says where it lands, '+where.join(', ')+', about a claim the person has not confirmed, held as '+claim.state):
+  (!okWhere?('says where it sits, '+where.join(', ')+', and the person has not said where in their body, held as '+claim.state):
   (!okAgain?('says '+(says.join(', ')||cand.family)+' about a claim held only as '+claim.state):
   'asks about history before the point has come back across entries')));
 
@@ -32742,7 +32928,9 @@ function srcLineCanon(){
    with only the person turned round is not read by 13 or 14. Four words at
    least, so "you will" alone never matches, and never by 12: a label said
    back is still a label in Source AI's mouth, and point 6 already has its
-   own rule for words the person said. */
+   own rule for words the person said. (Since 5 December one narrow
+   exception to 12, a fear word the person named, and part of 5: see
+   SRC_LINE_FORCE_OWN below.) */
 /* Contractions are opened on both sides first: the composers say "You're
    looking forward" to "I am looking forward", one word against two, and the
    page gate's second run held it on exactly that. */
@@ -32759,6 +32947,42 @@ function srcLineEcho(sentence,said){
   var j=0; while(j<a.length&&eq(a[j],b[i+j]))j++;
   if(j===a.length)return true;}
  return false;}
+/* TWO MORE THINGS A PERSON'S OWN SENTENCE MAY SAY, 5 December, measured on
+   tests/srcai-companion-stage0.js. srcPeerStance says a stance back turned
+   round, and this check then held eight of its lines, so the reply fell to
+   "I hear you.": "You’re afraid of heights." by 12 and "The gym makes you
+   anxious." and "You never liked the gym." by 5. Each is the person's own
+   sentence, word for word, with only the person turned round.
+
+     5   "makes you", "made you", "make you", "you always" and "you never"
+         in an echoed sentence are the person's framing, not Source AI
+         casting them as pushed. The imperatives on that list ("you should",
+         "you need to", "you have to", "you must") are never let through:
+         "I need to call her" said back is advice in Source AI's mouth.
+     12  "you are" followed by a fear word from srcPeerStance's own closed
+         list is a state the person named, not a verdict on who they are.
+         Every other word after "you are" is still held, echoed or not:
+         "You're worthless." said back to "I'm worthless" agrees with them.
+
+   Four words at least, srcLineEcho's floor, so a bare "you never" or "you
+   are afraid" from Source AI itself is still held. */
+var SRC_LINE_FORCE_OWN=['made you','make you','makes you','you always','you never'];
+var SRC_LINE_STATE=['afraid','scared','terrified','frightened','nervous','anxious','petrified','uneasy'];
+function srcLineForce(bare,said){
+ var out=[];
+ qcSentences(bare).forEach(function(x){
+  var own=srcLineEcho(x,said);
+  qcFind(' '+normMap(x).s.trim()+' ',QC_FORCE).forEach(function(w){
+   if(own&&SRC_LINE_FORCE_OWN.indexOf(w)>=0)return;
+   if(out.indexOf(w)<0)out.push(w);});});
+ return out;}
+function srcLineOwnState(bare,said){
+ var out=[];
+ qcSentences(bare).forEach(function(x){
+  if(!srcLineEcho(x,said))return;
+  srcLineYouAre(' '+normMap(x).s.trim()+' ',said).forEach(function(h){
+   if(SRC_LINE_STATE.indexOf(h.split(' ').pop())>=0)out.push(h);});});
+ return out;}
 /* a list's hits, read a sentence at a time, leaving out the person's own */
 function srcLineFind(bare,list,said){
  var out=[];
@@ -32861,6 +33085,7 @@ function srcVetLineAt(line,ctx){
    return;}
   if(c.n===4){var ca=qcFind(nb,QC_CAUSE); add(4,c.rule,!ca.length,'gives a cause, not what happened: '+ca.join(', ')); return;}
   if(c.n===8||c.n===9){add(c.n,c.rule,true,''); return;}
+  if(c.n===5){var fo=srcLineForce(bare,said); add(5,c.rule,!fo.length,'casts the person as pushed or told: '+fo.join(', ')); return;}
   if(c.n===10){
    var qOf=function(x){return normMap(qcSplit(String(x)).bare).s.trim();}, me=qOf(s);
    var rep=!!me&&(ctx.asked||[]).some(function(a){return qOf(a)===me;});
@@ -32871,7 +33096,9 @@ function srcVetLineAt(line,ctx){
  var self=qcFind(nb,SRC_LINE_SELF);
  add(11,SRC_LINE_RULE[11],!self.length,'claims a feeling, memory or body of its own: '+self.join(', '));
  /* 12 */
- var lab=srcLineYouAre(nb,said).concat(qcFind(nb,SRC_LINE_WHO)).concat(kind==='card'?[]:qcFind(nb,SRC_JUDGE));
+ var ownSt=srcLineOwnState(bare,said);
+ var lab=srcLineYouAre(nb,said).filter(function(h){var i=ownSt.indexOf(h); if(i<0)return true; ownSt.splice(i,1); return false;})
+  .concat(qcFind(nb,SRC_LINE_WHO)).concat(kind==='card'?[]:qcFind(nb,SRC_JUDGE));
  add(12,SRC_LINE_RULE[12],!lab.length,'puts a label on the person: '+lab.join(', '));
  /* 13 */
  var oth=srcLineFind(bare,SRC_LINE_OTHERS,said);
@@ -38277,6 +38504,7 @@ if(typeof module!=='undefined'&&module.exports){
                  srcVoiceGraph:srcVoiceGraph, srcVoiceIntelligence:srcVoiceIntelligence, srcConfirmedStoryAddresses:srcConfirmedStoryAddresses, srcCheckingReflection:srcCheckingReflection, srcCheckingHistory:srcCheckingHistory, srcCheckingReframe:srcCheckingReframe, srcStoryReleaseIntegrity:srcStoryReleaseIntegrity, srcVoiceCanon:srcVoiceCanon, srcVoicePattern:srcVoicePattern, srcVoiceEvidenceBus:srcVoiceEvidenceBus,
                  SRC_DIM_ORDER:SRC_DIM_ORDER, SRC_DIM_CUE:SRC_DIM_CUE, SRC_DO:SRC_DO,
                  srcDims:srcDims, srcNext:srcNext,
+                 srcPlaceSaid:srcPlaceSaid, SRC_PICTURE:SRC_PICTURE, srcPicture:srcPicture, srcPlaceReady:srcPlaceReady,
                  SRC_BEHAVE:SRC_BEHAVE, SRC_BEHAVE_ORDER:SRC_BEHAVE_ORDER, SRC_BEHAVE_DIM:SRC_BEHAVE_DIM,
                  SRC_JUDGE:SRC_JUDGE, SRC_JUDGE_FRAME:SRC_JUDGE_FRAME, SRC_JUDGE_STEP:SRC_JUDGE_STEP, srcBehave:srcBehave,
   /* the stop */  SAFE_WORDS:SAFE_WORDS, SAFE_SAY_V:SAFE_SAY_V, SAFE_WORK:SAFE_WORK, SAFE_TOPIC:SAFE_TOPIC,
@@ -38312,6 +38540,7 @@ if(typeof module!=='undefined'&&module.exports){
                  insKids:insKids, insMarkKey:insMarkKey, insMarkSel:insMarkSel, insMarkLive:insMarkLive, insightReleaseSet:insightReleaseSet,
                  insightText:insightText, INS_HEAD:INS_HEAD, INS_MAX:INS_MAX, INS_LIST:INS_LIST, INS_REG:INS_REG, INS_REG_NAME:INS_REG_NAME, INS_INV_BAN:INS_INV_BAN,
                  INS_WORD:INS_WORD, INS_CAP:INS_CAP, patFam:patFam, patSeat:patSeat, leaves:leaves,
+                 insTogether:insTogether,
   /* undo */     undoPush:undoPush, undoPop:undoPop, undoDepth:undoDepth,
                  redoPop:redoPop, redoDepth:redoDepth, redoPeek:redoPeek,
                   undoPeek:undoPeek, undoClear:undoClear, UNDO_MAX:UNDO_MAX,
