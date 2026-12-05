@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4084 644d8fbe 2026-12-05 04:43"><head><meta charset="utf-8">
+<html lang="en" data-build="v4091 34a668f3 2026-12-05 04:51"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -1492,6 +1492,24 @@ body.tab-energy #lpanel.panel.sc::after{display:none}
    foot) in 867px of room at 1600x1000, so the room was already enough
    and nothing here was cut to make it close. */
 body.tab-field #lpanel.panel.sc::after{display:none}
+/* THE RIGHT RAIL, THE SAME FIX, 5 December. His words, live: "get rid of
+   that scroll bar on the right hand side of the insight panel." Measured on
+   Lance 15 at 1600x1000 before this: with nothing picked the rail's real
+   content was 793px in 867px of room, and the bar was there anyway, because
+   this 88vh tail alone took scrollHeight to 1686. The tail serves a pressed
+   header that has to travel to the top, and the right rail has had no
+   header to press since the stack and its folds went on 30 November (the
+   panel cannot close, tests/insightrail.js NOSTACK), so it goes here the way
+   it went on the three left rails above. That alone empties the idle rail of
+   any scroll at all. A picked pattern is different and real: the reading,
+   its Chain and the Selection card measured 2436px, which no tail removal
+   makes fit, so the rail still scrolls under the wheel, a trackpad, touch
+   and the keyboard, nothing in it is clipped, and only the bar he named is
+   not drawn. Desktop only by construction: under 1181 .panel.sc is
+   overflow:visible and the page scrolls, not the rail. */
+#rpanel.panel.sc::after{display:none}
+#rpanel.panel.sc{scrollbar-width:none}
+#rpanel.panel.sc::-webkit-scrollbar{display:none}
 .panel.sc::-webkit-scrollbar{width:6px}
 .panel.sc::-webkit-scrollbar-thumb{background:var(--edge-2);border-radius:3px}
 
@@ -106516,6 +106534,20 @@ function runDrillRail(o){
  rdShell(h);}
 function runDrill(o){
  if(!o){rdClose();return;}
+ /* A CHILD EMOTION IS NOT A PATTERN, 5 December. The owner, live: "if I
+    select the word sad, for example, it doesn't update. So the insight
+    panel is broken." The Field's nine fetter beads (wheel.js, THE NINE
+    FETTERS) push their CHILD row as the hit's o with kind 'fet', so a press
+    on Sad came through hitPress's pattern tail into here. Nothing below
+    reads a fetter: leaves() hands back the CHILD row itself as the only
+    leaf, addrRow sends it to crbNode, and crbNode reads n.b.toLowerCase()
+    off a row that has a seat and no band. That threw before rdShell, so
+    insTake never ran, the reading kept the last selection, and render()
+    after the press never ran either. Measured on Lance 15 at 1600: Sad,
+    Fear and Shame each pinned and each left Insight on the saboteur picked
+    before. runFetterDrill already exists, announces 'fet' through insDoor,
+    and engine/insight.js already reads that kind, so a fetter goes there. */
+ if(o.kind==='fet'){runFetterDrill(o);return;}
  /* THE RAIL'S CARD IS IDENTITY ONLY, 18 November: the name, the kind and the
     percent, and the addresses under it as rows that open the address drill.
     What it used to print beyond that, The opposite, What happens, The
@@ -128883,5 +128915,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="009729989"></div>
+<div id="eof" hidden data-len="009732235"></div>
 </body></html>
