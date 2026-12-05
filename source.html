@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4096 f70b6ba1 2026-12-05 07:31"><head><meta charset="utf-8">
+<html lang="en" data-build="v4097 5f9c7b00 2026-12-05 07:34"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -92956,6 +92956,9 @@ function relOpp(n){
    to the next run that is not a mini one, because RUN.dose outlives a run and
    a first release must not leave every later release at one line a block. */
 function relPick(nodeIds,from){
+ /* another run picked over a rest still running leaves that rest, said on
+    the session it belonged to before RUN.id moves (relOutcome) */
+ if(relResting())relOutcome({cooldown:'left'},true);
  relReviewedDispose();
  /* a new run is a new session: a microphone still listening for the last
     card's row would mark a pattern this run never presented */
@@ -93697,7 +93700,7 @@ function relSecond(){
  if(s)s.textContent=relMMSS(left);
  relTopSync();
  if(d)d.setAttribute('stroke-dashoffset',(parseFloat(d.getAttribute('stroke-dasharray'))*(1-left/REL_SETTLE_S)).toFixed(1));
- if(left<=0){RUN.settled=true; relTicker(false); relRender();}}
+ if(left<=0){RUN.settled=true; relTicker(false); relOutcome({cooldown:'full'},true); relRender();}}
 /* ============================================================
    WHAT THIS RUN REACHED, AND ONLY THAT. His words: "the person
    should get a badge or reward ... tied to the number of releases
@@ -93921,7 +93924,10 @@ function relGiftEnd(){
    them writes, because none of them is an answer, and the audit's scope
    asks for "a way past it that records nothing". Why the record does not
    hold a "skipped" is written at RV_METRIC in engine/practice.js. Skip says
-   on the card that nothing was kept, so the press is never silent.
+   on the card that no answer was kept, so the press is never silent. Since 5
+   December Skip, and leaving during the rest, do write one line, on the hit
+   log and never in practice: how the session ended (relOutcome, below). That
+   is a fact about the session, not an answer, and practice still holds none.
 
    One answer per run. Evidence is history, so a pressed answer is not
    rewritten; the next release is asked again.
@@ -93934,7 +93940,7 @@ function relAskHtml(){
      card itself. relAnswer says which. */
   +'<div class="rel-sub" id="relsaid">'+(RUN.said?'You said: '+esc(RV_SAY[RUN.said]||RUN.said)+'. '
     +(RUN.saidSaved===false?'This browser would not save it, so it is not on your record.':'Kept on your record.')
-   :'Skipped. Nothing was recorded.')+'</div></div>';
+   :'Skipped. No answer was recorded.')+'</div></div>';
  return '<div class="rel-ask" id="relask"><div class="pm-eye" id="relaskh">What changed?</div>'
   +'<div class="seg" role="group" aria-labelledby="relaskh">'+RV_ANSWERS.map(function(k){
     return '<button type="button" data-relsaid="'+k+'" aria-pressed="false">'+esc(RV_SAY[k])+'</button>';}).join('')
@@ -93950,6 +93956,8 @@ function relAnswer(k){
   if(typeof status==='function')status('Your answer was not kept. '+(r.errs[0]||''),'fail');
   return false;}
  CURP.practice=r.P; RUN.said=k;
+ /* the session's outcome rides this press's one save (relOutcome) */
+ relOutcome({verify:'answered'},false);
  var saved=pSave(); RUN.saidSaved=saved;
  if(!saved&&typeof status==='function')
   status('This browser would not save. Your answer is on this card and not on your record.','fail');
@@ -93958,11 +93966,51 @@ function relAnswer(k){
  if(RUN.open&&RUN.phase==='done')relRender();
  if(typeof loopRepaint==='function')loopRepaint();
  return true;}
-/* Skip: writes nothing, and says so on the card */
+/* Skip: writes no answer, and says so on the card. Since 5 December it puts
+   the fact that the check was skipped on the session (relOutcome, below),
+   which is the hit log and not practice: RV_METRIC's reason for practice
+   holding no "skipped" is untouched, and the card's line moved from "Nothing
+   was recorded", which that write made untrue, to "No answer was recorded",
+   which is still exactly true. */
 function relAskSkip(){
  if(!RUN.ask||RUN.said||RUN.skip)return;
  RUN.skip=true;
+ relOutcome({verify:'skipped'},true);
  if(RUN.open&&RUN.phase==='done')relRender();}
+/* ============================================================
+   HOW THE SESSION ENDED, ON THE SESSION, 5 December (plan R3.5). The
+   engine's outcome line (relHitOutcome, engine/relhit.js) was built with
+   the undo void and nothing here called it, so a release whose rest was
+   skipped and whose check was skipped read on the record exactly like one
+   sat through and answered. Each real end now writes its line:
+
+     the rest      full     the two minutes ran out (relSecond)
+                   skipped  the rest was skipped from its own button
+                   left     the card was closed, or another run picked,
+                            while the rest was still running
+     the check     answered an answer was kept (relAnswer)
+                   skipped  Skip was pressed (relAskSkip)
+
+   The rest's line also says where the session came from, release or rerun.
+   Only for a run the record kept (RUN.saved): a refused save restored the
+   record without the session, and the engine refuses an outcome for a
+   session it does not hold. A line that changes nothing is a no op in the
+   engine and saves nothing here. save false leaves the write to the caller's
+   own save, relAnswer's, so one press is one write. A refused save puts the
+   hit log back, the class relHitLand closes for a mark, and says so.
+   ============================================================ */
+function relOutcome(f,save){
+ if(typeof relHitOutcome!=='function'||!CURP||!RUN.id||!RUN.saved)return null;
+ var before=null;
+ try{before=CURP.relhit?JSON.stringify(CURP.relhit):null;}catch(e){before=null;}
+ if(f.cooldown)f.origin=RUN.rerun?'rerun':'release';
+ var r=relHitOutcome(CURP,RUN.id,f);
+ if(!r.ok||r.noop||!save)return r;
+ if(!pSave()){
+  if(before===null)delete CURP.relhit; else CURP.relhit=JSON.parse(before);
+  if(typeof status==='function')status('This browser would not save how this release ended.','fail');
+  return {ok:false, unsaved:true};}
+ return r;}
 /* ============================================================
    HIT, HOLD, NOT A HIT. The one host writer for engine/relhit.js.
 
@@ -94481,7 +94529,8 @@ function relCancel(){
 /* a Quick Release journey still holding its reservation is released on the
    way out (qrJourneyClose, ui/quickrelease.js), and one already settling is
    left to finish: close() hands back the settlement in flight */
-function relClose(){if(typeof qrJourneyClose==='function')qrJourneyClose();relReviewedDispose();relHvStop();relHush();relTicker(false);RUN.open=false;RUN.phase='idle';RUN.paused=false;relRender();render();}
+/* a card closed while its rest is still running is a rest left (relOutcome) */
+function relClose(){if(relResting())relOutcome({cooldown:'left'},true);if(typeof qrJourneyClose==='function')qrJourneyClose();relReviewedDispose();relHvStop();relHush();relTicker(false);RUN.open=false;RUN.phase='idle';RUN.paused=false;relRender();render();}
 /* ============================================================
    THE SEAT TONE FOLLOWS THE CARD.
 
@@ -96818,7 +96867,8 @@ function relRender(){
     for two minutes" said over the card that ends them is the voice and the
     screen disagreeing, which this file does not allow. */
  if((b=document.getElementById('relrest')))b.onclick=function(){
-  relHush(); RUN.cool=COOLING.length; RUN.settled=true; relTicker(false); relRender();};
+  relHush(); RUN.cool=COOLING.length; RUN.settled=true; relTicker(false);
+  relOutcome({cooldown:'skipped'},true); relRender();};
  /* BEGIN IS THE HAND OVER, and the press a browser needs before it will make
     a sound. The technical requirement and the ritual are the same press. */
  if((b=document.getElementById('relgo')))b.onclick=relBegin;
@@ -129221,5 +129271,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="009753100"></div>
+<div id="eof" hidden data-len="009756227"></div>
 </body></html>
