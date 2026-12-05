@@ -195,7 +195,10 @@ require('./net.js').guardBrowser(browser);
   ok(r7.figs.some(f=>f[0]==='Vault'&&+f[1]===r7.vault[1])&&r7.vault[1]===r7.vault[2]&&r7.vault[1]>r7.vault[0],'the vault grew by the run and is the Story\'s own count: '+JSON.stringify(r7.vault));
   ok(r7.newMarks.every(k=>r7.marks0.indexOf(k)<0&&r7.now.indexOf(k)>=0),'a new mark is one the ladder reads now and did not before: '+JSON.stringify(r7.newMarks));
   ok(r7.dq.indexOf('DQ')>=0&&r7.dq.indexOf('Down')>=0,'the shadow weight shows DQ and how far it came down');
-  ok(r7.again&&r7.rit,'and offers another run and a ritual');
+  /* NO NEXT RUN IS PUSHED, 5 December (ui/release.js, relResults 8): the
+     Release flagship handoff's "no unsolicited release recommendations, user
+     initiates" took Run another off this card. A ritual stays offered. */
+  ok(!r7.again&&r7.rit&&r7.sec.indexOf('Run another')<0,'and offers a ritual, and no next run: '+r7.sec.join(' | '));
 
   }catch(e){ok(false,'section 7 the results could not run: '+e.message.split('\n')[0]);}
   try{

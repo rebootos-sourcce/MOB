@@ -20,6 +20,7 @@
            keeps one it marked again, and keeps the history with its stamp
      R3.3  a reload mid run keeps what was reached and settles it as End on
            the next open, once
+     R3.11 the results card pushes no next run (the handoff's D11)
      SI3   two imprints pressed are read by the pattern that holds both
 
    EXPECTED RED UNTIL WIRED. DONE names the groups whose wiring has landed.
@@ -31,7 +32,7 @@
 const {chromium}=require('playwright');
 const path=require('path');
 const FILE='file://'+path.resolve(process.env.ATUNED_FILE||'source.html')+'?dev=1';
-const DONE={r31:true, r32:true, r35:true, r39:true, r33:true, si3:true};
+const DONE={r31:true, r32:true, r35:true, r39:true, r33:true, r311:true, si3:true};
 let PASS=0,FAIL=0,XF=0;
 const J=JSON.stringify;
 const ok=(c,m)=>{if(c){PASS++; console.log('  ok   '+m);} else {FAIL++; console.log('  FAIL '+m);}};
@@ -213,6 +214,35 @@ const SETUP=`window.__relSetup=function(dose,n,ids){
  ok(r6.sw&&r6.stored&&r6.kept,'the switch is on the release card, and off is kept on the record across the boundary, '+J({sw:r6.sw,stored:r6.stored,kept:r6.kept}));
  ok(r6.restingOff===false&&r6.coolOff===false&&r6.outOff==='skipped','off, the run goes to its results, says nothing about resting, and the session says the rest was skipped, '+J({resting:r6.restingOff,cool:r6.coolOff,out:r6.outOff}));
  ok(r6.back===true,'and it turns back on');
+
+ /* THE RESULTS CARD, 5 December. One run to the end with the rest off, so
+    the card that closes a release is drawn, then read twice. */
+ const rc=await ev(page,async()=>{
+  const wait=ms=>new Promise(x=>setTimeout(x,ms));
+  uiSet('restoff',true);
+  __relSetup(4,2); RUN.idx=RUN.plan.length; RUN.pass=0; relCoolDown(); relRender(); await wait(80);
+  var h=document.getElementById('rel'), txt=h?h.innerText:'';
+  var heads=[].slice.call(h.querySelectorAll('.rel-rs-h')).map(function(e){return e.textContent;});
+  var tipOf=function(w){var e=[].slice.call(h.querySelectorAll('[data-tip]')).filter(function(x){return x.textContent.trim()===w;})[0];
+   return e?e.getAttribute('data-tip'):null;};
+  var out={phase:RUN.phase, again:!!document.getElementById('relagain'), heads:heads, txt:txt,
+   expr:(typeof unpackOf==='function')?unpackOf('expression','field'):'',
+   tips:{}};
+  ['Bank','Vault','Released','Recharged','Every address','Expression','Shadow weight'].forEach(function(w){out.tips[w]=tipOf(w);});
+  uiSet('restoff',false); relClose();
+  return out;});
+
+ console.log('\nR3.11 · no next run is pushed on the results');
+ /* D11 of the 3 December handoff: "No automatic reminders, unsolicited
+    release suggestions or forced progression." The card listed the
+    heaviest addresses still held under Run another and offered a button
+    that opened them picked. Known bad: against the build before this
+    change both checks fail, the section and the button are there. */
+ const c11=chk('r311');
+ ok(rc.phase==='done','the results card is drawn, '+rc.phase);
+ c11(rc.heads.indexOf('Run another')<0&&!/Run another release starts on them/.test(rc.txt),
+  'no section recommends what to release next, '+J(rc.heads));
+ c11(rc.again===false,'and no Run another button opens a picked run');
 
  console.log('\nSI3 · several imprints are read together, by the pattern they make');
  /* TASKS.md SI3: "press several and it tells you about each, and then how

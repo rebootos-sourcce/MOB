@@ -3068,7 +3068,6 @@ function relCss(){
   '.rel-why{max-width:560px;margin:12px auto}.rel-why .rel-gi-a{justify-content:center;margin-top:6px}',
   '.rel-why-t{font-size:16px;line-height:1.5;font-weight:300;color:var(--ink);text-wrap:balance}',
   '.rel-why-t em{display:block;margin-top:2px;font-style:normal;font-size:12px;color:var(--dim)}',
-  '.rel-rs-next{justify-content:center;margin:10px auto 0}',
   '.rel-res .rel-ask{width:100%;text-align:center}.rel-res .rel-ask .seg{justify-content:center}',
   '.rel-res .rel-ask .rel-act{justify-content:center}',
   '.rel-rs-d .rel-log{text-align:left}',
@@ -4242,12 +4241,18 @@ function relResults(){
   '<div class="rel-rs-s rel-rs-c">'+(rd?rd+(rd===1?' ritual tracking these addresses is':' rituals tracking these addresses are')+' done for today.'
    :(RUN.halted?'A release ended early does not count as a ritual done.':'No ritual was tracking these addresses, so none was marked done.'))
   +(call?' The practice your field calls for next is '+esc(call.nm)+', '+call.min+' minutes. Build a ritual puts it on your list.':'')+'</div>');
- /* 8. another session, and which addresses it would carry */
- var nx=(typeof relQueueOf==='function')?relQueueOf(6):[];
- if(nx.length)out+=relSect('Run another',
-  '<div class="rel-rs-s rel-rs-c">The heaviest addresses you still hold are these. Run another release starts on them.</div>'
-  +'<div class="rel-gi-a rel-rs-next">'+nx.map(function(n){
-   return '<span style="color:'+seatCol(n.b)+'">'+esc(n.k)+'</span>';}).join('<i aria-hidden="true">·</i>')+'</div>');
+ /* 8. NO NEXT RUN IS PUSHED, 5 December. This section listed the heaviest
+    addresses still held under "Run another" and said a release starts on
+    them, and the foot carried a Run another button that opened the setup
+    already picked. That was round QM's "do you want to run another session,
+    we would recommend these". The Release flagship handoff of 3 December
+    overrides it, named once here: "No unsolicited reminders or release
+    recommendations. User initiates." (its D11: no automatic reminders,
+    unsolicited release suggestions or forced progression). A list of what
+    to release next, set in front of a person in the minute after a release,
+    is exactly that. The person picks the next run themselves, on the
+    Imprints page, where the bank already shows what they still hold.
+    tests/relwire.js R3.11 holds it. */
  /* 9. the detail the card always carried: the heaviest lines, what the run
     reached, each address with its Heavy mark, and the expression */
  var cl=RUN.log.filter(function(x){return x.cleared;}).length;
@@ -4427,8 +4432,8 @@ function relRender(){
   var resIn=!RUN.resShown; RUN.resShown=true;
   out=relShell({ph:'done',col:col0,body:'<div class="rel-res'+(resIn?' rel-res-in':'')+'">'+relResults()+'</div>'
     +(RUN.cool<COOLING.length?'<div class="rel-sws">'+relVoiceRow()+'</div>':''),
-   foot:'<button class="btn" id="relclose">Done</button>'
-    +((typeof relQueueOf==='function'&&relQueueOf(6).length)?'<button class="btn" id="relagain">Run another</button>':'')
+   /* no Run another here: see 8 in relResults, no next run is pushed */
+  foot:'<button class="btn" id="relclose">Done</button>'
     +'<button class="btn pri" id="relrit">Build a ritual</button>'});
  } else {
   var q=RUN.queue;
@@ -4590,13 +4595,6 @@ function relRender(){
   else if(typeof planTiersOpen==='function')planTiersOpen(); else setTab(TAB.SETTINGS);};
  if((b=document.getElementById('relclose')))b.onclick=relClose;
  if((b=document.getElementById('relrit')))b.onclick=function(){var lg=RUN.log.slice();relClose();ritOpen(lg);};
- /* RUN ANOTHER, round QM: "do you want to run another session, we would
-    recommend these". The heaviest addresses still held, by the Release
-    button's own rule (relQueueOf), opened on the setup, so nothing starts
-    and nothing is charged until Run release is pressed again. */
- if((b=document.getElementById('relagain')))b.onclick=function(){
-  var ids=relQueueOf(6).map(function(n){return n.i;});
-  if(ids.length)relPick(ids,RUN.storyT?{story_t:RUN.storyT}:null);};
  /* END, ON EVERY PHASE. Before the list there is nothing to commit, so End
     closes and says nothing was released and nothing was charged. On the list
     it runs the cooldown over what was reached and charges only that. At the
