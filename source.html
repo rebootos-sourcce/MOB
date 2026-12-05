@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4130 a834a10d 2026-12-05 14:04"><head><meta charset="utf-8">
+<html lang="en" data-build="v4131 d28ec3e5 2026-12-05 14:44"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -6711,10 +6711,6 @@ body.tab-story.st-full #stsrc:empty{display:none}
    stray. The row is the toggle; out of the run it steps back rather than
    going, so a second tap brings it back, as the rings did. */
 .st-rings{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none}
-/* the question over a list the words reached, 5 December (ASKED, NOT
-   PICKED, stRelModel): the list's gap above it, so it sits as one more even
-   line and not pressed onto the first row */
-.st-rlask{margin:0 0 10px;color:var(--ink);font-size:14px;line-height:1.4}
 .st-rq-wrap{display:block;margin:0}
 /* EVEN INSET, Imprints pass, 4 December: 6 on the ring's side and 12 on the
    check's put the leading ring 6 pixels from the border and the trailing one
@@ -36223,7 +36219,7 @@ function vRitual(errs,i,x){
    "story.entries[0] may not carry ob". The closed set did its job, which is
    to refuse what nobody declared. The defect was a writer that shipped
    without a rule here, so the rule now sits beside the list it extends. */
-var ENT_KEYS=['t','text','imprints','bands','lex','asked','ob','verdicts','placed'];
+var ENT_KEYS=['t','text','imprints','bands','lex','asked','ob','verdicts'];
 /* WHAT ONBOARDING WRITES, read off obCommit in ui/onboard.js and nowhere else:
 
      pick    which of OB_STARTS the person picked, by position, or null
@@ -36320,44 +36316,6 @@ function vEntryVerdicts(errs,path,x){
   if(errs.length>b0)return;
   seen[r.seat]=1; out.push(q);});
  return errs.length>bad?null:out;}
-/* WHERE THE PERSON SAID IT SITS, 5 December. The writer is srcPlaceMoves in
-   engine/sourceai.js and nothing else, read off it:
-
-     seat   the sniffer's seat key the body question was about (K2BAND)
-     at     the seat key the person's place word sits at, never seat itself,
-            because the writer keeps no row for an answer that moves nothing
-     w      their place word, a string, as typed or said
-
-   w is not checked against today's place table. The table is the lexicon's
-   and moves with it (lex, above, is the stamp for that), so a word seated
-   when the entry was written and not seated by a later build is still what
-   the person said; refusing it would refuse the record for a change the
-   person never made. storyPlace reads seat and at, and w only to carry it.
-
-   Every other rule is vEntryVerdicts'. Missing is an older entry, or one
-   where nobody was asked or the answer moved nothing, and stays missing:
-   filling it would claim the person said where. A seat repeated is refused
-   by name, because the writer keeps one row a seat. */
-var ENT_PLACED_KEYS=['seat','at','w'];
-function vEntryPlaced(errs,path,x){
- if(!Array.isArray(x)){errs.push(path+' is not a list'); return null;}
- var max=Object.keys(K2BAND).length;
- if(x.length>max){errs.push(path+' holds '+x.length+', which is more than the '+max+' points there are'); return null;}
- var bad=errs.length, out=[], seen={};
- x.forEach(function(r,j){
-  var rp=path+'['+j+']';
-  if(!r||typeof r!=='object'||Array.isArray(r)){errs.push(rp+' is not an object'); return;}
-  var b0=errs.length;
-  vKeys(errs,rp,r,ENT_PLACED_KEYS);
-  if(!K2BAND[r.seat])errs.push(rp+'.seat names no point: '+r.seat);
-  else if(seen[r.seat])errs.push(rp+' repeats '+r.seat);
-  if(!K2BAND[r.at])errs.push(rp+'.at names no point: '+r.at);
-  else if(r.at===r.seat)errs.push(rp+'.at is the seat it was read at, which moves nothing: '+r.at);
-  var w=vStr(errs,rp+'.w',r.w);
-  if(w!==null&&!w.trim())errs.push(rp+'.w is empty');
-  if(errs.length>b0)return;
-  seen[r.seat]=1; out.push({seat:r.seat, at:r.at, w:w});});
- return errs.length>bad?null:out;}
 function vEntry(errs,i,x){
  var path='story.entries['+i+']';
  if(!x||typeof x!=='object'||Array.isArray(x)){errs.push(path+' is not an object'); return null;}
@@ -36436,11 +36394,6 @@ function vEntry(errs,i,x){
  if(x.verdicts!==undefined){
   var vd=vEntryVerdicts(errs,path+'.verdicts',x.verdicts);
   if(vd)q.verdicts=vd;}
- /* WHERE THE PERSON SAID IT SITS, 5 December. Missing stays missing:
-    vEntryPlaced above says why. */
- if(x.placed!==undefined){
-  var pl=vEntryPlaced(errs,path+'.placed',x.placed);
-  if(pl)q.placed=pl;}
  return q;}
 /* AN OLDER AVATAR GAINS WHAT THE BLANK CARRIES, round RB, and nothing it
    already holds is touched. Called where a record is filled, so a profile in
@@ -43352,75 +43305,8 @@ function storyTextForCounters(text,verdicts){
  return masked.join('');
 }
 function parseStoryEntry(entry){
- return storyPlace(parseStory(entry.text||'',entry.verdicts),entry.placed);
+ return parseStory(entry.text||'',entry.verdicts);
 }
-/* ============================================================
-   WHERE THE PERSON SAID IT SITS MOVES THE CHARGE THERE, 5 December.
-
-   Source AI stopped guessing the place that day and asks "Where do you feel
-   it right now?" (srcPlaceReady, engine/sourceai.js). The answer was heard
-   and said back in the person's words and moved nothing: "I am furious" and
-   then "in my chest" still wrote all of it onto the solar plexus, because
-   the lexicon seats furious there, and the release still offered Pride,
-   Arrogance and Competition at the solar. The person's answer was the one
-   place in the conversation that was theirs, and it was the one place the
-   field never read.
-
-   placed is the entry's own list of those answers, written at commit by
-   srcPlaceMoves and checked at the boundary by vEntryPlaced (engine/
-   schema.js): seat, the sniffer's seat the question was about; at, the seat
-   the person's place word sits at by the place table (SOMA_PLACE); w, the
-   word. A row moves every imprint parseStory filed at seat over to at, and
-   the seat's weight in bands with it, and nothing else:
-
-     a feeling the words named keeps its name and lands on that feeling's own
-       addresses at the new seat, heaviest first, four at most, the share
-       parseStory gives a seat. A seat that houses none of that feeling takes
-       it as one stated imprint, the way parseStory already keeps exhaustion
-       at a solar plexus that has no Apathy address;
-     a feeling parseStory filled in (inferred) is filled in again at the new
-       seat by the same modal rule, still inferred, because the person said
-       where and not what.
-
-   The amounts are the person's and are not touched: the sum per feeling
-   that left seat is the sum that lands at at. The words' own reading, hits,
-   path, marks, the ledger, stays what the words said, so a reader can still
-   say why furious was read and where the person put it (was, placed on each
-   moved imprint). parseStory itself is untouched, on the standing ruling;
-   this runs after it, on its result. A missing placed is an older entry, or
-   one nobody answered, and returns p exactly as it came. */
-function storyPlace(p,placed){
- if(!p||!Array.isArray(placed)||!placed.length)return p;
- var imprints=p.imprints.slice(), bands=Object.assign({},p.bands);
- placed.forEach(function(r){
-  if(!r||!K2BAND[r.seat]||!K2BAND[r.at]||r.seat===r.at)return;
-  var bn=K2BAND[r.at], all=W.filter(function(n){return n.b===bn&&n.cf;});
-  if(!all.length)return;
-  var moving=imprints.filter(function(im){return im.from===r.seat;});
-  if(!moving.length)return;
-  imprints=imprints.filter(function(im){return im.from!==r.seat;});
-  if(bands[r.seat]!==undefined){bands[r.at]=(bands[r.at]||0)+bands[r.seat]; delete bands[r.seat];}
-  /* one group per feeling, named apart from filled in, in the order
-     parseStory wrote them, so the heaviest named feeling still leads */
-  var groups=[], by={};
-  moving.forEach(function(im){var g=(im.inferred?'i:':'n:')+im.fetter;
-   if(!by[g]){by[g]={f:im.fetter, inferred:!!im.inferred, amt:0}; groups.push(by[g]);}
-   by[g].amt+=im.amt||0;});
-  var bySusc=function(a,b){return (b.susc||1)-(a.susc||1);};
-  groups.forEach(function(g){
-   var mk=function(n,amt,o){var im={node:n.i, name:n.k, band:bn, fetter:o.f, inferred:o.inferred,
-     amt:Math.round(amt*10)/10, from:r.at, was:r.seat, placed:r.w};
-    if(o.stated)im.stated=true; return im;};
-   if(g.inferred){
-    var tally={}; all.forEach(function(n){tally[n.cf]=(tally[n.cf]||0)+1;});
-    var modal=Object.keys(tally).sort(function(a,b){return tally[b]-tally[a];})[0];
-    var mseg=all.filter(function(n){return n.cf===modal;}).sort(bySusc).slice(0,4);
-    mseg.forEach(function(n){imprints.push(mk(n,g.amt/mseg.length,{f:modal,inferred:true}));});
-    return;}
-   var seg=all.filter(function(n){return n.cf===g.f;}).sort(bySusc).slice(0,4);
-   if(!seg.length){imprints.push(mk(all[0],g.amt,{f:g.f,inferred:false,stated:true})); return;}
-   seg.forEach(function(n){imprints.push(mk(n,g.amt/seg.length,{f:g.f,inferred:false}));});});});
- return Object.assign({},p,{imprints:imprints, bands:bands});}
 function parseStory(text,verdicts){
  /* WHAT COUNTS, AND WHAT IS KEPT BESIDE IT, S1. A hit said with a no goes to
     denied and nowhere else, so it reaches no band, charge, weight, named
@@ -43839,13 +43725,9 @@ function applyStory(text,verdicts){
    This is additive on top of the spread, never in place of it: an
    address nobody named keeps reading exactly as it does today. Call
    this everywhere applyStory is called, never instead of it. */
-/* placed, the entry's own answers to "Where do you feel it?" (storyPlace,
-   above), so the per address layer lands where the person said and not where
-   the lexicon seats the word. applyStory needs no such argument: it writes
-   one total per feeling, and a feeling does not change by where it is felt. */
-function applyStoryAddr(text,verdicts,placed){
+function applyStoryAddr(text,verdicts){
  if(showRefuse('story'))return {applied:{}, refused:'example'};
- var p=storyPlace(parseStory(text,verdicts),placed), touched={};
+ var p=parseStory(text,verdicts), touched={};
  p.imprints.forEach(function(im){
   if(im.inferred||im.node==null)return;
   touched[im.node]=(touched[im.node]||0)+im.amt;});
@@ -45387,34 +45269,6 @@ function srcPlaceReady(L,text,target,o){
  var back=c.mentions>=2||c.earlier>0||c.state==='confirmed'||c.state==='supported';
  if(!back)return {ok:false, why:'the feeling has not come back yet'};
  return {ok:true, why:n+' things said, and the feeling came back'};}
-/* WHAT THE ANSWERS MOVE, 5 December, the entry's placed (storyPlace, engine/
-   sniff.js; vEntryPlaced, engine/schema.js). answers is each body question
-   Source AI asked and the person's next turn under it, as {seat, text}: the
-   seat the question was about and the words that answered it. Only an answer
-   to that question counts, never a place word anywhere in the entry, because
-   only there is it plain which feeling the place is about: "I am furious.
-   My chest hurts from the gym." names a chest and says nothing about where
-   the fury sits.
-
-   A row is written only when the answer moves something. A place word at
-   the seat already read is the person agreeing, and moves nothing. An
-   answer whose place words sit at two different seats moves nothing either,
-   the rule scanStory already keeps for a sensation between two places:
-   picking one would be the instrument choosing where the person meant. A
-   place word with no seat, back or hands, moves nothing, the reason
-   srcPlaceSaid gives. The first answer about a seat is the one kept, since
-   Source AI asks once (srcPlaceReady). Pure, and reads only what it is
-   handed. */
-function srcPlaceMoves(answers){
- var out=[], seen={};
- (answers||[]).forEach(function(a){
-  if(!a||!K2BAND[a.seat]||seen[a.seat])return;
-  var ps=srcPlaceSaid(a.text), seats=Object.keys(ps.seats);
-  if(!seats.length)return;
-  seen[a.seat]=1;
-  if(seats.length>1||seats[0]===a.seat)return;
-  out.push({seat:a.seat, at:seats[0], w:ps.seats[seats[0]]});});
- return out;}
 
 /* ============================================================
    WHAT A PERSON DOES, READ AS BEHAVIOUR AND NEVER AS A SEAT. TASKS.md SK3,
@@ -53917,7 +53771,7 @@ if(typeof module!=='undefined'&&module.exports){
                  srcVoiceGraph:srcVoiceGraph, srcVoiceIntelligence:srcVoiceIntelligence, srcConfirmedStoryAddresses:srcConfirmedStoryAddresses, srcCheckingReflection:srcCheckingReflection, srcCheckingHistory:srcCheckingHistory, srcCheckingReframe:srcCheckingReframe, srcStoryReleaseIntegrity:srcStoryReleaseIntegrity, srcVoiceCanon:srcVoiceCanon, srcVoicePattern:srcVoicePattern, srcVoiceEvidenceBus:srcVoiceEvidenceBus,
                  SRC_DIM_ORDER:SRC_DIM_ORDER, SRC_DIM_CUE:SRC_DIM_CUE, SRC_DO:SRC_DO,
                  srcDims:srcDims, srcNext:srcNext,
-                 srcPlaceSaid:srcPlaceSaid, SRC_PICTURE:SRC_PICTURE, srcPicture:srcPicture, srcPlaceReady:srcPlaceReady, srcPlaceMoves:srcPlaceMoves,
+                 srcPlaceSaid:srcPlaceSaid, SRC_PICTURE:SRC_PICTURE, srcPicture:srcPicture, srcPlaceReady:srcPlaceReady,
                  SRC_BEHAVE:SRC_BEHAVE, SRC_BEHAVE_ORDER:SRC_BEHAVE_ORDER, SRC_BEHAVE_DIM:SRC_BEHAVE_DIM,
                  SRC_JUDGE:SRC_JUDGE, SRC_JUDGE_FRAME:SRC_JUDGE_FRAME, SRC_JUDGE_STEP:SRC_JUDGE_STEP, srcBehave:srcBehave,
   /* the stop */  SAFE_WORDS:SAFE_WORDS, SAFE_SAY_V:SAFE_SAY_V, SAFE_WORK:SAFE_WORK, SAFE_TOPIC:SAFE_TOPIC,
@@ -54158,7 +54012,7 @@ if(typeof module!=='undefined'&&module.exports){
                   SEAT_FETTER_PAIR:SEAT_FETTER_PAIR, LAW_TEACHER:LAW_TEACHER, compassLawsOf:compassLawsOf,
   /* 30 November: the climb's patterns named for their own law where one is clean */
                   CLIMB_LAW:CLIMB_LAW, climbLawOf:climbLawOf, climbNameOf:climbNameOf,
-  /* sniffer */   scanStory:scanStory, normMap:normMap, maskedRuns:maskedRuns, maskedSay:maskedSay, clauseFloor:clauseFloor, clauseCeil:clauseCeil, marksOf:marksOf, parseStory:parseStory, parseStoryEntry:parseStoryEntry, storyPlace:storyPlace, applyStory:applyStory, applyStoryAddr:applyStoryAddr, uniFromParsed:uniFromParsed,
+  /* sniffer */   scanStory:scanStory, normMap:normMap, maskedRuns:maskedRuns, maskedSay:maskedSay, clauseFloor:clauseFloor, clauseCeil:clauseCeil, marksOf:marksOf, parseStory:parseStory, parseStoryEntry:parseStoryEntry, applyStory:applyStory, applyStoryAddr:applyStoryAddr, uniFromParsed:uniFromParsed,
                   wordsOf:wordsOf, unmarkedOf:unmarkedOf,
                   sniffDeny:sniffDeny, NEG_NOT_DENY:NEG_NOT_DENY, storyHits:storyHits,
                   asideOf:asideOf, asideSay:asideSay,
@@ -54257,7 +54111,7 @@ if(typeof module!=='undefined'&&module.exports){
   /* the two nested bags' closed key sets, exported so the gate can assert
      them against OB_NEVER rather than against a second list typed in the
      test, and RIT_PLAN_MAX so the surface and the boundary are one number */
-                  RIT_KEYS:RIT_KEYS, ENT_KEYS:ENT_KEYS, ENT_OB_KEYS:ENT_OB_KEYS, ENT_VERDICT_KEYS:ENT_VERDICT_KEYS, ENT_PLACED_KEYS:ENT_PLACED_KEYS,
+                  RIT_KEYS:RIT_KEYS, ENT_KEYS:ENT_KEYS, ENT_OB_KEYS:ENT_OB_KEYS, ENT_VERDICT_KEYS:ENT_VERDICT_KEYS,
                   RIT_PLAN_MAX:RIT_PLAN_MAX, RIT_MIN_MAX:RIT_MIN_MAX,
   /* the ring's parameter. ritTarget tells the three shapes apart off the
      tables and returns a target only for the one that is a count, so a
@@ -79300,10 +79154,7 @@ function stFound(parsed){
     fall back below put an earlier entry's places in the release column
     beside these words, which is a release offered on them by another door */
  if(stSafe())return [];
- /* the draft's addresses sit where the person said, the way the entry's will
-    once committed (stPlacedNow, below), so the release a draft offers is the
-    release the commit will offer */
- var draft=arguments.length?parsed:storyPlace(stAcceptedParse(),stPlacedNow());
+ var draft=arguments.length?parsed:stAcceptedParse();
  var found=[], named=0;
  [false,true].forEach(function(inf){
   if(draft)draft.imprints.forEach(function(im){var n=BY[im.node];
@@ -79311,24 +79162,6 @@ function stFound(parsed){
   if(!inf)named=found.length;});
  found.named=named;
  return draft?found:STV.lastFound;}
-/* WHAT THE PERSON SAID WHEN SOURCE AI ASKED WHERE, 5 December. Every body
-   question in this conversation (its key is ask|seat|why|base, srcChatCur,
-   and the base is the body family's, qcFamilyOf) and the person's next turn
-   under it, while that turn is still in the box as said: a turn edited out
-   of the words answers nothing. srcPlaceMoves (engine/sourceai.js) decides
-   which of them move anything; this only pairs the question with the
-   answer, which is the one thing the page knows and the engine does not. */
-function stPlaceAnswers(){
- var out=[], pend=null;
- SRC_CHAT.forEach(function(r){
-  if(r.w==='src'){
-   var k=String(r.key||''), p=k.split('|');
-   pend=(p[0]==='ask'&&p.length>3&&qcFamilyOf(p.slice(3).join('|'))==='body')?p[1]:null;
-   return;}
-  if(r.w==='me'&&pend&&srcPeerRowMatches(r,ST_TEXT))out.push({seat:pend, text:r.t});
-  pend=null;});
- return out;}
-function stPlacedNow(){return srcSafe(ST_TEXT||'')?[]:srcPlaceMoves(stPlaceAnswers());}
 
 /* THE REAL COMMIT, FACTORED OUT OF THE APPLY BUTTON'S OWN ONCLICK, round NF,
    so the Day One Tutorial can write a person's first entry through the exact
@@ -79376,13 +79209,6 @@ function stCommit(){
  var safe=srcSafe(ST_TEXT);
  var vkept=SRC_VERDICTS.length?evKept(SRC_VERDICTS,evLedger(ST_TEXT,[],{verdicts:SRC_VERDICTS})):[];
  var parsed=vkept.length?parseStory(ST_TEXT,vkept):ST_PARSED;
- /* AND WHERE THE PERSON SAID IT SITS, 5 December. Their answer to "Where do
-    you feel it?" moves the addresses, the bands and the per address charge
-    onto that place (storyPlace, engine/sniff.js), and is kept on the entry
-    as placed so every later read of it, parseStoryEntry, lands it there too.
-    It was heard and said back and moved nothing. */
- var placed=safe?[]:stPlacedNow();
- parsed=storyPlace(parsed,placed);
  var kept=safe?[]:stFound(parsed), k=parsed.imprints.length, bands=parsed.bands;
  /* A PRESS AFTER THE BROWSER REFUSED THE LAST ONE ASKS IT AGAIN, AND WRITES
     NOTHING TWICE. A refused save leaves the entry in this session and the
@@ -79402,7 +79228,7 @@ function stCommit(){
  if(k&&!again){
   /* the field is about to change and until now there was no way back */
   undoPush('committing the story');
-  applyStory(ST_TEXT,vkept); applyStoryAddr(ST_TEXT,vkept,placed);
+  applyStory(ST_TEXT,vkept); applyStoryAddr(ST_TEXT,vkept);
   var counterText=storyTextForCounters(ST_TEXT,vkept);
   verpApply(counterText); leanApply(counterText);
   /* THE CHARGE HAS TO REACH THE MIRROR, OR THE NEXT VISIT TAKES IT BACK OUT.
@@ -79433,10 +79259,6 @@ function stCommit(){
      November a correction's own words (evKept, engine/evidence.js, says
      why). Missing when nothing was answered, the way asked is. */
   if(vkept.length)ent.verdicts=vkept;
-  /* placed, where the person said it sits (vEntryPlaced, engine/schema.js).
-     Missing when nobody was asked or the answer moved nothing, the way
-     verdicts is. */
-  if(placed.length)ent.placed=placed;
   CURP.story.entries.push(ent);
   /* the entry's identity, handed back so a release planned off this entry can
      name it on the answer to What changed (relPick's from). STV.lastT sits
@@ -83601,10 +83423,6 @@ function stVaultPaint(hd,box){
    and the card that opens carries Pause and Stop.
    ============================================================ */
 var ST_OFF={};
-/* the person's ticks on a list the release asked about, and the list they
-   were given on, and how long that list may be (ASKED, NOT PICKED, in
-   stRelModel) */
-var ST_ASK={of:null, on:{}}, ST_ASK_N=4;
 /* the card's ceiling on times said, read off its own picks (REL_DOSES,
    ui/release.js, which loads after this file and is read only at a press) */
 function stDoseMax(){return typeof REL_DOSES!=='undefined'?REL_DOSES[REL_DOSES.length-1]:LINES_PER_CH;}
@@ -83665,28 +83483,8 @@ function stRelModel(){
     entry (ui/release.js), so "stale" now means specifically "closed",
     never merely "not the newest object". */
  var live=found.length&&(found!==STV.lastFound||STV.lastOpen===true);
- /* ASKED, NOT PICKED, 5 December, the same ruling as the body place that
-    day, the owner: "The Source AI doesn't need to guess the person's body
-    location. It needs to ask them." Words are read at a seat and a feeling,
-    and which addresses inside that feeling runs was the sort's: the heaviest
-    three, every one ticked. Measured on "I am furious at my brother.": the
-    words name Anger, parseStory reaches Pride, Arrogance, Competition and
-    Anger at the solar plexus, and the panel came up with Pride, Arrogance
-    and Competition ticked and Release live, and the one address actually
-    called Anger cut off as the fourth. Nobody was asked.
-
-    So what the words reached is offered as a question, ST_ASK_N of them, one
-    feeling's worth at one seat (parseStory's own Math.min(4, ...)), and
-    none is ticked: Release counts what the person ticks, and stays off
-    until they tick one. The onboarding mirror already works this way, "Only
-    a yes goes into your release" (obRow, ui/onboard.js). A pick from the
-    bank (IMP_PICK) is the person's own choice already and is not asked
-    again. The ticks belong to the list they were given on (ST_ASK.of, the
-    entry or the draft), so a new entry never arrives pre-ticked by an old
-    one. */
- var ask=!picked.length&&!!live;
  if(picked.length)take=rank(picked);
- else if(live)take=rank(cut?found.slice(0,cut):found.slice()).slice(0,ST_ASK_N);
+ else if(live)take=rank(cut?found.slice(0,cut):found.slice()).slice(0,3);
  /* THE THIRD TIER IS GONE, 10 November, his words looking at the live
     panel: "there's three icons that start there. There should be
     nothing." With nothing picked and nothing in the live story, this used
@@ -83698,10 +83496,7 @@ function stRelModel(){
     outright rather than gated: take stays empty, and stRelPanel's own
     if(!M.take.length) guard, already written, already does the rest. */
  else take=[];
- var of=ask?(found===STV.lastFound?'t:'+STV.lastT:'draft'):null;
- if(ST_ASK.of!==of)ST_ASK={of:of, on:{}};
- return {take:take,ask:ask,
-  sel:take.filter(function(n){return ask?ST_ASK.on[n.i]===true:ST_OFF[n.i]!==true;}),bank:!!picked.length,
+ return {take:take,sel:take.filter(function(n){return ST_OFF[n.i]!==true;}),bank:!!picked.length,
   added:!!(picked.length||live),
   fromLast:!picked.length&&!!found.length&&found===STV.lastFound};}
 /* the three settings' ring icons, drawn once: a dial, a pass that repeats,
@@ -83840,12 +83635,7 @@ function stRelPanel(){
     avatar's dashed mark are the ones every gate and the run already read;
     only their layout moved. The dashed mark sits on the ring now, because
     on a row the button is no longer round. */
- /* ASKED, the list is a question and says so, once, above it: the
-    onboarding mirror's own words, "each one that fits you" (stRelModel says
-    why). A question is what a surface may carry (nocaption.js); nothing
-    here says how to answer it, the row's empty ring does. */
- else o+=(M.ask?'<p class="st-rlask" id="strlask">Which of these fit you?</p>':'')
-  +'<ul class="st-rings" role="list"'+(M.ask?' aria-labelledby="strlask"':'')+'>'+M.take.map(function(a){var on=M.ask?ST_ASK.on[a.i]===true:ST_OFF[a.i]!==true;
+ else o+='<ul class="st-rings" role="list">'+M.take.map(function(a){var on=ST_OFF[a.i]!==true;
    var why=(typeof avWhyNow==='function')?avWhyNow(a):null, nm=a.k+', '+a.b+(why?'. '+avWhySay(why):'');
    return '<li class="st-rq-wrap'+(why?' st-rq-av':'')+'"><button type="button" class="st-rq" data-rq="'+a.i+'" aria-pressed="'+on+'" '
     +'aria-label="'+esc(nm)+'" title="'+esc(nm)+'">'
@@ -84017,9 +83807,7 @@ function stRelPanel(){
  e.style.setProperty('--glow',lit?seatCol(M.sel[0].b):'var(--accent)');
  e.style.setProperty('--lux',lit?(0.15+0.2*Math.min(10,M.sel[0].sq)/10).toFixed(2):'.1');
  e.querySelectorAll('[data-rq]').forEach(function(b){b.onclick=function(){
-  var i=+b.getAttribute('data-rq');
-  if(M.ask)ST_ASK.on[i]=ST_ASK.on[i]!==true; else ST_OFF[i]=ST_OFF[i]!==true;
-  stRelPanel();};});
+  var i=+b.getAttribute('data-rq'); ST_OFF[i]=ST_OFF[i]!==true; stRelPanel();};});
  /* the card's own clamps, so a value typed here cannot be one the card
     would refuse */
  var f;
@@ -84046,7 +83834,7 @@ function stRelPanel(){
   var ids=M.sel.map(function(n){return n.i;}), storyT=M.fromLast?STV.lastT:null;
   if(!M.bank){
    var entries=(CURP&&CURP.story&&CURP.story.entries)||[];
-   var entry=M.fromLast?entries.find(function(item){return item.t===storyT;}):{text:ST_TEXT,verdicts:SRC_VERDICTS,placed:stPlacedNow()};
+   var entry=M.fromLast?entries.find(function(item){return item.t===storyT;}):{text:ST_TEXT,verdicts:SRC_VERDICTS};
    if(!srcStoryReleaseIntegrity(entry,ids).ok){
     stRelPanel();
     status('The reading changed. Review the current Release selection.', 'fail');
@@ -123310,10 +123098,8 @@ function loopSig(p){
  try{
   var es=(p.story&&p.story.entries)||[];
   /* The mirror Yes and the Journal verdict are part of the graph's answer,
-     even when the story's text, date and lexicon have not changed. And the
-     place the person said, 5 December, since parseStoryEntry moves the
-     story's addresses onto it (storyPlace, engine/sniff.js). */
-  return JSON.stringify([p.id||null, es.map(function(e){return e?[e.t,e.text,e.lex,e.imprints,e.ob,e.verdicts,e.placed]:null;}),
+     even when the story's text, date and lexicon have not changed. */
+  return JSON.stringify([p.id||null, es.map(function(e){return e?[e.t,e.text,e.lex,e.imprints,e.ob,e.verdicts]:null;}),
    (p.meter&&p.meter.unique)||[], (p.rituals||[]).map(function(x){return x?[x.t,x.done,x.band,x.track,x.steps,x.min]:null;}),
    p.practice||null, p.trace||null, p.soul||null, p.archSeed||null]);}
  catch(e){return String(Math.random());}}
@@ -131153,5 +130939,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="009881383"></div>
+<div id="eof" hidden data-len="009868520"></div>
 </body></html>
