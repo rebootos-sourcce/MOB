@@ -259,6 +259,10 @@ BROWSER = {
 # Quiet stills the release, the reminder stays out of a run (tests/relguards.js),
 # 4 December, the Release flagship. Report only until three green runs.
     'relguards':     ('node tests/relguards.js', 20),
+# Exact heavy marks, End credits only what was reached, a rerun withdraws an
+# unmarked heavy mark, a reload settles as End, 5 December (tests/relwire.js).
+# Report only until three green runs.
+    'relwire':       ('node tests/relwire.js', 20),
 # Quick Release's own sweep and browser checks, moved from tools/ on 4 December
 # (Release plan R3.0). Report only until three green runs.
     'quick-release-compose': ('node tests/quick-release-compose.js', 30),

@@ -30000,6 +30000,81 @@ var SRC_FEEL_NOT=['like','that','as','in','at','on','for','about','when','if','i
 function srcCue(src,c){return src.indexOf(' '+c+' ')>=0;}
 
 /* ============================================================
+   ASK WHERE, DO NOT GUESS WHERE. Ruled 5 December, the owner, live: "The
+   Source AI doesn't need to guess the person's body location. It needs to
+   ask them. And it doesn't need to ask them right out of the gate. It needs
+   to kind of build up a picture before it starts asking."
+
+   WHAT IT REPLACES. Since 17 November the first reply about a seat said
+   where it sat as a guess, "You said “furious”. My guess is it sits behind
+   your stomach.", from the first word. The place was the lexicon's seat for
+   the word, which is a table lookup, and the person had said nothing about
+   their body. That is the guess he ruled out. A place is now said only when
+   the person's own words put it there (srcPlaceSaid), and otherwise Source
+   AI asks, once the picture is built (srcPlaceReady).
+
+   srcPlaceSaid READS WHERE THE PERSON SAID. Their place words, seated by the
+   sniffer's own place table (SOMA_PLACE, engine/sniff.js), the same table
+   that already moves a sensation word to the place it was felt. A two word
+   place outranks the word inside it, as everywhere else in the scanner. A
+   place word with no seat, back or hands, is a place the person named and a
+   seat nobody may claim for them, so it is listed and seats nothing. Words
+   ordinary sentences use for something else (SRC_BODY_NOT) are left out.
+   Pure, and reads nothing but the text. */
+function srcPlaceSaid(text){
+ var out={seats:{}, words:[]};
+ var t=String(text||''); if(!t.trim()||srcSafe(t))return out;
+ var ws=normMap(t).s.trim().split(' ').filter(Boolean), used={};
+ Object.keys(SOMA_PLACE.phrase).forEach(function(ph){
+  var pw=ph.split(' ');
+  for(var i=0;i+pw.length<=ws.length;i++){
+   var k, hit=true;
+   for(k=0;k<pw.length;k++)if(ws[i+k]!==pw[k]||used[i+k]){hit=false; break;}
+   if(!hit)continue;
+   for(k=0;k<pw.length;k++)used[i+k]=1;
+   out.words.push({w:ph, seat:SOMA_PLACE.phrase[ph]});
+   if(!out.seats[SOMA_PLACE.phrase[ph]])out.seats[SOMA_PLACE.phrase[ph]]=ph;}});
+ ws.forEach(function(w,i){
+  if(used[i]||SOMA_PLACE_WORDS.indexOf(w)<0||SRC_BODY_NOT.indexOf(w)>=0)return;
+  var seat=SOMA_PLACE.seat[w]||null;
+  out.words.push({w:w, seat:seat});
+  if(seat&&!out.seats[seat])out.seats[seat]=w;});
+ return out;}
+
+/* THE PICTURE, BEFORE THE QUESTION. The team's pick, 5 December, open to his
+   correction: he said build up a picture and did not say how big. Three
+   things said, counted as sentences or lines of the person's own, is the
+   smallest picture that holds what happened, how it felt and one more turn,
+   and the seat has to have come back (two mentions, an earlier entry, or the
+   person's yes), which is the same evidence of return the rung asks before
+   Source AI asks anything at all (SRC_ASK). Both are counts a person can
+   check by reading their own words, which is the explainability duty. */
+var SRC_PICTURE=3;
+function srcPicture(text){
+ return String(text||'').split(/[.!?\n]+/).filter(function(x){return /[a-z]/i.test(x);}).length;}
+/* MAY SOURCE AI ASK WHERE IT IS FELT, about this claim, now. Returns
+   {ok, why}, and the why is a sentence a gate and a reviewer can read. Never
+   when the entry stopped for safety, never once the person moved on, never
+   about a claim they turned down or corrected, and never once they have
+   already said where in their body: a place said is answered, and asking it
+   again is the over-questioning his document's failure tests name. */
+function srcPlaceReady(L,text,target,o){
+ o=o||{};
+ var t=String(text||'');
+ if(!t.trim()||srcSafe(t))return {ok:false, why:'nothing to ask about'};
+ if(o.passed)return {ok:false, why:'the person moved on'};
+ var c=(L&&L.claims&&target)?L.claims[target]:null;
+ if(!c||!(c.mentions>0))return {ok:false, why:'no feeling of theirs in this entry to ask about'};
+ if(c.state==='rejected'||c.state==='corrected')return {ok:false, why:'the person already answered this one'};
+ var said=srcPlaceSaid(t);
+ if(said.words.length)return {ok:false, why:'they already said where: '+said.words.map(function(x){return x.w;}).join(', ')};
+ var n=srcPicture(t);
+ if(n<SRC_PICTURE)return {ok:false, why:'still building the picture: '+n+' of '+SRC_PICTURE+' things said'};
+ var back=c.mentions>=2||c.earlier>0||c.state==='confirmed'||c.state==='supported';
+ if(!back)return {ok:false, why:'the feeling has not come back yet'};
+ return {ok:true, why:n+' things said, and the feeling came back'};}
+
+/* ============================================================
    WHAT A PERSON DOES, READ AS BEHAVIOUR AND NEVER AS A SEAT. TASKS.md SK3,
    the signal extractor. Measured on the 4 October document's own section 40
    session before this, five turns: "I keep avoiding things lately", "I put
@@ -30699,6 +30774,15 @@ function evLedger(text,entries,o){
  Object.keys(prior).forEach(function(k){if(!out.claims[k]&&K2BAND[k])out.claims[k]=mk(k,null);});
  Object.keys(o.active||{}).forEach(function(k){if(!out.claims[k]&&K2BAND[k])out.claims[k]=mk(k,null);});
  Object.keys(out.claims).forEach(function(k){if(!out.claims[k].state)delete out.claims[k];});
+ /* WHERE THE PERSON SAID IT SITS, 5 December (srcPlaceSaid, engine/
+    sourceai.js). A claim is placed only when the person's own place word
+    seats at that claim's seat; out.placed is every place word they said,
+    seated or not. Point 7 (engine/qcheck.js) reads c.placed, and only it,
+    before any line may say where a feeling sits: a yes to a word is not a
+    yes to a place. */
+ var ps=srcPlaceSaid(t);
+ out.placed=ps.words;
+ Object.keys(out.claims).forEach(function(k){out.claims[k].placed=ps.seats[k]||null;});
  /* COHERENT EVIDENCE, ITS OWN FIELD, SK12, 29 November. The package keeps
     coherent and shadow evidence per candidate and forbids one being read as
     one minus the other. Shadow is what a claim already cites (c.ev). A
@@ -32389,17 +32473,25 @@ function srcVet(cand,ctx){
   var ns=normMap(s).s, hit=notSaid(qcFind(ns,placeList)); if(!hit.length)return;
   var into=qcFind(ns,QC_GUESS).length?guessed:where;
   hit.forEach(function(w){into.push(w);});});
- var placeable=!!(claim&&EV_PLACEABLE.indexOf(claim.state)>=0);
- var guessable=!!(claim&&EV_GUESSABLE.indexOf(claim.state)>=0);
+ /* ASK WHERE, DO NOT GUESS WHERE, 5 December, the owner: "The Source AI
+    doesn't need to guess the person's body location. It needs to ask them."
+    A place, said flat or said as a guess, is said only about a claim the
+    person's own words placed (claim.placed, srcPlaceSaid in engine/
+    sourceai.js). This retires the 17 November guess (EV_GUESSABLE) and the
+    round SK yes (EV_PLACEABLE) as reasons a place may be said: the yes was
+    given to a guessed place, and with no guess shown a yes is a yes to the
+    word and never to where it sits. A claim not in an unsaid state still
+    needs to be live: no place over a no or a correction. */
+ var placed=!!(claim&&claim.placed&&claim.state!=='rejected'&&claim.state!=='corrected');
  var need=cand.need||'';
  var fam=need==='supported'||need==='history';
  var okAgain=(!says.length||nameable)&&(!fam||nameable);
- var okWhere=(!where.length||placeable)&&(!guessed.length||guessable);
+ var okWhere=(!where.length||placed)&&(!guessed.length||placed);
  if(!okWhere&&!where.length)where=guessed;
  var okHist=need!=='history'||!!(claim&&claim.earlier>0);
  add(7,'no unsupported pattern',okAgain&&okWhere&&okHist,
   !claim&&(says.length||where.length||fam)?'it says a pattern and is about no claim':
-  (!okWhere?('says where it lands, '+where.join(', ')+', about a claim the person has not confirmed, held as '+claim.state):
+  (!okWhere?('says where it sits, '+where.join(', ')+', and the person has not said where in their body, held as '+claim.state):
   (!okAgain?('says '+(says.join(', ')||cand.family)+' about a claim held only as '+claim.state):
   'asks about history before the point has come back across entries')));
 
@@ -38297,6 +38389,7 @@ if(typeof module!=='undefined'&&module.exports){
                  srcVoiceGraph:srcVoiceGraph, srcVoiceIntelligence:srcVoiceIntelligence, srcConfirmedStoryAddresses:srcConfirmedStoryAddresses, srcCheckingReflection:srcCheckingReflection, srcCheckingHistory:srcCheckingHistory, srcCheckingReframe:srcCheckingReframe, srcStoryReleaseIntegrity:srcStoryReleaseIntegrity, srcVoiceCanon:srcVoiceCanon, srcVoicePattern:srcVoicePattern, srcVoiceEvidenceBus:srcVoiceEvidenceBus,
                  SRC_DIM_ORDER:SRC_DIM_ORDER, SRC_DIM_CUE:SRC_DIM_CUE, SRC_DO:SRC_DO,
                  srcDims:srcDims, srcNext:srcNext,
+                 srcPlaceSaid:srcPlaceSaid, SRC_PICTURE:SRC_PICTURE, srcPicture:srcPicture, srcPlaceReady:srcPlaceReady,
                  SRC_BEHAVE:SRC_BEHAVE, SRC_BEHAVE_ORDER:SRC_BEHAVE_ORDER, SRC_BEHAVE_DIM:SRC_BEHAVE_DIM,
                  SRC_JUDGE:SRC_JUDGE, SRC_JUDGE_FRAME:SRC_JUDGE_FRAME, SRC_JUDGE_STEP:SRC_JUDGE_STEP, srcBehave:srcBehave,
   /* the stop */  SAFE_WORDS:SAFE_WORDS, SAFE_SAY_V:SAFE_SAY_V, SAFE_WORK:SAFE_WORK, SAFE_TOPIC:SAFE_TOPIC,

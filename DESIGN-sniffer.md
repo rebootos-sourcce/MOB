@@ -171,6 +171,14 @@ for the address, or a reading never prints an address name at all and shows the
 band and the axis instead. The second is a smaller product and an honest one.
 Both are his call because both change what a person is told about themselves.
 
+*5 December, answered by him.* "The Source AI doesn't need to guess the
+person's body location. It needs to ask them. And it doesn't need to ask them
+right out of the gate." Built for the place in the body: Source AI no longer
+says a place the person did not say, and asks "Where do you feel it right
+now?" once three things are said and the feeling has come back. The release
+still runs on, and names, the four addresses the sort picked; asking which
+address is the follow up. `DECISIONS.md`, "Source AI asks where it is felt".
+
 ## WHAT THE SYSTEM IS LOOKING FOR
 
 This had never been written down, which is the substance of his question. Four

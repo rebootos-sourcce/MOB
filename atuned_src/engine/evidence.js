@@ -242,6 +242,15 @@ function evLedger(text,entries,o){
  Object.keys(prior).forEach(function(k){if(!out.claims[k]&&K2BAND[k])out.claims[k]=mk(k,null);});
  Object.keys(o.active||{}).forEach(function(k){if(!out.claims[k]&&K2BAND[k])out.claims[k]=mk(k,null);});
  Object.keys(out.claims).forEach(function(k){if(!out.claims[k].state)delete out.claims[k];});
+ /* WHERE THE PERSON SAID IT SITS, 5 December (srcPlaceSaid, engine/
+    sourceai.js). A claim is placed only when the person's own place word
+    seats at that claim's seat; out.placed is every place word they said,
+    seated or not. Point 7 (engine/qcheck.js) reads c.placed, and only it,
+    before any line may say where a feeling sits: a yes to a word is not a
+    yes to a place. */
+ var ps=srcPlaceSaid(t);
+ out.placed=ps.words;
+ Object.keys(out.claims).forEach(function(k){out.claims[k].placed=ps.seats[k]||null;});
  /* COHERENT EVIDENCE, ITS OWN FIELD, SK12, 29 November. The package keeps
     coherent and shadow evidence per candidate and forbids one being read as
     one minus the other. Shadow is what a claim already cites (c.ev). A
