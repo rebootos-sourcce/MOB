@@ -200,11 +200,15 @@ async function main() {
          profile changes, never on a tab switch alone, so the verdict and
          the draft this test just committed are untouched by it. */
       setTab(TAB.IMPRINTS);
+      /* ASKED, NOT PICKED, 5 December (stRelModel): nothing comes up ticked,
+         so the rows are pressed, the way a person answers the question */
+      const askedOff = !!(document.getElementById('strun') || {}).disabled;
+      document.querySelectorAll('#strel [data-rq]').forEach(b => b.click());
       const run = document.getElementById('strun');
       if (!run || run.disabled) throw Error('Release is unavailable after Commit');
       run.click();
       return { last, before, after, angerBefore, angerAfter, preview, report, reloaded,
-        release: offer.take.map(node => node.b), fromLast: offer.fromLast,
+        release: offer.take.map(node => node.b), fromLast: offer.fromLast, askedOff, ask: offer.ask,
         runStory: RUN.storyT, runPlaces: RUN.pick.map(node => node.b), draftVerdicts: CURP.story.draftVerdicts };
     });
     verify('match', result.last.text, /I am afraid\. I am angry\./);
@@ -216,6 +220,7 @@ async function main() {
       verify('ok', bands.every(band => band === 'Solar'), JSON.stringify(bands));
     }
     verify('ok', result.fromLast);
+    verify('ok', result.ask === true && result.askedOff === true);
     verify('equal', result.runStory, result.last.t);
     verify('equal', result.draftVerdicts, undefined);
 

@@ -1150,8 +1150,75 @@ function storyTextForCounters(text,verdicts){
  return masked.join('');
 }
 function parseStoryEntry(entry){
- return parseStory(entry.text||'',entry.verdicts);
+ return storyPlace(parseStory(entry.text||'',entry.verdicts),entry.placed);
 }
+/* ============================================================
+   WHERE THE PERSON SAID IT SITS MOVES THE CHARGE THERE, 5 December.
+
+   Source AI stopped guessing the place that day and asks "Where do you feel
+   it right now?" (srcPlaceReady, engine/sourceai.js). The answer was heard
+   and said back in the person's words and moved nothing: "I am furious" and
+   then "in my chest" still wrote all of it onto the solar plexus, because
+   the lexicon seats furious there, and the release still offered Pride,
+   Arrogance and Competition at the solar. The person's answer was the one
+   place in the conversation that was theirs, and it was the one place the
+   field never read.
+
+   placed is the entry's own list of those answers, written at commit by
+   srcPlaceMoves and checked at the boundary by vEntryPlaced (engine/
+   schema.js): seat, the sniffer's seat the question was about; at, the seat
+   the person's place word sits at by the place table (SOMA_PLACE); w, the
+   word. A row moves every imprint parseStory filed at seat over to at, and
+   the seat's weight in bands with it, and nothing else:
+
+     a feeling the words named keeps its name and lands on that feeling's own
+       addresses at the new seat, heaviest first, four at most, the share
+       parseStory gives a seat. A seat that houses none of that feeling takes
+       it as one stated imprint, the way parseStory already keeps exhaustion
+       at a solar plexus that has no Apathy address;
+     a feeling parseStory filled in (inferred) is filled in again at the new
+       seat by the same modal rule, still inferred, because the person said
+       where and not what.
+
+   The amounts are the person's and are not touched: the sum per feeling
+   that left seat is the sum that lands at at. The words' own reading, hits,
+   path, marks, the ledger, stays what the words said, so a reader can still
+   say why furious was read and where the person put it (was, placed on each
+   moved imprint). parseStory itself is untouched, on the standing ruling;
+   this runs after it, on its result. A missing placed is an older entry, or
+   one nobody answered, and returns p exactly as it came. */
+function storyPlace(p,placed){
+ if(!p||!Array.isArray(placed)||!placed.length)return p;
+ var imprints=p.imprints.slice(), bands=Object.assign({},p.bands);
+ placed.forEach(function(r){
+  if(!r||!K2BAND[r.seat]||!K2BAND[r.at]||r.seat===r.at)return;
+  var bn=K2BAND[r.at], all=W.filter(function(n){return n.b===bn&&n.cf;});
+  if(!all.length)return;
+  var moving=imprints.filter(function(im){return im.from===r.seat;});
+  if(!moving.length)return;
+  imprints=imprints.filter(function(im){return im.from!==r.seat;});
+  if(bands[r.seat]!==undefined){bands[r.at]=(bands[r.at]||0)+bands[r.seat]; delete bands[r.seat];}
+  /* one group per feeling, named apart from filled in, in the order
+     parseStory wrote them, so the heaviest named feeling still leads */
+  var groups=[], by={};
+  moving.forEach(function(im){var g=(im.inferred?'i:':'n:')+im.fetter;
+   if(!by[g]){by[g]={f:im.fetter, inferred:!!im.inferred, amt:0}; groups.push(by[g]);}
+   by[g].amt+=im.amt||0;});
+  var bySusc=function(a,b){return (b.susc||1)-(a.susc||1);};
+  groups.forEach(function(g){
+   var mk=function(n,amt,o){var im={node:n.i, name:n.k, band:bn, fetter:o.f, inferred:o.inferred,
+     amt:Math.round(amt*10)/10, from:r.at, was:r.seat, placed:r.w};
+    if(o.stated)im.stated=true; return im;};
+   if(g.inferred){
+    var tally={}; all.forEach(function(n){tally[n.cf]=(tally[n.cf]||0)+1;});
+    var modal=Object.keys(tally).sort(function(a,b){return tally[b]-tally[a];})[0];
+    var mseg=all.filter(function(n){return n.cf===modal;}).sort(bySusc).slice(0,4);
+    mseg.forEach(function(n){imprints.push(mk(n,g.amt/mseg.length,{f:modal,inferred:true}));});
+    return;}
+   var seg=all.filter(function(n){return n.cf===g.f;}).sort(bySusc).slice(0,4);
+   if(!seg.length){imprints.push(mk(all[0],g.amt,{f:g.f,inferred:false,stated:true})); return;}
+   seg.forEach(function(n){imprints.push(mk(n,g.amt/seg.length,{f:g.f,inferred:false}));});});});
+ return Object.assign({},p,{imprints:imprints, bands:bands});}
 function parseStory(text,verdicts){
  /* WHAT COUNTS, AND WHAT IS KEPT BESIDE IT, S1. A hit said with a no goes to
     denied and nowhere else, so it reaches no band, charge, weight, named
@@ -1570,9 +1637,13 @@ function applyStory(text,verdicts){
    This is additive on top of the spread, never in place of it: an
    address nobody named keeps reading exactly as it does today. Call
    this everywhere applyStory is called, never instead of it. */
-function applyStoryAddr(text,verdicts){
+/* placed, the entry's own answers to "Where do you feel it?" (storyPlace,
+   above), so the per address layer lands where the person said and not where
+   the lexicon seats the word. applyStory needs no such argument: it writes
+   one total per feeling, and a feeling does not change by where it is felt. */
+function applyStoryAddr(text,verdicts,placed){
  if(showRefuse('story'))return {applied:{}, refused:'example'};
- var p=parseStory(text,verdicts), touched={};
+ var p=storyPlace(parseStory(text,verdicts),placed), touched={};
  p.imprints.forEach(function(im){
   if(im.inferred||im.node==null)return;
   touched[im.node]=(touched[im.node]||0)+im.amt;});

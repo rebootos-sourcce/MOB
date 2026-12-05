@@ -46,8 +46,10 @@ function loopSig(p){
  try{
   var es=(p.story&&p.story.entries)||[];
   /* The mirror Yes and the Journal verdict are part of the graph's answer,
-     even when the story's text, date and lexicon have not changed. */
-  return JSON.stringify([p.id||null, es.map(function(e){return e?[e.t,e.text,e.lex,e.imprints,e.ob,e.verdicts]:null;}),
+     even when the story's text, date and lexicon have not changed. And the
+     place the person said, 5 December, since parseStoryEntry moves the
+     story's addresses onto it (storyPlace, engine/sniff.js). */
+  return JSON.stringify([p.id||null, es.map(function(e){return e?[e.t,e.text,e.lex,e.imprints,e.ob,e.verdicts,e.placed]:null;}),
    (p.meter&&p.meter.unique)||[], (p.rituals||[]).map(function(x){return x?[x.t,x.done,x.band,x.track,x.steps,x.min]:null;}),
    p.practice||null, p.trace||null, p.soul||null, p.archSeed||null]);}
  catch(e){return String(Math.random());}}

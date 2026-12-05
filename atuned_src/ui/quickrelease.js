@@ -821,7 +821,12 @@ function qrGoReady(profile,n){
  if(!profile||(typeof showOnly==='function'&&showOnly()))return {ok:false,why:'Open your own profile to use Quick Release.'};
  var b=meterBudget(profile);
  if(!b.allow||!(b.left>0))return {ok:false,why:'No patterns left in your allowance.'};
- if(!(n>0))return {ok:false,why:'Tick an address above to release.'};
+ /* below, not above, 5 December. stRelPanel (ui/storyui.js) draws this
+    panel first and the list after it, the only place it is drawn, so
+    "above" pointed at empty space. Nobody saw it while the list arrived
+    ticked; since the release asks which addresses fit (ASKED, NOT PICKED,
+    stRelModel) every fresh entry shows it. */
+ if(!(n>0))return {ok:false,why:'Tick an address below to release.'};
  return {ok:true,why:''};}
 /* lines said per half, read off the acknowledged count the way relCounts
    reads the ordinary walker: each plan key said dose times, in plan order */

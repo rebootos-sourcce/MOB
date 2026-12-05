@@ -8469,6 +8469,92 @@ g('SK1 · what the person answered in the Journal is kept on the entry, a seat a
  refuse(Object.keys(K2BAND).concat(['x']).map(k=>({seat:k,v:'no'})),'more than the '+evKeptMax(),'a record longer than one answer a seat');
 }
 
+g('PL1 · where the person said it sits moves the charge there, and is kept on the entry as placed, 5 December');
+{
+ /* 5 December. Source AI asks "Where do you feel it right now?" and the
+    answer was heard, said back, and moved nothing: "I was furious ... In my
+    chest." kept every address at the solar plexus and the entry carried no
+    trace of the answer. srcPlaceMoves turns the answers into rows,
+    storyPlace moves the imprints and bands, parseStoryEntry and
+    applyStoryAddr read them, and vEntryPlaced is the boundary. Checked on
+    the build before this first: none of the four functions existed and
+    ENT_KEYS refused placed, so every check below was red. */
+ const {srcPlaceMoves,storyPlace,parseStory,parseStoryEntry,applyStoryAddr,K2BAND,BY,W,ENT_KEYS,ENT_PLACED_KEYS,OB_NEVER,
+  blankProfile,saveProfile,validateProfile}=E;
+ ok(typeof srcPlaceMoves==='function'&&typeof storyPlace==='function','srcPlaceMoves and storyPlace exist');
+ if(typeof srcPlaceMoves==='function'&&typeof storyPlace==='function'){
+ const J=JSON.stringify;
+ /* the answers */
+ ok(J(srcPlaceMoves([{seat:'solar',text:'In my chest.'}]))===J([{seat:'solar',at:'heart',w:'chest'}]),
+  'an answer at another seat is a row: the seat asked about, where the word sits, and the word, got '+J(srcPlaceMoves([{seat:'solar',text:'In my chest.'}])));
+ ok(J(srcPlaceMoves([{seat:'solar',text:'In my upper belly, like a knot.'}]))==='[]','an answer at the seat already read is agreement and moves nothing');
+ ok(J(srcPlaceMoves([{seat:'solar',text:'My chest and my throat.'}]))==='[]','an answer at two seats moves nothing, the instrument does not pick for them');
+ ok(J(srcPlaceMoves([{seat:'solar',text:'My back, mostly.'}]))==='[]','a place word with no seat moves nothing');
+ ok(J(srcPlaceMoves([{seat:'spleen',text:'In my chest.'},null,{seat:'solar'}]))==='[]','an unknown seat, a missing answer and no words move nothing');
+ ok(J(srcPlaceMoves([{seat:'solar',text:'In my chest.'},{seat:'solar',text:'In my throat.'}]))===J([{seat:'solar',at:'heart',w:'chest'}]),
+  'the first answer about a seat is the one kept, since it is asked once');
+ /* the move */
+ const text='I was furious at him.\nHe yelled at me in front of everyone.\nI am still furious tonight.\nIn my chest.';
+ const p=parseStory(text), row={seat:'solar',at:'heart',w:'chest'};
+ const sum=(L,f)=>Math.round(L.filter(f).reduce((a,im)=>a+im.amt,0)*10)/10;
+ ok(p.imprints.length>0&&p.imprints.every(im=>im.from==='solar'&&!im.inferred),'the fixture: the words read furious at the solar plexus, named, '+J(p.imprints.map(im=>im.from)));
+ ok(storyPlace(p,undefined)===p&&storyPlace(p,[])===p,'no placed is an older entry, or nobody answered, and returns the reading exactly as it came');
+ const q=storyPlace(p,[row]);
+ ok(!q.imprints.some(im=>im.from==='solar'),'nothing is left at the seat the person moved it from');
+ ok(q.imprints.length>0&&q.imprints.every(im=>BY[im.node].b==='Heart'&&im.fetter==='Anger'&&BY[im.node].cf==='Anger'&&!im.inferred),
+  'the named feeling keeps its name and lands on its own addresses at the heart: '+J(q.imprints.map(im=>BY[im.node].k)));
+ ok(q.imprints.every(im=>im.was==='solar'&&im.placed==='chest'&&im.from==='heart'),'each moved address says where the words read it and the word that moved it');
+ ok(sum(q.imprints,()=>true)===sum(p.imprints,()=>true),'the amount is the person\'s and is not touched: '+sum(p.imprints,()=>true)+' left, '+sum(q.imprints,()=>true)+' landed');
+ ok(J(q.bands)===J({heart:p.bands.solar}),'the seat\'s weight moves with it: '+J(q.bands));
+ ok(J(p.imprints.map(im=>im.from))===J(p.imprints.map(()=>'solar'))&&p.bands.solar!==undefined,'and the reading it was handed is not changed in place');
+ ok(J(q.hits)===J(p.hits)&&J(q.path)===J(p.path),'what the words said, the hits and the path, stays what the words said');
+ /* a seat that houses none of the feeling, and a filled in feeling */
+ const eye=storyPlace(p,[{seat:'solar',at:'eye',w:'forehead'}]);
+ ok(eye.imprints.length===1&&eye.imprints[0].stated===true&&eye.imprints[0].fetter==='Anger'&&BY[eye.imprints[0].node].b==='3rd Eye',
+  'a seat with no address for the feeling takes it as one stated imprint, the way parseStory keeps exhaustion at the solar plexus: '+J(eye.imprints));
+ const tight=parseStory('My chest went tight.');
+ ok(tight.imprints.length>0&&tight.imprints.every(im=>im.inferred&&im.from==='heart'),'the fixture: a tight chest is a seat with a filled in feeling');
+ const low=storyPlace(tight,[{seat:'heart',at:'sacral',w:'belly'}]);
+ const tally={}; W.filter(n=>n.b==='Sacral'&&n.cf).forEach(n=>{tally[n.cf]=(tally[n.cf]||0)+1;});
+ const modal=Object.keys(tally).sort((a,b)=>tally[b]-tally[a])[0];
+ ok(low.imprints.length>0&&low.imprints.every(im=>im.inferred&&im.fetter===modal&&BY[im.node].b==='Sacral'),
+  'a filled in feeling is filled in again at the new seat, still marked inferred, because they said where and not what: '+J(low.imprints.map(im=>im.fetter)));
+ ok(J(storyPlace(p,[{seat:'solar',at:'solar',w:'x'},{seat:'spleen',at:'heart',w:'x'},null]))===J(p),'a row that moves nothing, or names no point, is passed over');
+ /* every reader of a stored entry */
+ ok(J(parseStoryEntry({text:text}).imprints)===J(p.imprints),'an entry with no placed reads exactly as parseStory does');
+ ok(J(parseStoryEntry({text:text,placed:[row]}).imprints)===J(q.imprints),'an entry with placed reads where the person said');
+ /* the per address layer */
+ const keepWho=E.S.who; E.S.who=0;
+ const a=applyStoryAddr(text,[],[row]).applied||{}, b=applyStoryAddr(text,[]).applied||{};
+ E.S.who=keepWho;
+ ok(Object.keys(a).length>0&&Object.keys(a).every(k=>BY[k].b==='Heart'),'applyStoryAddr writes the per address charge where the person said: '+J(Object.keys(a).map(k=>BY[k].k)));
+ ok(Object.keys(b).length>0&&Object.keys(b).every(k=>BY[k].b==='Solar'),'and with no placed, where the words read, as before');
+ /* the boundary */
+ ok(ENT_KEYS.indexOf('placed')>=0&&OB_NEVER.indexOf('placed')<0&&ENT_PLACED_KEYS.every(k=>OB_NEVER.indexOf(k)<0),
+  'an entry may carry placed, and neither it nor its keys meets the outbox deny list');
+ const base=saveProfile(blankProfile('placed'));
+ const now=new Date().toISOString();
+ const withEnt=e=>{const x=JSON.parse(JSON.stringify(base)); x.story={entries:[e]}; return x;};
+ const ent=v=>({t:now,text:text,imprints:4,bands:{heart:48},placed:v});
+ const r=validateProfile(withEnt(ent([row])));
+ ok(r.ok&&J(r.profile.story.entries[0].placed)===J([row]),'a kept answer loads exactly as written, errs '+J(r.errs||[]));
+ const none=validateProfile(withEnt({t:now,text:text,imprints:4,bands:{solar:48}}));
+ ok(none.ok&&!('placed' in none.profile.story.entries[0]),'an older entry, or one nobody was asked on, has no placed and is given none');
+ const refuse=(v,frag,what)=>{const x=validateProfile(withEnt(ent(v)));
+  ok(!x.ok&&(x.errs||[]).join(' ').indexOf(frag)>=0,what+' is refused by name: '+(x.errs||[]).join(' ').slice(0,110));};
+ refuse(row,'.placed is not a list','a record that is not a list');
+ refuse(['chest'],'.placed[0] is not an object','a row that is not an object');
+ refuse([{seat:'spleen',at:'heart',w:'chest'}],'.seat names no point','an unknown seat');
+ refuse([{seat:'solar',at:'spleen',w:'chest'}],'.at names no point','an unknown place');
+ refuse([{seat:'solar',at:'solar',w:'stomach'}],'moves nothing','a row that moves nothing, which the writer cannot produce');
+ refuse([row,{seat:'solar',at:'throat',w:'throat'}],'repeats solar','a seat twice');
+ refuse([{seat:'solar',at:'heart',w:7}],'.w is not a string','a word that is not a string');
+ refuse([{seat:'solar',at:'heart',w:'  '}],'.w is empty','an empty word');
+ refuse([{seat:'solar',at:'heart',w:'chest',text:'x'}],'may not carry text','a key nobody declared');
+ refuse(Object.keys(K2BAND).concat(['x']).map(k=>({seat:k,at:'heart',w:'chest'})),'more than the '+Object.keys(K2BAND).length,'a record longer than one row a point');
+ }
+}
+
 g('OG1 · the rerun puts the heavy lines back where they sit, round OG');
 /* HIS WORDS, round OG and again the day after. "A rerun should always, it adds
    the ones that are heavy, but remember, there's a structural flow to the

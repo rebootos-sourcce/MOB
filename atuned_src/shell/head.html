@@ -6711,6 +6711,10 @@ body.tab-story.st-full #stsrc:empty{display:none}
    stray. The row is the toggle; out of the run it steps back rather than
    going, so a second tap brings it back, as the rings did. */
 .st-rings{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none}
+/* the question over a list the words reached, 5 December (ASKED, NOT
+   PICKED, stRelModel): the list's gap above it, so it sits as one more even
+   line and not pressed onto the first row */
+.st-rlask{margin:0 0 10px;color:var(--ink);font-size:14px;line-height:1.4}
 .st-rq-wrap{display:block;margin:0}
 /* EVEN INSET, Imprints pass, 4 December: 6 on the ring's side and 12 on the
    check's put the leading ring 6 pixels from the border and the trailing one
@@ -6722,6 +6726,11 @@ body.tab-story.st-full #stsrc:empty{display:none}
  transition:opacity var(--t-element) var(--ease-out),border-color var(--t-micro) var(--ease-out)}
 .st-rq:hover{border-color:var(--edge-2)}
 .st-rq[aria-pressed="false"]{opacity:.4}
+/* but a row on an asked list is not out of the run, it is not answered yet,
+   so it stands at full strength with its ring empty, the way the onboarding
+   mirror's rows wait for a yes. Measured at .4 the four rows of "I am
+   furious" read as a disabled control under its own question. */
+.st-rings[aria-labelledby="strlask"] .st-rq[aria-pressed="false"]{opacity:1}
 .st-rq:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .st-rq-ring{flex:none;display:inline-flex;position:relative;border-radius:50%}
 /* THE NAME, PRINTED, NOT ONLY A HOVER TITLE, 10 November, CLAUDE.md's own

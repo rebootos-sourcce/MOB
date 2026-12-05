@@ -137,7 +137,10 @@ require('./net.js').guardBrowser(browser);
      fromLast flag needs found===STV.lastFound, and STV does not survive a
      reload. So #strun comes up disabled here unless this section commits its
      own entry first, the way a real person reaches Release: type, commit,
-     then run it, all in one sitting. */
+     then run it, all in one sitting. And since 5 December the panel asks
+     which of what the story reached and ticks none (ASKED, NOT PICKED,
+     stRelModel), so the rows are pressed, the way a person answers it, before
+     #strun can start anything. */
   await send(p, STORY); await p.waitForTimeout(500);
   await press(p, '#stapply'); await p.waitForTimeout(500);
   const rec0 = own(await saved(p)) || {};
@@ -153,7 +156,7 @@ require('./net.js').guardBrowser(browser);
      every assertion after it either timed out at the 90 second mark or read
      a RUN that did not exist. Found 28 November, same fix tests/releasechain.js
      and tests/source-alpha-flow.js already carry for the same move. */
-  await p.evaluate(() => { setTab(TAB.IMPRINTS); const g = document.getElementById('strun'); if (g && !g.disabled) g.click(); });
+  await p.evaluate(() => { setTab(TAB.IMPRINTS); [].slice.call(document.querySelectorAll('#strel [data-rq]')).forEach(b => b.click()); const g = document.getElementById('strun'); if (g && !g.disabled) g.click(); });
   await p.evaluate(() => { RUN.dose = 1; });
   const done = await p.waitForFunction(() => typeof RUN !== 'undefined' && RUN.phase === 'done' && RUN.cool >= COOLING.length, null, { timeout: 90000 }).then(() => true, () => false);
   ok(done, 'the release runs to its end');
@@ -198,7 +201,7 @@ require('./net.js').guardBrowser(browser);
   await send(p, STORY); await p.waitForTimeout(500);
   await press(p, '#stapply'); await p.waitForTimeout(500);
   /* same reason as the section above: #strun lives on the Imprints page now */
-  await p.evaluate(() => { setTab(TAB.IMPRINTS); const g = document.getElementById('strun'); if (g && !g.disabled) g.click(); });
+  await p.evaluate(() => { setTab(TAB.IMPRINTS); [].slice.call(document.querySelectorAll('#strel [data-rq]')).forEach(b => b.click()); const g = document.getElementById('strun'); if (g && !g.disabled) g.click(); });
   await p.evaluate(() => { RUN.dose = 1; });
   const done2 = await p.waitForFunction(() => typeof RUN !== 'undefined' && RUN.phase === 'done' && RUN.cool >= COOLING.length, null, { timeout: 90000 }).then(() => true, () => false);
   const run2 = await p.evaluate(() => { const g = document.getElementById('strun');

@@ -1886,7 +1886,10 @@ function stFound(parsed){
     fall back below put an earlier entry's places in the release column
     beside these words, which is a release offered on them by another door */
  if(stSafe())return [];
- var draft=arguments.length?parsed:stAcceptedParse();
+ /* the draft's addresses sit where the person said, the way the entry's will
+    once committed (stPlacedNow, below), so the release a draft offers is the
+    release the commit will offer */
+ var draft=arguments.length?parsed:storyPlace(stAcceptedParse(),stPlacedNow());
  var found=[], named=0;
  [false,true].forEach(function(inf){
   if(draft)draft.imprints.forEach(function(im){var n=BY[im.node];
@@ -1894,6 +1897,24 @@ function stFound(parsed){
   if(!inf)named=found.length;});
  found.named=named;
  return draft?found:STV.lastFound;}
+/* WHAT THE PERSON SAID WHEN SOURCE AI ASKED WHERE, 5 December. Every body
+   question in this conversation (its key is ask|seat|why|base, srcChatCur,
+   and the base is the body family's, qcFamilyOf) and the person's next turn
+   under it, while that turn is still in the box as said: a turn edited out
+   of the words answers nothing. srcPlaceMoves (engine/sourceai.js) decides
+   which of them move anything; this only pairs the question with the
+   answer, which is the one thing the page knows and the engine does not. */
+function stPlaceAnswers(){
+ var out=[], pend=null;
+ SRC_CHAT.forEach(function(r){
+  if(r.w==='src'){
+   var k=String(r.key||''), p=k.split('|');
+   pend=(p[0]==='ask'&&p.length>3&&qcFamilyOf(p.slice(3).join('|'))==='body')?p[1]:null;
+   return;}
+  if(r.w==='me'&&pend&&srcPeerRowMatches(r,ST_TEXT))out.push({seat:pend, text:r.t});
+  pend=null;});
+ return out;}
+function stPlacedNow(){return srcSafe(ST_TEXT||'')?[]:srcPlaceMoves(stPlaceAnswers());}
 
 /* THE REAL COMMIT, FACTORED OUT OF THE APPLY BUTTON'S OWN ONCLICK, round NF,
    so the Day One Tutorial can write a person's first entry through the exact
@@ -1941,6 +1962,13 @@ function stCommit(){
  var safe=srcSafe(ST_TEXT);
  var vkept=SRC_VERDICTS.length?evKept(SRC_VERDICTS,evLedger(ST_TEXT,[],{verdicts:SRC_VERDICTS})):[];
  var parsed=vkept.length?parseStory(ST_TEXT,vkept):ST_PARSED;
+ /* AND WHERE THE PERSON SAID IT SITS, 5 December. Their answer to "Where do
+    you feel it?" moves the addresses, the bands and the per address charge
+    onto that place (storyPlace, engine/sniff.js), and is kept on the entry
+    as placed so every later read of it, parseStoryEntry, lands it there too.
+    It was heard and said back and moved nothing. */
+ var placed=safe?[]:stPlacedNow();
+ parsed=storyPlace(parsed,placed);
  var kept=safe?[]:stFound(parsed), k=parsed.imprints.length, bands=parsed.bands;
  /* A PRESS AFTER THE BROWSER REFUSED THE LAST ONE ASKS IT AGAIN, AND WRITES
     NOTHING TWICE. A refused save leaves the entry in this session and the
@@ -1960,7 +1988,7 @@ function stCommit(){
  if(k&&!again){
   /* the field is about to change and until now there was no way back */
   undoPush('committing the story');
-  applyStory(ST_TEXT,vkept); applyStoryAddr(ST_TEXT,vkept);
+  applyStory(ST_TEXT,vkept); applyStoryAddr(ST_TEXT,vkept,placed);
   var counterText=storyTextForCounters(ST_TEXT,vkept);
   verpApply(counterText); leanApply(counterText);
   /* THE CHARGE HAS TO REACH THE MIRROR, OR THE NEXT VISIT TAKES IT BACK OUT.
@@ -1991,6 +2019,10 @@ function stCommit(){
      November a correction's own words (evKept, engine/evidence.js, says
      why). Missing when nothing was answered, the way asked is. */
   if(vkept.length)ent.verdicts=vkept;
+  /* placed, where the person said it sits (vEntryPlaced, engine/schema.js).
+     Missing when nobody was asked or the answer moved nothing, the way
+     verdicts is. */
+  if(placed.length)ent.placed=placed;
   CURP.story.entries.push(ent);
   /* the entry's identity, handed back so a release planned off this entry can
      name it on the answer to What changed (relPick's from). STV.lastT sits
@@ -6155,6 +6187,10 @@ function stVaultPaint(hd,box){
    and the card that opens carries Pause and Stop.
    ============================================================ */
 var ST_OFF={};
+/* the person's ticks on a list the release asked about, and the list they
+   were given on, and how long that list may be (ASKED, NOT PICKED, in
+   stRelModel) */
+var ST_ASK={of:null, on:{}}, ST_ASK_N=4;
 /* the card's ceiling on times said, read off its own picks (REL_DOSES,
    ui/release.js, which loads after this file and is read only at a press) */
 function stDoseMax(){return typeof REL_DOSES!=='undefined'?REL_DOSES[REL_DOSES.length-1]:LINES_PER_CH;}
@@ -6215,8 +6251,28 @@ function stRelModel(){
     entry (ui/release.js), so "stale" now means specifically "closed",
     never merely "not the newest object". */
  var live=found.length&&(found!==STV.lastFound||STV.lastOpen===true);
+ /* ASKED, NOT PICKED, 5 December, the same ruling as the body place that
+    day, the owner: "The Source AI doesn't need to guess the person's body
+    location. It needs to ask them." Words are read at a seat and a feeling,
+    and which addresses inside that feeling runs was the sort's: the heaviest
+    three, every one ticked. Measured on "I am furious at my brother.": the
+    words name Anger, parseStory reaches Pride, Arrogance, Competition and
+    Anger at the solar plexus, and the panel came up with Pride, Arrogance
+    and Competition ticked and Release live, and the one address actually
+    called Anger cut off as the fourth. Nobody was asked.
+
+    So what the words reached is offered as a question, ST_ASK_N of them, one
+    feeling's worth at one seat (parseStory's own Math.min(4, ...)), and
+    none is ticked: Release counts what the person ticks, and stays off
+    until they tick one. The onboarding mirror already works this way, "Only
+    a yes goes into your release" (obRow, ui/onboard.js). A pick from the
+    bank (IMP_PICK) is the person's own choice already and is not asked
+    again. The ticks belong to the list they were given on (ST_ASK.of, the
+    entry or the draft), so a new entry never arrives pre-ticked by an old
+    one. */
+ var ask=!picked.length&&!!live;
  if(picked.length)take=rank(picked);
- else if(live)take=rank(cut?found.slice(0,cut):found.slice()).slice(0,3);
+ else if(live)take=rank(cut?found.slice(0,cut):found.slice()).slice(0,ST_ASK_N);
  /* THE THIRD TIER IS GONE, 10 November, his words looking at the live
     panel: "there's three icons that start there. There should be
     nothing." With nothing picked and nothing in the live story, this used
@@ -6228,7 +6284,10 @@ function stRelModel(){
     outright rather than gated: take stays empty, and stRelPanel's own
     if(!M.take.length) guard, already written, already does the rest. */
  else take=[];
- return {take:take,sel:take.filter(function(n){return ST_OFF[n.i]!==true;}),bank:!!picked.length,
+ var of=ask?(found===STV.lastFound?'t:'+STV.lastT:'draft'):null;
+ if(ST_ASK.of!==of)ST_ASK={of:of, on:{}};
+ return {take:take,ask:ask,
+  sel:take.filter(function(n){return ask?ST_ASK.on[n.i]===true:ST_OFF[n.i]!==true;}),bank:!!picked.length,
   added:!!(picked.length||live),
   fromLast:!picked.length&&!!found.length&&found===STV.lastFound};}
 /* the three settings' ring icons, drawn once: a dial, a pass that repeats,
@@ -6367,7 +6426,12 @@ function stRelPanel(){
     avatar's dashed mark are the ones every gate and the run already read;
     only their layout moved. The dashed mark sits on the ring now, because
     on a row the button is no longer round. */
- else o+='<ul class="st-rings" role="list">'+M.take.map(function(a){var on=ST_OFF[a.i]!==true;
+ /* ASKED, the list is a question and says so, once, above it: the
+    onboarding mirror's own words, "each one that fits you" (stRelModel says
+    why). A question is what a surface may carry (nocaption.js); nothing
+    here says how to answer it, the row's empty ring does. */
+ else o+=(M.ask?'<p class="st-rlask" id="strlask">Which of these fit you?</p>':'')
+  +'<ul class="st-rings" role="list"'+(M.ask?' aria-labelledby="strlask"':'')+'>'+M.take.map(function(a){var on=M.ask?ST_ASK.on[a.i]===true:ST_OFF[a.i]!==true;
    var why=(typeof avWhyNow==='function')?avWhyNow(a):null, nm=a.k+', '+a.b+(why?'. '+avWhySay(why):'');
    return '<li class="st-rq-wrap'+(why?' st-rq-av':'')+'"><button type="button" class="st-rq" data-rq="'+a.i+'" aria-pressed="'+on+'" '
     +'aria-label="'+esc(nm)+'" title="'+esc(nm)+'">'
@@ -6539,7 +6603,9 @@ function stRelPanel(){
  e.style.setProperty('--glow',lit?seatCol(M.sel[0].b):'var(--accent)');
  e.style.setProperty('--lux',lit?(0.15+0.2*Math.min(10,M.sel[0].sq)/10).toFixed(2):'.1');
  e.querySelectorAll('[data-rq]').forEach(function(b){b.onclick=function(){
-  var i=+b.getAttribute('data-rq'); ST_OFF[i]=ST_OFF[i]!==true; stRelPanel();};});
+  var i=+b.getAttribute('data-rq');
+  if(M.ask)ST_ASK.on[i]=ST_ASK.on[i]!==true; else ST_OFF[i]=ST_OFF[i]!==true;
+  stRelPanel();};});
  /* the card's own clamps, so a value typed here cannot be one the card
     would refuse */
  var f;
@@ -6566,7 +6632,7 @@ function stRelPanel(){
   var ids=M.sel.map(function(n){return n.i;}), storyT=M.fromLast?STV.lastT:null;
   if(!M.bank){
    var entries=(CURP&&CURP.story&&CURP.story.entries)||[];
-   var entry=M.fromLast?entries.find(function(item){return item.t===storyT;}):{text:ST_TEXT,verdicts:SRC_VERDICTS};
+   var entry=M.fromLast?entries.find(function(item){return item.t===storyT;}):{text:ST_TEXT,verdicts:SRC_VERDICTS,placed:stPlacedNow()};
    if(!srcStoryReleaseIntegrity(entry,ids).ok){
     stRelPanel();
     status('The reading changed. Review the current Release selection.', 'fail');

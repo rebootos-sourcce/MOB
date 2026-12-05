@@ -1,5 +1,6 @@
 {
   "about": [
+    "Raised 5 December: srcchat 215 to 232, with the place a person says moving the charge there and the release asking which addresses fit (PLACE MOVES, tests/srcchat.js; storyPlace, engine/sniff.js; stRelModel, ui/storyui.js). Read off a local run under tools/gate-lock.sh on this change rebased onto main 31330944: 232 passed, 0 failed. Seven of the 17 are this change's own section, red on the build before it (the entry had no placed, every address stayed at the solar plexus, three came up ticked); the other ten came with the ask-where change at 7b81e707, whose run read 225, and were inside the old slack.",
     "Added 5 December: avharm 41, for tests/avharm.js (Avatar Stage 3b, ui/avharm.js: the Harmonics strip, the pill glyph, Play on a real AudioContext and every way it ends, Source AI's milestone lines and the next door). Read off a clean local run under tools/gate-lock.sh, 41 passed, 0 failed. Its door block was checked against the run before its fixture fix first: 37 passed, 3 failed, because the fixture is a worked example and the door is withheld from one. Wired into deploy.yml's gates-browser matrix and tools/workflow-lint.py's BROWSER table in the same change.",
     "Raised 5 December, Release round three: relwire 47 to 55 and relvoice 42 to 70, read off this round's green runs (relwire 55 passed, 0 failed; relvoice 70 passed, 0 failed). relwire's new R3.6 group failed on the build before it first; relvoice's new L and Q groups failed at L1 and Q2 on the build before it first.",
     "Lowered 3 December: whats-running-card 40 to 31, the nine percent sign refusals removed (eight signs in SAME, the per mille footer) when the owner asked for the numbers on the post.",
@@ -204,7 +205,7 @@
     "journey2": 140,
     "onboarding2": 244,
     "sniffpage": 74,
-    "srcchat": 215,
+    "srcchat": 232,
     "source-alpha-flow": 63,
     "practitioner": 65,
     "release-screen": 237,

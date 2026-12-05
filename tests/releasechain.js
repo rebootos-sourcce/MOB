@@ -148,11 +148,23 @@ const ev = async (page, fn, arg) => { try { return await page.evaluate(fn, arg);
         p.imprints.forEach(function (im) { var n = BY[im.node]; if (!im.inferred && n && n.cf && out.indexOf(n.i) < 0) out.push(n.i); });
         return out; }, text);
       await commit(page, text);
-      const r = await ev(page, () => { var M = stRelModel(); return M.sel.map(function (n) { return n.i + ' ' + n.k + ' (' + n.cf + ')'; }); });
+      /* ASKED, NOT PICKED, 5 December (stRelModel, ui/storyui.js): what the
+         words reached is offered as a question with nothing ticked, and
+         Release stays off until the person ticks. So the offer is read
+         first, then every row is pressed the way a person presses it, and
+         only then is what runs read. On the build before that change the
+         first check here was red: three rows came up ticked and Release live. */
+      const asked = await ev(page, () => { setTab(TAB.IMPRINTS); render(); var M = stRelModel(), g = document.getElementById('strun');
+        return { ask: M.ask, take: M.take.map(function (n) { return n.i; }), sel: M.sel.length,
+          q: (document.getElementById('strlask') || {}).textContent || null, off: !!(g && g.disabled) }; });
+      ok(asked && asked.ask === true && asked.take.length > 0 && asked.sel === 0 && asked.off === true && !!asked.q,
+        k + ': the release asks which of what the words reached, with nothing ticked and Release off: ' + J(asked));
+      const r = await ev(page, () => { [].slice.call(document.querySelectorAll('#strel [data-rq]')).forEach(function (b) { b.click(); });
+        var M = stRelModel(); return M.sel.map(function (n) { return n.i + ' ' + n.k + ' (' + n.cf + ')'; }); });
       const ids = Array.isArray(r) ? r.map(s => +s.split(' ')[0]) : [];
       /* only what the words named runs, when they named anything at all */
       const want = named.length ? ids.every(i => named.indexOf(i) >= 0) : true;
-      ok(ids.length > 0 && want, k + ': runs ' + J(r) + ', and the words named ' + J(named));
+      ok(ids.length > 0 && want && asked && ids.length === asked.take.length, k + ': once ticked, runs exactly the ticked ' + J(r) + ', and the words named ' + J(named));
       ok(errs.length === 0, k + ': no page error' + (errs.length ? ': ' + errs[0] : ''));
       await ctx.close();
     }
@@ -184,6 +196,8 @@ const ev = async (page, fn, arg) => { try { return await page.evaluate(fn, arg);
       const s6 = await ev(page, () => {
         REL_WORD_S = 0.0004; REL_GAP_S = 0.001; REL_HEAD_S = 0; REL_FRAME_S = 0;
         CURP.ui.voice = true; CURP.ui.tone = false;
+        /* the person ticks what the release asked about (ASKED, NOT PICKED) */
+        [].slice.call(document.querySelectorAll('#strel [data-rq]')).forEach(function (b) { b.click(); });
         var M = stRelModel(); relPick(M.sel.map(function (n) { return n.i; }), M.fromLast && STV.lastT ? { story_t: STV.lastT } : null);
         var d = document.getElementById('reldose'); d.value = '3'; d.dispatchEvent(new Event('change'));
         var g = document.querySelector('#rel .rel-gsum'), b = g ? g.querySelectorAll('b') : [];

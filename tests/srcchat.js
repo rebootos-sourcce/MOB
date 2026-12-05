@@ -1537,6 +1537,35 @@ require('./net.js').guardBrowser(browser);
     await q.cx.close();
   }
 
+  console.log('\n=== PLACE MOVES, 5 December: the place they answer moves the charge there, and the release asks which ===');
+  /* The follow up the section above left open: the answer was said back
+     and moved nothing. Failing first on the build before this: the entry
+     had no placed, every address stayed at the solar plexus, and the
+     release came up with three of them ticked. */
+  {
+    const q = await open(browser, 1600, 1000);
+    await q.evaluate(() => { STV.dash = true; stRender(); });
+    for (const t of ['I was furious at him.', 'He yelled at me in front of everyone.', 'I am still furious tonight.', 'In my chest.']) {
+      await q.evaluate(t => srcTurnCommit(t), t); await q.waitForTimeout(120); }
+    const asked = await q.evaluate(() => SRC_CHAT.some(r => r.w === 'src' && /Where do you feel it/.test(r.q || '')));
+    ok(asked, 'the fixture: Source AI asked where before the answer');
+    const r = await q.evaluate(() => { stCommit(); setTab(TAB.IMPRINTS); render();
+      const e = CURP.story.entries[CURP.story.entries.length - 1], M = stRelModel(), g = document.getElementById('strun');
+      return { placed: e.placed || null, bands: e.bands, take: M.take.map(n => n.b), ask: M.ask, sel: M.sel.length, off: !!(g && g.disabled),
+        addr: Object.keys(S.addr).filter(k => S.addr[k] > 0).map(k => BY[k].b) }; });
+    ok(JSON.stringify(r.placed) === JSON.stringify([{ seat: 'solar', at: 'heart', w: 'chest' }]), 'the entry keeps where they said: ' + JSON.stringify(r.placed));
+    ok(r.addr.length > 0 && r.addr.every(b => b === 'Heart') && r.bands.heart > 0 && !r.bands.solar, 'and the charge lands there, not where the word is seated: ' + JSON.stringify({ addr: r.addr, bands: r.bands }));
+    ok(r.take.length > 0 && r.take.every(b => b === 'Heart') && r.ask === true && r.sel === 0 && r.off, 'the release offers those addresses as a question, none ticked, Release off: ' + JSON.stringify(r));
+    const t = await q.evaluate(() => { const b = document.querySelector('#strel [data-rq]'); b.click(); const g = document.getElementById('strun');
+      return { sel: stRelModel().sel.map(n => n.i), on: +document.querySelector('#strel [data-rq]').getAttribute('data-rq'), off: !!(g && g.disabled) }; });
+    ok(t.sel.length === 1 && t.sel[0] === t.on && !t.off, 'one tick is one address in the release, and Release comes on: ' + JSON.stringify(t));
+    const v = await q.evaluate(() => { const x = validateProfile(JSON.parse(JSON.stringify(CURP)));
+      return x.ok && JSON.stringify(x.profile.story.entries.at(-1).placed); });
+    ok(v === JSON.stringify([{ seat: 'solar', at: 'heart', w: 'chest' }]), 'and it crosses the boundary as written: ' + v);
+    ok(!q.errs.length, 'no page errors: ' + q.errs.join(' | '));
+    await q.cx.close();
+  }
+
   console.log('\n=== SK13 and SK2, 29 November: the first reply says the weight registered once, and an unclear feeling is asked about ===');
   {
     const q = await open(browser, 1600, 1000);

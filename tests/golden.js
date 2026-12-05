@@ -848,8 +848,14 @@ async function door(browser, SITE, cut, giftAt) {
   ok(await page.evaluate(() => S.tab === TAB.IMPRINTS), 'the Imprints door opens the bank and the release');
   await page.evaluate(SHRINK);
   await page.evaluate(() => { const d = document.getElementById('strdose'); if (d) { d.value = '1'; d.dispatchEvent(new Event('change')); } });
+  /* ASKED, NOT PICKED, 5 December: the places the story reached come up as
+     a question with none ticked, and the person ticks them */
+  const offer = await page.evaluate(() => ({ rows: document.querySelectorAll('#strel [data-rq]').length,
+    on: document.querySelectorAll('#strel [data-rq][aria-pressed="true"]').length, q: !!document.getElementById('strlask') }));
+  ok(offer.rows > 0 && offer.on === 0 && offer.q, 'the release panel asks which of the places the story reached, none ticked, ' + J(offer));
+  await page.evaluate(() => { [].slice.call(document.querySelectorAll('#strel [data-rq]')).forEach(b => b.click()); });
   const sel = await page.evaluate(() => document.querySelectorAll('#strel [data-rq][aria-pressed="true"]').length);
-  ok(sel > 0, 'the release panel offers the places the story reached, ' + sel);
+  ok(sel === offer.rows, 'and each one ticked is in the release, ' + sel);
   ok(await Q.click('#strun'), 'Run release is there to press', 'no way to start a release');
   const doneQ = await Q.runDone();
   const runQ = await page.evaluate(() => ({ phase: typeof RUN !== 'undefined' ? RUN.phase : null, id: typeof RUN !== 'undefined' ? RUN.id : null }));

@@ -484,6 +484,34 @@ function srcPlaceReady(L,text,target,o){
  var back=c.mentions>=2||c.earlier>0||c.state==='confirmed'||c.state==='supported';
  if(!back)return {ok:false, why:'the feeling has not come back yet'};
  return {ok:true, why:n+' things said, and the feeling came back'};}
+/* WHAT THE ANSWERS MOVE, 5 December, the entry's placed (storyPlace, engine/
+   sniff.js; vEntryPlaced, engine/schema.js). answers is each body question
+   Source AI asked and the person's next turn under it, as {seat, text}: the
+   seat the question was about and the words that answered it. Only an answer
+   to that question counts, never a place word anywhere in the entry, because
+   only there is it plain which feeling the place is about: "I am furious.
+   My chest hurts from the gym." names a chest and says nothing about where
+   the fury sits.
+
+   A row is written only when the answer moves something. A place word at
+   the seat already read is the person agreeing, and moves nothing. An
+   answer whose place words sit at two different seats moves nothing either,
+   the rule scanStory already keeps for a sensation between two places:
+   picking one would be the instrument choosing where the person meant. A
+   place word with no seat, back or hands, moves nothing, the reason
+   srcPlaceSaid gives. The first answer about a seat is the one kept, since
+   Source AI asks once (srcPlaceReady). Pure, and reads only what it is
+   handed. */
+function srcPlaceMoves(answers){
+ var out=[], seen={};
+ (answers||[]).forEach(function(a){
+  if(!a||!K2BAND[a.seat]||seen[a.seat])return;
+  var ps=srcPlaceSaid(a.text), seats=Object.keys(ps.seats);
+  if(!seats.length)return;
+  seen[a.seat]=1;
+  if(seats.length>1||seats[0]===a.seat)return;
+  out.push({seat:a.seat, at:seats[0], w:ps.seats[seats[0]]});});
+ return out;}
 
 /* ============================================================
    WHAT A PERSON DOES, READ AS BEHAVIOUR AND NEVER AS A SEAT. TASKS.md SK3,

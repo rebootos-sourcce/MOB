@@ -1077,7 +1077,7 @@ function vRitual(errs,i,x){
    "story.entries[0] may not carry ob". The closed set did its job, which is
    to refuse what nobody declared. The defect was a writer that shipped
    without a rule here, so the rule now sits beside the list it extends. */
-var ENT_KEYS=['t','text','imprints','bands','lex','asked','ob','verdicts'];
+var ENT_KEYS=['t','text','imprints','bands','lex','asked','ob','verdicts','placed'];
 /* WHAT ONBOARDING WRITES, read off obCommit in ui/onboard.js and nowhere else:
 
      pick    which of OB_STARTS the person picked, by position, or null
@@ -1174,6 +1174,44 @@ function vEntryVerdicts(errs,path,x){
   if(errs.length>b0)return;
   seen[r.seat]=1; out.push(q);});
  return errs.length>bad?null:out;}
+/* WHERE THE PERSON SAID IT SITS, 5 December. The writer is srcPlaceMoves in
+   engine/sourceai.js and nothing else, read off it:
+
+     seat   the sniffer's seat key the body question was about (K2BAND)
+     at     the seat key the person's place word sits at, never seat itself,
+            because the writer keeps no row for an answer that moves nothing
+     w      their place word, a string, as typed or said
+
+   w is not checked against today's place table. The table is the lexicon's
+   and moves with it (lex, above, is the stamp for that), so a word seated
+   when the entry was written and not seated by a later build is still what
+   the person said; refusing it would refuse the record for a change the
+   person never made. storyPlace reads seat and at, and w only to carry it.
+
+   Every other rule is vEntryVerdicts'. Missing is an older entry, or one
+   where nobody was asked or the answer moved nothing, and stays missing:
+   filling it would claim the person said where. A seat repeated is refused
+   by name, because the writer keeps one row a seat. */
+var ENT_PLACED_KEYS=['seat','at','w'];
+function vEntryPlaced(errs,path,x){
+ if(!Array.isArray(x)){errs.push(path+' is not a list'); return null;}
+ var max=Object.keys(K2BAND).length;
+ if(x.length>max){errs.push(path+' holds '+x.length+', which is more than the '+max+' points there are'); return null;}
+ var bad=errs.length, out=[], seen={};
+ x.forEach(function(r,j){
+  var rp=path+'['+j+']';
+  if(!r||typeof r!=='object'||Array.isArray(r)){errs.push(rp+' is not an object'); return;}
+  var b0=errs.length;
+  vKeys(errs,rp,r,ENT_PLACED_KEYS);
+  if(!K2BAND[r.seat])errs.push(rp+'.seat names no point: '+r.seat);
+  else if(seen[r.seat])errs.push(rp+' repeats '+r.seat);
+  if(!K2BAND[r.at])errs.push(rp+'.at names no point: '+r.at);
+  else if(r.at===r.seat)errs.push(rp+'.at is the seat it was read at, which moves nothing: '+r.at);
+  var w=vStr(errs,rp+'.w',r.w);
+  if(w!==null&&!w.trim())errs.push(rp+'.w is empty');
+  if(errs.length>b0)return;
+  seen[r.seat]=1; out.push({seat:r.seat, at:r.at, w:w});});
+ return errs.length>bad?null:out;}
 function vEntry(errs,i,x){
  var path='story.entries['+i+']';
  if(!x||typeof x!=='object'||Array.isArray(x)){errs.push(path+' is not an object'); return null;}
@@ -1252,6 +1290,11 @@ function vEntry(errs,i,x){
  if(x.verdicts!==undefined){
   var vd=vEntryVerdicts(errs,path+'.verdicts',x.verdicts);
   if(vd)q.verdicts=vd;}
+ /* WHERE THE PERSON SAID IT SITS, 5 December. Missing stays missing:
+    vEntryPlaced above says why. */
+ if(x.placed!==undefined){
+  var pl=vEntryPlaced(errs,path+'.placed',x.placed);
+  if(pl)q.placed=pl;}
  return q;}
 /* AN OLDER AVATAR GAINS WHAT THE BLANK CARRIES, round RB, and nothing it
    already holds is touched. Called where a record is filled, so a profile in
