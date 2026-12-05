@@ -124,6 +124,11 @@ BROWSER = {
 # added to deploy.yml's gates-browser matrix but left out of this registry
 # the day it landed, failing R2 on the very next build.
     'srclinepage':   ('node tests/srclinepage.js', 20),
+# Stage 7, Source AI's written replies, 5 December: the real-browser half
+# (srcmodel runs headless in gates-fast). The same miss as srclinepage above,
+# made again: added to the gates-browser matrix and not here, and R2 failed
+# gates-fast on the pull request's first run.
+    'srcmodelpage':  ('node tests/srcmodelpage.js', 20),
     'source-alpha-flow': ('node tests/source-alpha-flow.js', 20),
     'practitioner':  ('node tests/practitioner.js', 20),
     'release-screen': ('node tests/release-screen.js', 20),
