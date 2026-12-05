@@ -96,7 +96,7 @@ const TEXT='I was furious and ashamed and I could not stop going over it. I said
   const examples=await pg.evaluate(()=>PEOPLE.map((p,i)=>({i:i,nm:p.nm,you:!!p.you})).filter(p=>!p.you));
   ok(examples.length>0,'the roster has examples to measure, read off PEOPLE: '+examples.length);
 
-  let enabledReleasePresses=0;
+  let selectedPreviewChecks=0;
   for(const ex of examples){
    const r=await pg.evaluate(async a=>{
     const i=a.i, TEXT=a.T, wait=ms=>new Promise(res=>setTimeout(res,ms));
@@ -143,35 +143,23 @@ const TEXT='I was furious and ashamed and I could not stop going over it. I said
     /* the release is the Imprints page's since 27 November, so it is read
        there and the Journal put back for the commit below */
     setTab(TAB.IMPRINTS); await wait(30);
-    /* The 1 December ruling shows Release even on examples. Exercise
-       the real button, not only a later direct relBegin call. */
-    const rawBefore=STORE.get(PKEY), fpBefore=fp();
-    let go=document.getElementById('strun');
-    // An empty selection is not a test of the enabled Release control.
-    // Select a real bank pill if one is reachable, through its own handler.
-    let chosen=null;
-    if(go&&go.disabled){
+    /* The latest owner ruling restores the preview, never the live button.
+       Prove it stays a preview even with a real bank selection, and that
+       selecting changes no record or stored bytes. */
+    const rawBefore=STORE.get(PKEY), fpBefore=fp(), phaseBefore=RUN.phase;
+    const preview=()=>!document.getElementById('strun')&&
+     ((document.querySelector('#strel .show-note')||{}).textContent||'')===line('release');
+    const before=preview(); let chosen=null;
+    if(stRelModel().sel.length===0){
      const pill=[...document.querySelectorAll('#imp button[data-imp]')].find(e=>!e.disabled&&BY[+e.dataset.imp]?.cf);
-     if(pill){chosen=pill.dataset.imp; pill.click(); await wait(30); go=document.getElementById('strun');}
+     if(pill){chosen=pill.dataset.imp; pill.click(); await wait(30);}
     }
-    const noNote=!document.querySelector('#strel .show-note');
-    let safePress=false;
-    if(go&&go.disabled){safePress=chosen===null&&stRelModel().sel.length===0;}
-    else if(go){
-     out.ctl.releasePressed=true;
-     clear(); go.click(); await wait(60);
-     const preview=document.querySelector('#rel .rel-show');
-     const refused=st().t===line('release');
-     const reading=!!preview&&preview.textContent===line('release');
-     safePress=(refused||reading)&&!document.getElementById('relgo')&&
-      (RUN.phase==='idle'||RUN.phase==='pick');
-     if(reading)relClose();
-     clear();
-    }
+    out.ctl.selectedPreview=stRelModel().sel.length>0&&preview();
+    const after=preview();
     if(chosen!==null&&IMP_PICK[+chosen]){
-     const pill=document.querySelector('#imp button[data-imp="'+chosen+'"]'); if(pill)pill.click();
+     const pill=document.querySelector('#imp button[data-imp="'+chosen+'"]'); if(pill){pill.click(); await wait(30);}
     }
-    out.ctl.strun=!!go&&noNote&&safePress&&fp()===fpBefore&&STORE.get(PKEY)===rawBefore&&CURP===rec0;
+    out.ctl.strun=before&&after&&preview()&&RUN.phase===phaseBefore&&fp()===fpBefore&&STORE.get(PKEY)===rawBefore&&CURP===rec0;
     setTab(TAB.STORY); await wait(30);
     /* 3 . the story commit, the way the button calls it */
     clear(); ST_TEXT=TEXT; ST_PARSED=parseStory(TEXT);
@@ -231,8 +219,8 @@ const TEXT='I was furious and ashamed and I could not stop going over it. I said
    /* 2 */
    ok(r.ctl.story,tier+' / '+r.nm+': the Story journal is the preview line, with no box, Talk, Record or Commit');
    ok(r.ctl.face,tier+' / '+r.nm+': Source\'s face is mounted in #stuni over the preview line, not parked');
-   ok(r.ctl.strun,tier+' / '+r.nm+': the Imprints Release control is visible and a press cannot begin or mutate an example, '+JSON.stringify({pressed:!!r.ctl.releasePressed}));
-   if(r.ctl.releasePressed)enabledReleasePresses++;
+   ok(r.ctl.strun,tier+' / '+r.nm+': the Imprints Release preview has no live button before or after selection and changes no record, '+JSON.stringify({selected:!!r.ctl.selectedPreview}));
+   if(r.ctl.selectedPreview)selectedPreviewChecks++;
    ok(r.ctl.card&&r.ctl.begin,tier+' / '+r.nm+': the release card opens as a reading and offers no Begin, '+JSON.stringify({card:r.ctl.card,begin:r.ctl.begin}));
    ok(r.ctl.intake,tier+' / '+r.nm+': the Intake answers are drawn disabled under the preview line');
    /* 3 */
@@ -248,7 +236,7 @@ const TEXT='I was furious and ashamed and I could not stop going over it. I said
     :'Open your own profile to run it.';
    ok(r.line.endsWith(' '+tail),tier+' / '+r.nm+': the second sentence is the sight table\'s for '+tier+', '+JSON.stringify(r.line));}
 
-  ok(enabledReleasePresses>0,tier+': at least one enabled Imprints Release control was actually pressed, '+enabledReleasePresses);
+  ok(selectedPreviewChecks>0,tier+': at least one real selected example remains a Release preview, '+selectedPreviewChecks);
   /* 5 . the own record is untouched by every visit */
   const own1=await pg.evaluate(nm=>{
    const raw=STORE.get(PKEY); let all=[]; try{all=JSON.parse(raw)||[];}catch(e){}

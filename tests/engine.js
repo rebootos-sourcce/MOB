@@ -1960,6 +1960,28 @@ g('18b \u00b7 undo');
     and the next group reads an empty field */
  E.undoPop();
  E.undoClear();
+ /* A RELEASE IS UNDONE WITH ITS CREDIT, 4 December. The release writes the
+    meter (the lines it opened, the dated firsts, the lifetime counts) and one
+    history row after its undoPush. The entry took neither, so an undone
+    release left the lines counted and the row in the history while the
+    Avatar's hover said undo restores meter.unique. Measured before the fix:
+    the meter and the one row identical before and after the undo. The write
+    is the same sequence ui/release.js runs, in the same order. */
+ E.pImport(JSON.stringify(E.blankProfile('history release')));
+ const pr=E.current(), m0=JSON.stringify(pr.meter), h0=pr.history.length;
+ const rk=[E.NODES[0].i+':limit',E.NODES[0].i+':truth'];
+ E.undoPush('the release at 1 addresses');
+ E.meterRun(pr,rk); pr.meter.relLines=(pr.meter.relLines||0)+2;
+ E.meterFirst(pr,'addr:'+E.NODES[0].i,'a first');
+ E.pSaveSnap();
+ const m1=JSON.stringify(pr.meter), h1=pr.history.length;
+ ok(m1!==m0&&h1===h0+1,'the release opened lines, dated a first and wrote a row, '+m1);
+ E.undoPop();
+ ok(JSON.stringify(E.current().meter)===m0,'undoing it takes the lines, the first and the counts back, '+JSON.stringify(E.current().meter));
+ ok(E.current().history.length===h0,'and the history row, '+E.current().history.length+' rows against '+h0);
+ E.redoPop();
+ ok(JSON.stringify(E.current().meter)===m1&&E.current().history.length===h1,'and redo puts both back');
+ E.undoClear();
 }
 
 g('19a \u00b7 the roster covers the scale');
@@ -3074,14 +3096,16 @@ g('23 \u00b7 the plan. what it grants, what it lets you see, and what it refuses
  ok(seen('four')===seen('three'),'tier four sees what tier three sees, and buys the lead suite instead');
  /* the three that are not rungs. The registers are the point cloud, ruled tier
     three by the owner on 1 October. The Kundalini is ruled tier two and has no
-    surface yet, so it answers planSees and no copy mentions it. The masks are
-    PROPOSED at tier three and still open. */
+    surface yet, so it answers planSees and no copy mentions it. The masks were
+    proposed at tier three until his 3 December ruling, "The masks, let's have
+    it open to everyone": their row left the table, which is what a tier
+    sells, so no tier names them and no lock can ask for them. */
  ok(!planSees(mk('free'),'reg')&&!planSees(mk('two'),'reg')&&planSees(mk('three'),'reg')&&planSees(mk('four'),'reg'),
   'the registers, the point cloud, need tier three');
  ok(!planSees(mk('one'),'kund')&&planSees(mk('two'),'kund')&&planSees(mk('four'),'kund'),
   'the Kundalini needs tier two, as ruled');
- ok(!planSees(mk('two'),'mask')&&planSees(mk('three'),'mask')&&planSees(mk('four'),'mask'),
-  'the masks need tier three');
+ ok(!SIGHT.some(g=>g.k==='mask')&&planNeed('mask')===null,
+  'the masks are no tier\'s to sell: no row in SIGHT and no tier that opens them');
  /* A LAPSED OR UNKNOWN PLAN READS AS FREE, through planOf, the way it does for
     the allowance. The failure this holds is a cancelled tier three still
     seeing hyper complexes. */
@@ -3104,7 +3128,9 @@ g('23 \u00b7 the plan. what it grants, what it lets you see, and what it refuses
  ok(planNeed('hy').k==='three'&&planNeed('nonsense')===null,'planNeed names the tier row, or null for a key it does not hold');
  const ps=planSight(mk('one'));
  ok(ps.tier==='one'&&ps.sees.sab===true&&ps.sees.cx===false&&!ps.all,'planSight says the rung in force and what it sees');
- ok(ps.locked.map(g=>g.k).join()==='cx,hy,sup,reg,mask','and what is locked, in table order, got '+ps.locked.map(g=>g.k).join());
+ /* the Avatar's three layers joined the table on 5 December (AVF-15, the 18
+    November ruling in DECISIONS.md), after the registers and in tier order */
+ ok(ps.locked.map(g=>g.k).join()==='cx,hy,sup,reg,torus,aura,ebody','and what is locked, in table order, got '+ps.locked.map(g=>g.k).join());
  ok(SIGHT.filter(g=>g.built===false).map(g=>g.k).join()==='kund'&&planSight(null).locked.every(g=>g.k!=='kund'),
   'a row with no surface is in the table and in planSees but is never offered as a lock');
  ok(planSight(mk('four')).all&&planSight(mk('four')).locked.length===0,'tier four has nothing locked');
@@ -3112,21 +3138,29 @@ g('23 \u00b7 the plan. what it grants, what it lets you see, and what it refuses
  /* WHAT A TIER ADDS reads off the same table, so the tiers page types none of it */
  ok(planAdds('free').length===0,'free adds nothing, it is the floor');
  ok(planAdds('one').map(g=>g.k).join()==='sab','tier one adds saboteurs');
- ok(planAdds('two').map(g=>g.k).join()==='cx','tier two adds complexes, and not the Kundalini, which has no surface to sell');
- ok(planAdds('three').map(g=>g.k).join()==='hy,sup,reg,mask','tier three adds hyper complexes, super complexes, the registers and the masks');
- ok(planAdds('four').length===0,'tier four adds no sight over tier three');
- ok(planSeesAt('three').length===SIGHT.filter(g=>g.built!==false).length&&planSeesAt('free').length===0&&planSeesAt('nonsense').length===0,
+ /* CHANGED 5 December, named: the Avatar's torus, auric field and energy body
+    are tier two, three and four, the 18 November ruling (DECISIONS.md "The
+    Avatar tiers"), built in Stage 3a. Before them tier four added nothing. */
+ ok(planAdds('two').map(g=>g.k).join()==='cx,torus','tier two adds complexes and the torus, and not the Kundalini, which has no surface to sell');
+ ok(planAdds('three').map(g=>g.k).join()==='hy,sup,reg,aura','tier three adds hyper complexes, super complexes, the registers and the auric field');
+ ok(planAdds('four').map(g=>g.k).join()==='ebody','tier four adds the energy body and nothing else');
+ ok(planSeesAt('four').length===SIGHT.filter(g=>g.built!==false).length&&planSeesAt('three').length===SIGHT.filter(g=>g.built!==false).length-1
+  &&planSeesAt('free').length===0&&planSeesAt('nonsense').length===0,
   'what a tier sees is every built row at or below it, and a tier that does not exist sees none');
+ ok(['torus','aura','ebody'].every(k=>SEE_ORDER.indexOf(k)<0),'the Avatar\'s layers are not rungs, so no reading is emptied for them');
  ok(E.planLockedSay(['sab','cx','kund','reg'])==='saboteurs, unlocked on tier one and above; complexes, unlocked on tier two and above; the registers, unlocked on tier three and above',
   'a locked clause is grouped by the tier that unlocks it, and leaves out what has no surface');
- ok(E.planSightSay(null)==='your own reading, without what is running it'&&E.planSightSay(mk('two'))==='your own reading, with saboteurs and complexes',
+ ok(E.planSightSay(null)==='your own reading, without what is running it'&&E.planSightSay(mk('two'))==='your own reading, with saboteurs, complexes and the torus',
   'what a plan sees is said as one clause, off the table');
  ok(!SIGHT.some(g=>/\b(level|rank|better|worse|behind|lower)\b/i.test(g.what)),
   'no lock sentence says a locked tier is a lower level of the person, only that the view is part of a tier');
  const nx=planNextSight(null);
  ok(nx&&nx.to.k==='one'&&nx.adds.map(g=>g.k).join()==='sab','from free the next rung of sight is tier one, saboteurs');
  ok(planNextSight(mk('one')).to.k==='two'&&planNextSight(mk('two')).to.k==='three','and each step names the next rung that adds something');
- ok(planNextSight(mk('three'))===null&&planNextSight(mk('four'))===null,'at tier three there is no next rung of sight to sell');
+ /* tier four adds the energy body since 5 December and is still closed
+    until built (planBuyable), so tier three is still offered nothing */
+ ok(planNextSight(mk('three'))===null&&planNextSight(mk('four'))===null&&planAdds('four').length>0&&!E.planBuyable('four'),
+  'at tier three there is no next rung of sight to sell, because tier four cannot be bought yet');
  ok(planNextSight({tier:'three',status:'canceled'}).to.k==='one','a lapsed tier three is offered tier one, the rung it actually stands on');
  /* THE GIFT SEES EVERYTHING, AND IS STILL NOT A TIER. The ruling is
     DECISIONS.md, "100 patterns, free, with everything visible", kept at round
@@ -3147,14 +3181,14 @@ g('23 \u00b7 the plan. what it grants, what it lets you see, and what it refuses
   const g=planSight(null,true);
   ok(g.all&&g.locked.length===0&&SIGHT.every(r=>g.sees[r.k]===true),'inside the gift every row of SIGHT is seen and nothing is locked');
   ok(g.tier==='free'&&g.gift===true&&planOf(null).k==='free','and the rung in force is still free: the gift opens sight and moves nobody up the ladder');
-  ok(SEE_ORDER.every(r=>planSees(null,r,true))&&planSees(null,'reg',true)&&planSees(null,'mask',true),
-   'saboteurs, complexes, hyper complexes, super complexes, the registers and the masks are all visible on the gift');
+  ok(SEE_ORDER.every(r=>planSees(null,r,true))&&planSees(null,'reg',true),
+   'saboteurs, complexes, hyper complexes, super complexes and the registers are all visible on the gift');
   ok(planSees(null,'nonsense',true)===false,'a key SIGHT does not hold is still not visible, gift or not');
   ok(SEE_ORDER.every(r=>!planSees(null,r,false)&&!planSees(null,r)),'with the gift spent, or not asked, free sees exactly what it saw before');
-  ok(planSight(mk('one'),true).all&&planSight(mk('one'),false).locked.map(x=>x.k).join()==='cx,hy,sup,reg,mask',
+  ok(planSight(mk('one'),true).all&&planSight(mk('one'),false).locked.map(x=>x.k).join()==='cx,hy,sup,reg,torus,aura,ebody',
    'a paid tier inside the gift sees everything, and after it sees its own rung');
   ok(planNextSight(null,true)===null&&planNextSight(null,false).to.k==='one','inside the gift there is no next rung of sight to name');
-  ok(E.planSightSay(null,true)==='your own reading, with saboteurs, complexes, hyper complexes, super complexes, the registers and the masks, while your gift lasts',
+  ok(E.planSightSay(null,true)==='your own reading, with saboteurs, complexes, hyper complexes, super complexes, the registers, the torus, the auric field and the energy body, while your gift lasts',
    'what the gift sees is said off the table, '+E.planSightSay(null,true));
   ok(planUpgrade(null)&&planUpgrade(null).to.k==='one'&&E.planBuyable('one')&&!E.planBuyable('gift'),
    'the gift buys nothing and is never bought: the ladder and checkout read the plan alone');}
@@ -3302,7 +3336,7 @@ g('23 \u00b7 the plan. what it grants, what it lets you see, and what it refuses
  const up=planUpgrade(t1);
  ok(up&&up.to.k==='two'&&up.ground===400,'an upgrade names the next tier and the ground');
  ok(/more of new ground/.test(up.say),'and says it as what it buys');
- ok(up.sight.map(g=>g.k).join()==='cx'&&/and it shows you your complexes/.test(up.say),
+ ok(up.sight.map(g=>g.k).join()==='cx,torus'&&/and it shows you your complexes and the torus/.test(up.say),
   'and what the next rung lets you see, off the table, got '+up.say);
  ok(!/miss|lose|locked out|only/i.test(up.say),'never as what a person is short of');
  ok(planUpgrade({tier:'four',status:'active'})===null,'with nothing to sell at the top');
@@ -6770,7 +6804,7 @@ g('40 · the seat tone is the seat\'s own, and it is off until turned on');
   'a profile saved before the switch existed loads with it off, filled from the blank');
  const register=E.releaseRegister;
  const rows=NODES.map(n=>({n,l:register(n,'linear'),h:register(n,'harmonic')}));
- const valid=rows.every(({n,l,h})=>/^Field/.test(n.b)?l.hz===null&&h.hz===null:
+ const valid=rows.every(({n,l,h})=>/^Field/.test(n.b)?l.hz===E.FIELDHZ[n.i]&&h.hz===l.hz:
   [l.hz,h.hz].every(hz=>Number.isFinite(hz)&&hz>=396&&hz<=963));
  const different=rows.filter(({l,h})=>l.hz!==h.hz).length;
 
@@ -6783,15 +6817,24 @@ g('40 · the seat tone is the seat\'s own, and it is off until turned on');
   (i===0||(a.y>anchors[i-1].y&&a.hz<anchors[i-1].hz))),
   'acoustic register has seven strictly ordered reference anchors');
  ok(rows.every(({n,l,h})=>l.source===h.source&&(/^Field/.test(n.b)?
-  l.source==='field-unassigned':l.source==='seat-fallback'||sources.test(l.source))),
+  l.source==='field-anchor':l.source==='seat-fallback'||sources.test(l.source))),
   'both models agree on coordinate, fallback or field provenance');
  ok(rows.filter(({l})=>l.source==='seat-fallback').every(({n,l,h})=>
   l.hz===E.seatHz(n.b)&&h.hz===l.hz),'unmeasured addresses retain their canonical seat frequency');
- ok(rows.filter(({l})=>l.source.endsWith('-clamped')).every(({l,h})=>
-  (l.hz===low||l.hz===high)&&l.hz===h.hz),'clamped coordinates resolve to identical boundary anchors');
+ /* ONE TONE PER ADDRESS, ruled by the owner, 4 December. These two checks
+    held that a clamped address resolved onto its boundary anchor and that
+    the four field anchors had no carrier; the register then read 60 distinct
+    tones for 108 addresses and none for 4. A clamped address now ranks
+    inside its end interval, so it stays inside the anchors without landing
+    on one, and the field anchors continue the scale's own 111 hertz step. */
+ const meas=rows.filter(({l})=>l.source!=='seat-fallback'&&l.source!=='field-anchor');
+ ok(meas.every(({l,h})=>l.hz>low&&l.hz<high&&h.hz>low&&h.hz<high&&
+  anchors.every(a=>a.hz!==l.hz&&a.hz!==h.hz)),'a measured address never lands on a seat anchor, clamped or not');
+ ok(['linear','harmonic'].every(m=>new Set(NODES.map(n=>register(n,m).hz)).size===112),
+  'one distinct tone per address, all 112, in both models, '+['linear','harmonic'].map(m=>new Set(NODES.map(n=>register(n,m).hz)).size).join(' and '));
  ok(rows.filter(({n})=>/^Field/.test(n.b)).length===4&&
-  rows.filter(({n})=>/^Field/.test(n.b)).every(({l,h})=>l.hz===null&&h.hz===null),
-  'four field anchors have no acoustic carrier');
+  JSON.stringify(rows.filter(({n})=>/^Field/.test(n.b)).map(({n,l})=>[n.i,l.hz]))==='[[109,1074],[110,1185],[111,285],[112,174]]',
+  'the four field anchors continue the 111 hertz step past both ends, 1074 and 1185 above, 285 and 174 below');
  ok(rows.every(({l,h})=>l.hz===null||h.hz<=l.hz+.000001),
   'geometric interpolation never exceeds the linear interpolation between positive anchors');
  ok([null,{}, {i:0},{i:113},{i:1.5},{i:'1'}].every(n=>register(n,'linear')===null)&&
@@ -6813,6 +6856,9 @@ g('Sonification · shared register and semantic link contract');
 {const fs=require('fs'),path=require('path');const read=f=>fs.readFileSync(path.join(__dirname,'..','atuned_src','ui',f),'utf8');
  const r=require('./sonification-interaction.js')(read('sound.js'),read('map.js'));
  ok(r.checks>0&&r.failures===0,'sonification source interaction contract '+r.checks+' assertions');}
+
+g('Sonification · the selection harmonic scope (slice C, Insight Panel)');
+{const r=require('./sonification-scope.js')(E);ok(r.checks>0,'sonifyScope resolves from registered tones only, '+r.checks+' assertions');}
 
 g('41 · the twenty one on every history row, and a record from before still loads');
 /* Ruled 26 September, answering BW Q2: keep the twenty one law values on the
@@ -7673,8 +7719,9 @@ g('LL · practitioner mode, the switch and its integer');
  /* THE INTEGER IS APPENDED AND NOTHING BEFORE IT MOVED. Written out in full
     rather than counted, because this is the one table in the product where a
     changed value is the defect and not the product growing. Imprints, 15,
-    appended 27 November when Discover split in two. */
- ok(JSON.stringify(E.TAB)==='{"STORY":0,"SUMMARY":1,"FIELD":2,"ENERGY":3,"ANALYTICS":4,"INTAKE":5,"KNOW":6,"GAMES":7,"COMPASS":8,"SETTINGS":9,"RITUAL":10,"MASKS":11,"PRACTITIONER":12,"QUESTIONS":13,"ACCOUNT":14,"IMPRINTS":15,"ENERGETICS":16}',
+    appended 27 November when Discover split in two. Reflect, 17, appended 4
+    December, the Full view's own door beside Story, folded onto 0. */
+ ok(JSON.stringify(E.TAB)==='{"STORY":0,"SUMMARY":1,"FIELD":2,"ENERGY":3,"ANALYTICS":4,"INTAKE":5,"KNOW":6,"GAMES":7,"COMPASS":8,"SETTINGS":9,"RITUAL":10,"MASKS":11,"PRACTITIONER":12,"QUESTIONS":13,"ACCOUNT":14,"IMPRINTS":15,"ENERGETICS":16,"REFLECT":17}',
   'Practitioner is 12 and every integer before it holds its value, '+JSON.stringify(E.TAB));
 }
 
@@ -13500,6 +13547,352 @@ g('the Field colours a saboteur at the seat its charge sits in, not its first ad
  const offStale=OFF.filter(f=>FIRST.test(read(f)));
  ok(offStale.length===0,'no surface off the Field seats a pattern at its first address either: '+JSON.stringify(offStale));
  ok(OFF.every(f=>/patSeat\(/.test(read(f))),'and each of them asks patSeat');
+}
+
+g('Quick Release receipts on the record (meter.qr), 4 December');
+/* QUICK RELEASE SPENDS FROM THE ONE METER AND KEEPS A RECEIPT PER RUN. Every
+   check below fails on the engine before this field: that engine has no
+   qrMeterCheck, so the first line fails, and it drops meter.qr at the
+   boundary without a word, so a broken one validated and a good one was
+   lost through every export and load. Each group runs under T, so a throw on
+   an older engine fails by name instead of stopping the suite. */
+{
+ const {blankProfile,validateProfile,loadProfile,meterKey,QR_RUNS_MAX,RUN_MAX}=E;
+ const T=(n,f)=>{try{f();}catch(e){ok(false,'the '+n+' group threw on this engine: '+((e&&e.message)||e));}};
+ ok(typeof E.qrMeterCheck==='function'&&typeof E.qrMeterFill==='function'&&QR_RUNS_MAX===200,
+  'the receipt boundary and its fill are reachable from the contract, the cap is 200');
+ /* a record that opened six lines, two runs settled on it */
+ const opened=()=>{const p=JSON.parse(JSON.stringify(blankProfile('qr1')));
+  p.meter.unique=[0,1,2,3,4,5].map(i=>meterKey(7,'Llimit',i)); p.meter.lines=6;
+  p.meter.qr={runs:[{id:'release_a',at:'2026-12-04T01:00:00.000Z',keys:4},{id:'release_b',at:'2026-12-04T02:00:00.000Z',keys:2}],lines:6};
+  return p;};
+ const refused=(p,re,m)=>{const v=validateProfile(p);
+  ok(!v.ok&&v.errs.some(e=>re.test(e)),m+', got '+JSON.stringify(v.errs));};
+ T('blank and older',()=>{
+  const b=blankProfile('qr0');
+  ok(b.meter.qr&&Array.isArray(b.meter.qr.runs)&&b.meter.qr.runs.length===0&&b.meter.qr.lines===0,
+   'a blank record carries no receipts and nought lines');
+  const old=JSON.parse(JSON.stringify(b)); delete old.meter.qr;
+  const v=validateProfile(old);
+  ok(v.ok&&v.profile.meter.qr.runs.length===0&&v.profile.meter.qr.lines===0,
+   'a record saved before the field validates and opens with the blank\'s receipts');
+  const l=JSON.parse(JSON.stringify(b)); delete l.meter.qr; loadProfile(l);
+  ok(l.meter.qr&&Array.isArray(l.meter.qr.runs)&&l.meter.qr.lines===0,'and loads with the field filled');});
+ T('round trip',()=>{
+  const v=validateProfile(opened());
+  ok(v.ok,'a record with two receipts validates: '+JSON.stringify(v.errs));
+  ok(v.ok&&JSON.stringify(v.profile.meter.qr)===JSON.stringify(opened().meter.qr),
+   'and keeps both receipts and its lines exactly, where the engine before this dropped them');});
+ T('named refusals',()=>{
+  let p=opened(); p.meter.qr=[]; refused(p,/^meter\.qr is not an object$/,'a list where the receipts go is refused by name');
+  p=opened(); p.meter.qr='x'; refused(p,/^meter\.qr is not an object$/,'and so is a string');
+  p=opened(); p.meter.qr.runs={}; refused(p,/^meter\.qr\.runs is not a list$/,'receipts that are not a list are refused by name');
+  p=opened(); p.meter.qr.paid=true; refused(p,/^meter\.qr may not carry paid$/,'a field the writer never writes is refused by name');
+  p=opened(); p.meter.qr.runs[1].keys=RUN_MAX+1; refused(p,/^meter\.qr\.runs held 1 bad row, the first: meter\.qr\.runs\[1\] keys is not a whole number/,'a receipt over the run ceiling is a bad row');
+  p=opened(); p.meter.qr.runs[0].keys=1.5; refused(p,/held 1 bad row/,'and so is a fraction of a key');
+  p=opened(); p.meter.qr.runs[0].at='yesterday'; refused(p,/runs\[0\] is not dated/,'an undated receipt is a bad row');
+  p=opened(); p.meter.qr.runs[0].id=''; refused(p,/runs\[0\] has no run id/,'a receipt with no run id is a bad row');
+  p=opened(); p.meter.qr.runs[1].id='release_a'; refused(p,/runs\[1\] repeats a run id/,'the same run twice is a bad row, since a receipt list is a set');
+  p=opened(); p.meter.qr.runs[0].text='my words'; refused(p,/runs\[0\] may not carry text/,'and a receipt carrying words is refused, so no story ever rides on one');
+  p=opened(); p.meter.qr.runs=Array.from({length:QR_RUNS_MAX+1},(_,i)=>({id:'r'+i,at:'2026-12-04T01:00:00.000Z',keys:0}));
+  refused(p,/^meter\.qr\.runs holds 201 receipts, over 200$/,'more receipts than the cap is refused by name');
+  p=opened(); p.meter.qr.lines=-1; refused(p,/^meter\.qr\.lines is -1, outside 0/,'negative lines are out of range');
+  p=opened(); p.meter.qr.lines=6.5; refused(p,/not a whole number of lines/,'fractional lines are refused, never floored');
+  p=opened(); p.meter.qr.lines=5; refused(p,/fewer than the 6 its own receipts opened/,'lines below what its receipts add to is refused');
+  p=opened(); p.meter.qr.lines=7; refused(p,/more than the 6 lines this record has opened/,'lines above what the record has opened is refused, not clamped');});
+ /* AND AN IMPORT CARRYING ONE IS REFUSED WHOLE. pImport is the boundary's
+    caller for everything a person can paste: nothing pushed, CURP unmoved. */
+ T('import refused whole',()=>{
+  const {bindStore,pNew,pImport,profiles,current,importError}=E;
+  const mem={}; bindStore(k=>mem[k]===undefined?null:mem[k],(k,v)=>{mem[k]=v;});
+  const L=profiles(); L.length=0;
+  const mine=pNew('mine'), disk=mem[E.PKEY], n=L.length;
+  const bad=opened(); bad.meter.qr.runs[0].keys=-3;
+  ok(pImport(JSON.stringify(bad))===null,'a record with a broken receipt is not imported');
+  ok(/meter\.qr\.runs held 1 bad row/.test(String(importError())),'and says which field, by name: '+importError());
+  ok(profiles().length===n&&current()===mine&&mem[E.PKEY]===disk,'nothing pushed, the current record unmoved, the disk untouched');
+  ok(pImport(JSON.stringify(opened()))!==null,'and the same record with good receipts imports');
+  bindStore(()=>null,()=>{}); profiles().length=0;});
+
+ /* QRSETTLE, THE ONE WRITER. A run id already held writes nothing; the same
+    keys under a new id are a repeat and spend nothing; the allowance moves
+    by exactly the new ground. */
+ const K=i=>meterKey(9,'Rlimit',i);
+ T('settle',()=>{
+  const {qrSettle,meterBudget}=E, p=blankProfile('qr2'), left0=meterBudget(p).left;
+  const a=qrSettle(p,'release_one',[K(0),K(1),K(2)]);
+  ok(a.settled&&!a.dup&&a.added===3&&a.fresh.length===3,'a first settlement spends its three keys: '+JSON.stringify(a));
+  ok(meterBudget(p).left===left0-3,'and the allowance falls by exactly three, '+left0+' to '+meterBudget(p).left);
+  ok(p.meter.qr.runs.length===1&&p.meter.qr.runs[0].id==='release_one'&&p.meter.qr.runs[0].keys===3&&p.meter.qr.lines===3,
+   'one receipt, the run id, the three keys it opened: '+JSON.stringify(p.meter.qr));
+  const n=p.meter.unique.length, lines=p.meter.lines;
+  const b=qrSettle(p,'release_one',[K(3),K(4)]);
+  ok(!b.settled&&b.dup===true,'the same run settled again with different keys is refused as a repeat: '+JSON.stringify(b));
+  ok(p.meter.unique.length===n&&p.meter.lines===lines&&p.meter.qr.runs.length===1&&meterBudget(p).left===left0-3,
+   'and writes nothing at all, where the key check alone would have spent the two new keys');
+  const c=qrSettle(p,'release_two',[K(0),K(1),K(2)]);
+  ok(c.settled&&c.added===0&&c.repeated===3&&meterBudget(p).left===left0-3,'the same keys under a new run id spend nothing');
+  ok(p.meter.qr.runs[1].keys===0&&p.meter.qr.lines===3,'and its receipt says it opened nothing');
+  ok(!qrSettle(p,'',[K(5)]).settled&&!qrSettle(p,'r',[]).settled&&!qrSettle(p,'r',Array.from({length:RUN_MAX+1},(_,i)=>K(i))).settled,
+   'no run id, no keys, or more than a run may spend, and nothing settles');
+  ok(p.meter.unique.length===n,'and none of those three wrote a key');
+  const v=validateProfile(JSON.parse(JSON.stringify(p)));
+  ok(v.ok&&JSON.stringify(v.profile.meter.qr)===JSON.stringify(p.meter.qr),'what qrSettle writes crosses the boundary unchanged: '+JSON.stringify(v.errs));
+  const w=blankProfile('qr3');
+  for(let i=0;i<QR_RUNS_MAX+5;i++)w.meter.qr.runs.push({id:'old'+i,at:'2026-12-01T00:00:00.000Z',keys:0});
+  qrSettle(w,'newest',[K(0)]);
+  ok(w.meter.qr.runs.length===QR_RUNS_MAX&&w.meter.qr.runs[QR_RUNS_MAX-1].id==='newest'&&w.meter.qr.runs[0].id==='old6',
+   'the receipts keep the newest 200, oldest dropped first');});
+
+ /* TWO TABS. meterMerge on its own, then the real save path with a second tab
+    writing the same record under it. */
+ T('merge',()=>{
+  const {meterMerge,qrSettle}=E;
+  const base=blankProfile('qr4'); qrSettle(base,'r0',[K(0),K(1)]);
+  const A=JSON.parse(JSON.stringify(base)), B=JSON.parse(JSON.stringify(base));
+  qrSettle(A,'ra',[K(2),K(3),K(4)]); qrSettle(B,'rb',[K(5),K(6)]);
+  const m=meterMerge(A.meter,B.meter,base.meter);
+  ok(m.unique.length===7&&[0,1,2,3,4,5,6].every(i=>m.unique.includes(K(i))),'the merge keeps every key both tabs opened: '+m.unique.length);
+  ok(m.lines===7&&m.qr.lines===7,'and counts each tab\'s work once, 2 shared plus 3 plus 2, got lines '+m.lines+' and '+m.qr.lines);
+  ok(m.qr.runs.map(r=>r.id).sort().join()==='r0,ra,rb','and every receipt, by run id, once');
+  const mx=meterMerge(A.meter,B.meter,null);
+  ok(mx.unique.length===7&&mx.qr.lines===5,'with no base the counters keep the larger, never less than either tab, got '+mx.qr.lines);
+  ok(A.meter.unique.length===5&&B.meter.unique.length===4,'and neither argument was written');
+  const self=meterMerge(A.meter,A.meter,A.meter);
+  ok(JSON.stringify(self.unique)===JSON.stringify(A.meter.unique)&&self.lines===A.meter.lines,'a meter merged with itself is itself');
+  /* AN UNDONE RELEASE STAYS UNDONE. Since main's 4a784cab undo restores the
+     meter, so a key the tab in hand removed and the other tab never touched
+     must not come back from the disk. A plain union brought it back. */
+  const was=JSON.parse(JSON.stringify(A.meter));                /* A saved its run, so the disk and base hold it */
+  const Bn=JSON.parse(JSON.stringify(was)); qrSettle({meter:Bn,plan:null},'rb2',[K(8)]);
+  const undone=JSON.parse(JSON.stringify(base.meter));         /* A then undid back to before its run */
+  const u=meterMerge(undone,Bn,was);
+  ok(![2,3,4].some(i=>u.unique.includes(K(i)))&&u.unique.includes(K(8))&&u.unique.length===3,
+   'a release one tab undid stays undone while the other tab\'s new line is kept: '+u.unique.join(' '));
+  ok(u.lines===3&&u.qr.lines===3&&!u.qr.runs.some(r=>r.id==='ra')&&u.qr.runs.some(r=>r.id==='rb2'),
+   'and its lines and its receipt go with it, got lines '+u.lines+', receipts '+u.qr.runs.map(r=>r.id).join(' '));});
+ T('two tabs through the save',()=>{
+  const {pNew,pSave,bindStore,profiles,qrSettle,PKEY,validateProfile}=E;
+  const mem={}; bindStore(k=>mem[k]===undefined?null:mem[k],(k,v)=>{mem[k]=v;});
+  const L=profiles(); L.length=0;
+  const p=pNew('twotab');
+  ok(typeof mem[PKEY]==='string','the first tab wrote its record');
+  /* the second tab: reads the disk, settles its own run, writes the whole list back */
+  const disk=JSON.parse(mem[PKEY]), q=disk.find(x=>x.id===p.id);
+  qrSettle(q,'tab-b',[K(10),K(11)]); mem[PKEY]=JSON.stringify(disk);
+  /* the first tab knows nothing of it, settles its own run and saves */
+  qrSettle(p,'tab-a',[K(20),K(21),K(22)]);
+  ok(pSave(),'the first tab\'s save lands');
+  const r=JSON.parse(mem[PKEY]).find(x=>x.id===p.id);
+  ok([10,11,20,21,22].every(i=>r.meter.unique.includes(K(i)))&&r.meter.unique.length===5,
+   'the disk holds both tabs\' spend, where the last writer used to erase the other\'s: '+r.meter.unique.join(' '));
+  ok(r.meter.qr.lines===5&&r.meter.qr.runs.map(x=>x.id).sort().join()==='tab-a,tab-b','and both receipts, five lines');
+  ok(validateProfile(r).ok,'and what it wrote still crosses the boundary');
+  ok(p.meter.unique.length===5,'the tab in hand now reads the same meter the disk does');
+  /* one tab alone writes exactly what it holds: the merge runs only when the disk moved */
+  qrSettle(p,'tab-a2',[K(30)]); pSave();
+  /* the record, not the whole key: pPersist also writes back STORE_KEPT, the
+     records an earlier group's boundary refused, so the key's bytes are not
+     profiles() whenever any group before this one left one on disk */
+  ok(JSON.stringify(JSON.parse(mem[PKEY]).find(x=>x.id===p.id))===JSON.stringify(p),
+   'a save with nobody else writing is the record as it stands, byte for byte');
+  /* and through the real undo: the first tab releases and saves, the second
+     writes a line of its own, the first undoes and saves again */
+  const {undoPush,undoPop}=E;
+  undoPush('a quick release'); qrSettle(p,'tab-a3',[K(40),K(41)]); pSave();
+  const d2=JSON.parse(mem[PKEY]), q2=d2.find(x=>x.id===p.id);
+  qrSettle(q2,'tab-b3',[K(50)]); mem[PKEY]=JSON.stringify(d2);
+  undoPop(); pSave();
+  const r2=JSON.parse(mem[PKEY]).find(x=>x.id===p.id);
+  ok(!r2.meter.unique.includes(K(40))&&!r2.meter.unique.includes(K(41))&&r2.meter.unique.includes(K(50))
+   &&!r2.meter.qr.runs.some(x=>x.id==='tab-a3')&&r2.meter.qr.runs.some(x=>x.id==='tab-b3'),
+   'an undo in one tab stays undone on the disk, and the other tab\'s line and receipt stay: '+r2.meter.unique.join(' '));
+  bindStore(()=>null,()=>{}); L.length=0;});
+}
+
+g('AVF-07 · the Avatar harmonic signature, off seven clear shares');
+/* The digest is checked against the standard's own vectors first, so a broken
+   hash cannot pass as a stable fingerprint. */
+{
+ const {ahsSha256,ahsOf,ahsSc,ahsNow,ahsLargestRemainder,AHS_ALG,FLOWSEAT,snapshot,validateProfile,blankProfile}=E;
+ ok(ahsSha256('abc')==='ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad','SHA-256 of abc is the FIPS 180-4 vector');
+ ok(ahsSha256('')==='e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855','and of the empty string');
+ ok(ahsSha256('a'.repeat(1000))==='41edece42d63e8d9bf515a9ba6932e1c20cbc9f5a5d134645adb5db1b9737ea3','and across more than one block');
+ const hz=FLOWSEAT.map(f=>f.hz), one=i=>FLOWSEAT.map((f,j)=>j===i?1:0);
+ ok(ahsOf(one(6)).hz===hz[6],'one point alone sounds its own anchor, '+hz[6]);
+ const two=FLOWSEAT.map((f,j)=>j===0||j===6?1:0);
+ ok(ahsOf(two).hz===(hz[0]+hz[6])/2,'two points at equal power sit at the midpoint');
+ const w=FLOWSEAT.map((f,j)=>j===6?1:j===0?0.5:0);
+ near(ahsOf(w).hz,(hz[6]*1+hz[0]*0.25)/1.25,0.01,'power is the share squared, so half as clear counts a quarter');
+ ok(ahsOf([0,0,0,0,0,0,0])===null,'a zero total is not measured');
+ ok(ahsOf([1,1,1])===null&&ahsOf([1,1,1,1,1,1,2])===null&&ahsOf([1,1,1,1,1,1,NaN])===null&&ahsOf('x')===null,'a malformed input is null, never a default pitch');
+ const a=[0.9,0.81,0.77,1,0.95,0.6,0.88], s1=ahsOf(a), s2=ahsOf(a.slice());
+ ok(s1.fp===s2.fp&&s1.id===s2.id&&s1.hz===s2.hz,'the same shares are the same signature');
+ ok(/^AHS1\|q1000\|(\d+,){6}\d+$/.test(s1.fp)&&s1.fp.split('|')[2].split(',').reduce((t,v)=>t+(+v),0)===1000,
+  'the fingerprint is AHS1|q1000| and seven integers that sum to exactly 1000: '+s1.fp);
+ ok(/^[0-9a-f]{64}$/.test(s1.id)&&s1.short===s1.id.slice(0,8)&&s1.alg===AHS_ALG,'id is its SHA-256 and short its first eight');
+ ok(JSON.stringify(ahsLargestRemainder([1,1,1],3,1000))==='[334,333,333]','largest remainder hands the odd thousandth to the first of a tie');
+ ok(ahsOf(a.map(v=>v*0.5)).fp===s1.fp,'a uniform scale keeps the shares, so it keeps the fingerprint');
+ /* the field: unread is null, never the 648 Hz mean of the anchors */
+ E.loadProfile(blankProfile('ahs blank'));
+ ok(compute().unread&&ahsNow()===null,'a blank profile has no signature');
+ ok(ahsOf([1,1,1,1,1,1,1]).hz===hz.reduce((t,v)=>t+v,0)/7,'which is why: a blank field is all clear and would read the plain mean');
+ E.applyStory('I am terrified of losing my job'); const r=compute();
+ const sc=ahsSc(r);
+ ok(!r.unread&&Array.isArray(sc)&&sc.length===7&&sc.every(v=>v>=0&&v<=1),'a read field gives seven clear shares: '+JSON.stringify(sc));
+ const pb=FLOWSEAT.map(f=>E.PMBANDS.find(x=>x.k===f.k).b);
+ ok(sc.every((v,i)=>Math.abs(v-r.seats.find(s=>s.seat===pb[i]).open)<0.0006),'each is that point\'s open, in FLOWSEAT order');
+ ok(ahsNow().fp===ahsOf(sc).fp,'and the signature now is the one its row will replay');
+ /* on the row, and through the boundary */
+ const row=snapshot(E.blankProfile('x'));
+ ok(JSON.stringify(row.sc)===JSON.stringify(sc),'snapshot writes sc beside the twenty one');
+ const rec=blankProfile('rows'); rec.history=[row, Object.assign({},row,{t:'2026-11-01T00:00:00.000Z'})];
+ delete rec.history[1].sc;
+ const v=validateProfile(JSON.parse(JSON.stringify(rec)));
+ ok(v.ok&&JSON.stringify(v.profile.history[0].sc)===JSON.stringify(sc)&&v.profile.history[1].sc===undefined,
+  'a row keeps its sc across the boundary, and a row without one stays without: '+(v.errs||[]).join('; '));
+ const bad=k=>{const q=JSON.parse(JSON.stringify(rec)); q.history[0].sc=k; const z=validateProfile(q); return z.ok?'':z.errs.join('; ');};
+ ok(/history\[0\]\.sc is not seven clear shares/.test(bad([1,1])),'six or fewer shares are refused by name');
+ ok(/history\[0\]\.sc\[2\] is 1\.5, outside 0 to 1/.test(bad([1,1,1.5,1,1,1,1])),'a share over 1 is refused, never clamped');
+ ok(/history\[0\]\.sc\[3\] is not a number/.test(bad([1,1,1,null,1,1,1])),'a null share is refused, not dropped');
+ ok(bad(null)==='','a whole null is an unread row and is kept');
+ const bytes=JSON.stringify({sc:sc}).length-2;
+ ok(bytes<=60,'sc costs '+bytes+' bytes a row');
+}
+
+g('AVF-08 · the derived timeline stores nothing and reads the record');
+{
+ const {avatarTimeline,avatarTimelineRef,AVT_GONE,ahsOf,blankProfile,CQ_MODEL}=E;
+ const p=blankProfile('tl'), NOW=Date.parse('2026-12-05T09:00:00Z');
+ ok(avatarTimeline(p,NOW).length===0,'a blank record has an empty timeline');
+ const sc0=[1,1,1,1,1,1,0.5], sc1=[1,1,1,1,1,0.9,0.5], sc2=[1,1,1,1,1,0.9,0.5001];
+ p.history=[{t:'2026-11-01T09:00:00.000Z',m:CQ_MODEL,cq:40,sc:sc0},
+  {t:'2026-11-02T09:00:00.000Z',m:CQ_MODEL,cq:41},
+  {t:'2026-11-03T09:00:00.000Z',m:CQ_MODEL,cq:42,sc:sc1},
+  {t:'2026-11-04T09:00:00.000Z',m:CQ_MODEL,cq:42,sc:sc2},
+  {t:'2026-11-05T09:00:00.000Z',m:CQ_MODEL-1,cq:42,sc:sc0}];
+ p.meter.firsts=[{k:'addr:12',t:'2026-11-02T10:00:00.000Z',nm:'x'}];
+ p.avatar.reviewedAt='2026-11-06T00:00:00.000Z';
+ p.rituals=[{t:'2026-11-03T08:00:00.000Z',done:true,min:5,steps:[]}];
+ const before=JSON.stringify(p), T=avatarTimeline(p,NOW);
+ ok(JSON.stringify(p)===before,'reading the timeline writes nothing');
+ ok(T.every(x=>typeof x.type==='string'&&typeof x.id==='string'&&typeof x.t==='string'),'every item is {type, id, t}');
+ ok(!JSON.stringify(T).includes(p.id)&&!T.some(x=>'pid' in x||'profileId' in x),'no profile id anywhere');
+ ok(T.every((x,i)=>!i||Date.parse(T[i-1].t)<=Date.parse(x.t)),'sorted by time, so previous is whatever came before');
+ const types=new Set(T.map(x=>x.type));
+ ok(['reading','first','mark','review'].every(k=>types.has(k)),'readings, firsts, marks and the review are all read: '+[...types].join(' '));
+ const R=T.filter(x=>x.type==='reading');
+ ok(R[0].hz===ahsOf(sc0).hz&&R[0].dHz===null,'the first reading has a composite and no previous one');
+ ok(R[1].hz===null&&R[1].dHz===null,'a row from before the signature reads as not recorded, nothing back filled');
+ ok(R[2].dHz===Math.round((ahsOf(sc1).hz-ahsOf(sc0).hz)*100)/100&&R[2].dHz!==null,'the next is signed against the last reading that had one: '+R[2].dHz);
+ ok(R[3].dHz===null&&R[3].hz!==null,'under one hertz at display resolution is hidden, not printed as a change');
+ ok(R[4].dHz===null,'and a row under another arithmetic is never compared with one under this');
+ /* references resolve, or say they no longer do */
+ ok(avatarTimelineRef(p,R[0]).gone===false&&avatarTimelineRef(p,R[0]).ref.cq===40,'a reading resolves to its row');
+ const q=JSON.parse(before); q.history.splice(0,1);
+ const gone=avatarTimelineRef(q,R[0]);
+ ok(gone.gone===true&&gone.say===AVT_GONE&&AVT_GONE==='no longer on the record','an undone row reads no longer on the record');
+ ok(avatarTimeline(q,NOW).filter(x=>x.type==='reading').length===4,'and is simply gone from the timeline, corrections follow the record');
+}
+
+g('AVF-09 · a point is embodied by a confirmed act and fresh ground after it, never one alone');
+{
+ const {blankProfile,embodyDid,embodyRead,embodyAddr,embodyKeys,EMB_METRIC,ladderRead,MARKS,practiceDo,practiceTraceIntents,validateProfile,BANDS,W,showMark}=E;
+ const NOW=Date.parse('2026-12-05T12:00:00Z'), T0='2026-12-05T09:00:00.000Z';
+ const p=blankProfile('emb'); p.id='p-emb';
+ const has=k=>ladderRead(p,NOW).earned.some(m=>m.k===k);
+ const fam=MARKS.filter(m=>m.fam==='Embodiment');
+ ok(fam.length>=3&&fam.every(m=>m.to&&m.d&&m.ic&&BANDS.includes(m.b)),'the family is on the one ladder, each with what it takes, what it means and an icon');
+ ok(embodyRead(p).n===0&&!has('body1'),'a blank record has nothing embodied');
+ const heartAddr=embodyAddr('Heart');
+ ok(W.some(n=>n.i===heartAddr&&n.b==='Heart')&&embodyAddr('nowhere')===null,'a point is named by its first somatic address, and no other word is a point');
+ /* ground alone is the Ground family's, never embodiment */
+ p.meter.unique.push(heartAddr+':0:0');
+ ok(embodyRead(p).n===0&&!has('body1'),'ground released at a point with no act on the record is not embodied');
+ /* the tap: one row, through practiceDo, counting the keys already open */
+ const r=embodyDid(p,'Heart',{},T0);
+ ok(r.ok,'one tap writes: '+(r.err||''));
+ const e=r.P.evidence[r.P.evidence.length-1];
+ ok(e.type==='behavioral'&&e.source==='user'&&e.confidence===null&&e.story_t===null&&e.metric===EMB_METRIC
+  &&e.pattern_id==='addr:'+heartAddr&&e.before===1&&e.src==='known','the row is behavioral, the person\'s own, with no confidence claimed, and counts what was already open: '+JSON.stringify(e).slice(0,240));
+ ok(r.P.log.some(l=>l.type==='EVIDENCE_RECORDED'&&l.ref.id===e.id),'and it is on the practice log, so the timeline reads it');
+ p.practice=r.P;
+ ok(embodyRead(p).n===0&&!has('body1'),'the act alone is not embodied: the ground was there before it');
+ p.meter.unique.push(heartAddr+':0:1');
+ ok(embodyRead(p).n===1&&embodyRead(p).seats[0]==='Heart'&&has('body1')&&!has('body3'),'a fresh line at the same point after the tap embodies it');
+ /* ground at another point is not this point's */
+ const q=JSON.parse(JSON.stringify(p)); q.meter.unique.pop(); q.meter.unique.push(embodyAddr('Root')+':0:0');
+ ok(embodyRead(q).n===0,'fresh ground at another point does not embody this one');
+ /* a proposed row the person never confirmed is not their word */
+ const prop=practiceDo(blankProfile('x').practice,'evidence_record',{source:'user',type:'behavioral',dimension:'effect',
+  pattern_id:'addr:'+heartAddr,metric:EMB_METRIC,before:0,src:'proposed'},T0);
+ const pp=blankProfile('prop'); pp.practice=prop.P; pp.meter.unique.push(heartAddr+':0:0');
+ ok(prop.ok&&embodyRead(pp).n===0,'a proposed row is skipped until the person says yes');
+ /* words optional, and kept when given */
+ const w=embodyDid(p,'Root',{notes:'  spoke   first  '},T0);
+ ok(w.ok&&w.P.evidence[w.P.evidence.length-1].notes==='spoke first','words are optional and kept tidy when given');
+ /* never an edge saying the act supports the pattern at the address */
+ ok(!practiceTraceIntents(p.practice).some(i=>i.from.type==='evidence'&&i.to.type==='pattern'),'the act is never drawn as support for the pattern where it was done');
+ /* through the boundary, and it never reads CQ */
+ const v=validateProfile(JSON.parse(JSON.stringify(p)));
+ ok(v.ok&&embodyRead(v.profile).n===1,'the row crosses the boundary and still embodies: '+(v.errs||[]).join('; '));
+ /* a worked example refuses */
+ const ex=blankProfile('example'); showMark(ex);
+ const rx=embodyDid(ex,'Heart',{},T0);
+ ok(!rx.ok&&rx.err==='example','a worked example is refused by name');
+ /* and the count is a count of keys at the point, nothing else */
+ ok(embodyKeys(p,'Heart')===2&&embodyKeys(p,'Crown')===0,'the keys counted are the point\'s own');
+}
+
+g('AVF-10 · the kept affirmations are a versioned protocol on the record');
+{
+ const {blankProfile,affCompose,affKeptWrite,affKeptFromProto,affPointOf,affThat,AFF_PROTO_ID,AFF_ANCHOR,BANDS,CHILD,validateProfile,practiceTraceIntents}=E;
+ const kept=th=>affCompose(th,'typed').lines.map(l=>({b:l.b,core:l.core,tail:l.tail,src:null,composed:true}));
+ const T0='2026-12-05T09:00:00.000Z', T1='2026-12-06T09:00:00.000Z';
+ /* the split back is exact for every frame the composer writes */
+ const themes=['calm','courage','steady','money','my voice','rest'];
+ const all=[].concat(...themes.map(t=>{const r=affCompose(t,'typed'); return r.ok?r.lines:[];}));
+ ok(all.length>=7&&all.every(l=>l.core.indexOf(', ')<0&&(!l.tail||l.tail.indexOf(', ')===0)),
+  'no core holds ", " and every tail opens on it, across '+all.length+' composed lines, so one instruction splits back exactly');
+ ok(all.every(l=>affPointOf(l.core)===l.b),'and the point is read back off the anchor the core opens on');
+ ok(JSON.stringify(AFF_ANCHOR)===JSON.stringify(['I am','I magnetize','I command','I receive','I speak','I foresee','I empower']),'the seven anchors are unchanged');
+ const p=blankProfile('aff'); const a=kept('calm');
+ const w=affKeptWrite(p.practice,a,T0,T0);
+ ok(w.ok,'a first set writes: '+(w.errs||[]).join('; '));
+ const r=affKeptFromProto(w.P);
+ ok(r&&JSON.stringify(r.rows)===JSON.stringify(a)&&r.version===1&&r.moved_at===T0,'and reads back line for line, version 1, with when it was read across');
+ const pr=w.P.protocols.find(x=>x.id===AFF_PROTO_ID&&x.version===1);
+ ok(pr.status==='accepted'&&pr.src==='user_confirmed'&&pr.approved_by.user===true&&pr.generated_by.system==='source-affirm',
+  'composed by Source AI and kept by the person\'s own press, and the record says both');
+ ok(w.P.protocol_steps.filter(s=>s.protocol_id===AFF_PROTO_ID).every(s=>s.type==='affirmation'),'every line is an affirmation step');
+ /* a new Add is a new version, the old one kept */
+ const b=kept('courage'), w2=affKeptWrite(w.P,b,T1);
+ const r2=affKeptFromProto(w2.P);
+ ok(w2.ok&&r2.version===2&&JSON.stringify(r2.rows)===JSON.stringify(b)&&r2.moved_at===null,'a new Add is version 2, and a revision was not moved from anywhere');
+ ok(w2.P.protocols.filter(x=>x.id===AFF_PROTO_ID).length===2&&w2.P.log.some(l=>l.type==='PROTOCOL_VERSIONED'),'the old wording is kept and the log says it was versioned');
+ const v1=w2.P.protocols.find(x=>x.id===AFF_PROTO_ID&&x.version===1);
+ ok(v1.moved_at===T0,'version 1 still says when it was read across');
+ /* refusals leave P exactly as it was */
+ const bad=a.slice(); bad[0]=Object.assign({},bad[0],{core:'I want calm'});
+ const before=JSON.stringify(w2.P), wb=affKeptWrite(w2.P,bad,T1);
+ ok(!wb.ok&&JSON.stringify(w2.P)===before,'a line the sheet could not have written is refused and nothing moves');
+ ok(!affKeptWrite(w2.P,[],T1).ok,'and an empty set is refused, never written as nothing kept');
+ /* through the boundary, so it travels with an export */
+ p.practice=w2.P;
+ const v=validateProfile(JSON.parse(JSON.stringify(p)));
+ ok(v.ok&&JSON.stringify(affKeptFromProto(v.profile.practice).rows)===JSON.stringify(b),'the kept set crosses the boundary and still reads: '+(v.errs||[]).join('; '));
+ const old=blankProfile('older');
+ ok(validateProfile(old).ok&&affKeptFromProto(validateProfile(old).profile.practice)===null,'a record from before has none and gains none');
+ const q=JSON.parse(JSON.stringify(p)); q.practice.protocols[0].moved_at='soon';
+ ok(!validateProfile(q).ok,'a moved_at that is not a date is refused at the boundary');
+ /* the affirmation protocol targets no pattern, so it draws no edge */
+ ok(!practiceTraceIntents(p.practice).some(i=>i.from.type==='protocol'&&i.from.id===AFF_PROTO_ID),'the kept set draws nothing on the trace graph');
+ /* the pattern-linked form, from his two examples */
+ const t=affThat('Shame');
+ ok(t&&t.line==='I am the worth that dissolves shame'&&t.b==='Sacral','a pattern gives "I am the [quality] that dissolves [pattern]": '+(t&&t.line));
+ ok(CHILD.every(c=>{const x=affThat(c.nm); return x&&/^I am the [a-z]+ that dissolves [a-z]+$/.test(x.line)&&!/divine/i.test(x.line);}),
+  'every one of the nine reads as that form, as plain words, and none says divine: '+CHILD.map(c=>affThat(c.nm).line).join(' | '));
+ ok(affThat('Nothing')===null,'a name that is no pattern gives no line');
 }
 
 console.log('\n===== '+P+' passed, '+F+' failed, '+XF+' expected red =====');

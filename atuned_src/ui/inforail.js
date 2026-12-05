@@ -51,6 +51,19 @@
    A pattern rung presses the way its bar in the stack does; an address
    opens its card. Every kind word carries its meaning from the glossary on
    hover, tap and focus, and nothing is printed under a rung.
+
+   PARTS AND MARKS, 4 December, slice B of the owner's brief (R17 to R20,
+   docs/briefs/insight-panel-v2-2026-12-04.md). Above the Chain stands a
+   second list, the Parts: the patterns or addresses registered directly
+   under the one selected (insKids, engine/insight.js, read off the reading's
+   own parts and never inferred), five a screen with its place and total
+   when there are more. A press on a part, or on a rung, refocuses the
+   reading on it and keeps the way back (insExplore, ui/insightui.js). Every
+   row also carries a mark for release, a separate control that changes
+   nothing a person is reading: it is a ring with a tick inside when set, so
+   it never rides on colour, and a row that holds nothing to release says so
+   on its ring and cannot be marked. Release hands Imprints the marked set
+   when there is one and the selection when there is not.
    ============================================================ */
 var IR_KIND={saboteur:'sab',complex:'cx',hyper_complex:'hy',super_complex:'sup'};
 var IR_WORD={pattern:'address',saboteur:'saboteur',complex:'complex',hyper_complex:'hyper complex',
@@ -79,27 +92,82 @@ function irPick(r,L,g){
      parent while another mask led on to the archetype, domain and character */
   for(var j=0;j<ps.length;j++){var up=traceSummary(g,ps[j].key); if(up.ok&&(up.parents||[]).length)return ps[j];}
   return null;};}
-function irRung(type,id,label,r,selKey){
- var word=IR_WORD[type]||type, k=IR_KIND[type], o=k?insFind(r,k,id):null;
+var IR_TYPE={sab:'saboteur',cx:'complex',hy:'hyper_complex',sup:'super_complex'};
+var IR_CTX=null, IR_PP={key:'',pg:0}, IR_PER=5;
+var IR_MKRING=chainRing(12,12,8), IR_MKTICK='M8.4 12.3l2.5 2.5 4.7-5.2';
+/* THE MARK FOR RELEASE on one row: a 44 pixel ring, a tick inside when set.
+   A row that holds nothing to release draws the ring dashed and says why. */
+function irMarkHtml(mkSel,label,r){
+ if(!mkSel)return '';
+ var key=insSelKey(mkSel), on=!!INS_MARK[key], x=insightRelease(mkSel,r,IR_CTX||insCtx());
+ if(!x.ok&&!on)
+  return '<span class="ich-mk off" tabindex="0" role="img" aria-label="'+esc('Nothing to release at '+label)+'" data-tip-k="Mark for release"'
+   +' data-tip="'+esc(insWhySay(x.why)||'Nothing here to release.')+'">'+svgI('<path d="'+IR_MKRING+'"/>')+'</span>';
+ return '<button type="button" class="ich-mk'+(on?' on':'')+'" data-mk="'+esc(key)+'" aria-pressed="'+(on?'true':'false')+'"'
+  +' aria-label="'+esc((on?'Marked for release, ':'Mark for release, ')+label)+'" data-tip-k="Mark for release" data-tip="'+esc(unpackOf('mark for release'))+'">'
+  +svgI('<path d="'+IR_MKRING+'"/>'+(on?'<path d="'+IR_MKTICK+'"/>':''))+'</button>';}
+function irRung(type,id,label,r,selKey,kid){
+ var word=IR_WORD[type]||type, k=IR_KIND[type], o=k?insFind(r,k,id):null, n=null;
  var col='var(--accent)', glyph=INS_PLAINGLYPH, press='';
- if(type==='pattern'){var n=BY[+id]; if(n){col=seatCol(n.b); glyph=INS_ADDRGLYPH; press=' data-irad="'+n.i+'"';}}
+ if(type==='pattern'){n=BY[+id]; if(n){col=seatCol(n.b); glyph=INS_ADDRGLYPH; press=' data-irad="'+n.i+'"';}}
  else if(k){glyph=CHAINGLYPH[k]; if(o){col=insColFor({kind:k,nm:o.nm},r);
   press=' data-irsk="'+k+'" data-irsi="'+(r[INS_LIST[k]]||[]).indexOf(o)+'"';}}
  else if(type==='mask')col=insColFor({kind:'mask',nm:id},r);
  else if(type==='archetype')col=insColFor({kind:'arch',nm:id},r);
  var on=(k&&selKey===k+':'+id)||(type==='pattern'&&selKey==='addr:'+id);
  var nm='<span class="ich-nm">'+esc(label)+'</span>';
- return '<li class="ich-r'+(on?' sel':'')+'" style="--c:'+col+'">'
+ /* THE ROW'S OWN PERCENT, requirement 3 of the 5 December unify brief. His
+    words, confirming the Chain's structure: "Chain. Yeah, I think you got
+    it," then asking each row carry real information, not name and kind word
+    alone. The simplest real fact already resolved for every row is its own
+    charge, so this reuses the exact field and the exact format the main
+    reading already prints beside the same two shapes: a pattern (saboteur,
+    complex, hyper complex, super complex) is 'o' here, its own weight is
+    o.w, fmtPct('chain', o.w) (engine/insight.js, e.g. insSab). An address is
+    'n' (BY[+id]) here, its own weight is n.sq, fmtPct('weight', n.sq)
+    (engine/insight.js, ui/character.js, ui/analytics.js, the same pair).
+    A mask, an archetype, a domain and the character rung carry no weight of
+    their own in this graph (irPick's own comment says why), so they print no
+    percent rather than a guessed one. */
+ var pctTxt=type==='pattern'?(n?fmtPct('weight',n.sq):''):(o?fmtPct('chain',o.w):'');
+ return '<li class="ich-r'+(on?' sel':'')+(kid?' ich-kid':'')+'" style="--c:'+col+'">'
   +'<span class="ich-g" aria-hidden="true">'+svgI('<path d="'+glyph+'"/>')+'</span>'
   +(press?'<button type="button" class="ich-b"'+press+' aria-label="'+esc(label+', '+word)+'">'+nm+'</button>'
    :'<span class="ich-b ich-st">'+nm+'</span>')
-  +'<span class="ich-k"'+unpAttr(word,null,word.charAt(0).toUpperCase()+word.slice(1))+'>'+esc(word)+'</span></li>';}
+  +(pctTxt?'<span class="ich-pc">'+esc(pctTxt)+'</span>':'')
+  +'<span class="ich-k"'+unpAttr(word,null,word.charAt(0).toUpperCase()+word.slice(1))+'>'+esc(word)+'</span>'
+  +irMarkHtml(type==='pattern'?(BY[+id]?{kind:'addr',i:+id}:null):(k&&o?{kind:k,nm:o.nm}:null),label,r)+'</li>';}
 /* the Chain's heading, its glyph, its name and its meaning on hover and tap */
 function irChainHd(){
  var tip=unpackOf('chain');
  return '<div class="stk-lh ich-h" tabindex="0" role="heading" aria-level="3" data-tip-k="Chain" data-tip="'+esc(tip)+'"'
   +' aria-label="'+esc('Chain. '+tip)+'">'+svgI('<path d="'+IR_CHAINGLYPH+'"/>')+'<b>Chain</b></div>';}
+/* THE PARTS, under a heading of their own. Five a screen: its place and the
+   total are drawn when there are more, and the two arrows step it. A page of
+   the list changes the list only, never the reading. */
+function irPartsHd(sel,total){
+ var tip=unpackOf('parts');
+ return '<div class="stk-lh ich-h ich-ph" tabindex="0" role="heading" aria-level="3" data-tip-k="Parts" data-tip="'+esc(tip)+'"'
+  +' aria-label="'+esc('Parts. '+tip)+'">'+svgI('<path d="'+IR_CHAINGLYPH+'"/>')+'<b>Parts</b></div>';}
+function irPartsHtml(r){
+ var sel=insSelNow(); if(!sel||!INS_OUT)return '';
+ var kids=insKids(sel,r); if(!kids.length)return '';
+ var key=insSelKey(sel); if(IR_PP.key!==key){IR_PP.key=key; IR_PP.pg=0;}
+ var pages=Math.ceil(kids.length/IR_PER); if(IR_PP.pg>=pages)IR_PP.pg=pages-1; if(IR_PP.pg<0)IR_PP.pg=0;
+ var at=IR_PP.pg*IR_PER, show=kids.slice(at,at+IR_PER);
+ var rows=show.map(function(k){
+  return irRung(k.kind==='addr'?'pattern':IR_TYPE[k.kind],k.kind==='addr'?k.i:k.nm,k.label,r,'',true);}).join('');
+ var pp='';
+ if(pages>1){
+  var arrow=function(d,svg){var to=IR_PP.pg+d, off=to<0||to>=pages, word=d<0?'Back':'Forward';
+   return '<button type="button" class="ich-ppb" data-pp="'+d+'"'+(off?' aria-disabled="true"':'')+' aria-label="'+esc(word+(off?', none':', parts '+(to*IR_PER+1)+' to '+Math.min(kids.length,(to+1)*IR_PER)))+'"'
+    +' data-tip-k="'+word+'" data-tip="'+esc(off?'This is the '+(d<0?'first':'last')+' page of the parts.':'Parts '+(to*IR_PER+1)+' to '+Math.min(kids.length,(to+1)*IR_PER)+' of '+kids.length+'.')+'">'+svgI(svg)+'</button>';};
+  pp='<div class="ich-pp" role="group" aria-label="Pages of the parts">'+arrow(-1,INS_BACK)
+   +'<span class="ich-ppn" role="status" tabindex="0" data-tip-k="Parts" data-tip="'+esc('Parts '+(at+1)+' to '+(at+show.length)+' of '+kids.length+'.')+'"'
+   +' aria-label="'+esc('Parts '+(at+1)+' to '+(at+show.length)+' of '+kids.length)+'">'+(IR_PP.pg+1)+' of '+pages+'</span>'+arrow(1,INS_FWD)+'</div>';}
+ return irPartsHd(sel,kids.length)+'<ol class="ich ich-parts" aria-label="'+esc('Parts, '+kids.length+' in all')+'">'+rows+'</ol>'+pp;}
 function irChainHtml(r){
+ IR_CTX=insCtx();
  var g=insGraph(); if(!g)return '';
  var sel=insSelNow(), i0=irChainFrom(sel,r);
  /* NO LINE, BECAUSE THE PLAN LOCKS IT, 30 November. With nothing selected
@@ -154,32 +222,42 @@ function irChip(type,label,r){
    the safety check and a pattern with nothing to work still draw none), and
    it opens the Imprints picker (insRelOpen), not a run. */
 function irFootHtml(r,chained){
- var sel=insSelNow(); if(!INS_OUT||!sel)return '';
- var rel=insightCanRelease(sel,r);
- return (rel.ok?'<div class="ins-rel ir-rel'+(chained?' ir-tied':'')+'"><button type="button" class="btn" id="bRel" data-tip-k="Release"'
-   +' data-tip="Opens Imprints with every place this holds picked.">'
-   +svgI(INS_RUNGLYPH)+'Release</button></div>':'')
-  +insPagerHtml();}
+ var sel=INS_OUT?insSelNow():null, plan=insReleasePlan(sel,r), n=plan.marked||0;
+ var btn='';
+ if(plan.ok)
+  btn='<div class="ins-rel ir-rel'+(chained?' ir-tied':'')+'"><button type="button" class="btn" id="bRel" data-tip-k="Release"'
+   +(n?' aria-label="'+esc('Release, '+n+' marked')+'"':'')
+   +' data-tip="'+(n?'Opens Imprints with every place in the marked patterns picked.':'Opens Imprints with every place this holds picked.')+'">'
+   +svgI(INS_RUNGLYPH)+'Release'+(n?'<span class="ir-n" aria-hidden="true">'+n+'</span>':'')+'</button>'
+   +(n?'<button type="button" class="ir-clr" data-mkclear="1" aria-label="Clear the marks" data-tip-k="Clear marks" data-tip="Takes every mark off. The reading stays where it is.">'
+    +svgI('<path d="'+IR_MKRING+'"/><path d="M9.6 9.6l4.8 4.8M14.4 9.6l-4.8 4.8"/>')+'</button>':'')+'</div>';
+ return btn+insPagerHtml();}
 function railChain(r){
  var host=document.getElementById('inspath'); if(!host)return;
  r=r||computeSeen();
  /* the Journal's panel is the conversation's summary alone (railInsight) */
  if(r.unread||S.tab===TAB.STORY){host.innerHTML=''; return;}
- var h=''; try{h=irChainHtml(r);}catch(e){h='';}
- host.innerHTML=h+irFootHtml(r,!!h); insPagerPaint();}
+ IR_CTX=null; var h=''; try{h=irChainHtml(r);}catch(e){h='';}
+ var ph=''; try{ph=irPartsHtml(r);}catch(e){ph='';}
+ host.innerHTML=ph+h+irFootHtml(r,!!h); insPagerPaint();}
 
 /* the presses, delegated once: the rail is rebuilt on every render */
 document.addEventListener('click',function(e){
  var t=e.target; if(!t||!t.closest)return;
- /* on the Field the ring talks where it is, 1 December (fieldSayPress,
-    ui/stksay.js, has his words); on every other page it still goes to the
-    Journal and presses its hello */
- if(t.closest('.sum-hello')){
-  if(S.tab===TAB.FIELD&&typeof fieldSayPress==='function'){fieldSayPress(); return;}
+ /* The shared Insight ring talks in place. The separate Wisdom ring keeps
+    its existing route; the practitioner rail is not this rail. */
+ var hello=t.closest('.sum-hello');
+ if(hello){
+  if(typeof fieldSayIsRailButton==='function'&&fieldSayIsRailButton(hello)&&typeof fieldSayPress==='function'){fieldSayPress(); return;}
   setTab(TAB.STORY); if(typeof stHello==='function')stHello(); return;}
+ var pp=t.closest('[data-pp]');
+ if(pp){if(pp.getAttribute('aria-disabled')!=='true'){IR_PP.pg+=+pp.getAttribute('data-pp'); railChain(computeSeen());
+   var again=document.querySelector('.ich-ppb[data-pp="'+pp.getAttribute('data-pp')+'"]'); if(again&&again.getAttribute('aria-disabled')!=='true')again.focus();} return;}
+ if(t.closest('[data-mkclear]')){INS_MARK={}; railChain(computeSeen()); return;}
  var ad=t.closest('[data-irad]');
- if(ad){var n=BY[+ad.getAttribute('data-irad')]; if(n){S.pin=null; runNodeDrill(n);} return;}
+ if(ad){var n=BY[+ad.getAttribute('data-irad')]; if(n)insExplore({kind:'addr',i:n.i}); return;}
  var sk=t.closest('[data-irsk]');
  if(sk){
   var rs=computeSeen(), po=(rs[INS_LIST[sk.getAttribute('data-irsk')]]||[])[+sk.getAttribute('data-irsi')];
-  if(po){var same=S.pin&&S.pin.nm===po.nm&&S.pin.kind===po.kind; S.pin=same?null:po; runDrill(S.pin); render();}}},false);
+  if(po){var same=S.pin&&S.pin.nm===po.nm&&S.pin.kind===po.kind;
+   if(same){S.pin=null; runDrill(S.pin); render();} else insExplore({kind:po.kind,nm:po.nm});}}},false);

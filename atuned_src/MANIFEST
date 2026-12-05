@@ -23,6 +23,7 @@ engine/data/sabcard.js
 engine/data/hcxcard.js
 engine/data/kbsay.js
 engine/data/cards.js
+engine/data/qrcanon.js
 engine/data/intakemore.js
 engine/data/gloss.js
 engine/data/onboarding.js
@@ -47,6 +48,7 @@ engine/insight.js
 engine/schema.js
 engine/journey.js
 engine/relhit.js
+engine/relstate.js
 engine/practice.js
 engine/valuefelt.js
 engine/loop.js
@@ -64,6 +66,7 @@ engine/voice_charge_cycle.js
 engine/voice_intelligence.js
 engine/source_evidence_bus.js
 engine/qcheck.js
+engine/srcmodel.js
 engine/safe.js
 engine/astro.js
 engine/birth.js
@@ -79,6 +82,7 @@ engine/codes.js
 engine/registers.js
 engine/canonrec.js
 engine/sonification.js
+engine/harmonic.js
 engine/export.js
 engine/charfield.js
 engine/rise.js
@@ -86,13 +90,16 @@ engine/ritex.js
 engine/archexpr.js
 engine/archdom.js
 engine/letgo.js
+engine/qrgen.js
 engine/showonly.js
 engine/archseed.js
 engine/sabseed.js
 engine/affirmgen.js
+engine/capture.js
 engine/data/funnelquiz.js
 ui/component.js
 ui/sound.js
+ui/insharm.js
 ui/uni.js
 ui/srcface.js
 ui/unicloud.js
@@ -115,6 +122,7 @@ ui/avdials.js
 ui/avatarui.js
 ui/intakeui.js
 ui/release.js
+ui/quickrelease.js
 ui/ritual.js
 ui/accountability.js
 ui/ritstage.js
@@ -156,5 +164,7 @@ ui/valuefelt.js
 ui/insightui.js
 ui/inforail.js
 ui/stksay.js
+ui/sumstack.js
+ui/sumtalk.js
 ui/ui.js
 shell/foot.html

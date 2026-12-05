@@ -75,6 +75,13 @@ async function press(p,sel,ok,what){
   await p.waitForTimeout(150); }catch(e){}
  try{ await p.click(sel,{timeout:5000}); return true; }
  catch(e){ ok(false,what+': '+sel+' could not be pressed, '+String(e.message).split('\n')[0]); return false; }}
+/* REFLECT, 4 December: the Dashboard icon left the Story tab and the bar's
+   Reflect door opens Full. Pressed on the bar where the bar shows it; on a
+   phone the bar is folded, so it is the setTab that door makes. */
+async function reflect(p,ok,what){
+ if(await p.evaluate(()=>{const b=document.querySelector('#tabbar .tabtop[data-tabk="'+TAB.REFLECT+'"]'); return !!(b&&b.offsetParent);}))
+  return press(p,'#tabbar .tabtop[data-tabk="17"]',ok,what);
+ await p.evaluate(()=>setTab(TAB.REFLECT)); return true;}
 
 async function stFullGate(browser,FILE,ok,booted){
  for(const [w,h,wn] of WIDTHS){
@@ -96,8 +103,11 @@ async function stFullGate(browser,FILE,ok,booted){
     simple:!!document.querySelector('#stflow.st-simple'),
     door:d?d.getAttribute('aria-label'):null, on:d?d.classList.contains('on'):null};});
   ok(m0.dash===false&&!m0.full&&m0.simple,at+'the Journal lands on the mini dashboard, Simple, '+JSON.stringify(m0));
-  ok(m0.door==='Dashboard'&&m0.on===false,at+'and carries the Dashboard door, not pressed, '+JSON.stringify(m0));
-  await press(p,'#stdash',ok,at+'the Dashboard door, to open the journal and the imprints');
+  /* OVERRIDDEN, 4 December, his words: "Story is going to be our mini
+     dashboard. This is going to be purely conversational... we're going to
+     get rid of the dashboard icon." The door is Reflect on the bar now. */
+  ok(m0.door===null,at+'and carries no Dashboard icon, Reflect on the bar is the door, '+JSON.stringify(m0));
+  await reflect(p,ok,at+'the Reflect door, to open the journal and the imprints');
   const s0=await p.evaluate(async()=>{
    await new Promise(r=>setTimeout(r,320));
    const lc=document.getElementById('lcol');
@@ -106,8 +116,13 @@ async function stFullGate(browser,FILE,ok,booted){
     key:STORE.get('lcols')||null, lcol:getComputedStyle(lc).display,
     cols:[...document.querySelectorAll('#stflow>*')].map(e=>e.className.split(' ')[0]).join(','),
     gone:['stmini6','strel','stbank','stvault','zfold','rowfold'].filter(id=>document.querySelector('#story #'+id)),
-    hasHost:!!document.getElementById('stleft'), door:(document.getElementById('stdash')||{}).ariaLabel||null};});
-  ok(s0.hasHost&&s0.door==='Minimize',at+'the Journal carries #stleft in the shell and the door now reads Minimize, '+JSON.stringify(s0));
+    hasHost:!!document.getElementById('stleft'),
+    doorShown:(function(){const d=document.getElementById('stdash');return !!(d&&d.getClientRects().length);})()};});
+  /* NO MINIMIZE ON THE MAIN DASHBOARD, 4 December, his words: "On the main
+     dashboard, we want to get rid of the minimize icon." This item used to
+     assert the pressed door read Minimize; it now asserts nothing of it is
+     on the screen (shell/head.html, body.st-full #stdash). */
+  ok(s0.hasHost&&!s0.doorShown,at+'the Journal carries #stleft in the shell and no Minimize door is on the Dashboard, '+JSON.stringify(s0));
   ok(s0.chat===true&&s0.dash===true&&s0.full&&!s0.simple,at+'Dashboard opens Full with chat on, '+JSON.stringify(s0));
   ok(s0.cols==='st-colw,st-colb'&&s0.gone.length===0,at+'the flow is Source AI\'s card and the imprints card and nothing else, '+JSON.stringify({cols:s0.cols,gone:s0.gone}));
   ok(s0.shut&&s0.key===null&&s0.lcol==='flex',at+'and the left rail lands shut, as a strip, with nothing stored, '+JSON.stringify(s0));
@@ -326,7 +341,7 @@ async function stFullGate(browser,FILE,ok,booted){
       stored, so the Journal comes back Simple and the rail is the Full view's.
       The door is pressed to get back to it, the way a person would. */
    ok(k4.dash===false,at+'and a reload lands on the mini dashboard again, '+JSON.stringify(k4));
-   await press(p,'#stdash',ok,at+'the Dashboard door, after the reload');
+   await reflect(p,ok,at+'the Reflect door, after the reload');
    await p.waitForTimeout(250);
    await press(p,'#lfold',ok,at+'the Journal\'s own fold, open for what follows');
    await p.waitForTimeout(250);}

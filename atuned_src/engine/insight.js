@@ -105,13 +105,26 @@ var INS_UP={sab:'cx',cx:'hy',hy:'sup'};
    are the three paragraphs that were already written, the fourth is the
    chain they used to fold into the first: what it is built from and what it
    feeds. */
-var INS_HEAD=['What it is.','How it works.','The behaviour.','The mechanic.'];
-var INS_REG=['what','how','behaviour','mechanic'];
-var INS_REG_NAME=['What it is','How it works','The behaviour','The mechanic'];
+var INS_HEAD=['What it is.','How it works.','The behaviour.','The mechanic.','The inversion.'];
+var INS_REG=['what','how','behaviour','mechanic','inversion'];
+var INS_REG_NAME=['What it is','How it works','The behaviour','The mechanic','The inversion'];
 /* the register ceilings. A page holds one register now, so 210 is no longer a
-   sum across three: each ceiling keeps one register inside a short scroll at
-   390, and the chain that moved out of the first is the fourth's own 70. */
-var INS_MAX=[70,70,60,70];
+   sum across three: each ceiling keeps one register to a screen at 390, and
+   the chain that moved out of the first is the fourth's own 70.
+
+   A FIFTH REGISTER, THE INVERSION, 4 December. The owner's brief of that day
+   (docs/briefs/insight-panel-v2-2026-12-04.md, R07, R26): "Preserve the four;
+   add a fifth dedicated Inversion/Reclamation page." What it says is only
+   what the engine already reads as an opposite: a child emotion's opp, a
+   saboteur card's a and op, a hyper complex card's inverseName and
+   inverseDefinition, and the opposite's installed percent. It speaks of
+   capacity a release may make room for, as potential and never a promise,
+   and never as a stand in for care. A selection with no opposite on file
+   gets one honest line saying so. The name is the team's pick, flagged in
+   DECISIONS.md. Its ceiling is 90, the longest, because a card's own
+   sentence is quoted whole, and a register that still runs past the screen
+   continues on the next page (ui/insightui.js), it is never cut. */
+var INS_MAX=[70,70,60,70,90];
 var INS_BAN=/\b(should|must|need to|needs to|have to|has to)\b/i;
 /* what a person sees on hover over a book line: where it came from, in words */
 var INS_SRC_WORDS={SABDEF:'the saboteur record',SABCARD:'the saboteur card',HCX_LIB:'the hyper complex record',
@@ -145,6 +158,40 @@ function insNodeAt(n){
 function insBase(o){return traceSummaryBase(o.nm);}
 function insFirst(s){var t=String(s||'').trim(), m=/^(.*?[.!?])(\s|$)/.exec(t);return m?m[1]:t;}
 function insFind(r,kind,nm){return (r[INS_LIST[kind]]||[]).filter(function(x){return x.nm===nm;})[0]||null;}
+/* HOW SEVERAL ADDRESSES WORK TOGETHER, 5 December, TASKS.md SI3: "press
+   several and it tells you about each, and then how they work through you
+   together", whose own note says the engine already builds this, since
+   compute() pairs saboteurs into complexes, complexes into hyper complexes
+   and those into super complexes. Nothing asked it. The Imprints page read
+   only the newest pill pressed, so two pills from one saboteur read as two
+   unrelated addresses, one after the other, and the pattern they make
+   together was never named.
+
+   So this asks the reading the one question: of the patterns it already
+   built, which one holds the most of these addresses, at least two. Most
+   held first, because a complex that holds all three picks says more about
+   the three than a saboteur that holds two of them. Then the lowest rung,
+   because a saboteur that holds both picks is the nearest true answer and
+   the super complex above it holds them only by holding everything. Then
+   the heavier, the order the reading itself ranks by. Null when no pattern
+   holds two: a selection the reading never joined is not joined here,
+   which is the rule the Chain keeps (it never claims a relationship
+   compute() did not build). */
+var INS_RUNG=['sab','cx','hy','sup'];
+function insTogether(r,ids){
+ if(!r||r.unread)return null;
+ var want={}, n=0;
+ (ids||[]).forEach(function(i){if(BY[i]&&!want[i]){want[i]=1;n++;}});
+ if(n<2)return null;
+ var best=null;
+ INS_RUNG.forEach(function(kind,rung){
+  (r[INS_LIST[kind]]||[]).forEach(function(p){
+   var held=leaves(p).filter(function(x){return want[x.i];}).map(function(x){return x.i;});
+   if(held.length<2)return;
+   var c={kind:kind,nm:p.nm,ids:held,rung:rung,w:+p.w||0};
+   if(!best||c.ids.length>best.ids.length
+    ||(c.ids.length===best.ids.length&&(c.rung<best.rung||(c.rung===best.rung&&c.w>best.w))))best=c;});});
+ return best?{kind:best.kind,nm:best.nm,ids:best.ids}:null;}
 function insUp(o,r){
  var up=INS_UP[o.kind]; if(!up)return null;
  return (r[INS_LIST[up]]||[]).filter(function(p){
@@ -226,6 +273,70 @@ function insightRelease(sel,r,o){
  var c=CHILD.filter(function(x){return x.nm===first.cf;})[0];
  opp=c?c.opp:'';
  return {ok:true,ids:ranked.map(function(n){return n.i;}),first:{i:first.i,k:first.k,sq:first.sq,cf:first.cf,opp:opp,fresh:fresh.length>0},why:''};}
+
+/* ============================================================
+   THE MARKED SET AND THE PARTS, 4 December, slice B of the owner's brief
+   (docs/briefs/insight-panel-v2-2026-12-04.md, R17 to R20).
+
+   A person explores a pattern's parts by refocusing the reading on one, and
+   separately marks any number of patterns and addresses for release without
+   moving the reading. These are the pure halves of both:
+
+   insMarkKey / insMarkSel   the one stable id a mark is kept under, and back.
+                             It is insSelKey's own form: 'sab:Name', 'addr:12'.
+   insKids                   the patterns and addresses registered directly
+                             under a pattern, read off the reading's own
+                             parts (compute() registers them) and never
+                             inferred: the heaviest first. An address has none.
+   insightReleaseSet         the addresses a marked set would release, each
+                             one through insightRelease, the same resolver the
+                             single selection uses, and each address once: a
+                             parent and a child marked together never count an
+                             address twice. A marked thing that cannot release
+                             is named and left out, never silently dropped.
+   ============================================================ */
+function insMarkKey(sel){return insSelKey(sel);}
+function insMarkSel(key){
+ var t=String(key||''), m=/^addr:(\d+)$/.exec(t);
+ if(m)return {kind:'addr',i:+m[1]};
+ var at=t.indexOf(':'); if(at<1)return null;
+ var k=t.slice(0,at); if(!INS_LIST[k])return null;
+ return {kind:k,nm:t.slice(at+1)};}
+/* a marked thing is live while the reading still has it */
+function insMarkLive(sel,r){
+ if(!sel||!r||r.unread)return false;
+ if(sel.kind==='addr')return !!BY[sel.i];
+ return !!insFind(r,sel.kind,sel.nm);}
+function insKids(sel,r){
+ if(!sel||!r||r.unread||!INS_LIST[sel.kind])return [];
+ var o=insFind(r,sel.kind,sel.nm); if(!o||!(o.parts||[]).length)return [];
+ var pats=[], addrs=[], seen={};
+ o.parts.forEach(function(p){
+  if(p&&p.kind&&INS_LIST[p.kind]){var k=insSelKey({kind:p.kind,nm:p.nm}); if(!seen[k]){seen[k]=1;pats.push(p);}}
+  else if(p&&p.i!==undefined&&BY[p.i]){var k2='addr:'+p.i; if(!seen[k2]){seen[k2]=1;addrs.push(BY[p.i]);}}});
+ var out=[];
+ insByW(pats).forEach(function(p){out.push({kind:p.kind,nm:p.nm,key:insSelKey({kind:p.kind,nm:p.nm}),label:p.nm,word:INS_WORD[p.kind]});});
+ insBySq(addrs).forEach(function(n){out.push({kind:'addr',i:n.i,key:'addr:'+n.i,label:n.k,word:'address'});});
+ return out;}
+function insightReleaseSet(sels,r,o){
+ o=o||{};
+ var base={ok:false,ids:[],first:null,why:'none',skipped:[],per:[]};
+ if(!r||r.unread){base.why='unread';return base;}
+ var seen={}, ids=[], per=[], skipped=[];
+ (sels||[]).forEach(function(sel){
+  var x=insightRelease(sel,r,o);
+  if(!x.ok){skipped.push({key:insSelKey(sel),why:x.why});return;}
+  per.push({key:insSelKey(sel),n:x.ids.length});
+  x.ids.forEach(function(i){if(!seen[i]){seen[i]=1;ids.push(i);}});});
+ base.skipped=skipped; base.per=per;
+ if(!ids.length){base.why=skipped.length?skipped[0].why:'none';return base;}
+ var list=ids.map(function(i){return BY[i];}).filter(Boolean);
+ var ranked=(typeof o.rank==='function')?o.rank(list):insBySq(list);
+ var rel=o.released||{}, fresh=ranked.filter(function(n){return !rel[n.i];}), first=(fresh[0]||ranked[0]);
+ var c=CHILD.filter(function(x){return x.nm===first.cf;})[0];
+ base.ok=true; base.why=''; base.ids=ranked.map(function(n){return n.i;});
+ base.first={i:first.i,k:first.k,sq:first.sq,cf:first.cf,opp:c?c.opp:'',fresh:fresh.length>0};
+ return base;}
 
 /* ---------- the trace graph, read for the entries that land ---------- */
 /* the distinct journal entries whose imprints land at any of these addresses,
@@ -960,7 +1071,81 @@ function insTitle(sel,r){
 /* an imprint is keyed by its address, so a second imprint opened is a new
    selection and starts on its first page */
 function insSelKey(sel){return sel?sel.kind+':'+(sel.kind==='addr'||(sel.kind==='atom'&&sel.i!=null)?sel.i:(sel.nm||'')):'';}
+/* ============================================================
+   THE INVERSION, the fifth register, 4 December. Built only from records the
+   engine already carries as an opposite (INS_MAX says which). It is a
+   reading of what sits on the other side of a pattern, as capacity that may
+   be reclaimed, and says so with may and never with will. INS_INV_BAN is the
+   list of promises it may not make, and tests/insightread.js holds every
+   page of every selection against it.
+   ============================================================ */
+var INS_INV_BAN=/\b(guarantee[sd]?|ensure[sd]?|promise[sd]?|cure[sd]?|heal(s|ed)?|fix(es|ed)?|always|certainly|definitely|will|prove[sn]?)\b/i;
+var INS_INV_ROOM='How much room it makes, and whether it fills, is not known ahead. A release sits beside care and does not stand in for it.';
+function insInvGap(why,kind){
+ return [insClause(insSeg(why,['gap:inversion'],'gap'),0)];}
+/* one child emotion's opposite, with the opposite's installed percent */
+function insInvFetSeg(c,first){
+ var p=S.replace[c.nm]||0;
+ return insClause(insSeg(c.opp+' is the opposite of '+c.nm+(p>0?', installed at '+fmtPct('installed',p)+'.':', not installed yet.'),
+  ['CHILD.'+c.nm+'.opp','S.replace.'+c.nm],'mine',p>0?{fig:[insFig('installed',p)]}:{}),first?0:1);}
+/* the release clause, only where a release is on offer and the safety check is off */
+function insInvRoom(lead,rel,safe){
+ if(safe||!rel||!rel.ok)return [];
+ return [insClause(insSeg(lead+' '+INS_INV_ROOM,['model:release'],'model'),1)];}
+function insInvFet(c,rel,safe){
+ var cl=[insInvFetSeg(c,true)];
+ if(safe)cl.push(insClause(insSeg(c.nm+' and '+insLow1(c.opp)+' are the two ends of one axis.',['CHILD.'+c.nm+'.opp'],'model'),1));
+ insInvRoom('Where '+c.nm+' is held, a release may make room for '+insLow1(c.opp)+'.',rel,safe).forEach(function(x){cl.push(x);});
+ return cl;}
+function insInvAddr(n,rel,safe){
+ var c=n.cf?CHILD.filter(function(x){return x.nm===n.cf;})[0]:null;
+ if(!c)return insInvGap('No child emotion is mapped to this address yet, so no opposite is on file for it.');
+ var cl=[insClause(insSeg('This address carries '+c.nm+'.',['NODES.'+n.i+'.cf'],'mine'),0)];
+ insInvFet(c,rel,safe).forEach(function(x){cl.push(x);});
+ return cl;}
+function insInvPattern(o,r,rel,safe){
+ if(o.over)return insInvGap('This is already the opposite, pushed past where it helps. No further opposite is on file for it.');
+ var cl=[], base=insBase(o), key=KB_KEY(base), card, def, words;
+ if(o.kind==='hy'){
+  var h=HCXCARD[key];
+  if(h&&h.inverseName&&insOk(h.inverseName))
+   cl.push(insClause(insSeg('Its opposite mode is '+h.inverseName+'.',['HCXCARD.'+key+'.inverseName'],'book'),0));
+  if(h&&h.inverseDefinition&&insOk(h.inverseDefinition)&&!INS_INV_BAN.test(h.inverseDefinition))
+   cl.push(insClause(insBook('The record says: ',h.inverseDefinition,['HCXCARD.'+key+'.inverseDefinition'],''),1));}
+ else{
+  var hs=insHeavySab(o), sb=hs&&!hs.over?hs:null, sk=sb?KB_KEY(insBase(sb)):'';
+  card=sk?SABCARD[sk]:null;
+  var lead=o.kind==='sab'?'':'Its heaviest part, '+(sb?insBase(sb):'')+', ';
+  if(card&&card.op&&insOk(card.op)){
+   words=String(card.op).split(/,\s*/).map(insLow1);
+   cl.push(insClause(insSeg((lead?lead+'opens toward ':'It opens toward ')+insAnd(words)+'.',['SABCARD.'+sk+'.op'],'book'),0));}
+  if(card&&card.a&&insOk(card.a)&&!INS_INV_BAN.test(card.a))
+   cl.push(insClause(insBook('The record says: ',card.a,['SABCARD.'+sk+'.a'],''),1));}
+ /* the opposites of the child emotions it runs on, the heaviest held first */
+ insFets(o).slice(0,2).forEach(function(c,i){cl.push(insInvFetSeg(c,!cl.length&&i===0));});
+ if(!cl.length)return insInvGap('No opposite is on file for this pattern yet.');
+ insInvRoom('Where it is held, a release may make room for what sits on the other side.',rel,safe).forEach(function(x){cl.push(x);});
+ return cl;}
+/* the fifth register, for any selection: the opposite on file, or one honest
+   line saying there is none and what is missing */
+function insInversion(sel,r,rel,safe){
+ var cl;
+ if(INS_LIST[sel.kind]){var p=insFind(r,sel.kind,sel.nm); cl=p?insInvPattern(p,r,rel,safe):insInvGap('No opposite is on file for this pattern yet.');}
+ else if(sel.kind==='fet'){
+  var c=CHILD.filter(function(x){return x.nm===sel.nm;})[0];
+  cl=c?insInvFet(c,rel,safe):insInvGap('No opposite is on file for this child emotion yet.');}
+ else if(sel.kind==='addr'||(sel.kind==='atom'&&sel.i!=null)){
+  var n=BY[sel.i]; cl=n?insInvAddr(n,rel,safe):insInvGap('No opposite is on file for this address yet.');}
+ else cl=insInvGap(insCap1(insKindNoun(sel.kind))+' has no opposite on file, so there is nothing to show here yet.');
+ return insPack(INS_HEAD[4],cl,INS_MAX[4]);}
+/* the four registers each reader writes, and the fifth appended here, so no
+   reader had to learn there are five */
 function insParas(sel,r,g,o){
+ var ps=insParas4(sel,r,g,o); if(!ps)return null;
+ var rel=insightRelease(sel,r,o||{});
+ ps.push(insInversion(sel,r,rel,!!(o&&o.safe)));
+ return ps;}
+function insParas4(sel,r,g,o){
  o=o||{};
  var safe=!!o.safe, rel=insightRelease(sel,r,o), ps;
  if(INS_LIST[sel.kind]){
@@ -1021,7 +1206,7 @@ function insightRead(sel,r,g,o){
   var ai=-1; ARCH.forEach(function(a,i){if(a.nm===sel.nm)ai=i;});
   if(ai>=0)fig=fmtPct('archetype',archExpr(ai));}
  var title=insTitle(sel,r);
- var order=o.safe?[2,0,1,3]:[0,1,2,3];
+ var order=o.safe?[2,0,1,3,4]:[0,1,2,3,4];
  var pages=order.map(function(j,i){
   return {key:insSelKey(sel)+'#'+INS_REG[j],sel:sel,title:title,reg:INS_REG[j],paras:[paras[j]],
    aria:'Page '+(i+1)+' of '+order.length+', '+INS_REG_NAME[j]+', '+title,
@@ -1033,3 +1218,234 @@ function insightRead(sel,r,g,o){
 function insightText(paras,speakOnly){
  return paras.map(function(p){
   return p.h+' '+p.segs.filter(function(s){return !speakOnly||s.speak;}).map(function(s){return s.text;}).join(' ');}).join(' ');}
+
+/* Read-only structural index for contextual Insight conversation. Unlike the
+   display's top-three summary, this keeps every registered edge below the
+   chosen pattern and every parent path above it. It never expands an
+   ancestor's unrelated children. Identity only: no story, raw record, body
+   place, figure, provider payload or action. The host must establish record
+   access and current selection before calling; this is not authorization.
+   Other selection types and evidence retrieval are separate host adapters. */
+function insightPatternCascade(sel,r,o){
+ if(!sel||!r||r.unread)return {ok:false,why:'unread'};
+ if(!o||o.safe!==false)return {ok:false,why:'unavailable'};
+ var kinds=['sab','cx','hy','sup'];
+ var address=sel.kind==='addr'&&Number.isInteger(sel.i)&&Array.isArray(o.addresses)&&o.addresses.some(function(n){return n&&n.i===sel.i;});
+ if(!address&&(kinds.indexOf(sel.kind)<0||typeof sel.nm!=='string'))return {ok:false,why:'unsupported'};
+ var locked=Array.isArray(r.locked)?r.locked:[];
+ var nodes=new Map(), down=new Map(), up=new Map(), visited=new Set();
+ function identity(x){
+  if(!x||typeof x!=='object')return null;
+  if(kinds.indexOf(x.kind)>=0&&locked.indexOf(x.kind)<0&&typeof x.nm==='string'&&x.nm)
+   return {key:x.kind+':'+x.nm,kind:x.kind,nm:x.nm};
+  if(!x.parts&&Number.isInteger(x.i)&&x.i>=0)
+   return {key:'addr:'+x.i,kind:'addr',i:x.i};
+  return null;
+ }
+ function link(a,b){
+  if(a===b)return;
+  if(!down.has(a))down.set(a,new Set());
+  if(!up.has(b))up.set(b,new Set());
+  down.get(a).add(b); up.get(b).add(a);
+ }
+ function scan(x){
+  var n=identity(x);if(!n)return;
+  if(!nodes.has(n.key))nodes.set(n.key,n);
+  if(visited.has(x))return;
+  visited.add(x);
+  if(n.kind==='addr'||!Array.isArray(x.parts))return;
+  x.parts.forEach(function(c){
+   var d=identity(c);if(!d)return;
+   // Only real downward pattern rungs or an address leaf.
+   if(d.kind!=='addr'&&kinds.indexOf(d.kind)>=kinds.indexOf(n.kind))return;
+   if(!nodes.has(d.key))nodes.set(d.key,d);
+   link(n.key,d.key);scan(c);
+  });
+ }
+ kinds.forEach(function(k){(Array.isArray(r[INS_LIST[k]])?r[INS_LIST[k]]:[]).forEach(scan);});
+ var root=address?'addr:'+sel.i:sel.kind+':'+sel.nm;
+ if(address&&!nodes.has(root))nodes.set(root,{key:root,kind:'addr',i:sel.i});
+ if(!address&&(!insFind(r,sel.kind,sel.nm)||!nodes.has(root)))return {ok:false,why:'gone'};
+ function walk(index,reverse){
+  var seen=new Set([root]),queue=[root],edges=[];
+  for(var i=0;i<queue.length;i++){
+   var a=queue[i];
+   (index.get(a)||[]).forEach(function(b){
+    edges.push(reverse?{parent:b,child:a}:{parent:a,child:b});
+    if(!seen.has(b)){seen.add(b);queue.push(b);}
+   });
+  }
+  return {nodes:queue.slice(1).map(function(k){return nodes.get(k);}),edges:edges};
+ }
+ var below=walk(down,false),above=walk(up,true);
+ return {ok:true,root:nodes.get(root),descendants:below.nodes,ancestors:above.nodes,
+  edges:above.edges.concat(below.edges)};
+}
+
+/* The conversation reads only the selected record and its registered paths.
+   Address leaves use the loaded canonical address table, never a guessed
+   node. A child emotion joins only paths from its own addresses. Other
+   selections keep the existing four Insight registers, without inventing
+   a hierarchy. The host supplies its current plan-filtered reading. */
+
+/* Read the already-derived trace hierarchy, never a second model. Only a
+   same-record graph supplied by the authorized host is eligible. Copy
+   identities and registered supports edges, not attributes or raw records.
+   A selected root walks up and down independently; never sideways through
+   an ancestor's other children. Fetter unions start at its own addresses. */
+function insightTraceScope(sel,r,g,o,base){
+ if(!g||!Array.isArray(g.nodes)||!Array.isArray(g.edges)||!r.rec||o.graphRecord!==r.rec)return null;
+ var types=['pattern','saboteur','complex','hyper_complex','super_complex','mask','archetype','domain','character'];
+ var kinds=['addr','sab','cx','hy','sup','mask','arch','dom','character'];
+ var locked=Array.isArray(r.locked)?r.locked:[], upper=o.upper===true&&locked.indexOf('mask')<0;
+ var addresses=new Set((o.addresses||[]).filter(function(n){return n&&Number.isInteger(n.i);}).map(function(n){return n.i;}));
+ var ids=new Map(), nodes=new Map(), up=new Map(), down=new Map(), edges=new Map();
+ g.nodes.forEach(function(n){
+  if(!n||typeof n.id!=='string')return;
+  var i=types.indexOf(n.type), k=kinds[i], x;
+  if(i<0||locked.indexOf(k)>=0||i>=5&&!upper)return;
+  if(i===0){
+   if(n.src!=='known'||!/^(0|[1-9][0-9]*)$/.test(n.id)||!addresses.has(+n.id))return;
+   x={key:'addr:'+n.id,kind:'addr',i:+n.id};
+  }else{
+   if(n.src!=='inferred'||!n.id)return;
+   if(i<5&&!insFind(r,k,n.id)&&!(k==='sup'&&r.psychopathy&&r.psychopathy.named===n.id))return;
+   if(k==='mask'&&!(r.maskRing||[]).some(function(m){return m.nm===n.id;}))return;
+   if(k==='character'&&n.id!==r.rec)return;
+   x={key:k+':'+(k==='character'?'whole':n.id),kind:k,nm:k==='character'?'Character':n.id};
+  }
+  ids.set(n.type+':'+n.id,x);nodes.set(x.key,x);
+ });
+ g.edges.forEach(function(e){
+  if(!e||e.edge!=='supports'||e.src!=='inferred'||e.derived!==true)return;
+  var child=ids.get(e.from),parent=ids.get(e.to);
+  if(!child||!parent||kinds.indexOf(parent.kind)!==kinds.indexOf(child.kind)+1)return;
+  var key=parent.key+'\u0000'+child.key;
+  if(edges.has(key))return;
+  var link={parent:parent.key,child:child.key};
+  edges.set(key,link);
+  if(!up.has(child.key))up.set(child.key,[]);
+  if(!down.has(parent.key))down.set(parent.key,[]);
+  up.get(child.key).push(link);down.get(parent.key).push(link);
+ });
+ var root=base&&base.root?base.root.key:insSelKey(sel);
+ var roots=sel.kind==='fet'&&base?base.descendants.map(function(n){return n.key;}):[root];
+ function walk(index,reverse){
+  var seen=new Set(roots), queue=roots.slice(), links=new Map(), found=new Map();
+  for(var j=0;j<queue.length;j++)(index.get(queue[j])||[]).forEach(function(e){
+   var next=reverse?e.parent:e.child;
+   links.set(e.parent+'\u0000'+e.child,e);
+   if(!seen.has(next)){seen.add(next);queue.push(next);found.set(next,nodes.get(next));}
+  });
+  return {found:found,links:links};
+ }
+ var above=walk(up,true),below=walk(down,false);
+ var c=base?{ok:true,root:base.root,ancestors:base.ancestors.slice(),descendants:base.descendants.slice(),edges:base.edges.slice()}:null;
+ if(!c&&nodes.has(root))c={ok:true,root:nodes.get(root),ancestors:[],descendants:[],edges:[]};
+ if(!c)return null;
+ function union(list,map){var have=new Set(list.map(function(x){return x.key;}));map.forEach(function(n,k){if(!have.has(k)){have.add(k);list.push(n);}});}
+ union(c.ancestors,above.found);union(c.descendants,below.found);
+ var have=new Set(c.edges.map(function(e){return e.parent+'\u0000'+e.child;}));
+ [above.links,below.links].forEach(function(m){m.forEach(function(e,k){if(!have.has(k)){have.add(k);c.edges.push(e);}});});
+ /* Count only this selection's own address supports, not the addresses of
+    its ancestors. Keep story IDs local; no dates, quotations or text in
+    context. Inferred and confirmed are independent sets, possibly overlapping. */
+ var own=new Set([c.root].concat(c.descendants).filter(function(n){return n.kind==='addr';}).map(function(n){return 'pattern:'+n.i;}));
+ var storyKeys=new Set(g.nodes.filter(function(n){return n&&n.type==='story'&&n.src==='known'&&typeof n.id==='string';}).map(function(n){return 'story:'+n.id;}));
+ var inferred=new Set(), confirmed=new Set();
+ g.edges.forEach(function(e){
+  if(!e||e.derived!==true||e.edge!=='supports'||!own.has(e.to)||!storyKeys.has(e.from))return;
+  if(e.src==='inferred')inferred.add(e.from);
+  if(e.src==='user_confirmed')confirmed.add(e.from);
+ });
+ return {cascade:c,provenance:own.size?{inferred:inferred.size,confirmed:confirmed.size,total:new Set(Array.from(inferred).concat(Array.from(confirmed))).size}:null};
+}
+function insightQuestionKey(t){return String(t).toLowerCase().replace(/[^a-z0-9' ]+/g,' ').replace(/ +/g,' ').trim();}
+function insightNodeSource(n){
+ if(n.kind==='addr')return 'NODES.'+n.i+'.k';
+ return INS_LIST[n.kind]?'r.'+INS_LIST[n.kind]+':'+n.nm:'trace:'+n.key;
+}
+function insightRelatedAnswer(ctx,q){
+ var c=ctx.cascade;
+ if(!c)return null;
+ var m=/^(?:how does (.+) relate to (?:it|this)|what is the link (?:to|with) (.+)|is (.+) (?:part of|above|below|related to) (?:it|this))$/.exec(q);
+ if(!m)return null;
+ var name=m[1]||m[2]||m[3], matches=[];
+ ['ancestors','descendants'].forEach(function(dir){c[dir].forEach(function(n){
+  if(typeof n.nm==='string'&&insightQuestionKey(n.nm)===name)matches.push({n:n,dir:dir});
+ });});
+ if(matches.length!==1)return null;
+ var x=matches[0], label=x.n.nm.replace(/ [+\/] /g,' with ');
+ return {kind:'relation',keys:[x.n.key],segments:[
+  {text:label+' sits '+(x.dir==='ancestors'?'above':'below')+' this selection in the reading.',kind:'mine',src:[insightNodeSource(x.n)]},
+  {text:'That is a registered link, not a cause.',kind:'model',src:['model:trace']}
+ ]};
+}
+
+function insightConversationContext(sel,r,g,o){
+ if(!sel||!r||r.unread||!o||o.safe!==false)return null;
+ var read=insightRead(sel,r,g,o);
+ if(!read||!read.ok||read.safe)return null;
+ var opts={safe:false,addresses:o.addresses}, cascade=insightPatternCascade(sel,r,opts);
+ if(sel.kind==='fet'&&Array.isArray(o.addresses)){
+  var leaves=o.addresses.filter(function(n){return n&&n.cf===sel.nm&&Number.isInteger(n.i);});
+  var root={key:insSelKey(sel),kind:'fet',nm:sel.nm}, ancestors=new Map(), descendants=new Map(), edges=new Map();
+  leaves.forEach(function(n){
+   var x=insightPatternCascade({kind:'addr',i:n.i},r,opts);
+   if(!x.ok)return;
+   descendants.set(x.root.key,x.root);
+   x.ancestors.forEach(function(a){ancestors.set(a.key,a);});
+   x.edges.forEach(function(a){edges.set(JSON.stringify([a.parent,a.child]),a);});
+  });
+  cascade={ok:true,root:root,ancestors:Array.from(ancestors.values()),descendants:Array.from(descendants.values()),edges:Array.from(edges.values())};
+ }
+ var pages=read.pages.map(function(p){
+  var segments=[];
+  (p.paras||[]).forEach(function(pa){(pa.segs||[]).forEach(function(s){
+   if(s&&s.speak===true&&typeof s.text==='string'&&s.text&&s.kind!=='quote'&&s.kind!=='offer'
+       &&Array.isArray(s.src)&&s.src.length&&!/%/.test(s.text))
+    segments.push({text:s.text,kind:s.kind,src:s.src.slice()});
+  });});
+  return {reg:p.reg,segments:segments};
+ });
+ var scoped=insightTraceScope(sel,r,g,o,cascade.ok?cascade:null);
+ return {key:read.id.key,title:read.id.title,pages:pages,cascade:scoped?scoped.cascade:(cascade.ok?cascade:null),provenance:scoped?scoped.provenance:null};
+}
+/* A bounded question vocabulary, not a second conversation engine or a
+   generative claim. No arbitrary utterance or private record leaves this
+   function. Exact known registers and registered chain relations only. */
+function insightConversationAnswer(ctx,text){
+ if(!ctx||typeof text!=='string')return null;
+ var q=insightQuestionKey(text);
+ if(!q||q.length>240)return null;
+ var c=ctx.cascade, reg='';
+ if(/^(?:what (?:evidence|supports this|supports it)|what is the evidence|where (?:does (?:it|this) come from|did this come from)|how do you know)$/.test(q)&&ctx.provenance){
+  var p=ctx.provenance;
+  return {kind:'provenance',segments:[{text:p.total?'The reading links '+p.total+' journal '+(p.total===1?'entry':'entries')+' to the addresses in this selection.':'No journal entry is linked to these addresses in this reading.',kind:'mine',src:['trace:story-support-count']},
+   {text:'The reading inferred links from '+p.inferred+' '+(p.inferred===1?'entry':'entries')+'. You confirmed links from '+p.confirmed+' '+(p.confirmed===1?'entry':'entries')+'. Those groups can overlap.',kind:'mine',src:['trace:story-support-provenance']},
+   {text:'A link is not proof of a cause.',kind:'model',src:['model:trace']}]};
+ }
+ var related=insightRelatedAnswer(ctx,q);if(related)return related;
+ var direct={
+  'what is it':'what','what is this':'what','what does it mean':'what','what does this mean':'what','explain this':'what',
+  'how does it work':'how','how does this work':'how','how does it work through me':'how','how does this work through me':'how',
+  'what does it do':'how','what does this do':'how','what can i do about it':'behaviour','what can i do about this':'behaviour',
+  'how is it built':'mechanic','how is this built':'mechanic','what is the mechanism':'mechanic'
+ };
+ reg=Object.prototype.hasOwnProperty.call(direct,q)?direct[q]:'';
+ if(reg){
+  var page=ctx.pages.filter(function(p){return p.reg===reg;})[0];
+  return page&&page.segments.length?{segments:page.segments.slice(),kind:'register'}:null;
+ }
+ var direction=/^(?:what (?:does (?:it|this) feed(?: into)?|sits above (?:it|this))|(?:what|which) (?:are )?(?:the |its )?(?:parents|ancestors)|(?:show|tell) me (?:the |its )?(?:parents|ancestors))$/.test(q)?'ancestors':
+  /^(?:what (?:is (?:it|this) (?:made|built) (?:of|from)|sits (?:under|below) (?:it|this))|(?:what|which) (?:are )?(?:the |its )?(?:children|descendants)|(?:show|tell) me (?:the |its )?(?:children|descendants))$/.test(q)?'descendants':'';
+ if(!c||!direction)return null;
+ var nodes=c[direction], names=nodes.filter(function(n){return typeof n.nm==='string';}), addresses=nodes.filter(function(n){return n.kind==='addr';});
+ var labels=names.map(function(n){return n.nm.replace(/ [+\/] /g,' with ');});
+ var segments=[];
+ if(labels.length)segments.push({text:(direction==='ancestors'?'The reading links it upward to ':'The reading links it downward to ')+labels.join(', ')+'.',kind:'mine',src:names.map(function(n){return insightNodeSource(n);})});
+ if(addresses.length)segments.push({text:'The reading includes '+addresses.length+' '+(addresses.length===1?'address.':'addresses.'),kind:'model',src:addresses.map(function(n){return 'NODES.'+n.i+'.k';})});
+ if(!segments.length)segments.push({text:'No '+(direction==='ancestors'?'higher pattern':'lower part')+' is visible in this reading.',kind:'gap',src:['gap:visible-chain']});
+ else segments.push({text:'These are links in the reading, not causes.',kind:'model',src:['model:trace']});
+ return {kind:'relation',segments:segments,keys:nodes.map(function(n){return n.key;})};
+}

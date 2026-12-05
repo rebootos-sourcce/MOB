@@ -181,11 +181,12 @@ function bedFollow(carrier,beat,fadeS,glideS){
   if(BED.c!==carrier||BED.b!==beat)bedTo(carrier,beat,glideS); return true;}
  var ac=bedCtx(); if(!ac)return false;
  clearTimeout(BED_NAP);
- bedOn(ac,ac.destination,carrier,beat,BED_GAIN,fadeS);
+ bedOn(ac,sndOut(ac),carrier,beat,BED_GAIN,fadeS);
  return true;}
 /* Volume belongs to every still sounding bed, including a paused fade and
    the short retirement after a rapid restart. A mute must reach them all. */
 function bedVolume(v){
+ if(typeof insHarmVolume==='function')insHarmVolume(v);
  var beds=BED_RETIRING.slice();if(BED_TAIL)beds.push(BED_TAIL.b);if(BED)beds.push(BED);
  beds.forEach(function(b){if(b.userGain)b.userGain.gain.setTargetAtTime(Math.max(0,Math.min(1,v)),b.ac.currentTime,0.03);});}
 function bedStop(s){
@@ -193,7 +194,7 @@ function bedStop(s){
  var d=s||BED_OUT; bedOff(d);
  clearTimeout(BED_NAP);
  BED_NAP=setTimeout(function(){
-  if(BED||!BED_AC||BED_AC.state!=='running')return;
+  if(BED||insHarmLive()||!BED_AC||BED_AC.state!=='running')return;
   try{ var r=BED_AC.suspend(); if(r&&r.catch)r.catch(function(){}); }catch(e){}},(d+0.3)*1000);}
 /* what is sounding, for the gate. The two ears are read off the oscillators
    rather than off what they were told, so the split can be held to what is
@@ -243,8 +244,8 @@ function tone(o){
   g.gain.exponentialRampToValueAtTime(0.0001,end);
   g.connect(f);
   var p=ac.createStereoPanner?ac.createStereoPanner():null;
-  if(p){ p.pan.value=o.pan||0; f.connect(p); p.connect(ac.destination); }
-  else f.connect(ac.destination);
+  if(p){ p.pan.value=o.pan||0; f.connect(p); p.connect(sndOut(ac)); }
+  else f.connect(sndOut(ac));
   osc.start(t); osc.stop(end+0.08);
   return true;
  }catch(e){ return false; }}
@@ -702,6 +703,55 @@ function sfxWhy(room){
    this, whichever is first, because a browser caps how many a page may hold.
    It never speaks through status: a refusal sounds from inside status, and a
    context that will not open is told once and then left alone. */
+/* ============================================================
+   DUCKING UNDER SOURCE AI'S VOICE, 4 December. The Dashboard Creative TDD:
+   "Duck below Source speech; preserve mute/volume, accessibility and audio
+   lifecycle", and the Capture board's own line, "background tone and sound
+   effects quiet by about a third while Source AI is speaking, then recover".
+
+   Every tone, effect, the release's bed and the Field's ambience went
+   straight to ac.destination, so nothing sat between them and the speakers
+   that could lower them all at once. sndOut is that one stage: a gain in
+   front of the output, one per context, and every live sound connects to it
+   instead. It never mutes and never touches a person's own volume settings,
+   which stay on each sound's own gain (bedVolume, relAudioVolume): it
+   multiplies them by two thirds while a voice plays, and by one otherwise.
+
+   WHILE A VOICE PLAYS, read off the voice's own media element and nothing
+   else: sndDuckEl hears its playing, pause, ended, error and emptied events,
+   so a line that is stopped, fails, or runs out recovers the bed the same
+   way. Both voices hand their element here, the studio line (speakStudio,
+   below) and the Journal's spoken reply (ui/storyui.js). Held as a set of
+   elements and re-read on every event, so two voices overlapping recover
+   only when both are quiet, and an element that went quiet without an
+   event is dropped the next time anything is asked. Down in about a tenth
+   of a second, back up over about a second, so the voice's first word is
+   clear and the return is not a jump.
+   ============================================================ */
+var SND_DUCK={ac:null, node:null, els:[]}, SND_DUCK_TO=2/3, SND_DUCK_IN=0.04, SND_DUCK_OUT=0.3;
+function sndOut(ac){
+ if(!ac)return null;
+ if(SND_DUCK.ac!==ac||!SND_DUCK.node){
+  try{ var g=ac.createGain(); g.gain.value=sndDucked()?SND_DUCK_TO:1; g.connect(ac.destination);
+   SND_DUCK.ac=ac; SND_DUCK.node=g; }
+  catch(e){ return ac.destination; }}
+ return SND_DUCK.node;}
+function sndDucked(){
+ SND_DUCK.els=SND_DUCK.els.filter(function(el){return el&&!el.paused&&!el.ended;});
+ return SND_DUCK.els.length>0;}
+function sndDuckSync(){
+ var on=sndDucked(), g=SND_DUCK.node, ac=SND_DUCK.ac;
+ if(!g||!ac)return on;
+ try{ g.gain.cancelScheduledValues(ac.currentTime);
+  g.gain.setTargetAtTime(on?SND_DUCK_TO:1,ac.currentTime,on?SND_DUCK_IN:SND_DUCK_OUT); }catch(e){}
+ return on;}
+function sndDuckEl(el){
+ if(!el||typeof el.addEventListener!=='function')return false;
+ var on=function(){ if(SND_DUCK.els.indexOf(el)<0)SND_DUCK.els.push(el); sndDuckSync(); };
+ var off=function(){ sndDuckSync(); };
+ el.addEventListener('playing',on);
+ ['pause','ended','error','emptied'].forEach(function(k){el.addEventListener(k,off);});
+ return true;}
 function sfxCtx(){
  if(SFX_DEAF)return null;
  if(!BED_AC){
@@ -764,6 +814,8 @@ function sfxOnPress(e){
     it inside one */
  if((w===''||w==='release')&&sfxCtx())sfxNapLater(20000);
  if(typeof atmWatch==='function')atmWatch();
+ /* the selection harmonic waits on the same press, and is opened inside it */
+ if(typeof insHarmSync==='function')insHarmSync();
  sfxMarksTake();}
 /* SAFARI WAKES A CONTEXT ON A CLICK OR A TOUCH END AND NOT ON A POINTER DOWN.
    WebKit counts the end of a press as the gesture that may start audio, so a
@@ -794,7 +846,7 @@ function sfx(name,room,reading){
  var ac=sfxCtx(); if(!ac)return false;
  try{
   var visualStart=performance.now()+5;
-  var end=sfxRender(ac,ac.destination,x,ac.currentTime+0.005,sfxLiftOf(x));
+  var end=sfxRender(ac,sndOut(ac),x,ac.currentTime+0.005,sfxLiftOf(x));
   if(x!==neutral&&reading&&ac.state==='running')sonifyPublish(reading,visualStart,sfxLen(x));
   SFX_LAST[x.k]=now; SFX_RECENT.push(now); SFX_PLAYED++; SFX_AT=now;
   /* ONE SOUND PER PRESS. A fitting that sounds inside a press takes the
@@ -815,7 +867,7 @@ function sfx(name,room,reading){
 function sfxNapLater(ms){
  clearTimeout(SFX_NAP);
  SFX_NAP=setTimeout(function(){
-  if(BED||!BED_AC||BED_AC.state!=='running')return;
+  if(BED||insHarmLive()||!BED_AC||BED_AC.state!=='running')return;
   if(typeof RIT!=='undefined'&&RIT&&RIT.run)return sfxNapLater(ms);
   try{ var r=BED_AC.suspend(); if(r&&r.catch)r.catch(function(){}); }catch(e){}},ms);}
 /* what is sounding, for the gate */
@@ -825,8 +877,11 @@ function sfxState(){
    own logarithm, so every notch of the wheel is the same step. One reader for
    the Field press and for the room under a zoom. */
 function sfxZoomL(s,max){ return (s>1.0005&&max>1)?Math.min(1,Math.log(s)/Math.log(max)):0; }
+/* only on the Field: the Body's press plays the field fitting too, and its own
+   zoom is not the Field's, so a Field left zoomed in must not lift it there */
 function sfxFieldL(){
- try{ if(typeof fieldZoom!=='function')return 0; var f=fieldZoom(); return sfxZoomL(f.s,f.max); }catch(e){ return 0; }}
+ try{ if(typeof fieldZoom!=='function')return 0;
+  if(typeof S!=='undefined'&&typeof TAB!=='undefined'&&S.tab!==TAB.FIELD)return 0; var f=fieldZoom(); return sfxZoomL(f.s,f.max); }catch(e){ return 0; }}
 /* the gain a row plays at: 1, or for a row with a lift, up by lift decibels
    at full zoom. The last one used is kept for the gate. */
 var SFX_LIFT=null;
@@ -1056,7 +1111,7 @@ function atmRow(k,o){
  o=o||{};
  var x=ATM_BY[k]; if(!x)return null;
  var hz=atmHz(o.seat||x.seat||ATM_NOSEAT)*(x.oct||1), db=ATM_DB[k], amp=atmLin(db)*ATM_MASTER;
- if(k==='hover'&&Array.isArray(o.registers)&&o.registers.length&&o.registers.length<=8&&o.registers.every(function(f){return Number.isFinite(f)&&f>=396&&f<=963;})){
+ if(k==='hover'&&Array.isArray(o.registers)&&o.registers.length&&o.registers.length<=8&&o.registers.every(function(f){return Number.isFinite(f)&&f>=REGISTER_LO&&f<=REGISTER_HI;})){
   var a=o.registers;
   return {k:k,max:120,gap:x.gap,hz:a[0],registers:a.slice(),db:db,parts:a.map(function(f){return {w:'sine',f:f,at:0,a:8,h:10,r:70,pk:amp*.87/a.length,lp:2400};})};
  }
@@ -1090,7 +1145,7 @@ function atmPlay(k,o,soft){
   if(ATM_RECENT.length&&now-ATM_RECENT[ATM_RECENT.length-1]<ATM_SPACE)return false;}
  var ac=sfxCtx(); if(!ac)return false;
  try{
-  var row=atmRow(k,o), visualStart=performance.now()+5, end=sfxRender(ac,ac.destination,row,ac.currentTime+0.005);
+  var row=atmRow(k,o), visualStart=performance.now()+5, end=sfxRender(ac,sndOut(ac),row,ac.currentTime+0.005);
   if(o&&o.reading&&row.registers&&ac.state==='running')sonifyPublish(o.reading,visualStart,sfxLen(row));
   ATM_LAST[k]=now; ATM_AT=now; ATM_PLAYED++; ATM_ROW={k:k,hz:row.hz,db:row.db,registers:row.registers||null};
   if(soft)ATM_HOV.push(now); else{ ATM_RECENT.push(now); if(ATM_PEND)ATM_PEND.drop=true; }
@@ -1260,7 +1315,7 @@ function atmZoom(s,max){
  if(!ATM_AMB&&!(L>0))return false;
  var ac=sfxCtx(); if(!ac)return false;
  try{
-  if(!ATM_AMB)ATM_AMB=atmAmbBuild(ac,ac.destination);
+  if(!ATM_AMB)ATM_AMB=atmAmbBuild(ac,sndOut(ac));
   atmAmbTo(ATM_AMB,L,ac.currentTime);
   clearTimeout(ATM_AMB_T); ATM_AMB_T=setTimeout(atmAmbEnd,(ATM_AMB_END+0.15)*1000);
   sfxNapLater((ATM_AMB_END+20)*1000);
@@ -1414,6 +1469,8 @@ function speakStudio(text,rate,style,onend,onfail){
   var el, url;
   try{ url=URL.createObjectURL(r.blob); STUDIO.url=url; el=new Audio(url); }catch(e){ clearTimeout(wait); lose(0); return; }
   STUDIO.el=el; STUDIO.url=url;
+  /* the bed and the effects step back while this line is heard (sndDuckEl) */
+  sndDuckEl(el);
   if(typeof relAudioVolume==='function')studioVolume(relAudioVolume('voiceVolume'));
   /* the server renders at the voice's own speed and pace is applied here,
      so one render serves
@@ -1444,26 +1501,38 @@ function speakStudio(text,rate,style,onend,onfail){
 function sonifyMode(){return typeof relRegisterMode==='function'?relRegisterMode():'linear';}
 function sonifyFitting(row,reading){
  var members=reading.members||[reading], hz=[];
- if(!members.length||members.some(function(r){return !r||!Number.isFinite(r.hz)||r.hz<396||r.hz>963;}))return row;
+ if(!members.length||members.some(function(r){return !r||!Number.isFinite(r.hz)||r.hz<REGISTER_LO||r.hz>REGISTER_HI;}))return row;
  members.forEach(function(r){if(hz.indexOf(r.hz)<0)hz.push(r.hz);});
  if(hz.length>8)return row;
  var out=Object.assign({},row);
+ /* THE TONE IS AS LOUD AS THE PRESS IT REPLACES, and it was not. The owner, 4
+    December: he could not hear the seat tones on the Field or the Body. Offline
+    in Chromium the neutral Field press peaked at -19.5 dBFS and this variant of
+    it, which is what every press on an address or seat plays, at -28.9, quieter
+    than a plain button click at -27.6; the spark's carriers sat at -28.2 under a
+    neutral spark of -21.8. The variant was written at .035 and .022 against no
+    measurement, so the press that carries the address's own pitch was the one
+    press a person could barely hear. Each now sums to the neutral row's own
+    peak, the field body's 0.1 and the spark's measured 0.08, divided across the
+    carriers so a group of eight still lands under the row's ceiling. */
  if(row.k==='spark'){
   var t=Number.isFinite(reading.tension)?Math.max(0,Math.min(1,reading.tension)):0;
   out.parts=row.parts.map(function(p){return Object.assign({},p,{pk:p.pk*(.02+.025*t),bp:p.q===9?hz[0]:p.bp});});
-  hz.forEach(function(f){out.parts.push({w:'sine',f:f,at:3,a:8,h:12,r:90,pk:.022/hz.length,lp:2400});});
+  hz.forEach(function(f){out.parts.push({w:'sine',f:f,at:3,a:8,h:12,r:90,pk:.08/hz.length,lp:2400});});
  }else{
-  out.parts=hz.map(function(f){return {w:'sine',f:f,at:0,a:8,h:12,r:85,pk:.035/hz.length,lp:2200};});
+  out.parts=hz.map(function(f){return {w:'sine',f:f,at:0,a:8,h:12,r:85,pk:.1/hz.length,lp:2200};});
  }
  return out;
 }
-/* A point arrival uses the existing atmospheric hover budget. Unassigned
+/* A point arrival uses the existing atmospheric hover budget. The span is
+   REGISTER_LO to REGISTER_HI and not the seven seats' 396 to 963, because the
+   four field anchors carry tones past both ends since 4 December. Unassigned
    or groups over eight distinct carriers remain silent rather than invent a pitch. */
 var SONIFY_HOVER_LAST=new Map();
 function sonifyPoint(reading){
  if(!reading)return false;
  var members=reading.members||[reading],hz=[];
- if(!members.length||members.some(function(r){return !r||!Number.isFinite(r.hz)||r.hz<396||r.hz>963;}))return false;
+ if(!members.length||members.some(function(r){return !r||!Number.isFinite(r.hz)||r.hz<REGISTER_LO||r.hz>REGISTER_HI;}))return false;
  members.forEach(function(r){if(hz.indexOf(r.hz)<0)hz.push(r.hz);});
  if(hz.length>8)return false;
  var now=Date.now(), key=reading.key;

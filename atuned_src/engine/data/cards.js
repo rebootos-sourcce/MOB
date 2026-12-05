@@ -503,6 +503,16 @@ const C3_SHORT={
     'connected',{s:'cared for',w:'cared'},'loved','received','steady']};
 /* what the mark on a generated line says on hover and tap */
 const C3_GEN_TIP='Source AI wrote this line from the card\'s own rules. Lines without the mark are printed on the card.';
+/* THE GENERATOR'S VERSION, 4 December, the Release flagship (R2.1). The
+   words at a key moved twice under keys that did not move (c393e8f1, the
+   Surprise card; b4ce1623), so a mark kept as a key alone came back with
+   words the person never marked. A heavy mark now keeps its words and this
+   number beside them (meterHeavyMark, engine/relstate.js), and
+   tests/relflagship.js hashes every sentence relLine can say and fails when
+   the hash moves and this does not. Bump it with any change to a C3_ table,
+   a printed card or the generator that changes a sentence, and re-pin the
+   hash in that test in the same commit. */
+const C3_GEN_V=1;
 
 function c3Ent(e){return typeof e==='string'?{s:e,w:e}:e;}
 function c3Words(t){return String(t||'').toLowerCase().match(/[a-z]+/g)||[];}

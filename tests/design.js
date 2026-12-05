@@ -387,6 +387,49 @@ console.log('\n=== 8 \u00b7 the tap floor. 44 by 44, every interactive element. 
  await page3.close();
 }
 
+console.log('\n=== 8b · the Practitioner page\'s own targets, gate 8 cannot see ===');
+/* GATE 8 WALKS button,select,input,textarea,[role=tab], and a place ring on
+   the body figure (ui/practitioner.js, pracFig) is none of those: it is an
+   svg shape with role="button", because a 112-address figure drawn as a
+   grid of real <button>s would break the figure's own geometry. Its hit
+   target is the part of a place's reach nearer to it than to any other
+   place (pracFigCells), so this reads that reach, data-reach, rather than a
+   bounding rect: the plan's own floor is 22px of radius, measured against
+   the figure's narrowest rendered width, a 390px phone showing one view.
+   It read the attribute r while each target was a whole disc of that
+   radius, and the discs overlapped one another, which tests/collide.js
+   caught at 1600; the reach is the same number, kept, now cut between
+   neighbours instead of drawn over them. */
+{
+ const page3b=await browser.newPage({viewport:{width:390,height:844}});
+ await page3b.goto(FILE,{waitUntil:'load'}); await booted(page3b); await page3b.waitForTimeout(900);
+ const rings=await page3b.evaluate(async()=>{
+  pracSwitch(true); setTab(TAB.PRACTITIONER); await new Promise(r=>setTimeout(r,250));
+  /* the left column starts shut on his own ruling (GO, ui/ui.js colFold),
+     so its own pills are opened here or offsetParent would filter every
+     one of them out and the check below would pass on nothing to check */
+  if(document.body.classList.contains('lshut'))document.getElementById('lfold').click();
+  await new Promise(r=>setTimeout(r,150));
+  const hits=[...document.querySelectorAll('#prac .pr-fig-hit')];
+  if(!hits.length)return {n:0,bad:[],pills:0,days:0};
+  const svg=document.querySelector('#prac svg.pr-fig-ov');
+  const sr=svg.getBoundingClientRect(), vb=svg.viewBox.baseVal;
+  const px=sr.width/vb.width;
+  const bad=hits.filter(h=>!(+h.getAttribute('data-reach')*px>=22))
+   .map(h=>Math.round(+h.getAttribute('data-reach')*px));
+  const pills=[...document.querySelectorAll('#lpanel .pr-sort button,#lpanel .pr-rail-h button')]
+   .filter(b=>b.offsetParent).map(b=>b.getBoundingClientRect())
+   .filter(r=>r.width<44||r.height<44).length;
+  const days=[...document.querySelectorAll('#prrun .pr-day')].filter(b=>b.offsetParent)
+   .map(b=>b.getBoundingClientRect()).filter(r=>r.width<44||r.height<44).length;
+  return {n:hits.length,bad:bad,pills:pills,days:days};});
+ ok(rings.n>0,'the figure draws at least one pressable place ring at 390, got '+rings.n);
+ ok(rings.bad.length===0,rings.bad.length+' place rings read under 22px of radius at 390, '+rings.bad.join(','));
+ ok(rings.pills===0,rings.pills+' left-rail pills (Attention/Name/Clients/Examples) are under the 44px tap floor');
+ ok(rings.days===0,rings.days+' day cells in What is running are under the 44px tap floor');
+ await page3b.close();
+}
+
 console.log('\n=== 9 \u00b7 four lightings, each its own ===');
 /* A lighting is not a skin. Each has to resolve its own tokens and produce its
    own ground, and nothing checked that: snow was asserted by the shots tool and
@@ -978,22 +1021,26 @@ console.log('\n=== the alarm law ===');
     like that it says I am 88 per cent embodied and the colour is not
     symbolic. We have got our ten tiers now, we should have colours that
     reflect those tiers." */
- /* RE-POINTED 20 November, off '.s-pband b' and onto the plate's own ring.
-    The band was sumStatus(), the "Oscillating / Searching / Where it goes"
-    block, and he ruled it off the Summary in his words: "where it says
-    oscillating 50%, just get rid of that entirely." The tier's colour did not
-    leave with it: sumPlate draws the Coherence ring in TIERCOL[r.tier]
-    (ui/summary.js), so the ruling this gate holds is held on the one mark
-    on the page that still carries it. Same assertion, same colour. */
+ /* RE-POINTED AGAIN, 27 November, off the plate's own ring and onto the Tier
+    row of the profile sheet. The first pointing was the Summary's band
+    (.s-pband b, struck 20 November), the second its plate's Coherence ring
+    (struck 27 November with the plate, his words, DECISIONS.md "The Summary is
+    who I am today and what Source AI is seeing"). The tier word still wears
+    its colour somewhere a person reads it: profileSheet's Tier row
+    (ui/panels.js), coloured TIERCOL[r.tier] on its own element. Same
+    assertion, same colour, read where the mark still lives. */
  const tc=await page.evaluate(()=>{
   const r=compute();
-  const e=document.querySelector('#sumbody .s-plate .cr .arc circle:last-child');
-  return {tier:r.tier, want:TIERCOL[r.tier]||null,
-    got:e?getComputedStyle(e).stroke:null};});
+  profileSheet();
+  const row=[...document.querySelectorAll('#sheet-card .sh-row')].find(x=>x.firstChild&&x.firstChild.textContent==='Tier');
+  const e=row&&row.querySelector('b');
+  const out={tier:r.tier, want:TIERCOL[r.tier]||null, got:e?getComputedStyle(e).color:null};
+  try{sheetShut();}catch(x){}
+  return out;});
  ok(tc.want!==null,'every tier has a colour, missing for '+tc.tier);
  const hex2rgb=h=>'rgb('+[1,3,5].map(i=>parseInt(h.substr(i,2),16)).join(', ')+')';
  ok(tc.got===hex2rgb(tc.want),
-   'and the ring on the plate wears it, wanted '+hex2rgb(tc.want)+' got '+tc.got);
+   'and the Tier row of the profile sheet wears it, wanted '+hex2rgb(tc.want)+' got '+tc.got);
 }
 
 /* ============================================================
@@ -1768,6 +1815,66 @@ console.log('\n=== the headline coherence is a percent, equal to its fill ===');
  ok(u.unread&&[u.laws,u.ring].every(v=>v==='–'),'PQ: and an unread field prints a dash in both, '+JSON.stringify(u));
  console.log('  Marcus laws '+m.laws+'  ring '+m.ring+'   unread '+[u.laws,u.ring].join(' '));
  await pq.close();
+}
+
+console.log('\n=== the Avatar\'s light holds its contrast in every lighting LIGHTINGS names (AVF-11) ===');
+/* The tokens are --av-light, the substrate the conditioning is drawn over,
+   --av-tess-<seat>, the seven tesserae, and --av-bloom, the substrate's glow
+   (shell/head.html). White was the obvious substrate and fails: 1.19 to 1 on
+   Snow. So each lighting is read off the page as it renders, never off a
+   list typed here, and held to three things: every tessera 3 to 1 on the
+   light, the light 3 to 1 on the ground, and the light never brighter than
+   the frame it sits in (no lighter than the ink on a dark ground, darker than
+   the ground on a light one). The bloom is the light at less than full
+   opacity, so it can never outshine it. Checked against a known bad case
+   before it was trusted: with --av-light forced to #FFFFFF every lighting
+   fails at least one check, 17 failures in all, and Snow reads 1.19 to 1 on
+   its ground, the figure the brief measured by hand. */
+{
+ const pl=await browser.newPage({viewport:{width:1600,height:1000}});
+ await pl.goto(FILE,{waitUntil:'load'}); await booted(pl); await pl.waitForTimeout(500);
+ const SEATS=['root','sacral','solar','heart','throat','eye','crown'];
+ const lum=h=>{const m=/^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(String(h).trim()); if(!m)return null;
+  const f=c=>{c=parseInt(c,16)/255; return c<=0.04045?c/12.92:Math.pow((c+0.055)/1.055,2.4);};
+  return 0.2126*f(m[1])+0.7152*f(m[2])+0.0722*f(m[3]);};
+ const cr=(a,b)=>{const x=lum(a), y=lum(b); if(x===null||y===null)return 0; return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05);};
+ /* every colour is resolved by the page's own canvas, so a ground written
+    as color-mix (Punch's is, and computes to oklab) or a bloom that computes
+    to color(srgb ... / a) reads as the pixel it paints, not as a string this
+    gate failed to parse: the first cut of this check read Punch's ground as
+    0.00 to 1 for exactly that reason, which was the probe's bug. */
+ const read=sel=>pl.evaluate(([sel,SEATS])=>{
+  const el=sel?document.querySelector(sel):document.body; if(!el)return null;
+  const cs=getComputedStyle(el), v=k=>cs.getPropertyValue(k).trim();
+  const cv=document.createElement('canvas'); cv.width=cv.height=1; const cx=cv.getContext('2d',{willReadFrequently:true});
+  const px=css=>{const probe=document.createElement('div'); probe.style.background=css; el.appendChild(probe);
+   const c=getComputedStyle(probe).backgroundColor; probe.remove();
+   cx.clearRect(0,0,1,1); cx.fillStyle='#000'; cx.fillStyle=c; cx.fillRect(0,0,1,1);
+   const d=cx.getImageData(0,0,1,1).data;
+   return {hex:'#'+[d[0],d[1],d[2]].map(n=>n.toString(16).padStart(2,'0')).join(''), a:d[3]/255, raw:c};};
+  const bl=px('var(--av-bloom)');
+  return {light:v('--av-light'), ground:px(sel?cs.backgroundColor:'var(--bg)').hex, ink:v('--ink'), bloomA:bl.a, bloom:bl.raw,
+   tess:SEATS.map(s=>v('--av-tess-'+s))};},[sel,SEATS]);
+ const LT=await pl.evaluate(()=>LIGHTINGS.map(x=>x[0]));
+ for(const t of LT){
+  /* on the Avatar's own tab, because Lumen's stage is black only where a tool
+     draws and the Avatar is one of those places */
+  await pl.evaluate(t=>{setLighting(t); setTab(TAB.INTAKE);},t); await pl.waitForTimeout(150);
+  const hosts=[['',t]]; if(t==='lumen')hosts.push(['.stage',t+' stage']);
+  for(const [sel,nm] of hosts){
+   const k=await read(sel);
+   if(!k){ok(false,'AVF-11: '+nm+' has no host to read'); continue;}
+   const ground=k.ground;
+   ok(lum(k.light)!==null,'AVF-11: '+nm+' declares --av-light as a colour, got '+JSON.stringify(k.light));
+   const gr=cr(k.light,ground);
+   ok(gr>=3,'AVF-11: under '+nm+' the light is 3 to 1 on the ground, '+gr.toFixed(2)+' ('+k.light+' on '+ground+')');
+   const worst=k.tess.map((c,i)=>({s:SEATS[i],c,r:cr(c,k.light)})).sort((a,b)=>a.r-b.r)[0];
+   ok(k.tess.every(c=>lum(c)!==null)&&worst.r>=3,'AVF-11: under '+nm+' every tessera is 3 to 1 on the light, worst '+worst.s+' '+worst.r.toFixed(2));
+   const dark=lum(ground)<0.5;
+   ok(dark?lum(k.light)<=lum(k.ink):lum(k.light)<lum(ground),'AVF-11: under '+nm+' the light is never brighter than its frame');
+   ok(k.bloomA>0&&k.bloomA<1,'AVF-11: under '+nm+' the bloom is the light at less than full opacity, '+k.bloom);
+   console.log('  '+nm.padEnd(13)+'light '+k.light+' on '+ground+' '+gr.toFixed(2)+'   worst tessera '+worst.s+' '+worst.r.toFixed(2));}}
+ await pl.close();
 }
 
 await browser.close();

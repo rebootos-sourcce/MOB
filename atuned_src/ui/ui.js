@@ -644,7 +644,7 @@ fieldPinch($('frend'),false);
    on arrival: they are that page's content, not a reading to unfold. client,
    the practitioner's info rail (pracRail, ui/practitioner.js), the same, 29
    November: it is what that rail is for, and shut it read as an empty rail. */
-var OPENSEC={left:{avrel:1}, right:{you:1, avbec:1, client:1}};
+var OPENSEC={left:{avrel:1}, right:{you:1, avinsp:1, avbec:1, client:1}};
 /* which surfaces have already had their sections seeded, so a tab opens what
    it is about the first time and never argues with a person who closed it. */
 var SEC_SEEDED={};
@@ -806,6 +806,7 @@ function colKey(){
  if(S.tab===TAB.STORY)return 'lcols';
  if(S.tab===TAB.SUMMARY)return 'lcolsum';
  if(S.tab===TAB.ENERGY)return 'lcolb';
+ if(S.tab===TAB.PRACTITIONER)return 'lcolpr';
  return 'lcol'; }
 function colShut(){
  /* RITUAL'S OWN RAIL NEVER SHUTS, round SW, his words: "get rid of the
@@ -844,7 +845,15 @@ function colShut(){
     rail in its place is the one he asked to see. Energetics, 30 November,
     the same reason: its two views are buttons in that column and nowhere
     else, so the column arrives open. */
- var dflt=(k==='lcolf'||k==='lcols'||k==='lcolsum'||k==='lcolb'||k==='lcolc'||k==='lcolen')?false:(k==='lcolk')?true:beside;
+ /* AND THE CLIENTS PAGE, 4 December, open, the Energetics reason once
+    more. Practitioner fell through to the Field's 'lcol', so it arrived on
+    the Field's shut default and a fold made on either page moved the other.
+    Its left column is the Clients rail, the only place the roster and the
+    Invite button are drawn, so a practitioner arriving fresh saw a figure
+    with no way to reach a client or ask for one: tests/praclive.js could
+    not press Invite without opening the column itself first. Its own key,
+    so a practitioner who shuts it here keeps it shut here. */
+ var dflt=(k==='lcolf'||k==='lcols'||k==='lcolsum'||k==='lcolb'||k==='lcolc'||k==='lcolen'||k==='lcolpr')?false:(k==='lcolk')?true:beside;
  var shut=dflt;
  /* THE JOURNAL'S OWN RAIL FOLDS AGAIN, 17 November, OVERRIDDEN from the
     10 November ruling kept below for the record: his new annotated
@@ -879,6 +888,21 @@ function colFold(){
    opens on option one, the bars, and a person who never types the address
    never meets this. The sheet that draws it is the last in head.html. */
 try{if(/[?&]rail=2(&|$)/.test(location.search))document.body.classList.add('rail2');}catch(e){}
+/* THE INSIGHT PANEL TRIM, three live silhouettes, 4 December, R29 and R30 of
+   the Insight Panel brief (docs/briefs/insight-panel-v2-2026-12-04.md): "a
+   subtly wider-than-rail distinctive panel silhouette... not circular,"
+   compared in place rather than as a mockup, the same door ?rail=2 already
+   opens and nowhere else. ?insTrim=1, 2 or 3 picks one; the page opens on
+   the shipped display and a person who never types the address never meets
+   any of the three. The CSS is in shell/head.html, kept with .ins-disp. */
+try{var itm=/(?:^|[?&])insTrim=([123])(?:&|$)/.exec(location.search); if(itm)document.body.classList.add('itrim'+itm[1]);}catch(e){}
+/* THE FIELD ECHO, EXPERIMENT ONLY, 4 December, R28 and R35 of the same
+   brief: a faint synchronized ring on the Field's own figure for whatever
+   the Insight panel currently has focused, off by default and reached only
+   behind the address. ?fecho=1 turns it on. The hook is insFieldEchoFollow
+   (ui/map.js), told from insFollow (ui/insightui.js) exactly when
+   insHarmFollow is, and nowhere else: never on a page turn or a mark. */
+try{if(/[?&]fecho=1(&|$)/.test(location.search))document.body.classList.add('fecho');}catch(e){}
 /* THE RIGHT COLUMN CLOSED FROM LO in TASKS.md ("Add a widget to the right
    menu to collapse it") to 30 November, with its own key per surface from
    round RB (rcol, and rcolk on Knowledge). Both are retired below. rshut is
@@ -1133,7 +1157,6 @@ function render(){
     line it fed (.psay below): that line was its only remaining reader here,
     and nothing else in this function asks who the record belongs to. */
  const r=computeSeen();
- lockTabs();
  /* the tier is a name for a person. it is not printed off the defaults, and it
     never appears without what it owes: the definition, the behaviour and the
     direction. Hover gives all three, the compass drill gives them in full. */
@@ -1483,8 +1506,13 @@ function render(){
      a first cut here made that page as blank as the one he was actually
      complaining about. So this stays scoped to the one tab named. Summary
      keeps its own exclusion below it, unchanged. */
+  /* AND FROM THE IMPRINTS PAGE, Imprints pass, 4 December. Its own pill bank
+     is the way in on that page: on an unread record the bank's empty state
+     says what to do and the release beside it is where it goes, so the rail
+     repeating four doors there was a third column of the same offer. The
+     Field keeps them, for the reason above; nothing else moves. */
   (function(){var st=$('start'); if(!st)return;
-   if(!r.unread||S.tab===TAB.SUMMARY||S.tab===TAB.STORY){st.innerHTML='';st.hidden=true;return;}
+   if(!r.unread||S.tab===TAB.SUMMARY||S.tab===TAB.STORY||S.tab===TAB.IMPRINTS){st.innerHTML='';st.hidden=true;return;}
    st.hidden=false;
    st.innerHTML=startHTML();})();
   /* THE BLUEPRINT DOMAIN CARD LEFT THE TOP OF THIS RAIL, 18 November. It stood
@@ -1639,7 +1667,7 @@ function render(){
     alone on it, which he ruled replaced in full. */
  else if(S.tab===TAB.MASKS)renderCharacter(r);
  /* a profile loaded while the Summary is open is that profile's first open */
- else if(S.tab===TAB.SUMMARY){sumRender(); if(typeof sumDayOpen==='function')sumDayOpen();}
+ else if(S.tab===TAB.SUMMARY){sumRender();}
  else if(S.tab===TAB.ANALYTICS)anaRender();
  /* a release, an undo and a profile change all move what the Story's
     release column offers and what its vault holds, and none of them passes
@@ -1925,6 +1953,12 @@ step('practitioner door',function(){pracPaint();});
    same surface: they both read TABHOME now. The first arrival from the funnel
    or the first run is still sent to Summary, once, by tabLandFirst in
    ui/panels.js, which says why. */
+/* A RELEASE A RELOAD CUT OFF IS SETTLED AS END, 5 December (relResume,
+   ui/release.js). After the stored record, because it is that record's own
+   run and is settled only on it, and before the opening surface, so the
+   surface drawn first already carries what the run wrote. Its own step, so
+   a store that throws costs the settle and not the start up. */
+step('an interrupted release',function(){if(typeof relResume==='function')relResume();});
 step('opening surface',function(){var k=(typeof tabRead==='function')?tabRead():null; setTab(k===null?TABHOME:k);});
 /* LOGIN, AFTER THE BOOT SHEET HAS GONE so the two do not stack. Round MH
    and MI, ui/login.js: the login screen is the return door, met on every

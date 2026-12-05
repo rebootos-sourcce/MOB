@@ -39,6 +39,13 @@
      7  Type instead open, then Chat on a browser with no speech recognition:
         the forced box takes over and the control goes, one box
      8  the crisis door's box: no Type instead beside it
+     9  the Story tab, 4 December: purely conversational, no keyboard, no
+        Dashboard and no Commit, at rest or once a turn has landed
+    10  and on Story, the two doors that are the only way to type still
+        open their box and still finish: no speech recognition, and the
+        crisis door's own Talk it through, each with a Commit that writes
+        the entry. Story is where the app lands, so this is the view a
+        person in crisis, or on a browser with no voice, is most likely in
    ============================================================ */
 const path=require('path');
 
@@ -109,18 +116,20 @@ const read=p=>p.evaluate(()=>{
   me:SRC_CHAT.filter(x=>x.w==='me').map(x=>x.t),
   entries:((CURP&&CURP.story&&CURP.story.entries)||[]).length};});
 
-async function open(browser,w,h,inits,FILE,booted){
+async function open(browser,w,h,inits,FILE,booted,story){
  const p=await browser.newPage({viewport:{width:w,height:h}});
  for(const f of inits)await p.addInitScript(f[0],f[1]);
  await p.goto(FILE); await booted(p);
  await p.evaluate(async()=>{ loadP(0); setTab(TAB.STORY); render(); await new Promise(r=>setTimeout(r,320)); });
- /* THE JOURNAL LANDS ON THE MINI DASHBOARD AGAIN, 30 November, and this file
-    holds the Dashboard's own type control, so the door is pressed the way a
-    person presses it. Where it is not drawn (a browser that cannot run voice
-    lands in the crisis and novoice box, which has no door) nothing is
-    pressed and the page is read as it lands. */
- if(await p.evaluate(()=>!!document.getElementById('stdash')&&!STV.dash)){
-  await p.click('#stdash',{timeout:5000}); await p.waitForTimeout(320);}
+ if(story)return p;
+ /* REFLECT IS THE DOOR NOW, 4 December: the Dashboard icon left the Story
+    tab and the bar's Reflect door opens the same Full view. This file holds
+    the box, not the bar, so it makes the setTab that door makes: a pointer
+    press on the bar stalled here on Playwright's wait after the click, the
+    same 5000 ms timeout the #stdash press this replaced already hit on
+    origin/main bd0b0f64 under a loaded box. The bar's own press is held by
+    tests/functional.js and tests/tabtips.js. */
+ await p.evaluate(async()=>{ setTab(TAB.REFLECT); await new Promise(r=>setTimeout(r,320)); });
  return p;}
 
 /* THE HOLD IS GONE, 1 December, with the talk bubble it folded into.
@@ -313,6 +322,51 @@ async function typeInGate(browser,FILE,ok,booted){
    await p.evaluate(async()=>{ crisisTalk(); await new Promise(r=>setTimeout(r,300)); });
    const s=await read(p);
    ok(s.chat===false&&s.boxSeen&&s.types===0&&s.boxes===1,at+'the crisis door\'s box: no Type instead beside it, one box, '+JSON.stringify({chat:s.chat,box:s.boxSeen,types:s.types,boxes:s.boxes}));
+   await p.close();}
+
+  /* 9, the Story tab is conversation only */
+  {const p=await open(browser,w,h,[[FAKE]],FILE,booted,true);
+   const errs=[]; p.on('pageerror',e=>errs.push(e.message.slice(0,160)));
+   const none=()=>p.evaluate(()=>({dash:STV.dash, ty:!!document.getElementById('sttype'),
+    db:!!document.getElementById('stdash'), ap:!!document.getElementById('stapply'),
+    lit:[...document.querySelectorAll('#tabbar .tabtop[aria-pressed=true] .n')].map(n=>n.textContent)}));
+   const r0=await none();
+   ok(!r0.dash&&!r0.ty&&!r0.db&&!r0.ap&&r0.lit.join()==='Story',at+'Story at rest: no keyboard, no Dashboard, no Commit, and the Story door reads pressed, '+JSON.stringify(r0));
+   await p.evaluate(async t=>{ srcTurnCommit(t); await new Promise(r=>setTimeout(r,300)); },SAID);
+   const r1=await none();
+   ok(!r1.ty&&!r1.db&&!r1.ap,at+'and still none once a turn has landed, '+JSON.stringify(r1));
+   ok(errs.length===0,at+'no page errors on the way, '+JSON.stringify(errs));
+   await p.close();}
+
+  /* 10, on Story: no speech recognition, then the crisis door */
+  {const p=await open(browser,w,h,[[NO_SR]],FILE,booted,true);
+   const errs=[]; p.on('pageerror',e=>errs.push(e.message.slice(0,160)));
+   await press(p,'.st-glow',ok,at+'Story: Chat, no speech recognition');
+   await p.waitForTimeout(200);
+   const s=await read(p);
+   ok(s.novoice&&s.boxSeen&&s.focus==='sttext'&&s.commits===1&&s.types===0,at+'Story, no speech recognition: the forced box opens with its Commit, '+JSON.stringify({novoice:s.novoice,box:s.boxSeen,focus:s.focus,commits:s.commits,types:s.types}));
+   await p.keyboard.type(SAID,{delay:2}); await p.waitForTimeout(200);
+   await press(p,'#stapply',ok,at+'Story: Commit, forced box');
+   await p.waitForTimeout(400);
+   const s2=await read(p);
+   ok(s2.entries===1&&s2.novoice&&s2.boxSeen,at+'and Commit writes the entry and the box stays, '+JSON.stringify({entries:s2.entries,novoice:s2.novoice,box:s2.boxSeen}));
+   ok(errs.length===0,at+'no page errors on the way, '+JSON.stringify(errs));
+   await p.close();}
+  {const p=await open(browser,w,h,[[FAKE]],FILE,booted,true);
+   const errs=[]; p.on('pageerror',e=>errs.push(e.message.slice(0,160)));
+   /* the door a person presses: the panel, then its own Talk it through */
+   await p.evaluate(()=>crisisOpen()); await p.waitForTimeout(250);
+   await press(p,'#crisis [data-crisis="talk"]',ok,at+'Story: the crisis panel\'s Talk it through');
+   await p.waitForTimeout(300);
+   const s=await read(p);
+   const line=await p.evaluate(()=>!!document.getElementById('stcrisis'));
+   ok(s.chat===false&&s.boxSeen&&s.focus==='sttext'&&s.commits===1&&s.types===0&&line,at+'Story, the crisis door: its line, its box with the focus, and its Commit, '+JSON.stringify({chat:s.chat,box:s.boxSeen,focus:s.focus,commits:s.commits,types:s.types,line}));
+   await p.keyboard.type(SAID,{delay:2}); await p.waitForTimeout(200);
+   await press(p,'#stapply',ok,at+'Story: Commit, the crisis box');
+   await p.waitForTimeout(400);
+   const s2=await read(p);
+   ok(s2.entries===1,at+'and Commit writes the entry, '+JSON.stringify({entries:s2.entries,status:s2.status}));
+   ok(errs.length===0,at+'no page errors on the way, '+JSON.stringify(errs));
    await p.close();}
  }}
 

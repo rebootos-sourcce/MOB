@@ -156,6 +156,9 @@ function impPill(n,maxW,IX,ghost,inferred){
   +(ghost&&inferred&&!(gx&&gx.named)?' infer':'')
   +(kid?' kid':'')
   +(installed?' inst':'')+'" data-imp="'+n.i+'" '
+  /* the feeling an inferred ghost prints, so a pick reads that and not the
+     address (impFocus, below) */
+  +((ghost&&inferred)?'data-fet="'+esc(fl)+'" ':'')
   +'style="--c:'+c+';font-size:'+fs+'px;padding:'+pad+'px '+(+pad+7)+'px" '
   +'title="'+esc(ttl)+'">'+esc(lbl)+'<b>'+val+'</b></button>';}
 function impRender(){
@@ -210,12 +213,15 @@ function impRender(){
     been found, and a figure reading nought is a claim about a person who
     has not written anything yet. */
  var kids=(IX.kid&&IX.kid.found)||[];
- var h='<div class="ip-hd"><span class="pm-eye">Held</span>'
-  +'<span class="ip-n">'+(held.length||'\u2013')+'</span>'
-  +(filled?'<span class="pm-eye">Filled in</span><span class="ip-n">'+filled+'</span>':'')
-  +(kids.length?'<span class="pm-eye">Child emotions</span><span class="ip-n">'+kids.length+'</span>':'')
-  +(ghosts.length?'<span class="pm-eye">Pending</span><span class="ip-n">'+ghosts.length+'</span>':'')
-  +'<div class="ip-ctl">';
+ /* EACH LABEL AND ITS FIGURE ARE ONE CHIP, and the chips one group, 4
+    December: as loose siblings in a space-between row the figures drifted
+    away from their words (head.html, .ip-nc, has the measurement). */
+ function chip(l,n){return '<span class="ip-nc"><span class="pm-eye">'+l+'</span><span class="ip-n">'+n+'</span></span>';}
+ var h='<div class="ip-hd"><span class="ip-ns">'+chip('Held',held.length||'\u2013')
+  +(filled?chip('Filled in',filled):'')
+  +(kids.length?chip('Child emotions',kids.length):'')
+  +(ghosts.length?chip('Pending',ghosts.length):'')
+  +'</span><div class="ip-ctl">';
  IMP_GROUPS.forEach(function(gp){
   h+='<button class="ip-g'+(IMP_GROUP===gp[0]?' on':'')+'" data-ig="'+gp[0]+'">'+gp[1]+'</button>';});
  /* THE FULL WIDTH TOGGLE WENT WITH THE MOVE. It hid the journal and spread
@@ -360,11 +366,75 @@ function impRender(){
  impWire();
  /* the Saboteur grouping is the chain's first rung, so its button is the plan's */
  lockApply(host.querySelector('[data-ig="sab"]'),'sab');}
+/* A PICK IS A SELECTION, 5 December. The owner, live, on this page: "when I
+   select a pattern in my imprint, nothing shows up in my insight." The
+   Insight reading follows one selection (ONE SELECTION DRIVES IT,
+   ui/insightui.js), and a door joins it only by saying what it opened,
+   insDoor then insTake. Every door on the Field, the Body and Summary says
+   it on the way into rdShell. A pill here never did: on 30 November it
+   became the release picker's own press (IMP_PICK, run by stRelModel), and
+   on 4 December the empty Selection section stepped aside on this page
+   with the card only behind Detail. Between the two, the press that a
+   person reads as choosing something changed the release beside it and
+   told the reading nothing, so Insight stayed empty however many pills
+   were lit, and only Detail, the one press that goes through rdShell,
+   ever filled it. Measured on Lance 15 and Sofia at 1600 before this:
+   INS_SEL null and #insight empty after every pick and unpick.
+
+   So a pick says itself the way the Summary panel's Source AI press does
+   (ui/summarypanel.js), without opening a card, because the 4 December
+   ruling keeps Selection away until Detail. The newest pick is read. A
+   pick taken out hands the reading back to the newest one still lit, or
+   puts it down, but never while a Detail card stands open, since that card
+   and the reading are about the same address and the card is still up. A
+   new pick while a card is open closes the card first, so the two never
+   name different things. An inferred ghost is read as the feeling the words
+   named, never as its address, for the reason impPill gives: that name was
+   arithmetic and not what was said. */
+var IMP_ORDER=[], IMP_FSEL={}, IMP_TOG=null;
+/* SEVERAL PICKS ARE READ TOGETHER, 5 December, TASKS.md SI3. Each pill still
+   reads itself as it is pressed, which is the "tells you about each". Once two
+   or more lit addresses sit in one pattern the reading already built, the
+   reading moves to that pattern (insTogether, engine/insight.js), which is
+   the "how they work through you together", computed and not written. Only
+   addresses join: an inferred ghost is read as a feeling, for the reason
+   impPill gives, so it is not counted toward a pattern of addresses. IMP_TOG
+   remembers that the reading on screen is this joined one, so taking a pill
+   out reads the rest again instead of leaving a pattern up that no longer
+   holds what is lit. */
+function impTogether(){
+ if(typeof insTogether!=='function'||typeof compute!=='function')return null;
+ var ids=IMP_ORDER.filter(function(k){return IMP_PICK[k]&&IMP_FSEL[k]&&IMP_FSEL[k].kind==='addr';});
+ return ids.length>=2?insTogether(compute(),ids):null;}
+function impFocus(id,on,fet){
+ if(typeof insDoor!=='function'||!BY[id])return;
+ var dr=document.getElementById('rdrill'), open=!!dr&&dr.style.display!=='none';
+ IMP_ORDER=IMP_ORDER.filter(function(k){return k!==id&&IMP_PICK[k];});
+ var tog;
+ if(on){
+  var sel=fet?(CHILD.some(function(c){return c.nm===fet;})?{kind:'fet',nm:fet}:null):{kind:'addr',i:id};
+  if(!sel)return;
+  if(open&&typeof rdClose==='function')rdClose();
+  IMP_ORDER.push(id); IMP_FSEL[id]=sel;
+  tog=impTogether(); IMP_TOG=tog?insSelKey(tog):null;
+  if(tog){insDoor(tog.kind,tog.nm); insTake();}
+  else {insDoor(sel.kind,sel.nm,sel.i); insTake();}}
+ else{
+  var was=IMP_FSEL[id]; delete IMP_FSEL[id];
+  var mine=!!INS_SEL&&typeof insSelKey==='function'&&(insSelKey(INS_SEL)===IMP_TOG||(was&&insSelKey(INS_SEL)===insSelKey(was)));
+  if(open||!was||!mine)return;
+  tog=impTogether(); IMP_TOG=tog?insSelKey(tog):null;
+  var back=tog?{kind:tog.kind,nm:tog.nm}:null;
+  for(var j=IMP_ORDER.length-1;j>=0&&!back;j--)back=IMP_FSEL[IMP_ORDER[j]]||null;
+  if(back){insDoor(back.kind,back.nm,back.i); insTake();} else insClear();}
+ if(typeof insRefresh==='function')insRefresh();}
 function impWire(){
  document.querySelectorAll('[data-ig]').forEach(function(el){el.onclick=function(){
   IMP_GROUP=el.dataset.ig; impRender();};});
  document.querySelectorAll('[data-imp]').forEach(function(el){el.onclick=function(){
-  var id=+el.dataset.imp; IMP_PICK[id]=!IMP_PICK[id]; impRender();
+  var id=+el.dataset.imp; IMP_PICK[id]=!IMP_PICK[id];
+  impFocus(id,!!IMP_PICK[id],el.getAttribute('data-fet'));
+  impRender();
   /* what is picked here is what the Story's release column runs, round IG:
      "In that imprints I can select what I want to be released". stRelPanel
      loads after this file and runs at click time. */

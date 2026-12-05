@@ -68,7 +68,8 @@ name: deploy
 #      insightread, insightrail, avatarwhole, dashavatar, relvoice, kbtable,
 #      affirm, honest, dailyui, becoming, personas-tier, valuefeltui, record,
 #      ritweek, ritlaw, examples-showonly, paywall, allowance, gift, money,
-#      releasechain, pct, loopui). safepage never left.
+#      releasechain, pct, loopui). safepage never left, and protocol joined
+#      on 4 December, both to stay.
 #   3. In tools/workflow-lint.py put those fourteen back in ALWAYS_REQUIRED,
 #      empty NIGHTLY_ONLY, put back the "<gate> moved to gates-report"
 #      breaks, and swap the scenarios' NIGHT for ALL. The commit that made
@@ -248,6 +249,20 @@ jobs:
       # Journal Mode blueprint's P0. Node only, against the engine just built.
       - name: evidence ledger and question check
         run: node tests/evidence.js 2>&1 | tee "$RUNNER_TEMP/gates/evidence.log"
+      # Stage 5 of the Source AI Companion plan, 4 December: one check on
+      # every Source AI line (srcVetLine, engine/qcheck.js). Every known bad
+      # line held by its own rule, every target line passed, every composed
+      # card and definition walked whole. Node only. It is in front of Stage 7,
+      # a model writing the words, so a red here blocks the release.
+      - name: one check on every Source AI line
+        run: node tests/srcline.js 2>&1 | tee "$RUNNER_TEMP/gates/srcline.log"
+      # Stage 7, 5 December: Source AI's written replies, the pure half
+      # (engine/srcmodel.js). The name is taken out on the device in every way
+      # a person writes it, which turns may leave, a yes to a named company,
+      # the month's cap, and every typical model line held by the same
+      # srcVetLine as Stage 5. A known bad strip is run first and must leak.
+      - name: written replies, the device half
+        run: node tests/srcmodel.js 2>&1 | tee "$RUNNER_TEMP/gates/srcmodel.log"
       # Read-only capability diagnostic; fixed scenarios are not human quality ratings.
       - name: SOURCE peer capability diagnostic
         run: node tests/source-peer-capability.js
@@ -256,6 +271,33 @@ jobs:
       # Node only, run against the engine assembled above.
       - name: imported plan entitlement boundary
         run: node tests/plan-selfgrant.js 2>&1 | tee "$RUNNER_TEMP/gates/plan-selfgrant.log"
+      # THE CAPTURE MODULE'S FIRST SLICE, 4 December: one sentence committed,
+      # released, receipted and read back as this week's Timeline value, with
+      # the release receipt (one per run id, its own store key, read fresh on
+      # every write) and the weekly value per address (engine/capture.js).
+      # Node only, against the engine just built.
+      - name: release receipt and the Timeline's weekly value
+        run: node tests/capture.js 2>&1 | tee "$RUNNER_TEMP/gates/capture.log"
+      # THE RELEASE FLAGSHIP'S ENGINE HALF, 4 December: the statement ledger,
+      # exact heavy marks and their lifecycle, release and reframe kept paired,
+      # the write scaled by what was reached, and undo voiding the session.
+      # Each group reproduces a defect the 3 December plan named and failed on
+      # main for that reason before its fix. Node only, about a second.
+      - name: release flagship, engine half
+        run: node tests/relflagship.js 2>&1 | tee "$RUNNER_TEMP/gates/relflagship.log"
+      # QUICK RELEASE'S OWN CHECKS, moved from tools/ to tests/ on 4 December
+      # (Release plan R3.0). They ran only in quick-release-native-regenerate,
+      # which fires on Quick Release's feature branch alone, so from the moment
+      # it merged nothing ran them. These four read the real planning source
+      # with mocked hosts and take seconds; the Release flagship's pairing
+      # change was caught by two of them before it merged. The sweep and the
+      # two browser checks are nightly, in gates-report.
+      - name: quick release plan, response, lifecycle and safety
+        run: |
+          node tests/quick-release-plan.js 2>&1 | tee "$RUNNER_TEMP/gates/quick-release-plan.log"
+          node tests/quick-release-response.js 2>&1 | tee "$RUNNER_TEMP/gates/quick-release-response.log"
+          node tests/quick-release-lifecycle.js 2>&1 | tee "$RUNNER_TEMP/gates/quick-release-lifecycle.log"
+          node tests/quick-release-native-safety.js 2>&1 | tee "$RUNNER_TEMP/gates/quick-release-native-safety.log"
       # THE VOICE PROTOTYPE'S READ ONLY LAYER, revived dormant 17 November
       # (#88 and #89, DECISIONS.md "The voice prototype's read only layer,
       # revived"). No screen calls it, so these five are the only thing that
@@ -304,7 +346,7 @@ jobs:
       # A gate that lost its tests still exits 0. The floors are in
       # tests/floors.json and are raised on purpose, never lowered to get green.
       - name: floors
-        run: node tools/floors.js --self-test && node tools/floors.js engine funnel-package plan-selfgrant anatomy records
+        run: node tools/floors.js --self-test && node tools/floors.js engine funnel-package plan-selfgrant anatomy records relflagship quick-release-plan quick-release-response quick-release-lifecycle quick-release-native-safety capture srcline srcmodel
 
   # The required browser gates, one job each, in parallel, each on its own
   # runner with the chromium that playwright 1.56.1 installs. CHROME carries
@@ -324,6 +366,10 @@ jobs:
   #                  release: a stranger on the live site, not a cosmetic
   #   storage        a save that is lost is not brought back by a rollback
   #   alpha-journey  a new person gets from the quiz to a first release
+  #   protocol       End charges only what was said, 4 December, the Release
+  #                  flagship's start gate (plan R1.4): it ran only inside the
+  #                  nightly functional, so a day push that charged the whole
+  #                  plan for one line would have gone live until morning
   # design stays nightly on purpose: it is the look held to its floors, the
   # look is what he is changing and testing live through the day, and it has
   # five suspected flakes in tests/flakes.json.
@@ -352,7 +398,10 @@ jobs:
           - { gate: monitor, timeout: 20, command: node tools/monitor.js }
           - { gate: storage, timeout: 20, command: node tests/storage.js }
           - { gate: safepage, timeout: 20, command: node tests/safepage.js }
+          - { gate: srclinepage, timeout: 20, command: node tests/srclinepage.js }
+          - { gate: srcmodelpage, timeout: 20, command: node tests/srcmodelpage.js }
           - { gate: alpha-journey, timeout: 20, command: ATUNED_ALPHA_QUIZ_ONLY=1 node tests/golden.js }
+          - { gate: protocol, timeout: 20, command: node tests/protocol.js }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -483,6 +532,23 @@ jobs:
           # Here and not in gates-browser by the day smoke ruling: it guards
           # a post after a deploy, not the live site. New, so report only.
           - { gate: whats-running-card, timeout: 20, command: node tests/whats-running-card.js }
+          # 4 December: two guards around a running release, the Release
+          # flagship (tests/relguards.js): Quiet stills the release's wash and
+          # the ritual reminder stays out of a run. Real Chromium at both
+          # widths. New, so report only first.
+          - { gate: relguards, timeout: 20, command: node tests/relguards.js }
+          # 5 December: the Release flagship's call sites in ui/release.js
+          # (tests/relwire.js): exact heavy marks, End credits only what was
+          # reached, the session's outcome, a rerun's withdrawal, and a run
+          # cut off by a reload settled as End. Real Chromium, one width,
+          # with a reload. New, so report only first.
+          - { gate: relwire, timeout: 20, command: node tests/relwire.js }
+          # 4 December: Quick Release's slow sweep (every pattern through the
+          # rule reviewer, minutes) and its two browser checks, moved from
+          # tools/ (Release plan R3.0). New to this matrix, so report only.
+          - { gate: quick-release-compose, timeout: 30, command: node tests/quick-release-compose.js }
+          - { gate: quick-release-usage, timeout: 20, command: node tests/quick-release-usage.js }
+          - { gate: quick-release-browser, timeout: 20, command: node tests/quick-release-browser.js }
           # MOVED HERE FROM gates-browser, 2 December: the day smoke ruling at
           # the top of this file. Each kept the comment it had there, so its
           # history reads as it did. At alpha they move back up, by the list
@@ -526,7 +592,13 @@ jobs:
           # unnested six-level stack's own real-Chromium walk. Both orphaned
           # the same way avatarpurpose was.
           - { gate: insightread, timeout: 20, command: node tests/insightread.js }
+          # SOURCE shared rail synthetic browser acceptance; measured 24/24 in canonical 46989531855.
+          - { gate: source-insight-conversation, timeout: 20, command: node tests/source-insight-conversation.js }
           - { gate: insightrail, timeout: 20, command: node tests/insightrail.js }
+          # ADDED 4 December, slice C of the Insight Panel brief: the selection
+          # harmonic (ui/insharm.js) on a real AudioContext. Its resolver half,
+          # tests/sonification-scope.js, rides tests/engine.js.
+          - { gate: insharm, timeout: 20, command: node tests/insharm.js }
           # ADDED 21 November, the same pattern: avState() now calls wholeOf()
           # for the Avatar page's own hero percent (commit 8ec9e4cf). Real
           # Chromium gate, orphaned at first the same way avatarpurpose was.
@@ -584,6 +656,11 @@ jobs:
           # of this batch carries. Promoted because 3 is what the rule asks
           # for, flagged here because the margin is thinner than usual.
           - { gate: loopui, timeout: 20, command: node tests/loopui.js }
+          # ADDED 30 November, Source AI talking in place on the Summary
+          # (ui/sumtalk.js, the 27 November ruling): the press stays on the
+          # page, answers from the Reading and writes nothing to the journal.
+          # Wired the day it lands on main, so it is never an orphan.
+          - { gate: sumtalk, timeout: 20, command: node tests/sumtalk.js }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

@@ -453,7 +453,11 @@ console.log('=== onboarding reaches a real release, opened directly, on a fresh 
   if(typeof LP!=='undefined'){LP.all=true;}
   if(typeof sumRender==='function')sumRender();
   const L=loopRead(CURP), rows=L.patterns.filter(x=>q.indexOf(x.address)>=0);
-  const side=document.getElementById('sumloop');
+  /* Your Patterns is off the Summary since 27 November (no #sumloop on the
+     page), so the row is read where the renderer still produces it: the same
+     block sumLoopSlot drew, built off screen. The page's own absence is held
+     by tests/loopui.js. */
+  const side=document.createElement('div'); side.innerHTML=sumLoopSlot(computeSeen());
   return {rows:rows.map(x=>({a:x.address,said:x.said||null,evFor:x.evFor,evAgainst:x.evAgainst})),
    rail:side?side.textContent:'',
    evEdges:traceFromRecord(CURP,practiceTraceIntents(CURP.practice)).edges.filter(e=>/^evidence:/.test(e.from)).length};},said.q);
@@ -657,7 +661,7 @@ console.log('\n=== what changed: every answer kept across a reload, Skip and lea
   if(how==='skip'){
    const sk=await page.evaluate(()=>({said:(document.getElementById('relsaid')||{}).textContent||'',
     ev:((CURP.practice&&CURP.practice.evidence)||[]).length}));
-   ok(/Skipped\. Nothing was recorded\./.test(sk.said)&&sk.ev===0,tag+': the card says nothing was kept, and nothing was: "'+sk.said+'", evidence '+sk.ev);}
+   ok(/Skipped\. No answer was recorded\./.test(sk.said)&&sk.ev===0,tag+': the card says no answer was kept, and none was: "'+sk.said+'", evidence '+sk.ev);}
   await page.reload({waitUntil:'load'}); await booted(page);
   const back=await page.evaluate(q=>{
    const ev=((CURP.practice&&CURP.practice.evidence)||[]).filter(e=>e.metric==='release_verification');
@@ -958,8 +962,14 @@ console.log('\n=== Is this a crisis, on the welcome and after it (16 October) ==
   await page.waitForTimeout(300);
   ok(await none('[data-crisis="reachnow"]')&&await none('#stcrisis'),
    'and the Story page carries no reach door and no crisis line'+at);
-  const commitHere=await page.evaluate(()=>!!document.getElementById('stapply'));
-  ok(commitHere,'with Commit still on the bar'+at);
+  /* COMMIT IS ON REFLECT, 4 December, his words: "we're going to get rid of
+     the commit icon... All those items will be in the dashboard." Story at
+     rest carries none, and Reflect, the same page in Full, carries it. */
+  const commitHere=await page.evaluate(async()=>{const story=!!document.getElementById('stapply');
+   setTab(TAB.REFLECT); await new Promise(r=>setTimeout(r,250));
+   const reflect=!!document.getElementById('stapply');
+   STV.dash=false; setTab(TAB.STORY); render(); return !story&&reflect;});
+  ok(commitHere,'with Commit on Reflect and not on Story'+at);
 
   /* after the first run, the profile menu */
   await page.click('#profbtn'); await page.waitForTimeout(250);

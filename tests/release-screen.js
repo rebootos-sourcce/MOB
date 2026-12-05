@@ -169,8 +169,9 @@ require('./net.js').guardBrowser(browser);
   const rec=await ev(page,()=>{var want=relHeavyKeys(); RUN.halted=false; RUN.idx=RUN.plan.length; relCoolDown();
    var held=(CURP.meter&&CURP.meter.heavy)||[];
    return {want:want,kept:want.filter(function(k){return held.indexOf(k)>=0;}).length,phase:RUN.phase};});
-  /* a mark is kept per line key and a pass is one more saying of the same
-     line (round OG), so marks on one block fold into its one key */
+  /* a mark is kept per position since 5 December (plan R3.1, relHeavyMarks
+     in ui/release.js): a pass walks the card, so each mark is the sentence
+     it was made on and relHeavyKeys names those positions */
   ok(rec.want.length>=1&&rec.kept===rec.want.length,'every mark, bank and shadow alike, is kept on the record as a heavy line: '+JSON.stringify(rec));
 
   }catch(e){ok(false,'section 5 swipe could not run: '+e.message.split('\n')[0]);}
@@ -194,7 +195,10 @@ require('./net.js').guardBrowser(browser);
   ok(r7.figs.some(f=>f[0]==='Vault'&&+f[1]===r7.vault[1])&&r7.vault[1]===r7.vault[2]&&r7.vault[1]>r7.vault[0],'the vault grew by the run and is the Story\'s own count: '+JSON.stringify(r7.vault));
   ok(r7.newMarks.every(k=>r7.marks0.indexOf(k)<0&&r7.now.indexOf(k)>=0),'a new mark is one the ladder reads now and did not before: '+JSON.stringify(r7.newMarks));
   ok(r7.dq.indexOf('DQ')>=0&&r7.dq.indexOf('Down')>=0,'the shadow weight shows DQ and how far it came down');
-  ok(r7.again&&r7.rit,'and offers another run and a ritual');
+  /* NO NEXT RUN IS PUSHED, 5 December (ui/release.js, relResults 8): the
+     Release flagship handoff's "no unsolicited release recommendations, user
+     initiates" took Run another off this card. A ritual stays offered. */
+  ok(!r7.again&&r7.rit&&r7.sec.indexOf('Run another')<0,'and offers a ritual, and no next run: '+r7.sec.join(' | '));
 
   }catch(e){ok(false,'section 7 the results could not run: '+e.message.split('\n')[0]);}
   try{

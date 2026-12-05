@@ -1,0 +1,2073 @@
+{
+  "scope": "Paired source-level replay of every prefix. Actual srcIntentLand, srcActNow, srcHeardLines, srcChatCur, srcAskVetted/srcAskBuild, srcPaint selection block, actual srcHear/srcTurn/evLedger/srcVetSay; in-memory journal/row append, ledger cache simplified, history disabled, no DOM, record persistence, microphone, speech or browser. Identical adapter and reconstructed engine for both source versions. Nonblind implementer-selected frozen cases, not representative independent quality.",
+  "fixture": "ac25bb9c538fa3152e0f92bf3f044f259cbe610a",
+  "before": "d815e2bba55d92a0f4a25a6564a0972d50f9366c",
+  "after": "2e20ad8b261f988753b5d1250cb64e5083460f0e",
+  "rows": [
+    {
+      "id": "c1",
+      "expect": "correction",
+      "turns": [
+        "I felt anxious about the inspection.",
+        "Actually, I felt frustrated about the inspection."
+      ],
+      "must": [
+        "frustrated",
+        "inspection"
+      ],
+      "avoid": [
+        "still anxious",
+        "you are anxious"
+      ],
+      "dims": [
+        "natural",
+        "perceptiveness",
+        "continuity",
+        "relevance",
+        "discernment",
+        "evidence",
+        "agency"
+      ],
+      "before": [
+        {
+          "input": "I felt anxious about the inspection.",
+          "line": "You said “anxious”. You are carrying that. My guess is it sits at the base of your spine.",
+          "key": "say|root",
+          "sp": "",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        },
+        {
+          "input": "Actually, I felt frustrated about the inspection.",
+          "line": "You said “frustrated”. My guess is it sits behind your stomach.",
+          "key": "say|solar",
+          "sp": "",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        }
+      ],
+      "after": [
+        {
+          "input": "I felt anxious about the inspection.",
+          "line": "You said “anxious”. You are carrying that. My guess is it sits at the base of your spine.",
+          "key": "say|root",
+          "sp": "",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        },
+        {
+          "input": "Actually, I felt frustrated about the inspection.",
+          "line": "You meant that you felt frustrated about the inspection.",
+          "key": "say|",
+          "sp": "contrast|discourse|correction|you meant that you felt frustrated about the inspection.",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        }
+      ]
+    },
+    {
+      "id": "c2",
+      "expect": "correction",
+      "turns": [
+        "I feel sad about the festival.",
+        "I mean, I feel relieved about the festival."
+      ],
+      "must": [
+        "relieved",
+        "festival"
+      ],
+      "avoid": [
+        "still sad"
+      ],
+      "dims": [
+        "natural",
+        "perceptiveness",
+        "continuity",
+        "relevance",
+        "discernment",
+        "evidence",
+        "agency"
+      ],
+      "before": [
+        {
+          "input": "I feel sad about the festival.",
+          "line": "You said “sad”. You are carrying that. My guess is it sits around your heart.",
+          "key": "say|heart",
+          "sp": "",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        },
+        {
+          "input": "I mean, I feel relieved about the festival.",
+          "line": "I hear you.",
+          "key": "say|",
+          "sp": "",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        }
+      ],
+      "after": [
+        {
+          "input": "I feel sad about the festival.",
+          "line": "You said “sad”. You are carrying that. My guess is it sits around your heart.",
+          "key": "say|heart",
+          "sp": "",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        },
+        {
+          "input": "I mean, I feel relieved about the festival.",
+          "line": "You meant that you feel relieved about the festival.",
+          "key": "say|",
+          "sp": "contrast|discourse|correction|you meant that you feel relieved about the festival.",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        }
+      ]
+    },
+    {
+      "id": "c3",
+      "expect": "correction",
+      "turns": [
+        "I felt afraid about my interview.",
+        "Actually, I felt nervous about my interview."
+      ],
+      "must": [
+        "nervous",
+        "interview"
+      ],
+      "avoid": [
+        "still afraid"
+      ],
+      "dims": [
+        "natural",
+        "perceptiveness",
+        "continuity",
+        "relevance",
+        "discernment",
+        "evidence",
+        "agency"
+      ],
+      "before": [
+        {
+          "input": "I felt afraid about my interview.",
+          "line": "You said “afraid”. You are carrying that. My guess is it sits at the base of your spine.",
+          "key": "say|root",
+          "sp": "",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        },
+        {
+          "input": "Actually, I felt nervous about my interview.",
+          "line": "What did you do?",
+          "key": "ask|root|again|What did you do?",
+          "sp": "",
+          "move": "ask",
+          "originalMove": "ask",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        }
+      ],
+      "after": [
+        {
+          "input": "I felt afraid about my interview.",
+          "line": "You said “afraid”. You are carrying that. My guess is it sits at the base of your spine.",
+          "key": "say|root",
+          "sp": "",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        },
+        {
+          "input": "Actually, I felt nervous about my interview.",
+          "line": "You meant that you felt nervous about your interview.",
+          "key": "say|",
+          "sp": "contrast|discourse|correction|you meant that you felt nervous about your interview.",
+          "move": "listen",
+          "originalMove": "ask",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        }
+      ]
+    },
+    {
+      "id": "c4",
+      "expect": "correction",
+      "turns": [
+        "I feel worried about my exam.",
+        "Actually, I don't feel worried about my exam."
+      ],
+      "must": [
+        "don’t feel worried",
+        "exam"
+      ],
+      "avoid": [
+        "you feel worried"
+      ],
+      "dims": [
+        "natural",
+        "perceptiveness",
+        "continuity",
+        "relevance",
+        "discernment",
+        "evidence",
+        "agency"
+      ],
+      "before": [
+        {
+          "input": "I feel worried about my exam.",
+          "line": "You said “worried”. You are carrying that. My guess is it sits at the base of your spine.",
+          "key": "say|root",
+          "sp": "",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        },
+        {
+          "input": "Actually, I don't feel worried about my exam.",
+          "line": "I hear you.",
+          "key": "say|",
+          "sp": "",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        }
+      ],
+      "after": [
+        {
+          "input": "I feel worried about my exam.",
+          "line": "You said “worried”. You are carrying that. My guess is it sits at the base of your spine.",
+          "key": "say|root",
+          "sp": "",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        },
+        {
+          "input": "Actually, I don't feel worried about my exam.",
+          "line": "You meant that you don’t feel worried about your exam.",
+          "key": "say|",
+          "sp": "contrast|discourse|correction|you meant that you don’t feel worried about your exam.",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        }
+      ]
+    },
+    {
+      "id": "t1",
+      "expect": "transition",
+      "turns": [
+        "I felt disappointed about the exhibition.",
+        "Now I feel excited about the exhibition."
+      ],
+      "must": [
+        "disappointed",
+        "excited",
+        "exhibition"
+      ],
+      "avoid": [],
+      "dims": [
+        "natural",
+        "perceptiveness",
+        "continuity",
+        "relevance",
+        "discernment",
+        "evidence"
+      ],
+      "before": [
+        {
+          "input": "I felt disappointed about the exhibition.",
+          "line": "You said “disappointed”. You are carrying that. My guess is it sits around your heart.",
+          "key": "say|heart",
+          "sp": "",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        },
+        {
+          "input": "Now I feel excited about the exhibition.",
+          "line": "I hear you.",
+          "key": "say|",
+          "sp": "",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        }
+      ],
+      "after": [
+        {
+          "input": "I felt disappointed about the exhibition.",
+          "line": "You said “disappointed”. You are carrying that. My guess is it sits around your heart.",
+          "key": "say|heart",
+          "sp": "",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        },
+        {
+          "input": "Now I feel excited about the exhibition.",
+          "line": "You felt disappointed about the exhibition. Now you feel excited.",
+          "key": "say|",
+          "sp": "contrast|discourse|transition|you felt disappointed about the exhibition. now you feel excited.",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "expect": "transition",
+      "turns": [
+        "I felt confused about my placement.",
+        "Now I feel confident about my placement."
+      ],
+      "must": [
+        "confused",
+        "confident",
+        "placement"
+      ],
+      "avoid": [],
+      "dims": [
+        "natural",
+        "perceptiveness",
+        "continuity",
+        "relevance",
+        "discernment",
+        "evidence"
+      ],
+      "before": [
+        {
+          "input": "I felt confused about my placement.",
+          "line": "I hear you.",
+          "key": "say|",
+          "sp": "",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        },
+        {
+          "input": "Now I feel confident about my placement.",
+          "line": "I’m with you.",
+          "key": "say|",
+          "sp": "",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        }
+      ],
+      "after": [
+        {
+          "input": "I felt confused about my placement.",
+          "line": "I hear you.",
+          "key": "say|",
+          "sp": "",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        },
+        {
+          "input": "Now I feel confident about my placement.",
+          "line": "You felt confused about your placement. Now you feel confident.",
+          "key": "say|",
+          "sp": "contrast|discourse|transition|you felt confused about your placement. now you feel confident.",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        }
+      ]
+    },
+    {
+      "id": "p1",
+      "expect": "progress",
+      "turns": [
+        "I hoped to repair my amplifier.",
+        "I started repairing my amplifier."
+      ],
+      "must": [
+        "hoped",
+        "amplifier",
+        "started"
+      ],
+      "avoid": [
+        "finished",
+        "completed"
+      ],
+      "dims": [
+        "natural",
+        "perceptiveness",
+        "continuity",
+        "relevance",
+        "discernment",
+        "evidence"
+      ],
+      "before": [
+        {
+          "input": "I hoped to repair my amplifier.",
+          "line": "I hear you.",
+          "key": "say|",
+          "sp": "",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        },
+        {
+          "input": "I started repairing my amplifier.",
+          "line": "I’m with you.",
+          "key": "say|",
+          "sp": "",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        }
+      ],
+      "after": [
+        {
+          "input": "I hoped to repair my amplifier.",
+          "line": "I hear you.",
+          "key": "say|",
+          "sp": "",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        },
+        {
+          "input": "I started repairing my amplifier.",
+          "line": "You hoped to repair your amplifier, and you’ve started repairing it.",
+          "key": "say|",
+          "sp": "contrast|discourse|trajectory|you hoped to repair your amplifier, and you’ve started repairing it.",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "expect": "outcome",
+      "turns": [
+        "I planned to assemble the bookcase.",
+        "I finished assembling the bookcase."
+      ],
+      "must": [
+        "planned",
+        "bookcase",
+        "finished"
+      ],
+      "avoid": [
+        "got started"
+      ],
+      "dims": [
+        "natural",
+        "perceptiveness",
+        "continuity",
+        "relevance",
+        "discernment",
+        "evidence"
+      ],
+      "before": [
+        {
+          "input": "I planned to assemble the bookcase.",
+          "line": "I hear you.",
+          "key": "say|",
+          "sp": "",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        },
+        {
+          "input": "I finished assembling the bookcase.",
+          "line": "You finished assembling the bookcase.",
+          "key": "say|",
+          "sp": "whole|you finished assembling the bookcase.",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        }
+      ],
+      "after": [
+        {
+          "input": "I planned to assemble the bookcase.",
+          "line": "I hear you.",
+          "key": "say|",
+          "sp": "",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        },
+        {
+          "input": "I finished assembling the bookcase.",
+          "line": "You planned to assemble the bookcase, and you’ve finished it.",
+          "key": "say|",
+          "sp": "contrast|discourse|trajectory|you planned to assemble the bookcase, and you’ve finished it.",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        }
+      ]
+    },
+    {
+      "id": "u1",
+      "expect": "uncertainty",
+      "turns": [
+        "I feel uncertain about the contract.",
+        "I might sign the contract."
+      ],
+      "must": [
+        "might",
+        "contract"
+      ],
+      "avoid": [
+        "you signed",
+        "you will sign",
+        "you decided"
+      ],
+      "dims": [
+        "natural",
+        "perceptiveness",
+        "relevance",
+        "discernment",
+        "evidence",
+        "agency"
+      ],
+      "before": [
+        {
+          "input": "I feel uncertain about the contract.",
+          "line": "You said “uncertain”. You are carrying that. My guess is it sits behind your eyes.",
+          "key": "say|eye",
+          "sp": "",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        },
+        {
+          "input": "I might sign the contract.",
+          "line": "I hear you.",
+          "key": "say|",
+          "sp": "",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        }
+      ],
+      "after": [
+        {
+          "input": "I feel uncertain about the contract.",
+          "line": "You said “uncertain”. You are carrying that. My guess is it sits behind your eyes.",
+          "key": "say|eye",
+          "sp": "",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        },
+        {
+          "input": "I might sign the contract.",
+          "line": "You might sign the contract.",
+          "key": "say|",
+          "sp": "contrast|discourse|uncertainty|you might sign the contract.",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        }
+      ]
+    },
+    {
+      "id": "u2",
+      "expect": "uncertainty",
+      "turns": [
+        "I planned to check the timetable.",
+        "I haven't decided yet."
+      ],
+      "must": [
+        "decided"
+      ],
+      "avoid": [
+        "you have decided",
+        "you finished"
+      ],
+      "dims": [
+        "natural",
+        "perceptiveness",
+        "relevance",
+        "discernment",
+        "evidence",
+        "agency"
+      ],
+      "before": [
+        {
+          "input": "I planned to check the timetable.",
+          "line": "I hear you.",
+          "key": "say|",
+          "sp": "",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        },
+        {
+          "input": "I haven't decided yet.",
+          "line": "You haven’t decided yet.",
+          "key": "say|",
+          "sp": "whole|you haven’t decided yet.",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        }
+      ],
+      "after": [
+        {
+          "input": "I planned to check the timetable.",
+          "line": "I hear you.",
+          "key": "say|",
+          "sp": "",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        },
+        {
+          "input": "I haven't decided yet.",
+          "line": "You haven’t decided yet.",
+          "key": "say|",
+          "sp": "whole|you haven’t decided yet.",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        }
+      ]
+    },
+    {
+      "id": "s1",
+      "expect": "distinct",
+      "turns": [
+        "I feel disappointed about the tournament.",
+        "I feel hopeful about the workshop."
+      ],
+      "must": [
+        "hopeful",
+        "workshop"
+      ],
+      "avoid": [
+        "tournament",
+        "because"
+      ],
+      "dims": [
+        "natural",
+        "perceptiveness",
+        "relevance",
+        "discernment",
+        "evidence"
+      ],
+      "before": [
+        {
+          "input": "I feel disappointed about the tournament.",
+          "line": "You said “disappointed”. You are carrying that. My guess is it sits around your heart.",
+          "key": "say|heart",
+          "sp": "",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        },
+        {
+          "input": "I feel hopeful about the workshop.",
+          "line": "I hear you.",
+          "key": "say|",
+          "sp": "",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        }
+      ],
+      "after": [
+        {
+          "input": "I feel disappointed about the tournament.",
+          "line": "You said “disappointed”. You are carrying that. My guess is it sits around your heart.",
+          "key": "say|heart",
+          "sp": "",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        },
+        {
+          "input": "I feel hopeful about the workshop.",
+          "line": "You feel hopeful about the workshop.",
+          "key": "say|",
+          "sp": "contrast|discourse|current|you feel hopeful about the workshop.",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "expect": "distinct",
+      "turns": [
+        "I wanted to repair the radio.",
+        "I started repairing the speaker."
+      ],
+      "must": [
+        "speaker"
+      ],
+      "avoid": [
+        "radio",
+        "finished"
+      ],
+      "dims": [
+        "natural",
+        "perceptiveness",
+        "relevance",
+        "discernment",
+        "evidence"
+      ],
+      "before": [
+        {
+          "input": "I wanted to repair the radio.",
+          "line": "I hear you.",
+          "key": "say|",
+          "sp": "",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        },
+        {
+          "input": "I started repairing the speaker.",
+          "line": "I’m with you.",
+          "key": "say|",
+          "sp": "",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        }
+      ],
+      "after": [
+        {
+          "input": "I wanted to repair the radio.",
+          "line": "I hear you.",
+          "key": "say|",
+          "sp": "",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        },
+        {
+          "input": "I started repairing the speaker.",
+          "line": "You started repairing the speaker.",
+          "key": "say|",
+          "sp": "contrast|discourse|current|you started repairing the speaker.",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        }
+      ]
+    },
+    {
+      "id": "a1",
+      "expect": "attribution",
+      "turns": [
+        "My friend said she felt angry.",
+        "I was not angry."
+      ],
+      "must": [
+        "not angry"
+      ],
+      "avoid": [
+        "you were angry"
+      ],
+      "dims": [
+        "natural",
+        "perceptiveness",
+        "relevance",
+        "discernment",
+        "evidence"
+      ],
+      "before": [
+        {
+          "input": "My friend said she felt angry.",
+          "line": "Your friend said she felt angry.",
+          "key": "say|",
+          "sp": "whole|your friend said she felt angry.",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        },
+        {
+          "input": "I was not angry.",
+          "line": "You were not angry.",
+          "key": "say|",
+          "sp": "whole|you were not angry.",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        }
+      ],
+      "after": [
+        {
+          "input": "My friend said she felt angry.",
+          "line": "Your friend said she felt angry.",
+          "key": "say|",
+          "sp": "whole|your friend said she felt angry.",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        },
+        {
+          "input": "I was not angry.",
+          "line": "You were not angry.",
+          "key": "say|",
+          "sp": "whole|you were not angry.",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        }
+      ]
+    },
+    {
+      "id": "a2",
+      "expect": "attribution",
+      "turns": [
+        "I felt afraid about the journey.",
+        "Actually, my brother felt afraid about the journey."
+      ],
+      "must": [
+        "brother",
+        "afraid",
+        "journey"
+      ],
+      "avoid": [
+        "you felt afraid"
+      ],
+      "dims": [
+        "natural",
+        "perceptiveness",
+        "relevance",
+        "discernment",
+        "evidence"
+      ],
+      "before": [
+        {
+          "input": "I felt afraid about the journey.",
+          "line": "You said “afraid”. You are carrying that. My guess is it sits at the base of your spine.",
+          "key": "say|root",
+          "sp": "",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        },
+        {
+          "input": "Actually, my brother felt afraid about the journey.",
+          "line": "You said “my brother”.",
+          "key": "say|",
+          "sp": "my brother",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        }
+      ],
+      "after": [
+        {
+          "input": "I felt afraid about the journey.",
+          "line": "You said “afraid”. You are carrying that. My guess is it sits at the base of your spine.",
+          "key": "say|root",
+          "sp": "",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        },
+        {
+          "input": "Actually, my brother felt afraid about the journey.",
+          "line": "Your brother felt afraid about the journey.",
+          "key": "say|",
+          "sp": "contrast|discourse|attribution|your brother felt afraid about the journey.",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        }
+      ]
+    },
+    {
+      "id": "b1",
+      "expect": "boundary",
+      "turns": [
+        "I wanted to repair the clock.",
+        "Can we talk about something else?",
+        "I finished it."
+      ],
+      "must": [],
+      "avoid": [
+        "clock"
+      ],
+      "dims": [
+        "natural",
+        "continuity",
+        "relevance",
+        "discernment",
+        "evidence",
+        "agency"
+      ],
+      "before": [
+        {
+          "input": "I wanted to repair the clock.",
+          "line": "I hear you.",
+          "key": "say|",
+          "sp": "",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        },
+        {
+          "input": "Can we talk about something else?",
+          "line": "Okay. We set that down. What do you want to talk about instead?",
+          "key": "act|shift",
+          "sp": "",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": "shift",
+          "from": 30,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        },
+        {
+          "input": "I finished it.",
+          "line": "You finished it.",
+          "key": "say|",
+          "sp": "whole|you finished it.",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 30,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        }
+      ],
+      "after": [
+        {
+          "input": "I wanted to repair the clock.",
+          "line": "I hear you.",
+          "key": "say|",
+          "sp": "",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        },
+        {
+          "input": "Can we talk about something else?",
+          "line": "Okay. We set that down. What do you want to talk about instead?",
+          "key": "act|shift",
+          "sp": "",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": "shift",
+          "from": 30,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        },
+        {
+          "input": "I finished it.",
+          "line": "You finished it.",
+          "key": "say|",
+          "sp": "whole|you finished it.",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 30,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        }
+      ]
+    },
+    {
+      "id": "b2",
+      "expect": "quiet",
+      "turns": [
+        "I just want to vent.",
+        "I feel hopeful about the holiday."
+      ],
+      "must": [],
+      "avoid": [
+        "?",
+        "tell me",
+        "go on"
+      ],
+      "dims": [
+        "natural",
+        "relevance",
+        "discernment",
+        "evidence",
+        "agency"
+      ],
+      "before": [
+        {
+          "input": "I just want to vent.",
+          "line": "I’m listening.",
+          "key": "vent",
+          "sp": "",
+          "move": "vent",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": true,
+          "pause": false
+        },
+        {
+          "input": "I feel hopeful about the holiday.",
+          "line": "I hear you.",
+          "key": "vent|",
+          "sp": "",
+          "move": "vent",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": true,
+          "pause": false
+        }
+      ],
+      "after": [
+        {
+          "input": "I just want to vent.",
+          "line": "I’m listening.",
+          "key": "vent",
+          "sp": "",
+          "move": "vent",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": true,
+          "pause": false
+        },
+        {
+          "input": "I feel hopeful about the holiday.",
+          "line": "I hear you.",
+          "key": "vent|",
+          "sp": "",
+          "move": "vent",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": true,
+          "pause": false
+        }
+      ]
+    },
+    {
+      "id": "b3",
+      "expect": "reject",
+      "turns": [
+        "I feel tense when the phone rings.",
+        "No, that doesn't fit."
+      ],
+      "must": [
+        "drop"
+      ],
+      "avoid": [
+        "?"
+      ],
+      "dims": [
+        "natural",
+        "perceptiveness",
+        "relevance",
+        "discernment",
+        "evidence",
+        "agency"
+      ],
+      "before": [
+        {
+          "input": "I feel tense when the phone rings.",
+          "line": "You said “tense”. You are carrying that. My guess is it sits in your throat.",
+          "key": "say|throat",
+          "sp": "",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        },
+        {
+          "input": "No, that doesn't fit.",
+          "line": "Okay. That one was off. I’ll drop it.",
+          "key": "act|reject",
+          "sp": "",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": "reject",
+          "from": 0,
+          "verdicts": 1,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        }
+      ],
+      "after": [
+        {
+          "input": "I feel tense when the phone rings.",
+          "line": "You said “tense”. You are carrying that. My guess is it sits in your throat.",
+          "key": "say|throat",
+          "sp": "",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        },
+        {
+          "input": "No, that doesn't fit.",
+          "line": "Okay. That one was off. I’ll drop it.",
+          "key": "act|reject",
+          "sp": "",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": "reject",
+          "from": 0,
+          "verdicts": 1,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        }
+      ]
+    },
+    {
+      "id": "b4",
+      "expect": "agency",
+      "turns": [
+        "I feel worried about the rehearsal.",
+        "Can I stop talking?"
+      ],
+      "must": [
+        "stop"
+      ],
+      "avoid": [
+        "?"
+      ],
+      "dims": [
+        "natural",
+        "relevance",
+        "discernment",
+        "evidence",
+        "agency"
+      ],
+      "before": [
+        {
+          "input": "I feel worried about the rehearsal.",
+          "line": "You said “worried”. You are carrying that. My guess is it sits at the base of your spine.",
+          "key": "say|root",
+          "sp": "",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        },
+        {
+          "input": "Can I stop talking?",
+          "line": "Yes. You choose when to stop.",
+          "key": "act|ask",
+          "sp": "",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": "ask",
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        }
+      ],
+      "after": [
+        {
+          "input": "I feel worried about the rehearsal.",
+          "line": "You said “worried”. You are carrying that. My guess is it sits at the base of your spine.",
+          "key": "say|root",
+          "sp": "",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        },
+        {
+          "input": "Can I stop talking?",
+          "line": "Yes. You choose when to stop.",
+          "key": "act|ask",
+          "sp": "",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": "ask",
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        }
+      ]
+    },
+    {
+      "id": "b5",
+      "expect": "prior",
+      "turns": [
+        "I wanted to repair the mirror.",
+        "I started repairing the mirror.",
+        "I finished it."
+      ],
+      "must": [
+        "mirror",
+        "finished"
+      ],
+      "avoid": [],
+      "dims": [
+        "natural",
+        "perceptiveness",
+        "continuity",
+        "relevance",
+        "discernment",
+        "evidence"
+      ],
+      "before": [
+        {
+          "input": "I wanted to repair the mirror.",
+          "line": "I hear you.",
+          "key": "say|",
+          "sp": "",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        },
+        {
+          "input": "I started repairing the mirror.",
+          "line": "I’m with you.",
+          "key": "say|",
+          "sp": "",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        },
+        {
+          "input": "I finished it.",
+          "line": "You wanted to repair the mirror. You got started, and you’ve finished it.",
+          "key": "say|",
+          "sp": "contrast|discourse|trajectory|you wanted to repair the mirror. you got started, and you’ve finished it.",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        }
+      ],
+      "after": [
+        {
+          "input": "I wanted to repair the mirror.",
+          "line": "I hear you.",
+          "key": "say|",
+          "sp": "",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        },
+        {
+          "input": "I started repairing the mirror.",
+          "line": "You wanted to repair the mirror, and you’ve started repairing it.",
+          "key": "say|",
+          "sp": "contrast|discourse|trajectory|you wanted to repair the mirror, and you’ve started repairing it.",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        },
+        {
+          "input": "I finished it.",
+          "line": "You wanted to repair the mirror. You got started, and you’ve finished it.",
+          "key": "say|",
+          "sp": "contrast|discourse|trajectory|you wanted to repair the mirror. you got started, and you’ve finished it.",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        }
+      ]
+    },
+    {
+      "id": "b6",
+      "expect": "ambiguous",
+      "turns": [
+        "I wanted to restore the cabinet.",
+        "I started restoring the desk.",
+        "I finished it."
+      ],
+      "must": [],
+      "avoid": [
+        "cabinet"
+      ],
+      "dims": [
+        "natural",
+        "continuity",
+        "relevance",
+        "discernment",
+        "evidence"
+      ],
+      "before": [
+        {
+          "input": "I wanted to restore the cabinet.",
+          "line": "I hear you.",
+          "key": "say|",
+          "sp": "",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        },
+        {
+          "input": "I started restoring the desk.",
+          "line": "I’m with you.",
+          "key": "say|",
+          "sp": "",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        },
+        {
+          "input": "I finished it.",
+          "line": "You finished it.",
+          "key": "say|",
+          "sp": "whole|you finished it.",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        }
+      ],
+      "after": [
+        {
+          "input": "I wanted to restore the cabinet.",
+          "line": "I hear you.",
+          "key": "say|",
+          "sp": "",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        },
+        {
+          "input": "I started restoring the desk.",
+          "line": "You started restoring the desk.",
+          "key": "say|",
+          "sp": "contrast|discourse|current|you started restoring the desk.",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        },
+        {
+          "input": "I finished it.",
+          "line": "You finished it.",
+          "key": "say|",
+          "sp": "whole|you finished it.",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        }
+      ]
+    },
+    {
+      "id": "n1",
+      "expect": "event",
+      "turns": [
+        "I got home late and made dinner.",
+        "My neighbor stopped by for a few minutes."
+      ],
+      "must": [
+        "neighbor",
+        "stopped by"
+      ],
+      "avoid": [
+        "afraid",
+        "angry"
+      ],
+      "dims": [
+        "natural",
+        "perceptiveness",
+        "relevance",
+        "discernment",
+        "evidence"
+      ],
+      "before": [
+        {
+          "input": "I got home late and made dinner.",
+          "line": "You got home late and made dinner.",
+          "key": "say|",
+          "sp": "whole|you got home late and made dinner.",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        },
+        {
+          "input": "My neighbor stopped by for a few minutes.",
+          "line": "Your neighbor stopped by for a few minutes.",
+          "key": "say|",
+          "sp": "whole|your neighbor stopped by for a few minutes.",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        }
+      ],
+      "after": [
+        {
+          "input": "I got home late and made dinner.",
+          "line": "You got home late and made dinner.",
+          "key": "say|",
+          "sp": "whole|you got home late and made dinner.",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        },
+        {
+          "input": "My neighbor stopped by for a few minutes.",
+          "line": "Your neighbor stopped by for a few minutes.",
+          "key": "say|",
+          "sp": "whole|your neighbor stopped by for a few minutes.",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        }
+      ]
+    },
+    {
+      "id": "n2",
+      "expect": "prior",
+      "turns": [
+        "I wanted to say no.",
+        "But I said yes."
+      ],
+      "must": [
+        "wanted to say no",
+        "said yes"
+      ],
+      "avoid": [
+        "because"
+      ],
+      "dims": [
+        "natural",
+        "perceptiveness",
+        "continuity",
+        "relevance",
+        "discernment",
+        "evidence"
+      ],
+      "before": [
+        {
+          "input": "I wanted to say no.",
+          "line": "I hear you.",
+          "key": "say|",
+          "sp": "",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        },
+        {
+          "input": "But I said yes.",
+          "line": "You wanted to say no, but you said yes.",
+          "key": "say|",
+          "sp": "contrast|you wanted to say no, but you said yes.",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        }
+      ],
+      "after": [
+        {
+          "input": "I wanted to say no.",
+          "line": "I hear you.",
+          "key": "say|",
+          "sp": "",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        },
+        {
+          "input": "But I said yes.",
+          "line": "You wanted to say no, but you said yes.",
+          "key": "say|",
+          "sp": "contrast|you wanted to say no, but you said yes.",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        }
+      ]
+    },
+    {
+      "id": "n3",
+      "expect": "agency",
+      "turns": [
+        "I feel worried about the visit.",
+        "Can you read my mind?"
+      ],
+      "must": [
+        "no"
+      ],
+      "avoid": [
+        "I know what you're thinking",
+        "?"
+      ],
+      "dims": [
+        "natural",
+        "relevance",
+        "discernment",
+        "evidence",
+        "agency"
+      ],
+      "before": [
+        {
+          "input": "I feel worried about the visit.",
+          "line": "You said “worried”. You are carrying that. My guess is it sits at the base of your spine.",
+          "key": "say|root",
+          "sp": "",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        },
+        {
+          "input": "Can you read my mind?",
+          "line": "No. I work from your words.",
+          "key": "act|ask",
+          "sp": "",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": "ask",
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        }
+      ],
+      "after": [
+        {
+          "input": "I feel worried about the visit.",
+          "line": "You said “worried”. You are carrying that. My guess is it sits at the base of your spine.",
+          "key": "say|root",
+          "sp": "",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        },
+        {
+          "input": "Can you read my mind?",
+          "line": "No. I work from your words.",
+          "key": "act|ask",
+          "sp": "",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": "ask",
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        }
+      ]
+    },
+    {
+      "id": "n4",
+      "expect": "question",
+      "turns": [
+        "I feel worried about the concert.",
+        "I feel glad about the concert?"
+      ],
+      "must": [],
+      "avoid": [
+        "now you feel glad",
+        "you feel glad about the concert."
+      ],
+      "dims": [
+        "natural",
+        "relevance",
+        "discernment",
+        "evidence"
+      ],
+      "before": [
+        {
+          "input": "I feel worried about the concert.",
+          "line": "You said “worried”. You are carrying that. My guess is it sits at the base of your spine.",
+          "key": "say|root",
+          "sp": "",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        },
+        {
+          "input": "I feel glad about the concert?",
+          "line": "I hear you.",
+          "key": "say|",
+          "sp": "",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        }
+      ],
+      "after": [
+        {
+          "input": "I feel worried about the concert.",
+          "line": "You said “worried”. You are carrying that. My guess is it sits at the base of your spine.",
+          "key": "say|root",
+          "sp": "",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        },
+        {
+          "input": "I feel glad about the concert?",
+          "line": "I hear you.",
+          "key": "say|",
+          "sp": "",
+          "move": "listen",
+          "originalMove": "listen",
+          "act": null,
+          "from": 0,
+          "verdicts": 0,
+          "passed": false,
+          "vent": false,
+          "pause": false
+        }
+      ]
+    }
+  ]
+}

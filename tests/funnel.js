@@ -464,6 +464,51 @@ const SIZE = c => '"' + c.t + '" ' + c.w + 'x' + c.h
     await ctx.close();
   }
 
+  /* ---------- persisted quiz boundary and personal-name output ---------- */
+  console.log('\n--- saved quiz validity and text output ---');
+  {
+    const ctx=await browser.newContext({viewport:{width:1600,height:1000}});
+    const page=await ctx.newPage();
+    await page.goto('file://' + path.join(DIR,'quiz.html'),{waitUntil:'load'});
+    const checked=await page.evaluate(async()=>{
+      const base={screen:STEPS.length-1,answers:Array(TOTAL_Q).fill(null),shuffle:{},completed:true};
+      const write=o=>{localStorage.setItem(SAVE_KEY,JSON.stringify(o));return loadSession();};
+      const blank=write(base);
+      const invalid=['7',-1,11,{},true,1.5].every(v=>{
+        const answers=base.answers.slice();answers[0]=v;
+        return write({...base,answers})===null;
+      });
+      const legacy=base.answers.slice();legacy[0]=0;legacy[1]='NA';
+      const saved=write({...base,answers:legacy});
+      const valid=write({...base,answers:Array(TOTAL_Q).fill(0)});
+      const rejectedLink=await recordLink('source.html',{}).then(()=>false,()=>true);
+      // Keep a malformed order and a late screen, but preserve the zero score.
+      const badOrder={};BLOCK_DEFS.forEach(b=>badOrder[b.key]=Array(b.items.length).fill(0));
+      write({...base,answers:legacy,shuffle:badOrder});
+      return {blank:blank&&!blank.completed,invalid,legacy:saved&&saved.answers[0]===0&&saved.answers[1]===null&&!saved.completed,
+        valid:valid&&valid.completed,rejectedLink};
+    });
+    for(const [name,result] of Object.entries(checked))ok(result,'saved quiz boundary failed: '+name);
+    await page.reload({waitUntil:'load'});
+    await page.click('#introResume');
+    const resumed=await page.evaluate(()=>{
+      const step=STEPS[state.screen];
+      const permutations=BLOCK_DEFS.every(b=>new Set(state.shuffle[b.key]).size===b.items.length);
+      goToResults();
+      return {zero:state.answers[0]===0,permutations,question:step.type==='q'&&state.answers[step.qIndex]===null,
+        refused:!state.completed&&STEPS[state.screen].type==='q'&&!document.getElementById('results').classList.contains('active')};
+    });
+    for(const [name,result] of Object.entries(resumed))ok(result,'saved quiz resume failed: '+name);
+    const encoded=await page.evaluate(()=>{
+      const value='<span data-quiz-injection="yes">Name</span>&"\'';
+      const host=document.createElement('div');
+      host.innerHTML=esc(value);
+      return host.textContent===value&&!host.querySelector('[data-quiz-injection]');
+    });
+    ok(encoded,'personal-name output is not encoded as literal text');
+    await ctx.close();
+  }
+
   /* ---------- login lands on the dashboard, for this flow only ---------- */
   console.log('\n--- login lands on the dashboard, not Summary ---');
   {

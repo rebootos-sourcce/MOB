@@ -149,6 +149,10 @@ var UNPACK_BASE={
  'release':'Release is stored charge leaving your body through the nerves.',
 
  /* THE CHAIN OF PATTERNS */
+ 'the inversion':'The inversion is what sits on the other side of a pattern: the opposite behaviour and the capacity a release may make room for, which is potential and never a promise.',
+ 'parts':'Parts are the patterns or addresses registered directly under the one you picked, and a press on one opens it in Insight.',
+ 'mark for release':'Marking sets a pattern or an address aside for a release, keeps your reading where it is, and starts nothing.',
+ 'harmonic':'The harmonic is the low hum of everything running in your field, and a press isolates what you picked, its parts sounding together, until a second press brings the whole field back.',
  'chain':'A chain is one line through your patterns, from the address that holds the charge up to your character, the parent above and the child below.',
  'address':'An address is one exact place in your body where a pattern sits.',
  'charge':'Charge is survival energy stuck at one place in your body.',
@@ -184,6 +188,19 @@ var UNPACK_BASE={
     singular: pwMean strips the trailing s off "registers" the same way it
     strips "masks" down to "mask" above. */
  'register':'The registers, your point cloud: where each pattern sits in the compass.',
+ /* THE AVATAR'S THREE LAYERS, 5 December (AVF-15). Each became a paywall ring
+    the day it became a SIGHT row, and a ring with no entry here falls back to
+    its lock line, which tests/engine.js refuses. One sentence each, saying
+    what the layer is and nothing about how it is drawn. */
+ 'torus':'The torus is the field round your figure, bent at each of your seven points by how open that point is.',
+ 'auric field':'The auric field is the colour your figure gives off, mixed from the points that carry the most light.',
+ 'energy body':'The energy body is your figure drawn as points of light, dense where your addresses carry charge.',
+ /* and the Avatar's figure itself, 5 December (AVF-12 to AVF-15): the ring
+    that opens the three layers, and the two counts the Point section of the
+    rail prints beside the charge */
+ 'layers':'Layers are what can be drawn over your figure: the torus, the auric field and the energy body.',
+ 'cleared':'Cleared is the share of the weight this point held when you wrote its story that has gone since.',
+ 'held':'Held counts the addresses at this point carrying a weight of four or more.',
  /* THE CHILD EMOTIONS' LEVEL OF THE STACK, 18 November. The five-tab row printed
     this sentence as the first tab's tooltip, in ui/ui.js, as a literal that
     stood nowhere else. The tabs are gone ("Let's unnest them") and the sentence
@@ -200,6 +217,20 @@ var UNPACK_BASE={
     hover and tap, beside CQ and DQ, which already were. */
  'rel:up':'Up is how far this release has lifted your CQ so far.',
  'rel:down':'Down is how far this release has moved your DQ so far.',
+ /* THE RELEASE'S RESULTS CARD, 5 December. Each of these was a muted line
+    printed under its figure on the card that closes a release, the caption
+    the 27 November ruling strikes everywhere. The words moved here, onto the
+    label they explained, reached on hover, tap and focus, the same move the
+    1 December round made for Up and Down on the running card. */
+ 'rel:line':'A line here is one release line, and each one is said once.',
+ 'rel:released':'Released counts the release lines said, each one beginning I am letting go of and ending that I am.',
+ 'rel:recharged':'Recharged counts the reframe lines said, each one beginning I know that I am.',
+ 'rel:bank':'Your bank is what is still held in your body, waiting to be released.',
+ 'rel:vault':'Your vault is every address you have ever released, kept on your record.',
+ 'rel:weight':'Weight at a point is the charge held at the addresses this release worked there, added up, and each address reads nought to ten.',
+ 'rel:bookmarked':'A bookmark marks a line from this release to come back to.',
+ 'rel:hit':'Reaching a pattern is not a hit, so mark Hit where you felt this release land, Hold to keep it for another pass, or Not a hit to set it aside.',
+ 'rel:every':'These are the addresses this release worked, each with its weight before, and Heavy marks the ones your body still holds.',
  /* THE LAWS OF ACTION, 22 October. The six gates took the name the three sets
     of laws share, read as right action against wrong action. Each sentence
     says what the move does to a strong feeling, the drill's own words, and

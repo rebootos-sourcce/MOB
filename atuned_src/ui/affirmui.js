@@ -132,6 +132,10 @@ function affRowsHtml(){
  var r=AFF.res;
  if(!r||!r.ok)return '';
  return r.lines.map(function(l,i){
+  /* each line through the one door as a card, Stage 5: a line the person
+     says as their own, so first person and strength words are theirs. A held
+     line is not drawn; the index is kept so Keep still lines up */
+  if(!(typeof srcLineOk==='function'&&srcLineOk(AFF.creator?l.wrapped:l.plain,{kind:'card'})))return '';
   var on=!!(AFF.keep&&AFF.keep[i]), col=seatCol(l.b);
   return '<li class="aff-li" style="--c:'+col+'"><button type="button" class="aff-row'+(on?' aff-on':'')+'" data-affrow="'+i+'" aria-pressed="'+on+'"'
    +' aria-label="'+esc(l.b+' point: '+(AFF.creator?l.wrapped:l.plain)+(on?' Kept.':' Left out.'))+'">'
@@ -264,22 +268,36 @@ function affCopy(){
  said(old());}
 
 /* ---------------- the kept set ----------------
-   Beside the record, under its own key, the posture RIT_MORE_KEY and the
-   Ritual page's plans already take: the boundary rebuilds a record from the
-   fields it names, and a new field is schema v2, his call. It survives a
-   reload and does not travel with an export. One set per profile, and a new
-   Add replaces it. */
+   It lived beside the record under its own key and did not travel with an
+   export. Since 5 December (AVF-10) it is a protocol of affirmation steps on
+   CURP.practice, and a new Add is a new version with the old one kept. The
+   key now holds only the All that is switch, and a set an older build left
+   in it, which affKept reads across once. */
 function affKeptAll(){
  if(typeof STORE==='undefined')return {};
  try{var o=JSON.parse(STORE.get(AFF_KEPT_KEY)||'{}');
   return (o&&typeof o==='object'&&!Array.isArray(o))?o:{};}catch(e){return {};}}
-/* every read goes through affKeptOk, the engine's read boundary for a row */
+/* every read goes through affKeptOk, the engine's read boundary for a row.
+   ON THE RECORD FIRST, AVF-10 (affKeptFromProto, engine/affirmgen.js). A set
+   still under the browser key is read across once, here, the avatarMoveSide
+   posture: written onto the record with moved_at, saved, and only then let
+   go from the key, so there is no moment when neither place holds it. A move
+   that cannot save leaves the key as it was and reads from it, and the next
+   read tries again. The switch for All that is stays on the device. */
 function affKept(){
  if(!CURP||!CURP.id)return null;
- var e=affKeptAll()[CURP.id];
+ var e=affKeptAll()[CURP.id], creator=!!(e&&typeof e==='object'&&e.creator===true);
+ var on=affKeptFromProto(CURP.practice);
+ if(on)return {creator:creator, rows:on.rows};
  if(!e||typeof e!=='object'||!Array.isArray(e.rows))return null;
  var rows=e.rows.filter(affKeptOk).slice(0,7);
- return rows.length?{creator:e.creator===true, rows:rows}:null;}
+ if(!rows.length)return null;
+ if(typeof STORE_BOUND!=='undefined'&&STORE_BOUND&&!showOnly()){
+  var t=new Date().toISOString(), w=affKeptWrite(CURP.practice,rows,t,t), was=CURP.practice;
+  if(w.ok){CURP.practice=w.P;
+   if(pSave()===true){try{var all=affKeptAll(); all[CURP.id]={creator:creator}; STORE.set(AFF_KEPT_KEY,JSON.stringify(all));}catch(err){}}
+   else CURP.practice=was;}}
+ return {creator:creator, rows:rows};}
 /* what the Ritual page's Today affirmations say, read by ritAffirm. The id
    keys on the core, so a tick said today survives the switch. */
 function affKeptLines(){
@@ -296,11 +314,14 @@ function affAdd(){
   .map(function(l){return {b:l.b, core:l.core, tail:l.tail||'', src:l.src||null, composed:true};})
   .filter(affKeptOk);
  if(!rows.length)return false;
+ /* ONTO THE RECORD, AVF-10: a new version of the kept protocol, through
+    affKeptWrite and pSave, and the practice as it was put back if the save
+    is refused. The device keeps only how the lines are said. */
  var ok=false;
  if(typeof STORE_BOUND!=='undefined'&&STORE_BOUND&&CURP&&CURP.id){
-  try{var all=affKeptAll(); all[CURP.id]={at:new Date().toISOString(), creator:AFF.creator, rows:rows};
-   STORE.set(AFF_KEPT_KEY,JSON.stringify(all)); ok=true;}
-  catch(err){ok=false;}}
+  var w=affKeptWrite(CURP.practice,rows), was=CURP.practice;
+  if(w.ok){CURP.practice=w.P; ok=pSave()===true; if(!ok)CURP.practice=was;}
+  if(ok)try{var all=affKeptAll(); all[CURP.id]={creator:AFF.creator}; STORE.set(AFF_KEPT_KEY,JSON.stringify(all));}catch(err){}}
  if(!ok){status('Not saved. Your browser refused the write. Nothing changed.','fail'); return false;}
  sheetShut();
  status(rows.length===1?'Added. One line is in your ritual.':'Added. '+rows.length+' lines are in your ritual.','ok');

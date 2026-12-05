@@ -178,6 +178,10 @@ function pwGlyph(k){
  if(typeof CHAINGLYPH!=='undefined'&&CHAINGLYPH[k])return CHAINGLYPH[k];
  if(k==='reg'&&typeof CN_IC!=='undefined')return CN_IC.reg;
  if(k==='mask'&&typeof BMOVL!=='undefined'&&BMOVL.masks)return BMOVL.masks.ic;
+ /* the Avatar's three layers wear the glyph their own switch wears on the
+    figure (AV_LAYERS, ui/avatarui.js), so the ring sold here and the ring
+    pressed there are one picture */
+ if(typeof AV_LAYERS!=='undefined'){var L=AV_LAYERS.filter(function(x){return x.k===k;})[0]; if(L)return L.ic;}
  return '';}
 function pwSvg(inner){ return '<svg viewBox="0 0 24 24" class="pw-ri" aria-hidden="true" focusable="false">'+inner+'</svg>'; }
 var PW_SOON=pwSvg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>');

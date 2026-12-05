@@ -95,7 +95,11 @@ const FLOOR_CANVAS=60;
   for(const who of ['blank','loaded']){
    if(who==='loaded')await p.evaluate(i=>loadP(i),L);
    for(const [nm,t,hid] of TABS){
-    await p.evaluate(k=>setTab(k),t); await p.waitForTimeout(420);
+    /* STORY AND REFLECT ARE ONE HOST, 4 December (TAB.REFLECT, engine/core.js):
+       Reflect sets STV.dash and only the Story door's own press clears it, so
+       the walk presses Story the way the bar does, or the loaded pass measured
+       Reflect's Full view twice under two names */
+    await p.evaluate(k=>{ if(k===TAB.STORY&&typeof STV!=='undefined')STV.dash=false; setTab(k); },t); await p.waitForTimeout(420);
     /* THE HOST IS LOOKED UP BY ITS ID, never by its position in the stage.
        This read the first visible child of .stage, and the Field's two key
        strips are visible children of .stage on every tab, so from the moment
@@ -132,6 +136,25 @@ const FLOOR_CANVAS=60;
     const bad=!r||r.markup<(/ \d+x\d+$/.test(r.host)?FLOOR_CANVAS:FLOOR);
     rows.push([wn,who,nm,bad?'EMPTY':'ok',r?r.markup:0,r?r.text:0,r?r.host:'-']);
     if(bad)fails.push(wn+'/'+who+'/'+nm+' rendered '+(r?r.markup:0)+' characters');
+    /* THE PRACTITIONER'S OWN CANVAS, THE SAME GAP THIS FILE ALREADY NAMES FOR
+       THE FIELD, round [Phase 1]. #prac is a div now, name and body figure,
+       and a div's markup stays well clear of FLOOR whether or not the canvas
+       inside it ever drew anything: the outline svg's path string and the
+       overlay rings are non-trivial text regardless. So a dead bmPracHeat
+       would pass the generic check above while drawing nothing, exactly the
+       silent failure the canvas lesson at the top of this file is about. */
+    if(hid==='prac'){
+     const cv=await p.evaluate(()=>{
+      var c=document.querySelector('#prac canvas[data-prcv]'); if(!c)return null;
+      var w=c.width,h=c.height; if(!w||!h)return {w:0,h:0,lit:0};
+      var cx=c.getContext('2d'), d=null;
+      try{ d=cx.getImageData(0,0,w,h).data; }catch(e){ d=null; }
+      if(!d)return {w:w,h:h,lit:-1};
+      var lit=0; for(var i=3;i<d.length;i+=4*29)if(d[i]>8)lit++;
+      return {w:w,h:h,lit:lit};});
+     const cvBad=!cv||cv.lit<FLOOR_CANVAS;
+     rows.push([wn,who,'practitioner figure',cvBad?'EMPTY':'ok',cv?cv.lit:0,0,cv?cv.w+'x'+cv.h:'no canvas']);
+     if(cvBad)fails.push(wn+'/'+who+'/practitioner figure canvas lit '+(cv?cv.lit:0)+' sampled pixels, floor '+FLOOR_CANVAS);}
     /* AND THE RAILS, WHICH NOTHING WAS WATCHING. The centre column is one
        host per surface and this walked it from the first day. The rails are
        not: they hold many hosts, they are shared across surfaces, and each
@@ -210,20 +233,20 @@ const FLOOR_CANVAS=60;
        needs its own check after that, exactly as before. Both are put back
        on the way out so the walk leaves the page as it found it. The
        Imprints page is its own TABDEF entry and the walk above sees it. */
-    setTab(TAB.STORY); ST_TEXT=''; ST_PARSED=null; stRender(); await wait(); m('journal');
+    /* and Story is pressed as the bar presses it, then Reflect opens Full,
+       4 December: the Dashboard icon is not on Story any more */
+    STV.dash=false; setTab(TAB.STORY); ST_TEXT=''; ST_PARSED=null; stRender(); await wait(); m('journal');
     const dashWasOff=!STV.dash;
-    if(dashWasOff){
-     const d=document.getElementById('stdash');
-     if(d)d.click(); else {STV.dash=true; stRender();}}
+    if(dashWasOff)setTab(TAB.REFLECT);
     await wait();
     const fold=document.getElementById('lfold'), wasShut=document.body.classList.contains('lshut');
     if(wasShut&&fold)fold.click(); await wait(); m('full');
     ST_TEXT='My chest was tight and I felt scared when he shouted at me.'; ST_PARSED=parseStory(ST_TEXT);
     stDashLeft(); m('full story');
     ST_TEXT=t0; ST_PARSED=p0; if(wasShut&&fold)fold.click();
-    if(dashWasOff){
-     const d=document.getElementById('stdash');
-     if(d)d.click(); else {STV.dash=false; stRender();}}
+    /* back to Story the way its door leaves Reflect, 4 December: #stdash
+       is gone from both views */
+    if(dashWasOff){STV.dash=false; stRender();}
     stRender();
     return out;});
    jr.forEach(r=>{

@@ -214,12 +214,14 @@ console.log('\n=== the 21 questions, each through the ten points ===');
   const w=t=>new Promise(r=>setTimeout(r,t));
   const had=window.SIGHT_PLAN, o={};
   const draw=async()=>{setTab(TAB.INTAKE); AV.sub='masks'; AV.sig=''; renderAvatar(); await w(60);};
-  /* below the tier first: the lock's panel and nothing of the masks */
+  /* on free first: the masks are open to every tier since his 3 December
+     ruling, "The masks, let's have it open to everyone", so free draws the
+     whole roster and no lock panel. This held the opposite until then. */
   window.SIGHT_PLAN={tier:'free',status:'active'}; loadP(2); await draw();
-  o.lowSees=lockSees('mask'); o.lowPanel=!!document.querySelector('#avbody .avmk .lk-panel');
-  o.lowMasks=document.querySelectorAll('#avbody [data-avmask]').length;
+  o.lowSees=!document.querySelector('#avbody .avmk .lk-page'); o.lowPanel=!!document.querySelector('#avbody .avmk .lk-panel');
+  o.lowMasks=document.querySelectorAll('#avbody [data-avmask]').length; o.lowRoster=MASKS_READ.length;
   window.SIGHT_PLAN={tier:'four',status:'active'}; loadP(2); await draw();
-  o.sees=lockSees('mask');
+  o.sees=!document.querySelector('#avbody .avmk .lk-page');
   o.pills=[...document.querySelectorAll('#avbody .avs-subs [data-avsub]')].map(e=>e.dataset.avsub+'='+e.textContent.trim());
   const B=()=>[...document.querySelectorAll('#avbody [data-avmask]')];
   o.names=B().map(e=>e.dataset.avmask).join(); o.roster=MASKS_READ.map(m=>m.nm).join();
@@ -250,9 +252,12 @@ console.log('\n=== the 21 questions, each through the ten points ===');
   o.landTab=S.tab===TAB.INTAKE; o.landSub=AV.sub; o.landMasks=B().length;
   window.SIGHT_PLAN=had;
   return o;});
- /* his three words, in his order; a fourth pill only if Archetypes is shown again */
- ok(mk.pills.slice(0,3).join()==='becoming=Avatar,purpose=Boundary,masks=Masks','the pills read Avatar, Boundary, Masks, '+mk.pills.join(', '));
- ok(!mk.lowSees&&mk.lowPanel&&mk.lowMasks===0,'below the mask tier: the lock\'s panel and no mask drawn, '+JSON.stringify([mk.lowSees,mk.lowPanel,mk.lowMasks]));
+ /* CHANGED 5 December, named: one pill row, AVF-14 of the Avatar feature
+    plan, in the plan's order, Avatar (the team's pick over Energetics, which
+    names a door on the Play bar already), Masks, Harmonics, Boundary; a fifth
+    pill only if Archetypes is shown again. It read Avatar, Boundary, Masks. */
+ ok(mk.pills.slice(0,4).join()==='becoming=Avatar,masks=Masks,harm=Harmonics,purpose=Boundary','the pills read Avatar, Masks, Harmonics, Boundary, '+mk.pills.join(', '));
+ ok(mk.lowSees&&!mk.lowPanel&&mk.lowMasks===mk.lowRoster&&mk.lowRoster>0,'on free: the masks are open, no lock panel and every mask drawn, '+JSON.stringify([mk.lowSees,mk.lowPanel,mk.lowMasks]));
  ok(mk.sees&&mk.names===mk.roster&&mk.names.length>0,'at the tier: every mask MASKS_READ holds, in its order, '+mk.names);
  ok(mk.arcs===mk.charArcs,'every arc is the Character page\'s own arc on the same person, '+mk.arcs+' against '+mk.charArcs);
  ok(mk.lit>0,'the arcs are a reading and not all empty, '+mk.lit+' lit');

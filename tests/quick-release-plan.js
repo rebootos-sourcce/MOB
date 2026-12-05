@@ -1,0 +1,178 @@
+/* Isolated source-level Quick Release planning probe. Run from repository root:
+   node tests/quick-release-plan.js
+   Real native planning functions, synthetic addresses, mocked allowance and
+   host operations. Not a browser, server, or full release acceptance gate. */
+'use strict';
+const fs=require('fs');
+const read=path=>fs.readFileSync(path,'utf8');
+const src=read('atuned_src/ui/release.js');
+const schema=read('atuned_src/engine/schema.js');
+const plan=read('atuned_src/engine/plan.js');
+const get=(text,name,end)=>{
+ const st=text.indexOf('function '+name+'(');
+ const en=st<0?-1:text.indexOf(end,st);
+ if(st<0||en<0)throw Error('Native source anchor changed: '+name);
+ return text.slice(st,en+end.length);
+};
+const native=[schema.match(/const LINES_PER_CH=\d+;/)[0],
+ plan.match(/const RUN_MAX=\d+;/)[0],
+ src.match(/var CHAN=\[[^\n]+;/)[0],
+ get(schema,'meterKey','));}'),get(schema,'meterNext','return -1;}'),
+ get(schema,'meterPlanWhole','return out;}'),get(schema,'meterBudget','allow:a};}'),
+ get(src,'relBudget','.cap;}'),get(src,'relReached','return on[n.i];});}'),
+ get(src,'relPlan',')):[];}'),get(src,'relMode','relRender();}'),
+ get(src,'relReviewedDispose','\n}'),get(src,'relResting','!RUN.settled;}'),
+ get(src,'relJournalOn','!!STORE;}'),get(src,'relJournalClear',"pid,'');}catch(e){}}"),
+ get(src,'relPick','RUN.open=true; relRender();}')].join('\n');
+const a=new Function(native+'\n'+[
+ "var disposed=0, REL_REVIEWED_HOST={stop(){disposed++;}}, RUN={speed:2.2,dose:100,quickLimit:null}, CURP={meter:{unique:[]}}, left=100, BY={};",
+ "for(var i=1;i<=30;i++)BY[i]={i:i,cf:'fixture',sq:i};",
+ "function planAllowance(){return {left:left};} function meterGiftAt(){return null;}",
+ "function relHvStop(){} function relRunId(){return 'fixture';} function relHush(){}",
+ "function relTicker(){} function relGroups(){return [];} function relRender(){}",
+ "function relRerunPlan(){return ['1:Llimit:0'];}",
+ "return {RUN:RUN,CURP:CURP,pick:relPick,mode:relMode,setLeft:n=>left=n,nativeMax:RUN_MAX,disposed:()=>disposed,ids:Object.keys(BY).map(Number)};"
+].join('\n'))();
+let passed=0;
+const ok=(label,condition)=>{if(!condition)throw Error(label);passed++;console.log('PASS '+label);};
+ok('native ceiling remains 25',a.nativeMax===25);
+a.pick(a.ids);
+ok('native pick disposes previous reviewed host once',a.disposed()===1);
+ok('normal release 24 whole keys',a.RUN.plan.length===24);
+ok('normal limit cleared',a.RUN.quickLimit===null);
+for(const n of [25,50,100]){
+ a.pick(a.ids,{quickLimit:n});
+ ok('selection '+n+' honors native ceiling',a.RUN.plan.length===24);
+ ok('selection retained '+n,a.RUN.quickLimit===n);
+}
+for(const n of [0,3,26,NaN,Infinity,null,undefined,'25',-1,{}]){
+ a.pick(a.ids,{quickLimit:n});
+ ok('invalid selection '+String(n)+' fails closed',a.RUN.plan.length===0);
+}
+a.setLeft(7);a.pick(a.ids,{quickLimit:100});
+ok('seven left four planned',a.RUN.plan.length===4);
+ok('heaviest fitting address',a.RUN.queue.length===1&&a.RUN.queue[0].i===30);
+a.setLeft(3);a.mode(false);
+ok('three left no fresh whole address',a.RUN.plan.length===0);
+a.setLeft(0);a.mode(false);
+ok('zero balance never defaults',a.RUN.plan.length===0);
+a.mode(true);
+ok('explicit rerun calls the separate planner fixture',a.RUN.rerun&&a.RUN.plan[0]==='1:Llimit:0');
+a.setLeft(100);a.mode(false);
+ok('new mode restores selected ceiling',a.RUN.plan.length===24&&a.RUN.quickLimit===100);
+a.pick(a.ids);
+ok('next ordinary run clears selected limit',a.RUN.quickLimit===null&&a.RUN.plan.length===24);
+a.setLeft(3);a.CURP.meter.unique=Array.from({length:50},(_,i)=>'30:Llimit:'+i);
+a.pick(a.ids,{quickLimit:25});
+ok('partially exhausted address fits three remaining',a.RUN.plan.length===3&&a.RUN.queue[0].i===30);
+ok('planning never mutates meter',a.CURP.meter.unique.length===50);
+ok('subsequent picks do not redispose old host',a.disposed()===1);
+
+/* Actual native entry points, with mocked host effects. The quick planning
+   path must remain unable to speak, progress or save before authorization. */
+const fenceSource=src.slice(src.indexOf('function relQuickBlocked('),src.indexOf('/* WHAT RERUN THESE RUNS.'))
+ + '\n'+src.slice(src.indexOf('function relStep(){'),src.indexOf('/* relWrite, one address'))
+ + '\n'+src.slice(src.indexOf('function relCoolDown(){'),src.indexOf('/* CANCEL BEFORE A RUN.'));
+const fence=new Function(fenceSource+'\n'+[
+ "var RUN={quickLimit:null,open:true,phase:'idle',done:false,tok:0}, events=[];",
+ "function showRefuse(){events.push('example-check');return false;}",
+ "function relListenMode(){return !!RUN.listen;}",
+ "function sfx(){events.push('begin-sound');} function relTicker(){events.push('ticker');}",
+ "function clearTimeout(){events.push('timer-clear');} function relCur(){events.push('script-read');return null;}",
+ "function status(t,k){events.push('status:'+k+':'+t);} function relClose(){events.push('close');RUN.open=false;RUN.phase='idle';}",
+ "function relWelcome(){events.push('welcome-read');return [];}",
+ "return {RUN:RUN,events:events,begin:relBegin,step:relStep,advance:relAdvance,save:relCoolDown};"
+].join('\n'))();
+const reset=(limit,phase='idle')=>{Object.assign(fence.RUN,{quickLimit:limit,open:true,phase,done:false,idx:0,pass:0,dose:25});fence.events.length=0;};
+const blocked=()=>fence.events.every(x=>x==='close'||x.startsWith('status:fail:'));
+for(const limit of [0,25,50,100]){
+ reset(limit);fence.begin();
+ ok('quick begin '+limit+' cannot start or speak',fence.RUN.phase==='idle'&&fence.RUN.open&&blocked()&&fence.events.length===1);
+ reset(limit,'run');fence.step();
+ ok('quick step '+limit+' closes before script or timer',!fence.RUN.open&&blocked()&&fence.events.includes('close'));
+ reset(limit,'opening');fence.advance();
+ ok('quick advance '+limit+' closes without progress',!fence.RUN.open&&blocked());
+ reset(limit,'run');fence.save();
+ ok('quick cooldown '+limit+' cannot enter record writer',!fence.RUN.open&&!fence.RUN.done&&blocked());
+}
+reset(25);fence.RUN.rerun=true;fence.begin();
+ok('quick rerun cannot bypass authorization',fence.RUN.phase==='idle'&&blocked());fence.RUN.rerun=false;
+reset(null);fence.begin();
+ok('ordinary begin retains native entry and ticker',fence.RUN.phase==='welcome'&&fence.events.includes('example-check')&&fence.events.includes('begin-sound')&&fence.events.includes('ticker')&&fence.events.includes('script-read'));
+reset(null);fence.RUN.listen=true;fence.begin();
+ok('ordinary audiobook begin keeps native opening entry',fence.RUN.phase==='opening'&&fence.events.includes('script-read'));fence.RUN.listen=false;
+reset(25);fence.RUN.listen=true;fence.begin();
+ok('quick audiobook begin cannot bypass authorization',fence.RUN.phase==='idle'&&blocked());fence.RUN.listen=false;
+reset(null,'idle');fence.advance();
+ok('ordinary idle advance retains native no-op',fence.RUN.open&&fence.events.length===0);
+reset(null,'done');fence.RUN.done=true;fence.save();
+ok('ordinary duplicate cooldown retains no-op',fence.events.length===0);
+
+/* Quick Release preview reads the exact native allowance and period functions.
+   Fixture DOM objects, no browser, private input, microphone or server calls. */
+const qr=read('atuned_src/ui/quickrelease.js'),story=read('atuned_src/ui/storyui.js'),sheet=read('atuned_src/shell/head.html');
+/* from the flag on, so qrGoReady and QUICK_RELEASE_ENABLED come with the
+   panel that reads them (4 December). The fixture sets the flag itself, so
+   these checks hold whichever value the build ships. */
+const panelCode=qr.slice(qr.indexOf('var QUICK_RELEASE_ENABLED='));
+const panel=new Function(get(schema,'meterBudget','allow:a};}')+'\n'+get(src,'relPer',"return t?t.per:'';}")+'\n'+panelCode+'\n'+[
+ "var RUN_MAX=25, PLAN_BY={free:{per:'week'},one:{per:'month'},two:{per:'month'}}, p={meter:{unique:[]}}, allowance={source:'one',left:400};",
+ "function meterGiftAt(){return null;} function planAllowance(){return allowance;}",
+ "function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;');}",
+ "return {p,html:qrPanelHtml,summary:qrPanelAllowance,bind:qrPanelBind,limit:qrPanelLimit,set:a=>allowance=a,flag:v=>QUICK_RELEASE_ENABLED=v,ready:qrGoReady};"
+].join('\n'))();
+ok('paid period and native cap displayed',panel.summary(panel.p,100)==='400 patterns left this month, by local estimate. This run opens at most 25; your plan may open fewer.');
+panel.set({source:'free',left:7});
+ok('free weekly remaining and native cap',panel.summary(panel.p,50).startsWith('7 patterns left this week, by local estimate. This run opens at most 7;'));
+panel.set({source:'gift',inGift:true,left:1});
+ok('gift and singular allowance',panel.summary(panel.p,25).startsWith('1 pattern left in your gift'));
+panel.set({source:'one',left:0});
+ok('zero allowance stays zero',panel.summary(panel.p,100).includes('at most 0;'));
+ok('missing profile has no invented allowance',panel.summary(null,25)==='Pattern allowance unavailable.');
+panel.set(null);ok('missing allowance fails closed',panel.summary(panel.p,25)==='Pattern allowance unavailable.');
+panel.set({source:'one',left:NaN});ok('invalid allowance fails closed',panel.summary(panel.p,25)==='Pattern allowance unavailable.');
+panel.set({source:'one',left:400});
+panel.flag(false);
+const h=panel.html(panel.p,50);
+ok('header and exactly three count options',h.includes('>Quick release</label>')&&h.includes('placeholder="What you want to release."')&&(h.match(/<option/g)||[]).length===3&&h.includes('value="50" selected'));
+/* 4 December: the Text and Audio mode buttons are gone, replaced by the
+   ordinary Release's Speed, Audio and Voice cells (ui/storyui.js), which this
+   sandbox does not load, so only Patterns prints here; the browser gate
+   holds the four cells on the real page */
+ok('box and start disabled, no mode buttons, Patterns alone outside the app',/<textarea[^>]+disabled/.test(h)&&/id="qr-go"[^>]+disabled/.test(h)
+ &&!/>Text<|>Audio</.test(h)&&/<label class="qr-patterns"><span>Patterns<\/span><select id="qr-limit">/.test(h));
+/* the allowance is a figure on a chip and its sentence the chip's tooltip,
+   Imprints pass, 4 December: no printed paragraph about the meter */
+ok('allowance is a chip: figure shown, sentence in data-tip, no printed line',/<button type="button" class="qr-gift" id="qr-allowance" data-tip-k="Patterns" data-tip="400 patterns left this month, by local estimate\. This run opens at most 25;[^"]*"/.test(h)&&/<span data-say="value">400 left<\/span>/.test(h)&&!/<p id="qr-allowance"/.test(h));
+panel.set({source:'gift',inGift:true,left:100});
+ok('in the gift the chip is named Gift',/class="qr-gift" id="qr-allowance" data-tip-k="Gift" data-tip="100 patterns left in your gift, by local estimate/.test(panel.html(panel.p,25)));
+panel.set({source:'one',left:400});
+ok('flag off: the panel says it is not available yet',h.includes('id="qr-unavailable"')&&h.includes('Not available yet.'));
+panel.flag(true);
+let g=panel.ready(panel.p,0),h2=panel.html(panel.p,50,0);
+ok('flag on, the reviewer and usage authority not loaded: Go disabled and the reason names review',!g.ok&&/review is not available/.test(g.why)&&/id="qr-go"[^>]+disabled/.test(h2)&&!/<textarea[^>]+disabled/.test(h2));
+ok('a draft is kept and escaped, never an attribute',panel.html(panel.p,50,0,'a <b> & c').includes('>a &lt;b> &amp; c</textarea>'));
+panel.flag(false);
+ok('no input value or inline network event',!/<textarea[^>]+value=/.test(h)&&!h.includes('onclick=')&&!h.includes('http'));
+ok('invalid selection resets to allowed default',panel.limit(99)===25&&panel.html(panel.p,99).includes('value="25" selected'));
+const select={value:'100'},note={a:{'data-tip-k':'Patterns'},setAttribute(k,v){this.a[k]=v;},getAttribute(k){return this.a[k];}};
+panel.bind({querySelector:q=>q==='#qr-limit'?select:note},()=>panel.p);
+panel.set({source:'free',left:3});select.onchange();
+ok('change reads current native allowance',note.a['data-tip'].startsWith('3 patterns left this week')&&note.a['data-tip'].includes('at most 3;')&&note.a['aria-label']==='Patterns. '+note.a['data-tip']);
+ok('panel is wired before ordinary release markup and binding after render',story.indexOf('qrPanelHtml(CURP')<story.indexOf('id="strun"')&&story.includes('qrPanelBind(e,function(){return CURP;}'));
+ok('ordinary action and worked example branch retained',story.includes('if(go)go.onclick=function(){')&&story.includes('srcStoryReleaseIntegrity(entry,ids).ok')&&story.includes("var qrVisible=typeof qrPanelHtml==='function';")&&story.includes("showOnly()?showNote('release','st-show')"));
+ok('preview uses scoped responsive controls',sheet.includes('.qr-controls{display:grid;')&&sheet.includes('minmax(0,1fr)'));
+/* THE VOICE DECIDES THE MODE, read off qrGo's own body: one mode, from
+   relVoiceOn, into the generator, the reviewer and the mount, so a script
+   that speaks was built and reviewed in Audio, where no clause of the
+   person's goes in (AR-22). The browser gate holds the behaviour. */
+const goBody=qr.slice(qr.indexOf('function qrGo('),qr.indexOf('function qrPanelLimit('));
+ok('qrGo reads one mode off relVoiceOn and hands it to generator, reviewer and mount',
+ /var mode=\(typeof relVoiceOn==='function'&&relVoiceOn\(\)\)\?'audio':'text';/.test(goBody)
+ &&goBody.includes('qrLocalTransport(mode,null)')&&goBody.includes('qrRuleReviewer(mode,null)')
+ &&goBody.includes("{voice:mode==='audio'}")&&!/qrLocalTransport\('text'|qrRuleReviewer\('text'/.test(goBody));
+ok('the row sits at the tap floor, select, box and switch alike',
+ sheet.includes('.qr-panel .qr-controls.st-fields .st-fld select{')&&/\.qr-panel \.qr-controls\.st-fields \.st-fld select\{[^}]*height:44px/.test(sheet)
+ &&sheet.includes('.qr-panel .qr-controls.st-fields .st-fld input{min-height:44px;height:44px}')
+ &&sheet.includes('.qr-panel .qr-controls.st-fields .st-relsws .ac-row{min-height:44px;height:44px}'));
+console.log(passed+' passed, 0 failed');

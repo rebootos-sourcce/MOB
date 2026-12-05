@@ -62,6 +62,78 @@ and it is written down here so nobody reads the mark as complete.
 
 ---
 
+## SRC5. 4 DECEMBER. SOURCE AI COMPANION, STAGE 5: ONE CHECK ON EVERY LINE.
+
+Stage 5 of `Source_AI_Companion_Plan_2026-12-03.md`, built in front of Stage 7
+(a model writes the words, Decision 1, his yes on 4 December) because the
+plan's own table has Stage 7 depending on it: a model's sentence must pass one
+check on the device before a person sees or hears it. Branch
+`sourceai-stage5-linecheck-20261204`.
+
+- [x] **SRC5-1, the check.** `srcVetLine` in `engine/qcheck.js`: the ten points
+  on any line (a statement as a statement, a question as srcVet reads it),
+  plus 11 no feeling, memory or body of its own, 12 no label on the person,
+  13 no advice about other people, 14 no promise or prediction, 15 no praise,
+  16 no pressing after a no, 17 no pattern the person did not name. Kinds
+  (talk, reading, card, define), each with the rules it reads and why. srcVet
+  and srcVetSay keep their bodies. Measured on 49 known bad lines: srcVetSay
+  held 17, srcVetLine holds 49, each by its own rule. `tests/srcline.js`.
+- [x] **SRC5-2, the door.** `srcLineOk` in `ui/storyui.js`, asked at every site
+  that draws srcMark: the reply, the pick (`srcChatCur`, lines that fail are
+  passed over for the next in the composer's own order), the conversation
+  summary, the verdict rows, the voice (`stSrcSpeak`'s own lock; the safety
+  line is never read), the Insight rail and the Summary panel, the Insight
+  well, the Summary talk, the ritual goal and bank, the avatar questions,
+  affirmations, Release rows, the letting go card, the games and the wisdom
+  school. Measured: 403 distinct lines on every tab and Insight selection of
+  every example profile, 0 held; 20,389 composed card lines, 128 composed
+  definitions, 0 held. `tests/srclinepage.js`.
+- [x] **SRC5-3, the good line.** `srcGoodLine`: the person's own sentence,
+  turned to the second person, only where it holds both what it cost and what
+  they did anyway; once a conversation, never on a no, a vent or a question.
+- [x] **SRC5-4, the hover.** The mark's tip adds the live count of lines
+  checked and held since the page opened, read by `tip.js` at hover.
+- [x] **SRC5-5, three wisdom school lines reworded** in `engine/data/kbsay.js`
+  (Projection, Lack Of Discernment, Endless Seeking), held by the new check
+  on "you will not see" and "you never". Meaning kept; the reason is in the
+  file.
+- [ ] **SRC5-6, the plan's target 2 needs one word from the story seat.** "The
+  body braces as if the room could hurt it." puts hurt in the person's mouth
+  and point 6 holds it, as it has since 30 October. The gate carries "were a
+  threat" in its place and prints the original as held. Theirs to pick.
+- [ ] **SRC5-7, the plan's "34 test lines from today's report" were not
+  committed anywhere.** The set in `tests/srcline.js` is rebuilt from the
+  lines the plan and the 18 November CQ 10 spec name, each with its source.
+  If the report is found, its lines go in beside them.
+- [ ] **SRC5-8, what the check cannot see.** It is only as wide as its lists
+  (qcheck.js says so at the top of the new block). A model's open output is
+  where the gaps will show first; Stage 7 keeps the person's yes and no as
+  the last word, and every hold is counted by rule so a gap is findable.
+- [ ] **SRC5-9, the count is per page, not per device.** The 18 November spec
+  wanted it kept on the device under `source.cq`. Not built: page memory only,
+  and the hover says "since this page opened", which is true.
+- [~] **SRC7, the model writes the words.** Built 5 December, off on the
+  server until he picks the company and sets the key (DECISIONS.md, "Source
+  AI's written replies, Stage 7"). Device half `engine/srcmodel.js`, page half
+  `srcModelAsk` in `ui/storyui.js`, request `authTalk` in `ui/auth.js`, route
+  reboot-os `atuned/server/src/talk.js`. Gates `tests/srcmodel.js`,
+  `tests/srcmodelpage.js`, reboot-os `test/talk.test.mjs`. Open:
+  - [ ] SRC7-1, his: the company, the model, the key, and the company's
+    written keep-nothing, train-on-nothing promise filed and named in
+    `TALK_PROVIDER_CONFIRMED`.
+  - [ ] SRC7-2, measured with a real model: how often its lines pass
+    srcVetLine on the owner's own sentences (tests/srcai-companion-stage0.js
+    is the harness), and whether the fixed instructions need tuning. Not
+    measurable until SRC7-1.
+  - [ ] SRC7-3, the privacy page and policy say nothing yet about a turn
+    leaving the device on a yes. `PRIVACY-POLICY.md` and the funnel's
+    privacy page need one paragraph naming the company once it is picked.
+  - [ ] SRC7-4, a person who only talks with the box shut is not shown the
+    sentence until the box opens (the 17 November no text under the circle
+    ruling). Whether the sentence may be the one exception is his call.
+  - [ ] SRC7-5, the yes is per browser, not per person: two profiles on one
+    device share it. Fine for one person a device; revisit with sync.
+
 ## 088. DELIVERED 20 SEPTEMBER. THE LOGOTYPE, DRAWN.
 
 - [x] **LG10. Two candidates, spaced by measured area rather than a table.**
@@ -2162,10 +2234,18 @@ codex, the avatar, the funnel and the compass. Story has not been rebuilt once.
 ### SR. THE RELEASE PANEL, RUN FROM THE STORY.
 
 - [ ] **SR1. It is a small panel and the release runs from here.**
-- [ ] **SR2. Select what to run from the imprints panel, including several.**
+- [x] **SR2. Select what to run from the imprints panel, including several.**
       So "heaviest in this story" stops being the selector and becomes at most
-      a default.
-- [ ] **SR3. Pace is a field a person types into, default one.**
+      a default. Already true when checked on 5 December, nothing built:
+      every pill pressed on the Imprints page is kept in IMP_PICK and
+      stRelModel (ui/storyui.js) runs exactly those, heaviest of the story
+      only when nothing is picked. Measured in Chromium on Sofia, two picks
+      [36,49] are the run. tests/relwire.js SI3 holds it.
+- [x] **SR3. Pace is a field a person types into, default one.** Already
+      true when checked on 5 December, nothing built: a number field, Speed
+      (his later word for pace) beside the bank and on the Story panel, Run
+      speed on the release setup, each opening on 1 (RUN.speed 2.2 reads as
+      pace 1). tests/relwire.js SI3 holds the one beside the bank.
 - [ ] **SR4. Run release, not Run a release,** and the control sits above the
       fold, not under it.
 - [ ] **SR5. The release buttons are redesigned.** Named by him and not
@@ -2175,11 +2255,16 @@ codex, the avatar, the funnel and the compass. Story has not been rebuilt once.
 
 - [ ] **SI1. An imprints button upper right opens the full page.**
 - [ ] **SI2. Press one imprint and it tells you about that one.**
-- [ ] **SI3. Press several and it tells you about each, and then how they work
+- [x] **SI3. Press several and it tells you about each, and then how they work
       through you together.** That last clause is the interesting one and
       nothing in the product does it yet: the engine already builds complexes
       out of pairs, so the answer to "how do these two work together" is a
       thing it can compute rather than a sentence somebody writes.
+      Built 5 December: insTogether (engine/insight.js) names the lowest
+      pattern the reading already built that holds the most of the picked
+      addresses, and the Imprints page reads it once two picks share one;
+      each pill still reads itself as it is pressed. tests/relflagship.js and
+      tests/relwire.js SI3 hold it.
 
 ### SX. THE SMALL TEXT, AND A WORD THAT MEANS NOTHING.
 

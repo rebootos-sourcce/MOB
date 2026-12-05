@@ -218,7 +218,8 @@ async function arm(p,sel){
      what='the section door for '+sec+', which opens '+k;}}}
   else t=sel&&document.querySelector(sel);
   const r=t&&t.getBoundingClientRect();
-  return {fade,now:performance.now(),x:r?r.x+r.width/2:null,y:r?r.y+r.height/2:null,k,what};},[fade,sel]);}
+  return {fade,now:performance.now(),x:r?r.x+r.width/2:null,y:r?r.y+r.height/2:null,k,what,
+   real:(k!=null&&typeof TABREAL==='function')?TABREAL(k):k};},[fade,sel]);}
 /* press at a time on the page's clock. A timer is never early, so a press
    can only land late, and each check below says where it actually landed. */
 async function pressAt(p,a,pageMs,touch){
@@ -229,6 +230,11 @@ const settled=async p=>{try{await p.waitForFunction(()=>!document.getElementById
  await sleep(400);
  return p.evaluate(()=>({press:window.__press,gone:!document.getElementById('boot'),
   door:typeof LOGIN!=='undefined'?LOGIN.open:null,tab:typeof S!=='undefined'&&S?S.tab:null,
+  /* THE DOOR THAT READS PRESSED, 4 December. Reflect (17) folds onto Story
+     (0), so a press on it that lands leaves S.tab at 0, and a check on S.tab
+     read a landed press as eaten. The pressed door is what the person sees
+     move, and it is 17 only if the press reached the bar. */
+  lit:(function(){var t=document.querySelector('#tabbar .tabtop[aria-pressed="true"]');return t?+t.getAttribute('data-tabk'):null;})(),
   /* THE DOOR'S OWN ERROR LINE, 12 November. Guest is gone (the owner's own
      instruction), and with it the one control that closed the door without
      a network round trip -- nothing else here can, Log in and Create account
@@ -429,7 +435,7 @@ let BASE='';
     const msgLanded=r=>!!(r.msg&&r.msg.length);
     await release('/raw.html','raw, the door at 1600, Log in','#loginb-go',null,msgLanded);
     await release('/packed.html','packed, the door at 1600, Log in','#loginb-go',null,msgLanded);
-    await release('/raw.html?dev=1','raw, the navigation at 1600','TAB',null,(r,a)=>r.tab===a.k);
+    await release('/raw.html?dev=1','raw, the navigation at 1600','TAB',null,(r,a)=>r.lit===a.k&&r.tab===a.real);
     await release('/raw.html','raw, the door at 390 by touch, Log in','#loginb-go',{w:390,h:844,touch:true},msgLanded);
 
     /* AND JUST AFTER IT HAS GONE FROM VIEW, WITH THE PAGE BUSY. The fade's

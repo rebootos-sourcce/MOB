@@ -216,6 +216,8 @@ function ritWhenSay(W,from,today){
    words (an avatar line, their own If I miss) never carry it. */
 function ritAiHtml(t,tag){
  tag=tag||'li';
+ /* through the one door as a reading, Stage 5; a held line is not drawn */
+ if(!(typeof srcLineOk==='function'&&srcLineOk(t,{kind:'reading'})))return '';
  return '<'+tag+' class="src-ai">'+((typeof srcMark==='function')?srcMark():'')+esc(t)+'</'+tag+'>';}
 
 /* ---------------- the card's kind ----------------
@@ -451,6 +453,8 @@ function ritPopAff(st){
     rows, which are gone. The same press through the same writer (ritDayMark),
     today only, and a line Source AI composed keeps its mark. */
  var body='<ul class="rv-pticks" aria-label="Said today">'+A.map(function(a){
+   /* a composed line through the one door as a card, Stage 5 */
+   if(a.ai&&!(typeof srcLineOk==='function'&&srcLineOk(a.line,{kind:'card'})))return '';
    return ritPopTick('said',a.id,(a.ai&&typeof srcMark==='function'?srcMark():'')+(a.own?'"'+esc(a.line)+'"':esc(a.line)),
     ritDayOn(M.said,st.today,a.id),a.b?seatCol(a.b):ritKindCol('aff'),a.ai);}).join('')+'</ul>'
   +ritWhenHtml(P.W);

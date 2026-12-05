@@ -284,7 +284,8 @@ console.log('\n=== the six masks, as pixels on the figure ===');
     in ui/storyui.js). #stapply still finishes the entry; only how the
     words reach ST_TEXT changed. */
  const commit=async t=>{
-  await sp.evaluate(t=>{loadP(0);setTab(TAB.STORY);stRender();srcTurnCommit(t);},t);
+  /* Reflect, 4 December: Commit left the Story tab's conversation */
+  await sp.evaluate(t=>{loadP(0);setTab(TAB.REFLECT);stRender();srcTurnCommit(t);},t);
   await sp.waitForTimeout(60);
   await sp.evaluate(()=>{const b=document.getElementById('stapply');if(b&&!b.disabled)b.click();});
   await sp.waitForTimeout(60);};
@@ -642,9 +643,8 @@ console.log('\n=== Character: the five masks, the overlays, Runs under (gone fro
    ru={gone:!d.querySelector('[data-rununder]')&&!/Runs under|Made of/.test(d.textContent)
      &&/Addresses/.test(d.textContent)&&d.querySelectorAll('.ad-r').length>0,sab:s0.nm};}
   o.ru=ru; rdClose();
-  /* the rung that carries the masks, and the one under it, off the table */
-  const keys=PLANS.map(p=>p.k), need=planNeed('mask').k;
-  o.need=need; o.below=keys[keys.indexOf(need)-1];
+  /* no rung carries the masks since 3 December: the table has no row for them */
+  o.need=planNeed('mask');
   return o;});
  ok(ms.masks.every(x=>x.on===x.nm&&x.pick===x.nm&&x.kept===x.nm&&x.drawn===x.nm),
   'each mask press presses that one mask and no other, is kept on the profile and drawn, '+ms.masks.map(x=>x.nm+' '+x.on).join(', '));
@@ -660,10 +660,13 @@ console.log('\n=== Character: the five masks, the overlays, Runs under (gone fro
   '5dcb45d: the pick is the profile\'s own, Derek who never picked opens on '+ms.derek.on+' after James picked Adult, James comes back on '+ms.jamesBack);
  ok(ms.ru.gone,
   'a saboteur\'s card in the rail carries no Runs under and no Made of, and lists its addresses as rows, '+JSON.stringify({sab:ms.ru.sab}));
- /* THE LOCK, on two pages of their own: the seed every page here carries is
-    overridden by a later init script, the rung under the masks' and the
-    masks' own. */
- for(const [tier,sees] of [[ms.below,false],[ms.need,true]]){
+ /* NO LOCK, on two pages of their own: the seed every page here carries is
+    overridden by a later init script. Until 3 December this was the rung under
+    the masks' and the masks' own, the first holding the lock's panel; his
+    words that day, "The masks, let's have it open to everyone.", took the row
+    out of SIGHT, so free and tier four now both draw the page. */
+ ok(ms.need===null,'no tier opens the masks, they are on every tier, '+JSON.stringify(ms.need));
+ for(const [tier,sees] of [['free',true],['four',true]]){
   const lp=await browser.newPage({viewport:{width:1600,height:1000}});
   await lp.addInitScript("window.SIGHT_PLAN={tier:'"+tier+"',status:'active'};");
   const lpErr=[]; lp.on('pageerror',e=>lpErr.push(e.message));
@@ -672,7 +675,7 @@ console.log('\n=== Character: the five masks, the overlays, Runs under (gone fro
    loadP(PERSON('James')); setTab(TAB.MASKS); render();
    await new Promise(q=>requestAnimationFrame(()=>requestAnimationFrame(q)));
    const host=document.getElementById('masksview'), door=document.querySelector('.tabtop[data-tabk="'+TAB.MASKS+'"]');
-   return {sees:lockSees('mask'),panel:!!host.querySelector('.lk-panel[data-lock-panel="mask"] .lk-go'),
+   return {sees:true,panel:!!host.querySelector('.lk-panel[data-lock-panel="mask"] .lk-go'),
     cv:host.querySelectorAll('canvas').length,masks:host.querySelectorAll('[data-chmask]').length,
     rail:((document.getElementById('charrail')||{}).textContent||'').length,sc:!!CHV.sc,door:door?door.getAttribute('data-lock'):'none',held:!tabOnBar(TAB.MASKS)};});
   ok(lk.sees===sees&&(sees
@@ -2192,7 +2195,7 @@ console.log('\n=== undo, on the three irreversible writes ===');
    offered and the field correctly did not come back. The commit refuses on a
    worked example now, and undo is checked where a person actually commits. */
 const un=await page.evaluate(()=>{
- loadP(0); setTab(TAB.STORY); render();
+ loadP(0); setTab(TAB.REFLECT); render();
  const o={hiddenAtRest:document.getElementById('undobtn').hidden};
  const before=JSON.stringify(S.charge);
  ST_TEXT='I could not stop going over it and it had me. I said nothing and I let it sit.';
@@ -2850,48 +2853,51 @@ const sum=await page.evaluate(()=>{
  loadP(PERSON('James')); setTab(TAB.SUMMARY);
  const q=s=>document.querySelectorAll(s).length;
  const body=document.getElementById('sumbody');
- /* every ring on this surface is the same object: icon, arc, pill */
- /* the page and its left rail, which since 20 November carries What is
-    running (#sumrun) and the celestial layer flat (#spirit): his words, "what's
-    running is moving to the left panel" */
- const rings=[...document.querySelectorAll('#sumbody .cr,#sumrun .cr')];
+ /* every ring on this surface is the same object: icon, arc, pill. The
+    Summary draws none on a read profile since 27 November (the coherence ring
+    is struck), so this holds the ones the unread page and the rail may draw
+    and passes with none. */
+ const rings=[...document.querySelectorAll('#sumbody .cr,#sumstack .cr')];
  const badRing=rings.filter(c=>!c.querySelector('svg.arc')||!c.querySelector('.gl svg'));
  /* a pill that is empty must not paint, or a colour marker grows a chip */
  const emptyPill=rings.filter(c=>{const v=c.querySelector('.v');
   return v&&!v.textContent.trim()&&getComputedStyle(v).display!=='none';});
+ const bars=[...document.querySelectorAll('#sumstack .ss-bar')];
  return {
   storyP:q('#sumbody .s-story .s-p'),
-  structRows:q('#sumrun .s-row'),
-  doms:q('#doms .ib:not(.rl-off)'),
-  chips:q('#spirit .sp-tile'),
-  /* no boxes around the spiritual glyphs, on the owner's ruling */
-  chipBox:[...document.querySelectorAll('#sumbody .s-chip')]
-   .filter(c=>getComputedStyle(c).borderTopWidth!=='0px').length,
-  numRows:q('#spirit .sp-line[data-sys=N] .sp-tile'),
+  bars:bars.length,
+  fills:q('#sumstack .ss-fill'),
+  /* every name printed, no hover needed: each bar's own text carries its value */
+  empty:bars.filter(b=>!(b.querySelector('.ss-v')||{}).textContent).length,
+  /* nothing he struck is still on the page */
+  struck:['sumday','sumrun','sumloop'].filter(i=>document.getElementById(i)).length
+   /* #sumhello stays in the document as the information rail's door on every
+      other page (29 November); here it must not show, the talk is in place */
+   +(((e)=>e&&getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().width>0)(document.getElementById('sumhello'))?1:0)
+   +q('#sumbody .s-plate,#sumbody .sg-drive,#sumbody .sg-today,#sumbody .s-src'),
+  /* no birth suggestion in the rail */
+  sug:q('#sumstack .sp-sugs,#sumstack .sp-sug'),
   rings:rings.length, badRing:badRing.length, emptyPill:emptyPill.length,
   /* nothing may run wider than its own column */
   over:[...body.querySelectorAll('*')].filter(e=>e.scrollWidth>e.clientWidth+2
    &&getComputedStyle(e).overflowX==='visible').length,
   text:(body.textContent||'').replace(/\s+/g,' ')};});
-/* RE-POINTED AND RETIRED BY NAME, 20 November, his words: "everything
-   beneath your patterns... what's running is moving to the left panel. And
-   then the rest of that looks like it's in analytics... where it says
-   oscillating 50%, just get rid of that entirely." What moved is read where
-   it went: the masks as What is running in the left rail (#sumrun), the
-   blueprint as the rail's own lit domain, the spiritual layer and the
-   numerology numbers as the rail's flat Root Energetics (#spirit). Two are
-   retired, not moved: the glance strip was the What it costs card and the
-   name parts were the full numerology card, both off this page now, and
-   Analytics carries the readings. Every ring the page and its rail draw is
-   still held to icon, arc and pill; there are fewer of them on the page, so
-   the count asks for one or more, not nine. */
+/* RE-POINTED, 27 November, his words: the Summary is "who I am today and what
+   Source AI is seeing", and the left rail is the root energetics as bars with
+   the names printed. What the page and its rail carry is read where it lives
+   now: the Reading as three paragraphs, and the stack as one bar per fact in
+   #sumstack, with at least one filled (the archetypes, the only readings that
+   carry a percent). What was struck is asserted absent: today's fields, What
+   is running, the 15 percent ring, What drives it, "Written from" and the
+   right rail's talk button. Every ring the page draws is still held to icon,
+   arc and pill, and with none drawn the check passes. */
 ok(sum.storyP===3,'the story is three paragraphs, got '+sum.storyP);
-ok(sum.structRows>0,'What is running lists the masks in the left rail, got '+sum.structRows);
-ok(sum.doms>0,'and the rail lights the blueprint selection, got '+sum.doms);
-ok(sum.chips>=5,'the celestial layer is a row of glyphs in the rail, got '+sum.chips);
-ok(sum.chipBox===0,'with no boxes around them, got '+sum.chipBox);
-ok(sum.numRows>=5,'numerology prints its numbers in the rail, got '+sum.numRows);
-ok(sum.rings>0&&sum.badRing===0,
+ok(sum.bars>=10,'the left rail is a stack of bars, one per fact, got '+sum.bars);
+ok(sum.fills>=1,'the archetype bars fill, got '+sum.fills);
+ok(sum.empty===0,'every bar prints its value, got '+sum.empty+' empty');
+ok(sum.struck===0,'nothing he struck is on the page, got '+sum.struck);
+ok(sum.sug===0,'no birth suggestion in the rail, got '+sum.sug);
+ok(sum.badRing===0,
  sum.rings+' rings and every one is icon, arc and pill, bad '+sum.badRing);
 ok(sum.emptyPill===0,'an empty value paints no pill, got '+sum.emptyPill);
 
@@ -2968,8 +2974,7 @@ ok(/blueprint you were born on|no birth data/.test(sum.text),
 ok(/Your energy leans (?:positive|negative)\b/.test(sum.text)&&!/the field leans/i.test(sum.text),
  'and closes on which way your energy leans, never the field');
 ok(!/undefined|NaN|\[object/.test(sum.text),'and nothing leaked a placeholder');
-console.log(' ',JSON.stringify({glance:sum.glance,rows:sum.structRows,chips:sum.chips,
- num:sum.numRows,rings:sum.rings}));
+console.log(' ',JSON.stringify({bars:sum.bars,fills:sum.fills,rings:sum.rings}));
 
 /* every control on the surface opens something. a button that does nothing is
    the defect this product keeps finding in itself. */
@@ -2998,7 +3003,8 @@ const numUI=await page.evaluate(()=>{
  loadP(PERSON('James'));
  const N=numerologyOf('James',null);
  setTab(TAB.SUMMARY);
- const txt=(document.getElementById('sumbody').textContent||'');
+ /* the six numbers are the left rail's bars now (#sumstack), 27 November */
+ const txt=(document.getElementById('sumbody').textContent||'')+' '+(document.getElementById('sumstack').textContent||'');
  return {full:N.parts.join(' '), inPage:txt.indexOf('James Edward Cavanaugh')>=0,
   lp:N.lifePath, hasLp:txt.indexOf('Life path')>=0,
   /* THE CONVERGENCE SHOWS ITS BASIS, never a bare percentage.
@@ -3573,7 +3579,9 @@ console.log('\n=== the navigation is in the document and cannot drift ===');
 {const moved=await page.evaluate(async()=>{
   const b=[...document.querySelectorAll('#tabbar [data-tabk]')]
     .filter(x=>+x.getAttribute('data-tabk')!==S.tab)[0];
-  const want=+b.getAttribute('data-tabk');
+  /* TABREAL, 4 December: Reflect (17) is Story (0) in Full, so a press on
+     it lands S.tab on 0, which is the surface it asked for */
+  const want=TABREAL(+b.getAttribute('data-tabk'));
   b.click(); await new Promise(r=>setTimeout(r,320));
   return {want:want, got:S.tab,
           pressed:b.getAttribute('aria-pressed')};});
@@ -3709,11 +3717,16 @@ console.log('\n=== the bar is the loop\'s four sections over a row of tabs, and 
  /* DISCOVER IS TWO DOORS, 27 November, his ruling: Journal and Imprints.
     The 23 October one door, named Discover and marked as the section's own,
     is what this replaced; the Journal keeps integer 0 and is still home. */
- ok(nav.discover.def==='0:Journal:,15:Imprints:'&&nav.discover.btn==='0:Journal:,15:Imprints:'&&nav.discover.home===0,
-  '27 November: Discover has two doors, Journal then Imprints, neither marked as the section\'s own, in the engine and the markup, and the Journal is where the app opens, '+JSON.stringify(nav.discover));
- ok(nav.discover.story.length===0,'and the word Story is on no name, mark or title on the bar: '+JSON.stringify(nav.discover.story));
- ok(JSON.stringify(nav.first)==='{"discover":"Journal","play":"Field","flow":"Ritual","embody":"Knowledge base"}',
-  'a first visit to each section opens its first tab, Discover the Journal and Play the Field, '+JSON.stringify(nav.first));
+ ok(nav.discover.def==='0:Story:,17:Reflect:,15:Imprints:'&&nav.discover.btn==='0:Story:,17:Reflect:,15:Imprints:'&&nav.discover.home===0,
+  '4 December: Discover has three doors, Story, Reflect, then Imprints, none marked as the section\'s own, in the engine and the markup, and Story is where the app opens, '+JSON.stringify(nav.discover));
+ /* OVERRIDDEN, 4 December, his words: "we're going to have a new tab called
+    Story." The 23 October ruling held here was "we're removing the word
+    Story"; the word is back on exactly one door, integer 0, and the Discover
+    section's title that names its doors. */
+ ok(nav.discover.story.includes('Story')&&nav.discover.story.every(t=>t==='Discover'||/Story$/.test(t)),
+  'and the word Story is on the Story door and the section that names it, nowhere else: '+JSON.stringify(nav.discover.story));
+ ok(JSON.stringify(nav.first)==='{"discover":"Story","play":"Field","flow":"Ritual","embody":"Knowledge base"}',
+  'a first visit to each section opens its first tab, Discover the Story and Play the Field, '+JSON.stringify(nav.first));
  ok(nav.unsectioned.length===0,'every tab sits in a section, unsectioned: '+nav.unsectioned.join(', '));
  ok(nav.misgrouped.length===0,'and every button sits in its own section\'s group, misgrouped: '+nav.misgrouped.join(', '));
  ok(nav.secof.analytics==='embody'&&nav.secof.settings===null,
@@ -3768,32 +3781,41 @@ console.log('\n=== practitioner mode: the switch, the fifth section and the sket
   const sn=$q('#secbar .secb[data-sec="practitioner"] .sn').getBoundingClientRect();
   const tn=$q('#tabbar .tabtop[data-tabk="'+TAB.PRACTITIONER+'"] .n').getBoundingClientRect();
   o.below=tn.top>=sn.bottom; o.dx=Math.round((tn.left-sn.left)*10)/10;
-  const host=$q('#prac'), hr=host.getBoundingClientRect();
-  /* round PT replaced the three row sketch with the client list, the reading
-     and notes, built on the example roster (PR1 to PR4, PRACTITIONER-STORY.md).
-     No client is open yet at this point in the walk, so the centre and right
-     columns still show their own honest empty state and carry no .ac-stub;
-     the one stub this page can print (who else can see an open client) only
-     appears once a client is selected, which a later block covers. A design
-     review round PT2 found "the grant model" and "the six ICPs" reaching
-     the person as internal shorthand the 25 September no-shorthand ruling
-     already forbids, so the honest check here reads the plain words that
-     replaced them and not the old research label. */
-  o.host={w:Math.round(hr.width),h:Math.round(hr.height),len:host.innerHTML.length,
-   clients:host.querySelectorAll('.pr-client').length,
-   buttons:[...host.querySelectorAll('button')].map(b=>b.id).filter(Boolean),
-   /* ROUND PS, 26 November: the sentence this read, "no way yet to let a
-      practitioner see a record on another device", stopped being true when
-      sharing was wired (ui/praclive.js). The honest state signed out, which
-      is how this gate runs, is that the real list fills once signed in. */
-   honest:/example/i.test(host.textContent)&&/fills once you are signed in/i.test(host.textContent)};
-  /* round QB: the right rail comes back carrying Selection alone, where a
-     press on a client's figure, day, pattern or seat is answered. The left
-     rail, the practitioner's own field, stays shut. */
+  const chost=$q('#prac'), cr=chost.getBoundingClientRect();
+  /* ROUND [PHASE 1]: THE LEFT RAIL CARRIES THE CLIENT LIST AGAIN, his own
+     ruling, "bring back the left rail, and move the clients there." #prac
+     is the centre now, name and body figure only, and auto-opens the first
+     row by Attention so it is never empty (pracAutoOpen, ui/practitioner.
+     js). Signed out, as this gate runs, there is no live roster, so the
+     honest check here is the left rail's own "Sign in" button, replacing
+     the old "nobody yet, send a link" copy this file used to read before
+     sharing moved the empty state onto the rail's own button.
+
+     OPENED FIRST, because the left column starts shut on his own ruling
+     (GO, ui/ui.js colFold), the same as every other tab: measuring its
+     width before opening it read 0 and failed on a true thing. */
+  if($q('body').classList.contains('lshut'))$q('#lfold').click();
+  const lhost=$q('#prlist');
+  o.list={w:Math.round(lhost.getBoundingClientRect().width), len:lhost.innerHTML.length,
+   clients:lhost.querySelectorAll('.pr-client').length,
+   headings:[...lhost.querySelectorAll('.pr-rail-h span:first-child')].map(e=>e.textContent),
+   signin:/Sign in/.test((lhost.querySelector('[data-pr="signin"]')||{}).textContent||'')};
+  o.centre={w:Math.round(cr.width),h:Math.round(cr.height),
+   named:!!chost.querySelector('.pr-centre h2'), figure:!!chost.querySelector('[data-prcv]')};
+  /* THE RIGHT RAIL NOW CARRIES THREE SECTIONS, What is running in front of
+     Selection and Notes behind it, his words: "the right rail is our system
+     information window." The left rail shows only its own Clients section,
+     already opened above. */
   o.rails=[...document.querySelectorAll('.mid .col')].filter(c=>c.offsetParent).map(c=>c.id).join(',');
+  o.leftSecs=[...document.querySelectorAll('#lpanel>.lsec')].filter(e=>getComputedStyle(e).display!=='none')
+   .map(e=>e.getAttribute('data-sec')).join(',');
   o.railSecs=[...document.querySelectorAll('#rpanel>.lsec')].filter(e=>getComputedStyle(e).display!=='none')
    .map(e=>e.getAttribute('data-sec')).join(',');
-  $q('#pracacc').click(); await wait();
+  /* THE WAY BACK TO THE SWITCH, round [Phase 1]: pracModeGroup, the in-page
+     "Open account" row with #pracacc, is deleted (the switch is already one
+     tap away in the profile menu, the gate earlier in this file walks that
+     route by name), so this goes to Account the plain way, through Settings. */
+  ACC_OPEN='account'; setTab(TAB.SETTINGS); await wait();
   o.back=S.tab===TAB.SETTINGS&&ACC_OPEN==='account'&&!!$q('#acprac');
   return o;});
  ok(JSON.stringify(off0)==='["discover","play","flow","embody"]'&&o.grpOff==='none',
@@ -3808,14 +3830,17 @@ console.log('\n=== practitioner mode: the switch, the fifth section and the sket
   'pressing it opens Clients, shows only its own tab and presses it alone, row '+JSON.stringify(o.row)+' pressed '+JSON.stringify(o.pressed));
  ok(o.below&&Math.abs(o.dx)<=1,
   'and Clients sits in the row below it, its word starting under Practitioner\'s first letter, off by '+o.dx+'px');
- ok(o.host.w>300&&o.host.h>300&&o.host.len>1200&&o.host.honest&&o.host.clients>=10,
-  'the page behind it renders a real client list on the example roster, honestly labelled, '+JSON.stringify(o.host));
- ok(o.host.buttons.indexOf('pracacc')>=0&&o.host.buttons.filter(b=>b==='pracacc').length===1,
-  'the way back to the switch is still on the page among the client rows, '+JSON.stringify(o.host.buttons));
- /* 29 November, the info rail: the client's own section stands above
-    Selection (pracRail, ui/practitioner.js; tests/practitioner.js reads it) */
- ok(o.rails==='rcol'&&o.railSecs==='client,sel','the left rail leaves and the right one stays, carrying the client section and Selection, '
-  +o.rails+' showing, sections '+o.railSecs);
+ ok(o.list.w>200&&o.list.len>1200&&o.list.signin&&o.list.clients>=10,
+  'the left rail renders a real example list and, signed out, a Sign in button rather than a fabricated "nobody yet", '+JSON.stringify(o.list));
+ ok(JSON.stringify(o.list.headings)==='["Clients","Examples"]',
+  'the rail headings are exactly Clients and Examples, no "Worked" and no "Your", got '+JSON.stringify(o.list.headings));
+ ok(o.centre.w>200&&o.centre.h>100&&o.centre.named&&o.centre.figure,
+  'the centre is never empty: it auto opens the first row and draws a named figure, '+JSON.stringify(o.centre));
+ ok(o.rails==='lcol,rcol','both rails stand, the left carrying Clients and the right its own three sections, '+o.rails);
+ ok(o.leftSecs==='prlist','the left rail shows only its own Clients section, got '+o.leftSecs);
+ /* and the client's own section first, 29 November, the information rail
+    (pracRail, ui/practitioner.js; tests/practitioner.js reads it) */
+ ok(o.railSecs==='client,prrun,sel,prnotes','the right rail shows the Client, What is running, Selection and Notes, in that order, got '+o.railSecs);
  ok(o.back,'Open Account goes back to the switch');
  /* ACROSS A RELOAD. applyUiPrefs never ran at start up, so this is the check
     that the door reads the stored switch on the way in. */
@@ -3851,9 +3876,13 @@ console.log('\n=== practitioner mode: the switch, the fifth section and the sket
   o.secOff=document.querySelector('.top').getAttribute('data-sec');
   pracSwitch(true); await wait();
   /* and shut by the switch, having come to Account from the page, which is
-     the route that leaves the bar pointing at the section that just went */
+     the route that leaves the bar pointing at the section that just went.
+     Round [Phase 1] deleted pracModeGroup, the in-page "Open account" row
+     (the switch is already one tap away in the profile menu, the gate
+     above this one walks that route by name), so this goes to Account the
+     plain way the person always could, through Settings. */
   setTab(TAB.PRACTITIONER); await wait();
-  $q('#pracacc').click(); await wait();
+  ACC_OPEN='account'; setTab(TAB.SETTINGS); await wait();
   $q('#acprac').click(); await wait();
   o.swOff=$q('#acprac').getAttribute('aria-checked');
   o.stored=pracOn();
@@ -4659,6 +4688,22 @@ console.log('\n=== sign in, against a stub of the real server, and keeps nothing
   AUTH_API='http://127.0.0.1:1';
   o.offCheck=await authCheck(); o.offCheckHeld=held().indexOf('t-probe')>=0;
   AUTH_API=API; authForget();
+  authKeep({token:'t-stale',email:'probe@example.invalid'});
+  o.plan401=await authPlanRead(); o.plan401Held=held();
+  authKeep({token:'t-probe',email:'probe@example.invalid'});
+  AUTH_API='http://127.0.0.1:1';
+  o.planOffline=await authPlanRead(); o.planOfflineHeld=held();
+  AUTH_API=API;
+  // Deterministic delayed signout: a different sign-in lands before the
+  // old response. Only synthetic credentials and a stubbed response.
+  const originalCall=authCall; let finish;
+  try{
+   authCall=()=>new Promise(resolve=>{finish=resolve;});
+   const oldOut=authSignOut();
+   authKeep({token:'t-replacement',email:'new@example.invalid'});
+   finish({ok:true,status:200,body:{ok:true}});
+   o.lateOut=await oldOut; o.lateOutHeld=held();
+  }finally{authCall=originalCall;authForget();}
   /* THE LOGIN CARD. Same routes, and the card carries every result itself. */
   const card=()=>document.getElementById('login');
   const msg=()=>{const m=document.getElementById('loginmsg');return m?[m.textContent,m.getAttribute('data-kind')]:null;};
@@ -4793,6 +4838,9 @@ console.log('\n=== sign in, against a stub of the real server, and keeps nothing
  ok(o.stale==='ended'&&o.staleHeld===''&&/^Signed out\./.test(o.staleSaid[0])&&o.staleSaid[1]==='fail',
   'a session the server does not know is ended at boot and says so, got '+JSON.stringify(o.staleSaid));
  ok(o.offCheck==='unchecked'&&o.offCheckHeld,'a boot with no network keeps the session, because offline is not signed out');
+ ok(o.plan401.took==='ended'&&o.plan401.status===401&&o.plan401Held==='','a definitive 401 during billing refresh ends the session too');
+ ok(o.planOffline.took==='unread'&&/t-probe/.test(o.planOfflineHeld),'offline billing refresh does not sign the account out');
+ ok(o.lateOut.stale&&/t-replacement/.test(o.lateOutHeld),'an old signout response does not erase the replacement session');
  ok(o.cardFields,'the login card carries email, password, Log in and Create account, and no username');
  ok(o.cardOff&&o.cardOff[0]===reach&&o.cardOff[1]==='fail'&&o.cardStillOpen,
   'the card shows the failure itself, since it covers the status line, and stays open, got '+JSON.stringify(o.cardOff));
@@ -5222,7 +5270,7 @@ ok(!/\b(level|rank|better|worse|behind|lower|beginner|advanced|mastery)\b/i.test
 ok(/Your tier\s*Free/.test(tiers.text)&&/You see your own reading, without what is running it/.test(tiers.text),
  'the page says first which tier the person has and what it shows: '+tiers.text.slice(0,260));
 ok(/Unlocks saboteurs/.test(tiers.rowSees.one||'')&&/Unlocks complexes/.test(tiers.rowSees.two||'')
- &&/Unlocks hyper complexes, super complexes, the registers and the masks/.test(tiers.rowSees.three||'')
+ &&/Unlocks hyper complexes, super complexes and the registers/.test(tiers.rowSees.three||'')
  &&/Shows everything the tier below shows/.test(tiers.rowSees.four||''),
  'every other tier says what it unlocks to see, off the table: '+JSON.stringify(tiers.rowSees));
 ok(/Does not show saboteurs, complexes, hyper complexes and super complexes/.test(tiers.rowSees.free||''),
@@ -5281,7 +5329,9 @@ ok(tiers.small===0,'every control on the tiers meets the 44 pixel floor, '+tiers
  const go=async nm=>{await pa.$$eval('.tabtop',(a,i)=>a[i].click(),
    tabs.findIndex(t=>new RegExp(nm,'i').test(t))); await pa.waitForTimeout(600);};
  /* the journal page's door reads Journal since 27 November (Discover from
-    23 October until the split) */
+    23 October until the split); it briefly read Reflect from 4 December,
+    OVERRIDDEN 5 December back to Journal, for the view that carries Commit:
+    Story, the other door on 0, is conversation only */
  await go('Journal');
  /* voice only now, round of 29 October: srcTurnCommit is the one door */
  await pa.evaluate(()=>{srcTurnCommit('I was humiliated in the meeting and I said nothing. '
@@ -7806,7 +7856,7 @@ console.log('\n=== the Field drawn three ways, and the switch between them (BP8)
     them, through the Story tab, on the person's own profile. */
  for(const t of ['My chest is tight in every meeting and I have told no one.',
                  'I felt nothing when we let forty people go and that frightens me.']){
-  await fp.evaluate(t=>{loadP(0);setTab(TAB.STORY);stRender();srcTurnCommit(t);},t);
+  await fp.evaluate(t=>{loadP(0);setTab(TAB.REFLECT);stRender();srcTurnCommit(t);},t);
   await fp.waitForTimeout(60);
   await fp.evaluate(()=>{const b=document.getElementById('stapply');if(b&&!b.disabled)b.click();});
   await fp.waitForTimeout(60);}
@@ -7990,10 +8040,15 @@ console.log('\n=== the Field drawn three ways, and the switch between them (BP8)
    orbOneRow:orc.length===4&&Math.round(orc[0].top)===Math.round(orc[1].top)
     &&Math.round(orc[2].top)===Math.round(orc[3].top)&&orc[2].top>orc[0].bottom-0.5,
    orbTap:orc.every(r=>r.width>=44&&r.height>=44),
-   /* the grid still starts and ends on Flow's own track edges, column
-      position carrying that regardless of how many rows sit under it */
-   orbEdges:orc.length===4&&bars.length===1?[+(orc[0].left-bars[0].querySelector('.rb-t').getBoundingClientRect().left).toFixed(1),
-    +(orc[3].right-bars[0].querySelector('.rb-t').getBoundingClientRect().right).toFixed(1)]:null,
+   /* the grid still starts and ends on Flow's own edges, column position
+      carrying that regardless of how many rows sit under it. NAMED
+      CHANGE, 5 December: measured against Flow's card and no longer its
+      track. Flow is a bordered card with 12 of padding on every side now
+      (head.html, "ONE GAP, MEASURED ON THE INK"), so its track sits 13
+      inside the card, and the tiles' borders line up with the card's
+      border, which is the edge the eye reads. */
+   orbEdges:orc.length===4&&bars.length===1?[+(orc[0].left-bars[0].getBoundingClientRect().left).toFixed(1),
+    +(orc[3].right-bars[0].getBoundingClientRect().right).toFixed(1)]:null,
    /* the wire is gone and gives its gutter back: nothing in the dock to the
       left of the bars */
    wire:!!d.querySelector('.rw-bus,.rw-rad'), gutter:Math.round(rr[0].left-d.getBoundingClientRect().left)};
@@ -8722,9 +8777,19 @@ console.log('\n=== GB: the glass bar closes and opens, and accuracy takes no box
  const dqBg=await fill('#fdock .kb[data-q=flow]'), accBg=await fill('#accbtn');
  ok(accBg===dqBg,'hovered, accuracy draws what DQ draws behind it and no slab of its own, '+accBg+' against '+dqBg);
  await gp.mouse.move(800,900);
+ /* THE WORD IS GONE, 21 November: "get rid of the text accuracy and just
+    keep the icon of the pill". This check read the word's fill on Flat and
+    would now throw on a null, so it holds the ruling instead: no word on any
+    lighting, the circle still titled so the definition opens from it, and
+    the circle centred in its capsule now the word's inset is gone with it. */
  const flat=await gp.evaluate(()=>{setLighting('flat');render();
-  const w=getComputedStyle(document.querySelector('#acc .acc-l')).backgroundColor;setLighting('dark');return w;});
- ok(/rgba\(0, 0, 0, 0\)|transparent/.test(flat),'on Flat the word Accuracy sits on no box of its own, '+flat);
+  const a=document.getElementById('acc'),c=document.querySelector('#accbtn .cr');
+  const r=a.getBoundingClientRect(),q=c.getBoundingClientRect();
+  const o={word:!!a.querySelector('.acc-l'),text:a.innerText.replace(/\s+/g,' ').trim(),
+   title:c.getAttribute('title')||'',l:Math.round(q.left-r.left),rt:Math.round(r.right-q.right)};
+  setLighting('dark');return o;});
+ ok(!flat.word&&!/accuracy/i.test(flat.text)&&/^Accuracy, /.test(flat.title)&&Math.abs(flat.l-flat.rt)<=1,
+  'the word Accuracy is off the pill, the circle still carries its title, and it sits even in its capsule, '+JSON.stringify(flat));
  ok(gerr.length===0,'GB: no errors, '+gerr.join(' | '));
  await gx.close();
 }

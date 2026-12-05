@@ -111,7 +111,17 @@ const RELHIT_VOICE_RAW_MAX=60;
 /* a voice line's raw: the heard phrase folded to lower case words, closed to
    letters, digits and single spaces, so no free text or markup rides in */
 var RH_RAW=/^[a-z0-9]+(?: [a-z0-9]+)*$/;
-const RELHIT_KINDS=['execute','decide'];
+/* outcome, 4 December, the Release flagship (R2.8 and R3.4): what happened
+   to a session after it ran, appended and never written into the execute
+   line, because the log is append only and an execute line is the fact the
+   release ran. See THE SESSION'S OUTCOME, below. */
+const RELHIT_KINDS=['execute','decide','outcome'];
+/* how the rest after a release ended: sat through, left before the end, or
+   skipped from the start; and whether the check after it was answered */
+const RELHIT_COOL=['full','left','skipped'];
+const RELHIT_VERIFY=['answered','skipped'];
+/* which part of the product opened the session, a module's own short name */
+var RH_ORIGIN=/^[a-z][a-z0-9_\-]{0,31}$/;
 /* the families a pattern can come from, the three relHits presents */
 const RELHIT_FAM=['sab','cx','hy'];
 /* a busy person runs a release a day and judges a handful of patterns on
@@ -140,11 +150,12 @@ function relHitPat(fam,nm){
 
 /* ---------------- one log line, the boundary's own check ---------------- */
 var RH_KEYS={execute:['seq','ev','kind','at','sid','pats'],
+ outcome:['seq','ev','kind','at','sid','cooldown','verify','origin','void'],
  decide:['seq','ev','kind','at','sid','pat','cmd','mode','raw','conf','from','to']};
 function rhLine(errs,x,i,nowMs){
  var path='relhit.log['+i+']';
  if(!x||typeof x!=='object'||Array.isArray(x)){errs.push(path+' is not an object'); return null;}
- if(RELHIT_KINDS.indexOf(x.kind)<0){errs.push(path+'.kind is not execute or decide'); return null;}
+ if(RELHIT_KINDS.indexOf(x.kind)<0){errs.push(path+'.kind is not execute or decide or outcome'); return null;}
  var n=errs.length;
  vKeys(errs,path,x,RH_KEYS[x.kind]);
  /* worded apart from jyLog's line on purpose: tests/journey.js breaks that
@@ -165,6 +176,18 @@ function rhLine(errs,x,i,nowMs){
   if(errs.length>n)return null;
   return {seq:x.seq, ev:x.ev, kind:'execute', at:x.at, sid:x.sid,
    pats:x.pats.map(function(q){return {id:q.id, nm:q.nm};})};}
+ if(x.kind==='outcome'){
+  /* every field present and null when the line does not set it, so a line
+     reads the same whoever wrote it, and at least one of them set, because a
+     line that changes nothing is a line nothing should have written */
+  if(x.cooldown!==null&&RELHIT_COOL.indexOf(x.cooldown)<0)errs.push(path+'.cooldown is not null, full, left or skipped');
+  if(x.verify!==null&&RELHIT_VERIFY.indexOf(x.verify)<0)errs.push(path+'.verify is not null, answered or skipped');
+  if(x.origin!==null&&(typeof x.origin!=='string'||!RH_ORIGIN.test(x.origin)))errs.push(path+'.origin is not null or a module name');
+  if(x.void!==null&&typeof x.void!=='boolean')errs.push(path+'.void is not null, true or false');
+  if(x.cooldown===null&&x.verify===null&&x.origin===null&&x.void===null)errs.push(path+' sets nothing');
+  if(errs.length>n)return null;
+  return {seq:x.seq, ev:x.ev, kind:'outcome', at:x.at, sid:x.sid,
+   cooldown:x.cooldown, verify:x.verify, origin:x.origin, void:x.void};}
  if(typeof x.pat!=='string'||!RH_PAT.test(x.pat))errs.push(path+'.pat is not a pattern id');
  if(!Object.prototype.hasOwnProperty.call(RELHIT_CMDS,x.cmd))errs.push(path+'.cmd is not hold, hit or reject');
  if(RELHIT_MODES.indexOf(x.mode)<0)errs.push(path+'.mode is not a modality this build records');
@@ -203,9 +226,15 @@ function rhReplay(log,errs){
    if(ses[e.sid]){if(errs)errs.push(path+' executes release '+e.sid+' a second time'); return;}
    var it={}, ids=[];
    e.pats.forEach(function(q){if(!it[q.id]){it[q.id]={id:q.id, nm:q.nm, state:'shown', events:0}; ids.push(q.id);}});
-   ses[e.sid]={sid:e.sid, at:e.at, items:it, ids:ids}; order.push(e.sid); return;}
+   ses[e.sid]={sid:e.sid, at:e.at, items:it, ids:ids, seq:e.seq, cooldown:null, verify:null, origin:null, void:false};
+   order.push(e.sid); return;}
   var s=ses[e.sid];
-  if(!s){if(errs)errs.push(path+' decides on release '+e.sid+', which is not executed earlier on the log'); return;}
+  if(!s){if(errs)errs.push(path+' '+(e.kind==='outcome'?'records an outcome for':'decides on')+' release '+e.sid+', which is not executed earlier on the log'); return;}
+  if(e.kind==='outcome'){
+   ['cooldown','verify','origin'].forEach(function(f){if(e[f]!==null)s[f]=e[f];});
+   if(e.void!==null)s.void=e.void;
+   return;}
+  if(s.void){if(errs)errs.push(path+' decides on release '+e.sid+', which was undone earlier on the log'); return;}
   var x=s.items[e.pat];
   if(!x){if(errs)errs.push(path+' decides on '+e.pat+', which release '+e.sid+' did not present'); return;}
   if(x.state!==e.from){if(errs)errs.push(path+'.from is '+e.from+' and the item was '+x.state); return;}
@@ -298,6 +327,7 @@ function relHitDecide(p,a,now){
  if(typeof a.ev==='string'&&log.some(function(e){return e.ev===a.ev;}))return {ok:true, dup:true};
  var rp=rhReplay(log,null), s=rp.ses[a.sid];
  if(!s)return {ok:false, why:'release '+String(a.sid).slice(0,80)+' is not on this record'};
+ if(s.void)return {ok:false, why:'release '+String(a.sid).slice(0,80)+' was undone, so nothing is decided on it'};
  var x=s.items[a.pat];
  if(!x)return {ok:false, why:String(a.pat).slice(0,80)+' was not presented by this release'};
  var to=RELHIT_CMDS[a.cmd];
@@ -307,6 +337,50 @@ function relHitDecide(p,a,now){
   raw:a.raw===undefined?a.cmd:a.raw, conf:a.conf===undefined?null:a.conf, from:x.state, to:to},now);
  if(!r.ok)return r;
  return {ok:true, event:r.event, state:to};}
+
+/* ============================================================
+   THE SESSION'S OUTCOME, 4 December, the Release flagship (R2.8, R3.4).
+   The rest after a release (sat through, left, skipped) and the check after
+   it (answered, skipped) were recorded nowhere, so skipping both read the
+   same as sitting through both. And undo put the field back and left the
+   session on this log as if it had run: measured on main, undo after a
+   release with a hit confirmed, relHitCount still read one hit.
+
+   Each is one outcome line naming the session, appended, so the execute
+   line stays the fact that the release ran and nothing is rewritten. void
+   is set by undo and cleared by redo (engine/undo.js). A void session keeps
+   every line it had and counts for nothing: no hit, no session, and no new
+   decision lands on it. The meter is not refunded and is not meant to be:
+   the lines were said (meterRerun's comment, engine/schema.js).
+
+   The same guards as every other line: an event id already on the log is a
+   duplicate, an outcome that changes nothing writes nothing, and the replay
+   reads the last value of each field.
+   ============================================================ */
+/* f = {cooldown, verify, origin, void}, each optional. */
+function relHitOutcome(p,sid,f,now){
+ if(!p)return {ok:false, why:'no record'};
+ if(typeof sid!=='string'||!RH_SID.test(sid))return {ok:false, why:'a release session id is needed'};
+ f=f||{};
+ var R=rhOf(p), log=R?R.log:[];
+ var s=rhReplay(log,null).ses[sid];
+ if(!s)return {ok:false, why:'release '+sid.slice(0,80)+' is not on this record'};
+ var line={cooldown:null, verify:null, origin:null, void:null}, any=false;
+ ['cooldown','verify','origin','void'].forEach(function(k){
+  if(f[k]===undefined||f[k]===null)return;
+  if(s[k]===f[k])return;
+  line[k]=f[k]; any=true;});
+ if(!any)return {ok:true, noop:true};
+ var ev=('o'+(log.length+1)+'_'+sid).slice(0,80);
+ return rhAppend(p,Object.assign({ev:ev, kind:'outcome', sid:sid},line),now);}
+/* undo's and redo's one call. v true takes the session back, false puts it back. */
+function relHitVoid(p,sid,v,now){return relHitOutcome(p,sid,{void:v!==false},now);}
+/* the sessions executed after a point on the log, by sequence number, which is
+   what undo needs: the log's length is taken when the undo entry is pushed,
+   so every execute line after it belongs to what is being taken back */
+function relHitSince(p,seq){
+ var R=rhOf(p); if(!R)return [];
+ return R.log.filter(function(e){return e.kind==='execute'&&e.seq>(seq|0);}).map(function(e){return e.sid;});}
 
 /* ---------------- speech, as a phrase and as a path ---------------- */
 /* The phrase table turned into a lookup once, at load: each normalised phrase
@@ -401,7 +475,7 @@ function relHitVoice(p,a,now){
 function relHitSession(p,sid){
  var R=rhOf(p); if(!R)return null;
  var s=rhReplay(R.log,null).ses[sid]; if(!s)return null;
- return {sid:s.sid, at:s.at, executed:true,
+ return {sid:s.sid, at:s.at, executed:true, void:s.void, cooldown:s.cooldown, verify:s.verify, origin:s.origin,
   items:s.ids.map(function(id){var x=s.items[id]; return {id:id, nm:x.nm, state:x.state};})};}
 function relHitState(p,sid,pat){
  var s=relHitSession(p,sid); if(!s)return null;
@@ -412,11 +486,14 @@ function relHitState(p,sid,pat){
    how many different patterns that covers; by is per pattern. A release that
    ran and was never judged adds a session and no hit. */
 function relHitCount(p){
- var R=rhOf(p), out={hits:0, patterns:0, sessions:0, held:0, rejected:0, by:{}};
+ var R=rhOf(p), out={hits:0, patterns:0, sessions:0, held:0, rejected:0, voided:0, by:{}};
  if(!R)return out;
  var rp=rhReplay(R.log,null);
  rp.order.forEach(function(sid){
-  var s=rp.ses[sid]; out.sessions++;
+  var s=rp.ses[sid];
+  /* an undone release counts for nothing, its decisions included */
+  if(s.void){out.voided++; return;}
+  out.sessions++;
   s.ids.forEach(function(id){
    var st=s.items[id].state;
    if(st==='confirmed'){out.hits++; out.by[id]=(out.by[id]||0)+1;}

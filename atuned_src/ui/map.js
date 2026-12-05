@@ -1884,6 +1884,57 @@ function bmChargeTop(){
   if(n&&(n.sq||0)>0&&(!top||n.sq>top.sq))top=n;});});
  return top;}
 
+/* THE PRACTITIONER'S BORROWED HEAT, Phase 1 of the Practitioner rebuild. The
+   real Body page shows one field, the loaded profile's, because bmChargeTop
+   and bmChargeRebuild both read charge off BY, which is the shared state the
+   whole app is loaded against (CLAUDE.md, the impure core). A practitioner's
+   figure needs the same gradient for somebody who is not the loaded profile,
+   and writing a second heat function off a list of numbers would drift from
+   the real one the day either changed, the same reasoning pracRead already
+   gives for calling compute() rather than copying its arithmetic.
+
+   So this borrows BY itself. list is [{i,sq}], the addresses this one
+   client's own structure carries. Every one is a node pracRead's caller took
+   off W, and W[i]===BY[i]: W is built in core.js by filtering NODES into SOM
+   with no clone and pushing those same objects into band order, and BY maps
+   NODES by .i the same way, so a write through either name reaches the one
+   object bmChargeRebuild reads with BY[id].sq. The old value is saved before
+   the write and put back after the draw, inside this one call, with no
+   await and no frame between: the real Body page, mid paint, must never
+   read somebody else's charge as the loaded profile's own, which is exactly
+   the failure a borrow left open across an await would be.
+
+   THE DRAW ITSELF IS THE REAL ONE, lifted rather than re-approximated: the
+   same clip (G.body[v], the figure's own silhouette, built in the same
+   world units BMXA/BMYA/BMU already grid) and the same rectangle bmRender
+   draws G.cheat[v] into on the real page (BMXA+bmVX(v), BMYA, BMCOLS*BMU,
+   BMROWS*BMU). What is missing on purpose, for Phase 1: no camera, no panel,
+   no paint layer, no masks and no flow, because this card asks one question,
+   where does the charge sit, and the full Body page answers a dozen others
+   this one does not carry. views is the list of 0/1 to draw, [0] for front
+   alone (the narrow layout's toggle), [0,1] for both at once; the canvas is
+   sized off its own CSS width each call, so a column that resizes is read
+   fresh rather than kept at whatever width it opened at. */
+function bmPracHeat(cv,list,views){
+ if(!BMG)bmInit();
+ var G=BMG, old=[];
+ (list||[]).forEach(function(x){var n=BY[x.i]; if(n){old.push([n,n.sq]); n.sq=x.sq;}});
+ bmChargeRebuild();
+ views=(views&&views.length)?views:[0,1];
+ var one=views.length<2, vx0=one?bmVX(views[0]):0;
+ var ww=one?BMCOLS*BMU:BMOX+BMCOLS*BMU, hh=BMROWS*BMU;
+ var dpr=Math.min(2,window.devicePixelRatio||1), cssW=cv.clientWidth||ww*4;
+ cv.width=Math.max(1,Math.round(cssW*dpr)); cv.height=Math.max(1,Math.round(cssW*(hh/ww)*dpr));
+ var g=cv.getContext('2d'), kx=cv.width/ww, ky=cv.height/hh;
+ g.setTransform(kx,0,0,ky,-(BMXA+vx0)*kx,-BMYA*ky);
+ views.forEach(function(v){
+  g.save();g.clip(G.body[v]);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+  g.drawImage(G.cheat[v],BMXA+bmVX(v),BMYA,BMCOLS*BMU,BMROWS*BMU);g.restore();});
+ old.forEach(function(p){p[0].sq=p[1];});
+ /* the real page's own next paint must not skip a rebuild because this left
+    the signature looking like the field it just borrowed */
+ BMCH.sig='';}
+
 /* ---------- the six masks, as pixels on the figure ----------
    CH in TASKS.md, his words: "the masks are what block the character, and
    all our light is behind the masks. It may be as a person's telling their
@@ -2063,18 +2114,17 @@ function bmHoldMask(){
 function bmDrawMasks(g,vs,dt){
  /* JQ put them here with no switch; KU gives them one, his words: "I can
     click on or off my saboteurs, complexes, hypercomplexes, or masks" */
- /* THE MASKS ARE THE TIER'S, ruled 1 October ("or the child masks"). The
-    overlay's own switch is greyed by bmOvPaint, and this is the other half: a
-    switch that was left on, in a store or a state restored from before the
-    plan lapsed, must not draw what the plan cannot see. */
- if(!BM.ov.on.masks||!lockSees('mask')||vs.indexOf(0)<0||!BMG.masks||!BM.r)return;
+ /* the masks were the tier's from 1 October, and this also asked lockSees
+    ('mask'). Open to every tier since 3 December, his words: "The masks,
+    let's have it open to everyone." So only the switch decides. */
+ if(!BM.ov.on.masks||vs.indexOf(0)<0||!BMG.masks||!BM.r)return;
  var Pm=BM.pa, sd=Math.max(2,Math.round(BMMP*Pm.cam.z*0.7)), hold=bmHoldMask(), hov=BM.hoverMask;
  /* painting is the one job that wants the body clear, so they step back */
  var A=1-0.7*BM.pg;
  g.setTransform(BM.dpr,0,0,BM.dpr,0,0);
  BMG.masks.forEach(function(k){
   var want=bmMaskLit(k,BM.r);
-  if(k.shown===null||REDUCED)k.shown=want;
+  if(k.shown===null||bmCalm())k.shown=want;
   /* at least twelve dots a second, and never a tail. An ease alone took the
      last dot a frame count to land that a slow frame rate never reached:
      measured in the functional gate, 35.9 of 36 still drawn 900ms after a
@@ -2112,7 +2162,7 @@ function bmDrawMasks(g,vs,dt){
 function bmMaskHits(r){
  var g=BM.sv&&BM.sv.querySelector('[data-bmmasks]'); if(!g||!BMG||!BMG.masks)return;
  /* off, a mask is not drawn, so it is not a thing that can be pressed */
- if(!BM.ov.on.masks||!lockSees('mask')){g.innerHTML='';return;}
+ if(!BM.ov.on.masks){g.innerHTML='';return;}
  var z0=BM.pan[0].z0, hmin=z0>2?44/z0:0, pl=function(n,w){return n+' '+(n===1?w:w==='story'?'stories':w+'s');};
  g.innerHTML=BMG.masks.map(function(k){var b=k.box,rd=bmMaskRead(k,r);
   var h=Math.max(b[3]-b[1],hmin), y=(b[1]+b[3])/2-h/2;
@@ -2235,7 +2285,7 @@ function bmTouchHeat(){BM.sabs.forEach(function(s){s.hot=[0,1].map(function(v){v
 function bmCable(s,v,t){
  var c=s.views[v],P=c.pts,out=[],nodeQ=[0],L=0;if(P.length<2)return null;
  var slack=Math.pow(1-s.T/10,1.3), hover=(BM.hoverSab===s.nm||!!(BM.conn&&BM.conn.sab[s.nm]));
- var amp=(REDUCED?0:0.10*Math.pow(s.T/10,1.5)*(hover?3.2:1)), w=BMTAU*(0.9+2.2*Math.sqrt(s.T/10));
+ var amp=(bmCalm()?0:0.10*Math.pow(s.T/10,1.5)*(hover?3.2:1)), w=BMTAU*(0.9+2.2*Math.sqrt(s.T/10));
  for(var i=1;i<P.length;i++){var a=P[i-1],b=P[i],dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len;
   /* an arc says link, a line on the spine says nerve, and a saboteur is not a
      nerve, so each cable takes its own arc, alternating sides by lane */
@@ -2456,9 +2506,23 @@ function bmFitCam(i){i=i||0;var P=BM.pan[i],T=BM.inT||0,one=bmOne(),
  z=Math.min((one?BM.W:P.w)/(one?52:BMPANW),(BM.H-24-T)/102);P.z0=z;
  if(one)return {x:BM.face==='back'?BMOX+50:50,y:50.5-T/(2*z),z:z};
  var b=BMG.bbox;return {x:(b[0]+b[2])/2+bmVX(i),y:(b[1]+b[3])/2-T/(2*z),z:z};}
+/* THE ONE-FIGURE FIT AS CSS, for a host that is square and has no band, 5
+   December (the Avatar's figure, AVF-13). bmFitCam's one figure branch with
+   T nought: z is the smaller of W/52 and (H-24)/102, and in a square well the
+   second is always the smaller (W/52 less (W-24)/102 is (50W+1248)/5304, never
+   below nought), and world y lands at (y-50.5)z plus half the height. So a
+   world height and a world length can be written as calc() against the
+   host's own box, and a thing laid over the figure stays on it through every
+   resize with no script reading the camera. Anything that changes that
+   branch of bmFitCam changes these two with it. */
+var BM_FIT_PAD=24, BM_FIT_H=102, BM_FIT_Y=50.5;
+function bmOneTop(y){
+ return 'calc(50% + (100% - '+BM_FIT_PAD+'px) * '+((y-BM_FIT_Y)/BM_FIT_H).toFixed(5)+')';}
+function bmOneLen(w){
+ return 'calc((100% - '+BM_FIT_PAD+'px) * '+(w/BM_FIT_H).toFixed(5)+')';}
 /* the target is the panel's own, named or read off where it is going */
 function bmFlyTo(x,y,z,i){var P=BM.pan[i==null?bmPanOf(x):i];P.camT={x:x,y:y,z:z};
- if(REDUCED){P.cam={x:x,y:y,z:z};P.camT=null;}BM.dirty=true;}
+ if(bmCalm()){P.cam={x:x,y:y,z:z};P.camT=null;}BM.dirty=true;}
 /* a world point onto the page, and back. The panel is the one the point
    belongs to, or the one under the page point, unless one is named */
 function bmW2S(x,y,i){var P=BM.pan[i==null?bmPanOf(x):i],c=P.cam;return [(x-c.x)*c.z+P.cx,(y-c.y)*c.z+BM.H/2];}
@@ -2542,7 +2606,7 @@ function bmSize(){
 function bmSetMode(m){if(m===BM.mode)return;BM.mode=m;
  var on=(m==='pain'),V=BMVAR[BM.variant],T=on?V.on:BMOFF;
  BM.tr={t0:performance.now(),g0:BM.pg,h0:BM.ph,gt:on?1:0,ht:on?1:0,T:T};
- if(REDUCED){BM.pg=BM.tr.gt;BM.ph=BM.tr.ht;BM.tr=null;}
+ if(bmCalm()){BM.pg=BM.tr.gt;BM.ph=BM.tr.ht;BM.tr=null;}
  BM.dirty=true;}
 function bmStepTr(now){var r=BM.tr;if(!r)return;var e=now-r.t0,done=true;
  var run=function(from,to,spec){var t=clamp((e-spec[0])/spec[1],0,1);if(t<1)done=false;
@@ -2607,9 +2671,18 @@ function bmNerves(g,v,alpha,sat,lit){var px=1/BM.pa.cam.z;
   var sf=sonifyPulse('nerve:'+n.nm);if(sf>0){g.strokeStyle=bmRgba(bmMix(col,[255,255,255],.55),alpha*.65*sf);g.lineWidth=w*1.8;g.stroke(n.p);}});}
 
 /* ---------- the frame ---------- */
+/* STILL IS THE SYSTEM'S SETTING OR THE APP'S OWN QUIET, 4 December. Every
+   motion test in this file read REDUCED, which is the operating system's
+   prefers-reduced-motion and nothing else, so a person who turned Quiet on in
+   Account watched the figure hum, pulse and fly exactly as before: measured
+   with body.quiet set, the frame drew every tick it was given. rbStill
+   (ui/component.js) is the one answer the rail and the Energy dials already
+   ask, REDUCED or body.quiet or body.rm, read at call time so the switch
+   lands on the next frame without a reload. */
+function bmCalm(){return typeof rbStill==='function'?rbStill():!!REDUCED;}
 function bmFrame(now){
  if(!BM.cv||!BM.cv.isConnected||!bmLive()){BM.raf=0;bmTip(null);return;}
- var dt=Math.min(0.05,(now-(BM.last||now))/1000);BM.last=now;if(!REDUCED)BM.t+=dt;
+ var dt=Math.min(0.05,(now-(BM.last||now))/1000);BM.last=now;if(!bmCalm())BM.t+=dt;
  bmSize();
  var moving=false;
  if(BM.tr){bmStepTr(now);moving=true;}
@@ -2621,7 +2694,7 @@ function bmFrame(now){
   moving=true;}
  /* under reduced motion nothing hums or pulses, so a frame is drawn only when
     something changed */
- if(REDUCED&&!moving&&!BM.dirty){BM.raf=requestAnimationFrame(bmFrame);return;}
+ if(bmCalm()&&!moving&&!BM.dirty){BM.raf=requestAnimationFrame(bmFrame);return;}
  bmDraw(dt);BM.dirty=false;bmOverlay();bmSeatPos();
  BM.raf=requestAnimationFrame(bmFrame);}
 function bmDraw(dt){
@@ -2739,7 +2812,7 @@ function bmPainLines(g,vs,gain){var px=1/BM.pa.cam.z;
   var val=r.val,P=r.samp,L=r.routeLen,t=val/10,col=bmRamp(t)[0],a=gain*(0.45+0.5*t);
   bmStroke(g,P,0,L,(3.2+0.3*val)*px,bmRgba(BMC.casing,.55*a));
   bmStroke(g,P,0,L,(1.1+0.22*val)*px,bmRgba(col,a));
-  if(REDUCED)return;
+  if(bmCalm())return;
   var sp=(0.10+0.035*val),n=1+Math.floor(val/4);
   for(var j=0;j<n;j++){var q=bmFrac(BM.t*sp+j/n+bmHash(r.cx*7+r.cy)),c=q*L,h=L*0.05,env=Math.sin(Math.PI*q);
    bmStroke(g,P,c-h,c+h,(4+0.4*val)*px,bmRgba(col,.14*gain*env));
@@ -2776,7 +2849,7 @@ function bmDrawSabs(g,vs,dl,dt){
    var w=(1.1+0.30*s.T)*px;
    if(isHot(s.nm)){a=Math.max(a,.95);w*=1.5;}
    /* the trace, his CU ruling: it draws the whole line, then holds and hums */
-   var to=L;if(isHot(s.nm)&&!REDUCED){var tp=bmEOut(clamp((now-BM.traceT0)/700,0,1));to=L*tp;
+   var to=L;if(isHot(s.nm)&&!bmCalm()){var tp=bmEOut(clamp((now-BM.traceT0)/700,0,1));to=L*tp;
     bmStroke(g,P,0,L,w,bmRgba(s.col,a*.25));}
    /* a segment that passes to the far surface is dashed and faint */
    var solid=[],ghost=[],run=null,runG=-1,lastP=null;
@@ -2789,7 +2862,7 @@ function bmDrawSabs(g,vs,dl,dt){
     bmStroke(g,seg,-1,1e9,w*.8,bmRgba(s.col,a*.45));g.setLineDash([]);});
    var sf=sonifyPulse('wire:'+sonifyPatternKey(s.o),now);
    if(sf>0)bmStroke(g,P,0,L,w+1.8*px,bmRgba(bmMix(s.col,[255,255,255],.55),.55*sf));
-   if(REDUCED||(hs&&!isHot(s.nm)))return;
+   if(bmCalm()||(hs&&!isHot(s.nm)))return;
    var sp=(0.07+0.15*Math.sqrt(s.T/10))*s.dir;
    s.pulses.forEach(function(pu){
     if(v===vs[0]&&BM.adv){pu.prev=pu.q;pu.q=bmFrac(pu.q+sp*dt);
@@ -2816,7 +2889,7 @@ function bmDrawAddr(g,vs,dl,dt){
   if(!BM.ov.on.addr&&!mine)return;
   /* the mark has mass: kicked by a pulse, it swells past and settles, on the
      Field's own spring */
-  if(!REDUCED){if(BM.adv){var acc=196*(0-p.kick)-2*.42*14*p.vel;p.vel+=acc*dt;p.kick+=p.vel*dt;}}else{p.kick=0;p.vel=0;}
+  if(!bmCalm()){if(BM.adv){var acc=196*(0-p.kick)-2*.42*14*p.vel;p.vel+=acc*dt;p.kick+=p.vel*dt;}}else{p.kick=0;p.vel=0;}
   /* a plain loop and not a callback: with a panel drawn at a time this runs
      twice a frame, and a closure made for every address each time was an
      allocation the frame had no need of */
@@ -2842,7 +2915,7 @@ function bmDrawAddr(g,vs,dl,dt){
    var str=clamp((ch-5)/5,0,1);
    if(!ghost&&ln&&str>0.02&&dl.sab>0.3){var dir=1;
     BM.sabs.forEach(function(sb){if(sb.nids.indexOf(p.ids[0])>=0)dir=sb.dir;});
-    p.fr=(p.fr||0)+(REDUCED?0:dt*0.9*dir);var f=REDUCED?.5:bmFrac(p.fr),gap=9-5*str;
+    p.fr=(p.fr||0)+(bmCalm()?0:dt*0.9*dir);var f=bmCalm()?.5:bmFrac(p.fr),gap=9-5*str;
     for(var k=0;k<4;k++){var pos=k+f,rr=r+3+pos*gap,al=Math.pow(str,1.3)*Math.sin(Math.PI*pos/4)*.75*A*dl.sab;if(al<.02)continue;
      g.beginPath();g.arc(s[0],s[1],rr,0,BMTAU);g.strokeStyle=bmRgba(k%2?col:bmMix(col,[255,255,255],.5),al);
      g.lineWidth=k%2?1:1.4;g.stroke();}}
@@ -3049,6 +3122,19 @@ function bmSonReading(pk,seat){
 }
 function bmSonTapAllowed(e){return BM.mode!=='pain'&&!!e&&e.isTrusted===true&&(e.pointerType==='touch'||e.pointerType==='pen');}
 var BM_SON_AT=null,BM_SON_WIRE=null;
+/* A PRESS ON AN ADDRESS, A SEAT OR A NERVE SOUNDS ITS TONE, from a mouse as
+   well as a finger. The owner, 4 December: the seat tones could not be heard on
+   the Body. Traced: with a mouse the only tone here was the hover tick, -39
+   dBFS for 88 ms behind the atmosphere's hover limiter, because both press
+   sites were gated on bmSonTapAllowed, which is true for a finger or a pen
+   only, so a desktop click on an address was silent. The Field already sounds
+   a press on an address as the field fitting at that address's register, in
+   hitPress, so the Body sounds the same press the same way: one concept, one
+   sound, on every surface. A finger gets it too, in place of the hover tick it
+   had, because a fitting inside a press takes the surroundings' place. */
+function bmSonPress(e,r){
+ if(BM.mode==='pain'||!r||!e||e.isTrusted!==true||typeof sfx!=='function')return false;
+ return sfx('field',false,r);}
 function bmSonHover(pk,seat){var r=bmSonReading(pk,seat),key=r&&r.key||null,was=BM_SON_AT;BM_SON_AT=key;if(key&&key!==was)sonifyPoint(r);}
 /* ---------- pressing, pointing, painting ---------- */
 function bmWire(){
@@ -3108,7 +3194,7 @@ function bmWire(){
   var p=at(e);
   if(D.paint){if(D.lastReg)bmOpenReg(D.lastReg,false);return;}
   if(D.moved)return;
-  if(D.seat){var k=D.seat.getAttribute('data-seat');if(bmSonTapAllowed(e))sonifyPoint(bmSonReading({},D.seat));PMPICK=(PMPICK===k)?null:k;pmAnswer(PMPICK);return;}
+  if(D.seat){var k=D.seat.getAttribute('data-seat');bmSonPress(e,bmSonReading({},D.seat));PMPICK=(PMPICK===k)?null:k;pmAnswer(PMPICK);return;}
   var pk=bmPick(p[0],p[1]);
   /* A HUB OPENS ITS PATTERN, and holds it, so its connections light: "if I
      click on one of the lists it shows me the connections in my map". The
@@ -3127,7 +3213,7 @@ function bmWire(){
   if(D.mask&&!pk.place){var nm=D.mask.getAttribute('data-bmmask'),
     mo=((BM.r&&BM.r.maskRing)||[]).filter(function(x){return x.nm===nm;})[0];
    PMPICK=(!mo||bmHoldMask()===nm)?null:mo;S.pin=null;BM.dirty=true;pmAnswer(PMPICK);return;}
-  if(bmSonTapAllowed(e)&&(pk.place||pk.nerve))sonifyPoint(bmSonReading(pk,null));
+  if(pk.place||pk.nerve)bmSonPress(e,bmSonReading(pk,null));
   if(pk.reg)bmOpenReg(pk.reg,true);});
  sv.addEventListener('dblclick',function(e){var p=at(e),pk=bmPick(p[0],p[1]);if(pk.reg)bmZoomReg(pk.reg);});
  /* THE WHEEL STOPS AT THE FRAME, AND LANDS ON IT. KV in TASKS.md, his words:
@@ -3914,7 +4000,19 @@ var BMVIEW={
  emap:{on:BM.ov.on,bar:true,one:false,mode:null,face:null,
   say:'The body, front and back, with its nerves, the seven assemblage points, the addresses and the lines running between them'},
  masksview:{on:{masks:1},bar:false,one:true,mode:'pattern',face:'front',
-  say:'The front of the body, with the masks on it'}};
+  say:'The front of the body, with the masks on it'},
+ /* THE THIRD DOOR, the Avatar's figure inside the Whole ring, 5 December,
+    Stage 3a of the Avatar feature plan (AVF-13). The plan asked for the
+    points and the masks; the masks are left off here, the team's pick named
+    in the commit: at the size the ring leaves the figure, the mask regions
+    drew as dashed rings over the hands, knees and feet and read as noise
+    over the seven points the person presses, measured on a screenshot at
+    1600 before this line was written. The Masks pill on the same page is
+    where the masks are. No bar, one figure, the front, Pattern, like the
+    Masks door, and nothing on it takes a press (ui/avatarui.js sets the well
+    to pointer-events none): the points over it are the controls. */
+ avfig:{on:{},bar:false,one:true,mode:'pattern',face:'front',
+  say:'Your body, from the front, with your seven points'}};
 /* MOVING THE FIGURE EMPTIES THE HOST IT LEFT. bmBuild writes ids (bmcv, bmsv,
    bmov, bmregs) that the rest of this file finds by id, and a second copy
    left behind in the hidden host is the one getElementById answers when that
@@ -3938,8 +4036,22 @@ function bmUse(host){
    The Masks door is not one any more: it became the Character page, round
    LP, which draws no figure. Left in, the Body's frame went on drawing into
    its hidden host every frame a person sat on Character, measured at 30
-   draws in 30 frames after a visit to the Body. */
-function bmLive(){return S.tab===TAB.ENERGY&&PMLAYER==='map';}
+   draws in 30 frames after a visit to the Body.
+
+   AND IT ASKS THE HOST IT IS MOUNTED IN, NOT THE BODY TAB, 4 December.
+   bmRender takes its host the way frMount and avBind take theirs, and
+   renderMasks hands it a second one, but this answered S.tab===TAB.ENERGY,
+   so the figure on any other host drew its first frame and stopped: measured
+   on main, a visible host on the Avatar page with a canvas in it and 0 draws
+   in a second, while #emap on the Body drew every tick. Live now means the
+   host is in the document and laid out, which a host inside a hidden tab is
+   not (no client rects under display none), so the 30 draws behind Character
+   stay at 0. #emap keeps its own extra condition: the Intake's other layers
+   draw into that host through renderMap's own svg. */
+function bmLive(){
+ var h=BM.host;
+ if(!h||!h.isConnected||!h.getClientRects().length)return false;
+ return h.id!=='emap'||(S.tab===TAB.ENERGY&&PMLAYER==='map');}
 function bmBuild(host){
  host.innerHTML='<div class="pm-well">'
   +'<canvas id="bmcv" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;display:block"></canvas>'

@@ -508,6 +508,10 @@ function stRender(){
     Journal itself, because stCommit can redraw this page from another tab
     and the class must not outlive stRailClear there. */
  document.body.classList.toggle('st-full',!!STV.dash&&S.tab===TAB.STORY);
+ /* and the bar says Story or Reflect off the same STV.dash, 4 December:
+    anything that sets STV.dash and renders without a tab change still
+    repaints the bar (tabLitPaint, ui/panels.js) */
+ if(S.tab===TAB.STORY&&typeof tabLitPaint==='function')tabLitPaint();
  stOwn(); stDraftBack();
  var p=ST_PARSED;
  /* THE FIVE MINI PICTURES READ THIS, 10 November. One compute() for
@@ -639,7 +643,20 @@ function stRender(){
       "type", since typing is only one of the two doors into that box
       here (voice is still the other). Hero and the crisis/novoice legacy
       box keep the wording they already had. */
-   +(STV.novoice||STV.crisis||!(STV.chat||STV.typed)?''
+   /* OFF THE STORY TAB, 4 December, his words on the mini dashboard: "This
+      is going to be purely conversational. So we're going to get rid of the
+      keyboard... All those items will be in the dashboard." The mini view
+      (!STV.dash) draws it only while STV.typed, which nothing on Story can
+      set any more: a box opened on Reflect and carried here by the Story
+      door still has its Close. Reflect (STV.dash) is unchanged.
+      SAFE FOR THE CRISIS DOOR AND FOR NOVOICE, read before this line was
+      written, because hiding this control once already broke both (1bfa921c,
+      3 December). Neither presses #sttype: crisisTalk (ui/crisis.js) and
+      stVoiceCant (below) set STV.chat false themselves, and this button was
+      never drawn in either state (the STV.novoice||STV.crisis gate below).
+      What broke on 3 December was display:none on .st-ed, the box itself,
+      which this does not touch. */
+   +(STV.novoice||STV.crisis||!(STV.chat||STV.typed)||(!STV.dash&&!STV.typed)?''
     :'<button type="button" class="st-type" id="sttype" aria-expanded="'+STV.typed+'" aria-label="'
     +(dashTB?'Your words':'Type instead')+'" title="'
     +(dashTB?(STV.typed?'Close. What is here stays in the entry.':'See your words and what is being read from them, or type instead of speaking.')
@@ -658,15 +675,18 @@ function stRender(){
       swap, and the 30 November restoration after Discover's split ("after
       the intro animation, it should land on the mini dashboard... bring
       that mini dashboard button back") all still hold; only its seat in
-      the row moved. Bound below, as #stdash's onclick near the foot of
-      this function, unchanged. */
-   +(show?'':'<button class="st-dash'+(STV.dash?' on':'')+'" id="stdash" type="button" aria-label="'
-    +(STV.dash?'Minimize':'Dashboard')+'" title="'
-    +(STV.dash?'Minimize, back to the conversation alone':'Show your imprints beside the conversation')+'">'
-   +'<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">'
-   +'<rect x="3.5" y="3.5" width="7" height="7" rx="1.4"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.4"/>'
-   +'<rect x="3.5" y="13.5" width="7" height="7" rx="1.4"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.4"/></svg>'
-   +'</button>')
+      the row moved. */
+   /* AND GONE FROM BOTH VIEWS, 4 December, two of his rulings the same
+      night. On the main dashboard: "we want to get rid of the minimize
+      icon" (f8eb9721 hid it there in the shell, body.st-full #stdash,
+      while another seat held this file). On the mini dashboard, now the
+      Story tab: "we're going to get rid of the dashboard icon... All those
+      items will be in the dashboard." With neither view showing it, the
+      button and its onclick were drawn only to be hidden, so both are cut.
+      Full opens from the Reflect door on the bar (TAB.REFLECT,
+      engine/core.js) and Story's own door, or the brand mark, comes back.
+      The shell rule stays, inert, the one place the Minimize ruling is
+      written beside its CSS. */
    +'</div>'
   +'</div>'
   /* SOURCE AI AND THE JOURNAL'S MENU CHANGED PLACES, round LO, his words: "I
@@ -994,7 +1014,16 @@ function stRender(){
       accepts ("the term is inside a carrier whose tooltip is that
       sentence") for a term in the table, so the same shape is used here
       for a count. */
-   +(STV.chat&&STV.dash?'':'<span class="st-ct" aria-hidden="true"></span>'
+   /* AND NOT ON THE STORY TAB'S CONVERSATION, 4 December, same words as
+      the keyboard: "we're going to get rid of the commit icon... All those
+      items will be in the dashboard." A turn said on Story stays in the
+      entry (ST_TEXT, kept by stDraft) and Reflect's bank commits it. So the
+      mini view's conversation, STV.chat with no box open, draws none; the
+      box doors keep theirs, because a person who can only type has to be
+      able to finish: the crisis door and novoice (!STV.chat), and a box
+      opened on Reflect and carried here (STV.typed). "Never neither" above
+      holds everywhere but the one view he asked to carry nothing. */
+   +(STV.chat&&(STV.dash||!STV.typed)?'':'<span class="st-ct" aria-hidden="true"></span>'
     +'<button class="btn pri st-send" id="stapply" aria-label="Commit'
     +(p&&p.imprints.length?', '+p.imprints.length+' imprints':'')+'" title="Commit'
     +(p&&p.imprints.length?', '+p.imprints.length+' imprints found in your words':'')+'"'+(p?'':' disabled')+'>'
@@ -1228,24 +1257,14 @@ function stRender(){
     ever; resuming the conversation from inside the box is two presses
     now instead of one, not zero. */
  if(ty)ty.onclick=stType;
- /* DASHBOARD TOGGLES, ON THIS SCREEN, round of 29 October. His words: "when
-    I land on this page it starts off in simple mode... if I press it
-    dashboard icon is lit up." It no longer leaves the Journal for the
-    Avatar tab; it shows or hides the real Imprints and Release columns
-    already built beside it, nothing invented. stRender() repaints the
-    whole flow, so the hidden columns' own content stays current under
-    .st-flow.st-simple's display:none the moment Dashboard opens them.
-
-    AND IT TOGGLES THE FULL VIEW'S TWO RAILS, ruled 2 November, his words:
-    "use a left menu and the right menu." The body's st-full class says the
-    Journal is in Full, and the shell reads it to give #lcol back to this tab
-    with #stleft in it (ui/stdash.js). The class is written at the head of
-    stRender from STV.dash and nowhere else, so this press, a return to the
-    tab and a profile change all leave it agreeing with the flow's own
-    st-simple: STV.dash outlives a tab change, and a class set only here
-    would have been gone from a person who left in Full and came back. */
- var dash=document.getElementById('stdash');
- if(dash)dash.onclick=function(){STV.dash=!STV.dash; stRender();};
+ /* THE DASHBOARD TOGGLE HAD ITS ONCLICK HERE, 29 October to 4 December; the
+    button is gone (see .st-hdbtns above) and STV.dash is set by the bar's
+    Story and Reflect doors (setTab and its listener, ui/panels.js). What
+    the toggle's own note said still holds for whoever sets it: the body's
+    st-full class, which gives #lcol back to this tab with #stleft in it
+    (ui/stdash.js), is written at the head of stRender from STV.dash and
+    nowhere else, so a door, a return to the tab and a profile change all
+    leave it agreeing with the flow's own st-simple. */
  srcChatWire();
  stUniSync(r);
  stHeroPlace();
@@ -1745,8 +1764,10 @@ function stImpsVault(){
  var v=document.getElementById('impvault'); if(!v)return;
  if(S.tab!==TAB.IMPRINTS){ if(v.innerHTML)v.innerHTML=''; return; }
  var n=stVaultRows().length;
- v.innerHTML='<div class="ip-hd"><span class="pm-eye" id="impvhd"></span>'
-  +'<span class="ip-n">'+(n||'\u2013')+'</span></div>'
+ /* the bank's header chip, the same pair in the same chip, so the two panes'
+    headers read as one design whichever is up (ui/imprints.js) */
+ v.innerHTML='<div class="ip-hd"><span class="ip-ns"><span class="ip-nc"><span class="pm-eye" id="impvhd"></span>'
+  +'<span class="ip-n">'+(n||'\u2013')+'</span></span></span></div>'
   +'<div class="imps-vl" id="impvl"></div>';
  /* THE FOOT BAR IS #impbar, 2 December, outside what scrolls: see head.html
     and ui/imprints.js's own note on #impbar for the real fix this is part
@@ -2480,10 +2501,20 @@ function srcQuote(ws){
    (EV_PLACEABLE). It may be said as a guess, in a sentence that says so
    (EV_GUESSABLE, QC_GUESS).
 
+   OVERRIDDEN, 5 December, for the place: "The Source AI doesn't need to
+   guess the person's body location. It needs to ask them. And it doesn't
+   need to ask them right out of the gate." Courage is now asking, not
+   guessing. A place is said only once the person's own words put it there
+   (claim.placed, point 7), and asked for once the picture is built
+   (srcPlaceReady, engine/sourceai.js).
+
    "You said" and not "You wrote": the same mirror reads true whether the
    turn was typed or spoken, and voice is most of the turns now. */
 function srcMirror(q){return 'You said '+q+'.';}
-function srcGuessAt(b){return 'My guess is it sits '+srcPlace(b)+'.';}
+/* srcGuessAt, "My guess is it sits ...", is retired, 5 December: the owner,
+   "The Source AI doesn't need to guess the person's body location. It
+   needs to ask them." A place is said only after the person's own words put
+   it there (srcPlaceSaid, engine/sourceai.js), and asked for otherwise. */
 /* THE MARK ON EVERYTHING SOURCE AI COMPOSES, the owner's 15 November ruling,
    CLAUDE.md: "make sure when the AI does its own prompting that it looks like
    a slightly different format or color so I can draw my attention to it." One
@@ -2503,6 +2534,70 @@ function srcMark(tip){
  return '<span class="src-mk" role="img" aria-label="Source AI" tabindex="0" data-tip-k="Source AI" data-tip="'+esc(tip||SRC_MARK_TIP)+'">'
   +'<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.4"/>'
   +'<circle cx="8" cy="8" r="2.2" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></span>';}
+/* THE ONE DOOR EVERY MARKED LINE GOES THROUGH, Stage 5 of the Source AI
+   Companion plan (srcVetLine, engine/qcheck.js, says what it checks and
+   why). The mark was drawn in thirteen files and the check ran in two, so
+   the ring said "Source AI wrote this" over lines nothing had read. Every
+   site that draws srcMark now asks srcLineOk first and prints the line, with
+   its mark, only on a yes; a line that is held is not printed, not spoken
+   and not read out, and the site says what it says when it has nothing.
+
+   A REPAINT IS NOT A NEW LINE. srcPaint runs on every key press and the
+   rails repaint on every render, so the answer is kept per line and per
+   what it was read against, and the tally counts a line once, the first
+   time it is read, which is what "lines checked" means to a person. The
+   keep is cleared when it grows past a few hundred, and the tally is not.
+   Page memory only: never the record, never the browser store, never sent.
+   The held words are not kept anywhere, only the rule numbers that held
+   them, the CQ spec's privacy line for a hold. */
+var SRC_LINE_TALLY={checked:0, held:0, rules:{}}, SRC_LINE_SEEN={}, SRC_LINE_SEEN_N=0;
+/* THE SAFETY LINE IS NEVER READ, at any door. A line that is one of
+   CRISIS_SAY's own values, matched by identity and nothing looser, passes
+   straight and is not counted. Found by tests/insightrail.js on the first
+   run with every site routed: the Insight rail's behaviour register under
+   the safety check is CRISIS_SAY.q, "Do you need to reach someone right
+   now, or would you like to talk it through?", and the check read it as two
+   questions and as "you need to" and held it, which took the one line that
+   matters most off the rail. The voice already let it through by force; now
+   every door does, because a fault in the check may only ever silence
+   Source AI, never the door to help. */
+function srcLineSafeSay(s){
+ if(typeof CRISIS_SAY!=='object'||!CRISIS_SAY)return false;
+ return Object.keys(CRISIS_SAY).some(function(k){return typeof CRISIS_SAY[k]==='string'&&CRISIS_SAY[k].trim()===s;});}
+function srcLineOk(line,ctx){
+ ctx=ctx||{};
+ var s=String(line==null?'':line).trim(); if(!s)return false;
+ if(srcLineSafeSay(s))return true;
+ var k=[ctx.kind||'talk',s,ctx.text||'',ctx.target===undefined?'\u0001':ctx.target,!!ctx.passed,!!ctx.no,ctx.last||'',
+  (ctx.asked||[]).join('\u0002'),ctx.ledger&&ctx.ledger===SRC_LEDGER?SRC_LEDGER_K:(ctx.ledger?'L':'')].join('\u0000');
+ if(SRC_LINE_SEEN.hasOwnProperty(k))return SRC_LINE_SEEN[k];
+ if(++SRC_LINE_SEEN_N>600){SRC_LINE_SEEN={}; SRC_LINE_SEEN_N=1;}
+ var r=srcVetLine(s,ctx);
+ SRC_LINE_TALLY.checked++;
+ if(!r.ok){SRC_LINE_TALLY.held++;
+  r.fails.forEach(function(f){SRC_LINE_TALLY.rules[f.n]=(SRC_LINE_TALLY.rules[f.n]||0)+1;});}
+ return (SRC_LINE_SEEN[k]=r.ok);}
+/* the context a conversation line is read against: the whole entry and,
+   when the person granted it, their earlier entries, because a line may
+   quote either and point 3 holds a quote to words they wrote */
+function srcTalkCtx(more){
+ var hist=(typeof srcHistoryEntries==='function')?srcHistoryEntries():[];
+ var text=ST_TEXT+(hist.length?'\n'+hist.map(function(e){return e&&e.text||'';}).join('\n'):'');
+ var last=(typeof srcLatestUserTurn==='function')?srcLatestUserTurn():null;
+ var c={kind:'talk', text:text, ledger:srcLedgerNow(), last:last?last.t:'', passed:SRC_PASSED};
+ for(var k in (more||{}))c[k]=more[k];
+ return c;}
+/* the lines of a list that pass, in the list's own order, for a composer's
+   picker to choose among: "a failing line is rewritten from the plan, then a
+   line that already passed, never filler" */
+function srcLineKeep(lines,ctx){
+ return (lines||[]).filter(function(x){return x&&srcLineOk(x,ctx);});}
+/* what the mark's hover adds, read live by tip.js so a cached row never
+   shows a stale count */
+function srcLineTallySay(){
+ var T=SRC_LINE_TALLY;
+ return 'Every line with this mark is checked before you see or hear it. Since this page opened, '
+  +T.checked+(T.checked===1?' line':' lines')+' checked, '+T.held+' held back.';}
 /* THE REPLY, ON SCREEN AGAIN, 17 November. The owner: "All right, let's bring
    back replies." The line Source AI says to a turn (cur.q, the same words
    stSrcSpeak reads aloud) prints marked, one line, the newest only, and on the
@@ -2512,6 +2607,10 @@ function srcMark(tip){
    a speech bubble are not what he reversed, the silence is. */
 function srcReplyHtml(line){
  if(!line)return '';
+ /* the exit's own lock, Stage 5: the reply was picked from lines that
+    passed (srcChatCur), and an ask was built through srcVet, and this is
+    the last read before it prints, so nothing reaches the screen around it */
+ if(!srcLineOk(line,srcTalkCtx()))return '';
  /* no aria-live here: #srcsay already says the same line to a screen
     reader, and two live regions would read every turn twice */
  return '<p class="src-reply src-ai" id="srcreply">'+srcMark()+'<span class="src-ai-t">'+esc(line)+'</span></p>';}
@@ -2565,6 +2664,9 @@ function srcAsk(t,words){
    SRC_SPACE, stands instead (srcAskVetted). SRC_VET keeps the last result, every refusal with
    its reason, for a gate and for whoever asks why a line was not shown. */
 var SRC_VET=null;
+/* the last body question decision, srcPlaceReady's {ok, why}, kept for a
+   gate and for whoever asks why Source AI did or did not ask where */
+var SRC_PLACE_READY=null;
 /* THE LINES SOURCE AI ALREADY ASKED IN THIS ENTRY: every one the person has
    replied under. The one still waiting for a reply is not a repeat of
    itself, so it is left out, and it is repainted on every key. Once a reply
@@ -2690,16 +2792,23 @@ function srcAskBuild(turn,heard){
  var L=srcLedgerNow();
  var first=!srcLeadSaid(turn.seat);
  var lead=first?srcLeadOk(cut>=0?full.slice(0,cut+1):'',L,turn.seat):'';
- /* THE FIRST ASK ABOUT A SEAT GUESSES OUT LOUD, 17 November. srcLeadOk
-    drops "It lands ..." until the person said yes, which left the lead as
-    their own word said back and nothing of Source AI's own. Now the place
-    comes back as a guess, in a sentence that says it is one, and still goes
-    through the same ten checks: point 7 lets it through on EV_GUESSABLE and
-    refuses it about a seat the person already turned down. */
- if(first&&!/\b(lands|land|sits)\b/.test(lead)){
-  var g=srcGuessAt(turn.band);
-  if(srcVetSay(g,{text:srcConvText(), ledger:L},turn.seat).ok)lead=(lead?lead+' ':'')+g;}
- var r=srcChoose(srcPeerQuestionCands([{q:full, base:full, family:'why', target:turn.seat}].concat(srcFamilyCands(lead,turn.seat)),SRC_CHAT,SRC_FROM,turn.seat),
+ /* ASK WHERE, ONCE THE PICTURE IS BUILT, 5 December. The owner: "The
+    Source AI doesn't need to guess the person's body location. It needs to
+    ask them. And it doesn't need to ask them right out of the gate." This
+    used to say the place as a guess on the first ask about a seat, "My
+    guess is it sits behind your stomach." (17 November). Now nothing here
+    says a place the person did not say (point 7 holds it at every exit),
+    and the body question, his document's own "Where do you feel it right
+    now?", waits for srcPlaceReady (engine/sourceai.js): three things said
+    and the feeling come back. Before that the body family is not offered at
+    all; after it, it goes first, until the person says where. */
+ var cands=srcFamilyCands(lead,turn.seat);
+ var ready=srcPlaceReady(L,srcConvText(),turn.seat,{passed:SRC_PASSED});
+ SRC_PLACE_READY=ready;
+ cands=ready.ok?cands.filter(function(c){return c.family==='body';}).slice(0,1)
+   .concat(cands.filter(function(c){return c.family!=='body';}))
+  :cands.filter(function(c){return c.family!=='body';});
+ var r=srcChoose(srcPeerQuestionCands([{q:full, base:full, family:'why', target:turn.seat}].concat(cands),SRC_CHAT,SRC_FROM,turn.seat),
   {text:srcConvText(), ledger:L, asked:srcSaidBefore(), passed:SRC_PASSED});
  SRC_VET=r;
  /* NOTHING LEFT THAT PASSES, and the lead already said: the document's
@@ -2784,7 +2893,7 @@ function srcFresh(){SRC_VERDICT_TEXT='';SRC_DQ='';SRC_DW='';SRC_DN=0;SRC_DNONE=f
    Belief and goal are read and never asked: the document gives no question
    for either, and a wording made up here would be a wording nobody ruled. */
 var SRC_DIMQ={
- trigger:function(w,at){return w?srcMirror(w)+' My guess is it sits '+at+'. What happened in the minute before?'
+ trigger:function(w,at){return w?srcMirror(w)+' What happened in the minute before?'
   :'What happened in the minute before?';},
  contact:function(w){return (w?srcMirror(w)+' ':'')+'Who was there when it started?';},
  feeling:function(w){return (w?srcMirror(w)+' ':'')+'How did you feel?';},
@@ -2923,8 +3032,14 @@ function stConvSumHtml(){
  if(!t)return '<button type="button" class="ins-none" id="insnone"><b>Nothing said yet.</b><span>Talk or write, and the conversation is summed up here.</span></button>';
  if(stSafe())return '';
  var h=srcHeardNow(), seats=((h&&h.seats)||[]).filter(function(s){return s.words&&s.words.length;}).slice(0,3);
- var lines=seats.length?seats.map(function(s){return srcMirror(srcQuote(s.words))+' '+srcGuessAt(s.band);})
-  :[srcNone()];
+ var talk=srcTalkCtx();
+ /* their words back, and where only when they said where, 5 December: the
+    guess this panel said beside every seat is the one the owner ruled out */
+ var L0=talk.ledger;
+ var lines=srcLineKeep(seats.length?seats.map(function(s){var c=L0&&L0.claims&&L0.claims[s.seat];
+   return srcMirror(srcQuote(s.words))+(c&&c.placed?' It lands '+srcPlace(s.band)+'.':'');})
+  :[srcNone()],talk);
+ if(!lines.length)return '';
  return '<div class="ins-conv">'+lines.map(function(l){return '<p class="ins-p src-ai">'+srcMark()+esc(l)+'</p>';}).join('')+'</div>';}
 /* History is opt-in for this active local record, account session and
    page load. The opaque grant carries no credential or profile data. Only
@@ -3046,6 +3161,26 @@ function srcPaint(){
 
  if(reflection||history){
   turn={move:'listen',reflection:reflection,history:history};
+ }
+ /* A fresh explicit discourse transition has more current evidence than
+    an automatic question about an earlier repeated cue. Only defer an
+    unsolicited ask when the actual vetted listener selected the transition.
+    Do not replace an explicit question, quiet boundary, correction,
+    history reflection, safety move, or an already offered question. */
+ if(turn.move==='ask'&&!turn.act&&!SRC_CPRESS&&!SRC_PASSED&&!SRC_VENT&&!SRC_LISTEN_PAUSE&&
+    !stSafe()&&srcLatestUserTurn()&&srcPeerDiscourseDefersAsk(srcHeardLines(false))){
+  turn={move:'listen'};
+ }
+ /* ASK MODE IS A PERMISSION, NOT AN OVERRIDE, 4 December. srcTurn returns
+    ask for every turn once a seat reaches two mentions, and mentions are
+    counted over the whole conversation and only grow, so from the second
+    "afraid" on every reply was a family question or, once those ran out, a
+    bare "Okay." The composers srcHeardLines carries were never reached. The
+    owner's six sentences through the live build read as a script for that
+    reason. srcAskStepsAside says when the question gives way; the engine's
+    srcTurn is unchanged. */
+ if(turn.move==='ask'&&!turn.act&&!SRC_CPRESS&&!stSafe()&&srcAskStepsAside(turn,heard)){
+  turn={move:'listen'};
  }
  /* THE LIVE MARK. A dot beside the name that breathes while Source AI is
     idle and holds lit while it is reading, see srcHearing. It is drawn and
@@ -3169,7 +3304,12 @@ function srcPaint(){
      through ST_REC.onresult, one commit per utterance, so fresh flips
      once per thing said; a typed turn lands the moment the keyboard box
      closes and STV.typed goes false again, never on a key before that. */
-  if(fresh&&ST_WANT_LISTEN&&!STV.typed){var ticket=srcPeerVoiceTicket(cur); if(ticket)stSrcSpeak(cur.q,{historyGrant:cur.historyGrant,peerTicket:ticket});}
+  /* STAGE 7: a turn that may leave is sent first and spoken when its reply
+     lands (srcModelLand); the probe that learns whether the server is on
+     is asked here, at the first turn, and never before anything is said */
+  if(fresh&&STV.chat)srcModelProbe();
+  var toModel=fresh&&!srcModelWhyNotRow(turn,cur)&&srcModelAsk(cur,srcModelKindRow(turn,cur));
+  if(fresh&&!toModel&&ST_WANT_LISTEN&&!STV.typed){var ticket=srcPeerVoiceTicket(cur); if(ticket)stSrcSpeak(cur.q,{historyGrant:cur.historyGrant,peerTicket:ticket});}
   o=srcThread(turn,heard,cur,acts,why);}
  /* SAFE, TALKING: THE PERSON'S OWN WORDS STAY ON THE PAGE, 3 November. The
     conversation became the Journal's only state on 28 October, and the
@@ -3285,7 +3425,7 @@ function srcPaint(){
     that shows of #stsrc (head.html hides the set aside sentence, the chain
     line and the verdict rows there, as ruled on 10 November), and in the Full
     Dashboard they print beside it, as 16 November ruled. */
- var reply=(STV.typed&&ST_TEXT.trim()&&turn.move!=='safe')?srcReplyHtml(cur?cur.q:(turn.move==='ask'?ask:'')):'';
+ var reply=(STV.typed&&ST_TEXT.trim()&&turn.move!=='safe')?srcReplyHtml(cur?srcRowSay(cur):(turn.move==='ask'?ask:'')):'';
  /* NOTHING PRINTS UNDER THE CIRCLE WHILE THE BOX IS SHUT, 17 November, his
     words, on the reply standing under the face on the Dashboard with Talk on
     and the box closed: "You're still having text show up on the source AI
@@ -3310,6 +3450,7 @@ function srcPaint(){
  if(boxOpen&&STV.chat&&CURP&&!showOnly()&&turn.move!=='safe'){
   o+='<label class="ob-dim"><input id="srchistory" type="checkbox"'
    +(srcHistoryAllowed(SRC_HISTORY_GRANT)?' checked':'')+'> Use my past entries to connect patterns</label>';
+  o+=srcModelDoorHtml();
  }
  h.innerHTML=o;
  var historyDoor=h.querySelector('#srchistory'), historyProfile=CURP;
@@ -3321,7 +3462,8 @@ function srcPaint(){
   stRelPanel();
  };
  srcVerdictWire(h);
- SRC_SHOWN=cur?cur.q:((turn.move==='pass'||turn.move==='safe')?'':q);
+ srcModelDoorWire(h);
+ SRC_SHOWN=cur?srcRowSay(cur):((turn.move==='pass'||turn.move==='safe')?'':q);
  srcLock(h);
  srcHearing(h);
  /* NO LONGER SAID OUT LOUD, 11 November, the Source AI round's locked plan,
@@ -3536,6 +3678,29 @@ function srcPeerLeaveEarlierSeat(heard,keys){
  var L=srcLedgerNow(), seat=L.thread||heard.top.seat;
  return keys.some(function(k){return k==='say|'+seat||k.indexOf('ask|'+seat+'|')===0;});
 }
+/* the newest turn's stance, vetted against that turn alone, and whether the
+   turn carries a seat's own words; srcChatCur reads it two ways below */
+function srcPeerStanceNow(){
+ var row=srcLatestUserTurn(); if(!row||row.a<SRC_FROM||srcSafe(ST_TEXT))return null;
+ var line=srcPeerStance(row.t);
+ if(!line||!srcVetSay(line,{text:row.t,ledger:evLedger(row.t,[],{})},null).ok)return null;
+ var norm=function(v){return ' '+String(v||'').toLowerCase().replace(/’/g,"'").replace(/[^\p{L}\p{N}']+/gu,' ').trim()+' ';};
+ var low=norm(row.t), has=function(w){var n=norm(w); return n.trim()&&low.indexOf(n)>=0;};
+ return {line:line, any:function(ws){return (ws||[]).some(has);}, all:function(ws){return !!(ws||[]).length&&(ws||[]).every(has);}};}
+function srcPeerStanceOverThread(){
+ var s=srcPeerStanceNow(), L=srcLedgerNow(), c=L.thread&&L.claims[L.thread];
+ return s&&c&&!s.any(c.words)?s.line:'';}
+/* the place the person said in answer to the body question: the newest turn,
+   straight after an ask whose question was the body family's, carrying a
+   place word of theirs. '' otherwise. */
+function srcPlaceAnswer(keys){
+ var prev=(keys||[])[(keys||[]).length-1]||'';
+ if(prev.indexOf('ask|')!==0)return '';
+ var base=prev.split('|').slice(3).join('|');
+ if(qcFamilyOf(base)!=='body')return '';
+ var last=(typeof srcLatestUserTurn==='function')?srcLatestUserTurn():null;
+ var ps=srcPlaceSaid(last&&last.t||'');
+ return ps.words.length?ps.words[0].w:'';}
 function srcChatCur(turn,heard,q,ask){
  var top=heard&&heard.top, r={rg:top?top.rung:0, bd:turn.band||(top?top.band:null), mv:turn.move};
  if(turn.move==='open'){r.key='open|'+q; r.q=q; r.w='src'; return r;}
@@ -3548,7 +3713,7 @@ function srcChatCur(turn,heard,q,ask){
     them. said is srcSaidBefore, the lines the person has replied under,
     which leaves out the row being repainted, so a repaint picks what the
     push picked. */
- var said=srcSaidBefore(), keys=srcChatKeysBefore(), lines;
+ var said=srcSaidBefore(), keys=srcChatKeysBefore(), lines, stanceLine='', ownLead='', placeNow='';
  var quiet=turn.move==='vent'||turn.move==='pass';
  var hl=srcHeardLines(quiet);
  if(turn.act==='listen_pause'){r.key='act|listen_pause'; lines=['I’ll just listen.'];}
@@ -3574,7 +3739,10 @@ function srcChatCur(turn,heard,q,ask){
  /* an ask's key carries the family question since round SK: the lead's
     count still updates in place, and a new question after a reply is a new
     turn, never the earlier one rewritten under the person's answer */
- else if(turn.move==='ask'){r.key='ask|'+turn.seat+'|'+turn.why+'|'+((SRC_VET&&SRC_VET.cand&&SRC_VET.cand.base)||''); lines=[srcAckIn(ask,turn.seat,keys)];}
+ else if(turn.move==='ask'){r.key='ask|'+turn.seat+'|'+turn.why+'|'+((SRC_VET&&SRC_VET.cand&&SRC_VET.cand.base)||''); lines=[srcAckIn(ask,turn.seat,keys)];
+  /* the reading's question as the walk wrote it, kept on the row so a
+     written reply can stand in front of it word for word (srcModelLead) */
+  r.ask=ask;}
  /* AFTER "Cool." IT STILL ANSWERS, AND STILL ASKS NOTHING. Move on was a
     key that never changed, so every turn after it was the same row updated
     in place, and a person who moved on was met with silence for the rest
@@ -3586,9 +3754,21 @@ function srcChatCur(turn,heard,q,ask){
   if(keys.some(function(k){return /^pass/.test(k);})){r.key='pass|'; lines=[];} else {r.key='pass'; lines=['Cool.'];}}
  else if(turn.move==='vent'){
   if(keys.some(function(k){return /^vent/.test(k);})){r.key='vent|'; lines=[];} else {r.key='vent'; lines=[SRC_LISTENING];}}
- else if(!top&&srcClarifyNow()){var cl=srcClarifyNow(); r.key='clar|'+cl; lines=[cl];}
+ /* NOT WHEN THE TURN SAYS WHOSE IT IS, 4 December. "Public speaking
+    terrifies me." and "Growing up my mom slapped me." were asked "What do
+    you mean by that?" as if the feeling's owner were unclear, when the
+    sentence ends on "me". A stance srcPeerStance recognises is the person's
+    own by its grammar, so it is said back instead; "You feel useless when
+    nobody calls." still has no owner and is still asked about. */
+ else if(!top&&!srcPeerStanceNow()&&srcClarifyNow()){var cl=srcClarifyNow(); r.key='clar|'+cl; lines=[cl];}
  else if(turn.reflection){r.key='reflect'; lines=[turn.reflection];}
  else if(SRC_CPRESS&&!SRC_DNONE){r.key='q|'+q; lines=[q]; r.mv='asked';}
+ /* THE ANSWER TO "WHERE", HEARD, 5 December. Source AI asked where it is
+    felt (srcAskBuild, once the picture was built) and the person said a
+    place: it says their place back, in their words, so the answer is seen
+    to land. Only straight after that question, and only a place word they
+    said (srcPlaceSaid), so point 3 and point 7 both pass on their letters. */
+ else if((placeNow=srcPlaceAnswer(keys))){r.key='place|'+placeNow; lines=['You said “'+placeNow+'”.'];}
  /* LISTENING, IT SAYS BACK THE THREAD, round SK. Two changes, both his
     blueprint's. The seat is the ledger's thread, the one with the newest
     evidence, where it was srcHear's top: on the document's own section 40
@@ -3613,6 +3793,17 @@ function srcChatCur(turn,heard,q,ask){
   var priorLedger=srcLedgerNow(), priorClaim=priorLedger.claims[priorLedger.thread||top.seat];
   hl=srcPeerDropEarlierWords(hl,((priorClaim&&priorClaim.words)||[]).concat(top.words||[]));
  }
+ /* THE TURN'S OWN STANCE OVER AN OLDER THREAD, 4 December. Listening said
+    back the ledger's thread, and the thread is the seat with the most
+    evidence so far, so "I am afraid of heights" said straight after a turn
+    about crying was answered "You said “cried” and “crying”. My guess is it
+    sits around your heart.", the earlier turn's words, measured in
+    tests/srcai-companion-stage0.js. When the newest turn states a stance
+    (srcPeerStance) and carries none of the thread's own words, the stance is
+    what was just said and is said back instead. When it does carry them,
+    the mirror and its guess stand exactly as before. */
+ else if(turn.move==='listen'&&top&&(stanceLine=srcPeerStanceOverThread()))
+  {r.key='say|'; lines=[stanceLine];}
  else if(top){var L=srcLedgerNow(), c=(L.thread&&L.claims[L.thread])||top, w=srcQuote(c.words), ctx={text:srcConvText(), ledger:L};
   /* SAID AS FACT ONCE THE PERSON SAID IT FITS, SAID AS A GUESS BEFORE, 17
      November. It used to drop the place outright until a yes, which is why
@@ -3621,13 +3812,27 @@ function srcChatCur(turn,heard,q,ask){
      be said at all (point 7, EV_GUESSABLE). It still asks nothing: listening
      is the move that never asks, and the question "Does that fit?" sits on
      the verdict row, beside the three ways to answer it (srcVerdictHtml). */
-  var fact=EV_PLACEABLE.indexOf(c.state)>=0;
-  var line=(w?srcMirror(w)+' ':'')+(fact?'It lands '+srcPlace(c.band)+'.':srcGuessAt(c.band));
-  if(!srcVetSay(line,ctx,c.seat).ok)line=w?srcMirror(w):'';
+  /* AND SINCE 5 DECEMBER IT DOES NOT GUESS AT ALL. The owner: "The Source
+     AI doesn't need to guess the person's body location. It needs to ask
+     them." The place is said only once the person's own words put it there
+     (c.placed, srcPlaceSaid), and before that the reply is their words
+     back and nothing about where; the asking is srcAskBuild's, once the
+     picture is built. */
+  var fact=!!c.placed;
+  /* THEIR CLAUSE, NOT ONLY THEIR WORD, 4 December. When the newest turn
+     carries every one of the thread's words inside a stance srcPeerStance
+     recognises, the mirror is that clause said back, "You’re afraid of
+     heights.", where it was the word alone, "You said “afraid”.". The
+     weight registered and the guess at the place follow it exactly as
+     before, through the same checks; any other turn keeps the word. */
+  var own=srcPeerStanceNow(); own=own&&own.all(c.words)?own.line:''; ownLead=own;
+  var lead=own||(w?srcMirror(w):'');
+  var line=((lead?lead+' ':'')+(fact?'It lands '+srcPlace(c.band)+'.':'')).trim();
+  if(!srcVetSay(line,ctx,c.seat).ok)line=lead;
   /* the same word said again is said back with how often, and only when
      that count is the ledger's own and the line passes the same checks */
   var more=(w&&(c.words||[]).length===1&&(+c.mentions||0)>1)?'You said '+w+' '+srcTimes(c.mentions)+'.':'';
-  r.key='say|'+c.seat; lines=[srcAckIn(line,c.seat,keys)].concat(more&&srcVetSay(more,ctx,c.seat).ok?[more]:[]);}
+  r.key='say|'+c.seat; lines=[srcAckIn(line,c.seat,keys,own)].concat(more&&srcVetSay(more,ctx,c.seat).ok?[more]:[]);}
  else{r.key='say|'; lines=[];}
  /* WHAT STANDS BEHIND EVERY LIST IS SRC_HEARD AND, FIRST, A WORD OF THE
     PERSON'S OWN WHEN THE ENGINE HOLDS ONE, 18 November: see srcHeardLines.
@@ -3643,15 +3848,58 @@ function srcChatCur(turn,heard,q,ask){
   var currentLine=srcPeerQuietCurrent();
   if(currentLine&&said.indexOf(currentLine)<0)replies=[currentLine];
  }
- r.q=srcPick(turn.act&&replies.some(Boolean)?replies:replies.concat(hl.lines),said);
+ /* THE PICK IS FROM LINES THAT PASS, Stage 5. Every line the composers
+    offered is read through the one check (srcLineOk) before srcPick chooses,
+    so a line that fails is passed over for the next one in the composer's
+    own order, never swapped for filler. When none passes, r.q is empty and
+    Source AI says nothing, which is section 23's Space. */
+ var talk=srcTalkCtx();
+ var pool=srcLineKeep(turn.act&&replies.some(Boolean)?replies:replies.concat(hl.lines),talk);
+ r.q=srcPick(pool,said);
  var usedPrior=(heard&&heard.seats||[]).some(function(seat){return seat.earlier>0;});
  if(r.q&&(turn.history||usedPrior)&&srcHistoryAllowed(SRC_HISTORY_GRANT)){
   r.historyGrant=SRC_HISTORY_GRANT;
   r.withoutHistory=usedPrior&&!turn.reflection?SRC_LISTENING:r.q;
-  if(turn.history)r.q+=turn.history;
+  if(turn.history){r.q+=turn.history; r.hs=turn.history;}
  }
+ /* the history sentence is joined after the pick, so the joined line is
+    read again, and when it fails the line said is the picked one alone */
+ if(r.q&&!srcLineOk(r.q,talk))r.q=srcPick(pool,said);
  if(hl.sp&&hl.lines[0]===r.q)r.sp=hl.sp;
+ else if(stanceLine&&r.q===stanceLine)r.sp='whole|'+stanceLine.toLowerCase();
+ /* THE CLAUSE LEADS, SO THE REPLY IS THE CLAUSE'S, 5 December. A turn whose
+    stance srcPeerStance reads and whose seat the mirror holds is said back
+    as that clause, then the weight (THEIR CLAUSE, above), and since the same
+    day no place unless the person put it there. The row was keyed and
+    tagged as the bare seat mirror all the same, so the stage 0 check
+    counted "You get really nervous on stage. ..." as the generic mirror. It
+    is the composer's sentence, so it carries the composer's tag, and a
+    later turn that would say the same clause again is not given it twice
+    (srcHeardLines reads the tag). The key stays the seat's, so the ledger
+    and the body question read it exactly as before. */
+ else if(ownLead&&r.q&&r.q.indexOf(ownLead)===0)r.sp='whole|'+ownLead.toLowerCase();
+ r.q=srcGoodIn(r.q,turn,said,talk);
  r.w='src'; return r;}
+/* THE GOOD LINE, SAID RARELY, Stage 5's better angel duty (srcGoodLine,
+   engine/qcheck.js, says what it is and why it is the person's own sentence
+   turned round and nothing more). Said at most once in a conversation: the
+   rows the person already replied under are read, so a repaint of this row
+   keeps it and the next row does not say it again. Never on a question,
+   never while they vent or after Move on, never after a no, never under the
+   safety door, never on a talk act (hello, can you hear me), and only when
+   the joined reply still passes the one check and fits in the reply's
+   length. */
+var SRC_GOOD_SAID={};
+function srcGoodIn(q,turn,said,talk){
+ if(!q||/\?\s*$/.test(q)||turn.act||turn.move==='vent'||turn.move==='pass'||turn.move==='safe'||SRC_PASSED||stSafe())return q;
+ if((said||[]).some(function(x){return Object.keys(SRC_GOOD_SAID).some(function(g){return String(x).indexOf(g)>=0;});}))return q;
+ if(srcLineDeclined(talk))return q;
+ var row=srcLatestUserTurn(), g=row?srcGoodLine(row.t,{ledger:talk.ledger, last:row.t}):'';
+ if(!g||q.indexOf(g)>=0)return q;
+ var both=q+' '+g;
+ if(both.split(/\s+/).length>QC_WORDS||!srcLineOk(both,talk))return q;
+ SRC_GOOD_SAID[g]=1;
+ return both;}
 /* THE FIRST RESPONSE SAYS THE WEIGHT REGISTERED, 29 November, TASKS.md SK13.
    srcAck (engine/qcheck.js) is the line and says why it reads as it does.
    This is where it goes: into the first Source AI row of the conversation
@@ -3661,11 +3909,17 @@ function srcChatCur(turn,heard,q,ask){
    read off the rows the person has already replied under (keys,
    srcChatKeysBefore), so a repaint of the row being drawn keeps it and the
    row after a reply does not say it again. */
-function srcAckIn(line,seat,keys){
+function srcAckIn(line,seat,keys,lead){
  line=String(line||'');
  if(!line||(keys||[]).some(function(k){return /^(say\|.|ask\|)/.test(k);}))return line;
  var ack=srcAck({text:srcConvText(), ledger:srcLedgerNow()},seat); if(!ack)return line;
- var q=line.indexOf('\u201d'), at=/^You said /.test(line)&&q>0?line.indexOf('. ',q):-1;
+ /* a clause said back is the person's own words too, and the weight
+    registered goes straight after it, srcChatCur's own */
+ if(lead&&line.indexOf(lead)===0)return lead+' '+ack+line.slice(lead.length);
+ /* the mirror's own full stop, whether more follows it or not: since 5
+    December the mirror is often the whole line (no guessed place after it),
+    and a search for ". " missed it and put the weight in front of the words */
+ var q=line.indexOf('\u201d'), at=/^You said /.test(line)&&q>0?line.indexOf('.',q):-1;
  return at>0?line.slice(0,at+1)+' '+ack+line.slice(at+1):ack+' '+line;}
 /* WHOSE FEELING IT IS, ASKED, 29 November, TASKS.md SK2's second half. With
    no seat of the writer's own in the conversation and a feeling word whose
@@ -3772,10 +4026,168 @@ function srcChatNote(cur){
  SRC_CHAT.forEach(function(r,i){if(r.w==='src'){li=i; after=false;} else if(li>=0)after=true;});
  var L=li>=0?SRC_CHAT[li]:null;
  if(after){SRC_CHAT.push(cur); return true;}
- if(L&&L.key===cur.key){SRC_CHAT[li]=cur; return false;}
- if(L&&/^(open|q|say)\|/.test(L.key)){SRC_CHAT[li]=cur; return false;}
+ if(L&&L.key===cur.key){srcModelCarry(L,cur); SRC_CHAT[li]=cur; return false;}
+ /* Move on and venting are a press, not a repaint, 4 December. Once ask
+    mode gave way (srcAskStepsAside) a said back line was often the last row
+    when Move on was pressed, and this took "Cool." as its repaint: the line
+    the person heard vanished from the thread, "Cool." was never spoken, and
+    their next "Afraid, afraid, afraid." was dropped by srcEcho as an echo
+    of the said back line still standing as the last thing spoken. */
+ if(L&&/^(open|q|say)\|/.test(L.key)&&!/^(pass|vent)/.test(cur.key)){SRC_CHAT[li]=cur; return false;}
  SRC_CHAT.push(cur);
  return !/^open\|/.test(cur.key);}
+/* ============================================================
+   SOURCE AI'S WORDS, WRITTEN BY A LANGUAGE MODEL. Stage 7 of the Source AI
+   Companion plan, his yes of 4 December (DECISIONS.md, "OVERRIDDEN, 4
+   December"). engine/srcmodel.js is the pure half and says which turns may
+   leave and how the name comes out; ui/auth.js (authTalk) is the request;
+   this is the page: the one sentence, the stored yes or no, the turn sent,
+   and the reply landed or the offline line kept.
+
+   HOW A TURN GOES. srcChatCur composes the offline line exactly as before,
+   every time, so there is always a line to fall back to. When the turn may
+   leave (srcModelEligible), the new row is marked pending and its line is
+   neither printed nor spoken; the turn, with the name taken out, goes to the
+   server; and what comes back is read by srcLineOk, the Stage 5 door every
+   marked line goes through. A reply that passes becomes the row's line and
+   is printed and spoken. Anything else, a refusal, a cap, a timeout, a line
+   the check holds, a person who has already said the next thing, and the
+   offline line is printed and spoken instead, and status() says why, once a
+   page for each reason, so the change in how replies read is never silent.
+
+   A REPAINT IS NOT A NEW TURN. srcPaint recomposes the row on every paint
+   and srcChatNote swaps the new row in for the old one under the same key,
+   which would put the offline line back over a landed reply on the next key
+   press. srcModelCarry moves the reply and the pending mark onto the row
+   that replaces it, and only under the same key: a press that changes the
+   key (Move on, a new question) is a new row with nothing to carry.
+
+   THE YES OR NO IS THE DEVICE'S, NEVER THE RECORD'S (devSet, engine/
+   schema.js), for the reason engine/srcmodel.js gives: a record travels on
+   Export, and a yes written onto it would arrive somewhere nobody said yes.
+   The record's own ui.model is a different and retired promise (ui/
+   account.js, WP2a-4) and is not read: a record that still holds true from
+   it was never shown this sentence. Never a default yes: nothing is sent
+   until the person presses the yes, and the sentence is shown only once the
+   server says replies are on and who writes them.
+
+   ASKING THE SERVER WHETHER IT IS ON IS ITSELF A REQUEST, so it is made
+   once a page, only after the person has said something, never after a no,
+   and never from a copy opened off disk (srcVoiceWhyNot, the voice's own
+   rule, since the server refuses that origin for both). It carries nothing.
+   ============================================================ */
+var SRC_MODEL={on:null, by:'', asking:false, n:0, told:{}, page:null};
+/* devGet answers what the browser kept; a choice it would not keep lives on
+   this page in SRC_MODEL.page and is read first (srcModelSet) */
+function srcModelStored(){return SRC_MODEL.page||(typeof devGet==='function'?devGet('srcModel'):null);}
+function srcModelConsentNow(){return srcModelConsent(srcModelStored(),SRC_MODEL.by);}
+function srcModelCappedNow(){
+ return srcModelCapped(typeof devGet==='function'?devGet('srcModelMonth'):null,srcModelMonth(Date.now()));}
+function srcModelTell(k,line){
+ if(SRC_MODEL.told[k])return; SRC_MODEL.told[k]=1; status(line,'fail');}
+function srcModelProbe(){
+ if(SRC_MODEL.on!==null||SRC_MODEL.asking)return;
+ var st=srcModelStored(); if(st&&st.c==='no')return;
+ if(srcVoiceWhyNot())return;
+ SRC_MODEL.asking=true;
+ authTalkState().then(function(r){
+  SRC_MODEL.asking=false; SRC_MODEL.on=!!r.on; SRC_MODEL.by=r.on?r.by:'';
+  /* a yes given while replies were on, and the server off now: said once */
+  if(!r.on&&st&&st.c==='yes')srcModelTell('off',SRC_MODEL_SAY.off);
+  srcPaint();});}
+/* the person's answer, from the sentence's two buttons or the switch */
+function srcModelSet(yes){
+ var by=SRC_MODEL.by; if(!by)return;
+ var w=devSet('srcModel',{c:yes?'yes':'no', by:by, at:new Date().toISOString()});
+ if(!w.ok){
+  /* not kept, so it holds for this page only, and the person is told; a
+     yes that cannot be saved is still their yes for the page they gave it
+     on, and the next page asks again, which is the true state */
+  SRC_MODEL.page={c:yes?'yes':'no', by:by};
+  status(SRC_MODEL_SAY.unsaved,'fail');
+ }else{SRC_MODEL.page=null; status(yes?SRC_MODEL_SAY.saidYes(by):SRC_MODEL_SAY.saidNo,'ok');}
+ srcPaint();}
+/* the sentence before the first turn that would leave, or the switch after,
+   beside the history switch and under the same conditions */
+function srcModelDoorHtml(){
+ if(SRC_MODEL.on!==true||!SRC_MODEL.by)return '';
+ var c=srcModelConsentNow(), by=SRC_MODEL.by;
+ if(!c)return '<div class="src-mconsent" id="srcmodelask" role="group" aria-label="Written replies">'
+  +'<p>'+esc(SRC_MODEL_SAY.ask(by))+'</p>'
+  +'<div class="src-row"><button type="button" class="btn" id="srcmodelyes">'+esc(SRC_MODEL_SAY.yes)+'</button>'
+  +'<button type="button" class="btn" id="srcmodelno">'+esc(SRC_MODEL_SAY.no)+'</button></div></div>';
+ return '<label class="ob-dim"><input id="srcmodel" type="checkbox"'+(c==='yes'?' checked':'')+'> '
+  +esc(SRC_MODEL_SAY.toggle(by))+'</label>';}
+function srcModelDoorWire(h){
+ var y=h.querySelector('#srcmodelyes'), n=h.querySelector('#srcmodelno'), t=h.querySelector('#srcmodel');
+ if(y)y.onclick=function(){srcModelSet(true);};
+ if(n)n.onclick=function(){srcModelSet(false);};
+ if(t)t.onchange=function(){srcModelSet(t.checked);};}
+/* may this new row's turn leave? engine/srcmodel.js decides; this reads the
+   page for it */
+/* WIDENED 5 December (engine/srcmodel.js, srcModelKind, for which turns and
+   why the rest stay here). An ask counts as said only while its row still
+   carries the walk's own question: a row whose question the line check held
+   fell back to a listening line, and that row is not one to lead into. */
+function srcModelRowFacts(turn,cur){
+ var user=srcLatestUserTurn(), q=cur&&cur.q||'';
+ return {consent:srcModelConsentNow(), on:SRC_MODEL.on, example:showOnly(), safe:stSafe(),
+  capped:srcModelCappedNow(), move:turn.move, act:turn.act, reflect:!!turn.reflection,
+  said:turn.move==='ask'?!!(q&&cur.ask&&q.indexOf(cur.ask)>=0):!!q, text:user?user.t:''};}
+function srcModelWhyNotRow(turn,cur){return srcModelEligible(srcModelRowFacts(turn,cur));}
+function srcModelKindRow(turn,cur){return srcModelKind(srcModelRowFacts(turn,cur));}
+function srcModelCarry(from,to){
+ if(!from.mt)return;
+ to.mt=from.mt; to.mp=from.mp; to.mk=from.mk;
+ if(from.mq){to.tq=to.q; to.q=from.mq; to.mq=from.mq;}}
+/* what the row shows and says: nothing while its written reply is coming */
+function srcRowSay(cur){return cur&&!cur.mp?cur.q:'';}
+/* THE TURN GOES. The row is pending until the answer lands, and the ticket
+   is the voice's own (srcPeerVoiceTicket): who, which turn, which entry,
+   which row. A reply that lands after any of them has moved is for a turn
+   that is no longer the newest and is dropped, and the offline line, which
+   by then is an earlier row the person already replied under, stands. */
+function srcModelAsk(cur,kind){
+ var user=srcLatestUserTurn(); if(!user||!kind)return false;
+ var ticket=srcPeerVoiceTicket(cur); if(!ticket)return false;
+ var mt=++SRC_MODEL.n; cur.mt=mt; cur.mp=true; cur.mk=kind;
+ var sent=srcModelStrip(user.t,srcModelWho(CURP,authSession()));
+ authTalk(sent.text,kind).then(function(r){srcModelLand(ticket,mt,r);});
+ return true;}
+function srcModelRow(mt){
+ for(var i=SRC_CHAT.length-1;i>=0;i--)if(SRC_CHAT[i].w==='src'&&SRC_CHAT[i].mt===mt)return SRC_CHAT[i];
+ return null;}
+function srcModelCurrent(ticket,row){
+ var last=SRC_CHAT[SRC_CHAT.length-1];
+ return ticket.owner===ST_OWN&&ticket.text===ST_TEXT&&ticket.user===srcLatestUserTurn()&&!stSafe()&&
+  last===row&&row.key===ticket.key;}
+function srcModelLand(ticket,mt,r){
+ var row=srcModelRow(mt); if(!row)return;
+ row.mp=false;
+ if(r.ok&&typeof r.left==='number')devSet('srcModelMonth',srcModelBudget(srcModelMonth(Date.now()),r.left));
+ if(!r.ok&&r.code==='cap'){devSet('srcModelMonth',srcModelBudget(srcModelMonth(Date.now()),0)); srcModelTell('cap',SRC_MODEL_SAY.cap);}
+ else if(!r.ok&&r.code==='off'){SRC_MODEL.on=false; srcModelTell('off',SRC_MODEL_SAY.off);}
+ else if(!r.ok)srcModelTell('upstream',SRC_MODEL_SAY.upstream);
+ var current=srcModelCurrent(ticket,row), line=r.ok?srcModelTake(r.line):'';
+ if(r.ok&&!line)srcModelTell('upstream',SRC_MODEL_SAY.upstream);
+ if(line&&current){
+  /* THE KIND'S SHAPE, before the door. A lead is the model's words then
+     the walk's own question, word for word, and refused when the model
+     asked anything itself. A said back line that carried the earlier
+     entries' sentence (srcHistoryLine, a connection the person switched on)
+     keeps it: the model never sees those entries, so it cannot write it. */
+  if(row.mk==='lead')line=srcModelLead(line,row.ask);
+  else if(row.mk==='say'&&row.hs)line=line+row.hs;
+  /* THE STAGE 5 DOOR, the same one every marked line goes through, read
+     against the same context the offline reply is (srcTalkCtx), and the
+     whole line, joined, is what is read */
+  if(line&&srcLineOk(line,srcTalkCtx())){row.tq=row.q; row.q=line; row.mq=line;}
+  else srcModelTell('held',SRC_MODEL_SAY.held);}
+ if(!current)return;
+ srcPaint();
+ /* spoken now, the line on the screen, where the offline line would have
+    been spoken the moment the row was noted */
+ if(ST_WANT_LISTEN&&!STV.typed){var t2=srcPeerVoiceTicket(row); if(t2)stSrcSpeak(row.q,{historyGrant:row.historyGrant,peerTicket:t2});}}
 /* A TURN LANDS. The reply joins the entry on its own line, see the block
    above for why a newline and why the trailing spaces go, and the page
    reads it the way a key in the box is read: parse, then stRefresh, which
@@ -3827,6 +4239,9 @@ var SRC_ACT_SAY={
  complain:['You’re right, I said that already.', 'Fair. I’ll drop that one.', 'I’ll stop repeating that.'],
  thanks:['You’re welcome.', 'Anytime.', 'Of course.'],
  bye:['Okay. I’ll be here when you want to talk.', 'Take care.', 'Okay. Go well.'],
+ /* 5 December, srcAct's sorry: an apology for talking is taken and set
+    down, never agreed with ("yes, you were rambling") and never pressed */
+ sorry:['No apology needed. Go on.', 'Nothing to apologize for.', 'No need. Say as much as you want.'],
  reject:['Okay. That one was off. I’ll drop it.', 'Got it. Not that one.', 'Fair. I’ll set that down.']};
 /* A listening turn does not need a task attached to it. Use the person's
    own words when we have a new grounded fragment; otherwise acknowledge the
@@ -3847,6 +4262,7 @@ var SRC_QUIET_ACT={
  complain:['I’ll leave that there.'],
  thanks:['You’re welcome.', 'Of course.'],
  bye:['Take care.'],
+ sorry:['No apology needed.'],
  reject:['Okay. I’ll drop that.']};
 /* Reflect an explicit contrast without inventing an emotion or cause.
    A leading "but" can connect only to the immediately preceding user
@@ -3934,6 +4350,13 @@ function srcPeerContrast(text,prior){
  m=new RegExp('^(but|yet) i '+didNot+'$').exec(literalNow);
  p=new RegExp('^i '+simplePlan+'$').exec(before);
  if(m&&p)return 'You '+perspective(p[1])+', '+m[1]+' you '+m[2]+'.';
+ /* A named plan and an adjacent negative of the same verb can be
+    connected without guessing a referent. Limit the object to a named
+    everyday task; no new speaker, cause, or ambiguous verb substitution. */
+ var namedTask='(?:the (?:application|report|assignment|letter|form|project|book|message)|my (?:application|report|assignment|letter|form|project|book|message))';
+ p=new RegExp('^i (wanted|meant|planned|hoped|intended) to (send|finish|write|read|complete|return) ('+namedTask+')$').exec(before);
+ m=/^(but|yet) i (didn't|did not) (send|finish|write|read|complete|return) it$/.exec(literalNow);
+ if(p&&m&&p[2]===m[3])return 'You '+p[1]+' to '+p[2]+' '+perspective(p[3])+', '+m[1]+' you '+m[2]+' '+m[3]+' it.';
  /* A present intention can be contrasted with a completed action. Keep
     their stated timing; this does not mean the intention caused the act. */
  m=new RegExp('^i '+present+',? (but|yet) i '+acted+'$').exec(now);
@@ -4010,8 +4433,11 @@ function srcPeerSocialGreeting(text){
 }
 function srcPeerUncertainBrief(text){
  var t=String(text||'').trim().replace(/[.!]+$/,'').replace(/’/g,"'");
- return /^(?:i (?:don't|do not) know(?: yet)?|i(?:'m| am) not sure(?: yet)?)$/i.test(t)
-  ?['It’s okay not to know.','You don’t have to settle that now.']:null;
+ var q=/^i (?:don't|do not) know( yet)?$/i.exec(t);
+ if(q)return ['You don’t know'+(q[1]?' yet':'')+'.','You don’t have an answer'+(q[1]?' yet':'')+'.'];
+ q=/^i(?:'m| am) not sure( yet)?$/i.exec(t);
+ if(q)return ['You’re not sure'+(q[1]?' yet':'')+'.','You’re unsure'+(q[1]?' yet':'')+'.'];
+ return null;
 }
 /* Answer the direct question using its recognized cue, without new evidence or history. */
 function srcPeerDirectAsk(text,quiet){
@@ -4043,6 +4469,13 @@ function srcPeerDirectAsk(text,quiet){
   return ['No. I don’t experience feelings.','I work from your words, not my own feelings.'];
  if(cue==='can you make decisions for me')
   return ['No. Your decisions stay with you.','I reflect what you share. You make your own choices.'];
+ /* 5 December: a grade asked for, and a cause asked for (SRC_ACT_GRADE_RX,
+    SRC_ACT_WHY_RX, engine/evidence.js, which mark the act's kind). Neither is given, and it is said
+    plainly, in a statement, with no question back. */
+ if(act.kind==='grade')
+  return ['I don’t grade what you share. I take it as you say it.','I don’t rank it either way. I work from your words.'];
+ if(act.kind==='why')
+  return ['I can’t answer that from here. I only have what you’ve told me.','I can’t tell that from what you’ve said. I don’t guess at it.'];
  if(cue==='can i stop talking')return ['Yes. You choose when to stop.','You can stop whenever you want.'];
  if(/^(?:can|will) you tell me what to do$/.test(cue))
   return ['I don’t give advice. The choice stays with you.','I reflect what you share. What you do is your choice.'];
@@ -4074,12 +4507,176 @@ function srcPeerEvent(text){
 /* Whole-clause listening. Preserve explicit events, modality, and reported
    speech. No inferred feeling, cause, advice or history. Existing exact
    contrast and event recognizers take precedence. */
+/* Speech-ready language for explicit, bounded self-reports. Transform
+   subject and stated modality only. The caller still vets the output
+   against current evidence. Ambiguous clauses keep the older fallback. */
+function srcPeerExpress(text,prior,quiet){
+ var raw=String(text||'').trim().replace(/\.$/,'');
+ if(!raw||raw.length>180||/["“”‘\n\r?!:;]/.test(raw))return '';
+ var t=raw.replace(/’/g,"'");
+ var m=/^I(?:'m| am) looking forward to ([a-z][a-z -]{0,65}),? but I will miss ([a-z][a-z -]{0,65})$/i.exec(t);
+ var plain=function(v){return !/\b(?:I|you|he|she|they|we|said|told|asked|if|when|because|though|while|but|and|or|not|never|might|maybe|would|could|should)\b/i.test(v);};
+ var own=function(v){return v.replace(/\bmy\b/gi,'your').replace(/\bme\b/gi,'you');};
+ if(m&&plain(m[1])&&plain(m[2]))return 'You’re looking forward to '+own(m[1])+', but you will miss '+own(m[2])+'.';
+ m=/^Part of me feels ([a-z][a-z -]{0,40}) and part of me (doesn't|does not)$/i.exec(t);
+ if(m&&plain(m[1]))return 'Part of you feels '+own(m[1])+', and part of you doesn’t.';
+ if(/^I (?:haven't|have not) (?:made a decision|decided(?: yet)?)$/i.test(t))return 'You'+(/^I haven't/i.test(t)?' haven’t':' have not')+t.replace(/^I (?:haven't|have not)/i,'')+'.';
+ if(/^I (?:don't|do not) need to decide(?: how I feel)?(?: today| yet| now)?$/i.test(t))return 'You don’t need to decide'+t.replace(/^I (?:don't|do not) need to decide/i,'').replace(/\bI feel\b/gi,'you feel')+'.';
+ if(/^I have a lot on my mind$/i.test(t))return 'There’s a lot on your mind.';
+ if(/^It was (?:good|nice|great) to see (?:someone|them|my [a-z]+)$/i.test(t))return 'It was '+own(raw.slice(7))+'.';
+ if(!quiet&&/^(?:but )?I (?:didn't|did not) get around to it$/i.test(t)){
+  var p=String(prior||'').trim().replace(/\.$/,'');
+  var q=/^I (hoped|meant|planned|wanted|intended) to (finish|renew|send|write|read|visit|call|return|make|start|complete) ([a-z][a-z -]{0,65})$/i.exec(p);
+  if(q&&plain(q[3]))return 'You '+q[1].toLowerCase()+' to '+q[2].toLowerCase()+' '+own(q[3])+', but you didn’t get around to it.';
+ }
+ return '';
+}
+/* Explicit relationships: preserve time, attribution and stated intention/output.
+   No inferred cause, condition, emotion or decision. */
+function srcPeerRelation(text){
+ var raw=String(text||'').trim().replace(/\.$/,'');
+ if(!raw||raw.length>180||/[."“”‘\n\r?!:;]/.test(raw))return null;
+ var t=raw.replace(/’/g,"'");
+ var affect='(?:worried|afraid|upset|sad|angry|relieved|calm|calmer|happy|glad|ready|excited|tired|frustrated|disappointed|confused|hopeful)';
+ var action='(?:stay|leave|wait|speak up|stay quiet|go home|rest|work|study|ask for help|take a break|say no|say yes|make a decision)';
+ var person='(?:sister|brother|mother|father|friend|partner|colleague|manager|teacher|daughter|son|child|neighbor|neighbour)';
+ var r=function(kind,line){return {kind:kind,line:line};}, m=function(p){return new RegExp(p,'i').exec(t);};
+ var q=m('^I used to (want to|feel) ('+action+'|'+affect+'),? (?:but )?now I (want to|feel) ('+action+'|'+affect+')$');
+ if(q&&q[1].toLowerCase()===q[3].toLowerCase()){
+  var v=q[1].toLowerCase(), valid=new RegExp('^'+(v==='feel'?affect:action)+'$','i');
+  if(valid.test(q[2])&&valid.test(q[4])&&q[2].toLowerCase()!==q[4].toLowerCase())return r('contrast','You used to '+v+' '+q[2]+'. Now you '+v+' '+q[4]+'.');
+ }
+ q=m('^I (was|felt) ('+affect+') (earlier|yesterday|this morning|last night),? (?:but )?now I (am|feel) ('+affect+')$');
+ if(q&&q[2].toLowerCase()!==q[5].toLowerCase())return r('contrast','You '+(q[1].toLowerCase()==='was'?'were':'felt')+' '+q[2]+' '+q[3]+'. Now you '+(q[4].toLowerCase()==='am'?'are':'feel')+' '+q[5]+'.');
+ q=m('^I said I was (fine|okay|all right|alright),? (?:when|but) I was actually ('+affect+')$');
+ if(q)return r('contrast','You said you were '+q[1]+', but you were actually '+q[2]+'.');
+ q=m("^I told myself I(?:'d| would) ("+action+"),? then I (couldn't|could not) (get a word out|say anything|speak up|say no|leave|ask for help)$");
+ if(q)return r('contrast','You told yourself you’d '+q[1]+', then you '+q[2]+' '+q[3]+'.');
+ var task='(?:the|my|a) (?:application|report|project|assignment|letter|form|message|book|course|essay|document)';
+ var duration='(?:all week|all day|for (?:one|two|three|four|five|six|seven|several|a few) (?:days|weeks|hours)|until today)';
+ q=m('^I finally (sent|finished|completed|submitted|returned|wrote) ('+task+') after putting it off ('+duration+')$');
+ if(q)return r('contrast','You finally '+q[1]+' '+q[2].replace(/\bmy\b/gi,'your')+' after putting it off '+q[3]+'.');
+ q=m('^Part of me wants to ('+action+') (and|but) part of me wants to ('+action+')$');
+ if(q&&q[1].toLowerCase()!==q[3].toLowerCase())return r('contrast','Part of you wants to '+q[1]+', '+q[2].toLowerCase()+' part of you wants to '+q[3]+'.');
+ q=m('^My ('+person+') (said|told me) (he|she|they) (felt|was|were) ('+affect+')$');
+ if(q)return r('whole','Your '+q[1]+' '+q[2].replace(/\bme\b/gi,'you')+' '+q[3]+' '+q[4]+' '+q[5]+'.');
+ q=m('^My ('+person+') asked me if I (was|felt) ('+affect+')$');
+ if(q)return r('whole','Your '+q[1]+' asked you if you '+(q[2].toLowerCase()==='was'?'were':'felt')+' '+q[3]+'.');
+ q=m('^(He|She|They) asked me if I (was|felt) ('+affect+')$');
+ if(q)return r('whole',q[1].charAt(0).toUpperCase()+q[1].slice(1).toLowerCase()+' asked if you '+(q[2].toLowerCase()==='was'?'were':'felt')+' '+q[3]+'.');
+ var topic='(?:the|my) (?:timing|task|noise|person|report|letter|meeting|call|appointment|conversation|decision|schedule|plan|message|work)';
+ q=m("^It(?:'s| is) more about ("+topic+") than ("+topic+")$");
+ if(q&&q[1].toLowerCase()!==q[2].toLowerCase())return r('whole','For you, it’s more about '+q[1].replace(/\bmy\b/gi,'your')+' than '+q[2].replace(/\bmy\b/gi,'your')+'.');
+ q=m('^I was talking about ('+topic+')$');
+ if(q)return r('whole','You were talking about '+q[1].replace(/\bmy\b/gi,'your')+'.');
+ q=m('^My ('+person+') called,? and I talked with (him|her|them) for (an hour|a few minutes|two hours|half an hour)$');
+ if(q)return r('whole','Your '+q[1]+' called, and you talked with '+q[2]+' for '+q[3]+'.');
+ return null;
+}
+/* Link only the immediately preceding committed self-report with an
+   explicit continuation. No pronoun resolution, inferred cause or history. */
+function srcPeerAdjacentRelation(text,prior){
+ var a=String(prior||'').trim().replace(/\.$/,''), b=String(text||'').trim().replace(/\.$/,'');
+ if(!a||!b||a.length+b.length>178||/[."“”‘\n\r?!:;]/.test(a)||/[."“”‘\n\r?!:;]/.test(b))return null;
+ if(!/^(?:(?:but )?now I |then I |but I was actually )/i.test(b))return null;
+ var q=srcPeerRelation(a+', '+b.charAt(0).toLowerCase()+b.slice(1));
+ return q&&q.kind==='contrast'?q:null;
+}
+/* A STANCE THE PERSON STATED, SAID BACK TO THEM, 4 December. The owner's six
+   sentences ("I have stage fright", "my dad spanked me", "I'm afraid of
+   heights", "I don't like clowns", "I never really liked going to the gym",
+   "I don't know how to beat my negotiator") went to the generic pool, "I
+   hear you.", on every turn, because every composer above keys off a closed
+   set of neutral events and plain intentions, and srcPeerWhole's own guards
+   refuse "not", "never", "when" and "because", which is how people say what
+   they fear, dislike, cannot do, or what was done to them. Probed one by one
+   through srcPeerContrast, srcPeerRelation, srcPeerEvent and srcPeerWhole,
+   all six came back empty; "afraid of heights" alone was heard, as a seat.
+
+   This recognises those frames by their grammar, never by their nouns, so a
+   reworded sentence lands the same way: a fear or dread stated by the
+   person, a dislike or an inability ("don't", "can't", "never really"), a
+   named condition they have ("stage fright", "a fear of", "a hard time"),
+   something that does a thing to them ("X scares me", "X makes my stomach
+   drop"), something done to them by a named person in their life ("my dad
+   spanked me"), and a "whenever I X, Y" pairing. It says the clause back in
+   the second person and adds nothing: no feeling they did not name, no
+   cause they did not give, no history, no advice. A "because" they said is
+   kept because it is theirs.
+
+   What it refuses on purpose. "I am" and "I have" are open only to a closed
+   list of fear words and of conditions, because flipping the person on any
+   copula says "You're worthless." back to someone who wrote "I'm
+   worthless", which reads as agreeing with them. Anything addressed to
+   "you" or "we", any reported speech or thought ("said", "told", "think"),
+   any hedge or condition ("maybe", "if", "unless"), and a dislike aimed at
+   themselves are left to the older listeners. The caller still vets the
+   line (srcVetSay) against the person's own words. */
+function srcPeerStance(text){
+ var raw=String(text||'').trim().replace(/[.]+$/,'');
+ if(!raw||raw.length>160||/["“”‘\n\r?!:;]/.test(raw))return '';
+ var t=raw.replace(/’/g,"'").replace(/\s+/g,' ');
+ if(/\b(?:you|your|yours|yourself|we|us|our|ours)\b/i.test(t)||
+    /\b(?:said|says|told|tell|tells|asked|asks|think|thinks|thought|wonder|wondered|believe|believed|pretend|pretended|might|maybe|perhaps|probably|if|unless|although|though|feel like|felt like|as if)\b/i.test(t))return '';
+ var lead='(?:(?:when i was (?:little|a kid|a child|young|younger|small|a teenager)|as a (?:kid|child|teenager)|growing up|ever since i was (?:little|a kid|a child|young)),? )?';
+ var adv='(?:(?:really|so|very|pretty|kind of|kinda|a bit|a little|always|still|just|honestly|actually|totally|seriously|absolutely|genuinely|truly) )*';
+ var tail="[a-z0-9][a-z0-9' ,-]{0,90}";
+ var fear='(?:afraid|scared|terrified|frightened|nervous|anxious|petrified|uneasy)';
+ var cond="(?:(?:really |pretty |so |such )?(?:bad|terrible|awful|serious|severe|crippling|major|real|horrible|some|a lot of) )?(?:stage fright|social anxiety|(?:a )?(?:fear|phobia|terror|dread) of "+tail+"|anxiety(?: about "+tail+")?|nerves(?: about "+tail+")?|panic attacks(?: "+tail+")?|(?:a )?(?:hard|tough|difficult) time "+tail+"|trouble "+tail+"|(?:a|an) (?:problem|issue|thing) (?:with|about) "+tail+")";
+ var person='(?:dad|father|mom|mum|mother|parents|stepdad|stepmom|stepmum|stepfather|stepmother|grandfather|grandmother|grandma|grandpa|granddad|nan|brother|sister|uncle|aunt|cousin|teacher|coach|boss|manager|ex|husband|wife|partner|boyfriend|girlfriend|friend|friends|babysitter|neighbou?r|family|classmates)';
+ var self=/\b(?:myself|my life|being alive|living|existing)\b/i;
+ var m=function(p){return new RegExp('^'+p+'$','i').exec(t);}, q;
+ var ok=false;
+ /* A FEAR DENIED, AND A FEAR THAT IS SOMEONE ELSE'S, 5 December. "I am not
+    afraid of heights." was asked about as the person's own fear and "My
+    sister is afraid of heights." came back "You said “My sister”." The
+    sniffer already reads both right (the first negated, the second not the
+    writer's, so neither seats); nothing here said them back. Each is said
+    back as stated, the no kept and the owner kept: "You’re not afraid of
+    heights.", "Your sister is afraid of heights." A fear only, the closed
+    list, and the other person only from the closed list of people. */
+ var fearAt='(?: (?:of|to|about|around|on|in|at|before|with|when|whenever|every time) '+tail+')?';
+ if(m(lead+'i(?:\'m| am| was| feel| felt| get| got) (?:(?:not|never|no longer) )?'+adv+fear+fearAt))ok=true;
+ else if(m(lead+'my '+person+' (?:is|was|gets|got|has always been|has been|feels|felt) (?:(?:not|never) )?'+adv+fear+fearAt))ok=true;
+ else if(m(lead+'i(?: have| had|\'ve got| have got| get| got) '+adv+cond))ok=true;
+ else if((q=m(lead+'i(?:\'ve| have)? '+adv+'(?:don\'t|do not|didn\'t|did not|can\'t|cannot|can not|couldn\'t|could not|never) (?:really |ever |even |actually |quite |truly )?(?:like|liked|love|loved|enjoy|enjoyed|trust|trusted|stand|handle|deal with|know how to|knew how to|figure out how to|understand|understood|bring myself to|say no to|stop|beat|face|cope with|fit in(?: with| at)?|feel (?:safe|comfortable|at ease)(?: with| around| at| in)?) ('+tail+')'))&&!self.test(q[1]))ok=true;
+ else if((q=m(lead+'i '+adv+'(?:hate|hated|dread|dreaded|avoid|avoided|loathe|loathed|despise|despised|can\'t stand|resent|resented) ('+tail+')'))&&!self.test(q[1]))ok=true;
+ else if(m('(?:even )?(?:the |a |an |my |all |any |those |these |that |this )?[a-z][a-z\'-]*(?: [a-z][a-z\'-]*){0,5} (?:has |have |always |still |really |just |kind of |kinda )*'+
+   '(?:(?:scares?|scared|frightens?|frightened|terrif(?:y|ies|ied)|bother(?:s|ed)?|upset(?:s)?|gets? to|got to) me|(?:freak|creep|stress)(?:s|es|ed)? me out|(?:makes?|made) me [a-z]+|(?:makes?|made) my [a-z]+ [a-z]+)(?: '+tail+')?'))ok=true;
+ else if(m(lead+'my '+person+' (?:used to |would |always |often )?[a-z]+(?: at| on)? me(?: '+tail+')?'))ok=true;
+ else if((q=/^(every time|whenever) i (.+?),? (i|my [a-z]+) ([a-z].*)$/i.exec(t))){
+  /* split at the last second subject, so "whenever I see my dad my hands
+     shake" is "whenever you see your dad, your hands shake" and not cut at
+     the first "my" */
+  var at=Math.max(t.toLowerCase().lastIndexOf(' my '),t.toLowerCase().lastIndexOf(' i '));
+  if(at>q[1].length+3){
+   var head=t.slice(0,at).replace(/,$/,''), rest=t.slice(at+1);
+   if(/^(?:i|my [a-z]+) [a-z]/i.test(rest)&&!/\b(?:said|told|asked)\b/i.test(rest))return srcPeerStanceSay(head+', '+rest);}
+ }
+ return ok?srcPeerStanceSay(t):'';
+}
+/* the person, moved to the second person and nothing else; "I was" before
+   "I", so the verb moves with the subject */
+function srcPeerStanceSay(t){
+ var s=String(t).replace(/\bI'm\b/gi,'you’re').replace(/\bI am\b/gi,'you are').replace(/\bI was\b/gi,'you were')
+  .replace(/\bI've\b/gi,'you’ve').replace(/\bI'd\b/gi,'you’d').replace(/\bI'll\b/gi,'you’ll')
+  .replace(/\bmyself\b/gi,'yourself').replace(/\bmine\b/gi,'yours').replace(/\bmy\b/gi,'your').replace(/\bme\b/gi,'you')
+  .replace(/\bI\b/g,'you').replace(/(^|\s)i(?=\s)/g,'$1you').replace(/'/g,'’');
+ return s.charAt(0).toUpperCase()+s.slice(1)+'.';
+}
 function srcPeerWhole(text,prior,quiet){
  var raw=String(text||'').trim().replace(/\.$/,'');
- if(!raw||raw.length>180||/["“”‘\n?!:;]/.test(raw)||(/\b(?:because|unless|although|when|if|while|as though)\b/i.test(raw)&&!/^my \w+ asked me if i /i.test(raw)))return '';
+ if(!raw||raw.length>180||/["“”‘\n?!:;]/.test(raw))return '';
+ /* a clause the guard below refuses may still be a stance the person
+    stated, see srcPeerStance; every other line keeps the older guard */
+ if(/\b(?:because|unless|although|when|if|while|as though)\b/i.test(raw)&&!/^(?:my \w+|he|she|they) asked me if i /i.test(raw))return srcPeerStance(raw);
  var t=raw.replace(/’/g,"'");
  var noun='(?:(?!and\\b|but\\b|or\\b|i\\b|he\\b|she\\b|they\\b|we\\b|you\\b|said\\b|asked\\b|told\\b|not\\b|never\\b|might\\b|maybe\\b)[a-z][a-z-]*)(?: (?:(?!and\\b|but\\b|or\\b|i\\b|he\\b|she\\b|they\\b|we\\b|you\\b|said\\b|asked\\b|told\\b|not\\b|never\\b|might\\b|maybe\\b)[a-z][a-z-]*)){0,5}';
  var match=function(pattern){return new RegExp(pattern,'i').test(t);};
+ var relation=!quiet?srcPeerRelation(raw):null;
+ if(relation&&relation.kind==='whole')return relation.line;
+ var express=srcPeerExpress(raw,prior,quiet);
+ if(express)return express;
  var quote=function(s){return 'I hear you: “'+s+'”.';};
  var safeClause=function(s){return !/\b(?:said|asked|told|thought|wondered|might|maybe|probably|could|would|should|not|never|he|she|they|we|you|his|her|their)\b/i.test(s)&&!/\b\w+n['’]t\b/i.test(s);};
  var say=function(s){return s.replace(/^I was\b/i,'You were').replace(/^I\b/i,'You').replace(/\bmy\b/gi,'your').replace(/\bme\b/gi,'you').replace(/\bI\b/g,'you')+'.';};
@@ -4096,10 +4693,14 @@ function srcPeerWhole(text,prior,quiet){
  var intention='I (?:hoped|meant|planned|wanted|intended) to (?:finish|renew|send|write|read|visit|call|return|make|start|complete) '+noun;
  if(match('^(?:'+intention+'|I ended up (?:returning|making|finishing|writing|sending|taking|going to|reading) '+noun+')$')&&safeClause(t))return say(raw);
  if(match('^'+intention+',? but I (?:ran out of time|forgot|got distracted|missed it)$')&&safeClause(t))return say(raw);
- if(match('^(?:the|my) '+noun+' was late and I missed '+noun+'$')&&safeClause(t))return quote(raw);
+ if(match('^(?:the|my) '+noun+' was late and I missed '+noun+'$')&&safeClause(t)){
+  var line=say(raw);
+  return line.charAt(0).toUpperCase()+line.slice(1);
+ }
  if(/^(?:It was (?:good|nice|great) to see (?:someone|them|my [a-z]+)|I was talking about (?:the|my) [a-z][a-z-]*(?: [a-z][a-z-]*){0,4}|It(?:'s| is) more about .+ than .+)$/i.test(t)&&!/\b(?:said|asked|told|you|we|he|she|they)\b/i.test(t))return quote(raw);
  if(!quiet&&/^(?:but )?I (?:didn't|did not) get around to it$/i.test(t)&&new RegExp('^'+intention+'\\.?$','i').test(String(prior||'')))return 'You mentioned “'+prior.replace(/\.$/,'')+'”, and now “'+raw+'”.';
- return '';
+ /* last, so every shape above keeps the line it always gave */
+ return srcPeerStance(raw);
 }
 /* A quiet response can reflect only the latest neutral, committed turn.
    Never use previous turns, evidence seats or a new question here. */
@@ -4119,6 +4720,360 @@ function srcPeerDropEarlierWords(heardLines,words){
  var collision=(words||[]).some(function(w){var term=norm(w);return term.trim()&&line.indexOf(term)>=0;});
  return collision?{lines:heardLines.lines.slice(1),sp:''}:heardLines;
 }
+/* Speak a supported, explicit clause pair as conversation rather than
+   reading two quotations aloud. The existing recognizer owns acceptance.
+   Ambiguous address, nested speech or perspective stays verbatim. */
+function srcPeerSpeakableContrast(text,peer){
+ if(!peer||peer!==srcPeerClausePair(text))return peer;
+ var raw=String(text||'').trim().replace(/\.$/,'');
+ var pair=/^(I .+?),?\s+(but|yet|and)\s+(I .+)$/i.exec(raw);
+ if(!pair)return peer;
+ var a=pair[1], b=pair[3];
+ var ambiguous=/\b(?:you|your|yours|yourself|he|she|they|we|him|her|them|his|their|our|us|myself|ourselves|themselves|himself|herself|say|said|tell|told|ask|asked|think|thought|wonder|wondered|believed|knew|heard|saw|felt like|feel like|as if)\b/i;
+ if(ambiguous.test(a)||ambiguous.test(b)||/\bI\b/i.test(a.slice(2))||/\bI\b/i.test(b.slice(2)))return peer;
+ var person=function(v){
+  return v.replace(/^I was\b/i,'you were').replace(/^I am\b/i,'you are')
+   .replace(/^I\b/i,'you').replace(/\bmy\b/gi,'your').replace(/\bme\b/gi,'you');
+ };
+ var first=person(a);
+ return first.charAt(0).toUpperCase()+first.slice(1)+', '+pair[2].toLowerCase()+' '+person(b)+'.';
+}
+
+/* A local discourse representation. Parse an explicit self-report into a
+   proposition (speaker, stance, time, polarity, topic, task, stage).
+   This is a small grammar, not a lookup table of complete replies. Open
+   topic spans are copied, never guessed. No diagnosis, inferred cause,
+   private history or ungrounded referent. The current entry is the limit.
+   An unresolved or ambiguous phrase returns no proposition. */
+function srcPeerDiscourseFrame(input){
+ var raw=String(input||'').trim().replace(/\.$/,'').replace(/’/g,"'");
+ if(!raw||raw.length>180||/["“”‘\n\r.!?:;]/.test(raw))return null;
+ var words=raw.split(/\s+/), low=words.map(function(w){return w.toLowerCase();});
+ var at=0, time='';
+ if(low[0]==='now'){time='now';at++;}
+ if(low[at]!=='i')return null;at++;
+ if(low[at]==='now'){if(time)return null;time='now';at++;}
+ var verb=low[at++], polarity='positive', stance='', stage='', topic='', task='', affect='', gerund='';
+ // Explicit negative auxiliaries are part of the proposition, not a cue
+ // that can be dropped during realization. Do not double-negate.
+ var auxiliaryNegative=false;
+ if((verb==="don't"||verb==="didn't")&&low[at]==='feel'){
+  auxiliaryNegative=true;polarity='negative';verb=verb==="didn't"?'felt':'feel';at++;
+ }else if((verb==='do'||verb==='did')&&low[at]==='not'&&low[at+1]==='feel'){
+  auxiliaryNegative=true;polarity='negative';verb=verb==='did'?'felt':'feel';at+=2;
+ }
+ var span=function(start,end){
+  var w=words.slice(start,end), l=low.slice(start,end);
+  if(!w.length||w.length>8||w.some(function(x){return !/^[a-z][a-z-]*$/i.test(x);}))return '';
+  if(l.some(function(x){return /^(i|you|your|yours|he|she|they|we|him|her|them|his|their|our|us|me|myself|itself|and|but|or|yet|if|when|because|unless|although|while|who|which|that|said|says|asked|told|think|thought|wonder|believe|not|never|maybe|might|could|would|should|always|everyone|nobody)$/.test(x);}))return '';
+  return w.join(' ');
+ };
+ var key=function(v){return v.toLowerCase();};
+ var say=function(v){return v.replace(/\bmy\b/gi,'your');};
+ if(verb==='felt'||verb==='feel'){
+  var about=low.indexOf('about',at);
+  if(about<0)return null;
+  var states=low.slice(at,about);
+  if(states[0]==='not'){if(auxiliaryNegative)return null;polarity='negative';states.shift();}
+  if(states.length===2&&/^(more|less|still|very)$/.test(states[0])){}
+  else if(states.length!==1)return null;
+  if(!/^(afraid|angry|anxious|ashamed|calm|confident|confused|disappointed|excited|frustrated|glad|grateful|guilty|happy|hopeful|nervous|overwhelmed|relieved|sad|secure|tense|uncertain|uneasy|unsure|upset|worried)$/.test(states[states.length-1]))return null;
+  topic=span(about+1,words.length);if(!topic||/^(it|this|something|anything)$/i.test(topic))return null;
+  affect=states.join(' ');
+  return {kind:'affect',speaker:'self',time:time,tense:verb==='felt'?'past':'present',polarity:polarity,affect:affect,topic:key(topic),spokenTopic:say(topic)};
+ }
+ // A bounded morphology table relates an action to its own gerund. The
+ // object is open vocabulary, not a predefined list of tasks.
+ var morphology={repair:'repairing',paint:'painting',repaint:'repainting',write:'writing',read:'reading',build:'building',clean:'cleaning',sort:'sorting',organize:'organizing',organise:'organising',finish:'finishing',prepare:'preparing',review:'reviewing',edit:'editing',pack:'packing',plan:'planning',complete:'completing',assemble:'assembling',restore:'restoring',replace:'replacing',polish:'polishing',wash:'washing',design:'designing',draft:'drafting',record:'recording',practice:'practicing',practise:'practising',study:'studying',learn:'learning',check:'checking',fix:'fixing',update:'updating',sign:'signing',submit:'submitting',schedule:'scheduling',install:'installing',publish:'publishing',send:'sending',renew:'renewing',file:'filing',translate:'translating',measure:'measuring'};
+ if(/^(wanted|planned|hoped|intended|meant|want|plan|hope|intend)$/.test(verb)&&low[at]==='to'){
+  stage='intention';stance=verb;at++;
+ }else if(/^(started|began|continued|finished|completed)$/.test(verb)){
+  stage=/^(finished|completed)$/.test(verb)?'outcome':'progress';stance=verb;
+ }else return null;
+ if(stage!=='intention'&&at===words.length-1&&low[at]==='it')
+  return {kind:'task',speaker:'self',time:time,stage:stage,stance:stance,ref:'it',polarity:polarity};
+ var action=low[at++];
+ if(stage==='intention'){
+  if(!Object.prototype.hasOwnProperty.call(morphology,action))return null;
+  gerund=morphology[action];
+ }else{
+  gerund=action;action=Object.keys(morphology).filter(function(k){return morphology[k]===gerund;})[0];
+  if(!action)return null;
+ }
+ topic=span(at,words.length);
+ if(!topic||!/^(?:the |my )/i.test(topic)||/^(?:the|my) (?:thing|stuff|one)$/i.test(topic))return null;
+ task=action+' '+key(topic);
+ return {kind:'task',speaker:'self',time:time,stage:stage,stance:stance,polarity:polarity,task:task,action:action,gerund:gerund,spokenTopic:say(topic)};
+}
+function srcPeerDiscourseCompose(turns){
+ if(!Array.isArray(turns)||!turns.length||turns.length>3)return null;
+ var current=String(turns[turns.length-1]||'');
+ // Explicit contrast within one turn: keep both stated experiences and
+ // their own distinct topics, not an emotional label inferred from a seat.
+ var parts=current.trim().replace(/\.$/,'').split(/,?\s+(but|yet|and)\s+(?=I\s)/i);
+ if(parts.length===3){
+  var a=srcPeerDiscourseFrame(parts[0]), b=srcPeerDiscourseFrame(parts[2]);
+  if(a&&b&&a.kind==='affect'&&b.kind==='affect'&&a.topic!==b.topic&&a.affect!==b.affect){
+   var feeling=function(f){return (f.polarity==='negative'?(f.tense==='past'?'didn’t feel':'don’t feel'):(f.tense==='past'?'felt':'feel'))+' '+f.affect+' about '+f.spokenTopic;};
+   return {kind:'contrast',line:'You '+feeling(a)+', '+parts[1].toLowerCase()+' you '+feeling(b)+'.',support:current};
+  }
+ }
+ if(turns.length!==3)return null;
+ var f=turns.map(srcPeerDiscourseFrame), x=f[0],y=f[1],z=f[2];
+ if(!x||!y||!z||x.kind!==y.kind||y.kind!==z.kind)return null;
+ if(x.kind==='task'){
+  // Require two consecutive, explicitly named instances of the same
+  // task before resolving a single "it". No across-topic coreference.
+  if(x.stage!=='intention'||!/^(wanted|planned|hoped|intended|meant)$/.test(x.stance)||y.stage!=='progress'||z.stage!=='outcome'||!x.task||x.task!==y.task||(!z.ref&&z.task!==x.task))return null;
+  var progress=y.stance==='continued'?'kept working on it':'got started';
+  return {kind:'task_progress',line:'You '+x.stance+' to '+x.action+' '+x.spokenTopic+'. You '+progress+', and you’ve '+z.stance+' it.',support:turns.join('\n')};
+ }
+ if(x.kind==='affect'&&x.topic===y.topic&&y.topic===z.topic&&z.time==='now'&&z.tense==='present'&&
+    x.polarity==='positive'&&y.polarity==='positive'&&z.polarity==='positive'&&x.affect!==z.affect&&y.affect===x.affect){
+  return {kind:'transition',line:'You '+(x.tense==='past'?'felt':'feel')+' '+x.affect+' about '+x.spokenTopic+'. Now you feel '+z.affect+'.',support:turns.join('\n')};
+ }
+ return null;
+}
+/* A session-local view derived from the existing exact committed rows.
+   Edits, topic reset, an uncommitted tail, safety or any explicit boundary
+   cut the window. It is never saved or sent as a second transcript. */
+function srcPeerDiscourseWindow(rows,text,from,limit){
+ limit=limit===6?6:3;
+ if(typeof text!=='string'||!Number.isInteger(from)||from<0||srcSafe(text))return [];
+ var me=rows.filter(function(r){return r.w==='me';}), latest=me[me.length-1], out=[];
+ if(!srcPeerRowMatches(latest,text)||latest.a<from||latest.b!==text.trimEnd().length)return out;
+ for(var i=me.length-1;i>=0&&out.length<limit;i--){
+  var r=me[i], next=me[i+1];
+  if(!srcPeerRowMatches(r,text)||r.a<from||srcSafe(r.t)||srcIntent(r.t)||r.scope||
+     (next&&(r.b>next.a||/\S/.test(text.slice(r.b,next.a)))))break;
+  out.unshift(r.t);
+ }
+ return out;
+}
+
+
+/* A correction is a revision of a stated proposition, not a verdict on
+   a computed record. Match the topic and ownership before replacing what
+   the person meant. A new subject, another speaker, and uncertainty are
+   distinct. All returns carry the exact local support used by srcVetSay. */
+function srcPeerDiscourseNext(turns){
+ if(!Array.isArray(turns)||turns.length<1||turns.length>3)return null;
+ var current=String(turns[turns.length-1]||'').trim();
+ if(!current||current.length>180)return null;
+ var previous=turns.length>1?srcPeerDiscourseFrame(turns[turns.length-2]):null;
+ var correction=/^(?:Actually|I mean|To be clear),\s+(.+)$/i.exec(current);
+ var self=srcPeerDiscourseFrame(correction?correction[1]:current);
+ // Carry only a verified self-correction into another statement about
+ // that same subject. No saved verdict or record changes here.
+ if(!previous&&turns.length===3&&self&&self.kind==='affect'&&(correction||self.time==='now')){
+  var earlier=srcPeerDiscourseFrame(turns[0]);
+  var amended=/^(?:Actually|I mean|To be clear),\s+(.+)$/i.exec(String(turns[1]||'').trim());
+  var revised=amended&&srcPeerDiscourseFrame(amended[1]);
+  if(earlier&&revised&&earlier.kind==='affect'&&revised.kind==='affect'&&
+     earlier.topic===revised.topic&&revised.topic===self.topic&&earlier.tense===revised.tense&&
+     (earlier.affect!==revised.affect||earlier.polarity!==revised.polarity))previous=revised;
+ }
+ var sayFeeling=function(f){
+  return (f.polarity==='negative'?(f.tense==='past'?'didn’t feel':'don’t feel'):(f.tense==='past'?'felt':'feel'))+' '+f.affect+' about '+f.spokenTopic;
+ };
+ var answer=function(kind,line,support){return {kind:kind,line:line,support:support||current};};
+ var pair=turns.slice(-2).join('\n');
+ // Resolve "it" only after two consecutive, explicit, same-subject
+ // self-reports. The last statement still owns tense and polarity.
+ if(turns.length===3&&previous&&previous.kind==='affect'){
+  var earlierRef=srcPeerDiscourseFrame(turns[0]);
+  var ref=/^((?:Actually, |I mean, |To be clear, )?(?:Now )?I (?:now )?(?:feel|felt|do not feel|did not feel|don't feel|didn't feel) [^.!?:;]+ about )it\.?$/i.exec(current.replace(/’/g,"'"));
+  if(earlierRef&&earlierRef.kind==='affect'&&earlierRef.topic===previous.topic&&
+     /^(?:the|my) [a-z-]+$/i.test(previous.topic)&&
+     !/ (?:thing|stuff|one|other|same|rest|past|future|everything|nothing)$/i.test(previous.topic)&&ref){
+   var named=ref[1]+previous.topic+'.';
+   var rev=/^(?:Actually|I mean|To be clear),\s+(.+)$/i.exec(named);
+   var resolved=srcPeerDiscourseFrame(rev?rev[1]:named);
+   if(resolved&&resolved.kind==='affect'&&(!rev||
+     (resolved.tense===previous.tense&&(resolved.affect!==previous.affect||resolved.polarity!==previous.polarity)))){
+    return answer(rev?'correction':'referent',(rev?(/^I mean,/i.test(current)?'I see. ':'Got it. '):'')+'You '+sayFeeling(resolved)+'.',turns.join('\n'));
+   }
+  }
+ }
+ if(correction){
+  // Explicit correction of the current topic. Do not replay the replaced
+  // feeling, nor assert that an earlier event or record was erased.
+  if(previous&&previous.kind==='affect'&&self&&self.kind==='affect'&&
+    previous.topic===self.topic&&previous.tense===self.tense&&
+    (previous.affect!==self.affect||previous.polarity!==self.polarity))
+   return answer('correction',(/^I mean,/i.test(current)?'I see. ':'Got it. ')+'You '+sayFeeling(self)+'.',pair);
+  // Attribution is explicit; do not turn another person's report into
+  // an inference about the speaker. Only a named relationship, not an
+  // unresolved third-person pronoun, can be corrected here.
+  var other=/^my (sister|brother|mother|father|friend|partner|colleague|teacher|manager|child|son|daughter|neighbor|neighbour) (felt|feels) (.+)$/i.exec(correction[1]);
+  if(other&&previous&&previous.kind==='affect'){
+   var attributed=srcPeerDiscourseFrame('I '+(other[2].toLowerCase()==='felt'?'felt':'feel')+' '+other[3]);
+   if(attributed&&attributed.topic===previous.topic&&attributed.tense===previous.tense&&attributed.polarity==='positive')
+    return answer('attribution','Your '+other[1]+' '+other[2]+' '+attributed.affect+' about '+attributed.spokenTopic+'.',pair);
+  }
+  return null;
+ }
+ if(previous&&self&&previous.kind==='affect'&&self.kind==='affect'){
+  if(previous.topic===self.topic&&previous.tense==='past'&&self.time==='now'&&self.tense==='present'&&
+     previous.polarity==='positive'&&self.polarity==='positive'&&previous.affect!==self.affect)
+   return answer('transition','You '+sayFeeling(previous)+'. Now you feel '+self.affect+'.',pair);
+  if(previous.topic!==self.topic&&self.time!=='now')
+   return answer('current','You '+sayFeeling(self)+'.',current);
+ }
+ if(previous&&self&&previous.kind==='task'&&self.kind==='task'&&self.task&&previous.task){
+  // Two explicitly named tasks are sufficient when they agree exactly.
+  // A pronoun alone is not: the three-turn rule still owns that case.
+  if(previous.stage==='intention'&&/^(wanted|planned|hoped|intended|meant)$/.test(previous.stance)&&
+    previous.task===self.task&&(self.stage==='progress'||self.stage==='outcome'))
+   return answer('task_progress','You '+previous.stance+' to '+previous.action+' '+previous.spokenTopic+
+    ', and you’ve '+(self.stage==='outcome'?self.stance+' it':self.stance==='continued'?'kept working on it':self.stance==='began'?'begun':'started')+'.',pair);
+  if(previous.task!==self.task&&self.stage==='progress')
+   return answer('current','You '+self.stance+' '+self.gerund+' '+self.spokenTopic+'.',current);
+ }
+ // Preserve a possible action as possible. Reuse the task parser for the
+ // action/object grammar; the modal is not interpreted as an intention,
+ // completed event or suggestion. A prior topical frame is required here.
+ var modal=/^I (might|may) (.+?)\.?$/i.exec(current);
+ if(previous&&modal){
+  var candidate=srcPeerDiscourseFrame('I wanted to '+modal[2]);
+  // Modal-only actions: reuse the bounded object parser without treating
+  // the possible action as a completed or intended task.
+  if(!candidate){
+   var extra=/^(cancel|reschedule|attend) (.+)$/i.exec(modal[2]);
+   var parsed=extra&&srcPeerDiscourseFrame('I wanted to check '+extra[2]);
+   if(parsed&&parsed.kind==='task'){
+    var action=extra[1].toLowerCase();
+    candidate={kind:'task',action:action,task:action+' '+parsed.task.slice('check '.length),spokenTopic:parsed.spokenTopic};
+   }
+  }
+  if(candidate&&candidate.kind==='task'){
+   // Link an explicitly stated current feeling to a possible
+   // action on the exact same named subject. Never infer a cause or decision.
+   if(previous.kind==='affect'&&previous.tense==='present'&&previous.polarity==='positive'&&
+      candidate.task===candidate.action+' '+previous.topic)
+    return answer('uncertainty','You '+sayFeeling(previous)+', and you '+modal[1].toLowerCase()+' '+candidate.action+' it.',pair);
+   return answer('uncertainty','You '+modal[1].toLowerCase()+' '+candidate.action+' '+candidate.spokenTopic+'.',current);
+  }
+ }
+ return null;
+}
+
+
+/* A longer explicit trajectory. Every intervening proposition must name
+   exactly the same task and describe its progress. One final "it" may be
+   resolved from that uninterrupted chain. No skip-over topic matching.
+   Keep the window bounded and express the progress without replaying
+   the transcript or implying a duration, cause, or unstated feeling. */
+/* Continue an uninterrupted chain of explicit self-corrections.
+   Every revision must refer to the same named subject and tense,
+   with a real change in the stated feeling or polarity. Never carry
+   a correction across another speaker, a topic boundary or a question.
+   The existing two-turn realization owns the final wording. */
+function srcPeerDiscourseRevisedChain(turns){
+ if(!Array.isArray(turns)||turns.length<4||turns.length>6)return null;
+ var first=srcPeerDiscourseFrame(turns[0]), previous=first, body='';
+ if(!first||first.kind!=='affect')return null;
+ for(var i=1;i<turns.length-1;i++){
+  var m=/^(?:Actually|I mean|To be clear),\s+(.+)$/i.exec(String(turns[i]||'').trim());
+  var next=m&&srcPeerDiscourseFrame(m[1]);
+  if(!next||next.kind!=='affect'||next.topic!==first.topic||next.tense!==first.tense||
+     (next.affect===previous.affect&&next.polarity===previous.polarity))return null;
+  previous=next;body=m[1];
+ }
+ var current=String(turns[turns.length-1]||'').trim();
+ var answer=srcPeerDiscourseNext([body,current]);
+ if(!answer||!/^(?:correction|transition)$/.test(answer.kind))return null;
+ return {kind:answer.kind,line:answer.line,support:turns.join('\n')};
+}
+
+
+/* Choose the longest contiguous valid correction suffix of the scoped
+   committed window. Do not skip intervening turns or include unrelated
+   preceding support. Existing window and evidence checks still apply. */
+function srcPeerDiscourseCorrectionSuffix(turns){
+ if(!Array.isArray(turns)||turns.length<4||turns.length>6)return null;
+ for(var i=0;i<=turns.length-4;i++){
+  var answer=srcPeerDiscourseRevisedChain(turns.slice(i));
+  if(answer)return answer;
+ }
+ return null;
+}
+
+function srcPeerDiscourseLong(turns){
+ if(!Array.isArray(turns)||turns.length<4||turns.length>6)return null;
+ var f=turns.map(srcPeerDiscourseFrame), first=f[0], last=f[f.length-1];
+ if(!first||!last||first.kind!=='task'||first.stage!=='intention'||!first.task||
+    !/^(wanted|planned|hoped|intended|meant)$/.test(first.stance)||
+    last.kind!=='task'||last.stage!=='outcome'||(!last.ref&&last.task!==first.task))return null;
+ var middle=f.slice(1,-1);
+ if(!middle.every(function(x,k){return x&&x.kind==='task'&&x.stage==='progress'&&x.task===first.task&&
+   (k===0?/^(started|began)$/.test(x.stance):x.stance==='continued');}))return null;
+ return {kind:'task_progress',line:'You '+first.stance+' to '+first.action+' '+first.spokenTopic+
+   '. You kept working on it, and you’ve '+last.stance+' it.',support:turns.join('\n')};
+}
+/* A question-shaped self-report is not a confirmed feeling. It is
+   appropriate to state our uncertainty without turning it into a new
+   probing question or interpreting the person's emotional state. */
+function srcPeerDiscourseQuestion(turns){
+ if(!Array.isArray(turns)||!turns.length)return null;
+ var current=String(turns[turns.length-1]||'').trim();
+ // A question about another person's feeling is not a self-report
+ // or a confirmed attribution. Require an exact preceding named subject.
+ var other=/^(?:Actually, |I mean, |To be clear, )?my (sister|brother|mother|father|friend|partner|colleague|teacher|manager|child|son|daughter|neighbor|neighbour) (felt|feels) ([^?]+)\?$/i.exec(current);
+ if(other&&turns.length>=2){
+  var prior=srcPeerDiscourseFrame(turns[turns.length-2]);
+  var verb=other[2].toLowerCase(), named=srcPeerDiscourseFrame('I '+(verb==='felt'?'felt':'feel')+' '+other[3]);
+  if(prior&&named&&prior.kind==='affect'&&named.kind==='affect'&&
+     named.topic===prior.topic&&named.tense===prior.tense&&named.polarity==='positive')
+   return {kind:'uncertainty_question',line:'I’m not sure if you mean your '+other[1].toLowerCase()+' '+verb+' '+named.affect+' about '+named.spokenTopic+'.',support:current};
+ }
+ if(!/^I (?:feel|felt) [^?]+\?$/i.test(current))return null;
+ var f=srcPeerDiscourseFrame(current.slice(0,-1));
+ if(!f||f.kind!=='affect'||f.polarity!=='positive')return null;
+ return {kind:'uncertainty_question',line:'I’m not sure if you mean you '+(f.tense==='past'?'felt':'feel')+' '+f.affect+' about '+f.spokenTopic+'.',support:current};
+}
+
+function srcPeerDiscourseDefersAsk(h){
+ return !!h&&typeof h.sp==='string'&&/^contrast\|discourse\|(?:transition|correction|attribution|uncertainty_question|referent)\|/.test(h.sp);
+}
+/* WHEN AN UNASKED QUESTION GIVES WAY, read by srcPaint, 4 December. Each
+   reason is a turn the Stage 0 conversation (tests/srcai-companion-stage0.js)
+   showed being answered with the next family question:
+   - the person asked their own question: "Do you think that is weird?" got
+     "Got it." because the ask move had run out of wordings and the pool
+     stood behind it;
+   - they apologised, or said goodbye: neither is a cue to excavate;
+   - they changed the subject: srcTurnCommit moves SRC_FROM to the turn that
+     shifted, so a conversation that starts on this turn is a new one;
+   - Source AI's own last reply was already a question: "And then what
+     happened?", "When else does this show up for you?", "What did you want
+     to do instead?" ran four turns in a row, which is an interview;
+   - a composer has something to say about this turn, which is about what
+     was just said and not about a seat counted three turns ago;
+   - and the vetted question is empty, which used to leave the ask move to
+     say a bare acknowledgement under an ask key.
+   The question is still offered on any other turn, so a seat that keeps
+   coming back is still asked about, one turn in two at most. */
+var SRC_ASK_BYE=/\b(?:bye|goodbye|good ?night|gotta go|got to go|have to go|need to go|talk (?:to you )?later|see you|ttyl)\b/i;
+var SRC_ASK_SORRY=/\b(?:sorry|apologi[sz]e|apologies)\b/i;
+function srcAskStepsAside(turn,heard){
+ var latest=srcLatestUserTurn(); if(!latest)return false;
+ var t=String(latest.t||'');
+ if(t.indexOf('?')>=0||SRC_ASK_SORRY.test(t)||SRC_ASK_BYE.test(t))return true;
+ if(latest.a>0&&SRC_FROM===latest.a)return true;
+ for(var i=SRC_CHAT.indexOf(latest)-1;i>=0;i--){var r=SRC_CHAT[i];
+  if(r.w!=='src')continue;
+  if(/^ask\|/.test(r.key||'')||/\?\s*$/.test(r.q||''))return true;
+  break;}
+ if(/^(?:contrast|event|whole)\|/.test(srcHeardLines(false).sp||''))return true;
+ /* a question already asked in this conversation is not one to ask again:
+    srcPick skips a said line and the pool stood in under an ask key. The
+    Space (SRC_SPACE, what srcAskBuild returns once every candidate fails)
+    is still said once, round SK, and the turn after it is listened to,
+    which is this same test: it has been said. */
+ var ask=srcAskVetted(turn,heard);
+ return !ask||srcSaidBefore().some(function(s){return s.indexOf(ask)>=0;});
+}
 function srcHeardLines(noAsk){
  if(noAsk)return {lines:SRC_QUIET_HEARD.slice(), sp:''};
  var t=null, done=[], pend=null, previous=null, latest=null;
@@ -4129,6 +5084,27 @@ function srcHeardLines(noAsk){
  if(!latest||latest!==srcLatestUserTurn())return {lines:SRC_HEARD.slice(),sp:''};
  var prior=srcPeerAdjacent(previous,latest,ST_TEXT,SRC_FROM);
  var peer=t&&!srcSafe(t)?srcPeerContrast(t,prior):'';
+ var relation=!peer&&t&&!srcSafe(t)?srcPeerRelation(t):null;
+ if(relation&&relation.kind==='contrast'&&srcVetSay(relation.line,{text:t,ledger:evLedger(t,[],{})},null).ok)peer=relation.line;
+ if(!peer&&t&&prior&&!srcSafe(t)){
+  var link=srcPeerAdjacentRelation(t,prior);
+  if(link&&srcVetSay(link.line,{text:prior+'\n'+t,ledger:evLedger(t,[],{})},null).ok)peer=link.line;
+ }
+ // A compositional discourse answer is the next listening fallback.
+ // Existing accepted direct replies retain priority. The exact support
+ // window is vetted locally, and the existing reply lifecycle owns speech.
+ if(!peer){
+  var fullWindow=srcPeerDiscourseWindow(SRC_CHAT,ST_TEXT,SRC_FROM,6), windowRows=fullWindow.slice(-3);
+  var discourse=srcPeerDiscourseCorrectionSuffix(fullWindow)||srcPeerDiscourseLong(fullWindow)||srcPeerDiscourseCompose(windowRows)||srcPeerDiscourseNext(windowRows)||srcPeerDiscourseQuestion(windowRows);
+  if(discourse){
+   var dk='contrast|discourse|'+discourse.kind+'|'+discourse.line.toLowerCase();
+   if(!done.some(function(r){return r.sp===dk;})&&srcVetSay(discourse.line,{text:discourse.support,ledger:evLedger(t,[],{})},null).ok)
+    return {lines:[discourse.line].concat(SRC_HEARD),sp:dk};
+  }
+ }
+ // Prefer a grounded conversational rendering, never bypass the original vet.
+ var spoken=srcPeerSpeakableContrast(t,peer);
+ if(spoken!==peer&&srcVetSay(spoken,{text:prior?prior+'\n'+t:t,ledger:evLedger(t,[],{})},null).ok)peer=spoken;
  var peerKey='contrast|'+peer.toLowerCase();
  if(peer&&!done.some(function(r){return r.sp===peerKey;})&&
     srcVetSay(peer,{text:prior?prior+'\n'+t:t,ledger:evLedger(t,[],{})},null).ok)
@@ -4425,15 +5401,23 @@ function srcVerdictHtml(){
  var L=srcLedgerNow(), k=SRC_LEDGER_K+'\u0000'+JSON.stringify(SRC_VERDICTS)+'\u0000'+SRC_VFIX+'\u0000'+S.theme;
  if(k===SRC_VK)return SRC_VH;
  var ctx={text:srcConvText(), ledger:L}, rows='';
- var vet=function(line,seat){return srcVetSay(line,ctx,seat).ok?line:'';};
+ /* and then the one door, Stage 5. The rows are a standing control beside
+    the person's own buttons, not a reply to their newest turn, so their
+    newest turn and Move on are not read against them: a row asking "Does
+    that fit?" is how a person turns a reading down at all */
+ var vet=function(line,seat){
+  return srcVetSay(line,ctx,seat).ok&&srcLineOk(line,srcTalkCtx({target:seat, passed:false, last:''}))?line:'';};
  (L.order||[]).forEach(function(seat){
   var c=L.claims[seat]; if(!c||!(c.mentions>0))return;
   var w=srcQuote(c.words), said=w?vet(srcMirror(w),seat):''; if(!said)return;
   var a=c.verdict?c.verdict.v:'', st=a&&SRC_VSTAT[a]?vet(SRC_VSTAT[a],seat):'';
   /* fact after a yes or a correction; a guess, with its question, before;
      after a no, nothing about a place at all */
-  var at=a==='yes'?vet('It lands '+srcPlace(c.band)+'.',seat)
-   :(a==='no'||a==='fix'?'':vet(srcGuessAt(c.band)+' Does that fit?',seat));
+  /* NO GUESSED PLACE ON THE ROW, 5 December, the owner: "doesn't need to
+     guess the person's body location. It needs to ask them." The row asks
+     whether the word is theirs; where it sits is said only once their own
+     words placed it (c.placed), and asked in the conversation, never here */
+  var at=(a==='yes'&&c.placed)?vet('It lands '+srcPlace(c.band)+'.',seat):'';
   if(!at&&!a)at=vet('Does that sound like you?',seat);
   var b=function(v,on){return '<button type="button" class="ob-a'+(on?' on':'')+'" aria-pressed="'+!!on
    +'"'+(STV.unsaved?' disabled':'')+' data-srcv="'+v+'" data-seat="'+esc(seat)+'">'+SRC_VBTN[v]+'</button>';};
@@ -5254,6 +6238,59 @@ var ST_FLD_IC={speed:'<path d="M4.5 16a7.5 7.5 0 0 1 15 0"/><path d="M12 16l3.6-
  tone:'<path d="M4 12h1.5M8 8.5v7M12 5.5v13M16 9v6M20 11v2"/>',
  /* a speech bubble, for the fourth cell below */
  voice:'<path d="M4 7.5a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v5a3 3 0 0 1-3 3h-6.5l-3.8 2.8v-2.8H7a3 3 0 0 1-3-3v-5z"/>'};
+/* ============================================================
+   THE SETTINGS ROW, ONE COPY FOR TWO PANELS, 4 December. His words: "the
+   quick release should also have the same audio functionality as a normal
+   release: speed, patterns, audio, voice." Those four were written inline in
+   stRelPanel, once, for the ordinary Release, so the Quick Release panel
+   above it (ui/quickrelease.js, qrPanelHtml) offered Text and a disabled
+   Audio instead. Lifted out here so both panels print the same cells off the
+   same preferences, and the ordinary row's markup is unchanged byte for
+   byte. pre is the id prefix: 'str' for the ordinary row, 'qr' for Quick
+   Release, never 'rel', which #rel's own card owns (the A SEPARATE ID note
+   in stRelPanel says why two copies of one id cannot share a document).
+   ============================================================ */
+/* one cell: its ring icon and word as one header, the control under it */
+function stFld(ic,word,control){
+ return '<label class="rel-field st-fld"><span class="st-fldh"><svg viewBox="0 0 24 24" aria-hidden="true">'+ST_FLD_IC[ic]+'</svg>'+word+'</span>'+control+'</label>';}
+function stSwFld(ic,word,name,id,on){
+ return '<div class="st-relsws st-fld" title="'+name+'"><span class="st-fldh" aria-hidden="true"><svg viewBox="0 0 24 24">'+ST_FLD_IC[ic]+'</svg>'+word+'</span>'+accTog(name,id,on,'')+'</div>';}
+function stPaceFld(pre){
+ return stFld('speed','Speed','<input type="number" id="'+pre+'pace" min="0.5" max="2" step="0.1" value="'+RUN.pace+'">');}
+/* the two sound cells, each behind the same gate that decides whether it can
+   play at all, so a browser with no audio prints neither */
+function stToneCan(){return typeof accTog==='function'&&typeof bedCan==='function'&&bedCan();}
+function stVoiceCan(){return typeof accTog==='function'&&typeof relVoiceCan==='function'&&relVoiceCan();}
+function stSoundFlds(pre){
+ return (stToneCan()?stSwFld('tone','Audio','Binaural tone',pre+'tone',typeof relToneOn==='function'&&relToneOn()):'')
+  +(stVoiceCan()?stSwFld('voice','Voice','Voice narration',pre+'voice',typeof relVoiceWanted==='function'&&relVoiceWanted()):'');}
+function stSoundN(){return (stToneCan()?1:0)+(stVoiceCan()?1:0);}
+/* the handlers, which were strpace's, strtone's and strvoice's own. Every
+   Speed field on the page is the one RUN.pace, so a change to one sets the
+   others in place rather than redrawing, which would take the focus off the
+   field a person is tabbing to. repaint redraws the panel after a switch, so
+   both panels' switches say the same thing. */
+function stSoundBind(root,pre,repaint){
+ var f;
+ if((f=root.querySelector('#'+pre+'pace')))f.onchange=function(){
+  RUN.pace=Math.max(0.5,Math.min(2,Math.round((+this.value||1)*10)/10));
+  RUN.speed=2.2/RUN.pace; this.value=RUN.pace;
+  var me=this;
+  ['strpace','qrpace'].forEach(function(id){var x=document.getElementById(id); if(x&&x!==me)x.value=RUN.pace;});};
+ /* Match Release: Guided excludes voice; Audiobook allows both. Save once. */
+ if((f=root.querySelector('#'+pre+'tone')))f.onclick=function(){
+  if(typeof relToneOn!=='function'||typeof uiSet!=='function')return;
+  relAudioSet('tone',!relToneOn());
+  if(typeof relRender==='function')relRender();
+  if(repaint)repaint();};
+ /* VOICE, the same pair of calls as Binaural just above, writing the one
+    preference the full card's own Voice switch already reads and writes
+    (relVoiceWanted/relAudioSet('voice',...)), 2 December. */
+ if((f=root.querySelector('#'+pre+'voice')))f.onclick=function(){
+  if(typeof relVoiceWanted!=='function'||typeof relAudioSet!=='function')return;
+  relAudioSet('voice',!relVoiceWanted());
+  if(typeof relRender==='function')relRender();
+  if(repaint)repaint();};}
 function stReframeDraft(){
  if(!srcHistoryAllowed(SRC_HISTORY_GRANT)||STV.unsaved||ST_TEXT.trim())return null;
  return srcCheckingReframe(CURP,STV.lastT,true);
@@ -5272,8 +6309,28 @@ function stRelPanel(){
     with the bank's own foot bar, the "button level with Bank" goal of
     0ba711c8 held by the frame rather than by fitting. stRelSize and
     stRelGripWire stay defined, uncalled; the strelh key is orphaned. */
- o+=stMark('r','Release','release','st-rlhd')
-  +'<div class="st-rlmid">';
+ /* Quick Release belongs above the existing ordinary controls. The preview
+    is inert until approved generation and usage authority exist.
+    A WORKED EXAMPLE SHOWS IT, DISABLED, 5 December, P0, his words: "when I
+    go to profile and load up a profile, the quick release and the release
+    options are not there. However, if I switch just back to profile default,
+    it returns." Every name in the profile picker but Profile is a worked
+    example (loadP marks it, engine/showonly.js), and this line was gated on
+    !showOnly(), so the whole panel and the Speed, Patterns, Audio and Voice
+    row under it were deleted the moment one was picked, which read as the
+    feature breaking. The 16 October ruling that put the gate here asks the
+    opposite of a missing panel: "it allows people to see the patterns. But
+    not run them... see what you're missing." So the panel draws on every
+    profile and the refusal is the one qrGoReady already carried and nothing
+    ever showed: on an example Go is disabled with "Open your own profile to
+    use Quick Release." beside it, and qrGo asks qrGoReady again on the press,
+    so a re-enabled button still runs nothing. The ordinary Release button
+    keeps its preview line on an example (showNote, below), untouched. */
+ var qrPrevious=e.querySelector('#qr-limit'), qrDraft=e.querySelector('#qr-text');
+ var qrVisible=typeof qrPanelHtml==='function';
+ o+=(qrVisible?'':stMark('r','Release','release','st-rlhd'))
+  +'<div class="st-rlmid">'
+  +(qrVisible?qrPanelHtml(CURP,qrPrevious?+qrPrevious.value:25,M.sel.length,qrDraft?qrDraft.value:''):'');
  /* THE SENTENCE IS GONE, round of 29 October, his words: "get rid of the text
     that says nothing is held above the line yet." Run release still carries
     its own disabled state with nothing to release; this panel is simply
@@ -5377,9 +6434,12 @@ function stRelPanel(){
      number fields beside it, and a person who cares sets it once there
      and it holds for a run started from here too, the same way the
      Narrator pick already does. */
-  +(showOnly()?'':(function(){
-   var fldn=2+(typeof bedCan==='function'&&bedCan()?1:0)+(typeof relVoiceCan==='function'&&relVoiceCan()?1:0);
-   return '<div class="rel-fields st-fields" style="--fldn:'+fldn+'">';})()
+  /* AND THE ROW DRAWS ON A WORKED EXAMPLE TOO, 5 December, the same P0 as
+     Quick Release above: the row was gated on showOnly() as well, so loading
+     an example took the release options away with the panel. Nothing in it
+     touches the record: pace, dose, Audio and Voice are run preferences
+     (RUN, uiSet), and the run they set is refused by its own button. */
+  +('<div class="rel-fields st-fields" style="--fldn:'+(2+stSoundN())+'">'
    /* PACE READ RUN SPEED ALREADY ON THE CARD, round LY, his words then:
       "run speed instead of pace." This panel never got that update; round
       of 29 October his words made it plain it still said Pace, so it now
@@ -5397,9 +6457,9 @@ function stRelPanel(){
       .st-fld cell, the same width (a three column grid in the shell), a
       ring icon and its word as one header, and the control under it in one
       40px band, so the row reads as three equal settings. Ids, values and
-      the clamps below are untouched. */
-   +'<label class="rel-field st-fld"><span class="st-fldh"><svg viewBox="0 0 24 24" aria-hidden="true">'+ST_FLD_IC.speed+'</svg>Speed</span>'
-   +'<input type="number" id="strpace" min="0.5" max="2" step="0.1" value="'+RUN.pace+'"></label>'
+      the clamps below are untouched. The cells are stFld, stPaceFld and
+      stSoundFlds since 4 December, shared with Quick Release. */
+   +stPaceFld('str')
    /* PATTERNS, round of 29 October, overriding the 17 October ruling below
       kept for the record: his words then were that Times said is the
       card's own word for the allowance's real unit, not Patterns, because
@@ -5409,9 +6469,7 @@ function stRelPanel(){
       (ui/release.js) now read Patterns; a mismatch between the two was
       the thing the earlier rename existed to prevent, so both still
       agree, only on the opposite word. */
-   +'<label class="rel-field st-fld"><span class="st-fldh"><svg viewBox="0 0 24 24" aria-hidden="true">'+ST_FLD_IC.dose+'</svg>Patterns</span>'
-   +'<input type="number" id="strdose" min="1" max="'+stDoseMax()+'" step="1" value="'+RUN.dose+'"></label>'
-   +((typeof accTog==='function'&&typeof bedCan==='function'&&bedCan())
+   +stFld('dose','Patterns','<input type="number" id="strdose" min="1" max="'+stDoseMax()+'" step="1" value="'+RUN.dose+'">')
     /* title HERE, ON THE WRAPPER, 10 November: the standing-up switch now
        hides its own visible label (head.html's own rule, same round) to
        fit the one-line row his words asked for, the same move every pill
@@ -5422,14 +6480,12 @@ function stRelPanel(){
        tooltip of its own once it is off screen. */
     /* its header is printed here like the other two now, so accTog's own
        label is hidden in the shell and the switch's aria-label names it */
-    ?'<div class="st-relsws st-fld" title="Binaural tone"><span class="st-fldh" aria-hidden="true"><svg viewBox="0 0 24 24">'+ST_FLD_IC.tone+'</svg>Audio</span>'+accTog('Binaural tone','strtone',typeof relToneOn==='function'&&relToneOn(),'')+'</div>':'')
    /* VOICE, its own cell, 2 December: see THE BINAURAL TOGGLE MOVES INTO
       THIS SAME ROW above for the reason it is here and not a new row, and
       VOICE JOINS IT HERE for why. Same gate shape as Binaural's own
       (relVoiceCan, not bedCan), same accTog/strtone pattern, its own id
-      so the two switches cannot collide. */
-  +((typeof accTog==='function'&&typeof relVoiceCan==='function'&&relVoiceCan())
-    ?'<div class="st-relsws st-fld" title="Voice narration"><span class="st-fldh" aria-hidden="true"><svg viewBox="0 0 24 24">'+ST_FLD_IC.voice+'</svg>Voice</span>'+accTog('Voice narration','strvoice',typeof relVoiceWanted==='function'&&relVoiceWanted(),'')+'</div>':'')
+      so the two switches cannot collide. Both cells are stSoundFlds. */
+   +stSoundFlds('str')
   +'</div>')
   /* ENABLED ON A SELECTION, NOT ON A PRICE, so a spent allowance still
      reaches the card that refuses it and says why. */
@@ -5463,6 +6519,8 @@ function stRelPanel(){
      +(M.sel.length===1?' address':' addresses')+' ticked above"':' disabled')+'>Release'
     +(M.sel.length?'<b class="st-gon" aria-hidden="true">'+M.sel.length+'</b>':'')+'</button>')+'</div>';
  e.innerHTML=o;
+ if(qrVisible&&typeof qrPanelBind==='function')qrPanelBind(e,function(){return CURP;},
+  function(){return stRelModel().sel.map(function(n){return n.i;});});
  /* lit from within, in the heaviest selected seat's colour, as bright as
     that address is heavy. Round HX, B, which he did not strike.
 
@@ -5485,25 +6543,11 @@ function stRelPanel(){
  /* the card's own clamps, so a value typed here cannot be one the card
     would refuse */
  var f;
- if((f=document.getElementById('strpace')))f.onchange=function(){
-  RUN.pace=Math.max(0.5,Math.min(2,Math.round((+this.value||1)*10)/10));
-  RUN.speed=2.2/RUN.pace; this.value=RUN.pace;};
  if((f=document.getElementById('strdose')))f.onchange=function(){
   RUN.dose=Math.max(1,Math.min(stDoseMax(),Math.round(+this.value)||1)); this.value=RUN.dose;};
- /* Match Release: Guided excludes voice; Audiobook allows both. Save once. */
- if((f=document.getElementById('strtone')))f.onclick=function(){
-  if(typeof relToneOn!=='function'||typeof uiSet!=='function')return;
-  relAudioSet('tone',!relToneOn());
-  if(typeof relRender==='function')relRender();
-  stRelPanel();};
- /* VOICE, the same pair of calls as Binaural just above, writing the one
-    preference the full card's own Voice switch already reads and writes
-    (relVoiceWanted/relAudioSet('voice',...)), 2 December. */
- if((f=document.getElementById('strvoice')))f.onclick=function(){
-  if(typeof relVoiceWanted!=='function'||typeof relAudioSet!=='function')return;
-  relAudioSet('voice',!relVoiceWanted());
-  if(typeof relRender==='function')relRender();
-  stRelPanel();};
+ /* Speed, Audio and Voice, on both panels, through the one binder */
+ stSoundBind(document,'str',stRelPanel);
+ if(qrVisible)stSoundBind(e,'qr',stRelPanel);
  var reframe=document.getElementById('srcdraftreframe');
  if(reframe)reframe.onclick=function(){
   var current=stReframeDraft();
@@ -6253,6 +7297,7 @@ function stMic(){
  /* the Insight well's button holds its own recogniser (ui/stksay.js); Talk
     pressed here takes the microphone back, so two never run at once */
  if(typeof stkSayCut==='function'&&stkSayCut()){ STK_SAY.line=''; try{ stkSayPaint(); }catch(e){} }
+ if(typeof sumTalkCut==='function')sumTalkCut();
  if(ST_REC&&ST_LISTEN){ ST_WANT_LISTEN=false; srcVoiceReconcilePeer(); ST_REC.stop(); ST_LISTEN=false; ST_LISTEN_T0=null; stMicSilentDisarm(); stRender(); return; }
  /* Chat pressed from a box Type instead opened goes back to the
     conversation, so the two never both write the entry (see stType). Only
@@ -6606,6 +7651,34 @@ function srcVoiceReconcilePeer(){
    Use small pitch-preserving changes only for spontaneous, current peer
    speech. Keep requests, safety, history and explicit playback at the
    provider's original rate. Never send new information to the provider. */
+/* Fixed provider delivery follows the reply's structure, not an inferred
+   mood. Safety, history, narration and explicit playback retain frame. */
+function srcPeerVoiceStyle(ticket,text,o){
+ o=o||{};
+ if(!ticket||o.force||o.rest||o.quiet||o.historyGrant||ticket.q!==text||!String(text||'').trim())return 'frame';
+ if(/^ask\|/.test(ticket.key||'')&&/\?$/.test(text))return 'peer_question';
+ var mark=String(ticket.sp||'');
+ // Composed, vetted multi-clause replies carry a different exact marker.
+ // Select delivery from that reply alone, never from an inferred feeling.
+ if(ticket.key==='say|'&&!/\?/.test(text)){
+  var reflectKinds=['contrast','transition','task_progress'];
+  if(reflectKinds.some(function(k){return mark==='contrast|discourse|'+k+'|'+text.toLowerCase();})||
+     (mark==='contrast|discourse|uncertainty|'+text.toLowerCase()&&/, and you (?:might|may) /i.test(text)))
+   return 'peer_reflect';
+ }
+ if(mark==='contrast|'+text.toLowerCase()||
+    (mark==='whole|'+text.toLowerCase()&&/\b(?:but|yet|instead|part of you)\b/i.test(text)))return 'peer_reflect';
+ if(!/[?]/.test(text)&&String(text).trim().split(/\s+/).length<=6)return 'peer_brief';
+ return 'peer';
+}
+/* Old servers reject an unknown style before charging. Retry once on a
+   current reply only; never retry quota, provider, or authentication errors. */
+function srcPeerVoiceRequest(text,style,current,send){
+ return Promise.resolve(send(text,style)).then(function(r){
+  if(style!=='frame'&&r&&!r.ok&&r.status===400&&!r.late&&current())return send(text,'frame');
+  return r;
+ });
+}
 function srcPeerCadence(ticket,text,o){
  o=o||{};
  if(!ticket||o.force||o.rest||o.quiet||o.historyGrant||ticket.q!==text)return 1;
@@ -6630,6 +7703,14 @@ function stSrcSpeak(line,o){
  if(peerTicket&&!o.force&&!srcPeerVoiceCurrent(peerTicket)){fin(false); return;}
  if(historyGrant&&!srcHistoryAllowed(historyGrant)){fin(false); return;}
  var text=String(line==null?srcSayNow():line).trim(); if(!text){ fin(false); return; }
+ /* THE VOICE'S OWN LOCK, Stage 5. Every line spoken is read through the one
+    check first, as talk unless the caller says it is a reading (the Insight
+    well, the Summary's talk, the intro's worked example). A line that is held
+    is not spoken and nothing is said in its place. The safety door is never
+    read: under it, or with force (the crisis line, srcPaint), the line is
+    spoken straight, because a fault in the check may only ever silence
+    Source AI, never the door to help. */
+ if(!o.force&&!stSafe()&&!srcLineOk(text,o.kind&&o.kind!=='talk'?{kind:o.kind}:srcTalkCtx())){ fin(false); return; }
  /* a press with no line given speaks what srcSayNow chose: if that was the
     opener and the voice never plays it, the next press may say it again,
     and every other line it chose is remembered so it is not said twice
@@ -6677,7 +7758,10 @@ function stSrcSpeak(line,o){
   fin(false);
  };
  var request;
- try{request=authVoice(text,'frame');}
+ try{request=srcPeerVoiceRequest(text,srcPeerVoiceStyle(peerTicket,text,o),function(){
+  return seq===SRC_VOICE.seq&&(!peerTicket||srcPeerVoiceCurrent(peerTicket))&&
+   (!historyGrant||srcHistoryAllowed(historyGrant))&&!(ST_LISTEN&&ST_LIVE&&String(ST_LIVE).trim());
+ },authVoice);}
  catch(e){requestFailed(); return;}
  Promise.resolve(request).then(function(r){
   if(seq!==SRC_VOICE.seq){ fin(false); return; }
@@ -6726,6 +7810,9 @@ function stSrcSpeak(line,o){
      and still holds the recording, but the face never hears it, because
      hearing a voice is what wakes the face for good (srcface.js, voice). */
   if(window.SrcFace&&!o.rest)window.SrcFace.voice(a,text);
+  /* and the bed and the effects step back while it is heard (sndDuckEl,
+     ui/sound.js), read off this element's own playing and stopping */
+  if(typeof sndDuckEl==='function')sndDuckEl(a);
   SRC_VOICE.said=text; SRC_VOICE.endAt=0;
   var played=false;
   SRC_VOICE.finish=function(){fin(played);};

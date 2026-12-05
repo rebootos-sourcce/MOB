@@ -118,6 +118,17 @@ BROWSER = {
     'srcintro':      ('node tests/srcintro.js', 20),
     'sniffpage':     ('node tests/sniffpage.js', 20),
     'srcchat':       ('node tests/srcchat.js', 20),
+# Stage 5, one safety check on every line Source AI shows, speaks or reads,
+# extended from 2 of 12 render sites to all of them, 4 December. srclinepage
+# is the real-browser half (srcline itself runs headless, in gates-fast);
+# added to deploy.yml's gates-browser matrix but left out of this registry
+# the day it landed, failing R2 on the very next build.
+    'srclinepage':   ('node tests/srclinepage.js', 20),
+# Stage 7, Source AI's written replies, 5 December: the real-browser half
+# (srcmodel runs headless in gates-fast). The same miss as srclinepage above,
+# made again: added to the gates-browser matrix and not here, and R2 failed
+# gates-fast on the pull request's first run.
+    'srcmodelpage':  ('node tests/srcmodelpage.js', 20),
     'source-alpha-flow': ('node tests/source-alpha-flow.js', 20),
     'practitioner':  ('node tests/practitioner.js', 20),
     'release-screen': ('node tests/release-screen.js', 20),
@@ -129,7 +140,9 @@ BROWSER = {
 # (tests/ownbirth.js). Real Chromium gate, wired the same day it was written.
     'ownbirth': ('node tests/ownbirth.js', 20),
     'insightread': ('node tests/insightread.js', 20),
+    'source-insight-conversation': ('node tests/source-insight-conversation.js', 20),
     'insightrail': ('node tests/insightrail.js', 20),
+    'insharm': ('node tests/insharm.js', 20),
     'affirm': ('node tests/affirm.js', 20),
 # avState() calling wholeOf() for the Avatar page's own hero percent, 21
 # November (tests/avatarwhole.js, commit 8ec9e4cf). Real Chromium gate,
@@ -150,6 +163,9 @@ BROWSER = {
     'dailyui':       ('node tests/dailyui.js', 20),
     'becoming':      ('node tests/becoming.js', 20),
     'loopui':        ('node tests/loopui.js', 20),
+# Source AI talking in place on the Summary, 30 November (tests/sumtalk.js),
+# wired into gates-report beside loopui the day it landed on main.
+    'sumtalk': ('node tests/sumtalk.js', 20),
     'personas-tier': ('node tests/personas-tier.js', 20),
     'valuefeltui':   ('node tests/valuefeltui.js', 20),
 # the record tells the truth, achievements Block 1 (tests/record.js): the
@@ -239,6 +255,22 @@ BROWSER = {
 # the #whats-running card's renderer, run for real, 3 December
 # (tests/whats-running-card.js). Report only until three green runs.
     'whats-running-card': ('node tests/whats-running-card.js', 20),
+# End charges only what was said (tests/protocol.js), 4 December, the Release
+# flagship's start gate, plan R1.4. Run only inside functional until now, so
+# only at night; on every push from this day, in gates-browser.
+    'protocol':      ('node tests/protocol.js', 20),
+# Quiet stills the release, the reminder stays out of a run (tests/relguards.js),
+# 4 December, the Release flagship. Report only until three green runs.
+    'relguards':     ('node tests/relguards.js', 20),
+# Exact heavy marks, End credits only what was reached, a rerun withdraws an
+# unmarked heavy mark, a reload settles as End, 5 December (tests/relwire.js).
+# Report only until three green runs.
+    'relwire':       ('node tests/relwire.js', 20),
+# Quick Release's own sweep and browser checks, moved from tools/ on 4 December
+# (Release plan R3.0). Report only until three green runs.
+    'quick-release-compose': ('node tests/quick-release-compose.js', 30),
+    'quick-release-usage':   ('node tests/quick-release-usage.js', 20),
+    'quick-release-browser': ('node tests/quick-release-browser.js', 20),
 }
 # THE DAY SMOKE SET, each one mutation-tested in BREAKS so a refactor cannot
 # silently return it to report only. OVERRIDDEN, 2 December, his words: "we'll
@@ -257,7 +289,7 @@ BROWSER = {
 ALWAYS_REQUIRED = ('boot', 'collide', 'funnel', 'monitor', 'safepage', 'storage', 'alpha-journey')
 # Ruled nightly by name, so a promotion cannot quietly put it back on every
 # push. Empty at alpha.
-NIGHTLY_ONLY = ('functional',)
+NIGHTLY_ONLY = ('functional', 'source-insight-conversation')
 GATE_JOBS = ['gates-fast', 'gates-browser']             # what gates-pass needs
 MATRIX_JOBS = ['gates-browser', 'gates-report']
 JOBS = ['gates-fast', 'gates-browser', 'gates-report', 'gates-pass',
