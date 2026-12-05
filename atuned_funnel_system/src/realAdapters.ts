@@ -197,11 +197,14 @@ export class RealVerificationAdapter implements VerificationAdapter {
     const engine = freshEngine();
     if (!input.addressIds?.length) throw new Error('verification requires real addressIds from the release');
     const rvAnswer = input.response; // RV_ANSWERS is the real engine's own list; VerificationStatus is kept aligned to it by hand, named in domain.ts
+    // releaseVerify now requires opt.session_id (5 Dec, round three): one
+    // answer per run, not one per address. This adapter has no separate run
+    // id of its own, so the release's own id is the run it answers for.
     const result = engine.releaseVerify(
       engine.practiceBlank(),
       rvAnswer,
       input.addressIds,
-      {},
+      { session_id: input.releaseId },
       new Date().toISOString(),
     );
     if (!result.ok) {
