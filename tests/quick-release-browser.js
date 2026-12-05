@@ -659,9 +659,16 @@ function ok(c,msg){if(c){pass++;console.log('PASS '+msg);}else{fail++;console.er
      const ix=PEOPLE.findIndex((x,i)=>i>0&&x);
      if(ix<0)return false;
      loadP(ix);setTab(TAB.IMPRINTS);render();stRelPanel();
-     return showOnly()&&!document.querySelector('#strel .qr-panel')&&!!document.querySelector('#strel .st-rlhd');
+     /* 5 December, P0: a worked example used to delete the panel and the
+        release options, which the owner saw as the feature vanishing. It
+        shows both now and runs neither: Go disabled with its own refusal,
+        and the ordinary Release still a preview line with no live button. */
+     const go=document.querySelector('#strel #qr-go'), why=document.getElementById('qr-unavailable');
+     return showOnly()&&!!document.querySelector('#strel .qr-panel')&&!!go&&go.disabled&&
+      !!why&&/your own profile/.test(why.textContent)&&!!document.querySelector('#strel .rel-fields')&&
+      !document.getElementById('strun');
     });
-    ok(example,tag+'worked example keeps ordinary refusal surface');
+    ok(example,tag+'worked example shows the panel and options, disabled, and runs nothing');
     await p.evaluate(()=>{loadP(0);setTab(TAB.STORY);render();stRelPanel();});
     ok(await p.locator('#strel .qr-panel').count()===0,tag+'panel removed outside Imprints');
     ok(errors.length===0,tag+'no page errors '+errors.join(' | '));

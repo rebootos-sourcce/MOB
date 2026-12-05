@@ -158,7 +158,7 @@ panel.bind({querySelector:q=>q==='#qr-limit'?select:note},()=>panel.p);
 panel.set({source:'free',left:3});select.onchange();
 ok('change reads current native allowance',note.a['data-tip'].startsWith('3 patterns left this week')&&note.a['data-tip'].includes('at most 3;')&&note.a['aria-label']==='Patterns. '+note.a['data-tip']);
 ok('panel is wired before ordinary release markup and binding after render',story.indexOf('qrPanelHtml(CURP')<story.indexOf('id="strun"')&&story.includes('qrPanelBind(e,function(){return CURP;}'));
-ok('ordinary action and worked example branch retained',story.includes('if(go)go.onclick=function(){')&&story.includes('srcStoryReleaseIntegrity(entry,ids).ok')&&story.includes("var qrVisible=!showOnly()"));
+ok('ordinary action and worked example branch retained',story.includes('if(go)go.onclick=function(){')&&story.includes('srcStoryReleaseIntegrity(entry,ids).ok')&&story.includes("var qrVisible=typeof qrPanelHtml==='function';")&&story.includes("showOnly()?showNote('release','st-show')"));
 ok('preview uses scoped responsive controls',sheet.includes('.qr-controls{display:grid;')&&sheet.includes('minmax(0,1fr)'));
 /* THE VOICE DECIDES THE MODE, read off qrGo's own body: one mode, from
    relVoiceOn, into the generator, the reviewer and the mount, so a script

@@ -6207,10 +6207,24 @@ function stRelPanel(){
     0ba711c8 held by the frame rather than by fitting. stRelSize and
     stRelGripWire stay defined, uncalled; the strelh key is orphaned. */
  /* Quick Release belongs above the existing ordinary controls. The preview
-    is inert until approved generation and usage authority exist. Worked
-    examples retain their existing Release heading and refusal. */
+    is inert until approved generation and usage authority exist.
+    A WORKED EXAMPLE SHOWS IT, DISABLED, 5 December, P0, his words: "when I
+    go to profile and load up a profile, the quick release and the release
+    options are not there. However, if I switch just back to profile default,
+    it returns." Every name in the profile picker but Profile is a worked
+    example (loadP marks it, engine/showonly.js), and this line was gated on
+    !showOnly(), so the whole panel and the Speed, Patterns, Audio and Voice
+    row under it were deleted the moment one was picked, which read as the
+    feature breaking. The 16 October ruling that put the gate here asks the
+    opposite of a missing panel: "it allows people to see the patterns. But
+    not run them... see what you're missing." So the panel draws on every
+    profile and the refusal is the one qrGoReady already carried and nothing
+    ever showed: on an example Go is disabled with "Open your own profile to
+    use Quick Release." beside it, and qrGo asks qrGoReady again on the press,
+    so a re-enabled button still runs nothing. The ordinary Release button
+    keeps its preview line on an example (showNote, below), untouched. */
  var qrPrevious=e.querySelector('#qr-limit'), qrDraft=e.querySelector('#qr-text');
- var qrVisible=!showOnly()&&typeof qrPanelHtml==='function';
+ var qrVisible=typeof qrPanelHtml==='function';
  o+=(qrVisible?'':stMark('r','Release','release','st-rlhd'))
   +'<div class="st-rlmid">'
   +(qrVisible?qrPanelHtml(CURP,qrPrevious?+qrPrevious.value:25,M.sel.length,qrDraft?qrDraft.value:''):'');
@@ -6317,7 +6331,12 @@ function stRelPanel(){
      number fields beside it, and a person who cares sets it once there
      and it holds for a run started from here too, the same way the
      Narrator pick already does. */
-  +(showOnly()?'':'<div class="rel-fields st-fields" style="--fldn:'+(2+stSoundN())+'">'
+  /* AND THE ROW DRAWS ON A WORKED EXAMPLE TOO, 5 December, the same P0 as
+     Quick Release above: the row was gated on showOnly() as well, so loading
+     an example took the release options away with the panel. Nothing in it
+     touches the record: pace, dose, Audio and Voice are run preferences
+     (RUN, uiSet), and the run they set is refused by its own button. */
+  +('<div class="rel-fields st-fields" style="--fldn:'+(2+stSoundN())+'">'
    /* PACE READ RUN SPEED ALREADY ON THE CARD, round LY, his words then:
       "run speed instead of pace." This panel never got that update; round
       of 29 October his words made it plain it still said Pace, so it now
