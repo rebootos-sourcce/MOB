@@ -1791,8 +1791,8 @@ function relCoolDown(){
     before anything reads the queue or the plan: the meter below, the write
     at every address, the log and the hits all read these two, so cutting
     them here is what keeps the money, the field and the card agreeing. An
-    address with at least one line said is written whole, because the engine
-    has one write per address and no half way state, and the book's own
+    address with at least one line said is written by the share of its keys
+    reached since 5 December (relWritePart, below), and the book's own
     reason for End still running the cooldown holds for an opened address:
     the space has to be filled whichever way the run ended. An address the run
     never reached is not written and not charged. A run that reached its end
@@ -1805,6 +1805,10 @@ function relCoolDown(){
     relReached narrows the queue when the run is planned; this is the guard
     for any route that reaches here with a queue wider than its plan. */
  var reached={}; settlement.keys.forEach(function(k){reached[String(k).split(':')[0]]=1;});
+ /* WHAT EACH ADDRESS WAS PLANNED AND WHAT IT REACHED, by half, read off the
+    plan before it is cut (relShare, below), so the write can credit the
+    keys reached and not the address whole */
+ var share=relShare(RUN.plan||[],settlement.keys);
  RUN.queue=RUN.queue.filter(function(n){return reached[n.i];});
  RUN.plan=settlement.keys.slice();
  /* what the finished card reports, fixed here: the two counts where the list
@@ -1828,7 +1832,18 @@ function relCoolDown(){
  var freed=0;
  RUN.queue.forEach(function(n){
   var w0=n.sq*10;                                   /* weights are 0 to 100 here */
-  var m=relWrite(RUN.queue,n,w0);
+  /* BY THE KEYS REACHED, 5 December (plan R3.2). This was relWrite, whole,
+     for every address with one line said, which the comment at END CHARGES
+     WHAT WAS REACHED above justified by the engine having "one write per
+     address and no half way state". relWritePart is that half way state:
+     the charge half scaled by the release keys reached at this address, the
+     install half by the reframe keys, so an End after the first release line
+     no longer writes the whole release and the whole reframe, and an End
+     before any reframe installs nothing. A run said to its end reaches every
+     key, both factors are one, and relWritePart leaves exactly what relWrite
+     wrote, which tests/relflagship.js holds byte for byte. */
+  var sh=share[n.i]||{lim:{r:1,of:1},tru:{r:1,of:1}};
+  var m=(typeof relWritePart==='function')?relWritePart(RUN.queue,n,w0,sh.lim,sh.tru):relWrite(RUN.queue,n,w0);
   freed+=Math.abs(m.d);
   /* a line marked heavy during the run marks its address Heavy before the
      finished card is drawn. The person already said the body answered there,
@@ -2247,6 +2262,22 @@ function relHeavyKeys(){return relHeavyMarks().map(function(m){return m.key;});}
    and refusing that mark as unsaid would tell them their own mark was not
    kept, which before this change it always was (the fold kept it as the
    block's head). */
+/* EACH ADDRESS'S SHARE OF ITS OWN PLAN THAT WAS REACHED, by half: lim is the
+   release keys, tru the reframe keys, each {r, of}, the shape relWritePart
+   takes. A run that reached every key is one at every address, both halves,
+   whatever the plan held: a plan the cap cut to release keys only still
+   wrote relWrite's whole install before this, and a finished run must keep
+   writing exactly that. Only a run cut short is scaled. */
+function relShare(plan,keys){
+ var out={}, whole=keys.length>=plan.length, got={};
+ keys.forEach(function(k){got[k]=1;});
+ plan.forEach(function(k){
+  var b=String(k).split(':'), a=b[0];
+  var s=out[a]||(out[a]={lim:{r:0,of:0},tru:{r:0,of:0}});
+  var h=/truth$/.test(b[1]||'')?s.tru:s.lim;
+  h.of++; if(got[k])h.r++;});
+ if(whole)Object.keys(out).forEach(function(a){out[a]={lim:{r:1,of:1},tru:{r:1,of:1}};});
+ return out;}
 function relHeardPos(){
  var out=[], P=RUN.plan||[];
  if(RUN.phase!=='run'||typeof meterPosKey!=='function')return out;
