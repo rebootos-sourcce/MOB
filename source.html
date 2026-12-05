@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4094 af6b1d2f 2026-12-05 06:33"><head><meta charset="utf-8">
+<html lang="en" data-build="v4095 2db60c2a 2026-12-05 07:30"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -94154,7 +94154,7 @@ function relCoolDown(){
  var recordBefore=null, recordObject=CURP;
  try{ if(recordObject)recordBefore=JSON.stringify(recordObject); }catch(e){recordBefore=null;}
  /* where the walker stood, read before the phase moves off the list */
- var tally=relCounts();
+ var tally=relCounts(), heard=relHeardPos();
  var settlement=relSettlementSlice(), planN=settlement.planN, reach=settlement.reach;
  RUN.done=true; RUN.phase='done';
  relHush();
@@ -94305,10 +94305,17 @@ function relCoolDown(){
      which refuses any key the record has not opened and writes nothing else:
      a mark never costs, and never opens a line. A refusal is said, because a
      mark the person made that was not kept is a write that failed. */
-  RUN.kept=(typeof meterHeavy==='function')?meterHeavy(CURP,relHeavyKeys()):null;
+  /* EXACTLY, 5 December (plan R3.1). The positions heard go on the said
+     ledger first, because a pass says sentences that were never a head line
+     and are not in unique, and the engine marks only what was opened or said.
+     The ledger costs nothing: planAllowance reads unique and never said. Then
+     each mark goes in with its own words (relHeavyMarks), so two passes of one
+     block are two marks and neither is shown later as the head's words. */
+  RUN.heard=(typeof meterSaidMark==='function')?meterSaidMark(CURP,heard):null;
+  RUN.kept=(typeof meterHeavyMark==='function')?meterHeavyMark(CURP,relHeavyMarks()):null;
   if(RUN.kept&&RUN.kept.refused.length&&typeof status==='function')
    status(RUN.kept.refused.length+(RUN.kept.refused.length===1?' heavy mark was':' heavy marks were')
-    +' not kept, because the line is not open.','fail');
+    +' not kept, because the line was not said to the end.','fail');
   /* THE LIFETIME SPLIT, round LY: "total number of patterns released, total
      number of patterns installed, over the history." tally is read at the
      top of this function, before the write, off where the list actually
@@ -94640,14 +94647,50 @@ function relHeavyAt(n,reviewedStep){
    if(reviewed&&!st)missing=true;
    if(st&&out.indexOf(st.text)<0)out.push(st.text);});
  return missing?null:out;}
-/* THE LINE KEYS BEHIND THE MARKS. A mark is plan index and pass, and a pass is
-   one more saying of the same line, so the record keeps the line and not the
-   saying: the plan's key at that index, once each, in plan order. */
-function relHeavyKeys(){
+/* THE MARKS AS THE RECORD KEEPS THEM, ONE PER POSITION, 5 December (plan
+   R3.1). This was relHeavyKeys and it folded every mark to the plan key at its
+   index, on the reasoning that a pass is one more saying of the same line.
+   That stopped being true on 1 December, when a pass started walking the card
+   (relPassAt): pass 4 and pass 7 of one block are two different sentences,
+   and the fold kept one mark on the head line, whose words neither of them
+   were. Each mark is now the position it was said at (meterPosKey), with the
+   words that were on the screen at that moment, the pile it was swiped to and
+   this run's id, handed to meterHeavyMark. Two passes that land on the same
+   position (a dose over fifty comes round the card) are one mark, and the
+   first one stands, which is the engine's own rule for a mark made twice. A
+   mark on an index past the run's reach has no entry in the cut plan and is
+   dropped here, as it always was. */
+function relHeavyMarks(){
+ var out=[], seen={};
+ Object.keys(RUN.heavy||{}).map(function(k){return String(k).split(':').map(Number);})
+  .sort(function(a,b){return a[0]-b[0]||a[1]-b[1];})
+  .forEach(function(ip){
+   var at=relAt(ip[0]); if(!at||!at.n)return;
+   var key=(typeof meterPosKey==='function')?meterPosKey(at.key,ip[1]):null;
+   var st=relStepAt(at,ip[1]);
+   if(!key||!st||seen[key])return; seen[key]=1;
+   out.push({key:key, x:st.text, sid:RUN.id||null, pile:relPileOf(RUN.heavy[ip.join(':')])});});
+ return out;}
+/* the position keys behind the marks, in the same order, for a reader that
+   wants the keys and not the words */
+function relHeavyKeys(){return relHeavyMarks().map(function(m){return m.key;});}
+/* EVERY POSITION HEARD TO THE END, read off where the walker stood, the same
+   arithmetic relCounts uses for lines said: every pass of an index behind the
+   walker, and the passes before the live one at its own index. The live pass
+   was on the screen and not finished, so it is not heard. Read in relCoolDown
+   before the phase moves off the list, and handed to meterSaidMark so a mark
+   on a pass has a said position under it (meterHeavyWhy refuses a mark on a
+   sentence the record never opened or said). One exception, the live pass
+   when the person marked it: they read it and said it was heavy before End,
+   and refusing that mark as unsaid would tell them their own mark was not
+   kept, which before this change it always was (the fold kept it as the
+   block's head). */
+function relHeardPos(){
  var out=[], P=RUN.plan||[];
- Object.keys(RUN.heavy||{}).map(function(k){return +String(k).split(':')[0];})
-  .sort(function(a,b){return a-b;})
-  .forEach(function(i){var k=P[i]; if(k&&out.indexOf(k)<0)out.push(k);});
+ if(RUN.phase!=='run'||typeof meterPosKey!=='function')return out;
+ P.forEach(function(k,i){
+  var said=i<RUN.idx?RUN.dose:(i===RUN.idx?RUN.pass+((RUN.pass>0&&(RUN.heavy||{})[i+':'+RUN.pass])?1:0):0);
+  for(var p=0;p<said;p++){var q=meterPosKey(k,p); if(q&&out.indexOf(q)<0)out.push(q);}});
  return out;}
 /* ============================================================
    SWIPE EITHER WAY, round QM. His words: "I can flag which patterns felt
@@ -129147,5 +129190,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="009748178"></div>
+<div id="eof" hidden data-len="009751111"></div>
 </body></html>

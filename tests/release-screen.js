@@ -169,8 +169,9 @@ require('./net.js').guardBrowser(browser);
   const rec=await ev(page,()=>{var want=relHeavyKeys(); RUN.halted=false; RUN.idx=RUN.plan.length; relCoolDown();
    var held=(CURP.meter&&CURP.meter.heavy)||[];
    return {want:want,kept:want.filter(function(k){return held.indexOf(k)>=0;}).length,phase:RUN.phase};});
-  /* a mark is kept per line key and a pass is one more saying of the same
-     line (round OG), so marks on one block fold into its one key */
+  /* a mark is kept per position since 5 December (plan R3.1, relHeavyMarks
+     in ui/release.js): a pass walks the card, so each mark is the sentence
+     it was made on and relHeavyKeys names those positions */
   ok(rec.want.length>=1&&rec.kept===rec.want.length,'every mark, bank and shadow alike, is kept on the record as a heavy line: '+JSON.stringify(rec));
 
   }catch(e){ok(false,'section 5 swipe could not run: '+e.message.split('\n')[0]);}
