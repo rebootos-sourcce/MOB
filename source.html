@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4091 34a668f3 2026-12-05 04:51"><head><meta charset="utf-8">
+<html lang="en" data-build="v4093 0792f9da 2026-12-05 05:07"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -3492,7 +3492,9 @@ body.snow .rootb[aria-pressed=true],body.glasswhite .rootb[aria-pressed=true]{co
  --disp:clamp(504px,60vh,600px);position:relative;background:var(--sunk);
  border:1px solid var(--edge-2);border-radius:var(--r-s);margin:0 0 14px;padding:0 14px 14px;
  box-shadow:inset 0 1px 0 rgba(255,255,255,.03)}
-.lsec[data-rail="right"][data-sec="you"] .lsec-hd{min-height:52px;padding:8px 52px 8px 0;
+/* 102 on the right since 5 December: the header's line carries two rings at
+   its right end now, the harmonic (.ins-harm) and Source AI's, 44 each */
+.lsec[data-rail="right"][data-sec="you"] .lsec-hd{min-height:52px;padding:8px 102px 8px 0;
  border-bottom:1px solid var(--edge);color:var(--ink);font-size:16px;font-weight:600;letter-spacing:0}
 .lsec[data-rail="right"][data-sec="you"] .lsec-hd:hover{color:var(--ink)}
 .lsec[data-fixed] .lsec-hd{cursor:default}
@@ -3515,9 +3517,57 @@ body.snow .rootb[aria-pressed=true],body.glasswhite .rootb[aria-pressed=true]{co
  border-bottom-left-radius:var(--r-s);border-bottom-right-radius:var(--r-s);
  margin:-14px 0 14px;padding:0 14px 14px}
 .lsec[data-rail="right"][data-sec="sel"] .lsec-bd{padding-top:14px}
+/* THE CHAIN'S OWN SECTION, 5 December (shell/body.html says why it left the
+   frame). It is the frame's lower part and must not read as a second card:
+   the same sunk ground and side edges, no top edge, and it is pulled up over
+   the frame's own 14 of bottom padding and 14 of margin, so the frame's
+   bottom edge and corners are under it and no seam is drawn. position
+   relative because the frame is positioned (its rings are placed against
+   it), and of two positioned siblings the later paints on top; without it
+   the frame's bottom edge drew a line through the join. The id in the
+   selector is for weight: the trim variants below name data-sec="you" with
+   body and a class in front, which this section also carries. */
+#rpanel .lsec.ins-chs[data-rail="right"][data-sec="you"]{position:relative;margin:-28px 0 14px;padding:0 14px 14px;
+ border-top:0;border-top-left-radius:0;border-top-right-radius:0;box-shadow:none}
+#rpanel .lsec.ins-chs[data-rail="right"][data-sec="you"]::before{content:none}
+#rpanel .lsec.ins-chs[data-rail="right"][data-sec="you"] .lsec-bd{padding:0}
+.ins-chs:has(#inspath:empty){display:none}
+/* the display's own edge, or the header's rule, is the rule above the Chain,
+   as .ins-disp+.ich-w said while the two were siblings */
+.ins-chs .ich-w{margin-top:0;padding-top:8px;border-top:0}
+/* THE SELECTED READING LEADS, 5 December, his words: "This is the selected
+   information. This is what belongs actually under the Insight panel. It's
+   the text my eye should go to immediately under the Insight panel." When
+   the page's own card is open (the Body page's region, and any drill Insight
+   does not read) and Insight itself holds nothing, the card is the only
+   reading, so it comes straight under the header and the Chain goes under
+   it. The rail is a flex column (.panel), so this is order and nothing
+   moves in the document: the Chain is order 1 and Notes, the one section
+   drawn after Selection, is 2 so it stays last. The card is pulled up over
+   the frame's bottom the way the Chain is, and loses its own bottom edge so
+   the Chain closes the frame. Not on the Avatar page, where Become stands
+   between Insight and Selection and Selection itself is hidden. When Insight
+   holds its own reading (every door tests/insightrail.js lists, a pattern,
+   an address, a law), that reading is first already and nothing here
+   applies, so the Chain, Release and the pager stay right under it. */
+body:not(.tab-intake) #rpanel:has(#insight:empty):has(#rdrill-none[style*="none"])>.ins-chs{order:1}
+body:not(.tab-intake) #rpanel:has(#insight:empty):has(#rdrill-none[style*="none"])>.lsec[data-sec="prnotes"]{order:2}
+/* The first cut also met the rail's scroll tail (.panel.sc::after, 88vh of
+   empty room), a flex item of order 0, and put the Chain under it: 880
+   pixels of nothing between the card and the Chain, measured at 1600. The
+   right rail's tail is gone since 95af003d (#rpanel.panel.sc::after
+   display none), so no order is given to it here; a tail brought back to
+   this rail needs order 3 or the Chain falls under it again. */
+body:not(.tab-intake) #rpanel:has(#insight:empty):has(#rdrill-none[style*="none"])>.lsec[data-rail="right"][data-sec="sel"]{
+ position:relative;margin:-28px 0 0;padding-bottom:0;border-bottom:0;border-bottom-left-radius:0;border-bottom-right-radius:0}
+body:not(.tab-intake) #rpanel:has(#insight:empty):has(#rdrill-none[style*="none"])>.lsec[data-rail="right"][data-sec="sel"]>.lsec-bd{padding-top:0}
+body:not(.tab-intake) #rpanel:has(#insight:empty):has(#rdrill-none[style*="none"])>.lsec.ins-chs[data-rail="right"][data-sec="you"]{margin-top:0}
+body:not(.tab-intake) #rpanel:has(#insight:empty):has(#rdrill-none[style*="none"])>.ins-chs .ich-w{margin-top:0;padding-top:22px;border-top:1px solid var(--edge)}
 /* the one slot the Insight audio button attaches to, drawn only when something
-   is in it, so the rail never shows a button that cannot run */
-.ins-audio{position:absolute;top:4px;right:84px;width:var(--tap);height:var(--tap);
+   is in it, so the rail never shows a button that cannot run. Moved left with
+   the harmonic's arrival, 5 December, so the day it lands it does not sit on
+   the harmonic's ring. */
+.ins-audio{position:absolute;top:4px;right:102px;width:var(--tap);height:var(--tap);
  display:flex;align-items:center;justify-content:center}
 .ins-audio:empty{display:none}
 #insight{display:flex;flex-direction:column;gap:12px}
@@ -3532,7 +3582,7 @@ body.snow .rootb[aria-pressed=true],body.glasswhite .rootb[aria-pressed=true]{co
  border:1px solid var(--srcl);border-radius:14px;
  background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 7%,var(--panel)),var(--scrbg) 160px)}
 .ins-disp:has(#insight:empty){display:none}
-.ins-disp:has(.ins-none),.ins-disp:has(.ins-wave){height:auto;padding-bottom:16px}
+.ins-disp:has(.ins-none){height:auto;padding-bottom:16px}
 .ins-disp #insight{position:relative;height:100%}
 /* THE INSIGHT PANEL TRIM, THREE LIVE VARIANTS, 4 December (R29, R30 of the
    brief: "a subtly wider-than-rail distinctive panel silhouette... not
@@ -3783,20 +3833,13 @@ body.rm #insight .ins-pgs,body.quiet #insight .ins-pgs,body.rm #insight .ins-pg,
  pointer-events:none;text-decoration:none}
 .ins-sp b{display:block;width:4px;height:4px;border-radius:50%;box-sizing:border-box;border:1px solid currentColor;background:var(--sunk)}
 .ins-sp b.on{width:7px;height:7px;border-width:1.5px}
-/* THE IDLE WAVE, 4 December (insNoneHtml): nothing is picked, a slow wave, ring
-   and not fill, in Source AI's colour at a low weight, fading out at both
-   edges. Still under the Quiet switch and under reduced motion. */
-.ins-wave{display:block;width:100%;height:64px;border-radius:var(--r-xs);color:var(--srcc);cursor:help;overflow:hidden;
- -webkit-mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);
- mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent)}
-.ins-wave svg{display:block;width:100%;height:100%}
-.ins-wave path{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;vector-effect:non-scaling-stroke;opacity:.6}
-.ins-wave path.w2{opacity:.3}
-.ins-wave .ins-wv{animation:insWave 14s linear infinite}
-@keyframes insWave{to{transform:translateX(-120px)}}
-@media (prefers-reduced-motion:reduce){.ins-wave .ins-wv{animation:none}}
-body.rm .ins-wave .ins-wv,body.quiet .ins-wave .ins-wv{animation:none}
-.ins-wave:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* THE IDLE WAVE THAT STOOD HERE, 4 December, is gone from the display, 5
+   December, his words: "The waveform design is terrible... That waveform
+   becomes a button, a harmonic button the user can play just to the left of
+   the source AI button." It was a 64 pixel band, the first thing under the
+   Insight header whenever nothing was picked, and on the Body page with a
+   region open it sat above the region's own reading. The button is
+   .ins-harm, below, with #sumhello's. */
 .ins-rg{display:flex;align-items:center;gap:8px;min-height:24px;font-size:12px;line-height:1.3;color:var(--srcc);font-weight:600}
 .ins-rg .src-mk{margin:0}
 .ins-rn{border-radius:4px;outline-offset:2px}
@@ -7439,6 +7482,51 @@ body.tab-story .sum-hello{display:none}
 #sumhello .sth-ring{stroke:var(--srcc);stroke-width:2;opacity:.85}
 #sumhello .sth-dot{fill:var(--srcc)}
 #sumhello:hover,#sumhello:focus-visible{background:var(--panel-2)}
+/* THE HARMONIC, 5 December (shell/body.html has his words). "Beat", the
+   art team's pick of three mockups (Direction B), shipped as the default and
+   open to his correction once he sees it live: two small rings overlapping
+   by about half, the two tones of the sound, side by side, so it can never
+   be read as Source AI's ring within a ring beside it. Ring and not fill.
+   Its colour is the picked seat's (--seat, set by insHarmPaint from the
+   panel's own focus colour), muted toward the rail's mid tone, and never
+   --srcc: that colour means Source AI composed something. A press pulls the
+   rings together and they spring apart; while the hum sounds
+   (data-harm="playing", read off the oscillators by insHarmState) they drift
+   apart and back through each other, one swelling as the other shrinks, on
+   one 2.4 second beat; pressed, isolating what is picked (aria-pressed), the
+   strokes go heavier and nearer the ink. Dimmed while Source AI speaks
+   (data-duck). Still under Quiet and reduced motion. The same 44 pixel
+   target as #sumhello, 4 to its left on the 52 pixel header line, and it
+   waits for data-boot like the ring beside it. Where Source AI's ring steps
+   aside (the Summary) it takes that place, so no hole is left at the end of
+   the line; on the Journal it steps aside too, since the panel there reads
+   no selection and nothing follows one. */
+.ins-harm{--seat:var(--dim);--hs:color-mix(in srgb,var(--seat) 72%,var(--mid));--hl:color-mix(in srgb,var(--seat) 24%,transparent);
+ display:none;position:absolute;top:4px;right:54px;width:var(--tap);height:var(--tap);margin:0;padding:0;
+ align-items:center;justify-content:center;border:0;border-radius:50%;background:none;cursor:pointer;
+ z-index:3;box-shadow:inset 0 0 0 1px var(--hl);outline-offset:4px;
+ transition:background-color var(--t-surface) var(--ease-out),box-shadow var(--t-surface) var(--ease-out),opacity var(--t-surface) var(--ease-out)}
+[data-boot="ok"] .ins-harm{display:flex}
+body.tab-story .ins-harm{display:none}
+body.tab-summary .ins-harm{right:6px}
+.ins-harm:hover,.ins-harm:focus-visible{background:var(--panel-2)}
+.ins-harm svg{width:28px;height:28px;overflow:visible;transition:transform var(--t-element) var(--ease-out)}
+.ins-harm:active svg{transform:scale(.88)}
+.ins-harm circle{fill:none;stroke:var(--hs);stroke-width:1.15;vector-effect:non-scaling-stroke;
+ transform-box:fill-box;transform-origin:center;transition:stroke var(--t-surface) var(--ease-out),opacity var(--t-surface) var(--ease-out)}
+.ins-harm .ihm-g2{opacity:.6}
+.ins-harm:active .ihm-g1{transform:translateX(2.7px)}
+.ins-harm:active .ihm-g2{transform:translateX(-2.7px)}
+.ins-harm[aria-pressed="true"]{--hs:color-mix(in srgb,var(--seat) 88%,var(--ink));--hl:color-mix(in srgb,var(--seat) 46%,transparent)}
+.ins-harm[aria-pressed="true"] circle{stroke-width:1.4}
+.ins-harm[aria-pressed="true"] .ihm-g2{opacity:.75}
+.ins-harm[data-harm="playing"] .ihm-g1{animation:ihmBeat1 2.4s ease-in-out infinite}
+.ins-harm[data-harm="playing"] .ihm-g2{animation:ihmBeat2 2.4s ease-in-out infinite}
+.ins-harm[data-duck]{opacity:.55}
+@keyframes ihmBeat1{0%,100%{transform:translateX(0) scale(1.08)}25%{transform:translateX(-1.6px) scale(1)}50%{transform:translateX(0) scale(.92)}75%{transform:translateX(1.6px) scale(1)}}
+@keyframes ihmBeat2{0%,100%{transform:translateX(0) scale(.92)}25%{transform:translateX(1.6px) scale(1)}50%{transform:translateX(0) scale(1.08)}75%{transform:translateX(-1.6px) scale(1)}}
+body.quiet .ins-harm circle,body.rm .ins-harm circle{animation:none!important;transition:none}
+@media (prefers-reduced-motion:reduce){.ins-harm circle{animation:none!important;transition:none}}
 /* the same ring on the Summary and the rail, the same defect and the same
    answer as .st-hello's, above */
 body.quiet .sum-hello .sth-ring,body.rm .sum-hello .sth-ring{animation:none}
@@ -14348,6 +14436,22 @@ body.punch .en-rail .fb-b{border-color:transparent;box-shadow:none}
     <div class="lsec-hd" role="heading" aria-level="2"><span><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3.6" width="14" height="16.8" rx="2"/><path d="M8.6 8.4h6.8M8.6 12h6.8M8.6 15.6h4"/></svg>Insight</span></div>
     <span class="ins-audio" id="insaudio"></span>
     <div class="lsec-bd">
+     <!-- THE HARMONIC, 5 December, his words on the idle wave that stood in
+          the display: "That waveform becomes a button, a harmonic button the
+          user can play just to the left of the source AI button. Remove it
+          from where it is right now." The hum it controls is ui/insharm.js:
+          the whole field by default, and pressed, the composite of what is
+          picked, his own spec of the same day (THE HARMONIC BUTTON in that
+          file has it). Page memory only, and the lasting off is still the
+          interface sound switch. Its meaning is the glossary's ('harmonic'), written into
+          data-tip by insHarmPaint at load, so there is one copy of the
+          sentence; its state is aria-pressed and data-harm, painted there
+          too. Stepped aside on the Journal, where the panel reads no
+          selection and so nothing follows one. -->
+     <button class="ins-harm" id="insharm" type="button" aria-label="Harmonic" aria-pressed="false"
+      data-tip-k="Harmonic" data-tip="">
+      <svg viewBox="0 0 28 28" aria-hidden="true"><circle class="ihm-g1" cx="10.8" cy="14" r="6.2"></circle><circle class="ihm-g2" cx="17.2" cy="14" r="6.2"></circle></svg>
+      </button>
      <!-- TALK TO SOURCE AI, the information rail's door, on every page with
           the rail since 29 November (ui/inforail.js delegates the press: it
           takes the person to the Journal and presses its own hello, stHello,
@@ -14364,11 +14468,30 @@ body.punch .en-rail .fb-b{border-color:transparent;box-shadow:none}
          while there is nothing to read. -->
      <div class="start" id="start"></div>
      <div class="ins-disp" id="insdisp"><div id="insight"></div></div>
-     <!-- THE CHAIN, 29 November: one line from the address up to the
-          character, parent above child, written by railChain (ui/inforail.js)
-          off the same graph the trace card reads. -->
-     <div class="ich-w" id="inspath"></div>
     </div>
+   </div>
+   <!-- THE CHAIN, 29 November: one line from the address up to the
+        character, parent above child, written by railChain (ui/inforail.js)
+        off the same graph the trace card reads.
+        ITS OWN SECTION SINCE 5 DECEMBER, and still the Insight frame's. His
+        words, on the Body page with Chest picked: "see this information down
+        at the bottom where it says front... This is the selected
+        information. This is what belongs actually under the Insight panel."
+        That reading is the Selection card (#rdrill, below), which the page
+        owns and Insight does not read, and it stood under the Chain because
+        the Chain sat inside this frame and the card is a sibling section of
+        it, so no order inside the frame could put the card first. The Chain
+        came out to a sibling of its own, and the sheet (shell/head.html,
+        .ins-chs) puts it under the card exactly when the card is the only
+        reading: Insight holds nothing and the card is open. When Insight
+        holds its own reading, that reading is already first and the Chain
+        stays right under it, where Release and the pager page it. It carries
+        data-sec="you" on purpose, so every per tab rule that shows or hides
+        Insight shows or hides its Chain with it, as it did from inside; every
+        lookup that wants the frame itself takes the first match, which is
+        still the frame above. -->
+   <div class="lsec open ins-chs" data-rail="right" data-sec="you" data-fixed="1">
+    <div class="lsec-bd"><div class="ich-w" id="inspath"></div></div>
    </div>
 
    <!-- THE CHARACTER PAGE'S WORDS, round PE: "all information is on the right
@@ -22717,7 +22840,7 @@ var UNPACK_BASE={
  'the inversion':'The inversion is what sits on the other side of a pattern: the opposite behaviour and the capacity a release may make room for, which is potential and never a promise.',
  'parts':'Parts are the patterns or addresses registered directly under the one you picked, and a press on one opens it in Insight.',
  'mark for release':'Marking sets a pattern or an address aside for a release, keeps your reading where it is, and starts nothing.',
- 'insight wave':'A slow wave means no pattern is picked yet, so pick an address, a pattern or a row and Source AI reads it here.',
+ 'harmonic':'The harmonic is the low hum of everything running in your field, and a press isolates what you picked, its parts sounding together, until a second press brings the whole field back.',
  'chain':'A chain is one line through your patterns, from the address that holds the charge up to your character, the parent above and the child below.',
  'address':'An address is one exact place in your body where a pattern sits.',
  'charge':'Charge is survival energy stuck at one place in your body.',
@@ -59612,6 +59735,11 @@ try{window.__at&&window.__at('ui/sound.js');}catch(e){}
    tones of a parent's leaves, or the seats holding charge when nothing is
    selected. This file invents no pitch. It plays what the engine names.
 
+   OVERRIDDEN IN PART, 5 December: "what the panel is looking at" sounds only
+   while the harmonic button isolates it. Unpressed, the hum is the field's
+   whatever is focused. THE HARMONIC BUTTON, at the end of this file, has his
+   words and the reasoning.
+
    ONE CONTEXT. It uses the shared BED_AC, opened by sfxCtx the way every
    other sound opens it, and puts its output through sndOut, the same stage
    Source AI's speech ducks, so the speech duck already reaches it. It adds
@@ -59641,7 +59769,7 @@ try{window.__at&&window.__at('ui/sound.js');}catch(e){}
 var INSH_LEVEL=0.02, INSH_FADE=0.35, INSH_DUCK_TO=0.25, INSH_DUCK_IN=0.08, INSH_DUCK_OUT=0.6,
     INSH_SYNC_MS=400, INSH_RETIRE_MAX=24;
 var INSH={ac:null, master:null, user:null, voices:[], retiring:[], latest:{sel:null,r:null},
- scope:null, mode:null, why:'', ducked:false, timer:null, vol:null, seen:false};
+ scope:null, mode:null, why:'', ducked:false, timer:null, vol:null, seen:false, iso:false};
 function insHarmLive(){ return INSH.voices.length>0; }
 /* why it is silent, or '' when it may sound. sfxWhy covers the switch, Quiet,
    a release run and no press; the bed covers a release tone that is sounding
@@ -59713,8 +59841,12 @@ function insHarmQuiet(){
 function insHarmApply(){
  var why=insHarmGate(), mode=sonifyMode();
  INSH.why=why; INSH.mode=mode;
+ insHarmPaintLater();
  if(why){ insHarmQuiet(); return; }
- var sc=sonifyScope(INSH.latest.sel,INSH.latest.r,mode);
+ /* AMBIENT UNLESS ISOLATED, 5 December (the harmonic button, below): the
+    whole field sounds whatever is picked, and the pick's own composite
+    sounds only while the button holds it */
+ var sc=sonifyScope(INSH.iso?INSH.latest.sel:null,INSH.latest.r,mode);
  if(!sc||!sc.carriers.length){
   insHarmQuiet(); INSH.scope=sc||null; return; }
  var ac=sfxCtx();
@@ -59744,6 +59876,7 @@ function insHarmFollow(sel,r){
    down is the one that returns. */
 function insHarmDuck(on){
  INSH.ducked=!!on;
+ insHarmPaintLater();
  if(INSH.ac&&INSH.master)insHarmRamp(INSH.master.gain,INSH.ac,on?INSH_DUCK_TO:1,on?INSH_DUCK_IN:INSH_DUCK_OUT);
  if(!on&&INSH.seen)insHarmApply();
  return insHarmState();}
@@ -59764,9 +59897,102 @@ function insHarmState(){
  var want=!!(INSH.scope&&INSH.scope.carriers.length);
  var audio=!INSH.seen?'off':INSH.why==='no press yet'?'waiting'
   :INSH.why?'silent':!want?'silent':(ctx==='running'&&hz.length)?'playing':'waiting';
- return {audio:audio, why:INSH.why, key:INSH.scope?INSH.scope.key:'', kind:INSH.scope?INSH.scope.kind:'',
+ return {audio:audio, why:INSH.why, iso:INSH.iso, key:INSH.scope?INSH.scope.key:'', kind:INSH.scope?INSH.scope.kind:'',
   scopeWhy:INSH.scope?INSH.scope.why:'', hz:hz, voices:INSH.voices.length, retiring:INSH.retiring.length,
   ducked:INSH.ducked, ctx:ctx, level:INSH_LEVEL, shared:!!ac&&ac===BED_AC};}
+/* ============================================================
+   THE HARMONIC BUTTON, 5 December. #insharm, in the Insight header
+   (shell/body.html), in place of the idle wave. His words, the button first:
+   "That waveform becomes a button, a harmonic button the user can play just
+   to the left of the source AI button." And then what it does: "When I'm on
+   the field page, I hear the ambient sounds of all the ones running... If I
+   press the Source AI button, the sound dims and Source AI comes up. If I
+   press the sound button, it stops the ambient sound and isolates the sound
+   and plays the collective sound, like the parent and its children, or
+   whatever parent and children I happen to have selected, down to the
+   individual fetter where there is no composite."
+
+   SO THE HUM IS AMBIENT BY DEFAULT, AND THE BUTTON ISOLATES. Before this
+   button the hum switched to the selection's composite on every change of
+   focus with nothing pressed (the 4 December brief, R21 to R25). That would
+   leave the button nothing to do, and it contradicts "I hear the ambient
+   sounds of all the ones running" with something picked. So unpressed, the
+   scope is the field's, every seat holding charge (sonifyScope with no
+   selection, which is sonifyFieldScope), whatever the panel has focused.
+   Pressed, it is the focus's own scope from the same engine call: a parent
+   is its leaves' tones together, capped at SONIFY_SCOPE_CAP and above that
+   its seats' anchors, and an address or a seat is its one tone, which is the
+   individual end "where there is no composite". A press again is ambient.
+   The press is a mode and not a pick: it stays pressed through a change of
+   focus, so the next pick is isolated too, and with nothing picked there is
+   nothing to isolate and the field plays. Page memory, like the rest of this
+   file; a reload is ambient. The lasting off is still the interface sound
+   switch, which this button does not touch or duplicate. Source AI's dim is
+   insHarmDuck, from ui/stksay.js, unchanged.
+
+   NOT BUILT HERE, named so it is not mistaken for done: "when I zoom in...
+   via stereo, the sound gets louder to the one I'm closest to." Nothing
+   ties the Field's camera to the hum's voices today. The zoom has its own
+   room (atmZoom, ui/sound.js), one level for the whole bed, no panning, no
+   per voice nearness. A per voice level and a stereo pan from the camera in
+   ui/wheel.js is a piece of its own.
+
+   A PRESS THAT CANNOT SOUND SAYS WHY. The switch, Quiet, a release and a
+   browser with no audio still silence it, and the press reports the reason
+   through status() rather than lighting a ring over silence; the mode still
+   changes, so the sound is right the moment the reason goes.
+
+   WHAT IT DRAWS: aria-pressed is the mode, data-harm is insHarmState's own
+   word, playing, waiting, silent or off, read off the oscillators, data-duck
+   is Source AI speaking, and --seat is the focus's own colour. The two rings
+   beat only on playing (shell/head.html, "Beat", the art team's pick).
+   ============================================================ */
+var INSH_PAINT=0;
+function insHarmPaint(){
+ INSH_PAINT=0;
+ var b=document.getElementById('insharm'); if(!b)return;
+ b.setAttribute('aria-pressed',INSH.iso?'true':'false');
+ b.setAttribute('data-harm',insHarmState().audio);
+ if(INSH.ducked)b.setAttribute('data-duck','1'); else b.removeAttribute('data-duck');
+ /* the picked seat's colour, the panel's own (insColFor, ui/insightui.js),
+    and the rail's dim when nothing is picked; never Source AI's */
+ var col='';
+ try{ if(INSH.latest.sel&&typeof insColFor==='function')col=insColFor(INSH.latest.sel,INSH.latest.r||computeSeen())||''; }catch(e){ col=''; }
+ if(col)b.style.setProperty('--seat',col); else b.style.removeProperty('--seat');
+ var say=typeof unpackOf==='function'?unpackOf('harmonic'):'';
+ if(say&&b.getAttribute('data-tip')!==say)b.setAttribute('data-tip',say);}
+/* the state moves on curves and on a timer, so a paint waits a frame and is
+   asked for once however many times apply runs inside it */
+function insHarmPaintLater(){
+ if(INSH_PAINT)return;
+ INSH_PAINT=1;
+ try{ (typeof requestAnimationFrame==='function'?requestAnimationFrame:setTimeout)(insHarmPaint); }catch(e){ INSH_PAINT=0; }}
+/* isolate, or back to the field. The gate calls it directly; the button
+   calls it through insHarmPress */
+function insHarmIsolate(on){
+ INSH.iso=!!on;
+ if(INSH.seen)insHarmApply();
+ insHarmPaint();
+ return insHarmState();}
+/* why it is silent, in words a person reads, for a press that cannot sound */
+function insHarmWhySay(w){
+ return ({off:'The harmonic is silent while interface sound is off.',
+  quiet:'The harmonic is silent while Quiet is on.',
+  release:'The harmonic is silent during a release.',
+  'no audio':'This browser gave the harmonic no audio.'})[w]||'';}
+function insHarmPress(){
+ var st=insHarmIsolate(!INSH.iso), w=sfxWhy();
+ if(w&&w!=='no press yet'){ status(insHarmWhySay(w)||'The harmonic is silent for now.'); return st; }
+ status(!st.iso?'The harmonic plays the whole field.'
+  :INSH.latest.sel?'The harmonic plays only what you picked.'
+  :'Nothing is picked, so the whole field plays until you pick.');
+ return st;}
+try{
+ document.addEventListener('click',function(e){
+  var b=e.target&&e.target.closest&&e.target.closest('#insharm');
+  if(b)insHarmPress();});
+ insHarmPaint();
+}catch(e){}
 
 try{window.__at&&window.__at('ui/insharm.js');}catch(e){}
 /* ============================================================
@@ -125183,18 +125409,17 @@ function insParaHtml(p){
    declaration of an empty state (data-say). What changed is the words: they
    said "Nothing selected" beside a Selection card that could stand open, and
    the brief rules that contradiction out. */
-/* THE IDLE PANEL, 4 December (brief R13, R31). Nothing is picked, so nothing is
-   claimed: a slow wave, ring and not fill, that invites a pick. It says no
-   selection exists, reads nothing, and is never drawn while one does. What
-   puts a reading here is the glossary's ('insight wave'), on hover, tap and
-   focus, and it is the wave's accessible name. It is still under the Quiet
-   switch and under reduced motion (shell/head.html, .ins-wave). */
-function insNoneHtml(){
- var say=unpackOf('insight wave')||'No pattern is picked. Pick one and Source AI reads it here.';
- var wv='M0 28C20 8 40 8 60 28S100 48 120 28S160 8 180 28S220 48 240 28S280 8 300 28S340 48 360 28S400 8 420 28S460 48 480 28';
- return '<div class="ins-wave" data-say="empty" tabindex="0" role="img" aria-label="'+esc(say)+'" data-tip-k="Insight" data-tip="'+esc(say)+'">'
-  +'<svg viewBox="0 0 240 56" preserveAspectRatio="none" aria-hidden="true" focusable="false">'
-  +'<g class="ins-wv"><path d="'+wv+'"/><path class="w2" d="'+wv+'" transform="translate(-40 0)"/></g></svg></div>';}
+/* THE IDLE PANEL IS EMPTY, 5 December, OVERRIDING the wave of 4 December
+   (brief R13, R31) that stood here as insNoneHtml. His words: "The waveform
+   design is terrible... That waveform becomes a button, a harmonic button the
+   user can play just to the left of the source AI button. Remove it from
+   where it is right now." So nothing picked draws nothing here, the display
+   folds away (.ins-disp:has(#insight:empty)), and the first thing under the
+   header is the Selection card when the page has one open (the Body page's
+   region was under a 64 pixel band and the whole Chain), or the Chain when
+   it has none. The halo's and the wave's rule still holds by construction:
+   an empty Insight claims no selection, because it says nothing at all. The
+   button is #insharm (shell/body.html, ui/insharm.js). */
 /* WHERE THE INSIGHT AUDIO BUTTON ATTACHES. The unmerged branch (50c53a04)
    adds a button that speaks one paragraph and opens its release. This is the
    one slot it goes in, called with what is on screen, and it draws nothing
@@ -125352,10 +125577,10 @@ function railInsight(r){
  var sel=insSelNow();
  /* a selection that was put down and picked up again is a new selection, so it
     starts on its first page: the key is forgotten whenever nothing is read */
- if(!sel){INS_KEY=''; INS_HIST=[]; insFollow(null,r); host.innerHTML=insNoneHtml(); if(slot)slot.innerHTML=''; return;}
+ if(!sel){INS_KEY=''; INS_HIST=[]; insFollow(null,r); host.innerHTML=''; if(slot)slot.innerHTML=''; return;}
  var ctx=insCtx();
  var out=insightRead(sel,r,insGraph(),ctx);
- if(!out.ok){INS_KEY=''; INS_HIST=[]; insFollow(null,r); host.innerHTML=insNoneHtml(); if(slot)slot.innerHTML=''; return;}
+ if(!out.ok){INS_KEY=''; INS_HIST=[]; insFollow(null,r); host.innerHTML=''; if(slot)slot.innerHTML=''; return;}
  if(out.id.key!==INS_KEY){INS_KEY=out.id.key; INS_PAGE=0; INS_SUB=0; if(!INS_GO)INS_HIST=[];}
  if(INS_PAGE>=out.pages.length)INS_PAGE=0;
  var pages=insPagesOf(out); out.pages=pages; INS_OUT=out;
@@ -128915,5 +129140,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="009732235"></div>
+<div id="eof" hidden data-len="009747727"></div>
 </body></html>
