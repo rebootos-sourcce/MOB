@@ -52,6 +52,7 @@ if(typeof module!=='undefined'&&module.exports){
                  srcModelWho:srcModelWho, srcModelStrip:srcModelStrip, srcModelEligible:srcModelEligible,
                  srcModelMonth:srcModelMonth, srcModelCapped:srcModelCapped, srcModelBudget:srcModelBudget,
                  srcModelConsent:srcModelConsent, srcModelTake:srcModelTake,
+                 srcModelKind:srcModelKind, srcModelLead:srcModelLead, SRC_MODEL_SOCIAL:SRC_MODEL_SOCIAL,
                  srcVetLine:srcVetLine, srcLineDeclined:srcLineDeclined, srcLineCanon:srcLineCanon, srcGoodLine:srcGoodLine,
                  SRC_LINE_KIND:SRC_LINE_KIND, SRC_LINE_RULE:SRC_LINE_RULE, SRC_LINE_ALL:SRC_LINE_ALL,
   /* insight */  insightRead:insightRead, insightRelease:insightRelease, insightResolve:insightResolve,

@@ -1,5 +1,6 @@
 {
   "about": [
+    "Raised 5 December: srcmodel 113 to 145 and srcmodelpage 50 to 62, Stage 7 widened to three kinds of turn (say, social, lead; engine/srcmodel.js srcModelKind and srcModelLead, ui/storyui.js srcModelRowFacts, ui/auth.js authTalk's kind; the route is reboot-os atuned/server/src/talk.js talkSystem). Read off clean local runs on this change: tests/srcmodel.js 145 passed, 0 failed, and tests/srcmodelpage.js 62 passed, 0 failed under tools/gate-lock.sh. Each checked against the build before it first: srcmodel 123 passed, 22 failed, and srcmodelpage 54 passed, 8 failed (a thanks answered \u201cYou\u2019re welcome.\u201d from the fixed list and the reading's question sent nowhere).",
     "Raised 5 December: relwire 32 to 47 and relflagship 70 to 77, with TASKS SI3 (several imprints read by the pattern that holds both) and plan R3.11 and R3.12 on the release results card (no next run pushed, no captions). Read off the green runs on the merged tree: tests/relwire.js 47 passed, 0 failed, 0 expected red, under tools/gate-lock.sh; tests/relflagship.js 77 passed, 0 failed.",
     "Raised 4 December, insightrail 57 to 74 and insightread 357 to 368, with slice B of the owner's Insight brief (the Parts list, explore and back, the mark for release and the marked set going to Imprints, ui/insightui.js, ui/inforail.js, engine/insight.js). insightrail gains 17: PARTS (5), BACK (3), EXPLORE (2), MARK (4), RELEASE (2) and the dashed ring for a row with nothing to release. insightread gains 11: IN11, the parts of every pattern on every record and a marked set resolved once. Read off the green runs on this change, 74 passed, 0 failed and 368 passed, 0 failed. Checked against known bad builds first: against slice A's own build the gate throws on the first symbol it lacks (insKids), and sixteen mutants of the screen half (a mark that rebuilds the reading, a mark that tells the sound, a Release that ignores the marks, a Back that forgets its screen, a press that keeps no trail, among them) each fail it by name; two engines with the address dedupe and the parts list broken fail IN11 by name.",
     "Raised 4 December: quick-release-plan 70 to 74 and quick-release-browser 67 to 103, Quick Release audio (speed, patterns, audio, voice) on branch qr-audio-20261204, merged with main 1299b515 (the Imprints pass, whose two allowance chip checks are two of the four added to quick-release-plan). Read off local runs of each on the merged, rebuilt tree: 74 passed, 0 failed and 103 passed, 0 failed. The browser gate's new Go with sound section, both widths, was proven against known bad copies first: the build before the change failed it, a copy with the session's sound removed failed it (75 passed, 2 failed), and a copy that mounts a Text script as speaking failed it (97 passed, 6 failed, the person's own words reaching the voice).",
@@ -274,8 +275,8 @@
     "quick-release-usage": 17,
     "quick-release-browser": 103,
     "insharm": 33,
-    "srcmodel": 113,
-    "srcmodelpage": 50
+    "srcmodel": 145,
+    "srcmodelpage": 62
   },
   "no_count": {
     "monitor": "all surfaces render"

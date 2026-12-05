@@ -974,8 +974,11 @@ function authTalkState(){
   var b=r&&r.body;
   if(r.ok&&b&&b.on===true&&typeof b.by==='string'&&b.by)return {ok:true, on:true, by:b.by};
   return {ok:!!r.ok, on:false, by:''};});}
-function authTalk(text){
- var b={text:String(text||''), device:authVoiceDevice()};
+/* kind is one of the three engine/srcmodel.js names (srcModelKind), which
+   picks one of the server's own fixed instructions and shapes nothing else;
+   a server from before it ignores the field and answers as a said back turn */
+function authTalk(text,kind){
+ var b={text:String(text||''), kind:String(kind||'say'), device:authVoiceDevice()};
  return authCall('POST','/v1/talk/reply',b,null,false,undefined,undefined,AUTH_TALK_WAIT_MS).then(function(r){
   var j=r&&r.body;
   if(r.ok&&j&&typeof j.line==='string')return {ok:true, line:j.line, left:typeof j.left==='number'?j.left:null};

@@ -3308,7 +3308,7 @@ function srcPaint(){
      lands (srcModelLand); the probe that learns whether the server is on
      is asked here, at the first turn, and never before anything is said */
   if(fresh&&STV.chat)srcModelProbe();
-  var toModel=fresh&&!srcModelWhyNotRow(turn,cur)&&srcModelAsk(cur);
+  var toModel=fresh&&!srcModelWhyNotRow(turn,cur)&&srcModelAsk(cur,srcModelKindRow(turn,cur));
   if(fresh&&!toModel&&ST_WANT_LISTEN&&!STV.typed){var ticket=srcPeerVoiceTicket(cur); if(ticket)stSrcSpeak(cur.q,{historyGrant:cur.historyGrant,peerTicket:ticket});}
   o=srcThread(turn,heard,cur,acts,why);}
  /* SAFE, TALKING: THE PERSON'S OWN WORDS STAY ON THE PAGE, 3 November. The
@@ -3739,7 +3739,10 @@ function srcChatCur(turn,heard,q,ask){
  /* an ask's key carries the family question since round SK: the lead's
     count still updates in place, and a new question after a reply is a new
     turn, never the earlier one rewritten under the person's answer */
- else if(turn.move==='ask'){r.key='ask|'+turn.seat+'|'+turn.why+'|'+((SRC_VET&&SRC_VET.cand&&SRC_VET.cand.base)||''); lines=[srcAckIn(ask,turn.seat,keys)];}
+ else if(turn.move==='ask'){r.key='ask|'+turn.seat+'|'+turn.why+'|'+((SRC_VET&&SRC_VET.cand&&SRC_VET.cand.base)||''); lines=[srcAckIn(ask,turn.seat,keys)];
+  /* the reading's question as the walk wrote it, kept on the row so a
+     written reply can stand in front of it word for word (srcModelLead) */
+  r.ask=ask;}
  /* AFTER "Cool." IT STILL ANSWERS, AND STILL ASKS NOTHING. Move on was a
     key that never changed, so every turn after it was the same row updated
     in place, and a person who moved on was met with silence for the rest
@@ -3857,7 +3860,7 @@ function srcChatCur(turn,heard,q,ask){
  if(r.q&&(turn.history||usedPrior)&&srcHistoryAllowed(SRC_HISTORY_GRANT)){
   r.historyGrant=SRC_HISTORY_GRANT;
   r.withoutHistory=usedPrior&&!turn.reflection?SRC_LISTENING:r.q;
-  if(turn.history)r.q+=turn.history;
+  if(turn.history){r.q+=turn.history; r.hs=turn.history;}
  }
  /* the history sentence is joined after the pick, so the joined line is
     read again, and when it fails the line said is the picked one alone */
@@ -4122,13 +4125,20 @@ function srcModelDoorWire(h){
  if(t)t.onchange=function(){srcModelSet(t.checked);};}
 /* may this new row's turn leave? engine/srcmodel.js decides; this reads the
    page for it */
-function srcModelWhyNotRow(turn,cur){
- var user=srcLatestUserTurn();
- return srcModelEligible({consent:srcModelConsentNow(), on:SRC_MODEL.on, example:showOnly(), safe:stSafe(),
-  capped:srcModelCappedNow(), move:turn.move, act:turn.act, said:!!(cur&&cur.q), text:user?user.t:''});}
+/* WIDENED 5 December (engine/srcmodel.js, srcModelKind, for which turns and
+   why the rest stay here). An ask counts as said only while its row still
+   carries the walk's own question: a row whose question the line check held
+   fell back to a listening line, and that row is not one to lead into. */
+function srcModelRowFacts(turn,cur){
+ var user=srcLatestUserTurn(), q=cur&&cur.q||'';
+ return {consent:srcModelConsentNow(), on:SRC_MODEL.on, example:showOnly(), safe:stSafe(),
+  capped:srcModelCappedNow(), move:turn.move, act:turn.act, reflect:!!turn.reflection,
+  said:turn.move==='ask'?!!(q&&cur.ask&&q.indexOf(cur.ask)>=0):!!q, text:user?user.t:''};}
+function srcModelWhyNotRow(turn,cur){return srcModelEligible(srcModelRowFacts(turn,cur));}
+function srcModelKindRow(turn,cur){return srcModelKind(srcModelRowFacts(turn,cur));}
 function srcModelCarry(from,to){
  if(!from.mt)return;
- to.mt=from.mt; to.mp=from.mp;
+ to.mt=from.mt; to.mp=from.mp; to.mk=from.mk;
  if(from.mq){to.tq=to.q; to.q=from.mq; to.mq=from.mq;}}
 /* what the row shows and says: nothing while its written reply is coming */
 function srcRowSay(cur){return cur&&!cur.mp?cur.q:'';}
@@ -4137,12 +4147,12 @@ function srcRowSay(cur){return cur&&!cur.mp?cur.q:'';}
    which row. A reply that lands after any of them has moved is for a turn
    that is no longer the newest and is dropped, and the offline line, which
    by then is an earlier row the person already replied under, stands. */
-function srcModelAsk(cur){
- var user=srcLatestUserTurn(); if(!user)return false;
+function srcModelAsk(cur,kind){
+ var user=srcLatestUserTurn(); if(!user||!kind)return false;
  var ticket=srcPeerVoiceTicket(cur); if(!ticket)return false;
- var mt=++SRC_MODEL.n; cur.mt=mt; cur.mp=true;
+ var mt=++SRC_MODEL.n; cur.mt=mt; cur.mp=true; cur.mk=kind;
  var sent=srcModelStrip(user.t,srcModelWho(CURP,authSession()));
- authTalk(sent.text).then(function(r){srcModelLand(ticket,mt,r);});
+ authTalk(sent.text,kind).then(function(r){srcModelLand(ticket,mt,r);});
  return true;}
 function srcModelRow(mt){
  for(var i=SRC_CHAT.length-1;i>=0;i--)if(SRC_CHAT[i].w==='src'&&SRC_CHAT[i].mt===mt)return SRC_CHAT[i];
@@ -4161,9 +4171,17 @@ function srcModelLand(ticket,mt,r){
  var current=srcModelCurrent(ticket,row), line=r.ok?srcModelTake(r.line):'';
  if(r.ok&&!line)srcModelTell('upstream',SRC_MODEL_SAY.upstream);
  if(line&&current){
+  /* THE KIND'S SHAPE, before the door. A lead is the model's words then
+     the walk's own question, word for word, and refused when the model
+     asked anything itself. A said back line that carried the earlier
+     entries' sentence (srcHistoryLine, a connection the person switched on)
+     keeps it: the model never sees those entries, so it cannot write it. */
+  if(row.mk==='lead')line=srcModelLead(line,row.ask);
+  else if(row.mk==='say'&&row.hs)line=line+row.hs;
   /* THE STAGE 5 DOOR, the same one every marked line goes through, read
-     against the same context the offline reply is (srcTalkCtx) */
-  if(srcLineOk(line,srcTalkCtx())){row.tq=row.q; row.q=line; row.mq=line;}
+     against the same context the offline reply is (srcTalkCtx), and the
+     whole line, joined, is what is read */
+  if(line&&srcLineOk(line,srcTalkCtx())){row.tq=row.q; row.q=line; row.mq=line;}
   else srcModelTell('held',SRC_MODEL_SAY.held);}
  if(!current)return;
  srcPaint();

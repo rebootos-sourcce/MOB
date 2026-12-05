@@ -21089,7 +21089,7 @@ function vRitual(errs,i,x){
    "story.entries[0] may not carry ob". The closed set did its job, which is
    to refuse what nobody declared. The defect was a writer that shipped
    without a rule here, so the rule now sits beside the list it extends. */
-var ENT_KEYS=['t','text','imprints','bands','lex','asked','ob','verdicts'];
+var ENT_KEYS=['t','text','imprints','bands','lex','asked','ob','verdicts','placed'];
 /* WHAT ONBOARDING WRITES, read off obCommit in ui/onboard.js and nowhere else:
 
      pick    which of OB_STARTS the person picked, by position, or null
@@ -21186,6 +21186,44 @@ function vEntryVerdicts(errs,path,x){
   if(errs.length>b0)return;
   seen[r.seat]=1; out.push(q);});
  return errs.length>bad?null:out;}
+/* WHERE THE PERSON SAID IT SITS, 5 December. The writer is srcPlaceMoves in
+   engine/sourceai.js and nothing else, read off it:
+
+     seat   the sniffer's seat key the body question was about (K2BAND)
+     at     the seat key the person's place word sits at, never seat itself,
+            because the writer keeps no row for an answer that moves nothing
+     w      their place word, a string, as typed or said
+
+   w is not checked against today's place table. The table is the lexicon's
+   and moves with it (lex, above, is the stamp for that), so a word seated
+   when the entry was written and not seated by a later build is still what
+   the person said; refusing it would refuse the record for a change the
+   person never made. storyPlace reads seat and at, and w only to carry it.
+
+   Every other rule is vEntryVerdicts'. Missing is an older entry, or one
+   where nobody was asked or the answer moved nothing, and stays missing:
+   filling it would claim the person said where. A seat repeated is refused
+   by name, because the writer keeps one row a seat. */
+var ENT_PLACED_KEYS=['seat','at','w'];
+function vEntryPlaced(errs,path,x){
+ if(!Array.isArray(x)){errs.push(path+' is not a list'); return null;}
+ var max=Object.keys(K2BAND).length;
+ if(x.length>max){errs.push(path+' holds '+x.length+', which is more than the '+max+' points there are'); return null;}
+ var bad=errs.length, out=[], seen={};
+ x.forEach(function(r,j){
+  var rp=path+'['+j+']';
+  if(!r||typeof r!=='object'||Array.isArray(r)){errs.push(rp+' is not an object'); return;}
+  var b0=errs.length;
+  vKeys(errs,rp,r,ENT_PLACED_KEYS);
+  if(!K2BAND[r.seat])errs.push(rp+'.seat names no point: '+r.seat);
+  else if(seen[r.seat])errs.push(rp+' repeats '+r.seat);
+  if(!K2BAND[r.at])errs.push(rp+'.at names no point: '+r.at);
+  else if(r.at===r.seat)errs.push(rp+'.at is the seat it was read at, which moves nothing: '+r.at);
+  var w=vStr(errs,rp+'.w',r.w);
+  if(w!==null&&!w.trim())errs.push(rp+'.w is empty');
+  if(errs.length>b0)return;
+  seen[r.seat]=1; out.push({seat:r.seat, at:r.at, w:w});});
+ return errs.length>bad?null:out;}
 function vEntry(errs,i,x){
  var path='story.entries['+i+']';
  if(!x||typeof x!=='object'||Array.isArray(x)){errs.push(path+' is not an object'); return null;}
@@ -21264,6 +21302,11 @@ function vEntry(errs,i,x){
  if(x.verdicts!==undefined){
   var vd=vEntryVerdicts(errs,path+'.verdicts',x.verdicts);
   if(vd)q.verdicts=vd;}
+ /* WHERE THE PERSON SAID IT SITS, 5 December. Missing stays missing:
+    vEntryPlaced above says why. */
+ if(x.placed!==undefined){
+  var pl=vEntryPlaced(errs,path+'.placed',x.placed);
+  if(pl)q.placed=pl;}
  return q;}
 /* AN OLDER AVATAR GAINS WHAT THE BLANK CARRIES, round RB, and nothing it
    already holds is touched. Called where a record is filled, so a profile in
@@ -28151,8 +28194,75 @@ function storyTextForCounters(text,verdicts){
  return masked.join('');
 }
 function parseStoryEntry(entry){
- return parseStory(entry.text||'',entry.verdicts);
+ return storyPlace(parseStory(entry.text||'',entry.verdicts),entry.placed);
 }
+/* ============================================================
+   WHERE THE PERSON SAID IT SITS MOVES THE CHARGE THERE, 5 December.
+
+   Source AI stopped guessing the place that day and asks "Where do you feel
+   it right now?" (srcPlaceReady, engine/sourceai.js). The answer was heard
+   and said back in the person's words and moved nothing: "I am furious" and
+   then "in my chest" still wrote all of it onto the solar plexus, because
+   the lexicon seats furious there, and the release still offered Pride,
+   Arrogance and Competition at the solar. The person's answer was the one
+   place in the conversation that was theirs, and it was the one place the
+   field never read.
+
+   placed is the entry's own list of those answers, written at commit by
+   srcPlaceMoves and checked at the boundary by vEntryPlaced (engine/
+   schema.js): seat, the sniffer's seat the question was about; at, the seat
+   the person's place word sits at by the place table (SOMA_PLACE); w, the
+   word. A row moves every imprint parseStory filed at seat over to at, and
+   the seat's weight in bands with it, and nothing else:
+
+     a feeling the words named keeps its name and lands on that feeling's own
+       addresses at the new seat, heaviest first, four at most, the share
+       parseStory gives a seat. A seat that houses none of that feeling takes
+       it as one stated imprint, the way parseStory already keeps exhaustion
+       at a solar plexus that has no Apathy address;
+     a feeling parseStory filled in (inferred) is filled in again at the new
+       seat by the same modal rule, still inferred, because the person said
+       where and not what.
+
+   The amounts are the person's and are not touched: the sum per feeling
+   that left seat is the sum that lands at at. The words' own reading, hits,
+   path, marks, the ledger, stays what the words said, so a reader can still
+   say why furious was read and where the person put it (was, placed on each
+   moved imprint). parseStory itself is untouched, on the standing ruling;
+   this runs after it, on its result. A missing placed is an older entry, or
+   one nobody answered, and returns p exactly as it came. */
+function storyPlace(p,placed){
+ if(!p||!Array.isArray(placed)||!placed.length)return p;
+ var imprints=p.imprints.slice(), bands=Object.assign({},p.bands);
+ placed.forEach(function(r){
+  if(!r||!K2BAND[r.seat]||!K2BAND[r.at]||r.seat===r.at)return;
+  var bn=K2BAND[r.at], all=W.filter(function(n){return n.b===bn&&n.cf;});
+  if(!all.length)return;
+  var moving=imprints.filter(function(im){return im.from===r.seat;});
+  if(!moving.length)return;
+  imprints=imprints.filter(function(im){return im.from!==r.seat;});
+  if(bands[r.seat]!==undefined){bands[r.at]=(bands[r.at]||0)+bands[r.seat]; delete bands[r.seat];}
+  /* one group per feeling, named apart from filled in, in the order
+     parseStory wrote them, so the heaviest named feeling still leads */
+  var groups=[], by={};
+  moving.forEach(function(im){var g=(im.inferred?'i:':'n:')+im.fetter;
+   if(!by[g]){by[g]={f:im.fetter, inferred:!!im.inferred, amt:0}; groups.push(by[g]);}
+   by[g].amt+=im.amt||0;});
+  var bySusc=function(a,b){return (b.susc||1)-(a.susc||1);};
+  groups.forEach(function(g){
+   var mk=function(n,amt,o){var im={node:n.i, name:n.k, band:bn, fetter:o.f, inferred:o.inferred,
+     amt:Math.round(amt*10)/10, from:r.at, was:r.seat, placed:r.w};
+    if(o.stated)im.stated=true; return im;};
+   if(g.inferred){
+    var tally={}; all.forEach(function(n){tally[n.cf]=(tally[n.cf]||0)+1;});
+    var modal=Object.keys(tally).sort(function(a,b){return tally[b]-tally[a];})[0];
+    var mseg=all.filter(function(n){return n.cf===modal;}).sort(bySusc).slice(0,4);
+    mseg.forEach(function(n){imprints.push(mk(n,g.amt/mseg.length,{f:modal,inferred:true}));});
+    return;}
+   var seg=all.filter(function(n){return n.cf===g.f;}).sort(bySusc).slice(0,4);
+   if(!seg.length){imprints.push(mk(all[0],g.amt,{f:g.f,inferred:false,stated:true})); return;}
+   seg.forEach(function(n){imprints.push(mk(n,g.amt/seg.length,{f:g.f,inferred:false}));});});});
+ return Object.assign({},p,{imprints:imprints, bands:bands});}
 function parseStory(text,verdicts){
  /* WHAT COUNTS, AND WHAT IS KEPT BESIDE IT, S1. A hit said with a no goes to
     denied and nowhere else, so it reaches no band, charge, weight, named
@@ -28571,9 +28681,13 @@ function applyStory(text,verdicts){
    This is additive on top of the spread, never in place of it: an
    address nobody named keeps reading exactly as it does today. Call
    this everywhere applyStory is called, never instead of it. */
-function applyStoryAddr(text,verdicts){
+/* placed, the entry's own answers to "Where do you feel it?" (storyPlace,
+   above), so the per address layer lands where the person said and not where
+   the lexicon seats the word. applyStory needs no such argument: it writes
+   one total per feeling, and a feeling does not change by where it is felt. */
+function applyStoryAddr(text,verdicts,placed){
  if(showRefuse('story'))return {applied:{}, refused:'example'};
- var p=parseStory(text,verdicts), touched={};
+ var p=storyPlace(parseStory(text,verdicts),placed), touched={};
  p.imprints.forEach(function(im){
   if(im.inferred||im.node==null)return;
   touched[im.node]=(touched[im.node]||0)+im.amt;});
@@ -30113,6 +30227,34 @@ function srcPlaceReady(L,text,target,o){
  var back=c.mentions>=2||c.earlier>0||c.state==='confirmed'||c.state==='supported';
  if(!back)return {ok:false, why:'the feeling has not come back yet'};
  return {ok:true, why:n+' things said, and the feeling came back'};}
+/* WHAT THE ANSWERS MOVE, 5 December, the entry's placed (storyPlace, engine/
+   sniff.js; vEntryPlaced, engine/schema.js). answers is each body question
+   Source AI asked and the person's next turn under it, as {seat, text}: the
+   seat the question was about and the words that answered it. Only an answer
+   to that question counts, never a place word anywhere in the entry, because
+   only there is it plain which feeling the place is about: "I am furious.
+   My chest hurts from the gym." names a chest and says nothing about where
+   the fury sits.
+
+   A row is written only when the answer moves something. A place word at
+   the seat already read is the person agreeing, and moves nothing. An
+   answer whose place words sit at two different seats moves nothing either,
+   the rule scanStory already keeps for a sensation between two places:
+   picking one would be the instrument choosing where the person meant. A
+   place word with no seat, back or hands, moves nothing, the reason
+   srcPlaceSaid gives. The first answer about a seat is the one kept, since
+   Source AI asks once (srcPlaceReady). Pure, and reads only what it is
+   handed. */
+function srcPlaceMoves(answers){
+ var out=[], seen={};
+ (answers||[]).forEach(function(a){
+  if(!a||!K2BAND[a.seat]||seen[a.seat])return;
+  var ps=srcPlaceSaid(a.text), seats=Object.keys(ps.seats);
+  if(!seats.length)return;
+  seen[a.seat]=1;
+  if(seats.length>1||seats[0]===a.seat)return;
+  out.push({seat:a.seat, at:seats[0], w:ps.seats[seats[0]]});});
+ return out;}
 
 /* ============================================================
    WHAT A PERSON DOES, READ AS BEHAVIOUR AND NEVER AS A SEAT. TASKS.md SK3,
@@ -33173,10 +33315,13 @@ function srcGoodLine(text,ctx){
      srcModelEligible  which turns may be sent at all: only on a yes, only
                        while the server says it is on, never under the safety
                        door, never for a worked example, never past the cap,
-                       and only for a turn Source AI was going to answer by
-                       saying something back (listen), never the reading's
-                       own questions (ask), which drive the walk and the
-                       verdict rows and are not the model's to rewrite
+                       and only for the three kinds of turn srcModelKind
+                       names (said back, talk to Source AI, and the words in
+                       front of the reading's own question)
+     srcModelKind      which of the three, and so which fixed instruction the
+                       server adds (reboot-os src/talk.js, TALK_KINDS)
+     srcModelLead      the reading's question kept word for word, with the
+                       model's words only in front of it
      srcModelBudget    the monthly cap per person, as the device remembers
                        what the server last said it had left
      srcModelConsent   a yes is a yes to the company it was given to: a
@@ -33284,6 +33429,55 @@ function srcModelStrip(text,who){
    n++; return pre+SRC_MODEL_PH.name+poss;});});
  return {text:s, removed:n};}
 
+/* WHICH TURNS THE MODEL WRITES, AND WHY THE REST STAY ON THE DEVICE.
+   Widened 5 December, the owner's words: "I don't want it to pick from the
+   canned. I want source to be lucid and have its own identity, but to be
+   guided by these questions. When I come into the software, I want it to
+   feel like I'm having a conversation with a friend, not a robot." The
+   first cut sent said back turns only (DECISIONS.md, Stage 7, a team's pick
+   and not a ruling of his), so a hello, a thanks, a goodbye and every one of
+   the reading's questions still read from a fixed list. Three kinds go now,
+   each with its own fixed instruction on the server, never the caller's:
+
+     say     a turn Source AI answers by saying it back (listen, no act)
+     social  talk to Source AI rather than about their life, which a friend
+             answers in kind: a hello, a thanks, a goodbye, a sorry, "can you
+             hear me", "let's talk about something else" (SRC_MODEL_SOCIAL)
+     lead    the reading's own question (ask). The question is the app's and
+             is kept word for word, because it drives the walk, is what the
+             verdict rows answer and is logged as asked; the model writes only
+             the words in front of it, and asks nothing itself (srcModelLead)
+
+   WHAT STAYS ON THE DEVICE, each for a reason a model cannot meet:
+     the safety door                the product's own door, never a model's
+     venting, Move on, "just        the person asked not to be engaged, and
+       listen"                      their words are not sent out to be
+                                    answered at more length
+     "no advice", "leave that       the person's own refusals: they are owed
+       unanswered", "keep going"    exactly that acknowledgement
+     a question about Source AI     "can you diagnose me", "why do I keep
+       (act ask)                    doing that", "is that weird": each asks
+                                    for the diagnosis, the cause or the grade
+                                    the server's rules forbid, so the fixed
+                                    statement of what Source AI does not do
+                                    is the answer, and what Source AI is must
+                                    be said truly, which a model does not know
+     "yes", "what do you mean",     one turn travels and nothing before it
+       "that's not it", "you keep   (the narrowest reading of the plan), so a
+       saying that"                 model sees "yes" or "not that one" with no
+       (brief, clarify, reject,     idea what it answers; the composers read
+       complain)                    the line it refers to
+     a reflection on earlier        built from earlier entries, which never
+       entries                      leave; a model's line could not carry it
+
+   Answers 'say', 'social', 'lead' or '' (the turn stays offline). */
+var SRC_MODEL_SOCIAL=['greet','thanks','bye','sorry','check','shift'];
+function srcModelKind(o){
+ o=o||{};
+ if(!o.said||o.reflect)return '';
+ if(o.move==='listen')return !o.act?'say':(SRC_MODEL_SOCIAL.indexOf(o.act)>=0?'social':'');
+ if(o.move==='ask'&&!o.act)return 'lead';
+ return '';}
 /* WHICH TURNS MAY LEAVE. Answers '' when this one may, or the reason it may
    not, one word each, so the page and the gate read the same answer:
      consent  no yes on this device, to this company
@@ -33292,8 +33486,8 @@ function srcModelStrip(text,who){
      safe     the safety door is up: those words never leave, and the door
               is the product's own, never a model's
      cap      this month's turns are spent
-     move     not a said back turn (an ask, an act, a vent, Move on), or one
-              Source AI had chosen to answer with silence
+     move     not one of srcModelKind's three, or one Source AI had chosen
+              to answer with silence
      empty    nothing to send
      long     more than the server takes */
 function srcModelEligible(o){
@@ -33303,11 +33497,20 @@ function srcModelEligible(o){
  if(o.example)return 'example';
  if(o.safe)return 'safe';
  if(o.capped)return 'cap';
- if(o.move!=='listen'||o.act||!o.said)return 'move';
+ if(!srcModelKind(o))return 'move';
  var t=String(o.text==null?'':o.text).trim();
  if(!t)return 'empty';
  if(t.length>SRC_MODEL_MAX_TURN)return 'long';
  return '';}
+/* THE WORDS IN FRONT OF THE READING'S QUESTION. The model's line, already
+   through srcModelTake, then the app's own question exactly as the composer
+   wrote it. A model line that asks anything is refused, so the person is
+   never handed two questions at once. '' means the offline line stands. */
+function srcModelLead(line,ask){
+ var a=String(ask==null?'':ask).trim(), s=String(line==null?'':line).trim();
+ if(!a||!s||/\?/.test(s))return '';
+ if(!/[.!]$/.test(s))s+='.';
+ return s+' '+a;}
 
 /* THE MONTH, UTC, the server's own key (src/talk.js monthOf), so the device
    and the server turn the month over at the same moment */
@@ -38504,7 +38707,7 @@ if(typeof module!=='undefined'&&module.exports){
                  srcVoiceGraph:srcVoiceGraph, srcVoiceIntelligence:srcVoiceIntelligence, srcConfirmedStoryAddresses:srcConfirmedStoryAddresses, srcCheckingReflection:srcCheckingReflection, srcCheckingHistory:srcCheckingHistory, srcCheckingReframe:srcCheckingReframe, srcStoryReleaseIntegrity:srcStoryReleaseIntegrity, srcVoiceCanon:srcVoiceCanon, srcVoicePattern:srcVoicePattern, srcVoiceEvidenceBus:srcVoiceEvidenceBus,
                  SRC_DIM_ORDER:SRC_DIM_ORDER, SRC_DIM_CUE:SRC_DIM_CUE, SRC_DO:SRC_DO,
                  srcDims:srcDims, srcNext:srcNext,
-                 srcPlaceSaid:srcPlaceSaid, SRC_PICTURE:SRC_PICTURE, srcPicture:srcPicture, srcPlaceReady:srcPlaceReady,
+                 srcPlaceSaid:srcPlaceSaid, SRC_PICTURE:SRC_PICTURE, srcPicture:srcPicture, srcPlaceReady:srcPlaceReady, srcPlaceMoves:srcPlaceMoves,
                  SRC_BEHAVE:SRC_BEHAVE, SRC_BEHAVE_ORDER:SRC_BEHAVE_ORDER, SRC_BEHAVE_DIM:SRC_BEHAVE_DIM,
                  SRC_JUDGE:SRC_JUDGE, SRC_JUDGE_FRAME:SRC_JUDGE_FRAME, SRC_JUDGE_STEP:SRC_JUDGE_STEP, srcBehave:srcBehave,
   /* the stop */  SAFE_WORDS:SAFE_WORDS, SAFE_SAY_V:SAFE_SAY_V, SAFE_WORK:SAFE_WORK, SAFE_TOPIC:SAFE_TOPIC,
@@ -38534,6 +38737,7 @@ if(typeof module!=='undefined'&&module.exports){
                  srcModelWho:srcModelWho, srcModelStrip:srcModelStrip, srcModelEligible:srcModelEligible,
                  srcModelMonth:srcModelMonth, srcModelCapped:srcModelCapped, srcModelBudget:srcModelBudget,
                  srcModelConsent:srcModelConsent, srcModelTake:srcModelTake,
+                 srcModelKind:srcModelKind, srcModelLead:srcModelLead, SRC_MODEL_SOCIAL:SRC_MODEL_SOCIAL,
                  srcVetLine:srcVetLine, srcLineDeclined:srcLineDeclined, srcLineCanon:srcLineCanon, srcGoodLine:srcGoodLine,
                  SRC_LINE_KIND:SRC_LINE_KIND, SRC_LINE_RULE:SRC_LINE_RULE, SRC_LINE_ALL:SRC_LINE_ALL,
   /* insight */  insightRead:insightRead, insightRelease:insightRelease, insightResolve:insightResolve,
@@ -38744,7 +38948,7 @@ if(typeof module!=='undefined'&&module.exports){
                   SEAT_FETTER_PAIR:SEAT_FETTER_PAIR, LAW_TEACHER:LAW_TEACHER, compassLawsOf:compassLawsOf,
   /* 30 November: the climb's patterns named for their own law where one is clean */
                   CLIMB_LAW:CLIMB_LAW, climbLawOf:climbLawOf, climbNameOf:climbNameOf,
-  /* sniffer */   scanStory:scanStory, normMap:normMap, maskedRuns:maskedRuns, maskedSay:maskedSay, clauseFloor:clauseFloor, clauseCeil:clauseCeil, marksOf:marksOf, parseStory:parseStory, parseStoryEntry:parseStoryEntry, applyStory:applyStory, applyStoryAddr:applyStoryAddr, uniFromParsed:uniFromParsed,
+  /* sniffer */   scanStory:scanStory, normMap:normMap, maskedRuns:maskedRuns, maskedSay:maskedSay, clauseFloor:clauseFloor, clauseCeil:clauseCeil, marksOf:marksOf, parseStory:parseStory, parseStoryEntry:parseStoryEntry, storyPlace:storyPlace, applyStory:applyStory, applyStoryAddr:applyStoryAddr, uniFromParsed:uniFromParsed,
                   wordsOf:wordsOf, unmarkedOf:unmarkedOf,
                   sniffDeny:sniffDeny, NEG_NOT_DENY:NEG_NOT_DENY, storyHits:storyHits,
                   asideOf:asideOf, asideSay:asideSay,
@@ -38843,7 +39047,7 @@ if(typeof module!=='undefined'&&module.exports){
   /* the two nested bags' closed key sets, exported so the gate can assert
      them against OB_NEVER rather than against a second list typed in the
      test, and RIT_PLAN_MAX so the surface and the boundary are one number */
-                  RIT_KEYS:RIT_KEYS, ENT_KEYS:ENT_KEYS, ENT_OB_KEYS:ENT_OB_KEYS, ENT_VERDICT_KEYS:ENT_VERDICT_KEYS,
+                  RIT_KEYS:RIT_KEYS, ENT_KEYS:ENT_KEYS, ENT_OB_KEYS:ENT_OB_KEYS, ENT_VERDICT_KEYS:ENT_VERDICT_KEYS, ENT_PLACED_KEYS:ENT_PLACED_KEYS,
                   RIT_PLAN_MAX:RIT_PLAN_MAX, RIT_MIN_MAX:RIT_MIN_MAX,
   /* the ring's parameter. ritTarget tells the three shapes apart off the
      tables and returns a target only for the one that is a count, so a

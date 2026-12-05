@@ -13,10 +13,13 @@
      srcModelEligible  which turns may be sent at all: only on a yes, only
                        while the server says it is on, never under the safety
                        door, never for a worked example, never past the cap,
-                       and only for a turn Source AI was going to answer by
-                       saying something back (listen), never the reading's
-                       own questions (ask), which drive the walk and the
-                       verdict rows and are not the model's to rewrite
+                       and only for the three kinds of turn srcModelKind
+                       names (said back, talk to Source AI, and the words in
+                       front of the reading's own question)
+     srcModelKind      which of the three, and so which fixed instruction the
+                       server adds (reboot-os src/talk.js, TALK_KINDS)
+     srcModelLead      the reading's question kept word for word, with the
+                       model's words only in front of it
      srcModelBudget    the monthly cap per person, as the device remembers
                        what the server last said it had left
      srcModelConsent   a yes is a yes to the company it was given to: a
@@ -124,6 +127,55 @@ function srcModelStrip(text,who){
    n++; return pre+SRC_MODEL_PH.name+poss;});});
  return {text:s, removed:n};}
 
+/* WHICH TURNS THE MODEL WRITES, AND WHY THE REST STAY ON THE DEVICE.
+   Widened 5 December, the owner's words: "I don't want it to pick from the
+   canned. I want source to be lucid and have its own identity, but to be
+   guided by these questions. When I come into the software, I want it to
+   feel like I'm having a conversation with a friend, not a robot." The
+   first cut sent said back turns only (DECISIONS.md, Stage 7, a team's pick
+   and not a ruling of his), so a hello, a thanks, a goodbye and every one of
+   the reading's questions still read from a fixed list. Three kinds go now,
+   each with its own fixed instruction on the server, never the caller's:
+
+     say     a turn Source AI answers by saying it back (listen, no act)
+     social  talk to Source AI rather than about their life, which a friend
+             answers in kind: a hello, a thanks, a goodbye, a sorry, "can you
+             hear me", "let's talk about something else" (SRC_MODEL_SOCIAL)
+     lead    the reading's own question (ask). The question is the app's and
+             is kept word for word, because it drives the walk, is what the
+             verdict rows answer and is logged as asked; the model writes only
+             the words in front of it, and asks nothing itself (srcModelLead)
+
+   WHAT STAYS ON THE DEVICE, each for a reason a model cannot meet:
+     the safety door                the product's own door, never a model's
+     venting, Move on, "just        the person asked not to be engaged, and
+       listen"                      their words are not sent out to be
+                                    answered at more length
+     "no advice", "leave that       the person's own refusals: they are owed
+       unanswered", "keep going"    exactly that acknowledgement
+     a question about Source AI     "can you diagnose me", "why do I keep
+       (act ask)                    doing that", "is that weird": each asks
+                                    for the diagnosis, the cause or the grade
+                                    the server's rules forbid, so the fixed
+                                    statement of what Source AI does not do
+                                    is the answer, and what Source AI is must
+                                    be said truly, which a model does not know
+     "yes", "what do you mean",     one turn travels and nothing before it
+       "that's not it", "you keep   (the narrowest reading of the plan), so a
+       saying that"                 model sees "yes" or "not that one" with no
+       (brief, clarify, reject,     idea what it answers; the composers read
+       complain)                    the line it refers to
+     a reflection on earlier        built from earlier entries, which never
+       entries                      leave; a model's line could not carry it
+
+   Answers 'say', 'social', 'lead' or '' (the turn stays offline). */
+var SRC_MODEL_SOCIAL=['greet','thanks','bye','sorry','check','shift'];
+function srcModelKind(o){
+ o=o||{};
+ if(!o.said||o.reflect)return '';
+ if(o.move==='listen')return !o.act?'say':(SRC_MODEL_SOCIAL.indexOf(o.act)>=0?'social':'');
+ if(o.move==='ask'&&!o.act)return 'lead';
+ return '';}
 /* WHICH TURNS MAY LEAVE. Answers '' when this one may, or the reason it may
    not, one word each, so the page and the gate read the same answer:
      consent  no yes on this device, to this company
@@ -132,8 +184,8 @@ function srcModelStrip(text,who){
      safe     the safety door is up: those words never leave, and the door
               is the product's own, never a model's
      cap      this month's turns are spent
-     move     not a said back turn (an ask, an act, a vent, Move on), or one
-              Source AI had chosen to answer with silence
+     move     not one of srcModelKind's three, or one Source AI had chosen
+              to answer with silence
      empty    nothing to send
      long     more than the server takes */
 function srcModelEligible(o){
@@ -143,11 +195,20 @@ function srcModelEligible(o){
  if(o.example)return 'example';
  if(o.safe)return 'safe';
  if(o.capped)return 'cap';
- if(o.move!=='listen'||o.act||!o.said)return 'move';
+ if(!srcModelKind(o))return 'move';
  var t=String(o.text==null?'':o.text).trim();
  if(!t)return 'empty';
  if(t.length>SRC_MODEL_MAX_TURN)return 'long';
  return '';}
+/* THE WORDS IN FRONT OF THE READING'S QUESTION. The model's line, already
+   through srcModelTake, then the app's own question exactly as the composer
+   wrote it. A model line that asks anything is refused, so the person is
+   never handed two questions at once. '' means the offline line stands. */
+function srcModelLead(line,ask){
+ var a=String(ask==null?'':ask).trim(), s=String(line==null?'':line).trim();
+ if(!a||!s||/\?/.test(s))return '';
+ if(!/[.!]$/.test(s))s+='.';
+ return s+' '+a;}
 
 /* THE MONTH, UTC, the server's own key (src/talk.js monthOf), so the device
    and the server turn the month over at the same moment */

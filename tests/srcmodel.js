@@ -31,7 +31,7 @@
 const path=require('path');
 const {execFileSync}=require('child_process');
 const E=require(path.resolve(process.env.ENGINE||'engine.js'));
-const {srcModelStrip,srcModelWho,srcModelEligible,srcModelConsent,srcModelCapped,srcModelBudget,
+const {srcModelStrip,srcModelWho,srcModelEligible,srcModelKind,srcModelLead,srcModelConsent,srcModelCapped,srcModelBudget,
  srcModelMonth,srcModelTake,SRC_MODEL_SAY,SRC_MODEL_MAX_TURN,SRC_MODEL_MAX_REPLY,srcVetLine,evLedger}=E;
 let P=0,F=0;
 const g=n=>console.log('\n'+n);
@@ -114,13 +114,47 @@ const nots=[
  [{consent:''},'consent'],[{consent:'no'},'consent'],[{consent:undefined},'consent'],
  [{on:null},'off'],[{on:false},'off'],
  [{example:true},'example'],[{safe:true},'safe'],[{capped:true},'cap'],
- [{move:'ask'},'move'],[{move:'vent'},'move'],[{move:'pass'},'move'],[{move:'open'},'move'],[{move:'safe'},'move'],
- [{act:'greet'},'move'],[{said:false},'move'],
+ [{move:'vent'},'move'],[{move:'pass'},'move'],[{move:'open'},'move'],[{move:'safe'},'move'],
+ [{said:false},'move'],[{reflect:true},'move'],
+ /* the acts that stay on the device, each for its reason (srcModelKind's
+    own table): a refusal, a question about Source AI, a turn that only
+    means something against the line before it, which never travels */
+ [{act:'listen_pause'},'move'],[{act:'listen_resume'},'move'],[{act:'decline_advice'},'move'],
+ [{act:'decline_question'},'move'],[{act:'ask'},'move'],[{act:'brief'},'move'],[{act:'clarify'},'move'],
+ [{act:'reject'},'move'],[{act:'complain'},'move'],[{move:'ask',act:'greet'},'move'],[{move:'vent',act:'thanks'},'move'],
  [{text:'   '},'empty'],[{text:'a'.repeat(SRC_MODEL_MAX_TURN+1)},'long']];
 nots.forEach(([o,why])=>ok(srcModelEligible(Object.assign({},base,o))===why,'should not go, for '+why+': '+JSON.stringify(o)));
 /* the order is the plan's: no yes is the first reason, whatever else is true */
 ok(srcModelEligible(Object.assign({},base,{consent:'',safe:true,capped:true}))==='consent','no yes was not the first reason');
 console.log('  1 turn goes, '+nots.length+' do not, each for its own reason');
+
+g('KIND');
+/* WIDENED 5 December, the owner: "I don't want it to pick from the canned...
+   guided by these questions... a conversation with a friend, not a robot."
+   Before this a hello, a thanks, a goodbye and every one of the reading's
+   own questions were answered from a fixed list with the model on. */
+const goes=[
+ [{},'say'],
+ [{act:'greet'},'social'],[{act:'thanks'},'social'],[{act:'bye'},'social'],[{act:'sorry'},'social'],
+ [{act:'check'},'social'],[{act:'shift'},'social'],
+ [{move:'ask'},'lead']];
+const kindOf=t=>typeof srcModelKind==='function'?srcModelKind(t):undefined;
+const leadOf=(l,q)=>typeof srcModelLead==='function'?srcModelLead(l,q):undefined;
+goes.forEach(([o,k])=>{const t=Object.assign({},base,o);
+ ok(srcModelEligible(t)==='','should go to the model: '+JSON.stringify(o));
+ ok(kindOf(t)===k,'should go as '+k+': '+JSON.stringify(o)+' went as '+JSON.stringify(kindOf(t)));});
+ok(kindOf(null)===''&&kindOf({move:'listen'})==='','a turn with nothing said went');
+console.log('  '+goes.length+' kinds of turn go, each with its own fixed instruction');
+
+g('LEAD');
+/* the reading's question is the app's, word for word; the model writes only
+   what stands in front of it, and asks nothing itself */
+const Q='What happened just before it?';
+ok(leadOf('Afraid at work, and again in the car.',Q)==='Afraid at work, and again in the car. '+Q,'the question was not kept after the model\'s words');
+ok(leadOf('Afraid at work, and again in the car',Q)==='Afraid at work, and again in the car. '+Q,'a line with no full stop ran into the question');
+ok(leadOf('Afraid in the car. Why do you think that is?',Q)==='','a model line that asks a question was put in front of the reading\'s');
+ok(leadOf('',Q)===''&&leadOf(null,Q)==='','nothing in front became something');
+ok(leadOf('Afraid in the car.','')==='','a lead with no question of the app\'s was kept');
 
 g('CONSENT');
 ok(srcModelConsent(null,'Anthropic')==='','nothing stored is not a yes');

@@ -30,6 +30,12 @@
                dropped, never pasted over the newer turn
      SAFE      a turn under the safety door is never sent
      SWITCH    the switch beside the conversation turns it off again
+     WIDENED   5 December, the owner: "I don't want it to pick from the
+               canned... guided by these questions... a conversation with a
+               friend, not a robot." A thanks goes as social and is answered
+               in the model's words; the reading's own question goes as lead
+               and is kept word for word behind the model's words; a question
+               about Source AI and a bare "yes" never leave
 
    CHECKED AGAINST A KNOWN BAD PAGE FIRST, the standing rule: a page whose
    send skips the strip (srcModelStrip answering the turn unchanged) must
@@ -214,7 +220,8 @@ const said = p => p.evaluate(() => window.__st.slice());
     const sent = posts(st);
     ok(sent.length === 1, 'one turn sent: ' + sent.length);
     const b = sent[0] && sent[0].body;
-    ok(b && JSON.stringify(Object.keys(b).sort()) === '["device","text"]', 'only the turn and the device code: ' + JSON.stringify(b && Object.keys(b)));
+    ok(b && JSON.stringify(Object.keys(b).sort()) === '["device","kind","text"]', 'only the turn, its kind and the device code: ' + JSON.stringify(b && Object.keys(b)));
+    ok(b && b.kind === 'say', 'a said back turn goes as say: ' + JSON.stringify(b && b.kind));
     ok(b && !/lance|powell/i.test(b.text) && /\[name\]/.test(b.text), 'the name is taken out on the device: ' + JSON.stringify(b && b.text));
     ok(b && /my jaw was tight all morning/.test(b.text), 'and the rest of the turn is the person\'s own words');
     ok(b && !/I hate mornings/.test(b.text), 'one turn, not the conversation');
@@ -264,6 +271,49 @@ const said = p => p.evaluate(() => window.__st.slice());
     ok(posts(st).length === nPost, 'a turn under the safety door is never sent: ' + (posts(st).length - nPost));
     const safeSent = posts(st).some(x => x.body && /kill/.test(x.body.text));
     ok(!safeSent, 'and its words never left');
+    await p.cx.close();
+  }
+
+  console.log('\n=== WIDENED: talk, and the reading\'s own question ===');
+  {
+    const st = { on: true };
+    const p = await open(browser, st);
+    await turn(p, 'I hate mornings.');
+    await p.evaluate(() => document.querySelector('#srcmodelyes').click());
+    await p.waitForTimeout(150);
+    /* a thanks: answered in kind, in the model's words, not from SRC_ACT_SAY */
+    const THANKS = 'Of course, anytime.';
+    st.reply = { status: 200, body: { line: THANKS, left: 30 } };
+    let k = posts(st).length;
+    await turn(p, 'Thanks.', 700);
+    const tp = posts(st).slice(k);
+    ok(tp.length === 1 && tp[0].body && tp[0].body.kind === 'social', 'a thanks goes to the model as social: ' + JSON.stringify(tp.map(x => x.body)));
+    const tr = await lastSrc(p);
+    ok(tr && tr.q === THANKS && tr.mq === THANKS, 'and the model\'s answer is the row\'s line: ' + JSON.stringify(tr));
+    /* a said back turn, then the same feeling again, which the walk meets
+       with its own question: the model writes only what stands in front */
+    st.reply = { status: 200, body: { line: 'You were so afraid at work today.', left: 29 } };
+    await turn(p, 'I was so afraid at work today.', 700);
+    const LEAD = 'Afraid again, this time in the car.';
+    st.reply = { status: 200, body: { line: LEAD, left: 28 } };
+    k = posts(st).length;
+    await turn(p, 'I was afraid again in the car.', 700);
+    const lp = posts(st).slice(k), lr = await p.evaluate(() => { const r = SRC_CHAT.filter(x => x.w === 'src').pop(); return r ? { key: r.key, q: r.q, ask: r.ask || '' } : null; });
+    ok(lr && /^ask\|/.test(lr.key) && lr.ask, 'the turn is one the walk answers with its own question: ' + JSON.stringify(lr));
+    ok(lp.length === 1 && lp[0].body && lp[0].body.kind === 'lead', 'the reading\'s question goes as lead: ' + JSON.stringify(lp.map(x => x.body)));
+    ok(lr && lr.q === LEAD + ' ' + lr.ask, 'the model\'s words, then the walk\'s question word for word: ' + JSON.stringify(lr && lr.q));
+    const shown = await reply(p);
+    ok(shown && shown.t === LEAD + ' ' + lr.ask && shown.mark, 'and that is what prints, marked: ' + JSON.stringify(shown));
+    /* what stays on the device: a question about Source AI, and a bare yes */
+    st.reply = { status: 200, body: { line: 'A model line nobody should see here.', left: 27 } };
+    for (const t of ['Can you diagnose me?', 'Yes.']) {
+      k = posts(st).length;
+      await turn(p, t, 600);
+      ok(posts(st).length === k, 'never sent: ' + t + ' (' + (posts(st).length - k) + ')');
+      const r = await lastSrc(p);
+      ok(r && r.q && r.q !== 'A model line nobody should see here.' && !r.mt, 'answered from the device: ' + t + ' -> ' + JSON.stringify(r && r.q));
+    }
+    ok(p.errs.length === 0, 'no page errors: ' + p.errs.join(' | '));
     await p.cx.close();
   }
 
