@@ -2234,10 +2234,18 @@ codex, the avatar, the funnel and the compass. Story has not been rebuilt once.
 ### SR. THE RELEASE PANEL, RUN FROM THE STORY.
 
 - [ ] **SR1. It is a small panel and the release runs from here.**
-- [ ] **SR2. Select what to run from the imprints panel, including several.**
+- [x] **SR2. Select what to run from the imprints panel, including several.**
       So "heaviest in this story" stops being the selector and becomes at most
-      a default.
-- [ ] **SR3. Pace is a field a person types into, default one.**
+      a default. Already true when checked on 5 December, nothing built:
+      every pill pressed on the Imprints page is kept in IMP_PICK and
+      stRelModel (ui/storyui.js) runs exactly those, heaviest of the story
+      only when nothing is picked. Measured in Chromium on Sofia, two picks
+      [36,49] are the run. tests/relwire.js SI3 holds it.
+- [x] **SR3. Pace is a field a person types into, default one.** Already
+      true when checked on 5 December, nothing built: a number field, Speed
+      (his later word for pace) beside the bank and on the Story panel, Run
+      speed on the release setup, each opening on 1 (RUN.speed 2.2 reads as
+      pace 1). tests/relwire.js SI3 holds the one beside the bank.
 - [ ] **SR4. Run release, not Run a release,** and the control sits above the
       fold, not under it.
 - [ ] **SR5. The release buttons are redesigned.** Named by him and not
@@ -2247,11 +2255,16 @@ codex, the avatar, the funnel and the compass. Story has not been rebuilt once.
 
 - [ ] **SI1. An imprints button upper right opens the full page.**
 - [ ] **SI2. Press one imprint and it tells you about that one.**
-- [ ] **SI3. Press several and it tells you about each, and then how they work
+- [x] **SI3. Press several and it tells you about each, and then how they work
       through you together.** That last clause is the interesting one and
       nothing in the product does it yet: the engine already builds complexes
       out of pairs, so the answer to "how do these two work together" is a
       thing it can compute rather than a sentence somebody writes.
+      Built 5 December: insTogether (engine/insight.js) names the lowest
+      pattern the reading already built that holds the most of the picked
+      addresses, and the Imprints page reads it once two picks share one;
+      each pill still reads itself as it is pressed. tests/relflagship.js and
+      tests/relwire.js SI3 hold it.
 
 ### SX. THE SMALL TEXT, AND A WORD THAT MEANS NOTHING.
 

@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4116 ece6a3e9 2026-12-05 10:07"><head><meta charset="utf-8">
+<html lang="en" data-build="v4121 bd338170 2026-12-05 10:34"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -23001,6 +23001,20 @@ var UNPACK_BASE={
     hover and tap, beside CQ and DQ, which already were. */
  'rel:up':'Up is how far this release has lifted your CQ so far.',
  'rel:down':'Down is how far this release has moved your DQ so far.',
+ /* THE RELEASE'S RESULTS CARD, 5 December. Each of these was a muted line
+    printed under its figure on the card that closes a release, the caption
+    the 27 November ruling strikes everywhere. The words moved here, onto the
+    label they explained, reached on hover, tap and focus, the same move the
+    1 December round made for Up and Down on the running card. */
+ 'rel:line':'A line here is one release line, and each one is said once.',
+ 'rel:released':'Released counts the release lines said, each one beginning I am letting go of and ending that I am.',
+ 'rel:recharged':'Recharged counts the reframe lines said, each one beginning I know that I am.',
+ 'rel:bank':'Your bank is what is still held in your body, waiting to be released.',
+ 'rel:vault':'Your vault is every address you have ever released, kept on your record.',
+ 'rel:weight':'Weight at a point is the charge held at the addresses this release worked there, added up, and each address reads nought to ten.',
+ 'rel:bookmarked':'A bookmark marks a line from this release to come back to.',
+ 'rel:hit':'Reaching a pattern is not a hit, so mark Hit where you felt this release land, Hold to keep it for another pass, or Not a hit to set it aside.',
+ 'rel:every':'These are the addresses this release worked, each with its weight before, and Heavy marks the ones your body still holds.',
  /* THE LAWS OF ACTION, 22 October. The six gates took the name the three sets
     of laws share, read as right action against wrong action. Each sentence
     says what the move does to a strong feeling, the drill's own words, and
@@ -33783,6 +33797,40 @@ function insNodeAt(n){
 function insBase(o){return traceSummaryBase(o.nm);}
 function insFirst(s){var t=String(s||'').trim(), m=/^(.*?[.!?])(\s|$)/.exec(t);return m?m[1]:t;}
 function insFind(r,kind,nm){return (r[INS_LIST[kind]]||[]).filter(function(x){return x.nm===nm;})[0]||null;}
+/* HOW SEVERAL ADDRESSES WORK TOGETHER, 5 December, TASKS.md SI3: "press
+   several and it tells you about each, and then how they work through you
+   together", whose own note says the engine already builds this, since
+   compute() pairs saboteurs into complexes, complexes into hyper complexes
+   and those into super complexes. Nothing asked it. The Imprints page read
+   only the newest pill pressed, so two pills from one saboteur read as two
+   unrelated addresses, one after the other, and the pattern they make
+   together was never named.
+
+   So this asks the reading the one question: of the patterns it already
+   built, which one holds the most of these addresses, at least two. Most
+   held first, because a complex that holds all three picks says more about
+   the three than a saboteur that holds two of them. Then the lowest rung,
+   because a saboteur that holds both picks is the nearest true answer and
+   the super complex above it holds them only by holding everything. Then
+   the heavier, the order the reading itself ranks by. Null when no pattern
+   holds two: a selection the reading never joined is not joined here,
+   which is the rule the Chain keeps (it never claims a relationship
+   compute() did not build). */
+var INS_RUNG=['sab','cx','hy','sup'];
+function insTogether(r,ids){
+ if(!r||r.unread)return null;
+ var want={}, n=0;
+ (ids||[]).forEach(function(i){if(BY[i]&&!want[i]){want[i]=1;n++;}});
+ if(n<2)return null;
+ var best=null;
+ INS_RUNG.forEach(function(kind,rung){
+  (r[INS_LIST[kind]]||[]).forEach(function(p){
+   var held=leaves(p).filter(function(x){return want[x.i];}).map(function(x){return x.i;});
+   if(held.length<2)return;
+   var c={kind:kind,nm:p.nm,ids:held,rung:rung,w:+p.w||0};
+   if(!best||c.ids.length>best.ids.length
+    ||(c.ids.length===best.ids.length&&(c.rung<best.rung||(c.rung===best.rung&&c.w>best.w))))best=c;});});
+ return best?{kind:best.kind,nm:best.nm,ids:best.ids}:null;}
 function insUp(o,r){
  var up=INS_UP[o.kind]; if(!up)return null;
  return (r[INS_LIST[up]]||[]).filter(function(p){
@@ -53648,6 +53696,7 @@ if(typeof module!=='undefined'&&module.exports){
                  insKids:insKids, insMarkKey:insMarkKey, insMarkSel:insMarkSel, insMarkLive:insMarkLive, insightReleaseSet:insightReleaseSet,
                  insightText:insightText, INS_HEAD:INS_HEAD, INS_MAX:INS_MAX, INS_LIST:INS_LIST, INS_REG:INS_REG, INS_REG_NAME:INS_REG_NAME, INS_INV_BAN:INS_INV_BAN,
                  INS_WORD:INS_WORD, INS_CAP:INS_CAP, patFam:patFam, patSeat:patSeat, leaves:leaves,
+                 insTogether:insTogether,
   /* undo */     undoPush:undoPush, undoPop:undoPop, undoDepth:undoDepth,
                  redoPop:redoPop, redoDepth:redoDepth, redoPeek:redoPeek,
                   undoPeek:undoPeek, undoClear:undoClear, UNDO_MAX:UNDO_MAX,
@@ -77009,21 +77058,40 @@ function impRender(){
    name different things. An inferred ghost is read as the feeling the words
    named, never as its address, for the reason impPill gives: that name was
    arithmetic and not what was said. */
-var IMP_ORDER=[], IMP_FSEL={};
+var IMP_ORDER=[], IMP_FSEL={}, IMP_TOG=null;
+/* SEVERAL PICKS ARE READ TOGETHER, 5 December, TASKS.md SI3. Each pill still
+   reads itself as it is pressed, which is the "tells you about each". Once two
+   or more lit addresses sit in one pattern the reading already built, the
+   reading moves to that pattern (insTogether, engine/insight.js), which is
+   the "how they work through you together", computed and not written. Only
+   addresses join: an inferred ghost is read as a feeling, for the reason
+   impPill gives, so it is not counted toward a pattern of addresses. IMP_TOG
+   remembers that the reading on screen is this joined one, so taking a pill
+   out reads the rest again instead of leaving a pattern up that no longer
+   holds what is lit. */
+function impTogether(){
+ if(typeof insTogether!=='function'||typeof compute!=='function')return null;
+ var ids=IMP_ORDER.filter(function(k){return IMP_PICK[k]&&IMP_FSEL[k]&&IMP_FSEL[k].kind==='addr';});
+ return ids.length>=2?insTogether(compute(),ids):null;}
 function impFocus(id,on,fet){
  if(typeof insDoor!=='function'||!BY[id])return;
  var dr=document.getElementById('rdrill'), open=!!dr&&dr.style.display!=='none';
  IMP_ORDER=IMP_ORDER.filter(function(k){return k!==id&&IMP_PICK[k];});
+ var tog;
  if(on){
   var sel=fet?(CHILD.some(function(c){return c.nm===fet;})?{kind:'fet',nm:fet}:null):{kind:'addr',i:id};
   if(!sel)return;
   if(open&&typeof rdClose==='function')rdClose();
   IMP_ORDER.push(id); IMP_FSEL[id]=sel;
-  insDoor(sel.kind,sel.nm,sel.i); insTake();}
+  tog=impTogether(); IMP_TOG=tog?insSelKey(tog):null;
+  if(tog){insDoor(tog.kind,tog.nm); insTake();}
+  else {insDoor(sel.kind,sel.nm,sel.i); insTake();}}
  else{
   var was=IMP_FSEL[id]; delete IMP_FSEL[id];
-  if(open||!was||typeof insSelKey!=='function'||!INS_SEL||insSelKey(INS_SEL)!==insSelKey(was))return;
-  var back=null;
+  var mine=!!INS_SEL&&typeof insSelKey==='function'&&(insSelKey(INS_SEL)===IMP_TOG||(was&&insSelKey(INS_SEL)===insSelKey(was)));
+  if(open||!was||!mine)return;
+  tog=impTogether(); IMP_TOG=tog?insSelKey(tog):null;
+  var back=tog?{kind:tog.kind,nm:tog.nm}:null;
   for(var j=IMP_ORDER.length-1;j>=0&&!back;j--)back=IMP_FSEL[IMP_ORDER[j]]||null;
   if(back){insDoor(back.kind,back.nm,back.i); insTake();} else insClear();}
  if(typeof insRefresh==='function')insRefresh();}
@@ -94675,10 +94743,10 @@ function relHitRows(H){
   +'<div class="rel-sub">No saboteur, complex or hyper complex was running through these addresses.</div>';
  var ses=relHitLive(), st={};
  if(ses)ses.items.forEach(function(x){st[x.id]=x.state;});
- return '<div class="pm-eye">In this run</div>'
-  +(ses?'<div class="rel-sub">Reaching a pattern is not a hit. Mark Hit where you felt this release land. '
-   +'Hold keeps it for another pass. Not a hit sets it aside, and your record still keeps it. Only a hit you mark is counted.</div>'
-   +'<div class="rel-sub" id="relhitn" aria-live="polite">'+relHitSay()+'</div>'+relHvHtml():'')
+ /* the four sentences on how to mark a hit were a caption under In this
+    run; they are that label's tip now (rel:hit), and the count stays */
+ return '<div class="pm-eye">'+(ses?unp('hit','In this run','rel'):'In this run')+'</div>'
+  +(ses?'<div class="rel-sub" id="relhitn" aria-live="polite">'+relHitSay()+'</div>'+relHvHtml():'')
   +ks.map(function(k){
   return '<div class="rel-ct" style="text-align:left;margin-top:12px">'+NM[k]+'</div>'
    /* no scroll of its own: three lists each scrolling inside a card that
@@ -96369,7 +96437,6 @@ function relCss(){
   '.rel-rs-l{font-size:11px;font-weight:600;letter-spacing:.06em;color:var(--dim)}',
   '.rel-rs-n{font-family:var(--num);font-variant-numeric:tabular-nums;font-size:34px;font-weight:400;line-height:1.1;color:var(--ink)}',
   '.rel-rs-u{font-size:13px;color:var(--mid)}.rel-rs-w{font-size:12px;color:var(--dim)}',
-  '.rel-rs-m{max-width:240px;margin-top:6px;font-size:12.5px;line-height:1.5;color:var(--dim)}',
   '.rel-seats{display:flex;flex-direction:column;gap:6px;max-width:440px;margin:14px auto 0}',
   '.rel-seat{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:baseline;padding:9px 14px;text-align:left;',
   ' border-radius:var(--r-s);background:color-mix(in srgb,var(--c) 8%,transparent)}',
@@ -96379,7 +96446,6 @@ function relCss(){
   '.rel-why{max-width:560px;margin:12px auto}.rel-why .rel-gi-a{justify-content:center;margin-top:6px}',
   '.rel-why-t{font-size:16px;line-height:1.5;font-weight:300;color:var(--ink);text-wrap:balance}',
   '.rel-why-t em{display:block;margin-top:2px;font-style:normal;font-size:12px;color:var(--dim)}',
-  '.rel-rs-next{justify-content:center;margin:10px auto 0}',
   '.rel-res .rel-ask{width:100%;text-align:center}.rel-res .rel-ask .seg{justify-content:center}',
   '.rel-res .rel-ask .rel-act{justify-content:center}',
   '.rel-rs-d .rel-log{text-align:left}',
@@ -96781,7 +96847,10 @@ function relSetupCar(none){
   +(none?'':'<div class="rel-gsum"><b>'+q.length+'</b>'+(q.length===1?' address, ':' addresses, ')
   +'<b>'+pats+'</b>'+(relMiniNow()
    ?(pats===1?' line':' lines')+'. Each line is said '+(RUN.dose===1?'once':RUN.dose+' times')+'.'
-   :(pats===1?' line':' lines')+'. Each is one release line, said once.')+'</div>');}
+   /* "Each is one release line, said once." was printed here, a sentence
+      about how the count is counted, the caption the 27 November ruling
+      strikes; it is the tip on the word now, 5 December (rel:line) */
+   :' '+unp('line',pats===1?'line':'lines','rel')+'.')+'</div>');}
 /* which group sits on the centre, the gradient on it, and the count under it */
 function relGcSync(G){
  var R=[].slice.call(G.querySelectorAll('.rel-gi')); if(!R.length)return;
@@ -97391,7 +97460,9 @@ function relBooksHtml(){
   +ks.map(function(k){var b=RUN.books[k];
    return '<div class="rel-row" style="grid-template-columns:1fr"><span>'+esc(relSaidTxt(b.text))
     +'<em style="display:block">'+esc(b.nm)+', '+esc(b.half.toLowerCase())+', '+esc(b.side)+' channel, line '+b.line+'</em></span></div>';}).join('')
-  +'</div><div class="rel-rs-s">A bookmark marks a line to come back to. It stays here until you press Done and is not saved to your record.</div>','relbooks');}
+  /* what a bookmark is moved onto the heading's tip, 5 December; that it is
+     not saved is a disclosure about their data, which a surface may say */
+  +'</div><div class="rel-rs-s" data-say="disclosure">Kept here until you press Done, and not saved to your record.</div>','relbooks','bookmarked');}
 /* the switches as one centred row, his "toggles for my options" */
 function relSws(n){var s=relSwitches(n); return s?'<div class="rel-sws">'+s+'</div>'+relBinSay():'';}
 /* ============================================================
@@ -97433,7 +97504,7 @@ function relBinSay(){
 function relSidePanel(s,c,live,truth){
  var d=(c&&c.side&&c.side[s])||{rel:0,ref:0,relOf:0,refOf:0};
  function bar(lbl,n,of,cls){
-  return '<div class="rel-lr-m '+cls+'"><span class="rel-lr-l">'+lbl+'</span>'
+  return '<div class="rel-lr-m '+cls+'"><span class="rel-lr-l">'+unp(lbl.toLowerCase(),lbl,'rel')+'</span>'
    +'<b class="rel-lr-n">'+(n||'–')+'</b>'
    +'<span class="rel-lr-b"><i style="--p:'+(of?Math.min(1,n/of):0).toFixed(3)+'"></i></span></div>';}
  return '<div class="rel-lr rel-lr-'+s+(live===s?' on':'')+(live===s&&truth?' ref':'')+'" id="rellr'+s+'">'
@@ -97473,14 +97544,19 @@ function relSideSync(c,live,truth){
    which of those it did, then names the practice the field calls for next
    (ritFor, the ritual page's own call) beside the one press that builds it.
    ============================================================ */
-function relFig(lbl,n,u,was,mean){
- return '<div class="rel-rs-f"><span class="rel-rs-l">'+esc(lbl)+'</span>'
+/* NO CAPTION UNDER A FIGURE, 5 December. The fifth argument was a sentence
+   printed under the figure (rel-rs-m), the muted line the 27 November ruling
+   strikes on every surface. It is a gloss term now, and its sentence rides on
+   the label, reached on hover, tap and focus (engine/data/gloss.js, rel:). */
+function relFig(lbl,n,u,was,term){
+ return '<div class="rel-rs-f"><span class="rel-rs-l">'+(term?unp(term,lbl,'rel'):esc(lbl))+'</span>'
   +'<b class="rel-rs-n">'+(n==null?'–':n)+'</b>'
   +(u?'<span class="rel-rs-u">'+esc(u)+'</span>':'')
-  +(was!=null&&was!==n?'<span class="rel-rs-w">was '+was+'</span>':'')
-  +(mean?'<span class="rel-rs-m">'+esc(mean)+'</span>':'')+'</div>';}
-function relSect(t,body,id){
- return '<section class="rel-rs"'+(id?' id="'+id+'"':'')+'><h3 class="rel-rs-h">'+esc(t)+'</h3>'+body+'</section>';}
+  +(was!=null&&was!==n?'<span class="rel-rs-w">was '+was+'</span>':'')+'</div>';}
+/* term, when given, carries the meaning a caption under the section used to
+   print, on the heading itself */
+function relSect(t,body,id,term){
+ return '<section class="rel-rs"'+(id?' id="'+id+'"':'')+'><h3 class="rel-rs-h">'+(term?unp(term,t,'rel'):esc(t))+'</h3>'+body+'</section>';}
 function relResults(){
  var t=RUN.tally||{said:0,put:0,side:null}, out='';
  /* 1. the congratulations, and a mark if this run earned one */
@@ -97501,12 +97577,11 @@ function relResults(){
    +'<span><span class="rel-mark-k">Earned on this release</span><b>'+esc(m.nm)+'</b><em>'+esc(m.d)+'</em></span></div>';});
  /* 2. left and right, mirrored, the same panels the run counted on */
  if(t.side)out+=relSect('Left and right',
-  '<div class="rel-lrw">'+relSidePanel('L',t,null)+relSidePanel('R',t,null)+'</div>'
-  +'<div class="rel-rs-s">Released is a release line said, "I am letting go of ... that I am". Recharged is a reframe line said, "I know that I am".</div>');
+  '<div class="rel-lrw">'+relSidePanel('L',t,null)+relSidePanel('R',t,null)+'</div>');
  /* 3. the bank and the vault, now and before the run */
  out+=relSect('Your patterns','<div class="rel-rs-row">'
-  +relFig('Bank',RUN.bank1,RUN.bank1===1?'address held':'addresses held',RUN.bank0,'What is still held in your body, waiting to be released.')
-  +relFig('Vault',RUN.vault1,RUN.vault1===1?'address released':'addresses released',RUN.vault0,'Every address you have ever released, kept on your record.')
+  +relFig('Bank',RUN.bank1,RUN.bank1===1?'address held':'addresses held',RUN.bank0,'bank')
+  +relFig('Vault',RUN.vault1,RUN.vault1===1?'address released':'addresses released',RUN.vault0,'vault')
   +'</div>');
  /* 4. the shadow: DQ before and after, and the weight at each seat this run
     worked, before and after, with the heavy marks made there by pile */
@@ -97517,24 +97592,24 @@ function relResults(){
  var dqNow=RUN.dq0!=null?compute().DQ:null;
  out+=relSect('Shadow weight',
   relShade(dqNow,RUN.dq0)
-  +'<div class="rel-rs-s">DQ is your shadow reading, the charge your body still holds. Down is how far this release moved it.</div>'
   +(order.length?'<div class="rel-seats">'+order.map(function(b){var s=seats[b], pb=P.seat[b]||{bank:0,shadow:0};
     return '<div class="rel-seat" style="--c:'+seatCol(b)+'"><b>'+esc(b)+'</b>'
      +'<span class="rel-seat-w">'+s.w0.toFixed(1)+' <i aria-hidden="true">→</i> '+s.w1.toFixed(1)+'</span>'
      +((pb.bank||pb.shadow)?'<span class="rel-seat-p">'+pb.bank+' to bank, '+pb.shadow+' to shadow</span>':'')+'</div>';}).join('')
-   +'</div><div class="rel-rs-s">Weight at a point is the charge held at the addresses this release worked there, added up. Each address reads nought to ten.</div>':''));
+   +'</div>':''),null,order.length?'weight':null);
  /* 4b. CQ before and after, round QQ: "I want to see my CQ improvement." Read
     off compute() after the write, against the figure read before it, so it
     is the record's own number and the same one the run counted up to. */
  var _rq=compute(), cqNow=(RUN.cq0!=null&&_rq.answered)?_rq.CQ:null;
  if(cqNow!=null)out+=relSect('Your CQ',
   '<div class="rel-clock" id="relrscq">'
-  +'<div class="rel-fig"><span>CQ</span><b>'+cqNow.toFixed(2)+'</b></div>'
-  +'<div class="rel-fig"><span>Up</span><b>'+Math.max(0,cqNow-RUN.cq0).toFixed(2)+'</b></div></div>'
-  +'<div class="rel-rs-s">CQ is your coherence number, how closely you keep the 21 laws, from nought to a hundred. Up is how far this release lifted it. '
-  +(RUN.rerun?'A rerun opens no new lines, so it lifts nothing.':'Each new line you open lifts the laws at its point a little.')+'</div>');
+  +'<div class="rel-fig"><span class="tipu"'+unpAttr('cq',null,'CQ')+'>CQ</span><b>'+cqNow.toFixed(2)+'</b></div>'
+  +'<div class="rel-fig"><span class="tipu"'+unpAttr('up','rel','Up')+'>Up</span><b>'+Math.max(0,cqNow-RUN.cq0).toFixed(2)+'</b></div></div>'
+  /* what CQ is and what Up is are on the two labels now; what stays is the
+     one reading about this run, which only a rerun has */
+  +(RUN.rerun?'<div class="rel-rs-s" data-say="reading">A rerun opens no new lines, so it lifted nothing.</div>':''));
  else if(RUN.cq0!=null)out+=relSect('Your CQ','<div class="rel-clock" id="relrscq"><div class="rel-fig"><span>CQ</span><b>\u2013</b></div></div>'
-  +'<div class="rel-rs-s">CQ is your coherence number, how closely you keep the 21 laws. It is not read yet, because no law is answered. Once one is, each new line you open lifts it a little.</div>');
+  +'<div class="rel-rs-s" data-say="empty">Not read yet, because no law is answered. Answer one and each new line you open lifts it.</div>');
  /* 5. what changed, the TDD's own question, unchanged */
  out+=relAskHtml();
  /* 5b. the lines bookmarked on the run, round QQ */
@@ -97552,18 +97627,26 @@ function relResults(){
  out+=relSect('Your ritual',
   '<div class="rel-rs-s rel-rs-c">'+(rd?rd+(rd===1?' ritual tracking these addresses is':' rituals tracking these addresses are')+' done for today.'
    :(RUN.halted?'A release ended early does not count as a ritual done.':'No ritual was tracking these addresses, so none was marked done.'))
-  +(call?' The practice your field calls for next is '+esc(call.nm)+', '+call.min+' minutes. Build a ritual puts it on your list.':'')+'</div>');
- /* 8. another session, and which addresses it would carry */
- var nx=(typeof relQueueOf==='function')?relQueueOf(6):[];
- if(nx.length)out+=relSect('Run another',
-  '<div class="rel-rs-s rel-rs-c">The heaviest addresses you still hold are these. Run another release starts on them.</div>'
-  +'<div class="rel-gi-a rel-rs-next">'+nx.map(function(n){
-   return '<span style="color:'+seatCol(n.b)+'">'+esc(n.k)+'</span>';}).join('<i aria-hidden="true">·</i>')+'</div>');
+  +(call?' The practice your field calls for next is '+esc(call.nm)+', '+call.min+' minutes.':'')+'</div>');
+ /* "Build a ritual puts it on your list." followed that reading, a line on
+    what the button under it does, the caption the 27 November ruling
+    strikes; the button says it, 5 December */
+ /* 8. NO NEXT RUN IS PUSHED, 5 December. This section listed the heaviest
+    addresses still held under "Run another" and said a release starts on
+    them, and the foot carried a Run another button that opened the setup
+    already picked. That was round QM's "do you want to run another session,
+    we would recommend these". The Release flagship handoff of 3 December
+    overrides it, named once here: "No unsolicited reminders or release
+    recommendations. User initiates." (its D11: no automatic reminders,
+    unsolicited release suggestions or forced progression). A list of what
+    to release next, set in front of a person in the minute after a release,
+    is exactly that. The person picks the next run themselves, on the
+    Imprints page, where the bank already shows what they still hold.
+    tests/relwire.js R3.11 holds it. */
  /* 9. the detail the card always carried: the heaviest lines, what the run
     reached, each address with its Heavy mark, and the expression */
  var cl=RUN.log.filter(function(x){return x.cleared;}).length;
- out+='<section class="rel-rs rel-rs-d"><h3 class="rel-rs-h">Every address</h3>'
-  +'<div class="rel-sub">The heaviest ones are the work. Mark them.</div>'
+ out+='<section class="rel-rs rel-rs-d"><h3 class="rel-rs-h">'+unp('every','Every address','rel')+'</h3>'
   +relHeaviest()+relHitRows(RUN.hits)
   +'<div class="rel-sub">'+RUN.log.length+(RUN.log.length===1?' address, ':' addresses, ')
    +t.put+' recharged, '+cl+' read low, '+RUN.freed+' weight freed</div><div class="rel-log">';
@@ -97574,12 +97657,13 @@ function relResults(){
    +'<span class="seg"><button type="button" data-relfelt="'+i+'" aria-pressed="'+(!!x.felt)
     +'" aria-label="Heavy at '+esc(x.name)+'">Heavy</button></span></div>';});
  var _now=compute(), _mv=_now.EX-(RUN.ex0||0), _left=exHeadroom(_now.EX);
- out+='</div><div class="rel-note">Expression '
+ out+='</div><div class="rel-note">'+unp('expression','Expression','field')+' '
   +(Math.abs(_mv)<0.05?'did not move.':(_mv>0?'up ':'down ')+Math.abs(_mv).toFixed(1)+', now '+_now.EX.toFixed(1)+'.')
   /* ROUND RG. Expression was printed here with a figure and no meaning, and
      on Summary the same word is a numerology number. The table's sentence
-     for this one rides beside it. */
-  +' '+unpSay('expression','field')
+     for this one rode beside it, printed, until 5 December, when it moved
+     onto the word itself as its tip: a printed meaning is the caption the
+     27 November ruling strikes. The reading about this person stays. */
   +' '+(_left<1.5
    ?'Release has about '+_left.toFixed(1)+' points left to give you. The laws '
     +'hold expression down from here, and there are twenty one of them. '
@@ -97738,8 +97822,8 @@ function relRender(){
   var resIn=!RUN.resShown; RUN.resShown=true;
   out=relShell({ph:'done',col:col0,body:'<div class="rel-res'+(resIn?' rel-res-in':'')+'">'+relResults()+'</div>'
     +(RUN.cool<COOLING.length?'<div class="rel-sws">'+relVoiceRow()+'</div>':''),
-   foot:'<button class="btn" id="relclose">Done</button>'
-    +((typeof relQueueOf==='function'&&relQueueOf(6).length)?'<button class="btn" id="relagain">Run another</button>':'')
+   /* no Run another here: see 8 in relResults, no next run is pushed */
+  foot:'<button class="btn" id="relclose">Done</button>'
     +'<button class="btn pri" id="relrit">Build a ritual</button>'});
  } else {
   var q=RUN.queue;
@@ -97901,13 +97985,6 @@ function relRender(){
   else if(typeof planTiersOpen==='function')planTiersOpen(); else setTab(TAB.SETTINGS);};
  if((b=document.getElementById('relclose')))b.onclick=relClose;
  if((b=document.getElementById('relrit')))b.onclick=function(){var lg=RUN.log.slice();relClose();ritOpen(lg);};
- /* RUN ANOTHER, round QM: "do you want to run another session, we would
-    recommend these". The heaviest addresses still held, by the Release
-    button's own rule (relQueueOf), opened on the setup, so nothing starts
-    and nothing is charged until Run release is pressed again. */
- if((b=document.getElementById('relagain')))b.onclick=function(){
-  var ids=relQueueOf(6).map(function(n){return n.i;});
-  if(ids.length)relPick(ids,RUN.storyT?{story_t:RUN.storyT}:null);};
  /* END, ON EVERY PHASE. Before the list there is nothing to commit, so End
     closes and says nothing was released and nothing was charged. On the list
     it runs the cooldown over what was reached and charges only that. At the
@@ -124156,8 +124233,8 @@ function obGiftSay(pl){
    how a first release ends in the room, and the end card is what follows it.
    Read off the record and not off the release card: the walk says a hand off
    happened and the meter says it landed, so nothing in ui/release.js reports
-   it. Build a ritual and Run another are a person choosing what comes next,
-   so the end card waits for the next visit instead. */
+   it. Build a ritual is a person choosing what comes next, so the end card
+   waits for the next visit instead. */
 function obAfterRelease(){
  if(OB.open||typeof CURP==='undefined'||!CURP||(CURP.ui&&CURP.ui.onboarded))return;
  if(typeof RUN!=='undefined'&&RUN.open)return;
@@ -130296,5 +130373,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="009823464"></div>
+<div id="eof" hidden data-len="009828232"></div>
 </body></html>

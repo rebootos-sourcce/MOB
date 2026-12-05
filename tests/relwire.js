@@ -20,6 +20,9 @@
            keeps one it marked again, and keeps the history with its stamp
      R3.3  a reload mid run keeps what was reached and settles it as End on
            the next open, once
+     R3.11 the results card pushes no next run (the handoff's D11)
+     R3.12 the results card prints no caption, its meanings are tips
+     SI3   two imprints pressed are read by the pattern that holds both
 
    EXPECTED RED UNTIL WIRED. DONE names the groups whose wiring has landed.
    A group not in it runs as expected red, tests/engine.js's shape: counted
@@ -30,7 +33,7 @@
 const {chromium}=require('playwright');
 const path=require('path');
 const FILE='file://'+path.resolve(process.env.ATUNED_FILE||'source.html')+'?dev=1';
-const DONE={r31:true, r32:true, r35:true, r39:true, r33:true};
+const DONE={r31:true, r32:true, r35:true, r39:true, r33:true, r311:true, r312:true, si3:true};
 let PASS=0,FAIL=0,XF=0;
 const J=JSON.stringify;
 const ok=(c,m)=>{if(c){PASS++; console.log('  ok   '+m);} else {FAIL++; console.log('  FAIL '+m);}};
@@ -212,6 +215,99 @@ const SETUP=`window.__relSetup=function(dose,n,ids){
  ok(r6.sw&&r6.stored&&r6.kept,'the switch is on the release card, and off is kept on the record across the boundary, '+J({sw:r6.sw,stored:r6.stored,kept:r6.kept}));
  ok(r6.restingOff===false&&r6.coolOff===false&&r6.outOff==='skipped','off, the run goes to its results, says nothing about resting, and the session says the rest was skipped, '+J({resting:r6.restingOff,cool:r6.coolOff,out:r6.outOff}));
  ok(r6.back===true,'and it turns back on');
+
+ /* THE RESULTS CARD, 5 December. One run to the end with the rest off, so
+    the card that closes a release is drawn, then read twice. */
+ const rc=await ev(page,async()=>{
+  const wait=ms=>new Promise(x=>setTimeout(x,ms));
+  uiSet('restoff',true);
+  __relSetup(4,2); RUN.idx=RUN.plan.length; RUN.pass=0; relCoolDown(); relRender(); await wait(80);
+  var h=document.getElementById('rel'), txt=h?h.innerText:'';
+  var heads=[].slice.call(h.querySelectorAll('.rel-rs-h')).map(function(e){return e.textContent;});
+  var tipOf=function(w){var e=[].slice.call(h.querySelectorAll('[data-tip]')).filter(function(x){return x.textContent.trim()===w;})[0];
+   return e?e.getAttribute('data-tip'):null;};
+  var out={phase:RUN.phase, again:!!document.getElementById('relagain'), heads:heads, txt:txt,
+   expr:(typeof unpackOf==='function')?unpackOf('expression','field'):'',
+   tips:{}};
+  ['Bank','Vault','Released','Recharged','Every address','Expression','Shadow weight'].forEach(function(w){out.tips[w]=tipOf(w);});
+  uiSet('restoff',false); relClose();
+  return out;});
+
+ console.log('\nR3.11 · no next run is pushed on the results');
+ /* D11 of the 3 December handoff: "No automatic reminders, unsolicited
+    release suggestions or forced progression." The card listed the
+    heaviest addresses still held under Run another and offered a button
+    that opened them picked. Known bad: against the build before this
+    change both checks fail, the section and the button are there. */
+ const c11=chk('r311');
+ ok(rc.phase==='done','the results card is drawn, '+rc.phase);
+ c11(rc.heads.indexOf('Run another')<0&&!/Run another release starts on them/.test(rc.txt),
+  'no section recommends what to release next, '+J(rc.heads));
+ c11(rc.again===false,'and no Run another button opens a picked run');
+
+ console.log('\nR3.12 · the results card carries no captions, its meanings are on hover');
+ /* The 27 November ruling (CLAUDE.md, UNPACK EVERY SYMBOL), held by
+    tests/nocaption.js on every tab, never reached the release card, which
+    is an overlay no tab walk opens. Each sentence below was printed under
+    its figure. Known bad: against the build before this change every one
+    of them is on the card and no label carries its tip. */
+ const c12=chk('r312');
+ const STRUCK=[/Released is a release line said/,/What is still held in your body/,/Every address you have ever released, kept/,
+  /DQ is your shadow reading/,/Weight at a point is/,/CQ is your coherence number/,/A bookmark marks a line to come back to\. It stays/,
+  /The heaviest ones are the work/];
+ const left=STRUCK.filter(rx=>rx.test(rc.txt)).map(String);
+ c12(left.length===0,'no struck caption is printed on the card, '+J(left));
+ c12(!!rc.expr&&rc.txt.indexOf(rc.expr)<0,'the meaning of Expression is not printed beside it');
+ const untipped=Object.keys(rc.tips).filter(w=>w!=='Shadow weight'&&!rc.tips[w]);
+ c12(untipped.length===0,'Bank, Vault, Released, Recharged, Every address and Expression each carry their meaning as a tip, missing '+J(untipped));
+ /* the readings about the person stay: the congratulations and the move */
+ ok(/You released \d+ lines?/.test(rc.txt)&&/Release has about/.test(rc.txt),'and the readings about this run stay on the card');
+
+ console.log('\nSI3 · several imprints are read together, by the pattern they make');
+ /* TASKS.md SI3: "press several and it tells you about each, and then how
+    they work through you together", the engine's own complexes. Known bad:
+    the build before this read only the newest pill, so two pills of one
+    saboteur left the reading on the second address alone. */
+ const si=await ev(page,()=>{
+  /* the first worked example whose own reading holds a saboteur on two
+     pills of its bank, found by asking each one rather than by a name or a
+     position, so a roster that grows or renames does not blank this group
+     (the person's own record above holds one story and no such saboteur) */
+  var ids=[], r=null, pair=null, who=null;
+  for(var pi=1;pi<PEOPLE.length&&!pair;pi++){
+   loadP(pi); compute(); setTab(TAB.IMPRINTS);
+   Object.keys(IMP_PICK).forEach(function(k){IMP_PICK[k]=false;}); IMP_ORDER=[]; insClear(); impRender();
+   ids=[].slice.call(document.querySelectorAll('#imp [data-imp]:not([data-fet])')).map(function(e){return +e.dataset.imp;});
+   r=compute();
+   r.sabs.forEach(function(s){if(pair)return;
+    var lv=leaves(s).map(function(n){return n.i;}).filter(function(i){return ids.indexOf(i)>=0;});
+    if(lv.length>=2)pair=lv.slice(0,2);});
+   if(pair)who=PEOPLE[pi].nm;}
+  if(!pair)return {nopair:true,n:PEOPLE.length};
+  var press=function(i){document.querySelector('#imp [data-imp="'+i+'"]').click();};
+  press(pair[0]); var one=INS_SEL&&JSON.parse(JSON.stringify(INS_SEL));
+  press(pair[1]); var two=INS_SEL&&JSON.parse(JSON.stringify(INS_SEL));
+  var pat=two&&INS_LIST[two.kind]?(r[INS_LIST[two.kind]]||[]).filter(function(p){return p.nm===two.nm;})[0]:null;
+  var holds=pat?pair.every(function(i){return leaves(pat).some(function(n){return n.i===i;});}):false;
+  var take=stRelModel().take.map(function(n){return n.i;}).sort();
+  var read=((document.getElementById('insight')||{}).textContent||'').length;
+  /* SR3, a guard that was already true: the release beside the bank has a
+     speed a person types into, and it opens on one */
+  var pace=[].slice.call(document.querySelectorAll('input[id$="pace"]')).filter(function(e){return e.offsetParent!==null;})[0];
+  var sr3=pace?{id:pace.id,type:pace.type,v:pace.value}:null;
+  press(pair[1]); var back=INS_SEL&&JSON.parse(JSON.stringify(INS_SEL));
+  press(pair[0]); var none=INS_SEL;
+  return {sr3:sr3,who:who,pair:pair,one:one,two:two,holds:holds,take:take,read:read,back:back,none:none};});
+ const csi=chk('si3');
+ ok(!si.nopair&&!si.err,'a worked example holds two pills of one saboteur on the Imprints page, '+J(si.nopair||si.err?si:[si.who,si.pair]));
+ ok(si.one&&si.one.kind==='addr'&&si.one.i===si.pair[0],'one pill pressed reads that address, '+J(si.one));
+ csi(si.two&&si.two.kind!=='addr'&&si.holds,'two pressed read the pattern that holds both, '+J(si.two));
+ ok(si.read>0,'and the Insight reading has words in it, '+si.read);
+ /* SR2, a guard that was already true: the picks are what the release runs */
+ ok(!!si.pair&&J(si.take)===J(si.pair.slice().sort()),'both picks are what the release beside the bank would run, '+J(si.take));
+ ok(si.sr3&&si.sr3.type==='number'&&+si.sr3.v===1,'the release beside the bank has a typed speed field that opens on one, '+J(si.sr3));
+ ok(si.back&&si.back.kind==='addr'&&si.back.i===si.pair[0],'taking one out reads the one still lit, '+J(si.back));
+ ok(si.none==null,'and taking the last out puts the reading down, '+J(si.none));
 
  }catch(e){FAIL++; console.log('  FAIL the gate threw: '+e.stack);}
  ok(errs.length===0,'no page errors, '+errs.join(' | '));

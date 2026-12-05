@@ -9817,6 +9817,20 @@ var UNPACK_BASE={
     hover and tap, beside CQ and DQ, which already were. */
  'rel:up':'Up is how far this release has lifted your CQ so far.',
  'rel:down':'Down is how far this release has moved your DQ so far.',
+ /* THE RELEASE'S RESULTS CARD, 5 December. Each of these was a muted line
+    printed under its figure on the card that closes a release, the caption
+    the 27 November ruling strikes everywhere. The words moved here, onto the
+    label they explained, reached on hover, tap and focus, the same move the
+    1 December round made for Up and Down on the running card. */
+ 'rel:line':'A line here is one release line, and each one is said once.',
+ 'rel:released':'Released counts the release lines said, each one beginning I am letting go of and ending that I am.',
+ 'rel:recharged':'Recharged counts the reframe lines said, each one beginning I know that I am.',
+ 'rel:bank':'Your bank is what is still held in your body, waiting to be released.',
+ 'rel:vault':'Your vault is every address you have ever released, kept on your record.',
+ 'rel:weight':'Weight at a point is the charge held at the addresses this release worked there, added up, and each address reads nought to ten.',
+ 'rel:bookmarked':'A bookmark marks a line from this release to come back to.',
+ 'rel:hit':'Reaching a pattern is not a hit, so mark Hit where you felt this release land, Hold to keep it for another pass, or Not a hit to set it aside.',
+ 'rel:every':'These are the addresses this release worked, each with its weight before, and Heavy marks the ones your body still holds.',
  /* THE LAWS OF ACTION, 22 October. The six gates took the name the three sets
     of laws share, read as right action against wrong action. Each sentence
     says what the move does to a strong feeling, the drill's own words, and
@@ -20561,6 +20575,40 @@ function insNodeAt(n){
 function insBase(o){return traceSummaryBase(o.nm);}
 function insFirst(s){var t=String(s||'').trim(), m=/^(.*?[.!?])(\s|$)/.exec(t);return m?m[1]:t;}
 function insFind(r,kind,nm){return (r[INS_LIST[kind]]||[]).filter(function(x){return x.nm===nm;})[0]||null;}
+/* HOW SEVERAL ADDRESSES WORK TOGETHER, 5 December, TASKS.md SI3: "press
+   several and it tells you about each, and then how they work through you
+   together", whose own note says the engine already builds this, since
+   compute() pairs saboteurs into complexes, complexes into hyper complexes
+   and those into super complexes. Nothing asked it. The Imprints page read
+   only the newest pill pressed, so two pills from one saboteur read as two
+   unrelated addresses, one after the other, and the pattern they make
+   together was never named.
+
+   So this asks the reading the one question: of the patterns it already
+   built, which one holds the most of these addresses, at least two. Most
+   held first, because a complex that holds all three picks says more about
+   the three than a saboteur that holds two of them. Then the lowest rung,
+   because a saboteur that holds both picks is the nearest true answer and
+   the super complex above it holds them only by holding everything. Then
+   the heavier, the order the reading itself ranks by. Null when no pattern
+   holds two: a selection the reading never joined is not joined here,
+   which is the rule the Chain keeps (it never claims a relationship
+   compute() did not build). */
+var INS_RUNG=['sab','cx','hy','sup'];
+function insTogether(r,ids){
+ if(!r||r.unread)return null;
+ var want={}, n=0;
+ (ids||[]).forEach(function(i){if(BY[i]&&!want[i]){want[i]=1;n++;}});
+ if(n<2)return null;
+ var best=null;
+ INS_RUNG.forEach(function(kind,rung){
+  (r[INS_LIST[kind]]||[]).forEach(function(p){
+   var held=leaves(p).filter(function(x){return want[x.i];}).map(function(x){return x.i;});
+   if(held.length<2)return;
+   var c={kind:kind,nm:p.nm,ids:held,rung:rung,w:+p.w||0};
+   if(!best||c.ids.length>best.ids.length
+    ||(c.ids.length===best.ids.length&&(c.rung<best.rung||(c.rung===best.rung&&c.w>best.w))))best=c;});});
+ return best?{kind:best.kind,nm:best.nm,ids:best.ids}:null;}
 function insUp(o,r){
  var up=INS_UP[o.kind]; if(!up)return null;
  return (r[INS_LIST[up]]||[]).filter(function(p){
@@ -40348,6 +40396,7 @@ if(typeof module!=='undefined'&&module.exports){
                  insKids:insKids, insMarkKey:insMarkKey, insMarkSel:insMarkSel, insMarkLive:insMarkLive, insightReleaseSet:insightReleaseSet,
                  insightText:insightText, INS_HEAD:INS_HEAD, INS_MAX:INS_MAX, INS_LIST:INS_LIST, INS_REG:INS_REG, INS_REG_NAME:INS_REG_NAME, INS_INV_BAN:INS_INV_BAN,
                  INS_WORD:INS_WORD, INS_CAP:INS_CAP, patFam:patFam, patSeat:patSeat, leaves:leaves,
+                 insTogether:insTogether,
   /* undo */     undoPush:undoPush, undoPop:undoPop, undoDepth:undoDepth,
                  redoPop:redoPop, redoDepth:redoDepth, redoPeek:redoPeek,
                   undoPeek:undoPeek, undoClear:undoClear, UNDO_MAX:UNDO_MAX,
