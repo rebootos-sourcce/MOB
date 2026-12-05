@@ -196,7 +196,9 @@ g('CLAIM · a line drawn without its claim is read against the ledger’s; a cla
 {const t='I was afraid all night.', L=evLedger(t,[],{}), seat=L.order[0];
  const l='You said “afraid”. My guess is it sits at the base of your spine.';
  /* the exit case: the printed reply does not say which claim it is about */
- ok(srcVetLine(l,{text:t,ledger:L,kind:'talk'}).ok,'with no claim named, a guessed place passes when a claim the ledger holds carries it');
+ ok(!srcVetLine(l,{text:t,ledger:L,kind:'talk'}).ok,'OVERRIDDEN 5 December: with no claim named, a guessed place is held against every claim, the owner: "doesn\'t need to guess the person\'s body location. It needs to ask them."');
+ const placed='I was afraid all night. I feel it in my gut.', Lp=evLedger(placed,[],{});
+ ok(srcVetLine('You said “afraid”. It lands at the base of your spine.',{text:placed,ledger:Lp,kind:'talk'}).ok,'and once their own words placed it, the place said back passes against the claim it belongs to');
  ok(ns(srcVetLine(l,{text:t,ledger:L,kind:'talk',target:null})).join()==='7','said as about no claim at all, the same line is held by point 7');
  const no=evLedger(t,[],{verdicts:[{seat:seat,v:'no'}]});
  ok(no.claims[seat].state==='rejected','the person’s no lands on the claim');

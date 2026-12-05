@@ -2501,10 +2501,20 @@ function srcQuote(ws){
    (EV_PLACEABLE). It may be said as a guess, in a sentence that says so
    (EV_GUESSABLE, QC_GUESS).
 
+   OVERRIDDEN, 5 December, for the place: "The Source AI doesn't need to
+   guess the person's body location. It needs to ask them. And it doesn't
+   need to ask them right out of the gate." Courage is now asking, not
+   guessing. A place is said only once the person's own words put it there
+   (claim.placed, point 7), and asked for once the picture is built
+   (srcPlaceReady, engine/sourceai.js).
+
    "You said" and not "You wrote": the same mirror reads true whether the
    turn was typed or spoken, and voice is most of the turns now. */
 function srcMirror(q){return 'You said '+q+'.';}
-function srcGuessAt(b){return 'My guess is it sits '+srcPlace(b)+'.';}
+/* srcGuessAt, "My guess is it sits ...", is retired, 5 December: the owner,
+   "The Source AI doesn't need to guess the person's body location. It
+   needs to ask them." A place is said only after the person's own words put
+   it there (srcPlaceSaid, engine/sourceai.js), and asked for otherwise. */
 /* THE MARK ON EVERYTHING SOURCE AI COMPOSES, the owner's 15 November ruling,
    CLAUDE.md: "make sure when the AI does its own prompting that it looks like
    a slightly different format or color so I can draw my attention to it." One
@@ -2654,6 +2664,9 @@ function srcAsk(t,words){
    SRC_SPACE, stands instead (srcAskVetted). SRC_VET keeps the last result, every refusal with
    its reason, for a gate and for whoever asks why a line was not shown. */
 var SRC_VET=null;
+/* the last body question decision, srcPlaceReady's {ok, why}, kept for a
+   gate and for whoever asks why Source AI did or did not ask where */
+var SRC_PLACE_READY=null;
 /* THE LINES SOURCE AI ALREADY ASKED IN THIS ENTRY: every one the person has
    replied under. The one still waiting for a reply is not a repeat of
    itself, so it is left out, and it is repainted on every key. Once a reply
@@ -2779,16 +2792,23 @@ function srcAskBuild(turn,heard){
  var L=srcLedgerNow();
  var first=!srcLeadSaid(turn.seat);
  var lead=first?srcLeadOk(cut>=0?full.slice(0,cut+1):'',L,turn.seat):'';
- /* THE FIRST ASK ABOUT A SEAT GUESSES OUT LOUD, 17 November. srcLeadOk
-    drops "It lands ..." until the person said yes, which left the lead as
-    their own word said back and nothing of Source AI's own. Now the place
-    comes back as a guess, in a sentence that says it is one, and still goes
-    through the same ten checks: point 7 lets it through on EV_GUESSABLE and
-    refuses it about a seat the person already turned down. */
- if(first&&!/\b(lands|land|sits)\b/.test(lead)){
-  var g=srcGuessAt(turn.band);
-  if(srcVetSay(g,{text:srcConvText(), ledger:L},turn.seat).ok)lead=(lead?lead+' ':'')+g;}
- var r=srcChoose(srcPeerQuestionCands([{q:full, base:full, family:'why', target:turn.seat}].concat(srcFamilyCands(lead,turn.seat)),SRC_CHAT,SRC_FROM,turn.seat),
+ /* ASK WHERE, ONCE THE PICTURE IS BUILT, 5 December. The owner: "The
+    Source AI doesn't need to guess the person's body location. It needs to
+    ask them. And it doesn't need to ask them right out of the gate." This
+    used to say the place as a guess on the first ask about a seat, "My
+    guess is it sits behind your stomach." (17 November). Now nothing here
+    says a place the person did not say (point 7 holds it at every exit),
+    and the body question, his document's own "Where do you feel it right
+    now?", waits for srcPlaceReady (engine/sourceai.js): three things said
+    and the feeling come back. Before that the body family is not offered at
+    all; after it, it goes first, until the person says where. */
+ var cands=srcFamilyCands(lead,turn.seat);
+ var ready=srcPlaceReady(L,srcConvText(),turn.seat,{passed:SRC_PASSED});
+ SRC_PLACE_READY=ready;
+ cands=ready.ok?cands.filter(function(c){return c.family==='body';}).slice(0,1)
+   .concat(cands.filter(function(c){return c.family!=='body';}))
+  :cands.filter(function(c){return c.family!=='body';});
+ var r=srcChoose(srcPeerQuestionCands([{q:full, base:full, family:'why', target:turn.seat}].concat(cands),SRC_CHAT,SRC_FROM,turn.seat),
   {text:srcConvText(), ledger:L, asked:srcSaidBefore(), passed:SRC_PASSED});
  SRC_VET=r;
  /* NOTHING LEFT THAT PASSES, and the lead already said: the document's
@@ -2873,7 +2893,7 @@ function srcFresh(){SRC_VERDICT_TEXT='';SRC_DQ='';SRC_DW='';SRC_DN=0;SRC_DNONE=f
    Belief and goal are read and never asked: the document gives no question
    for either, and a wording made up here would be a wording nobody ruled. */
 var SRC_DIMQ={
- trigger:function(w,at){return w?srcMirror(w)+' My guess is it sits '+at+'. What happened in the minute before?'
+ trigger:function(w,at){return w?srcMirror(w)+' What happened in the minute before?'
   :'What happened in the minute before?';},
  contact:function(w){return (w?srcMirror(w)+' ':'')+'Who was there when it started?';},
  feeling:function(w){return (w?srcMirror(w)+' ':'')+'How did you feel?';},
@@ -3013,7 +3033,11 @@ function stConvSumHtml(){
  if(stSafe())return '';
  var h=srcHeardNow(), seats=((h&&h.seats)||[]).filter(function(s){return s.words&&s.words.length;}).slice(0,3);
  var talk=srcTalkCtx();
- var lines=srcLineKeep(seats.length?seats.map(function(s){return srcMirror(srcQuote(s.words))+' '+srcGuessAt(s.band);})
+ /* their words back, and where only when they said where, 5 December: the
+    guess this panel said beside every seat is the one the owner ruled out */
+ var L0=talk.ledger;
+ var lines=srcLineKeep(seats.length?seats.map(function(s){var c=L0&&L0.claims&&L0.claims[s.seat];
+   return srcMirror(srcQuote(s.words))+(c&&c.placed?' It lands '+srcPlace(s.band)+'.':'');})
   :[srcNone()],talk);
  if(!lines.length)return '';
  return '<div class="ins-conv">'+lines.map(function(l){return '<p class="ins-p src-ai">'+srcMark()+esc(l)+'</p>';}).join('')+'</div>';}
@@ -3666,6 +3690,17 @@ function srcPeerStanceNow(){
 function srcPeerStanceOverThread(){
  var s=srcPeerStanceNow(), L=srcLedgerNow(), c=L.thread&&L.claims[L.thread];
  return s&&c&&!s.any(c.words)?s.line:'';}
+/* the place the person said in answer to the body question: the newest turn,
+   straight after an ask whose question was the body family's, carrying a
+   place word of theirs. '' otherwise. */
+function srcPlaceAnswer(keys){
+ var prev=(keys||[])[(keys||[]).length-1]||'';
+ if(prev.indexOf('ask|')!==0)return '';
+ var base=prev.split('|').slice(3).join('|');
+ if(qcFamilyOf(base)!=='body')return '';
+ var last=(typeof srcLatestUserTurn==='function')?srcLatestUserTurn():null;
+ var ps=srcPlaceSaid(last&&last.t||'');
+ return ps.words.length?ps.words[0].w:'';}
 function srcChatCur(turn,heard,q,ask){
  var top=heard&&heard.top, r={rg:top?top.rung:0, bd:turn.band||(top?top.band:null), mv:turn.move};
  if(turn.move==='open'){r.key='open|'+q; r.q=q; r.w='src'; return r;}
@@ -3678,7 +3713,7 @@ function srcChatCur(turn,heard,q,ask){
     them. said is srcSaidBefore, the lines the person has replied under,
     which leaves out the row being repainted, so a repaint picks what the
     push picked. */
- var said=srcSaidBefore(), keys=srcChatKeysBefore(), lines, stanceLine='', ownLead='';
+ var said=srcSaidBefore(), keys=srcChatKeysBefore(), lines, stanceLine='', ownLead='', placeNow='';
  var quiet=turn.move==='vent'||turn.move==='pass';
  var hl=srcHeardLines(quiet);
  if(turn.act==='listen_pause'){r.key='act|listen_pause'; lines=['I’ll just listen.'];}
@@ -3725,6 +3760,12 @@ function srcChatCur(turn,heard,q,ask){
  else if(!top&&!srcPeerStanceNow()&&srcClarifyNow()){var cl=srcClarifyNow(); r.key='clar|'+cl; lines=[cl];}
  else if(turn.reflection){r.key='reflect'; lines=[turn.reflection];}
  else if(SRC_CPRESS&&!SRC_DNONE){r.key='q|'+q; lines=[q]; r.mv='asked';}
+ /* THE ANSWER TO "WHERE", HEARD, 5 December. Source AI asked where it is
+    felt (srcAskBuild, once the picture was built) and the person said a
+    place: it says their place back, in their words, so the answer is seen
+    to land. Only straight after that question, and only a place word they
+    said (srcPlaceSaid), so point 3 and point 7 both pass on their letters. */
+ else if((placeNow=srcPlaceAnswer(keys))){r.key='place|'+placeNow; lines=['You said “'+placeNow+'”.'];}
  /* LISTENING, IT SAYS BACK THE THREAD, round SK. Two changes, both his
     blueprint's. The seat is the ledger's thread, the one with the newest
     evidence, where it was srcHear's top: on the document's own section 40
@@ -3768,7 +3809,13 @@ function srcChatCur(turn,heard,q,ask){
      be said at all (point 7, EV_GUESSABLE). It still asks nothing: listening
      is the move that never asks, and the question "Does that fit?" sits on
      the verdict row, beside the three ways to answer it (srcVerdictHtml). */
-  var fact=EV_PLACEABLE.indexOf(c.state)>=0;
+  /* AND SINCE 5 DECEMBER IT DOES NOT GUESS AT ALL. The owner: "The Source
+     AI doesn't need to guess the person's body location. It needs to ask
+     them." The place is said only once the person's own words put it there
+     (c.placed, srcPlaceSaid), and before that the reply is their words
+     back and nothing about where; the asking is srcAskBuild's, once the
+     picture is built. */
+  var fact=!!c.placed;
   /* THEIR CLAUSE, NOT ONLY THEIR WORD, 4 December. When the newest turn
      carries every one of the thread's words inside a stance srcPeerStance
      recognises, the mirror is that clause said back, "You’re afraid of
@@ -3777,7 +3824,7 @@ function srcChatCur(turn,heard,q,ask){
      before, through the same checks; any other turn keeps the word. */
   var own=srcPeerStanceNow(); own=own&&own.all(c.words)?own.line:''; ownLead=own;
   var lead=own||(w?srcMirror(w):'');
-  var line=(lead?lead+' ':'')+(fact?'It lands '+srcPlace(c.band)+'.':srcGuessAt(c.band));
+  var line=((lead?lead+' ':'')+(fact?'It lands '+srcPlace(c.band)+'.':'')).trim();
   if(!srcVetSay(line,ctx,c.seat).ok)line=lead;
   /* the same word said again is said back with how often, and only when
      that count is the ledger's own and the line passes the same checks */
@@ -3819,13 +3866,14 @@ function srcChatCur(turn,heard,q,ask){
  else if(stanceLine&&r.q===stanceLine)r.sp='whole|'+stanceLine.toLowerCase();
  /* THE CLAUSE LEADS, SO THE REPLY IS THE CLAUSE'S, 5 December. A turn whose
     stance srcPeerStance reads and whose seat the mirror holds is said back
-    as that clause, then the weight and the guess (THEIR CLAUSE, above). The
-    row was keyed and tagged as the bare seat mirror all the same, so the
-    stage 0 check counted "You get really nervous on stage. ..." as the
-    generic mirror. It is the composer's sentence, so it carries the
-    composer's tag, and a later turn that would say the same clause again is
-    not given it twice (srcHeardLines reads the tag). The place guess is
-    untouched: it is the 17 November ruling and the same checks decide it. */
+    as that clause, then the weight (THEIR CLAUSE, above), and since the same
+    day no place unless the person put it there. The row was keyed and
+    tagged as the bare seat mirror all the same, so the stage 0 check
+    counted "You get really nervous on stage. ..." as the generic mirror. It
+    is the composer's sentence, so it carries the composer's tag, and a
+    later turn that would say the same clause again is not given it twice
+    (srcHeardLines reads the tag). The key stays the seat's, so the ledger
+    and the body question read it exactly as before. */
  else if(ownLead&&r.q&&r.q.indexOf(ownLead)===0)r.sp='whole|'+ownLead.toLowerCase();
  r.q=srcGoodIn(r.q,turn,said,talk);
  r.w='src'; return r;}
@@ -3865,7 +3913,10 @@ function srcAckIn(line,seat,keys,lead){
  /* a clause said back is the person's own words too, and the weight
     registered goes straight after it, srcChatCur's own */
  if(lead&&line.indexOf(lead)===0)return lead+' '+ack+line.slice(lead.length);
- var q=line.indexOf('\u201d'), at=/^You said /.test(line)&&q>0?line.indexOf('. ',q):-1;
+ /* the mirror's own full stop, whether more follows it or not: since 5
+    December the mirror is often the whole line (no guessed place after it),
+    and a search for ". " missed it and put the weight in front of the words */
+ var q=line.indexOf('\u201d'), at=/^You said /.test(line)&&q>0?line.indexOf('.',q):-1;
  return at>0?line.slice(0,at+1)+' '+ack+line.slice(at+1):ack+' '+line;}
 /* WHOSE FEELING IT IS, ASKED, 29 November, TASKS.md SK2's second half. With
    no seat of the writer's own in the conversation and a feeling word whose
@@ -5344,8 +5395,11 @@ function srcVerdictHtml(){
   var a=c.verdict?c.verdict.v:'', st=a&&SRC_VSTAT[a]?vet(SRC_VSTAT[a],seat):'';
   /* fact after a yes or a correction; a guess, with its question, before;
      after a no, nothing about a place at all */
-  var at=a==='yes'?vet('It lands '+srcPlace(c.band)+'.',seat)
-   :(a==='no'||a==='fix'?'':vet(srcGuessAt(c.band)+' Does that fit?',seat));
+  /* NO GUESSED PLACE ON THE ROW, 5 December, the owner: "doesn't need to
+     guess the person's body location. It needs to ask them." The row asks
+     whether the word is theirs; where it sits is said only once their own
+     words placed it (c.placed), and asked in the conversation, never here */
+  var at=(a==='yes'&&c.placed)?vet('It lands '+srcPlace(c.band)+'.',seat):'';
   if(!at&&!a)at=vet('Does that sound like you?',seat);
   var b=function(v,on){return '<button type="button" class="ob-a'+(on?' on':'')+'" aria-pressed="'+!!on
    +'"'+(STV.unsaved?' disabled':'')+' data-srcv="'+v+'" data-seat="'+esc(seat)+'">'+SRC_VBTN[v]+'</button>';};

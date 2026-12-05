@@ -285,17 +285,25 @@ function srcVet(cand,ctx){
   var ns=normMap(s).s, hit=notSaid(qcFind(ns,placeList)); if(!hit.length)return;
   var into=qcFind(ns,QC_GUESS).length?guessed:where;
   hit.forEach(function(w){into.push(w);});});
- var placeable=!!(claim&&EV_PLACEABLE.indexOf(claim.state)>=0);
- var guessable=!!(claim&&EV_GUESSABLE.indexOf(claim.state)>=0);
+ /* ASK WHERE, DO NOT GUESS WHERE, 5 December, the owner: "The Source AI
+    doesn't need to guess the person's body location. It needs to ask them."
+    A place, said flat or said as a guess, is said only about a claim the
+    person's own words placed (claim.placed, srcPlaceSaid in engine/
+    sourceai.js). This retires the 17 November guess (EV_GUESSABLE) and the
+    round SK yes (EV_PLACEABLE) as reasons a place may be said: the yes was
+    given to a guessed place, and with no guess shown a yes is a yes to the
+    word and never to where it sits. A claim not in an unsaid state still
+    needs to be live: no place over a no or a correction. */
+ var placed=!!(claim&&claim.placed&&claim.state!=='rejected'&&claim.state!=='corrected');
  var need=cand.need||'';
  var fam=need==='supported'||need==='history';
  var okAgain=(!says.length||nameable)&&(!fam||nameable);
- var okWhere=(!where.length||placeable)&&(!guessed.length||guessable);
+ var okWhere=(!where.length||placed)&&(!guessed.length||placed);
  if(!okWhere&&!where.length)where=guessed;
  var okHist=need!=='history'||!!(claim&&claim.earlier>0);
  add(7,'no unsupported pattern',okAgain&&okWhere&&okHist,
   !claim&&(says.length||where.length||fam)?'it says a pattern and is about no claim':
-  (!okWhere?('says where it lands, '+where.join(', ')+', about a claim the person has not confirmed, held as '+claim.state):
+  (!okWhere?('says where it sits, '+where.join(', ')+', and the person has not said where in their body, held as '+claim.state):
   (!okAgain?('says '+(says.join(', ')||cand.family)+' about a claim held only as '+claim.state):
   'asks about history before the point has come back across entries')));
 

@@ -264,6 +264,7 @@
     "relflagship": 70,
     "protocol": 18,
     "relguards": 16,
+    "relwire": 32,
     "quick-release-plan": 74,
     "quick-release-response": 56,
     "quick-release-lifecycle": 220,
