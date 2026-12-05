@@ -343,6 +343,20 @@ g('SK2b · a turn that is only talk: a check, a question to Source AI, a greetin
  ok(a('I was afraid all night.')===null&&a('')===null,'and a feeling is not an act at all');
  ok(a('Can you hear me? I have been so anxious about the meeting tomorrow morning at the office.')===null,'a long turn is never an act, whatever it opens on');}
 
+g('SK2c · an apology, a goodbye behind "okay", and a grade or a cause asked of Source AI, 5 December');
+/* tests/srcai-companion-stage0.js: "Sorry, I am rambling.", "Okay, I gotta
+   go, talk later.", "Do you think that is weird?" and "Why do I keep doing
+   that?" each fell to the listening pool. The nulls are the boundary: a
+   sorry about another person, a goodbye someone else said, a long turn. */
+{const {srcAct}=E, a=t=>{const r=srcAct(t);return r&&r.act;};
+ [['Sorry, I am rambling.','sorry'],['Sorry.','sorry'],['My bad.','sorry'],['Oh sorry, I went off there.','sorry'],
+  ['Okay, I gotta go, talk later.','bye'],['I have to go now.','bye'],['Well, that is all.','bye'],['Okay thanks.','thanks'],
+  ['Do you think that is weird?','ask'],['Is that normal?','ask'],['Am I crazy?','ask'],['Would you say that is too much?','ask'],
+  ['Why do I keep doing that?','ask'],['Why am I like this?','ask'],
+  ['I’m sorry I hurt her.',null],['Sorry about my dad.',null],['She said bye and left.',null],['Okay so then she said bye.',null],
+  ['I gotta go to the doctor tomorrow morning at nine.',null],['Why did my dad hit me?',null],['My sister thinks that is weird.',null]]
+ .forEach(([t,want])=>ok(a(t)===want,'act: '+JSON.stringify({t,want,got:a(t)})));}
+
 g('SOURCE peer: conversational controls respect speech attribution and clause scope');
 {const cases=[["Please just hear me out.","vent"],["I only want you to listen.","vent"],["Can you just listen for now?","listen_pause"],["I just want to be heard.","vent"],["Please stop asking me questions.","move_on"],["I want to talk about something different.","shift"],["Can we move on?","move_on"],["I just need to vent.","vent"],["That is not me.","reject"],["My friend said, I don't need advice right now.",null],["I wish my boss would just hear me out.",null],["My sister asked me to stop asking questions.",null],["I told her I only want you to listen.",null],["I don't want you to just listen.",null],["I said, let's leave that there.",null],["I don't mind advice right now.",null],["I don't need advice about the printer.",null],["She asked me to change the subject.",null],["My brother said that's not me.",null],["She said, what do you mean?",null],["I said no. Can we move on?","move_on"],["I wish my mother would just listen to me",null],["I just want to talk about my day",null],["My dad told me to stop talking at dinner",null],["I told her I need to vent",null],["Just listen.","vent"],["I just want to vent","vent"],["Let me vent","vent"],["Never mind.","move_on"],["Let's move on.","move_on"],["Drop it.","move_on"],["Okay that is enough","move_on"],["Stop asking","move_on"],["I can't move on from him",null],["I don't want to vent",null],["Can we talk about something else?","shift"],["Let's change the subject","shift"],["My sister asked me to talk about work instead.",null],["I said no. That's not me.","reject"],["I said no. What do you mean?","clarify"],["She told me to change the subject. Let's change the subject.","shift"],["Please just hear me out about work.",null],["I only want you to listen to my favorite song.",null]];
  for(const [input,want] of cases){const it=E.srcIntent(input);ok((it?it.intent:null)===want,'conversation control: '+JSON.stringify({input,want,got:it}));}}

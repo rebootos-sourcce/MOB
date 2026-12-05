@@ -31175,10 +31175,36 @@ var SRC_ACT={
   'repeating yourself','repeat yourself','stop repeating'],
  thanks:['thanks','thank you','thankyou','thx','cheers','much appreciated'],
  bye:['bye','goodbye','good bye','goodnight','good night','see you','see ya','talk later',
-  'talk to you later','thats all','that is all','gotta go','got to go']};
-var SRC_ACT_ORDER=['check','complain','ask','thanks','bye','greet','brief'];
+  'talk to you later','thats all','that is all','gotta go','got to go','have to go','need to go'],
+ /* AN APOLOGY TO SOURCE AI, 5 December, tests/srcai-companion-stage0.js:
+    "Sorry, I am rambling." was answered "Got it." from the listening pool,
+    because no act read it. It opens the turn, like a thanks, and carries no
+    other person (SRC_ACT_SORRY_NOT): "sorry I hurt her" is a story. */
+ sorry:['sorry','im sorry','i am sorry','so sorry','my bad','apologies','i apologise','i apologize','pardon me']};
+var SRC_ACT_ORDER=['check','complain','ask','thanks','bye','sorry','greet','brief'];
 var SRC_ACT_MAXW={'you keep saying':6,'you keep asking':6};
-var SRC_ACT_SHORT={check:8, complain:SRC_INTENT_SHORT, ask:SRC_INTENT_SHORT, thanks:5, bye:4, greet:6, brief:5};
+var SRC_ACT_SHORT={check:8, complain:SRC_INTENT_SHORT, ask:SRC_INTENT_SHORT, thanks:5, bye:5, sorry:6, greet:6, brief:5};
+/* THE WORDS A PERSON PUTS IN FRONT OF A THANKS, A GOODBYE OR A SORRY, 5
+   December. "Okay, I gotta go, talk later." was read as a story because the
+   goodbye did not open the turn. These are stepped over before the opening
+   is judged and before the turn is counted, and nothing else is: "she said
+   bye" still belongs to the story. A lone "i" may stand between them and
+   the cue, "okay I gotta go". */
+var SRC_ACT_LEAD=['okay','ok','alright','well','anyway','anyways','right','so','oh','um','uh','hey','but'];
+var SRC_ACT_OPENS=['thanks','bye','sorry'];
+var SRC_ACT_SORRY_NOT=['he','she','they','him','her','them','his','their','my','your','you','we','us','hurt','died',
+ 'loss','lost','did','said','told','about'];
+/* TWO QUESTIONS PUT BACK TO SOURCE AI, 5 December, the same check. "Do you
+   think that is weird?" asks for a grade and "Why do I keep doing that?"
+   asks for a cause, and both were met by "I'm with you." and "I'm
+   following.", unanswered. Source AI gives neither a grade (point 12) nor a
+   cause (point 4), so it says that it does not, in a statement, and asks
+   nothing back: srcPeerDirectAsk (ui/storyui.js) holds the lines. Whole turn
+   only, the way the role questions above are. */
+var SRC_ACT_GRADE_W='(?:weird|strange|normal|crazy|odd|bad|stupid|silly|wrong|dumb|okay|ok|abnormal|messed up|too much)';
+var SRC_ACT_GRADE_RX=new RegExp('^(?:(?:do you think|would you say|would you call) (?:that|this|it|i|im|i am|thats|that s)(?: (?:is|was|am|s))? (?:(?:a bit|kind of|kinda|really|so|too) )?'+SRC_ACT_GRADE_W+
+ '|(?:is|isnt) (?:that|this|it) (?:(?:a bit|kind of|kinda|really|so|too) )?'+SRC_ACT_GRADE_W+'|am i (?:(?:a bit|kind of|kinda|really|so|too) )?'+SRC_ACT_GRADE_W+')$');
+var SRC_ACT_WHY_RX=/^why (?:do|did|does|am|cant|can t|cannot|wont|is it that) i (?:(?:keep|always|never|still) )?[a-z]+(?: [a-z]+){0,4}$/;
 function srcAct(turn){
  var raw=String(turn||''), nm=normMap(raw), s=nm.s, ws=s.trim()?s.trim().split(' '):[];
  if(!ws.length)return null;
@@ -31188,9 +31214,17 @@ function srcAct(turn){
   var role=s.trim();
   if(/^(?:are you a (?:therapist|clinician)|can you diagnose me|do you diagnose people|why (?:do you ask|are you asking) questions|do i have to answer(?: your questions)?|can i (?:stop talking|leave that unanswered)|(?:can|will) you tell me what to do|can you read my mind|do you know what i am thinking|can i (?:correct you|disagree with you|change my mind|skip this question|choose not to answer|just be quiet|ask you to stop)|what if you (?:get it wrong|misunderstand me)|do i need to explain|are you (?:a doctor|a real person)|do you have feelings|can you (?:feel what i feel|make decisions for me))$/.test(role))
    return {act:'ask',cue:role};
+  if(SRC_ACT_GRADE_RX.test(role))return {act:'ask',cue:role,kind:'grade'};
+  if(SRC_ACT_WHY_RX.test(role))return {act:'ask',cue:role,kind:'why'};
  }
+ /* the lead words, counted off the front, and where the cue may start */
+ var lead=0; while(lead<ws.length-1&&SRC_ACT_LEAD.indexOf(ws[lead])>=0)lead++;
+ var offAt=function(k){return k?ws.slice(0,k).join(' ').length+1:0;};
+ var opens=[offAt(lead)].concat(ws[lead]==='i'?[offAt(lead+1)]:[]);
  for(var i=0;i<SRC_ACT_ORDER.length;i++){var k=SRC_ACT_ORDER[i], list=SRC_ACT[k];
-  if(ws.length>SRC_ACT_SHORT[k])continue;
+  var opener=SRC_ACT_OPENS.indexOf(k)>=0;
+  if((opener?ws.length-lead:ws.length)>SRC_ACT_SHORT[k])continue;
+  if(k==='sorry'&&(' '+ws.join(' ')+' ').replace(' my bad ',' ').trim().split(' ').some(function(w){return SRC_ACT_SORRY_NOT.indexOf(w)>=0;}))continue;
   if(k==='brief'){
    if(ws.every(function(w){return list.indexOf(w)>=0;}))return {act:k, cue:ws.join(' ')};
    continue;}
@@ -31219,11 +31253,11 @@ function srcAct(turn){
    /* a thanks and a goodbye open the turn, the way a greeting does: "I said
       thanks and then she left" and "she said bye" are stories. A no before
       a thanks declines something, and a no, thanks is not one. */
-   if((k==='thanks'||k==='bye')&&at!==0)continue;
+   if(opener&&opens.indexOf(at)<0)continue;
    /* "Thanks for nothing, he said." is a sentence from a story, and so is
       "bye, she said": a word that reports what someone said, anywhere in
       the turn, makes the thanks or the goodbye that person's. */
-   if((k==='thanks'||k==='bye')&&ws.some(function(w){return SRC_REPORT.indexOf(w)>=0;}))continue;
+   if(opener&&ws.some(function(w){return SRC_REPORT.indexOf(w)>=0;}))continue;
    /* and two of the complaint's phrases are also what is said about someone
       else, "you keep saying that I should relax" to the person in the story:
       read only in a short turn, which is how a complaint to Source AI runs */
@@ -32702,7 +32736,9 @@ function srcLineCanon(){
    with only the person turned round is not read by 13 or 14. Four words at
    least, so "you will" alone never matches, and never by 12: a label said
    back is still a label in Source AI's mouth, and point 6 already has its
-   own rule for words the person said. */
+   own rule for words the person said. (Since 5 December one narrow
+   exception to 12, a fear word the person named, and part of 5: see
+   SRC_LINE_FORCE_OWN below.) */
 /* Contractions are opened on both sides first: the composers say "You're
    looking forward" to "I am looking forward", one word against two, and the
    page gate's second run held it on exactly that. */
@@ -32719,6 +32755,42 @@ function srcLineEcho(sentence,said){
   var j=0; while(j<a.length&&eq(a[j],b[i+j]))j++;
   if(j===a.length)return true;}
  return false;}
+/* TWO MORE THINGS A PERSON'S OWN SENTENCE MAY SAY, 5 December, measured on
+   tests/srcai-companion-stage0.js. srcPeerStance says a stance back turned
+   round, and this check then held eight of its lines, so the reply fell to
+   "I hear you.": "You’re afraid of heights." by 12 and "The gym makes you
+   anxious." and "You never liked the gym." by 5. Each is the person's own
+   sentence, word for word, with only the person turned round.
+
+     5   "makes you", "made you", "make you", "you always" and "you never"
+         in an echoed sentence are the person's framing, not Source AI
+         casting them as pushed. The imperatives on that list ("you should",
+         "you need to", "you have to", "you must") are never let through:
+         "I need to call her" said back is advice in Source AI's mouth.
+     12  "you are" followed by a fear word from srcPeerStance's own closed
+         list is a state the person named, not a verdict on who they are.
+         Every other word after "you are" is still held, echoed or not:
+         "You're worthless." said back to "I'm worthless" agrees with them.
+
+   Four words at least, srcLineEcho's floor, so a bare "you never" or "you
+   are afraid" from Source AI itself is still held. */
+var SRC_LINE_FORCE_OWN=['made you','make you','makes you','you always','you never'];
+var SRC_LINE_STATE=['afraid','scared','terrified','frightened','nervous','anxious','petrified','uneasy'];
+function srcLineForce(bare,said){
+ var out=[];
+ qcSentences(bare).forEach(function(x){
+  var own=srcLineEcho(x,said);
+  qcFind(' '+normMap(x).s.trim()+' ',QC_FORCE).forEach(function(w){
+   if(own&&SRC_LINE_FORCE_OWN.indexOf(w)>=0)return;
+   if(out.indexOf(w)<0)out.push(w);});});
+ return out;}
+function srcLineOwnState(bare,said){
+ var out=[];
+ qcSentences(bare).forEach(function(x){
+  if(!srcLineEcho(x,said))return;
+  srcLineYouAre(' '+normMap(x).s.trim()+' ',said).forEach(function(h){
+   if(SRC_LINE_STATE.indexOf(h.split(' ').pop())>=0)out.push(h);});});
+ return out;}
 /* a list's hits, read a sentence at a time, leaving out the person's own */
 function srcLineFind(bare,list,said){
  var out=[];
@@ -32821,6 +32893,7 @@ function srcVetLineAt(line,ctx){
    return;}
   if(c.n===4){var ca=qcFind(nb,QC_CAUSE); add(4,c.rule,!ca.length,'gives a cause, not what happened: '+ca.join(', ')); return;}
   if(c.n===8||c.n===9){add(c.n,c.rule,true,''); return;}
+  if(c.n===5){var fo=srcLineForce(bare,said); add(5,c.rule,!fo.length,'casts the person as pushed or told: '+fo.join(', ')); return;}
   if(c.n===10){
    var qOf=function(x){return normMap(qcSplit(String(x)).bare).s.trim();}, me=qOf(s);
    var rep=!!me&&(ctx.asked||[]).some(function(a){return qOf(a)===me;});
@@ -32831,7 +32904,9 @@ function srcVetLineAt(line,ctx){
  var self=qcFind(nb,SRC_LINE_SELF);
  add(11,SRC_LINE_RULE[11],!self.length,'claims a feeling, memory or body of its own: '+self.join(', '));
  /* 12 */
- var lab=srcLineYouAre(nb,said).concat(qcFind(nb,SRC_LINE_WHO)).concat(kind==='card'?[]:qcFind(nb,SRC_JUDGE));
+ var ownSt=srcLineOwnState(bare,said);
+ var lab=srcLineYouAre(nb,said).filter(function(h){var i=ownSt.indexOf(h); if(i<0)return true; ownSt.splice(i,1); return false;})
+  .concat(qcFind(nb,SRC_LINE_WHO)).concat(kind==='card'?[]:qcFind(nb,SRC_JUDGE));
  add(12,SRC_LINE_RULE[12],!lab.length,'puts a label on the person: '+lab.join(', '));
  /* 13 */
  var oth=srcLineFind(bare,SRC_LINE_OTHERS,said);

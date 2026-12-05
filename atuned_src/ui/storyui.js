@@ -3678,7 +3678,7 @@ function srcChatCur(turn,heard,q,ask){
     them. said is srcSaidBefore, the lines the person has replied under,
     which leaves out the row being repainted, so a repaint picks what the
     push picked. */
- var said=srcSaidBefore(), keys=srcChatKeysBefore(), lines, stanceLine='';
+ var said=srcSaidBefore(), keys=srcChatKeysBefore(), lines, stanceLine='', ownLead='';
  var quiet=turn.move==='vent'||turn.move==='pass';
  var hl=srcHeardLines(quiet);
  if(turn.act==='listen_pause'){r.key='act|listen_pause'; lines=['I’ll just listen.'];}
@@ -3775,7 +3775,7 @@ function srcChatCur(turn,heard,q,ask){
      heights.", where it was the word alone, "You said “afraid”.". The
      weight registered and the guess at the place follow it exactly as
      before, through the same checks; any other turn keeps the word. */
-  var own=srcPeerStanceNow(); own=own&&own.all(c.words)?own.line:'';
+  var own=srcPeerStanceNow(); own=own&&own.all(c.words)?own.line:''; ownLead=own;
   var lead=own||(w?srcMirror(w):'');
   var line=(lead?lead+' ':'')+(fact?'It lands '+srcPlace(c.band)+'.':srcGuessAt(c.band));
   if(!srcVetSay(line,ctx,c.seat).ok)line=lead;
@@ -3817,6 +3817,16 @@ function srcChatCur(turn,heard,q,ask){
  if(r.q&&!srcLineOk(r.q,talk))r.q=srcPick(pool,said);
  if(hl.sp&&hl.lines[0]===r.q)r.sp=hl.sp;
  else if(stanceLine&&r.q===stanceLine)r.sp='whole|'+stanceLine.toLowerCase();
+ /* THE CLAUSE LEADS, SO THE REPLY IS THE CLAUSE'S, 5 December. A turn whose
+    stance srcPeerStance reads and whose seat the mirror holds is said back
+    as that clause, then the weight and the guess (THEIR CLAUSE, above). The
+    row was keyed and tagged as the bare seat mirror all the same, so the
+    stage 0 check counted "You get really nervous on stage. ..." as the
+    generic mirror. It is the composer's sentence, so it carries the
+    composer's tag, and a later turn that would say the same clause again is
+    not given it twice (srcHeardLines reads the tag). The place guess is
+    untouched: it is the 17 November ruling and the same checks decide it. */
+ else if(ownLead&&r.q&&r.q.indexOf(ownLead)===0)r.sp='whole|'+ownLead.toLowerCase();
  r.q=srcGoodIn(r.q,turn,said,talk);
  r.w='src'; return r;}
 /* THE GOOD LINE, SAID RARELY, Stage 5's better angel duty (srcGoodLine,
@@ -4160,6 +4170,9 @@ var SRC_ACT_SAY={
  complain:['You’re right, I said that already.', 'Fair. I’ll drop that one.', 'I’ll stop repeating that.'],
  thanks:['You’re welcome.', 'Anytime.', 'Of course.'],
  bye:['Okay. I’ll be here when you want to talk.', 'Take care.', 'Okay. Go well.'],
+ /* 5 December, srcAct's sorry: an apology for talking is taken and set
+    down, never agreed with ("yes, you were rambling") and never pressed */
+ sorry:['No apology needed. Go on.', 'Nothing to apologize for.', 'No need. Say as much as you want.'],
  reject:['Okay. That one was off. I’ll drop it.', 'Got it. Not that one.', 'Fair. I’ll set that down.']};
 /* A listening turn does not need a task attached to it. Use the person's
    own words when we have a new grounded fragment; otherwise acknowledge the
@@ -4180,6 +4193,7 @@ var SRC_QUIET_ACT={
  complain:['I’ll leave that there.'],
  thanks:['You’re welcome.', 'Of course.'],
  bye:['Take care.'],
+ sorry:['No apology needed.'],
  reject:['Okay. I’ll drop that.']};
 /* Reflect an explicit contrast without inventing an emotion or cause.
    A leading "but" can connect only to the immediately preceding user
@@ -4386,6 +4400,13 @@ function srcPeerDirectAsk(text,quiet){
   return ['No. I don’t experience feelings.','I work from your words, not my own feelings.'];
  if(cue==='can you make decisions for me')
   return ['No. Your decisions stay with you.','I reflect what you share. You make your own choices.'];
+ /* 5 December: a grade asked for, and a cause asked for (SRC_ACT_GRADE_RX,
+    SRC_ACT_WHY_RX, engine/evidence.js, which mark the act's kind). Neither is given, and it is said
+    plainly, in a statement, with no question back. */
+ if(act.kind==='grade')
+  return ['I don’t grade what you share. I take it as you say it.','I don’t rank it either way. I work from your words.'];
+ if(act.kind==='why')
+  return ['I can’t answer that from here. I only have what you’ve told me.','I can’t tell that from what you’ve said. I don’t guess at it.'];
  if(cue==='can i stop talking')return ['Yes. You choose when to stop.','You can stop whenever you want.'];
  if(/^(?:can|will) you tell me what to do$/.test(cue))
   return ['I don’t give advice. The choice stays with you.','I reflect what you share. What you do is your choice.'];
@@ -4537,7 +4558,17 @@ function srcPeerStance(text){
  var self=/\b(?:myself|my life|being alive|living|existing)\b/i;
  var m=function(p){return new RegExp('^'+p+'$','i').exec(t);}, q;
  var ok=false;
- if(m(lead+'i(?:\'m| am| was| feel| felt| get| got) '+adv+fear+'(?: (?:of|to|about|around|on|in|at|before|with|when|whenever|every time) '+tail+')?'))ok=true;
+ /* A FEAR DENIED, AND A FEAR THAT IS SOMEONE ELSE'S, 5 December. "I am not
+    afraid of heights." was asked about as the person's own fear and "My
+    sister is afraid of heights." came back "You said “My sister”." The
+    sniffer already reads both right (the first negated, the second not the
+    writer's, so neither seats); nothing here said them back. Each is said
+    back as stated, the no kept and the owner kept: "You’re not afraid of
+    heights.", "Your sister is afraid of heights." A fear only, the closed
+    list, and the other person only from the closed list of people. */
+ var fearAt='(?: (?:of|to|about|around|on|in|at|before|with|when|whenever|every time) '+tail+')?';
+ if(m(lead+'i(?:\'m| am| was| feel| felt| get| got) (?:(?:not|never|no longer) )?'+adv+fear+fearAt))ok=true;
+ else if(m(lead+'my '+person+' (?:is|was|gets|got|has always been|has been|feels|felt) (?:(?:not|never) )?'+adv+fear+fearAt))ok=true;
  else if(m(lead+'i(?: have| had|\'ve got| have got| get| got) '+adv+cond))ok=true;
  else if((q=m(lead+'i(?:\'ve| have)? '+adv+'(?:don\'t|do not|didn\'t|did not|can\'t|cannot|can not|couldn\'t|could not|never) (?:really |ever |even |actually |quite |truly )?(?:like|liked|love|loved|enjoy|enjoyed|trust|trusted|stand|handle|deal with|know how to|knew how to|figure out how to|understand|understood|bring myself to|say no to|stop|beat|face|cope with|fit in(?: with| at)?|feel (?:safe|comfortable|at ease)(?: with| around| at| in)?) ('+tail+')'))&&!self.test(q[1]))ok=true;
  else if((q=m(lead+'i '+adv+'(?:hate|hated|dread|dreaded|avoid|avoided|loathe|loathed|despise|despised|can\'t stand|resent|resented) ('+tail+')'))&&!self.test(q[1]))ok=true;
