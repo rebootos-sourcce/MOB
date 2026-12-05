@@ -78,6 +78,37 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
  ok(!w2.avc&&!w2.avrit&&!w2.avrun,'Cycles, Rituals and Running are off the Avatar page, '+JSON.stringify(w2));
  ok(w2.avq&&w2.avqOne===w2.first&&w2.first>0,'Release first still renders, carrying the avatar\'s own queue, '+JSON.stringify(w2));
 
+ /* AVF-09: THE AVATAR NEVER SHOWS THE STREAK. Embodiment is acts at points
+    and the ground after them; a streak is days in a row, and printed beside
+    embodiment it would read as the measure of it. So the page, its words and
+    its hovers, is held to carry no streak at all, and the I did it press is
+    held to do what it says: one behavioural row, on the record, and no mark
+    until ground is released at that point after it. Checked against a known
+    bad case before it was trusted: with "Streak 7" injected into #avbody the
+    first assertion fails. */
+ console.log('\n=== AVF-09: I did it, and no streak on the Avatar ===');
+ const w3=await p.evaluate(async()=>{
+  const w=t=>new Promise(r=>setTimeout(r,t));
+  for(let d=0;d<5;d++)CURP.rituals.push({t:Date.now()-d*86400000, min:5, steps:['embody'], done:true});
+  AV.seat='Heart'; renderAvatar(); await w(80);
+  const sat=document.querySelector('[data-avsat="love"]'); if(sat)sat.click(); await w(120);
+  const host=document.querySelector('#avbody'), tips=[...host.querySelectorAll('[data-tip],[aria-label],[data-tip-t]')]
+   .map(e=>(e.getAttribute('data-tip')||'')+' '+(e.getAttribute('aria-label')||'')+' '+(e.getAttribute('data-tip-t')||'')).join(' ');
+  const o={streakLive:ladderRead(CURP,Date.now()).streak.run, words:/streak/i.test(host.innerText+' '+tips)};
+  const was=showOnly(); const btn=document.querySelector('[data-avdid="Heart"]'); o.btn=!!btn;
+  const n0=((CURP.practice&&CURP.practice.evidence)||[]).length;
+  if(btn)btn.click(); await w(120);
+  const ev=(CURP.practice&&CURP.practice.evidence)||[];
+  o.example=was; o.wrote=ev.length-n0;
+  o.row=ev.length?{type:ev[ev.length-1].type, source:ev[ev.length-1].source}:null;
+  o.mark0=ladderRead(CURP,Date.now()).earned.some(m=>m.k==='body1');
+  return o;});
+ ok(w3.streakLive>=5&&!w3.words,'with a live streak of '+w3.streakLive+', the Avatar page says nothing of a streak, in its words or its hovers');
+ ok(w3.btn,'a point with a line to embody carries I did it');
+ ok(w3.example?w3.wrote===0:(w3.wrote===1&&w3.row.type==='behavioral'&&w3.row.source==='user'),
+  'pressed, it writes one behavioural row the person said, and on a worked example nothing, '+JSON.stringify(w3));
+ ok(!w3.mark0,'and the press alone earns no Embodiment mark');
+
  ok(errs.length===0,'no page errors, '+errs.join(' | '));
  await b.close();
  console.log('\n===== '+PASS+' passed, '+FAIL+' failed =====');

@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4102 35d8c417 2026-12-05 08:12"><head><meta charset="utf-8">
+<html lang="en" data-build="v4103 3b878b86 2026-12-05 08:25"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -86,6 +86,24 @@ font-display:swap;src:url(data:font/woff2;base64,d09GMgABAAAAALyAABUAAAAB4CAAALw
  --ink:#EFEDE8; --mid:#B4B0A8; --dim:#94908A;
  --root:#D6524C; --sacral:#D8924E; --solar:#DABF6A;
  --heart:#5FD5A6; --throat:#5EBBDB; --eye:#7D93E0; --crown:#A77EDB;
+ /* THE AVATAR'S LIGHT, AVF-11, 5 December. The handshake's design
+    metaphor: "The light remains constant; conditioning obscures it." So the
+    figure has a substrate, --av-light, and the conditioning is drawn over it
+    as tesserae, --av-tess-<seat>, with --av-bloom the substrate's own glow.
+    White does not work as the substrate: #FFFFFF measured 18.52 to 1 on Dark
+    and 1.19 to 1 on Snow, and five of the seven seat colours fall under 3 to
+    1 on white. And no one set clears both grounds: on Dark the seat colours
+    and the ground are only about 4 to 1 apart, so a substrate cannot sit 3 to
+    1 from each. So there are two sets, keyed on the ground. A dark ground
+    takes a warm paper light under deep tesserae, the deep seat colours Snow
+    already prints ink in; a light ground takes a deep light under the bright
+    seat colours Dark already uses. tests/design.js holds every lighting
+    LIGHTINGS names to it: every tessera 3 to 1 on --av-light, --av-light 3
+    to 1 on --bg, and the light never brighter than the frame it sits in.
+    The two sets and their values are the team's pick, open to his eye. */
+ --av-light:#D6D1C7; --av-bloom:color-mix(in srgb,var(--av-light) 38%,transparent);
+ --av-tess-root:#9B4B47; --av-tess-sacral:#8E6231; --av-tess-solar:#7E6C29; --av-tess-heart:#2A7A5C;
+ --av-tess-throat:#2C6F88; --av-tess-eye:#4C5F9E; --av-tess-crown:#6E5490;
  --alarm:#FF2E1F; --alarm-soft:rgba(255,46,31,.16);
  /* THE ACCENT IS BLUE. Ruled. It was gold since the rebuild and the owner
     never chose it: he chose the blue, which is the original app's own
@@ -302,6 +320,10 @@ body.glass{
    heavy blur reads as fog; on a dark one it reads as depth.
    ============================================================ */
 body.glasswhite{
+ /* the light ground's set, AVF-11; Glass blue carries this class too */
+ --av-light:#2A2925; --av-bloom:color-mix(in srgb,var(--av-light) 38%,transparent);
+ --av-tess-root:#D6524C; --av-tess-sacral:#D8924E; --av-tess-solar:#DABF6A; --av-tess-heart:#5FD5A6;
+ --av-tess-throat:#5EBBDB; --av-tess-eye:#7D93E0; --av-tess-crown:#A77EDB;
  --seat:#7EB8D4; --seat-w:0.3;
  --bg:#E8E7E2;
  --panel:rgba(255,255,255,.62);
@@ -402,6 +424,11 @@ body.glassblue .stage,body.glassblue #emap,body.glassblue #masksview,body.glassb
    Geometry is Flat's: no shadow, no bevel, tight radii, colour doing the work
    a material was doing. */
 body.lumen{
+ /* the light ground's set, AVF-11, for the white frame. The stage under
+    it is black, and takes the dark ground's set below. */
+ --av-light:#2A2925; --av-bloom:color-mix(in srgb,var(--av-light) 38%,transparent);
+ --av-tess-root:#D6524C; --av-tess-sacral:#D8924E; --av-tess-solar:#DABF6A; --av-tess-heart:#5FD5A6;
+ --av-tess-throat:#5EBBDB; --av-tess-eye:#7D93E0; --av-tess-crown:#A77EDB;
  --seat:#7EB8D4; --seat-w:0;
  /* PAPER. The rails and the bar are paper, ruled, and the only thing that
     stays 101010 is the centre display area where the tool draws. The first cut
@@ -440,6 +467,9 @@ body.lumen{
 body.lumen .stage,body.lumen #emap,body.lumen #masksview,body.lumen :is(#cone,#cnen),body.lumen #cv,
 body.lumen .cone-cv,body.lumen .cone-key,body.lumen .pm-well{background:#101010}
 body.lumen .stage{--ink:#F7F7F7; --mid:#B6B6BC; --dim:#8C8C94;
+ --av-light:#D6D1C7; --av-bloom:color-mix(in srgb,var(--av-light) 38%,transparent);
+ --av-tess-root:#9B4B47; --av-tess-sacral:#8E6231; --av-tess-solar:#7E6C29; --av-tess-heart:#2A7A5C;
+ --av-tess-throat:#2C6F88; --av-tess-eye:#4C5F9E; --av-tess-crown:#6E5490;
  --panel:#171717; --panel-2:#1F1F22; --sunk:#0A0A0A;
  --edge:rgba(255,255,255,.14); --edge-2:rgba(255,255,255,.24);
  color:var(--ink)}
@@ -709,6 +739,10 @@ body.snow{
  --ink:#16171C; --mid:#4E4C48; --dim:#605E59;
  --root:#9B4B47; --sacral:#8E6231; --solar:#7E6C29; --heart:#2A7A5C;
  --throat:#2C6F88; --eye:#4C5F9E; --crown:#6E5490;
+ /* the light ground's set, AVF-11, beside :root's */
+ --av-light:#2A2925; --av-bloom:color-mix(in srgb,var(--av-light) 38%,transparent);
+ --av-tess-root:#D6524C; --av-tess-sacral:#D8924E; --av-tess-solar:#DABF6A; --av-tess-heart:#5FD5A6;
+ --av-tess-throat:#5EBBDB; --av-tess-eye:#7D93E0; --av-tess-crown:#A77EDB;
  --alarm:#D41200; --alarm-soft:rgba(212,18,0,.12);
  /* Snow is paper. The accent deepens to hold against it, and the umlaut
     cannot stay white because the dots sit on the paper, not on the letter.
@@ -35063,6 +35097,9 @@ function blankProfile(name){
      TASKS RF10, "pressing begin played nothing". The panel names the voice
      and where it runs before it says a word, and one switch turns it off.
      buzz is the vibration under the release's marks, off like the tone.
+     restoff is the person turning off the five minute rest after a release
+     (ui/release.js relRestOn, 5 December): the stored fact is the off, the
+     way sfxoff is, so every record before it keeps the rest.
      practitioner is round LL's mode, and it is off: it puts a Practitioner
      section in the bar, and a door a person never asked for is a door they
      have to work out how to get rid of. sfx is the interface's own sounds,
@@ -35075,7 +35112,7 @@ function blankProfile(name){
      voice (9 October, no fallback to a browser voice), so the one switch is
      voice above, and studio is kept only so a record written before the
      ruling still validates; nothing reads it. */
-  ui:{quiet:false, model:false, tone:false, voice:true, voiceName:'marin', releaseMode:'guided', harmonic:false, audioV2:true, toneVolume:1, voiceVolume:1, buzz:false, practitioner:false, sfx:false, sfxoff:false, onboarded:false, tutorialSeen:false, paidWelcomed:false, studio:false},
+  ui:{quiet:false, model:false, tone:false, voice:true, voiceName:'marin', releaseMode:'guided', harmonic:false, audioV2:true, toneVolume:1, voiceVolume:1, buzz:false, restoff:false, practitioner:false, sfx:false, sfxoff:false, onboarded:false, tutorialSeen:false, paidWelcomed:false, studio:false},
   /* what the person said their type is, and what it wrote. null until stated. */
   seed:null,
   /* THE METER. One pattern is one release line delivered: one channel over
@@ -36438,7 +36475,7 @@ function validateProfile(o,ctx){
  if(o.ui&&typeof o.ui==='object'){
   /* a key missing from this list is dropped on every load, so the switch
      would read on for one session and off after a reload with nothing said */
-  ['quiet','model','tone','voice','harmonic','buzz','practitioner','sfx','sfxoff','onboarded','tutorialSeen','paidWelcomed','studio'].forEach(function(k){
+  ['quiet','model','tone','voice','harmonic','buzz','restoff','practitioner','sfx','sfxoff','onboarded','tutorialSeen','paidWelcomed','studio'].forEach(function(k){
    if(o.ui[k]!==undefined)p.ui[k]=!!o.ui[k];});
   if(['marin','cedar','coral','sage'].indexOf(o.ui.voiceName)>=0)p.ui.voiceName=o.ui.voiceName;
   if(o.ui.releaseMode==='listen'||o.ui.releaseMode==='guided')p.ui.releaseMode=o.ui.releaseMode;
@@ -40664,7 +40701,14 @@ function practiceTraceIntents(P){
  /* a release verification is never an edge, see RV_METRIC: no evidence node
     is made for it, so it cannot read as support, and the graph does not
     count it as evidence bearing on nothing either */
+ /* AND A POINT EMBODIED IS NEVER SUPPORT FOR THE PATTERN THERE (AVF-09,
+    embodyDid in engine/ladder.js). Its pattern_id only says which of the
+    seven points the person acted at, so the act read as "evidence supports"
+    the address would be the graph saying that doing the brave thing proves
+    the fear, the same inversion the release verification above is kept out
+    for. It stays evidence, and an outcome may still cite it. */
  P.evidence.forEach(function(e){
+  if(typeof EMB_METRIC==='string'&&e.metric===EMB_METRIC)return;
   if(e.pattern_id&&!prIsVerify(e))put('evidence',e.id,'pattern',e.pattern_id,e.type==='negative'?'contradicts':'supports',e.src);});
  P.outcomes.forEach(function(o){
   o.evidence_ids.forEach(function(id){var e=ix.evidence[id];
@@ -50071,6 +50115,79 @@ function storyDays(p,today){
  ((p&&p.story&&p.story.entries)||[]).forEach(function(e){
   var k=pracDay(e&&e.t); if(!pracSoon(k,today)||seen[k])return; seen[k]=1; n++;});
  return n;}
+/* ============================================================
+   EMBODIMENT, AVF-09, 5 December. The handshake of 3 December: "Achievements
+   require behavioral evidence plus corresponding release or CQ movement,
+   tied to the same pattern/address/law," and "planned does not equal
+   completed does not equal demonstrated." So a point is embodied only when
+   two things on the record meet at it:
+
+     a behavioural row in practice.evidence that the person confirmed at the
+     point: type behavioral, source user, its own words or a one tap "I did
+     it", and nothing a system proposed and the person has not said yes to;
+     and at least one fresh meter.unique key at that point since then, a line
+     of ground released there after the person said they did the thing.
+
+   It never reads CQ. Release alone is the Ground family's and practice alone
+   is the Practice family's; only the two together at one point is this one.
+   Coherence is not a mark here.
+
+   SINCE THEN, WITHOUT A CLOCK ON THE KEYS. meter.unique holds line keys and no
+   dates, so "since" is kept the one way the record can hold it: the writer
+   puts the count of keys already open at that point on the evidence as its
+   before, and the point is embodied once the count now is higher. A key is
+   never removed except by undo, which takes the ground back and so takes the
+   mark back with it, which is right.
+
+   THE POINT IS CARRIED BY pattern_id. Evidence names an address, addr:N, and
+   an address knows its seat. The writer names the point's first somatic
+   address in node order, so one point is always one id; a behavioural row
+   at any other address of the point counts for it the same, because the
+   address's seat is the point. A fetter has no point and never counts.
+   ============================================================ */
+var EMB_METRIC='behavior_at_point';
+/* how many line keys are open at a point, off meter.unique alone */
+function embodyKeys(p,seat){
+ var n=0;
+ ((p&&p.meter&&p.meter.unique)||[]).forEach(function(k){
+  var node=BY[+String(k).split(':')[0]]; if(node&&node.b===seat)n++;});
+ return n;}
+function embodyAddr(seat){
+ var g=W.filter(function(n){return n.b===seat;}).map(function(n){return n.i;}).sort(function(a,b){return a-b;});
+ return g.length?g[0]:null;}
+/* the points embodied now, in BANDS order, each with the behavioural row
+   that opened it. A row that was proposed and never confirmed is not the
+   person's word and is skipped. */
+function embodyRead(p){
+ var ev=(p&&p.practice&&p.practice.evidence)||[], by={};
+ ev.forEach(function(e){
+  if(!e||e.type!=='behavioral'||e.source!=='user')return;
+  if(e.src!=='known'&&e.src!=='user_confirmed')return;
+  var m=/^addr:(\d{1,4})$/.exec(e.pattern_id||''), node=m&&BY[+m[1]];
+  if(!node||BANDS.indexOf(node.b)<0)return;
+  if(typeof e.before!=='number'||!isFinite(e.before))return;
+  if(embodyKeys(p,node.b)>e.before&&!by[node.b])by[node.b]=e.id;});
+ var seats=BANDS.filter(function(b){return !!by[b];});
+ return {n:seats.length, seats:seats, by:by};}
+/* THE BEHAVIOUR WRITER, one tap. Through practiceDo and nothing else, so the
+   row crosses the same boundary every practice write does and a refusal
+   leaves the record as it was. The words are optional: a tap with none
+   counts in full. Refused on a worked example. Answers {ok, P, id} for the
+   caller to put on the record and save, or {ok:false, err}. */
+function embodyDid(p,seat,o,now){
+ o=o||{};
+ if(!p)return {ok:false, err:'no record'};
+ if(typeof showRefuse==='function'&&showRefuse('practice',p))return {ok:false, err:'example'};
+ var a=embodyAddr(seat);
+ if(a===null)return {ok:false, err:'that is not one of the seven points'};
+ var t=(typeof now==='string'&&!isNaN(Date.parse(now)))?now:new Date().toISOString();
+ var args={source:'user', type:'behavioral', dimension:'effect', timestamp:t, pattern_id:'addr:'+a,
+  metric:EMB_METRIC, before:embodyKeys(p,seat), confidence:null,
+  story_t:(typeof o.story_t==='string'&&!isNaN(Date.parse(o.story_t)))?o.story_t:null};
+ var words=typeof o.notes==='string'?o.notes.replace(/\s+/g,' ').trim():'';
+ if(words)args.notes=words.slice(0,2000);
+ var r=practiceDo(p.practice,'evidence_record',args,t);
+ return r.ok?{ok:true, P:r.P, id:r.id}:{ok:false, err:r.errs.join('; ')};}
 var MARKS=[
  /* practice */
  {k:'first', fam:'Practice', b:'Root', nm:'First run',
@@ -50190,7 +50307,25 @@ var MARKS=[
   to:'Keep ten readings on file. Each story and each release saves one.',
   d:'Ten readings on file, so the movement is yours to see and not to recall.',
   ic:'M3 17l5-6 4 4 3-4 6 6 M3 5h18v14H3z',
-  t:function(l){return l.snaps>=10;}}];
+  t:function(l){return l.snaps>=10;}},
+ /* embodiment, AVF-09: embodyRead above says what counts. Seated at the
+    Crown, the team's pick: embody is the last of the loop's four and the
+    Crown the last of the seven the Avatar walks. */
+ {k:'body1', fam:'Embodiment', b:'Crown', nm:'First point embodied',
+  to:'Do the thing you are becoming at one of your points, tap I did it, then release there.',
+  d:'At one point you did what you are becoming, said so, and released ground there after.',
+  ic:'M12 3a3 3 0 100 6 3 3 0 100-6 M12 9v7 M8 21l4-5 4 5 M7 12h10',
+  t:function(l,s,p){return embodyRead(p).n>=1;}},
+ {k:'body3', fam:'Embodiment', b:'Crown', nm:'Three points embodied',
+  to:'Do the same at three different points.',
+  d:'Three points where you did it, said so, and released ground there after.',
+  ic:'M12 3a3 3 0 100 6 3 3 0 100-6 M12 9v7 M8 21l4-5 4 5 M4 13h3 M17 13h3',
+  t:function(l,s,p){return embodyRead(p).n>=3;}},
+ {k:'body7', fam:'Embodiment', b:'Crown', nm:'Every point embodied',
+  to:'Do the same at all seven points, root to crown.',
+  d:'All seven points, root to crown: you did it, said so, and released ground there after.',
+  ic:'M12 2v20 M8 5h8 M7 8h10 M8 11h8 M7 14h10 M8 17h8 M9 20h6',
+  t:function(l,s,p){return embodyRead(p).n>=BANDS.length;}}];
 
 /* WHAT IS EARNED, AND WHAT IS NEXT. Never how many of how many.
 
@@ -53413,7 +53548,7 @@ if(typeof module!=='undefined'&&module.exports){
                   PAINREG:PAINREG, PEOPLE:PEOPLE, LAWSET:LAWSET, BIRTH:BIRTH,
                   LEX:LEX, ADJ2CHG:ADJ2CHG, WHEEL_FAMILY:WHEEL_FAMILY, PHRASES:PHRASES, LEXPLAIN:LEXPLAIN, plainSpans:plainSpans, VERP:VERP,
                   NERVEBR:NERVEBR, BODYPATH:BODYPATH, TAB:TAB,
-  /* the ladder */MARKS:MARKS, ladderRead:ladderRead, markDays:markDays, BACK_GAP:BACK_GAP, ledgerRead:ledgerRead,
+  /* the ladder */MARKS:MARKS, ladderRead:ladderRead, EMB_METRIC:EMB_METRIC, embodyKeys:embodyKeys, embodyAddr:embodyAddr, embodyRead:embodyRead, embodyDid:embodyDid, markDays:markDays, BACK_GAP:BACK_GAP, ledgerRead:ledgerRead,
                   intentionRead:intentionRead, INTENT_DAYS:INTENT_DAYS,
                   streakRead:streakRead, pracDays:pracDays, pracDay:pracDay, STREAK_MEANS:STREAK_MEANS,
                   remindDue:remindDue, REMIND_GAP:REMIND_GAP, ladderKeep:ladderKeep,
@@ -76380,6 +76515,9 @@ function impPill(n,maxW,IX,ghost,inferred){
   +(ghost&&inferred&&!(gx&&gx.named)?' infer':'')
   +(kid?' kid':'')
   +(installed?' inst':'')+'" data-imp="'+n.i+'" '
+  /* the feeling an inferred ghost prints, so a pick reads that and not the
+     address (impFocus, below) */
+  +((ghost&&inferred)?'data-fet="'+esc(fl)+'" ':'')
   +'style="--c:'+c+';font-size:'+fs+'px;padding:'+pad+'px '+(+pad+7)+'px" '
   +'title="'+esc(ttl)+'">'+esc(lbl)+'<b>'+val+'</b></button>';}
 function impRender(){
@@ -76587,11 +76725,56 @@ function impRender(){
  impWire();
  /* the Saboteur grouping is the chain's first rung, so its button is the plan's */
  lockApply(host.querySelector('[data-ig="sab"]'),'sab');}
+/* A PICK IS A SELECTION, 5 December. The owner, live, on this page: "when I
+   select a pattern in my imprint, nothing shows up in my insight." The
+   Insight reading follows one selection (ONE SELECTION DRIVES IT,
+   ui/insightui.js), and a door joins it only by saying what it opened,
+   insDoor then insTake. Every door on the Field, the Body and Summary says
+   it on the way into rdShell. A pill here never did: on 30 November it
+   became the release picker's own press (IMP_PICK, run by stRelModel), and
+   on 4 December the empty Selection section stepped aside on this page
+   with the card only behind Detail. Between the two, the press that a
+   person reads as choosing something changed the release beside it and
+   told the reading nothing, so Insight stayed empty however many pills
+   were lit, and only Detail, the one press that goes through rdShell,
+   ever filled it. Measured on Lance 15 and Sofia at 1600 before this:
+   INS_SEL null and #insight empty after every pick and unpick.
+
+   So a pick says itself the way the Summary panel's Source AI press does
+   (ui/summarypanel.js), without opening a card, because the 4 December
+   ruling keeps Selection away until Detail. The newest pick is read. A
+   pick taken out hands the reading back to the newest one still lit, or
+   puts it down, but never while a Detail card stands open, since that card
+   and the reading are about the same address and the card is still up. A
+   new pick while a card is open closes the card first, so the two never
+   name different things. An inferred ghost is read as the feeling the words
+   named, never as its address, for the reason impPill gives: that name was
+   arithmetic and not what was said. */
+var IMP_ORDER=[], IMP_FSEL={};
+function impFocus(id,on,fet){
+ if(typeof insDoor!=='function'||!BY[id])return;
+ var dr=document.getElementById('rdrill'), open=!!dr&&dr.style.display!=='none';
+ IMP_ORDER=IMP_ORDER.filter(function(k){return k!==id&&IMP_PICK[k];});
+ if(on){
+  var sel=fet?(CHILD.some(function(c){return c.nm===fet;})?{kind:'fet',nm:fet}:null):{kind:'addr',i:id};
+  if(!sel)return;
+  if(open&&typeof rdClose==='function')rdClose();
+  IMP_ORDER.push(id); IMP_FSEL[id]=sel;
+  insDoor(sel.kind,sel.nm,sel.i); insTake();}
+ else{
+  var was=IMP_FSEL[id]; delete IMP_FSEL[id];
+  if(open||!was||typeof insSelKey!=='function'||!INS_SEL||insSelKey(INS_SEL)!==insSelKey(was))return;
+  var back=null;
+  for(var j=IMP_ORDER.length-1;j>=0&&!back;j--)back=IMP_FSEL[IMP_ORDER[j]]||null;
+  if(back){insDoor(back.kind,back.nm,back.i); insTake();} else insClear();}
+ if(typeof insRefresh==='function')insRefresh();}
 function impWire(){
  document.querySelectorAll('[data-ig]').forEach(function(el){el.onclick=function(){
   IMP_GROUP=el.dataset.ig; impRender();};});
  document.querySelectorAll('[data-imp]').forEach(function(el){el.onclick=function(){
-  var id=+el.dataset.imp; IMP_PICK[id]=!IMP_PICK[id]; impRender();
+  var id=+el.dataset.imp; IMP_PICK[id]=!IMP_PICK[id];
+  impFocus(id,!!IMP_PICK[id],el.getAttribute('data-fet'));
+  impRender();
   /* what is picked here is what the Story's release column runs, round IG:
      "In that imprints I can select what I want to be released". stRelPanel
      loads after this file and runs at click time. */
@@ -89089,7 +89272,7 @@ function avSides(st){
  if(x&&idx==null)return ['',
   '<div class="avm-said"><div class="avs-lab"><b>To release</b></div><p class="avs-said">'+avHL(x.pair.notbe)+'</p></div>',
   '<div class="avm-said"><div class="avs-lab"><b>To embody</b></div><p class="avs-said">'+avHL(x.pair.be)+'</p>'
-   +(typeof affDoorHtml==='function'?affDoorHtml('avatar','av:'+(x.pair.id||'')):'')+'</div>', ''];
+   +(typeof affDoorHtml==='function'?affDoorHtml('avatar','av:'+(x.pair.id||'')):'')+avDidHtml(b)+'</div>', ''];
  var d=avDraft(b);
  /* the question turns in place by one press on the arrow beside it. THE
     BUTTON IS ITS OWN FOURTH SLOT, round LV. It used to close the embody
@@ -89552,6 +89735,8 @@ var AV_CSS=[
     which was the taller of the two sides purely because it carried the
     button too. */
  '.avh-act{grid-area:act;display:flex;justify-content:center}',
+ '.av-did{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:10px}',
+ '.av-did svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}',
  '.avh-act .av-act{display:flex;gap:10px}',
  '.avh-side{min-width:0;display:flex;flex-direction:column;gap:12px}',
  '.avh-q .avs-ask{margin:0}',
@@ -90093,6 +90278,7 @@ function avBind(host,st){
     if(lb)lb.innerHTML=avLiveBe(d.notbe);},200);};
   el.onscroll=function(){var hl=el.parentNode.querySelector('.st-hl'); if(hl)hl.scrollTop=el.scrollTop;};});
  on('[data-avadd]',function(el){avSeatAdd(el.dataset.avadd);});
+ on('[data-avdid]',function(el){avDid(el.dataset.avdid);});
  avAiBind(host,st); avPotBind(host,st);}
 
 /* ============================================================
@@ -90466,6 +90652,32 @@ function avSeatAdd(b){
   if(!sv2.ok){if(wasL===undefined)delete L[pr.id]; else L[pr.id]=wasL;
    status('Saved. The starting weight was not kept, so this one reads from nothing done.','fail');}}
  AV.drafts[b]={be:'',notbe:''}; AV.edit=null; AV.seat=b; AV.face='story'; AV.q=null;
+ renderAvatar();}
+/* I DID IT, AVF-09, 5 December. One tap under the line the person wrote to
+   embody at this point records that they did it, through embodyDid
+   (engine/ladder.js), which writes a behavioural row through practiceDo and
+   refuses a worked example. The point is embodied once ground is released
+   there after the tap; the Embodiment marks read that, and the tap alone
+   claims nothing. Words are optional and none are asked for here: a tap
+   counts in full. Offered only where a line to embody is written, because
+   that line is the thing done. The meaning is on hover and tap, never under
+   the button. */
+var AV_DID='<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16.5 9"/>';
+function avDidHtml(b){
+ if(typeof embodyDid!=='function'||!avOwn())return '';
+ var nm=AV_OF[b]?AV_OF[b].nm:b;
+ return '<button type="button" class="btn av-did" data-avdid="'+b+'" data-tip-t="I did it" data-tip="'
+  +esc('You did what this line says, at '+nm+'. Release there after, and it is embodied.')+'" aria-label="I did it, at '+esc(nm)+'">'
+  +avSvg(AV_DID)+'<span>I did it</span></button>';}
+function avDid(b){
+ if(!CURP)return;
+ var r=embodyDid(CURP,b,{});
+ if(!r.ok){
+  status(r.err==='example'?'Nothing saved on a worked example.':'Not saved. '+r.err,'fail'); return;}
+ var was=CURP.practice; CURP.practice=r.P;
+ if(!pSave()){CURP.practice=was; status('Not saved. Your browser refused the write. Nothing changed.','fail'); return;}
+ var nm=AV_OF[b]?AV_OF[b].nm:b;
+ status('Kept, at '+nm+'. Release there to embody it.','ok');
  renderAvatar();}
 function avTake(i){
  var rows=avRows(), x=(i!=null&&rows[i])?rows[i]:null;
@@ -92888,9 +93100,21 @@ var OPENING=['Each line names one pattern. Repeat it in thought as it lands.'];
    gates), and holds the closing of the run that is open: relPick sets it to
    the planned run's closing so the clock can price it before Begin, and
    relCoolDown sets it again to what the run actually did. */
-var REL_REST='Now rest for two minutes. Stay with what your body is doing.';
+/* FIVE MINUTES, 5 December (the board's cooldown-five, after DECISIONS.md
+   3 December, "the tone keeps sounding through the five-minute rest"). The
+   rest was two minutes from round QH; the plan and his ruling name five, so
+   the clock and the sentence move together, as the paragraph above says they
+   must. onboard.js reads the length off REL_SETTLE_S and follows on its own.
+   It can be turned off (relRestOn, below), and its end is heard once. */
+var REL_REST='Now rest for five minutes. Stay with what your body is doing.';
 var COOLING=[REL_REST];
-var REL_SETTLE_S=120;
+var REL_SETTLE_S=300;
+/* THE REST IS ON UNLESS THE PERSON TURNED IT OFF. The stored fact is the off
+   (ui.restoff, engine/schema.js), sfxoff's shape, so a record written before
+   the switch keeps the rest. Off, the run lands on its results after the
+   write, the closing does not tell them to rest, and the session's outcome
+   says the rest was skipped, because it was, by their own setting. */
+function relRestOn(){return !(typeof CURP!=='undefined'&&CURP&&CURP.ui&&CURP.ui.restoff);}
 /* a list said the way a person says one: a, b and c */
 function relAnd(a){
  return a.length<2?(a[0]||''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];}
@@ -92923,7 +93147,7 @@ function relClosing(t,halted){
  var out=[halted?'You ended early. You released '+n+u+'.'
   :'Congratulations. You finished your release: '+n+u+'.'];
  var rf=relReframeSay(t&&t.ref); if(rf)out.push(rf);
- out.push(REL_REST);
+ if(relRestOn())out.push(REL_REST);
  return out;}
 /* THE DOSE, AS HE NAMES IT. "Do you want to release 25 left and right, 50 left
    and right, or 100 left and right." Three quick picks beside the number
@@ -94021,7 +94245,13 @@ function relSecond(){
  if(s)s.textContent=relMMSS(left);
  relTopSync();
  if(d)d.setAttribute('stroke-dashoffset',(parseFloat(d.getAttribute('stroke-dasharray'))*(1-left/REL_SETTLE_S)).toFixed(1));
- if(left<=0){RUN.settled=true; relTicker(false); relOutcome({cooldown:'full'},true); relRender();}}
+ if(left<=0){RUN.settled=true; relTicker(false); relOutcome({cooldown:'full'},true);
+  /* THE END OF THE REST IS HEARD, ONCE. Five minutes with the eyes closed
+     needs a way to know they are over that is not looking at the screen. The
+     room argument lets it through the release's own hold, as the write's own
+     sound does; sfx's gap keeps it to one. */
+  if(typeof sfx==='function')sfx('done',true);
+  relRender();}}
 /* ============================================================
    WHAT THIS RUN REACHED, AND ONLY THAT. His words: "the person
    should get a badge or reward ... tied to the number of releases
@@ -94843,6 +95073,9 @@ function relCoolDown(){
     your awareness inside your body". The cooldown's lines are said inside
     them. Leaving is never blocked; Done is on the card the whole time. */
  RUN.settleAt=Date.now(); RUN.settled=false; relTicker(true);
+ /* the rest turned off in the release's own switches (relRestOn): the
+    results now, and the session says the rest was skipped */
+ if(!relRestOn()&&!RUN.resumed){RUN.settled=true; relOutcome({cooldown:'skipped'},true);}
  /* WHAT CHANGED IS ASKED FROM HERE, after the write and only after it: a run
     refused on a worked example returned above and is never asked, and a run
     that wrote is asked once, on the finished card, with nothing chosen. */
@@ -95049,6 +95282,10 @@ function relVoiceRow(){
   +'<option value="guided"'+(!relListenMode()?' selected':'')+'>Guided</option>'
   +'<option value="listen"'+(relListenMode()?' selected':'')+'>Audiobook</option>'
   +'</select></label></div></div>';}
+/* the rest's own switch, beside the others that shape a run */
+function relRestRow(){
+ if(typeof accTog!=='function')return '';
+ return accTog('Rest after release','relrestsw',relRestOn(),'');}
 function relBuzzRow(){
  if(typeof buzzCan!=='function'||!buzzCan()||typeof accTog!=='function')return '';
  return accTog('Vibration','relbuzz',relBuzzOn(),'');}
@@ -95060,7 +95297,7 @@ function relAudioControls(){
   +'<label class="rel-voice-field"><span>'+unp('Acoustic volume')+'</span><input type="range" id="reltonevolume" min="0" max="100" value="'+Math.round(relAudioVolume('toneVolume')*100)+'"></label>';
  if(relVoiceCan())fields+='<label class="rel-voice-field"><span>'+unp('Narration volume')+'</span><input type="range" id="relvoicevolume" min="0" max="100" value="'+Math.round(relAudioVolume('voiceVolume')*100)+'"></label>';
  return fields?'<div class="rel-voice-box"><div class="rel-voice-tools">'+fields+'</div></div>':'';}
-function relSwitches(n){return relVoiceRow()+relToneRow(n)+relBuzzRow()+relAudioControls();}
+function relSwitches(n){return relVoiceRow()+relToneRow(n)+relBuzzRow()+relRestRow()+relAudioControls();}
 /* ============================================================
    THE LIST, IN FRONT OF THE PERSON. His words, 27 September: "For
    the letting go of believing list and the reframes, it needs to be
@@ -97144,7 +97381,7 @@ function relRender(){
    body:'<div class="rel-stage"><div class="pm-eye">Released</div>'+relClosingCol()+relSettle()+relEndNote()+'</div>'
     /* the voice can still be silenced while the closing is being said */
     +(RUN.cool<COOLING.length?'<div class="rel-sws">'+relVoiceRow()+'</div>':''),
-   foot:'<button class="btn" id="relrest">Skip the two minutes</button><button class="btn" id="relclose">Done</button>'});
+   foot:'<button class="btn" id="relrest">Skip the rest</button><button class="btn" id="relclose">Done</button>'});
  } else if(RUN.phase==='done'){
   /* THE RESULTS, the screen he called congratulations, see relResults. "A
      release empties the story, that's gone." Struck by him at round IG, with
@@ -97395,7 +97632,8 @@ function relRender(){
  if((b=document.getElementById('relregister')))b.onchange=function(){relAudioSet('harmonic',this.value==='harmonic');relRender();};
  if((b=document.getElementById('reltonevolume')))b.onchange=function(){relAudioSet('toneVolume',Math.max(0,Math.min(1,+this.value/100)));bedVolume(relAudioVolume('toneVolume'));};
  if((b=document.getElementById('relvoicevolume')))b.onchange=function(){relAudioSet('voiceVolume',Math.max(0,Math.min(1,+this.value/100)));studioVolume(relAudioVolume('voiceVolume'));};
- if((b=document.getElementById('relbuzz')))b.onclick=function(){uiSet('buzz',!relBuzzOn());relRender();};}
+ if((b=document.getElementById('relbuzz')))b.onclick=function(){uiSet('buzz',!relBuzzOn());relRender();};
+ if((b=document.getElementById('relrestsw')))b.onclick=function(){uiSet('restoff',relRestOn());relRender();};}
 
 try{window.__at&&window.__at('ui/release.js');}catch(e){}
 /* Quick Release generation boundary. No network. No persistence or meter
@@ -129697,5 +129935,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="009783862"></div>
+<div id="eof" hidden data-len="009799423"></div>
 </body></html>

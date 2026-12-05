@@ -133,9 +133,21 @@ var OPENING=['Each line names one pattern. Repeat it in thought as it lands.'];
    gates), and holds the closing of the run that is open: relPick sets it to
    the planned run's closing so the clock can price it before Begin, and
    relCoolDown sets it again to what the run actually did. */
-var REL_REST='Now rest for two minutes. Stay with what your body is doing.';
+/* FIVE MINUTES, 5 December (the board's cooldown-five, after DECISIONS.md
+   3 December, "the tone keeps sounding through the five-minute rest"). The
+   rest was two minutes from round QH; the plan and his ruling name five, so
+   the clock and the sentence move together, as the paragraph above says they
+   must. onboard.js reads the length off REL_SETTLE_S and follows on its own.
+   It can be turned off (relRestOn, below), and its end is heard once. */
+var REL_REST='Now rest for five minutes. Stay with what your body is doing.';
 var COOLING=[REL_REST];
-var REL_SETTLE_S=120;
+var REL_SETTLE_S=300;
+/* THE REST IS ON UNLESS THE PERSON TURNED IT OFF. The stored fact is the off
+   (ui.restoff, engine/schema.js), sfxoff's shape, so a record written before
+   the switch keeps the rest. Off, the run lands on its results after the
+   write, the closing does not tell them to rest, and the session's outcome
+   says the rest was skipped, because it was, by their own setting. */
+function relRestOn(){return !(typeof CURP!=='undefined'&&CURP&&CURP.ui&&CURP.ui.restoff);}
 /* a list said the way a person says one: a, b and c */
 function relAnd(a){
  return a.length<2?(a[0]||''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];}
@@ -168,7 +180,7 @@ function relClosing(t,halted){
  var out=[halted?'You ended early. You released '+n+u+'.'
   :'Congratulations. You finished your release: '+n+u+'.'];
  var rf=relReframeSay(t&&t.ref); if(rf)out.push(rf);
- out.push(REL_REST);
+ if(relRestOn())out.push(REL_REST);
  return out;}
 /* THE DOSE, AS HE NAMES IT. "Do you want to release 25 left and right, 50 left
    and right, or 100 left and right." Three quick picks beside the number
@@ -1266,7 +1278,13 @@ function relSecond(){
  if(s)s.textContent=relMMSS(left);
  relTopSync();
  if(d)d.setAttribute('stroke-dashoffset',(parseFloat(d.getAttribute('stroke-dasharray'))*(1-left/REL_SETTLE_S)).toFixed(1));
- if(left<=0){RUN.settled=true; relTicker(false); relOutcome({cooldown:'full'},true); relRender();}}
+ if(left<=0){RUN.settled=true; relTicker(false); relOutcome({cooldown:'full'},true);
+  /* THE END OF THE REST IS HEARD, ONCE. Five minutes with the eyes closed
+     needs a way to know they are over that is not looking at the screen. The
+     room argument lets it through the release's own hold, as the write's own
+     sound does; sfx's gap keeps it to one. */
+  if(typeof sfx==='function')sfx('done',true);
+  relRender();}}
 /* ============================================================
    WHAT THIS RUN REACHED, AND ONLY THAT. His words: "the person
    should get a badge or reward ... tied to the number of releases
@@ -2088,6 +2106,9 @@ function relCoolDown(){
     your awareness inside your body". The cooldown's lines are said inside
     them. Leaving is never blocked; Done is on the card the whole time. */
  RUN.settleAt=Date.now(); RUN.settled=false; relTicker(true);
+ /* the rest turned off in the release's own switches (relRestOn): the
+    results now, and the session says the rest was skipped */
+ if(!relRestOn()&&!RUN.resumed){RUN.settled=true; relOutcome({cooldown:'skipped'},true);}
  /* WHAT CHANGED IS ASKED FROM HERE, after the write and only after it: a run
     refused on a worked example returned above and is never asked, and a run
     that wrote is asked once, on the finished card, with nothing chosen. */
@@ -2294,6 +2315,10 @@ function relVoiceRow(){
   +'<option value="guided"'+(!relListenMode()?' selected':'')+'>Guided</option>'
   +'<option value="listen"'+(relListenMode()?' selected':'')+'>Audiobook</option>'
   +'</select></label></div></div>';}
+/* the rest's own switch, beside the others that shape a run */
+function relRestRow(){
+ if(typeof accTog!=='function')return '';
+ return accTog('Rest after release','relrestsw',relRestOn(),'');}
 function relBuzzRow(){
  if(typeof buzzCan!=='function'||!buzzCan()||typeof accTog!=='function')return '';
  return accTog('Vibration','relbuzz',relBuzzOn(),'');}
@@ -2305,7 +2330,7 @@ function relAudioControls(){
   +'<label class="rel-voice-field"><span>'+unp('Acoustic volume')+'</span><input type="range" id="reltonevolume" min="0" max="100" value="'+Math.round(relAudioVolume('toneVolume')*100)+'"></label>';
  if(relVoiceCan())fields+='<label class="rel-voice-field"><span>'+unp('Narration volume')+'</span><input type="range" id="relvoicevolume" min="0" max="100" value="'+Math.round(relAudioVolume('voiceVolume')*100)+'"></label>';
  return fields?'<div class="rel-voice-box"><div class="rel-voice-tools">'+fields+'</div></div>':'';}
-function relSwitches(n){return relVoiceRow()+relToneRow(n)+relBuzzRow()+relAudioControls();}
+function relSwitches(n){return relVoiceRow()+relToneRow(n)+relBuzzRow()+relRestRow()+relAudioControls();}
 /* ============================================================
    THE LIST, IN FRONT OF THE PERSON. His words, 27 September: "For
    the letting go of believing list and the reframes, it needs to be
@@ -4389,7 +4414,7 @@ function relRender(){
    body:'<div class="rel-stage"><div class="pm-eye">Released</div>'+relClosingCol()+relSettle()+relEndNote()+'</div>'
     /* the voice can still be silenced while the closing is being said */
     +(RUN.cool<COOLING.length?'<div class="rel-sws">'+relVoiceRow()+'</div>':''),
-   foot:'<button class="btn" id="relrest">Skip the two minutes</button><button class="btn" id="relclose">Done</button>'});
+   foot:'<button class="btn" id="relrest">Skip the rest</button><button class="btn" id="relclose">Done</button>'});
  } else if(RUN.phase==='done'){
   /* THE RESULTS, the screen he called congratulations, see relResults. "A
      release empties the story, that's gone." Struck by him at round IG, with
@@ -4640,4 +4665,5 @@ function relRender(){
  if((b=document.getElementById('relregister')))b.onchange=function(){relAudioSet('harmonic',this.value==='harmonic');relRender();};
  if((b=document.getElementById('reltonevolume')))b.onchange=function(){relAudioSet('toneVolume',Math.max(0,Math.min(1,+this.value/100)));bedVolume(relAudioVolume('toneVolume'));};
  if((b=document.getElementById('relvoicevolume')))b.onchange=function(){relAudioSet('voiceVolume',Math.max(0,Math.min(1,+this.value/100)));studioVolume(relAudioVolume('voiceVolume'));};
- if((b=document.getElementById('relbuzz')))b.onclick=function(){uiSet('buzz',!relBuzzOn());relRender();};}
+ if((b=document.getElementById('relbuzz')))b.onclick=function(){uiSet('buzz',!relBuzzOn());relRender();};
+ if((b=document.getElementById('relrestsw')))b.onclick=function(){uiSet('restoff',relRestOn());relRender();};}

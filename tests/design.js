@@ -1817,6 +1817,66 @@ console.log('\n=== the headline coherence is a percent, equal to its fill ===');
  await pq.close();
 }
 
+console.log('\n=== the Avatar\'s light holds its contrast in every lighting LIGHTINGS names (AVF-11) ===');
+/* The tokens are --av-light, the substrate the conditioning is drawn over,
+   --av-tess-<seat>, the seven tesserae, and --av-bloom, the substrate's glow
+   (shell/head.html). White was the obvious substrate and fails: 1.19 to 1 on
+   Snow. So each lighting is read off the page as it renders, never off a
+   list typed here, and held to three things: every tessera 3 to 1 on the
+   light, the light 3 to 1 on the ground, and the light never brighter than
+   the frame it sits in (no lighter than the ink on a dark ground, darker than
+   the ground on a light one). The bloom is the light at less than full
+   opacity, so it can never outshine it. Checked against a known bad case
+   before it was trusted: with --av-light forced to #FFFFFF every lighting
+   fails at least one check, 17 failures in all, and Snow reads 1.19 to 1 on
+   its ground, the figure the brief measured by hand. */
+{
+ const pl=await browser.newPage({viewport:{width:1600,height:1000}});
+ await pl.goto(FILE,{waitUntil:'load'}); await booted(pl); await pl.waitForTimeout(500);
+ const SEATS=['root','sacral','solar','heart','throat','eye','crown'];
+ const lum=h=>{const m=/^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(String(h).trim()); if(!m)return null;
+  const f=c=>{c=parseInt(c,16)/255; return c<=0.04045?c/12.92:Math.pow((c+0.055)/1.055,2.4);};
+  return 0.2126*f(m[1])+0.7152*f(m[2])+0.0722*f(m[3]);};
+ const cr=(a,b)=>{const x=lum(a), y=lum(b); if(x===null||y===null)return 0; return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05);};
+ /* every colour is resolved by the page's own canvas, so a ground written
+    as color-mix (Punch's is, and computes to oklab) or a bloom that computes
+    to color(srgb ... / a) reads as the pixel it paints, not as a string this
+    gate failed to parse: the first cut of this check read Punch's ground as
+    0.00 to 1 for exactly that reason, which was the probe's bug. */
+ const read=sel=>pl.evaluate(([sel,SEATS])=>{
+  const el=sel?document.querySelector(sel):document.body; if(!el)return null;
+  const cs=getComputedStyle(el), v=k=>cs.getPropertyValue(k).trim();
+  const cv=document.createElement('canvas'); cv.width=cv.height=1; const cx=cv.getContext('2d',{willReadFrequently:true});
+  const px=css=>{const probe=document.createElement('div'); probe.style.background=css; el.appendChild(probe);
+   const c=getComputedStyle(probe).backgroundColor; probe.remove();
+   cx.clearRect(0,0,1,1); cx.fillStyle='#000'; cx.fillStyle=c; cx.fillRect(0,0,1,1);
+   const d=cx.getImageData(0,0,1,1).data;
+   return {hex:'#'+[d[0],d[1],d[2]].map(n=>n.toString(16).padStart(2,'0')).join(''), a:d[3]/255, raw:c};};
+  const bl=px('var(--av-bloom)');
+  return {light:v('--av-light'), ground:px(sel?cs.backgroundColor:'var(--bg)').hex, ink:v('--ink'), bloomA:bl.a, bloom:bl.raw,
+   tess:SEATS.map(s=>v('--av-tess-'+s))};},[sel,SEATS]);
+ const LT=await pl.evaluate(()=>LIGHTINGS.map(x=>x[0]));
+ for(const t of LT){
+  /* on the Avatar's own tab, because Lumen's stage is black only where a tool
+     draws and the Avatar is one of those places */
+  await pl.evaluate(t=>{setLighting(t); setTab(TAB.INTAKE);},t); await pl.waitForTimeout(150);
+  const hosts=[['',t]]; if(t==='lumen')hosts.push(['.stage',t+' stage']);
+  for(const [sel,nm] of hosts){
+   const k=await read(sel);
+   if(!k){ok(false,'AVF-11: '+nm+' has no host to read'); continue;}
+   const ground=k.ground;
+   ok(lum(k.light)!==null,'AVF-11: '+nm+' declares --av-light as a colour, got '+JSON.stringify(k.light));
+   const gr=cr(k.light,ground);
+   ok(gr>=3,'AVF-11: under '+nm+' the light is 3 to 1 on the ground, '+gr.toFixed(2)+' ('+k.light+' on '+ground+')');
+   const worst=k.tess.map((c,i)=>({s:SEATS[i],c,r:cr(c,k.light)})).sort((a,b)=>a.r-b.r)[0];
+   ok(k.tess.every(c=>lum(c)!==null)&&worst.r>=3,'AVF-11: under '+nm+' every tessera is 3 to 1 on the light, worst '+worst.s+' '+worst.r.toFixed(2));
+   const dark=lum(ground)<0.5;
+   ok(dark?lum(k.light)<=lum(k.ink):lum(k.light)<lum(ground),'AVF-11: under '+nm+' the light is never brighter than its frame');
+   ok(k.bloomA>0&&k.bloomA<1,'AVF-11: under '+nm+' the bloom is the light at less than full opacity, '+k.bloom);
+   console.log('  '+nm.padEnd(13)+'light '+k.light+' on '+ground+' '+gr.toFixed(2)+'   worst tessera '+worst.s+' '+worst.r.toFixed(2));}}
+ await pl.close();
+}
+
 await browser.close();
 console.log('\n===== '+PASS+' passed, '+FAIL+' failed =====');
 process.exit(FAIL?1:0);
