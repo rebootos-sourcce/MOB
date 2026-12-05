@@ -188,15 +188,70 @@ var PR_COMPLETION='completion';
    change on affect alone, which is the TDD's "completion does not equal
    change" held from the other side. */
 var RV_METRIC='release_verification';
-var RV_ANSWERS=['feel_different','see_differently','something_moved','nothing_changed','not_sure'];
+/* HEAVIER IS THE SIXTH ANSWER, 5 December, the Release flagship handoff of 3
+   December (its R09, the plan's R2.9: "accept worse, same, lighter, unsure").
+   The five offered nothing for a release that left a person heavier than it
+   found them, so the only honest tap was Nothing changed, which is false, or
+   Not sure, which is not what they meant. Worse is said as Heavier, the
+   product's own word for weight the person feels (the Heavy mark). Same and
+   lighter are already Nothing changed and Something moved, and unsure is Not
+   sure, so one answer is added and none is renamed. Sits beside Nothing
+   changed so the question reads from moved, to still, to heavier, to unsure.
+   An older build refuses a record holding it by name at this same boundary
+   ("is not a release verification"), which is honest and loses nothing, so
+   PRACTICE_SCHEMA_V does not move: the plan asked for the bump only if that
+   check needed it. */
+var RV_ANSWERS=['feel_different','see_differently','something_moved','nothing_changed','heavier','not_sure'];
 /* the words each answer is shown in, one table, read by the question on the
    release card and by Your patterns, so the two never word one answer twice.
    The five are the TDD's minimum responses; "I'm not sure" is cut to the
    product's own Not sure, the wording onboarding already uses for the same
    tap. */
 var RV_SAY={feel_different:'I feel different', see_differently:'I see it differently',
- something_moved:'Something moved', nothing_changed:'Nothing changed', not_sure:'Not sure'};
+ something_moved:'Something moved', nothing_changed:'Nothing changed', heavier:'Heavier', not_sure:'Not sure'};
 function prIsVerify(e){return !!(e&&e.metric===RV_METRIC);}
+/* THE SAME QUESTION, ANSWERED ALOUD, 5 December, the Release flagship handoff
+   of 3 December (plan R4.4, "a closed-vocabulary parser maps the answer onto
+   the six RV answers"). At the end of a five minute rest with the eyes shut,
+   the buttons are the one way to answer and they need the eyes open, so the
+   question was never answered in the state it asks about. The spoken check
+   (relAskSpeak, ui/release.js) hears one reply and this maps it.
+
+   CLOSED, AND THE WHOLE REPLY. A reply is one of these phrases and nothing
+   else, so "I don't feel any different" is not read as feel_different, and
+   anything not here is no answer at all: the buttons stay, and nothing is
+   guessed onto the record. The handoff's own words are here as well as the
+   card's: worse is Heavier, the same and no change are Nothing changed,
+   lighter is Something moved, unsure is Not sure, so a person can answer in
+   the words they would use without reading the buttons first. Skip is heard
+   and writes nothing, as the Skip button does. */
+var RV_HEAR={
+ feel_different:['i feel different','feel different','different'],
+ see_differently:['i see it differently','see it differently','differently'],
+ something_moved:['something moved','it moved','moved','lighter','lighter now'],
+ nothing_changed:['nothing changed','nothing','the same','same','no change'],
+ heavier:['heavier','worse'],
+ not_sure:['not sure','i m not sure','unsure','i don t know','don t know']};
+var RV_HEAR_SKIP=['skip'];
+/* one reply heard, as an answer, a skip or a refusal, never a guess. The same
+   floor and the same normaliser as every other spoken command in a release
+   (RELHIT_VOICE_FLOOR, rhHeardNorm, engine/relhit.js), read at call time, so
+   load order between the two files does not matter.
+     {ok:true, answer}            one of RV_ANSWERS
+     {ok:true, skip:true}         skip, which writes nothing
+     {ok:false, kind, say}        silent, unknown or unsure; say is one plain
+                                  sentence for the screen, and carries none of
+                                  the heard words */
+function rvHear(heard,conf){
+ if(typeof heard!=='string'||!heard.replace(/\s+/g,''))return {ok:false, kind:'silent', say:''};
+ if(heard.length>RELHIT_VOICE_RAW_MAX)return {ok:false, kind:'unknown', say:'That was not one of the answers, so nothing was kept. Use the buttons.'};
+ var raw=rhHeardNorm(heard), k=null;
+ if(RV_HEAR_SKIP.indexOf(raw)>=0)k='skip';
+ else RV_ANSWERS.forEach(function(a){if(!k&&(RV_HEAR[a]||[]).indexOf(raw)>=0)k=a;});
+ if(!k)return {ok:false, kind:'unknown', say:'That was not one of the answers, so nothing was kept. Use the buttons.'};
+ if(typeof conf!=='number'||!(conf>=RELHIT_VOICE_FLOOR))
+  return {ok:false, kind:'unsure', say:'That was not heard clearly enough, so nothing was kept. Use the buttons.'};
+ return k==='skip'?{ok:true, skip:true}:{ok:true, answer:k};}
 
 /* ---------------- caps, refused above and never truncated ---------------- */
 var PR_CAP={goals:200, behavior_objectives:1000, protocols:2000, protocol_steps:10000,
@@ -312,7 +367,20 @@ var PR_SPEC={
      a link written into a free string cannot be checked and is a second
      name for one thing. Not cross checked against story.entries: evidence
      is history and outlives the entry it points at. */
-  story_t:PR_S.ndate}),
+  story_t:PR_S.ndate,
+  /* THE SESSION A RELEASE VERIFICATION ANSWERS, 5 December (plan R2.9). The
+     answer used to be copied onto every address the run worked, one record
+     each, so a run over six addresses read as six separate verdicts about
+     six places the person never singled out. A run's answer is now one
+     record about the run: session_id is the run's own id, the one the hit
+     log keys it by, and addrs the addresses it worked, with pattern_id null.
+     Only when the person names one address is a record written about that
+     address, and it carries the session too. Additive and optional: every
+     record before this has neither and is filled with null and [], and an
+     older per-address record is read as part of one session's answer and
+     never as target specific (releaseVerifyAt, engine/journey.js). */
+  session_id:{t:'id',nul:1},
+  addrs:{t:'list',max:500,uniq:1,of:{t:'num',int:1,lo:0,hi:100000}}}),
  outcomes:prSpec({
   goal_id:{t:'id',req:1}, timestamp:PR_S.date, metric:{t:'str',max:80,min:1,req:1},
   before:PR_SN, current:PR_SN, target:PR_SN, status:{t:'enum',of:PR_OUT_ST,req:1},
@@ -718,13 +786,19 @@ function prCross(errs,P,path){
   if(x.protocol_id&&!ix.protocols[x.protocol_id])errs.push(p2+'.protocol_id names no protocol: '+x.protocol_id);
   if(x.ritual_id&&!ix.rituals[x.ritual_id])errs.push(p2+'.ritual_id names no ritual: '+x.ritual_id);
   if(x.goal_id&&!ix.goals[x.goal_id])errs.push(p2+'.goal_id names no goal: '+x.goal_id);
-  /* a verification is the person's answer about one address, and it is one
-     of the five answers, refused by name otherwise. A skip is not one: it
-     records nothing, so a stored "skipped" is refused here like any other */
+  /* a verification is the person's answer about one release, and it is one
+     of RV_ANSWERS, refused by name otherwise. A skip is not one: it records
+     nothing, so a stored "skipped" is refused here like any other. It is
+     about one named address (pattern_id addr:), or about the whole session
+     (pattern_id null, with the session and the addresses it worked), and
+     never about nothing */
   if(prIsVerify(x)){
    if(RV_ANSWERS.indexOf(x.value)<0)
     errs.push(p2+'.value is not a release verification ('+RV_ANSWERS.join(', ')+'): '+JSON.stringify(x.value));
-   if(!(typeof x.pattern_id==='string'&&/^addr:/.test(x.pattern_id)))
+   if(x.pattern_id===null){
+    if(!x.session_id)errs.push(p2+' is a release verification about a session and names no session');
+    if(!(Array.isArray(x.addrs)&&x.addrs.length))errs.push(p2+' is a release verification about a session and names no address it worked');}
+   else if(!(typeof x.pattern_id==='string'&&/^addr:/.test(x.pattern_id)))
     errs.push(p2+' is a release verification and names no address');
    if(x.source!=='user')errs.push(p2+' is a release verification and its source is '+x.source+', not user');
    if(x.dimension!=='affect')errs.push(p2+' is a release verification and its dimension is '+x.dimension+', not affect');}});
@@ -1019,7 +1093,7 @@ var PR_ACT={
   var src=prCreateSrc({src:a.src||dflt, generated_by:a.generated_by},errs,'evidence');
   var f={timestamp:a.timestamp||t};
   ['source','type','dimension','context','pattern_id','protocol_id','ritual_id','goal_id','metric',
-   'value','unit','before','after','later','confidence','notes','story_t'].forEach(function(k){if(a[k]!==undefined)f[k]=a[k];});
+   'value','unit','before','after','later','confidence','notes','story_t','session_id','addrs'].forEach(function(k){if(a[k]!==undefined)f[k]=a[k];});
   var x=prNew('evidence',f,src,t,a);
   P.evidence.push(x);
   if(a.practice_event_id){
@@ -1087,7 +1161,7 @@ var PR_ARGS={
  event_schedule:['id','ritual_id','scheduled_at','src'],
  event_move:['id','to','steps_completed','duration_seconds','quality','src'],
  evidence_record:['id','source','type','dimension','timestamp','context','pattern_id','protocol_id','ritual_id',
-  'goal_id','metric','value','unit','before','after','later','confidence','notes','story_t','practice_event_id','src','generated_by'],
+  'goal_id','metric','value','unit','before','after','later','confidence','notes','story_t','session_id','addrs','practice_event_id','src','generated_by'],
  outcome_record:['id','goal_id','timestamp','metric','before','current','target','status','evidence_ids','notes',
   'practice_event_id','src','generated_by'],
  adapt:['ritual_id','classification','adaptation']};

@@ -469,6 +469,105 @@ function relHitVoice(p,a,now){
  if(!h.ok)return {ok:false, kind:h.kind, say:h.say, why:h.why};
  return relHitDecide(p,{ev:a.ev, sid:a.sid, pat:a.pat, cmd:h.cmd, mode:'voice', raw:h.raw, conf:h.conf},now);}
 
+/* ---------------- a word said during the run ---------------- */
+/* HEAVY OR HIT, SAID WHILE THE LINES PLAY, AND PAUSE OR STOP. 5 December, the
+   Release flagship handoff of 3 December (plan R2.10, R4.2, and the spoken
+   stop of R4.3). A heavy mark during a release was a tap or a swipe on the
+   line, so a person running the audiobook with their eyes shut, which is
+   what the audiobook is for, had no way to mark the line their body
+   answered. These are the words for that, and the two that stop it.
+
+   A DIFFERENT TABLE FROM RELHIT_VOICE_PHRASES, ON PURPOSE. That one is the
+   finished card's verdict on a pattern; this is a mark on one line while the
+   run plays. A mid run hit lands as the Heavy line mark and never writes a
+   pattern verdict here, so one misheard word cannot count toward a hit: the
+   3 December ruling is that a spoken hit marks and holds the exact sentence,
+   and the pattern is still judged on the finished card. Pause and stop both
+   mean Pause, never End: ending stays a deliberate press on the screen, so a
+   word caught from the room can cost a person nothing they cannot resume.
+
+   THE NARRATOR IS IN THE ROOM. The microphone is open while the voice reads
+   the lines aloud, and the lines themselves carry these words: "heavy" is a
+   charge word (cards.js), "heavily" an intensity word, "life is too heavy" a
+   whole statement, and the stem's letting go of is said a hundred times a
+   run. So a command word that the line being read, or the line just ended,
+   holds a word of is refused as the narrator's echo and not the person,
+   compared by stem so "heavily" and "heaviness" in the line refuse "heavy"
+   heard. The same echo idea as srcEcho (engine/evidence.js) for Source AI's
+   own voice, narrowed to the one thing that matters here: a single command
+   word that the line could have put in the room. The cost is said plainly:
+   on such a line a person's own "heavy" is refused too, and the tap still
+   works.
+
+   The whole utterance must be the command, and heard at or above
+   RELHIT_VOICE_FLOOR, the same floor and the same rule as the finished
+   card: "this is heavy" holds heavy and is not a mark. */
+const RELLINE_PHRASES={heavy:['heavy','hit'], pause:['pause','stop']};
+/* the stem a narrated word is compared by: a word of the line that starts
+   with the stem of what was heard means the line could have said it */
+const RELLINE_STEM={heavy:'heav', hit:'hit', pause:'paus', stop:'stop'};
+/* WHICH LINE A HEARD WORD MARKS. A recogniser hands in its final some time
+   after the word ended, and at the speed the list runs that is often after
+   the next line has begun. A word that lands inside RELLINE_GRACE_MS of a
+   line starting is read as about the line before it, if that line ended no
+   more than RELLINE_WINDOW_MS earlier; a word later than the grace is about
+   the line playing. Both first defaults, not measured on a real microphone,
+   named so a real device can move them. */
+const RELLINE_GRACE_MS=1500;
+const RELLINE_WINDOW_MS=4000;
+var RL_HEARD=(function(){
+ var by={};
+ Object.keys(RELLINE_PHRASES).forEach(function(cmd){
+  RELLINE_PHRASES[cmd].forEach(function(ph){by[ph]=cmd;});});
+ return by;})();
+function rlNo(kind,say,why){return {ok:false, kind:kind, say:say, why:why};}
+/* WHAT WAS HEARD DURING THE RUN, as a command or a refusal, never a guess.
+   lines are the texts the narrator could have put in the room, the line
+   playing and the one just ended; a missing one is skipped.
+     {ok:true, cmd:'heavy'|'pause', word, raw, conf}
+     {ok:false, kind, say, why}, kind one of
+        silent     nothing was heard
+        unknown    words that are none of the commands, or a command among
+                   other words. Room noise during a run is answered with
+                   nothing on the screen, so the host shows no say for it
+        echo       a command word a line being read could have put in the
+                   room, so it is the narrator's and not the person's
+        unsure     a command heard below the floor, or with no confidence
+   say is one plain sentence and carries none of the heard text. */
+function relLineHear(heard,conf,lines){
+ if(typeof heard!=='string'||!heard.replace(/\s+/g,''))return rlNo('silent','','nothing was heard');
+ if(heard.length>RELHIT_VOICE_RAW_MAX)return rlNo('unknown','','the heard phrase is too long to be a command');
+ var raw=rhHeardNorm(heard), own=Object.prototype.hasOwnProperty;
+ if(!raw||!own.call(RL_HEARD,raw))return rlNo('unknown','','the heard phrase is not a command on its own');
+ var cmd=RL_HEARD[raw], stem=RELLINE_STEM[raw];
+ var echo=(Array.isArray(lines)?lines:[]).some(function(t){
+  if(typeof t!=='string')return false;
+  return rhHeardNorm(t).split(' ').some(function(w){return w.indexOf(stem)===0;});});
+ if(echo)return rlNo('echo','','the line being read holds '+raw+', so the narrator could have said it');
+ if(typeof conf!=='number'||!(conf>=0&&conf<=1))
+  return rlNo('unsure','That sounded like '+raw+', but how clearly was not reported, so nothing changed. Say it again, or tap the line.',
+   'no confidence was reported for the heard phrase');
+ if(!(conf>=RELHIT_VOICE_FLOOR))
+  return rlNo('unsure','That sounded like '+raw+', but not clearly enough, so nothing changed. Say it again, or tap the line.',
+   'the heard phrase was below the confidence floor');
+ return {ok:true, cmd:cmd, word:raw, raw:raw, conf:conf};}
+/* THE LINE A HEARD MARK BELONGS TO, by the rule at RELLINE_GRACE_MS. at is
+   when the final arrived, cur and prev are {rid, idx, pass, at, end} for the
+   line playing and the line before it in this run (at its start, end its
+   end), rid the run that is open now, or null when none is. Pure, no clock.
+     {ok:true, idx, pass}           the occurrence to mark
+     {ok:false, kind:'late'}        no run open, or the line is another run's:
+                                    a final after End, after close, or after
+                                    a new run began, which marks nothing
+     {ok:false, kind:'ambiguous'}   too near a change of line to say which,
+                                    so the mark stays unassigned */
+function relLineBind(at,cur,prev,rid){
+ if(!rid||!cur||cur.rid!==rid||!NUM(at)||!NUM(cur.at))return {ok:false, kind:'late'};
+ if(at-cur.at>=RELLINE_GRACE_MS)return {ok:true, idx:cur.idx, pass:cur.pass};
+ if(!prev)return {ok:true, idx:cur.idx, pass:cur.pass};
+ if(prev.rid===rid&&NUM(prev.end)&&at-prev.end<=RELLINE_WINDOW_MS)return {ok:true, idx:prev.idx, pass:prev.pass};
+ return {ok:false, kind:'ambiguous'};}
+
 /* ---------------- the readers ---------------- */
 /* ONE SESSION AS ITS CARD SHOWS IT, or null when the record never executed
    it. items are in the order the card presented them. */

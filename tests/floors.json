@@ -1,5 +1,6 @@
 {
   "about": [
+    "Raised 5 December, Release round three: relwire 47 to 55 and relvoice 42 to 70, read off this round's green runs (relwire 55 passed, 0 failed; relvoice 70 passed, 0 failed). relwire's new R3.6 group failed on the build before it first; relvoice's new L and Q groups failed at L1 and Q2 on the build before it first.",
     "Lowered 3 December: whats-running-card 40 to 31, the nine percent sign refusals removed (eight signs in SAME, the per mille footer) when the owner asked for the numbers on the post.",
     "Added 3 December: whats-running-card 40, read off its first green local run (40 passed, 0 failed) on the card review's fixes. Each wall was shown failing first on a broken copy of the renderer: innerHTML for textContent (7 failed), the percent list cut to three signs (6), the lead refusal taken out (1), the route probe cut (1), the content security policy cut (2).",
     "Raised 5 December: srcmodel 113 to 145 and srcmodelpage 50 to 62, Stage 7 widened to three kinds of turn (say, social, lead; engine/srcmodel.js srcModelKind and srcModelLead, ui/storyui.js srcModelRowFacts, ui/auth.js authTalk's kind; the route is reboot-os atuned/server/src/talk.js talkSystem). Read off clean local runs on this change: tests/srcmodel.js 145 passed, 0 failed, and tests/srcmodelpage.js 62 passed, 0 failed under tools/gate-lock.sh. Each checked against the build before it first: srcmodel 123 passed, 22 failed, and srcmodelpage 54 passed, 8 failed (a thanks answered \u201cYou\u2019re welcome.\u201d from the fixed list and the reading's question sent nowhere).",
@@ -259,7 +260,7 @@
     "ritlaw": 64,
     "guide": 90,
     "dashavatar": 73,
-    "relvoice": 42,
+    "relvoice": 70,
     "kbtable": 66,
     "pracshare": 22,
     "nocaption": 34,
@@ -269,7 +270,7 @@
     "relflagship": 77,
     "protocol": 18,
     "relguards": 16,
-    "relwire": 47,
+    "relwire": 55,
     "quick-release-plan": 74,
     "quick-release-response": 56,
     "quick-release-lifecycle": 220,

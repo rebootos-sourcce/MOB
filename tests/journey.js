@@ -55,7 +55,7 @@ function walked(E){
   ob:{pick:0,feel:1,place:3,yes:ids.slice(),no:[]}});
  E.journeyWalk(p,'release',{pick:0,feel:1,place:3,t:ST,base:{lines:p.meter.lines,unique:p.meter.unique.length}},T);
  const keys=E.meterPlan(p,ids,E.ONB_CHANS,12); E.meterRun(p,keys);
- const r=E.releaseVerify(p.practice,'something_moved',ids,{story_t:ST},T); p.practice=r.P;
+ const r=E.releaseVerify(p.practice,'something_moved',ids,{story_t:ST,session_id:'release_walked_1'},T); p.practice=r.P;
  /* and the save that follows a release moves the counter, as saveProfile does */
  E.journeyGiftSync(p);
  return {p:p, ids:ids, ST:ST};}
@@ -197,59 +197,98 @@ mini(E,ok){
 },
 
 /* WHAT CHANGED, AFTER A RELEASE. releaseVerify in engine/journey.js writes
-   the answer as practice evidence, one record per address, and loopRead reads
-   it back. System Congruency TDD section 15; CONGRUENCY-AUDIT.md's next task.
-   What is held: the closed set is exactly the TDD's five, and anything
-   else, a stored "skipped" included, is refused by name (a skip records
-   nothing, see RV_METRIC); it writes all or nothing; the record
-   survives the boundary on the way back in; no answer, "nothing changed"
-   least of all, ever becomes a trace edge; and Your patterns shows it on the
-   pattern's row as what was said, never as evidence for. */
+   the answer as practice evidence, and loopRead reads it back. System
+   Congruency TDD section 15; CONGRUENCY-AUDIT.md's next task.
+   What is held: the closed set is the TDD's five plus Heavier, the Release
+   flagship handoff's sixth (its R09, 5 December), and anything else, a
+   stored "skipped" included, is refused by name (a skip records nothing, see
+   RV_METRIC); one answer is ONE record about the session, never a copy per
+   address, unless the person named one address (plan R2.9, a named diff
+   from "written once per address" before 5 December); it writes all or
+   nothing; the record survives the boundary on the way back in; an older
+   per-address record reads as a session's answer and never as target
+   specific; no answer, "nothing changed" least of all, ever becomes a trace
+   edge; and Your patterns shows it on the pattern's row as what was said,
+   never as evidence for. */
 verify(E,ok){
- const T='2026-10-02T10:00:00.000Z', ST='2026-10-02T09:58:00.000Z';
+ const T='2026-10-02T10:00:00.000Z', ST='2026-10-02T09:58:00.000Z', SID='release_verify_s1';
  const [a,b]=addrs(E,2);
- ok(J(E.RV_ANSWERS)===J(['feel_different','see_differently','something_moved','nothing_changed','not_sure']),
-  'the five answers are the TDD\'s five, in its order: '+J(E.RV_ANSWERS));
+ ok(J(E.RV_ANSWERS)===J(['feel_different','see_differently','something_moved','nothing_changed','heavier','not_sure']),
+  'the answers are the TDD\'s five in its order, with Heavier beside Nothing changed: '+J(E.RV_ANSWERS));
+ ok(E.RV_SAY.heavier==='Heavier','and Heavier is worded Heavier');
  ok(E.RV_VALUES===undefined&&E.RV_SKIP===undefined,'and there is no second list beside them: a skip is not a stored value');
  ok(J(Object.keys(E.RV_SAY))===J(E.RV_ANSWERS)&&E.RV_ANSWERS.every(k=>typeof E.RV_SAY[k]==='string'&&E.RV_SAY[k].length>0),
   'every answer has its words in one table, and the table words nothing else');
  /* every value, positive, negative and uncertain alike, writes cleanly */
  E.RV_ANSWERS.forEach(v=>{
   const P0=E.practiceBlank(), before=J(P0);
-  const r=E.releaseVerify(P0,v,[a,b],{story_t:ST},T);
-  ok(r.ok&&r.ids.length===2&&r.P.evidence.length===2,v+' is written once per address: '+J(r.errs||r.ids));
+  const r=E.releaseVerify(P0,v,[a,b],{story_t:ST,session_id:SID},T);
+  ok(r.ok&&r.ids.length===1&&r.P.evidence.length===1,v+' is written once, for the session, not once per address: '+J(r.errs||r.ids));
   ok(J(P0)===before,v+': the object handed in is not touched');
   if(!r.ok)return;
   const e=r.P.evidence[0];
-  ok(e.metric===E.RV_METRIC&&e.value===v&&e.pattern_id==='addr:'+a&&e.story_t===ST&&e.timestamp===T,
-   v+' carries its metric, value, address, story and time: '+J({m:e.metric,v:e.value,p:e.pattern_id,s:e.story_t}));
+  ok(e.metric===E.RV_METRIC&&e.value===v&&e.pattern_id===null&&e.session_id===SID&&J(e.addrs)===J([a,b])&&e.story_t===ST&&e.timestamp===T,
+   v+' carries its metric, value, the session, what it worked, story and time, and names no one address: '+J({m:e.metric,v:e.value,p:e.pattern_id,sid:e.session_id,ad:e.addrs,s:e.story_t}));
   ok(e.source==='user'&&e.dimension==='affect'&&e.src==='known','and it is the person\'s own, about how it felt');
-  ok(r.P.log.filter(x=>x.type==='EVIDENCE_RECORDED').length===2,'and the log says so, twice');});
+  ok(r.P.log.filter(x=>x.type==='EVIDENCE_RECORDED').length===1,'and the log says so, once');
+  const at=E.releaseVerifyAt(r.P,a), bt=E.releaseVerifyAt(r.P,b);
+  ok(at.length===1&&bt.length===1&&at[0].scope==='session'&&at[0].value===v,v+': each address the run worked reads the one answer, as the session\'s: '+J(at));});
+ /* A TARGET, ONLY WHEN THE PERSON NAMED ONE */
+ const tg=E.releaseVerify(E.practiceBlank(),'heavier',[a,b],{story_t:ST,session_id:SID,target:b},T);
+ ok(tg.ok&&tg.P.evidence.length===1&&tg.P.evidence[0].pattern_id==='addr:'+b&&tg.P.evidence[0].session_id===SID&&J(tg.P.evidence[0].addrs)===J([b]),
+  'a named address writes one record about that address, still carrying the session: '+J(tg.errs||tg.P.evidence[0]));
+ ok(tg.ok&&E.releaseVerifyAt(tg.P,b).map(x=>x.scope).join()==='target'&&E.releaseVerifyAt(tg.P,a).length===0,
+  'and it reads as target specific there, and is not put on the address the person did not name');
+ const tgOut=E.releaseVerify(E.practiceBlank(),'heavier',[a],{session_id:SID,target:b},T);
+ ok(!tgOut.ok&&tgOut.P.evidence.length===0&&/is not/.test(tgOut.errs[0]),'a named address the run did not work is refused by name: '+(tgOut.errs&&tgOut.errs[0]));
+ const noSid=E.releaseVerify(E.practiceBlank(),'not_sure',[a],{story_t:ST},T);
+ ok(!noSid.ok&&noSid.P.evidence.length===0&&/names the session/.test(noSid.errs[0]),'an answer with no session to be about is refused by name: '+(noSid.errs&&noSid.errs[0]));
  /* refused by name, and nothing written */
- [['banana','an unknown key'],['Something moved','the words in place of the key'],['improved','an outcome status'],[null,'no answer at all'],['skipped','a skip, which records nothing']].forEach(([v,what])=>{
-  const P0=E.practiceBlank(), r=E.releaseVerify(P0,v,[a],null,T);
+ [['banana','an unknown key'],['Something moved','the words in place of the key'],['improved','an outcome status'],[null,'no answer at all'],['skipped','a skip, which records nothing'],['worse','the handoff\'s word, which is said as Heavier']].forEach(([v,what])=>{
+  const P0=E.practiceBlank(), r=E.releaseVerify(P0,v,[a],{session_id:SID},T);
   ok(!r.ok&&r.P===P0&&r.P.evidence.length===0,what+' is refused and nothing is written');
   ok(!r.ok&&/release verification/.test(r.errs[0])&&r.errs[0].indexOf(J(v))>=0,what+' is refused by name: '+(r.errs&&r.errs[0]));});
- const none=E.releaseVerify(E.practiceBlank(),'not_sure',[],null,T);
+ const none=E.releaseVerify(E.practiceBlank(),'not_sure',[],{session_id:SID},T);
  ok(!none.ok&&/none were given/.test(none.errs[0]),'an answer about no address is refused: '+(none.errs&&none.errs[0]));
- const half=E.releaseVerify(E.practiceBlank(),'not_sure',[a,999999],null,T);
+ const half=E.releaseVerify(E.practiceBlank(),'not_sure',[a,999999],{session_id:SID},T);
  ok(!half.ok&&half.P.evidence.length===0,'one bad address refuses the whole answer, so half a run is never on the record');
- const noStory=E.releaseVerify(E.practiceBlank(),'nothing_changed',[a],null,T);
+ const noStory=E.releaseVerify(E.practiceBlank(),'nothing_changed',[a],{session_id:SID},T);
  ok(noStory.ok&&noStory.P.evidence[0].story_t===null,'a release with no story behind it carries none');
  /* THE RECORD SURVIVES THE BOUNDARY, every value */
  const p=fixture(E,0), keys=E.meterPlan(p,[a,b],E.ONB_CHANS,8); E.meterRun(p,keys);
  let P=p.practice;
- E.RV_ANSWERS.forEach((v,i)=>{const r=E.releaseVerify(P,v,[a,b],{story_t:ST},'2026-10-02T10:0'+i+':00.000Z'); P=r.P;});
+ E.RV_ANSWERS.forEach((v,i)=>{const r=E.releaseVerify(P,v,[a,b],{story_t:ST,session_id:SID+'_'+i},'2026-10-02T10:0'+i+':00.000Z'); P=r.P;});
  p.practice=P;
  const back=E.validateProfile(JSON.parse(J(p)));
- ok(back.ok,'a record carrying all five answers passes the boundary: '+J(back.errs||[]).slice(0,300));
+ ok(back.ok,'a record carrying every answer passes the boundary: '+J(back.errs||[]).slice(0,300));
  if(back.ok){
   const ev=back.profile.practice.evidence;
-  ok(ev.length===10&&E.RV_ANSWERS.every(v=>ev.filter(e=>e.value===v).length===2),'and every answer is still on it, at both addresses');
-  ok(ev.every(e=>e.story_t===ST),'and every one still names its story');}
+  ok(ev.length===E.RV_ANSWERS.length&&E.RV_ANSWERS.every(v=>ev.filter(e=>e.value===v).length===1),'and every answer is still on it, once each');
+  ok(ev.every(e=>e.story_t===ST&&J(e.addrs)===J([a,b])&&e.pattern_id===null),'and every one still names its story and what its session worked');
+  ok(E.releaseVerifyAt(back.profile.practice,b).length===E.RV_ANSWERS.length,'and both addresses read every one');}
+ /* a session answer with nothing to say what it is about is refused */
+ const nos=JSON.parse(J(p)); nos.practice.evidence[0].session_id=null;
+ const vnos=E.validateProfile(nos);
+ ok(!vnos.ok&&vnos.errs.some(x=>/about a session and names no session/.test(x)),'the boundary refuses a session answer that names no session: '+J(vnos.errs||[]).slice(0,200));
+ const noa=JSON.parse(J(p)); noa.practice.evidence[0].addrs=[];
+ const vnoa=E.validateProfile(noa);
+ ok(!vnoa.ok&&vnoa.errs.some(x=>/names no address it worked/.test(x)),'and one that names no address it worked: '+J(vnoa.errs||[]).slice(0,200));
+ /* AN OLDER RECORD, one copy per address with no session, still loads and
+    reads as one session's answer, never as target specific */
+ const leg=JSON.parse(J(p));
+ leg.practice.evidence=leg.practice.evidence.slice(0,1);
+ const e0=leg.practice.evidence[0], e1=JSON.parse(J(e0));
+ e0.pattern_id='addr:'+a; e1.pattern_id='addr:'+b; e1.id=e0.id+'b';
+ [e0,e1].forEach(e=>{delete e.session_id; delete e.addrs;});
+ leg.practice.evidence.push(e1);
+ leg.practice.log=leg.practice.log.slice(0,0);
+ const vleg=E.validateProfile(leg);
+ ok(vleg.ok,'an older per address record with no session loads: '+J(vleg.errs||[]).slice(0,200));
+ if(vleg.ok){const ra=E.releaseVerifyAt(vleg.profile.practice,a);
+  ok(ra.length===1&&ra[0].scope==='session'&&ra[0].session_id===null,'and reads as a session\'s answer, not as one about that address alone: '+J(ra));}
  /* the boundary refuses a sixth value, a stored skip among them, and a
     verification nobody gave */
- ['maybe','skipped'].forEach(v=>{
+ ['maybe','skipped','worse'].forEach(v=>{
   const bad=JSON.parse(J(p)); bad.practice.evidence[0].value=v;
   const vb=E.validateProfile(bad);
   ok(!vb.ok&&vb.errs.some(x=>/release verification/.test(x)&&x.indexOf(J(v))>=0),'the boundary refuses '+J(v)+', outside the five, by name: '+J(vb.errs||[]).slice(0,200));});
@@ -267,8 +306,12 @@ verify(E,ok){
   pattern_id:'addr:'+a,metric:'pain',value:3},T);
  const oi=E.practiceTraceIntents(other.P);
  ok(oi.some(i=>i.from.type==='evidence'&&i.to.id==='addr:'+a&&i.edge==='supports'),'the probe sees an edge where there is one: ordinary evidence supports its pattern');
+ /* an answer about one named address is the one that carries a pattern_id,
+    so it is the one that could become an edge, and must not */
+ const ti=tg.ok?E.practiceTraceIntents(tg.P):[{from:{type:'evidence'},to:{}}];
+ ok(ti.every(i=>i.from.type!=='evidence'&&i.to.type!=='evidence'),'an answer about one named address emits no evidence intent either: '+J(ti).slice(0,200));
  const vi=E.practiceTraceIntents(P);
- ok(vi.every(i=>i.from.type!=='evidence'&&i.to.type!=='evidence'),'five answers, nothing changed among them, emit no evidence intent at all: '+J(vi).slice(0,200));
+ ok(vi.every(i=>i.from.type!=='evidence'&&i.to.type!=='evidence'),'every answer, nothing changed and heavier among them, emits no evidence intent at all: '+J(vi).slice(0,200));
  const g=E.traceFromRecord(back.ok?back.profile:p,vi);
  ok(!g.nodes.some(n=>n.type==='evidence'),'and the graph holds no evidence node for them');
  ok(!g.edges.some(e=>/^evidence:/.test(e.from)&&e.to==='pattern:'+a),'and no edge from evidence to the address the person said did not move');
@@ -278,7 +321,7 @@ verify(E,ok){
  const row=L.patterns.find(x=>x.address===a);
  ok(!!row,'the address has a row in Your patterns');
  if(row){
-  ok(row.said.n===5&&E.RV_ANSWERS.every(v=>row.said.by[v]===1),'and the row counts every answer once: '+J(row.said));
+  ok(row.said.n===E.RV_ANSWERS.length&&E.RV_ANSWERS.every(v=>row.said.by[v]===1),'and the row counts every answer once: '+J(row.said));
   ok(row.said.last==='not_sure','and the newest is the last one given');
   ok(row.evFor===0&&row.evAgainst===0,'and none of it is counted as evidence for or against');
   ok(row.state==='unanswered','and an answer about a release does not confirm the pattern');}
@@ -630,7 +673,13 @@ const MUTANTS=[
  {suite:'verify', what:'the boundary takes a stored skip, the value the first cut wrote',
   from:"if(RV_ANSWERS.indexOf(x.value)<0)", to:"if(RV_ANSWERS.concat(['skipped']).indexOf(x.value)<0)"},
  {suite:'verify', what:'the link to the story entry is dropped on the way in',
-  from:"'confidence','notes','story_t'].forEach(", to:"'confidence','notes'].forEach("},
+  from:"'confidence','notes','story_t','session_id','addrs'].forEach(", to:"'confidence','notes','session_id','addrs'].forEach("},
+ {suite:'verify', what:'one answer is copied onto every address the run worked, the defect of R2.9',
+  from:"pattern_id:tg===null?null:'addr:'+tg, metric:RV_METRIC", to:"pattern_id:'addr:'+(tg===null?ids[0]:tg), metric:RV_METRIC"},
+ {suite:'verify', what:'a session answer is read as being about each address alone',
+  from:"scope:(e.pattern_id===id&&e.session_id)?'target':'session'", to:"scope:'target'"},
+ {suite:'verify', what:'Heavier is not one of the answers',
+  from:"'nothing_changed','heavier','not_sure'];", to:"'nothing_changed','not_sure'];"},
  {suite:'verify', what:'Your patterns does not count the answers',
   from:"row.said.n++;", to:""},
  {suite:'verify', what:'an answer is counted as evidence for the pattern',

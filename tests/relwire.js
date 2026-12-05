@@ -22,6 +22,8 @@
            the next open, once
      R3.11 the results card pushes no next run (the handoff's D11)
      R3.12 the results card prints no caption, its meanings are tips
+     R3.6  What changed is asked before any figure, offers Heavier, and one
+           answer is one record about the session, not one per address
      SI3   two imprints pressed are read by the pattern that holds both
 
    EXPECTED RED UNTIL WIRED. DONE names the groups whose wiring has landed.
@@ -33,7 +35,7 @@
 const {chromium}=require('playwright');
 const path=require('path');
 const FILE='file://'+path.resolve(process.env.ATUNED_FILE||'source.html')+'?dev=1';
-const DONE={r31:true, r32:true, r35:true, r39:true, r33:true, r311:true, r312:true, si3:true};
+const DONE={r31:true, r32:true, r35:true, r39:true, r33:true, r311:true, r312:true, si3:true, r36:true};
 let PASS=0,FAIL=0,XF=0;
 const J=JSON.stringify;
 const ok=(c,m)=>{if(c){PASS++; console.log('  ok   '+m);} else {FAIL++; console.log('  FAIL '+m);}};
@@ -262,6 +264,45 @@ const SETUP=`window.__relSetup=function(dose,n,ids){
  c12(untipped.length===0,'Bank, Vault, Released, Recharged, Every address and Expression each carry their meaning as a tip, missing '+J(untipped));
  /* the readings about the person stay: the congratulations and the move */
  ok(/You released \d+ lines?/.test(rc.txt)&&/Release has about/.test(rc.txt),'and the readings about this run stay on the card');
+
+ console.log('\nR3.6 · What changed comes first, has Heavier, and is the session\'s one answer');
+ /* The 3 December handoff's R06 and R09, the plan's R3.6 and R2.9. The
+    question sat fifth on the card, under left and right, the bank and
+    vault, the shadow weight and CQ, so a person read the model's account of
+    the run before giving their own; there was no answer for a release that
+    left them heavier; and one tap was copied onto every address the run
+    worked, which the card owned up to with "Your answer is kept with each
+    address this release worked." Known bad: against the build before this
+    change every check in the group fails for the reason it names. */
+ const r36=await ev(page,async()=>{
+  const wait=ms=>new Promise(x=>setTimeout(x,ms));
+  uiSet('restoff',true);
+  __relSetup(4,2); RUN.idx=RUN.plan.length; RUN.pass=0; relCoolDown(); relRender(); await wait(80);
+  var h=document.getElementById('rel'), ask=document.getElementById('relask');
+  var figs=[].slice.call(h.querySelectorAll('.rel-rs-f,.rel-lrw,#relrscq,.rel-seats'));
+  var before=!!ask&&figs.length>0&&figs.every(function(f){return !!(ask.compareDocumentPosition(f)&Node.DOCUMENT_POSITION_FOLLOWING);});
+  var keys=[].slice.call(h.querySelectorAll('#relask [data-relsaid]')).map(function(b){return b.getAttribute('data-relsaid');});
+  var words=[].slice.call(h.querySelectorAll('#relask [data-relsaid]')).map(function(b){return b.textContent;});
+  var cap=/kept with each address/.test(h.innerText);
+  var n0=((CURP.practice&&CURP.practice.evidence)||[]).length, sid=RUN.id, q=(RUN.queue||[]).map(function(x){return x.i;});
+  var b=h.querySelector('#relask [data-relsaid="heavier"]'); if(b)b.click(); await wait(80);
+  var ev=((CURP.practice&&CURP.practice.evidence)||[]).slice(n0);
+  var at=q.map(function(a){return releaseVerifyAt(CURP.practice,a).filter(function(x){return x.session_id===sid;}).map(function(x){return x.scope;});});
+  var said=(document.getElementById('relsaid')||{}).textContent||'';
+  var v=validateProfile(JSON.parse(JSON.stringify(CURP))).ok;
+  uiSet('restoff',false); relClose();
+  return {before:before,nfig:figs.length,keys:keys,words:words,cap:cap,ev:ev.map(function(e){return {p:e.pattern_id,sid:e.session_id,ad:e.addrs,v:e.value};}),
+   sid:sid,q:q,at:at,said:said,v:v};});
+ const c36=chk('r36');
+ ok(r36.q&&r36.q.length>=2&&r36.nfig>0,'the run worked more than one address and its card carries figures, '+J({q:r36.q,figs:r36.nfig}));
+ c36(r36.before===true,'What changed is asked above every figure on the card, '+J(r36.before));
+ c36(r36.keys&&r36.keys.indexOf('heavier')>=0&&r36.words.indexOf('Heavier')>=0,'Heavier is one of the answers, '+J(r36.words));
+ c36(r36.cap===false,'and the card no longer says the answer is kept with each address');
+ c36(r36.ev&&r36.ev.length===1&&r36.ev[0].p===null&&r36.ev[0].sid===r36.sid&&J(r36.ev[0].ad)===J(r36.q)&&r36.ev[0].v==='heavier',
+  'one press writes one record about the session, naming no single address, '+J(r36.ev));
+ c36(r36.at&&r36.at.length===r36.q.length&&r36.at.every(x=>x.join()==='session'),'and every address the run worked reads it as the session\'s answer, '+J(r36.at));
+ ok(/You said: Heavier\. Kept on your record\./.test(r36.said),'the card says what was kept, '+J(r36.said));
+ ok(r36.v===true,'and the record still crosses the boundary');
 
  console.log('\nSI3 · several imprints are read together, by the pattern they make');
  /* TASKS.md SI3: "press several and it tells you about each, and then how

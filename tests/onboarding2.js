@@ -369,21 +369,23 @@ console.log('=== onboarding reaches a real release, opened directly, on a fresh 
    ev:((CURP.practice&&CURP.practice.evidence)||[]).length,
    five:(typeof RV_ANSWERS!=='undefined')?RV_ANSWERS.slice():null, say:(typeof RV_SAY!=='undefined')?RV_SAY:{}};});
  ok(ask.there&&/What changed\?/.test(ask.text),'the finished card asks what changed, got "'+ask.text.slice(0,60)+'"');
- ok(ask.five&&JSON.stringify(ask.answers.map(a=>a.k))===JSON.stringify(ask.five)&&ask.five.length===5,
-  'with exactly the five answers, in the TDD\'s order: '+JSON.stringify(ask.answers.map(a=>a.k)));
- ok(ask.answers.length===5&&ask.answers.every(a=>a.p==='false'),'and none of them chosen before the person chooses');
- ok(ask.answers.length===5&&ask.answers.every(a=>a.t===ask.say[a.k]),'each worded from the one table: '+ask.answers.map(a=>a.t).join(' / '));
+ ok(ask.five&&JSON.stringify(ask.answers.map(a=>a.k))===JSON.stringify(ask.five)&&ask.five.length===6&&ask.five.indexOf('heavier')>=0,
+  'with exactly the answers, the TDD\'s five and Heavier (named diff, 5 December, plan R2.9): '+JSON.stringify(ask.answers.map(a=>a.k)));
+ ok(ask.answers.length===6&&ask.answers.every(a=>a.p==='false'),'and none of them chosen before the person chooses');
+ ok(ask.answers.length===6&&ask.answers.every(a=>a.t===ask.say[a.k]),'each worded from the one table: '+ask.answers.map(a=>a.t).join(' / '));
  ok(ask.skip,'and a way past it, Skip');
  ok(ask.ev===0,'nothing is recorded before an answer, evidence '+ask.ev);
  if(ask.there)await page.click('#relask [data-relsaid="something_moved"]');
  await page.waitForTimeout(80);
  const said=await page.evaluate(()=>({said:(typeof RUN.said!=='undefined')?RUN.said:null,
-  ev:((CURP.practice&&CURP.practice.evidence)||[]).map(e=>({m:e.metric,v:e.value,p:e.pattern_id,s:e.story_t,src:e.source})),
-  q:(RUN.queue||[]).map(n=>n.i), t:CURP.story.entries[CURP.story.entries.length-1].t,
+  ev:((CURP.practice&&CURP.practice.evidence)||[]).map(e=>({m:e.metric,v:e.value,p:e.pattern_id,s:e.story_t,src:e.source,sid:e.session_id,ad:e.addrs})),
+  rid:RUN.id, q:(RUN.queue||[]).map(n=>n.i), t:CURP.story.entries[CURP.story.entries.length-1].t,
   text:(document.getElementById('relask')||{}).innerText||'', disk:localStorage.getItem(PKEY)}));
- ok(said.said==='something_moved'&&said.ev.length===said.q.length&&said.q.length>0,
-  'one answer is one record per address the release worked, '+said.ev.length+' for '+said.q.length);
- ok(said.ev.length>0&&said.ev.every((e,i)=>e.m==='release_verification'&&e.v==='something_moved'&&e.p==='addr:'+said.q[i]&&e.src==='user'),
+ /* named diff, 5 December (plan R2.9): one answer was one record per
+    address; it is one record about the session now, naming what it worked */
+ ok(said.said==='something_moved'&&said.ev.length===1&&said.q.length>0,
+  'one answer is one record about the session, '+said.ev.length+' for '+said.q.length+' addresses');
+ ok(said.ev.length===1&&said.ev.every(e=>e.m==='release_verification'&&e.v==='something_moved'&&e.p===null&&e.sid===said.rid&&JSON.stringify(e.ad)===JSON.stringify(said.q)&&e.src==='user'),
   'each carries the metric, the answer and its own address: '+JSON.stringify(said.ev.map(e=>e.p)));
  ok(said.ev.length>0&&said.ev.every(e=>e.s===said.t),'and each names the story entry the release came from, by its t, '+said.t);
  ok(/You said: Something moved\. Kept on your record\./.test(said.text),'the card says what was kept only once it is: "'+said.text.replace(/\n/g,' ')+'"');
@@ -612,14 +614,14 @@ for(const calm of [false,true]){
 
 console.log('\n=== what changed: every answer kept across a reload, Skip and leaving keep nothing ===');
 {
- /* SEVEN FRESH STORES. The five answers, Skip, and Done pressed with nothing
+ /* EIGHT FRESH STORES. The six answers (Heavier since 5 December), Skip, and Done pressed with nothing
     answered, each on its own browser context so nothing carries over, each
     through a real story commit and a real release to its own cooldown, then
     reloaded. Nothing changed and not sure are asserted exactly as a positive
     answer is: the TDD's "the user must not be forced to report a positive
     result" is only true if the negative ones are kept as well. */
  const CASES=[['feel_different','answer'],['see_differently','answer'],['something_moved','answer'],
-  ['nothing_changed','answer'],['not_sure','answer'],[null,'skip'],[null,'leave']];
+  ['nothing_changed','answer'],['heavier','answer'],['not_sure','answer'],[null,'skip'],[null,'leave']];
  for(const [want,how] of CASES){
   const ctx=await browser.newContext({viewport:{width:1600,height:1000}});
   const page=await ctx.newPage();
@@ -668,16 +670,16 @@ console.log('\n=== what changed: every answer kept across a reload, Skip and lea
    /* THE GRAPH, read directly: every edge that leaves an evidence node, and
       every edge that lands on a released address's pattern from one */
    const g=traceFromRecord(CURP,practiceTraceIntents(CURP.practice||null));
-   return {ev:ev.map(e=>({v:e.value,p:e.pattern_id,s:e.story_t})), refused:storeRefused().length,
+   return {ev:ev.map(e=>({v:e.value,p:e.pattern_id,s:e.story_t,ad:e.addrs})), refused:storeRefused().length,
     rows:loopRead(CURP).patterns.filter(x=>x.said&&x.said.n).map(x=>({a:x.address,by:x.said.by,evFor:x.evFor})),
     evEdges:g.edges.filter(e=>/^evidence:/.test(e.from)).map(e=>e.from+' '+e.edge+' '+e.to),
     onReleased:g.edges.filter(e=>/^evidence:/.test(e.from)&&q.some(a=>e.to==='pattern:'+a)).length};},pre.q);
   ok(back.refused===0,tag+': the record is taken back at the boundary');
   ok(back.evEdges.length===0&&back.onReleased===0,tag+': the graph holds no evidence edge for it, to a released address or anywhere: '+JSON.stringify(back.evEdges));
   if(how==='answer'){
-   ok(back.ev.length===pre.q.length&&back.ev.length>0&&back.ev.every(e=>e.v===want),
-    tag+': kept across the reload as '+want+' at every address, '+JSON.stringify(back.ev.map(e=>e.v)));
-   ok(back.ev.length>0&&back.ev.every((e,i)=>e.p==='addr:'+pre.q[i]&&e.s===pre.t),tag+': linked to the addresses and the story entry');
+   ok(back.ev.length===1&&back.ev.every(e=>e.v===want),
+    tag+': kept across the reload as '+want+', once for the session, '+JSON.stringify(back.ev.map(e=>e.v)));
+   ok(back.ev.length===1&&back.ev.every(e=>e.p===null&&JSON.stringify(e.ad)===JSON.stringify(pre.q)&&e.s===pre.t),tag+': linked to the addresses it worked and the story entry');
    ok(back.rows.length===pre.q.length&&back.rows.every(r=>r.by[want]===1&&r.evFor===0),
     tag+': Your patterns shows it on each row and never as support');}
   else{

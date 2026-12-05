@@ -178,6 +178,168 @@ const FAKE_SR = () => {
     ok(errs.length === 0, 'no page errors: ' + J(errs.slice(0, 3)));
     await ctx.close();
   }
+
+  /* ============================================================
+     HEAVY OR HIT, SAID WHILE THE LINES PLAY, 5 December (plan R4.2, the
+     spoken stop of R4.3, on R2.10's relLineHear and relLineBind). The same
+     stand in, on a run that is playing rather than a finished card. The
+     walker is slowed so a line holds, and the line in the room is read off
+     REL_LV, the record of what the narrator could have said, so the gate
+     chooses when a word lands against when its line began.
+
+       L1  the switch is on the setup card, off; nothing listens before Begin
+       L2  Begin opens one recogniser, because the person switched it on
+       L3  heavy, said well into a line, marks that line Heavy, as a tap does
+       L4  a second word never takes the mark off: set only, never a toggle
+       L5  heavy while the narrator reads a line holding heavy is its echo
+       L6  a faint word marks nothing
+       L7  a word just after a line changes marks the line that just ended
+       L8  stop pauses, and never ends the run
+       L9  End stops the recogniser, and the voice marks reach the record
+       L10 a new pick asks again: the switch is off and nothing listens
+       L11 a denied microphone leaves the run playing and says so
+
+     Known bad first: against the build before this change L1 fails, there
+     is no switch, and every check after it fails with it. */
+  {
+    console.log('\n=== heavy said while the lines play, at 1600 ===');
+    const ctx = await browser.newContext({ viewport: { width: 1600, height: 1000 } });
+    const page = await ctx.newPage(); const errs = []; page.on('pageerror', e => errs.push(e.message));
+    await page.addInitScript(FAKE_SR);
+    await page.goto('file://' + SRC + '?dev=1', { waitUntil: 'load' }); await booted(page);
+    const setup = `window.__lvRun=function(){
+      REL_WORD_S = 6; REL_GAP_S = 6; REL_HEAD_S = 6; REL_FRAME_S = 6;
+      CURP.ui.voice = false; CURP.ui.tone = false;
+      CHARGES.forEach(function (c) { S.charge[c] = 7; }); pSave();
+      var ids = W.filter(function (x) { return x.cf && x.sq >= 1; }).sort(function (a, b) { return b.sq - a.sq; }).slice(0, 1).map(function (x) { return x.i; });
+      relPick(ids, null); RUN.dose = 4; RUN.open = true; relRender(); return ids;};
+     window.__lvAt=function(o){var now=performance.now(); REL_LV.cur=Object.assign({rid:RUN.id,idx:0,pass:0,at:now-5000,text:'I am letting go of believing that I am alone'},o.cur||{});
+      REL_LV.prev=o.prev?Object.assign({rid:RUN.id,at:now-9000,end:now-(o.cur&&o.cur.at!==undefined?0:5000),text:'I am letting go of feeling small'},o.prev):null;
+      if(o.cur&&o.cur.at==='now')REL_LV.cur.at=now; if(o.prev&&o.prev.end==='now')REL_LV.prev.end=now;};`;
+    await page.evaluate(setup);
+    const l1 = await ev(page, () => { var ids = __lvRun(); var b = document.getElementById('rellv');
+      return { ids: ids, sw: b ? b.getAttribute('aria-checked') : null, sr: window.__SR.length, lv: !!RUN.lv }; });
+    ok(l1.sw === 'false' && l1.lv === false, 'L1. Mark by voice is on the setup card, off: ' + J(l1));
+    ok(l1.sr === 0, 'L1. and nothing listens before the person asks: ' + l1.sr);
+    const l2 = await ev(page, () => { var b = document.getElementById('rellv'); if (b) b.click();
+      var pre = window.__SR.length; relBegin(); clearTimeout(RUN.timer);
+      RUN.phase = 'run'; RUN.idx = 0; RUN.pass = 0; relStep(); clearTimeout(RUN.timer);
+      return { pre: pre, n: window.__SR.length, st: window.__SR.map(function (r) { return r.started; }), lv: !!RUN.lv, hv: REL_HV.on, live: !!REL_LV.rec,
+        cur: REL_LV.cur && { rid: REL_LV.cur.rid === RUN.id, idx: REL_LV.cur.idx, pass: REL_LV.cur.pass, t: !!REL_LV.cur.text } }; });
+    ok(l2.pre === 0 && l2.n === 1 && l2.st[0] === 1 && l2.lv && l2.live, 'L2. Begin opens one recogniser, started once, because the switch was on: ' + J(l2));
+    ok(l2.cur && l2.cur.rid && l2.cur.idx === 0 && l2.cur.pass === 0 && l2.cur.t, 'L2. and the walker tells it which line is in the room: ' + J(l2.cur));
+    const l3 = await ev(page, () => { __lvAt({}); window.__say('heavy', 0.95, true, 0);
+      var row = document.querySelector('#rel [data-relh="0:0"]');
+      return { h: RUN.heavy['0:0'], row: row ? row.getAttribute('aria-pressed') : 'no row' }; });
+    ok(l3.h === 'bank', 'L3. heavy said well into the line marks it Heavy, in the bank, as a tap does: ' + J(l3));
+    ok(l3.row === 'true' || l3.row === 'no row', 'L3. and its row reads pressed where it is drawn: ' + J(l3.row));
+    const l4 = await ev(page, () => { __lvAt({}); window.__say('hit', 0.95, true, 1); return RUN.heavy['0:0']; });
+    ok(l4 === 'bank', 'L4. hit on the same line leaves the mark on, never toggles it off: ' + J(l4));
+    const l5 = await ev(page, () => { __lvAt({ cur: { pass: 1, text: 'I am letting go of believing that I am completely alone and life is too heavy' } });
+      window.__say('heavy', 0.99, true, 2); var a = RUN.heavy['0:1'];
+      __lvAt({ cur: { pass: 1, text: 'I am letting go of feeling heavily afraid' } }); window.__say('heavy', 0.99, true, 3);
+      return { a: a, b: RUN.heavy['0:1'] }; });
+    ok(l5.a === undefined && l5.b === undefined, 'L5. heavy while the narrator reads heavy, or heavily, is its echo and marks nothing: ' + J(l5));
+    const l6 = await ev(page, () => { __lvAt({ cur: { pass: 2 } }); window.__say('heavy', 0.5, true, 4); return RUN.heavy['0:2']; });
+    ok(l6 === undefined, 'L6. a word below the floor marks nothing: ' + J(l6));
+    const l7 = await ev(page, () => { __lvAt({ cur: { pass: 3, at: 'now' }, prev: { idx: 0, pass: 2, end: 'now' } });
+      window.__say('hit', 0.95, true, 5); return { prev: RUN.heavy['0:2'], cur: RUN.heavy['0:3'] }; });
+    ok(l7.prev === 'bank' && l7.cur === undefined, 'L7. a word just after the line changed marks the line that just ended: ' + J(l7));
+    const l8 = await ev(page, () => { window.__say('stop', 0.95, true, 6); return { p: RUN.paused, ph: RUN.phase, done: !!RUN.done, open: RUN.open }; });
+    ok(l8.p === true && l8.ph === 'run' && l8.done === false && l8.open === true, 'L8. stop pauses the run and does not end it: ' + J(l8));
+    const l9 = await ev(page, () => { var r = window.__SR[window.__SR.length - 1];
+      var k0 = meterPosKey(relAt(0).key, 0), k2 = meterPosKey(relAt(0).key, 2);
+      RUN.paused = false; RUN.idx = 0; RUN.pass = 3; RUN.halted = true; relCoolDown();
+      var late = window.__say('heavy', 0.99, true, 7);
+      var h = (CURP.meter && CURP.meter.heavy) || [];
+      return { ab: r.aborted, rec: !!REL_LV.rec, late: late, k0: h.indexOf(k0) >= 0, k2: h.indexOf(k2) >= 0,
+        t0: (meterHeavyText(CURP, k0) || {}).exact === true }; });
+    ok(l9.ab > 0 && l9.rec === false && l9.late === false, 'L9. End stops the recogniser, and a final after it lands nowhere: ' + J(l9));
+    ok(l9.k0 && l9.k2 && l9.t0, 'L9. the lines marked by voice are on the record, exact, the way a tapped mark is: ' + J(l9));
+    const l10 = await ev(page, () => { relClose(); __lvRun(); var b = document.getElementById('rellv');
+      return { lv: !!RUN.lv, sw: b ? b.getAttribute('aria-checked') : null, rec: !!REL_LV.rec }; });
+    ok(l10.lv === false && l10.sw === 'false' && l10.rec === false, 'L10. a new pick asks again, off, and nothing listens: ' + J(l10));
+    const l11 = await ev(page, () => { document.getElementById('rellv').click(); relBegin(); clearTimeout(RUN.timer);
+      var r = window.__SR[window.__SR.length - 1]; r.onerror({ error: 'not-allowed' });
+      var line = (document.getElementById('msgdock') || document.body).innerText || '';
+      var out = { lv: !!RUN.lv, rec: !!REL_LV.rec, open: RUN.open, ph: RUN.phase, said: /microphone permission/.test(line) };
+      relClose(); return out; });
+    ok(l11.lv === false && l11.rec === false && l11.open === true && l11.ph !== 'idle', 'L11. a denied microphone switches marking by voice off and the run goes on: ' + J(l11));
+    ok(l11.said === true, 'L11. and the status line says why: ' + J(l11.said));
+    ok(errs.length === 0, 'no page errors: ' + J(errs.slice(0, 3)));
+    await ctx.close();
+  }
+
+  /* ============================================================
+     WHAT CHANGED, ASKED ALOUD WHEN THE REST ENDS, 5 December (plan R4.4, on
+     rvHear in engine/practice.js). The studio voice needs the server, so it
+     is replaced by a stand in that records what it was asked to say and
+     hands back its own end when the gate says, which is how the gate holds
+     the microphone shut while the question plays.
+
+       Q1  with Mark by voice off, the rest ends and nothing is spoken or heard
+       Q2  with it on, the rest's end speaks the one fixed question
+       Q3  and no microphone opens while the question is playing
+       Q4  it opens once the question has ended, one recogniser
+       Q5  "worse" is heard as Heavier, written once for the session, through
+           the one writer the buttons use, and the microphone is closed
+       Q6  a reply that is not an answer writes nothing, says so, and the
+           buttons stay; the microphone is not opened again
+
+     Known bad first: against the build before this change Q2 fails, nothing
+     is spoken, and Q3 to Q6 fail with it. */
+  {
+    console.log('\n=== what changed, asked aloud when the rest ends ===');
+    const ctx = await browser.newContext({ viewport: { width: 1600, height: 1000 } });
+    const page = await ctx.newPage(); const errs = []; page.on('pageerror', e => errs.push(e.message));
+    await page.addInitScript(FAKE_SR);
+    await page.goto('file://' + SRC + '?dev=1', { waitUntil: 'load' }); await booted(page);
+    await page.evaluate(`window.__askRun=function(lv){
+      CURP.ui.tone = false; uiSet('restoff', false);
+      CHARGES.forEach(function (c) { S.charge[c] = 7; }); pSave();
+      var ids = W.filter(function (x) { return x.cf && x.sq >= 1; }).sort(function (a, b) { return b.sq - a.sq; }).slice(0, 2).map(function (x) { return x.i; });
+      relPick(ids, null); RUN.dose = 4; RUN.open = true; relRender();
+      if (lv) document.getElementById('rellv').click();
+      window.__spoke = []; window.__end = null;
+      window.relVoiceOn = function () { return true; };
+      window.speakStudio = function (t, r, s, onend) { window.__spoke.push(t); window.__end = onend; return true; };
+      relBegin(); clearTimeout(RUN.timer);
+      RUN.phase = 'run'; RUN.idx = RUN.plan.length; RUN.pass = 0; relCoolDown();
+      return ids;};
+     window.__restEnds=function(){ window.__spoke = []; RUN.settleAt = Date.now() - REL_SETTLE_S * 1000 - 50; relSecond(); };`);
+    const q1 = await ev(page, () => { __askRun(false); var n = window.__SR.length; __restEnds();
+      var out = { spoke: window.__spoke.slice(), sr: window.__SR.length - n, ask: !!RUN.ask, settled: !!RUN.settled }; relClose(); return out; });
+    ok(q1.ask && q1.settled, 'Q1. the run ended, rested and asks what changed: ' + J(q1));
+    ok(A(q1.spoke).length === 0 && q1.sr === 0 && !q1.err, 'Q1. with Mark by voice off, nothing is spoken and no microphone opens: ' + J(q1));
+    const q2 = await ev(page, () => { __askRun(true); var n0 = window.__SR.length; __restEnds();
+      return { spoke: window.__spoke.slice(), q: REL_ASK_Q, n: window.__SR.length - n0, lv: !!RUN.lv, end: typeof window.__end }; });
+    ok(A(q2.spoke).length === 1 && q2.spoke[0] === q2.q, 'Q2. the rest\'s end speaks the one fixed question: ' + J(q2.spoke));
+    ok(q2.n === 0, 'Q3. and no microphone is open while it plays: ' + q2.n);
+    const q4 = await ev(page, async () => { var n0 = window.__SR.length; window.__end(); await new Promise(r => setTimeout(r, 30));
+      var r = window.__SR[window.__SR.length - 1]; return { n: window.__SR.length - n0, st: r ? r.started : 0, cont: r ? r.continuous : null }; });
+    ok(q4.n === 1 && q4.st === 1 && q4.cont === false, 'Q4. once the question ends, one recogniser opens, for one reply: ' + J(q4));
+    const q5 = await ev(page, async () => { var n0 = ((CURP.practice && CURP.practice.evidence) || []).length;
+      var r = window.__SR[window.__SR.length - 1]; window.__say('worse', 0.95, true, 0); await new Promise(x => setTimeout(x, 30));
+      var ev = ((CURP.practice && CURP.practice.evidence) || []).slice(n0);
+      var b = document.querySelector('#rel #relsaid');
+      return { said: RUN.said, ev: ev.map(function (e) { return { v: e.value, p: e.pattern_id, sid: e.session_id === RUN.id, n: (e.addrs || []).length }; }),
+        q: (RUN.queue || []).length, ab: r.aborted, rec: !!REL_LV.rec, line: b ? b.textContent : '' }; });
+    ok(q5.said === 'heavier' && A(q5.ev).length === 1 && q5.ev[0].v === 'heavier' && q5.ev[0].p === null && q5.ev[0].sid && q5.ev[0].n === q5.q,
+      'Q5. "worse" is heard as Heavier, one record for the session, naming what it worked: ' + J(q5));
+    ok(q5.ab > 0 && q5.rec === false, 'Q5. and the microphone is closed after the one reply: ' + J(q5));
+    ok(/You said: Heavier\./.test(q5.line), 'Q5. and the card says what was kept: ' + J(q5.line));
+    const q6 = await ev(page, async () => { relClose(); __askRun(true); __restEnds(); window.__end(); await new Promise(r => setTimeout(r, 30));
+      var n0 = ((CURP.practice && CURP.practice.evidence) || []).length, sr0 = window.__SR.length;
+      window.__say('I do not feel any different', 0.95, true, 0); await new Promise(r => setTimeout(r, 30));
+      var line = (document.getElementById('msgdock') || document.body).innerText || '';
+      var out = { ev: ((CURP.practice && CURP.practice.evidence) || []).length - n0, said: RUN.said, btns: document.querySelectorAll('#relask [data-relsaid]').length,
+        rec: !!REL_LV.rec, more: window.__SR.length - sr0, told: /not one of the answers/.test(line) };
+      relClose(); return out; });
+    ok(q6.ev === 0 && q6.said === null && q6.btns === 6, 'Q6. a reply that is not an answer writes nothing and the six buttons stay: ' + J(q6));
+    ok(q6.rec === false && q6.more === 0 && q6.told, 'Q6. says so once, and the microphone is not opened again: ' + J(q6));
+    ok(errs.length === 0, 'no page errors: ' + J(errs.slice(0, 3)));
+    await ctx.close();
+  }
   await browser.close();
   console.log('\n===== ' + PASS + ' passed, ' + FAIL + ' failed =====');
   process.exit(FAIL ? 1 : 0);

@@ -477,6 +477,13 @@ if(typeof module!=='undefined'&&module.exports){
                   RELHIT_VOICE_PHRASES:RELHIT_VOICE_PHRASES, RELHIT_VOICE_FLOOR:RELHIT_VOICE_FLOOR,
                   RELHIT_VOICE_COLLIDES:RELHIT_VOICE_COLLIDES, RELHIT_VOICE_RAW_MAX:RELHIT_VOICE_RAW_MAX,
                   relHitHear:relHitHear, relHitVoice:relHitVoice,
+  /* a word said while the run plays: heavy or hit marks the line, pause or
+     stop pauses, the narrator's echo refused, and the line a word binds to */
+                  RELLINE_PHRASES:RELLINE_PHRASES, RELLINE_STEM:RELLINE_STEM,
+                  RELLINE_GRACE_MS:RELLINE_GRACE_MS, RELLINE_WINDOW_MS:RELLINE_WINDOW_MS,
+                  relLineHear:relLineHear, relLineBind:relLineBind,
+  /* the spoken check after the rest: one reply mapped onto RV_ANSWERS */
+                  RV_HEAR:RV_HEAR, RV_HEAR_SKIP:RV_HEAR_SKIP, rvHear:rvHear,
                   relHitBlank:relHitBlank, relHitPat:relHitPat, relHitValidate:relHitValidate,
                   relHitExecute:relHitExecute, relHitDecide:relHitDecide,
                   relHitSession:relHitSession, relHitState:relHitState, relHitCount:relHitCount,

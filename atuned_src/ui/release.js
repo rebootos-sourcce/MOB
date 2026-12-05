@@ -436,7 +436,10 @@ function relBegin(){
  if(typeof STK_SAY!=='undefined'&&STK_SAY.relId&&STK_SAY.relId===RUN.id){ STK_SAY.relId=''; stkSayNote('begin'); }
  if(typeof sfx==='function')sfx('begin',true);
  RUN.phase=relListenMode()?'opening':'welcome';RUN.line=0;RUN.idx=0;RUN.pass=0;RUN.halted=false;RUN.paused=false;
- RUN.t0=Date.now();RUN.tEnd=0;RUN.pauseAt=0;RUN.pausedMs=0;relTicker(true);relStep();}
+ RUN.t0=Date.now();RUN.tEnd=0;RUN.pauseAt=0;RUN.pausedMs=0;relTicker(true);
+ /* the microphone the person switched on for this run, opened by this press */
+ relLvStart();
+ relStep();}
 /* WHAT RERUN THESE RUNS. What was picked, when any of it has a line open. When
    none of it does, a story's addresses that were never released, the heaviest
    addresses that have, by the charge every door sorts by, so the first press
@@ -539,6 +542,8 @@ function relPick(nodeIds,from){
  /* a new run is a new session: a microphone still listening for the last
     card's row would mark a pattern this run never presented */
  relHvStop();
+ /* and marking by voice is asked for again on every run, never carried */
+ relLvStop(); RUN.lv=false;
  var mini=!!(from&&from.mini)&&typeof ONB_MINI_DOSE==='number';
  if(mini&&!RUN.mini)RUN.doseHeld=RUN.dose;
  if(!mini&&RUN.mini&&RUN.doseHeld!=null){RUN.dose=RUN.doseHeld; RUN.doseHeld=null;}
@@ -897,6 +902,7 @@ function relStep(){
   relListenPause('Audiobook paused. Turn Voice on and press Play to hear this line.');
   return;
  }
+ relLvLine(st);
  relBoundary();
  /* where the walker stands, kept against a reload (relJournal) */
  relJournal();
@@ -1284,7 +1290,10 @@ function relSecond(){
      room argument lets it through the release's own hold, as the write's own
      sound does; sfx's gap keeps it to one. */
   if(typeof sfx==='function')sfx('done',true);
-  relRender();}}
+  relRender();
+  /* and the question is asked aloud, when the person said yes to the
+     microphone for this run (relAskSpeak) */
+  relAskSpeak();}}
 /* ============================================================
    WHAT THIS RUN REACHED, AND ONLY THAT. His words: "the person
    should get a badge or reward ... tied to the number of releases
@@ -1496,9 +1505,26 @@ function relGiftEnd(){
    release ended on Heavy, Done and Build a ritual and the record never heard
    whether anything moved.
 
-   Five answers, none chosen, and Skip. The answer is written as evidence,
-   one record per address this run worked, through releaseVerify in
-   engine/journey.js and so through practiceDo and the boundary, and saved.
+   Six answers, none chosen, and Skip. The answer is written as evidence,
+   one record about this session, through releaseVerify in engine/journey.js
+   and so through practiceDo and the boundary, and saved.
+
+   ONE ANSWER ABOUT THE SESSION, HEAVIER AMONG THEM, ASKED FIRST, 5 December,
+   the Release flagship handoff of 3 December (its R06 and R09, the plan's
+   R2.9 and R3.6). Three defects in one card. The answer was copied onto
+   every address the run worked, so one tap after a six address run put six
+   verdicts on the record, and the card printed "Your answer is kept with
+   each address this release worked." to own up to it; it is one record
+   about the session now, carrying the addresses, and the line is gone with
+   the thing it apologised for. There was no answer for a release that left
+   a person heavier, so the honest tap did not exist; Heavier is the sixth
+   (RV_ANSWERS, engine/practice.js). And the question sat fifth on the card,
+   under CQ, the shadow weight, the bank and the vault, so a person read
+   the model's verdict on the run before giving their own, and answered the
+   figures instead of the body. It is asked straight under the line that
+   says what was said, before any figure (relResults). Only the person can
+   name one address as the one that moved: nothing on this card names one
+   for them, so every answer here is the session's.
    A positive answer is never asked for and is not the default: Nothing
    changed and Not sure are kept exactly as cleanly as Something moved.
 
@@ -1528,14 +1554,15 @@ function relAskHtml(){
  return '<div class="rel-ask" id="relask"><div class="pm-eye" id="relaskh">What changed?</div>'
   +'<div class="seg" role="group" aria-labelledby="relaskh">'+RV_ANSWERS.map(function(k){
     return '<button type="button" data-relsaid="'+k+'" aria-pressed="false">'+esc(RV_SAY[k])+'</button>';}).join('')
-  +'</div><div class="rel-sub">Your answer is kept with each address this release worked.</div>'
-  +'<div class="rel-act"><button type="button" class="btn" data-relskip="1">Skip</button></div></div>';}
-/* the one writer. Refuses by name, writes all of the run's addresses or none,
-   saves, and says so if the save fails. Returns whether it was kept. */
+  +'</div><div class="rel-act"><button type="button" class="btn" data-relskip="1">Skip</button></div></div>';}
+/* the one writer. Refuses by name, writes the session's one answer or
+   nothing, saves, and says so if the save fails. Returns whether it was
+   kept. The session is RUN.id, the id the hit log keys the run by, so the
+   answer and the session's outcome line name the same run. */
 function relAnswer(k){
  if(!RUN.ask||RUN.said||RUN.skip||!CURP)return false;
  var ids=(RUN.queue||[]).map(function(n){return n.i;});
- var r=releaseVerify(CURP.practice||null,k,ids,{story_t:RUN.storyT});
+ var r=releaseVerify(CURP.practice||null,k,ids,{story_t:RUN.storyT, session_id:RUN.id||null});
  if(!r.ok){
   if(typeof status==='function')status('Your answer was not kept. '+(r.errs[0]||''),'fail');
   return false;}
@@ -1745,6 +1772,7 @@ function relHvToggle(){
  if(typeof stkSayCut==='function'&&stkSayCut()&&typeof stkSayPaint==='function')stkSayPaint();
  if(typeof stkSayJournalOff==='function')stkSayJournalOff();
  if(typeof sumTalkCut==='function')sumTalkCut();
+ relLvStop();
  var SR=window.SpeechRecognition||window.webkitSpeechRecognition, rec, seq=++REL_HV.seq;
  try{rec=new SR();}catch(e){relHvStop('The microphone could not start. Use the buttons.'); return;}
  rec.continuous=true; rec.interimResults=false; rec.lang='en-US';
@@ -1778,8 +1806,178 @@ function relHvHeard(text,conf){
  var x=relHvNext();
  if(!x){relHvStop('Marked. Every pattern here is marked.'); return;}
  REL_HV.pat=x.id; REL_HV.say=''; relHvPaint();}
+/* ============================================================
+   HEAVY OR HIT, SAID WHILE THE LINES PLAY, 5 December. The Release flagship
+   handoff of 3 December, plan R4.2 and the spoken stop of R4.3, on the pure
+   parser and binder of R2.10 (relLineHear, relLineBind, engine/relhit.js).
+   A heavy mark was a tap or a swipe on the line, so in the audiobook, run
+   with the eyes shut, the line the body answered could not be marked.
+
+   OPT IN, EVERY RUN, NEVER OPENED FOR THE PERSON. RUN.lv starts false on
+   every new pick (relPick), the switch on the card is the press, and the
+   microphone opens at Begin, or at the press itself once the run is going.
+   The switch carries the disclosure the browser's recogniser needs: what the
+   microphone hears goes to the browser's own speech service.
+
+   ONE RECOGNISER ON THE PAGE. The Insight well's listen, the Journal's Talk,
+   the Summary's talk and the finished card's Mark by voice are stopped
+   through their own stop paths before this opens, the way relHvToggle does.
+   It keeps listening for the whole run with no idle stop (REL_HV_WAIT is
+   the finished card's, and a quiet stretch of an audiobook is not a card
+   left open), and closes at End, at the run's own end, at close, and at a
+   new pick. A sequence number drops any final that arrives after.
+
+   WHAT A WORD DOES. heavy or hit marks the line it binds to as Heavy, the
+   bank pile a tap gives, and is set only: a second word never takes a mark
+   off, where a tap toggles. It writes RUN.heavy and nothing else, so the
+   record takes it at the run's end through the one meterHeavyMark path every
+   tap goes through. pause or stop is the Pause button, never End. Nothing is
+   spoken back: the acknowledgement is the soft keep tone, under the tone
+   switch, and the vibration under its own, so the narrator is never talked
+   over and the microphone never hears the app answer itself. A word the
+   line being read could have said is the narrator's echo and marks nothing
+   (relLineHear). A denied microphone leaves the run playing and says so.
+   ============================================================ */
+var REL_LV={seq:0, rec:null, cur:null, prev:null};
+function relLvCan(){
+ return typeof stkSayCanHear==='function'&&stkSayCanHear()&&typeof relLineHear==='function'
+  &&!(typeof showOnly==='function'&&showOnly());}
+function relLvRow(){
+ if(!relLvCan()||typeof accTog!=='function')return '';
+ return accTog('Mark by voice','rellv',!!RUN.lv,
+  'Your browser\'s speech service hears the microphone while the run plays.',null,
+  'Say heavy or hit to mark the line you are hearing. Say pause or stop to pause. A word the narrator is reading is not taken for yours.');}
+/* THE LINE IN THE ROOM. relStep calls this for every step it starts, so the
+   echo test knows what the narrator could have said, and the binder knows
+   which line was playing and which had just ended. Only a list line belongs
+   to the run's id; the welcome and the opening are said and never marked. */
+function relLvLine(st){
+ var now=(typeof performance!=='undefined'&&performance.now)?performance.now():Date.now();
+ if(REL_LV.cur)REL_LV.prev={rid:REL_LV.cur.rid, idx:REL_LV.cur.idx, pass:REL_LV.cur.pass, at:REL_LV.cur.at, end:now, text:REL_LV.cur.text};
+ REL_LV.cur={rid:RUN.phase==='run'?RUN.id:null, idx:RUN.idx, pass:RUN.pass, at:now, text:(st&&st.text)||''};}
+function relLvStop(){
+ REL_LV.seq++;
+ var x=REL_LV.rec; REL_LV.rec=null; REL_LV.cur=null; REL_LV.prev=null;
+ if(x){x.onresult=x.onend=x.onerror=null; try{if(typeof x.abort==='function')x.abort(); else x.stop();}catch(e){}}}
+function relLvOff(say){
+ relLvStop(); RUN.lv=false;
+ var b=document.getElementById('rellv');
+ if(b){b.classList.remove('on'); b.setAttribute('aria-checked','false');}
+ if(say&&typeof status==='function')status(say,'fail');}
+function relLvStart(){
+ if(!RUN.lv||REL_LV.rec||!relLvCan())return;
+ relHvStop();
+ if(typeof stkSayCut==='function'&&stkSayCut()&&typeof stkSayPaint==='function')stkSayPaint();
+ if(typeof stkSayJournalOff==='function')stkSayJournalOff();
+ if(typeof sumTalkCut==='function')sumTalkCut();
+ var SR=window.SpeechRecognition||window.webkitSpeechRecognition, rec, seq=++REL_LV.seq;
+ try{rec=new SR();}catch(e){relLvOff('The microphone could not start. Tap a line to mark it.'); return;}
+ rec.continuous=true; rec.interimResults=false; rec.lang='en-US';
+ var done={};
+ rec.onresult=function(e){if(seq!==REL_LV.seq)return;
+  for(var i=e.resultIndex;i<e.results.length;i++){
+   if(!e.results[i].isFinal||done[i])continue; done[i]=1;
+   var a=e.results[i][0]; relLvHeard(a.transcript,a.confidence);
+   if(seq!==REL_LV.seq)return;}};
+ rec.onerror=function(e){if(seq!==REL_LV.seq)return; var code=(e&&e.error)||'unknown';
+  if(code==='no-speech'||code==='aborted')return;
+  relLvOff(code==='not-allowed'?'Marking by voice needs microphone permission. The run goes on; tap a line to mark it.'
+   :(typeof stMicLine==='function'?stMicLine(code):'The microphone stopped. The run goes on; tap a line to mark it.'));};
+ rec.onend=function(){if(seq!==REL_LV.seq||REL_LV.rec!==rec)return;
+  try{rec.start();}catch(e){relLvOff('The microphone stopped. The run goes on; tap a line to mark it.');}};
+ REL_LV.rec=rec;
+ try{rec.start();}catch(e){REL_LV.rec=null; relLvOff('The microphone could not start. Tap a line to mark it.');}}
+/* ONE FINAL. Room noise and the narrator's echo are answered with nothing;
+   a faint word says so; pause pauses; heavy or hit marks one line, once. */
+function relLvHeard(text,conf){
+ var c=REL_LV.cur, p=REL_LV.prev;
+ var h=relLineHear(text,conf,[c&&c.text,p&&p.text]);
+ if(!h.ok){if(h.say&&typeof status==='function')status(h.say); return;}
+ if(!RUN.open)return;
+ if(h.cmd==='pause'){
+  if(!RUN.paused&&(RUN.phase==='run'||RUN.phase==='welcome'||RUN.phase==='opening'))relPauseNow();
+  return;}
+ var now=(typeof performance!=='undefined'&&performance.now)?performance.now():Date.now();
+ var b=relLineBind(now,c,p,RUN.phase==='run'?RUN.id:null);
+ if(!b.ok){
+  if(b.kind==='ambiguous'&&typeof status==='function')status('Heard '+h.word+', but not which line, so nothing was marked. Tap the line.');
+  return;}
+ var k=b.idx+':'+b.pass;
+ if(RUN.heavy[k])return;
+ RUN.heavy[k]='bank';
+ relRowSync(document.querySelector('#rel [data-relh="'+k+'"]'),k); relHeavyHint();
+ if(relToneOn()&&typeof earKeep==='function')earKeep();
+ if(relBuzzOn())buzz([20]);}
+/* PAUSE, the one door the button and a spoken pause share, so a word can do
+   exactly what the press does and nothing more */
+function relPauseNow(){
+ RUN.paused=true; RUN.pauseAt=Date.now(); relHush(); relRender();}
+/* ============================================================
+   WHAT CHANGED, ASKED ALOUD WHEN THE REST ENDS, 5 December. Plan R4.4 of the
+   3 December handoff. The question waited on the card as six buttons, and a
+   person resting five minutes with the eyes shut, which is what the rest
+   asks of them, met it only by opening their eyes onto the card's figures.
+
+   ONLY WHEN THE PERSON ALREADY SAID YES TO THE MICROPHONE FOR THIS RUN.
+   RUN.lv is Mark by voice, switched on for this run and never carried over,
+   and it carries the disclosure; nothing here opens a microphone a person
+   did not ask for. And only with the studio voice on: the question is
+   spoken in the one voice the run was read in, never a second one.
+
+   HALF DUPLEX. The microphone opens when the question has finished, never
+   while it plays, so the question cannot answer itself (its own words hold
+   two of the answers). One reply is heard, mapped by rvHear
+   (engine/practice.js) and written through relAnswer, the one writer the
+   buttons use, so it is the session's one answer and never a per address
+   copy. No reply, or one that is not an answer, writes nothing, and the
+   buttons stay. A faint or unknown reply is said on the status line once
+   and the microphone is not opened again: one question, never a loop.
+
+   The fixed question names how it felt before the run began and never
+   quotes the story aloud. Worded by the team, open to correction. */
+var REL_ASK_Q='The rest is over. Compared with before you began, what changed? Say something moved, nothing changed, heavier, or not sure.';
+/* how long the microphone waits for the reply. A first default, not
+   measured on a device, named so a real one can move it */
+var REL_ASK_WAIT_MS=9000;
+function relAskVoiceCan(){
+ return !!RUN.lv&&!!RUN.ask&&!RUN.said&&!RUN.skip&&relVoiceOn()&&!RUN.studioLost&&relLvCan()
+  &&typeof rvHear==='function';}
+function relAskSpeak(){
+ if(!relAskVoiceCan())return false;
+ var seq=++REL_LV.seq;
+ return speakStudio(REL_ASK_Q,RUN.pace,'frame',function(){
+  if(seq===REL_LV.seq)relAskListen();},function(){
+  if(seq===REL_LV.seq&&typeof status==='function')status('The voice could not ask, so the question is on the card.');});}
+function relAskListen(){
+ if(!relAskVoiceCan()||REL_LV.rec)return;
+ var SR=window.SpeechRecognition||window.webkitSpeechRecognition, rec, seq=++REL_LV.seq, heard=false;
+ try{rec=new SR();}catch(e){return;}
+ rec.continuous=false; rec.interimResults=false; rec.lang='en-US';
+ var end=function(){if(REL_LV.rec===rec)relLvStop();};
+ var wait=setTimeout(end,REL_ASK_WAIT_MS);
+ rec.onresult=function(e){if(seq!==REL_LV.seq||heard)return;
+  for(var i=e.resultIndex;i<e.results.length;i++){
+   if(!e.results[i].isFinal)continue;
+   heard=true; clearTimeout(wait); var a=e.results[i][0]; end();
+   var h=rvHear(a.transcript,a.confidence);
+   if(!h.ok){if(h.say&&typeof status==='function')status(h.say); return;}
+   if(h.skip)relAskSkip(); else relAnswer(h.answer);
+   return;}};
+ rec.onerror=function(e){if(seq!==REL_LV.seq)return; clearTimeout(wait); end();
+  var code=(e&&e.error)||'unknown';
+  if(code==='not-allowed'&&typeof status==='function')status('Answering aloud needs microphone permission. The question is on the card.');};
+ rec.onend=function(){if(seq!==REL_LV.seq)return; clearTimeout(wait); end();};
+ REL_LV.rec=rec;
+ try{rec.start();}catch(e){clearTimeout(wait); REL_LV.rec=null;}}
 function relCoolDown(){
  if(relQuickBlocked(true)||RUN.done)return;
+ /* the lines have stopped, so a word heard from here marks none of them */
+ relLvStop();
+ /* the question the rest ends on is fetched now, while the voice is known
+    to be answering, so five minutes later it does not wait on the network
+    (plan R4.4's warm at Begin, moved to the last moment the run is sure of
+    the voice) */
+ if(RUN.lv&&relVoiceOn()&&!RUN.studioLost&&typeof studioWarm==='function')studioWarm(REL_ASK_Q,'frame');
  /* the run is being settled here, so a reload must not settle it again */
  relJournalClear(RUN.jpid||(CURP&&CURP.id));
  /* Until the one durable write succeeds, treat every release mutation as
@@ -2216,7 +2414,7 @@ function relResume(){
    +(RUN.rerun?'.':', and you were charged only for those.'));}
  return !!RUN.saved;}
 /* a card closed while its rest is still running is a rest left (relOutcome) */
-function relClose(){relJournalClear(RUN.jpid);if(relResting())relOutcome({cooldown:'left'},true);if(typeof qrJourneyClose==='function')qrJourneyClose();relReviewedDispose();relHvStop();relHush();relTicker(false);RUN.open=false;RUN.phase='idle';RUN.paused=false;relRender();render();}
+function relClose(){relJournalClear(RUN.jpid);if(relResting())relOutcome({cooldown:'left'},true);if(typeof qrJourneyClose==='function')qrJourneyClose();relReviewedDispose();relHvStop();relLvStop();relHush();relTicker(false);RUN.open=false;RUN.phase='idle';RUN.paused=false;relRender();render();}
 /* ============================================================
    THE SEAT TONE FOLLOWS THE CARD.
 
@@ -2330,7 +2528,7 @@ function relAudioControls(){
   +'<label class="rel-voice-field"><span>'+unp('Acoustic volume')+'</span><input type="range" id="reltonevolume" min="0" max="100" value="'+Math.round(relAudioVolume('toneVolume')*100)+'"></label>';
  if(relVoiceCan())fields+='<label class="rel-voice-field"><span>'+unp('Narration volume')+'</span><input type="range" id="relvoicevolume" min="0" max="100" value="'+Math.round(relAudioVolume('voiceVolume')*100)+'"></label>';
  return fields?'<div class="rel-voice-box"><div class="rel-voice-tools">'+fields+'</div></div>':'';}
-function relSwitches(n){return relVoiceRow()+relToneRow(n)+relBuzzRow()+relRestRow()+relAudioControls();}
+function relSwitches(n){return relVoiceRow()+relLvRow()+relToneRow(n)+relBuzzRow()+relRestRow()+relAudioControls();}
 /* ============================================================
    THE LIST, IN FRONT OF THE PERSON. His words, 27 September: "For
    the letting go of believing list and the reframes, it needs to be
@@ -4185,6 +4383,12 @@ function relResults(){
   +'<div class="rel-node rel-rs-hero">'+(RUN.halted?'':'Congratulations. ')
   +'You released '+t.said+(t.said===1?' line':' lines')+' and recharged '+t.put+'.</div>'
   +relEndNote()+relGiftEnd();
+ /* 1b. WHAT CHANGED, BEFORE ANY FIGURE, 5 December (plan R3.6). It sat at
+    5, under left and right, the bank and vault, the shadow weight and CQ,
+    so the person was shown the model's account of the run and then asked
+    for their own. Asked here, under the line that says only what was said,
+    the answer is the body's and not a reading of the numbers below it */
+ out+=relAskHtml();
  /* "NEW MARK" WAS A CLAIM THE RECORD CANNOT MAKE. marksNew is what the ladder
     reads after this run and did not read before it, and nothing stores a mark
     once earned (TDD v3 1.2, unbuilt), so a mark held last week, lost when an
@@ -4231,8 +4435,7 @@ function relResults(){
   +(RUN.rerun?'<div class="rel-rs-s" data-say="reading">A rerun opens no new lines, so it lifted nothing.</div>':''));
  else if(RUN.cq0!=null)out+=relSect('Your CQ','<div class="rel-clock" id="relrscq"><div class="rel-fig"><span>CQ</span><b>\u2013</b></div></div>'
   +'<div class="rel-rs-s" data-say="empty">Not read yet, because no law is answered. Answer one and each new line you open lifts it.</div>');
- /* 5. what changed, the TDD's own question, unchanged */
- out+=relAskHtml();
+ /* 5. what changed moved to 1b, above every figure, 5 December */
  /* 5b. the lines bookmarked on the run, round QQ */
  out+=relBooksHtml();
  /* 6. why this ran, and what it carried */
@@ -4620,7 +4823,7 @@ function relRender(){
  if((b=document.getElementById('relpause')))b.onclick=function(){
   RUN.paused=!RUN.paused;
   /* the elapsed clock stops with the run and does not count the pause */
-  if(RUN.paused){RUN.pauseAt=Date.now();relHush();relRender();}
+  if(RUN.paused)relPauseNow();
   else {if(RUN.pauseAt)RUN.pausedMs+=Date.now()-RUN.pauseAt; RUN.pauseAt=0;
    /* A deliberate Play press retries a failed voice at the current step. */
    if(relListenMode())RUN.studioLost=false;
@@ -4675,4 +4878,11 @@ function relRender(){
  if((b=document.getElementById('reltonevolume')))b.onchange=function(){relAudioSet('toneVolume',Math.max(0,Math.min(1,+this.value/100)));bedVolume(relAudioVolume('toneVolume'));};
  if((b=document.getElementById('relvoicevolume')))b.onchange=function(){relAudioSet('voiceVolume',Math.max(0,Math.min(1,+this.value/100)));studioVolume(relAudioVolume('voiceVolume'));};
  if((b=document.getElementById('relbuzz')))b.onclick=function(){uiSet('buzz',!relBuzzOn());relRender();};
- if((b=document.getElementById('relrestsw')))b.onclick=function(){uiSet('restoff',relRestOn());relRender();};}
+ if((b=document.getElementById('relrestsw')))b.onclick=function(){uiSet('restoff',relRestOn());relRender();};
+ /* MARK BY VOICE, this run only. Off stops listening at once. On opens the
+    microphone at Begin, or now if the lines are already playing */
+ if((b=document.getElementById('rellv')))b.onclick=function(){
+  RUN.lv=!RUN.lv;
+  if(!RUN.lv)relLvStop();
+  else if(RUN.open&&(RUN.phase==='welcome'||RUN.phase==='opening'||RUN.phase==='run'))relLvStart();
+  relRender();};}

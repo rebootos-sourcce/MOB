@@ -269,6 +269,12 @@ function earClose(){
 /* HALT. End pressed. The only mark whose pitch goes nowhere. */
 function earHalt(){
  tone({f0:330,a:6,ms:260,lp:1200,peak:0.05,pan:0});}
+/* KEEP. A line marked Heavy by a spoken word during the run (relLvHeard,
+   ui/release.js). The one acknowledgement a voice mark gets, because nothing
+   is spoken back over the narrator: a short high note, quieter than TURN and
+   centred, so it reads as a tick on the line and not a change of side. */
+function earKeep(){
+ tone({f0:988,a:8,ms:140,lp:2600,peak:0.04,pan:0});}
 
 /* THE BODY HALF OF THE SAME MARK. navigator.vibrate exists on Android Chrome
    and not on iOS Safari, and a desktop browser carries the method with no
