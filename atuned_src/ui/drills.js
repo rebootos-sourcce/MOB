@@ -218,6 +218,20 @@ function runDrillRail(o){
  rdShell(h);}
 function runDrill(o){
  if(!o){rdClose();return;}
+ /* A CHILD EMOTION IS NOT A PATTERN, 5 December. The owner, live: "if I
+    select the word sad, for example, it doesn't update. So the insight
+    panel is broken." The Field's nine fetter beads (wheel.js, THE NINE
+    FETTERS) push their CHILD row as the hit's o with kind 'fet', so a press
+    on Sad came through hitPress's pattern tail into here. Nothing below
+    reads a fetter: leaves() hands back the CHILD row itself as the only
+    leaf, addrRow sends it to crbNode, and crbNode reads n.b.toLowerCase()
+    off a row that has a seat and no band. That threw before rdShell, so
+    insTake never ran, the reading kept the last selection, and render()
+    after the press never ran either. Measured on Lance 15 at 1600: Sad,
+    Fear and Shame each pinned and each left Insight on the saboteur picked
+    before. runFetterDrill already exists, announces 'fet' through insDoor,
+    and engine/insight.js already reads that kind, so a fetter goes there. */
+ if(o.kind==='fet'){runFetterDrill(o);return;}
  /* THE RAIL'S CARD IS IDENTITY ONLY, 18 November: the name, the kind and the
     percent, and the addresses under it as rows that open the address drill.
     What it used to print beyond that, The opposite, What happens, The

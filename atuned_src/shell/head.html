@@ -1492,6 +1492,24 @@ body.tab-energy #lpanel.panel.sc::after{display:none}
    foot) in 867px of room at 1600x1000, so the room was already enough
    and nothing here was cut to make it close. */
 body.tab-field #lpanel.panel.sc::after{display:none}
+/* THE RIGHT RAIL, THE SAME FIX, 5 December. His words, live: "get rid of
+   that scroll bar on the right hand side of the insight panel." Measured on
+   Lance 15 at 1600x1000 before this: with nothing picked the rail's real
+   content was 793px in 867px of room, and the bar was there anyway, because
+   this 88vh tail alone took scrollHeight to 1686. The tail serves a pressed
+   header that has to travel to the top, and the right rail has had no
+   header to press since the stack and its folds went on 30 November (the
+   panel cannot close, tests/insightrail.js NOSTACK), so it goes here the way
+   it went on the three left rails above. That alone empties the idle rail of
+   any scroll at all. A picked pattern is different and real: the reading,
+   its Chain and the Selection card measured 2436px, which no tail removal
+   makes fit, so the rail still scrolls under the wheel, a trackpad, touch
+   and the keyboard, nothing in it is clipped, and only the bar he named is
+   not drawn. Desktop only by construction: under 1181 .panel.sc is
+   overflow:visible and the page scrolls, not the rail. */
+#rpanel.panel.sc::after{display:none}
+#rpanel.panel.sc{scrollbar-width:none}
+#rpanel.panel.sc::-webkit-scrollbar{display:none}
 .panel.sc::-webkit-scrollbar{width:6px}
 .panel.sc::-webkit-scrollbar-thumb{background:var(--edge-2);border-radius:3px}
 
