@@ -2572,7 +2572,20 @@ function srcLineOk(line,ctx){
   (ctx.asked||[]).join('\u0002'),ctx.ledger&&ctx.ledger===SRC_LEDGER?SRC_LEDGER_K:(ctx.ledger?'L':'')].join('\u0000');
  if(SRC_LINE_SEEN.hasOwnProperty(k))return SRC_LINE_SEEN[k];
  if(++SRC_LINE_SEEN_N>600){SRC_LINE_SEEN={}; SRC_LINE_SEEN_N=1;}
- var r=srcVetLine(s,ctx);
+ /* THE HISTORY SENTENCE IS THE ENGINE'S OWN FACT, NOT A FREE CLAIM, 5
+    December. srcHistoryLine appends SRC_HISTORY_SAY.connected only once
+    srcConfirmedStoryAddresses has already found the repeat across the
+    person's own entries, a boundary of its own, already tested
+    (tests/source-alpha-flow.js). Checks 6, 7 and 17 (engine/qcheck.js)
+    exist to stop free text from naming an unsupported pattern, and the
+    word "pattern" inside that fixed sentence is not that; this collided
+    for the first time the moment Stage 5's universal line check landed
+    (c5ed519, 4 December), holding the sentence off every turn that earned
+    it. Only the line in front of the suffix is read against the ten
+    points, exactly as a known-safe crisis line (srcLineSafeSay, above) is
+    read whole rather than word by word. */
+ var hist=srcHistorySuffix(s), base=hist?s.slice(0,s.length-hist.length).trim():s;
+ var r=srcVetLine(base,ctx);
  SRC_LINE_TALLY.checked++;
  if(!r.ok){SRC_LINE_TALLY.held++;
   r.fails.forEach(function(f){SRC_LINE_TALLY.rules[f.n]=(SRC_LINE_TALLY.rules[f.n]||0)+1;});}
@@ -3098,6 +3111,13 @@ function srcLatestUserTurn(){
  }
  return null;
 }
+/* THE TWO SENTENCES SRC_HISTORY_LINE MAY APPEND, named so srcLineOk can tell
+   this fixed, already-boundary-checked text apart from a line Source AI
+   composed freely. Each fires only once srcConfirmedStoryAddresses or
+   srcCheckingHistory has already found the repeat across the person's own
+   entries, a boundary of its own, opt-in and grant-checked above. */
+var SRC_HISTORY_SAY={connected:' This connects to a pattern you confirmed in an earlier entry.',
+ checking:' You’ve described checking in another entry, too.'};
 function srcHistoryLine(row){
  if(!row||row!==srcLatestUserTurn()||srcSafe(ST_TEXT)||!srcHistoryAllowed(SRC_HISTORY_GRANT))return '';
  var record=SRC_HISTORY_PROFILE, verdictKey=JSON.stringify(SRC_VERDICTS);
@@ -3107,8 +3127,18 @@ function srcHistoryLine(row){
   var checking=!Object.keys(storyDeclinedSeats(SRC_VERDICTS)).length&&srcCheckingHistory(row.t,record,true);
   hit=SRC_HISTORY_READ={row:row,verdictKey:verdictKey,connected:kept.length>0,checking:checking};
  }
- if(hit.connected)return ' This connects to a pattern you confirmed in an earlier entry.';
- return hit.checking?' You’ve described checking in another entry, too.':'';
+ if(hit.connected)return SRC_HISTORY_SAY.connected;
+ return hit.checking?SRC_HISTORY_SAY.checking:'';
+}
+/* the fixed suffix at the end of a line, if any, matched by identity and
+   nothing looser, the same precedent as srcLineSafeSay below for CRISIS_SAY */
+function srcHistorySuffix(s){
+ var keys=Object.keys(SRC_HISTORY_SAY);
+ for(var i=0;i<keys.length;i++){
+  var suf=SRC_HISTORY_SAY[keys[i]];
+  if(s.length>suf.length&&s.slice(s.length-suf.length)===suf)return suf;
+ }
+ return '';
 }
 function srcPaint(){
  srcVoiceReconcilePeer();
