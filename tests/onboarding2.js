@@ -661,7 +661,7 @@ console.log('\n=== what changed: every answer kept across a reload, Skip and lea
   if(how==='skip'){
    const sk=await page.evaluate(()=>({said:(document.getElementById('relsaid')||{}).textContent||'',
     ev:((CURP.practice&&CURP.practice.evidence)||[]).length}));
-   ok(/Skipped\. Nothing was recorded\./.test(sk.said)&&sk.ev===0,tag+': the card says nothing was kept, and nothing was: "'+sk.said+'", evidence '+sk.ev);}
+   ok(/Skipped\. No answer was recorded\./.test(sk.said)&&sk.ev===0,tag+': the card says no answer was kept, and none was: "'+sk.said+'", evidence '+sk.ev);}
   await page.reload({waitUntil:'load'}); await booted(page);
   const back=await page.evaluate(q=>{
    const ev=((CURP.practice&&CURP.practice.evidence)||[]).filter(e=>e.metric==='release_verification');

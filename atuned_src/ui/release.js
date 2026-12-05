@@ -133,9 +133,21 @@ var OPENING=['Each line names one pattern. Repeat it in thought as it lands.'];
    gates), and holds the closing of the run that is open: relPick sets it to
    the planned run's closing so the clock can price it before Begin, and
    relCoolDown sets it again to what the run actually did. */
-var REL_REST='Now rest for two minutes. Stay with what your body is doing.';
+/* FIVE MINUTES, 5 December (the board's cooldown-five, after DECISIONS.md
+   3 December, "the tone keeps sounding through the five-minute rest"). The
+   rest was two minutes from round QH; the plan and his ruling name five, so
+   the clock and the sentence move together, as the paragraph above says they
+   must. onboard.js reads the length off REL_SETTLE_S and follows on its own.
+   It can be turned off (relRestOn, below), and its end is heard once. */
+var REL_REST='Now rest for five minutes. Stay with what your body is doing.';
 var COOLING=[REL_REST];
-var REL_SETTLE_S=120;
+var REL_SETTLE_S=300;
+/* THE REST IS ON UNLESS THE PERSON TURNED IT OFF. The stored fact is the off
+   (ui.restoff, engine/schema.js), sfxoff's shape, so a record written before
+   the switch keeps the rest. Off, the run lands on its results after the
+   write, the closing does not tell them to rest, and the session's outcome
+   says the rest was skipped, because it was, by their own setting. */
+function relRestOn(){return !(typeof CURP!=='undefined'&&CURP&&CURP.ui&&CURP.ui.restoff);}
 /* a list said the way a person says one: a, b and c */
 function relAnd(a){
  return a.length<2?(a[0]||''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];}
@@ -168,7 +180,7 @@ function relClosing(t,halted){
  var out=[halted?'You ended early. You released '+n+u+'.'
   :'Congratulations. You finished your release: '+n+u+'.'];
  var rf=relReframeSay(t&&t.ref); if(rf)out.push(rf);
- out.push(REL_REST);
+ if(relRestOn())out.push(REL_REST);
  return out;}
 /* THE DOSE, AS HE NAMES IT. "Do you want to release 25 left and right, 50 left
    and right, or 100 left and right." Three quick picks beside the number
@@ -518,6 +530,11 @@ function relOpp(n){
    to the next run that is not a mini one, because RUN.dose outlives a run and
    a first release must not leave every later release at one line a block. */
 function relPick(nodeIds,from){
+ /* another run picked over a rest still running leaves that rest, said on
+    the session it belonged to before RUN.id moves (relOutcome) */
+ if(relResting())relOutcome({cooldown:'left'},true);
+ /* a new pick is a deliberate act, so a run left journalled is not settled */
+ relJournalClear(RUN.jpid); RUN.jpid=null;
  relReviewedDispose();
  /* a new run is a new session: a microphone still listening for the last
     card's row would mark a pattern this run never presented */
@@ -881,6 +898,8 @@ function relStep(){
   return;
  }
  relBoundary();
+ /* where the walker stands, kept against a reload (relJournal) */
+ relJournal();
  relRender();
  /* raw is how long the line takes to say, and is what the quarter test below
     judges a voice by. est is how long the card holds it, which on the list is
@@ -1259,7 +1278,13 @@ function relSecond(){
  if(s)s.textContent=relMMSS(left);
  relTopSync();
  if(d)d.setAttribute('stroke-dashoffset',(parseFloat(d.getAttribute('stroke-dasharray'))*(1-left/REL_SETTLE_S)).toFixed(1));
- if(left<=0){RUN.settled=true; relTicker(false); relRender();}}
+ if(left<=0){RUN.settled=true; relTicker(false); relOutcome({cooldown:'full'},true);
+  /* THE END OF THE REST IS HEARD, ONCE. Five minutes with the eyes closed
+     needs a way to know they are over that is not looking at the screen. The
+     room argument lets it through the release's own hold, as the write's own
+     sound does; sfx's gap keeps it to one. */
+  if(typeof sfx==='function')sfx('done',true);
+  relRender();}}
 /* ============================================================
    WHAT THIS RUN REACHED, AND ONLY THAT. His words: "the person
    should get a badge or reward ... tied to the number of releases
@@ -1483,7 +1508,10 @@ function relGiftEnd(){
    them writes, because none of them is an answer, and the audit's scope
    asks for "a way past it that records nothing". Why the record does not
    hold a "skipped" is written at RV_METRIC in engine/practice.js. Skip says
-   on the card that nothing was kept, so the press is never silent.
+   on the card that no answer was kept, so the press is never silent. Since 5
+   December Skip, and leaving during the rest, do write one line, on the hit
+   log and never in practice: how the session ended (relOutcome, below). That
+   is a fact about the session, not an answer, and practice still holds none.
 
    One answer per run. Evidence is history, so a pressed answer is not
    rewritten; the next release is asked again.
@@ -1496,7 +1524,7 @@ function relAskHtml(){
      card itself. relAnswer says which. */
   +'<div class="rel-sub" id="relsaid">'+(RUN.said?'You said: '+esc(RV_SAY[RUN.said]||RUN.said)+'. '
     +(RUN.saidSaved===false?'This browser would not save it, so it is not on your record.':'Kept on your record.')
-   :'Skipped. Nothing was recorded.')+'</div></div>';
+   :'Skipped. No answer was recorded.')+'</div></div>';
  return '<div class="rel-ask" id="relask"><div class="pm-eye" id="relaskh">What changed?</div>'
   +'<div class="seg" role="group" aria-labelledby="relaskh">'+RV_ANSWERS.map(function(k){
     return '<button type="button" data-relsaid="'+k+'" aria-pressed="false">'+esc(RV_SAY[k])+'</button>';}).join('')
@@ -1512,6 +1540,8 @@ function relAnswer(k){
   if(typeof status==='function')status('Your answer was not kept. '+(r.errs[0]||''),'fail');
   return false;}
  CURP.practice=r.P; RUN.said=k;
+ /* the session's outcome rides this press's one save (relOutcome) */
+ relOutcome({verify:'answered'},false);
  var saved=pSave(); RUN.saidSaved=saved;
  if(!saved&&typeof status==='function')
   status('This browser would not save. Your answer is on this card and not on your record.','fail');
@@ -1520,11 +1550,51 @@ function relAnswer(k){
  if(RUN.open&&RUN.phase==='done')relRender();
  if(typeof loopRepaint==='function')loopRepaint();
  return true;}
-/* Skip: writes nothing, and says so on the card */
+/* Skip: writes no answer, and says so on the card. Since 5 December it puts
+   the fact that the check was skipped on the session (relOutcome, below),
+   which is the hit log and not practice: RV_METRIC's reason for practice
+   holding no "skipped" is untouched, and the card's line moved from "Nothing
+   was recorded", which that write made untrue, to "No answer was recorded",
+   which is still exactly true. */
 function relAskSkip(){
  if(!RUN.ask||RUN.said||RUN.skip)return;
  RUN.skip=true;
+ relOutcome({verify:'skipped'},true);
  if(RUN.open&&RUN.phase==='done')relRender();}
+/* ============================================================
+   HOW THE SESSION ENDED, ON THE SESSION, 5 December (plan R3.5). The
+   engine's outcome line (relHitOutcome, engine/relhit.js) was built with
+   the undo void and nothing here called it, so a release whose rest was
+   skipped and whose check was skipped read on the record exactly like one
+   sat through and answered. Each real end now writes its line:
+
+     the rest      full     the two minutes ran out (relSecond)
+                   skipped  the rest was skipped from its own button
+                   left     the card was closed, or another run picked,
+                            while the rest was still running
+     the check     answered an answer was kept (relAnswer)
+                   skipped  Skip was pressed (relAskSkip)
+
+   The rest's line also says where the session came from, release or rerun.
+   Only for a run the record kept (RUN.saved): a refused save restored the
+   record without the session, and the engine refuses an outcome for a
+   session it does not hold. A line that changes nothing is a no op in the
+   engine and saves nothing here. save false leaves the write to the caller's
+   own save, relAnswer's, so one press is one write. A refused save puts the
+   hit log back, the class relHitLand closes for a mark, and says so.
+   ============================================================ */
+function relOutcome(f,save){
+ if(typeof relHitOutcome!=='function'||!CURP||!RUN.id||!RUN.saved)return null;
+ var before=null;
+ try{before=CURP.relhit?JSON.stringify(CURP.relhit):null;}catch(e){before=null;}
+ if(f.cooldown)f.origin=RUN.rerun?'rerun':'release';
+ var r=relHitOutcome(CURP,RUN.id,f);
+ if(!r.ok||r.noop||!save)return r;
+ if(!pSave()){
+  if(before===null)delete CURP.relhit; else CURP.relhit=JSON.parse(before);
+  if(typeof status==='function')status('This browser would not save how this release ended.','fail');
+  return {ok:false, unsaved:true};}
+ return r;}
 /* ============================================================
    HIT, HOLD, NOT A HIT. The one host writer for engine/relhit.js.
 
@@ -1710,13 +1780,15 @@ function relHvHeard(text,conf){
  REL_HV.pat=x.id; REL_HV.say=''; relHvPaint();}
 function relCoolDown(){
  if(relQuickBlocked(true)||RUN.done)return;
+ /* the run is being settled here, so a reload must not settle it again */
+ relJournalClear(RUN.jpid||(CURP&&CURP.id));
  /* Until the one durable write succeeds, treat every release mutation as
     tentative. If it fails, restore the in-memory profile too, otherwise a
     later unrelated save could persist the failed release without its history. */
  var recordBefore=null, recordObject=CURP;
  try{ if(recordObject)recordBefore=JSON.stringify(recordObject); }catch(e){recordBefore=null;}
  /* where the walker stood, read before the phase moves off the list */
- var tally=relCounts();
+ var tally=relCounts(), heard=relHeardPos();
  var settlement=relSettlementSlice(), planN=settlement.planN, reach=settlement.reach;
  RUN.done=true; RUN.phase='done';
  relHush();
@@ -1791,8 +1863,8 @@ function relCoolDown(){
     before anything reads the queue or the plan: the meter below, the write
     at every address, the log and the hits all read these two, so cutting
     them here is what keeps the money, the field and the card agreeing. An
-    address with at least one line said is written whole, because the engine
-    has one write per address and no half way state, and the book's own
+    address with at least one line said is written by the share of its keys
+    reached since 5 December (relWritePart, below), and the book's own
     reason for End still running the cooldown holds for an opened address:
     the space has to be filled whichever way the run ended. An address the run
     never reached is not written and not charged. A run that reached its end
@@ -1805,6 +1877,10 @@ function relCoolDown(){
     relReached narrows the queue when the run is planned; this is the guard
     for any route that reaches here with a queue wider than its plan. */
  var reached={}; settlement.keys.forEach(function(k){reached[String(k).split(':')[0]]=1;});
+ /* WHAT EACH ADDRESS WAS PLANNED AND WHAT IT REACHED, by half, read off the
+    plan before it is cut (relShare, below), so the write can credit the
+    keys reached and not the address whole */
+ var share=relShare(RUN.plan||[],settlement.keys);
  RUN.queue=RUN.queue.filter(function(n){return reached[n.i];});
  RUN.plan=settlement.keys.slice();
  /* what the finished card reports, fixed here: the two counts where the list
@@ -1828,7 +1904,18 @@ function relCoolDown(){
  var freed=0;
  RUN.queue.forEach(function(n){
   var w0=n.sq*10;                                   /* weights are 0 to 100 here */
-  var m=relWrite(RUN.queue,n,w0);
+  /* BY THE KEYS REACHED, 5 December (plan R3.2). This was relWrite, whole,
+     for every address with one line said, which the comment at END CHARGES
+     WHAT WAS REACHED above justified by the engine having "one write per
+     address and no half way state". relWritePart is that half way state:
+     the charge half scaled by the release keys reached at this address, the
+     install half by the reframe keys, so an End after the first release line
+     no longer writes the whole release and the whole reframe, and an End
+     before any reframe installs nothing. A run said to its end reaches every
+     key, both factors are one, and relWritePart leaves exactly what relWrite
+     wrote, which tests/relflagship.js holds byte for byte. */
+  var sh=share[n.i]||{lim:{r:1,of:1},tru:{r:1,of:1}};
+  var m=(typeof relWritePart==='function')?relWritePart(RUN.queue,n,w0,sh.lim,sh.tru):relWrite(RUN.queue,n,w0);
   freed+=Math.abs(m.d);
   /* a line marked heavy during the run marks its address Heavy before the
      finished card is drawn. The person already said the body answered there,
@@ -1867,10 +1954,31 @@ function relCoolDown(){
      which refuses any key the record has not opened and writes nothing else:
      a mark never costs, and never opens a line. A refusal is said, because a
      mark the person made that was not kept is a write that failed. */
-  RUN.kept=(typeof meterHeavy==='function')?meterHeavy(CURP,relHeavyKeys()):null;
+  /* EXACTLY, 5 December (plan R3.1). The positions heard go on the said
+     ledger first, because a pass says sentences that were never a head line
+     and are not in unique, and the engine marks only what was opened or said.
+     The ledger costs nothing: planAllowance reads unique and never said. Then
+     each mark goes in with its own words (relHeavyMarks), so two passes of one
+     block are two marks and neither is shown later as the head's words. */
+  RUN.heard=(typeof meterSaidMark==='function')?meterSaidMark(CURP,heard):null;
+  /* A RERUN TAKES OFF WHAT IT SAID TO THE END AND LEFT UNMARKED, 5 December
+     (plan R3.9). meterHeavyWithdraw was built with its ruling and nothing
+     called it, so a mark stayed heavy for ever however many reruns went past
+     it without it landing. Here, at the one place a rerun is committed, and
+     before the marks are written: a position this rerun heard to the end
+     and the person marked again stays (kept), one heard and unmarked comes
+     off with this session and the reason stamped on its history, and one the
+     rerun stopped before is not in heard and keeps its mark, because "said it
+     and it did not land" and "stopped before it" are different answers. A
+     new run never withdraws: only a rerun is the person going back over
+     what they marked. A withdrawn mark comes back only as a new mark citing
+     its run (meterHeavyMark), never by being quietly put back. */
+  RUN.withdrawn=(RUN.rerun&&typeof meterHeavyWithdraw==='function')
+   ?meterHeavyWithdraw(CURP,heard,relHeavyKeys(),RUN.id):null;
+  RUN.kept=(typeof meterHeavyMark==='function')?meterHeavyMark(CURP,relHeavyMarks()):null;
   if(RUN.kept&&RUN.kept.refused.length&&typeof status==='function')
    status(RUN.kept.refused.length+(RUN.kept.refused.length===1?' heavy mark was':' heavy marks were')
-    +' not kept, because the line is not open.','fail');
+    +' not kept, because the line was not said to the end.','fail');
   /* THE LIFETIME SPLIT, round LY: "total number of patterns released, total
      number of patterns installed, over the history." tally is read at the
      top of this function, before the write, off where the list actually
@@ -1998,17 +2106,22 @@ function relCoolDown(){
     your awareness inside your body". The cooldown's lines are said inside
     them. Leaving is never blocked; Done is on the card the whole time. */
  RUN.settleAt=Date.now(); RUN.settled=false; relTicker(true);
+ /* the rest turned off in the release's own switches (relRestOn): the
+    results now, and the session says the rest was skipped */
+ if(!relRestOn()&&!RUN.resumed){RUN.settled=true; relOutcome({cooldown:'skipped'},true);}
  /* WHAT CHANGED IS ASKED FROM HERE, after the write and only after it: a run
     refused on a worked example returned above and is never asked, and a run
     that wrote is asked once, on the finished card, with nothing chosen. */
- RUN.ask=!!(CURP&&RUN.queue.length&&RUN.saved); RUN.said=null; RUN.saidSaved=null; RUN.skip=false;
- relMark(RUN.halted?'halt':'close');
+ RUN.ask=!!(CURP&&RUN.queue.length&&RUN.saved&&!RUN.resumed); RUN.said=null; RUN.saidSaved=null; RUN.skip=false;
+ if(!RUN.resumed)relMark(RUN.halted?'halt':'close');
  /* THE RUN HAS ENDED, SOUNDED ONCE, AFTER THE WRITE LANDED. Here and not at the
     top: a run refused on a worked example returns above and never reaches
     this line, so a refusal is heard as the refusal and not as a finish. The
     room argument lets it through the release's own hold. */
- if(typeof sfx==='function')sfx('done',true);
- if(RUN.saved&&RUN.halted&&reach<planN&&typeof status==='function')
+ /* a run settled at boot (relResume) is not heard ending: nobody pressed
+    anything, and relResume says what was kept in its own words */
+ if(!RUN.resumed&&typeof sfx==='function')sfx('done',true);
+ if(!RUN.resumed&&RUN.saved&&RUN.halted&&reach<planN&&typeof status==='function')
   status(RUN.rerun?'Rerun ended early. A rerun costs nothing.'
    :'Release ended early. You were charged only for the lines you reached.');
  syncCh();relRender();render();
@@ -2021,7 +2134,89 @@ function relCancel(){
 /* a Quick Release journey still holding its reservation is released on the
    way out (qrJourneyClose, ui/quickrelease.js), and one already settling is
    left to finish: close() hands back the settlement in flight */
-function relClose(){if(typeof qrJourneyClose==='function')qrJourneyClose();relReviewedDispose();relHvStop();relHush();relTicker(false);RUN.open=false;RUN.phase='idle';RUN.paused=false;relRender();render();}
+/* ============================================================
+   A RUN CUT OFF BY A RELOAD IS SETTLED AS END, 5 December (plan R3.3).
+
+   Nothing reaches the record until relCoolDown, so a reload, a crash or a
+   tab closed in the middle of a list lost every line said: nothing charged,
+   which is right, and nothing kept, which is not, because the lines were
+   said. Quick Release has no journal to reuse (its settlement runs inside
+   the journey and is handed back on close), so this is the smallest one
+   that survives a reload: while the list runs, each line writes where the
+   walker stands into the browser store, under the record it belongs to, and
+   the next boot on that record runs the ordinary End over it. End is
+   already the rule for a run that stopped part way (END CHARGES WHAT WAS
+   REACHED, in relCoolDown), so a cut off run is charged, written and
+   counted exactly as if End had been pressed on that line, and nothing new
+   decides what it costs.
+
+   WHAT IT IS NOT. Not the record: it holds keys, indices and marks, never a
+   word of a story, and is removed before it is settled, so a settle that
+   throws can never settle twice. Not a resume: the card is not reopened and
+   the cooldown is not said at boot, because a full screen card arriving
+   over an app somebody just opened is a surprise, and a browser will not
+   play a sound before a press anyway. The person is told once, through
+   status(), what was kept. Not for Quick Release, which settles its own
+   journey, nor for a worked example, which runs nothing. Closing the card
+   on purpose, or picking another run, removes it, so only a run nobody
+   ended is settled.
+
+   ACROSS AN ACCOUNT SWITCH it waits. It is keyed by the id of the record the
+   run began on (RUN.jpid, set at the first line), and is settled only when
+   a boot opens that record, so a switch to another person never writes one
+   person's release onto the other.
+   ============================================================ */
+var REL_JOURNAL='source.relrun.';
+function relJournalOn(){return typeof STORE_BOUND!=='undefined'&&STORE_BOUND&&typeof STORE!=='undefined'&&!!STORE;}
+function relJournal(){
+ if(!relJournalOn()||RUN.phase!=='run'||!RUN.open||RUN.quickLimit!=null||!CURP||!CURP.id||showOnly(CURP))return;
+ if(!RUN.jpid)RUN.jpid=CURP.id;
+ if(RUN.jpid!==CURP.id)return;
+ try{STORE.set(REL_JOURNAL+RUN.jpid,JSON.stringify({v:1, id:RUN.id, pid:RUN.jpid, t:new Date().toISOString(),
+  rerun:!!RUN.rerun, first:!!RUN.first, dose:RUN.dose, plan:(RUN.plan||[]).slice(),
+  queue:(RUN.queue||[]).map(function(n){return n.i;}), idx:RUN.idx, pass:RUN.pass,
+  heavy:RUN.heavy||{}, storyT:RUN.storyT||null}));}catch(e){}}
+function relJournalClear(pid){
+ if(!relJournalOn()||!pid)return;
+ try{if(typeof STORE.remove==='function')STORE.remove(REL_JOURNAL+pid); else STORE.set(REL_JOURNAL+pid,'');}catch(e){}}
+/* the journal read back, or null for anything this file did not write: a
+   stale or hand edited entry is dropped, never settled */
+function relJournalRead(raw,pid){
+ var j; try{j=JSON.parse(raw);}catch(e){return null;}
+ if(!j||j.v!==1||j.pid!==pid||typeof j.id!=='string'||!/^[A-Za-z0-9_\-]{8,80}$/.test(j.id))return null;
+ if(!Array.isArray(j.plan)||!j.plan.length||j.plan.length>RUN_MAX)return null;
+ if(!j.plan.every(function(k){var m=/^(\d+):([LR](?:limit|truth)):(\d+)$/.exec(String(k)); return !!m&&!!BY[+m[1]]&&+m[3]<LINES_PER_CH;}))return null;
+ if(!Array.isArray(j.queue)||!j.queue.every(function(i){return BY[i]&&BY[i].cf;}))return null;
+ var dmax=REL_DOSES[REL_DOSES.length-1];
+ if(!Number.isSafeInteger(j.dose)||j.dose<1||j.dose>dmax)return null;
+ if(!Number.isSafeInteger(j.idx)||j.idx<0||j.idx>j.plan.length||!Number.isSafeInteger(j.pass)||j.pass<0||j.pass>=j.dose)return null;
+ if(!j.heavy||typeof j.heavy!=='object'||Array.isArray(j.heavy))j.heavy={};
+ return j;}
+/* THE BOOT'S ONE CALL (ui/ui.js, the step "an interrupted release"). Puts
+   the run back as it stood at its last line and presses End on it. */
+function relResume(){
+ if(!relJournalOn()||typeof CURP==='undefined'||!CURP||!CURP.id||showOnly(CURP))return false;
+ var raw=null; try{raw=STORE.get(REL_JOURNAL+CURP.id);}catch(e){return false;}
+ if(!raw)return false;
+ relJournalClear(CURP.id);
+ var j=relJournalRead(raw,CURP.id); if(!j)return false;
+ /* relPick resets every field a run carries, then the run is put back as it
+    was journalled, closed, so nothing is drawn and nothing is said */
+ relPick(j.queue,j.storyT?{story_t:j.storyT}:null);
+ RUN.open=false; RUN.id=j.id; RUN.jpid=j.pid; RUN.rerun=j.rerun; RUN.first=j.first;
+ RUN.dose=j.dose; RUN.plan=j.plan.slice(); RUN.queue=relReached(RUN.pick,RUN.plan); RUN.heavy=j.heavy;
+ RUN.phase='run'; RUN.idx=j.idx; RUN.pass=j.pass; RUN.halted=true; RUN.paused=false;
+ if(!RUN.queue.length||relReach()===0){RUN.phase='idle'; relRender(); return false;}
+ RUN.resumed=true;
+ try{relCoolDown();}finally{RUN.resumed=false; relTicker(false);}
+ if(RUN.saved){
+  relOutcome({cooldown:'left'},true);
+  if(typeof status==='function')status('Your last '+(RUN.rerun?'rerun':'release')+' stopped before its end. The '
+   +RUN.reach+' of '+RUN.planN+(RUN.planN===1?' line':' lines')+' you reached '+(RUN.reach===1?'is':'are')+' on your record'
+   +(RUN.rerun?'.':', and you were charged only for those.'));}
+ return !!RUN.saved;}
+/* a card closed while its rest is still running is a rest left (relOutcome) */
+function relClose(){relJournalClear(RUN.jpid);if(relResting())relOutcome({cooldown:'left'},true);if(typeof qrJourneyClose==='function')qrJourneyClose();relReviewedDispose();relHvStop();relHush();relTicker(false);RUN.open=false;RUN.phase='idle';RUN.paused=false;relRender();render();}
 /* ============================================================
    THE SEAT TONE FOLLOWS THE CARD.
 
@@ -2120,6 +2315,10 @@ function relVoiceRow(){
   +'<option value="guided"'+(!relListenMode()?' selected':'')+'>Guided</option>'
   +'<option value="listen"'+(relListenMode()?' selected':'')+'>Audiobook</option>'
   +'</select></label></div></div>';}
+/* the rest's own switch, beside the others that shape a run */
+function relRestRow(){
+ if(typeof accTog!=='function')return '';
+ return accTog('Rest after release','relrestsw',relRestOn(),'');}
 function relBuzzRow(){
  if(typeof buzzCan!=='function'||!buzzCan()||typeof accTog!=='function')return '';
  return accTog('Vibration','relbuzz',relBuzzOn(),'');}
@@ -2131,7 +2330,7 @@ function relAudioControls(){
   +'<label class="rel-voice-field"><span>'+unp('Acoustic volume')+'</span><input type="range" id="reltonevolume" min="0" max="100" value="'+Math.round(relAudioVolume('toneVolume')*100)+'"></label>';
  if(relVoiceCan())fields+='<label class="rel-voice-field"><span>'+unp('Narration volume')+'</span><input type="range" id="relvoicevolume" min="0" max="100" value="'+Math.round(relAudioVolume('voiceVolume')*100)+'"></label>';
  return fields?'<div class="rel-voice-box"><div class="rel-voice-tools">'+fields+'</div></div>':'';}
-function relSwitches(n){return relVoiceRow()+relToneRow(n)+relBuzzRow()+relAudioControls();}
+function relSwitches(n){return relVoiceRow()+relToneRow(n)+relBuzzRow()+relRestRow()+relAudioControls();}
 /* ============================================================
    THE LIST, IN FRONT OF THE PERSON. His words, 27 September: "For
    the letting go of believing list and the reframes, it needs to be
@@ -2202,14 +2401,66 @@ function relHeavyAt(n,reviewedStep){
    if(reviewed&&!st)missing=true;
    if(st&&out.indexOf(st.text)<0)out.push(st.text);});
  return missing?null:out;}
-/* THE LINE KEYS BEHIND THE MARKS. A mark is plan index and pass, and a pass is
-   one more saying of the same line, so the record keeps the line and not the
-   saying: the plan's key at that index, once each, in plan order. */
-function relHeavyKeys(){
+/* THE MARKS AS THE RECORD KEEPS THEM, ONE PER POSITION, 5 December (plan
+   R3.1). This was relHeavyKeys and it folded every mark to the plan key at its
+   index, on the reasoning that a pass is one more saying of the same line.
+   That stopped being true on 1 December, when a pass started walking the card
+   (relPassAt): pass 4 and pass 7 of one block are two different sentences,
+   and the fold kept one mark on the head line, whose words neither of them
+   were. Each mark is now the position it was said at (meterPosKey), with the
+   words that were on the screen at that moment, the pile it was swiped to and
+   this run's id, handed to meterHeavyMark. Two passes that land on the same
+   position (a dose over fifty comes round the card) are one mark, and the
+   first one stands, which is the engine's own rule for a mark made twice. A
+   mark on an index past the run's reach has no entry in the cut plan and is
+   dropped here, as it always was. */
+function relHeavyMarks(){
+ var out=[], seen={};
+ Object.keys(RUN.heavy||{}).map(function(k){return String(k).split(':').map(Number);})
+  .sort(function(a,b){return a[0]-b[0]||a[1]-b[1];})
+  .forEach(function(ip){
+   var at=relAt(ip[0]); if(!at||!at.n)return;
+   var key=(typeof meterPosKey==='function')?meterPosKey(at.key,ip[1]):null;
+   var st=relStepAt(at,ip[1]);
+   if(!key||!st||seen[key])return; seen[key]=1;
+   out.push({key:key, x:st.text, sid:RUN.id||null, pile:relPileOf(RUN.heavy[ip.join(':')])});});
+ return out;}
+/* the position keys behind the marks, in the same order, for a reader that
+   wants the keys and not the words */
+function relHeavyKeys(){return relHeavyMarks().map(function(m){return m.key;});}
+/* EVERY POSITION HEARD TO THE END, read off where the walker stood, the same
+   arithmetic relCounts uses for lines said: every pass of an index behind the
+   walker, and the passes before the live one at its own index. The live pass
+   was on the screen and not finished, so it is not heard. Read in relCoolDown
+   before the phase moves off the list, and handed to meterSaidMark so a mark
+   on a pass has a said position under it (meterHeavyWhy refuses a mark on a
+   sentence the record never opened or said). One exception, the live pass
+   when the person marked it: they read it and said it was heavy before End,
+   and refusing that mark as unsaid would tell them their own mark was not
+   kept, which before this change it always was (the fold kept it as the
+   block's head). */
+/* EACH ADDRESS'S SHARE OF ITS OWN PLAN THAT WAS REACHED, by half: lim is the
+   release keys, tru the reframe keys, each {r, of}, the shape relWritePart
+   takes. A run that reached every key is one at every address, both halves,
+   whatever the plan held: a plan the cap cut to release keys only still
+   wrote relWrite's whole install before this, and a finished run must keep
+   writing exactly that. Only a run cut short is scaled. */
+function relShare(plan,keys){
+ var out={}, whole=keys.length>=plan.length, got={};
+ keys.forEach(function(k){got[k]=1;});
+ plan.forEach(function(k){
+  var b=String(k).split(':'), a=b[0];
+  var s=out[a]||(out[a]={lim:{r:0,of:0},tru:{r:0,of:0}});
+  var h=/truth$/.test(b[1]||'')?s.tru:s.lim;
+  h.of++; if(got[k])h.r++;});
+ if(whole)Object.keys(out).forEach(function(a){out[a]={lim:{r:1,of:1},tru:{r:1,of:1}};});
+ return out;}
+function relHeardPos(){
  var out=[], P=RUN.plan||[];
- Object.keys(RUN.heavy||{}).map(function(k){return +String(k).split(':')[0];})
-  .sort(function(a,b){return a-b;})
-  .forEach(function(i){var k=P[i]; if(k&&out.indexOf(k)<0)out.push(k);});
+ if(RUN.phase!=='run'||typeof meterPosKey!=='function')return out;
+ P.forEach(function(k,i){
+  var said=i<RUN.idx?RUN.dose:(i===RUN.idx?RUN.pass+((RUN.pass>0&&(RUN.heavy||{})[i+':'+RUN.pass])?1:0):0);
+  for(var p=0;p<said;p++){var q=meterPosKey(k,p); if(q&&out.indexOf(q)<0)out.push(q);}});
  return out;}
 /* ============================================================
    SWIPE EITHER WAY, round QM. His words: "I can flag which patterns felt
@@ -4163,7 +4414,7 @@ function relRender(){
    body:'<div class="rel-stage"><div class="pm-eye">Released</div>'+relClosingCol()+relSettle()+relEndNote()+'</div>'
     /* the voice can still be silenced while the closing is being said */
     +(RUN.cool<COOLING.length?'<div class="rel-sws">'+relVoiceRow()+'</div>':''),
-   foot:'<button class="btn" id="relrest">Skip the two minutes</button><button class="btn" id="relclose">Done</button>'});
+   foot:'<button class="btn" id="relrest">Skip the rest</button><button class="btn" id="relclose">Done</button>'});
  } else if(RUN.phase==='done'){
   /* THE RESULTS, the screen he called congratulations, see relResults. "A
      release empties the story, that's gone." Struck by him at round IG, with
@@ -4306,7 +4557,8 @@ function relRender(){
     for two minutes" said over the card that ends them is the voice and the
     screen disagreeing, which this file does not allow. */
  if((b=document.getElementById('relrest')))b.onclick=function(){
-  relHush(); RUN.cool=COOLING.length; RUN.settled=true; relTicker(false); relRender();};
+  relHush(); RUN.cool=COOLING.length; RUN.settled=true; relTicker(false);
+  relOutcome({cooldown:'skipped'},true); relRender();};
  /* BEGIN IS THE HAND OVER, and the press a browser needs before it will make
     a sound. The technical requirement and the ritual are the same press. */
  if((b=document.getElementById('relgo')))b.onclick=relBegin;
@@ -4413,4 +4665,5 @@ function relRender(){
  if((b=document.getElementById('relregister')))b.onchange=function(){relAudioSet('harmonic',this.value==='harmonic');relRender();};
  if((b=document.getElementById('reltonevolume')))b.onchange=function(){relAudioSet('toneVolume',Math.max(0,Math.min(1,+this.value/100)));bedVolume(relAudioVolume('toneVolume'));};
  if((b=document.getElementById('relvoicevolume')))b.onchange=function(){relAudioSet('voiceVolume',Math.max(0,Math.min(1,+this.value/100)));studioVolume(relAudioVolume('voiceVolume'));};
- if((b=document.getElementById('relbuzz')))b.onclick=function(){uiSet('buzz',!relBuzzOn());relRender();};}
+ if((b=document.getElementById('relbuzz')))b.onclick=function(){uiSet('buzz',!relBuzzOn());relRender();};
+ if((b=document.getElementById('relrestsw')))b.onclick=function(){uiSet('restoff',relRestOn());relRender();};}

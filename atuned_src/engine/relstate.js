@@ -42,6 +42,13 @@
       Release rewrites that function's reach slicing (relSettlementSlice) in
       an open branch tonight, and the wiring lands on top of it.
 
+   WIRED, 5 December. ui/release.js now calls all of it at relCoolDown: the
+   said ledger and the exact marks (relHeavyMarks, relHeardPos), the scaled
+   write (relShare into relWritePart), the rerun's withdrawal, and the
+   session's outcome lines (relOutcome, engine/relhit.js). Where a paragraph
+   above says a helper waits on Quick Release, that wait is over;
+   tests/relwire.js holds the call sites in a browser.
+
    HOST FREE. No document, no store, no clock it was not handed except as
    the default. Every writer refuses by name and changes nothing, or changes
    the record whole, the way meterHeavy does.

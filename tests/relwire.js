@@ -1,0 +1,220 @@
+/* ============================================================
+   THE RELEASE FLAGSHIP, BROWSER HALF. node tests/relwire.js
+
+   tests/relflagship.js holds the engine half of the 3 December plan, and
+   every helper it holds was built and never called: relHeavyKeys still
+   folded a mark to its block, relCoolDown still wrote every reached address
+   whole, nothing wrote a session's outcome, nothing withdrew a heavy mark,
+   and a reload mid run lost the run. This drives ui/release.js's real call
+   sites in a real Chromium, on the person's own record, and reads the record
+   afterwards, one group per item of the plan:
+
+     R3.1  two marks at two passes of one block are two exact marks, each
+           with the sentence on the screen, its generator and its pile
+     R3.2  End after part of an address writes only the part reached: the
+           charge by the release keys reached, the install by the reframe
+           keys, and nothing installed before a reframe was said
+     R3.5  the rest and the check each write their real outcome onto the
+           session: skipped, full or left, and skipped or answered
+     R3.9  a rerun said to the end withdraws a heavy mark it left unmarked,
+           keeps one it marked again, and keeps the history with its stamp
+     R3.3  a reload mid run keeps what was reached and settles it as End on
+           the next open, once
+
+   EXPECTED RED UNTIL WIRED. DONE names the groups whose wiring has landed.
+   A group not in it runs as expected red, tests/engine.js's shape: counted
+   while red, and a failure the moment it goes green, so wiring cannot land
+   without this file being told. Known bad first: every group was run as ok()
+   against the build before its wiring and failed for the reason it names.
+   ============================================================ */
+const {chromium}=require('playwright');
+const path=require('path');
+const FILE='file://'+path.resolve(process.env.ATUNED_FILE||'source.html')+'?dev=1';
+const DONE={r31:true, r32:true, r35:true, r39:true, r33:true};
+let PASS=0,FAIL=0,XF=0;
+const J=JSON.stringify;
+const ok=(c,m)=>{if(c){PASS++; console.log('  ok   '+m);} else {FAIL++; console.log('  FAIL '+m);}};
+const xf=(c,m)=>{if(c){FAIL++; console.log('  FAIL expected red went green, add it to DONE: '+m);}
+ else {PASS++; XF++; console.log('  red  expected: '+m);}};
+/* RELWIRE_ALL=1 runs every group as ok(), which is how the known bad run is made */
+const chk=g=>(process.env.RELWIRE_ALL||DONE[g])?ok:xf;
+const booted=async p=>{
+ try{await p.waitForFunction(()=>document.body.classList.contains('booted'),null,{timeout:15000});}catch(e){}
+ try{await p.waitForTimeout(600);
+  await p.evaluate(()=>{if(typeof OB!=='undefined'&&OB.open&&typeof obClose==='function')obClose();});
+  await p.waitForTimeout(120);}catch(e){}};
+const ev=async(page,fn,arg)=>{try{return await page.evaluate(fn,arg);}catch(e){return {err:String(e.message).split('\n')[0]};}};
+const STORY='I am afraid I will be left. When she goes quiet I panic and try to control everything, and my chest goes tight.';
+/* the person's own record with a story on it, and a run picked at a dose of
+   four on the heaviest addresses, parked on the list with no timer running,
+   so a group moves the walker by hand and calls the real writer */
+const SETUP=`window.__relSetup=function(dose,n,ids){
+ loadP(0);
+ if(!window.__relStory){ST_TEXT=${J(STORY)}; ST_PARSED=parseStory(ST_TEXT); stCommit(); window.__relStory=1;}
+ compute();
+ var pick=ids||W.filter(function(x){return x.cf&&x.sq>=1;}).sort(function(a,b){return b.sq-a.sq;}).slice(0,n||1).map(function(x){return x.i;});
+ relPick(pick); RUN.dose=dose; RUN.plan=relPlan(); RUN.queue=relReached(RUN.pick,RUN.plan);
+ relTicker(false); clearTimeout(RUN.timer);
+ RUN.phase='run'; RUN.idx=0; RUN.pass=0; RUN.halted=false; RUN.heavy={};
+ return pick;};`;
+
+(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.CHROME||require('playwright').chromium.executablePath()});
+ require('./net.js').guardBrowser(browser);
+ const page=await browser.newPage({viewport:{width:1600,height:1000}});
+ const errs=[]; page.on('pageerror',e=>errs.push(e.message));
+ await page.goto(FILE,{waitUntil:'load'}); await booted(page);
+ await page.evaluate(SETUP);
+ await page.evaluate(()=>{var d=document.getElementById('msgdock'); if(d)d.style.visibility='hidden';});
+ try{
+
+ console.log('\nR3.1 · each pass gets its own exact heavy mark');
+ const r1=await ev(page,()=>{
+  __relSetup(4,1);
+  var at=relAt(0), x1=relStepAt(at,1).text, x3=relStepAt(at,3).text;
+  var k1=meterPosKey(at.key,1), k3=meterPosKey(at.key,3);
+  RUN.heavy={'0:1':1,'0:3':'shadow'};
+  RUN.idx=RUN.plan.length; RUN.pass=0; relCoolDown();
+  var h=CURP.meter.heavy||[];
+  return {k1:k1,k3:k3,head:at.key,heavy:h.slice(),t1:meterHeavyText(CURP,k1),t3:meterHeavyText(CURP,k3),x1:x1,x3:x3,
+   g:C3_GEN_V,sid:RUN.id,said:meterSaidHas(CURP,k1)&&meterSaidHas(CURP,k3)};});
+ const c1=chk('r31');
+ c1(r1.heavy&&r1.heavy.indexOf(r1.k1)>=0&&r1.heavy.indexOf(r1.k3)>=0&&r1.heavy.indexOf(r1.head)<0,
+  'two passes of one block are two marks on their own positions, not one on the head, '+J({want:[r1.k1,r1.k3],got:r1.heavy}));
+ c1(r1.t1&&r1.t1.exact&&r1.t1.x===r1.x1&&r1.t1.pile==='bank'&&r1.t1.g===r1.g&&r1.t1.sid===r1.sid,
+  'the tapped pass keeps the sentence that was on the screen, the generator and the bank, '+J(r1.t1));
+ c1(r1.t3&&r1.t3.exact&&r1.t3.x===r1.x3&&r1.t3.pile==='shadow','the swiped pass keeps its own sentence and the shadow, '+J(r1.t3));
+ c1(r1.said===true,'and both positions are on the said ledger, which is what lets them be marked');
+
+ console.log('\nR3.2 · End credits only the keys actually reached');
+ const r2=await ev(page,()=>{
+  __relSetup(4,1); compute();
+  var at=relAt(0), n=at.n, P=RUN.plan.slice();
+  var mine=P.filter(function(k){return +k.split(':')[0]===n.i;});
+  var lo=mine.filter(function(k){return /limit$/.test(k.split(':')[1]);}).length;
+  var head=/limit$/.test(at.key.split(':')[1]);
+  /* what a whole write of this address would do from here, then put back */
+  var c0=S.charge[n.cf]||0, r0=S.replace[n.cf]||0, w0=n.sq*10;
+  relWrite([n],n,w0); var c1=S.charge[n.cf], r1=S.replace[n.cf];
+  S.charge[n.cf]=c0; S.replace[n.cf]=r0;
+  /* End on the second line, before any of its passes: one key reached */
+  RUN.idx=1; RUN.pass=0; RUN.halted=true; relCoolDown();
+  var want=c0+(c1-c0)/lo;
+  return {head:head,lo:lo,reach:RUN.reach,planN:RUN.planN,c0:c0,c1:c1,r0:r0,r1:r1,cNow:S.charge[n.cf],rNow:S.replace[n.cf],want:want,
+   log:(RUN.log[0]||{}).d,full:-Math.round(w0*0.21+2)};});
+ const c2=chk('r32');
+ ok(r2.head&&r2.lo>=2&&r2.reach===1,'the run stopped after one release key of '+r2.lo+' at its first address, '+J({reach:r2.reach,lo:r2.lo}));
+ c2(Math.abs(r2.cNow-r2.want)<1e-9&&r2.cNow>r2.c1,'the charge moved by the share of release keys reached, not the whole address, '+J({got:r2.cNow,want:r2.want,whole:r2.c1}));
+ c2(r2.rNow===r2.r0,'nothing was installed, because no reframe was said, '+J({got:r2.rNow,before:r2.r0,whole:r2.r1}));
+ c2(r2.log!==r2.full&&Math.abs(r2.log-r2.full/r2.lo)<1e-9,'and the card\'s own log says the part written, '+J({log:r2.log,whole:r2.full}));
+
+ console.log('\nR3.5 · the rest and the check write their real outcome on the session');
+ const r5=await ev(page,async()=>{
+  const wait=ms=>new Promise(x=>setTimeout(x,ms)), out={};
+  const run=()=>{__relSetup(4,1); RUN.idx=RUN.plan.length; RUN.pass=0; relCoolDown(); return RUN.id;};
+  /* skipped rest, skipped check */
+  var a=run(); out.exec=!!relHitSession(CURP,a);
+  var b=document.getElementById('relrest'); out.restBtn=!!b; if(b)b.click(); await wait(80);
+  relAskSkip(); await wait(40);
+  out.a=relHitSession(CURP,a); out.skipSaid=(document.getElementById('relsaid')||{}).textContent||'';
+  /* the rest run out, the check answered */
+  var c=run(); RUN.settleAt=Date.now()-(REL_SETTLE_S*1000+50); relSecond(); await wait(40);
+  relAnswer(RV_ANSWERS[0]); out.c=relHitSession(CURP,c);
+  /* left in the middle of the rest */
+  var d=run(); relClose(); out.d=relHitSession(CURP,d);
+  /* a reload reads it back off the record, not off the run */
+  out.v=validateProfile(JSON.parse(JSON.stringify(CURP))).ok;
+  return out;});
+ const c5=chk('r35');
+ ok(r5.exec&&r5.restBtn,'each run is executed on the hit log and its card offers the rest, '+J({exec:r5.exec,btn:r5.restBtn}));
+ c5(r5.a&&r5.a.cooldown==='skipped'&&r5.a.origin==='release','skipping the rest writes skipped, and where the session came from, '+J(r5.a&&{c:r5.a.cooldown,o:r5.a.origin}));
+ c5(r5.a&&r5.a.verify==='skipped','skipping the check writes skipped, '+J(r5.a&&r5.a.verify));
+ c5(/No answer was recorded/.test(r5.skipSaid),'and the card no longer says nothing was recorded, which stopped being true, '+J(r5.skipSaid));
+ c5(r5.c&&r5.c.cooldown==='full'&&r5.c.verify==='answered','the rest sat to its end writes full, an answer writes answered, '+J(r5.c&&{c:r5.c.cooldown,v:r5.c.verify}));
+ c5(r5.d&&r5.d.cooldown==='left','closing the card in the middle of the rest writes left, '+J(r5.d&&r5.d.cooldown));
+ ok(r5.v===true,'and the record still crosses the boundary');
+
+ console.log('\nR3.9 · a rerun said to the end withdraws what it left unmarked');
+ const r9=await ev(page,()=>{
+  var ids=__relSetup(4,1), at=relAt(0);
+  var k0=at.key, k1=meterPosKey(at.key,1), k2=meterPosKey(at.key,2);
+  RUN.heavy={'0:0':1,'0:1':1,'0:2':1};
+  RUN.idx=RUN.plan.length; RUN.pass=0; relCoolDown();
+  var before=(CURP.meter.heavy||[]).slice();
+  /* the rerun of the same address, at the same dose */
+  __relSetup(4,1,ids); RUN.pick=RUN.queue.slice(); relMode(true); relTicker(false); clearTimeout(RUN.timer);
+  RUN.phase='run'; RUN.idx=0; RUN.pass=0; RUN.halted=false; RUN.heavy={};
+  var j=RUN.plan.indexOf(k0);
+  if(j>=0)RUN.heavy[j+':2']=1;
+  var sid=RUN.id; RUN.idx=RUN.plan.length; relCoolDown();
+  var h=CURP.meter.heavy||[];
+  return {rerun:RUN.rerun,j:j,before:before,k0:k0,k1:k1,k2:k2,after:h.slice(),
+   t0:meterHeavyText(CURP,k0),t2:meterHeavyText(CURP,k2),sid:sid,
+   v:validateProfile(JSON.parse(JSON.stringify(CURP))).ok};});
+ const c9=chk('r39');
+ ok(r9.rerun&&r9.j>=0,'the rerun planned the line the first run opened, '+J({rerun:r9.rerun,j:r9.j}));
+ c9(r9.before.indexOf(r9.k0)>=0&&r9.after.indexOf(r9.k0)<0&&r9.after.indexOf(r9.k1)<0,
+  'said to the end in the rerun and left unmarked, both marks come off, '+J({before:r9.before,after:r9.after}));
+ /* a guard, true before the wiring as after it: nothing came off then */
+ ok(r9.after.indexOf(r9.k2)>=0,'a mark the rerun marked again stays, '+J(r9.after));
+ c9(r9.t0&&!r9.t0.active&&r9.t0.off&&r9.t0.off.sid===r9.sid&&/left unmarked/.test(r9.t0.off.why),
+  'and the history stays, stamped with the rerun that took it off, '+J(r9.t0));
+ ok(r9.v===true,'the record crosses the boundary after the rerun');
+
+ console.log('\nR3.3 · a reload mid run keeps what was reached and settles it as End');
+ const r3a=await ev(page,()=>{
+  __relSetup(4,1);
+  var u0=CURP.meter.unique.length, l0=CURP.meter.relLines||0, n0=(CURP.relhit&&CURP.relhit.log||[]).length;
+  RUN.phase='run'; RUN.idx=1; RUN.pass=2; RUN.open=true;
+  relStep(); relHush(); relTicker(false);
+  return {u0:u0,l0:l0,n0:n0,id:RUN.id,plan:RUN.plan.slice(0,2),pid:CURP.id};});
+ await page.reload({waitUntil:'load'}); await booted(page);
+ const r3b=await ev(page,a=>{
+  var u=CURP.meter.unique, out={pid:CURP.id,u:u.length,l:CURP.meter.relLines||0,
+   has:a.plan.every(function(k){return u.indexOf(k)>=0;}),ses:!!relHitSession(CURP,a.id),
+   left:(function(){try{return STORE.get('source.relrun.'+CURP.id);}catch(e){return 'threw';}})(),open:RUN.open};
+  return out;},r3a);
+ const c3=chk('r33');
+ ok(r3b.pid===r3a.pid,'the same record opened after the reload, '+J([r3a.pid,r3b.pid]));
+ c3(r3b.has&&r3b.u===r3a.u0+2,'the two lines the run reached are on the record after the reload, '+J({before:r3a.u0,after:r3b.u,keys:r3a.plan}));
+ c3(r3b.l>r3a.l0&&r3b.ses,'the lines said are counted and the session is on the hit log, '+J({lines:[r3a.l0,r3b.l],ses:r3b.ses}));
+ /* two guards, true before the wiring as after it, which is the point:
+    the settle must never open a card or happen twice */
+ ok(r3b.left==null&&r3b.open===false,'and it is settled once: nothing is left to settle and no card is opened over the app, '+J({left:r3b.left,open:r3b.open}));
+ await page.reload({waitUntil:'load'}); await booted(page);
+ const r3c=await ev(page,()=>CURP.meter.unique.length);
+ ok(r3c===r3b.u,'a second reload settles nothing twice, '+J([r3b.u,r3c]));
+
+ /* the reloads above took the helper with the page */
+ await page.evaluate(SETUP);
+ console.log('\ncooldown-five · a five minute rest, a switch that turns it off, one end sound');
+ const r6=await ev(page,async()=>{
+  const wait=ms=>new Promise(x=>setTimeout(x,ms)), out={len:REL_SETTLE_S, words:REL_REST};
+  const run=()=>{__relSetup(4,1); RUN.idx=RUN.plan.length; RUN.pass=0; relCoolDown(); return RUN.id;};
+  /* on, the default: the rest runs, and its end is heard once */
+  var a=run(); out.restingOn=relResting(); out.coolOn=COOLING.indexOf(REL_REST)>=0;
+  var heard=[], keep=sfx; sfx=function(k){heard.push(k); return keep.apply(this,arguments);};
+  try{RUN.settleAt=Date.now()-(REL_SETTLE_S*1000+50); relSecond(); relSecond();}finally{sfx=keep;}
+  out.heard=heard;
+  /* the switch, off: drawn on the setup, kept across the boundary */
+  __relSetup(4,1); RUN.phase='idle'; relRender(); await wait(60);
+  var sw=document.getElementById('relrestsw'); out.sw=!!sw; if(sw)sw.click(); await wait(60);
+  out.stored=!!(CURP.ui&&CURP.ui.restoff);
+  out.kept=validateProfile(JSON.parse(JSON.stringify(CURP))).profile.ui.restoff===true;
+  var b=run(); out.restingOff=relResting(); out.coolOff=COOLING.indexOf(REL_REST)>=0;
+  var s=relHitSession(CURP,b); out.outOff=s&&s.cooldown;
+  /* and back on */
+  uiSet('restoff',false); out.back=relRestOn(); relClose();
+  return out;});
+ ok(r6.len===300&&/five minutes/.test(r6.words),'the rest is five minutes, and the closing says so, '+J({len:r6.len,words:r6.words}));
+ ok(r6.restingOn&&r6.coolOn,'by default a finished run lands on the rest, and the closing tells them to rest');
+ ok(r6.heard&&r6.heard.filter(k=>k==='done').length===1,'the end of the rest is heard once, '+J(r6.heard));
+ ok(r6.sw&&r6.stored&&r6.kept,'the switch is on the release card, and off is kept on the record across the boundary, '+J({sw:r6.sw,stored:r6.stored,kept:r6.kept}));
+ ok(r6.restingOff===false&&r6.coolOff===false&&r6.outOff==='skipped','off, the run goes to its results, says nothing about resting, and the session says the rest was skipped, '+J({resting:r6.restingOff,cool:r6.coolOff,out:r6.outOff}));
+ ok(r6.back===true,'and it turns back on');
+
+ }catch(e){FAIL++; console.log('  FAIL the gate threw: '+e.stack);}
+ ok(errs.length===0,'no page errors, '+errs.join(' | '));
+ await browser.close();
+ console.log('\n===== '+PASS+' passed, '+FAIL+' failed, '+XF+' expected red =====');
+ process.exit(FAIL?1:0);})();
