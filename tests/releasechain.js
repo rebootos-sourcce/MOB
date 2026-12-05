@@ -262,7 +262,15 @@ const ev = async (page, fn, arg) => { try { return await page.evaluate(fn, arg);
           n: (document.getElementById('relhitn') || {}).textContent || null, cq: r.CQ, dq: r.DQ, log: CURP.relhit ? CURP.relhit.log.length : 0 };
       });
       ok(s0.saved && s0.items > 0 && s0.states.every(x => x === 'shown'), '8. a release that ran presents its patterns as shown, none as a hit: ' + J({ items: s0.items, states: s0.states.slice(0, 4) }));
-      ok(s0.hits === 0 && s0.log === 1, '8. and the record counts no hit for the run itself, one execute line: ' + J({ hits: s0.hits, log: s0.log }));
+      /* TWO LINES HERE, NOT ONE, since plan R3.5 (f8eea883, 5 December): this
+         check presses relrest a few lines up, and "Skip the rest" now writes
+         its own outcome line (cooldown: skipped) through relOutcome, on top
+         of the run's own execute line. This assertion was written 27 November
+         and held log at 1 from when relrest wrote nothing; it is not the
+         hit count double writing, which stays checked at 0 below. Confirmed
+         by reading CURP.relhit.log before and after the relrest click: one
+         execute line before it, the cooldown outcome line added after. */
+      ok(s0.hits === 0 && s0.log === 2, '8. and the record counts no hit for the run itself, the execute line and the skipped rest\'s own outcome: ' + J({ hits: s0.hits, log: s0.log }));
       ok(s0.btn === s0.items * 3 && s0.pressed === 0, '8. each presented pattern has Hit, Hold and Not a hit, none pressed: ' + J({ btn: s0.btn, items: s0.items }));
       ok(/^No hits marked/.test(s0.n || ''), '8. the card says no hits are marked: ' + J(s0.n));
       /* the first pattern's Hit, through the real control, twice */
