@@ -424,7 +424,7 @@ function profileSyncStop(){
    base is the host the path is appended to, AUTH_API unless a caller names
    another: the feedback relay is on the site's own host and not the Worker's,
    and a second fetch for it would be a second seam. */
-function authCall(method,path,body,token,blob,base,extraHeaders){
+function authCall(method,path,body,token,blob,base,extraHeaders,wait){
  return new Promise(function(done){
   var ctl=null, timer=null, over=false;
   var end=function(r){ if(over)return; over=true; clearTimeout(timer); done(r); };
@@ -432,7 +432,7 @@ function authCall(method,path,body,token,blob,base,extraHeaders){
   try{ ctl=new AbortController(); }catch(e){ ctl=null; }
   timer=setTimeout(function(){
    if(ctl)try{ ctl.abort(); }catch(e){}
-   end({ok:false, status:0, body:null, late:true}); },AUTH_WAIT_MS);
+   end({ok:false, status:0, body:null, late:true}); },wait||AUTH_WAIT_MS);
   var h={};
   if(body)h['Content-Type']='application/json';
   if(token)h.Authorization='Bearer '+token;
@@ -941,6 +941,45 @@ function authVoice(text,style,voice){
  return authCall('POST','/v1/voice/synthesize',b,s?s.token:null,true).then(function(r){
   if(r.ok&&r.body&&typeof r.body.size==='number'&&r.body.size>0)return {ok:true, blob:r.body};
   return {ok:false, status:r.ok?502:r.status, late:!!r.late};});}
+/* SOURCE AI'S WRITTEN REPLIES, Stage 7 of the Source AI Companion plan, the
+   reboot-os Worker's GET /v1/talk and POST /v1/talk/reply (atuned/server/src/
+   talk.js). The same shape as the voice above and for the same reason: the
+   key to the model lives only on the server, so this side holds nothing but
+   the voice's own random device code.
+
+   NO SESSION, EVEN WHEN SIGNED IN. The plan's term is that no account id
+   travels with a turn, and a bearer header would let the server join the
+   words to an account. authCall sends Authorization only when handed a
+   token, so the null below is the whole of that promise, the feedback
+   sender's rule (authFeedback) for the same reason.
+
+   WHAT IS SENT IS WHAT THE CALLER HANDS IN, and the caller (srcModelAsk, ui/
+   storyui.js) hands in one turn with the name already taken out by
+   srcModelStrip (engine/srcmodel.js). Nothing here reads the record.
+
+   A SHORTER WAIT THAN A SIGN IN. The server gives the model nine seconds and
+   this gives the whole round trip eleven: a reply later than that is a
+   person left looking at nothing, and the turn is answered from the device.
+
+   Both resolve, never reject, like every call in this file.
+   authTalkState: {ok, on, by}; on is false for any answer that is not a
+   clear yes, so a server too old to have the route, or one that cannot be
+   reached, is off and never asked for a reply.
+   authTalk: {ok, line, left} or {ok:false, status, code}, code being the
+   server's own word ('off', 'cap', 'bad', 'upstream'), or 'net' when no
+   server answered. */
+var AUTH_TALK_WAIT_MS=11000;
+function authTalkState(){
+ return authCall('GET','/v1/talk',null,null,false,undefined,undefined,AUTH_TALK_WAIT_MS).then(function(r){
+  var b=r&&r.body;
+  if(r.ok&&b&&b.on===true&&typeof b.by==='string'&&b.by)return {ok:true, on:true, by:b.by};
+  return {ok:!!r.ok, on:false, by:''};});}
+function authTalk(text){
+ var b={text:String(text||''), device:authVoiceDevice()};
+ return authCall('POST','/v1/talk/reply',b,null,false,undefined,undefined,AUTH_TALK_WAIT_MS).then(function(r){
+  var j=r&&r.body;
+  if(r.ok&&j&&typeof j.line==='string')return {ok:true, line:j.line, left:typeof j.left==='number'?j.left:null};
+  return {ok:false, status:r.status, code:(j&&typeof j.code==='string')?j.code:(r.status?'upstream':'net')};});}
 /* MANAGE BILLING, the second half of the same seam. The server asks Stripe for a Customer
    Portal session for this account's own customer and hands back its URL, and that page is
    where a plan is moved, a card replaced or a plan stopped. Nothing is sent but the session:
