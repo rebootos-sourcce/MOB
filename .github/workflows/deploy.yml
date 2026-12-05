@@ -233,6 +233,8 @@ jobs:
         run: node tests/deep-psyche-app.js
       - name: engine gate
         run: node tests/engine.js 2>&1 | tee "$RUNNER_TEMP/gates/engine.log"
+      - name: achievement credits and store gate
+        run: node tests/progress.js
       # Inventory and record provenance ledger are part of the architecture
       # contract. Both missing coverage and unrecorded changes must fail.
       - name: canonical records inventory gate
