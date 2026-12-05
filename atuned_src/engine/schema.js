@@ -172,6 +172,7 @@ function blankProfile(name){
     owner's call. Named here AND at the boundary below, because a key the
     boundary does not name is deleted on the next load. */
  p.summaries=dlyBlank();
+ p.progress=progressBlank();
  return p;}
 /* THE NAMES THIS PRODUCT GIVES A RECORD, WHICH ARE NEVER A PERSON'S. A
    profile's name does two jobs: it labels the record in the list and the
@@ -595,6 +596,7 @@ var STORE_REFUSED=[], STORE_KEPT=[];
    save reports itself where a silent one did not. The engine reports, and the
    host decides the words (storeUnread, below). */
 var STORE_UNREAD=null;
+var PROGRESS_BACKFILL=false;
 function storeSetAside(txt,why){
  var key=PKEY+'.unreadable.'+Date.now().toString(36), kept=false;
  try{ STORE.set(key,txt); kept=(STORE.get(key)===txt); }catch(e){}
@@ -602,6 +604,7 @@ function storeSetAside(txt,why){
  return [];}
 function pStore(){
  var raw, txt=STORE.get(PKEY);
+ PROGRESS_BACKFILL=false;
  STORE_UNREAD=null; STORE_REFUSED=[]; STORE_KEPT=[];
  /* the bytes this tab now knows, the base pPersist merges a meter against */
  STORE_SEEN=txt; STORE_SEEN_SET=true;
@@ -610,7 +613,14 @@ function pStore(){
  var out=[];
  for(var i=0;i<raw.length;i++){
   var v=validateProfile(raw[i],{stored:true});
-  if(v.ok){ out.push(v.profile); }
+  if(v.ok){
+   /* Backfill in memory from the acts' own stamps. The next durable save
+      carries these receipts; no render writes a record. */
+   var add=progressSettle(v.profile,Date.now()), settled=progressApply(v.profile,add);
+   if(settled.ok){
+    v.profile.progress=settled.progress;
+    if(add.credits.length)PROGRESS_BACKFILL=true;}
+   out.push(v.profile); }
   else {
    STORE_REFUSED.push({i:i, name:(raw[i]&&raw[i].name)||'unnamed',
     errs:(v.errs||[]).slice(0,3)});
@@ -672,12 +682,32 @@ function pPersist(){
     then returns without throwing. */
  try{ prior=STORE.get(PKEY); }
  catch(e){ SAVE_OK=false; SAVE_ERR=(e&&e.name)||'ReadBeforeWrite'; return false; }
+ /* A second tab may have credited an act or bought a ring after this tab
+    loaded. Refuse a stale overwrite; reloading preserves both receipts. */
+ if(STORE_SEEN_SET&&prior!==STORE_SEEN&&prior!==null&&prior!==undefined){
+  var diskRows,baseRows;
+  try{diskRows=JSON.parse(prior);baseRows=JSON.parse(STORE_SEEN||'[]');}
+  catch(e){diskRows=null;baseRows=null;}
+  if(Array.isArray(diskRows)&&Array.isArray(baseRows)){
+   for(var pgI=0;pgI<PROFILES.length;pgI++){
+    var pgP=PROFILES[pgI],pgDisk=diskRows.find(function(x){return x&&x.id===pgP.id;}),
+     pgBase=baseRows.find(function(x){return x&&x.id===pgP.id;});
+    if(pgDisk&&pgBase&&JSON.stringify(pgDisk.progress)!==JSON.stringify(pgBase.progress)){
+     SAVE_OK=false;SAVE_ERR='Points changed in another tab. Reload this profile before saving.';
+     return false;}}}}
  /* ANOTHER TAB WROTE SINCE THIS ONE LAST READ OR WROTE, so its spend is folded
     in before this write replaces it (meterMerge, TWO TABS, ONE METER). Only
     then: when the disk still holds what this tab last saw there is nobody
     else's work to keep, and a single tab saves exactly what it saved before. */
  if(STORE_SEEN_SET&&prior!==STORE_SEEN&&prior!==null&&prior!==undefined){
   storeMergeMeters(prior,STORE_SEEN); STORE_SEEN=prior;}
+ /* Settle every durable writer, including debounced edits and snapshots. */
+ var pgPrior=null,pgOwner=null;
+ if(CURP&&PROFILES.indexOf(CURP)>=0){
+  pgOwner=CURP;pgPrior=CURP.progress;
+  var added=progressApply(CURP,progressSettle(CURP,Date.now()));
+  if(!added.ok){SAVE_OK=false;SAVE_ERR=added.errs[0];return false;}
+  CURP.progress=added.progress;}
  all=PROFILES.concat(STORE_KEPT); payload=JSON.stringify(all);
  var restoreValue=(prior===null||prior===undefined)?'[]':prior;
  function restorePrior(){
@@ -704,6 +734,7 @@ function pPersist(){
   if(STORE.get(PKEY)!==payload){
    SAVE_OK=false; SAVE_ERR='ReadbackMismatch';
    restorePrior();
+   if(pgOwner)pgOwner.progress=pgPrior;
    return false;
   }
   SAVE_OK=true; SAVE_ERR=null; STORE_SEEN=payload; STORE_SEEN_SET=true;
@@ -713,6 +744,7 @@ function pPersist(){
      fail after the write. Restore only if the durable bytes actually changed. */
   restorePrior();
  }
+ if(!SAVE_OK&&pgOwner)pgOwner.progress=pgPrior;
  return SAVE_OK; }
 function saveState(){ return {ok:SAVE_OK, err:SAVE_ERR}; }
 function pNew(name){ var p=blankProfile(name); PROFILES.push(p); CURP=p; pPersist(); profMark(p); return p; }
@@ -740,8 +772,12 @@ function pNew(name){ var p=blankProfile(name); PROFILES.push(p); CURP=p; pPersis
    week never lands on the disk with a save the person was told failed. */
 function pSave(){ if(!CURP)return false; saveProfile(CURP);
  if(PROFILES.indexOf(CURP)<0){ SAVE_OK=false; SAVE_ERR='NotARecord'; return false; }
+ var pg0=CURP.progress, add=progressSettle(CURP,Date.now());
+ var pg=progressApply(CURP,add);
+ if(!pg.ok){ SAVE_OK=false; SAVE_ERR=pg.errs[0]; return false; }
+ CURP.progress=pg.progress;
  var tl0=tlHold(CURP); tlTry(CURP,tl0);
- if(!pPersist()){ tlBack(CURP,tl0); return false; }
+ if(!pPersist()){ CURP.progress=pg0; tlBack(CURP,tl0); return false; }
  return true; }
 /* the timeline as it stood, for a refused write to put back. Rows are
    replaced whole by tlCapture and never written into, so the list's copy is
@@ -1959,6 +1995,8 @@ function validateProfile(o,ctx){
     existed reads back exactly as it went in, with no weeks, which is true. */
  if(o.timeline!==undefined&&o.timeline!==null)
   p.timeline=tlValidate(errs,o.timeline,'timeline');
+ /* Receipts are an additive field, validated on import and every boot read. */
+ p.progress=progressValidate(errs,o.progress,'progress');
  return errs.length?{ok:false, errs:errs}:{ok:true, profile:p};}
 
 /* Atomic. Nothing is pushed and CURP is not moved until the profile has

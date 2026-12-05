@@ -1908,6 +1908,11 @@ step('the stored record',function(){
     session; this is it across one. mirrorYou and not saveYou, because nothing
     has changed yet and a boot has no business writing the store. */
  mirrorYou();
+ /* The older acts acquired dated credit receipts during pStore. Keep the
+    receipts on disk before the first screen can show them. */
+ if(typeof PROGRESS_BACKFILL!=='undefined'&&PROGRESS_BACKFILL){
+  if(!pPersist())status('Points were not saved. '+saveState().err,'fail');
+  else PROGRESS_BACKFILL=false;}
  /* the bar's own entry names the record just pointed at, round RB */
  if(typeof pselOwnSync==='function')pselOwnSync();
  syncCh(); syncLw(); syncSoul();

@@ -75,6 +75,7 @@ engine/overlap.js
 engine/seed.js
 engine/read.js
 engine/ladder.js
+engine/progress.js
 engine/daily.js
 engine/outbox.js
 engine/profiles.js
