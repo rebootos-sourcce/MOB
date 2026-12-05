@@ -1100,7 +1100,7 @@ function avSides(st){
  if(x&&idx==null)return ['',
   '<div class="avm-said"><div class="avs-lab"><b>To release</b></div><p class="avs-said">'+avHL(x.pair.notbe)+'</p></div>',
   '<div class="avm-said"><div class="avs-lab"><b>To embody</b></div><p class="avs-said">'+avHL(x.pair.be)+'</p>'
-   +(typeof affDoorHtml==='function'?affDoorHtml('avatar','av:'+(x.pair.id||'')):'')+'</div>', ''];
+   +(typeof affDoorHtml==='function'?affDoorHtml('avatar','av:'+(x.pair.id||'')):'')+avDidHtml(b)+'</div>', ''];
  var d=avDraft(b);
  /* the question turns in place by one press on the arrow beside it. THE
     BUTTON IS ITS OWN FOURTH SLOT, round LV. It used to close the embody
@@ -1563,6 +1563,8 @@ var AV_CSS=[
     which was the taller of the two sides purely because it carried the
     button too. */
  '.avh-act{grid-area:act;display:flex;justify-content:center}',
+ '.av-did{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:10px}',
+ '.av-did svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}',
  '.avh-act .av-act{display:flex;gap:10px}',
  '.avh-side{min-width:0;display:flex;flex-direction:column;gap:12px}',
  '.avh-q .avs-ask{margin:0}',
@@ -2104,6 +2106,7 @@ function avBind(host,st){
     if(lb)lb.innerHTML=avLiveBe(d.notbe);},200);};
   el.onscroll=function(){var hl=el.parentNode.querySelector('.st-hl'); if(hl)hl.scrollTop=el.scrollTop;};});
  on('[data-avadd]',function(el){avSeatAdd(el.dataset.avadd);});
+ on('[data-avdid]',function(el){avDid(el.dataset.avdid);});
  avAiBind(host,st); avPotBind(host,st);}
 
 /* ============================================================
@@ -2477,6 +2480,32 @@ function avSeatAdd(b){
   if(!sv2.ok){if(wasL===undefined)delete L[pr.id]; else L[pr.id]=wasL;
    status('Saved. The starting weight was not kept, so this one reads from nothing done.','fail');}}
  AV.drafts[b]={be:'',notbe:''}; AV.edit=null; AV.seat=b; AV.face='story'; AV.q=null;
+ renderAvatar();}
+/* I DID IT, AVF-09, 5 December. One tap under the line the person wrote to
+   embody at this point records that they did it, through embodyDid
+   (engine/ladder.js), which writes a behavioural row through practiceDo and
+   refuses a worked example. The point is embodied once ground is released
+   there after the tap; the Embodiment marks read that, and the tap alone
+   claims nothing. Words are optional and none are asked for here: a tap
+   counts in full. Offered only where a line to embody is written, because
+   that line is the thing done. The meaning is on hover and tap, never under
+   the button. */
+var AV_DID='<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16.5 9"/>';
+function avDidHtml(b){
+ if(typeof embodyDid!=='function'||!avOwn())return '';
+ var nm=AV_OF[b]?AV_OF[b].nm:b;
+ return '<button type="button" class="btn av-did" data-avdid="'+b+'" data-tip-t="I did it" data-tip="'
+  +esc('You did what this line says, at '+nm+'. Release there after, and it is embodied.')+'" aria-label="I did it, at '+esc(nm)+'">'
+  +avSvg(AV_DID)+'<span>I did it</span></button>';}
+function avDid(b){
+ if(!CURP)return;
+ var r=embodyDid(CURP,b,{});
+ if(!r.ok){
+  status(r.err==='example'?'Nothing saved on a worked example.':'Not saved. '+r.err,'fail'); return;}
+ var was=CURP.practice; CURP.practice=r.P;
+ if(!pSave()){CURP.practice=was; status('Not saved. Your browser refused the write. Nothing changed.','fail'); return;}
+ var nm=AV_OF[b]?AV_OF[b].nm:b;
+ status('Kept, at '+nm+'. Release there to embody it.','ok');
  renderAvatar();}
 function avTake(i){
  var rows=avRows(), x=(i!=null&&rows[i])?rows[i]:null;

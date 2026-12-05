@@ -266,6 +266,79 @@ function storyDays(p,today){
  ((p&&p.story&&p.story.entries)||[]).forEach(function(e){
   var k=pracDay(e&&e.t); if(!pracSoon(k,today)||seen[k])return; seen[k]=1; n++;});
  return n;}
+/* ============================================================
+   EMBODIMENT, AVF-09, 5 December. The handshake of 3 December: "Achievements
+   require behavioral evidence plus corresponding release or CQ movement,
+   tied to the same pattern/address/law," and "planned does not equal
+   completed does not equal demonstrated." So a point is embodied only when
+   two things on the record meet at it:
+
+     a behavioural row in practice.evidence that the person confirmed at the
+     point: type behavioral, source user, its own words or a one tap "I did
+     it", and nothing a system proposed and the person has not said yes to;
+     and at least one fresh meter.unique key at that point since then, a line
+     of ground released there after the person said they did the thing.
+
+   It never reads CQ. Release alone is the Ground family's and practice alone
+   is the Practice family's; only the two together at one point is this one.
+   Coherence is not a mark here.
+
+   SINCE THEN, WITHOUT A CLOCK ON THE KEYS. meter.unique holds line keys and no
+   dates, so "since" is kept the one way the record can hold it: the writer
+   puts the count of keys already open at that point on the evidence as its
+   before, and the point is embodied once the count now is higher. A key is
+   never removed except by undo, which takes the ground back and so takes the
+   mark back with it, which is right.
+
+   THE POINT IS CARRIED BY pattern_id. Evidence names an address, addr:N, and
+   an address knows its seat. The writer names the point's first somatic
+   address in node order, so one point is always one id; a behavioural row
+   at any other address of the point counts for it the same, because the
+   address's seat is the point. A fetter has no point and never counts.
+   ============================================================ */
+var EMB_METRIC='behavior_at_point';
+/* how many line keys are open at a point, off meter.unique alone */
+function embodyKeys(p,seat){
+ var n=0;
+ ((p&&p.meter&&p.meter.unique)||[]).forEach(function(k){
+  var node=BY[+String(k).split(':')[0]]; if(node&&node.b===seat)n++;});
+ return n;}
+function embodyAddr(seat){
+ var g=W.filter(function(n){return n.b===seat;}).map(function(n){return n.i;}).sort(function(a,b){return a-b;});
+ return g.length?g[0]:null;}
+/* the points embodied now, in BANDS order, each with the behavioural row
+   that opened it. A row that was proposed and never confirmed is not the
+   person's word and is skipped. */
+function embodyRead(p){
+ var ev=(p&&p.practice&&p.practice.evidence)||[], by={};
+ ev.forEach(function(e){
+  if(!e||e.type!=='behavioral'||e.source!=='user')return;
+  if(e.src!=='known'&&e.src!=='user_confirmed')return;
+  var m=/^addr:(\d{1,4})$/.exec(e.pattern_id||''), node=m&&BY[+m[1]];
+  if(!node||BANDS.indexOf(node.b)<0)return;
+  if(typeof e.before!=='number'||!isFinite(e.before))return;
+  if(embodyKeys(p,node.b)>e.before&&!by[node.b])by[node.b]=e.id;});
+ var seats=BANDS.filter(function(b){return !!by[b];});
+ return {n:seats.length, seats:seats, by:by};}
+/* THE BEHAVIOUR WRITER, one tap. Through practiceDo and nothing else, so the
+   row crosses the same boundary every practice write does and a refusal
+   leaves the record as it was. The words are optional: a tap with none
+   counts in full. Refused on a worked example. Answers {ok, P, id} for the
+   caller to put on the record and save, or {ok:false, err}. */
+function embodyDid(p,seat,o,now){
+ o=o||{};
+ if(!p)return {ok:false, err:'no record'};
+ if(typeof showRefuse==='function'&&showRefuse('practice',p))return {ok:false, err:'example'};
+ var a=embodyAddr(seat);
+ if(a===null)return {ok:false, err:'that is not one of the seven points'};
+ var t=(typeof now==='string'&&!isNaN(Date.parse(now)))?now:new Date().toISOString();
+ var args={source:'user', type:'behavioral', dimension:'effect', timestamp:t, pattern_id:'addr:'+a,
+  metric:EMB_METRIC, before:embodyKeys(p,seat), confidence:null,
+  story_t:(typeof o.story_t==='string'&&!isNaN(Date.parse(o.story_t)))?o.story_t:null};
+ var words=typeof o.notes==='string'?o.notes.replace(/\s+/g,' ').trim():'';
+ if(words)args.notes=words.slice(0,2000);
+ var r=practiceDo(p.practice,'evidence_record',args,t);
+ return r.ok?{ok:true, P:r.P, id:r.id}:{ok:false, err:r.errs.join('; ')};}
 var MARKS=[
  /* practice */
  {k:'first', fam:'Practice', b:'Root', nm:'First run',
@@ -385,7 +458,25 @@ var MARKS=[
   to:'Keep ten readings on file. Each story and each release saves one.',
   d:'Ten readings on file, so the movement is yours to see and not to recall.',
   ic:'M3 17l5-6 4 4 3-4 6 6 M3 5h18v14H3z',
-  t:function(l){return l.snaps>=10;}}];
+  t:function(l){return l.snaps>=10;}},
+ /* embodiment, AVF-09: embodyRead above says what counts. Seated at the
+    Crown, the team's pick: embody is the last of the loop's four and the
+    Crown the last of the seven the Avatar walks. */
+ {k:'body1', fam:'Embodiment', b:'Crown', nm:'First point embodied',
+  to:'Do the thing you are becoming at one of your points, tap I did it, then release there.',
+  d:'At one point you did what you are becoming, said so, and released ground there after.',
+  ic:'M12 3a3 3 0 100 6 3 3 0 100-6 M12 9v7 M8 21l4-5 4 5 M7 12h10',
+  t:function(l,s,p){return embodyRead(p).n>=1;}},
+ {k:'body3', fam:'Embodiment', b:'Crown', nm:'Three points embodied',
+  to:'Do the same at three different points.',
+  d:'Three points where you did it, said so, and released ground there after.',
+  ic:'M12 3a3 3 0 100 6 3 3 0 100-6 M12 9v7 M8 21l4-5 4 5 M4 13h3 M17 13h3',
+  t:function(l,s,p){return embodyRead(p).n>=3;}},
+ {k:'body7', fam:'Embodiment', b:'Crown', nm:'Every point embodied',
+  to:'Do the same at all seven points, root to crown.',
+  d:'All seven points, root to crown: you did it, said so, and released ground there after.',
+  ic:'M12 2v20 M8 5h8 M7 8h10 M8 11h8 M7 14h10 M8 17h8 M9 20h6',
+  t:function(l,s,p){return embodyRead(p).n>=BANDS.length;}}];
 
 /* WHAT IS EARNED, AND WHAT IS NEXT. Never how many of how many.
 

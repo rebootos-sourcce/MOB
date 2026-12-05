@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4096 eb78361c 2026-12-05 07:37"><head><meta charset="utf-8">
+<html lang="en" data-build="v4097 77aebfd2 2026-12-05 07:57"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -40623,7 +40623,14 @@ function practiceTraceIntents(P){
  /* a release verification is never an edge, see RV_METRIC: no evidence node
     is made for it, so it cannot read as support, and the graph does not
     count it as evidence bearing on nothing either */
+ /* AND A POINT EMBODIED IS NEVER SUPPORT FOR THE PATTERN THERE (AVF-09,
+    embodyDid in engine/ladder.js). Its pattern_id only says which of the
+    seven points the person acted at, so the act read as "evidence supports"
+    the address would be the graph saying that doing the brave thing proves
+    the fear, the same inversion the release verification above is kept out
+    for. It stays evidence, and an outcome may still cite it. */
  P.evidence.forEach(function(e){
+  if(typeof EMB_METRIC==='string'&&e.metric===EMB_METRIC)return;
   if(e.pattern_id&&!prIsVerify(e))put('evidence',e.id,'pattern',e.pattern_id,e.type==='negative'?'contradicts':'supports',e.src);});
  P.outcomes.forEach(function(o){
   o.evidence_ids.forEach(function(id){var e=ix.evidence[id];
@@ -50030,6 +50037,79 @@ function storyDays(p,today){
  ((p&&p.story&&p.story.entries)||[]).forEach(function(e){
   var k=pracDay(e&&e.t); if(!pracSoon(k,today)||seen[k])return; seen[k]=1; n++;});
  return n;}
+/* ============================================================
+   EMBODIMENT, AVF-09, 5 December. The handshake of 3 December: "Achievements
+   require behavioral evidence plus corresponding release or CQ movement,
+   tied to the same pattern/address/law," and "planned does not equal
+   completed does not equal demonstrated." So a point is embodied only when
+   two things on the record meet at it:
+
+     a behavioural row in practice.evidence that the person confirmed at the
+     point: type behavioral, source user, its own words or a one tap "I did
+     it", and nothing a system proposed and the person has not said yes to;
+     and at least one fresh meter.unique key at that point since then, a line
+     of ground released there after the person said they did the thing.
+
+   It never reads CQ. Release alone is the Ground family's and practice alone
+   is the Practice family's; only the two together at one point is this one.
+   Coherence is not a mark here.
+
+   SINCE THEN, WITHOUT A CLOCK ON THE KEYS. meter.unique holds line keys and no
+   dates, so "since" is kept the one way the record can hold it: the writer
+   puts the count of keys already open at that point on the evidence as its
+   before, and the point is embodied once the count now is higher. A key is
+   never removed except by undo, which takes the ground back and so takes the
+   mark back with it, which is right.
+
+   THE POINT IS CARRIED BY pattern_id. Evidence names an address, addr:N, and
+   an address knows its seat. The writer names the point's first somatic
+   address in node order, so one point is always one id; a behavioural row
+   at any other address of the point counts for it the same, because the
+   address's seat is the point. A fetter has no point and never counts.
+   ============================================================ */
+var EMB_METRIC='behavior_at_point';
+/* how many line keys are open at a point, off meter.unique alone */
+function embodyKeys(p,seat){
+ var n=0;
+ ((p&&p.meter&&p.meter.unique)||[]).forEach(function(k){
+  var node=BY[+String(k).split(':')[0]]; if(node&&node.b===seat)n++;});
+ return n;}
+function embodyAddr(seat){
+ var g=W.filter(function(n){return n.b===seat;}).map(function(n){return n.i;}).sort(function(a,b){return a-b;});
+ return g.length?g[0]:null;}
+/* the points embodied now, in BANDS order, each with the behavioural row
+   that opened it. A row that was proposed and never confirmed is not the
+   person's word and is skipped. */
+function embodyRead(p){
+ var ev=(p&&p.practice&&p.practice.evidence)||[], by={};
+ ev.forEach(function(e){
+  if(!e||e.type!=='behavioral'||e.source!=='user')return;
+  if(e.src!=='known'&&e.src!=='user_confirmed')return;
+  var m=/^addr:(\d{1,4})$/.exec(e.pattern_id||''), node=m&&BY[+m[1]];
+  if(!node||BANDS.indexOf(node.b)<0)return;
+  if(typeof e.before!=='number'||!isFinite(e.before))return;
+  if(embodyKeys(p,node.b)>e.before&&!by[node.b])by[node.b]=e.id;});
+ var seats=BANDS.filter(function(b){return !!by[b];});
+ return {n:seats.length, seats:seats, by:by};}
+/* THE BEHAVIOUR WRITER, one tap. Through practiceDo and nothing else, so the
+   row crosses the same boundary every practice write does and a refusal
+   leaves the record as it was. The words are optional: a tap with none
+   counts in full. Refused on a worked example. Answers {ok, P, id} for the
+   caller to put on the record and save, or {ok:false, err}. */
+function embodyDid(p,seat,o,now){
+ o=o||{};
+ if(!p)return {ok:false, err:'no record'};
+ if(typeof showRefuse==='function'&&showRefuse('practice',p))return {ok:false, err:'example'};
+ var a=embodyAddr(seat);
+ if(a===null)return {ok:false, err:'that is not one of the seven points'};
+ var t=(typeof now==='string'&&!isNaN(Date.parse(now)))?now:new Date().toISOString();
+ var args={source:'user', type:'behavioral', dimension:'effect', timestamp:t, pattern_id:'addr:'+a,
+  metric:EMB_METRIC, before:embodyKeys(p,seat), confidence:null,
+  story_t:(typeof o.story_t==='string'&&!isNaN(Date.parse(o.story_t)))?o.story_t:null};
+ var words=typeof o.notes==='string'?o.notes.replace(/\s+/g,' ').trim():'';
+ if(words)args.notes=words.slice(0,2000);
+ var r=practiceDo(p.practice,'evidence_record',args,t);
+ return r.ok?{ok:true, P:r.P, id:r.id}:{ok:false, err:r.errs.join('; ')};}
 var MARKS=[
  /* practice */
  {k:'first', fam:'Practice', b:'Root', nm:'First run',
@@ -50149,7 +50229,25 @@ var MARKS=[
   to:'Keep ten readings on file. Each story and each release saves one.',
   d:'Ten readings on file, so the movement is yours to see and not to recall.',
   ic:'M3 17l5-6 4 4 3-4 6 6 M3 5h18v14H3z',
-  t:function(l){return l.snaps>=10;}}];
+  t:function(l){return l.snaps>=10;}},
+ /* embodiment, AVF-09: embodyRead above says what counts. Seated at the
+    Crown, the team's pick: embody is the last of the loop's four and the
+    Crown the last of the seven the Avatar walks. */
+ {k:'body1', fam:'Embodiment', b:'Crown', nm:'First point embodied',
+  to:'Do the thing you are becoming at one of your points, tap I did it, then release there.',
+  d:'At one point you did what you are becoming, said so, and released ground there after.',
+  ic:'M12 3a3 3 0 100 6 3 3 0 100-6 M12 9v7 M8 21l4-5 4 5 M7 12h10',
+  t:function(l,s,p){return embodyRead(p).n>=1;}},
+ {k:'body3', fam:'Embodiment', b:'Crown', nm:'Three points embodied',
+  to:'Do the same at three different points.',
+  d:'Three points where you did it, said so, and released ground there after.',
+  ic:'M12 3a3 3 0 100 6 3 3 0 100-6 M12 9v7 M8 21l4-5 4 5 M4 13h3 M17 13h3',
+  t:function(l,s,p){return embodyRead(p).n>=3;}},
+ {k:'body7', fam:'Embodiment', b:'Crown', nm:'Every point embodied',
+  to:'Do the same at all seven points, root to crown.',
+  d:'All seven points, root to crown: you did it, said so, and released ground there after.',
+  ic:'M12 2v20 M8 5h8 M7 8h10 M8 11h8 M7 14h10 M8 17h8 M9 20h6',
+  t:function(l,s,p){return embodyRead(p).n>=BANDS.length;}}];
 
 /* WHAT IS EARNED, AND WHAT IS NEXT. Never how many of how many.
 
@@ -53372,7 +53470,7 @@ if(typeof module!=='undefined'&&module.exports){
                   PAINREG:PAINREG, PEOPLE:PEOPLE, LAWSET:LAWSET, BIRTH:BIRTH,
                   LEX:LEX, ADJ2CHG:ADJ2CHG, WHEEL_FAMILY:WHEEL_FAMILY, PHRASES:PHRASES, LEXPLAIN:LEXPLAIN, plainSpans:plainSpans, VERP:VERP,
                   NERVEBR:NERVEBR, BODYPATH:BODYPATH, TAB:TAB,
-  /* the ladder */MARKS:MARKS, ladderRead:ladderRead, markDays:markDays, BACK_GAP:BACK_GAP, ledgerRead:ledgerRead,
+  /* the ladder */MARKS:MARKS, ladderRead:ladderRead, EMB_METRIC:EMB_METRIC, embodyKeys:embodyKeys, embodyAddr:embodyAddr, embodyRead:embodyRead, embodyDid:embodyDid, markDays:markDays, BACK_GAP:BACK_GAP, ledgerRead:ledgerRead,
                   intentionRead:intentionRead, INTENT_DAYS:INTENT_DAYS,
                   streakRead:streakRead, pracDays:pracDays, pracDay:pracDay, STREAK_MEANS:STREAK_MEANS,
                   remindDue:remindDue, REMIND_GAP:REMIND_GAP, ladderKeep:ladderKeep,
@@ -89030,7 +89128,7 @@ function avSides(st){
  if(x&&idx==null)return ['',
   '<div class="avm-said"><div class="avs-lab"><b>To release</b></div><p class="avs-said">'+avHL(x.pair.notbe)+'</p></div>',
   '<div class="avm-said"><div class="avs-lab"><b>To embody</b></div><p class="avs-said">'+avHL(x.pair.be)+'</p>'
-   +(typeof affDoorHtml==='function'?affDoorHtml('avatar','av:'+(x.pair.id||'')):'')+'</div>', ''];
+   +(typeof affDoorHtml==='function'?affDoorHtml('avatar','av:'+(x.pair.id||'')):'')+avDidHtml(b)+'</div>', ''];
  var d=avDraft(b);
  /* the question turns in place by one press on the arrow beside it. THE
     BUTTON IS ITS OWN FOURTH SLOT, round LV. It used to close the embody
@@ -89493,6 +89591,8 @@ var AV_CSS=[
     which was the taller of the two sides purely because it carried the
     button too. */
  '.avh-act{grid-area:act;display:flex;justify-content:center}',
+ '.av-did{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:10px}',
+ '.av-did svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}',
  '.avh-act .av-act{display:flex;gap:10px}',
  '.avh-side{min-width:0;display:flex;flex-direction:column;gap:12px}',
  '.avh-q .avs-ask{margin:0}',
@@ -90034,6 +90134,7 @@ function avBind(host,st){
     if(lb)lb.innerHTML=avLiveBe(d.notbe);},200);};
   el.onscroll=function(){var hl=el.parentNode.querySelector('.st-hl'); if(hl)hl.scrollTop=el.scrollTop;};});
  on('[data-avadd]',function(el){avSeatAdd(el.dataset.avadd);});
+ on('[data-avdid]',function(el){avDid(el.dataset.avdid);});
  avAiBind(host,st); avPotBind(host,st);}
 
 /* ============================================================
@@ -90407,6 +90508,32 @@ function avSeatAdd(b){
   if(!sv2.ok){if(wasL===undefined)delete L[pr.id]; else L[pr.id]=wasL;
    status('Saved. The starting weight was not kept, so this one reads from nothing done.','fail');}}
  AV.drafts[b]={be:'',notbe:''}; AV.edit=null; AV.seat=b; AV.face='story'; AV.q=null;
+ renderAvatar();}
+/* I DID IT, AVF-09, 5 December. One tap under the line the person wrote to
+   embody at this point records that they did it, through embodyDid
+   (engine/ladder.js), which writes a behavioural row through practiceDo and
+   refuses a worked example. The point is embodied once ground is released
+   there after the tap; the Embodiment marks read that, and the tap alone
+   claims nothing. Words are optional and none are asked for here: a tap
+   counts in full. Offered only where a line to embody is written, because
+   that line is the thing done. The meaning is on hover and tap, never under
+   the button. */
+var AV_DID='<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16.5 9"/>';
+function avDidHtml(b){
+ if(typeof embodyDid!=='function'||!avOwn())return '';
+ var nm=AV_OF[b]?AV_OF[b].nm:b;
+ return '<button type="button" class="btn av-did" data-avdid="'+b+'" data-tip-t="I did it" data-tip="'
+  +esc('You did what this line says, at '+nm+'. Release there after, and it is embodied.')+'" aria-label="I did it, at '+esc(nm)+'">'
+  +avSvg(AV_DID)+'<span>I did it</span></button>';}
+function avDid(b){
+ if(!CURP)return;
+ var r=embodyDid(CURP,b,{});
+ if(!r.ok){
+  status(r.err==='example'?'Nothing saved on a worked example.':'Not saved. '+r.err,'fail'); return;}
+ var was=CURP.practice; CURP.practice=r.P;
+ if(!pSave()){CURP.practice=was; status('Not saved. Your browser refused the write. Nothing changed.','fail'); return;}
+ var nm=AV_OF[b]?AV_OF[b].nm:b;
+ status('Kept, at '+nm+'. Release there to embody it.','ok');
  renderAvatar();}
 function avTake(i){
  var rows=avRows(), x=(i!=null&&rows[i])?rows[i]:null;
@@ -129405,5 +129532,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="009764318"></div>
+<div id="eof" hidden data-len="009772294"></div>
 </body></html>
