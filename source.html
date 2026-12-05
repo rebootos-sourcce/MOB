@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4097 5f9c7b00 2026-12-05 07:34"><head><meta charset="utf-8">
+<html lang="en" data-build="v4098 f8eea883 2026-12-05 07:34"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -94375,6 +94375,20 @@ function relCoolDown(){
      each mark goes in with its own words (relHeavyMarks), so two passes of one
      block are two marks and neither is shown later as the head's words. */
   RUN.heard=(typeof meterSaidMark==='function')?meterSaidMark(CURP,heard):null;
+  /* A RERUN TAKES OFF WHAT IT SAID TO THE END AND LEFT UNMARKED, 5 December
+     (plan R3.9). meterHeavyWithdraw was built with its ruling and nothing
+     called it, so a mark stayed heavy for ever however many reruns went past
+     it without it landing. Here, at the one place a rerun is committed, and
+     before the marks are written: a position this rerun heard to the end
+     and the person marked again stays (kept), one heard and unmarked comes
+     off with this session and the reason stamped on its history, and one the
+     rerun stopped before is not in heard and keeps its mark, because "said it
+     and it did not land" and "stopped before it" are different answers. A
+     new run never withdraws: only a rerun is the person going back over
+     what they marked. A withdrawn mark comes back only as a new mark citing
+     its run (meterHeavyMark), never by being quietly put back. */
+  RUN.withdrawn=(RUN.rerun&&typeof meterHeavyWithdraw==='function')
+   ?meterHeavyWithdraw(CURP,heard,relHeavyKeys(),RUN.id):null;
   RUN.kept=(typeof meterHeavyMark==='function')?meterHeavyMark(CURP,relHeavyMarks()):null;
   if(RUN.kept&&RUN.kept.refused.length&&typeof status==='function')
    status(RUN.kept.refused.length+(RUN.kept.refused.length===1?' heavy mark was':' heavy marks were')
@@ -129271,5 +129285,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="009756227"></div>
+<div id="eof" hidden data-len="009757264"></div>
 </body></html>

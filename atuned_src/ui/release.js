@@ -1937,6 +1937,20 @@ function relCoolDown(){
      each mark goes in with its own words (relHeavyMarks), so two passes of one
      block are two marks and neither is shown later as the head's words. */
   RUN.heard=(typeof meterSaidMark==='function')?meterSaidMark(CURP,heard):null;
+  /* A RERUN TAKES OFF WHAT IT SAID TO THE END AND LEFT UNMARKED, 5 December
+     (plan R3.9). meterHeavyWithdraw was built with its ruling and nothing
+     called it, so a mark stayed heavy for ever however many reruns went past
+     it without it landing. Here, at the one place a rerun is committed, and
+     before the marks are written: a position this rerun heard to the end
+     and the person marked again stays (kept), one heard and unmarked comes
+     off with this session and the reason stamped on its history, and one the
+     rerun stopped before is not in heard and keeps its mark, because "said it
+     and it did not land" and "stopped before it" are different answers. A
+     new run never withdraws: only a rerun is the person going back over
+     what they marked. A withdrawn mark comes back only as a new mark citing
+     its run (meterHeavyMark), never by being quietly put back. */
+  RUN.withdrawn=(RUN.rerun&&typeof meterHeavyWithdraw==='function')
+   ?meterHeavyWithdraw(CURP,heard,relHeavyKeys(),RUN.id):null;
   RUN.kept=(typeof meterHeavyMark==='function')?meterHeavyMark(CURP,relHeavyMarks()):null;
   if(RUN.kept&&RUN.kept.refused.length&&typeof status==='function')
    status(RUN.kept.refused.length+(RUN.kept.refused.length===1?' heavy mark was':' heavy marks were')
