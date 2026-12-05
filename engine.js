@@ -16443,6 +16443,80 @@ function boundaryCross(text){
   if(MAP[PUR_SIDES[i]].test(t))return PUR_SIDES[i];
  return null;}
 /* ============================================================
+   THE DERIVED TIMELINE, AVF-08, 5 December. avatarTimeline(p) stores
+   nothing. It reads what the record already holds and sorts it, so there is
+   no second history to drift from the first, and "previous" is whatever
+   came before in the sort.
+
+   Each item is {type, id, t}, a reference and never a copy:
+     reading    a history row, by its t. It also carries hz, its harmonic
+                composite off the row's own sc (ahsOf, engine/harmonic.js),
+                and dHz, the signed difference from the previous reading
+                that has one, "different from your previous milestone".
+     first      a dated first in meter.firsts, by its k
+     mark       a ladder mark, by its k, on the day markDays dates it
+     evidence   a piece of practice evidence, by its id
+     outcome    a practice outcome, by its id
+     log        a practice log entry, by its seq
+     review     the avatar's review, closed on its reviewedAt (AV_MONTH)
+   Nothing carries a profile id: the items belong to the record they were
+   read off, and an id written on them would join them to somebody.
+
+   THE DELTA'S TWO GUARDS. It is computed only between two rows that share
+   AHS_ALG and the row's m, because a change of algorithm or of CQ's
+   arithmetic is a change of formula and not a move in the person (the rule
+   lawSeries keeps). And it is null when it rounds to under one hertz, the
+   display resolution, so a rounding wobble is never printed as a change.
+   A row with no sc was written before the signature existed: hz is null and
+   nothing is back filled.
+
+   Corrections follow the record: undo a release and its row is gone from
+   history, so it is gone from here. avatarTimelineRef answers what an item
+   points at now, or "no longer on the record" when nothing does. Pure: the
+   moment comes in, so a test holds time still.
+   ============================================================ */
+const AVT_GONE='no longer on the record';
+function avatarTimeline(p,now){
+ if(!p||typeof p!=='object')return [];
+ var out=[], when=function(t){return typeof t==='string'&&!isNaN(Date.parse(t));};
+ ((p.history)||[]).forEach(function(h){if(h&&when(h.t))out.push({type:'reading', id:h.t, t:h.t, row:h});});
+ ((p.meter&&p.meter.firsts)||[]).forEach(function(f){if(f&&f.k&&when(f.t))out.push({type:'first', id:f.k, t:f.t});});
+ var md=(typeof markDays==='function')?markDays(p,now):{};
+ Object.keys(md).forEach(function(k){out.push({type:'mark', id:k, t:new Date(md[k]*86400000).toISOString()});});
+ var P=p.practice||{};
+ (P.evidence||[]).forEach(function(e){if(e&&e.id&&when(e.timestamp))out.push({type:'evidence', id:e.id, t:e.timestamp});});
+ (P.outcomes||[]).forEach(function(o){if(o&&o.id&&when(o.timestamp))out.push({type:'outcome', id:o.id, t:o.timestamp});});
+ (P.log||[]).forEach(function(l){if(l&&typeof l.seq==='number'&&when(l.at))out.push({type:'log', id:String(l.seq), t:l.at});});
+ var av=p.avatar;
+ if(av&&when(av.reviewedAt))out.push({type:'review', id:av.reviewedAt, t:av.reviewedAt});
+ var ORD={reading:0, first:1, mark:2, evidence:3, outcome:4, log:5, review:6};
+ out.sort(function(a,b){return Date.parse(a.t)-Date.parse(b.t)||ORD[a.type]-ORD[b.type]||(a.id<b.id?-1:a.id>b.id?1:0);});
+ var prev=null;
+ out.forEach(function(x){
+  if(x.type!=='reading')return;
+  var h=x.row, s=(typeof ahsOf==='function'&&Array.isArray(h.sc))?ahsOf(h.sc):null;
+  delete x.row;
+  x.hz=s?s.hz:null; x.dHz=null;
+  if(!s)return;
+  if(prev&&prev.alg===s.alg&&prev.m===h.m){
+   var d=Math.round((s.hz-prev.hz)*100)/100;
+   if(Math.abs(Math.round(d))>=1)x.dHz=d;}
+  prev={alg:s.alg, m:h.m, hz:s.hz};});
+ return out;}
+/* WHAT AN ITEM POINTS AT NOW, read off the record at the moment of asking */
+function avatarTimelineRef(p,x){
+ var gone={gone:true, say:AVT_GONE};
+ if(!p||!x)return gone;
+ var P=p.practice||{}, hit=null;
+ if(x.type==='reading')hit=((p.history)||[]).filter(function(h){return h&&h.t===x.id;})[0];
+ else if(x.type==='first')hit=((p.meter&&p.meter.firsts)||[]).filter(function(f){return f&&f.k===x.id;})[0];
+ else if(x.type==='mark')hit=(typeof MARKS!=='undefined'?MARKS:[]).filter(function(m){return m.k===x.id;})[0];
+ else if(x.type==='evidence')hit=(P.evidence||[]).filter(function(e){return e&&e.id===x.id;})[0];
+ else if(x.type==='outcome')hit=(P.outcomes||[]).filter(function(o){return o&&o.id===x.id;})[0];
+ else if(x.type==='log')hit=(P.log||[]).filter(function(l){return l&&String(l.seq)===x.id;})[0];
+ else if(x.type==='review')hit=(p.avatar&&p.avatar.reviewedAt===x.id)?p.avatar:null;
+ return hit?{gone:false, ref:hit}:gone;}
+/* ============================================================
    THE TRACE GRAPH. Typed relationships between the objects this
    product already holds, and the few it cannot derive.
 
@@ -20274,7 +20348,7 @@ function snapshot(p){
   sq:Math.round(r.SQm*100)/100, pole:Math.round(r.poleMean*100)/100,
   jq:Math.round(r.JQ*100)/100, ig:Math.round(r.Ig*100)/100, rad:Math.round(r.radiance*1000)/1000,
   loaded:r.loaded.length, sab:r.sabs.length, cx:r.cxs.length, hy:r.hys.length, ch:r.sups.length,
-  dark:r.darkB, tier:r.tier, arch:ARCH[r.pi].nm, lawNow:snapLaws()};}
+  dark:r.darkB, tier:r.tier, arch:ARCH[r.pi].nm, lawNow:snapLaws(), sc:ahsSc(r)};}
 /* ============================================================
    THE TWENTY ONE, ON EVERY ROW. Ruled 26 September, answering BW Q2:
    "keeping track of the laws over time is excellent, and being able to show
@@ -21678,6 +21752,23 @@ function validateProfile(o,ctx){
      var v=vRange(errs,lp+'.'+k,x.lawNow[k],0,10);
      if(v!==null)lw[nm]=v;});
     q.lawNow=lw;}}
+  /* THE SEVEN CLEAR SHARES ON THE ROW, AVF-07 (ahsSc, engine/harmonic.js),
+     named here for the reason the twenty one above are: a key this list does
+     not name is gone at the next read off the disk. Absent is a row written
+     before the signature existed and stays absent, never filled. null is a
+     row written while the reading was unread, which ahsSc answers with null,
+     and stays null. Present, it is exactly seven numbers from 0 to 1 in
+     FLOWSEAT order, refused by name otherwise and never clamped. */
+  if(x.sc!==undefined){
+   var sp='history['+i+'].sc';
+   if(x.sc===null)q.sc=null;
+   else if(!Array.isArray(x.sc)||x.sc.length!==FLOWSEAT.length)errs.push(sp+' is not seven clear shares');
+   else{
+    var scv=[];
+    x.sc.forEach(function(v,j){
+     if(v===null||v===undefined){errs.push(sp+'['+j+'] is not a number'); scv.push(null); return;}
+     scv.push(vRange(errs,sp+'['+j+']',v,0,1));});
+    if(scv.every(function(v){return v!==null;}))q.sc=scv;}}
   return q;}).filter(Boolean);
  /* A SIGN IN IS THE BROWSER'S AND NEVER THE RECORD'S. The brief that wired
     sign in, 30 September, asked for the bearer token to be added here as a
@@ -37879,6 +37970,136 @@ function sonifyScope(sel,r,mode){
  }
  return sonifyFieldScope(r,'a '+k+' has no leaves, so the field stays');
 }
+/* ============================================================
+   THE AVATAR HARMONIC SIGNATURE, AVF-07, 5 December. Stage 2b of the Avatar
+   build. The headless half; the Harmonics screen that prints it is Stage 3
+   (AVF-16), and nothing here draws or sounds.
+
+   The handshake of 3 December, section 3: "One deterministic package:
+   seven-anchor harmonic spectrum + representative composite frequency in
+   Hz + reproducible geometric fingerprint. Use canonical FLOWSEAT and
+   releaseRegister via sonifyRegister and sonifyGroup rather than
+   introducing new base frequencies ... No arbitrary fallback or claim of
+   biological frequency."
+
+   THE INPUT IS SEVEN CLEAR SHARES, sc, in FLOWSEAT order, Crown first: for
+   each point, one less the mean canonical sq/10 over that point's somatic
+   addresses, which is seatRows' own open (engine/compute.js). Clear and not
+   held, so the signature is of the light that shows through, the same
+   reading the Avatar is built around: a point fully released sounds at its
+   whole level and a loaded one is quieter.
+
+   THE FREQUENCIES COME ONLY THROUGH sonifyRegister'S CHAKRA KIND
+   (engine/sonification.js), which reads FLOWSEAT's seat anchor and nothing
+   else. That kind does not care whether a release runs Linear or Harmonic,
+   so the signature cannot move when that setting does. The four field
+   anchors are never inputs: they have no seat of their own and no register
+   tone, and sc has seven places by construction.
+
+   POWER, CENTROID, FINGERPRINT. Power is the clear share squared. The
+   composite is the power weighted mean of the seven anchors, to a hundredth
+   of a hertz. The fingerprint is the canonical string 'AHS1|q1000|' and the
+   seven powers as thousandths of their total, rounded by largest remainder
+   so the seven always sum to exactly 1000, and id is that string's SHA-256.
+   It names a modeled sound state. Two people can share one, and it is never
+   an identity.
+
+   NULL IS NOT MEASURED, never a default. ahsOf answers null for a malformed
+   sc or a zero total, and ahsNow answers null for an unread reading, which
+   is what a blank profile is: every point of a blank field is fully clear,
+   and printing the plain mean of the seven anchors, 648 Hz, for someone who
+   has entered nothing would be a number about nobody.
+
+   ON EVERY HISTORY ROW. snapshot() (engine/schema.js) writes sc beside the
+   twenty one, the snapLaws precedent, so a past reading replays the
+   signature it had and never the one it has now. A row without sc was
+   written before this and reads as not recorded; nothing back fills it.
+
+   HOST FREE. The SHA-256 below is the plain arithmetic, because the
+   browser's digest is asynchronous and a host API besides. It is held to
+   the standard's own vectors in tests/engine.js before anything trusts it.
+   ============================================================ */
+var AHS_ALG=1, AHS_Q=1000;
+
+var AHS_K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+ 0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+ 0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+ 0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+ 0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+ 0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+ 0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+ 0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+/* SHA-256, FIPS 180-4, over the string's UTF-8 bytes, as lowercase hex */
+function ahsSha256(str){
+ var b=[], s=String(str), i, c;
+ for(i=0;i<s.length;i++){
+  c=s.charCodeAt(i);
+  if(c>=0xd800&&c<0xdc00&&i+1<s.length){c=0x10000+((c-0xd800)<<10)+(s.charCodeAt(++i)-0xdc00);}
+  if(c<0x80)b.push(c);
+  else if(c<0x800)b.push(0xc0|c>>6,0x80|c&63);
+  else if(c<0x10000)b.push(0xe0|c>>12,0x80|c>>6&63,0x80|c&63);
+  else b.push(0xf0|c>>18,0x80|c>>12&63,0x80|c>>6&63,0x80|c&63);}
+ var n=b.length; b.push(0x80); while(b.length%64!==56)b.push(0);
+ var hi=Math.floor(n/0x20000000), lo=(n*8)>>>0;
+ b.push(hi>>>24&255,hi>>>16&255,hi>>>8&255,hi&255,lo>>>24&255,lo>>>16&255,lo>>>8&255,lo&255);
+ var H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19], w=new Array(64);
+ var r=function(x,k){return (x>>>k)|(x<<(32-k));};
+ for(var o=0;o<b.length;o+=64){
+  for(i=0;i<16;i++)w[i]=(b[o+4*i]<<24)|(b[o+4*i+1]<<16)|(b[o+4*i+2]<<8)|b[o+4*i+3];
+  for(i=16;i<64;i++){
+   var s0=r(w[i-15],7)^r(w[i-15],18)^(w[i-15]>>>3), s1=r(w[i-2],17)^r(w[i-2],19)^(w[i-2]>>>10);
+   w[i]=(w[i-16]+s0+w[i-7]+s1)|0;}
+  var A=H[0],B=H[1],C=H[2],D=H[3],E=H[4],F=H[5],G=H[6],K=H[7];
+  for(i=0;i<64;i++){
+   var t1=(K+(r(E,6)^r(E,11)^r(E,25))+((E&F)^(~E&G))+AHS_K[i]+w[i])|0;
+   var t2=((r(A,2)^r(A,13)^r(A,22))+((A&B)^(A&C)^(B&C)))|0;
+   K=G; G=F; F=E; E=(D+t1)|0; D=C; C=B; B=A; A=(t1+t2)|0;}
+  H[0]=(H[0]+A)|0; H[1]=(H[1]+B)|0; H[2]=(H[2]+C)|0; H[3]=(H[3]+D)|0;
+  H[4]=(H[4]+E)|0; H[5]=(H[5]+F)|0; H[6]=(H[6]+G)|0; H[7]=(H[7]+K)|0;}
+ return H.map(function(x){return ('00000000'+(x>>>0).toString(16)).slice(-8);}).join('');}
+
+/* thousandths of a total that sum to exactly q: floor each, then hand the
+   remainder out one at a time to the largest fractions, the earlier place
+   first on a tie, so the same powers give the same integers in any engine */
+function ahsLargestRemainder(P,tot,q){
+ var raw=P.map(function(p){return p/tot*q;}), out=raw.map(Math.floor);
+ var left=q-out.reduce(function(a,v){return a+v;},0);
+ raw.map(function(v,i){return {i:i, f:v-Math.floor(v)};})
+  .sort(function(a,b){return b.f-a.f||a.i-b.i;})
+  .slice(0,left).forEach(function(x){out[x.i]++;});
+ return out;}
+
+/* THE PACKAGE, from seven clear shares. null when sc is not seven numbers
+   from 0 to 1, or when every one is 0. */
+function ahsOf(sc){
+ if(!Array.isArray(sc)||sc.length!==FLOWSEAT.length)return null;
+ if(!sc.every(function(v){return typeof v==='number'&&isFinite(v)&&v>=0&&v<=1;}))return null;
+ var comps=FLOWSEAT.map(function(f,i){
+  var reg=sonifyRegister({kind:'chakra',id:f.k},'harmonic');
+  return {k:f.k, hz:reg?reg.hz:null, sc:sc[i], p:sc[i]*sc[i]};});
+ if(comps.some(function(c){return typeof c.hz!=='number'||!isFinite(c.hz);}))return null;
+ var tot=0, fp=0;
+ comps.forEach(function(c){tot+=c.p; fp+=c.hz*c.p;});
+ if(!(tot>0))return null;
+ var q=ahsLargestRemainder(comps.map(function(c){return c.p;}),tot,AHS_Q);
+ var fpS='AHS'+AHS_ALG+'|q'+AHS_Q+'|'+q.join(',');
+ var id=ahsSha256(fpS);
+ return {alg:AHS_ALG, comps:comps, hz:Math.round(fp/tot*100)/100, fp:fpS, id:id, short:id.slice(0,8)};}
+
+/* the seven clear shares of a reading, rounded to the three places a row
+   keeps them at, so the signature drawn now and the one its row replays
+   come off the same numbers. null for an unread reading. */
+function ahsSc(r){
+ if(!r||r.unread||!Array.isArray(r.seats))return null;
+ var by={}; r.seats.forEach(function(s){by[s.seat]=s;});
+ var out=[];
+ for(var i=0;i<FLOWSEAT.length;i++){
+  var pb=PMBANDS.filter(function(x){return x.k===FLOWSEAT[i].k;})[0], row=pb&&by[pb.b];
+  if(!row)return null;
+  out.push(Math.round(Math.max(0,Math.min(1,row.open))*1000)/1000);}
+ return out;}
+/* the reading now. compute() first: the field is whatever it last wrote. */
+function ahsNow(){ var sc=ahsSc(compute()); return sc?ahsOf(sc):null; }
 
 /* ============================================================
    The engine is DOM free. In a browser these are globals on the
@@ -37950,7 +38171,7 @@ if(typeof module!=='undefined'&&module.exports){
                  avatarDaysLeft:avatarDaysLeft, avatarGap:avatarGap,
                  avatarProgress:avatarProgress, AV_MONTH:AV_MONTH,
                  wholeOf:wholeOf, wholeDays:wholeDays, wholeGround:wholeGround,
-                 avatarBecoming:avatarBecoming, avatarPotential:avatarPotential, AV_POT_STOPS:AV_POT_STOPS,
+                 avatarBecoming:avatarBecoming, avatarTimeline:avatarTimeline, avatarTimelineRef:avatarTimelineRef, AVT_GONE:AVT_GONE, avatarPotential:avatarPotential, AV_POT_STOPS:AV_POT_STOPS,
                  WHOLE_W:WHOLE_W, WHOLE_DAYS:WHOLE_DAYS, WHOLE_OWNER_LINES:WHOLE_OWNER_LINES,
                  WHOLE_OWNER_CLOSED:WHOLE_OWNER_CLOSED, WHOLE_R_LINE:WHOLE_R_LINE,
                  WHOLE_MEANS:WHOLE_MEANS, wholeSay:wholeSay,
@@ -38011,6 +38232,7 @@ if(typeof module!=='undefined'&&module.exports){
                   DOMAINS:DOMAINS, ARCH:ARCH, ARCH_CREDIT:ARCH_CREDIT, SI:SI, SINAMES:SINAMES, MASKS:MASKS, MASKS_READ:MASKS_READ,
                   BANDS:BANDS, PAL:PAL, ROOTD:ROOTD, ROOTCOL:ROOTCOL, AFFIN:AFFIN,
                   PRACTICE:PRACTICE, EXPR:EXPR, PMBANDS:PMBANDS, FLOWSEAT:FLOWSEAT, seatHz:seatHz, releaseRegister:releaseRegister, FIELDHZ:FIELDHZ, REGISTER_LO:REGISTER_LO, REGISTER_HI:REGISTER_HI, sonifyRegister:sonifyRegister, sonifyGroup:sonifyGroup, sonifyLink:sonifyLink, sonifyPatternIds:sonifyPatternIds, sonifyPatternKey:sonifyPatternKey, sonifyThread:sonifyThread, sonifyEnvelope:sonifyEnvelope, sonifyAddressKey:sonifyAddressKey, sonifyNerve:sonifyNerve, sonifyBand:sonifyBand, sonifyScope:sonifyScope, SONIFY_SCOPE_CAP:SONIFY_SCOPE_CAP,
+                  /* the Avatar harmonic signature, AVF-07 */AHS_ALG:AHS_ALG, AHS_Q:AHS_Q, ahsSha256:ahsSha256, ahsLargestRemainder:ahsLargestRemainder, ahsOf:ahsOf, ahsSc:ahsSc, ahsNow:ahsNow,
                   TEACHER_PRACTICE:TEACHER_PRACTICE, BECOMING:BECOMING, becomingOf:becomingOf, becomingSteps:becomingSteps,
                   TEACHER_RECIPES:TEACHER_RECIPES, RECIPE_STEPS:RECIPE_STEPS, recipeOf:recipeOf,
                   recipeRitual:recipeRitual, recipeSteps:recipeSteps,

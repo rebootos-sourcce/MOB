@@ -568,3 +568,77 @@ function boundaryCross(text){
  for(var i=0;i<PUR_SIDES.length;i++)
   if(MAP[PUR_SIDES[i]].test(t))return PUR_SIDES[i];
  return null;}
+/* ============================================================
+   THE DERIVED TIMELINE, AVF-08, 5 December. avatarTimeline(p) stores
+   nothing. It reads what the record already holds and sorts it, so there is
+   no second history to drift from the first, and "previous" is whatever
+   came before in the sort.
+
+   Each item is {type, id, t}, a reference and never a copy:
+     reading    a history row, by its t. It also carries hz, its harmonic
+                composite off the row's own sc (ahsOf, engine/harmonic.js),
+                and dHz, the signed difference from the previous reading
+                that has one, "different from your previous milestone".
+     first      a dated first in meter.firsts, by its k
+     mark       a ladder mark, by its k, on the day markDays dates it
+     evidence   a piece of practice evidence, by its id
+     outcome    a practice outcome, by its id
+     log        a practice log entry, by its seq
+     review     the avatar's review, closed on its reviewedAt (AV_MONTH)
+   Nothing carries a profile id: the items belong to the record they were
+   read off, and an id written on them would join them to somebody.
+
+   THE DELTA'S TWO GUARDS. It is computed only between two rows that share
+   AHS_ALG and the row's m, because a change of algorithm or of CQ's
+   arithmetic is a change of formula and not a move in the person (the rule
+   lawSeries keeps). And it is null when it rounds to under one hertz, the
+   display resolution, so a rounding wobble is never printed as a change.
+   A row with no sc was written before the signature existed: hz is null and
+   nothing is back filled.
+
+   Corrections follow the record: undo a release and its row is gone from
+   history, so it is gone from here. avatarTimelineRef answers what an item
+   points at now, or "no longer on the record" when nothing does. Pure: the
+   moment comes in, so a test holds time still.
+   ============================================================ */
+const AVT_GONE='no longer on the record';
+function avatarTimeline(p,now){
+ if(!p||typeof p!=='object')return [];
+ var out=[], when=function(t){return typeof t==='string'&&!isNaN(Date.parse(t));};
+ ((p.history)||[]).forEach(function(h){if(h&&when(h.t))out.push({type:'reading', id:h.t, t:h.t, row:h});});
+ ((p.meter&&p.meter.firsts)||[]).forEach(function(f){if(f&&f.k&&when(f.t))out.push({type:'first', id:f.k, t:f.t});});
+ var md=(typeof markDays==='function')?markDays(p,now):{};
+ Object.keys(md).forEach(function(k){out.push({type:'mark', id:k, t:new Date(md[k]*86400000).toISOString()});});
+ var P=p.practice||{};
+ (P.evidence||[]).forEach(function(e){if(e&&e.id&&when(e.timestamp))out.push({type:'evidence', id:e.id, t:e.timestamp});});
+ (P.outcomes||[]).forEach(function(o){if(o&&o.id&&when(o.timestamp))out.push({type:'outcome', id:o.id, t:o.timestamp});});
+ (P.log||[]).forEach(function(l){if(l&&typeof l.seq==='number'&&when(l.at))out.push({type:'log', id:String(l.seq), t:l.at});});
+ var av=p.avatar;
+ if(av&&when(av.reviewedAt))out.push({type:'review', id:av.reviewedAt, t:av.reviewedAt});
+ var ORD={reading:0, first:1, mark:2, evidence:3, outcome:4, log:5, review:6};
+ out.sort(function(a,b){return Date.parse(a.t)-Date.parse(b.t)||ORD[a.type]-ORD[b.type]||(a.id<b.id?-1:a.id>b.id?1:0);});
+ var prev=null;
+ out.forEach(function(x){
+  if(x.type!=='reading')return;
+  var h=x.row, s=(typeof ahsOf==='function'&&Array.isArray(h.sc))?ahsOf(h.sc):null;
+  delete x.row;
+  x.hz=s?s.hz:null; x.dHz=null;
+  if(!s)return;
+  if(prev&&prev.alg===s.alg&&prev.m===h.m){
+   var d=Math.round((s.hz-prev.hz)*100)/100;
+   if(Math.abs(Math.round(d))>=1)x.dHz=d;}
+  prev={alg:s.alg, m:h.m, hz:s.hz};});
+ return out;}
+/* WHAT AN ITEM POINTS AT NOW, read off the record at the moment of asking */
+function avatarTimelineRef(p,x){
+ var gone={gone:true, say:AVT_GONE};
+ if(!p||!x)return gone;
+ var P=p.practice||{}, hit=null;
+ if(x.type==='reading')hit=((p.history)||[]).filter(function(h){return h&&h.t===x.id;})[0];
+ else if(x.type==='first')hit=((p.meter&&p.meter.firsts)||[]).filter(function(f){return f&&f.k===x.id;})[0];
+ else if(x.type==='mark')hit=(typeof MARKS!=='undefined'?MARKS:[]).filter(function(m){return m.k===x.id;})[0];
+ else if(x.type==='evidence')hit=(P.evidence||[]).filter(function(e){return e&&e.id===x.id;})[0];
+ else if(x.type==='outcome')hit=(P.outcomes||[]).filter(function(o){return o&&o.id===x.id;})[0];
+ else if(x.type==='log')hit=(P.log||[]).filter(function(l){return l&&String(l.seq)===x.id;})[0];
+ else if(x.type==='review')hit=(p.avatar&&p.avatar.reviewedAt===x.id)?p.avatar:null;
+ return hit?{gone:false, ref:hit}:gone;}
