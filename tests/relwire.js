@@ -185,6 +185,34 @@ const SETUP=`window.__relSetup=function(dose,n,ids){
  const r3c=await ev(page,()=>CURP.meter.unique.length);
  ok(r3c===r3b.u,'a second reload settles nothing twice, '+J([r3b.u,r3c]));
 
+ /* the reloads above took the helper with the page */
+ await page.evaluate(SETUP);
+ console.log('\ncooldown-five · a five minute rest, a switch that turns it off, one end sound');
+ const r6=await ev(page,async()=>{
+  const wait=ms=>new Promise(x=>setTimeout(x,ms)), out={len:REL_SETTLE_S, words:REL_REST};
+  const run=()=>{__relSetup(4,1); RUN.idx=RUN.plan.length; RUN.pass=0; relCoolDown(); return RUN.id;};
+  /* on, the default: the rest runs, and its end is heard once */
+  var a=run(); out.restingOn=relResting(); out.coolOn=COOLING.indexOf(REL_REST)>=0;
+  var heard=[], keep=sfx; sfx=function(k){heard.push(k); return keep.apply(this,arguments);};
+  try{RUN.settleAt=Date.now()-(REL_SETTLE_S*1000+50); relSecond(); relSecond();}finally{sfx=keep;}
+  out.heard=heard;
+  /* the switch, off: drawn on the setup, kept across the boundary */
+  __relSetup(4,1); RUN.phase='idle'; relRender(); await wait(60);
+  var sw=document.getElementById('relrestsw'); out.sw=!!sw; if(sw)sw.click(); await wait(60);
+  out.stored=!!(CURP.ui&&CURP.ui.restoff);
+  out.kept=validateProfile(JSON.parse(JSON.stringify(CURP))).profile.ui.restoff===true;
+  var b=run(); out.restingOff=relResting(); out.coolOff=COOLING.indexOf(REL_REST)>=0;
+  var s=relHitSession(CURP,b); out.outOff=s&&s.cooldown;
+  /* and back on */
+  uiSet('restoff',false); out.back=relRestOn(); relClose();
+  return out;});
+ ok(r6.len===300&&/five minutes/.test(r6.words),'the rest is five minutes, and the closing says so, '+J({len:r6.len,words:r6.words}));
+ ok(r6.restingOn&&r6.coolOn,'by default a finished run lands on the rest, and the closing tells them to rest');
+ ok(r6.heard&&r6.heard.filter(k=>k==='done').length===1,'the end of the rest is heard once, '+J(r6.heard));
+ ok(r6.sw&&r6.stored&&r6.kept,'the switch is on the release card, and off is kept on the record across the boundary, '+J({sw:r6.sw,stored:r6.stored,kept:r6.kept}));
+ ok(r6.restingOff===false&&r6.coolOff===false&&r6.outOff==='skipped','off, the run goes to its results, says nothing about resting, and the session says the rest was skipped, '+J({resting:r6.restingOff,cool:r6.coolOff,out:r6.outOff}));
+ ok(r6.back===true,'and it turns back on');
+
  }catch(e){FAIL++; console.log('  FAIL the gate threw: '+e.stack);}
  ok(errs.length===0,'no page errors, '+errs.join(' | '));
  await browser.close();
