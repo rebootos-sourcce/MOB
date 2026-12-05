@@ -9775,6 +9775,9 @@ var UNPACK_BASE={
  'harmonic play':'Play sounds the seven point notes of the moment you are looking at, each as loud as that point is clear, until it ends on its own or you press Stop.',
  'chain':'A chain is one line through your patterns, from the address that holds the charge up to your character, the parent above and the child below.',
  'address':'An address is one exact place in your body where a pattern sits.',
+ 'points':'Points record days you practised, days a story found a place in your body, and places opened for the first time; earned points stay on the record.',
+ 'available points':'Available points are earned credits left after choosing a ring in the store.',
+ 'ring store':'The ring store changes the outline around marks on this record, without changing any reading or access.',
  'charge':'Charge is survival energy stuck at one place in your body.',
  'bind':'A bind is a pattern that keeps flipping between a feeling and its opposite over time, instead of settling into either one.',
  'fetter':'A fetter is a named pattern that sits at one address and fires when something matches it.',
@@ -22087,6 +22090,7 @@ function blankProfile(name){
     owner's call. Named here AND at the boundary below, because a key the
     boundary does not name is deleted on the next load. */
  p.summaries=dlyBlank();
+ p.progress=progressBlank();
  return p;}
 /* THE NAMES THIS PRODUCT GIVES A RECORD, WHICH ARE NEVER A PERSON'S. A
    profile's name does two jobs: it labels the record in the list and the
@@ -22510,6 +22514,7 @@ var STORE_REFUSED=[], STORE_KEPT=[];
    save reports itself where a silent one did not. The engine reports, and the
    host decides the words (storeUnread, below). */
 var STORE_UNREAD=null;
+var PROGRESS_BACKFILL=false;
 function storeSetAside(txt,why){
  var key=PKEY+'.unreadable.'+Date.now().toString(36), kept=false;
  try{ STORE.set(key,txt); kept=(STORE.get(key)===txt); }catch(e){}
@@ -22517,6 +22522,7 @@ function storeSetAside(txt,why){
  return [];}
 function pStore(){
  var raw, txt=STORE.get(PKEY);
+ PROGRESS_BACKFILL=false;
  STORE_UNREAD=null; STORE_REFUSED=[]; STORE_KEPT=[];
  /* the bytes this tab now knows, the base pPersist merges a meter against */
  STORE_SEEN=txt; STORE_SEEN_SET=true;
@@ -22525,7 +22531,14 @@ function pStore(){
  var out=[];
  for(var i=0;i<raw.length;i++){
   var v=validateProfile(raw[i],{stored:true});
-  if(v.ok){ out.push(v.profile); }
+  if(v.ok){
+   /* Backfill in memory from the acts' own stamps. The next durable save
+      carries these receipts; no render writes a record. */
+   var add=progressSettle(v.profile,Date.now()), settled=progressApply(v.profile,add);
+   if(settled.ok){
+    v.profile.progress=settled.progress;
+    if(add.credits.length)PROGRESS_BACKFILL=true;}
+   out.push(v.profile); }
   else {
    STORE_REFUSED.push({i:i, name:(raw[i]&&raw[i].name)||'unnamed',
     errs:(v.errs||[]).slice(0,3)});
@@ -22587,12 +22600,32 @@ function pPersist(){
     then returns without throwing. */
  try{ prior=STORE.get(PKEY); }
  catch(e){ SAVE_OK=false; SAVE_ERR=(e&&e.name)||'ReadBeforeWrite'; return false; }
+ /* A second tab may have credited an act or bought a ring after this tab
+    loaded. Refuse a stale overwrite; reloading preserves both receipts. */
+ if(STORE_SEEN_SET&&prior!==STORE_SEEN&&prior!==null&&prior!==undefined){
+  var diskRows,baseRows;
+  try{diskRows=JSON.parse(prior);baseRows=JSON.parse(STORE_SEEN||'[]');}
+  catch(e){diskRows=null;baseRows=null;}
+  if(Array.isArray(diskRows)&&Array.isArray(baseRows)){
+   for(var pgI=0;pgI<PROFILES.length;pgI++){
+    var pgP=PROFILES[pgI],pgDisk=diskRows.find(function(x){return x&&x.id===pgP.id;}),
+     pgBase=baseRows.find(function(x){return x&&x.id===pgP.id;});
+    if(pgDisk&&pgBase&&JSON.stringify(pgDisk.progress)!==JSON.stringify(pgBase.progress)){
+     SAVE_OK=false;SAVE_ERR='Points changed in another tab. Reload this profile before saving.';
+     return false;}}}}
  /* ANOTHER TAB WROTE SINCE THIS ONE LAST READ OR WROTE, so its spend is folded
     in before this write replaces it (meterMerge, TWO TABS, ONE METER). Only
     then: when the disk still holds what this tab last saw there is nobody
     else's work to keep, and a single tab saves exactly what it saved before. */
  if(STORE_SEEN_SET&&prior!==STORE_SEEN&&prior!==null&&prior!==undefined){
   storeMergeMeters(prior,STORE_SEEN); STORE_SEEN=prior;}
+ /* Settle every durable writer, including debounced edits and snapshots. */
+ var pgPrior=null,pgOwner=null;
+ if(CURP&&PROFILES.indexOf(CURP)>=0){
+  pgOwner=CURP;pgPrior=CURP.progress;
+  var added=progressApply(CURP,progressSettle(CURP,Date.now()));
+  if(!added.ok){SAVE_OK=false;SAVE_ERR=added.errs[0];return false;}
+  CURP.progress=added.progress;}
  all=PROFILES.concat(STORE_KEPT); payload=JSON.stringify(all);
  var restoreValue=(prior===null||prior===undefined)?'[]':prior;
  function restorePrior(){
@@ -22619,6 +22652,7 @@ function pPersist(){
   if(STORE.get(PKEY)!==payload){
    SAVE_OK=false; SAVE_ERR='ReadbackMismatch';
    restorePrior();
+   if(pgOwner)pgOwner.progress=pgPrior;
    return false;
   }
   SAVE_OK=true; SAVE_ERR=null; STORE_SEEN=payload; STORE_SEEN_SET=true;
@@ -22628,6 +22662,7 @@ function pPersist(){
      fail after the write. Restore only if the durable bytes actually changed. */
   restorePrior();
  }
+ if(!SAVE_OK&&pgOwner)pgOwner.progress=pgPrior;
  return SAVE_OK; }
 function saveState(){ return {ok:SAVE_OK, err:SAVE_ERR}; }
 function pNew(name){ var p=blankProfile(name); PROFILES.push(p); CURP=p; pPersist(); profMark(p); return p; }
@@ -22655,8 +22690,12 @@ function pNew(name){ var p=blankProfile(name); PROFILES.push(p); CURP=p; pPersis
    week never lands on the disk with a save the person was told failed. */
 function pSave(){ if(!CURP)return false; saveProfile(CURP);
  if(PROFILES.indexOf(CURP)<0){ SAVE_OK=false; SAVE_ERR='NotARecord'; return false; }
+ var pg0=CURP.progress, add=progressSettle(CURP,Date.now());
+ var pg=progressApply(CURP,add);
+ if(!pg.ok){ SAVE_OK=false; SAVE_ERR=pg.errs[0]; return false; }
+ CURP.progress=pg.progress;
  var tl0=tlHold(CURP); tlTry(CURP,tl0);
- if(!pPersist()){ tlBack(CURP,tl0); return false; }
+ if(!pPersist()){ CURP.progress=pg0; tlBack(CURP,tl0); return false; }
  return true; }
 /* the timeline as it stood, for a refused write to put back. Rows are
    replaced whole by tlCapture and never written into, so the list's copy is
@@ -23874,6 +23913,8 @@ function validateProfile(o,ctx){
     existed reads back exactly as it went in, with no weeks, which is true. */
  if(o.timeline!==undefined&&o.timeline!==null)
   p.timeline=tlValidate(errs,o.timeline,'timeline');
+ /* Receipts are an additive field, validated on import and every boot read. */
+ p.progress=progressValidate(errs,o.progress,'progress');
  return errs.length?{ok:false, errs:errs}:{ok:true, profile:p};}
 
 /* Atomic. Nothing is pushed and CURP is not moved until the profile has
@@ -25198,7 +25239,7 @@ function journeyMade(p){
    profile and a caller that edits the packet cannot move the person's data. */
 var JOURNEY_CLAIM_SEND=['soul','axes','addr','laws','seed','intake','work','gates','story',
  'rituals','history','meter','avatar','purpose','practice','trace','summaries','journey','relhit'];
-var JOURNEY_CLAIM_NEVER=['v','id','name','created','updated','who','ui','plan'];
+var JOURNEY_CLAIM_NEVER=['v','id','name','created','updated','who','ui','plan','progress'];
 var JOURNEY_CLAIM_V=1;
 function journeyClaim(record,now){
  var v=validateProfile(record);
@@ -37937,6 +37978,139 @@ function ladderKeep(had,came,now){
  var got={}; ladderRead(kept,now).earned.forEach(function(m){got[m.k]=1;});
  Object.keys(was).forEach(function(k){if(!got[k])lost.push(k);});
  return {kept:kept, lost:lost};}
+/* Credits are receipts for acts already on the record. The lifetime sum is
+   never spent. Purchases are separate receipts; availability is derived. */
+var PG_SCHEMA_V=2, PG_RULE=1;
+var PG_RATES=[null,{'ritual.day':5,'story.day':2,'address.first':5}];
+var PG_CAP={credits:8000,marks:200,seen:50,buys:50};
+/* Only the drawn mark ring changes. No part of a reading or a paid plan is gated. */
+var PG_STORE=[
+ {k:'ring.copper',nm:'Copper ring',n:5,style:'copper'},
+ {k:'ring.slate',nm:'Slate ring',n:20,style:'slate'}];
+function progressBlank(){return {v:PG_SCHEMA_V,credits:[],marks:[],seen:[],buys:[]};}
+function pgItem(k){for(var i=0;i<PG_STORE.length;i++)if(PG_STORE[i].k===k)return PG_STORE[i];return null;}
+function pgCreditType(id){
+ if(/^rd:-?\d+$/.test(id))return 'ritual.day';
+ if(/^sd:-?\d+$/.test(id))return 'story.day';
+ if(/^ad:(?:[0-9]|[1-9][0-9]|10[0-9]|11[01])$/.test(id))return 'address.first';
+ return null;}
+function pgObject(errs,path,o,keys){
+ if(!o||typeof o!=='object'||Array.isArray(o)){errs.push(path+' is not an object');return false;}
+ Object.keys(o).forEach(function(k){if(keys.indexOf(k)<0)errs.push(path+' may not carry '+k);});
+ return true;}
+function pgDate(errs,path,at){
+ if(typeof at!=='string'||!Number.isFinite(Date.parse(at))||new Date(at).toISOString()!==at)
+  errs.push(path+' is not an ISO date');}
+function pgList(errs,o,path,key,cap,keys,check){
+ var list=o[key]; if(list===undefined)return [];
+ if(!Array.isArray(list)){errs.push(path+'.'+key+' is not a list');return [];}
+ if(list.length>cap)errs.push(path+'.'+key+' holds '+list.length+', cap is '+cap);
+ var seen={};
+ list.forEach(function(x,i){
+  var at=path+'.'+key+'['+i+']';
+  if(!pgObject(errs,at,x,keys))return;
+  check(errs,at,x);
+  var id=key==='credits'?x.id:x.k;
+  if(typeof id==='string'){
+   if(seen[id])errs.push(path+'.'+key+' lists '+id+' twice');
+   seen[id]=true;}});
+ return list.slice();}
+function progressValidate(errs,o,path){
+ path=path||'progress';
+ var b=progressBlank();
+ if(o===undefined||o===null)return b;
+ if(!pgObject(errs,path,o,['v','credits','marks','seen','buys']))return b;
+ if(o.v!==undefined){
+  if(!Number.isInteger(o.v)||o.v<1||o.v>PG_SCHEMA_V)errs.push(path+'.v is not a known version');
+  else b.v=PG_SCHEMA_V;}
+ b.credits=pgList(errs,o,path,'credits',PG_CAP.credits,['id','n','r','at'],function(e,at,x){
+  var type=typeof x.id==='string'?pgCreditType(x.id):null;
+  if(!type)e.push(at+'.id is not a credited event: '+String(x.id));
+  if(!Number.isInteger(x.r)||x.r<1)e.push(at+'.r is not a rule version');
+  if(!Number.isInteger(x.n)||x.n<0||x.n>1000)e.push(at+'.n is not a credit amount');
+  if(type&&Number.isInteger(x.r)&&PG_RATES[x.r]&&x.n!==PG_RATES[x.r][type])
+   e.push(at+'.n is not the rate for '+type+' under rule '+x.r);
+  pgDate(e,at+'.at',x.at);});
+ b.marks=pgList(errs,o,path,'marks',PG_CAP.marks,['k','v','at','ev'],function(e,at,x){
+  if(!MARKS.some(function(m){return m.k===x.k;}))e.push(at+'.k is not a mark');
+  if(!Number.isInteger(x.v)||x.v<1)e.push(at+'.v is not a mark version');
+  if(x.at!==null)pgDate(e,at+'.at',x.at);
+  if(!Array.isArray(x.ev)||!x.ev.every(function(id){return typeof id==='string';}))
+   e.push(at+'.ev is not a list of event ids');});
+ b.seen=pgList(errs,o,path,'seen',PG_CAP.seen,['k','at'],function(e,at,x){
+  if(['i.saboteur','i.complex','i.hyper','i.graph'].indexOf(x.k)<0)e.push(at+'.k is not an introduction');
+  pgDate(e,at+'.at',x.at);});
+ b.buys=pgList(errs,o,path,'buys',PG_CAP.buys,['k','n','at'],function(e,at,x){
+  var item=pgItem(x.k);
+  if(!item)e.push(at+'.k is not in the store');
+  if(!Number.isInteger(x.n)||!item||x.n!==item.n)e.push(at+'.n is not the store price');
+  pgDate(e,at+'.at',x.at);});
+ var earned=b.credits.reduce(function(n,c){return n+(Number.isInteger(c.n)?c.n:0);},0);
+ var spent=b.buys.reduce(function(n,x){return n+(Number.isInteger(x.n)?x.n:0);},0);
+ if(spent>earned)errs.push(path+'.buys spend '+spent+' but credits earned '+earned);
+ return b;}
+function progressEvents(p,now){
+ var today=pracDay(now),out=[],days={};
+ ((p&&p.rituals)||[]).forEach(function(x){
+  if(!x||x.done===false)return;
+  var d=pracDay(x.t);if(!pracSoon(d,today)||days['rd:'+d])return;
+  days['rd:'+d]=true;out.push({id:'rd:'+d,type:'ritual.day',at:x.t,day:d,src:'rituals',ref:String(d)});});
+ ((p&&p.story&&p.story.entries)||[]).forEach(function(x){
+  if(!x||!(x.imprints>=1))return;
+  var d=pracDay(x.t);if(!pracSoon(d,today)||days['sd:'+d])return;
+  days['sd:'+d]=true;out.push({id:'sd:'+d,type:'story.day',at:x.t,day:d,src:'story',ref:String(d)});});
+ ((p&&p.meter&&p.meter.firsts)||[]).forEach(function(x){
+  if(!x||!/^addr:(?:[0-9]|[1-9][0-9]|10[0-9]|11[01])$/.test(x.k))return;
+  var d=pracDay(x.t),id='ad:'+x.k.slice(5);
+  if(!pracSoon(d,today)||days[id])return;
+  days[id]=true;out.push({id:id,type:'address.first',at:x.t,day:d,src:'firsts',ref:x.k});});
+ return out;}
+function progressSettle(p,now){
+ var seen={};((p&&p.progress&&p.progress.credits)||[]).forEach(function(x){seen[x.id]=true;});
+ return {credits:progressEvents(p,now).filter(function(x){return !seen[x.id];}).map(function(x){
+  return {id:x.id,n:PG_RATES[PG_RULE][x.type],r:PG_RULE,at:x.at};}),marks:[],seen:[]};}
+function progressApply(p,add){
+ var errs=[],b=progressValidate(errs,p&&p.progress,'progress');
+ if(!add||typeof add!=='object'||Array.isArray(add))errs.push('progress addition is not an object');
+ else Object.keys(add).forEach(function(k){if(['credits','marks','seen'].indexOf(k)<0)errs.push('progress addition may not carry '+k);});
+ if(errs.length)return {ok:false,errs:errs};
+ var next={v:PG_SCHEMA_V,credits:b.credits.concat(add.credits||[]),
+  marks:b.marks.concat(add.marks||[]),seen:b.seen.concat(add.seen||[]),buys:b.buys.slice()};
+ var checked=progressValidate(errs,next,'progress');
+ return errs.length?{ok:false,errs:errs}:{ok:true,progress:checked};}
+function pointsRead(p){
+ var credits=(p&&p.progress&&p.progress.credits)||[],byType={};
+ credits.forEach(function(x){var type=pgCreditType(x.id);byType[type]=(byType[type]||0)+x.n;});
+ return {n:credits.reduce(function(n,x){return n+x.n;},0),credits:credits.length,byType:byType};}
+/* A receipt stays even if the person removes the source entry later. */
+function progressWhy(p,id){
+ var row=((p&&p.progress&&p.progress.credits)||[]).find(function(x){return x.id===id;});
+ if(!row)return {kind:'missing',rows:[]};
+ var type=pgCreditType(id),key=id.slice(3),on=false;
+ if(type==='ritual.day')on=((p&&p.rituals)||[]).some(function(x){
+  return x&&x.done!==false&&pracDay(x.t)===Number(key);});
+ if(type==='story.day')on=((p&&p.story&&p.story.entries)||[]).some(function(x){
+  return x&&x.imprints>=1&&pracDay(x.t)===Number(key);});
+ if(type==='address.first')on=((p&&p.meter&&p.meter.firsts)||[]).some(function(x){
+  return x&&x.k==='addr:'+key;});
+ return {kind:type,rows:[{id:id,n:row.n,at:row.at,status:on?'present':'removed'}]};}
+function storeRead(p){
+ var earned=pointsRead(p).n,buys=(p&&p.progress&&p.progress.buys)||[];
+ var spent=buys.reduce(function(n,x){return n+x.n;},0);
+ return {earned:earned,spent:spent,available:earned-spent,
+  owned:buys.map(function(x){return x.k;}),style:buys.length?pgItem(buys[buys.length-1].k).style:'plain'};}
+function storeUnlock(p,k,at){
+ var item=pgItem(k),errs=[];
+ if(!item)return {ok:false,errs:['store item '+String(k)+' is unknown']};
+ pgDate(errs,'store.at',at);
+ var b=progressValidate(errs,p&&p.progress,'progress');
+ if(errs.length)return {ok:false,errs:errs};
+ if(b.buys.some(function(x){return x.k===k;}))return {ok:false,errs:['store item '+k+' is already open']};
+ if(pointsRead({progress:b}).n-b.buys.reduce(function(n,x){return n+x.n;},0)<item.n)
+  return {ok:false,errs:['store item '+k+' needs more available points']};
+ b.buys.push({k:k,n:item.n,at:at});
+ var checked=progressValidate(errs,b,'progress');
+ return errs.length?{ok:false,errs:errs}:{ok:true,progress:checked};}
 /* ============================================================
    THE DAILY SUMMARY. The engine half of the page the owner ruled on 1
    October (round OI): once a day, on open, frozen, and the previous day goes
@@ -41006,6 +41180,9 @@ if(typeof module!=='undefined'&&module.exports){
                   LEX:LEX, ADJ2CHG:ADJ2CHG, WHEEL_FAMILY:WHEEL_FAMILY, PHRASES:PHRASES, LEXPLAIN:LEXPLAIN, plainSpans:plainSpans, VERP:VERP,
                   NERVEBR:NERVEBR, BODYPATH:BODYPATH, TAB:TAB,
   /* the ladder */MARKS:MARKS, ladderRead:ladderRead, EMB_METRIC:EMB_METRIC, embodyKeys:embodyKeys, embodyAddr:embodyAddr, embodyRead:embodyRead, embodyDid:embodyDid, markDays:markDays, BACK_GAP:BACK_GAP, ledgerRead:ledgerRead,
+                  PG_RATES:PG_RATES, PG_STORE:PG_STORE, progressBlank:progressBlank, progressValidate:progressValidate,
+                  progressEvents:progressEvents, progressSettle:progressSettle, progressApply:progressApply,
+                  pointsRead:pointsRead, progressWhy:progressWhy, storeRead:storeRead, storeUnlock:storeUnlock,
                   intentionRead:intentionRead, INTENT_DAYS:INTENT_DAYS,
                   streakRead:streakRead, pracDays:pracDays, pracDay:pracDay, STREAK_MEANS:STREAK_MEANS,
                   remindDue:remindDue, REMIND_GAP:REMIND_GAP, ladderKeep:ladderKeep,

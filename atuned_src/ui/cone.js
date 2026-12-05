@@ -1613,8 +1613,7 @@ function coneOpen(inTab){
  /* the ladder's one control opens the builder that already exists. It does not
     write a ritual of its own: two places that can put a day on the record is
     two places the streak can be wrong from. */
- var lb=document.getElementById('ldrit');
- if(lb)lb.onclick=function(){if(typeof ritOpen==='function')ritOpen(null);};
+ ladderWire();
  /* the four switches. Each toggles a reading on the figure and repaints the
     card, so the state of the button and the state of the drawing cannot
     disagree. */
@@ -1757,9 +1756,23 @@ function coneClose(){
    unfinished self is a completion bar and this is not a game about becoming
    whole.
    ============================================================ */
+/* The purchase only lands after the browser confirms the write. */
+function ladderWire(){
+ var lb=document.getElementById('ldrit');
+ if(lb)lb.onclick=function(){if(typeof ritOpen==='function')ritOpen(null);};
+ var host=document.querySelector('.cone-rec');if(!host)return;
+ host.querySelectorAll('[data-ld-buy]').forEach(function(btn){
+  btn.onclick=function(){
+   if(!CURP||showOnly())return;
+   var was=CURP.progress, result=storeUnlock(CURP,btn.getAttribute('data-ld-buy'),new Date().toISOString());
+   if(!result.ok){status(result.errs[0],'fail');return;}
+   CURP.progress=result.progress;
+   if(!pSave()){CURP.progress=was;status('Ring not saved. '+saveState().err,'fail');return;}
+   status('Ring opened.');host.innerHTML=ladderHtml();ladderWire();};});}
 function ladderHtml(){
  var L=ladderRead(CURP,Date.now()), s=L.streak, l=L.ledger;
- var h='<div class="ld"><div class="pm-eye">The record</div>';
+ var shop=storeRead(CURP);
+ var h='<div class="ld ld-ring-'+shop.style+'"><div class="pm-eye">The record</div>';
  /* THE STREAK SAYS WHAT IT IS, AND THREE LINES HERE SAID WHAT IT WAS NOT.
     Measured on f7188cba. A blank record read "Build one ritual and save it,
     and the first day is on", and since 21.J2 a saved ritual is a plan: only
@@ -1834,6 +1847,29 @@ function ladderHtml(){
   [unp('installed','Installed'),ldn(l.clear,' axis',' axes')]]);
  h+='<div class="ld-led">'+LG.map(function(x){
   return '<div class="ld-r"><span>'+x[0]+'</span><b>'+x[1]+'</b></div>';}).join('')+'</div>';
+ /* Earned points are a record of acts. A purchase changes availability only. */
+ h+='<div class="ld-led"><div class="ld-r"><span>'+unp('points','Points')+'</span><b>'
+  +(shop.earned?shop.earned:'\u2013')+'</b></div>'
+  +'<div class="ld-r"><span>'+unp('available points','Available')+'</span><b>'
+  +(shop.available?shop.available:'\u2013')+'</b></div></div>';
+ if(CURP.progress.credits.length){
+  h+='<details class="ld-why"><summary>What earned it</summary><div class="ld-why-rows">';
+  CURP.progress.credits.slice().reverse().forEach(function(c){
+   var why=progressWhy(CURP,c.id),name=why.kind==='ritual.day'?'Practice day'
+    :why.kind==='story.day'?'Story day':'First place opened';
+   h+='<div class="ld-r"><span>'+esc(name)+' · '+esc(c.at.slice(0,10))
+    +(why.rows[0].status==='removed'?' · removed from record':'')+'</span><b>'
+    +c.n+'</b></div>';});
+  h+='</div></details>';}
+ if(!showOnly()){
+  h+='<div class="pm-eye ld-mh">'+unp('ring store','Ring store')+'</div><div class="ld-store">';
+  PG_STORE.forEach(function(item){var owned=shop.owned.indexOf(item.k)>=0;
+   h+='<div class="ld-offer"><span class="ld-offer-ic" aria-hidden="true"></span>'
+    +'<span>'+esc(item.nm)+'</span><button type="button" class="btn" data-ld-buy="'+item.k+'"'
+    +(owned||shop.available<item.n?' disabled':'')
+    +' aria-label="'+esc(item.nm)+(owned?' already opened':', open for '+item.n+' points')+'">'
+    +(owned?'Opened':item.n+' points')+'</button></div>';});
+  h+='</div>';}
  /* the marks. icon, name, and what it meant. */
  if(L.earned.length){
   h+='<div class="pm-eye ld-mh">Marks</div><div class="ld-marks">';
