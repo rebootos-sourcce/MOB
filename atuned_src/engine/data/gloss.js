@@ -188,6 +188,19 @@ var UNPACK_BASE={
     singular: pwMean strips the trailing s off "registers" the same way it
     strips "masks" down to "mask" above. */
  'register':'The registers, your point cloud: where each pattern sits in the compass.',
+ /* THE AVATAR'S THREE LAYERS, 5 December (AVF-15). Each became a paywall ring
+    the day it became a SIGHT row, and a ring with no entry here falls back to
+    its lock line, which tests/engine.js refuses. One sentence each, saying
+    what the layer is and nothing about how it is drawn. */
+ 'torus':'The torus is the field round your figure, bent at each of your seven points by how open that point is.',
+ 'auric field':'The auric field is the colour your figure gives off, mixed from the points that carry the most light.',
+ 'energy body':'The energy body is your figure drawn as points of light, dense where your addresses carry charge.',
+ /* and the Avatar's figure itself, 5 December (AVF-12 to AVF-15): the ring
+    that opens the three layers, and the two counts the Point section of the
+    rail prints beside the charge */
+ 'layers':'Layers are what can be drawn over your figure: the torus, the auric field and the energy body.',
+ 'cleared':'Cleared is the share of the weight this point held when you wrote its story that has gone since.',
+ 'held':'Held counts the addresses at this point carrying a weight of four or more.',
  /* THE CHILD EMOTIONS' LEVEL OF THE STACK, 18 November. The five-tab row printed
     this sentence as the first tab's tooltip, in ui/ui.js, as a literal that
     stood nowhere else. The tabs are gone ("Let's unnest them") and the sentence

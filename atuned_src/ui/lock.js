@@ -113,7 +113,10 @@ const LOCK_OF_LAYER={saboteurs:'sab',complexes:'cx',hyper:'hy',character:'sup',
     screen is not built yet, so SIGHT still carries it built:false and
     sightRows() still leaves it off the tiers page. This entry only readies
     lockFor('kund') for the control a future screen will need. */
- kund:'kund'};
+ kund:'kund',
+ /* the Avatar's three layers on its figure, 5 December (AVF-15): the switch
+    keys in ui/avatarui.js's AV_LAYERS are the SIGHT keys themselves */
+ torus:'torus',aura:'aura',ebody:'ebody'};
 function lockFor(layer){ return LOCK_OF_LAYER[layer]||null; }
 /* which gate a pattern's kind belongs to, for a list that mixes the four */
 function lockKind(kind){ return LOCK_OF_LAYER[kind]||null; }

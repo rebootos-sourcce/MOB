@@ -899,7 +899,14 @@ var CHC=(function(){
   this.host=host;this.cv=document.createElement('canvas');this.cv.className='chp-cv';this.cv.setAttribute('role','img');
   host.insertBefore(this.cv,host.firstChild);this.g=this.cv.getContext('2d');
   this.dpr=Math.min(2,window.devicePixelRatio||1);this.t=0;this.fn=0;
-  this.small=innerWidth<700;this.manual=!!o.manual;this.nogrow=!!o.nogrow;
+  this.small=o.small!=null?!!o.small:innerWidth<700;this.manual=!!o.manual;this.nogrow=!!o.nogrow;
+  /* A HOST THAT PLACES THE FIGURE ITSELF, 5 December (the Avatar's layers,
+     AVF-15). fit(w,h) answers {cx,cy,k} in place of layout() below, so the
+     torus and the points can be drawn in register with a figure some other
+     renderer draws: the Avatar puts them on the Body's own front figure
+     (ui/map.js), not on this file's twenty segments. small forces the
+     phone's point budget on a stage that is small though the window is not. */
+  this.fit=typeof o.fit==='function'?o.fit:null;
   this.mask='Child';this.w={};AX.forEach(function(a){this.w[a.nm]=0;},this);this.ig=[1,1,1,1,1,1,1];
   this.cT=0;this.cc=0;this.og=0;this.vit=0;this.osc=charOscillation(0);this.oscPh=0;this.unread=true;
   this.ov={cloud:true,torus:true,heat:false};
@@ -956,6 +963,7 @@ var CHC=(function(){
     than it would alone. The icon row sits upper left and the overlay row upper
     right on a desktop, so the top margin is the room they need. */
  Scene.prototype.layout=function(){var w=this.w2,h=this.h2,cx,cy,k;
+  if(this.fit)return this.fit(w,h);
   if(!this.mobile){k=Math.min((h-110)/2.84,w/2.7);cx=w*.5;cy=h*.5+10;}
   else{var top=78,bot=64;k=Math.min((h-top-bot)/2.78,w/2.62);cx=w/2;cy=top+(h-top-bot)/2+6;}
   return {cx:cx,cy:cy,k:k};};

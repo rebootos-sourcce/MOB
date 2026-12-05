@@ -3128,7 +3128,9 @@ g('23 \u00b7 the plan. what it grants, what it lets you see, and what it refuses
  ok(planNeed('hy').k==='three'&&planNeed('nonsense')===null,'planNeed names the tier row, or null for a key it does not hold');
  const ps=planSight(mk('one'));
  ok(ps.tier==='one'&&ps.sees.sab===true&&ps.sees.cx===false&&!ps.all,'planSight says the rung in force and what it sees');
- ok(ps.locked.map(g=>g.k).join()==='cx,hy,sup,reg','and what is locked, in table order, got '+ps.locked.map(g=>g.k).join());
+ /* the Avatar's three layers joined the table on 5 December (AVF-15, the 18
+    November ruling in DECISIONS.md), after the registers and in tier order */
+ ok(ps.locked.map(g=>g.k).join()==='cx,hy,sup,reg,torus,aura,ebody','and what is locked, in table order, got '+ps.locked.map(g=>g.k).join());
  ok(SIGHT.filter(g=>g.built===false).map(g=>g.k).join()==='kund'&&planSight(null).locked.every(g=>g.k!=='kund'),
   'a row with no surface is in the table and in planSees but is never offered as a lock');
  ok(planSight(mk('four')).all&&planSight(mk('four')).locked.length===0,'tier four has nothing locked');
@@ -3136,21 +3138,29 @@ g('23 \u00b7 the plan. what it grants, what it lets you see, and what it refuses
  /* WHAT A TIER ADDS reads off the same table, so the tiers page types none of it */
  ok(planAdds('free').length===0,'free adds nothing, it is the floor');
  ok(planAdds('one').map(g=>g.k).join()==='sab','tier one adds saboteurs');
- ok(planAdds('two').map(g=>g.k).join()==='cx','tier two adds complexes, and not the Kundalini, which has no surface to sell');
- ok(planAdds('three').map(g=>g.k).join()==='hy,sup,reg','tier three adds hyper complexes, super complexes and the registers');
- ok(planAdds('four').length===0,'tier four adds no sight over tier three');
- ok(planSeesAt('three').length===SIGHT.filter(g=>g.built!==false).length&&planSeesAt('free').length===0&&planSeesAt('nonsense').length===0,
+ /* CHANGED 5 December, named: the Avatar's torus, auric field and energy body
+    are tier two, three and four, the 18 November ruling (DECISIONS.md "The
+    Avatar tiers"), built in Stage 3a. Before them tier four added nothing. */
+ ok(planAdds('two').map(g=>g.k).join()==='cx,torus','tier two adds complexes and the torus, and not the Kundalini, which has no surface to sell');
+ ok(planAdds('three').map(g=>g.k).join()==='hy,sup,reg,aura','tier three adds hyper complexes, super complexes, the registers and the auric field');
+ ok(planAdds('four').map(g=>g.k).join()==='ebody','tier four adds the energy body and nothing else');
+ ok(planSeesAt('four').length===SIGHT.filter(g=>g.built!==false).length&&planSeesAt('three').length===SIGHT.filter(g=>g.built!==false).length-1
+  &&planSeesAt('free').length===0&&planSeesAt('nonsense').length===0,
   'what a tier sees is every built row at or below it, and a tier that does not exist sees none');
+ ok(['torus','aura','ebody'].every(k=>SEE_ORDER.indexOf(k)<0),'the Avatar\'s layers are not rungs, so no reading is emptied for them');
  ok(E.planLockedSay(['sab','cx','kund','reg'])==='saboteurs, unlocked on tier one and above; complexes, unlocked on tier two and above; the registers, unlocked on tier three and above',
   'a locked clause is grouped by the tier that unlocks it, and leaves out what has no surface');
- ok(E.planSightSay(null)==='your own reading, without what is running it'&&E.planSightSay(mk('two'))==='your own reading, with saboteurs and complexes',
+ ok(E.planSightSay(null)==='your own reading, without what is running it'&&E.planSightSay(mk('two'))==='your own reading, with saboteurs, complexes and the torus',
   'what a plan sees is said as one clause, off the table');
  ok(!SIGHT.some(g=>/\b(level|rank|better|worse|behind|lower)\b/i.test(g.what)),
   'no lock sentence says a locked tier is a lower level of the person, only that the view is part of a tier');
  const nx=planNextSight(null);
  ok(nx&&nx.to.k==='one'&&nx.adds.map(g=>g.k).join()==='sab','from free the next rung of sight is tier one, saboteurs');
  ok(planNextSight(mk('one')).to.k==='two'&&planNextSight(mk('two')).to.k==='three','and each step names the next rung that adds something');
- ok(planNextSight(mk('three'))===null&&planNextSight(mk('four'))===null,'at tier three there is no next rung of sight to sell');
+ /* tier four adds the energy body since 5 December and is still closed
+    until built (planBuyable), so tier three is still offered nothing */
+ ok(planNextSight(mk('three'))===null&&planNextSight(mk('four'))===null&&planAdds('four').length>0&&!E.planBuyable('four'),
+  'at tier three there is no next rung of sight to sell, because tier four cannot be bought yet');
  ok(planNextSight({tier:'three',status:'canceled'}).to.k==='one','a lapsed tier three is offered tier one, the rung it actually stands on');
  /* THE GIFT SEES EVERYTHING, AND IS STILL NOT A TIER. The ruling is
     DECISIONS.md, "100 patterns, free, with everything visible", kept at round
@@ -3175,10 +3185,10 @@ g('23 \u00b7 the plan. what it grants, what it lets you see, and what it refuses
    'saboteurs, complexes, hyper complexes, super complexes and the registers are all visible on the gift');
   ok(planSees(null,'nonsense',true)===false,'a key SIGHT does not hold is still not visible, gift or not');
   ok(SEE_ORDER.every(r=>!planSees(null,r,false)&&!planSees(null,r)),'with the gift spent, or not asked, free sees exactly what it saw before');
-  ok(planSight(mk('one'),true).all&&planSight(mk('one'),false).locked.map(x=>x.k).join()==='cx,hy,sup,reg',
+  ok(planSight(mk('one'),true).all&&planSight(mk('one'),false).locked.map(x=>x.k).join()==='cx,hy,sup,reg,torus,aura,ebody',
    'a paid tier inside the gift sees everything, and after it sees its own rung');
   ok(planNextSight(null,true)===null&&planNextSight(null,false).to.k==='one','inside the gift there is no next rung of sight to name');
-  ok(E.planSightSay(null,true)==='your own reading, with saboteurs, complexes, hyper complexes, super complexes and the registers, while your gift lasts',
+  ok(E.planSightSay(null,true)==='your own reading, with saboteurs, complexes, hyper complexes, super complexes, the registers, the torus, the auric field and the energy body, while your gift lasts',
    'what the gift sees is said off the table, '+E.planSightSay(null,true));
   ok(planUpgrade(null)&&planUpgrade(null).to.k==='one'&&E.planBuyable('one')&&!E.planBuyable('gift'),
    'the gift buys nothing and is never bought: the ladder and checkout read the plan alone');}
@@ -3326,7 +3336,7 @@ g('23 \u00b7 the plan. what it grants, what it lets you see, and what it refuses
  const up=planUpgrade(t1);
  ok(up&&up.to.k==='two'&&up.ground===400,'an upgrade names the next tier and the ground');
  ok(/more of new ground/.test(up.say),'and says it as what it buys');
- ok(up.sight.map(g=>g.k).join()==='cx'&&/and it shows you your complexes/.test(up.say),
+ ok(up.sight.map(g=>g.k).join()==='cx,torus'&&/and it shows you your complexes and the torus/.test(up.say),
   'and what the next rung lets you see, off the table, got '+up.say);
  ok(!/miss|lose|locked out|only/i.test(up.say),'never as what a person is short of');
  ok(planUpgrade({tier:'four',status:'active'})===null,'with nothing to sell at the top');

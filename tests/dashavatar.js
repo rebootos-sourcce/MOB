@@ -252,8 +252,11 @@ console.log('\n=== the 21 questions, each through the ten points ===');
   o.landTab=S.tab===TAB.INTAKE; o.landSub=AV.sub; o.landMasks=B().length;
   window.SIGHT_PLAN=had;
   return o;});
- /* his three words, in his order; a fourth pill only if Archetypes is shown again */
- ok(mk.pills.slice(0,3).join()==='becoming=Avatar,purpose=Boundary,masks=Masks','the pills read Avatar, Boundary, Masks, '+mk.pills.join(', '));
+ /* CHANGED 5 December, named: one pill row, AVF-14 of the Avatar feature
+    plan, in the plan's order, Avatar (the team's pick over Energetics, which
+    names a door on the Play bar already), Masks, Harmonics, Boundary; a fifth
+    pill only if Archetypes is shown again. It read Avatar, Boundary, Masks. */
+ ok(mk.pills.slice(0,4).join()==='becoming=Avatar,masks=Masks,harm=Harmonics,purpose=Boundary','the pills read Avatar, Masks, Harmonics, Boundary, '+mk.pills.join(', '));
  ok(mk.lowSees&&!mk.lowPanel&&mk.lowMasks===mk.lowRoster&&mk.lowRoster>0,'on free: the masks are open, no lock panel and every mask drawn, '+JSON.stringify([mk.lowSees,mk.lowPanel,mk.lowMasks]));
  ok(mk.sees&&mk.names===mk.roster&&mk.names.length>0,'at the tier: every mask MASKS_READ holds, in its order, '+mk.names);
  ok(mk.arcs===mk.charArcs,'every arc is the Character page\'s own arc on the same person, '+mk.arcs+' against '+mk.charArcs);

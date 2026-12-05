@@ -105,7 +105,26 @@ const SIGHT=[
  {k:'kund', nm:'the Kundalini', need:'two', layer:false, built:false,
   what:'How far the Kundalini has risen up your seven assemblage points.'},
  {k:'reg', nm:'the registers', need:'three', layer:false,
-  what:'The registers, your point cloud: where each pattern sits in the compass.'}];
+  what:'The registers, your point cloud: where each pattern sits in the compass.'},
+ /* THE AVATAR'S THREE LAYERS, 5 December, Stage 3a of the Avatar feature
+    plan (AVF-15). The ruling is 18 November, DECISIONS.md "The Avatar
+    tiers": "the body with its points and weights is the base every person
+    sees, the torus is tier two, the auric field tier three, the energy body
+    tier four (Practitioner)". It sat unbuilt for three weeks because no
+    surface drew any of the three. ui/avatarui.js draws them now, on the
+    figure inside the Whole ring, through chcloud's own scene, so each is a
+    row here and the lock on its switch is lockApply's, read off this table
+    like every other lock. None is a rung: layer:false, the way reg is, so
+    SEE_ORDER and sightR never touch them, and a reading is never emptied for
+    them. They are things a tier sells, which is why they are built rows and
+    the paywall and the tiers page list them: that was the comment above's
+    condition for built, a screen that draws them. */
+ {k:'torus', nm:'the torus', need:'two', layer:false,
+  what:'The torus round your figure: the field your seven points bend.'},
+ {k:'aura', nm:'the auric field', need:'three', layer:false,
+  what:'The auric field round your figure: the colour your points give off.'},
+ {k:'ebody', nm:'the energy body', need:'four', layer:false,
+  what:'The energy body: your figure as points of light, dense where you carry charge.'}];
 /* the rows a person can be told about: the table less any with no surface */
 function sightRows(){ return SIGHT.filter(function(g){return g.built!==false;}); }
 const SEE_ORDER=SIGHT.filter(function(g){return g.layer;}).map(function(g){return g.k;});
@@ -668,11 +687,19 @@ function planLockedSay(keys){
    skips a rung that adds something, so a person on free is told tier one, not
    tier three. Inside the gift everything is visible already, so it is null:
    a worked example told a gift person that saboteurs "open on tier one" on
-   their own profile, where they were open that minute. */
+   their own profile, where they were open that minute.
+
+   A TIER THAT CANNOT BE BOUGHT IS NOT AN UPGRADE, 5 December. Until then tier
+   four added no sight, so this never reached it. The energy body made it add
+   one (SIGHT, above), and a person on tier three was then told the next rung
+   was Practitioner, which planBuyable says is closed until it is built: a
+   door offered onto a wall. Skipping it returns exactly what every tier got
+   before the row landed. */
 function planNextSight(pl,gift){
  if(gift)return null;
  var at=planRank(planOf(pl).k);
  for(var i=at+1;i<TIER_KEYS.length;i++){
+  if(!planBuyable(TIER_KEYS[i]))continue;
   var add=planAdds(TIER_KEYS[i]);
   if(add.length)return {to:PLAN_BY[TIER_KEYS[i]], adds:add};}
  return null;}

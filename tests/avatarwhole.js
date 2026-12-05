@@ -109,6 +109,122 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
   'pressed, it writes one behavioural row the person said, and on a worked example nothing, '+JSON.stringify(w3));
  ok(!w3.mark0,'and the press alone earns no Embodiment mark');
 
+ /* STAGE 3a, 5 December: AVF-12 to AVF-15 of the Avatar feature plan. The
+    figure inside the Whole ring, its seven points, the one pill row, the
+    three tier-locked layers and the Point section of the rail. Checked
+    against a known bad case before it was trusted: with AV_FIG_SHOWN false
+    the first block below must see no slot and the old core, and it does
+    (the flag case is asserted, not assumed). Diane (loadP(2)) carries a
+    reading and a coherence of about 59, so the torus has something to draw;
+    loadP(0) is the person nobody has read. */
+ console.log('\n=== AVF-13: the figure inside the Whole ring ===');
+ const lit=`(cv=>{if(!cv||!cv.width)return 0;const d=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]>12)n++;return n;})`;
+ const f1=await p.evaluate(async(lit)=>{
+  const w=t=>new Promise(r=>setTimeout(r,t)), L=eval(lit);
+  loadP(2); setTab(TAB.INTAKE); AV.sub='becoming'; AV.seat=null; AV.sig='';
+  AV_FIG_SHOWN=false; renderAvatar(); await w(60);
+  const o={offSlot:!!document.querySelector('#avbody .avh-figslot'), offCore:!!document.querySelector('#avbody .avh-core .avh-sym')};
+  AV_FIG_SHOWN=true; renderAvatar(); await w(900);
+  const slot=document.querySelector('#avbody .avh-figslot'), cv=slot&&slot.querySelector('#avfig canvas');
+  o.slot=!!slot; o.cv=!!cv; o.lit=L(cv); o.core=!!document.querySelector('#avbody .avh-core');
+  o.wellPress=cv?getComputedStyle(slot.querySelector('.avf-bm')).pointerEvents:'';
+  const R=slot.getBoundingClientRect(), pts=[...slot.querySelectorAll('[data-avpt]')];
+  o.keys=pts.map(e=>e.getAttribute('data-avpt')).join();
+  const at=pts.map(e=>{const r=e.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2,d:r.width,bg:getComputedStyle(e).backgroundColor};});
+  o.inLens=at.every(q=>Math.hypot(q.x-(R.left+R.width/2),q.y-(R.top+R.height/2))<R.width/2);
+  o.midline=at.every(q=>Math.abs(q.x-(R.left+R.width/2))<1.5);
+  o.down=at.every((q,i)=>i===0||q.y>at[i-1].y);
+  const ds=at.map(q=>q.d); o.ratio=Math.max(...ds)/Math.min(...ds);
+  o.noFill=at.every(q=>/rgba\(0, 0, 0, 0\)|transparent/.test(q.bg));
+  /* a seat press repaints the page and keeps the canvas: the same node, still connected */
+  const same=cv; document.querySelector('[data-avsat="love"]').click(); await w(150);
+  const cv2=document.querySelector('#avbody .avh-figslot #avfig canvas');
+  o.kept=cv2===same&&same.isConnected; o.onPt=(document.querySelector('#avbody .avf-pt.on')||{}).dataset;
+  /* and a press on a point picks its seat, the same as its ring */
+  const pt=document.querySelector('#avbody [data-avpt="voice"]'); if(pt)pt.click(); await w(120);
+  o.pick=AV.seat;
+  /* a new record, nothing answered and nothing written: the earlier blocks
+     wrote a story onto loadP(0), so it is not the unread case any more */
+  pNew('Blank, avatarwhole'); loadProfile(CURP); AV.seat=null; AV.sig=''; renderAvatar(); await w(200);
+  o.unread=!!computeSeen().unread;
+  const bl=[...document.querySelectorAll('#avbody [data-avpt]')];
+  o.blank=bl.length===7&&bl.every(e=>e.classList.contains('unread'))&&new Set(bl.map(e=>Math.round(e.getBoundingClientRect().width*10))).size===1;
+  return o;},lit);
+ ok(!f1.offSlot&&f1.offCore,'with the flag off there is no lens and the old core stands, symbol and all');
+ ok(f1.slot&&f1.cv&&!f1.core,'with the flag on, the Whole ring holds the Body\'s own canvas in its lens and the old core is gone');
+ ok(f1.lit>800,'the figure draws in the lens, '+f1.lit+' lit pixels');
+ ok(f1.wellPress==='none','the figure takes no press of its own, the points over it are the controls');
+ ok(f1.keys==='meaning,clarity,voice,love,drive,pleasure,ground','seven points, crown to root, one per seat, got '+f1.keys);
+ ok(f1.inLens&&f1.midline&&f1.down,'every point stands on the figure\'s midline inside the lens, in body order top to bottom');
+ ok(f1.ratio<=1.35+0.02,'charge grows a point to at most 1.35 times the base, measured '+f1.ratio.toFixed(3));
+ ok(f1.noFill,'a point is a ring and never a fill');
+ ok(f1.kept&&f1.onPt&&f1.onPt.avpt==='love','a seat press repaints the page and keeps the very same canvas, and lights that seat\'s point');
+ ok(f1.pick==='Throat','a press on a point picks its seat, '+f1.pick);
+ ok(f1.unread&&f1.blank,'for a reading nobody has made the points are dotted and all one size: no invented charge');
+
+ console.log('\n=== AVF-14: one pill row ===');
+ const f2=await p.evaluate(async()=>{
+  const w=t=>new Promise(r=>setTimeout(r,t));
+  loadP(2); AV.sub='becoming'; AV.sig=''; renderAvatar(); await w(80);
+  const pills=[...document.querySelectorAll('#avbody [data-avsub]')];
+  const o={keys:pills.map(e=>e.dataset.avsub).join(), glyphs:pills.every(e=>e.querySelector('svg.avs-sbi')),
+   names:pills.every(e=>e.getAttribute('aria-label'))};
+  const rec=JSON.stringify(CURP);
+  document.querySelector('[data-avsub="harm"]').click(); await w(80);
+  o.wrote=JSON.stringify(CURP)!==rec;
+  const sig=ahsOf(ahsSc(compute()));
+  o.hz=(document.querySelector('#avbody .avhm-n')||{}).textContent; o.want=String(Math.round(sig.hz));
+  o.rows=document.querySelectorAll('#avbody .avhm-r').length;
+  pNew('Blank 2, avatarwhole'); loadProfile(CURP); AV.sub='harm'; AV.sig=''; renderAvatar(); await w(60);
+  o.empty=!!document.querySelector('#avbody .avhm-none')&&!document.querySelector('#avbody .avhm-n');
+  AV.sub='becoming'; renderAvatar();
+  return o;});
+ ok(f2.keys==='becoming,masks,harm,purpose','one row, in the plan\'s order, Archetypes still hidden, got '+f2.keys);
+ ok(f2.glyphs&&f2.names,'every pill leads with a ring glyph and keeps its name as its accessible name');
+ ok(!f2.wrote,'switching to Harmonics writes nothing to the record');
+ ok(f2.hz===f2.want&&f2.rows===7,'Harmonics prints the signature in whole hertz, '+f2.hz+', and the seven seat tones');
+ ok(f2.empty,'and for a reading nobody has made it prints the empty state, never the 648 Hz anchor mean');
+
+ console.log('\n=== AVF-15: three layers, locked by tier ===');
+ const f3=await p.evaluate(async(lit)=>{
+  const w=t=>new Promise(r=>setTimeout(r,t)), L=eval(lit);
+  loadP(2); AV.sub='becoming'; AV.sig=''; avFigSave({torus:false,aura:false,ebody:false}); AVF.open=true;
+  const at=tier=>{CURP.plan={tier:tier,status:'active'}; AV.sig=''; renderAvatar();
+   return [...document.querySelectorAll('#avbody [data-avlay]')].map(e=>[e.dataset.avlay,e.getAttribute('aria-disabled')==='true',Math.round(e.getBoundingClientRect().height)]);};
+  const o={one:at('one'), two:at('two'), three:at('three'), four:at('four')};
+  o.sc0=!!AVF.sc;
+  at('two'); document.querySelector('#avbody [data-avlay="torus"]').click(); await w(900);
+  o.sc1=!!AVF.sc; o.torusOn=AVF.sc&&AVF.sc.ov.torus; o.lit=L(AVF.sc&&AVF.sc.cv);
+  /* locked by a lapsed plan, the switch reads off and nothing is drawn */
+  CURP.plan={tier:'one',status:'active'}; AV.sig=''; renderAvatar(); await w(60);
+  o.lapsed=!AVF.sc&&document.querySelector('#avbody [data-avlay="torus"]').getAttribute('aria-pressed')==='false';
+  avFigSave({torus:false,aura:false,ebody:false}); AVF.open=false; renderAvatar();
+  return o;},lit);
+ const lk=(row,k)=>row.filter(x=>x[0]===k)[0][1];
+ ok(lk(f3.one,'torus')&&lk(f3.one,'aura')&&lk(f3.one,'ebody'),'on tier one all three layers are locked');
+ ok(!lk(f3.two,'torus')&&lk(f3.two,'aura')&&lk(f3.two,'ebody'),'tier two opens the torus');
+ ok(!lk(f3.three,'aura')&&lk(f3.three,'ebody'),'tier three opens the auric field');
+ ok(!lk(f3.four,'ebody'),'tier four opens the energy body');
+ ok([f3.one,f3.four].every(r=>r.every(x=>x[2]>=44)),'a locked switch keeps its full 44 pixel size, so the layout never moves when one unlocks');
+ ok(!f3.sc0,'with every layer off no scene is made, so the page pays nothing for it');
+ ok(f3.sc1&&f3.torusOn&&f3.lit>200,'the torus switched on draws on the figure, '+f3.lit+' lit pixels');
+ ok(f3.lapsed,'a plan that lapses takes the layer off the figure and the switch reads off');
+
+ console.log('\n=== AVF-12: the Point section of the rail ===');
+ const f4=await p.evaluate(async()=>{
+  const w=t=>new Promise(r=>setTimeout(r,t));
+  loadP(2); setTab(TAB.INTAKE); AV.sub='becoming'; AV.seat='Heart'; AV.sig=''; renderAvatar(); await w(80);
+  const sec=document.querySelector('.lsec[data-sec="avinsp"]'), box=document.getElementById('avinsp');
+  const o={shown:!!sec&&sec.getClientRects().length>0, name:(box.querySelector('.avin-t b')||{}).textContent,
+   vals:box.querySelectorAll('.avin-v').length, tipped:[...box.querySelectorAll('.avin-l [data-tip]')].length};
+  box.querySelector('[data-avifield]').click(); await w(80);
+  o.tab=S.tab===TAB.FIELD; o.hidden=sec.getClientRects().length===0;
+  setTab(TAB.INTAKE); await w(60);
+  return o;});
+ ok(f4.shown&&f4.name==='Love','on the Avatar the Point section reads the selected point, '+f4.name);
+ ok(f4.vals===3&&f4.tipped===3,'three values, each label carrying its meaning on hover and tap');
+ ok(f4.tab&&f4.hidden,'its one route opens the Field, where the section is not shown');
+
  ok(errs.length===0,'no page errors, '+errs.join(' | '));
  await b.close();
  console.log('\n===== '+PASS+' passed, '+FAIL+' failed =====');

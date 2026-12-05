@@ -2506,6 +2506,20 @@ function bmFitCam(i){i=i||0;var P=BM.pan[i],T=BM.inT||0,one=bmOne(),
  z=Math.min((one?BM.W:P.w)/(one?52:BMPANW),(BM.H-24-T)/102);P.z0=z;
  if(one)return {x:BM.face==='back'?BMOX+50:50,y:50.5-T/(2*z),z:z};
  var b=BMG.bbox;return {x:(b[0]+b[2])/2+bmVX(i),y:(b[1]+b[3])/2-T/(2*z),z:z};}
+/* THE ONE-FIGURE FIT AS CSS, for a host that is square and has no band, 5
+   December (the Avatar's figure, AVF-13). bmFitCam's one figure branch with
+   T nought: z is the smaller of W/52 and (H-24)/102, and in a square well the
+   second is always the smaller (W/52 less (W-24)/102 is (50W+1248)/5304, never
+   below nought), and world y lands at (y-50.5)z plus half the height. So a
+   world height and a world length can be written as calc() against the
+   host's own box, and a thing laid over the figure stays on it through every
+   resize with no script reading the camera. Anything that changes that
+   branch of bmFitCam changes these two with it. */
+var BM_FIT_PAD=24, BM_FIT_H=102, BM_FIT_Y=50.5;
+function bmOneTop(y){
+ return 'calc(50% + (100% - '+BM_FIT_PAD+'px) * '+((y-BM_FIT_Y)/BM_FIT_H).toFixed(5)+')';}
+function bmOneLen(w){
+ return 'calc((100% - '+BM_FIT_PAD+'px) * '+(w/BM_FIT_H).toFixed(5)+')';}
 /* the target is the panel's own, named or read off where it is going */
 function bmFlyTo(x,y,z,i){var P=BM.pan[i==null?bmPanOf(x):i];P.camT={x:x,y:y,z:z};
  if(bmCalm()){P.cam={x:x,y:y,z:z};P.camT=null;}BM.dirty=true;}
@@ -3986,7 +4000,19 @@ var BMVIEW={
  emap:{on:BM.ov.on,bar:true,one:false,mode:null,face:null,
   say:'The body, front and back, with its nerves, the seven assemblage points, the addresses and the lines running between them'},
  masksview:{on:{masks:1},bar:false,one:true,mode:'pattern',face:'front',
-  say:'The front of the body, with the masks on it'}};
+  say:'The front of the body, with the masks on it'},
+ /* THE THIRD DOOR, the Avatar's figure inside the Whole ring, 5 December,
+    Stage 3a of the Avatar feature plan (AVF-13). The plan asked for the
+    points and the masks; the masks are left off here, the team's pick named
+    in the commit: at the size the ring leaves the figure, the mask regions
+    drew as dashed rings over the hands, knees and feet and read as noise
+    over the seven points the person presses, measured on a screenshot at
+    1600 before this line was written. The Masks pill on the same page is
+    where the masks are. No bar, one figure, the front, Pattern, like the
+    Masks door, and nothing on it takes a press (ui/avatarui.js sets the well
+    to pointer-events none): the points over it are the controls. */
+ avfig:{on:{},bar:false,one:true,mode:'pattern',face:'front',
+  say:'Your body, from the front, with your seven points'}};
 /* MOVING THE FIGURE EMPTIES THE HOST IT LEFT. bmBuild writes ids (bmcv, bmsv,
    bmov, bmregs) that the rest of this file finds by id, and a second copy
    left behind in the hidden host is the one getElementById answers when that

@@ -644,7 +644,7 @@ fieldPinch($('frend'),false);
    on arrival: they are that page's content, not a reading to unfold. client,
    the practitioner's info rail (pracRail, ui/practitioner.js), the same, 29
    November: it is what that rail is for, and shut it read as an empty rail. */
-var OPENSEC={left:{avrel:1}, right:{you:1, avbec:1, client:1}};
+var OPENSEC={left:{avrel:1}, right:{you:1, avinsp:1, avbec:1, client:1}};
 /* which surfaces have already had their sections seeded, so a tab opens what
    it is about the first time and never argues with a person who closed it. */
 var SEC_SEEDED={};
