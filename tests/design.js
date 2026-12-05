@@ -1796,8 +1796,26 @@ console.log('\n=== the headline coherence is a percent, equal to its fill ===');
    bar still fails it. The CQ half, the Laws circle against the ring at the
    foot of the stage, is untouched: neither of those circles was marked. */
 {
+ /* THIS PAGE'S OWN GOTO GETS ROOM, not Playwright's bare 30s. Measured
+    directly: two concurrent design.js runs on a 4-core box (tests/README.md's
+    own "two at once" case) push the release section just above, the single
+    longest unbroken stretch of work in this file, from its solo ~36s to
+    90 to 91s real time, matching a reported ~93 to 113s on a more loaded
+    box. Investigated and ruled out as the cause of a page.goto timeout here:
+    the release page's real settle ticker (relTicker), which clears inside
+    relClose() every time this was checked, under that same contention and
+    worse; its renderer process, gone within 500ms of rp.close(), checked by
+    sampling; a leaked CDP target, checked with Target.getTargets, none
+    remain; an opened AudioContext, never opened at all since this profile's
+    ui.sfx and ui.tone are both off. Nothing found was still running. What is
+    real and measured is the cost above landing on a shared browser right
+    before this goto, so it gets the same kind of headroom the release
+    walker's own limitMs already gives itself: a fixed, generous ceiling,
+    large enough to absorb contention this file's own tests/README.md
+    documents as normal, while a page that is actually broken still times
+    out and still fails. */
  const pq=await browser.newPage({viewport:{width:1600,height:1000}});
- await pq.goto(FILE,{waitUntil:'load'}); await booted(pq); await pq.waitForTimeout(700);
+ await pq.goto(FILE,{waitUntil:'load',timeout:90000}); await booted(pq); await pq.waitForTimeout(700);
  const read=()=>pq.evaluate(async nm=>{
   loadP(PEOPLE.findIndex(x=>x.nm===nm)); setTab(TAB.FIELD); render();
   await new Promise(r=>setTimeout(r,ENTER_SPAN+12*ENTER_STAGGER+300));
