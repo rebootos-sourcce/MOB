@@ -158,6 +158,40 @@ function insNodeAt(n){
 function insBase(o){return traceSummaryBase(o.nm);}
 function insFirst(s){var t=String(s||'').trim(), m=/^(.*?[.!?])(\s|$)/.exec(t);return m?m[1]:t;}
 function insFind(r,kind,nm){return (r[INS_LIST[kind]]||[]).filter(function(x){return x.nm===nm;})[0]||null;}
+/* HOW SEVERAL ADDRESSES WORK TOGETHER, 5 December, TASKS.md SI3: "press
+   several and it tells you about each, and then how they work through you
+   together", whose own note says the engine already builds this, since
+   compute() pairs saboteurs into complexes, complexes into hyper complexes
+   and those into super complexes. Nothing asked it. The Imprints page read
+   only the newest pill pressed, so two pills from one saboteur read as two
+   unrelated addresses, one after the other, and the pattern they make
+   together was never named.
+
+   So this asks the reading the one question: of the patterns it already
+   built, which one holds the most of these addresses, at least two. Most
+   held first, because a complex that holds all three picks says more about
+   the three than a saboteur that holds two of them. Then the lowest rung,
+   because a saboteur that holds both picks is the nearest true answer and
+   the super complex above it holds them only by holding everything. Then
+   the heavier, the order the reading itself ranks by. Null when no pattern
+   holds two: a selection the reading never joined is not joined here,
+   which is the rule the Chain keeps (it never claims a relationship
+   compute() did not build). */
+var INS_RUNG=['sab','cx','hy','sup'];
+function insTogether(r,ids){
+ if(!r||r.unread)return null;
+ var want={}, n=0;
+ (ids||[]).forEach(function(i){if(BY[i]&&!want[i]){want[i]=1;n++;}});
+ if(n<2)return null;
+ var best=null;
+ INS_RUNG.forEach(function(kind,rung){
+  (r[INS_LIST[kind]]||[]).forEach(function(p){
+   var held=leaves(p).filter(function(x){return want[x.i];}).map(function(x){return x.i;});
+   if(held.length<2)return;
+   var c={kind:kind,nm:p.nm,ids:held,rung:rung,w:+p.w||0};
+   if(!best||c.ids.length>best.ids.length
+    ||(c.ids.length===best.ids.length&&(c.rung<best.rung||(c.rung===best.rung&&c.w>best.w))))best=c;});});
+ return best?{kind:best.kind,nm:best.nm,ids:best.ids}:null;}
 function insUp(o,r){
  var up=INS_UP[o.kind]; if(!up)return null;
  return (r[INS_LIST[up]]||[]).filter(function(p){

@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4107 91970ad6 2026-12-05 08:23"><head><meta charset="utf-8">
+<html lang="en" data-build="v4110 6d703060 2026-12-05 09:41"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -33715,6 +33715,40 @@ function insNodeAt(n){
 function insBase(o){return traceSummaryBase(o.nm);}
 function insFirst(s){var t=String(s||'').trim(), m=/^(.*?[.!?])(\s|$)/.exec(t);return m?m[1]:t;}
 function insFind(r,kind,nm){return (r[INS_LIST[kind]]||[]).filter(function(x){return x.nm===nm;})[0]||null;}
+/* HOW SEVERAL ADDRESSES WORK TOGETHER, 5 December, TASKS.md SI3: "press
+   several and it tells you about each, and then how they work through you
+   together", whose own note says the engine already builds this, since
+   compute() pairs saboteurs into complexes, complexes into hyper complexes
+   and those into super complexes. Nothing asked it. The Imprints page read
+   only the newest pill pressed, so two pills from one saboteur read as two
+   unrelated addresses, one after the other, and the pattern they make
+   together was never named.
+
+   So this asks the reading the one question: of the patterns it already
+   built, which one holds the most of these addresses, at least two. Most
+   held first, because a complex that holds all three picks says more about
+   the three than a saboteur that holds two of them. Then the lowest rung,
+   because a saboteur that holds both picks is the nearest true answer and
+   the super complex above it holds them only by holding everything. Then
+   the heavier, the order the reading itself ranks by. Null when no pattern
+   holds two: a selection the reading never joined is not joined here,
+   which is the rule the Chain keeps (it never claims a relationship
+   compute() did not build). */
+var INS_RUNG=['sab','cx','hy','sup'];
+function insTogether(r,ids){
+ if(!r||r.unread)return null;
+ var want={}, n=0;
+ (ids||[]).forEach(function(i){if(BY[i]&&!want[i]){want[i]=1;n++;}});
+ if(n<2)return null;
+ var best=null;
+ INS_RUNG.forEach(function(kind,rung){
+  (r[INS_LIST[kind]]||[]).forEach(function(p){
+   var held=leaves(p).filter(function(x){return want[x.i];}).map(function(x){return x.i;});
+   if(held.length<2)return;
+   var c={kind:kind,nm:p.nm,ids:held,rung:rung,w:+p.w||0};
+   if(!best||c.ids.length>best.ids.length
+    ||(c.ids.length===best.ids.length&&(c.rung<best.rung||(c.rung===best.rung&&c.w>best.w))))best=c;});});
+ return best?{kind:best.kind,nm:best.nm,ids:best.ids}:null;}
 function insUp(o,r){
  var up=INS_UP[o.kind]; if(!up)return null;
  return (r[INS_LIST[up]]||[]).filter(function(p){
@@ -53412,6 +53446,7 @@ if(typeof module!=='undefined'&&module.exports){
                  insKids:insKids, insMarkKey:insMarkKey, insMarkSel:insMarkSel, insMarkLive:insMarkLive, insightReleaseSet:insightReleaseSet,
                  insightText:insightText, INS_HEAD:INS_HEAD, INS_MAX:INS_MAX, INS_LIST:INS_LIST, INS_REG:INS_REG, INS_REG_NAME:INS_REG_NAME, INS_INV_BAN:INS_INV_BAN,
                  INS_WORD:INS_WORD, INS_CAP:INS_CAP, patFam:patFam, patSeat:patSeat, leaves:leaves,
+                 insTogether:insTogether,
   /* undo */     undoPush:undoPush, undoPop:undoPop, undoDepth:undoDepth,
                  redoPop:redoPop, redoDepth:redoDepth, redoPeek:redoPeek,
                   undoPeek:undoPeek, undoClear:undoClear, UNDO_MAX:UNDO_MAX,
@@ -76755,21 +76790,40 @@ function impRender(){
    name different things. An inferred ghost is read as the feeling the words
    named, never as its address, for the reason impPill gives: that name was
    arithmetic and not what was said. */
-var IMP_ORDER=[], IMP_FSEL={};
+var IMP_ORDER=[], IMP_FSEL={}, IMP_TOG=null;
+/* SEVERAL PICKS ARE READ TOGETHER, 5 December, TASKS.md SI3. Each pill still
+   reads itself as it is pressed, which is the "tells you about each". Once two
+   or more lit addresses sit in one pattern the reading already built, the
+   reading moves to that pattern (insTogether, engine/insight.js), which is
+   the "how they work through you together", computed and not written. Only
+   addresses join: an inferred ghost is read as a feeling, for the reason
+   impPill gives, so it is not counted toward a pattern of addresses. IMP_TOG
+   remembers that the reading on screen is this joined one, so taking a pill
+   out reads the rest again instead of leaving a pattern up that no longer
+   holds what is lit. */
+function impTogether(){
+ if(typeof insTogether!=='function'||typeof compute!=='function')return null;
+ var ids=IMP_ORDER.filter(function(k){return IMP_PICK[k]&&IMP_FSEL[k]&&IMP_FSEL[k].kind==='addr';});
+ return ids.length>=2?insTogether(compute(),ids):null;}
 function impFocus(id,on,fet){
  if(typeof insDoor!=='function'||!BY[id])return;
  var dr=document.getElementById('rdrill'), open=!!dr&&dr.style.display!=='none';
  IMP_ORDER=IMP_ORDER.filter(function(k){return k!==id&&IMP_PICK[k];});
+ var tog;
  if(on){
   var sel=fet?(CHILD.some(function(c){return c.nm===fet;})?{kind:'fet',nm:fet}:null):{kind:'addr',i:id};
   if(!sel)return;
   if(open&&typeof rdClose==='function')rdClose();
   IMP_ORDER.push(id); IMP_FSEL[id]=sel;
-  insDoor(sel.kind,sel.nm,sel.i); insTake();}
+  tog=impTogether(); IMP_TOG=tog?insSelKey(tog):null;
+  if(tog){insDoor(tog.kind,tog.nm); insTake();}
+  else {insDoor(sel.kind,sel.nm,sel.i); insTake();}}
  else{
   var was=IMP_FSEL[id]; delete IMP_FSEL[id];
-  if(open||!was||typeof insSelKey!=='function'||!INS_SEL||insSelKey(INS_SEL)!==insSelKey(was))return;
-  var back=null;
+  var mine=!!INS_SEL&&typeof insSelKey==='function'&&(insSelKey(INS_SEL)===IMP_TOG||(was&&insSelKey(INS_SEL)===insSelKey(was)));
+  if(open||!was||!mine)return;
+  tog=impTogether(); IMP_TOG=tog?insSelKey(tog):null;
+  var back=tog?{kind:tog.kind,nm:tog.nm}:null;
   for(var j=IMP_ORDER.length-1;j>=0&&!back;j--)back=IMP_FSEL[IMP_ORDER[j]]||null;
   if(back){insDoor(back.kind,back.nm,back.i); insTake();} else insClear();}
  if(typeof insRefresh==='function')insRefresh();}
@@ -129957,5 +130011,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="009800179"></div>
+<div id="eof" hidden data-len="009803411"></div>
 </body></html>

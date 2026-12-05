@@ -332,5 +332,40 @@ try{
  ok(!val(deep).ok,'a history that nests a history is refused');
 }catch(e){F++; console.log('  FAIL  the group threw: '+e.message);}
 
+g('SI3 · several addresses are read by the narrowest pattern that holds them');
+/* TASKS.md SI3. The engine built complexes out of pairs and nothing asked it
+   which pattern two picked addresses make together. Known bad: the engine
+   before this change has no insTogether, so every check below fails on it. */
+try{
+ const fn=E.insTogether;
+ ok(typeof fn==='function','the engine answers which pattern holds several addresses');
+ E.loadProfile(E.blankProfile('together'));
+ ['I am afraid I will be left. When she goes quiet I panic and try to control everything, and my chest goes tight.',
+  'I feel ashamed and worthless, I hide from everyone and I cannot stop eating at night.',
+  'I am so angry at him, I want to make him pay, and I never trust anyone.']
+  .forEach(s=>E.applyStory(s));
+ const r=E.compute(), RUNG=['sab','cx','hy','sup'], L=E.INS_LIST;
+ const ids=p=>E.leaves(p).map(n=>n.i);
+ const holds=(p,a)=>a.every(i=>ids(p).indexOf(i)>=0);
+ const all=[]; RUNG.forEach((k,j)=>(r[L[k]]||[]).forEach(p=>all.push({k,j,p})));
+ const sab=(r.sabs||[]).find(s=>ids(s).length>=2);
+ ok(!!sab,'the stories light a saboteur on two addresses or more, '+(r.sabs||[]).length+' saboteurs');
+ if(sab&&fn){
+  const pair=ids(sab).slice(0,2), t=fn(r,pair), at=t?all.find(x=>x.k===t.kind&&x.p.nm===t.nm):null;
+  ok(at&&holds(at.p,pair)&&t.ids.length===2,'two addresses of one saboteur are read by a pattern holding both, '+JSON.stringify(t));
+  ok(at&&!all.some(x=>x.j<at.j&&holds(x.p,pair)),'and by the lowest rung that holds both, never one above it');
+  ok(fn(r,[pair[0]])===null&&fn(r,[pair[0],pair[0]])===null,'one address, or the same one twice, is not a pair');}
+ const cx=(r.cxs||[]).find(c=>{const a=ids(c.parts[0]),b=ids(c.parts[1]);
+  return a.some(i=>b.indexOf(i)<0)&&b.some(i=>a.indexOf(i)<0);});
+ if(cx&&fn){
+  const a=ids(cx.parts[0]),b=ids(cx.parts[1]);
+  const pair=[a.find(i=>b.indexOf(i)<0),b.find(i=>a.indexOf(i)<0)], t=fn(r,pair);
+  const at=t?all.find(x=>x.k===t.kind&&x.p.nm===t.nm):null;
+  ok(at&&holds(at.p,pair)&&!all.some(x=>x.j<at.j&&holds(x.p,pair)),'an address from each half of a complex is read by the lowest pattern joining them, '+JSON.stringify(t));}
+ const lone=E.W.filter(n=>n.cf&&!all.some(x=>ids(x.p).indexOf(n.i)>=0)).slice(0,2).map(n=>n.i);
+ if(fn&&lone.length===2)ok(fn(r,lone)===null,'two addresses no pattern joins are not joined, '+JSON.stringify(lone));
+ ok(fn&&fn({unread:true},[1,2])===null&&fn(null,[1,2])===null,'an unread reading joins nothing');
+}catch(e){F++; console.log('  FAIL  the group threw: '+e.message);}
+
 console.log('\n===== '+P+' passed, '+F+' failed =====');
 process.exit(F?1:0);

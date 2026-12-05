@@ -20,6 +20,7 @@
            keeps one it marked again, and keeps the history with its stamp
      R3.3  a reload mid run keeps what was reached and settles it as End on
            the next open, once
+     SI3   two imprints pressed are read by the pattern that holds both
 
    EXPECTED RED UNTIL WIRED. DONE names the groups whose wiring has landed.
    A group not in it runs as expected red, tests/engine.js's shape: counted
@@ -30,7 +31,7 @@
 const {chromium}=require('playwright');
 const path=require('path');
 const FILE='file://'+path.resolve(process.env.ATUNED_FILE||'source.html')+'?dev=1';
-const DONE={r31:true, r32:true, r35:true, r39:true, r33:true};
+const DONE={r31:true, r32:true, r35:true, r39:true, r33:true, si3:true};
 let PASS=0,FAIL=0,XF=0;
 const J=JSON.stringify;
 const ok=(c,m)=>{if(c){PASS++; console.log('  ok   '+m);} else {FAIL++; console.log('  FAIL '+m);}};
@@ -212,6 +213,52 @@ const SETUP=`window.__relSetup=function(dose,n,ids){
  ok(r6.sw&&r6.stored&&r6.kept,'the switch is on the release card, and off is kept on the record across the boundary, '+J({sw:r6.sw,stored:r6.stored,kept:r6.kept}));
  ok(r6.restingOff===false&&r6.coolOff===false&&r6.outOff==='skipped','off, the run goes to its results, says nothing about resting, and the session says the rest was skipped, '+J({resting:r6.restingOff,cool:r6.coolOff,out:r6.outOff}));
  ok(r6.back===true,'and it turns back on');
+
+ console.log('\nSI3 · several imprints are read together, by the pattern they make');
+ /* TASKS.md SI3: "press several and it tells you about each, and then how
+    they work through you together", the engine's own complexes. Known bad:
+    the build before this read only the newest pill, so two pills of one
+    saboteur left the reading on the second address alone. */
+ const si=await ev(page,()=>{
+  /* the first worked example whose own reading holds a saboteur on two
+     pills of its bank, found by asking each one rather than by a name or a
+     position, so a roster that grows or renames does not blank this group
+     (the person's own record above holds one story and no such saboteur) */
+  var ids=[], r=null, pair=null, who=null;
+  for(var pi=1;pi<PEOPLE.length&&!pair;pi++){
+   loadP(pi); compute(); setTab(TAB.IMPRINTS);
+   Object.keys(IMP_PICK).forEach(function(k){IMP_PICK[k]=false;}); IMP_ORDER=[]; insClear(); impRender();
+   ids=[].slice.call(document.querySelectorAll('#imp [data-imp]:not([data-fet])')).map(function(e){return +e.dataset.imp;});
+   r=compute();
+   r.sabs.forEach(function(s){if(pair)return;
+    var lv=leaves(s).map(function(n){return n.i;}).filter(function(i){return ids.indexOf(i)>=0;});
+    if(lv.length>=2)pair=lv.slice(0,2);});
+   if(pair)who=PEOPLE[pi].nm;}
+  if(!pair)return {nopair:true,n:PEOPLE.length};
+  var press=function(i){document.querySelector('#imp [data-imp="'+i+'"]').click();};
+  press(pair[0]); var one=INS_SEL&&JSON.parse(JSON.stringify(INS_SEL));
+  press(pair[1]); var two=INS_SEL&&JSON.parse(JSON.stringify(INS_SEL));
+  var pat=two&&INS_LIST[two.kind]?(r[INS_LIST[two.kind]]||[]).filter(function(p){return p.nm===two.nm;})[0]:null;
+  var holds=pat?pair.every(function(i){return leaves(pat).some(function(n){return n.i===i;});}):false;
+  var take=stRelModel().take.map(function(n){return n.i;}).sort();
+  var read=((document.getElementById('insight')||{}).textContent||'').length;
+  /* SR3, a guard that was already true: the release beside the bank has a
+     speed a person types into, and it opens on one */
+  var pace=[].slice.call(document.querySelectorAll('input[id$="pace"]')).filter(function(e){return e.offsetParent!==null;})[0];
+  var sr3=pace?{id:pace.id,type:pace.type,v:pace.value}:null;
+  press(pair[1]); var back=INS_SEL&&JSON.parse(JSON.stringify(INS_SEL));
+  press(pair[0]); var none=INS_SEL;
+  return {sr3:sr3,who:who,pair:pair,one:one,two:two,holds:holds,take:take,read:read,back:back,none:none};});
+ const csi=chk('si3');
+ ok(!si.nopair&&!si.err,'a worked example holds two pills of one saboteur on the Imprints page, '+J(si.nopair||si.err?si:[si.who,si.pair]));
+ ok(si.one&&si.one.kind==='addr'&&si.one.i===si.pair[0],'one pill pressed reads that address, '+J(si.one));
+ csi(si.two&&si.two.kind!=='addr'&&si.holds,'two pressed read the pattern that holds both, '+J(si.two));
+ ok(si.read>0,'and the Insight reading has words in it, '+si.read);
+ /* SR2, a guard that was already true: the picks are what the release runs */
+ ok(!!si.pair&&J(si.take)===J(si.pair.slice().sort()),'both picks are what the release beside the bank would run, '+J(si.take));
+ ok(si.sr3&&si.sr3.type==='number'&&+si.sr3.v===1,'the release beside the bank has a typed speed field that opens on one, '+J(si.sr3));
+ ok(si.back&&si.back.kind==='addr'&&si.back.i===si.pair[0],'taking one out reads the one still lit, '+J(si.back));
+ ok(si.none==null,'and taking the last out puts the reading down, '+J(si.none));
 
  }catch(e){FAIL++; console.log('  FAIL the gate threw: '+e.stack);}
  ok(errs.length===0,'no page errors, '+errs.join(' | '));
