@@ -279,8 +279,14 @@ function ritBankCard(x,i,st){
      Days, a time and a repeat are set there, the reasons and Save are there,
      and it is the keyboard's way to put the card on a day, the same thing a
      drag onto the week does. */
-  +'<div class="rv-sgh"><button type="button" class="rv-sgn rv-bko" data-act="bank" data-i="'+i+'" aria-label="'+esc(x.p.nm)+': why, days, time and repeat">'
-   +esc(x.p.nm)+'</button>'
+  /* A REFRAME CARD'S FACE IS THE REFRAME, 5 December: SRC_REFRAME's own
+     rule, its to is the face of a card and its line is that name's meaning
+     in the same place, so the line rides the name's hover and tap and is
+     the second reason in the pop-up. The practice's own name stays in the
+     accessible name, since that is what Add puts on the week. */
+  +'<div class="rv-sgh"><button type="button" class="rv-sgn rv-bko" data-act="bank" data-i="'+i+'" aria-label="'+esc((x.re?x.re.to+', ':'')+x.p.nm)+': why, days, time and repeat"'
+   +(x.re?' data-tip-t="'+esc(x.re.to)+'" data-tip="'+esc(x.re.line)+'"':'')+'>'
+   +esc(x.re?x.re.to:x.p.nm)+'</button>'
   /* GREEN ADDS, RED DISMISSES, D-4. His words: "Add is overwhelming, and the
      dismiss is ineffectual ... Maybe just like a green or red button, so they
      can either just press a green or press a red." Add was a 138 pixel pill
@@ -445,7 +451,9 @@ function ritPopSug(st){
  var acts='<button type="button" class="btn pri" data-sh="badd">Add</button>'
   +(i>=0?'<button type="button" class="btn" data-sh="bsave" data-i="'+i+'">Save</button>'
    +'<button type="button" class="btn" data-sh="bdrop" data-i="'+i+'">Dismiss</button>':'');
- return ritPopShell(col,x.p.nm,x.p.min+(x.p.min===1?' minute':' minutes'),body,acts);}
+ /* a reframe's pop-up is headed by the name its card wears, and the
+    practice it starts is named under it, beside the minutes */
+ return ritPopShell(col,x.re?x.re.to:x.p.nm,(x.re?x.p.nm+', ':'')+x.p.min+(x.p.min===1?' minute':' minutes'),body,acts);}
 function ritPopAff(st){
  var P=RIT.pop, r=ritSchedOf('aff'), A=ritAffirm(st);
  var M=st._mo=st._mo||ritMore();

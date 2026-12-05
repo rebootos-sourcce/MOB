@@ -124,6 +124,19 @@ function ritSuggest(st){
    x.areas.forEach(function(A){
     add(x.p.k,A.b,'Your avatar\'s story about '+String(A.nm).toLowerCase()+' sits at '+ritThe(A.b)
      +', which still carries charge.');});});}
+ /* the journal, the six reframes, 5 December. A behaviour the person wrote
+    as their own more than once, across all their entries, calls for the
+    practice that is its opposite act (srcReframeCalled, engine/sourceai.js).
+    It is a card like the others so Add, Dismiss, Save and the drag onto a
+    day all work unchanged; x.re carries the reframe so the card's face can
+    be its short name (ritBankCard). A practice another read already offers
+    takes this as a second reason, never a second card, add's own rule.
+    Behind SRC_REFRAME_LIVE until he has read the six lines. */
+ if(typeof SRC_REFRAME_LIVE!=='undefined'&&SRC_REFRAME_LIVE&&typeof srcReframeCalled==='function'){
+  srcReframeCalled((CURP&&CURP.story&&CURP.story.entries)||[]).forEach(function(R){
+   if(actKey[R.pr]||!ritPr(R.pr))return;
+   add(R.pr,null,srcReframeWhy(R)); add(R.pr,null,R.line);
+   var x=by[R.pr+'|']; if(x&&!x.re)x.re=R;});}
  /* the bank, one place per seat, the heaviest, and only a place held at the
     line every surface counts held at (4) */
  var bc=ritBecoming(), seen={}, n=0;

@@ -22992,7 +22992,7 @@ function vRitual(errs,i,x){
    "story.entries[0] may not carry ob". The closed set did its job, which is
    to refuse what nobody declared. The defect was a writer that shipped
    without a rule here, so the rule now sits beside the list it extends. */
-var ENT_KEYS=['t','text','imprints','bands','lex','asked','ob','verdicts','placed'];
+var ENT_KEYS=['t','text','imprints','bands','lex','asked','ob','verdicts','placed','behave'];
 /* WHAT ONBOARDING WRITES, read off obCommit in ui/onboard.js and nowhere else:
 
      pick    which of OB_STARTS the person picked, by position, or null
@@ -23127,6 +23127,28 @@ function vEntryPlaced(errs,path,x){
   if(errs.length>b0)return;
   seen[r.seat]=1; out.push({seat:r.seat, at:r.at, w:w});});
  return errs.length>bad?null:out;}
+/* WHICH BEHAVIOURS THE ENTRY SAID, 5 December. The writer is srcBehaveKept
+   in engine/sourceai.js and nothing else, read off it: an object keyed by a
+   behaviour kind from SRC_BEHAVE_ORDER, each value the number of times the
+   writer said it as their own. A kind the reader does not know is refused by
+   name, never dropped, for the reason bands refuses a seat that does not
+   exist: srcBehaveSeen would count weight under a behaviour no card can
+   answer. A count is a whole number from one, because the writer keeps no
+   row for a behaviour it did not find, and a fraction or a 9999 is refused
+   by name rather than rounded or clamped into a count the person never
+   wrote. No cue and no words are taken: the field carries keys and counts
+   only, which is the narrow reading of DESIGN-sniffer.md question 12.
+   Missing is an older entry, or one that said no behaviour, and stays
+   missing: filling it from the text would be the earlier entry read again. */
+function vEntryBehave(errs,path,x){
+ if(!x||typeof x!=='object'||Array.isArray(x)){errs.push(path+' is not an object'); return null;}
+ var bad=errs.length, out={};
+ Object.keys(x).forEach(function(k){
+  if(SRC_BEHAVE_ORDER.indexOf(k)<0){errs.push(path+' names no behaviour: '+k); return;}
+  var v=x[k];
+  if(!NUM(v)||v!==Math.floor(v)||v<1||v>1e6){errs.push(path+'.'+k+' is not a count from 1: '+v); return;}
+  out[k]=v;});
+ return errs.length>bad?null:out;}
 function vEntry(errs,i,x){
  var path='story.entries['+i+']';
  if(!x||typeof x!=='object'||Array.isArray(x)){errs.push(path+' is not an object'); return null;}
@@ -23210,6 +23232,11 @@ function vEntry(errs,i,x){
  if(x.placed!==undefined){
   var pl=vEntryPlaced(errs,path+'.placed',x.placed);
   if(pl)q.placed=pl;}
+ /* WHICH BEHAVIOURS IT SAID, 5 December. Missing stays missing:
+    vEntryBehave above says why. */
+ if(x.behave!==undefined){
+  var bh=vEntryBehave(errs,path+'.behave',x.behave);
+  if(bh)q.behave=bh;}
  return q;}
 /* AN OLDER AVATAR GAINS WHAT THE BLANK CARRIES, round RB, and nothing it
    already holds is touched. Called where a record is filled, so a profile in
@@ -32498,12 +32525,13 @@ var SRC_BEHAVE_DIM={avoidance:'behaviour', withdrawal:'behaviour', inhibited_spe
    in the same place, the unpack rule. Each line went through the voice gate
    one at a time with no hard failure.
 
-   NOT DRAWN YET, AND THAT IS THE PLAN'S ORDER AND NOT A GAP. The plan shows a
-   behaviour card only where the evidence is at least supported, the reading
-   having found it more than once (EV_NAMEABLE, engine/evidence.js), never on
-   one mention, and holds the source back until he has seen the six. Nothing
-   reads this table but tests/ritweek.js RW12, which fails on a behaviour with
-   no row, a row for no behaviour, and a practice the library lacks. */
+   BUILT 5 DECEMBER AND HELD BEHIND ONE SWITCH, SRC_REFRAME_LIVE below. The
+   plan shows a behaviour card only where the evidence is at least supported,
+   the reading having found it more than once (EV_NAMEABLE, engine/
+   evidence.js), never on one mention, and holds the source back until he has
+   seen the six. The counting and the card are in; the switch is the holding
+   back. tests/ritweek.js RW12 fails on a behaviour with no row, a row for no
+   behaviour, and a practice the library lacks. */
 var SRC_REFRAME={
  avoidance:{to:'Go toward it', pr:'fl_call',
   line:'You do the thing you were going around, before you rehearse it.'},
@@ -32517,6 +32545,77 @@ var SRC_REFRAME={
   line:'You do the smallest honest part of it today, ready or not.'},
  self_judgement:{to:'Name the feeling', pr:'pe_name',
   line:'When you start calling yourself a name, you name what you feel in one word.'}};
+/* THE ONE SWITCH BETWEEN THE CARD AND THE PERSON, 5 December. Everything the
+   plan asked for under the table above is built: the entry keeps which
+   behaviours it said (srcBehaveKept, below, checked at the boundary by
+   vEntryBehave in engine/schema.js), the journal is counted across entries
+   (srcBehaveSeen), a behaviour is offered only where that count is nameable
+   (srcReframeCalled), and the Ritual page draws the card (ritSuggest, ui/
+   ritstage.js). This stays false until he has read the six lines above and
+   said yes, which is a content approval of these exact words and not a
+   design pick between two real options, so the no blockers ruling of 21
+   November does not decide it for him. Flipping it is the whole change: the
+   record already keeps the counts while it is off, so the first entry he
+   approves on is not the first one counted. tests/ritweek.js RW13 and RW14
+   turn it on inside the page to prove the card, and RW13 also holds it off
+   in the build as shipped. */
+var SRC_REFRAME_LIVE=false;
+/* each behaviour as a phrase a line can open on, the reason the card gives:
+   "Pulling away is in your journal 2 times." Keyed by SRC_BEHAVE_ORDER and
+   never a seventh, the same rule as the table above. */
+var SRC_BEHAVE_SAY={avoidance:'going around a thing', withdrawal:'pulling away',
+ inhibited_speech:'keeping the words in', loss_of_control:'losing control',
+ delay:'putting a thing off', self_judgement:'calling yourself a name'};
+/* WHAT AN ENTRY KEEPS OF ITS BEHAVIOURS, written at commit beside bands. The
+   27 November audit found the gap this closes: the card is offered only on a
+   behaviour found more than once, and an earlier entry gave the reader its
+   seat keys and nothing else, so a behaviour said last week could never be
+   the second finding. Reading the earlier text again would have closed it
+   in one line and is ruled out: DESIGN-sniffer.md question 12 is still the
+   owner's, and its narrow reading is that a later read takes the keys a
+   commit stored and never an earlier entry's words. So the commit stores
+   one more set of keys, each a behaviour kind from SRC_BEHAVE_ORDER with the
+   number of times the writer said it as their own, the way bands keys a seat
+   to a count. Never the cue and never a span: "I avoided" stays in the text
+   and nowhere else. A row said with a no or about someone else is not the
+   writer's and is not kept, the rule out.behave in engine/evidence.js
+   already follows, and a stopped entry keeps nothing, the rule srcPrior
+   follows. Returns {} for nothing, and the commit then writes no field. */
+function srcBehaveKept(text){
+ var t=String(text||''), out={};
+ if(!t.trim()||srcSafe(t))return out;
+ srcBehave(t).forEach(function(r){if(r.said==='said')out[r.behave]=(out[r.behave]||0)+1;});
+ return out;}
+/* the journal's count for each behaviour, from the stored keys only. An entry
+   from before 5 December carries no behave and counts nothing: its text is
+   not read again, by the rule above, so a person's older entries start
+   counting only from the next commit. A stopped entry counts nothing even if
+   a record carries keys on it, srcPrior's own rule. */
+function srcBehaveSeen(entries){
+ var out={};
+ (entries||[]).forEach(function(e){
+  if(!e||!e.behave||typeof e.behave!=='object')return;
+  if(typeof e.text==='string'&&srcSafe(e.text))return;
+  Object.keys(e.behave).forEach(function(k){
+   var n=+e.behave[k]||0;
+   if(SRC_BEHAVE_SAY.hasOwnProperty(k)&&n>0)out[k]=(out[k]||0)+n;});});
+ return out;}
+/* WHICH REFRAMES THE JOURNAL CALLS FOR. "Found more than once" is not a new
+   threshold typed here: it is evEngineState's own (engine/evidence.js), the
+   count handed to it as mentions, and a behaviour is called for when the
+   state it returns is one EV_NAMEABLE holds, the same rule that decides when
+   Source AI may name a claim at all. One mention is a candidate and is not
+   offered. Rows in SRC_BEHAVE_ORDER, each {behave, n, to, line, pr}. */
+function srcReframeCalled(entries){
+ var seen=srcBehaveSeen(entries);
+ return SRC_BEHAVE_ORDER.filter(function(k){
+  return SRC_REFRAME[k]&&EV_NAMEABLE.indexOf(evEngineState({mentions:seen[k]||0}))>=0;
+ }).map(function(k){var R=SRC_REFRAME[k];
+  return {behave:k, n:seen[k], to:R.to, line:R.line, pr:R.pr};});}
+/* the reason the card gives, one sentence and then the reframe itself */
+function srcReframeWhy(row){
+ var s=SRC_BEHAVE_SAY[row.behave];
+ return s.charAt(0).toUpperCase()+s.slice(1)+' is in your journal '+row.n+' times.';}
 /* EVERY BEHAVIOUR IN AN ENTRY, in the order written. Each row is
    {behave, dim, cue, at, s, e, said, who?, unclear?}: at is the leading space
    in normMap's copy, which is what a sniffer hit's at is, s to e the raw
@@ -40889,6 +40988,8 @@ if(typeof module!=='undefined'&&module.exports){
                  srcPlaceSaid:srcPlaceSaid, SRC_PICTURE:SRC_PICTURE, srcPicture:srcPicture, srcPlaceReady:srcPlaceReady, srcPlaceMoves:srcPlaceMoves,
                  SRC_BEHAVE:SRC_BEHAVE, SRC_BEHAVE_ORDER:SRC_BEHAVE_ORDER, SRC_BEHAVE_DIM:SRC_BEHAVE_DIM,
                  SRC_JUDGE:SRC_JUDGE, SRC_JUDGE_FRAME:SRC_JUDGE_FRAME, SRC_JUDGE_STEP:SRC_JUDGE_STEP, srcBehave:srcBehave,
+                 SRC_REFRAME:SRC_REFRAME, SRC_REFRAME_LIVE:SRC_REFRAME_LIVE, SRC_BEHAVE_SAY:SRC_BEHAVE_SAY,
+                 srcBehaveKept:srcBehaveKept, srcBehaveSeen:srcBehaveSeen, srcReframeCalled:srcReframeCalled, srcReframeWhy:srcReframeWhy,
   /* the stop */  SAFE_WORDS:SAFE_WORDS, SAFE_SAY_V:SAFE_SAY_V, SAFE_WORK:SAFE_WORK, SAFE_TOPIC:SAFE_TOPIC,
                  SAFE_ABOUT:SAFE_ABOUT, srcSafe:srcSafe, safeOf:safeOf,
                  SRC_KINDS:SRC_KINDS, SRC_OUTCOMES:SRC_OUTCOMES,
@@ -41227,7 +41328,7 @@ if(typeof module!=='undefined'&&module.exports){
   /* the two nested bags' closed key sets, exported so the gate can assert
      them against OB_NEVER rather than against a second list typed in the
      test, and RIT_PLAN_MAX so the surface and the boundary are one number */
-                  RIT_KEYS:RIT_KEYS, ENT_KEYS:ENT_KEYS, ENT_OB_KEYS:ENT_OB_KEYS, ENT_VERDICT_KEYS:ENT_VERDICT_KEYS, ENT_PLACED_KEYS:ENT_PLACED_KEYS,
+                  RIT_KEYS:RIT_KEYS, ENT_KEYS:ENT_KEYS, ENT_OB_KEYS:ENT_OB_KEYS, ENT_VERDICT_KEYS:ENT_VERDICT_KEYS, ENT_PLACED_KEYS:ENT_PLACED_KEYS, vEntryBehave:vEntryBehave,
                   RIT_PLAN_MAX:RIT_PLAN_MAX, RIT_MIN_MAX:RIT_MIN_MAX,
   /* the ring's parameter. ritTarget tells the three shapes apart off the
      tables and returns a target only for the one that is a count, so a

@@ -1077,7 +1077,7 @@ function vRitual(errs,i,x){
    "story.entries[0] may not carry ob". The closed set did its job, which is
    to refuse what nobody declared. The defect was a writer that shipped
    without a rule here, so the rule now sits beside the list it extends. */
-var ENT_KEYS=['t','text','imprints','bands','lex','asked','ob','verdicts','placed'];
+var ENT_KEYS=['t','text','imprints','bands','lex','asked','ob','verdicts','placed','behave'];
 /* WHAT ONBOARDING WRITES, read off obCommit in ui/onboard.js and nowhere else:
 
      pick    which of OB_STARTS the person picked, by position, or null
@@ -1212,6 +1212,28 @@ function vEntryPlaced(errs,path,x){
   if(errs.length>b0)return;
   seen[r.seat]=1; out.push({seat:r.seat, at:r.at, w:w});});
  return errs.length>bad?null:out;}
+/* WHICH BEHAVIOURS THE ENTRY SAID, 5 December. The writer is srcBehaveKept
+   in engine/sourceai.js and nothing else, read off it: an object keyed by a
+   behaviour kind from SRC_BEHAVE_ORDER, each value the number of times the
+   writer said it as their own. A kind the reader does not know is refused by
+   name, never dropped, for the reason bands refuses a seat that does not
+   exist: srcBehaveSeen would count weight under a behaviour no card can
+   answer. A count is a whole number from one, because the writer keeps no
+   row for a behaviour it did not find, and a fraction or a 9999 is refused
+   by name rather than rounded or clamped into a count the person never
+   wrote. No cue and no words are taken: the field carries keys and counts
+   only, which is the narrow reading of DESIGN-sniffer.md question 12.
+   Missing is an older entry, or one that said no behaviour, and stays
+   missing: filling it from the text would be the earlier entry read again. */
+function vEntryBehave(errs,path,x){
+ if(!x||typeof x!=='object'||Array.isArray(x)){errs.push(path+' is not an object'); return null;}
+ var bad=errs.length, out={};
+ Object.keys(x).forEach(function(k){
+  if(SRC_BEHAVE_ORDER.indexOf(k)<0){errs.push(path+' names no behaviour: '+k); return;}
+  var v=x[k];
+  if(!NUM(v)||v!==Math.floor(v)||v<1||v>1e6){errs.push(path+'.'+k+' is not a count from 1: '+v); return;}
+  out[k]=v;});
+ return errs.length>bad?null:out;}
 function vEntry(errs,i,x){
  var path='story.entries['+i+']';
  if(!x||typeof x!=='object'||Array.isArray(x)){errs.push(path+' is not an object'); return null;}
@@ -1295,6 +1317,11 @@ function vEntry(errs,i,x){
  if(x.placed!==undefined){
   var pl=vEntryPlaced(errs,path+'.placed',x.placed);
   if(pl)q.placed=pl;}
+ /* WHICH BEHAVIOURS IT SAID, 5 December. Missing stays missing:
+    vEntryBehave above says why. */
+ if(x.behave!==undefined){
+  var bh=vEntryBehave(errs,path+'.behave',x.behave);
+  if(bh)q.behave=bh;}
  return q;}
 /* AN OLDER AVATAR GAINS WHAT THE BLANK CARRIES, round RB, and nothing it
    already holds is touched. Called where a record is filled, so a profile in

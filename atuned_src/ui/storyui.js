@@ -2023,6 +2023,12 @@ function stCommit(){
      Missing when nobody was asked or the answer moved nothing, the way
      verdicts is. */
   if(placed.length)ent.placed=placed;
+  /* behave, which behaviours the writer said and how often (srcBehaveKept,
+     engine/sourceai.js), keys and counts and never the words, so a later
+     visit can count a behaviour across entries without reading this text
+     again. Missing when none was said, the way placed is. */
+  var behave=safe?{}:srcBehaveKept(ST_TEXT);
+  if(Object.keys(behave).length)ent.behave=behave;
   CURP.story.entries.push(ent);
   /* the entry's identity, handed back so a release planned off this entry can
      name it on the answer to What changed (relPick's from). STV.lastT sits

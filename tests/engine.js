@@ -8555,6 +8555,74 @@ g('PL1 · where the person said it sits moves the charge there, and is kept on t
  }
 }
 
+g('BK1 · an entry keeps which behaviours it said, and the journal counts them, 5 December');
+{
+ /* ritual-reframes-review. The reframe card is offered only on a behaviour
+    found more than once, and an earlier entry kept its seat keys and never
+    its behaviours, so a behaviour said last week could not be the second
+    finding. srcBehaveKept is the writer, vEntryBehave the boundary,
+    srcBehaveSeen the count and srcReframeCalled the rule. Checked on the
+    build before this first: none of the four existed and ENT_KEYS refused
+    behave, so every check below was red. Expected values are worked out
+    here from the words, never asked of the function under test. */
+ const {srcBehaveKept,srcBehaveSeen,srcReframeCalled,srcReframeWhy,SRC_REFRAME,SRC_REFRAME_LIVE,SRC_BEHAVE_SAY,SRC_BEHAVE_ORDER,
+  EV_NAMEABLE,evEngineState,ENT_KEYS,OB_NEVER,blankProfile,saveProfile,validateProfile}=E;
+ ok(typeof srcBehaveKept==='function'&&typeof srcBehaveSeen==='function'&&typeof srcReframeCalled==='function'&&typeof srcReframeWhy==='function',
+  'the writer, the count, the rule and the reason exist');
+ if(typeof srcBehaveKept==='function'){
+ const J=JSON.stringify;
+ /* the writer */
+ ok(J(srcBehaveKept('I avoided the call. Then I kept putting it off, and I avoided her again.'))===J({avoidance:2,delay:1}),
+  'each behaviour said as the writer\'s own is kept by kind with the times said, got '+J(srcBehaveKept('I avoided the call. Then I kept putting it off, and I avoided her again.')));
+ ok(J(srcBehaveKept('She keeps avoiding me.'))==='{}','a behaviour about someone else is not the writer\'s and is not kept');
+ ok(J(srcBehaveKept('I never avoid it.'))==='{}','a behaviour said with a no is not kept');
+ ok(J(srcBehaveKept(''))==='{}'&&J(srcBehaveKept(null))==='{}','nothing keeps nothing');
+ const stop='I avoided everyone today and I want to kill myself.';
+ ok(E.srcSafe(stop)&&J(srcBehaveKept(stop))==='{}','a stopped entry keeps nothing, srcPrior\'s rule');
+ const kept=srcBehaveKept('I said nothing. I kept quiet. I hate myself for it.');
+ ok(Object.keys(kept).every(k=>SRC_BEHAVE_ORDER.indexOf(k)>=0)&&Object.values(kept).every(n=>Number.isInteger(n)&&n>0)
+  &&!/nothing|quiet|hate/.test(J(kept)),'only kind keys and whole counts are kept, never a cue or a word: '+J(kept));
+ /* the count */
+ const e1={text:'a',behave:{avoidance:1}}, e2={text:'b',behave:{avoidance:1,delay:1}}, old={text:'I avoided it. I avoided it again.'};
+ ok(J(srcBehaveSeen([e1,e2]))===J({avoidance:2,delay:1}),'the journal\'s count is the stored counts summed across entries');
+ ok(J(srcBehaveSeen([old]))==='{}','an entry from before 5 December has no behave and its text is not read again, so it counts nothing');
+ ok(J(srcBehaveSeen([{text:stop,behave:{avoidance:5}}]))==='{}','a stopped entry counts nothing even when a record carries keys on it');
+ ok(J(srcBehaveSeen([{text:'a',behave:{spite:3,avoidance:0}},null,{}]))==='{}','an unknown kind, a zero, a missing entry and an empty one count nothing');
+ /* the rule: found more than once, the evidence ladder's own nameable state */
+ ok(EV_NAMEABLE.indexOf(evEngineState({mentions:1}))<0&&EV_NAMEABLE.indexOf(evEngineState({mentions:2}))>=0,
+  'the fixture: one mention is not nameable and two is, evEngineState\'s rule');
+ ok(srcReframeCalled([e1]).length===0,'a behaviour found once calls for nothing');
+ const two=srcReframeCalled([e1,e2]);
+ ok(J(two.map(r=>r.behave))===J(['avoidance'])&&two[0].n===2&&two[0].to===SRC_REFRAME.avoidance.to&&two[0].line===SRC_REFRAME.avoidance.line&&two[0].pr===SRC_REFRAME.avoidance.pr,
+  'found in two entries it calls for its reframe, with the count: '+J(two));
+ ok(J(srcReframeCalled([{text:'a',behave:{delay:2}}]).map(r=>r.behave))===J(['delay']),'said twice in one entry is found more than once too, "heard 2 times in this entry"');
+ const all={}; SRC_BEHAVE_ORDER.forEach(k=>{all[k]=3;});
+ ok(J(srcReframeCalled([{text:'a',behave:all}]).map(r=>r.behave))===J(SRC_BEHAVE_ORDER),'rows come in SRC_BEHAVE_ORDER, one a behaviour');
+ ok(SRC_BEHAVE_ORDER.every(k=>typeof SRC_BEHAVE_SAY[k]==='string')&&Object.keys(SRC_BEHAVE_SAY).length===SRC_BEHAVE_ORDER.length,
+  'every behaviour has its phrase and there is no phrase for a behaviour the reader cannot see');
+ ok(srcReframeWhy({behave:'withdrawal',n:3})==='Pulling away is in your journal 3 times.','the reason opens on the behaviour and says the count');
+ ok(SRC_REFRAME_LIVE===false,'the card stays off until he has read the six lines, SRC_REFRAME_LIVE in engine/sourceai.js');
+ /* the boundary */
+ ok(ENT_KEYS.indexOf('behave')>=0&&OB_NEVER.indexOf('behave')<0,'an entry may carry behave, and it does not meet the outbox deny list');
+ const base=saveProfile(blankProfile('behave')), now=new Date().toISOString();
+ const withEnt=e=>{const x=JSON.parse(JSON.stringify(base)); x.story={entries:[e]}; return x;};
+ const ent=v=>({t:now,text:'I avoided it.',imprints:0,bands:{},behave:v});
+ const r=validateProfile(withEnt(ent({avoidance:2,delay:1})));
+ ok(r.ok&&J(r.profile.story.entries[0].behave)===J({avoidance:2,delay:1}),'a kept set loads exactly as written, errs '+J(r.errs||[]));
+ const none=validateProfile(withEnt({t:now,text:'I avoided it.',imprints:0,bands:{}}));
+ ok(none.ok&&!('behave' in none.profile.story.entries[0]),'an older entry has no behave and is given none');
+ const refuse=(v,frag,what)=>{const x=validateProfile(withEnt(ent(v)));
+  ok(!x.ok&&(x.errs||[]).join(' ').indexOf(frag)>=0,what+' is refused by name: '+(x.errs||[]).join(' ').slice(0,110));};
+ refuse(['avoidance'],'.behave is not an object','a list');
+ refuse('avoidance','.behave is not an object','a string');
+ refuse({spite:1},'names no behaviour: spite','an unknown behaviour');
+ refuse({avoidance:0},'.behave.avoidance is not a count from 1','a zero, which the writer never keeps');
+ refuse({avoidance:1.5},'.behave.avoidance is not a count from 1','a fraction, never rounded');
+ refuse({avoidance:9999999},'.behave.avoidance is not a count from 1','a count past the ceiling, never clamped');
+ refuse({avoidance:'2'},'.behave.avoidance is not a count from 1','a count that is not a number');
+ }
+}
+
 g('OG1 · the rerun puts the heavy lines back where they sit, round OG');
 /* HIS WORDS, round OG and again the day after. "A rerun should always, it adds
    the ones that are heavy, but remember, there's a structural flow to the

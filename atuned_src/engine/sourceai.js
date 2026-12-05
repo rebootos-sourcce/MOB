@@ -652,12 +652,13 @@ var SRC_BEHAVE_DIM={avoidance:'behaviour', withdrawal:'behaviour', inhibited_spe
    in the same place, the unpack rule. Each line went through the voice gate
    one at a time with no hard failure.
 
-   NOT DRAWN YET, AND THAT IS THE PLAN'S ORDER AND NOT A GAP. The plan shows a
-   behaviour card only where the evidence is at least supported, the reading
-   having found it more than once (EV_NAMEABLE, engine/evidence.js), never on
-   one mention, and holds the source back until he has seen the six. Nothing
-   reads this table but tests/ritweek.js RW12, which fails on a behaviour with
-   no row, a row for no behaviour, and a practice the library lacks. */
+   BUILT 5 DECEMBER AND HELD BEHIND ONE SWITCH, SRC_REFRAME_LIVE below. The
+   plan shows a behaviour card only where the evidence is at least supported,
+   the reading having found it more than once (EV_NAMEABLE, engine/
+   evidence.js), never on one mention, and holds the source back until he has
+   seen the six. The counting and the card are in; the switch is the holding
+   back. tests/ritweek.js RW12 fails on a behaviour with no row, a row for no
+   behaviour, and a practice the library lacks. */
 var SRC_REFRAME={
  avoidance:{to:'Go toward it', pr:'fl_call',
   line:'You do the thing you were going around, before you rehearse it.'},
@@ -671,6 +672,77 @@ var SRC_REFRAME={
   line:'You do the smallest honest part of it today, ready or not.'},
  self_judgement:{to:'Name the feeling', pr:'pe_name',
   line:'When you start calling yourself a name, you name what you feel in one word.'}};
+/* THE ONE SWITCH BETWEEN THE CARD AND THE PERSON, 5 December. Everything the
+   plan asked for under the table above is built: the entry keeps which
+   behaviours it said (srcBehaveKept, below, checked at the boundary by
+   vEntryBehave in engine/schema.js), the journal is counted across entries
+   (srcBehaveSeen), a behaviour is offered only where that count is nameable
+   (srcReframeCalled), and the Ritual page draws the card (ritSuggest, ui/
+   ritstage.js). This stays false until he has read the six lines above and
+   said yes, which is a content approval of these exact words and not a
+   design pick between two real options, so the no blockers ruling of 21
+   November does not decide it for him. Flipping it is the whole change: the
+   record already keeps the counts while it is off, so the first entry he
+   approves on is not the first one counted. tests/ritweek.js RW13 and RW14
+   turn it on inside the page to prove the card, and RW13 also holds it off
+   in the build as shipped. */
+var SRC_REFRAME_LIVE=false;
+/* each behaviour as a phrase a line can open on, the reason the card gives:
+   "Pulling away is in your journal 2 times." Keyed by SRC_BEHAVE_ORDER and
+   never a seventh, the same rule as the table above. */
+var SRC_BEHAVE_SAY={avoidance:'going around a thing', withdrawal:'pulling away',
+ inhibited_speech:'keeping the words in', loss_of_control:'losing control',
+ delay:'putting a thing off', self_judgement:'calling yourself a name'};
+/* WHAT AN ENTRY KEEPS OF ITS BEHAVIOURS, written at commit beside bands. The
+   27 November audit found the gap this closes: the card is offered only on a
+   behaviour found more than once, and an earlier entry gave the reader its
+   seat keys and nothing else, so a behaviour said last week could never be
+   the second finding. Reading the earlier text again would have closed it
+   in one line and is ruled out: DESIGN-sniffer.md question 12 is still the
+   owner's, and its narrow reading is that a later read takes the keys a
+   commit stored and never an earlier entry's words. So the commit stores
+   one more set of keys, each a behaviour kind from SRC_BEHAVE_ORDER with the
+   number of times the writer said it as their own, the way bands keys a seat
+   to a count. Never the cue and never a span: "I avoided" stays in the text
+   and nowhere else. A row said with a no or about someone else is not the
+   writer's and is not kept, the rule out.behave in engine/evidence.js
+   already follows, and a stopped entry keeps nothing, the rule srcPrior
+   follows. Returns {} for nothing, and the commit then writes no field. */
+function srcBehaveKept(text){
+ var t=String(text||''), out={};
+ if(!t.trim()||srcSafe(t))return out;
+ srcBehave(t).forEach(function(r){if(r.said==='said')out[r.behave]=(out[r.behave]||0)+1;});
+ return out;}
+/* the journal's count for each behaviour, from the stored keys only. An entry
+   from before 5 December carries no behave and counts nothing: its text is
+   not read again, by the rule above, so a person's older entries start
+   counting only from the next commit. A stopped entry counts nothing even if
+   a record carries keys on it, srcPrior's own rule. */
+function srcBehaveSeen(entries){
+ var out={};
+ (entries||[]).forEach(function(e){
+  if(!e||!e.behave||typeof e.behave!=='object')return;
+  if(typeof e.text==='string'&&srcSafe(e.text))return;
+  Object.keys(e.behave).forEach(function(k){
+   var n=+e.behave[k]||0;
+   if(SRC_BEHAVE_SAY.hasOwnProperty(k)&&n>0)out[k]=(out[k]||0)+n;});});
+ return out;}
+/* WHICH REFRAMES THE JOURNAL CALLS FOR. "Found more than once" is not a new
+   threshold typed here: it is evEngineState's own (engine/evidence.js), the
+   count handed to it as mentions, and a behaviour is called for when the
+   state it returns is one EV_NAMEABLE holds, the same rule that decides when
+   Source AI may name a claim at all. One mention is a candidate and is not
+   offered. Rows in SRC_BEHAVE_ORDER, each {behave, n, to, line, pr}. */
+function srcReframeCalled(entries){
+ var seen=srcBehaveSeen(entries);
+ return SRC_BEHAVE_ORDER.filter(function(k){
+  return SRC_REFRAME[k]&&EV_NAMEABLE.indexOf(evEngineState({mentions:seen[k]||0}))>=0;
+ }).map(function(k){var R=SRC_REFRAME[k];
+  return {behave:k, n:seen[k], to:R.to, line:R.line, pr:R.pr};});}
+/* the reason the card gives, one sentence and then the reframe itself */
+function srcReframeWhy(row){
+ var s=SRC_BEHAVE_SAY[row.behave];
+ return s.charAt(0).toUpperCase()+s.slice(1)+' is in your journal '+row.n+' times.';}
 /* EVERY BEHAVIOUR IN AN ENTRY, in the order written. Each row is
    {behave, dim, cue, at, s, e, said, who?, unclear?}: at is the leading space
    in normMap's copy, which is what a sniffer hit's at is, s to e the raw

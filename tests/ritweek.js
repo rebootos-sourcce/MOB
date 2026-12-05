@@ -78,6 +78,12 @@ const MUTANTS={
     took off it */
  heldback:`(function(){var f=ritSuccessHtml; ritSuccessHtml=function(st){
   return f(st).replace('</section>','<p class="rv-okf rv-shel">Held places: 1 at the start of this span, 2 now.</p></section>');};})();`,
+ /* RW15's three. The commit stops keeping behaviours; one mention is enough
+    for a card, the threshold "found more than once" exists to stop; the
+    card's face goes back to the practice's name with no line under it. */
+ nokeep:`srcBehaveKept=function(){return {};};`,
+ once:`(function(){var f=srcBehaveSeen; srcBehaveSeen=function(e){var o=f(e); Object.keys(o).forEach(function(k){o[k]+=1;}); return o;};})();`,
+ plainface:`(function(){var f=ritBankCard; ritBankCard=function(x,i,st){return f(x.re?Object.assign({},x,{re:null}):x,i,st);};})();`,
  /* History carries the Record's month again, the second calendar round SW
     took off the rail */
  monthback:`(function(){var f=acctSideHtml; acctSideHtml=function(st,arrive){
@@ -381,6 +387,77 @@ if(require.main===module)(async()=>{
   ok(k.open.bars===7,'RW14: '+tag+'and pressed, it draws all seven bars: '+k.open.bars);
   ok(err.length===0,'RW14: '+tag+'no page error: '+err.join(' | '));
   }catch(e){ok(false,'RW14: '+tag+'threw: '+e.message);}
+  await pg.close();}
+
+ /* ---- RW15: THE REFRAME CARD, ritual-reframes-review, 5 December. The
+    commit keeps which behaviours an entry said (srcBehaveKept), the record
+    keeps them through a reload, a behaviour found once calls for nothing,
+    found twice across two entries it calls for its reframe, and the card
+    wears the reframe as its face with the line on the name's hover and in
+    the pop-up. And it ships OFF: SRC_REFRAME_LIVE is false in the build
+    until he has read the six lines, so the first checks hold that no card
+    is drawn as shipped, and the rest switch it on inside this page only.
+    Expected names and lines are read off SRC_REFRAME, the table, never off
+    the card under test. ---- */
+ for(const [W,H] of [[1600,1000],[390,844]]){
+  const {pg,err}=await open(W,H), tag='reframe @'+W+' ';
+  try{
+  const RESET=()=>{loadP(0); CURP.rituals=[]; CURP.history=[]; ritPlanPut([]); CURP.practice.sched=[];
+   try{STORE.set('atuned-ritual-more','{}');}catch(e){}
+   CURP.story=CURP.story||{}; CURP.story.entries=[]; RIT.sel={}; RIT.order=[]; RIT.add=false; RIT.edit=null;};
+  const a=await pg.evaluate((RESET)=>{eval('('+RESET+')')();
+   ST_TEXT='I kept putting it off again, the whole week.'; ST_PARSED=parseStory(ST_TEXT); stCommit();
+   const one=JSON.parse(JSON.stringify(CURP.story.entries));
+   setTab(TAB.RITUAL); ritRender();
+   const offOne=(RIT.sug||[]).some(x=>x.re);
+   SRC_REFRAME_LIVE=true; ritRender();
+   const onOne=(RIT.sug||[]).some(x=>x.re);
+   SRC_REFRAME_LIVE=false;
+   ST_TEXT='I put it off until Friday and then I put it off again.'; ST_PARSED=parseStory(ST_TEXT); stCommit();
+   const saved=pSave();
+   return {live:SRC_REFRAME_LIVE, one, offOne, onOne, saved, ents:CURP.story.entries.map(e=>e.behave||null)};},RESET.toString());
+  ok(a.live===false,'RW15: '+tag+'the build ships with SRC_REFRAME_LIVE off, held for his yes on the six lines');
+  ok(a.one.length===1&&JSON.stringify(a.one[0].behave)==='{"delay":1}'&&!/putting/.test(JSON.stringify(a.one[0].behave)),
+   'RW15: '+tag+'the commit keeps the behaviour by kind and count, never the words: '+JSON.stringify(a.one.map(e=>e.behave)));
+  ok(!a.offOne&&!a.onOne,'RW15: '+tag+'a behaviour found once calls for nothing, switched on or off');
+  ok(a.saved&&a.ents.length===2&&JSON.stringify(a.ents[1])==='{"delay":2}','RW15: '+tag+'the second entry keeps its own count: '+JSON.stringify(a.ents));
+  await pg.reload({waitUntil:'load'}); await booted(pg); await pg.waitForTimeout(300);
+  /* a reload drops what open() injected, so a mutant goes in again */
+  if(MUT&&MUTANTS[MUT])await pg.evaluate(MUTANTS[MUT]);
+  const b=await pg.evaluate(()=>{loadP(0);
+   const ents=(CURP.story.entries||[]).map(e=>e.behave||null);
+   RIT.sel={}; RIT.order=[]; RIT.add=false; RIT.edit=null; setTab(TAB.RITUAL); ritRender();
+   const off={re:(RIT.sug||[]).some(x=>x.re), face:[...document.querySelectorAll('#rit .rv-sug [data-act="bank"]')].map(e=>e.textContent)};
+   SRC_REFRAME_LIVE=true; ritRender();
+   const R=SRC_REFRAME.delay, P=PRACTICE.filter(p=>p.k===R.pr)[0];
+   const i=(RIT.sug||[]).findIndex(x=>x.re&&x.re.behave==='delay');
+   const li=document.querySelector('#rit .rv-sug .rv-sg1[data-i="'+i+'"]'), nm=li&&li.querySelector('[data-act="bank"]');
+   const card={i, n:i>=0?RIT.sug[i].re.n:null, k:i>=0?RIT.sug[i].k:null, face:nm&&nm.textContent, tipT:nm&&nm.getAttribute('data-tip-t'),
+    tip:nm&&nm.getAttribute('data-tip'), aria:nm&&nm.getAttribute('aria-label'), yes:!!(li&&li.querySelector('.rv-yes')), no:!!(li&&li.querySelector('.rv-no')),
+    kind:li&&li.getAttribute('data-kind'), h:li?Math.round(li.getBoundingClientRect().height):0,
+    side:document.documentElement.scrollWidth>window.innerWidth+1};
+   if(nm)nm.click();
+   const sh=document.getElementById('sheet-card');
+   const pop={head:sh&&(sh.querySelector('.sh-h')||{}).textContent, sub:sh&&(sh.querySelector('.rv-shs')||{}).textContent,
+    why:sh?[...sh.querySelectorAll('li.src-ai')].map(e=>e.textContent):[]};
+   sheetShut(); RIT.pop=null; ritRender();
+   const j=(RIT.sug||[]).findIndex(x=>x.re&&x.re.behave==='delay');
+   const yes=document.querySelector('#rit .rv-sug .rv-sg1[data-i="'+j+'"] .rv-yes'); if(yes)yes.click();
+   const added=ritPlans().some(p=>p.steps[0]===R.pr&&ritActive(p,ritToday0()));
+   SRC_REFRAME_LIVE=false;
+   return {ents, off, card, pop, added, R, P:P&&{nm:P.nm,min:P.min}};});
+  ok(JSON.stringify(b.ents)==='[{"delay":1},{"delay":2}]','RW15: '+tag+'after a reload the record still carries both counts, so the boundary took them: '+JSON.stringify(b.ents));
+  ok(!b.off.re&&b.off.face.indexOf(b.R.to)<0,'RW15: '+tag+'found three times but switched off, no reframe card is drawn: '+JSON.stringify(b.off.face));
+  ok(b.card.i>=0&&b.card.n===3&&b.card.k===b.R.pr,'RW15: '+tag+'switched on, the journal calls for the delay reframe, counted across both entries: '+JSON.stringify(b.card));
+  ok(b.card.face===b.R.to&&b.card.tipT===b.R.to&&b.card.tip===b.R.line,'RW15: '+tag+'the card\'s face is the reframe\'s name and its line is the name\'s meaning on hover and tap: '+JSON.stringify(b.card));
+  ok(b.P&&b.card.aria.indexOf(b.P.nm)>=0&&b.card.yes&&b.card.no,'RW15: '+tag+'the accessible name still says the practice Add puts on the week, and green and red are kept: '+b.card.aria);
+  ok(b.card.h>0&&b.card.h<=130&&!b.card.side,'RW15: '+tag+'the card is as short as the others and nothing scrolls sideways: '+b.card.h);
+  ok(b.pop.head===b.R.to&&b.P&&b.pop.sub.indexOf(b.P.nm)===0,'RW15: '+tag+'the pop-up is headed by the reframe and names the practice under it: '+JSON.stringify(b.pop));
+  ok(b.pop.why.some(w=>w.indexOf('Putting a thing off is in your journal 3 times.')>=0)&&b.pop.why.some(w=>w.indexOf(b.R.line)>=0),
+   'RW15: '+tag+'the reasons say the count and the reframe line, both drawn through Source AI\'s mark: '+JSON.stringify(b.pop.why));
+  ok(b.added,'RW15: '+tag+'its green puts the practice on the week');
+  ok(err.length===0,'RW15: '+tag+'no page error: '+err.join(' | '));
+  }catch(e){ok(false,'RW15: '+tag+'threw: '+e.message);}
   await pg.close();}
 
  /* ---- RW11: RITUALS TRAVEL WITH THE RECORD, 21 November, his words:
