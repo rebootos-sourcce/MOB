@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4102 35d8c417 2026-12-05 08:25"><head><meta charset="utf-8">
+<html lang="en" data-build="v4103 2a8f678b 2026-12-05 09:31"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -86,6 +86,24 @@ font-display:swap;src:url(data:font/woff2;base64,d09GMgABAAAAALyAABUAAAAB4CAAALw
  --ink:#EFEDE8; --mid:#B4B0A8; --dim:#94908A;
  --root:#D6524C; --sacral:#D8924E; --solar:#DABF6A;
  --heart:#5FD5A6; --throat:#5EBBDB; --eye:#7D93E0; --crown:#A77EDB;
+ /* THE AVATAR'S LIGHT, AVF-11, 5 December. The handshake's design
+    metaphor: "The light remains constant; conditioning obscures it." So the
+    figure has a substrate, --av-light, and the conditioning is drawn over it
+    as tesserae, --av-tess-<seat>, with --av-bloom the substrate's own glow.
+    White does not work as the substrate: #FFFFFF measured 18.52 to 1 on Dark
+    and 1.19 to 1 on Snow, and five of the seven seat colours fall under 3 to
+    1 on white. And no one set clears both grounds: on Dark the seat colours
+    and the ground are only about 4 to 1 apart, so a substrate cannot sit 3 to
+    1 from each. So there are two sets, keyed on the ground. A dark ground
+    takes a warm paper light under deep tesserae, the deep seat colours Snow
+    already prints ink in; a light ground takes a deep light under the bright
+    seat colours Dark already uses. tests/design.js holds every lighting
+    LIGHTINGS names to it: every tessera 3 to 1 on --av-light, --av-light 3
+    to 1 on --bg, and the light never brighter than the frame it sits in.
+    The two sets and their values are the team's pick, open to his eye. */
+ --av-light:#D6D1C7; --av-bloom:color-mix(in srgb,var(--av-light) 38%,transparent);
+ --av-tess-root:#9B4B47; --av-tess-sacral:#8E6231; --av-tess-solar:#7E6C29; --av-tess-heart:#2A7A5C;
+ --av-tess-throat:#2C6F88; --av-tess-eye:#4C5F9E; --av-tess-crown:#6E5490;
  --alarm:#FF2E1F; --alarm-soft:rgba(255,46,31,.16);
  /* THE ACCENT IS BLUE. Ruled. It was gold since the rebuild and the owner
     never chose it: he chose the blue, which is the original app's own
@@ -302,6 +320,10 @@ body.glass{
    heavy blur reads as fog; on a dark one it reads as depth.
    ============================================================ */
 body.glasswhite{
+ /* the light ground's set, AVF-11; Glass blue carries this class too */
+ --av-light:#2A2925; --av-bloom:color-mix(in srgb,var(--av-light) 38%,transparent);
+ --av-tess-root:#D6524C; --av-tess-sacral:#D8924E; --av-tess-solar:#DABF6A; --av-tess-heart:#5FD5A6;
+ --av-tess-throat:#5EBBDB; --av-tess-eye:#7D93E0; --av-tess-crown:#A77EDB;
  --seat:#7EB8D4; --seat-w:0.3;
  --bg:#E8E7E2;
  --panel:rgba(255,255,255,.62);
@@ -402,6 +424,11 @@ body.glassblue .stage,body.glassblue #emap,body.glassblue #masksview,body.glassb
    Geometry is Flat's: no shadow, no bevel, tight radii, colour doing the work
    a material was doing. */
 body.lumen{
+ /* the light ground's set, AVF-11, for the white frame. The stage under
+    it is black, and takes the dark ground's set below. */
+ --av-light:#2A2925; --av-bloom:color-mix(in srgb,var(--av-light) 38%,transparent);
+ --av-tess-root:#D6524C; --av-tess-sacral:#D8924E; --av-tess-solar:#DABF6A; --av-tess-heart:#5FD5A6;
+ --av-tess-throat:#5EBBDB; --av-tess-eye:#7D93E0; --av-tess-crown:#A77EDB;
  --seat:#7EB8D4; --seat-w:0;
  /* PAPER. The rails and the bar are paper, ruled, and the only thing that
     stays 101010 is the centre display area where the tool draws. The first cut
@@ -440,6 +467,9 @@ body.lumen{
 body.lumen .stage,body.lumen #emap,body.lumen #masksview,body.lumen :is(#cone,#cnen),body.lumen #cv,
 body.lumen .cone-cv,body.lumen .cone-key,body.lumen .pm-well{background:#101010}
 body.lumen .stage{--ink:#F7F7F7; --mid:#B6B6BC; --dim:#8C8C94;
+ --av-light:#D6D1C7; --av-bloom:color-mix(in srgb,var(--av-light) 38%,transparent);
+ --av-tess-root:#9B4B47; --av-tess-sacral:#8E6231; --av-tess-solar:#7E6C29; --av-tess-heart:#2A7A5C;
+ --av-tess-throat:#2C6F88; --av-tess-eye:#4C5F9E; --av-tess-crown:#6E5490;
  --panel:#171717; --panel-2:#1F1F22; --sunk:#0A0A0A;
  --edge:rgba(255,255,255,.14); --edge-2:rgba(255,255,255,.24);
  color:var(--ink)}
@@ -709,6 +739,10 @@ body.snow{
  --ink:#16171C; --mid:#4E4C48; --dim:#605E59;
  --root:#9B4B47; --sacral:#8E6231; --solar:#7E6C29; --heart:#2A7A5C;
  --throat:#2C6F88; --eye:#4C5F9E; --crown:#6E5490;
+ /* the light ground's set, AVF-11, beside :root's */
+ --av-light:#2A2925; --av-bloom:color-mix(in srgb,var(--av-light) 38%,transparent);
+ --av-tess-root:#D6524C; --av-tess-sacral:#D8924E; --av-tess-solar:#DABF6A; --av-tess-heart:#5FD5A6;
+ --av-tess-throat:#5EBBDB; --av-tess-eye:#7D93E0; --av-tess-crown:#A77EDB;
  --alarm:#D41200; --alarm-soft:rgba(212,18,0,.12);
  /* Snow is paper. The accent deepens to hold against it, and the umlaut
     cannot stay white because the dots sit on the paper, not on the letter.
@@ -2257,7 +2291,7 @@ body.punch .fb-v{background:var(--c);color:var(--on-flat);border-color:var(--c)}
    is still a button that opens its reading on the right; only where it sits
    and the shape it is drawn in changed. */
 .fdock{display:flex;flex-direction:column;align-items:stretch;gap:16px;min-width:0;position:relative;
- padding:4px 0 16px;margin:0 0 12px;border-bottom:1px solid var(--edge)}
+ --rg:12px;padding:var(--rg) 0;margin:0 0 12px;border-bottom:1px solid var(--edge)}
 body:not(.tab-field) .fdock{display:none}
 /* CQ AND DQ, A PAIR. "Line those up so they don't look like a design element
    that's not quite designed right, but has a symmetry, and I do want the CQ
@@ -2297,8 +2331,26 @@ body:not(.tab-field) .fdock{display:none}
    review said made a lean and an amount look alike, and it is gone. Every
    row is still a door at the 44px floor: the words, the gap and the track
    are 57 between them. */
-.fdock{gap:2px}
-.fdock .fdrow{display:block;min-width:0}
+/* ONE GAP, MEASURED ON THE INK, 5 December. The owner on this rail: "I
+   want that left panel symmetrical ... make it aesthetically pleasing so
+   it's not touching the edges ... the flow, just make it all symmetrical."
+   The team's pick (art direction, Bjorn Haraldsson on grid), open to his
+   correction on the live app. Measured before, at 1600 on Marcus: 4 above
+   the first tile and 16 under Flow, 2 from the tiles to the CQ pair, 6 then
+   4 between the three pairs, 2 from the pairs to the six, 25 and a hairline
+   from the six to Flow, 6 between tiles, and Flow's words and cells 1 from
+   its own border. Eight different gaps on one rail.
+
+   Now every gap a person sees is --rg, 12, measured from what is drawn and
+   not from a box: a tile's or Flow's border, a pair's line of words at its
+   top and its track at its foot. A pair carries 3.75 of air over its words
+   inside its 22 line and 4 under its track, so the boxes stand 8 from a
+   tile and 4 from each other, and the ink lands 12 apart every time. Flow
+   is a bordered card like the tiles now, so the hairline over it went: it
+   was a second separator beside a border that already separates. */
+.fdock{gap:0}
+.fdock .fdrow{display:block;min-width:0;margin-top:8px}
+.fdock #actbar{margin-top:8px}
 .fdock .fdrow .key,.fdock .keylo{display:flex;flex-direction:column;align-items:stretch;gap:4px;flex-wrap:nowrap}
 /* THE FAMILY HEADS ARE GONE, 1 December (shell/body.html says his words).
    Their hairline is #keylo's, so the pairs and the amounts are still two. */
@@ -2315,7 +2367,7 @@ body:not(.tab-field) .fdock{display:none}
    rows up, and the longest name, Awareness, fits a tile at 1600 unclipped. Its
    glass reads the theme's own panel and ink, not the stage's dark set
    (.bm-rail carries that), because this column is the theme's ground. */
-.fdock .keylo{gap:16px;margin-top:6px;padding-top:16px;border-top:1px solid var(--edge)}
+.fdock .keylo{gap:var(--rg);margin-top:var(--rg);padding-top:0;border-top:0}
 /* Flow's row carries 6 above and 8 below its words inside the 44 floor, so
    under the four it read 22 down and 24 to the foot against the 16 above
    them. Here it carries none: its words, cells and seat names are 67 tall,
@@ -2345,7 +2397,14 @@ body:not(.tab-field) .fdock{display:none}
    also sat against the product's own standing voice rule, "icons are
    ring, not fill": the border alone already reads as a button, the way
    a ring reads as a control everywhere else in this build. */
-.fdock .keylo>.kb.rbar.rb-flow{padding:12px 0;border:1px solid var(--edge-2);border-radius:var(--r-s);
+/* AND NOW IT HAS SIDE PADDING, 5 December, the owner's "not touching the
+   edges": the word Flow, its figure, the first and last cells and the seat
+   names sat 1 from the border. --rg on all four sides, so the card's
+   content stands as far from its edge as the card stands from the six
+   above it. The seat names still fit at 1600 because the names sit under
+   the cells without a gap of their own and reach a little into this
+   padding (.fdock .rb-seats, below, says by how much). */
+.fdock .keylo>.kb.rbar.rb-flow{padding:var(--rg);border:1px solid var(--edge-2);border-radius:var(--r-s);
  background:transparent;
  transition:border-color var(--t-micro) var(--ease-out),transform var(--t-micro) var(--ease-out)}
 .fdock .keylo>.kb.rbar.rb-flow:hover{border-color:var(--c)}
@@ -2368,15 +2427,15 @@ body:not(.tab-field) .fdock{display:none}
    padding to 0 overshot by 1px the other way, the orb tile's own 1px
    border eating into its content box. 1px either side lands exactly on
    the track's own line, read off a real render and not estimated. */
-.fdock .rb-orbs{grid-template-columns:repeat(2,minmax(0,1fr));padding:0 1px}
+.fdock .rb-orbs{grid-template-columns:repeat(2,minmax(0,1fr));padding:0;gap:var(--rg)}
 /* THREE BY TWO, 2 December, his words on the six gates that replace the
    action bar: "3 icons on top, 3 icons on bottom." #actbar is the same
    .rb-orbs tile this rule already sizes for Vitality's four; the id beats
    the class above so this one grid alone goes three columns instead of
    two, the shape six items in two real rows (higher, lower) asks for. */
 #actbar.rb-orbs{grid-template-columns:repeat(3,minmax(0,1fr))}
-.fdock .rb-orbs .rb-orb{width:auto;min-width:0;height:104px;box-sizing:border-box;padding:16px 0 12px;
- justify-content:flex-start;gap:6px;color:var(--ink);
+.fdock .rb-orbs .rb-orb{width:auto;min-width:0;height:114px;box-sizing:border-box;padding:14px 0;
+ justify-content:flex-start;gap:14px;color:var(--ink);
  border:1px solid var(--edge-2);border-radius:var(--r-s);background:var(--panel-2);
  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--ink) 6%,transparent),0 2px 6px var(--fb-shade);
  transition:background-color var(--t-micro) var(--ease-out),border-color var(--t-micro) var(--ease-out),
@@ -2405,6 +2464,27 @@ body:not(.tab-field) .fdock{display:none}
 .rb-orbs .off .fb-v{background:var(--fb-pillbg);color:var(--dim);border-color:color-mix(in srgb,var(--ink) 22%,transparent)}
 .rb-orbs .off .fb-nm{color:var(--dim)}
 body.punch .fdock .rb-orbs .rb-orb{border-color:transparent;box-shadow:none}
+/* THE MARK FILLS ITS TILE, 5 December, the owner: "those icons are really
+   tiny, and the buttons are really large ... make them larger so that they
+   fill in their kind of button space." The team's pick (Petra Nikau on
+   composition), open to his correction. Measured before at 1600: an 18
+   pixel mark in a 40 ring in a 128 by 104 tile, the mark a seventh of the
+   tile's width. Now a 30 mark in a 56 ring: the mark is a little over half
+   its ring, so it has a clear 13 all round and never touches the ring, and the ring
+   is two thirds of the six's narrowest tile (80 at 1600), so it fills the
+   button without meeting its edge. The tile is 14 above the ring, 14 from
+   ring to name and 14 under the name, 114 tall with its two border
+   pixels (at 112 the name's box was squeezed to 12 and cut the tail off
+   the y in Vitality and the g in Ignorance): one number inside, as --rg is one
+   number outside. The figure's pill straddles the ring's foot on the
+   centre line instead of hanging off its lower right, so the tile is
+   symmetric about its own middle. The ring's stroke is thinned in its own
+   units so it draws 3 pixels at the larger size, about what it drew at 40. */
+.fdock .rb-orbs .fb-orb{width:56px;height:56px}
+.fdock .rb-orbs .fb-arc{width:56px;height:56px}
+.fdock .rb-orbs .fb-arc circle{stroke-width:2.2}
+.fdock .rb-orbs .fb-gl .rb-ic{width:30px;height:30px;stroke-width:1.7}
+.fdock .rb-orbs .fb-v{left:50%;right:auto;top:auto;bottom:-9px;transform:translateX(-50%)}
 .fdock .kb.rbar,#gaterows .kb.rbar{position:relative;display:block;width:100%;min-width:0;min-height:var(--tap);
  padding:6px 2px 8px;border:0;border-radius:var(--r-xs);background:transparent;box-shadow:none;
  text-align:left;white-space:nowrap;cursor:pointer;color:var(--ink)}
@@ -2499,6 +2579,14 @@ body.quiet .rb-cell.hd::before,body.rm .rb-cell.hd::before{animation:none;opacit
  color:var(--dim);text-align:center}
 .rb-seats span{overflow:hidden;white-space:nowrap}
 .rb-seats .bk{font-weight:600;color:color-mix(in srgb,var(--bc) 70%,var(--ink))}
+/* inside Flow's padded card the names take the cells' two pixel gap back
+   and reach 6 into the card's padding each side: at 1600 a cell is 32 wide
+   and Throat and Crown are 34 at 11 pixels, and with no room of their own
+   Heart and Throat read as one word. A name needs no gap the way a filled
+   cell does; this gives each 36, about 4 between the two longest, and the
+   last letter of Crown still stands 8 inside the card's border. Column
+   centres move under a pixel against the cells above them. */
+.fdock .rb-seats{gap:0;margin-left:-6px;margin-right:-6px;letter-spacing:-.01em}
 /* the chip, on the line of words beside the figure it is the change in. In
    over 90ms and a 4px rise to rest, held, out by 2.2s; set by a negative
    delay so a rewrite continues it. */
@@ -10082,7 +10170,6 @@ body.tab-ritual:not(.lshut) #rit .rv-addx{display:none}
     is in the left rail now, as circles, which a phone reads as a column of
     its own, so it takes nothing from the picture. */
  .kb{flex:0 0 auto}
- .fdock{padding-top:10px}
  /* THE GLASS BAR TAKES A ROW ABOVE THE PICTURE on a phone. The stage is one
     column here, so the bar is in flow before the canvas and does not lie over
     the ring, and the strip the stage keeps clear for it on a desktop goes. */
@@ -12362,7 +12449,10 @@ body.punch .ac-gf{border-top-color:transparent;background:var(--panel)}
     ACCURACY LEFT THE FIRST ROW FOR THE STAGE, round LR in TASKS.md, so that
     row is two columns, DQ and CQ, still flush left to right. On the stage it
     keeps its ring, as zoom beside it keeps its circles. */
- .fdock{gap:6px}
+ /* gap 0 on a phone too, 5 December: the dock's own spacing is --rg on
+    the ink ("ONE GAP, MEASURED ON THE INK"), and a 6 here stacked on it
+    read 18 between groups at 390 against 12 at 1600 */
+ .fdock{gap:0}
  .fdock .kb:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 }
 
@@ -12501,7 +12591,7 @@ body.quiet .sp-pulse,body.rm .sp-pulse{display:none}
    the panel's own colour so it reads over either fill, is the figure printed.
    Every position is a percent transform on a layer of its own.
    ============================================================ */
-.fdock .rb2{position:relative;display:block;width:100%;min-width:0;min-height:var(--tap);padding:6px 2px 8px;
+.fdock .rb2{position:relative;display:block;width:100%;min-width:0;min-height:var(--tap);padding:1.5px 2px 4px;
  border-radius:var(--r-xs);white-space:nowrap;text-align:left}
 .rb2-ln{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px;height:22px}
 .rb2-p{display:inline-flex;align-items:center;gap:6px;min-width:0;color:var(--dim)}
@@ -16337,17 +16427,29 @@ const CHARGES=CHILD.map(c=>c.nm);
 /* Ten of the 33 are Shirzad Chamine's Positive Intelligence saboteurs, the
    Judge and its nine accomplices. They are marked so the product gives the
    source its due. The other 23 are SOURCE's own extension of the library. */
-/* the six gate glyphs, 24 unit box, stroked. the eye open and shut for
-   awareness and ignorance, the dot outside the ring for detachment, the
-   raised arrow for intention, the link for attachment, the path bending
-   around the dot for aversion. */
+/* the six gate glyphs, 24 unit box, stroked. what each one draws is in the
+   note below, which replaced the first set. */
+/* THE SIX AS THREE PAIRS, 5 December, the owner's note on the Field's left
+   rail: "I want those icons redesigned so they are symbolically, visually
+   representative." The team's pick (art direction, Petra Nikau on symbol),
+   open to his correction on the live app. Each move is drawn as the same
+   object as the move it stands across from (VERP_VS, engine/verp.js), with
+   one thing changed, so a pair reads as a pair before a word is read:
+     awareness / ignorance    the eye open, and the same eye shut
+     attachment / detachment  two links joined, and the same links opened
+     intention / aversion     a line straight into the centre of a target,
+                              and a line bending around one
+   The intention arrow was an up arrow, which Will on the same rail already
+   is; the detachment dot outside a ring read as a stray mark. 24 unit box,
+   stroked, ring and never fill, and each one checked at 15 pixels for the
+   wheel's own fan. */
 const GATEGLYPH={
- aware:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 12m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0',
- detach:'M10 14m-6 0a6 6 0 1 0 12 0a6 6 0 1 0-12 0M19 5m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0',
- intent:'M12 20V5M6 11l6-6 6 6',
- ignore:'M2 12s4 5 10 5 10-5 10-5M6 15l-2 3M12 17v3M18 15l2 3',
- attach:'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.5 1.5M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.5-1.5',
- averse:'M3 19C3 9 21 9 21 19M12 15m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0'};
+ aware:'M2.5 12C5 7.6 8.3 5.5 12 5.5s7 2.1 9.5 6.5c-2.5 4.4-5.8 6.5-9.5 6.5S5 16.4 2.5 12zM12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6',
+ detach:'M9 8.5H5.5a3.5 3.5 0 0 0 0 7H9M15 8.5h3.5a3.5 3.5 0 0 1 0 7H15M12 4v3M12 17v3',
+ intent:'M10.5 7a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13M10.5 11a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5M21 3l-8.7 8.7M15.3 11.7h-3v-3',
+ ignore:'M2.5 10.5c2.5 4 5.8 6 9.5 6s7-2 9.5-6M6.2 14.4l-1.7 2.6M12 16.5v3.2M17.8 14.4l1.7 2.6',
+ attach:'M5.5 8.5h5a3.5 3.5 0 0 1 0 7h-5a3.5 3.5 0 0 1 0-7zM13.5 8.5h5a3.5 3.5 0 0 1 0 7h-5a3.5 3.5 0 0 1 0-7z',
+ averse:'M12 11a4.5 4.5 0 1 0 0 9a4.5 4.5 0 1 0 0-9M12 13.7a1.8 1.8 0 1 0 0 3.6a1.8 1.8 0 1 0 0-3.6M3.5 20C3.5 3 20.5 3 20.5 20M18.2 17.7l2.3 2.3 2.3-2.3'};
 /* THE FOUR SUPEREGO SYMBOLS, 18 November, his words: "super ego, make those
    icons. 4 icons horizontal. And make them symbolic." Keyed by the name the
    AMPLIFIER table carries (engine/data/registers.js), so the Field's row and
@@ -34995,6 +35097,9 @@ function blankProfile(name){
      TASKS RF10, "pressing begin played nothing". The panel names the voice
      and where it runs before it says a word, and one switch turns it off.
      buzz is the vibration under the release's marks, off like the tone.
+     restoff is the person turning off the five minute rest after a release
+     (ui/release.js relRestOn, 5 December): the stored fact is the off, the
+     way sfxoff is, so every record before it keeps the rest.
      practitioner is round LL's mode, and it is off: it puts a Practitioner
      section in the bar, and a door a person never asked for is a door they
      have to work out how to get rid of. sfx is the interface's own sounds,
@@ -35007,7 +35112,7 @@ function blankProfile(name){
      voice (9 October, no fallback to a browser voice), so the one switch is
      voice above, and studio is kept only so a record written before the
      ruling still validates; nothing reads it. */
-  ui:{quiet:false, model:false, tone:false, voice:true, voiceName:'marin', releaseMode:'guided', harmonic:false, audioV2:true, toneVolume:1, voiceVolume:1, buzz:false, practitioner:false, sfx:false, sfxoff:false, onboarded:false, tutorialSeen:false, paidWelcomed:false, studio:false},
+  ui:{quiet:false, model:false, tone:false, voice:true, voiceName:'marin', releaseMode:'guided', harmonic:false, audioV2:true, toneVolume:1, voiceVolume:1, buzz:false, restoff:false, practitioner:false, sfx:false, sfxoff:false, onboarded:false, tutorialSeen:false, paidWelcomed:false, studio:false},
   /* what the person said their type is, and what it wrote. null until stated. */
   seed:null,
   /* THE METER. One pattern is one release line delivered: one channel over
@@ -36370,7 +36475,7 @@ function validateProfile(o,ctx){
  if(o.ui&&typeof o.ui==='object'){
   /* a key missing from this list is dropped on every load, so the switch
      would read on for one session and off after a reload with nothing said */
-  ['quiet','model','tone','voice','harmonic','buzz','practitioner','sfx','sfxoff','onboarded','tutorialSeen','paidWelcomed','studio'].forEach(function(k){
+  ['quiet','model','tone','voice','harmonic','buzz','restoff','practitioner','sfx','sfxoff','onboarded','tutorialSeen','paidWelcomed','studio'].forEach(function(k){
    if(o.ui[k]!==undefined)p.ui[k]=!!o.ui[k];});
   if(['marin','cedar','coral','sage'].indexOf(o.ui.voiceName)>=0)p.ui.voiceName=o.ui.voiceName;
   if(o.ui.releaseMode==='listen'||o.ui.releaseMode==='guided')p.ui.releaseMode=o.ui.releaseMode;
@@ -39408,6 +39513,14 @@ var PR_SPEC={
   evidence_requirements:{t:'obj',keys:{evidence_types:{t:'list',max:PR_EVID_TYPE.length,uniq:1,
    of:{t:'enum',of:PR_EVID_TYPE}}}},
   adaptation_rules:{t:'obj',keys:{rule_ids:{t:'list',max:PR_STRS_MAX,of:{t:'id'}}}},
+  /* WHEN IT WAS READ ACROSS FROM THE BROWSER, AVF-10, 5 December. The kept
+     affirmations lived under their own browser key and are moved onto the
+     record once, as a protocol of affirmation steps (affKeptWrite, engine/
+     affirmgen.js). Additive and optional: every protocol before this has
+     none and is filled with null, and a protocol built on the record from
+     the start has none either. Kept on the version that did the move, so the
+     record itself says the move happened and it is never done twice. */
+  moved_at:PR_S.ndate,
   created_at:PR_S.date, updated_at:PR_S.date}),
  /* practice is the one field added to a step: the key of a row in the
     practice library a behavior step asks for, so Box Breathing is the
@@ -40030,7 +40143,8 @@ var PR_ACT={
    target_patterns:{pattern_ids:a.target_patterns||[]}, steps:{step_ids:stepIds},
    conditions:a.conditions, schedule:a.schedule, progression:a.progression,
    verification:a.verification, evidence_requirements:a.evidence_requirements,
-   adaptation_rules:a.adaptation_rules, created_at:t, updated_at:t},src,t,{id:id,generated_by:a.generated_by,
+   adaptation_rules:a.adaptation_rules, moved_at:a.moved_at==null?null:a.moved_at,
+   created_at:t, updated_at:t},src,t,{id:id,generated_by:a.generated_by,
    contract_version:a.contract_version, algorithm_version:a.algorithm_version});
   if(!gen)o.approved_by={user:true, at:t};
   P.protocols.push(o);
@@ -40066,6 +40180,9 @@ var PR_ACT={
   var src=prCreateSrc(a,errs,'a revision');
   var nv=JSON.parse(JSON.stringify(old));
   nv.version=old.version+1; nv.created_at=t; nv.updated_at=t;
+ /* a revision is written here and was not read across from anywhere, so it
+    never inherits the version before it's moved_at (AVF-10) */
+ if(nv.moved_at!==undefined)nv.moved_at=null;
   var m=prMeta(src,t,a); Object.keys(m).forEach(function(k){nv[k]=m[k];});
   nv.status=gen?'proposed':'accepted'; nv.approved_by=gen?{user:false,at:null}:{user:true,at:t};
   var ch=a.set||{};
@@ -40220,7 +40337,7 @@ var PR_ARGS={
   'quality_dimensions','priority'].concat(PR_GEN_ARGS),
  behavior_update:['id','set','to'], confirm:['kind','id'],
  protocol_add:['id','class','objective_id','target_patterns','steps','conditions','schedule','progression',
-  'verification','evidence_requirements','adaptation_rules'].concat(PR_GEN_ARGS),
+  'verification','evidence_requirements','adaptation_rules','moved_at'].concat(PR_GEN_ARGS),
  protocol_accept:['id'], protocol_reject:['id'],
  protocol_revise:['id','reason','set','adaptation','classification'].concat(PR_GEN_ARGS),
  ritual_create:['id','protocol_id','title','cadence','days','start_at','end_at','timer','order','tags','src'],
@@ -40596,7 +40713,14 @@ function practiceTraceIntents(P){
  /* a release verification is never an edge, see RV_METRIC: no evidence node
     is made for it, so it cannot read as support, and the graph does not
     count it as evidence bearing on nothing either */
+ /* AND A POINT EMBODIED IS NEVER SUPPORT FOR THE PATTERN THERE (AVF-09,
+    embodyDid in engine/ladder.js). Its pattern_id only says which of the
+    seven points the person acted at, so the act read as "evidence supports"
+    the address would be the graph saying that doing the brave thing proves
+    the fear, the same inversion the release verification above is kept out
+    for. It stays evidence, and an outcome may still cite it. */
  P.evidence.forEach(function(e){
+  if(typeof EMB_METRIC==='string'&&e.metric===EMB_METRIC)return;
   if(e.pattern_id&&!prIsVerify(e))put('evidence',e.id,'pattern',e.pattern_id,e.type==='negative'?'contradicts':'supports',e.src);});
  P.outcomes.forEach(function(o){
   o.evidence_ids.forEach(function(id){var e=ix.evidence[id];
@@ -50095,6 +50219,79 @@ function storyDays(p,today){
  ((p&&p.story&&p.story.entries)||[]).forEach(function(e){
   var k=pracDay(e&&e.t); if(!pracSoon(k,today)||seen[k])return; seen[k]=1; n++;});
  return n;}
+/* ============================================================
+   EMBODIMENT, AVF-09, 5 December. The handshake of 3 December: "Achievements
+   require behavioral evidence plus corresponding release or CQ movement,
+   tied to the same pattern/address/law," and "planned does not equal
+   completed does not equal demonstrated." So a point is embodied only when
+   two things on the record meet at it:
+
+     a behavioural row in practice.evidence that the person confirmed at the
+     point: type behavioral, source user, its own words or a one tap "I did
+     it", and nothing a system proposed and the person has not said yes to;
+     and at least one fresh meter.unique key at that point since then, a line
+     of ground released there after the person said they did the thing.
+
+   It never reads CQ. Release alone is the Ground family's and practice alone
+   is the Practice family's; only the two together at one point is this one.
+   Coherence is not a mark here.
+
+   SINCE THEN, WITHOUT A CLOCK ON THE KEYS. meter.unique holds line keys and no
+   dates, so "since" is kept the one way the record can hold it: the writer
+   puts the count of keys already open at that point on the evidence as its
+   before, and the point is embodied once the count now is higher. A key is
+   never removed except by undo, which takes the ground back and so takes the
+   mark back with it, which is right.
+
+   THE POINT IS CARRIED BY pattern_id. Evidence names an address, addr:N, and
+   an address knows its seat. The writer names the point's first somatic
+   address in node order, so one point is always one id; a behavioural row
+   at any other address of the point counts for it the same, because the
+   address's seat is the point. A fetter has no point and never counts.
+   ============================================================ */
+var EMB_METRIC='behavior_at_point';
+/* how many line keys are open at a point, off meter.unique alone */
+function embodyKeys(p,seat){
+ var n=0;
+ ((p&&p.meter&&p.meter.unique)||[]).forEach(function(k){
+  var node=BY[+String(k).split(':')[0]]; if(node&&node.b===seat)n++;});
+ return n;}
+function embodyAddr(seat){
+ var g=W.filter(function(n){return n.b===seat;}).map(function(n){return n.i;}).sort(function(a,b){return a-b;});
+ return g.length?g[0]:null;}
+/* the points embodied now, in BANDS order, each with the behavioural row
+   that opened it. A row that was proposed and never confirmed is not the
+   person's word and is skipped. */
+function embodyRead(p){
+ var ev=(p&&p.practice&&p.practice.evidence)||[], by={};
+ ev.forEach(function(e){
+  if(!e||e.type!=='behavioral'||e.source!=='user')return;
+  if(e.src!=='known'&&e.src!=='user_confirmed')return;
+  var m=/^addr:(\d{1,4})$/.exec(e.pattern_id||''), node=m&&BY[+m[1]];
+  if(!node||BANDS.indexOf(node.b)<0)return;
+  if(typeof e.before!=='number'||!isFinite(e.before))return;
+  if(embodyKeys(p,node.b)>e.before&&!by[node.b])by[node.b]=e.id;});
+ var seats=BANDS.filter(function(b){return !!by[b];});
+ return {n:seats.length, seats:seats, by:by};}
+/* THE BEHAVIOUR WRITER, one tap. Through practiceDo and nothing else, so the
+   row crosses the same boundary every practice write does and a refusal
+   leaves the record as it was. The words are optional: a tap with none
+   counts in full. Refused on a worked example. Answers {ok, P, id} for the
+   caller to put on the record and save, or {ok:false, err}. */
+function embodyDid(p,seat,o,now){
+ o=o||{};
+ if(!p)return {ok:false, err:'no record'};
+ if(typeof showRefuse==='function'&&showRefuse('practice',p))return {ok:false, err:'example'};
+ var a=embodyAddr(seat);
+ if(a===null)return {ok:false, err:'that is not one of the seven points'};
+ var t=(typeof now==='string'&&!isNaN(Date.parse(now)))?now:new Date().toISOString();
+ var args={source:'user', type:'behavioral', dimension:'effect', timestamp:t, pattern_id:'addr:'+a,
+  metric:EMB_METRIC, before:embodyKeys(p,seat), confidence:null,
+  story_t:(typeof o.story_t==='string'&&!isNaN(Date.parse(o.story_t)))?o.story_t:null};
+ var words=typeof o.notes==='string'?o.notes.replace(/\s+/g,' ').trim():'';
+ if(words)args.notes=words.slice(0,2000);
+ var r=practiceDo(p.practice,'evidence_record',args,t);
+ return r.ok?{ok:true, P:r.P, id:r.id}:{ok:false, err:r.errs.join('; ')};}
 var MARKS=[
  /* practice */
  {k:'first', fam:'Practice', b:'Root', nm:'First run',
@@ -50214,7 +50411,25 @@ var MARKS=[
   to:'Keep ten readings on file. Each story and each release saves one.',
   d:'Ten readings on file, so the movement is yours to see and not to recall.',
   ic:'M3 17l5-6 4 4 3-4 6 6 M3 5h18v14H3z',
-  t:function(l){return l.snaps>=10;}}];
+  t:function(l){return l.snaps>=10;}},
+ /* embodiment, AVF-09: embodyRead above says what counts. Seated at the
+    Crown, the team's pick: embody is the last of the loop's four and the
+    Crown the last of the seven the Avatar walks. */
+ {k:'body1', fam:'Embodiment', b:'Crown', nm:'First point embodied',
+  to:'Do the thing you are becoming at one of your points, tap I did it, then release there.',
+  d:'At one point you did what you are becoming, said so, and released ground there after.',
+  ic:'M12 3a3 3 0 100 6 3 3 0 100-6 M12 9v7 M8 21l4-5 4 5 M7 12h10',
+  t:function(l,s,p){return embodyRead(p).n>=1;}},
+ {k:'body3', fam:'Embodiment', b:'Crown', nm:'Three points embodied',
+  to:'Do the same at three different points.',
+  d:'Three points where you did it, said so, and released ground there after.',
+  ic:'M12 3a3 3 0 100 6 3 3 0 100-6 M12 9v7 M8 21l4-5 4 5 M4 13h3 M17 13h3',
+  t:function(l,s,p){return embodyRead(p).n>=3;}},
+ {k:'body7', fam:'Embodiment', b:'Crown', nm:'Every point embodied',
+  to:'Do the same at all seven points, root to crown.',
+  d:'All seven points, root to crown: you did it, said so, and released ground there after.',
+  ic:'M12 2v20 M8 5h8 M7 8h10 M8 11h8 M7 14h10 M8 17h8 M9 20h6',
+  t:function(l,s,p){return embodyRead(p).n>=BANDS.length;}}];
 
 /* WHAT IS EARNED, AND WHAT IS NEXT. Never how many of how many.
 
@@ -53438,7 +53653,7 @@ if(typeof module!=='undefined'&&module.exports){
                   PAINREG:PAINREG, PEOPLE:PEOPLE, LAWSET:LAWSET, BIRTH:BIRTH,
                   LEX:LEX, ADJ2CHG:ADJ2CHG, WHEEL_FAMILY:WHEEL_FAMILY, PHRASES:PHRASES, LEXPLAIN:LEXPLAIN, plainSpans:plainSpans, VERP:VERP,
                   NERVEBR:NERVEBR, BODYPATH:BODYPATH, TAB:TAB,
-  /* the ladder */MARKS:MARKS, ladderRead:ladderRead, markDays:markDays, BACK_GAP:BACK_GAP, ledgerRead:ledgerRead,
+  /* the ladder */MARKS:MARKS, ladderRead:ladderRead, EMB_METRIC:EMB_METRIC, embodyKeys:embodyKeys, embodyAddr:embodyAddr, embodyRead:embodyRead, embodyDid:embodyDid, markDays:markDays, BACK_GAP:BACK_GAP, ledgerRead:ledgerRead,
                   intentionRead:intentionRead, INTENT_DAYS:INTENT_DAYS,
                   streakRead:streakRead, pracDays:pracDays, pracDay:pracDay, STREAK_MEANS:STREAK_MEANS,
                   remindDue:remindDue, REMIND_GAP:REMIND_GAP, ladderKeep:ladderKeep,
@@ -56207,12 +56422,91 @@ function affKeptOk(row){
  if(row.src!=null&&(typeof row.src!=='string'||row.src.length>40))return false;
  return true;}
 
+/* ============================================================
+   THE KEPT SET ON THE RECORD, AVF-10, 5 December. It lived beside the record
+   under atuned-affirm-kept (ui/affirmui.js), which said why: "a new field is
+   schema v2, his call". It does not need a new field. The record already has
+   the place a practice lives, p.practice, with a step type for exactly this,
+   affirmation, and versioning that keeps every old wording (rule 11, section
+   27 of the Practice TDD). So the kept set is one protocol, AFF_PROTO_ID, its
+   steps the lines in point order, and a new Add is a new version of it, the
+   old one kept: PROTOCOL_VERSIONED on the log, never an overwrite.
+
+   PROVENANCE IS SAID. The lines are composed here, by Source AI, and the
+   person keeps them by pressing Add, so each version is written proposed
+   with generated_by naming this composer and then accepted by the person's
+   own press: user_confirmed, approved_by the user. Nothing claims the person
+   wrote them.
+
+   A STEP CARRIES THE SPOKEN LINE, core and tail as one instruction. A core
+   never holds a comma (affShape refuses one in the theme and no frame writes
+   one), and every tail opens on ", ", so the first ", " splits them back
+   exactly, which tests/engine.js holds for every frame. The point is read off
+   the anchor the core opens on, AFF_ANCHOR, whose seven are unchanged.
+
+   How the lines are said, with All that is or without, is a switch on the
+   sheet and not a property of the lines, so it stays on the device.
+   ============================================================ */
+var AFF_PROTO_ID='aff-kept', AFF_GEN='source-affirm';
+function affPointOf(core){
+ var best=-1;
+ AFF_ANCHOR.forEach(function(a,i){if(core.indexOf(a+' ')===0&&(best<0||a.length>AFF_ANCHOR[best].length))best=i;});
+ return best<0?null:BANDS[best];}
+/* the kept rows of the latest version the person accepted, or null */
+function affKeptFromProto(P){
+ if(!P||!Array.isArray(P.protocols))return null;
+ var ix=prIndex(P), e=ix.protocols[AFF_PROTO_ID], v=e&&e.accepted;
+ if(!v)return null;
+ var rows=(v.steps.step_ids||[]).map(function(id){return ix.protocol_steps[id];})
+  .filter(function(s){return s&&s.type==='affirmation'&&typeof s.instruction==='string';})
+  .map(function(s){
+   var t=s.instruction, k=t.indexOf(', '), core=k<0?t:t.slice(0,k), tail=k<0?'':t.slice(k), b=affPointOf(core);
+   return b?{b:b, core:core, tail:tail, src:null, composed:true}:null;})
+  .filter(function(r){return r&&affKeptOk(r);});
+ return rows.length?{rows:rows, version:v.version, moved_at:v.moved_at||null}:null;}
+/* THE ONE WRITER. A first set is a new protocol, a later one a revision;
+   either way proposed by the composer and then accepted, in one pure pass
+   through practiceDo, so a refusal at any step leaves P exactly as it was.
+   movedAt is given only by the read across from the browser. */
+function affKeptWrite(P,rows,now,movedAt){
+ var t=(typeof now==='string'&&!isNaN(Date.parse(now)))?now:new Date().toISOString();
+ var good=(rows||[]).filter(affKeptOk);
+ if(!good.length||good.length!==(rows||[]).length)return {ok:false, errs:['a line is not one the sheet writes']};
+ var steps=good.map(function(r){return {type:'affirmation', instruction:r.core+(r.tail||'')};});
+ var gen={system:AFF_GEN, model_version:null, timestamp:t};
+ var had=!!(P&&Array.isArray(P.protocols)&&P.protocols.some(function(x){return x&&x.id===AFF_PROTO_ID;}));
+ var r1=had
+  ?practiceDo(P,'protocol_revise',{id:AFF_PROTO_ID, reason:'modify', set:{steps:steps}, generated_by:gen},t)
+  :practiceDo(P,'protocol_add',Object.assign({id:AFF_PROTO_ID, class:'custom', steps:steps, generated_by:gen},
+    movedAt?{moved_at:movedAt}:{}),t);
+ if(!r1.ok)return {ok:false, errs:r1.errs};
+ var r2=practiceDo(r1.P,'protocol_accept',{id:AFF_PROTO_ID},t);
+ return r2.ok?{ok:true, P:r2.P}:{ok:false, errs:r2.errs};}
+
+/* "I AM THE [QUALITY] THAT [ACTS ON THE PATTERN]", AVF-10, built from his
+   two examples: "I am the light that dissolves shame" and "I am the truth
+   that liberates my voice." The pattern-linked form: the quality is the
+   pattern's own opposite in CHILD (engine/data/canon.js), said as a noun,
+   and the act is dissolves, his first example's verb. One line per pattern,
+   a different line from the seven point lines, which keep their anchors.
+   The quality's noun is the team's pick where CHILD's word is not one
+   (Happy is said as happiness, and Sad as sadness). The word divine never reaches a line: the
+   locked term is Source (canonrec.js), and this form has no slot for it. */
+var AFF_THAT_Q={Happy:'happiness'}, AFF_THAT_P={Sad:'sadness'};
+function affThat(patternNm){
+ var c=CHILD.filter(function(x){return x.nm===patternNm;})[0];
+ if(!c)return null;
+ var q=(AFF_THAT_Q[c.opp]||c.opp).toLowerCase(), line='I am the '+q+' that dissolves '+(AFF_THAT_P[c.nm]||c.nm).toLowerCase();
+ if(/divine/i.test(line))return null;
+ return {pattern:c.nm, b:c.seat, quality:q, line:line, form:'that'};}
+
 if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{AFF_ANCHOR:AFF_ANCHOR, AFF_PRE:AFF_PRE, AFF_SUF:AFF_SUF, AFF_SAY:AFF_SAY,
   AFF_FRAMES:AFF_FRAMES, AFF_ADJ:AFF_ADJ, AFF_VOICE:AFF_VOICE, AFF_THIN:AFF_THIN, AFF_PERSON:AFF_PERSON,
   AFF_STOP:AFF_STOP, affFlips:affFlips, affSafe:affSafe, affShape:affShape, affCompose:affCompose,
   affSources:affSources, affWeave:affWeave, affWeaves:affWeaves, affPlain:affPlain, affKeptOk:affKeptOk,
-  affLineOf:affLineOf});}
+  affLineOf:affLineOf, AFF_PROTO_ID:AFF_PROTO_ID, affPointOf:affPointOf, affKeptFromProto:affKeptFromProto,
+  affKeptWrite:affKeptWrite, affThat:affThat});}
 
 try{window.__at&&window.__at('engine/affirmgen.js');}catch(e){}
 /* ============================================================
@@ -57222,8 +57516,11 @@ function rbOn(p,bad){var c=cqRamp(bad?100-p:p),f=function(v){v/=255;return v<=.0
    reader's name and the gate all read the same sentence. */
 var RB_IC={cq:'<path d="M3 9c3-3.5 6 3.5 9 0s6 3.5 9 0M3 15c3-3.5 6 3.5 9 0s6 3.5 9 0"/>',
  dq:'<path d="M12 3.5a8.5 8.5 0 100 17 8.5 8.5 0 000-17M4.2 14.2h15.6"/>',
- rad:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1'
-  +'M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
+ /* the sun, redrawn 5 December with the Field rail's other three: the
+    cardinal rays long and the diagonals short, so it reads as light and
+    not as a gear when it is drawn at the rail's larger size */
+ rad:'<circle cx="12" cy="12" r="4"/><path d="M18.6 12h3.6M16.67 16.67l1.69 1.69M12 18.6v3.6M7.33 16.67l-1.69 1.69'
+  +'M5.4 12H1.8M7.33 7.33L5.64 5.64M12 5.4V1.8M16.67 7.33l1.69-1.69"/>',
  /* THE SELF-READ SHADOW, 30 October, from the r1 mockup the owner picked
     (mockups/dual-readings). CQ's other half, so the ring is split where CQ
     ends and the shadow side is hatched. Ring, never fill. */
@@ -57832,16 +58129,31 @@ function qp(d){return '<path d="'+d+'"/>';}
 const QICON_D={
  /* VITALITY. What is left after apathy and the shadow weight, so it is a
     shoot: the thing that grows back when the weight comes off. */
- vitality:'M12 21v-8M12 13c0-3.4 2.4-6 5.6-6.4C17.2 10 15 12.6 12 13'
-   +'M12 13c0-2.8-2-5-4.7-5.4C7.7 10.4 9.6 12.4 12 13M9 21h6',
+ /* REDRAWN 5 December, the owner's note on the Field's left rail: "those
+    icons are really tiny ... redesigned so they are symbolically, visually
+    representative." The team's pick (art direction, Petra Nikau on
+    symbol), open to his correction. The shoot read as a cup at 18 pixels.
+    His own word for this reading is energy ("Vitality to me is energy.
+    Energy is yellow."), so it is a flame, with the second flame inside it
+    that is what is left when the weight comes off. */
+ vitality:'M12 21a6.5 6.5 0 0 1-6.5-6.5c0-3.6 2.4-5.6 4-8 .4 1.7 1.2 2.8 2.5 3.3'
+   +'C12 6.6 13.4 4.2 15.6 2.6c.2 3.6 3.4 6.4 3.4 11.9A6.5 6.5 0 0 1 12 21z'
+   +'M12 13c1.4 1.7 3 2.9 3 4.9a3 3 0 0 1-6 0c0-2 1.6-3.2 3-4.9z',
  /* AWARENESS. Law reach read against distortion. An aperture, because
     awareness in this product is the width of what gets through, and the eye
-    is already spoken for by perception. */
- awareness:'M12 3.5a8.5 8.5 0 110 17 8.5 8.5 0 010-17M12 3.5L17.8 9.3'
-   +'M20.5 12h-8.2M17.8 14.7L12 20.5M6.2 14.7L12 8.9M3.5 12h8.2M6.2 9.3L12 15.1',
- /* WILL. Integrity carried through a clear segment, so it is force through a
-    gap: the shaft goes all the way and the gap is what it had to pass. */
- will:'M12 21V4M12 4l-4 4M12 4l4 4M5 13.5h3.2M15.8 13.5H19',
+    is already spoken for by the awareness gate (GATEGLYPH, engine/data/
+    canon.js), the move made in one moment. The team's pick: the two
+    Awarenesses on the Field's rail are kin, a lens and an eye, and not one
+    mark, because one is how wide attention runs and the other is a move
+    made once. The old eight spokes read as a crossed out circle; this is
+    a six blade iris, a hexagon open at its centre, each blade carried to
+    the rim. */
+ awareness:'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 8L20.93 13.15M15.46 10L15.46 20.31'
+   +'M15.46 14L6.54 19.15M12 16L3.07 10.85M8.54 14L8.54 3.69M8.54 10L17.46 4.85',
+ /* WILL. Integrity carried through, so it is force through a wall: the
+    shaft goes all the way and the wall it parted stands either side of it.
+    The old barrier was two short dashes and the whole mark read as a tree. */
+ will:'M12 21V3.5M8 7.5l4-4 4 4M3 13h6v4.5H3zM15 13h6v4.5h-6z',
  /* FLOW. Every seat multiplied by the next, root to crown, so it is what
     rises through and keeps rising. */
  flow:'M6 19c3-2.4 3-5.6 0-8 3-2.4 3-5.6 0-8M12 19c3-2.4 3-5.6 0-8 3-2.4 3-5.6 0-8'
@@ -76387,6 +76699,9 @@ function impPill(n,maxW,IX,ghost,inferred){
   +(ghost&&inferred&&!(gx&&gx.named)?' infer':'')
   +(kid?' kid':'')
   +(installed?' inst':'')+'" data-imp="'+n.i+'" '
+  /* the feeling an inferred ghost prints, so a pick reads that and not the
+     address (impFocus, below) */
+  +((ghost&&inferred)?'data-fet="'+esc(fl)+'" ':'')
   +'style="--c:'+c+';font-size:'+fs+'px;padding:'+pad+'px '+(+pad+7)+'px" '
   +'title="'+esc(ttl)+'">'+esc(lbl)+'<b>'+val+'</b></button>';}
 function impRender(){
@@ -76594,11 +76909,56 @@ function impRender(){
  impWire();
  /* the Saboteur grouping is the chain's first rung, so its button is the plan's */
  lockApply(host.querySelector('[data-ig="sab"]'),'sab');}
+/* A PICK IS A SELECTION, 5 December. The owner, live, on this page: "when I
+   select a pattern in my imprint, nothing shows up in my insight." The
+   Insight reading follows one selection (ONE SELECTION DRIVES IT,
+   ui/insightui.js), and a door joins it only by saying what it opened,
+   insDoor then insTake. Every door on the Field, the Body and Summary says
+   it on the way into rdShell. A pill here never did: on 30 November it
+   became the release picker's own press (IMP_PICK, run by stRelModel), and
+   on 4 December the empty Selection section stepped aside on this page
+   with the card only behind Detail. Between the two, the press that a
+   person reads as choosing something changed the release beside it and
+   told the reading nothing, so Insight stayed empty however many pills
+   were lit, and only Detail, the one press that goes through rdShell,
+   ever filled it. Measured on Lance 15 and Sofia at 1600 before this:
+   INS_SEL null and #insight empty after every pick and unpick.
+
+   So a pick says itself the way the Summary panel's Source AI press does
+   (ui/summarypanel.js), without opening a card, because the 4 December
+   ruling keeps Selection away until Detail. The newest pick is read. A
+   pick taken out hands the reading back to the newest one still lit, or
+   puts it down, but never while a Detail card stands open, since that card
+   and the reading are about the same address and the card is still up. A
+   new pick while a card is open closes the card first, so the two never
+   name different things. An inferred ghost is read as the feeling the words
+   named, never as its address, for the reason impPill gives: that name was
+   arithmetic and not what was said. */
+var IMP_ORDER=[], IMP_FSEL={};
+function impFocus(id,on,fet){
+ if(typeof insDoor!=='function'||!BY[id])return;
+ var dr=document.getElementById('rdrill'), open=!!dr&&dr.style.display!=='none';
+ IMP_ORDER=IMP_ORDER.filter(function(k){return k!==id&&IMP_PICK[k];});
+ if(on){
+  var sel=fet?(CHILD.some(function(c){return c.nm===fet;})?{kind:'fet',nm:fet}:null):{kind:'addr',i:id};
+  if(!sel)return;
+  if(open&&typeof rdClose==='function')rdClose();
+  IMP_ORDER.push(id); IMP_FSEL[id]=sel;
+  insDoor(sel.kind,sel.nm,sel.i); insTake();}
+ else{
+  var was=IMP_FSEL[id]; delete IMP_FSEL[id];
+  if(open||!was||typeof insSelKey!=='function'||!INS_SEL||insSelKey(INS_SEL)!==insSelKey(was))return;
+  var back=null;
+  for(var j=IMP_ORDER.length-1;j>=0&&!back;j--)back=IMP_FSEL[IMP_ORDER[j]]||null;
+  if(back){insDoor(back.kind,back.nm,back.i); insTake();} else insClear();}
+ if(typeof insRefresh==='function')insRefresh();}
 function impWire(){
  document.querySelectorAll('[data-ig]').forEach(function(el){el.onclick=function(){
   IMP_GROUP=el.dataset.ig; impRender();};});
  document.querySelectorAll('[data-imp]').forEach(function(el){el.onclick=function(){
-  var id=+el.dataset.imp; IMP_PICK[id]=!IMP_PICK[id]; impRender();
+  var id=+el.dataset.imp; IMP_PICK[id]=!IMP_PICK[id];
+  impFocus(id,!!IMP_PICK[id],el.getAttribute('data-fet'));
+  impRender();
   /* what is picked here is what the Story's release column runs, round IG:
      "In that imprints I can select what I want to be released". stRelPanel
      loads after this file and runs at click time. */
@@ -89149,7 +89509,7 @@ function avSides(st){
  if(x&&idx==null)return ['',
   '<div class="avm-said"><div class="avs-lab"><b>To release</b></div><p class="avs-said">'+avHL(x.pair.notbe)+'</p></div>',
   '<div class="avm-said"><div class="avs-lab"><b>To embody</b></div><p class="avs-said">'+avHL(x.pair.be)+'</p>'
-   +(typeof affDoorHtml==='function'?affDoorHtml('avatar','av:'+(x.pair.id||'')):'')+'</div>', ''];
+   +(typeof affDoorHtml==='function'?affDoorHtml('avatar','av:'+(x.pair.id||'')):'')+avDidHtml(b)+'</div>', ''];
  var d=avDraft(b);
  /* the question turns in place by one press on the arrow beside it. THE
     BUTTON IS ITS OWN FOURTH SLOT, round LV. It used to close the embody
@@ -89612,6 +89972,8 @@ var AV_CSS=[
     which was the taller of the two sides purely because it carried the
     button too. */
  '.avh-act{grid-area:act;display:flex;justify-content:center}',
+ '.av-did{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:10px}',
+ '.av-did svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}',
  '.avh-act .av-act{display:flex;gap:10px}',
  '.avh-side{min-width:0;display:flex;flex-direction:column;gap:12px}',
  '.avh-q .avs-ask{margin:0}',
@@ -90153,6 +90515,7 @@ function avBind(host,st){
     if(lb)lb.innerHTML=avLiveBe(d.notbe);},200);};
   el.onscroll=function(){var hl=el.parentNode.querySelector('.st-hl'); if(hl)hl.scrollTop=el.scrollTop;};});
  on('[data-avadd]',function(el){avSeatAdd(el.dataset.avadd);});
+ on('[data-avdid]',function(el){avDid(el.dataset.avdid);});
  avAiBind(host,st); avPotBind(host,st);}
 
 /* ============================================================
@@ -90526,6 +90889,32 @@ function avSeatAdd(b){
   if(!sv2.ok){if(wasL===undefined)delete L[pr.id]; else L[pr.id]=wasL;
    status('Saved. The starting weight was not kept, so this one reads from nothing done.','fail');}}
  AV.drafts[b]={be:'',notbe:''}; AV.edit=null; AV.seat=b; AV.face='story'; AV.q=null;
+ renderAvatar();}
+/* I DID IT, AVF-09, 5 December. One tap under the line the person wrote to
+   embody at this point records that they did it, through embodyDid
+   (engine/ladder.js), which writes a behavioural row through practiceDo and
+   refuses a worked example. The point is embodied once ground is released
+   there after the tap; the Embodiment marks read that, and the tap alone
+   claims nothing. Words are optional and none are asked for here: a tap
+   counts in full. Offered only where a line to embody is written, because
+   that line is the thing done. The meaning is on hover and tap, never under
+   the button. */
+var AV_DID='<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16.5 9"/>';
+function avDidHtml(b){
+ if(typeof embodyDid!=='function'||!avOwn())return '';
+ var nm=AV_OF[b]?AV_OF[b].nm:b;
+ return '<button type="button" class="btn av-did" data-avdid="'+b+'" data-tip-t="I did it" data-tip="'
+  +esc('You did what this line says, at '+nm+'. Release there after, and it is embodied.')+'" aria-label="I did it, at '+esc(nm)+'">'
+  +avSvg(AV_DID)+'<span>I did it</span></button>';}
+function avDid(b){
+ if(!CURP)return;
+ var r=embodyDid(CURP,b,{});
+ if(!r.ok){
+  status(r.err==='example'?'Nothing saved on a worked example.':'Not saved. '+r.err,'fail'); return;}
+ var was=CURP.practice; CURP.practice=r.P;
+ if(!pSave()){CURP.practice=was; status('Not saved. Your browser refused the write. Nothing changed.','fail'); return;}
+ var nm=AV_OF[b]?AV_OF[b].nm:b;
+ status('Kept, at '+nm+'. Release there to embody it.','ok');
  renderAvatar();}
 function avTake(i){
  var rows=avRows(), x=(i!=null&&rows[i])?rows[i]:null;
@@ -92948,9 +93337,21 @@ var OPENING=['Each line names one pattern. Repeat it in thought as it lands.'];
    gates), and holds the closing of the run that is open: relPick sets it to
    the planned run's closing so the clock can price it before Begin, and
    relCoolDown sets it again to what the run actually did. */
-var REL_REST='Now rest for two minutes. Stay with what your body is doing.';
+/* FIVE MINUTES, 5 December (the board's cooldown-five, after DECISIONS.md
+   3 December, "the tone keeps sounding through the five-minute rest"). The
+   rest was two minutes from round QH; the plan and his ruling name five, so
+   the clock and the sentence move together, as the paragraph above says they
+   must. onboard.js reads the length off REL_SETTLE_S and follows on its own.
+   It can be turned off (relRestOn, below), and its end is heard once. */
+var REL_REST='Now rest for five minutes. Stay with what your body is doing.';
 var COOLING=[REL_REST];
-var REL_SETTLE_S=120;
+var REL_SETTLE_S=300;
+/* THE REST IS ON UNLESS THE PERSON TURNED IT OFF. The stored fact is the off
+   (ui.restoff, engine/schema.js), sfxoff's shape, so a record written before
+   the switch keeps the rest. Off, the run lands on its results after the
+   write, the closing does not tell them to rest, and the session's outcome
+   says the rest was skipped, because it was, by their own setting. */
+function relRestOn(){return !(typeof CURP!=='undefined'&&CURP&&CURP.ui&&CURP.ui.restoff);}
 /* a list said the way a person says one: a, b and c */
 function relAnd(a){
  return a.length<2?(a[0]||''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];}
@@ -92983,7 +93384,7 @@ function relClosing(t,halted){
  var out=[halted?'You ended early. You released '+n+u+'.'
   :'Congratulations. You finished your release: '+n+u+'.'];
  var rf=relReframeSay(t&&t.ref); if(rf)out.push(rf);
- out.push(REL_REST);
+ if(relRestOn())out.push(REL_REST);
  return out;}
 /* THE DOSE, AS HE NAMES IT. "Do you want to release 25 left and right, 50 left
    and right, or 100 left and right." Three quick picks beside the number
@@ -94081,7 +94482,13 @@ function relSecond(){
  if(s)s.textContent=relMMSS(left);
  relTopSync();
  if(d)d.setAttribute('stroke-dashoffset',(parseFloat(d.getAttribute('stroke-dasharray'))*(1-left/REL_SETTLE_S)).toFixed(1));
- if(left<=0){RUN.settled=true; relTicker(false); relOutcome({cooldown:'full'},true); relRender();}}
+ if(left<=0){RUN.settled=true; relTicker(false); relOutcome({cooldown:'full'},true);
+  /* THE END OF THE REST IS HEARD, ONCE. Five minutes with the eyes closed
+     needs a way to know they are over that is not looking at the screen. The
+     room argument lets it through the release's own hold, as the write's own
+     sound does; sfx's gap keeps it to one. */
+  if(typeof sfx==='function')sfx('done',true);
+  relRender();}}
 /* ============================================================
    WHAT THIS RUN REACHED, AND ONLY THAT. His words: "the person
    should get a badge or reward ... tied to the number of releases
@@ -94903,6 +95310,9 @@ function relCoolDown(){
     your awareness inside your body". The cooldown's lines are said inside
     them. Leaving is never blocked; Done is on the card the whole time. */
  RUN.settleAt=Date.now(); RUN.settled=false; relTicker(true);
+ /* the rest turned off in the release's own switches (relRestOn): the
+    results now, and the session says the rest was skipped */
+ if(!relRestOn()&&!RUN.resumed){RUN.settled=true; relOutcome({cooldown:'skipped'},true);}
  /* WHAT CHANGED IS ASKED FROM HERE, after the write and only after it: a run
     refused on a worked example returned above and is never asked, and a run
     that wrote is asked once, on the finished card, with nothing chosen. */
@@ -95109,6 +95519,10 @@ function relVoiceRow(){
   +'<option value="guided"'+(!relListenMode()?' selected':'')+'>Guided</option>'
   +'<option value="listen"'+(relListenMode()?' selected':'')+'>Audiobook</option>'
   +'</select></label></div></div>';}
+/* the rest's own switch, beside the others that shape a run */
+function relRestRow(){
+ if(typeof accTog!=='function')return '';
+ return accTog('Rest after release','relrestsw',relRestOn(),'');}
 function relBuzzRow(){
  if(typeof buzzCan!=='function'||!buzzCan()||typeof accTog!=='function')return '';
  return accTog('Vibration','relbuzz',relBuzzOn(),'');}
@@ -95120,7 +95534,7 @@ function relAudioControls(){
   +'<label class="rel-voice-field"><span>'+unp('Acoustic volume')+'</span><input type="range" id="reltonevolume" min="0" max="100" value="'+Math.round(relAudioVolume('toneVolume')*100)+'"></label>';
  if(relVoiceCan())fields+='<label class="rel-voice-field"><span>'+unp('Narration volume')+'</span><input type="range" id="relvoicevolume" min="0" max="100" value="'+Math.round(relAudioVolume('voiceVolume')*100)+'"></label>';
  return fields?'<div class="rel-voice-box"><div class="rel-voice-tools">'+fields+'</div></div>':'';}
-function relSwitches(n){return relVoiceRow()+relToneRow(n)+relBuzzRow()+relAudioControls();}
+function relSwitches(n){return relVoiceRow()+relToneRow(n)+relBuzzRow()+relRestRow()+relAudioControls();}
 /* ============================================================
    THE LIST, IN FRONT OF THE PERSON. His words, 27 September: "For
    the letting go of believing list and the reframes, it needs to be
@@ -97204,7 +97618,7 @@ function relRender(){
    body:'<div class="rel-stage"><div class="pm-eye">Released</div>'+relClosingCol()+relSettle()+relEndNote()+'</div>'
     /* the voice can still be silenced while the closing is being said */
     +(RUN.cool<COOLING.length?'<div class="rel-sws">'+relVoiceRow()+'</div>':''),
-   foot:'<button class="btn" id="relrest">Skip the two minutes</button><button class="btn" id="relclose">Done</button>'});
+   foot:'<button class="btn" id="relrest">Skip the rest</button><button class="btn" id="relclose">Done</button>'});
  } else if(RUN.phase==='done'){
   /* THE RESULTS, the screen he called congratulations, see relResults. "A
      release empties the story, that's gone." Struck by him at round IG, with
@@ -97455,7 +97869,8 @@ function relRender(){
  if((b=document.getElementById('relregister')))b.onchange=function(){relAudioSet('harmonic',this.value==='harmonic');relRender();};
  if((b=document.getElementById('reltonevolume')))b.onchange=function(){relAudioSet('toneVolume',Math.max(0,Math.min(1,+this.value/100)));bedVolume(relAudioVolume('toneVolume'));};
  if((b=document.getElementById('relvoicevolume')))b.onchange=function(){relAudioSet('voiceVolume',Math.max(0,Math.min(1,+this.value/100)));studioVolume(relAudioVolume('voiceVolume'));};
- if((b=document.getElementById('relbuzz')))b.onclick=function(){uiSet('buzz',!relBuzzOn());relRender();};}
+ if((b=document.getElementById('relbuzz')))b.onclick=function(){uiSet('buzz',!relBuzzOn());relRender();};
+ if((b=document.getElementById('relrestsw')))b.onclick=function(){uiSet('restoff',relRestOn());relRender();};}
 
 try{window.__at&&window.__at('ui/release.js');}catch(e){}
 /* Quick Release generation boundary. No network. No persistence or meter
@@ -104480,22 +104895,36 @@ function affCopy(){
  said(old());}
 
 /* ---------------- the kept set ----------------
-   Beside the record, under its own key, the posture RIT_MORE_KEY and the
-   Ritual page's plans already take: the boundary rebuilds a record from the
-   fields it names, and a new field is schema v2, his call. It survives a
-   reload and does not travel with an export. One set per profile, and a new
-   Add replaces it. */
+   It lived beside the record under its own key and did not travel with an
+   export. Since 5 December (AVF-10) it is a protocol of affirmation steps on
+   CURP.practice, and a new Add is a new version with the old one kept. The
+   key now holds only the All that is switch, and a set an older build left
+   in it, which affKept reads across once. */
 function affKeptAll(){
  if(typeof STORE==='undefined')return {};
  try{var o=JSON.parse(STORE.get(AFF_KEPT_KEY)||'{}');
   return (o&&typeof o==='object'&&!Array.isArray(o))?o:{};}catch(e){return {};}}
-/* every read goes through affKeptOk, the engine's read boundary for a row */
+/* every read goes through affKeptOk, the engine's read boundary for a row.
+   ON THE RECORD FIRST, AVF-10 (affKeptFromProto, engine/affirmgen.js). A set
+   still under the browser key is read across once, here, the avatarMoveSide
+   posture: written onto the record with moved_at, saved, and only then let
+   go from the key, so there is no moment when neither place holds it. A move
+   that cannot save leaves the key as it was and reads from it, and the next
+   read tries again. The switch for All that is stays on the device. */
 function affKept(){
  if(!CURP||!CURP.id)return null;
- var e=affKeptAll()[CURP.id];
+ var e=affKeptAll()[CURP.id], creator=!!(e&&typeof e==='object'&&e.creator===true);
+ var on=affKeptFromProto(CURP.practice);
+ if(on)return {creator:creator, rows:on.rows};
  if(!e||typeof e!=='object'||!Array.isArray(e.rows))return null;
  var rows=e.rows.filter(affKeptOk).slice(0,7);
- return rows.length?{creator:e.creator===true, rows:rows}:null;}
+ if(!rows.length)return null;
+ if(typeof STORE_BOUND!=='undefined'&&STORE_BOUND&&!showOnly()){
+  var t=new Date().toISOString(), w=affKeptWrite(CURP.practice,rows,t,t), was=CURP.practice;
+  if(w.ok){CURP.practice=w.P;
+   if(pSave()===true){try{var all=affKeptAll(); all[CURP.id]={creator:creator}; STORE.set(AFF_KEPT_KEY,JSON.stringify(all));}catch(err){}}
+   else CURP.practice=was;}}
+ return {creator:creator, rows:rows};}
 /* what the Ritual page's Today affirmations say, read by ritAffirm. The id
    keys on the core, so a tick said today survives the switch. */
 function affKeptLines(){
@@ -104512,11 +104941,14 @@ function affAdd(){
   .map(function(l){return {b:l.b, core:l.core, tail:l.tail||'', src:l.src||null, composed:true};})
   .filter(affKeptOk);
  if(!rows.length)return false;
+ /* ONTO THE RECORD, AVF-10: a new version of the kept protocol, through
+    affKeptWrite and pSave, and the practice as it was put back if the save
+    is refused. The device keeps only how the lines are said. */
  var ok=false;
  if(typeof STORE_BOUND!=='undefined'&&STORE_BOUND&&CURP&&CURP.id){
-  try{var all=affKeptAll(); all[CURP.id]={at:new Date().toISOString(), creator:AFF.creator, rows:rows};
-   STORE.set(AFF_KEPT_KEY,JSON.stringify(all)); ok=true;}
-  catch(err){ok=false;}}
+  var w=affKeptWrite(CURP.practice,rows), was=CURP.practice;
+  if(w.ok){CURP.practice=w.P; ok=pSave()===true; if(!ok)CURP.practice=was;}
+  if(ok)try{var all=affKeptAll(); all[CURP.id]={creator:AFF.creator}; STORE.set(AFF_KEPT_KEY,JSON.stringify(all));}catch(err){}}
  if(!ok){status('Not saved. Your browser refused the write. Nothing changed.','fail'); return false;}
  sheetShut();
  status(rows.length===1?'Added. One line is in your ritual.':'Added. '+rows.length+' lines are in your ritual.','ok');
@@ -129757,5 +130189,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="009786527"></div>
+<div id="eof" hidden data-len="009815658"></div>
 </body></html>

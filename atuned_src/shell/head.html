@@ -86,6 +86,24 @@ font-display:swap;src:url(data:font/woff2;base64,d09GMgABAAAAALyAABUAAAAB4CAAALw
  --ink:#EFEDE8; --mid:#B4B0A8; --dim:#94908A;
  --root:#D6524C; --sacral:#D8924E; --solar:#DABF6A;
  --heart:#5FD5A6; --throat:#5EBBDB; --eye:#7D93E0; --crown:#A77EDB;
+ /* THE AVATAR'S LIGHT, AVF-11, 5 December. The handshake's design
+    metaphor: "The light remains constant; conditioning obscures it." So the
+    figure has a substrate, --av-light, and the conditioning is drawn over it
+    as tesserae, --av-tess-<seat>, with --av-bloom the substrate's own glow.
+    White does not work as the substrate: #FFFFFF measured 18.52 to 1 on Dark
+    and 1.19 to 1 on Snow, and five of the seven seat colours fall under 3 to
+    1 on white. And no one set clears both grounds: on Dark the seat colours
+    and the ground are only about 4 to 1 apart, so a substrate cannot sit 3 to
+    1 from each. So there are two sets, keyed on the ground. A dark ground
+    takes a warm paper light under deep tesserae, the deep seat colours Snow
+    already prints ink in; a light ground takes a deep light under the bright
+    seat colours Dark already uses. tests/design.js holds every lighting
+    LIGHTINGS names to it: every tessera 3 to 1 on --av-light, --av-light 3
+    to 1 on --bg, and the light never brighter than the frame it sits in.
+    The two sets and their values are the team's pick, open to his eye. */
+ --av-light:#D6D1C7; --av-bloom:color-mix(in srgb,var(--av-light) 38%,transparent);
+ --av-tess-root:#9B4B47; --av-tess-sacral:#8E6231; --av-tess-solar:#7E6C29; --av-tess-heart:#2A7A5C;
+ --av-tess-throat:#2C6F88; --av-tess-eye:#4C5F9E; --av-tess-crown:#6E5490;
  --alarm:#FF2E1F; --alarm-soft:rgba(255,46,31,.16);
  /* THE ACCENT IS BLUE. Ruled. It was gold since the rebuild and the owner
     never chose it: he chose the blue, which is the original app's own
@@ -302,6 +320,10 @@ body.glass{
    heavy blur reads as fog; on a dark one it reads as depth.
    ============================================================ */
 body.glasswhite{
+ /* the light ground's set, AVF-11; Glass blue carries this class too */
+ --av-light:#2A2925; --av-bloom:color-mix(in srgb,var(--av-light) 38%,transparent);
+ --av-tess-root:#D6524C; --av-tess-sacral:#D8924E; --av-tess-solar:#DABF6A; --av-tess-heart:#5FD5A6;
+ --av-tess-throat:#5EBBDB; --av-tess-eye:#7D93E0; --av-tess-crown:#A77EDB;
  --seat:#7EB8D4; --seat-w:0.3;
  --bg:#E8E7E2;
  --panel:rgba(255,255,255,.62);
@@ -402,6 +424,11 @@ body.glassblue .stage,body.glassblue #emap,body.glassblue #masksview,body.glassb
    Geometry is Flat's: no shadow, no bevel, tight radii, colour doing the work
    a material was doing. */
 body.lumen{
+ /* the light ground's set, AVF-11, for the white frame. The stage under
+    it is black, and takes the dark ground's set below. */
+ --av-light:#2A2925; --av-bloom:color-mix(in srgb,var(--av-light) 38%,transparent);
+ --av-tess-root:#D6524C; --av-tess-sacral:#D8924E; --av-tess-solar:#DABF6A; --av-tess-heart:#5FD5A6;
+ --av-tess-throat:#5EBBDB; --av-tess-eye:#7D93E0; --av-tess-crown:#A77EDB;
  --seat:#7EB8D4; --seat-w:0;
  /* PAPER. The rails and the bar are paper, ruled, and the only thing that
     stays 101010 is the centre display area where the tool draws. The first cut
@@ -440,6 +467,9 @@ body.lumen{
 body.lumen .stage,body.lumen #emap,body.lumen #masksview,body.lumen :is(#cone,#cnen),body.lumen #cv,
 body.lumen .cone-cv,body.lumen .cone-key,body.lumen .pm-well{background:#101010}
 body.lumen .stage{--ink:#F7F7F7; --mid:#B6B6BC; --dim:#8C8C94;
+ --av-light:#D6D1C7; --av-bloom:color-mix(in srgb,var(--av-light) 38%,transparent);
+ --av-tess-root:#9B4B47; --av-tess-sacral:#8E6231; --av-tess-solar:#7E6C29; --av-tess-heart:#2A7A5C;
+ --av-tess-throat:#2C6F88; --av-tess-eye:#4C5F9E; --av-tess-crown:#6E5490;
  --panel:#171717; --panel-2:#1F1F22; --sunk:#0A0A0A;
  --edge:rgba(255,255,255,.14); --edge-2:rgba(255,255,255,.24);
  color:var(--ink)}
@@ -709,6 +739,10 @@ body.snow{
  --ink:#16171C; --mid:#4E4C48; --dim:#605E59;
  --root:#9B4B47; --sacral:#8E6231; --solar:#7E6C29; --heart:#2A7A5C;
  --throat:#2C6F88; --eye:#4C5F9E; --crown:#6E5490;
+ /* the light ground's set, AVF-11, beside :root's */
+ --av-light:#2A2925; --av-bloom:color-mix(in srgb,var(--av-light) 38%,transparent);
+ --av-tess-root:#D6524C; --av-tess-sacral:#D8924E; --av-tess-solar:#DABF6A; --av-tess-heart:#5FD5A6;
+ --av-tess-throat:#5EBBDB; --av-tess-eye:#7D93E0; --av-tess-crown:#A77EDB;
  --alarm:#D41200; --alarm-soft:rgba(212,18,0,.12);
  /* Snow is paper. The accent deepens to hold against it, and the umlaut
     cannot stay white because the dots sit on the paper, not on the letter.
@@ -2257,7 +2291,7 @@ body.punch .fb-v{background:var(--c);color:var(--on-flat);border-color:var(--c)}
    is still a button that opens its reading on the right; only where it sits
    and the shape it is drawn in changed. */
 .fdock{display:flex;flex-direction:column;align-items:stretch;gap:16px;min-width:0;position:relative;
- padding:4px 0 16px;margin:0 0 12px;border-bottom:1px solid var(--edge)}
+ --rg:12px;padding:var(--rg) 0;margin:0 0 12px;border-bottom:1px solid var(--edge)}
 body:not(.tab-field) .fdock{display:none}
 /* CQ AND DQ, A PAIR. "Line those up so they don't look like a design element
    that's not quite designed right, but has a symmetry, and I do want the CQ
@@ -2297,8 +2331,26 @@ body:not(.tab-field) .fdock{display:none}
    review said made a lean and an amount look alike, and it is gone. Every
    row is still a door at the 44px floor: the words, the gap and the track
    are 57 between them. */
-.fdock{gap:2px}
-.fdock .fdrow{display:block;min-width:0}
+/* ONE GAP, MEASURED ON THE INK, 5 December. The owner on this rail: "I
+   want that left panel symmetrical ... make it aesthetically pleasing so
+   it's not touching the edges ... the flow, just make it all symmetrical."
+   The team's pick (art direction, Bjorn Haraldsson on grid), open to his
+   correction on the live app. Measured before, at 1600 on Marcus: 4 above
+   the first tile and 16 under Flow, 2 from the tiles to the CQ pair, 6 then
+   4 between the three pairs, 2 from the pairs to the six, 25 and a hairline
+   from the six to Flow, 6 between tiles, and Flow's words and cells 1 from
+   its own border. Eight different gaps on one rail.
+
+   Now every gap a person sees is --rg, 12, measured from what is drawn and
+   not from a box: a tile's or Flow's border, a pair's line of words at its
+   top and its track at its foot. A pair carries 3.75 of air over its words
+   inside its 22 line and 4 under its track, so the boxes stand 8 from a
+   tile and 4 from each other, and the ink lands 12 apart every time. Flow
+   is a bordered card like the tiles now, so the hairline over it went: it
+   was a second separator beside a border that already separates. */
+.fdock{gap:0}
+.fdock .fdrow{display:block;min-width:0;margin-top:8px}
+.fdock #actbar{margin-top:8px}
 .fdock .fdrow .key,.fdock .keylo{display:flex;flex-direction:column;align-items:stretch;gap:4px;flex-wrap:nowrap}
 /* THE FAMILY HEADS ARE GONE, 1 December (shell/body.html says his words).
    Their hairline is #keylo's, so the pairs and the amounts are still two. */
@@ -2315,7 +2367,7 @@ body:not(.tab-field) .fdock{display:none}
    rows up, and the longest name, Awareness, fits a tile at 1600 unclipped. Its
    glass reads the theme's own panel and ink, not the stage's dark set
    (.bm-rail carries that), because this column is the theme's ground. */
-.fdock .keylo{gap:16px;margin-top:6px;padding-top:16px;border-top:1px solid var(--edge)}
+.fdock .keylo{gap:var(--rg);margin-top:var(--rg);padding-top:0;border-top:0}
 /* Flow's row carries 6 above and 8 below its words inside the 44 floor, so
    under the four it read 22 down and 24 to the foot against the 16 above
    them. Here it carries none: its words, cells and seat names are 67 tall,
@@ -2345,7 +2397,14 @@ body:not(.tab-field) .fdock{display:none}
    also sat against the product's own standing voice rule, "icons are
    ring, not fill": the border alone already reads as a button, the way
    a ring reads as a control everywhere else in this build. */
-.fdock .keylo>.kb.rbar.rb-flow{padding:12px 0;border:1px solid var(--edge-2);border-radius:var(--r-s);
+/* AND NOW IT HAS SIDE PADDING, 5 December, the owner's "not touching the
+   edges": the word Flow, its figure, the first and last cells and the seat
+   names sat 1 from the border. --rg on all four sides, so the card's
+   content stands as far from its edge as the card stands from the six
+   above it. The seat names still fit at 1600 because the names sit under
+   the cells without a gap of their own and reach a little into this
+   padding (.fdock .rb-seats, below, says by how much). */
+.fdock .keylo>.kb.rbar.rb-flow{padding:var(--rg);border:1px solid var(--edge-2);border-radius:var(--r-s);
  background:transparent;
  transition:border-color var(--t-micro) var(--ease-out),transform var(--t-micro) var(--ease-out)}
 .fdock .keylo>.kb.rbar.rb-flow:hover{border-color:var(--c)}
@@ -2368,15 +2427,15 @@ body:not(.tab-field) .fdock{display:none}
    padding to 0 overshot by 1px the other way, the orb tile's own 1px
    border eating into its content box. 1px either side lands exactly on
    the track's own line, read off a real render and not estimated. */
-.fdock .rb-orbs{grid-template-columns:repeat(2,minmax(0,1fr));padding:0 1px}
+.fdock .rb-orbs{grid-template-columns:repeat(2,minmax(0,1fr));padding:0;gap:var(--rg)}
 /* THREE BY TWO, 2 December, his words on the six gates that replace the
    action bar: "3 icons on top, 3 icons on bottom." #actbar is the same
    .rb-orbs tile this rule already sizes for Vitality's four; the id beats
    the class above so this one grid alone goes three columns instead of
    two, the shape six items in two real rows (higher, lower) asks for. */
 #actbar.rb-orbs{grid-template-columns:repeat(3,minmax(0,1fr))}
-.fdock .rb-orbs .rb-orb{width:auto;min-width:0;height:104px;box-sizing:border-box;padding:16px 0 12px;
- justify-content:flex-start;gap:6px;color:var(--ink);
+.fdock .rb-orbs .rb-orb{width:auto;min-width:0;height:114px;box-sizing:border-box;padding:14px 0;
+ justify-content:flex-start;gap:14px;color:var(--ink);
  border:1px solid var(--edge-2);border-radius:var(--r-s);background:var(--panel-2);
  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--ink) 6%,transparent),0 2px 6px var(--fb-shade);
  transition:background-color var(--t-micro) var(--ease-out),border-color var(--t-micro) var(--ease-out),
@@ -2405,6 +2464,27 @@ body:not(.tab-field) .fdock{display:none}
 .rb-orbs .off .fb-v{background:var(--fb-pillbg);color:var(--dim);border-color:color-mix(in srgb,var(--ink) 22%,transparent)}
 .rb-orbs .off .fb-nm{color:var(--dim)}
 body.punch .fdock .rb-orbs .rb-orb{border-color:transparent;box-shadow:none}
+/* THE MARK FILLS ITS TILE, 5 December, the owner: "those icons are really
+   tiny, and the buttons are really large ... make them larger so that they
+   fill in their kind of button space." The team's pick (Petra Nikau on
+   composition), open to his correction. Measured before at 1600: an 18
+   pixel mark in a 40 ring in a 128 by 104 tile, the mark a seventh of the
+   tile's width. Now a 30 mark in a 56 ring: the mark is a little over half
+   its ring, so it has a clear 13 all round and never touches the ring, and the ring
+   is two thirds of the six's narrowest tile (80 at 1600), so it fills the
+   button without meeting its edge. The tile is 14 above the ring, 14 from
+   ring to name and 14 under the name, 114 tall with its two border
+   pixels (at 112 the name's box was squeezed to 12 and cut the tail off
+   the y in Vitality and the g in Ignorance): one number inside, as --rg is one
+   number outside. The figure's pill straddles the ring's foot on the
+   centre line instead of hanging off its lower right, so the tile is
+   symmetric about its own middle. The ring's stroke is thinned in its own
+   units so it draws 3 pixels at the larger size, about what it drew at 40. */
+.fdock .rb-orbs .fb-orb{width:56px;height:56px}
+.fdock .rb-orbs .fb-arc{width:56px;height:56px}
+.fdock .rb-orbs .fb-arc circle{stroke-width:2.2}
+.fdock .rb-orbs .fb-gl .rb-ic{width:30px;height:30px;stroke-width:1.7}
+.fdock .rb-orbs .fb-v{left:50%;right:auto;top:auto;bottom:-9px;transform:translateX(-50%)}
 .fdock .kb.rbar,#gaterows .kb.rbar{position:relative;display:block;width:100%;min-width:0;min-height:var(--tap);
  padding:6px 2px 8px;border:0;border-radius:var(--r-xs);background:transparent;box-shadow:none;
  text-align:left;white-space:nowrap;cursor:pointer;color:var(--ink)}
@@ -2499,6 +2579,14 @@ body.quiet .rb-cell.hd::before,body.rm .rb-cell.hd::before{animation:none;opacit
  color:var(--dim);text-align:center}
 .rb-seats span{overflow:hidden;white-space:nowrap}
 .rb-seats .bk{font-weight:600;color:color-mix(in srgb,var(--bc) 70%,var(--ink))}
+/* inside Flow's padded card the names take the cells' two pixel gap back
+   and reach 6 into the card's padding each side: at 1600 a cell is 32 wide
+   and Throat and Crown are 34 at 11 pixels, and with no room of their own
+   Heart and Throat read as one word. A name needs no gap the way a filled
+   cell does; this gives each 36, about 4 between the two longest, and the
+   last letter of Crown still stands 8 inside the card's border. Column
+   centres move under a pixel against the cells above them. */
+.fdock .rb-seats{gap:0;margin-left:-6px;margin-right:-6px;letter-spacing:-.01em}
 /* the chip, on the line of words beside the figure it is the change in. In
    over 90ms and a 4px rise to rest, held, out by 2.2s; set by a negative
    delay so a rewrite continues it. */
@@ -10082,7 +10170,6 @@ body.tab-ritual:not(.lshut) #rit .rv-addx{display:none}
     is in the left rail now, as circles, which a phone reads as a column of
     its own, so it takes nothing from the picture. */
  .kb{flex:0 0 auto}
- .fdock{padding-top:10px}
  /* THE GLASS BAR TAKES A ROW ABOVE THE PICTURE on a phone. The stage is one
     column here, so the bar is in flow before the canvas and does not lie over
     the ring, and the strip the stage keeps clear for it on a desktop goes. */
@@ -12362,7 +12449,10 @@ body.punch .ac-gf{border-top-color:transparent;background:var(--panel)}
     ACCURACY LEFT THE FIRST ROW FOR THE STAGE, round LR in TASKS.md, so that
     row is two columns, DQ and CQ, still flush left to right. On the stage it
     keeps its ring, as zoom beside it keeps its circles. */
- .fdock{gap:6px}
+ /* gap 0 on a phone too, 5 December: the dock's own spacing is --rg on
+    the ink ("ONE GAP, MEASURED ON THE INK"), and a 6 here stacked on it
+    read 18 between groups at 390 against 12 at 1600 */
+ .fdock{gap:0}
  .fdock .kb:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 }
 
@@ -12501,7 +12591,7 @@ body.quiet .sp-pulse,body.rm .sp-pulse{display:none}
    the panel's own colour so it reads over either fill, is the figure printed.
    Every position is a percent transform on a layer of its own.
    ============================================================ */
-.fdock .rb2{position:relative;display:block;width:100%;min-width:0;min-height:var(--tap);padding:6px 2px 8px;
+.fdock .rb2{position:relative;display:block;width:100%;min-width:0;min-height:var(--tap);padding:1.5px 2px 4px;
  border-radius:var(--r-xs);white-space:nowrap;text-align:left}
 .rb2-ln{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px;height:22px}
 .rb2-p{display:inline-flex;align-items:center;gap:6px;min-width:0;color:var(--dim)}

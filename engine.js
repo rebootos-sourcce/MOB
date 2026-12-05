@@ -1389,17 +1389,29 @@ const CHARGES=CHILD.map(c=>c.nm);
 /* Ten of the 33 are Shirzad Chamine's Positive Intelligence saboteurs, the
    Judge and its nine accomplices. They are marked so the product gives the
    source its due. The other 23 are SOURCE's own extension of the library. */
-/* the six gate glyphs, 24 unit box, stroked. the eye open and shut for
-   awareness and ignorance, the dot outside the ring for detachment, the
-   raised arrow for intention, the link for attachment, the path bending
-   around the dot for aversion. */
+/* the six gate glyphs, 24 unit box, stroked. what each one draws is in the
+   note below, which replaced the first set. */
+/* THE SIX AS THREE PAIRS, 5 December, the owner's note on the Field's left
+   rail: "I want those icons redesigned so they are symbolically, visually
+   representative." The team's pick (art direction, Petra Nikau on symbol),
+   open to his correction on the live app. Each move is drawn as the same
+   object as the move it stands across from (VERP_VS, engine/verp.js), with
+   one thing changed, so a pair reads as a pair before a word is read:
+     awareness / ignorance    the eye open, and the same eye shut
+     attachment / detachment  two links joined, and the same links opened
+     intention / aversion     a line straight into the centre of a target,
+                              and a line bending around one
+   The intention arrow was an up arrow, which Will on the same rail already
+   is; the detachment dot outside a ring read as a stray mark. 24 unit box,
+   stroked, ring and never fill, and each one checked at 15 pixels for the
+   wheel's own fan. */
 const GATEGLYPH={
- aware:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 12m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0',
- detach:'M10 14m-6 0a6 6 0 1 0 12 0a6 6 0 1 0-12 0M19 5m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0',
- intent:'M12 20V5M6 11l6-6 6 6',
- ignore:'M2 12s4 5 10 5 10-5 10-5M6 15l-2 3M12 17v3M18 15l2 3',
- attach:'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.5 1.5M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.5-1.5',
- averse:'M3 19C3 9 21 9 21 19M12 15m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0'};
+ aware:'M2.5 12C5 7.6 8.3 5.5 12 5.5s7 2.1 9.5 6.5c-2.5 4.4-5.8 6.5-9.5 6.5S5 16.4 2.5 12zM12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6',
+ detach:'M9 8.5H5.5a3.5 3.5 0 0 0 0 7H9M15 8.5h3.5a3.5 3.5 0 0 1 0 7H15M12 4v3M12 17v3',
+ intent:'M10.5 7a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13M10.5 11a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5M21 3l-8.7 8.7M15.3 11.7h-3v-3',
+ ignore:'M2.5 10.5c2.5 4 5.8 6 9.5 6s7-2 9.5-6M6.2 14.4l-1.7 2.6M12 16.5v3.2M17.8 14.4l1.7 2.6',
+ attach:'M5.5 8.5h5a3.5 3.5 0 0 1 0 7h-5a3.5 3.5 0 0 1 0-7zM13.5 8.5h5a3.5 3.5 0 0 1 0 7h-5a3.5 3.5 0 0 1 0-7z',
+ averse:'M12 11a4.5 4.5 0 1 0 0 9a4.5 4.5 0 1 0 0-9M12 13.7a1.8 1.8 0 1 0 0 3.6a1.8 1.8 0 1 0 0-3.6M3.5 20C3.5 3 20.5 3 20.5 20M18.2 17.7l2.3 2.3 2.3-2.3'};
 /* THE FOUR SUPEREGO SYMBOLS, 18 November, his words: "super ego, make those
    icons. 4 icons horizontal. And make them symbolic." Keyed by the name the
    AMPLIFIER table carries (engine/data/registers.js), so the Field's row and
@@ -19965,6 +19977,9 @@ function blankProfile(name){
      TASKS RF10, "pressing begin played nothing". The panel names the voice
      and where it runs before it says a word, and one switch turns it off.
      buzz is the vibration under the release's marks, off like the tone.
+     restoff is the person turning off the five minute rest after a release
+     (ui/release.js relRestOn, 5 December): the stored fact is the off, the
+     way sfxoff is, so every record before it keeps the rest.
      practitioner is round LL's mode, and it is off: it puts a Practitioner
      section in the bar, and a door a person never asked for is a door they
      have to work out how to get rid of. sfx is the interface's own sounds,
@@ -19977,7 +19992,7 @@ function blankProfile(name){
      voice (9 October, no fallback to a browser voice), so the one switch is
      voice above, and studio is kept only so a record written before the
      ruling still validates; nothing reads it. */
-  ui:{quiet:false, model:false, tone:false, voice:true, voiceName:'marin', releaseMode:'guided', harmonic:false, audioV2:true, toneVolume:1, voiceVolume:1, buzz:false, practitioner:false, sfx:false, sfxoff:false, onboarded:false, tutorialSeen:false, paidWelcomed:false, studio:false},
+  ui:{quiet:false, model:false, tone:false, voice:true, voiceName:'marin', releaseMode:'guided', harmonic:false, audioV2:true, toneVolume:1, voiceVolume:1, buzz:false, restoff:false, practitioner:false, sfx:false, sfxoff:false, onboarded:false, tutorialSeen:false, paidWelcomed:false, studio:false},
   /* what the person said their type is, and what it wrote. null until stated. */
   seed:null,
   /* THE METER. One pattern is one release line delivered: one channel over
@@ -21340,7 +21355,7 @@ function validateProfile(o,ctx){
  if(o.ui&&typeof o.ui==='object'){
   /* a key missing from this list is dropped on every load, so the switch
      would read on for one session and off after a reload with nothing said */
-  ['quiet','model','tone','voice','harmonic','buzz','practitioner','sfx','sfxoff','onboarded','tutorialSeen','paidWelcomed','studio'].forEach(function(k){
+  ['quiet','model','tone','voice','harmonic','buzz','restoff','practitioner','sfx','sfxoff','onboarded','tutorialSeen','paidWelcomed','studio'].forEach(function(k){
    if(o.ui[k]!==undefined)p.ui[k]=!!o.ui[k];});
   if(['marin','cedar','coral','sage'].indexOf(o.ui.voiceName)>=0)p.ui.voiceName=o.ui.voiceName;
   if(o.ui.releaseMode==='listen'||o.ui.releaseMode==='guided')p.ui.releaseMode=o.ui.releaseMode;
@@ -24370,6 +24385,14 @@ var PR_SPEC={
   evidence_requirements:{t:'obj',keys:{evidence_types:{t:'list',max:PR_EVID_TYPE.length,uniq:1,
    of:{t:'enum',of:PR_EVID_TYPE}}}},
   adaptation_rules:{t:'obj',keys:{rule_ids:{t:'list',max:PR_STRS_MAX,of:{t:'id'}}}},
+  /* WHEN IT WAS READ ACROSS FROM THE BROWSER, AVF-10, 5 December. The kept
+     affirmations lived under their own browser key and are moved onto the
+     record once, as a protocol of affirmation steps (affKeptWrite, engine/
+     affirmgen.js). Additive and optional: every protocol before this has
+     none and is filled with null, and a protocol built on the record from
+     the start has none either. Kept on the version that did the move, so the
+     record itself says the move happened and it is never done twice. */
+  moved_at:PR_S.ndate,
   created_at:PR_S.date, updated_at:PR_S.date}),
  /* practice is the one field added to a step: the key of a row in the
     practice library a behavior step asks for, so Box Breathing is the
@@ -24992,7 +25015,8 @@ var PR_ACT={
    target_patterns:{pattern_ids:a.target_patterns||[]}, steps:{step_ids:stepIds},
    conditions:a.conditions, schedule:a.schedule, progression:a.progression,
    verification:a.verification, evidence_requirements:a.evidence_requirements,
-   adaptation_rules:a.adaptation_rules, created_at:t, updated_at:t},src,t,{id:id,generated_by:a.generated_by,
+   adaptation_rules:a.adaptation_rules, moved_at:a.moved_at==null?null:a.moved_at,
+   created_at:t, updated_at:t},src,t,{id:id,generated_by:a.generated_by,
    contract_version:a.contract_version, algorithm_version:a.algorithm_version});
   if(!gen)o.approved_by={user:true, at:t};
   P.protocols.push(o);
@@ -25028,6 +25052,9 @@ var PR_ACT={
   var src=prCreateSrc(a,errs,'a revision');
   var nv=JSON.parse(JSON.stringify(old));
   nv.version=old.version+1; nv.created_at=t; nv.updated_at=t;
+ /* a revision is written here and was not read across from anywhere, so it
+    never inherits the version before it's moved_at (AVF-10) */
+ if(nv.moved_at!==undefined)nv.moved_at=null;
   var m=prMeta(src,t,a); Object.keys(m).forEach(function(k){nv[k]=m[k];});
   nv.status=gen?'proposed':'accepted'; nv.approved_by=gen?{user:false,at:null}:{user:true,at:t};
   var ch=a.set||{};
@@ -25182,7 +25209,7 @@ var PR_ARGS={
   'quality_dimensions','priority'].concat(PR_GEN_ARGS),
  behavior_update:['id','set','to'], confirm:['kind','id'],
  protocol_add:['id','class','objective_id','target_patterns','steps','conditions','schedule','progression',
-  'verification','evidence_requirements','adaptation_rules'].concat(PR_GEN_ARGS),
+  'verification','evidence_requirements','adaptation_rules','moved_at'].concat(PR_GEN_ARGS),
  protocol_accept:['id'], protocol_reject:['id'],
  protocol_revise:['id','reason','set','adaptation','classification'].concat(PR_GEN_ARGS),
  ritual_create:['id','protocol_id','title','cadence','days','start_at','end_at','timer','order','tags','src'],
@@ -25558,7 +25585,14 @@ function practiceTraceIntents(P){
  /* a release verification is never an edge, see RV_METRIC: no evidence node
     is made for it, so it cannot read as support, and the graph does not
     count it as evidence bearing on nothing either */
+ /* AND A POINT EMBODIED IS NEVER SUPPORT FOR THE PATTERN THERE (AVF-09,
+    embodyDid in engine/ladder.js). Its pattern_id only says which of the
+    seven points the person acted at, so the act read as "evidence supports"
+    the address would be the graph saying that doing the brave thing proves
+    the fear, the same inversion the release verification above is kept out
+    for. It stays evidence, and an outcome may still cite it. */
  P.evidence.forEach(function(e){
+  if(typeof EMB_METRIC==='string'&&e.metric===EMB_METRIC)return;
   if(e.pattern_id&&!prIsVerify(e))put('evidence',e.id,'pattern',e.pattern_id,e.type==='negative'?'contradicts':'supports',e.src);});
  P.outcomes.forEach(function(o){
   o.evidence_ids.forEach(function(id){var e=ix.evidence[id];
@@ -35007,6 +35041,79 @@ function storyDays(p,today){
  ((p&&p.story&&p.story.entries)||[]).forEach(function(e){
   var k=pracDay(e&&e.t); if(!pracSoon(k,today)||seen[k])return; seen[k]=1; n++;});
  return n;}
+/* ============================================================
+   EMBODIMENT, AVF-09, 5 December. The handshake of 3 December: "Achievements
+   require behavioral evidence plus corresponding release or CQ movement,
+   tied to the same pattern/address/law," and "planned does not equal
+   completed does not equal demonstrated." So a point is embodied only when
+   two things on the record meet at it:
+
+     a behavioural row in practice.evidence that the person confirmed at the
+     point: type behavioral, source user, its own words or a one tap "I did
+     it", and nothing a system proposed and the person has not said yes to;
+     and at least one fresh meter.unique key at that point since then, a line
+     of ground released there after the person said they did the thing.
+
+   It never reads CQ. Release alone is the Ground family's and practice alone
+   is the Practice family's; only the two together at one point is this one.
+   Coherence is not a mark here.
+
+   SINCE THEN, WITHOUT A CLOCK ON THE KEYS. meter.unique holds line keys and no
+   dates, so "since" is kept the one way the record can hold it: the writer
+   puts the count of keys already open at that point on the evidence as its
+   before, and the point is embodied once the count now is higher. A key is
+   never removed except by undo, which takes the ground back and so takes the
+   mark back with it, which is right.
+
+   THE POINT IS CARRIED BY pattern_id. Evidence names an address, addr:N, and
+   an address knows its seat. The writer names the point's first somatic
+   address in node order, so one point is always one id; a behavioural row
+   at any other address of the point counts for it the same, because the
+   address's seat is the point. A fetter has no point and never counts.
+   ============================================================ */
+var EMB_METRIC='behavior_at_point';
+/* how many line keys are open at a point, off meter.unique alone */
+function embodyKeys(p,seat){
+ var n=0;
+ ((p&&p.meter&&p.meter.unique)||[]).forEach(function(k){
+  var node=BY[+String(k).split(':')[0]]; if(node&&node.b===seat)n++;});
+ return n;}
+function embodyAddr(seat){
+ var g=W.filter(function(n){return n.b===seat;}).map(function(n){return n.i;}).sort(function(a,b){return a-b;});
+ return g.length?g[0]:null;}
+/* the points embodied now, in BANDS order, each with the behavioural row
+   that opened it. A row that was proposed and never confirmed is not the
+   person's word and is skipped. */
+function embodyRead(p){
+ var ev=(p&&p.practice&&p.practice.evidence)||[], by={};
+ ev.forEach(function(e){
+  if(!e||e.type!=='behavioral'||e.source!=='user')return;
+  if(e.src!=='known'&&e.src!=='user_confirmed')return;
+  var m=/^addr:(\d{1,4})$/.exec(e.pattern_id||''), node=m&&BY[+m[1]];
+  if(!node||BANDS.indexOf(node.b)<0)return;
+  if(typeof e.before!=='number'||!isFinite(e.before))return;
+  if(embodyKeys(p,node.b)>e.before&&!by[node.b])by[node.b]=e.id;});
+ var seats=BANDS.filter(function(b){return !!by[b];});
+ return {n:seats.length, seats:seats, by:by};}
+/* THE BEHAVIOUR WRITER, one tap. Through practiceDo and nothing else, so the
+   row crosses the same boundary every practice write does and a refusal
+   leaves the record as it was. The words are optional: a tap with none
+   counts in full. Refused on a worked example. Answers {ok, P, id} for the
+   caller to put on the record and save, or {ok:false, err}. */
+function embodyDid(p,seat,o,now){
+ o=o||{};
+ if(!p)return {ok:false, err:'no record'};
+ if(typeof showRefuse==='function'&&showRefuse('practice',p))return {ok:false, err:'example'};
+ var a=embodyAddr(seat);
+ if(a===null)return {ok:false, err:'that is not one of the seven points'};
+ var t=(typeof now==='string'&&!isNaN(Date.parse(now)))?now:new Date().toISOString();
+ var args={source:'user', type:'behavioral', dimension:'effect', timestamp:t, pattern_id:'addr:'+a,
+  metric:EMB_METRIC, before:embodyKeys(p,seat), confidence:null,
+  story_t:(typeof o.story_t==='string'&&!isNaN(Date.parse(o.story_t)))?o.story_t:null};
+ var words=typeof o.notes==='string'?o.notes.replace(/\s+/g,' ').trim():'';
+ if(words)args.notes=words.slice(0,2000);
+ var r=practiceDo(p.practice,'evidence_record',args,t);
+ return r.ok?{ok:true, P:r.P, id:r.id}:{ok:false, err:r.errs.join('; ')};}
 var MARKS=[
  /* practice */
  {k:'first', fam:'Practice', b:'Root', nm:'First run',
@@ -35126,7 +35233,25 @@ var MARKS=[
   to:'Keep ten readings on file. Each story and each release saves one.',
   d:'Ten readings on file, so the movement is yours to see and not to recall.',
   ic:'M3 17l5-6 4 4 3-4 6 6 M3 5h18v14H3z',
-  t:function(l){return l.snaps>=10;}}];
+  t:function(l){return l.snaps>=10;}},
+ /* embodiment, AVF-09: embodyRead above says what counts. Seated at the
+    Crown, the team's pick: embody is the last of the loop's four and the
+    Crown the last of the seven the Avatar walks. */
+ {k:'body1', fam:'Embodiment', b:'Crown', nm:'First point embodied',
+  to:'Do the thing you are becoming at one of your points, tap I did it, then release there.',
+  d:'At one point you did what you are becoming, said so, and released ground there after.',
+  ic:'M12 3a3 3 0 100 6 3 3 0 100-6 M12 9v7 M8 21l4-5 4 5 M7 12h10',
+  t:function(l,s,p){return embodyRead(p).n>=1;}},
+ {k:'body3', fam:'Embodiment', b:'Crown', nm:'Three points embodied',
+  to:'Do the same at three different points.',
+  d:'Three points where you did it, said so, and released ground there after.',
+  ic:'M12 3a3 3 0 100 6 3 3 0 100-6 M12 9v7 M8 21l4-5 4 5 M4 13h3 M17 13h3',
+  t:function(l,s,p){return embodyRead(p).n>=3;}},
+ {k:'body7', fam:'Embodiment', b:'Crown', nm:'Every point embodied',
+  to:'Do the same at all seven points, root to crown.',
+  d:'All seven points, root to crown: you did it, said so, and released ground there after.',
+  ic:'M12 2v20 M8 5h8 M7 8h10 M8 11h8 M7 14h10 M8 17h8 M9 20h6',
+  t:function(l,s,p){return embodyRead(p).n>=BANDS.length;}}];
 
 /* WHAT IS EARNED, AND WHAT IS NEXT. Never how many of how many.
 
@@ -38332,7 +38457,7 @@ if(typeof module!=='undefined'&&module.exports){
                   PAINREG:PAINREG, PEOPLE:PEOPLE, LAWSET:LAWSET, BIRTH:BIRTH,
                   LEX:LEX, ADJ2CHG:ADJ2CHG, WHEEL_FAMILY:WHEEL_FAMILY, PHRASES:PHRASES, LEXPLAIN:LEXPLAIN, plainSpans:plainSpans, VERP:VERP,
                   NERVEBR:NERVEBR, BODYPATH:BODYPATH, TAB:TAB,
-  /* the ladder */MARKS:MARKS, ladderRead:ladderRead, markDays:markDays, BACK_GAP:BACK_GAP, ledgerRead:ledgerRead,
+  /* the ladder */MARKS:MARKS, ladderRead:ladderRead, EMB_METRIC:EMB_METRIC, embodyKeys:embodyKeys, embodyAddr:embodyAddr, embodyRead:embodyRead, embodyDid:embodyDid, markDays:markDays, BACK_GAP:BACK_GAP, ledgerRead:ledgerRead,
                   intentionRead:intentionRead, INTENT_DAYS:INTENT_DAYS,
                   streakRead:streakRead, pracDays:pracDays, pracDay:pracDay, STREAK_MEANS:STREAK_MEANS,
                   remindDue:remindDue, REMIND_GAP:REMIND_GAP, ladderKeep:ladderKeep,
@@ -41079,12 +41204,91 @@ function affKeptOk(row){
  if(row.src!=null&&(typeof row.src!=='string'||row.src.length>40))return false;
  return true;}
 
+/* ============================================================
+   THE KEPT SET ON THE RECORD, AVF-10, 5 December. It lived beside the record
+   under atuned-affirm-kept (ui/affirmui.js), which said why: "a new field is
+   schema v2, his call". It does not need a new field. The record already has
+   the place a practice lives, p.practice, with a step type for exactly this,
+   affirmation, and versioning that keeps every old wording (rule 11, section
+   27 of the Practice TDD). So the kept set is one protocol, AFF_PROTO_ID, its
+   steps the lines in point order, and a new Add is a new version of it, the
+   old one kept: PROTOCOL_VERSIONED on the log, never an overwrite.
+
+   PROVENANCE IS SAID. The lines are composed here, by Source AI, and the
+   person keeps them by pressing Add, so each version is written proposed
+   with generated_by naming this composer and then accepted by the person's
+   own press: user_confirmed, approved_by the user. Nothing claims the person
+   wrote them.
+
+   A STEP CARRIES THE SPOKEN LINE, core and tail as one instruction. A core
+   never holds a comma (affShape refuses one in the theme and no frame writes
+   one), and every tail opens on ", ", so the first ", " splits them back
+   exactly, which tests/engine.js holds for every frame. The point is read off
+   the anchor the core opens on, AFF_ANCHOR, whose seven are unchanged.
+
+   How the lines are said, with All that is or without, is a switch on the
+   sheet and not a property of the lines, so it stays on the device.
+   ============================================================ */
+var AFF_PROTO_ID='aff-kept', AFF_GEN='source-affirm';
+function affPointOf(core){
+ var best=-1;
+ AFF_ANCHOR.forEach(function(a,i){if(core.indexOf(a+' ')===0&&(best<0||a.length>AFF_ANCHOR[best].length))best=i;});
+ return best<0?null:BANDS[best];}
+/* the kept rows of the latest version the person accepted, or null */
+function affKeptFromProto(P){
+ if(!P||!Array.isArray(P.protocols))return null;
+ var ix=prIndex(P), e=ix.protocols[AFF_PROTO_ID], v=e&&e.accepted;
+ if(!v)return null;
+ var rows=(v.steps.step_ids||[]).map(function(id){return ix.protocol_steps[id];})
+  .filter(function(s){return s&&s.type==='affirmation'&&typeof s.instruction==='string';})
+  .map(function(s){
+   var t=s.instruction, k=t.indexOf(', '), core=k<0?t:t.slice(0,k), tail=k<0?'':t.slice(k), b=affPointOf(core);
+   return b?{b:b, core:core, tail:tail, src:null, composed:true}:null;})
+  .filter(function(r){return r&&affKeptOk(r);});
+ return rows.length?{rows:rows, version:v.version, moved_at:v.moved_at||null}:null;}
+/* THE ONE WRITER. A first set is a new protocol, a later one a revision;
+   either way proposed by the composer and then accepted, in one pure pass
+   through practiceDo, so a refusal at any step leaves P exactly as it was.
+   movedAt is given only by the read across from the browser. */
+function affKeptWrite(P,rows,now,movedAt){
+ var t=(typeof now==='string'&&!isNaN(Date.parse(now)))?now:new Date().toISOString();
+ var good=(rows||[]).filter(affKeptOk);
+ if(!good.length||good.length!==(rows||[]).length)return {ok:false, errs:['a line is not one the sheet writes']};
+ var steps=good.map(function(r){return {type:'affirmation', instruction:r.core+(r.tail||'')};});
+ var gen={system:AFF_GEN, model_version:null, timestamp:t};
+ var had=!!(P&&Array.isArray(P.protocols)&&P.protocols.some(function(x){return x&&x.id===AFF_PROTO_ID;}));
+ var r1=had
+  ?practiceDo(P,'protocol_revise',{id:AFF_PROTO_ID, reason:'modify', set:{steps:steps}, generated_by:gen},t)
+  :practiceDo(P,'protocol_add',Object.assign({id:AFF_PROTO_ID, class:'custom', steps:steps, generated_by:gen},
+    movedAt?{moved_at:movedAt}:{}),t);
+ if(!r1.ok)return {ok:false, errs:r1.errs};
+ var r2=practiceDo(r1.P,'protocol_accept',{id:AFF_PROTO_ID},t);
+ return r2.ok?{ok:true, P:r2.P}:{ok:false, errs:r2.errs};}
+
+/* "I AM THE [QUALITY] THAT [ACTS ON THE PATTERN]", AVF-10, built from his
+   two examples: "I am the light that dissolves shame" and "I am the truth
+   that liberates my voice." The pattern-linked form: the quality is the
+   pattern's own opposite in CHILD (engine/data/canon.js), said as a noun,
+   and the act is dissolves, his first example's verb. One line per pattern,
+   a different line from the seven point lines, which keep their anchors.
+   The quality's noun is the team's pick where CHILD's word is not one
+   (Happy is said as happiness, and Sad as sadness). The word divine never reaches a line: the
+   locked term is Source (canonrec.js), and this form has no slot for it. */
+var AFF_THAT_Q={Happy:'happiness'}, AFF_THAT_P={Sad:'sadness'};
+function affThat(patternNm){
+ var c=CHILD.filter(function(x){return x.nm===patternNm;})[0];
+ if(!c)return null;
+ var q=(AFF_THAT_Q[c.opp]||c.opp).toLowerCase(), line='I am the '+q+' that dissolves '+(AFF_THAT_P[c.nm]||c.nm).toLowerCase();
+ if(/divine/i.test(line))return null;
+ return {pattern:c.nm, b:c.seat, quality:q, line:line, form:'that'};}
+
 if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{AFF_ANCHOR:AFF_ANCHOR, AFF_PRE:AFF_PRE, AFF_SUF:AFF_SUF, AFF_SAY:AFF_SAY,
   AFF_FRAMES:AFF_FRAMES, AFF_ADJ:AFF_ADJ, AFF_VOICE:AFF_VOICE, AFF_THIN:AFF_THIN, AFF_PERSON:AFF_PERSON,
   AFF_STOP:AFF_STOP, affFlips:affFlips, affSafe:affSafe, affShape:affShape, affCompose:affCompose,
   affSources:affSources, affWeave:affWeave, affWeaves:affWeaves, affPlain:affPlain, affKeptOk:affKeptOk,
-  affLineOf:affLineOf});}
+  affLineOf:affLineOf, AFF_PROTO_ID:AFF_PROTO_ID, affPointOf:affPointOf, affKeptFromProto:affKeptFromProto,
+  affKeptWrite:affKeptWrite, affThat:affThat});}
 /* ============================================================
    THE RELEASE RECEIPT AND THE TIMELINE'S WEEKLY VALUE. 4 December, the
    Capture module (Story, Journal, Imprints, Releases, Timeline), built from

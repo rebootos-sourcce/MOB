@@ -13785,5 +13785,105 @@ g('AVF-08 · the derived timeline stores nothing and reads the record');
  ok(avatarTimeline(q,NOW).filter(x=>x.type==='reading').length===4,'and is simply gone from the timeline, corrections follow the record');
 }
 
+g('AVF-09 · a point is embodied by a confirmed act and fresh ground after it, never one alone');
+{
+ const {blankProfile,embodyDid,embodyRead,embodyAddr,embodyKeys,EMB_METRIC,ladderRead,MARKS,practiceDo,practiceTraceIntents,validateProfile,BANDS,W,showMark}=E;
+ const NOW=Date.parse('2026-12-05T12:00:00Z'), T0='2026-12-05T09:00:00.000Z';
+ const p=blankProfile('emb'); p.id='p-emb';
+ const has=k=>ladderRead(p,NOW).earned.some(m=>m.k===k);
+ const fam=MARKS.filter(m=>m.fam==='Embodiment');
+ ok(fam.length>=3&&fam.every(m=>m.to&&m.d&&m.ic&&BANDS.includes(m.b)),'the family is on the one ladder, each with what it takes, what it means and an icon');
+ ok(embodyRead(p).n===0&&!has('body1'),'a blank record has nothing embodied');
+ const heartAddr=embodyAddr('Heart');
+ ok(W.some(n=>n.i===heartAddr&&n.b==='Heart')&&embodyAddr('nowhere')===null,'a point is named by its first somatic address, and no other word is a point');
+ /* ground alone is the Ground family's, never embodiment */
+ p.meter.unique.push(heartAddr+':0:0');
+ ok(embodyRead(p).n===0&&!has('body1'),'ground released at a point with no act on the record is not embodied');
+ /* the tap: one row, through practiceDo, counting the keys already open */
+ const r=embodyDid(p,'Heart',{},T0);
+ ok(r.ok,'one tap writes: '+(r.err||''));
+ const e=r.P.evidence[r.P.evidence.length-1];
+ ok(e.type==='behavioral'&&e.source==='user'&&e.confidence===null&&e.story_t===null&&e.metric===EMB_METRIC
+  &&e.pattern_id==='addr:'+heartAddr&&e.before===1&&e.src==='known','the row is behavioral, the person\'s own, with no confidence claimed, and counts what was already open: '+JSON.stringify(e).slice(0,240));
+ ok(r.P.log.some(l=>l.type==='EVIDENCE_RECORDED'&&l.ref.id===e.id),'and it is on the practice log, so the timeline reads it');
+ p.practice=r.P;
+ ok(embodyRead(p).n===0&&!has('body1'),'the act alone is not embodied: the ground was there before it');
+ p.meter.unique.push(heartAddr+':0:1');
+ ok(embodyRead(p).n===1&&embodyRead(p).seats[0]==='Heart'&&has('body1')&&!has('body3'),'a fresh line at the same point after the tap embodies it');
+ /* ground at another point is not this point's */
+ const q=JSON.parse(JSON.stringify(p)); q.meter.unique.pop(); q.meter.unique.push(embodyAddr('Root')+':0:0');
+ ok(embodyRead(q).n===0,'fresh ground at another point does not embody this one');
+ /* a proposed row the person never confirmed is not their word */
+ const prop=practiceDo(blankProfile('x').practice,'evidence_record',{source:'user',type:'behavioral',dimension:'effect',
+  pattern_id:'addr:'+heartAddr,metric:EMB_METRIC,before:0,src:'proposed'},T0);
+ const pp=blankProfile('prop'); pp.practice=prop.P; pp.meter.unique.push(heartAddr+':0:0');
+ ok(prop.ok&&embodyRead(pp).n===0,'a proposed row is skipped until the person says yes');
+ /* words optional, and kept when given */
+ const w=embodyDid(p,'Root',{notes:'  spoke   first  '},T0);
+ ok(w.ok&&w.P.evidence[w.P.evidence.length-1].notes==='spoke first','words are optional and kept tidy when given');
+ /* never an edge saying the act supports the pattern at the address */
+ ok(!practiceTraceIntents(p.practice).some(i=>i.from.type==='evidence'&&i.to.type==='pattern'),'the act is never drawn as support for the pattern where it was done');
+ /* through the boundary, and it never reads CQ */
+ const v=validateProfile(JSON.parse(JSON.stringify(p)));
+ ok(v.ok&&embodyRead(v.profile).n===1,'the row crosses the boundary and still embodies: '+(v.errs||[]).join('; '));
+ /* a worked example refuses */
+ const ex=blankProfile('example'); showMark(ex);
+ const rx=embodyDid(ex,'Heart',{},T0);
+ ok(!rx.ok&&rx.err==='example','a worked example is refused by name');
+ /* and the count is a count of keys at the point, nothing else */
+ ok(embodyKeys(p,'Heart')===2&&embodyKeys(p,'Crown')===0,'the keys counted are the point\'s own');
+}
+
+g('AVF-10 · the kept affirmations are a versioned protocol on the record');
+{
+ const {blankProfile,affCompose,affKeptWrite,affKeptFromProto,affPointOf,affThat,AFF_PROTO_ID,AFF_ANCHOR,BANDS,CHILD,validateProfile,practiceTraceIntents}=E;
+ const kept=th=>affCompose(th,'typed').lines.map(l=>({b:l.b,core:l.core,tail:l.tail,src:null,composed:true}));
+ const T0='2026-12-05T09:00:00.000Z', T1='2026-12-06T09:00:00.000Z';
+ /* the split back is exact for every frame the composer writes */
+ const themes=['calm','courage','steady','money','my voice','rest'];
+ const all=[].concat(...themes.map(t=>{const r=affCompose(t,'typed'); return r.ok?r.lines:[];}));
+ ok(all.length>=7&&all.every(l=>l.core.indexOf(', ')<0&&(!l.tail||l.tail.indexOf(', ')===0)),
+  'no core holds ", " and every tail opens on it, across '+all.length+' composed lines, so one instruction splits back exactly');
+ ok(all.every(l=>affPointOf(l.core)===l.b),'and the point is read back off the anchor the core opens on');
+ ok(JSON.stringify(AFF_ANCHOR)===JSON.stringify(['I am','I magnetize','I command','I receive','I speak','I foresee','I empower']),'the seven anchors are unchanged');
+ const p=blankProfile('aff'); const a=kept('calm');
+ const w=affKeptWrite(p.practice,a,T0,T0);
+ ok(w.ok,'a first set writes: '+(w.errs||[]).join('; '));
+ const r=affKeptFromProto(w.P);
+ ok(r&&JSON.stringify(r.rows)===JSON.stringify(a)&&r.version===1&&r.moved_at===T0,'and reads back line for line, version 1, with when it was read across');
+ const pr=w.P.protocols.find(x=>x.id===AFF_PROTO_ID&&x.version===1);
+ ok(pr.status==='accepted'&&pr.src==='user_confirmed'&&pr.approved_by.user===true&&pr.generated_by.system==='source-affirm',
+  'composed by Source AI and kept by the person\'s own press, and the record says both');
+ ok(w.P.protocol_steps.filter(s=>s.protocol_id===AFF_PROTO_ID).every(s=>s.type==='affirmation'),'every line is an affirmation step');
+ /* a new Add is a new version, the old one kept */
+ const b=kept('courage'), w2=affKeptWrite(w.P,b,T1);
+ const r2=affKeptFromProto(w2.P);
+ ok(w2.ok&&r2.version===2&&JSON.stringify(r2.rows)===JSON.stringify(b)&&r2.moved_at===null,'a new Add is version 2, and a revision was not moved from anywhere');
+ ok(w2.P.protocols.filter(x=>x.id===AFF_PROTO_ID).length===2&&w2.P.log.some(l=>l.type==='PROTOCOL_VERSIONED'),'the old wording is kept and the log says it was versioned');
+ const v1=w2.P.protocols.find(x=>x.id===AFF_PROTO_ID&&x.version===1);
+ ok(v1.moved_at===T0,'version 1 still says when it was read across');
+ /* refusals leave P exactly as it was */
+ const bad=a.slice(); bad[0]=Object.assign({},bad[0],{core:'I want calm'});
+ const before=JSON.stringify(w2.P), wb=affKeptWrite(w2.P,bad,T1);
+ ok(!wb.ok&&JSON.stringify(w2.P)===before,'a line the sheet could not have written is refused and nothing moves');
+ ok(!affKeptWrite(w2.P,[],T1).ok,'and an empty set is refused, never written as nothing kept');
+ /* through the boundary, so it travels with an export */
+ p.practice=w2.P;
+ const v=validateProfile(JSON.parse(JSON.stringify(p)));
+ ok(v.ok&&JSON.stringify(affKeptFromProto(v.profile.practice).rows)===JSON.stringify(b),'the kept set crosses the boundary and still reads: '+(v.errs||[]).join('; '));
+ const old=blankProfile('older');
+ ok(validateProfile(old).ok&&affKeptFromProto(validateProfile(old).profile.practice)===null,'a record from before has none and gains none');
+ const q=JSON.parse(JSON.stringify(p)); q.practice.protocols[0].moved_at='soon';
+ ok(!validateProfile(q).ok,'a moved_at that is not a date is refused at the boundary');
+ /* the affirmation protocol targets no pattern, so it draws no edge */
+ ok(!practiceTraceIntents(p.practice).some(i=>i.from.type==='protocol'&&i.from.id===AFF_PROTO_ID),'the kept set draws nothing on the trace graph');
+ /* the pattern-linked form, from his two examples */
+ const t=affThat('Shame');
+ ok(t&&t.line==='I am the worth that dissolves shame'&&t.b==='Sacral','a pattern gives "I am the [quality] that dissolves [pattern]": '+(t&&t.line));
+ ok(CHILD.every(c=>{const x=affThat(c.nm); return x&&/^I am the [a-z]+ that dissolves [a-z]+$/.test(x.line)&&!/divine/i.test(x.line);}),
+  'every one of the nine reads as that form, as plain words, and none says divine: '+CHILD.map(c=>affThat(c.nm).line).join(' | '));
+ ok(affThat('Nothing')===null,'a name that is no pattern gives no line');
+}
+
 console.log('\n===== '+P+' passed, '+F+' failed, '+XF+' expected red =====');
 process.exit(F?1:0);
