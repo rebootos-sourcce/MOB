@@ -204,6 +204,20 @@ var UNPACK_BASE={
     hover and tap, beside CQ and DQ, which already were. */
  'rel:up':'Up is how far this release has lifted your CQ so far.',
  'rel:down':'Down is how far this release has moved your DQ so far.',
+ /* THE RELEASE'S RESULTS CARD, 5 December. Each of these was a muted line
+    printed under its figure on the card that closes a release, the caption
+    the 27 November ruling strikes everywhere. The words moved here, onto the
+    label they explained, reached on hover, tap and focus, the same move the
+    1 December round made for Up and Down on the running card. */
+ 'rel:line':'A line here is one release line, and each one is said once.',
+ 'rel:released':'Released counts the release lines said, each one beginning I am letting go of and ending that I am.',
+ 'rel:recharged':'Recharged counts the reframe lines said, each one beginning I know that I am.',
+ 'rel:bank':'Your bank is what is still held in your body, waiting to be released.',
+ 'rel:vault':'Your vault is every address you have ever released, kept on your record.',
+ 'rel:weight':'Weight at a point is the charge held at the addresses this release worked there, added up, and each address reads nought to ten.',
+ 'rel:bookmarked':'A bookmark marks a line from this release to come back to.',
+ 'rel:hit':'Reaching a pattern is not a hit, so mark Hit where you felt this release land, Hold to keep it for another pass, or Not a hit to set it aside.',
+ 'rel:every':'These are the addresses this release worked, each with its weight before, and Heavy marks the ones your body still holds.',
  /* THE LAWS OF ACTION, 22 October. The six gates took the name the three sets
     of laws share, read as right action against wrong action. Each sentence
     says what the move does to a strong feeling, the drill's own words, and

@@ -21,6 +21,7 @@
      R3.3  a reload mid run keeps what was reached and settles it as End on
            the next open, once
      R3.11 the results card pushes no next run (the handoff's D11)
+     R3.12 the results card prints no caption, its meanings are tips
      SI3   two imprints pressed are read by the pattern that holds both
 
    EXPECTED RED UNTIL WIRED. DONE names the groups whose wiring has landed.
@@ -32,7 +33,7 @@
 const {chromium}=require('playwright');
 const path=require('path');
 const FILE='file://'+path.resolve(process.env.ATUNED_FILE||'source.html')+'?dev=1';
-const DONE={r31:true, r32:true, r35:true, r39:true, r33:true, r311:true, si3:true};
+const DONE={r31:true, r32:true, r35:true, r39:true, r33:true, r311:true, r312:true, si3:true};
 let PASS=0,FAIL=0,XF=0;
 const J=JSON.stringify;
 const ok=(c,m)=>{if(c){PASS++; console.log('  ok   '+m);} else {FAIL++; console.log('  FAIL '+m);}};
@@ -243,6 +244,24 @@ const SETUP=`window.__relSetup=function(dose,n,ids){
  c11(rc.heads.indexOf('Run another')<0&&!/Run another release starts on them/.test(rc.txt),
   'no section recommends what to release next, '+J(rc.heads));
  c11(rc.again===false,'and no Run another button opens a picked run');
+
+ console.log('\nR3.12 · the results card carries no captions, its meanings are on hover');
+ /* The 27 November ruling (CLAUDE.md, UNPACK EVERY SYMBOL), held by
+    tests/nocaption.js on every tab, never reached the release card, which
+    is an overlay no tab walk opens. Each sentence below was printed under
+    its figure. Known bad: against the build before this change every one
+    of them is on the card and no label carries its tip. */
+ const c12=chk('r312');
+ const STRUCK=[/Released is a release line said/,/What is still held in your body/,/Every address you have ever released, kept/,
+  /DQ is your shadow reading/,/Weight at a point is/,/CQ is your coherence number/,/A bookmark marks a line to come back to\. It stays/,
+  /The heaviest ones are the work/];
+ const left=STRUCK.filter(rx=>rx.test(rc.txt)).map(String);
+ c12(left.length===0,'no struck caption is printed on the card, '+J(left));
+ c12(!!rc.expr&&rc.txt.indexOf(rc.expr)<0,'the meaning of Expression is not printed beside it');
+ const untipped=Object.keys(rc.tips).filter(w=>w!=='Shadow weight'&&!rc.tips[w]);
+ c12(untipped.length===0,'Bank, Vault, Released, Recharged, Every address and Expression each carry their meaning as a tip, missing '+J(untipped));
+ /* the readings about the person stay: the congratulations and the move */
+ ok(/You released \d+ lines?/.test(rc.txt)&&/Release has about/.test(rc.txt),'and the readings about this run stay on the card');
 
  console.log('\nSI3 · several imprints are read together, by the pattern they make');
  /* TASKS.md SI3: "press several and it tells you about each, and then how

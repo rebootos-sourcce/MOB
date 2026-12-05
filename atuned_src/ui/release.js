@@ -1364,10 +1364,10 @@ function relHitRows(H){
   +'<div class="rel-sub">No saboteur, complex or hyper complex was running through these addresses.</div>';
  var ses=relHitLive(), st={};
  if(ses)ses.items.forEach(function(x){st[x.id]=x.state;});
- return '<div class="pm-eye">In this run</div>'
-  +(ses?'<div class="rel-sub">Reaching a pattern is not a hit. Mark Hit where you felt this release land. '
-   +'Hold keeps it for another pass. Not a hit sets it aside, and your record still keeps it. Only a hit you mark is counted.</div>'
-   +'<div class="rel-sub" id="relhitn" aria-live="polite">'+relHitSay()+'</div>'+relHvHtml():'')
+ /* the four sentences on how to mark a hit were a caption under In this
+    run; they are that label's tip now (rel:hit), and the count stays */
+ return '<div class="pm-eye">'+(ses?unp('hit','In this run','rel'):'In this run')+'</div>'
+  +(ses?'<div class="rel-sub" id="relhitn" aria-live="polite">'+relHitSay()+'</div>'+relHvHtml():'')
   +ks.map(function(k){
   return '<div class="rel-ct" style="text-align:left;margin-top:12px">'+NM[k]+'</div>'
    /* no scroll of its own: three lists each scrolling inside a card that
@@ -3058,7 +3058,6 @@ function relCss(){
   '.rel-rs-l{font-size:11px;font-weight:600;letter-spacing:.06em;color:var(--dim)}',
   '.rel-rs-n{font-family:var(--num);font-variant-numeric:tabular-nums;font-size:34px;font-weight:400;line-height:1.1;color:var(--ink)}',
   '.rel-rs-u{font-size:13px;color:var(--mid)}.rel-rs-w{font-size:12px;color:var(--dim)}',
-  '.rel-rs-m{max-width:240px;margin-top:6px;font-size:12.5px;line-height:1.5;color:var(--dim)}',
   '.rel-seats{display:flex;flex-direction:column;gap:6px;max-width:440px;margin:14px auto 0}',
   '.rel-seat{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:baseline;padding:9px 14px;text-align:left;',
   ' border-radius:var(--r-s);background:color-mix(in srgb,var(--c) 8%,transparent)}',
@@ -3469,7 +3468,10 @@ function relSetupCar(none){
   +(none?'':'<div class="rel-gsum"><b>'+q.length+'</b>'+(q.length===1?' address, ':' addresses, ')
   +'<b>'+pats+'</b>'+(relMiniNow()
    ?(pats===1?' line':' lines')+'. Each line is said '+(RUN.dose===1?'once':RUN.dose+' times')+'.'
-   :(pats===1?' line':' lines')+'. Each is one release line, said once.')+'</div>');}
+   /* "Each is one release line, said once." was printed here, a sentence
+      about how the count is counted, the caption the 27 November ruling
+      strikes; it is the tip on the word now, 5 December (rel:line) */
+   :' '+unp('line',pats===1?'line':'lines','rel')+'.')+'</div>');}
 /* which group sits on the centre, the gradient on it, and the count under it */
 function relGcSync(G){
  var R=[].slice.call(G.querySelectorAll('.rel-gi')); if(!R.length)return;
@@ -4079,7 +4081,9 @@ function relBooksHtml(){
   +ks.map(function(k){var b=RUN.books[k];
    return '<div class="rel-row" style="grid-template-columns:1fr"><span>'+esc(relSaidTxt(b.text))
     +'<em style="display:block">'+esc(b.nm)+', '+esc(b.half.toLowerCase())+', '+esc(b.side)+' channel, line '+b.line+'</em></span></div>';}).join('')
-  +'</div><div class="rel-rs-s">A bookmark marks a line to come back to. It stays here until you press Done and is not saved to your record.</div>','relbooks');}
+  /* what a bookmark is moved onto the heading's tip, 5 December; that it is
+     not saved is a disclosure about their data, which a surface may say */
+  +'</div><div class="rel-rs-s" data-say="disclosure">Kept here until you press Done, and not saved to your record.</div>','relbooks','bookmarked');}
 /* the switches as one centred row, his "toggles for my options" */
 function relSws(n){var s=relSwitches(n); return s?'<div class="rel-sws">'+s+'</div>'+relBinSay():'';}
 /* ============================================================
@@ -4121,7 +4125,7 @@ function relBinSay(){
 function relSidePanel(s,c,live,truth){
  var d=(c&&c.side&&c.side[s])||{rel:0,ref:0,relOf:0,refOf:0};
  function bar(lbl,n,of,cls){
-  return '<div class="rel-lr-m '+cls+'"><span class="rel-lr-l">'+lbl+'</span>'
+  return '<div class="rel-lr-m '+cls+'"><span class="rel-lr-l">'+unp(lbl.toLowerCase(),lbl,'rel')+'</span>'
    +'<b class="rel-lr-n">'+(n||'–')+'</b>'
    +'<span class="rel-lr-b"><i style="--p:'+(of?Math.min(1,n/of):0).toFixed(3)+'"></i></span></div>';}
  return '<div class="rel-lr rel-lr-'+s+(live===s?' on':'')+(live===s&&truth?' ref':'')+'" id="rellr'+s+'">'
@@ -4161,14 +4165,19 @@ function relSideSync(c,live,truth){
    which of those it did, then names the practice the field calls for next
    (ritFor, the ritual page's own call) beside the one press that builds it.
    ============================================================ */
-function relFig(lbl,n,u,was,mean){
- return '<div class="rel-rs-f"><span class="rel-rs-l">'+esc(lbl)+'</span>'
+/* NO CAPTION UNDER A FIGURE, 5 December. The fifth argument was a sentence
+   printed under the figure (rel-rs-m), the muted line the 27 November ruling
+   strikes on every surface. It is a gloss term now, and its sentence rides on
+   the label, reached on hover, tap and focus (engine/data/gloss.js, rel:). */
+function relFig(lbl,n,u,was,term){
+ return '<div class="rel-rs-f"><span class="rel-rs-l">'+(term?unp(term,lbl,'rel'):esc(lbl))+'</span>'
   +'<b class="rel-rs-n">'+(n==null?'–':n)+'</b>'
   +(u?'<span class="rel-rs-u">'+esc(u)+'</span>':'')
-  +(was!=null&&was!==n?'<span class="rel-rs-w">was '+was+'</span>':'')
-  +(mean?'<span class="rel-rs-m">'+esc(mean)+'</span>':'')+'</div>';}
-function relSect(t,body,id){
- return '<section class="rel-rs"'+(id?' id="'+id+'"':'')+'><h3 class="rel-rs-h">'+esc(t)+'</h3>'+body+'</section>';}
+  +(was!=null&&was!==n?'<span class="rel-rs-w">was '+was+'</span>':'')+'</div>';}
+/* term, when given, carries the meaning a caption under the section used to
+   print, on the heading itself */
+function relSect(t,body,id,term){
+ return '<section class="rel-rs"'+(id?' id="'+id+'"':'')+'><h3 class="rel-rs-h">'+(term?unp(term,t,'rel'):esc(t))+'</h3>'+body+'</section>';}
 function relResults(){
  var t=RUN.tally||{said:0,put:0,side:null}, out='';
  /* 1. the congratulations, and a mark if this run earned one */
@@ -4189,12 +4198,11 @@ function relResults(){
    +'<span><span class="rel-mark-k">Earned on this release</span><b>'+esc(m.nm)+'</b><em>'+esc(m.d)+'</em></span></div>';});
  /* 2. left and right, mirrored, the same panels the run counted on */
  if(t.side)out+=relSect('Left and right',
-  '<div class="rel-lrw">'+relSidePanel('L',t,null)+relSidePanel('R',t,null)+'</div>'
-  +'<div class="rel-rs-s">Released is a release line said, "I am letting go of ... that I am". Recharged is a reframe line said, "I know that I am".</div>');
+  '<div class="rel-lrw">'+relSidePanel('L',t,null)+relSidePanel('R',t,null)+'</div>');
  /* 3. the bank and the vault, now and before the run */
  out+=relSect('Your patterns','<div class="rel-rs-row">'
-  +relFig('Bank',RUN.bank1,RUN.bank1===1?'address held':'addresses held',RUN.bank0,'What is still held in your body, waiting to be released.')
-  +relFig('Vault',RUN.vault1,RUN.vault1===1?'address released':'addresses released',RUN.vault0,'Every address you have ever released, kept on your record.')
+  +relFig('Bank',RUN.bank1,RUN.bank1===1?'address held':'addresses held',RUN.bank0,'bank')
+  +relFig('Vault',RUN.vault1,RUN.vault1===1?'address released':'addresses released',RUN.vault0,'vault')
   +'</div>');
  /* 4. the shadow: DQ before and after, and the weight at each seat this run
     worked, before and after, with the heavy marks made there by pile */
@@ -4205,24 +4213,24 @@ function relResults(){
  var dqNow=RUN.dq0!=null?compute().DQ:null;
  out+=relSect('Shadow weight',
   relShade(dqNow,RUN.dq0)
-  +'<div class="rel-rs-s">DQ is your shadow reading, the charge your body still holds. Down is how far this release moved it.</div>'
   +(order.length?'<div class="rel-seats">'+order.map(function(b){var s=seats[b], pb=P.seat[b]||{bank:0,shadow:0};
     return '<div class="rel-seat" style="--c:'+seatCol(b)+'"><b>'+esc(b)+'</b>'
      +'<span class="rel-seat-w">'+s.w0.toFixed(1)+' <i aria-hidden="true">→</i> '+s.w1.toFixed(1)+'</span>'
      +((pb.bank||pb.shadow)?'<span class="rel-seat-p">'+pb.bank+' to bank, '+pb.shadow+' to shadow</span>':'')+'</div>';}).join('')
-   +'</div><div class="rel-rs-s">Weight at a point is the charge held at the addresses this release worked there, added up. Each address reads nought to ten.</div>':''));
+   +'</div>':''),null,order.length?'weight':null);
  /* 4b. CQ before and after, round QQ: "I want to see my CQ improvement." Read
     off compute() after the write, against the figure read before it, so it
     is the record's own number and the same one the run counted up to. */
  var _rq=compute(), cqNow=(RUN.cq0!=null&&_rq.answered)?_rq.CQ:null;
  if(cqNow!=null)out+=relSect('Your CQ',
   '<div class="rel-clock" id="relrscq">'
-  +'<div class="rel-fig"><span>CQ</span><b>'+cqNow.toFixed(2)+'</b></div>'
-  +'<div class="rel-fig"><span>Up</span><b>'+Math.max(0,cqNow-RUN.cq0).toFixed(2)+'</b></div></div>'
-  +'<div class="rel-rs-s">CQ is your coherence number, how closely you keep the 21 laws, from nought to a hundred. Up is how far this release lifted it. '
-  +(RUN.rerun?'A rerun opens no new lines, so it lifts nothing.':'Each new line you open lifts the laws at its point a little.')+'</div>');
+  +'<div class="rel-fig"><span class="tipu"'+unpAttr('cq',null,'CQ')+'>CQ</span><b>'+cqNow.toFixed(2)+'</b></div>'
+  +'<div class="rel-fig"><span class="tipu"'+unpAttr('up','rel','Up')+'>Up</span><b>'+Math.max(0,cqNow-RUN.cq0).toFixed(2)+'</b></div></div>'
+  /* what CQ is and what Up is are on the two labels now; what stays is the
+     one reading about this run, which only a rerun has */
+  +(RUN.rerun?'<div class="rel-rs-s" data-say="reading">A rerun opens no new lines, so it lifted nothing.</div>':''));
  else if(RUN.cq0!=null)out+=relSect('Your CQ','<div class="rel-clock" id="relrscq"><div class="rel-fig"><span>CQ</span><b>\u2013</b></div></div>'
-  +'<div class="rel-rs-s">CQ is your coherence number, how closely you keep the 21 laws. It is not read yet, because no law is answered. Once one is, each new line you open lifts it a little.</div>');
+  +'<div class="rel-rs-s" data-say="empty">Not read yet, because no law is answered. Answer one and each new line you open lifts it.</div>');
  /* 5. what changed, the TDD's own question, unchanged */
  out+=relAskHtml();
  /* 5b. the lines bookmarked on the run, round QQ */
@@ -4240,7 +4248,10 @@ function relResults(){
  out+=relSect('Your ritual',
   '<div class="rel-rs-s rel-rs-c">'+(rd?rd+(rd===1?' ritual tracking these addresses is':' rituals tracking these addresses are')+' done for today.'
    :(RUN.halted?'A release ended early does not count as a ritual done.':'No ritual was tracking these addresses, so none was marked done.'))
-  +(call?' The practice your field calls for next is '+esc(call.nm)+', '+call.min+' minutes. Build a ritual puts it on your list.':'')+'</div>');
+  +(call?' The practice your field calls for next is '+esc(call.nm)+', '+call.min+' minutes.':'')+'</div>');
+ /* "Build a ritual puts it on your list." followed that reading, a line on
+    what the button under it does, the caption the 27 November ruling
+    strikes; the button says it, 5 December */
  /* 8. NO NEXT RUN IS PUSHED, 5 December. This section listed the heaviest
     addresses still held under "Run another" and said a release starts on
     them, and the foot carried a Run another button that opened the setup
@@ -4256,8 +4267,7 @@ function relResults(){
  /* 9. the detail the card always carried: the heaviest lines, what the run
     reached, each address with its Heavy mark, and the expression */
  var cl=RUN.log.filter(function(x){return x.cleared;}).length;
- out+='<section class="rel-rs rel-rs-d"><h3 class="rel-rs-h">Every address</h3>'
-  +'<div class="rel-sub">The heaviest ones are the work. Mark them.</div>'
+ out+='<section class="rel-rs rel-rs-d"><h3 class="rel-rs-h">'+unp('every','Every address','rel')+'</h3>'
   +relHeaviest()+relHitRows(RUN.hits)
   +'<div class="rel-sub">'+RUN.log.length+(RUN.log.length===1?' address, ':' addresses, ')
    +t.put+' recharged, '+cl+' read low, '+RUN.freed+' weight freed</div><div class="rel-log">';
@@ -4268,12 +4278,13 @@ function relResults(){
    +'<span class="seg"><button type="button" data-relfelt="'+i+'" aria-pressed="'+(!!x.felt)
     +'" aria-label="Heavy at '+esc(x.name)+'">Heavy</button></span></div>';});
  var _now=compute(), _mv=_now.EX-(RUN.ex0||0), _left=exHeadroom(_now.EX);
- out+='</div><div class="rel-note">Expression '
+ out+='</div><div class="rel-note">'+unp('expression','Expression','field')+' '
   +(Math.abs(_mv)<0.05?'did not move.':(_mv>0?'up ':'down ')+Math.abs(_mv).toFixed(1)+', now '+_now.EX.toFixed(1)+'.')
   /* ROUND RG. Expression was printed here with a figure and no meaning, and
      on Summary the same word is a numerology number. The table's sentence
-     for this one rides beside it. */
-  +' '+unpSay('expression','field')
+     for this one rode beside it, printed, until 5 December, when it moved
+     onto the word itself as its tip: a printed meaning is the caption the
+     27 November ruling strikes. The reading about this person stays. */
   +' '+(_left<1.5
    ?'Release has about '+_left.toFixed(1)+' points left to give you. The laws '
     +'hold expression down from here, and there are twenty one of them. '
