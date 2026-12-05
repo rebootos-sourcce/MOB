@@ -705,11 +705,11 @@ async function gate(browser,file,ok){
      rungs:document.querySelectorAll('#inspath .ich-r').length, sum:!!document.querySelector('#insight .ins-conv,#insight .ins-none,#insight .ins-wave')};
     STV.dash=was; setTab(TAB.STORY); render();}}
   return out;});
- /* the Journal's door reads Story since 4 December, and Reflect, its Full
-    view on the bar, is held to what the Story pass holds of Full */
+ /* the Journal's door reads Story since 4 December, and Journal itself,
+    its Full view on the bar, is held to what the Story pass holds of Full */
  const wrong=every.filter(e=>e.nm==='Story'
   ?(e.col||!e.full||!e.full.col||e.full.first!=='you'||e.full.rungs!==0||!e.full.sum)
-  :e.nm==='Reflect'?(!e.col||e.first!=='you'||e.rungs!==0||!e.sum)
+  :e.nm==='Journal'?(!e.col||e.first!=='you'||e.rungs!==0||!e.sum)
   :(!e.col||e.first!=='you'||e.rungs<3||e.low||e.bare||!e.head||(e.aside?e.hello:!(e.hello&&e.helloFirst))));
  ok(every.length>=9&&wrong.length===0,
   'EVERYWHERE: the rail, Insight first, Talk to Source AI at its top and the Chain under the reading, on every page on the bar, '

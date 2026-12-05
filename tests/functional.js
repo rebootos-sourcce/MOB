@@ -5329,9 +5329,10 @@ ok(tiers.small===0,'every control on the tiers meets the 44 pixel floor, '+tiers
  const go=async nm=>{await pa.$$eval('.tabtop',(a,i)=>a[i].click(),
    tabs.findIndex(t=>new RegExp(nm,'i').test(t))); await pa.waitForTimeout(600);};
  /* the journal page's door reads Journal since 27 November (Discover from
-    23 October until the split), and Reflect since 4 December for the view
-    that carries Commit: Story, the other door on 0, is conversation only */
- await go('Reflect');
+    23 October until the split); it briefly read Reflect from 4 December,
+    OVERRIDDEN 5 December back to Journal, for the view that carries Commit:
+    Story, the other door on 0, is conversation only */
+ await go('Journal');
  /* voice only now, round of 29 October: srcTurnCommit is the one door */
  await pa.evaluate(()=>{srcTurnCommit('I was humiliated in the meeting and I said nothing. '
    +'My chest went tight and I felt ashamed the rest of the day.');});
