@@ -1099,6 +1099,29 @@ function runHcxDrill(f){
    +feeds.map(function(s){return esc(s.nm);}).join(', ')+'.</p>':'');
  rdShell(h);}
 
+/* A COMPLEX, FROM THE CATALOG, round GRAPH1. CXROSTER/CXCARD
+   (engine/data/cxcard.js) carry canon.json's 23 named complexes with real
+   researched content and their real saboteur links, the exact gap the
+   Hyper complexes deck's own commit named: "complex and super complex have
+   no text field in the data model." Unlike runHcxDrill, there is no live
+   branch to check first: compute()'s own complex nodes are named by their
+   two saboteurs joined ("Controller + Judge") and never match one of these
+   23 stable names, so a complex from this deck is always read from the
+   catalog, never from a reading. "Fed by" lists its real saboteurs the same
+   plain way runHcxDrill lists a family's, not as doors into their own
+   drills: that is the one thing this file does not yet do, named rather
+   than built quietly, since runHcxDrill set the precedent of a plain list
+   first and a door is a separate, later call. */
+function runCxDrill(c){
+ if(!c)return;
+ var sabs=(c.sab||[]);
+ var h='<div class="pm-eye">Complex</div><div class="ad-nm">'+esc(c.nm)+'</div>'
+  +'<div class="ad-sub">Built from '+esc(chAnd(sabs))+'</div>'
+  +kbCxBlock(c.nm)
+  +(sabs.length?'<div class="pm-eye">Fed by '+sabs.length+' saboteur'+(sabs.length===1?'':'s')+'</div>'
+   +'<p class="ad-p">'+esc(sabs.join(', '))+'.</p>':'');
+ rdShell(h);}
+
 /* THE DOMAIN, read clear and read distorted. The book prints both readings
    for all nineteen. Four are under a different name in the engine, and the
    drill says both rather than picking one, because that ruling is not mine.
@@ -1266,6 +1289,25 @@ function kbSabLinked(nm){
 function kbHcxBlock(nm){
  var c=(typeof HCXCARD!=='undefined'&&HCXCARD[KB_KEY(nm)])||null; if(!c)return '';
  return '<div class="pm-eye">What happens</div><p class="ad-p">'
+   +esc(c.triggerMechanism)+' '+esc(c.behavior)+'</p>'
+  +'<div class="pm-eye">What you might recognise</div><p class="ad-p">'+esc(c.livedExample)+'</p>'
+  +'<div class="pm-eye">What it costs</div><p class="ad-p">'+esc(c.impact)+'</p>'
+  +'<div class="pm-eye">What becomes available</div><p class="ad-p"><b>'+esc(c.inverseName)
+   +'.</b> '+esc(c.inverseDefinition)+'</p>'
+  +'<div class="pm-eye">Next move</div><p class="ad-p">'+esc(c.practice)+'</p>';}
+
+/* THE COMPLEX CARD, from CXCARD (engine/data/cxcard.js), the same shape
+   kbHcxBlock already reads one rung up, plus one block kbHcxBlock has no
+   need of: HCX_LIB already prints its own one-line d on hover everywhere a
+   hyper complex appears, so kbHcxBlock opens straight on what it does. A
+   complex has no such line anywhere else on the product today, so this
+   opens on CXCARD's own def first, under the same "What it is" eyebrow
+   every other definition on this page opens on. Looked up by name, never
+   by position, the rule every card in this file already keeps. */
+function kbCxBlock(nm){
+ var c=(typeof CXCARD!=='undefined'&&CXCARD[KB_KEY(nm)])||null; if(!c)return '';
+ return '<div class="pm-eye">What it is</div><p class="ad-p">'+esc(c.def)+'</p>'
+  +'<div class="pm-eye">What happens</div><p class="ad-p">'
    +esc(c.triggerMechanism)+' '+esc(c.behavior)+'</p>'
   +'<div class="pm-eye">What you might recognise</div><p class="ad-p">'+esc(c.livedExample)+'</p>'
   +'<div class="pm-eye">What it costs</div><p class="ad-p">'+esc(c.impact)+'</p>'
