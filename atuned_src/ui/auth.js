@@ -790,8 +790,16 @@ function authGone(b){
  if(b.billedElsewhere==='apple'||b.billedElsewhere==='google')
   lines.push('A plan bought through '+(b.billedElsewhere==='apple'?'the App Store':'Google Play')
    +' keeps charging until you cancel it there.');
- lines.push('Removed from our server: your email, your password, your sign in on every device, '
-  +'and everything it held under the account.');
+ /* 6 December: this said "and everything it held under the account", which
+    overclaims, because the server keeps the dated activity list named below.
+    The server's own lists are read now (index.js quitAccount in Reboot-OS):
+    removed, kept, and retrying, so a first-visit record it deleted is said as
+    deleted and one still pending is said as pending, never as kept. */
+ lines.push('Removed from our server: your email, your password and your sign in on every device.');
+ var retrying=Array.isArray(b.retrying)?b.retrying:[];
+ if(Array.isArray(b.removed)&&b.removed.indexOf('first_visit')>=0)
+  lines.push('Removed from our server: your first-visit record, which is the topic you picked, '
+   +'when you finished each step, your starter gift and the pass that joined it to the account.');
  /* the server's own names for what it kept, each said once. A name this
     build does not know is still said, in the server's word, because a thing
     kept and not mentioned is the defect this receipt exists for */
@@ -802,6 +810,9 @@ function authGone(b){
   payment_history:'Kept by Stripe, the company that takes the card: its own record of your past payments.'};
  (Array.isArray(b.kept)?b.kept:[]).forEach(function(k){
   if(typeof k!=='string')return;
+  if(k==='first_visit'&&retrying.indexOf(k)>=0){
+   lines.push('Not removed yet: your first-visit record. The server did not finish deleting it '
+    +'and tries again every hour until it is gone.'); return;}
   lines.push(said[k]||('Kept on our server: '+k.replace(/_/g,' ')+'.'));});
  lines.push('This record is still on this device'+(dropped?', and its plan reads Free now':'')
   +'. Delete it under Profiles to remove it here too.');

@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4202 bc5e6ade 2026-12-06 18:27"><head><meta charset="utf-8">
+<html lang="en" data-build="v4204 4de98ecc 2026-12-06 18:54"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -3735,13 +3735,15 @@ body.quiet.itrim3 .lsec[data-rail="right"][data-sec="you"]::before{animation:non
 .ich-r+.ich-r::before{content:"";position:absolute;left:10.5px;top:-14px;height:28px;border-left:1px solid color-mix(in srgb,var(--mid) 45%,transparent);pointer-events:none}
 .ich-g{flex:0 0 22px;width:22px;height:22px;color:var(--c,var(--accent))}
 .ich-g svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.ich-b{flex:1 1 auto;min-width:0;min-height:var(--tap);display:flex;align-items:center;padding:0 8px;border:0;
+.ich-b{flex:1 1 auto;min-width:min-content;min-height:var(--tap);display:flex;align-items:center;padding:0 8px;border:0;
  background:transparent;border-radius:var(--r-xs);font-family:var(--sans);font-size:13px;line-height:1.35;color:var(--ink);text-align:left;cursor:pointer}
 button.ich-b:hover{background:var(--panel-2)}
 .ich-b:focus-visible,.ich-k:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .ich-st{cursor:default}
 /* a long name wraps rather than losing its end: "Control Freak + Hyper-Vigilant" is two patterns, and cut at the plus it read as one */
-.ich-nm{min-width:0;overflow-wrap:anywhere;padding:5px 0}
+/* 6 December: a word is never split to save room ("Unbe / nding" read as two
+   words); the name keeps its longest word whole and wraps between words */
+.ich-nm{overflow-wrap:break-word;padding:5px 0}
 .ich-r.sel .ich-b{background:color-mix(in srgb,var(--c,var(--accent)) 16%,transparent)}
 /* the row above the patterns: the symbols side by side, parent at the left,
    each as wide as its name. Even thirds cut "Imperium" short at a phone's
@@ -3753,7 +3755,7 @@ button.ich-b:hover{background:var(--panel-2)}
 .ich-c .ich-nm{padding:0}
 .ich-up .ich-c{flex:0 0 auto;gap:6px}
 .ich-up .ich-c .ich-g{flex-basis:18px;width:18px;height:18px}
-.ich-k{flex:0 0 auto;display:flex;align-items:center;justify-content:flex-end;min-width:var(--tap);min-height:var(--tap);
+.ich-k{flex:0 1 auto;display:flex;align-items:center;justify-content:flex-end;text-align:right;min-width:var(--tap);min-height:var(--tap);
  padding:0 2px;font-size:11px;color:var(--mid);cursor:help;border-radius:var(--r-xs)}
 /* THE ROW'S OWN PERCENT, 5 December, requirement 3 of the unify brief: a
    real figure (the row's own charge), never a caption, so it sits beside the
@@ -121698,8 +121700,16 @@ function authGone(b){
  if(b.billedElsewhere==='apple'||b.billedElsewhere==='google')
   lines.push('A plan bought through '+(b.billedElsewhere==='apple'?'the App Store':'Google Play')
    +' keeps charging until you cancel it there.');
- lines.push('Removed from our server: your email, your password, your sign in on every device, '
-  +'and everything it held under the account.');
+ /* 6 December: this said "and everything it held under the account", which
+    overclaims, because the server keeps the dated activity list named below.
+    The server's own lists are read now (index.js quitAccount in Reboot-OS):
+    removed, kept, and retrying, so a first-visit record it deleted is said as
+    deleted and one still pending is said as pending, never as kept. */
+ lines.push('Removed from our server: your email, your password and your sign in on every device.');
+ var retrying=Array.isArray(b.retrying)?b.retrying:[];
+ if(Array.isArray(b.removed)&&b.removed.indexOf('first_visit')>=0)
+  lines.push('Removed from our server: your first-visit record, which is the topic you picked, '
+   +'when you finished each step, your starter gift and the pass that joined it to the account.');
  /* the server's own names for what it kept, each said once. A name this
     build does not know is still said, in the server's word, because a thing
     kept and not mentioned is the defect this receipt exists for */
@@ -121710,6 +121720,9 @@ function authGone(b){
   payment_history:'Kept by Stripe, the company that takes the card: its own record of your past payments.'};
  (Array.isArray(b.kept)?b.kept:[]).forEach(function(k){
   if(typeof k!=='string')return;
+  if(k==='first_visit'&&retrying.indexOf(k)>=0){
+   lines.push('Not removed yet: your first-visit record. The server did not finish deleting it '
+    +'and tries again every hour until it is gone.'); return;}
   lines.push(said[k]||('Kept on our server: '+k.replace(/_/g,' ')+'.'));});
  lines.push('This record is still on this device'+(dropped?', and its plan reads Free now':'')
   +'. Delete it under Profiles to remove it here too.');
@@ -136460,5 +136473,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="012349844"></div>
+<div id="eof" hidden data-len="012350879"></div>
 </body></html>

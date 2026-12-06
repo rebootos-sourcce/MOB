@@ -1077,6 +1077,19 @@ async function door(browser, SITE, cut, giftAt) {
       && /dated list of when the account signed in and paid/i.test(deleteLocal.receipt)
       && /linked by that random account ID and with no email/i.test(deleteLocal.receipt),
     'the receipt names the first-visit record, its random account-ID link, and the dated audit data retained on the server');
+  /* 6 December: the receipt never overclaims, and reads the server's removed
+     and retrying lists (Reboot-OS index.js quitAccount) */
+  ok(!/everything it held under the account/i.test(deleteLocal.receipt),
+    'the deletion receipt does not say everything was removed while the server keeps a dated list');
+  const rcpt = await page.evaluate(() => ({
+    removed: authGone({stopped:0, kept:['activity_log'], removed:['first_visit'], retrying:[]}).lines,
+    retry: authGone({stopped:0, kept:['first_visit','activity_log'], removed:[], retrying:['first_visit']}).lines }));
+  ok(rcpt.removed.some(l => /^Removed from our server: your first-visit record/.test(l))
+      && !rcpt.removed.some(l => /Kept on our server: your first-visit record/.test(l)),
+    'a first-visit record the server deleted is said as removed, never as kept: ' + J(rcpt.removed));
+  ok(rcpt.retry.some(l => /^Not removed yet: your first-visit record/.test(l) && /every hour/.test(l))
+      && !rcpt.retry.some(l => /Kept on our server: your first-visit record/.test(l)),
+    'a first-visit delete still pending is said as pending and retried hourly, never as kept: ' + J(rcpt.retry));
   ok(/This record is still on this device/i.test(deleteLocal.receipt) && deleteLocal.rec,
     'the receipt is clear that the local record stays and remains available to delete separately');
   sv = await Q.saved();
