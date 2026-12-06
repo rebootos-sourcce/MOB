@@ -33,9 +33,10 @@ function ok(c,msg){if(c){pass++;console.log('PASS '+msg);}else{fail++;console.er
      const orow=document.querySelector('#strel .st-rlfoot .rel-fields');
      return {personal:!showOnly(),prompt:panel.querySelector('label[for="qr-text"]').textContent,ph:panel.querySelector('#qr-text').placeholder,
       /* the flag is on since 4 December: the box is open and Go is exactly
-         what qrGoReady says for what is ticked now */
-      disabled:(function(){const g=qrGoReady(CURP,stRelModel().sel.length);
-       return !panel.querySelector('#qr-text').disabled&&panel.querySelector('#qr-go').disabled===!g.ok;})(),
+         what qrGoReady says for what the box's own words reach now, 6
+         December's fix (ui/quickrelease.js, qrFoundFromText) */
+      disabled:(function(){const box=panel.querySelector('#qr-text'),g=qrGoReady(CURP,qrFoundFromText(box.value).length);
+       return !box.disabled&&panel.querySelector('#qr-go').disabled===!g.ok;})(),
       /* SPEED, PATTERNS, AUDIO, VOICE, 4 December: the ordinary row's four
          cells, its headers in its order, on its preferences, no mode buttons */
       heads:cells.map(c=>c.querySelector('.st-fldh').textContent.trim()).join(','),
@@ -69,14 +70,21 @@ function ok(c,msg){if(c){pass++;console.log('PASS '+msg);}else{fail++;console.er
      const c=[...row.querySelectorAll(':scope > .st-fld')].map(x=>x.getBoundingClientRect());
      const k=[...row.querySelectorAll('input,select')].map(x=>x.getBoundingClientRect());
      const q=panel.getBoundingClientRect();
-     /* symmetry: equal cells side by side inside the row, and the box and the
-        select at the 44px floor, level with each other */
-     return {fits:c.length>=2&&c.every(x=>x.width>0&&x.left>=r.left-1&&x.right<=r.right+1)&&c.every((x,i)=>!i||x.left>=c[i-1].right-1)
-       &&c.every(x=>Math.abs(x.width-c[0].width)<=1),
+     /* NOT EQUAL CELLS ANY MORE, 6 December, his words: "everything's too
+        tight... give things up some breathing room". The row no longer
+        stretches every cell to the same width across the panel (that
+        stretch was the crowding); each cell is its own width now, left
+        rather than spread, with one even gap between, and at the narrow
+        width wraps onto a second line rather than being forced to crowd one.
+        Still real: cells never overlap, whether beside each other or on the
+        line below, stay inside the row, the box and the select hold the
+        44px floor level with each other, and the panel never overflows. */
+     return {fits:c.length>=2&&c.every(x=>x.width>0&&x.left>=r.left-1&&x.right<=r.right+1)
+       &&c.every((x,i)=>!i||(Math.abs(x.top-c[i-1].top)<=1?x.left>=c[i-1].right-1:x.top>c[i-1].top+1)),
       touch:k.length===2&&k.every(x=>x.height>=43.5)&&Math.abs(k[0].top-k[1].top)<=1,
       row:r.width>0&&r.left>=q.left-1&&r.right<=q.right+1,overflow:panel.scrollWidth<=panel.clientWidth+1};
     });
-    ok(geometry.fits&&geometry.touch&&geometry.row&&geometry.overflow,tag+'equal cells, controls at the tap floor and level, no overflow '+JSON.stringify(geometry));
+    ok(geometry.fits&&geometry.touch&&geometry.row&&geometry.overflow,tag+'cells no longer stretched or overlapping, controls at the tap floor and level, no overflow '+JSON.stringify(geometry));
     // A horizontal bounding box can pass while a scroll parent clips the row.
     // Every preview control and the allowance must be inside the middle pane
     // and above the ordinary footer, before any scroll into view.
@@ -715,10 +723,17 @@ function ok(c,msg){if(c){pass++;console.log('PASS '+msg);}else{fail++;console.er
      qrSettle=keep;return out;});
     ok(r.go&&/usage/.test(r.why||''),tag+'flag on and the usage authority missing: Go disabled, the reason names it '+JSON.stringify(r));
     r=await ready();
-    ok(!r.go&&!r.text&&r.why===null,tag+'flag on and everything ready: Go and the box enabled '+JSON.stringify(r));
+    ok(r.go&&!r.text&&r.why===null,tag+'flag on and the box empty: Go dark, the box open, no note for an empty box '+JSON.stringify(r));
+    /* THE WORDS THEMSELVES NOW DECIDE, 6 December, P0: Go answers to what is
+       typed here, not to a list picked somewhere else (ui/quickrelease.js,
+       qrFoundFromText), so typing is what lights it. Filled before the
+       readiness check, not after, because that is the real order a person
+       meets it in. */
+    await p.fill('#qr-text','I keep bracing for the worst when my boss calls');
+    r=await ready();
+    ok(!r.go&&!r.text&&r.why===null,tag+'flag on and words typed: Go and the box enabled '+JSON.stringify(r));
     const before=await p.evaluate(()=>({left:meterBudget(CURP).left,u:CURP.meter.unique.length,runs:CURP.meter.qr.runs.length}));
     await p.evaluate(()=>{RUN.dose=25;REL_REVIEWED_CLOCK={set:function(fn){return setTimeout(fn,2);},clear:function(t){clearTimeout(t);}};});
-    await p.fill('#qr-text','I keep bracing for the worst when my boss calls');
     await p.click('#qr-go');
     await p.waitForSelector('#relqr [data-relh]',{timeout:60000});
     const live=await p.evaluate(()=>{const id=RUN.id,had=!!RUN.qrAuth&&RUN.qrAuth.runId===id;relBegin();relStep();
