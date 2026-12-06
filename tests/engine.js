@@ -14231,6 +14231,35 @@ g('AVF-S3c · a challenge done is on the record, it moves the Whole, and each of
  rec.rituals=[];
 }
 
+g('CA-00 · the crosswalk: every station, challenge source and mark once, by a stable id, with one label each');
+/* Compass and Achievements, board task ca-00. Read off the live tables, so
+   the counts printed here are the build's and nothing below types one. */
+{
+ const {XW_LABELS,xwRows,xwOf,xwIsChallenge,xwSabId,xwStationKeys,POLE_UNLOCK,SABDEF,CHALLENGE,MARKS,
+        LAW_TEACHER,BANDS,BECOMING_SAME}=E;
+ const R=xwRows(), by=l=>R.filter(r=>r.label===l);
+ ok(R.length>0&&R.every(r=>XW_LABELS.indexOf(r.label)>=0),'every row carries one of the four labels');
+ ok(new Set(R.map(r=>r.id)).size===R.length,'every id is unique');
+ const st=Object.keys(POLE_UNLOCK);
+ ok(st.every(k=>R.filter(r=>r.id==='ch:st:'+k||r.id==='st:'+k).length===1),'every key the climb opens is one row, a challenge or an alias');
+ ok(xwStationKeys().length===st.length-Object.keys(BECOMING_SAME).filter(k=>k in POLE_UNLOCK).length,'the two axes read twice are the only keys that are not stations');
+ ok(Object.keys(SABDEF).every(k=>xwIsChallenge(xwSabId(k))),'every named saboteur is a challenge');
+ ok(Object.keys(CHALLENGE).every(f=>xwIsChallenge('ch:cf:'+f)),'every fetter challenge is a challenge');
+ ok(MARKS.every(m=>(xwOf('mark:'+m.k)||{}).label==='legacy mark'),'every mark on the ladder is a legacy mark, never a challenge');
+ ok(Object.keys(LAW_TEACHER).every(n=>(xwOf('law:'+n)||{}).of==='ch:st:'+LAW_TEACHER[n]),'every law is an alias of the station it is affirmed at');
+ ok(by('alias').every(r=>xwIsChallenge(r.of)),'every alias names a challenge that is a row');
+ const sealed=[].concat(...R.filter(r=>r.kind==='seal').map(r=>r.gate.of)).sort();
+ ok(BANDS.every(b=>xwOf('seal:'+b))&&JSON.stringify(sealed)===JSON.stringify(R.filter(r=>r.kind==='station'&&r.label==='challenge').map(r=>r.id).sort()),
+  'one seal a turn, and the seals together hold every station once');
+ ok(xwSabId('hyper vigilant')==='ch:sab:hyper_vigilant','a saboteur id is spelled the way the Ritual page spells its tile, spaces to underscores');
+ ok(by('challenge').every(r=>r.id.indexOf('ch:')===0),'every challenge id is the key its done days sit under on the record');
+ ok(by('research only').every(r=>!xwIsChallenge(r.id)),'nothing research only is a challenge');
+ ok(xwOf('nothing')===null&&xwOf(5)===null,'an unknown id is null');
+ console.log('     read off the run: '+XW_LABELS.map(l=>l+' '+by(l).length).join(', ')
+  +'; stations '+R.filter(r=>r.kind==='station'&&r.label==='challenge').length+', saboteurs '+R.filter(r=>r.kind==='saboteur').length
+  +', fetters '+R.filter(r=>r.kind==='fetter').length+', marks '+R.filter(r=>r.kind==='mark').length);
+}
+
 g('AVF-22 · the monthly look answers continue, adjust or complete, and complete never comes due again');
 {
  const {avatarBlank,avatarDue,avatarDaysLeft,avatarReview,avatarComplete,avatarDone,AV_MONTH}=E;

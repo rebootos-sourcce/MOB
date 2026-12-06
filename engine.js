@@ -5784,6 +5784,109 @@ var HARM_IC={
  E75:'M3 3h18v18H3z M6.5 12c2-3.5 9-3.5 11 0-2 3.5-9 3.5-11 0 M11 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0',
  /* a square turned true inside the frame, and its centre. the state every law points to. */
  E76:'M3 3h18v18H3z M12 6l6 6-6 6-6-6z M10.5 12a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0'};
+/* ============================================================
+   THE CROSSWALK, Compass and Achievements, Phase 0 (board task ca-00),
+   6 December.
+
+   WHY THIS EXISTS. Three tables each name a thing a person can work toward,
+   and until tonight nothing said which of them was the same thing under two
+   names. The Compass climb draws stations off POLE_UNLOCK and LAW_TEACHER
+   (engine/data/compass.js) and keeps a three part seal per teacher. The
+   Ritual page offers challenges off SABDEF (engine/data/kb.js) and CHALLENGE
+   (engine/data/affirm.js) and marks their days on the record through
+   ritChalMark. The marks ladder awards MARKS (engine/ladder.js). The V3
+   handoff counted these from its own documents and its numbers were not the
+   code's: it knew three mark families where MARKS carries four. So every
+   row here is read off the live table at call time and nothing is typed.
+   A count anybody wants is the length of what xwRows returns, on the build
+   in hand.
+
+   ONE LABEL PER ROW, and the label is the whole decision:
+     challenge      an earnable target with five levels of done days, one id
+                    on the record (ch:<src>:<key>, the row ritChalMark writes)
+     legacy mark    a mark that keeps its old rule, never a challenge: every
+                    MARKS row, and each turn's seal on the climb, which closes
+                    when every teacher on that turn is sealed
+     alias          another name for a challenge that is already a row here,
+                    with of naming it. AW and BO are the perception and light
+                    axes read a second time (BECOMING_SAME), and a law is
+                    affirmed at its teacher's station (LAW_TEACHER), so it is
+                    part of that challenge and never a second one
+     research only  material that may be read and is never earned. The
+                    handoff's registry records (the 30, the 23 and the 38:
+                    Inferno, shadow, teacher opposite) are not in this
+                    repository at all, searched 6 December, so this label has
+                    no row today. XW_RESEARCH is where one goes, and a row
+                    there can never become a target, because achievementsRead
+                    reads only challenge and legacy mark rows.
+
+   The ids are identity, like TAB integers: a challenge's id is the key its
+   done days sit under on the record, so a renamed teacher keeps its id and
+   a reordered table moves nothing.
+
+   Data, and pure. Every function reads its tables when called, never at
+   load, because MARKS is defined by engine/ladder.js, which loads after the
+   data. Host free like everything under engine/.
+   ============================================================ */
+var XW_LABELS=['challenge','legacy mark','alias','research only'];
+/* append only. See the header: empty because the registries are not here. */
+var XW_RESEARCH=[];
+/* the challenge id a source key takes on the record. One spelling, used by
+   the Ritual page's tiles (ritChallenge, ui/ritcal.js) and by this table, so
+   a saboteur's key with a space in it is the same id on both. */
+function xwSabId(key){return 'ch:sab:'+String(key).replace(/\s+/g,'_');}
+function xwFetterId(f){return 'ch:cf:'+f;}
+function xwStationId(k){return 'ch:st:'+k;}
+/* the climb's stations are every key POLE_UNLOCK opens, less the two that
+   are an axis read twice. BECOMING_SAME names those two, so the climb and
+   the recipes agree on which they are. */
+function xwStationKeys(){
+ var same=(typeof BECOMING_SAME==='object'&&BECOMING_SAME)||{};
+ return Object.keys(POLE_UNLOCK).filter(function(k){return !same[k];});}
+function xwRecipeIds(k){
+ var R=(typeof recipeOf==='function')?recipeOf(k):null;
+ return R?R.rituals.map(function(x){return x.id;}):null;}
+function xwRows(){
+ var out=[], same=(typeof BECOMING_SAME==='object'&&BECOMING_SAME)||{};
+ xwStationKeys().forEach(function(k){
+  out.push({id:xwStationId(k), label:'challenge', kind:'station', nm:climbNameOf(k),
+   seat:compassClimbSeat(k), recipe:xwRecipeIds(k), gate:{kind:'cq', at:POLE_UNLOCK[k]},
+   src:'POLE_UNLOCK.'+k});});
+ Object.keys(same).forEach(function(k){
+  if(!Object.prototype.hasOwnProperty.call(POLE_UNLOCK,k))return;
+  out.push({id:'st:'+k, label:'alias', kind:'station', of:xwStationId(same[k]), nm:climbNameOf(k),
+   seat:compassClimbSeat(k), recipe:xwRecipeIds(k), gate:{kind:'cq', at:POLE_UNLOCK[k]},
+   src:'BECOMING_SAME.'+k});});
+ SI.forEach(function(s){
+  var t=LAW_TEACHER[s.nm]; if(!t)return;
+  var bd=compassBandOf(s.b);
+  out.push({id:'law:'+s.nm, label:'alias', kind:'law', of:xwStationId(t), nm:s.nm, seat:s.b,
+   recipe:xwRecipeIds(t), gate:{kind:'cq', at:bd?bd.lo:null}, src:'LAW_TEACHER.'+s.nm});});
+ BANDS.forEach(function(b){
+  var bd=compassBandOf(b), last=BANDS.indexOf(b)===BANDS.length-1;
+  var of=xwStationKeys().filter(function(k){var q=POLE_UNLOCK[k]; return q>=bd.lo&&(q<bd.hi||last);})
+   .map(xwStationId);
+  out.push({id:'seal:'+b, label:'legacy mark', kind:'seal', nm:b+' seal', seat:b, recipe:null,
+   gate:{kind:'seal', of:of}, src:'clSvg band seal'});});
+ if(typeof SABDEF!=='undefined')Object.keys(SABDEF).forEach(function(k){
+  out.push({id:xwSabId(k), label:'challenge', kind:'saboteur', nm:k, seat:null, recipe:null,
+   gate:{kind:'days'}, src:'SABDEF.'+k, code:SABDEF[k].c});});
+ if(typeof CHALLENGE!=='undefined')Object.keys(CHALLENGE).forEach(function(f){
+  out.push({id:xwFetterId(f), label:'challenge', kind:'fetter', nm:f, seat:null, recipe:null,
+   gate:{kind:'days'}, src:'CHALLENGE.'+f});});
+ if(typeof MARKS!=='undefined')MARKS.forEach(function(m){
+  out.push({id:'mark:'+m.k, label:'legacy mark', kind:'mark', nm:m.nm, seat:m.b, recipe:null,
+   gate:{kind:'test'}, src:'MARKS.'+m.k, fam:m.fam});});
+ XW_RESEARCH.forEach(function(r){out.push(Object.assign({}, r, {label:'research only'}));});
+ return out;}
+/* one row by id, or null */
+function xwOf(id){
+ if(typeof id!=='string')return null;
+ var rows=xwRows();
+ for(var i=0;i<rows.length;i++)if(rows[i].id===id)return rows[i];
+ return null;}
+/* a challenge id the crosswalk knows, and only a challenge */
+function xwIsChallenge(id){var r=xwOf(id); return !!(r&&r.label==='challenge');}
 /* GENERATED by tools/regen-archetype-domain.cjs. Do not edit: regenerate.
  * Reboot-OS c58058c30c146cf0aaf3066144826b44e658d5c8 (origin/main), canon_ARCHDOM, 18 rows, canon.py sha f05965de2f9fdbe3.
  * Blobs: ARCHDOM.json cc2cec977528, manifest.json 9cc010fac9b4, 0001_canon.sql c1dd46a58836, 32_story.js 0dcef8bd85e2, canon.json 227eabd23ae4.
@@ -42539,6 +42642,29 @@ if(typeof module!=='undefined'&&module.exports){
   tlCapture:tlCapture, tlValidate:tlValidate, tlWeeks:tlWeeks,
   rcptRead:rcptRead, rcptWhy:rcptWhy, rcptWrite:rcptWrite, rcptOf:rcptOf, rcptLive:rcptLive,
   rcptRestore:rcptRestore, rcptForget:rcptForget});}
+/* ============================================================
+   ACHIEVEMENTS, THE ENGINE HALF. Compass and Achievements, Phases 0 and 1
+   of the board module of that name, 6 December.
+
+   THE LOOP IN ONE LINE, the board's: choose a pattern, do its work on days
+   you pick, and each finished level lights a mark that never goes dark.
+
+   WHY A MODULE OF ITS OWN, LAST IN THE ENGINE. Everything here reads tables
+   other modules define (MARKS in ladder.js, the challenge rows in
+   practice.js, the crosswalk in engine/data/crosswalk.js), and it adds to
+   the export contract with Object.assign after export.js has written it,
+   so nothing here edits the contract's own literal. The points ledger is a
+   separate module with a separate field (engine/progress.js, p.progress)
+   and a separate seat; nothing in this file pays or counts a point.
+
+   Pure, host free, and the caller passes the moment.
+   ============================================================ */
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
+ XW_LABELS:XW_LABELS, XW_RESEARCH:XW_RESEARCH, xwRows:xwRows, xwOf:xwOf, xwIsChallenge:xwIsChallenge,
+ xwSabId:xwSabId, xwFetterId:xwFetterId, xwStationId:xwStationId, xwStationKeys:xwStationKeys,
+ /* two source tables the crosswalk reads that the contract never carried,
+    so a headless check had no route to compare against them */
+ CHALLENGE:CHALLENGE, BECOMING_SAME:BECOMING_SAME});
 /* ============================================================
    THE FUNNEL/QUIZ SELF-REPORT STATEMENTS. The pre-account quiz asks one
    first-person statement per law, per archetype and per self-reported
