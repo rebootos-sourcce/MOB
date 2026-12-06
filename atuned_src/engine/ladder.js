@@ -495,6 +495,11 @@ function ladderRead(p,now){
  var l=ledgerRead(p,now), s=streakRead(p,now), got=[], left=[];
  MARKS.forEach(function(m){
   var ok=false; try{ok=!!m.t(l,s,p);}catch(e){ok=false;}
+  /* A MARK EARNED STAYS EARNED, 6 December (ca-15, engine/achieve.js). A
+     state mark was read off the record each time and went dark when its
+     axis fell back; the save that finds a mark true now writes its receipt,
+     and a receipt counts as earned whatever the test reads today. */
+  if(!ok&&typeof achHas==='function'&&achHas(p,'mark:'+m.k))ok=true;
   (ok?got:left).push(m);});
  var by={}; got.forEach(function(m){by[m.fam]=(by[m.fam]||0)+1;});
  var lead=null, best=-1;
@@ -688,6 +693,10 @@ function ladderKeep(had,came,now){
    .forEach(function(k){if(typeof k==='string'&&!seen[k]){seen[k]=1; u.push(k);}});
   km.unique=u;
   if(typeof hm.lines==='number'&&!(km.lines>=hm.lines))km.lines=hm.lines;}
+ /* and every receipt either copy holds (ca-15), so a copy that came
+    without them never takes a mark back */
+ if(had&&had.achieve&&typeof achMerge==='function'){
+  var am=achMerge(had.achieve,kept.achieve); if(am)kept.achieve=am;}
  var was={}, lost=[];
  ladderRead(had,now).earned.forEach(function(m){was[m.k]=1;});
  var got={}; ladderRead(kept,now).earned.forEach(function(m){got[m.k]=1;});

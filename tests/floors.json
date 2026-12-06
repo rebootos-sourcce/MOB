@@ -1,5 +1,6 @@
 {
   "about": [
+    "Raised 6 December: insharm 33 to 40, read off three clean runs of tests/insharm.js on the profile switch fix (40 passed, 0 failed each). The four new PROFILE checks drive the real profile picker: a blank with no reading falls silent, the next person's field sounds with no reload, and Lance 15 comes back. On the build before the fix the two after the blank failed, his own report that the audio needed a page restart.",
     "Added 6 December: relsignals 27, for tests/relsignals.js (the Release board's last three: the five-rung nerve mark and one size on every Imprints pill, a pick lighting what a computed saboteur holds with it, one commit repainting every panel, one imprint carried from the bank to the results). Read off a local run under tools/gate-lock.sh on this change: 27 passed, 0 failed. Against main's build before it (e5bf61de) it read 6 passed, 21 failed. Wired into deploy.yml's gates-report matrix and tools/workflow-lint.py's table in the same change.",
     "Added 5 December: avstage3c 22, for tests/avstage3c.js (Avatar Stage 3c: a challenge done through the real Flow tile lands on the record, moves wholeDays and the Whole, and level one is one CQ point; the device day moves across once; the Imprints avatar sort; Complete on the monthly look). Read off a clean local run under tools/gate-lock.sh, 22 passed, 0 failed. Its challenge block was run against main's build first: 4 passed, 10 failed, the day never reached the record and the Whole never moved. Wired into deploy.yml and tools/workflow-lint.py in the same change.",
     "Raised 5 December: srcchat 215 to 232, with the place a person says moving the charge there and the release asking which addresses fit (PLACE MOVES, tests/srcchat.js; storyPlace, engine/sniff.js; stRelModel, ui/storyui.js). Read off a local run under tools/gate-lock.sh on this change rebased onto main 31330944: 232 passed, 0 failed. Seven of the 17 are this change's own section, red on the build before it (the entry had no placed, every address stayed at the solar plexus, three came up ticked); the other ten came with the ask-where change at 7b81e707, whose run read 225, and were inside the old slack.",
@@ -183,7 +184,8 @@
     "Added 4 December: srcline 161 and srclinepage 25, Stage 5 of the Source AI Companion plan, one check on every Source AI line. Read off clean local runs of tests/srcline.js (161 passed, 0 failed) and tests/srclinepage.js (25 passed, 0 failed) on branch sourceai-stage5-linecheck-20261204 off main 3854e2a4. Both checked against the build before this change first: srcline throws on main's engine (no srcVetLine there), srclinepage fails at FIXED by name (no srcLineOk), and two mutants of the line check, one rule switched off each, fail srcline at that rule.",
     "Added 5 December: srcmodel 113 and srcmodelpage 50, Stage 7 of the Source AI Companion plan, Source AI's written replies (engine/srcmodel.js, ui/storyui.js srcModelAsk, ui/auth.js authTalk; the route is reboot-os atuned/server/src/talk.js). Read off clean local runs of tests/srcmodel.js (113 passed, 0 failed) and tests/srcmodelpage.js (50 passed, 0 failed, twice in a row under tools/gate-lock.sh) on branch srcai-stage7-model-20261205 off main 910ab15b. Each checked against a known bad case first, in its own file: a strip that only removes the name as typed leaks on 11 of 16 named sentences, and a page whose send skips the strip, and one whose consent defaults to yes, each fail by name.",
     "Raised 6 December: engine 8585 to 9046. Several rounds landed the same night (Ritual's reframe switch, Compass and Achievements ca-pts-scheme/ca-01/ca-02, the points engine, and others), each adding real checks, and the floor fell behind by more than its slack, failing gates-fast on commit 3c52c4d7 (run 47623413496): 9046 passed, 0 failed, 461 above the floor of 8585. Read directly off that run, not guessed.",
-    "Added 6 December: achclimb 13 and fieldwash 18, two real-browser gates that landed on main (commits 5724f94c and 16ddfd27) wired into deploy.yml's gates-browser matrix but missing from both this file and tools/workflow-lint.py's own registry, failing tools/orphans.js and then R2 in turn, the same two-step miss srclinepage and srcmodelpage already made once each. Read off the real runs: achclimb 13 passed 0 failed (job 146030565261), fieldwash 18 passed 0 failed (job 146030565353)."
+    "Added 6 December: achclimb 13 and fieldwash 18, two real-browser gates that landed on main (commits 5724f94c and 16ddfd27) wired into deploy.yml's gates-browser matrix but missing from both this file and tools/workflow-lint.py's own registry, failing tools/orphans.js and then R2 in turn, the same two-step miss srclinepage and srcmodelpage already made once each. Read off the real runs: achclimb 13 passed 0 failed (job 146030565261), fieldwash 18 passed 0 failed (job 146030565353).",
+    "Raised 6 December, same night: achclimb 13 to 29. The Compass and Achievements work kept landing real checks on the same file within the hour, and the floor fell behind again, failing gates-fast on commit 315b5043: 29 passed, 0 failed, 16 above the floor of 13. Read directly off that run."
   ],
   "expected_red_max": {
     "engine": 0,
@@ -233,7 +235,7 @@
     "loopui": 50,
     "sumtalk": 34,
     "vocab": 17,
-    "achclimb": 13,
+    "achclimb": 29,
     "fieldwash": 18,
     "personas-tier": 44,
     "examples-showonly": 935,
@@ -290,7 +292,7 @@
     "quick-release-compose": 2145,
     "quick-release-usage": 17,
     "quick-release-browser": 103,
-    "insharm": 33,
+    "insharm": 40,
     "srcmodel": 145,
     "srcmodelpage": 62
   },

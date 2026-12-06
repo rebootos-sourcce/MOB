@@ -62,6 +62,53 @@ const ok=(c,m)=>{if(c){P++;console.log('  ok    '+m);}else{F++;console.log('  FA
  const ex=await p.evaluate(()=>{const sw=S.who; S.who=1; const n=(CURP.achieve||{marks:[]}).marks.length;
   const r=clSeal('CH','aff'); S.who=sw; return {r:r, n:n, m:(CURP.achieve||{marks:[]}).marks.length};});
  ok(ex.r===false&&ex.n===ex.m,'a record that is not the person\'s own is refused and nothing is written');
+ /* 4. TAKE IT ON (ca-13): only by a press, a day through the one writer,
+    and pausing keeps every day and refuses a new one */
+ const st=()=>p.evaluate(()=>{const e=(CURP.achieve&&CURP.achieve.enrol||[]).find(x=>x.id==='ch:st:CH');
+  const r=(CURP.practice.chal||[]).find(x=>x.id==='ch:st:CH');
+  return {st:e?e.st:null, days:r?r.did.slice():[], stat:(document.getElementById('status')||{}).textContent||''};});
+ await p.evaluate(()=>{clPress('CH');}); await p.waitForTimeout(600);
+ ok((await st()).st===null,'opening the card took nothing on: only a press does');
+ const press=async sel=>{const el=await p.$(sel); if(!el)return false; await el.click(); await p.waitForTimeout(700); return true;};
+ ok(await press('[data-clen="enrol"]'),'the card offers Take it on');
+ let s1=await st();
+ ok(s1.st==='on'&&/Taken on/.test(s1.stat),'pressed, it is taken on: '+s1.stat);
+ if(process.env.SHOTS){await p.screenshot({path:process.env.SHOTS+'/card-on-1600.png'});}
+ ok(await press('[data-cldo]'),'the card offers today\'s mark');
+ s1=await st();
+ ok(s1.days.length===1,'the day went through the one writer onto the challenge row: '+JSON.stringify(s1.days));
+ ok(await press('[data-clen="pause"]'),'the card offers Pause');
+ const s2=await st();
+ ok(s2.st==='paused'&&JSON.stringify(s2.days)===JSON.stringify(s1.days)&&/kept/.test(s2.stat),'paused, and every day is kept: '+s2.stat);
+ const refused=await p.evaluate(()=>ritChalMark('st:CH'));
+ const s3=await st();
+ ok(refused===false&&JSON.stringify(s3.days)===JSON.stringify(s1.days)&&/Paused/.test(s3.stat),'while paused the one writer refuses a day by name: '+s3.stat);
+ if(process.env.SHOTS){await p.screenshot({path:process.env.SHOTS+'/card-paused-1600.png'});}
+ ok(await press('[data-clen="resume"]')&&(await st()).st==='on','Resume puts it back on');
+ ok(await press('[data-clen="complete"]')&&(await st()).st==='done','Complete closes it');
+ ok(!!(await p.$('[data-clen="enrol"]'))&&(await st()).days.length===1,'a completed challenge can be taken on again, and its days are still there');
+ const d3=await disk();
+ ok(d3&&(d3.enrol||[]).some(x=>x.id==='ch:st:CH'&&x.st==='done'),'what was taken on is on disk');
+ /* 5. AFTER THE FIFTH LEVEL (ca-16): one recipe offered, added through
+    ritRecipeAdd by the press, and nothing written until it is pressed */
+ await p.evaluate(()=>{const d=pracDay(Date.now()), n=CHAL_RULES[CHAL_RULE][CHAL_RULES[CHAL_RULE].length-1];
+  CURP.practice.chal=[{id:'ch:st:CH', did:Array.from({length:n},(_,i)=>d-n+1+i)}]; pSave(); clPress('CH');});
+ await p.waitForTimeout(700);
+ const plans0=await p.evaluate(()=>JSON.stringify((CURP.practice&&CURP.practice.plans)||[]));
+ const keep=await p.$('.cl-card [data-clrc]:not(.cl-rcb)');
+ ok(!!keep&&/Keep it going/.test(await keep.textContent()),'at the fifth level the card offers one recipe to keep it going');
+ const plans1=await p.evaluate(()=>JSON.stringify((CURP.practice&&CURP.practice.plans)||[]));
+ ok(plans0===plans1,'drawing the offer wrote nothing, so not pressing it changes nothing');
+ if(process.env.SHOTS){await p.evaluate(()=>{const s=[...document.querySelectorAll('.cl-card .cl-sec')].find(x=>x.textContent==='The challenge'); if(s)s.scrollIntoView({block:'center'});});
+  await p.waitForTimeout(300); await p.screenshot({path:process.env.SHOTS+'/card-keep-1600.png'});}
+ if(keep){await keep.click(); await p.waitForTimeout(900);}
+ const after5=await p.evaluate(()=>({n:((CURP.practice&&CURP.practice.plans)||[]).length, on:!!document.querySelector('.cl-card .cl-mks [data-clgo]'),
+  rings:(document.querySelector('.cl-card .rv-lv')||{querySelectorAll:()=>[]}).querySelectorAll('.rv-lvon').length}));
+ ok(after5.n>JSON.parse(plans0).length&&after5.on,'pressed, the recipe is on the week and the card says so: '+JSON.stringify(after5));
+ ok(after5.rings===5,'five rings, and no sixth: '+after5.rings);
+ if(process.env.SHOTS){
+  await p.setViewportSize({width:390,height:844}); await p.evaluate(()=>{clPress('CH');}); await p.waitForTimeout(900);
+  const card=await p.$('.cl-card'); if(card)await card.screenshot({path:process.env.SHOTS+'/card-390.png'});}
  ok(!errs.length,'no page errors: '+JSON.stringify(errs));
  await b.close();
  console.log('\n===== '+P+' passed, '+F+' failed =====');
