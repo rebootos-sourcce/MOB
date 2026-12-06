@@ -338,6 +338,8 @@ def _close(s, i):
 
 
 _NC_KEY = re.compile(r'[A-Za-z_$][\w$]*')
+_NC_LAZY = re.compile(r"get\s+([A-Za-z_$][\w$]*)\s*\(\s*\)\s*\{\s*return\s+onFirstRead\(\s*this\s*,"
+                      r"\s*'\1'\s*,\s*function\s*\(\s*\)\s*\{\s*return\s*\{")
 
 
 def _members(s, i):
@@ -351,6 +353,26 @@ def _members(s, i):
             j = _js_skip(s, i)
             key = s[i + 1:j - 1]
         else:
+            # A VALUE COMPILED ON FIRST READ, 6 December. DESCENT's content
+            # became get content(){return onFirstRead(this,'content',
+            # function(){return {...};});} so the browser compiles it only
+            # when read (engine/data/compass.js). It is still the same
+            # literal, so the walk reads the object the getter returns, and
+            # only in exactly this shape: anything else still ends the walk.
+            g = _NC_LAZY.match(s, i)
+            if g:
+                a = s.index('{', g.end() - 1)
+                b = _close(s, a)
+                end = _close(s, s.index('{', i + len('get ')))
+                if b < 0 or end < 0:
+                    return out
+                out.append((g.group(1), a, b))
+                i = _ws(s, end)
+                if i < n and s[i] == ',':
+                    i = _ws(s, i + 1)
+                elif i < n and s[i] != '}':
+                    return out
+                continue
             m = _NC_KEY.match(s, i)
             if not m:
                 return out
