@@ -14310,6 +14310,77 @@ g('CA-02 · a Compass station is a challenge row on the same list, so one writer
  ok(chalRows(b).length===1&&chalLevel(chalRows(b)[0])===0,'and climbs its levels by the same table');
 }
 
+g('CA-10 · receipts on the record: absent until written, append only, refused by name, outside undo, settled in the save');
+/* PR 259's receipt half on its own field, p.achieve, beside the points
+   ledger's p.progress and never inside it. */
+{
+ const {achBlank,achValidate,achApply,achSettle,achWhy,achHas,achKind,achTry,ACH_SOURCES,ACH_LEGACY,
+        blankProfile,validateProfile,pImport,pSave,bindStore,PKEY,MARKS}=E;
+ const mem={}; bindStore(k=>mem[k]===undefined?null:mem[k],(k,v)=>{mem[k]=String(v);},k=>{delete mem[k];});
+ const NOW=Date.parse('2026-12-05T12:00:00Z'), iso=new Date(NOW).toISOString();
+ const R=(k,o)=>Object.assign({k:k,at:iso,v:1,ev:['x:1']},o||{});
+ ok(JSON.stringify(achBlank())==='{"v":1,"marks":[]}','the blank is a version and an empty list');
+ ok(!('achieve' in blankProfile('a')),'a blank record carries no achieve key');
+ const v0=validateProfile(JSON.parse(JSON.stringify(blankProfile('older'))));
+ ok(v0.ok&&!('achieve' in v0.profile),'an older record reads back with no achieve key, exactly as it went in');
+ ok(achKind('mark:'+MARKS[0].k)==='mark'&&achKind('lv:1:ch:cf:Fear')==='level'&&achKind('seal:CH:rel')==='seal','three kinds, each read off its own table');
+ const b=blankProfile('receipts'); b.achieve={v:1, marks:[R('mark:'+MARKS[0].k),R('lv:1:ch:cf:Fear',{at:null}),R('seal:CH:rel',{at:null,ev:[ACH_LEGACY]})]};
+ const v1=validateProfile(JSON.parse(JSON.stringify(b)));
+ ok(v1.ok&&JSON.stringify(v1.profile.achieve)===JSON.stringify(b.achieve),'a record with receipts round trips through the boundary');
+ const refuse=(a,why,re)=>{const x=blankProfile('bad'); x.achieve=a; const v=validateProfile(JSON.parse(JSON.stringify(x)));
+  ok(!v.ok&&v.errs.some(m=>re.test(m)),'refused by name: '+why+' '+JSON.stringify(v.errs||[]).slice(0,120));};
+ refuse({v:1,marks:[],points:3},'a score',/points is not held/);
+ refuse({v:1,marks:[],total:3},'a total',/total is not held/);
+ refuse({v:1,marks:[],extra:1},'a key nobody named',/may not carry extra/);
+ refuse({v:2,marks:[]},'a version this build cannot read',/version/);
+ refuse({v:1,marks:[R('mark:nobody')]},'a mark nobody defines',/names nothing/);
+ refuse({v:1,marks:[R('lv:6:ch:cf:Fear')]},'a sixth level',/names nothing/);
+ refuse({v:1,marks:[R('seal:AW:rel')]},'a seal on an axis read twice',/names nothing/);
+ refuse({v:1,marks:[R('seal:CH:rel'),R('seal:CH:rel')]},'one thing written twice',/twice/);
+ refuse({v:1,marks:[R('seal:CH:rel',{at:'yesterday'})]},'a date that is not one',/not a date/);
+ refuse({v:1,marks:[R('seal:CH:rel',{v:0})]},'a rule version of nothing',/rule version/);
+ refuse({v:1,marks:[R('seal:CH:rel',{ev:'x'})]},'evidence that is not a list',/evidence/);
+ refuse({v:1,marks:[R('seal:CH:rel',{n:1})]},'a receipt key nobody named',/may not carry n/);
+ /* the write */
+ const p={achieve:{v:1,marks:[R('seal:CH:rel')]}};
+ const a1=achApply(p,{marks:[R('seal:CH:rit')]});
+ ok(a1.ok&&a1.achieve.marks.map(x=>x.k).join()==='seal:CH:rel,seal:CH:rit','the write appends after what is there');
+ ok(p.achieve.marks.length===1,'and never touches the record it was handed');
+ ok(!achApply(p,{marks:[R('seal:CH:rel')]}).ok,'a key already written is refused, not written again');
+ ok(!achApply(p,{marks:[],drop:['seal:CH:rel']}).ok,'there is no remove path');
+ ok(achApply({},{marks:[]}).ok&&achHas(p,'seal:CH:rel')&&!achHas(p,'seal:CH:aff'),'a record with no receipts takes its first, and achHas reads one');
+ ok(achSettle(blankProfile('s'),NOW).marks.length===ACH_SOURCES.reduce((n,s)=>n+s(blankProfile('s'),NOW,{}).length,0),'settle writes exactly what its sources say is due');
+ /* why */
+ const w=achWhy(b,'seal:CH:rel',NOW);
+ ok(w.kind==='seal'&&w.rows.length===1&&w.rows[0].status==='legacy','a receipt moved off the browser says legacy, never present');
+ ok(achWhy(b,'seal:PO:rel',NOW).receipt===null,'no receipt, no why');
+ /* THE SAVE SETTLES, through the real store, and a refused write takes it back */
+ const rec=pImport(JSON.stringify(blankProfile('receipt save')));
+ ok(pSave()&&!('achieve' in JSON.parse(mem[PKEY]).find(x=>x.id===rec.id)),'with nothing due, the save writes no achieve key: absent until written');
+ const src=(q,now,have)=>have['seal:CH:rel']?[]:[{k:'seal:CH:rel',at:null,v:1,ev:['x:1']}];
+ ACH_SOURCES.push(src);
+ try{
+  ok(pSave(),'the save lands');
+  const disk=JSON.parse(mem[PKEY]).find(x=>x.id===rec.id);
+  ok(disk.achieve&&disk.achieve.marks.length===1&&disk.achieve.marks[0].k==='seal:CH:rel','a receipt due is settled into the same write');
+  ok(pSave()&&JSON.parse(mem[PKEY]).find(x=>x.id===rec.id).achieve.marks.length===1,'settling again writes nothing new');
+  /* a refused write */
+  const rec2=pImport(JSON.stringify(blankProfile('receipt refused')));
+  bindStore(k=>mem[k]===undefined?null:mem[k],()=>{throw new Error('full');},k=>{delete mem[k];});
+  ok(!pSave()&&!('achieve' in rec2),'a refused write puts the receipts back, so memory never holds one the disk was not given');
+  bindStore(k=>mem[k]===undefined?null:mem[k],(k,v)=>{mem[k]=String(v);},k=>{delete mem[k];});
+  /* a source that throws never costs the write */
+  ACH_SOURCES.push(()=>{throw new Error('bad source');});
+  ok(pSave(),'a settle that throws never costs the person their write');
+  ACH_SOURCES.pop();
+  /* undo never reaches it */
+  E.current().achieve=JSON.parse(JSON.stringify(rec.achieve||{v:1,marks:[]}));
+  const before=JSON.stringify(E.current().achieve);
+  E.undoPush('a test step'); E.current().achieve.marks.push({k:'seal:CH:aff',at:null,v:1,ev:['x:1']}); E.undoPop();
+  ok(JSON.stringify(E.current().achieve)!==before&&E.current().achieve.marks.some(x=>x.k==='seal:CH:aff'),'an undo leaves receipts as they are: they are outside undo by construction');
+ } finally { ACH_SOURCES.splice(ACH_SOURCES.indexOf(src),1); }
+}
+
 g('AVF-22 · the monthly look answers continue, adjust or complete, and complete never comes due again');
 {
  const {avatarBlank,avatarDue,avatarDaysLeft,avatarReview,avatarComplete,avatarDone,AV_MONTH}=E;
