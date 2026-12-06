@@ -50,11 +50,19 @@ const ok=(c,m)=>{if(c){P++;console.log('  ok    '+m);}else{F++;console.log('  FA
   stat:(document.getElementById('status')||{}).textContent||''}));
  await p.evaluate(()=>{RIT.sel={}; RIT.order=[]; RIT.add=false; RIT.edit=null; setTab(TAB.RITUAL); ritRender();});
  await p.waitForTimeout(1500);
+ const tick0=await p.$('.rv-tchal [data-act="did"][aria-pressed="false"]');
+ ok(!!tick0,'a challenge tile with its done tick is on the Flow tab');
+ if(!tick0){console.log(JSON.stringify(errs));await b.close();console.log('\n===== '+P+' passed, '+F+' failed =====');process.exit(1);}
+ const id=await tick0.getAttribute('data-id');
+ /* LEVEL ONE IS NOT ONE DAY SINCE 6 DECEMBER (ca-01): it is the first row of
+    the level table, CHAL_RULES. So the challenge is put one done day short of
+    it, on earlier days, read off the table and never typed, and the one press
+    below is the day that crosses it. */
+ await p.evaluate(id=>{const d=pracDay(Date.now()), n=CHAL_RULES[CHAL_RULE][0]-1;
+  CURP.practice.chal=[{id:'ch:'+id, did:Array.from({length:n},(_,i)=>d-n+i)}]; pSave(); ritRender();},id);
+ await p.waitForTimeout(800);
  const before=await read();
- const tick=await p.$('.rv-tchal [data-act="did"][aria-pressed="false"]');
- ok(!!tick,'a challenge tile with its done tick is on the Flow tab');
- if(!tick){console.log(JSON.stringify(errs));await b.close();console.log('\n===== '+P+' passed, '+F+' failed =====');process.exit(1);}
- const id=await tick.getAttribute('data-id');
+ const tick=await p.$('.rv-tchal [data-act="did"][data-id="'+id+'"]');
  await tick.scrollIntoViewIfNeeded(); await tick.click(); await p.waitForTimeout(800);
  const after=await read();
  ok(after.chal!=='null'&&after.chal.indexOf('ch:'+id)>=0,'the press put the day on the record, under ch:'+id+': '+after.chal);

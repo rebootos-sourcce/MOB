@@ -9965,8 +9965,11 @@ var UNPACK_BASE={
  'cleared':'Cleared is the share of the weight this point held when you wrote its story that has gone since.',
  'held':'Held counts the addresses at this point carrying a weight of four or more.',
  /* A CHALLENGE'S FIVE LEVELS, ruled 3 December, built 5 December (AVF-S3c).
-    The rings on a challenge's tile and in its pop-up ask this by name. */
- 'challenge:level':'A level is one day you did the challenge, up to five, and each level adds one point to your coherence.',
+    The rings on a challenge's tile and in its pop-up ask this by name. It
+    said one day a level until 6 December, when the level table moved to
+    done days at 7, 14, 21, 28 and 42 (CHAL_RULES, engine/practice.js), and
+    tests/engine.js CA-01 holds these numbers to that row. */
+ 'challenge:level':'A level comes with the days you did the challenge, not in a row, at 7, 14, 21, 28 and 42, and each level adds one point to your coherence.',
  /* THE CHILD EMOTIONS' LEVEL OF THE STACK, 18 November. The five-tab row printed
     this sentence as the first tab's tooltip, in ui/ui.js, as a literal that
     stood nowhere else. The tabs are gone ("Let's unnest them") and the sentence
@@ -27148,12 +27151,35 @@ function practicePlansCheck(errs,path,v,cap,one){
    read off the days and never stored, so a day taken back takes its level
    back with it and nothing can drift.
 
+   THAT PICK IS REPLACED, 6 December, by his 5 December rule in the V3
+   handoff: five levels across one challenge of 35 to 56 days, not five in
+   five days. One level a day climbed a whole challenge in a working week,
+   which is a streak in all but name. THE TEAM'S PICK, flagged on the board
+   (ca-01) for him to catch live: a level is a count of done days, not in a
+   row, at 7, 14, 21, 28 and 42, which is the handoff's own 42 day fixture.
+   Not in a row because nothing here punishes a missed day (DESIGN-ladder,
+   no streak). His 3 December words still stand untouched: one CQ point a
+   level, so a full challenge is still five points.
+
+   ONE TABLE, APPEND ONLY. A row is a rule version, its index, and a change
+   is a new row and CHAL_RULE moved to it, never an edit to a row, because a
+   challenge a person has taken on keeps the rule it was chosen under
+   (achEnrol pins r, engine/achieve.js). The gloss's numbers are held to this
+   row by tests/engine.js, so the hover cannot drift from the rule.
+
    Not in practiceBlank, the meter's rule for a field added late: it appears
    once written, so every older record reads back exactly as it went in.
    ============================================================ */
-var CHAL_LEVELS=5;
+var CHAL_RULES=[null,[7,14,21,28,42]];
+var CHAL_RULE=1;
+var CHAL_LEVELS=CHAL_RULES[CHAL_RULE].length;
+/* the done days each level needs under a rule, the current one when the
+   rule asked for is not a row */
+function chalAt(rule){return CHAL_RULES[rule]||CHAL_RULES[CHAL_RULE];}
+/* the level n done days stand at, under a rule */
+function chalLevelOfDays(n,rule){return chalAt(rule).filter(function(x){return n>=x;}).length;}
 /* a year of days on one challenge. The writer keeps the newest when it is
-   full; levels need five and the Whole thirty, so neither ever runs short. */
+   full; levels need forty two and the Whole thirty, so neither runs short. */
 var CHAL_DID_CAP=366;
 var CHAL_KEYS=['id','did'];
 function practiceChalCheck(errs,path,r){
@@ -27170,8 +27196,10 @@ function chalRows(p){
  var a=p&&p.practice&&p.practice.chal;
  if(!Array.isArray(a))return [];
  return a.filter(function(r){var e=[]; practiceChalCheck(e,'chal',r); return !e.length;});}
-/* the level one row stands at: its done days, at most five */
-function chalLevel(r){return r&&Array.isArray(r.did)?Math.min(CHAL_LEVELS,r.did.length):0;}
+/* the level one row stands at, off its done days through the level table,
+   at most five. rule is the version the challenge was chosen under, when it
+   was (achEnrol); a row nobody chose reads the current rule. */
+function chalLevel(r,rule){return r&&Array.isArray(r.did)?chalLevelOfDays(r.did.length,rule):0;}
 /* every level climbed on the record, which is the coherence points the
    ruling gives: one a level, five a full challenge */
 function chalPoints(p){return chalRows(p).reduce(function(t,r){return t+chalLevel(r);},0);}
@@ -38473,8 +38501,13 @@ function progressEvents(p,now){
   var d=pracDay(x.t); if(pracSoon(d,today))put('rd:'+d,'ritual.day',pgIso(x.t));});
  chalRows(p).forEach(function(r){
   var did=r.did.filter(function(d){return pracSoon(d,today);}).sort(function(a,b){return a-b;});
-  for(var L=1;L<=Math.min(CHAL_LEVELS,did.length);L++)
-   put('cl:'+L+':'+r.id,'challenge.level',pgDayIso(did[L-1]));});
+  /* the day a level was crossed is the done day the level table names, not
+     the L-th day: with one level a day those were the same, and since the
+     table moved to 7, 14, 21, 28 and 42 (ca-01, engine/practice.js) reading
+     did[L-1] paid five levels on a challenge's first five days */
+  var at=chalAt();
+  for(var L=1;L<=chalLevelOfDays(did.length);L++)
+   put('cl:'+L+':'+r.id,'challenge.level',pgDayIso(did[at[L-1]-1]));});
  return out;}
 
 /* what the record has earned that is not yet written, as credits */
@@ -44743,7 +44776,11 @@ if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
  xwSabId:xwSabId, xwFetterId:xwFetterId, xwStationId:xwStationId, xwStationKeys:xwStationKeys,
  /* two source tables the crosswalk reads that the contract never carried,
     so a headless check had no route to compare against them */
- CHALLENGE:CHALLENGE, BECOMING_SAME:BECOMING_SAME});
+ CHALLENGE:CHALLENGE, BECOMING_SAME:BECOMING_SAME,
+ /* the level table, engine/practice.js (ca-01), and the hover text a gate
+    holds to it */
+ CHAL_RULES:CHAL_RULES, CHAL_RULE:CHAL_RULE, chalAt:chalAt, chalLevelOfDays:chalLevelOfDays,
+ UNPACK_BASE:UNPACK_BASE});
 /* ============================================================
    THE FUNNEL/QUIZ SELF-REPORT STATEMENTS. The pre-account quiz asks one
    first-person statement per law, per archetype and per self-reported

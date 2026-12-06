@@ -112,8 +112,13 @@ function progressEvents(p,now){
   var d=pracDay(x.t); if(pracSoon(d,today))put('rd:'+d,'ritual.day',pgIso(x.t));});
  chalRows(p).forEach(function(r){
   var did=r.did.filter(function(d){return pracSoon(d,today);}).sort(function(a,b){return a-b;});
-  for(var L=1;L<=Math.min(CHAL_LEVELS,did.length);L++)
-   put('cl:'+L+':'+r.id,'challenge.level',pgDayIso(did[L-1]));});
+  /* the day a level was crossed is the done day the level table names, not
+     the L-th day: with one level a day those were the same, and since the
+     table moved to 7, 14, 21, 28 and 42 (ca-01, engine/practice.js) reading
+     did[L-1] paid five levels on a challenge's first five days */
+  var at=chalAt();
+  for(var L=1;L<=chalLevelOfDays(did.length);L++)
+   put('cl:'+L+':'+r.id,'challenge.level',pgDayIso(did[at[L-1]-1]));});
  return out;}
 
 /* what the record has earned that is not yet written, as credits */

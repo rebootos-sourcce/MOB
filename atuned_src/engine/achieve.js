@@ -20,4 +20,8 @@ if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
  xwSabId:xwSabId, xwFetterId:xwFetterId, xwStationId:xwStationId, xwStationKeys:xwStationKeys,
  /* two source tables the crosswalk reads that the contract never carried,
     so a headless check had no route to compare against them */
- CHALLENGE:CHALLENGE, BECOMING_SAME:BECOMING_SAME});
+ CHALLENGE:CHALLENGE, BECOMING_SAME:BECOMING_SAME,
+ /* the level table, engine/practice.js (ca-01), and the hover text a gate
+    holds to it */
+ CHAL_RULES:CHAL_RULES, CHAL_RULE:CHAL_RULE, chalAt:chalAt, chalLevelOfDays:chalLevelOfDays,
+ UNPACK_BASE:UNPACK_BASE});

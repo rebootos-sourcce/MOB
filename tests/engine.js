@@ -14181,7 +14181,8 @@ g('AVF-S3c · a challenge done is on the record, it moves the Whole, and each of
  ok(chalToggle(L,'ch:a',8).length===0,'and a row with no day left is dropped');
  const L0=[{id:'ch:a',did:[1]}]; chalToggle(L0,'ch:a',2);
  ok(L0[0].did.length===1,'the write never touches the list it was handed');
- ok(chalLevel({did:[1,2,3]})===3&&chalLevel({did:[1,2,3,4,5,6,7]})===5,'a level a day done, never past five');
+ /* a level a day was the Stage 3c pick; CA-01 below holds the table that replaced it */
+ ok(chalLevel({did:[1,2,3]})===0&&chalLevel({did:Array.from({length:60},(_,i)=>i)})===5,'a level is done days through the table, never past five');
 
  /* THE WHOLE, through the real record */
  const NOW=Date.parse('2026-12-05T12:00:00Z'), today=pracDay(NOW);
@@ -14204,11 +14205,13 @@ g('AVF-S3c · a challenge done is on the record, it moves the Whole, and each of
  /* CQ, one point a level */
  rec.practice.chal=[]; SINAMES.forEach(l=>{S.law[l]=6;rec.laws[l]=6;}); lawsIn();
  const c0=cqSum();
- const at=n=>{rec.practice.chal=[{id:'ch:cf:Fear',did:Array.from({length:n},(_,i)=>today-i)}]; return cqSum();};
- const steps=[1,2,3,4,5].map(n=>at(n)-c0);
- ok(steps.every((d,i)=>Math.abs(d-(i+1))<1e-9),'levels one to five add one CQ point each: '+steps.map(d=>d.toFixed(6)).join(' '));
- ok(Math.abs(at(9)-c0-5)<1e-9,'a ninth day done is still five: a full challenge is five points, never more');
- rec.practice.chal=[{id:'ch:cf:Fear',did:[today]},{id:'ch:cf:Shame',did:[today,today-1]}];
+ const days=n=>Array.from({length:n},(_,i)=>today-i);
+ const at=n=>{rec.practice.chal=[{id:'ch:cf:Fear',did:days(n)}]; return cqSum();};
+ const steps=E.CHAL_RULES[E.CHAL_RULE].map(n=>at(n)-c0);
+ ok(steps.every((d,i)=>Math.abs(d-(i+1))<1e-9),'levels one to five add one CQ point each, at the table\'s days: '+steps.map(d=>d.toFixed(6)).join(' '));
+ ok(Math.abs(at(E.CHAL_RULES[E.CHAL_RULE][0]-1)-c0)<1e-9,'a day short of level one adds nothing');
+ ok(Math.abs(at(90)-c0-5)<1e-9,'ninety days done is still five: a full challenge is five points, never more');
+ rec.practice.chal=[{id:'ch:cf:Fear',did:days(E.CHAL_RULES[E.CHAL_RULE][0])},{id:'ch:cf:Shame',did:days(E.CHAL_RULES[E.CHAL_RULE][1])}];
  ok(Math.abs(cqSum()-c0-3)<1e-9,'two challenges at levels one and two are three points');
  ok(Math.abs(chalPoints(rec)-3)<1e-12,'chalPoints counts them');
  const sumLift=SINAMES.reduce((a,l)=>a+chalLift(l),0);
@@ -14260,6 +14263,33 @@ g('CA-00 · the crosswalk: every station, challenge source and mark once, by a s
   +', fetters '+R.filter(r=>r.kind==='fetter').length+', marks '+R.filter(r=>r.kind==='mark').length);
 }
 
+g('CA-01 · a level is done days, not in a row, off one append only table, and the hover says the same numbers');
+/* The team's pick for his 5 December rule, flagged on the board: levels at
+   7, 14, 21, 28 and 42 done days. One table, so a change is a new row. */
+{
+ const {CHAL_RULES,CHAL_RULE,CHAL_LEVELS,chalLevel,chalLevelOfDays,chalAt,UNPACK_BASE}=E;
+ const T=CHAL_RULES[CHAL_RULE];
+ ok(CHAL_RULES[0]===null&&Array.isArray(T),'row 0 is empty and the current rule is a row, so the index is the version');
+ ok(CHAL_LEVELS===5&&T.length===CHAL_LEVELS,'five levels, his number, read off the row');
+ ok(T.every((x,i)=>Number.isInteger(x)&&x>0&&(i===0||x>T[i-1])),'the days climb, every level needs more than the last');
+ ok(T[T.length-1]>=35&&T[T.length-1]<=56,'the fifth level lands inside his 35 to 56 day challenge: '+T[T.length-1]);
+ ok(T.every((x,i)=>chalLevelOfDays(x,CHAL_RULE)===i+1&&chalLevelOfDays(x-1,CHAL_RULE)===i),'each level lands on its day and not the day before');
+ ok(chalLevel({did:Array.from({length:T[0]},(_,i)=>i*3)})===1,'days spread out count the same as days in a row; nothing here is a streak');
+ ok(chalLevel(null)===0&&chalLevel({did:'x'})===0,'no row, or a row with no list, is level 0');
+ ok(chalAt(99)===T&&chalAt(undefined)===T,'a rule that is not a row reads the current one');
+ const nums=(UNPACK_BASE['challenge:level']||'').match(/\d+/g)||[];
+ ok(JSON.stringify(nums.map(Number))===JSON.stringify(T),'the hover names exactly the table\'s days, in order: '+nums.join(' '));
+ /* the points ledger dates a level by the same table (engine/progress.js);
+    it read the L-th day, which paid five levels in five days */
+ const NOW=Date.parse('2026-12-05T12:00:00Z'), d0=E.pracDay(NOW);
+ const evs=n=>E.progressEvents({practice:{chal:[{id:'ch:cf:Fear',did:Array.from({length:n},(_,i)=>d0-n+1+i)}]}},NOW)
+  .filter(e=>e.type==='challenge.level');
+ ok(evs(T[0]-1).length===0,'a day short of level one pays no level');
+ const e1=evs(T[0]);
+ ok(e1.length===1&&e1[0].id==='cl:1:ch:cf:Fear','the day that crosses level one pays level one, once');
+ ok(evs(T[T.length-1]).length===T.length,'the fifth level\'s day pays all five, and never a sixth');
+}
+
 g('AVF-22 · the monthly look answers continue, adjust or complete, and complete never comes due again');
 {
  const {avatarBlank,avatarDue,avatarDaysLeft,avatarReview,avatarComplete,avatarDone,AV_MONTH}=E;
@@ -14300,12 +14330,15 @@ g('POINTS · one point for each of four acts, all worth the same, never taken ba
  b.story.entries=[{t:iso(NOW),text:'a'},{t:iso(NOW+60000),text:'b'},{t:iso(NOW-DAY),text:'c'}];
  b.rituals=[{t:iso(NOW),done:true,min:10},{t:iso(NOW+1000),done:true,min:5},{t:iso(NOW-2*DAY),done:false,min:5}];
  b.meter.firsts=[{k:'addr:3',t:iso(NOW),nm:'x'},{k:'addr:3',t:iso(NOW),nm:'x'},{k:'seat:Root',t:iso(NOW),nm:'r'}];
- b.practice.chal=[{id:'ch:cf:Fear',did:[today-6,today-5,today-4,today-3,today-2,today-1,today]}];
+ /* a challenge done on the fifth level's day count, read off the level table
+    (ca-01): it said seven days, which was five levels while a level was a day */
+ const L5=E.CHAL_RULES[E.CHAL_RULE][E.CHAL_RULES[E.CHAL_RULE].length-1];
+ b.practice.chal=[{id:'ch:cf:Fear',did:Array.from({length:L5},(_,i)=>today-L5+1+i)}];
  const r0=pointsRead(b,NOW);
  ok(r0.by['story.day']===2,'two story days pay two, however many entries on one of them: '+r0.by['story.day']);
  ok(r0.by['ritual.day']===1,'two rituals done on one day pay one, and a ritual set and not done pays nothing: '+r0.by['ritual.day']);
  ok(r0.by['address.first']===1,'a first release at an address pays once, and a first at a seat is not an address: '+r0.by['address.first']);
- ok(r0.by['challenge.level']===5,'seven done days on a challenge pay its five levels and no sixth: '+r0.by['challenge.level']);
+ ok(r0.by['challenge.level']===5,L5+' done days on a challenge pay its five levels and no sixth: '+r0.by['challenge.level']);
  ok(r0.n===9&&r0.held===0&&r0.due===9,'the total is the sum, all of it due before the first save: '+JSON.stringify(r0));
  /* a mark pays nothing: earning one moves no point */
  ok(progressEvents(b,NOW).every(e=>!MARKS.some(m=>e.id.indexOf(m.k)===0&&e.id.charAt(m.k.length)===':')),'no event id is a mark: marks are their own reward and never pay twice');
