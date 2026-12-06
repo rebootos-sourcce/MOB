@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4166 2ad4fc37 2026-12-06 08:10"><head><meta charset="utf-8">
+<html lang="en" data-build="v4167 069eecfe 2026-12-06 08:12"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -68287,7 +68287,28 @@ try{window.__at&&window.__at('ui/lock.js');}catch(e){}
    clock is quantised to 12 steps a second and the whole paint is skipped when
    the inputs have not moved. Reduced motion pins the clock, so it paints once
    and never again. */
-var AURA_SIG=null, AURA_OP=null, AURA_K={v:1,from:1,to:1,t0:0};
+var AURA_SIG=null, AURA_OP=null, AURA_K={v:1,from:1,to:1,t0:0}, AURA_PH={v:0,at:null};
+/* THE CENTRE OF THE WASH TAKES COHERENCE'S COLOUR. Same board item as the
+   tempo below. The centre bloom was GOLDC, the accent, for every reading, so
+   a field at CQ 12 glowed the same sky blue as one at 95 and only its size
+   and the canvas opacity differed. It now runs the core's own ramp, cqRamp,
+   which is the scale the CQ core itself is drawn on: the alarm red at the
+   floor, the neutral slate at fifty. From fifty up it blends into GOLDC and
+   reaches it at 76, which is where cqRamp itself passes through the accent,
+   so every coherent field still gets exactly the wash it had, in both
+   lightings, and the ramp's white top end, which would vanish on Lumen's
+   paper, is never used here.
+
+   ONLY ON A COMPLETE INTAKE. A partial CQ is a person coming into view and
+   counts up from nought, so reading it here would paint everyone mid intake
+   in the floor's red. benign is null for the same reason (the note in
+   drawAura below), and an incomplete reading keeps the accent it always had,
+   which is also what keeps tests/functional.js's silence probe true: a moved
+   seed changes nothing a person did not answer. */
+function auraHue(r){
+ var a=GOLDC(); if(!r||!r.complete)return a;
+ var lo=cqRamp(Math.min(50,r.CQ)), k=clamp((r.CQ-50)/26,0,1);
+ return [0,1,2].map(function(i){return Math.round(lo[i]+(a[i]-lo[i])*k);});}
 /* THE SHADOW LAYER FADES LIKE EVERY OTHER. FJ, "where are my animations":
    Shadow on the glass bar hid this canvas by a class between one frame and
    the next. Its strength is multiplied in here instead, on the layers' own
@@ -68320,10 +68341,30 @@ function drawAura(r){
     with radiance, so on screen the heaviest shadow drew the faintest wash.
     Divided by 100, the density is the same figure the DQ ring draws. */
  const reach=lerp(.20,.58,r.CQ/100), dens=clamp(r.DQ/100,0,1);
- const t=REDUCED?0:Math.round(S.t*.09*12)/12;
+ /* THE WASH BREATHES AS FAST AS THE FIELD IS DECOHERENT. The field-
+    background item on the board, 14 November, his ask: as a person becomes
+    more coherent or decoherent, the Field's background responds. The clock
+    ran at a fixed .09 of S.t for everybody, so Rosa at DQ 0 and Gordon at 55
+    drifted at the same tempo and only the density said which was which. The
+    tempo is now DQ's, the same 0 to 100 the density already reads: .054 of
+    S.t on an empty shadow, .14 on Gordon, and the swing of each corner widens
+    with it, so a heavy field moves more and further and a clear one settles.
+    It is the rule ambPaint in ui/uni.js already runs for Uni's cloud ("becomes
+    more coherent", 10 November), carried to the Field rather than invented.
+
+    The phase is accumulated, not S.t times the rate. Multiplying a running
+    clock by a rate that changes jumps every corner the moment a release moves
+    DQ; accumulating only ever moves it forward from where it was. Quantised
+    to twelve steps a second as before, so the signature still holds the paint
+    between steps, and pinned under reduced motion, so it paints once. */
+ const rate=.09*(.6+1.8*dens), swing=.03+.06*dens;
+ if(AURA_PH.at===null||REDUCED)AURA_PH.at=S.t;
+ AURA_PH.v+=Math.max(0,S.t-AURA_PH.at)*rate; AURA_PH.at=S.t;
+ const t=REDUCED?0:Math.round(AURA_PH.v*12)/12;
  const op=((LIGHT()?.16:.15)+r.radiance*.24).toFixed(2);
+ const gc=auraHue(r);
  const sig=[w,h,op,reach.toFixed(3),dens.toFixed(3),r.benign?1:0,r.darkB,
-            r.radiance.toFixed(3),LIGHT()?1:0,t].join('|');
+            r.radiance.toFixed(3),LIGHT()?1:0,t,gc.join(',')].join('|');
  /* the layer's strength goes on the element every frame and outside the
     signature, so the fade costs an opacity and never a repaint */
  AURA_OP=op; bg.style.opacity=(op*auraK()).toFixed(3);
@@ -68333,14 +68374,13 @@ function drawAura(r){
  /* the Root wash only on a read that says contracting. benign is null while
     CQ is still filling, and a partial CQ is not a reason to redden a field. */
  const warm=hx(r.benign===false?PAL.Root:PAL.Heart), lead=hx(PAL[r.darkB]);
- const gc=GOLDC();
  const gr0=bgx.createRadialGradient(w/2,h/2,0,w/2,h/2,Math.max(w,h)*reach);
  gr0.addColorStop(0,rgba(gc,.42*r.radiance));
  gr0.addColorStop(.34,rgba(gc,.12*r.radiance));
  gr0.addColorStop(1,rgba(gc,0));
  bgx.fillStyle=gr0;bgx.fillRect(0,0,w,h);
- [[.13+Math.sin(t)*.05,.19+Math.cos(t*.8)*.05],[.87+Math.cos(t*.7)*.05,.25+Math.sin(t)*.05],
-  [.09,.83+Math.sin(t*.6)*.05],[.91,.79+Math.cos(t*.9)*.05]].forEach(function(xy,i){
+ [[.13+Math.sin(t)*swing,.19+Math.cos(t*.8)*swing],[.87+Math.cos(t*.7)*swing,.25+Math.sin(t)*swing],
+  [.09,.83+Math.sin(t*.6)*swing],[.91,.79+Math.cos(t*.9)*swing]].forEach(function(xy,i){
   const c=i%2?warm:lead;
   const gr=bgx.createRadialGradient(xy[0]*w,xy[1]*h,0,xy[0]*w,xy[1]*h,Math.max(w,h)*(.28+dens*.36));
   gr.addColorStop(0,rgba(c,.40*dens));gr.addColorStop(1,rgba(c,0));
@@ -133646,5 +133686,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="010039674"></div>
+<div id="eof" hidden data-len="010042386"></div>
 </body></html>
