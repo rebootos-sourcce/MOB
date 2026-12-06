@@ -113,7 +113,7 @@ const CANON_REC=[
  {c:"CR074",sec:"registers.nodes",canonKey:"nodes/34",canonAt:["registers","nodes",33],n:34,nm:"Arrogance",canonBody:[34,"Arrogance","Greater Splanchnic Nerve","solar","anger","Inflated self"]},
  {c:"CR075",sec:"registers.nodes",canonKey:"nodes/35",canonAt:["registers","nodes",34],n:35,nm:"Competition",canonBody:[35,"Competition","Aortic Plexus","solar","anger","Division"]},
  {c:"CR076",sec:"registers.nodes",canonKey:"nodes/36",canonAt:["registers","nodes",35],n:36,nm:"Anger",canonBody:[36,"Anger","Celiac Plexus","solar","anger","Attack"]},
- {c:"CR077",sec:"registers.nodes",canonKey:"nodes/37",canonAt:["registers","nodes",36],n:37,nm:"Judgment",canonBody:[37,"Judgment","Splanchnic Plexus","solar","disgust","Projection"]},
+ {c:"CR077",sec:"registers.nodes",canonKey:"nodes/37",canonAt:["registers","nodes",36],n:37,nm:"Judgment",canonBody:[37,"Judgment","Lesser Splanchnic Nerve","solar","disgust","Projection"]},
  {c:"CR078",sec:"registers.nodes",canonKey:"nodes/38",canonAt:["registers","nodes",37],n:38,nm:"Entitlement (Will-based)",canonBody:[38,"Entitlement (Will-based)","Renal Plexus","solar","anger",""]},
  {c:"CR079",sec:"registers.nodes",canonKey:"nodes/39",canonAt:["registers","nodes",38],n:39,nm:"Rebellion",canonBody:[39,"Rebellion","Renal Ganglia","solar","anger","Misalignment"]},
  {c:"CR080",sec:"registers.nodes",canonKey:"nodes/40",canonAt:["registers","nodes",39],n:40,nm:"Perfectionism",canonBody:[40,"Perfectionism","Mesenteric Plexus","solar","disgust","Rigidity"]},
