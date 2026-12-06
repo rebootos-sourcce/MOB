@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4141 e5bf61de 2026-12-05 22:35"><head><meta charset="utf-8">
+<html lang="en" data-build="v4143 6b699bab 2026-12-06 00:23"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -122583,14 +122583,58 @@ var GD_IC={
  plus:'<circle cx="12" cy="12" r="8.6"/><path d="M12 8v8M8 12h8"/>',
  book:'<path d="M4 5.5h6a2 2 0 012 2v12a2 2 0 00-2-2H4zM20 5.5h-6a2 2 0 00-2 2v12a2 2 0 012-2h6z"/>',
  first:'<path d="M5 19V5M5 5h11l-2.5 3.5L16 12H5"/>',
- slider:'<path d="M3.5 12h17"/><circle cx="9" cy="12" r="2.6"/>'};
+ slider:'<path d="M3.5 12h17"/><circle cx="9" cy="12" r="2.6"/>',
+ /* added 5 December with the rollout below, each drawn in the same 24 box
+    from the same two strokes, ring and line */
+ week:'<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/>',
+ clock:'<circle cx="12" cy="12" r="8.6"/><path d="M12 7.5V12l3 2"/>',
+ repeat:'<path d="M5 10a7 7 0 0112-3.5l2 2M19 14a7 7 0 01-12 3.5l-2-2M19 4.5v4h-4M5 19.5v-4h4"/>',
+ run:'<path d="M4 18.5l5-5.5 3.5 3.5 7.5-9"/><circle cx="20" cy="7.5" r="1.2"/>',
+ list:'<path d="M8.5 6.5h11M8.5 12h11M8.5 17.5h11"/><circle cx="4.8" cy="6.5" r="1.1"/><circle cx="4.8" cy="12" r="1.1"/><circle cx="4.8" cy="17.5" r="1.1"/>',
+ search:'<circle cx="10.6" cy="10.6" r="6.4"/><path d="M15.4 15.4l5 5"/>',
+ person:'<circle cx="12" cy="8" r="3.6"/><path d="M5 20a7 7 0 0114 0"/>',
+ card:'<rect x="3" y="5.5" width="18" height="13" rx="2"/><circle cx="8.8" cy="12" r="2.4"/><path d="M14 10.5h4M14 13.5h3"/>',
+ climb:'<path d="M4 20h4v-4h4v-4h4V8h4V4"/>',
+ body:'<circle cx="12" cy="4.6" r="2"/><path d="M12 7v7M7 9.5h10M12 14l-3 6.5M12 14l3 6.5"/>',
+ mask:'<path d="M4 7c3-1.6 13-1.6 16 0 0 6.5-3.4 11-8 11S4 13.5 4 7z"/><circle cx="9" cy="11" r="1.4"/><circle cx="15" cy="11" r="1.4"/>',
+ cards:'<rect x="4" y="6.5" width="11" height="14" rx="2"/><path d="M9 3.5h9a2 2 0 012 2v12"/>',
+ harm:'<circle cx="9.3" cy="12" r="5.6"/><circle cx="14.7" cy="12" r="5.6"/>'};
 
 /* THE CONTENT. Read off each screen's real renderer on 21 November:
    ui/storyui.js and ui/stdash.js for the Dashboard (Discover with the
    Dashboard control pressed, STV.dash), ui/wheel.js, ui/fieldbar.js,
    ui/personas.js and the right rail for the Field, ui/avatarui.js for the
    Avatar face of the Avatar tab. The Imprints page's key, imps, is the
-   Imprints tab (27 November). A row is {q: selector, ic, nm, say}. */
+   Imprints tab (27 November). A row is {q: selector, ic, nm, say}.
+
+   THE ROLLOUT, 5 December: every other surface with a door or a setTab
+   route, in the team's order of first screen choice count, worst first, as
+   the board recorded it (Ritual 120, Summary 83, Compass 79), then the rest
+   by the same measure re-read that day off the live build at 1600 with
+   loadP(3), counting the presses inside each surface's own host in the first
+   screen: Analytics 52, Knowledge 51, Intake 20, Settings 14, Body 1 (its
+   presses are on a canvas and in the left column, which the host count does
+   not see), then Energetics, Clients, Games and Character, the last three
+   behind a mode or held off the bar. Each was written after reading that
+   surface's renderer and its live outline, never from a screenshot. The
+   Release card has no guide: it is a card over a tab, not a tab, so
+   guideKey has no key it could answer to, and a key nothing can reach would
+   be a guide that never opens.
+
+   THE RIGHT RAIL IS ONE RAIL. #inspath, #insharm and #sumhello are the
+   same three controls on every page that carries the Insight rail (ui/
+   inforail.js, ui/insharm.js, shell/body.html), so their rows are written
+   once here and appended where that rail stands. Written per surface they
+   would be the same three sentences in eight places, free to drift. */
+var GD_RAIL=[
+ {q:'#inspath', ic:'pattern', nm:'Chain',
+  say:'One line through your patterns, from the address holding the charge up to your character. Each row opens its reading.'},
+ {q:'#insharm', ic:'harm', nm:'Harmonic',
+  say:'The hum of what you are reading. Press it to hear only what you picked, and again to hear your whole field.'},
+ {q:'#sumhello', ic:'ai', nm:'Talk to Source AI',
+  say:'Opens Source AI on Discover, where you speak and she answers.'}];
+/* the left column's fold, the Field's own row, on every page that has one */
+var GD_LEFT={q:'#lfold', ic:'fold', nm:'Left column', say:'Opens and closes the left column.'};
 var GUIDE={
  dashboard:{nm:'Dashboard', rows:[
   {q:'#st-energy', ic:'seats', nm:'Energy',
@@ -122666,13 +122710,215 @@ var GUIDE={
   {q:'#iq .avq', ic:'first', nm:'Release first',
    say:'What to let go of first, and why, read off your tags and stories.'},
   {q:'#iq .avpot', ic:'slider', nm:'Potential',
-   say:'Hold the slider to see your avatar with that share of your banked charge released. Let go and it goes back. Nothing is changed.'}]}};
+   say:'Hold the slider to see your avatar with that share of your banked charge released. Let go and it goes back. Nothing is changed.'}]},
+ /* RITUAL, Flow's one page: New on the left (ritBuildHtml, ui/ritual.js),
+    the Goal row, the week and Today in the centre (ritTopHtml, ui/
+    ritweek.js; ritSugHtml, ui/ritstage.js), Accountability on the right
+    (acctStreakHtml, ui/accountability.js; ritSuccessHtml, ui/ritcal.js).
+    Each say is the control's own tooltip where it has one, so the guide and
+    the hover cannot tell a person two different things. */
+ rit:{nm:'Ritual', rows:[
+  {q:'#flownew .rv-tiles', ic:'pick', nm:'Called for',
+   say:'The ritual the seat carrying the most charge calls for. Press it to put it in the one you are building.'},
+  {q:'#ritall', ic:'tiles', nm:'Rituals',
+   say:'Opens every ritual in the library, by track: somatic, body, energy and mind.'},
+  {q:'#flownew .rv-tmsel', ic:'clock', nm:'Timer',
+   say:'How long the steps run together.'},
+  {q:'#flownew .aff-door', ic:'words', nm:'Affirm',
+   say:'Source AI writes one line for each of your seven points. You choose which go in your ritual.'},
+  {q:'#rv-when', ic:'repeat', nm:'Repeat',
+   say:'Once, every day, weekdays or the days you set, and for how long.'},
+  {q:'#ritsave', ic:'plus', nm:'Start',
+   say:'Puts the ritual you built on your week.'},
+  {q:'#rit .rv-top', ic:'first', nm:'Goal and challenges',
+   say:'The goal is who your avatar is becoming. Each challenge is one act against a pattern your reading shows running. Each name opens its card.'},
+  {q:'#rit .rv-week', ic:'week', nm:'Week',
+   say:'A column a day. Each block is one thing to do, coloured by its kind: affirmation, action, meditation or release.'},
+  {q:'#rit .rv-sug', ic:'list', nm:'Today',
+   say:'What your reading calls for. Add one to your week, save it, or dismiss it.'},
+  {q:'#flowhd .acs-row', ic:'run', nm:'Streak',
+   say:'Days in a row with a ritual marked done, and days missed in the last thirty.'},
+  {q:'#flowhd .acs-hist', ic:'archive', nm:'History',
+   say:'Every ritual you have run, and every entry.'},
+  {q:'#flowside .rv-c-ana', ic:'chart', nm:'Success over time',
+   say:'Each cube is a day: done, planned or missed. Choose the span, up to a year.'},
+  {q:'#flowside .rv-c-av', ic:'ring7', nm:'Avatar',
+   say:'How whole your avatar is, and the days you have kept. Each kept day turns it one point, root to crown.'}]},
+ /* SUMMARY: Root Energetics on the left (#sumstack), the name, the voice
+    and the reading in the centre (sumRender, ui/summary.js; sumTalkBtn,
+    ui/sumtalk.js), and the Insight rail */
+ sum:{nm:'Summary', rows:[
+  {q:'#sumstack', ic:'seats', nm:'Root Energetics',
+   say:'Your birth chart, your numbers, your design, your root, your domain and your archetypes, one row each.'},
+  {q:'#sumtalkb', ic:'talk', nm:'Source AI',
+   say:'Talk with Source AI about this reading. Press it again to stop.'},
+  {q:'#sumbody .sg-story', ic:'insight', nm:'Reading',
+   say:'Your reading, from your birth details and everything read since.'},
+  GD_LEFT].concat(GD_RAIL)},
+ /* COMPASS, the climb alone since 30 November: the rail (clRailIn), the
+    board (clRender) and the reading card (coneRead, ladderHtml, coneGraph),
+    all ui/cone.js */
+ cone:{nm:'Compass', rows:[
+  {q:'#clrail', ic:'climb', nm:'Climb',
+   say:'Root at the foot, crown at the top. Each row is a teacher and the coherence it opens at. A padlock means not open yet.'},
+  {q:'#cnclimb', ic:'circle', nm:'Board',
+   say:'The same climb, drawn. Your field glows as far and as bright as your coherence. Press a turn or a law for its card.'},
+  {q:'#rdrill .cone-read', ic:'acc', nm:'Coherence',
+   say:'Your coherence, read in plain words.'},
+  {q:'#rdrill .cone-rec', ic:'run', nm:'The record',
+   say:'Days in a row you practised, and where today stands.'},
+  {q:'#cngraph', ic:'chart', nm:'Coherence over time',
+   say:'Your coherence by day, week, month, quarter, year or five years.'},
+  GD_LEFT].concat(GD_RAIL)},
+ /* ANALYTICS: the seven lenses of the squarified treemap, in ANA_TM_LENSES
+    order (ui/analytics.js), found by data-lens-panel and never by place,
+    and the record under them */
+ ana:{nm:'Analytics', rows:[
+  {q:'#ana [data-lens-panel="mask"]', ic:'mask', nm:'Masks',
+   say:'Each box is sized by its own figure, so the largest carries the most. A box opens its reading, and the name opens the largest.'},
+  {q:'#ana [data-lens-panel="dom"]', ic:'tiles', nm:'Domains',
+   say:'The domains your reading names. Each one opens its reading.'},
+  {q:'#ana [data-lens-panel="arch"]', ic:'faces', nm:'Archetypes',
+   say:'All twelve. The two marks beside the name show each one on its own, or all twelve as one whole.'},
+  {q:'#ana [data-lens-panel="chain"]', ic:'pattern', nm:'What is running',
+   say:'The patterns running in your field now, sized by their charge.'},
+  {q:'#ana [data-lens-panel="axis"]', ic:'feel', nm:'The nine axes',
+   say:'Your charge on each of the nine feelings, fear to anticipation.'},
+  {q:'#ana [data-lens-panel="seat"]', ic:'seats', nm:'The seven assemblage points',
+   say:'Crown to root, each sized by the charge it holds.'},
+  {q:'#ana [data-lens-panel="law"]', ic:'law', nm:'Laws of Moral Integrity',
+   say:'The 21 laws, each sized by how closely you keep it.'},
+  {q:'#rec', ic:'archive', nm:'The record',
+   say:'How far you have moved between readings. It needs two snapshots.'}].concat(GD_RAIL)},
+ /* KNOWLEDGE BASE: the table (kbtQuot, kbtRail, ui/kbtable.js) over the
+    seat browser (kbRender, ui/knowledge.js). No count is written into a
+    say: the table's size is HARM's and grows. */
+ know:{nm:'Knowledge base', rows:[
+  {q:'#kbt .kbt-f', ic:'law', nm:'The coherence formula',
+   say:'How the laws add up to your coherence. Press it to read the formula.'},
+  {q:'#kbt .kbt-sc', ic:'pick', nm:'Read',
+   say:'How many laws you have opened. A tile\'s ring closes when you open it.'},
+  {q:'#kbt .kbt-laws', ic:'tiles', nm:'Universal laws',
+   say:'Every universal law, one tile each, a row for each family. Each tile opens its law.'},
+  {q:'#know .kbt-hello', ic:'ai', nm:'Talk to Source AI',
+   say:'Opens Source AI on Discover, where you speak and she answers.'},
+  {q:'#kbtrail', ic:'insight', nm:'Reading',
+   say:'Whatever you press on the table, in full.'},
+  {q:'#kbq', ic:'search', nm:'Search',
+   say:'Search everything in the knowledge base.'},
+  {q:'#know .kb-sw', ic:'sort', nm:'In order, By weight',
+   say:'Lay the entries out in order, or heaviest in your field first.'},
+  {q:'#know .kbs-map', ic:'seats', nm:'Seven points',
+   say:'Crown to root. A point, pressed, shows only what sits at it.'},
+  {q:'#know .kb-strip', ic:'layers', nm:'By kind',
+   say:'One kind across all seven points, with how many it holds.'},
+  {q:'#know .kbs-body', ic:'book', nm:'Entries',
+   say:'Every entry under its point. Each one opens in full.'}]},
+ /* INTAKE, the questions on a page of their own (#iqp, which borrows #iqbody
+    from ui/intakeui.js: iqHeroHtml, iqPathRail, iqWho, the three extra
+    blocks and the hand sliders). Scoped to #iqp, because the Avatar's menu
+    borrows the same body. */
+ iqp:{nm:'Intake', rows:[
+  {q:'#iqp .iqa-hero', ic:'acc', nm:'Energetics',
+   say:'Your CQ, how closely you keep the 21 laws, and how many of them are measured.'},
+  {q:'#iqmore', ic:'person', nm:'Profile',
+   say:'Switch profile, start a new one, or save this one.'},
+  {q:'#iqp .iqp-rail', ic:'seats', nm:'Seven points',
+   say:'Crown to root. Press a point to answer the laws that sit there.'},
+  {q:'#iqp .iqp-card', ic:'law', nm:'This law',
+   say:'The law you are on, and its questions. Back and Next law move between them.'},
+  {q:'#iqwho', ic:'card', nm:'Who this is',
+   say:'Your name and birth details. Press it to fill in what is missing.'},
+  {q:'#iqx-arch', ic:'faces', nm:'Archetypes',
+   say:'Each row sets two archetypes side by side. Press the one that is more you, or a point between them.'},
+  {q:'#iqx-axes', ic:'feel', nm:'Emotional axes',
+   say:'How often each of nine feelings runs in your body.'},
+  {q:'#iqx-acts', ic:'gate', nm:'Laws of Action',
+   say:'What you do when a strong feeling rises.'},
+  {q:'#iqhand', ic:'slider', nm:'Set the laws by hand',
+   say:'Set all 21 laws yourself, one slider each.'},
+  GD_LEFT].concat(GD_RAIL)},
+ /* SETTINGS, from the profile button (ui/account.js's index and pane) */
+ settings:{nm:'Settings', rows:[
+  {q:'#settings .ac-hd', ic:'person', nm:'Account',
+   say:'The profile these settings are for.'},
+  {q:'#settings .ac-ix', ic:'list', nm:'Sections',
+   say:'Account, profiles, display, security, privacy, billing and help, a section each.'},
+  {q:'#settings .ac-pane', ic:'layers', nm:'This section',
+   say:'What the section you pressed holds, a group at a time.'}]},
+ /* BODY: the overlays and the parts on the left (bmRegBar), the figure and
+    its seven point pills in the centre (bmSeatPills), all ui/map.js */
+ emap:{nm:'Body', rows:[
+  {q:'#bmov', ic:'layers', nm:'Overlays',
+   say:'Choose what is drawn on the body: addresses, charge, pain, flow, masks, saboteurs and complexes.'},
+  {q:'#bmregs', ic:'body', nm:'Parts of the body',
+   say:'Front and back, head to foot. The percent is the heaviest address in that part. Press a part to light it and open it.'},
+  {q:'#bmcv', ic:'body', nm:'The body',
+   say:'Your body, each address placed at its nerve. Brighter means more charge.'},
+  {q:'#bmseatp', ic:'seats', nm:'Seven points',
+   say:'How full each point is: the charge its addresses hold against the most they could.'},
+  GD_LEFT].concat(GD_RAIL)},
+ /* ENERGETICS, the Compass's two other views in their own host since 30
+    November (ui/cone.js drawn into #cnen) */
+ cnen:{nm:'Energetics', rows:[
+  {q:'#enviews', ic:'layers', nm:'Views',
+   say:'Top shows your field from above. Registers draws seven shells of light, one per seat. Both work, and both will change.'},
+  {q:'#cnen #conecv', ic:'wheel', nm:'The figure',
+   say:'A drag turns it. Scroll or pinch to move in.'},
+  {q:'#cnzoom', ic:'zoom', nm:'Zoom',
+   say:'Move in and out, and put the frame back.'},
+  {q:'#rdrill .cone-read', ic:'acc', nm:'Coherence',
+   say:'Your coherence, read in plain words.'},
+  {q:'#cngraph', ic:'chart', nm:'Coherence over time',
+   say:'Your coherence by day, week, month, quarter, year or five years.'},
+  GD_LEFT].concat(GD_RAIL)},
+ /* CLIENTS, the practitioner's one door (ui/practitioner.js): the list on
+    the left, the figure in the centre, the person's run on the right */
+ prac:{nm:'Clients', rows:[
+  {q:'#prlist .pr-sort', ic:'sort', nm:'Attention, Name',
+   say:'Order the list by who needs attention first, or by name.'},
+  {q:'#prlist .pr-rail-h', ic:'person', nm:'Clients',
+   say:'People who have given you sight of their reading. Invite sends a person a link.'},
+  {q:'#prlist .pr-client', ic:'card', nm:'A person',
+   say:'Each row is one person. Press it to open them.'},
+  {q:'#prac .pr-fig-wrap', ic:'body', nm:'Figure',
+   say:'The person you opened, front and back, with the places carrying charge marked.'},
+  {q:'#prrun .pr-say', ic:'insight', nm:'In plain words',
+   say:'What this person has done with their patterns, in plain words.'},
+  {q:'#prrun .pr-figs', ic:'chart', nm:'Patterns and practice',
+   say:'Patterns they confirmed, left unanswered or declined, and how often they practised.'},
+  {q:'#prrun .pr-days', ic:'week', nm:'The last three weeks',
+   say:'One cell a day. A day something was due can be pressed.'},
+  {q:'#prrun .pr-pats', ic:'pattern', nm:'Patterns',
+   say:'Each pattern found, where it sits, and their answer to it.'},
+  GD_LEFT]},
+ /* GAMES, held off the bar but still opened by setTab (ui/games.js) */
+ games:{nm:'Games', rows:[
+  {q:'#games .gm-tabs', ic:'cards', nm:'Two games',
+   say:'The letting go run and the match. Press one to switch.'},
+  {q:'#lggo', ic:'cards', nm:'Deal',
+   say:'Deals twenty four cards from what you are carrying. Turn one, say the line and the truth under it.'},
+  {q:'#games [data-gmrules]', ic:'insight', nm:'Rules',
+   say:'The rules of the game, in full.'}]},
+ /* CHARACTER, held off the bar, opened by setTab (ui/character.js) */
+ masksview:{nm:'Character', rows:[
+  {q:'#masksview .chp-masks', ic:'mask', nm:'Masks',
+   say:'Your masks. The arc is how loaded each one is. Each opens its reading.'},
+  {q:'#masksview .chp-ovs', ic:'layers', nm:'Overlays',
+   say:'Point cloud, torus and heat map. Turn each on and off.'},
+  {q:'#masksview .chp-cv', ic:'body', nm:'Character',
+   say:'You, with your addresses round you and the field they bend.'},
+  {q:'#charrail', ic:'insight', nm:'Reading',
+   say:'Your leading pattern, and the mask worn over it.'}]}};
 
 /* which key the screen on show answers to, or '' for one with no guide yet.
    The Journal is two screens, the conversation alone and the Dashboard. From
    27 to 30 November only the Dashboard was reachable; since 30 November the
    Journal lands on the conversation alone again and #stdash opens the
-   Dashboard, so both keys are live (only dashboard has a guide); the Imprints page answers to its own id, imps, below. The Avatar tab is
+   Dashboard, so both keys are live (only dashboard has a guide); the Imprints page answers to its own id, imps, below. Every other tab,
+   with a door or without one (TABEXTRA: Settings, Games, Character),
+   answers to its TABDEF id, which is how the 5 December rollout's keys
+   were chosen. The Avatar tab is
    three faces; each is its own key so a future pass can write one without
    the other. */
 function guideKey(){
@@ -132227,5 +132473,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="009949361"></div>
+<div id="eof" hidden data-len="009965383"></div>
 </body></html>

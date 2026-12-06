@@ -29,7 +29,23 @@ const ROUTE={
     Discover's second door, is imps */
  imps:()=>{setTab(TAB.IMPRINTS); render();},
  field:()=>{setTab(TAB.FIELD); render();},
- avatar:()=>{setTab(TAB.INTAKE); if(typeof avSub==='function')avSub('becoming'); render();}};
+ avatar:()=>{setTab(TAB.INTAKE); if(typeof avSub==='function')avSub('becoming'); render();},
+ /* the 5 December rollout, every one by its TAB integer and never by its
+    place on the bar. Settings, Games and Character have no door and setTab
+    still opens each; Clients' door is behind the practitioner mode and
+    setTab opens it the same way (core.js, TAB.PRACTITIONER) */
+ rit:()=>{setTab(TAB.RITUAL); render();},
+ sum:()=>{setTab(TAB.SUMMARY); render();},
+ cone:()=>{setTab(TAB.COMPASS); render();},
+ ana:()=>{setTab(TAB.ANALYTICS); render();},
+ know:()=>{setTab(TAB.KNOW); render();},
+ iqp:()=>{setTab(TAB.QUESTIONS); render();},
+ settings:()=>{setTab(TAB.SETTINGS); render();},
+ emap:()=>{setTab(TAB.ENERGY); render();},
+ cnen:()=>{setTab(TAB.ENERGETICS); render();},
+ prac:()=>{setTab(TAB.PRACTITIONER); render();},
+ games:()=>{setTab(TAB.GAMES); render();},
+ masksview:()=>{setTab(TAB.MASKS); render();}};
 (async()=>{
  const b=await chromium.launch({executablePath:process.env.CHROME||require('playwright').chromium.executablePath()});
  for(const [W,H] of [[1600,1000],[390,844]]){
@@ -61,10 +77,17 @@ const ROUTE={
    ok(o.words, k+': every row has a symbol, a header and a sentence, in that order');
    await p.keyboard.press('Escape'); await p.waitForTimeout(200);
    ok(!(await p.evaluate(()=>GD.open)), k+': Escape shuts it');}
-  /* a screen with no guide shows no circle */
-  await p.evaluate(()=>{ setTab(TAB.ENERGY); render(); }); await p.waitForTimeout(300);
+  /* a screen with no guide shows no circle. This probed Body until Body got
+     a guide on 5 December, and the check is conditional on the key having
+     none, so from that day it would have passed by not running at all. It
+     probes the Journal's conversation view now, discover, which GUIDE does
+     not carry; and it fails if the probe ever lands on a key with a guide,
+     rather than skipping in silence again. */
+  await p.evaluate(()=>{ setTab(TAB.STORY); STV.dash=false; stRender(); render(); }); await p.waitForTimeout(300);
   const ek=await p.evaluate(()=>guideKey());
-  if(!(await p.evaluate(k=>!!GUIDE[k],ek)))ok(!(await shown()), ek+', which has no guide yet: no circle');
+  const ekHas=await p.evaluate(k=>!!GUIDE[k],ek);
+  ok(!ekHas, ek+': the no-guide probe lands on a screen with no guide');
+  if(!ekHas)ok(!(await shown()), ek+', which has no guide yet: no circle');
   /* the switch */
   await p.evaluate(()=>{ setTab(TAB.FIELD); render(); }); await p.waitForTimeout(300);
   await p.click('#profbtn'); await p.waitForTimeout(300);
