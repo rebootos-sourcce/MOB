@@ -10769,6 +10769,14 @@ var PCT_KIND={
     The range is the definition, nought of them to all of them. */
  portion:   {lo:0, hi:1, src:'ui/knowledge.js', find:'Math.round(lit/all.length*100)',
              say:'how many of a set, against the whole set'},
+ /* ui/analytics.js anaTmShare, A3: one square's amount over what every
+    square in its box adds up to, for the masks, the nine axes and the seven
+    points. Not portion above, which is a count of members: this divides the
+    amounts themselves, so a mask twice as heavy is twice the share. Named
+    boxshare and not share, because share was the soul map's own retired
+    kind and tests/engine.js holds that it stays retired. */
+ boxshare:  {lo:0, hi:1, src:'ui/analytics.js', find:'var tot=out.reduce(function(a,it){return a+Math.max(0,it.v||0);},0);',
+             say:'one item\'s share of everything in its box added up'},
  /* charfield.js:60, how closed a seat reads on the Character page, a smooth
     step clamped to nought and one */
  closed:    {lo:0, hi:1, src:'engine/charfield.js', find:'function charSmooth(a,b,v){var t=clamp((v-a)/(b-a),0,1);',

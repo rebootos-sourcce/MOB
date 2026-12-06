@@ -69,6 +69,28 @@ async function anaTrailGate(browser,FILE,ok,booted){
   ok(page.law===page.nlaws&&page.axis===page.feel&&page.seat===page.seats&&page.chain>0,
    'AT1: '+tag+'one square for each law, each axis and each point, and the chain drawn, '+JSON.stringify(page));
 
+  /* ---- AT10: the share beside the amount, A3. Each share is recomputed
+     here from the amounts the squares are sized by, never read back from the
+     function that printed it, and a share by count is the known bad case:
+     on a box where the amounts differ it must not match. ---- */
+  const sh=await pg.evaluate(()=>{const r=computeSeen(), o={};
+   ['mask','axis','seat','dom','chain','law'].forEach(k=>{const it=anaTmItems(r,k);
+    const tot=it.reduce((a,x)=>a+Math.max(0,x.v||0),0);
+    const want=it.map(x=>fmtPct('boxshare',tot>0?Math.max(0,x.v||0)/tot:0));
+    const byCount=it.map(()=>fmtPct('boxshare',1/it.length));
+    o[k]={n:it.length,s2:it.filter(x=>x.s2).length,
+     same:it.every((x,i)=>!x.s2||x.s2.f===want[i]),
+     countOk:want.join()!==byCount.join(),
+     sum:it.reduce((a,x)=>a+(x.s2?parseInt(x.s2.f,10):0),0)};});
+   o.arch=anaTmItems(r,'arch').filter(x=>x.s2&&x.s2.ic==='share').length; o.narch=ARCH.length;
+   o.face=[...new Set([...document.querySelectorAll('#ana .ana-tm-v2')].map(e=>e.closest('.ana-tm-cell').dataset.lens))].sort();
+   return o;});
+  ['mask','axis','seat'].forEach(k=>ok(sh[k].s2>0&&sh[k].same&&sh[k].countOk&&Math.abs(sh[k].sum-100)<=sh[k].s2,
+   'AT10: '+tag+k+' carries each square\'s share of its box, by amount and not by count, adding to 100 within rounding, '+JSON.stringify(sh[k])));
+  ['dom','chain','law'].forEach(k=>ok(sh[k].s2===0,'AT10: '+tag+k+' prints no share, because it is not one whole, '+JSON.stringify(sh[k])));
+  ok(sh.arch===sh.narch,'AT10: '+tag+'every archetype carries its share of all twelve beside its expression, '+sh.arch);
+  ok(['arch','axis','mask','seat'].every(k=>sh.face.indexOf(k)>=0),'AT10: '+tag+'the share is on the face in every box that has one, '+sh.face.join(','));
+
   /* ---- AT1: each kind of door opens a card ---- */
   const open=async(sel)=>{
    await pg.evaluate(()=>{try{rdClose();}catch(e){}});
