@@ -31,6 +31,7 @@ engine/data/onboarding.js
 engine/data/crisis.js
 engine/data/registers.js
 engine/data/canonrec.js
+engine/data/lawrec.js
 engine/data/codes.js
 engine/data/safe.js
 engine/pct.js
@@ -82,6 +83,7 @@ engine/profiles.js
 engine/codes.js
 engine/registers.js
 engine/canonrec.js
+engine/lawrec.js
 engine/sonification.js
 engine/harmonic.js
 engine/export.js

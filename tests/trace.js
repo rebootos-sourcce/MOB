@@ -141,8 +141,13 @@ function suite(T,E,ok,g){
   'the chain\'s rules are section 17\'s second block, exactly, got '+J(R.filter(r=>touches(r)&&!refs(r)).map(key))+' against '+J(CR));
  ok(RF&&J(REF)===J(RF)&&CRF&&CRF.length&&J(R.filter(refs).map(key).sort())===J(CRF.slice().sort()),
   'the reference block and its rules are section 16\'s and 17\'s own, exactly, got '+J(REF)+' and '+J(R.filter(refs).map(key))+' against '+J(RF)+' and '+J(CRF));
- ok(R.filter(refs).every(r=>r[1]==='associated_with'&&r[2]==='canon'),
-  'a canon record is only ever the far end of associated_with: a description, never evidence');
+ /* and a law, 6 December: a law is the far end from a story or a domain and
+    the near end only to canon.json's row for it, which is reference to
+    reference. Never supports, from either end */
+ ok(R.filter(refs).every(r=>r[1]==='associated_with'&&REF.indexOf(r[2])>=0),
+  'a reference record is only ever the far end of associated_with: a description, never evidence');
+ ok(R.filter(r=>r[0]==='law').every(r=>r[2]==='canon')&&R.filter(r=>r[2]==='canon').every(r=>r[0]!=='canon'),
+  'a law points only at canon.json\'s row for it, and a canon record points at nothing');
  const pre=R.filter(r=>r[1]==='precedes').map(r=>r[2]+' follows '+r[0]).sort(),
        fol=R.filter(r=>r[1]==='follows').map(key).sort();
  ok(pre.length>0&&J(pre)===J(fol),'follows is precedes read backwards, rule for rule');

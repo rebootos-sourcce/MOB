@@ -37,7 +37,6 @@
 /* why each part with no counterpart in the graph joins nothing */
 var CANON_NOJOIN={
  'registers.axes':'its axes are the six gates here taken in pairs, and the graph holds no gate',
- 'registers.laws':'the graph holds no law: the laws a person answers are measured on the record, not in the graph',
  meta:'who issued canon.json and when, which is about the file and not about a thing the graph holds',
  locks:'a rule about the method, held where this repository enforces it, not a thing the graph holds',
  formula:'how canon.json makes CQ, which this repository makes another way, and not a thing the graph holds',
@@ -84,6 +83,14 @@ function canonDomain(nm){
 function canonWantsOf(r){
  var sec=r.sec, nm=r.nm, c;
  if(CANON_NOJOIN[sec])return {why:CANON_NOJOIN[sec]};
+ /* A LAW ROW LANDS ON ITS LAW, 6 December. This part joined nothing while
+    the graph held no law; engine/lawrec.js put the laws in, and LAWREC's cr
+    names the canon row each law was matched to by number and name, so the
+    match is the generator's, made once, and not made again here. */
+ if(sec==='registers.laws'){
+  var lr=(typeof LAWREC!=='undefined'?LAWREC:[]).filter(function(x){return x.cr===r.c;})[0];
+  if(!lr)return {why:'canon.json\'s '+nm+' is not the law HARM holds under its number'};
+  return {wants:[{key:traceKey('law',lr.c)}]};}
  if(sec==='registers.nodes'){
   c=canonCode(nm,'address');
   if(!c||!BY[+c.code])return {why:'canon.json\'s '+nm+' resolves to no address'};
