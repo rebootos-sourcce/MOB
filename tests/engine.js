@@ -8395,6 +8395,10 @@ require('./canonregistry.js')(E,ok,g);
 /* the law records, engine/data/lawrec.js and engine/lawrec.js, 6 December:
    one cited record per universal law and its join to the graph */
 require('./lawrec.js')(E,ok,g);
+/* the depth records, engine/data/recdepth.js, 6 December: the first layer of
+   the owner's four depth pass, the child fetters and the named saboteurs. Its
+   own file, reporting through this one's ok() */
+require('./recdepth.js')(E,ok,g);
 /* the loop read over it, engine/loop.js: the one read of the graph a screen
    asks. Its own file, reporting through this one's ok() */
 require('./loop.js')(E,ok,g);

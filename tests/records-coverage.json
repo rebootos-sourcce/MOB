@@ -5,31 +5,32 @@
     "Draft depth records (records/depth/saboteurs-pilot-2026-10-31.json) are never read by the gate. A draft is not canon, and owner_approved moves only with an approval carrying reviewState owner-approved, a name and a date.",
     "Re-read 8 November 2026, the registry's own first merge, off real main at the commit this file ships in. 379 to 383 records and every components_full value below moved up, never down, over the 8 days this registry sat unmerged: real coverage work landed in that window, not a ledger error. Read off this run, not retyped from memory.",
     "Re-read 25 November 2026 from the engine on main a0863bc. The 23-category inventory holds 402 records. The inventory and D1 counts grew by 19. D3, D4 and owner approval remain at zero.",
-    "Re-read 29 November 2026 on the change that named address 8 Entitlement (Root) and gave it the Anger fetter. Address 8 is the one free Root address carrying Anger, so the engine's leftover pass files it as a new inferred saboteur, Diffuse Striker (S.diffuse.Anger), and its overshot: 402 to 404 records, joins 281 to 284 and evc 48 to 50, read off this run. Nothing moved down."
+    "Re-read 29 November 2026 on the change that named address 8 Entitlement (Root) and gave it the Anger fetter. Address 8 is the one free Root address carrying Anger, so the engine's leftover pass files it as a new inferred saboteur, Diffuse Striker (S.diffuse.Anger), and its overshot: 402 to 404 records, joins 281 to 284 and evc 48 to 50, read off this run. Nothing moved down.",
+    "Re-read 6 December 2026 on branch depth-records-fetters-saboteurs off main 9a107691, the change that added RECDEPTH (engine/data/recdepth.js): the first layer of the owner's four depth pass, a record for each of the nine child fetters CHILD carries and each of the named saboteurs SABDEF carries. Every value below was read off this run's tools/records.js --gate, which named each one to write. pass_all moves 0 to 41, not to the 42 records written: the Innocent (sab:S28) has no SAB_LIB row, so its joins stays partial and its D2 does not pass, which is the registry being right. owner_approved stays 0: every record is a draft. records stays 404, because a depth record adds depth to a record the inventory already counted and adds no record."
   ],
   "records": 404,
-  "pass_all": 0,
+  "pass_all": 41,
   "owner_approved": 0,
   "pass_depth": {
-    "D1": 48,
-    "D2": 36,
-    "D3": 0,
-    "D4": 0
+    "D1": 80,
+    "D2": 68,
+    "D3": 42,
+    "D4": 42
   },
   "components_full": {
-    "def": 207,
-    "prov": 51,
+    "def": 216,
+    "prov": 83,
     "joins": 284,
-    "poles": 49,
-    "trig": 49,
-    "beh": 170,
-    "cons": 8,
-    "scene": 41,
+    "poles": 82,
+    "trig": 50,
+    "beh": 179,
+    "cons": 50,
+    "scene": 50,
     "inv": 64,
-    "ctr": 0,
-    "rq": 17,
-    "dis": 0,
-    "evc": 50,
-    "rp4": 5
+    "ctr": 42,
+    "rq": 59,
+    "dis": 42,
+    "evc": 92,
+    "rp4": 47
   }
 }

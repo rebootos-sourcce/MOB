@@ -213,8 +213,21 @@ NOT_COPY = (
      'reference and never as copy (engine/data/canonrec.js). The names and '
      'members the graph join and the Source AI catalogue read stay under '
      'every gate'),
+    ('RECDEPTH', (),
+     'the depth records, 6 December (engine/data/recdepth.js): a four pass '
+     'research record per child fetter and per named saboteur, quoting the '
+     'book, the engine\'s tables and canon.json word for word, with the '
+     'clinical words and address serials those sources use, written for the '
+     'owner and a reviewer and never for a person. The whole table is set '
+     'aside, by the closure rule below: nothing names it outside its own '
+     'declaration, so no string in it can reach a screen. The day a renderer '
+     'reads it, the rule lapses and every line is copy again'),
 )
 NOT_COPY_ROUTES = {
+    # RECDEPTH leaves its file by no route at all. An empty tuple is the
+    # closure rule at its strictest: any mention of the name outside its own
+    # declaration lapses it, and tests/recdepth.js RD4 holds the same line.
+    'RECDEPTH': (),
     'PATTERN96': (
         ('PATTERN96_BY_LAYER', 'the same rows split by layer, built beside '
          'the table'),
