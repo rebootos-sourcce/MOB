@@ -177,7 +177,9 @@ console.log('\n=== the 21 questions, each through the ten points ===');
  const ai=await p.evaluate(async()=>{
   const w=t=>new Promise(r=>setTimeout(r,t));
   loadP(0); CURP.avatar=avatarBlank(); setTab(TAB.INTAKE); AV.sub='becoming'; AV.seat='Root'; AV.ask={}; renderAvatar(); await w(40);
-  const o={corner:!!document.querySelector('.avh-ai .avai'), marked:!!document.querySelector('.avai .src-mk')&&!!document.querySelector('.avai-q.src-ai'),
+  /* the corner moved into the Insight rail on 6 December (AVF-S3a, #avai),
+     and is no longer in the hero at all */
+  const o={corner:!!document.querySelector('#avai .avai')&&!document.querySelector('#avbody .avai'), marked:!!document.querySelector('.avai .src-mk')&&!!document.querySelector('.avai-q.src-ai'),
    q:(document.querySelector('[data-avaiq]')||{}).textContent};
   document.querySelector('[data-avaiin]').value='I kept it to myself and felt ashamed';
   document.querySelector('[data-avaisay]').click(); await w(40);
@@ -193,7 +195,7 @@ console.log('\n=== the 21 questions, each through the ten points ===');
   o.quiet=[...document.querySelectorAll('#avrel .avr-heard b')].map(e=>e.textContent);
   o.lying=/Lying/.test(document.getElementById('avrel').innerText);
   return o;});
- ok(ai.corner&&ai.marked,'Source AI sits in the hero\'s right corner, with the mark and the src-ai treatment');
+ ok(ai.corner&&ai.marked,'Source AI sits in the Insight rail, out of the hero, with the mark and the src-ai treatment');
  ok(ai.q==='Think of the last night you lay awake over money. What did your body do?','it asks the first Root question, '+ai.q);
  ok(ai.heard.indexOf('People Pleasing')>=0&&ai.tagsBefore==='{}','an answer is heard as Heard rows and nothing is written yet, '+ai.heard.join(', '));
  ok(ai.tagged&&ai.heardAfter.indexOf('People Pleasing')<0,'Yes puts it on the avatar, the release order, and the row leaves Heard');

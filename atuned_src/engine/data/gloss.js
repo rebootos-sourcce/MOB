@@ -186,6 +186,9 @@ var UNPACK_BASE={
     gains "you grow into" and the point, and GLOSS now opens on the same words.
     tests/unpack.js holds the two places to one sentence. */
  'mask':'A mask is a way of showing up that you grow into, such as Child or Teen, read from the charge held at the points it speaks from.',
+ /* the Point section's mask drill, 6 December (AVF-S3a): the one value it
+    prints is the Masks view's own arc, avMaskLoad */
+ 'mask charge':'The charge this mask carries, from the points it is worn over, as a share of the most it can carry.',
  /* THE PAYWALL'S SEVENTH RING HAD NO ENTRY HERE, so pwMean (ui/paywall.js)
     fell back to SIGHT's own lock sentence (engine/plan.js, the 'reg' row)
     while the other six rings (saboteur, complex, hyper complex, super

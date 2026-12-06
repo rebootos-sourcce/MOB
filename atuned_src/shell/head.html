@@ -9270,16 +9270,11 @@ body.punch .av-card{border-color:transparent}
    under, the reading order the rail already prints them in, which also
    puts Radiance, the three together, last.
 
-   The card stands in the hero's top left cell and the Source AI card in its
-   top right, so the two cards share a row. That row is as tall as the
-   taller card, and both are stretched to it, so their tops and bottoms line
-   up across the ring; the answer box takes the Source AI card's spare
-   height, the one part of it that has a use for more. Stacked, under 980
-   wide, each has its own row and nothing is stretched. */
-.avh-three .avh-q.avh-en{align-self:stretch}
-.avh-three:has(.avh-en) .avh-ai{align-self:stretch}
-.avh-three:has(.avh-en) .avh-ai .avai{height:100%;box-sizing:border-box}
-.avh-three:has(.avh-en) .avh-ai .avai-in{flex:1 1 auto}
+   The card stood in the hero's top left cell beside the Source AI card in
+   its top right, both stretched to one height. Source AI moved into the
+   Insight rail on 6 December (AVF-S3a), so the card is centred under the
+   hero's action now (the grid in ui/avatarui.js's AV_CSS) and the four
+   rules that stretched the two cards to one height went with the pair. */
 .avd-card{display:flex;flex-direction:column;gap:16px;padding:16px;height:100%;box-sizing:border-box;margin:0}
 .avd-hd{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mid)}
 .avd-hd b{font-weight:600;color:var(--ink)}
@@ -9494,6 +9489,20 @@ body:not(.tab-intake) #iq{display:none!important}
    they replace are back, untouched. The ids and the data-sec keys are the
    identity, so a lookup by position cannot find the wrong one. */
 body:not(.tab-intake) .lsec.av-rail{display:none}
+/* Source AI's question in the Insight frame is the Avatar's (#avai, shell/
+   body.html), so it is off on every other tab, and an empty slot takes no
+   gap. Inside the frame the card drops its own panel and edge: the frame is
+   already the card, and a card inside a card is a second edge for nothing.
+   Its 16 pixel inset matches the frame's own text, so the question lines up
+   with the heading above it. */
+body:not(.tab-intake) #avai,#avai:empty{display:none}
+#avai .avai{background:none;border:0;padding:0 0 16px;margin:0 0 16px;border-bottom:1px solid var(--edge);border-radius:0}
+/* the rail is a third of the hero's width, so the line saying which half
+   the question is in takes its own row under the name rather than
+   squeezing "Source AI" onto two lines, measured at 1600 on the first cut */
+#avai .avai-hd{flex-wrap:wrap;row-gap:6px}
+#avai .avai-hd b{white-space:nowrap}
+#avai .avai-half{margin-left:0;flex-basis:100%}
 body:not(.tab-prac) .lsec.pr-rail{display:none}
 body.tab-intake .lsec[data-sec="energetics"],body.tab-intake .lsec[data-sec="sel"]{display:none}
 body.tab-questions #iqp{display:flex!important;z-index:5;overflow-y:auto}

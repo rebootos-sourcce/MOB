@@ -155,6 +155,32 @@ const FLOOR_CANVAS=60;
      const cvBad=!cv||cv.lit<FLOOR_CANVAS;
      rows.push([wn,who,'practitioner figure',cvBad?'EMPTY':'ok',cv?cv.lit:0,0,cv?cv.w+'x'+cv.h:'no canvas']);
      if(cvBad)fails.push(wn+'/'+who+'/practitioner figure canvas lit '+(cv?cv.lit:0)+' sampled pixels, floor '+FLOOR_CANVAS);}
+    /* THE AVATAR'S LENS, THE SAME GAP AGAIN, 6 December (AVF-S3a). #iq is a
+       div holding the ring, the Energy dials, the boxes and the seven points
+       on the figure, all markup, so it clears FLOOR by thousands whether or
+       not bmRender drew the figure into the lens. A lens that drew nothing
+       reads as a dark disc with seven rings floating on it, and the generic
+       check above calls that page "ok". So the Body's own bitmap inside the
+       lens, #avfig's canvas and never the layers' scene canvas beside it
+       (that one draws only once a layer is switched on, off by default), is
+       counted in lit samples against FLOOR_CANVAS, the floor the Field and
+       the practitioner figure already hold. Checked against the known bad
+       case first: with the bitmap cleared after the paint it lit 0 and this
+       row read EMPTY. */
+    if(hid==='iq'){
+     const lens=await p.evaluate(()=>{
+      if(typeof AV_FIG_SHOWN!=='undefined'&&!AV_FIG_SHOWN)return {off:1};
+      var c=document.querySelector('#avbody .avh-figslot #avfig canvas'); if(!c)return null;
+      var w=c.width,h=c.height; if(!w||!h)return {w:0,h:0,lit:0};
+      var cx=c.getContext('2d'), d=null;
+      try{ d=cx.getImageData(0,0,w,h).data; }catch(e){ d=null; }
+      if(!d)return {w:w,h:h,lit:-1};
+      var lit=0; for(var i=3;i<d.length;i+=4*29)if(d[i]>8)lit++;
+      return {w:w,h:h,lit:lit};});
+     if(!(lens&&lens.off)){
+      const lBad=!lens||lens.lit<FLOOR_CANVAS;
+      rows.push([wn,who,'avatar lens',lBad?'EMPTY':'ok',lens?lens.lit:0,0,lens?lens.w+'x'+lens.h:'no canvas']);
+      if(lBad)fails.push(wn+'/'+who+'/avatar lens canvas lit '+(lens?lens.lit:0)+' sampled pixels, floor '+FLOOR_CANVAS);}}
     /* AND THE RAILS, WHICH NOTHING WAS WATCHING. The centre column is one
        host per surface and this walked it from the first day. The rails are
        not: they hold many hosts, they are shared across surfaces, and each
