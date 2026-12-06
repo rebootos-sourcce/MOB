@@ -117,13 +117,35 @@ function insSelNow(){
  if(typeof S!=='undefined'&&S.pin&&S.pin.kind&&INS_LIST[S.pin.kind])return {kind:S.pin.kind,nm:S.pin.nm};
  return null;}
 /* what the engine is told that only the host knows */
+/* THE PERSON'S OWN WORDS, for the reading, 6 December (R03). insightEvidence
+   (engine/insight.js) reads them off the loaded record; this only decides
+   when it may and keeps the answer while nothing it depends on has moved.
+   It may only while S.rec names CURP, the binding readHeld asks, so a
+   worked example or a profile switched mid read hands the reading nothing.
+   The key holds each entry's time, length, verdicts, Yes answers and place
+   answers, so a correction or a rejection reads fresh on the next render
+   and a stale interpretation is never repeated. The index stays in memory
+   on this page and is never stored or sent. */
+var INS_EV={key:'',ev:null};
+function insEvidenceNow(){
+ try{
+  var p=(typeof CURP!=='undefined')?CURP:null;
+  if(!p||typeof p.id!=='string'||!p.id||S.rec!==p.id||typeof insightEvidence!=='function')return null;
+  if(typeof showOnly==='function'&&showOnly(p))return null;
+  var ents=(p.story&&Array.isArray(p.story.entries))?p.story.entries:[];
+  var key=JSON.stringify([p.id,ents.map(function(e){return e?[e.t,String(e.text||'').length,(e.verdicts||[]).length,
+   JSON.stringify(e.verdicts||[]),(e.ob&&e.ob.yes||[]).join(','),(e.placed||[]).length]:0;})]);
+  if(INS_EV.key!==key){INS_EV.key=key; INS_EV.ev=insightEvidence(p);}
+  return INS_EV.ev;
+ }catch(e){return null;}}
 function insCtx(){
  var rel={};
  try{((CURP&&CURP.meter&&CURP.meter.unique)||[]).forEach(function(k){rel[String(k).split(':')[0]]=true;});}catch(e){}
  var from='default';
  try{from=(CURP&&CURP.soul&&CURP.soul.from)||'default';}catch(e){}
  return {safe:(typeof stSafe==='function')&&!!stSafe(), released:rel,
-  rank:(typeof avRank==='function')?avRank:null, soulFrom:from};}
+  rank:(typeof avRank==='function')?avRank:null, soulFrom:from,
+  rec:(typeof S!=='undefined'&&typeof S.rec==='string')?S.rec:'', evidence:insEvidenceNow()};}
 function insGraph(){
  try{return (typeof tsCurrentGraph==='function')?tsCurrentGraph():null;}catch(e){return null;}}
 /* ONE ANSWER, FOR THE PILL, THE RUN GLYPH ON A BAR AND THE THIRD PARAGRAPH.
