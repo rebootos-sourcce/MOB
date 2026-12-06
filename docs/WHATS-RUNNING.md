@@ -5,13 +5,16 @@ status: draft
 Atüned is an instrument that reads where a story sits in the body. You tell it a story, and it shows where that story sits in your body and what it costs. Open it at https://atuned.world
 On 18 November the reference library was renamed the wisdom school, and its tab now carries that name.
 Source AI talks back now, in its own voice, instead of a fixed line.
+Glass blue is live, a new lighting for the whole app in pale blue.
+Every place on the body now carries one word, the same word everywhere.
+The downloadable build is smaller now, under two megabytes.
+A new climb on the Compass page marks each level you finish, and the mark never goes dark.
+Ritual week is drawn again, your rituals laid out under the days of the week.
 
 ## Being built
-- Ritual week, rebuilt: your rituals under the days of the week, drawn again.
 - The Dashboard: its bottom row, drawn again.
 - The Avatar page: the real body, with its fields beside it.
-- Glass blue: a new lighting, which means the colours of the whole app, in pale blue.
-- One word for each place on the body, the same word everywhere.
+- A shared size for every piece of text in the app, so headings and labels read the same everywhere.
 
 ## Next
 - The menu that picks a lighting will sit above the Dashboard panels, in every lighting.
