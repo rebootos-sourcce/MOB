@@ -3726,18 +3726,22 @@ body.quiet.itrim3 .lsec[data-rail="right"][data-sec="you"]::before{animation:non
 .ins-disp+.ich-w{margin-top:0;padding-top:8px;border-top:0}
 .ich-w:empty{display:none}
 .ich{list-style:none;margin:4px 0 0;padding:0}
-.ich-r{position:relative;display:flex;align-items:center;gap:10px;min-height:var(--tap)}
+.ich-r{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:10px;min-height:var(--tap)}
 .ich-r+.ich-r::before{content:"";position:absolute;left:10.5px;top:-14px;height:28px;border-left:1px solid color-mix(in srgb,var(--mid) 45%,transparent);pointer-events:none}
 .ich-g{flex:0 0 22px;width:22px;height:22px;color:var(--c,var(--accent))}
 .ich-g svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.ich-b{flex:1 1 auto;min-width:0;min-height:var(--tap);display:flex;align-items:center;padding:0 8px;border:0;
+.ich-b{flex:1 1 auto;min-height:var(--tap);display:flex;align-items:center;padding:0 8px;border:0;
  background:transparent;border-radius:var(--r-xs);font-family:var(--sans);font-size:13px;line-height:1.35;color:var(--ink);text-align:left;cursor:pointer}
 button.ich-b:hover{background:var(--panel-2)}
 .ich-b:focus-visible,.ich-k:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .ich-st{cursor:default}
-/* a long name wraps rather than losing its end: "Control Freak + Hyper-Vigilant" is two patterns, and cut at the plus it read as one */
-.ich-nm{min-width:0;overflow-wrap:anywhere;padding:5px 0}
+/* a long name wraps rather than losing its end: "Control Freak + Hyper-Vigilant" is two patterns, and cut at the plus it read as one.
+   No min-width:0 here or on .ich-b: a flex item's own automatic floor is its longest unbroken word, so the row below (flex-wrap,
+   and .ich-meta grouping the percent, the kind word and the mark ring into one unit) gives way and wraps under the name before
+   break-word is ever forced to split a word that still fits on a line of its own. */
+.ich-nm{overflow-wrap:break-word;padding:5px 0}
 .ich-r.sel .ich-b{background:color-mix(in srgb,var(--c,var(--accent)) 16%,transparent)}
+.ich-meta{display:flex;align-items:center;gap:10px}
 /* the row above the patterns: the symbols side by side, parent at the left,
    each as wide as its name. Even thirds cut "Imperium" short at a phone's
    width, so the approved display set them in a row that wraps. */

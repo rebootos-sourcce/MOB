@@ -130,13 +130,22 @@ function irRung(type,id,label,r,selKey,kid){
     their own in this graph (irPick's own comment says why), so they print no
     percent rather than a guessed one. */
  var pctTxt=type==='pattern'?(n?fmtPct('weight',n.sq):''):(o?fmtPct('chain',o.w):'');
+ /* THE NAME NEVER BREAKS MID WORD, 6 December. Squeezed by the percent, the
+    kind word and the mark ring, each a fixed width, the name cell could be
+    forced under its own longest word (seen on James: "Predatory" cut to
+    "Pred" then "atory"). Those three now sit in one span, .ich-meta, so
+    flexwrap moves them under the name as a unit the moment the row is too
+    narrow to hold a whole word beside them, before any letter inside the
+    name is touched. */
  return '<li class="ich-r'+(on?' sel':'')+(kid?' ich-kid':'')+'" style="--c:'+col+'">'
   +'<span class="ich-g" aria-hidden="true">'+svgI('<path d="'+glyph+'"/>')+'</span>'
   +(press?'<button type="button" class="ich-b"'+press+' aria-label="'+esc(label+', '+word)+'">'+nm+'</button>'
    :'<span class="ich-b ich-st">'+nm+'</span>')
+  +'<span class="ich-meta">'
   +(pctTxt?'<span class="ich-pc">'+esc(pctTxt)+'</span>':'')
   +'<span class="ich-k"'+unpAttr(word,null,word.charAt(0).toUpperCase()+word.slice(1))+'>'+esc(word)+'</span>'
-  +irMarkHtml(type==='pattern'?(BY[+id]?{kind:'addr',i:+id}:null):(k&&o?{kind:k,nm:o.nm}:null),label,r)+'</li>';}
+  +irMarkHtml(type==='pattern'?(BY[+id]?{kind:'addr',i:+id}:null):(k&&o?{kind:k,nm:o.nm}:null),label,r)
+  +'</span></li>';}
 /* the Chain's heading, its glyph, its name and its meaning on hover and tap */
 function irChainHd(){
  var tip=unpackOf('chain');
