@@ -7,7 +7,7 @@
    pick among the four mockups is recorded anywhere this seat can
    read, so this is A pending his pick, and the layout below is the
    requirements list it was graded against, read off kb.js and never
-   typed.
+   typed. That first layout, kept for the record and replaced below:
 
      the quotient column        the coherence formula, written out in
                                 words, then how many laws are read
@@ -24,6 +24,28 @@
    quotients in a column of their own inside the table, the left card gone,
    the right panel made the summary every press answers into, and every law
    with its own mark.
+
+   STRIPPED AND RELAID, 6 December, on his 27 November notes (board thread
+   t27-wisdom-school), built on the team's reading of the five defaults that
+   thread stated:
+
+     the frame row              E76 Coherence, the coherence formula in a box
+                                beside it, written out in words, and E75
+                                Meta-Awareness. The dashed "To be named" cell
+                                is gone: he named it as clutter, and an empty
+                                cell he had already ruled empty said nothing.
+     the family bands           the family's ring and name only. Its Sat,
+                                Chit or Ananda line and its "n read" count are
+                                gone, and no tile prints its E code
+     the summary rail           the law, its opposite and its practice in the
+                                book's words, and how often the person's own
+                                entries carry it
+     the quotient column        GONE. The formula left it for the box beside
+                                Coherence, and the count and the tiers under
+                                it went with "the left formula card with its
+                                read counts", his words. The rings and the
+                                formula's seven arcs still draw how far a
+                                person has read, which is what the count said.
 
    Nothing on this board is a percent. CQ is a percent and it is shown
    in the summary rail only, when the formula is the thing open, so the
@@ -131,10 +153,11 @@ function kbtName(t){
    return w.slice(0,j)+'&shy;'+w.slice(j);
   return w;}).join(' ');}
 function kbtFamName(a){return HARM_AX[a]||a;}
-/* the family line, the heading's own words after the name where KB_AXHD has
-   them, so Sat and Chit are never printed without what they mean */
-function kbtFamLine(a){var s=KB_AXHD[a]||'', i=s.indexOf(' · ');
- return i>=0?s.slice(i+3):'';}
+/* THE FAMILY LINE IS GONE, 6 December. kbtFamLine printed KB_AXHD's words
+   after each family name, "Sat, how the field behaves", and he struck the
+   Sat, Chit and Ananda lines by name twice, 27 November and again in this
+   thread. The deck headings in ui/knowledge.js keep KB_AXHD; the table does
+   not print it anywhere, the rail included. */
 
 /* ---------- the three tiers ---------- */
 /* unlocked: the first law in a family read. read: every law in it read, and
@@ -212,12 +235,14 @@ function kbtNextOf(c){
  return HARM[0].c;}
 
 /* ---------- markup ---------- */
+/* NO E CODE ON A TILE, 6 December, his words: "every E-code on the tiles"
+   goes. The code is the law's identity and stays on data-kbtc, where the
+   board and the gates find it; a person reads the mark and the name. */
 function kbtTile(e,frame){
  var seat=kbtSeatOf(e), col=seatCol(seat), seen=kbtIsSeen(e.c), un=kbtUnconfirmed(e), sub=kbtSub(e);
- var lbl=e.c+', '+e.t+(sub?', '+sub:'')+', '+kbtFamName(e.a)+(un?', not yet confirmed in the book':'')+(seen?', read':', not read');
+ var lbl=e.t+(sub?', '+sub:'')+', '+kbtFamName(e.a)+(un?', not yet confirmed in the book':'')+(seen?', read':', not read');
  return '<button type="button" class="kbt-t'+(frame?' kbt-fr':'')+(un?' kbt-un':'')+(seen?' kbt-seen':'')+'" data-kbtc="'+esc(e.c)+'" '
   +'aria-label="'+esc(lbl)+'" style="--c:'+col+'">'
-  +'<span class="kbt-c">'+esc(e.c)+'</span>'
   +kbtRing(kbtIcOf(e),col,seen,48)
   +'<span class="kbt-n" lang="en">'+kbtName(e.t)+'</span>'
   +(sub?'<span class="kbt-s">'+esc(sub)+'</span>':'')
@@ -227,61 +252,31 @@ function kbtTile(e,frame){
      unpacked. The line sits on the tile now and the tooltip is gone, so it is
      said once, in the one place every device reads. */
   +(un?'<span class="kbt-s kbt-uc">Not yet confirmed in the book</span>':'')+'</button>';}
-/* AN ACHIEVEMENT IS SHOWN WHEN IT IS EARNED, AND NOT BEFORE. The first cut
-   listed all three from the first visit, dimmed, with "0" and "Not yet" in
-   them, which is a locked reward drawn as a tease: the product has no
-   padlocks and no dead states, so a tier nobody has reached is not on the
-   screen at all. A fresh board shows the count and nothing under it. The
-   tooltips stay, because a tier name is a label and its meaning goes with it. */
-function kbtTiers(t){
- var o='';
- if(t.unlocked)o+='<li class="kbt-tier on" data-tip-k="Families unlocked" data-tip="A family opens when you read its first law." tabindex="0">'
-  +'<span class="kbt-tl">Families unlocked</span><span class="kbt-tv">'+t.unlocked+'</span></li>';
- if(t.done)o+='<li class="kbt-tier on" data-tip-k="Families read" data-tip="Every law in the family read. Its heading ring closes." tabindex="0">'
-  +'<span class="kbt-tl">Families read</span><span class="kbt-tv">'+t.done+'</span></li>';
- if(t.grand)o+='<li class="kbt-tier on" data-tip-k="The formula closed" data-tip="All seven arcs on the formula are closed: every family is read." tabindex="0">'
-  +'<span class="kbt-tl">The formula closed</span></li>';
- return o?'<ul class="kbt-tiers">'+o+'</ul>':'';}
 /* THE FORMULA, WRITTEN OUT, 21 November, his words: "for the coherence
    formula, write it out. Coherence equals intention times integrity divided
    by resistance." It is the engine's own formula, DESIGN-quotients.md's
    "(Intention x Integrity) / Resistance", said in words and not symbols. The
    line breaks on the division, so the two lines read as the fraction does. */
 var KBT_SAY=['Coherence equals intention times integrity','divided by resistance.'];
-/* NO COUNT AGAINST A TOTAL ON THE BOARD, 21 November. The first cut printed
-   "0 of 76 read", "0 of 7" for the families and "0 of 13" on each band, and
-   tests/functional.js's count gate refused all of them at both widths: a
-   tally against the size of a set is the score out of a possible score that
-   ruling bans, and the brief's own cut list already named "of 76 read". So
-   the board says how many were read and stops; how far there is to go is
-   what the rings and the formula's arcs already draw. The aria-labels keep
-   the whole sentence for a screen reader, which is not printed copy. */
-/* THE QUOTIENT COLUMN, 21 November, his words: "I want the quotients
-   vertically along its own column, but within the same column as the main
-   sets of cells." It is the first column of the table's own grid, so its top
-   is the frame row's top and its gaps are the tiles' gaps. The quotients
-   measure the person and the laws are reference, so a quotient card takes
-   the accent and a law tile takes its seat. Only CQ is drawn: IQ, EQ, AQ and
-   PQ are named in the book and not yet measured, and an empty slot for each
-   would be four dead cards.
-
-   AND THE LEFT CARD IS GONE. It held "0 read" and "Open any tile to read it.
-   Its ring closes." and he ruled it out by name, "this text box that says
-   red, open any file, get rid of that", which is speech to text for that
-   card's "0 read" and "Open any tile". The instruction went with it; the
-   count did not, because it is the one place a person sees how much they
-   have read, so it sits under the formula in this column, with the tiers
-   under it once one is earned. */
-function kbtQuot(t){
- return '<div class="kbt-q">'
-  +'<button type="button" class="kbt-f'+(t.grand?' kbt-grand':'')+'" data-kbtc="cq" '
+/* THE FORMULA IN A BOX BESIDE COHERENCE, 6 December, his words: "Put the
+   coherence formula in a box beside the Coherence tile: Coherence equals
+   intention times integrity divided by resistance." It sat at the head of a
+   quotient column of its own, with the read count and the tiers under it, and
+   he struck that card with its read counts. So the formula moves into the
+   frame row, between E76 Coherence and E75 Meta-Awareness, and the column is
+   gone. It keeps its seven arcs, one per family closing as the family is
+   read, because that is a mark and not a count, and it keeps its press:
+   it opens the formula in the rail, and it is still where Next closes the
+   circle after E76. The count and the tiers are not drawn anywhere now. The
+   aria-label keeps the arcs in words for a screen reader, which is not
+   printed copy. */
+function kbtFormula(t){
+ return '<button type="button" class="kbt-f'+(t.grand?' kbt-grand':'')+'" data-kbtc="cq" '
   +'aria-label="The coherence formula, '+t.done+' of '+t.fams.length+' arcs closed. '+esc(KBT_SAY.join(' '))+'">'
-  +kbtArcs(t,0)+'<span class="kbt-fn">The coherence formula</span>'
-  +'<span class="kbt-fs">'+esc(KBT_SAY[0])+'<br>'+esc(KBT_SAY[1])+'</span></button>'
-  +'<div class="kbt-sc" data-tip-k="Read" data-tip="Each tile is one universal law. Its code, E01 to E'
-  +HARM.length+', is its place in the book\'s own table. Open a tile and its ring closes." tabindex="0">'
-  +'<span class="kbt-scn"><b>'+t.n+'</b> read</span></div>'
-  +kbtTiers(t)+'</div>';}
+  +kbtArcs(t,0)
+  /* the space before the break is load bearing: on a phone the break is
+     hidden and the two halves ran together as "integritydivided", measured */
+  +'<span class="kbt-fs">'+esc(KBT_SAY[0])+' <br>'+esc(KBT_SAY[1])+'</span></button>';}
 /* THE FILM IS A LINK OUT, AND ONLY THAT, 21 November. It said "A film of
    this law exists. It is not attached yet." over ten films that are real
    files with real ids in HARM_FILM, which told a person there was something
@@ -315,7 +310,7 @@ function kbtNextBtn(c){
   +svgI(glyphPath(KBT_SIGMA))+'Next: the coherence formula</button></div>';
  var e=HARM.filter(function(x){return x.c===n;})[0]; if(!e)return '';
  return '<div class="ins-rel"><button type="button" class="kbt-nx" data-kbtnext="'+esc(n)+'" style="--c:'+seatCol(kbtSeatOf(e))+'">'
-  +svgI(glyphPath(kbtIcOf(e)))+'Next: '+esc(e.c)+' '+esc(e.t)+'</button></div>';}
+  +svgI(glyphPath(kbtIcOf(e)))+'Next: '+esc(e.t)+(kbtSub(e)?', '+esc(kbtSub(e)):'')+'</button></div>';}
 /* THE RIGHT RAIL IS THE SUMMARY, 21 November, his words: "Keep the right
    rail, but turn that into a summary. We can use that as the output of each
    button. So if I click on all is one, the insight panel gives me all the
@@ -348,6 +343,49 @@ function kbtHello(){
   +' data-tip="Opens Source AI on Discover, where you speak and she answers.">'
   +'<svg viewBox="0 0 88 88" aria-hidden="true"><circle class="sth-ring2" cx="44" cy="44" r="40"></circle><circle class="sth-ring" cx="44" cy="44" r="30"></circle><circle class="sth-dot" cx="44" cy="44" r="3.2"></circle></svg>'
   +'<span>Talk to Source AI</span></button>';}
+/* THE LAW'S RECORD IN THE RAIL, 6 December, the last part of his 27
+   November plan: "the right rail shows each law's opposite, practice and 'In
+   you'". The opposite and the practice are the book's own row for the law,
+   its shadow and its coherent expression, read off LAWREC (engine/data/
+   lawrec.js), with canon.json's shadow where the book gives none. Both are
+   the owner's words, so neither wears the Source AI mark, the 15 November
+   ruling keeping that mark for Source AI's own. A law with no opposite in
+   either source draws no Opposite at all rather than a placeholder, which
+   is the record's own rule.
+
+   IN YOU is the person's own entries, read now by lawInYou (engine/
+   lawrec.js) through the story cue table, and never kept. It is drawn only
+   for a law that table reads; for any other law the reader cannot say, so
+   the rail says nothing rather than "none". The cue quoted is the person's
+   own words. Each heading's meaning is on hover and tap, unpack every symbol,
+   and never printed beside it. */
+function kbtEnd(t){t=String(t||'').trim(); return /[.!?]$/.test(t)?t:t+'.';}
+function kbtRecRow(k,label,text){
+ return '<div class="kbt-rec"><span class="kbt-rk">'+unp(k,label)+'</span><p class="ins-p">'+esc(kbtEnd(text))+'</p></div>';}
+function kbtReads(c){
+ var n=+String(c).slice(1), rows=(typeof LAWCUE!=='undefined'?LAWCUE:[]).concat(typeof LAWCUE_GATED!=='undefined'?LAWCUE_GATED:[]);
+ return rows.some(function(r){return r[0]===n;});}
+function kbtInYou(e){
+ if(typeof lawInYou!=='function'||!kbtReads(e.c))return '';
+ var ents=(typeof CURP!=='undefined'&&CURP&&CURP.story&&Array.isArray(CURP.story.entries))?CURP.story.entries:[];
+ var iy=lawInYou(ents,e.c), say;
+ if(!iy.n)say='None of your entries carries it yet.';
+ else{
+  var cue=((iy.entries[0].cues||[])[0]||'').replace(/ in the text$/,'');
+  say='Your words carry it in '+(iy.n===1?'one entry':iy.n+' entries')+(cue?'. Latest: '+cue:'');}
+ return kbtRecRow('law in you','In you',say);}
+function kbtRec(e){
+ var r=(typeof lawRecOf==='function')?lawRecOf(e.c):null;
+ return (r&&r.opp?kbtRecRow('law opposite','Opposite',r.opp):'')
+  +(r&&r.co?kbtRecRow('law practice','Practice',r.co):'')
+  +kbtInYou(e);}
+/* WHERE THE BOOK CARRIES IT is on hover over the family name, never printed:
+   the rail printed "Chapter 19 of the book." under every law, which was wrong
+   on every one and was a sourcing line on the surface besides. */
+function kbtCite(e){
+ var r=(typeof lawRecOf==='function')?lawRecOf(e.c):null;
+ if(!r)return '';
+ return r.ch?'Numbered in '+r.ch+' of the book.':(r.cr?'Not numbered in the book. Held in canon.json, the register file.':'Not numbered in the book.');}
 function kbtRail(c){
  if(!c||c==='cq'){
   var r=compute(), cq=(!kbUnread()&&r.answered)?pct('cq',r.CQ):null;
@@ -364,37 +402,34 @@ function kbtRail(c){
    +'</div></div></div>'
    +kbtNextBtn('cq');}
  var e=HARM.filter(function(x){return x.c===c;})[0]; if(!e)return '';
- var col=seatCol(kbtSeatOf(e)), line=kbtFamLine(e.a), sub=kbtSub(e);
+ var col=seatCol(kbtSeatOf(e)), sub=kbtSub(e), cite=kbtCite(e);
  var mine=(e.a==='spirit'&&S.law&&S.law[e.t]!=null&&(typeof lawIn!=='function'||lawIn(e.t)))?kbPct(S.law[e.t]):null;
  return '<div class="ins-id" style="--c:'+col+'">'
   +'<span class="ins-ring" aria-hidden="true">'+svgI(glyphPath(kbtIcOf(e)))+'</span>'
   +'<span class="ins-idt"><span class="ins-nm">'+esc(e.t)+(sub?', '+esc(sub):'')+'</span>'
-  +'<span class="ins-kd">'+esc(e.c)+' · '+esc(kbtFamName(e.a))+(line?', '+esc(line):'')+'</span></span>'
+  +'<span class="ins-kd"'+(cite?' tabindex="0" data-tip-k="'+esc(kbtFamName(e.a))+'" data-tip="'+esc(cite)+'"':'')+'>'+esc(kbtFamName(e.a))+'</span></span>'
   +(mine!=null?'<span class="ins-fg" data-tip-k="Yours" data-tip="How you keep this law, from your answers." tabindex="0">'+mine+'%</span>':'')+'</div>'
   +'<div class="ins-rd"><div class="ins-pgs"><div class="ins-pg" data-on="1">'
   +'<p class="ins-p">'+esc(e.d)+'</p>'
   +(kbtUnconfirmed(e)?'<p class="ins-p kbt-dim2">Not yet confirmed in the book.</p>':'')
-  +(e.ch?'<p class="ins-p kbt-dim2">'+esc(e.ch)+' of the book.</p>':'')
+  +kbtRec(e)
   +'</div></div></div>'
   +kbtFilm(c,col)
   +kbtNextBtn(c);}
 function kbtHtml(){
  var t=kbtTally(), cur=KBT.open||'cq';
  var h='<div class="kbt-w"><section class="kbt" id="kbt" aria-label="The table of universal laws">'
-  +kbtQuot(t)
   +'<div class="kbt-laws">'
   +'<div class="kbt-frame">'
-  +HARM.filter(function(e){return e.a==='meta';}).slice().reverse().map(function(e){return kbtTile(e,true);}).join('')
-  /* the third law of the frame is not named, and the cell says so rather
-     than holding a guess. It is not a tile: nothing opens and nothing counts. */
-  +'<div class="kbt-t kbt-fr kbt-tbn" aria-label="A third law of the frame, to be named"><span class="kbt-n">To be named</span></div>'
+  /* E76, the formula beside it, then E75: HARM's frame read last to first,
+     the destination state first, as the row always drew it */
+  +HARM.filter(function(e){return e.a==='meta';}).slice().reverse().map(function(e,i){return (i===1?kbtFormula(t):'')+kbtTile(e,true);}).join('')
   +'</div>';
  t.fams.filter(function(a){return a!=='meta';}).forEach(function(a){
-  var line=kbtFamLine(a), p=t.per[a];
+  var p=t.per[a];
   h+='<div class="kbt-band" data-kbtb="'+esc(a)+'">'
    +'<div class="kbt-bh'+(p.k?' on':'')+(p.k===p.n?' done':'')+'">'+kbtHeadRing(a,t)
-   +'<span class="kbt-bn">'+esc(kbtFamName(a))+'</span>'+(line?'<span class="kbt-bl">'+esc(line)+'</span>':'')
-   +'<span class="kbt-bk">'+p.k+' read</span></div>'
+   +'<span class="kbt-bn">'+esc(kbtFamName(a))+'</span></div>'
    +'<div class="kbt-g">'+kbtOf(a).map(function(e){return kbtTile(e,false);}).join('')+'</div></div>';});
  h+='</div>'
   +'<aside class="kbt-rail">'+kbtHello()
@@ -444,14 +479,11 @@ function kbtRepaint(){
  b.querySelectorAll('[data-kbtb]').forEach(function(el){
   var a=el.getAttribute('data-kbtb'), p=t.per[a], hd=el.querySelector('.kbt-bh'), hf=el.querySelector('.kbt-hf');
   hd.classList.toggle('on',p.k>0); hd.classList.toggle('done',p.k===p.n);
-  el.querySelector('.kbt-bk').textContent=p.k+' read';
   if(hf){var C=parseFloat(hf.getAttribute('stroke-dasharray')); hf.setAttribute('stroke-dashoffset',(C*(1-p.k/p.n)).toFixed(2));}});
  var fx=b.querySelector('.kbt-f'); if(fx){
   fx.querySelector('.kbt-fx').outerHTML=kbtArcs(t,0); fx.classList.toggle('kbt-grand',t.grand);
   fx.setAttribute('aria-label','The coherence formula, '+t.done+' of '+t.fams.length+' arcs closed. '+KBT_SAY.join(' '));}
- var sc=b.querySelector('.kbt-sc b'); if(sc)sc.textContent=t.n;
- var q=b.querySelector('.kbt-q'), tl=q&&q.querySelector('.kbt-tiers');
- if(q){var nt=kbtTiers(t); if(tl)tl.outerHTML=nt||''; else if(nt)q.insertAdjacentHTML('beforeend',nt);}}
+}
 /* A PRESS WRITES THE RAIL. The grid no longer dims under an open panel: the
    rail is beside it for good now, so dimming seventy five tiles on every
    press would draw the board as switched off while the person is still
@@ -527,29 +559,28 @@ function kbtCss(){
      board 1400 wide, the narrowest at which ten tiles still clear 64 beside
      it; under that the rail keeps its 340, and under 1140 it is the sheet. */
   '.kbt-w{container-type:inline-size;margin:0 0 28px}',
+  /* TWO COLUMNS SINCE 6 December: the quotient column left with the formula
+     card, and the laws take its two tiles' width, ten across, so the board
+     keeps its width and gains no dead zone on the left, symmetry in space.
+     The tile measure is the same expression it was, ten tiles beside the
+     rail; only where the columns split moved. */
   '.kbt{--kg:16px;--kr:340px;--kt:clamp(64px,calc((100cqw - var(--kr) - var(--kg)*10)/10),104px);',
-  ' display:grid;grid-template-columns:calc(var(--kt)*2 + var(--kg)) calc(var(--kt)*8 + var(--kg)*7) var(--kr);',
+  ' display:grid;grid-template-columns:calc(var(--kt)*10 + var(--kg)*9) var(--kr);',
   ' gap:var(--kg);justify-content:start;align-items:start;margin:0}',
   '@container (min-width:1400px){ .kbt{--kr:580px} .kbt .kbt-rail .ins-p{font-size:14px;line-height:1.6}}',
   '.kbt-laws{display:flex;flex-direction:column;gap:var(--kg);min-width:0}',
-  /* the quotient column: the formula card, the count, then any tier earned */
-  '.kbt-q{display:flex;flex-direction:column;gap:12px;min-width:0}',
-  '.kbt-sc{font-size:15px;color:var(--dim);padding:0 4px}',
-  '.kbt-sc b{font-size:22px;font-weight:600;color:var(--ink);margin-right:2px}',
-  '.kbt-tiers{list-style:none;margin:0;padding:0 4px;display:flex;flex-direction:column;gap:8px}',
-  '.kbt-tier{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--dim)}',
-  '.kbt-tier.on{color:var(--ink)}',
-  '.kbt-tv{font-variant-numeric:tabular-nums}',
-  /* the quotient card. The accent at 12% with a solid 1.5 ring: a quotient
+  /* the formula box, in the frame row between E76 and E75, taking what the
+     two one and a half tiles leave so the row runs the full width of the
+     bands under it. The accent at 12% with a solid 1.5 ring: the formula
      measures the person and a law is reference, so they take different
-     light, and the same radius and gap keep them one structure */
-  '.kbt-f{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:flex;flex-direction:column;align-items:center;gap:10px;',
-  ' padding:16px 14px;border-radius:var(--r-xs);background:color-mix(in srgb,'+KBT_FORMULA+' 12%,var(--panel));',
-  ' box-shadow:inset 0 0 0 1.5px color-mix(in srgb,'+KBT_FORMULA+' 55%,transparent);text-align:center}',
-  '.kbt-f .kbt-fx{width:56%;height:auto;aspect-ratio:1}',
+     light, and the same radius, height and gap keep them one row */
+  '.kbt-f{all:unset;box-sizing:border-box;cursor:pointer;flex:1 1 0;min-width:0;min-height:calc(var(--kt)*1.2);',
+  ' display:flex;flex-direction:row;align-items:center;justify-content:center;gap:16px;',
+  ' padding:12px 20px;border-radius:var(--r-xs);background:color-mix(in srgb,'+KBT_FORMULA+' 12%,var(--panel));',
+  ' box-shadow:inset 0 0 0 1.5px color-mix(in srgb,'+KBT_FORMULA+' 55%,transparent);text-align:left}',
+  '.kbt-f .kbt-fx{flex:0 0 auto;width:64px;height:64px}',
   '.kbt-fx{display:block}.kbt-fx>svg{display:block;width:100%;height:100%}',
-  '.kbt-fn{font-size:15px;font-weight:600;color:var(--ink)}',
-  '.kbt-fs{font-size:14px;font-weight:500;line-height:1.4;color:var(--ink)}',
+  '.kbt-fs{font-size:15px;font-weight:500;line-height:1.45;color:var(--ink)}',
   '.kbt-f.kbt-grand,.kbt-f.kbt-on,.kbt-f.kbt-next{box-shadow:inset 0 0 0 1.5px '+KBT_FORMULA+'}',
   /* THE RAIL. Its inside is the Insight panel's own classes; the frame is
      the Insight panel's frame, the sunk ground, the second edge and the
@@ -597,17 +628,15 @@ function kbtCss(){
   '.kbt-bh.on .kbt-bn{color:var(--ink)}',
   '.kbt-hr{width:24px;height:24px;flex:0 0 auto}',
   '.kbt-bn{font-size:14px;font-weight:600}',
-  '.kbt-bl{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
-  '.kbt-bk{margin-left:auto;font-variant-numeric:tabular-nums}',
-  /* the tile: code top left, the mark at 40 centred inside its read ring, the
-     name at 13 in ink, which carries its contrast on the tint at every seat */
+  /* the tile: the mark at 40 centred inside its read ring, the name at 13 in
+     ink, which carries its contrast on the tint at every seat. The code that
+     sat top left is gone, 6 December, and the padding above the ring with it */
   '.kbt-t{all:unset;box-sizing:border-box;position:relative;cursor:pointer;width:var(--kt);',
   ' min-width:44px;min-height:max(44px,var(--kt));display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;',
-  ' padding:15px 6px 6px;border-radius:var(--r-xs);background:color-mix(in srgb,var(--c) 12%,var(--panel));',
+  ' padding:10px 6px 8px;border-radius:var(--r-xs);background:color-mix(in srgb,var(--c) 12%,var(--panel));',
   ' outline:1px solid color-mix(in srgb,var(--c) 40%,transparent);outline-offset:-1px;text-align:center}',
   '.kbt-t:focus-visible,.kbt-f:focus-visible{outline:2px solid var(--ink);outline-offset:2px}',
   '.kbt-un{outline-style:dashed}',
-  '.kbt-c{position:absolute;top:5px;left:7px;font-size:11px;letter-spacing:.02em;color:var(--dim);font-variant-numeric:tabular-nums}',
   '.kbt-sy{position:relative;display:grid;place-items:center;flex:0 0 auto}',
   '.kbt-sy>svg{position:absolute;inset:0;width:100%;height:100%}',
   '.kbt-sy>.kbt-gl{inset:auto;position:static;width:calc(100% - 8px);height:calc(100% - 8px)}',
@@ -618,21 +647,24 @@ function kbtCss(){
   '.kbt-uc{line-height:1.2;max-width:100%}',
   /* the frame row is one and a half */
   '.kbt-fr{width:calc(var(--kt)*1.5);max-width:calc((100% - var(--kg)*2)/3);min-height:calc(var(--kt)*1.2)}',
-  '.kbt-tbn{cursor:default;justify-content:center;background:transparent;outline:1px dashed var(--edge-2)}',
-  '.kbt-tbn .kbt-n{color:var(--dim)}',
-  '.kbt-on{outline-width:1.5px;outline-color:var(--c)}',
+  /* the frame tiles hold the centre of their height, beside the formula */
+  '.kbt-frame .kbt-fr{justify-content:center}',
+  /* the law's record in the rail: a heading the person can hover, then the
+     book's words, at the rail's own 16 between blocks */
+  '.kbt-rec{display:flex;flex-direction:column;gap:4px;margin-top:12px}',
+  '.kbt-rk{font-size:12px;font-weight:600;letter-spacing:.02em;color:var(--dim)}',
+  '.kbt-rec .ins-p{margin:0}',  '.kbt-on{outline-width:1.5px;outline-color:var(--c)}',
   /* the next one, lit: its track whole and its outline its own colour */
   '.kbt-t.kbt-next{outline-width:1.5px;outline-color:var(--c)}',
   '.kbt-next .kbt-rt{stroke-opacity:1}',
   '@media (prefers-reduced-motion:reduce){.kbt-rf,.kbt-hf{transition:none}}',
   'body.quiet .kbt-rf,body.rm .kbt-rf,body.quiet .kbt-hf,body.rm .kbt-hf{transition:none}',
-  /* .kbt-rg, .kbt-arc, .kbt-scn and .kbt-tl name parts the draw code and the
-     gates find (the read ring, the formula's seven arcs, the count, the tier
-     label) and carry no look of their own; the look is the parent's. Named
+  /* .kbt-rg and .kbt-arc name parts the draw code and the gates find (the
+     read ring and the formula's seven arcs) and carry no look of their own; the look is the parent's. Named
      here so the design gate's coverage check, which reads a class only off a
      selector that names it, finds them, the way .gate-r is named in
      shell/head.html. */
-  '.kbt-rg{}.kbt-arc{}.kbt-scn{}.kbt-tl{}',
+  '.kbt-rg{}.kbt-arc{}',
   /* NARROWER THAN THREE COLUMNS HOLD, the rail leaves the row and becomes a
      sheet held at the foot of the screen while the table scrolls under it,
      the same markup, so a press still answers where the person is looking.
@@ -641,26 +673,31 @@ function kbtCss(){
      rules and reads a bare class declared a second time as a second claim on
      the word. */
   '@container (max-width:1140px){',
-  ' .kbt{--kt:clamp(64px,calc((100cqw - var(--kg)*9)/10),104px);grid-template-columns:calc(var(--kt)*2 + var(--kg)) calc(var(--kt)*8 + var(--kg)*7)}',
+  ' .kbt{--kt:clamp(64px,calc((100cqw - var(--kg)*9)/10),104px);grid-template-columns:calc(var(--kt)*10 + var(--kg)*9)}',
   ' .kbt .kbt-rail{grid-column:1/-1;position:sticky;top:auto;bottom:0;max-height:42vh;overflow-y:auto;',
   '  box-shadow:0 -12px 32px rgba(0,0,0,.35)}}',
-  /* a phone: four of up to 104 with 12 between, 80 at 390, the formula card across the top in
-     a row of its own, and the sheet under the laws */
+  /* a phone: four of up to 104 with 12 between, 80 at 390, and the sheet
+     under the laws. The frame row is the two frame tiles side by side, each
+     half the row, and the formula box across a row of its own under them,
+     so the row is even on both sides rather than a tile and a half stranded
+     beside a box too narrow for the sentence */
   '@container (max-width:800px){',
   ' .kbt{--kt:min(104px,calc((100cqw - 36px)/4));--kg:12px;grid-template-columns:calc(var(--kt)*4 + var(--kg)*3)}',
-  ' .kbt .kbt-f{flex-direction:row;text-align:left;align-items:center;flex-wrap:wrap;column-gap:14px}',
-  ' .kbt .kbt-f .kbt-fx{width:72px;flex:0 0 72px}',
-  ' .kbt .kbt-fn{flex:1 1 0}',
-  ' .kbt .kbt-fs{flex:1 1 100%}',
-  ' .kbt .kbt-t{padding:15px 4px 7px;min-height:118px}',
-  ' .kbt .kbt-fr{min-height:112px}',
+  ' .kbt .kbt-frame .kbt-fr{flex:1 1 0;width:auto;max-width:none}',
+  ' .kbt .kbt-f{order:3;flex:1 1 100%;justify-content:flex-start;padding:12px 16px}',
+  ' .kbt .kbt-f .kbt-fx{width:56px;height:56px}',
+  /* the break on the division reads as the fraction on a wide box; in a
+     phone's box it stranded "integrity" on a line of its own, measured at
+     390, so the sentence wraps where it falls */
+  ' .kbt .kbt-fs br{display:none}',
+  ' .kbt .kbt-t{padding:10px 4px 8px;min-height:104px}',
+  ' .kbt .kbt-fr{min-height:104px}',
   ' .kbt .kbt-rail{max-height:38vh}',
   /* the sheet with no law open is the formula a second time, the card at
      the head of the page already says it in full, so on a phone it is only
      where the formula hands on to, and it stops covering a third of the
      table a person arrived to look at, measured at 390 */
-  ' .kbt .kbt-rcq .ins-rd{display:none}',
-  ' .kbt-bl{display:none}}',
+  ' .kbt .kbt-rcq .ins-rd{display:none}}',
   /* STACKED, THE PAGE SCROLLS AND NOT #know. Below 1181 the columns stack
      and #know grows to its content, so it never scrolls, but its
      overflow-y:auto (shell/head.html, TAB VISIBILITY) still makes it the

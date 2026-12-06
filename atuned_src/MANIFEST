@@ -22,6 +22,7 @@ engine/data/letgo.js
 engine/data/deep_psyche.js
 engine/data/sabcard.js
 engine/data/hcxcard.js
+engine/data/cxcard.js
 engine/data/kbsay.js
 engine/data/cards.js
 engine/data/qrcanon.js
@@ -31,6 +32,7 @@ engine/data/onboarding.js
 engine/data/crisis.js
 engine/data/registers.js
 engine/data/canonrec.js
+engine/data/lawrec.js
 engine/data/codes.js
 engine/data/safe.js
 engine/pct.js
@@ -83,6 +85,7 @@ engine/profiles.js
 engine/codes.js
 engine/registers.js
 engine/canonrec.js
+engine/lawrec.js
 engine/sonification.js
 engine/harmonic.js
 engine/export.js

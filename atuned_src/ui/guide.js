@@ -285,14 +285,12 @@ var GUIDE={
    say:'The 21 laws, each sized by how closely you keep it.'},
   {q:'#rec', ic:'archive', nm:'The record',
    say:'How far you have moved between readings. It needs two snapshots.'}].concat(GD_RAIL)},
- /* KNOWLEDGE BASE: the table (kbtQuot, kbtRail, ui/kbtable.js) over the
+ /* KNOWLEDGE BASE: the table (kbtFormula, kbtRail, ui/kbtable.js) over the
     seat browser (kbRender, ui/knowledge.js). No count is written into a
     say: the table's size is HARM's and grows. */
  know:{nm:'Knowledge base', rows:[
   {q:'#kbt .kbt-f', ic:'law', nm:'The coherence formula',
-   say:'How the laws add up to your coherence. Press it to read the formula.'},
-  {q:'#kbt .kbt-sc', ic:'pick', nm:'Read',
-   say:'How many laws you have opened. A tile\'s ring closes when you open it.'},
+   say:'How the laws add up to your coherence, beside the Coherence tile. Press it to read the formula.'},
   {q:'#kbt .kbt-laws', ic:'tiles', nm:'Universal laws',
    say:'Every universal law, one tile each, a row for each family. Each tile opens its law.'},
   {q:'#know .kbt-hello', ic:'ai', nm:'Talk to Source AI',

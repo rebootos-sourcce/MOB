@@ -447,6 +447,9 @@ function railInsight(r){
     stands down too (railChain, ui/inforail.js) */
  if(typeof TAB!=='undefined'&&S.tab===TAB.STORY&&typeof stConvSumHtml==='function'){
   INS_OUT=null; INS_KEY=''; host.innerHTML=stConvSumHtml(); if(slot)slot.innerHTML='';
+  /* no focus is read here, but a profile switched on the Journal still
+     changes whose field the hum plays (insHarmReread, ui/insharm.js) */
+  if(typeof insHarmReread==='function'&&typeof INSH!=='undefined'&&INSH.seen)insHarmReread(r||computeSeen());
   var none=document.getElementById('insnone'); if(none)none.onclick=stType; return;}
  r=r||computeSeen();
  INS_OUT=null;
@@ -491,7 +494,9 @@ function railInsight(r){
    implements it owns it; this file only says when. */
 function insFollow(sel,r){
  var k=sel?insSelKey(sel):'';
- if(k===INS_FKEY)return;
+ /* the focus stayed but the reading under it may not have: a profile switch
+    with nothing picked keeps k at '' (insHarmReread, ui/insharm.js) */
+ if(k===INS_FKEY){if(typeof insHarmReread==='function')insHarmReread(r); return;}
  INS_FKEY=k;
  if(typeof insHarmFollow==='function')insHarmFollow(sel,r);
  /* THE FIELD ECHO, EXPERIMENT ONLY (R28, R35, 4 December brief): told on the

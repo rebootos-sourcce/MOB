@@ -862,11 +862,14 @@ Added 29 November 2026, on the owner's word that canon.json's content should all
 
 ```text
 canon
+law
 ```
 
 - `canon`: one row or key of canon.json, the owner's register file, held whole in `engine/data/canonrec.js` (`CANON_REC`) under an id made of its part and its own key, such as `saboteurs/Avoider` or `nodes/12`. `traceCanonJoin` (`engine/canonrec.js`) puts a record in a graph that has been read, wherever the record describes a node that graph already holds, and at no other time.
 
 A canon node is always `known`: its existence is a fact about a table, as an address's is. It is refused at every door all the same, the public add functions, `traceApply`, `validateTrace` and the stored layer, because it is joined on every read and a stored copy would be a second answer. `traceFromRecord` does not make one, so nothing a day is grounded on holds one, and a day may not cite one.
+
+- `law`: added 6 December 2026, on the owner's 27 November plan for the wisdom school ("a record for each law, then wire the records into the graph"). One of HARM's universal laws, by its code (`E01` on), held as a cited record in `engine/data/lawrec.js` (`LAWREC`). `traceLawJoin` (`engine/lawrec.js`) puts a law in a graph that has been read where an existing table says a node is about it: a story whose words carry the law's cue in the story cue table, a domain of the law's own name, and, through `traceCanonJoin`, canon.json's row for the same law. Always `known`, refused at every door, never made by `traceFromRecord`, for the same reasons as `canon`.
 
 ---
 
@@ -930,9 +933,12 @@ super_complex associated_with canon
 mask associated_with canon
 archetype associated_with canon
 domain associated_with canon
+story associated_with law
+domain associated_with law
+law associated_with canon
 ```
 
-The edge is `known` from an address or a fetter, which are rows of a table, and `inferred` from a rung, because every edge that touches a rung is. A join is made by identity through the codes, never by a near miss: a complex joins only the complex the reading paired from the same two saboteurs.
+The edge is `known` from an address or a fetter, which are rows of a table, and `inferred` from a rung, because every edge that touches a rung is. Of a law's three edges, added 6 December, two are `inferred`, the story edge because it is the sniffer's read of the entry's words and the domain edge because it touches a rung, and the canon edge is `known`, because it joins two rows of two tables that the generator matched by number and name. A join is made by identity through the codes, never by a near miss: a complex joins only the complex the reading paired from the same two saboteurs.
 
 ---
 

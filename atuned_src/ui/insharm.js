@@ -149,6 +149,26 @@ function insHarmFollow(sel,r){
  insHarmApply();
  if(INSH.timer===null)INSH.timer=setInterval(insHarmTick,INSH_SYNC_MS);
  return insHarmState();}
+/* THE READING MOVED UNDER A FOCUS THAT DID NOT, 6 December, after the owner
+   heard it live: "If I switch between profiles, the field harmonizer doesn't
+   stop. It plays the same tone." and "I have to restart the page for the
+   audio to work." One cause for both. insFollow (ui/insightui.js) tells
+   insHarmFollow only when the focus key changes, and with nothing picked the
+   key is '' on every profile, so a profile switch never reached this file and
+   INSH.latest.r went on holding the reading of whoever was loaded when the
+   focus last moved. Measured on the build before this: Lance 15 playing his
+   seven seat tones, switched to You, a blank with no reading, and the same
+   seven kept sounding; started on You, switched to anyone, and it stayed
+   silent on the blank's unread reading until a reload made a fresh first
+   call. A first story on a blank page was the same silence by the same road.
+   So every render hands the hum the reading it drew with, and insHarmApply's
+   own scope key decides: the same carriers change nothing, a new person's
+   field crossfades, and a reading with no field goes quiet on the usual
+   curve. Nothing restarts on a page turn, which is the rule the hook keeps. */
+function insHarmReread(r){
+ if(!INSH.seen||!r||INSH.latest.r===r)return;
+ INSH.latest={sel:INSH.latest.sel,r:r};
+ insHarmApply();}
 /* UNDER SPEECH. true takes it down on a short curve, false brings it back on a
    long one and re-reads the latest focus, so a scope that changed while it was
    down is the one that returns. */

@@ -8392,6 +8392,9 @@ require('./tracesummary.js')(E,ok,g);
    engine/data/canonrec.js and engine/canonrec.js, 29 November. Its own file,
    reporting through this one's ok() the same way */
 require('./canonregistry.js')(E,ok,g);
+/* the law records, engine/data/lawrec.js and engine/lawrec.js, 6 December:
+   one cited record per universal law and its join to the graph */
+require('./lawrec.js')(E,ok,g);
 /* the loop read over it, engine/loop.js: the one read of the graph a screen
    asks. Its own file, reporting through this one's ok() */
 require('./loop.js')(E,ok,g);
@@ -14460,6 +14463,149 @@ g('CA-12 · the climb\'s seals and high mark are on the record, moved off the br
  const v=validateProfile(JSON.parse(JSON.stringify(Object.assign(blankProfile('rt'),{achieve:L.achieve}))));
  ok(v.ok&&JSON.stringify(v.profile.achieve)===JSON.stringify(L.achieve),'seals and the high mark round trip through the boundary');
  ok(achHi(blankProfile('none'))===0&&JSON.stringify(achSeals(blankProfile('none')))==='{}','a record with none reads a climb not yet started');
+}
+
+g('CA-13 · take it on, pause, resume, complete: on the record, by a press only, pause keeps every day, the plan pinned when chosen');
+{
+ const {achEnrol,achEnrolOf,achRuleOf,chalMarkRefusal,chalLevelKept,achApply,achValidate,CHAL_RULES,CHAL_RULE,
+        chalLevel,chalRows,blankProfile,validateProfile,pracDay}=E;
+ const NOW=Date.parse('2026-12-05T12:00:00Z'), T=CHAL_RULES[CHAL_RULE], today=pracDay(NOW);
+ const p=blankProfile('enrol'), ID='ch:st:CH';
+ ok(!achEnrol(p,'ch:st:AW','enrol',NOW).ok&&!achEnrol(p,'ch:nothing','enrol',NOW).ok,'an alias or an id that names no challenge cannot be taken on');
+ ok(!achEnrol(p,ID,'pause',NOW).ok,'a challenge not taken on cannot be paused');
+ ok(!achEnrol(p,ID,'jump',NOW).ok,'a press the card does not have is refused');
+ const e1=achEnrol(p,ID,'enrol',NOW);
+ ok(e1.ok&&e1.row.st==='on'&&e1.row.r===CHAL_RULE&&e1.row.at===new Date(NOW).toISOString(),'taken on: on, under the rule of the day, dated');
+ p.achieve=e1.achieve;
+ ok(!achEnrol(p,ID,'enrol',NOW).ok,'taken on twice is refused');
+ /* pause keeps every day */
+ p.practice.chal=[{id:ID,did:Array.from({length:T[0]},(_,i)=>today-T[0]+1+i)}];
+ const daysBefore=JSON.stringify(p.practice.chal), lvBefore=chalLevelKept(p,ID);
+ const e2=achEnrol(p,ID,'pause',NOW+1000); p.achieve=e2.achieve;
+ ok(e2.ok&&achEnrolOf(p,ID).st==='paused'&&achEnrolOf(p,ID).at===e1.row.at,'paused, and the day it was taken on is kept');
+ ok(JSON.stringify(p.practice.chal)===daysBefore&&chalLevelKept(p,ID)===lvBefore,'pausing keeps every done day and every level');
+ ok(chalMarkRefusal(p,ID)==='paused','and the one writer is told why it may not add a day');
+ ok(!achEnrol(p,ID,'pause',NOW).ok,'a paused challenge cannot be paused again');
+ p.achieve=achEnrol(p,ID,'resume',NOW+2000).achieve;
+ ok(achEnrolOf(p,ID).st==='on'&&chalMarkRefusal(p,ID)===null,'resumed, and days may be marked again');
+ p.achieve=achEnrol(p,ID,'complete',NOW+3000).achieve;
+ ok(achEnrolOf(p,ID).st==='done'&&chalMarkRefusal(p,ID)==='done'&&JSON.stringify(p.practice.chal)===daysBefore,'completed: no new day, nothing taken away');
+ const e5=achEnrol(p,ID,'enrol',NOW+4000);
+ ok(e5.ok&&e5.row.st==='on'&&e5.row.at===new Date(NOW+4000).toISOString(),'a completed challenge can be taken on again, as a new choice');
+ ok(chalMarkRefusal(blankProfile('x'),'ch:cf:Fear')===null,'a challenge nobody chose is never refused: the Ritual page marks as it always has');
+ /* the plan pinned when chosen */
+ CHAL_RULES.push([1,2,3,4,5]);
+ try{
+  const q=blankProfile('pinned'); q.achieve={v:1,marks:[],enrol:[{id:ID,st:'on',r:2,at:new Date(NOW).toISOString(),t:new Date(NOW).toISOString()}]};
+  q.practice.chal=[{id:ID,did:[today-1,today]}];
+  ok(achRuleOf(q,ID)===2&&chalLevel(chalRows(q)[0],achRuleOf(q,ID))===2&&chalLevelKept(q,ID)===2,'a challenge reads the rule it was taken on under, not a later one');
+  ok(achRuleOf(q,'ch:cf:Fear')===CHAL_RULE,'one nobody chose reads the current rule');
+ }finally{CHAL_RULES.pop();}
+ /* the boundary */
+ const refuse=(en,why,re)=>{const x=blankProfile('bad'); x.achieve={v:1,marks:[],enrol:en}; const v=validateProfile(JSON.parse(JSON.stringify(x)));
+  ok(!v.ok&&v.errs.some(m=>re.test(m)),'refused by name: '+why+' '+JSON.stringify(v.errs||[]).slice(0,120));};
+ const row=o=>Object.assign({id:ID,st:'on',r:1,at:new Date(NOW).toISOString(),t:new Date(NOW).toISOString()},o||{});
+ refuse([row({st:'maybe'})],'a state that is not one',/st is not one of/);
+ refuse([row({id:'ch:st:ZZ'})],'a challenge that is not one',/names no challenge/);
+ refuse([row({r:9})],'a rule nobody wrote',/not a level rule/);
+ refuse([row(),row()],'one challenge taken on twice',/twice/);
+ refuse([row({auto:true})],'a key nobody named',/may not carry auto/);
+ refuse([row({at:'soon'})],'a row with no real date',/not dated/);
+ const v=validateProfile(JSON.parse(JSON.stringify(Object.assign(blankProfile('rt'),{achieve:p.achieve}))));
+ ok(v.ok&&JSON.stringify(v.profile.achieve)===JSON.stringify(p.achieve),'what was taken on round trips through the boundary');
+ const ap=achApply(p,{marks:[{k:'seal:CH:rel',at:null,v:1,ev:['press:rel']}]});
+ ok(ap.ok&&JSON.stringify(ap.achieve.enrol)===JSON.stringify(p.achieve.enrol),'a receipt written never changes what was taken on');
+}
+
+g('CA-14 · achievementsRead: every target once, with state and substate, and never a count against a total');
+{
+ const {achievementsRead,xwRows,achEnrol,CHAL_RULES,CHAL_RULE,blankProfile,pracDay,POLE_UNLOCK}=E;
+ const NOW=Date.parse('2026-12-05T12:00:00Z'), T=CHAL_RULES[CHAL_RULE], today=pracDay(NOW);
+ const run=n=>Array.from({length:n},(_,i)=>today-n+1+i);
+ const want=xwRows().filter(r=>r.label==='challenge'||r.label==='legacy mark').map(r=>r.id);
+ const b=blankProfile('targets'), A=achievementsRead(b,{now:NOW});
+ ok(Array.isArray(A)&&JSON.stringify(A.map(t=>t.id))===JSON.stringify(want),'every challenge and legacy mark is a target, once, in the XW order');
+ ok(!A.some(t=>t.label==='alias'||t.label==='research only'),'no alias and nothing research only is ever a target');
+ ok(A.every(t=>['available','active','earned'].indexOf(t.state)>=0&&[null,'paused','held'].indexOf(t.sub)>=0),'every state and substate is one of the named ones');
+ ok(A.filter(t=>t.label==='challenge').every(t=>t.state==='available'&&t.level===0),'a blank record: every challenge available, level 0');
+ const NEVER=/^(total|count|n|of|share|pct|percent|left|remaining|max)$/;
+ ok(A.every(t=>Object.keys(t).every(k=>!NEVER.test(k)))&&!A.some(t=>'of' in t),'no target carries a total, a share or a how many of how many');
+ const at=(p,id,o)=>achievementsRead(p,Object.assign({now:NOW},o||{})).find(t=>t.id===id);
+ const p=blankProfile('states'); p.practice.chal=[{id:'ch:cf:Fear',did:run(3)},{id:'ch:cf:Sad',did:run(T[T.length-1])}];
+ ok(at(p,'ch:cf:Fear').state==='active'&&at(p,'ch:cf:Fear').level===0,'days under way, short of a level: active');
+ ok(at(p,'ch:cf:Sad').state==='earned'&&at(p,'ch:cf:Sad').level===5,'the fifth level: earned');
+ p.achieve=achEnrol(p,'ch:st:CH','enrol',NOW).achieve;
+ ok(at(p,'ch:st:CH').state==='active'&&at(p,'ch:st:CH').taken==='on','taken on with no day yet: active');
+ p.achieve=achEnrol(p,'ch:st:CH','pause',NOW).achieve;
+ ok(at(p,'ch:st:CH').sub==='paused','paused reads as its substate');
+ /* held: the climb's own gate on the kept high mark */
+ const h=blankProfile('held'); h.achieve={v:1,marks:[],hi:POLE_UNLOCK.CH+5};
+ ok(at(h,'ch:st:CH',{cq:POLE_UNLOCK.CH-5}).sub==='held'&&at(h,'ch:st:CH',{cq:POLE_UNLOCK.CH-5}).open===true,'a station today\'s coherence is under, opened by the high mark: open, and held');
+ ok(at(h,'ch:st:CH',{cq:POLE_UNLOCK.CH+1}).sub===null,'over its gate today it is not held');
+ ok(at(h,'ch:st:CH').sub===null,'with no reading from the caller nothing is held');
+ ok(at(blankProfile('x'),'ch:st:CH',{cq:0}).open===false,'a station never reached is not open');
+ /* marks and seals */
+ const m=blankProfile('marks'); m.rituals=[{t:new Date(NOW).toISOString(),done:true,min:5}];
+ ok(at(m,'mark:first').state==='earned'&&at(m,'mark:week').state==='available','a mark whose test reads true is earned, one that does not is available');
+ const s=blankProfile('seals'), root=xwRows().find(r=>r.id==='seal:Root');
+ s.achieve={v:1,marks:['rel','rit','aff'].map(x=>({k:'seal:CH:'+x,at:null,v:1,ev:['press:'+x]}))};
+ ok(at(s,'seal:Root').state===(root.gate.of.length===1?'earned':'active'),'a turn with one teacher sealed of several is active, not earned');
+ s.achieve.marks=[].concat(...root.gate.of.map(id=>['rel','rit','aff'].map(x=>({k:'seal:'+id.slice(6)+':'+x,at:null,v:1,ev:['press:'+x]}))));
+ ok(at(s,'seal:Root').state==='earned','every teacher on the turn sealed: earned');
+}
+
+g('CA-15 · every earned mark gets a receipt, so a state mark no longer goes dark when its test falls back');
+{
+ const {achSettle,achApply,achWhy,ladderRead,ladderKeep,achMerge,blankProfile,pImport,pSave,bindStore,PKEY,pracDay}=E;
+ const mem={}; bindStore(k=>mem[k]===undefined?null:mem[k],(k,v)=>{mem[k]=String(v);},k=>{delete mem[k];});
+ const NOW=Date.parse('2026-12-05T12:00:00Z'), stamp=new Date(NOW).toISOString(), today=pracDay(NOW);
+ const p=blankProfile('marks'); p.story.entries=[{t:new Date(NOW-9*86400000).toISOString(),text:'a'}];
+ const s1=achSettle(p,NOW).marks.filter(x=>/^mark:/.test(x.k));
+ ok(s1.some(x=>x.k==='mark:told'&&x.at===null&&x.ev[0]==='state:told'),'a state mark true on an older record is written undated: that save cannot say when it was earned');
+ p.achieve=achApply(p,{marks:s1}).achieve;
+ p.rituals=[{t:stamp,done:true,min:5}];
+ const s2=achSettle(p,NOW).marks.filter(x=>/^mark:/.test(x.k));
+ ok(s2.some(x=>x.k==='mark:first'&&x.at===stamp&&x.ev[0]==='pday:'+today),'a practice mark crossed today is dated now, by the day it crossed');
+ p.achieve=achApply(p,{marks:s2}).achieve;
+ /* the state falls back */
+ p.story.entries=[]; p.rituals=[];
+ const L=ladderRead(p,NOW);
+ ok(L.earned.some(m=>m.k==='told')&&L.earned.some(m=>m.k==='first'),'the story and the ritual gone, both marks still read earned');
+ ok(L.next===null||(L.next.k!=='told'&&L.next.k!=='first'),'and neither is offered again as the next mark');
+ ok(achWhy(p,'mark:told',NOW).rows[0].status==='removed','the receipt says its evidence is gone rather than hiding it');
+ const q=blankProfile('turned'); q.achieve={v:1,marks:[{k:'mark:turned',at:null,v:1,ev:['state:turned']},{k:'mark:seat',at:null,v:1,ev:['state:seat']}]};
+ ok(ladderRead(q,NOW).earned.some(m=>m.k==='turned')&&ladderRead(q,NOW).earned.some(m=>m.k==='seat'),'First clearing and Five clear with receipts stay lit on a record whose axes read nothing');
+ ok(!ladderRead(blankProfile('none'),NOW).earned.some(m=>m.k==='turned'),'without a receipt nothing is lit that the test does not read');
+ /* a merge keeps every receipt */
+ const had=blankProfile('had'); had.achieve=p.achieve;
+ const came=JSON.parse(JSON.stringify(had)); delete came.achieve;
+ const K=ladderKeep(had,came,NOW);
+ ok(K.kept.achieve&&K.kept.achieve.marks.some(x=>x.k==='mark:told')&&K.lost.indexOf('told')<0,'a remote copy without receipts replacing the device\'s keeps them, and loses no mark');
+ ok(achMerge(null,{v:1,marks:[]}).marks.length===0&&achMerge({v:1,marks:[],hi:60},{v:1,marks:[],hi:50}).hi===60,'a merge takes the higher high mark and never invents a receipt');
+ /* through the real save */
+ const rec=pImport(JSON.stringify(blankProfile('mark save')));
+ rec.story.entries=[{t:new Date().toISOString(),text:'a story'}];
+ ok(pSave()&&JSON.parse(mem[PKEY]).find(x=>x.id===rec.id).achieve.marks.some(x=>x.k==='mark:told'),'the save that finds a mark true writes its receipt to disk');
+ rec.story.entries=[];
+ ok(pSave()&&ladderRead(rec,Date.now()).earned.some(m=>m.k==='told'),'and with the story gone and saved, the mark is still earned');
+}
+
+g('CA-16 · after the fifth level one maintenance recipe is offered; declining changes nothing; no sixth level');
+{
+ const {achMaintenance,achSettle,chalLevelKept,recipeOf,CHAL_RULES,CHAL_RULE,CHAL_LEVELS,blankProfile,pracDay}=E;
+ const NOW=Date.parse('2026-12-05T12:00:00Z'), T=CHAL_RULES[CHAL_RULE], today=pracDay(NOW);
+ const run=n=>Array.from({length:n},(_,i)=>today-n+1+i), full=T[T.length-1];
+ const p=blankProfile('keep'); p.practice.chal=[{id:'ch:st:CH',did:run(full-1)}];
+ ok(achMaintenance(p,'ch:st:CH')===null,'short of the fifth level nothing is offered');
+ p.practice.chal=[{id:'ch:st:CH',did:run(full)}];
+ ok(achMaintenance(p,'ch:st:CH')===recipeOf('CH').rituals[0].id,'at the fifth level a station offers its teacher\'s first recipe: '+achMaintenance(p,'ch:st:CH'));
+ const before=JSON.stringify(p); achMaintenance(p,'ch:st:CH');
+ ok(JSON.stringify(p)===before,'reading the offer writes nothing, so declining it changes nothing');
+ const f=blankProfile('fetter'); f.practice.chal=[{id:'ch:cf:Fear',did:run(full)}];
+ ok(achMaintenance(f,'ch:cf:Fear')===null,'a fetter challenge has no recipe in the data and is offered none, rather than an invented one');
+ p.practice.chal=[{id:'ch:st:CH',did:run(full+60)}];
+ ok(chalLevelKept(p,'ch:st:CH')===CHAL_LEVELS&&!achSettle(p,NOW).marks.some(x=>/^lv:[6-9]/.test(x.k)),'sixty more days: still five, and no sixth level is ever owed');
+ ok(achSettle(p,NOW).marks.filter(x=>/^lv:/.test(x.k)).length===CHAL_LEVELS,'one badge a level, five in all, never a second set');
 }
 
 g('AVF-22 · the monthly look answers continue, adjust or complete, and complete never comes due again');

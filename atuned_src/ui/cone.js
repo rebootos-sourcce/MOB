@@ -2325,6 +2325,12 @@ function clPress(k){
  document.querySelectorAll('[data-clmk]').forEach(function(b){
   b.onclick=function(){var p=b.getAttribute('data-clmk').split(':');
    if(clSeal(p[0],p[1]))clPress(k);};});
+ /* the challenge's presses (clChalHtml): a day through the one writer, and
+    the four that say it was chosen */
+ document.querySelectorAll('[data-clen]').forEach(function(b){
+  b.onclick=function(){if(clEnrol(k,b.getAttribute('data-clen')))clPress(k);};});
+ document.querySelectorAll('[data-cldo]').forEach(function(b){
+  b.onclick=function(){if(ritChalMark('st:'+k))clPress(k);};});
  /* the recipes' presses (clRecipes): Add is the Path card's own writer, and
     a redraw after it is what turns the row to On your ritual */
  document.querySelectorAll('[data-clrc]').forEach(function(b){
@@ -2390,7 +2396,59 @@ function clCard(k){
   +(laws.length?'<div class="cl-sec">Laws to affirm</div>'+clList(laws):'')
   +'<div class="cl-sec">The seal, three parts</div><div class="cl-mks">'+mk('rel','Release')+mk('rit','Ritual')+(laws.length?mk('aff','Affirm'):mk('aff','Hold it'))+'</div>'
   +'<p class="cl-note">You mark each part once it is done. A mark is kept and never taken back.</p>'
+  +clChalHtml(k,open)
   +clRecipes([k])+'</div>';}
+/* ============================================================
+   THE STATION AS A CHALLENGE, 6 December (ca-13). A station's days are a
+   challenge row like any other (ch:st:<key>, ca-02), so this section is the
+   Ritual tile's rings and its one writer, ritChalMark, with the presses that
+   say a person chose it: take it on, pause, resume, complete. Nothing here
+   enrols on its own; only these presses call achEnrol. The presses open
+   with the station, the seal's own gate, and a worked example shows the
+   rings and no press, the recipes' posture.
+   ============================================================ */
+function clChalHtml(k,open){
+ if(typeof achEnrolOf!=='function'||typeof ritLevelHtml!=='function')return '';
+ var id='ch:st:'+k, e=achEnrolOf(CURP,id), st=e?e.st:null, b=compassClimbSeat(k);
+ var row=(typeof chalRows==='function')?chalRows(CURP).filter(function(x){return x.id===id;})[0]:null;
+ var today=(typeof ritToday0==='function')?ritToday0():null, did=!!(row&&row.did.indexOf(today)>=0);
+ var dis=open?'':' disabled';
+ /* THE RINGS' LOOK IS THE RITUAL PAGE'S (ritWeekCss, ui/ritweek.js), put
+    in the document only when that page first draws, so on a Compass opened
+    first the rings had no size and drew as an empty gap under this heading,
+    measured on the first screenshot of this section. Idempotent. */
+ if(typeof ritWeekCss==='function')ritWeekCss();
+ var bt=function(act,lab){return '<button type="button" class="btn cl-mk" data-clen="'+act+'"'+dis+'>'+lab+'</button>';};
+ var acts='';
+ if(typeof ritOwn==='function'&&ritOwn()){
+  if(st==='on')acts='<button type="button" class="btn pri cl-mk" data-cldo="1" aria-pressed="'+(did?'true':'false')+'"'+dis+'>'+(did?'Done today':'Mark today done')+'</button>'
+   +bt('pause','Pause')+bt('complete','Complete');
+  else if(st==='paused')acts=bt('resume','Resume')+bt('complete','Complete');
+  else acts=bt('enrol','Take it on');}
+ /* AFTER THE FIFTH LEVEL, ONE RECIPE TO KEEP IT (ca-16, achMaintenance).
+    The same press as the recipe rows below, ritRecipeAdd through data-clrc,
+    and On your ritual once it is on the week. Not pressing is declining,
+    and declining writes nothing. */
+ var mt=(typeof achMaintenance==='function')?achMaintenance(CURP,id):null, keep='';
+ if(mt&&typeof ritOwn==='function'&&ritOwn()&&typeof recipeRitual==='function'){
+  var f=recipeRitual(mt);
+  if(f){var s=recipeSteps(f.ritual,ritFor(compute()).tier), on=s.steps.length?ritTcxActive(s.steps,today):null;
+   keep=on?'<button type="button" class="btn cl-mk" data-clgo="rit" aria-label="'+esc(f.ritual.nm)+' is on your ritual. Open the Ritual page">On your ritual</button>'
+    :s.steps.length?'<button type="button" class="btn pri cl-mk" data-clrc="'+esc(mt)+'" aria-label="Keep it going: add '+esc(f.ritual.nm)+' to your ritual">Keep it going</button>':'';}}
+ return '<div class="cl-sec">The challenge</div>'
+  +'<div class="cl-mks">'+ritLevelHtml('st:'+k,seatCol(b))+'</div>'
+  +(acts||keep?'<div class="cl-mks">'+keep+acts+'</div>':'');}
+/* ONE PRESS ON THE CHALLENGE, onto the record. The clSeal posture. */
+var CL_ENROL_SAID={enrol:'Taken on.', pause:'Paused. Every day you did is kept.',
+ resume:'Resumed.', complete:'Completed. Every level you reached stays.'};
+function clEnrol(k,act){
+ if(typeof ritOwn==='function'&&!ritOwn()){status(ritWhose()+' is a worked example, so nothing was saved to it.','fail'); return false;}
+ var was=CURP.achieve, r=achEnrol(CURP,'ch:st:'+k,act,Date.now());
+ if(!r.ok){status('Nothing changed: '+r.err+'.','fail'); return false;}
+ CURP.achieve=r.achieve;
+ if(!pSave()){if(was===undefined)delete CURP.achieve; else CURP.achieve=was;
+  status('Not saved. Your browser refused the write. Nothing changed.','fail'); return false;}
+ status(CL_ENROL_SAID[act]); return true;}
 /* ============================================================
    THE RECIPES UNDER THE CARD, 21 November, his words on the climb as
    shipped at 7d26b672: "On the right hand side is our insight panel for
