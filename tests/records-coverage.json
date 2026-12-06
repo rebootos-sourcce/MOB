@@ -2,34 +2,35 @@
   "about": [
     "What tools/records.js --gate holds the registry to, in both directions. Below a value is coverage going backwards; above it is progress not written down, and both fail. Change a value only in the change that moves it, read off that run, never by hand from a document.",
     "Written 31 October 2026 off main d46be066 (engine.js md5 prefix 4e5becaf), the first run of the registry. On that run it agreed with the 31 October audit's pass A (reviews/records-template-audit-2026-10-31.md) on all 379 records, component by component. components_full counts the records holding each component in full; partial counts as absent, per T1 and T2: a record does not pass merely because every field contains text.",
-    "Draft depth records (records/depth/saboteurs-pilot-2026-10-31.json) are never read by the gate. A draft is not canon, and owner_approved moves only with an approval carrying reviewState owner-approved, a name and a date.",
+    "Draft depth records in records/depth/saboteurs-pilot-2026-10-31.json are never read by the gate. Since 6 December the seven other files in that folder are, through the engine: tools/build-recdepth-scoped.js writes them into RECDEPTH_SCOPED at build time, every one reviewState draft and ownerApproved false. A draft is counted as structurally complete and never as approved; owner_approved moves only with an approval carrying reviewState owner-approved, a name and a date.",
     "Re-read 8 November 2026, the registry's own first merge, off real main at the commit this file ships in. 379 to 383 records and every components_full value below moved up, never down, over the 8 days this registry sat unmerged: real coverage work landed in that window, not a ledger error. Read off this run, not retyped from memory.",
     "Re-read 25 November 2026 from the engine on main a0863bc. The 23-category inventory holds 402 records. The inventory and D1 counts grew by 19. D3, D4 and owner approval remain at zero.",
-    "Re-read 29 November 2026 on the change that named address 8 Entitlement (Root) and gave it the Anger fetter. Address 8 is the one free Root address carrying Anger, so the engine's leftover pass files it as a new inferred saboteur, Diffuse Striker (S.diffuse.Anger), and its overshot: 402 to 404 records, joins 281 to 284 and evc 48 to 50, read off this run. Nothing moved down."
+    "Re-read 29 November 2026 on the change that named address 8 Entitlement (Root) and gave it the Anger fetter. Address 8 is the one free Root address carrying Anger, so the engine's leftover pass files it as a new inferred saboteur, Diffuse Striker (S.diffuse.Anger), and its overshot: 402 to 404 records, joins 281 to 284 and evc 48 to 50, read off this run. Nothing moved down.",
+    "Re-read 6 December 2026 on branch depth-integration-6dec off main 77f70f9b, the change that put the 206 drafts of 32c702e2 (records/depth/, seven files) into the engine as RECDEPTH_SCOPED and taught the scorer two joins the engine already carried as data: a descent step whose structure code has parts in CODE_PARTS (Narcissism X04, Machiavellianism X27), and a SIGN_RUNS or LP_RUNS line mapped into the stack by ZSIGN and ELEM2ROOT or by LP2ARCH (24 lines). joins 284 to 310 is those 26 and nothing else. pass_all 0 to 139: of the 206 drafts, 113 already passed and the 26 joins lift 26 more; the other 67 are a descent step with no parts written anywhere (21) or a line with no map into the stack (46), and stay partial, which is the registry being right. owner_approved stays 0. records stays 404: a depth record adds depth to a record the inventory already counted. RECDEPTH (the Fetters and named Saboteurs, another seat's branch) was not in this build; every value was read off this run's tools/records.js --gate. Structurally complete is all 139 means. Measured on the same run across the 206 drafts: d3.payoff is one sentence in all 206, the counterexample one sentence, the two disconfirmers one pair, 198 of the moves open on one template sentence with the engine phrase inserted, and no research pass cites any source outside this repository. judgeDepth checks that a record's four passes differ from each other and cannot see that every record says the same thing; that is the audit's pass B, a reader's job, and it is not claimed here."
   ],
   "records": 404,
-  "pass_all": 0,
+  "pass_all": 139,
   "owner_approved": 0,
   "pass_depth": {
-    "D1": 48,
-    "D2": 36,
-    "D3": 0,
-    "D4": 0
+    "D1": 227,
+    "D2": 156,
+    "D3": 206,
+    "D4": 206
   },
   "components_full": {
-    "def": 207,
-    "prov": 51,
-    "joins": 284,
-    "poles": 49,
-    "trig": 49,
-    "beh": 170,
-    "cons": 8,
-    "scene": 41,
-    "inv": 64,
-    "ctr": 0,
-    "rq": 17,
-    "dis": 0,
-    "evc": 50,
-    "rp4": 5
+    "def": 280,
+    "prov": 230,
+    "joins": 310,
+    "poles": 232,
+    "trig": 247,
+    "beh": 283,
+    "cons": 206,
+    "scene": 239,
+    "inv": 262,
+    "ctr": 206,
+    "rq": 223,
+    "dis": 206,
+    "evc": 220,
+    "rp4": 206
   }
 }

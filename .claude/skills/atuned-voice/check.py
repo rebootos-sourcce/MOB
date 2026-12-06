@@ -213,8 +213,29 @@ NOT_COPY = (
      'reference and never as copy (engine/data/canonrec.js). The names and '
      'members the graph join and the Source AI catalogue read stay under '
      'every gate'),
+    ('RECDEPTH_SCOPED', (),
+     'the scoped depth drafts, 6 December (engine/data/recdepth_scoped.js, '
+     'generated from records/depth/ by tools/build-recdepth-scoped.js): a four '
+     'pass draft per generated and overshot saboteur, hyper complex, descent '
+     'step, mask, archetype, domain and celestial line, every one reviewState '
+     'draft and ownerApproved false, written for the owner and a reviewer and '
+     'never for a person. On its first run every failure this gate reported '
+     'was in it. The whole table is set aside by the closure rule '
+     'below, and the day a renderer calls one of its routes the rule lapses '
+     'and every line is copy again'),
 )
 NOT_COPY_ROUTES = {
+    # RECDEPTH_SCOPED leaves its file only through the four lookups in
+    # engine/depthreg.js, which call each other and nothing else. A caller of
+    # any of them under atuned_src lapses the rule, by design: that caller is
+    # the first reader, and it has to be named here with a reason.
+    'RECDEPTH_SCOPED': (
+        ('depthRegTables', 'the depth tables this build carries, read by the '
+         'three below'),
+        ('depthRegCollide', 'the keys carried by two tables, for the gate'),
+        ('depthRegHas', 'whether a key has a record'),
+        ('depthRegOf', 'one whole record by its key, a copy, marked draft'),
+    ),
     'PATTERN96': (
         ('PATTERN96_BY_LAYER', 'the same rows split by layer, built beside '
          'the table'),

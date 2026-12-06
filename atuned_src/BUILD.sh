@@ -9,6 +9,9 @@ set -e
 cd "$(dirname "$0")"
 # Regenerate full Deep Psyche source records for the shipped knowledge browser.
 node ../tools/build-deep-psyche-app.js
+# And the scoped depth drafts, records/depth/ into RECDEPTH_SCOPED, for the
+# same reason: a generated module is never a build behind its source.
+node ../tools/build-recdepth-scoped.js
 OUT="${1:-../source.html}"
 MODS=$(grep -v '^[[:space:]]*$' MANIFEST)
 

@@ -72,6 +72,22 @@ const scoped=out.filter(r=>ownership[r.id]),missing=out.filter(r=>!ownership[r.i
 assert(scoped.length===Object.keys(all).length,'draft identity collision');
 assert(missing.every(r=>!r.id.startsWith('sab:S.')&& !r.id.startsWith('over:')),'generated category escaped inventory');
 assert(!Object.keys(all).some(id=>id.startsWith('node:')||/^sab:S\d/.test(id)),'touched fetter or named saboteur scope');
+/* THE ENGINE CARRIES EXACTLY THESE, AND SAYS EACH IS A DRAFT. 6 December.
+ * Until then this gate checked 206 files the product never loaded, and
+ * tools/records.js --gate read 0 of 404 beside a green run here. The files
+ * now reach the engine as RECDEPTH_SCOPED (tools/build-recdepth-scoped.js),
+ * so a file edited without a rebuild, or a record the engine looks up as
+ * anything but a draft, fails here by name. */
+const gen=require(path.join(root,'tools/build-recdepth-scoped.js')).build();
+assert(fs.readFileSync(path.join(root,'atuned_src/engine/data/recdepth_scoped.js'),'utf8')===gen.text,
+ 'engine/data/recdepth_scoped.js is stale against records/depth/: run node tools/build-recdepth-scoped.js and rebuild');
+const engKeys=Object.keys(table('RECDEPTH_SCOPED')).sort();
+assert(JSON.stringify(engKeys)===JSON.stringify(Object.keys(all).sort()),'engine.js RECDEPTH_SCOPED carries '+engKeys.length+' keys, the files '+Object.keys(all).length+': rebuild');
+for(const id of Object.keys(all)){
+ const d=table('depthRegOf('+JSON.stringify(id)+')');
+ assert(d&&d.table==='RECDEPTH_SCOPED'&&d.draft===true&&d.approved===false&&d.reviewState==='draft',`${id}: depthRegOf does not answer it as a draft from RECDEPTH_SCOPED`);
+}
+assert(table('depthRegCollide()').length===0,'a key is carried by both RECDEPTH and RECDEPTH_SCOPED');
 if(errors.length){errors.forEach(x=>console.error('FAIL '+x));process.exit(1);}
 const pass=scoped.filter(r=>r.pass).length;
 console.log(`scoped depth gate: ${scoped.length}/${scoped.length} records have source-checked drafts, ${pass} pass all four inventory depths, ${scoped.length-pass} need upstream joins, ${missing.length} records outside this scope, 0 owner approved`);

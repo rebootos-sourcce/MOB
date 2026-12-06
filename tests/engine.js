@@ -14745,5 +14745,52 @@ g('COV-06 · the four fast module suites run from here, and srcmodel and qrgen a
   'a tail is refused when it is a link, untrimmed, or longer than the install\'s eight words');
 }
 
+g('DEPTH-REG · a reading entry finds its depth record by identity, and every answer says draft');
+/* 6 December. 206 drafts went into the engine as RECDEPTH_SCOPED and nothing
+   inside the product could find one from what a reading holds. depthRegKeyOf
+   is that bridge, and it keys the way tools/records.js keys, by code and
+   family, never by a display name. Asserted on real readings, the roster and
+   a field driven hard enough to overshoot, so the walk is never empty. */
+{
+ ok(E.depthRegTables().some(t=>t.nm==='RECDEPTH_SCOPED')&&E.depthRegCollide().length===0,
+  'the scoped draft table is in the build, and no key is carried by two depth tables');
+ ok(E.depthRegOf('no such key')===null&&E.depthRegOf(42)===null&&E.depthRegKeyOf(null)===null&&E.depthRegKeyOf({kind:'cx',nm:'A + B'})===null,
+  'an unknown key, a non string, no entry and a complex, which the registry has no category for, all answer null');
+ const runs=[];
+ PEOPLE.forEach(p=>{Object.keys(S.addr).forEach(k=>{delete S.addr[k];});
+  S.doms=p.doms?p.doms.slice():[p.dom]; S.arcs=p.arcs?p.arcs.slice():[p.a1,p.a2];
+  S.roots=p.roots?p.roots.slice():[]; buildSoul();
+  CHARGES.forEach(c=>{S.charge[c]=(p.c&&p.c[c])||0; S.replace[c]=(p.rep&&p.rep[c])||0;});
+  const LS=LAWSET[p.nm]||{_:E.LAW_DEFAULT};
+  SINAMES.forEach(l=>S.law[l]=(LS[l]!==undefined)?LS[l]:(LS._!==undefined?LS._:E.LAW_DEFAULT)); lawsIn();
+  runs.push(compute());});
+ Object.keys(S.addr).forEach(k=>{delete S.addr[k];}); runs.push(reset(10,10,1));
+ const ents=[].concat(...runs.map(r=>[].concat(r.sabs||[],r.hys||[],r.psychopathy?[r.psychopathy]:[])));
+ const kinds={sab:0,over:0,hy:0,hyo:0};
+ const lost=[], wrong=[];
+ ents.forEach(o=>{
+  const k=E.depthRegKeyOf(o);
+  if(o.kind==='sab'&&!o.over&&!o.unnamed){kinds.sab++; if(!/^sab:S\d\d$/.test(k||''))wrong.push(o.nm+' -> '+k); return;}
+  if(o.kind==='sab')kinds[o.over?'over':'sab']++; if(o.kind==='hy')kinds[o.over?'hyo':'hy']++;
+  /* a named saboteur is RECDEPTH's scope; everything else the reading holds
+     is one of the seven scoped categories and must find its draft */
+  const d=E.depthRegOf(k);
+  if(!d)lost.push(o.nm+' -> '+k); else if(!d.draft||d.approved||d.table!=='RECDEPTH_SCOPED')wrong.push(o.nm+' answered as '+JSON.stringify({table:d.table,draft:d.draft}));});
+ ok(kinds.sab&&kinds.over&&kinds.hy&&kinds.hyo,'the walk holds every entry kind it keys: '+JSON.stringify(kinds));
+ ok(!lost.length,'every generated saboteur, overshot and hyper complex a reading holds finds its record'+(lost.length?': not '+lost.slice(0,5).join(', '):''));
+ ok(!wrong.length,'a named saboteur keys to its SABDEF code, and every record found answers draft from RECDEPTH_SCOPED'+(wrong.length?': '+wrong.slice(0,5).join(', '):''));
+ /* a copy, never the table: a caller that edits what it was handed edits nothing */
+ const a=E.depthRegOf('hcx:Collapse'); a.rec.d1.definition='changed';
+ ok(E.depthRegOf('hcx:Collapse').rec.d1.definition!=='changed','depthRegOf hands out a copy');
+ /* approval is the three fields judgeDepth asks for, and never ownerApproved alone */
+ const T=E.RECDEPTH_SCOPED, base=JSON.parse(JSON.stringify(T['hcx:Collapse']));
+ T['zz:probe']=Object.assign({},base,{ownerApproved:true});
+ const half=E.depthRegOf('zz:probe');
+ T['zz:probe']=Object.assign({},base,{ownerApproved:true,reviewState:'owner-approved',approvedBy:'owner',approvedOn:'2026-12-06'});
+ const full=E.depthRegOf('zz:probe'); delete T['zz:probe'];
+ ok(half.draft&&!half.approved&&full.approved&&!full.draft&&!E.depthRegHas('zz:probe'),
+  'ownerApproved true alone still answers draft; with the owner-approved state, a name and a date it answers approved');
+}
+
 console.log('\n===== '+P+' passed, '+F+' failed, '+XF+' expected red =====');
 process.exit(F?1:0);
