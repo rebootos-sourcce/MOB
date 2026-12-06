@@ -644,7 +644,8 @@ fieldPinch($('frend'),false);
    on arrival: they are that page's content, not a reading to unfold. client,
    the practitioner's info rail (pracRail, ui/practitioner.js), the same, 29
    November: it is what that rail is for, and shut it read as an empty rail. */
-var OPENSEC={left:{avrel:1}, right:{you:1, avinsp:1, avbec:1, client:1}};
+/* AVF-19 mockup: the Field on the Avatar's rail is that page's content too */
+var OPENSEC={left:{avfield:1, avrel:1}, right:{you:1, avinsp:1, avbec:1, client:1}};
 /* which surfaces have already had their sections seeded, so a tab opens what
    it is about the first time and never argues with a person who closed it. */
 var SEC_SEEDED={};
@@ -807,6 +808,8 @@ function colKey(){
  if(S.tab===TAB.SUMMARY)return 'lcolsum';
  if(S.tab===TAB.ENERGY)return 'lcolb';
  if(S.tab===TAB.PRACTITIONER)return 'lcolpr';
+ /* AVF-19 mockup: the Avatar's rail carries the Field now, so it opens */
+ if(S.tab===TAB.INTAKE)return 'lcolav';
  return 'lcol'; }
 function colShut(){
  /* RITUAL'S OWN RAIL NEVER SHUTS, round SW, his words: "get rid of the
@@ -853,7 +856,7 @@ function colShut(){
     with no way to reach a client or ask for one: tests/praclive.js could
     not press Invite without opening the column itself first. Its own key,
     so a practitioner who shuts it here keeps it shut here. */
- var dflt=(k==='lcolf'||k==='lcols'||k==='lcolsum'||k==='lcolb'||k==='lcolc'||k==='lcolen'||k==='lcolpr')?false:(k==='lcolk')?true:beside;
+ var dflt=(k==='lcolav'||k==='lcolf'||k==='lcols'||k==='lcolsum'||k==='lcolb'||k==='lcolc'||k==='lcolen'||k==='lcolpr')?false:(k==='lcolk')?true:beside;
  var shut=dflt;
  /* THE JOURNAL'S OWN RAIL FOLDS AGAIN, 17 November, OVERRIDDEN from the
     10 November ruling kept below for the record: his new annotated
@@ -882,7 +885,8 @@ function colFold(){
   else{ try{STORE.set(colKey(),now?'shut':'open');}catch(e){} }
   if(!now&&typeof fitGrids==='function')requestAnimationFrame(fitGrids);
   /* the column's first opening is the rail's first sight, ui/railmotion.js */
-  if(!now)requestAnimationFrame(railOpened);};}
+  if(!now)requestAnimationFrame(railOpened);
+  if(S.tab===TAB.INTAKE&&typeof renderAvatar==='function')renderAvatar();};}
 /* OPTION TWO OF THE READINGS, round OM, behind the address and nowhere else:
    ?rail=2 draws the six readings as fields of colour with a ring each. The page
    opens on option one, the bars, and a person who never types the address

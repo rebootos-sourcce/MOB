@@ -122,6 +122,7 @@ ui/summary.js
 ui/daily.js
 ui/analytics.js
 ui/avdials.js
+ui/avfield.js
 ui/avatarui.js
 ui/avharm.js
 ui/intakeui.js

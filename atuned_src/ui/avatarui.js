@@ -1395,7 +1395,9 @@ function avHero(st){
     left the top left of the hero dead beside a full top right. The four
     dials take it (ui/avdials.js says why there), so the row is Energy, the
     ring, Source AI: one card either side of the figure. */
- var q0=S2[0]||(typeof avDialsHTML==='function'?avDialsHTML(st.r):'');
+ /* AVF-19 mockup: while the rail is open the four stand on it (ui/avfield.js),
+    so one reading is drawn in exactly one visible place, never two */
+ var q0=S2[0]||((typeof avFieldOn==='function'&&avFieldOn())?'':(typeof avDialsHTML==='function'?avDialsHTML(st.r):''));
  return '<div class="av-hero avh-row avh-three" style="--c:'+seatCol(b)+'"'+(form?' data-avform="'+b+'"':'')+'>'
   +(q0?'<div class="avh-q'+(S2[0]?'':' avh-en')+'">'+q0+'</div>':'')
   +'<div class="avh-ai">'+avAiHTML(st)+'</div>'
@@ -2362,6 +2364,7 @@ function renderAvatar(){
  AV.sig=avSig();
  avBind(host,st);
  if(typeof avDialsBind==='function')avDialsBind(host,st.r);
+ if(typeof avFieldPaint==='function')avFieldPaint(st);
  avRailPaint(st);
  /* the figure is moved into the fresh ring's slot after the paint, and the
     Point section reads the same state the ring was drawn from */
@@ -2396,7 +2399,10 @@ function avSig(){
  var A=p.avatar||{}, idk=[A.name,A.title,A.description,A.version,A.reviewedAt,A.shedName,A.shedDescription].join('/')
   +JSON.stringify(A.tags||{});
  var pu=JSON.stringify(p.purpose||{});
- return [S.who, p.id, e.length, av.length, R.length, dn, s.toFixed(4), S.theme, ans, pl, idk, pu].join('|');}
+ /* AVF-19 mockup: the rail's Field is the page's now, so whether it shows
+    and the six moves it reads repaint the page like anything else here */
+ var fo=(typeof avFieldOn==='function'&&avFieldOn())+':'+(typeof VERPMIX!=='undefined'?JSON.stringify(VERPMIX):'');
+ return [S.who, p.id, e.length, av.length, R.length, dn, s.toFixed(4), S.theme, ans, pl, idk, pu, fo].join('|');}
 function avRefresh(){
  var host=document.getElementById('avbody');
  if(host&&(!host.firstChild||AV.sig!==avSig()))renderAvatar();
