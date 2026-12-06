@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4170 286af4ec 2026-12-06 08:54"><head><meta charset="utf-8">
+<html lang="en" data-build="v4171 08df2abd 2026-12-06 08:57"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -8530,6 +8530,23 @@ body.tab-analytics:has(#ana) #lcol{display:none}
 .ana-tm-cell:hover .ana-tm-hl{opacity:.07}
 .ana-tm-ring{position:absolute;inset:0;border:2px solid var(--accent);opacity:0;pointer-events:none}
 .ana-tm-cell.on .ana-tm-ring{opacity:1}
+/* A9, THE PRESS HAS TO SHOW BEFORE IT IS MADE. TASKS.md parked this on one
+   look from him: the squares were doors, and nothing on them said so but a
+   7 percent white wash on hover that a muted fill swallows. A press is a
+   ring now, in ink and thinner than the accent ring a chosen square wears,
+   so pointing at a square and having chosen it never read the same. :active
+   is the moment of the press itself. The first view's cue is the pulse below
+   and not a line of text: tests/nocaption.js fails on a hint printed under a
+   box, and the ruling of 27 November says why. */
+.ana-tm-cell:hover:not(.on) .ana-tm-ring,.ana-tm-cell:focus-visible:not(.on) .ana-tm-ring{
+ opacity:1;border-width:1.5px;border-color:color-mix(in srgb,var(--ink) 60%,transparent)}
+.ana-tm-cell:active .ana-tm-hl{opacity:.14}
+/* ONCE A SESSION, the heaviest square in each box rings twice and stops, so a
+   phone, which has no hover, is shown the same promise the pointer is */
+@keyframes anaTmCue{0%,100%{opacity:0}25%,45%{opacity:.9}35%{opacity:.35}}
+/* a pointer on a cued square wins: the hover ring above, not the pulse */
+.ana-tm-cell.cue:not(.on):not(:hover) .ana-tm-ring{border-width:1.5px;border-color:var(--ink);
+ animation:anaTmCue 1.6s var(--ease-out) var(--cue-d,.35s) 1}
 /* the receipt: lit from a hover or a focus in the Insight rail, the cell's
    own colour and never the accent, which is the press's own */
 .ana-tm-lit{position:absolute;inset:0;border:2px solid var(--lc,transparent);opacity:0;pointer-events:none;
@@ -8560,7 +8577,8 @@ body.tab-analytics:has(#ana) #lcol{display:none}
 .ins-idt[data-src]{border-radius:4px;cursor:default;
  transition:color var(--t-micro) var(--ease-out),background-color var(--t-micro) var(--ease-out)}
 .ins-idt[data-src].lit{background:color-mix(in srgb,var(--lc) 22%,transparent);box-shadow:inset 0 -1.5px 0 var(--lc)}
-@media (prefers-reduced-motion:reduce){.ana-tm-cell,.ana-tm-chev,.ana-tm-head{transition:none}}
+@media (prefers-reduced-motion:reduce){.ana-tm-cell,.ana-tm-chev,.ana-tm-head{transition:none}
+ .ana-tm-cell.cue .ana-tm-ring{animation:none}}
 
 /* ============================================================
    DRILL
@@ -89608,8 +89626,12 @@ function anaTmHtml(r){
    resize) FLIPs every surviving cell from its last real rectangle to this
    one and draws the afterglow where one shrank. Ported timings, unchanged,
    from mockup-C-release.html's switchTo()/ghosts(). ---- */
+/* when the cue first ran, or 0 for not yet; ANA_TM_CUE_MS is its delay and
+   its run in shell/head.html's anaTmCue, .35s and 1.6s, added up */
+var ANA_TM_CUED=0, ANA_TM_CUE_MS=1950;
 function anaTmPaint(r,animate){
  if(animate==null)animate=true;
+ var cued=false;
  ANA_TM_LENSES.forEach(function(lens){
   var box=document.querySelector('.ana-tm-box[data-lens-box="'+lens.k+'"]'); if(!box)return;
   var w=box.clientWidth,h=box.clientHeight; if(w<2||h<2)return;
@@ -89641,7 +89663,23 @@ function anaTmPaint(r,animate){
   }
   var out={}; items.forEach(function(it){var b=L[it.nm]; if(b)out[it.nm]={x:b.x,y:b.y,w:b.w,h:b.h,v:it.v};});
   ANA_TM_PREV[lens.k]=out;
+  /* A9's cue (shell/head.html, anaTmCue): the heaviest square of each box,
+     on the first view a person has of this page this session. A resize is
+     not a first view, and nothing read means nothing to point at.
+     IT OUTLIVES A REPAINT, because the first cut did not: setTab paints the
+     page and the render right behind it paints it again, measured, so the
+     class was written and wiped inside one frame and the ring never showed.
+     A paint inside the cue's own run puts it back with a negative delay,
+     which carries the pulse on from where it was instead of restarting it. */
+  var since=ANA_TM_CUED?Date.now()-ANA_TM_CUED:0;
+  if((ANA_TM_CUED?since<ANA_TM_CUE_MS:animate)&&!r.unread){
+   var top=items.reduce(function(a,x){return (x.v||0)>(a.v||0)?x:a;},items[0]||{v:0});
+   box.querySelectorAll('.ana-tm-cell').forEach(function(c){
+    if(c.getAttribute('data-nm')!==top.nm)return;
+    c.classList.add('cue'); if(since)c.style.setProperty('--cue-d',(350-since)+'ms');});
+   cued=true;}
  });
+ if(cued&&!ANA_TM_CUED)ANA_TM_CUED=Date.now();
  anaTmAttachResize();}
 /* the window resizing is not a release: it repaints with no FLIP and no
    afterglow (the `false` below), matching mockup-C-release's own
@@ -133849,5 +133887,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="010052711"></div>
+<div id="eof" hidden data-len="010055289"></div>
 </body></html>

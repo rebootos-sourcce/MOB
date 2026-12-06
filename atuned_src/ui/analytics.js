@@ -410,8 +410,12 @@ function anaTmHtml(r){
    resize) FLIPs every surviving cell from its last real rectangle to this
    one and draws the afterglow where one shrank. Ported timings, unchanged,
    from mockup-C-release.html's switchTo()/ghosts(). ---- */
+/* when the cue first ran, or 0 for not yet; ANA_TM_CUE_MS is its delay and
+   its run in shell/head.html's anaTmCue, .35s and 1.6s, added up */
+var ANA_TM_CUED=0, ANA_TM_CUE_MS=1950;
 function anaTmPaint(r,animate){
  if(animate==null)animate=true;
+ var cued=false;
  ANA_TM_LENSES.forEach(function(lens){
   var box=document.querySelector('.ana-tm-box[data-lens-box="'+lens.k+'"]'); if(!box)return;
   var w=box.clientWidth,h=box.clientHeight; if(w<2||h<2)return;
@@ -443,7 +447,23 @@ function anaTmPaint(r,animate){
   }
   var out={}; items.forEach(function(it){var b=L[it.nm]; if(b)out[it.nm]={x:b.x,y:b.y,w:b.w,h:b.h,v:it.v};});
   ANA_TM_PREV[lens.k]=out;
+  /* A9's cue (shell/head.html, anaTmCue): the heaviest square of each box,
+     on the first view a person has of this page this session. A resize is
+     not a first view, and nothing read means nothing to point at.
+     IT OUTLIVES A REPAINT, because the first cut did not: setTab paints the
+     page and the render right behind it paints it again, measured, so the
+     class was written and wiped inside one frame and the ring never showed.
+     A paint inside the cue's own run puts it back with a negative delay,
+     which carries the pulse on from where it was instead of restarting it. */
+  var since=ANA_TM_CUED?Date.now()-ANA_TM_CUED:0;
+  if((ANA_TM_CUED?since<ANA_TM_CUE_MS:animate)&&!r.unread){
+   var top=items.reduce(function(a,x){return (x.v||0)>(a.v||0)?x:a;},items[0]||{v:0});
+   box.querySelectorAll('.ana-tm-cell').forEach(function(c){
+    if(c.getAttribute('data-nm')!==top.nm)return;
+    c.classList.add('cue'); if(since)c.style.setProperty('--cue-d',(350-since)+'ms');});
+   cued=true;}
  });
+ if(cued&&!ANA_TM_CUED)ANA_TM_CUED=Date.now();
  anaTmAttachResize();}
 /* the window resizing is not a release: it repaints with no FLIP and no
    afterglow (the `false` below), matching mockup-C-release's own

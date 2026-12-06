@@ -100,6 +100,20 @@ async function anaTrailGate(browser,FILE,ok,booted){
    .map(c=>c.dataset.lens+':'+c.dataset.nm+' '+c.offsetWidth+'x'+c.offsetHeight));
   ok(fig.length===0,'AT11: '+tag+'every square with room for a line prints its figure, '+fig.slice(0,5).join(' | '));
 
+  /* ---- AT12: the press shows before it is made, A9. A square pointed at
+     wears a ring thinner than a chosen square's 2 pixel accent ring (Chromium
+     draws the 1.5 at 1 on a one to one screen), and the page's
+     first view this session cued the heaviest square of every box. This runs
+     inside the cue's own run on purpose: a pointer on a cued square wins. ---- */
+  const cue=await pg.evaluate(()=>({at:ANA_TM_CUED>0}));
+  const cell=pg.locator('#ana .ana-tm-cell[data-lens="axis"]:not(.on)').first();
+  await cell.hover(); await pg.waitForTimeout(220);
+  const ring=await pg.evaluate(()=>{const c=document.querySelector('#ana .ana-tm-cell[data-lens="axis"]:hover .ana-tm-ring');
+   const s=c&&getComputedStyle(c); return s?{op:s.opacity,bw:s.borderTopWidth}:null;});
+  ok(cue.at,'AT12: '+tag+'the first view of the page cued its squares');
+  ok(ring&&+ring.op>0.9&&parseFloat(ring.bw)<2,'AT12: '+tag+'a square pointed at wears its own thin ring, '+JSON.stringify(ring));
+  await pg.mouse.move(0,0);
+
   /* ---- AT1: each kind of door opens a card ---- */
   const open=async(sel)=>{
    await pg.evaluate(()=>{try{rdClose();}catch(e){}});
