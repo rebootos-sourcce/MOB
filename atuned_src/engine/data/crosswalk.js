@@ -99,5 +99,5 @@ function xwOf(id){
  var rows=xwRows();
  for(var i=0;i<rows.length;i++)if(rows[i].id===id)return rows[i];
  return null;}
-/* a challenge id the crosswalk knows, and only a challenge */
+/* a challenge id the XW table knows, and only a challenge */
 function xwIsChallenge(id){var r=xwOf(id); return !!(r&&r.label==='challenge');}

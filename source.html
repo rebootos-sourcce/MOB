@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4155 c4d450d0 2026-12-06 06:58"><head><meta charset="utf-8">
+<html lang="en" data-build="v4155 3f14ef12 2026-12-06 07:04"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -21019,7 +21019,7 @@ function xwOf(id){
  var rows=xwRows();
  for(var i=0;i<rows.length;i++)if(rows[i].id===id)return rows[i];
  return null;}
-/* a challenge id the crosswalk knows, and only a challenge */
+/* a challenge id the XW table knows, and only a challenge */
 function xwIsChallenge(id){var r=xwOf(id); return !!(r&&r.label==='challenge');}
 
 try{window.__at&&window.__at('engine/data/crosswalk.js');}catch(e){}
@@ -58165,7 +58165,7 @@ try{window.__at&&window.__at('engine/capture.js');}catch(e){}
 
    WHY A MODULE OF ITS OWN, LAST IN THE ENGINE. Everything here reads tables
    other modules define (MARKS in ladder.js, the challenge rows in
-   practice.js, the crosswalk in engine/data/crosswalk.js), and it adds to
+   practice.js, the XW station table in engine/data), and it adds to
    the export contract with Object.assign after export.js has written it,
    so nothing here edits the contract's own literal. The points ledger is a
    separate module with a separate field (engine/progress.js, p.progress)
@@ -58176,7 +58176,7 @@ try{window.__at&&window.__at('engine/capture.js');}catch(e){}
 if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
  XW_LABELS:XW_LABELS, XW_RESEARCH:XW_RESEARCH, xwRows:xwRows, xwOf:xwOf, xwIsChallenge:xwIsChallenge,
  xwSabId:xwSabId, xwFetterId:xwFetterId, xwStationId:xwStationId, xwStationKeys:xwStationKeys,
- /* two source tables the crosswalk reads that the contract never carried,
+ /* two source tables the XW table reads that the contract never carried,
     so a headless check had no route to compare against them */
  CHALLENGE:CHALLENGE, BECOMING_SAME:BECOMING_SAME,
  /* the level table, engine/practice.js (ca-01), and the hover text a gate
@@ -133337,5 +133337,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="010020370"></div>
+<div id="eof" hidden data-len="010020362"></div>
 </body></html>

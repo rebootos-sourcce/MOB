@@ -7,7 +7,7 @@
 
    WHY A MODULE OF ITS OWN, LAST IN THE ENGINE. Everything here reads tables
    other modules define (MARKS in ladder.js, the challenge rows in
-   practice.js, the crosswalk in engine/data/crosswalk.js), and it adds to
+   practice.js, the XW station table in engine/data), and it adds to
    the export contract with Object.assign after export.js has written it,
    so nothing here edits the contract's own literal. The points ledger is a
    separate module with a separate field (engine/progress.js, p.progress)
@@ -18,7 +18,7 @@
 if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
  XW_LABELS:XW_LABELS, XW_RESEARCH:XW_RESEARCH, xwRows:xwRows, xwOf:xwOf, xwIsChallenge:xwIsChallenge,
  xwSabId:xwSabId, xwFetterId:xwFetterId, xwStationId:xwStationId, xwStationKeys:xwStationKeys,
- /* two source tables the crosswalk reads that the contract never carried,
+ /* two source tables the XW table reads that the contract never carried,
     so a headless check had no route to compare against them */
  CHALLENGE:CHALLENGE, BECOMING_SAME:BECOMING_SAME,
  /* the level table, engine/practice.js (ca-01), and the hover text a gate
