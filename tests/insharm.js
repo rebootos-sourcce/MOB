@@ -24,6 +24,8 @@
              each silence it, and clearing them brings it back
      VOLUME  the person's acoustic volume multiplies it
      CLEAR   clearing the focus is the field hum again
+     PROFILE a profile switch through the picker carries the new person's
+             reading to the hum: a blank goes silent, the next field sounds
      ONE     one AudioContext for the whole page, and it is the shared one
 
    Checked against the build from before this change first, the standing rule:
@@ -242,6 +244,29 @@ async function gate(browser,file,ok){
  const m3=await st();
  ok(JSON.stringify(m1.hz)===JSON.stringify([Math.fround(md.lin)])&&JSON.stringify(m2.hz)===JSON.stringify([Math.fround(md.har)])&&m2.key!==m1.key&&m3.key===m1.key&&m2.retiring===0,
   'MODE: switching the register model re-resolves the same focus to its other tone and back, '+JSON.stringify({md,m1:m1.hz,m2:m2.hz,m3:m3.hz}));
+
+ /* PROFILE, 6 December, his words live: "If I switch between profiles, the
+    field harmonizer doesn't stop. It plays the same tone." and "I have to
+    restart the page for the audio to work." Driven through the real profile
+    picker, so the render, railInsight and insFollow carry the switch the way
+    a person's does; nothing here calls insHarmFollow. A blank with no reading
+    must fall silent, and the next person's field must sound after it without
+    a reload. Expected tones are the engine's own field scope for whoever is
+    loaded, read after the switch. On the build before the fix the first
+    check fails: the blank kept Lance 15's seven tones. */
+ await pg.evaluate(()=>{ insHarmIsolate(false); render(); }); await pg.waitForTimeout(3500);
+ const pf0=await st();
+ ok(pf0.audio==='playing'&&pf0.kind==='field','PROFILE: Lance 15\'s field is sounding before the switch, '+JSON.stringify({a:pf0.audio,k:pf0.kind,v:pf0.voices}));
+ await pg.selectOption('#psel',String(await pg.evaluate(()=>PERSON('You')))); await pg.waitForTimeout(4200);
+ const pf1=await st(), mBlank=await meter(400);
+ ok(pf1.voices===0&&pf1.audio==='silent'&&mBlank.rms<0.00002,'PROFILE: switched to a blank with no reading, the hum stops, '+JSON.stringify({a:pf1.audio,v:pf1.voices,hz:pf1.hz,rms:mBlank.rms}));
+ await pg.selectOption('#psel',String(await pg.evaluate(()=>PERSON('Lance 100')))); await pg.waitForTimeout(3500);
+ const pf2=await st(), want2=await pg.evaluate(()=>sonifyScope(null,computeSeen(),sonifyMode()).carriers.map(c=>c.hz));
+ ok(pf2.audio==='playing'&&want2.length>0&&JSON.stringify(pf2.hz)===JSON.stringify(want2)&&(await meter(400)).rms>0.0004,
+  'PROFILE: then to Lance 100, his own field sounds with no reload, '+JSON.stringify({got:pf2.hz,want:want2,a:pf2.audio}));
+ await pg.selectOption('#psel',String(await pg.evaluate(()=>PERSON('Lance 15')))); await pg.waitForTimeout(3500);
+ const pf3=await st();
+ ok(pf3.audio==='playing'&&JSON.stringify(pf3.hz)===JSON.stringify(wantField)&&pf3.retiring===0,'PROFILE: and back to Lance 15, his seven again, '+JSON.stringify(pf3.hz));
 
  /* ONE */
  const cf=await cnt();

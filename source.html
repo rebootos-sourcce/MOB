@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4185 a58004d2 2026-12-06 10:33"><head><meta charset="utf-8">
+<html lang="en" data-build="v4185 8960ea44 2026-12-06 10:41"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -63122,6 +63122,26 @@ function insHarmFollow(sel,r){
  insHarmApply();
  if(INSH.timer===null)INSH.timer=setInterval(insHarmTick,INSH_SYNC_MS);
  return insHarmState();}
+/* THE READING MOVED UNDER A FOCUS THAT DID NOT, 6 December, after the owner
+   heard it live: "If I switch between profiles, the field harmonizer doesn't
+   stop. It plays the same tone." and "I have to restart the page for the
+   audio to work." One cause for both. insFollow (ui/insightui.js) tells
+   insHarmFollow only when the focus key changes, and with nothing picked the
+   key is '' on every profile, so a profile switch never reached this file and
+   INSH.latest.r went on holding the reading of whoever was loaded when the
+   focus last moved. Measured on the build before this: Lance 15 playing his
+   seven seat tones, switched to You, a blank with no reading, and the same
+   seven kept sounding; started on You, switched to anyone, and it stayed
+   silent on the blank's unread reading until a reload made a fresh first
+   call. A first story on a blank page was the same silence by the same road.
+   So every render hands the hum the reading it drew with, and insHarmApply's
+   own scope key decides: the same carriers change nothing, a new person's
+   field crossfades, and a reading with no field goes quiet on the usual
+   curve. Nothing restarts on a page turn, which is the rule the hook keeps. */
+function insHarmReread(r){
+ if(!INSH.seen||!r||INSH.latest.r===r)return;
+ INSH.latest={sel:INSH.latest.sel,r:r};
+ insHarmApply();}
 /* UNDER SPEECH. true takes it down on a short curve, false brings it back on a
    long one and re-reads the latest focus, so a scope that changed while it was
    down is the one that returns. */
@@ -131230,6 +131250,9 @@ function railInsight(r){
     stands down too (railChain, ui/inforail.js) */
  if(typeof TAB!=='undefined'&&S.tab===TAB.STORY&&typeof stConvSumHtml==='function'){
   INS_OUT=null; INS_KEY=''; host.innerHTML=stConvSumHtml(); if(slot)slot.innerHTML='';
+  /* no focus is read here, but a profile switched on the Journal still
+     changes whose field the hum plays (insHarmReread, ui/insharm.js) */
+  if(typeof insHarmReread==='function'&&typeof INSH!=='undefined'&&INSH.seen)insHarmReread(r||computeSeen());
   var none=document.getElementById('insnone'); if(none)none.onclick=stType; return;}
  r=r||computeSeen();
  INS_OUT=null;
@@ -131274,7 +131297,9 @@ function railInsight(r){
    implements it owns it; this file only says when. */
 function insFollow(sel,r){
  var k=sel?insSelKey(sel):'';
- if(k===INS_FKEY)return;
+ /* the focus stayed but the reading under it may not have: a profile switch
+    with nothing picked keeps k at '' (insHarmReread, ui/insharm.js) */
+ if(k===INS_FKEY){if(typeof insHarmReread==='function')insHarmReread(r); return;}
  INS_FKEY=k;
  if(typeof insHarmFollow==='function')insHarmFollow(sel,r);
  /* THE FIELD ECHO, EXPERIMENT ONLY (R28, R35, 4 December brief): told on the
@@ -134817,5 +134842,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="010169041"></div>
+<div id="eof" hidden data-len="010170853"></div>
 </body></html>

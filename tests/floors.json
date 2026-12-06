@@ -1,5 +1,6 @@
 {
   "about": [
+    "Raised 6 December: insharm 33 to 40, read off three clean runs of tests/insharm.js on the profile switch fix (40 passed, 0 failed each). The four new PROFILE checks drive the real profile picker: a blank with no reading falls silent, the next person's field sounds with no reload, and Lance 15 comes back. On the build before the fix the two after the blank failed, his own report that the audio needed a page restart.",
     "Added 6 December: relsignals 27, for tests/relsignals.js (the Release board's last three: the five-rung nerve mark and one size on every Imprints pill, a pick lighting what a computed saboteur holds with it, one commit repainting every panel, one imprint carried from the bank to the results). Read off a local run under tools/gate-lock.sh on this change: 27 passed, 0 failed. Against main's build before it (e5bf61de) it read 6 passed, 21 failed. Wired into deploy.yml's gates-report matrix and tools/workflow-lint.py's table in the same change.",
     "Added 5 December: avstage3c 22, for tests/avstage3c.js (Avatar Stage 3c: a challenge done through the real Flow tile lands on the record, moves wholeDays and the Whole, and level one is one CQ point; the device day moves across once; the Imprints avatar sort; Complete on the monthly look). Read off a clean local run under tools/gate-lock.sh, 22 passed, 0 failed. Its challenge block was run against main's build first: 4 passed, 10 failed, the day never reached the record and the Whole never moved. Wired into deploy.yml and tools/workflow-lint.py in the same change.",
     "Raised 5 December: srcchat 215 to 232, with the place a person says moving the charge there and the release asking which addresses fit (PLACE MOVES, tests/srcchat.js; storyPlace, engine/sniff.js; stRelModel, ui/storyui.js). Read off a local run under tools/gate-lock.sh on this change rebased onto main 31330944: 232 passed, 0 failed. Seven of the 17 are this change's own section, red on the build before it (the entry had no placed, every address stayed at the solar plexus, three came up ticked); the other ten came with the ask-where change at 7b81e707, whose run read 225, and were inside the old slack.",
@@ -290,7 +291,7 @@
     "quick-release-compose": 2145,
     "quick-release-usage": 17,
     "quick-release-browser": 103,
-    "insharm": 33,
+    "insharm": 40,
     "srcmodel": 145,
     "srcmodelpage": 62
   },
