@@ -2049,6 +2049,26 @@ g('19a \u00b7 the roster covers the scale');
   ok(E.nerveStateOf(12).k==='closed'&&E.nerveStateOf(-1).k==='open'&&E.nerveStateOf(NaN).k==='open','out of range clamps to the ends, and nothing a number is open');
   ok(NS.every(s=>s.def&&/%|no charge/.test(s.def)&&s.def.indexOf(s.nm.charAt(0).toUpperCase()+s.nm.slice(1))===0),
    'every mark unpacks to its own name and the range it covers: '+NS.map(s=>s.def).join(' / '));})();
+ /* THE FIVE LINEAR RUNGS, his ruling of 3 December, the table the Imprints
+    bank, the release column and the release's results draw. His five words
+    in order, even bands of 2 on the 0 to 10 weight, and every printed whole
+    percent reads the band its own figure falls in. The lines are his
+    arithmetic, so the expected bands are worked out here from "linear on a 0
+    to 10 scale" (fifths of 100) and not read off the table being tested. */
+ (function(){
+  const N5=E.NERVE5, words='blocked|heavily impaired|moderately impaired|impaired|open';
+  ok(N5.map(s=>s.nm).join('|')===words,'five nerve states, his words, heaviest first: '+N5.map(s=>s.nm).join('|'));
+  ok(N5.map(s=>s.at).join(',')==='80,60,40,20,0','even bands of 2 on the 0 to 10 weight: '+N5.map(s=>s.at).join(','));
+  const want=p=>p>=80?'blocked':p>=60?'heavy':p>=40?'moderate':p>=20?'impaired':'open';
+  let bad=[];
+  for(let p=0;p<=100;p++){const v=p/10; if(E.nerve5Of(v).k!==want(E.pct('weight',v)))bad.push(p);}
+  ok(!bad.length,'every printed weight percent reads the band its own figure falls in, off: '+bad.join(','));
+  ok(+E.pct('weight',1.96)===20&&E.nerve5Of(1.96).k==='impaired'&&+E.pct('weight',1.94)===19&&E.nerve5Of(1.94).k==='open',
+   'read off the printed figure: 1.96 prints '+E.pct('weight',1.96)+' and reads '+E.nerve5Of(1.96).k+', 1.94 prints '+E.pct('weight',1.94)+' and reads '+E.nerve5Of(1.94).k);
+  ok(E.nerve5Of(5).k==='moderate','5 is moderate, his words');
+  ok(E.nerve5Of(12).k==='blocked'&&E.nerve5Of(-1).k==='open'&&E.nerve5Of(NaN).k==='open','out of range clamps to the ends, and nothing a number is open');
+  ok(N5.every(s=>s.def&&/%/.test(s.def)&&s.def.indexOf(s.nm.charAt(0).toUpperCase()+s.nm.slice(1))===0),
+   'every one of the five unpacks to its own name and the range it covers: '+N5.map(s=>s.def).join(' / '));})();
  /* the ends must be real fields, not empty ones */
  ok(by.Tomas.loaded.length>60,'the floor case is genuinely loaded, got '+by.Tomas.loaded.length);
  ok(by.Wren.loaded.length>0,'and the ceiling case still carries something, got '+by.Wren.loaded.length);

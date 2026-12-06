@@ -93,8 +93,22 @@ function impPill(n,maxW,IX,ghost,inferred){
  /* An installed node scales by its pole, which can exceed the held
     maximum when nothing is held, so the ratio is clamped. Unclamped it
     produced a 34px pill for a profile with poles of 7 and no held SQ. */
- var rel=Math.min(1,(ghost?2:(installed?n.pole:n.sq))/Math.max(1,maxW));
- var fs=(13+rel*4).toFixed(1), pad=(6+rel*5).toFixed(0);
+ /* ONE PILL SIZE, 5 December, the release flagship's imprint signals (the 3
+    December handoff's D15 and D16, Release board item imprint-signals). The
+    pill used to grow with its weight relative to the heaviest on the page,
+    13 to 17px type and 6 to 11px padding, so size said "heavier than the
+    others here" and nothing said how much this address holds. A pill now
+    keeps one size and its identity, and its weight is read in two places
+    that do say how much: the nerve mark at its left (nerve5Of, five rungs,
+    his 3 December ruling) and the density of the pill itself, --d, the held
+    weight over 10 and not over the page's heaviest, so the same address
+    reads the same whatever else is in the bank. Less weight is a thinner
+    wash and a fainter edge, the more open form D16 asks for; head.html's
+    .ip says how the two child-pattern bands stay apart under it. A ghost
+    has not landed, so it carries no mark and no density of its own: the
+    handoff's own rule, never show a projected change as committed. */
+ var dens=ghost?0:Math.max(0,Math.min(1,(+n.sq||0)/10));
+ var nv=ghost?null:nerve5Of(n.sq);
  var opp=(CHILD.filter(function(x){return x.nm===n.cf;})[0]||{}).opp||'';
  var on=!!IMP_PICK[n.i], hot=n.sq>=9;
  var val=ghost?('+'+fmtPct('atom',ghost)):(installed?('\u2713 '+fmtPct('pole',n.pole)):fmtPct('weight',n.sq));
@@ -152,15 +166,51 @@ function impPill(n,maxW,IX,ghost,inferred){
      +((gx&&gx.n>1)?' The amount is the sum across '+gx.n+' addresses.':'')
    : title;
  if(kid)ttl=kid.ax+' sits here. '+ttl;
- return '<button class="ip'+(on?' on':'')+(hot?' hot':'')+(ghost?' ghost':'')
+ /* the mark's meaning rides the pill's own title, the unpack rule: one
+    sentence on hover and tap, never a line printed beside it */
+ if(nv)ttl+=' Nerve state, '+nv.def;
+ /* LIT BECAUSE IT IS CONNECTED, 5 December, the handoff's D17 (Release board
+    item connected-field-repaint). rl is the names of the picked addresses
+    this one shares a computed saboteur with (impRelated, below), never a
+    guess: no pattern, no light. A picked pill is .on and stays the gold
+    ring; a connected one is .conn, a dashed ring in the same gold, so
+    selected and related never read as the same thing. */
+ var rl=(!on&&!ghost&&IX.rel&&IX.rel[n.i])||null;
+ if(rl)ttl+=' Shares a pattern with '+rl.join(' and ')+', which you picked.';
+ return '<button class="ip'+(on?' on':'')+(rl?' conn':'')+(hot?' hot':'')+(ghost?' ghost':'')
   +(ghost&&inferred&&!(gx&&gx.named)?' infer':'')
   +(kid?' kid':'')
   +(installed?' inst':'')+'" data-imp="'+n.i+'" '
+  +(nv?'data-nv="'+nv.k+'" ':'')
   /* the feeling an inferred ghost prints, so a pick reads that and not the
      address (impFocus, below) */
   +((ghost&&inferred)?'data-fet="'+esc(fl)+'" ':'')
-  +'style="--c:'+c+';font-size:'+fs+'px;padding:'+pad+'px '+(+pad+7)+'px" '
-  +'title="'+esc(ttl)+'">'+esc(lbl)+'<b>'+val+'</b></button>';}
+  +'style="--c:'+c+';--d:'+dens.toFixed(2)+'" '
+  +'title="'+esc(ttl)+'">'+(nv?nerve5Html(n.sq):'')+esc(lbl)+'<b>'+val+'</b></button>';}
+/* WHAT A PICK IS CONNECTED TO, read off the reading this render already took
+   (impIndex's r), so the lights are the engine's relations and nothing new:
+   two addresses are connected when one computed saboteur holds both, the
+   same leaves() the Saboteur grouping prints. Only an address pick counts.
+   An inferred ghost is a feeling the words named and not an address (impPill
+   says why), so it lights nothing. And only on a plan that may see
+   saboteurs: a connection IS a saboteur reading, and lighting it below that
+   tier would tell a person what the lock withholds. Returns, per connected
+   address, the names of the picks it is connected to. */
+function impRelated(IX){
+ var out={};
+ if(!lockSees('sab')||!IX||!IX.r||!IX.r.sabs)return out;
+ var picks=Object.keys(IMP_PICK).filter(function(k){
+  return IMP_PICK[k]&&BY[k]&&(!IMP_FSEL[k]||IMP_FSEL[k].kind==='addr');}).map(Number);
+ if(!picks.length)return out;
+ IX.r.sabs.forEach(function(s){
+  var ids=leaves(s).map(function(n){return n.i;});
+  picks.forEach(function(p){
+   if(ids.indexOf(p)<0)return;
+   ids.forEach(function(i){
+    if(i===p||IMP_PICK[i])return;
+    var a=out[i]||(out[i]=[]);
+    if(a.indexOf(BY[p].k)<0)a.push(BY[p].k);});});});
+ return out;}
 function impRender(){
  var host=document.getElementById('imp'); if(!host)return;
  /* ONLY ON THE IMPRINTS PAGE, 27 November. #imp is a static host there and
@@ -169,6 +219,13 @@ function impRender(){
     than left, the rule Summary keeps. */
  if(typeof TAB!=='undefined'&&S.tab!==TAB.IMPRINTS){ if(host.innerHTML)host.innerHTML=''; return; }
  var live=impLive(), ghosts=impGhosts(), IX=impIndex();
+ /* the connections are read off this render's own reading, so the lights and
+    the pills come from one committed state and a release that moves a
+    saboteur moves its lights in the same paint (impRelated) */
+ IX.rel=impRelated(IX);
+ /* and the seat a pick sits in is lit with it, the "chakra" of D17: the
+    Point heading of every seat that holds a pick */
+ var litSeat={}; Object.keys(IMP_PICK).forEach(function(k){if(IMP_PICK[k]&&BY[k])litSeat[BY[k].b]=1;});
  var maxW=live.length?live[0].sq:1;
  var total=live.reduce(function(a,n){return a+n.sq;},0);
  /* THE SWITCH'S OWN TOTAL, 1 December, his words: "somewhere in this menu
@@ -280,7 +337,7 @@ function impRender(){
       person carries anywhere else in the product, and every pill below the
       row already prints its own charge. Reproduced on Derek, Sofia, James and
       Lance before it was cut. */
-   h+='<div class="ip-bh" style="--c:'+seatCol(b)+'">'+b+'<em class="plain">'
+   h+='<div class="ip-bh'+(litSeat[b]?' lit':'')+'" style="--c:'+seatCol(b)+'">'+b+'<em class="plain">'
     +(heldN.length?heldN.length+' held':'nothing held')
     +(instN.length?', '+instN.length+' installed':'')
     +(gs.length?', '+gs.length+' pending':'')+'</em></div>';

@@ -98,6 +98,37 @@ const CHAINGLYPH={
  cx:chainRing(12,8.6,4.5)+chainRing(8.6,14.6,4.5)+chainRing(15.4,14.6,4.5),
  hy:chainRing(8.7,8.7,4)+chainRing(15.3,8.7,4)+chainRing(8.7,15.3,4)+chainRing(15.3,15.3,4),
  sup:chainRing(12,12,8)+chainRing(12,12,4)};
+/* THE NERVE STATE MARK, FIVE RUNGS, 5 December. One ring, the house mark, and
+   what crosses it says the state, so the five differ by shape and never by
+   shade alone: empty, a bar a quarter across, a bar to the centre, a bar
+   right across, and crossed out. Four of the five are the shapes the Insight
+   rail drew from 20 November (STK_NSGLYPH, retired with that rail's one
+   reading ruling) at the same radius, so a person who learned them there
+   reads them here; the quarter bar is the one his 3 December ruling added,
+   the light "impaired" rung, sitting between empty and half the way its
+   band sits between open and moderate. Read through nerve5Of (engine/data/
+   canon.js) and never chosen by a caller.
+
+   ONE MARK, THREE PLACES, the release flagship's identity rule (the 3
+   December handoff's D15: "every imprint ... conveys chakra, pattern,
+   weight, release state and existing five-state nerve icon"): the pill in
+   the Imprints bank, the row in the release column beside it, and each
+   address on the release's results, before and after. The same helper
+   draws all three so the mark cannot be drawn two ways. role img with the
+   state as its label, so a button that holds it reads "Fear, nerve state
+   moderately impaired" and its text content (what every gate reads) is
+   untouched; the meaning sentence rides the holder's own tip or title. */
+var NV5R=7.2;
+const NERVE5GLYPH={
+ open:chainRing(12,12,NV5R),
+ impaired:chainRing(12,12,NV5R)+'M4.8 12h3.6',
+ moderate:chainRing(12,12,NV5R)+'M4.8 12H12',
+ heavy:chainRing(12,12,NV5R)+'M4.8 12h14.4',
+ blocked:chainRing(12,12,NV5R)+'M6.9 6.9l10.2 10.2M17.1 6.9L6.9 17.1'};
+function nerve5Html(v){
+ var s=nerve5Of(v);
+ return '<span class="nv5" data-nv="'+s.k+'" role="img" aria-label="'+esc('nerve state '+s.nm)+'">'
+  +svgI('<path d="'+NERVE5GLYPH[s.k]+'"/>')+'</span>';}
 /* THE FOUR SYSTEMS OF ROOT ENERGETICS, AND WHERE A BIRTH WAS, AS MARKS. FV in
    TASKS.md, his words: "everything should have meaning, everything should
    have an icon." The rail's Western, Eastern, Number and Design headings were

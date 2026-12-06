@@ -270,6 +270,11 @@ BROWSER = {
 # unmarked heavy mark, a reload settles as End, 5 December (tests/relwire.js).
 # Report only until three green runs.
     'relwire':       ('node tests/relwire.js', 20),
+# The Release board's last three, 5 December (tests/relsignals.js): the nerve
+# mark and one size on every Imprints pill, a pick lighting what a computed
+# saboteur holds with it, one commit repainting every panel, and one imprint
+# recognisable from the bank to the results. Report only until three green runs.
+    'relsignals':    ('node tests/relsignals.js', 20),
 # Quick Release's own sweep and browser checks, moved from tools/ on 4 December
 # (Release plan R3.0). Report only until three green runs.
     'quick-release-compose': ('node tests/quick-release-compose.js', 30),

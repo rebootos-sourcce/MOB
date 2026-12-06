@@ -6439,10 +6439,19 @@ function stRelPanel(){
  else o+=(M.ask?'<p class="st-rlask" id="strlask">Which of these fit you?</p>':'')
   +'<ul class="st-rings" role="list"'+(M.ask?' aria-labelledby="strlask"':'')+'>'+M.take.map(function(a){var on=M.ask?ST_ASK.on[a.i]===true:ST_OFF[a.i]!==true;
    var why=(typeof avWhyNow==='function')?avWhyNow(a):null, nm=a.k+', '+a.b+(why?'. '+avWhySay(why):'');
+   /* THE SAME IMPRINT, CARRIED ACROSS, 5 December, the team's pick for the
+      release flagship's visual pass (Release board item mockups; the 3
+      December handoff's "selection visually transfers a recognizable imprint
+      into the composition without removing it from the authoritative bank").
+      The row wears the nerve mark the pill it came from wears in the bank
+      (nerve5Html, ui/component.js), read off the same weight, so the thing
+      picked there is recognizably the thing here. Its meaning joins the
+      row's own title and label, the unpack rule. */
+   var nv5=nerve5Of(a.sq); nm+='. Nerve state, '+nv5.def;
    return '<li class="st-rq-wrap'+(why?' st-rq-av':'')+'"><button type="button" class="st-rq" data-rq="'+a.i+'" aria-pressed="'+on+'" '
     +'aria-label="'+esc(nm)+'" title="'+esc(nm)+'">'
     +'<span class="st-rq-ring">'+crNode(a,'sm',{raw:'',title:''})+'</span>'
-    +'<span class="st-rq-t"><span class="st-rq-lb">'+esc(a.k)+'</span>'
+    +'<span class="st-rq-t"><span class="st-rq-lb">'+nerve5Html(a.sq)+esc(a.k)+'</span>'
     +'<span class="st-rq-pt" style="color:'+seatCol(a.b)+'">'+esc(a.b)+'</span></span>'
     +'<svg class="st-rq-ck" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8"/>'
     +(on?'<path d="M6.4 10.2l2.4 2.4 4.8-5"/>':'')+'</svg>'

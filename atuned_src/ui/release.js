@@ -4475,9 +4475,24 @@ function relResults(){
   +'<div class="rel-sub">'+RUN.log.length+(RUN.log.length===1?' address, ':' addresses, ')
    +t.put+' recharged, '+cl+' read low, '+RUN.freed+' weight freed</div><div class="rel-log">';
  RUN.log.forEach(function(x,i){
+  /* THE RETURN, ON THE SAME MARK, 5 December, the last of the three places
+     the team's pick carries one imprint across the release (stRelPanel says
+     the pick): the nerve mark the address wore in the bank when it was
+     picked, sq0, and the one it wears now the release has been written,
+     sq1, read off the record after the save (relCoolDown sets it) and never
+     off the plan. A refused save restored the record, so sq1 is the weight
+     the record holds, and an address the run did not move shows one mark
+     twice, which is the truth. Its meaning is the tip, one sentence each. */
+  var nb=(x.sq0!=null)?nerve5Of(x.sq0):null, na=(x.sq1!=null)?nerve5Of(x.sq1):null;
+  var nvs=(nb&&na)?'<span class="rel-nv" tabindex="0" role="img" aria-label="'
+    +esc('Nerve state, before '+nb.nm+', now '+na.nm)+'" data-tip-k="Nerve state" data-tip="'
+    +esc('Before: '+nb.def+' Now: '+na.def)+'">'+nerve5Html(x.sq0)
+    +'<svg class="rel-nv-to" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7l5 5-5 5"/></svg>'
+    +nerve5Html(x.sq1)+'</span>':'<span class="rel-nv"></span>';
   out+='<div class="rel-row'+(x.cleared?' cleared':'')+'">'
    +cr(x.band,(x.w0||0)*10,{size:'xs',raw:x.w0+' '+x.d,title:x.name+' · '+x.band+' · '+x.w0})
    +'<span>'+esc(x.name)+'<em style="display:block">toward '+esc(x.opp||'no pole')+'</em></span>'
+   +nvs
    +'<span class="seg"><button type="button" data-relfelt="'+i+'" aria-pressed="'+(!!x.felt)
     +'" aria-label="Heavy at '+esc(x.name)+'">Heavy</button></span></div>';});
  var _now=compute(), _mv=_now.EX-(RUN.ex0||0), _left=exHeadroom(_now.EX);

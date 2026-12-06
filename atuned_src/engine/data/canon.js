@@ -1086,3 +1086,43 @@ function nerveClosedI(v){
  if(p<floor)return undefined;
  var i=(p-floor)/(100-floor);
  return i<0?0:i>1?1:i;}
+
+/* ============================================================
+   THE NERVE STATE, FIVE LINEAR RUNGS. Ruled 3 December, his words, answering
+   the Release flagship plan: "The nerve icon has 5 states: open, impaired,
+   moderately impaired, heavily impaired, blocked. And the math for it is
+   linear on a 0 to 10 scale, with 5 being moderate." DECISIONS.md reads it
+   as five even bands of 2 on the held weight the app stores: under 2 open,
+   2 to under 4 impaired, 4 to under 6 moderately impaired, 6 to under 8
+   heavily impaired, 8 and over blocked. That ruling overrides the four rungs
+   above (NERVESTATE, 20 November) and the uneven five beside them
+   (NODESTATE_PROPOSED), and says one table is read by every surface.
+
+   WHY THE FOUR ARE NOT REWRITTEN IN PLACE. NERVESTATE has no caller left on a
+   screen (its only drawer, stkNsHtml on the Insight rail, went with the 18
+   November one reading ruling) and tests/engine.js holds its four words by
+   name, so rewriting it would be a second change riding on this one. This is
+   the table the Imprints bank, the release column and the release's results
+   read, 5 December, the first surfaces to draw the five. Bringing the Body
+   page's flow steps (BMFLOW, ui/map.js, which reads pass and not weight) in
+   line is the Capture board's cap-nerve-icon-unify and not this.
+
+   THE STATE READS THE FIGURE THE SCREEN PRINTS, the tierOf lesson: compared
+   as the whole percent nervePct gives, so a pill that prints 40% wears the
+   moderately impaired mark and never the impaired one. A spot holding under
+   20% reads open, which DECISIONS.md names as the consequence he should see.
+   def is the one sentence the mark unpacks to on hover and tap. */
+const NERVE5=[
+ {k:'blocked',  nm:'blocked',             at:80, say:'fully held, nothing moves through it'},
+ {k:'heavy',    nm:'heavily impaired',    at:60, say:'running hard, very little moves through it'},
+ {k:'moderate', nm:'moderately impaired', at:40, say:'carrying charge, part of the flow is held back'},
+ {k:'impaired', nm:'impaired',            at:20, say:'carrying a little charge, most of the flow moves through'},
+ {k:'open',     nm:'open',                at:0,  say:'little or nothing held, the flow moves through'}];
+NERVE5.forEach(function(s,i){
+ var up=i?NERVE5[i-1].at-1:100;
+ s.range=s.at===0?'charge under '+NERVE5[i-1].at+'%':'charge from '+s.at+'% to '+up+'%';
+ s.def=s.nm.charAt(0).toUpperCase()+s.nm.slice(1)+': '+s.say+'. Reads '+s.range+'.';});
+function nerve5Of(v){
+ var p=nervePct(v);
+ for(var i=0;i<NERVE5.length;i++) if(p>=NERVE5[i].at)return NERVE5[i];
+ return NERVE5[NERVE5.length-1];}

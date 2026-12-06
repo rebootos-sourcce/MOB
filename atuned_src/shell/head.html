@@ -724,7 +724,7 @@ body.punch .st-ed:focus-within .st-hl{background:var(--panel-2)}
    reads as a glyph. */
 body.punch textarea:focus-visible,body.punch input:focus-visible,body.punch select:focus-visible{
  outline:none;box-shadow:inset 4px 0 0 var(--accent)}
-body.punch .ip{border-color:transparent;background:color-mix(in srgb,var(--c) 22%,var(--panel-2))}
+body.punch .ip{border-color:transparent;background:color-mix(in srgb,var(--c) calc(10% + var(--d,.5)*24%),var(--panel-2))}
 body.punch .ip.ghost{border-style:solid;border-color:transparent;background:var(--sunk);opacity:.72}
 /* the root element keeps --bg under a light body, because Snow is declared
    on body.snow while --bg is declared on :root. Visible on overscroll as a
@@ -6739,6 +6739,9 @@ body.tab-story.st-full #stsrc:empty{display:none}
    "Self-Silen..." unpacks nothing. */
 .st-rq-t{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
 .st-rq-lb{font-size:13.5px;line-height:1.25;font-weight:500;color:var(--ink);overflow-wrap:break-word}
+/* the bank pill's nerve mark, carried onto the row (stRelPanel): before the
+   name, on its line, the gap the pill gives it */
+.st-rq-lb .nv5{vertical-align:-3px;margin-right:6px}
 .st-rq-pt{font-size:11.5px;line-height:1.2}
 /* in the run or out of it, as a ring with a check or an empty ring: icons
    are ring, never fill. 24 and not 20 since 4 December: the row opens on
@@ -8213,6 +8216,10 @@ body.punch .src-cin{border-color:transparent;background:var(--panel-2)}
 .ip-bh{margin:16px 0 8px;display:flex;justify-content:space-between;align-items:baseline;
  gap:10px;border-bottom:1px solid var(--edge);padding-bottom:5px;color:var(--c)}
 .ip-bh em{font-style:normal;color:var(--dim);font-weight:400;font-size:12px}
+/* the seat a pick sits in, lit with it (impRender, D17's "chakra"): the rule
+   under its name takes the seat's own colour, the one change, so the heading
+   still reads as a heading and nothing moves on the page */
+.ip-bh.lit{border-bottom-color:color-mix(in srgb,var(--c) 70%,transparent)}
 /* 10 between pills and every pill on one centre line, Imprints pass, 4
    December. At 6 a row of tinted pills read as one bar with seams in it, and
    a pill whose name runs larger (the type steps with the charge) sat high on
@@ -8262,16 +8269,49 @@ body.punch .src-cin{border-color:transparent;background:var(--panel-2)}
    full chroma belongs to the alarm state alone. */
 /* every one of these is a control a person is meant to press, and all of them
    were set from their own padding rather than from the floor. */
+/* ONE SIZE, AND DENSITY READS WEIGHT, 5 December (imprints.js, impPill, the
+   handoff's D15 and D16). The type and padding no longer step with the
+   charge: 14px and 8 by 14 are the old scale's middle, so a bank keeps
+   roughly the width it had while every pill now sits on one height. --d is
+   the held weight over 10. The wash runs 6 to 22 percent of the seat colour
+   and the edge 22 to 52 across it, so a light address is an emptier ring and
+   a heavy one a fuller pill, monotone, and the old flat 17 and 40 sit inside
+   both ranges. Weight is never colour alone: the nerve mark beside the name
+   carries the same reading as a shape. */
 .ip{min-height:var(--tap);display:inline-flex;align-items:center;
- background:color-mix(in srgb,var(--c) 17%,transparent);
- border:1.5px solid color-mix(in srgb,var(--c) 40%,transparent);
+ --d:.5;font-size:14px;padding:8px 14px;
+ background:color-mix(in srgb,var(--c) calc(6% + var(--d)*16%),transparent);
+ border:1.5px solid color-mix(in srgb,var(--c) calc(22% + var(--d)*30%),transparent);
  border-radius:999px;color:var(--ink);font-family:var(--sans);font-weight:500;
  cursor:pointer;line-height:1.2;display:inline-flex;align-items:baseline;gap:6px;
  transition:all var(--t-micro) var(--ease-out)}
+/* the nerve mark (component.js, nerve5Html), ring not fill, on the pill's
+   centre line rather than its text baseline. The pill's left padding gives
+   up 4px to it so the name does not move right by the whole mark. Open
+   reads in --mid, the three impaired rungs in --ink, blocked in --alarm,
+   the colours the Insight rail's four marks used, and the shape always
+   carries the state on its own. */
+.ip[data-nv]{padding-left:10px}
+/* on the text's baseline like the name and the figure beside it, then 3px
+   down to sit on the name's middle: a centred item in a baseline row pulls
+   the text group to the top of the pill (measured, the name rode 5px high) */
+.nv5{flex:0 0 15px;width:15px;height:15px;align-self:baseline;transform:translateY(3px);display:inline-flex;color:var(--ink)}
+.nv5 svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;
+ stroke-linecap:round;stroke-linejoin:round}
+.nv5[data-nv="open"]{color:var(--mid)}
+.nv5[data-nv="blocked"]{color:var(--alarm)}
 .ip b{font-weight:400;opacity:.66;font-family:var(--num);font-size:.84em;color:var(--c)}
 .ip:hover{border-color:color-mix(in srgb,var(--c) 70%,transparent);
  background:color-mix(in srgb,var(--c) 26%,transparent)}
 .ip.on{box-shadow:0 0 0 2px var(--gold)}
+/* connected to a pick through a computed saboteur (impRelated): a dashed
+   gold ring, the pick's own gold so the two read as one selection, dashed so
+   picked and connected are never the same mark. An outline and not a box
+   shadow, because a shadow cannot be dashed; the offset keeps it clear of
+   the seat coloured edge. NOT .rel: that name is the modal's (.rel below,
+   position fixed and display none), and the first cut used it, so every
+   connected pill vanished from the bank the moment its pick was pressed. */
+.ip.conn{outline:1.5px dashed var(--gold);outline-offset:2px}
 .ip.hot{background:var(--alarm-soft);border-color:rgba(255,46,31,.5)}
 .ip.hot b{color:var(--alarm);opacity:1}
 /* THE CHILD PATTERN. ONE CHANNEL, SEVEN ANSWERS.
@@ -8293,8 +8333,13 @@ body.punch .src-cin{border-color:transparent;background:var(--panel-2)}
    It sits after .hot on purpose. An address at nine is both alarming and a
    child pattern, and the two do not fight over one channel: this owns the
    fill, .hot keeps the numeral, so both read at once. */
-.ip.kid{background:color-mix(in srgb,var(--c) 58%,transparent);
- border-color:color-mix(in srgb,var(--c) 88%,transparent)}
+/* AND THE DENSITY RIDES INSIDE IT, 5 December: 42 to 66 percent of fill and
+   76 to 94 of edge across the held weight, so its whole band sits above the
+   plain pill's 6 to 22 and a light child pattern never reads as a heavy plain
+   one. A child pattern is at or over the line by construction (childFound
+   reads r.loaded), so the low end of this band is rarely drawn. */
+.ip.kid{background:color-mix(in srgb,var(--c) calc(42% + var(--d)*24%),transparent);
+ border-color:color-mix(in srgb,var(--c) calc(76% + var(--d)*18%),transparent)}
 /* Punch mixes against the panel rather than against transparency, because
    nothing in Punch is see through. Same two numbers, same direction. */
 body.punch .ip.kid{background:color-mix(in srgb,var(--c) 68%,var(--panel-2))}
@@ -8809,8 +8854,16 @@ body.snow .rel{background:rgba(238,237,233,.82)}
 .rel-ct{font-family:var(--num);font-size:12.5px;color:var(--dim)}
 .rel-log{display:flex;flex-direction:column;gap:3px;margin:15px 0;text-align:left;
  max-height:260px;overflow-y:auto}
-.rel-row{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;
+.rel-row{display:grid;grid-template-columns:auto 1fr auto auto;gap:10px;align-items:center;
  font-size:13.5px;color:var(--mid);padding:6px 8px;border-radius:var(--r-xs)}
+/* before and now on the bank's own nerve mark (relResults, the return): two
+   marks and a chevron, a fixed width so every row's Heavy stays in one
+   column. The inner marks are role img for the row read in order; the pair
+   is the one focus stop and carries the tip. */
+.rel-nv{display:inline-flex;align-items:center;gap:2px;min-width:44px;min-height:24px;border-radius:var(--r-xs);cursor:help}
+.rel-nv .nv5[role]{pointer-events:none}
+.rel-nv-to{width:12px;height:12px;fill:none;stroke:var(--dim);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.rel-nv:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .rel-row.cleared{background:rgba(104,203,164,.12);color:var(--ink)}
 .rel-row em{font-style:normal;font-size:12px;color:var(--heart)}
 .rel-row b{font-weight:500;color:var(--gold);font-family:var(--num);font-variant-numeric:tabular-nums}

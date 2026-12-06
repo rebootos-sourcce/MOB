@@ -543,6 +543,12 @@ jobs:
           # cut off by a reload settled as End. Real Chromium, one width,
           # with a reload. New, so report only first.
           - { gate: relwire, timeout: 20, command: node tests/relwire.js }
+          # 5 December: the Release board's last three (tests/relsignals.js):
+          # the five-rung nerve mark and one size on every Imprints pill, a
+          # pick lighting what a computed saboteur holds with it, one commit
+          # repainting every panel, and one imprint carried from the bank to
+          # the results. Real Chromium, one width. New, so report only first.
+          - { gate: relsignals, timeout: 20, command: node tests/relsignals.js }
           # 4 December: Quick Release's slow sweep (every pattern through the
           # rule reviewer, minutes) and its two browser checks, moved from
           # tools/ (Release plan R3.0). New to this matrix, so report only.
