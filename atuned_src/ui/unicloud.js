@@ -552,6 +552,26 @@ function removeCanvas(){
  canvas=null; gl=null; fboTex=null; fbo=null; sizedW=sizedH=0;
 }
 
+/* NO CLOUD ON A GRAPHICS CARD THE BROWSER IS FAKING, 6 December. The
+   cloud is one full screen shader pass of layered noise every frame. On a
+   real graphics card that is nothing. With no card, the browser runs WebGL
+   in software on the processor (SwiftShader in Chrome, llvmpipe on Linux,
+   Basic Render on Windows), and the page's own thread then waits on it.
+   Measured on the blank Story page in headless Chromium, which is this
+   case exactly: a 50 millisecond timer got 4 to 7 of its 100 ticks in five
+   seconds and a click on the circle took 12 to 13 seconds; with the cloud
+   left out, 32 to 33 ticks and 3.3 to 3.8 seconds, on the same box at the
+   same load. That starved page is what tests/talksilence.js kept tripping
+   over, and it is what a person on a machine with no graphics card would
+   get. failIfMajorPerformanceCaveat asks the browser to refuse such a
+   context itself; Chrome does not count SwiftShader as one, measured, so
+   the renderer's own name is read as well. The cloud is decoration: a
+   browser with no WebGL2 already goes without it (compileFailed). */
+function softwareGL(g){
+ try{ var ext=g.getExtension('WEBGL_debug_renderer_info');
+  var nm=String(ext?g.getParameter(ext.UNMASKED_RENDERER_WEBGL):g.getParameter(g.RENDERER)||'');
+  return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(nm);
+ }catch(e){ return false; }}
 function mount(){
  if(mounted||compileFailed)return;
  var host=hostEl();
@@ -562,8 +582,9 @@ function mount(){
  canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;display:block;';
  host.insertBefore(canvas,host.firstChild);
 
- try{ gl=canvas.getContext('webgl2',{antialias:false,alpha:true,premultipliedAlpha:false,powerPreference:'low-power'}); }
+ try{ gl=canvas.getContext('webgl2',{antialias:false,alpha:true,premultipliedAlpha:false,powerPreference:'low-power',failIfMajorPerformanceCaveat:true}); }
  catch(e){ gl=null; }
+ if(gl&&softwareGL(gl)){ try{ var lose=gl.getExtension('WEBGL_lose_context'); if(lose)lose.loseContext(); }catch(e){} gl=null; }
  if(!gl){ removeCanvas(); compileFailed=true; return; }
 
  canvas.addEventListener('webglcontextlost',function(e){ e.preventDefault(); contextLost=true; },false);

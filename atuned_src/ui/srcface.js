@@ -718,9 +718,45 @@
  const fs0='Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';
  let t0f=null, prevNow=null;
 
+ /* A FACE THAT CANNOT KEEP UP GIVES THE PAGE ITS THREAD BACK, 6 December.
+    Every frame of this face is a few hundred canvas operations: seven
+    nebula sprites, a hundred and eight addresses, the motes, a full size
+    emissive layer, a mask and a three step bloom. Where the browser draws
+    a canvas on a graphics card that is a few milliseconds and nothing here
+    changes. Where it draws in software it is not: measured in headless
+    Chromium, 14 milliseconds of script a frame at 487 pixels and 32 at
+    900, and about three times that again once the drawing is flushed, so
+    the face alone held the page's thread. A 50 millisecond timer got 19 to
+    26 of its 100 ticks in five seconds with the face running and 99 to 100
+    with it paused, and every click, timer and reply on the page waited
+    behind it (tests/talksilence.js, which samples a button every 50
+    milliseconds for forty seconds, could see the button for 10.4 of them
+    on a loaded box). So the face reads two things off itself: how long
+    its own paint takes in script (govP), and how long a frame it painted
+    really lasts, rAF to rAF, raster included (govCost). Two signals, so
+    that a device that is only slow to hand out frames (a phone in low power
+    mode holds every page to 30 a second, and paints this face in a couple
+    of milliseconds) is never mistaken for one this face is drowning. While
+    the paint itself costs under GOV_P milliseconds nothing changes, every
+    frame is painted as before. Over it, and with frames lasting longer
+    than GOV_SLOW, the face paints at most once every GOV_K of those
+    frames' length, so it takes no more than about two fifths of the
+    thread, and the motion still advances by the time that really passed
+    (DT_MAX). One long frame (a tab switch, a whole page render) counts as
+    at most 250, so a hitch passes in a few frames, and a face that starts
+    again starts from nothing. */
+ const GOV_P=6, GOV_SLOW=20, GOV_K=2.5;
+ let govPrev=null, govPainted=false, govCost=0, govP=0, govLast=-1e9, DT_MAX=0.05;
  function draw(now){
   if(!running) return; raf=requestAnimationFrame(draw);
-  paint(now);
+  if(govPrev!==null&&govPainted){ const d=Math.min(250,now-govPrev); govCost=govCost?govCost*0.8+d*0.2:d; }
+  govPrev=now;
+  const gap=govP>GOV_P&&govCost>GOV_SLOW?govCost*GOV_K:0;
+  if(now-govLast<gap){ govPainted=false; return; }
+  DT_MAX=gap?Math.min(0.15,Math.max(0.05,(now-govLast)/1000)):0.05;
+  govLast=now; govPainted=true;
+  const a=performance.now(); paint(now); const pt=Math.min(250,performance.now()-a);
+  govP=govP?govP*0.8+pt*0.2:pt;
  }
  /* ONE FRAME, PAINTED NOW. draw is the loop; paint is the frame, split out
     17 November so a host change can repaint at its new size in the same
@@ -736,7 +772,7 @@
   RM=still(); voiceTick();
   fit(); if(!(W0>0&&H0>0)) return;
   if(t0f===null) t0f=now;
-  const dt=prevNow===null?0.016:clamp((now-prevNow)/1000,0,0.05); prevNow=now;
+  const dt=prevNow===null?0.016:clamp((now-prevNow)/1000,0,DT_MAX); prevNow=now;
   const t=RM?0:now/1000;
   /* the intro's clock, when one is lent; reduced motion never reads it */
   let it=null;
@@ -1433,7 +1469,7 @@
     the minimum of. Written on the host, so a move carries it. */
  function sizeVar(){ const hp=canvas.parentNode; if(hp&&hp.style) hp.style.setProperty('--sf-d',(2*Rf).toFixed(1)+'px'); }
  function show(host){ const moved=canvas.parentNode!==host; if(moved) host.appendChild(canvas); canvas.hidden=false; if(moved) sizeVar();
-  if(!running){ running=true; prevNow=null; raf=requestAnimationFrame(draw); }
+  if(!running){ running=true; prevNow=null; govPrev=null; govPainted=false; govCost=0; govP=0; raf=requestAnimationFrame(draw); }
   else if(moved) refit();
   return true; }
  /* A HOST THAT CHANGED SIZE UNDER THE CANVAS, painted at its new size now
@@ -1474,7 +1510,7 @@
   key:()=>KEY,
   plan:t=>{ const q=plan(t); return q?{words:q.words.slice(),hits:q.hits.map(h=>Object.assign({},h))}:null; },
   /* what the gates read, the way window.Uni exposes chakraTags */
-  state:()=>({word:stateWord,engaged,lis:speakLvl,listen:lisOn,act:actE,breath:attC,W:W0,H:H0,running,speaking,cq:CQ,hi:hiE,addrs:addrs.length,
+  state:()=>({gov:{p:+govP.toFixed(1),cost:+govCost.toFixed(1),on:govP>GOV_P&&govCost>GOV_SLOW},word:stateWord,engaged,lis:speakLvl,listen:lisOn,act:actE,breath:attC,W:W0,H:H0,running,speaking,cq:CQ,hi:hiE,addrs:addrs.length,
    rings:ringList.map(l=>l.length),
    locked:[...LOCKED],rungs:{sab:CH.sabs.length,cx:CH.cxs.length,hy:CH.hys.length,sup:CH.sups.length},
    trace:CH.sabs[sabIdx]?{nm:CH.sabs[sabIdx].nm,parts:CH.sabs[sabIdx].parts.slice()}:null,

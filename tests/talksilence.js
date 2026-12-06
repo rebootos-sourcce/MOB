@@ -488,11 +488,24 @@ const lostOk = p => !(p.lost || []).length;
     const p = await open(browser, 1600, 1000);
     await p.evaluate(() => { window.__renders = 0; const f = window.stRender; window.stRender = function () { window.__renders++; return f.apply(this, arguments); }; });
     await p.click('.st-glow', { timeout: 6000 });
-    await p.waitForFunction(() => __mic.live() && !ST_HUSH, null, { timeout: 8000 }).catch(() => {});
+    /* THE GREETING'S HOLD HAS COME AND GONE BEFORE THE COUNT STARTS, 6
+       December. This waited for a live recogniser and no hold, which is
+       also true in the gap between the press and the voice answering: the
+       hold (stHush) starts when the line arrives, not at the press. On a
+       busy box that gap is seconds long, the wait passed inside it, and the
+       hold's own end (stHushLift, which restarts the recording and renders
+       once, correctly) landed inside the window below and was counted as a
+       render made by the empty results. Measured with every stRender traced
+       on this same page: 3 of 5 runs failed "1 renders for eleven empty
+       results" and the one render was stHushLift's every time. The safety
+       door group below already waits on SRC_VOICE.said for the same reason;
+       said is set in the same task that starts the hold, so said with no
+       hold means the hold has been and gone, and its render with it. */
+    await p.waitForFunction(() => SRC_VOICE.said && __mic.live() && !ST_HUSH, null, { timeout: 15000 }).catch(() => {});
     await p.waitForTimeout(400);
-    const b0 = await p.evaluate(() => ({ text: ST_TEXT, chat: SRC_CHAT.length, renders: window.__renders, face: SrcFace.state().engaged, spoken: 0 }));
+    const b0 = await p.evaluate(() => ({ text: ST_TEXT, chat: SRC_CHAT.length, renders: window.__renders, face: SrcFace.state().engaged, said: !!SRC_VOICE.said, hush: ST_HUSH }));
     const v0 = p.voice.length;
-    ok(v0 === 1 && !b0.face, 'on a blank page Talk has greeted once and the circle has not been woken by it: ' + JSON.stringify({ voice: p.voice, face: b0.face }));
+    ok(v0 === 1 && !b0.face && b0.said && !b0.hush, 'on a blank page Talk has greeted once, the greeting has been said and its hold is over, and the circle has not been woken by it: ' + JSON.stringify({ voice: p.voice, face: b0.face, said: b0.said, hush: b0.hush }));
     /* noise: nothing in these is a word, or only the hesitations that are never an answer */
     for (const t of ['', '   ', 'uh', 'Um.', 'the', 'Um, uh', 'er, ah', '...', '?!']) { await say(p, t); await p.waitForTimeout(40); }
     await p.evaluate(async () => { __mic.interim(''); await new Promise(r => setTimeout(r, 40)); __mic.interim(''); await new Promise(r => setTimeout(r, 40)); });
@@ -563,7 +576,8 @@ const lostOk = p => !(p.lost || []).length;
     console.log('\n=== a real failure still reaches the dock ===');
     const r = await open(browser, 1600, 1000);
     await r.evaluate(() => stMic());
-    await r.waitForFunction(() => __mic.live() && !ST_HUSH, null, { timeout: 8000 }).catch(() => {});
+    /* the same wait as the blank page above: the greeting's hold, over */
+    await r.waitForFunction(() => SRC_VOICE.said && __mic.live() && !ST_HUSH, null, { timeout: 15000 }).catch(() => {});
     await r.waitForTimeout(300);
     const d0 = await r.evaluate(() => ({ on: document.getElementById('msgdock').classList.contains('on'), log: MSG_LOG.length }));
     ok(!d0.on, 'Talk alone opens no dock: ' + JSON.stringify(d0));
