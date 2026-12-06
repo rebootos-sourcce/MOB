@@ -678,6 +678,23 @@ function pPersist(){
     else's work to keep, and a single tab saves exactly what it saved before. */
  if(STORE_SEEN_SET&&prior!==STORE_SEEN&&prior!==null&&prior!==undefined){
   storeMergeMeters(prior,STORE_SEEN); STORE_SEEN=prior;}
+ /* POINTS SETTLE ON EVERY DURABLE WRITE (engine/progress.js), for the record
+    in hand only, and never on a worked example. A settle that cannot apply
+    leaves the receipts as they were and the save goes on, because a point
+    must never cost a person their write; pointsRead still counts what is
+    due. A write that fails puts the receipts back, so memory never holds a
+    point the disk was not given. */
+ var pgOwn=null, pgHad;
+ if(typeof CURP!=='undefined'&&CURP&&PROFILES.indexOf(CURP)>=0&&typeof progressSettle==='function'
+  &&!(typeof showOnly==='function'&&showOnly(CURP))){
+  try{
+   var pgAdd=progressSettle(CURP,Date.now());
+   if(pgAdd.credits.length){
+    var pgNext=progressApply(CURP,pgAdd);
+    if(pgNext.ok){pgOwn=CURP; pgHad=CURP.progress; CURP.progress=pgNext.progress;}}
+  }catch(e){}
+ }
+ var pgBack=function(){if(pgOwn){if(pgHad===undefined)delete pgOwn.progress; else pgOwn.progress=pgHad;}};
  all=PROFILES.concat(STORE_KEPT); payload=JSON.stringify(all);
  var restoreValue=(prior===null||prior===undefined)?'[]':prior;
  function restorePrior(){
@@ -703,7 +720,7 @@ function pPersist(){
      failure and must not replace the prior durable profile. */
   if(STORE.get(PKEY)!==payload){
    SAVE_OK=false; SAVE_ERR='ReadbackMismatch';
-   restorePrior();
+   restorePrior(); pgBack();
    return false;
   }
   SAVE_OK=true; SAVE_ERR=null; STORE_SEEN=payload; STORE_SEEN_SET=true;
@@ -711,7 +728,7 @@ function pPersist(){
   SAVE_OK=false; SAVE_ERR=(e&&e.name)||'error';
   /* set() can mutate storage before an adapter throws, or readback itself can
      fail after the write. Restore only if the durable bytes actually changed. */
-  restorePrior();
+  restorePrior(); pgBack();
  }
  return SAVE_OK; }
 function saveState(){ return {ok:SAVE_OK, err:SAVE_ERR}; }
@@ -1986,6 +2003,13 @@ function validateProfile(o,ctx){
     existed reads back exactly as it went in, with no weeks, which is true. */
  if(o.timeline!==undefined&&o.timeline!==null)
   p.timeline=tlValidate(errs,o.timeline,'timeline');
+ /* THE POINTS, receipts through their own boundary (progressValidate,
+    engine/progress.js), for the timeline's reason: a key not named here is
+    dropped at the next boot, and a dropped receipt is a point taken back,
+    which is ruled out. Not in the blank, so a record from before points
+    reads back exactly as it went in, and its first save writes them. */
+ if(o.progress!==undefined&&o.progress!==null)
+  p.progress=progressValidate(errs,o.progress,'progress');
  return errs.length?{ok:false, errs:errs}:{ok:true, profile:p};}
 
 /* Atomic. Nothing is pushed and CURP is not moved until the profile has

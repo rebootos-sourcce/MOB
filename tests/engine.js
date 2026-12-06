@@ -14278,5 +14278,80 @@ g('AVF-22 · the monthly look answers continue, adjust or complete, and complete
  ok(un.status!=='archived','an avatar never built cannot be completed');
 }
 
+g('POINTS · one point for each of four acts, all worth the same, never taken back, settled on the save');
+/* engine/progress.js, the game design seat's pick of 6 December on the owner's
+   delegation. Two sentences: one point for a day with a story, a place
+   released for the first time, a day with a ritual done, a challenge level
+   finished; every one the same, never taken back, nothing else pays. */
+{
+ const {PG_RATES,PG_RULE,PG_ACTS,progressBlank,progressValidate,progressEvents,progressSettle,
+        progressApply,pointsRead,progressWhy,pImport,blankProfile,validateProfile,bindStore,
+        pracDay,pSave,PKEY,MARKS}=E;
+ const mem={}; bindStore(k=>mem[k]===undefined?null:mem[k],(k,v)=>{mem[k]=String(v);});
+ const NOW=Date.parse('2026-12-05T12:00:00Z'), today=pracDay(NOW);
+ const iso=ms=>new Date(ms).toISOString(), DAY=86400000;
+ /* the table is flat: four acts, one point each, nothing else */
+ const R=PG_RATES[PG_RULE];
+ ok(Object.keys(R).length===PG_ACTS.length&&PG_ACTS.every(a=>R[a.k]===1),'every act pays one point, and the table names exactly the acts the hover names');
+ /* a blank record has none, and a blank reads none */
+ const b=blankProfile('points');
+ ok(pointsRead(b,NOW).n===0&&!('progress' in b),'a blank record has no points and no progress key until one is written');
+ /* the four acts, and the caps that keep volume in one sitting from paying */
+ b.story.entries=[{t:iso(NOW),text:'a'},{t:iso(NOW+60000),text:'b'},{t:iso(NOW-DAY),text:'c'}];
+ b.rituals=[{t:iso(NOW),done:true,min:10},{t:iso(NOW+1000),done:true,min:5},{t:iso(NOW-2*DAY),done:false,min:5}];
+ b.meter.firsts=[{k:'addr:3',t:iso(NOW),nm:'x'},{k:'addr:3',t:iso(NOW),nm:'x'},{k:'seat:Root',t:iso(NOW),nm:'r'}];
+ b.practice.chal=[{id:'ch:cf:Fear',did:[today-6,today-5,today-4,today-3,today-2,today-1,today]}];
+ const r0=pointsRead(b,NOW);
+ ok(r0.by['story.day']===2,'two story days pay two, however many entries on one of them: '+r0.by['story.day']);
+ ok(r0.by['ritual.day']===1,'two rituals done on one day pay one, and a ritual set and not done pays nothing: '+r0.by['ritual.day']);
+ ok(r0.by['address.first']===1,'a first release at an address pays once, and a first at a seat is not an address: '+r0.by['address.first']);
+ ok(r0.by['challenge.level']===5,'seven done days on a challenge pay its five levels and no sixth: '+r0.by['challenge.level']);
+ ok(r0.n===9&&r0.held===0&&r0.due===9,'the total is the sum, all of it due before the first save: '+JSON.stringify(r0));
+ /* a mark pays nothing: earning one moves no point */
+ ok(progressEvents(b,NOW).every(e=>!MARKS.some(m=>e.id.indexOf(m.k)===0&&e.id.charAt(m.k.length)===':')),'no event id is a mark: marks are their own reward and never pay twice');
+ /* a day past tomorrow is not a day that happened */
+ const fut=blankProfile('future'); fut.rituals=[{t:iso(NOW+10*DAY),done:true}];
+ ok(pointsRead(fut,NOW).n===0,'a ritual dated ten days ahead pays nothing');
+ /* settle is deterministic and appends once */
+ const s1=progressSettle(b,NOW); const a1=progressApply(b,s1);
+ ok(a1.ok&&a1.progress.credits.length===9,'settling writes one receipt per act');
+ b.progress=a1.progress;
+ ok(progressSettle(b,NOW).credits.length===0,'settling again pays nothing new');
+ ok(pointsRead(b,NOW).n===9&&pointsRead(b,NOW).held===9,'and the figure is the same, now held');
+ /* NEVER GOES DOWN: the act removed, the point stays, and says removed */
+ b.rituals=[]; b.practice.chal=[];
+ ok(pointsRead(b,NOW).n===9,'a ritual deleted and a challenge\'s days taken back leave every point standing');
+ ok(progressWhy(b,'rd:'+today,NOW).status==='removed','and the receipt says its act is no longer on the record, rather than hiding it');
+ ok(progressWhy(b,'sd:'+today,NOW).status==='present','a receipt whose act is still there says present');
+ /* the boundary: round trip, absent stays absent, wrong refused by name */
+ const v1=validateProfile(JSON.parse(JSON.stringify(b)));
+ ok(v1.ok&&JSON.stringify(v1.profile.progress)===JSON.stringify(b.progress),'a record with receipts round trips through the boundary');
+ const v0=validateProfile(JSON.parse(JSON.stringify(blankProfile('older'))));
+ ok(v0.ok&&!('progress' in v0.profile),'an older record reads back with no progress key, exactly as it went in');
+ const refuse=(pg,why,re)=>{const x=blankProfile('bad'); x.progress=pg; const v=validateProfile(JSON.parse(JSON.stringify(x)));
+  ok(!v.ok&&v.errs.some(m=>re.test(m)),'refused by name: '+why+' '+JSON.stringify(v.errs||[]).slice(0,140));};
+ refuse({v:1,credits:[{id:'rd:1',n:5,r:1,at:iso(NOW)}]},'a point worth more than the table pays',/rate/);
+ refuse({v:1,credits:[{id:'rd:1',n:1,r:1,at:iso(NOW)},{id:'rd:1',n:1,r:1,at:iso(NOW)}]},'one act paid twice',/twice/);
+ refuse({v:1,credits:[{id:'mark:first',n:1,r:1,at:iso(NOW)}]},'a credit for something that does not pay',/credited act/);
+ refuse({v:1,credits:[{id:'cl:6:ch:x',n:1,r:1,at:iso(NOW)}]},'a sixth challenge level',/credited act/);
+ refuse({v:1,credits:[],buys:[]},'a store, which is not built',/may not carry buys/);
+ refuse({v:1,credits:[{id:'rd:1',n:1,r:2,at:iso(NOW)}]},'a rule version nobody wrote',/rule version/);
+ /* the writer has no remove path */
+ ok(!progressApply(b,{credits:b.progress.credits.slice(0,1)}).ok,'re-adding a paid act is refused, so the writer cannot be used to double pay');
+ /* THE SAVE SETTLES, through the real store */
+ const rec=pImport(JSON.stringify(blankProfile('points save')));
+ rec.rituals=[{t:iso(Date.now()),done:true,min:10}];
+ ok(pSave(),'the save lands');
+ const disk=JSON.parse(mem[PKEY]).find(x=>x.id===rec.id);
+ ok(disk&&disk.progress&&disk.progress.credits.length===1&&disk.progress.credits[0].id.indexOf('rd:')===0,'and the receipt for today\'s ritual is on the disk');
+ rec.rituals=[]; ok(pSave()&&pointsRead(rec).n===1,'deleting the ritual and saving again keeps the point');
+ /* a failed write puts the receipts back */
+ const rec2=pImport(JSON.stringify(blankProfile('points refused')));
+ rec2.story.entries=[{t:iso(Date.now()),text:'x'}];
+ bindStore(k=>mem[k]===undefined?null:mem[k],()=>{throw new Error('QuotaExceeded');});
+ ok(!pSave()&&!('progress' in rec2),'a save the store refused leaves no receipt in memory the disk was not given');
+ bindStore(()=>null,()=>{});
+}
+
 console.log('\n===== '+P+' passed, '+F+' failed, '+XF+' expected red =====');
 process.exit(F?1:0);

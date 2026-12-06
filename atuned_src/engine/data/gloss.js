@@ -377,6 +377,9 @@ var UNPACK_BASE={
     held), and the self-read shadow is lawSQ, 100 less CQ. */
  'pull':'Pull is how hard the charge you hold drags on what you do, and a heavy place drags far harder than a light one.',
  'overshoot':'Overshoot is an opposite feeling put in past the point where it helps, so the fetter under it will not shut.',
+ /* the points total, engine/progress.js: what pays, said once, and that it
+    never goes down, so the figure on the record carries its own rule */
+ 'points':'Points count what you did, one each for a day with a story, a first release at a place, a day with a ritual done and a challenge level, and never go down.',
  'installed':'Installed is how much of each opposite feeling is in place where its feeling was, such as trust where fear sat.',
  'self-read shadow':'Self-read shadow is the part of the laws your own answers leave out, always 100 less CQ, and only a changed law answer moves it.',
  /* the line every surface counts held from, BELOW THE LINE in compute.js */

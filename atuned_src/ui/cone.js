@@ -1832,6 +1832,11 @@ function ladderHtml(){
      axes whose opposite is in place, the same Installed the Analytics tile
      reads, and it printed bare here */
   [unp('installed','Installed'),ldn(l.clear,' axis',' axes')]]);
+ /* POINTS, engine/progress.js, 6 December. A total and never a total of a
+    total: no denominator, no bar, no next tier. The rule rides on the label's
+    hover, and a zero is a dash like every other row here. */
+ if(typeof pointsRead==='function')
+  LG.push([unp('points','Points'),ldn(pointsRead(CURP,Date.now()).n,' point',' points')]);
  h+='<div class="ld-led">'+LG.map(function(x){
   return '<div class="ld-r"><span>'+x[0]+'</span><b>'+x[1]+'</b></div>';}).join('')+'</div>';
  /* the marks. icon, name, and what it meant. */

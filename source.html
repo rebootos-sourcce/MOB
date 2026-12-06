@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4151 5a87581c 2026-12-06 06:34"><head><meta charset="utf-8">
+<html lang="en" data-build="v4152 cde6f710 2026-12-06 06:36"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -23391,6 +23391,9 @@ var UNPACK_BASE={
     held), and the self-read shadow is lawSQ, 100 less CQ. */
  'pull':'Pull is how hard the charge you hold drags on what you do, and a heavy place drags far harder than a light one.',
  'overshoot':'Overshoot is an opposite feeling put in past the point where it helps, so the fetter under it will not shut.',
+ /* the points total, engine/progress.js: what pays, said once, and that it
+    never goes down, so the figure on the record carries its own rule */
+ 'points':'Points count what you did, one each for a day with a story, a first release at a place, a day with a ritual done and a challenge level, and never go down.',
  'installed':'Installed is how much of each opposite feeling is in place where its feeling was, such as trust where fear sat.',
  'self-read shadow':'Self-read shadow is the part of the laws your own answers leave out, always 100 less CQ, and only a changed law answer moves it.',
  /* the line every surface counts held from, BELOW THE LINE in compute.js */
@@ -36110,6 +36113,23 @@ function pPersist(){
     else's work to keep, and a single tab saves exactly what it saved before. */
  if(STORE_SEEN_SET&&prior!==STORE_SEEN&&prior!==null&&prior!==undefined){
   storeMergeMeters(prior,STORE_SEEN); STORE_SEEN=prior;}
+ /* POINTS SETTLE ON EVERY DURABLE WRITE (engine/progress.js), for the record
+    in hand only, and never on a worked example. A settle that cannot apply
+    leaves the receipts as they were and the save goes on, because a point
+    must never cost a person their write; pointsRead still counts what is
+    due. A write that fails puts the receipts back, so memory never holds a
+    point the disk was not given. */
+ var pgOwn=null, pgHad;
+ if(typeof CURP!=='undefined'&&CURP&&PROFILES.indexOf(CURP)>=0&&typeof progressSettle==='function'
+  &&!(typeof showOnly==='function'&&showOnly(CURP))){
+  try{
+   var pgAdd=progressSettle(CURP,Date.now());
+   if(pgAdd.credits.length){
+    var pgNext=progressApply(CURP,pgAdd);
+    if(pgNext.ok){pgOwn=CURP; pgHad=CURP.progress; CURP.progress=pgNext.progress;}}
+  }catch(e){}
+ }
+ var pgBack=function(){if(pgOwn){if(pgHad===undefined)delete pgOwn.progress; else pgOwn.progress=pgHad;}};
  all=PROFILES.concat(STORE_KEPT); payload=JSON.stringify(all);
  var restoreValue=(prior===null||prior===undefined)?'[]':prior;
  function restorePrior(){
@@ -36135,7 +36155,7 @@ function pPersist(){
      failure and must not replace the prior durable profile. */
   if(STORE.get(PKEY)!==payload){
    SAVE_OK=false; SAVE_ERR='ReadbackMismatch';
-   restorePrior();
+   restorePrior(); pgBack();
    return false;
   }
   SAVE_OK=true; SAVE_ERR=null; STORE_SEEN=payload; STORE_SEEN_SET=true;
@@ -36143,7 +36163,7 @@ function pPersist(){
   SAVE_OK=false; SAVE_ERR=(e&&e.name)||'error';
   /* set() can mutate storage before an adapter throws, or readback itself can
      fail after the write. Restore only if the durable bytes actually changed. */
-  restorePrior();
+  restorePrior(); pgBack();
  }
  return SAVE_OK; }
 function saveState(){ return {ok:SAVE_OK, err:SAVE_ERR}; }
@@ -37418,6 +37438,13 @@ function validateProfile(o,ctx){
     existed reads back exactly as it went in, with no weeks, which is true. */
  if(o.timeline!==undefined&&o.timeline!==null)
   p.timeline=tlValidate(errs,o.timeline,'timeline');
+ /* THE POINTS, receipts through their own boundary (progressValidate,
+    engine/progress.js), for the timeline's reason: a key not named here is
+    dropped at the next boot, and a dropped receipt is a point taken back,
+    which is ruled out. Not in the blank, so a record from before points
+    reads back exactly as it went in, and its first save writes them. */
+ if(o.progress!==undefined&&o.progress!==null)
+  p.progress=progressValidate(errs,o.progress,'progress');
  return errs.length?{ok:false, errs:errs}:{ok:true, profile:p};}
 
 /* Atomic. Nothing is pushed and CURP is not moved until the profile has
@@ -51691,6 +51718,161 @@ function ladderKeep(had,came,now){
 
 try{window.__at&&window.__at('engine/ladder.js');}catch(e){}
 /* ============================================================
+   POINTS. How many for what, decided 6 December by the game design seat on
+   the owner's delegation: "figure out how to assign points. It's something
+   that's simple and easy, because our system is simple and easy." He asked
+   for it not to come back to him as a choice, so this is the team's pick,
+   flagged on the board, and his to correct whenever he wants.
+
+   THE WHOLE SCHEME, IN TWO SENTENCES.
+     One point for each of four acts, one from each quarter of the loop: a
+     day you write a story, a place in your body you release for the first time, a day you
+     mark a ritual done, and a challenge level you finish.
+     Every one is worth the same, a point is never taken back, and nothing
+     else gives points.
+
+   One act for each quarter of the circle, discover, play, flow, embody, and
+   no quarter worth more than another, because weighting them would be a
+   judgement about which part of a person's practice matters more, and the
+   product has no ground to make it. The TDD v3 rate table (5, 2, 5) and PR
+   274's copy of it are superseded by this one; nothing was ever stored
+   under them, so nothing moves.
+
+   WHAT DOES NOT PAY, AND WHY.
+     A mark. It is already the reward for crossing a line; paying it again in
+     points would pay twice for one act and turn the shelf into a price list.
+     A reading, CQ, a band, charge, the avatar. A reading is never a score.
+     A rerun of an address already opened, a second story or ritual the same
+     day. Volume in one sitting is not more practice, so staying longer earns
+     nothing a person stopping early missed.
+     Viewing anything. Nothing is paid for looking.
+   And points buy nothing. Whether they ever do is the owner's open call and
+   is not built here (PR 274's store stays out).
+
+   WHY A POINT IS STORED AND NOT ONLY READ. Points never go down, ruled
+   (DECISIONS.md, rounds OI and OJ: "You just don't get points for the day,
+   or for that particular thing that you didn't do"). A pure read of the
+   record would drop a point when a ritual entry is deleted or a challenge
+   day is taken back, so each point is written once as a receipt on
+   p.progress.credits, keyed by the act, and never removed. This is PR 274's
+   receipt half (progressBlank, progressValidate, progressSettle,
+   progressApply, progressWhy) with its store, its marks and its seen lists
+   left out. Additive, absent until written, refused by name at the boundary.
+   Outside undo by construction, as TDD v3 8.2 sets out.
+
+   Pure: no host, and the caller passes the moment.
+   ============================================================ */
+var PG_V=1, PG_RULE=1;
+/* append only. Index is the rule version a credit was paid under, so a later
+   change is a new row and never an edit that lowers a point already paid. */
+var PG_RATES=[null,{'story.day':1, 'address.first':1, 'ritual.day':1, 'challenge.level':1}];
+/* about eleven years of a story and a ritual every day. At the cap settling
+   stops adding and the save still lands; it never costs a person a write. */
+var PG_CAP=8000;
+/* what each act is called where the hover names it, in loop order */
+var PG_ACTS=[
+ {k:'story.day', nm:'days with a story'},
+ {k:'address.first', nm:'places released for the first time'},
+ {k:'ritual.day', nm:'days with a ritual done'},
+ {k:'challenge.level', nm:'challenge levels finished'}];
+function progressBlank(){return {v:PG_V, credits:[]};}
+/* the act an id names, or null. sd: and rd: carry a day key (pracDay), ad: an
+   address index, cl: a level and the challenge's own ch: id. */
+function pgType(id){
+ if(typeof id!=='string')return null;
+ if(/^sd:-?\d{1,7}$/.test(id))return 'story.day';
+ if(/^rd:-?\d{1,7}$/.test(id))return 'ritual.day';
+ if(/^ad:\d{1,4}$/.test(id))return 'address.first';
+ if(/^cl:[1-9]:ch:.{1,78}$/.test(id)&&+id.charAt(3)<=CHAL_LEVELS)return 'challenge.level';
+ return null;}
+function pgIso(x){var d=new Date(x); return isNaN(d.getTime())?null:d.toISOString();}
+/* a day key back to a moment inside that day, for an act the record dates by
+   day and not by stamp (a challenge's done days) */
+function pgDayIso(d){return new Date(d*DAY_MS+DAY_MS/2).toISOString();}
+
+/* THE BOUNDARY. Refused by name, never trimmed: a credit the boundary dropped
+   would be a point the person had and silently lost. */
+function progressValidate(errs,o,path){
+ path=path||'progress';
+ var b=progressBlank();
+ if(!o||typeof o!=='object'||Array.isArray(o)){errs.push(path+' is not an object'); return b;}
+ Object.keys(o).forEach(function(k){if(k!=='v'&&k!=='credits')errs.push(path+' may not carry '+k);});
+ if(o.v!==undefined&&o.v!==PG_V)errs.push(path+'.v is not a known version');
+ if(o.credits===undefined)return b;
+ if(!Array.isArray(o.credits)){errs.push(path+'.credits is not a list'); return b;}
+ if(o.credits.length>PG_CAP)errs.push(path+'.credits holds '+o.credits.length+', cap is '+PG_CAP);
+ var seen={};
+ o.credits.forEach(function(x,i){
+  var at=path+'.credits['+i+']';
+  if(!x||typeof x!=='object'||Array.isArray(x)){errs.push(at+' is not an object'); return;}
+  Object.keys(x).forEach(function(k){if(['id','n','r','at'].indexOf(k)<0)errs.push(at+' may not carry '+k);});
+  var type=pgType(x.id);
+  if(!type)errs.push(at+'.id is not a credited act: '+String(x.id).slice(0,90));
+  if(!(Number.isInteger(x.r)&&PG_RATES[x.r]))errs.push(at+'.r is not a rule version');
+  else if(type&&x.n!==PG_RATES[x.r][type])errs.push(at+'.n is not the rate for '+type+' under rule '+x.r);
+  if(typeof x.at!=='string'||pgIso(x.at)!==x.at)errs.push(at+'.at is not an ISO date');
+  if(typeof x.id==='string'){if(seen[x.id])errs.push(path+'.credits lists '+x.id+' twice'); seen[x.id]=1;}
+  b.credits.push({id:x.id, n:x.n, r:x.r, at:x.at});});
+ return b;}
+
+/* EVERY ACT ON THE RECORD THAT PAYS, each with its id and its own date.
+   Deterministic: the same record gives the same ids, so settling twice pays
+   once. A day past tomorrow is not a day that happened (pracSoon). */
+function progressEvents(p,now){
+ var today=pracDay(now||Date.now()), out=[], got={};
+ var put=function(id,type,at){if(!got[id]&&at){got[id]=1; out.push({id:id, type:type, at:at});}};
+ ((p&&p.story&&p.story.entries)||[]).forEach(function(e){
+  var d=pracDay(e&&e.t); if(pracSoon(d,today))put('sd:'+d,'story.day',pgIso(e.t));});
+ ((p&&p.meter&&p.meter.firsts)||[]).forEach(function(f){
+  var m=f&&/^addr:(\d{1,4})$/.exec(f.k); if(!m||!BY[+m[1]])return;
+  if(pracSoon(pracDay(f.t),today))put('ad:'+(+m[1]),'address.first',pgIso(f.t));});
+ ((p&&p.rituals)||[]).forEach(function(x){
+  if(!x||x.done===false)return;
+  var d=pracDay(x.t); if(pracSoon(d,today))put('rd:'+d,'ritual.day',pgIso(x.t));});
+ chalRows(p).forEach(function(r){
+  var did=r.did.filter(function(d){return pracSoon(d,today);}).sort(function(a,b){return a-b;});
+  for(var L=1;L<=Math.min(CHAL_LEVELS,did.length);L++)
+   put('cl:'+L+':'+r.id,'challenge.level',pgDayIso(did[L-1]));});
+ return out;}
+
+/* what the record has earned that is not yet written, as credits */
+function progressSettle(p,now){
+ var seen={};
+ ((p&&p.progress&&p.progress.credits)||[]).forEach(function(x){if(x)seen[x.id]=1;});
+ return {credits:progressEvents(p,now).filter(function(e){return !seen[e.id];})
+  .map(function(e){return {id:e.id, n:PG_RATES[PG_RULE][e.type], r:PG_RULE, at:e.at};})};}
+
+/* THE ONE WRITER, append only. It has no remove path. Answers a new
+   progress for the caller to put on the record, or the reasons it would not. */
+function progressApply(p,add){
+ var errs=[], had=(p&&p.progress!==undefined&&p.progress!==null)?p.progress:progressBlank();
+ var b=progressValidate(errs,had,'progress');
+ if(!add||typeof add!=='object'||!Array.isArray(add.credits))errs.push('progress addition is not a list of credits');
+ if(errs.length)return {ok:false, errs:errs};
+ var next=progressValidate(errs,{v:PG_V, credits:b.credits.concat(add.credits)},'progress');
+ return errs.length?{ok:false, errs:errs}:{ok:true, progress:next};}
+
+/* THE TOTAL. What is written plus what the record has earned and the next
+   save will write, so the figure is right before the first save lands.
+   by is the same total per act, for the hover, in PG_ACTS order. */
+function pointsRead(p,now){
+ var by={}; PG_ACTS.forEach(function(a){by[a.k]=0;});
+ var add=function(x){var t=pgType(x&&x.id); if(t&&typeof x.n==='number'){by[t]+=x.n; return x.n;} return 0;};
+ var held=((p&&p.progress&&p.progress.credits)||[]).reduce(function(n,x){return n+add(x);},0);
+ var due=progressSettle(p,now).credits.reduce(function(n,x){return n+add(x);},0);
+ return {n:held+due, held:held, due:due, by:by};}
+
+/* WHY A POINT IS THERE, and whether the act it was paid for is still on the
+   record. A receipt stays when the entry it names is removed: removed is
+   said, never hidden. */
+function progressWhy(p,id,now){
+ var row=((p&&p.progress&&p.progress.credits)||[]).filter(function(x){return x&&x.id===id;})[0];
+ if(!row)return {kind:'missing', row:null, status:null};
+ var on=progressEvents(p,now).some(function(e){return e.id===id;});
+ return {kind:pgType(id), row:{id:row.id, n:row.n, at:row.at}, status:on?'present':'removed'};}
+
+try{window.__at&&window.__at('engine/progress.js');}catch(e){}
+/* ============================================================
    THE DAILY SUMMARY. The engine half of the page the owner ruled on 1
    October (round OI): once a day, on open, frozen, and the previous day goes
    into a bank. Audited in SUMMARY-AUDIT.md against
@@ -54781,6 +54963,9 @@ if(typeof module!=='undefined'&&module.exports){
                   intentionRead:intentionRead, INTENT_DAYS:INTENT_DAYS,
                   streakRead:streakRead, pracDays:pracDays, pracDay:pracDay, STREAK_MEANS:STREAK_MEANS,
                   remindDue:remindDue, REMIND_GAP:REMIND_GAP, ladderKeep:ladderKeep,
+  /* points, engine/progress.js */PG_V:PG_V, PG_RULE:PG_RULE, PG_RATES:PG_RATES, PG_CAP:PG_CAP, PG_ACTS:PG_ACTS,
+                  progressBlank:progressBlank, progressValidate:progressValidate, progressEvents:progressEvents,
+                  progressSettle:progressSettle, progressApply:progressApply, pointsRead:pointsRead, progressWhy:progressWhy,
   /* indexes */   W:W, BY:BY, ALL_SAB:ALL_SAB, S:S,
   /* the six families' paired opposite, core.js. Reachable as a browser global
      and absent from the contract, so a headless caller had no route to it but
@@ -109487,6 +109672,11 @@ function ladderHtml(){
      axes whose opposite is in place, the same Installed the Analytics tile
      reads, and it printed bare here */
   [unp('installed','Installed'),ldn(l.clear,' axis',' axes')]]);
+ /* POINTS, engine/progress.js, 6 December. A total and never a total of a
+    total: no denominator, no bar, no next tier. The rule rides on the label's
+    hover, and a zero is a dash like every other row here. */
+ if(typeof pointsRead==='function')
+  LG.push([unp('points','Points'),ldn(pointsRead(CURP,Date.now()).n,' point',' points')]);
  h+='<div class="ld-led">'+LG.map(function(x){
   return '<div class="ld-r"><span>'+x[0]+'</span><b>'+x[1]+'</b></div>';}).join('')+'</div>';
  /* the marks. icon, name, and what it meant. */
@@ -133110,5 +133300,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="010006356"></div>
+<div id="eof" hidden data-len="010018007"></div>
 </body></html>
