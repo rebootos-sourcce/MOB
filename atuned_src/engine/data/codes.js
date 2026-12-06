@@ -111,10 +111,18 @@
    by part when it was made. What that moves: open ruling 5 leaves
    open_rulings for a new resolved_rulings, and the Justification amplifier's
    tag goes from I to R. Nothing else, so the version is still 1.0.1.
+
+   AND MOVED 6 December to md5 9d1b38a1, by one edit made the same way in
+   reboot-os's file and in this copy, so the copy is still main's file with
+   registers.complexDeep. Address 37's nerve, written twice, in
+   registers.nodes and registers.amplifiers, goes from Splanchnic Plexus,
+   which no source defines, to Lesser Splanchnic Nerve (Rohen 7e p.327 and
+   p.334), and meta.amended says so. The amplifiers' nerve is not ported
+   (NODES holds it), so no row here moves and the version is still 1.0.1.
    ============================================================ */
 const CODE_SOURCES=[
  ['mob','this repository: its own tables, SNIFFER_SPEC.md and DESCENT'],
- ['canon','reboot-os atuned/data/canon.json, SOURCE OS CANON 1.0.1, issued 8 September by the owner, amended 27 October (The Performer, Borderline-Sociopath), complexDeep added 15 November, ruling 5 closed 27 October, md5 4c83cf8c, the copy held at vendor/reboot-os/canon.json'],
+ ['canon','reboot-os atuned/data/canon.json, SOURCE OS CANON 1.0.1, issued 8 September by the owner, amended 27 October (The Performer, Borderline-Sociopath), complexDeep added 15 November, ruling 5 closed 27 October, the nerve under Judgment renamed 6 December, md5 9d1b38a1, the copy held at vendor/reboot-os/canon.json'],
  ['book','The Mechanics of Being v192, reboot-os atuned/data/corpus/MOB_Complete_v192.txt, md5 3d2671d9'],
  ['app','the reboot-os app tables, atuned/data/canon_tables: SAB33, SABAUTH, HYPER, NODEREG'],
  ['nodes112','reboot-os atuned/data/nodes_112.json'],

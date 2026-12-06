@@ -124,7 +124,10 @@ const PINNED={16:'Conus Medullaris', 28:'Lumbosacral Trunk',
  /* added 30 November, five from NOSTRUCT, each the team's pick of a real
     structure (nodes.js says which page and why) */
  12:'Nerve to Levator Ani', 32:'Dorsal Nerve of the Penis or Clitoris',
- 71:'Internal Branch of the Superior Laryngeal Nerve', 90:'Stria Medullaris of Thalamus', 98:'Amygdala'};
+ 71:'Internal Branch of the Superior Laryngeal Nerve', 90:'Stria Medullaris of Thalamus', 98:'Amygdala',
+ /* added 6 December, from NOSTRUCT, held back until reboot-os's canon.json
+    moved first, since regDiff holds NODES to the vendored copy */
+ 37:'Lesser Splanchnic Nerve'};
 /* vertebrae counted C1 as 1 through the tailbone as 30, which is how figure.js
    counts them and how map.js bmLvY reads a level name */
 function lvIndex(lv){const k=lv.charAt(0), n=parseInt(lv.slice(1),10);

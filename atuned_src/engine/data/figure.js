@@ -291,7 +291,7 @@ var ANAT=[
  {s:'Greater splanchnic nerves, from the thoracic chain to the celiac ganglion, the middle of the course', ids:[34], v:[[15.5,-2],[15.5,2]]},
  /* 37, the lesser splanchnic nerve, which BMPROP's own research and
     NOSTRUCT's near candidate both read "Splanchnic Plexus" as. nodes.js
-    keeps that name until canon.json moves; its header says why.
+    has carried the name since 6 December, once canon.json moved first.
     p.327 (item 5) draws it with the greater through the lumbar part of the
     diaphragm, and p.334's schematic (item 32) brings it into the celiac and
     aorticorenal ganglia (9 and 37) just below the twelfth rib. A short

@@ -563,6 +563,21 @@ two papers that print one were outside this session's network. 108: not
 anatomy in any sense (BI3b), nothing to build from. Read off tests/anatomy.js
 group 6 on the day: 3 still name no real structure, 37, 99 and 108.
 
+**Used, 6 December: 37 renamed by the canon route, no page newly read.**
+37 is now Lesser Splanchnic Nerve, on the pages already logged (p.327 item
+5, p.334 item 32). The route the 29 November trap names, run once end to
+end: reboot-os `atuned/data/canon.json` first, both places it writes the
+nerve (`registers.nodes` and `registers.amplifiers`) and a line in
+`meta.amended`, pushed on its own branch; then the same edit in
+`vendor/reboot-os/canon.json`, which keeps the copy main's file plus
+`complexDeep`; then `node tools/canon-records.js emit` pasted over
+`engine/data/canonrec.js`, the new md5 in `CODE_SOURCES`, nodes.js, and
+37 in `tests/anatomy.js` PINNED. Two traps met on the way: `CODE_SOURCES`
+is single quoted, so an apostrophe breaks the engine at parse; and the
+voice gate's serial-to-a-person rule reads "address 37" in that string as
+copy. Read off group 6 on the day: 99 and 108 still name no real
+structure. 29 and 40 are still held and go the same way.
+
 *(Extend this log, don't replace it, as more parts arrive or more pages
 get confirmed. Cite page numbers as PRINTED in the book, not a PDF file's
 own internal page index, which runs about 14 pages ahead of the printed
