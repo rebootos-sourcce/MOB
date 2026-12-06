@@ -14290,6 +14290,26 @@ g('CA-01 · a level is done days, not in a row, off one append only table, and t
  ok(evs(T[T.length-1]).length===T.length,'the fifth level\'s day pays all five, and never a sixth');
 }
 
+g('CA-02 · a Compass station is a challenge row on the same list, so one writer marks every challenge');
+{
+ const {practiceChalCheck,chalToggle,chalRows,chalLevel,xwStationKeys,xwStationId,blankProfile,validateProfile,wholeDays,pracDay}=E;
+ const chk=id=>{const e=[]; practiceChalCheck(e,'c',{id:id,did:[20000]}); return e;};
+ ok(xwStationKeys().every(k=>chk(xwStationId(k)).length===0),'every station the climb draws is a challenge row the boundary keeps');
+ ok(/names no station/.test(chk('ch:st:ZZ').join()),'a station key the climb does not have is refused by name');
+ ok(/names no station/.test(chk('ch:st:AW').join())&&/names no station/.test(chk('ch:st:BO').join()),'an axis read twice is refused: its days belong to the station it aliases');
+ ok(chk('ch:cf:Fear').length===0&&chk('ch:sab:some_dropped_tile').length===0,'the older prefixes load as they always did');
+ const k=xwStationKeys()[0], id=xwStationId(k);
+ const L=chalToggle(chalToggle([{id:'ch:cf:Fear',did:[1]}],id,20000),id,20001);
+ ok(L.length===2&&L[1].id===id&&L[1].did.length===2,'the one write puts a station\'s days beside a Ritual challenge\'s, on one list');
+ const b=blankProfile('station'); b.practice.chal=L;
+ const v=validateProfile(JSON.parse(JSON.stringify(b)));
+ ok(v.ok&&JSON.stringify(v.profile.practice.chal)===JSON.stringify(L),'and round trips through the boundary');
+ const NOW=Date.parse('2026-12-05T12:00:00Z'), d=pracDay(NOW);
+ b.practice.chal=[{id:id,did:[d]}];
+ ok(wholeDays(b,NOW).length===1,'a station day done is a day of practice, the same as any challenge');
+ ok(chalRows(b).length===1&&chalLevel(chalRows(b)[0])===0,'and climbs its levels by the same table');
+}
+
 g('AVF-22 · the monthly look answers continue, adjust or complete, and complete never comes due again');
 {
  const {avatarBlank,avatarDue,avatarDaysLeft,avatarReview,avatarComplete,avatarDone,AV_MONTH}=E;

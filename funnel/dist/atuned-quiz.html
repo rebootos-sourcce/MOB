@@ -27187,6 +27187,16 @@ function practiceChalCheck(errs,path,r){
  prKeysOnly(errs,path,r,CHAL_KEYS);
  if(!(typeof r.id==='string'&&r.id.length<=80&&/^ch:./.test(r.id)))
   errs.push(path+'.id is not a challenge id (ch:): '+JSON.stringify(r.id));
+ /* A COMPASS STATION IS A CHALLENGE ROW HERE, 6 December (ca-02), so the
+    climb and the Ritual page mark days through one writer, ritChalMark, and
+    there is no second challenge engine. The station prefix is new, so it is
+    held to the crosswalk from its first day: ch:st:<key> must name a station
+    the climb draws, and AW or BO, the two axes read twice, are refused by
+    name because their days belong to the station they alias. The older
+    prefixes stay as loose as they were: a record already holding a tile id
+    the library has since dropped must still load. */
+ else if(/^ch:st:/.test(r.id)&&typeof xwIsChallenge==='function'&&!xwIsChallenge(r.id))
+  errs.push(path+'.id names no station on the climb: '+JSON.stringify(r.id));
  if(!(Array.isArray(r.did)&&r.did.length<=CHAL_DID_CAP&&r.did.every(function(d,i){
   return typeof d==='number'&&Math.floor(d)===d&&d>=0&&r.did.indexOf(d)===i;})))
   errs.push(path+'.did is not a list of distinct day numbers, '+CHAL_DID_CAP+' at most');}
