@@ -13652,7 +13652,7 @@ g('the Let Go list: its phrases found in a story (engine/letgo.js) and its packs
  /* THE PACKS */
  const vm=require('vm'),fs=require('fs'),path=require('path');
  const cx={};vm.createContext(cx);
- vm.runInContext(fs.readFileSync(path.join(__dirname,'..','atuned_src','ui','letgopacks.js'),'utf8')+';this.LP=LETGO_PACKS;',cx);
+ vm.runInContext(fs.readFileSync(path.join(__dirname,'..','atuned_src','ui','letgopacks.js'),'utf8')+';this.LP=letgoPacks();',cx);
  const LP=cx.LP, all=[].concat(...LP.packs.map(p=>p.lines));
  ok(LP.packs.length>1&&all.length===LP.counts.carried,'the packs carry '+all.length+' lines, the count the snapshot records');
  ok(LP.counts.carried+LP.counts.dropped+LP.counts.held+LP.counts.voice===LP.counts.distinct,'every distinct line of the cards is carried or left out by name: '+JSON.stringify(LP.counts));

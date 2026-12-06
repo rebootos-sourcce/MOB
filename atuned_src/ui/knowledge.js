@@ -797,7 +797,9 @@ function kbsCss(){
    nothing was saved. Nothing is stored and nothing is sent anywhere.
    ============================================================ */
 var LG_OPEN=null, LG_SHOW=12;
-function lgPacks(){return (typeof LETGO_PACKS!=='undefined'&&LETGO_PACKS&&LETGO_PACKS.packs)||[];}
+/* letgoPacks() compiles the list the first time it is asked for, which is
+   here, when the packs are opened, and not at start up (ui/letgopacks.js). */
+function lgPacks(){var t=typeof letgoPacks==='function'?letgoPacks():null;return (t&&t.packs)||[];}
 function lgPackOf(id){var a=lgPacks();for(var i=0;i<a.length;i++)if(a[i].id===id)return a[i];return null;}
 /* what a pack holds, in one sentence, so the name never stands alone */
 function lgPackSay(p){
