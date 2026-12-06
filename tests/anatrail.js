@@ -91,6 +91,15 @@ async function anaTrailGate(browser,FILE,ok,booted){
   ok(sh.arch===sh.narch,'AT10: '+tag+'every archetype carries its share of all twelve beside its expression, '+sh.arch);
   ok(['arch','axis','mask','seat'].every(k=>sh.face.indexOf(k)>=0),'AT10: '+tag+'the share is on the face in every box that has one, '+sh.face.join(','));
 
+  /* ---- AT11: the figure outlasts the name, PR #199 ported to the squares.
+     Every square big enough for a line of type (anaTmLabel's 32, after its
+     6 pixel pad on each side) prints its figure; only a domain, which has
+     none, may print its name instead. ---- */
+  const fig=await pg.evaluate(()=>[...document.querySelectorAll('#ana .ana-tm-cell:not([data-lens="dom"])')]
+   .filter(c=>Math.min(c.offsetWidth,c.offsetHeight)-12>=32&&!c.querySelector('.ana-tm-v'))
+   .map(c=>c.dataset.lens+':'+c.dataset.nm+' '+c.offsetWidth+'x'+c.offsetHeight));
+  ok(fig.length===0,'AT11: '+tag+'every square with room for a line prints its figure, '+fig.slice(0,5).join(' | '));
+
   /* ---- AT1: each kind of door opens a card ---- */
   const open=async(sel)=>{
    await pg.evaluate(()=>{try{rdClose();}catch(e){}});

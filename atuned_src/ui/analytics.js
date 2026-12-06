@@ -306,10 +306,17 @@ function anaTmLabel(it,k,w,h){
      and the share stays on its hover with everything else */
   if(it.s2&&room>=84)out+=anaTmShareHtml(it.s2);
  }else if(room>=32){
+  /* THE FIGURE OUTLASTS THE NAME, which the comment above always promised
+     and this branch never kept: a cell with room for one line chose the
+     name and dropped the percent. PR #199's whole finding on the bubbles,
+     his words there, "I want percents added to the bubbles", ported to the
+     squares: the name is on the cell's hover, the figure is not anywhere
+     else on the face. A domain prints no figure, so it keeps its name. */
+  var fig=it.f!==undefined, nm=anaTmFits(it.nm,11,iw)&&(!fig||room>=46);
   out+=anaTmIconSvg(d,16);
-  if(anaTmFits(it.nm,11,iw))out+='<b class="ana-tm-nm" style="font-size:11px">'+esc(it.nm)+'</b>';
+  if(nm)out+='<b class="ana-tm-nm" style="font-size:11px">'+esc(it.nm)+'</b>';
   /* 11, not 10.5: tests/design.js gate 4 holds every type at 11 or over */
-  else if(it.f!==undefined)out+='<i class="ana-tm-v" style="font-size:11px">'+esc(it.f)+'</i>';
+  if(fig)out+='<i class="ana-tm-v" style="font-size:11px">'+esc(it.f)+'</i>';
  }else{
   out+=anaTmIconSvg(d,Math.max(12,Math.min(18,room*0.6)));
  }
