@@ -147,6 +147,9 @@ function suite(T,E,ok,g){
   if(t==='archetype')return E.ARCH.some(a=>a.nm===id);
   if(t==='mask')return E.MASKS.some(m=>m.nm===id);
   if(t==='domain')return E.DOMAINS.some(d=>d.nm===id);
+  /* a law, 6 December: canon.json's law rows land on HARM's law of the same
+     number and name, engine/lawrec.js */
+  if(t==='law')return E.HARM.some(h=>h.c===id);
   return false;};
  const keyed=[].concat(...JN.filter(j=>j.wants).map(j=>j.wants.filter(w=>w.key).map(w=>w.key)));
  ok(keyed.length>0&&keyed.every(real),'every fixed join names a real row of the engine\'s own table: '+keyed.filter(k=>!real(k)).slice(0,4).join(', '));
@@ -158,6 +161,9 @@ function suite(T,E,ok,g){
  ok(n109,'the four field anchors join by name through the codes, not by canon.json\'s number');
  /* on a real graph */
  const RD=P?readOf(E,P):null, gx=P?T.traceFromRecord(P,undefined,RD):null;
+ /* the laws are joined first, 6 December, the order every caller now uses,
+    so canon's law rows have their node to land on */
+ if(gx)T.traceLawJoin(gx,P);
  const n0=gx?gx.nodes.length:0, e0=gx?gx.edges.length:0, had=gx?new Set(gx.nodes.map(n=>n.type+':'+n.id)):new Set();
  const res=gx?T.traceCanonJoin(gx):{ok:false};
  const cn=gx?gx.nodes.filter(n=>n.type==='canon'):[], ce=gx?gx.edges.filter(e=>/^canon:/.test(e.to)):[];
@@ -200,7 +206,7 @@ function suite(T,E,ok,g){
  ok(!!vs&&vs.count===cn.length,'the record graph Source AI reads carries the same canon joins, '+(vs?vs.count:'none'));
  const ch=fs.readFileSync(path.join(ROOT,'atuned_src','ui','character.js'),'utf8');
  const chg=ch.slice(ch.indexOf('function chGraph('),ch.indexOf('function chChain('));
- ok(/traceFromRecord\(p,undefined,rd\);traceCanonJoin\(g\);/.test(chg),'the Character page\'s graph, chGraph, is joined to the canon records');
+ ok(/traceFromRecord\(p,undefined,rd\);(if\(typeof traceLawJoin==='function'\)traceLawJoin\(g,p\);)?traceCanonJoin\(g\);/.test(chg),'the Character page\'s graph, chGraph, is joined to the canon records, after the laws');
  const reads=[];
  (function walk(d){fs.readdirSync(d,{withFileTypes:true}).forEach(f=>{const q=path.join(d,f.name);
   if(f.isDirectory())return walk(q);

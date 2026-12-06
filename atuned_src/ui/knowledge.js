@@ -174,6 +174,21 @@ function kbRowsOf(sec){
  if(sec==='hcx') HCX_LIB.forEach(function(f){
   var live=r.hys.filter(function(h){return h.nm===f.nm&&!h.over;})[0];
   out.push(kbRow('hcx', f.nm, f.b, f.b, kbPct(live?live.w:0), f.ic||null, f));});
+ /* ONE RUNG BELOW THE FAMILY, round GRAPH1. canon.json's own complexes
+    register (vendor/reboot-os/canon.json, registers.complexes) names 23
+    complexes with real researched content (CXROSTER/CXCARD,
+    engine/data/cxcard.js) and had no deck either, the exact gap "Not done:
+    complex and super complex have no text field in the data model" named.
+    It carries no live weight: compute()'s own complex nodes are two
+    saboteur names joined and never one of these 23 stable names, eleven of
+    them three saboteurs deep, which compute() can only ever pair two of one
+    family at a time (CANON-MERGE-PLAN.md, finding D4). So, like 'band',
+    'kind' and 'pole' under 'card', a complex row carries no percent rather
+    than a fabricated one; what it carries is its own real saboteur links
+    and its own written behaviour, trigger, cost, practice and opposite. */
+ if(sec==='cx') CXROSTER.forEach(function(c){
+  var first=kbFind(SAB_LIB,c.sab[0]), fam=first?kbFind(HCX_LIB,first.hcx):null;
+  out.push(kbRow('cx', c.nm, chAnd(c.sab), (fam&&fam.b)||'Heart', null, CHAINGLYPH.cx, c));});
  /* HIGH IS GOOD HERE AND THE COLOUR MUST NOT SAY OTHERWISE. A law at 90 is a
     law kept, not an alarm, and this product has shipped that defect twice.
     The ring takes the seat colour like every other deck and never the alarm.
@@ -367,8 +382,13 @@ function kbRowsOf(sec){
    them. Order only: no key, name or deck changed. */
 const KB_SECS=[['harm','Universal laws'],['seat','The stack'],['card','The cards'],
  ['gate','Laws of Action'],['arch','Archetypes'],['dom','Domains'],['psyche','Deep Psyche'],['mask','Masks'],
- ['law','Laws of Moral Integrity'],['hcx','Hyper complexes'],['sab','Saboteurs'],
- ['fetter','Child emotions'],['addr','Fetters']];
+ ['law','Laws of Moral Integrity'],['hcx','Hyper complexes'],['cx','Complexes'],
+ ['sab','Saboteurs'],['fetter','Child emotions'],['addr','Fetters']];
+/* COMPLEXES GET A DECK, round GRAPH1, directly under Hyper complexes for the
+   same reason that one sits above Saboteurs: the stack's own order,
+   saboteurs compounding into a complex, a complex into its family. Landed on
+   main 6 December from feat/graph-wiring-complex-records, where it had sat
+   unmerged since 21 November while the board read it as built. */
 /* HYPER COMPLEXES GET A DECK, round LY. The six families were written in
    full (HCX_LIB and HCXCARD) and had no deck, so the page that lists every
    thing in the instrument listed the saboteurs and stopped one rung short.
@@ -386,6 +406,7 @@ const KB_OF={
  fetter:'of the axis held',
  sab:'of the pattern at full weight',
  hcx:'of the pattern at full weight',
+ cx:'',
  law:'of the law kept, where high is the law holding',
  mask:'of the mask at full weight',
  dom:'of your strongest blueprint lobe',
@@ -417,6 +438,7 @@ function kbMatch(row,q){
    Fetter and fetter reads Child emotion, which is the rename: the keys are
    identity and the labels are what a person sees. */
 const KB_KIND={node:'Fetter',fetter:'Child emotion',sab:'Saboteur',hcx:'Hyper complex',
+ cx:'Complex',
  law:'Law of Moral Integrity',dom:'Domain',arch:'Archetype',gate:'Law of Action',
  harm:'Universal law',gloss:'Term',seat:'Point',mask:'Mask',psyche:'Deep Psyche',card:'Card',
  axcard:'Card',band:'Band',kind:'Pattern',pole:'Pole',cq:'Formula'};
@@ -486,7 +508,7 @@ function kbSeatLine(b){
  return (typeof IQ_SEATLINE!=='undefined'&&IQ_SEATLINE[b])||'';}
 /* the deck a row came from, by its kind. Four kinds share the cards deck. */
 function kbDeckOf(x){
- return ({node:'addr',fetter:'fetter',sab:'sab',hcx:'hcx',law:'law',mask:'mask',dom:'dom',arch:'arch',
+ return ({node:'addr',fetter:'fetter',sab:'sab',hcx:'hcx',cx:'cx',law:'law',mask:'mask',dom:'dom',arch:'arch',
   gate:'gate',seat:'seat',card:'card',axcard:'card',band:'card',kind:'card',pole:'card',harm:'harm'})[x.k]||x.k;}
 /* THE COHERENCE FORMULA COMES BEFORE THE LAWS. His words, 18 October: "the
    coherence formula should be before the universal laws." It was nowhere on
@@ -1243,6 +1265,12 @@ function kbOpenIn(x){
   var rh=computeSeen(), on=rh.hys.filter(function(h){return h.nm===x.o.nm&&!h.over;})[0];
   if(on){S.pin=on; runDrill(on); render(); return;}
   runHcxDrill(x.o); return;}
+ /* a complex has no live match to check for: compute()'s own cx nodes are
+    named by their two saboteurs joined, never by one of these 23 canon
+    names (the comment above CXROSTER/CXCARD's own deck says why), so there
+    is no "on" branch here the way sab and hcx both have one. Always the
+    catalog card. */
+ if(x.k==='cx'){runCxDrill(x.o); return;}
  /* the real definition, pulled from the book's own Harmonic Table entry for
     this law. Where that extraction found no safe match (E43, Responsibility,
     folded into Ownership/E40 in the current build) it fell back to the

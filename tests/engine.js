@@ -8392,6 +8392,9 @@ require('./tracesummary.js')(E,ok,g);
    engine/data/canonrec.js and engine/canonrec.js, 29 November. Its own file,
    reporting through this one's ok() the same way */
 require('./canonregistry.js')(E,ok,g);
+/* the law records, engine/data/lawrec.js and engine/lawrec.js, 6 December:
+   one cited record per universal law and its join to the graph */
+require('./lawrec.js')(E,ok,g);
 /* the loop read over it, engine/loop.js: the one read of the graph a screen
    asks. Its own file, reporting through this one's ok() */
 require('./loop.js')(E,ok,g);

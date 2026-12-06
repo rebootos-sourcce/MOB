@@ -278,7 +278,7 @@ function dlyRefWhy(type,id){
  if(TRACE_DERIVED.indexOf(type)>=0)return 'names a rung of the chain, which a day does not cite: '+type;
  /* and a canon record, 29 November (TRACE_REFERENCE): a description of a
     thing, joined on a read, and never evidence about the person */
- if(TRACE_REFERENCE.indexOf(type)>=0)return 'names a canon record, which a day does not cite: '+type;
+ if(TRACE_REFERENCE.indexOf(type)>=0)return 'names a '+type+' record, which a day does not cite: '+type;
  if(TRACE_NODE_TYPES.indexOf(type)>=0)return null;
  return 'names no kind of evidence this build holds';}
 function dlyStValid(errs,path,x,names){

@@ -533,6 +533,10 @@ if(typeof module!=='undefined'&&module.exports){
                   CANON_REC:CANON_REC, CANON_NOJOIN:CANON_NOJOIN, TRACE_REFERENCE:TRACE_REFERENCE,
                   canonRecHas:canonRecHas, canonRecOf:canonRecOf, canonJoins:canonJoins,
                   canonJoinWhy:canonJoinWhy, traceCanonJoin:traceCanonJoin,
+  /* the law records, engine/data/lawrec.js, and their join, engine/lawrec.js,
+     6 December */
+                  LAWREC:LAWREC, lawRecHas:lawRecHas, lawRecOf:lawRecOf, lawInYou:lawInYou,
+                  lawDomainOf:lawDomainOf, traceLawJoin:traceLawJoin,
   /* util */      clamp:clamp, leaves:(typeof leaves==='function'?leaves:null)
  };
 }

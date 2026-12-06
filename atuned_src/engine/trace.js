@@ -152,7 +152,12 @@ var TRACE_DERIVED=TRACE_CHAIN.concat(TRACE_ABOVE);
    is a fact about a table, so it is always known, like an address. It is
    refused at every door all the same (traceChainWhy), because it is joined
    on every read and a stored copy would be a second, staler answer. */
-var TRACE_REFERENCE=['canon'];
+/* AND A LAW, 6 December (engine/lawrec.js): one of HARM's universal laws,
+   joined on a read to a story whose words carry its cue, a domain of its
+   name and canon.json's row for it. Reference for the same reasons a canon
+   record is: its existence is a fact about a table, so it is known, and it
+   is joined on every read, so it is refused at every door. */
+var TRACE_REFERENCE=['canon','law'];
 /* TDD section 16, exactly: its first block, the types that may be added,
    then the chain, the rungs above it and the reference block. */
 var TRACE_NODE_TYPES=['story','impression','pattern','goal','behavior','protocol',
@@ -261,6 +266,11 @@ var TRACE_RULES=[
  ['mask','associated_with','canon','16, reference only: canon.json\'s row for this mask'],
  ['archetype','associated_with','canon','16, reference only: canon.json\'s row for this archetype'],
  ['domain','associated_with','canon','16, reference only: canon.json\'s family that files this domain'],
+ /* the law records, 6 December (engine/lawrec.js). associated_with for the
+    same reason: a law describing an entry is not evidence about anyone */
+ ['story','associated_with','law','16, reference only: the entry\'s words carry a cue of this law, LAWCUE'],
+ ['domain','associated_with','law','16, reference only: the law of the same name as this domain, HARM'],
+ ['law','associated_with','canon','16, reference only: canon.json\'s row for this law'],
  /* section 12 and 13: observation and the somatic state */
  ['practice_event','produces','observation','12, source observation'],
  ['observation','supports','evidence','12, source observation'],
@@ -462,8 +472,9 @@ function traceNodeWhy(type,id,src){
  if(TRACE_DERIVED.indexOf(type)>=0&&src!=='inferred')
   return traceKey(type,id)+' is a rung read off the reading, so it is inferred, not '+src;
  if(TRACE_REFERENCE.indexOf(type)>=0){
-  if(src!=='known')return traceKey(type,id)+' is a row of the canon records, so it is known, not '+src;
-  if(typeof canonRecHas!=='function'||!canonRecHas(id))return id+' is not one of the canon records';}
+  if(src!=='known')return traceKey(type,id)+' is a row of the '+type+' records, so it is known, not '+src;
+  if(type==='law'){if(typeof lawRecHas!=='function'||!lawRecHas(id))return id+' is not one of the law records';}
+  else if(typeof canonRecHas!=='function'||!canonRecHas(id))return id+' is not one of the canon records';}
  return null;}
 
 /* ============================================================
@@ -527,7 +538,7 @@ var TRACE_NAMED={type:'super_complex', list:'psychopathy', part:'hyper_complex',
 /* why a type may not come in through a door, or null */
 function traceChainWhy(type){
  if(TRACE_REFERENCE.indexOf(type)>=0)
-  return 'a '+type+' record is joined to a graph from the canon records on every read, so it is never stored, applied or added by hand';
+  return 'a '+type+' record is joined to a graph from the '+type+' records on every read, so it is never stored, applied or added by hand';
  return TRACE_DERIVED.indexOf(type)>=0
   ?'a '+type+' is read off the reading on every read, so it is never stored, applied or added by hand':null;}
 function traceChainKeyWhy(key){
