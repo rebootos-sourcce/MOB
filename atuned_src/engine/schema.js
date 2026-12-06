@@ -761,7 +761,7 @@ function pSave(){ if(!CURP)return false; saveProfile(CURP);
  /* and the receipts due, in this same single write (engine/achieve.js,
     ca-10), put back with the week if the write is refused */
  var ac0=(typeof achHold==='function')?achHold(CURP):undefined;
- if(typeof achTry==='function')achTry(CURP,Date.now());
+ if(typeof achTry==='function')achTry(CURP,Date.now(),{cq:achCqNow()});
  if(!pPersist()){ tlBack(CURP,tl0); if(typeof achBack==='function')achBack(CURP,ac0); return false; }
  return true; }
 /* the timeline as it stood, for a refused write to put back. Rows are
@@ -805,7 +805,7 @@ function pSaveSnap(){
   /* and the week's row, pSave's reason, in this same single write */
   tl0=tlHold(CURP); tlTry(CURP,tl0);
   /* and the receipts due, pSave's reason (engine/achieve.js, ca-10) */
-  if(typeof achTry==='function'){ ac0=achHold(CURP); acHeld=true; achTry(CURP,Date.now()); }
+  if(typeof achTry==='function'){ ac0=achHold(CURP); acHeld=true; achTry(CURP,Date.now(),{cq:achCqNow()}); }
   if(!pPersist()){ history.length=n; tlBack(CURP,tl0); tl0=null;
    if(acHeld){ achBack(CURP,ac0); acHeld=false; } return false; }
   return true;

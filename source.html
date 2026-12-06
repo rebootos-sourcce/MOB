@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4167 069eecfe 2026-12-06 08:12"><head><meta charset="utf-8">
+<html lang="en" data-build="v4169 3674ec88 2026-12-06 08:29"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -36208,7 +36208,7 @@ function pSave(){ if(!CURP)return false; saveProfile(CURP);
  /* and the receipts due, in this same single write (engine/achieve.js,
     ca-10), put back with the week if the write is refused */
  var ac0=(typeof achHold==='function')?achHold(CURP):undefined;
- if(typeof achTry==='function')achTry(CURP,Date.now());
+ if(typeof achTry==='function')achTry(CURP,Date.now(),{cq:achCqNow()});
  if(!pPersist()){ tlBack(CURP,tl0); if(typeof achBack==='function')achBack(CURP,ac0); return false; }
  return true; }
 /* the timeline as it stood, for a refused write to put back. Rows are
@@ -36252,7 +36252,7 @@ function pSaveSnap(){
   /* and the week's row, pSave's reason, in this same single write */
   tl0=tlHold(CURP); tlTry(CURP,tl0);
   /* and the receipts due, pSave's reason (engine/achieve.js, ca-10) */
-  if(typeof achTry==='function'){ ac0=achHold(CURP); acHeld=true; achTry(CURP,Date.now()); }
+  if(typeof achTry==='function'){ ac0=achHold(CURP); acHeld=true; achTry(CURP,Date.now(),{cq:achCqNow()}); }
   if(!pPersist()){ history.length=n; tlBack(CURP,tl0); tl0=null;
    if(acHeld){ achBack(CURP,ac0); acHeld=false; } return false; }
   return true;
@@ -58283,6 +58283,10 @@ function achValidate(errs,o,path){
   if(ACH_NEVER.indexOf(k)>=0)errs.push(path+'.'+k+' is not held by this record: a receipt is kept, never a score');
   else if(ACH_KEYS.indexOf(k)<0)errs.push(path+' may not carry '+k);});
  if(!(Number.isInteger(o.v)&&o.v>=1&&o.v<=ACH_V))errs.push(path+'.v is not a version this build reads: '+JSON.stringify(o.v));
+ /* the climb's high mark, ca-12: a coherence, so 0 to 100, and never clamped */
+ if(o.hi!==undefined){
+  if(typeof o.hi==='number'&&isFinite(o.hi)&&o.hi>=0&&o.hi<=100)out.hi=o.hi;
+  else errs.push(path+'.hi is not a coherence from 0 to 100: '+JSON.stringify(o.hi));}
  if(!Array.isArray(o.marks)){errs.push(path+'.marks is not a list'); return out;}
  if(o.marks.length>ACH_CAP){errs.push(path+'.marks holds '+o.marks.length+', more than '+ACH_CAP); return out;}
  var seen={};
@@ -58306,10 +58310,12 @@ function achValidate(errs,o,path){
 function achApply(p,add){
  var errs=[], old=achValidate(errs,(p&&p.achieve)||achBlank(),'achieve');
  var a=add||{};
- Object.keys(a).forEach(function(k){if(k!=='marks')errs.push('an addition may not carry '+k);});
+ Object.keys(a).forEach(function(k){if(k!=='marks'&&k!=='hi')errs.push('an addition may not carry '+k);});
  if(a.marks!==undefined&&!Array.isArray(a.marks))errs.push('an addition\'s marks is not a list');
  if(errs.length)return {ok:false, errs:errs};
  var next={v:ACH_V, marks:old.marks.concat(a.marks||[])};
+ /* the high mark only rises: an addition below it leaves it where it is */
+ if(old.hi!==undefined||a.hi!==undefined)next.hi=Math.max(old.hi||0,typeof a.hi==='number'?a.hi:0);
  var v=achValidate(errs,next,'achieve');
  return errs.length?{ok:false, errs:errs}:{ok:true, achieve:v};}
 /* has the record a receipt for k */
@@ -58321,12 +58327,16 @@ function achHas(p,k){
    the task that earns its kind (levels, ca-11; marks, ca-15), so this list
    is the whole of what can write a receipt on a save. */
 var ACH_SOURCES=[];
-function achSettle(p,now){
+function achSettle(p,now,o){
  var have={}, out=[];
  ((p&&p.achieve&&p.achieve.marks)||[]).forEach(function(x){if(x)have[x.k]=1;});
  ACH_SOURCES.forEach(function(src){
   src(p,now,have).forEach(function(x){if(!have[x.k]){have[x.k]=1; out.push(x);}});});
- return {marks:out};}
+ var add={marks:out};
+ /* and the climb's high mark, raised to today's coherence when it is
+    higher (ca-12); o.cq is the caller's reading, never computed here */
+ if(o&&typeof o.cq==='number'&&isFinite(o.cq)&&achHiOf(o.cq)>achHi(p))add.hi=achHiOf(o.cq);
+ return add;}
 /* WHY A RECEIPT IS THERE. Each evidence id read back against the record as
    it stands: present, removed (the receipt stays, and says so rather than
    hiding it), or legacy for a mark moved off the browser with no evidence
@@ -58347,13 +58357,13 @@ function achWhy(p,k,now){
    save goes on, and the next save settles again. Never on a worked example. */
 function achHold(p){return p?p.achieve:undefined;}
 function achBack(p,held){if(!p)return; if(held===undefined)delete p.achieve; else p.achieve=held;}
-function achTry(p,now){
+function achTry(p,now,o){
  if(!p||typeof p!=='object')return null;
  if(typeof showOnly==='function'&&showOnly(p))return null;
  var held=achHold(p);
  try{
-  var add=achSettle(p,now||Date.now());
-  if(!add.marks.length)return {wrote:0};
+  var add=achSettle(p,now||Date.now(),o);
+  if(!add.marks.length&&add.hi===undefined)return {wrote:0};
   var r=achApply(p,add);
   if(!r.ok){achBack(p,held); return {wrote:0, errs:r.errs};}
   p.achieve=r.achieve; return {wrote:add.marks.length};}
@@ -58405,6 +58415,71 @@ function chalLevelKept(p,id){
  ((p&&p.achieve&&p.achieve.marks)||[]).forEach(function(x){
   var m=x&&/^lv:([1-9]):(ch:.+)$/.exec(x.k); if(m&&m[2]===id&&+m[1]>lv)lv=+m[1];});
  return Math.min(CHAL_LEVELS,lv);}
+/* ============================================================
+   THE CLIMB'S SEALS AND HIGH MARK, ON THE RECORD, ca-12. The Compass kept
+   both in the browser under source.climb.<id> (ui/cone.js, clKeep), so a
+   seal a person marked was gone with the browser and never travelled with
+   the record, which every other part of the practice has done since the 21
+   November ruling, "rituals travel with the record". A seal part is now a
+   receipt, seal:<teacher>:<rel|rit|aff>, and the highest coherence the
+   person has stood at is hi on the same field. Both only ever rise.
+
+   MOVED ONCE, the ritChalAdopt posture (ui/ritcal.js): clAdopt reads the
+   browser key, achAdoptClimb turns what it holds into receipts, the record
+   is saved, and only once that save has landed is the key taken off the
+   device. An imported seal is undated and its evidence is ACH_LEGACY, the
+   board's rule that a legacy seal carries no invented level or date. Its
+   high mark is a coherence the board measured and stored, so it is kept as
+   the number it was.
+
+   THE HIGH MARK RISES ON THE SAVE. The board raised it on every draw and
+   wrote the browser each time; a draw that writes the record would be a
+   save inside a render. So pSave reads today's coherence (achCqNow, the
+   reading tlRowNow already takes in the same save) and settle raises hi to
+   it, floored to a tenth so a coherence just under a gate never stands a
+   person at the gate. Every coherence rise is itself a save, so the save
+   that lifts it is the save that keeps it. The board draws max(hi, today).
+   ============================================================ */
+ACH_KEYS.push('hi');
+var ACH_PARTS=['rel','rit','aff'];
+function achHi(p){var h=p&&p.achieve&&p.achieve.hi; return (typeof h==='number'&&isFinite(h))?h:0;}
+/* the seal parts a record holds, in the shape the board always read:
+   {<teacher>:{rel:true, rit:true, aff:true}} */
+function achSeals(p){
+ var out={};
+ ((p&&p.achieve&&p.achieve.marks)||[]).forEach(function(x){
+  var m=x&&/^seal:([A-Z]{2}):(rel|rit|aff)$/.exec(x.k); if(!m)return;
+  (out[m[1]]=out[m[1]]||{})[m[2]]=true;});
+ return out;}
+/* ONE SEAL PART, pressed. Pure: answers the next achieve or why not. A part
+   already marked is not written twice and answers same. */
+function achSealMark(p,k,part,now){
+ var key='seal:'+k+':'+part;
+ if(ACH_PARTS.indexOf(part)<0||achKind(key)!=='seal')return {ok:false, err:'that is not a part of a seal on the climb'};
+ if(achHas(p,key))return {ok:true, same:true, achieve:p.achieve};
+ var r=achApply(p,{marks:[{k:key, at:new Date(now||Date.now()).toISOString(), v:1, ev:['press:'+part]}]});
+ return r.ok?{ok:true, achieve:r.achieve}:{ok:false, err:r.errs.join('; ')};}
+/* a press is the person's own report, and a report does not go away */
+ACH_EVIDENCE.press=function(){return true;};
+/* WHAT A BROWSER'S CLIMB KEY BECOMES. Only what the board itself could have
+   written: a station the climb draws, a part of its seal, set true. Anything
+   else in the key is left out rather than guessed at. */
+function achAdoptClimb(p,kept){
+ var add={marks:[]};
+ if(!kept||typeof kept!=='object')return add;
+ if(typeof kept.hi==='number'&&isFinite(kept.hi)&&kept.hi>0)add.hi=Math.min(100,kept.hi);
+ var done=(kept.done&&typeof kept.done==='object')?kept.done:{};
+ Object.keys(done).forEach(function(k){
+  var d=done[k]; if(!d||typeof d!=='object')return;
+  ACH_PARTS.forEach(function(part){
+   var key='seal:'+k+':'+part;
+   if(d[part]===true&&achKind(key)==='seal'&&!achHas(p,key))add.marks.push({k:key, at:null, v:1, ev:[ACH_LEGACY]});});});
+ return add;}
+/* today's coherence for the save to raise hi to, or null on a record with
+   no reading. The same read tlRowNow makes in the same save. */
+function achCqNow(){
+ try{var r=compute(); return (r&&!r.unread&&isFinite(r.CQ))?Math.max(0,Math.min(100,r.CQ)):null;}catch(e){return null;}}
+function achHiOf(cq){return Math.floor(cq*10)/10;}
 if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
  XW_LABELS:XW_LABELS, XW_RESEARCH:XW_RESEARCH, xwRows:xwRows, xwOf:xwOf, xwIsChallenge:xwIsChallenge,
  xwSabId:xwSabId, xwFetterId:xwFetterId, xwStationId:xwStationId, xwStationKeys:xwStationKeys,
@@ -58421,7 +58496,10 @@ if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
  achApply:achApply, achHas:achHas, achSettle:achSettle, achWhy:achWhy,
  achHold:achHold, achBack:achBack, achTry:achTry,
  /* level receipts, ca-11 */
- achRuleOf:achRuleOf, achLevelSource:achLevelSource, chalLevelKept:chalLevelKept});
+ achRuleOf:achRuleOf, achLevelSource:achLevelSource, chalLevelKept:chalLevelKept,
+ /* the climb on the record, ca-12 */
+ ACH_PARTS:ACH_PARTS, achHi:achHi, achSeals:achSeals, achSealMark:achSealMark, achAdoptClimb:achAdoptClimb,
+ achCqNow:achCqNow, achHiOf:achHiOf});
 
 try{window.__at&&window.__at('engine/achieve.js');}catch(e){}
 /* ============================================================
@@ -110092,8 +110170,11 @@ function ladderHtml(){
    relock on a bad week. So the highest CQ this person has stood at is kept,
    and the path is lit to that and not to today's reading. A seal is kept the
    same way: fixed, earned, no streak, no timer, nothing taken back for
-   stopping. Both are kept per profile in the browser's own store, which is
-   where the profile itself lives, and a mark that fails to save says so.
+   stopping. Both were kept per profile in the browser under source.climb,
+   and since 6 December (ca-12) both are on the record, p.achieve, so they
+   travel with it: a seal part is a receipt and the high mark rises on the
+   save (engine/achieve.js). A browser that still holds the old key gives
+   it to the record once (clAdopt), and a mark that fails to save says so.
 
    The descent is never on the path. One door under the climb, in the lower
    pyramid, opens the full DESCENT write up and DESCENT_REFER as a mirror.
@@ -110109,31 +110190,57 @@ function clCq(){var r=compute(); return r.unread?null:clamp(r.CQ,0,100);}
    climb not yet started and never stops the board drawing. */
 function clId(){return (typeof CURP!=='undefined'&&CURP)?(CURP.id||CURP.nm||''):'';}
 function clKept(){
- var z={hi:0,done:{}}, id=clId();
- if(!id||typeof STORE_BOUND==='undefined'||!STORE_BOUND)return z;
- try{var o=JSON.parse(STORE.get(CL_KEY+id)||'null');
-  if(o&&typeof o==='object'){
-   z.hi=isFinite(+o.hi)?clamp(+o.hi,0,100):0;
-   z.done=(o.done&&typeof o.done==='object')?o.done:{};}}
- catch(e){}
+ var z={hi:0,done:{}};
+ if(typeof CURP==='undefined'||!CURP||typeof achHi!=='function')return z;
+ clAdopt();
+ z.hi=achHi(CURP); z.done=achSeals(CURP);
  return z;}
-/* quiet is for the high mark the board raises on its own as it draws: a
-   blocked store would otherwise put the same refusal up on every frame of a
-   resize. A mark a person pressed is never quiet. */
-function clKeep(z,quiet){
- var id=clId();
+/* MOVED ONTO THE RECORD, ONCE, ca-12, the ritChalAdopt posture: what the
+   browser key holds becomes receipts (achAdoptClimb), the record is saved,
+   and only once that save has landed is the key taken off the device. A
+   save that does not land leaves both where they were and the next read
+   tries again. A key that cannot be read is left alone, because nothing in
+   it can be moved and deleting it would be deleting what we did not read.
+   Only the person's own record, and guarded against itself, because pSave
+   can redraw and a redraw reads clKept. */
+var CL_ADOPTING=false;
+function clAdopt(){
+ if(CL_ADOPTING||typeof ritOwn!=='function'||!ritOwn())return false;
+ if(typeof STORE_BOUND==='undefined'||!STORE_BOUND)return false;
+ var id=clId(), raw=null, o=null;
+ try{raw=STORE.get(CL_KEY+id);}catch(e){return false;}
+ if(!raw)return false;
+ try{o=JSON.parse(raw);}catch(e){return false;}
+ var gone=function(){try{if(typeof STORE.remove==='function')STORE.remove(CL_KEY+id);}catch(e){}};
+ CL_ADOPTING=true;
  try{
-  if(!id||typeof STORE_BOUND==='undefined'||!STORE_BOUND)throw new Error('no store');
-  STORE.set(CL_KEY+id,JSON.stringify(z)); return true;}
- catch(e){
-  if(!quiet)status('This browser would not keep that mark. It shows for now and is gone on the next open.','fail');
-  return false;}}
-/* the climb as it stands: today's CQ, the kept high mark raised to it, and
-   the seal parts */
+  var was=CURP.achieve, add=achAdoptClimb(CURP,o);
+  if(!add.marks.length&&!(add.hi>achHi(CURP))){gone(); return true;}
+  var r=achApply(CURP,add);
+  if(!r.ok)return false;
+  CURP.achieve=r.achieve;
+  if(!pSave()){if(was===undefined)delete CURP.achieve; else CURP.achieve=was; return false;}
+  gone(); return true;}
+ finally{CL_ADOPTING=false;}}
+/* ONE SEAL PART, pressed, onto the record. The ritChalMark posture: a worked
+   example is refused by name, the record is saved, and a save that did not
+   land puts the receipts back and says so. */
+function clSeal(k,part){
+ if(typeof ritOwn==='function'&&!ritOwn()){status(ritWhose()+' is a worked example, so nothing was saved to it.','fail'); return false;}
+ var was=CURP.achieve, r=achSealMark(CURP,k,part,Date.now());
+ if(!r.ok){status('That mark could not be kept. Nothing changed.','fail'); return false;}
+ if(r.same)return true;
+ CURP.achieve=r.achieve;
+ if(!pSave()){if(was===undefined)delete CURP.achieve; else CURP.achieve=was;
+  status('Not saved. Your browser refused the write. Nothing changed.','fail'); return false;}
+ return true;}
+/* the climb as it stands: today's CQ, the kept high mark, and the seal
+   parts. The board draws the higher of the kept mark and today's CQ; the
+   save is what keeps it (achSettle), never the draw. */
 function clView(){
  var z=clKept(), cq=clCq();
- if(cq!==null&&cq>z.hi){z.hi=cq; clKeep(z,true);}
- return {cq:cq, hi:z.hi, done:z.done, z:z};}
+ var hi=(cq!==null&&cq>z.hi)?cq:z.hi;
+ return {cq:cq, hi:hi, done:z.done, z:z};}
 /* the stations, turn by turn, laws before the teacher they belong to */
 function clStations(){
  var T=[];
@@ -110511,9 +110618,8 @@ function clPress(k){
  if(bk&&fig&&fig.closest('.cone-fig.stk')){var shut=bk.onclick;
   bk.onclick=function(e){if(shut)shut(e); fig.scrollIntoView({block:'start'});};}
  document.querySelectorAll('[data-clmk]').forEach(function(b){
-  b.onclick=function(){var p=b.getAttribute('data-clmk').split(':'), z=clKept();
-   z.done[p[0]]=z.done[p[0]]||{}; z.done[p[0]][p[1]]=true;
-   if(clKeep(z,false))clPress(k);};});
+  b.onclick=function(){var p=b.getAttribute('data-clmk').split(':');
+   if(clSeal(p[0],p[1]))clPress(k);};});
  /* the recipes' presses (clRecipes): Add is the Path card's own writer, and
     a redraw after it is what turns the row to On your ritual */
  document.querySelectorAll('[data-clrc]').forEach(function(b){
@@ -133686,5 +133792,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="010042386"></div>
+<div id="eof" hidden data-len="010048936"></div>
 </body></html>

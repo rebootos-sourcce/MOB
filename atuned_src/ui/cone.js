@@ -1875,8 +1875,11 @@ function ladderHtml(){
    relock on a bad week. So the highest CQ this person has stood at is kept,
    and the path is lit to that and not to today's reading. A seal is kept the
    same way: fixed, earned, no streak, no timer, nothing taken back for
-   stopping. Both are kept per profile in the browser's own store, which is
-   where the profile itself lives, and a mark that fails to save says so.
+   stopping. Both were kept per profile in the browser under source.climb,
+   and since 6 December (ca-12) both are on the record, p.achieve, so they
+   travel with it: a seal part is a receipt and the high mark rises on the
+   save (engine/achieve.js). A browser that still holds the old key gives
+   it to the record once (clAdopt), and a mark that fails to save says so.
 
    The descent is never on the path. One door under the climb, in the lower
    pyramid, opens the full DESCENT write up and DESCENT_REFER as a mirror.
@@ -1892,31 +1895,57 @@ function clCq(){var r=compute(); return r.unread?null:clamp(r.CQ,0,100);}
    climb not yet started and never stops the board drawing. */
 function clId(){return (typeof CURP!=='undefined'&&CURP)?(CURP.id||CURP.nm||''):'';}
 function clKept(){
- var z={hi:0,done:{}}, id=clId();
- if(!id||typeof STORE_BOUND==='undefined'||!STORE_BOUND)return z;
- try{var o=JSON.parse(STORE.get(CL_KEY+id)||'null');
-  if(o&&typeof o==='object'){
-   z.hi=isFinite(+o.hi)?clamp(+o.hi,0,100):0;
-   z.done=(o.done&&typeof o.done==='object')?o.done:{};}}
- catch(e){}
+ var z={hi:0,done:{}};
+ if(typeof CURP==='undefined'||!CURP||typeof achHi!=='function')return z;
+ clAdopt();
+ z.hi=achHi(CURP); z.done=achSeals(CURP);
  return z;}
-/* quiet is for the high mark the board raises on its own as it draws: a
-   blocked store would otherwise put the same refusal up on every frame of a
-   resize. A mark a person pressed is never quiet. */
-function clKeep(z,quiet){
- var id=clId();
+/* MOVED ONTO THE RECORD, ONCE, ca-12, the ritChalAdopt posture: what the
+   browser key holds becomes receipts (achAdoptClimb), the record is saved,
+   and only once that save has landed is the key taken off the device. A
+   save that does not land leaves both where they were and the next read
+   tries again. A key that cannot be read is left alone, because nothing in
+   it can be moved and deleting it would be deleting what we did not read.
+   Only the person's own record, and guarded against itself, because pSave
+   can redraw and a redraw reads clKept. */
+var CL_ADOPTING=false;
+function clAdopt(){
+ if(CL_ADOPTING||typeof ritOwn!=='function'||!ritOwn())return false;
+ if(typeof STORE_BOUND==='undefined'||!STORE_BOUND)return false;
+ var id=clId(), raw=null, o=null;
+ try{raw=STORE.get(CL_KEY+id);}catch(e){return false;}
+ if(!raw)return false;
+ try{o=JSON.parse(raw);}catch(e){return false;}
+ var gone=function(){try{if(typeof STORE.remove==='function')STORE.remove(CL_KEY+id);}catch(e){}};
+ CL_ADOPTING=true;
  try{
-  if(!id||typeof STORE_BOUND==='undefined'||!STORE_BOUND)throw new Error('no store');
-  STORE.set(CL_KEY+id,JSON.stringify(z)); return true;}
- catch(e){
-  if(!quiet)status('This browser would not keep that mark. It shows for now and is gone on the next open.','fail');
-  return false;}}
-/* the climb as it stands: today's CQ, the kept high mark raised to it, and
-   the seal parts */
+  var was=CURP.achieve, add=achAdoptClimb(CURP,o);
+  if(!add.marks.length&&!(add.hi>achHi(CURP))){gone(); return true;}
+  var r=achApply(CURP,add);
+  if(!r.ok)return false;
+  CURP.achieve=r.achieve;
+  if(!pSave()){if(was===undefined)delete CURP.achieve; else CURP.achieve=was; return false;}
+  gone(); return true;}
+ finally{CL_ADOPTING=false;}}
+/* ONE SEAL PART, pressed, onto the record. The ritChalMark posture: a worked
+   example is refused by name, the record is saved, and a save that did not
+   land puts the receipts back and says so. */
+function clSeal(k,part){
+ if(typeof ritOwn==='function'&&!ritOwn()){status(ritWhose()+' is a worked example, so nothing was saved to it.','fail'); return false;}
+ var was=CURP.achieve, r=achSealMark(CURP,k,part,Date.now());
+ if(!r.ok){status('That mark could not be kept. Nothing changed.','fail'); return false;}
+ if(r.same)return true;
+ CURP.achieve=r.achieve;
+ if(!pSave()){if(was===undefined)delete CURP.achieve; else CURP.achieve=was;
+  status('Not saved. Your browser refused the write. Nothing changed.','fail'); return false;}
+ return true;}
+/* the climb as it stands: today's CQ, the kept high mark, and the seal
+   parts. The board draws the higher of the kept mark and today's CQ; the
+   save is what keeps it (achSettle), never the draw. */
 function clView(){
  var z=clKept(), cq=clCq();
- if(cq!==null&&cq>z.hi){z.hi=cq; clKeep(z,true);}
- return {cq:cq, hi:z.hi, done:z.done, z:z};}
+ var hi=(cq!==null&&cq>z.hi)?cq:z.hi;
+ return {cq:cq, hi:hi, done:z.done, z:z};}
 /* the stations, turn by turn, laws before the teacher they belong to */
 function clStations(){
  var T=[];
@@ -2294,9 +2323,8 @@ function clPress(k){
  if(bk&&fig&&fig.closest('.cone-fig.stk')){var shut=bk.onclick;
   bk.onclick=function(e){if(shut)shut(e); fig.scrollIntoView({block:'start'});};}
  document.querySelectorAll('[data-clmk]').forEach(function(b){
-  b.onclick=function(){var p=b.getAttribute('data-clmk').split(':'), z=clKept();
-   z.done[p[0]]=z.done[p[0]]||{}; z.done[p[0]][p[1]]=true;
-   if(clKeep(z,false))clPress(k);};});
+  b.onclick=function(){var p=b.getAttribute('data-clmk').split(':');
+   if(clSeal(p[0],p[1]))clPress(k);};});
  /* the recipes' presses (clRecipes): Add is the Path card's own writer, and
     a redraw after it is what turns the row to On your ritual */
  document.querySelectorAll('[data-clrc]').forEach(function(b){

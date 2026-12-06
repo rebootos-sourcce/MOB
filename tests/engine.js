@@ -14421,6 +14421,47 @@ g('CA-11 · a level reached writes a receipt that never goes dark; the badge kee
  ok(chalLevelKept(rec,ID)===1,'and the badge still reads level one');
 }
 
+g('CA-12 · the climb\'s seals and high mark are on the record, moved off the browser once as legacy, and only rise');
+{
+ const {achValidate,achApply,achSettle,achTry,achHi,achSeals,achSealMark,achAdoptClimb,achWhy,achHiOf,ACH_LEGACY,
+        blankProfile,validateProfile}=E;
+ const NOW=Date.parse('2026-12-05T12:00:00Z');
+ /* the boundary for hi */
+ const vh=h=>{const e=[]; achValidate(e,{v:1,marks:[],hi:h},'a'); return e;};
+ ok(vh(0).length===0&&vh(63.4).length===0&&vh(100).length===0,'a high mark from 0 to 100 is kept');
+ ok([101,-1,'60',NaN,null].every(h=>/hi is not a coherence/.test(vh(h).join())),'anything else is refused by name and never clamped');
+ /* only rises */
+ const p={achieve:{v:1,marks:[],hi:70}};
+ ok(achApply(p,{marks:[],hi:60}).achieve.hi===70&&achApply(p,{marks:[],hi:80}).achieve.hi===80,'the high mark only rises');
+ ok(achSettle(p,NOW,{cq:65}).hi===undefined&&achSettle(p,NOW,{cq:71.27}).hi===71.2,'settle raises it to today\'s coherence, floored to a tenth, and never lowers it');
+ ok(achHiOf(48.99)<49,'a coherence just under a gate never stands a person at the gate');
+ const q=blankProfile('hi'); const t=achTry(q,NOW,{cq:55.55});
+ ok(t&&q.achieve&&q.achieve.hi===55.5&&q.achieve.marks.length===0,'the save\'s seam writes a high mark alone, with no receipt beside it');
+ ok(achTry(blankProfile('unread'),NOW,{cq:null})&&true,'a record with no reading writes nothing');
+ /* a press */
+ const s=blankProfile('seal');
+ const m1=achSealMark(s,'CH','rel',NOW);
+ ok(m1.ok&&m1.achieve.marks[0].k==='seal:CH:rel'&&m1.achieve.marks[0].at===new Date(NOW).toISOString(),'a seal part pressed is a dated receipt');
+ s.achieve=m1.achieve;
+ ok(achSealMark(s,'CH','rel',NOW).same===true,'pressed again it is not written twice');
+ ok(!achSealMark(s,'AW','rel',NOW).ok&&!achSealMark(s,'CH','all',NOW).ok,'a part of no seal, or an axis read twice, is refused');
+ ok(JSON.stringify(achSeals(s))==='{"CH":{"rel":true}}','the board reads the parts back in the shape it always read');
+ ok(achWhy(s,'seal:CH:rel',NOW).rows[0].status==='present','a press is the person\'s own report and stays present');
+ /* moved off the browser */
+ const kept={hi:63.2, done:{CH:{rel:true,rit:true}, ZZ:{rel:true}, AW:{aff:true}, PO:{rel:'yes',aff:true}}, extra:1};
+ const L=blankProfile('legacy'), add=achAdoptClimb(L,kept);
+ ok(add.hi===63.2,'the high mark the board measured is kept as the number it was');
+ ok(JSON.stringify(add.marks.map(x=>x.k).sort())===JSON.stringify(['seal:CH:rel','seal:CH:rit','seal:PO:aff']),'only what the board could have written moves: a station it draws, a part set true');
+ ok(add.marks.every(x=>x.at===null&&x.ev.length===1&&x.ev[0]===ACH_LEGACY),'every moved seal is undated and marked legacy, with no invented level or date');
+ L.achieve=achApply(L,add).achieve;
+ ok(achAdoptClimb(L,kept).marks.length===0,'moved once: a second read moves nothing already on the record');
+ ok(achWhy(L,'seal:CH:rel',NOW).rows[0].status==='legacy','and it says legacy when asked why');
+ ok(achAdoptClimb(L,null).marks.length===0&&achAdoptClimb(L,'x').marks.length===0,'a key with nothing readable moves nothing');
+ const v=validateProfile(JSON.parse(JSON.stringify(Object.assign(blankProfile('rt'),{achieve:L.achieve}))));
+ ok(v.ok&&JSON.stringify(v.profile.achieve)===JSON.stringify(L.achieve),'seals and the high mark round trip through the boundary');
+ ok(achHi(blankProfile('none'))===0&&JSON.stringify(achSeals(blankProfile('none')))==='{}','a record with none reads a climb not yet started');
+}
+
 g('AVF-22 · the monthly look answers continue, adjust or complete, and complete never comes due again');
 {
  const {avatarBlank,avatarDue,avatarDaysLeft,avatarReview,avatarComplete,avatarDone,AV_MONTH}=E;
