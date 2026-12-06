@@ -14704,5 +14704,46 @@ g('POINTS · one point for each of four acts, all worth the same, never taken ba
  bindStore(()=>null,()=>{});
 }
 
+/* ============================================================
+   COV-06 · NO ENGINE MODULE AT ZERO UNDER THIS FILE, 6 December.
+   The coverage command in CLAUDE.md runs this file alone, and six engine
+   modules executed nothing under it although each has its own gate: the four
+   fast ones are run here as they stand (about a second and a half together,
+   each child inheriting NODE_V8_COVERAGE, so the command sees them), and the
+   two slow ones (tests/srcmodel.js, 13 s; tests/quick-release-native-safety.js,
+   45 s) stay in their own gates, with their pure functions held here directly.
+   ============================================================ */
+g('COV-06 · the four fast module suites run from here, and srcmodel and qrgen are held directly');
+{
+ const cp=require('child_process'), pth=require('path');
+ ['valuefelt.js','source-voice-narrative.js','source-voice-charge-cycle.js','source-evidence-bus.js'].forEach(f=>{
+  const r=cp.spawnSync(process.execPath,[pth.join(__dirname,f)],{env:process.env,encoding:'utf8',timeout:60000});
+  const last=String(r.stdout||'').trim().split('\n').pop();
+  ok(r.status===0,'tests/'+f+' passes when run from here, exit '+r.status+': '+last);});
+ /* srcmodel: the name is removed on the device, before anything leaves */
+ const who=E.srcModelWho({name:'Mary Ann Lee',id:'p_abcdef123'},{email:'mal@example.org',token:'tok_0123456789abcdef'});
+ const st=E.srcModelStrip('I am Mary Ann Lee, write to mal@example.org or mary@x.com, my id p_abcdef123, call 5551234567.',who);
+ ok(!/Mary|Ann|Lee|mal@|mary@|p_abcdef123|5551234567/.test(st.text),'every name part, both emails, the id and the long number are taken out: '+st.text);
+ ok(st.removed>=7&&st.text.indexOf(E.SRC_MODEL_PH.name)>=0&&st.text.indexOf(E.SRC_MODEL_PH.email)>=0,'and each is replaced by its placeholder, '+st.removed+' removed');
+ ok(E.srcModelStrip('I keep checking every detail.',who).removed===0,'words with no name in them leave untouched');
+ ok(E.srcModelConsent({c:'yes',by:'Acme'},'Acme')==='yes'&&E.srcModelConsent({c:'yes',by:'Acme'},'Other')===''&&E.srcModelConsent({c:'no',by:'Acme'},'Other')==='no'&&E.srcModelConsent(null,'Acme')==='',
+  'a yes is a yes to the named company only; a no stays a no whoever is named');
+ const base={consent:'yes',on:true,said:true,move:'listen',text:'I am afraid.'};
+ ok(E.srcModelEligible(base)===''&&E.srcModelEligible(Object.assign({},base,{consent:''}))==='consent'&&E.srcModelEligible(Object.assign({},base,{safe:true}))==='safe'
+  &&E.srcModelEligible(Object.assign({},base,{example:true}))==='example'&&E.srcModelEligible(Object.assign({},base,{capped:true}))==='cap'&&E.srcModelEligible(Object.assign({},base,{text:'  '}))==='empty',
+  'a turn leaves only with a yes, the server on, no example, no safety door, budget left and words to send');
+ ok(E.srcModelTake('"It sits in your chest — tight."')==='It sits in your chest, tight.'&&E.srcModelTake('Hello [name].')===''&&E.srcModelTake('one\ntwo')==='',
+  'a reply loses its quotes and dashes, and is refused if it carries a placeholder back or runs to two paragraphs');
+ ok(E.srcModelLead('You said tight','Where is it?')==='You said tight. Where is it?'&&E.srcModelLead('Is it tight?','Where is it?')==='',
+  'the model line leads the app\'s own question, and a model line that asks is refused');
+ const m=E.srcModelMonth(Date.UTC(2026,11,6));
+ ok(E.srcModelCapped(E.srcModelBudget(m,0),m)&&!E.srcModelCapped(E.srcModelBudget(m,0),m+1)&&!E.srcModelCapped(E.srcModelBudget(m,3),m),'a spent month is capped, and a new month is a new budget');
+ /* qrgen: what a person wrote becomes a trigger clause, and a tail is held to the install */
+ ok(JSON.stringify(E.qrSpans('I panic when she goes quiet, and my chest goes tight.','text'))==='["when she goes quiet"]'&&E.qrSpans('anything','voice').length===0,
+  'a trigger clause runs from its opener to the punctuation, text mode only');
+ ok(E.qrTailOk('safe in my own body',true)&&!E.qrTailOk('http://x.com',true)&&!E.qrTailOk(' safe ',true)&&!E.qrTailOk('one two three four five six seven eight nine',true),
+  'a tail is refused when it is a link, untrimmed, or longer than the install\'s eight words');
+}
+
 console.log('\n===== '+P+' passed, '+F+' failed, '+XF+' expected red =====');
 process.exit(F?1:0);

@@ -273,10 +273,15 @@ const ev = async (page, fn, arg) => { try { return await page.evaluate(fn, arg);
         return { saved: RUN.saved, items: s ? s.items.length : -1, states: s ? s.items.map(function (x) { return x.state; }) : [],
           hits: relHitCount(CURP).hits, btn: document.querySelectorAll('#rel [data-relhit]').length,
           pressed: document.querySelectorAll('#rel [data-relhit][aria-pressed="true"]').length,
-          n: (document.getElementById('relhitn') || {}).textContent || null, cq: r.CQ, dq: r.DQ, log: CURP.relhit ? CURP.relhit.log.length : 0 };
+          n: (document.getElementById('relhitn') || {}).textContent || null, cq: r.CQ, dq: r.DQ, log: CURP.relhit ? CURP.relhit.log.length : 0,
+          kinds: CURP.relhit ? CURP.relhit.log.map(function (x) { return x.kind + (x.cooldown ? ':' + x.cooldown : ''); }) : [] };
       });
       ok(s0.saved && s0.items > 0 && s0.states.every(x => x === 'shown'), '8. a release that ran presents its patterns as shown, none as a hit: ' + J({ items: s0.items, states: s0.states.slice(0, 4) }));
-      ok(s0.hits === 0 && s0.log === 1, '8. and the record counts no hit for the run itself, one execute line: ' + J({ hits: s0.hits, log: s0.log }));
+      /* the rest's own outcome line (relOutcome, ui/release.js) is written
+         when the rest ends, here skipped by #relrest; it is not a decision
+         and counts nothing. So: one execute line, no decide line, no hit. */
+      ok(s0.hits === 0 && s0.kinds.filter(k => k === 'execute').length === 1 && s0.kinds.every(k => k === 'execute' || /^outcome/.test(k)),
+        '8. and the record counts no hit for the run itself, one execute line and no decision: ' + J({ hits: s0.hits, log: s0.log, kinds: s0.kinds }));
       ok(s0.btn === s0.items * 3 && s0.pressed === 0, '8. each presented pattern has Hit, Hold and Not a hit, none pressed: ' + J({ btn: s0.btn, items: s0.items }));
       ok(/^No hits marked/.test(s0.n || ''), '8. the card says no hits are marked: ' + J(s0.n));
       /* the first pattern's Hit, through the real control, twice */

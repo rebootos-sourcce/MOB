@@ -157,7 +157,7 @@ const SETUP=`window.__relSetup=function(dose,n,ids){
    t0:meterHeavyText(CURP,k0),t2:meterHeavyText(CURP,k2),sid:sid,
    v:validateProfile(JSON.parse(JSON.stringify(CURP))).ok};});
  const c9=chk('r39');
- ok(r9.rerun&&r9.j>=0,'the rerun planned the line the first run opened, '+J({rerun:r9.rerun,j:r9.j}));
+ ok(r9.rerun&&r9.j>=0,'the rerun planned the line the first run opened, '+J({rerun:r9.rerun,j:r9.j,err:r9.err}));
  c9(r9.before.indexOf(r9.k0)>=0&&r9.after.indexOf(r9.k0)<0&&r9.after.indexOf(r9.k1)<0,
   'said to the end in the rerun and left unmarked, both marks come off, '+J({before:r9.before,after:r9.after}));
  /* a guard, true before the wiring as after it: nothing came off then */

@@ -685,6 +685,11 @@ jobs:
           # and two generated tables, fixed in tests/vocab.js and
           # tools/vocab-rules.py. 17 passed, 0 failed locally in about 90 s.
           - { gate: vocab, timeout: 20, command: node tests/vocab.js }
+          # ADDED 6 December, haptics: the vibration that doubles a fitting
+          # or a release mark, only under a finger and only with the switch
+          # on (ui/sound.js buzz, buzzCan; ui/release.js relMark). Nothing
+          # held it before. 27 passed, 0 failed; two mutants fail it.
+          - { gate: haptics, timeout: 20, command: node tests/haptics.js }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

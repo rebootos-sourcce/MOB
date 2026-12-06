@@ -18,6 +18,11 @@ Checked branch heads before writing this register. All seven PRs were open and d
 
 The four inspected `gates-fast` jobs on #222/#223/#225/#226 completed successfully, as did the four inspected `gates-report (recordlink)` jobs. Overall success must not be substituted for report-only acceptance.
 
+## Status, 6 December
+
+All three pass once, solo, on the full regression night of 5 December
+([run 47556808002](https://github.com/rebootos-sourcce/MOB/actions/runs/47556808002), main `4f8a7482`), read off its table job: talksilence 61 passed / 0 failed, glassblue 239 / 0, srcconvo 135 / 0. None is closed by that: step 4 of the work order below asks for the seven-repeat run with artifacts, which is the Sunday flake hunt (nightly-gates, `41 10 * * 0`). Until it has run green on all three they stay listed, as passing and not closed.
+
 ## Open defects (none waived)
 
 ### A-001 — Talksilence: monitor quality and positive control fail

@@ -3145,7 +3145,12 @@ function srcHistoryLine(row){
   var checking=!Object.keys(storyDeclinedSeats(SRC_VERDICTS)).length&&srcCheckingHistory(row.t,record,true);
   hit=SRC_HISTORY_READ={row:row,verdictKey:verdictKey,connected:kept.length>0,checking:checking};
  }
- if(hit.connected)return ' This connects to a pattern you confirmed in an earlier entry.';
+ /* 6 December: was "This connects to a pattern you confirmed in an earlier
+    entry.", which srcVetLine holds (rules 6 and 7: "pattern" is a word the
+    person did not say), so since 4 December it was never shown or spoken
+    and the reply fell back to the picked line alone. Same fact, their own
+    act named, the shape of the checking line below. */
+ if(hit.connected)return ' You confirmed this in an earlier entry, too.';
  return hit.checking?' You’ve described checking in another entry, too.':'';
 }
 function srcPaint(){

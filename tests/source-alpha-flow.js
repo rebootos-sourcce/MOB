@@ -110,9 +110,9 @@ async function main() {
       return { text: ST_TEXT, reply: SRC_SHOWN, optedIn: SRC_HISTORY_PROFILE === CURP,
         read: !!SRC_HISTORY_READ, hushed: ST_HUSH, rows: SRC_CHAT.length };
     });
-    verify('match', landed.reply, /confirmed in an earlier entry/, JSON.stringify(landed));
-    await page.waitForFunction(() => SRC_VOICE.said.includes('confirmed in an earlier entry') && !ST_HUSH);
-    verify('ok', voice.some(line => line.includes('confirmed in an earlier entry')), JSON.stringify(voice));
+    verify('match', landed.reply, /confirmed this in an earlier entry/, JSON.stringify(landed));
+    await page.waitForFunction(() => SRC_VOICE.said.includes('confirmed this in an earlier entry') && !ST_HUSH);
+    verify('ok', voice.some(line => line.includes('confirmed this in an earlier entry')), JSON.stringify(voice));
     console.log('Opted-in graph lookup and voice reply passed, ' + (Date.now() - voiceStart) + ' ms through test speech');
 
     const revoke = await page.evaluate(async () => {
@@ -128,7 +128,7 @@ async function main() {
         document.getElementById('srchistory').click();
         pending({ ok: true, blob: new Blob(['test audio']) });
         const oldPlayed = await played;
-        const histories = SRC_CHAT.filter(row => row.historyGrant || (row.q || '').includes('confirmed in an earlier entry'));
+        const histories = SRC_CHAT.filter(row => row.historyGrant || (row.q || '').includes('confirmed this in an earlier entry'));
         const caption = document.getElementById('srcsay').textContent;
         const oldRead = srcHistoryEntries().length;
         document.getElementById('srchistory').click();
@@ -143,7 +143,7 @@ async function main() {
     verify('equal', revoke.rows, 0);
     verify('equal', revoke.oldRead, 0);
     verify('equal', revoke.sameGrant, false);
-    verify('ok', !revoke.caption.includes('confirmed in an earlier entry'));
+    verify('ok', !revoke.caption.includes('confirmed this in an earlier entry'));
 
     await page.locator('[data-srcv="fix"][data-seat="root"]').click();
     await page.locator('#srcvfix').fill('I felt cornered and wanted a choice.');

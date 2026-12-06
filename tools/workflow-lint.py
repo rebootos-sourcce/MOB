@@ -295,6 +295,8 @@ BROWSER = {
 # The Field background answering to coherence, 6 December (the board's own
 # 14 November ask). Real Chromium gate, same R2 registry rule as achclimb.
     'fieldwash':     ('node tests/fieldwash.js', 20),
+# Haptics, 6 December. Report only until three green runs.
+    'haptics':       ('node tests/haptics.js', 20),
 }
 # THE DAY SMOKE SET, each one mutation-tested in BREAKS so a refactor cannot
 # silently return it to report only. OVERRIDDEN, 2 December, his words: "we'll

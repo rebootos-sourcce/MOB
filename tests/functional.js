@@ -3688,7 +3688,7 @@ console.log('\n=== the bar is the loop\'s four sections over a row of tabs, and 
   out.searched={tab:S.tab===TAB.KNOW, q:KB_Q, closed:!document.getElementById('srch').classList.contains('open')};
   KB_Q=''; setTab(TAB.FIELD); await wait();
   return out;});
- ok(nav.tab==='{"STORY":0,"SUMMARY":1,"FIELD":2,"ENERGY":3,"ANALYTICS":4,"INTAKE":5,"KNOW":6,"GAMES":7,"COMPASS":8,"SETTINGS":9,"RITUAL":10,"MASKS":11,"PRACTITIONER":12,"QUESTIONS":13,"ACCOUNT":14,"IMPRINTS":15,"ENERGETICS":16}',
+ ok(nav.tab==='{"STORY":0,"SUMMARY":1,"FIELD":2,"ENERGY":3,"ANALYTICS":4,"INTAKE":5,"KNOW":6,"GAMES":7,"COMPASS":8,"SETTINGS":9,"RITUAL":10,"MASKS":11,"PRACTITIONER":12,"QUESTIONS":13,"ACCOUNT":14,"IMPRINTS":15,"ENERGETICS":16,"REFLECT":17}',
   'every identity integer holds its value, '+nav.tab);
  ok(JSON.stringify(nav.loopKeys)==='["discover","play","flow","embody"]'&&JSON.stringify(nav.shownKeys)===JSON.stringify(nav.loopKeys),
   'the first tier is discover, play, flow, embody, in his order, and with practitioner mode off those four are all the bar shows, '+JSON.stringify(nav.shownKeys));
@@ -3717,8 +3717,11 @@ console.log('\n=== the bar is the loop\'s four sections over a row of tabs, and 
  /* DISCOVER IS TWO DOORS, 27 November, his ruling: Journal and Imprints.
     The 23 October one door, named Discover and marked as the section's own,
     is what this replaced; the Journal keeps integer 0 and is still home. */
- ok(nav.discover.def==='0:Story:,17:Reflect:,15:Imprints:'&&nav.discover.btn==='0:Story:,17:Reflect:,15:Imprints:'&&nav.discover.home===0,
-  '4 December: Discover has three doors, Story, Reflect, then Imprints, none marked as the section\'s own, in the engine and the markup, and Story is where the app opens, '+JSON.stringify(nav.discover));
+ /* 5 December (672906e), his words: "I never asked for you to do that.
+    Change it back to journal." Integer 17 keeps its fold onto Story; only
+    the word on its door is Journal again. */
+ ok(nav.discover.def==='0:Story:,17:Journal:,15:Imprints:'&&nav.discover.btn==='0:Story:,17:Journal:,15:Imprints:'&&nav.discover.home===0,
+  '5 December: Discover has three doors, Story, Journal, then Imprints, none marked as the section\'s own, in the engine and the markup, and Story is where the app opens, '+JSON.stringify(nav.discover));
  /* OVERRIDDEN, 4 December, his words: "we're going to have a new tab called
     Story." The 23 October ruling held here was "we're removing the word
     Story"; the word is back on exactly one door, integer 0, and the Discover
@@ -5033,8 +5036,10 @@ ok(/On\s*Tier two/.test(plan.two)&&/580 of 800 left this month/.test(plan.two),
 /* SIGHT BY TIER, ruled 1 October, reversing "sight is not for sale". The
    sheet says what this plan shows, off SIGHT, and so it is the table's own
    sentence for tier two: saboteurs and complexes. */
-ok(/You can see\s*your own reading, with saboteurs and complexes/.test(plan.two),
- 'a tier two sheet says what tier two shows: your own reading, with saboteurs and complexes');
+/* and since 5 December (c7e0dec, Avatar Stage 3a) the torus is a tier two
+   layer in SIGHT, so the table's own sentence names it too */
+ok(/You can see\s*your own reading, with saboteurs, complexes and the torus/.test(plan.two),
+ 'a tier two sheet says what tier two shows: your own reading, with saboteurs, complexes and the torus');
 ok(!/You can see\s*everything/.test(plan.two)&&!/You can see\s*everything/.test(plan.free),
  'and nothing says everything, which was true only while sight was not for sale');
 ok(/You can see\s*your own reading, without what is running it/.test(plan.free),
@@ -5269,9 +5274,12 @@ ok(!/\b(level|rank|better|worse|behind|lower|beginner|advanced|mastery)\b/i.test
    things the owner asked the upgrades page for on 1 October. */
 ok(/Your tier\s*Free/.test(tiers.text)&&/You see your own reading, without what is running it/.test(tiers.text),
  'the page says first which tier the person has and what it shows: '+tiers.text.slice(0,260));
-ok(/Unlocks saboteurs/.test(tiers.rowSees.one||'')&&/Unlocks complexes/.test(tiers.rowSees.two||'')
- &&/Unlocks hyper complexes, super complexes and the registers/.test(tiers.rowSees.three||'')
- &&/Shows everything the tier below shows/.test(tiers.rowSees.four||''),
+/* since 5 December (c7e0dec, Avatar Stage 3a) SIGHT carries the torus on
+   tier two, the auric field on tier three and the energy body on tier four,
+   so tier four unlocks a layer of its own rather than repeating the tier below */
+ok(/Unlocks saboteurs\.$/.test(tiers.rowSees.one||'')&&/Unlocks complexes and the torus\.$/.test(tiers.rowSees.two||'')
+ &&/Unlocks hyper complexes, super complexes, the registers and the auric field\.$/.test(tiers.rowSees.three||'')
+ &&/Unlocks the energy body\.$/.test(tiers.rowSees.four||''),
  'every other tier says what it unlocks to see, off the table: '+JSON.stringify(tiers.rowSees));
 ok(/Does not show saboteurs, complexes, hyper complexes and super complexes/.test(tiers.rowSees.free||''),
  'and free says what it leaves out');
