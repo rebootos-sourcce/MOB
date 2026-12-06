@@ -538,10 +538,10 @@ if(typeof module!=='undefined'&&module.exports){
                   LAWREC:LAWREC, lawRecHas:lawRecHas, lawRecOf:lawRecOf, lawInYou:lawInYou,
                   lawDomainOf:lawDomainOf, traceLawJoin:traceLawJoin,
   /* the depth registry, engine/depthreg.js, 6 December: a record by its key
-     and a key from a reading entry. RECDEPTH_SCOPED is the generated draft
-     table; RECDEPTH is read through depthRegTables only, because it is
-     another seat's module and may not be in the build this was cut from. */
-                  RECDEPTH_SCOPED:RECDEPTH_SCOPED, depthRegTables:depthRegTables, depthRegCollide:depthRegCollide,
+     and a key from a reading entry. Neither table is exported, the rule
+     tests/recdepth.js RD4 already held for RECDEPTH: both are reached only
+     through these lookups, which say draft on every answer. */
+                  depthRegTables:depthRegTables, depthRegCollide:depthRegCollide,
                   depthRegHas:depthRegHas, depthRegOf:depthRegOf, depthRegKeyOf:depthRegKeyOf,
   /* util */      clamp:clamp, leaves:(typeof leaves==='function'?leaves:null)
  };

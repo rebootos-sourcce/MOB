@@ -16,8 +16,8 @@
    tools/records.js now reads beside RECDEPTH.
 
    WHY A SECOND TABLE AND NOT RECDEPTH. RECDEPTH is the Fetters and named
-   Saboteurs layer another seat is building in engine/data/recdepth.js, hand
-   written and on its own branch. Two modules declaring one const is a parse
+   Saboteurs layer another seat wrote by hand in engine/data/recdepth.js,
+   merged the same day as 52767c78. Two modules declaring one const is a parse
    error that takes every later module with it, and a generated file folded
    into a hand written one is overwritten on the next build. So the two keep
    their own names and records.js reads both, refusing a key in both, which

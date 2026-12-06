@@ -213,6 +213,16 @@ NOT_COPY = (
      'reference and never as copy (engine/data/canonrec.js). The names and '
      'members the graph join and the Source AI catalogue read stay under '
      'every gate'),
+    ('RECDEPTH', (),
+     'the depth records, 6 December (engine/data/recdepth.js): a four pass '
+     'research record per child fetter and per named saboteur, quoting the '
+     'book, the engine\'s tables and canon.json word for word, with the '
+     'clinical words and address serials those sources use, written for the '
+     'owner and a reviewer and never for a person. The whole table is set '
+     'aside, by the closure rule below: nothing names it outside its own '
+     'declaration and the lookups in engine/depthreg.js, so no string in it '
+     'can reach a screen. The day a renderer reads it, the rule lapses and '
+     'every line is copy again'),
     ('RECDEPTH_SCOPED', (),
      'the scoped depth drafts, 6 December (engine/data/recdepth_scoped.js, '
      'generated from records/depth/ by tools/build-recdepth-scoped.js): a four '
@@ -225,10 +235,21 @@ NOT_COPY = (
      'and every line is copy again'),
 )
 NOT_COPY_ROUTES = {
-    # RECDEPTH_SCOPED leaves its file only through the four lookups in
-    # engine/depthreg.js, which call each other and nothing else. A caller of
-    # any of them under atuned_src lapses the rule, by design: that caller is
-    # the first reader, and it has to be named here with a reason.
+    # RECDEPTH and RECDEPTH_SCOPED leave their files only through the four
+    # lookups in engine/depthreg.js, which call each other and nothing else.
+    # RECDEPTH had no route at all until 6 December, when the one registry
+    # lookup for both depth tables was added; it is the same four names for
+    # both, so the two tables are held one way. A caller of any of them under
+    # atuned_src lapses both rules, by design: that caller is the first
+    # reader, and it has to be named here with a reason. tests/recdepth.js
+    # RD4 holds the same line for RECDEPTH from the other side.
+    'RECDEPTH': (
+        ('depthRegTables', 'the depth tables this build carries, read by the '
+         'three below'),
+        ('depthRegCollide', 'the keys carried by two tables, for the gate'),
+        ('depthRegHas', 'whether a key has a record'),
+        ('depthRegOf', 'one whole record by its key, a copy, marked draft'),
+    ),
     'RECDEPTH_SCOPED': (
         ('depthRegTables', 'the depth tables this build carries, read by the '
          'three below'),

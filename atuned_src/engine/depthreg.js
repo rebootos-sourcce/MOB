@@ -1,7 +1,7 @@
 /* ============================================================
    THE DEPTH REGISTRY, LOOKED UP BY IDENTITY. 6 December. The records are
-   RECDEPTH (engine/data/recdepth.js, the Fetters and named Saboteurs, when
-   that layer is in the build) and RECDEPTH_SCOPED
+   RECDEPTH (engine/data/recdepth.js, the Fetters and named Saboteurs,
+   written by hand) and RECDEPTH_SCOPED
    (engine/data/recdepth_scoped.js, generated from records/depth/ by
    tools/build-recdepth-scoped.js).
 

@@ -33,6 +33,7 @@ engine/data/crisis.js
 engine/data/registers.js
 engine/data/canonrec.js
 engine/data/lawrec.js
+engine/data/recdepth.js
 engine/data/recdepth_scoped.js
 engine/data/codes.js
 engine/data/safe.js

@@ -8395,6 +8395,10 @@ require('./canonregistry.js')(E,ok,g);
 /* the law records, engine/data/lawrec.js and engine/lawrec.js, 6 December:
    one cited record per universal law and its join to the graph */
 require('./lawrec.js')(E,ok,g);
+/* the depth records, engine/data/recdepth.js, 6 December: the first layer of
+   the owner's four depth pass, the child fetters and the named saboteurs. Its
+   own file, reporting through this one's ok() */
+require('./recdepth.js')(E,ok,g);
 /* the loop read over it, engine/loop.js: the one read of the graph a screen
    asks. Its own file, reporting through this one's ok() */
 require('./loop.js')(E,ok,g);
@@ -14752,10 +14756,17 @@ g('DEPTH-REG · a reading entry finds its depth record by identity, and every an
    family, never by a display name. Asserted on real readings, the roster and
    a field driven hard enough to overshoot, so the walk is never empty. */
 {
- ok(E.depthRegTables().some(t=>t.nm==='RECDEPTH_SCOPED')&&E.depthRegCollide().length===0,
-  'the scoped draft table is in the build, and no key is carried by two depth tables');
+ ok(E.depthRegTables().map(t=>t.nm).join()==='RECDEPTH,RECDEPTH_SCOPED'&&E.depthRegCollide().length===0&&E.RECDEPTH_SCOPED===undefined,
+  'both depth tables are in the build, no key is carried by two, and neither is exported but through the lookups');
+ /* RECDEPTH is the Fetters and named Saboteurs layer: a named saboteur a
+    reading holds finds its record there, and still answers draft */
+ const nm=E.depthRegOf('sab:S06'), ax=E.depthRegOf('axis:Fear');
+ ok(nm&&nm.table==='RECDEPTH'&&nm.draft&&ax&&ax.table==='RECDEPTH'&&ax.draft,'a named saboteur and a child fetter are found in RECDEPTH, as drafts');
  ok(E.depthRegOf('no such key')===null&&E.depthRegOf(42)===null&&E.depthRegKeyOf(null)===null&&E.depthRegKeyOf({kind:'cx',nm:'A + B'})===null,
   'an unknown key, a non string, no entry and a complex, which the registry has no category for, all answer null');
+ ok(E.depthRegKeyOf({kind:'sab',nm:'No Such Voice'})===null&&E.depthRegKeyOf({kind:'hy',nm:'No Such Family'})===null
+  &&E.depthRegKeyOf({kind:'hy',nm:'No Such Pole',over:true})===null&&E.depthRegKeyOf({kind:'sup',nm:'A / B',named:'No Such Step'})===null,
+  'a name the codes, HCX_LIB, FAM_POLE or DESCENT do not carry keys to nothing, never to a guess');
  const runs=[];
  PEOPLE.forEach(p=>{Object.keys(S.addr).forEach(k=>{delete S.addr[k];});
   S.doms=p.doms?p.doms.slice():[p.dom]; S.arcs=p.arcs?p.arcs.slice():[p.a1,p.a2];
@@ -14770,20 +14781,21 @@ g('DEPTH-REG · a reading entry finds its depth record by identity, and every an
  const lost=[], wrong=[];
  ents.forEach(o=>{
   const k=E.depthRegKeyOf(o);
-  if(o.kind==='sab'&&!o.over&&!o.unnamed){kinds.sab++; if(!/^sab:S\d\d$/.test(k||''))wrong.push(o.nm+' -> '+k); return;}
+  if(o.kind==='sab'&&!o.over&&!o.unnamed){kinds.sab++; const r=E.depthRegOf(k);
+   if(!/^sab:S\d\d$/.test(k||'')||!r||r.table!=='RECDEPTH'||!r.draft)wrong.push(o.nm+' -> '+k+' '+(r&&r.table)); return;}
   if(o.kind==='sab')kinds[o.over?'over':'sab']++; if(o.kind==='hy')kinds[o.over?'hyo':'hy']++;
-  /* a named saboteur is RECDEPTH's scope; everything else the reading holds
-     is one of the seven scoped categories and must find its draft */
+  /* a named saboteur is RECDEPTH's, found above; everything else the
+     reading holds is one of the seven scoped categories */
   const d=E.depthRegOf(k);
   if(!d)lost.push(o.nm+' -> '+k); else if(!d.draft||d.approved||d.table!=='RECDEPTH_SCOPED')wrong.push(o.nm+' answered as '+JSON.stringify({table:d.table,draft:d.draft}));});
  ok(kinds.sab&&kinds.over&&kinds.hy&&kinds.hyo,'the walk holds every entry kind it keys: '+JSON.stringify(kinds));
  ok(!lost.length,'every generated saboteur, overshot and hyper complex a reading holds finds its record'+(lost.length?': not '+lost.slice(0,5).join(', '):''));
- ok(!wrong.length,'a named saboteur keys to its SABDEF code, and every record found answers draft from RECDEPTH_SCOPED'+(wrong.length?': '+wrong.slice(0,5).join(', '):''));
+ ok(!wrong.length,'a named saboteur keys to its SABDEF code and is found in RECDEPTH, and every other record answers draft from RECDEPTH_SCOPED'+(wrong.length?': '+wrong.slice(0,5).join(', '):''));
  /* a copy, never the table: a caller that edits what it was handed edits nothing */
  const a=E.depthRegOf('hcx:Collapse'); a.rec.d1.definition='changed';
  ok(E.depthRegOf('hcx:Collapse').rec.d1.definition!=='changed','depthRegOf hands out a copy');
  /* approval is the three fields judgeDepth asks for, and never ownerApproved alone */
- const T=E.RECDEPTH_SCOPED, base=JSON.parse(JSON.stringify(T['hcx:Collapse']));
+ const T=E.depthRegTables().filter(t=>t.nm==='RECDEPTH_SCOPED')[0].t, base=JSON.parse(JSON.stringify(T['hcx:Collapse']));
  T['zz:probe']=Object.assign({},base,{ownerApproved:true});
  const half=E.depthRegOf('zz:probe');
  T['zz:probe']=Object.assign({},base,{ownerApproved:true,reviewState:'owner-approved',approvedBy:'owner',approvedOn:'2026-12-06'});
