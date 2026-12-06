@@ -14381,6 +14381,46 @@ g('CA-10 · receipts on the record: absent until written, append only, refused b
  } finally { ACH_SOURCES.splice(ACH_SOURCES.indexOf(src),1); }
 }
 
+g('CA-11 · a level reached writes a receipt that never goes dark; the badge keeps it, the CQ point follows the live days');
+{
+ const {achSettle,achApply,achWhy,chalLevelKept,chalLevel,chalPoints,chalRows,CHAL_RULES,CHAL_RULE,pracDay,
+        blankProfile,pImport,pSave,bindStore,PKEY}=E;
+ const mem={}; bindStore(k=>mem[k]===undefined?null:mem[k],(k,v)=>{mem[k]=String(v);},k=>{delete mem[k];});
+ const T=CHAL_RULES[CHAL_RULE], NOW=Date.parse('2026-12-05T12:00:00Z'), today=pracDay(NOW), stamp=new Date(NOW).toISOString();
+ const run=(n,end)=>Array.from({length:n},(_,i)=>end-n+1+i), ID='ch:cf:Fear';
+ const p=blankProfile('levels'); p.practice.chal=[{id:ID,did:run(T[0]-1,today)}];
+ ok(achSettle(p,NOW).marks.length===0,'a day short of level one is owed no receipt');
+ p.practice.chal=[{id:ID,did:run(T[0],today)}];
+ const s1=achSettle(p,NOW).marks;
+ ok(s1.length===1&&s1[0].k==='lv:1:'+ID&&s1[0].v===CHAL_RULE,'the day that crosses level one is owed lv:1, under the rule it was earned by');
+ ok(s1[0].at===stamp,'a crossing made today is dated now');
+ ok(s1[0].ev.length===T[0]&&s1[0].ev.every(e=>/^day:\d+:ch:cf:Fear$/.test(e)),'its evidence is the days that made it');
+ const old=blankProfile('older levels'); old.practice.chal=[{id:ID,did:run(T[1],today-3)}];
+ ok(achSettle(old,NOW).marks.every(x=>x.at===null)&&achSettle(old,NOW).marks.length===2,'levels already reached on an older record are written undated, never given an invented moment');
+ const a=achApply(p,{marks:s1}); p.achieve=a.achieve;
+ ok(achSettle(p,NOW).marks.length===0,'settling again owes nothing');
+ /* a day taken back */
+ p.practice.chal=[{id:ID,did:run(T[0]-1,today-1)}];
+ ok(chalLevel(chalRows(p)[0])===0&&chalLevelKept(p,ID)===1,'a day taken back: the live level falls to 0 and the badge stays at 1');
+ ok(chalPoints(p)===0,'and the coherence point follows the live days, so the reading stays honest');
+ const w=achWhy(p,'lv:1:'+ID,NOW);
+ ok(w.kind==='level'&&w.rows.filter(r=>r.status==='removed').length===1&&w.rows.filter(r=>r.status==='present').length===T[0]-1,
+  'the receipt says which day is no longer on the record rather than hiding it');
+ const full=blankProfile('full'); full.practice.chal=[{id:ID,did:run(T[T.length-1]+30,today)}];
+ const sf=achSettle(full,NOW).marks;
+ ok(sf.length===T.length&&!sf.some(x=>/^lv:6/.test(x.k)),'a full challenge owes five receipts and never a sixth');
+ ok(chalLevelKept(blankProfile('none'),ID)===0,'nothing on the record, nothing kept');
+ /* through the real save */
+ const rec=pImport(JSON.stringify(blankProfile('level save')));
+ rec.practice.chal=[{id:ID,did:run(T[0],pracDay(Date.now()))}];
+ ok(pSave(),'the save lands');
+ const disk=()=>JSON.parse(mem[PKEY]).find(x=>x.id===rec.id);
+ ok(disk().achieve&&disk().achieve.marks.some(x=>x.k==='lv:1:'+ID),'the save that crossed level one wrote its receipt to disk');
+ rec.practice.chal=[{id:ID,did:run(T[0]-1,pracDay(Date.now())-1)}];
+ ok(pSave()&&disk().achieve.marks.some(x=>x.k==='lv:1:'+ID),'a day taken back and saved leaves the receipt on disk');
+ ok(chalLevelKept(rec,ID)===1,'and the badge still reads level one');
+}
+
 g('AVF-22 · the monthly look answers continue, adjust or complete, and complete never comes due again');
 {
  const {avatarBlank,avatarDue,avatarDaysLeft,avatarReview,avatarComplete,avatarDone,AV_MONTH}=E;

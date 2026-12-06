@@ -80,6 +80,13 @@ const ok=(c,m)=>{if(c){P++;console.log('  ok    '+m);}else{F++;console.log('  FA
  await t2.click(); await p.waitForTimeout(800);
  const back=await read();
  ok(back.days===before.days&&Math.abs(back.cq-before.cq)<1e-9,'pressed again it comes off: days '+back.days+', CQ '+back.cq.toFixed(4));
+ /* AND THE RING STAYS CLOSED (ca-11): the level's receipt was written by the
+    save that crossed it, so the day taken back took the point and not the
+    ring. The live level here is 0, so a tile reading only the days draws none. */
+ const lv2=await p.evaluate(id=>{const t=document.querySelector('.rv-tchal [data-act="did"][data-id="'+id+'"]');
+  const tile=t&&t.closest('.rv-tchal'); const L=tile&&tile.querySelector('.rv-lv');
+  return L?L.querySelectorAll('.rv-lvon').length:null;},id);
+ ok(lv2===1,'the ring the level closed stays closed after the day is taken back: '+lv2);
  /* a worked example: refused by name, nothing written */
  const ex=await p.evaluate(()=>{const e=PROFILES.length; const was=CURP;
   const r=(typeof ritChalMark==='function')?(()=>{const sw=S.who; S.who=1; const x=ritChalMark('cf:Fear'); S.who=sw; return x;})():null;

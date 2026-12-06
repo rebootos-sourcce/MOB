@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4165 71c4a1c9 2026-12-06 07:44"><head><meta charset="utf-8">
+<html lang="en" data-build="v4166 2946f3ce 2026-12-06 07:58"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -58349,6 +58349,53 @@ function achTry(p,now){
   if(!r.ok){achBack(p,held); return {wrote:0, errs:r.errs};}
   p.achieve=r.achieve; return {wrote:add.marks.length};}
  catch(e){achBack(p,held); return null;}}
+/* ============================================================
+   A LEVEL REACHED NEVER GOES DARK, ca-11. His D04 in the V3 handoff: an
+   earned level stays lit. Until tonight a level was only read off the done
+   days, so a day taken back took the level back with it. Now the save that
+   crosses a level writes its receipt, lv:<level>:<challenge id>, and the
+   badge reads the receipt.
+
+   THE TEAM'S PICK, flagged on the board for him to catch live: the badge
+   follows the receipt and the coherence point does not. chalPoints and
+   chalLift (engine/compute.js) still read the live done days, so a day
+   taken back takes its CQ point back while the ring it lit stays lit. CQ is
+   a reading, and a reading that kept a point for a day no longer on the
+   record would be a reading of nothing. The ring is a thing he said is
+   earned and kept.
+
+   A receipt is dated only when the day that crossed the level is the day
+   it is written, which is every crossing a press makes. A level already
+   reached on an older record is written undated, never given an invented
+   moment, and its days are its evidence either way.
+   ============================================================ */
+/* the level rule a challenge reads: the current one. ca-13 pins the rule a
+   challenge was chosen under and replaces this body. */
+function achRuleOf(p,id){return CHAL_RULE;}
+function achLevelSource(p,now,have){
+ var out=[], today=pracDay(now), stamp=new Date(now).toISOString();
+ chalRows(p).forEach(function(r){
+  var rule=achRuleOf(p,r.id), at=chalAt(rule);
+  var did=r.did.filter(function(d){return pracSoon(d,today);}).sort(function(a,b){return a-b;});
+  for(var L=1;L<=chalLevelOfDays(did.length,rule);L++){
+   var k='lv:'+L+':'+r.id; if(have[k])continue;
+   var upto=did.slice(0,at[L-1]), cross=upto[upto.length-1];
+   out.push({k:k, at:cross===today?stamp:null, v:rule,
+    ev:upto.map(function(d){return 'day:'+d+':'+r.id;})});}});
+ return out;}
+ACH_SOURCES.push(achLevelSource);
+/* a day's evidence is present while that day is still on that challenge */
+ACH_EVIDENCE.day=function(p,id){
+ var m=/^day:(\d+):(ch:.+)$/.exec(id); if(!m)return false;
+ return chalRows(p).some(function(r){return r.id===m[2]&&r.did.indexOf(+m[1])>=0;});};
+/* THE LEVEL A BADGE SHOWS: the higher of the live level and the highest
+   level a receipt holds. The coherence point is never read from here. */
+function chalLevelKept(p,id){
+ var r=chalRows(p).filter(function(x){return x.id===id;})[0];
+ var lv=chalLevel(r,achRuleOf(p,id));
+ ((p&&p.achieve&&p.achieve.marks)||[]).forEach(function(x){
+  var m=x&&/^lv:([1-9]):(ch:.+)$/.exec(x.k); if(m&&m[2]===id&&+m[1]>lv)lv=+m[1];});
+ return Math.min(CHAL_LEVELS,lv);}
 if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
  XW_LABELS:XW_LABELS, XW_RESEARCH:XW_RESEARCH, xwRows:xwRows, xwOf:xwOf, xwIsChallenge:xwIsChallenge,
  xwSabId:xwSabId, xwFetterId:xwFetterId, xwStationId:xwStationId, xwStationKeys:xwStationKeys,
@@ -58363,7 +58410,9 @@ if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
  ACH_V:ACH_V, ACH_CAP:ACH_CAP, ACH_LEGACY:ACH_LEGACY, ACH_NEVER:ACH_NEVER, ACH_SOURCES:ACH_SOURCES,
  ACH_EVIDENCE:ACH_EVIDENCE, achBlank:achBlank, achKind:achKind, achValidate:achValidate,
  achApply:achApply, achHas:achHas, achSettle:achSettle, achWhy:achWhy,
- achHold:achHold, achBack:achBack, achTry:achTry});
+ achHold:achHold, achBack:achBack, achTry:achTry,
+ /* level receipts, ca-11 */
+ achRuleOf:achRuleOf, achLevelSource:achLevelSource, chalLevelKept:chalLevelKept});
 
 try{window.__at&&window.__at('engine/achieve.js');}catch(e){}
 /* ============================================================
@@ -105602,10 +105651,12 @@ function ritChalMark(id){
  ritRender(); return true;}
 /* the five levels a challenge climbs, as rings: one closed for each level,
    in the challenge's own colour, with the level named for a screen reader
-   and its meaning on hover and tap (gloss.js, Level) */
+   and its meaning on hover and tap (gloss.js, Level). A ring once closed
+   stays closed (ca-11): it reads the level's receipt through chalLevelKept,
+   so a day taken back takes its coherence point and never the ring. */
 function ritLevelHtml(id,col){
  var r=(typeof chalRows==='function'&&CURP)?chalRows(CURP).filter(function(x){return x.id==='ch:'+id;})[0]:null;
- var lv=chalLevel(r), dots='';
+ var lv=(typeof chalLevelKept==='function'&&CURP)?chalLevelKept(CURP,'ch:'+id):chalLevel(r), dots='';
  for(var i=0;i<CHAL_LEVELS;i++)dots+='<circle cx="'+(6+i*12)+'" cy="6" r="4" class="rv-lvd'+(i<lv?' rv-lvon':'')+'"'+(i<lv?' style="stroke:'+col+'"':'')+'/>';
  return '<span class="rv-lv" role="img" aria-label="Level '+lv+' of '+CHAL_LEVELS+'"'
   +(typeof unpAttr==='function'?unpAttr('Level','challenge'):'')+'>'
@@ -133518,5 +133569,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="010031493"></div>
+<div id="eof" hidden data-len="010034537"></div>
 </body></html>
