@@ -23,10 +23,6 @@
 const fs=require('fs'), zlib=require('zlib'), path=require('path');
 const ROOT=path.join(__dirname,'..');
 
-/* THE PAGE, AS A FUNCTION OF THE BYTES IT CARRIES, 16 October, so
-   tools/products.js can rebuild the wrapper around a committed payload and
-   compare it with the committed file without writing anything. The command
-   line below is unchanged. */
 /* BASE 85, NOT BASE 64, 6 December. The owner ruled the download under
    2,000,000 bytes, and on 7418639 it was 2,240,171: the gzip was 1,677,494 of
    that and base64's four characters for every three bytes added about 559 KB,
@@ -82,8 +78,47 @@ function dec85(B){
  return u;
 }
 
-function packPage(raw){
-const gz=zlib.gzipSync(raw,{level:9});
+/* ZOPFLI WRITES THE GZIP, 6 December, because base 85, the indentation and
+   the dead code together still left the file at 2,021,039 bytes against the
+   owner's 2,000,000. Zopfli is an encoder, not a format: it searches harder
+   for the same deflate stream zlib writes, so DecompressionStream('gzip')
+   reads it unchanged and nothing in the page moves. Measured on the slim
+   build that day: zlib level 9 1,608,972 bytes, zopfli at 5 iterations
+   1,536,069 in about eight seconds. 15 iterations bought 400 bytes more for
+   twice the time.
+
+   It is the Python package (pip install zopfli==0.4.3), since slim.py
+   already makes Python a build requirement and there is no zopfli in node.
+   WITHOUT IT THE PACK STILL WORKS AND SAYS SO: zlib writes the payload, a
+   line on stderr names what is missing and what it costs, and the ceiling in
+   tools/products.js fails a committed file that came out over. Never a
+   silent fallback that ships a bigger file than the one measured.
+
+   Either way the stream is inflated again here and compared with the input
+   before a byte of it is used, so an encoder fault is a refused build and
+   not a page that opens to "did not inflate". */
+function gzipBest(raw){
+ const r=require('child_process').spawnSync('python3',['-c',
+  'import sys,zopfli.gzip as z;sys.stdout.buffer.write(z.compress(sys.stdin.buffer.read(),numiterations=5))'],
+  {input:raw,maxBuffer:1<<28});
+ let gz, by='zopfli';
+ if(r.status===0&&r.stdout&&r.stdout.length){ gz=r.stdout; }
+ else{
+  gz=zlib.gzipSync(raw,{level:9}); by='zlib';
+  process.stderr.write('  pack: zopfli is not installed (python3 -m pip install zopfli==0.4.3), so zlib wrote this payload, '
+   +'about 4.5 percent larger. tools/products.js holds the committed file to its ceiling.\n');
+ }
+ if(!zlib.gunzipSync(gz).equals(raw))throw new Error(by+' wrote a gzip stream that does not inflate back to its input');
+ return gz;
+}
+
+/* THE PAGE, AS A FUNCTION OF THE BYTES IT CARRIES, 16 October, so
+   tools/products.js can rebuild the wrapper around a committed payload and
+   compare it with the committed file without writing anything. The command
+   line below is unchanged. A caller holding the gzip already passes it, so
+   rebuilding a wrapper does not cost a zopfli run. */
+function packPage(raw,gzGiven){
+const gz=gzGiven||gzipBest(raw);
 const pay=enc85(gz);
 
 /* the stamp the guard already reads, carried on the outer page too, so a

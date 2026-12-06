@@ -109,8 +109,9 @@ function unpack(page) {
   if (len === undefined || b === undefined) return { err: 'it has no LEN or no payload, so it is not a page tools/pack.js wrote' };
   if (b.length !== +len) return { err: 'its payload is ' + b.length + ' characters and it states ' + len + ', so it is cut' };
   let html;
-  try { html = zlib.gunzipSync(Buffer.from(dec85(b))); } catch (e) { return { err: 'its payload does not inflate: ' + e.message }; }
-  return { outer: stampOf(page), html: html };
+  let gz;
+  try { gz = Buffer.from(dec85(b)); html = zlib.gunzipSync(gz); } catch (e) { return { err: 'its payload does not inflate: ' + e.message }; }
+  return { outer: stampOf(page), html: html, gz: gz };
 }
 const blank = page => page.replace(/var LEN=\d+;/, 'var LEN=0;').replace(/var B="[^"]*";/, 'var B="";');
 
@@ -134,15 +135,25 @@ function judgeSource(committed, fresh) {
   if (norm(committed) !== norm(fresh)) f.push('source.html does not match a fresh build of its source, stamp aside, ' + firstDiff(norm(committed), norm(fresh)) + '. ' + FIX);
   return f;
 }
+/* THE DOWNLOAD HAS A CEILING, 6 December. The owner ruled the packed file
+   under 2,000,000 bytes. It had grown to 2,240,171 with nothing to say so,
+   because no gate measured it: every check here held what was inside the
+   file and none held how big the file was. Bytes on disk, which is what a
+   download, a mail attachment and a chat upload count. A number the owner
+   ruled, not a measurement, so it does not move when the build grows: the
+   build has to come back under it. */
+const PACKED_MAX = 2000000;
 function judgePacked(packed, source) {
   if (packed === null) return ['atuned-packed.html is not committed.'];
+  const bytes = Buffer.byteLength(packed, 'utf8');
+  if (bytes > PACKED_MAX) return ['atuned-packed.html is ' + bytes.toLocaleString('en') + ' bytes, over the owner\'s ceiling of ' + PACKED_MAX.toLocaleString('en') + ' by ' + (bytes - PACKED_MAX).toLocaleString('en') + '. Is zopfli installed (python3 -m pip install zopfli==0.4.3)? If it is, the build itself grew and has to come back under.'];
   const u = unpack(packed);
   if (u.err) return ['atuned-packed.html: ' + u.err + '. ' + FIX];
   const f = [], inner = stampOf(u.html.toString('utf8')), want = stampOf(source || '');
   if (!inner) f.push('atuned-packed.html inflates to a page with no data-build stamp.');
   else if (inner !== want) f.push('atuned-packed.html inflates to build "' + inner + '" and the committed source.html is "' + want + '", so the file handed to the owner is not this build. ' + FIX);
   if (u.outer !== inner) f.push('atuned-packed.html says "' + u.outer + '" on its outer page and "' + inner + '" inside.');
-  const again = packPage(u.html).page;
+  const again = packPage(u.html, u.gz).page;
   if (blank(again) !== blank(packed)) f.push('atuned-packed.html is not the page tools/pack.js wraps around its own payload today, ' + firstDiff(blank(packed), blank(again)) + '. ' + FIX);
   return f;
 }
@@ -232,6 +243,11 @@ function selfTest() {
   const S1 = 'v10 abc1234 2026-10-16 07:00', S2 = 'v11 def5678 2026-10-16 08:30';
   const A = shell(S1), B = shell(S2).replace('data-len="000001234"', 'data-len="000001240"');
   const P = packPage(Buffer.from(A)).page;
+  /* over the ceiling for real: a payload that does not compress, so the page
+     comes out past 2,000,000 the way a grown build would. zlib at level 1 is
+     handed in so the self-test never waits on zopfli for it. */
+  const pad = Buffer.from(A.replace('>x<', '>' + require('crypto').randomBytes(1700000).toString('base64') + '<'));
+  const BIG = packPage(pad, zlib.gzipSync(pad, { level: 1 })).page;
   const payload = p => (p.match(/var B="([^"]*)";/) || [])[1];
   /* a funnel page as BUILD-single.sh inlines one: tokens always, the engine in the quiz */
   const TOK = ':root{--ink:#111}\n', ENG = 'var codes=1;\n';
@@ -255,6 +271,8 @@ function selfTest() {
     ['a packed outer page whose stamp is not its payload\'s fails', judgePacked(P.replace('<html lang="en" data-build="' + S1 + '">', '<html lang="en" data-build="' + S2 + '">'), A), false, 'on its outer page'],
     ['a packed wrapper an older pack.js wrote fails', judgePacked(P.replace('Opening the instrument.', 'Opening.'), A), false, 'wraps around its own payload'],
     ['a page with no payload fails', judgePacked('<html></html>', A), false, 'not a page tools/pack.js wrote'],
+    ['a packed file one byte under the ceiling is not refused for its size', judgePacked(P + ' '.repeat(PACKED_MAX - Buffer.byteLength(P) - 1), A).filter(f => f.includes('ceiling')), true],
+    ['a packed file over the ceiling fails, by its size', judgePacked(BIG, A), false, 'ceiling'],
     ['a funnel whose committed pages are byte for byte their build passes', judgeFunnel({ [Q]: QA, [FAQ]: FA }, { [Q]: QA, [FAQ]: FA }), true],
     ['a committed quiz carrying an older engine than its build fails', judgeFunnel({ [Q]: QB }, { [Q]: QA }), false, 'does not match'],
     ['a quiz that differs only in a data-build stamp fails, since the funnel has none to set aside', judgeFunnel({ [Q]: A }, { [Q]: B }), false, 'does not match'],
