@@ -25,7 +25,7 @@ const SEED=require('./seed.js').FULL_SIGHT;
 let P=0,F=0;
 const ok=(c,m)=>{if(c){P++;console.log('  ok    '+m);}else{F++;console.log('  FAIL  '+m);}};
 (async()=>{
- const b=await chromium.launch();
+ const b=await chromium.launch({executablePath:process.env.CHROME||require('playwright').chromium.executablePath()});
  const c=await b.newContext({viewport:{width:1600,height:1000}});
  const p=await c.newPage();
  const errs=[]; p.on('pageerror',e=>errs.push(e.message.slice(0,200)));
