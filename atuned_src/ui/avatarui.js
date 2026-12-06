@@ -1440,7 +1440,7 @@ function avHero(st){
  var b=st.seat, x=st.bySeat[b], form=!x||AV.edit===x.i, S2=avSides(st);
  return '<div class="avs-stage" style="--c:'+seatCol(b)+';--av-disc:'+avDisc()+'">'
   +'<div class="avs-half avs-fighalf">'+avRing(st)+'</div>'
-  +'<div class="avs-half avs-mkhalf">'+avMaskStage(st)+'</div></div>'
+  +'<div class="avs-half">'+avMaskStage(st)+'</div></div>'
   /* the slot the left rail's two sections move into on a phone, avDetPlace */
   +'<div class="avs-detail" id="avdetail"></div>'
   +'<div class="av-hero avh-row avh-work" style="--c:'+seatCol(b)+'"'+(form?' data-avform="'+b+'"':'')+'>'
@@ -1932,9 +1932,12 @@ var AV_CSS=[
  '.avs-detail .lsec-hd{margin:0 0 8px}',
  'body.punch .avs-detail .lsec{border-color:transparent}',
  '@container (max-width:720px){',
- ' .avs-stage{grid-template-columns:minmax(0,1fr);padding:16px;gap:24px}',
- ' .avmk2{grid-template-columns:minmax(0,1fr);gap:16px}',
- ' .avmk-rail{flex-direction:row;justify-content:center;flex-wrap:wrap;gap:12px}',
+ /* scoped by the host inside the query: tests/design.js reads a bare class
+    set twice with geometry as two components sharing a name, and it walks
+    into a container query where it skips a media query */
+ ' #avbody .avs-stage{grid-template-columns:minmax(0,1fr);padding:16px;gap:24px}',
+ ' #avbody .avmk2{grid-template-columns:minmax(0,1fr);gap:16px}',
+ ' #avbody .avmk-rail{flex-direction:row;justify-content:center;flex-wrap:wrap;gap:12px}',
  ' .avmk-rail .chp-mk,.avmk-rail .chp-mk svg{width:48px;height:48px}}',
  /* THE WORK ROW under the stage: the release line, Source AI, the embody
     line, three even columns, and the action centred under all three */
@@ -1978,6 +1981,7 @@ var AV_CSS=[
  '.avsm{display:flex;flex-direction:column;gap:16px;padding:4px 0 16px}',
  '.avsm .avh-tagsum{margin:0}',
  '.avsm-mk{font-size:15px}',
+ '.avsm-tip{cursor:help}',
  '.avr-gh{display:flex;align-items:center;justify-content:space-between;font-size:12px;letter-spacing:.02em;color:var(--dim)}',
  '.avr-q{font-style:normal;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1px solid var(--edge-2);font-size:11px;color:var(--mid);cursor:help}',
  '.avr-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}',
@@ -3153,7 +3157,10 @@ function avRate(n){
    treatment, both, never the icon alone, the 15 November ruling.
    ============================================================ */
 var AV_AI_HALF=['Who you are not','Who you are','Who you are not'];
-var AV_AI_DONE='That is every question. What you said is on the left, under Release.';
+/* NO SIDE NAMED, 6 December: Release moved from the left rail to the right
+   under the summary split, so "on the left" pointed at Point and Mask. The
+   section's own name finds it on any width. */
+var AV_AI_DONE='That is every question. What you said is under Release.';
 function avAiVet(q){
  if(typeof srcVet!=='function')return true;
  /* and the one door, Stage 5, as talk with nothing said yet */
@@ -3253,7 +3260,7 @@ function avRelRail(st){
      page is wider than 980 of its own container; with both rails open at 1600
      it is under the ring, measured 21 November, so the line pointed at an empty
      corner on the screen most people see. Source AI's own mark finds it. */
-  :'<p class="avr-none">Nothing heard yet. Answer Source AI\'s question.</p>';
+  :'<p class="avr-none" data-say="empty">Nothing heard yet. Answer Source AI\'s question.</p>';
  out+='</div><div class="avr-grp"><div class="avr-gh"><span>Banked</span>'
   +'<i class="avr-q" tabindex="0" data-tip-t="Banked" data-tip="Patterns held in your body now, in the order your release runs them. One tap releases one.">?</i></div>';
  out+=B.length?'<ul class="avr-list">'+B.slice(0,8).map(function(n){
@@ -3303,14 +3310,14 @@ function avBecRail(st){
     +'<span class="avr-t"><b>'+esc(x.p.nm)+'</b><i>'+esc(x.at.map(function(b){return AV_OF[b]?AV_OF[b].nm:b;}).join(', '))
     +', '+x.p.min+' min</i></span>'
     +(showOnly()?'':'<button type="button" class="btn avr-b" data-avbrit="'+esc(x.p.k)+'" aria-label="Add '+esc(x.p.nm)+' to a ritual">Add</button>')+'</li>';}).join('')+'</ul>'
-  :'<p class="avr-none">Say yes to a pattern on the left, or write a story, and its practice shows here.</p>';
+  :'<p class="avr-none" data-say="empty">Say yes to a pattern under Heard, or write a story, and its practice shows here.</p>';
  out+='</div><div class="avr-grp"><div class="avr-gh"><span>Lines</span>'
   +'<i class="avr-q" tabindex="0" data-tip-t="Lines" data-tip="Your own words, and the opposite of each pattern you tagged. Add turns one into lines for your ritual.">?</i></div>';
  out+=L.length?'<ul class="avr-list">'+L.map(function(x){
    return '<li class="avr-row" style="--c:'+(x.b?seatCol(x.b):'var(--accent)')+'">'
     +'<span class="avr-t"><b>'+esc(x.text)+'</b><i>'+esc((typeof AFF_KIND!=='undefined'&&AFF_KIND[x.kind])||x.kind)+'</i></span>'
     +(showOnly()?'':'<button type="button" class="btn avr-b" data-avbline="'+esc(x.key)+'" aria-label="Add '+esc(x.text)+'">Add</button>')+'</li>';}).join('')+'</ul>'
-  :'<p class="avr-none">Name who you are becoming, or tag a pattern, and its opposite shows here.</p>';
+  :'<p class="avr-none" data-say="empty">Name who you are becoming, or tag a pattern, and its opposite shows here.</p>';
  return out+'</div>';}
 function avRailPaint(st){
  var L=document.getElementById('avrel'), R=document.getElementById('avbec');
@@ -3359,7 +3366,11 @@ function avSumHTML(st){
  var lead=null, lw=0;
  if(!unread&&typeof MASKS_READ!=='undefined')MASKS_READ.forEach(function(m){var l=avMaskLoad(m,false); if(l>lw){lw=l; lead=m;}});
  var val=function(attr,label,v){
-  return '<div class="avin-v"><span class="avin-l"><span class="tipu" tabindex="0"'+attr+'>'+esc(label)+'</span></span><b class="avin-n">'+v+'</b></div>';};
+  /* a plain hover carrier and not the dotted one: the dotted carrier is the
+     meaning table's (tests/unpack.js), and Whole's sentence is WHOLE_MEANS
+     in engine/avatar.js, the one the Story page's Whole ring already carries
+     the same way (stmkTipWhole, ui/storyui.js) */
+  return '<div class="avin-v"><span class="avin-l"><span class="avsm-tip" tabindex="0"'+attr+'>'+esc(label)+'</span></span><b class="avin-n">'+v+'</b></div>';};
  var wt=' data-tip-t="Whole" data-tip="'+esc(typeof WHOLE_MEANS==='string'?WHOLE_MEANS:'How far you have come toward who you are becoming.')+'"';
  var o='<div class="avsm">'
   +'<div class="avin-vals">'

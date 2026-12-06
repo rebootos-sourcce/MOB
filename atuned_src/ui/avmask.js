@@ -132,7 +132,7 @@ function avMaskStage(st){
  if(typeof MASKS_READ==='undefined'||typeof chMaskSvg!=='function'||typeof CHC==='undefined')return '';
  var unread=!st.r||!!st.r.unread, pick=avMaskPick(), col=CHC.maskCols(pick), ld=avMaskLoad(pick,unread);
  var rail=MASKS_READ.map(function(m){var on=m.nm===pick.nm, c=CHC.maskCols(m), l=avMaskLoad(m,unread);
-  return '<button type="button" class="chp-mk avmk-mk" data-avmask="'+esc(m.nm)+'" aria-pressed="'+on+'"'
+  return '<button type="button" class="chp-mk" data-avmask="'+esc(m.nm)+'" aria-pressed="'+on+'"'
    +' aria-label="'+esc(m.nm)+' mask" data-tip-t="'+esc(m.nm)+'" data-tip="'+esc(avMaskTip(m,l,unread))+'"'
    +' style="--mc1:'+c[0]+';--mc2:'+c[1]+';--c:'+c[0]+'">'+chMaskSvg(m,'avm',l)+'</button>';}).join('');
  var rd=avmkRead(pick,st.r), p=unread?0:pct('portion',ld);
@@ -189,13 +189,16 @@ function avMkInHTML(st){
  var val=function(term,label,v){
   return '<div class="avin-v"><span class="avin-l">'+unp(term,label)+'</span><b class="avin-n">'+v+'</b></div>';};
  var seats=chSeats(m); seats=seats.charAt(0).toUpperCase()+seats.slice(1);
- var o='<div class="avin avin-mk" style="--c:'+c[0]+'">'
+ var o='<div class="avin" style="--c:'+c[0]+'">'
   +'<div class="avin-hd"><span class="avin-sign" style="--mc1:'+c[0]+';--mc2:'+c[1]+'">'+chMaskSvg(m,'avmi',ld)+'</span>'
   +'<span class="avin-t"><b tabindex="0" data-tip-t="'+esc(m.nm)+'" data-tip="'+esc(chSentence('It '+m.v))+'">'+esc(m.nm)+'</b><i data-say="value">'+esc(seats)+'</i></span></div>'
   +'<div class="avin-vals">'
   +val('mask charge','Charge',p?fmtPct('portion',ld).replace('%','<small>%</small>'):PCT_DASH)
   +val('mask stories','Stories',unread?PCT_DASH:String(rd.n))
-  +val('mask saboteurs','Saboteurs',unread?PCT_DASH:String(rd.cl.length))
+  /* the table's own saboteur sentence: one word carries one meaning
+     everywhere (tests/unpack.js), and what a framed block is says itself
+     on the hero's frames */
+  +val('saboteur','Saboteurs',unread?PCT_DASH:String(rd.cl.length))
   +'</div>';
  /* the empty state, or the saboteurs with the stories behind the one picked,
     read off the same reading the hero drew so the rail and the squares
