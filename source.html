@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4175 c7cf785a 2026-12-06 09:51"><head><meta charset="utf-8">
+<html lang="en" data-build="v4182 1c1016cc 2026-12-06 10:22"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -58898,6 +58898,8 @@ function achValidate(errs,o,path){
  if(o.hi!==undefined){
   if(typeof o.hi==='number'&&isFinite(o.hi)&&o.hi>=0&&o.hi<=100)out.hi=o.hi;
   else errs.push(path+'.hi is not a coherence from 0 to 100: '+JSON.stringify(o.hi));}
+ /* the challenges taken on, ca-13, through their own check */
+ if(o.enrol!==undefined)out.enrol=achEnrolCheck(errs,o.enrol,path+'.enrol');
  if(!Array.isArray(o.marks)){errs.push(path+'.marks is not a list'); return out;}
  if(o.marks.length>ACH_CAP){errs.push(path+'.marks holds '+o.marks.length+', more than '+ACH_CAP); return out;}
  var seen={};
@@ -58927,6 +58929,8 @@ function achApply(p,add){
  var next={v:ACH_V, marks:old.marks.concat(a.marks||[])};
  /* the high mark only rises: an addition below it leaves it where it is */
  if(old.hi!==undefined||a.hi!==undefined)next.hi=Math.max(old.hi||0,typeof a.hi==='number'?a.hi:0);
+ /* a receipt never changes what was taken on (ca-13) */
+ if(old.enrol!==undefined)next.enrol=old.enrol;
  var v=achValidate(errs,next,'achieve');
  return errs.length?{ok:false, errs:errs}:{ok:true, achieve:v};}
 /* has the record a receipt for k */
@@ -58999,9 +59003,10 @@ function achTry(p,now,o){
    reached on an older record is written undated, never given an invented
    moment, and its days are its evidence either way.
    ============================================================ */
-/* the level rule a challenge reads: the current one. ca-13 pins the rule a
-   challenge was chosen under and replaces this body. */
-function achRuleOf(p,id){return CHAL_RULE;}
+/* the level rule a challenge reads: the one it was taken on under, pinned
+   at the press (ca-13, achEnrol), or the current one for a challenge nobody
+   chose */
+function achRuleOf(p,id){var e=achEnrolOf(p,id); return e?e.r:CHAL_RULE;}
 function achLevelSource(p,now,have){
  var out=[], today=pracDay(now), stamp=new Date(now).toISOString();
  chalRows(p).forEach(function(r){
@@ -59091,6 +59096,76 @@ function achAdoptClimb(p,kept){
 function achCqNow(){
  try{var r=compute(); return (r&&!r.unread&&isFinite(r.CQ))?Math.max(0,Math.min(100,r.CQ)):null;}catch(e){return null;}}
 function achHiOf(cq){return Math.floor(cq*10)/10;}
+/* ============================================================
+   TAKE IT ON, PAUSE, RESUME, COMPLETE, ca-13. The handoff's loop starts
+   with "choose a pattern", and until tonight nothing on the record said a
+   person had chosen one: a challenge was whatever the reading put on the
+   Ritual page. achieve.enrol holds one row per challenge a person chose,
+   by the same id its done days sit under.
+
+   ONLY EVER BY A PRESS. Nothing in the engine calls achEnrol; the Compass
+   station card's presses do (clEnrol, ui/cone.js), and the Achievements
+   page will when it exists. A reading never enrols anyone.
+
+   PAUSE KEEPS EVERY DAY. Pausing changes the row's state and nothing else:
+   the done days stay on practice.chal and every level receipt stays. While
+   paused, or once completed, the one writer refuses a new day by name
+   (chalMarkRefusal, read by ritChalMark), so a paused challenge cannot
+   climb. A challenge nobody chose is not refused: the Ritual page's tiles
+   mark days as they always have.
+
+   THE PLAN IS PINNED WHEN CHOSEN. r is the level rule (CHAL_RULES) at the
+   moment of the press, and achRuleOf reads it, so a later change to the
+   level table never moves a challenge already under way. Taking a completed
+   challenge on again is choosing it again, under the rule of that day.
+   ============================================================ */
+ACH_KEYS.push('enrol');
+var ACH_ENROL_ST=['on','paused','done'];
+var ACH_ENROL_KEYS=['id','st','r','at','t'];
+var ACH_ENROL_CAP=400;
+/* what each press may follow, and what it leaves */
+var ACH_ACTS={enrol:{from:[null,'done'], to:'on'}, pause:{from:['on'], to:'paused'},
+ resume:{from:['paused'], to:'on'}, complete:{from:['on','paused'], to:'done'}};
+function achEnrolOf(p,id){
+ var L=p&&p.achieve&&p.achieve.enrol;
+ return Array.isArray(L)?(L.filter(function(x){return x&&x.id===id;})[0]||null):null;}
+/* the enrol list's boundary, called from achValidate */
+function achEnrolCheck(errs,v,path){
+ var out=[], seen={};
+ if(!Array.isArray(v)){errs.push(path+' is not a list'); return out;}
+ if(v.length>ACH_ENROL_CAP){errs.push(path+' holds '+v.length+', more than '+ACH_ENROL_CAP); return out;}
+ v.forEach(function(x,i){
+  var at=path+'['+i+']';
+  if(!x||typeof x!=='object'||Array.isArray(x)){errs.push(at+' is not a challenge taken on'); return;}
+  var bad=Object.keys(x).filter(function(k){return ACH_ENROL_KEYS.indexOf(k)<0;});
+  if(bad.length){errs.push(at+' may not carry '+bad.join(', ')); return;}
+  if(!xwIsChallenge(x.id)){errs.push(at+'.id names no challenge: '+JSON.stringify(x.id)); return;}
+  if(seen[x.id]){errs.push(at+'.id is taken on twice: '+x.id); return;}
+  if(ACH_ENROL_ST.indexOf(x.st)<0){errs.push(at+'.st is not one of '+ACH_ENROL_ST.join(', ')+': '+JSON.stringify(x.st)); return;}
+  if(!(Number.isInteger(x.r)&&x.r>=1&&Array.isArray(CHAL_RULES[x.r]))){errs.push(at+'.r is not a level rule: '+JSON.stringify(x.r)); return;}
+  if(!achIso(x.at)||!achIso(x.t)){errs.push(at+' is not dated'); return;}
+  seen[x.id]=1;
+  out.push({id:x.id, st:x.st, r:x.r, at:x.at, t:x.t});});
+ return out;}
+/* ONE PRESS, pure: the next achieve, or why not */
+function achEnrol(p,id,act,now){
+ var A=ACH_ACTS[act];
+ if(!A)return {ok:false, err:'that is not a press this card has'};
+ if(!xwIsChallenge(id))return {ok:false, err:'that is not a challenge'};
+ var cur=achEnrolOf(p,id), st=cur?cur.st:null;
+ if(A.from.indexOf(st)<0)return {ok:false, err:st?'it is '+st+' already':'it has not been taken on'};
+ var errs=[], old=achValidate(errs,(p&&p.achieve)||achBlank(),'achieve');
+ if(errs.length)return {ok:false, err:errs.join('; ')};
+ var stamp=new Date(now||Date.now()).toISOString();
+ var row=act==='enrol'?{id:id, st:'on', r:CHAL_RULE, at:stamp, t:stamp}:{id:id, st:A.to, r:cur.r, at:cur.at, t:stamp};
+ var next=JSON.parse(JSON.stringify(old));
+ next.enrol=(old.enrol||[]).filter(function(x){return x.id!==id;}).concat([row]);
+ var v=achValidate(errs,next,'achieve');
+ return errs.length?{ok:false, err:errs.join('; ')}:{ok:true, achieve:v, row:row};}
+/* why the one writer would refuse a day on this challenge, or null */
+function chalMarkRefusal(p,id){
+ var e=achEnrolOf(p,id);
+ return e&&(e.st==='paused'||e.st==='done')?e.st:null;}
 if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
  XW_LABELS:XW_LABELS, XW_RESEARCH:XW_RESEARCH, xwRows:xwRows, xwOf:xwOf, xwIsChallenge:xwIsChallenge,
  xwSabId:xwSabId, xwFetterId:xwFetterId, xwStationId:xwStationId, xwStationKeys:xwStationKeys,
@@ -59110,7 +59185,10 @@ if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
  achRuleOf:achRuleOf, achLevelSource:achLevelSource, chalLevelKept:chalLevelKept,
  /* the climb on the record, ca-12 */
  ACH_PARTS:ACH_PARTS, achHi:achHi, achSeals:achSeals, achSealMark:achSealMark, achAdoptClimb:achAdoptClimb,
- achCqNow:achCqNow, achHiOf:achHiOf});
+ achCqNow:achCqNow, achHiOf:achHiOf,
+ /* taking a challenge on, ca-13 */
+ ACH_ENROL_ST:ACH_ENROL_ST, ACH_ACTS:ACH_ACTS, achEnrolOf:achEnrolOf, achEnrolCheck:achEnrolCheck,
+ achEnrol:achEnrol, chalMarkRefusal:chalMarkRefusal});
 
 try{window.__at&&window.__at('engine/achieve.js');}catch(e){}
 /* ============================================================
@@ -106498,6 +106576,10 @@ function ritDayMark(kind,id){
    fifth level is a day done that climbs nothing. */
 function ritChalMark(id){
  if(!ritOwn()){status(ritWhose()+' is a worked example, so nothing was saved to it.','fail');return false;}
+ /* a challenge taken on and then paused or completed takes no new day
+    (ca-13, engine/achieve.js); its days and levels stay as they are */
+ var why=(typeof chalMarkRefusal==='function')?chalMarkRefusal(CURP,'ch:'+id):null;
+ if(why){status(why==='paused'?'Paused, so no day was marked. Resume it first.':'Completed, so no day was marked. Take it on again first.','fail'); return false;}
  var today=ritToday0(), rid='ch:'+id, P=CURP.practice||(CURP.practice=practiceBlank()), was=P.chal;
  var rowOf=function(){return chalRows(CURP).filter(function(r){return r.id===rid;})[0]||null;};
  var r0=rowOf(), on=!!(r0&&r0.did.indexOf(today)>=0), lv0=chalLevel(r0), ok=false;
@@ -111296,6 +111378,12 @@ function clPress(k){
  document.querySelectorAll('[data-clmk]').forEach(function(b){
   b.onclick=function(){var p=b.getAttribute('data-clmk').split(':');
    if(clSeal(p[0],p[1]))clPress(k);};});
+ /* the challenge's presses (clChalHtml): a day through the one writer, and
+    the four that say it was chosen */
+ document.querySelectorAll('[data-clen]').forEach(function(b){
+  b.onclick=function(){if(clEnrol(k,b.getAttribute('data-clen')))clPress(k);};});
+ document.querySelectorAll('[data-cldo]').forEach(function(b){
+  b.onclick=function(){if(ritChalMark('st:'+k))clPress(k);};});
  /* the recipes' presses (clRecipes): Add is the Path card's own writer, and
     a redraw after it is what turns the row to On your ritual */
  document.querySelectorAll('[data-clrc]').forEach(function(b){
@@ -111361,7 +111449,49 @@ function clCard(k){
   +(laws.length?'<div class="cl-sec">Laws to affirm</div>'+clList(laws):'')
   +'<div class="cl-sec">The seal, three parts</div><div class="cl-mks">'+mk('rel','Release')+mk('rit','Ritual')+(laws.length?mk('aff','Affirm'):mk('aff','Hold it'))+'</div>'
   +'<p class="cl-note">You mark each part once it is done. A mark is kept and never taken back.</p>'
+  +clChalHtml(k,open)
   +clRecipes([k])+'</div>';}
+/* ============================================================
+   THE STATION AS A CHALLENGE, 6 December (ca-13). A station's days are a
+   challenge row like any other (ch:st:<key>, ca-02), so this section is the
+   Ritual tile's rings and its one writer, ritChalMark, with the presses that
+   say a person chose it: take it on, pause, resume, complete. Nothing here
+   enrols on its own; only these presses call achEnrol. The presses open
+   with the station, the seal's own gate, and a worked example shows the
+   rings and no press, the recipes' posture.
+   ============================================================ */
+function clChalHtml(k,open){
+ if(typeof achEnrolOf!=='function'||typeof ritLevelHtml!=='function')return '';
+ var id='ch:st:'+k, e=achEnrolOf(CURP,id), st=e?e.st:null, b=compassClimbSeat(k);
+ var row=(typeof chalRows==='function')?chalRows(CURP).filter(function(x){return x.id===id;})[0]:null;
+ var today=(typeof ritToday0==='function')?ritToday0():null, did=!!(row&&row.did.indexOf(today)>=0);
+ var dis=open?'':' disabled';
+ /* THE RINGS' LOOK IS THE RITUAL PAGE'S (ritWeekCss, ui/ritweek.js), put
+    in the document only when that page first draws, so on a Compass opened
+    first the rings had no size and drew as an empty gap under this heading,
+    measured on the first screenshot of this section. Idempotent. */
+ if(typeof ritWeekCss==='function')ritWeekCss();
+ var bt=function(act,lab){return '<button type="button" class="btn cl-mk" data-clen="'+act+'"'+dis+'>'+lab+'</button>';};
+ var acts='';
+ if(typeof ritOwn==='function'&&ritOwn()){
+  if(st==='on')acts='<button type="button" class="btn pri cl-mk" data-cldo="1" aria-pressed="'+(did?'true':'false')+'"'+dis+'>'+(did?'Done today':'Mark today done')+'</button>'
+   +bt('pause','Pause')+bt('complete','Complete');
+  else if(st==='paused')acts=bt('resume','Resume')+bt('complete','Complete');
+  else acts=bt('enrol','Take it on');}
+ return '<div class="cl-sec">The challenge</div>'
+  +'<div class="cl-mks">'+ritLevelHtml('st:'+k,seatCol(b))+'</div>'
+  +(acts?'<div class="cl-mks">'+acts+'</div>':'');}
+/* ONE PRESS ON THE CHALLENGE, onto the record. The clSeal posture. */
+var CL_ENROL_SAID={enrol:'Taken on.', pause:'Paused. Every day you did is kept.',
+ resume:'Resumed.', complete:'Completed. Every level you reached stays.'};
+function clEnrol(k,act){
+ if(typeof ritOwn==='function'&&!ritOwn()){status(ritWhose()+' is a worked example, so nothing was saved to it.','fail'); return false;}
+ var was=CURP.achieve, r=achEnrol(CURP,'ch:st:'+k,act,Date.now());
+ if(!r.ok){status('Nothing changed: '+r.err+'.','fail'); return false;}
+ CURP.achieve=r.achieve;
+ if(!pSave()){if(was===undefined)delete CURP.achieve; else CURP.achieve=was;
+  status('Not saved. Your browser refused the write. Nothing changed.','fail'); return false;}
+ status(CL_ENROL_SAID[act]); return true;}
 /* ============================================================
    THE RECIPES UNDER THE CARD, 21 November, his words on the climb as
    shipped at 7d26b672: "On the right hand side is our insight panel for
@@ -134573,5 +134703,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="010153872"></div>
+<div id="eof" hidden data-len="010162250"></div>
 </body></html>

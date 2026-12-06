@@ -14465,6 +14465,58 @@ g('CA-12 · the climb\'s seals and high mark are on the record, moved off the br
  ok(achHi(blankProfile('none'))===0&&JSON.stringify(achSeals(blankProfile('none')))==='{}','a record with none reads a climb not yet started');
 }
 
+g('CA-13 · take it on, pause, resume, complete: on the record, by a press only, pause keeps every day, the plan pinned when chosen');
+{
+ const {achEnrol,achEnrolOf,achRuleOf,chalMarkRefusal,chalLevelKept,achApply,achValidate,CHAL_RULES,CHAL_RULE,
+        chalLevel,chalRows,blankProfile,validateProfile,pracDay}=E;
+ const NOW=Date.parse('2026-12-05T12:00:00Z'), T=CHAL_RULES[CHAL_RULE], today=pracDay(NOW);
+ const p=blankProfile('enrol'), ID='ch:st:CH';
+ ok(!achEnrol(p,'ch:st:AW','enrol',NOW).ok&&!achEnrol(p,'ch:nothing','enrol',NOW).ok,'an alias or an id that names no challenge cannot be taken on');
+ ok(!achEnrol(p,ID,'pause',NOW).ok,'a challenge not taken on cannot be paused');
+ ok(!achEnrol(p,ID,'jump',NOW).ok,'a press the card does not have is refused');
+ const e1=achEnrol(p,ID,'enrol',NOW);
+ ok(e1.ok&&e1.row.st==='on'&&e1.row.r===CHAL_RULE&&e1.row.at===new Date(NOW).toISOString(),'taken on: on, under the rule of the day, dated');
+ p.achieve=e1.achieve;
+ ok(!achEnrol(p,ID,'enrol',NOW).ok,'taken on twice is refused');
+ /* pause keeps every day */
+ p.practice.chal=[{id:ID,did:Array.from({length:T[0]},(_,i)=>today-T[0]+1+i)}];
+ const daysBefore=JSON.stringify(p.practice.chal), lvBefore=chalLevelKept(p,ID);
+ const e2=achEnrol(p,ID,'pause',NOW+1000); p.achieve=e2.achieve;
+ ok(e2.ok&&achEnrolOf(p,ID).st==='paused'&&achEnrolOf(p,ID).at===e1.row.at,'paused, and the day it was taken on is kept');
+ ok(JSON.stringify(p.practice.chal)===daysBefore&&chalLevelKept(p,ID)===lvBefore,'pausing keeps every done day and every level');
+ ok(chalMarkRefusal(p,ID)==='paused','and the one writer is told why it may not add a day');
+ ok(!achEnrol(p,ID,'pause',NOW).ok,'a paused challenge cannot be paused again');
+ p.achieve=achEnrol(p,ID,'resume',NOW+2000).achieve;
+ ok(achEnrolOf(p,ID).st==='on'&&chalMarkRefusal(p,ID)===null,'resumed, and days may be marked again');
+ p.achieve=achEnrol(p,ID,'complete',NOW+3000).achieve;
+ ok(achEnrolOf(p,ID).st==='done'&&chalMarkRefusal(p,ID)==='done'&&JSON.stringify(p.practice.chal)===daysBefore,'completed: no new day, nothing taken away');
+ const e5=achEnrol(p,ID,'enrol',NOW+4000);
+ ok(e5.ok&&e5.row.st==='on'&&e5.row.at===new Date(NOW+4000).toISOString(),'a completed challenge can be taken on again, as a new choice');
+ ok(chalMarkRefusal(blankProfile('x'),'ch:cf:Fear')===null,'a challenge nobody chose is never refused: the Ritual page marks as it always has');
+ /* the plan pinned when chosen */
+ CHAL_RULES.push([1,2,3,4,5]);
+ try{
+  const q=blankProfile('pinned'); q.achieve={v:1,marks:[],enrol:[{id:ID,st:'on',r:2,at:new Date(NOW).toISOString(),t:new Date(NOW).toISOString()}]};
+  q.practice.chal=[{id:ID,did:[today-1,today]}];
+  ok(achRuleOf(q,ID)===2&&chalLevel(chalRows(q)[0],achRuleOf(q,ID))===2&&chalLevelKept(q,ID)===2,'a challenge reads the rule it was taken on under, not a later one');
+  ok(achRuleOf(q,'ch:cf:Fear')===CHAL_RULE,'one nobody chose reads the current rule');
+ }finally{CHAL_RULES.pop();}
+ /* the boundary */
+ const refuse=(en,why,re)=>{const x=blankProfile('bad'); x.achieve={v:1,marks:[],enrol:en}; const v=validateProfile(JSON.parse(JSON.stringify(x)));
+  ok(!v.ok&&v.errs.some(m=>re.test(m)),'refused by name: '+why+' '+JSON.stringify(v.errs||[]).slice(0,120));};
+ const row=o=>Object.assign({id:ID,st:'on',r:1,at:new Date(NOW).toISOString(),t:new Date(NOW).toISOString()},o||{});
+ refuse([row({st:'maybe'})],'a state that is not one',/st is not one of/);
+ refuse([row({id:'ch:st:ZZ'})],'a challenge that is not one',/names no challenge/);
+ refuse([row({r:9})],'a rule nobody wrote',/not a level rule/);
+ refuse([row(),row()],'one challenge taken on twice',/twice/);
+ refuse([row({auto:true})],'a key nobody named',/may not carry auto/);
+ refuse([row({at:'soon'})],'a row with no real date',/not dated/);
+ const v=validateProfile(JSON.parse(JSON.stringify(Object.assign(blankProfile('rt'),{achieve:p.achieve}))));
+ ok(v.ok&&JSON.stringify(v.profile.achieve)===JSON.stringify(p.achieve),'what was taken on round trips through the boundary');
+ const ap=achApply(p,{marks:[{k:'seal:CH:rel',at:null,v:1,ev:['press:rel']}]});
+ ok(ap.ok&&JSON.stringify(ap.achieve.enrol)===JSON.stringify(p.achieve.enrol),'a receipt written never changes what was taken on');
+}
+
 g('AVF-22 · the monthly look answers continue, adjust or complete, and complete never comes due again');
 {
  const {avatarBlank,avatarDue,avatarDaysLeft,avatarReview,avatarComplete,avatarDone,AV_MONTH}=E;

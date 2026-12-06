@@ -365,6 +365,10 @@ function ritDayMark(kind,id){
    fifth level is a day done that climbs nothing. */
 function ritChalMark(id){
  if(!ritOwn()){status(ritWhose()+' is a worked example, so nothing was saved to it.','fail');return false;}
+ /* a challenge taken on and then paused or completed takes no new day
+    (ca-13, engine/achieve.js); its days and levels stay as they are */
+ var why=(typeof chalMarkRefusal==='function')?chalMarkRefusal(CURP,'ch:'+id):null;
+ if(why){status(why==='paused'?'Paused, so no day was marked. Resume it first.':'Completed, so no day was marked. Take it on again first.','fail'); return false;}
  var today=ritToday0(), rid='ch:'+id, P=CURP.practice||(CURP.practice=practiceBlank()), was=P.chal;
  var rowOf=function(){return chalRows(CURP).filter(function(r){return r.id===rid;})[0]||null;};
  var r0=rowOf(), on=!!(r0&&r0.did.indexOf(today)>=0), lv0=chalLevel(r0), ok=false;

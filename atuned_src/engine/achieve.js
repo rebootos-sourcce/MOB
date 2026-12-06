@@ -88,6 +88,8 @@ function achValidate(errs,o,path){
  if(o.hi!==undefined){
   if(typeof o.hi==='number'&&isFinite(o.hi)&&o.hi>=0&&o.hi<=100)out.hi=o.hi;
   else errs.push(path+'.hi is not a coherence from 0 to 100: '+JSON.stringify(o.hi));}
+ /* the challenges taken on, ca-13, through their own check */
+ if(o.enrol!==undefined)out.enrol=achEnrolCheck(errs,o.enrol,path+'.enrol');
  if(!Array.isArray(o.marks)){errs.push(path+'.marks is not a list'); return out;}
  if(o.marks.length>ACH_CAP){errs.push(path+'.marks holds '+o.marks.length+', more than '+ACH_CAP); return out;}
  var seen={};
@@ -117,6 +119,8 @@ function achApply(p,add){
  var next={v:ACH_V, marks:old.marks.concat(a.marks||[])};
  /* the high mark only rises: an addition below it leaves it where it is */
  if(old.hi!==undefined||a.hi!==undefined)next.hi=Math.max(old.hi||0,typeof a.hi==='number'?a.hi:0);
+ /* a receipt never changes what was taken on (ca-13) */
+ if(old.enrol!==undefined)next.enrol=old.enrol;
  var v=achValidate(errs,next,'achieve');
  return errs.length?{ok:false, errs:errs}:{ok:true, achieve:v};}
 /* has the record a receipt for k */
@@ -189,9 +193,10 @@ function achTry(p,now,o){
    reached on an older record is written undated, never given an invented
    moment, and its days are its evidence either way.
    ============================================================ */
-/* the level rule a challenge reads: the current one. ca-13 pins the rule a
-   challenge was chosen under and replaces this body. */
-function achRuleOf(p,id){return CHAL_RULE;}
+/* the level rule a challenge reads: the one it was taken on under, pinned
+   at the press (ca-13, achEnrol), or the current one for a challenge nobody
+   chose */
+function achRuleOf(p,id){var e=achEnrolOf(p,id); return e?e.r:CHAL_RULE;}
 function achLevelSource(p,now,have){
  var out=[], today=pracDay(now), stamp=new Date(now).toISOString();
  chalRows(p).forEach(function(r){
@@ -281,6 +286,76 @@ function achAdoptClimb(p,kept){
 function achCqNow(){
  try{var r=compute(); return (r&&!r.unread&&isFinite(r.CQ))?Math.max(0,Math.min(100,r.CQ)):null;}catch(e){return null;}}
 function achHiOf(cq){return Math.floor(cq*10)/10;}
+/* ============================================================
+   TAKE IT ON, PAUSE, RESUME, COMPLETE, ca-13. The handoff's loop starts
+   with "choose a pattern", and until tonight nothing on the record said a
+   person had chosen one: a challenge was whatever the reading put on the
+   Ritual page. achieve.enrol holds one row per challenge a person chose,
+   by the same id its done days sit under.
+
+   ONLY EVER BY A PRESS. Nothing in the engine calls achEnrol; the Compass
+   station card's presses do (clEnrol, ui/cone.js), and the Achievements
+   page will when it exists. A reading never enrols anyone.
+
+   PAUSE KEEPS EVERY DAY. Pausing changes the row's state and nothing else:
+   the done days stay on practice.chal and every level receipt stays. While
+   paused, or once completed, the one writer refuses a new day by name
+   (chalMarkRefusal, read by ritChalMark), so a paused challenge cannot
+   climb. A challenge nobody chose is not refused: the Ritual page's tiles
+   mark days as they always have.
+
+   THE PLAN IS PINNED WHEN CHOSEN. r is the level rule (CHAL_RULES) at the
+   moment of the press, and achRuleOf reads it, so a later change to the
+   level table never moves a challenge already under way. Taking a completed
+   challenge on again is choosing it again, under the rule of that day.
+   ============================================================ */
+ACH_KEYS.push('enrol');
+var ACH_ENROL_ST=['on','paused','done'];
+var ACH_ENROL_KEYS=['id','st','r','at','t'];
+var ACH_ENROL_CAP=400;
+/* what each press may follow, and what it leaves */
+var ACH_ACTS={enrol:{from:[null,'done'], to:'on'}, pause:{from:['on'], to:'paused'},
+ resume:{from:['paused'], to:'on'}, complete:{from:['on','paused'], to:'done'}};
+function achEnrolOf(p,id){
+ var L=p&&p.achieve&&p.achieve.enrol;
+ return Array.isArray(L)?(L.filter(function(x){return x&&x.id===id;})[0]||null):null;}
+/* the enrol list's boundary, called from achValidate */
+function achEnrolCheck(errs,v,path){
+ var out=[], seen={};
+ if(!Array.isArray(v)){errs.push(path+' is not a list'); return out;}
+ if(v.length>ACH_ENROL_CAP){errs.push(path+' holds '+v.length+', more than '+ACH_ENROL_CAP); return out;}
+ v.forEach(function(x,i){
+  var at=path+'['+i+']';
+  if(!x||typeof x!=='object'||Array.isArray(x)){errs.push(at+' is not a challenge taken on'); return;}
+  var bad=Object.keys(x).filter(function(k){return ACH_ENROL_KEYS.indexOf(k)<0;});
+  if(bad.length){errs.push(at+' may not carry '+bad.join(', ')); return;}
+  if(!xwIsChallenge(x.id)){errs.push(at+'.id names no challenge: '+JSON.stringify(x.id)); return;}
+  if(seen[x.id]){errs.push(at+'.id is taken on twice: '+x.id); return;}
+  if(ACH_ENROL_ST.indexOf(x.st)<0){errs.push(at+'.st is not one of '+ACH_ENROL_ST.join(', ')+': '+JSON.stringify(x.st)); return;}
+  if(!(Number.isInteger(x.r)&&x.r>=1&&Array.isArray(CHAL_RULES[x.r]))){errs.push(at+'.r is not a level rule: '+JSON.stringify(x.r)); return;}
+  if(!achIso(x.at)||!achIso(x.t)){errs.push(at+' is not dated'); return;}
+  seen[x.id]=1;
+  out.push({id:x.id, st:x.st, r:x.r, at:x.at, t:x.t});});
+ return out;}
+/* ONE PRESS, pure: the next achieve, or why not */
+function achEnrol(p,id,act,now){
+ var A=ACH_ACTS[act];
+ if(!A)return {ok:false, err:'that is not a press this card has'};
+ if(!xwIsChallenge(id))return {ok:false, err:'that is not a challenge'};
+ var cur=achEnrolOf(p,id), st=cur?cur.st:null;
+ if(A.from.indexOf(st)<0)return {ok:false, err:st?'it is '+st+' already':'it has not been taken on'};
+ var errs=[], old=achValidate(errs,(p&&p.achieve)||achBlank(),'achieve');
+ if(errs.length)return {ok:false, err:errs.join('; ')};
+ var stamp=new Date(now||Date.now()).toISOString();
+ var row=act==='enrol'?{id:id, st:'on', r:CHAL_RULE, at:stamp, t:stamp}:{id:id, st:A.to, r:cur.r, at:cur.at, t:stamp};
+ var next=JSON.parse(JSON.stringify(old));
+ next.enrol=(old.enrol||[]).filter(function(x){return x.id!==id;}).concat([row]);
+ var v=achValidate(errs,next,'achieve');
+ return errs.length?{ok:false, err:errs.join('; ')}:{ok:true, achieve:v, row:row};}
+/* why the one writer would refuse a day on this challenge, or null */
+function chalMarkRefusal(p,id){
+ var e=achEnrolOf(p,id);
+ return e&&(e.st==='paused'||e.st==='done')?e.st:null;}
 if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
  XW_LABELS:XW_LABELS, XW_RESEARCH:XW_RESEARCH, xwRows:xwRows, xwOf:xwOf, xwIsChallenge:xwIsChallenge,
  xwSabId:xwSabId, xwFetterId:xwFetterId, xwStationId:xwStationId, xwStationKeys:xwStationKeys,
@@ -300,4 +375,7 @@ if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
  achRuleOf:achRuleOf, achLevelSource:achLevelSource, chalLevelKept:chalLevelKept,
  /* the climb on the record, ca-12 */
  ACH_PARTS:ACH_PARTS, achHi:achHi, achSeals:achSeals, achSealMark:achSealMark, achAdoptClimb:achAdoptClimb,
- achCqNow:achCqNow, achHiOf:achHiOf});
+ achCqNow:achCqNow, achHiOf:achHiOf,
+ /* taking a challenge on, ca-13 */
+ ACH_ENROL_ST:ACH_ENROL_ST, ACH_ACTS:ACH_ACTS, achEnrolOf:achEnrolOf, achEnrolCheck:achEnrolCheck,
+ achEnrol:achEnrol, chalMarkRefusal:chalMarkRefusal});
