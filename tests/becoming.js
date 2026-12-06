@@ -94,7 +94,9 @@ require('./net.js').guardBrowser(b);
   /* the monthly look: not due, no buttons; due, two; changed moves the version */
   o.notDue=!host.querySelector('[data-avrev]')&&/Next monthly look/.test(host.textContent);
   CURP.avatar.at=CURP.avatar.reviewedAt=new Date(Date.now()-40*864e5).toISOString(); AV.sig=''; renderAvatar();
-  o.due=host.querySelectorAll('[data-avrev]').length;
+  /* three answers since 5 December (AVF-22, Avatar Stage 3c): continue,
+     adjust and complete, so the old count of two is now the three by name */
+  o.due=[...host.querySelectorAll('[data-avrev]')].map(b=>b.dataset.avrev).join(',');
   const v0=CURP.avatar.version;
   host.querySelector('[data-avrev="same"]').click();
   o.same=CURP.avatar.version===v0&&Date.now()-Date.parse(CURP.avatar.reviewedAt)<6e4;
@@ -108,7 +110,7 @@ require('./net.js').guardBrowser(b);
  ok(s2.name==='Steady'&&s2.title==='A founder who rests'&&/burning/.test(s2.desc)&&s2.shown==='Steady',
   'a name, a title and a sentence are kept and shown, '+JSON.stringify(s2));
  ok(s2.notDue,'a look that is not due says when the next one is and offers nothing to press');
- ok(s2.due===2,'a due one offers still true and I changed it');
+ ok(s2.due==='same,changed,done','a due one offers still true, I changed it and complete: '+s2.due);
  ok(s2.same,'still true moves the date and not the version');
  ok(s2.changed,'I changed it moves the version');
  ok(s2.ids&&s2.status==='active','every pair carries an id and a built avatar is active');

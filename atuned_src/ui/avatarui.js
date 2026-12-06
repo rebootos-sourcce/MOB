@@ -2167,6 +2167,14 @@ var AV_CSS=[
  '.avi-rv{font-size:13px;color:var(--dim)}',
  '.avi-due{color:var(--ink)}',
  '.avi-rb{min-height:var(--tap)}',
+ /* THREE ANSWERS, AVF-22: with Complete the due row wrapped raggedly, one
+    button under two at 1600 and at 390. The words sit on their own line and
+    the three answers on one even row under them, equal columns, so the block
+    reads as one piece at every width. */
+ '.avi-rvw:has(.avi-rbs){flex-direction:column;align-items:flex-end}',
+ '.avi-rbs{display:grid;grid-template-columns:repeat(3,max-content);gap:8px}',
+ '.avi-rbs .avi-rb{white-space:nowrap}',
+ '@media (max-width:600px){.avi-rvw:has(.avi-rbs){align-items:stretch;flex:1 1 100%} .avi-rbs{grid-template-columns:repeat(3,minmax(0,1fr))} .avi-rbs .avi-rb{padding-left:8px;padding-right:8px}}',
  '.avi-ed{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 12px;flex:1 1 100%;padding:14px 16px;border-radius:var(--r-s);background:var(--sunk);border:1px solid var(--edge)}',
  '.avi-f{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--dim);min-width:0}',
  '.avi-wide{grid-column:1/-1}',
@@ -2517,10 +2525,17 @@ function avIdHTML(){
    +'<button type="button" class="btn" data-avidcancel>Cancel</button></div></div>';}
  var rv='';
  if(av.built&&own){
-  rv=avatarDue(av)
+  /* THE THREE ANSWERS, AVF-22: continue, adjust, complete, and no
+     auto-renew. A complete avatar shows the day it was completed and one way
+     back, Start again, which is the same review writer and a fresh month. */
+  rv=avatarDone(av)
+   ?'<span class="avi-rv">Complete since '+esc(new Date(av.reviewedAt).toLocaleDateString('en-GB',{day:'numeric',month:'short'}))+'</span>'
+    +'<button type="button" class="btn avi-rb" data-avrev="again">Start again</button>'
+   :avatarDue(av)
    ?'<span class="avi-rv avi-due">Your monthly look is due</span>'
-    +'<button type="button" class="btn avi-rb" data-avrev="same">Still true</button>'
+    +'<span class="avi-rbs"><button type="button" class="btn avi-rb" data-avrev="same">Still true</button>'
     +'<button type="button" class="btn avi-rb" data-avrev="changed">I changed it</button>'
+    +'<button type="button" class="btn avi-rb" data-avrev="done">Complete</button></span>'
    :'<span class="avi-rv">Next monthly look in '+avatarDaysLeft(av)+' days</span>';}
  if(!nm&&!de){
   if(!own)return rv?'<div class="avi"><span class="avi-rvw">'+rv+'</span></div>':'';
@@ -2582,7 +2597,11 @@ function avIdBind(host){
   if(avRecWrite(function(av){av.name=v.name||''; av.title=v.title||''; av.description=v.description||'';},'Saved.')){
    AV.idEdit=false; renderAvatar();}};});
  host.querySelectorAll('[data-avrev]').forEach(function(el){el.onclick=function(){
-  var ch=el.dataset.avrev==='changed';
+  var k=el.dataset.avrev, ch=k==='changed';
+  if(k==='done'){
+   if(avRecWrite(function(av){avatarComplete(av);},
+    'Saved. Your avatar is complete. No monthly look comes due until you start again.'))renderAvatar();
+   return;}
   if(avRecWrite(function(av){avatarReview(av,ch);},
    ch?'Saved. Your avatar has moved on, and the next look is in a month.':'Saved. The next look is in a month.'))renderAvatar();};});}
 

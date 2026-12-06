@@ -9861,6 +9861,9 @@ var UNPACK_BASE={
  'layers':'Layers are what can be drawn over your figure: the torus, the auric field and the energy body.',
  'cleared':'Cleared is the share of the weight this point held when you wrote its story that has gone since.',
  'held':'Held counts the addresses at this point carrying a weight of four or more.',
+ /* A CHALLENGE'S FIVE LEVELS, ruled 3 December, built 5 December (AVF-S3c).
+    The rings on a challenge's tile and in its pop-up ask this by name. */
+ 'challenge:level':'A level is one day you did the challenge, up to five, and each level adds one point to your coherence.',
  /* THE CHILD EMOTIONS' LEVEL OF THE STACK, 18 November. The five-tab row printed
     this sentence as the first tab's tooltip, in ui/ui.js, as a literal that
     stood nowhere else. The tabs are gone ("Let's unnest them") and the sentence
@@ -16106,8 +16109,49 @@ function lawWork(nm){
  if(p.id&&S.rec!=null&&S.rec!==p.id)return 0;
  var w=p.work[nm];
  return (w&&w.on===S.law[nm]&&w.n>0)?w.n:0;}
-/* a law as CQ reads it: the answer, and what the releases since have added */
-function lawNow(nm){return lawLift(S.law[nm],lawWork(nm));}
+/* ============================================================
+   A CHALLENGE LEVEL IS ONE POINT OF CQ. Ruled 3 December, provisional, his
+   words: "going up one level... let's have it go up 1 point... it acts like
+   a release. Sorry, not a release, but a reframe. But with the intention of
+   putting it to action, which positively charges a nerve... let's keep it 5
+   points, or 1 point per level." A point is one point on the CQ percent the
+   person sees, and CQ stays the 21 laws over 210, so a point is 2.1 law
+   units (210 over 100) written into the laws and not a figure added beside
+   them: every surface that reads lawNow (cqSum, seatRows' ig, the wheel,
+   the cone's room) then agrees with the CQ figure by construction, where a
+   term added to cqSum alone would leave the wheel summing to a different
+   number than the ring prints.
+
+   THE TEAM'S PICK, open to his correction, is where the units land: across
+   every answered law, each in proportion to the room it has left (10 minus
+   what it reads after its releases). That is the only split that lands
+   exactly one point a level until the answered laws are full, because no law
+   is asked to pass 10. A seat first split was tried on paper and dropped: a
+   challenge carries a fetter or a saboteur and no seat of its own in the
+   engine, and a seat with its three laws near 10 would swallow the point the
+   person was told they earned. An unanswered law gets nothing, the release
+   lift's own rule: there is no reading to nudge, and a profile with no law
+   answered must keep printing the dash, never a 1 from a challenge.
+
+   Read off LAW_REC, the record the laws came from, with lawWork's S.rec
+   check, so a field repointed without a load never wears another record's
+   levels. Recomputed per call and never cached: 21 laws and a short list,
+   and a cache is a second copy of the record that can go stale.
+   ============================================================ */
+const CQ_PER_POINT=210/100;
+function chalLift(nm){
+ var p=(typeof LAW_REC==='undefined')?null:LAW_REC;
+ if(!p||typeof chalPoints!=='function')return 0;
+ if(p.id&&S.rec!=null&&S.rec!==p.id)return 0;
+ var pts=chalPoints(p); if(!pts||!lawIn(nm))return 0;
+ var room={}, tot=0;
+ SINAMES.forEach(function(l){if(!lawIn(l))return;
+  var r=Math.max(0,10-lawLift(S.law[l],lawWork(l))); room[l]=r; tot+=r;});
+ if(!(tot>0))return 0;
+ return Math.min(room[nm],pts*CQ_PER_POINT*room[nm]/tot);}
+/* a law as CQ reads it: the answer, what the releases since have added, and
+   its share of the challenge levels climbed */
+function lawNow(nm){return lawLift(S.law[nm],lawWork(nm))+chalLift(nm);}
 /* CQ on its own, for the callers that need it without the whole reading.
    open is what an unanswered law counts, and every caller but cqSpan passes
    none, so it is the 0 the ruling gives it. cqSpan asks what the figure
@@ -17978,7 +18022,26 @@ function avatarReview(av,revised,now){
  if(!av)return av;
  av.reviewedAt=new Date(now||Date.now()).toISOString();
  if(revised)av.version=Math.max(1,(+av.version||1))+1;
+ /* answering the look on an avatar that was complete starts its month again */
+ if(av.status==='archived')av.status='active';
  return av;}
+/* THE THIRD ANSWER, AVF-22, 5 December (Avatar Stage 3c). The plan's words:
+   when the month closes the Avatar offers continue, adjust or complete, with
+   no auto-renew. Still true and I changed it were continue and adjust since
+   round RB; complete had no writer, so the only way to stop the monthly look
+   was to keep answering it for ever, which is the auto-renew the plan rules
+   out. Complete sets the status the record has always carried a word for,
+   archived (AV_STATUS), and stamps the day; avatarDue is then false and the
+   look never comes due on its own again. Nothing is deleted: the pairs, the
+   names and every day on the record stay, the Whole still counts what was
+   done, and Start again (avatarReview above) puts it back to active with a
+   fresh month. The on screen word is Complete, never archived. */
+function avatarComplete(av,now){
+ if(!av||!av.built)return av;
+ av.status='archived';
+ av.reviewedAt=new Date(now||Date.now()).toISOString();
+ return av;}
+function avatarDone(av){return !!(av&&av.built&&av.status==='archived');}
 /* the side key's entry for one profile, read across into the avatar, once.
    keyOf maps the old text key of a pair to the pair, because the side key
    kept weights against the pair's words. What is read across is only what the
@@ -18007,11 +18070,11 @@ function avatarValid(pair){
  return !!(pair&&typeof pair.be==='string'&&pair.be.trim()
   &&typeof pair.notbe==='string'&&pair.notbe.trim());}
 function avatarDue(av,now){
- if(!av||!av.built)return false;
+ if(!av||!av.built||avatarDone(av))return false;
  var last=av.reviewedAt||av.at||0;
  return ((now||Date.now())-new Date(last).getTime())>=AV_MONTH;}
 function avatarDaysLeft(av,now){
- if(!av||!av.built)return null;
+ if(!av||!av.built||avatarDone(av))return null;
  var last=new Date(av.reviewedAt||av.at||(now||Date.now())).getTime();
  return Math.max(0,Math.ceil((AV_MONTH-((now||Date.now())-last))/86400000));}
 /* THE GAP. The right side goes to the resolver, the resolver returns a seat,
@@ -18140,6 +18203,19 @@ function wholeDays(p,now){
   var k=pracDay(x.t); if(!pracSoon(k,today)||seen[k])return;
   if(typeof x.done==='string'){var dk=pracDay(x.done); if(dk!==null&&dk-k>1)return;}
   seen[k]=1; out.push(k);});
+ /* A CHALLENGE MARKED DONE IS A DAY OF PRACTICE, AVF-02(d), fixed 5
+    December. Its days lived only in the browser until today, so this list
+    never saw them and a challenge done never moved the Whole (practice.js,
+    "A CHALLENGE DONE IS ON THE RECORD", has the probe). Read through chalRows
+    so a row the boundary would refuse counts nothing, under the same
+    pracSoon rule, and folded into seen so a ritual and a challenge on one day
+    are still one day: the Whole counts days practised, not presses. The
+    writer only ever marks today, so the late press rule above has nothing to
+    filter here. */
+ if(typeof chalRows==='function')chalRows(p).forEach(function(r){
+  r.did.forEach(function(k){
+   if(!pracSoon(k,today)||seen[k])return;
+   seen[k]=1; out.push(k);});});
  return out.sort(function(a,b){return b-a;});}
 /* release and reframe on the owner's own curve, normalised to the ground there
    is, so every line in a half opened reads exactly one and a line opened twice
@@ -26907,6 +26983,80 @@ function practicePlansCheck(errs,path,v,cap,one){
   if(ids[x.id])errs.push(path+'['+i+'].id '+JSON.stringify(x.id)+' is already used'); ids[x.id]=1;}});
  return errs.length>n?[]:JSON.parse(JSON.stringify(v));}
 
+/* ============================================================
+   A CHALLENGE DONE IS ON THE RECORD, and it has five levels. 5 December,
+   Avatar Stage 3c.
+
+   THE DEFECT THIS ENDS. AVF-02(d), reproduced at Stage 1 on 4 December: a
+   challenge marked done wrote its day only under the browser key
+   atuned-ritual-more (ritDayMark, ui/ritcal.js), and wholeDays reads the
+   record, so the Whole never moved for it. His 18 November words were "when
+   a ritual is marked done, it should move the slider", and his 3 December
+   words were "the challenge system is part of the rituals". The probe's
+   control, a ritual done entry on the same record, moved wholeDays by one on
+   the same day the challenge moved it by none. A challenge's done days were
+   also the one part of the Ritual tab still left on the device after the 21
+   November ruling, "rituals travel with the record", which is the same
+   defect seen from the other side: an export carried every challenge set and
+   none of the days it was done.
+
+   So each challenge done is a row here, by the challenge row's own id
+   (ch:<id>, the key practiceSchedCheck already keeps), with the day numbers
+   it was marked done on. A challenge marked done with no row on the week is
+   still a challenge done, which is why this is not a key on the sched row:
+   the tile's tick works before the challenge is put on any week.
+
+   FIVE LEVELS, RULED 3 December, his words: "So there'll be 5 levels to
+   every challenge", and "going up one level... let's have it go up 1
+   point... let's keep it 5 points, or 1 point per level." Provisional by his
+   own words until the points logic is built. THE TEAM'S PICK, open to his
+   correction, is what climbs a level: one level for each day the challenge
+   was marked done, up to five. The challenge library carries one act per
+   challenge (CHALLENGE in engine/data), so a level is that act done again on
+   another day, not a harder act nobody has written, and the writer only
+   marks today, so five points cannot be bought in one sitting. A level is
+   read off the days and never stored, so a day taken back takes its level
+   back with it and nothing can drift.
+
+   Not in practiceBlank, the meter's rule for a field added late: it appears
+   once written, so every older record reads back exactly as it went in.
+   ============================================================ */
+var CHAL_LEVELS=5;
+/* a year of days on one challenge. The writer keeps the newest when it is
+   full; levels need five and the Whole thirty, so neither ever runs short. */
+var CHAL_DID_CAP=366;
+var CHAL_KEYS=['id','did'];
+function practiceChalCheck(errs,path,r){
+ if(!r||typeof r!=='object'||Array.isArray(r)){errs.push(path+' is not an object'); return;}
+ prKeysOnly(errs,path,r,CHAL_KEYS);
+ if(!(typeof r.id==='string'&&r.id.length<=80&&/^ch:./.test(r.id)))
+  errs.push(path+'.id is not a challenge id (ch:): '+JSON.stringify(r.id));
+ if(!(Array.isArray(r.did)&&r.did.length<=CHAL_DID_CAP&&r.did.every(function(d,i){
+  return typeof d==='number'&&Math.floor(d)===d&&d>=0&&r.did.indexOf(d)===i;})))
+  errs.push(path+'.did is not a list of distinct day numbers, '+CHAL_DID_CAP+' at most');}
+/* the rows a record holds, read through the same rule, so a reader never
+   counts a row the boundary would refuse */
+function chalRows(p){
+ var a=p&&p.practice&&p.practice.chal;
+ if(!Array.isArray(a))return [];
+ return a.filter(function(r){var e=[]; practiceChalCheck(e,'chal',r); return !e.length;});}
+/* the level one row stands at: its done days, at most five */
+function chalLevel(r){return r&&Array.isArray(r.did)?Math.min(CHAL_LEVELS,r.did.length):0;}
+/* every level climbed on the record, which is the coherence points the
+   ruling gives: one a level, five a full challenge */
+function chalPoints(p){return chalRows(p).reduce(function(t,r){return t+chalLevel(r);},0);}
+/* THE ONE WRITE, pure: a copy of the list with day d put on challenge id, or
+   taken off when it is already there. The UI's writer saves it and reports. */
+function chalToggle(list,id,d){
+ var out=(Array.isArray(list)?list:[]).map(function(r){return {id:r.id, did:r.did.slice()};});
+ var r=out.filter(function(x){return x.id===id;})[0];
+ if(!r){r={id:id, did:[]}; out.push(r);}
+ var at=r.did.indexOf(d);
+ if(at>=0)r.did.splice(at,1);
+ else {r.did.push(d); r.did.sort(function(a,b){return a-b;});
+  if(r.did.length>CHAL_DID_CAP)r.did=r.did.slice(-CHAL_DID_CAP);}
+ return out.filter(function(x){return x.did.length;});}
+
 /* ---------------- one field ---------------- */
 function prBlank(f){
  if(f.nul)return null;
@@ -26995,10 +27145,13 @@ function practiceValidate(errs,o,base){
  var path=base||'practice', P=practiceBlank();
  if(!o||typeof o!=='object'||Array.isArray(o)){errs.push(path+' is not an object'); return P;}
  Object.keys(o).forEach(function(k){
-  if(k!=='v'&&k!=='log'&&k!=='plans'&&k!=='sched'&&PR_LISTS.indexOf(k)<0)errs.push(path+' may not carry '+k);});
+  if(k!=='v'&&k!=='log'&&k!=='plans'&&k!=='sched'&&k!=='chal'&&PR_LISTS.indexOf(k)<0)errs.push(path+' may not carry '+k);});
  /* schema 2's two lists. A 1 has neither and reads as empty, from the blank */
  P.plans=practicePlansCheck(errs,path+'.plans',o.plans,PR_PLANS_CAP,practicePlanCheck);
  P.sched=practicePlansCheck(errs,path+'.sched',o.sched,PR_SCHED_CAP,practiceSchedCheck);
+ /* the challenge done days, kept only once written (chalRows above) */
+ if(o.chal!==undefined&&o.chal!==null)
+  P.chal=practicePlansCheck(errs,path+'.chal',o.chal,PR_SCHED_CAP,practiceChalCheck);
  /* a newer practice schema than this build knows is refused rather than
     read with a guess. A missing one is the only version there has been. */
  if(o.v!==undefined&&(!NUM(o.v)||o.v<1||o.v>PRACTICE_SCHEMA_V||o.v%1!==0))
@@ -41074,7 +41227,7 @@ if(typeof module!=='undefined'&&module.exports){
                  AV_STATUS:AV_STATUS, AV_CAP:AV_CAP, AV_ID:AV_ID,
                  PUR_VAL_MAX:PUR_VAL_MAX, PUR_LINE_MAX:PUR_LINE_MAX, PUR_SIDE_SAY:PUR_SIDE_SAY,
                  purposeRefuse:purposeRefuse, avatarFill:avatarFill,
-                 avatarDaysLeft:avatarDaysLeft, avatarGap:avatarGap,
+                 avatarDaysLeft:avatarDaysLeft, avatarGap:avatarGap, avatarComplete:avatarComplete, avatarDone:avatarDone,
                  avatarProgress:avatarProgress, AV_MONTH:AV_MONTH,
                  wholeOf:wholeOf, wholeDays:wholeDays, wholeGround:wholeGround,
                  avatarBecoming:avatarBecoming, avatarTimeline:avatarTimeline, avatarTimelineRef:avatarTimelineRef, AVT_GONE:AVT_GONE, avatarPotential:avatarPotential, AV_POT_STOPS:AV_POT_STOPS,
@@ -41188,7 +41341,7 @@ if(typeof module!=='undefined'&&module.exports){
                   exCeiling:exCeiling, exHeadroom:exHeadroom,
                   lawIn:lawIn, cqSum:cqSum, cqSpan:cqSpan, leverPull:leverPull,
                   LEVER_MU:LEVER_MU, LEVER_SD:LEVER_SD, CQ_MODEL:CQ_MODEL, SEAT_LOADED:SEAT_LOADED,
-                  LIFT_R:LIFT_R, lawLift:lawLift, lawWork:lawWork, lawNow:lawNow,
+                  LIFT_R:LIFT_R, lawLift:lawLift, lawWork:lawWork, lawNow:lawNow, chalLift:chalLift, CQ_PER_POINT:CQ_PER_POINT,
                   releaseWork:releaseWork, lawAnswered:lawAnswered, iqAnswer:iqAnswer,
   /* seed */      TYPE16:TYPE16, SEED16:SEED16, seedAxes:seedAxes, seedApply:seedApply,
                   seedClear:seedClear, seedShare:seedShare, seedValid:seedValid, seedEmpty:seedEmpty, accuracy:accuracy, accCover:accCover, accCoverWord:accCoverWord,
@@ -41227,7 +41380,7 @@ if(typeof module!=='undefined'&&module.exports){
      has been loaded clears these to say the values it set were answered;
      otherwise a law set to exactly the seed reads as unanswered, which is
      saveProfile's documented blind spot and correct for a person. */
-                  LAW_UNSET:LAW_UNSET, SOUL_FROM:SOUL_FROM,
+                  LAW_UNSET:LAW_UNSET, LAW_SEED:LAW_SEED, SOUL_FROM:SOUL_FROM,
                   pExport:pExport, pImport:pImport, validateProfile:validateProfile, importError:importError, importCopied:importCopied,
                   importRefuse:importRefuse, linkWrap:linkWrap, linkUnwrap:linkUnwrap,
                   LINK_V:LINK_V, LINK_MAX:LINK_MAX,
@@ -41432,6 +41585,8 @@ if(typeof module!=='undefined'&&module.exports){
                   practiceTraceIntents:practiceTraceIntents, practiceIntentOk:practiceIntentOk,
                   practiceFromLegacy:practiceFromLegacy, practicePatternOk:practicePatternOk,
                   practicePlanCheck:practicePlanCheck, practiceSchedCheck:practiceSchedCheck,
+                  practiceChalCheck:practiceChalCheck, chalRows:chalRows, chalLevel:chalLevel,
+                  chalPoints:chalPoints, chalToggle:chalToggle, CHAL_LEVELS:CHAL_LEVELS, CHAL_DID_CAP:CHAL_DID_CAP,
                   PR_PLANS_CAP:PR_PLANS_CAP, PR_SCHED_CAP:PR_SCHED_CAP, RIT_MISS:RIT_MISS,
                   PR_SRC:PR_SRC, PR_LIFE:PR_LIFE, PR_CLASS:PR_CLASS, PR_STEP:PR_STEP, PR_EV_ST:PR_EV_ST,
                   PR_EVID_SOURCE:PR_EVID_SOURCE, PR_EVID_TYPE:PR_EVID_TYPE, PR_OUT_ST:PR_OUT_ST,

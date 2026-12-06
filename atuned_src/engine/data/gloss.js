@@ -208,6 +208,9 @@ var UNPACK_BASE={
  'layers':'Layers are what can be drawn over your figure: the torus, the auric field and the energy body.',
  'cleared':'Cleared is the share of the weight this point held when you wrote its story that has gone since.',
  'held':'Held counts the addresses at this point carrying a weight of four or more.',
+ /* A CHALLENGE'S FIVE LEVELS, ruled 3 December, built 5 December (AVF-S3c).
+    The rings on a challenge's tile and in its pop-up ask this by name. */
+ 'challenge:level':'A level is one day you did the challenge, up to five, and each level adds one point to your coherence.',
  /* THE CHILD EMOTIONS' LEVEL OF THE STACK, 18 November. The five-tab row printed
     this sentence as the first tab's tooltip, in ui/ui.js, as a literal that
     stood nowhere else. The tabs are gone ("Let's unnest them") and the sentence

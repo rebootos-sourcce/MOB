@@ -550,6 +550,80 @@ function practicePlansCheck(errs,path,v,cap,one){
   if(ids[x.id])errs.push(path+'['+i+'].id '+JSON.stringify(x.id)+' is already used'); ids[x.id]=1;}});
  return errs.length>n?[]:JSON.parse(JSON.stringify(v));}
 
+/* ============================================================
+   A CHALLENGE DONE IS ON THE RECORD, and it has five levels. 5 December,
+   Avatar Stage 3c.
+
+   THE DEFECT THIS ENDS. AVF-02(d), reproduced at Stage 1 on 4 December: a
+   challenge marked done wrote its day only under the browser key
+   atuned-ritual-more (ritDayMark, ui/ritcal.js), and wholeDays reads the
+   record, so the Whole never moved for it. His 18 November words were "when
+   a ritual is marked done, it should move the slider", and his 3 December
+   words were "the challenge system is part of the rituals". The probe's
+   control, a ritual done entry on the same record, moved wholeDays by one on
+   the same day the challenge moved it by none. A challenge's done days were
+   also the one part of the Ritual tab still left on the device after the 21
+   November ruling, "rituals travel with the record", which is the same
+   defect seen from the other side: an export carried every challenge set and
+   none of the days it was done.
+
+   So each challenge done is a row here, by the challenge row's own id
+   (ch:<id>, the key practiceSchedCheck already keeps), with the day numbers
+   it was marked done on. A challenge marked done with no row on the week is
+   still a challenge done, which is why this is not a key on the sched row:
+   the tile's tick works before the challenge is put on any week.
+
+   FIVE LEVELS, RULED 3 December, his words: "So there'll be 5 levels to
+   every challenge", and "going up one level... let's have it go up 1
+   point... let's keep it 5 points, or 1 point per level." Provisional by his
+   own words until the points logic is built. THE TEAM'S PICK, open to his
+   correction, is what climbs a level: one level for each day the challenge
+   was marked done, up to five. The challenge library carries one act per
+   challenge (CHALLENGE in engine/data), so a level is that act done again on
+   another day, not a harder act nobody has written, and the writer only
+   marks today, so five points cannot be bought in one sitting. A level is
+   read off the days and never stored, so a day taken back takes its level
+   back with it and nothing can drift.
+
+   Not in practiceBlank, the meter's rule for a field added late: it appears
+   once written, so every older record reads back exactly as it went in.
+   ============================================================ */
+var CHAL_LEVELS=5;
+/* a year of days on one challenge. The writer keeps the newest when it is
+   full; levels need five and the Whole thirty, so neither ever runs short. */
+var CHAL_DID_CAP=366;
+var CHAL_KEYS=['id','did'];
+function practiceChalCheck(errs,path,r){
+ if(!r||typeof r!=='object'||Array.isArray(r)){errs.push(path+' is not an object'); return;}
+ prKeysOnly(errs,path,r,CHAL_KEYS);
+ if(!(typeof r.id==='string'&&r.id.length<=80&&/^ch:./.test(r.id)))
+  errs.push(path+'.id is not a challenge id (ch:): '+JSON.stringify(r.id));
+ if(!(Array.isArray(r.did)&&r.did.length<=CHAL_DID_CAP&&r.did.every(function(d,i){
+  return typeof d==='number'&&Math.floor(d)===d&&d>=0&&r.did.indexOf(d)===i;})))
+  errs.push(path+'.did is not a list of distinct day numbers, '+CHAL_DID_CAP+' at most');}
+/* the rows a record holds, read through the same rule, so a reader never
+   counts a row the boundary would refuse */
+function chalRows(p){
+ var a=p&&p.practice&&p.practice.chal;
+ if(!Array.isArray(a))return [];
+ return a.filter(function(r){var e=[]; practiceChalCheck(e,'chal',r); return !e.length;});}
+/* the level one row stands at: its done days, at most five */
+function chalLevel(r){return r&&Array.isArray(r.did)?Math.min(CHAL_LEVELS,r.did.length):0;}
+/* every level climbed on the record, which is the coherence points the
+   ruling gives: one a level, five a full challenge */
+function chalPoints(p){return chalRows(p).reduce(function(t,r){return t+chalLevel(r);},0);}
+/* THE ONE WRITE, pure: a copy of the list with day d put on challenge id, or
+   taken off when it is already there. The UI's writer saves it and reports. */
+function chalToggle(list,id,d){
+ var out=(Array.isArray(list)?list:[]).map(function(r){return {id:r.id, did:r.did.slice()};});
+ var r=out.filter(function(x){return x.id===id;})[0];
+ if(!r){r={id:id, did:[]}; out.push(r);}
+ var at=r.did.indexOf(d);
+ if(at>=0)r.did.splice(at,1);
+ else {r.did.push(d); r.did.sort(function(a,b){return a-b;});
+  if(r.did.length>CHAL_DID_CAP)r.did=r.did.slice(-CHAL_DID_CAP);}
+ return out.filter(function(x){return x.did.length;});}
+
 /* ---------------- one field ---------------- */
 function prBlank(f){
  if(f.nul)return null;
@@ -638,10 +712,13 @@ function practiceValidate(errs,o,base){
  var path=base||'practice', P=practiceBlank();
  if(!o||typeof o!=='object'||Array.isArray(o)){errs.push(path+' is not an object'); return P;}
  Object.keys(o).forEach(function(k){
-  if(k!=='v'&&k!=='log'&&k!=='plans'&&k!=='sched'&&PR_LISTS.indexOf(k)<0)errs.push(path+' may not carry '+k);});
+  if(k!=='v'&&k!=='log'&&k!=='plans'&&k!=='sched'&&k!=='chal'&&PR_LISTS.indexOf(k)<0)errs.push(path+' may not carry '+k);});
  /* schema 2's two lists. A 1 has neither and reads as empty, from the blank */
  P.plans=practicePlansCheck(errs,path+'.plans',o.plans,PR_PLANS_CAP,practicePlanCheck);
  P.sched=practicePlansCheck(errs,path+'.sched',o.sched,PR_SCHED_CAP,practiceSchedCheck);
+ /* the challenge done days, kept only once written (chalRows above) */
+ if(o.chal!==undefined&&o.chal!==null)
+  P.chal=practicePlansCheck(errs,path+'.chal',o.chal,PR_SCHED_CAP,practiceChalCheck);
  /* a newer practice schema than this build knows is refused rather than
     read with a guess. A missing one is the only version there has been. */
  if(o.v!==undefined&&(!NUM(o.v)||o.v<1||o.v>PRACTICE_SCHEMA_V||o.v%1!==0))

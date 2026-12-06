@@ -14142,5 +14142,112 @@ g('AVF-17 · Play sounds the seven seat tones at the square root of their power,
  ok(one.length===1&&one[0].hz===639&&Math.abs(one[0].amp-CEIL)<1e-12,'a point sounding alone is one voice at the whole ceiling, and silent points make no voice');
 }
 
+g('AVF-S3c · a challenge done is on the record, it moves the Whole, and each of its five levels is one CQ point');
+/* AVF-02(d), reproduced at Stage 1 on 4 December: a challenge marked done
+   wrote only to the browser key, so wholeDays never counted it while a ritual
+   done on the same record did. And the 3 December ruling, provisional: five
+   levels to every challenge, one coherence point a level. */
+{
+ const {practiceChalCheck,chalRows,chalLevel,chalPoints,chalToggle,CHAL_LEVELS,CHAL_DID_CAP,
+        chalLift,CQ_PER_POINT,lawNow,lawLift,lawWork,cqSum,wholeDays,wholeOf,
+        pImport,blankProfile,validateProfile,bindStore,pracDay}=E;
+ const mem={}; bindStore(k=>mem[k]===undefined?null:mem[k],(k,v)=>{mem[k]=String(v);});
+ ok(CHAL_LEVELS===5,'five levels to every challenge, his number');
+ ok(Math.abs(CQ_PER_POINT-2.1)<1e-12,'one CQ point is 2.1 law units, 210 over 100');
+ /* the boundary, both ways */
+ const bad=(r,why)=>{const e=[]; practiceChalCheck(e,'c',r); ok(e.length>0,'refused: '+why);};
+ const good=r=>{const e=[]; practiceChalCheck(e,'c',r); return e.length===0;};
+ ok(good({id:'ch:cf:Fear',did:[20000,20001]}),'a challenge row with two done days is kept');
+ bad({id:'cf:Fear',did:[1]},'an id without ch:');
+ bad({id:'ch:x',did:[1,1]},'a day twice');
+ bad({id:'ch:x',did:[1.5]},'half a day');
+ bad({id:'ch:x',did:[-1]},'a day before 1970');
+ bad({id:'ch:x',did:[1],lv:5},'a stored level, which is derived and never kept');
+ bad({id:'ch:x',did:Array.from({length:CHAL_DID_CAP+1},(_,i)=>i)},'more than a year of days');
+ /* the record: absent stays absent, present round trips, wrong is refused by name */
+ const b0=blankProfile('no challenges'), v0=validateProfile(JSON.parse(JSON.stringify(b0)));
+ ok(v0.ok&&!("chal" in v0.profile.practice),'an older record reads back with no chal key, exactly as it went in');
+ const b1=blankProfile('challenges'); b1.practice.chal=[{id:'ch:cf:Fear',did:[20000]}];
+ const v1=validateProfile(JSON.parse(JSON.stringify(b1)));
+ ok(v1.ok&&JSON.stringify(v1.profile.practice.chal)===JSON.stringify(b1.practice.chal),'a record with challenge days round trips through the boundary');
+ const b2=blankProfile('bad challenges'); b2.practice.chal=[{id:'ch:x',did:'today'}];
+ const v2=validateProfile(JSON.parse(JSON.stringify(b2)));
+ ok(!v2.ok&&v2.errs.some(m=>/chal/.test(m)),'a wrong challenge row refuses the record by name: '+JSON.stringify(v2.errs).slice(0,160));
+ /* the one write */
+ let L=chalToggle([], 'ch:a', 10); L=chalToggle(L,'ch:a',8);
+ ok(JSON.stringify(L)==='[{"id":"ch:a","did":[8,10]}]','the write adds a day, sorted');
+ L=chalToggle(L,'ch:a',10);
+ ok(JSON.stringify(L)==='[{"id":"ch:a","did":[8]}]','pressed again on the same day it comes off');
+ ok(chalToggle(L,'ch:a',8).length===0,'and a row with no day left is dropped');
+ const L0=[{id:'ch:a',did:[1]}]; chalToggle(L0,'ch:a',2);
+ ok(L0[0].did.length===1,'the write never touches the list it was handed');
+ ok(chalLevel({did:[1,2,3]})===3&&chalLevel({did:[1,2,3,4,5,6,7]})===5,'a level a day done, never past five');
+
+ /* THE WHOLE, through the real record */
+ const NOW=Date.parse('2026-12-05T12:00:00Z'), today=pracDay(NOW);
+ const rec=pImport(JSON.stringify(blankProfile('challenge whole')));
+ ok(rec&&E.current()===rec,'a record of the person\'s own');
+ ok(wholeDays(rec,NOW).length===0&&wholeOf(rec,NOW).pct===null,'nothing done reads the dash');
+ rec.practice.chal=[{id:'ch:cf:Fear',did:[today]}];
+ ok(wholeDays(rec,NOW).length===1,'a challenge marked done today is one day of practice; the defect read 0 here');
+ ok(wholeOf(rec,NOW).pct>=1,'and the Whole reads it, '+wholeOf(rec,NOW).pct);
+ rec.rituals=[{t:new Date(NOW).toISOString(),done:true}];
+ ok(wholeDays(rec,NOW).length===1,'a ritual and a challenge on one day are still one day');
+ rec.rituals=[];
+ rec.practice.chal=[{id:'ch:cf:Fear',did:[today]},{id:'ch:cf:Shame',did:[today,today-1]}];
+ ok(wholeDays(rec,NOW).length===2,'two challenges over two days are two days');
+ rec.practice.chal=[{id:'ch:cf:Fear',did:[today+5]}];
+ ok(wholeDays(rec,NOW).length===0,'a day past tomorrow counts nothing, pracSoon');
+ rec.practice.chal=[{id:'bad',did:[today]}];
+ ok(wholeDays(rec,NOW).length===0,'a row the boundary would refuse counts nothing');
+
+ /* CQ, one point a level */
+ rec.practice.chal=[]; SINAMES.forEach(l=>{S.law[l]=6;rec.laws[l]=6;}); lawsIn();
+ const c0=cqSum();
+ const at=n=>{rec.practice.chal=[{id:'ch:cf:Fear',did:Array.from({length:n},(_,i)=>today-i)}]; return cqSum();};
+ const steps=[1,2,3,4,5].map(n=>at(n)-c0);
+ ok(steps.every((d,i)=>Math.abs(d-(i+1))<1e-9),'levels one to five add one CQ point each: '+steps.map(d=>d.toFixed(6)).join(' '));
+ ok(Math.abs(at(9)-c0-5)<1e-9,'a ninth day done is still five: a full challenge is five points, never more');
+ rec.practice.chal=[{id:'ch:cf:Fear',did:[today]},{id:'ch:cf:Shame',did:[today,today-1]}];
+ ok(Math.abs(cqSum()-c0-3)<1e-9,'two challenges at levels one and two are three points');
+ ok(Math.abs(chalPoints(rec)-3)<1e-12,'chalPoints counts them');
+ const sumLift=SINAMES.reduce((a,l)=>a+chalLift(l),0);
+ ok(Math.abs(sumLift-3*CQ_PER_POINT)<1e-9,'the points are written into the laws, 2.1 units each: '+sumLift.toFixed(6));
+ ok(SINAMES.every(l=>lawNow(l)<=10+1e-12),'no law passes 10');
+ /* the record the laws came from, and no other */
+ {const k=S.rec; S.rec='someone else'; const x=chalLift(SINAMES[0]); S.rec=k;
+  ok(x===0,'a field repointed at another record wears none of these levels');}
+ /* room runs out: every law full, nothing to add, CQ stays 100 */
+ SINAMES.forEach(l=>{S.law[l]=10;rec.laws[l]=10;});
+ ok(Math.abs(cqSum()-100)<1e-9,'every law at 10 reads 100 and a level cannot push past it');
+ /* nothing answered: the dash stays the dash */
+ const seed=E.LAW_SEED; SINAMES.forEach(l=>{E.LAW_UNSET[l]=true;delete rec.laws[l];S.law[l]=seed[l];});
+ ok(cqSum()===0,'with no law answered a challenge level adds nothing, so CQ is never a 1 from a challenge');
+ lawsIn(); SINAMES.forEach(l=>{S.law[l]=6;rec.laws[l]=6;});
+ /* the plan's guard M04, rewritten by the ruling: a ritual mark still leaves CQ alone */
+ rec.practice.chal=[]; const c1=cqSum();
+ rec.rituals=[{t:new Date(NOW).toISOString(),done:true}];
+ ok(cqSum()===c1,'a ritual marked done still leaves CQ byte identical; only a challenge level moves it');
+ rec.rituals=[];
+}
+
+g('AVF-22 · the monthly look answers continue, adjust or complete, and complete never comes due again');
+{
+ const {avatarBlank,avatarDue,avatarDaysLeft,avatarReview,avatarComplete,avatarDone,AV_MONTH}=E;
+ const T0=Date.parse('2026-11-01T09:00:00Z'), T1=T0+AV_MONTH+1;
+ const av=avatarBlank(); av.built=true; av.at=new Date(T0).toISOString(); av.status='active';
+ ok(avatarDue(av,T1)&&!avatarDone(av),'a month on, the look is due');
+ avatarComplete(av,T1);
+ ok(avatarDone(av)&&av.status==='archived','complete sets the status the record already names');
+ ok(!avatarDue(av,T1+5*AV_MONTH)&&avatarDaysLeft(av,T1)===null,'and the look never comes due on its own again: no auto-renew');
+ ok(av.built&&av.at===new Date(T0).toISOString(),'nothing is taken away by completing');
+ const v0=av.version;
+ avatarReview(av,false,T1+AV_MONTH);
+ ok(!avatarDone(av)&&av.status==='active'&&av.version===v0,'Start again puts it back to active, version unchanged');
+ ok(!avatarDue(av,T1+AV_MONTH+1)&&avatarDue(av,T1+2*AV_MONTH+1),'with a fresh month from that day');
+ const un=avatarBlank(); avatarComplete(un,T1);
+ ok(un.status!=='archived','an avatar never built cannot be completed');
+}
+
 console.log('\n===== '+P+' passed, '+F+' failed, '+XF+' expected red =====');
 process.exit(F?1:0);

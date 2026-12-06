@@ -178,7 +178,13 @@ function ritChalTile(c,st){
   /* IF I MISS stays the one neutral press, on the tile now (ritMissOfferHtml's
      rule), and opens the challenge with the why question first */
   +(off?'<button type="button" class="rv-mof" data-act="miss-why" data-id="'+esc('ch:'+c.id)+'">'+ritIc('ring')+'Why?</button>'
-   :'<span class="rv-tsub" data-say="value">'+(on?'Done today':'Not yet today')+'</span>')+'</span></div>';}
+   :'<span class="rv-tsub" data-say="value">'+(on?'Done today':'Not yet today')+'</span>')+'</span>'
+  /* THE FIVE LEVELS, ruled 3 December: where the challenge stands, read off
+     its done days on the record (ritLevelHtml, ui/ritcal.js). Their own row
+     under the tick: the first cut put them in the tick's row, and at 1600 the
+     rings pushed "Not yet today" onto three lines and against the tile's
+     edge, the pressed up look the 16 November spacing ruling rules out. */
+  +ritLevelHtml(c.id,col)+'</div>';}
 
 /* ---------------- the affirmations' way in ----------------
    The Today card carried the affirmations and the clock that set their days,
@@ -247,6 +253,15 @@ function ritWeekCss(){
   '.rv-ttick{flex:0 0 44px;width:44px;height:44px;padding:0;border:0;background:none;cursor:pointer}',
   '.rv-ttick svg{width:40px;height:40px}',
   '.rv-ttl .rv-mof{min-height:44px;margin:0}',
+  /* a challenge's five levels, rings only, the house rule: an open ring for a
+     level still to climb, the challenge's colour on a climbed one, on a row
+     of their own under the tick, on the tile and in the pop-up alike. */
+  '.rv-lv{display:inline-flex;align-items:center;align-self:flex-start;min-height:24px;cursor:help}',
+  '.rv-lv:focus-visible{outline:2px solid var(--accent);outline-offset:2px}',
+  '.rv-lv svg{width:60px;height:12px;overflow:visible}',
+  '.rv-lvd{fill:none;stroke:var(--edge-2);stroke-width:1.6}',
+  '.rv-lvon{stroke-width:2.4}',
+  '.rv-pticks+.rv-lv{display:flex;margin:4px 0 0 0}',
   '@container (max-width:639px){.rv .rv-ttls{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px} .rv .rv-top{padding:12px}}',
   /* THE WEEK'S BLOCKS: the kind's colour, its mark and a short name on one
      line, the seat's small mark at the right edge; under a narrow column the

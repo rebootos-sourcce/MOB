@@ -1179,7 +1179,7 @@ function stRender(){
     neither is true, it reads by Weight, with nothing to press to get
     there. stSortPaint below still exists, now silent, so nothing that
     calls it has to change. */
- STV.sort=(ST_LISTEN||STV.typed)?'heard':'weight';
+ STV.sort=(ST_LISTEN||STV.typed)?'heard':(stAvatarPulls()?'avatar':'weight');
  stRead(); stSortPaint();
  /* the live dot's own lock call is gone with the dot, round of 29 October */
  srcLock(h.querySelector('.st-glow'));
@@ -5602,6 +5602,28 @@ function stRailClear(){
    stOpenPattern and the rest) are reachable by nothing and are left
    alone rather than torn out blind. */
 var ST_SORTS=[['seat','Point'],['heard','When heard'],['weight','Weight']];
+/* THE AVATAR SORT, AVF-20, 5 December (Avatar Stage 3c). The plan put an
+   Avatar sort beside Weight and Story; his 1 December ruling took the sort
+   row away and made the switch automatic ("no row at all"). THE TEAM'S PICK,
+   open to his correction, keeps both: no button, and once the story is no
+   longer being told, the lanes read by what the person put on their avatar
+   first and by weight second, the order every release door already offers
+   (avatarRank, engine/avatar.js). A lane's pull is the strongest pull the
+   avatar has on any imprint in it, read through avatarPull on the imprint's
+   own seat, fetter and address name, so the lanes and the release queue
+   cannot disagree about what the avatar asks for. An avatar that says
+   nothing about this story pulls no lane, and then this is Weight exactly:
+   stAvatarPulls is false and STV.sort stays 'weight', so nothing a person
+   saw before an avatar existed moves. Reading it writes nothing. */
+function stLanePull(imps){
+ if(typeof avMarksNow!=='function'||typeof avatarPull!=='function')return 0;
+ var M=avMarksNow(), best=0;
+ (imps||[]).forEach(function(im){var n=BY[im.node];
+  var v=avatarPull({b:im.band, cf:im.fetter, k:n?n.k:im.name},M); if(v>best)best=v;});
+ return best;}
+function stAvatarPulls(){
+ var p=ST_PARSED; if(!p||!p.imprints||!p.imprints.length)return false;
+ return stLanePull(p.imprints)>0;}
 var ST_BKEY={}; Object.keys(K2BAND).forEach(function(k){ST_BKEY[K2BAND[k]]=k;});
 function stLaneModel(){
  var p=ST_PARSED,imps=p?p.imprints:[],rg={},wds={},heard=STR.heard;
@@ -5628,9 +5650,11 @@ function stLaneModel(){
   lanes=BANDS.slice().reverse().map(function(b,i){return {key:b,label:b,seat:b,icon:null,band:b,body:i,
    active:seatW[b]>0||cnt[b]>0||first[b]!=null,weight:seatW[b],rung:rg[b]||0,
    first:first[b]!=null?first[b]:1e9,bands:[b],imps:byBand[b]||[],words:wds[b]||[],count:cnt[b]||0};});
+  if(STV.sort==='avatar')lanes.forEach(function(l){l.pull=stLanePull(l.imps);});
   var cmp={seat:function(a,b){return a.body-b.body;},
    heard:function(a,b){return a.first-b.first||a.body-b.body;},
    weight:function(a,b){return b.weight-a.weight||a.body-b.body;},
+   avatar:function(a,b){return b.pull-a.pull||b.weight-a.weight||a.body-b.body;},
    rung:function(a,b){return b.rung-a.rung||b.weight-a.weight||a.body-b.body;}}[STV.sort==='charge'?'seat':STV.sort];
   lanes.sort(cmp);
   keyOf=function(m){return m.bn||null;};}

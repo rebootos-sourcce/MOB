@@ -495,6 +495,7 @@ function ritPopChal(st){
  var M=st._mo=st._mo||ritMore();
  /* the did ring, which the Today list's row carried, today only */
  var body=why+'<ul class="rv-pticks" aria-label="Done today">'+ritPopTick('did',c.id,esc(c.act),ritDayOn(M.did,st.today,c.id),col,false)+'</ul>'
+  +ritLevelHtml(c.id,col)
   +'<p class="rv-pp"><b>When it applies.</b> '+esc(c.when)+'</p>'
   +ritAiHtml('Who it answers: '+c.who+'.','p')
   +(last?'<p class="rv-pp">Your last answer: "'+esc(last.why)+'"</p>':'')

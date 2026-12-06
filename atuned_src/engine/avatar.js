@@ -95,7 +95,26 @@ function avatarReview(av,revised,now){
  if(!av)return av;
  av.reviewedAt=new Date(now||Date.now()).toISOString();
  if(revised)av.version=Math.max(1,(+av.version||1))+1;
+ /* answering the look on an avatar that was complete starts its month again */
+ if(av.status==='archived')av.status='active';
  return av;}
+/* THE THIRD ANSWER, AVF-22, 5 December (Avatar Stage 3c). The plan's words:
+   when the month closes the Avatar offers continue, adjust or complete, with
+   no auto-renew. Still true and I changed it were continue and adjust since
+   round RB; complete had no writer, so the only way to stop the monthly look
+   was to keep answering it for ever, which is the auto-renew the plan rules
+   out. Complete sets the status the record has always carried a word for,
+   archived (AV_STATUS), and stamps the day; avatarDue is then false and the
+   look never comes due on its own again. Nothing is deleted: the pairs, the
+   names and every day on the record stay, the Whole still counts what was
+   done, and Start again (avatarReview above) puts it back to active with a
+   fresh month. The on screen word is Complete, never archived. */
+function avatarComplete(av,now){
+ if(!av||!av.built)return av;
+ av.status='archived';
+ av.reviewedAt=new Date(now||Date.now()).toISOString();
+ return av;}
+function avatarDone(av){return !!(av&&av.built&&av.status==='archived');}
 /* the side key's entry for one profile, read across into the avatar, once.
    keyOf maps the old text key of a pair to the pair, because the side key
    kept weights against the pair's words. What is read across is only what the
@@ -124,11 +143,11 @@ function avatarValid(pair){
  return !!(pair&&typeof pair.be==='string'&&pair.be.trim()
   &&typeof pair.notbe==='string'&&pair.notbe.trim());}
 function avatarDue(av,now){
- if(!av||!av.built)return false;
+ if(!av||!av.built||avatarDone(av))return false;
  var last=av.reviewedAt||av.at||0;
  return ((now||Date.now())-new Date(last).getTime())>=AV_MONTH;}
 function avatarDaysLeft(av,now){
- if(!av||!av.built)return null;
+ if(!av||!av.built||avatarDone(av))return null;
  var last=new Date(av.reviewedAt||av.at||(now||Date.now())).getTime();
  return Math.max(0,Math.ceil((AV_MONTH-((now||Date.now())-last))/86400000));}
 /* THE GAP. The right side goes to the resolver, the resolver returns a seat,
@@ -257,6 +276,19 @@ function wholeDays(p,now){
   var k=pracDay(x.t); if(!pracSoon(k,today)||seen[k])return;
   if(typeof x.done==='string'){var dk=pracDay(x.done); if(dk!==null&&dk-k>1)return;}
   seen[k]=1; out.push(k);});
+ /* A CHALLENGE MARKED DONE IS A DAY OF PRACTICE, AVF-02(d), fixed 5
+    December. Its days lived only in the browser until today, so this list
+    never saw them and a challenge done never moved the Whole (practice.js,
+    "A CHALLENGE DONE IS ON THE RECORD", has the probe). Read through chalRows
+    so a row the boundary would refuse counts nothing, under the same
+    pracSoon rule, and folded into seen so a ritual and a challenge on one day
+    are still one day: the Whole counts days practised, not presses. The
+    writer only ever marks today, so the late press rule above has nothing to
+    filter here. */
+ if(typeof chalRows==='function')chalRows(p).forEach(function(r){
+  r.did.forEach(function(k){
+   if(!pracSoon(k,today)||seen[k])return;
+   seen[k]=1; out.push(k);});});
  return out.sort(function(a,b){return b-a;});}
 /* release and reframe on the owner's own curve, normalised to the ground there
    is, so every line in a half opened reads exactly one and a line opened twice

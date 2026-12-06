@@ -165,8 +165,49 @@ function lawWork(nm){
  if(p.id&&S.rec!=null&&S.rec!==p.id)return 0;
  var w=p.work[nm];
  return (w&&w.on===S.law[nm]&&w.n>0)?w.n:0;}
-/* a law as CQ reads it: the answer, and what the releases since have added */
-function lawNow(nm){return lawLift(S.law[nm],lawWork(nm));}
+/* ============================================================
+   A CHALLENGE LEVEL IS ONE POINT OF CQ. Ruled 3 December, provisional, his
+   words: "going up one level... let's have it go up 1 point... it acts like
+   a release. Sorry, not a release, but a reframe. But with the intention of
+   putting it to action, which positively charges a nerve... let's keep it 5
+   points, or 1 point per level." A point is one point on the CQ percent the
+   person sees, and CQ stays the 21 laws over 210, so a point is 2.1 law
+   units (210 over 100) written into the laws and not a figure added beside
+   them: every surface that reads lawNow (cqSum, seatRows' ig, the wheel,
+   the cone's room) then agrees with the CQ figure by construction, where a
+   term added to cqSum alone would leave the wheel summing to a different
+   number than the ring prints.
+
+   THE TEAM'S PICK, open to his correction, is where the units land: across
+   every answered law, each in proportion to the room it has left (10 minus
+   what it reads after its releases). That is the only split that lands
+   exactly one point a level until the answered laws are full, because no law
+   is asked to pass 10. A seat first split was tried on paper and dropped: a
+   challenge carries a fetter or a saboteur and no seat of its own in the
+   engine, and a seat with its three laws near 10 would swallow the point the
+   person was told they earned. An unanswered law gets nothing, the release
+   lift's own rule: there is no reading to nudge, and a profile with no law
+   answered must keep printing the dash, never a 1 from a challenge.
+
+   Read off LAW_REC, the record the laws came from, with lawWork's S.rec
+   check, so a field repointed without a load never wears another record's
+   levels. Recomputed per call and never cached: 21 laws and a short list,
+   and a cache is a second copy of the record that can go stale.
+   ============================================================ */
+const CQ_PER_POINT=210/100;
+function chalLift(nm){
+ var p=(typeof LAW_REC==='undefined')?null:LAW_REC;
+ if(!p||typeof chalPoints!=='function')return 0;
+ if(p.id&&S.rec!=null&&S.rec!==p.id)return 0;
+ var pts=chalPoints(p); if(!pts||!lawIn(nm))return 0;
+ var room={}, tot=0;
+ SINAMES.forEach(function(l){if(!lawIn(l))return;
+  var r=Math.max(0,10-lawLift(S.law[l],lawWork(l))); room[l]=r; tot+=r;});
+ if(!(tot>0))return 0;
+ return Math.min(room[nm],pts*CQ_PER_POINT*room[nm]/tot);}
+/* a law as CQ reads it: the answer, what the releases since have added, and
+   its share of the challenge levels climbed */
+function lawNow(nm){return lawLift(S.law[nm],lawWork(nm))+chalLift(nm);}
 /* CQ on its own, for the callers that need it without the whole reading.
    open is what an unanswered law counts, and every caller but cqSpan passes
    none, so it is the 0 the ruling gives it. cqSpan asks what the figure

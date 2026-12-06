@@ -613,6 +613,10 @@ jobs:
           # the strip, the glyph, Play on a real AudioContext and every way it
           # ends, Source AI's milestone lines and the next door.
           - { gate: avharm, timeout: 20, command: node tests/avharm.js }
+          # ADDED 5 December, Avatar Stage 3c: a challenge done on the record
+          # moves the Whole and each of its five levels is one CQ point, the
+          # Imprints avatar sort, and Complete on the monthly look.
+          - { gate: avstage3c, timeout: 20, command: node tests/avstage3c.js }
           # ADDED 21 November, the Avatar module round: avatarBecoming, the one
           # read the Avatar page and the Discover card share, the Release and
           # Become panels, the potential slider, the Source AI corner and the

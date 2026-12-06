@@ -153,6 +153,10 @@ BROWSER = {
 # (tests/avharm.js, ui/avharm.js): the strip, the glyph, Play and every way it
 # ends, Source AI's milestone lines and the next door. Wired the day it lands.
     'avharm': ('node tests/avharm.js', 20),
+# Avatar Stage 3c, 5 December (tests/avstage3c.js): a challenge done on the
+# record moves the Whole, one CQ point a level, the Imprints avatar sort, and
+# Complete on the monthly look. Wired the day it lands.
+    'avstage3c': ('node tests/avstage3c.js', 20),
     'release-percent': ('node tests/release-percent.js', 20),
     'unpack':        ('node tests/unpack.js', 20),
     'recordlink':    ('node tests/recordlink.js', 20),

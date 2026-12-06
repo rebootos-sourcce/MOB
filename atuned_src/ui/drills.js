@@ -1770,7 +1770,10 @@ function runAvatarDrill(){
    +'Say how you are on your best day, and how you are on a bad one.</p>';}
  if(av.built){
   var d=avatarDaysLeft(av);
-  h+='<p class="ad-p">Reviewed monthly. '+(avatarDue(av)?'Due now.':d+' days to the next one.')
+  /* a complete avatar has no next look (avatarComplete, engine/avatar.js),
+     so d is null and the old line read "null days to the next one" */
+  h+='<p class="ad-p">'+(avatarDone(av)?'Complete. No monthly look comes due until you start again.'
+   :'Reviewed monthly. '+(avatarDue(av)?'Due now.':d+' days to the next one.'))
    +'</p>';}
  h+='<div class="ad-act">'
   +'<button class="btn pri" id="avpur">The purpose map</button>'

@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4145 cbc59d3b 2026-12-06 00:52"><head><meta charset="utf-8">
+<html lang="en" data-build="v4147 4fef7d43 2026-12-06 02:35"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -23117,6 +23117,9 @@ var UNPACK_BASE={
  'layers':'Layers are what can be drawn over your figure: the torus, the auric field and the energy body.',
  'cleared':'Cleared is the share of the weight this point held when you wrote its story that has gone since.',
  'held':'Held counts the addresses at this point carrying a weight of four or more.',
+ /* A CHALLENGE'S FIVE LEVELS, ruled 3 December, built 5 December (AVF-S3c).
+    The rings on a challenge's tile and in its pop-up ask this by name. */
+ 'challenge:level':'A level is one day you did the challenge, up to five, and each level adds one point to your coherence.',
  /* THE CHILD EMOTIONS' LEVEL OF THE STACK, 18 November. The five-tab row printed
     this sentence as the first tab's tooltip, in ui/ui.js, as a literal that
     stood nowhere else. The tabs are gone ("Let's unnest them") and the sentence
@@ -29388,8 +29391,49 @@ function lawWork(nm){
  if(p.id&&S.rec!=null&&S.rec!==p.id)return 0;
  var w=p.work[nm];
  return (w&&w.on===S.law[nm]&&w.n>0)?w.n:0;}
-/* a law as CQ reads it: the answer, and what the releases since have added */
-function lawNow(nm){return lawLift(S.law[nm],lawWork(nm));}
+/* ============================================================
+   A CHALLENGE LEVEL IS ONE POINT OF CQ. Ruled 3 December, provisional, his
+   words: "going up one level... let's have it go up 1 point... it acts like
+   a release. Sorry, not a release, but a reframe. But with the intention of
+   putting it to action, which positively charges a nerve... let's keep it 5
+   points, or 1 point per level." A point is one point on the CQ percent the
+   person sees, and CQ stays the 21 laws over 210, so a point is 2.1 law
+   units (210 over 100) written into the laws and not a figure added beside
+   them: every surface that reads lawNow (cqSum, seatRows' ig, the wheel,
+   the cone's room) then agrees with the CQ figure by construction, where a
+   term added to cqSum alone would leave the wheel summing to a different
+   number than the ring prints.
+
+   THE TEAM'S PICK, open to his correction, is where the units land: across
+   every answered law, each in proportion to the room it has left (10 minus
+   what it reads after its releases). That is the only split that lands
+   exactly one point a level until the answered laws are full, because no law
+   is asked to pass 10. A seat first split was tried on paper and dropped: a
+   challenge carries a fetter or a saboteur and no seat of its own in the
+   engine, and a seat with its three laws near 10 would swallow the point the
+   person was told they earned. An unanswered law gets nothing, the release
+   lift's own rule: there is no reading to nudge, and a profile with no law
+   answered must keep printing the dash, never a 1 from a challenge.
+
+   Read off LAW_REC, the record the laws came from, with lawWork's S.rec
+   check, so a field repointed without a load never wears another record's
+   levels. Recomputed per call and never cached: 21 laws and a short list,
+   and a cache is a second copy of the record that can go stale.
+   ============================================================ */
+const CQ_PER_POINT=210/100;
+function chalLift(nm){
+ var p=(typeof LAW_REC==='undefined')?null:LAW_REC;
+ if(!p||typeof chalPoints!=='function')return 0;
+ if(p.id&&S.rec!=null&&S.rec!==p.id)return 0;
+ var pts=chalPoints(p); if(!pts||!lawIn(nm))return 0;
+ var room={}, tot=0;
+ SINAMES.forEach(function(l){if(!lawIn(l))return;
+  var r=Math.max(0,10-lawLift(S.law[l],lawWork(l))); room[l]=r; tot+=r;});
+ if(!(tot>0))return 0;
+ return Math.min(room[nm],pts*CQ_PER_POINT*room[nm]/tot);}
+/* a law as CQ reads it: the answer, what the releases since have added, and
+   its share of the challenge levels climbed */
+function lawNow(nm){return lawLift(S.law[nm],lawWork(nm))+chalLift(nm);}
 /* CQ on its own, for the callers that need it without the whole reading.
    open is what an unanswered law counts, and every caller but cqSpan passes
    none, so it is the 0 the ruling gives it. cqSpan asks what the figure
@@ -31264,7 +31308,26 @@ function avatarReview(av,revised,now){
  if(!av)return av;
  av.reviewedAt=new Date(now||Date.now()).toISOString();
  if(revised)av.version=Math.max(1,(+av.version||1))+1;
+ /* answering the look on an avatar that was complete starts its month again */
+ if(av.status==='archived')av.status='active';
  return av;}
+/* THE THIRD ANSWER, AVF-22, 5 December (Avatar Stage 3c). The plan's words:
+   when the month closes the Avatar offers continue, adjust or complete, with
+   no auto-renew. Still true and I changed it were continue and adjust since
+   round RB; complete had no writer, so the only way to stop the monthly look
+   was to keep answering it for ever, which is the auto-renew the plan rules
+   out. Complete sets the status the record has always carried a word for,
+   archived (AV_STATUS), and stamps the day; avatarDue is then false and the
+   look never comes due on its own again. Nothing is deleted: the pairs, the
+   names and every day on the record stay, the Whole still counts what was
+   done, and Start again (avatarReview above) puts it back to active with a
+   fresh month. The on screen word is Complete, never archived. */
+function avatarComplete(av,now){
+ if(!av||!av.built)return av;
+ av.status='archived';
+ av.reviewedAt=new Date(now||Date.now()).toISOString();
+ return av;}
+function avatarDone(av){return !!(av&&av.built&&av.status==='archived');}
 /* the side key's entry for one profile, read across into the avatar, once.
    keyOf maps the old text key of a pair to the pair, because the side key
    kept weights against the pair's words. What is read across is only what the
@@ -31293,11 +31356,11 @@ function avatarValid(pair){
  return !!(pair&&typeof pair.be==='string'&&pair.be.trim()
   &&typeof pair.notbe==='string'&&pair.notbe.trim());}
 function avatarDue(av,now){
- if(!av||!av.built)return false;
+ if(!av||!av.built||avatarDone(av))return false;
  var last=av.reviewedAt||av.at||0;
  return ((now||Date.now())-new Date(last).getTime())>=AV_MONTH;}
 function avatarDaysLeft(av,now){
- if(!av||!av.built)return null;
+ if(!av||!av.built||avatarDone(av))return null;
  var last=new Date(av.reviewedAt||av.at||(now||Date.now())).getTime();
  return Math.max(0,Math.ceil((AV_MONTH-((now||Date.now())-last))/86400000));}
 /* THE GAP. The right side goes to the resolver, the resolver returns a seat,
@@ -31426,6 +31489,19 @@ function wholeDays(p,now){
   var k=pracDay(x.t); if(!pracSoon(k,today)||seen[k])return;
   if(typeof x.done==='string'){var dk=pracDay(x.done); if(dk!==null&&dk-k>1)return;}
   seen[k]=1; out.push(k);});
+ /* A CHALLENGE MARKED DONE IS A DAY OF PRACTICE, AVF-02(d), fixed 5
+    December. Its days lived only in the browser until today, so this list
+    never saw them and a challenge done never moved the Whole (practice.js,
+    "A CHALLENGE DONE IS ON THE RECORD", has the probe). Read through chalRows
+    so a row the boundary would refuse counts nothing, under the same
+    pracSoon rule, and folded into seen so a ritual and a challenge on one day
+    are still one day: the Whole counts days practised, not presses. The
+    writer only ever marks today, so the late press rule above has nothing to
+    filter here. */
+ if(typeof chalRows==='function')chalRows(p).forEach(function(r){
+  r.did.forEach(function(k){
+   if(!pracSoon(k,today)||seen[k])return;
+   seen[k]=1; out.push(k);});});
  return out.sort(function(a,b){return b-a;});}
 /* release and reframe on the owner's own curve, normalised to the ground there
    is, so every line in a half opened reads exactly one and a line opened twice
@@ -40211,6 +40287,80 @@ function practicePlansCheck(errs,path,v,cap,one){
   if(ids[x.id])errs.push(path+'['+i+'].id '+JSON.stringify(x.id)+' is already used'); ids[x.id]=1;}});
  return errs.length>n?[]:JSON.parse(JSON.stringify(v));}
 
+/* ============================================================
+   A CHALLENGE DONE IS ON THE RECORD, and it has five levels. 5 December,
+   Avatar Stage 3c.
+
+   THE DEFECT THIS ENDS. AVF-02(d), reproduced at Stage 1 on 4 December: a
+   challenge marked done wrote its day only under the browser key
+   atuned-ritual-more (ritDayMark, ui/ritcal.js), and wholeDays reads the
+   record, so the Whole never moved for it. His 18 November words were "when
+   a ritual is marked done, it should move the slider", and his 3 December
+   words were "the challenge system is part of the rituals". The probe's
+   control, a ritual done entry on the same record, moved wholeDays by one on
+   the same day the challenge moved it by none. A challenge's done days were
+   also the one part of the Ritual tab still left on the device after the 21
+   November ruling, "rituals travel with the record", which is the same
+   defect seen from the other side: an export carried every challenge set and
+   none of the days it was done.
+
+   So each challenge done is a row here, by the challenge row's own id
+   (ch:<id>, the key practiceSchedCheck already keeps), with the day numbers
+   it was marked done on. A challenge marked done with no row on the week is
+   still a challenge done, which is why this is not a key on the sched row:
+   the tile's tick works before the challenge is put on any week.
+
+   FIVE LEVELS, RULED 3 December, his words: "So there'll be 5 levels to
+   every challenge", and "going up one level... let's have it go up 1
+   point... let's keep it 5 points, or 1 point per level." Provisional by his
+   own words until the points logic is built. THE TEAM'S PICK, open to his
+   correction, is what climbs a level: one level for each day the challenge
+   was marked done, up to five. The challenge library carries one act per
+   challenge (CHALLENGE in engine/data), so a level is that act done again on
+   another day, not a harder act nobody has written, and the writer only
+   marks today, so five points cannot be bought in one sitting. A level is
+   read off the days and never stored, so a day taken back takes its level
+   back with it and nothing can drift.
+
+   Not in practiceBlank, the meter's rule for a field added late: it appears
+   once written, so every older record reads back exactly as it went in.
+   ============================================================ */
+var CHAL_LEVELS=5;
+/* a year of days on one challenge. The writer keeps the newest when it is
+   full; levels need five and the Whole thirty, so neither ever runs short. */
+var CHAL_DID_CAP=366;
+var CHAL_KEYS=['id','did'];
+function practiceChalCheck(errs,path,r){
+ if(!r||typeof r!=='object'||Array.isArray(r)){errs.push(path+' is not an object'); return;}
+ prKeysOnly(errs,path,r,CHAL_KEYS);
+ if(!(typeof r.id==='string'&&r.id.length<=80&&/^ch:./.test(r.id)))
+  errs.push(path+'.id is not a challenge id (ch:): '+JSON.stringify(r.id));
+ if(!(Array.isArray(r.did)&&r.did.length<=CHAL_DID_CAP&&r.did.every(function(d,i){
+  return typeof d==='number'&&Math.floor(d)===d&&d>=0&&r.did.indexOf(d)===i;})))
+  errs.push(path+'.did is not a list of distinct day numbers, '+CHAL_DID_CAP+' at most');}
+/* the rows a record holds, read through the same rule, so a reader never
+   counts a row the boundary would refuse */
+function chalRows(p){
+ var a=p&&p.practice&&p.practice.chal;
+ if(!Array.isArray(a))return [];
+ return a.filter(function(r){var e=[]; practiceChalCheck(e,'chal',r); return !e.length;});}
+/* the level one row stands at: its done days, at most five */
+function chalLevel(r){return r&&Array.isArray(r.did)?Math.min(CHAL_LEVELS,r.did.length):0;}
+/* every level climbed on the record, which is the coherence points the
+   ruling gives: one a level, five a full challenge */
+function chalPoints(p){return chalRows(p).reduce(function(t,r){return t+chalLevel(r);},0);}
+/* THE ONE WRITE, pure: a copy of the list with day d put on challenge id, or
+   taken off when it is already there. The UI's writer saves it and reports. */
+function chalToggle(list,id,d){
+ var out=(Array.isArray(list)?list:[]).map(function(r){return {id:r.id, did:r.did.slice()};});
+ var r=out.filter(function(x){return x.id===id;})[0];
+ if(!r){r={id:id, did:[]}; out.push(r);}
+ var at=r.did.indexOf(d);
+ if(at>=0)r.did.splice(at,1);
+ else {r.did.push(d); r.did.sort(function(a,b){return a-b;});
+  if(r.did.length>CHAL_DID_CAP)r.did=r.did.slice(-CHAL_DID_CAP);}
+ return out.filter(function(x){return x.did.length;});}
+
 /* ---------------- one field ---------------- */
 function prBlank(f){
  if(f.nul)return null;
@@ -40299,10 +40449,13 @@ function practiceValidate(errs,o,base){
  var path=base||'practice', P=practiceBlank();
  if(!o||typeof o!=='object'||Array.isArray(o)){errs.push(path+' is not an object'); return P;}
  Object.keys(o).forEach(function(k){
-  if(k!=='v'&&k!=='log'&&k!=='plans'&&k!=='sched'&&PR_LISTS.indexOf(k)<0)errs.push(path+' may not carry '+k);});
+  if(k!=='v'&&k!=='log'&&k!=='plans'&&k!=='sched'&&k!=='chal'&&PR_LISTS.indexOf(k)<0)errs.push(path+' may not carry '+k);});
  /* schema 2's two lists. A 1 has neither and reads as empty, from the blank */
  P.plans=practicePlansCheck(errs,path+'.plans',o.plans,PR_PLANS_CAP,practicePlanCheck);
  P.sched=practicePlansCheck(errs,path+'.sched',o.sched,PR_SCHED_CAP,practiceSchedCheck);
+ /* the challenge done days, kept only once written (chalRows above) */
+ if(o.chal!==undefined&&o.chal!==null)
+  P.chal=practicePlansCheck(errs,path+'.chal',o.chal,PR_SCHED_CAP,practiceChalCheck);
  /* a newer practice schema than this build knows is refused rather than
     read with a guess. A missing one is the only version there has been. */
  if(o.v!==undefined&&(!NUM(o.v)||o.v<1||o.v>PRACTICE_SCHEMA_V||o.v%1!==0))
@@ -54446,7 +54599,7 @@ if(typeof module!=='undefined'&&module.exports){
                  AV_STATUS:AV_STATUS, AV_CAP:AV_CAP, AV_ID:AV_ID,
                  PUR_VAL_MAX:PUR_VAL_MAX, PUR_LINE_MAX:PUR_LINE_MAX, PUR_SIDE_SAY:PUR_SIDE_SAY,
                  purposeRefuse:purposeRefuse, avatarFill:avatarFill,
-                 avatarDaysLeft:avatarDaysLeft, avatarGap:avatarGap,
+                 avatarDaysLeft:avatarDaysLeft, avatarGap:avatarGap, avatarComplete:avatarComplete, avatarDone:avatarDone,
                  avatarProgress:avatarProgress, AV_MONTH:AV_MONTH,
                  wholeOf:wholeOf, wholeDays:wholeDays, wholeGround:wholeGround,
                  avatarBecoming:avatarBecoming, avatarTimeline:avatarTimeline, avatarTimelineRef:avatarTimelineRef, AVT_GONE:AVT_GONE, avatarPotential:avatarPotential, AV_POT_STOPS:AV_POT_STOPS,
@@ -54560,7 +54713,7 @@ if(typeof module!=='undefined'&&module.exports){
                   exCeiling:exCeiling, exHeadroom:exHeadroom,
                   lawIn:lawIn, cqSum:cqSum, cqSpan:cqSpan, leverPull:leverPull,
                   LEVER_MU:LEVER_MU, LEVER_SD:LEVER_SD, CQ_MODEL:CQ_MODEL, SEAT_LOADED:SEAT_LOADED,
-                  LIFT_R:LIFT_R, lawLift:lawLift, lawWork:lawWork, lawNow:lawNow,
+                  LIFT_R:LIFT_R, lawLift:lawLift, lawWork:lawWork, lawNow:lawNow, chalLift:chalLift, CQ_PER_POINT:CQ_PER_POINT,
                   releaseWork:releaseWork, lawAnswered:lawAnswered, iqAnswer:iqAnswer,
   /* seed */      TYPE16:TYPE16, SEED16:SEED16, seedAxes:seedAxes, seedApply:seedApply,
                   seedClear:seedClear, seedShare:seedShare, seedValid:seedValid, seedEmpty:seedEmpty, accuracy:accuracy, accCover:accCover, accCoverWord:accCoverWord,
@@ -54599,7 +54752,7 @@ if(typeof module!=='undefined'&&module.exports){
      has been loaded clears these to say the values it set were answered;
      otherwise a law set to exactly the seed reads as unanswered, which is
      saveProfile's documented blind spot and correct for a person. */
-                  LAW_UNSET:LAW_UNSET, SOUL_FROM:SOUL_FROM,
+                  LAW_UNSET:LAW_UNSET, LAW_SEED:LAW_SEED, SOUL_FROM:SOUL_FROM,
                   pExport:pExport, pImport:pImport, validateProfile:validateProfile, importError:importError, importCopied:importCopied,
                   importRefuse:importRefuse, linkWrap:linkWrap, linkUnwrap:linkUnwrap,
                   LINK_V:LINK_V, LINK_MAX:LINK_MAX,
@@ -54804,6 +54957,8 @@ if(typeof module!=='undefined'&&module.exports){
                   practiceTraceIntents:practiceTraceIntents, practiceIntentOk:practiceIntentOk,
                   practiceFromLegacy:practiceFromLegacy, practicePatternOk:practicePatternOk,
                   practicePlanCheck:practicePlanCheck, practiceSchedCheck:practiceSchedCheck,
+                  practiceChalCheck:practiceChalCheck, chalRows:chalRows, chalLevel:chalLevel,
+                  chalPoints:chalPoints, chalToggle:chalToggle, CHAL_LEVELS:CHAL_LEVELS, CHAL_DID_CAP:CHAL_DID_CAP,
                   PR_PLANS_CAP:PR_PLANS_CAP, PR_SCHED_CAP:PR_SCHED_CAP, RIT_MISS:RIT_MISS,
                   PR_SRC:PR_SRC, PR_LIFE:PR_LIFE, PR_CLASS:PR_CLASS, PR_STEP:PR_STEP, PR_EV_ST:PR_EV_ST,
                   PR_EVID_SOURCE:PR_EVID_SOURCE, PR_EVID_TYPE:PR_EVID_TYPE, PR_OUT_ST:PR_OUT_ST,
@@ -79193,7 +79348,7 @@ function stRender(){
     neither is true, it reads by Weight, with nothing to press to get
     there. stSortPaint below still exists, now silent, so nothing that
     calls it has to change. */
- STV.sort=(ST_LISTEN||STV.typed)?'heard':'weight';
+ STV.sort=(ST_LISTEN||STV.typed)?'heard':(stAvatarPulls()?'avatar':'weight');
  stRead(); stSortPaint();
  /* the live dot's own lock call is gone with the dot, round of 29 October */
  srcLock(h.querySelector('.st-glow'));
@@ -83616,6 +83771,28 @@ function stRailClear(){
    stOpenPattern and the rest) are reachable by nothing and are left
    alone rather than torn out blind. */
 var ST_SORTS=[['seat','Point'],['heard','When heard'],['weight','Weight']];
+/* THE AVATAR SORT, AVF-20, 5 December (Avatar Stage 3c). The plan put an
+   Avatar sort beside Weight and Story; his 1 December ruling took the sort
+   row away and made the switch automatic ("no row at all"). THE TEAM'S PICK,
+   open to his correction, keeps both: no button, and once the story is no
+   longer being told, the lanes read by what the person put on their avatar
+   first and by weight second, the order every release door already offers
+   (avatarRank, engine/avatar.js). A lane's pull is the strongest pull the
+   avatar has on any imprint in it, read through avatarPull on the imprint's
+   own seat, fetter and address name, so the lanes and the release queue
+   cannot disagree about what the avatar asks for. An avatar that says
+   nothing about this story pulls no lane, and then this is Weight exactly:
+   stAvatarPulls is false and STV.sort stays 'weight', so nothing a person
+   saw before an avatar existed moves. Reading it writes nothing. */
+function stLanePull(imps){
+ if(typeof avMarksNow!=='function'||typeof avatarPull!=='function')return 0;
+ var M=avMarksNow(), best=0;
+ (imps||[]).forEach(function(im){var n=BY[im.node];
+  var v=avatarPull({b:im.band, cf:im.fetter, k:n?n.k:im.name},M); if(v>best)best=v;});
+ return best;}
+function stAvatarPulls(){
+ var p=ST_PARSED; if(!p||!p.imprints||!p.imprints.length)return false;
+ return stLanePull(p.imprints)>0;}
 var ST_BKEY={}; Object.keys(K2BAND).forEach(function(k){ST_BKEY[K2BAND[k]]=k;});
 function stLaneModel(){
  var p=ST_PARSED,imps=p?p.imprints:[],rg={},wds={},heard=STR.heard;
@@ -83642,9 +83819,11 @@ function stLaneModel(){
   lanes=BANDS.slice().reverse().map(function(b,i){return {key:b,label:b,seat:b,icon:null,band:b,body:i,
    active:seatW[b]>0||cnt[b]>0||first[b]!=null,weight:seatW[b],rung:rg[b]||0,
    first:first[b]!=null?first[b]:1e9,bands:[b],imps:byBand[b]||[],words:wds[b]||[],count:cnt[b]||0};});
+  if(STV.sort==='avatar')lanes.forEach(function(l){l.pull=stLanePull(l.imps);});
   var cmp={seat:function(a,b){return a.body-b.body;},
    heard:function(a,b){return a.first-b.first||a.body-b.body;},
    weight:function(a,b){return b.weight-a.weight||a.body-b.body;},
+   avatar:function(a,b){return b.pull-a.pull||b.weight-a.weight||a.body-b.body;},
    rung:function(a,b){return b.rung-a.rung||b.weight-a.weight||a.body-b.body;}}[STV.sort==='charge'?'seat':STV.sort];
   lanes.sort(cmp);
   keyOf=function(m){return m.bn||null;};}
@@ -91745,6 +91924,14 @@ var AV_CSS=[
  '.avi-rv{font-size:13px;color:var(--dim)}',
  '.avi-due{color:var(--ink)}',
  '.avi-rb{min-height:var(--tap)}',
+ /* THREE ANSWERS, AVF-22: with Complete the due row wrapped raggedly, one
+    button under two at 1600 and at 390. The words sit on their own line and
+    the three answers on one even row under them, equal columns, so the block
+    reads as one piece at every width. */
+ '.avi-rvw:has(.avi-rbs){flex-direction:column;align-items:flex-end}',
+ '.avi-rbs{display:grid;grid-template-columns:repeat(3,max-content);gap:8px}',
+ '.avi-rbs .avi-rb{white-space:nowrap}',
+ '@media (max-width:600px){.avi-rvw:has(.avi-rbs){align-items:stretch;flex:1 1 100%} .avi-rbs{grid-template-columns:repeat(3,minmax(0,1fr))} .avi-rbs .avi-rb{padding-left:8px;padding-right:8px}}',
  '.avi-ed{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 12px;flex:1 1 100%;padding:14px 16px;border-radius:var(--r-s);background:var(--sunk);border:1px solid var(--edge)}',
  '.avi-f{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--dim);min-width:0}',
  '.avi-wide{grid-column:1/-1}',
@@ -92095,10 +92282,17 @@ function avIdHTML(){
    +'<button type="button" class="btn" data-avidcancel>Cancel</button></div></div>';}
  var rv='';
  if(av.built&&own){
-  rv=avatarDue(av)
+  /* THE THREE ANSWERS, AVF-22: continue, adjust, complete, and no
+     auto-renew. A complete avatar shows the day it was completed and one way
+     back, Start again, which is the same review writer and a fresh month. */
+  rv=avatarDone(av)
+   ?'<span class="avi-rv">Complete since '+esc(new Date(av.reviewedAt).toLocaleDateString('en-GB',{day:'numeric',month:'short'}))+'</span>'
+    +'<button type="button" class="btn avi-rb" data-avrev="again">Start again</button>'
+   :avatarDue(av)
    ?'<span class="avi-rv avi-due">Your monthly look is due</span>'
-    +'<button type="button" class="btn avi-rb" data-avrev="same">Still true</button>'
+    +'<span class="avi-rbs"><button type="button" class="btn avi-rb" data-avrev="same">Still true</button>'
     +'<button type="button" class="btn avi-rb" data-avrev="changed">I changed it</button>'
+    +'<button type="button" class="btn avi-rb" data-avrev="done">Complete</button></span>'
    :'<span class="avi-rv">Next monthly look in '+avatarDaysLeft(av)+' days</span>';}
  if(!nm&&!de){
   if(!own)return rv?'<div class="avi"><span class="avi-rvw">'+rv+'</span></div>':'';
@@ -92160,7 +92354,11 @@ function avIdBind(host){
   if(avRecWrite(function(av){av.name=v.name||''; av.title=v.title||''; av.description=v.description||'';},'Saved.')){
    AV.idEdit=false; renderAvatar();}};});
  host.querySelectorAll('[data-avrev]').forEach(function(el){el.onclick=function(){
-  var ch=el.dataset.avrev==='changed';
+  var k=el.dataset.avrev, ch=k==='changed';
+  if(k==='done'){
+   if(avRecWrite(function(av){avatarComplete(av);},
+    'Saved. Your avatar is complete. No monthly look comes due until you start again.'))renderAvatar();
+   return;}
   if(avRecWrite(function(av){avatarReview(av,ch);},
    ch?'Saved. Your avatar has moved on, and the next look is in a month.':'Saved. The next look is in a month.'))renderAvatar();};});}
 
@@ -104563,7 +104761,7 @@ function ritMoreAll(){
 /* anything that is not the shape the writers below put there is left out on
    the read, the boundary's posture, and a store that cannot be read is an
    empty one and never a reason to throw the page */
-function ritMore(){
+function ritMoreDev(){
  var out={save:[], gone:[], said:[], did:[]};
  if(!CURP||!CURP.id)return out;
  var e=ritMoreAll()[CURP.id];
@@ -104584,6 +104782,55 @@ function ritMore(){
    if(Array.isArray(x)&&x.length===2&&typeof x[0]==='number'&&Math.floor(x[0])===x[0]
     &&typeof x[1]==='string'&&x[1].length<=80)out[k].push([x[0],x[1]]);});});
  return out;}
+/* THE MARKS EVERY READER SEES: the device's, and a challenge's done days off
+   the record. A challenge marked done is on the record since 5 December
+   (engine/practice.js, "A CHALLENGE DONE IS ON THE RECORD"), because the
+   Whole reads the record and a day kept only in this browser never moved it,
+   AVF-02(d). Every reader of did (the tile, the pop-up, the week, If I miss,
+   the month's count) reads this one merge, so none of them had to change and
+   none can disagree with the Whole about a day. The writer below never
+   writes the merge back: ritMoreWrite reads ritMoreDev, so a record day is
+   never copied onto the device. The id here is the challenge's own, without
+   the row's ch: prefix, the shape the device list always carried. */
+function ritMore(){
+ var out=ritMoreDev();
+ if(!CURP||typeof chalRows!=='function')return out;
+ ritChalAdopt();
+ chalRows(CURP).forEach(function(r){var id=r.id.slice(3);
+  r.did.forEach(function(d){if(!ritDayOn(out.did,d,id))out.did.push([d,id]);});});
+ return out;}
+/* a challenge's mark, as opposed to the week's law, which stays a device
+   mark (ui/ritlaw.js) because it records a measurement already on the
+   record and is no day of practice */
+function ritChalId(id){return typeof id==='string'&&!!id&&!(typeof RIT_LAW_ID!=='undefined'&&RIT_LAW_ID.test(id));}
+/* MOVED ONTO THE RECORD, ONCE, the ritAdopt posture (ui/ritual.js): a browser
+   that holds challenge done days for this record from before 5 December
+   moves them across, each through the boundary's own rule, the record is
+   saved, and only once that save has landed are they taken off the device.
+   A save that does not land leaves both where they were, so nothing is lost
+   and the next read tries again. Only the person's own record. Guarded
+   against itself, because pSave can redraw and a redraw reads ritMore. */
+var RIT_CHAL_ADOPTING=false;
+function ritChalAdopt(){
+ if(RIT_CHAL_ADOPTING||!ritOwn()||typeof STORE==='undefined'||typeof STORE_BOUND==='undefined'||!STORE_BOUND)return false;
+ var dev=ritMoreDev(), move=dev.did.filter(function(x){return ritChalId(x[1]);});
+ if(!move.length)return false;
+ RIT_CHAL_ADOPTING=true;
+ try{
+  var P=CURP.practice||(CURP.practice=practiceBlank()), was=P.chal, list=chalRows(CURP);
+  move.forEach(function(x){
+   var r=list.filter(function(y){return y.id==='ch:'+x[1];})[0];
+   if(!(r&&r.did.indexOf(x[0])>=0))list=chalToggle(list,'ch:'+x[1],x[0]);});
+  var e=[]; practicePlansCheck(e,'chal',list,PR_SCHED_CAP,practiceChalCheck);
+  if(e.length)return false;
+  P.chal=list;
+  if(!pSave()){if(was===undefined)delete P.chal; else P.chal=was; return false;}
+  var all=ritMoreAll(), cur=all[CURP.id];
+  if(cur&&Array.isArray(cur.did)){cur.did=cur.did.filter(function(x){return !(Array.isArray(x)&&ritChalId(x[1]));});
+   STORE.set(RIT_MORE_KEY,JSON.stringify(all));}
+  return true;}
+ catch(err){return false;}
+ finally{RIT_CHAL_ADOPTING=false;}}
 /* ONE WRITER for this key. It refuses a worked example by name, writes, and
    says so if the store would not take it: a control never claims a save it
    does not have. */
@@ -104591,7 +104838,7 @@ function ritMoreWrite(fn,msg){
  if(!ritOwn()){status(ritWhose()+' is a worked example, so nothing was saved to it.','fail');return false;}
  var ok=false;
  if(typeof STORE_BOUND!=='undefined'&&STORE_BOUND){
-  try{var all=ritMoreAll(), cur=ritMore(); fn(cur);
+  try{var all=ritMoreAll(), cur=ritMoreDev(); fn(cur);
    ['said','did'].forEach(function(k){if(cur[k].length>RIT_MORE_CAP)cur[k]=cur[k].slice(-RIT_MORE_CAP);});
    all[CURP.id]=cur; STORE.set(RIT_MORE_KEY,JSON.stringify(all)); ok=true;}
   catch(err){ok=false;}}
@@ -104790,6 +105037,7 @@ function ritDayOn(list,d,id){return list.some(function(x){return x[0]===d&&x[1]=
    will is not a record. Pressed again it comes off. */
 function ritDayMark(kind,id){
  if(!id)return false;
+ if(kind==='did'&&ritChalId(id))return ritChalMark(id);
  var today=ritToday0(), m0=ritMore(), on=ritDayOn(m0[kind],today,id);
  var ok=ritMoreWrite(function(m){
   if(on)m[kind]=m[kind].filter(function(x){return !(x[0]===today&&x[1]===id);});
@@ -104797,6 +105045,38 @@ function ritDayMark(kind,id){
   on?'Taken off.':(kind==='said'?'Said. Marked for today.':'Done. Marked for today.'));
  if(ok&&!on&&typeof sfx==='function')sfx('done');
  return ok;}
+/* A CHALLENGE DONE, ON THE RECORD. Today only, the rule ritDayMark keeps,
+   pressed again it comes off. The ritSchedWrite posture: a worked example is
+   refused by name, the record is saved, and a save that did not land puts
+   the list back and says so. What the press climbed is said from the record
+   after the save, never before it: a level is one point of coherence, ruled 3
+   December, so the line names the level and the point, and a day past the
+   fifth level is a day done that climbs nothing. */
+function ritChalMark(id){
+ if(!ritOwn()){status(ritWhose()+' is a worked example, so nothing was saved to it.','fail');return false;}
+ var today=ritToday0(), rid='ch:'+id, P=CURP.practice||(CURP.practice=practiceBlank()), was=P.chal;
+ var rowOf=function(){return chalRows(CURP).filter(function(r){return r.id===rid;})[0]||null;};
+ var r0=rowOf(), on=!!(r0&&r0.did.indexOf(today)>=0), lv0=chalLevel(r0), ok=false;
+ try{var list=chalToggle(chalRows(CURP),rid,today), e=[];
+  practicePlansCheck(e,'chal',list,PR_SCHED_CAP,practiceChalCheck);
+  if(!e.length){P.chal=list; ok=!!pSave();}}
+ catch(err){ok=false;}
+ if(!ok){if(was===undefined)delete P.chal; else P.chal=was; try{pSave();}catch(e2){}
+  status('Not saved. Your browser refused the write. Nothing changed.','fail'); ritRender(); return false;}
+ var lv=chalLevel(rowOf());
+ status(on?'Taken off.':lv>lv0?'Done. Level '+lv+' of '+CHAL_LEVELS+'. Coherence up 1 point.':'Done. Marked for today.');
+ if(!on&&typeof sfx==='function')sfx('done');
+ ritRender(); return true;}
+/* the five levels a challenge climbs, as rings: one closed for each level,
+   in the challenge's own colour, with the level named for a screen reader
+   and its meaning on hover and tap (gloss.js, Level) */
+function ritLevelHtml(id,col){
+ var r=(typeof chalRows==='function'&&CURP)?chalRows(CURP).filter(function(x){return x.id==='ch:'+id;})[0]:null;
+ var lv=chalLevel(r), dots='';
+ for(var i=0;i<CHAL_LEVELS;i++)dots+='<circle cx="'+(6+i*12)+'" cy="6" r="4" class="rv-lvd'+(i<lv?' rv-lvon':'')+'"'+(i<lv?' style="stroke:'+col+'"':'')+'/>';
+ return '<span class="rv-lv" role="img" aria-label="Level '+lv+' of '+CHAL_LEVELS+'"'
+  +(typeof unpAttr==='function'?unpAttr('Level','challenge'):'')+'>'
+  +'<svg viewBox="0 0 60 12" aria-hidden="true">'+dots+'</svg></span>';}
 function ritTickHtml(on,col){
  return '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="14" class="rv-track" style="stroke-width:4"/>'
   +(on?'<circle cx="20" cy="20" r="14" class="rv-s rv-s-done" style="stroke:'+col+';stroke-width:4"/><path d="M13 20l5 5 9-10" class="rv-tick" style="stroke:'+col+'"/>':'')
@@ -105979,6 +106259,7 @@ function ritPopChal(st){
  var M=st._mo=st._mo||ritMore();
  /* the did ring, which the Today list's row carried, today only */
  var body=why+'<ul class="rv-pticks" aria-label="Done today">'+ritPopTick('did',c.id,esc(c.act),ritDayOn(M.did,st.today,c.id),col,false)+'</ul>'
+  +ritLevelHtml(c.id,col)
   +'<p class="rv-pp"><b>When it applies.</b> '+esc(c.when)+'</p>'
   +ritAiHtml('Who it answers: '+c.who+'.','p')
   +(last?'<p class="rv-pp">Your last answer: "'+esc(last.why)+'"</p>':'')
@@ -106574,7 +106855,13 @@ function ritChalTile(c,st){
   /* IF I MISS stays the one neutral press, on the tile now (ritMissOfferHtml's
      rule), and opens the challenge with the why question first */
   +(off?'<button type="button" class="rv-mof" data-act="miss-why" data-id="'+esc('ch:'+c.id)+'">'+ritIc('ring')+'Why?</button>'
-   :'<span class="rv-tsub" data-say="value">'+(on?'Done today':'Not yet today')+'</span>')+'</span></div>';}
+   :'<span class="rv-tsub" data-say="value">'+(on?'Done today':'Not yet today')+'</span>')+'</span>'
+  /* THE FIVE LEVELS, ruled 3 December: where the challenge stands, read off
+     its done days on the record (ritLevelHtml, ui/ritcal.js). Their own row
+     under the tick: the first cut put them in the tick's row, and at 1600 the
+     rings pushed "Not yet today" onto three lines and against the tile's
+     edge, the pressed up look the 16 November spacing ruling rules out. */
+  +ritLevelHtml(c.id,col)+'</div>';}
 
 /* ---------------- the affirmations' way in ----------------
    The Today card carried the affirmations and the clock that set their days,
@@ -106643,6 +106930,15 @@ function ritWeekCss(){
   '.rv-ttick{flex:0 0 44px;width:44px;height:44px;padding:0;border:0;background:none;cursor:pointer}',
   '.rv-ttick svg{width:40px;height:40px}',
   '.rv-ttl .rv-mof{min-height:44px;margin:0}',
+  /* a challenge's five levels, rings only, the house rule: an open ring for a
+     level still to climb, the challenge's colour on a climbed one, on a row
+     of their own under the tick, on the tile and in the pop-up alike. */
+  '.rv-lv{display:inline-flex;align-items:center;align-self:flex-start;min-height:24px;cursor:help}',
+  '.rv-lv:focus-visible{outline:2px solid var(--accent);outline-offset:2px}',
+  '.rv-lv svg{width:60px;height:12px;overflow:visible}',
+  '.rv-lvd{fill:none;stroke:var(--edge-2);stroke-width:1.6}',
+  '.rv-lvon{stroke-width:2.4}',
+  '.rv-pticks+.rv-lv{display:flex;margin:4px 0 0 0}',
   '@container (max-width:639px){.rv .rv-ttls{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px} .rv .rv-top{padding:12px}}',
   /* THE WEEK'S BLOCKS: the kind's colour, its mark and a short name on one
      line, the seat's small mark at the right edge; under a narrow column the
@@ -111588,7 +111884,10 @@ function runAvatarDrill(){
    +'Say how you are on your best day, and how you are on a bad one.</p>';}
  if(av.built){
   var d=avatarDaysLeft(av);
-  h+='<p class="ad-p">Reviewed monthly. '+(avatarDue(av)?'Due now.':d+' days to the next one.')
+  /* a complete avatar has no next look (avatarComplete, engine/avatar.js),
+     so d is null and the old line read "null days to the next one" */
+  h+='<p class="ad-p">'+(avatarDone(av)?'Complete. No monthly look comes due until you start again.'
+   :'Reviewed monthly. '+(avatarDue(av)?'Due now.':d+' days to the next one.'))
    +'</p>';}
  h+='<div class="ad-act">'
   +'<button class="btn pri" id="avpur">The purpose map</button>'
@@ -132681,5 +132980,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="009979183"></div>
+<div id="eof" hidden data-len="009998572"></div>
 </body></html>

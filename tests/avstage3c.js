@@ -1,0 +1,128 @@
+/* AVATAR STAGE 3c, IN A REAL BROWSER. 5 December.
+
+   1. A challenge done moves the Whole, and each level is one CQ point, through
+      the real tile on the Flow tab.
+   2. Imprints reads by the avatar first once the story is told (AVF-20), and
+      by weight exactly when the avatar says nothing.
+   3. The monthly look offers Complete, and a complete avatar never comes due
+      (AVF-22).
+
+   THE DEFECT. AVF-02(d), reproduced at Stage 1 on 4 December by a probe that
+   pressed a challenge's done tick: the day went to the browser key only, and
+   the Whole, which reads the record, did not move. The same probe's control,
+   a ritual done entry on the same record, moved it by one. This gate presses
+   the same tick and reads the record, the Whole and CQ before and after.
+
+   Checked against the known bad case first: on the build from before this
+   change the first block fails (the day is not on the record and wholeDays
+   does not move), and on this build it passes.
+
+   Run: node tests/avstage3c.js [path to source.html] */
+const path=require('path');
+const {chromium}=require('playwright');
+const FILE=path.resolve(process.argv[2]||'source.html');
+const SEED=require('./seed.js').FULL_SIGHT;
+let P=0,F=0;
+const ok=(c,m)=>{if(c){P++;console.log('  ok    '+m);}else{F++;console.log('  FAIL  '+m);}};
+(async()=>{
+ const b=await chromium.launch();
+ const c=await b.newContext({viewport:{width:1600,height:1000}});
+ const p=await c.newPage();
+ const errs=[]; p.on('pageerror',e=>errs.push(e.message.slice(0,200)));
+ await p.addInitScript(SEED);
+ await p.goto('file://'+FILE+'?dev=1');
+ try{await p.waitForFunction(()=>document.body.classList.contains('booted'),null,{timeout:30000});}catch(e){}
+ await p.waitForTimeout(1500);
+ /* the person's own record with a reading, so the Flow tab names challenges.
+    A worked example refuses every write by name, which is right and is not
+    what this gate measures. */
+ const own=await p.evaluate(()=>{
+  loadP(0); CURP.rituals=[]; CURP.history=[]; CURP.practice.sched=[]; delete CURP.practice.chal;
+  try{STORE.set('atuned-ritual-more','{}');}catch(e){}
+  ['I am terrified of being abandoned and I panic and cannot breathe. My chest is tight.',
+   'I feel worthless and ashamed, I am never enough, I am a failure.',
+   'I go quiet and pull away from my partner when I feel rejected.'].forEach(t=>{ST_TEXT=t; ST_PARSED=parseStory(t); stCommit();});
+  SINAMES.forEach(l=>{S.law[l]=6;CURP.laws[l]=6;});
+  pSave(); return {inP:PROFILES.indexOf(CURP)>=0&&ritOwn()};});
+ ok(own.inP,'a record of the person\'s own is current');
+ const read=()=>p.evaluate(()=>({days:wholeDays(CURP).length, whole:avatarBecoming(CURP).pct,
+  cq:cqSum(), chal:JSON.stringify((CURP.practice&&CURP.practice.chal)||null),
+  stat:(document.getElementById('status')||{}).textContent||''}));
+ await p.evaluate(()=>{RIT.sel={}; RIT.order=[]; RIT.add=false; RIT.edit=null; setTab(TAB.RITUAL); ritRender();});
+ await p.waitForTimeout(1500);
+ const before=await read();
+ const tick=await p.$('.rv-tchal [data-act="did"][aria-pressed="false"]');
+ ok(!!tick,'a challenge tile with its done tick is on the Flow tab');
+ if(!tick){console.log(JSON.stringify(errs));await b.close();console.log('\n===== '+P+' passed, '+F+' failed =====');process.exit(1);}
+ const id=await tick.getAttribute('data-id');
+ await tick.scrollIntoViewIfNeeded(); await tick.click(); await p.waitForTimeout(800);
+ const after=await read();
+ ok(after.chal!=='null'&&after.chal.indexOf('ch:'+id)>=0,'the press put the day on the record, under ch:'+id+': '+after.chal);
+ ok(after.days===before.days+1,'wholeDays moved by one, '+before.days+' to '+after.days+' (the defect read no move)');
+ ok(after.whole!==null&&(before.whole===null||after.whole>before.whole),'the Whole moved, '+before.whole+' to '+after.whole);
+ ok(Math.abs(after.cq-before.cq-1)<1e-6,'level one is one CQ point, '+before.cq.toFixed(4)+' to '+after.cq.toFixed(4));
+ const lv=await p.evaluate(id=>{const t=document.querySelector('.rv-tchal [data-act="did"][data-id="'+id+'"]');
+  const tile=t&&t.closest('.rv-tchal'); const L=tile&&tile.querySelector('.rv-lv');
+  return L?{label:L.getAttribute('aria-label'), on:L.querySelectorAll('.rv-lvon').length, tip:!!L.getAttribute('data-tip')}:null;},id);
+ ok(lv&&lv.label==='Level 1 of 5'&&lv.on===1,'the tile wears level one of five: '+JSON.stringify(lv));
+ ok(lv&&lv.tip,'and the rings carry their meaning on hover and tap');
+ ok(/Level 1 of 5\. Coherence up 1 point/.test(after.stat),'the status line names the level and the point: '+after.stat);
+ /* the same press again today takes it off, and the level and point with it */
+ const t2=await p.$('.rv-tchal [data-act="did"][data-id="'+id+'"]');
+ await t2.click(); await p.waitForTimeout(800);
+ const back=await read();
+ ok(back.days===before.days&&Math.abs(back.cq-before.cq)<1e-9,'pressed again it comes off: days '+back.days+', CQ '+back.cq.toFixed(4));
+ /* a worked example: refused by name, nothing written */
+ const ex=await p.evaluate(()=>{const e=PROFILES.length; const was=CURP;
+  const r=(typeof ritChalMark==='function')?(()=>{const sw=S.who; S.who=1; const x=ritChalMark('cf:Fear'); S.who=sw; return x;})():null;
+  return {r:r, chal:JSON.stringify((was.practice&&was.practice.chal)||null)};});
+ ok(ex.r===false,'a record that is not the person\'s own is refused');
+ /* a challenge done before this build, on the device, moves across once */
+ const mv=await p.evaluate(()=>{
+  const all=JSON.parse(STORE.get('atuned-ritual-more')||'{}'), d=pracDay(Date.now());
+  all[CURP.id]=all[CURP.id]||{save:[],gone:[],said:[],did:[]}; all[CURP.id].did.push([d-1,'cf:Fear'],[d,'iq:3']);
+  STORE.set('atuned-ritual-more',JSON.stringify(all));
+  const m=ritMore();
+  const dev=JSON.parse(STORE.get('atuned-ritual-more'))[CURP.id].did;
+  return {rec:JSON.stringify(CURP.practice.chal||null), dev:JSON.stringify(dev), seen:m.did.some(x=>x[1]==='cf:Fear'&&x[0]===d-1)};});
+ ok(/cf:Fear/.test(mv.rec)&&mv.seen,'a device day moved onto the record and is still read: '+mv.rec);
+ ok(!/cf:Fear/.test(mv.dev)&&/iq:3/.test(mv.dev),'it left the device, and the week\'s law mark stayed there: '+mv.dev);
+ /* 2. IMPRINTS, THE AVATAR SORT */
+ const im=await p.evaluate(()=>{
+  const text='I am terrified of being abandoned and I panic. I feel worthless and ashamed. My chest is tight and I go quiet.';
+  ST_TEXT=text; ST_PARSED=parseStory(text); STV.typed=false;
+  CURP.avatar=CURP.avatar||avatarBlank(); CURP.avatar.pairs=[]; CURP.avatar.tags={}; CURP.avatar.shedName=''; CURP.avatar.shedDescription='';
+  const order=()=>stLaneModel().lanes.filter(l=>l.active).map(l=>l.key);
+  /* no avatar marks: the sort is Weight, exactly */
+  STV.sort=(ST_LISTEN||STV.typed)?'heard':(stAvatarPulls()?'avatar':'weight');
+  const s0=STV.sort, w=order();
+  /* tag the fetter of the LIGHTEST active lane at its own seat */
+  const lanes=stLaneModel().lanes.filter(l=>l.active&&l.imps.length);
+  const light=lanes[lanes.length-1], f=light.imps[0].fetter;
+  let writes=0; const si=Storage.prototype.setItem; Storage.prototype.setItem=function(){writes++;return si.apply(this,arguments);};
+  CURP.avatar.tags[light.key]={add:[f],off:[]};
+  STV.sort=(ST_LISTEN||STV.typed)?'heard':(stAvatarPulls()?'avatar':'weight');
+  const s1=STV.sort, a=order();
+  Storage.prototype.setItem=si;
+  CURP.avatar.tags={};
+  return {s0,s1,w,a,light:light.key,f,writes,n:lanes.length};});
+ ok(im.s0==='weight','with nothing on the avatar Imprints reads by Weight, as it did: '+im.s0);
+ ok(im.n>=2,'the story fills at least two lanes: '+im.n);
+ ok(im.s1==='avatar'&&im.a[0]===im.light,'with '+im.f+' tagged at '+im.light+', that lane goes first: '+im.a.join(' > ')+' (weight read '+im.w.join(' > ')+')');
+ ok(JSON.stringify(im.a.filter(k=>k!==im.light))===JSON.stringify(im.w.filter(k=>k!==im.light)),'and every other lane keeps its weight order');
+ ok(im.writes===0,'reading the sort wrote nothing to the browser store: '+im.writes);
+ /* 3. THE MONTHLY LOOK, COMPLETE */
+ const rv=await p.evaluate(async()=>{
+  const av=CURP.avatar; av.built=true; av.status='active'; av.at=new Date(Date.now()-31*864e5).toISOString(); av.reviewedAt=null; pSave();
+  setTab(TAB.INTAKE); renderAvatar(); await new Promise(r=>setTimeout(r,400));
+  const b=document.querySelector('[data-avrev="done"]'); const had=!!b;
+  if(b)b.click(); await new Promise(r=>setTimeout(r,400));
+  return {had, status:CURP.avatar.status, due:avatarDue(CURP.avatar), again:!!document.querySelector('[data-avrev="again"]'),
+   say:(document.getElementById('status')||{}).textContent||''};});
+ ok(rv.had,'a due look offers Complete beside Still true and I changed it');
+ ok(rv.status==='archived'&&!rv.due,'Complete is saved and the look is no longer due: '+rv.status);
+ ok(rv.again,'and the header offers Start again: '+rv.say);
+ ok(!errs.length,'no page errors: '+JSON.stringify(errs.slice(0,3)));
+ await b.close();
+ console.log('\n===== '+P+' passed, '+F+' failed =====');
+ process.exit(F?1:0);})();

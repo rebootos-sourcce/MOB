@@ -72,7 +72,7 @@ function ritMoreAll(){
 /* anything that is not the shape the writers below put there is left out on
    the read, the boundary's posture, and a store that cannot be read is an
    empty one and never a reason to throw the page */
-function ritMore(){
+function ritMoreDev(){
  var out={save:[], gone:[], said:[], did:[]};
  if(!CURP||!CURP.id)return out;
  var e=ritMoreAll()[CURP.id];
@@ -93,6 +93,55 @@ function ritMore(){
    if(Array.isArray(x)&&x.length===2&&typeof x[0]==='number'&&Math.floor(x[0])===x[0]
     &&typeof x[1]==='string'&&x[1].length<=80)out[k].push([x[0],x[1]]);});});
  return out;}
+/* THE MARKS EVERY READER SEES: the device's, and a challenge's done days off
+   the record. A challenge marked done is on the record since 5 December
+   (engine/practice.js, "A CHALLENGE DONE IS ON THE RECORD"), because the
+   Whole reads the record and a day kept only in this browser never moved it,
+   AVF-02(d). Every reader of did (the tile, the pop-up, the week, If I miss,
+   the month's count) reads this one merge, so none of them had to change and
+   none can disagree with the Whole about a day. The writer below never
+   writes the merge back: ritMoreWrite reads ritMoreDev, so a record day is
+   never copied onto the device. The id here is the challenge's own, without
+   the row's ch: prefix, the shape the device list always carried. */
+function ritMore(){
+ var out=ritMoreDev();
+ if(!CURP||typeof chalRows!=='function')return out;
+ ritChalAdopt();
+ chalRows(CURP).forEach(function(r){var id=r.id.slice(3);
+  r.did.forEach(function(d){if(!ritDayOn(out.did,d,id))out.did.push([d,id]);});});
+ return out;}
+/* a challenge's mark, as opposed to the week's law, which stays a device
+   mark (ui/ritlaw.js) because it records a measurement already on the
+   record and is no day of practice */
+function ritChalId(id){return typeof id==='string'&&!!id&&!(typeof RIT_LAW_ID!=='undefined'&&RIT_LAW_ID.test(id));}
+/* MOVED ONTO THE RECORD, ONCE, the ritAdopt posture (ui/ritual.js): a browser
+   that holds challenge done days for this record from before 5 December
+   moves them across, each through the boundary's own rule, the record is
+   saved, and only once that save has landed are they taken off the device.
+   A save that does not land leaves both where they were, so nothing is lost
+   and the next read tries again. Only the person's own record. Guarded
+   against itself, because pSave can redraw and a redraw reads ritMore. */
+var RIT_CHAL_ADOPTING=false;
+function ritChalAdopt(){
+ if(RIT_CHAL_ADOPTING||!ritOwn()||typeof STORE==='undefined'||typeof STORE_BOUND==='undefined'||!STORE_BOUND)return false;
+ var dev=ritMoreDev(), move=dev.did.filter(function(x){return ritChalId(x[1]);});
+ if(!move.length)return false;
+ RIT_CHAL_ADOPTING=true;
+ try{
+  var P=CURP.practice||(CURP.practice=practiceBlank()), was=P.chal, list=chalRows(CURP);
+  move.forEach(function(x){
+   var r=list.filter(function(y){return y.id==='ch:'+x[1];})[0];
+   if(!(r&&r.did.indexOf(x[0])>=0))list=chalToggle(list,'ch:'+x[1],x[0]);});
+  var e=[]; practicePlansCheck(e,'chal',list,PR_SCHED_CAP,practiceChalCheck);
+  if(e.length)return false;
+  P.chal=list;
+  if(!pSave()){if(was===undefined)delete P.chal; else P.chal=was; return false;}
+  var all=ritMoreAll(), cur=all[CURP.id];
+  if(cur&&Array.isArray(cur.did)){cur.did=cur.did.filter(function(x){return !(Array.isArray(x)&&ritChalId(x[1]));});
+   STORE.set(RIT_MORE_KEY,JSON.stringify(all));}
+  return true;}
+ catch(err){return false;}
+ finally{RIT_CHAL_ADOPTING=false;}}
 /* ONE WRITER for this key. It refuses a worked example by name, writes, and
    says so if the store would not take it: a control never claims a save it
    does not have. */
@@ -100,7 +149,7 @@ function ritMoreWrite(fn,msg){
  if(!ritOwn()){status(ritWhose()+' is a worked example, so nothing was saved to it.','fail');return false;}
  var ok=false;
  if(typeof STORE_BOUND!=='undefined'&&STORE_BOUND){
-  try{var all=ritMoreAll(), cur=ritMore(); fn(cur);
+  try{var all=ritMoreAll(), cur=ritMoreDev(); fn(cur);
    ['said','did'].forEach(function(k){if(cur[k].length>RIT_MORE_CAP)cur[k]=cur[k].slice(-RIT_MORE_CAP);});
    all[CURP.id]=cur; STORE.set(RIT_MORE_KEY,JSON.stringify(all)); ok=true;}
   catch(err){ok=false;}}
@@ -299,6 +348,7 @@ function ritDayOn(list,d,id){return list.some(function(x){return x[0]===d&&x[1]=
    will is not a record. Pressed again it comes off. */
 function ritDayMark(kind,id){
  if(!id)return false;
+ if(kind==='did'&&ritChalId(id))return ritChalMark(id);
  var today=ritToday0(), m0=ritMore(), on=ritDayOn(m0[kind],today,id);
  var ok=ritMoreWrite(function(m){
   if(on)m[kind]=m[kind].filter(function(x){return !(x[0]===today&&x[1]===id);});
@@ -306,6 +356,38 @@ function ritDayMark(kind,id){
   on?'Taken off.':(kind==='said'?'Said. Marked for today.':'Done. Marked for today.'));
  if(ok&&!on&&typeof sfx==='function')sfx('done');
  return ok;}
+/* A CHALLENGE DONE, ON THE RECORD. Today only, the rule ritDayMark keeps,
+   pressed again it comes off. The ritSchedWrite posture: a worked example is
+   refused by name, the record is saved, and a save that did not land puts
+   the list back and says so. What the press climbed is said from the record
+   after the save, never before it: a level is one point of coherence, ruled 3
+   December, so the line names the level and the point, and a day past the
+   fifth level is a day done that climbs nothing. */
+function ritChalMark(id){
+ if(!ritOwn()){status(ritWhose()+' is a worked example, so nothing was saved to it.','fail');return false;}
+ var today=ritToday0(), rid='ch:'+id, P=CURP.practice||(CURP.practice=practiceBlank()), was=P.chal;
+ var rowOf=function(){return chalRows(CURP).filter(function(r){return r.id===rid;})[0]||null;};
+ var r0=rowOf(), on=!!(r0&&r0.did.indexOf(today)>=0), lv0=chalLevel(r0), ok=false;
+ try{var list=chalToggle(chalRows(CURP),rid,today), e=[];
+  practicePlansCheck(e,'chal',list,PR_SCHED_CAP,practiceChalCheck);
+  if(!e.length){P.chal=list; ok=!!pSave();}}
+ catch(err){ok=false;}
+ if(!ok){if(was===undefined)delete P.chal; else P.chal=was; try{pSave();}catch(e2){}
+  status('Not saved. Your browser refused the write. Nothing changed.','fail'); ritRender(); return false;}
+ var lv=chalLevel(rowOf());
+ status(on?'Taken off.':lv>lv0?'Done. Level '+lv+' of '+CHAL_LEVELS+'. Coherence up 1 point.':'Done. Marked for today.');
+ if(!on&&typeof sfx==='function')sfx('done');
+ ritRender(); return true;}
+/* the five levels a challenge climbs, as rings: one closed for each level,
+   in the challenge's own colour, with the level named for a screen reader
+   and its meaning on hover and tap (gloss.js, Level) */
+function ritLevelHtml(id,col){
+ var r=(typeof chalRows==='function'&&CURP)?chalRows(CURP).filter(function(x){return x.id==='ch:'+id;})[0]:null;
+ var lv=chalLevel(r), dots='';
+ for(var i=0;i<CHAL_LEVELS;i++)dots+='<circle cx="'+(6+i*12)+'" cy="6" r="4" class="rv-lvd'+(i<lv?' rv-lvon':'')+'"'+(i<lv?' style="stroke:'+col+'"':'')+'/>';
+ return '<span class="rv-lv" role="img" aria-label="Level '+lv+' of '+CHAL_LEVELS+'"'
+  +(typeof unpAttr==='function'?unpAttr('Level','challenge'):'')+'>'
+  +'<svg viewBox="0 0 60 12" aria-hidden="true">'+dots+'</svg></span>';}
 function ritTickHtml(on,col){
  return '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="14" class="rv-track" style="stroke-width:4"/>'
   +(on?'<circle cx="20" cy="20" r="14" class="rv-s rv-s-done" style="stroke:'+col+';stroke-width:4"/><path d="M13 20l5 5 9-10" class="rv-tick" style="stroke:'+col+'"/>':'')
