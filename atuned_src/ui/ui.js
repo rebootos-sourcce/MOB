@@ -1678,6 +1678,9 @@ function render(){
  /* a profile loaded while the Summary is open is that profile's first open */
  else if(S.tab===TAB.SUMMARY){sumRender();}
  else if(S.tab===TAB.ANALYTICS)anaRender();
+ /* Achievements repaints on a profile change, a save and a closed card, the
+    last of which is how its pulse comes back (ui/achievements.js) */
+ else if(S.tab===TAB.ACHIEVE&&typeof achRender==='function')achRender();
  /* a release, an undo and a profile change all move what the Story's
     release column offers and what its vault holds, and none of them passes
     through the Story's own code. Without this the vault read nought after a

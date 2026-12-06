@@ -139,6 +139,7 @@ ui/ritweek.js
 ui/ritlaw.js
 ui/affirmui.js
 ui/cone.js
+ui/achievements.js
 ui/tracesummaryui.js
 ui/drills.js
 ui/summarypanel.js

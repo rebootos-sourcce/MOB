@@ -3671,7 +3671,7 @@ console.log('\n=== the bar is the loop\'s four sections over a row of tabs, and 
   out.placed={avatar:SECOF(TAB.INTAKE),summary:SECOF(TAB.SUMMARY),intake:SECOF(TAB.QUESTIONS),story:SECOF(TAB.STORY),
    know:SECOF(TAB.KNOW),ritual:SECOF(TAB.RITUAL),acct:SECOF(TAB.ACCOUNT),field:SECOF(TAB.FIELD),
    body:SECOF(TAB.ENERGY),compass:SECOF(TAB.COMPASS),masks:SECOF(TAB.MASKS),games:SECOF(TAB.GAMES),
-   clients:SECOF(TAB.PRACTITIONER)};
+   clients:SECOF(TAB.PRACTITIONER), achieve:SECOF(TAB.ACHIEVE)};
   setTab(TAB.SETTINGS); await wait();
   out.settings={pressed:pressedSec().length, shown:vis().length};
   /* the fold, KN: the sections roll in to the pressed one */
@@ -3688,13 +3688,13 @@ console.log('\n=== the bar is the loop\'s four sections over a row of tabs, and 
   out.searched={tab:S.tab===TAB.KNOW, q:KB_Q, closed:!document.getElementById('srch').classList.contains('open')};
   KB_Q=''; setTab(TAB.FIELD); await wait();
   return out;});
- ok(nav.tab==='{"STORY":0,"SUMMARY":1,"FIELD":2,"ENERGY":3,"ANALYTICS":4,"INTAKE":5,"KNOW":6,"GAMES":7,"COMPASS":8,"SETTINGS":9,"RITUAL":10,"MASKS":11,"PRACTITIONER":12,"QUESTIONS":13,"ACCOUNT":14,"IMPRINTS":15,"ENERGETICS":16,"REFLECT":17}',
+ ok(nav.tab==='{"STORY":0,"SUMMARY":1,"FIELD":2,"ENERGY":3,"ANALYTICS":4,"INTAKE":5,"KNOW":6,"GAMES":7,"COMPASS":8,"SETTINGS":9,"RITUAL":10,"MASKS":11,"PRACTITIONER":12,"QUESTIONS":13,"ACCOUNT":14,"IMPRINTS":15,"ENERGETICS":16,"REFLECT":17,"ACHIEVE":18}',
   'every identity integer holds its value, '+nav.tab);
  ok(JSON.stringify(nav.loopKeys)==='["discover","play","flow","embody"]'&&JSON.stringify(nav.shownKeys)===JSON.stringify(nav.loopKeys),
   'the first tier is discover, play, flow, embody, in his order, and with practitioner mode off those four are all the bar shows, '+JSON.stringify(nav.shownKeys));
  ok(JSON.stringify(nav.secKeys)==='["discover","play","flow","embody","practitioner"]'&&JSON.stringify(nav.barKeys)===JSON.stringify(nav.secKeys),
   'LL: Practitioner is a fifth section after the loop, in the engine and the markup alike, '+JSON.stringify(nav.barKeys));
- ok(JSON.stringify(nav.placed)==='{"avatar":"play","summary":"embody","intake":"embody","story":"discover","know":"embody","ritual":"flow","acct":"flow","field":"play","body":"play","compass":"play","masks":null,"games":null,"clients":"practitioner"}',
+ ok(JSON.stringify(nav.placed)==='{"avatar":"play","summary":"embody","intake":"embody","story":"discover","know":"embody","ritual":"flow","acct":"flow","field":"play","body":"play","compass":"play","masks":null,"games":null,"clients":"practitioner","achieve":"embody"}',
   /* round OG reverses round OD: the body map is Body, in Play, between Field
      and Compass. His words: "Body should be between field and compass...
      the intake that you call intake is body." And 23 October: "when you
@@ -3712,8 +3712,10 @@ console.log('\n=== the bar is the loop\'s four sections over a row of tabs, and 
     Top and the Registers, off the Compass onto a door of their own */
  ok(nav.play==='Field,Body,Compass,Avatar,Energetics / Field,Body,Compass,Avatar,Energetics',
   '30 November: Play reads Field, Body, Compass, Avatar, Energetics, in the engine and the bar alike, '+nav.play);
- ok(nav.embody==='Knowledge base,Summary,Intake,Analytics / Knowledge base,Summary,Intake,Analytics',
-  '20 November: Embody reads Knowledge base again (Wisdom school from 18 November, Lyceum briefly on 20 November, reverted the same day), then Summary, Intake and Analytics in the order they stood in Play, in the engine and the bar alike, '+nav.embody);
+ /* and Achievements last, 6 December (Compass and Achievements ca-20):
+    every mark on it is a thing that happened, so it closes the section */
+ ok(nav.embody==='Knowledge base,Summary,Intake,Analytics,Achievements / Knowledge base,Summary,Intake,Analytics,Achievements',
+  '20 November: Embody reads Knowledge base again (Wisdom school from 18 November, Lyceum briefly on 20 November, reverted the same day), then Summary, Intake and Analytics in the order they stood in Play, and Achievements last since 6 December, in the engine and the bar alike, '+nav.embody);
  /* DISCOVER IS TWO DOORS, 27 November, his ruling: Journal and Imprints.
     The 23 October one door, named Discover and marked as the section's own,
     is what this replaced; the Journal keeps integer 0 and is still home. */

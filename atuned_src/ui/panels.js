@@ -223,6 +223,9 @@ function setTab(i){
   if(typeof sumTalkReset==='function')sumTalkReset();}
  if(S.tab===TAB.ANALYTICS&&i!==TAB.ANALYTICS){
   var ab=$('ana'); if(ab)ab.innerHTML='';}
+ /* and Achievements, 6 December (ca-21), for the same reason: its icons
+    carry where a person stands, so they go with the page */
+ if(S.tab===TAB.ACHIEVE&&i!==TAB.ACHIEVE&&typeof achClear==='function')achClear();
  /* and Knowledge hands the drill panel back to the rail, which it lends to
     its answer layer while an answer is open (ui/knowledge.js, kbAnsTake) */
  if(S.tab===TAB.KNOW&&i!==TAB.KNOW&&typeof kbAnsHome==='function')kbAnsHome();
@@ -397,6 +400,8 @@ function setTab(i){
   WANT[TAB.FIELD]={left:[],right:['you']};
   WANT[TAB.COMPASS]={right:['you']};
   WANT[TAB.ENERGETICS]={right:['you']};
+  /* the Achievements page's card is the rail's drill, as the Compass's is */
+  WANT[TAB.ACHIEVE]={right:['you']};
   /* the Story's rail carried the imprints from GO until 27 November, when
      they became the Imprints page (TAB.IMPRINTS), so the Journal seeds
      nothing in the rail any more. */
@@ -468,6 +473,9 @@ function setTab(i){
     record of a day, so nothing writes it from here. */
  if(i===TAB.SUMMARY){sumRender();}
  else if(i===TAB.ANALYTICS)anaRender();
+ /* ACHIEVEMENTS, 6 December (ca-21, ca-26): drawn on entry, and the last
+    one a person looked at opens again (achEnter, ui/achievements.js) */
+ else if(i===TAB.ACHIEVE&&typeof achEnter==='function')achEnter();
  /* THE COMPASS HAS A FRONT DOOR. It was three clicks deep: click one end of
     the cone marker on the Field stage, then a button inside the drill that
     opened. The owner looked for it and could not find it, which is the whole

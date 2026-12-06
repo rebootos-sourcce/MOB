@@ -1,0 +1,298 @@
+/* ============================================================
+   THE ACHIEVEMENTS PAGE, Compass and Achievements Phase 2, 6 December
+   (board tasks ca-20 to ca-26).
+
+   WHY IT EXISTS. Phase 0 and 1 put every target a person can work toward on
+   the record: five levels a challenge with a kept receipt for each, the
+   climb's seals, the marks ladder, what was taken on and paused. One read
+   answers all of it, achievementsRead (engine/achieve.js). None of it had a
+   page. His words, the night it landed: "get this software up online so I
+   can review it, stop making things theory." This is the page.
+
+   WHAT IS DRAWN, AND WHAT IS NOT.
+     Every row achievementsRead answers, as a large ring icon, grouped by the
+     seven bands from the Crown down, the order the climb's own rail reads.
+     A station sits in the band its unlock number falls in, the rule
+     clStations and the seals already use; a fetter at its seat in CHILD; a
+     mark at the seat MARKS gives it; a seal at its own. A saboteur has no
+     seat in any table (SABDEF carries none), so the saboteurs are one more
+     group under the seven, and one the reading matches wears the colour of
+     the seat its charge sits in (patSeat), the colour the Ritual page's
+     tiles already give it. That is the team's pick, flagged on the board.
+
+     Three states, read and never worked out here: available, active,
+     earned. A challenge carries five level segments round its ring, lit by
+     the kept level (chalLevelKept, so a day taken back never darkens one).
+     Active is dimmed and not off; earned is fully lit. A mark or a seal has
+     no levels, so it carries one whole ring.
+
+     NO COUNT AGAINST A TOTAL, on the page or in a hover. No n of n, no share,
+     no bar. A level is the segments a ring shows. The engine's own header
+     says the same and tests/achievements.js holds the page to it.
+
+     NO CAPTION LINES (27 November). The page prints a name under each icon
+     and a band name over each group, and nothing about how a thing is drawn
+     or counted. What an icon means is on its hover, tap and focus, and the
+     whole of it is in the card a press opens in the rail.
+
+   ONE CARD, ONE WRITER. A station opens the Compass's own card (clCard and
+   clWire, ui/cone.js), so choosing it here or there is one press through
+   one writer and lands one record. Any other challenge opens the card
+   below, whose one action writes through chalEnrolSave and ritChalMark,
+   the same two writers the station card uses.
+   ============================================================ */
+var ACH={sel:null};
+/* the last one looked at, per profile, in the browser store like the tab a
+   person left off on (source.tab): where a person is looking is the
+   device's, never the record's (ca-26, his D10) */
+var ACH_LAST_KEY='source.ach.last.';
+/* a saboteur has no seat, so its group's mark is the saboteur glyph the
+   Body map's pattern layer already draws (ui/map.js) */
+var ACH_SAB_IC='M12 4 L19 18 H5 Z';
+var ACH_KIND_WORD={station:'A teacher on the climb', saboteur:'A saboteur', fetter:'A fetter',
+ mark:'A mark', seal:'A seal'};
+var ACH_STATE_WORD={available:'Not started', active:'Under way', earned:'Earned'};
+
+/* today's coherence, the climb's own read, so a station is open or held on
+   this page exactly when it is on the Compass */
+function achCq(){return (typeof clCq==='function')?clCq():null;}
+function achRows(){
+ if(typeof achievementsRead!=='function'||typeof CURP==='undefined'||!CURP)return [];
+ try{return achievementsRead(CURP,{cq:achCq(), now:Date.now()});}catch(e){return [];}}
+/* one row of the projection by id, or null. The Compass card reads what
+   was taken on through this (clChalHtml), so both pages read one thing. */
+function achOne(id){return achRows().filter(function(t){return t.id===id;})[0]||null;}
+
+/* the band a row is drawn in, or null for a saboteur */
+function achBandAt(q){
+ for(var i=0;i<BANDS.length;i++){var bd=compassBandOf(BANDS[i]);
+  if(q>=bd.lo&&(q<bd.hi||i===BANDS.length-1))return BANDS[i];}
+ return BANDS[0];}
+function achBandOf(t){
+ if(t.kind==='station'){var k=t.id.slice(6); return achBandAt(POLE_UNLOCK[k]);}
+ if(t.kind==='fetter'){var c=CHILD.filter(function(x){return 'ch:cf:'+x.nm===t.id;})[0]; return c?c.seat:null;}
+ if(t.kind==='mark'||t.kind==='seal')return BANDS.indexOf(t.seat)>=0?t.seat:null;
+ return null;}
+/* the glyph a row wears: the pole's own mark, the fetter's, the mark's, the
+   seat's ring for a seal, the saboteur glyph for a saboteur */
+function achIcon(t){
+ if(t.kind==='station'){var p=compassPoleOf(t.id.slice(6)); return p?(p.ic||icOf(p.up)||''):'';}
+ if(t.kind==='fetter'){var c=CHILD.filter(function(x){return 'ch:cf:'+x.nm===t.id;})[0]; return c?c.ic:'';}
+ if(t.kind==='mark'){var m=MARKS.filter(function(x){return 'mark:'+x.k===t.id;})[0]; return m?m.ic:'';}
+ if(t.kind==='saboteur')return ACH_SAB_IC;
+ return '';}
+/* a saboteur's name as a person reads it: SABDEF's keys are lower case.
+   The card says "The Judge", the Ritual page's word; under an icon, where
+   thirty three of them stand in one grid, the article is dropped so the
+   name is the thing a person reads. */
+function achName(t,bare){
+ if(t.kind==='saboteur'){var n=String(t.nm).replace(/\b\w/g,function(c){return c.toUpperCase();});
+  return bare?n:'The '+n;}
+ return t.nm;}
+
+/* THE PATTERNS THE READING MATCHES, ca-25, read off the weights the reading
+   already computed (r.sabs, w) and never re-weighed. A named saboteur is its
+   SABDEF row; an inferred one is the fetter its agent noun names, the route
+   the Ritual page's challenge tiles take (ritChallenge, ui/ritcal.js). */
+function achMatches(){
+ var out={};
+ try{var r=compute(); if(!r||r.unread)return out;
+  (r.sabs||[]).forEach(function(s){
+   var key=(typeof ritSabKey==='function')?ritSabKey(s.nm):'', id=null;
+   if(typeof SABDEF!=='undefined'&&SABDEF[key])id=xwSabId(key);
+   else{var f=(typeof ritInferFetter==='function')?ritInferFetter(s.nm):null; if(f&&CHALLENGE[f])id=xwFetterId(f);}
+   if(!id)return;
+   var w=+s.w||0;
+   if(!out[id]||w>out[id].w)out[id]={w:w, b:(typeof patSeat==='function')?patSeat(s):null};});}
+ catch(e){}
+ return out;}
+/* ONE RECOMMENDED TARGET: the heaviest match not yet earned, and a tie
+   falls to the stable id, so the same reading always points at the same
+   one. TEAM PICK, flagged: there is no cascade tie-break until an approved
+   graph edge exists, and none is invented here. */
+function achPick(rows,M){
+ var best=null;
+ rows.forEach(function(t){var m=M[t.id]; if(!m||t.state==='earned')return;
+  if(!best||m.w>best.w||(m.w===best.w&&t.id<best.id))best={id:t.id, w:m.w};});
+ return best?best.id:null;}
+
+/* THE RING. Five segments for a challenge, one whole ring for a mark or a
+   seal, round the glyph. A segment is an arc of a fifth of the circle less
+   an even gap, from the top, clockwise, so level one is always the first
+   segment past twelve o'clock. */
+var ACH_R=27, ACH_GAP=9;
+function achArc(i){
+ var a0=-90+i*72+ACH_GAP/2, a1=-90+(i+1)*72-ACH_GAP/2, rad=Math.PI/180;
+ var p=function(a){return (32+ACH_R*Math.cos(a*rad)).toFixed(2)+' '+(32+ACH_R*Math.sin(a*rad)).toFixed(2);};
+ return 'M'+p(a0)+' A'+ACH_R+' '+ACH_R+' 0 0 1 '+p(a1);}
+function achRing(t){
+ var five=t.label==='challenge', lv=five?(t.level||0):0, h='';
+ if(five)for(var i=0;i<CHAL_LEVELS;i++)h+='<path class="ach-seg'+(i<lv?' on':'')+'" d="'+achArc(i)+'"/>';
+ else h='<circle class="ach-rg'+(t.state==='earned'?' on':'')+'" cx="32" cy="32" r="'+ACH_R+'"/>';
+ return '<svg class="ach-ring" viewBox="0 0 64 64" aria-hidden="true">'+h+'</svg>';}
+/* what an icon says on hover, tap and focus: its name, its kind, where it
+   stands. Never a count against a total. */
+function achTip(t){
+ var s=ACH_KIND_WORD[t.kind]+'. '+ACH_STATE_WORD[t.state];
+ if(t.label==='challenge'&&t.level)s+=', level '+t.level;
+ if(t.sub==='paused')s+=', paused';
+ if(t.sub==='held')s+=', held open by the highest coherence you have reached';
+ if(t.kind==='station'&&t.open===false)s+=', opens at coherence '+POLE_UNLOCK[t.id.slice(6)];
+ return s+'.';}
+function achIcHtml(t,col,o){
+ var nm=achName(t,true), tip=achTip(t), seal=t.kind==='seal';
+ var cls='ach-ic'+(t.sub?' '+t.sub:'')+(o.match?' match':'')+(o.pulse?' pulse':'')+(ACH.sel===t.id?' sel':'');
+ return '<button type="button" class="'+cls+'" data-id="'+esc(t.id)+'" data-kind="'+t.kind+'" data-state="'+t.state+'"'
+  +' style="--c:'+col+'" aria-label="'+esc(nm+'. '+tip)+'" data-tip-k="'+esc(nm)+'" data-tip="'+esc(tip)+'">'
+  +'<span class="ach-orb">'+achRing(t)
+  +'<svg class="ach-gl" viewBox="0 0 24 24" aria-hidden="true">'
+  +(seal?cnSeatMark(BANDS.indexOf(t.seat)):'<path d="'+esc(achIcon(t))+'"/>')+'</svg></span>'
+  +'<span class="ach-nm" data-say="name">'+esc(nm)+'</span></button>';}
+/* the order inside a band: the challenges first, by where they open, then
+   the seal, then the marks in the ladder's own order */
+var ACH_KIND_ORDER={station:0, fetter:1, seal:2, mark:3, saboteur:4};
+function achRender(){
+ var host=document.getElementById('ach'); if(!host)return;
+ if(typeof S==='undefined'||S.tab!==TAB.ACHIEVE){host.innerHTML=''; return;}
+ /* a card closed by its own Back or by Escape goes through rdClose, which
+    repaints this page: the selection goes with the card */
+ var rd=document.getElementById('rdrill');
+ if(!rd||rd.style.display==='none'||!rd.innerHTML)ACH.sel=null;
+ var rows=achRows(), M=achMatches(), pick=ACH.sel?null:achPick(rows,M);
+ var by={}, sab=[];
+ rows.forEach(function(t,i){t._i=i; var b=achBandOf(t);
+  if(b){(by[b]=by[b]||[]).push(t);} else sab.push(t);});
+ var sort=function(a,b){return ACH_KIND_ORDER[a.kind]-ACH_KIND_ORDER[b.kind]
+  ||(a.kind==='station'?POLE_UNLOCK[a.id.slice(6)]-POLE_UNLOCK[b.id.slice(6)]:0)||a._i-b._i;};
+ var grp=function(attr,nm,mark,col,list){
+  return '<section class="ach-band" '+attr+' style="--c:'+col+'">'
+   +'<div class="ach-hd"><svg class="ach-hm" viewBox="0 0 24 24" aria-hidden="true">'+mark+'</svg>'
+   +'<span class="ach-hn">'+esc(nm)+'</span></div>'
+   +'<div class="ach-grid">'+list.join('')+'</div></section>';};
+ var h='<div class="ach">';
+ BANDS.slice().reverse().forEach(function(b){
+  var col=seatCol(b), L=(by[b]||[]).sort(sort);
+  h+=grp('data-band="'+esc(b)+'"',b,cnSeatMark(BANDS.indexOf(b)),col,L.map(function(t){
+   var m=M[t.id];
+   return achIcHtml(t,col,{match:!!m, pulse:pick===t.id});}));});
+ if(sab.length)h+=grp('data-grp="sab"','Saboteurs','<path d="'+ACH_SAB_IC+'"/>','var(--mid)',sab.sort(sort).map(function(t){
+  var m=M[t.id], col=m&&m.b?seatCol(m.b):'var(--mid)';
+  return achIcHtml(t,col,{match:!!m, pulse:pick===t.id});}));
+ host.innerHTML=h+'</div>';
+ host.querySelectorAll('.ach-ic').forEach(function(btn){
+  btn.onclick=function(){achPress(btn.getAttribute('data-id'));};});}
+/* leaving the page empties it, the rule Summary and Analytics keep: a
+   hidden surface never holds a stale reading */
+function achClear(){var h=document.getElementById('ach'); if(h)h.innerHTML=''; ACH.sel=null;}
+
+/* ---------- the last one looked at, ca-26 ---------- */
+function achLastGet(){
+ try{if(typeof STORE_BOUND==='undefined'||!STORE_BOUND||!CURP||!CURP.id)return null;
+  var v=STORE.get(ACH_LAST_KEY+CURP.id); return typeof v==='string'&&v?v:null;}catch(e){return null;}}
+function achLastSet(id){
+ try{if(typeof STORE_BOUND==='undefined'||!STORE_BOUND||!CURP||!CURP.id)return;
+  STORE.set(ACH_LAST_KEY+CURP.id,id);}catch(e){}}
+/* on arrival: the last one comes back if it is still a target, and a
+   stored id that names nothing any more is forgotten without a word, the
+   way tabRead forgets a tab that no longer exists */
+function achEnter(){
+ achRender();
+ var id=achLastGet(); if(!id)return;
+ if(!achOne(id)){try{STORE.set(ACH_LAST_KEY+CURP.id,'');}catch(e){} return;}
+ achPress(id);}
+
+/* ---------- the card, ca-22 ---------- */
+function achPress(id){
+ var t=achOne(id); if(!t)return;
+ ACH.sel=id; achLastSet(id);
+ var again=function(){achPress(id);};
+ if(t.kind==='station'){
+  var k=id.slice(6);
+  if(typeof rdShell==='function')rdShell(clCard(k,achWhyHtml(t)));
+  clWire(k,again);}
+ else{
+  if(typeof rdShell==='function')rdShell(achCardHtml(t));
+  achWire(t,again);}
+ achRender();}
+/* what earned it, read back off the record (achWhy, ca-10): every receipt
+   this target holds, dated where the record can say, and whether the days
+   or the state it was written for are still there. A receipt stays when
+   its evidence goes, and says so. */
+function achWhyHtml(t){
+ var keys=[];
+ if(t.label==='challenge')for(var l=1;l<=CHAL_LEVELS;l++)keys.push('lv:'+l+':'+t.id);
+ else if(t.kind==='mark')keys.push(t.id);
+ else if(t.kind==='seal'){var r=xwOf(t.id);
+  ((r&&r.gate&&r.gate.of)||[]).forEach(function(sid){
+   (typeof ACH_PARTS!=='undefined'?ACH_PARTS:[]).forEach(function(pt){keys.push('seal:'+sid.slice(6)+':'+pt);});});}
+ var now=Date.now(), rows=[];
+ keys.forEach(function(k){var w=achWhy(CURP,k,now); if(!w.receipt)return;
+  var on=w.rows.filter(function(x){return x.status==='present';}).length, gone=w.rows.filter(function(x){return x.status==='removed';}).length;
+  var when=w.receipt.at?new Date(w.receipt.at).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}):'before receipts were kept';
+  var what=achWhyName(k);
+  rows.push('<li><b>'+esc(what)+'</b>, '+esc(when)
+   +(gone&&!on?'. What earned it has come off the record since; it stays earned.':'')+'</li>');});
+ return '<div class="cl-sec">What earned it</div>'
+  +(rows.length?'<ul class="cl-ul ach-why">'+rows.join('')+'</ul>'
+   :'<p class="cl-note ach-why">Nothing earned on this one yet.</p>');}
+function achWhyName(k){
+ var p=k.split(':');
+ if(p[0]==='lv')return 'Level '+p[1];
+ if(p[0]==='seal'){var W={rel:'Release',rit:'Ritual',aff:'Affirm'}; return climbNameOf(p[1])+', '+(W[p[2]]||p[2]);}
+ if(p[0]==='mark'){var m=MARKS.filter(function(x){return x.k===p[1];})[0]; return m?m.nm:p[1];}
+ return k;}
+/* THE CARD FOR A TARGET THAT IS NOT A STATION: what it is, its opposite
+   where the data has one, what to do, its levels, what earned it, and one
+   action. Text here is in a drill the person opened, which is where a
+   meaning may be printed (the 27 November ruling). */
+function achCardHtml(t){
+ var col=achColOf(t), nm=achName(t), ic=t.kind==='seal'?cnSeatMark(BANDS.indexOf(t.seat)):'<path d="'+esc(achIcon(t))+'"/>';
+ var H='<div class="cl-hd"><span class="cl-hic" style="color:'+col+'"><svg viewBox="0 0 24 24">'+ic+'</svg></span>'
+  +'<div><div class="sh-h plain">'+esc(nm)+'</div><div class="cl-sub">'+esc(ACH_KIND_WORD[t.kind]+'. '+ACH_STATE_WORD[t.state]+(t.level?', level '+t.level:'')+(t.sub==='paused'?', paused':'')+'.')+'</div></div></div>';
+ var sec=function(h,body){return body?'<div class="cl-sec">'+esc(h)+'</div><p class="cl-p">'+esc(body)+'</p>':'';};
+ var b='';
+ if(t.kind==='saboteur'){var D=SABDEF[t.nm]||{};
+  b+=sec('What it is',D.d)+sec('What it says',D.q)+sec('When it runs',D.t)+sec('The practice',D.i);}
+ else if(t.kind==='fetter'){var c=CHILD.filter(function(x){return x.nm===t.nm;})[0]||{}, C=CHALLENGE[t.nm]||{};
+  b+=sec('Its opposite',c.opp)+sec('Where it sits',c.addr?c.addr+', '+c.loc:'')+sec('When it runs',C.when)+sec('The practice',C.act);}
+ else if(t.kind==='mark'){var m=MARKS.filter(function(x){return 'mark:'+x.k===t.id;})[0]||{};
+  b+=t.state==='earned'?sec('What it means',m.d):sec('What it takes',m.to);}
+ else if(t.kind==='seal'){var r=xwOf(t.id);
+  b+='<p class="cl-p">Closes when every teacher on this turn is sealed: a release made, a ritual done, the laws affirmed.</p>'
+   +'<div class="cl-sec">On this turn</div>'+clList(((r&&r.gate&&r.gate.of)||[]).map(function(sid){return climbNameOf(sid.slice(6));}));}
+ if(t.label==='challenge'){
+  if(typeof ritWeekCss==='function')ritWeekCss();
+  b+='<div class="cl-sec">Levels</div><div class="cl-mks">'+ritLevelHtml(t.id.slice(3),col)+'</div>';}
+ b+=achWhyHtml(t);
+ var a=achActHtml(t);
+ return '<div class="cl-card ach-card">'+H+b+(a?'<div class="cl-mks">'+a+'</div>':'')+'</div>';}
+function achColOf(t){
+ var b=achBandOf(t); if(b)return seatCol(b);
+ var m=achMatches()[t.id]; return m&&m.b?seatCol(m.b):'var(--mid)';}
+/* ONE ACTION, by where the target stands: choose it, mark today, resume
+   it, or, for a mark not yet earned, go to today's ritual, which is where
+   every mark is earned. A worked example offers none, since nothing can be
+   written to it. A challenge past its fifth level with no recipe in the
+   data is offered nothing rather than an invented keep-going. */
+function achActHtml(t){
+ var own=typeof ritOwn==='function'&&ritOwn();
+ if(t.label==='challenge'){
+  if(!own)return '';
+  if(t.taken==='on'){
+   var row=chalRows(CURP).filter(function(x){return x.id===t.id;})[0], today=ritToday0(), did=!!(row&&row.did.indexOf(today)>=0);
+   return '<button type="button" class="btn pri cl-mk" data-acdo="1" aria-pressed="'+(did?'true':'false')+'">'+(did?'Done today':'Mark today done')+'</button>';}
+  if(t.taken==='paused')return '<button type="button" class="btn pri cl-mk" data-acen="resume">Resume</button>';
+  if(t.level>=CHAL_LEVELS)return '';
+  return '<button type="button" class="btn pri cl-mk" data-acen="enrol">Take it on</button>';}
+ if(t.kind==='seal')return '<button type="button" class="btn cl-mk" data-acgo="cmp">Open the Compass</button>';
+ if(t.state!=='earned')return '<button type="button" class="btn cl-mk" data-acgo="rit">Today\'s ritual</button>';
+ return '';}
+function achWire(t,again){
+ var b=document.getElementById('rdrill'); if(!b)return;
+ b.querySelectorAll('[data-acen]').forEach(function(x){
+  x.onclick=function(){if(chalEnrolSave(t.id,x.getAttribute('data-acen')))again();};});
+ b.querySelectorAll('[data-acdo]').forEach(function(x){
+  x.onclick=function(){if(ritChalMark(t.id.slice(3)))again();};});
+ b.querySelectorAll('[data-acgo]').forEach(function(x){
+  x.onclick=function(){var g=x.getAttribute('data-acgo');
+   if(g==='cmp'){setTab(TAB.COMPASS);} else setTab(TAB.RITUAL);};});}
