@@ -11259,6 +11259,17 @@ regional entries above and in `docs/research/marma-validation.md` for
 where marma genuinely overlaps; nothing here replaces reading those, this
 is the summary that sits on top of them.
 
+**Body map placements: complete as of 30 November (commit c5bc960).** All
+Tier-2 (landmark-sourced) addresses are in `ANAT` in `figure.js`. `BMPROP`
+in `map.js` is empty. Address 37 nerve name corrected 6 December
+(commit 995c9c6): "Splanchnic Plexus" was not a real structure name.
+"Lesser Splanchnic Nerve" (T10-T11, runs from the sympathetic trunk to the
+celiac/renal ganglion beside the greater splanchnic nerve, Rohen 7e p.327
+and p.334) replaced it in `nodes.js`, `canon.json` and `canonrec.js`.
+Address 99 (Default Mode Network) needs a neuroimaging paper with a
+measured centroid, not reachable offline. Address 108 (Ascension Column)
+is not anatomy (`at:'crown'`). Those two remain open.
+
 ## BS. The Avatar page, first real comp, reconciled with 20 September
 ## rather than built past it. 25 September.
 
