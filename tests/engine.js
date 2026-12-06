@@ -13652,7 +13652,7 @@ g('the Let Go list: its phrases found in a story (engine/letgo.js) and its packs
  /* THE PACKS */
  const vm=require('vm'),fs=require('fs'),path=require('path');
  const cx={};vm.createContext(cx);
- vm.runInContext(fs.readFileSync(path.join(__dirname,'..','atuned_src','ui','letgopacks.js'),'utf8')+';this.LP=LETGO_PACKS;',cx);
+ vm.runInContext(fs.readFileSync(path.join(__dirname,'..','atuned_src','ui','letgopacks.js'),'utf8')+';this.LP=letgoPacks();',cx);
  const LP=cx.LP, all=[].concat(...LP.packs.map(p=>p.lines));
  ok(LP.packs.length>1&&all.length===LP.counts.carried,'the packs carry '+all.length+' lines, the count the snapshot records');
  ok(LP.counts.carried+LP.counts.dropped+LP.counts.held+LP.counts.voice===LP.counts.distinct,'every distinct line of the cards is carried or left out by name: '+JSON.stringify(LP.counts));
@@ -14756,14 +14756,11 @@ g('DEPTH-REG · a reading entry finds its depth record by identity, and every an
    family, never by a display name. Asserted on real readings, the roster and
    a field driven hard enough to overshoot, so the walk is never empty. */
 {
- ok(E.depthRegTables().map(t=>t.nm).join()==='RECDEPTH,RECDEPTH_SCOPED'&&E.depthRegCollide().length===0&&E.RECDEPTH_SCOPED===undefined,
-  'both depth tables are in the build, no key is carried by two, and neither is exported but through the lookups');
- /* RECDEPTH is the Fetters and named Saboteurs layer: a named saboteur a
-    reading holds finds its record there, and still answers draft */
- const nm=E.depthRegOf('sab:S06'), ax=E.depthRegOf('axis:Fear');
- ok(nm&&nm.table==='RECDEPTH'&&nm.draft&&ax&&ax.table==='RECDEPTH'&&ax.draft,'a named saboteur and a child fetter are found in RECDEPTH, as drafts');
- ok(E.depthRegOf('no such key')===null&&E.depthRegOf(42)===null&&E.depthRegKeyOf(null)===null&&E.depthRegKeyOf({kind:'cx',nm:'A + B'})===null,
-  'an unknown key, a non string, no entry and a complex, which the registry has no category for, all answer null');
+ ok(E.depthRegOf===undefined&&E.depthRegTables===undefined&&E.RECDEPTH_SCOPED===undefined&&E.depthRegHas('sab:S06')&&E.depthRegHas('hcx:Collapse'),
+  'the keys of both depth tables are in the engine, and neither table nor its text lookup is exported (both are left out of the app)');
+ ok(E.depthRegState('axis:Fear')==='draft'&&E.depthRegState('sab:S06')==='draft'&&E.depthRegState('no such key')===null&&!E.depthRegHas(42)
+  &&E.depthRegKeyOf(null)===null&&E.depthRegKeyOf({kind:'cx',nm:'A + B'})===null,
+  'a child fetter and a named saboteur are keys and drafts; an unknown key, a non string, no entry and a complex answer null');
  ok(E.depthRegKeyOf({kind:'sab',nm:'No Such Voice'})===null&&E.depthRegKeyOf({kind:'hy',nm:'No Such Family'})===null
   &&E.depthRegKeyOf({kind:'hy',nm:'No Such Pole',over:true})===null&&E.depthRegKeyOf({kind:'sup',nm:'A / B',named:'No Such Step'})===null,
   'a name the codes, HCX_LIB, FAM_POLE or DESCENT do not carry keys to nothing, never to a guess');
@@ -14781,27 +14778,14 @@ g('DEPTH-REG · a reading entry finds its depth record by identity, and every an
  const lost=[], wrong=[];
  ents.forEach(o=>{
   const k=E.depthRegKeyOf(o);
-  if(o.kind==='sab'&&!o.over&&!o.unnamed){kinds.sab++; const r=E.depthRegOf(k);
-   if(!/^sab:S\d\d$/.test(k||'')||!r||r.table!=='RECDEPTH'||!r.draft)wrong.push(o.nm+' -> '+k+' '+(r&&r.table)); return;}
   if(o.kind==='sab')kinds[o.over?'over':'sab']++; if(o.kind==='hy')kinds[o.over?'hyo':'hy']++;
-  /* a named saboteur is RECDEPTH's, found above; everything else the
-     reading holds is one of the seven scoped categories */
-  const d=E.depthRegOf(k);
-  if(!d)lost.push(o.nm+' -> '+k); else if(!d.draft||d.approved||d.table!=='RECDEPTH_SCOPED')wrong.push(o.nm+' answered as '+JSON.stringify({table:d.table,draft:d.draft}));});
+  /* a named saboteur keys to its SABDEF code, the fetters and saboteurs
+     table's scope; everything else is one of the seven scoped categories */
+  if(o.kind==='sab'&&!o.over&&!o.unnamed&&!/^sab:S\d\d$/.test(k||''))wrong.push(o.nm+' -> '+k);
+  if(!E.depthRegHas(k))lost.push(o.nm+' -> '+k); else if(E.depthRegState(k)!=='draft')wrong.push(o.nm+' is '+E.depthRegState(k));});
  ok(kinds.sab&&kinds.over&&kinds.hy&&kinds.hyo,'the walk holds every entry kind it keys: '+JSON.stringify(kinds));
- ok(!lost.length,'every generated saboteur, overshot and hyper complex a reading holds finds its record'+(lost.length?': not '+lost.slice(0,5).join(', '):''));
- ok(!wrong.length,'a named saboteur keys to its SABDEF code and is found in RECDEPTH, and every other record answers draft from RECDEPTH_SCOPED'+(wrong.length?': '+wrong.slice(0,5).join(', '):''));
- /* a copy, never the table: a caller that edits what it was handed edits nothing */
- const a=E.depthRegOf('hcx:Collapse'); a.rec.d1.definition='changed';
- ok(E.depthRegOf('hcx:Collapse').rec.d1.definition!=='changed','depthRegOf hands out a copy');
- /* approval is the three fields judgeDepth asks for, and never ownerApproved alone */
- const T=E.depthRegTables().filter(t=>t.nm==='RECDEPTH_SCOPED')[0].t, base=JSON.parse(JSON.stringify(T['hcx:Collapse']));
- T['zz:probe']=Object.assign({},base,{ownerApproved:true});
- const half=E.depthRegOf('zz:probe');
- T['zz:probe']=Object.assign({},base,{ownerApproved:true,reviewState:'owner-approved',approvedBy:'owner',approvedOn:'2026-12-06'});
- const full=E.depthRegOf('zz:probe'); delete T['zz:probe'];
- ok(half.draft&&!half.approved&&full.approved&&!full.draft&&!E.depthRegHas('zz:probe'),
-  'ownerApproved true alone still answers draft; with the owner-approved state, a name and a date it answers approved');
+ ok(!lost.length,'every saboteur, overshot and hyper complex a reading holds finds its record'+(lost.length?': not '+lost.slice(0,5).join(', '):''));
+ ok(!wrong.length,'a named saboteur keys to its SABDEF code, and every record found is a draft'+(wrong.length?': '+wrong.slice(0,5).join(', '):''));
  /* THE GRAPH, 6 December. Joined on a read beside each address, fetter and
     rung of the roster's own graphs, by key, every one a draft, and the
     cascade walks parent to child through the same supports edges the chain

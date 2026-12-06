@@ -780,7 +780,6 @@ function pracDayWord(k){return (typeof dlyDayWord==='function')?dlyDayWord(k):k;
    table under client: so a tooltip and a drill read the same sentence */
 var PRAC_ST={completed:'done', partial:'part done', skipped:'skipped', missed:'missed',
  scheduled:'not marked yet', none:'nothing scheduled'};
-var PRAC_ST_ORDER=['completed','partial','skipped','missed','scheduled','none'];
 function pracStWord(st){return PRAC_ST[st]||st;}
 function pracStMean(st){return unpackOf(pracStWord(st),'client');}
 function pracCap(t){t=String(t); return t.charAt(0).toUpperCase()+t.slice(1);}
@@ -869,9 +868,6 @@ function pracAddrIdx(n){
  if(typeof n.i==='number')return n.i;
  for(var i=0;i<W.length;i++)if(W[i].k===n.k&&W[i].b===n.b)return W[i].i;
  return -1;}
-function pracAddrSeatSuffix(n){
- var suf=' ('+n.b+')';
- return n.k.length>=suf.length&&n.k.slice(-suf.length)===suf;}
 
 /* ============================================================
    THE DRILLS. One per kind, each into Selection through rdShell. Every one

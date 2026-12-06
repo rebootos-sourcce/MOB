@@ -91,6 +91,19 @@ for(const id of Object.keys(all)){
  assert(d&&d.table==='RECDEPTH_SCOPED'&&d.draft===true&&d.approved===false&&d.reviewState==='draft',`${id}: depthRegOf does not answer it as a draft from RECDEPTH_SCOPED`);
 }
 assert(table('depthRegCollide()').length===0,'a key is carried by both RECDEPTH and RECDEPTH_SCOPED');
+/* The text lookups, engine/depthtext.js, are left out of the app and off the
+ * export list, so they are held here, in engine.js's own context. */
+assert(table('depthRegTables().map(t=>t.nm).join()')==='RECDEPTH,RECDEPTH_SCOPED','engine.js does not carry both depth tables');
+{const nm=table('depthRegOf("sab:S06")'),ax=table('depthRegOf("axis:Fear")');
+ assert(nm&&nm.table==='RECDEPTH'&&nm.draft&&ax&&ax.table==='RECDEPTH'&&ax.draft,'a named saboteur and a child fetter are not found in RECDEPTH as drafts');}
+assert(table('depthRegOf("no such key")')===null&&table('depthRegOf(42)')===null,'an unknown key or a non string answers something');
+assert(table('(function(){var a=depthRegOf("hcx:Collapse");a.rec.d1.definition="changed";return depthRegOf("hcx:Collapse").rec.d1.definition!=="changed";})()'),'depthRegOf hands out the table, not a copy');
+/* approval is the three fields judgeDepth asks for, never ownerApproved alone */
+assert(table(`(function(){var T=RECDEPTH_SCOPED,b=JSON.parse(JSON.stringify(T["hcx:Collapse"]));
+ T["zz:probe"]=Object.assign({},b,{ownerApproved:true});var h=depthRegOf("zz:probe");
+ T["zz:probe"]=Object.assign({},b,{ownerApproved:true,reviewState:"owner-approved",approvedBy:"owner",approvedOn:"2026-12-06"});
+ var f=depthRegOf("zz:probe");delete T["zz:probe"];return h.draft&&!h.approved&&f.approved&&!f.draft;})()`),
+ 'ownerApproved alone answers approved, or the full approval does not');
 if(errors.length){errors.forEach(x=>console.error('FAIL '+x));process.exit(1);}
 const pass=scoped.filter(r=>r.pass).length;
 console.log(`scoped depth gate: ${scoped.length}/${scoped.length} records have source-checked drafts, ${pass} pass all four inventory depths, ${scoped.length-pass} need upstream joins, ${missing.length} records outside this scope, 0 owner approved`);

@@ -236,7 +236,7 @@ for(const [w,h,wn] of [[1600,1000,'1600'],[390,844,'390']]){
  if(!GEN.length)GEN=await p.evaluate(()=>{var o=[], re=/tension|chakra/i;
   function walk(x,d){ if(x==null||d>9)return; if(typeof x==='string'){ if(re.test(x))o.push(x); return; }
    if(typeof x!=='object')return; (Array.isArray(x)?x:Object.keys(x).map(function(k){return x[k];})).forEach(function(y){walk(y,d+1);}); }
-  try{ walk(LETGO_PACKS.packs,0); }catch(e){} try{ walk(DEEP_PSYCHE,0); }catch(e){}
+  try{ walk(letgoPacks().packs,0); }catch(e){} try{ walk(DEEP_PSYCHE,0); }catch(e){}
   return o;});
  if(!KB.length)KB=await p.evaluate(()=>{var o=[]; try{(GLOSS||[]).forEach(function(g){var t=(g.t||'')+' '+(g.d||''); if(/chakra/i.test(t)){o.push(g.t);o.push(g.d);}});}catch(e){} return o;});
 

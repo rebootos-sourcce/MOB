@@ -110,9 +110,9 @@ function references(T,R){
  return out;}
 
 /* RD4: nothing reads it. Comments are stripped first: a comment naming the
-   table is not a reader. ONE NAMED ROUTE, 6 December: engine/depthreg.js is
-   the registry lookup for both depth tables, and depthRegTables is the one
-   place it names RECDEPTH. That body is blanked before the search, so the
+   table is not a reader. ONE NAMED ROUTE, 6 December: engine/depthtext.js
+   is the text lookup for both depth tables, left out of the app with them,
+   and depthRegTables is the one place it names RECDEPTH. That body is blanked before the search, so the
    same file naming the table anywhere else, or any other file naming it, is
    still a reader. The voice gate holds the route's callers (check.py,
    NOT_COPY_ROUTES), so a renderer calling depthRegOf lapses the rule there. */
@@ -124,7 +124,7 @@ function readers(){
   if(e.isDirectory())return walk(f);
   if(!/\.(js|html)$/.test(e.name)||f.endsWith(path.join('engine','data','recdepth.js')))return;
   const t=fs.readFileSync(f,'utf8').replace(/\/\*[\s\S]*?\*\//g,'').replace(/(^|[^:])\/\/.*$/gm,'$1');
-  const u=f.endsWith(path.join('engine','depthreg.js'))?t.replace(ROUTE,''):t;
+  const u=f.endsWith(path.join('engine','depthtext.js'))?t.replace(ROUTE,''):t;
   if(/\bRECDEPTH\b/.test(u))hits.push(path.relative(ROOT,f));});})(src);
  return hits;}
 

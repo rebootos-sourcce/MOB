@@ -227,10 +227,27 @@ function build(opts){
   +'var LETGO_SNAPSHOT='+JSON.stringify(cueSnap)+';\n';
  const packSnap={origin, counts:{cards:cards.length, lines:all, distinct:seen.size, carried, dropped:dropped.length, held:held.length, voice:quietLines.length},
   packs};
- const outPacks=head+' * The packs: ui/knowledge.js renders them in the Wisdom school. */\n'
-  +'var LETGO_PACKS='+JSON.stringify(packSnap)+';\n';
+ const outPacks=packsJs(head,packSnap);
  for(const o of [outCues,outPacks])if(o.indexOf(EMDASH)>=0||/\\u2014/i.test(o))throw Error('an output still spells an em dash');
  return {cues:outCues, packs:outPacks, dropped, held, quiet:quiet.concat(quietLines)};}
+
+/* THE PACKS ARE COMPILED ON FIRST USE, 6 December, on the owner's ruling that
+   the Let Go list load after the first screen. It was a 400 KB object literal
+   assigned to a var, so the browser parsed and allocated all of it before
+   anything painted, for a list read only when a person opens the Let Go
+   packs in the Wisdom school. Now the literal is the return value of a
+   function declaration, which V8 scans at start up and compiles only when
+   letgoPacks() first calls it; the result is kept, so every later call hands
+   back the same object. A function declaration and never a parenthesised one,
+   because a parenthesised function is the shape V8 compiles eagerly. The
+   name LETGO_PACKS is gone with it, so a caller that still reads it fails by
+   name rather than quietly finding nothing. Its own function so the shape can
+   be checked against a committed file without the Reboot-OS checkout. */
+function packsJs(head,packSnap){
+ return head+' * The packs: ui/knowledge.js renders them in the Wisdom school, through letgoPacks(). */\n'
+  +'function letgoPacksTable(){return '+JSON.stringify(packSnap)+';}\n'
+  +'var LETGO_PACKS_ONCE=null;\n'
+  +'function letgoPacks(){return LETGO_PACKS_ONCE||(LETGO_PACKS_ONCE=letgoPacksTable());}\n';}
 
 function main(){
  const args=process.argv.slice(2),check=args.includes('--check');
@@ -252,4 +269,4 @@ function main(){
  process.exit(drift?1:0);}
 
 if(require.main===module)main();
-module.exports={build,norm,cueOk,lineOf,PACKS};
+module.exports={build,norm,cueOk,lineOf,PACKS,packsJs};

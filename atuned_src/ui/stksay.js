@@ -125,50 +125,6 @@ function stkSayNote(k){
  try{ var s=JSON.parse(localStorage.getItem('source.say')||'{}')||{};
   s[k]=(+s[k]||0)+1; localStorage.setItem('source.say',JSON.stringify(s)); }catch(e){}}
 
-/* THE BUTTON, drawn from STK_SAY on every render */
-var STK_SAY_SPK='<path d="M4 9.5h3.2L11.5 6v12l-4.3-3.5H4z"/><path class="stk-say-a" d="M15 9.2a4 4 0 0 1 0 5.6"/><path class="stk-say-a" d="M17.6 6.6a7.6 7.6 0 0 1 0 10.8"/>';
-var STK_SAY_TALK='<path d="M6 4h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-7.6l-3.4 2.8a.6.6 0 0 1-1-.46V15H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/>';
-function stkSayState(o,r){
- if(STK_SAY.phase!=='idle'&&STK_SAY.key===stkSayKey(o))return STK_SAY.phase;
- /* the safety door is never greyed: a press under it speaks the safe line,
-    reading or no reading, worked example or not (stkSaySafe) */
- if(!stSafe()){
-  if(r.unread||!insightPick(o,r))return 'unread';
-  if(typeof showOnly==='function'&&showOnly())return 'show';}
- if(typeof authVoice!=='function'||srcVoiceWhyNot())return 'off';
- if(SRC_VOICE.fail===429)return 'limit';
- return 'idle';}
-function stkSayBtn(o,r){
- var st=stkSayState(o,r), N=stkSayNm(o);
- /* the symbol first, its meaning on hover and tap in one sentence. Under the
-    safety door the press does not read the pattern, so neither label nor tip
-    says it will */
- var L={idle:stSafe()?['Hear Source AI','Hear Source AI.']
-   :['Hear Source AI read '+N,'Hear Source AI read this, then talk it through.'],
-  speak:['Stop Source AI','Stop.'],
-  listen:['Listening. Press to stop.','Stop.'],
-  unread:['Hear Source AI read '+N,'Nothing read yet. Record a story, then press this again.'],
-  show:['Hear Source AI read '+N,'A worked example shows every reading and runs nothing.'],
-  off:['Hear Source AI read '+N,srcVoiceWhyNot()||'Source AI cannot speak in this build.'],
-  limit:['Hear Source AI read '+N,'The voice has reached today\'s limit.']}[st];
- var grey=st==='unread'||st==='show'||st==='off'||st==='limit';
- /* pressed only once the voice is really playing, or the microphone really
-    open: a control never claims the voice started before it has */
- var on=(st==='speak'&&STK_SAY.playing)||st==='listen';
- return '<button type="button" class="stk-say" id="stksay" data-say="'+st+'"'+(grey?' aria-disabled="true"':'')
-  +' aria-pressed="'+on+'" aria-label="'+esc(L[0])+'" data-tip-k="Hear" data-tip="'+esc(L[1])+'">'
-  +'<svg viewBox="0 0 24 24" aria-hidden="true">'+(st==='listen'?STK_SAY_TALK:STK_SAY_SPK)+'</svg></button>';}
-/* THE READING ROW'S OWN WORDS. While the button speaks, the row shows the
-   line being said, marked as Source AI's, so the line heard and the line on
-   screen are one line. While it listens, what is being heard shows plain,
-   the person's own words, with no mark. */
-function stkSayRow(o,r,reading){
- var mine=STK_SAY.phase!=='idle'&&STK_SAY.key===stkSayKey(o);
- if(mine&&STK_SAY.phase==='listen'&&STK_SAY.live)return '<span class="stk-live">'+esc(STK_SAY.live)+'</span>';
- /* through the one door, Stage 5, as a reading: a held line is not shown
-    under the mark, and the row keeps its own reading instead */
- if(mine&&STK_SAY.line&&srcLineOk(STK_SAY.line,{kind:'reading'}))return '<span class="src-ai">'+srcMark()+esc(STK_SAY.line)+'</span>';
- return reading;}
 
 function stkSayPaint(){
  var a=document.activeElement, had=!!(a&&a.id==='stksay');
@@ -197,11 +153,6 @@ function stkSayCut(){
  if(typeof insHarmDuck==='function')insHarmDuck(false);
  return true;}
 function stkSayIdle(){ stkSayCut(); STK_SAY.line=''; STK_SAY.mode=''; STK_SAY.fscope=null; STK_SAY.fsel=null; stkSayPaint(); }
-/* the well's pin moved, its tab moved, or the pin left: what was being said
-   was about something no longer on screen. Read on every railStack. */
-function stkSayHold(){
- if(STK_SAY.phase==='idle')return;
- if(!S.pin||stkSayKey(S.pin)!==STK_SAY.key||STACK_TAB!==S.pin.kind){ stkSayCut(); STK_SAY.line=''; }}
 /* the Journal's Talk, stopped through its own stop path, so one recogniser */
 function stkSayJournalOff(){
  if(!(ST_LISTEN||ST_WANT_LISTEN))return;

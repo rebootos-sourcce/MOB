@@ -1,18 +1,18 @@
 /* ============================================================
-   THE DEPTH REGISTRY, LOOKED UP BY IDENTITY. 6 December. The records are
-   RECDEPTH (engine/data/recdepth.js, the Fetters and named Saboteurs,
-   written by hand) and RECDEPTH_SCOPED
-   (engine/data/recdepth_scoped.js, generated from records/depth/ by
-   tools/build-recdepth-scoped.js).
+   THE DEPTH REGISTRY, BY KEY, FOR THE APP. 6 December. The depth records are
+   two tables in engine.js, the child fetters and named saboteurs (written by
+   hand) and the generated drafts from records/depth/, and BOTH ARE LEFT OUT
+   OF THE APP (APP_OMIT in atuned_src/BUILD.sh, on the owner's ruling that the
+   packed download sit under 2,000,000 bytes). Their text, and the three
+   lookups that hand it on, live in engine/depthtext.js, which is left out
+   with them, so this file names neither table and no app module can reach
+   a draft's words. What the app carries is DEPTH_KEYS (engine/data/depthkeys.js,
+   generated): every key with its state, draft or approved, and nothing else.
 
-   WHY THIS IS ITS OWN FILE. 206 drafts went into the engine and the only
-   thing that could find one was tools/records.js, reading the table whole
-   from outside. The graph and the reading name what they hold by a reading
-   entry ({kind:'sab', nm:'Root Flincher overshot', over:true}) and the
-   registry names a record by a key ('over:S.root.Fear'), and nothing put the
-   two together, so "is there a depth record for the thing this person's
-   reading holds" had no answer inside the product. This is that answer, and
-   only that: a key from an entry, and a record from a key.
+   WHY THIS IS ITS OWN FILE. The graph and the reading name what they hold by
+   a reading entry ({kind:'sab', nm:'Root Flincher overshot', over:true}) and
+   the registry names a record by a key ('over:S.root.Fear'), and nothing put
+   the two together. This is that bridge, and the graph join built on it.
 
    A KEY IS MADE BY IDENTITY, NEVER BY A DISPLAY NAME. A saboteur is its code
    through the codes door (codeOfEntry), so a generated one is its cluster
@@ -22,64 +22,32 @@
    and its overshoot is the family FAM_POLE poles it from, never the pole's
    own word. The one named super complex is its DESCENT step. A complex has
    no key, because the registry's inventory holds no complex.
-   Every other key is the table's own name and is built by the caller:
-   descent:<nm>, mask:<nm>, arch:<nm>, dom:<nm>, line:<TABLE>:<key>.
+   Every other key is the table's own name: descent:<nm>, mask:<nm>,
+   arch:<nm>, dom:<nm>, line:<TABLE>:<key>.
 
-   A DRAFT SAYS IT IS A DRAFT, ON EVERY ANSWER. depthRegOf returns approved
-   false and draft true unless the record carries reviewState owner-approved,
-   approvedBy and approvedOn, the same three tools/records.js judgeDepth asks
-   for, so a caller that prints one cannot print it as canon without reading
-   past a field named draft. Today no record anywhere is approved.
-
-   JOINED TO THE GRAPH, BY KEY ONLY. 6 December, on the owner's order that
-   the depth records be reachable from the graph, parent to child, so Insight
-   can read a cascade through them. traceDepthJoin(g) puts a depth node beside
-   each address, fetter or rung of a read graph that has a record, the way
+   JOINED TO THE GRAPH, BY KEY ONLY, on the owner's order that the depth
+   records be reachable from the graph, parent to child, so Insight can read
+   a cascade through them. traceDepthJoin(g) puts a depth node beside each
+   address, fetter or rung of a read graph that has a record, the way
    traceCanonJoin and traceLawJoin put canon and law nodes there, and
-   traceDepthCascade(g,key) walks the chain and the climb above it (TRACE_RULES,
-   pattern to saboteur to complex to hyper complex to super complex to mask to
-   archetype to domain to character) and names the depth record at each step.
-   Both hand on keys and a draft or approved state read off DEPTH_KEYS
-   (engine/data/depthkeys.js), never a record's text. The text leaves only
-   through depthRegOf, which the voice gate holds as the tables' route: the
-   first surface that calls it is the first reader of the drafts, and is named
-   there with a reason before it ships.
+   traceDepthCascade(g,key) walks the chain and the climb above it
+   (TRACE_RULES: pattern, saboteur, complex, hyper complex, super complex,
+   mask, archetype, domain, character) and names the record at each step.
+   Every node and every answer carries the state, and every record is a
+   draft today.
 
    NO SURFACE CALLS EITHER YET. Insight's own text is another seat's change
-   (R03); this is what it builds on.
+   (R03); this is what it builds on. A surface that wants a record's words
+   needs them in the app first, which is a size decision against the
+   2,000,000 byte ceiling, and the voice gate's closure rule, before it is a
+   code change.
    ============================================================ */
-
-/* the depth tables this build carries, in the order a key is looked for */
-function depthRegTables(){
- var t=[];
- if(typeof RECDEPTH!=='undefined'&&RECDEPTH)t.push({nm:'RECDEPTH',t:RECDEPTH});
- if(typeof RECDEPTH_SCOPED!=='undefined'&&RECDEPTH_SCOPED)t.push({nm:'RECDEPTH_SCOPED',t:RECDEPTH_SCOPED});
- return t;}
 var DR_OWN=function(o,k){return Object.prototype.hasOwnProperty.call(o,k);};
-/* every key carried by more than one table. Each is two truths about one
-   record, and tools/records.js --gate fails on any. */
-function depthRegCollide(){
- var seen={}, out=[];
- depthRegTables().forEach(function(x){Object.keys(x.t).forEach(function(k){
-  if(DR_OWN(seen,k)&&out.indexOf(k)<0)out.push(k); seen[k]=1;});});
- return out;}
 /* whether a key has a record, and its state, read off DEPTH_KEYS so the
    graph can ask without reading either table */
 function depthRegHas(key){
  return typeof key==='string'&&typeof DEPTH_KEYS!=='undefined'&&DR_OWN(DEPTH_KEYS,key);}
 function depthRegState(key){ return depthRegHas(key)?DEPTH_KEYS[key]:null; }
-/* a record by its key, a copy, with where it came from and whether it is a
-   draft beside it, or null. The first table holding the key answers; a key
-   in two is refused by the gate before it ever ships. */
-function depthRegOf(key){
- if(typeof key!=='string')return null;
- var x=depthRegTables().filter(function(x){return DR_OWN(x.t,key);})[0];
- if(!x)return null;
- var r=x.t[key];
- var approved=r.ownerApproved===true&&r.reviewState==='owner-approved'&&!!r.approvedBy&&!!r.approvedOn;
- return {key:key, table:x.nm, nm:typeof r.nm==='string'?r.nm:null,
-  reviewState:r.reviewState, approved:approved, draft:!approved,
-  rec:JSON.parse(JSON.stringify(r))};}
 /* the registry key of one entry of a reading, compute()'s sabs, hys and the
    named super complex, or null where the registry has no category for it */
 function depthRegKeyOf(o){

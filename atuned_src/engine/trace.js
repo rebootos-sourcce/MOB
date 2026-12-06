@@ -158,7 +158,8 @@ var TRACE_DERIVED=TRACE_CHAIN.concat(TRACE_ABOVE);
    record is: its existence is a fact about a table, so it is known, and it
    is joined on every read, so it is refused at every door. */
 /* AND A DEPTH RECORD, 6 December (engine/depthreg.js): a four depth draft
-   from RECDEPTH or RECDEPTH_SCOPED, keyed the way tools/records.js keys it,
+   from the fetters and saboteurs table or the scoped drafts table, keyed the
+   way tools/records.js keys it,
    joined on a read to the address, fetter or rung it is the record of. Every
    one is a draft and the node says so (draft, on the node itself), so a
    consumer that walks to one cannot take it for canon without reading past

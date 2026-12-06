@@ -15,6 +15,44 @@ node ../tools/build-recdepth-scoped.js
 OUT="${1:-../source.html}"
 MODS=$(grep -v '^[[:space:]]*$' MANIFEST)
 
+# A REFERENCE TABLE NOTHING IN THE APP READS STAYS IN engine.js AND OUT OF THE
+# APP. 6 December, on the owner's ruling that the packed download sit under
+# 2,000,000 bytes. engine/data/recdepth.js landed the same day at 333 KB, 79 KB
+# of the download's gzip, and its own header says "NOT COPY, AND NOTHING READS
+# IT. No renderer, no reading and no number reads this table." Its two readers,
+# tests/recdepth.js and tools/records.js, load engine.js, which
+# BUILD-engine.sh still builds from every engine module in MANIFEST. So the
+# app leaves it out. MANIFEST still decides the order: this only drops a line,
+# it never moves one.
+#
+# The guard below is why this cannot go quietly wrong. A table left out of the
+# app and then read by an app module would be a ReferenceError at the moment
+# it is read, which no parse check sees. So every top level name an omitted
+# module declares is looked for, whole word, comments included, in every
+# module the app does carry, and the build stops on the first one found.
+# The same, 6 December, for the scoped depth drafts: engine/data/recdepth_scoped.js
+# (generated, 1.8 MB, about 72 KB of gzip, which alone would carry the packed
+# download over the ceiling) and engine/depthtext.js, the three lookups that
+# hand a record's text on. The app keeps engine/data/depthkeys.js, keys and a
+# draft or approved state and no text, so the graph can join a record by key
+# (engine/depthreg.js) without carrying a word of it.
+APP_OMIT="engine/data/recdepth.js engine/data/recdepth_scoped.js engine/depthtext.js"
+APP_OMIT="$APP_OMIT" python3 - $MODS <<'PY' || exit 1
+import os,re,sys
+omit=set(os.environ['APP_OMIT'].split())
+mods=sys.argv[1:]
+for o in omit:
+    if o not in mods: print('APP_OMIT names %s, which MANIFEST does not carry'%o); sys.exit(1)
+    names=re.findall(r'(?m)^(?:const|let|var|function)\s+([A-Za-z_$][\w$]*)',open(o,encoding='utf-8').read())
+    for f in mods:
+        if f in omit: continue
+        s=open(f,encoding='utf-8').read()
+        for n in names:
+            if re.search(r'(?<![\w$])'+re.escape(n)+r'(?![\w$])',s):
+                print('%s is left out of the app, and %s names %s, which it declares'%(o,f,n)); sys.exit(1)
+PY
+MODS=$(for f in $MODS; do case " $APP_OMIT " in *" $f "*) ;; *) echo "$f";; esac; done)
+
 # every module must parse before any of them are joined
 for f in $MODS; do
   case "$f" in *.js)

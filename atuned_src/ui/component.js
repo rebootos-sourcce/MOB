@@ -552,12 +552,6 @@ function crMotion(hosts){
    reading of an arc is the thing that would have to be bent.
    ============================================================ */
 function rbCol(p,bad){var c=cqRamp(bad?100-p:p);return 'rgb('+c[0]+','+c[1]+','+c[2]+')';}
-/* THE INK OVER A FILL IS CHOSEN FOR THE FILL. A fixed dark ink read well on
-   the green end of the ramp and badly on the dark red end, where Vitality sat
-   at 0.42 in a muted red. Relative luminance of the ramp's own colour decides
-   between the two inks, so the words stay legible at every figure. */
-function rbOn(p,bad){var c=cqRamp(bad?100-p:p),f=function(v){v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4);};
- var L=.2126*f(c[0])+.7152*f(c[1])+.0722*f(c[2]);return L>.32?'#0B0D10':'#F6F4EF';}
 /* THE BAR IS THE ROW, round OG. His words: "I want for the color bar to be
    taller than the font and I want the font inside the color bar so as the
    color bar grows you see the word underneath... treat the color differently
@@ -639,12 +633,6 @@ function rbIcon(k){
  var d=(k&&k.charAt(0)==='<')?k:k==='halo'?'<path d="'+GL_HALO+'"/>':k==='fork'?'<path d="'+GL_FORK+'"/>'
   :(RB_IC[k]||(k&&QICON[k])||'');
  return d?'<svg class="rb-ic" viewBox="0 0 24 24" aria-hidden="true">'+d+'</svg>':'';}
-/* THE INK OVER AN ELEMENT'S COLOUR, by the colour's own luminance, the rule
-   rbOn keeps for the ramp. A hex in, one of the same two inks out. */
-function rbLum(hex){var h=String(hex||'').replace('#',''); if(h.length===3)h=h.replace(/(.)/g,'$1$1');
- var f=function(i){var v=parseInt(h.substr(i,2),16)/255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4);};
- return h.length===6?.2126*f(0)+.7152*f(2)+.0722*f(4):0;}
-function rbOnHex(hex){return rbLum(hex)>.32?'#0B0D10':'#F6F4EF';}
 /* ONE WORD AND ITS SENTENCE, read off the table. A word the table has no
    sentence for says nothing rather than a guess, and the gate calls it bare. */
 function rbSay(word){return (typeof unpackOf==='function')?unpackOf(word,'rail'):'';}

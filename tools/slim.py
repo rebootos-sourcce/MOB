@@ -78,6 +78,74 @@ def strip_js(js):
     finally:
         shutil.rmtree(d,ignore_errors=True)
 
+# THE INDENTATION GOES, AND EVERY LINE STAYS. 6 December, on the owner's
+# ruling that the packed download sit under 2,000,000 bytes. The header above
+# says no whitespace inside a statement is touched, and that still holds: the
+# objection to squeezing whitespace was that a regular expression cannot tell
+# code from the inside of a string, and that a joined line breaks automatic
+# semicolon insertion and every line number a stack trace reports. Leading
+# indentation is neither, once the parser decides where it is. tsc reprints
+# with four spaces a level, so this was 675,124 bytes of the slim build and
+# about 56 KB of its gzip.
+#
+# Every newline is kept, so ASI sees exactly the same line breaks and a line
+# number reported against the shipped file names the same statement it named
+# before the strip. (Not the line in source.html: tsc reprints, and
+# blank_runs below folds blank runs, so that was already not true.)
+#
+# A line that begins inside a template literal, a string continued with a
+# backslash, or any other literal keeps its indentation, because there it is
+# content: a template that builds markup or a sentence would change. The
+# TypeScript parser marks those spans; nothing here guesses at them. Then the
+# result is parsed again and its syntax tree, node kind by node kind with
+# every literal's value, is compared with the tree before, and the build
+# stops on any difference. HTML and CSS are left alone: they carried 3,632
+# bytes of indentation, not worth a second scanner that would also have to
+# know about <pre>.
+DEDENT_JS = r"""
+const ts=require('typescript'), fs=require('fs');
+const src=fs.readFileSync(0,'utf8');
+const K=ts.SyntaxKind, LIT=new Set([K.StringLiteral,K.NoSubstitutionTemplateLiteral,
+ K.TemplateHead,K.TemplateMiddle,K.TemplateTail,K.RegularExpressionLiteral]);
+const parse=t=>{ const sf=ts.createSourceFile('m.js',t,ts.ScriptTarget.Latest,true,ts.ScriptKind.JS);
+ if(sf.parseDiagnostics.length){ process.stderr.write('dedent: the script does not parse: '
+  +sf.parseDiagnostics[0].messageText+'\n'); process.exit(1); } return sf; };
+const shape=sf=>{ const out=[]; (function w(n){ out.push(LIT.has(n.kind)?n.kind+':'+n.text:n.kind);
+ ts.forEachChild(n,w); })(sf); return out; };
+const sf=parse(src), spans=[];
+(function w(n){ if(LIT.has(n.kind))spans.push([n.getStart(sf),n.end]); ts.forEachChild(n,w); })(sf);
+spans.sort((a,b)=>a[0]-b[0]);
+let out='', k=0, pos=0;
+while(pos<src.length){
+ let nl=src.indexOf('\n',pos); if(nl<0)nl=src.length-1;
+ /* the line starting at pos opens inside a literal when a span begins before it and ends after */
+ while(k<spans.length&&spans[k][1]<=pos)k++;
+ let inside=false;
+ for(let j=k;j<spans.length&&spans[j][0]<pos;j++) if(spans[j][1]>pos){inside=true;break;}
+ let a=pos; if(!inside) while(a<=nl&&(src[a]===' '||src[a]==='\t'))a++;
+ out+=src.slice(a,nl+1); pos=nl+1;
+}
+const before=shape(sf), after=shape(parse(out));
+if(before.length!==after.length||before.some((x,j)=>x!==after[j])){
+ const j=before.findIndex((x,j)=>x!==after[j]);
+ process.stderr.write('dedent: the syntax tree changed at node '+j+', '+before[j]+' became '+after[j]+'\n');
+ process.exit(1); }
+if(src.split('\n').length!==out.split('\n').length){
+ process.stderr.write('dedent: the line count changed\n'); process.exit(1); }
+process.stdout.write(out);
+"""
+
+def dedent_js(js):
+    """leading indentation off every line that does not open inside a literal,
+    proved by comparing syntax trees, every newline kept"""
+    env=dict(os.environ)
+    root=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','node_modules')
+    env['NODE_PATH']=os.pathsep.join([p for p in [root,env.get('NODE_PATH','')] if p])
+    r=subprocess.run(['node','-e',DEDENT_JS],input=js,capture_output=True,text=True,env=env)
+    if r.returncode!=0:
+        sys.stderr.write(r.stderr or 'dedent failed\n'); sys.exit(1)
+    return r.stdout
+
 def blank_runs(s):
     """collapse runs of blank lines left behind, and trailing spaces. Nothing
     inside a line is touched, so no statement can change meaning."""
@@ -101,7 +169,7 @@ def main():
     out=[]
     for kind,txt in parts:
         if kind=='js':
-            out.append('<script>'+blank_runs(strip_js(txt))+'</script>')
+            out.append('<script>'+dedent_js(blank_runs(strip_js(txt)))+'</script>')
         else:
             # style blocks inside this stretch
             def css_sub(m): return '<style'+m.group(1)+'>'+strip_css(m.group(2))+'</style>'

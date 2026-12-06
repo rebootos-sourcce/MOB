@@ -90,6 +90,7 @@ engine/registers.js
 engine/canonrec.js
 engine/lawrec.js
 engine/depthreg.js
+engine/depthtext.js
 engine/sonification.js
 engine/harmonic.js
 engine/export.js

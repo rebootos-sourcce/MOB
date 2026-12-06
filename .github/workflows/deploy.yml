@@ -981,6 +981,14 @@ jobs:
       - name: install typescript for the delivery build's comment stripper
         if: inputs.rollback_ref != '' || steps.order.outputs.publish == 'true'
         run: npm install --no-audit --no-fund --no-save typescript@5.9.3
+      # tools/pack.js writes the packed file's gzip with zopfli, which searches
+      # harder for the same deflate stream: about 4.5 percent smaller, and the
+      # difference between the shipped file being under the owner's 2,000,000
+      # byte ceiling and over it. Without it zlib writes the payload and the
+      # pack says so on stderr; tools/products.js holds the committed file.
+      - name: install zopfli for the packed download's gzip
+        if: inputs.rollback_ref != '' || steps.order.outputs.publish == 'true'
+        run: python3 -m pip install --quiet zopfli==0.4.3
       - name: test funnel system
         if: inputs.rollback_ref != '' || steps.order.outputs.publish == 'true'
         run: |

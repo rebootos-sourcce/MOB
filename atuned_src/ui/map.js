@@ -4247,8 +4247,3 @@ function bmRender(r,host){
  BM.stage=bmGround(host); BM.stillKey=''; BM.dirty=true;
  if(!BM.ctx)return;          /* no canvas: the outline and the seats stand alone */
  if(!BM.raf){BM.last=0;BM.raf=requestAnimationFrame(bmFrame);}}
-/* THE MASKS DOOR ALWAYS DRAWS THE MAP. It goes to bmRender and not through
-   renderMap, so PMLAYER is neither read nor written for it: the Intake's
-   seven older layers are not this door's, and setting the global here would
-   hand the Intake a layer it did not choose on the way back. */
-function renderMasks(r){bmRender(r,document.getElementById('masksview'));}

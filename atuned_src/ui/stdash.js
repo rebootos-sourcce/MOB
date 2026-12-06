@@ -502,49 +502,6 @@ function stDashPsycheStack(){
      title:r.unread?(k[1]+', nothing recorded yet'):(k[1]+(n>0?', '+n+' running':', nothing running')+'.'+(mean?' '+mean:''))};}));
  o+='</section>';
  return o;}
-/* MASKS, ON THE LEFT RAIL ITSELF, 10 November, his words: "add the masks."
-   The scoring is stMiniMasks's own (ui/storyui.js), the same five
-   MASKS_READ entries (engine/data/canon.js) weighed by the mean of
-   r.carrying's charge at the seats each mask sits over; this reads the
-   whole record the same way Psyche Stack above does (computeSeen()), not
-   the unsent draft.
-
-   ONE TILE LANGUAGE, NOT TWO, THE SAME LESSON INTEGRITY ALREADY LEARNED,
-   overridden the same night: this used to print each mask's own row
-   (.st-mks-t/.st-mks-i/.st-mks-lb), a name always visible under a bigger
-   icon, for the unpack-every-symbol rule. Two real defects, not a style
-   choice: those three classes carried no CSS anywhere in this file, so
-   the icon painted at the SVG element's own unstyled default size, a
-   giant black shape with no colour and no clip-path, not a small lit
-   tile at all; and his own later words, looking at the live rail, ruled
-   the row itself out before the bug was ever found -- "same with the
-   psyche stack, I just want the same functionality as emotions,
-   patterns, integrity... these are also buttons that light up." Masks
-   now calls stPillRow like every other section, the name carried in
-   title/aria-label the same way a seat or a law already is, nothing
-   printed as standing text. */
-function stDashMasks(){
- if(typeof computeSeen!=='function'||typeof MASKS_READ==='undefined')return '';
- var r=computeSeen();
- var o='<section class="st-en st-mks" id="st-masks" aria-labelledby="st-masks-h">'
-  +'<h2 class="rblk" id="st-masks-h">Masks</h2>';
- /* ALWAYS THE PILLS, NEVER TEXT, 13 November: same correction as Psyche
-    stack just above it, for the same reason. An unread record carries no
-    bySeat charge, so every mask's own score already comes out 0 below;
-    this only changes what the tile says on hover, never what it draws. */
- var bySeat={};
- r.carrying.forEach(function(n){ (bySeat[n.b]=bySeat[n.b]||[]).push(n.sq); });
- var scored=MASKS_READ.map(function(m){
-  var vals=(m.b||[]).map(function(s){ var a=bySeat[s];
-   return a&&a.length?a.reduce(function(x,y){return x+y;},0)/a.length:0; });
-  var v=vals.length?vals.reduce(function(x,y){return x+y;},0)/vals.length:0;
-  return {m:m,v:v};}).sort(function(a,b){return b.v-a.v;});
- o+=stPillRow('st-masks-ls',scored.map(function(s){
-  var col=CHC.maskCols(s.m)[0], pct=r.unread?PCT_DASH:fmtPct('atom',s.v);
-  return {v:r.unread?0:s.v,b:s.m.nm,c:col,k:'mask',ic:'<path d="'+s.m.ic+'"/>',str:r.unread?0:Math.min(1,s.v/10),
-    title:r.unread?(s.m.nm+', nothing recorded yet'):(s.m.nm+(pct!==PCT_DASH?', '+pct+' of this record':', nothing from this record'))};}));
- o+='</section>';
- return o;}
 /* THE PSYCHE STACK DRILL. Every chain of one tier, in the same card shape
    and the same rows (anaPatRows) the right rail's own Insight panel and
    every analytics bubble already draw a chain in, built here directly
@@ -574,50 +531,6 @@ function stOpenPsyche(kind){
  h+=list.length?anaPatRows(list,20):'<p class="ad-p">Nothing by this name is running on this record right now.</p>';
  rdShell(h);}
 
-/* BOUNDARY, THE PURPOSE MAP, NOT THE SIX GATES, 9 November. Corrected the
-   same night: the six VERP gates (aware/detach/intent/ignore/attach/
-   averse, engine/verp.js) are actions, and this section drew them once
-   before under this name. His own words, asked for this exact shape: "the
-   ends of the points of the triangle are our values." Only one thing in
-   this engine is a six-point figure built from values rather than
-   actions: the purpose map (engine/avatar.js, CURP.purpose), his own
-   ruling (DECISIONS.md, "the purpose map"), two triangles, soul up and
-   earthly down, "the overlap of the two triangles is a hexagon and the
-   hexagon is the boundary." A point lights when its value is written,
-   the one real signal that exists; alignment and fulfilment, the other
-   two states he described, have no reading anywhere in this engine yet
-   and are not drawn as if they did. THE EDGES ARE SOFT DOTTED LINES, his
-   words: "show the edges, connected, between the points, as soft dotted
-   lines," each triangle's three edges, not solid. RECORD SCOPED, not the
-   draft: a value is something a person writes once to their profile, the
-   same way Psyche Stack above reads the record and not this one unsent
-   story. */
-function stDashBoundary(){
- if(typeof purposeBlank!=='function')return '';
- var pu=(CURP&&CURP.purpose)||purposeBlank();
- var cx=85,cy=85,R=62;
- var pt=function(deg){var rad=deg*Math.PI/180;return {x:cx+R*Math.cos(rad),y:cy+R*Math.sin(rad)};};
- var soulAng=[-90,150,30], egoAng=[90,210,330];
- var soulCol=seatCol('Crown'), egoCol=seatCol('Root');
- var dot=function(ang,col,val,i,side){
-  var p=pt(ang), lit=!!(val&&String(val).trim());
-  var t=(lit?String(val).trim():(side+' value '+(i+1))+', not written yet');
-  return '<circle cx="'+p.x.toFixed(1)+'" cy="'+p.y.toFixed(1)+'" r="7" fill="'+col+'" '
-   +'opacity="'+(lit?'.95':'.22')+'" data-seat="'+esc(side+i)+'" tabindex="0" role="img" aria-label="'+esc(t)+'">'
-   +'<title>'+esc(t)+'</title></circle>';};
- var ring=function(angs){return '<polygon points="'+angs.map(function(a){var p=pt(a);return p.x.toFixed(1)+','+p.y.toFixed(1);}).join(' ')
-  +'" fill="none" stroke="var(--edge-2)" stroke-width="1.3" stroke-dasharray="1.5 5" stroke-linecap="round"/>';};
- /* THE TITLE IS GONE, 9 November, his words: "get rid of the title.
-    Boundary and compass." The name is still here, only moved to
-    aria-label: a screen reader still hears what this is, a sighted
-    person reads the figure itself rather than a word above it. */
- var o='<section class="st-en st-bnd" id="st-boundary" aria-label="Boundary">'
-  +'<svg viewBox="0 0 170 170" class="st-bnd-svg" aria-hidden="true">'
-  +ring(soulAng)+ring(egoAng)
-  +soulAng.map(function(a,i){return dot(a,soulCol,pu.soul&&pu.soul[i],i,'Soul');}).join('')
-  +egoAng.map(function(a,i){return dot(a,egoCol,pu.ego&&pu.ego[i],i,'Earthly');}).join('')
-  +'</svg></section>';
- return o;}
 
 /* THE COMPASS, FLATTENED TO CQ AND DQ, 9 November. His words: "the compass
    is just an arrow up, line middle, line down. That's the CQ, SQ, DQ...

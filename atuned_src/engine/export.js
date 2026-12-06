@@ -537,12 +537,12 @@ if(typeof module!=='undefined'&&module.exports){
      6 December */
                   LAWREC:LAWREC, lawRecHas:lawRecHas, lawRecOf:lawRecOf, lawInYou:lawInYou,
                   lawDomainOf:lawDomainOf, traceLawJoin:traceLawJoin,
-  /* the depth registry, engine/depthreg.js, 6 December: a record by its key
-     and a key from a reading entry. Neither table is exported, the rule
-     tests/recdepth.js RD4 already held for RECDEPTH: both are reached only
-     through these lookups, which say draft on every answer. */
-                  depthRegTables:depthRegTables, depthRegCollide:depthRegCollide,
-                  depthRegHas:depthRegHas, depthRegState:depthRegState, depthRegOf:depthRegOf, depthRegKeyOf:depthRegKeyOf,
+  /* the depth registry by key, engine/depthreg.js, 6 December: a key from a
+     reading entry, its state, and the graph join. The tables and the lookups
+     that read their text are left out of the app (APP_OMIT, BUILD.sh), so
+     they are not on this list either; tests read them off engine.js in a
+     context of their own. */
+                  depthRegHas:depthRegHas, depthRegState:depthRegState, depthRegKeyOf:depthRegKeyOf,
                   depthKeysOfNode:depthKeysOfNode, traceDepthJoin:traceDepthJoin, traceDepthCascade:traceDepthCascade,
   /* util */      clamp:clamp, leaves:(typeof leaves==='function'?leaves:null)
  };
