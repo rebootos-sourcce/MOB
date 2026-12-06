@@ -444,7 +444,12 @@ var UNPACK_BASE={
  'frequency model':'Frequency model is how an address gets its tone between two seat tones: Linear moves in equal steps of hertz, and Harmonic in equal musical steps, the way the ear hears pitch.',
  'acoustic volume':'Acoustic volume is how loud the binaural tone plays.',
  'narration volume':'Narration volume is how loud the voice plays.',
- 'narrator':'Narrator is which of four AI voices reads the release out loud.'
+ 'narrator':'Narrator is which of four AI voices reads the release out loud.',
+ /* THE LAW RECORD IN THE WISDOM SCHOOL RAIL, 6 December (ui/kbtable.js).
+    Each of the three is a heading over the book's own words for one law. */
+ 'law opposite':'Opposite is what this law looks like when it is broken, in the book\'s own words.',
+ 'law practice':'Practice is what keeping this law looks like, in the book\'s own words.',
+ 'law in you':'In you is how often your own entries carry this law\'s cue words, read fresh each time you open it and never kept.'
 };
 
 /* THE ELEMENTS. What each stands for is what ROOT_SAYS and ROOT_ELSAYS already

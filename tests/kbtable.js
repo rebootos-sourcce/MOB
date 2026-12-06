@@ -37,6 +37,19 @@
      the summary rail is never empty, a press writes the whole law into it,
      and Next opens the law after it and lights the one after that;
      on a phone the rail is on screen when a tile is pressed.
+
+   And, from 6 December, his 27 November strip, each as a rule, superseding
+   the quotient column, the count and the tiers above:
+
+     the formula is a box in the frame row, directly beside E76 Coherence,
+     and the frame row holds E76, the formula and E75 and nothing else: no
+     "To be named" cell;
+     no quotient column, no read count and no tier anywhere on the board;
+     no tile prints its E code, no band prints its Sat, Chit or Ananda line
+     or its count, and the rail prints neither the code nor the chapter;
+     the rail carries the law's opposite and practice in the book's words
+     where LAWREC has them, and In you only on a law the story cue table
+     reads, from the person's own entries.
    ============================================================ */
 const {chromium}=require('playwright');
 const path=require('path');
@@ -65,8 +78,16 @@ const booted=async p=>{try{await p.waitForFunction(
     want:HARM.map(e=>e.c).sort().join(','),
     uc:tiles.filter(t=>/Not yet confirmed in the book/.test(t.textContent)).map(t=>t.getAttribute('data-kbtc')).join(','),
     ucWant:HARM.filter(e=>/pending confirmation/i.test(e.d||'')).map(e=>e.c).join(','),
-    tiers:b.querySelectorAll('.kbt-tier').length,
-    teased:/Not yet\b(?! confirmed)/.test(b.querySelector('.kbt-q').textContent),
+    tiers:b.querySelectorAll('.kbt-tier,.kbt-q,.kbt-sc,.kbt-bk,.kbt-bl,.kbt-tbn,.kbt-c').length,
+    tbn:/To be named/.test(b.textContent),
+    codeOnTile:tiles.filter(t=>/\bE\d\d\b/.test(t.textContent)).length,
+    famLine:/\b(Sat|Chit|Ananda)\b/.test(b.querySelector('.kbt-laws').textContent)||/\d+\s*read\b/.test(b.querySelector('.kbt-laws').textContent),
+    frame:[...b.querySelector('.kbt-frame').children].map(x=>x.getAttribute('data-kbtc')).join(','),
+    beside:(()=>{const ce=b.querySelector('.kbt-frame [data-kbtc="E76"]'), fe=b.querySelector('.kbt-frame .kbt-f');
+      if(!ce||!fe)return {sameRow:false,gap:null,below:false,missing:true};
+      /* offsets, not boxes: the entrance cascade scales tiles up out of .8,
+         and a box read mid entrance measured a gap of -1, the probe's bug */
+      return {sameRow:Math.abs(ce.offsetTop-fe.offsetTop)<2, gap:fe.offsetLeft-(ce.offsetLeft+ce.offsetWidth), below:fe.offsetTop>=ce.offsetTop+ce.offsetHeight};})(),
     icons:new Set(tiles.map(t=>t.querySelector('.kbt-gl').innerHTML)).size,
     lefts:(()=>{const L=new Set(); b.querySelectorAll('.kbt-frame,.kbt-g').forEach(r=>{const f=r.firstElementChild; if(f)L.add(f.offsetLeft);}); return [...L];})(),
     /* offsetLeft and offsetTop, not the box: the entrance cascade scales the
@@ -75,9 +96,7 @@ const booted=async p=>{try{await p.waitForFunction(
     rowLefts:(()=>{let bad=0; b.querySelectorAll('.kbt-g').forEach(g=>{const ks=[...g.children];
       const rows={}; ks.forEach(k=>{(rows[k.offsetTop]=rows[k.offsetTop]||[]).push(k.offsetLeft);});
       const firsts=Object.values(rows).map(r=>Math.min(...r)); if(new Set(firsts).size>1)bad++;}); return bad;})(),
-    qLeft:(b.querySelector('.kbt-q').getBoundingClientRect().right<=b.querySelector('.kbt-laws').getBoundingClientRect().left),
     oldCard:!!b.querySelector('.kbt-l,.kbt-hint')||/Open any tile/.test(b.textContent),
-    count:(b.querySelector('.kbt-q .kbt-sc')||{}).textContent||'',
     say:(b.querySelector('.kbt-f .kbt-fs')||{}).innerText||'',
     cols:[...document.querySelectorAll('.mid>.col')].filter(c=>c.getBoundingClientRect().width>0).length,
     rail:(document.getElementById('kbtrail')||{}).textContent||'',
@@ -89,14 +108,19 @@ const booted=async p=>{try{await p.waitForFunction(
   if(!a){await pg.close(); continue;}
   ok(a.n===a.N&&a.codes===a.want,'every law in HARM is one tile, '+a.n+' of HARM\'s own');
   ok(a.uc===a.ucWant&&a.uc.length>0,'the tiles that say not yet confirmed are the ones whose text says so: '+a.uc);
-  ok(a.tiers===0&&!a.teased,'a fresh board shows no achievement, earned or waiting');
+  ok(a.tiers===0,'no quotient column, count, tier, family line, code or "To be named" cell is drawn, '+a.tiers+' found');
+  ok(!a.tbn,'"To be named" is nowhere on the board');
+  ok(a.codeOnTile===0,'no tile prints an E code, '+a.codeOnTile+' do');
+  ok(!a.famLine,'no band prints Sat, Chit or Ananda, or a read count');
+  ok(a.frame==='E76,cq,E75','the frame row is E76, the formula, E75, and nothing else: '+a.frame);
+  ok(W>=801?(a.beside.sameRow&&a.beside.gap>=8&&a.beside.gap<=24):a.beside.below,
+   (W>=801?'the formula box sits beside the Coherence tile, one gap from it, ':'on a phone the formula box runs under the two frame tiles, ')+JSON.stringify(a.beside));
   ok(!a.red,'the alarm red is nowhere on the board');
   ok(!a.hs,'no horizontal scroll');
   ok(/the instrument/.test(a.sub),'E74 says it is the instrument');
   ok(a.icons===a.N,'every law wears its own mark, '+a.icons+' distinct across '+a.N+' tiles');
   ok(a.lefts.length===1,'every band and the frame start on one left edge, '+a.lefts.join(','));
   ok(a.rowLefts===0,'and every row inside a band starts on that edge, part full rows included');
-  if(W>=1181)ok(a.qLeft,'the quotient column sits left of the laws');
   /* THE WIDE RAIL, 29 November, his words: "the knowledge base rail we can
      widen another 400 pixels 200 pixels and use that space for our text and
      videos". 240 wider is the team's pick inside that range (ui/kbtable.js
@@ -121,10 +145,9 @@ const booted=async p=>{try{await p.waitForFunction(
    ok(wide.post[0]>=500&&Math.abs(wide.post[0]/wide.post[1]-16/9)<0.05,'WIDE: a law with a film draws a 16 by 9 frame across the rail, '+JSON.stringify(wide.post));
    ok(wide.helloTop&&wide.helloH>=44,'WIDE: Talk to Source AI stands at the rail\'s top, outside its live region, a tap tall, '+JSON.stringify(wide));}
   ok(!a.oldCard,'the left card and its "Open any tile" line are gone');
-  ok(/^\s*0\s*read\s*$/.test(a.count),'the read count is in the quotient column: '+a.count.trim());
   ok(a.say.replace(/\s+/g,' ').trim()==='Coherence equals intention times integrity divided by resistance.','the formula is written out as he said it: '+a.say);
   ok(a.cols===0,'the shared side columns are not drawn on this tab, '+a.cols+' shown');
-  ok(/The coherence formula/.test(a.rail)&&/Next: E01 All Is One/.test(a.rail),'a fresh rail is never empty: the formula, and Next to E01');
+  ok(/The coherence formula/.test(a.rail)&&/Next: All Is One/.test(a.rail),'a fresh rail is never empty: the formula, and Next to All Is One');
   ok(a.nextLit==='E01','and E01 is the one lit, '+a.nextLit);
 
   /* a press writes the whole law into the rail; Next opens the next one and
@@ -133,7 +156,17 @@ const booted=async p=>{try{await p.waitForFunction(
    const e1=HARM[0], e2=HARM[1], e3=HARM[2];
    document.querySelector('[data-kbtc="'+e1.c+'"]').click(); await new Promise(r=>setTimeout(r,60));
    const rail=document.getElementById('kbtrail'), rr=rail.getBoundingClientRect();
-   const o={whole:rail.textContent.indexOf(e1.d)>=0, onScreen:rr.top<innerHeight&&rr.bottom>0&&rr.height>0,
+   const rec=typeof lawRecOf==='function'?lawRecOf(e1.c):{}, rt=rail.textContent;
+   const recOk=!!rec.opp&&rt.indexOf(rec.opp)>=0&&!!rec.co&&rt.indexOf(rec.co)>=0&&/Opposite/.test(rt)&&/Practice/.test(rt)
+    &&!/\bE0\d\b/.test(rt.replace(/Next:.*$/,''))&&!/Chapter \d\d/.test(rt)&&!/In you/.test(rt);
+   /* In you on Accountability, from an entry carrying its cue, put on the
+      record for this check and taken off after */
+   const had=CURP.story.entries.slice();
+   CURP.story.entries.push({t:new Date().toISOString(),text:'I blamed it on my brother even though it was me.'});
+   kbtPanel('E40'); const iyT=document.getElementById('kbtrail').textContent;
+   CURP.story.entries=had; kbtPanel(e1.c);
+   const o={rec:{opp:rec.opp,co:rec.co}, recOk:recOk, inYou:{cue:/In you/.test(iyT)&&/blamed it on/.test(iyT), none:/None of your entries/.test(iyT)},
+    whole:rail.textContent.indexOf(e1.d)>=0, onScreen:rr.top<innerHeight&&rr.bottom>0&&rr.height>0,
     next:(rail.querySelector('[data-kbtnext]')||{}).textContent||'', lit1:[...document.querySelectorAll('#kbt .kbt-next')].map(x=>x.getAttribute('data-kbtc')).join(',')};
    rail.querySelector('[data-kbtnext]').click(); await new Promise(r=>setTimeout(r,60));
    o.opened=document.getElementById('kbtrail').textContent.indexOf(e2.d)>=0;
@@ -152,7 +185,9 @@ const booted=async p=>{try{await p.waitForFunction(
    return o;});
   ok(nx.whole,'a press writes the whole text of the law into the rail, not its opening words');
   ok(nx.onScreen,'and the rail is on screen when it does');
-  ok(nx.lit1==='E02'&&/Next: E02/.test(nx.next),'the rail ends on Next to E02, and E02 is lit: '+nx.lit1);
+  ok(nx.lit1==='E02'&&/Next: All Is Motion/.test(nx.next),'the rail ends on Next to All Is Motion, and E02 is lit: '+nx.lit1);
+  ok(nx.recOk,'the rail carries the law\'s opposite and practice in the record\'s own words, and no code or chapter: '+JSON.stringify(nx.rec));
+  ok(nx.inYou.cue&&!nx.inYou.none,'In you is drawn on a law the story cue table reads, from the person\'s own entry: '+JSON.stringify(nx.inYou));
   ok(nx.opened&&nx.seen2&&nx.lit2===nx.want[1],'Next opens '+nx.want[0]+', marks it read and lights '+nx.want[1]+', lit '+nx.lit2);
   ok(nx.focus,'focus stays on Next, so one key reads the table through');
   ok(nx.lastNext==='cq','the last law hands on to the formula');
@@ -180,9 +215,8 @@ const booted=async p=>{try{await p.waitForFunction(
   ok(reqs.length===0,'opening every law made no request'+(reqs.length?': '+reqs.slice(0,3).join(', '):''));
   ok(f.cap===capBefore,'a press on a tile leaves the rail caption alone');
 
-  /* every law has now been opened, so every tier is earned and on screen */
-  const t2=await pg.evaluate(()=>[...document.querySelectorAll('#kbt .kbt-tier')].map(x=>x.textContent).join('|'));
-  ok(/Families unlocked/.test(t2)&&/Families read/.test(t2)&&/The formula closed/.test(t2),'with every law read, all three achievements show: '+t2);
+  /* every law has now been opened: no tier is drawn since 6 December, and
+     the formula's arcs close, which is what the tiers said */
   ok(await pg.evaluate(()=>document.querySelector('#kbt .kbt-f').classList.contains('kbt-grand')),'and the formula tile is closed');
 
   /* a store that throws: the board draws, and a tile still opens */
