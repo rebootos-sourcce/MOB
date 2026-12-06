@@ -175,7 +175,9 @@ const ok=(c,m)=>{if(c)PASS++;else{FAIL++;console.log('  FAIL '+m);}};
  const ends={};
  await p.click('#avbody [data-avhplay]'); await p.waitForTimeout(150);
  ends.stop=await p.evaluate(()=>avhState());
- await play(); await p.click('#avbody [data-avsub="masks"]'); await p.waitForTimeout(150);
+ /* the Boundary pill since 6 December: the Masks pill is gone, and any other
+    pill is the same change of view */
+ await play(); await p.click('#avbody [data-avsub="purpose"]'); await p.waitForTimeout(150);
  ends.mode=await p.evaluate(()=>avhState());
  await p.evaluate(()=>{AV.sub='harm'; AV.sig=''; renderAvatar();});
  await play(); await p.evaluate(()=>setTab(TAB.FIELD)); await p.waitForTimeout(150);

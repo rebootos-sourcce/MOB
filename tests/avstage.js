@@ -1,0 +1,147 @@
+const {chromium}=require('playwright');const path=require('path');
+/* ============================================================
+   THE AVATAR AND THE MASKS ON ONE STAGE, 6 December. His words, rejecting
+   the pill layout in full: "So the avatar and the masks are on the same
+   center screen. The avatar silhouette is to the left, the masks are to the
+   right. Pertinent information goes in the left rail. Summary information
+   goes in the right."
+
+   Held here, each against the real page in a real Chromium:
+     the stage   the figure and the masks visible at once, figure left of
+                 masks, and no Masks pill left to swap one for the other
+     the masks   one lit square per story bmMaskRead places, the Body
+                 figure's own reading, never a count of its own; a frame per
+                 saboteur block; nothing lit and no arc on a blank profile
+     the left    Point and Mask, the detail of what is picked, open on
+                 arrival with the column itself open; a hover looks, a press
+                 on a saboteur opens its stories in the person's own words
+     the right   Summary, Release and Become, and the Point section gone
+                 from it; the four Energy dials in Summary
+     the drill   the Harmonics info card lands in a box a person can see
+     the phone   the halves stack, the figure first, the masks a row
+
+   Checked against the build before this change first (ATUNED_FILE pointed
+   at main's source.html): it fails on the stage, the rails and the drill by
+   name, and passes on this build.
+   ============================================================ */
+const FILE='file://'+path.resolve(process.env.ATUNED_FILE||'source.html')+'?dev=1';
+let PASS=0,FAIL=0;const ok=(c,m)=>{if(c)PASS++;else{FAIL++;console.log('  FAIL '+m);}};
+const booted=async p=>{try{await p.waitForFunction(()=>document.body.classList.contains('booted'),null,{timeout:12000});}catch(e){}};
+(async()=>{
+ const b=await chromium.launch({executablePath:process.env.CHROME||require('playwright').chromium.executablePath()});
+ const p=await b.newPage({viewport:{width:1600,height:1000}});
+ const errs=[]; p.on('pageerror',e=>errs.push(String(e.message)));
+ await p.goto(FILE); await booted(p); await p.waitForTimeout(300);
+
+ console.log('\n=== the stage ===');
+ const s=await p.evaluate(async()=>{
+  const w=t=>new Promise(r=>setTimeout(r,t)), vis=e=>!!e&&e.getClientRects().length>0;
+  const idx=PEOPLE.findIndex(x=>/^Ana\b/.test(x.name||''));
+  loadP(idx<0?8:idx); setTab(TAB.INTAKE); AV.sub='becoming'; AV.sig=''; renderAvatar(); await w(200);
+  const ring=document.querySelector('#avbody .av-ring.avh'), mk=document.querySelector('#avbody .avmk2');
+  const o={ring:vis(ring), masks:vis(mk), left:ring&&mk?ring.getBoundingClientRect().right<=mk.getBoundingClientRect().left+1:false,
+   pill:document.querySelectorAll('#avbody [data-avsub="masks"]').length, signs:document.querySelectorAll('#avbody .avmk2 [data-avmask]').length,
+   roster:MASKS_READ.length, first:(document.querySelector('#avbody .avmk2 [data-avmask]')||{dataset:{}}).dataset.avmask};
+  /* the mask that carries the most stories on this person, so the squares
+     have something to count */
+  let best=MASKS_READ[0], bn=-1; const st=avState();
+  MASKS_READ.forEach(m=>{const n=(typeof avmkRead==='function')?avmkRead(m,st.r).n:0; if(n>bn){bn=n;best=m;}});
+  const btn=document.querySelector('#avbody [data-avmask="'+best.nm+'"]'); if(btn){btn.click(); await w(120);}
+  const st2=avState();
+  o.pick=best.nm; o.want=(typeof bmMaskRead==='function'&&typeof avmkK==='function')?bmMaskRead(avmkK(best),st2.r).px.length:-1;
+  o.lit=document.querySelectorAll('#avbody .avmk-hsvg .avmk-px.on').length;
+  o.frames=document.querySelectorAll('#avbody .avmk-hsvg .avmk-cl').length;
+  o.sabs=(typeof avmkRead==='function')?avmkRead(best,st2.r).cl.length:-1;
+  o.cap=(document.querySelector('#avbody .avmk-cap b')||{}).textContent;
+  o.frameCol=[...document.querySelectorAll('#avbody .avmk-cl')].every(e=>/^rgba?\(/.test(e.style.stroke));
+  return o;});
+ ok(s.ring&&s.masks,'the figure and the masks are on screen at once, '+JSON.stringify([s.ring,s.masks]));
+ ok(s.left,'the figure stands left of the masks');
+ ok(s.pill===0,'no Masks pill is left to swap one for the other, '+s.pill+' found');
+ ok(s.signs===s.roster&&s.first==='Child','all five signs beside the hero, Child on top, '+s.signs+' '+s.first);
+ ok(s.want>0&&s.lit===s.want,'one lit square per story the Body figure\'s own reading places, '+s.lit+' against '+s.want+' on '+s.pick);
+ ok(s.frames>=s.sabs&&s.sabs>0,'a frame round every saboteur\'s block, '+s.frames+' frames for '+s.sabs);
+ ok(s.frameCol,'every frame wears its saboteur\'s colour, never the default grey');
+ ok(s.cap===s.pick,'the hero names the mask picked, '+s.cap);
+
+ console.log('\n=== the left rail, pertinent ===');
+ const l=await p.evaluate(async()=>{
+  const w=t=>new Promise(r=>setTimeout(r,t)), vis=e=>!!e&&e.getClientRects().length>0&&e.getBoundingClientRect().width>0;
+  const sec=k=>document.querySelector('.lsec[data-sec="'+k+'"]');
+  const o={open:!document.body.classList.contains('lshut'), point:vis(sec('avinsp')), mask:vis(sec('avmkin')),
+   pointLeft:!!sec('avinsp')&&sec('avinsp').dataset.rail==='left', maskLeft:!!sec('avmkin')&&sec('avmkin').dataset.rail==='left'};
+  const pick=avMaskPick().nm; o.reads=(document.querySelector('#avmkin .avin-t b')||{}).textContent===pick;
+  const other=MASKS_READ.filter(m=>m.nm!==pick)[0].nm, el=document.querySelector('#avbody [data-avmask="'+other+'"]');
+  if(el){el.dispatchEvent(new MouseEvent('mouseenter')); await w(40);}
+  o.look=(document.querySelector('#avmkin .avin-t b')||{}).textContent===other;
+  if(el){el.dispatchEvent(new MouseEvent('mouseleave')); await w(40);}
+  o.back=(document.querySelector('#avmkin .avin-t b')||{}).textContent===pick;
+  const row=document.querySelector('#avmkin [data-avmksab]');
+  if(row){row.click(); await w(60);}
+  const txt=[...document.querySelectorAll('#avmkin .avmk-st li')].map(e=>e.textContent);
+  const ents=(CURP.story&&CURP.story.entries||[]).map(e=>String(e.text||'').replace(/\s+/g,' ').trim());
+  o.stories=txt.length; o.own=txt.length>0&&txt.every(t=>ents.some(x=>x.indexOf(t.replace(/\.\.\.$/,''))===0)&&!/^\d{4}-\d\d-\d\d/.test(t));
+  o.tipped=[...document.querySelectorAll('#avmkin .avin-l [data-tip]')].length;
+  return o;});
+ ok(l.open,'the left column is open on arrival on the Avatar');
+ ok(l.point&&l.mask&&l.pointLeft&&l.maskLeft,'Point and Mask stand in the left rail, '+JSON.stringify(l));
+ ok(l.reads,'the Mask section reads the mask picked');
+ ok(l.look&&l.back,'a hover on another sign shows it in the rail and leaving puts the picked one back');
+ ok(l.stories>0&&l.own,'a saboteur pressed opens its stories in the person\'s own words, never a date, '+l.stories);
+ ok(l.tipped===3,'three values, each label carrying its meaning on hover and tap, '+l.tipped);
+
+ console.log('\n=== the right rail, summary ===');
+ const r=await p.evaluate(()=>{
+  const vis=e=>!!e&&e.getClientRects().length>0&&e.getBoundingClientRect().width>0;
+  const sec=k=>document.querySelector('.lsec[data-sec="'+k+'"]');
+  return {sum:vis(sec('avsum'))&&sec('avsum').dataset.rail==='right', rel:vis(sec('avrel'))&&sec('avrel').dataset.rail==='right',
+   bec:vis(sec('avbec')), noPoint:!document.querySelector('#rpanel [data-sec="avinsp"]'),
+   dials:document.querySelectorAll('#avsum .avd[data-avd]').length, dialsOff:document.querySelectorAll('#avbody .avd[data-avd]').length,
+   whole:!!document.querySelector('#avsum [data-tip-t="Whole"]')};});
+ ok(r.sum&&r.rel&&r.bec,'Summary, Release and Become stand in the right rail, '+JSON.stringify(r));
+ ok(r.noPoint,'the Point section is no longer in the right rail');
+ ok(r.dials===4&&r.dialsOff===0,'the four Energy dials are in Summary and nowhere on the stage, '+r.dials+' '+r.dialsOff);
+ ok(r.whole,'Whole carries its meaning on hover');
+
+ console.log('\n=== the Harmonics info card lands where it can be seen ===');
+ const h=await p.evaluate(async()=>{
+  const w=t=>new Promise(r=>setTimeout(r,t));
+  AV.sub='harm'; AV.sig=''; renderAvatar(); await w(150);
+  const inf=document.querySelector('#avbody [data-avhinfo]'); if(inf){inf.click(); await w(100);}
+  const d=document.querySelector('#avinsp [data-avidrill]'), bx=d?d.getBoundingClientRect():{width:0,height:0};
+  const o={info:!!inf, w:Math.round(bx.width), h:Math.round(bx.height)};
+  const bk=document.querySelector('#avinsp [data-avidback]'); if(bk){bk.click(); await w(60);}
+  o.back=!document.querySelector('#avinsp [data-avidrill]')&&!!document.querySelector('#avinsp .avin');
+  AV.sub='becoming'; renderAvatar();
+  return o;});
+ ok(!h.info||(h.w>100&&h.h>100),'the info card is drawn in the Point section at a size a person sees, '+h.w+' by '+h.h);
+ ok(!h.info||h.back,'Back returns the section to the point');
+
+ console.log('\n=== a blank profile ===');
+ const z=await p.evaluate(async()=>{
+  const w=t=>new Promise(r=>setTimeout(r,t));
+  pNew('Blank, avstage'); loadProfile(CURP); setTab(TAB.INTAKE); AV.sub='becoming'; AV.sig=''; renderAvatar(); await w(120);
+  return {lit:document.querySelectorAll('#avbody .avmk-px.on').length, px:document.querySelectorAll('#avbody .avmk-px').length,
+   arc:document.querySelectorAll('#avbody .avmk-ld').length, empty:!!document.querySelector('#avsum [data-say="empty"]'),
+   mkEmpty:!!document.querySelector('#avmkin [data-say="empty"]')};});
+ ok(z.px>0&&z.lit===0&&z.arc===0,'nothing read: the empty grid, no lit square and no arc, '+JSON.stringify(z));
+ ok(z.empty&&z.mkEmpty,'Summary and Mask each say what puts something in');
+
+ console.log('\n=== at 390 ===');
+ await p.setViewportSize({width:390,height:844}); await p.waitForTimeout(300);
+ const m=await p.evaluate(async()=>{
+  const w=t=>new Promise(r=>setTimeout(r,t));
+  loadP(8); setTab(TAB.INTAKE); AV.sub='becoming'; AV.sig=''; renderAvatar(); await w(200);
+  const ring=document.querySelector('#avbody .av-ring.avh'), mk=document.querySelector('#avbody .avmk2');
+  const sg=[...document.querySelectorAll('#avbody .avmk-rail [data-avmask]')].map(e=>e.getBoundingClientRect());
+  return {stack:ring&&mk?ring.getBoundingClientRect().bottom<=mk.getBoundingClientRect().top+1:false,
+   row:sg.length>1&&Math.abs(sg[0].top-sg[1].top)<2, tap:sg.every(r=>r.width>=44&&r.height>=44),
+   over:document.documentElement.scrollWidth<=innerWidth+1};});
+ ok(m.stack,'on a phone the figure comes first and the masks under it');
+ ok(m.row&&m.tap,'the five signs are a row, each at least 44 pixels, '+JSON.stringify(m));
+ ok(m.over,'no sideways scroll');
+
+ ok(!errs.length,'no page errors, '+errs.join(' | '));
+ await b.close();
+ console.log('\n===== '+PASS+' passed, '+FAIL+' failed =====');
+ process.exit(FAIL?1:0);})();

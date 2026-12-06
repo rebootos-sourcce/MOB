@@ -1090,14 +1090,24 @@
     </div>
     </div>
    </div>
-   <!-- RELEASE, THE AVATAR'S LEFT PANEL, 21 November (avatar-release-panel).
-        On the Avatar page this stands where Root Energetics stands, and only
-        there: head.html hides Root Energetics on body.tab-intake and shows
-        this on that tab alone, so every other page keeps Root Energetics
-        exactly as it was. Filled by avRailPaint, ui/avatarui.js. -->
-   <div class="lsec av-rail open" data-rail="left" data-sec="avrel">
-    <button class="lsec-hd" type="button"><span><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6" stroke-dasharray="2.2 2"/><path d="M5 20c.8-4 3.5-6 7-6s6.2 2 7 6" stroke-dasharray="2.2 2"/></svg>Release</span><i></i></button>
-    <div class="lsec-bd"><div id="avrel"></div></div>
+   <!-- THE AVATAR'S LEFT RAIL IS PERTINENT INFORMATION, 6 December, his
+        words: "Pertinent information goes in the left rail. Summary
+        information goes in the right." Two sections, the detail of the two
+        things a person picks on the stage: the point picked on the figure
+        (Point, avInspPaint, which stood in the right rail from 5 December)
+        and the mask picked beside it (Mask, avMkInPaint, ui/avmask.js).
+        Release, which stood here from 21 November, is the whole bank added
+        up, so it moved to the right rail under Summary. On this tab only:
+        head.html hides every .av-rail elsewhere, and the column opens here
+        by default (colKey 'lcolav', ui/ui.js), so the detail is never behind
+        a shut column. -->
+   <div class="lsec av-rail open" data-rail="left" data-sec="avinsp">
+    <button class="lsec-hd" type="button"><span><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="3.4"/></svg>Point</span><i></i></button>
+    <div class="lsec-bd"><div id="avinsp"></div></div>
+   </div>
+   <div class="lsec av-rail open" data-rail="left" data-sec="avmkin">
+    <button class="lsec-hd" type="button"><span><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M7.2 10.2c1.4-1.4 3-1.4 4 0M12.8 10.2c1-1.4 2.6-1.4 4 0"/><path d="M9 15.2c1.8 1.4 4.2 1.4 6 0"/></svg>Mask</span><i></i></button>
+    <div class="lsec-bd"><div id="avmkin"></div></div>
    </div>
    <!-- THE LEFT RAIL COMES BACK FOR PRACTITIONER, round [Phase 1]. His words:
         "Bring back the left rail, and move the clients there." pracCss hides
@@ -1618,15 +1628,21 @@
         November ruling that nothing renders beneath Selection, and the AFTER
         check in tests/insightrail.js caught it on the integration build
         (tab 5, after:["avbec"]). Selection stays the rail's last section. -->
-   <!-- THE POINT, THE AVATAR'S INSPECTOR, 5 December (AVF-12). Selection is
-        hidden on this tab, so the selected point's drill lands here: its
-        name, its charge, what has cleared, what is held, the pattern and its
-        opposite, and one route to the Field. Filled by avInspPaint,
-        ui/avatarui.js. Above Become and so above Selection, which stays the
-        rail's last section (the 18 November ruling, tests/insightrail.js). -->
-   <div class="lsec av-rail open" data-rail="right" data-sec="avinsp">
-    <button class="lsec-hd" type="button"><span><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="3.4"/></svg>Point</span><i></i></button>
-    <div class="lsec-bd"><div id="avinsp"></div></div>
+   <!-- THE AVATAR'S RIGHT RAIL IS SUMMARY INFORMATION, 6 December, his split
+        (the left rail's note above). Summary first, the whole avatar added
+        up (avSumPaint, ui/avatarui.js: Whole, Held, the leading mask, the
+        tags and the four Energy dials); then Release, the bank as a whole,
+        moved here from the left rail; then Become. All three sit ABOVE
+        Selection, which stays the rail's last section (the 18 November
+        ruling, tests/insightrail.js). The Point section that stood here
+        moved to the left rail. -->
+   <div class="lsec av-rail open" data-rail="right" data-sec="avsum">
+    <button class="lsec-hd" type="button"><span><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M8 15.5v-3M12 15.5v-7M16 15.5v-5"/></svg>Summary</span><i></i></button>
+    <div class="lsec-bd"><div id="avsum"></div></div>
+   </div>
+   <div class="lsec av-rail open" data-rail="right" data-sec="avrel">
+    <button class="lsec-hd" type="button"><span><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6" stroke-dasharray="2.2 2"/><path d="M5 20c.8-4 3.5-6 7-6s6.2 2 7 6" stroke-dasharray="2.2 2"/></svg>Release</span><i></i></button>
+    <div class="lsec-bd"><div id="avrel"></div></div>
    </div>
    <div class="lsec av-rail open" data-rail="right" data-sec="avbec">
     <button class="lsec-hd" type="button"><span><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19.5V5.5M6 11l6-6 6 6"/></svg>Become</span><i></i></button>

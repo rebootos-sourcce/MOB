@@ -644,7 +644,12 @@ fieldPinch($('frend'),false);
    on arrival: they are that page's content, not a reading to unfold. client,
    the practitioner's info rail (pracRail, ui/practitioner.js), the same, 29
    November: it is what that rail is for, and shut it read as an empty rail. */
-var OPENSEC={left:{avrel:1}, right:{you:1, avinsp:1, avbec:1, client:1}};
+/* AND SINCE 6 December the Avatar's rails are split by his rule, pertinent
+   left and summary right (shell/body.html): Point and Mask on the left,
+   Summary, Release and Become on the right, every one of them open on
+   arrival for the same reason. Release changed rails, so its key moved
+   with it. */
+var OPENSEC={left:{avinsp:1, avmkin:1}, right:{you:1, avsum:1, avrel:1, avbec:1, client:1}};
 /* which surfaces have already had their sections seeded, so a tab opens what
    it is about the first time and never argues with a person who closed it. */
 var SEC_SEEDED={};
@@ -807,6 +812,7 @@ function colKey(){
  if(S.tab===TAB.SUMMARY)return 'lcolsum';
  if(S.tab===TAB.ENERGY)return 'lcolb';
  if(S.tab===TAB.PRACTITIONER)return 'lcolpr';
+ if(S.tab===TAB.INTAKE)return 'lcolav';
  return 'lcol'; }
 function colShut(){
  /* RITUAL'S OWN RAIL NEVER SHUTS, round SW, his words: "get rid of the
@@ -853,7 +859,13 @@ function colShut(){
     with no way to reach a client or ask for one: tests/praclive.js could
     not press Invite without opening the column itself first. Its own key,
     so a practitioner who shuts it here keeps it shut here. */
- var dflt=(k==='lcolf'||k==='lcols'||k==='lcolsum'||k==='lcolb'||k==='lcolc'||k==='lcolen'||k==='lcolpr')?false:(k==='lcolk')?true:beside;
+ /* AND THE AVATAR, 6 December, open, Flow's reason. It fell through to the
+    Field's 'lcol', shut beside the stage, and from today its left column is
+    the pertinent information for what a person picks on the stage, his
+    words: "Pertinent information goes in the left rail." A detail that
+    lands behind a shut column is a detail nobody sees, so it has its own
+    key, and a fold made on the Field no longer moves it. */
+ var dflt=(k==='lcolf'||k==='lcols'||k==='lcolsum'||k==='lcolb'||k==='lcolc'||k==='lcolen'||k==='lcolpr'||k==='lcolav')?false:(k==='lcolk')?true:beside;
  var shut=dflt;
  /* THE JOURNAL'S OWN RAIL FOLDS AGAIN, 17 November, OVERRIDDEN from the
     10 November ruling kept below for the record: his new annotated

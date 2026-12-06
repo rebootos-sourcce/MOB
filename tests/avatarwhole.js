@@ -179,7 +179,9 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
   o.empty=!!document.querySelector('#avbody .avhm-none')&&!document.querySelector('#avbody .avhm-n');
   AV.sub='becoming'; renderAvatar();
   return o;});
- ok(f2.keys==='becoming,masks,harm,purpose','one row, in the plan\'s order, Archetypes still hidden, got '+f2.keys);
+ /* CHANGED 6 December, named: no Masks pill, the masks stand beside the
+    figure on the Avatar view's own stage (ui/avmask.js) */
+ ok(f2.keys==='becoming,harm,purpose','one row, Avatar, Harmonics, Boundary, Archetypes still hidden, got '+f2.keys);
  ok(f2.glyphs&&f2.names,'every pill leads with a ring glyph and keeps its name as its accessible name');
  ok(!f2.wrote,'switching to Harmonics writes nothing to the record');
  ok(f2.hz===f2.want&&f2.rows===7,'Harmonics prints the signature in whole hertz, '+f2.hz+', and the seven seat tones');

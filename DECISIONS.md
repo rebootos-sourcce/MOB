@@ -5424,3 +5424,14 @@ The Compass and Achievements build (`ca-pts-scheme`, `engine/progress.js`) shipp
 ## Source AI may read a person's own earlier entries on their own device. Ruled 6 December. Answers `DESIGN-sniffer.md` question 12.
 
 His words: "Source should have access to a person's past and present. It's not a privacy issue for it to have access to something it had prior access to." Full ruling text and what it does and does not settle recorded in `DESIGN-sniffer.md`, question 12, dated 6 December.
+
+## The Avatar and the masks share one stage; pertinent detail left, summary right. Ruled 6 December.
+
+His words, verbatim: "The avatar system design is completely wrong. I can't even answer it directly because everything you did for the avatar is 100% wrong. It's like you didn't read my notes or my feedback at all, and you decided to do your own thing. So the avatar and the masks are on the same center screen. The avatar silhouette is to the left, the masks are to the right. Pertinent information goes in the left rail. Summary information goes in the right. You have all the information for this."
+
+- **OVERRIDDEN, named once:** the AVF-14 pill row (Avatar | Masks | Harmonics | Boundary, 5 December) and the 21 November "Pills Avatar, Boundary, Masks" revival, in the part that made Avatar and Masks two views. The pills are Avatar | Harmonics | Boundary now. Harmonics and Boundary keep their own views, because he named only the avatar and the masks as one screen.
+- **The stage.** One frame, two even halves: the figure in the Whole ring on the left, the masks on the right. The masks are his round MX shape, five signs in a column with Child on top (round MZ) and one large hero for the mask picked. The hero is the eight bit mask he asked for at KW: one square per story, one framed block per saboteur. It is read through `bmMaskRead`, the Body figure's own reading, so the two cannot disagree (`ui/avmask.js`).
+- **The left rail is pertinent information:** Point (the point picked on the figure, moved from the right rail) and Mask (the mask picked: charge, stories, saboteurs, and the stories behind a saboteur in the person's own words). A hover on a sign shows that mask there without picking it. The column opens on this tab by default under its own key.
+- **The right rail is summary information:** Insight, then Summary (Whole, Held, the leading mask, the tags, and the four Energy dials, moved out of the ring's corner), then Release (moved from the left rail), then Become.
+- **Under the stage**, release left and becoming right as ruled 20 September: To release, Source AI's question, To embody, and the one action.
+- **Team picks, open to his correction live:** the leading mask in Summary is the mask with the most charge; Release counts as summary because it is the whole bank; the hero grid is sixteen squares across.
