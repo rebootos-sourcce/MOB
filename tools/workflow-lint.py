@@ -287,6 +287,14 @@ BROWSER = {
 # The vocabulary gate, 6 December, an orphan until its own defects were fixed.
 # Report only until three green runs.
     'vocab':         ('node tests/vocab.js', 20),
+# Compass and Achievements ca-12, 6 December: the climb's seals and high mark
+# moving onto the record, in a real browser. Wired into deploy.yml's
+# gates-browser matrix the same round; added here too, so R2 does not fail
+# on the next build the way srclinepage and srcmodelpage once did above.
+    'achclimb':      ('node tests/achclimb.js', 20),
+# The Field background answering to coherence, 6 December (the board's own
+# 14 November ask). Real Chromium gate, same R2 registry rule as achclimb.
+    'fieldwash':     ('node tests/fieldwash.js', 20),
 }
 # THE DAY SMOKE SET, each one mutation-tested in BREAKS so a refactor cannot
 # silently return it to report only. OVERRIDDEN, 2 December, his words: "we'll
