@@ -8,7 +8,8 @@
    remove, only 821 KB of script and 199 KB of style that the product needs.
 
    So the file is compressed and carries its own decompressor. The payload is
-   the whole build, gzipped and base64'd, and the page around it is a few
+   the whole build, gzipped and written in base 85 (base64 until 6 December,
+   see enc85 below), and the page around it is a few
    hundred bytes that inflate it with DecompressionStream and write it into
    the document. Still one file. Still no dependency and no network: nothing
    is fetched, the bytes are in the page.
@@ -26,9 +27,64 @@ const ROOT=path.join(__dirname,'..');
    tools/products.js can rebuild the wrapper around a committed payload and
    compare it with the committed file without writing anything. The command
    line below is unchanged. */
+/* BASE 85, NOT BASE 64, 6 December. The owner ruled the download under
+   2,000,000 bytes, and on 7418639 it was 2,240,171: the gzip was 1,677,494 of
+   that and base64's four characters for every three bytes added about 559 KB,
+   a third of the payload spent on spelling it. Five characters for every four
+   bytes is a quarter instead, which alone took about 140 KB off.
+
+   The alphabet is ASCII 33 to 126 less the seven characters that could do
+   harm where the payload sits, inside a double quoted string inside a script
+   inside HTML: " and \ would end or bend the string, < could start
+   "</script" and close the block early, and ' ` & > are left out so the
+   payload never needs escaping in any quoting a later tool wraps around it.
+   That leaves eighty seven, and $ and ~ go as well, $ because this page is a
+   template literal here and "${" in it would be read as a hole. No
+   whitespace, so nothing between transit and the browser can reflow it.
+
+   The decoder is written once, here, as a function. The page carries its own
+   source text (Function.prototype.toString) and tools/products.js calls the
+   same function, so the decoder the gate proves is the decoder that ships,
+   rather than a second one written to agree with it. Plain ES5 on purpose,
+   like the rest of the wrapper, because it runs before anything else does. */
+const A85='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz!#%()*+,-./:;=?@[]^_{|}';
+function enc85(buf){
+ const n=buf.length, r=n%4, full=n-r, out=Buffer.alloc(full/4*5+(r?r+1:0));
+ let o=0;
+ const put=(v,k)=>{ const d=[0,0,0,0,0];
+  for(let j=4;j>=0;j--){ d[j]=v%85; v=Math.floor(v/85); }
+  for(let j=0;j<k;j++) out[o++]=A85.charCodeAt(d[j]); };
+ for(let i=0;i<full;i+=4) put(buf.readUInt32BE(i),5);
+ /* the tail is padded with zero bytes and only its first r+1 digits kept;
+    the decoder pads with the top digit and keeps r bytes, the Ascii85 rule */
+ if(r){ const t=Buffer.alloc(4); buf.copy(t,0,full); put(t.readUInt32BE(0),r+1); }
+ return out.toString('latin1');
+}
+function dec85(B){
+ var A='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz!#%()*+,-./:;=?@[]^_{|}';
+ var T=new Uint8Array(128), i, j, o=0, v, d;
+ for(i=0;i<128;i++)T[i]=255;
+ for(i=0;i<85;i++)T[A.charCodeAt(i)]=i;
+ var n=B.length, r=n%5, full=n-r;
+ /* one character on its own cannot carry a byte, so a tail of one is not
+    something the encoder writes */
+ if(r===1)throw new Error('the payload ends on a lone character');
+ var u=new Uint8Array(full/5*4+(r?r-1:0));
+ for(i=0;i<n;i+=5){
+  v=0;
+  for(j=0;j<5;j++){
+   if(i+j<n){ d=B.charCodeAt(i+j); d=d<128?T[d]:255;
+    if(d===255)throw new Error('the payload carries a character outside its alphabet at '+(i+j)); }
+   else d=84;
+   v=v*85+d;}
+  if(v>4294967295)throw new Error('the payload carries a group too large at '+i);
+  for(j=0;j<4&&o<u.length;j++)u[o++]=(v>>>(24-8*j))&255;}
+ return u;
+}
+
 function packPage(raw){
 const gz=zlib.gzipSync(raw,{level:9});
-const b64=gz.toString('base64');
+const pay=enc85(gz);
 
 /* the stamp the guard already reads, carried on the outer page too, so a
    person can say which build they are holding before it has inflated. */
@@ -81,8 +137,9 @@ setTimeout(function(){
 /* THE PAYLOAD IS THE BUILD. Its length is stamped beside it so a short file is
    caught before it is decoded, which is the same trick the boot guard plays
    with the end of file marker, moved one layer out. */
-var LEN=${b64.length};
-var B="${b64}";
+var LEN=${pay.length};
+var B="${pay}";
+var dec85=${dec85.toString()};
 (function(){
  var fail=packFail;
  if(B.length!==LEN){
@@ -92,10 +149,8 @@ var B="${b64}";
   fail('this browser cannot inflate the payload',
        'DecompressionStream is not available');
   return;}
- var bin;
- try{ bin=atob(B); }catch(e){ fail('the payload did not decode',String(e)); return; }
- var u=new Uint8Array(bin.length);
- for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+ var u;
+ try{ u=dec85(B); }catch(e){ fail('the payload did not decode',String(e)); return; }
  var ds=new DecompressionStream('gzip');
  new Response(new Blob([u]).stream().pipeThrough(ds)).text()
   .then(function(html){
@@ -108,7 +163,7 @@ var B="${b64}";
 </script>
 </body></html>`};
 }
-module.exports={packPage:packPage};
+module.exports={packPage:packPage, enc85:enc85, dec85:dec85};
 
 if(require.main===module){
 const SRC=path.resolve(ROOT,process.argv[2]||'atuned-slim.html');

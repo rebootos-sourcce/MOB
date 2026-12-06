@@ -84,7 +84,7 @@
    ============================================================ */
 'use strict';
 const fs = require('fs'), path = require('path'), zlib = require('zlib'), cp = require('child_process');
-const { packPage } = require('./pack.js');
+const { packPage, dec85 } = require('./pack.js');
 
 const ROOT = path.resolve(__dirname, '..');
 const FIX = 'Run ./atuned_src/BUILD-engine.sh && ./atuned_src/BUILD.sh && ./funnel/BUILD-single.sh, in that order, since BUILD.sh packs and writes funnel/tokens.css and the quiz inlines engine.js, and commit source.html, engine.js, atuned-packed.html, funnel/tokens.css and funnel/dist in the same change as the source. Since 21 November BUILD.sh and BUILD-engine.sh each run the funnel build last, so either one leaves the funnel current. The data-build stamp is set aside by this check, so a restamp commit never turns it green.';
@@ -103,14 +103,16 @@ function firstDiff(a, b) {
 /* the parts of a packed page: its outer stamp, the length it states, the payload */
 function unpack(page) {
   const len = (page.match(/var LEN=(\d+);/) || [])[1];
-  const b = (page.match(/var B="([A-Za-z0-9+\/=]*)";/) || [])[1];
+  /* any characters but the quote, since 6 December the payload is base 85
+     and its alphabet is tools/pack.js's to define, not this file's */
+  const b = (page.match(/var B="([^"]*)";/) || [])[1];
   if (len === undefined || b === undefined) return { err: 'it has no LEN or no payload, so it is not a page tools/pack.js wrote' };
   if (b.length !== +len) return { err: 'its payload is ' + b.length + ' characters and it states ' + len + ', so it is cut' };
   let html;
-  try { html = zlib.gunzipSync(Buffer.from(b, 'base64')); } catch (e) { return { err: 'its payload does not inflate: ' + e.message }; }
+  try { html = zlib.gunzipSync(Buffer.from(dec85(b))); } catch (e) { return { err: 'its payload does not inflate: ' + e.message }; }
   return { outer: stampOf(page), html: html };
 }
-const blank = page => page.replace(/var LEN=\d+;/, 'var LEN=0;').replace(/var B="[A-Za-z0-9+\/=]*";/, 'var B="";');
+const blank = page => page.replace(/var LEN=\d+;/, 'var LEN=0;').replace(/var B="[^"]*";/, 'var B="";');
 
 /* each returns a list of failures, empty when the product matches */
 function judgeExact(name, committed, fresh) {
