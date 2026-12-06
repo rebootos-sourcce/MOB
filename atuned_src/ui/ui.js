@@ -1295,8 +1295,24 @@ function render(){
       all (unpackKey's bare-key fallback made Awareness and Intention look
       fine by accident, off an unrelated bare entry, which is how this stayed
       hidden). */
+   /* THE ZONE'S COLOUR WHETHER OR NOT A STORY HAS LIT IT, 6 December, his
+      words on the six drawn grey: "These colors should also reflect the zone
+      that they represent." The zone is the side, right action in Heart and
+      wrong action in Root, the split the wheel's own fan already draws, and
+      no gate has a seat of its own in the engine to colour it by instead
+      (VERP, engine/verp.js, carries a side and nothing else), so a seat per
+      gate would be canon written here. hue keeps that colour on a tile no
+      story has read yet (rbOrb, ui/component.js); the pill still says dash.
+
+      THE FIGURE IS THE SNIFFER'S. verpRead's pct is VERPMIX's share, and
+      VERPMIX is filled by verpApply beside applyStory on every committed
+      story (engine/read.js) and saved with the record (gatesSave). An
+      example profile's stories are never applied (showRefuse) and none of
+      Marcus's four carries a phrase VERPCUE knows, measured 6 December by
+      running verpScan over each of them, so his six print a dash because
+      nothing in his words says which move he made. */
    return rbOrb('verp:'+v.k,v.nm,evid?v.pct:0,evid?fmtPct('gate',v.pct):'–',
-    {unread:!evid,fk:'verp',ic:'<path d="'+GATEGLYPH[v.k]+'"/>',
+    {unread:!evid,hue:true,fk:'verp',ic:'<path d="'+GATEGLYPH[v.k]+'"/>',
      col:seatCol(v.side==='higher'?'Heart':'Root'),title:unpackOf(v.nm,'gate')});};
   ag.innerHTML=hi.map(tile).join('')+lo.map(tile).join('');})();
  /* THE READINGS ARE BARS, round OG. His words, on the circles under Root

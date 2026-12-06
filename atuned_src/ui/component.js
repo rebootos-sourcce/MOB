@@ -779,12 +779,21 @@ function rbRow(q,nm,pct,raw,o){
    the ring and the figure are one reading. It is rbRow's door and not a
    switch: .kb and data-q, the delegated press in ui/ui.js, and no .on,
    because nothing here is turned on or off. Unread draws the track, a dash
-   and the dim ink, the way rbRow's .off does. */
+   and the dim ink, the way rbRow's .off does.
+
+   o.hue KEEPS THE COLOUR ON AN UNREAD TILE, 6 December, for the six moves.
+   Their colour names the zone a move belongs to, right action or wrong
+   action, which is true before any story has been read; Vitality's colour
+   is its seat's, and an unread Vitality has no seat lit, so it stays dim.
+   An unread six still prints the dash in a dim pill and the dim name
+   (.rb-orbs .off), so the colour never claims a reading it does not have.
+   The owner, on the six drawn grey: "These colors should also reflect the
+   zone that they represent." */
 function rbOrb(q,nm,pct,raw,o){
  o=o||{};
  var read=!o.unread, p=read?Math.max(0,Math.min(100,+pct||0)):0;
  return '<button type="button" class="kb fb-b rb-orb'+(read?'':' off')+'" data-q="'+q+'" data-w="'+p.toFixed(2)+'"'
-  +(o.fk?' data-fk="'+o.fk+'"':'')+' data-v="'+esc(raw)+'" style="--c:'+(read?o.col:'var(--dim)')+'"'
+  +(o.fk?' data-fk="'+o.fk+'"':'')+' data-v="'+esc(raw)+'" style="--c:'+(read||o.hue?o.col:'var(--dim)')+'"'
   +(o.title?' data-tip-k="'+esc(nm)+'" data-tip="'+esc(o.title)+'"':'')
   +' aria-label="'+esc(rbAria(nm,raw,read,o.title,'Opens the reading.'))+'">'
   +'<span class="fb-orb"><svg class="fb-arc" viewBox="0 0 40 40" aria-hidden="true">'

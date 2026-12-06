@@ -2291,7 +2291,12 @@ body.punch .fb-v{background:var(--c);color:var(--on-flat);border-color:var(--c)}
    is still a button that opens its reading on the right; only where it sits
    and the shape it is drawn in changed. */
 .fdock{display:flex;flex-direction:column;align-items:stretch;gap:16px;min-width:0;position:relative;
- --rg:12px;padding:var(--rg) 0;margin:0 0 12px;border-bottom:1px solid var(--edge)}
+ --rg:12px;--rs:16px;padding:var(--rs) 0 0;margin:0;border-bottom:0}
+/* --rs, 16, and the open foot: see "ONE GAP, AND IT BREATHES" under .fdial
+   below, 6 December. Set here and not there because tests/design.js holds a
+   bare class to one declaration of its geometry. The 12 margin and the
+   hairline that stood under the dock had nothing after them on any tab and
+   pushed the panel 18 past its own height at 1000. */
 body:not(.tab-field) .fdock{display:none}
 /* CQ AND DQ, A PAIR. "Line those up so they don't look like a design element
    that's not quite designed right, but has a symmetry, and I do want the CQ
@@ -12742,6 +12747,67 @@ body.quiet .sp-pulse,body.rm .sp-pulse{display:none}
  border-radius:var(--r-xs);cursor:pointer;font:inherit;color:inherit}
 .fdial .bal:hover .rb2{box-shadow:inset 0 0 0 1px var(--edge-2)}
 .fdial .bal:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* ============================================================
+   THE ROOT ENERGETICS RAIL, 6 December, the owner on his screenshot of
+   Marcus's Field, three faults in one breath and the fourth time for the
+   first: "This is the third or fourth time I'm asked for vitality awareness.
+   Will and radiance. For them to reflect the color. Of what they're
+   associated with. At some point in time, you change the fucking color and
+   I never asked you to." Then of the six moves: "Where's the percent? ...
+   That pill should be on the lower right-hand side. These colors should also
+   reflect the zone that they represent." And of the column: "everything is
+   too tight. I need everything symmetrical, evenly spaced, but to have some
+   breathing room." Placed here, after every rule it overrides, so source
+   order and not a raised selector decides it.
+
+   THE COLOUR WAS NEVER WRONG IN THE MARKUP, which is how it survived four
+   asks. ui/ui.js hands each tile its seat's colour, Solar, the 3rd Eye,
+   Throat and the Solar warmed ink (the Avatar page's dials, ui/avdials.js,
+   read the same four the same way), and rbOrb writes it inline on the
+   button as --c. But .fb-orb, the Body page's ring this tile borrowed on 1
+   December, declares its own --c:var(--accent) for the Body page's keys,
+   and a custom property declared on an element beats the one it would
+   inherit. So the ring, the mark and the pill inside it all read the accent,
+   every tile the same cyan, from the day the four became tiles. Measured
+   before this rule on Marcus at 1600: all ten marks rgb(126,184,212), the
+   accent. tests/functional.js and tests/railmenu.js both checked the
+   inline --c and passed, because the inline value was right; RM6 now reads
+   the drawn colour of the mark and the ring as well. */
+.rb-orbs .fb-orb{--c:inherit}
+/* THE PILL RIDES THE LOWER RIGHT, his words above, on every tile in the
+   rail and not on the six alone, because the four and the six are one
+   family of tile and a figure that sits in two places on one column is the
+   asymmetry the 16 November ruling forbids. This overrides the 5 December
+   centring (the team's pick, "open to his correction"; this is the
+   correction). The pill's foot sits 3 under the ring, as the Body page's
+   key's does at 40, and its right end 6 past the ring, which at the six's
+   narrowest tile (77 at 1600) leaves it 4 inside the border, so a wide
+   figure such as 100% never hangs off its own button. */
+.fdock .rb-orbs .fb-v{left:auto;right:-6px;top:auto;bottom:-3px;transform:none}
+/* ONE GAP, AND IT BREATHES. Measured at 1600 on the ink before this rule:
+   12 between tiles and between groups, 9.5 between the three pair bars, 23
+   from the section's hairline to the first tile, and the column overflowed
+   its own panel by 18, which is the trailing 12 margin and 1 hairline under
+   the dock with nothing after them, plus the panel's own 16. Now every gap
+   on the ink is --rs, 16: hairline to the first tile, tile to tile across
+   and down, group to group, pair to pair, and Flow to the panel's foot,
+   which is the panel's own 16 padding once the dead margin is gone. The
+   tiles give back the room: 104 tall, 11 above the ring, 10 from the ring
+   to the name and 11 under it (the name keeps its 14 line, so the tail of
+   the y in Vitality and the g in Ignorance are never cut, the failure the
+   5 December note records at 112). The ring and the mark keep the 5
+   December size, which he asked for. The pair bars keep their 44 floor
+   box: the bar carries 1.5 of padding over its words and 5.5 of empty floor
+   under its track, so each margin is --rs less what the box already
+   carries, and the ink and not the box lands 16. --rs and the dock's own
+   padding sit on .fdock's first rule, above. */
+.fdock .rb-orbs{gap:var(--rs)}
+.fdock .rb-orbs .rb-orb{height:104px;padding:11px 0;gap:10px}
+.fdock .rb-orbs .fb-nm{flex:0 0 auto}
+.fdock .fdrow{margin-top:calc(var(--rs) - 1.5px)}
+.fdock .fdial{margin-top:calc(var(--rs) - 5.5px);gap:calc(var(--rs) - 5.5px)}
+.fdock #actbar{margin-top:calc(var(--rs) - 4px)}
+.fdock .keylo{margin-top:var(--rs)}
 
 
 /* THE AWARENESS FOLD, round OM, ui/railtiles.js awSum. Two lines of what was

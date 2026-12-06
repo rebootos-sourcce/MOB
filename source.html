@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4195 74186398 2026-12-06 15:46"><head><meta charset="utf-8">
+<html lang="en" data-build="v4196 d08ad88b 2026-12-06 17:02"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -2291,7 +2291,12 @@ body.punch .fb-v{background:var(--c);color:var(--on-flat);border-color:var(--c)}
    is still a button that opens its reading on the right; only where it sits
    and the shape it is drawn in changed. */
 .fdock{display:flex;flex-direction:column;align-items:stretch;gap:16px;min-width:0;position:relative;
- --rg:12px;padding:var(--rg) 0;margin:0 0 12px;border-bottom:1px solid var(--edge)}
+ --rg:12px;--rs:16px;padding:var(--rs) 0 0;margin:0;border-bottom:0}
+/* --rs, 16, and the open foot: see "ONE GAP, AND IT BREATHES" under .fdial
+   below, 6 December. Set here and not there because tests/design.js holds a
+   bare class to one declaration of its geometry. The 12 margin and the
+   hairline that stood under the dock had nothing after them on any tab and
+   pushed the panel 18 past its own height at 1000. */
 body:not(.tab-field) .fdock{display:none}
 /* CQ AND DQ, A PAIR. "Line those up so they don't look like a design element
    that's not quite designed right, but has a symmetry, and I do want the CQ
@@ -12742,6 +12747,67 @@ body.quiet .sp-pulse,body.rm .sp-pulse{display:none}
  border-radius:var(--r-xs);cursor:pointer;font:inherit;color:inherit}
 .fdial .bal:hover .rb2{box-shadow:inset 0 0 0 1px var(--edge-2)}
 .fdial .bal:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* ============================================================
+   THE ROOT ENERGETICS RAIL, 6 December, the owner on his screenshot of
+   Marcus's Field, three faults in one breath and the fourth time for the
+   first: "This is the third or fourth time I'm asked for vitality awareness.
+   Will and radiance. For them to reflect the color. Of what they're
+   associated with. At some point in time, you change the fucking color and
+   I never asked you to." Then of the six moves: "Where's the percent? ...
+   That pill should be on the lower right-hand side. These colors should also
+   reflect the zone that they represent." And of the column: "everything is
+   too tight. I need everything symmetrical, evenly spaced, but to have some
+   breathing room." Placed here, after every rule it overrides, so source
+   order and not a raised selector decides it.
+
+   THE COLOUR WAS NEVER WRONG IN THE MARKUP, which is how it survived four
+   asks. ui/ui.js hands each tile its seat's colour, Solar, the 3rd Eye,
+   Throat and the Solar warmed ink (the Avatar page's dials, ui/avdials.js,
+   read the same four the same way), and rbOrb writes it inline on the
+   button as --c. But .fb-orb, the Body page's ring this tile borrowed on 1
+   December, declares its own --c:var(--accent) for the Body page's keys,
+   and a custom property declared on an element beats the one it would
+   inherit. So the ring, the mark and the pill inside it all read the accent,
+   every tile the same cyan, from the day the four became tiles. Measured
+   before this rule on Marcus at 1600: all ten marks rgb(126,184,212), the
+   accent. tests/functional.js and tests/railmenu.js both checked the
+   inline --c and passed, because the inline value was right; RM6 now reads
+   the drawn colour of the mark and the ring as well. */
+.rb-orbs .fb-orb{--c:inherit}
+/* THE PILL RIDES THE LOWER RIGHT, his words above, on every tile in the
+   rail and not on the six alone, because the four and the six are one
+   family of tile and a figure that sits in two places on one column is the
+   asymmetry the 16 November ruling forbids. This overrides the 5 December
+   centring (the team's pick, "open to his correction"; this is the
+   correction). The pill's foot sits 3 under the ring, as the Body page's
+   key's does at 40, and its right end 6 past the ring, which at the six's
+   narrowest tile (77 at 1600) leaves it 4 inside the border, so a wide
+   figure such as 100% never hangs off its own button. */
+.fdock .rb-orbs .fb-v{left:auto;right:-6px;top:auto;bottom:-3px;transform:none}
+/* ONE GAP, AND IT BREATHES. Measured at 1600 on the ink before this rule:
+   12 between tiles and between groups, 9.5 between the three pair bars, 23
+   from the section's hairline to the first tile, and the column overflowed
+   its own panel by 18, which is the trailing 12 margin and 1 hairline under
+   the dock with nothing after them, plus the panel's own 16. Now every gap
+   on the ink is --rs, 16: hairline to the first tile, tile to tile across
+   and down, group to group, pair to pair, and Flow to the panel's foot,
+   which is the panel's own 16 padding once the dead margin is gone. The
+   tiles give back the room: 104 tall, 11 above the ring, 10 from the ring
+   to the name and 11 under it (the name keeps its 14 line, so the tail of
+   the y in Vitality and the g in Ignorance are never cut, the failure the
+   5 December note records at 112). The ring and the mark keep the 5
+   December size, which he asked for. The pair bars keep their 44 floor
+   box: the bar carries 1.5 of padding over its words and 5.5 of empty floor
+   under its track, so each margin is --rs less what the box already
+   carries, and the ink and not the box lands 16. --rs and the dock's own
+   padding sit on .fdock's first rule, above. */
+.fdock .rb-orbs{gap:var(--rs)}
+.fdock .rb-orbs .rb-orb{height:104px;padding:11px 0;gap:10px}
+.fdock .rb-orbs .fb-nm{flex:0 0 auto}
+.fdock .fdrow{margin-top:calc(var(--rs) - 1.5px)}
+.fdock .fdial{margin-top:calc(var(--rs) - 5.5px);gap:calc(var(--rs) - 5.5px)}
+.fdock #actbar{margin-top:calc(var(--rs) - 4px)}
+.fdock .keylo{margin-top:var(--rs)}
 
 
 /* THE AWARENESS FOLD, round OM, ui/railtiles.js awSum. Two lines of what was
@@ -60245,12 +60311,21 @@ function rbRow(q,nm,pct,raw,o){
    the ring and the figure are one reading. It is rbRow's door and not a
    switch: .kb and data-q, the delegated press in ui/ui.js, and no .on,
    because nothing here is turned on or off. Unread draws the track, a dash
-   and the dim ink, the way rbRow's .off does. */
+   and the dim ink, the way rbRow's .off does.
+
+   o.hue KEEPS THE COLOUR ON AN UNREAD TILE, 6 December, for the six moves.
+   Their colour names the zone a move belongs to, right action or wrong
+   action, which is true before any story has been read; Vitality's colour
+   is its seat's, and an unread Vitality has no seat lit, so it stays dim.
+   An unread six still prints the dash in a dim pill and the dim name
+   (.rb-orbs .off), so the colour never claims a reading it does not have.
+   The owner, on the six drawn grey: "These colors should also reflect the
+   zone that they represent." */
 function rbOrb(q,nm,pct,raw,o){
  o=o||{};
  var read=!o.unread, p=read?Math.max(0,Math.min(100,+pct||0)):0;
  return '<button type="button" class="kb fb-b rb-orb'+(read?'':' off')+'" data-q="'+q+'" data-w="'+p.toFixed(2)+'"'
-  +(o.fk?' data-fk="'+o.fk+'"':'')+' data-v="'+esc(raw)+'" style="--c:'+(read?o.col:'var(--dim)')+'"'
+  +(o.fk?' data-fk="'+o.fk+'"':'')+' data-v="'+esc(raw)+'" style="--c:'+(read||o.hue?o.col:'var(--dim)')+'"'
   +(o.title?' data-tip-k="'+esc(nm)+'" data-tip="'+esc(o.title)+'"':'')
   +' aria-label="'+esc(rbAria(nm,raw,read,o.title,'Opens the reading.'))+'">'
   +'<span class="fb-orb"><svg class="fb-arc" viewBox="0 0 40 40" aria-hidden="true">'
@@ -134152,8 +134227,24 @@ function render(){
       all (unpackKey's bare-key fallback made Awareness and Intention look
       fine by accident, off an unrelated bare entry, which is how this stayed
       hidden). */
+   /* THE ZONE'S COLOUR WHETHER OR NOT A STORY HAS LIT IT, 6 December, his
+      words on the six drawn grey: "These colors should also reflect the zone
+      that they represent." The zone is the side, right action in Heart and
+      wrong action in Root, the split the wheel's own fan already draws, and
+      no gate has a seat of its own in the engine to colour it by instead
+      (VERP, engine/verp.js, carries a side and nothing else), so a seat per
+      gate would be canon written here. hue keeps that colour on a tile no
+      story has read yet (rbOrb, ui/component.js); the pill still says dash.
+
+      THE FIGURE IS THE SNIFFER'S. verpRead's pct is VERPMIX's share, and
+      VERPMIX is filled by verpApply beside applyStory on every committed
+      story (engine/read.js) and saved with the record (gatesSave). An
+      example profile's stories are never applied (showRefuse) and none of
+      Marcus's four carries a phrase VERPCUE knows, measured 6 December by
+      running verpScan over each of them, so his six print a dash because
+      nothing in his words says which move he made. */
    return rbOrb('verp:'+v.k,v.nm,evid?v.pct:0,evid?fmtPct('gate',v.pct):'–',
-    {unread:!evid,fk:'verp',ic:'<path d="'+GATEGLYPH[v.k]+'"/>',
+    {unread:!evid,hue:true,fk:'verp',ic:'<path d="'+GATEGLYPH[v.k]+'"/>',
      col:seatCol(v.side==='higher'?'Heart':'Root'),title:unpackOf(v.nm,'gate')});};
   ag.innerHTML=hi.map(tile).join('')+lo.map(tile).join('');})();
  /* THE READINGS ARE BARS, round OG. His words, on the circles under Root
@@ -134890,5 +134981,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="010175222"></div>
+<div id="eof" hidden data-len="010181375"></div>
 </body></html>
