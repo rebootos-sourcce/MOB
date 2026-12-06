@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4143 6b699bab 2026-12-06 00:23"><head><meta charset="utf-8">
+<html lang="en" data-build="v4144 7d04be31 2026-12-06 00:39"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -724,7 +724,7 @@ body.punch .st-ed:focus-within .st-hl{background:var(--panel-2)}
    reads as a glyph. */
 body.punch textarea:focus-visible,body.punch input:focus-visible,body.punch select:focus-visible{
  outline:none;box-shadow:inset 4px 0 0 var(--accent)}
-body.punch .ip{border-color:transparent;background:color-mix(in srgb,var(--c) 22%,var(--panel-2))}
+body.punch .ip{border-color:transparent;background:color-mix(in srgb,var(--c) calc(10% + var(--d,.5)*24%),var(--panel-2))}
 body.punch .ip.ghost{border-style:solid;border-color:transparent;background:var(--sunk);opacity:.72}
 /* the root element keeps --bg under a light body, because Snow is declared
    on body.snow while --bg is declared on :root. Visible on overscroll as a
@@ -6739,6 +6739,9 @@ body.tab-story.st-full #stsrc:empty{display:none}
    "Self-Silen..." unpacks nothing. */
 .st-rq-t{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
 .st-rq-lb{font-size:13.5px;line-height:1.25;font-weight:500;color:var(--ink);overflow-wrap:break-word}
+/* the bank pill's nerve mark, carried onto the row (stRelPanel): before the
+   name, on its line, the gap the pill gives it */
+.st-rq-lb .nv5{vertical-align:-3px;margin-right:6px}
 .st-rq-pt{font-size:11.5px;line-height:1.2}
 /* in the run or out of it, as a ring with a check or an empty ring: icons
    are ring, never fill. 24 and not 20 since 4 December: the row opens on
@@ -8213,6 +8216,10 @@ body.punch .src-cin{border-color:transparent;background:var(--panel-2)}
 .ip-bh{margin:16px 0 8px;display:flex;justify-content:space-between;align-items:baseline;
  gap:10px;border-bottom:1px solid var(--edge);padding-bottom:5px;color:var(--c)}
 .ip-bh em{font-style:normal;color:var(--dim);font-weight:400;font-size:12px}
+/* the seat a pick sits in, lit with it (impRender, D17's "chakra"): the rule
+   under its name takes the seat's own colour, the one change, so the heading
+   still reads as a heading and nothing moves on the page */
+.ip-bh.lit{border-bottom-color:color-mix(in srgb,var(--c) 70%,transparent)}
 /* 10 between pills and every pill on one centre line, Imprints pass, 4
    December. At 6 a row of tinted pills read as one bar with seams in it, and
    a pill whose name runs larger (the type steps with the charge) sat high on
@@ -8262,16 +8269,49 @@ body.punch .src-cin{border-color:transparent;background:var(--panel-2)}
    full chroma belongs to the alarm state alone. */
 /* every one of these is a control a person is meant to press, and all of them
    were set from their own padding rather than from the floor. */
+/* ONE SIZE, AND DENSITY READS WEIGHT, 5 December (imprints.js, impPill, the
+   handoff's D15 and D16). The type and padding no longer step with the
+   charge: 14px and 8 by 14 are the old scale's middle, so a bank keeps
+   roughly the width it had while every pill now sits on one height. --d is
+   the held weight over 10. The wash runs 6 to 22 percent of the seat colour
+   and the edge 22 to 52 across it, so a light address is an emptier ring and
+   a heavy one a fuller pill, monotone, and the old flat 17 and 40 sit inside
+   both ranges. Weight is never colour alone: the nerve mark beside the name
+   carries the same reading as a shape. */
 .ip{min-height:var(--tap);display:inline-flex;align-items:center;
- background:color-mix(in srgb,var(--c) 17%,transparent);
- border:1.5px solid color-mix(in srgb,var(--c) 40%,transparent);
+ --d:.5;font-size:14px;padding:8px 14px;
+ background:color-mix(in srgb,var(--c) calc(6% + var(--d)*16%),transparent);
+ border:1.5px solid color-mix(in srgb,var(--c) calc(22% + var(--d)*30%),transparent);
  border-radius:999px;color:var(--ink);font-family:var(--sans);font-weight:500;
  cursor:pointer;line-height:1.2;display:inline-flex;align-items:baseline;gap:6px;
  transition:all var(--t-micro) var(--ease-out)}
+/* the nerve mark (component.js, nerve5Html), ring not fill, on the pill's
+   centre line rather than its text baseline. The pill's left padding gives
+   up 4px to it so the name does not move right by the whole mark. Open
+   reads in --mid, the three impaired rungs in --ink, blocked in --alarm,
+   the colours the Insight rail's four marks used, and the shape always
+   carries the state on its own. */
+.ip[data-nv]{padding-left:10px}
+/* on the text's baseline like the name and the figure beside it, then 3px
+   down to sit on the name's middle: a centred item in a baseline row pulls
+   the text group to the top of the pill (measured, the name rode 5px high) */
+.nv5{flex:0 0 15px;width:15px;height:15px;align-self:baseline;transform:translateY(3px);display:inline-flex;color:var(--ink)}
+.nv5 svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;
+ stroke-linecap:round;stroke-linejoin:round}
+.nv5[data-nv="open"]{color:var(--mid)}
+.nv5[data-nv="blocked"]{color:var(--alarm)}
 .ip b{font-weight:400;opacity:.66;font-family:var(--num);font-size:.84em;color:var(--c)}
 .ip:hover{border-color:color-mix(in srgb,var(--c) 70%,transparent);
  background:color-mix(in srgb,var(--c) 26%,transparent)}
 .ip.on{box-shadow:0 0 0 2px var(--gold)}
+/* connected to a pick through a computed saboteur (impRelated): a dashed
+   gold ring, the pick's own gold so the two read as one selection, dashed so
+   picked and connected are never the same mark. An outline and not a box
+   shadow, because a shadow cannot be dashed; the offset keeps it clear of
+   the seat coloured edge. NOT .rel: that name is the modal's (.rel below,
+   position fixed and display none), and the first cut used it, so every
+   connected pill vanished from the bank the moment its pick was pressed. */
+.ip.conn{outline:1.5px dashed var(--gold);outline-offset:2px}
 .ip.hot{background:var(--alarm-soft);border-color:rgba(255,46,31,.5)}
 .ip.hot b{color:var(--alarm);opacity:1}
 /* THE CHILD PATTERN. ONE CHANNEL, SEVEN ANSWERS.
@@ -8293,8 +8333,13 @@ body.punch .src-cin{border-color:transparent;background:var(--panel-2)}
    It sits after .hot on purpose. An address at nine is both alarming and a
    child pattern, and the two do not fight over one channel: this owns the
    fill, .hot keeps the numeral, so both read at once. */
-.ip.kid{background:color-mix(in srgb,var(--c) 58%,transparent);
- border-color:color-mix(in srgb,var(--c) 88%,transparent)}
+/* AND THE DENSITY RIDES INSIDE IT, 5 December: 42 to 66 percent of fill and
+   76 to 94 of edge across the held weight, so its whole band sits above the
+   plain pill's 6 to 22 and a light child pattern never reads as a heavy plain
+   one. A child pattern is at or over the line by construction (childFound
+   reads r.loaded), so the low end of this band is rarely drawn. */
+.ip.kid{background:color-mix(in srgb,var(--c) calc(42% + var(--d)*24%),transparent);
+ border-color:color-mix(in srgb,var(--c) calc(76% + var(--d)*18%),transparent)}
 /* Punch mixes against the panel rather than against transparency, because
    nothing in Punch is see through. Same two numbers, same direction. */
 body.punch .ip.kid{background:color-mix(in srgb,var(--c) 68%,var(--panel-2))}
@@ -8809,8 +8854,16 @@ body.snow .rel{background:rgba(238,237,233,.82)}
 .rel-ct{font-family:var(--num);font-size:12.5px;color:var(--dim)}
 .rel-log{display:flex;flex-direction:column;gap:3px;margin:15px 0;text-align:left;
  max-height:260px;overflow-y:auto}
-.rel-row{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;
+.rel-row{display:grid;grid-template-columns:auto 1fr auto auto;gap:10px;align-items:center;
  font-size:13.5px;color:var(--mid);padding:6px 8px;border-radius:var(--r-xs)}
+/* before and now on the bank's own nerve mark (relResults, the return): two
+   marks and a chevron, a fixed width so every row's Heavy stays in one
+   column. The inner marks are role img for the row read in order; the pair
+   is the one focus stop and carries the tip. */
+.rel-nv{display:inline-flex;align-items:center;gap:2px;min-width:44px;min-height:24px;border-radius:var(--r-xs);cursor:help}
+.rel-nv .nv5[role]{pointer-events:none}
+.rel-nv-to{width:12px;height:12px;fill:none;stroke:var(--dim);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.rel-nv:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .rel-row.cleared{background:rgba(104,203,164,.12);color:var(--ink)}
 .rel-row em{font-style:normal;font-size:12px;color:var(--heart)}
 .rel-row b{font-weight:500;color:var(--gold);font-family:var(--num);font-variant-numeric:tabular-nums}
@@ -17188,6 +17241,46 @@ function nerveClosedI(v){
  if(p<floor)return undefined;
  var i=(p-floor)/(100-floor);
  return i<0?0:i>1?1:i;}
+
+/* ============================================================
+   THE NERVE STATE, FIVE LINEAR RUNGS. Ruled 3 December, his words, answering
+   the Release flagship plan: "The nerve icon has 5 states: open, impaired,
+   moderately impaired, heavily impaired, blocked. And the math for it is
+   linear on a 0 to 10 scale, with 5 being moderate." DECISIONS.md reads it
+   as five even bands of 2 on the held weight the app stores: under 2 open,
+   2 to under 4 impaired, 4 to under 6 moderately impaired, 6 to under 8
+   heavily impaired, 8 and over blocked. That ruling overrides the four rungs
+   above (NERVESTATE, 20 November) and the uneven five beside them
+   (NODESTATE_PROPOSED), and says one table is read by every surface.
+
+   WHY THE FOUR ARE NOT REWRITTEN IN PLACE. NERVESTATE has no caller left on a
+   screen (its only drawer, stkNsHtml on the Insight rail, went with the 18
+   November one reading ruling) and tests/engine.js holds its four words by
+   name, so rewriting it would be a second change riding on this one. This is
+   the table the Imprints bank, the release column and the release's results
+   read, 5 December, the first surfaces to draw the five. Bringing the Body
+   page's flow steps (BMFLOW, ui/map.js, which reads pass and not weight) in
+   line is the Capture board's cap-nerve-icon-unify and not this.
+
+   THE STATE READS THE FIGURE THE SCREEN PRINTS, the tierOf lesson: compared
+   as the whole percent nervePct gives, so a pill that prints 40% wears the
+   moderately impaired mark and never the impaired one. A spot holding under
+   20% reads open, which DECISIONS.md names as the consequence he should see.
+   def is the one sentence the mark unpacks to on hover and tap. */
+const NERVE5=[
+ {k:'blocked',  nm:'blocked',             at:80, say:'fully held, nothing moves through it'},
+ {k:'heavy',    nm:'heavily impaired',    at:60, say:'running hard, very little moves through it'},
+ {k:'moderate', nm:'moderately impaired', at:40, say:'carrying charge, part of the flow is held back'},
+ {k:'impaired', nm:'impaired',            at:20, say:'carrying a little charge, most of the flow moves through'},
+ {k:'open',     nm:'open',                at:0,  say:'little or nothing held, the flow moves through'}];
+NERVE5.forEach(function(s,i){
+ var up=i?NERVE5[i-1].at-1:100;
+ s.range=s.at===0?'charge under '+NERVE5[i-1].at+'%':'charge from '+s.at+'% to '+up+'%';
+ s.def=s.nm.charAt(0).toUpperCase()+s.nm.slice(1)+': '+s.say+'. Reads '+s.range+'.';});
+function nerve5Of(v){
+ var p=nervePct(v);
+ for(var i=0;i<NERVE5.length;i++) if(p>=NERVE5[i].at)return NERVE5[i];
+ return NERVE5[NERVE5.length-1];}
 
 try{window.__at&&window.__at('engine/data/canon.js');}catch(e){}
 /* REVIVED 17 NOVEMBER from the closed voice prototype (PR 163, rejected 8
@@ -54394,6 +54487,7 @@ if(typeof module!=='undefined'&&module.exports){
                  FAM_OUT:FAM_OUT, FAM_IN:FAM_IN, GOV_ORG:GOV_ORG, GOV_MAL:GOV_MAL, GOV_ANGEL:GOV_ANGEL,
   /* labels */   TIERDEF:TIERDEF, TIER_BY:TIER_BY, tierOf:tierOf, TIERCOL:TIERCOL,
                  NODESTATE_PROPOSED:NODESTATE_PROPOSED, NERVESTATE:NERVESTATE, nerveStateOf:nerveStateOf,
+                 NERVE5:NERVE5, nerve5Of:nerve5Of,
                  MEDIAN:MEDIAN, MEDIAN_LO:MEDIAN_LO, MEDIAN_HI:MEDIAN_HI,
                  medianRange:medianRange, tierTop:tierTop, tierRange:tierRange,
   /* astro */     julianDay:julianDay, sunLon:sunLon, moonLon:moonLon, gmst:gmst,
@@ -57810,6 +57904,37 @@ const CHAINGLYPH={
  cx:chainRing(12,8.6,4.5)+chainRing(8.6,14.6,4.5)+chainRing(15.4,14.6,4.5),
  hy:chainRing(8.7,8.7,4)+chainRing(15.3,8.7,4)+chainRing(8.7,15.3,4)+chainRing(15.3,15.3,4),
  sup:chainRing(12,12,8)+chainRing(12,12,4)};
+/* THE NERVE STATE MARK, FIVE RUNGS, 5 December. One ring, the house mark, and
+   what crosses it says the state, so the five differ by shape and never by
+   shade alone: empty, a bar a quarter across, a bar to the centre, a bar
+   right across, and crossed out. Four of the five are the shapes the Insight
+   rail drew from 20 November (STK_NSGLYPH, retired with that rail's one
+   reading ruling) at the same radius, so a person who learned them there
+   reads them here; the quarter bar is the one his 3 December ruling added,
+   the light "impaired" rung, sitting between empty and half the way its
+   band sits between open and moderate. Read through nerve5Of (engine/data/
+   canon.js) and never chosen by a caller.
+
+   ONE MARK, THREE PLACES, the release flagship's identity rule (the 3
+   December handoff's D15: "every imprint ... conveys chakra, pattern,
+   weight, release state and existing five-state nerve icon"): the pill in
+   the Imprints bank, the row in the release column beside it, and each
+   address on the release's results, before and after. The same helper
+   draws all three so the mark cannot be drawn two ways. role img with the
+   state as its label, so a button that holds it reads "Fear, nerve state
+   moderately impaired" and its text content (what every gate reads) is
+   untouched; the meaning sentence rides the holder's own tip or title. */
+var NV5R=7.2;
+const NERVE5GLYPH={
+ open:chainRing(12,12,NV5R),
+ impaired:chainRing(12,12,NV5R)+'M4.8 12h3.6',
+ moderate:chainRing(12,12,NV5R)+'M4.8 12H12',
+ heavy:chainRing(12,12,NV5R)+'M4.8 12h14.4',
+ blocked:chainRing(12,12,NV5R)+'M6.9 6.9l10.2 10.2M17.1 6.9L6.9 17.1'};
+function nerve5Html(v){
+ var s=nerve5Of(v);
+ return '<span class="nv5" data-nv="'+s.k+'" role="img" aria-label="'+esc('nerve state '+s.nm)+'">'
+  +svgI('<path d="'+NERVE5GLYPH[s.k]+'"/>')+'</span>';}
 /* THE FOUR SYSTEMS OF ROOT ENERGETICS, AND WHERE A BIRTH WAS, AS MARKS. FV in
    TASKS.md, his words: "everything should have meaning, everything should
    have an icon." The rail's Western, Eastern, Number and Design headings were
@@ -77471,8 +77596,22 @@ function impPill(n,maxW,IX,ghost,inferred){
  /* An installed node scales by its pole, which can exceed the held
     maximum when nothing is held, so the ratio is clamped. Unclamped it
     produced a 34px pill for a profile with poles of 7 and no held SQ. */
- var rel=Math.min(1,(ghost?2:(installed?n.pole:n.sq))/Math.max(1,maxW));
- var fs=(13+rel*4).toFixed(1), pad=(6+rel*5).toFixed(0);
+ /* ONE PILL SIZE, 5 December, the release flagship's imprint signals (the 3
+    December handoff's D15 and D16, Release board item imprint-signals). The
+    pill used to grow with its weight relative to the heaviest on the page,
+    13 to 17px type and 6 to 11px padding, so size said "heavier than the
+    others here" and nothing said how much this address holds. A pill now
+    keeps one size and its identity, and its weight is read in two places
+    that do say how much: the nerve mark at its left (nerve5Of, five rungs,
+    his 3 December ruling) and the density of the pill itself, --d, the held
+    weight over 10 and not over the page's heaviest, so the same address
+    reads the same whatever else is in the bank. Less weight is a thinner
+    wash and a fainter edge, the more open form D16 asks for; head.html's
+    .ip says how the two child-pattern bands stay apart under it. A ghost
+    has not landed, so it carries no mark and no density of its own: the
+    handoff's own rule, never show a projected change as committed. */
+ var dens=ghost?0:Math.max(0,Math.min(1,(+n.sq||0)/10));
+ var nv=ghost?null:nerve5Of(n.sq);
  var opp=(CHILD.filter(function(x){return x.nm===n.cf;})[0]||{}).opp||'';
  var on=!!IMP_PICK[n.i], hot=n.sq>=9;
  var val=ghost?('+'+fmtPct('atom',ghost)):(installed?('\u2713 '+fmtPct('pole',n.pole)):fmtPct('weight',n.sq));
@@ -77530,15 +77669,51 @@ function impPill(n,maxW,IX,ghost,inferred){
      +((gx&&gx.n>1)?' The amount is the sum across '+gx.n+' addresses.':'')
    : title;
  if(kid)ttl=kid.ax+' sits here. '+ttl;
- return '<button class="ip'+(on?' on':'')+(hot?' hot':'')+(ghost?' ghost':'')
+ /* the mark's meaning rides the pill's own title, the unpack rule: one
+    sentence on hover and tap, never a line printed beside it */
+ if(nv)ttl+=' Nerve state, '+nv.def;
+ /* LIT BECAUSE IT IS CONNECTED, 5 December, the handoff's D17 (Release board
+    item connected-field-repaint). rl is the names of the picked addresses
+    this one shares a computed saboteur with (impRelated, below), never a
+    guess: no pattern, no light. A picked pill is .on and stays the gold
+    ring; a connected one is .conn, a dashed ring in the same gold, so
+    selected and related never read as the same thing. */
+ var rl=(!on&&!ghost&&IX.rel&&IX.rel[n.i])||null;
+ if(rl)ttl+=' Shares a pattern with '+rl.join(' and ')+', which you picked.';
+ return '<button class="ip'+(on?' on':'')+(rl?' conn':'')+(hot?' hot':'')+(ghost?' ghost':'')
   +(ghost&&inferred&&!(gx&&gx.named)?' infer':'')
   +(kid?' kid':'')
   +(installed?' inst':'')+'" data-imp="'+n.i+'" '
+  +(nv?'data-nv="'+nv.k+'" ':'')
   /* the feeling an inferred ghost prints, so a pick reads that and not the
      address (impFocus, below) */
   +((ghost&&inferred)?'data-fet="'+esc(fl)+'" ':'')
-  +'style="--c:'+c+';font-size:'+fs+'px;padding:'+pad+'px '+(+pad+7)+'px" '
-  +'title="'+esc(ttl)+'">'+esc(lbl)+'<b>'+val+'</b></button>';}
+  +'style="--c:'+c+';--d:'+dens.toFixed(2)+'" '
+  +'title="'+esc(ttl)+'">'+(nv?nerve5Html(n.sq):'')+esc(lbl)+'<b>'+val+'</b></button>';}
+/* WHAT A PICK IS CONNECTED TO, read off the reading this render already took
+   (impIndex's r), so the lights are the engine's relations and nothing new:
+   two addresses are connected when one computed saboteur holds both, the
+   same leaves() the Saboteur grouping prints. Only an address pick counts.
+   An inferred ghost is a feeling the words named and not an address (impPill
+   says why), so it lights nothing. And only on a plan that may see
+   saboteurs: a connection IS a saboteur reading, and lighting it below that
+   tier would tell a person what the lock withholds. Returns, per connected
+   address, the names of the picks it is connected to. */
+function impRelated(IX){
+ var out={};
+ if(!lockSees('sab')||!IX||!IX.r||!IX.r.sabs)return out;
+ var picks=Object.keys(IMP_PICK).filter(function(k){
+  return IMP_PICK[k]&&BY[k]&&(!IMP_FSEL[k]||IMP_FSEL[k].kind==='addr');}).map(Number);
+ if(!picks.length)return out;
+ IX.r.sabs.forEach(function(s){
+  var ids=leaves(s).map(function(n){return n.i;});
+  picks.forEach(function(p){
+   if(ids.indexOf(p)<0)return;
+   ids.forEach(function(i){
+    if(i===p||IMP_PICK[i])return;
+    var a=out[i]||(out[i]=[]);
+    if(a.indexOf(BY[p].k)<0)a.push(BY[p].k);});});});
+ return out;}
 function impRender(){
  var host=document.getElementById('imp'); if(!host)return;
  /* ONLY ON THE IMPRINTS PAGE, 27 November. #imp is a static host there and
@@ -77547,6 +77722,13 @@ function impRender(){
     than left, the rule Summary keeps. */
  if(typeof TAB!=='undefined'&&S.tab!==TAB.IMPRINTS){ if(host.innerHTML)host.innerHTML=''; return; }
  var live=impLive(), ghosts=impGhosts(), IX=impIndex();
+ /* the connections are read off this render's own reading, so the lights and
+    the pills come from one committed state and a release that moves a
+    saboteur moves its lights in the same paint (impRelated) */
+ IX.rel=impRelated(IX);
+ /* and the seat a pick sits in is lit with it, the "chakra" of D17: the
+    Point heading of every seat that holds a pick */
+ var litSeat={}; Object.keys(IMP_PICK).forEach(function(k){if(IMP_PICK[k]&&BY[k])litSeat[BY[k].b]=1;});
  var maxW=live.length?live[0].sq:1;
  var total=live.reduce(function(a,n){return a+n.sq;},0);
  /* THE SWITCH'S OWN TOTAL, 1 December, his words: "somewhere in this menu
@@ -77658,7 +77840,7 @@ function impRender(){
       person carries anywhere else in the product, and every pill below the
       row already prints its own charge. Reproduced on Derek, Sofia, James and
       Lance before it was cut. */
-   h+='<div class="ip-bh" style="--c:'+seatCol(b)+'">'+b+'<em class="plain">'
+   h+='<div class="ip-bh'+(litSeat[b]?' lit':'')+'" style="--c:'+seatCol(b)+'">'+b+'<em class="plain">'
     +(heldN.length?heldN.length+' held':'nothing held')
     +(instN.length?', '+instN.length+' installed':'')
     +(gs.length?', '+gs.length+' pending':'')+'</em></div>';
@@ -84269,10 +84451,19 @@ function stRelPanel(){
  else o+=(M.ask?'<p class="st-rlask" id="strlask">Which of these fit you?</p>':'')
   +'<ul class="st-rings" role="list"'+(M.ask?' aria-labelledby="strlask"':'')+'>'+M.take.map(function(a){var on=M.ask?ST_ASK.on[a.i]===true:ST_OFF[a.i]!==true;
    var why=(typeof avWhyNow==='function')?avWhyNow(a):null, nm=a.k+', '+a.b+(why?'. '+avWhySay(why):'');
+   /* THE SAME IMPRINT, CARRIED ACROSS, 5 December, the team's pick for the
+      release flagship's visual pass (Release board item mockups; the 3
+      December handoff's "selection visually transfers a recognizable imprint
+      into the composition without removing it from the authoritative bank").
+      The row wears the nerve mark the pill it came from wears in the bank
+      (nerve5Html, ui/component.js), read off the same weight, so the thing
+      picked there is recognizably the thing here. Its meaning joins the
+      row's own title and label, the unpack rule. */
+   var nv5=nerve5Of(a.sq); nm+='. Nerve state, '+nv5.def;
    return '<li class="st-rq-wrap'+(why?' st-rq-av':'')+'"><button type="button" class="st-rq" data-rq="'+a.i+'" aria-pressed="'+on+'" '
     +'aria-label="'+esc(nm)+'" title="'+esc(nm)+'">'
     +'<span class="st-rq-ring">'+crNode(a,'sm',{raw:'',title:''})+'</span>'
-    +'<span class="st-rq-t"><span class="st-rq-lb">'+esc(a.k)+'</span>'
+    +'<span class="st-rq-t"><span class="st-rq-lb">'+nerve5Html(a.sq)+esc(a.k)+'</span>'
     +'<span class="st-rq-pt" style="color:'+seatCol(a.b)+'">'+esc(a.b)+'</span></span>'
     +'<svg class="st-rq-ck" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8"/>'
     +(on?'<path d="M6.4 10.2l2.4 2.4 4.8-5"/>':'')+'</svg>'
@@ -99459,9 +99650,24 @@ function relResults(){
   +'<div class="rel-sub">'+RUN.log.length+(RUN.log.length===1?' address, ':' addresses, ')
    +t.put+' recharged, '+cl+' read low, '+RUN.freed+' weight freed</div><div class="rel-log">';
  RUN.log.forEach(function(x,i){
+  /* THE RETURN, ON THE SAME MARK, 5 December, the last of the three places
+     the team's pick carries one imprint across the release (stRelPanel says
+     the pick): the nerve mark the address wore in the bank when it was
+     picked, sq0, and the one it wears now the release has been written,
+     sq1, read off the record after the save (relCoolDown sets it) and never
+     off the plan. A refused save restored the record, so sq1 is the weight
+     the record holds, and an address the run did not move shows one mark
+     twice, which is the truth. Its meaning is the tip, one sentence each. */
+  var nb=(x.sq0!=null)?nerve5Of(x.sq0):null, na=(x.sq1!=null)?nerve5Of(x.sq1):null;
+  var nvs=(nb&&na)?'<span class="rel-nv" tabindex="0" role="img" aria-label="'
+    +esc('Nerve state, before '+nb.nm+', now '+na.nm)+'" data-tip-k="Nerve state" data-tip="'
+    +esc('Before: '+nb.def+' Now: '+na.def)+'">'+nerve5Html(x.sq0)
+    +'<svg class="rel-nv-to" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7l5 5-5 5"/></svg>'
+    +nerve5Html(x.sq1)+'</span>':'<span class="rel-nv"></span>';
   out+='<div class="rel-row'+(x.cleared?' cleared':'')+'">'
    +cr(x.band,(x.w0||0)*10,{size:'xs',raw:x.w0+' '+x.d,title:x.name+' · '+x.band+' · '+x.w0})
    +'<span>'+esc(x.name)+'<em style="display:block">toward '+esc(x.opp||'no pole')+'</em></span>'
+   +nvs
    +'<span class="seg"><button type="button" data-relfelt="'+i+'" aria-pressed="'+(!!x.felt)
     +'" aria-label="Heavy at '+esc(x.name)+'">Heavy</button></span></div>';});
  var _now=compute(), _mv=_now.EX-(RUN.ex0||0), _left=exHeadroom(_now.EX);
@@ -132473,5 +132679,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="009965383"></div>
+<div id="eof" hidden data-len="009979061"></div>
 </body></html>
