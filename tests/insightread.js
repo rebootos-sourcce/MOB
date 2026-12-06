@@ -794,5 +794,46 @@ g('IN16 · a read with the person\'s words changes nothing it reads');
  ok(outs.slice(0,outs.length/3).join()===outs.slice(outs.length/3,2*outs.length/3).join(),'and the same input reads the same output');
 }
 
+/* ---------------------------------------------------------------------------
+   THE CLIMB TO THE TOP, 6 December, the owner's direction on R03: the
+   lineage a reading names walks the real graph, super complex to mask to
+   archetype to domain to character, by the rules already on file in
+   engine/trace.js (TRACE_ABOVE, traceAboveRead), and reads the depth
+   registry where an archetype on it has a record. The graph is the
+   record's own, built through traceFromRecord as IN6 builds it; every
+   expectation is read off that graph, never off the reading.
+   --------------------------------------------------------------------------- */
+g('IN17 · the lineage walks the real graph to the top, and stops where it stops');
+{
+ const r=load(PEOPLE.find(p=>p.nm==='Lance 15')); r.rec='insightread-climb';
+ const gr=E.traceFromRecord({id:'insightread-climb'},[],r), o={rec:'insightread-climb'};
+ const up=(key)=>{const out=new Set(),q=[key];while(q.length){const k=q.shift();(gr.edges||[]).forEach(e=>{if(e.from===k&&e.edge==='supports'&&e.derived===true&&!out.has(e.to)&&/^(complex|hyper_complex|super_complex|mask|archetype|domain|character):/.test(e.to)){out.add(e.to);q.push(e.to);}});}return out;};
+ const TYPE={sab:'saboteur',cx:'complex',hy:'hyper_complex',sup:'super_complex'};
+ const name=k=>k.slice(k.indexOf(':')+1);
+ let n=0, reached={mask:0,archetype:0,domain:0,character:0}; const bad=[];
+ [].concat(r.sabs,r.cxs,r.hys,r.sups).forEach(p=>{n++;
+  const a=insightRead({kind:p.kind,nm:p.nm},r,gr,o), mech=pageOf(a,'mechanic').paras[0].segs.map(x=>x.text).join(' ');
+  const want=up(TYPE[p.kind]+':'+p.nm), tag=p.nm;
+  want.forEach(k=>{const ty=k.split(':')[0]; if(reached[ty]!==undefined)reached[ty]++;
+   if(ty==='character'){if(!/your character/.test(mech))bad.push(tag+' does not reach the character');return;}
+   if(mech.indexOf(name(k).replace(/ overshot$/,''))<0)bad.push(tag+' leaves out '+k);});
+  const named=a.scope.ancestors.filter(x=>['mask','arch','dom'].indexOf(x.kind)>=0).map(x=>({mask:'mask',arch:'archetype',dom:'domain'})[x.kind]+':'+x.nm);
+  named.forEach(k=>{if(!want.has(k))bad.push(tag+' names '+k+', which the graph does not climb to from it');});
+  pageOf(a,'mechanic').paras[0].segs.forEach(x=>x.src.forEach(sp=>{if(insightResolve(sp,r,o)===undefined)bad.push(tag+' '+sp+' does not resolve');}));});
+ ok(n>0&&bad.length===0,'every pattern names every rung the graph climbs to above it, and no rung it does not, each source resolving ('+n+'): '+bad.slice(0,3).join(' | '));
+ ok(reached.mask>0&&reached.archetype>0&&reached.domain>0&&reached.character>0,'and the climb on this record reaches each rung at least once: '+JSON.stringify(reached));
+ /* the depth registry, quoted where an archetype on the climb has a record, and said to be under review */
+ const sup=r.sups[0], sa=insightRead({kind:'sup',nm:sup.nm},r,gr,o), dq=pageOf(sa,'mechanic').paras[0].segs.filter(x=>/^DEEP_PSYCHE/.test(x.src[0]));
+ const arch=[...up('super_complex:'+sup.nm)].filter(k=>/^archetype:/.test(k)).map(name);
+ ok(arch.length===0||(dq.length>0&&dq.every(x=>/still under review/.test(x.text)&&String(insightResolve(x.src[0],r,o)).indexOf(x.q)>=0)),
+  'an archetype on the climb with a depth record is quoted from it, the quote resolving to the record and said to be under review, '+arch.join(',')+' '+(dq[0]?dq[0].text.slice(0,90):''));
+ /* no record binding, no climb: the upper rungs come only off the record's own graph */
+ const blind=insightRead({kind:'sup',nm:sup.nm},Object.assign({},r,{rec:undefined}),gr,{});
+ ok(!blind.scope.ancestors.some(x=>['arch','dom','character'].indexOf(x.kind)>=0),'without the record the graph belongs to, the reading takes no rung above the chain off it');
+ /* the reading and the conversation name the same lineage */
+ const cv=E.insightConversationContext({kind:'sup',nm:sup.nm},r,gr,{safe:false,addresses:W,graphRecord:r.rec,upper:true});
+ ok(cv&&cv.cascade.ancestors.map(x=>x.key).sort().join()===sa.scope.ancestors.map(x=>x.key).sort().join(),'the conversation and the reading name the same climb, rung for rung');
+}
+
 console.log('\n===== '+P+' passed, '+F+' failed =====');
 process.exit(F?1:0);

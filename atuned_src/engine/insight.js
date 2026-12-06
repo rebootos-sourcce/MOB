@@ -262,8 +262,11 @@ function insPack(h,clauses,max){
   .map(function(c,i){return {s:c.s,p:c.p||0,i:i};});
  var used=insWords(h), keep={};
  list.slice().sort(function(a,b){return (a.p-b.p)||(a.i-b.i);}).forEach(function(c){
-  /* a technical figure is kept and not counted (insSeg, TECH) */
-  if(c.s.tech){keep[c.i]=1;return;}
+  /* a technical figure is kept and not counted (insSeg, TECH), and so is a
+     full scope list (insScopeSeg): every registered part and path is named
+     however many there are, and a list that long must not crowd out the
+     sentences that say what it means */
+  if(c.s.tech||c.s.scope){keep[c.i]=1;return;}
   var w=insWords(c.s.text);
   if(c.p===0||used+w<=max){keep[c.i]=1;used+=w;}});
  return {h:h,segs:list.filter(function(c){return keep[c.i];}).map(function(c){return c.s;})};}
@@ -378,7 +381,7 @@ function insStories(g,ids){
  return {any:any,n:Object.keys(seen).length};}
 
 /* ---------- resolving a src path back to its field ---------- */
-var INS_ARR={HCX_LIB:'nm',CHILD:'nm',NODES:'i',DOMAINS:'nm',ARCH:'nm',MASKS:'nm',SI:'nm',APC:'b',HARM:'t',VERP:'k',MIRROR:'k'};
+var INS_ARR={HCX_LIB:'nm',CHILD:'nm',NODES:'i',DOMAINS:'nm',ARCH:'nm',MASKS:'nm',SI:'nm',APC:'b',HARM:'t',VERP:'k',MIRROR:'k',DEEP_PSYCHE:'id'};
 /* A PERSON'S OWN WORDS RESOLVE TO THE INDEX THEY WERE QUOTED FROM, 6
    December: story:<entry id>@<address> walks o.evidence (insightEvidence)
    to that entry's marked words at that address, and nothing else. With no
@@ -387,6 +390,15 @@ var INS_ARR={HCX_LIB:'nm',CHILD:'nm',NODES:'i',DOMAINS:'nm',ARCH:'nm',MASKS:'nm'
 function insightResolve(path,r,o){
  var t=String(path||'');
  if(/^(model|gap):/.test(t))return true;
+ /* a rung above the chain, named the way the conversation names it
+    (insightNodeSource), resolves to the table the climb was read through:
+    the reading's mask ring, ARCH, DOMAINS; the character is the climb's
+    end and carries nothing of its own */
+ var tm=/^trace:(mask|arch|dom|character):(.+)$/.exec(t);
+ if(tm){
+  if(tm[1]==='character')return tm[2]==='whole'?true:undefined;
+  var tl=tm[1]==='mask'?((r&&r.maskRing)||[]):tm[1]==='arch'?ARCH:DOMAINS;
+  return tl.filter(function(x){return x&&x.nm===tm[2];})[0];}
  var sm=/^story:(.+)@(\d+)$/.exec(t);
  if(sm){
   var ev=o&&o.evidence;
@@ -396,13 +408,18 @@ function insightResolve(path,r,o){
  var tok=t.split('.'), root=tok.shift(), cur;
  var T={S:S,SABDEF:SABDEF,SABCARD:SABCARD,HCXCARD:HCXCARD,DOMDEF:DOMDEF,AFFIRM:AFFIRM,CHALLENGE:CHALLENGE,
   FAM_POLE:FAM_POLE,CRISIS_SAY:CRISIS_SAY,HCX_LIB:HCX_LIB,CHILD:CHILD,NODES:NODES,DOMAINS:DOMAINS,ARCH:ARCH,
-  MASKS:MASKS,SI:SI,APC:APC,HARM:HARM,VERP:VERP,MIRROR:MIRROR,TIER_BY:TIER_BY,r:r};
+  MASKS:MASKS,SI:SI,APC:APC,HARM:HARM,VERP:VERP,MIRROR:MIRROR,TIER_BY:TIER_BY,r:r,
+  DEEP_PSYCHE:(typeof DEEP_PSYCHE!=='undefined')?DEEP_PSYCHE:undefined};
  if(!(root in T))return undefined;
  cur=T[root];
  for(var i=0;i<tok.length;i++){
   var k=tok[i]; if(cur===undefined||cur===null)return undefined;
   if(root==='r'&&i===0){var m=/^(sabs|cxs|hys|sups):(.*)$/.exec(k);
-   if(m){cur=(cur[m[1]]||[]).filter(function(x){return x.nm===m[2];})[0];continue;}}
+   if(m){cur=(cur[m[1]]||[]).filter(function(x){return x.nm===m[2];})[0];
+    /* the named super complex is a rung of its own on the graph and is kept
+       on the reading as r.psychopathy, not in r.sups (trace.js, TRACE_NAMED) */
+    if(!cur&&m[1]==='sups'&&r&&r.psychopathy&&r.psychopathy.named===m[2])cur=r.psychopathy;
+    continue;}}
   if(cur instanceof Array){
    var f=INS_ARR[root]||'nm';
    cur=cur.filter(function(x){return String(x[f])===k||String(x.nm)===k;})[0];}
@@ -593,17 +610,46 @@ function insScopeSeg(text,src,kind){var s=insSeg(text,src,kind||'mine'); s.scope
    scope, grouped by rung and said once: "the complex A and the complex B,
    then the hyper complex C". A saboteur in two complexes names both. */
 var INS_WORDS={sab:'saboteurs',cx:'complexes',hy:'hyper complexes',sup:'super complexes'};
-function insUpAll(sc){return sc&&sc.ok?sc.ancestors.filter(function(n){return n&&INS_LIST[n.kind];}):[];}
+/* THE CLIMB ABOVE THE CHAIN, 6 December, the owner's direction on R03: the
+   lineage a reading names walks the real graph to its top. The rungs and
+   their order are trace.js's own (TRACE_ABOVE, traceAboveRead, his settled
+   order in DECISIONS.md, "The full stack, nerve to Character"): super
+   complex, the masks worn over its addresses' points, the archetype seated
+   under a mask, the domain ARCHDOM points it at, and the character. Nothing
+   here decides a rung: they arrive in the scope only off a same-record trace
+   graph (insReadCtx), and a climb that stops in the graph stops here too. */
+var INS_UPPER=['mask','arch','dom','character'];
+var INS_UPPER_WORD={mask:['mask','masks'],arch:['archetype','archetypes'],dom:['domain','domains']};
+function insUpAll(sc){return sc&&sc.ok?sc.ancestors.filter(function(n){return n&&(INS_LIST[n.kind]||INS_UPPER.indexOf(n.kind)>=0);}):[];}
 function insUpNext(sc){
  if(!sc||!sc.ok||!sc.root)return [];
  var want={}; sc.edges.forEach(function(e){if(e.child===sc.root.key)want[e.parent]=1;});
  return insUpAll(sc).filter(function(n){return want[n.key];});}
 function insGroupSay(list){
  var out=[];
- INS_RUNG.forEach(function(k){
+ INS_RUNG.concat(INS_UPPER).forEach(function(k){
   var g=list.filter(function(n){return n.kind===k;}); if(!g.length)return;
-  out.push('the '+(g.length===1?INS_WORD[k]:INS_WORDS[k])+' '+insAnd(g.map(function(n){return traceSummaryBase(n.nm);})));});
+  if(k==='character'){out.push('your character, the whole of what sits below it'); return;}
+  var w=INS_LIST[k]?(g.length===1?INS_WORD[k]:INS_WORDS[k]):INS_UPPER_WORD[k][g.length===1?0:1];
+  out.push('the '+w+' '+insAnd(g.map(function(n){return traceSummaryBase(n.nm);})));});
  return out.join(', then ');}
+/* THE DEPTH RECORD FOR AN ARCHETYPE ON THE CLIMB. DEEP_PSYCHE
+   (engine/data/deep_psyche.js) is the deep psychological registry, reviewed
+   four passes deep, and its archetype rows carry a description. Joined by
+   the exact name only, and through ARCHDOM's own alias where ARCH names an
+   archetype another way (Rebel, which the registry calls Outlaw), never by a
+   near miss: the same rule canonrec.js keeps. Every archetype row there is
+   marked provisional or its taxonomy unresolved, so the sentence says the
+   record is still under review and never reads it as settled canon. A
+   domain row is not joined: the registry's domain names and DOMAINS differ
+   and its own status says the match between them is still open. */
+function insDepthArch(nm){
+ if(typeof DEEP_PSYCHE==='undefined'||!DEEP_PSYCHE||!Array.isArray(DEEP_PSYCHE.records))return null;
+ var d=(typeof archDomainOf==='function')?archDomainOf(nm):null, alias=(d&&d.upstream)||nm;
+ var rec=DEEP_PSYCHE.records.filter(function(x){return x&&x.kind==='archetype'&&(x.name===nm||x.name===alias);})[0];
+ if(!rec||typeof rec.description!=='string')return null;
+ var q=insLead(rec.description,1); if(!q||!insOk(q))return null;
+ return insBook('The depth record for '+nm+', still under review, reads: ',q,['DEEP_PSYCHE.records.'+rec.id+'.description'],'');}
 function insChainTech(list,r){
  return list.map(function(u){var x=insFind(r,u.kind,u.nm);
   return x?{nm:insBase(x),kind:'chain',v:x.w,src:'r.'+INS_LIST[u.kind]+':'+u.nm+'.w'}:null;}).filter(Boolean);}
@@ -666,22 +712,35 @@ function insP4Pattern(o,r,g,sc){
     if(n>0)cnt.push(n+' '+(k==='addr'?(n===1?'address':'addresses'):(n===1?INS_WORD[k]:INS_WORDS[k])));});
    if(cnt.length)cl.push(insClause(insScopeSeg('Through them it reaches '+insAnd(cnt)+'.',['model:scope'],'model'),0));}}
  /* EVERY REGISTERED PATH ABOVE IT */
- var up=insUpAll(sc);
- if(up.length){
-  cl.push(insClause(insScopeSeg('It feeds '+insGroupSay(up)+'.',up.map(insightNodeSource)),0));
-  insChainTech(up,r).forEach(function(x){tech.push(x);});}
- else if(o.kind==='sup'){
-  var worn=insAbove(g,traceKey('super_complex',o.nm),'mask');
+ var up=insUpAll(sc), chainUp=up.filter(function(u){return INS_LIST[u.kind];}), upper=up.filter(function(u){return !INS_LIST[u.kind];});
+ if(o.kind==='sup'){
+  /* a super complex is the top of the chain; above it, the masks off the
+     graph, and then the rest of the climb */
+  var worn=upper.filter(function(u){return u.kind==='mask';}).map(function(u){return u.nm;}).sort();
+  if(!worn.length)worn=insAbove(g,traceKey('super_complex',o.nm),'mask');
   if(worn.length)cl.push(insClause(insSeg('Nothing in the chain sits above it. It feeds the '+insAnd(worn)
    +(worn.length===1?' mask, worn':' masks, worn')+' over points that hold its addresses.',['model:trace'],'mine'),0));
-  else cl.push(insClause(insSeg('Nothing sits above it.',['model:top'],'model'),0));}
+  else cl.push(insClause(insSeg('Nothing sits above it.',['model:top'],'model'),0));
+  var past=upper.filter(function(u){return u.kind!=='mask';});
+  if(past.length)cl.push(insClause(insScopeSeg('Above the mask it climbs to '+insGroupSay(past)+'.',past.map(insightNodeSource)),0));}
+ else if(up.length)cl.push(insClause(insScopeSeg('It feeds '+insGroupSay(up)+'.',up.map(insightNodeSource)),0));
  else
   cl.push(insClause(insSeg('Nothing above it is joined to it yet.',['model:top'],'model'),0));
+ insChainTech(chainUp,r).forEach(function(x){tech.push(x);});
+ upper.filter(function(u){return u.kind==='mask';}).forEach(function(u){
+  var m=(r.maskRing||[]).filter(function(x){return x.nm===u.nm;})[0];
+  if(m)tech.push({nm:m.nm+' load',kind:'weight',v:m.w,src:'r.maskRing.'+m.nm+'.w'});});
+ upper.filter(function(u){return u.kind==='arch';}).forEach(function(u,j){
+  var dq=insDepthArch(u.nm); if(dq)cl.push(insClause(dq,2+j));});
  /* WHY, IN WORDS: how its weight is read, the arithmetic compute() runs, said
     so a person can follow it and the voice can say it */
+ /* only a chain rung counts a part's weight again: compute() builds a
+    complex from its saboteurs' weights and so on up, while a mask's load is
+    the average charge at its points and counts no pattern. So the clause is
+    asked of the chain above it, never of the climb past the super complex */
  if(built)cl.push(insClause(insSeg(o.kind==='sab'
-  ?'Its weight is read from the charge held at those addresses'+(up.length?', and each pattern above it counts that charge again.':'.')
-  :'Its weight is read from its parts'+(up.length?', and each pattern above it counts it again.':'.'),['model:weigh'],'model'),0));
+  ?'Its weight is read from the charge held at those addresses'+(chainUp.length?', and each pattern above it counts that charge again.':'.')
+  :'Its weight is read from its parts'+(chainUp.length?', and each pattern above it counts it again.':'.'),['model:weigh'],'model'),0));
  cl.push(insClause(insSeg('Each step is a registration the reading made, not a cause.',['model:trace'],'model'),0));
  /* THE ENTRIES THAT LAND UNDER IT, a count, and so technical: what the
     person wrote is quoted on the first three pages, not counted there */
@@ -1413,18 +1472,27 @@ function insOwnIds(sel,r){
  if(sel.kind==='fet')return W.filter(function(n){return n.cf===sel.nm;}).map(function(n){return n.i;});
  if(sel.kind==='addr'&&BY[sel.i])return [sel.i];
  return [];}
-function insReadCtx(sel,r,o){
- return {sc:insightScope(sel,r,W),ev:insEvFor(o,r,insOwnIds(sel,r))};}
+function insReadCtx(sel,r,o,g){
+ var sc=insightScope(sel,r,W), rec=insRecOf(r,o);
+ /* the climb above the chain, off the record's own trace graph, read by
+    insightTraceScope, the reader the conversation already uses, so the two
+    can never name a different lineage. Only for the record the reading is
+    of (insRecOf), and never sideways: that reader walks up and down from
+    the selection alone */
+ if(g&&rec&&typeof insightTraceScope==='function'){
+  var up=insightTraceScope(sel,Object.assign({},r,{rec:rec}),g,{graphRecord:rec,upper:true,addresses:W},sc.ok?sc:null);
+  if(up&&up.cascade)sc=Object.assign({},up.cascade,{coverage:sc.coverage||{complete:false,why:'read off the trace graph'},graph:true});}
+ return {sc:sc,ev:insEvFor(o,r,insOwnIds(sel,r))};}
 /* the four registers each reader writes, and the fifth appended here, so no
    reader had to learn there are five */
 function insParas(sel,r,g,o,k){
- k=k||insReadCtx(sel,r,o||{});
+ k=k||insReadCtx(sel,r,o||{},g);
  var ps=insParas4(sel,r,g,o,k); if(!ps)return null;
  var rel=insightRelease(sel,r,o||{});
  ps.push(insInversion(sel,r,rel,!!(o&&o.safe),(o&&o.safe)?[]:k.ev));
  return ps;}
 function insParas4(sel,r,g,o,k){
- o=o||{}; k=k||insReadCtx(sel,r,o);
+ o=o||{}; k=k||insReadCtx(sel,r,o,g);
  var safe=!!o.safe, rel=insightRelease(sel,r,o), ps, ev=k.ev, sc=k.sc;
  if(INS_LIST[sel.kind]){
   var p=insFind(r,sel.kind,sel.nm); if(!p)return null;
@@ -1452,7 +1520,7 @@ function insightRead(sel,r,g,o){
  o=o||{};
  if(!sel||!r)return {ok:false,why:'none'};
  if(r.unread)return {ok:false,why:'unread'};
- var k=insReadCtx(sel,r,o);
+ var k=insReadCtx(sel,r,o,g);
  var paras=insParas(sel,r,g,o,k);
  if(!paras)return {ok:false,why:'gone'};
  var obj=INS_LIST[sel.kind]?insFind(r,sel.kind,sel.nm):null;
