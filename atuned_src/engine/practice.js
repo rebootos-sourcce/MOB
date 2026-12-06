@@ -624,7 +624,7 @@ function practiceChalCheck(errs,path,r){
  /* A COMPASS STATION IS A CHALLENGE ROW HERE, 6 December (ca-02), so the
     climb and the Ritual page mark days through one writer, ritChalMark, and
     there is no second challenge engine. The station prefix is new, so it is
-    held to the crosswalk from its first day: ch:st:<key> must name a station
+    held to the XW table from its first day: ch:st:<key> must name a station
     the climb draws, and AW or BO, the two axes read twice, are refused by
     name because their days belong to the station they alias. The older
     prefixes stay as loose as they were: a record already holding a tile id
