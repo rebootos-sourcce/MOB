@@ -100,13 +100,15 @@ const CHAINGLYPH={
  sup:chainRing(12,12,8)+chainRing(12,12,4)};
 /* THE NERVE STATE MARK, FIVE RUNGS, 5 December. One ring, the house mark, and
    what crosses it says the state, so the five differ by shape and never by
-   shade alone: empty, a bar a quarter across, a bar to the centre, a bar
+   shade alone: empty, a bar a third across, a bar to the centre, a bar
    right across, and crossed out. Four of the five are the shapes the Insight
    rail drew from 20 November (STK_NSGLYPH, retired with that rail's one
    reading ruling) at the same radius, so a person who learned them there
-   reads them here; the quarter bar is the one his 3 December ruling added,
+   reads them here; the third bar is the one his 3 December ruling added,
    the light "impaired" rung, sitting between empty and half the way its
-   band sits between open and moderate. Read through nerve5Of (engine/data/
+   band sits between open and moderate. A quarter was tried first and read
+   as a notch in the ring at 15px, measured on the results card, so it
+   reaches a third. Read through nerve5Of (engine/data/
    canon.js) and never chosen by a caller.
 
    ONE MARK, THREE PLACES, the release flagship's identity rule (the 3
@@ -121,7 +123,7 @@ const CHAINGLYPH={
 var NV5R=7.2;
 const NERVE5GLYPH={
  open:chainRing(12,12,NV5R),
- impaired:chainRing(12,12,NV5R)+'M4.8 12h3.6',
+ impaired:chainRing(12,12,NV5R)+'M4.8 12h4.8',
  moderate:chainRing(12,12,NV5R)+'M4.8 12H12',
  heavy:chainRing(12,12,NV5R)+'M4.8 12h14.4',
  blocked:chainRing(12,12,NV5R)+'M6.9 6.9l10.2 10.2M17.1 6.9L6.9 17.1'};
