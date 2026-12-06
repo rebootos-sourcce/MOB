@@ -102,6 +102,15 @@ const booted=async p=>{try{await p.waitForFunction(()=>document.body.classList.c
  ok(r.noPoint,'the Point section is no longer in the right rail');
  ok(r.dials===4&&r.dialsOff===0,'the four Energy dials are in Summary and nowhere on the stage, '+r.dials+' '+r.dialsOff);
  ok(r.whole,'Whole carries its meaning on hover');
+ /* the 6 December review of this layout, its five blocking findings */
+ const v=await p.evaluate(()=>{
+  const top=k=>{const e=document.querySelector('#rpanel .lsec[data-sec="'+k+'"]'); return e&&e.getClientRects().length?e.getBoundingClientRect().top:null;};
+  const lens=document.querySelector('#avbody .avf'), disc=document.querySelector('#avbody .avmk-hsvg circle');
+  return {sum:top('avsum'), ins:top('you'), lead:[...document.querySelectorAll('#avsum .avin-l')].map(e=>e.textContent.trim()),
+   lens:lens?getComputedStyle(lens).backgroundColor:'', disc:disc?getComputedStyle(disc).fill:''};});
+ ok(v.sum!==null&&v.ins!==null&&v.sum<v.ins,'the summary rail opens on Summary, Insight under it, '+v.sum+' '+v.ins);
+ ok(v.lead.indexOf('Lead')>=0&&v.lead.indexOf('Mask')<0,'the Summary field is Lead, so Mask names one mask on screen, '+v.lead.join(','));
+ ok(!!v.lens&&v.lens===v.disc,'the figure\'s lens and the mask hero stand on one disc ground, '+v.lens+' against '+v.disc);
 
  console.log('\n=== the Harmonics info card lands where it can be seen ===');
  const h=await p.evaluate(async()=>{
@@ -140,6 +149,16 @@ const booted=async p=>{try{await p.waitForFunction(()=>document.body.classList.c
  ok(m.stack,'on a phone the figure comes first and the masks under it');
  ok(m.row&&m.tap,'the five signs are a row, each at least 44 pixels, '+JSON.stringify(m));
  ok(m.over,'no sideways scroll');
+ const d=await p.evaluate(()=>{const st=document.querySelector('#avbody .avs-stage'), pt=document.querySelector('.lsec[data-sec="avinsp"]'),
+   ai=document.querySelector('#avbody .avh-work');
+  return {inSlot:!!pt&&!!pt.closest('#avdetail'), after:st&&pt?pt.getBoundingClientRect().top>=st.getBoundingClientRect().bottom-1:false,
+   before:pt&&ai?pt.getBoundingClientRect().bottom<=ai.getBoundingClientRect().top+1:false,
+   lcol:getComputedStyle(document.getElementById('lcol')).display};});
+ ok(d.inSlot&&d.after&&d.before,'on a phone Point and Mask come right after the stage, before Source AI, '+JSON.stringify(d));
+ ok(d.lcol==='none','and the emptied left column is not left standing as an empty card');
+ await p.setViewportSize({width:1600,height:1000}); await p.waitForTimeout(300);
+ const back=await p.evaluate(()=>{const pt=document.querySelector('.lsec[data-sec="avinsp"]'); return !!pt&&!!pt.closest('#lpanel')&&!document.body.classList.contains('avdet');});
+ ok(back,'widened again, they go home to the left rail');
 
  ok(!errs.length,'no page errors, '+errs.join(' | '));
  await b.close();

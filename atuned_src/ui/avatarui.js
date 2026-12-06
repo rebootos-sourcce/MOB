@@ -933,7 +933,7 @@ function avFigEl(){
     and the first cut glued the ground onto --fb-pillbg, so the lens had no
     ground and the saboteur lines behind it showed through the figure */
  el.setAttribute('style',(typeof BMOVTOK==='string'?BMOVTOK+';':'')
-  +(typeof BMC!=='undefined'?'background:rgb('+BMC.stage.join(',')+')':''));
+  +'background:'+avDisc());
  el.innerHTML='<div id="avfig" class="avf-bm"></div><div class="avf-aura" aria-hidden="true"></div>'
   +'<div class="avf-ov" aria-hidden="true"></div><div class="avf-pts" aria-hidden="true"></div>';
  el.addEventListener('click',function(e){
@@ -1426,11 +1426,23 @@ function avSides(st){
    (avSides says why). Under 980 of the page's own width Source AI takes the
    row's top and the two lines share the line under it; under 560 all three
    stack, release first. */
+/* THE ONE DISC GROUND, 6 December, found by the art and UX review in Snow:
+   the figure's lens stood black beside a mask hero drawn on the light page,
+   two lightings on one stage. The lens is the Body's stage, BMC.stage, on
+   every lighting, because the figure's colours were made for that ground
+   (the 5 December note above avFigEl). So that one colour is the token, set
+   once on the stage as --av-disc, and both discs read it: the lens through
+   avFigEl, the mask hero through its back disc (avmkHero). The five small
+   signs already sit on the Character page's own dark disc on every
+   lighting, so all three agree without a second token. */
+function avDisc(){return (typeof BMC!=='undefined')?'rgb('+BMC.stage.join(',')+')':'var(--sunk)';}
 function avHero(st){
  var b=st.seat, x=st.bySeat[b], form=!x||AV.edit===x.i, S2=avSides(st);
- return '<div class="avs-stage" style="--c:'+seatCol(b)+'">'
+ return '<div class="avs-stage" style="--c:'+seatCol(b)+';--av-disc:'+avDisc()+'">'
   +'<div class="avs-half avs-fighalf">'+avRing(st)+'</div>'
   +'<div class="avs-half avs-mkhalf">'+avMaskStage(st)+'</div></div>'
+  /* the slot the left rail's two sections move into on a phone, avDetPlace */
+  +'<div class="avs-detail" id="avdetail"></div>'
   +'<div class="av-hero avh-row avh-work" style="--c:'+seatCol(b)+'"'+(form?' data-avform="'+b+'"':'')+'>'
   +'<div class="avh-side avh-l">'+S2[1]+'</div>'
   +'<div class="avh-ai">'+avAiHTML(st)+'</div>'
@@ -1912,6 +1924,13 @@ var AV_CSS=[
  '.avmk-cap{display:flex;align-items:baseline;justify-content:center;gap:10px}',
  '.avmk-cap b{font-size:17px;font-weight:600;color:var(--ink)}',
  '.avmk-v{font-size:15px;color:var(--mid);font-variant-numeric:tabular-nums}',
+ /* the phone's detail slot under the stage: the two lent sections as cards
+    on the stage's own ground, one gutter apart; empty, it takes no room */
+ '.avs-detail:empty{display:none}',
+ '.avs-detail{display:flex;flex-direction:column;gap:16px}',
+ '.avs-detail .lsec{padding:16px;border-radius:var(--r);background:var(--sunk);border:1px solid var(--edge)}',
+ '.avs-detail .lsec-hd{margin:0 0 8px}',
+ 'body.punch .avs-detail .lsec{border-color:transparent}',
  '@container (max-width:720px){',
  ' .avs-stage{grid-template-columns:minmax(0,1fr);padding:16px;gap:24px}',
  ' .avmk2{grid-template-columns:minmax(0,1fr);gap:16px}',
@@ -2435,10 +2454,11 @@ function renderAvatar(){
      panel already say how the press works; nothing here needs a paragraph
      to explain itself first. */
   h+='<section class="av-arch"><div class="av-row2 av-archg">'+W2.html+avDetail(st,W2.sel)+'</div></section>';}
- /* the intake host goes home before the paint, which would otherwise take it */
- avIqHome();
+ /* the intake host goes home before the paint, which would otherwise take it,
+    and so do the left rail's two sections when a phone had lent them here */
+ avIqHome(); avDetHome();
  host.innerHTML=h+'</div>';
- avShowIntake();
+ avShowIntake(); avDetPlace();
  AV.sig=avSig();
  avBind(host,st);
  avRailPaint(st);
@@ -2448,6 +2468,32 @@ function renderAvatar(){
  avFigMount(st); avInspPaint(st);
  if(typeof avMkInPaint==='function')avMkInPaint(st);
  avSumPaint(st);}
+/* POINT AND MASK COME RIGHT AFTER THE STAGE ON A PHONE, 6 December, the
+   review of the new layout: under 1180 the columns stack, centre first, so
+   the left rail's two sections, the detail of what a person just tapped on
+   the stage, landed four screens down, after Source AI, both boxes, the
+   menu and Potential. The sections are moved, not copied, into the slot
+   avHero leaves under the stage, and moved back to the left rail before
+   every paint and whenever the window widens past the stack, the same
+   lending avShowIntake does for the intake host. A copy would be a second
+   Point to keep in step with the first. The left column has nothing else
+   on this tab, so while they are lent it is hidden (head.html, body.avdet),
+   which leaves no empty card between the page and the right rail. */
+var AV_DET_Q='(max-width:1180px)', AV_DET_SECS=['avinsp','avmkin'];
+function avDetSecs(){return AV_DET_SECS.map(function(k){return document.querySelector('.lsec[data-sec="'+k+'"]');}).filter(Boolean);}
+function avDetHome(){
+ var home=document.getElementById('avdethome'); if(!home)return;
+ avDetSecs().forEach(function(sec){if(sec.parentNode!==home.parentNode)home.parentNode.insertBefore(sec,home);});
+ document.body.classList.remove('avdet');}
+function avDetPlace(){
+ var slot=document.getElementById('avdetail'), narrow=false;
+ try{narrow=matchMedia(AV_DET_Q).matches;}catch(e){}
+ if(!slot||!narrow||typeof S==='undefined'||S.tab!==TAB.INTAKE||AV.sub!=='becoming'){avDetHome(); return;}
+ avDetSecs().forEach(function(sec){slot.appendChild(sec);});
+ document.body.classList.add('avdet');
+ if(!AV.detWired){AV.detWired=true;
+  try{matchMedia(AV_DET_Q).addEventListener('change',function(){avDetPlace();});}catch(e){}}}
+
 /* repaint only when something the page reads has moved. renderIntake calls
    this on every press of its own, and a press on a law must not throw away a
    half typed pair. A ritual marked done moves the cycles without changing how
@@ -2482,7 +2528,10 @@ function avSig(){
 function avRefresh(){
  var host=document.getElementById('avbody');
  if(host&&(!host.firstChild||AV.sig!==avSig()))renderAvatar();
- else{avShowIntake(); avFigWake();}}
+ /* a showing with nothing to repaint still places Point and Mask: measured
+    at 390, a profile loaded before the tab was pressed left them in the
+    left rail four screens down, because only a paint called avDetPlace */
+ else{avShowIntake(); avFigWake(); avDetPlace();}}
 /* THE LENS WOKE ONLY ON A REPAINT, AND A REPAINT IS SKIPPED WHEN NOTHING
    MOVED. Found 6 December on branch avatar-finish-6dec (5b296bcb) and
    carried here, because the figure on the left half of the stage is the same
@@ -3294,7 +3343,7 @@ function avRailPaint(st){
                 draws on its track, so the number and the arc are one read
      Held       the addresses carrying four or more across all seven points,
                 the sum of the counts the rings' badges show one by one
-     Mask       the mask carrying the most charge now, read the way the masks
+     Lead       the mask carrying the most charge now, read the way the masks
                 beside the figure read their arcs (avMaskLoad)
      the tags   every point's tags, the row that stood over the ring until
                 today (avTagSummary); a press opens that point's story
@@ -3316,7 +3365,10 @@ function avSumHTML(st){
   +'<div class="avin-vals">'
   +val(wt,'Whole',st.overall==null?PCT_DASH:fmtPct('complete',st.overall).replace('%','<small>%</small>'))
   +'<div class="avin-v"><span class="avin-l">'+unp('held','Held')+'</span><b class="avin-n">'+(unread?PCT_DASH:String(held))+'</b></div>'
-  +'<div class="avin-v"><span class="avin-l">'+unp('mask','Mask')+'</span><b class="avin-n avsm-mk">'+(lead?esc(lead.nm):PCT_DASH)+'</b></div>'
+  /* LEAD AND NOT MASK, 6 December, the review's naming collision: "Mask"
+     here named the heaviest mask while the stage and the left rail's Mask
+     named the one picked, two masks under one word on one screen */
+  +'<div class="avin-v"><span class="avin-l">'+unp('lead mask','Lead')+'</span><b class="avin-n avsm-mk">'+(lead?esc(lead.nm):PCT_DASH)+'</b></div>'
   +'</div>';
  return o+(unread?'<p class="avr-none" data-say="empty">Write a story at a point and your avatar adds up here.</p>'
   :avTagSummary(st)+(typeof avDialsHTML==='function'?avDialsHTML(r):''))+'</div>';}

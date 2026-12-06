@@ -104,6 +104,9 @@ function avmkHero(m,r,unread){
  var o='<svg class="avmk-hsvg" viewBox="0 0 60 60" aria-hidden="true"><defs>'
   +'<linearGradient id="avmhlg'+id+'" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="'+c[0]+'"/><stop offset="1" stop-color="'+c[1]+'"/></linearGradient>'
   +'<radialGradient id="avmhrg'+id+'" cx=".5" cy=".42" r=".7"><stop offset="0" stop-color="'+c[1]+'" stop-opacity=".2"/><stop offset="1" stop-color="'+c[0]+'" stop-opacity=".03"/></radialGradient></defs>'
+  /* the back disc on the stage's one disc ground (--av-disc, avHero), so
+     the hero and the figure's lens beside it are one lighting in Snow too */
+  +'<circle cx="30" cy="30" r="28.4" style="fill:var(--av-disc,var(--sunk))"/>'
   +'<circle cx="30" cy="30" r="28.4" fill="url(#avmhrg'+id+')"/>'
   +'<circle cx="30" cy="30" r="'+R+'" fill="none" stroke="url(#avmhlg'+id+')" stroke-width="1" opacity=".35"/>'
   /* no arc at all when nothing is carried: a dash of nought with a round

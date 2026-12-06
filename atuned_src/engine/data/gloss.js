@@ -189,6 +189,7 @@ var UNPACK_BASE={
  /* the Mask section of the Avatar's left rail, 6 December (ui/avmask.js) */
  'mask charge':'A mask\'s charge is how much of the most it can carry is held now at the points it is worn over.',
  'mask stories':'Each lit square on a mask is one story you wrote that landed at the points it is worn over and still carries.',
+ 'lead mask':'Lead is the mask carrying the most charge across your whole field right now, whichever mask you have picked.',
  'mask saboteurs':'A framed block of squares on a mask is one saboteur: the stories that landed on the addresses it runs on.',
  /* THE PAYWALL'S SEVENTH RING HAD NO ENTRY HERE, so pwMean (ui/paywall.js)
     fell back to SIGHT's own lock sentence (engine/plan.js, the 'reg' row)

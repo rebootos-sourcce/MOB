@@ -3737,6 +3737,24 @@ button.ich-b:hover{background:var(--panel-2)}
 .ich-st{cursor:default}
 /* a long name wraps rather than losing its end: "Control Freak + Hyper-Vigilant" is two patterns, and cut at the plus it read as one */
 .ich-nm{min-width:0;overflow-wrap:anywhere;padding:5px 0}
+/* A NARROW RAIL BROKE NAMES MID WORD, 6 December, found by the art and UX
+   review on the Avatar: with the glyph, the percent, the kind word and the
+   44 pixel mark all on one line, a rail about 300 wide left the name some
+   45 pixels, and "Unbending / Collapse" read "Unbe nding / Colla pse".
+   Where the chain is that narrow the name takes the row and the percent,
+   the kind word and the mark wrap to a line of their own under it, indented
+   past the glyph; a whole word still never breaks unless it alone is wider
+   than the rail. Wider than that, nothing moves. */
+.ich-w{container-type:inline-size}
+@container (max-width:340px){
+ .ich-w .ich-r{flex-wrap:wrap;row-gap:0}
+ .ich-w .ich-b{flex:1 1 calc(100% - 32px)}
+ .ich-w .ich-nm{overflow-wrap:break-word}
+ .ich-w .ich-pc{margin-left:32px}
+ .ich-w .ich-k{margin-left:auto}
+ /* the line between two glyphs spans the second line the row now has: from
+    under the glyph above, one full row up, to the top of this one */
+ .ich-w .ich-r+.ich-r::before{top:-55px;height:44px}}
 .ich-r.sel .ich-b{background:color-mix(in srgb,var(--c,var(--accent)) 16%,transparent)}
 /* the row above the patterns: the symbols side by side, parent at the left,
    each as wide as its name. Even thirds cut "Imperium" short at a phone's
@@ -9499,6 +9517,20 @@ body:not(.tab-intake) #iq{display:none!important}
 body:not(.tab-intake) .lsec.av-rail{display:none}
 body:not(.tab-prac) .lsec.pr-rail{display:none}
 body.tab-intake .lsec[data-sec="energetics"],body.tab-intake .lsec[data-sec="sel"]{display:none}
+/* THE SUMMARY RAIL OPENS ON SUMMARY, 6 December, the art and UX review of
+   the new Avatar: his split puts summary on the right, and Insight's chain
+   is a list of single patterns, each with its own percent, which is detail
+   and not summary. So on this tab Summary, Release and Become stand first
+   and Insight follows them. Order and not a move in the markup, because
+   Insight is every tab's and stays first everywhere else. Selection is
+   hidden here, so nothing renders beneath it either way. */
+body.tab-intake #rpanel>.lsec[data-sec="avsum"]{order:-3}
+body.tab-intake #rpanel>.lsec[data-sec="avrel"]{order:-2}
+body.tab-intake #rpanel>.lsec[data-sec="avbec"]{order:-1}
+/* and on a phone, while Point and Mask are lent to the slot under the stage
+   (avDetPlace, ui/avatarui.js), the left column holds nothing on this tab,
+   so it goes rather than standing as an empty card */
+body.tab-intake.avdet #lcol{display:none}
 body.tab-questions #iqp{display:flex!important;z-index:5;overflow-y:auto}
 body:not(.tab-questions) #iqp{display:none!important}
 body.tab-story #story{display:flex!important;z-index:5;align-items:center;justify-content:center}
