@@ -14590,6 +14590,24 @@ g('CA-15 · every earned mark gets a receipt, so a state mark no longer goes dar
  ok(pSave()&&ladderRead(rec,Date.now()).earned.some(m=>m.k==='told'),'and with the story gone and saved, the mark is still earned');
 }
 
+g('CA-16 · after the fifth level one maintenance recipe is offered; declining changes nothing; no sixth level');
+{
+ const {achMaintenance,achSettle,chalLevelKept,recipeOf,CHAL_RULES,CHAL_RULE,CHAL_LEVELS,blankProfile,pracDay}=E;
+ const NOW=Date.parse('2026-12-05T12:00:00Z'), T=CHAL_RULES[CHAL_RULE], today=pracDay(NOW);
+ const run=n=>Array.from({length:n},(_,i)=>today-n+1+i), full=T[T.length-1];
+ const p=blankProfile('keep'); p.practice.chal=[{id:'ch:st:CH',did:run(full-1)}];
+ ok(achMaintenance(p,'ch:st:CH')===null,'short of the fifth level nothing is offered');
+ p.practice.chal=[{id:'ch:st:CH',did:run(full)}];
+ ok(achMaintenance(p,'ch:st:CH')===recipeOf('CH').rituals[0].id,'at the fifth level a station offers its teacher\'s first recipe: '+achMaintenance(p,'ch:st:CH'));
+ const before=JSON.stringify(p); achMaintenance(p,'ch:st:CH');
+ ok(JSON.stringify(p)===before,'reading the offer writes nothing, so declining it changes nothing');
+ const f=blankProfile('fetter'); f.practice.chal=[{id:'ch:cf:Fear',did:run(full)}];
+ ok(achMaintenance(f,'ch:cf:Fear')===null,'a fetter challenge has no recipe in the data and is offered none, rather than an invented one');
+ p.practice.chal=[{id:'ch:st:CH',did:run(full+60)}];
+ ok(chalLevelKept(p,'ch:st:CH')===CHAL_LEVELS&&!achSettle(p,NOW).marks.some(x=>/^lv:[6-9]/.test(x.k)),'sixty more days: still five, and no sixth level is ever owed');
+ ok(achSettle(p,NOW).marks.filter(x=>/^lv:/.test(x.k)).length===CHAL_LEVELS,'one badge a level, five in all, never a second set');
+}
+
 g('AVF-22 · the monthly look answers continue, adjust or complete, and complete never comes due again');
 {
  const {avatarBlank,avatarDue,avatarDaysLeft,avatarReview,avatarComplete,avatarDone,AV_MONTH}=E;

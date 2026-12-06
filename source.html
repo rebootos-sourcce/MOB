@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4185 8960ea44 2026-12-06 10:41"><head><meta charset="utf-8">
+<html lang="en" data-build="v4187 b3010799 2026-12-06 10:49"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -59276,6 +59276,25 @@ function achMerge(had,came){
   out.enrol=(b.enrol||[]).concat((a.enrol||[]).filter(function(x){return !ids[x.id];}));}
  var v=achValidate(errs,out,'achieve');
  return errs.length?came:v;}
+/* ============================================================
+   AFTER THE FIFTH LEVEL, ONE RECIPE TO KEEP IT, ca-16. A challenge ends at
+   its fifth level: no sixth level, no second badge. What a person can be
+   offered then is a way to keep the work going, and the one route the
+   product has for that is a recipe put on the week through ritRecipeAdd,
+   the same press as the station card's own Add (ui/ritual.js).
+
+   achMaintenance answers one recipe ritual id once a challenge's kept level
+   is five, or null. A station's is the first of its teacher's recipes
+   (recipeOf, engine/data/teachers_recipes.js), in the order the recipe
+   table carries them. A saboteur or a fetter challenge has no recipe in the
+   data, so it is offered nothing rather than an invented one: the gap is
+   named, not filled. Reading the offer writes nothing, so declining it,
+   by not pressing, changes nothing.
+   ============================================================ */
+function achMaintenance(p,id){
+ if(chalLevelKept(p,id)<CHAL_LEVELS)return null;
+ var r=xwOf(id);
+ return (r&&r.label==='challenge'&&Array.isArray(r.recipe)&&r.recipe.length)?r.recipe[0]:null;}
 if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
  XW_LABELS:XW_LABELS, XW_RESEARCH:XW_RESEARCH, xwRows:xwRows, xwOf:xwOf, xwIsChallenge:xwIsChallenge,
  xwSabId:xwSabId, xwFetterId:xwFetterId, xwStationId:xwStationId, xwStationKeys:xwStationKeys,
@@ -59302,7 +59321,9 @@ if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
  /* the one read, ca-14 */
  achMarkLive:achMarkLive, achievementsRead:achievementsRead,
  /* every mark holds, ca-15 */
- achMarkSource:achMarkSource, achMerge:achMerge});
+ achMarkSource:achMarkSource, achMerge:achMerge,
+ /* after the fifth level, ca-16 */
+ achMaintenance:achMaintenance});
 
 try{window.__at&&window.__at('engine/achieve.js');}catch(e){}
 /* ============================================================
@@ -111612,9 +111633,19 @@ function clChalHtml(k,open){
    +bt('pause','Pause')+bt('complete','Complete');
   else if(st==='paused')acts=bt('resume','Resume')+bt('complete','Complete');
   else acts=bt('enrol','Take it on');}
+ /* AFTER THE FIFTH LEVEL, ONE RECIPE TO KEEP IT (ca-16, achMaintenance).
+    The same press as the recipe rows below, ritRecipeAdd through data-clrc,
+    and On your ritual once it is on the week. Not pressing is declining,
+    and declining writes nothing. */
+ var mt=(typeof achMaintenance==='function')?achMaintenance(CURP,id):null, keep='';
+ if(mt&&typeof ritOwn==='function'&&ritOwn()&&typeof recipeRitual==='function'){
+  var f=recipeRitual(mt);
+  if(f){var s=recipeSteps(f.ritual,ritFor(compute()).tier), on=s.steps.length?ritTcxActive(s.steps,today):null;
+   keep=on?'<button type="button" class="btn cl-mk" data-clgo="rit" aria-label="'+esc(f.ritual.nm)+' is on your ritual. Open the Ritual page">On your ritual</button>'
+    :s.steps.length?'<button type="button" class="btn pri cl-mk" data-clrc="'+esc(mt)+'" aria-label="Keep it going: add '+esc(f.ritual.nm)+' to your ritual">Keep it going</button>':'';}}
  return '<div class="cl-sec">The challenge</div>'
   +'<div class="cl-mks">'+ritLevelHtml('st:'+k,seatCol(b))+'</div>'
-  +(acts?'<div class="cl-mks">'+acts+'</div>':'');}
+  +(acts||keep?'<div class="cl-mks">'+keep+acts+'</div>':'');}
 /* ONE PRESS ON THE CHALLENGE, onto the record. The clSeal posture. */
 var CL_ENROL_SAID={enrol:'Taken on.', pause:'Paused. Every day you did is kept.',
  resume:'Resumed.', complete:'Completed. Every level you reached stays.'};
@@ -134842,5 +134873,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="010170853"></div>
+<div id="eof" hidden data-len="010173016"></div>
 </body></html>

@@ -2425,9 +2425,19 @@ function clChalHtml(k,open){
    +bt('pause','Pause')+bt('complete','Complete');
   else if(st==='paused')acts=bt('resume','Resume')+bt('complete','Complete');
   else acts=bt('enrol','Take it on');}
+ /* AFTER THE FIFTH LEVEL, ONE RECIPE TO KEEP IT (ca-16, achMaintenance).
+    The same press as the recipe rows below, ritRecipeAdd through data-clrc,
+    and On your ritual once it is on the week. Not pressing is declining,
+    and declining writes nothing. */
+ var mt=(typeof achMaintenance==='function')?achMaintenance(CURP,id):null, keep='';
+ if(mt&&typeof ritOwn==='function'&&ritOwn()&&typeof recipeRitual==='function'){
+  var f=recipeRitual(mt);
+  if(f){var s=recipeSteps(f.ritual,ritFor(compute()).tier), on=s.steps.length?ritTcxActive(s.steps,today):null;
+   keep=on?'<button type="button" class="btn cl-mk" data-clgo="rit" aria-label="'+esc(f.ritual.nm)+' is on your ritual. Open the Ritual page">On your ritual</button>'
+    :s.steps.length?'<button type="button" class="btn pri cl-mk" data-clrc="'+esc(mt)+'" aria-label="Keep it going: add '+esc(f.ritual.nm)+' to your ritual">Keep it going</button>':'';}}
  return '<div class="cl-sec">The challenge</div>'
   +'<div class="cl-mks">'+ritLevelHtml('st:'+k,seatCol(b))+'</div>'
-  +(acts?'<div class="cl-mks">'+acts+'</div>':'');}
+  +(acts||keep?'<div class="cl-mks">'+keep+acts+'</div>':'');}
 /* ONE PRESS ON THE CHALLENGE, onto the record. The clSeal posture. */
 var CL_ENROL_SAID={enrol:'Taken on.', pause:'Paused. Every day you did is kept.',
  resume:'Resumed.', complete:'Completed. Every level you reached stays.'};

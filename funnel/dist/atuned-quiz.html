@@ -45837,6 +45837,25 @@ function achMerge(had,came){
   out.enrol=(b.enrol||[]).concat((a.enrol||[]).filter(function(x){return !ids[x.id];}));}
  var v=achValidate(errs,out,'achieve');
  return errs.length?came:v;}
+/* ============================================================
+   AFTER THE FIFTH LEVEL, ONE RECIPE TO KEEP IT, ca-16. A challenge ends at
+   its fifth level: no sixth level, no second badge. What a person can be
+   offered then is a way to keep the work going, and the one route the
+   product has for that is a recipe put on the week through ritRecipeAdd,
+   the same press as the station card's own Add (ui/ritual.js).
+
+   achMaintenance answers one recipe ritual id once a challenge's kept level
+   is five, or null. A station's is the first of its teacher's recipes
+   (recipeOf, engine/data/teachers_recipes.js), in the order the recipe
+   table carries them. A saboteur or a fetter challenge has no recipe in the
+   data, so it is offered nothing rather than an invented one: the gap is
+   named, not filled. Reading the offer writes nothing, so declining it,
+   by not pressing, changes nothing.
+   ============================================================ */
+function achMaintenance(p,id){
+ if(chalLevelKept(p,id)<CHAL_LEVELS)return null;
+ var r=xwOf(id);
+ return (r&&r.label==='challenge'&&Array.isArray(r.recipe)&&r.recipe.length)?r.recipe[0]:null;}
 if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
  XW_LABELS:XW_LABELS, XW_RESEARCH:XW_RESEARCH, xwRows:xwRows, xwOf:xwOf, xwIsChallenge:xwIsChallenge,
  xwSabId:xwSabId, xwFetterId:xwFetterId, xwStationId:xwStationId, xwStationKeys:xwStationKeys,
@@ -45863,7 +45882,9 @@ if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
  /* the one read, ca-14 */
  achMarkLive:achMarkLive, achievementsRead:achievementsRead,
  /* every mark holds, ca-15 */
- achMarkSource:achMarkSource, achMerge:achMerge});
+ achMarkSource:achMarkSource, achMerge:achMerge,
+ /* after the fifth level, ca-16 */
+ achMaintenance:achMaintenance});
 /* ============================================================
    THE FUNNEL/QUIZ SELF-REPORT STATEMENTS. The pre-account quiz asks one
    first-person statement per law, per archetype and per self-reported
