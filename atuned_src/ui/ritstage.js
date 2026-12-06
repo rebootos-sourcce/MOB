@@ -131,7 +131,7 @@ function ritSuggest(st){
     day all work unchanged; x.re carries the reframe so the card's face can
     be its short name (ritBankCard). A practice another read already offers
     takes this as a second reason, never a second card, add's own rule.
-    Behind SRC_REFRAME_LIVE until he has read the six lines. */
+    Behind SRC_REFRAME_LIVE, on since 6 December (engine/sourceai.js). */
  if(typeof SRC_REFRAME_LIVE!=='undefined'&&SRC_REFRAME_LIVE&&typeof srcReframeCalled==='function'){
   srcReframeCalled((CURP&&CURP.story&&CURP.story.entries)||[]).forEach(function(R){
    if(actKey[R.pr]||!ritPr(R.pr))return;

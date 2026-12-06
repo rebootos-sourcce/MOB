@@ -394,9 +394,10 @@ if(require.main===module)(async()=>{
     keeps them through a reload, a behaviour found once calls for nothing,
     found twice across two entries it calls for its reframe, and the card
     wears the reframe as its face with the line on the name's hover and in
-    the pop-up. And it ships OFF: SRC_REFRAME_LIVE is false in the build
-    until he has read the six lines, so the first checks hold that no card
-    is drawn as shipped, and the rest switch it on inside this page only.
+    the pop-up. It shipped OFF until 6 December and ships ON since his
+    "Stand it up" (engine/sourceai.js), so the first check holds it on as
+    shipped, and the off checks now switch it off inside this page only and
+    put back what shipped.
     Expected names and lines are read off SRC_REFRAME, the table, never off
     the card under test. ---- */
  for(const [W,H] of [[1600,1000],[390,844]]){
@@ -405,18 +406,18 @@ if(require.main===module)(async()=>{
   const RESET=()=>{loadP(0); CURP.rituals=[]; CURP.history=[]; ritPlanPut([]); CURP.practice.sched=[];
    try{STORE.set('atuned-ritual-more','{}');}catch(e){}
    CURP.story=CURP.story||{}; CURP.story.entries=[]; RIT.sel={}; RIT.order=[]; RIT.add=false; RIT.edit=null;};
-  const a=await pg.evaluate((RESET)=>{eval('('+RESET+')')();
+  const a=await pg.evaluate((RESET)=>{eval('('+RESET+')')(); const shipped=SRC_REFRAME_LIVE;
    ST_TEXT='I kept putting it off again, the whole week.'; ST_PARSED=parseStory(ST_TEXT); stCommit();
    const one=JSON.parse(JSON.stringify(CURP.story.entries));
-   setTab(TAB.RITUAL); ritRender();
+   setTab(TAB.RITUAL); SRC_REFRAME_LIVE=false; ritRender();
    const offOne=(RIT.sug||[]).some(x=>x.re);
    SRC_REFRAME_LIVE=true; ritRender();
    const onOne=(RIT.sug||[]).some(x=>x.re);
-   SRC_REFRAME_LIVE=false;
+   SRC_REFRAME_LIVE=shipped;
    ST_TEXT='I put it off until Friday and then I put it off again.'; ST_PARSED=parseStory(ST_TEXT); stCommit();
    const saved=pSave();
-   return {live:SRC_REFRAME_LIVE, one, offOne, onOne, saved, ents:CURP.story.entries.map(e=>e.behave||null)};},RESET.toString());
-  ok(a.live===false,'RW15: '+tag+'the build ships with SRC_REFRAME_LIVE off, held for his yes on the six lines');
+   return {live:shipped, one, offOne, onOne, saved, ents:CURP.story.entries.map(e=>e.behave||null)};},RESET.toString());
+  ok(a.live===true,'RW15: '+tag+'the build ships with SRC_REFRAME_LIVE on, his 6 December "Stand it up"');
   ok(a.one.length===1&&JSON.stringify(a.one[0].behave)==='{"delay":1}'&&!/putting/.test(JSON.stringify(a.one[0].behave)),
    'RW15: '+tag+'the commit keeps the behaviour by kind and count, never the words: '+JSON.stringify(a.one.map(e=>e.behave)));
   ok(!a.offOne&&!a.onOne,'RW15: '+tag+'a behaviour found once calls for nothing, switched on or off');
@@ -424,9 +425,9 @@ if(require.main===module)(async()=>{
   await pg.reload({waitUntil:'load'}); await booted(pg); await pg.waitForTimeout(300);
   /* a reload drops what open() injected, so a mutant goes in again */
   if(MUT&&MUTANTS[MUT])await pg.evaluate(MUTANTS[MUT]);
-  const b=await pg.evaluate(()=>{loadP(0);
+  const b=await pg.evaluate(()=>{loadP(0); const shipped=SRC_REFRAME_LIVE;
    const ents=(CURP.story.entries||[]).map(e=>e.behave||null);
-   RIT.sel={}; RIT.order=[]; RIT.add=false; RIT.edit=null; setTab(TAB.RITUAL); ritRender();
+   RIT.sel={}; RIT.order=[]; RIT.add=false; RIT.edit=null; setTab(TAB.RITUAL); SRC_REFRAME_LIVE=false; ritRender();
    const off={re:(RIT.sug||[]).some(x=>x.re), face:[...document.querySelectorAll('#rit .rv-sug [data-act="bank"]')].map(e=>e.textContent)};
    SRC_REFRAME_LIVE=true; ritRender();
    const R=SRC_REFRAME.delay, P=PRACTICE.filter(p=>p.k===R.pr)[0];
@@ -444,7 +445,7 @@ if(require.main===module)(async()=>{
    const j=(RIT.sug||[]).findIndex(x=>x.re&&x.re.behave==='delay');
    const yes=document.querySelector('#rit .rv-sug .rv-sg1[data-i="'+j+'"] .rv-yes'); if(yes)yes.click();
    const added=ritPlans().some(p=>p.steps[0]===R.pr&&ritActive(p,ritToday0()));
-   SRC_REFRAME_LIVE=false;
+   SRC_REFRAME_LIVE=shipped;
    return {ents, off, card, pop, added, R, P:P&&{nm:P.nm,min:P.min}};});
   ok(JSON.stringify(b.ents)==='[{"delay":1},{"delay":2}]','RW15: '+tag+'after a reload the record still carries both counts, so the boundary took them: '+JSON.stringify(b.ents));
   ok(!b.off.re&&b.off.face.indexOf(b.R.to)<0,'RW15: '+tag+'found three times but switched off, no reframe card is drawn: '+JSON.stringify(b.off.face));

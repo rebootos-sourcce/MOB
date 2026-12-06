@@ -685,8 +685,15 @@ var SRC_REFRAME={
    record already keeps the counts while it is off, so the first entry he
    approves on is not the first one counted. tests/ritweek.js RW13 and RW14
    turn it on inside the page to prove the card, and RW13 also holds it off
-   in the build as shipped. */
-var SRC_REFRAME_LIVE=false;
+   in the build as shipped.
+
+   OVERRIDDEN, 6 December: on. His words: "I don't want you to ask me any
+   questions. Stand it up. If there's any issues at the end, we'll review it
+   online." That is the yes this switch waited for, given as his standing
+   6 December ruling that he catches a pick live on atuned.world rather than
+   in a message first. The six lines above are unchanged; RW15 now holds the
+   card on as shipped and still proves it off by turning it off in the page. */
+var SRC_REFRAME_LIVE=true;
 /* each behaviour as a phrase a line can open on, the reason the card gives:
    "Pulling away is in your journal 2 times." Keyed by SRC_BEHAVE_ORDER and
    never a seventh, the same rule as the table above. */

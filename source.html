@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4157 aa86f20f 2026-12-06 07:11"><head><meta charset="utf-8">
+<html lang="en" data-build="v4157 9d82c2fa 2026-12-06 07:16"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -46243,8 +46243,15 @@ var SRC_REFRAME={
    record already keeps the counts while it is off, so the first entry he
    approves on is not the first one counted. tests/ritweek.js RW13 and RW14
    turn it on inside the page to prove the card, and RW13 also holds it off
-   in the build as shipped. */
-var SRC_REFRAME_LIVE=false;
+   in the build as shipped.
+
+   OVERRIDDEN, 6 December: on. His words: "I don't want you to ask me any
+   questions. Stand it up. If there's any issues at the end, we'll review it
+   online." That is the yes this switch waited for, given as his standing
+   6 December ruling that he catches a pick live on atuned.world rather than
+   in a message first. The six lines above are unchanged; RW15 now holds the
+   card on as shipped and still proves it off by turning it off in the page. */
+var SRC_REFRAME_LIVE=true;
 /* each behaviour as a phrase a line can open on, the reason the card gives:
    "Pulling away is in your journal 2 times." Keyed by SRC_BEHAVE_ORDER and
    never a seventh, the same rule as the table above. */
@@ -104448,7 +104455,7 @@ function ritSuggest(st){
     day all work unchanged; x.re carries the reframe so the card's face can
     be its short name (ritBankCard). A practice another read already offers
     takes this as a second reason, never a second card, add's own rule.
-    Behind SRC_REFRAME_LIVE until he has read the six lines. */
+    Behind SRC_REFRAME_LIVE, on since 6 December (engine/sourceai.js). */
  if(typeof SRC_REFRAME_LIVE!=='undefined'&&SRC_REFRAME_LIVE&&typeof srcReframeCalled==='function'){
   srcReframeCalled((CURP&&CURP.story&&CURP.story.entries)||[]).forEach(function(R){
    if(actKey[R.pr]||!ritPr(R.pr))return;
@@ -133347,5 +133354,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="010021111"></div>
+<div id="eof" hidden data-len="010021577"></div>
 </body></html>

@@ -8621,7 +8621,7 @@ g('BK1 · an entry keeps which behaviours it said, and the journal counts them, 
  ok(SRC_BEHAVE_ORDER.every(k=>typeof SRC_BEHAVE_SAY[k]==='string')&&Object.keys(SRC_BEHAVE_SAY).length===SRC_BEHAVE_ORDER.length,
   'every behaviour has its phrase and there is no phrase for a behaviour the reader cannot see');
  ok(srcReframeWhy({behave:'withdrawal',n:3})==='Pulling away is in your journal 3 times.','the reason opens on the behaviour and says the count');
- ok(SRC_REFRAME_LIVE===false,'the card stays off until he has read the six lines, SRC_REFRAME_LIVE in engine/sourceai.js');
+ ok(SRC_REFRAME_LIVE===true,'the card is on as shipped since his 6 December "Stand it up", SRC_REFRAME_LIVE in engine/sourceai.js');
  /* the boundary */
  ok(ENT_KEYS.indexOf('behave')>=0&&OB_NEVER.indexOf('behave')<0,'an entry may carry behave, and it does not meet the outbox deny list');
  const base=saveProfile(blankProfile('behave')), now=new Date().toISOString();
