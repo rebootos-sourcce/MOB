@@ -356,6 +356,58 @@ function achEnrol(p,id,act,now){
 function chalMarkRefusal(p,id){
  var e=achEnrolOf(p,id);
  return e&&(e.st==='paused'||e.st==='done')?e.st:null;}
+/* ============================================================
+   ONE READ OF EVERY TARGET, ca-14. achievementsRead(p, o) answers, for every
+   row of the XW table labelled challenge or legacy mark, where the person
+   stands with it: state is available, active or earned, and sub is paused
+   or held or null. Alias and research only rows are never targets, so they
+   are never in it. The Achievements page (Phase 2) and the Compass card
+   read this one projection rather than each working it out.
+
+   held is the climb's own coherence gate read against the kept high mark:
+   a station whose number today's coherence is under, opened by the highest
+   coherence the person has stood at. Nothing goes down (DESIGN-teachers.md
+   6d), so a held station is still open; held only says it is the high mark
+   holding it there. o.cq is today's coherence, from the caller; without it
+   nothing can be held and none is.
+
+   NO COUNT AGAINST A TOTAL. It answers a list of targets, each with its own
+   state, and no figure of how many of how many: no total, no share, no n of
+   n. A level is the level a ring shows, never a level out of five on a
+   surface. Pure and host free; the caller passes the moment.
+   ============================================================ */
+/* the ladder's own test, live, never reading a receipt, so a reader (and
+   later settle, ca-15) can ask what is true now without asking itself */
+function achMarkLive(p,now){
+ var l=ledgerRead(p,now), s=streakRead(p,now), out=[];
+ MARKS.forEach(function(m){var ok=false; try{ok=!!m.t(l,s,p);}catch(e){ok=false;} if(ok)out.push(m);});
+ return out;}
+function achievementsRead(p,o){
+ o=o||{};
+ var now=o.now||Date.now(), cq=(typeof o.cq==='number'&&isFinite(o.cq))?o.cq:null;
+ var hi=Math.max(achHi(p),cq===null?0:cq), seals=achSeals(p), live=null, out=[];
+ var rows={}; chalRows(p).forEach(function(r){rows[r.id]=r;});
+ xwRows().forEach(function(r){
+  if(r.label!=='challenge'&&r.label!=='legacy mark')return;
+  var t={id:r.id, kind:r.kind, label:r.label, nm:r.nm, seat:r.seat, state:'available', sub:null};
+  if(r.label==='challenge'){
+   var e=achEnrolOf(p,r.id), row=rows[r.id]||null, kept=chalLevelKept(p,r.id);
+   t.level=kept; t.levelNow=chalLevel(row,achRuleOf(p,r.id)); t.taken=e?e.st:null;
+   if(kept>=CHAL_LEVELS)t.state='earned';
+   else if((e&&e.st!=='done')||kept>0||(row&&row.did.length))t.state='active';
+   if(e&&e.st==='paused')t.sub='paused';
+   if(r.kind==='station'){
+    t.open=hi>=r.gate.at;
+    if(t.sub===null&&cq!==null&&cq<r.gate.at&&hi>=r.gate.at)t.sub='held';}}
+  else if(r.kind==='mark'){
+   if(live===null){live={}; achMarkLive(p,now).forEach(function(m){live[m.k]=1;});}
+   if(live[r.id.slice(5)]||achHas(p,r.id))t.state='earned';}
+  else if(r.kind==='seal'){
+   var whole=function(sid){var d=seals[sid.slice(6)]; return !!(d&&d.rel&&d.rit&&d.aff);};
+   if(r.gate.of.length&&r.gate.of.every(whole))t.state='earned';
+   else if(r.gate.of.some(function(sid){return !!seals[sid.slice(6)];}))t.state='active';}
+  out.push(t);});
+ return out;}
 if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
  XW_LABELS:XW_LABELS, XW_RESEARCH:XW_RESEARCH, xwRows:xwRows, xwOf:xwOf, xwIsChallenge:xwIsChallenge,
  xwSabId:xwSabId, xwFetterId:xwFetterId, xwStationId:xwStationId, xwStationKeys:xwStationKeys,
@@ -378,4 +430,6 @@ if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
  achCqNow:achCqNow, achHiOf:achHiOf,
  /* taking a challenge on, ca-13 */
  ACH_ENROL_ST:ACH_ENROL_ST, ACH_ACTS:ACH_ACTS, achEnrolOf:achEnrolOf, achEnrolCheck:achEnrolCheck,
- achEnrol:achEnrol, chalMarkRefusal:chalMarkRefusal});
+ achEnrol:achEnrol, chalMarkRefusal:chalMarkRefusal,
+ /* the one read, ca-14 */
+ achMarkLive:achMarkLive, achievementsRead:achievementsRead});

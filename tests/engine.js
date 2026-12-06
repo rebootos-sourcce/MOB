@@ -14517,6 +14517,43 @@ g('CA-13 · take it on, pause, resume, complete: on the record, by a press only,
  ok(ap.ok&&JSON.stringify(ap.achieve.enrol)===JSON.stringify(p.achieve.enrol),'a receipt written never changes what was taken on');
 }
 
+g('CA-14 · achievementsRead: every target once, with state and substate, and never a count against a total');
+{
+ const {achievementsRead,xwRows,achEnrol,CHAL_RULES,CHAL_RULE,blankProfile,pracDay,POLE_UNLOCK}=E;
+ const NOW=Date.parse('2026-12-05T12:00:00Z'), T=CHAL_RULES[CHAL_RULE], today=pracDay(NOW);
+ const run=n=>Array.from({length:n},(_,i)=>today-n+1+i);
+ const want=xwRows().filter(r=>r.label==='challenge'||r.label==='legacy mark').map(r=>r.id);
+ const b=blankProfile('targets'), A=achievementsRead(b,{now:NOW});
+ ok(Array.isArray(A)&&JSON.stringify(A.map(t=>t.id))===JSON.stringify(want),'every challenge and legacy mark is a target, once, in the XW order');
+ ok(!A.some(t=>t.label==='alias'||t.label==='research only'),'no alias and nothing research only is ever a target');
+ ok(A.every(t=>['available','active','earned'].indexOf(t.state)>=0&&[null,'paused','held'].indexOf(t.sub)>=0),'every state and substate is one of the named ones');
+ ok(A.filter(t=>t.label==='challenge').every(t=>t.state==='available'&&t.level===0),'a blank record: every challenge available, level 0');
+ const NEVER=/^(total|count|n|of|share|pct|percent|left|remaining|max)$/;
+ ok(A.every(t=>Object.keys(t).every(k=>!NEVER.test(k)))&&!A.some(t=>'of' in t),'no target carries a total, a share or a how many of how many');
+ const at=(p,id,o)=>achievementsRead(p,Object.assign({now:NOW},o||{})).find(t=>t.id===id);
+ const p=blankProfile('states'); p.practice.chal=[{id:'ch:cf:Fear',did:run(3)},{id:'ch:cf:Sad',did:run(T[T.length-1])}];
+ ok(at(p,'ch:cf:Fear').state==='active'&&at(p,'ch:cf:Fear').level===0,'days under way, short of a level: active');
+ ok(at(p,'ch:cf:Sad').state==='earned'&&at(p,'ch:cf:Sad').level===5,'the fifth level: earned');
+ p.achieve=achEnrol(p,'ch:st:CH','enrol',NOW).achieve;
+ ok(at(p,'ch:st:CH').state==='active'&&at(p,'ch:st:CH').taken==='on','taken on with no day yet: active');
+ p.achieve=achEnrol(p,'ch:st:CH','pause',NOW).achieve;
+ ok(at(p,'ch:st:CH').sub==='paused','paused reads as its substate');
+ /* held: the climb's own gate on the kept high mark */
+ const h=blankProfile('held'); h.achieve={v:1,marks:[],hi:POLE_UNLOCK.CH+5};
+ ok(at(h,'ch:st:CH',{cq:POLE_UNLOCK.CH-5}).sub==='held'&&at(h,'ch:st:CH',{cq:POLE_UNLOCK.CH-5}).open===true,'a station today\'s coherence is under, opened by the high mark: open, and held');
+ ok(at(h,'ch:st:CH',{cq:POLE_UNLOCK.CH+1}).sub===null,'over its gate today it is not held');
+ ok(at(h,'ch:st:CH').sub===null,'with no reading from the caller nothing is held');
+ ok(at(blankProfile('x'),'ch:st:CH',{cq:0}).open===false,'a station never reached is not open');
+ /* marks and seals */
+ const m=blankProfile('marks'); m.rituals=[{t:new Date(NOW).toISOString(),done:true,min:5}];
+ ok(at(m,'mark:first').state==='earned'&&at(m,'mark:week').state==='available','a mark whose test reads true is earned, one that does not is available');
+ const s=blankProfile('seals'), root=xwRows().find(r=>r.id==='seal:Root');
+ s.achieve={v:1,marks:['rel','rit','aff'].map(x=>({k:'seal:CH:'+x,at:null,v:1,ev:['press:'+x]}))};
+ ok(at(s,'seal:Root').state===(root.gate.of.length===1?'earned':'active'),'a turn with one teacher sealed of several is active, not earned');
+ s.achieve.marks=[].concat(...root.gate.of.map(id=>['rel','rit','aff'].map(x=>({k:'seal:'+id.slice(6)+':'+x,at:null,v:1,ev:['press:'+x]}))));
+ ok(at(s,'seal:Root').state==='earned','every teacher on the turn sealed: earned');
+}
+
 g('AVF-22 · the monthly look answers continue, adjust or complete, and complete never comes due again');
 {
  const {avatarBlank,avatarDue,avatarDaysLeft,avatarReview,avatarComplete,avatarDone,AV_MONTH}=E;
