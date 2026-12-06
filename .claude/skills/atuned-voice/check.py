@@ -235,10 +235,13 @@ NOT_COPY = (
      'and every line is copy again'),
 )
 NOT_COPY_ROUTES = {
-    # RECDEPTH and RECDEPTH_SCOPED leave their files only through the four
+    # RECDEPTH and RECDEPTH_SCOPED leave their files only through the three
     # lookups in engine/depthreg.js, which call each other and nothing else.
+    # The graph join asks depthRegHas, which reads DEPTH_KEYS (keys and a
+    # state, engine/data/depthkeys.js) and neither table, so a graph reader
+    # is not a reader of the drafts' text; depthRegOf is.
     # RECDEPTH had no route at all until 6 December, when the one registry
-    # lookup for both depth tables was added; it is the same four names for
+    # lookup for both depth tables was added; it is the same three names for
     # both, so the two tables are held one way. A caller of any of them under
     # atuned_src lapses both rules, by design: that caller is the first
     # reader, and it has to be named here with a reason. tests/recdepth.js
@@ -247,14 +250,12 @@ NOT_COPY_ROUTES = {
         ('depthRegTables', 'the depth tables this build carries, read by the '
          'three below'),
         ('depthRegCollide', 'the keys carried by two tables, for the gate'),
-        ('depthRegHas', 'whether a key has a record'),
         ('depthRegOf', 'one whole record by its key, a copy, marked draft'),
     ),
     'RECDEPTH_SCOPED': (
         ('depthRegTables', 'the depth tables this build carries, read by the '
          'three below'),
         ('depthRegCollide', 'the keys carried by two tables, for the gate'),
-        ('depthRegHas', 'whether a key has a record'),
         ('depthRegOf', 'one whole record by its key, a copy, marked draft'),
     ),
     'PATTERN96': (

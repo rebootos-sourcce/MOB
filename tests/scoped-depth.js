@@ -78,7 +78,10 @@ assert(!Object.keys(all).some(id=>id.startsWith('node:')||/^sab:S\d/.test(id)),'
  * now reach the engine as RECDEPTH_SCOPED (tools/build-recdepth-scoped.js),
  * so a file edited without a rebuild, or a record the engine looks up as
  * anything but a draft, fails here by name. */
-const gen=require(path.join(root,'tools/build-recdepth-scoped.js')).build();
+const genMod=require(path.join(root,'tools/build-recdepth-scoped.js')),gen=genMod.build();
+assert(fs.readFileSync(path.join(root,'atuned_src/engine/data/depthkeys.js'),'utf8')===genMod.buildKeys(gen.all),
+ 'engine/data/depthkeys.js is stale against the two depth tables: run node tools/build-recdepth-scoped.js and rebuild');
+for(const id of Object.keys(all))assert(table('depthRegState('+JSON.stringify(id)+')')==='draft',`${id}: DEPTH_KEYS does not carry it as a draft`);
 assert(fs.readFileSync(path.join(root,'atuned_src/engine/data/recdepth_scoped.js'),'utf8')===gen.text,
  'engine/data/recdepth_scoped.js is stale against records/depth/: run node tools/build-recdepth-scoped.js and rebuild');
 const engKeys=Object.keys(table('RECDEPTH_SCOPED')).sort();

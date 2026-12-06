@@ -863,6 +863,7 @@ Added 29 November 2026, on the owner's word that canon.json's content should all
 ```text
 canon
 law
+depth
 ```
 
 - `canon`: one row or key of canon.json, the owner's register file, held whole in `engine/data/canonrec.js` (`CANON_REC`) under an id made of its part and its own key, such as `saboteurs/Avoider` or `nodes/12`. `traceCanonJoin` (`engine/canonrec.js`) puts a record in a graph that has been read, wherever the record describes a node that graph already holds, and at no other time.
@@ -870,6 +871,8 @@ law
 A canon node is always `known`: its existence is a fact about a table, as an address's is. It is refused at every door all the same, the public add functions, `traceApply`, `validateTrace` and the stored layer, because it is joined on every read and a stored copy would be a second answer. `traceFromRecord` does not make one, so nothing a day is grounded on holds one, and a day may not cite one.
 
 - `law`: added 6 December 2026, on the owner's 27 November plan for the wisdom school ("a record for each law, then wire the records into the graph"). One of HARM's universal laws, by its code (`E01` on), held as a cited record in `engine/data/lawrec.js` (`LAWREC`). `traceLawJoin` (`engine/lawrec.js`) puts a law in a graph that has been read where an existing table says a node is about it: a story whose words carry the law's cue in the story cue table, a domain of the law's own name, and, through `traceCanonJoin`, canon.json's row for the same law. Always `known`, refused at every door, never made by `traceFromRecord`, for the same reasons as `canon`.
+
+- `depth`: added 6 December 2026, on the owner's order that the four depth records be reachable from the graph, parent to child, so a reading can walk a cascade through them. One depth record from `RECDEPTH` (`engine/data/recdepth.js`, the child fetters and named saboteurs) or `RECDEPTH_SCOPED` (`engine/data/recdepth_scoped.js`, generated from `records/depth/`), by the key `tools/records.js` gives it, such as `axis:Fear`, `sab:S06`, `over:S.root.Fear` or `hcx:Collapse`. `traceDepthJoin` (`engine/depthreg.js`) puts one in a graph that has been read beside the address, fetter or rung it is the record of, and `traceDepthCascade` walks the chain and the climb above it naming the record at each step. The node carries `state` and `draft`, and every record is a draft today. The id is checked against `DEPTH_KEYS` (`engine/data/depthkeys.js`, keys and states only), so the graph never reads a record's text; that is reached only through `depthRegOf`. Always `known`, refused at every door, never made by `traceFromRecord`, for the same reasons as `canon`.
 
 ---
 
@@ -936,9 +939,16 @@ domain associated_with canon
 story associated_with law
 domain associated_with law
 law associated_with canon
+pattern associated_with depth
+saboteur associated_with depth
+hyper_complex associated_with depth
+super_complex associated_with depth
+mask associated_with depth
+archetype associated_with depth
+domain associated_with depth
 ```
 
-The edge is `known` from an address or a fetter, which are rows of a table, and `inferred` from a rung, because every edge that touches a rung is. Of a law's three edges, added 6 December, two are `inferred`, the story edge because it is the sniffer's read of the entry's words and the domain edge because it touches a rung, and the canon edge is `known`, because it joins two rows of two tables that the generator matched by number and name. A join is made by identity through the codes, never by a near miss: a complex joins only the complex the reading paired from the same two saboteurs.
+The edge is `known` from an address or a fetter, which are rows of a table, and `inferred` from a rung, because every edge that touches a rung is. Of a law's three edges, added 6 December, two are `inferred`, the story edge because it is the sniffer's read of the entry's words and the domain edge because it touches a rung, and the canon edge is `known`, because it joins two rows of two tables that the generator matched by number and name. A join is made by identity through the codes, never by a near miss: a complex joins only the complex the reading paired from the same two saboteurs. A depth record, added 6 December, is joined the same way, by the registry key the codes give the node (a saboteur by its SABDEF or cluster code, a hyper complex by its family, its overshoot by the family FAM_POLE poles it from, a descent step by the name the descent ties to the rung); a complex has no depth record because the registry holds none.
 
 ---
 

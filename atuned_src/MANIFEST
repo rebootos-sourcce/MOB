@@ -35,6 +35,7 @@ engine/data/canonrec.js
 engine/data/lawrec.js
 engine/data/recdepth.js
 engine/data/recdepth_scoped.js
+engine/data/depthkeys.js
 engine/data/codes.js
 engine/data/safe.js
 engine/pct.js

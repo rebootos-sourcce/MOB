@@ -31,11 +31,22 @@
    for, so a caller that prints one cannot print it as canon without reading
    past a field named draft. Today no record anywhere is approved.
 
-   NOTHING READS THIS YET. No renderer, no reading and no number calls it.
-   It is not joined into the trace graph: a draft node beside the canon and
-   law nodes (engine/canonrec.js, engine/lawrec.js) would be read by every
-   consumer of the graph, Insight included, and whether an unapproved draft
-   may reach a reading at all is the owner's call, not this file's.
+   JOINED TO THE GRAPH, BY KEY ONLY. 6 December, on the owner's order that
+   the depth records be reachable from the graph, parent to child, so Insight
+   can read a cascade through them. traceDepthJoin(g) puts a depth node beside
+   each address, fetter or rung of a read graph that has a record, the way
+   traceCanonJoin and traceLawJoin put canon and law nodes there, and
+   traceDepthCascade(g,key) walks the chain and the climb above it (TRACE_RULES,
+   pattern to saboteur to complex to hyper complex to super complex to mask to
+   archetype to domain to character) and names the depth record at each step.
+   Both hand on keys and a draft or approved state read off DEPTH_KEYS
+   (engine/data/depthkeys.js), never a record's text. The text leaves only
+   through depthRegOf, which the voice gate holds as the tables' route: the
+   first surface that calls it is the first reader of the drafts, and is named
+   there with a reason before it ships.
+
+   NO SURFACE CALLS EITHER YET. Insight's own text is another seat's change
+   (R03); this is what it builds on.
    ============================================================ */
 
 /* the depth tables this build carries, in the order a key is looked for */
@@ -52,14 +63,19 @@ function depthRegCollide(){
  depthRegTables().forEach(function(x){Object.keys(x.t).forEach(function(k){
   if(DR_OWN(seen,k)&&out.indexOf(k)<0)out.push(k); seen[k]=1;});});
  return out;}
+/* whether a key has a record, and its state, read off DEPTH_KEYS so the
+   graph can ask without reading either table */
 function depthRegHas(key){
- return typeof key==='string'&&depthRegTables().some(function(x){return DR_OWN(x.t,key);});}
+ return typeof key==='string'&&typeof DEPTH_KEYS!=='undefined'&&DR_OWN(DEPTH_KEYS,key);}
+function depthRegState(key){ return depthRegHas(key)?DEPTH_KEYS[key]:null; }
 /* a record by its key, a copy, with where it came from and whether it is a
    draft beside it, or null. The first table holding the key answers; a key
    in two is refused by the gate before it ever ships. */
 function depthRegOf(key){
- if(!depthRegHas(key))return null;
- var x=depthRegTables().filter(function(x){return DR_OWN(x.t,key);})[0], r=x.t[key];
+ if(typeof key!=='string')return null;
+ var x=depthRegTables().filter(function(x){return DR_OWN(x.t,key);})[0];
+ if(!x)return null;
+ var r=x.t[key];
  var approved=r.ownerApproved===true&&r.reviewState==='owner-approved'&&!!r.approvedBy&&!!r.approvedOn;
  return {key:key, table:x.nm, nm:typeof r.nm==='string'?r.nm:null,
   reviewState:r.reviewState, approved:approved, draft:!approved,
@@ -79,3 +95,67 @@ function depthRegKeyOf(o){
  if(typeof o.named==='string')
   return DESCENT.some(function(d){return d.nm===o.named;})?'descent:'+o.named:null;
  return null;}
+
+/* the depth keys of one node of a read graph, most specific first. A
+   hyper complex tied to a descent step (trace.js traceDescentOf writes
+   descent on the node) has both records, its family's and its step's; the
+   named super complex has only its step's. A complex has none: the
+   registry's inventory holds no complex. */
+function depthKeysOfNode(n){
+ if(!n||typeof n.id!=='string')return [];
+ var k=[], add=function(x){if(x&&depthRegHas(x)&&k.indexOf(x)<0)k.push(x);};
+ if(n.type==='pattern'){var m=/^fetter:(.+)$/.exec(n.id); add(m?'axis:'+m[1]:'node:'+n.id);}
+ else if(n.type==='saboteur')add(depthRegKeyOf({kind:'sab',nm:n.id,over:!!n.over}));
+ else if(n.type==='hyper_complex'){add(depthRegKeyOf({kind:'hy',nm:n.id,over:!!n.over})); if(n.descent)add('descent:'+n.descent);}
+ else if(n.type==='super_complex'){if(n.named)add('descent:'+n.id); else if(n.descent)add('descent:'+n.descent);}
+ else if(n.type==='mask')add('mask:'+n.id);
+ else if(n.type==='archetype')add('arch:'+n.id);
+ else if(n.type==='domain')add('dom:'+n.id);
+ return k;}
+/* traceDepthJoin(g) puts every depth record that is the record of a node of
+   g in g, joined to it: <node> associated_with depth:<key>. It mutates the
+   graph it is handed and nothing else, never throws, and answers {ok, depth,
+   edges, refused}. A second call adds nothing. The edge is known from an
+   address or a fetter, which are rows of the address table, and inferred
+   from a rung, the rule traceEdgeAdd already holds for canon. */
+function traceDepthJoin(g){
+ var res={ok:false, depth:0, edges:0, refused:[]};
+ if(!traceIsGraph(g)){res.why='there is no graph to join'; return res;}
+ var ix=traceIx(g);
+ g.nodes.filter(function(n){return n.type!=='depth';}).slice().forEach(function(n){
+  depthKeysOfNode(n).forEach(function(key){
+   var st=depthRegState(key);
+   var r=traceNodeAdd(g,ix,'depth',key,'known',{derived:true, state:st, draft:st!=='approved'});
+   if(!r.ok){res.refused.push({node:traceKey('depth',key), why:r.why}); return;}
+   if(r.added)res.depth++;
+   var from=traceKey(n.type,n.id);
+   var e=traceEdgeAdd(g,ix,from,'associated_with',r.key,n.type==='pattern'?'known':'inferred',{nocycle:true, attrs:{derived:true,
+    why:'the '+(st==='approved'?'owner approved':'draft')+' depth record of this '+n.type.replace('_',' ')+', keyed by identity. A description, not a reading of the person'}});
+   if(!e.ok)res.refused.push({edge:from+' associated_with '+r.key, why:e.why});
+   else if(e.added)res.edges++;});});
+ g.nodes.sort(function(a,b){var x=traceKey(a.type,a.id), y=traceKey(b.type,b.id); return x<y?-1:x>y?1:0;});
+ g.edges.sort(function(a,b){
+  var x=a.from+'|'+a.edge+'|'+a.to+'|'+a.src, y=b.from+'|'+b.edge+'|'+b.to+'|'+b.src;
+  return x<y?-1:x>y?1:0;});
+ res.ok=true;
+ return res;}
+/* traceDepthCascade(g,key): from one node of a joined graph, the climb up
+   (each parent, by the derived supports edges the chain and TRACE_ABOVE
+   write) and the fall down (each child), every step with the depth records
+   joined to it. Keys and states only. Breadth first, nearest step first,
+   each node once. Answers null for a node the graph does not hold. */
+function traceDepthCascade(g,key){
+ if(!traceIsGraph(g)||typeof key!=='string')return null;
+ var ix=traceIx(g); if(!ix.node[key])return null;
+ var depthOf=function(k){return g.edges.filter(function(e){return e.from===k&&e.edge==='associated_with'&&/^depth:/.test(e.to);})
+  .map(function(e){var id=e.to.slice(6); return {key:id, state:depthRegState(id)};});};
+ var walk=function(up){
+  var seen={}, out=[], q=[{k:key,d:0}]; seen[key]=1;
+  for(var i=0;i<q.length;i++){
+   g.edges.forEach(function(e){
+    if(e.edge!=='supports'||e.derived!==true)return;
+    var next=up?(e.from===q[i].k?e.to:null):(e.to===q[i].k?e.from:null);
+    if(!next||seen[next])return; seen[next]=1;
+    q.push({k:next,d:q[i].d+1}); out.push({key:next, step:q[i].d+1, depth:depthOf(next)});});}
+  return out;};
+ return {key:key, depth:depthOf(key), up:walk(true), down:walk(false)};}

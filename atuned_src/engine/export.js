@@ -542,7 +542,8 @@ if(typeof module!=='undefined'&&module.exports){
      tests/recdepth.js RD4 already held for RECDEPTH: both are reached only
      through these lookups, which say draft on every answer. */
                   depthRegTables:depthRegTables, depthRegCollide:depthRegCollide,
-                  depthRegHas:depthRegHas, depthRegOf:depthRegOf, depthRegKeyOf:depthRegKeyOf,
+                  depthRegHas:depthRegHas, depthRegState:depthRegState, depthRegOf:depthRegOf, depthRegKeyOf:depthRegKeyOf,
+                  depthKeysOfNode:depthKeysOfNode, traceDepthJoin:traceDepthJoin, traceDepthCascade:traceDepthCascade,
   /* util */      clamp:clamp, leaves:(typeof leaves==='function'?leaves:null)
  };
 }

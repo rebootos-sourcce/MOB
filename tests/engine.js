@@ -14802,6 +14802,27 @@ g('DEPTH-REG · a reading entry finds its depth record by identity, and every an
  const full=E.depthRegOf('zz:probe'); delete T['zz:probe'];
  ok(half.draft&&!half.approved&&full.approved&&!full.draft&&!E.depthRegHas('zz:probe'),
   'ownerApproved true alone still answers draft; with the owner-approved state, a name and a date it answers approved');
+ /* THE GRAPH, 6 December. Joined on a read beside each address, fetter and
+    rung of the roster's own graphs, by key, every one a draft, and the
+    cascade walks parent to child through the same supports edges the chain
+    and the climb above it write */
+ let refused=0, nodes=0, notDraft=0, wrongEdge=0, again=0, reachedRung=0, cascades=0, cascadeHits=0;
+ const kinds2=new Set();
+ PEOPLE.forEach((p,i)=>{const r=runs[i]; r.rec='dr:'+p.nm;
+  const gr=E.traceFromRecord({id:'dr:'+p.nm},[],r), j=E.traceDepthJoin(gr);
+  refused+=j.refused.length;
+  gr.nodes.filter(n=>n.type==='depth').forEach(n=>{nodes++; kinds2.add(n.id.split(':')[0]); if(n.draft!==true||n.state!=='draft'||n.src!=='known')notDraft++;});
+  gr.edges.filter(e=>/^depth:/.test(e.to)).forEach(e=>{if(e.edge!=='associated_with')wrongEdge++; if(!/^pattern:/.test(e.from))reachedRung++;});
+  const j2=E.traceDepthJoin(gr); again+=j2.depth+j2.edges;
+  gr.nodes.filter(n=>n.type==='saboteur').forEach(n=>{const c=E.traceDepthCascade(gr,'saboteur:'+n.id); cascades++;
+   if(c&&c.depth.length&&c.up.some(x=>x.depth.length))cascadeHits++;});});
+ ok(nodes>0&&refused===0,'the roster\'s graphs take '+nodes+' depth nodes and refuse none, '+refused);
+ ok(notDraft===0&&wrongEdge===0,'every depth node is known and says draft, and every edge to one is associated_with, never supports');
+ ok(again===0,'a second join adds nothing');
+ ok(['axis','sab','hcx','arch','dom','mask'].every(k=>kinds2.has(k))&&reachedRung>0,'fetters, saboteurs, hyper complexes, masks, archetypes and domains all reach their records: '+[...kinds2].sort().join(' '));
+ ok(cascadeHits>0,'from a saboteur the cascade climbs to a parent that carries its own depth record, on '+cascadeHits+' of '+cascades);
+ ok(E.traceDepthCascade(null,'x')===null&&E.traceDepthJoin(null).ok===false&&E.depthKeysOfNode({type:'complex',id:'A + B'}).length===0,
+  'no graph answers null or not ok, and a complex has no depth record');
 }
 
 console.log('\n===== '+P+' passed, '+F+' failed, '+XF+' expected red =====');

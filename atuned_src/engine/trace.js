@@ -157,7 +157,14 @@ var TRACE_DERIVED=TRACE_CHAIN.concat(TRACE_ABOVE);
    name and canon.json's row for it. Reference for the same reasons a canon
    record is: its existence is a fact about a table, so it is known, and it
    is joined on every read, so it is refused at every door. */
-var TRACE_REFERENCE=['canon','law'];
+/* AND A DEPTH RECORD, 6 December (engine/depthreg.js): a four depth draft
+   from RECDEPTH or RECDEPTH_SCOPED, keyed the way tools/records.js keys it,
+   joined on a read to the address, fetter or rung it is the record of. Every
+   one is a draft and the node says so (draft, on the node itself), so a
+   consumer that walks to one cannot take it for canon without reading past
+   that field. Reference for the same reasons: its existence is a fact about a
+   table, and a stored copy would be a second answer. */
+var TRACE_REFERENCE=['canon','law','depth'];
 /* TDD section 16, exactly: its first block, the types that may be added,
    then the chain, the rungs above it and the reference block. */
 var TRACE_NODE_TYPES=['story','impression','pattern','goal','behavior','protocol',
@@ -271,6 +278,15 @@ var TRACE_RULES=[
  ['story','associated_with','law','16, reference only: the entry\'s words carry a cue of this law, LAWCUE'],
  ['domain','associated_with','law','16, reference only: the law of the same name as this domain, HARM'],
  ['law','associated_with','canon','16, reference only: canon.json\'s row for this law'],
+ /* the depth records, 6 December (engine/depthreg.js). associated_with for
+    the same reason again: a draft describing a rung is not evidence for it */
+ ['pattern','associated_with','depth','16, reference only: the depth draft of this fetter'],
+ ['saboteur','associated_with','depth','16, reference only: the depth draft of this saboteur or its overshoot'],
+ ['hyper_complex','associated_with','depth','16, reference only: the depth draft of this family, its overshoot, or its descent step'],
+ ['super_complex','associated_with','depth','16, reference only: the depth draft of the named descent step'],
+ ['mask','associated_with','depth','16, reference only: the depth draft of this mask'],
+ ['archetype','associated_with','depth','16, reference only: the depth draft of this archetype'],
+ ['domain','associated_with','depth','16, reference only: the depth draft of this domain'],
  /* section 12 and 13: observation and the somatic state */
  ['practice_event','produces','observation','12, source observation'],
  ['observation','supports','evidence','12, source observation'],
@@ -474,6 +490,7 @@ function traceNodeWhy(type,id,src){
  if(TRACE_REFERENCE.indexOf(type)>=0){
   if(src!=='known')return traceKey(type,id)+' is a row of the '+type+' records, so it is known, not '+src;
   if(type==='law'){if(typeof lawRecHas!=='function'||!lawRecHas(id))return id+' is not one of the law records';}
+  else if(type==='depth'){if(typeof depthRegHas!=='function'||!depthRegHas(id))return id+' is not one of the depth records';}
   else if(typeof canonRecHas!=='function'||!canonRecHas(id))return id+' is not one of the canon records';}
  return null;}
 
