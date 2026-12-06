@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4162 3e69d3be 2026-12-06 07:28"><head><meta charset="utf-8">
+<html lang="en" data-build="v4171 08df2abd 2026-12-06 08:57"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -8530,6 +8530,23 @@ body.tab-analytics:has(#ana) #lcol{display:none}
 .ana-tm-cell:hover .ana-tm-hl{opacity:.07}
 .ana-tm-ring{position:absolute;inset:0;border:2px solid var(--accent);opacity:0;pointer-events:none}
 .ana-tm-cell.on .ana-tm-ring{opacity:1}
+/* A9, THE PRESS HAS TO SHOW BEFORE IT IS MADE. TASKS.md parked this on one
+   look from him: the squares were doors, and nothing on them said so but a
+   7 percent white wash on hover that a muted fill swallows. A press is a
+   ring now, in ink and thinner than the accent ring a chosen square wears,
+   so pointing at a square and having chosen it never read the same. :active
+   is the moment of the press itself. The first view's cue is the pulse below
+   and not a line of text: tests/nocaption.js fails on a hint printed under a
+   box, and the ruling of 27 November says why. */
+.ana-tm-cell:hover:not(.on) .ana-tm-ring,.ana-tm-cell:focus-visible:not(.on) .ana-tm-ring{
+ opacity:1;border-width:1.5px;border-color:color-mix(in srgb,var(--ink) 60%,transparent)}
+.ana-tm-cell:active .ana-tm-hl{opacity:.14}
+/* ONCE A SESSION, the heaviest square in each box rings twice and stops, so a
+   phone, which has no hover, is shown the same promise the pointer is */
+@keyframes anaTmCue{0%,100%{opacity:0}25%,45%{opacity:.9}35%{opacity:.35}}
+/* a pointer on a cued square wins: the hover ring above, not the pulse */
+.ana-tm-cell.cue:not(.on):not(:hover) .ana-tm-ring{border-width:1.5px;border-color:var(--ink);
+ animation:anaTmCue 1.6s var(--ease-out) var(--cue-d,.35s) 1}
 /* the receipt: lit from a hover or a focus in the Insight rail, the cell's
    own colour and never the accent, which is the press's own */
 .ana-tm-lit{position:absolute;inset:0;border:2px solid var(--lc,transparent);opacity:0;pointer-events:none;
@@ -8544,6 +8561,10 @@ body.tab-analytics:has(#ana) #lcol{display:none}
 .ana-tm-v{position:relative;font-family:var(--num);color:var(--ink);opacity:.72;font-size:11px;
  font-variant-numeric:tabular-nums;font-style:normal;
  paint-order:stroke;stroke:var(--panel-2);stroke-width:3px;stroke-linejoin:round}
+/* the share, A3: second, quieter than the amount above it, and led by the
+   toggle's own ring so it is never a bare second number with no key */
+.ana-tm-v2{display:inline-flex;align-items:center;gap:3px;opacity:.6}
+.ana-tm-v2 .ana-tm-ic{stroke-width:1.8}
 .ana-tm-mark{position:absolute;top:4px;right:4px;width:9px;height:9px;border-radius:50%;
  border:1.6px solid;background:var(--sunk);pointer-events:none}
 .ana-tm-mark.sel{border-color:var(--ink)}
@@ -8556,7 +8577,8 @@ body.tab-analytics:has(#ana) #lcol{display:none}
 .ins-idt[data-src]{border-radius:4px;cursor:default;
  transition:color var(--t-micro) var(--ease-out),background-color var(--t-micro) var(--ease-out)}
 .ins-idt[data-src].lit{background:color-mix(in srgb,var(--lc) 22%,transparent);box-shadow:inset 0 -1.5px 0 var(--lc)}
-@media (prefers-reduced-motion:reduce){.ana-tm-cell,.ana-tm-chev,.ana-tm-head{transition:none}}
+@media (prefers-reduced-motion:reduce){.ana-tm-cell,.ana-tm-chev,.ana-tm-head{transition:none}
+ .ana-tm-cell.cue .ana-tm-ring{animation:none}}
 
 /* ============================================================
    DRILL
@@ -12689,6 +12711,15 @@ body.quiet .sp-pulse,body.rm .sp-pulse{display:none}
 .rb2-nd>i{position:absolute;left:-2px;top:-5px;bottom:-5px;width:4px;border-radius:2px;background:var(--ink);
  box-shadow:0 0 0 2px var(--panel)}
 .rb2-gh>i{position:absolute;left:-1px;top:2px;bottom:2px;width:2px;border-radius:1px;background:var(--ink);opacity:.35}
+/* THE SHADOW'S PULL (rbPullSeg, ui/component.js). Stripes in the DQ end's own
+   colour, so the stretch reads as the shadow's and not as a second fill, and
+   the hollow mark where expression lands is a ring, not a bar: icons here are
+   ring and never fill, and a second solid mark would read as a second figure
+   on a pair that prints one. */
+.rb2-t>i.rb2-pl{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--rc) 70%,transparent) 0 2px,transparent 2px 5px);
+ border-top:1px solid color-mix(in srgb,var(--rc) 55%,transparent);border-bottom:1px solid color-mix(in srgb,var(--rc) 55%,transparent)}
+.rb2-ex>i{position:absolute;left:-5px;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;
+ border:2px solid var(--rc);background:var(--panel);box-sizing:border-box}
 .rb2.off .rb2-t>i.rb2-h{opacity:.07}
 .rb2.off .rb2-v{color:var(--dim)}
 .rb2.off .rb2-p .rb-ic{color:var(--dim);opacity:1}
@@ -25937,6 +25968,14 @@ var PCT_KIND={
     The range is the definition, nought of them to all of them. */
  portion:   {lo:0, hi:1, src:'ui/knowledge.js', find:'Math.round(lit/all.length*100)',
              say:'how many of a set, against the whole set'},
+ /* ui/analytics.js anaTmShare, A3: one square's amount over what every
+    square in its box adds up to, for the masks, the nine axes and the seven
+    points. Not portion above, which is a count of members: this divides the
+    amounts themselves, so a mask twice as heavy is twice the share. Named
+    boxshare and not share, because share was the soul map's own retired
+    kind and tests/engine.js holds that it stays retired. */
+ boxshare:  {lo:0, hi:1, src:'ui/analytics.js', find:'var tot=out.reduce(function(a,it){return a+Math.max(0,it.v||0);},0);',
+             say:'one item\'s share of everything in its box added up'},
  /* charfield.js:60, how closed a seat reads on the Character page, a smooth
     step clamped to nought and one */
  closed:    {lo:0, hi:1, src:'engine/charfield.js', find:'function charSmooth(a,b,v){var t=clamp((v-a)/(b-a),0,1);',
@@ -36196,7 +36235,11 @@ function pNew(name){ var p=blankProfile(name); PROFILES.push(p); CURP=p; pPersis
 function pSave(){ if(!CURP)return false; saveProfile(CURP);
  if(PROFILES.indexOf(CURP)<0){ SAVE_OK=false; SAVE_ERR='NotARecord'; return false; }
  var tl0=tlHold(CURP); tlTry(CURP,tl0);
- if(!pPersist()){ tlBack(CURP,tl0); return false; }
+ /* and the receipts due, in this same single write (engine/achieve.js,
+    ca-10), put back with the week if the write is refused */
+ var ac0=(typeof achHold==='function')?achHold(CURP):undefined;
+ if(typeof achTry==='function')achTry(CURP,Date.now(),{cq:achCqNow()});
+ if(!pPersist()){ tlBack(CURP,tl0); if(typeof achBack==='function')achBack(CURP,ac0); return false; }
  return true; }
 /* the timeline as it stood, for a refused write to put back. Rows are
    replaced whole by tlCapture and never written into, so the list's copy is
@@ -36228,7 +36271,7 @@ function pSnap(){ if(!CURP)return false;
    row so a later retry cannot silently save a phantom duplicate. */
 function pSaveSnap(){
  if(!CURP)return false;
- var history=null, n=null, tl0=null;
+ var history=null, n=null, tl0=null, ac0=null, acHeld=false;
  try{
   saveProfile(CURP);
   if(PROFILES.indexOf(CURP)<0){ SAVE_OK=false; SAVE_ERR='NotARecord'; return false; }
@@ -36238,11 +36281,15 @@ function pSaveSnap(){
   history.push(row);
   /* and the week's row, pSave's reason, in this same single write */
   tl0=tlHold(CURP); tlTry(CURP,tl0);
-  if(!pPersist()){ history.length=n; tlBack(CURP,tl0); tl0=null; return false; }
+  /* and the receipts due, pSave's reason (engine/achieve.js, ca-10) */
+  if(typeof achTry==='function'){ ac0=achHold(CURP); acHeld=true; achTry(CURP,Date.now(),{cq:achCqNow()}); }
+  if(!pPersist()){ history.length=n; tlBack(CURP,tl0); tl0=null;
+   if(acHeld){ achBack(CURP,ac0); acHeld=false; } return false; }
   return true;
  }catch(e){
   if(history&&n!==null)history.length=n;
   if(tl0!==null)tlBack(CURP,tl0);
+  if(acHeld)achBack(CURP,ac0);
   SAVE_OK=false; SAVE_ERR=(e&&e.name)||'error';
   return false;
  }
@@ -37433,6 +37480,13 @@ function validateProfile(o,ctx){
     exactly as it went in. */
  if(o.relhit!==undefined&&o.relhit!==null)
   p.relhit=relHitValidate(errs,o.relhit,'relhit',{stored:stored});
+ /* THE RECEIPTS, through their own boundary (achValidate, engine/
+    achieve.js, ca-10), for the hit log's reason: a key not named here is
+    dropped at the next boot, and a dropped receipt is a mark gone dark,
+    which his D04 rules out. Not in the blank, so an older record reads back
+    exactly as it went in. A score under any of its names is refused there. */
+ if(o.achieve!==undefined&&o.achieve!==null)
+  p.achieve=achValidate(errs,o.achieve,'achieve');
  /* THE TIMELINE'S WEEKS, through their own boundary (tlValidate, engine/
     capture.js), for the reason the hit log above gives: a key this function
     does not name is dropped, and pStore runs every stored record through here
@@ -58190,6 +58244,272 @@ try{window.__at&&window.__at('engine/capture.js');}catch(e){}
 
    Pure, host free, and the caller passes the moment.
    ============================================================ */
+/* ============================================================
+   RECEIPTS, ca-10. A mark that never goes dark has to be written down,
+   because a read of the record cannot keep it: a level is read off done
+   days and a day can be taken back, a state mark is read off an axis and an
+   axis can fall back. His D04 in the V3 handoff says an earned mark stays
+   lit. So the moment a thing is earned it is written once, as a receipt on
+   p.achieve.marks, keyed by what was earned, and never removed.
+
+   HARVESTED FROM PR 259's progress.js, the receipt half only: a blank, a
+   boundary, an append only apply, a settle that writes what is due, and a
+   why that says whether each piece of evidence is still on the record. Not
+   ported, on the board's word (ca-10): its regrouping of the mark families
+   into quarters, its point rates and its entity catalogue. Its function
+   names are not ported either. progressBlank, progressValidate,
+   progressApply, progressSettle and progressWhy are the points ledger's
+   (engine/progress.js, p.progress, another seat's module), so the same
+   five are achBlank, achValidate, achApply, achSettle and achWhy here, on
+   a field of their own. A receipt is never a point and nothing here pays.
+
+   A RECEIPT is {k, at, v, ev}:
+     k   what was earned, one of the kinds in achKind below
+     at  when, as an ISO stamp, or null when the record cannot say. A
+         crossing is dated only when the day it happened is the day it is
+         written; a receipt written later for something already true says
+         null rather than invent a moment (PR 259's rule, kept)
+     v   the rule version it was earned under, so a later rule never
+         rewrites one already written
+     ev  the evidence ids, which achWhy reads back as present, removed or
+         legacy. ACH_LEGACY marks a receipt moved off the browser (ca-12).
+
+   ADDITIVE AND ABSENT UNTIL WRITTEN. Not in blankProfile, so a record from
+   before this reads back exactly as it went in, and the field appears on the
+   first save that has something to write. Refused by name at
+   validateProfile. Outside undo by construction: undoState names the
+   fields it keeps and this is not one of them, so an undo can never take a
+   receipt back.
+   ============================================================ */
+var ACH_V=1;
+var ACH_CAP=4000, ACH_EV_CAP=64;
+var ACH_LEGACY='legacy:browser';
+/* a score is not held by this record, under any of its usual names */
+var ACH_NEVER=['points','balance','total','score','count','level','userId','user_id'];
+var ACH_KEYS=['v','marks'];
+var ACH_RKEYS=['k','at','v','ev'];
+function achBlank(){return {v:ACH_V, marks:[]};}
+function achIso(x){return typeof x==='string'&&!isNaN(Date.parse(x));}
+/* what a receipt key names. Every kind is checked against the live table
+   it names, so a key for a mark nobody defines is refused, not kept. */
+function achKind(k){
+ if(typeof k!=='string'||k.length>120)return null;
+ var m;
+ if((m=/^mark:(.+)$/.exec(k)))
+  return (typeof MARKS!=='undefined'&&MARKS.some(function(x){return x.k===m[1];}))?'mark':null;
+ if((m=/^lv:([1-9]):(ch:.+)$/.exec(k))){
+  var e=[]; practiceChalCheck(e,'id',{id:m[2], did:[]});
+  return (+m[1]<=CHAL_LEVELS&&!e.length)?'level':null;}
+ if((m=/^seal:([A-Z]{2}):(rel|rit|aff)$/.exec(k)))
+  return xwIsChallenge(xwStationId(m[1]))?'seal':null;
+ return null;}
+/* THE BOUNDARY. Called by validateProfile into its errs, so one bad receipt
+   refuses the record and pImport stays atomic. Nothing is clamped. */
+function achValidate(errs,o,path){
+ path=path||'achieve';
+ var out=achBlank();
+ if(!o||typeof o!=='object'||Array.isArray(o)){errs.push(path+' is not an object'); return out;}
+ Object.keys(o).forEach(function(k){
+  if(ACH_NEVER.indexOf(k)>=0)errs.push(path+'.'+k+' is not held by this record: a receipt is kept, never a score');
+  else if(ACH_KEYS.indexOf(k)<0)errs.push(path+' may not carry '+k);});
+ if(!(Number.isInteger(o.v)&&o.v>=1&&o.v<=ACH_V))errs.push(path+'.v is not a version this build reads: '+JSON.stringify(o.v));
+ /* the climb's high mark, ca-12: a coherence, so 0 to 100, and never clamped */
+ if(o.hi!==undefined){
+  if(typeof o.hi==='number'&&isFinite(o.hi)&&o.hi>=0&&o.hi<=100)out.hi=o.hi;
+  else errs.push(path+'.hi is not a coherence from 0 to 100: '+JSON.stringify(o.hi));}
+ if(!Array.isArray(o.marks)){errs.push(path+'.marks is not a list'); return out;}
+ if(o.marks.length>ACH_CAP){errs.push(path+'.marks holds '+o.marks.length+', more than '+ACH_CAP); return out;}
+ var seen={};
+ o.marks.forEach(function(x,i){
+  var at=path+'.marks['+i+']';
+  if(!x||typeof x!=='object'||Array.isArray(x)){errs.push(at+' is not a receipt'); return;}
+  var bad=Object.keys(x).filter(function(k){return ACH_RKEYS.indexOf(k)<0;});
+  if(bad.length){errs.push(at+' may not carry '+bad.join(', ')); return;}
+  if(!achKind(x.k)){errs.push(at+'.k names nothing that can be earned: '+JSON.stringify(x.k)); return;}
+  if(seen[x.k]){errs.push(at+'.k is written twice: '+x.k); return;}
+  if(!(x.at===null||achIso(x.at))){errs.push(at+'.at is not a date or null'); return;}
+  if(!(Number.isInteger(x.v)&&x.v>=1)){errs.push(at+'.v is not a rule version'); return;}
+  if(!(Array.isArray(x.ev)&&x.ev.length<=ACH_EV_CAP&&x.ev.every(function(s){return typeof s==='string'&&s.length>0&&s.length<=120;}))){
+   errs.push(at+'.ev is not a list of evidence ids, '+ACH_EV_CAP+' at most'); return;}
+  seen[x.k]=1;
+  out.marks.push({k:x.k, at:x.at, v:x.v, ev:x.ev.slice()});});
+ return out;}
+/* THE ONE WRITE, pure and append only: the record's receipts with the new
+   ones after them, both through the boundary. There is no remove path, and
+   a key already written is refused rather than written again. */
+function achApply(p,add){
+ var errs=[], old=achValidate(errs,(p&&p.achieve)||achBlank(),'achieve');
+ var a=add||{};
+ Object.keys(a).forEach(function(k){if(k!=='marks'&&k!=='hi')errs.push('an addition may not carry '+k);});
+ if(a.marks!==undefined&&!Array.isArray(a.marks))errs.push('an addition\'s marks is not a list');
+ if(errs.length)return {ok:false, errs:errs};
+ var next={v:ACH_V, marks:old.marks.concat(a.marks||[])};
+ /* the high mark only rises: an addition below it leaves it where it is */
+ if(old.hi!==undefined||a.hi!==undefined)next.hi=Math.max(old.hi||0,typeof a.hi==='number'?a.hi:0);
+ var v=achValidate(errs,next,'achieve');
+ return errs.length?{ok:false, errs:errs}:{ok:true, achieve:v};}
+/* has the record a receipt for k */
+function achHas(p,k){
+ var m=p&&p.achieve&&p.achieve.marks;
+ return Array.isArray(m)&&m.some(function(x){return x&&x.k===k;});}
+/* WHAT IS DUE. Each source reads the record and answers the receipts it
+   owes that are not written yet; settle runs them all. A source is added by
+   the task that earns its kind (levels, ca-11; marks, ca-15), so this list
+   is the whole of what can write a receipt on a save. */
+var ACH_SOURCES=[];
+function achSettle(p,now,o){
+ var have={}, out=[];
+ ((p&&p.achieve&&p.achieve.marks)||[]).forEach(function(x){if(x)have[x.k]=1;});
+ ACH_SOURCES.forEach(function(src){
+  src(p,now,have).forEach(function(x){if(!have[x.k]){have[x.k]=1; out.push(x);}});});
+ var add={marks:out};
+ /* and the climb's high mark, raised to today's coherence when it is
+    higher (ca-12); o.cq is the caller's reading, never computed here */
+ if(o&&typeof o.cq==='number'&&isFinite(o.cq)&&achHiOf(o.cq)>achHi(p))add.hi=achHiOf(o.cq);
+ return add;}
+/* WHY A RECEIPT IS THERE. Each evidence id read back against the record as
+   it stands: present, removed (the receipt stays, and says so rather than
+   hiding it), or legacy for a mark moved off the browser with no evidence
+   to point at. ACH_EVIDENCE answers one id; a kind adds its own prefix. */
+var ACH_EVIDENCE={};
+function achWhy(p,k,now){
+ var r=((p&&p.achieve&&p.achieve.marks)||[]).filter(function(x){return x&&x.k===k;})[0];
+ if(!r)return {kind:null, receipt:null, rows:[]};
+ return {kind:achKind(k), receipt:r, rows:r.ev.map(function(id){
+  if(id===ACH_LEGACY)return {id:id, status:'legacy'};
+  var pre=id.split(':')[0], f=ACH_EVIDENCE[pre];
+  return {id:id, status:f?(f(p,id,now)?'present':'removed'):'removed'};})};}
+/* THE SAVE'S SEAM, the timeline's posture (tlHold, tlTry, tlBack in
+   engine/schema.js): pSave and pSaveSnap hold the receipts as they were,
+   settle what is due into the record, and put them back if the write is
+   refused, so memory never holds a receipt the disk was not given. A settle
+   that throws never costs the person their write: it is put back and the
+   save goes on, and the next save settles again. Never on a worked example. */
+function achHold(p){return p?p.achieve:undefined;}
+function achBack(p,held){if(!p)return; if(held===undefined)delete p.achieve; else p.achieve=held;}
+function achTry(p,now,o){
+ if(!p||typeof p!=='object')return null;
+ if(typeof showOnly==='function'&&showOnly(p))return null;
+ var held=achHold(p);
+ try{
+  var add=achSettle(p,now||Date.now(),o);
+  if(!add.marks.length&&add.hi===undefined)return {wrote:0};
+  var r=achApply(p,add);
+  if(!r.ok){achBack(p,held); return {wrote:0, errs:r.errs};}
+  p.achieve=r.achieve; return {wrote:add.marks.length};}
+ catch(e){achBack(p,held); return null;}}
+/* ============================================================
+   A LEVEL REACHED NEVER GOES DARK, ca-11. His D04 in the V3 handoff: an
+   earned level stays lit. Until tonight a level was only read off the done
+   days, so a day taken back took the level back with it. Now the save that
+   crosses a level writes its receipt, lv:<level>:<challenge id>, and the
+   badge reads the receipt.
+
+   THE TEAM'S PICK, flagged on the board for him to catch live: the badge
+   follows the receipt and the coherence point does not. chalPoints and
+   chalLift (engine/compute.js) still read the live done days, so a day
+   taken back takes its CQ point back while the ring it lit stays lit. CQ is
+   a reading, and a reading that kept a point for a day no longer on the
+   record would be a reading of nothing. The ring is a thing he said is
+   earned and kept.
+
+   A receipt is dated only when the day that crossed the level is the day
+   it is written, which is every crossing a press makes. A level already
+   reached on an older record is written undated, never given an invented
+   moment, and its days are its evidence either way.
+   ============================================================ */
+/* the level rule a challenge reads: the current one. ca-13 pins the rule a
+   challenge was chosen under and replaces this body. */
+function achRuleOf(p,id){return CHAL_RULE;}
+function achLevelSource(p,now,have){
+ var out=[], today=pracDay(now), stamp=new Date(now).toISOString();
+ chalRows(p).forEach(function(r){
+  var rule=achRuleOf(p,r.id), at=chalAt(rule);
+  var did=r.did.filter(function(d){return pracSoon(d,today);}).sort(function(a,b){return a-b;});
+  for(var L=1;L<=chalLevelOfDays(did.length,rule);L++){
+   var k='lv:'+L+':'+r.id; if(have[k])continue;
+   var upto=did.slice(0,at[L-1]), cross=upto[upto.length-1];
+   out.push({k:k, at:cross===today?stamp:null, v:rule,
+    ev:upto.map(function(d){return 'day:'+d+':'+r.id;})});}});
+ return out;}
+ACH_SOURCES.push(achLevelSource);
+/* a day's evidence is present while that day is still on that challenge */
+ACH_EVIDENCE.day=function(p,id){
+ var m=/^day:(\d+):(ch:.+)$/.exec(id); if(!m)return false;
+ return chalRows(p).some(function(r){return r.id===m[2]&&r.did.indexOf(+m[1])>=0;});};
+/* THE LEVEL A BADGE SHOWS: the higher of the live level and the highest
+   level a receipt holds. The coherence point is never read from here. */
+function chalLevelKept(p,id){
+ var r=chalRows(p).filter(function(x){return x.id===id;})[0];
+ var lv=chalLevel(r,achRuleOf(p,id));
+ ((p&&p.achieve&&p.achieve.marks)||[]).forEach(function(x){
+  var m=x&&/^lv:([1-9]):(ch:.+)$/.exec(x.k); if(m&&m[2]===id&&+m[1]>lv)lv=+m[1];});
+ return Math.min(CHAL_LEVELS,lv);}
+/* ============================================================
+   THE CLIMB'S SEALS AND HIGH MARK, ON THE RECORD, ca-12. The Compass kept
+   both in the browser under source.climb.<id> (ui/cone.js, clKeep), so a
+   seal a person marked was gone with the browser and never travelled with
+   the record, which every other part of the practice has done since the 21
+   November ruling, "rituals travel with the record". A seal part is now a
+   receipt, seal:<teacher>:<rel|rit|aff>, and the highest coherence the
+   person has stood at is hi on the same field. Both only ever rise.
+
+   MOVED ONCE, the ritChalAdopt posture (ui/ritcal.js): clAdopt reads the
+   browser key, achAdoptClimb turns what it holds into receipts, the record
+   is saved, and only once that save has landed is the key taken off the
+   device. An imported seal is undated and its evidence is ACH_LEGACY, the
+   board's rule that a legacy seal carries no invented level or date. Its
+   high mark is a coherence the board measured and stored, so it is kept as
+   the number it was.
+
+   THE HIGH MARK RISES ON THE SAVE. The board raised it on every draw and
+   wrote the browser each time; a draw that writes the record would be a
+   save inside a render. So pSave reads today's coherence (achCqNow, the
+   reading tlRowNow already takes in the same save) and settle raises hi to
+   it, floored to a tenth so a coherence just under a gate never stands a
+   person at the gate. Every coherence rise is itself a save, so the save
+   that lifts it is the save that keeps it. The board draws max(hi, today).
+   ============================================================ */
+ACH_KEYS.push('hi');
+var ACH_PARTS=['rel','rit','aff'];
+function achHi(p){var h=p&&p.achieve&&p.achieve.hi; return (typeof h==='number'&&isFinite(h))?h:0;}
+/* the seal parts a record holds, in the shape the board always read:
+   {<teacher>:{rel:true, rit:true, aff:true}} */
+function achSeals(p){
+ var out={};
+ ((p&&p.achieve&&p.achieve.marks)||[]).forEach(function(x){
+  var m=x&&/^seal:([A-Z]{2}):(rel|rit|aff)$/.exec(x.k); if(!m)return;
+  (out[m[1]]=out[m[1]]||{})[m[2]]=true;});
+ return out;}
+/* ONE SEAL PART, pressed. Pure: answers the next achieve or why not. A part
+   already marked is not written twice and answers same. */
+function achSealMark(p,k,part,now){
+ var key='seal:'+k+':'+part;
+ if(ACH_PARTS.indexOf(part)<0||achKind(key)!=='seal')return {ok:false, err:'that is not a part of a seal on the climb'};
+ if(achHas(p,key))return {ok:true, same:true, achieve:p.achieve};
+ var r=achApply(p,{marks:[{k:key, at:new Date(now||Date.now()).toISOString(), v:1, ev:['press:'+part]}]});
+ return r.ok?{ok:true, achieve:r.achieve}:{ok:false, err:r.errs.join('; ')};}
+/* a press is the person's own report, and a report does not go away */
+ACH_EVIDENCE.press=function(){return true;};
+/* WHAT A BROWSER'S CLIMB KEY BECOMES. Only what the board itself could have
+   written: a station the climb draws, a part of its seal, set true. Anything
+   else in the key is left out rather than guessed at. */
+function achAdoptClimb(p,kept){
+ var add={marks:[]};
+ if(!kept||typeof kept!=='object')return add;
+ if(typeof kept.hi==='number'&&isFinite(kept.hi)&&kept.hi>0)add.hi=Math.min(100,kept.hi);
+ var done=(kept.done&&typeof kept.done==='object')?kept.done:{};
+ Object.keys(done).forEach(function(k){
+  var d=done[k]; if(!d||typeof d!=='object')return;
+  ACH_PARTS.forEach(function(part){
+   var key='seal:'+k+':'+part;
+   if(d[part]===true&&achKind(key)==='seal'&&!achHas(p,key))add.marks.push({k:key, at:null, v:1, ev:[ACH_LEGACY]});});});
+ return add;}
+/* today's coherence for the save to raise hi to, or null on a record with
+   no reading. The same read tlRowNow makes in the same save. */
+function achCqNow(){
+ try{var r=compute(); return (r&&!r.unread&&isFinite(r.CQ))?Math.max(0,Math.min(100,r.CQ)):null;}catch(e){return null;}}
+function achHiOf(cq){return Math.floor(cq*10)/10;}
 if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
  XW_LABELS:XW_LABELS, XW_RESEARCH:XW_RESEARCH, xwRows:xwRows, xwOf:xwOf, xwIsChallenge:xwIsChallenge,
  xwSabId:xwSabId, xwFetterId:xwFetterId, xwStationId:xwStationId, xwStationKeys:xwStationKeys,
@@ -58199,7 +58519,17 @@ if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
  /* the level table, engine/practice.js (ca-01), and the hover text a gate
     holds to it */
  CHAL_RULES:CHAL_RULES, CHAL_RULE:CHAL_RULE, chalAt:chalAt, chalLevelOfDays:chalLevelOfDays,
- UNPACK_BASE:UNPACK_BASE});
+ UNPACK_BASE:UNPACK_BASE,
+ /* receipts, ca-10 */
+ ACH_V:ACH_V, ACH_CAP:ACH_CAP, ACH_LEGACY:ACH_LEGACY, ACH_NEVER:ACH_NEVER, ACH_SOURCES:ACH_SOURCES,
+ ACH_EVIDENCE:ACH_EVIDENCE, achBlank:achBlank, achKind:achKind, achValidate:achValidate,
+ achApply:achApply, achHas:achHas, achSettle:achSettle, achWhy:achWhy,
+ achHold:achHold, achBack:achBack, achTry:achTry,
+ /* level receipts, ca-11 */
+ achRuleOf:achRuleOf, achLevelSource:achLevelSource, chalLevelKept:chalLevelKept,
+ /* the climb on the record, ca-12 */
+ ACH_PARTS:ACH_PARTS, achHi:achHi, achSeals:achSeals, achSealMark:achSealMark, achAdoptClimb:achAdoptClimb,
+ achCqNow:achCqNow, achHiOf:achHiOf});
 
 try{window.__at&&window.__at('engine/achieve.js');}catch(e){}
 /* ============================================================
@@ -59434,6 +59764,7 @@ function rbPair(k,o){
   +'<span class="rb2-t" aria-hidden="true"><i class="rb2-h l"></i><i class="rb2-h r"></i>'+band
   +'<i class="rb2-fl l" style="transform:scaleX('+(Math.max(0,50-x)/50).toFixed(4)+')"></i>'
   +'<i class="rb2-fl r" style="transform:scaleX('+(Math.max(0,x-50)/50).toFixed(4)+')"></i>'
+  +rbPullSeg(o,lv)
   +'<i class="rb2-mid"></i>'
   /* THE MARKS RIDE A RAIL THAT CLIPS. Each is a layer the track's width,
      slid by a percent of itself, so at a share of 80 its box runs 80 percent
@@ -59442,8 +59773,60 @@ function rbPair(k,o){
      plus the mark's own overhang and clips the rest. */
   +(read?'<i class="rb2-ride">'
    +(drift?'<i class="rb2-hold rb2-gh" style="transform:translateX('+x.toFixed(2)+'%)"><i></i></i>':'')
+   +(rbPullW(o,lv)>=RB_PULL_RING?'<i class="rb2-hold rb2-ex" style="transform:translateX('+(x+rbPullW(o,lv)).toFixed(2)+'%)"><i></i></i>':'')
    +'<i class="rb2-hold rb2-nd" style="transform:translateX('+x.toFixed(2)+'%)"><i></i></i></i>':'')+'</span>'
   +key(L,'l')+key(R,'r')+'</span>';}
+/* ============================================================
+   THE SHADOW'S PULL, ON THE COHERENCE LINE. The board's CQ against DQ item,
+   his words, 15 November: "the counter lever to CQ is DQ... the battle is CQ
+   versus DQ... solve it for me in a simple, clean way."
+
+   The first answer swapped this whole pair for a single CQ bar and was
+   reverted the same day, because the pair's swing, drift band and ghost
+   marks are tested behaviour (tests/railmenu.js, golden.js, pct.js). The
+   systems pass of that round named the honest fix: the engine already
+   computes the contest, EX = CQ times (1 less PULL) in compute(), and shows
+   it nowhere. PULL is the lever read off the same 108 somatic points and four
+   field anchors that DQ sums, so it is DQ's own arithmetic acting on CQ, not
+   a second figure set beside it.
+
+   So the pair keeps every part it had, and gains one connected reading,
+   additive and optional: o.pull, the share of CQ the shadow holds back. A
+   striped stretch runs from the mark toward the DQ end, as long as CQ times
+   PULL on the track's own scale, and a hollow mark stands where it ends,
+   which is EX, coherence as it is expressed. Nothing invented: two lengths
+   the engine already returned. Every other pair leaves pull out and draws
+   exactly as before, and the printed figure is still the lean.
+
+   UNDER HALF A POINT IT IS NOT DRAWN. Marcus carries 99 points at a heaviest
+   of 2.51 and the lever holds back a tenth of a point; a stripe that thin is
+   a hairline that says something is there when, on this scale, nothing is.
+   Measured on the roster, 6 December: Gordon 9.8 points, Ana 10.0, Derek
+   6.2, James 5.4, Rosa, Sofia and Angela nothing.
+   ============================================================ */
+/* AND THE HOLLOW MARK WAITS FOR THREE POINTS. It is ten pixels across on a
+   track about three hundred and forty wide at both widths, so under three
+   points it lands on the solid mark and the two read as one blot: Lance 50,
+   2.9 points, measured on the 390 shot. The stripe still says the pull is
+   there; the ring arrives once it has room to stand apart. */
+var RB_PULL_RING=3;
+function rbPullW(o,lv){
+ if(!o||!o.read||!(o.pull>0))return 0;
+ var w=lv*clamp(+o.pull,0,1);
+ return w>=0.5?w:0;}
+function rbPullSeg(o,lv){
+ var w=rbPullW(o,lv); if(!w)return '';
+ return '<i class="rb2-pl" style="left:'+(100-lv).toFixed(2)+'%;width:'+w.toFixed(2)+'%"></i>';}
+/* WHAT THE STRIPE MEANS, said on the DQ end's hover and tap and never printed
+   on the rail (UNPACK EVERY SYMBOL, 27 November). Both figures are on CQ's own
+   scale, through the registry, so the sentence and the track agree: CQ where
+   the solid mark is, expression where the hollow one is. Nothing to say when
+   rbPullW draws nothing, by the same half point. */
+function pullSay(r){
+ if(!r||!r.complete||!(r.PULL>0)||r.CQ*r.PULL<0.5)return '';
+ return 'The striped stretch is the shadow’s pull: the charge you carry draws your coherence from '
+  +fmtPct('cq',r.CQ)+' down to '+fmtPct('expression',r.EX)
+  +(r.CQ*r.PULL>=RB_PULL_RING?', and the hollow mark is where it lands.':'.');}
 /* ONE CHILD EMOTION AS ITS TWO POLES, the held pattern and its coherent
    opposite, for any surface. SV17, 5 November: he has asked for this bar by
    name three times, round RF on 3 October ("two opposing forces... the
@@ -59510,6 +59893,12 @@ function rbPairPaint(m,now){
  put('.rb2-nd','nd','translateX('+x.toFixed(2)+'%)');
  put('.rb2-fl.l','fl','scaleX('+(Math.max(0,50-x)/50).toFixed(4)+')');
  put('.rb2-fl.r','fr','scaleX('+(Math.max(0,x-50)/50).toFixed(4)+')');
+ /* the pull rides the mark through the sweep, as the same share of it, so
+    the stripe and the hollow mark never sit where the reading is not */
+ if(o.pull>0){var pw=lv*clamp(+o.pull,0,1);
+  if(m.last.pl!==x.toFixed(2)+'/'+pw.toFixed(2)){m.last.pl=x.toFixed(2)+'/'+pw.toFixed(2);
+   var pl=el.querySelector('.rb2-pl'); if(pl){pl.style.left=x.toFixed(2)+'%';pl.style.width=pw.toFixed(2)+'%';}}
+  put('.rb2-ex','ex','translateX('+(x+pw).toFixed(2)+'%)');}
  if(o.L.sw){var gl=still?lv:clamp(lv+o.L.sw(S.t),0,100);
   put('.rb2-gh','gh','translateX('+(100-gl).toFixed(2)+'%)');}
  /* the figure counts out from the centre with the mark and is written as the
@@ -68006,7 +68395,28 @@ try{window.__at&&window.__at('ui/lock.js');}catch(e){}
    clock is quantised to 12 steps a second and the whole paint is skipped when
    the inputs have not moved. Reduced motion pins the clock, so it paints once
    and never again. */
-var AURA_SIG=null, AURA_OP=null, AURA_K={v:1,from:1,to:1,t0:0};
+var AURA_SIG=null, AURA_OP=null, AURA_K={v:1,from:1,to:1,t0:0}, AURA_PH={v:0,at:null};
+/* THE CENTRE OF THE WASH TAKES COHERENCE'S COLOUR. Same board item as the
+   tempo below. The centre bloom was GOLDC, the accent, for every reading, so
+   a field at CQ 12 glowed the same sky blue as one at 95 and only its size
+   and the canvas opacity differed. It now runs the core's own ramp, cqRamp,
+   which is the scale the CQ core itself is drawn on: the alarm red at the
+   floor, the neutral slate at fifty. From fifty up it blends into GOLDC and
+   reaches it at 76, which is where cqRamp itself passes through the accent,
+   so every coherent field still gets exactly the wash it had, in both
+   lightings, and the ramp's white top end, which would vanish on Lumen's
+   paper, is never used here.
+
+   ONLY ON A COMPLETE INTAKE. A partial CQ is a person coming into view and
+   counts up from nought, so reading it here would paint everyone mid intake
+   in the floor's red. benign is null for the same reason (the note in
+   drawAura below), and an incomplete reading keeps the accent it always had,
+   which is also what keeps tests/functional.js's silence probe true: a moved
+   seed changes nothing a person did not answer. */
+function auraHue(r){
+ var a=GOLDC(); if(!r||!r.complete)return a;
+ var lo=cqRamp(Math.min(50,r.CQ)), k=clamp((r.CQ-50)/26,0,1);
+ return [0,1,2].map(function(i){return Math.round(lo[i]+(a[i]-lo[i])*k);});}
 /* THE SHADOW LAYER FADES LIKE EVERY OTHER. FJ, "where are my animations":
    Shadow on the glass bar hid this canvas by a class between one frame and
    the next. Its strength is multiplied in here instead, on the layers' own
@@ -68039,10 +68449,30 @@ function drawAura(r){
     with radiance, so on screen the heaviest shadow drew the faintest wash.
     Divided by 100, the density is the same figure the DQ ring draws. */
  const reach=lerp(.20,.58,r.CQ/100), dens=clamp(r.DQ/100,0,1);
- const t=REDUCED?0:Math.round(S.t*.09*12)/12;
+ /* THE WASH BREATHES AS FAST AS THE FIELD IS DECOHERENT. The field-
+    background item on the board, 14 November, his ask: as a person becomes
+    more coherent or decoherent, the Field's background responds. The clock
+    ran at a fixed .09 of S.t for everybody, so Rosa at DQ 0 and Gordon at 55
+    drifted at the same tempo and only the density said which was which. The
+    tempo is now DQ's, the same 0 to 100 the density already reads: .054 of
+    S.t on an empty shadow, .14 on Gordon, and the swing of each corner widens
+    with it, so a heavy field moves more and further and a clear one settles.
+    It is the rule ambPaint in ui/uni.js already runs for Uni's cloud ("becomes
+    more coherent", 10 November), carried to the Field rather than invented.
+
+    The phase is accumulated, not S.t times the rate. Multiplying a running
+    clock by a rate that changes jumps every corner the moment a release moves
+    DQ; accumulating only ever moves it forward from where it was. Quantised
+    to twelve steps a second as before, so the signature still holds the paint
+    between steps, and pinned under reduced motion, so it paints once. */
+ const rate=.09*(.6+1.8*dens), swing=.03+.06*dens;
+ if(AURA_PH.at===null||REDUCED)AURA_PH.at=S.t;
+ AURA_PH.v+=Math.max(0,S.t-AURA_PH.at)*rate; AURA_PH.at=S.t;
+ const t=REDUCED?0:Math.round(AURA_PH.v*12)/12;
  const op=((LIGHT()?.16:.15)+r.radiance*.24).toFixed(2);
+ const gc=auraHue(r);
  const sig=[w,h,op,reach.toFixed(3),dens.toFixed(3),r.benign?1:0,r.darkB,
-            r.radiance.toFixed(3),LIGHT()?1:0,t].join('|');
+            r.radiance.toFixed(3),LIGHT()?1:0,t,gc.join(',')].join('|');
  /* the layer's strength goes on the element every frame and outside the
     signature, so the fade costs an opacity and never a repaint */
  AURA_OP=op; bg.style.opacity=(op*auraK()).toFixed(3);
@@ -68052,14 +68482,13 @@ function drawAura(r){
  /* the Root wash only on a read that says contracting. benign is null while
     CQ is still filling, and a partial CQ is not a reason to redden a field. */
  const warm=hx(r.benign===false?PAL.Root:PAL.Heart), lead=hx(PAL[r.darkB]);
- const gc=GOLDC();
  const gr0=bgx.createRadialGradient(w/2,h/2,0,w/2,h/2,Math.max(w,h)*reach);
  gr0.addColorStop(0,rgba(gc,.42*r.radiance));
  gr0.addColorStop(.34,rgba(gc,.12*r.radiance));
  gr0.addColorStop(1,rgba(gc,0));
  bgx.fillStyle=gr0;bgx.fillRect(0,0,w,h);
- [[.13+Math.sin(t)*.05,.19+Math.cos(t*.8)*.05],[.87+Math.cos(t*.7)*.05,.25+Math.sin(t)*.05],
-  [.09,.83+Math.sin(t*.6)*.05],[.91,.79+Math.cos(t*.9)*.05]].forEach(function(xy,i){
+ [[.13+Math.sin(t)*swing,.19+Math.cos(t*.8)*swing],[.87+Math.cos(t*.7)*swing,.25+Math.sin(t)*swing],
+  [.09,.83+Math.sin(t*.6)*swing],[.91,.79+Math.cos(t*.9)*swing]].forEach(function(xy,i){
   const c=i%2?warm:lead;
   const gr=bgx.createRadialGradient(xy[0]*w,xy[1]*h,0,xy[0]*w,xy[1]*h,Math.max(w,h)*(.28+dens*.36));
   gr.addColorStop(0,rgba(c,.40*dens));gr.addColorStop(1,rgba(c,0));
@@ -88819,10 +89248,16 @@ function anaArchItems(r){
    /* sized by the share itself here, so the twelve areas actually read as
       twelve pieces of one whole, the way the mode's own name promises */
    return {k:'arch',nm:a.nm,v:Math.max(0.4,sh*10),f:fmtPct('archshare',sh),
-    h:(ex!=null?'expressed '+fmtPct('archetype',ex):''),c:c};}
+    h:(ex!=null?'expressed '+fmtPct('archetype',ex):''),c:c,
+    s2:{ic:'expr',f:fmtPct('archetype',ex)}};}
   /* 'expr' is exactly what this chart already drew: sized by the lean,
-     which orders them, printing how fully each is expressed */
-  return {k:'arch',nm:a.nm,v:Math.max(0.4,lean*10),f:fmtPct('archetype',ex),c:c};});}
+     which orders them, printing how fully each is expressed. A3: the other
+     mode's figure rides second on the face (anaTmLabel), so the share of
+     all twelve is beside the expression without a press on the toggle. */
+  var s=share?share[i]:null;
+  return {k:'arch',nm:a.nm,v:Math.max(0.4,lean*10),f:fmtPct('archetype',ex),c:c,
+   h:(s!=null?fmtPct('archshare',s)+' of all twelve':''),
+   s2:(s!=null?{ic:'share',f:fmtPct('archshare',s)}:null)};});}
 /* THE TOGGLE ITSELF. It went in on 21 November as two labelled tabs in a
    row of their own, and lost its only caller when the treemap replaced the
    archetype circle (46cfed63), so the choice he asked to compare could no
@@ -88997,8 +89432,31 @@ function anaTmItems(r,k){
  /* NOTHING READ, SO NO FIGURE, round J13, carried from the circles: the
     cells keep the size the blueprint gives them and lose the figure. A
     domain prints no figure at all, so it has none to lose. */
- if(r.unread&&k!=='dom')out.forEach(function(it){it.f=PCT_DASH; it.un=true;});
+ if(r.unread&&k!=='dom')out.forEach(function(it){it.f=PCT_DASH; it.un=true; it.s2=null;});
+ else anaTmShare(k,out);
  return out;}
+/* THE SHARE BESIDE THE AMOUNT, A3 in TASKS.md, Alexander's review: the page
+   printed weighted amounts only, a mask's weight, an axis's held charge, a
+   point's count of held addresses, and none of them said what part of the
+   whole box that one item is. The archetypes already answer it with
+   affinityShare (anaArchItems, above); these three take the same sum over
+   their own box, so a cell reads its amount first and its share second,
+   behind the same cut ring the archetype toggle uses for "all twelve".
+   NOT FOR THE OTHER THREE, and on purpose. A domain is a selection out of the
+   blueprint and prints no figure, so a share of it would be a count dressed
+   as a percent. The chain's patterns contain each other (a complex is two
+   saboteurs), so their weights do not add up to one whole and a share would
+   count the same charge twice. A law is a reading out of ten against itself,
+   never a piece of all the laws added together. */
+var ANA_TM_SHARE={mask:'masks',axis:'axes',seat:'points'};
+function anaTmShare(k,out){
+ if(!ANA_TM_SHARE[k])return;
+ var tot=out.reduce(function(a,it){return a+Math.max(0,it.v||0);},0);
+ out.forEach(function(it){
+  var sh=tot>0?Math.max(0,it.v||0)/tot:0, f=fmtPct('boxshare',sh);
+  /* nothing held is no share, and the dash already says so on the face */
+  if(f===PCT_DASH)return;
+  it.s2={ic:'share',f:f}; it.h=f+' of all '+ANA_TM_SHARE[k];});}
 function anaTmItemsOf(r,k){
  if(k==='mask')return (r.maskRing||[]).map(function(m){
   return {nm:m.nm,v:m.w,f:fmtPct('weight',m.w),c:seatCol((m.bands||['Heart'])[0]),bands:m.bands};});
@@ -89059,15 +89517,31 @@ function anaTmLabel(it,k,w,h){
   out+=anaTmIconSvg(d,Math.max(16,Math.min(24,room*0.26)));
   if(anaTmFits(it.nm,12.5,iw))out+='<b class="ana-tm-nm">'+esc(it.nm)+'</b>';
   if(it.f!==undefined)out+='<i class="ana-tm-v">'+esc(it.f)+'</i>';
+  /* the share, A3, only where a fourth line truly fits: icon, name, amount
+     and share stack to about 80 pixels, so a cell under that keeps three
+     and the share stays on its hover with everything else */
+  if(it.s2&&room>=84)out+=anaTmShareHtml(it.s2);
  }else if(room>=32){
+  /* THE FIGURE OUTLASTS THE NAME, which the comment above always promised
+     and this branch never kept: a cell with room for one line chose the
+     name and dropped the percent. PR #199's whole finding on the bubbles,
+     his words there, "I want percents added to the bubbles", ported to the
+     squares: the name is on the cell's hover, the figure is not anywhere
+     else on the face. A domain prints no figure, so it keeps its name. */
+  var fig=it.f!==undefined, nm=anaTmFits(it.nm,11,iw)&&(!fig||room>=46);
   out+=anaTmIconSvg(d,16);
-  if(anaTmFits(it.nm,11,iw))out+='<b class="ana-tm-nm" style="font-size:11px">'+esc(it.nm)+'</b>';
+  if(nm)out+='<b class="ana-tm-nm" style="font-size:11px">'+esc(it.nm)+'</b>';
   /* 11, not 10.5: tests/design.js gate 4 holds every type at 11 or over */
-  else if(it.f!==undefined)out+='<i class="ana-tm-v" style="font-size:11px">'+esc(it.f)+'</i>';
+  if(fig)out+='<i class="ana-tm-v" style="font-size:11px">'+esc(it.f)+'</i>';
  }else{
   out+=anaTmIconSvg(d,Math.max(12,Math.min(18,room*0.6)));
  }
  return out;}
+/* the second figure wears the toggle's own mark, ANA_ARCHIC: a cut ring is
+   a share of the whole box, a plain ring is one item against itself. One
+   mark per idea, so a person who learned it on the toggle reads it here. */
+function anaTmShareHtml(s2){
+ return '<i class="ana-tm-v ana-tm-v2">'+anaTmIconSvg(ANA_ARCHIC[s2.ic],12)+esc(s2.f)+'</i>';}
 function anaTmCellHtml(k,it,L){
  var box=L[it.nm]; if(!box)return '';
  var nil=!(it.v>0), on=!!(ANA_PICK&&ANA_PICK.k===k&&ANA_PICK.nm===it.nm);
@@ -89152,8 +89626,12 @@ function anaTmHtml(r){
    resize) FLIPs every surviving cell from its last real rectangle to this
    one and draws the afterglow where one shrank. Ported timings, unchanged,
    from mockup-C-release.html's switchTo()/ghosts(). ---- */
+/* when the cue first ran, or 0 for not yet; ANA_TM_CUE_MS is its delay and
+   its run in shell/head.html's anaTmCue, .35s and 1.6s, added up */
+var ANA_TM_CUED=0, ANA_TM_CUE_MS=1950;
 function anaTmPaint(r,animate){
  if(animate==null)animate=true;
+ var cued=false;
  ANA_TM_LENSES.forEach(function(lens){
   var box=document.querySelector('.ana-tm-box[data-lens-box="'+lens.k+'"]'); if(!box)return;
   var w=box.clientWidth,h=box.clientHeight; if(w<2||h<2)return;
@@ -89185,7 +89663,23 @@ function anaTmPaint(r,animate){
   }
   var out={}; items.forEach(function(it){var b=L[it.nm]; if(b)out[it.nm]={x:b.x,y:b.y,w:b.w,h:b.h,v:it.v};});
   ANA_TM_PREV[lens.k]=out;
+  /* A9's cue (shell/head.html, anaTmCue): the heaviest square of each box,
+     on the first view a person has of this page this session. A resize is
+     not a first view, and nothing read means nothing to point at.
+     IT OUTLIVES A REPAINT, because the first cut did not: setTab paints the
+     page and the render right behind it paints it again, measured, so the
+     class was written and wiped inside one frame and the ring never showed.
+     A paint inside the cue's own run puts it back with a negative delay,
+     which carries the pulse on from where it was instead of restarting it. */
+  var since=ANA_TM_CUED?Date.now()-ANA_TM_CUED:0;
+  if((ANA_TM_CUED?since<ANA_TM_CUE_MS:animate)&&!r.unread){
+   var top=items.reduce(function(a,x){return (x.v||0)>(a.v||0)?x:a;},items[0]||{v:0});
+   box.querySelectorAll('.ana-tm-cell').forEach(function(c){
+    if(c.getAttribute('data-nm')!==top.nm)return;
+    c.classList.add('cue'); if(since)c.style.setProperty('--cue-d',(350-since)+'ms');});
+   cued=true;}
  });
+ if(cued&&!ANA_TM_CUED)ANA_TM_CUED=Date.now();
  anaTmAttachResize();}
 /* the window resizing is not a release: it repaints with no FLIP and no
    afterglow (the `false` below), matching mockup-C-release's own
@@ -105438,10 +105932,12 @@ function ritChalMark(id){
  ritRender(); return true;}
 /* the five levels a challenge climbs, as rings: one closed for each level,
    in the challenge's own colour, with the level named for a screen reader
-   and its meaning on hover and tap (gloss.js, Level) */
+   and its meaning on hover and tap (gloss.js, Level). A ring once closed
+   stays closed (ca-11): it reads the level's receipt through chalLevelKept,
+   so a day taken back takes its coherence point and never the ring. */
 function ritLevelHtml(id,col){
  var r=(typeof chalRows==='function'&&CURP)?chalRows(CURP).filter(function(x){return x.id==='ch:'+id;})[0]:null;
- var lv=chalLevel(r), dots='';
+ var lv=(typeof chalLevelKept==='function'&&CURP)?chalLevelKept(CURP,'ch:'+id):chalLevel(r), dots='';
  for(var i=0;i<CHAL_LEVELS;i++)dots+='<circle cx="'+(6+i*12)+'" cy="6" r="4" class="rv-lvd'+(i<lv?' rv-lvon':'')+'"'+(i<lv?' style="stroke:'+col+'"':'')+'/>';
  return '<span class="rv-lv" role="img" aria-label="Level '+lv+' of '+CHAL_LEVELS+'"'
   +(typeof unpAttr==='function'?unpAttr('Level','challenge'):'')+'>'
@@ -109769,8 +110265,11 @@ function ladderHtml(){
    relock on a bad week. So the highest CQ this person has stood at is kept,
    and the path is lit to that and not to today's reading. A seal is kept the
    same way: fixed, earned, no streak, no timer, nothing taken back for
-   stopping. Both are kept per profile in the browser's own store, which is
-   where the profile itself lives, and a mark that fails to save says so.
+   stopping. Both were kept per profile in the browser under source.climb,
+   and since 6 December (ca-12) both are on the record, p.achieve, so they
+   travel with it: a seal part is a receipt and the high mark rises on the
+   save (engine/achieve.js). A browser that still holds the old key gives
+   it to the record once (clAdopt), and a mark that fails to save says so.
 
    The descent is never on the path. One door under the climb, in the lower
    pyramid, opens the full DESCENT write up and DESCENT_REFER as a mirror.
@@ -109786,31 +110285,57 @@ function clCq(){var r=compute(); return r.unread?null:clamp(r.CQ,0,100);}
    climb not yet started and never stops the board drawing. */
 function clId(){return (typeof CURP!=='undefined'&&CURP)?(CURP.id||CURP.nm||''):'';}
 function clKept(){
- var z={hi:0,done:{}}, id=clId();
- if(!id||typeof STORE_BOUND==='undefined'||!STORE_BOUND)return z;
- try{var o=JSON.parse(STORE.get(CL_KEY+id)||'null');
-  if(o&&typeof o==='object'){
-   z.hi=isFinite(+o.hi)?clamp(+o.hi,0,100):0;
-   z.done=(o.done&&typeof o.done==='object')?o.done:{};}}
- catch(e){}
+ var z={hi:0,done:{}};
+ if(typeof CURP==='undefined'||!CURP||typeof achHi!=='function')return z;
+ clAdopt();
+ z.hi=achHi(CURP); z.done=achSeals(CURP);
  return z;}
-/* quiet is for the high mark the board raises on its own as it draws: a
-   blocked store would otherwise put the same refusal up on every frame of a
-   resize. A mark a person pressed is never quiet. */
-function clKeep(z,quiet){
- var id=clId();
+/* MOVED ONTO THE RECORD, ONCE, ca-12, the ritChalAdopt posture: what the
+   browser key holds becomes receipts (achAdoptClimb), the record is saved,
+   and only once that save has landed is the key taken off the device. A
+   save that does not land leaves both where they were and the next read
+   tries again. A key that cannot be read is left alone, because nothing in
+   it can be moved and deleting it would be deleting what we did not read.
+   Only the person's own record, and guarded against itself, because pSave
+   can redraw and a redraw reads clKept. */
+var CL_ADOPTING=false;
+function clAdopt(){
+ if(CL_ADOPTING||typeof ritOwn!=='function'||!ritOwn())return false;
+ if(typeof STORE_BOUND==='undefined'||!STORE_BOUND)return false;
+ var id=clId(), raw=null, o=null;
+ try{raw=STORE.get(CL_KEY+id);}catch(e){return false;}
+ if(!raw)return false;
+ try{o=JSON.parse(raw);}catch(e){return false;}
+ var gone=function(){try{if(typeof STORE.remove==='function')STORE.remove(CL_KEY+id);}catch(e){}};
+ CL_ADOPTING=true;
  try{
-  if(!id||typeof STORE_BOUND==='undefined'||!STORE_BOUND)throw new Error('no store');
-  STORE.set(CL_KEY+id,JSON.stringify(z)); return true;}
- catch(e){
-  if(!quiet)status('This browser would not keep that mark. It shows for now and is gone on the next open.','fail');
-  return false;}}
-/* the climb as it stands: today's CQ, the kept high mark raised to it, and
-   the seal parts */
+  var was=CURP.achieve, add=achAdoptClimb(CURP,o);
+  if(!add.marks.length&&!(add.hi>achHi(CURP))){gone(); return true;}
+  var r=achApply(CURP,add);
+  if(!r.ok)return false;
+  CURP.achieve=r.achieve;
+  if(!pSave()){if(was===undefined)delete CURP.achieve; else CURP.achieve=was; return false;}
+  gone(); return true;}
+ finally{CL_ADOPTING=false;}}
+/* ONE SEAL PART, pressed, onto the record. The ritChalMark posture: a worked
+   example is refused by name, the record is saved, and a save that did not
+   land puts the receipts back and says so. */
+function clSeal(k,part){
+ if(typeof ritOwn==='function'&&!ritOwn()){status(ritWhose()+' is a worked example, so nothing was saved to it.','fail'); return false;}
+ var was=CURP.achieve, r=achSealMark(CURP,k,part,Date.now());
+ if(!r.ok){status('That mark could not be kept. Nothing changed.','fail'); return false;}
+ if(r.same)return true;
+ CURP.achieve=r.achieve;
+ if(!pSave()){if(was===undefined)delete CURP.achieve; else CURP.achieve=was;
+  status('Not saved. Your browser refused the write. Nothing changed.','fail'); return false;}
+ return true;}
+/* the climb as it stands: today's CQ, the kept high mark, and the seal
+   parts. The board draws the higher of the kept mark and today's CQ; the
+   save is what keeps it (achSettle), never the draw. */
 function clView(){
  var z=clKept(), cq=clCq();
- if(cq!==null&&cq>z.hi){z.hi=cq; clKeep(z,true);}
- return {cq:cq, hi:z.hi, done:z.done, z:z};}
+ var hi=(cq!==null&&cq>z.hi)?cq:z.hi;
+ return {cq:cq, hi:hi, done:z.done, z:z};}
 /* the stations, turn by turn, laws before the teacher they belong to */
 function clStations(){
  var T=[];
@@ -110188,9 +110713,8 @@ function clPress(k){
  if(bk&&fig&&fig.closest('.cone-fig.stk')){var shut=bk.onclick;
   bk.onclick=function(e){if(shut)shut(e); fig.scrollIntoView({block:'start'});};}
  document.querySelectorAll('[data-clmk]').forEach(function(b){
-  b.onclick=function(){var p=b.getAttribute('data-clmk').split(':'), z=clKept();
-   z.done[p[0]]=z.done[p[0]]||{}; z.done[p[0]][p[1]]=true;
-   if(clKeep(z,false))clPress(k);};});
+  b.onclick=function(){var p=b.getAttribute('data-clmk').split(':');
+   if(clSeal(p[0],p[1]))clPress(k);};});
  /* the recipes' presses (clRecipes): Add is the Path card's own writer, and
     a redraw after it is what turns the row to On your ritual */
  document.querySelectorAll('[data-clrc]').forEach(function(b){
@@ -132689,7 +133213,10 @@ function render(){
     never shown anywhere. The honest fix is still open: either teach this
     pair to show CQ against EX/PULL instead of against Shadow, or add a
     second, connected reading beside it, both real engineering, neither
-    done here. Flagged rather than guessed into a half answer. */
+    done here. Flagged rather than guessed into a half answer.
+    CLOSED 6 December by the second of those two: the pair is untouched and
+    carries the pull as a connected reading on its own track (pull, below,
+    and rbPullSeg in ui/component.js). */
  (function(){
   var cr0=r.unread?null:cqRange(r.CQ), half=cr0?(cr0.hi-cr0.lo)/2:0;
   var read=!r.unread&&r.lawSQ!==null&&r.lawSQ!==undefined;
@@ -132709,8 +133236,14 @@ function render(){
       under it is gone (the next block says why), so no second DQ on this
       rail prints a different number beside it. */
    R:{nm:'DQ',ic:'shadow',c:seatCol('Root'),v:read?r.lawSQ:0,q:'cq',fk:'laws',kind:'lawsq',
-    note:read?'':wait},
-   band:read&&half>0.05?[cr0.lo,cr0.hi]:null};
+    note:read?pullSay(r):wait},
+   band:read&&half>0.05?[cr0.lo,cr0.hi]:null,
+   /* THE BATTLE, DRAWN. The 15 November note above left this open; it is
+      closed by rbPullSeg in ui/component.js, whose comment carries the
+      reasoning. The pair keeps everything it had and adds the shadow's pull
+      on CQ, r.PULL, which is the engine's own EX = CQ times (1 less PULL).
+      Board item cq-dq-shadow, the team's pick, open to his correction. */
+   pull:read?r.PULL:0};
   $('key').innerHTML=rbPair('coh',spec);
   rbPairSet('coh',spec);})();
  /* TWO KINDS, TWO STRIPS. Ruled, and the grouping is his: CQ, DQ and SQ are
@@ -133354,5 +133887,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="010021673"></div>
+<div id="eof" hidden data-len="010055289"></div>
 </body></html>

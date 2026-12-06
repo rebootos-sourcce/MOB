@@ -562,6 +562,20 @@ the app. The seed is printed, so a failure is reproducible from its seed alone.
 It found two defects in the sniffer underneath and three in its own invariants.
 Both kinds are worth the run.
 
+## The Field's background
+
+    node tests/fieldwash.js
+
+Added 6 December for the board's field-background item: as a person becomes
+more coherent or decoherent, the Field's background responds. `drawAura`
+(ui/wheel.js) takes its centre colour from coherence on the core's own ramp
+(`auraHue`) and its drift tempo from DQ (`AURA_PH`). The gate holds both, and
+the two silences: an unread field and an intake still filling keep the accent,
+a field at CQ 76 or over gets exactly the accent it always had, and reduced
+motion pins the phase. FW4 reads the painted canvas, not the function, so a
+hue that never reaches the screen fails. Checked both ways: 14 of 18 fail on
+the build before the change, all pass on it.
+
 ## Equivalence
 
 `tools/equiv.py` extracts every top-level declaration from two bundles and

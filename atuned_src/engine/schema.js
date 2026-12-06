@@ -758,7 +758,11 @@ function pNew(name){ var p=blankProfile(name); PROFILES.push(p); CURP=p; pPersis
 function pSave(){ if(!CURP)return false; saveProfile(CURP);
  if(PROFILES.indexOf(CURP)<0){ SAVE_OK=false; SAVE_ERR='NotARecord'; return false; }
  var tl0=tlHold(CURP); tlTry(CURP,tl0);
- if(!pPersist()){ tlBack(CURP,tl0); return false; }
+ /* and the receipts due, in this same single write (engine/achieve.js,
+    ca-10), put back with the week if the write is refused */
+ var ac0=(typeof achHold==='function')?achHold(CURP):undefined;
+ if(typeof achTry==='function')achTry(CURP,Date.now(),{cq:achCqNow()});
+ if(!pPersist()){ tlBack(CURP,tl0); if(typeof achBack==='function')achBack(CURP,ac0); return false; }
  return true; }
 /* the timeline as it stood, for a refused write to put back. Rows are
    replaced whole by tlCapture and never written into, so the list's copy is
@@ -790,7 +794,7 @@ function pSnap(){ if(!CURP)return false;
    row so a later retry cannot silently save a phantom duplicate. */
 function pSaveSnap(){
  if(!CURP)return false;
- var history=null, n=null, tl0=null;
+ var history=null, n=null, tl0=null, ac0=null, acHeld=false;
  try{
   saveProfile(CURP);
   if(PROFILES.indexOf(CURP)<0){ SAVE_OK=false; SAVE_ERR='NotARecord'; return false; }
@@ -800,11 +804,15 @@ function pSaveSnap(){
   history.push(row);
   /* and the week's row, pSave's reason, in this same single write */
   tl0=tlHold(CURP); tlTry(CURP,tl0);
-  if(!pPersist()){ history.length=n; tlBack(CURP,tl0); tl0=null; return false; }
+  /* and the receipts due, pSave's reason (engine/achieve.js, ca-10) */
+  if(typeof achTry==='function'){ ac0=achHold(CURP); acHeld=true; achTry(CURP,Date.now(),{cq:achCqNow()}); }
+  if(!pPersist()){ history.length=n; tlBack(CURP,tl0); tl0=null;
+   if(acHeld){ achBack(CURP,ac0); acHeld=false; } return false; }
   return true;
  }catch(e){
   if(history&&n!==null)history.length=n;
   if(tl0!==null)tlBack(CURP,tl0);
+  if(acHeld)achBack(CURP,ac0);
   SAVE_OK=false; SAVE_ERR=(e&&e.name)||'error';
   return false;
  }
@@ -1995,6 +2003,13 @@ function validateProfile(o,ctx){
     exactly as it went in. */
  if(o.relhit!==undefined&&o.relhit!==null)
   p.relhit=relHitValidate(errs,o.relhit,'relhit',{stored:stored});
+ /* THE RECEIPTS, through their own boundary (achValidate, engine/
+    achieve.js, ca-10), for the hit log's reason: a key not named here is
+    dropped at the next boot, and a dropped receipt is a mark gone dark,
+    which his D04 rules out. Not in the blank, so an older record reads back
+    exactly as it went in. A score under any of its names is refused there. */
+ if(o.achieve!==undefined&&o.achieve!==null)
+  p.achieve=achValidate(errs,o.achieve,'achieve');
  /* THE TIMELINE'S WEEKS, through their own boundary (tlValidate, engine/
     capture.js), for the reason the hit log above gives: a key this function
     does not name is dropped, and pStore runs every stored record through here

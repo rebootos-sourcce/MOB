@@ -8530,6 +8530,23 @@ body.tab-analytics:has(#ana) #lcol{display:none}
 .ana-tm-cell:hover .ana-tm-hl{opacity:.07}
 .ana-tm-ring{position:absolute;inset:0;border:2px solid var(--accent);opacity:0;pointer-events:none}
 .ana-tm-cell.on .ana-tm-ring{opacity:1}
+/* A9, THE PRESS HAS TO SHOW BEFORE IT IS MADE. TASKS.md parked this on one
+   look from him: the squares were doors, and nothing on them said so but a
+   7 percent white wash on hover that a muted fill swallows. A press is a
+   ring now, in ink and thinner than the accent ring a chosen square wears,
+   so pointing at a square and having chosen it never read the same. :active
+   is the moment of the press itself. The first view's cue is the pulse below
+   and not a line of text: tests/nocaption.js fails on a hint printed under a
+   box, and the ruling of 27 November says why. */
+.ana-tm-cell:hover:not(.on) .ana-tm-ring,.ana-tm-cell:focus-visible:not(.on) .ana-tm-ring{
+ opacity:1;border-width:1.5px;border-color:color-mix(in srgb,var(--ink) 60%,transparent)}
+.ana-tm-cell:active .ana-tm-hl{opacity:.14}
+/* ONCE A SESSION, the heaviest square in each box rings twice and stops, so a
+   phone, which has no hover, is shown the same promise the pointer is */
+@keyframes anaTmCue{0%,100%{opacity:0}25%,45%{opacity:.9}35%{opacity:.35}}
+/* a pointer on a cued square wins: the hover ring above, not the pulse */
+.ana-tm-cell.cue:not(.on):not(:hover) .ana-tm-ring{border-width:1.5px;border-color:var(--ink);
+ animation:anaTmCue 1.6s var(--ease-out) var(--cue-d,.35s) 1}
 /* the receipt: lit from a hover or a focus in the Insight rail, the cell's
    own colour and never the accent, which is the press's own */
 .ana-tm-lit{position:absolute;inset:0;border:2px solid var(--lc,transparent);opacity:0;pointer-events:none;
@@ -8544,6 +8561,10 @@ body.tab-analytics:has(#ana) #lcol{display:none}
 .ana-tm-v{position:relative;font-family:var(--num);color:var(--ink);opacity:.72;font-size:11px;
  font-variant-numeric:tabular-nums;font-style:normal;
  paint-order:stroke;stroke:var(--panel-2);stroke-width:3px;stroke-linejoin:round}
+/* the share, A3: second, quieter than the amount above it, and led by the
+   toggle's own ring so it is never a bare second number with no key */
+.ana-tm-v2{display:inline-flex;align-items:center;gap:3px;opacity:.6}
+.ana-tm-v2 .ana-tm-ic{stroke-width:1.8}
 .ana-tm-mark{position:absolute;top:4px;right:4px;width:9px;height:9px;border-radius:50%;
  border:1.6px solid;background:var(--sunk);pointer-events:none}
 .ana-tm-mark.sel{border-color:var(--ink)}
@@ -8556,7 +8577,8 @@ body.tab-analytics:has(#ana) #lcol{display:none}
 .ins-idt[data-src]{border-radius:4px;cursor:default;
  transition:color var(--t-micro) var(--ease-out),background-color var(--t-micro) var(--ease-out)}
 .ins-idt[data-src].lit{background:color-mix(in srgb,var(--lc) 22%,transparent);box-shadow:inset 0 -1.5px 0 var(--lc)}
-@media (prefers-reduced-motion:reduce){.ana-tm-cell,.ana-tm-chev,.ana-tm-head{transition:none}}
+@media (prefers-reduced-motion:reduce){.ana-tm-cell,.ana-tm-chev,.ana-tm-head{transition:none}
+ .ana-tm-cell.cue .ana-tm-ring{animation:none}}
 
 /* ============================================================
    DRILL
@@ -12689,6 +12711,15 @@ body.quiet .sp-pulse,body.rm .sp-pulse{display:none}
 .rb2-nd>i{position:absolute;left:-2px;top:-5px;bottom:-5px;width:4px;border-radius:2px;background:var(--ink);
  box-shadow:0 0 0 2px var(--panel)}
 .rb2-gh>i{position:absolute;left:-1px;top:2px;bottom:2px;width:2px;border-radius:1px;background:var(--ink);opacity:.35}
+/* THE SHADOW'S PULL (rbPullSeg, ui/component.js). Stripes in the DQ end's own
+   colour, so the stretch reads as the shadow's and not as a second fill, and
+   the hollow mark where expression lands is a ring, not a bar: icons here are
+   ring and never fill, and a second solid mark would read as a second figure
+   on a pair that prints one. */
+.rb2-t>i.rb2-pl{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--rc) 70%,transparent) 0 2px,transparent 2px 5px);
+ border-top:1px solid color-mix(in srgb,var(--rc) 55%,transparent);border-bottom:1px solid color-mix(in srgb,var(--rc) 55%,transparent)}
+.rb2-ex>i{position:absolute;left:-5px;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;
+ border:2px solid var(--rc);background:var(--panel);box-sizing:border-box}
 .rb2.off .rb2-t>i.rb2-h{opacity:.07}
 .rb2.off .rb2-v{color:var(--dim)}
 .rb2.off .rb2-p .rb-ic{color:var(--dim);opacity:1}
