@@ -79,6 +79,17 @@ const MANUAL = {
      it into gates-report and drop this line once a job can check reboot-os
      out. Read 24 passed, 0 failed by hand on that day. */
   'praclive.js': 'run by hand with ROS set to a reboot-os checkout: it spawns the real Worker, and no job here can check out that private repository',
+  /* 6 December, PR #275 (32c702e2) added this file with no deploy.yml step
+     and no MANUAL entry, which the orphans gate itself exists to catch and
+     correctly failed every push since, blocking deploy for everyone. It is
+     a content-integrity check pinned to one book edition (bookHash) over
+     PR #275's own 7 draft files in records/depth/, independent of whether
+     those drafts are wired into the runtime registry yet, which is a
+     separate, in-progress pass (tools/records.js --gate). Run by hand for
+     now; wire it into gates-fast or retire it once that pass lands and
+     tools/records.js --gate covers the same ground through the real
+     registry. */
+  'scoped-depth.js': 'a content-integrity check over PR #275\'s own 7 draft files, pinned to one book edition, independent of registry wiring; run by hand until the integration pass decides whether to wire it or retire it',
 };
 
 /* YAML and bash share `#` as a comment. A `#` opens one at the start of a
