@@ -1058,7 +1058,18 @@ const DESCENT=[
     finding:'fam:\'Rigidity\' is held exactly as Sociopathy\'s fam:\'Predatory\' already is: compute.js builds r.hys off HCX_LIB\'s own family rows and compass.js\'s descentHeld() reads this entry only when r.hys carries an untouched Rigidity row, so wiring it invents no new edge, it rides one the engine already builds. The dark read that would print it (darkRead() in compass.js, malignant 0.55 or higher and coherent under 31) already prints Narcissism, Machiavellianism, Sociopathy and Psychopathy by name on the compass screen (ui/drills.js) directly to the person themselves, with no practitioner mode check anywhere in that path; practitioner mode (ui/practitioner.js) currently reads nobody\'s record at all, pending exactly the consent, visible-sight-list and revocation machinery CLAUDE.md requires and that file says does not exist yet. So the trust-boundary premise carried into this pass from A/B/C, that this correspondence is seen only under a practitioner\'s grant, does not match the current build: today this entry\'s nm and d would be the fifth clinical name shown directly to the person in a dark read, same as its four siblings, and the richer content object (behavior, triggerMechanism, livedExample, impact, practice, opposite*, confidence, researchSources) is wired to no UI at all yet, the "knowledge generator" compass.js\'s own comment names has no implementation in this repo. HCX_LIB\'s own clinical sub label, "OCPD · paranoia", is unaffected by any of this and stays off every person-facing surface under nodes.js\'s separate, flat rule. Falsification signs and the corrected trust boundary are written into the new crosswalk, falsification and trustBoundary fields on this content object; nothing here is a new risk this entry creates, since the exposure already exists for its four siblings, but it is now stated rather than assumed.'}
   ]
  };});}},
- {nm:'Dysregulation', kind:'hyper complex',
+ /* TIED, 6 December, on the owner's ruling for alpha. His words: "use them
+    for now, and once we get through our alpha, we'll tighten all that up. I
+    don't want this to block unless somehow there's a conflict." Until then
+    this row and Dissociation's below were reference rows with no fam, because
+    their own pass D (content.crosswalk) asked whether a non harm construct
+    belongs behind the dark read's malignancy gate. fam is the same tie
+    Collapse got on 7 November: descentHeld() now holds the step when the
+    reading's own hyper complex of this family forms, and the dark read can
+    name it. The research's question stays in content.reviewStatus, open for
+    the tightening he named, and the clinical sub line stays off every
+    screen exactly as before. */
+ {nm:'Dysregulation', kind:'hyper complex', fam:'Dysregulation',
  d:'the swing overshoots at both ends and never settles at the middle',
  get content(){return onFirstRead(this,'content',function(){return {
   inferred:false,
@@ -1095,7 +1106,7 @@ const DESCENT=[
     finding:'No fabricated edge: this entry is a DESCENT-table correspondence read only inside the gated dark read, by name lookup against HCX_LIB\u2019s own Dysregulation hyper complex, the same bare nm match Narcissism and Machiavellianism already use; compute() builds no fam or pair tie for it the way it does for Sociopathy and Psychopathy. But the dark read\u2019s own gate condition, shape outward and control organized, is a harm-to-others malignancy reading, the one the other four DESCENT entries share and this entry\u2019s own research never establishes for bipolar disorder or ADHD, so the placement itself, not the code, is this pass\u2019s sharpest finding and is named in crosswalk above rather than resolved: the owner should rule whether this belongs in DESCENT at all, or whether it needs a surface with no malignancy gate, the way HCXCARD.dysregulation already serves every person carrying the pattern with no gate and no clinical name. Falsification is listed concretely above rather than left as "it might not apply": episode structure, age of onset, presentation type, an identifiable external cause that resolves the swing, and the stronger-evidenced borderline personality disorder comparison a practitioner should also weigh. The trust boundary follows this product\u2019s own existing rule for a practitioner\u2019s sight of psychological self report, explicit consent, a visible list, revocation, never a silent default, and adds the two rules specific to a clinical correspondence: the cluster name is never spoken to the client, and the structural layer is referred out, never worked directly, per DESCENT_REFER.'}
   ]
  };});}},
- {nm:'Dissociation',kind:'hyper complex',
+ {nm:'Dissociation',kind:'hyper complex', fam:'Dissociation',
  d:'the outline holds and there is nobody inside it',
  get content(){return onFirstRead(this,'content',function(){return {
   inferred:false,
