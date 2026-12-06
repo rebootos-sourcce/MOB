@@ -38666,6 +38666,11 @@ function ladderRead(p,now){
  var l=ledgerRead(p,now), s=streakRead(p,now), got=[], left=[];
  MARKS.forEach(function(m){
   var ok=false; try{ok=!!m.t(l,s,p);}catch(e){ok=false;}
+  /* A MARK EARNED STAYS EARNED, 6 December (ca-15, engine/achieve.js). A
+     state mark was read off the record each time and went dark when its
+     axis fell back; the save that finds a mark true now writes its receipt,
+     and a receipt counts as earned whatever the test reads today. */
+  if(!ok&&typeof achHas==='function'&&achHas(p,'mark:'+m.k))ok=true;
   (ok?got:left).push(m);});
  var by={}; got.forEach(function(m){by[m.fam]=(by[m.fam]||0)+1;});
  var lead=null, best=-1;
@@ -38859,6 +38864,10 @@ function ladderKeep(had,came,now){
    .forEach(function(k){if(typeof k==='string'&&!seen[k]){seen[k]=1; u.push(k);}});
   km.unique=u;
   if(typeof hm.lines==='number'&&!(km.lines>=hm.lines))km.lines=hm.lines;}
+ /* and every receipt either copy holds (ca-15), so a copy that came
+    without them never takes a mark back */
+ if(had&&had.achieve&&typeof achMerge==='function'){
+  var am=achMerge(had.achieve,kept.achieve); if(am)kept.achieve=am;}
  var was={}, lost=[];
  ladderRead(had,now).earned.forEach(function(m){was[m.k]=1;});
  var got={}; ladderRead(kept,now).earned.forEach(function(m){got[m.k]=1;});
@@ -45779,6 +45788,55 @@ function achievementsRead(p,o){
    else if(r.gate.of.some(function(sid){return !!seals[sid.slice(6)];}))t.state='active';}
   out.push(t);});
  return out;}
+/* ============================================================
+   EVERY EARNED MARK HOLDS, ca-15. A state mark was read off the record each
+   time it was drawn, so First clearing went dark the day an axis fell back
+   under four, and Five clear with it: a mark the ladder told a person they
+   had earned, taken back without a word. His D04 says an earned mark stays
+   lit. So the save that finds a mark true writes mark:<key>, and ladderRead
+   counts a mark with a receipt as earned whatever its test reads today.
+
+   DATED ONLY WHERE THE RECORD CAN SAY. A practice mark is a count of days
+   that only rises, and markDays already names the day it crossed, so its
+   receipt is dated when that day is the day written. A state mark has no
+   crossing day on the record (markDays leaves it undated for that reason),
+   so it is dated when it turns true on a record that is already being
+   settled, and left null on the first settle of an older record, because
+   that save cannot tell a mark earned today from one earned in October.
+   ============================================================ */
+function achMarkSource(p,now,have){
+ var live=achMarkLive(p,now), out=[];
+ if(!live.length)return out;
+ var today=pracDay(now), stamp=new Date(now).toISOString(), days=null, settled=!!(p&&p.achieve);
+ live.forEach(function(m){
+  var k='mark:'+m.k; if(have[k])return;
+  if(m.fam==='Practice'){
+   if(days===null)days=markDays(p,now)||{};
+   var d=days[m.k];
+   out.push({k:k, at:d===today?stamp:null, v:1, ev:typeof d==='number'?['pday:'+d]:['state:'+m.k]});}
+  else out.push({k:k, at:settled?stamp:null, v:1, ev:['state:'+m.k]});});
+ return out;}
+ACH_SOURCES.push(achMarkSource);
+/* a state is present while the mark's test still reads true; a practice day
+   while that day is still a day practised */
+ACH_EVIDENCE.state=function(p,id,now){var k=id.slice(6); return achMarkLive(p,now).some(function(m){return m.k===k;});};
+ACH_EVIDENCE.pday=function(p,id,now){return pracDays(p,now).indexOf(+id.slice(5))>=0;};
+/* TWO COPIES OF ONE RECORD, MERGED, keep every receipt either holds
+   (ladderKeep, engine/ladder.js, when a remote copy replaces the device's).
+   The incoming copy wins a key both hold and what was taken on; the high
+   mark is the higher. A merge that would not pass the boundary keeps the
+   incoming copy as it came. */
+function achMerge(had,came){
+ if(!had)return came;
+ var errs=[], a=achValidate(errs,had,'had'), b=came?achValidate(errs,came,'came'):achBlank();
+ if(errs.length)return came;
+ var keys={}; b.marks.forEach(function(x){keys[x.k]=1;});
+ var out={v:ACH_V, marks:b.marks.concat(a.marks.filter(function(x){return !keys[x.k];}))};
+ if(a.hi!==undefined||b.hi!==undefined)out.hi=Math.max(a.hi||0,b.hi||0);
+ if(a.enrol||b.enrol){var ids={}; (b.enrol||[]).forEach(function(x){ids[x.id]=1;});
+  out.enrol=(b.enrol||[]).concat((a.enrol||[]).filter(function(x){return !ids[x.id];}));}
+ var v=achValidate(errs,out,'achieve');
+ return errs.length?came:v;}
 if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
  XW_LABELS:XW_LABELS, XW_RESEARCH:XW_RESEARCH, xwRows:xwRows, xwOf:xwOf, xwIsChallenge:xwIsChallenge,
  xwSabId:xwSabId, xwFetterId:xwFetterId, xwStationId:xwStationId, xwStationKeys:xwStationKeys,
@@ -45803,7 +45861,9 @@ if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
  ACH_ENROL_ST:ACH_ENROL_ST, ACH_ACTS:ACH_ACTS, achEnrolOf:achEnrolOf, achEnrolCheck:achEnrolCheck,
  achEnrol:achEnrol, chalMarkRefusal:chalMarkRefusal,
  /* the one read, ca-14 */
- achMarkLive:achMarkLive, achievementsRead:achievementsRead});
+ achMarkLive:achMarkLive, achievementsRead:achievementsRead,
+ /* every mark holds, ca-15 */
+ achMarkSource:achMarkSource, achMerge:achMerge});
 /* ============================================================
    THE FUNNEL/QUIZ SELF-REPORT STATEMENTS. The pre-account quiz asks one
    first-person statement per law, per archetype and per self-reported

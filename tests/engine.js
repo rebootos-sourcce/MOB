@@ -14554,6 +14554,42 @@ g('CA-14 · achievementsRead: every target once, with state and substate, and ne
  ok(at(s,'seal:Root').state==='earned','every teacher on the turn sealed: earned');
 }
 
+g('CA-15 · every earned mark gets a receipt, so a state mark no longer goes dark when its test falls back');
+{
+ const {achSettle,achApply,achWhy,ladderRead,ladderKeep,achMerge,blankProfile,pImport,pSave,bindStore,PKEY,pracDay}=E;
+ const mem={}; bindStore(k=>mem[k]===undefined?null:mem[k],(k,v)=>{mem[k]=String(v);},k=>{delete mem[k];});
+ const NOW=Date.parse('2026-12-05T12:00:00Z'), stamp=new Date(NOW).toISOString(), today=pracDay(NOW);
+ const p=blankProfile('marks'); p.story.entries=[{t:new Date(NOW-9*86400000).toISOString(),text:'a'}];
+ const s1=achSettle(p,NOW).marks.filter(x=>/^mark:/.test(x.k));
+ ok(s1.some(x=>x.k==='mark:told'&&x.at===null&&x.ev[0]==='state:told'),'a state mark true on an older record is written undated: that save cannot say when it was earned');
+ p.achieve=achApply(p,{marks:s1}).achieve;
+ p.rituals=[{t:stamp,done:true,min:5}];
+ const s2=achSettle(p,NOW).marks.filter(x=>/^mark:/.test(x.k));
+ ok(s2.some(x=>x.k==='mark:first'&&x.at===stamp&&x.ev[0]==='pday:'+today),'a practice mark crossed today is dated now, by the day it crossed');
+ p.achieve=achApply(p,{marks:s2}).achieve;
+ /* the state falls back */
+ p.story.entries=[]; p.rituals=[];
+ const L=ladderRead(p,NOW);
+ ok(L.earned.some(m=>m.k==='told')&&L.earned.some(m=>m.k==='first'),'the story and the ritual gone, both marks still read earned');
+ ok(L.next===null||(L.next.k!=='told'&&L.next.k!=='first'),'and neither is offered again as the next mark');
+ ok(achWhy(p,'mark:told',NOW).rows[0].status==='removed','the receipt says its evidence is gone rather than hiding it');
+ const q=blankProfile('turned'); q.achieve={v:1,marks:[{k:'mark:turned',at:null,v:1,ev:['state:turned']},{k:'mark:seat',at:null,v:1,ev:['state:seat']}]};
+ ok(ladderRead(q,NOW).earned.some(m=>m.k==='turned')&&ladderRead(q,NOW).earned.some(m=>m.k==='seat'),'First clearing and Five clear with receipts stay lit on a record whose axes read nothing');
+ ok(!ladderRead(blankProfile('none'),NOW).earned.some(m=>m.k==='turned'),'without a receipt nothing is lit that the test does not read');
+ /* a merge keeps every receipt */
+ const had=blankProfile('had'); had.achieve=p.achieve;
+ const came=JSON.parse(JSON.stringify(had)); delete came.achieve;
+ const K=ladderKeep(had,came,NOW);
+ ok(K.kept.achieve&&K.kept.achieve.marks.some(x=>x.k==='mark:told')&&K.lost.indexOf('told')<0,'a remote copy without receipts replacing the device\'s keeps them, and loses no mark');
+ ok(achMerge(null,{v:1,marks:[]}).marks.length===0&&achMerge({v:1,marks:[],hi:60},{v:1,marks:[],hi:50}).hi===60,'a merge takes the higher high mark and never invents a receipt');
+ /* through the real save */
+ const rec=pImport(JSON.stringify(blankProfile('mark save')));
+ rec.story.entries=[{t:new Date().toISOString(),text:'a story'}];
+ ok(pSave()&&JSON.parse(mem[PKEY]).find(x=>x.id===rec.id).achieve.marks.some(x=>x.k==='mark:told'),'the save that finds a mark true writes its receipt to disk');
+ rec.story.entries=[];
+ ok(pSave()&&ladderRead(rec,Date.now()).earned.some(m=>m.k==='told'),'and with the story gone and saved, the mark is still earned');
+}
+
 g('AVF-22 · the monthly look answers continue, adjust or complete, and complete never comes due again');
 {
  const {avatarBlank,avatarDue,avatarDaysLeft,avatarReview,avatarComplete,avatarDone,AV_MONTH}=E;
