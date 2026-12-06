@@ -882,9 +882,6 @@ function sfxNapLater(ms){
   if(BED||insHarmLive()||sndHarmLive()||!BED_AC||BED_AC.state!=='running')return;
   if(typeof RIT!=='undefined'&&RIT&&RIT.run)return sfxNapLater(ms);
   try{ var r=BED_AC.suspend(); if(r&&r.catch)r.catch(function(){}); }catch(e){}},ms);}
-/* what is sounding, for the gate */
-function sfxState(){
- return {why:sfxWhy(), played:SFX_PLAYED, ctx:BED_AC?BED_AC.state:'none', last:SFX_LAST, lift:SFX_LIFT};}
 /* HOW FAR IN THE FIELD IS, 0 at 1x and 1 at its deepest zoom, on the zoom's
    own logarithm, so every notch of the wheel is the same step. One reader for
    the Field press and for the room under a zoom. */

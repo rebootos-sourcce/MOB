@@ -196,26 +196,6 @@ function sumDayPaint(r){
  dlyWire(h);}
 function sumDayClear(){var h=document.getElementById('sumday'); if(h&&h.innerHTML)h.innerHTML=''; DLY_R=null;}
 
-/* ---- THE ONE WRITE. The first open of the Summary each local day. ----
-   NO CALLER IN THE PAGE SINCE 27 NOVEMBER. The Summary no longer paints
-   today's fields (#sumday is struck, DECISIONS.md), and a day nobody sees is
-   not saved, so panels.js and ui.js stopped calling this on entry. Kept, with
-   the engine's day record and sumDayPaint, for a surface that wants the day
-   back; tests/dailyui.js calls it by name. */
-function sumDayOpen(){
- try{
-  if(S.tab!==TAB.SUMMARY||!CURP||!dlyIsRec(CURP))return;
-  var r=DLY_R||computeSeen(), now=Date.now(), d=dlyDay(now);
-  if(r.unread||dlyToday(CURP,now))return;
-  if(DLY_TRIED&&DLY_TRIED.get(CURP)===d)return;
-  var o=dlyDayOpen(CURP,now,pSave,{r:r});
-  if(o.result==='error'){
-   if(DLY_TRIED)DLY_TRIED.set(CURP,d);
-   if(o.why!=='NotARecord')status(/could not save/.test(o.why)
-    ?'Today\'s summary was not saved. Storage is full or blocked.'
-    :'Today\'s summary was not saved. '+o.why,'fail');}
-  sumDayPaint(r);}
- catch(e){if(typeof console!=='undefined')console.error(e);}}
 
 /* ---- the writes a person makes, each through the engine's boundary ----
    A refused write changes nothing, because the engine returns a new bank and

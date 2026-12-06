@@ -177,7 +177,6 @@ var AV_IC={
 /* the tick, the pin and the cycle glyph, stroked like every icon here */
 var AV_OK='<path d="M5 12.5l4.5 4.5L19 7.5"/>';
 var AV_PIN='<path d="M9 3.5h6l-1 6 3.5 3.5h-11L10 9.5z"/><path d="M12 13v7.5"/>';
-var AV_CYC='<path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v4.5h-4.5"/>';
 /* THE PROMPTS, one set a seat, root to crown. Each asks for a thing that
    happened, in a body or a room, because that is what the sniffer can hear
    and what a person can answer without thinking about it first.

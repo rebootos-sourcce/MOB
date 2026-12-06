@@ -40,19 +40,6 @@ var CHAN=[['L','Left','limit'],['R','Right','limit'],['L','Left','truth'],['R','
    run already uses for a side everywhere else (CHAN, relBucket's "left
    channel"), so one side has one name on the screen. */
 var REL_SIDE={L:'Left channel',R:'Right channel'};
-/* WHICH NERVOUS SYSTEM A SIDE IS, AND WHICH POLE. Asked 27 September, his
-   words: "the release protocol is a list of the parasympathetic and
-   sympathetic nerves, left and right channels, masculine and feminine." The
-   engine already carried all of it and the card said none of it. C3_POLE in
-   engine/data/cards.js is his printed cards' own split, feminine, left and
-   parasympathetic as one thing and masculine, right and sympathetic as the
-   other, and relLine already picks the side of the card by it. The card said
-   "Left, inward" and stopped, so the pole a line was addressing was known to
-   the engine and to nobody reading. Read off C3_POLE by the side letter, so
-   there is one table and this is not a second one. */
-function relPole(side){
- var k=side==='L'?'f':'m';
- return (typeof C3_POLE!=='undefined'&&C3_POLE.filter(function(p){return p.k===k;})[0])||null;}
 /* ============================================================
    THE SCRIPT. DESIGN-release.md section 6, line for line.
 
@@ -3703,12 +3690,6 @@ function relGcBind(){
  var u=document.getElementById('relgup'), d=document.getElementById('relgdn');
  if(u)u.onclick=function(){relGcTo(G,(RUN.gfocus||0)-1,true);};
  if(d)d.onclick=function(){relGcTo(G,(RUN.gfocus||0)+1,true);};}
-/* THE TWO STRIPS, left and right, with the live one lit. The heading says the
-   side in words as well, so the colour is never the only carrier. */
-function relStrips(side){
- return ['L','R'].map(function(s){
-  return '<div class="rel-strip rel-strip-'+s+(s===side?' on':'')+'" aria-hidden="true"><span>'
-   +REL_SIDE[s]+'</span></div>';}).join('');}
 /* angular progress, because a circle has no last place */
 function relDial(p,id){
  var r=22, C=2*Math.PI*r, off=C*(1-Math.max(0,Math.min(1,p)));

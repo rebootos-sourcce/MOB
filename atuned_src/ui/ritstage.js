@@ -336,7 +336,6 @@ function ritAvHtml(st){
  return '<section class="rv-sec rv-c rv-c-av" data-slot="rail"><div class="rv-hd"><span class="rv-h">Avatar</span></div>'
   +'<p class="rv-mean">Your avatar\'s percent whole, the cycles your kept days turn, and each point your avatar has a story at.</p>'
   +'<div class="rv-avw">'+hero+cyc+'</div>'+list+'</section>';}
-function ritClip(s,n){return s.length>n?s.slice(0,n-1).replace(/\s+\S*$/,'')+'…':s;}
 
 /* ---------------- the ongoing goal ---------------- */
 /* THE HEADING IS GOAL NOW, 21 November, his words: "Change ongoing goal to

@@ -417,16 +417,6 @@ const KB_OF={
  harm:'of the law kept, where the intake scores it',
  gloss:'',psyche:''};
 
-/* the axis headings on the universal laws, which is the only deck that breaks
-   into sections. The words are the book's own: Sat, Chit and Ananda are what
-   chapters 08, 09 and 10 call their axes, and the flow he asked for is that
-   order. Which laws belong on the coherence axis is open and is not touched. */
-const KB_AXHD={
- nature:'Laws of nature · Sat, how the field behaves',
- human:'Laws of human nature · Chit, how awareness comes into a body',
- spirit:'Laws of Moral Integrity · Ananda, what keeps you in one piece',
- express:'Laws of expression · what it comes out as',
- emotion:'The nine architectures', measure:'The instruments', meta:'The frame'};
 
 function kbMatch(row,q){
  if(!q)return true;

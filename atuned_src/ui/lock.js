@@ -118,8 +118,6 @@ const LOCK_OF_LAYER={saboteurs:'sab',complexes:'cx',hyper:'hy',character:'sup',
     keys in ui/avatarui.js's AV_LAYERS are the SIGHT keys themselves */
  torus:'torus',aura:'aura',ebody:'ebody'};
 function lockFor(layer){ return LOCK_OF_LAYER[layer]||null; }
-/* which gate a pattern's kind belongs to, for a list that mixes the four */
-function lockKind(kind){ return LOCK_OF_LAYER[kind]||null; }
 
 /* THE ONE SENTENCE PAIR a lock says. What is locked, then which tier unlocks
    it. Both are read off SIGHT, so the words and the tier cannot disagree with

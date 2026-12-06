@@ -360,8 +360,6 @@ function ritSchedPutOk(list){
  var e=[]; practicePlansCheck(e,'sched',list,PR_SCHED_CAP,practiceSchedCheck); return !e.length;}
 function ritSchedCovers(r,day){
  return ritCovers({from:r.from, days:r.days, on:r.on, stop:null, ex:r.ex},day);}
-function ritSchedActive(r,today){
- return ritActive({from:r.from, days:r.days, stop:null, ex:r.ex},today);}
 /* the challenge a row is for, found again by its id among the ones the
    reading names now. A row whose challenge the reading no longer names draws
    nothing: a challenge nothing points to is not offered, the rule ritChallenge

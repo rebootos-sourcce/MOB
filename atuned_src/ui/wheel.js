@@ -225,7 +225,6 @@ const FET_STEP=[1.55,2.05];
 function fetA(i){
  var z=S.zoom||1, t=FET_STEP[i];
  return Math.max(0,Math.min(1,(z-t)/(t*0.30)));}
-function fetOpen(){return Math.max(fetA(0),fetA(1));}
 function fetResolved(){
  return atomA()>0.5?'the stories behind every address'
   :(fetA(1)>0.5?'every fetter named':(fetA(0)>0.5?'the fetters':''));}

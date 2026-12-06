@@ -230,54 +230,6 @@ function stMiniShell(id,label,inner,goKey){
   +(go?'<span class="st-mini-go" aria-hidden="true">›</span>':'')+'</div>'+inner+'</div>';}
 function stmkTip(t,b){return ' data-tip-t="'+esc(t)+'" data-tip="'+esc(b)+'"';}
 function stmkU(k){return typeof unpackOf==='function'?unpackOf(k):'';}
-/* STMKFMT IS GONE, 21 November. Body, Field and Superego, the three mini
-   cards still reading a raw 0-10 weight (BY[i].sq and its seat-level kin),
-   printed it through this, a bare "6.1" with no unit, which is exactly the
-   figure his 16 October ruling named by name: "if it says 6.2, then we
-   should change that to percent." Avatar and Masks, built later, already
-   went through pct()/fmtPct(); these three were the two mini cards percent
-   phase 2 never reached (engine/pct.js's own PERCENT-INVENTORY naming this
-   gap). Fixed at the source: both the ring's tooltip and the number inside
-   it now read pct('weight',v) or fmtPct('weight',v), the same 'weight' kind
-   the Field's own glass bar already uses for this exact 0-10 scale
-   (fmtPct('weight',R.SQm), tests/pct.js's own S1). No caller of stmkFmt is
-   left; removed rather than kept unused, since nothing here names a reason
-   to keep a 0-10 decimal around.
-
-   AND NEVER A BARE 0%, same rule, same round: a weight under 0.05 on this
-   scale is still above the zero this card already screens for (its data
-   function returns null, and the card the house dash, at exactly v<=0), so
-   a genuinely tiny but real reading could still round to "0%" if the glyph
-   split the figure from fmtPct's own dash rule. stmkPctText reads fmtPct
-   first and only then splits the percent sign into its own tspan, so a
-   rounds-to-nothing reading still prints the dash, never a zero wearing a
-   percent sign. */
-function stmkPctText(v){var f=fmtPct('weight',v); return f===PCT_DASH?f:(f.slice(0,-1)+'<tspan font-size="13" dx=".5">%</tspan>');}
-/* THE READINGS, ONE PLACE, apart from the drawing, so a card that changes
-   its picture again does not also change what it measures. */
-function stmkCompass(r){return r.unread?null:{cq:Math.round(clamp(r.CQ,0,100)),dq:Math.round(clamp(+r.DQ||0,0,100))};}
-function stmkBoundary(){
- var pu=(CURP&&CURP.purpose)||purposeBlank(), bc=boundaryCount(pu);
- var sides=PUR_SIDES.map(function(s){
-  var a=((pu.sides&&pu.sides[s])||[]).filter(function(x){return x&&String(x).trim();});
-  var n=Math.min(a.length,PUR_PER_SIDE);
-  return {nm:s, n:n, pct:Math.round(100*n/PUR_PER_SIDE)};});
- return {sides:sides, filled:bc.filled, of:bc.of, pct:Math.round(100*bc.filled/Math.max(1,bc.of))};}
-/* THE BODY CARD READS bodyTop3 NOW, 21 November, the approved redraw: three
-   places and three percents where it printed one address. stmkBody and its
-   ring are gone rather than kept beside it, because a second reading of
-   "where the body carries" on the same card is the drift bodyTop3 exists to
-   end (engine/compute.js). stmkTipBody, its only caller, goes with it
-   (merge 21 November, field-analytics branch: Field's own seven-row redraw
-   below is untouched by this, only Body's old single-address reading). */
-function stmkField(r){
- if(r.unread||!r.seats)return null;
- var rows=r.seats.map(function(s){
-  var w10=Math.max(0,Math.min(10,(+s.weight||0)*10));
-  return {seat:s.seat, w:w10, p:pct('weight',w10)||0, v:fmtPct('weight',w10), col:'var('+(SEATCOL[s.seat]||'--dim')+')'};});
- var top=rows.slice().sort(function(a,b){return b.w-a.w;})[0];
- if(!top||top.w<=0)return null;
- return {rows:rows, top:top};}
 /* THE AVATAR CARD READS THE ONE BECOMING CALL, dw-avatar-face, 21 November.
    It read done over done plus missed off CURP.rituals, a third percent that
    neither the Avatar page nor the Ritual page drew, and a missed day pulled it
@@ -303,29 +255,6 @@ function stmkMasks(r){
   return {m:m, v:v, p:pct('atom',v)||0, col:CHC.maskCols(m)[0]};}).sort(function(a,b){return b.v-a.v;});
  if(!scored[0]||!scored[0].v)return null;
  return scored.slice(0,4);}
-/* tips, the words that came off the card face */
-function stmkTipCQ(v){return stmkTip('CQ '+v,stmkU('cq')+' It runs 0 to 100, and higher is more of your integrity holding.');}
-function stmkTipDQ(v){return stmkTip('DQ '+v,stmkU('dq')+' It runs 0 to 100, and lower is lighter.');}
-/* NO FRACTIONS, 18 November (NO-FRACTIONS-AUDIT.md, finding P01): the body
-   used to print "0 of 5 commitments written on this side", a measure of the
-   person as a fraction. The title already carried the same measure as a
-   percent (s.pct), so the body drops the count and keeps only what the
-   percent means. The title's own percent goes through the portion kind now
-   too (engine/pct.js), so writing nothing on a side reads as the house dash
-   and never a bare 0%, his ruling against a zero carried as a percent. */
-function stmkTipSide(s){return stmkTip(s.nm.charAt(0).toUpperCase()+s.nm.slice(1)+', '+fmtPct('portion',s.n/PUR_PER_SIDE),
- 'Each commitment you write on this side fills it 20 percent.');}
-/* ONE ROW, NOT ONE CARD, since the redraw: a row's own tip, not the whole
-   picture's, so a seat that is not the heaviest still says what it holds.
-   Kept the field-analytics-21nov branch's two-arg signature over main's
-   single top-only one (merge 21 November): main's version predates this
-   round's seven-row redesign and has no per-row caller left to serve. */
-function stmkTipField(s,hot){return stmkTip(s.seat+', '+s.v,
- stmkU('seat')+' '+s.seat+' is '+(s.p>0?'at '+s.v+' of its own fullness':'carrying nothing yet')
-  +(hot?', the heaviest of your seven.':'.'));}
-function stmkTipArch(a){return a.arch?stmkTip(a.arch.nm,'Your archetype: the one your avatar embodies most right now.'):stmkTip('Archetype','No archetype read yet.');}
-function stmkTipW(a){return stmkTip(a.w+' done',stmkU('practised')+' A win is a ritual you marked done.');}
-function stmkTipL(a){return stmkTip(a.l+' missed','A loss is a ritual that came due and was marked not done.');}
 /* the three hovers, each saying what its mark is in one sentence first, the
    unpack-every-symbol ruling, then the person's own words where there are any */
 function stmkTipWhole(a){
@@ -376,31 +305,6 @@ function stmkRing(cx,cy,R,frac,col,w,track){
   +(f>0?'<circle cx="'+cx+'" cy="'+cy+'" r="'+R+'" fill="none" stroke="'+col+'" stroke-width="'+w+'" stroke-linecap="round" '
   +'stroke-dasharray="'+(C*f).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 '+cx+' '+cy+')"/>':'');}
 var STMK_DASH='<div class="st-mini-vis"><span class="stmk-dash">–</span></div>';
-function stMiniCompass(r){
- var c=stmkCompass(r); if(!c)return STMK_DASH;
- var g=function(x,v,col,lb,tip){return '<g class="stmk-t"'+tip+'>'+stmkRing(x,48,32,v/100,col,5)
-  +'<text x="'+x+'" y="56" text-anchor="middle" class="stmk-n" font-size="23">'+v+'</text>'
-  +'<text x="'+x+'" y="102" text-anchor="middle" class="stmk-k" font-size="11.5">'+lb+'</text></g>';};
- return '<div class="st-mini-vis"><svg viewBox="0 0 160 110">'
-  +g(42,c.cq,'var(--accent)','CQ',stmkTipCQ(c.cq))+g(118,c.dq,'var(--mid)','DQ',stmkTipDQ(c.dq))+'</svg></div>';}
-function stMiniBoundary(){
- var b=stmkBoundary(), CX=80, CY=56, R=38, out='';
- var pt=function(rad,i){var th=(i/6)*Math.PI*2-Math.PI/2; return {x:CX+rad*Math.cos(th), y:CY+rad*Math.sin(th)};};
- b.sides.forEach(function(s,i){
-  var a=pt(R,i), z=pt(R,i+1), f=s.pct/100;
-  var e={x:a.x+(z.x-a.x)*f, y:a.y+(z.y-a.y)*f};
-  var m=pt(R+15,i+.5);
-  out+='<g class="stmk-t"'+stmkTipSide(s)+'>'
-   +'<line x1="'+a.x.toFixed(1)+'" y1="'+a.y.toFixed(1)+'" x2="'+z.x.toFixed(1)+'" y2="'+z.y.toFixed(1)+'" stroke="var(--dim)" stroke-opacity=".42" stroke-width="4" stroke-linecap="round"/>'
-   +(f>0?'<line x1="'+a.x.toFixed(1)+'" y1="'+a.y.toFixed(1)+'" x2="'+e.x.toFixed(1)+'" y2="'+e.y.toFixed(1)+'" stroke="var(--throat)" stroke-width="4" stroke-linecap="round"/>':'')
-   +'<text x="'+m.x.toFixed(1)+'" y="'+(m.y+3.6).toFixed(1)+'" text-anchor="middle" class="stmk-e" font-size="10.5">'+s.pct+'</text></g>';});
- return '<div class="st-mini-vis"><svg viewBox="0 0 160 112">'+out
-  /* NO FRACTIONS, 18 November (NO-FRACTIONS-AUDIT.md, finding P02): the body
-     used to print "0 of 30 commitments written across all six sides", a
-     second fraction for a measure the title already carries as a percent
-     (b.pct). The body now only says what the percent means. */
-  +'<g class="stmk-t"'+stmkTip('Boundary, '+b.pct+'%','How full all six sides are together.')+'>'
-  +'<text x="'+CX+'" y="'+(CY+7)+'" text-anchor="middle" class="stmk-n" font-size="20">'+b.pct+'<tspan font-size="11" dx="1">%</tspan></text></g></svg></div>';}
 /* three even rows, a body with one place lit, the place word, a whole
    percent. The drawing and the hover are ui/map.js's bodyTop3Html, which the
    Body page's key (#bmkey, bmKey in ui/map.js, landed the evening of 21
@@ -410,36 +314,6 @@ function stMiniBoundary(){
 function stMiniBody(r){
  var rows=bodyTop3(r); if(!rows.length)return STMK_DASH;
  return '<div class="st-mini-vis bt3-card" role="list">'+bodyTop3Html(rows)+'</div>';}
-/* SEVEN ROWS, CROWN AT TOP TO ROOT AT BOTTOM, DECIDED 21 November. The
-   picture this replaces was seven arcs of one circle, every one the same
-   angular length no matter what it held, with only width and opacity
-   moving and a single bare decimal in the centre for whichever seat came
-   out heaviest: a glance at it never answered "how full is Solar," only
-   "which one is worst this time." Each row now carries its own real
-   reading: a ring outlined in that seat's own colour, the seat's name, a
-   thin bar filled to that seat's own fullness, and that same fullness
-   printed as a whole percent beside it, the formatting fmtPct already
-   gives everything else on this card. The heaviest row stands in full ink;
-   the other six dim rather than disappear, because a seat holding nothing
-   is still one of the seven and still answered, dash and all. */
-function stMiniField(r){
- var f=stmkField(r); if(!f)return STMK_DASH;
- /* r.seats (seatRows()) walks BANDS, Root to Crown; the card reads the
-    opposite way, so the reversed copy is what gets drawn and nothing else
-    reorders. */
- var disp=f.rows.slice().reverse(), n=disp.length, rowH=110/n,
-  RX=9, NX=18, BX1=58, BX2=126, PX=150, rows='';
- disp.forEach(function(s,i){
-  var y=(rowH*i+rowH/2), hot=s===f.top, barW=BX2-BX1, fillW=barW*s.p/100,
-   ink=hot?'var(--ink)':'var(--mid)', wt=hot?600:500, dim=hot?1:.72;
-  rows+='<g class="stmk-t"'+stmkTipField(s,hot)+'>'
-   +'<circle cx="'+RX+'" cy="'+y.toFixed(1)+'" r="4.3" fill="none" stroke="'+s.col+'" stroke-opacity="'+(hot?1:.55)+'" stroke-width="1.6"/>'
-   +'<text x="'+NX+'" y="'+(y+2.9).toFixed(1)+'" font-size="8.2" font-weight="'+wt+'" fill="'+ink+'" opacity="'+dim+'">'+esc(s.seat)+'</text>'
-   +'<line x1="'+BX1+'" y1="'+y.toFixed(1)+'" x2="'+BX2+'" y2="'+y.toFixed(1)+'" stroke="var(--dim)" stroke-opacity=".3" stroke-width="2.2" stroke-linecap="round"/>'
-   +(fillW>0.4?'<line x1="'+BX1+'" y1="'+y.toFixed(1)+'" x2="'+(BX1+fillW).toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="'+s.col+'" stroke-opacity="'+(hot?1:.6)+'" stroke-width="2.2" stroke-linecap="round"/>':'')
-   +'<text x="'+PX+'" y="'+(y+2.9).toFixed(1)+'" text-anchor="end" font-size="8.2" font-weight="'+wt+'" fill="'+ink+'" opacity="'+dim+'" font-variant-numeric="tabular-nums">'+esc(s.v)+'</text>'
-   +'</g>';});
- return '<div class="st-mini-vis stmk-col"><svg viewBox="0 0 160 110">'+rows+'</svg></div>';}
 /* THE CARD, his order for it: the avatar's mark in the middle of a ring
    filled to the Whole, as one whole percent; the person being released on
    the left, in the broken figure the Avatar header draws for them (AVI_SHED),
@@ -483,21 +357,6 @@ function stMiniMasks(r){
    horizontal") without this card's own gate noticing, and is reverted
    here to stay the same four as the rail. */
 var STMK_SUPEREGO_FOUR=['Justification','Entitlement','Perfectionism','Obsession'];
-function stmkSuperego(r){
- if(r.unread)return null;
- var rows=STMK_SUPEREGO_FOUR.map(function(nm){return AMPLIFIER.filter(function(a){return a.nm===nm;})[0];})
-  .filter(Boolean).map(function(a){var n=BY[a.i]; return n?{nm:a.nm,seat:n.b,v:n.sq}:null;}).filter(Boolean);
- var top=rows.sort(function(a,b){return b.v-a.v;})[0];
- if(!top||!top.v)return null;
- return {nm:top.nm, seat:top.seat, v:top.v, col:'var('+(SEATCOL[top.seat]||'--dim')+')'};}
-function stmkTipSuperego(s){return stmkTip(s.nm+', '+fmtPct('weight',s.v),
- stmkU('superego')+' '+s.nm+' holds the most of the four right now, '+fmtPct('weight',s.v)+', at your '+s.seat+' point.');}
-function stMiniSuperego(r){
- var s=stmkSuperego(r); if(!s)return STMK_DASH;
- return '<div class="st-mini-vis stmk-col"><svg viewBox="0 0 120 92"><g class="stmk-t"'+stmkTipSuperego(s)+'>'+stmkRing(60,46,40,s.v/10,s.col,5)
-  +'<g transform="translate(52 14) scale(.68)" fill="none" stroke="'+s.col+'" stroke-width="1.8" stroke-linecap="round"><path d="'+(SUPEREGO_IC[s.nm]||'')+'"/></g>'
-  +'<text x="60" y="62" text-anchor="middle" class="stmk-n" font-size="25">'+stmkPctText(s.v)+'</text></g></svg>'
-  +'<span class="stmk-cap">'+esc(s.nm)+'</span></div>';}
 
 /* ---- the journal ---- */
 function stRender(){
@@ -1674,10 +1533,6 @@ function stImpDetMount(){
  var ex=document.getElementById('stch');
  if(ex){ if(ex.parentNode!==host)host.appendChild(ex); }
  else{ host.insertAdjacentHTML('beforeend',stImpDetHtml()); stSize(); }}
-/* the one width the page changes shape at is the one the product stacks its
-   columns at, so the Story cannot be in three columns while the rails are
-   already one. */
-function stPhone(){return typeof innerWidth==='number'&&innerWidth<=1180;}
 function stFocus(f){
  if(STV.focus===f)return; STV.focus=f;
  var fl=document.getElementById('stflow'); if(fl)fl.setAttribute('data-focus',f);}
@@ -5556,19 +5411,6 @@ function srcThreadNow(r,turn,heard,acts,why){
   if(SRC_DNONE&&turn.move==='open')
    o+='<p class="src-note">Nothing read yet, so there is nothing of yours to ask from. Write a line first.</p>';}
  return o;}
-/* THE THREAD SETTLES AFTER THE ROWS ARE ON THE PAGE. This used to lay the
-   wire and the pulse down a row at a time, sized off each row's own
-   height once it had one; there is no wire any more (see the ruling at
-   srcThread above), so what is left is what that code also always did:
-   the panel's one clock locks here so a repaint does not restart the live
-   dot's own breathing, and the thread opens scrolled to its newest turn,
-   the bottom, the way a text window opens on whatever was said last. Kept
-   under its old name: stRender's own call site finds it by name and
-   nothing about when it runs changed, only what it had to do once it got
-   here. */
-function srcWire(h){
- srcLock(h);
- var th=h.querySelector('.src-th'); if(th)th.scrollTop=th.scrollHeight;}
 /* THE RAIL HOST IS STATIC, SO IT IS EMPTIED ON THE WAY OUT. A hidden surface
    never sits in the document asserting a stale reading, the rule Summary
    already keeps. setTab calls this on every tab but Story. The bank closes
@@ -5583,30 +5425,6 @@ function stRailClear(){
  var l=document.getElementById('stleft'); if(l&&l.innerHTML)l.innerHTML='';
  document.body.classList.remove('st-full');}
 
-/* ============================================================
-   THE LANES. One model decides what a lane is and what order the lanes
-   stand in, and the chart and the list both read it, so a sort moves both.
-   Ported from proto/story-redesign2 as it was measured, round II.
-
-     seat        body order, crown at the top, root at the foot. Route's order.
-     heard       first seat the story reached at the top. Trace's order in time.
-     weight      the entry's reading at the seat, parseStory bands, heaviest top
-     came back   the rung, srcHear, the seat nearest a question at the top
-     charge      lanes are the charge each imprint carries, not the seat: the
-                 Imprints page's own Charge grouping, with its symbol
-   ============================================================ */
-/* CHARGE AND CAME BACK ARE GONE, 10 November, his words: "get rid of
-   charge, because I think charge and weight is the same thing. Get rid
-   of came back." Charge is not actually weight (it regroups the lanes by
-   fetter instead of ordering them by seat, stLaneModel's own
-   STV.sort==='charge' branch below), but the two sorts read alike enough
-   on screen that his call stands as given. STV.sort starts at 'heard' (1 December)
-   (declared below) and only ever changes from a button click here, so
-   dropping these two from the row leaves nothing able to reach either
-   state again; the branches that still exist for them (stLaneModel,
-   stOpenPattern and the rest) are reachable by nothing and are left
-   alone rather than torn out blind. */
-var ST_SORTS=[['seat','Point'],['heard','When heard'],['weight','Weight']];
 /* THE AVATAR SORT, AVF-20, 5 December (Avatar Stage 3c). The plan put an
    Avatar sort beside Weight and Story; his 1 December ruling took the sort
    row away and made the switch automatic ("no row at all"). THE TEAM'S PICK,
@@ -6723,69 +6541,6 @@ function stRelPanel(){
    the one idiom this codebase already has for dragging a value.
    ============================================================ */
 var ST_RLH_KEY='strelh', ST_RLH_STEP=24;
-function stRelHand(){
- try{var v=JSON.parse(STORE.get(ST_RLH_KEY)||'null');
-  return v&&isFinite(v.h)&&isFinite(v.n)?v:null;}catch(e){return null;}}
-function stRelHandSet(v){
- try{if(v)STORE.set(ST_RLH_KEY,JSON.stringify(v)); else if(typeof STORE.remove==='function')STORE.remove(ST_RLH_KEY); else STORE.set(ST_RLH_KEY,'');}catch(e){}}
-/* NOT ON A PHONE. There the column stacks under the stage and the panel
-   keeps the fixed 310 the phone rule in shell/head.html carries, for the
-   reason it records: the last commit's rows are on the panel before a
-   reload and gone after it, so a panel sized by its rows moved the column
-   across a reload, and tests/stfull.js's fold gate caught exactly that
-   again on this change (colz 310 then 318). The rows scroll inside it. */
-function stRelPhone(){return !!(window.matchMedia&&window.matchMedia('(max-width:720px)').matches);}
-/* the tallest it may be: the column, which the grid row sizes */
-function stRelMax(e){
- var col=e.parentElement;
- return col?col.clientHeight:0;}
-/* one row and the gap under it, read off a real row so a font or a theme
-   that changes the row changes the step with it */
-function stRelStep(e){
- var r=e.querySelector('.st-rq-wrap'); if(!r)return ST_RLH_STEP+44;
- var L=r.parentElement, g=L?parseFloat(getComputedStyle(L).rowGap)||0:0;
- return r.offsetHeight+g;}
-function stRelSize(e,n){
- if(stRelPhone()){e.style.height=''; if(e.parentElement)e.parentElement.style.removeProperty('--rltop'); return;}
- var max=stRelMax(e); if(!max||!e.offsetParent)return;
- var floor=parseFloat(getComputedStyle(e).minHeight)||310, h, hand=stRelHand();
- if(hand)h=hand.h+(n-hand.n)*stRelStep(e);
- else{
-  /* the content's own height: free for one measure, then set */
-  e.style.maxHeight='none'; e.style.height='auto';
-  h=e.offsetHeight; e.style.maxHeight='';}
- h=Math.round(Math.max(floor,Math.min(max,h)));
- e.style.height=h+'px';
- /* the column's fold rides the panel's top edge: it was pinned to the
-    column's top, which is empty air now that the panel stands lower */
- if(e.parentElement)e.parentElement.style.setProperty('--rltop',e.offsetTop+'px');
- var g=document.getElementById('strelgrip');
- if(g){g.setAttribute('aria-valuemin',String(Math.round(floor)));g.setAttribute('aria-valuemax',String(max));
-  g.setAttribute('aria-valuenow',String(h));}}
-function stRelGripWire(e){
- var g=document.getElementById('strelgrip'); if(!g)return;
- var n=e.querySelectorAll('[data-rq]').length, drag=null;
- var put=function(h){
-  var floor=parseFloat(getComputedStyle(e).minHeight)||310, max=stRelMax(e);
-  h=Math.round(Math.max(floor,Math.min(max||h,h)));
-  e.style.height=h+'px'; g.setAttribute('aria-valuenow',String(h));
-  if(e.parentElement)e.parentElement.style.setProperty('--rltop',e.offsetTop+'px');
-  stRelHandSet({h:h,n:n});};
- /* upward is taller: the panel stands on the column's floor */
- g.addEventListener('pointerdown',function(ev){if(ev.button>0)return;
-  ev.preventDefault(); drag={y:ev.clientY,h:e.offsetHeight};
-  g.classList.add('on'); try{g.setPointerCapture(ev.pointerId);}catch(x){}});
- g.addEventListener('pointermove',function(ev){if(drag)put(drag.h+(drag.y-ev.clientY));});
- var end=function(){if(!drag)return; drag=null; g.classList.remove('on');};
- g.addEventListener('pointerup',end); g.addEventListener('pointercancel',end);
- g.addEventListener('keydown',function(ev){
-  var d=ev.key==='ArrowUp'?ST_RLH_STEP:ev.key==='ArrowDown'?-ST_RLH_STEP:0;
-  if(!d)return; ev.preventDefault(); put(e.offsetHeight+d);});
- g.addEventListener('dblclick',function(){stRelHandSet(null); stRelSize(e,n);});
- /* the column's height moves with the window; one listener for the page */
- if(!stRelGripWire.on){stRelGripWire.on=1;
-  window.addEventListener('resize',function(){var x=document.getElementById('strel');
-   if(x)stRelSize(x,x.querySelectorAll('[data-rq]').length);});}}
 
 /* ============================================================
    THE ANALYTICS PREVIEW, CLOSED, AT THE FOOT OF THE RELEASE COLUMN.
@@ -6857,19 +6612,6 @@ function stAnaWins(){
   return {say:w[1],entries:n,top:top};});
  STA={key:key,wins:wins};
  return wins;}
-/* inline styles only, for the reason stViewHtml gives. A details element is
-   closed by the platform, so the section costs its one line until it is
-   opened and needs no script to open. Its state is STV's, so a redraw of the
-   page does not shut it under a person reading it. */
-var ST_ANA_CHEV='M9 6l6 6-6 6';
-function stAnaHtml(){
- return '<details class="st-pan" id="stana"'+(STV.ana?' open':'')+' style="display:block;flex:0 0 auto;padding:0">'
-  +'<summary style="display:flex;align-items:center;gap:8px;min-height:var(--tap);padding:0 16px;cursor:pointer;list-style:none">'
-  +'<svg id="stanachev" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" style="flex:0 0 auto;fill:none;'
-  +'stroke:var(--dim);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform var(--t-micro) var(--ease-out);'
-  +'transform:rotate('+(STV.ana?90:0)+'deg)"><path d="'+ST_ANA_CHEV+'"/></svg>'
-  +'<span class="st-eb">Analytics</span><span class="st-tag">preview</span></summary>'
-  +'<div id="stanab" style="padding:0 16px 14px;font-size:13px;color:var(--mid)"></div></details>';}
 function stAnaWire(){
  var d=document.getElementById('stana'); if(!d)return;
  d.addEventListener('toggle',function(){STV.ana=d.open;
@@ -7013,15 +6755,6 @@ function stLawWins(){
  var withGate=read.filter(function(r){return r.gates&&r.gates.read;}).sort(function(a,b){return b.at-a.at;});
  STLW={key:key,wins:wins,gate:withGate.length?withGate[0].gates:null};
  return STLW.wins;}
-var ST_LAW_CHEV='M9 6l6 6-6 6';
-function stLawHtml(){
- return '<details class="st-pan" id="stlaw"'+(STV.law?' open':'')+' style="display:block;flex:0 0 auto;padding:0">'
-  +'<summary style="display:flex;align-items:center;gap:8px;min-height:var(--tap);padding:0 16px;cursor:pointer;list-style:none">'
-  +'<svg id="stlawchev" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" style="flex:0 0 auto;fill:none;'
-  +'stroke:var(--dim);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform var(--t-micro) var(--ease-out);'
-  +'transform:rotate('+(STV.law?90:0)+'deg)"><path d="'+ST_LAW_CHEV+'"/></svg>'
-  +'<span class="st-eb">Laws</span><span class="st-tag">noticed</span></summary>'
-  +'<div id="stlawb" style="padding:0 16px 14px;font-size:13px;color:var(--mid)"></div></details>';}
 function stLawWire(){
  var d=document.getElementById('stlaw'); if(!d)return;
  d.addEventListener('toggle',function(){STV.law=d.open;
