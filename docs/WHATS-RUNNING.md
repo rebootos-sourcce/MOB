@@ -4,6 +4,7 @@ status: draft
 ## Live now
 Atüned is an instrument that reads where a story sits in the body. You tell it a story, and it shows where that story sits in your body and what it costs. Open it at https://atuned.world
 On 18 November the reference library was renamed the wisdom school, and its tab now carries that name.
+Source AI talks back now, in its own voice, instead of a fixed line.
 
 ## Being built
 - Ritual week, rebuilt: your rituals under the days of the week, drawn again.
