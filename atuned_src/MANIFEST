@@ -16,6 +16,7 @@ engine/data/people.js
 engine/data/zones.js
 engine/data/catalog.js
 engine/data/kb.js
+engine/data/crosswalk.js
 engine/data/archdom.js
 engine/data/letgo.js
 engine/data/deep_psyche.js
@@ -77,6 +78,7 @@ engine/overlap.js
 engine/seed.js
 engine/read.js
 engine/ladder.js
+engine/progress.js
 engine/daily.js
 engine/outbox.js
 engine/profiles.js
@@ -99,6 +101,7 @@ engine/archseed.js
 engine/sabseed.js
 engine/affirmgen.js
 engine/capture.js
+engine/achieve.js
 engine/data/funnelquiz.js
 ui/component.js
 ui/sound.js

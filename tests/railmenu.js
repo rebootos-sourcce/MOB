@@ -456,6 +456,35 @@ async function railMenuGate(browser,FILE,ok,booted){
      itself, not assumed. Left alone, 'You' would open still carrying the
      evidence poked in above for RM6, so this zeroes it back out the same
      way RM3 above undoes its own 'quiet' class poke. */
+  /* ---- RMP: the shadow's pull on the coherence line, 6 December ----
+     rbPullSeg (ui/component.js). The stripe starts at the solid mark and is
+     CQ times PULL long on the track's own scale, the hollow mark stands at
+     EX and only from three points, and the DQ end's tooltip says the same two
+     figures the track draws. Three people, because the two thresholds are the
+     thing to hold: Tomas loses 2.5 points (stripe, no ring), Gordon 9.8
+     (both), and Rosa nothing at all (neither, and no sentence). */
+  for(const nm of ['Tomas','Gordon','Rosa']){
+   await load(nm);
+   const pl=await pg.evaluate(()=>{
+    const el=document.querySelector('#fdock .rb2[data-pair=coh]'); if(!el)return {missing:true};
+    const R=compute(), s=el.querySelector('.rb2-pl'), ex=el.querySelector('.rb2-ex'), k=el.querySelector('.rb2-k.r');
+    return {missing:false,cq:R.CQ,lost:R.CQ*R.PULL,ex:R.EX,
+     left:s?parseFloat(s.style.left):null,width:s?parseFloat(s.style.width):null,
+     ring:ex?__rmX(ex):null,tip:k?k.getAttribute('data-tip'):'',
+     say:fmtPct('cq',R.CQ)+' down to '+fmtPct('expression',R.EX)};});
+   ok(!pl.missing,'RMP: '+tag+nm+': the coherence pair is on the rail');
+   if(pl.missing)continue;
+   if(pl.lost<0.5){
+    ok(pl.width===null&&pl.ring===null&&pl.tip.indexOf('pull')<0,'RMP: '+tag+nm+': a pull under half a point draws nothing and says nothing, '+JSON.stringify(pl));
+    continue;}
+   ok(pl.width!==null&&Math.abs(pl.left-(100-pl.cq))<0.05&&Math.abs(pl.width-pl.lost)<0.05,
+    'RMP: '+tag+nm+': the stripe runs from the solid mark, CQ times PULL long, '+JSON.stringify({left:pl.left,width:pl.width,cq:pl.cq,lost:pl.lost}));
+   ok(pl.lost>=3?(pl.ring!==null&&Math.abs(pl.ring-(100-pl.ex))<0.05):pl.ring===null,
+    'RMP: '+tag+nm+': the hollow mark stands at expression, and only from three points, '+JSON.stringify({ring:pl.ring,ex:pl.ex,lost:pl.lost}));
+   ok(pl.tip.indexOf(pl.say)>=0&&(pl.lost>=3)===(pl.tip.indexOf('hollow mark')>=0),
+    'RMP: '+tag+nm+': the DQ end says the two figures the track draws, '+JSON.stringify({tip:pl.tip,say:pl.say}));
+  }
+
   await pg.evaluate(()=>{if(typeof VERPMIX==='object')Object.keys(VERPMIX).forEach(function(k){VERPMIX[k]=0;});});
   await load('You');
   const un=await pg.evaluate(()=>{

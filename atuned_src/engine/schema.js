@@ -678,6 +678,23 @@ function pPersist(){
     else's work to keep, and a single tab saves exactly what it saved before. */
  if(STORE_SEEN_SET&&prior!==STORE_SEEN&&prior!==null&&prior!==undefined){
   storeMergeMeters(prior,STORE_SEEN); STORE_SEEN=prior;}
+ /* POINTS SETTLE ON EVERY DURABLE WRITE (engine/progress.js), for the record
+    in hand only, and never on a worked example. A settle that cannot apply
+    leaves the receipts as they were and the save goes on, because a point
+    must never cost a person their write; pointsRead still counts what is
+    due. A write that fails puts the receipts back, so memory never holds a
+    point the disk was not given. */
+ var pgOwn=null, pgHad;
+ if(typeof CURP!=='undefined'&&CURP&&PROFILES.indexOf(CURP)>=0&&typeof progressSettle==='function'
+  &&!(typeof showOnly==='function'&&showOnly(CURP))){
+  try{
+   var pgAdd=progressSettle(CURP,Date.now());
+   if(pgAdd.credits.length){
+    var pgNext=progressApply(CURP,pgAdd);
+    if(pgNext.ok){pgOwn=CURP; pgHad=CURP.progress; CURP.progress=pgNext.progress;}}
+  }catch(e){}
+ }
+ var pgBack=function(){if(pgOwn){if(pgHad===undefined)delete pgOwn.progress; else pgOwn.progress=pgHad;}};
  all=PROFILES.concat(STORE_KEPT); payload=JSON.stringify(all);
  var restoreValue=(prior===null||prior===undefined)?'[]':prior;
  function restorePrior(){
@@ -703,7 +720,7 @@ function pPersist(){
      failure and must not replace the prior durable profile. */
   if(STORE.get(PKEY)!==payload){
    SAVE_OK=false; SAVE_ERR='ReadbackMismatch';
-   restorePrior();
+   restorePrior(); pgBack();
    return false;
   }
   SAVE_OK=true; SAVE_ERR=null; STORE_SEEN=payload; STORE_SEEN_SET=true;
@@ -711,7 +728,7 @@ function pPersist(){
   SAVE_OK=false; SAVE_ERR=(e&&e.name)||'error';
   /* set() can mutate storage before an adapter throws, or readback itself can
      fail after the write. Restore only if the durable bytes actually changed. */
-  restorePrior();
+  restorePrior(); pgBack();
  }
  return SAVE_OK; }
 function saveState(){ return {ok:SAVE_OK, err:SAVE_ERR}; }
@@ -741,7 +758,11 @@ function pNew(name){ var p=blankProfile(name); PROFILES.push(p); CURP=p; pPersis
 function pSave(){ if(!CURP)return false; saveProfile(CURP);
  if(PROFILES.indexOf(CURP)<0){ SAVE_OK=false; SAVE_ERR='NotARecord'; return false; }
  var tl0=tlHold(CURP); tlTry(CURP,tl0);
- if(!pPersist()){ tlBack(CURP,tl0); return false; }
+ /* and the receipts due, in this same single write (engine/achieve.js,
+    ca-10), put back with the week if the write is refused */
+ var ac0=(typeof achHold==='function')?achHold(CURP):undefined;
+ if(typeof achTry==='function')achTry(CURP,Date.now(),{cq:achCqNow()});
+ if(!pPersist()){ tlBack(CURP,tl0); if(typeof achBack==='function')achBack(CURP,ac0); return false; }
  return true; }
 /* the timeline as it stood, for a refused write to put back. Rows are
    replaced whole by tlCapture and never written into, so the list's copy is
@@ -773,7 +794,7 @@ function pSnap(){ if(!CURP)return false;
    row so a later retry cannot silently save a phantom duplicate. */
 function pSaveSnap(){
  if(!CURP)return false;
- var history=null, n=null, tl0=null;
+ var history=null, n=null, tl0=null, ac0=null, acHeld=false;
  try{
   saveProfile(CURP);
   if(PROFILES.indexOf(CURP)<0){ SAVE_OK=false; SAVE_ERR='NotARecord'; return false; }
@@ -783,11 +804,15 @@ function pSaveSnap(){
   history.push(row);
   /* and the week's row, pSave's reason, in this same single write */
   tl0=tlHold(CURP); tlTry(CURP,tl0);
-  if(!pPersist()){ history.length=n; tlBack(CURP,tl0); tl0=null; return false; }
+  /* and the receipts due, pSave's reason (engine/achieve.js, ca-10) */
+  if(typeof achTry==='function'){ ac0=achHold(CURP); acHeld=true; achTry(CURP,Date.now(),{cq:achCqNow()}); }
+  if(!pPersist()){ history.length=n; tlBack(CURP,tl0); tl0=null;
+   if(acHeld){ achBack(CURP,ac0); acHeld=false; } return false; }
   return true;
  }catch(e){
   if(history&&n!==null)history.length=n;
   if(tl0!==null)tlBack(CURP,tl0);
+  if(acHeld)achBack(CURP,ac0);
   SAVE_OK=false; SAVE_ERR=(e&&e.name)||'error';
   return false;
  }
@@ -1206,7 +1231,7 @@ function vEntryPlaced(errs,path,x){
   if(!K2BAND[r.seat])errs.push(rp+'.seat names no point: '+r.seat);
   else if(seen[r.seat])errs.push(rp+' repeats '+r.seat);
   if(!K2BAND[r.at])errs.push(rp+'.at names no point: '+r.at);
-  else if(r.at===r.seat)errs.push(rp+'.at is the seat it was read at, which moves nothing: '+r.at);
+  else if(r.at===r.seat)errs.push(rp+'.at is the point it was read at, which moves nothing: '+r.at);
   var w=vStr(errs,rp+'.w',r.w);
   if(w!==null&&!w.trim())errs.push(rp+'.w is empty');
   if(errs.length>b0)return;
@@ -1978,6 +2003,13 @@ function validateProfile(o,ctx){
     exactly as it went in. */
  if(o.relhit!==undefined&&o.relhit!==null)
   p.relhit=relHitValidate(errs,o.relhit,'relhit',{stored:stored});
+ /* THE RECEIPTS, through their own boundary (achValidate, engine/
+    achieve.js, ca-10), for the hit log's reason: a key not named here is
+    dropped at the next boot, and a dropped receipt is a mark gone dark,
+    which his D04 rules out. Not in the blank, so an older record reads back
+    exactly as it went in. A score under any of its names is refused there. */
+ if(o.achieve!==undefined&&o.achieve!==null)
+  p.achieve=achValidate(errs,o.achieve,'achieve');
  /* THE TIMELINE'S WEEKS, through their own boundary (tlValidate, engine/
     capture.js), for the reason the hit log above gives: a key this function
     does not name is dropped, and pStore runs every stored record through here
@@ -1986,6 +2018,13 @@ function validateProfile(o,ctx){
     existed reads back exactly as it went in, with no weeks, which is true. */
  if(o.timeline!==undefined&&o.timeline!==null)
   p.timeline=tlValidate(errs,o.timeline,'timeline');
+ /* THE POINTS, receipts through their own boundary (progressValidate,
+    engine/progress.js), for the timeline's reason: a key not named here is
+    dropped at the next boot, and a dropped receipt is a point taken back,
+    which is ruled out. Not in the blank, so a record from before points
+    reads back exactly as it went in, and its first save writes them. */
+ if(o.progress!==undefined&&o.progress!==null)
+  p.progress=progressValidate(errs,o.progress,'progress');
  return errs.length?{ok:false, errs:errs}:{ok:true, profile:p};}
 
 /* Atomic. Nothing is pushed and CURP is not moved until the profile has

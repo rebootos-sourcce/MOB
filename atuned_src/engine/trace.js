@@ -252,7 +252,7 @@ var TRACE_RULES=[
  ['complex','supports','hyper_complex','16 and 17, the chain: a family\'s complexes compounded'],
  ['hyper_complex','supports','super_complex','16 and 17, the chain: two hyper-complexes paired'],
  /* above the chain, 21 November (TRACE_ABOVE) */
- ['super_complex','supports','mask','16, above the chain: the mask worn over the seats the super complex sits at'],
+ ['super_complex','supports','mask','16, above the chain: the mask worn over the points the super complex sits at'],
  ['mask','supports','archetype','16, above the chain: the archetype seated under that mask'],
  ['archetype','supports','domain','16, above the chain: the domain the archetype points at, ARCHDOM'],
  ['domain','supports','character','16, above the chain: at the very top, the character'],
@@ -392,7 +392,7 @@ var TRACE_NEEDS={
  mask:[{dir:'in',edges:['supports'],types:['super_complex'],
   why:'a mask sits above a super complex, and no super complex sits under this one'}],
  archetype:[{dir:'in',edges:['supports'],types:['mask'],
-  why:'an archetype sits above a mask, and no mask is worn over this one\'s seat'}],
+  why:'an archetype sits above a mask, and no mask is worn over this one\'s point'}],
  domain:[{dir:'in',edges:['supports'],types:['archetype'],
   why:'a domain is the one an archetype points at, and no archetype points at this one'}],
  character:[{dir:'in',edges:['supports'],types:['domain'],
@@ -1124,7 +1124,7 @@ function traceAboveWhy(r){
   if(here[m.nm])return at+' names '+m.nm+' a second time';
   here[m.nm]=1;
   if(!Array.isArray(m.bands)||!m.bands.length||!m.bands.every(function(b){return BANDS.indexOf(b)>=0;}))
-   return at+' '+m.nm+' is worn over a seat that is not one of the seven';
+   return at+' '+m.nm+' is worn over a point that is not one of the seven';
   if(typeof m.w!=='number'||!isFinite(m.w))return at+' '+m.nm+' carries no weight';}
  var arch=function(k){var v=r[k];
   return (typeof v==='number'&&v%1===0&&v>=0&&ARCH[v])?null:k+' is '+String(v)+', which is not one of the '+ARCH.length+' archetypes';};
@@ -1172,7 +1172,7 @@ function traceAboveRead(p,r,g,ix,node,edge){
    if(!mk)return;
    worn[m.nm]=m;
    edge(sk,'supports',mk,'inferred',{derived:true, w:Math.round(n/addrs.length*100)/100,
-    why:n+' of this super complex\'s '+addrs.length+' addresses sit at a seat the '+m.nm+' mask is worn over. A registration, not a cause'});});});
+    why:n+' of this super complex\'s '+addrs.length+' addresses sit at a point the '+m.nm+' mask is worn over. A registration, not a cause'});});});
  var masks=Object.keys(worn).sort();
  if(!masks.length)return;
  var seen={}, tops=[];

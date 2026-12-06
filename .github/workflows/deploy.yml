@@ -675,6 +675,14 @@ jobs:
           # page, answers from the Reading and writes nothing to the journal.
           # Wired the day it lands on main, so it is never an orphan.
           - { gate: sumtalk, timeout: 20, command: node tests/sumtalk.js }
+          # ADDED 6 December, the vocabulary gate (point, charge, whole,
+          # clarity, shadow; the 18 November ruling) in the built app, every
+          # surface at both widths, the drills, the overlays and the data.
+          # It was an orphan reading 15 passed, 5 failed; the five were gate
+          # defects (a label beside its percent, a JSON key, a selector value)
+          # and two generated tables, fixed in tests/vocab.js and
+          # tools/vocab-rules.py. 17 passed, 0 failed locally in about 90 s.
+          - { gate: vocab, timeout: 20, command: node tests/vocab.js }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

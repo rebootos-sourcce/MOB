@@ -7685,6 +7685,109 @@ var HARM_IC={
  E75:'M3 3h18v18H3z M6.5 12c2-3.5 9-3.5 11 0-2 3.5-9 3.5-11 0 M11 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0',
  /* a square turned true inside the frame, and its centre. the state every law points to. */
  E76:'M3 3h18v18H3z M12 6l6 6-6 6-6-6z M10.5 12a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0'};
+/* ============================================================
+   THE CROSSWALK, Compass and Achievements, Phase 0 (board task ca-00),
+   6 December.
+
+   WHY THIS EXISTS. Three tables each name a thing a person can work toward,
+   and until tonight nothing said which of them was the same thing under two
+   names. The Compass climb draws stations off POLE_UNLOCK and LAW_TEACHER
+   (engine/data/compass.js) and keeps a three part seal per teacher. The
+   Ritual page offers challenges off SABDEF (engine/data/kb.js) and CHALLENGE
+   (engine/data/affirm.js) and marks their days on the record through
+   ritChalMark. The marks ladder awards MARKS (engine/ladder.js). The V3
+   handoff counted these from its own documents and its numbers were not the
+   code's: it knew three mark families where MARKS carries four. So every
+   row here is read off the live table at call time and nothing is typed.
+   A count anybody wants is the length of what xwRows returns, on the build
+   in hand.
+
+   ONE LABEL PER ROW, and the label is the whole decision:
+     challenge      an earnable target with five levels of done days, one id
+                    on the record (ch:<src>:<key>, the row ritChalMark writes)
+     legacy mark    a mark that keeps its old rule, never a challenge: every
+                    MARKS row, and each turn's seal on the climb, which closes
+                    when every teacher on that turn is sealed
+     alias          another name for a challenge that is already a row here,
+                    with of naming it. AW and BO are the perception and light
+                    axes read a second time (BECOMING_SAME), and a law is
+                    affirmed at its teacher's station (LAW_TEACHER), so it is
+                    part of that challenge and never a second one
+     research only  material that may be read and is never earned. The
+                    handoff's registry records (the 30, the 23 and the 38:
+                    Inferno, shadow, teacher opposite) are not in this
+                    repository at all, searched 6 December, so this label has
+                    no row today. XW_RESEARCH is where one goes, and a row
+                    there can never become a target, because achievementsRead
+                    reads only challenge and legacy mark rows.
+
+   The ids are identity, like TAB integers: a challenge's id is the key its
+   done days sit under on the record, so a renamed teacher keeps its id and
+   a reordered table moves nothing.
+
+   Data, and pure. Every function reads its tables when called, never at
+   load, because MARKS is defined by engine/ladder.js, which loads after the
+   data. Host free like everything under engine/.
+   ============================================================ */
+var XW_LABELS=['challenge','legacy mark','alias','research only'];
+/* append only. See the header: empty because the registries are not here. */
+var XW_RESEARCH=[];
+/* the challenge id a source key takes on the record. One spelling, used by
+   the Ritual page's tiles (ritChallenge, ui/ritcal.js) and by this table, so
+   a saboteur's key with a space in it is the same id on both. */
+function xwSabId(key){return 'ch:sab:'+String(key).replace(/\s+/g,'_');}
+function xwFetterId(f){return 'ch:cf:'+f;}
+function xwStationId(k){return 'ch:st:'+k;}
+/* the climb's stations are every key POLE_UNLOCK opens, less the two that
+   are an axis read twice. BECOMING_SAME names those two, so the climb and
+   the recipes agree on which they are. */
+function xwStationKeys(){
+ var same=(typeof BECOMING_SAME==='object'&&BECOMING_SAME)||{};
+ return Object.keys(POLE_UNLOCK).filter(function(k){return !same[k];});}
+function xwRecipeIds(k){
+ var R=(typeof recipeOf==='function')?recipeOf(k):null;
+ return R?R.rituals.map(function(x){return x.id;}):null;}
+function xwRows(){
+ var out=[], same=(typeof BECOMING_SAME==='object'&&BECOMING_SAME)||{};
+ xwStationKeys().forEach(function(k){
+  out.push({id:xwStationId(k), label:'challenge', kind:'station', nm:climbNameOf(k),
+   seat:compassClimbSeat(k), recipe:xwRecipeIds(k), gate:{kind:'cq', at:POLE_UNLOCK[k]},
+   src:'POLE_UNLOCK.'+k});});
+ Object.keys(same).forEach(function(k){
+  if(!Object.prototype.hasOwnProperty.call(POLE_UNLOCK,k))return;
+  out.push({id:'st:'+k, label:'alias', kind:'station', of:xwStationId(same[k]), nm:climbNameOf(k),
+   seat:compassClimbSeat(k), recipe:xwRecipeIds(k), gate:{kind:'cq', at:POLE_UNLOCK[k]},
+   src:'BECOMING_SAME.'+k});});
+ SI.forEach(function(s){
+  var t=LAW_TEACHER[s.nm]; if(!t)return;
+  var bd=compassBandOf(s.b);
+  out.push({id:'law:'+s.nm, label:'alias', kind:'law', of:xwStationId(t), nm:s.nm, seat:s.b,
+   recipe:xwRecipeIds(t), gate:{kind:'cq', at:bd?bd.lo:null}, src:'LAW_TEACHER.'+s.nm});});
+ BANDS.forEach(function(b){
+  var bd=compassBandOf(b), last=BANDS.indexOf(b)===BANDS.length-1;
+  var of=xwStationKeys().filter(function(k){var q=POLE_UNLOCK[k]; return q>=bd.lo&&(q<bd.hi||last);})
+   .map(xwStationId);
+  out.push({id:'seal:'+b, label:'legacy mark', kind:'seal', nm:b+' seal', seat:b, recipe:null,
+   gate:{kind:'seal', of:of}, src:'clSvg band seal'});});
+ if(typeof SABDEF!=='undefined')Object.keys(SABDEF).forEach(function(k){
+  out.push({id:xwSabId(k), label:'challenge', kind:'saboteur', nm:k, seat:null, recipe:null,
+   gate:{kind:'days'}, src:'SABDEF.'+k, code:SABDEF[k].c});});
+ if(typeof CHALLENGE!=='undefined')Object.keys(CHALLENGE).forEach(function(f){
+  out.push({id:xwFetterId(f), label:'challenge', kind:'fetter', nm:f, seat:null, recipe:null,
+   gate:{kind:'days'}, src:'CHALLENGE.'+f});});
+ if(typeof MARKS!=='undefined')MARKS.forEach(function(m){
+  out.push({id:'mark:'+m.k, label:'legacy mark', kind:'mark', nm:m.nm, seat:m.b, recipe:null,
+   gate:{kind:'test'}, src:'MARKS.'+m.k, fam:m.fam});});
+ XW_RESEARCH.forEach(function(r){out.push(Object.assign({}, r, {label:'research only'}));});
+ return out;}
+/* one row by id, or null */
+function xwOf(id){
+ if(typeof id!=='string')return null;
+ var rows=xwRows();
+ for(var i=0;i<rows.length;i++)if(rows[i].id===id)return rows[i];
+ return null;}
+/* a challenge id the XW table knows, and only a challenge */
+function xwIsChallenge(id){var r=xwOf(id); return !!(r&&r.label==='challenge');}
 /* GENERATED by tools/regen-archetype-domain.cjs. Do not edit: regenerate.
  * Reboot-OS c58058c30c146cf0aaf3066144826b44e658d5c8 (origin/main), canon_ARCHDOM, 18 rows, canon.py sha f05965de2f9fdbe3.
  * Blobs: ARCHDOM.json cc2cec977528, manifest.json 9cc010fac9b4, 0001_canon.sql c1dd46a58836, 32_story.js 0dcef8bd85e2, canon.json 227eabd23ae4.
@@ -8463,7 +8566,7 @@ var CXCARD={
   inverseDefinition:'naming an anticipated difficulty concretely, acting on a workable timeline despite not having resolved every unknown in advance, and testing a feared outcome against what actually happens rather than withdrawing before it can be tested.'},
  'catastrophic bracing':{
   def:'A state of bracing for the worst possible outcome before it has happened or been confirmed -- catastrophic anticipation, persistent worry, and active scanning for danger cues combine so that the body and attention organize around an assumed worst case rather than the actual present situation.',
-  behavior:'May interpret an ambiguous or uncertain situation as already heading toward the worst plausible outcome, hold that anticipated outcome in mind persistently rather than letting it resolve, and actively scan the immediate environment for cues that would confirm the feared outcome is arriving -- the three operating together rather than in sequence, so the body can be in a state of bracing well before any actual danger has appeared.',
+  behavior:'May interpret an ambiguous or uncertain situation as already heading toward the worst plausible outcome, hold that anticipated outcome in mind persistently rather than letting it resolve, and actively scan the immediate environment for cues that would confirm the feared outcome is arriving -- the three running together rather than in sequence, so the body can be in a state of bracing well before any actual danger has appeared.',
   triggerMechanism:'An ambiguous cue, a situation with an uncertain outcome, or a reminder of a past bad outcome can activate the catastrophic leap; once active, worry sustains the anticipated threat and vigilance keeps searching the environment for confirmation, which can create a self-sustaining loop largely independent of what is actually happening. Fanselow\'s predatory-imminence model offers a useful parallel here -- as perceived imminence of a threat increases, defensive behavior shifts from anxious anticipation toward panic-like bracing -- but this is offered as an illustrative frame from a different literature, not a direct finding about this named complex.',
   livedExample:'A minor physical symptom appears. Before any medical information is available, the person has already moved mentally to the most severe possible explanation, cannot stop returning to that explanation over the following hours, and begins noticing and tracking every subsequent sensation as possible further confirmation of it.',
   impact:'Can produce a body and attention that are chronically braced for danger that has not actually arrived, which is exhausting on its own terms and can also prompt decisions (avoidance, repeated reassurance-seeking, premature worst-case action) based on the anticipated outcome rather than the actual one.',
@@ -8491,7 +8594,7 @@ var CXCARD={
  'cold analysis':{
   def:'A stance that processes situations and other people primarily through detached, logical analysis, with emotional responsiveness and interpersonal warmth reduced to the point that moral or critical judgment of others can proceed without the ordinary felt check that another person\'s distress usually provides.',
   behavior:'May process a difficult or emotionally loaded situation primarily through logical analysis, with little visible emotional response even where one would ordinarily be expected; may treat others\' stated motives, explanations or distress claims with routine suspicion rather than taking them at face value; and may render moral or critical judgment on another person\'s conduct without the ordinary felt hesitation that comes from registering the impact of that judgment on the other person.',
-  triggerMechanism:'A situation calling for an emotional response, a claim or explanation from another person, or an opportunity to evaluate someone else\'s conduct can activate a default shift toward detached analysis, suspicion of the other party\'s account, and judgment delivered without the usual emotional moderation. This describes a possible processing style, not a validated causal mechanism, and must not be used to infer psychopathy, sociopathy or any clinical construct from a single instance of cool or critical behavior.',
+  triggerMechanism:'A situation calling for an emotional response, a claim or explanation from another person, or an opportunity to evaluate someone else\'s conduct can activate a default shift toward detached analysis, suspicion of the other party\'s account, and judgment delivered without the usual emotional moderation. This describes a possible processing style, not a validated causal mechanism, and must not be used to infer psychopathy, sociopathy or any clinical label from a single instance of cool or critical behavior.',
   livedExample:'A colleague explains a personal difficulty that affected their work. The response is a dispassionate analysis of the work\'s shortfalls and what should change, delivered without acknowledgment of the colleague\'s stated difficulty and without visible discomfort at delivering a critical assessment in that context.',
   impact:'Can leave other people feeling unseen or judged without recourse, since the ordinary emotional signals that would normally soften or contextualize a critical judgment are reduced or absent. Decisions made this way may be internally consistent and well-reasoned while still causing real relational harm that the person making them does not register as a cost worth weighing.',
   practice:'Before rendering judgment, name explicitly what the other person\'s account or distress actually is, separate from the logical analysis of the situation. Check deliberately for the emotional impact of a planned judgment on the other person, since it may not register automatically. Treat suspicion of another person\'s motives as a hypothesis to test against evidence, not a default starting assumption. Where the pattern is severe, pervasive, or associated with disregard for others\' welfare, this moves into territory that needs a qualified clinician alongside, not a self-directed practice -- consistent with how engine.js\'s own descent:Psychopathy record already instructs.',
@@ -8612,7 +8715,7 @@ const ADDR_SAY=[
  {i:6,k:"Victimhood",m:"Agency drains out at the tailbone, and the cost gets pointed at someone else."},
  {i:7,k:"Scarcity",m:"The hip reads every resource as the last one, and your hands close around it."},
  {i:8,k:"Entitlement (Root)",m:"At the bottom of the spinal cord, privilege turns into a running count of what is owed."},
- {i:9,k:"Possession",m:"Attachment settles in the muscles of the seat, and you keep a hard grip on the things you own."},
+ {i:9,k:"Possession",m:"Attachment settles in the muscles of the buttocks, and you keep a hard grip on the things you own."},
  {i:10,k:"Lethargy",m:"The inner thigh loses its push, and the next step does not come."},
  {i:11,k:"Resistance",m:"The floor of the pelvis clenches against change and holds what it already has."},
  {i:12,k:"Compulsion",m:"Safety runs on a ritual held in the pelvic floor, and you repeat it until it locks."},
@@ -8744,12 +8847,12 @@ const INFER_SAY={
  "Throat Recoiler":"Disgust in the throat: the true sentence is swallowed and a cover story goes out.",
  "Crown Striker":"Anger at the top of the head, aimed up at anything larger than the self.",
  "Crown Mourner":"Sadness at the top of the head, the line to anything larger cut and forgotten.",
- "Diffuse Freezer":"Shock that did not cluster in any seat: the body locks and something else steers.",
- "Diffuse Striker":"Anger that did not cluster in any seat: a claim on what is owed, held and never spent.",
- "Diffuse Bracer":"Anticipation across several seats: the body braced forward and unable to set it down.",
- "Diffuse Startler":"Surprise across several seats: each arrival lands as a jolt before it is read.",
- "Diffuse Recoiler":"Disgust across several seats: what is present is refused and another person's weight picked up instead.",
- "Diffuse Hider":"Shame across several seats, measured against others and waiting to be told it passes."};
+ "Diffuse Freezer":"Shock that did not cluster in any point: the body locks and something else steers.",
+ "Diffuse Striker":"Anger that did not cluster in any point: a claim on what is owed, held and never spent.",
+ "Diffuse Bracer":"Anticipation across several points: the body braced forward and unable to set it down.",
+ "Diffuse Startler":"Surprise across several points: each arrival lands as a jolt before it is read.",
+ "Diffuse Recoiler":"Disgust across several points: what is present is refused and another person's weight picked up instead.",
+ "Diffuse Hider":"Shame across several points, measured against others and waiting to be told it passes."};
 /* one address's line by its storage index, '' when none is on file */
 function addrSay(n){
  if(!n)return '';
@@ -10172,8 +10275,11 @@ var UNPACK_BASE={
  'cleared':'Cleared is the share of the weight this point held when you wrote its story that has gone since.',
  'held':'Held counts the addresses at this point carrying a weight of four or more.',
  /* A CHALLENGE'S FIVE LEVELS, ruled 3 December, built 5 December (AVF-S3c).
-    The rings on a challenge's tile and in its pop-up ask this by name. */
- 'challenge:level':'A level is one day you did the challenge, up to five, and each level adds one point to your coherence.',
+    The rings on a challenge's tile and in its pop-up ask this by name. It
+    said one day a level until 6 December, when the level table moved to
+    done days at 7, 14, 21, 28 and 42 (CHAL_RULES, engine/practice.js), and
+    tests/engine.js CA-01 holds these numbers to that row. */
+ 'challenge:level':'A level comes with the days you did the challenge, not in a row, at 7, 14, 21, 28 and 42, and each level adds one point to your coherence.',
  /* THE CHILD EMOTIONS' LEVEL OF THE STACK, 18 November. The five-tab row printed
     this sentence as the first tab's tooltip, in ui/ui.js, as a literal that
     stood nowhere else. The tabs are gone ("Let's unnest them") and the sentence
@@ -10340,6 +10446,9 @@ var UNPACK_BASE={
     held), and the self-read shadow is lawSQ, 100 less CQ. */
  'pull':'Pull is how hard the charge you hold drags on what you do, and a heavy place drags far harder than a light one.',
  'overshoot':'Overshoot is an opposite feeling put in past the point where it helps, so the fetter under it will not shut.',
+ /* the points total, engine/progress.js: what pays, said once, and that it
+    never goes down, so the figure on the record carries its own rule */
+ 'points':'Points count what you did, one each for a day with a story, a first release at a place, a day with a ritual done and a challenge level, and never go down.',
  'installed':'Installed is how much of each opposite feeling is in place where its feeling was, such as trust where fear sat.',
  'self-read shadow':'Self-read shadow is the part of the laws your own answers leave out, always 100 less CQ, and only a changed law answer moves it.',
  /* the line every surface counts held from, BELOW THE LINE in compute.js */
@@ -10404,7 +10513,7 @@ var UNPACK_BASE={
  /* THE RELEASE'S SOUND CONTROLS, USA-01 (PR 250). A select's options cannot
     carry a tooltip, so each field's meaning names its choices. */
  'release mode':'Release mode is how a release moves: Guided shows each line at a steady pace, and Audiobook has the voice read every line and waits for it to finish.',
- 'frequency model':'Frequency model is how an address gets its tone between two seat tones: Linear moves in equal steps of hertz, and Harmonic in equal musical steps, the way the ear hears pitch.',
+ 'frequency model':'Frequency model is how an address gets its tone between two point tones: Linear moves in equal steps of hertz, and Harmonic in equal musical steps, the way the ear hears pitch.',
  'acoustic volume':'Acoustic volume is how loud the binaural tone plays.',
  'narration volume':'Narration volume is how loud the voice plays.',
  'narrator':'Narrator is which of four AI voices reads the release out loud.',
@@ -12064,8 +12173,8 @@ const CANON_REC=[
    engine.js runs that check.
    ============================================================ */
 const LAWREC=[
- {"c":"E01","bn":"1","ch":"Chapter 08","mech":"Unified Field","opp":"Isolation, treating yourself as separate from the field that generates you","co":"Operating as an expression of the field rather than a particle inside it","src":{"mech":"book","opp":"book","co":"book"},"cr":"CR271"},
- {"c":"E02","bn":"2","ch":"Chapter 07","mech":"Frequency Dynamics","opp":"Stagnation, the appearance of stillness when the field never stops","co":"Moving in phase with the natural frequency of whatever you're engaging","src":{"mech":"book","opp":"book","co":"book"},"cr":"CR272"},
+ {"c":"E01","bn":"1","ch":"Chapter 08","mech":"Unified Field","opp":"Isolation, treating yourself as separate from the field that generates you","co":null,"src":{"mech":"book","opp":"book"},"cr":"CR271","held":[{"k":"co","rule":"abstract-word"}]},
+ {"c":"E02","bn":"2","ch":"Chapter 07","mech":null,"opp":"Stagnation, the appearance of stillness when the field never stops","co":"Moving in phase with the natural frequency of whatever you're engaging","src":{"opp":"book","co":"book"},"cr":"CR272","held":[{"k":"mech","rule":"abstract-word"}]},
  {"c":"E03","bn":"10","ch":"Chapter 08","mech":"Complementary Differentiation","opp":"Collapsing into one pole. Refusing the opposite, losing the charge between them","co":"Holding both poles consciously. Neither running the system","src":{"mech":"book","opp":"book","co":"book"},"cr":"CR273"},
  {"c":"E04","bn":"3","ch":"Chapter 07","mech":"Fractal Reflection","opp":"Blaming the readout, treating external events as separate from the internal state generating them","co":null,"src":{"mech":"book","opp":"book"},"cr":"CR274","held":[{"k":"co","rule":"medical"}]},
  {"c":"E05","bn":"4","ch":"Chapter 08","mech":"Magnetic Resonance","opp":"Incoherence attracting incoherence, and not recognizing the mechanism","co":"Internal frequency becoming coherent. The field responds accordingly","src":{"mech":"book","opp":"book","co":"book"},"cr":"CR275"},
@@ -12078,11 +12187,11 @@ const LAWREC=[
  {"c":"E12","bn":"12","ch":"Chapter 08","mech":"Temporal Flow","opp":"Resistance, forcing a hold on the peak or the valley","co":"Moving with the cycle. The breath moves. The field moves. You move with it","src":{"mech":"book","opp":"book","co":"book"},"cr":"CR282"},
  {"c":"E13","bn":"13","ch":"Chapter 08","mech":"Dual Creation","opp":"One force dominating. The creative circuit shorts","co":"Both currents balanced. Creation that doesn't exhaust the system","src":{"mech":"book","opp":"book","co":"book"},"cr":"CR283"},
  {"c":"E14","bn":"14","ch":"Chapter 09","mech":"Structured Pattern","opp":"Distortion, form collapsing from its geometry under load","co":"Structure holding energy cleanly without compression or collapse","src":{"mech":"book","opp":"book","co":"book"},"cr":"CR284"},
- {"c":"E15","bn":"15","ch":"Chapter 09","mech":"Collective Geometry","opp":"Noise, pattern without archetypal anchor","co":"Recognizing the template operating in the specific. The universal inside the individual","src":{"mech":"book","opp":"book","co":"book"},"cr":"CR285"},
+ {"c":"E15","bn":"15","ch":"Chapter 09","mech":"Collective Geometry","opp":"Noise, pattern without archetypal anchor","co":null,"src":{"mech":"book","opp":"book"},"cr":"CR285","held":[{"k":"co","rule":"abstract-word"}]},
  {"c":"E16","bn":"16","ch":"Chapter 09","mech":"Circulating Coherence","opp":"Fragmentation, unresolved charge disrupting the coherence of the field","co":"Cellular energy and awareness synchronized. Supply chain: deep nodes → SFN → dermis → skin → biophoton field. Clear SFN, the dermis recharges on its own.","src":{"mech":"book","opp":"book","co":"book"},"cr":"CR286"},
  {"c":"E17","bn":"17","ch":"Chapter 09","mech":"Resonant Fusion","opp":"Dissonance, the soul's frequency and the body's field out of phase","co":"Soul, heart, and nervous system running as one circuit","src":{"mech":"book","opp":"book","co":"book"},"cr":"CR287"},
  {"c":"E18","bn":"18","ch":"Chapter 09","mech":"Sensory Measurement","opp":"Delusion, a charged node filtering the signal before it reaches awareness","co":"Clean reception. The signal arrives intact","src":{"mech":"book","opp":"book","co":"book"},"cr":"CR288"},
- {"c":"E19","bn":"19","ch":"Chapter 09","mech":"Cognitive Organization","opp":"Fixed perspective. Uncleared nodes acting as perceptual blinders","co":"Intelligence expanding in direct proportion to field clarity","src":{"mech":"book","opp":"book","co":"book"},"cr":"CR289"},
+ {"c":"E19","bn":"19","ch":"Chapter 09","mech":null,"opp":"Fixed perspective. Uncleared nodes acting as perceptual blinders","co":"Intelligence expanding in direct proportion to field clarity","src":{"opp":"book","co":"book"},"cr":"CR289","held":[{"k":"mech","rule":"abstract-word"}]},
  {"c":"E20","bn":null,"ch":"","mech":"Binary Switch","opp":"Contraction as default. The signal hijacked before it can be read","co":null,"src":{"mech":"canon","opp":"canon"},"cr":"CR290"},
  {"c":"E21","bn":null,"ch":"","mech":"Three-Axis Routing \\u00b7 downstream of Pleasure & Pain","opp":"Ignorant, attached, avoidant. The poisons selecting the pole","co":null,"src":{"mech":"canon","opp":"canon"},"cr":"CR291"},
  {"c":"E22","bn":"20","ch":"Chapter 09","mech":"Linguistic Encoding","opp":"Symbols severed from their roots. Words that reference nothing real","co":"Language that accurately carries the pattern it names","src":{"mech":"book","opp":"book","co":"book"},"cr":"CR292"},
@@ -12119,8 +12228,8 @@ const LAWREC=[
  {"c":"E53","bn":"42","ch":"Chapter 11","mech":"Generative Innovation","opp":"Repetition replacing generation. The same pattern with a new name","co":"Producing something that did not exist in that form before","src":{"mech":"book","opp":"book","co":"book"},"cr":"CR323"},
  {"c":"E54","bn":"43","ch":"Chapter 11","mech":"Seamless Continuity","opp":"Block. Resistance interrupting the alignment of awareness and action","co":"Action that feels like cooperation with what wants to happen","src":{"mech":"book","opp":"book","co":"book"},"cr":"CR324"},
  {"c":"E55","bn":"44","ch":"Chapter 07","mech":"Expansive Presence","opp":"Numbness. The system too contracted to register the magnitude of what is real","co":"Sustained capacity to be moved by what is actually here","src":{"mech":"book","opp":"book","co":"book"},"cr":"CR325"},
- {"c":"E56","bn":"45","ch":"Chapter 11","mech":"Sacred Structure","opp":"Formlessness. Perception without architecture to carry it forward","co":"Higher order made livable and transmissible by others","src":{"mech":"book","opp":"book","co":"book"},"cr":"CR326"},
- {"c":"E57","bn":"46","ch":"Chapter 11","mech":"Total Transmutation","opp":"Separation. At Expression level this lives in the Emotional Axes as a regulation problem","co":"Operating from maximum positive charge as a stable, ongoing state","src":{"mech":"book","opp":"book","co":"book"},"cr":"CR327"},
+ {"c":"E56","bn":"45","ch":"Chapter 11","mech":"Sacred Structure","opp":null,"co":"Higher order made livable and transmissible by others","src":{"mech":"book","co":"book"},"cr":"CR326","held":[{"k":"opp","rule":"abstract-word"}]},
+ {"c":"E57","bn":"46","ch":"Chapter 11","mech":"Total Transmutation","opp":"Separation. At Expression level this lives in the Emotional Axes as a regulation problem","co":null,"src":{"mech":"book","opp":"book"},"cr":"CR327","held":[{"k":"co","rule":"abstract-word"}]},
  {"c":"E58","bn":null,"ch":"","mech":"Standing Aim","opp":null,"co":null,"src":{"mech":"canon"},"cr":"CR328"},
  {"c":"E59","bn":"47","ch":"Chapter 11","mech":"Directed Persistence","opp":"Resignation. Will collapsed before the nerve releases","co":"Moving through resistance until the nerve re-learns the outcome is different","src":{"mech":"book","opp":"book","co":"book"},"cr":"CR329"},
  {"c":"E60","bn":"48","ch":"Chapter 07","mech":"Lumbar Plexus · L1-L4","opp":"Fear / Contraction","co":"Safety / Ground","src":{"mech":"book","opp":"book","co":"book"},"cr":null},
@@ -12139,7 +12248,7 @@ const LAWREC=[
  {"c":"E73","bn":"60","ch":"Chapter 07","mech":"Named · not yet measured","opp":null,"co":null,"src":{"mech":"book"},"cr":null},
  {"c":"E74","bn":"61","ch":"Chapter 07","mech":"CQ = (Intention × Integrity) / Resistance","opp":"CQ 0 = complete collapse · DQ = Distortion × Resistance / Integrity","co":"CQ 100 = full alignment. No leak","src":{"mech":"book","opp":"book","co":"book"},"cr":null},
  {"c":"E75","bn":"62","ch":"Chapter 07","mech":"Ground state · revealed not developed","opp":"Soma fragmentation. Overlapping soma fields dividing the clairs. The field opaque to perception","co":"All clairs in unison without distortion. Pure perception. The field readable","src":{"mech":"book","opp":"book","co":"book"},"cr":null},
- {"c":"E76","bn":"63","ch":"Chapter 07","mech":"CQ = (Intention × Integrity) / Resistance","opp":"DQ = Distortion × Resistance / Integrity. The field running in opposition to itself","co":"CQ 100 = no leak. Love becomes the operating frequency of the whole system","src":{"mech":"book","opp":"book","co":"book"},"cr":null}];
+ {"c":"E76","bn":"63","ch":"Chapter 07","mech":"CQ = (Intention × Integrity) / Resistance","opp":"DQ = Distortion × Resistance / Integrity. The field running in opposition to itself","co":null,"src":{"mech":"book","opp":"book"},"cr":null,"held":[{"k":"co","rule":"abstract-word"}]}];
 /* ============================================================
    THE CODES, the tables. 23 October. The functions that read them are in
    engine/codes.js.
@@ -13007,7 +13116,7 @@ var PCT_KIND={
     bound is the clamp on each pair's closure, cited here, so a mean of
     clamped values cannot leave nought to one either. */
  complete:  {lo:0, hi:1, src:'engine/avatar.js', find:'var c=Math.max(0,Math.min(1,1-x.gap.load/s)), b=x.pair.seat||x.gap.seat;',
-             say:'one seat\'s own mean closure, not the avatar\'s whole figure'},
+             say:'one point\'s own mean closure, not the avatar\'s whole figure'},
  /* engine/seed.js seedShare, how much of what the nine axes carry is still
     the stated four letter type, against how far the person has moved it
     since. Added with the ui/intakeui.js sweep of percent phase 3: it hand
@@ -19279,7 +19388,7 @@ var TRACE_RULES=[
  ['complex','supports','hyper_complex','16 and 17, the chain: a family\'s complexes compounded'],
  ['hyper_complex','supports','super_complex','16 and 17, the chain: two hyper-complexes paired'],
  /* above the chain, 21 November (TRACE_ABOVE) */
- ['super_complex','supports','mask','16, above the chain: the mask worn over the seats the super complex sits at'],
+ ['super_complex','supports','mask','16, above the chain: the mask worn over the points the super complex sits at'],
  ['mask','supports','archetype','16, above the chain: the archetype seated under that mask'],
  ['archetype','supports','domain','16, above the chain: the domain the archetype points at, ARCHDOM'],
  ['domain','supports','character','16, above the chain: at the very top, the character'],
@@ -19419,7 +19528,7 @@ var TRACE_NEEDS={
  mask:[{dir:'in',edges:['supports'],types:['super_complex'],
   why:'a mask sits above a super complex, and no super complex sits under this one'}],
  archetype:[{dir:'in',edges:['supports'],types:['mask'],
-  why:'an archetype sits above a mask, and no mask is worn over this one\'s seat'}],
+  why:'an archetype sits above a mask, and no mask is worn over this one\'s point'}],
  domain:[{dir:'in',edges:['supports'],types:['archetype'],
   why:'a domain is the one an archetype points at, and no archetype points at this one'}],
  character:[{dir:'in',edges:['supports'],types:['domain'],
@@ -20151,7 +20260,7 @@ function traceAboveWhy(r){
   if(here[m.nm])return at+' names '+m.nm+' a second time';
   here[m.nm]=1;
   if(!Array.isArray(m.bands)||!m.bands.length||!m.bands.every(function(b){return BANDS.indexOf(b)>=0;}))
-   return at+' '+m.nm+' is worn over a seat that is not one of the seven';
+   return at+' '+m.nm+' is worn over a point that is not one of the seven';
   if(typeof m.w!=='number'||!isFinite(m.w))return at+' '+m.nm+' carries no weight';}
  var arch=function(k){var v=r[k];
   return (typeof v==='number'&&v%1===0&&v>=0&&ARCH[v])?null:k+' is '+String(v)+', which is not one of the '+ARCH.length+' archetypes';};
@@ -20199,7 +20308,7 @@ function traceAboveRead(p,r,g,ix,node,edge){
    if(!mk)return;
    worn[m.nm]=m;
    edge(sk,'supports',mk,'inferred',{derived:true, w:Math.round(n/addrs.length*100)/100,
-    why:n+' of this super complex\'s '+addrs.length+' addresses sit at a seat the '+m.nm+' mask is worn over. A registration, not a cause'});});});
+    why:n+' of this super complex\'s '+addrs.length+' addresses sit at a point the '+m.nm+' mask is worn over. A registration, not a cause'});});});
  var masks=Object.keys(worn).sort();
  if(!masks.length)return;
  var seen={}, tops=[];
@@ -23144,6 +23253,23 @@ function pPersist(){
     else's work to keep, and a single tab saves exactly what it saved before. */
  if(STORE_SEEN_SET&&prior!==STORE_SEEN&&prior!==null&&prior!==undefined){
   storeMergeMeters(prior,STORE_SEEN); STORE_SEEN=prior;}
+ /* POINTS SETTLE ON EVERY DURABLE WRITE (engine/progress.js), for the record
+    in hand only, and never on a worked example. A settle that cannot apply
+    leaves the receipts as they were and the save goes on, because a point
+    must never cost a person their write; pointsRead still counts what is
+    due. A write that fails puts the receipts back, so memory never holds a
+    point the disk was not given. */
+ var pgOwn=null, pgHad;
+ if(typeof CURP!=='undefined'&&CURP&&PROFILES.indexOf(CURP)>=0&&typeof progressSettle==='function'
+  &&!(typeof showOnly==='function'&&showOnly(CURP))){
+  try{
+   var pgAdd=progressSettle(CURP,Date.now());
+   if(pgAdd.credits.length){
+    var pgNext=progressApply(CURP,pgAdd);
+    if(pgNext.ok){pgOwn=CURP; pgHad=CURP.progress; CURP.progress=pgNext.progress;}}
+  }catch(e){}
+ }
+ var pgBack=function(){if(pgOwn){if(pgHad===undefined)delete pgOwn.progress; else pgOwn.progress=pgHad;}};
  all=PROFILES.concat(STORE_KEPT); payload=JSON.stringify(all);
  var restoreValue=(prior===null||prior===undefined)?'[]':prior;
  function restorePrior(){
@@ -23169,7 +23295,7 @@ function pPersist(){
      failure and must not replace the prior durable profile. */
   if(STORE.get(PKEY)!==payload){
    SAVE_OK=false; SAVE_ERR='ReadbackMismatch';
-   restorePrior();
+   restorePrior(); pgBack();
    return false;
   }
   SAVE_OK=true; SAVE_ERR=null; STORE_SEEN=payload; STORE_SEEN_SET=true;
@@ -23177,7 +23303,7 @@ function pPersist(){
   SAVE_OK=false; SAVE_ERR=(e&&e.name)||'error';
   /* set() can mutate storage before an adapter throws, or readback itself can
      fail after the write. Restore only if the durable bytes actually changed. */
-  restorePrior();
+  restorePrior(); pgBack();
  }
  return SAVE_OK; }
 function saveState(){ return {ok:SAVE_OK, err:SAVE_ERR}; }
@@ -23207,7 +23333,11 @@ function pNew(name){ var p=blankProfile(name); PROFILES.push(p); CURP=p; pPersis
 function pSave(){ if(!CURP)return false; saveProfile(CURP);
  if(PROFILES.indexOf(CURP)<0){ SAVE_OK=false; SAVE_ERR='NotARecord'; return false; }
  var tl0=tlHold(CURP); tlTry(CURP,tl0);
- if(!pPersist()){ tlBack(CURP,tl0); return false; }
+ /* and the receipts due, in this same single write (engine/achieve.js,
+    ca-10), put back with the week if the write is refused */
+ var ac0=(typeof achHold==='function')?achHold(CURP):undefined;
+ if(typeof achTry==='function')achTry(CURP,Date.now(),{cq:achCqNow()});
+ if(!pPersist()){ tlBack(CURP,tl0); if(typeof achBack==='function')achBack(CURP,ac0); return false; }
  return true; }
 /* the timeline as it stood, for a refused write to put back. Rows are
    replaced whole by tlCapture and never written into, so the list's copy is
@@ -23239,7 +23369,7 @@ function pSnap(){ if(!CURP)return false;
    row so a later retry cannot silently save a phantom duplicate. */
 function pSaveSnap(){
  if(!CURP)return false;
- var history=null, n=null, tl0=null;
+ var history=null, n=null, tl0=null, ac0=null, acHeld=false;
  try{
   saveProfile(CURP);
   if(PROFILES.indexOf(CURP)<0){ SAVE_OK=false; SAVE_ERR='NotARecord'; return false; }
@@ -23249,11 +23379,15 @@ function pSaveSnap(){
   history.push(row);
   /* and the week's row, pSave's reason, in this same single write */
   tl0=tlHold(CURP); tlTry(CURP,tl0);
-  if(!pPersist()){ history.length=n; tlBack(CURP,tl0); tl0=null; return false; }
+  /* and the receipts due, pSave's reason (engine/achieve.js, ca-10) */
+  if(typeof achTry==='function'){ ac0=achHold(CURP); acHeld=true; achTry(CURP,Date.now(),{cq:achCqNow()}); }
+  if(!pPersist()){ history.length=n; tlBack(CURP,tl0); tl0=null;
+   if(acHeld){ achBack(CURP,ac0); acHeld=false; } return false; }
   return true;
  }catch(e){
   if(history&&n!==null)history.length=n;
   if(tl0!==null)tlBack(CURP,tl0);
+  if(acHeld)achBack(CURP,ac0);
   SAVE_OK=false; SAVE_ERR=(e&&e.name)||'error';
   return false;
  }
@@ -23672,7 +23806,7 @@ function vEntryPlaced(errs,path,x){
   if(!K2BAND[r.seat])errs.push(rp+'.seat names no point: '+r.seat);
   else if(seen[r.seat])errs.push(rp+' repeats '+r.seat);
   if(!K2BAND[r.at])errs.push(rp+'.at names no point: '+r.at);
-  else if(r.at===r.seat)errs.push(rp+'.at is the seat it was read at, which moves nothing: '+r.at);
+  else if(r.at===r.seat)errs.push(rp+'.at is the point it was read at, which moves nothing: '+r.at);
   var w=vStr(errs,rp+'.w',r.w);
   if(w!==null&&!w.trim())errs.push(rp+'.w is empty');
   if(errs.length>b0)return;
@@ -24444,6 +24578,13 @@ function validateProfile(o,ctx){
     exactly as it went in. */
  if(o.relhit!==undefined&&o.relhit!==null)
   p.relhit=relHitValidate(errs,o.relhit,'relhit',{stored:stored});
+ /* THE RECEIPTS, through their own boundary (achValidate, engine/
+    achieve.js, ca-10), for the hit log's reason: a key not named here is
+    dropped at the next boot, and a dropped receipt is a mark gone dark,
+    which his D04 rules out. Not in the blank, so an older record reads back
+    exactly as it went in. A score under any of its names is refused there. */
+ if(o.achieve!==undefined&&o.achieve!==null)
+  p.achieve=achValidate(errs,o.achieve,'achieve');
  /* THE TIMELINE'S WEEKS, through their own boundary (tlValidate, engine/
     capture.js), for the reason the hit log above gives: a key this function
     does not name is dropped, and pStore runs every stored record through here
@@ -24452,6 +24593,13 @@ function validateProfile(o,ctx){
     existed reads back exactly as it went in, with no weeks, which is true. */
  if(o.timeline!==undefined&&o.timeline!==null)
   p.timeline=tlValidate(errs,o.timeline,'timeline');
+ /* THE POINTS, receipts through their own boundary (progressValidate,
+    engine/progress.js), for the timeline's reason: a key not named here is
+    dropped at the next boot, and a dropped receipt is a point taken back,
+    which is ruled out. Not in the blank, so a record from before points
+    reads back exactly as it went in, and its first save writes them. */
+ if(o.progress!==undefined&&o.progress!==null)
+  p.progress=progressValidate(errs,o.progress,'progress');
  return errs.length?{ok:false, errs:errs}:{ok:true, profile:p};}
 
 /* Atomic. Nothing is pushed and CURP is not moved until the profile has
@@ -27453,12 +27601,35 @@ function practicePlansCheck(errs,path,v,cap,one){
    read off the days and never stored, so a day taken back takes its level
    back with it and nothing can drift.
 
+   THAT PICK IS REPLACED, 6 December, by his 5 December rule in the V3
+   handoff: five levels across one challenge of 35 to 56 days, not five in
+   five days. One level a day climbed a whole challenge in a working week,
+   which is a streak in all but name. THE TEAM'S PICK, flagged on the board
+   (ca-01) for him to catch live: a level is a count of done days, not in a
+   row, at 7, 14, 21, 28 and 42, which is the handoff's own 42 day fixture.
+   Not in a row because nothing here punishes a missed day (DESIGN-ladder,
+   no streak). His 3 December words still stand untouched: one CQ point a
+   level, so a full challenge is still five points.
+
+   ONE TABLE, APPEND ONLY. A row is a rule version, its index, and a change
+   is a new row and CHAL_RULE moved to it, never an edit to a row, because a
+   challenge a person has taken on keeps the rule it was chosen under
+   (achEnrol pins r, engine/achieve.js). The gloss's numbers are held to this
+   row by tests/engine.js, so the hover cannot drift from the rule.
+
    Not in practiceBlank, the meter's rule for a field added late: it appears
    once written, so every older record reads back exactly as it went in.
    ============================================================ */
-var CHAL_LEVELS=5;
+var CHAL_RULES=[null,[7,14,21,28,42]];
+var CHAL_RULE=1;
+var CHAL_LEVELS=CHAL_RULES[CHAL_RULE].length;
+/* the done days each level needs under a rule, the current one when the
+   rule asked for is not a row */
+function chalAt(rule){return CHAL_RULES[rule]||CHAL_RULES[CHAL_RULE];}
+/* the level n done days stand at, under a rule */
+function chalLevelOfDays(n,rule){return chalAt(rule).filter(function(x){return n>=x;}).length;}
 /* a year of days on one challenge. The writer keeps the newest when it is
-   full; levels need five and the Whole thirty, so neither ever runs short. */
+   full; levels need forty two and the Whole thirty, so neither runs short. */
 var CHAL_DID_CAP=366;
 var CHAL_KEYS=['id','did'];
 function practiceChalCheck(errs,path,r){
@@ -27466,6 +27637,16 @@ function practiceChalCheck(errs,path,r){
  prKeysOnly(errs,path,r,CHAL_KEYS);
  if(!(typeof r.id==='string'&&r.id.length<=80&&/^ch:./.test(r.id)))
   errs.push(path+'.id is not a challenge id (ch:): '+JSON.stringify(r.id));
+ /* A COMPASS STATION IS A CHALLENGE ROW HERE, 6 December (ca-02), so the
+    climb and the Ritual page mark days through one writer, ritChalMark, and
+    there is no second challenge engine. The station prefix is new, so it is
+    held to the XW table from its first day: ch:st:<key> must name a station
+    the climb draws, and AW or BO, the two axes read twice, are refused by
+    name because their days belong to the station they alias. The older
+    prefixes stay as loose as they were: a record already holding a tile id
+    the library has since dropped must still load. */
+ else if(/^ch:st:/.test(r.id)&&typeof xwIsChallenge==='function'&&!xwIsChallenge(r.id))
+  errs.push(path+'.id names no station on the climb: '+JSON.stringify(r.id));
  if(!(Array.isArray(r.did)&&r.did.length<=CHAL_DID_CAP&&r.did.every(function(d,i){
   return typeof d==='number'&&Math.floor(d)===d&&d>=0&&r.did.indexOf(d)===i;})))
   errs.push(path+'.did is not a list of distinct day numbers, '+CHAL_DID_CAP+' at most');}
@@ -27475,8 +27656,10 @@ function chalRows(p){
  var a=p&&p.practice&&p.practice.chal;
  if(!Array.isArray(a))return [];
  return a.filter(function(r){var e=[]; practiceChalCheck(e,'chal',r); return !e.length;});}
-/* the level one row stands at: its done days, at most five */
-function chalLevel(r){return r&&Array.isArray(r.did)?Math.min(CHAL_LEVELS,r.did.length):0;}
+/* the level one row stands at, off its done days through the level table,
+   at most five. rule is the version the challenge was chosen under, when it
+   was (achEnrol); a row nobody chose reads the current rule. */
+function chalLevel(r,rule){return r&&Array.isArray(r.did)?chalLevelOfDays(r.did.length,rule):0;}
 /* every level climbed on the record, which is the coherence points the
    ruling gives: one a level, five a full challenge */
 function chalPoints(p){return chalRows(p).reduce(function(t,r){return t+chalLevel(r);},0);}
@@ -29232,7 +29415,7 @@ function pracPropCheck(p){
   if(!p.steps.length)e.push('ritual.steps needs at least one practice');
   p.steps.forEach(function(k,i){
    if(!PRACTICE.some(function(x){return x.k===k;}))e.push('ritual.steps['+i+'] is no practice in this build: '+k);});
-  if(p.band&&BANDS.indexOf(p.band)<0)e.push('ritual.band is no seat: '+p.band);}
+  if(p.band&&BANDS.indexOf(p.band)<0)e.push('ritual.band is no point: '+p.band);}
  return e;}
 /* ============================================================
    A WORKED EXAMPLE'S BANK AND VAULT. Round QD, the owner's words: "for these
@@ -33186,8 +33369,15 @@ var SRC_REFRAME={
    record already keeps the counts while it is off, so the first entry he
    approves on is not the first one counted. tests/ritweek.js RW13 and RW14
    turn it on inside the page to prove the card, and RW13 also holds it off
-   in the build as shipped. */
-var SRC_REFRAME_LIVE=false;
+   in the build as shipped.
+
+   OVERRIDDEN, 6 December: on. His words: "I don't want you to ask me any
+   questions. Stand it up. If there's any issues at the end, we'll review it
+   online." That is the yes this switch waited for, given as his standing
+   6 December ruling that he catches a pick live on atuned.world rather than
+   in a message first. The six lines above are unchanged; RW15 now holds the
+   card on as shipped and still proves it off by turning it off in the page. */
+var SRC_REFRAME_LIVE=true;
 /* each behaviour as a phrase a line can open on, the reason the card gives:
    "Pulling away is in your journal 2 times." Keyed by SRC_BEHAVE_ORDER and
    never a seventh, the same rule as the table above. */
@@ -38667,6 +38857,164 @@ function ladderKeep(had,came,now){
  Object.keys(was).forEach(function(k){if(!got[k])lost.push(k);});
  return {kept:kept, lost:lost};}
 /* ============================================================
+   POINTS. How many for what, decided 6 December by the game design seat on
+   the owner's delegation: "figure out how to assign points. It's something
+   that's simple and easy, because our system is simple and easy." He asked
+   for it not to come back to him as a choice, so this is the team's pick,
+   flagged on the board, and his to correct whenever he wants.
+
+   THE WHOLE SCHEME, IN TWO SENTENCES.
+     One point for each of four acts, one from each quarter of the loop: a
+     day you write a story, a place in your body you release for the first time, a day you
+     mark a ritual done, and a challenge level you finish.
+     Every one is worth the same, a point is never taken back, and nothing
+     else gives points.
+
+   One act for each quarter of the circle, discover, play, flow, embody, and
+   no quarter worth more than another, because weighting them would be a
+   judgement about which part of a person's practice matters more, and the
+   product has no ground to make it. The TDD v3 rate table (5, 2, 5) and PR
+   274's copy of it are superseded by this one; nothing was ever stored
+   under them, so nothing moves.
+
+   WHAT DOES NOT PAY, AND WHY.
+     A mark. It is already the reward for crossing a line; paying it again in
+     points would pay twice for one act and turn the shelf into a price list.
+     A reading, CQ, a band, charge, the avatar. A reading is never a score.
+     A rerun of an address already opened, a second story or ritual the same
+     day. Volume in one sitting is not more practice, so staying longer earns
+     nothing a person stopping early missed.
+     Viewing anything. Nothing is paid for looking.
+   And points buy nothing. Whether they ever do is the owner's open call and
+   is not built here (PR 274's store stays out).
+
+   WHY A POINT IS STORED AND NOT ONLY READ. Points never go down, ruled
+   (DECISIONS.md, rounds OI and OJ: "You just don't get points for the day,
+   or for that particular thing that you didn't do"). A pure read of the
+   record would drop a point when a ritual entry is deleted or a challenge
+   day is taken back, so each point is written once as a receipt on
+   p.progress.credits, keyed by the act, and never removed. This is PR 274's
+   receipt half (progressBlank, progressValidate, progressSettle,
+   progressApply, progressWhy) with its store, its marks and its seen lists
+   left out. Additive, absent until written, refused by name at the boundary.
+   Outside undo by construction, as TDD v3 8.2 sets out.
+
+   Pure: no host, and the caller passes the moment.
+   ============================================================ */
+var PG_V=1, PG_RULE=1;
+/* append only. Index is the rule version a credit was paid under, so a later
+   change is a new row and never an edit that lowers a point already paid. */
+var PG_RATES=[null,{'story.day':1, 'address.first':1, 'ritual.day':1, 'challenge.level':1}];
+/* about eleven years of a story and a ritual every day. At the cap settling
+   stops adding and the save still lands; it never costs a person a write. */
+var PG_CAP=8000;
+/* what each act is called where the hover names it, in loop order */
+var PG_ACTS=[
+ {k:'story.day', nm:'days with a story'},
+ {k:'address.first', nm:'places released for the first time'},
+ {k:'ritual.day', nm:'days with a ritual done'},
+ {k:'challenge.level', nm:'challenge levels finished'}];
+function progressBlank(){return {v:PG_V, credits:[]};}
+/* the act an id names, or null. sd: and rd: carry a day key (pracDay), ad: an
+   address index, cl: a level and the challenge's own ch: id. */
+function pgType(id){
+ if(typeof id!=='string')return null;
+ if(/^sd:-?\d{1,7}$/.test(id))return 'story.day';
+ if(/^rd:-?\d{1,7}$/.test(id))return 'ritual.day';
+ if(/^ad:\d{1,4}$/.test(id))return 'address.first';
+ if(/^cl:[1-9]:ch:.{1,78}$/.test(id)&&+id.charAt(3)<=CHAL_LEVELS)return 'challenge.level';
+ return null;}
+function pgIso(x){var d=new Date(x); return isNaN(d.getTime())?null:d.toISOString();}
+/* a day key back to a moment inside that day, for an act the record dates by
+   day and not by stamp (a challenge's done days) */
+function pgDayIso(d){return new Date(d*DAY_MS+DAY_MS/2).toISOString();}
+
+/* THE BOUNDARY. Refused by name, never trimmed: a credit the boundary dropped
+   would be a point the person had and silently lost. */
+function progressValidate(errs,o,path){
+ path=path||'progress';
+ var b=progressBlank();
+ if(!o||typeof o!=='object'||Array.isArray(o)){errs.push(path+' is not an object'); return b;}
+ Object.keys(o).forEach(function(k){if(k!=='v'&&k!=='credits')errs.push(path+' may not carry '+k);});
+ if(o.v!==undefined&&o.v!==PG_V)errs.push(path+'.v is not a known version');
+ if(o.credits===undefined)return b;
+ if(!Array.isArray(o.credits)){errs.push(path+'.credits is not a list'); return b;}
+ if(o.credits.length>PG_CAP)errs.push(path+'.credits holds '+o.credits.length+', cap is '+PG_CAP);
+ var seen={};
+ o.credits.forEach(function(x,i){
+  var at=path+'.credits['+i+']';
+  if(!x||typeof x!=='object'||Array.isArray(x)){errs.push(at+' is not an object'); return;}
+  Object.keys(x).forEach(function(k){if(['id','n','r','at'].indexOf(k)<0)errs.push(at+' may not carry '+k);});
+  var type=pgType(x.id);
+  if(!type)errs.push(at+'.id is not a credited act: '+String(x.id).slice(0,90));
+  if(!(Number.isInteger(x.r)&&PG_RATES[x.r]))errs.push(at+'.r is not a rule version');
+  else if(type&&x.n!==PG_RATES[x.r][type])errs.push(at+'.n is not the rate for '+type+' under rule '+x.r);
+  if(typeof x.at!=='string'||pgIso(x.at)!==x.at)errs.push(at+'.at is not an ISO date');
+  if(typeof x.id==='string'){if(seen[x.id])errs.push(path+'.credits lists '+x.id+' twice'); seen[x.id]=1;}
+  b.credits.push({id:x.id, n:x.n, r:x.r, at:x.at});});
+ return b;}
+
+/* EVERY ACT ON THE RECORD THAT PAYS, each with its id and its own date.
+   Deterministic: the same record gives the same ids, so settling twice pays
+   once. A day past tomorrow is not a day that happened (pracSoon). */
+function progressEvents(p,now){
+ var today=pracDay(now||Date.now()), out=[], got={};
+ var put=function(id,type,at){if(!got[id]&&at){got[id]=1; out.push({id:id, type:type, at:at});}};
+ ((p&&p.story&&p.story.entries)||[]).forEach(function(e){
+  var d=pracDay(e&&e.t); if(pracSoon(d,today))put('sd:'+d,'story.day',pgIso(e.t));});
+ ((p&&p.meter&&p.meter.firsts)||[]).forEach(function(f){
+  var m=f&&/^addr:(\d{1,4})$/.exec(f.k); if(!m||!BY[+m[1]])return;
+  if(pracSoon(pracDay(f.t),today))put('ad:'+(+m[1]),'address.first',pgIso(f.t));});
+ ((p&&p.rituals)||[]).forEach(function(x){
+  if(!x||x.done===false)return;
+  var d=pracDay(x.t); if(pracSoon(d,today))put('rd:'+d,'ritual.day',pgIso(x.t));});
+ chalRows(p).forEach(function(r){
+  var did=r.did.filter(function(d){return pracSoon(d,today);}).sort(function(a,b){return a-b;});
+  /* the day a level was crossed is the done day the level table names, not
+     the L-th day: with one level a day those were the same, and since the
+     table moved to 7, 14, 21, 28 and 42 (ca-01, engine/practice.js) reading
+     did[L-1] paid five levels on a challenge's first five days */
+  var at=chalAt();
+  for(var L=1;L<=chalLevelOfDays(did.length);L++)
+   put('cl:'+L+':'+r.id,'challenge.level',pgDayIso(did[at[L-1]-1]));});
+ return out;}
+
+/* what the record has earned that is not yet written, as credits */
+function progressSettle(p,now){
+ var seen={};
+ ((p&&p.progress&&p.progress.credits)||[]).forEach(function(x){if(x)seen[x.id]=1;});
+ return {credits:progressEvents(p,now).filter(function(e){return !seen[e.id];})
+  .map(function(e){return {id:e.id, n:PG_RATES[PG_RULE][e.type], r:PG_RULE, at:e.at};})};}
+
+/* THE ONE WRITER, append only. It has no remove path. Answers a new
+   progress for the caller to put on the record, or the reasons it would not. */
+function progressApply(p,add){
+ var errs=[], had=(p&&p.progress!==undefined&&p.progress!==null)?p.progress:progressBlank();
+ var b=progressValidate(errs,had,'progress');
+ if(!add||typeof add!=='object'||!Array.isArray(add.credits))errs.push('progress addition is not a list of credits');
+ if(errs.length)return {ok:false, errs:errs};
+ var next=progressValidate(errs,{v:PG_V, credits:b.credits.concat(add.credits)},'progress');
+ return errs.length?{ok:false, errs:errs}:{ok:true, progress:next};}
+
+/* THE TOTAL. What is written plus what the record has earned and the next
+   save will write, so the figure is right before the first save lands.
+   by is the same total per act, for the hover, in PG_ACTS order. */
+function pointsRead(p,now){
+ var by={}; PG_ACTS.forEach(function(a){by[a.k]=0;});
+ var add=function(x){var t=pgType(x&&x.id); if(t&&typeof x.n==='number'){by[t]+=x.n; return x.n;} return 0;};
+ var held=((p&&p.progress&&p.progress.credits)||[]).reduce(function(n,x){return n+add(x);},0);
+ var due=progressSettle(p,now).credits.reduce(function(n,x){return n+add(x);},0);
+ return {n:held+due, held:held, due:due, by:by};}
+
+/* WHY A POINT IS THERE, and whether the act it was paid for is still on the
+   record. A receipt stays when the entry it names is removed: removed is
+   said, never hidden. */
+function progressWhy(p,id,now){
+ var row=((p&&p.progress&&p.progress.credits)||[]).filter(function(x){return x&&x.id===id;})[0];
+ if(!row)return {kind:'missing', row:null, status:null};
+ var on=progressEvents(p,now).some(function(e){return e.id===id;});
+ return {kind:pgType(id), row:{id:row.id, n:row.n, at:row.at}, status:on?'present':'removed'};}
+/* ============================================================
    THE DAILY SUMMARY. The engine half of the page the owner ruled on 1
    October (round OI): once a day, on open, frozen, and the previous day goes
    into a bank. Audited in SUMMARY-AUDIT.md against
@@ -41485,7 +41833,7 @@ function sonifyScopeOf(ident,kind,carriers,why){
 function sonifyFieldScope(r,why){
  var seats=(r&&!r.unread&&r.seats)?r.seats.filter(function(s){return s&&s.weight>0;}):[];
  return sonifyScopeOf('field','field',seats.map(function(s){return sonifySeatCarrier(s.seat);}),
-  why||(!r||r.unread?'no reading yet':seats.length?'':'no seat holds charge'));
+  why||(!r||r.unread?'no reading yet':seats.length?'':'no point holds charge'));
 }
 function sonifyScope(sel,r,mode){
  if(mode!=='linear'&&mode!=='harmonic')return null;
@@ -41499,7 +41847,7 @@ function sonifyScope(sel,r,mode){
  }
  if(k==='seat'){
   var sc=typeof sel.nm==='string'?sonifySeatCarrier(sel.nm):null;
-  return sc?sonifyScopeOf('seat:'+sel.nm,'seat',[sc],''):sonifyFieldScope(r,'that point has no seat anchor');
+  return sc?sonifyScopeOf('seat:'+sel.nm,'seat',[sc],''):sonifyFieldScope(r,'that point has no tone anchor');
  }
  if(SONIFY_SCOPE_SPACE[k]){
   var tag=k+':'+sel.nm;
@@ -41515,7 +41863,7 @@ function sonifyScope(sel,r,mode){
   if(hz.length<=SONIFY_SCOPE_CAP)
    return sonifyScopeOf(tag,'group',rows.map(function(x){return {hz:x.hz,source:x.source,id:x.id};}),'');
   var seats=[]; ids.forEach(function(i){var n=BY[i], c=n&&sonifySeatCarrier(n.b); if(c)seats.push(c);});
-  return sonifyScopeOf(tag,'group',seats,'more than '+SONIFY_SCOPE_CAP+' distinct tones, so its seat anchors');
+  return sonifyScopeOf(tag,'group',seats,'more than '+SONIFY_SCOPE_CAP+' distinct tones, so its point anchors');
  }
  return sonifyFieldScope(r,'a '+k+' has no leaves, so the field stays');
 }
@@ -41875,6 +42223,9 @@ if(typeof module!=='undefined'&&module.exports){
                   intentionRead:intentionRead, INTENT_DAYS:INTENT_DAYS,
                   streakRead:streakRead, pracDays:pracDays, pracDay:pracDay, STREAK_MEANS:STREAK_MEANS,
                   remindDue:remindDue, REMIND_GAP:REMIND_GAP, ladderKeep:ladderKeep,
+  /* points, engine/progress.js */PG_V:PG_V, PG_RULE:PG_RULE, PG_RATES:PG_RATES, PG_CAP:PG_CAP, PG_ACTS:PG_ACTS,
+                  progressBlank:progressBlank, progressValidate:progressValidate, progressEvents:progressEvents,
+                  progressSettle:progressSettle, progressApply:progressApply, pointsRead:pointsRead, progressWhy:progressWhy,
   /* indexes */   W:W, BY:BY, ALL_SAB:ALL_SAB, S:S,
   /* the six families' paired opposite, core.js. Reachable as a browser global
      and absent from the contract, so a headless caller had no route to it but
@@ -45010,6 +45361,309 @@ if(typeof module!=='undefined'&&module.exports){
   tlCapture:tlCapture, tlValidate:tlValidate, tlWeeks:tlWeeks,
   rcptRead:rcptRead, rcptWhy:rcptWhy, rcptWrite:rcptWrite, rcptOf:rcptOf, rcptLive:rcptLive,
   rcptRestore:rcptRestore, rcptForget:rcptForget});}
+/* ============================================================
+   ACHIEVEMENTS, THE ENGINE HALF. Compass and Achievements, Phases 0 and 1
+   of the board module of that name, 6 December.
+
+   THE LOOP IN ONE LINE, the board's: choose a pattern, do its work on days
+   you pick, and each finished level lights a mark that never goes dark.
+
+   WHY A MODULE OF ITS OWN, LAST IN THE ENGINE. Everything here reads tables
+   other modules define (MARKS in ladder.js, the challenge rows in
+   practice.js, the XW station table in engine/data), and it adds to
+   the export contract with Object.assign after export.js has written it,
+   so nothing here edits the contract's own literal. The points ledger is a
+   separate module with a separate field (engine/progress.js, p.progress)
+   and a separate seat; nothing in this file pays or counts a point.
+
+   Pure, host free, and the caller passes the moment.
+   ============================================================ */
+/* ============================================================
+   RECEIPTS, ca-10. A mark that never goes dark has to be written down,
+   because a read of the record cannot keep it: a level is read off done
+   days and a day can be taken back, a state mark is read off an axis and an
+   axis can fall back. His D04 in the V3 handoff says an earned mark stays
+   lit. So the moment a thing is earned it is written once, as a receipt on
+   p.achieve.marks, keyed by what was earned, and never removed.
+
+   HARVESTED FROM PR 259's progress.js, the receipt half only: a blank, a
+   boundary, an append only apply, a settle that writes what is due, and a
+   why that says whether each piece of evidence is still on the record. Not
+   ported, on the board's word (ca-10): its regrouping of the mark families
+   into quarters, its point rates and its entity catalogue. Its function
+   names are not ported either. progressBlank, progressValidate,
+   progressApply, progressSettle and progressWhy are the points ledger's
+   (engine/progress.js, p.progress, another seat's module), so the same
+   five are achBlank, achValidate, achApply, achSettle and achWhy here, on
+   a field of their own. A receipt is never a point and nothing here pays.
+
+   A RECEIPT is {k, at, v, ev}:
+     k   what was earned, one of the kinds in achKind below
+     at  when, as an ISO stamp, or null when the record cannot say. A
+         crossing is dated only when the day it happened is the day it is
+         written; a receipt written later for something already true says
+         null rather than invent a moment (PR 259's rule, kept)
+     v   the rule version it was earned under, so a later rule never
+         rewrites one already written
+     ev  the evidence ids, which achWhy reads back as present, removed or
+         legacy. ACH_LEGACY marks a receipt moved off the browser (ca-12).
+
+   ADDITIVE AND ABSENT UNTIL WRITTEN. Not in blankProfile, so a record from
+   before this reads back exactly as it went in, and the field appears on the
+   first save that has something to write. Refused by name at
+   validateProfile. Outside undo by construction: undoState names the
+   fields it keeps and this is not one of them, so an undo can never take a
+   receipt back.
+   ============================================================ */
+var ACH_V=1;
+var ACH_CAP=4000, ACH_EV_CAP=64;
+var ACH_LEGACY='legacy:browser';
+/* a score is not held by this record, under any of its usual names */
+var ACH_NEVER=['points','balance','total','score','count','level','userId','user_id'];
+var ACH_KEYS=['v','marks'];
+var ACH_RKEYS=['k','at','v','ev'];
+function achBlank(){return {v:ACH_V, marks:[]};}
+function achIso(x){return typeof x==='string'&&!isNaN(Date.parse(x));}
+/* what a receipt key names. Every kind is checked against the live table
+   it names, so a key for a mark nobody defines is refused, not kept. */
+function achKind(k){
+ if(typeof k!=='string'||k.length>120)return null;
+ var m;
+ if((m=/^mark:(.+)$/.exec(k)))
+  return (typeof MARKS!=='undefined'&&MARKS.some(function(x){return x.k===m[1];}))?'mark':null;
+ if((m=/^lv:([1-9]):(ch:.+)$/.exec(k))){
+  var e=[]; practiceChalCheck(e,'id',{id:m[2], did:[]});
+  return (+m[1]<=CHAL_LEVELS&&!e.length)?'level':null;}
+ if((m=/^seal:([A-Z]{2}):(rel|rit|aff)$/.exec(k)))
+  return xwIsChallenge(xwStationId(m[1]))?'seal':null;
+ return null;}
+/* THE BOUNDARY. Called by validateProfile into its errs, so one bad receipt
+   refuses the record and pImport stays atomic. Nothing is clamped. */
+function achValidate(errs,o,path){
+ path=path||'achieve';
+ var out=achBlank();
+ if(!o||typeof o!=='object'||Array.isArray(o)){errs.push(path+' is not an object'); return out;}
+ Object.keys(o).forEach(function(k){
+  if(ACH_NEVER.indexOf(k)>=0)errs.push(path+'.'+k+' is not held by this record: a receipt is kept, never a score');
+  else if(ACH_KEYS.indexOf(k)<0)errs.push(path+' may not carry '+k);});
+ if(!(Number.isInteger(o.v)&&o.v>=1&&o.v<=ACH_V))errs.push(path+'.v is not a version this build reads: '+JSON.stringify(o.v));
+ /* the climb's high mark, ca-12: a coherence, so 0 to 100, and never clamped */
+ if(o.hi!==undefined){
+  if(typeof o.hi==='number'&&isFinite(o.hi)&&o.hi>=0&&o.hi<=100)out.hi=o.hi;
+  else errs.push(path+'.hi is not a coherence from 0 to 100: '+JSON.stringify(o.hi));}
+ if(!Array.isArray(o.marks)){errs.push(path+'.marks is not a list'); return out;}
+ if(o.marks.length>ACH_CAP){errs.push(path+'.marks holds '+o.marks.length+', more than '+ACH_CAP); return out;}
+ var seen={};
+ o.marks.forEach(function(x,i){
+  var at=path+'.marks['+i+']';
+  if(!x||typeof x!=='object'||Array.isArray(x)){errs.push(at+' is not a receipt'); return;}
+  var bad=Object.keys(x).filter(function(k){return ACH_RKEYS.indexOf(k)<0;});
+  if(bad.length){errs.push(at+' may not carry '+bad.join(', ')); return;}
+  if(!achKind(x.k)){errs.push(at+'.k names nothing that can be earned: '+JSON.stringify(x.k)); return;}
+  if(seen[x.k]){errs.push(at+'.k is written twice: '+x.k); return;}
+  if(!(x.at===null||achIso(x.at))){errs.push(at+'.at is not a date or null'); return;}
+  if(!(Number.isInteger(x.v)&&x.v>=1)){errs.push(at+'.v is not a rule version'); return;}
+  if(!(Array.isArray(x.ev)&&x.ev.length<=ACH_EV_CAP&&x.ev.every(function(s){return typeof s==='string'&&s.length>0&&s.length<=120;}))){
+   errs.push(at+'.ev is not a list of evidence ids, '+ACH_EV_CAP+' at most'); return;}
+  seen[x.k]=1;
+  out.marks.push({k:x.k, at:x.at, v:x.v, ev:x.ev.slice()});});
+ return out;}
+/* THE ONE WRITE, pure and append only: the record's receipts with the new
+   ones after them, both through the boundary. There is no remove path, and
+   a key already written is refused rather than written again. */
+function achApply(p,add){
+ var errs=[], old=achValidate(errs,(p&&p.achieve)||achBlank(),'achieve');
+ var a=add||{};
+ Object.keys(a).forEach(function(k){if(k!=='marks'&&k!=='hi')errs.push('an addition may not carry '+k);});
+ if(a.marks!==undefined&&!Array.isArray(a.marks))errs.push('an addition\'s marks is not a list');
+ if(errs.length)return {ok:false, errs:errs};
+ var next={v:ACH_V, marks:old.marks.concat(a.marks||[])};
+ /* the high mark only rises: an addition below it leaves it where it is */
+ if(old.hi!==undefined||a.hi!==undefined)next.hi=Math.max(old.hi||0,typeof a.hi==='number'?a.hi:0);
+ var v=achValidate(errs,next,'achieve');
+ return errs.length?{ok:false, errs:errs}:{ok:true, achieve:v};}
+/* has the record a receipt for k */
+function achHas(p,k){
+ var m=p&&p.achieve&&p.achieve.marks;
+ return Array.isArray(m)&&m.some(function(x){return x&&x.k===k;});}
+/* WHAT IS DUE. Each source reads the record and answers the receipts it
+   owes that are not written yet; settle runs them all. A source is added by
+   the task that earns its kind (levels, ca-11; marks, ca-15), so this list
+   is the whole of what can write a receipt on a save. */
+var ACH_SOURCES=[];
+function achSettle(p,now,o){
+ var have={}, out=[];
+ ((p&&p.achieve&&p.achieve.marks)||[]).forEach(function(x){if(x)have[x.k]=1;});
+ ACH_SOURCES.forEach(function(src){
+  src(p,now,have).forEach(function(x){if(!have[x.k]){have[x.k]=1; out.push(x);}});});
+ var add={marks:out};
+ /* and the climb's high mark, raised to today's coherence when it is
+    higher (ca-12); o.cq is the caller's reading, never computed here */
+ if(o&&typeof o.cq==='number'&&isFinite(o.cq)&&achHiOf(o.cq)>achHi(p))add.hi=achHiOf(o.cq);
+ return add;}
+/* WHY A RECEIPT IS THERE. Each evidence id read back against the record as
+   it stands: present, removed (the receipt stays, and says so rather than
+   hiding it), or legacy for a mark moved off the browser with no evidence
+   to point at. ACH_EVIDENCE answers one id; a kind adds its own prefix. */
+var ACH_EVIDENCE={};
+function achWhy(p,k,now){
+ var r=((p&&p.achieve&&p.achieve.marks)||[]).filter(function(x){return x&&x.k===k;})[0];
+ if(!r)return {kind:null, receipt:null, rows:[]};
+ return {kind:achKind(k), receipt:r, rows:r.ev.map(function(id){
+  if(id===ACH_LEGACY)return {id:id, status:'legacy'};
+  var pre=id.split(':')[0], f=ACH_EVIDENCE[pre];
+  return {id:id, status:f?(f(p,id,now)?'present':'removed'):'removed'};})};}
+/* THE SAVE'S SEAM, the timeline's posture (tlHold, tlTry, tlBack in
+   engine/schema.js): pSave and pSaveSnap hold the receipts as they were,
+   settle what is due into the record, and put them back if the write is
+   refused, so memory never holds a receipt the disk was not given. A settle
+   that throws never costs the person their write: it is put back and the
+   save goes on, and the next save settles again. Never on a worked example. */
+function achHold(p){return p?p.achieve:undefined;}
+function achBack(p,held){if(!p)return; if(held===undefined)delete p.achieve; else p.achieve=held;}
+function achTry(p,now,o){
+ if(!p||typeof p!=='object')return null;
+ if(typeof showOnly==='function'&&showOnly(p))return null;
+ var held=achHold(p);
+ try{
+  var add=achSettle(p,now||Date.now(),o);
+  if(!add.marks.length&&add.hi===undefined)return {wrote:0};
+  var r=achApply(p,add);
+  if(!r.ok){achBack(p,held); return {wrote:0, errs:r.errs};}
+  p.achieve=r.achieve; return {wrote:add.marks.length};}
+ catch(e){achBack(p,held); return null;}}
+/* ============================================================
+   A LEVEL REACHED NEVER GOES DARK, ca-11. His D04 in the V3 handoff: an
+   earned level stays lit. Until tonight a level was only read off the done
+   days, so a day taken back took the level back with it. Now the save that
+   crosses a level writes its receipt, lv:<level>:<challenge id>, and the
+   badge reads the receipt.
+
+   THE TEAM'S PICK, flagged on the board for him to catch live: the badge
+   follows the receipt and the coherence point does not. chalPoints and
+   chalLift (engine/compute.js) still read the live done days, so a day
+   taken back takes its CQ point back while the ring it lit stays lit. CQ is
+   a reading, and a reading that kept a point for a day no longer on the
+   record would be a reading of nothing. The ring is a thing he said is
+   earned and kept.
+
+   A receipt is dated only when the day that crossed the level is the day
+   it is written, which is every crossing a press makes. A level already
+   reached on an older record is written undated, never given an invented
+   moment, and its days are its evidence either way.
+   ============================================================ */
+/* the level rule a challenge reads: the current one. ca-13 pins the rule a
+   challenge was chosen under and replaces this body. */
+function achRuleOf(p,id){return CHAL_RULE;}
+function achLevelSource(p,now,have){
+ var out=[], today=pracDay(now), stamp=new Date(now).toISOString();
+ chalRows(p).forEach(function(r){
+  var rule=achRuleOf(p,r.id), at=chalAt(rule);
+  var did=r.did.filter(function(d){return pracSoon(d,today);}).sort(function(a,b){return a-b;});
+  for(var L=1;L<=chalLevelOfDays(did.length,rule);L++){
+   var k='lv:'+L+':'+r.id; if(have[k])continue;
+   var upto=did.slice(0,at[L-1]), cross=upto[upto.length-1];
+   out.push({k:k, at:cross===today?stamp:null, v:rule,
+    ev:upto.map(function(d){return 'day:'+d+':'+r.id;})});}});
+ return out;}
+ACH_SOURCES.push(achLevelSource);
+/* a day's evidence is present while that day is still on that challenge */
+ACH_EVIDENCE.day=function(p,id){
+ var m=/^day:(\d+):(ch:.+)$/.exec(id); if(!m)return false;
+ return chalRows(p).some(function(r){return r.id===m[2]&&r.did.indexOf(+m[1])>=0;});};
+/* THE LEVEL A BADGE SHOWS: the higher of the live level and the highest
+   level a receipt holds. The coherence point is never read from here. */
+function chalLevelKept(p,id){
+ var r=chalRows(p).filter(function(x){return x.id===id;})[0];
+ var lv=chalLevel(r,achRuleOf(p,id));
+ ((p&&p.achieve&&p.achieve.marks)||[]).forEach(function(x){
+  var m=x&&/^lv:([1-9]):(ch:.+)$/.exec(x.k); if(m&&m[2]===id&&+m[1]>lv)lv=+m[1];});
+ return Math.min(CHAL_LEVELS,lv);}
+/* ============================================================
+   THE CLIMB'S SEALS AND HIGH MARK, ON THE RECORD, ca-12. The Compass kept
+   both in the browser under source.climb.<id> (ui/cone.js, clKeep), so a
+   seal a person marked was gone with the browser and never travelled with
+   the record, which every other part of the practice has done since the 21
+   November ruling, "rituals travel with the record". A seal part is now a
+   receipt, seal:<teacher>:<rel|rit|aff>, and the highest coherence the
+   person has stood at is hi on the same field. Both only ever rise.
+
+   MOVED ONCE, the ritChalAdopt posture (ui/ritcal.js): clAdopt reads the
+   browser key, achAdoptClimb turns what it holds into receipts, the record
+   is saved, and only once that save has landed is the key taken off the
+   device. An imported seal is undated and its evidence is ACH_LEGACY, the
+   board's rule that a legacy seal carries no invented level or date. Its
+   high mark is a coherence the board measured and stored, so it is kept as
+   the number it was.
+
+   THE HIGH MARK RISES ON THE SAVE. The board raised it on every draw and
+   wrote the browser each time; a draw that writes the record would be a
+   save inside a render. So pSave reads today's coherence (achCqNow, the
+   reading tlRowNow already takes in the same save) and settle raises hi to
+   it, floored to a tenth so a coherence just under a gate never stands a
+   person at the gate. Every coherence rise is itself a save, so the save
+   that lifts it is the save that keeps it. The board draws max(hi, today).
+   ============================================================ */
+ACH_KEYS.push('hi');
+var ACH_PARTS=['rel','rit','aff'];
+function achHi(p){var h=p&&p.achieve&&p.achieve.hi; return (typeof h==='number'&&isFinite(h))?h:0;}
+/* the seal parts a record holds, in the shape the board always read:
+   {<teacher>:{rel:true, rit:true, aff:true}} */
+function achSeals(p){
+ var out={};
+ ((p&&p.achieve&&p.achieve.marks)||[]).forEach(function(x){
+  var m=x&&/^seal:([A-Z]{2}):(rel|rit|aff)$/.exec(x.k); if(!m)return;
+  (out[m[1]]=out[m[1]]||{})[m[2]]=true;});
+ return out;}
+/* ONE SEAL PART, pressed. Pure: answers the next achieve or why not. A part
+   already marked is not written twice and answers same. */
+function achSealMark(p,k,part,now){
+ var key='seal:'+k+':'+part;
+ if(ACH_PARTS.indexOf(part)<0||achKind(key)!=='seal')return {ok:false, err:'that is not a part of a seal on the climb'};
+ if(achHas(p,key))return {ok:true, same:true, achieve:p.achieve};
+ var r=achApply(p,{marks:[{k:key, at:new Date(now||Date.now()).toISOString(), v:1, ev:['press:'+part]}]});
+ return r.ok?{ok:true, achieve:r.achieve}:{ok:false, err:r.errs.join('; ')};}
+/* a press is the person's own report, and a report does not go away */
+ACH_EVIDENCE.press=function(){return true;};
+/* WHAT A BROWSER'S CLIMB KEY BECOMES. Only what the board itself could have
+   written: a station the climb draws, a part of its seal, set true. Anything
+   else in the key is left out rather than guessed at. */
+function achAdoptClimb(p,kept){
+ var add={marks:[]};
+ if(!kept||typeof kept!=='object')return add;
+ if(typeof kept.hi==='number'&&isFinite(kept.hi)&&kept.hi>0)add.hi=Math.min(100,kept.hi);
+ var done=(kept.done&&typeof kept.done==='object')?kept.done:{};
+ Object.keys(done).forEach(function(k){
+  var d=done[k]; if(!d||typeof d!=='object')return;
+  ACH_PARTS.forEach(function(part){
+   var key='seal:'+k+':'+part;
+   if(d[part]===true&&achKind(key)==='seal'&&!achHas(p,key))add.marks.push({k:key, at:null, v:1, ev:[ACH_LEGACY]});});});
+ return add;}
+/* today's coherence for the save to raise hi to, or null on a record with
+   no reading. The same read tlRowNow makes in the same save. */
+function achCqNow(){
+ try{var r=compute(); return (r&&!r.unread&&isFinite(r.CQ))?Math.max(0,Math.min(100,r.CQ)):null;}catch(e){return null;}}
+function achHiOf(cq){return Math.floor(cq*10)/10;}
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
+ XW_LABELS:XW_LABELS, XW_RESEARCH:XW_RESEARCH, xwRows:xwRows, xwOf:xwOf, xwIsChallenge:xwIsChallenge,
+ xwSabId:xwSabId, xwFetterId:xwFetterId, xwStationId:xwStationId, xwStationKeys:xwStationKeys,
+ /* two source tables the XW table reads that the contract never carried,
+    so a headless check had no route to compare against them */
+ CHALLENGE:CHALLENGE, BECOMING_SAME:BECOMING_SAME,
+ /* the level table, engine/practice.js (ca-01), and the hover text a gate
+    holds to it */
+ CHAL_RULES:CHAL_RULES, CHAL_RULE:CHAL_RULE, chalAt:chalAt, chalLevelOfDays:chalLevelOfDays,
+ UNPACK_BASE:UNPACK_BASE,
+ /* receipts, ca-10 */
+ ACH_V:ACH_V, ACH_CAP:ACH_CAP, ACH_LEGACY:ACH_LEGACY, ACH_NEVER:ACH_NEVER, ACH_SOURCES:ACH_SOURCES,
+ ACH_EVIDENCE:ACH_EVIDENCE, achBlank:achBlank, achKind:achKind, achValidate:achValidate,
+ achApply:achApply, achHas:achHas, achSettle:achSettle, achWhy:achWhy,
+ achHold:achHold, achBack:achBack, achTry:achTry,
+ /* level receipts, ca-11 */
+ achRuleOf:achRuleOf, achLevelSource:achLevelSource, chalLevelKept:chalLevelKept,
+ /* the climb on the record, ca-12 */
+ ACH_PARTS:ACH_PARTS, achHi:achHi, achSeals:achSeals, achSealMark:achSealMark, achAdoptClimb:achAdoptClimb,
+ achCqNow:achCqNow, achHiOf:achHiOf});
 /* ============================================================
    THE FUNNEL/QUIZ SELF-REPORT STATEMENTS. The pre-account quiz asks one
    first-person statement per law, per archetype and per self-reported

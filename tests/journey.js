@@ -580,7 +580,10 @@ claim(E,ok){
  ok(body.axes&&body.laws&&body.intake&&body.meter&&body.summaries&&body.practice&&body.journey,'and the analytic and summary data do');
  ok(body.journey.walk.step==='release'&&body.journey.gift.used===12&&body.journey.log.length>0,'and the journey does, walk, counter and log');
  ['who','name','id','ui','plan','created','updated','v'].forEach(k=>ok(!(k in body),k+' is not in the body'));
- ['1988-04-17','06:42','Lagos','Africa/Lagos','Mariam','Okonkwo'].forEach(s=>ok(text.indexOf(s)<0,'"'+s+'" is nowhere in the packet: birth data and the name stay'));
+ /* the birth time is looked for as a value, quoted, because bare 06:42 is
+    also the minute inside any ISO stamp written at 06:42 UTC, and the packet
+    carries stamps of now: deploy run of d8f8020b failed here at 06:42:58 */
+ ['1988-04-17','"06:42"','Lagos','Africa/Lagos','Mariam','Okonkwo'].forEach(s=>ok(text.indexOf(s)<0,s+' is nowhere in the packet: birth data and the name stay'));
  ok(Object.keys(body).every(k=>E.JOURNEY_CLAIM_SEND.indexOf(k)>=0),'the body holds only keys the claim is allowed to carry');
  /* what the end card is drawn from is what the packet carries */
  ok(J(E.journeyMade(body))===J(E.journeyMade(p)),'what the first release made reads the same off the packet as off the record');

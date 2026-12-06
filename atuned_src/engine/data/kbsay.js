@@ -68,7 +68,7 @@ const ADDR_SAY=[
  {i:6,k:"Victimhood",m:"Agency drains out at the tailbone, and the cost gets pointed at someone else."},
  {i:7,k:"Scarcity",m:"The hip reads every resource as the last one, and your hands close around it."},
  {i:8,k:"Entitlement (Root)",m:"At the bottom of the spinal cord, privilege turns into a running count of what is owed."},
- {i:9,k:"Possession",m:"Attachment settles in the muscles of the seat, and you keep a hard grip on the things you own."},
+ {i:9,k:"Possession",m:"Attachment settles in the muscles of the buttocks, and you keep a hard grip on the things you own."},
  {i:10,k:"Lethargy",m:"The inner thigh loses its push, and the next step does not come."},
  {i:11,k:"Resistance",m:"The floor of the pelvis clenches against change and holds what it already has."},
  {i:12,k:"Compulsion",m:"Safety runs on a ritual held in the pelvic floor, and you repeat it until it locks."},
@@ -200,12 +200,12 @@ const INFER_SAY={
  "Throat Recoiler":"Disgust in the throat: the true sentence is swallowed and a cover story goes out.",
  "Crown Striker":"Anger at the top of the head, aimed up at anything larger than the self.",
  "Crown Mourner":"Sadness at the top of the head, the line to anything larger cut and forgotten.",
- "Diffuse Freezer":"Shock that did not cluster in any seat: the body locks and something else steers.",
- "Diffuse Striker":"Anger that did not cluster in any seat: a claim on what is owed, held and never spent.",
- "Diffuse Bracer":"Anticipation across several seats: the body braced forward and unable to set it down.",
- "Diffuse Startler":"Surprise across several seats: each arrival lands as a jolt before it is read.",
- "Diffuse Recoiler":"Disgust across several seats: what is present is refused and another person's weight picked up instead.",
- "Diffuse Hider":"Shame across several seats, measured against others and waiting to be told it passes."};
+ "Diffuse Freezer":"Shock that did not cluster in any point: the body locks and something else steers.",
+ "Diffuse Striker":"Anger that did not cluster in any point: a claim on what is owed, held and never spent.",
+ "Diffuse Bracer":"Anticipation across several points: the body braced forward and unable to set it down.",
+ "Diffuse Startler":"Surprise across several points: each arrival lands as a jolt before it is read.",
+ "Diffuse Recoiler":"Disgust across several points: what is present is refused and another person's weight picked up instead.",
+ "Diffuse Hider":"Shame across several points, measured against others and waiting to be told it passes."};
 /* one address's line by its storage index, '' when none is on file */
 function addrSay(n){
  if(!n)return '';

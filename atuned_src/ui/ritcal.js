@@ -380,10 +380,12 @@ function ritChalMark(id){
  ritRender(); return true;}
 /* the five levels a challenge climbs, as rings: one closed for each level,
    in the challenge's own colour, with the level named for a screen reader
-   and its meaning on hover and tap (gloss.js, Level) */
+   and its meaning on hover and tap (gloss.js, Level). A ring once closed
+   stays closed (ca-11): it reads the level's receipt through chalLevelKept,
+   so a day taken back takes its coherence point and never the ring. */
 function ritLevelHtml(id,col){
  var r=(typeof chalRows==='function'&&CURP)?chalRows(CURP).filter(function(x){return x.id==='ch:'+id;})[0]:null;
- var lv=chalLevel(r), dots='';
+ var lv=(typeof chalLevelKept==='function'&&CURP)?chalLevelKept(CURP,'ch:'+id):chalLevel(r), dots='';
  for(var i=0;i<CHAL_LEVELS;i++)dots+='<circle cx="'+(6+i*12)+'" cy="6" r="4" class="rv-lvd'+(i<lv?' rv-lvon':'')+'"'+(i<lv?' style="stroke:'+col+'"':'')+'/>';
  return '<span class="rv-lv" role="img" aria-label="Level '+lv+' of '+CHAL_LEVELS+'"'
   +(typeof unpAttr==='function'?unpAttr('Level','challenge'):'')+'>'

@@ -209,8 +209,11 @@ var UNPACK_BASE={
  'cleared':'Cleared is the share of the weight this point held when you wrote its story that has gone since.',
  'held':'Held counts the addresses at this point carrying a weight of four or more.',
  /* A CHALLENGE'S FIVE LEVELS, ruled 3 December, built 5 December (AVF-S3c).
-    The rings on a challenge's tile and in its pop-up ask this by name. */
- 'challenge:level':'A level is one day you did the challenge, up to five, and each level adds one point to your coherence.',
+    The rings on a challenge's tile and in its pop-up ask this by name. It
+    said one day a level until 6 December, when the level table moved to
+    done days at 7, 14, 21, 28 and 42 (CHAL_RULES, engine/practice.js), and
+    tests/engine.js CA-01 holds these numbers to that row. */
+ 'challenge:level':'A level comes with the days you did the challenge, not in a row, at 7, 14, 21, 28 and 42, and each level adds one point to your coherence.',
  /* THE CHILD EMOTIONS' LEVEL OF THE STACK, 18 November. The five-tab row printed
     this sentence as the first tab's tooltip, in ui/ui.js, as a literal that
     stood nowhere else. The tabs are gone ("Let's unnest them") and the sentence
@@ -377,6 +380,9 @@ var UNPACK_BASE={
     held), and the self-read shadow is lawSQ, 100 less CQ. */
  'pull':'Pull is how hard the charge you hold drags on what you do, and a heavy place drags far harder than a light one.',
  'overshoot':'Overshoot is an opposite feeling put in past the point where it helps, so the fetter under it will not shut.',
+ /* the points total, engine/progress.js: what pays, said once, and that it
+    never goes down, so the figure on the record carries its own rule */
+ 'points':'Points count what you did, one each for a day with a story, a first release at a place, a day with a ritual done and a challenge level, and never go down.',
  'installed':'Installed is how much of each opposite feeling is in place where its feeling was, such as trust where fear sat.',
  'self-read shadow':'Self-read shadow is the part of the laws your own answers leave out, always 100 less CQ, and only a changed law answer moves it.',
  /* the line every surface counts held from, BELOW THE LINE in compute.js */
@@ -441,7 +447,7 @@ var UNPACK_BASE={
  /* THE RELEASE'S SOUND CONTROLS, USA-01 (PR 250). A select's options cannot
     carry a tooltip, so each field's meaning names its choices. */
  'release mode':'Release mode is how a release moves: Guided shows each line at a steady pace, and Audiobook has the voice read every line and waits for it to finish.',
- 'frequency model':'Frequency model is how an address gets its tone between two seat tones: Linear moves in equal steps of hertz, and Harmonic in equal musical steps, the way the ear hears pitch.',
+ 'frequency model':'Frequency model is how an address gets its tone between two point tones: Linear moves in equal steps of hertz, and Harmonic in equal musical steps, the way the ear hears pitch.',
  'acoustic volume':'Acoustic volume is how loud the binaural tone plays.',
  'narration volume':'Narration volume is how loud the voice plays.',
  'narrator':'Narrator is which of four AI voices reads the release out loud.',

@@ -1359,7 +1359,10 @@ function render(){
     never shown anywhere. The honest fix is still open: either teach this
     pair to show CQ against EX/PULL instead of against Shadow, or add a
     second, connected reading beside it, both real engineering, neither
-    done here. Flagged rather than guessed into a half answer. */
+    done here. Flagged rather than guessed into a half answer.
+    CLOSED 6 December by the second of those two: the pair is untouched and
+    carries the pull as a connected reading on its own track (pull, below,
+    and rbPullSeg in ui/component.js). */
  (function(){
   var cr0=r.unread?null:cqRange(r.CQ), half=cr0?(cr0.hi-cr0.lo)/2:0;
   var read=!r.unread&&r.lawSQ!==null&&r.lawSQ!==undefined;
@@ -1379,8 +1382,14 @@ function render(){
       under it is gone (the next block says why), so no second DQ on this
       rail prints a different number beside it. */
    R:{nm:'DQ',ic:'shadow',c:seatCol('Root'),v:read?r.lawSQ:0,q:'cq',fk:'laws',kind:'lawsq',
-    note:read?'':wait},
-   band:read&&half>0.05?[cr0.lo,cr0.hi]:null};
+    note:read?pullSay(r):wait},
+   band:read&&half>0.05?[cr0.lo,cr0.hi]:null,
+   /* THE BATTLE, DRAWN. The 15 November note above left this open; it is
+      closed by rbPullSeg in ui/component.js, whose comment carries the
+      reasoning. The pair keeps everything it had and adds the shadow's pull
+      on CQ, r.PULL, which is the engine's own EX = CQ times (1 less PULL).
+      Board item cq-dq-shadow, the team's pick, open to his correction. */
+   pull:read?r.PULL:0};
   $('key').innerHTML=rbPair('coh',spec);
   rbPairSet('coh',spec);})();
  /* TWO KINDS, TWO STRIPS. Ruled, and the grouping is his: CQ, DQ and SQ are

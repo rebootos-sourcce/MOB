@@ -585,12 +585,35 @@ function practicePlansCheck(errs,path,v,cap,one){
    read off the days and never stored, so a day taken back takes its level
    back with it and nothing can drift.
 
+   THAT PICK IS REPLACED, 6 December, by his 5 December rule in the V3
+   handoff: five levels across one challenge of 35 to 56 days, not five in
+   five days. One level a day climbed a whole challenge in a working week,
+   which is a streak in all but name. THE TEAM'S PICK, flagged on the board
+   (ca-01) for him to catch live: a level is a count of done days, not in a
+   row, at 7, 14, 21, 28 and 42, which is the handoff's own 42 day fixture.
+   Not in a row because nothing here punishes a missed day (DESIGN-ladder,
+   no streak). His 3 December words still stand untouched: one CQ point a
+   level, so a full challenge is still five points.
+
+   ONE TABLE, APPEND ONLY. A row is a rule version, its index, and a change
+   is a new row and CHAL_RULE moved to it, never an edit to a row, because a
+   challenge a person has taken on keeps the rule it was chosen under
+   (achEnrol pins r, engine/achieve.js). The gloss's numbers are held to this
+   row by tests/engine.js, so the hover cannot drift from the rule.
+
    Not in practiceBlank, the meter's rule for a field added late: it appears
    once written, so every older record reads back exactly as it went in.
    ============================================================ */
-var CHAL_LEVELS=5;
+var CHAL_RULES=[null,[7,14,21,28,42]];
+var CHAL_RULE=1;
+var CHAL_LEVELS=CHAL_RULES[CHAL_RULE].length;
+/* the done days each level needs under a rule, the current one when the
+   rule asked for is not a row */
+function chalAt(rule){return CHAL_RULES[rule]||CHAL_RULES[CHAL_RULE];}
+/* the level n done days stand at, under a rule */
+function chalLevelOfDays(n,rule){return chalAt(rule).filter(function(x){return n>=x;}).length;}
 /* a year of days on one challenge. The writer keeps the newest when it is
-   full; levels need five and the Whole thirty, so neither ever runs short. */
+   full; levels need forty two and the Whole thirty, so neither runs short. */
 var CHAL_DID_CAP=366;
 var CHAL_KEYS=['id','did'];
 function practiceChalCheck(errs,path,r){
@@ -598,6 +621,16 @@ function practiceChalCheck(errs,path,r){
  prKeysOnly(errs,path,r,CHAL_KEYS);
  if(!(typeof r.id==='string'&&r.id.length<=80&&/^ch:./.test(r.id)))
   errs.push(path+'.id is not a challenge id (ch:): '+JSON.stringify(r.id));
+ /* A COMPASS STATION IS A CHALLENGE ROW HERE, 6 December (ca-02), so the
+    climb and the Ritual page mark days through one writer, ritChalMark, and
+    there is no second challenge engine. The station prefix is new, so it is
+    held to the XW table from its first day: ch:st:<key> must name a station
+    the climb draws, and AW or BO, the two axes read twice, are refused by
+    name because their days belong to the station they alias. The older
+    prefixes stay as loose as they were: a record already holding a tile id
+    the library has since dropped must still load. */
+ else if(/^ch:st:/.test(r.id)&&typeof xwIsChallenge==='function'&&!xwIsChallenge(r.id))
+  errs.push(path+'.id names no station on the climb: '+JSON.stringify(r.id));
  if(!(Array.isArray(r.did)&&r.did.length<=CHAL_DID_CAP&&r.did.every(function(d,i){
   return typeof d==='number'&&Math.floor(d)===d&&d>=0&&r.did.indexOf(d)===i;})))
   errs.push(path+'.did is not a list of distinct day numbers, '+CHAL_DID_CAP+' at most');}
@@ -607,8 +640,10 @@ function chalRows(p){
  var a=p&&p.practice&&p.practice.chal;
  if(!Array.isArray(a))return [];
  return a.filter(function(r){var e=[]; practiceChalCheck(e,'chal',r); return !e.length;});}
-/* the level one row stands at: its done days, at most five */
-function chalLevel(r){return r&&Array.isArray(r.did)?Math.min(CHAL_LEVELS,r.did.length):0;}
+/* the level one row stands at, off its done days through the level table,
+   at most five. rule is the version the challenge was chosen under, when it
+   was (achEnrol); a row nobody chose reads the current rule. */
+function chalLevel(r,rule){return r&&Array.isArray(r.did)?chalLevelOfDays(r.did.length,rule):0;}
 /* every level climbed on the record, which is the coherence points the
    ruling gives: one a level, five a full challenge */
 function chalPoints(p){return chalRows(p).reduce(function(t,r){return t+chalLevel(r);},0);}

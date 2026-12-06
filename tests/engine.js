@@ -8624,7 +8624,7 @@ g('BK1 · an entry keeps which behaviours it said, and the journal counts them, 
  ok(SRC_BEHAVE_ORDER.every(k=>typeof SRC_BEHAVE_SAY[k]==='string')&&Object.keys(SRC_BEHAVE_SAY).length===SRC_BEHAVE_ORDER.length,
   'every behaviour has its phrase and there is no phrase for a behaviour the reader cannot see');
  ok(srcReframeWhy({behave:'withdrawal',n:3})==='Pulling away is in your journal 3 times.','the reason opens on the behaviour and says the count');
- ok(SRC_REFRAME_LIVE===false,'the card stays off until he has read the six lines, SRC_REFRAME_LIVE in engine/sourceai.js');
+ ok(SRC_REFRAME_LIVE===true,'the card is on as shipped since his 6 December "Stand it up", SRC_REFRAME_LIVE in engine/sourceai.js');
  /* the boundary */
  ok(ENT_KEYS.indexOf('behave')>=0&&OB_NEVER.indexOf('behave')<0,'an entry may carry behave, and it does not meet the outbox deny list');
  const base=saveProfile(blankProfile('behave')), now=new Date().toISOString();
@@ -14184,7 +14184,8 @@ g('AVF-S3c · a challenge done is on the record, it moves the Whole, and each of
  ok(chalToggle(L,'ch:a',8).length===0,'and a row with no day left is dropped');
  const L0=[{id:'ch:a',did:[1]}]; chalToggle(L0,'ch:a',2);
  ok(L0[0].did.length===1,'the write never touches the list it was handed');
- ok(chalLevel({did:[1,2,3]})===3&&chalLevel({did:[1,2,3,4,5,6,7]})===5,'a level a day done, never past five');
+ /* a level a day was the Stage 3c pick; CA-01 below holds the table that replaced it */
+ ok(chalLevel({did:[1,2,3]})===0&&chalLevel({did:Array.from({length:60},(_,i)=>i)})===5,'a level is done days through the table, never past five');
 
  /* THE WHOLE, through the real record */
  const NOW=Date.parse('2026-12-05T12:00:00Z'), today=pracDay(NOW);
@@ -14207,11 +14208,13 @@ g('AVF-S3c · a challenge done is on the record, it moves the Whole, and each of
  /* CQ, one point a level */
  rec.practice.chal=[]; SINAMES.forEach(l=>{S.law[l]=6;rec.laws[l]=6;}); lawsIn();
  const c0=cqSum();
- const at=n=>{rec.practice.chal=[{id:'ch:cf:Fear',did:Array.from({length:n},(_,i)=>today-i)}]; return cqSum();};
- const steps=[1,2,3,4,5].map(n=>at(n)-c0);
- ok(steps.every((d,i)=>Math.abs(d-(i+1))<1e-9),'levels one to five add one CQ point each: '+steps.map(d=>d.toFixed(6)).join(' '));
- ok(Math.abs(at(9)-c0-5)<1e-9,'a ninth day done is still five: a full challenge is five points, never more');
- rec.practice.chal=[{id:'ch:cf:Fear',did:[today]},{id:'ch:cf:Shame',did:[today,today-1]}];
+ const days=n=>Array.from({length:n},(_,i)=>today-i);
+ const at=n=>{rec.practice.chal=[{id:'ch:cf:Fear',did:days(n)}]; return cqSum();};
+ const steps=E.CHAL_RULES[E.CHAL_RULE].map(n=>at(n)-c0);
+ ok(steps.every((d,i)=>Math.abs(d-(i+1))<1e-9),'levels one to five add one CQ point each, at the table\'s days: '+steps.map(d=>d.toFixed(6)).join(' '));
+ ok(Math.abs(at(E.CHAL_RULES[E.CHAL_RULE][0]-1)-c0)<1e-9,'a day short of level one adds nothing');
+ ok(Math.abs(at(90)-c0-5)<1e-9,'ninety days done is still five: a full challenge is five points, never more');
+ rec.practice.chal=[{id:'ch:cf:Fear',did:days(E.CHAL_RULES[E.CHAL_RULE][0])},{id:'ch:cf:Shame',did:days(E.CHAL_RULES[E.CHAL_RULE][1])}];
  ok(Math.abs(cqSum()-c0-3)<1e-9,'two challenges at levels one and two are three points');
  ok(Math.abs(chalPoints(rec)-3)<1e-12,'chalPoints counts them');
  const sumLift=SINAMES.reduce((a,l)=>a+chalLift(l),0);
@@ -14234,6 +14237,234 @@ g('AVF-S3c · a challenge done is on the record, it moves the Whole, and each of
  rec.rituals=[];
 }
 
+g('CA-00 · the crosswalk: every station, challenge source and mark once, by a stable id, with one label each');
+/* Compass and Achievements, board task ca-00. Read off the live tables, so
+   the counts printed here are the build's and nothing below types one. */
+{
+ const {XW_LABELS,xwRows,xwOf,xwIsChallenge,xwSabId,xwStationKeys,POLE_UNLOCK,SABDEF,CHALLENGE,MARKS,
+        LAW_TEACHER,BANDS,BECOMING_SAME}=E;
+ const R=xwRows(), by=l=>R.filter(r=>r.label===l);
+ ok(R.length>0&&R.every(r=>XW_LABELS.indexOf(r.label)>=0),'every row carries one of the four labels');
+ ok(new Set(R.map(r=>r.id)).size===R.length,'every id is unique');
+ const st=Object.keys(POLE_UNLOCK);
+ ok(st.every(k=>R.filter(r=>r.id==='ch:st:'+k||r.id==='st:'+k).length===1),'every key the climb opens is one row, a challenge or an alias');
+ ok(xwStationKeys().length===st.length-Object.keys(BECOMING_SAME).filter(k=>k in POLE_UNLOCK).length,'the two axes read twice are the only keys that are not stations');
+ ok(Object.keys(SABDEF).every(k=>xwIsChallenge(xwSabId(k))),'every named saboteur is a challenge');
+ ok(Object.keys(CHALLENGE).every(f=>xwIsChallenge('ch:cf:'+f)),'every fetter challenge is a challenge');
+ ok(MARKS.every(m=>(xwOf('mark:'+m.k)||{}).label==='legacy mark'),'every mark on the ladder is a legacy mark, never a challenge');
+ ok(Object.keys(LAW_TEACHER).every(n=>(xwOf('law:'+n)||{}).of==='ch:st:'+LAW_TEACHER[n]),'every law is an alias of the station it is affirmed at');
+ ok(by('alias').every(r=>xwIsChallenge(r.of)),'every alias names a challenge that is a row');
+ const sealed=[].concat(...R.filter(r=>r.kind==='seal').map(r=>r.gate.of)).sort();
+ ok(BANDS.every(b=>xwOf('seal:'+b))&&JSON.stringify(sealed)===JSON.stringify(R.filter(r=>r.kind==='station'&&r.label==='challenge').map(r=>r.id).sort()),
+  'one seal a turn, and the seals together hold every station once');
+ ok(xwSabId('hyper vigilant')==='ch:sab:hyper_vigilant','a saboteur id is spelled the way the Ritual page spells its tile, spaces to underscores');
+ ok(by('challenge').every(r=>r.id.indexOf('ch:')===0),'every challenge id is the key its done days sit under on the record');
+ ok(by('research only').every(r=>!xwIsChallenge(r.id)),'nothing research only is a challenge');
+ ok(xwOf('nothing')===null&&xwOf(5)===null,'an unknown id is null');
+ console.log('     read off the run: '+XW_LABELS.map(l=>l+' '+by(l).length).join(', ')
+  +'; stations '+R.filter(r=>r.kind==='station'&&r.label==='challenge').length+', saboteurs '+R.filter(r=>r.kind==='saboteur').length
+  +', fetters '+R.filter(r=>r.kind==='fetter').length+', marks '+R.filter(r=>r.kind==='mark').length);
+}
+
+g('CA-01 · a level is done days, not in a row, off one append only table, and the hover says the same numbers');
+/* The team's pick for his 5 December rule, flagged on the board: levels at
+   7, 14, 21, 28 and 42 done days. One table, so a change is a new row. */
+{
+ const {CHAL_RULES,CHAL_RULE,CHAL_LEVELS,chalLevel,chalLevelOfDays,chalAt,UNPACK_BASE}=E;
+ const T=CHAL_RULES[CHAL_RULE];
+ ok(CHAL_RULES[0]===null&&Array.isArray(T),'row 0 is empty and the current rule is a row, so the index is the version');
+ ok(CHAL_LEVELS===5&&T.length===CHAL_LEVELS,'five levels, his number, read off the row');
+ ok(T.every((x,i)=>Number.isInteger(x)&&x>0&&(i===0||x>T[i-1])),'the days climb, every level needs more than the last');
+ ok(T[T.length-1]>=35&&T[T.length-1]<=56,'the fifth level lands inside his 35 to 56 day challenge: '+T[T.length-1]);
+ ok(T.every((x,i)=>chalLevelOfDays(x,CHAL_RULE)===i+1&&chalLevelOfDays(x-1,CHAL_RULE)===i),'each level lands on its day and not the day before');
+ ok(chalLevel({did:Array.from({length:T[0]},(_,i)=>i*3)})===1,'days spread out count the same as days in a row; nothing here is a streak');
+ ok(chalLevel(null)===0&&chalLevel({did:'x'})===0,'no row, or a row with no list, is level 0');
+ ok(chalAt(99)===T&&chalAt(undefined)===T,'a rule that is not a row reads the current one');
+ const nums=(UNPACK_BASE['challenge:level']||'').match(/\d+/g)||[];
+ ok(JSON.stringify(nums.map(Number))===JSON.stringify(T),'the hover names exactly the table\'s days, in order: '+nums.join(' '));
+ /* the points ledger dates a level by the same table (engine/progress.js);
+    it read the L-th day, which paid five levels in five days */
+ const NOW=Date.parse('2026-12-05T12:00:00Z'), d0=E.pracDay(NOW);
+ const evs=n=>E.progressEvents({practice:{chal:[{id:'ch:cf:Fear',did:Array.from({length:n},(_,i)=>d0-n+1+i)}]}},NOW)
+  .filter(e=>e.type==='challenge.level');
+ ok(evs(T[0]-1).length===0,'a day short of level one pays no level');
+ const e1=evs(T[0]);
+ ok(e1.length===1&&e1[0].id==='cl:1:ch:cf:Fear','the day that crosses level one pays level one, once');
+ ok(evs(T[T.length-1]).length===T.length,'the fifth level\'s day pays all five, and never a sixth');
+}
+
+g('CA-02 · a Compass station is a challenge row on the same list, so one writer marks every challenge');
+{
+ const {practiceChalCheck,chalToggle,chalRows,chalLevel,xwStationKeys,xwStationId,blankProfile,validateProfile,wholeDays,pracDay}=E;
+ const chk=id=>{const e=[]; practiceChalCheck(e,'c',{id:id,did:[20000]}); return e;};
+ ok(xwStationKeys().every(k=>chk(xwStationId(k)).length===0),'every station the climb draws is a challenge row the boundary keeps');
+ ok(/names no station/.test(chk('ch:st:ZZ').join()),'a station key the climb does not have is refused by name');
+ ok(/names no station/.test(chk('ch:st:AW').join())&&/names no station/.test(chk('ch:st:BO').join()),'an axis read twice is refused: its days belong to the station it aliases');
+ ok(chk('ch:cf:Fear').length===0&&chk('ch:sab:some_dropped_tile').length===0,'the older prefixes load as they always did');
+ const k=xwStationKeys()[0], id=xwStationId(k);
+ const L=chalToggle(chalToggle([{id:'ch:cf:Fear',did:[1]}],id,20000),id,20001);
+ ok(L.length===2&&L[1].id===id&&L[1].did.length===2,'the one write puts a station\'s days beside a Ritual challenge\'s, on one list');
+ const b=blankProfile('station'); b.practice.chal=L;
+ const v=validateProfile(JSON.parse(JSON.stringify(b)));
+ ok(v.ok&&JSON.stringify(v.profile.practice.chal)===JSON.stringify(L),'and round trips through the boundary');
+ const NOW=Date.parse('2026-12-05T12:00:00Z'), d=pracDay(NOW);
+ b.practice.chal=[{id:id,did:[d]}];
+ ok(wholeDays(b,NOW).length===1,'a station day done is a day of practice, the same as any challenge');
+ ok(chalRows(b).length===1&&chalLevel(chalRows(b)[0])===0,'and climbs its levels by the same table');
+}
+
+g('CA-10 · receipts on the record: absent until written, append only, refused by name, outside undo, settled in the save');
+/* PR 259's receipt half on its own field, p.achieve, beside the points
+   ledger's p.progress and never inside it. */
+{
+ const {achBlank,achValidate,achApply,achSettle,achWhy,achHas,achKind,achTry,ACH_SOURCES,ACH_LEGACY,
+        blankProfile,validateProfile,pImport,pSave,bindStore,PKEY,MARKS}=E;
+ const mem={}; bindStore(k=>mem[k]===undefined?null:mem[k],(k,v)=>{mem[k]=String(v);},k=>{delete mem[k];});
+ const NOW=Date.parse('2026-12-05T12:00:00Z'), iso=new Date(NOW).toISOString();
+ const R=(k,o)=>Object.assign({k:k,at:iso,v:1,ev:['x:1']},o||{});
+ ok(JSON.stringify(achBlank())==='{"v":1,"marks":[]}','the blank is a version and an empty list');
+ ok(!('achieve' in blankProfile('a')),'a blank record carries no achieve key');
+ const v0=validateProfile(JSON.parse(JSON.stringify(blankProfile('older'))));
+ ok(v0.ok&&!('achieve' in v0.profile),'an older record reads back with no achieve key, exactly as it went in');
+ ok(achKind('mark:'+MARKS[0].k)==='mark'&&achKind('lv:1:ch:cf:Fear')==='level'&&achKind('seal:CH:rel')==='seal','three kinds, each read off its own table');
+ const b=blankProfile('receipts'); b.achieve={v:1, marks:[R('mark:'+MARKS[0].k),R('lv:1:ch:cf:Fear',{at:null}),R('seal:CH:rel',{at:null,ev:[ACH_LEGACY]})]};
+ const v1=validateProfile(JSON.parse(JSON.stringify(b)));
+ ok(v1.ok&&JSON.stringify(v1.profile.achieve)===JSON.stringify(b.achieve),'a record with receipts round trips through the boundary');
+ const refuse=(a,why,re)=>{const x=blankProfile('bad'); x.achieve=a; const v=validateProfile(JSON.parse(JSON.stringify(x)));
+  ok(!v.ok&&v.errs.some(m=>re.test(m)),'refused by name: '+why+' '+JSON.stringify(v.errs||[]).slice(0,120));};
+ refuse({v:1,marks:[],points:3},'a score',/points is not held/);
+ refuse({v:1,marks:[],total:3},'a total',/total is not held/);
+ refuse({v:1,marks:[],extra:1},'a key nobody named',/may not carry extra/);
+ refuse({v:2,marks:[]},'a version this build cannot read',/version/);
+ refuse({v:1,marks:[R('mark:nobody')]},'a mark nobody defines',/names nothing/);
+ refuse({v:1,marks:[R('lv:6:ch:cf:Fear')]},'a sixth level',/names nothing/);
+ refuse({v:1,marks:[R('seal:AW:rel')]},'a seal on an axis read twice',/names nothing/);
+ refuse({v:1,marks:[R('seal:CH:rel'),R('seal:CH:rel')]},'one thing written twice',/twice/);
+ refuse({v:1,marks:[R('seal:CH:rel',{at:'yesterday'})]},'a date that is not one',/not a date/);
+ refuse({v:1,marks:[R('seal:CH:rel',{v:0})]},'a rule version of nothing',/rule version/);
+ refuse({v:1,marks:[R('seal:CH:rel',{ev:'x'})]},'evidence that is not a list',/evidence/);
+ refuse({v:1,marks:[R('seal:CH:rel',{n:1})]},'a receipt key nobody named',/may not carry n/);
+ /* the write */
+ const p={achieve:{v:1,marks:[R('seal:CH:rel')]}};
+ const a1=achApply(p,{marks:[R('seal:CH:rit')]});
+ ok(a1.ok&&a1.achieve.marks.map(x=>x.k).join()==='seal:CH:rel,seal:CH:rit','the write appends after what is there');
+ ok(p.achieve.marks.length===1,'and never touches the record it was handed');
+ ok(!achApply(p,{marks:[R('seal:CH:rel')]}).ok,'a key already written is refused, not written again');
+ ok(!achApply(p,{marks:[],drop:['seal:CH:rel']}).ok,'there is no remove path');
+ ok(achApply({},{marks:[]}).ok&&achHas(p,'seal:CH:rel')&&!achHas(p,'seal:CH:aff'),'a record with no receipts takes its first, and achHas reads one');
+ ok(achSettle(blankProfile('s'),NOW).marks.length===ACH_SOURCES.reduce((n,s)=>n+s(blankProfile('s'),NOW,{}).length,0),'settle writes exactly what its sources say is due');
+ /* why */
+ const w=achWhy(b,'seal:CH:rel',NOW);
+ ok(w.kind==='seal'&&w.rows.length===1&&w.rows[0].status==='legacy','a receipt moved off the browser says legacy, never present');
+ ok(achWhy(b,'seal:PO:rel',NOW).receipt===null,'no receipt, no why');
+ /* THE SAVE SETTLES, through the real store, and a refused write takes it back */
+ const rec=pImport(JSON.stringify(blankProfile('receipt save')));
+ ok(pSave()&&!('achieve' in JSON.parse(mem[PKEY]).find(x=>x.id===rec.id)),'with nothing due, the save writes no achieve key: absent until written');
+ const src=(q,now,have)=>have['seal:CH:rel']?[]:[{k:'seal:CH:rel',at:null,v:1,ev:['x:1']}];
+ ACH_SOURCES.push(src);
+ try{
+  ok(pSave(),'the save lands');
+  const disk=JSON.parse(mem[PKEY]).find(x=>x.id===rec.id);
+  ok(disk.achieve&&disk.achieve.marks.length===1&&disk.achieve.marks[0].k==='seal:CH:rel','a receipt due is settled into the same write');
+  ok(pSave()&&JSON.parse(mem[PKEY]).find(x=>x.id===rec.id).achieve.marks.length===1,'settling again writes nothing new');
+  /* a refused write */
+  const rec2=pImport(JSON.stringify(blankProfile('receipt refused')));
+  bindStore(k=>mem[k]===undefined?null:mem[k],()=>{throw new Error('full');},k=>{delete mem[k];});
+  ok(!pSave()&&!('achieve' in rec2),'a refused write puts the receipts back, so memory never holds one the disk was not given');
+  bindStore(k=>mem[k]===undefined?null:mem[k],(k,v)=>{mem[k]=String(v);},k=>{delete mem[k];});
+  /* a source that throws never costs the write */
+  ACH_SOURCES.push(()=>{throw new Error('bad source');});
+  ok(pSave(),'a settle that throws never costs the person their write');
+  ACH_SOURCES.pop();
+  /* undo never reaches it */
+  E.current().achieve=JSON.parse(JSON.stringify(rec.achieve||{v:1,marks:[]}));
+  const before=JSON.stringify(E.current().achieve);
+  E.undoPush('a test step'); E.current().achieve.marks.push({k:'seal:CH:aff',at:null,v:1,ev:['x:1']}); E.undoPop();
+  ok(JSON.stringify(E.current().achieve)!==before&&E.current().achieve.marks.some(x=>x.k==='seal:CH:aff'),'an undo leaves receipts as they are: they are outside undo by construction');
+ } finally { ACH_SOURCES.splice(ACH_SOURCES.indexOf(src),1); }
+}
+
+g('CA-11 · a level reached writes a receipt that never goes dark; the badge keeps it, the CQ point follows the live days');
+{
+ const {achSettle,achApply,achWhy,chalLevelKept,chalLevel,chalPoints,chalRows,CHAL_RULES,CHAL_RULE,pracDay,
+        blankProfile,pImport,pSave,bindStore,PKEY}=E;
+ const mem={}; bindStore(k=>mem[k]===undefined?null:mem[k],(k,v)=>{mem[k]=String(v);},k=>{delete mem[k];});
+ const T=CHAL_RULES[CHAL_RULE], NOW=Date.parse('2026-12-05T12:00:00Z'), today=pracDay(NOW), stamp=new Date(NOW).toISOString();
+ const run=(n,end)=>Array.from({length:n},(_,i)=>end-n+1+i), ID='ch:cf:Fear';
+ const p=blankProfile('levels'); p.practice.chal=[{id:ID,did:run(T[0]-1,today)}];
+ ok(achSettle(p,NOW).marks.length===0,'a day short of level one is owed no receipt');
+ p.practice.chal=[{id:ID,did:run(T[0],today)}];
+ const s1=achSettle(p,NOW).marks;
+ ok(s1.length===1&&s1[0].k==='lv:1:'+ID&&s1[0].v===CHAL_RULE,'the day that crosses level one is owed lv:1, under the rule it was earned by');
+ ok(s1[0].at===stamp,'a crossing made today is dated now');
+ ok(s1[0].ev.length===T[0]&&s1[0].ev.every(e=>/^day:\d+:ch:cf:Fear$/.test(e)),'its evidence is the days that made it');
+ const old=blankProfile('older levels'); old.practice.chal=[{id:ID,did:run(T[1],today-3)}];
+ ok(achSettle(old,NOW).marks.every(x=>x.at===null)&&achSettle(old,NOW).marks.length===2,'levels already reached on an older record are written undated, never given an invented moment');
+ const a=achApply(p,{marks:s1}); p.achieve=a.achieve;
+ ok(achSettle(p,NOW).marks.length===0,'settling again owes nothing');
+ /* a day taken back */
+ p.practice.chal=[{id:ID,did:run(T[0]-1,today-1)}];
+ ok(chalLevel(chalRows(p)[0])===0&&chalLevelKept(p,ID)===1,'a day taken back: the live level falls to 0 and the badge stays at 1');
+ ok(chalPoints(p)===0,'and the coherence point follows the live days, so the reading stays honest');
+ const w=achWhy(p,'lv:1:'+ID,NOW);
+ ok(w.kind==='level'&&w.rows.filter(r=>r.status==='removed').length===1&&w.rows.filter(r=>r.status==='present').length===T[0]-1,
+  'the receipt says which day is no longer on the record rather than hiding it');
+ const full=blankProfile('full'); full.practice.chal=[{id:ID,did:run(T[T.length-1]+30,today)}];
+ const sf=achSettle(full,NOW).marks;
+ ok(sf.length===T.length&&!sf.some(x=>/^lv:6/.test(x.k)),'a full challenge owes five receipts and never a sixth');
+ ok(chalLevelKept(blankProfile('none'),ID)===0,'nothing on the record, nothing kept');
+ /* through the real save */
+ const rec=pImport(JSON.stringify(blankProfile('level save')));
+ rec.practice.chal=[{id:ID,did:run(T[0],pracDay(Date.now()))}];
+ ok(pSave(),'the save lands');
+ const disk=()=>JSON.parse(mem[PKEY]).find(x=>x.id===rec.id);
+ ok(disk().achieve&&disk().achieve.marks.some(x=>x.k==='lv:1:'+ID),'the save that crossed level one wrote its receipt to disk');
+ rec.practice.chal=[{id:ID,did:run(T[0]-1,pracDay(Date.now())-1)}];
+ ok(pSave()&&disk().achieve.marks.some(x=>x.k==='lv:1:'+ID),'a day taken back and saved leaves the receipt on disk');
+ ok(chalLevelKept(rec,ID)===1,'and the badge still reads level one');
+}
+
+g('CA-12 · the climb\'s seals and high mark are on the record, moved off the browser once as legacy, and only rise');
+{
+ const {achValidate,achApply,achSettle,achTry,achHi,achSeals,achSealMark,achAdoptClimb,achWhy,achHiOf,ACH_LEGACY,
+        blankProfile,validateProfile}=E;
+ const NOW=Date.parse('2026-12-05T12:00:00Z');
+ /* the boundary for hi */
+ const vh=h=>{const e=[]; achValidate(e,{v:1,marks:[],hi:h},'a'); return e;};
+ ok(vh(0).length===0&&vh(63.4).length===0&&vh(100).length===0,'a high mark from 0 to 100 is kept');
+ ok([101,-1,'60',NaN,null].every(h=>/hi is not a coherence/.test(vh(h).join())),'anything else is refused by name and never clamped');
+ /* only rises */
+ const p={achieve:{v:1,marks:[],hi:70}};
+ ok(achApply(p,{marks:[],hi:60}).achieve.hi===70&&achApply(p,{marks:[],hi:80}).achieve.hi===80,'the high mark only rises');
+ ok(achSettle(p,NOW,{cq:65}).hi===undefined&&achSettle(p,NOW,{cq:71.27}).hi===71.2,'settle raises it to today\'s coherence, floored to a tenth, and never lowers it');
+ ok(achHiOf(48.99)<49,'a coherence just under a gate never stands a person at the gate');
+ const q=blankProfile('hi'); const t=achTry(q,NOW,{cq:55.55});
+ ok(t&&q.achieve&&q.achieve.hi===55.5&&q.achieve.marks.length===0,'the save\'s seam writes a high mark alone, with no receipt beside it');
+ ok(achTry(blankProfile('unread'),NOW,{cq:null})&&true,'a record with no reading writes nothing');
+ /* a press */
+ const s=blankProfile('seal');
+ const m1=achSealMark(s,'CH','rel',NOW);
+ ok(m1.ok&&m1.achieve.marks[0].k==='seal:CH:rel'&&m1.achieve.marks[0].at===new Date(NOW).toISOString(),'a seal part pressed is a dated receipt');
+ s.achieve=m1.achieve;
+ ok(achSealMark(s,'CH','rel',NOW).same===true,'pressed again it is not written twice');
+ ok(!achSealMark(s,'AW','rel',NOW).ok&&!achSealMark(s,'CH','all',NOW).ok,'a part of no seal, or an axis read twice, is refused');
+ ok(JSON.stringify(achSeals(s))==='{"CH":{"rel":true}}','the board reads the parts back in the shape it always read');
+ ok(achWhy(s,'seal:CH:rel',NOW).rows[0].status==='present','a press is the person\'s own report and stays present');
+ /* moved off the browser */
+ const kept={hi:63.2, done:{CH:{rel:true,rit:true}, ZZ:{rel:true}, AW:{aff:true}, PO:{rel:'yes',aff:true}}, extra:1};
+ const L=blankProfile('legacy'), add=achAdoptClimb(L,kept);
+ ok(add.hi===63.2,'the high mark the board measured is kept as the number it was');
+ ok(JSON.stringify(add.marks.map(x=>x.k).sort())===JSON.stringify(['seal:CH:rel','seal:CH:rit','seal:PO:aff']),'only what the board could have written moves: a station it draws, a part set true');
+ ok(add.marks.every(x=>x.at===null&&x.ev.length===1&&x.ev[0]===ACH_LEGACY),'every moved seal is undated and marked legacy, with no invented level or date');
+ L.achieve=achApply(L,add).achieve;
+ ok(achAdoptClimb(L,kept).marks.length===0,'moved once: a second read moves nothing already on the record');
+ ok(achWhy(L,'seal:CH:rel',NOW).rows[0].status==='legacy','and it says legacy when asked why');
+ ok(achAdoptClimb(L,null).marks.length===0&&achAdoptClimb(L,'x').marks.length===0,'a key with nothing readable moves nothing');
+ const v=validateProfile(JSON.parse(JSON.stringify(Object.assign(blankProfile('rt'),{achieve:L.achieve}))));
+ ok(v.ok&&JSON.stringify(v.profile.achieve)===JSON.stringify(L.achieve),'seals and the high mark round trip through the boundary');
+ ok(achHi(blankProfile('none'))===0&&JSON.stringify(achSeals(blankProfile('none')))==='{}','a record with none reads a climb not yet started');
+}
+
 g('AVF-22 · the monthly look answers continue, adjust or complete, and complete never comes due again');
 {
  const {avatarBlank,avatarDue,avatarDaysLeft,avatarReview,avatarComplete,avatarDone,AV_MONTH}=E;
@@ -14250,6 +14481,84 @@ g('AVF-22 · the monthly look answers continue, adjust or complete, and complete
  ok(!avatarDue(av,T1+AV_MONTH+1)&&avatarDue(av,T1+2*AV_MONTH+1),'with a fresh month from that day');
  const un=avatarBlank(); avatarComplete(un,T1);
  ok(un.status!=='archived','an avatar never built cannot be completed');
+}
+
+g('POINTS · one point for each of four acts, all worth the same, never taken back, settled on the save');
+/* engine/progress.js, the game design seat's pick of 6 December on the owner's
+   delegation. Two sentences: one point for a day with a story, a place
+   released for the first time, a day with a ritual done, a challenge level
+   finished; every one the same, never taken back, nothing else pays. */
+{
+ const {PG_RATES,PG_RULE,PG_ACTS,progressBlank,progressValidate,progressEvents,progressSettle,
+        progressApply,pointsRead,progressWhy,pImport,blankProfile,validateProfile,bindStore,
+        pracDay,pSave,PKEY,MARKS}=E;
+ const mem={}; bindStore(k=>mem[k]===undefined?null:mem[k],(k,v)=>{mem[k]=String(v);});
+ const NOW=Date.parse('2026-12-05T12:00:00Z'), today=pracDay(NOW);
+ const iso=ms=>new Date(ms).toISOString(), DAY=86400000;
+ /* the table is flat: four acts, one point each, nothing else */
+ const R=PG_RATES[PG_RULE];
+ ok(Object.keys(R).length===PG_ACTS.length&&PG_ACTS.every(a=>R[a.k]===1),'every act pays one point, and the table names exactly the acts the hover names');
+ /* a blank record has none, and a blank reads none */
+ const b=blankProfile('points');
+ ok(pointsRead(b,NOW).n===0&&!('progress' in b),'a blank record has no points and no progress key until one is written');
+ /* the four acts, and the caps that keep volume in one sitting from paying */
+ b.story.entries=[{t:iso(NOW),text:'a'},{t:iso(NOW+60000),text:'b'},{t:iso(NOW-DAY),text:'c'}];
+ b.rituals=[{t:iso(NOW),done:true,min:10},{t:iso(NOW+1000),done:true,min:5},{t:iso(NOW-2*DAY),done:false,min:5}];
+ b.meter.firsts=[{k:'addr:3',t:iso(NOW),nm:'x'},{k:'addr:3',t:iso(NOW),nm:'x'},{k:'seat:Root',t:iso(NOW),nm:'r'}];
+ /* a challenge done on the fifth level's day count, read off the level table
+    (ca-01): it said seven days, which was five levels while a level was a day */
+ const L5=E.CHAL_RULES[E.CHAL_RULE][E.CHAL_RULES[E.CHAL_RULE].length-1];
+ b.practice.chal=[{id:'ch:cf:Fear',did:Array.from({length:L5},(_,i)=>today-L5+1+i)}];
+ const r0=pointsRead(b,NOW);
+ ok(r0.by['story.day']===2,'two story days pay two, however many entries on one of them: '+r0.by['story.day']);
+ ok(r0.by['ritual.day']===1,'two rituals done on one day pay one, and a ritual set and not done pays nothing: '+r0.by['ritual.day']);
+ ok(r0.by['address.first']===1,'a first release at an address pays once, and a first at a seat is not an address: '+r0.by['address.first']);
+ ok(r0.by['challenge.level']===5,L5+' done days on a challenge pay its five levels and no sixth: '+r0.by['challenge.level']);
+ ok(r0.n===9&&r0.held===0&&r0.due===9,'the total is the sum, all of it due before the first save: '+JSON.stringify(r0));
+ /* a mark pays nothing: earning one moves no point */
+ ok(progressEvents(b,NOW).every(e=>!MARKS.some(m=>e.id.indexOf(m.k)===0&&e.id.charAt(m.k.length)===':')),'no event id is a mark: marks are their own reward and never pay twice');
+ /* a day past tomorrow is not a day that happened */
+ const fut=blankProfile('future'); fut.rituals=[{t:iso(NOW+10*DAY),done:true}];
+ ok(pointsRead(fut,NOW).n===0,'a ritual dated ten days ahead pays nothing');
+ /* settle is deterministic and appends once */
+ const s1=progressSettle(b,NOW); const a1=progressApply(b,s1);
+ ok(a1.ok&&a1.progress.credits.length===9,'settling writes one receipt per act');
+ b.progress=a1.progress;
+ ok(progressSettle(b,NOW).credits.length===0,'settling again pays nothing new');
+ ok(pointsRead(b,NOW).n===9&&pointsRead(b,NOW).held===9,'and the figure is the same, now held');
+ /* NEVER GOES DOWN: the act removed, the point stays, and says removed */
+ b.rituals=[]; b.practice.chal=[];
+ ok(pointsRead(b,NOW).n===9,'a ritual deleted and a challenge\'s days taken back leave every point standing');
+ ok(progressWhy(b,'rd:'+today,NOW).status==='removed','and the receipt says its act is no longer on the record, rather than hiding it');
+ ok(progressWhy(b,'sd:'+today,NOW).status==='present','a receipt whose act is still there says present');
+ /* the boundary: round trip, absent stays absent, wrong refused by name */
+ const v1=validateProfile(JSON.parse(JSON.stringify(b)));
+ ok(v1.ok&&JSON.stringify(v1.profile.progress)===JSON.stringify(b.progress),'a record with receipts round trips through the boundary');
+ const v0=validateProfile(JSON.parse(JSON.stringify(blankProfile('older'))));
+ ok(v0.ok&&!('progress' in v0.profile),'an older record reads back with no progress key, exactly as it went in');
+ const refuse=(pg,why,re)=>{const x=blankProfile('bad'); x.progress=pg; const v=validateProfile(JSON.parse(JSON.stringify(x)));
+  ok(!v.ok&&v.errs.some(m=>re.test(m)),'refused by name: '+why+' '+JSON.stringify(v.errs||[]).slice(0,140));};
+ refuse({v:1,credits:[{id:'rd:1',n:5,r:1,at:iso(NOW)}]},'a point worth more than the table pays',/rate/);
+ refuse({v:1,credits:[{id:'rd:1',n:1,r:1,at:iso(NOW)},{id:'rd:1',n:1,r:1,at:iso(NOW)}]},'one act paid twice',/twice/);
+ refuse({v:1,credits:[{id:'mark:first',n:1,r:1,at:iso(NOW)}]},'a credit for something that does not pay',/credited act/);
+ refuse({v:1,credits:[{id:'cl:6:ch:x',n:1,r:1,at:iso(NOW)}]},'a sixth challenge level',/credited act/);
+ refuse({v:1,credits:[],buys:[]},'a store, which is not built',/may not carry buys/);
+ refuse({v:1,credits:[{id:'rd:1',n:1,r:2,at:iso(NOW)}]},'a rule version nobody wrote',/rule version/);
+ /* the writer has no remove path */
+ ok(!progressApply(b,{credits:b.progress.credits.slice(0,1)}).ok,'re-adding a paid act is refused, so the writer cannot be used to double pay');
+ /* THE SAVE SETTLES, through the real store */
+ const rec=pImport(JSON.stringify(blankProfile('points save')));
+ rec.rituals=[{t:iso(Date.now()),done:true,min:10}];
+ ok(pSave(),'the save lands');
+ const disk=JSON.parse(mem[PKEY]).find(x=>x.id===rec.id);
+ ok(disk&&disk.progress&&disk.progress.credits.length===1&&disk.progress.credits[0].id.indexOf('rd:')===0,'and the receipt for today\'s ritual is on the disk');
+ rec.rituals=[]; ok(pSave()&&pointsRead(rec).n===1,'deleting the ritual and saving again keeps the point');
+ /* a failed write puts the receipts back */
+ const rec2=pImport(JSON.stringify(blankProfile('points refused')));
+ rec2.story.entries=[{t:iso(Date.now()),text:'x'}];
+ bindStore(k=>mem[k]===undefined?null:mem[k],()=>{throw new Error('QuotaExceeded');});
+ ok(!pSave()&&!('progress' in rec2),'a save the store refused leaves no receipt in memory the disk was not given');
+ bindStore(()=>null,()=>{});
 }
 
 console.log('\n===== '+P+' passed, '+F+' failed, '+XF+' expected red =====');

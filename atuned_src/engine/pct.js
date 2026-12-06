@@ -302,7 +302,7 @@ var PCT_KIND={
     bound is the clamp on each pair's closure, cited here, so a mean of
     clamped values cannot leave nought to one either. */
  complete:  {lo:0, hi:1, src:'engine/avatar.js', find:'var c=Math.max(0,Math.min(1,1-x.gap.load/s)), b=x.pair.seat||x.gap.seat;',
-             say:'one seat\'s own mean closure, not the avatar\'s whole figure'},
+             say:'one point\'s own mean closure, not the avatar\'s whole figure'},
  /* engine/seed.js seedShare, how much of what the nine axes carry is still
     the stated four letter type, against how far the person has moved it
     since. Added with the ui/intakeui.js sweep of percent phase 3: it hand
