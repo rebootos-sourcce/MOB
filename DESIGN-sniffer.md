@@ -153,6 +153,17 @@ record, on the device, never the text of an earlier entry. Without them its
 ladder stops at eight and never reaches the root. `reviews/SPEC-source-ai.md`,
 "What This Ruling Does Not Settle".
 
+*6 December, ruled by him.* "Source should have access to a person's past
+and present. It's not a privacy issue for it to have access to something it
+had prior access to." Source AI may read a person's own earlier entries, on
+their own device, to read the current one. This is still the narrower grant
+than a corpus leaving the device, which stays closed: the name still never
+leaves it, a key still replaces it, and the record is still never held
+joined to the story off device. What this settles is only the on-device
+reach named above; whether anything is built wider than the seat-keys-only
+version already shipped is a separate, un-asked build question, not part of
+this ruling.
+
 **13. `inferred:false` says the person named the axis. May the product then
 print the address names it chose?**
 

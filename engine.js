@@ -34700,12 +34700,13 @@ function srcModelTake(raw){
    turn that would ever leave, the plan's term, and the switch that changes
    it later, and what status() says each time something changes or fails.
    Held to the house voice (python3 .claude/skills/atuned-voice/check.py): the
-   fact, the company by name, what is taken out, what is kept. "Keeps none of
-   it" is true because the server refuses to talk until the company's written
-   promise is filed (src/talk.js, TALK_PROVIDER_CONFIRMED) and itself writes
-   nothing down. */
+   fact, the company by name, what is taken out, what is kept.
+   OVERRIDDEN 6 December: "keeps none of it" was a zero-retention promise
+   this product never had in writing from the named company; ruled by him to
+   read as what is actually true, that the device strips the name first and
+   only the stripped words travel. */
 var SRC_MODEL_SAY={
- ask:function(by){return 'Source AI can answer in its own words by sending what you just said, without your name, to '+by+', which keeps none of it.';},
+ ask:function(by){return 'Source AI can answer in its own words by sending what you just said, without your name, to '+by+', where minimal data is passed through.';},
  yes:'Send my words',
  no:'Keep them here',
  toggle:function(by){return 'Let '+by+' write Source AI’s replies';},
