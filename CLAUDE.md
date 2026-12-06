@@ -284,6 +284,28 @@ simply in progress ("the fact that it's not written in red is pissing me
 off"). `DECISIONS.md`, "No blockers: position ships on any real, cited
 landmark now; naming can stay open", carries the ruling in full.
 
+**He reviews on atuned.world, not in a chat message. Ruled 6 December,
+escalating the no-blockers ruling above to cover reporting itself, not only
+building.** His words: "our primary motive is to stand everything up and get
+it on atuned world so I can see it and look at it. That's where I evaluate
+everything. I don't do everything in theory... my job is to catch it live on
+atuned world, not for you to flag it and then send me a wall of text and for
+me to miss it for two days." The named case: a Discord post sat on
+`status: draft`, an owner-approval switch, while it was explained to him in
+chat instead of simply being flipped. His call on it was exactly the no
+blockers rule already says: pick the default, ship it, let him catch a
+problem live rather than hold it for his reply. The same breath drew the
+line this does not erase: "should you have a question, you ask, but you
+don't make an assumption without me, unless I give you permission to
+continue doing it without me, like the banned words." A real pre-authorized
+default (the voice rules, a cited landmark, a design pick with no
+engineering reason to prefer one side) ships and is flagged in the board's
+own text, briefly, never as a chat message asking him to read and approve
+it first; a genuine missing-input gap, or anything he has not already
+pre-authorized a default for, is still asked, in one question, same as
+round PD below. What changes is where a flagged pick is caught: on the live
+site he opens, not in a paragraph sent to him first.
+
 ## Voice. These are rulings, not preferences.
 
 No em dashes, anywhere, including commit messages and docs. Sentence case, no
