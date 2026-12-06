@@ -49,7 +49,8 @@
      co       the coherent expression, the book's only
      src      where each of mech, opp and co came from: book or canon
      cr       the canon record's code, CR271 on, where one joins
-     held     a string the claims rules refused, set to null and named
+     held     a string the claims rules or the voice gate's abstract-word
+              rule refused, set to null and named
 
    WITHHELD, NEVER REWORDED. engine.js ships inside the quiz page and the
    claims gate reads every string in it, the same reason tools/canon-records.js
@@ -77,6 +78,18 @@ const DATA = path.join(ROOT, 'atuned_src', 'engine', 'data', 'lawrec.js');
 const FAMCH = { nature: '08', human: '09', spirit: '10', express: '11' };
 const TABLECH = '07';
 
+/* AND THE VOICE GATE'S ABSTRACT WORDS, held the same way, 6 December. The
+   rail prints opp and co, so they are copy and check.py --objections reads
+   them; its abstract-word rule stopped six of the book's lines (operating,
+   dynamics, cognitive). The words are the owner's, so a seat does not swap
+   them: the line is withheld and named, and the patterns are read off the
+   rule itself in objections.json, so the two can never drift apart. */
+const VOICE = (() => {
+  const o = JSON.parse(fs.readFileSync(path.join(ROOT, '.claude', 'skills', 'atuned-voice', 'objections.json'), 'utf8'));
+  const r = (o.rules || []).filter(x => x.id === 'abstract-word')[0];
+  if (!r) throw new Error('objections.json has no abstract-word rule to hold the records to');
+  return r.re.map(x => new RegExp(x, 'i'));
+})();
 const CLAIMS = ['medical', 'cause', 'ai', 'testimonial', 'scarcity'];
 const REFUSE = require(path.join(ROOT, 'marketing', 'refuse.js'));
 const OFF = REFUSE.RULES.map(r => r.id).filter(id => CLAIMS.indexOf(id) < 0);
@@ -155,6 +168,9 @@ function emit() {
     ['mech', 'opp', 'co'].forEach(k => {
       if (rec[k] && REFUSE.check(rec[k], { without: OFF }).length) {
         held.push({ k: k, rule: REFUSE.check(rec[k], { without: OFF })[0].rule });
+        rec[k] = null; delete rec.src[k];
+      } else if (rec[k] && VOICE.some(re => re.test(rec[k]))) {
+        held.push({ k: k, rule: 'abstract-word' });
         rec[k] = null; delete rec.src[k];
       }
     });

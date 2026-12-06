@@ -157,7 +157,10 @@ const booted=async p=>{try{await p.waitForFunction(
    document.querySelector('[data-kbtc="'+e1.c+'"]').click(); await new Promise(r=>setTimeout(r,60));
    const rail=document.getElementById('kbtrail'), rr=rail.getBoundingClientRect();
    const rec=typeof lawRecOf==='function'?lawRecOf(e1.c):{}, rt=rail.textContent;
-   const recOk=!!rec.opp&&rt.indexOf(rec.opp)>=0&&!!rec.co&&rt.indexOf(rec.co)>=0&&/Opposite/.test(rt)&&/Practice/.test(rt)
+   /* each heading is drawn exactly when the record carries its words: a
+      line the claims or voice rules withheld is null and draws nothing */
+   const recOk=(!!rec.opp||!!rec.co)&&(rec.opp?rt.indexOf(rec.opp)>=0&&/Opposite/.test(rt):!/Opposite/.test(rt))
+    &&(rec.co?rt.indexOf(rec.co)>=0&&/Practice/.test(rt):!/Practice/.test(rt))
     &&!/\bE0\d\b/.test(rt.replace(/Next:.*$/,''))&&!/Chapter \d\d/.test(rt)&&!/In you/.test(rt);
    /* In you on Accountability, from an entry carrying its cue, put on the
       record for this check and taken off after */
