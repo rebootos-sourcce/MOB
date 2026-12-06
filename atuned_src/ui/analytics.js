@@ -32,10 +32,16 @@ function anaArchItems(r){
    /* sized by the share itself here, so the twelve areas actually read as
       twelve pieces of one whole, the way the mode's own name promises */
    return {k:'arch',nm:a.nm,v:Math.max(0.4,sh*10),f:fmtPct('archshare',sh),
-    h:(ex!=null?'expressed '+fmtPct('archetype',ex):''),c:c};}
+    h:(ex!=null?'expressed '+fmtPct('archetype',ex):''),c:c,
+    s2:{ic:'expr',f:fmtPct('archetype',ex)}};}
   /* 'expr' is exactly what this chart already drew: sized by the lean,
-     which orders them, printing how fully each is expressed */
-  return {k:'arch',nm:a.nm,v:Math.max(0.4,lean*10),f:fmtPct('archetype',ex),c:c};});}
+     which orders them, printing how fully each is expressed. A3: the other
+     mode's figure rides second on the face (anaTmLabel), so the share of
+     all twelve is beside the expression without a press on the toggle. */
+  var s=share?share[i]:null;
+  return {k:'arch',nm:a.nm,v:Math.max(0.4,lean*10),f:fmtPct('archetype',ex),c:c,
+   h:(s!=null?fmtPct('archshare',s)+' of all twelve':''),
+   s2:(s!=null?{ic:'share',f:fmtPct('archshare',s)}:null)};});}
 /* THE TOGGLE ITSELF. It went in on 21 November as two labelled tabs in a
    row of their own, and lost its only caller when the treemap replaced the
    archetype circle (46cfed63), so the choice he asked to compare could no
@@ -210,8 +216,31 @@ function anaTmItems(r,k){
  /* NOTHING READ, SO NO FIGURE, round J13, carried from the circles: the
     cells keep the size the blueprint gives them and lose the figure. A
     domain prints no figure at all, so it has none to lose. */
- if(r.unread&&k!=='dom')out.forEach(function(it){it.f=PCT_DASH; it.un=true;});
+ if(r.unread&&k!=='dom')out.forEach(function(it){it.f=PCT_DASH; it.un=true; it.s2=null;});
+ else anaTmShare(k,out);
  return out;}
+/* THE SHARE BESIDE THE AMOUNT, A3 in TASKS.md, Alexander's review: the page
+   printed weighted amounts only, a mask's weight, an axis's held charge, a
+   point's count of held addresses, and none of them said what part of the
+   whole box that one item is. The archetypes already answer it with
+   affinityShare (anaArchItems, above); these three take the same sum over
+   their own box, so a cell reads its amount first and its share second,
+   behind the same cut ring the archetype toggle uses for "all twelve".
+   NOT FOR THE OTHER THREE, and on purpose. A domain is a selection out of the
+   blueprint and prints no figure, so a share of it would be a count dressed
+   as a percent. The chain's patterns contain each other (a complex is two
+   saboteurs), so their weights do not add up to one whole and a share would
+   count the same charge twice. A law is a reading out of ten against itself,
+   never a piece of all the laws added together. */
+var ANA_TM_SHARE={mask:'masks',axis:'axes',seat:'points'};
+function anaTmShare(k,out){
+ if(!ANA_TM_SHARE[k])return;
+ var tot=out.reduce(function(a,it){return a+Math.max(0,it.v||0);},0);
+ out.forEach(function(it){
+  var sh=tot>0?Math.max(0,it.v||0)/tot:0, f=fmtPct('boxshare',sh);
+  /* nothing held is no share, and the dash already says so on the face */
+  if(f===PCT_DASH)return;
+  it.s2={ic:'share',f:f}; it.h=f+' of all '+ANA_TM_SHARE[k];});}
 function anaTmItemsOf(r,k){
  if(k==='mask')return (r.maskRing||[]).map(function(m){
   return {nm:m.nm,v:m.w,f:fmtPct('weight',m.w),c:seatCol((m.bands||['Heart'])[0]),bands:m.bands};});
@@ -272,15 +301,31 @@ function anaTmLabel(it,k,w,h){
   out+=anaTmIconSvg(d,Math.max(16,Math.min(24,room*0.26)));
   if(anaTmFits(it.nm,12.5,iw))out+='<b class="ana-tm-nm">'+esc(it.nm)+'</b>';
   if(it.f!==undefined)out+='<i class="ana-tm-v">'+esc(it.f)+'</i>';
+  /* the share, A3, only where a fourth line truly fits: icon, name, amount
+     and share stack to about 80 pixels, so a cell under that keeps three
+     and the share stays on its hover with everything else */
+  if(it.s2&&room>=84)out+=anaTmShareHtml(it.s2);
  }else if(room>=32){
+  /* THE FIGURE OUTLASTS THE NAME, which the comment above always promised
+     and this branch never kept: a cell with room for one line chose the
+     name and dropped the percent. PR #199's whole finding on the bubbles,
+     his words there, "I want percents added to the bubbles", ported to the
+     squares: the name is on the cell's hover, the figure is not anywhere
+     else on the face. A domain prints no figure, so it keeps its name. */
+  var fig=it.f!==undefined, nm=anaTmFits(it.nm,11,iw)&&(!fig||room>=46);
   out+=anaTmIconSvg(d,16);
-  if(anaTmFits(it.nm,11,iw))out+='<b class="ana-tm-nm" style="font-size:11px">'+esc(it.nm)+'</b>';
+  if(nm)out+='<b class="ana-tm-nm" style="font-size:11px">'+esc(it.nm)+'</b>';
   /* 11, not 10.5: tests/design.js gate 4 holds every type at 11 or over */
-  else if(it.f!==undefined)out+='<i class="ana-tm-v" style="font-size:11px">'+esc(it.f)+'</i>';
+  if(fig)out+='<i class="ana-tm-v" style="font-size:11px">'+esc(it.f)+'</i>';
  }else{
   out+=anaTmIconSvg(d,Math.max(12,Math.min(18,room*0.6)));
  }
  return out;}
+/* the second figure wears the toggle's own mark, ANA_ARCHIC: a cut ring is
+   a share of the whole box, a plain ring is one item against itself. One
+   mark per idea, so a person who learned it on the toggle reads it here. */
+function anaTmShareHtml(s2){
+ return '<i class="ana-tm-v ana-tm-v2">'+anaTmIconSvg(ANA_ARCHIC[s2.ic],12)+esc(s2.f)+'</i>';}
 function anaTmCellHtml(k,it,L){
  var box=L[it.nm]; if(!box)return '';
  var nil=!(it.v>0), on=!!(ANA_PICK&&ANA_PICK.k===k&&ANA_PICK.nm===it.nm);
@@ -365,8 +410,12 @@ function anaTmHtml(r){
    resize) FLIPs every surviving cell from its last real rectangle to this
    one and draws the afterglow where one shrank. Ported timings, unchanged,
    from mockup-C-release.html's switchTo()/ghosts(). ---- */
+/* when the cue first ran, or 0 for not yet; ANA_TM_CUE_MS is its delay and
+   its run in shell/head.html's anaTmCue, .35s and 1.6s, added up */
+var ANA_TM_CUED=0, ANA_TM_CUE_MS=1950;
 function anaTmPaint(r,animate){
  if(animate==null)animate=true;
+ var cued=false;
  ANA_TM_LENSES.forEach(function(lens){
   var box=document.querySelector('.ana-tm-box[data-lens-box="'+lens.k+'"]'); if(!box)return;
   var w=box.clientWidth,h=box.clientHeight; if(w<2||h<2)return;
@@ -398,7 +447,23 @@ function anaTmPaint(r,animate){
   }
   var out={}; items.forEach(function(it){var b=L[it.nm]; if(b)out[it.nm]={x:b.x,y:b.y,w:b.w,h:b.h,v:it.v};});
   ANA_TM_PREV[lens.k]=out;
+  /* A9's cue (shell/head.html, anaTmCue): the heaviest square of each box,
+     on the first view a person has of this page this session. A resize is
+     not a first view, and nothing read means nothing to point at.
+     IT OUTLIVES A REPAINT, because the first cut did not: setTab paints the
+     page and the render right behind it paints it again, measured, so the
+     class was written and wiped inside one frame and the ring never showed.
+     A paint inside the cue's own run puts it back with a negative delay,
+     which carries the pulse on from where it was instead of restarting it. */
+  var since=ANA_TM_CUED?Date.now()-ANA_TM_CUED:0;
+  if((ANA_TM_CUED?since<ANA_TM_CUE_MS:animate)&&!r.unread){
+   var top=items.reduce(function(a,x){return (x.v||0)>(a.v||0)?x:a;},items[0]||{v:0});
+   box.querySelectorAll('.ana-tm-cell').forEach(function(c){
+    if(c.getAttribute('data-nm')!==top.nm)return;
+    c.classList.add('cue'); if(since)c.style.setProperty('--cue-d',(350-since)+'ms');});
+   cued=true;}
  });
+ if(cued&&!ANA_TM_CUED)ANA_TM_CUED=Date.now();
  anaTmAttachResize();}
 /* the window resizing is not a release: it repaints with no FLIP and no
    afterglow (the `false` below), matching mockup-C-release's own
