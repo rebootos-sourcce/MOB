@@ -12689,6 +12689,15 @@ body.quiet .sp-pulse,body.rm .sp-pulse{display:none}
 .rb2-nd>i{position:absolute;left:-2px;top:-5px;bottom:-5px;width:4px;border-radius:2px;background:var(--ink);
  box-shadow:0 0 0 2px var(--panel)}
 .rb2-gh>i{position:absolute;left:-1px;top:2px;bottom:2px;width:2px;border-radius:1px;background:var(--ink);opacity:.35}
+/* THE SHADOW'S PULL (rbPullSeg, ui/component.js). Stripes in the DQ end's own
+   colour, so the stretch reads as the shadow's and not as a second fill, and
+   the hollow mark where expression lands is a ring, not a bar: icons here are
+   ring and never fill, and a second solid mark would read as a second figure
+   on a pair that prints one. */
+.rb2-t>i.rb2-pl{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--rc) 70%,transparent) 0 2px,transparent 2px 5px);
+ border-top:1px solid color-mix(in srgb,var(--rc) 55%,transparent);border-bottom:1px solid color-mix(in srgb,var(--rc) 55%,transparent)}
+.rb2-ex>i{position:absolute;left:-5px;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;
+ border:2px solid var(--rc);background:var(--panel);box-sizing:border-box}
 .rb2.off .rb2-t>i.rb2-h{opacity:.07}
 .rb2.off .rb2-v{color:var(--dim)}
 .rb2.off .rb2-p .rb-ic{color:var(--dim);opacity:1}

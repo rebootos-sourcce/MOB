@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4166 2946f3ce 2026-12-06 07:58"><head><meta charset="utf-8">
+<html lang="en" data-build="v4166 2ad4fc37 2026-12-06 08:10"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -12689,6 +12689,15 @@ body.quiet .sp-pulse,body.rm .sp-pulse{display:none}
 .rb2-nd>i{position:absolute;left:-2px;top:-5px;bottom:-5px;width:4px;border-radius:2px;background:var(--ink);
  box-shadow:0 0 0 2px var(--panel)}
 .rb2-gh>i{position:absolute;left:-1px;top:2px;bottom:2px;width:2px;border-radius:1px;background:var(--ink);opacity:.35}
+/* THE SHADOW'S PULL (rbPullSeg, ui/component.js). Stripes in the DQ end's own
+   colour, so the stretch reads as the shadow's and not as a second fill, and
+   the hollow mark where expression lands is a ring, not a bar: icons here are
+   ring and never fill, and a second solid mark would read as a second figure
+   on a pair that prints one. */
+.rb2-t>i.rb2-pl{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--rc) 70%,transparent) 0 2px,transparent 2px 5px);
+ border-top:1px solid color-mix(in srgb,var(--rc) 55%,transparent);border-bottom:1px solid color-mix(in srgb,var(--rc) 55%,transparent)}
+.rb2-ex>i{position:absolute;left:-5px;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;
+ border:2px solid var(--rc);background:var(--panel);box-sizing:border-box}
 .rb2.off .rb2-t>i.rb2-h{opacity:.07}
 .rb2.off .rb2-v{color:var(--dim)}
 .rb2.off .rb2-p .rb-ic{color:var(--dim);opacity:1}
@@ -59647,6 +59656,7 @@ function rbPair(k,o){
   +'<span class="rb2-t" aria-hidden="true"><i class="rb2-h l"></i><i class="rb2-h r"></i>'+band
   +'<i class="rb2-fl l" style="transform:scaleX('+(Math.max(0,50-x)/50).toFixed(4)+')"></i>'
   +'<i class="rb2-fl r" style="transform:scaleX('+(Math.max(0,x-50)/50).toFixed(4)+')"></i>'
+  +rbPullSeg(o,lv)
   +'<i class="rb2-mid"></i>'
   /* THE MARKS RIDE A RAIL THAT CLIPS. Each is a layer the track's width,
      slid by a percent of itself, so at a share of 80 its box runs 80 percent
@@ -59655,8 +59665,60 @@ function rbPair(k,o){
      plus the mark's own overhang and clips the rest. */
   +(read?'<i class="rb2-ride">'
    +(drift?'<i class="rb2-hold rb2-gh" style="transform:translateX('+x.toFixed(2)+'%)"><i></i></i>':'')
+   +(rbPullW(o,lv)>=RB_PULL_RING?'<i class="rb2-hold rb2-ex" style="transform:translateX('+(x+rbPullW(o,lv)).toFixed(2)+'%)"><i></i></i>':'')
    +'<i class="rb2-hold rb2-nd" style="transform:translateX('+x.toFixed(2)+'%)"><i></i></i></i>':'')+'</span>'
   +key(L,'l')+key(R,'r')+'</span>';}
+/* ============================================================
+   THE SHADOW'S PULL, ON THE COHERENCE LINE. The board's CQ against DQ item,
+   his words, 15 November: "the counter lever to CQ is DQ... the battle is CQ
+   versus DQ... solve it for me in a simple, clean way."
+
+   The first answer swapped this whole pair for a single CQ bar and was
+   reverted the same day, because the pair's swing, drift band and ghost
+   marks are tested behaviour (tests/railmenu.js, golden.js, pct.js). The
+   systems pass of that round named the honest fix: the engine already
+   computes the contest, EX = CQ times (1 less PULL) in compute(), and shows
+   it nowhere. PULL is the lever read off the same 108 somatic points and four
+   field anchors that DQ sums, so it is DQ's own arithmetic acting on CQ, not
+   a second figure set beside it.
+
+   So the pair keeps every part it had, and gains one connected reading,
+   additive and optional: o.pull, the share of CQ the shadow holds back. A
+   striped stretch runs from the mark toward the DQ end, as long as CQ times
+   PULL on the track's own scale, and a hollow mark stands where it ends,
+   which is EX, coherence as it is expressed. Nothing invented: two lengths
+   the engine already returned. Every other pair leaves pull out and draws
+   exactly as before, and the printed figure is still the lean.
+
+   UNDER HALF A POINT IT IS NOT DRAWN. Marcus carries 99 points at a heaviest
+   of 2.51 and the lever holds back a tenth of a point; a stripe that thin is
+   a hairline that says something is there when, on this scale, nothing is.
+   Measured on the roster, 6 December: Gordon 9.8 points, Ana 10.0, Derek
+   6.2, James 5.4, Rosa, Sofia and Angela nothing.
+   ============================================================ */
+/* AND THE HOLLOW MARK WAITS FOR THREE POINTS. It is ten pixels across on a
+   track about three hundred and forty wide at both widths, so under three
+   points it lands on the solid mark and the two read as one blot: Lance 50,
+   2.9 points, measured on the 390 shot. The stripe still says the pull is
+   there; the ring arrives once it has room to stand apart. */
+var RB_PULL_RING=3;
+function rbPullW(o,lv){
+ if(!o||!o.read||!(o.pull>0))return 0;
+ var w=lv*clamp(+o.pull,0,1);
+ return w>=0.5?w:0;}
+function rbPullSeg(o,lv){
+ var w=rbPullW(o,lv); if(!w)return '';
+ return '<i class="rb2-pl" style="left:'+(100-lv).toFixed(2)+'%;width:'+w.toFixed(2)+'%"></i>';}
+/* WHAT THE STRIPE MEANS, said on the DQ end's hover and tap and never printed
+   on the rail (UNPACK EVERY SYMBOL, 27 November). Both figures are on CQ's own
+   scale, through the registry, so the sentence and the track agree: CQ where
+   the solid mark is, expression where the hollow one is. Nothing to say when
+   rbPullW draws nothing, by the same half point. */
+function pullSay(r){
+ if(!r||!r.complete||!(r.PULL>0)||r.CQ*r.PULL<0.5)return '';
+ return 'The striped stretch is the shadow’s pull: the charge you carry draws your coherence from '
+  +fmtPct('cq',r.CQ)+' down to '+fmtPct('expression',r.EX)
+  +(r.CQ*r.PULL>=RB_PULL_RING?', and the hollow mark is where it lands.':'.');}
 /* ONE CHILD EMOTION AS ITS TWO POLES, the held pattern and its coherent
    opposite, for any surface. SV17, 5 November: he has asked for this bar by
    name three times, round RF on 3 October ("two opposing forces... the
@@ -59723,6 +59785,12 @@ function rbPairPaint(m,now){
  put('.rb2-nd','nd','translateX('+x.toFixed(2)+'%)');
  put('.rb2-fl.l','fl','scaleX('+(Math.max(0,50-x)/50).toFixed(4)+')');
  put('.rb2-fl.r','fr','scaleX('+(Math.max(0,x-50)/50).toFixed(4)+')');
+ /* the pull rides the mark through the sweep, as the same share of it, so
+    the stripe and the hollow mark never sit where the reading is not */
+ if(o.pull>0){var pw=lv*clamp(+o.pull,0,1);
+  if(m.last.pl!==x.toFixed(2)+'/'+pw.toFixed(2)){m.last.pl=x.toFixed(2)+'/'+pw.toFixed(2);
+   var pl=el.querySelector('.rb2-pl'); if(pl){pl.style.left=x.toFixed(2)+'%';pl.style.width=pw.toFixed(2)+'%';}}
+  put('.rb2-ex','ex','translateX('+(x+pw).toFixed(2)+'%)');}
  if(o.L.sw){var gl=still?lv:clamp(lv+o.L.sw(S.t),0,100);
   put('.rb2-gh','gh','translateX('+(100-gl).toFixed(2)+'%)');}
  /* the figure counts out from the centre with the mark and is written as the
@@ -132904,7 +132972,10 @@ function render(){
     never shown anywhere. The honest fix is still open: either teach this
     pair to show CQ against EX/PULL instead of against Shadow, or add a
     second, connected reading beside it, both real engineering, neither
-    done here. Flagged rather than guessed into a half answer. */
+    done here. Flagged rather than guessed into a half answer.
+    CLOSED 6 December by the second of those two: the pair is untouched and
+    carries the pull as a connected reading on its own track (pull, below,
+    and rbPullSeg in ui/component.js). */
  (function(){
   var cr0=r.unread?null:cqRange(r.CQ), half=cr0?(cr0.hi-cr0.lo)/2:0;
   var read=!r.unread&&r.lawSQ!==null&&r.lawSQ!==undefined;
@@ -132924,8 +132995,14 @@ function render(){
       under it is gone (the next block says why), so no second DQ on this
       rail prints a different number beside it. */
    R:{nm:'DQ',ic:'shadow',c:seatCol('Root'),v:read?r.lawSQ:0,q:'cq',fk:'laws',kind:'lawsq',
-    note:read?'':wait},
-   band:read&&half>0.05?[cr0.lo,cr0.hi]:null};
+    note:read?pullSay(r):wait},
+   band:read&&half>0.05?[cr0.lo,cr0.hi]:null,
+   /* THE BATTLE, DRAWN. The 15 November note above left this open; it is
+      closed by rbPullSeg in ui/component.js, whose comment carries the
+      reasoning. The pair keeps everything it had and adds the shadow's pull
+      on CQ, r.PULL, which is the engine's own EX = CQ times (1 less PULL).
+      Board item cq-dq-shadow, the team's pick, open to his correction. */
+   pull:read?r.PULL:0};
   $('key').innerHTML=rbPair('coh',spec);
   rbPairSet('coh',spec);})();
  /* TWO KINDS, TWO STRIPS. Ruled, and the grouping is his: CQ, DQ and SQ are
@@ -133569,5 +133646,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="010034537"></div>
+<div id="eof" hidden data-len="010039674"></div>
 </body></html>
