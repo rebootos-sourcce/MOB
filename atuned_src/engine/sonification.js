@@ -135,7 +135,7 @@ function sonifyScopeOf(ident,kind,carriers,why){
 function sonifyFieldScope(r,why){
  var seats=(r&&!r.unread&&r.seats)?r.seats.filter(function(s){return s&&s.weight>0;}):[];
  return sonifyScopeOf('field','field',seats.map(function(s){return sonifySeatCarrier(s.seat);}),
-  why||(!r||r.unread?'no reading yet':seats.length?'':'no seat holds charge'));
+  why||(!r||r.unread?'no reading yet':seats.length?'':'no point holds charge'));
 }
 function sonifyScope(sel,r,mode){
  if(mode!=='linear'&&mode!=='harmonic')return null;
@@ -149,7 +149,7 @@ function sonifyScope(sel,r,mode){
  }
  if(k==='seat'){
   var sc=typeof sel.nm==='string'?sonifySeatCarrier(sel.nm):null;
-  return sc?sonifyScopeOf('seat:'+sel.nm,'seat',[sc],''):sonifyFieldScope(r,'that point has no seat anchor');
+  return sc?sonifyScopeOf('seat:'+sel.nm,'seat',[sc],''):sonifyFieldScope(r,'that point has no tone anchor');
  }
  if(SONIFY_SCOPE_SPACE[k]){
   var tag=k+':'+sel.nm;
@@ -165,7 +165,7 @@ function sonifyScope(sel,r,mode){
   if(hz.length<=SONIFY_SCOPE_CAP)
    return sonifyScopeOf(tag,'group',rows.map(function(x){return {hz:x.hz,source:x.source,id:x.id};}),'');
   var seats=[]; ids.forEach(function(i){var n=BY[i], c=n&&sonifySeatCarrier(n.b); if(c)seats.push(c);});
-  return sonifyScopeOf(tag,'group',seats,'more than '+SONIFY_SCOPE_CAP+' distinct tones, so its seat anchors');
+  return sonifyScopeOf(tag,'group',seats,'more than '+SONIFY_SCOPE_CAP+' distinct tones, so its point anchors');
  }
  return sonifyFieldScope(r,'a '+k+' has no leaves, so the field stays');
 }

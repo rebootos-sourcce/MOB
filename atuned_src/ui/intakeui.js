@@ -1270,7 +1270,7 @@ function iqSplitQ(q){
  return m?{fr:m[1],how:m[2],stem:m[3]}:{fr:'',how:'',stem:q||''};}
 function iqPathRail(p,sc,ih){
  var cur=SI[ih].b;
- return '<nav class="iqp-rail" aria-label="The seven seats, crown to root">'
+ return '<nav class="iqp-rail" aria-label="The seven assemblage points, crown to root">'
   +IQ_SEATS.map(function(b){
    var t=iqSeatStat(b,p,sc); if(!t.L.length)return '';
    var on=(b===cur), say=['not started','started','read'][t.st];

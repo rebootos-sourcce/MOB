@@ -8405,7 +8405,7 @@ const ADDR_SAY=[
  {i:6,k:"Victimhood",m:"Agency drains out at the tailbone, and the cost gets pointed at someone else."},
  {i:7,k:"Scarcity",m:"The hip reads every resource as the last one, and your hands close around it."},
  {i:8,k:"Entitlement (Root)",m:"At the bottom of the spinal cord, privilege turns into a running count of what is owed."},
- {i:9,k:"Possession",m:"Attachment settles in the muscles of the seat, and you keep a hard grip on the things you own."},
+ {i:9,k:"Possession",m:"Attachment settles in the muscles of the buttocks, and you keep a hard grip on the things you own."},
  {i:10,k:"Lethargy",m:"The inner thigh loses its push, and the next step does not come."},
  {i:11,k:"Resistance",m:"The floor of the pelvis clenches against change and holds what it already has."},
  {i:12,k:"Compulsion",m:"Safety runs on a ritual held in the pelvic floor, and you repeat it until it locks."},
@@ -8537,12 +8537,12 @@ const INFER_SAY={
  "Throat Recoiler":"Disgust in the throat: the true sentence is swallowed and a cover story goes out.",
  "Crown Striker":"Anger at the top of the head, aimed up at anything larger than the self.",
  "Crown Mourner":"Sadness at the top of the head, the line to anything larger cut and forgotten.",
- "Diffuse Freezer":"Shock that did not cluster in any seat: the body locks and something else steers.",
- "Diffuse Striker":"Anger that did not cluster in any seat: a claim on what is owed, held and never spent.",
- "Diffuse Bracer":"Anticipation across several seats: the body braced forward and unable to set it down.",
- "Diffuse Startler":"Surprise across several seats: each arrival lands as a jolt before it is read.",
- "Diffuse Recoiler":"Disgust across several seats: what is present is refused and another person's weight picked up instead.",
- "Diffuse Hider":"Shame across several seats, measured against others and waiting to be told it passes."};
+ "Diffuse Freezer":"Shock that did not cluster in any point: the body locks and something else steers.",
+ "Diffuse Striker":"Anger that did not cluster in any point: a claim on what is owed, held and never spent.",
+ "Diffuse Bracer":"Anticipation across several points: the body braced forward and unable to set it down.",
+ "Diffuse Startler":"Surprise across several points: each arrival lands as a jolt before it is read.",
+ "Diffuse Recoiler":"Disgust across several points: what is present is refused and another person's weight picked up instead.",
+ "Diffuse Hider":"Shame across several points, measured against others and waiting to be told it passes."};
 /* one address's line by its storage index, '' when none is on file */
 function addrSay(n){
  if(!n)return '';
@@ -10203,7 +10203,7 @@ var UNPACK_BASE={
  /* THE RELEASE'S SOUND CONTROLS, USA-01 (PR 250). A select's options cannot
     carry a tooltip, so each field's meaning names its choices. */
  'release mode':'Release mode is how a release moves: Guided shows each line at a steady pace, and Audiobook has the voice read every line and waits for it to finish.',
- 'frequency model':'Frequency model is how an address gets its tone between two seat tones: Linear moves in equal steps of hertz, and Harmonic in equal musical steps, the way the ear hears pitch.',
+ 'frequency model':'Frequency model is how an address gets its tone between two point tones: Linear moves in equal steps of hertz, and Harmonic in equal musical steps, the way the ear hears pitch.',
  'acoustic volume':'Acoustic volume is how loud the binaural tone plays.',
  'narration volume':'Narration volume is how loud the voice plays.',
  'narrator':'Narrator is which of four AI voices reads the release out loud.'
@@ -12692,7 +12692,7 @@ var PCT_KIND={
     bound is the clamp on each pair's closure, cited here, so a mean of
     clamped values cannot leave nought to one either. */
  complete:  {lo:0, hi:1, src:'engine/avatar.js', find:'var c=Math.max(0,Math.min(1,1-x.gap.load/s)), b=x.pair.seat||x.gap.seat;',
-             say:'one seat\'s own mean closure, not the avatar\'s whole figure'},
+             say:'one point\'s own mean closure, not the avatar\'s whole figure'},
  /* engine/seed.js seedShare, how much of what the nine axes carry is still
     the stated four letter type, against how far the person has moved it
     since. Added with the ui/intakeui.js sweep of percent phase 3: it hand
@@ -18959,7 +18959,7 @@ var TRACE_RULES=[
  ['complex','supports','hyper_complex','16 and 17, the chain: a family\'s complexes compounded'],
  ['hyper_complex','supports','super_complex','16 and 17, the chain: two hyper-complexes paired'],
  /* above the chain, 21 November (TRACE_ABOVE) */
- ['super_complex','supports','mask','16, above the chain: the mask worn over the seats the super complex sits at'],
+ ['super_complex','supports','mask','16, above the chain: the mask worn over the points the super complex sits at'],
  ['mask','supports','archetype','16, above the chain: the archetype seated under that mask'],
  ['archetype','supports','domain','16, above the chain: the domain the archetype points at, ARCHDOM'],
  ['domain','supports','character','16, above the chain: at the very top, the character'],
@@ -19094,7 +19094,7 @@ var TRACE_NEEDS={
  mask:[{dir:'in',edges:['supports'],types:['super_complex'],
   why:'a mask sits above a super complex, and no super complex sits under this one'}],
  archetype:[{dir:'in',edges:['supports'],types:['mask'],
-  why:'an archetype sits above a mask, and no mask is worn over this one\'s seat'}],
+  why:'an archetype sits above a mask, and no mask is worn over this one\'s point'}],
  domain:[{dir:'in',edges:['supports'],types:['archetype'],
   why:'a domain is the one an archetype points at, and no archetype points at this one'}],
  character:[{dir:'in',edges:['supports'],types:['domain'],
@@ -19825,7 +19825,7 @@ function traceAboveWhy(r){
   if(here[m.nm])return at+' names '+m.nm+' a second time';
   here[m.nm]=1;
   if(!Array.isArray(m.bands)||!m.bands.length||!m.bands.every(function(b){return BANDS.indexOf(b)>=0;}))
-   return at+' '+m.nm+' is worn over a seat that is not one of the seven';
+   return at+' '+m.nm+' is worn over a point that is not one of the seven';
   if(typeof m.w!=='number'||!isFinite(m.w))return at+' '+m.nm+' carries no weight';}
  var arch=function(k){var v=r[k];
   return (typeof v==='number'&&v%1===0&&v>=0&&ARCH[v])?null:k+' is '+String(v)+', which is not one of the '+ARCH.length+' archetypes';};
@@ -19873,7 +19873,7 @@ function traceAboveRead(p,r,g,ix,node,edge){
    if(!mk)return;
    worn[m.nm]=m;
    edge(sk,'supports',mk,'inferred',{derived:true, w:Math.round(n/addrs.length*100)/100,
-    why:n+' of this super complex\'s '+addrs.length+' addresses sit at a seat the '+m.nm+' mask is worn over. A registration, not a cause'});});});
+    why:n+' of this super complex\'s '+addrs.length+' addresses sit at a point the '+m.nm+' mask is worn over. A registration, not a cause'});});});
  var masks=Object.keys(worn).sort();
  if(!masks.length)return;
  var seen={}, tops=[];
@@ -23363,7 +23363,7 @@ function vEntryPlaced(errs,path,x){
   if(!K2BAND[r.seat])errs.push(rp+'.seat names no point: '+r.seat);
   else if(seen[r.seat])errs.push(rp+' repeats '+r.seat);
   if(!K2BAND[r.at])errs.push(rp+'.at names no point: '+r.at);
-  else if(r.at===r.seat)errs.push(rp+'.at is the seat it was read at, which moves nothing: '+r.at);
+  else if(r.at===r.seat)errs.push(rp+'.at is the point it was read at, which moves nothing: '+r.at);
   var w=vStr(errs,rp+'.w',r.w);
   if(w!==null&&!w.trim())errs.push(rp+'.w is empty');
   if(errs.length>b0)return;
@@ -28965,7 +28965,7 @@ function pracPropCheck(p){
   if(!p.steps.length)e.push('ritual.steps needs at least one practice');
   p.steps.forEach(function(k,i){
    if(!PRACTICE.some(function(x){return x.k===k;}))e.push('ritual.steps['+i+'] is no practice in this build: '+k);});
-  if(p.band&&BANDS.indexOf(p.band)<0)e.push('ritual.band is no seat: '+p.band);}
+  if(p.band&&BANDS.indexOf(p.band)<0)e.push('ritual.band is no point: '+p.band);}
  return e;}
 /* ============================================================
    A WORKED EXAMPLE'S BANK AND VAULT. Round QD, the owner's words: "for these
@@ -41247,7 +41247,7 @@ function sonifyScopeOf(ident,kind,carriers,why){
 function sonifyFieldScope(r,why){
  var seats=(r&&!r.unread&&r.seats)?r.seats.filter(function(s){return s&&s.weight>0;}):[];
  return sonifyScopeOf('field','field',seats.map(function(s){return sonifySeatCarrier(s.seat);}),
-  why||(!r||r.unread?'no reading yet':seats.length?'':'no seat holds charge'));
+  why||(!r||r.unread?'no reading yet':seats.length?'':'no point holds charge'));
 }
 function sonifyScope(sel,r,mode){
  if(mode!=='linear'&&mode!=='harmonic')return null;
@@ -41261,7 +41261,7 @@ function sonifyScope(sel,r,mode){
  }
  if(k==='seat'){
   var sc=typeof sel.nm==='string'?sonifySeatCarrier(sel.nm):null;
-  return sc?sonifyScopeOf('seat:'+sel.nm,'seat',[sc],''):sonifyFieldScope(r,'that point has no seat anchor');
+  return sc?sonifyScopeOf('seat:'+sel.nm,'seat',[sc],''):sonifyFieldScope(r,'that point has no tone anchor');
  }
  if(SONIFY_SCOPE_SPACE[k]){
   var tag=k+':'+sel.nm;
@@ -41277,7 +41277,7 @@ function sonifyScope(sel,r,mode){
   if(hz.length<=SONIFY_SCOPE_CAP)
    return sonifyScopeOf(tag,'group',rows.map(function(x){return {hz:x.hz,source:x.source,id:x.id};}),'');
   var seats=[]; ids.forEach(function(i){var n=BY[i], c=n&&sonifySeatCarrier(n.b); if(c)seats.push(c);});
-  return sonifyScopeOf(tag,'group',seats,'more than '+SONIFY_SCOPE_CAP+' distinct tones, so its seat anchors');
+  return sonifyScopeOf(tag,'group',seats,'more than '+SONIFY_SCOPE_CAP+' distinct tones, so its point anchors');
  }
  return sonifyFieldScope(r,'a '+k+' has no leaves, so the field stays');
 }

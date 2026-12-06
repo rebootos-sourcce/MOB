@@ -208,7 +208,7 @@ function avhInfo(){
  rdShell('<div class="pm-eye">Harmonic signature</div>'
   +'<p class="ad-p">'+unpSay('harmonic signature')+'</p>'
   +'<p class="ad-p"><b>Inputs.</b> The clear share at each of the seven points, Crown first. A point fully released counts whole and a loaded one counts less.</p>'
-  +'<p class="ad-p"><b>Units.</b> Hertz. Each point\'s note comes from its seat tone, and the number is the average of the seven notes, each weighted by its clear share squared.</p>'
+  +'<p class="ad-p"><b>Units.</b> Hertz. Each point\'s note comes from its point tone, and the number is the average of the seven notes, each weighted by its clear share squared.</p>'
   +'<p class="ad-p"><b>Version.</b> Algorithm '+f.sig.alg+', fingerprint '+esc(f.sig.short)+'. Two people can share a fingerprint, so it never names anyone.</p>'
   +'<p class="ad-p"><b>Shown.</b> '+esc(avhWhenNm(f))+', '+Math.round(f.hz)+' Hz.</p>');}
 

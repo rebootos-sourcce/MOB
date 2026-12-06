@@ -447,7 +447,7 @@ var UNPACK_BASE={
  /* THE RELEASE'S SOUND CONTROLS, USA-01 (PR 250). A select's options cannot
     carry a tooltip, so each field's meaning names its choices. */
  'release mode':'Release mode is how a release moves: Guided shows each line at a steady pace, and Audiobook has the voice read every line and waits for it to finish.',
- 'frequency model':'Frequency model is how an address gets its tone between two seat tones: Linear moves in equal steps of hertz, and Harmonic in equal musical steps, the way the ear hears pitch.',
+ 'frequency model':'Frequency model is how an address gets its tone between two point tones: Linear moves in equal steps of hertz, and Harmonic in equal musical steps, the way the ear hears pitch.',
  'acoustic volume':'Acoustic volume is how loud the binaural tone plays.',
  'narration volume':'Narration volume is how loud the voice plays.',
  'narrator':'Narrator is which of four AI voices reads the release out loud.'

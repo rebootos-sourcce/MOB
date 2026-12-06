@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4157 9d82c2fa 2026-12-06 07:16"><head><meta charset="utf-8">
+<html lang="en" data-build="v167 9d9d99b 2026-12-06 07:20"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -13721,7 +13721,7 @@ body.punch .en-rail .fb-b{border-color:transparent;box-shadow:none}
    <div class="tabgrp" data-sec="play" role="group" aria-label="Play"><span class="tabgrp-hd" aria-hidden="true">Play</span>
     <button type="button" class="vt tabtop" data-tabk="2" aria-pressed="false" title="Field. Everything you carry, on one wheel."><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><circle cx="12" cy="12" r="5.6"/><circle cx="12" cy="12" r="2"/></svg><span class="n">Field</span></button>
     <button type="button" class="vt tabtop" data-tabk="3" aria-pressed="false" title="Body. Each place in your body, and what is held there."><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4.8" r="2.1"/><path d="M12 8.2v7M12 15.2l-3.2 5.6M12 15.2l3.2 5.6M6.2 10.4h11.6"/></svg><span class="n">Body</span></button>
-    <button type="button" class="vt tabtop" data-tabk="8" aria-pressed="false" title="Compass. The climb, seat by seat, and what opens on the way."><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M15.2 8.8l-1.9 4.5-4.5 1.9 1.9-4.5z"/></svg><span class="n">Compass</span></button>
+    <button type="button" class="vt tabtop" data-tabk="8" aria-pressed="false" title="Compass. The climb, point by point, and what opens on the way."><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M15.2 8.8l-1.9 4.5-4.5 1.9 1.9-4.5z"/></svg><span class="n">Compass</span></button>
     <!-- CHARACTER IS HELD OFF THE BAR, 17 November: "we want to hide character
          for now". Integer 11, host #masksview and its renderer stay, and its
          entry is in TABEXTRA with held:'play' (engine/core.js). The gate holds
@@ -21655,7 +21655,7 @@ const ADDR_SAY=[
  {i:6,k:"Victimhood",m:"Agency drains out at the tailbone, and the cost gets pointed at someone else."},
  {i:7,k:"Scarcity",m:"The hip reads every resource as the last one, and your hands close around it."},
  {i:8,k:"Entitlement (Root)",m:"At the bottom of the spinal cord, privilege turns into a running count of what is owed."},
- {i:9,k:"Possession",m:"Attachment settles in the muscles of the seat, and you keep a hard grip on the things you own."},
+ {i:9,k:"Possession",m:"Attachment settles in the muscles of the buttocks, and you keep a hard grip on the things you own."},
  {i:10,k:"Lethargy",m:"The inner thigh loses its push, and the next step does not come."},
  {i:11,k:"Resistance",m:"The floor of the pelvis clenches against change and holds what it already has."},
  {i:12,k:"Compulsion",m:"Safety runs on a ritual held in the pelvic floor, and you repeat it until it locks."},
@@ -21787,12 +21787,12 @@ const INFER_SAY={
  "Throat Recoiler":"Disgust in the throat: the true sentence is swallowed and a cover story goes out.",
  "Crown Striker":"Anger at the top of the head, aimed up at anything larger than the self.",
  "Crown Mourner":"Sadness at the top of the head, the line to anything larger cut and forgotten.",
- "Diffuse Freezer":"Shock that did not cluster in any seat: the body locks and something else steers.",
- "Diffuse Striker":"Anger that did not cluster in any seat: a claim on what is owed, held and never spent.",
- "Diffuse Bracer":"Anticipation across several seats: the body braced forward and unable to set it down.",
- "Diffuse Startler":"Surprise across several seats: each arrival lands as a jolt before it is read.",
- "Diffuse Recoiler":"Disgust across several seats: what is present is refused and another person's weight picked up instead.",
- "Diffuse Hider":"Shame across several seats, measured against others and waiting to be told it passes."};
+ "Diffuse Freezer":"Shock that did not cluster in any point: the body locks and something else steers.",
+ "Diffuse Striker":"Anger that did not cluster in any point: a claim on what is owed, held and never spent.",
+ "Diffuse Bracer":"Anticipation across several points: the body braced forward and unable to set it down.",
+ "Diffuse Startler":"Surprise across several points: each arrival lands as a jolt before it is read.",
+ "Diffuse Recoiler":"Disgust across several points: what is present is refused and another person's weight picked up instead.",
+ "Diffuse Hider":"Shame across several points, measured against others and waiting to be told it passes."};
 /* one address's line by its storage index, '' when none is on file */
 function addrSay(n){
  if(!n)return '';
@@ -23461,7 +23461,7 @@ var UNPACK_BASE={
  /* THE RELEASE'S SOUND CONTROLS, USA-01 (PR 250). A select's options cannot
     carry a tooltip, so each field's meaning names its choices. */
  'release mode':'Release mode is how a release moves: Guided shows each line at a steady pace, and Audiobook has the voice read every line and waits for it to finish.',
- 'frequency model':'Frequency model is how an address gets its tone between two seat tones: Linear moves in equal steps of hertz, and Harmonic in equal musical steps, the way the ear hears pitch.',
+ 'frequency model':'Frequency model is how an address gets its tone between two point tones: Linear moves in equal steps of hertz, and Harmonic in equal musical steps, the way the ear hears pitch.',
  'acoustic volume':'Acoustic volume is how loud the binaural tone plays.',
  'narration volume':'Narration volume is how loud the voice plays.',
  'narrator':'Narrator is which of four AI voices reads the release out loud.'
@@ -25964,7 +25964,7 @@ var PCT_KIND={
     bound is the clamp on each pair's closure, cited here, so a mean of
     clamped values cannot leave nought to one either. */
  complete:  {lo:0, hi:1, src:'engine/avatar.js', find:'var c=Math.max(0,Math.min(1,1-x.gap.load/s)), b=x.pair.seat||x.gap.seat;',
-             say:'one seat\'s own mean closure, not the avatar\'s whole figure'},
+             say:'one point\'s own mean closure, not the avatar\'s whole figure'},
  /* engine/seed.js seedShare, how much of what the nine axes carry is still
     the stated four letter type, against how far the person has moved it
     since. Added with the ui/intakeui.js sweep of percent phase 3: it hand
@@ -32249,7 +32249,7 @@ var TRACE_RULES=[
  ['complex','supports','hyper_complex','16 and 17, the chain: a family\'s complexes compounded'],
  ['hyper_complex','supports','super_complex','16 and 17, the chain: two hyper-complexes paired'],
  /* above the chain, 21 November (TRACE_ABOVE) */
- ['super_complex','supports','mask','16, above the chain: the mask worn over the seats the super complex sits at'],
+ ['super_complex','supports','mask','16, above the chain: the mask worn over the points the super complex sits at'],
  ['mask','supports','archetype','16, above the chain: the archetype seated under that mask'],
  ['archetype','supports','domain','16, above the chain: the domain the archetype points at, ARCHDOM'],
  ['domain','supports','character','16, above the chain: at the very top, the character'],
@@ -32384,7 +32384,7 @@ var TRACE_NEEDS={
  mask:[{dir:'in',edges:['supports'],types:['super_complex'],
   why:'a mask sits above a super complex, and no super complex sits under this one'}],
  archetype:[{dir:'in',edges:['supports'],types:['mask'],
-  why:'an archetype sits above a mask, and no mask is worn over this one\'s seat'}],
+  why:'an archetype sits above a mask, and no mask is worn over this one\'s point'}],
  domain:[{dir:'in',edges:['supports'],types:['archetype'],
   why:'a domain is the one an archetype points at, and no archetype points at this one'}],
  character:[{dir:'in',edges:['supports'],types:['domain'],
@@ -33115,7 +33115,7 @@ function traceAboveWhy(r){
   if(here[m.nm])return at+' names '+m.nm+' a second time';
   here[m.nm]=1;
   if(!Array.isArray(m.bands)||!m.bands.length||!m.bands.every(function(b){return BANDS.indexOf(b)>=0;}))
-   return at+' '+m.nm+' is worn over a seat that is not one of the seven';
+   return at+' '+m.nm+' is worn over a point that is not one of the seven';
   if(typeof m.w!=='number'||!isFinite(m.w))return at+' '+m.nm+' carries no weight';}
  var arch=function(k){var v=r[k];
   return (typeof v==='number'&&v%1===0&&v>=0&&ARCH[v])?null:k+' is '+String(v)+', which is not one of the '+ARCH.length+' archetypes';};
@@ -33163,7 +33163,7 @@ function traceAboveRead(p,r,g,ix,node,edge){
    if(!mk)return;
    worn[m.nm]=m;
    edge(sk,'supports',mk,'inferred',{derived:true, w:Math.round(n/addrs.length*100)/100,
-    why:n+' of this super complex\'s '+addrs.length+' addresses sit at a seat the '+m.nm+' mask is worn over. A registration, not a cause'});});});
+    why:n+' of this super complex\'s '+addrs.length+' addresses sit at a point the '+m.nm+' mask is worn over. A registration, not a cause'});});});
  var masks=Object.keys(worn).sort();
  if(!masks.length)return;
  var seen={}, tops=[];
@@ -36661,7 +36661,7 @@ function vEntryPlaced(errs,path,x){
   if(!K2BAND[r.seat])errs.push(rp+'.seat names no point: '+r.seat);
   else if(seen[r.seat])errs.push(rp+' repeats '+r.seat);
   if(!K2BAND[r.at])errs.push(rp+'.at names no point: '+r.at);
-  else if(r.at===r.seat)errs.push(rp+'.at is the seat it was read at, which moves nothing: '+r.at);
+  else if(r.at===r.seat)errs.push(rp+'.at is the point it was read at, which moves nothing: '+r.at);
   var w=vStr(errs,rp+'.w',r.w);
   if(w!==null&&!w.trim())errs.push(rp+'.w is empty');
   if(errs.length>b0)return;
@@ -42279,7 +42279,7 @@ function pracPropCheck(p){
   if(!p.steps.length)e.push('ritual.steps needs at least one practice');
   p.steps.forEach(function(k,i){
    if(!PRACTICE.some(function(x){return x.k===k;}))e.push('ritual.steps['+i+'] is no practice in this build: '+k);});
-  if(p.band&&BANDS.indexOf(p.band)<0)e.push('ritual.band is no seat: '+p.band);}
+  if(p.band&&BANDS.indexOf(p.band)<0)e.push('ritual.band is no point: '+p.band);}
  return e;}
 
 try{window.__at&&window.__at('engine/pracshare.js');}catch(e){}
@@ -54619,7 +54619,7 @@ function sonifyScopeOf(ident,kind,carriers,why){
 function sonifyFieldScope(r,why){
  var seats=(r&&!r.unread&&r.seats)?r.seats.filter(function(s){return s&&s.weight>0;}):[];
  return sonifyScopeOf('field','field',seats.map(function(s){return sonifySeatCarrier(s.seat);}),
-  why||(!r||r.unread?'no reading yet':seats.length?'':'no seat holds charge'));
+  why||(!r||r.unread?'no reading yet':seats.length?'':'no point holds charge'));
 }
 function sonifyScope(sel,r,mode){
  if(mode!=='linear'&&mode!=='harmonic')return null;
@@ -54633,7 +54633,7 @@ function sonifyScope(sel,r,mode){
  }
  if(k==='seat'){
   var sc=typeof sel.nm==='string'?sonifySeatCarrier(sel.nm):null;
-  return sc?sonifyScopeOf('seat:'+sel.nm,'seat',[sc],''):sonifyFieldScope(r,'that point has no seat anchor');
+  return sc?sonifyScopeOf('seat:'+sel.nm,'seat',[sc],''):sonifyFieldScope(r,'that point has no tone anchor');
  }
  if(SONIFY_SCOPE_SPACE[k]){
   var tag=k+':'+sel.nm;
@@ -54649,7 +54649,7 @@ function sonifyScope(sel,r,mode){
   if(hz.length<=SONIFY_SCOPE_CAP)
    return sonifyScopeOf(tag,'group',rows.map(function(x){return {hz:x.hz,source:x.source,id:x.id};}),'');
   var seats=[]; ids.forEach(function(i){var n=BY[i], c=n&&sonifySeatCarrier(n.b); if(c)seats.push(c);});
-  return sonifyScopeOf(tag,'group',seats,'more than '+SONIFY_SCOPE_CAP+' distinct tones, so its seat anchors');
+  return sonifyScopeOf(tag,'group',seats,'more than '+SONIFY_SCOPE_CAP+' distinct tones, so its point anchors');
  }
  return sonifyFieldScope(r,'a '+k+' has no leaves, so the field stays');
 }
@@ -93612,7 +93612,7 @@ function avhInfo(){
  rdShell('<div class="pm-eye">Harmonic signature</div>'
   +'<p class="ad-p">'+unpSay('harmonic signature')+'</p>'
   +'<p class="ad-p"><b>Inputs.</b> The clear share at each of the seven points, Crown first. A point fully released counts whole and a loaded one counts less.</p>'
-  +'<p class="ad-p"><b>Units.</b> Hertz. Each point\'s note comes from its seat tone, and the number is the average of the seven notes, each weighted by its clear share squared.</p>'
+  +'<p class="ad-p"><b>Units.</b> Hertz. Each point\'s note comes from its point tone, and the number is the average of the seven notes, each weighted by its clear share squared.</p>'
   +'<p class="ad-p"><b>Version.</b> Algorithm '+f.sig.alg+', fingerprint '+esc(f.sig.short)+'. Two people can share a fingerprint, so it never names anyone.</p>'
   +'<p class="ad-p"><b>Shown.</b> '+esc(avhWhenNm(f))+', '+Math.round(f.hz)+' Hz.</p>');}
 
@@ -95094,7 +95094,7 @@ function iqSplitQ(q){
  return m?{fr:m[1],how:m[2],stem:m[3]}:{fr:'',how:'',stem:q||''};}
 function iqPathRail(p,sc,ih){
  var cur=SI[ih].b;
- return '<nav class="iqp-rail" aria-label="The seven seats, crown to root">'
+ return '<nav class="iqp-rail" aria-label="The seven assemblage points, crown to root">'
   +IQ_SEATS.map(function(b){
    var t=iqSeatStat(b,p,sc); if(!t.L.length)return '';
    var on=(b===cur), say=['not started','started','read'][t.st];
@@ -110167,7 +110167,7 @@ function clRailIn(){
   if(paths.length){
    var pat=paths[0].at, pop=cq!==null&&hi>=pat;
    h+='<div class="clr-paths'+(pop?' open':' shut')+'">'+paths.map(function(s){
-     var tip='A path on no seat. '+clRailTip(s,pop,null);
+     var tip='A path on no point. '+clRailTip(s,pop,null);
      return '<button type="button" class="cn-nr clr-pt'+(pop?' open':' shut')+(CONE.clSel===s.k?' front':'')+'" data-cl="'+esc(s.k)+'" aria-label="'+esc(s.nm)+'. '+esc(tip)+'"'
       +' data-tip-k="'+esc(s.nm)+'" data-tip="'+esc(tip)+'">'+cnOrb(s.ic)+'</button>';}).join('')
     +'<span class="cn-tx"><span class="cn-nu">Paths</span></span>'+clRailAt(pat,pop)+'</div>';}
@@ -122779,7 +122779,7 @@ function plNameSet(gid,nm){
    page is Throat; Body is the Body tab's; Field is the Field tab's. */
 function plNavIc(tab){var b=document.querySelector('[data-tabk="'+tab+'"] svg'); return b?b.innerHTML:'';}
 function plLay(){return {
- sum:{nm:'Summary',b:'Throat',ic:plNavIc(1),say:'The tier word and the seven seats ring. Every connection shares this. It never carries a story.'},
+ sum:{nm:'Summary',b:'Throat',ic:plNavIc(1),say:'The tier word and the seven assemblage points ring. Every connection shares this. It never carries a story.'},
  body:{nm:'Body',b:'Sacral',ic:plNavIc(3),say:'Where charge sits: each address, at which nerve and plexus, and how much.'},
  field:{nm:'Field',b:'3rd Eye',ic:plNavIc(2),say:'The patterns and the practice over time: what was said yes to, which days were kept, and the rituals running.'}};}
 function plTip(k,s){return ' tabindex="0" data-tip-k="'+esc(k)+'" data-tip="'+esc(s)+'"';}
@@ -123042,7 +123042,7 @@ function plWriter(nm){
   return '<button type="button" class="btn" data-plwd="'+d+'" aria-pressed="'+on+'">'+RIT_WDN[d]+'</button>';}).join('');
  return '<div class="ac-row ac-edit"><label class="ac-rl" for="plwk">Practice</label><select id="plwk"><option value="">Choose one</option>'+opts+'</select></div>'
   +'<div class="ac-row"><span class="ac-rl">Days<em>None picked is every day</em></span><span class="pl-wd">'+wd+'</span></div>'
-  +'<div class="ac-row ac-edit"><label class="ac-rl" for="plwb">Seat</label><select id="plwb"><option value="">None</option>'
+  +'<div class="ac-row ac-edit"><label class="ac-rl" for="plwb">Point</label><select id="plwb"><option value="">None</option>'
   +BANDS.map(function(b){return '<option'+(PLW.band===b?' selected':'')+'>'+esc(b)+'</option>';}).join('')+'</select></div>'
   +'<div class="pl-why"><label class="ac-rl" for="plwy">Why, in your words</label><textarea class="pr-note-ta" id="plwy" maxlength="600"></textarea></div>'
   +'<div class="pl-acts"><button class="btn" type="button" data-pl="discard">Discard</button>'
@@ -123201,7 +123201,7 @@ function plC1Paint(){
  sheetOpen('<div class="pl-sheet"><div class="pl-shead">'+plGl(ACC_SECS[0].ic,seatCol('Throat'))+'<div><h3 class="sh-h">'+esc(who)+' asks to see your record</h3>'
   +'<p class="sh-p dim">Through a link, used '+esc(plDate(g.created_at))+'</p></div></div>'
   +'<div class="ac-grp"><div class="ac-row"><span class="ac-rl pl-rl">'+plGl(L.sum.ic,seatCol('Throat'))
-  +'<span><span class="tipu"'+plTip('Summary',L.sum.say)+'>Summary</span><em>Your tier word and the seven seats</em></span></span><span class="ac-rv">always shared</span></div>'
+  +'<span><span class="tipu"'+plTip('Summary',L.sum.say)+'>Summary</span><em>Your tier word and the seven assemblage points</em></span></span><span class="ac-rv">always shared</span></div>'
   +plC1Sw('body','Body','Where charge sits in your body')+plC1Sw('field','Field','Your patterns and practice over time')+'</div>'
   +'<p class="sh-p dim">Your stories and your name are never shared by this. Change it any time in Account, Privacy.</p>'
   +'<div class="sh-act"><button class="btn" type="button" data-plc1="no">Decline</button><button class="btn pri" type="button" data-plc1="yes">Accept</button></div></div>');
@@ -123519,7 +123519,7 @@ var GD_LEFT={q:'#lfold', ic:'fold', nm:'Left column', say:'Opens and closes the 
 var GUIDE={
  dashboard:{nm:'Dashboard', rows:[
   {q:'#st-energy', ic:'seats', nm:'Energy',
-   say:'Your seven seats, root to crown. A tile lights as your words reach that seat, brighter the more often it comes back.'},
+   say:'Your seven assemblage points, root to crown. A tile lights as your words reach that point, brighter the more often it comes back.'},
   {q:'#st-childem', ic:'feel', nm:'Emotions',
    say:'The child emotions in your words. Each tile opens its feeling.'},
   {q:'#st-integrity', ic:'law', nm:'Integrity',
@@ -123573,21 +123573,21 @@ var GUIDE={
   {q:'#iq .avs-top .avs-subs', ic:'faces', nm:'Avatar, Boundary, Masks',
    say:'Three faces of your avatar. This is the first.'},
   {q:'#iq .avh-tagsum', ic:'tag', nm:'Tags',
-   say:'Feelings you have tagged, grouped by seat. Each group opens its seat.'},
-  {q:'#iq .av-ring', ic:'ring7', nm:'Seven seats',
-   say:'Root to crown. A tick means a story is written there. Press a seat to work on it.'},
-  {q:'#iq .av-core', ic:'circle', nm:'This seat',
-   say:'The seat you are on, by name.'},
+   say:'Feelings you have tagged, grouped by point. Each group opens its point.'},
+  {q:'#iq .av-ring', ic:'ring7', nm:'Seven assemblage points',
+   say:'Root to crown. A tick means a story is written there. Press a point to work on it.'},
+  {q:'#iq .av-core', ic:'circle', nm:'This point',
+   say:'The point you are on, by name.'},
   {q:'#iq .avai', ic:'ai', nm:'Source AI',
-   say:'A question Source AI asks about this seat. Answer it in the box, or pass.'},
+   say:'A question Source AI asks about this point. Answer it in the box, or pass.'},
   {q:'#iq .avh-l', ic:'down', nm:'To release',
-   say:'What you are letting go of at this seat, in your own words.'},
+   say:'What you are letting go of at this point, in your own words.'},
   {q:'#iq .avh-r', ic:'up', nm:'To embody',
-   say:'What you are growing into at this seat, in your own words.'},
+   say:'What you are growing into at this point, in your own words.'},
   {q:'#iq .avh-act', ic:'plus', nm:'Add to your avatar',
    say:'Fill both boxes, then press to add the pair to your avatar.'},
   {q:'#iq .avm', ic:'book', nm:'Your story, Intake questions',
-   say:'Read this seat through your own story or through the intake questions.'},
+   say:'Read this point through your own story or through the intake questions.'},
   {q:'#iq .avq', ic:'first', nm:'Release first',
    say:'What to let go of first, and why, read off your tags and stories.'},
   {q:'#iq .avpot', ic:'slider', nm:'Potential',
@@ -123600,7 +123600,7 @@ var GUIDE={
     the hover cannot tell a person two different things. */
  rit:{nm:'Ritual', rows:[
   {q:'#flownew .rv-tiles', ic:'pick', nm:'Called for',
-   say:'The ritual the seat carrying the most charge calls for. Press it to put it in the one you are building.'},
+   say:'The ritual the point carrying the most charge calls for. Press it to put it in the one you are building.'},
   {q:'#ritall', ic:'tiles', nm:'Rituals',
    say:'Opens every ritual in the library, by track: somatic, body, energy and mind.'},
   {q:'#flownew .rv-tmsel', ic:'clock', nm:'Timer',
@@ -123743,7 +123743,7 @@ var GUIDE={
     November (ui/cone.js drawn into #cnen) */
  cnen:{nm:'Energetics', rows:[
   {q:'#enviews', ic:'layers', nm:'Views',
-   say:'Top shows your field from above. Registers draws seven shells of light, one per seat. Both work, and both will change.'},
+   say:'Top shows your field from above. Registers draws seven shells of light, one per point. Both work, and both will change.'},
   {q:'#cnen #conecv', ic:'wheel', nm:'The figure',
    say:'A drag turns it. Scroll or pinch to move in.'},
   {q:'#cnzoom', ic:'zoom', nm:'Zoom',
@@ -133354,5 +133354,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="010021577"></div>
+<div id="eof" hidden data-len="010021672"></div>
 </body></html>

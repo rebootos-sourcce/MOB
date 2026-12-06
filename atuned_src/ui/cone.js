@@ -2273,7 +2273,7 @@ function clRailIn(){
   if(paths.length){
    var pat=paths[0].at, pop=cq!==null&&hi>=pat;
    h+='<div class="clr-paths'+(pop?' open':' shut')+'">'+paths.map(function(s){
-     var tip='A path on no seat. '+clRailTip(s,pop,null);
+     var tip='A path on no point. '+clRailTip(s,pop,null);
      return '<button type="button" class="cn-nr clr-pt'+(pop?' open':' shut')+(CONE.clSel===s.k?' front':'')+'" data-cl="'+esc(s.k)+'" aria-label="'+esc(s.nm)+'. '+esc(tip)+'"'
       +' data-tip-k="'+esc(s.nm)+'" data-tip="'+esc(tip)+'">'+cnOrb(s.ic)+'</button>';}).join('')
     +'<span class="cn-tx"><span class="cn-nu">Paths</span></span>'+clRailAt(pat,pop)+'</div>';}

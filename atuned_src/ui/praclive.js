@@ -59,7 +59,7 @@ function plNameSet(gid,nm){
    page is Throat; Body is the Body tab's; Field is the Field tab's. */
 function plNavIc(tab){var b=document.querySelector('[data-tabk="'+tab+'"] svg'); return b?b.innerHTML:'';}
 function plLay(){return {
- sum:{nm:'Summary',b:'Throat',ic:plNavIc(1),say:'The tier word and the seven seats ring. Every connection shares this. It never carries a story.'},
+ sum:{nm:'Summary',b:'Throat',ic:plNavIc(1),say:'The tier word and the seven assemblage points ring. Every connection shares this. It never carries a story.'},
  body:{nm:'Body',b:'Sacral',ic:plNavIc(3),say:'Where charge sits: each address, at which nerve and plexus, and how much.'},
  field:{nm:'Field',b:'3rd Eye',ic:plNavIc(2),say:'The patterns and the practice over time: what was said yes to, which days were kept, and the rituals running.'}};}
 function plTip(k,s){return ' tabindex="0" data-tip-k="'+esc(k)+'" data-tip="'+esc(s)+'"';}
@@ -322,7 +322,7 @@ function plWriter(nm){
   return '<button type="button" class="btn" data-plwd="'+d+'" aria-pressed="'+on+'">'+RIT_WDN[d]+'</button>';}).join('');
  return '<div class="ac-row ac-edit"><label class="ac-rl" for="plwk">Practice</label><select id="plwk"><option value="">Choose one</option>'+opts+'</select></div>'
   +'<div class="ac-row"><span class="ac-rl">Days<em>None picked is every day</em></span><span class="pl-wd">'+wd+'</span></div>'
-  +'<div class="ac-row ac-edit"><label class="ac-rl" for="plwb">Seat</label><select id="plwb"><option value="">None</option>'
+  +'<div class="ac-row ac-edit"><label class="ac-rl" for="plwb">Point</label><select id="plwb"><option value="">None</option>'
   +BANDS.map(function(b){return '<option'+(PLW.band===b?' selected':'')+'>'+esc(b)+'</option>';}).join('')+'</select></div>'
   +'<div class="pl-why"><label class="ac-rl" for="plwy">Why, in your words</label><textarea class="pr-note-ta" id="plwy" maxlength="600"></textarea></div>'
   +'<div class="pl-acts"><button class="btn" type="button" data-pl="discard">Discard</button>'
@@ -481,7 +481,7 @@ function plC1Paint(){
  sheetOpen('<div class="pl-sheet"><div class="pl-shead">'+plGl(ACC_SECS[0].ic,seatCol('Throat'))+'<div><h3 class="sh-h">'+esc(who)+' asks to see your record</h3>'
   +'<p class="sh-p dim">Through a link, used '+esc(plDate(g.created_at))+'</p></div></div>'
   +'<div class="ac-grp"><div class="ac-row"><span class="ac-rl pl-rl">'+plGl(L.sum.ic,seatCol('Throat'))
-  +'<span><span class="tipu"'+plTip('Summary',L.sum.say)+'>Summary</span><em>Your tier word and the seven seats</em></span></span><span class="ac-rv">always shared</span></div>'
+  +'<span><span class="tipu"'+plTip('Summary',L.sum.say)+'>Summary</span><em>Your tier word and the seven assemblage points</em></span></span><span class="ac-rv">always shared</span></div>'
   +plC1Sw('body','Body','Where charge sits in your body')+plC1Sw('field','Field','Your patterns and practice over time')+'</div>'
   +'<p class="sh-p dim">Your stories and your name are never shared by this. Change it any time in Account, Privacy.</p>'
   +'<div class="sh-act"><button class="btn" type="button" data-plc1="no">Decline</button><button class="btn pri" type="button" data-plc1="yes">Accept</button></div></div>');
