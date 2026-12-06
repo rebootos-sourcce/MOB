@@ -1,0 +1,659 @@
+{
+  "about": "Source grounded, inferred four-pass research drafts. Every canonical quote is checked against the current engine. These records are not deployed or owner approved; see tests/scoped-depth.js for the exact coverage contract.",
+  "records": {
+    "mask:Child": {
+      "nm": "Child",
+      "reviewState": "draft",
+      "ownerApproved": false,
+      "sourceStatus": "inferred",
+      "sourceEvidence": [
+        {
+          "table": "MASKS",
+          "key": "Child",
+          "field": "v",
+          "quote": "gets small so somebody else decides",
+          "source": "atuned_src/engine/data/canon.js"
+        }
+      ],
+      "d1": {
+        "definition": "Child is the engine's name for this entry. The actual recorded wording is \"gets small so somebody else decides\"; this is a source description inside this product, not an established clinical or astrological fact. The table lists body labels Root, Sacral. The manuscript calls its wider model seven mask layers, whereas this engine table contains six entries; neither count is silently substituted for the other. The source status is inferred: only the quoted wording is directly attested.",
+        "provenance": [
+          {
+            "source": "atuned_src/engine/data/canon.js#MASKS:Child exact table excerpt: \"gets small so somebody else decides\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L3532-L3535: \"7 Mask Layers\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "Inference: the scenario and alternative explanation are drafted from the source wording, not attested personal facts.",
+            "class": "editorial-hypothesis"
+          }
+        ]
+      },
+      "d2": {
+        "opposite": "The person can notice a change of presentation, retain the protection they actually need, and choose when to speak from their current experience rather than automatically doing \"gets small so somebody else decides\"."
+      },
+      "d3": {
+        "trigger": "Imagine an actual situation in which the recorded action \"gets small so somebody else decides\" would be tempting. Ask what happened just before the action and what the person wanted at that moment; neither the trigger nor the motive can be read from the label alone.",
+        "move": "One possible strategy is to act out the source wording \"gets small so somebody else decides\" when the observed situation calls for a choice. This is an inferred, testable description of conduct, not a statement that anybody does this.",
+        "payoff": "A plausible short-term benefit is relief, a sense of order, or progress. Which benefit is present must be asked of the person, not supplied by the model.",
+        "cost": "If repeated after it stops helping, that move could narrow choices or make communication harder. The cost is a hypothesis that an actual outcome can disprove.",
+        "scene": "For a concrete check, picture a meeting or conversation: a decision is due, and someone says or does something consistent with \"gets small so somebody else decides\". Record their exact words, the options available, the other person's response, and what changed afterwards. If those observations are absent, the scene is illustrative only and the record should not be applied to that person.",
+        "inversion": "At that choice point, pause, name the actual constraint, and choose one small response that expresses the person can notice a change of presentation, retain the protection they actually need, and choose when to speak from their current experience rather than automatically doing \"gets small so somebody else decides\". Ask afterwards whether the action served the intended purpose and whether the other person experienced it differently.",
+        "counterexamples": [
+          {
+            "kind": "other-cause",
+            "text": "The same outward action could be a proportionate response to a real deadline, danger, or agreed role. Check the person's options and the outcome before treating this source label as the explanation."
+          }
+        ],
+        "neighbours": []
+      },
+      "d4": {
+        "recognition": [
+          "Does an observed event actually match the source wording \"gets small so somebody else decides\" rather than merely resembling the label Child?",
+          "Can the person choose a different response when the situation changes, and what happens when they do?"
+        ],
+        "disconfirmers": [
+          "In the next comparable situation, the person chooses a different response without pressure, and the predicted pattern does not recur even when the original cue is present.",
+          "The behavior appears only under a documented external requirement, and it stops when that requirement ends; an enduring internal pattern is not supported."
+        ],
+        "evidenceClass": {
+          "d1": "source-originated",
+          "d2": "editorial-hypothesis",
+          "d3": "editorial-hypothesis",
+          "d4": "editorial-hypothesis"
+        },
+        "researchPasses": [
+          {
+            "pass": "p1",
+            "title": "Historical identity and provenance",
+            "finding": "Historical and provenance read for Child: the available attestation is the current product table at atuned_src/engine/data/canon.js#MASKS:Child, which says exactly \"gets small so somebody else decides\". The table lists body labels Root, Sacral. The manuscript calls its wider model seven mask layers, whereas this engine table contains six entries; neither count is silently substituted for the other. This entry therefore does not claim a founding date, a clinical origin, or a traditional doctrine that the source does not document. Treat the product's label as its own taxonomy. A name shared with a historical tradition does not establish that the table reproduces that tradition.",
+            "sources": [
+              "atuned_src/engine/data/canon.js#MASKS:Child",
+              "tools/records.js#inventory",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L3532-L3535: \"7 Mask Layers\""
+            ],
+            "evidence": "source-originated"
+          },
+          {
+            "pass": "p2",
+            "title": "Symbolic and technical construction",
+            "finding": "Symbolic and technical construction for Child: The live MASKS row names Child and body labels Root, Sacral. These labels are product metadata; they do not establish anatomical mechanism. No parentage or anatomy is inferred from the name. The recorded phrase \"gets small so somebody else decides\" is the field being interpreted, not a measured trait. The opposite used here, \"The person can notice a change of presentation, retain the protection they actually need, and choose when to speak from their current experience rather than automatically doing \"gets small so somebody else decides\".\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "sources": [
+              "atuned_src/engine/data/canon.js#MASKS:Child",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p3",
+            "title": "Gift, shadow and observable loop",
+            "finding": "Gift, shadow, and lived experience for Child: a possible gift is the useful intention behind \"gets small so somebody else decides\", but the source cannot tell us whether a given person's action was helpful. A possible stress loop begins with a situational cue, moves through the recorded conduct, gives a short-lived benefit, and may impose a cost if repeated beyond its usefulness. In a meeting, observe the exact action and consequence before interpreting motive. The healthy inversion keeps choice available. A real deadline or explicit responsibility can make the same action sensible; that is a direct counterexample, not a footnote.",
+            "sources": [
+              "atuned_src/engine/data/canon.js#MASKS:Child",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p4",
+            "title": "ATUNED crosswalk and falsification",
+            "finding": "ATUNED crosswalk and falsification for Child: the engine inventory key is mask:Child; The live MASKS row names Child and body labels Root, Sacral. These labels are product metadata; they do not establish anatomical mechanism. This draft contributes interpretation only and is neither wired into the shipped app nor owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "sources": [
+              "tools/records.js#inventory",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          }
+        ]
+      }
+    },
+    "mask:Preteen": {
+      "nm": "Preteen",
+      "reviewState": "draft",
+      "ownerApproved": false,
+      "sourceStatus": "inferred",
+      "sourceEvidence": [
+        {
+          "table": "MASKS",
+          "key": "Preteen",
+          "field": "v",
+          "quote": "checks the room before it says the thing",
+          "source": "atuned_src/engine/data/canon.js"
+        }
+      ],
+      "d1": {
+        "definition": "Preteen is the engine's name for this entry. The actual recorded wording is \"checks the room before it says the thing\"; this is a source description inside this product, not an established clinical or astrological fact. The table lists body labels Solar, Throat. The manuscript calls its wider model seven mask layers, whereas this engine table contains six entries; neither count is silently substituted for the other. The source status is inferred: only the quoted wording is directly attested.",
+        "provenance": [
+          {
+            "source": "atuned_src/engine/data/canon.js#MASKS:Preteen exact table excerpt: \"checks the room before it says the thing\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L3532-L3535: \"7 Mask Layers\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "Inference: the scenario and alternative explanation are drafted from the source wording, not attested personal facts.",
+            "class": "editorial-hypothesis"
+          }
+        ]
+      },
+      "d2": {
+        "opposite": "The person can notice a change of presentation, retain the protection they actually need, and choose when to speak from their current experience rather than automatically doing \"checks the room before it says the thing\"."
+      },
+      "d3": {
+        "trigger": "Imagine an actual situation in which the recorded action \"checks the room before it says the thing\" would be tempting. Ask what happened just before the action and what the person wanted at that moment; neither the trigger nor the motive can be read from the label alone.",
+        "move": "One possible strategy is to act out the source wording \"checks the room before it says the thing\" when the observed situation calls for a choice. This is an inferred, testable description of conduct, not a statement that anybody does this.",
+        "payoff": "A plausible short-term benefit is relief, a sense of order, or progress. Which benefit is present must be asked of the person, not supplied by the model.",
+        "cost": "If repeated after it stops helping, that move could narrow choices or make communication harder. The cost is a hypothesis that an actual outcome can disprove.",
+        "scene": "For a concrete check, picture a meeting or conversation: a decision is due, and someone says or does something consistent with \"checks the room before it says the thing\". Record their exact words, the options available, the other person's response, and what changed afterwards. If those observations are absent, the scene is illustrative only and the record should not be applied to that person.",
+        "inversion": "At that choice point, pause, name the actual constraint, and choose one small response that expresses the person can notice a change of presentation, retain the protection they actually need, and choose when to speak from their current experience rather than automatically doing \"checks the room before it says the thing\". Ask afterwards whether the action served the intended purpose and whether the other person experienced it differently.",
+        "counterexamples": [
+          {
+            "kind": "other-cause",
+            "text": "The same outward action could be a proportionate response to a real deadline, danger, or agreed role. Check the person's options and the outcome before treating this source label as the explanation."
+          }
+        ],
+        "neighbours": []
+      },
+      "d4": {
+        "recognition": [
+          "Does an observed event actually match the source wording \"checks the room before it says the thing\" rather than merely resembling the label Preteen?",
+          "Can the person choose a different response when the situation changes, and what happens when they do?"
+        ],
+        "disconfirmers": [
+          "In the next comparable situation, the person chooses a different response without pressure, and the predicted pattern does not recur even when the original cue is present.",
+          "The behavior appears only under a documented external requirement, and it stops when that requirement ends; an enduring internal pattern is not supported."
+        ],
+        "evidenceClass": {
+          "d1": "source-originated",
+          "d2": "editorial-hypothesis",
+          "d3": "editorial-hypothesis",
+          "d4": "editorial-hypothesis"
+        },
+        "researchPasses": [
+          {
+            "pass": "p1",
+            "title": "Historical identity and provenance",
+            "finding": "Historical and provenance read for Preteen: the available attestation is the current product table at atuned_src/engine/data/canon.js#MASKS:Preteen, which says exactly \"checks the room before it says the thing\". The table lists body labels Solar, Throat. The manuscript calls its wider model seven mask layers, whereas this engine table contains six entries; neither count is silently substituted for the other. This entry therefore does not claim a founding date, a clinical origin, or a traditional doctrine that the source does not document. Treat the product's label as its own taxonomy. A name shared with a historical tradition does not establish that the table reproduces that tradition.",
+            "sources": [
+              "atuned_src/engine/data/canon.js#MASKS:Preteen",
+              "tools/records.js#inventory",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L3532-L3535: \"7 Mask Layers\""
+            ],
+            "evidence": "source-originated"
+          },
+          {
+            "pass": "p2",
+            "title": "Symbolic and technical construction",
+            "finding": "Symbolic and technical construction for Preteen: The live MASKS row names Preteen and body labels Solar, Throat. These labels are product metadata; they do not establish anatomical mechanism. No parentage or anatomy is inferred from the name. The recorded phrase \"checks the room before it says the thing\" is the field being interpreted, not a measured trait. The opposite used here, \"The person can notice a change of presentation, retain the protection they actually need, and choose when to speak from their current experience rather than automatically doing \"checks the room before it says the thing\".\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "sources": [
+              "atuned_src/engine/data/canon.js#MASKS:Preteen",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p3",
+            "title": "Gift, shadow and observable loop",
+            "finding": "Gift, shadow, and lived experience for Preteen: a possible gift is the useful intention behind \"checks the room before it says the thing\", but the source cannot tell us whether a given person's action was helpful. A possible stress loop begins with a situational cue, moves through the recorded conduct, gives a short-lived benefit, and may impose a cost if repeated beyond its usefulness. In a meeting, observe the exact action and consequence before interpreting motive. The healthy inversion keeps choice available. A real deadline or explicit responsibility can make the same action sensible; that is a direct counterexample, not a footnote.",
+            "sources": [
+              "atuned_src/engine/data/canon.js#MASKS:Preteen",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p4",
+            "title": "ATUNED crosswalk and falsification",
+            "finding": "ATUNED crosswalk and falsification for Preteen: the engine inventory key is mask:Preteen; The live MASKS row names Preteen and body labels Solar, Throat. These labels are product metadata; they do not establish anatomical mechanism. This draft contributes interpretation only and is neither wired into the shipped app nor owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "sources": [
+              "tools/records.js#inventory",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          }
+        ]
+      }
+    },
+    "mask:Teen": {
+      "nm": "Teen",
+      "reviewState": "draft",
+      "ownerApproved": false,
+      "sourceStatus": "inferred",
+      "sourceEvidence": [
+        {
+          "table": "MASKS",
+          "key": "Teen",
+          "field": "v",
+          "quote": "pushes back on the person, not the problem",
+          "source": "atuned_src/engine/data/canon.js"
+        }
+      ],
+      "d1": {
+        "definition": "Teen is the engine's name for this entry. The actual recorded wording is \"pushes back on the person, not the problem\"; this is a source description inside this product, not an established clinical or astrological fact. The table lists body labels Throat. The manuscript calls its wider model seven mask layers, whereas this engine table contains six entries; neither count is silently substituted for the other. The source status is inferred: only the quoted wording is directly attested.",
+        "provenance": [
+          {
+            "source": "atuned_src/engine/data/canon.js#MASKS:Teen exact table excerpt: \"pushes back on the person, not the problem\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L3532-L3535: \"7 Mask Layers\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "Inference: the scenario and alternative explanation are drafted from the source wording, not attested personal facts.",
+            "class": "editorial-hypothesis"
+          }
+        ]
+      },
+      "d2": {
+        "opposite": "The person can notice a change of presentation, retain the protection they actually need, and choose when to speak from their current experience rather than automatically doing \"pushes back on the person, not the problem\"."
+      },
+      "d3": {
+        "trigger": "Imagine an actual situation in which the recorded action \"pushes back on the person, not the problem\" would be tempting. Ask what happened just before the action and what the person wanted at that moment; neither the trigger nor the motive can be read from the label alone.",
+        "move": "One possible strategy is to act out the source wording \"pushes back on the person, not the problem\" when the observed situation calls for a choice. This is an inferred, testable description of conduct, not a statement that anybody does this.",
+        "payoff": "A plausible short-term benefit is relief, a sense of order, or progress. Which benefit is present must be asked of the person, not supplied by the model.",
+        "cost": "If repeated after it stops helping, that move could narrow choices or make communication harder. The cost is a hypothesis that an actual outcome can disprove.",
+        "scene": "For a concrete check, picture a meeting or conversation: a decision is due, and someone says or does something consistent with \"pushes back on the person, not the problem\". Record their exact words, the options available, the other person's response, and what changed afterwards. If those observations are absent, the scene is illustrative only and the record should not be applied to that person.",
+        "inversion": "At that choice point, pause, name the actual constraint, and choose one small response that expresses the person can notice a change of presentation, retain the protection they actually need, and choose when to speak from their current experience rather than automatically doing \"pushes back on the person, not the problem\". Ask afterwards whether the action served the intended purpose and whether the other person experienced it differently.",
+        "counterexamples": [
+          {
+            "kind": "other-cause",
+            "text": "The same outward action could be a proportionate response to a real deadline, danger, or agreed role. Check the person's options and the outcome before treating this source label as the explanation."
+          }
+        ],
+        "neighbours": []
+      },
+      "d4": {
+        "recognition": [
+          "Does an observed event actually match the source wording \"pushes back on the person, not the problem\" rather than merely resembling the label Teen?",
+          "Can the person choose a different response when the situation changes, and what happens when they do?"
+        ],
+        "disconfirmers": [
+          "In the next comparable situation, the person chooses a different response without pressure, and the predicted pattern does not recur even when the original cue is present.",
+          "The behavior appears only under a documented external requirement, and it stops when that requirement ends; an enduring internal pattern is not supported."
+        ],
+        "evidenceClass": {
+          "d1": "source-originated",
+          "d2": "editorial-hypothesis",
+          "d3": "editorial-hypothesis",
+          "d4": "editorial-hypothesis"
+        },
+        "researchPasses": [
+          {
+            "pass": "p1",
+            "title": "Historical identity and provenance",
+            "finding": "Historical and provenance read for Teen: the available attestation is the current product table at atuned_src/engine/data/canon.js#MASKS:Teen, which says exactly \"pushes back on the person, not the problem\". The table lists body labels Throat. The manuscript calls its wider model seven mask layers, whereas this engine table contains six entries; neither count is silently substituted for the other. This entry therefore does not claim a founding date, a clinical origin, or a traditional doctrine that the source does not document. Treat the product's label as its own taxonomy. A name shared with a historical tradition does not establish that the table reproduces that tradition.",
+            "sources": [
+              "atuned_src/engine/data/canon.js#MASKS:Teen",
+              "tools/records.js#inventory",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L3532-L3535: \"7 Mask Layers\""
+            ],
+            "evidence": "source-originated"
+          },
+          {
+            "pass": "p2",
+            "title": "Symbolic and technical construction",
+            "finding": "Symbolic and technical construction for Teen: The live MASKS row names Teen and body labels Throat. These labels are product metadata; they do not establish anatomical mechanism. No parentage or anatomy is inferred from the name. The recorded phrase \"pushes back on the person, not the problem\" is the field being interpreted, not a measured trait. The opposite used here, \"The person can notice a change of presentation, retain the protection they actually need, and choose when to speak from their current experience rather than automatically doing \"pushes back on the person, not the problem\".\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "sources": [
+              "atuned_src/engine/data/canon.js#MASKS:Teen",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p3",
+            "title": "Gift, shadow and observable loop",
+            "finding": "Gift, shadow, and lived experience for Teen: a possible gift is the useful intention behind \"pushes back on the person, not the problem\", but the source cannot tell us whether a given person's action was helpful. A possible stress loop begins with a situational cue, moves through the recorded conduct, gives a short-lived benefit, and may impose a cost if repeated beyond its usefulness. In a meeting, observe the exact action and consequence before interpreting motive. The healthy inversion keeps choice available. A real deadline or explicit responsibility can make the same action sensible; that is a direct counterexample, not a footnote.",
+            "sources": [
+              "atuned_src/engine/data/canon.js#MASKS:Teen",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p4",
+            "title": "ATUNED crosswalk and falsification",
+            "finding": "ATUNED crosswalk and falsification for Teen: the engine inventory key is mask:Teen; The live MASKS row names Teen and body labels Throat. These labels are product metadata; they do not establish anatomical mechanism. This draft contributes interpretation only and is neither wired into the shipped app nor owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "sources": [
+              "tools/records.js#inventory",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          }
+        ]
+      }
+    },
+    "mask:Adult": {
+      "nm": "Adult",
+      "reviewState": "draft",
+      "ownerApproved": false,
+      "sourceStatus": "inferred",
+      "sourceEvidence": [
+        {
+          "table": "MASKS",
+          "key": "Adult",
+          "field": "v",
+          "quote": "handles it, and files what it cost",
+          "source": "atuned_src/engine/data/canon.js"
+        }
+      ],
+      "d1": {
+        "definition": "Adult is the engine's name for this entry. The actual recorded wording is \"handles it, and files what it cost\"; this is a source description inside this product, not an established clinical or astrological fact. The table lists body labels Sacral, Solar. The manuscript calls its wider model seven mask layers, whereas this engine table contains six entries; neither count is silently substituted for the other. The source status is inferred: only the quoted wording is directly attested.",
+        "provenance": [
+          {
+            "source": "atuned_src/engine/data/canon.js#MASKS:Adult exact table excerpt: \"handles it, and files what it cost\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L3532-L3535: \"7 Mask Layers\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "Inference: the scenario and alternative explanation are drafted from the source wording, not attested personal facts.",
+            "class": "editorial-hypothesis"
+          }
+        ]
+      },
+      "d2": {
+        "opposite": "The person can notice a change of presentation, retain the protection they actually need, and choose when to speak from their current experience rather than automatically doing \"handles it, and files what it cost\"."
+      },
+      "d3": {
+        "trigger": "Imagine an actual situation in which the recorded action \"handles it, and files what it cost\" would be tempting. Ask what happened just before the action and what the person wanted at that moment; neither the trigger nor the motive can be read from the label alone.",
+        "move": "One possible strategy is to act out the source wording \"handles it, and files what it cost\" when the observed situation calls for a choice. This is an inferred, testable description of conduct, not a statement that anybody does this.",
+        "payoff": "A plausible short-term benefit is relief, a sense of order, or progress. Which benefit is present must be asked of the person, not supplied by the model.",
+        "cost": "If repeated after it stops helping, that move could narrow choices or make communication harder. The cost is a hypothesis that an actual outcome can disprove.",
+        "scene": "For a concrete check, picture a meeting or conversation: a decision is due, and someone says or does something consistent with \"handles it, and files what it cost\". Record their exact words, the options available, the other person's response, and what changed afterwards. If those observations are absent, the scene is illustrative only and the record should not be applied to that person.",
+        "inversion": "At that choice point, pause, name the actual constraint, and choose one small response that expresses the person can notice a change of presentation, retain the protection they actually need, and choose when to speak from their current experience rather than automatically doing \"handles it, and files what it cost\". Ask afterwards whether the action served the intended purpose and whether the other person experienced it differently.",
+        "counterexamples": [
+          {
+            "kind": "other-cause",
+            "text": "The same outward action could be a proportionate response to a real deadline, danger, or agreed role. Check the person's options and the outcome before treating this source label as the explanation."
+          }
+        ],
+        "neighbours": []
+      },
+      "d4": {
+        "recognition": [
+          "Does an observed event actually match the source wording \"handles it, and files what it cost\" rather than merely resembling the label Adult?",
+          "Can the person choose a different response when the situation changes, and what happens when they do?"
+        ],
+        "disconfirmers": [
+          "In the next comparable situation, the person chooses a different response without pressure, and the predicted pattern does not recur even when the original cue is present.",
+          "The behavior appears only under a documented external requirement, and it stops when that requirement ends; an enduring internal pattern is not supported."
+        ],
+        "evidenceClass": {
+          "d1": "source-originated",
+          "d2": "editorial-hypothesis",
+          "d3": "editorial-hypothesis",
+          "d4": "editorial-hypothesis"
+        },
+        "researchPasses": [
+          {
+            "pass": "p1",
+            "title": "Historical identity and provenance",
+            "finding": "Historical and provenance read for Adult: the available attestation is the current product table at atuned_src/engine/data/canon.js#MASKS:Adult, which says exactly \"handles it, and files what it cost\". The table lists body labels Sacral, Solar. The manuscript calls its wider model seven mask layers, whereas this engine table contains six entries; neither count is silently substituted for the other. This entry therefore does not claim a founding date, a clinical origin, or a traditional doctrine that the source does not document. Treat the product's label as its own taxonomy. A name shared with a historical tradition does not establish that the table reproduces that tradition.",
+            "sources": [
+              "atuned_src/engine/data/canon.js#MASKS:Adult",
+              "tools/records.js#inventory",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L3532-L3535: \"7 Mask Layers\""
+            ],
+            "evidence": "source-originated"
+          },
+          {
+            "pass": "p2",
+            "title": "Symbolic and technical construction",
+            "finding": "Symbolic and technical construction for Adult: The live MASKS row names Adult and body labels Sacral, Solar. These labels are product metadata; they do not establish anatomical mechanism. No parentage or anatomy is inferred from the name. The recorded phrase \"handles it, and files what it cost\" is the field being interpreted, not a measured trait. The opposite used here, \"The person can notice a change of presentation, retain the protection they actually need, and choose when to speak from their current experience rather than automatically doing \"handles it, and files what it cost\".\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "sources": [
+              "atuned_src/engine/data/canon.js#MASKS:Adult",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p3",
+            "title": "Gift, shadow and observable loop",
+            "finding": "Gift, shadow, and lived experience for Adult: a possible gift is the useful intention behind \"handles it, and files what it cost\", but the source cannot tell us whether a given person's action was helpful. A possible stress loop begins with a situational cue, moves through the recorded conduct, gives a short-lived benefit, and may impose a cost if repeated beyond its usefulness. In a meeting, observe the exact action and consequence before interpreting motive. The healthy inversion keeps choice available. A real deadline or explicit responsibility can make the same action sensible; that is a direct counterexample, not a footnote.",
+            "sources": [
+              "atuned_src/engine/data/canon.js#MASKS:Adult",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p4",
+            "title": "ATUNED crosswalk and falsification",
+            "finding": "ATUNED crosswalk and falsification for Adult: the engine inventory key is mask:Adult; The live MASKS row names Adult and body labels Sacral, Solar. These labels are product metadata; they do not establish anatomical mechanism. This draft contributes interpretation only and is neither wired into the shipped app nor owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "sources": [
+              "tools/records.js#inventory",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          }
+        ]
+      }
+    },
+    "mask:Professional": {
+      "nm": "Professional",
+      "reviewState": "draft",
+      "ownerApproved": false,
+      "sourceStatus": "inferred",
+      "sourceEvidence": [
+        {
+          "table": "MASKS",
+          "key": "Professional",
+          "field": "v",
+          "quote": "performs competence until the feeling passes",
+          "source": "atuned_src/engine/data/canon.js"
+        }
+      ],
+      "d1": {
+        "definition": "Professional is the engine's name for this entry. The actual recorded wording is \"performs competence until the feeling passes\"; this is a source description inside this product, not an established clinical or astrological fact. The table lists body labels Solar, Heart. The manuscript calls its wider model seven mask layers, whereas this engine table contains six entries; neither count is silently substituted for the other. The source status is inferred: only the quoted wording is directly attested.",
+        "provenance": [
+          {
+            "source": "atuned_src/engine/data/canon.js#MASKS:Professional exact table excerpt: \"performs competence until the feeling passes\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L3532-L3535: \"7 Mask Layers\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "Inference: the scenario and alternative explanation are drafted from the source wording, not attested personal facts.",
+            "class": "editorial-hypothesis"
+          }
+        ]
+      },
+      "d2": {
+        "opposite": "The person can notice a change of presentation, retain the protection they actually need, and choose when to speak from their current experience rather than automatically doing \"performs competence until the feeling passes\"."
+      },
+      "d3": {
+        "trigger": "Imagine an actual situation in which the recorded action \"performs competence until the feeling passes\" would be tempting. Ask what happened just before the action and what the person wanted at that moment; neither the trigger nor the motive can be read from the label alone.",
+        "move": "One possible strategy is to act out the source wording \"performs competence until the feeling passes\" when the observed situation calls for a choice. This is an inferred, testable description of conduct, not a statement that anybody does this.",
+        "payoff": "A plausible short-term benefit is relief, a sense of order, or progress. Which benefit is present must be asked of the person, not supplied by the model.",
+        "cost": "If repeated after it stops helping, that move could narrow choices or make communication harder. The cost is a hypothesis that an actual outcome can disprove.",
+        "scene": "For a concrete check, picture a meeting or conversation: a decision is due, and someone says or does something consistent with \"performs competence until the feeling passes\". Record their exact words, the options available, the other person's response, and what changed afterwards. If those observations are absent, the scene is illustrative only and the record should not be applied to that person.",
+        "inversion": "At that choice point, pause, name the actual constraint, and choose one small response that expresses the person can notice a change of presentation, retain the protection they actually need, and choose when to speak from their current experience rather than automatically doing \"performs competence until the feeling passes\". Ask afterwards whether the action served the intended purpose and whether the other person experienced it differently.",
+        "counterexamples": [
+          {
+            "kind": "other-cause",
+            "text": "The same outward action could be a proportionate response to a real deadline, danger, or agreed role. Check the person's options and the outcome before treating this source label as the explanation."
+          }
+        ],
+        "neighbours": []
+      },
+      "d4": {
+        "recognition": [
+          "Does an observed event actually match the source wording \"performs competence until the feeling passes\" rather than merely resembling the label Professional?",
+          "Can the person choose a different response when the situation changes, and what happens when they do?"
+        ],
+        "disconfirmers": [
+          "In the next comparable situation, the person chooses a different response without pressure, and the predicted pattern does not recur even when the original cue is present.",
+          "The behavior appears only under a documented external requirement, and it stops when that requirement ends; an enduring internal pattern is not supported."
+        ],
+        "evidenceClass": {
+          "d1": "source-originated",
+          "d2": "editorial-hypothesis",
+          "d3": "editorial-hypothesis",
+          "d4": "editorial-hypothesis"
+        },
+        "researchPasses": [
+          {
+            "pass": "p1",
+            "title": "Historical identity and provenance",
+            "finding": "Historical and provenance read for Professional: the available attestation is the current product table at atuned_src/engine/data/canon.js#MASKS:Professional, which says exactly \"performs competence until the feeling passes\". The table lists body labels Solar, Heart. The manuscript calls its wider model seven mask layers, whereas this engine table contains six entries; neither count is silently substituted for the other. This entry therefore does not claim a founding date, a clinical origin, or a traditional doctrine that the source does not document. Treat the product's label as its own taxonomy. A name shared with a historical tradition does not establish that the table reproduces that tradition.",
+            "sources": [
+              "atuned_src/engine/data/canon.js#MASKS:Professional",
+              "tools/records.js#inventory",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L3532-L3535: \"7 Mask Layers\""
+            ],
+            "evidence": "source-originated"
+          },
+          {
+            "pass": "p2",
+            "title": "Symbolic and technical construction",
+            "finding": "Symbolic and technical construction for Professional: The live MASKS row names Professional and body labels Solar, Heart. These labels are product metadata; they do not establish anatomical mechanism. No parentage or anatomy is inferred from the name. The recorded phrase \"performs competence until the feeling passes\" is the field being interpreted, not a measured trait. The opposite used here, \"The person can notice a change of presentation, retain the protection they actually need, and choose when to speak from their current experience rather than automatically doing \"performs competence until the feeling passes\".\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "sources": [
+              "atuned_src/engine/data/canon.js#MASKS:Professional",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p3",
+            "title": "Gift, shadow and observable loop",
+            "finding": "Gift, shadow, and lived experience for Professional: a possible gift is the useful intention behind \"performs competence until the feeling passes\", but the source cannot tell us whether a given person's action was helpful. A possible stress loop begins with a situational cue, moves through the recorded conduct, gives a short-lived benefit, and may impose a cost if repeated beyond its usefulness. In a meeting, observe the exact action and consequence before interpreting motive. The healthy inversion keeps choice available. A real deadline or explicit responsibility can make the same action sensible; that is a direct counterexample, not a footnote.",
+            "sources": [
+              "atuned_src/engine/data/canon.js#MASKS:Professional",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p4",
+            "title": "ATUNED crosswalk and falsification",
+            "finding": "ATUNED crosswalk and falsification for Professional: the engine inventory key is mask:Professional; The live MASKS row names Professional and body labels Solar, Heart. These labels are product metadata; they do not establish anatomical mechanism. This draft contributes interpretation only and is neither wired into the shipped app nor owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "sources": [
+              "tools/records.js#inventory",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          }
+        ]
+      }
+    },
+    "mask:Ideological": {
+      "nm": "Ideological",
+      "reviewState": "draft",
+      "ownerApproved": false,
+      "sourceStatus": "inferred",
+      "sourceEvidence": [
+        {
+          "table": "MASKS",
+          "key": "Ideological",
+          "field": "v",
+          "quote": "answers from the position instead of the moment",
+          "source": "atuned_src/engine/data/canon.js"
+        }
+      ],
+      "d1": {
+        "definition": "Ideological is the engine's name for this entry. The actual recorded wording is \"answers from the position instead of the moment\"; this is a source description inside this product, not an established clinical or astrological fact. The table lists body labels 3rd Eye. The manuscript calls its wider model seven mask layers, whereas this engine table contains six entries; neither count is silently substituted for the other. The source status is inferred: only the quoted wording is directly attested.",
+        "provenance": [
+          {
+            "source": "atuned_src/engine/data/canon.js#MASKS:Ideological exact table excerpt: \"answers from the position instead of the moment\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L3532-L3535: \"7 Mask Layers\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "Inference: the scenario and alternative explanation are drafted from the source wording, not attested personal facts.",
+            "class": "editorial-hypothesis"
+          }
+        ]
+      },
+      "d2": {
+        "opposite": "The person can notice a change of presentation, retain the protection they actually need, and choose when to speak from their current experience rather than automatically doing \"answers from the position instead of the moment\"."
+      },
+      "d3": {
+        "trigger": "Imagine an actual situation in which the recorded action \"answers from the position instead of the moment\" would be tempting. Ask what happened just before the action and what the person wanted at that moment; neither the trigger nor the motive can be read from the label alone.",
+        "move": "One possible strategy is to act out the source wording \"answers from the position instead of the moment\" when the observed situation calls for a choice. This is an inferred, testable description of conduct, not a statement that anybody does this.",
+        "payoff": "A plausible short-term benefit is relief, a sense of order, or progress. Which benefit is present must be asked of the person, not supplied by the model.",
+        "cost": "If repeated after it stops helping, that move could narrow choices or make communication harder. The cost is a hypothesis that an actual outcome can disprove.",
+        "scene": "For a concrete check, picture a meeting or conversation: a decision is due, and someone says or does something consistent with \"answers from the position instead of the moment\". Record their exact words, the options available, the other person's response, and what changed afterwards. If those observations are absent, the scene is illustrative only and the record should not be applied to that person.",
+        "inversion": "At that choice point, pause, name the actual constraint, and choose one small response that expresses the person can notice a change of presentation, retain the protection they actually need, and choose when to speak from their current experience rather than automatically doing \"answers from the position instead of the moment\". Ask afterwards whether the action served the intended purpose and whether the other person experienced it differently.",
+        "counterexamples": [
+          {
+            "kind": "other-cause",
+            "text": "The same outward action could be a proportionate response to a real deadline, danger, or agreed role. Check the person's options and the outcome before treating this source label as the explanation."
+          }
+        ],
+        "neighbours": []
+      },
+      "d4": {
+        "recognition": [
+          "Does an observed event actually match the source wording \"answers from the position instead of the moment\" rather than merely resembling the label Ideological?",
+          "Can the person choose a different response when the situation changes, and what happens when they do?"
+        ],
+        "disconfirmers": [
+          "In the next comparable situation, the person chooses a different response without pressure, and the predicted pattern does not recur even when the original cue is present.",
+          "The behavior appears only under a documented external requirement, and it stops when that requirement ends; an enduring internal pattern is not supported."
+        ],
+        "evidenceClass": {
+          "d1": "source-originated",
+          "d2": "editorial-hypothesis",
+          "d3": "editorial-hypothesis",
+          "d4": "editorial-hypothesis"
+        },
+        "researchPasses": [
+          {
+            "pass": "p1",
+            "title": "Historical identity and provenance",
+            "finding": "Historical and provenance read for Ideological: the available attestation is the current product table at atuned_src/engine/data/canon.js#MASKS:Ideological, which says exactly \"answers from the position instead of the moment\". The table lists body labels 3rd Eye. The manuscript calls its wider model seven mask layers, whereas this engine table contains six entries; neither count is silently substituted for the other. This entry therefore does not claim a founding date, a clinical origin, or a traditional doctrine that the source does not document. Treat the product's label as its own taxonomy. A name shared with a historical tradition does not establish that the table reproduces that tradition.",
+            "sources": [
+              "atuned_src/engine/data/canon.js#MASKS:Ideological",
+              "tools/records.js#inventory",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L3532-L3535: \"7 Mask Layers\""
+            ],
+            "evidence": "source-originated"
+          },
+          {
+            "pass": "p2",
+            "title": "Symbolic and technical construction",
+            "finding": "Symbolic and technical construction for Ideological: The live MASKS row names Ideological and body labels 3rd Eye. These labels are product metadata; they do not establish anatomical mechanism. No parentage or anatomy is inferred from the name. The recorded phrase \"answers from the position instead of the moment\" is the field being interpreted, not a measured trait. The opposite used here, \"The person can notice a change of presentation, retain the protection they actually need, and choose when to speak from their current experience rather than automatically doing \"answers from the position instead of the moment\".\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "sources": [
+              "atuned_src/engine/data/canon.js#MASKS:Ideological",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p3",
+            "title": "Gift, shadow and observable loop",
+            "finding": "Gift, shadow, and lived experience for Ideological: a possible gift is the useful intention behind \"answers from the position instead of the moment\", but the source cannot tell us whether a given person's action was helpful. A possible stress loop begins with a situational cue, moves through the recorded conduct, gives a short-lived benefit, and may impose a cost if repeated beyond its usefulness. In a meeting, observe the exact action and consequence before interpreting motive. The healthy inversion keeps choice available. A real deadline or explicit responsibility can make the same action sensible; that is a direct counterexample, not a footnote.",
+            "sources": [
+              "atuned_src/engine/data/canon.js#MASKS:Ideological",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p4",
+            "title": "ATUNED crosswalk and falsification",
+            "finding": "ATUNED crosswalk and falsification for Ideological: the engine inventory key is mask:Ideological; The live MASKS row names Ideological and body labels 3rd Eye. These labels are product metadata; they do not establish anatomical mechanism. This draft contributes interpretation only and is neither wired into the shipped app nor owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "sources": [
+              "tools/records.js#inventory",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          }
+        ]
+      }
+    }
+  }
+}

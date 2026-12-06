@@ -1,0 +1,77 @@
+#!/usr/bin/env node
+'use strict';
+/* Content gate: inventory identity, source excerpts, review status, four
+ * distinguishable passes and preservation of the other seat's records. */
+const fs=require('fs'),path=require('path'),vm=require('vm'),cp=require('child_process');
+const root=path.resolve(__dirname,'..'),folder=path.join(root,'records/depth');
+const files=['generated-overshot-saboteurs.json','hyper-complexes.json','descent-ladder.json','masks.json','archetypes.json','domains.json','celestial-lines.json'];
+const book=fs.readFileSync(path.join(root,'index.html'),'utf8').split('\n');
+const bookHash=cp.execFileSync('git',['hash-object','index.html'],{cwd:root,encoding:'utf8'}).trim();
+assertBook();
+function assertBook(){if(bookHash!=='24dea9c95112fe83073e58ef4cb14d7eb5de9928')throw Error('Manuscript edition changed: recheck every book citation');}
+const expected={
+ 'generated-overshot-saboteurs.json':new Set(['Saboteur, generated','Saboteur, overshot']),
+ 'hyper-complexes.json':new Set(['Hyper complex, family','Hyper complex, overshoot']),
+ 'descent-ladder.json':new Set(['Descent (complex)','Descent (hyper complex)','Descent (circle governor)','Descent (inversion)','Descent (super complex)']),
+ 'masks.json':new Set(['Mask']), 'archetypes.json':new Set(['Archetype']),
+ 'domains.json':new Set(['Domain']), 'celestial-lines.json':new Set(['Blueprint line'])
+};
+const context=vm.createContext({console:{log(){},warn(){},error(){}}});
+vm.runInContext(fs.readFileSync(path.join(root,'engine.js'),'utf8'),context);
+const table=n=>vm.runInContext(n,context);
+const recordsFile=path.join(root,'tools/records.js');
+const snap=()=>{
+ const filename=path.join('/tmp','atuned-scoped-depth-'+process.pid+'.json');
+ try{cp.execFileSync(process.execPath,[recordsFile,'--drafts',folder,'--json',filename],{cwd:root,stdio:'pipe'});return JSON.parse(fs.readFileSync(filename,'utf8'));}
+ finally{fs.rmSync(filename,{force:true});}
+};
+let errors=[];const assert=(test,msg)=>{if(!test)errors.push(msg);};
+const all={},ownership={};
+for(const f of files){
+ const data=JSON.parse(fs.readFileSync(path.join(folder,f),'utf8'));
+ for(const [id,x] of Object.entries(data.records||{})){
+  assert(!all[id],`duplicate ${id}`);all[id]=x;ownership[id]=f;
+  assert(x.reviewState==='draft'&&x.ownerApproved===false,`${id}: draft/approval boundary`);
+  assert(!('joins' in x)&&!('joins' in (x.d2||{})),`${id}: duplicated engine joins`);
+  assert(x.sourceStatus==='inferred'||x.sourceStatus==='source-defined',`${id}: missing inference status`);
+  assert(x.sourceEvidence?.length>0,`${id}: missing quote evidence`);
+  for(const p of x.d1.provenance||[]){
+   if(!p.source.startsWith('rebootos-sourcce/MOB-Manuscript'))continue;
+   const m=p.source.match(/index\.html ([0-9a-f]{40}) L(\d+)-L\d+: (".*")$/);
+   assert(!!m&&m[1]===bookHash,`${id}: manuscript hash or citation malformed`);
+   if(m){const quote=JSON.parse(m[3]);assert(book[Number(m[2])-1]?.includes(quote),`${id}: manuscript quotation drift at ${m[2]}`);}
+  }
+  for(const e of x.sourceEvidence||[]){
+   assert(fs.existsSync(path.join(root,e.source)),`${id}: unavailable source ${e.source}`);
+   let source=table(e.table),v;
+   if(Array.isArray(source))v=source.find(r=>r.nm===e.key);
+   else v=source[e.key];
+   v=e.field==='value'?v:e.field.split('.').reduce((o,k)=>o?.[k],v);
+   assert(String(v).trim()===e.quote,`${id}: source excerpt drift (${e.table}/${e.key}/${e.field})`);
+   const prose=[x.d1.definition,x.d2.opposite,x.d3.trigger,x.d3.move,x.d3.payoff,x.d3.cost,x.d3.scene,x.d3.inversion,...x.d4.researchPasses.map(p=>p.finding)];
+   assert(prose.some(s=>s?.includes(e.quote)),`${id}: canonical quote not used in record`);
+  }
+  const passes=x.d4?.researchPasses||[];
+  assert(passes.length===4&&passes.every((p,i)=>p.pass==='p'+(i+1)),`${id}: four ordered passes`);
+  assert(passes.every(p=>p.finding.length>=300&&p.sources.length>=1),`${id}: short or unsourced pass`);
+  assert(x.d3?.counterexamples?.some(e=>e.kind==='healthy'||e.kind==='other-cause'),`${id}: no counterexample`);
+  assert(x.d4?.disconfirmers?.length>=2,`${id}: fewer than two disconfirmers`);
+ }
+}
+const out=snap(),inventory=new Map(out.map(r=>[r.id,r]));
+for(const [id,f] of Object.entries(ownership)){
+ const r=inventory.get(id);assert(r,`${id}: missing from engine inventory`);
+ if(r){assert(expected[f].has(r.cat),`${id}: category ${r.cat} outside ${f}`);
+ assert(r.depth.D3==='P'&&r.depth.D4==='P',`${id}: incomplete D3/D4`);
+ assert(r.depthFrom==='draft'&&!r.ownerApproved,`${id}: leaked into approved canon`);}
+}
+for(const [f,cats] of Object.entries(expected)){
+ for(const r of out.filter(r=>cats.has(r.cat)))assert(ownership[r.id]===f,`${r.id}: category missing from ${f}`);
+}
+const scoped=out.filter(r=>ownership[r.id]),missing=out.filter(r=>!ownership[r.id]);
+assert(scoped.length===Object.keys(all).length,'draft identity collision');
+assert(missing.every(r=>!r.id.startsWith('sab:S.')&& !r.id.startsWith('over:')),'generated category escaped inventory');
+assert(!Object.keys(all).some(id=>id.startsWith('node:')||/^sab:S\d/.test(id)),'touched fetter or named saboteur scope');
+if(errors.length){errors.forEach(x=>console.error('FAIL '+x));process.exit(1);}
+const pass=scoped.filter(r=>r.pass).length;
+console.log(`scoped depth gate: ${scoped.length}/${scoped.length} records have source-checked drafts, ${pass} pass all four inventory depths, ${scoped.length-pass} need upstream joins, ${missing.length} records outside this scope, 0 owner approved`);

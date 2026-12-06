@@ -1,0 +1,1447 @@
+{
+  "about": "Source grounded, inferred four-pass research drafts. Every canonical quote is checked against the current engine. These records are not deployed or owner approved; see tests/scoped-depth.js for the exact coverage contract.",
+  "records": {
+    "arch:Warrior": {
+      "nm": "Warrior",
+      "reviewState": "draft",
+      "ownerApproved": false,
+      "sourceStatus": "inferred",
+      "sourceEvidence": [
+        {
+          "table": "ARCH",
+          "key": "Warrior",
+          "field": "d",
+          "quote": "Acts first and reads the damage after.",
+          "source": "atuned_src/engine/data/canon.js"
+        },
+        {
+          "table": "ARCH",
+          "key": "Warrior",
+          "field": "v",
+          "quote": "moves on the threat",
+          "source": "atuned_src/engine/data/canon.js"
+        }
+      ],
+      "d1": {
+        "definition": "Warrior is the engine's name for this entry. The actual recorded wording is \"Acts first and reads the damage after.\"; this is a source description inside this product, not an established clinical or astrological fact. The current archetype table also says \"moves on the threat\" and lists Root. Archetype naming in the manuscript and product differs in places; this record follows the engine ID without silently treating other names as proven synonyms. The source status is inferred: only the quoted wording is directly attested.",
+        "provenance": [
+          {
+            "source": "atuned_src/engine/data/canon.js#ARCH:Warrior exact table excerpt: \"Acts first and reads the damage after.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L3569-L3570: \"Jungian Archetype Library · How the Blueprint Expresses Through Psychology\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L3574-L3574: \"Courage without control\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "Inference: the scenario and alternative explanation are drafted from the source wording, not attested personal facts.",
+            "class": "editorial-hypothesis"
+          }
+        ]
+      },
+      "d2": {
+        "opposite": "A healthy expression of Warrior retains the capacity to act as needed while taking in feedback and permitting a different strategy when circumstances require it."
+      },
+      "d3": {
+        "trigger": "Imagine an actual situation in which the recorded action \"Acts first and reads the damage after.\" would be tempting. Ask what happened just before the action and what the person wanted at that moment; neither the trigger nor the motive can be read from the label alone.",
+        "move": "One possible strategy is to act out the source wording \"Acts first and reads the damage after.\" when the observed situation calls for a choice. This is an inferred, testable description of conduct, not a statement that anybody does this.",
+        "payoff": "A plausible short-term benefit is relief, a sense of order, or progress. Which benefit is present must be asked of the person, not supplied by the model.",
+        "cost": "If repeated after it stops helping, that move could narrow choices or make communication harder. The cost is a hypothesis that an actual outcome can disprove.",
+        "scene": "For a concrete check, picture a meeting or conversation: a decision is due, and someone says or does something consistent with \"Acts first and reads the damage after.\". Record their exact words, the options available, the other person's response, and what changed afterwards. If those observations are absent, the scene is illustrative only and the record should not be applied to that person.",
+        "inversion": "At that choice point, pause, name the actual constraint, and choose one small response that expresses a healthy expression of warrior retains the capacity to act as needed while taking in feedback and permitting a different strategy when circumstances require it. Ask afterwards whether the action served the intended purpose and whether the other person experienced it differently.",
+        "counterexamples": [
+          {
+            "kind": "other-cause",
+            "text": "The same outward action could be a proportionate response to a real deadline, danger, or agreed role. Check the person's options and the outcome before treating this source label as the explanation."
+          }
+        ],
+        "neighbours": []
+      },
+      "d4": {
+        "recognition": [
+          "Does an observed event actually match the source wording \"Acts first and reads the damage after.\" rather than merely resembling the label Warrior?",
+          "Can the person choose a different response when the situation changes, and what happens when they do?"
+        ],
+        "disconfirmers": [
+          "In the next comparable situation, the person chooses a different response without pressure, and the predicted pattern does not recur even when the original cue is present.",
+          "The behavior appears only under a documented external requirement, and it stops when that requirement ends; an enduring internal pattern is not supported."
+        ],
+        "evidenceClass": {
+          "d1": "source-originated",
+          "d2": "editorial-hypothesis",
+          "d3": "editorial-hypothesis",
+          "d4": "editorial-hypothesis"
+        },
+        "researchPasses": [
+          {
+            "pass": "p1",
+            "title": "Historical identity and provenance",
+            "finding": "Historical and provenance read for Warrior: the available attestation is the current product table at atuned_src/engine/data/canon.js#ARCH:Warrior, which says exactly \"Acts first and reads the damage after.\". The current archetype table also says \"moves on the threat\" and lists Root. Archetype naming in the manuscript and product differs in places; this record follows the engine ID without silently treating other names as proven synonyms. This entry therefore does not claim a founding date, a clinical origin, or a traditional doctrine that the source does not document. Treat the product's label as its own taxonomy. A name shared with a historical tradition does not establish that the table reproduces that tradition.",
+            "sources": [
+              "atuned_src/engine/data/canon.js#ARCH:Warrior",
+              "tools/records.js#inventory",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L3569-L3570: \"Jungian Archetype Library · How the Blueprint Expresses Through Psychology\"",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L3574-L3574: \"Courage without control\""
+            ],
+            "evidence": "source-originated"
+          },
+          {
+            "pass": "p2",
+            "title": "Symbolic and technical construction",
+            "finding": "Symbolic and technical construction for Warrior: ARCH associates Warrior with Root; that static metadata is separate from an observed person's traits and from any score. No parentage or anatomy is inferred from the name. The recorded phrase \"Acts first and reads the damage after.\" is the field being interpreted, not a measured trait. The opposite used here, \"A healthy expression of Warrior retains the capacity to act as needed while taking in feedback and permitting a different strategy when circumstances require it.\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "sources": [
+              "atuned_src/engine/data/canon.js#ARCH:Warrior",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p3",
+            "title": "Gift, shadow and observable loop",
+            "finding": "Gift, shadow and lived experience for Warrior: the product describes a constructive capacity as \"moves on the threat\" and its distortion as \"Acts first and reads the damage after.\". An inferred loop starts when the useful capacity feels at risk; the person might use the same capacity rigidly, briefly gain control or relief, then lose contact with the original purpose. In a concrete conversation ask what was said, whether the choice remained voluntary, and what actually followed. A healthy inversion keeps the constructive capacity and loosens the distortion; counterevidence includes a deliberate choice to stop or a real external constraint that explains the action.",
+            "sources": [
+              "atuned_src/engine/data/canon.js#ARCH:Warrior",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p4",
+            "title": "ATUNED crosswalk and falsification",
+            "finding": "ATUNED crosswalk and falsification for Warrior: the engine inventory key is arch:Warrior; ARCH associates Warrior with Root; that static metadata is separate from an observed person's traits and from any score. This draft contributes interpretation only and is neither wired into the shipped app nor owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "sources": [
+              "tools/records.js#inventory",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          }
+        ]
+      }
+    },
+    "arch:Sage": {
+      "nm": "Sage",
+      "reviewState": "draft",
+      "ownerApproved": false,
+      "sourceStatus": "inferred",
+      "sourceEvidence": [
+        {
+          "table": "ARCH",
+          "key": "Sage",
+          "field": "d",
+          "quote": "Stops to work out what is true before it moves.",
+          "source": "atuned_src/engine/data/canon.js"
+        },
+        {
+          "table": "ARCH",
+          "key": "Sage",
+          "field": "v",
+          "quote": "reads the situation",
+          "source": "atuned_src/engine/data/canon.js"
+        }
+      ],
+      "d1": {
+        "definition": "Sage is the engine's name for this entry. The actual recorded wording is \"Stops to work out what is true before it moves.\"; this is a source description inside this product, not an established clinical or astrological fact. The current archetype table also says \"reads the situation\" and lists Crown. Archetype naming in the manuscript and product differs in places; this record follows the engine ID without silently treating other names as proven synonyms. The source status is inferred: only the quoted wording is directly attested.",
+        "provenance": [
+          {
+            "source": "atuned_src/engine/data/canon.js#ARCH:Sage exact table excerpt: \"Stops to work out what is true before it moves.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L3569-L3570: \"Jungian Archetype Library · How the Blueprint Expresses Through Psychology\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L3596-L3596: \"Discernment that serves the moment\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "Inference: the scenario and alternative explanation are drafted from the source wording, not attested personal facts.",
+            "class": "editorial-hypothesis"
+          }
+        ]
+      },
+      "d2": {
+        "opposite": "A healthy expression of Sage retains the capacity to act as needed while taking in feedback and permitting a different strategy when circumstances require it."
+      },
+      "d3": {
+        "trigger": "Imagine an actual situation in which the recorded action \"Stops to work out what is true before it moves.\" would be tempting. Ask what happened just before the action and what the person wanted at that moment; neither the trigger nor the motive can be read from the label alone.",
+        "move": "One possible strategy is to act out the source wording \"Stops to work out what is true before it moves.\" when the observed situation calls for a choice. This is an inferred, testable description of conduct, not a statement that anybody does this.",
+        "payoff": "A plausible short-term benefit is relief, a sense of order, or progress. Which benefit is present must be asked of the person, not supplied by the model.",
+        "cost": "If repeated after it stops helping, that move could narrow choices or make communication harder. The cost is a hypothesis that an actual outcome can disprove.",
+        "scene": "For a concrete check, picture a meeting or conversation: a decision is due, and someone says or does something consistent with \"Stops to work out what is true before it moves.\". Record their exact words, the options available, the other person's response, and what changed afterwards. If those observations are absent, the scene is illustrative only and the record should not be applied to that person.",
+        "inversion": "At that choice point, pause, name the actual constraint, and choose one small response that expresses a healthy expression of sage retains the capacity to act as needed while taking in feedback and permitting a different strategy when circumstances require it. Ask afterwards whether the action served the intended purpose and whether the other person experienced it differently.",
+        "counterexamples": [
+          {
+            "kind": "other-cause",
+            "text": "The same outward action could be a proportionate response to a real deadline, danger, or agreed role. Check the person's options and the outcome before treating this source label as the explanation."
+          }
+        ],
+        "neighbours": []
+      },
+      "d4": {
+        "recognition": [
+          "Does an observed event actually match the source wording \"Stops to work out what is true before it moves.\" rather than merely resembling the label Sage?",
+          "Can the person choose a different response when the situation changes, and what happens when they do?"
+        ],
+        "disconfirmers": [
+          "In the next comparable situation, the person chooses a different response without pressure, and the predicted pattern does not recur even when the original cue is present.",
+          "The behavior appears only under a documented external requirement, and it stops when that requirement ends; an enduring internal pattern is not supported."
+        ],
+        "evidenceClass": {
+          "d1": "source-originated",
+          "d2": "editorial-hypothesis",
+          "d3": "editorial-hypothesis",
+          "d4": "editorial-hypothesis"
+        },
+        "researchPasses": [
+          {
+            "pass": "p1",
+            "title": "Historical identity and provenance",
+            "finding": "Historical and provenance read for Sage: the available attestation is the current product table at atuned_src/engine/data/canon.js#ARCH:Sage, which says exactly \"Stops to work out what is true before it moves.\". The current archetype table also says \"reads the situation\" and lists Crown. Archetype naming in the manuscript and product differs in places; this record follows the engine ID without silently treating other names as proven synonyms. This entry therefore does not claim a founding date, a clinical origin, or a traditional doctrine that the source does not document. Treat the product's label as its own taxonomy. A name shared with a historical tradition does not establish that the table reproduces that tradition.",
+            "sources": [
+              "atuned_src/engine/data/canon.js#ARCH:Sage",
+              "tools/records.js#inventory",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L3569-L3570: \"Jungian Archetype Library · How the Blueprint Expresses Through Psychology\"",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L3596-L3596: \"Discernment that serves the moment\""
+            ],
+            "evidence": "source-originated"
+          },
+          {
+            "pass": "p2",
+            "title": "Symbolic and technical construction",
+            "finding": "Symbolic and technical construction for Sage: ARCH associates Sage with Crown; that static metadata is separate from an observed person's traits and from any score. No parentage or anatomy is inferred from the name. The recorded phrase \"Stops to work out what is true before it moves.\" is the field being interpreted, not a measured trait. The opposite used here, \"A healthy expression of Sage retains the capacity to act as needed while taking in feedback and permitting a different strategy when circumstances require it.\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "sources": [
+              "atuned_src/engine/data/canon.js#ARCH:Sage",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p3",
+            "title": "Gift, shadow and observable loop",
+            "finding": "Gift, shadow and lived experience for Sage: the product describes a constructive capacity as \"reads the situation\" and its distortion as \"Stops to work out what is true before it moves.\". An inferred loop starts when the useful capacity feels at risk; the person might use the same capacity rigidly, briefly gain control or relief, then lose contact with the original purpose. In a concrete conversation ask what was said, whether the choice remained voluntary, and what actually followed. A healthy inversion keeps the constructive capacity and loosens the distortion; counterevidence includes a deliberate choice to stop or a real external constraint that explains the action.",
+            "sources": [
+              "atuned_src/engine/data/canon.js#ARCH:Sage",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p4",
+            "title": "ATUNED crosswalk and falsification",
+            "finding": "ATUNED crosswalk and falsification for Sage: the engine inventory key is arch:Sage; ARCH associates Sage with Crown; that static metadata is separate from an observed person's traits and from any score. This draft contributes interpretation only and is neither wired into the shipped app nor owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "sources": [
+              "tools/records.js#inventory",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          }
+        ]
+      }
+    },
+    "arch:Rebel": {
+      "nm": "Rebel",
+      "reviewState": "draft",
+      "ownerApproved": false,
+      "sourceStatus": "inferred",
+      "sourceEvidence": [
+        {
+          "table": "ARCH",
+          "key": "Rebel",
+          "field": "d",
+          "quote": "Pushes back on a rule it never agreed to.",
+          "source": "atuned_src/engine/data/canon.js"
+        },
+        {
+          "table": "ARCH",
+          "key": "Rebel",
+          "field": "v",
+          "quote": "refuses the frame",
+          "source": "atuned_src/engine/data/canon.js"
+        }
+      ],
+      "d1": {
+        "definition": "Rebel is the engine's name for this entry. The actual recorded wording is \"Pushes back on a rule it never agreed to.\"; this is a source description inside this product, not an established clinical or astrological fact. The current archetype table also says \"refuses the frame\" and lists Throat. Archetype naming in the manuscript and product differs in places; this record follows the engine ID without silently treating other names as proven synonyms. The source status is inferred: only the quoted wording is directly attested.",
+        "provenance": [
+          {
+            "source": "atuned_src/engine/data/canon.js#ARCH:Rebel exact table excerpt: \"Pushes back on a rule it never agreed to.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L3569-L3570: \"Jungian Archetype Library · How the Blueprint Expresses Through Psychology\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "Inference: the scenario and alternative explanation are drafted from the source wording, not attested personal facts.",
+            "class": "editorial-hypothesis"
+          }
+        ]
+      },
+      "d2": {
+        "opposite": "A healthy expression of Rebel retains the capacity to act as needed while taking in feedback and permitting a different strategy when circumstances require it."
+      },
+      "d3": {
+        "trigger": "Imagine an actual situation in which the recorded action \"Pushes back on a rule it never agreed to.\" would be tempting. Ask what happened just before the action and what the person wanted at that moment; neither the trigger nor the motive can be read from the label alone.",
+        "move": "One possible strategy is to act out the source wording \"Pushes back on a rule it never agreed to.\" when the observed situation calls for a choice. This is an inferred, testable description of conduct, not a statement that anybody does this.",
+        "payoff": "A plausible short-term benefit is relief, a sense of order, or progress. Which benefit is present must be asked of the person, not supplied by the model.",
+        "cost": "If repeated after it stops helping, that move could narrow choices or make communication harder. The cost is a hypothesis that an actual outcome can disprove.",
+        "scene": "For a concrete check, picture a meeting or conversation: a decision is due, and someone says or does something consistent with \"Pushes back on a rule it never agreed to.\". Record their exact words, the options available, the other person's response, and what changed afterwards. If those observations are absent, the scene is illustrative only and the record should not be applied to that person.",
+        "inversion": "At that choice point, pause, name the actual constraint, and choose one small response that expresses a healthy expression of rebel retains the capacity to act as needed while taking in feedback and permitting a different strategy when circumstances require it. Ask afterwards whether the action served the intended purpose and whether the other person experienced it differently.",
+        "counterexamples": [
+          {
+            "kind": "other-cause",
+            "text": "The same outward action could be a proportionate response to a real deadline, danger, or agreed role. Check the person's options and the outcome before treating this source label as the explanation."
+          }
+        ],
+        "neighbours": []
+      },
+      "d4": {
+        "recognition": [
+          "Does an observed event actually match the source wording \"Pushes back on a rule it never agreed to.\" rather than merely resembling the label Rebel?",
+          "Can the person choose a different response when the situation changes, and what happens when they do?"
+        ],
+        "disconfirmers": [
+          "In the next comparable situation, the person chooses a different response without pressure, and the predicted pattern does not recur even when the original cue is present.",
+          "The behavior appears only under a documented external requirement, and it stops when that requirement ends; an enduring internal pattern is not supported."
+        ],
+        "evidenceClass": {
+          "d1": "source-originated",
+          "d2": "editorial-hypothesis",
+          "d3": "editorial-hypothesis",
+          "d4": "editorial-hypothesis"
+        },
+        "researchPasses": [
+          {
+            "pass": "p1",
+            "title": "Historical identity and provenance",
+            "finding": "Historical and provenance read for Rebel: the available attestation is the current product table at atuned_src/engine/data/canon.js#ARCH:Rebel, which says exactly \"Pushes back on a rule it never agreed to.\". The current archetype table also says \"refuses the frame\" and lists Throat. Archetype naming in the manuscript and product differs in places; this record follows the engine ID without silently treating other names as proven synonyms. This entry therefore does not claim a founding date, a clinical origin, or a traditional doctrine that the source does not document. Treat the product's label as its own taxonomy. A name shared with a historical tradition does not establish that the table reproduces that tradition.",
+            "sources": [
+              "atuned_src/engine/data/canon.js#ARCH:Rebel",
+              "tools/records.js#inventory",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L3569-L3570: \"Jungian Archetype Library · How the Blueprint Expresses Through Psychology\""
+            ],
+            "evidence": "source-originated"
+          },
+          {
+            "pass": "p2",
+            "title": "Symbolic and technical construction",
+            "finding": "Symbolic and technical construction for Rebel: ARCH associates Rebel with Throat; that static metadata is separate from an observed person's traits and from any score. No parentage or anatomy is inferred from the name. The recorded phrase \"Pushes back on a rule it never agreed to.\" is the field being interpreted, not a measured trait. The opposite used here, \"A healthy expression of Rebel retains the capacity to act as needed while taking in feedback and permitting a different strategy when circumstances require it.\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "sources": [
+              "atuned_src/engine/data/canon.js#ARCH:Rebel",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p3",
+            "title": "Gift, shadow and observable loop",
+            "finding": "Gift, shadow and lived experience for Rebel: the product describes a constructive capacity as \"refuses the frame\" and its distortion as \"Pushes back on a rule it never agreed to.\". An inferred loop starts when the useful capacity feels at risk; the person might use the same capacity rigidly, briefly gain control or relief, then lose contact with the original purpose. In a concrete conversation ask what was said, whether the choice remained voluntary, and what actually followed. A healthy inversion keeps the constructive capacity and loosens the distortion; counterevidence includes a deliberate choice to stop or a real external constraint that explains the action.",
+            "sources": [
+              "atuned_src/engine/data/canon.js#ARCH:Rebel",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p4",
+            "title": "ATUNED crosswalk and falsification",
+            "finding": "ATUNED crosswalk and falsification for Rebel: the engine inventory key is arch:Rebel; ARCH associates Rebel with Throat; that static metadata is separate from an observed person's traits and from any score. This draft contributes interpretation only and is neither wired into the shipped app nor owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "sources": [
+              "tools/records.js#inventory",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          }
+        ]
+      }
+    },
+    "arch:Caregiver": {
+      "nm": "Caregiver",
+      "reviewState": "draft",
+      "ownerApproved": false,
+      "sourceStatus": "inferred",
+      "sourceEvidence": [
+        {
+          "table": "ARCH",
+          "key": "Caregiver",
+          "field": "d",
+          "quote": "Puts its own plans down to help somebody else carry theirs.",
+          "source": "atuned_src/engine/data/canon.js"
+        },
+        {
+          "table": "ARCH",
+          "key": "Caregiver",
+          "field": "v",
+          "quote": "attends to the other",
+          "source": "atuned_src/engine/data/canon.js"
+        }
+      ],
+      "d1": {
+        "definition": "Caregiver is the engine's name for this entry. The actual recorded wording is \"Puts its own plans down to help somebody else carry theirs.\"; this is a source description inside this product, not an established clinical or astrological fact. The current archetype table also says \"attends to the other\" and lists Heart. Archetype naming in the manuscript and product differs in places; this record follows the engine ID without silently treating other names as proven synonyms. The source status is inferred: only the quoted wording is directly attested.",
+        "provenance": [
+          {
+            "source": "atuned_src/engine/data/canon.js#ARCH:Caregiver exact table excerpt: \"Puts its own plans down to help somebody else carry theirs.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L3569-L3570: \"Jungian Archetype Library · How the Blueprint Expresses Through Psychology\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L3584-L3584: \"Generosity without self-erasure\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "Inference: the scenario and alternative explanation are drafted from the source wording, not attested personal facts.",
+            "class": "editorial-hypothesis"
+          }
+        ]
+      },
+      "d2": {
+        "opposite": "A healthy expression of Caregiver retains the capacity to act as needed while taking in feedback and permitting a different strategy when circumstances require it."
+      },
+      "d3": {
+        "trigger": "Imagine an actual situation in which the recorded action \"Puts its own plans down to help somebody else carry theirs.\" would be tempting. Ask what happened just before the action and what the person wanted at that moment; neither the trigger nor the motive can be read from the label alone.",
+        "move": "One possible strategy is to act out the source wording \"Puts its own plans down to help somebody else carry theirs.\" when the observed situation calls for a choice. This is an inferred, testable description of conduct, not a statement that anybody does this.",
+        "payoff": "A plausible short-term benefit is relief, a sense of order, or progress. Which benefit is present must be asked of the person, not supplied by the model.",
+        "cost": "If repeated after it stops helping, that move could narrow choices or make communication harder. The cost is a hypothesis that an actual outcome can disprove.",
+        "scene": "For a concrete check, picture a meeting or conversation: a decision is due, and someone says or does something consistent with \"Puts its own plans down to help somebody else carry theirs.\". Record their exact words, the options available, the other person's response, and what changed afterwards. If those observations are absent, the scene is illustrative only and the record should not be applied to that person.",
+        "inversion": "At that choice point, pause, name the actual constraint, and choose one small response that expresses a healthy expression of caregiver retains the capacity to act as needed while taking in feedback and permitting a different strategy when circumstances require it. Ask afterwards whether the action served the intended purpose and whether the other person experienced it differently.",
+        "counterexamples": [
+          {
+            "kind": "other-cause",
+            "text": "The same outward action could be a proportionate response to a real deadline, danger, or agreed role. Check the person's options and the outcome before treating this source label as the explanation."
+          }
+        ],
+        "neighbours": []
+      },
+      "d4": {
+        "recognition": [
+          "Does an observed event actually match the source wording \"Puts its own plans down to help somebody else carry theirs.\" rather than merely resembling the label Caregiver?",
+          "Can the person choose a different response when the situation changes, and what happens when they do?"
+        ],
+        "disconfirmers": [
+          "In the next comparable situation, the person chooses a different response without pressure, and the predicted pattern does not recur even when the original cue is present.",
+          "The behavior appears only under a documented external requirement, and it stops when that requirement ends; an enduring internal pattern is not supported."
+        ],
+        "evidenceClass": {
+          "d1": "source-originated",
+          "d2": "editorial-hypothesis",
+          "d3": "editorial-hypothesis",
+          "d4": "editorial-hypothesis"
+        },
+        "researchPasses": [
+          {
+            "pass": "p1",
+            "title": "Historical identity and provenance",
+            "finding": "Historical and provenance read for Caregiver: the available attestation is the current product table at atuned_src/engine/data/canon.js#ARCH:Caregiver, which says exactly \"Puts its own plans down to help somebody else carry theirs.\". The current archetype table also says \"attends to the other\" and lists Heart. Archetype naming in the manuscript and product differs in places; this record follows the engine ID without silently treating other names as proven synonyms. This entry therefore does not claim a founding date, a clinical origin, or a traditional doctrine that the source does not document. Treat the product's label as its own taxonomy. A name shared with a historical tradition does not establish that the table reproduces that tradition.",
+            "sources": [
+              "atuned_src/engine/data/canon.js#ARCH:Caregiver",
+              "tools/records.js#inventory",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L3569-L3570: \"Jungian Archetype Library · How the Blueprint Expresses Through Psychology\"",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L3584-L3584: \"Generosity without self-erasure\""
+            ],
+            "evidence": "source-originated"
+          },
+          {
+            "pass": "p2",
+            "title": "Symbolic and technical construction",
+            "finding": "Symbolic and technical construction for Caregiver: ARCH associates Caregiver with Heart; that static metadata is separate from an observed person's traits and from any score. No parentage or anatomy is inferred from the name. The recorded phrase \"Puts its own plans down to help somebody else carry theirs.\" is the field being interpreted, not a measured trait. The opposite used here, \"A healthy expression of Caregiver retains the capacity to act as needed while taking in feedback and permitting a different strategy when circumstances require it.\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "sources": [
+              "atuned_src/engine/data/canon.js#ARCH:Caregiver",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p3",
+            "title": "Gift, shadow and observable loop",
+            "finding": "Gift, shadow and lived experience for Caregiver: the product describes a constructive capacity as \"attends to the other\" and its distortion as \"Puts its own plans down to help somebody else carry theirs.\". An inferred loop starts when the useful capacity feels at risk; the person might use the same capacity rigidly, briefly gain control or relief, then lose contact with the original purpose. In a concrete conversation ask what was said, whether the choice remained voluntary, and what actually followed. A healthy inversion keeps the constructive capacity and loosens the distortion; counterevidence includes a deliberate choice to stop or a real external constraint that explains the action.",
+            "sources": [
+              "atuned_src/engine/data/canon.js#ARCH:Caregiver",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p4",
+            "title": "ATUNED crosswalk and falsification",
+            "finding": "ATUNED crosswalk and falsification for Caregiver: the engine inventory key is arch:Caregiver; ARCH associates Caregiver with Heart; that static metadata is separate from an observed person's traits and from any score. This draft contributes interpretation only and is neither wired into the shipped app nor owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "sources": [
+              "tools/records.js#inventory",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          }
+        ]
+      }
+    },
+    "arch:Creator": {
+      "nm": "Creator",
+      "reviewState": "draft",
+      "ownerApproved": false,
+      "sourceStatus": "inferred",
+      "sourceEvidence": [
+        {
+          "table": "ARCH",
+          "key": "Creator",
+          "field": "d",
+          "quote": "Builds what is missing out of what is lying around.",
+          "source": "atuned_src/engine/data/canon.js"
+        },
+        {
+          "table": "ARCH",
+          "key": "Creator",
+          "field": "v",
+          "quote": "makes the thing",
+          "source": "atuned_src/engine/data/canon.js"
+        }
+      ],
+      "d1": {
+        "definition": "Creator is the engine's name for this entry. The actual recorded wording is \"Builds what is missing out of what is lying around.\"; this is a source description inside this product, not an established clinical or astrological fact. The current archetype table also says \"makes the thing\" and lists Sacral. Archetype naming in the manuscript and product differs in places; this record follows the engine ID without silently treating other names as proven synonyms. The source status is inferred: only the quoted wording is directly attested.",
+        "provenance": [
+          {
+            "source": "atuned_src/engine/data/canon.js#ARCH:Creator exact table excerpt: \"Builds what is missing out of what is lying around.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L3569-L3570: \"Jungian Archetype Library · How the Blueprint Expresses Through Psychology\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L3592-L3592: \"Generative motion without the trap of perfection\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "Inference: the scenario and alternative explanation are drafted from the source wording, not attested personal facts.",
+            "class": "editorial-hypothesis"
+          }
+        ]
+      },
+      "d2": {
+        "opposite": "A healthy expression of Creator retains the capacity to act as needed while taking in feedback and permitting a different strategy when circumstances require it."
+      },
+      "d3": {
+        "trigger": "Imagine an actual situation in which the recorded action \"Builds what is missing out of what is lying around.\" would be tempting. Ask what happened just before the action and what the person wanted at that moment; neither the trigger nor the motive can be read from the label alone.",
+        "move": "One possible strategy is to act out the source wording \"Builds what is missing out of what is lying around.\" when the observed situation calls for a choice. This is an inferred, testable description of conduct, not a statement that anybody does this.",
+        "payoff": "A plausible short-term benefit is relief, a sense of order, or progress. Which benefit is present must be asked of the person, not supplied by the model.",
+        "cost": "If repeated after it stops helping, that move could narrow choices or make communication harder. The cost is a hypothesis that an actual outcome can disprove.",
+        "scene": "For a concrete check, picture a meeting or conversation: a decision is due, and someone says or does something consistent with \"Builds what is missing out of what is lying around.\". Record their exact words, the options available, the other person's response, and what changed afterwards. If those observations are absent, the scene is illustrative only and the record should not be applied to that person.",
+        "inversion": "At that choice point, pause, name the actual constraint, and choose one small response that expresses a healthy expression of creator retains the capacity to act as needed while taking in feedback and permitting a different strategy when circumstances require it. Ask afterwards whether the action served the intended purpose and whether the other person experienced it differently.",
+        "counterexamples": [
+          {
+            "kind": "other-cause",
+            "text": "The same outward action could be a proportionate response to a real deadline, danger, or agreed role. Check the person's options and the outcome before treating this source label as the explanation."
+          }
+        ],
+        "neighbours": []
+      },
+      "d4": {
+        "recognition": [
+          "Does an observed event actually match the source wording \"Builds what is missing out of what is lying around.\" rather than merely resembling the label Creator?",
+          "Can the person choose a different response when the situation changes, and what happens when they do?"
+        ],
+        "disconfirmers": [
+          "In the next comparable situation, the person chooses a different response without pressure, and the predicted pattern does not recur even when the original cue is present.",
+          "The behavior appears only under a documented external requirement, and it stops when that requirement ends; an enduring internal pattern is not supported."
+        ],
+        "evidenceClass": {
+          "d1": "source-originated",
+          "d2": "editorial-hypothesis",
+          "d3": "editorial-hypothesis",
+          "d4": "editorial-hypothesis"
+        },
+        "researchPasses": [
+          {
+            "pass": "p1",
+            "title": "Historical identity and provenance",
+            "finding": "Historical and provenance read for Creator: the available attestation is the current product table at atuned_src/engine/data/canon.js#ARCH:Creator, which says exactly \"Builds what is missing out of what is lying around.\". The current archetype table also says \"makes the thing\" and lists Sacral. Archetype naming in the manuscript and product differs in places; this record follows the engine ID without silently treating other names as proven synonyms. This entry therefore does not claim a founding date, a clinical origin, or a traditional doctrine that the source does not document. Treat the product's label as its own taxonomy. A name shared with a historical tradition does not establish that the table reproduces that tradition.",
+            "sources": [
+              "atuned_src/engine/data/canon.js#ARCH:Creator",
+              "tools/records.js#inventory",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L3569-L3570: \"Jungian Archetype Library · How the Blueprint Expresses Through Psychology\"",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L3592-L3592: \"Generative motion without the trap of perfection\""
+            ],
+            "evidence": "source-originated"
+          },
+          {
+            "pass": "p2",
+            "title": "Symbolic and technical construction",
+            "finding": "Symbolic and technical construction for Creator: ARCH associates Creator with Sacral; that static metadata is separate from an observed person's traits and from any score. No parentage or anatomy is inferred from the name. The recorded phrase \"Builds what is missing out of what is lying around.\" is the field being interpreted, not a measured trait. The opposite used here, \"A healthy expression of Creator retains the capacity to act as needed while taking in feedback and permitting a different strategy when circumstances require it.\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "sources": [
+              "atuned_src/engine/data/canon.js#ARCH:Creator",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p3",
+            "title": "Gift, shadow and observable loop",
+            "finding": "Gift, shadow and lived experience for Creator: the product describes a constructive capacity as \"makes the thing\" and its distortion as \"Builds what is missing out of what is lying around.\". An inferred loop starts when the useful capacity feels at risk; the person might use the same capacity rigidly, briefly gain control or relief, then lose contact with the original purpose. In a concrete conversation ask what was said, whether the choice remained voluntary, and what actually followed. A healthy inversion keeps the constructive capacity and loosens the distortion; counterevidence includes a deliberate choice to stop or a real external constraint that explains the action.",
+            "sources": [
+              "atuned_src/engine/data/canon.js#ARCH:Creator",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p4",
+            "title": "ATUNED crosswalk and falsification",
+            "finding": "ATUNED crosswalk and falsification for Creator: the engine inventory key is arch:Creator; ARCH associates Creator with Sacral; that static metadata is separate from an observed person's traits and from any score. This draft contributes interpretation only and is neither wired into the shipped app nor owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "sources": [
+              "tools/records.js#inventory",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          }
+        ]
+      }
+    },
+    "arch:Magician": {
+      "nm": "Magician",
+      "reviewState": "draft",
+      "ownerApproved": false,
+      "sourceStatus": "inferred",
+      "sourceEvidence": [
+        {
+          "table": "ARCH",
+          "key": "Magician",
+          "field": "d",
+          "quote": "Moves the setup so the problem stops on its own.",
+          "source": "atuned_src/engine/data/canon.js"
+        },
+        {
+          "table": "ARCH",
+          "key": "Magician",
+          "field": "v",
+          "quote": "changes the conditions",
+          "source": "atuned_src/engine/data/canon.js"
+        }
+      ],
+      "d1": {
+        "definition": "Magician is the engine's name for this entry. The actual recorded wording is \"Moves the setup so the problem stops on its own.\"; this is a source description inside this product, not an established clinical or astrological fact. The current archetype table also says \"changes the conditions\" and lists 3rd Eye. Archetype naming in the manuscript and product differs in places; this record follows the engine ID without silently treating other names as proven synonyms. The source status is inferred: only the quoted wording is directly attested.",
+        "provenance": [
+          {
+            "source": "atuned_src/engine/data/canon.js#ARCH:Magician exact table excerpt: \"Moves the setup so the problem stops on its own.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L3569-L3570: \"Jungian Archetype Library · How the Blueprint Expresses Through Psychology\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L3598-L3598: \"Change in service of others\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "Inference: the scenario and alternative explanation are drafted from the source wording, not attested personal facts.",
+            "class": "editorial-hypothesis"
+          }
+        ]
+      },
+      "d2": {
+        "opposite": "A healthy expression of Magician retains the capacity to act as needed while taking in feedback and permitting a different strategy when circumstances require it."
+      },
+      "d3": {
+        "trigger": "Imagine an actual situation in which the recorded action \"Moves the setup so the problem stops on its own.\" would be tempting. Ask what happened just before the action and what the person wanted at that moment; neither the trigger nor the motive can be read from the label alone.",
+        "move": "One possible strategy is to act out the source wording \"Moves the setup so the problem stops on its own.\" when the observed situation calls for a choice. This is an inferred, testable description of conduct, not a statement that anybody does this.",
+        "payoff": "A plausible short-term benefit is relief, a sense of order, or progress. Which benefit is present must be asked of the person, not supplied by the model.",
+        "cost": "If repeated after it stops helping, that move could narrow choices or make communication harder. The cost is a hypothesis that an actual outcome can disprove.",
+        "scene": "For a concrete check, picture a meeting or conversation: a decision is due, and someone says or does something consistent with \"Moves the setup so the problem stops on its own.\". Record their exact words, the options available, the other person's response, and what changed afterwards. If those observations are absent, the scene is illustrative only and the record should not be applied to that person.",
+        "inversion": "At that choice point, pause, name the actual constraint, and choose one small response that expresses a healthy expression of magician retains the capacity to act as needed while taking in feedback and permitting a different strategy when circumstances require it. Ask afterwards whether the action served the intended purpose and whether the other person experienced it differently.",
+        "counterexamples": [
+          {
+            "kind": "other-cause",
+            "text": "The same outward action could be a proportionate response to a real deadline, danger, or agreed role. Check the person's options and the outcome before treating this source label as the explanation."
+          }
+        ],
+        "neighbours": []
+      },
+      "d4": {
+        "recognition": [
+          "Does an observed event actually match the source wording \"Moves the setup so the problem stops on its own.\" rather than merely resembling the label Magician?",
+          "Can the person choose a different response when the situation changes, and what happens when they do?"
+        ],
+        "disconfirmers": [
+          "In the next comparable situation, the person chooses a different response without pressure, and the predicted pattern does not recur even when the original cue is present.",
+          "The behavior appears only under a documented external requirement, and it stops when that requirement ends; an enduring internal pattern is not supported."
+        ],
+        "evidenceClass": {
+          "d1": "source-originated",
+          "d2": "editorial-hypothesis",
+          "d3": "editorial-hypothesis",
+          "d4": "editorial-hypothesis"
+        },
+        "researchPasses": [
+          {
+            "pass": "p1",
+            "title": "Historical identity and provenance",
+            "finding": "Historical and provenance read for Magician: the available attestation is the current product table at atuned_src/engine/data/canon.js#ARCH:Magician, which says exactly \"Moves the setup so the problem stops on its own.\". The current archetype table also says \"changes the conditions\" and lists 3rd Eye. Archetype naming in the manuscript and product differs in places; this record follows the engine ID without silently treating other names as proven synonyms. This entry therefore does not claim a founding date, a clinical origin, or a traditional doctrine that the source does not document. Treat the product's label as its own taxonomy. A name shared with a historical tradition does not establish that the table reproduces that tradition.",
+            "sources": [
+              "atuned_src/engine/data/canon.js#ARCH:Magician",
+              "tools/records.js#inventory",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L3569-L3570: \"Jungian Archetype Library · How the Blueprint Expresses Through Psychology\"",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L3598-L3598: \"Change in service of others\""
+            ],
+            "evidence": "source-originated"
+          },
+          {
+            "pass": "p2",
+            "title": "Symbolic and technical construction",
+            "finding": "Symbolic and technical construction for Magician: ARCH associates Magician with 3rd Eye; that static metadata is separate from an observed person's traits and from any score. No parentage or anatomy is inferred from the name. The recorded phrase \"Moves the setup so the problem stops on its own.\" is the field being interpreted, not a measured trait. The opposite used here, \"A healthy expression of Magician retains the capacity to act as needed while taking in feedback and permitting a different strategy when circumstances require it.\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "sources": [
+              "atuned_src/engine/data/canon.js#ARCH:Magician",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p3",
+            "title": "Gift, shadow and observable loop",
+            "finding": "Gift, shadow and lived experience for Magician: the product describes a constructive capacity as \"changes the conditions\" and its distortion as \"Moves the setup so the problem stops on its own.\". An inferred loop starts when the useful capacity feels at risk; the person might use the same capacity rigidly, briefly gain control or relief, then lose contact with the original purpose. In a concrete conversation ask what was said, whether the choice remained voluntary, and what actually followed. A healthy inversion keeps the constructive capacity and loosens the distortion; counterevidence includes a deliberate choice to stop or a real external constraint that explains the action.",
+            "sources": [
+              "atuned_src/engine/data/canon.js#ARCH:Magician",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p4",
+            "title": "ATUNED crosswalk and falsification",
+            "finding": "ATUNED crosswalk and falsification for Magician: the engine inventory key is arch:Magician; ARCH associates Magician with 3rd Eye; that static metadata is separate from an observed person's traits and from any score. This draft contributes interpretation only and is neither wired into the shipped app nor owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "sources": [
+              "tools/records.js#inventory",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          }
+        ]
+      }
+    },
+    "arch:Ruler": {
+      "nm": "Ruler",
+      "reviewState": "draft",
+      "ownerApproved": false,
+      "sourceStatus": "inferred",
+      "sourceEvidence": [
+        {
+          "table": "ARCH",
+          "key": "Ruler",
+          "field": "d",
+          "quote": "Sets the order so everyone moves together.",
+          "source": "atuned_src/engine/data/canon.js"
+        },
+        {
+          "table": "ARCH",
+          "key": "Ruler",
+          "field": "v",
+          "quote": "orders the field",
+          "source": "atuned_src/engine/data/canon.js"
+        }
+      ],
+      "d1": {
+        "definition": "Ruler is the engine's name for this entry. The actual recorded wording is \"Sets the order so everyone moves together.\"; this is a source description inside this product, not an established clinical or astrological fact. The current archetype table also says \"orders the field\" and lists Solar. Archetype naming in the manuscript and product differs in places; this record follows the engine ID without silently treating other names as proven synonyms. The source status is inferred: only the quoted wording is directly attested.",
+        "provenance": [
+          {
+            "source": "atuned_src/engine/data/canon.js#ARCH:Ruler exact table excerpt: \"Sets the order so everyone moves together.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L3569-L3570: \"Jungian Archetype Library · How the Blueprint Expresses Through Psychology\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L3600-L3600: \"Authority that organizes without imprisoning\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "Inference: the scenario and alternative explanation are drafted from the source wording, not attested personal facts.",
+            "class": "editorial-hypothesis"
+          }
+        ]
+      },
+      "d2": {
+        "opposite": "A healthy expression of Ruler retains the capacity to act as needed while taking in feedback and permitting a different strategy when circumstances require it."
+      },
+      "d3": {
+        "trigger": "Imagine an actual situation in which the recorded action \"Sets the order so everyone moves together.\" would be tempting. Ask what happened just before the action and what the person wanted at that moment; neither the trigger nor the motive can be read from the label alone.",
+        "move": "One possible strategy is to act out the source wording \"Sets the order so everyone moves together.\" when the observed situation calls for a choice. This is an inferred, testable description of conduct, not a statement that anybody does this.",
+        "payoff": "A plausible short-term benefit is relief, a sense of order, or progress. Which benefit is present must be asked of the person, not supplied by the model.",
+        "cost": "If repeated after it stops helping, that move could narrow choices or make communication harder. The cost is a hypothesis that an actual outcome can disprove.",
+        "scene": "For a concrete check, picture a meeting or conversation: a decision is due, and someone says or does something consistent with \"Sets the order so everyone moves together.\". Record their exact words, the options available, the other person's response, and what changed afterwards. If those observations are absent, the scene is illustrative only and the record should not be applied to that person.",
+        "inversion": "At that choice point, pause, name the actual constraint, and choose one small response that expresses a healthy expression of ruler retains the capacity to act as needed while taking in feedback and permitting a different strategy when circumstances require it. Ask afterwards whether the action served the intended purpose and whether the other person experienced it differently.",
+        "counterexamples": [
+          {
+            "kind": "other-cause",
+            "text": "The same outward action could be a proportionate response to a real deadline, danger, or agreed role. Check the person's options and the outcome before treating this source label as the explanation."
+          }
+        ],
+        "neighbours": []
+      },
+      "d4": {
+        "recognition": [
+          "Does an observed event actually match the source wording \"Sets the order so everyone moves together.\" rather than merely resembling the label Ruler?",
+          "Can the person choose a different response when the situation changes, and what happens when they do?"
+        ],
+        "disconfirmers": [
+          "In the next comparable situation, the person chooses a different response without pressure, and the predicted pattern does not recur even when the original cue is present.",
+          "The behavior appears only under a documented external requirement, and it stops when that requirement ends; an enduring internal pattern is not supported."
+        ],
+        "evidenceClass": {
+          "d1": "source-originated",
+          "d2": "editorial-hypothesis",
+          "d3": "editorial-hypothesis",
+          "d4": "editorial-hypothesis"
+        },
+        "researchPasses": [
+          {
+            "pass": "p1",
+            "title": "Historical identity and provenance",
+            "finding": "Historical and provenance read for Ruler: the available attestation is the current product table at atuned_src/engine/data/canon.js#ARCH:Ruler, which says exactly \"Sets the order so everyone moves together.\". The current archetype table also says \"orders the field\" and lists Solar. Archetype naming in the manuscript and product differs in places; this record follows the engine ID without silently treating other names as proven synonyms. This entry therefore does not claim a founding date, a clinical origin, or a traditional doctrine that the source does not document. Treat the product's label as its own taxonomy. A name shared with a historical tradition does not establish that the table reproduces that tradition.",
+            "sources": [
+              "atuned_src/engine/data/canon.js#ARCH:Ruler",
+              "tools/records.js#inventory",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L3569-L3570: \"Jungian Archetype Library · How the Blueprint Expresses Through Psychology\"",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L3600-L3600: \"Authority that organizes without imprisoning\""
+            ],
+            "evidence": "source-originated"
+          },
+          {
+            "pass": "p2",
+            "title": "Symbolic and technical construction",
+            "finding": "Symbolic and technical construction for Ruler: ARCH associates Ruler with Solar; that static metadata is separate from an observed person's traits and from any score. No parentage or anatomy is inferred from the name. The recorded phrase \"Sets the order so everyone moves together.\" is the field being interpreted, not a measured trait. The opposite used here, \"A healthy expression of Ruler retains the capacity to act as needed while taking in feedback and permitting a different strategy when circumstances require it.\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "sources": [
+              "atuned_src/engine/data/canon.js#ARCH:Ruler",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p3",
+            "title": "Gift, shadow and observable loop",
+            "finding": "Gift, shadow and lived experience for Ruler: the product describes a constructive capacity as \"orders the field\" and its distortion as \"Sets the order so everyone moves together.\". An inferred loop starts when the useful capacity feels at risk; the person might use the same capacity rigidly, briefly gain control or relief, then lose contact with the original purpose. In a concrete conversation ask what was said, whether the choice remained voluntary, and what actually followed. A healthy inversion keeps the constructive capacity and loosens the distortion; counterevidence includes a deliberate choice to stop or a real external constraint that explains the action.",
+            "sources": [
+              "atuned_src/engine/data/canon.js#ARCH:Ruler",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p4",
+            "title": "ATUNED crosswalk and falsification",
+            "finding": "ATUNED crosswalk and falsification for Ruler: the engine inventory key is arch:Ruler; ARCH associates Ruler with Solar; that static metadata is separate from an observed person's traits and from any score. This draft contributes interpretation only and is neither wired into the shipped app nor owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "sources": [
+              "tools/records.js#inventory",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          }
+        ]
+      }
+    },
+    "arch:Explorer": {
+      "nm": "Explorer",
+      "reviewState": "draft",
+      "ownerApproved": false,
+      "sourceStatus": "inferred",
+      "sourceEvidence": [
+        {
+          "table": "ARCH",
+          "key": "Explorer",
+          "field": "d",
+          "quote": "Keeps going past where the path ran out.",
+          "source": "atuned_src/engine/data/canon.js"
+        },
+        {
+          "table": "ARCH",
+          "key": "Explorer",
+          "field": "v",
+          "quote": "goes to the edge",
+          "source": "atuned_src/engine/data/canon.js"
+        }
+      ],
+      "d1": {
+        "definition": "Explorer is the engine's name for this entry. The actual recorded wording is \"Keeps going past where the path ran out.\"; this is a source description inside this product, not an established clinical or astrological fact. The current archetype table also says \"goes to the edge\" and lists Sacral. Archetype naming in the manuscript and product differs in places; this record follows the engine ID without silently treating other names as proven synonyms. The source status is inferred: only the quoted wording is directly attested.",
+        "provenance": [
+          {
+            "source": "atuned_src/engine/data/canon.js#ARCH:Explorer exact table excerpt: \"Keeps going past where the path ran out.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L3569-L3570: \"Jungian Archetype Library · How the Blueprint Expresses Through Psychology\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L3586-L3586: \"Movement toward what calls\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "Inference: the scenario and alternative explanation are drafted from the source wording, not attested personal facts.",
+            "class": "editorial-hypothesis"
+          }
+        ]
+      },
+      "d2": {
+        "opposite": "A healthy expression of Explorer retains the capacity to act as needed while taking in feedback and permitting a different strategy when circumstances require it."
+      },
+      "d3": {
+        "trigger": "Imagine an actual situation in which the recorded action \"Keeps going past where the path ran out.\" would be tempting. Ask what happened just before the action and what the person wanted at that moment; neither the trigger nor the motive can be read from the label alone.",
+        "move": "One possible strategy is to act out the source wording \"Keeps going past where the path ran out.\" when the observed situation calls for a choice. This is an inferred, testable description of conduct, not a statement that anybody does this.",
+        "payoff": "A plausible short-term benefit is relief, a sense of order, or progress. Which benefit is present must be asked of the person, not supplied by the model.",
+        "cost": "If repeated after it stops helping, that move could narrow choices or make communication harder. The cost is a hypothesis that an actual outcome can disprove.",
+        "scene": "For a concrete check, picture a meeting or conversation: a decision is due, and someone says or does something consistent with \"Keeps going past where the path ran out.\". Record their exact words, the options available, the other person's response, and what changed afterwards. If those observations are absent, the scene is illustrative only and the record should not be applied to that person.",
+        "inversion": "At that choice point, pause, name the actual constraint, and choose one small response that expresses a healthy expression of explorer retains the capacity to act as needed while taking in feedback and permitting a different strategy when circumstances require it. Ask afterwards whether the action served the intended purpose and whether the other person experienced it differently.",
+        "counterexamples": [
+          {
+            "kind": "other-cause",
+            "text": "The same outward action could be a proportionate response to a real deadline, danger, or agreed role. Check the person's options and the outcome before treating this source label as the explanation."
+          }
+        ],
+        "neighbours": []
+      },
+      "d4": {
+        "recognition": [
+          "Does an observed event actually match the source wording \"Keeps going past where the path ran out.\" rather than merely resembling the label Explorer?",
+          "Can the person choose a different response when the situation changes, and what happens when they do?"
+        ],
+        "disconfirmers": [
+          "In the next comparable situation, the person chooses a different response without pressure, and the predicted pattern does not recur even when the original cue is present.",
+          "The behavior appears only under a documented external requirement, and it stops when that requirement ends; an enduring internal pattern is not supported."
+        ],
+        "evidenceClass": {
+          "d1": "source-originated",
+          "d2": "editorial-hypothesis",
+          "d3": "editorial-hypothesis",
+          "d4": "editorial-hypothesis"
+        },
+        "researchPasses": [
+          {
+            "pass": "p1",
+            "title": "Historical identity and provenance",
+            "finding": "Historical and provenance read for Explorer: the available attestation is the current product table at atuned_src/engine/data/canon.js#ARCH:Explorer, which says exactly \"Keeps going past where the path ran out.\". The current archetype table also says \"goes to the edge\" and lists Sacral. Archetype naming in the manuscript and product differs in places; this record follows the engine ID without silently treating other names as proven synonyms. This entry therefore does not claim a founding date, a clinical origin, or a traditional doctrine that the source does not document. Treat the product's label as its own taxonomy. A name shared with a historical tradition does not establish that the table reproduces that tradition.",
+            "sources": [
+              "atuned_src/engine/data/canon.js#ARCH:Explorer",
+              "tools/records.js#inventory",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L3569-L3570: \"Jungian Archetype Library · How the Blueprint Expresses Through Psychology\"",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L3586-L3586: \"Movement toward what calls\""
+            ],
+            "evidence": "source-originated"
+          },
+          {
+            "pass": "p2",
+            "title": "Symbolic and technical construction",
+            "finding": "Symbolic and technical construction for Explorer: ARCH associates Explorer with Sacral; that static metadata is separate from an observed person's traits and from any score. No parentage or anatomy is inferred from the name. The recorded phrase \"Keeps going past where the path ran out.\" is the field being interpreted, not a measured trait. The opposite used here, \"A healthy expression of Explorer retains the capacity to act as needed while taking in feedback and permitting a different strategy when circumstances require it.\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "sources": [
+              "atuned_src/engine/data/canon.js#ARCH:Explorer",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p3",
+            "title": "Gift, shadow and observable loop",
+            "finding": "Gift, shadow and lived experience for Explorer: the product describes a constructive capacity as \"goes to the edge\" and its distortion as \"Keeps going past where the path ran out.\". An inferred loop starts when the useful capacity feels at risk; the person might use the same capacity rigidly, briefly gain control or relief, then lose contact with the original purpose. In a concrete conversation ask what was said, whether the choice remained voluntary, and what actually followed. A healthy inversion keeps the constructive capacity and loosens the distortion; counterevidence includes a deliberate choice to stop or a real external constraint that explains the action.",
+            "sources": [
+              "atuned_src/engine/data/canon.js#ARCH:Explorer",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p4",
+            "title": "ATUNED crosswalk and falsification",
+            "finding": "ATUNED crosswalk and falsification for Explorer: the engine inventory key is arch:Explorer; ARCH associates Explorer with Sacral; that static metadata is separate from an observed person's traits and from any score. This draft contributes interpretation only and is neither wired into the shipped app nor owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "sources": [
+              "tools/records.js#inventory",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          }
+        ]
+      }
+    },
+    "arch:Lover": {
+      "nm": "Lover",
+      "reviewState": "draft",
+      "ownerApproved": false,
+      "sourceStatus": "inferred",
+      "sourceEvidence": [
+        {
+          "table": "ARCH",
+          "key": "Lover",
+          "field": "d",
+          "quote": "Moves toward the person and says what it feels.",
+          "source": "atuned_src/engine/data/canon.js"
+        },
+        {
+          "table": "ARCH",
+          "key": "Lover",
+          "field": "v",
+          "quote": "closes the distance",
+          "source": "atuned_src/engine/data/canon.js"
+        }
+      ],
+      "d1": {
+        "definition": "Lover is the engine's name for this entry. The actual recorded wording is \"Moves toward the person and says what it feels.\"; this is a source description inside this product, not an established clinical or astrological fact. The current archetype table also says \"closes the distance\" and lists Heart. Archetype naming in the manuscript and product differs in places; this record follows the engine ID without silently treating other names as proven synonyms. The source status is inferred: only the quoted wording is directly attested.",
+        "provenance": [
+          {
+            "source": "atuned_src/engine/data/canon.js#ARCH:Lover exact table excerpt: \"Moves toward the person and says what it feels.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L3569-L3570: \"Jungian Archetype Library · How the Blueprint Expresses Through Psychology\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L3590-L3590: \"Intimacy without merger\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "Inference: the scenario and alternative explanation are drafted from the source wording, not attested personal facts.",
+            "class": "editorial-hypothesis"
+          }
+        ]
+      },
+      "d2": {
+        "opposite": "A healthy expression of Lover retains the capacity to act as needed while taking in feedback and permitting a different strategy when circumstances require it."
+      },
+      "d3": {
+        "trigger": "Imagine an actual situation in which the recorded action \"Moves toward the person and says what it feels.\" would be tempting. Ask what happened just before the action and what the person wanted at that moment; neither the trigger nor the motive can be read from the label alone.",
+        "move": "One possible strategy is to act out the source wording \"Moves toward the person and says what it feels.\" when the observed situation calls for a choice. This is an inferred, testable description of conduct, not a statement that anybody does this.",
+        "payoff": "A plausible short-term benefit is relief, a sense of order, or progress. Which benefit is present must be asked of the person, not supplied by the model.",
+        "cost": "If repeated after it stops helping, that move could narrow choices or make communication harder. The cost is a hypothesis that an actual outcome can disprove.",
+        "scene": "For a concrete check, picture a meeting or conversation: a decision is due, and someone says or does something consistent with \"Moves toward the person and says what it feels.\". Record their exact words, the options available, the other person's response, and what changed afterwards. If those observations are absent, the scene is illustrative only and the record should not be applied to that person.",
+        "inversion": "At that choice point, pause, name the actual constraint, and choose one small response that expresses a healthy expression of lover retains the capacity to act as needed while taking in feedback and permitting a different strategy when circumstances require it. Ask afterwards whether the action served the intended purpose and whether the other person experienced it differently.",
+        "counterexamples": [
+          {
+            "kind": "other-cause",
+            "text": "The same outward action could be a proportionate response to a real deadline, danger, or agreed role. Check the person's options and the outcome before treating this source label as the explanation."
+          }
+        ],
+        "neighbours": []
+      },
+      "d4": {
+        "recognition": [
+          "Does an observed event actually match the source wording \"Moves toward the person and says what it feels.\" rather than merely resembling the label Lover?",
+          "Can the person choose a different response when the situation changes, and what happens when they do?"
+        ],
+        "disconfirmers": [
+          "In the next comparable situation, the person chooses a different response without pressure, and the predicted pattern does not recur even when the original cue is present.",
+          "The behavior appears only under a documented external requirement, and it stops when that requirement ends; an enduring internal pattern is not supported."
+        ],
+        "evidenceClass": {
+          "d1": "source-originated",
+          "d2": "editorial-hypothesis",
+          "d3": "editorial-hypothesis",
+          "d4": "editorial-hypothesis"
+        },
+        "researchPasses": [
+          {
+            "pass": "p1",
+            "title": "Historical identity and provenance",
+            "finding": "Historical and provenance read for Lover: the available attestation is the current product table at atuned_src/engine/data/canon.js#ARCH:Lover, which says exactly \"Moves toward the person and says what it feels.\". The current archetype table also says \"closes the distance\" and lists Heart. Archetype naming in the manuscript and product differs in places; this record follows the engine ID without silently treating other names as proven synonyms. This entry therefore does not claim a founding date, a clinical origin, or a traditional doctrine that the source does not document. Treat the product's label as its own taxonomy. A name shared with a historical tradition does not establish that the table reproduces that tradition.",
+            "sources": [
+              "atuned_src/engine/data/canon.js#ARCH:Lover",
+              "tools/records.js#inventory",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L3569-L3570: \"Jungian Archetype Library · How the Blueprint Expresses Through Psychology\"",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L3590-L3590: \"Intimacy without merger\""
+            ],
+            "evidence": "source-originated"
+          },
+          {
+            "pass": "p2",
+            "title": "Symbolic and technical construction",
+            "finding": "Symbolic and technical construction for Lover: ARCH associates Lover with Heart; that static metadata is separate from an observed person's traits and from any score. No parentage or anatomy is inferred from the name. The recorded phrase \"Moves toward the person and says what it feels.\" is the field being interpreted, not a measured trait. The opposite used here, \"A healthy expression of Lover retains the capacity to act as needed while taking in feedback and permitting a different strategy when circumstances require it.\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "sources": [
+              "atuned_src/engine/data/canon.js#ARCH:Lover",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p3",
+            "title": "Gift, shadow and observable loop",
+            "finding": "Gift, shadow and lived experience for Lover: the product describes a constructive capacity as \"closes the distance\" and its distortion as \"Moves toward the person and says what it feels.\". An inferred loop starts when the useful capacity feels at risk; the person might use the same capacity rigidly, briefly gain control or relief, then lose contact with the original purpose. In a concrete conversation ask what was said, whether the choice remained voluntary, and what actually followed. A healthy inversion keeps the constructive capacity and loosens the distortion; counterevidence includes a deliberate choice to stop or a real external constraint that explains the action.",
+            "sources": [
+              "atuned_src/engine/data/canon.js#ARCH:Lover",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p4",
+            "title": "ATUNED crosswalk and falsification",
+            "finding": "ATUNED crosswalk and falsification for Lover: the engine inventory key is arch:Lover; ARCH associates Lover with Heart; that static metadata is separate from an observed person's traits and from any score. This draft contributes interpretation only and is neither wired into the shipped app nor owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "sources": [
+              "tools/records.js#inventory",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          }
+        ]
+      }
+    },
+    "arch:Jester": {
+      "nm": "Jester",
+      "reviewState": "draft",
+      "ownerApproved": false,
+      "sourceStatus": "inferred",
+      "sourceEvidence": [
+        {
+          "table": "ARCH",
+          "key": "Jester",
+          "field": "d",
+          "quote": "Lets the pressure out of a heavy room.",
+          "source": "atuned_src/engine/data/canon.js"
+        },
+        {
+          "table": "ARCH",
+          "key": "Jester",
+          "field": "v",
+          "quote": "breaks the tension",
+          "source": "atuned_src/engine/data/canon.js"
+        }
+      ],
+      "d1": {
+        "definition": "Jester is the engine's name for this entry. The actual recorded wording is \"Lets the pressure out of a heavy room.\"; this is a source description inside this product, not an established clinical or astrological fact. The current archetype table also says \"breaks the tension\" and lists Throat. Archetype naming in the manuscript and product differs in places; this record follows the engine ID without silently treating other names as proven synonyms. The source status is inferred: only the quoted wording is directly attested.",
+        "provenance": [
+          {
+            "source": "atuned_src/engine/data/canon.js#ARCH:Jester exact table excerpt: \"Lets the pressure out of a heavy room.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L3569-L3570: \"Jungian Archetype Library · How the Blueprint Expresses Through Psychology\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L3594-L3594: \"Play that opens the room\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "Inference: the scenario and alternative explanation are drafted from the source wording, not attested personal facts.",
+            "class": "editorial-hypothesis"
+          }
+        ]
+      },
+      "d2": {
+        "opposite": "A healthy expression of Jester retains the capacity to act as needed while taking in feedback and permitting a different strategy when circumstances require it."
+      },
+      "d3": {
+        "trigger": "Imagine an actual situation in which the recorded action \"Lets the pressure out of a heavy room.\" would be tempting. Ask what happened just before the action and what the person wanted at that moment; neither the trigger nor the motive can be read from the label alone.",
+        "move": "One possible strategy is to act out the source wording \"Lets the pressure out of a heavy room.\" when the observed situation calls for a choice. This is an inferred, testable description of conduct, not a statement that anybody does this.",
+        "payoff": "A plausible short-term benefit is relief, a sense of order, or progress. Which benefit is present must be asked of the person, not supplied by the model.",
+        "cost": "If repeated after it stops helping, that move could narrow choices or make communication harder. The cost is a hypothesis that an actual outcome can disprove.",
+        "scene": "For a concrete check, picture a meeting or conversation: a decision is due, and someone says or does something consistent with \"Lets the pressure out of a heavy room.\". Record their exact words, the options available, the other person's response, and what changed afterwards. If those observations are absent, the scene is illustrative only and the record should not be applied to that person.",
+        "inversion": "At that choice point, pause, name the actual constraint, and choose one small response that expresses a healthy expression of jester retains the capacity to act as needed while taking in feedback and permitting a different strategy when circumstances require it. Ask afterwards whether the action served the intended purpose and whether the other person experienced it differently.",
+        "counterexamples": [
+          {
+            "kind": "other-cause",
+            "text": "The same outward action could be a proportionate response to a real deadline, danger, or agreed role. Check the person's options and the outcome before treating this source label as the explanation."
+          }
+        ],
+        "neighbours": []
+      },
+      "d4": {
+        "recognition": [
+          "Does an observed event actually match the source wording \"Lets the pressure out of a heavy room.\" rather than merely resembling the label Jester?",
+          "Can the person choose a different response when the situation changes, and what happens when they do?"
+        ],
+        "disconfirmers": [
+          "In the next comparable situation, the person chooses a different response without pressure, and the predicted pattern does not recur even when the original cue is present.",
+          "The behavior appears only under a documented external requirement, and it stops when that requirement ends; an enduring internal pattern is not supported."
+        ],
+        "evidenceClass": {
+          "d1": "source-originated",
+          "d2": "editorial-hypothesis",
+          "d3": "editorial-hypothesis",
+          "d4": "editorial-hypothesis"
+        },
+        "researchPasses": [
+          {
+            "pass": "p1",
+            "title": "Historical identity and provenance",
+            "finding": "Historical and provenance read for Jester: the available attestation is the current product table at atuned_src/engine/data/canon.js#ARCH:Jester, which says exactly \"Lets the pressure out of a heavy room.\". The current archetype table also says \"breaks the tension\" and lists Throat. Archetype naming in the manuscript and product differs in places; this record follows the engine ID without silently treating other names as proven synonyms. This entry therefore does not claim a founding date, a clinical origin, or a traditional doctrine that the source does not document. Treat the product's label as its own taxonomy. A name shared with a historical tradition does not establish that the table reproduces that tradition.",
+            "sources": [
+              "atuned_src/engine/data/canon.js#ARCH:Jester",
+              "tools/records.js#inventory",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L3569-L3570: \"Jungian Archetype Library · How the Blueprint Expresses Through Psychology\"",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L3594-L3594: \"Play that opens the room\""
+            ],
+            "evidence": "source-originated"
+          },
+          {
+            "pass": "p2",
+            "title": "Symbolic and technical construction",
+            "finding": "Symbolic and technical construction for Jester: ARCH associates Jester with Throat; that static metadata is separate from an observed person's traits and from any score. No parentage or anatomy is inferred from the name. The recorded phrase \"Lets the pressure out of a heavy room.\" is the field being interpreted, not a measured trait. The opposite used here, \"A healthy expression of Jester retains the capacity to act as needed while taking in feedback and permitting a different strategy when circumstances require it.\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "sources": [
+              "atuned_src/engine/data/canon.js#ARCH:Jester",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p3",
+            "title": "Gift, shadow and observable loop",
+            "finding": "Gift, shadow and lived experience for Jester: the product describes a constructive capacity as \"breaks the tension\" and its distortion as \"Lets the pressure out of a heavy room.\". An inferred loop starts when the useful capacity feels at risk; the person might use the same capacity rigidly, briefly gain control or relief, then lose contact with the original purpose. In a concrete conversation ask what was said, whether the choice remained voluntary, and what actually followed. A healthy inversion keeps the constructive capacity and loosens the distortion; counterevidence includes a deliberate choice to stop or a real external constraint that explains the action.",
+            "sources": [
+              "atuned_src/engine/data/canon.js#ARCH:Jester",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p4",
+            "title": "ATUNED crosswalk and falsification",
+            "finding": "ATUNED crosswalk and falsification for Jester: the engine inventory key is arch:Jester; ARCH associates Jester with Throat; that static metadata is separate from an observed person's traits and from any score. This draft contributes interpretation only and is neither wired into the shipped app nor owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "sources": [
+              "tools/records.js#inventory",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          }
+        ]
+      }
+    },
+    "arch:Everyman": {
+      "nm": "Everyman",
+      "reviewState": "draft",
+      "ownerApproved": false,
+      "sourceStatus": "inferred",
+      "sourceEvidence": [
+        {
+          "table": "ARCH",
+          "key": "Everyman",
+          "field": "d",
+          "quote": "Fits in with the group and keeps it in one piece.",
+          "source": "atuned_src/engine/data/canon.js"
+        },
+        {
+          "table": "ARCH",
+          "key": "Everyman",
+          "field": "v",
+          "quote": "stays with the room",
+          "source": "atuned_src/engine/data/canon.js"
+        }
+      ],
+      "d1": {
+        "definition": "Everyman is the engine's name for this entry. The actual recorded wording is \"Fits in with the group and keeps it in one piece.\"; this is a source description inside this product, not an established clinical or astrological fact. The current archetype table also says \"stays with the room\" and lists Root. Archetype naming in the manuscript and product differs in places; this record follows the engine ID without silently treating other names as proven synonyms. The source status is inferred: only the quoted wording is directly attested.",
+        "provenance": [
+          {
+            "source": "atuned_src/engine/data/canon.js#ARCH:Everyman exact table excerpt: \"Fits in with the group and keeps it in one piece.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L3569-L3570: \"Jungian Archetype Library · How the Blueprint Expresses Through Psychology\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "Inference: the scenario and alternative explanation are drafted from the source wording, not attested personal facts.",
+            "class": "editorial-hypothesis"
+          }
+        ]
+      },
+      "d2": {
+        "opposite": "A healthy expression of Everyman retains the capacity to act as needed while taking in feedback and permitting a different strategy when circumstances require it."
+      },
+      "d3": {
+        "trigger": "Imagine an actual situation in which the recorded action \"Fits in with the group and keeps it in one piece.\" would be tempting. Ask what happened just before the action and what the person wanted at that moment; neither the trigger nor the motive can be read from the label alone.",
+        "move": "One possible strategy is to act out the source wording \"Fits in with the group and keeps it in one piece.\" when the observed situation calls for a choice. This is an inferred, testable description of conduct, not a statement that anybody does this.",
+        "payoff": "A plausible short-term benefit is relief, a sense of order, or progress. Which benefit is present must be asked of the person, not supplied by the model.",
+        "cost": "If repeated after it stops helping, that move could narrow choices or make communication harder. The cost is a hypothesis that an actual outcome can disprove.",
+        "scene": "For a concrete check, picture a meeting or conversation: a decision is due, and someone says or does something consistent with \"Fits in with the group and keeps it in one piece.\". Record their exact words, the options available, the other person's response, and what changed afterwards. If those observations are absent, the scene is illustrative only and the record should not be applied to that person.",
+        "inversion": "At that choice point, pause, name the actual constraint, and choose one small response that expresses a healthy expression of everyman retains the capacity to act as needed while taking in feedback and permitting a different strategy when circumstances require it. Ask afterwards whether the action served the intended purpose and whether the other person experienced it differently.",
+        "counterexamples": [
+          {
+            "kind": "other-cause",
+            "text": "The same outward action could be a proportionate response to a real deadline, danger, or agreed role. Check the person's options and the outcome before treating this source label as the explanation."
+          }
+        ],
+        "neighbours": []
+      },
+      "d4": {
+        "recognition": [
+          "Does an observed event actually match the source wording \"Fits in with the group and keeps it in one piece.\" rather than merely resembling the label Everyman?",
+          "Can the person choose a different response when the situation changes, and what happens when they do?"
+        ],
+        "disconfirmers": [
+          "In the next comparable situation, the person chooses a different response without pressure, and the predicted pattern does not recur even when the original cue is present.",
+          "The behavior appears only under a documented external requirement, and it stops when that requirement ends; an enduring internal pattern is not supported."
+        ],
+        "evidenceClass": {
+          "d1": "source-originated",
+          "d2": "editorial-hypothesis",
+          "d3": "editorial-hypothesis",
+          "d4": "editorial-hypothesis"
+        },
+        "researchPasses": [
+          {
+            "pass": "p1",
+            "title": "Historical identity and provenance",
+            "finding": "Historical and provenance read for Everyman: the available attestation is the current product table at atuned_src/engine/data/canon.js#ARCH:Everyman, which says exactly \"Fits in with the group and keeps it in one piece.\". The current archetype table also says \"stays with the room\" and lists Root. Archetype naming in the manuscript and product differs in places; this record follows the engine ID without silently treating other names as proven synonyms. This entry therefore does not claim a founding date, a clinical origin, or a traditional doctrine that the source does not document. Treat the product's label as its own taxonomy. A name shared with a historical tradition does not establish that the table reproduces that tradition.",
+            "sources": [
+              "atuned_src/engine/data/canon.js#ARCH:Everyman",
+              "tools/records.js#inventory",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L3569-L3570: \"Jungian Archetype Library · How the Blueprint Expresses Through Psychology\""
+            ],
+            "evidence": "source-originated"
+          },
+          {
+            "pass": "p2",
+            "title": "Symbolic and technical construction",
+            "finding": "Symbolic and technical construction for Everyman: ARCH associates Everyman with Root; that static metadata is separate from an observed person's traits and from any score. No parentage or anatomy is inferred from the name. The recorded phrase \"Fits in with the group and keeps it in one piece.\" is the field being interpreted, not a measured trait. The opposite used here, \"A healthy expression of Everyman retains the capacity to act as needed while taking in feedback and permitting a different strategy when circumstances require it.\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "sources": [
+              "atuned_src/engine/data/canon.js#ARCH:Everyman",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p3",
+            "title": "Gift, shadow and observable loop",
+            "finding": "Gift, shadow and lived experience for Everyman: the product describes a constructive capacity as \"stays with the room\" and its distortion as \"Fits in with the group and keeps it in one piece.\". An inferred loop starts when the useful capacity feels at risk; the person might use the same capacity rigidly, briefly gain control or relief, then lose contact with the original purpose. In a concrete conversation ask what was said, whether the choice remained voluntary, and what actually followed. A healthy inversion keeps the constructive capacity and loosens the distortion; counterevidence includes a deliberate choice to stop or a real external constraint that explains the action.",
+            "sources": [
+              "atuned_src/engine/data/canon.js#ARCH:Everyman",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p4",
+            "title": "ATUNED crosswalk and falsification",
+            "finding": "ATUNED crosswalk and falsification for Everyman: the engine inventory key is arch:Everyman; ARCH associates Everyman with Root; that static metadata is separate from an observed person's traits and from any score. This draft contributes interpretation only and is neither wired into the shipped app nor owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "sources": [
+              "tools/records.js#inventory",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          }
+        ]
+      }
+    },
+    "arch:Innocent": {
+      "nm": "Innocent",
+      "reviewState": "draft",
+      "ownerApproved": false,
+      "sourceStatus": "inferred",
+      "sourceEvidence": [
+        {
+          "table": "ARCH",
+          "key": "Innocent",
+          "field": "d",
+          "quote": "Hears what was said exactly as it was said.",
+          "source": "atuned_src/engine/data/canon.js"
+        },
+        {
+          "table": "ARCH",
+          "key": "Innocent",
+          "field": "v",
+          "quote": "takes it at face value",
+          "source": "atuned_src/engine/data/canon.js"
+        }
+      ],
+      "d1": {
+        "definition": "Innocent is the engine's name for this entry. The actual recorded wording is \"Hears what was said exactly as it was said.\"; this is a source description inside this product, not an established clinical or astrological fact. The current archetype table also says \"takes it at face value\" and lists Crown. Archetype naming in the manuscript and product differs in places; this record follows the engine ID without silently treating other names as proven synonyms. The source status is inferred: only the quoted wording is directly attested.",
+        "provenance": [
+          {
+            "source": "atuned_src/engine/data/canon.js#ARCH:Innocent exact table excerpt: \"Hears what was said exactly as it was said.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L3569-L3570: \"Jungian Archetype Library · How the Blueprint Expresses Through Psychology\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L3580-L3580: \"Open wonder without naivety\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "Inference: the scenario and alternative explanation are drafted from the source wording, not attested personal facts.",
+            "class": "editorial-hypothesis"
+          }
+        ]
+      },
+      "d2": {
+        "opposite": "A healthy expression of Innocent retains the capacity to act as needed while taking in feedback and permitting a different strategy when circumstances require it."
+      },
+      "d3": {
+        "trigger": "Imagine an actual situation in which the recorded action \"Hears what was said exactly as it was said.\" would be tempting. Ask what happened just before the action and what the person wanted at that moment; neither the trigger nor the motive can be read from the label alone.",
+        "move": "One possible strategy is to act out the source wording \"Hears what was said exactly as it was said.\" when the observed situation calls for a choice. This is an inferred, testable description of conduct, not a statement that anybody does this.",
+        "payoff": "A plausible short-term benefit is relief, a sense of order, or progress. Which benefit is present must be asked of the person, not supplied by the model.",
+        "cost": "If repeated after it stops helping, that move could narrow choices or make communication harder. The cost is a hypothesis that an actual outcome can disprove.",
+        "scene": "For a concrete check, picture a meeting or conversation: a decision is due, and someone says or does something consistent with \"Hears what was said exactly as it was said.\". Record their exact words, the options available, the other person's response, and what changed afterwards. If those observations are absent, the scene is illustrative only and the record should not be applied to that person.",
+        "inversion": "At that choice point, pause, name the actual constraint, and choose one small response that expresses a healthy expression of innocent retains the capacity to act as needed while taking in feedback and permitting a different strategy when circumstances require it. Ask afterwards whether the action served the intended purpose and whether the other person experienced it differently.",
+        "counterexamples": [
+          {
+            "kind": "other-cause",
+            "text": "The same outward action could be a proportionate response to a real deadline, danger, or agreed role. Check the person's options and the outcome before treating this source label as the explanation."
+          }
+        ],
+        "neighbours": []
+      },
+      "d4": {
+        "recognition": [
+          "Does an observed event actually match the source wording \"Hears what was said exactly as it was said.\" rather than merely resembling the label Innocent?",
+          "Can the person choose a different response when the situation changes, and what happens when they do?"
+        ],
+        "disconfirmers": [
+          "In the next comparable situation, the person chooses a different response without pressure, and the predicted pattern does not recur even when the original cue is present.",
+          "The behavior appears only under a documented external requirement, and it stops when that requirement ends; an enduring internal pattern is not supported."
+        ],
+        "evidenceClass": {
+          "d1": "source-originated",
+          "d2": "editorial-hypothesis",
+          "d3": "editorial-hypothesis",
+          "d4": "editorial-hypothesis"
+        },
+        "researchPasses": [
+          {
+            "pass": "p1",
+            "title": "Historical identity and provenance",
+            "finding": "Historical and provenance read for Innocent: the available attestation is the current product table at atuned_src/engine/data/canon.js#ARCH:Innocent, which says exactly \"Hears what was said exactly as it was said.\". The current archetype table also says \"takes it at face value\" and lists Crown. Archetype naming in the manuscript and product differs in places; this record follows the engine ID without silently treating other names as proven synonyms. This entry therefore does not claim a founding date, a clinical origin, or a traditional doctrine that the source does not document. Treat the product's label as its own taxonomy. A name shared with a historical tradition does not establish that the table reproduces that tradition.",
+            "sources": [
+              "atuned_src/engine/data/canon.js#ARCH:Innocent",
+              "tools/records.js#inventory",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L3569-L3570: \"Jungian Archetype Library · How the Blueprint Expresses Through Psychology\"",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L3580-L3580: \"Open wonder without naivety\""
+            ],
+            "evidence": "source-originated"
+          },
+          {
+            "pass": "p2",
+            "title": "Symbolic and technical construction",
+            "finding": "Symbolic and technical construction for Innocent: ARCH associates Innocent with Crown; that static metadata is separate from an observed person's traits and from any score. No parentage or anatomy is inferred from the name. The recorded phrase \"Hears what was said exactly as it was said.\" is the field being interpreted, not a measured trait. The opposite used here, \"A healthy expression of Innocent retains the capacity to act as needed while taking in feedback and permitting a different strategy when circumstances require it.\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "sources": [
+              "atuned_src/engine/data/canon.js#ARCH:Innocent",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p3",
+            "title": "Gift, shadow and observable loop",
+            "finding": "Gift, shadow and lived experience for Innocent: the product describes a constructive capacity as \"takes it at face value\" and its distortion as \"Hears what was said exactly as it was said.\". An inferred loop starts when the useful capacity feels at risk; the person might use the same capacity rigidly, briefly gain control or relief, then lose contact with the original purpose. In a concrete conversation ask what was said, whether the choice remained voluntary, and what actually followed. A healthy inversion keeps the constructive capacity and loosens the distortion; counterevidence includes a deliberate choice to stop or a real external constraint that explains the action.",
+            "sources": [
+              "atuned_src/engine/data/canon.js#ARCH:Innocent",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p4",
+            "title": "ATUNED crosswalk and falsification",
+            "finding": "ATUNED crosswalk and falsification for Innocent: the engine inventory key is arch:Innocent; ARCH associates Innocent with Crown; that static metadata is separate from an observed person's traits and from any score. This draft contributes interpretation only and is neither wired into the shipped app nor owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "sources": [
+              "tools/records.js#inventory",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          }
+        ]
+      }
+    }
+  }
+}
