@@ -231,7 +231,10 @@ function srcModelBudget(month,left){
 function srcModelConsent(stored,by){
  if(!stored||typeof stored!=='object')return '';
  if(stored.c==='no')return 'no';
- if(stored.c==='yes'&&by&&stored.by===by)return 'yes';
+ /* Version 2 grants only the current redacted utterance. Local earlier entries
+    and outbound session/history context need separate, affirmative grants. */
+ if(stored.c==='yes'&&stored.v===2&&by&&stored.by===by&&stored.scopes&&
+    stored.scopes.utterance===true)return 'yes';
  return '';}
 
 /* A REPLY, OR NOT. Trimmed; the quotation marks a model sometimes wraps its
@@ -259,7 +262,7 @@ function srcModelTake(raw){
    read as what is actually true, that the device strips the name first and
    only the stripped words travel. */
 var SRC_MODEL_SAY={
- ask:function(by){return 'Source AI can answer in its own words by sending what you just said, without your name, to '+by+', where minimal data is passed through.';},
+ ask:function(by){return 'Source AI sends only what you just said, with your name removed, to '+by+' for a written reply; earlier entries stay here, words already sent cannot be recalled, and '+by+' handles them under its data policy.';},
  yes:'Send my words',
  no:'Keep them here',
  toggle:function(by){return 'Let '+by+' write Source AI’s replies';},

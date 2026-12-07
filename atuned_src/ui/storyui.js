@@ -2067,6 +2067,7 @@ function stOwn(){
    status('This browser would not save. The words you left in the Journal are on this page and not on your record.','fail');}
  if(ST_LISTEN||ST_WANT_LISTEN){ ST_WANT_LISTEN=false; ST_LISTEN=false; ST_LISTEN_T0=null; ST_LIVE='';
   try{ if(ST_REC)ST_REC.stop(); }catch(e){} stMicSilentDisarm(); stMicAnnounce(); }
+ if(typeof srcModelInvalidate==='function')srcModelInvalidate();
  ST_OWN=cur;
  srcVoiceReconcilePeer();
  srcChangeHistory(null);
@@ -3974,7 +3975,8 @@ function srcChatNote(cur){
    and never from a copy opened off disk (srcVoiceWhyNot, the voice's own
    rule, since the server refuses that origin for both). It carries nothing.
    ============================================================ */
-var SRC_MODEL={on:null, by:'', asking:false, n:0, told:{}, page:null};
+var SRC_MODEL={on:null, by:'', state:'unknown', asking:false, n:0, told:{}, page:null,
+ generation:0, probe:null, pending:null, failures:0, retryAt:0};
 /* devGet answers what the browser kept; a choice it would not keep lives on
    this page in SRC_MODEL.page and is read first (srcModelSet) */
 function srcModelStored(){return SRC_MODEL.page||(typeof devGet==='function'?devGet('srcModel'):null);}
@@ -3983,27 +3985,56 @@ function srcModelCappedNow(){
  return srcModelCapped(typeof devGet==='function'?devGet('srcModelMonth'):null,srcModelMonth(Date.now()));}
 function srcModelTell(k,line){
  if(SRC_MODEL.told[k])return; SRC_MODEL.told[k]=1; status(line,'fail');}
-function srcModelProbe(){
- if(SRC_MODEL.on!==null||SRC_MODEL.asking)return;
- var st=srcModelStored(); if(st&&st.c==='no')return;
+function srcModelInvalidate(){
+ SRC_MODEL.generation++;
+ if(SRC_MODEL.pending){SRC_MODEL.pending.abort();SRC_MODEL.pending=null;}
+ SRC_CHAT.forEach(function(row){if(row.w==='src'&&row.mp)row.mp=false;});
+ if(typeof srcVoiceReconcilePeer==='function')srcVoiceReconcilePeer();
+}
+if(typeof addEventListener==='function')addEventListener('pagehide',function(){srcModelInvalidate();});
+function srcModelProbe(force){
+ if(SRC_MODEL.asking)return SRC_MODEL.probe;
+ var st=srcModelStored(); if(st&&st.c==='no'){
+  SRC_MODEL.state='declined';return Promise.resolve(null);}
  if(srcVoiceWhyNot())return;
+ if(!force&&(SRC_MODEL.state==='ready'||SRC_MODEL.state==='configured-off'||
+  SRC_MODEL.state==='incompatible'||SRC_MODEL.state==='capped'||Date.now()<SRC_MODEL.retryAt))return;
+ if(SRC_MODEL.pending)srcModelInvalidate();
  SRC_MODEL.asking=true;
- authTalkState().then(function(r){
-  SRC_MODEL.asking=false; SRC_MODEL.on=!!r.on; SRC_MODEL.by=r.on?r.by:'';
+ SRC_MODEL.state='checking';
+ var generation=++SRC_MODEL.generation;
+ SRC_MODEL.probe=authTalkState().then(function(r){
+  SRC_MODEL.asking=false; SRC_MODEL.probe=null;
+  if(generation!==SRC_MODEL.generation)return;
+  if(r.on&&SRC_MODEL.by&&SRC_MODEL.by!==r.by)srcModelInvalidate();
+  SRC_MODEL.on=!!r.on; SRC_MODEL.by=r.on?r.by:''; SRC_MODEL.state=r.state;
+  if(r.state==='temporarily-unavailable'){
+   SRC_MODEL.failures=Math.min(6,SRC_MODEL.failures+1);
+   SRC_MODEL.retryAt=Date.now()+Math.min(30000,500*Math.pow(2,SRC_MODEL.failures-1))*(0.8+Math.random()*0.4);
+  }else{SRC_MODEL.failures=0;SRC_MODEL.retryAt=0;}
   /* a yes given while replies were on, and the server off now: said once */
-  if(!r.on&&st&&st.c==='yes')srcModelTell('off',SRC_MODEL_SAY.off);
-  srcPaint();});}
+  if(r.state==='configured-off'&&st&&st.c==='yes')srcModelTell('off',SRC_MODEL_SAY.off);
+  srcPaint();});
+ return SRC_MODEL.probe;}
+if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('online',function(){
+ if(SRC_MODEL.state==='temporarily-unavailable'){SRC_MODEL.retryAt=0;srcModelProbe();}});
 /* the person's answer, from the sentence's two buttons or the switch */
 function srcModelSet(yes){
  var by=SRC_MODEL.by; if(!by)return;
- var w=devSet('srcModel',{c:yes?'yes':'no', by:by, at:new Date().toISOString()});
+ srcModelInvalidate();
+ var choice={c:yes?'yes':'no',by:by,v:2,
+  scopes:{utterance:!!yes,session:false,localHistory:false,shareHistory:false},
+  at:new Date().toISOString()};
+ var w=devSet('srcModel',choice);
  if(!w.ok){
   /* not kept, so it holds for this page only, and the person is told; a
      yes that cannot be saved is still their yes for the page they gave it
      on, and the next page asks again, which is the true state */
-  SRC_MODEL.page={c:yes?'yes':'no', by:by};
+  SRC_MODEL.page=choice;
   status(SRC_MODEL_SAY.unsaved,'fail');
  }else{SRC_MODEL.page=null; status(yes?SRC_MODEL_SAY.saidYes(by):SRC_MODEL_SAY.saidNo,'ok');}
+ if(!yes)SRC_MODEL.state='declined';
+ else SRC_MODEL.state=SRC_MODEL.on?'ready':'unknown';
  srcPaint();}
 /* the sentence before the first turn that would leave, or the switch after,
    beside the history switch and under the same conditions */
@@ -4048,25 +4079,40 @@ function srcRowSay(cur){return cur&&!cur.mp?cur.q:'';}
 function srcModelAsk(cur,kind){
  var user=srcLatestUserTurn(); if(!user||!kind)return false;
  var ticket=srcPeerVoiceTicket(cur); if(!ticket)return false;
+ if(SRC_MODEL.state!=='ready'||srcModelConsentNow()!=='yes'||stSafe())return false;
+ var controller=new AbortController();
+ if(SRC_MODEL.pending)SRC_MODEL.pending.abort();
+ SRC_MODEL.pending=controller;
+ ticket.generation=SRC_MODEL.generation; ticket.by=SRC_MODEL.by;
+ ticket.session=authSession();
  var mt=++SRC_MODEL.n; cur.mt=mt; cur.mp=true; cur.mk=kind;
  var sent=srcModelStrip(user.t,srcModelWho(CURP,authSession()));
- authTalk(sent.text,kind).then(function(r){srcModelLand(ticket,mt,r);});
+ if(srcModelConsentNow()!=='yes'||ticket.generation!==SRC_MODEL.generation||
+    ticket.session!==authSession()||stSafe()){
+  cur.mp=false;SRC_MODEL.pending=null;return false;}
+ authTalk(sent.text,kind,controller.signal).then(function(r){
+  if(SRC_MODEL.pending===controller)SRC_MODEL.pending=null;
+  srcModelLand(ticket,mt,r);});
  return true;}
 function srcModelRow(mt){
  for(var i=SRC_CHAT.length-1;i>=0;i--)if(SRC_CHAT[i].w==='src'&&SRC_CHAT[i].mt===mt)return SRC_CHAT[i];
  return null;}
 function srcModelCurrent(ticket,row){
  var last=SRC_CHAT[SRC_CHAT.length-1];
- return ticket.owner===ST_OWN&&ticket.text===ST_TEXT&&ticket.user===srcLatestUserTurn()&&!stSafe()&&
+ return ticket.generation===SRC_MODEL.generation&&ticket.by===SRC_MODEL.by&&
+  SRC_MODEL.state==='ready'&&srcModelConsentNow()==='yes'&&ticket.session===authSession()&&
+  ticket.owner===ST_OWN&&ticket.text===ST_TEXT&&ticket.user===srcLatestUserTurn()&&!stSafe()&&
   last===row&&row.key===ticket.key;}
 function srcModelLand(ticket,mt,r){
  var row=srcModelRow(mt); if(!row)return;
  row.mp=false;
+ var current=srcModelCurrent(ticket,row);
+ if(!current)return;
  if(r.ok&&typeof r.left==='number')devSet('srcModelMonth',srcModelBudget(srcModelMonth(Date.now()),r.left));
- if(!r.ok&&r.code==='cap'){devSet('srcModelMonth',srcModelBudget(srcModelMonth(Date.now()),0)); srcModelTell('cap',SRC_MODEL_SAY.cap);}
- else if(!r.ok&&r.code==='off'){SRC_MODEL.on=false; srcModelTell('off',SRC_MODEL_SAY.off);}
- else if(!r.ok)srcModelTell('upstream',SRC_MODEL_SAY.upstream);
- var current=srcModelCurrent(ticket,row), line=r.ok?srcModelTake(r.line):'';
+ if(!r.ok&&r.code==='cap'){devSet('srcModelMonth',srcModelBudget(srcModelMonth(Date.now()),0)); SRC_MODEL.state='capped';srcModelTell('cap',SRC_MODEL_SAY.cap);}
+ else if(!r.ok&&r.code==='off'){SRC_MODEL.on=false;SRC_MODEL.state='configured-off';srcModelTell('off',SRC_MODEL_SAY.off);}
+ else if(!r.ok&&r.code!=='cancelled')srcModelTell('upstream',SRC_MODEL_SAY.upstream);
+ var line=r.ok?srcModelTake(r.line):'';
  if(r.ok&&!line)srcModelTell('upstream',SRC_MODEL_SAY.upstream);
  if(line&&current){
   /* THE KIND'S SHAPE, before the door. A lead is the model's words then
@@ -4079,7 +4125,7 @@ function srcModelLand(ticket,mt,r){
   /* THE STAGE 5 DOOR, the same one every marked line goes through, read
      against the same context the offline reply is (srcTalkCtx), and the
      whole line, joined, is what is read */
-  if(line&&srcLineOk(line,srcTalkCtx())){row.tq=row.q; row.q=line; row.mq=line;}
+  if(line&&srcLineOk(line,srcTalkCtx())){row.tq=row.q; row.q=line; row.mq=line;row.mg=ticket.generation;}
   else srcModelTell('held',SRC_MODEL_SAY.held);}
  if(!current)return;
  srcPaint();
@@ -7481,6 +7527,8 @@ function srcPeerVoiceCurrent(ticket){
  if(!ticket||ticket.owner!==ST_OWN||!stMine()||!ST_WANT_LISTEN||
     !STV.chat||ticket.text!==ST_TEXT||ticket.user!==srcLatestUserTurn()||stSafe())return false;
  var row=SRC_CHAT[SRC_CHAT.length-1];
+ if(row&&row.mg&&(
+  row.mg!==SRC_MODEL.generation||SRC_MODEL.state!=='ready'||srcModelConsentNow()!=='yes'))return false;
  return !!row&&row.w==='src'&&row.key===ticket.key&&row.q===ticket.q;
 }
 /* Stop only the stale conversational playback, without invalidating a newer

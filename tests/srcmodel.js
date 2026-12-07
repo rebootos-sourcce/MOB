@@ -158,9 +158,13 @@ ok(leadOf('Afraid in the car.','')==='','a lead with no question of the app\'s w
 
 g('CONSENT');
 ok(srcModelConsent(null,'Anthropic')==='','nothing stored is not a yes');
-ok(srcModelConsent({c:'yes',by:'Anthropic'},'Anthropic')==='yes','a yes to this company');
-ok(srcModelConsent({c:'yes',by:'Anthropic'},'OpenAI')==='','a yes to one company is a yes to another');
-ok(srcModelConsent({c:'yes',by:'Anthropic'},'')==='','a yes stands while the server has named nobody');
+const scoped={c:'yes',by:'Anthropic',v:2,scopes:{utterance:true,session:false,localHistory:false,shareHistory:false}};
+ok(srcModelConsent(scoped,'Anthropic')==='yes','a scoped yes to this company');
+ok(srcModelConsent(scoped,'OpenAI')==='','a yes to one company is a yes to another');
+ok(srcModelConsent(scoped,'')==='','a yes stands while the server has named nobody');
+ok(srcModelConsent({c:'yes',by:'Anthropic'},'Anthropic')==='','the earlier unversioned consent cannot authorize this scope');
+ok(srcModelConsent({...scoped,v:1},'Anthropic')==='','an old consent version cannot authorize a new send');
+ok(srcModelConsent({...scoped,scopes:{utterance:false}},'Anthropic')==='','a session grant cannot stand in for utterance permission');
 ok(srcModelConsent({c:'no',by:'Anthropic'},'OpenAI')==='no','a no became a question again');
 ok(srcModelConsent({c:'maybe'},'Anthropic')==='','an unknown answer was read as one');
 ok(srcModelConsent('yes','Anthropic')==='','a bare string was read as a yes');
