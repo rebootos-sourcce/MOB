@@ -1,5 +1,6 @@
 {
   "about": [
+    "Raised 7 December: srcmodelpage 117 to 124, actual browser run 47928879589/job 147011575999 at 9e1b15de8f5d3db0046dd6c588cba876f4e40e26: 124 passed, 0 failed. Seven new peer audio cancellation assertions passed; only test-count floor failed. No test reduced.",
     "Raised 7 December: srcmodelpage 108 to 117, CR-06 canonical run 47885364753/job 146860916690 at fe935c72b9565c35ded502f1954db6f1bec57e6e: 117 passed, 0 failed, nine added synthetic media host streaming checks. Only registry growth failed; no test reduced.",
     "Raised 7 December: srcmodelpage 97 to 108, actual canonical run 47869628106/job 146805254403 at 55d184f12b8cc9ad838f1a4732976795033b4230: 108 passed, 0 failed; recovery routing, scoped history, and consent regressions. Existing floor gate correctly rejects unregistered growth.",
     "Raised 7 December: srctalk2 46 to 77, actual canonical run 47869628106/job 146805254403 at 55d184f12b8cc9ad838f1a4732976795033b4230: 77 passed, 0 failed; recovery routing, scoped history, and consent regressions. Existing floor gate correctly rejects unregistered growth.",
@@ -308,7 +309,7 @@
     "insharm": 40,
     "srcmodel": 145,
     "srctalk2": 77,
-    "srcmodelpage": 117,
+    "srcmodelpage": 124,
     "cqai009": 10,
     "haptics": 27
   },
