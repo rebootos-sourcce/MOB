@@ -273,6 +273,12 @@ jobs:
       # catches failing.
       - name: the smarter conversation layer, the device half
         run: node tests/srctalk2.js 2>&1 | tee "$RUNNER_TEMP/gates/srctalk2.log"
+      - name: CQAI-007 model reply safety and style boundary
+        run: node tests/cqai007.js 2>&1 | tee "$RUNNER_TEMP/gates/cqai007.log"
+      - name: CQAI-008 shared Source identity
+        run: node tests/cqai008.js 2>&1 | tee "$RUNNER_TEMP/gates/cqai008.log"
+      - name: CQAI-010 shared Journal and Insight route
+        run: node tests/cqai010.js 2>&1 | tee "$RUNNER_TEMP/gates/cqai010.log"
       # Read-only capability diagnostic; fixed scenarios are not human quality ratings.
       - name: SOURCE peer capability diagnostic
         run: node tests/source-peer-capability.js
