@@ -155,5 +155,5 @@ function knownBadSummary(samples) {
   console.log('\n  ok    no page error,', errs.length);
 
   await browser.close();
-  console.log('\n===== CQAI-009 10/10 checks passed =====');
+  console.log('\n===== 10 passed, 0 failed =====');
 })();
