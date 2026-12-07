@@ -73,6 +73,7 @@ engine/voice_intelligence.js
 engine/source_evidence_bus.js
 engine/qcheck.js
 engine/srcmodel.js
+engine/srctalk2.js
 engine/safe.js
 engine/astro.js
 engine/birth.js
@@ -131,6 +132,7 @@ ui/daily.js
 ui/analytics.js
 ui/avdials.js
 ui/avatarui.js
+ui/avmask.js
 ui/avharm.js
 ui/intakeui.js
 ui/release.js

@@ -82,6 +82,7 @@ function authSession(){
 function authKeep(s){
  var changed=AUTH_S!==s||!s;
  AUTH_S=s; AUTH_READ=true;
+ if(changed&&typeof srcModelInvalidate==='function')srcModelInvalidate();
  /* A local Source history opt-in belongs to the session that made it.
     Do not carry it into sign-in, sign-out or a replacement session. */
  if(changed&&typeof srcChangeHistory==='function')srcChangeHistory(null);
@@ -424,12 +425,18 @@ function profileSyncStop(){
    base is the host the path is appended to, AUTH_API unless a caller names
    another: the feedback relay is on the site's own host and not the Worker's,
    and a second fetch for it would be a second seam. */
-function authCall(method,path,body,token,blob,base,extraHeaders,wait){
+function authCall(method,path,body,token,blob,base,extraHeaders,wait,abortSignal){
  return new Promise(function(done){
-  var ctl=null, timer=null, over=false;
-  var end=function(r){ if(over)return; over=true; clearTimeout(timer); done(r); };
+  var ctl=null, timer=null, over=false, onAbort=null;
+  var end=function(r){ if(over)return; over=true; clearTimeout(timer);
+   if(abortSignal&&onAbort)abortSignal.removeEventListener('abort',onAbort); done(r); };
   if(typeof fetch!=='function'){ end({ok:false, status:0, body:null}); return; }
   try{ ctl=new AbortController(); }catch(e){ ctl=null; }
+  if(abortSignal){
+   onAbort=function(){if(ctl)try{ctl.abort();}catch(e){} end({ok:false,status:0,body:null,cancelled:true});};
+   if(abortSignal.aborted){onAbort();return;}
+   abortSignal.addEventListener('abort',onAbort,{once:true});
+  }
   timer=setTimeout(function(){
    if(ctl)try{ ctl.abort(); }catch(e){}
    end({ok:false, status:0, body:null, late:true}); },wait||AUTH_WAIT_MS);
@@ -981,19 +988,63 @@ function authVoice(text,style,voice){
    server answered. */
 var AUTH_TALK_WAIT_MS=11000;
 function authTalkState(){
- return authCall('GET','/v1/talk',null,null,false,undefined,undefined,AUTH_TALK_WAIT_MS).then(function(r){
+ return authCall('GET','/v2/talk/capabilities',null,null,false,undefined,undefined,AUTH_TALK_WAIT_MS).then(function(r){
+  if(r.status===404)return authCall('GET','/v1/talk',null,null,false,undefined,undefined,AUTH_TALK_WAIT_MS)
+   .then(function(old){var v1=authTalkStateV1(old);
+    /* A v1 Worker cannot enforce a provider match at dispatch. Stay local. */
+    return v1.on?{ok:true,on:false,by:'',state:'incompatible',version:1,legacy:true}:v1;});
+  var b=r.body;
+  /* v2ready names only whether the conversation route itself may be called
+     (reboot-os talkCapabilities, b.v2.state), never v1's own readiness: a
+     server with v1 on and v2 still configured-off answers v2ready false,
+     and srcModelAsk falls back to the v1 call it has always made. */
+  if(r.ok&&b&&b.version===2&&b.v1&&b.v1.state==='ready'&&
+     typeof b.provider==='string'&&b.provider)return {ok:true,on:true,by:b.provider,state:'ready',version:2,
+   v2ready:!!(b.v2&&b.v2.state==='ready')};
+  if(r.ok&&b&&b.version===2&&b.v1&&b.v1.state==='configured-off')
+   return {ok:true,on:false,by:'',state:'configured-off',version:2,v2ready:false};
+  return {ok:false,on:false,by:'',state:r.late||!r.status||r.status>=500&&r.status!==503?
+   'temporarily-unavailable':r.status===429?'capped':r.status===503?'configured-off':'incompatible',
+   version:0,status:r.status||0,v2ready:false};
+ });}
+function authTalkStateV1(r){
   var b=r&&r.body;
-  if(r.ok&&b&&b.on===true&&typeof b.by==='string'&&b.by)return {ok:true, on:true, by:b.by};
-  return {ok:!!r.ok, on:false, by:''};});}
+  if(r.ok&&b&&b.on===true&&typeof b.by==='string'&&b.by)
+   return {ok:true,on:true,by:b.by,state:'ready',version:1};
+  var state=r.late?'temporarily-unavailable':!r.status?'temporarily-unavailable':
+   r.status===404?'incompatible':r.status===429?'capped':
+   r.status>=500&&r.status!==503?'temporarily-unavailable':
+   r.ok&&b&&b.on===false?'configured-off':r.status===503?'configured-off':'incompatible';
+  return {ok:!!r.ok,on:false,by:'',state:state,version:0,status:r.status||0};}
 /* kind is one of the three engine/srcmodel.js names (srcModelKind), which
    picks one of the server's own fixed instructions and shapes nothing else;
    a server from before it ignores the field and answers as a said back turn */
-function authTalk(text,kind){
- var b={text:String(text||''), kind:String(kind||'say'), device:authVoiceDevice()};
- return authCall('POST','/v1/talk/reply',b,null,false,undefined,undefined,AUTH_TALK_WAIT_MS).then(function(r){
+function authTalk(text,kind,abortSignal,provider){
+ var b={text:String(text||''), kind:String(kind||'say'), device:authVoiceDevice(),
+  provider:String(provider||''), consentVersion:2};
+ return authCall('POST','/v1/talk/reply',b,null,false,undefined,undefined,AUTH_TALK_WAIT_MS,abortSignal).then(function(r){
   var j=r&&r.body;
   if(r.ok&&j&&typeof j.line==='string')return {ok:true, line:j.line, left:typeof j.left==='number'?j.left:null};
-  return {ok:false, status:r.status, code:(j&&typeof j.code==='string')?j.code:(r.status?'upstream':'net')};});}
+  return {ok:false, status:r.status, code:r.cancelled?'cancelled':r.late?'timeout':
+   (j&&typeof j.code==='string')?j.code:r.status===429?'cap':r.status===503?'off':
+   r.status===404?'incompatible':r.status?'upstream':'net'};});}
+/* CQAI-006. act is one of engine/srctalk2.js's srcModelAct names; recent is
+   engine/srctalk2.js's srcTalkRecent, already redacted per entry, or [] when
+   the session-scope grant (srcModelConsentSession) is not standing -- sent
+   either way, since an empty list and no field name the same thing to the
+   route (reboot-os src/talk.js), and always sending the field keeps one
+   shape rather than two. Same answer shape as authTalk, plus act, so a
+   caller does not need to know which version answered it. */
+function authTalk2(text,act,recent,abortSignal,provider){
+ var b={text:String(text||''), act:String(act||'say'), device:authVoiceDevice(),
+  recent:Array.isArray(recent)?recent:[], provider:String(provider||''), consentVersion:2};
+ return authCall('POST','/v2/talk/reply',b,null,false,undefined,undefined,AUTH_TALK_WAIT_MS,abortSignal).then(function(r){
+  var j=r&&r.body;
+  if(r.ok&&j&&j.version===2&&typeof j.text==='string')
+   return {ok:true, line:j.text, left:typeof j.left==='number'?j.left:null, act:j.act};
+  return {ok:false, status:r.status, code:r.cancelled?'cancelled':r.late?'timeout':
+   (j&&typeof j.code==='string')?j.code:r.status===429?'cap':r.status===503?'off':
+   r.status===404?'incompatible':r.status?'upstream':'net'};});}
 /* MANAGE BILLING, the second half of the same seam. The server asks Stripe for a Customer
    Portal session for this account's own customer and hands back its URL, and that page is
    where a plan is moved, a card replaced or a plan stopped. Nothing is sent but the session:

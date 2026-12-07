@@ -10288,6 +10288,10 @@ var UNPACK_BASE={
     gains "you grow into" and the point, and GLOSS now opens on the same words.
     tests/unpack.js holds the two places to one sentence. */
  'mask':'A mask is a way of showing up that you grow into, such as Child or Teen, read from the charge held at the points it speaks from.',
+ /* the Mask section of the Avatar's left rail, 6 December (ui/avmask.js) */
+ 'mask charge':'A mask\'s charge is how much of the most it can carry is held now at the points it is worn over.',
+ 'mask stories':'Each lit square on a mask is one story you wrote that landed at the points it is worn over and still carries.',
+ 'lead mask':'Lead is the mask carrying the most charge across your whole field right now, whichever mask you have picked.',
  /* THE PAYWALL'S SEVENTH RING HAD NO ENTRY HERE, so pwMean (ui/paywall.js)
     fell back to SIGHT's own lock sentence (engine/plan.js, the 'reg' row)
     while the other six rings (saboteur, complex, hyper complex, super
@@ -38403,8 +38407,20 @@ function srcModelBudget(month,left){
 function srcModelConsent(stored,by){
  if(!stored||typeof stored!=='object')return '';
  if(stored.c==='no')return 'no';
- if(stored.c==='yes'&&by&&stored.by===by)return 'yes';
+ /* Version 2 grants only the current redacted utterance. Local earlier entries
+    and outbound session/history context need separate, affirmative grants. */
+ if(stored.c==='yes'&&stored.v===2&&by&&stored.by===by&&stored.scopes&&
+    stored.scopes.utterance===true)return 'yes';
  return '';}
+/* THE SECOND GRANT, CQAI-003's own separation of scopes. A yes to the first
+   sentence (srcModelConsent) is a yes to the current turn alone; sending the
+   turns before it is new data leaving the device that sentence never named,
+   so it stays off until its own switch is on, under the same utterance yes
+   (a session grant with no utterance grant is not a grant: revoking the
+   first silently revokes the second too, never leaving a stale 'session' on
+   its own). Answers true only on an unambiguous yes to both. */
+function srcModelConsentSession(stored,by){
+ return srcModelConsent(stored,by)==='yes'&&!!stored&&!!stored.scopes&&stored.scopes.session===true;}
 
 /* A REPLY, OR NOT. Trimmed; the quotation marks a model sometimes wraps its
    answer in come off; a dash used as punctuation becomes a comma, since this
@@ -38431,18 +38447,124 @@ function srcModelTake(raw){
    read as what is actually true, that the device strips the name first and
    only the stripped words travel. */
 var SRC_MODEL_SAY={
- ask:function(by){return 'Source AI can answer in its own words by sending what you just said, without your name, to '+by+', where minimal data is passed through.';},
+ ask:function(by){return 'Source AI sends only what you just said, with your name removed, to '+by+' for a written reply; earlier entries stay here, words already sent cannot be recalled, and '+by+' handles them under its data policy.';},
  yes:'Send my words',
  no:'Keep them here',
  toggle:function(by){return 'Let '+by+' write Source AI’s replies';},
  saidYes:function(by){return 'Saved. Source AI’s replies are written by '+by+' now. Your name is taken out before anything is sent.';},
  saidNo:'Saved. Source AI’s replies stay on this device.',
+ /* THE SECOND YES, CQAI-003. Off by default, asked for only once the first
+    yes already stands, since a session grant means nothing on its own. */
+ session:function(by){return 'Also let '+by+' see the last few lines of this conversation, not just what you just said, so a reply can answer what you meant instead of only the newest line.';},
+ sessionOn:'Let the last few lines through',
+ sessionOff:'Keep it to one line at a time',
+ savedSessionYes:'Saved. The last few lines of this conversation go with each turn now.',
+ savedSessionNo:'Saved. Only the current line is sent, as before.',
  unsaved:'This browser would not save the choice, so it lasts until this page closes.',
  cap:'This month’s written replies are used up. Source AI answers from this device until the month turns.',
  upstream:'The written reply did not arrive. This reply is from this device.',
  held:'A written reply failed the line check. This reply is from this device.',
+ provider:'The reply provider changed. Source AI is answering from this device until you choose again.',
  off:'Written replies are switched off on the server. Source AI answers from this device.'
 };
+
+/* exported through engine/export.js, which loads after this file and assigns
+   module.exports whole, so an Object.assign here would be overwritten */
+/* ============================================================
+   THE CONVERSATION'S OWN SHAPE, HOST FREE. CQAI-004/005 of the Section 49
+   TDD addendum (2026-12-06), the owner's direct instruction on 7 December
+   to build the smarter conversation layer now. This file is the part of it
+   that can be proved headless (tests/srctalk2.js), the same split srcmodel.js
+   already keeps: no fetch, no store, pure functions of what the page hands
+   in.
+
+   WHAT WAS MISSING, C01 of the TDD's own audit. srcModelKind (srcmodel.js)
+   already classifies every turn into one of three buckets the model is told
+   (say, social, lead) from the richer move/act the engine and the Journal's
+   composer already compute (sourceai.js's move: safe, open, pass, listen,
+   ask, vent; storyui.js's finer act on top of it: greet, thanks, bye, sorry,
+   check, shift, brief, clarify, decline_advice, decline_question,
+   listen_pause, listen_resume). v1's three buckets were never wrong, just
+   coarser than what the page already knows turn by turn.
+
+     srcModelAct    the same facts srcModelKind already reads (srcmodel.js's
+                    own o shape), mapped instead onto the richer act a v2
+                    reply is told, so a clarification is not held to the
+                    same budget as a plain said-back line
+     srcTalkTurn    one row of the thread, reduced to {speaker, text}: 'me'
+                    is Source AI's own earlier line, 'them' is the person's.
+                    Reused from srcModelStrip's own placeholder contract: a
+                    row already redacted once (it is the stripped text that
+                    went out, never the raw text SRC_CHAT keeps for the
+                    screen) is never un-redacted here.
+     srcTalkRecent  up to srcTalkRecentMax rows, oldest first, newest turn
+                    excluded (the current turn travels separately, exactly
+                    as v1's text does), each one already run through
+                    srcModelStrip with the same who the current turn uses
+
+   WHOSE CONSENT THIS NEEDS, AND WHY IT IS A SECOND YES. srcModelConsent
+   (srcmodel.js) grants scopes.utterance only: the current turn, nothing
+   before it, name removed first. Sending the turns before it is new data
+   leaving the device that a yes to that sentence never covered (CQAI-003,
+   the TDD's own separation of consent scopes), so it is its own grant,
+   scopes.session, off by default and asked for on its own, never implied by
+   the first yes and cleared the moment either one is revoked.
+   ============================================================ */
+
+/* same three letters srcModelKind already sorts into 'social' (srcmodel.js,
+   SRC_MODEL_SOCIAL), kept here so one list is not retyped as two */
+var SRC_TALK_LISTEN_ACTS=['decline_advice','decline_question','listen_pause','listen_resume','brief','clarify'];
+/* THE ACT A V2 REPLY IS TOLD, from exactly the facts srcModelKind already
+   reads (srcmodel.js's o shape: {said, reflect, move, act, ...}). Where
+   srcModelKind would answer 'say', 'social' or 'lead', this answers the
+   finer act underneath it; where srcModelKind answers '' (the turn stays
+   offline), this is never asked, srcModelEligible having already refused
+   it first. Answers 'say' for anything it does not recognise, the same
+   safe default talkSystem2 falls back to on the server. */
+function srcModelAct(o){
+ o=o||{};
+ if(!o.said||o.reflect)return 'say';
+ if(o.move==='vent')return 'vent';
+ if(o.move==='pass')return 'decline_question';
+ if(o.move==='ask'&&!o.act)return 'lead';
+ if(o.move!=='listen')return 'say';
+ if(SRC_MODEL_SOCIAL.indexOf(o.act)>=0)return o.act;
+ if(SRC_TALK_LISTEN_ACTS.indexOf(o.act)>=0)return o.act;
+ return 'say';}
+
+/* the longest window a v2 call carries, mirrored against the server's own
+   TALK_RECENT_MAX (reboot-os src/talk.js) so a longer window is trimmed on
+   the device rather than refused by the server after it was already built */
+var SRC_TALK_RECENT_MAX=8;
+/* one SRC_CHAT row, reduced and already redacted. 'me' row (a person's own
+   turn, storyui.js's own naming) becomes speaker 'them': from the model's
+   side, the person speaking is always "they". A 'src' row (Source AI's own
+   line) becomes speaker 'me': the model is told what it itself said. who is
+   srcModelWho's shape, the same name/email/id list the current turn strips
+   against, so an earlier turn is never left carrying what the current one
+   would have had taken out. Answers null for a row with nothing sendable:
+   an empty line, or one srcModelStrip could not turn into text. */
+function srcTalkTurn(row,who){
+ if(!row)return null;
+ var speaker=row.w==='me'?'them':row.w==='src'?'me':null;
+ var raw=row.w==='me'?row.t:row.q;
+ if(!speaker||typeof raw!=='string'||!raw.trim())return null;
+ var s=srcModelStrip(raw,who);
+ if(!s.text.trim())return null;
+ return {speaker:speaker, text:s.text};}
+/* up to max rows immediately before cur in chat (chat is SRC_CHAT itself or
+   a test's own stand-in array), oldest first, cur excluded: cur's own text
+   is the current turn and travels separately. A row that reduces to nothing
+   sendable (srcTalkTurn above) is left out rather than sent empty, so the
+   window can hold fewer than max real turns without a gap in it. */
+function srcTalkRecent(chat,cur,who,max){
+ max=typeof max==='number'&&max>=0?max:SRC_TALK_RECENT_MAX;
+ if(!max||!Array.isArray(chat))return [];
+ var i=chat.indexOf(cur), upto=i>=0?i:chat.length, out=[];
+ for(var k=0;k<upto;k++){
+  var t=srcTalkTurn(chat[k],who);
+  if(t)out.push(t);}
+ return out.slice(Math.max(0,out.length-max));}
 
 /* exported through engine/export.js, which loads after this file and assigns
    module.exports whole, so an Object.assign here would be overwritten */
@@ -44154,8 +44276,9 @@ if(typeof module!=='undefined'&&module.exports){
                  SRC_MODEL_WORD_NAMES:SRC_MODEL_WORD_NAMES, SRC_MODEL_SAY:SRC_MODEL_SAY, srcModelNameParts:srcModelNameParts,
                  srcModelWho:srcModelWho, srcModelStrip:srcModelStrip, srcModelEligible:srcModelEligible,
                  srcModelMonth:srcModelMonth, srcModelCapped:srcModelCapped, srcModelBudget:srcModelBudget,
-                 srcModelConsent:srcModelConsent, srcModelTake:srcModelTake,
+                 srcModelConsent:srcModelConsent, srcModelConsentSession:srcModelConsentSession, srcModelTake:srcModelTake,
                  srcModelKind:srcModelKind, srcModelLead:srcModelLead, SRC_MODEL_SOCIAL:SRC_MODEL_SOCIAL,
+                 srcModelAct:srcModelAct, srcTalkTurn:srcTalkTurn, srcTalkRecent:srcTalkRecent, SRC_TALK_RECENT_MAX:SRC_TALK_RECENT_MAX,
                  srcVetLine:srcVetLine, srcLineDeclined:srcLineDeclined, srcLineCanon:srcLineCanon, srcGoodLine:srcGoodLine,
                  SRC_LINE_KIND:SRC_LINE_KIND, SRC_LINE_RULE:SRC_LINE_RULE, SRC_LINE_ALL:SRC_LINE_ALL,
   /* insight */  insightRead:insightRead, insightRelease:insightRelease, insightResolve:insightResolve,

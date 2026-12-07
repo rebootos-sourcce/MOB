@@ -55,7 +55,7 @@ const booted = async p => {
   await p.waitForTimeout(120); };
 
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization, content-type', 'access-control-allow-methods': 'GET, POST, OPTIONS' };
-const TALK = /\.workers\.dev\/v1\/talk(\/reply)?$/;
+const TALK = /\.workers\.dev\/(?:v1\/talk(?:\/reply)?|v2\/talk\/capabilities)$/;
 const MODEL_LINE = 'Your jaw was tight all morning.';
 
 /* THE FAKE SERVER. state.on says what GET answers; state.reply is what POST
@@ -70,9 +70,19 @@ async function serve(cx, state) {
     const row = { method: r.method(), url: r.url(), auth: !!h.authorization, body: null };
     try { row.body = r.postData() ? JSON.parse(r.postData()) : null; } catch (e) { row.body = '?'; }
     state.got.push(row);
-    if (r.method() === 'GET')
-      return route.fulfill({ status: 200, headers: Object.assign({ 'content-type': 'application/json' }, CORS), body: JSON.stringify(state.on ? { on: true, by: 'Anthropic' } : { on: false }) });
-    const a = state.reply || { status: 200, body: { line: MODEL_LINE, left: 41 } };
+    if (r.method() === 'GET') {
+      if (state.v2old && /\/v2\//.test(r.url()))
+        return route.fulfill({status:404,headers:Object.assign({'content-type':'application/json'},CORS),body:'{}'});
+      const probe = state.probe || { status: 200, body: /\/v2\//.test(r.url()) ?
+        { version:2, apiRevision:'talk-capabilities-1', v1:{state:state.on?'ready':'configured-off'},
+          v2:{state:'configured-off'}, provider:state.on?(state.by||'Anthropic'):null, model:state.on?'mock-model':null } :
+        state.on ? { on: true, by: state.by || 'Anthropic' } : { on: false } };
+      if (probe.delay) await new Promise(res => setTimeout(res, probe.delay));
+      return route.fulfill({ status: probe.status, headers: Object.assign({ 'content-type': 'application/json' }, CORS), body: JSON.stringify(probe.body) });
+    }
+    const a = row.body && row.body.provider && row.body.provider !== (state.by || 'Anthropic')
+      ? { status: 409, body: { error: 'the provider changed', code: 'provider-changed' } }
+      : state.reply || { status: 200, body: { line: MODEL_LINE, left: 41 } };
     if (a.delay) await new Promise(res => setTimeout(res, a.delay));
     return route.fulfill({ status: a.status, headers: Object.assign({ 'content-type': 'application/json' }, CORS), body: JSON.stringify(a.body) });
   });
@@ -169,7 +179,8 @@ const said = p => p.evaluate(() => window.__st.slice());
     const p = await open(browser, st);
     await turn(p, 'My jaw was tight all morning.');
     const ask = await p.evaluate(() => { const e = document.querySelector('#srcmodelask'); return e ? e.textContent : ''; });
-    ok(/Anthropic/.test(ask) && /without your name/.test(ask), 'the one sentence names the company and the name: ' + JSON.stringify(ask));
+    ok(/Anthropic/.test(ask) && /your name removed/.test(ask) && /earlier entries stay here/.test(ask),
+      'the consent names the company, name removal and history boundary: ' + JSON.stringify(ask));
     ok(posts(st).length === 0, 'nothing is sent while the person has not answered: ' + posts(st).length);
     /* SEEN, NOT ONLY PRESENT. The first cut was in the document and hidden by
        the hero view's rule for #stsrc, and every check here passed because it
@@ -220,7 +231,9 @@ const said = p => p.evaluate(() => window.__st.slice());
     const sent = posts(st);
     ok(sent.length === 1, 'one turn sent: ' + sent.length);
     const b = sent[0] && sent[0].body;
-    ok(b && JSON.stringify(Object.keys(b).sort()) === '["device","kind","text"]', 'only the turn, its kind and the device code: ' + JSON.stringify(b && Object.keys(b)));
+    ok(b && JSON.stringify(Object.keys(b).sort()) === '["consentVersion","device","kind","provider","text"]',
+      'one turn and provider-bound consent: ' + JSON.stringify(b && Object.keys(b)));
+    ok(b && b.provider === 'Anthropic' && b.consentVersion === 2, 'dispatch binds the provider whose name was agreed');
     ok(b && b.kind === 'say', 'a said back turn goes as say: ' + JSON.stringify(b && b.kind));
     ok(b && !/lance|powell/i.test(b.text) && /\[name\]/.test(b.text), 'the name is taken out on the device: ' + JSON.stringify(b && b.text));
     ok(b && /my jaw was tight all morning/.test(b.text), 'and the rest of the turn is the person\'s own words');
@@ -330,6 +343,11 @@ const said = p => p.evaluate(() => window.__st.slice());
     const nPost = posts(st).length;
     await turn(p, 'It is still tight now.', 600);
     ok(posts(st).length === nPost, 'past the cap, the next turn is not sent at all: ' + (posts(st).length - nPost));
+    const monthProbeBefore = gets(st).length;
+    await p.evaluate(() => devSet('srcModelMonth', {month:'2000-01',left:0}));
+    await p.evaluate(() => srcModelProbe());
+    await p.waitForFunction(() => SRC_MODEL.state === 'ready');
+    ok(gets(st).length === monthProbeBefore + 1, 'a new UTC month rechecks availability without reload');
     /* the switch: a new month, a yes, then off again */
     await p.evaluate(() => devSet('srcModelMonth', null));
     st.reply = { status: 200, body: { line: MODEL_LINE, left: 10 } };
@@ -340,6 +358,118 @@ const said = p => p.evaluate(() => window.__st.slice());
     ok(posts(st).length === k, 'turned off at the switch, nothing is sent: ' + (posts(st).length - k));
     ok(await p.evaluate(() => devGet('srcModel').c === 'no'), 'and the switch wrote the no');
     ok(p.errs.length === 0, 'no page errors: ' + p.errs.join(' | '));
+    await p.cx.close();
+  }
+
+  console.log('\n=== TRANSIENT RECOVERY AND REVOKED PENDING REPLY ===');
+  {
+    const st = { on: true, probe: { status: 500, body: { error: 'synthetic disconnect' } } };
+    const p = await open(browser, st);
+    await turn(p, 'My jaw was tight all morning.');
+    ok(await p.evaluate(() => SRC_MODEL.state === 'temporarily-unavailable' && SRC_MODEL.on === false), 'a failed probe is recoverable on this same page');
+    ok(posts(st).length === 0, 'a transient failure never sends a turn');
+    st.probe = null;
+    await p.evaluate(() => { SRC_MODEL.retryAt = 0; srcModelProbe(); });
+    await p.waitForFunction(() => SRC_MODEL.state === 'ready');
+    ok(gets(st).length === 2, 'the next eligible probe reaches the recovered Worker once');
+    await p.evaluate(() => document.querySelector('#srcmodelyes').click());
+    st.reply = { status: 200, body: { line: MODEL_LINE, left: 40 }, delay: 1100 };
+    await turn(p, 'My jaw was tight again.', 100, false);
+    ok((await lastSrc(p)).mp && posts(st).length === 1, 'one approved request is pending');
+    await p.evaluate(() => srcModelSet(false));
+    await p.waitForTimeout(1300);
+    const old = await lastSrc(p);
+    ok(old && old.q !== MODEL_LINE && !old.mq && !old.mp, 'revoking before the response leaves the local reply in place');
+    ok(await p.evaluate(() => SRC_MODEL.state === 'declined' && srcModelConsentNow() === 'no'), 'revocation stays declined');
+    await turn(p, 'My jaw was tight at noon.', 300);
+    ok(posts(st).length === 1, 'a later turn after decline never spends another request');
+    ok(p.errs.length === 0, 'no page errors during recovery and revocation');
+    await p.cx.close();
+  }
+
+  console.log('\n=== PROVIDER CHANGE REQUIRES A NEW YES ===');
+  {
+    const st = { on: true };
+    const p = await open(browser, st);
+    await turn(p, 'My jaw was tight all morning.');
+    await p.evaluate(() => document.querySelector('#srcmodelyes').click());
+    st.by = 'OpenAI';
+    await p.evaluate(() => srcModelProbe(true));
+    await p.waitForFunction(() => SRC_MODEL.by === 'OpenAI');
+    ok(await p.evaluate(() => srcModelConsentNow() === ''), 'the former company consent is not transferred');
+    const before = posts(st).length;
+    await turn(p, 'My jaw was tight at work.', 300);
+    ok(posts(st).length === before, 'the new company sees no turn before its own consent');
+    ok(!!(await p.$('#srcmodelask')), 'the new provider has a visible consent question');
+    await p.cx.close();
+  }
+
+  console.log('\n=== OLD SERVER, CONFIGURED OFF, AND TIMEOUT RECOVERY ===');
+  {
+    const st = { on: true };
+    const p = await open(browser, st);
+    await turn(p, 'My jaw was tight all morning.');
+    await p.evaluate(() => document.querySelector('#srcmodelyes').click());
+    st.by = 'OpenAI';
+    await turn(p, 'My jaw was tight again.', 700);
+    const r = await lastSrc(p);
+    ok(posts(st).length === 1 && posts(st)[0].body.provider === 'Anthropic', 'request carries only the provider previously agreed');
+    ok(r && r.q && !r.mq && !r.mp, 'rejected provider change leaves the offline reply');
+    ok(await p.evaluate(() => SRC_MODEL.state === 'consent-required'), 'provider change requires a new consent');
+    await p.evaluate(() => srcModelProbe());
+    await p.waitForFunction(() => SRC_MODEL.by === 'OpenAI');
+    ok(!!(await p.$('#srcmodelask')), 'new provider is named before any further dispatch');
+    await p.cx.close();
+  }
+  {
+    const st = { on: false, probe: { status: 404, body: { error: 'missing route' } } };
+    const p = await open(browser, st);
+    await turn(p, 'My jaw was tight all morning.');
+    ok(await p.evaluate(() => SRC_MODEL.state === 'incompatible'), 'old Worker is identified as incompatible');
+    const count = gets(st).length;
+    await turn(p, 'My jaw was tight again.');
+    ok(gets(st).length === count, 'incompatible Worker is not polled on every turn');
+    st.probe = null; st.v2old = true; st.on = true;
+    const prior = gets(st).length;
+    await p.evaluate(() => srcModelProbe(true));
+    ok(await p.evaluate(() => SRC_MODEL.state === 'incompatible'), 'old Worker cannot enforce provider-bound consent');
+    ok(gets(st).length === prior + 2, 'version negotiation checks v2 then falls back to v1 once');
+    ok(posts(st).length === 0, 'an old Worker receives no billable request from the new client');
+    st.v2old = false;
+    st.probe = { status: 200, body: { version:2, v1:{state:'configured-off'}, provider:null } };
+    await p.evaluate(() => srcModelProbe(true));
+    ok(await p.evaluate(() => SRC_MODEL.state === 'configured-off'), 'off is distinct from an old route');
+    st.probe = null; st.on = true;
+    await p.evaluate(() => srcModelProbe(true));
+    ok(await p.evaluate(() => SRC_MODEL.state === 'ready'), 'explicit refresh discovers that the server is back on');
+    st.probe = { status: 200, body: { version:2, v1:{state:'ready'}, provider:'Anthropic' }, delay: 150 };
+    await p.evaluate(() => { AUTH_TALK_WAIT_MS = 30; return srcModelProbe(true); });
+    await p.waitForTimeout(200);
+    ok(await p.evaluate(() => SRC_MODEL.state === 'temporarily-unavailable'), 'timed out probe is transient, not permanently off');
+    st.probe = null;
+    await p.evaluate(() => { SRC_MODEL.retryAt = 0; AUTH_TALK_WAIT_MS = 11000; srcModelProbe(); });
+    await p.waitForFunction(() => SRC_MODEL.state === 'ready');
+    ok(await p.evaluate(() => SRC_MODEL.state === 'ready'), 'timeout recovers without reloading');
+    ok(posts(st).length === 0, 'all readiness checks make zero billable reply requests');
+    await p.cx.close();
+  }
+
+  console.log('\n=== SIGN-OUT AND RECORD SWITCH INVALIDATE IN-FLIGHT WORDS ===');
+  for (const change of ['sign-out', 'record-switch']) {
+    const st = { on:true, reply:{status:200, body:{line:MODEL_LINE,left:21}, delay:900} };
+    const p = await open(browser, st);
+    await turn(p, 'I was afraid at work today.');
+    await p.evaluate(() => document.querySelector('#srcmodelyes').click());
+    await turn(p, 'My jaw was tight again.', 100, false);
+    const before = await p.evaluate(() => SRC_MODEL.generation);
+    if (change === 'sign-out') await p.evaluate(() => authKeep(null));
+    else await p.evaluate(() => { CURP = Object.assign({}, CURP); stOwn(); });
+    await p.waitForTimeout(1050);
+    ok(await p.evaluate(x => SRC_MODEL.generation > x, before), change+' invalidates the pending generation');
+    ok(await p.evaluate(() => !SRC_CHAT.some(r => r.mp || r.mq === 'Your jaw was tight all morning.')),
+      change+' cannot paint a stale model response');
+    ok(posts(st).length === 1, change+' does not retry the billable request');
+    ok(p.errs.length === 0, change+' causes no page error');
     await p.cx.close();
   }
 

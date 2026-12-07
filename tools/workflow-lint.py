@@ -157,6 +157,13 @@ BROWSER = {
 # record moves the Whole, one CQ point a level, the Imprints avatar sort, and
 # Complete on the monthly look. Wired the day it lands.
     'avstage3c': ('node tests/avstage3c.js', 20),
+# the Avatar and the masks on one stage, 6 December (tests/avstage.js): the
+# figure left of the masks with no pill to swap one for the other, the left
+# rail's Point and Mask detail, the right rail's Summary, Release and Become,
+# and the four Energy dials. Orphaned at first the same way avatarwhole was;
+# wired into deploy.yml's gates-report matrix the same round this registry
+# entry lands.
+    'avstage': ('node tests/avstage.js', 20),
     'release-percent': ('node tests/release-percent.js', 20),
     'unpack':        ('node tests/unpack.js', 20),
     'recordlink':    ('node tests/recordlink.js', 20),

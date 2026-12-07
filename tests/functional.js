@@ -6091,9 +6091,19 @@ const kh=await page.evaluate(async()=>{
  o.rings=host.querySelectorAll('.avh [data-avsat]').length;
  o.prose=!!$('.avs-story');
  /* since round LO the menu sits under the ring and the two boxes take the
-    ring's two sides, so what the ring must out measure is either column */
+    ring's two sides, so what the ring must out measure is either column.
+    NOT SINCE 6 DECEMBER: his one stage layout puts the figure and the masks
+    in two even halves of one frame (avHero, ui/avatarui.js), and the two
+    boxes moved to the work row under it. This kept comparing the ring with
+    those boxes, and at 1600 with both rails open the work row stands two
+    across, so a box measured 430 against a ring of 405 that filled its half
+    to the pixel: the check failed on a ring that could not be larger
+    without breaking the even halves he ruled. KH's "the majority of the
+    space" now reads as the ring filling its own half and out measuring
+    what stands beside it, the mask hero. */
  o.hero=$('.avh').getBoundingClientRect().width;
- o.menu=Math.max(...[...host.querySelectorAll('.avh-side')].map(x=>x.getBoundingClientRect().width));
+ o.half=$('.avs-fighalf').getBoundingClientRect().width;
+ o.menu=Math.max(...[...host.querySelectorAll('.avmk-hero')].map(x=>x.getBoundingClientRect().width));
  o.tags=[...host.querySelectorAll('[data-avtag]')].map(x=>x.dataset.avtag);
  o.charge=avLexOf('Heart','Charge');
  $('[data-avtagadd]').click();
@@ -6133,7 +6143,8 @@ const kh=await page.evaluate(async()=>{
    carries no lede element rather than one line held constant. */
 ok(kh.lede===undefined,'Becoming carries no lede any more, round LV, got '+kh.lede);
 ok(kh.rings===7&&!kh.prose,'seven rings to select, and no seat prose, got '+kh.rings+' rings, prose '+kh.prose);
-ok(kh.hero>kh.menu,'the ring takes more of the row than either column beside it, '+Math.round(kh.hero)+' against '+Math.round(kh.menu));
+ok(kh.menu>0&&kh.hero>=kh.half-1&&kh.hero>kh.menu,'the ring fills its half of the stage and out measures the mask hero beside it, ring '
+ +Math.round(kh.hero)+' in a half of '+Math.round(kh.half)+', mask hero '+Math.round(kh.menu));
 ok(kh.tags.includes('Sad')&&kh.tags.includes('Happy')&&kh.tags.includes('Rejection'),
  'the found tags are the fetter, its replacement state and the fetter the words named, got '+JSON.stringify(kh.tags));
 ok(!kh.tags.includes('Martyrdom')&&!kh.tags.includes('Separation'),

@@ -14730,8 +14730,11 @@ g('COV-06 · the four fast module suites run from here, and srcmodel and qrgen a
  ok(!/Mary|Ann|Lee|mal@|mary@|p_abcdef123|5551234567/.test(st.text),'every name part, both emails, the id and the long number are taken out: '+st.text);
  ok(st.removed>=7&&st.text.indexOf(E.SRC_MODEL_PH.name)>=0&&st.text.indexOf(E.SRC_MODEL_PH.email)>=0,'and each is replaced by its placeholder, '+st.removed+' removed');
  ok(E.srcModelStrip('I keep checking every detail.',who).removed===0,'words with no name in them leave untouched');
- ok(E.srcModelConsent({c:'yes',by:'Acme'},'Acme')==='yes'&&E.srcModelConsent({c:'yes',by:'Acme'},'Other')===''&&E.srcModelConsent({c:'no',by:'Acme'},'Other')==='no'&&E.srcModelConsent(null,'Acme')==='',
-  'a yes is a yes to the named company only; a no stays a no whoever is named');
+ const scope={c:'yes',by:'Acme',v:2,scopes:{utterance:true,session:false,localHistory:false,shareHistory:false}};
+ ok(E.srcModelConsent(scope,'Acme')==='yes'&&E.srcModelConsent(scope,'Other')===''&&
+    E.srcModelConsent({c:'yes',by:'Acme'},'Acme')===''&&
+    E.srcModelConsent({c:'no',by:'Acme'},'Other')==='no'&&E.srcModelConsent(null,'Acme')==='',
+  'only a scoped current version yes reaches its named company; a no stays a no');
  const base={consent:'yes',on:true,said:true,move:'listen',text:'I am afraid.'};
  ok(E.srcModelEligible(base)===''&&E.srcModelEligible(Object.assign({},base,{consent:''}))==='consent'&&E.srcModelEligible(Object.assign({},base,{safe:true}))==='safe'
   &&E.srcModelEligible(Object.assign({},base,{example:true}))==='example'&&E.srcModelEligible(Object.assign({},base,{capped:true}))==='cap'&&E.srcModelEligible(Object.assign({},base,{text:'  '}))==='empty',
