@@ -236,6 +236,15 @@ function srcModelConsent(stored,by){
  if(stored.c==='yes'&&stored.v===2&&by&&stored.by===by&&stored.scopes&&
     stored.scopes.utterance===true)return 'yes';
  return '';}
+/* THE SECOND GRANT, CQAI-003's own separation of scopes. A yes to the first
+   sentence (srcModelConsent) is a yes to the current turn alone; sending the
+   turns before it is new data leaving the device that sentence never named,
+   so it stays off until its own switch is on, under the same utterance yes
+   (a session grant with no utterance grant is not a grant: revoking the
+   first silently revokes the second too, never leaving a stale 'session' on
+   its own). Answers true only on an unambiguous yes to both. */
+function srcModelConsentSession(stored,by){
+ return srcModelConsent(stored,by)==='yes'&&!!stored&&!!stored.scopes&&stored.scopes.session===true;}
 
 /* A REPLY, OR NOT. Trimmed; the quotation marks a model sometimes wraps its
    answer in come off; a dash used as punctuation becomes a comma, since this
@@ -268,6 +277,13 @@ var SRC_MODEL_SAY={
  toggle:function(by){return 'Let '+by+' write Source AI’s replies';},
  saidYes:function(by){return 'Saved. Source AI’s replies are written by '+by+' now. Your name is taken out before anything is sent.';},
  saidNo:'Saved. Source AI’s replies stay on this device.',
+ /* THE SECOND YES, CQAI-003. Off by default, asked for only once the first
+    yes already stands, since a session grant means nothing on its own. */
+ session:function(by){return 'Also let '+by+' see the last few lines of this conversation, not just what you just said, so a reply can answer what you meant instead of only the newest line.';},
+ sessionOn:'Let the last few lines through',
+ sessionOff:'Keep it to one line at a time',
+ savedSessionYes:'Saved. The last few lines of this conversation go with each turn now.',
+ savedSessionNo:'Saved. Only the current line is sent, as before.',
  unsaved:'This browser would not save the choice, so it lasts until this page closes.',
  cap:'This month’s written replies are used up. Source AI answers from this device until the month turns.',
  upstream:'The written reply did not arrive. This reply is from this device.',
