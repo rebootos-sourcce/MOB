@@ -994,13 +994,18 @@ function authTalkState(){
     /* A v1 Worker cannot enforce a provider match at dispatch. Stay local. */
     return v1.on?{ok:true,on:false,by:'',state:'incompatible',version:1,legacy:true}:v1;});
   var b=r.body;
+  /* v2ready names only whether the conversation route itself may be called
+     (reboot-os talkCapabilities, b.v2.state), never v1's own readiness: a
+     server with v1 on and v2 still configured-off answers v2ready false,
+     and srcModelAsk falls back to the v1 call it has always made. */
   if(r.ok&&b&&b.version===2&&b.v1&&b.v1.state==='ready'&&
-     typeof b.provider==='string'&&b.provider)return {ok:true,on:true,by:b.provider,state:'ready',version:2};
+     typeof b.provider==='string'&&b.provider)return {ok:true,on:true,by:b.provider,state:'ready',version:2,
+   v2ready:!!(b.v2&&b.v2.state==='ready')};
   if(r.ok&&b&&b.version===2&&b.v1&&b.v1.state==='configured-off')
-   return {ok:true,on:false,by:'',state:'configured-off',version:2};
+   return {ok:true,on:false,by:'',state:'configured-off',version:2,v2ready:false};
   return {ok:false,on:false,by:'',state:r.late||!r.status||r.status>=500&&r.status!==503?
    'temporarily-unavailable':r.status===429?'capped':r.status===503?'configured-off':'incompatible',
-   version:0,status:r.status||0};
+   version:0,status:r.status||0,v2ready:false};
  });}
 function authTalkStateV1(r){
   var b=r&&r.body;
@@ -1020,6 +1025,23 @@ function authTalk(text,kind,abortSignal,provider){
  return authCall('POST','/v1/talk/reply',b,null,false,undefined,undefined,AUTH_TALK_WAIT_MS,abortSignal).then(function(r){
   var j=r&&r.body;
   if(r.ok&&j&&typeof j.line==='string')return {ok:true, line:j.line, left:typeof j.left==='number'?j.left:null};
+  return {ok:false, status:r.status, code:r.cancelled?'cancelled':r.late?'timeout':
+   (j&&typeof j.code==='string')?j.code:r.status===429?'cap':r.status===503?'off':
+   r.status===404?'incompatible':r.status?'upstream':'net'};});}
+/* CQAI-006. act is one of engine/srctalk2.js's srcModelAct names; recent is
+   engine/srctalk2.js's srcTalkRecent, already redacted per entry, or [] when
+   the session-scope grant (srcModelConsentSession) is not standing -- sent
+   either way, since an empty list and no field name the same thing to the
+   route (reboot-os src/talk.js), and always sending the field keeps one
+   shape rather than two. Same answer shape as authTalk, plus act, so a
+   caller does not need to know which version answered it. */
+function authTalk2(text,act,recent,abortSignal,provider){
+ var b={text:String(text||''), act:String(act||'say'), device:authVoiceDevice(),
+  recent:Array.isArray(recent)?recent:[], provider:String(provider||''), consentVersion:2};
+ return authCall('POST','/v2/talk/reply',b,null,false,undefined,undefined,AUTH_TALK_WAIT_MS,abortSignal).then(function(r){
+  var j=r&&r.body;
+  if(r.ok&&j&&j.version===2&&typeof j.text==='string')
+   return {ok:true, line:j.text, left:typeof j.left==='number'?j.left:null, act:j.act};
   return {ok:false, status:r.status, code:r.cancelled?'cancelled':r.late?'timeout':
    (j&&typeof j.code==='string')?j.code:r.status===429?'cap':r.status===503?'off':
    r.status===404?'incompatible':r.status?'upstream':'net'};});}
