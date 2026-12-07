@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4277 3802fc0a 2026-12-07 18:16"><head><meta charset="utf-8">
+<html lang="en" data-build="v4279 98410f8f 2026-12-07 19:56"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -12187,6 +12187,21 @@ body.punch .obx .ob-seat.on,body.punch .obx .ob-as>.ob-a.on{color:var(--on-accen
 .boot-wm .bs-by{letter-spacing:.19em;margin-right:-.19em;color:#343434;font-weight:400}
 .boot-wm .bs-nm{letter-spacing:.19em;margin-right:-.19em;color:#343434;
  text-transform:uppercase}
+/* THE TAGLINE, 7 December, his own words exactly: "release and align, this
+   is the path home." Sized under the wordmark's 23px and the Powered by
+   pair's 9px is wrong on purpose reversed: a full sentence needs more room to
+   read than a two-word pair does, so it sits between them at 11px, giving a
+   ladder of 23, 11, 9. #7A7A7A measures 4.9 to 1 on this card's black, where
+   the pair's own #343434 measures 1.66 to 1 and reads as a near whisper on
+   purpose, which a sentence a person is meant to actually read cannot carry.
+   20px below the pair, plus the card's own 4px row gap, lands at 24px, next
+   to the pair's 15px and the wordmark's 38px: a ladder, not a repeat, so the
+   three still read as three objects and not one. No letter-spacing to speak
+   of (.02em, a hair, not tracking): tracking is what turns a line into a
+   logotype, and this is a sentence read once, not a name read every time. */
+.boot-wm .bt{font-family:var(--sans);font-size:11px;font-weight:400;
+ letter-spacing:.02em;margin-right:-.02em;line-height:1;color:#7A7A7A;
+ margin-top:20px}
 
 /* THE BOOT CARD'S CSS DOTS ARE RETIRED WITH THE BAR'S. They carried their own
    centring correction, measured to .443 of the glyph against a .444 target;
@@ -13649,6 +13664,17 @@ body.punch .en-rail .fb-b{border-color:transparent;box-shadow:none}
   cx="214.75" cy="12.5" r="9.5"/><circle cx="264.75" cy="12.5" r="9.5"/></g></svg><sup
   class="btm">™</sup></span>
   <span class="bs"><span class="bs-by">Powered by</span><span class="bs-nm">Source OS</span></span>
+  <!-- THE TAGLINE, 7 December, a different thing from the sentence "THE WORDS
+       ARE GONE" removed below. That ruling struck a full line that stood at
+       the very bottom of the whole boot sheet, under the boot figure; this is
+       a short line attached to the wordmark card itself, under Powered by
+       Source OS, his own words, exact: "release and align, this is the path
+       home." Sentence case, no all caps: it is a sentence, not a logotype,
+       the same reasoning the wordmark comment above already gives for "Powered
+       by". Never italic: the embedded Inter carries no italic face, and the
+       one italic this build fakes is reserved for Source AI's own composed
+       lines (the mark rule, CLAUDE.md), which this is not. -->
+  <span class="bt">Release and align, this is the path home.</span>
   <!-- THE BUILD STAMP CAME OFF THIS CARD. Ruled: "remove those numbers."
 
        It was put here for a real reason. Two builds went out with a fix in
@@ -135864,5 +135890,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="010250928"></div>
+<div id="eof" hidden data-len="010252835"></div>
 </body></html>
