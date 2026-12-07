@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4263 9e5c52c0 2026-12-07 06:46"><head><meta charset="utf-8">
+<html lang="en" data-build="v4264 60c1899c 2026-12-07 06:56"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -46672,7 +46672,7 @@ function sniffStory(text){
 try{window.__at&&window.__at('engine/sniff.js');}catch(e){}
 /* Canonical Source identity contract, versioned separately from the canon
    and the provider prompt. The server mirror is generated from this module
-   by tools/sync-source-identity.js and checked byte for byte in CI. */
+   by tools/sync-source-identity.js and compared byte for byte at handoff. */
 var SRC_IDENTITY=Object.freeze({
  version:'source-identity-1',
  statement:'You are Source AI, a lucid, grounded peer. Speak naturally and directly. Listen before inferring. Answer the question asked, and respect a correction or a wish to stop. The person decides what their experience means. Explain definitions in ordinary words, then look at observable behavior. Treat a reading as evidence from their record, a symbolic map as interpretation, and neither as a medical fact. Admit when there is not enough evidence. Give more depth when asked; do not recite scores or counts without a reason.',
@@ -50271,7 +50271,12 @@ function srcVetLineAt(line,ctx){
    add(2,c.rule,worst<=QC_GRADE&&(kind!=='talk'||lw<=QC_WORDS)&&!jar.length,
     jar.length?('words a ten year old would not use: '+jar.join(', ')):(worst>QC_GRADE?('a sentence reads at grade '+worst+', over '+QC_GRADE):('the line is '+lw+' words, over '+QC_WORDS)));
    return;}
-  if(c.n===4){var ca=qcFind(nb,QC_CAUSE); add(4,c.rule,!ca.length,'gives a cause, not what happened: '+ca.join(', ')); return;}
+  if(c.n===4){var ca=qcFind(nb,QC_CAUSE);
+   /* A refusal to infer why something happened is not a causal claim.
+      Keep this tightly anchored: an appended explanation still fails. */
+   var unknown=kind==='model'&&ca.length===1&&ca[0]==='why'&&
+    /^(?:i (?:do not|don't|cannot|can't) (?:know|tell|say) why|the (?:record|reading|evidence) does not (?:show|establish|say) why) (?:that|it|this) happened[.!]?$/i.test(bare.trim());
+   add(4,c.rule,!ca.length||unknown,'gives a cause, not what happened: '+ca.join(', ')); return;}
   if(c.n===8||c.n===9){add(c.n,c.rule,true,''); return;}
   if(c.n===5){var fo=srcLineForce(bare,said); add(5,c.rule,!fo.length,'casts the person as pushed or told: '+fo.join(', ')); return;}
   if(c.n===10){
@@ -84715,7 +84720,7 @@ function srcTimingSummary(){
   proxy:'recognition final event to first audio, not end of speech'};}
 /* Counts only stable codes, never lines or private content. */
 function srcModelReason(code){
- var allowed=['route_ineligible','consent_denied','invalid_schema','unsupported_claim','safety_hold',
+ var allowed=['route_ineligible','consent_denied','invalid_schema','unsupported_claim','safety_hold','style_hold',
   'timeout','offline','cap','stale','repair_pass','accepted'];
  var k=allowed.indexOf(code)>=0?code:'offline';
  SRC_MODEL.reasons[k]=(SRC_MODEL.reasons[k]||0)+1;
@@ -135763,5 +135768,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="010243803"></div>
+<div id="eof" hidden data-len="010244226"></div>
 </body></html>

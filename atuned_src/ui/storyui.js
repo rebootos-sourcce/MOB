@@ -4001,7 +4001,7 @@ function srcTimingSummary(){
   proxy:'recognition final event to first audio, not end of speech'};}
 /* Counts only stable codes, never lines or private content. */
 function srcModelReason(code){
- var allowed=['route_ineligible','consent_denied','invalid_schema','unsupported_claim','safety_hold',
+ var allowed=['route_ineligible','consent_denied','invalid_schema','unsupported_claim','safety_hold','style_hold',
   'timeout','offline','cap','stale','repair_pass','accepted'];
  var k=allowed.indexOf(code)>=0?code:'offline';
  SRC_MODEL.reasons[k]=(SRC_MODEL.reasons[k]||0)+1;

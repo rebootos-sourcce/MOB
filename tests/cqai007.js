@@ -17,6 +17,8 @@ for(const [line,rule] of violations){
  assert.equal(E.srcModelRepair(line,ctx).line,'');n++;
 }
 const long='The difference between a definition and what you observed matters in this conversation.';
+assert.equal(E.srcVetLine('The record does not show why that happened.',{...base,kind:'model'}).ok,true);n++;
+assert.equal(E.srcVetLine('The record does not show why that happened because he hates you.',{...base,kind:'model'}).ok,false);n++;
 assert.equal(E.srcVetLine(long,{...base,kind:'model'}).ok,true);n++;
 const grade='A conceptual interpretation is different from a reported observation.';
 assert.equal(E.srcVetLine(grade,{...base,kind:'model'}).ok,true);n++;

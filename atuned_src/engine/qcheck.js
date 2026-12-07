@@ -827,7 +827,12 @@ function srcVetLineAt(line,ctx){
    add(2,c.rule,worst<=QC_GRADE&&(kind!=='talk'||lw<=QC_WORDS)&&!jar.length,
     jar.length?('words a ten year old would not use: '+jar.join(', ')):(worst>QC_GRADE?('a sentence reads at grade '+worst+', over '+QC_GRADE):('the line is '+lw+' words, over '+QC_WORDS)));
    return;}
-  if(c.n===4){var ca=qcFind(nb,QC_CAUSE); add(4,c.rule,!ca.length,'gives a cause, not what happened: '+ca.join(', ')); return;}
+  if(c.n===4){var ca=qcFind(nb,QC_CAUSE);
+   /* A refusal to infer why something happened is not a causal claim.
+      Keep this tightly anchored: an appended explanation still fails. */
+   var unknown=kind==='model'&&ca.length===1&&ca[0]==='why'&&
+    /^(?:i (?:do not|don't|cannot|can't) (?:know|tell|say) why|the (?:record|reading|evidence) does not (?:show|establish|say) why) (?:that|it|this) happened[.!]?$/i.test(bare.trim());
+   add(4,c.rule,!ca.length||unknown,'gives a cause, not what happened: '+ca.join(', ')); return;}
   if(c.n===8||c.n===9){add(c.n,c.rule,true,''); return;}
   if(c.n===5){var fo=srcLineForce(bare,said); add(5,c.rule,!fo.length,'casts the person as pushed or told: '+fo.join(', ')); return;}
   if(c.n===10){

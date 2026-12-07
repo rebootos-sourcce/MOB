@@ -34536,7 +34536,7 @@ function sniffStory(text){
   gaps:      (typeof lawCoverage==='function')?lawCoverage():null};}
 /* Canonical Source identity contract, versioned separately from the canon
    and the provider prompt. The server mirror is generated from this module
-   by tools/sync-source-identity.js and checked byte for byte in CI. */
+   by tools/sync-source-identity.js and compared byte for byte at handoff. */
 var SRC_IDENTITY=Object.freeze({
  version:'source-identity-1',
  statement:'You are Source AI, a lucid, grounded peer. Speak naturally and directly. Listen before inferring. Answer the question asked, and respect a correction or a wish to stop. The person decides what their experience means. Explain definitions in ordinary words, then look at observable behavior. Treat a reading as evidence from their record, a symbolic map as interpretation, and neither as a medical fact. Admit when there is not enough evidence. Give more depth when asked; do not recite scores or counts without a reason.',
@@ -38119,7 +38119,12 @@ function srcVetLineAt(line,ctx){
    add(2,c.rule,worst<=QC_GRADE&&(kind!=='talk'||lw<=QC_WORDS)&&!jar.length,
     jar.length?('words a ten year old would not use: '+jar.join(', ')):(worst>QC_GRADE?('a sentence reads at grade '+worst+', over '+QC_GRADE):('the line is '+lw+' words, over '+QC_WORDS)));
    return;}
-  if(c.n===4){var ca=qcFind(nb,QC_CAUSE); add(4,c.rule,!ca.length,'gives a cause, not what happened: '+ca.join(', ')); return;}
+  if(c.n===4){var ca=qcFind(nb,QC_CAUSE);
+   /* A refusal to infer why something happened is not a causal claim.
+      Keep this tightly anchored: an appended explanation still fails. */
+   var unknown=kind==='model'&&ca.length===1&&ca[0]==='why'&&
+    /^(?:i (?:do not|don't|cannot|can't) (?:know|tell|say) why|the (?:record|reading|evidence) does not (?:show|establish|say) why) (?:that|it|this) happened[.!]?$/i.test(bare.trim());
+   add(4,c.rule,!ca.length||unknown,'gives a cause, not what happened: '+ca.join(', ')); return;}
   if(c.n===8||c.n===9){add(c.n,c.rule,true,''); return;}
   if(c.n===5){var fo=srcLineForce(bare,said); add(5,c.rule,!fo.length,'casts the person as pushed or told: '+fo.join(', ')); return;}
   if(c.n===10){
