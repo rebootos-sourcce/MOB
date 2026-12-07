@@ -990,7 +990,9 @@ var AUTH_TALK_WAIT_MS=11000;
 function authTalkState(){
  return authCall('GET','/v2/talk/capabilities',null,null,false,undefined,undefined,AUTH_TALK_WAIT_MS).then(function(r){
   if(r.status===404)return authCall('GET','/v1/talk',null,null,false,undefined,undefined,AUTH_TALK_WAIT_MS)
-   .then(authTalkStateV1);
+   .then(function(old){var v1=authTalkStateV1(old);
+    /* A v1 Worker cannot enforce a provider match at dispatch. Stay local. */
+    return v1.on?{ok:true,on:false,by:'',state:'incompatible',version:1,legacy:true}:v1;});
   var b=r.body;
   if(r.ok&&b&&b.version===2&&b.v1&&b.v1.state==='ready'&&
      typeof b.provider==='string'&&b.provider)return {ok:true,on:true,by:b.provider,state:'ready',version:2};
@@ -1012,8 +1014,9 @@ function authTalkStateV1(r){
 /* kind is one of the three engine/srcmodel.js names (srcModelKind), which
    picks one of the server's own fixed instructions and shapes nothing else;
    a server from before it ignores the field and answers as a said back turn */
-function authTalk(text,kind,abortSignal){
- var b={text:String(text||''), kind:String(kind||'say'), device:authVoiceDevice()};
+function authTalk(text,kind,abortSignal,provider){
+ var b={text:String(text||''), kind:String(kind||'say'), device:authVoiceDevice(),
+  provider:String(provider||''), consentVersion:2};
  return authCall('POST','/v1/talk/reply',b,null,false,undefined,undefined,AUTH_TALK_WAIT_MS,abortSignal).then(function(r){
   var j=r&&r.body;
   if(r.ok&&j&&typeof j.line==='string')return {ok:true, line:j.line, left:typeof j.left==='number'?j.left:null};

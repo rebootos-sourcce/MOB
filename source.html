@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4232 7b80b9a0 2026-12-07 01:22"><head><meta charset="utf-8">
+<html lang="en" data-build="v4233 40a8eb32 2026-12-07 01:33"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -50142,6 +50142,7 @@ var SRC_MODEL_SAY={
  cap:'This month’s written replies are used up. Source AI answers from this device until the month turns.',
  upstream:'The written reply did not arrive. This reply is from this device.',
  held:'A written reply failed the line check. This reply is from this device.',
+ provider:'The reply provider changed. Source AI is answering from this device until you choose again.',
  off:'Written replies are switched off on the server. Source AI answers from this device.'
 };
 
@@ -84046,7 +84047,7 @@ function srcChatNote(cur){
    rule, since the server refuses that origin for both). It carries nothing.
    ============================================================ */
 var SRC_MODEL={on:null, by:'', state:'unknown', asking:false, n:0, told:{}, page:null,
- generation:0, probe:null, pending:null, failures:0, retryAt:0};
+ generation:0, probe:null, pending:null, failures:0, retryAt:0, probeAt:0};
 /* devGet answers what the browser kept; a choice it would not keep lives on
    this page in SRC_MODEL.page and is read first (srcModelSet) */
 function srcModelStored(){return SRC_MODEL.page||(typeof devGet==='function'?devGet('srcModel'):null);}
@@ -84067,8 +84068,12 @@ function srcModelProbe(force){
  var st=srcModelStored(); if(st&&st.c==='no'){
   SRC_MODEL.state='declined';return Promise.resolve(null);}
  if(srcVoiceWhyNot())return;
+ if(SRC_MODEL.state==='capped'&&!srcModelCappedNow()){
+  SRC_MODEL.state='unknown';SRC_MODEL.on=null;}
  if(!force&&(SRC_MODEL.state==='ready'||SRC_MODEL.state==='configured-off'||
-  SRC_MODEL.state==='incompatible'||SRC_MODEL.state==='capped'||Date.now()<SRC_MODEL.retryAt))return;
+  SRC_MODEL.state==='incompatible'||SRC_MODEL.state==='capped')&&
+  !(SRC_MODEL.state==='ready'&&Date.now()-SRC_MODEL.probeAt>=300000))return;
+ if(!force&&Date.now()<SRC_MODEL.retryAt)return;
  if(SRC_MODEL.pending)srcModelInvalidate();
  SRC_MODEL.asking=true;
  SRC_MODEL.state='checking';
@@ -84078,6 +84083,7 @@ function srcModelProbe(force){
   if(generation!==SRC_MODEL.generation)return;
   if(r.on&&SRC_MODEL.by&&SRC_MODEL.by!==r.by)srcModelInvalidate();
   SRC_MODEL.on=!!r.on; SRC_MODEL.by=r.on?r.by:''; SRC_MODEL.state=r.state;
+  SRC_MODEL.probeAt=Date.now();
   if(r.state==='temporarily-unavailable'){
    SRC_MODEL.failures=Math.min(6,SRC_MODEL.failures+1);
    SRC_MODEL.retryAt=Date.now()+Math.min(30000,500*Math.pow(2,SRC_MODEL.failures-1))*(0.8+Math.random()*0.4);
@@ -84160,7 +84166,7 @@ function srcModelAsk(cur,kind){
  if(srcModelConsentNow()!=='yes'||ticket.generation!==SRC_MODEL.generation||
     ticket.session!==authSession()||stSafe()){
   cur.mp=false;SRC_MODEL.pending=null;return false;}
- authTalk(sent.text,kind,controller.signal).then(function(r){
+ authTalk(sent.text,kind,controller.signal,ticket.by).then(function(r){
   if(SRC_MODEL.pending===controller)SRC_MODEL.pending=null;
   srcModelLand(ticket,mt,r);});
  return true;}
@@ -84181,6 +84187,9 @@ function srcModelLand(ticket,mt,r){
  if(r.ok&&typeof r.left==='number')devSet('srcModelMonth',srcModelBudget(srcModelMonth(Date.now()),r.left));
  if(!r.ok&&r.code==='cap'){devSet('srcModelMonth',srcModelBudget(srcModelMonth(Date.now()),0)); SRC_MODEL.state='capped';srcModelTell('cap',SRC_MODEL_SAY.cap);}
  else if(!r.ok&&r.code==='off'){SRC_MODEL.on=false;SRC_MODEL.state='configured-off';srcModelTell('off',SRC_MODEL_SAY.off);}
+ else if(!r.ok&&r.code==='provider-changed'){
+  SRC_MODEL.on=false;SRC_MODEL.by='';SRC_MODEL.state='consent-required';
+  srcModelInvalidate();srcModelTell('provider',SRC_MODEL_SAY.provider);}
  else if(!r.ok&&r.code!=='cancelled')srcModelTell('upstream',SRC_MODEL_SAY.upstream);
  var line=r.ok?srcModelTake(r.line):'';
  if(r.ok&&!line)srcModelTell('upstream',SRC_MODEL_SAY.upstream);
@@ -119939,7 +119948,9 @@ var AUTH_TALK_WAIT_MS=11000;
 function authTalkState(){
  return authCall('GET','/v2/talk/capabilities',null,null,false,undefined,undefined,AUTH_TALK_WAIT_MS).then(function(r){
   if(r.status===404)return authCall('GET','/v1/talk',null,null,false,undefined,undefined,AUTH_TALK_WAIT_MS)
-   .then(authTalkStateV1);
+   .then(function(old){var v1=authTalkStateV1(old);
+    /* A v1 Worker cannot enforce a provider match at dispatch. Stay local. */
+    return v1.on?{ok:true,on:false,by:'',state:'incompatible',version:1,legacy:true}:v1;});
   var b=r.body;
   if(r.ok&&b&&b.version===2&&b.v1&&b.v1.state==='ready'&&
      typeof b.provider==='string'&&b.provider)return {ok:true,on:true,by:b.provider,state:'ready',version:2};
@@ -119961,8 +119972,9 @@ function authTalkStateV1(r){
 /* kind is one of the three engine/srcmodel.js names (srcModelKind), which
    picks one of the server's own fixed instructions and shapes nothing else;
    a server from before it ignores the field and answers as a said back turn */
-function authTalk(text,kind,abortSignal){
- var b={text:String(text||''), kind:String(kind||'say'), device:authVoiceDevice()};
+function authTalk(text,kind,abortSignal,provider){
+ var b={text:String(text||''), kind:String(kind||'say'), device:authVoiceDevice(),
+  provider:String(provider||''), consentVersion:2};
  return authCall('POST','/v1/talk/reply',b,null,false,undefined,undefined,AUTH_TALK_WAIT_MS,abortSignal).then(function(r){
   var j=r&&r.body;
   if(r.ok&&j&&typeof j.line==='string')return {ok:true, line:j.line, left:typeof j.left==='number'?j.left:null};
@@ -134453,5 +134465,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="010153315"></div>
+<div id="eof" hidden data-len="010154114"></div>
 </body></html>

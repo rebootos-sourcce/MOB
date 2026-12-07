@@ -272,6 +272,7 @@ var SRC_MODEL_SAY={
  cap:'This month’s written replies are used up. Source AI answers from this device until the month turns.',
  upstream:'The written reply did not arrive. This reply is from this device.',
  held:'A written reply failed the line check. This reply is from this device.',
+ provider:'The reply provider changed. Source AI is answering from this device until you choose again.',
  off:'Written replies are switched off on the server. Source AI answers from this device.'
 };
 

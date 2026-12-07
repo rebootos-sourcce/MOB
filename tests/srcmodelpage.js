@@ -80,7 +80,9 @@ async function serve(cx, state) {
       if (probe.delay) await new Promise(res => setTimeout(res, probe.delay));
       return route.fulfill({ status: probe.status, headers: Object.assign({ 'content-type': 'application/json' }, CORS), body: JSON.stringify(probe.body) });
     }
-    const a = state.reply || { status: 200, body: { line: MODEL_LINE, left: 41 } };
+    const a = row.body && row.body.provider && row.body.provider !== (state.by || 'Anthropic')
+      ? { status: 409, body: { error: 'the provider changed', code: 'provider-changed' } }
+      : state.reply || { status: 200, body: { line: MODEL_LINE, left: 41 } };
     if (a.delay) await new Promise(res => setTimeout(res, a.delay));
     return route.fulfill({ status: a.status, headers: Object.assign({ 'content-type': 'application/json' }, CORS), body: JSON.stringify(a.body) });
   });
@@ -229,7 +231,9 @@ const said = p => p.evaluate(() => window.__st.slice());
     const sent = posts(st);
     ok(sent.length === 1, 'one turn sent: ' + sent.length);
     const b = sent[0] && sent[0].body;
-    ok(b && JSON.stringify(Object.keys(b).sort()) === '["device","kind","text"]', 'only the turn, its kind and the device code: ' + JSON.stringify(b && Object.keys(b)));
+    ok(b && JSON.stringify(Object.keys(b).sort()) === '["consentVersion","device","kind","provider","text"]',
+      'one turn and provider-bound consent: ' + JSON.stringify(b && Object.keys(b)));
+    ok(b && b.provider === 'Anthropic' && b.consentVersion === 2, 'dispatch binds the provider whose name was agreed');
     ok(b && b.kind === 'say', 'a said back turn goes as say: ' + JSON.stringify(b && b.kind));
     ok(b && !/lance|powell/i.test(b.text) && /\[name\]/.test(b.text), 'the name is taken out on the device: ' + JSON.stringify(b && b.text));
     ok(b && /my jaw was tight all morning/.test(b.text), 'and the rest of the turn is the person\'s own words');
@@ -339,6 +343,11 @@ const said = p => p.evaluate(() => window.__st.slice());
     const nPost = posts(st).length;
     await turn(p, 'It is still tight now.', 600);
     ok(posts(st).length === nPost, 'past the cap, the next turn is not sent at all: ' + (posts(st).length - nPost));
+    const monthProbeBefore = gets(st).length;
+    await p.evaluate(() => devSet('srcModelMonth', {month:'2000-01',left:0}));
+    await p.evaluate(() => srcModelProbe());
+    await p.waitForFunction(() => SRC_MODEL.state === 'ready');
+    ok(gets(st).length === monthProbeBefore + 1, 'a new UTC month rechecks availability without reload');
     /* the switch: a new month, a yes, then off again */
     await p.evaluate(() => devSet('srcModelMonth', null));
     st.reply = { status: 200, body: { line: MODEL_LINE, left: 10 } };
@@ -397,6 +406,22 @@ const said = p => p.evaluate(() => window.__st.slice());
 
   console.log('\n=== OLD SERVER, CONFIGURED OFF, AND TIMEOUT RECOVERY ===');
   {
+    const st = { on: true };
+    const p = await open(browser, st);
+    await turn(p, 'My jaw was tight all morning.');
+    await p.evaluate(() => document.querySelector('#srcmodelyes').click());
+    st.by = 'OpenAI';
+    await turn(p, 'My jaw was tight again.', 700);
+    const r = await lastSrc(p);
+    ok(posts(st).length === 1 && posts(st)[0].body.provider === 'Anthropic', 'request carries only the provider previously agreed');
+    ok(r && r.q && !r.mq && !r.mp, 'rejected provider change leaves the offline reply');
+    ok(await p.evaluate(() => SRC_MODEL.state === 'consent-required'), 'provider change requires a new consent');
+    await p.evaluate(() => srcModelProbe());
+    await p.waitForFunction(() => SRC_MODEL.by === 'OpenAI');
+    ok(!!(await p.$('#srcmodelask')), 'new provider is named before any further dispatch');
+    await p.cx.close();
+  }
+  {
     const st = { on: false, probe: { status: 404, body: { error: 'missing route' } } };
     const p = await open(browser, st);
     await turn(p, 'My jaw was tight all morning.');
@@ -407,7 +432,7 @@ const said = p => p.evaluate(() => window.__st.slice());
     st.probe = null; st.v2old = true; st.on = true;
     const prior = gets(st).length;
     await p.evaluate(() => srcModelProbe(true));
-    ok(await p.evaluate(() => SRC_MODEL.state === 'ready'), 'old Worker with working v1 remains usable');
+    ok(await p.evaluate(() => SRC_MODEL.state === 'incompatible'), 'old Worker cannot enforce provider-bound consent');
     ok(gets(st).length === prior + 2, 'version negotiation checks v2 then falls back to v1 once');
     st.v2old = false;
     st.probe = { status: 200, body: { version:2, v1:{state:'configured-off'}, provider:null } };

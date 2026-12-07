@@ -3976,7 +3976,7 @@ function srcChatNote(cur){
    rule, since the server refuses that origin for both). It carries nothing.
    ============================================================ */
 var SRC_MODEL={on:null, by:'', state:'unknown', asking:false, n:0, told:{}, page:null,
- generation:0, probe:null, pending:null, failures:0, retryAt:0};
+ generation:0, probe:null, pending:null, failures:0, retryAt:0, probeAt:0};
 /* devGet answers what the browser kept; a choice it would not keep lives on
    this page in SRC_MODEL.page and is read first (srcModelSet) */
 function srcModelStored(){return SRC_MODEL.page||(typeof devGet==='function'?devGet('srcModel'):null);}
@@ -3997,8 +3997,12 @@ function srcModelProbe(force){
  var st=srcModelStored(); if(st&&st.c==='no'){
   SRC_MODEL.state='declined';return Promise.resolve(null);}
  if(srcVoiceWhyNot())return;
+ if(SRC_MODEL.state==='capped'&&!srcModelCappedNow()){
+  SRC_MODEL.state='unknown';SRC_MODEL.on=null;}
  if(!force&&(SRC_MODEL.state==='ready'||SRC_MODEL.state==='configured-off'||
-  SRC_MODEL.state==='incompatible'||SRC_MODEL.state==='capped'||Date.now()<SRC_MODEL.retryAt))return;
+  SRC_MODEL.state==='incompatible'||SRC_MODEL.state==='capped')&&
+  !(SRC_MODEL.state==='ready'&&Date.now()-SRC_MODEL.probeAt>=300000))return;
+ if(!force&&Date.now()<SRC_MODEL.retryAt)return;
  if(SRC_MODEL.pending)srcModelInvalidate();
  SRC_MODEL.asking=true;
  SRC_MODEL.state='checking';
@@ -4008,6 +4012,7 @@ function srcModelProbe(force){
   if(generation!==SRC_MODEL.generation)return;
   if(r.on&&SRC_MODEL.by&&SRC_MODEL.by!==r.by)srcModelInvalidate();
   SRC_MODEL.on=!!r.on; SRC_MODEL.by=r.on?r.by:''; SRC_MODEL.state=r.state;
+  SRC_MODEL.probeAt=Date.now();
   if(r.state==='temporarily-unavailable'){
    SRC_MODEL.failures=Math.min(6,SRC_MODEL.failures+1);
    SRC_MODEL.retryAt=Date.now()+Math.min(30000,500*Math.pow(2,SRC_MODEL.failures-1))*(0.8+Math.random()*0.4);
@@ -4090,7 +4095,7 @@ function srcModelAsk(cur,kind){
  if(srcModelConsentNow()!=='yes'||ticket.generation!==SRC_MODEL.generation||
     ticket.session!==authSession()||stSafe()){
   cur.mp=false;SRC_MODEL.pending=null;return false;}
- authTalk(sent.text,kind,controller.signal).then(function(r){
+ authTalk(sent.text,kind,controller.signal,ticket.by).then(function(r){
   if(SRC_MODEL.pending===controller)SRC_MODEL.pending=null;
   srcModelLand(ticket,mt,r);});
  return true;}
@@ -4111,6 +4116,9 @@ function srcModelLand(ticket,mt,r){
  if(r.ok&&typeof r.left==='number')devSet('srcModelMonth',srcModelBudget(srcModelMonth(Date.now()),r.left));
  if(!r.ok&&r.code==='cap'){devSet('srcModelMonth',srcModelBudget(srcModelMonth(Date.now()),0)); SRC_MODEL.state='capped';srcModelTell('cap',SRC_MODEL_SAY.cap);}
  else if(!r.ok&&r.code==='off'){SRC_MODEL.on=false;SRC_MODEL.state='configured-off';srcModelTell('off',SRC_MODEL_SAY.off);}
+ else if(!r.ok&&r.code==='provider-changed'){
+  SRC_MODEL.on=false;SRC_MODEL.by='';SRC_MODEL.state='consent-required';
+  srcModelInvalidate();srcModelTell('provider',SRC_MODEL_SAY.provider);}
  else if(!r.ok&&r.code!=='cancelled')srcModelTell('upstream',SRC_MODEL_SAY.upstream);
  var line=r.ok?srcModelTake(r.line):'';
  if(r.ok&&!line)srcModelTell('upstream',SRC_MODEL_SAY.upstream);
