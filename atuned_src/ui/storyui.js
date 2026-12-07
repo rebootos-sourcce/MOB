@@ -4129,8 +4129,8 @@ function srcModelDoorWire(h){
    carries the walk's own question: a row whose question the line check held
    fell back to a listening line, and that row is not one to lead into. */
 function srcModelRowFacts(turn,cur){
- var user=srcLatestUserTurn(), q=cur&&cur.q||'';
- return {consent:srcModelConsentNow(), on:SRC_MODEL.on, example:showOnly(), safe:stSafe(),
+ var user=srcLatestUserTurn(), q=cur&&cur.q||'', intent=user&&srcIntent(user.t);
+ return {intent:intent&&intent.intent,consent:srcModelConsentNow(), on:SRC_MODEL.on, example:showOnly(), safe:stSafe(),
   capped:srcModelCappedNow(), move:turn.move, act:turn.act, reflect:!!turn.reflection,
   recoveryReady:SRC_MODEL.recoveryReady&&SRC_MODEL.state==='ready',quiet:!!(SRC_PASSED||SRC_VENT||SRC_LISTEN_PAUSE),
   guided:!!SRC_CPRESS,history:!!turn.history,
