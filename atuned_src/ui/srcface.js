@@ -654,7 +654,7 @@
   return {p,words,hits:at};
  }
  function read(text,opts){
-  const pl=plan(text); if(!pl) return;
+  const pl=plan(text); if(!pl||(opts&&opts.onlyHits&&!pl.hits.length)) return;
   RM=still();
   const words=pl.words, at=pl.hits;
   wordTimers.forEach(clearTimeout); wordTimers=[];
