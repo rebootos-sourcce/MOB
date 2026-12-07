@@ -116,9 +116,10 @@ function srcRecoveryEligible(o){
  if(o.example)return 'example';
  if(o.safe)return 'safe';
  if(o.capped)return 'cap';
- if(o.quiet||o.guided||o.reflect||o.history||
+ if(o.quiet||o.guided||o.history||
     ['listen','ask'].indexOf(o.move)<0||
-    ['decline_advice','decline_question','listen_pause','listen_resume'].indexOf(o.act)>=0)return 'move';
+    ['decline_advice','decline_question','listen_pause','listen_resume'].indexOf(o.act)>=0||
+    ['move_on','vent','listen_pause','listen_resume','decline_advice','decline_question'].indexOf(o.intent)>=0)return 'move';
  var t=String(o.text==null?'':o.text).trim();
  if(!t)return 'empty';
  if(t.length>SRC_MODEL_MAX_TURN)return 'long';
@@ -126,9 +127,9 @@ function srcRecoveryEligible(o){
 }
 function srcRecoveryAct(o){
  o=o||{};var a=o.act||'',t=String(o.text||'').trim();
- if(a==='reject'||a==='correct')return 'correct';
- if(a==='complain')return 'complain';
- if(a==='clarify')return 'clarify';
+ if(a==='reject'||a==='correct'||o.intent==='reject'||/^(?:no[, ]+)?(?:that(?:'s| is) not (?:what i (?:meant|said)|it|right)|i meant\b|actually,? i (?:meant|said))\b/i.test(t))return 'correct';
+ if(a==='complain'||/^(?:you keep (?:repeating|saying)|you(?:'re| are) repeating)\b/i.test(t))return 'complain';
+ if(a==='clarify'||o.intent==='clarify')return 'clarify';
  if(SRC_MODEL_SOCIAL.indexOf(a)>=0||a==='brief')return a;
  if(/^(?:explain|define|compare|tell me what|what is the difference)\b/i.test(t))return 'explain';
  if(a==='ask'||/\?\s*$/.test(t)||/^(?:what|how|why|when|where|who|can you|could you|do you|does that|is it)\b/i.test(t))return 'question';
