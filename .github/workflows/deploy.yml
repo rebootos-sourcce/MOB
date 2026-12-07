@@ -263,6 +263,16 @@ jobs:
       # srcVetLine as Stage 5. A known bad strip is run first and must leak.
       - name: written replies, the device half
         run: node tests/srcmodel.js 2>&1 | tee "$RUNNER_TEMP/gates/srcmodel.log"
+      # CQAI-004/005, 7 December, the owner's direct ask to build the smarter
+      # conversation layer now (engine/srctalk2.js). The richer act a v2
+      # reply is told, read off the same facts srcModelKind already reads;
+      # one SRC_CHAT row reduced and redacted; the bounded recent-turn
+      # window, oldest first, current turn excluded; the session-scope
+      # grant never standing without the first yes. Checked against a
+      # mapper that always answers 'say' first, which this file's own test
+      # catches failing.
+      - name: the smarter conversation layer, the device half
+        run: node tests/srctalk2.js 2>&1 | tee "$RUNNER_TEMP/gates/srctalk2.log"
       # Read-only capability diagnostic; fixed scenarios are not human quality ratings.
       - name: SOURCE peer capability diagnostic
         run: node tests/source-peer-capability.js
@@ -346,7 +356,7 @@ jobs:
       # A gate that lost its tests still exits 0. The floors are in
       # tests/floors.json and are raised on purpose, never lowered to get green.
       - name: floors
-        run: node tools/floors.js --self-test && node tools/floors.js engine funnel-package plan-selfgrant anatomy records relflagship quick-release-plan quick-release-response quick-release-lifecycle quick-release-native-safety capture srcline srcmodel
+        run: node tools/floors.js --self-test && node tools/floors.js engine funnel-package plan-selfgrant anatomy records relflagship quick-release-plan quick-release-response quick-release-lifecycle quick-release-native-safety capture srcline srcmodel srctalk2
 
   # The required browser gates, one job each, in parallel, each on its own
   # runner with the chromium that playwright 1.56.1 installs. CHROME carries

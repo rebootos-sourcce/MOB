@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4255 804f79f7 2026-12-07 06:33"><head><meta charset="utf-8">
+<html lang="en" data-build="v4258 f65975fa 2026-12-07 06:33"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -50557,6 +50557,15 @@ function srcModelConsent(stored,by){
  if(stored.c==='yes'&&stored.v===2&&by&&stored.by===by&&stored.scopes&&
     stored.scopes.utterance===true)return 'yes';
  return '';}
+/* THE SECOND GRANT, CQAI-003's own separation of scopes. A yes to the first
+   sentence (srcModelConsent) is a yes to the current turn alone; sending the
+   turns before it is new data leaving the device that sentence never named,
+   so it stays off until its own switch is on, under the same utterance yes
+   (a session grant with no utterance grant is not a grant: revoking the
+   first silently revokes the second too, never leaving a stale 'session' on
+   its own). Answers true only on an unambiguous yes to both. */
+function srcModelConsentSession(stored,by){
+ return srcModelConsent(stored,by)==='yes'&&!!stored&&!!stored.scopes&&stored.scopes.session===true;}
 
 /* A REPLY, OR NOT. Trimmed; the quotation marks a model sometimes wraps its
    answer in come off; a dash used as punctuation becomes a comma, since this
@@ -50589,6 +50598,13 @@ var SRC_MODEL_SAY={
  toggle:function(by){return 'Let '+by+' write Source AI’s replies';},
  saidYes:function(by){return 'Saved. Source AI’s replies are written by '+by+' now. Your name is taken out before anything is sent.';},
  saidNo:'Saved. Source AI’s replies stay on this device.',
+ /* THE SECOND YES, CQAI-003. Off by default, asked for only once the first
+    yes already stands, since a session grant means nothing on its own. */
+ session:function(by){return 'Also let '+by+' see the last few lines of this conversation, not just what you just said, so a reply can answer what you meant instead of only the newest line.';},
+ sessionOn:'Let the last few lines through',
+ sessionOff:'Keep it to one line at a time',
+ savedSessionYes:'Saved. The last few lines of this conversation go with each turn now.',
+ savedSessionNo:'Saved. Only the current line is sent, as before.',
  unsaved:'This browser would not save the choice, so it lasts until this page closes.',
  cap:'This month’s written replies are used up. Source AI answers from this device until the month turns.',
  upstream:'The written reply did not arrive. This reply is from this device.',
@@ -50601,6 +50617,106 @@ var SRC_MODEL_SAY={
    module.exports whole, so an Object.assign here would be overwritten */
 
 try{window.__at&&window.__at('engine/srcmodel.js');}catch(e){}
+/* ============================================================
+   THE CONVERSATION'S OWN SHAPE, HOST FREE. CQAI-004/005 of the Section 49
+   TDD addendum (2026-12-06), the owner's direct instruction on 7 December
+   to build the smarter conversation layer now. This file is the part of it
+   that can be proved headless (tests/srctalk2.js), the same split srcmodel.js
+   already keeps: no fetch, no store, pure functions of what the page hands
+   in.
+
+   WHAT WAS MISSING, C01 of the TDD's own audit. srcModelKind (srcmodel.js)
+   already classifies every turn into one of three buckets the model is told
+   (say, social, lead) from the richer move/act the engine and the Journal's
+   composer already compute (sourceai.js's move: safe, open, pass, listen,
+   ask, vent; storyui.js's finer act on top of it: greet, thanks, bye, sorry,
+   check, shift, brief, clarify, decline_advice, decline_question,
+   listen_pause, listen_resume). v1's three buckets were never wrong, just
+   coarser than what the page already knows turn by turn.
+
+     srcModelAct    the same facts srcModelKind already reads (srcmodel.js's
+                    own o shape), mapped instead onto the richer act a v2
+                    reply is told, so a clarification is not held to the
+                    same budget as a plain said-back line
+     srcTalkTurn    one row of the thread, reduced to {speaker, text}: 'me'
+                    is Source AI's own earlier line, 'them' is the person's.
+                    Reused from srcModelStrip's own placeholder contract: a
+                    row already redacted once (it is the stripped text that
+                    went out, never the raw text SRC_CHAT keeps for the
+                    screen) is never un-redacted here.
+     srcTalkRecent  up to srcTalkRecentMax rows, oldest first, newest turn
+                    excluded (the current turn travels separately, exactly
+                    as v1's text does), each one already run through
+                    srcModelStrip with the same who the current turn uses
+
+   WHOSE CONSENT THIS NEEDS, AND WHY IT IS A SECOND YES. srcModelConsent
+   (srcmodel.js) grants scopes.utterance only: the current turn, nothing
+   before it, name removed first. Sending the turns before it is new data
+   leaving the device that a yes to that sentence never covered (CQAI-003,
+   the TDD's own separation of consent scopes), so it is its own grant,
+   scopes.session, off by default and asked for on its own, never implied by
+   the first yes and cleared the moment either one is revoked.
+   ============================================================ */
+
+/* same three letters srcModelKind already sorts into 'social' (srcmodel.js,
+   SRC_MODEL_SOCIAL), kept here so one list is not retyped as two */
+var SRC_TALK_LISTEN_ACTS=['decline_advice','decline_question','listen_pause','listen_resume','brief','clarify'];
+/* THE ACT A V2 REPLY IS TOLD, from exactly the facts srcModelKind already
+   reads (srcmodel.js's o shape: {said, reflect, move, act, ...}). Where
+   srcModelKind would answer 'say', 'social' or 'lead', this answers the
+   finer act underneath it; where srcModelKind answers '' (the turn stays
+   offline), this is never asked, srcModelEligible having already refused
+   it first. Answers 'say' for anything it does not recognise, the same
+   safe default talkSystem2 falls back to on the server. */
+function srcModelAct(o){
+ o=o||{};
+ if(!o.said||o.reflect)return 'say';
+ if(o.move==='vent')return 'vent';
+ if(o.move==='pass')return 'decline_question';
+ if(o.move==='ask'&&!o.act)return 'lead';
+ if(o.move!=='listen')return 'say';
+ if(SRC_MODEL_SOCIAL.indexOf(o.act)>=0)return o.act;
+ if(SRC_TALK_LISTEN_ACTS.indexOf(o.act)>=0)return o.act;
+ return 'say';}
+
+/* the longest window a v2 call carries, mirrored against the server's own
+   TALK_RECENT_MAX (reboot-os src/talk.js) so a longer window is trimmed on
+   the device rather than refused by the server after it was already built */
+var SRC_TALK_RECENT_MAX=8;
+/* one SRC_CHAT row, reduced and already redacted. 'me' row (a person's own
+   turn, storyui.js's own naming) becomes speaker 'them': from the model's
+   side, the person speaking is always "they". A 'src' row (Source AI's own
+   line) becomes speaker 'me': the model is told what it itself said. who is
+   srcModelWho's shape, the same name/email/id list the current turn strips
+   against, so an earlier turn is never left carrying what the current one
+   would have had taken out. Answers null for a row with nothing sendable:
+   an empty line, or one srcModelStrip could not turn into text. */
+function srcTalkTurn(row,who){
+ if(!row)return null;
+ var speaker=row.w==='me'?'them':row.w==='src'?'me':null;
+ var raw=row.w==='me'?row.t:row.q;
+ if(!speaker||typeof raw!=='string'||!raw.trim())return null;
+ var s=srcModelStrip(raw,who);
+ if(!s.text.trim())return null;
+ return {speaker:speaker, text:s.text};}
+/* up to max rows immediately before cur in chat (chat is SRC_CHAT itself or
+   a test's own stand-in array), oldest first, cur excluded: cur's own text
+   is the current turn and travels separately. A row that reduces to nothing
+   sendable (srcTalkTurn above) is left out rather than sent empty, so the
+   window can hold fewer than max real turns without a gap in it. */
+function srcTalkRecent(chat,cur,who,max){
+ max=typeof max==='number'&&max>=0?max:SRC_TALK_RECENT_MAX;
+ if(!max||!Array.isArray(chat))return [];
+ var i=chat.indexOf(cur), upto=i>=0?i:chat.length, out=[];
+ for(var k=0;k<upto;k++){
+  var t=srcTalkTurn(chat[k],who);
+  if(t)out.push(t);}
+ return out.slice(Math.max(0,out.length-max));}
+
+/* exported through engine/export.js, which loads after this file and assigns
+   module.exports whole, so an Object.assign here would be overwritten */
+
+try{window.__at&&window.__at('engine/srctalk2.js');}catch(e){}
 /* ============================================================
    A STOP, NOT A DETECTOR, 17 October. srcSafe(text) says whether an entry
    carries one of the phrases in SAFE_WORDS (engine/data/safe.js) as the
@@ -56308,8 +56424,9 @@ if(typeof module!=='undefined'&&module.exports){
                  SRC_MODEL_WORD_NAMES:SRC_MODEL_WORD_NAMES, SRC_MODEL_SAY:SRC_MODEL_SAY, srcModelNameParts:srcModelNameParts,
                  srcModelWho:srcModelWho, srcModelStrip:srcModelStrip, srcModelEligible:srcModelEligible,
                  srcModelMonth:srcModelMonth, srcModelCapped:srcModelCapped, srcModelBudget:srcModelBudget,
-                 srcModelConsent:srcModelConsent, srcModelTake:srcModelTake,
+                 srcModelConsent:srcModelConsent, srcModelConsentSession:srcModelConsentSession, srcModelTake:srcModelTake,
                  srcModelKind:srcModelKind, srcModelLead:srcModelLead, SRC_MODEL_SOCIAL:SRC_MODEL_SOCIAL,
+                 srcModelAct:srcModelAct, srcTalkTurn:srcTalkTurn, srcTalkRecent:srcTalkRecent, SRC_TALK_RECENT_MAX:SRC_TALK_RECENT_MAX,
                  srcVetLine:srcVetLine, srcLineDeclined:srcLineDeclined, srcLineCanon:srcLineCanon, srcGoodLine:srcGoodLine,
                  SRC_LINE_KIND:SRC_LINE_KIND, SRC_LINE_RULE:SRC_LINE_RULE, SRC_LINE_ALL:SRC_LINE_ALL,
   /* insight */  insightRead:insightRead, insightRelease:insightRelease, insightResolve:insightResolve,
@@ -83730,7 +83847,7 @@ function srcPaint(){
      lands (srcModelLand); the probe that learns whether the server is on
      is asked here, at the first turn, and never before anything is said */
   if(fresh&&STV.chat)srcModelProbe();
-  var toModel=fresh&&!srcModelWhyNotRow(turn,cur)&&srcModelAsk(cur,srcModelKindRow(turn,cur));
+  var toModel=fresh&&!srcModelWhyNotRow(turn,cur)&&srcModelAsk(cur,srcModelKindRow(turn,cur),turn);
   if(fresh&&!toModel&&ST_WANT_LISTEN&&!STV.typed){var ticket=srcPeerVoiceTicket(cur); if(ticket)stSrcSpeak(cur.q,{historyGrant:cur.historyGrant,peerTicket:ticket});}
   o=srcThread(turn,heard,cur,acts,why);}
  /* SAFE, TALKING: THE PERSON'S OWN WORDS STAY ON THE PAGE, 3 November. The
@@ -84499,7 +84616,7 @@ function srcChatNote(cur){
    rule, since the server refuses that origin for both). It carries nothing.
    ============================================================ */
 var SRC_MODEL={on:null, by:'', state:'unknown', asking:false, n:0, told:{}, page:null,
- generation:0, probe:null, pending:null, failures:0, retryAt:0, probeAt:0};
+ generation:0, probe:null, pending:null, failures:0, retryAt:0, probeAt:0, v2ready:false};
 /* devGet answers what the browser kept; a choice it would not keep lives on
    this page in SRC_MODEL.page and is read first (srcModelSet) */
 function srcModelStored(){return SRC_MODEL.page||(typeof devGet==='function'?devGet('srcModel'):null);}
@@ -84535,6 +84652,7 @@ function srcModelProbe(force){
   if(generation!==SRC_MODEL.generation)return;
   if(r.on&&SRC_MODEL.by&&SRC_MODEL.by!==r.by)srcModelInvalidate();
   SRC_MODEL.on=!!r.on; SRC_MODEL.by=r.on?r.by:''; SRC_MODEL.state=r.state;
+  SRC_MODEL.v2ready=!!r.v2ready;
   SRC_MODEL.probeAt=Date.now();
   if(r.state==='temporarily-unavailable'){
    SRC_MODEL.failures=Math.min(6,SRC_MODEL.failures+1);
@@ -84564,6 +84682,18 @@ function srcModelSet(yes){
  if(!yes)SRC_MODEL.state='declined';
  else SRC_MODEL.state=SRC_MODEL.on?'ready':'unknown';
  srcPaint();}
+/* THE SECOND YES, its own switch, never offered until the first stands
+   (srcModelDoorHtml only draws it then) and cleared the instant the first
+   is revoked, since a session grant with no utterance grant names nothing
+   to attach it to. */
+function srcModelSetSession(yes){
+ var stored=srcModelStored(); if(srcModelConsent(stored,SRC_MODEL.by)!=='yes')return;
+ var choice=Object.assign({},stored,{scopes:Object.assign({},stored.scopes,{session:!!yes})});
+ var w=devSet('srcModel',choice);
+ if(!w.ok){SRC_MODEL.page=choice; status(SRC_MODEL_SAY.unsaved,'fail'); return;}
+ SRC_MODEL.page=null;
+ status(yes?SRC_MODEL_SAY.savedSessionYes:SRC_MODEL_SAY.savedSessionNo,'ok');
+ srcPaint();}
 /* the sentence before the first turn that would leave, or the switch after,
    beside the history switch and under the same conditions */
 function srcModelDoorHtml(){
@@ -84573,13 +84703,25 @@ function srcModelDoorHtml(){
   +'<p>'+esc(SRC_MODEL_SAY.ask(by))+'</p>'
   +'<div class="src-row"><button type="button" class="btn" id="srcmodelyes">'+esc(SRC_MODEL_SAY.yes)+'</button>'
   +'<button type="button" class="btn" id="srcmodelno">'+esc(SRC_MODEL_SAY.no)+'</button></div></div>';
- return '<label class="ob-dim"><input id="srcmodel" type="checkbox"'+(c==='yes'?' checked':'')+'> '
-  +esc(SRC_MODEL_SAY.toggle(by))+'</label>';}
+ var out='<label class="ob-dim"><input id="srcmodel" type="checkbox"'+(c==='yes'?' checked':'')+'> '
+  +esc(SRC_MODEL_SAY.toggle(by))+'</label>';
+ /* THE SECOND YES, shown only once the first stands. Never offered before
+    it, and never left standing without it (srcModelInvalidate/srcModelSet's
+    own no clears SRC_MODEL.on, so this whole block stops drawing). */
+ if(c==='yes'){
+  var sess=srcModelConsentSession(srcModelStored(),by);
+  out+='<div class="src-mconsent" id="srcmodelsessionask" role="group" aria-label="Conversation context">'
+   +'<p>'+esc(SRC_MODEL_SAY.session(by))+'</p>'
+   +'<label class="ob-dim"><input id="srcmodelsession" type="checkbox"'+(sess?' checked':'')+'> '
+   +esc(sess?SRC_MODEL_SAY.sessionOn:SRC_MODEL_SAY.sessionOff)+'</label></div>';}
+ return out;}
 function srcModelDoorWire(h){
- var y=h.querySelector('#srcmodelyes'), n=h.querySelector('#srcmodelno'), t=h.querySelector('#srcmodel');
+ var y=h.querySelector('#srcmodelyes'), n=h.querySelector('#srcmodelno'), t=h.querySelector('#srcmodel'),
+  s=h.querySelector('#srcmodelsession');
  if(y)y.onclick=function(){srcModelSet(true);};
  if(n)n.onclick=function(){srcModelSet(false);};
- if(t)t.onchange=function(){srcModelSet(t.checked);};}
+ if(t)t.onchange=function(){srcModelSet(t.checked);};
+ if(s)s.onchange=function(){srcModelSetSession(s.checked);};}
 /* may this new row's turn leave? engine/srcmodel.js decides; this reads the
    page for it */
 /* WIDENED 5 December (engine/srcmodel.js, srcModelKind, for which turns and
@@ -84604,7 +84746,11 @@ function srcRowSay(cur){return cur&&!cur.mp?cur.q:'';}
    which row. A reply that lands after any of them has moved is for a turn
    that is no longer the newest and is dropped, and the offline line, which
    by then is an earlier row the person already replied under, stands. */
-function srcModelAsk(cur,kind){
+/* turn is optional, the richer facts srcModelRowFacts already builds from it
+   (srcModelKindRow's own caller already has it); srcModelAct reads exactly
+   those facts, never a second classification, so a v2 call and the v1
+   kind it falls back from always agree on what this turn actually was. */
+function srcModelAsk(cur,kind,turn){
  var user=srcLatestUserTurn(); if(!user||!kind)return false;
  var ticket=srcPeerVoiceTicket(cur); if(!ticket)return false;
  if(SRC_MODEL.state!=='ready'||srcModelConsentNow()!=='yes'||stSafe())return false;
@@ -84614,11 +84760,21 @@ function srcModelAsk(cur,kind){
  ticket.generation=SRC_MODEL.generation; ticket.by=SRC_MODEL.by;
  ticket.session=authSession();
  var mt=++SRC_MODEL.n; cur.mt=mt; cur.mp=true; cur.mk=kind;
- var sent=srcModelStrip(user.t,srcModelWho(CURP,authSession()));
+ var who=srcModelWho(CURP,authSession());
+ var sent=srcModelStrip(user.t,who);
  if(srcModelConsentNow()!=='yes'||ticket.generation!==SRC_MODEL.generation||
     ticket.session!==authSession()||stSafe()){
   cur.mp=false;SRC_MODEL.pending=null;return false;}
- authTalk(sent.text,kind,controller.signal,ticket.by).then(function(r){
+ /* V2 WHEN THE ROUTE IS REAL AND THE SECOND YES STANDS, ELSE EXACTLY V1,
+    AS TODAY. v2ready alone is not enough: sending the turns before this one
+    is the session-scope grant's own job (CQAI-003), never implied by v1's
+    utterance-only yes. Either gate missing, this is the same authTalk call
+    this function has always made. */
+ var useV2=SRC_MODEL.v2ready&&srcModelConsentSession(srcModelStored(),SRC_MODEL.by);
+ var call=useV2?
+  authTalk2(sent.text,srcModelAct(srcModelRowFacts(turn||{},cur)),srcTalkRecent(SRC_CHAT,cur,who),controller.signal,ticket.by):
+  authTalk(sent.text,kind,controller.signal,ticket.by);
+ call.then(function(r){
   if(SRC_MODEL.pending===controller)SRC_MODEL.pending=null;
   srcModelLand(ticket,mt,r);});
  return true;}
@@ -116472,13 +116628,34 @@ function kbtFormula(t){
    film is. Still a link and only a link: nothing is embedded or fetched,
    because a player would request the file and this page requests nothing
    (design.js gate 7, and kbtable.js's own check that opening every law made
-   no request). Drawn only where the rail is wide; narrower, the row stays. */
+   no request). Drawn only where the rail is wide; narrower, the row stays.
+
+   THE PLAY MARK ALONE PROMISED THE WRONG THING, 7 December, his own words
+   after pressing it: "I just hit play on the video, and instead of it
+   playing on the page, it took me to play it full screen off my Google
+   Drive. That's obviously not the right flow." A bare play circle is read
+   as "plays here," everywhere else that mark is used, and this press has
+   never done that: it always opened Drive in a new tab (the comment above,
+   unchanged since 21 November). An inline player was ruled out on purpose,
+   not missed -- it would be a real request the moment the row drew, which
+   gate 7 and kbtable.js's own check both hold to zero, and an embedded
+   third-party player is a bigger step than this file's "a link that is not
+   followed makes none" promise was ever meant to cover. So the mark stays
+   what the film is, and a small corner glyph (kbt-fout, the plain
+   arrow-out-of-a-box every browser already uses for "opens elsewhere") says
+   plainly that the press leaves the page, on the icon itself, not only in
+   the hover text a press never reads first. */
 function kbtFilm(c,col){
  var f=KBT_FILM[c]; if(!f||!f.id)return '';
+ var out='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
+  +'stroke-linecap="round" stroke-linejoin="round"><path d="M9 6H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/>'
+  +'<path d="M14 4h6v6"/><path d="M20 4 11 13"/></svg>';
  return '<a class="kbt-film"'+(col?' style="--c:'+col+'"':'')+' href="https://drive.google.com/file/d/'+encodeURIComponent(f.id)+'/view" target="_blank" rel="noopener noreferrer">'
-  +'<span class="kbt-fpost" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="19"/><path d="M20 16.5v15l12-7.5z"/></svg></span>'
+  +'<span class="kbt-fpost" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="19"/><path d="M20 16.5v15l12-7.5z"/></svg>'
+  +'<span class="kbt-fout">'+out+'</span></span>'
   +'<span class="kbt-fi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" '
-  +'stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v12H4z M10 9.5v5l4-2.5z"/></svg></span>'
+  +'stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v12H4z M10 9.5v5l4-2.5z"/></svg>'
+  +'<span class="kbt-fout kbt-fout-sm">'+out+'</span></span>'
   +'<span class="kbt-flt"><b>Watch the film of this law</b><span>Opens in Google Drive, in a new tab</span></span></a>';}
 /* the one action at the foot of the rail: the next law, by its own mark and
    name, so a person sees where they are going before they press */
@@ -116778,14 +116955,23 @@ function kbtCss(){
   '.kbt-film:hover{border-color:var(--ink)}',
   '.kbt-film:focus-visible{outline:2px solid var(--ink);outline-offset:2px}',
   '.kbt-flt{display:flex;flex-direction:column;gap:2px}.kbt-flt b{font-weight:500;color:var(--ink)}',
-  '.kbt-fi{display:inline-flex;flex:0 0 auto;width:20px;height:20px;color:var(--ink)}.kbt-fi svg{width:100%;height:100%}',
+  '.kbt-fi{position:relative;display:inline-flex;flex:0 0 auto;width:20px;height:20px;color:var(--ink)}.kbt-fi>svg{width:100%;height:100%}',
+  /* THE OUTBOUND BADGE, 7 December: the plain arrow-out-of-a-box, same corner
+     every browser already puts it in, on both sizes of the play mark, so
+     the mark never reads as an in-page player. Sized against its own icon,
+     never the law's dot colour, so it reads the same on every law. */
+  '.kbt-fout{position:absolute;right:-3px;bottom:-3px;display:flex;color:var(--ink);background:var(--panel);',
+  ' border-radius:999px;padding:1px}.kbt-fout svg{width:11px;height:11px;display:block}',
+  '.kbt-fout-sm{right:-4px;bottom:-4px;padding:0}.kbt-fout-sm svg{width:9px;height:9px}',
   /* the film's frame, drawn in the wide rail only (the container rule below) */
   '.kbt-fpost{display:none}',
   '@container (min-width:1400px){',
   ' .kbt .kbt-film{flex-wrap:wrap;padding:0 0 12px;overflow:hidden}',
-  ' .kbt .kbt-fpost{display:grid;place-items:center;flex:1 1 100%;aspect-ratio:16/9;margin:0 0 4px;',
+  ' .kbt .kbt-fpost{position:relative;display:grid;place-items:center;flex:1 1 100%;aspect-ratio:16/9;margin:0 0 4px;',
   '  background:var(--panel);border-bottom:1px solid var(--edge-2);color:var(--c,var(--accent))}',
-  ' .kbt .kbt-fpost svg{width:64px;height:64px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}',
+  ' .kbt .kbt-fpost>svg{width:64px;height:64px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}',
+  ' .kbt .kbt-fpost .kbt-fout{right:calc(50% - 44px);bottom:calc(50% - 44px);padding:3px}',
+  ' .kbt .kbt-fpost .kbt-fout svg{width:16px;height:16px}',
   ' .kbt .kbt-film:hover .kbt-fpost{color:var(--ink)}',
   ' .kbt .kbt-film .kbt-fi{margin-left:12px}}',
   /* the Source AI door keeps the rail's own 16 below it, not its 16 again */
@@ -120864,13 +121050,18 @@ function authTalkState(){
     /* A v1 Worker cannot enforce a provider match at dispatch. Stay local. */
     return v1.on?{ok:true,on:false,by:'',state:'incompatible',version:1,legacy:true}:v1;});
   var b=r.body;
+  /* v2ready names only whether the conversation route itself may be called
+     (reboot-os talkCapabilities, b.v2.state), never v1's own readiness: a
+     server with v1 on and v2 still configured-off answers v2ready false,
+     and srcModelAsk falls back to the v1 call it has always made. */
   if(r.ok&&b&&b.version===2&&b.v1&&b.v1.state==='ready'&&
-     typeof b.provider==='string'&&b.provider)return {ok:true,on:true,by:b.provider,state:'ready',version:2};
+     typeof b.provider==='string'&&b.provider)return {ok:true,on:true,by:b.provider,state:'ready',version:2,
+   v2ready:!!(b.v2&&b.v2.state==='ready')};
   if(r.ok&&b&&b.version===2&&b.v1&&b.v1.state==='configured-off')
-   return {ok:true,on:false,by:'',state:'configured-off',version:2};
+   return {ok:true,on:false,by:'',state:'configured-off',version:2,v2ready:false};
   return {ok:false,on:false,by:'',state:r.late||!r.status||r.status>=500&&r.status!==503?
    'temporarily-unavailable':r.status===429?'capped':r.status===503?'configured-off':'incompatible',
-   version:0,status:r.status||0};
+   version:0,status:r.status||0,v2ready:false};
  });}
 function authTalkStateV1(r){
   var b=r&&r.body;
@@ -120890,6 +121081,23 @@ function authTalk(text,kind,abortSignal,provider){
  return authCall('POST','/v1/talk/reply',b,null,false,undefined,undefined,AUTH_TALK_WAIT_MS,abortSignal).then(function(r){
   var j=r&&r.body;
   if(r.ok&&j&&typeof j.line==='string')return {ok:true, line:j.line, left:typeof j.left==='number'?j.left:null};
+  return {ok:false, status:r.status, code:r.cancelled?'cancelled':r.late?'timeout':
+   (j&&typeof j.code==='string')?j.code:r.status===429?'cap':r.status===503?'off':
+   r.status===404?'incompatible':r.status?'upstream':'net'};});}
+/* CQAI-006. act is one of engine/srctalk2.js's srcModelAct names; recent is
+   engine/srctalk2.js's srcTalkRecent, already redacted per entry, or [] when
+   the session-scope grant (srcModelConsentSession) is not standing -- sent
+   either way, since an empty list and no field name the same thing to the
+   route (reboot-os src/talk.js), and always sending the field keeps one
+   shape rather than two. Same answer shape as authTalk, plus act, so a
+   caller does not need to know which version answered it. */
+function authTalk2(text,act,recent,abortSignal,provider){
+ var b={text:String(text||''), act:String(act||'say'), device:authVoiceDevice(),
+  recent:Array.isArray(recent)?recent:[], provider:String(provider||''), consentVersion:2};
+ return authCall('POST','/v2/talk/reply',b,null,false,undefined,undefined,AUTH_TALK_WAIT_MS,abortSignal).then(function(r){
+  var j=r&&r.body;
+  if(r.ok&&j&&j.version===2&&typeof j.text==='string')
+   return {ok:true, line:j.text, left:typeof j.left==='number'?j.left:null, act:j.act};
   return {ok:false, status:r.status, code:r.cancelled?'cancelled':r.late?'timeout':
    (j&&typeof j.code==='string')?j.code:r.status===429?'cap':r.status===503?'off':
    r.status===404?'incompatible':r.status?'upstream':'net'};});}
@@ -131465,7 +131673,7 @@ var INS_SEL=null, INS_PENDING=null, INS_PAGE=0, INS_KEY='', INS_OUT=null;
    next. INS_SUBS says how many screens each register took at this width, and
    INS_FLAT lists every screen in order, {reg, sub}, which is what back and
    forward walk. INS_FKEY is the last focus the harmonic hook was told. */
-var INS_SUB=0, INS_SUBS=[], INS_FLAT=[], INS_FKEY=null, INS_FTAB=null;
+var INS_SUB=0, INS_SUBS=[], INS_FLAT=[], INS_FKEY=null;
 /* which registers of this selection have been on screen, so the pager can
    draw a read one apart from one still ahead. In memory only, and keyed by
    the selection, so a new selection starts unread. */
@@ -131887,23 +132095,9 @@ function railInsight(r){
    implements it owns it; this file only says when. */
 function insFollow(sel,r){
  var k=sel?insSelKey(sel):'';
- /* A TAB CHANGE IS ITS OWN BOUNDARY, 7 December, his words: "if I click off
-    the field page to the body page, the audio should stop... and pick up on
-    the body page." Before this, a tab change with the same focus key (the
-    common case: nothing picked on either page, or the same pattern picked
-    on both) fell into the branch below and only re-read the reading in
-    place, so two different pages of the same person's same field crossfade
-    silently into no audible change at all -- correct for "the reading did
-    not move," wrong for "I left the page." So the tab is checked first and
-    stop-and-restart, never a crossfade, on whichever branch follows: a hard
-    insHarmQuiet() first, since the old page's voices belong to a page that
-    is gone, then the normal follow/reread onto the new page's own reading. */
- var tab=typeof S!=='undefined'?S.tab:null, tabChanged=INS_FTAB!==null&&tab!==INS_FTAB;
- INS_FTAB=tab;
- if(tabChanged&&typeof insHarmQuiet==='function')insHarmQuiet();
  /* the focus stayed but the reading under it may not have: a profile switch
     with nothing picked keeps k at '' (insHarmReread, ui/insharm.js) */
- if(k===INS_FKEY&&!tabChanged){if(typeof insHarmReread==='function')insHarmReread(r); return;}
+ if(k===INS_FKEY){if(typeof insHarmReread==='function')insHarmReread(r); return;}
  INS_FKEY=k;
  if(typeof insHarmFollow==='function')insHarmFollow(sel,r);
  /* THE FIELD ECHO, EXPERIMENT ONLY (R28, R35, 4 December brief): told on the
@@ -135425,5 +135619,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="010222266"></div>
+<div id="eof" hidden data-len="010234747"></div>
 </body></html>

@@ -3207,7 +3207,7 @@ function srcPaint(){
      lands (srcModelLand); the probe that learns whether the server is on
      is asked here, at the first turn, and never before anything is said */
   if(fresh&&STV.chat)srcModelProbe();
-  var toModel=fresh&&!srcModelWhyNotRow(turn,cur)&&srcModelAsk(cur,srcModelKindRow(turn,cur));
+  var toModel=fresh&&!srcModelWhyNotRow(turn,cur)&&srcModelAsk(cur,srcModelKindRow(turn,cur),turn);
   if(fresh&&!toModel&&ST_WANT_LISTEN&&!STV.typed){var ticket=srcPeerVoiceTicket(cur); if(ticket)stSrcSpeak(cur.q,{historyGrant:cur.historyGrant,peerTicket:ticket});}
   o=srcThread(turn,heard,cur,acts,why);}
  /* SAFE, TALKING: THE PERSON'S OWN WORDS STAY ON THE PAGE, 3 November. The
@@ -3976,7 +3976,7 @@ function srcChatNote(cur){
    rule, since the server refuses that origin for both). It carries nothing.
    ============================================================ */
 var SRC_MODEL={on:null, by:'', state:'unknown', asking:false, n:0, told:{}, page:null,
- generation:0, probe:null, pending:null, failures:0, retryAt:0, probeAt:0};
+ generation:0, probe:null, pending:null, failures:0, retryAt:0, probeAt:0, v2ready:false};
 /* devGet answers what the browser kept; a choice it would not keep lives on
    this page in SRC_MODEL.page and is read first (srcModelSet) */
 function srcModelStored(){return SRC_MODEL.page||(typeof devGet==='function'?devGet('srcModel'):null);}
@@ -4012,6 +4012,7 @@ function srcModelProbe(force){
   if(generation!==SRC_MODEL.generation)return;
   if(r.on&&SRC_MODEL.by&&SRC_MODEL.by!==r.by)srcModelInvalidate();
   SRC_MODEL.on=!!r.on; SRC_MODEL.by=r.on?r.by:''; SRC_MODEL.state=r.state;
+  SRC_MODEL.v2ready=!!r.v2ready;
   SRC_MODEL.probeAt=Date.now();
   if(r.state==='temporarily-unavailable'){
    SRC_MODEL.failures=Math.min(6,SRC_MODEL.failures+1);
@@ -4041,6 +4042,18 @@ function srcModelSet(yes){
  if(!yes)SRC_MODEL.state='declined';
  else SRC_MODEL.state=SRC_MODEL.on?'ready':'unknown';
  srcPaint();}
+/* THE SECOND YES, its own switch, never offered until the first stands
+   (srcModelDoorHtml only draws it then) and cleared the instant the first
+   is revoked, since a session grant with no utterance grant names nothing
+   to attach it to. */
+function srcModelSetSession(yes){
+ var stored=srcModelStored(); if(srcModelConsent(stored,SRC_MODEL.by)!=='yes')return;
+ var choice=Object.assign({},stored,{scopes:Object.assign({},stored.scopes,{session:!!yes})});
+ var w=devSet('srcModel',choice);
+ if(!w.ok){SRC_MODEL.page=choice; status(SRC_MODEL_SAY.unsaved,'fail'); return;}
+ SRC_MODEL.page=null;
+ status(yes?SRC_MODEL_SAY.savedSessionYes:SRC_MODEL_SAY.savedSessionNo,'ok');
+ srcPaint();}
 /* the sentence before the first turn that would leave, or the switch after,
    beside the history switch and under the same conditions */
 function srcModelDoorHtml(){
@@ -4050,13 +4063,25 @@ function srcModelDoorHtml(){
   +'<p>'+esc(SRC_MODEL_SAY.ask(by))+'</p>'
   +'<div class="src-row"><button type="button" class="btn" id="srcmodelyes">'+esc(SRC_MODEL_SAY.yes)+'</button>'
   +'<button type="button" class="btn" id="srcmodelno">'+esc(SRC_MODEL_SAY.no)+'</button></div></div>';
- return '<label class="ob-dim"><input id="srcmodel" type="checkbox"'+(c==='yes'?' checked':'')+'> '
-  +esc(SRC_MODEL_SAY.toggle(by))+'</label>';}
+ var out='<label class="ob-dim"><input id="srcmodel" type="checkbox"'+(c==='yes'?' checked':'')+'> '
+  +esc(SRC_MODEL_SAY.toggle(by))+'</label>';
+ /* THE SECOND YES, shown only once the first stands. Never offered before
+    it, and never left standing without it (srcModelInvalidate/srcModelSet's
+    own no clears SRC_MODEL.on, so this whole block stops drawing). */
+ if(c==='yes'){
+  var sess=srcModelConsentSession(srcModelStored(),by);
+  out+='<div class="src-mconsent" id="srcmodelsessionask" role="group" aria-label="Conversation context">'
+   +'<p>'+esc(SRC_MODEL_SAY.session(by))+'</p>'
+   +'<label class="ob-dim"><input id="srcmodelsession" type="checkbox"'+(sess?' checked':'')+'> '
+   +esc(sess?SRC_MODEL_SAY.sessionOn:SRC_MODEL_SAY.sessionOff)+'</label></div>';}
+ return out;}
 function srcModelDoorWire(h){
- var y=h.querySelector('#srcmodelyes'), n=h.querySelector('#srcmodelno'), t=h.querySelector('#srcmodel');
+ var y=h.querySelector('#srcmodelyes'), n=h.querySelector('#srcmodelno'), t=h.querySelector('#srcmodel'),
+  s=h.querySelector('#srcmodelsession');
  if(y)y.onclick=function(){srcModelSet(true);};
  if(n)n.onclick=function(){srcModelSet(false);};
- if(t)t.onchange=function(){srcModelSet(t.checked);};}
+ if(t)t.onchange=function(){srcModelSet(t.checked);};
+ if(s)s.onchange=function(){srcModelSetSession(s.checked);};}
 /* may this new row's turn leave? engine/srcmodel.js decides; this reads the
    page for it */
 /* WIDENED 5 December (engine/srcmodel.js, srcModelKind, for which turns and
@@ -4081,7 +4106,11 @@ function srcRowSay(cur){return cur&&!cur.mp?cur.q:'';}
    which row. A reply that lands after any of them has moved is for a turn
    that is no longer the newest and is dropped, and the offline line, which
    by then is an earlier row the person already replied under, stands. */
-function srcModelAsk(cur,kind){
+/* turn is optional, the richer facts srcModelRowFacts already builds from it
+   (srcModelKindRow's own caller already has it); srcModelAct reads exactly
+   those facts, never a second classification, so a v2 call and the v1
+   kind it falls back from always agree on what this turn actually was. */
+function srcModelAsk(cur,kind,turn){
  var user=srcLatestUserTurn(); if(!user||!kind)return false;
  var ticket=srcPeerVoiceTicket(cur); if(!ticket)return false;
  if(SRC_MODEL.state!=='ready'||srcModelConsentNow()!=='yes'||stSafe())return false;
@@ -4091,11 +4120,21 @@ function srcModelAsk(cur,kind){
  ticket.generation=SRC_MODEL.generation; ticket.by=SRC_MODEL.by;
  ticket.session=authSession();
  var mt=++SRC_MODEL.n; cur.mt=mt; cur.mp=true; cur.mk=kind;
- var sent=srcModelStrip(user.t,srcModelWho(CURP,authSession()));
+ var who=srcModelWho(CURP,authSession());
+ var sent=srcModelStrip(user.t,who);
  if(srcModelConsentNow()!=='yes'||ticket.generation!==SRC_MODEL.generation||
     ticket.session!==authSession()||stSafe()){
   cur.mp=false;SRC_MODEL.pending=null;return false;}
- authTalk(sent.text,kind,controller.signal,ticket.by).then(function(r){
+ /* V2 WHEN THE ROUTE IS REAL AND THE SECOND YES STANDS, ELSE EXACTLY V1,
+    AS TODAY. v2ready alone is not enough: sending the turns before this one
+    is the session-scope grant's own job (CQAI-003), never implied by v1's
+    utterance-only yes. Either gate missing, this is the same authTalk call
+    this function has always made. */
+ var useV2=SRC_MODEL.v2ready&&srcModelConsentSession(srcModelStored(),SRC_MODEL.by);
+ var call=useV2?
+  authTalk2(sent.text,srcModelAct(srcModelRowFacts(turn||{},cur)),srcTalkRecent(SRC_CHAT,cur,who),controller.signal,ticket.by):
+  authTalk(sent.text,kind,controller.signal,ticket.by);
+ call.then(function(r){
   if(SRC_MODEL.pending===controller)SRC_MODEL.pending=null;
   srcModelLand(ticket,mt,r);});
  return true;}

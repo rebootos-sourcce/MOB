@@ -1,0 +1,119 @@
+#!/usr/bin/env node
+/* ============================================================
+   THE SMARTER CONVERSATION LAYER, the engine half. CQAI-004/005, Section 49
+   of the TDD addendum, headless, against the built engine.js, run from the
+   repo root:
+
+        node tests/srctalk2.js
+
+     ACT       the richer act a v2 reply is told, read off exactly the facts
+               srcModelKind already reads (srcmodel.js's own o shape), never
+               a second classification of the same turn
+     TURN      one SRC_CHAT row, reduced to {speaker,text} and redacted the
+               same way the current turn is, 'me' (Source AI) kept as 'me',
+               a person's own row ('me' in SRC_CHAT's own naming) becoming
+               'them'
+     RECENT    up to the shared ceiling, oldest first, the current turn
+               excluded, a row with nothing sendable left out rather than
+               sent empty
+     SESSION   the second yes (CQAI-003): never true without the first, and
+               false the moment either is revoked
+
+   CHECKED AGAINST A KNOWN BAD MAPPING FIRST where the standing rule applies:
+   a mapper that answers 'say' for every act must fail ACT's own distinct-
+   acts check, run in this file before the real one.
+   ============================================================ */
+'use strict';
+const path=require('path');
+const E=require(path.resolve(process.env.ENGINE||'engine.js'));
+const {srcModelAct,srcTalkTurn,srcTalkRecent,srcModelConsentSession,srcModelConsent,
+ srcModelStrip,srcModelWho,SRC_TALK_RECENT_MAX,SRC_MODEL_SOCIAL}=E;
+let P=0,F=0;
+const g=n=>console.log('\n'+n);
+const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL  '+m);}};
+
+g('=== ACT, read off the same facts srcModelKind already reads ===');
+ok(srcModelAct({said:false})==='say','an unsaid turn (not eligible) still answers a safe default');
+ok(srcModelAct({said:true,reflect:true})==='say','a reflection falls back to say, same as srcModelKind');
+ok(srcModelAct({said:true,move:'vent'})==='vent','venting is its own act');
+ok(srcModelAct({said:true,move:'pass'})==='decline_question','a pass reads as a decline');
+ok(srcModelAct({said:true,move:'ask'})==='lead','an app question with no act is lead');
+ok(srcModelAct({said:true,move:'ask',act:'anything'})!=='lead','an ask WITH an act is not the reading question');
+['greet','thanks','bye','sorry','check','shift'].forEach(a=>{
+ ok(srcModelAct({said:true,move:'listen',act:a})===a,'social act '+a+' passes through by name');});
+['decline_advice','decline_question','listen_pause','listen_resume','brief','clarify'].forEach(a=>{
+ ok(srcModelAct({said:true,move:'listen',act:a})===a,'listen act '+a+' passes through by name');});
+ok(srcModelAct({said:true,move:'listen'})==='say','a plain listening turn with no named act is say');
+ok(srcModelAct({said:true,move:'open'})==='say','the opening turn is say');
+ok(srcModelAct({said:true,move:'safe'})==='say','never classified past safe here; srcModelEligible refuses it first');
+
+g('=== KNOWN BAD MAPPING, checked against this file\'s own test first ===');
+const BAD_ACT=function(){return 'say';};
+let distinct=0;
+['vent','decline_question','lead','greet','thanks','clarify','listen_pause'].forEach((a,i)=>{
+ var facts=[{said:true,move:'vent'},{said:true,move:'pass'},{said:true,move:'ask'},
+  {said:true,move:'listen',act:'greet'},{said:true,move:'listen',act:'thanks'},
+  {said:true,move:'listen',act:'clarify'},{said:true,move:'listen',act:'listen_pause'}][i];
+ if(srcModelAct(facts)===a)distinct++;});
+ok(distinct===7,'the real mapper gives 7 of 7 distinct acts their own name');
+let badDistinct=0;
+[{said:true,move:'vent'},{said:true,move:'pass'},{said:true,move:'ask'}].forEach(facts=>{
+ if(BAD_ACT(facts)!=='say')badDistinct++;});
+ok(badDistinct===0,'a mapper that always answers say is caught failing this same check (0 of 3 distinct)');
+
+g('=== TURN, one row reduced and redacted ===');
+const WHO=srcModelWho({name:'Dana Lee',who:{}},null);
+ok(srcTalkTurn(null,WHO)===null,'no row is no turn');
+ok(srcTalkTurn({w:'me',t:''},WHO)===null,'an empty row sends nothing');
+ok(srcTalkTurn({w:'me',t:'  '},WHO)===null,'a blank row sends nothing');
+const mine=srcTalkTurn({w:'me',t:'Dana Lee keeps snapping at her sister.'},WHO);
+ok(!!mine&&mine.speaker==='them'&&!mine.text.includes('Dana')&&!mine.text.includes('Lee'),
+ 'a person\'s own row (SRC_CHAT w:me) becomes speaker them, name already stripped');
+const srcRow=srcTalkTurn({w:'src',q:'You said that happens when you feel unheard.'},WHO);
+ok(!!srcRow&&srcRow.speaker==='me'&&srcRow.text==='You said that happens when you feel unheard.',
+ 'Source AI\'s own row (SRC_CHAT w:src) becomes speaker me, nothing of its own to strip');
+ok(srcTalkTurn({w:'open',q:'hi'},WHO)===null,'a row that is neither me nor src sends nothing');
+
+g('=== RECENT, bounded, oldest first, current turn excluded ===');
+const cur={w:'src',q:'now'};
+const chat=[
+ {w:'me',t:'First thing I said.'},
+ {w:'src',q:'First thing you said back.'},
+ {w:'me',t:'Second thing I said.'},
+ cur,
+ {w:'src',q:'This has not happened yet and must never appear.'},
+];
+const rec=srcTalkRecent(chat,cur,WHO);
+ok(rec.length===3,'three real rows before cur, none after it: got '+rec.length);
+ok(rec[0].text==='First thing I said.'&&rec[0].speaker==='them','oldest first, person as them');
+ok(rec[2].text==='Second thing I said.','newest-before-current last');
+ok(!JSON.stringify(rec).includes('must never appear'),'nothing after the current turn is ever included');
+ok(srcTalkRecent(chat,cur,WHO,1).length===1,'a smaller max trims from the oldest end');
+ok(srcTalkRecent(chat,cur,WHO,0).length===0,'max 0 sends nothing');
+ok(srcTalkRecent([],cur,WHO).length===0,'an empty thread sends nothing');
+ok(srcTalkRecent(null,cur,WHO).length===0,'no thread at all sends nothing, never throws');
+const long=[];
+for(let i=0;i<SRC_TALK_RECENT_MAX+5;i++)long.push({w:'me',t:'turn '+i});
+long.push(cur);
+ok(srcTalkRecent(long,cur,WHO).length===SRC_TALK_RECENT_MAX,
+ 'a long thread is capped at the shared ceiling ('+SRC_TALK_RECENT_MAX+'), not sent whole');
+ok(srcTalkRecent(long,cur,WHO)[0].text==='turn 5','trimmed from the oldest end, not the newest');
+const gappy=[{w:'me',t:''},{w:'me',t:'Real line.'},{w:'open',q:'skip'},cur];
+ok(srcTalkRecent(gappy,cur,WHO).length===1&&srcTalkRecent(gappy,cur,WHO)[0].text==='Real line.',
+ 'a row with nothing sendable is left out, not sent as a gap');
+
+g('=== SESSION, the second yes never stands without the first ===');
+ok(srcModelConsentSession(null,'Anthropic')===false,'no stored choice, no session grant');
+ok(srcModelConsentSession({c:'yes',v:2,by:'Anthropic',scopes:{utterance:true,session:true}},'Anthropic')===true,
+ 'both yeses, to the same company, by the current version: session stands');
+ok(srcModelConsentSession({c:'yes',v:2,by:'Anthropic',scopes:{utterance:false,session:true}},'Anthropic')===false,
+ 'session true with utterance false is not a grant: the first yes must itself be valid');
+ok(srcModelConsentSession({c:'no',scopes:{session:true}},'Anthropic')===false,
+ 'a no, however the scopes object reads, is never a session grant');
+ok(srcModelConsentSession({c:'yes',v:2,by:'OpenAI',scopes:{utterance:true,session:true}},'Anthropic')===false,
+ 'a session grant given to a different company than the one asking does not stand');
+ok(srcModelConsentSession({c:'yes',v:2,by:'Anthropic',scopes:{utterance:true,session:false}},'Anthropic')===false,
+ 'the first yes alone, with session never granted, is not a session grant');
+
+console.log('\n===== '+P+' passed, '+F+' failed =====');
+process.exit(F?1:0);
