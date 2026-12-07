@@ -129,6 +129,7 @@ BROWSER = {
 # made again: added to the gates-browser matrix and not here, and R2 failed
 # gates-fast on the pull request's first run.
     'srcmodelpage':  ('node tests/srcmodelpage.js', 20),
+    'cqai009':       ('node tests/cqai009.js', 20),
     'source-alpha-flow': ('node tests/source-alpha-flow.js', 20),
     'practitioner':  ('node tests/practitioner.js', 20),
     'release-screen': ('node tests/release-screen.js', 20),
