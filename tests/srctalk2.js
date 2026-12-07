@@ -121,12 +121,14 @@ const route=(o={})=>srcConversationRoute('journal',o.text||facts.text,{facts:{..
 ok(route({act:'clarify'}).modelEligible&&route({act:'clarify'}).act==='clarify','clarification reaches V2 even if legacy composer has no line');
 ok(route({act:'ask'}).act==='question'&&route({act:'ask'}).modelEligible,'direct question reaches V2');
 ok(route({act:'reject'}).act==='correct'&&route({act:'reject'}).modelEligible,'correction reaches V2');
+ok(route({text:"No, that's not what I meant."}).act==='correct','explicit correction not recognized by old classifier still reaches V2');
+ok(route({reflect:true,text:'I keep checking.'}).modelEligible,'current-turn reflection does not force local mirroring');
 ok(route({act:'complain'}).act==='complain'&&route({act:'complain'}).modelEligible,'complaint reaches V2');
 ok(route({move:'ask',text:'I am frustrated.'}).act==='say','suggested legacy ask is not a forced lead');
 ok(route({text:'Explain what that means.'}).act==='explain','explicit depth request');
 ok(route({text:"I'm not sure."}).act==='uncertain','uncertainty');
 ok(route().revision===SRC_TALK_RECOVERY_REVISION,'negotiated revision');
-for(const o of [{consent:'no'},{on:false},{example:true},{safe:true},{capped:true},{move:'vent'},{move:'pass'},{quiet:true},{guided:true},{history:true},{reflect:true},{act:'decline_question'},{act:'listen_pause'},{text:'x'.repeat(601)}])
+for(const o of [{consent:'no'},{on:false},{example:true},{safe:true},{capped:true},{move:'vent'},{move:'pass'},{quiet:true},{guided:true},{history:true},{intent:'vent'},{act:'decline_question'},{act:'listen_pause'},{text:'x'.repeat(601)}])
  ok(!route(o).modelEligible,'local boundary retained '+JSON.stringify(o));
 const u1={w:'me',t:'Same words.',a:0},u2={w:'me',t:'Same words.',a:30},u3={w:'me',t:'new topic',a:90};
 const mixed=[u1,{w:'src',q:'A reply.'},u2,{w:'src',q:'local history',historyGrant:{}},{w:'src',q:'pending',mp:true},{w:'src',q:'x'.repeat(601)},u3,cur];
