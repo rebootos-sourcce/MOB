@@ -49,7 +49,7 @@ const STANDIN = () => { window.SRC_VOICE_STANDIN = true; };
    product it saw before Stage 7: the offline composers, and no sentence
    asking for consent. tests/srcmodelpage.js registers its own answers after
    this and wins, as tests/voice.js does for the voice. */
-const TALK = /\.workers\.dev\/(?:v1\/talk(?:\/reply)?|v2\/talk\/capabilities)$/;
+const TALK = /\.workers\.dev\/(?:v1\/talk(?:\/reply)?|v2\/talk\/(?:capabilities|reply))$/;
 function talkOff(route) {
   if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });
   const reply = /\/reply$/.test(route.request().url());
