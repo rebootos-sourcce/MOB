@@ -6729,6 +6729,13 @@ body.tab-story.st-full #stsrc:empty{display:none}
 .smp-say .ins-mk{display:flex;align-items:center;gap:8px;font-size:.78rem;color:var(--dim);margin-bottom:6px}
 .smp-say .ins-mk .src-mk{margin-right:0}
 .smp-say .ins-p{margin:6px 0 0;font-size:.86rem;line-height:1.5}
+/* the five depths of a Story Summary reading, one shown at a time (R03) */
+.smp-regs{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 4px}
+.smp-rg{min-height:var(--tap);padding:0 10px;border:1px solid var(--edge);border-radius:var(--r-xs);background:none;
+ color:var(--dim);font:inherit;font-size:.78rem;cursor:pointer;
+ transition:background-color var(--t-micro) var(--ease-out),color var(--t-micro) var(--ease-out),border-color var(--t-micro) var(--ease-out)}
+.smp-rg:hover,.smp-rg:focus-visible{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 50%,var(--edge))}
+.smp-rg.on{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 60%,var(--edge));background:color-mix(in srgb,var(--accent) 12%,transparent)}
 .smp-imphd{flex:0 0 auto;padding:8px 14px 2px;font-size:.78rem;color:var(--dim);
  border-top:1px solid var(--edge)}
 .smp-imps{flex:0 0 auto;max-height:84px;overflow:auto;padding:0 14px 10px;

@@ -20811,7 +20811,14 @@ var INS_REG_NAME=['What it is','How it works','The behaviour','The mechanic','Th
    DECISIONS.md. Its ceiling is 90, the longest, because a card's own
    sentence is quoted whole, and a register that still runs past the screen
    continues on the next page (ui/insightui.js), it is never cut. */
-var INS_MAX=[70,70,60,70,90];
+/* THE BEHAVIOUR CEILING ROSE FROM 60 TO 70, 6 December, the owner's
+   executive handshake R03 (TECHNICAL_DESIGN.md section 1): the behaviour
+   register was a release offer and a step, and an offer fits in 60 words.
+   It now carries what the pattern can look like in a day, read off the
+   card's own lived behaviour line, and the offer follows it as one short
+   line, so it takes the same room what and how already had. The fifth
+   stays 90 for the reason above. */
+var INS_MAX=[70,70,70,70,90];
 var INS_BAN=/\b(should|must|need to|needs to|have to|has to)\b/i;
 /* what a person sees on hover over a book line: where it came from, in words */
 var INS_SRC_WORDS={SABDEF:'the saboteur record',SABCARD:'the saboteur card',HCX_LIB:'the hyper complex record',
@@ -20897,18 +20904,36 @@ function insFets(o){
 function insAnd(a){
  if(a.length<2)return a.join('');
  return a.slice(0,-1).join(', ')+' and '+a[a.length-1];}
-/* a name with its percent, and the name alone when the figure rounds to
-   nothing, because a percent that is the dash is never printed as 0% */
-function insAtPct(nm,kind,v){var f=fmtPct(kind,v);return f===PCT_DASH?nm:nm+' at '+f;}
+/* insAtPct, the name with its percent, went on 6 December with the last
+   sentence that printed a figure inside a name list (R03, insTech) */
 function insHeld(kind,v){return fmtPct(kind,v)!==PCT_DASH;}
 /* the segment, one clause. fig lists the percents it prints, each as
    [registry kind, value], so a test can read the figure back off its field */
+/* TECH, 6 December, the owner's executive handshake R03, its measurement
+   placement decision: "no model-generated weight/charge/CQ/installed
+   percentage in narrative text outside Mechanics". Until that day a reading
+   led with "Control Freak is a saboteur, at 82%" and "It runs on Anger held
+   at 82%", so the person was read a meter and not a meaning, and the voice,
+   which never says a percent, said almost nothing of the mechanic at all:
+   measured on Lance 15, the spoken lead for a saboteur was "Each step is a
+   registration the reading made, not a cause." and nothing else, because
+   every sentence that named a part carried a figure. A figure now rides in
+   its own segment, tech, on the mechanic page only, and the sentence that
+   names the same parts is written without it so it can be spoken. tech is
+   never spoken and sits outside the register's word ceiling (insPack): it
+   is a technical display, and a register too long for one screen continues
+   on the next one (ui/insightui.js, insPaginate), it is never cut.
+   HUSH is a segment that holds the person's own words. It is never spoken,
+   because the voice is a server off the device and a journal is the one
+   thing the privacy ruling keeps on it (DECISIONS.md, Privacy and the
+   snippet). */
 function insSeg(text,src,kind,x){
  x=x||{};
  var g={t:'text',text:text,src:(src instanceof Array)?src:[src],kind:kind||'model',
-  speak:!(/%/.test(text)||x.place)};
+  speak:!(/%/.test(text)||x.place||x.tech||x.hush)};
  if(x.fig)g.fig=x.fig;
  if(x.q)g.q=x.q;
+ if(x.tech)g.tech=true;
  return g;}
 /* a book line, quoted, with the exact quoted words kept apart for the check */
 function insBook(lead,q,src,tail,place){
@@ -20924,6 +20949,11 @@ function insPack(h,clauses,max){
   .map(function(c,i){return {s:c.s,p:c.p||0,i:i};});
  var used=insWords(h), keep={};
  list.slice().sort(function(a,b){return (a.p-b.p)||(a.i-b.i);}).forEach(function(c){
+  /* a technical figure is kept and not counted (insSeg, TECH), and so is a
+     full scope list (insScopeSeg): every registered part and path is named
+     however many there are, and a list that long must not crowd out the
+     sentences that say what it means */
+  if(c.s.tech||c.s.scope){keep[c.i]=1;return;}
   var w=insWords(c.s.text);
   if(c.p===0||used+w<=max){keep[c.i]=1;used+=w;}});
  return {h:h,segs:list.filter(function(c){return keep[c.i];}).map(function(c){return c.s;})};}
@@ -21038,20 +21068,45 @@ function insStories(g,ids){
  return {any:any,n:Object.keys(seen).length};}
 
 /* ---------- resolving a src path back to its field ---------- */
-var INS_ARR={HCX_LIB:'nm',CHILD:'nm',NODES:'i',DOMAINS:'nm',ARCH:'nm',MASKS:'nm',SI:'nm',APC:'b',HARM:'t',VERP:'k',MIRROR:'k'};
-function insightResolve(path,r){
+var INS_ARR={HCX_LIB:'nm',CHILD:'nm',NODES:'i',DOMAINS:'nm',ARCH:'nm',MASKS:'nm',SI:'nm',APC:'b',HARM:'t',VERP:'k',MIRROR:'k',DEEP_PSYCHE:'id'};
+/* A PERSON'S OWN WORDS RESOLVE TO THE INDEX THEY WERE QUOTED FROM, 6
+   December: story:<entry id>@<address> walks o.evidence (insightEvidence)
+   to that entry's marked words at that address, and nothing else. With no
+   index, or one read from another record, it does not resolve, so a quote
+   whose source is not on hand reads as broken rather than as true. */
+function insightResolve(path,r,o){
  var t=String(path||'');
  if(/^(model|gap):/.test(t))return true;
+ /* a rung above the chain, named the way the conversation names it
+    (insightNodeSource), resolves to the table the climb was read through:
+    the reading's mask ring, ARCH, DOMAINS; the character is the climb's
+    end and carries nothing of its own */
+ var tm=/^trace:(mask|arch|dom|character):(.+)$/.exec(t);
+ if(tm){
+  if(tm[1]==='character')return tm[2]==='whole'?true:undefined;
+  var tl=tm[1]==='mask'?((r&&r.maskRing)||[]):tm[1]==='arch'?ARCH:DOMAINS;
+  return tl.filter(function(x){return x&&x.nm===tm[2];})[0];}
+ var sm=/^story:(.+)@(\d+)$/.exec(t);
+ if(sm){
+  var ev=o&&o.evidence;
+  if(!ev||!ev.by||!r||!insRecOf(r,o)||ev.rec!==insRecOf(r,o))return undefined;
+  var row=(ev.by[sm[2]]||[]).filter(function(x){return x&&x.id===sm[1];})[0];
+  return row&&row.words&&row.words.length?row.words.join(' '):undefined;}
  var tok=t.split('.'), root=tok.shift(), cur;
  var T={S:S,SABDEF:SABDEF,SABCARD:SABCARD,HCXCARD:HCXCARD,DOMDEF:DOMDEF,AFFIRM:AFFIRM,CHALLENGE:CHALLENGE,
   FAM_POLE:FAM_POLE,CRISIS_SAY:CRISIS_SAY,HCX_LIB:HCX_LIB,CHILD:CHILD,NODES:NODES,DOMAINS:DOMAINS,ARCH:ARCH,
-  MASKS:MASKS,SI:SI,APC:APC,HARM:HARM,VERP:VERP,MIRROR:MIRROR,TIER_BY:TIER_BY,r:r};
+  MASKS:MASKS,SI:SI,APC:APC,HARM:HARM,VERP:VERP,MIRROR:MIRROR,TIER_BY:TIER_BY,r:r,
+  DEEP_PSYCHE:(typeof DEEP_PSYCHE!=='undefined')?DEEP_PSYCHE:undefined};
  if(!(root in T))return undefined;
  cur=T[root];
  for(var i=0;i<tok.length;i++){
   var k=tok[i]; if(cur===undefined||cur===null)return undefined;
   if(root==='r'&&i===0){var m=/^(sabs|cxs|hys|sups):(.*)$/.exec(k);
-   if(m){cur=(cur[m[1]]||[]).filter(function(x){return x.nm===m[2];})[0];continue;}}
+   if(m){cur=(cur[m[1]]||[]).filter(function(x){return x.nm===m[2];})[0];
+    /* the named super complex is a rung of its own on the graph and is kept
+       on the reading as r.psychopathy, not in r.sups (trace.js, TRACE_NAMED) */
+    if(!cur&&m[1]==='sups'&&r&&r.psychopathy&&r.psychopathy.named===m[2])cur=r.psychopathy;
+    continue;}}
   if(cur instanceof Array){
    var f=INS_ARR[root]||'nm';
    cur=cur.filter(function(x){return String(x[f])===k||String(x.nm)===k;})[0];}
@@ -21063,88 +21118,330 @@ function insightResolve(path,r){
    ============================================================ */
 function insFig(kind,v){return [kind,v];}
 
-/* the chain above a pattern, one rung at a time, said once */
-function insFeeds(o,r,leadKind){
- var chain=[], x=o, up;
- while((up=insUp(x,r))){chain.push(up); x=up;}
- return chain;}
+/* ============================================================
+   THE THREE MAIN READERS, REWRITTEN, 6 December. The owner's executive
+   handshake R03 (Insight and Summary intelligence repair), on the reading
+   these produced: it read "a pattern record back to the person" where it
+   should read "the person through the pattern". Measured on Lance 15 before
+   the change: What it is opened "Control Freak is a saboteur, at 82%", How
+   it works was "It runs on Anger held at 82% and Fear held at 76%" and a
+   count of journal entries, The behaviour was a release offer and a step
+   from the card, and The mechanic named the top three parts and one parent,
+   so a saboteur registered in two complexes was read as feeding one.
 
-function insP1Pattern(o,r){
- var base=insBase(o), word=INS_WORD[o.kind], over=!!o.over;
- var kw=(over?'overshot ':'')+word, cl=[];
- var path='r.'+INS_LIST[o.kind]+':'+o.nm;
- cl.push(insClause(insSeg(base+' is '+insArt(kw)+' '+kw+', at '+fmtPct('chain',o.w)+'.',[path+'.w'],'mine',
-  {fig:[insFig('chain',o.w)]}),0));
+   WHAT EACH REGISTER CARRIES NOW, every clause still a fixed template over a
+   named record field, a computed fact or the person's own words, and a slot
+   with nothing behind it dropped or said as one short gap line:
+
+     what       the record's own definition and line, in the person's words
+                where they wrote something the reading links here
+     how        the moment it starts in (SABDEF.t), the feelings it runs on,
+                each part in its own words, and the patterns it sits inside
+     behaviour  what it can look like in a day, the card's lived behaviour
+                line (SABCARD.h) or the distorted reading of the addresses
+                it holds (NODES.d), and then the offer, one short line
+     mechanic   every part and every registered path above it, from the
+                shared scope (insightScope), each figure in a technical
+                segment (insSeg, TECH) and the same parts named without
+                figures so the voice can say why
+     inversion  unchanged in source, its installed percent moved to mechanic
+
+   THE PERSON'S WORDS are the words the lexicon marked in their own entry,
+   at the same point and feeling as an address this selection holds, never a
+   paraphrase and never a sentence: insightEvidence builds them on the host's
+   side from the record, and insEvFor keeps only the ones at this
+   selection's own addresses and only for the record they were read from.
+   An inferred link says so and a confirmed one says the person said yes.
+   They are never spoken (insSeg, HUSH).
+
+   HCXCARD's behavior, impact and sub stay unprinted, the clinical register
+   rule at the top of this file. No new field was invented to fill a slot.
+   ============================================================ */
+
+/* the first n sentences of a record line, cut as a prefix, so a quotation
+   is always a substring of its source */
+function insLead(s,n){
+ var t=String(s||'').trim(), re=/[.!?](?=\s|$)/g, m, end=0, k=0;
+ while(k<n&&(m=re.exec(t))){end=m.index+1;k++;}
+ return end?t.slice(0,end):t;}
+var INS_MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+/* the date of an entry, the person's own, read in UTC so the engine gives one
+   answer wherever it runs */
+function insDay(t){var d=new Date(t); if(!t||isNaN(d.getTime()))return ''; return d.getUTCDate()+' '+INS_MON[d.getUTCMonth()];}
+
+/* THE PERSON'S OWN WORDS AT THESE ADDRESSES. o.evidence is insightEvidence's
+   index, built by the host from the loaded record. It is used only when it
+   was read from the same record as r: a profile switched under a stale index
+   gives nothing here, never another person's words. One row per entry, a
+   confirmed entry first and then the newest, so the one quoted is the one
+   most the person's own. An entry with no marked word is not quoted, because
+   there is nothing of theirs to quote. */
+/* WHICH RECORD A READING IS OF. A held reading carries its own stamp
+   (engine/read.js, readHeld). The rail reads computeSeen(), compute() of the
+   field loaded, which cannot say, so the host passes o.rec, S.rec, the same
+   binding readHeld asks: the field in S is that record's only while S.rec
+   names it. The reading's own stamp wins where it has one. */
+function insRecOf(r,o){
+ if(r&&typeof r.rec==='string'&&r.rec)return r.rec;
+ return (o&&typeof o.rec==='string'&&o.rec)?o.rec:'';}
+function insEvFor(o,r,ids){
+ var ev=o&&o.evidence, rec=insRecOf(r,o);
+ if(!ev||!ev.by||!rec||ev.rec!==rec)return [];
+ var by={}, out=[];
+ (ids||[]).forEach(function(i){(ev.by[i]||[]).forEach(function(x){
+  if(!x||typeof x.id!=='string')return;
+  var s=by[x.id]; if(!s){s=by[x.id]={id:x.id,t:x.t||null,words:[],status:'inferred',addrs:[]}; out.push(s);}
+  if(x.status==='confirmed')s.status='confirmed';
+  if(s.addrs.indexOf(+i)<0)s.addrs.push(+i);
+  (x.words||[]).forEach(function(w){if(typeof w==='string'&&insOk(w)&&s.words.indexOf(w)<0)s.words.push(w);});});});
+ return out.filter(function(s){return s.words.length;}).sort(function(a,b){
+  return ((b.status==='confirmed')-(a.status==='confirmed'))||String(b.t||'').localeCompare(String(a.t||''))||a.id.localeCompare(b.id);});}
+/* THE EVIDENCE INDEX, built from a record handed in, 6 December (R03). The
+   engine may not touch the host, so the host calls this with the loaded
+   profile and passes the result as o.evidence. Per address, one row per
+   entry that reaches it:
+
+     id      the entry's key on the trace graph (traceStoryIds), so a quote
+             and a graph edge name the same entry
+     t       the entry's own time
+     words   the person's own letters that the lexicon marked at the same
+             point as the address, and the same feeling where the mark names
+             one, lower case, three at most. Never a sentence and never the
+             story: a word the person wrote, cut out of what they wrote
+     status  confirmed where the entry's own ob.yes holds the address, the
+             mirror card's Yes, which is the graph's user_confirmed;
+             inferred otherwise
+
+   WHAT IS LEFT OUT, each for a reason already ruled. An entry srcSafe holds
+   (engine/safe.js) is never read. A point the person answered not me or
+   corrected on that entry is dropped twice over: parseStory takes the
+   verdicts and storyVerdictHits removes the hits, and storyDeclinedSeats
+   removes a Yes at that point, the same rule traceFromRecord's yesOf keeps.
+   A word said with a no, about somebody else, or as a question is not the
+   person's claim about themselves and is not used. The index is plain data
+   and never leaves the device from here: no caller sends it anywhere, and
+   the reading marks every segment holding it as never spoken. */
+function insightEvidence(p){
+ var out={rec:(p&&typeof p.id==='string')?p.id:'',by:{}};
+ var ents=(p&&p.story&&Array.isArray(p.story.entries))?p.story.entries:[];
+ if(!out.rec||!ents.length)return out;
+ var ids=(typeof traceStoryIds==='function')?traceStoryIds(p):[];
+ ents.forEach(function(e,k){
+  if(!e||typeof e.text!=='string'||!e.text)return;
+  if(typeof srcSafe==='function'&&srcSafe(e.text))return;
+  var ps; try{ps=storyPlace(parseStory(e.text,e.verdicts),e.placed);}catch(err){return;}
+  if(!ps)return;
+  var marks; try{marks=marksOf(e.text,ps);}catch(err){marks=[];}
+  var declined=storyDeclinedSeats(e.verdicts), at={};
+  (ps.imprints||[]).forEach(function(im){if(im&&BY[im.node]&&!at[im.node])at[im.node]={band:im.band,fet:im.fetter};});
+  ((e.ob&&Array.isArray(e.ob.yes))?e.ob.yes:[]).forEach(function(a){
+   if(typeof a!=='number'||!BY[a]||declined[B2K[BY[a].b]])return;
+   (at[a]=at[a]||{band:BY[a].b,fet:BY[a].cf}).yes=true;});
+  Object.keys(at).forEach(function(i){
+   var x=at[i], words=[];
+   marks.forEach(function(m){
+    if(!m||m.neg||m.other||m.coh||m.question||m.bn!==x.band||(m.fet&&m.fet!==x.fet))return;
+    var w=String(e.text.slice(m.s,m.e)).trim().toLowerCase();
+    if(/^[a-z][a-z' -]{1,38}$/.test(w)&&words.indexOf(w)<0&&words.length<3)words.push(w);});
+   if(!words.length&&!x.yes)return;
+   (out.by[i]=out.by[i]||[]).push({id:ids[k]||('entry#'+k),t:(typeof e.t==='string')?e.t:null,words:words,status:x.yes?'confirmed':'inferred'});});});
+ return out;}
+/* one entry, quoted, then whose link it is. The quote resolves through
+   insightResolve's story: path to the words it came from. */
+function insEvQuote(s){
+ var w=s.words[0], day=insDay(s.t);
+ return insSeg((day?'On '+day+' you wrote “':'You wrote “')+w+'”.',['story:'+s.id+'@'+s.addrs[0]],'quote',{q:w,hush:true});}
+function insEvWhose(s){
+ return s.status==='confirmed'
+  ?insSeg('You said yes to this place for that entry.',['model:confirmed'],'model',{hush:true})
+  :insSeg('The reading made that link from your words, and you have not confirmed it.',['model:inferred'],'model',{hush:true});}
+function insEvClauses(ev,p){
+ if(!ev||!ev.length)return [];
+ return [insClause(insEvQuote(ev[0]),p),insClause(insEvWhose(ev[0]),p+1)];}
+/* EACH PAGE USES THE EVIDENCE FOR ITS OWN QUESTION. The first cut quoted
+   the same entry, in the same words, on what, how and behaviour, which read
+   as one line said three times. What it is quotes it and says whose link it
+   is. How it works says where the word landed, by the address's name, using
+   a second entry where there is one. The behaviour page leaves the question
+   of whether that day looked like this with the person, quoting nothing.
+   Every one of these is silent, the line about whose link it is included:
+   said aloud without the quote beside it, it pointed at words the voice
+   never said, and an entry's date is the person's too. */
+function insEvHow(ev,self){
+ if(!ev||!ev.length)return [];
+ var s=ev[1]||ev[0], n=BY[s.addrs[0]], day=insDay(s.t), w=s.words[0];
+ if(!n)return [];
+ return [insClause(insSeg('The word you wrote'+(day?' on '+day:'')+', “'+w+'”, landed '+(self?'here':'at '+n.k+', one of the places it holds')+'.',
+  ['story:'+s.id+'@'+s.addrs[0],'NODES.'+n.i+'.k'],'quote',{q:w,hush:true}),1),insClause(insEvWhose(s),2)];}
+function insEvAsk(ev){
+ if(!ev||!ev.length)return [];
+ var day=insDay(ev[0].t);
+ return [insClause(insSeg('Whether '+(day?'your '+day+' entry':'that entry')+' looked like this is yours to say.',['model:evidence'],'model',{hush:true}),1)];}
+/* the model's own picture, said once on the behaviour page when nothing of
+   the person's is linked here, so a model line is never read as a memory */
+function insModelOnly(){return insSeg('This is the model’s picture, not a reading of your own days.',['gap:evidence'],'gap');}
+
+/* the figures of a register, one technical segment, the figure beside each
+   name exactly as fmtPct gives it, and nothing that rounds to the dash */
+function insTech(items){
+ items=(items||[]).filter(function(x){return x&&insHeld(x.kind,x.v);});
+ if(!items.length)return null;
+ return insSeg('Read off your record: '+items.map(function(x){return x.nm+' '+fmtPct(x.kind,x.v);}).join(', ')+'.',
+  items.map(function(x){return x.src;}),'mine',{tech:true,fig:items.map(function(x){return insFig(x.kind,x.v);})});}
+/* a named structure clause lists every registered part or path: it is never
+   cut by the ceiling, so it is kept and marked, and a page too long for one
+   screen continues on the next (insPaginate) */
+function insScopeSeg(text,src,kind){var s=insSeg(text,src,kind||'mine'); s.scope=true; return s;}
+
+/* THE PATTERNS ABOVE A SELECTION, every registered path, read off the shared
+   scope, grouped by rung and said once: "the complex A and the complex B,
+   then the hyper complex C". A saboteur in two complexes names both. */
+var INS_WORDS={sab:'saboteurs',cx:'complexes',hy:'hyper complexes',sup:'super complexes'};
+/* THE CLIMB ABOVE THE CHAIN, 6 December, the owner's direction on R03: the
+   lineage a reading names walks the real graph to its top. The rungs and
+   their order are trace.js's own (TRACE_ABOVE, traceAboveRead, his settled
+   order in DECISIONS.md, "The full stack, nerve to Character"): super
+   complex, the masks worn over its addresses' points, the archetype seated
+   under a mask, the domain ARCHDOM points it at, and the character. Nothing
+   here decides a rung: they arrive in the scope only off a same-record trace
+   graph (insReadCtx), and a climb that stops in the graph stops here too. */
+var INS_UPPER=['mask','arch','dom','character'];
+var INS_UPPER_WORD={mask:['mask','masks'],arch:['archetype','archetypes'],dom:['domain','domains']};
+function insUpAll(sc){return sc&&sc.ok?sc.ancestors.filter(function(n){return n&&(INS_LIST[n.kind]||INS_UPPER.indexOf(n.kind)>=0);}):[];}
+function insUpNext(sc){
+ if(!sc||!sc.ok||!sc.root)return [];
+ var want={}; sc.edges.forEach(function(e){if(e.child===sc.root.key)want[e.parent]=1;});
+ return insUpAll(sc).filter(function(n){return want[n.key];});}
+function insGroupSay(list){
+ var out=[];
+ INS_RUNG.concat(INS_UPPER).forEach(function(k){
+  var g=list.filter(function(n){return n.kind===k;}); if(!g.length)return;
+  if(k==='character'){out.push('your character, the whole of what sits below it'); return;}
+  var w=INS_LIST[k]?(g.length===1?INS_WORD[k]:INS_WORDS[k]):INS_UPPER_WORD[k][g.length===1?0:1];
+  out.push('the '+w+' '+insAnd(g.map(function(n){return traceSummaryBase(n.nm);})));});
+ return out.join(', then ');}
+/* THE DEPTH RECORD FOR AN ARCHETYPE ON THE CLIMB. DEEP_PSYCHE
+   (engine/data/deep_psyche.js) is the deep psychological registry, reviewed
+   four passes deep, and its archetype rows carry a description. Joined by
+   the exact name only, and through ARCHDOM's own alias where ARCH names an
+   archetype another way (Rebel, which the registry calls Outlaw), never by a
+   near miss: the same rule canonrec.js keeps. Every archetype row there is
+   marked provisional or its taxonomy unresolved, so the sentence says the
+   record is still under review and never reads it as settled canon. A
+   domain row is not joined: the registry's domain names and DOMAINS differ
+   and its own status says the match between them is still open. */
+function insDepthArch(nm){
+ if(typeof DEEP_PSYCHE==='undefined'||!DEEP_PSYCHE||!Array.isArray(DEEP_PSYCHE.records))return null;
+ var d=(typeof archDomainOf==='function')?archDomainOf(nm):null, alias=(d&&d.upstream)||nm;
+ var rec=DEEP_PSYCHE.records.filter(function(x){return x&&x.kind==='archetype'&&(x.name===nm||x.name===alias);})[0];
+ if(!rec||typeof rec.description!=='string')return null;
+ var q=insLead(rec.description,1); if(!q||!insOk(q))return null;
+ return insBook('The depth record for '+nm+', still under review, reads: ',q,['DEEP_PSYCHE.records.'+rec.id+'.description'],'');}
+function insChainTech(list,r){
+ return list.map(function(u){var x=insFind(r,u.kind,u.nm);
+  return x?{nm:insBase(x),kind:'chain',v:x.w,src:'r.'+INS_LIST[u.kind]+':'+u.nm+'.w'}:null;}).filter(Boolean);}
+function insPartsOf(o){return insByW((o.parts||[]).filter(function(p){return p&&INS_LIST[p.kind];}));}
+
+function insP1Pattern(o,r,ev){
+ var base=insBase(o), over=!!o.over, cl=[], key=KB_KEY(base);
+ var path='r.'+INS_LIST[o.kind]+':'+o.nm, fam=patFam(o);
  if(o.kind==='sab'&&o.unnamed)
   cl.push(insClause(insSeg('The library has no name for this cluster, so it is named for its point and its feeling.',
-   [path+'.unnamed'],'mine'),2));
- if(over)
-  cl.push(insClause(insSeg('That is the opposite pushed past where it helps.',['FAM_POLE'],'model'),1));
- /* the step down and the step up were here, and they are the fourth register
-    now (insP4Pattern): one page said what it is and what it is made of at
-    once, which is the compression he asked to have taken apart */
- /* ITS OWN LINE, FROM THE BOOK. A hyper complex is its family, so it quotes
-    the line and does not say it belongs to itself, which was circular. */
- if(o.kind==='sab'&&!over){
-  var def=SABDEF[KB_KEY(base)];
-  if(def&&def.q&&insOk(def.q))
-   cl.push(insClause(insBook('Its line: ',def.q,['SABDEF.'+KB_KEY(base)+'.q'],'.'),1));
-  else{var f=patFam(o); if(f&&insOk(f.d))cl.push(insClause(insSeg('It belongs to the '+f.nm+' family: '+f.d+'.',['HCX_LIB.'+f.nm+'.d'],'book'),1));}}
- else if(o.kind==='hy'){
-  var fh=patFam(o);
-  if(fh&&insOk(fh.d)){
-   if(over)cl.push(insClause(insSeg('Its family line: '+fh.d+'.',['FAM_POLE'],'model'),1));
-   else cl.push(insClause(insBook('Its line: ',fh.d,['HCX_LIB.'+fh.nm+'.d'],'.'),1));}}
- else if(o.kind==='cx'){
-  var fc=patFam(o);
-  if(fc&&insOk(fc.d))cl.push(insClause(insSeg('It belongs to the '+fc.nm+' family: '+fc.d+'.',
-   [over?'FAM_POLE':'HCX_LIB.'+fc.nm+'.d'],'book'),1));}
+   [path+'.unnamed'],'mine'),1));
+ if(over){
+  cl.push(insClause(insSeg(base+' is the opposite pushed past where it helps.',['FAM_POLE'],'model'),0));
+  if(fam&&insOk(fam.d))cl.push(insClause(insSeg('Its family line: '+fam.d+'.',['FAM_POLE'],'model'),1));}
+ else if(o.kind==='sab'){
+  /* ITS DEFINITION, the record's first sentence, and then its line */
+  var def=SABDEF[key];
+  if(def&&def.d&&insOk(insLead(def.d,1)))cl.push(insClause(insBook(base+', in the record’s words: ',insLead(def.d,1),['SABDEF.'+key+'.d'],''),0));
+  if(def&&def.q&&insOk(def.q))cl.push(insClause(insBook('Its line: ',def.q,['SABDEF.'+key+'.q'],'.'),1));
+  if(!def&&fam&&insOk(fam.d))cl.push(insClause(insSeg('It belongs to the '+fam.nm+' family: '+fam.d+'.',['HCX_LIB.'+fam.nm+'.d'],'book'),0));}
+ else{
+  var parts=insPartsOf(o);
+  if(o.kind==='hy'&&fam&&insOk(fam.d))cl.push(insClause(insBook('Its line: ',fam.d,['HCX_LIB.'+fam.nm+'.d'],'.'),0));
+  if(parts.length)cl.push(insClause(insSeg('Here '+insAnd(parts.map(insBase))+' run together'
+   +(o.kind==='sup'?', the widest pattern the reading builds.':'.'),
+   parts.map(function(p){return 'r.'+INS_LIST[p.kind]+':'+p.nm;}),'mine'),o.kind==='hy'?2:0));
+  if(o.kind==='cx'&&fam&&insOk(fam.d))cl.push(insClause(insSeg('It belongs to the '+fam.nm+' family: '+fam.d+'.',['HCX_LIB.'+fam.nm+'.d'],'book'),1));
+  if(o.kind==='sup')parts.forEach(function(p,j){var f=patFam(p);
+   if(f&&insOk(f.d))cl.push(insClause(insSeg(insBase(p)+': '+f.d+'.',['HCX_LIB.'+f.nm+'.d'],'book'),j?2:1));});}
+ insEvClauses(ev,1).forEach(function(c){cl.push(c);});
  return insPack(INS_HEAD[0],cl,INS_MAX[0]);}
 
-/* THE MECHANIC OF A PATTERN: what it is built from, one step down with each
-   part's percent, and what it feeds, up to the top of the chain on file. These
-   clauses are the ones the first register carried until 20 November, moved
-   here unchanged. A super complex is the top of the chain compute() builds,
-   and the trace graph carries the climb above it, the masks worn over points
-   that hold its addresses (engine/trace.js, traceAboveRead), so that one
-   step is read off the graph when there is one, and never guessed without. */
-function insP4Pattern(o,r,g){
- var cl=[];
- /* ONE STEP DOWN, EACH PART WITH ITS PERCENT */
+/* THE MECHANIC OF A PATTERN: every part it is built from and every
+   registered path above it, from the shared scope, never the top three and
+   never the first parent alone. The names are said plain so the voice can
+   say them; the figures ride in one technical segment. A super complex is
+   the top of the chain compute() builds, and the trace graph carries the
+   climb above it, the masks worn over points that hold its addresses
+   (engine/trace.js, traceAboveRead), so that one step is read off the graph
+   when there is one, and never guessed without. */
+function insP4Pattern(o,r,g,sc){
+ var cl=[], tech=[{nm:insBase(o),kind:'chain',v:o.w,src:'r.'+INS_LIST[o.kind]+':'+o.nm+'.w'}], built=false;
  if(o.kind==='sab'){
-  var top=insBySq(leaves(o)).slice(0,3);
-  if(top.length){
-   var bits=top.map(function(n){return insAtPct(n.k,'weight',n.sq);});
-   var held=top.filter(function(n){return insHeld('weight',n.sq);});
-   cl.push(insClause(insSeg('It is built on '+insAnd(bits)+'.'+(held.length?'':' Each has nothing left after the opposite.'),
-    top.map(function(n){return 'NODES.'+n.i+'.k';}),
-    'mine',{fig:held.map(function(n){return insFig('weight',n.sq);})}),1));
-   cl.push(insClause(insSeg(top[0].k+' sits '+insNodeAt(top[0])+', in the '+insSeat(top[0].b)+' point.',
-    ['NODES.'+top[0].i+'.n','NODES.'+top[0].i+'.b'],'model',{place:true}),3));}}
+  var lv=insBySq(leaves(o));
+  if(lv.length){built=true;
+   cl.push(insClause(insScopeSeg('It is built on '+(lv.length===1?'one address, ':lv.length+' addresses: ')+insAnd(lv.map(function(n){return n.k;}))+'.',
+    lv.map(function(n){return 'NODES.'+n.i+'.k';})),0));
+   lv.forEach(function(n){tech.push({nm:n.k,kind:'weight',v:n.sq,src:'NODES.'+n.i+'.k'});});
+   cl.push(insClause(insSeg(lv[0].k+' sits '+insNodeAt(lv[0])+', in the '+insSeat(lv[0].b)+' point.',
+    ['NODES.'+lv[0].i+'.n','NODES.'+lv[0].i+'.b'],'model',{place:true}),3));}}
  else{
-  var parts=insByW(o.parts).slice(0,3);
-  if(parts.length){
-   var pl=parts.map(function(p){return insAtPct(insBase(p),'chain',p.w);});
-   var lead=o.kind==='cx'?'It joins ':(o.kind==='hy'?'It is built from ':'It joins ');
-   cl.push(insClause(insSeg(lead+insAnd(pl)+'.',
-    parts.map(function(p){return 'r.'+INS_LIST[p.kind]+':'+p.nm+'.w';}),'mine',
-    {fig:parts.map(function(p){return insFig('chain',p.w);})}),1));}}
- /* ONE STEP UP, AND ON TO THE TOP OF THE CHAIN ON FILE */
- var chain=insFeeds(o,r);
- if(chain.length){
-  var fl=chain.map(function(u,i){return (i?'then ':'')+'the '+INS_WORD[u.kind]+' '+insBase(u)+' at '+fmtPct('chain',u.w);});
-  cl.push(insClause(insSeg('It feeds '+fl.join(', ')+'.',
-   chain.map(function(u){return 'r.'+INS_LIST[u.kind]+':'+u.nm+'.w';}),'mine',
-   {fig:chain.map(function(u){return insFig('chain',u.w);})}),0));}
- else if(o.kind==='sup'){
-  var worn=insAbove(g,traceKey('super_complex',o.nm),'mask');
+  var parts=insPartsOf(o);
+  if(parts.length){built=true;
+   cl.push(insClause(insScopeSeg('It is built from '+insAnd(parts.map(function(p){return 'the '+INS_WORD[p.kind]+' '+insBase(p);}))+'.',
+    parts.map(function(p){return 'r.'+INS_LIST[p.kind]+':'+p.nm+'.w';})),0));
+   parts.forEach(function(p){tech.push({nm:insBase(p),kind:'chain',v:p.w,src:'r.'+INS_LIST[p.kind]+':'+p.nm+'.w'});});
+   var deep=sc&&sc.ok?sc.descendants:[], cnt=[];
+   INS_RUNG.concat(['addr']).forEach(function(k){
+    var n=deep.filter(function(x){return x.kind===k;}).length-(parts.length&&parts[0].kind===k?parts.length:0);
+    if(n>0)cnt.push(n+' '+(k==='addr'?(n===1?'address':'addresses'):(n===1?INS_WORD[k]:INS_WORDS[k])));});
+   if(cnt.length)cl.push(insClause(insScopeSeg('Through them it reaches '+insAnd(cnt)+'.',['model:scope'],'model'),0));}}
+ /* EVERY REGISTERED PATH ABOVE IT */
+ var up=insUpAll(sc), chainUp=up.filter(function(u){return INS_LIST[u.kind];}), upper=up.filter(function(u){return !INS_LIST[u.kind];});
+ if(o.kind==='sup'){
+  /* a super complex is the top of the chain; above it, the masks off the
+     graph, and then the rest of the climb */
+  var worn=upper.filter(function(u){return u.kind==='mask';}).map(function(u){return u.nm;}).sort();
+  if(!worn.length)worn=insAbove(g,traceKey('super_complex',o.nm),'mask');
   if(worn.length)cl.push(insClause(insSeg('Nothing in the chain sits above it. It feeds the '+insAnd(worn)
    +(worn.length===1?' mask, worn':' masks, worn')+' over points that hold its addresses.',['model:trace'],'mine'),0));
-  else cl.push(insClause(insSeg('Nothing sits above it.',['model:top'],'model'),0));}
+  else cl.push(insClause(insSeg('Nothing sits above it.',['model:top'],'model'),0));
+  var past=upper.filter(function(u){return u.kind!=='mask';});
+  if(past.length)cl.push(insClause(insScopeSeg('Above the mask it climbs to '+insGroupSay(past)+'.',past.map(insightNodeSource)),0));}
+ else if(up.length)cl.push(insClause(insScopeSeg('It feeds '+insGroupSay(up)+'.',up.map(insightNodeSource)),0));
  else
   cl.push(insClause(insSeg('Nothing above it is joined to it yet.',['model:top'],'model'),0));
- cl.push(insClause(insSeg('Each step is a registration the reading made, not a cause.',['model:trace'],'model'),3));
+ insChainTech(chainUp,r).forEach(function(x){tech.push(x);});
+ upper.filter(function(u){return u.kind==='mask';}).forEach(function(u){
+  var m=(r.maskRing||[]).filter(function(x){return x.nm===u.nm;})[0];
+  if(m)tech.push({nm:m.nm+' load',kind:'weight',v:m.w,src:'r.maskRing.'+m.nm+'.w'});});
+ upper.filter(function(u){return u.kind==='arch';}).forEach(function(u,j){
+  var dq=insDepthArch(u.nm); if(dq)cl.push(insClause(dq,2+j));});
+ /* WHY, IN WORDS: how its weight is read, the arithmetic compute() runs, said
+    so a person can follow it and the voice can say it */
+ /* only a chain rung counts a part's weight again: compute() builds a
+    complex from its saboteurs' weights and so on up, while a mask's load is
+    the average charge at its points and counts no pattern. So the clause is
+    asked of the chain above it, never of the climb past the super complex */
+ if(built)cl.push(insClause(insSeg(o.kind==='sab'
+  ?'Its weight is read from the charge held at those addresses'+(chainUp.length?', and each pattern above it counts that charge again.':'.')
+  :'Its weight is read from its parts'+(chainUp.length?', and each pattern above it counts it again.':'.'),['model:weigh'],'model'),0));
+ cl.push(insClause(insSeg('Each step is a registration the reading made, not a cause.',['model:trace'],'model'),0));
+ /* THE ENTRIES THAT LAND UNDER IT, a count, and so technical: what the
+    person wrote is quoted on the first three pages, not counted there */
+ insStoriesSeg(g,leaves(o).map(function(n){return n.i;}),' at addresses under it.').forEach(function(c){cl.push(c);});
+ var ts=insTech(tech); if(ts)cl.push(insClause(ts,0));
  return insPack(INS_HEAD[3],cl,INS_MAX[3]);}
+/* THE ENTRIES THAT LAND, counted off the trace graph: a count is provenance,
+   so it is a technical segment on the mechanic page, kept whole, never
+   spoken, and never a stand in for what the person wrote. The words are the
+   ones these pages always used, so a reader of the old count finds it. */
+function insStoriesSeg(g,ids,where){
+ var st=insStories(g,ids); if(!st||!st.any)return [];
+ return [insClause(st.n>0?insSeg((st.n===1?'One entry in your journal lands':st.n+' entries in your journal land')+where,['model:stories'],'mine',{tech:true})
+  :insSeg('No entry in your journal is linked to it yet. The reading did not pick one up.',['gap:stories'],'gap',{tech:true}),0)];}
 /* the names one step above a node on the trace graph, of one type, sorted.
    Empty with no graph or no such node, so the reading says what the chain
    says and never borrows what a graph would have said. */
@@ -21163,83 +21460,60 @@ function insHeavySab(o){
  (function dig(x){(x.parts||[]).forEach(function(c){
   if(c.kind==='sab'){if(!best||c.w>best.w)best=c;}else dig(c);});})(o);
  return best;}
-/* the pattern's pole: where the work moves to, from the record that has one */
-function insPole(o){
- var base=insBase(o), key=KB_KEY(base);
- if(o.kind==='sab'&&!o.over){var c=SABCARD[key]; if(c&&c.op&&insOk(c.op))return {t:c.op,src:'SABCARD.'+key+'.op'};}
- if(o.kind==='hy'&&!o.over){var h=HCXCARD[key]; if(h&&h.inverseName&&insOk(h.inverseName))return {t:h.inverseName,src:'HCXCARD.'+key+'.inverseName'};}
- return null;}
-
-function insP2Pattern(o,r,g){
- var cl=[], path='r.'+INS_LIST[o.kind]+':'+o.nm, fets=insFets(o);
- var top=fets.filter(function(c){return (S.charge[c.nm]||0)>0;}).slice(0,3);
- if(top.length){
-  var bits=top.map(function(c){return c.nm+' held at '+fmtPct('charge',S.charge[c.nm]);});
-  cl.push(insClause(insSeg('It runs on '+insAnd(bits)+'.',top.map(function(c){return 'S.charge.'+c.nm;}),'mine',
-   {fig:top.map(function(c){return insFig('charge',S.charge[c.nm]);})}),0));
-  var c0=top[0];
-  cl.push(insClause(insSeg('The map points '+c0.nm+' '+insAtPlace(c0.addr)+'.',
-   ['CHILD.'+c0.nm+'.addr'],'model',{place:true}),2));}
- else cl.push(insClause(insSeg('No child emotion under it holds charge yet.',['gap:charge'],'gap'),0));
- /* WHAT FIRES IT, from the record, and only for a named saboteur */
+/* insPole, the higher pole printed on the how page, went on 6 December: the
+   pole is the pattern's other side, and the inversion page already reads it
+   off the same card fields (SABCARD.op, HCXCARD.inverseName) */
+/* HOW A PATTERN WORKS: the moment it starts in, the feelings it runs on,
+   each part in its own words, and the patterns it sits directly inside. The
+   charge figures that stood here are on the mechanic page. */
+function insP2Pattern(o,r,g,sc,ev){
+ var cl=[], key=KB_KEY(insBase(o)), fets=insFets(o).filter(function(c){return (S.charge[c.nm]||0)>0;});
  if(o.kind==='sab'&&!o.over){
-  var def=SABDEF[KB_KEY(insBase(o))];
-  if(def&&def.t&&insOk(def.t))cl.push(insClause(insBook('It fires in this moment: ',def.t,['SABDEF.'+KB_KEY(insBase(o))+'.t'],''),1));}
- /* WHERE THE WORK MOVES TO */
- var pole=insPole(o);
- if(pole)cl.push(insClause(insSeg((/,/.test(pole.t)?'Its higher poles: ':'Its higher pole: ')+pole.t+'.',[pole.src],'book'),1));
- if(top.length){
-  var opp=top[0].opp;
-  var inst=S.replace[top[0].nm]||0;
-  cl.push(insClause(insSeg('The opposite of '+top[0].nm+' is '+opp+', '+(inst>0?'installed at '+fmtPct('installed',inst):'not installed yet')+'.',
-   ['CHILD.'+top[0].nm+'.opp','S.replace.'+top[0].nm],'mine',inst>0?{fig:[insFig('installed',inst)]}:{}),2));}
- /* WHAT IT RUNS, in the words of the part that carries it: the sentence the
-    heaviest saboteur under a complex, a hyper complex or a super complex runs,
-    from that saboteur's own record */
+  var def=SABDEF[key];
+  if(def&&def.t&&insOk(def.t))cl.push(insClause(insBook('It starts in this moment: ',def.t,['SABDEF.'+key+'.t'],''),0));}
+ if(fets.length)cl.push(insClause(insSeg('It runs on the '+insAnd(fets.map(function(c){return c.nm;}))+' you hold.',
+  fets.map(function(c){return 'S.charge.'+c.nm;}),'mine'),0));
+ else cl.push(insClause(insSeg('No child emotion under it holds charge yet.',['gap:charge'],'gap'),0));
+ /* EACH PART IN ITS OWN WORDS, the line its heaviest saboteur runs */
  if(o.kind!=='sab'){
-  var hs=insHeavySab(o), hd=hs&&!hs.over?SABDEF[KB_KEY(insBase(hs))]:null;
-  if(hd&&hd.q&&insOk(hd.q))
-   cl.push(insClause(insBook('Its heaviest part, '+insBase(hs)+', runs: ',hd.q,['SABDEF.'+KB_KEY(insBase(hs))+'.q'],'.'),1));}
- /* THE ENTRIES THAT LAND UNDER IT */
- var st=insStories(g,leaves(o).map(function(n){return n.i;}));
- if(st&&st.any){
-  if(st.n>0)cl.push(insClause(insSeg((st.n===1?'One entry in your journal lands':st.n+' entries in your journal land')+' at addresses under it.',
-   ['model:stories'],'mine'),1));
-  else cl.push(insClause(insSeg('No entry in your journal is linked to it yet. The reading did not pick one up.',['gap:stories'],'gap'),1));}
+  var parts=insPartsOf(o);
+  parts.forEach(function(p,j){
+   var hs=insHeavySab(p), d=hs&&!hs.over?SABDEF[KB_KEY(insBase(hs))]:null;
+   if(d&&d.q&&insOk(d.q))cl.push(insClause(insBook((p.kind==='sab'?insBase(p)+' runs: ':insBase(p)+', through '+insBase(hs)+', runs: '),
+    d.q,['SABDEF.'+KB_KEY(insBase(hs))+'.q'],'.'),j?2:1));});
+  if(parts.length>1)cl.push(insClause(insSeg('Each part brings its own line, and here they run at the same time.',['model:parts'],'model'),2));}
+ /* THE PATTERNS IT SITS DIRECTLY INSIDE, every one */
+ var next=insUpNext(sc);
+ if(next.length)cl.push(insClause(insSeg('It works inside '+insGroupSay(next)+', as one of '+(next.length===1?'its':'their')+' parts.',
+  next.map(insightNodeSource),'mine'),1));
+ insEvHow(ev).forEach(function(c){cl.push(c);});
  return insPack(INS_HEAD[1],cl,INS_MAX[1]);}
 
-/* the step the record itself names, first sentence only, for the third paragraph */
-function insStep(o){
- var base=insBase(o), key=KB_KEY(base), src, t;
- if(o.kind==='sab'&&!o.over){
-  var c=SABCARD[key], d=SABDEF[key];
-  if(c&&c.n&&insOk(insFirst(c.n))){t=insFirst(c.n);src='SABCARD.'+key+'.n';}
-  else if(d&&d.i&&insOk(insFirst(d.i))){t=insFirst(d.i);src='SABDEF.'+key+'.i';}}
- else if(o.kind==='hy'&&!o.over){
-  var h=HCXCARD[key]; if(h&&h.practice&&insOk(insFirst(h.practice))){t=insFirst(h.practice);src='HCXCARD.'+key+'.practice';}}
- else if(o.kind==='cx'||o.kind==='sup'){
-  var heavy=insByW(o.parts)[0];
-  if(heavy)return insStep(heavy);}
- return t?{t:t,src:src}:null;}
-
-function insP3Pattern(o,r,rel,safe){
+/* WHAT A PATTERN CAN LOOK LIKE IN A DAY. The card's lived behaviour line,
+   its first two sentences, from the saboteur that carries it: a possibility
+   the record describes, said with may. Then the person's own words where the
+   reading links an entry here, or one line saying this is the model's
+   picture. The release offer follows, one short line with no figure; the
+   procedure and the step from the card are not behaviour and left this page. */
+function insP3Pattern(o,r,rel,safe,ev){
  if(safe)return insSafeP3();
  var cl=[];
- if(rel.ok){
-  var f=rel.first, lead=o.kind==='sup'
-   ?'One run works its heaviest places first, starting at '+f.k+' ('+fmtPct('weight',f.sq)+').'
-   :'A release at '+f.k+' ('+fmtPct('weight',f.sq)+') is available.';
-  cl.push(insClause(insSeg(lead,['NODES.'+f.i+'.k'],'offer',{fig:[insFig('weight',f.sq)],place:true}),0));
-  cl.push(insClause(insSeg('It lowers the charge there, then installs '+f.opp+' while the address is open.',
-   ['model:release','CHILD.'+f.cf+'.opp'],'offer'),1));}
- else if(rel.why==='over')
+ if(o.over||rel.why==='over')
   cl.push(insClause(insSeg('This is the opposite pushed past where it helps, so a release has nothing to work on it.',['model:over'],'model'),0));
- else
-  cl.push(insClause(insSeg('Nothing under it holds charge yet, so a release has nothing to open.',['gap:release'],'gap'),0));
- var st=insStep(o);
- if(st)cl.push(insClause(insBook('If you want a step from its record: ',st.t,[st.src],''),2));
- var fets=insFets(o), dom=fets.filter(function(c){return AFFIRM[c.nm];})[0];
- if(dom&&rel.ok)cl.push(insClause(insBook('After the release, this line is available: ',AFFIRM[dom.nm],['AFFIRM.'+dom.nm],''),3));
+ else{
+  var hs=insHeavySab(o), key=hs&&!hs.over?KB_KEY(insBase(hs)):'', card=key?SABCARD[key]:null;
+  var h=card&&card.h?insLead(card.h,2):''; if(h&&insWords(h)>30)h=insLead(card.h,1);
+  if(h&&insOk(h))cl.push(insClause(insBook(o.kind==='sab'?'It may look like this: ':'Through its heaviest part, '+insBase(hs)+', it may look like this: ',
+   h,['SABCARD.'+key+'.h'],''),0));
+  else cl.push(insClause(insSeg('The record has no picture yet of how this looks in a day.',['gap:behaviour'],'gap'),0));
+  if(ev&&ev.length)insEvAsk(ev).forEach(function(c){cl.push(c);});
+  else cl.push(insClause(insModelOnly(),1));}
+ if(rel.ok){
+  var f=rel.first;
+  cl.push(insClause(insSeg(o.kind==='sup'?'If you want, one run works its heaviest places first, starting at '+f.k+'.'
+   :'A release at '+f.k+' is available.',['NODES.'+f.i+'.k'],'offer',{place:true}),1));}
+ else if(rel.why!=='over')
+  cl.push(insClause(insSeg('Nothing under it holds charge yet, so a release has nothing to open.',['gap:release'],'gap'),2));
  cl.push(insClause(insSeg('Leaving it costs nothing. It is here next time.',['model:door'],'model'),0));
  return insPack(INS_HEAD[2],cl,INS_MAX[2]);}
 
@@ -21249,115 +21523,129 @@ function insSafeP3(){
 /* ---------- a child emotion ---------- */
 function insFetSabs(r,nm){
  return insByW((r.sabs||[]).filter(function(s){return leaves(s).some(function(n){return n.cf===nm;});}));}
-function insP1Fet(c,r){
- var cl=[], v=S.charge[c.nm]||0, p=S.replace[c.nm]||0;
- cl.push(insClause(insSeg(c.nm+' is a child emotion, held at '+fmtPct('charge',v)+'.',['S.charge.'+c.nm],'mine',
-  {fig:[insFig('charge',v)]}),0));
- cl.push(insClause(insSeg(c.opp+' is its opposite, '+(p>0?'installed at '+fmtPct('installed',p):'not installed yet')+'.',
-  ['CHILD.'+c.nm+'.opp','S.replace.'+c.nm],'mine',p>0?{fig:[insFig('installed',p)]}:{}),0));
+function insFetHeld(c){return insBySq(W.filter(function(n){return n.cf===c.nm&&n.sq>=1;}));}
+function insP1Fet(c,r,ev){
+ var cl=[];
+ cl.push(insClause(insSeg(c.nm+' is a child emotion, one of the feelings the patterns run on.',['CHILD.'+c.nm+'.nm'],'model'),0));
+ cl.push(insClause(insSeg(c.opp+' is its opposite.',['CHILD.'+c.nm+'.opp'],'model'),0));
  cl.push(insClause(insSeg('The map points it '+insAtPlace(c.addr)+', in the '+insSeat(c.seat)+' point.',
   ['CHILD.'+c.nm+'.addr','CHILD.'+c.nm+'.seat'],'model',{place:true}),1));
+ insEvClauses(ev,1).forEach(function(x){cl.push(x);});
  return insPack(INS_HEAD[0],cl,INS_MAX[0]);}
-/* THE MECHANIC OF A CHILD EMOTION: the addresses that carry it, and the
-   saboteurs built on them. The saboteurs line is the one the first register
-   carried until 20 November, moved here unchanged. */
-function insP4Fet(c,r){
+/* THE MECHANIC OF A CHILD EMOTION: the addresses that carry it, every
+   saboteur built on them, and its figures in the technical segment. */
+function insP4Fet(c,r,g){
  var cl=[], all=W.filter(function(n){return n.cf===c.nm;}), held=all.filter(function(n){return n.sq>=SEAT_LOADED;});
  cl.push(insClause(insSeg('It is carried by '+all.length+' address'+(all.length===1?'':'es')+' on the map, and '
   +(held.length?held.length+' of them '+(held.length===1?'is':'are')+' held.':'none of them is held.'),
   ['CHILD.'+c.nm+'.nm','model:cf'],'mine'),0));
- var sabs=insFetSabs(r,c.nm).slice(0,3);
- if(sabs.length)cl.push(insClause(insSeg('It feeds '+insAnd(sabs.map(function(s){return insBase(s)+' at '+fmtPct('chain',s.w);}))+': '+(sabs.length===1?'that saboteur runs':'those saboteurs run')+' on it.',
-  sabs.map(function(s){return 'r.sabs:'+s.nm+'.w';}),'mine',{fig:sabs.map(function(s){return insFig('chain',s.w);})}),0));
+ var sabs=insFetSabs(r,c.nm), tech=[{nm:c.nm+' held',kind:'charge',v:S.charge[c.nm]||0,src:'S.charge.'+c.nm},
+  {nm:c.opp+' installed',kind:'installed',v:S.replace[c.nm]||0,src:'S.replace.'+c.nm}];
+ if(sabs.length){cl.push(insClause(insScopeSeg((sabs.length===1?'One saboteur runs on it: ':sabs.length+' saboteurs run on it: ')+insAnd(sabs.map(function(s){return insBase(s);}))+'.',
+  sabs.map(function(s){return 'r.sabs:'+s.nm+'.w';})),0));
+  sabs.forEach(function(s){tech.push({nm:insBase(s),kind:'chain',v:s.w,src:'r.sabs:'+s.nm+'.w'});});}
  else cl.push(insClause(insSeg('No saboteur runs on it yet.',['gap:sabs'],'gap'),0));
- cl.push(insClause(insSeg('Each step is a registration the reading made, not a cause.',['model:trace'],'model'),3));
+ insFetHeld(c).forEach(function(n){tech.push({nm:n.k,kind:'weight',v:n.sq,src:'NODES.'+n.i+'.k'});});
+ cl.push(insClause(insSeg('Each step is a registration the reading made, not a cause.',['model:trace'],'model'),0));
+ insStoriesSeg(g,insFetHeld(c).map(function(n){return n.i;}),' at addresses that carry it.').forEach(function(x){cl.push(x);});
+ var ts=insTech(tech); if(ts)cl.push(insClause(ts,0));
  return insPack(INS_HEAD[3],cl,INS_MAX[3]);}
-function insP2Fet(c,r,g){
- var cl=[], v=S.charge[c.nm]||0, p=S.replace[c.nm]||0;
- var lv=W.filter(function(n){return n.cf===c.nm&&n.sq>=1;});
- var top=insBySq(lv).slice(0,3);
- if(top.length)cl.push(insClause(insSeg('Its heaviest addresses are '+insAnd(top.map(function(n){return n.k+' at '+fmtPct('weight',n.sq);}))+'.',
-  top.map(function(n){return 'NODES.'+n.i+'.k';}),'mine',{fig:top.map(function(n){return insFig('weight',n.sq);}),place:true}),0));
+function insP2Fet(c,r,g,ev){
+ var cl=[], v=S.charge[c.nm]||0, p=S.replace[c.nm]||0, lv=insFetHeld(c);
+ /* the heaviest three said here; every one is named and weighed on the
+    mechanic page, so naming three is a choice of words and not of scope */
+ if(lv.length)cl.push(insClause(insSeg('It is held most at '+insAnd(lv.slice(0,3).map(function(n){return n.k;}))+'.',
+  lv.slice(0,3).map(function(n){return 'NODES.'+n.i+'.k';}),'mine'),0));
  else cl.push(insClause(insSeg('No address carrying it holds charge yet.',['gap:charge'],'gap'),0));
  var lean=(v-p)*5>0?'It leans toward being held: more is held than installed.'
   :((v-p)*5<0?'It leans toward '+c.opp+': more is installed than held.':'Held and installed sit level.');
  if(v>0||p>0)cl.push(insClause(insSeg(lean,['S.charge.'+c.nm,'S.replace.'+c.nm],'mine'),1));
- var st=insStories(g,lv.map(function(n){return n.i;}));
- if(st&&st.any){
-  if(st.n>0)cl.push(insClause(insSeg((st.n===1?'One entry in your journal lands':st.n+' entries in your journal land')+' at addresses that carry it.',
-   ['model:stories'],'mine'),1));
-  else cl.push(insClause(insSeg('No entry in your journal is linked to it yet. The reading did not pick one up.',['gap:stories'],'gap'),1));}
+ var sabs=insFetSabs(r,c.nm);
+ if(sabs.length)cl.push(insClause(insSeg('The patterns that run on it, '+insAnd(sabs.slice(0,2).map(function(s){return insBase(s);}).concat(sabs.length>2?['others']:[]))
+  +', draw on that charge.',sabs.slice(0,2).map(function(s){return 'r.sabs:'+s.nm;}),'mine'),2));
+ insEvHow(ev).forEach(function(x){cl.push(x);});
  return insPack(INS_HEAD[1],cl,INS_MAX[1]);}
-function insP3Fet(c,r,rel,safe){
+/* what a child emotion can look like in a day: the distorted reading of
+   each address that holds it, from the address table, said once each */
+function insDistorted(list){
+ var seen={}, out=[];
+ list.forEach(function(n){var d=n&&n.d&&insOk(n.d)?insLow1(n.d):''; if(d&&!seen[d]){seen[d]=1;out.push({d:d,i:n.i});}});
+ return out;}
+function insP3Fet(c,r,rel,safe,ev){
  if(safe)return insSafeP3();
- var cl=[];
+ var cl=[], ds=insDistorted(insFetHeld(c)).slice(0,4);
+ if(ds.length)cl.push(insClause(insSeg('Where it is held, it can show up as '+(ds.length>2?'things like ':'')+insAnd(ds.map(function(x){return x.d;}))+'.',
+  ds.map(function(x){return 'NODES.'+x.i+'.d';}),'book'),0));
+ else cl.push(insClause(insSeg('No address carrying it holds charge yet, so there is nothing of it to see in a day.',['gap:charge'],'gap'),0));
+ if(ev&&ev.length)insEvAsk(ev).forEach(function(x){cl.push(x);});
+ else if(ds.length)cl.push(insClause(insModelOnly(),1));
  if(rel.ok){
   var f=rel.first;
-  cl.push(insClause(insSeg('A release at '+f.k+' ('+fmtPct('weight',f.sq)+') is available.',['NODES.'+f.i+'.k'],'offer',
-   {fig:[insFig('weight',f.sq)],place:true}),0));
-  cl.push(insClause(insSeg('It lowers the charge there, then installs '+c.opp+' while the address is open.',['model:release','CHILD.'+c.nm+'.opp'],'offer'),1));}
- else cl.push(insClause(insSeg('No address carrying it holds charge yet, so a release has nothing to open.',['gap:release'],'gap'),0));
- var ch=CHALLENGE[c.nm];
- if(ch&&ch.act&&insOk(insFirst(ch.act)))cl.push(insClause(insBook('If you want a step for today: ',insFirst(ch.act),['CHALLENGE.'+c.nm+'.act'],''),2));
- if(AFFIRM[c.nm]&&rel.ok)cl.push(insClause(insBook('After the release, this line is available: ',AFFIRM[c.nm],['AFFIRM.'+c.nm],''),3));
+  cl.push(insClause(insSeg('A release at '+f.k+' is available.',['NODES.'+f.i+'.k'],'offer',{place:true}),1));}
+ else cl.push(insClause(insSeg('No address carrying it holds charge yet, so a release has nothing to open.',['gap:release'],'gap'),2));
  cl.push(insClause(insSeg('Leaving it costs nothing. It is here next time.',['model:door'],'model'),0));
  return insPack(INS_HEAD[2],cl,INS_MAX[2]);}
 
 /* ---------- an address ---------- */
 function insSabsAt(r,i){
  return insByW((r.sabs||[]).filter(function(s){return leaves(s).some(function(n){return n.i===i;});}));}
-function insP1Addr(n,r){
+function insP1Addr(n,r,ev){
  var cl=[];
  cl.push(insClause(insSeg(n.k+' is an address, '+insNodeAt(n)+', in the '+insSeat(n.b)+' point'
-  +(insHeld('weight',n.sq)?', at '+fmtPct('weight',n.sq)+'.':'. It has nothing left after the opposite.'),
-  ['NODES.'+n.i+'.k','NODES.'+n.i+'.n','NODES.'+n.i+'.b'],'mine',{fig:insHeld('weight',n.sq)?[insFig('weight',n.sq)]:[],place:true}),0));
+  +(insHeld('weight',n.sq)?'.':'. It has nothing left after the opposite.'),
+  ['NODES.'+n.i+'.k','NODES.'+n.i+'.n','NODES.'+n.i+'.b'],'mine',{place:true}),0));
  if(n.a&&n.d&&insOk(n.a)&&insOk(n.d))
   cl.push(insClause(insSeg('Held clear, it reads '+insLow1(n.a)+'. Distorted, it reads '+insLow1(n.d)+'.',['NODES.'+n.i+'.a','NODES.'+n.i+'.d'],'book'),1));
+ insEvClauses(ev,1).forEach(function(x){cl.push(x);});
  return insPack(INS_HEAD[0],cl,INS_MAX[0]);}
-/* THE MECHANIC OF AN ADDRESS: what it belongs to and what it feeds. The
-   saboteurs line is the one the first register carried until 20 November,
-   moved here unchanged; the point's pass is seatRows' own (engine/compute.js),
-   the figure the Analytics point card prints off flSeats' same arithmetic. */
-function insP4Addr(n,r){
- var cl=[];
+/* THE MECHANIC OF AN ADDRESS: what it belongs to, every registered path
+   above it, the point it feeds, and its figures in the technical segment;
+   the point's pass is seatRows' own (engine/compute.js), the figure the
+   Analytics point card prints off flSeats' same arithmetic. */
+function insP4Addr(n,r,g,sc){
+ var cl=[], tech=[{nm:n.k,kind:'weight',v:n.sq,src:'NODES.'+n.i+'.k'}];
  if(n.cf){
   var same=W.filter(function(x){return x.cf===n.cf;}).length;
-  cl.push(insClause(insSeg('It is one of the '+same+' addresses that carry '+n.cf+'.',['NODES.'+n.i+'.cf'],'model'),1));}
- var sabs=insSabsAt(r,n.i).slice(0,3);
- if(sabs.length)cl.push(insClause(insSeg('Running on it: '+insAnd(sabs.map(function(s){return insBase(s)+' at '+fmtPct('chain',s.w);}))+'.',
-  sabs.map(function(s){return 'r.sabs:'+s.nm+'.w';}),'mine',{fig:sabs.map(function(s){return insFig('chain',s.w);})}),0));
+  cl.push(insClause(insSeg('It is one of the '+same+' addresses that carry '+n.cf+'.',['NODES.'+n.i+'.cf'],'model'),1));
+  tech.push({nm:n.cf,kind:'charge',v:S.charge[n.cf]||0,src:'S.charge.'+n.cf});}
+ var sabs=insSabsAt(r,n.i);
+ if(sabs.length){cl.push(insClause(insScopeSeg('Running on it: '+insAnd(sabs.map(function(s){return insBase(s);}))+'.',
+  sabs.map(function(s){return 'r.sabs:'+s.nm+'.w';})),0));
+  sabs.forEach(function(s){tech.push({nm:insBase(s),kind:'chain',v:s.w,src:'r.sabs:'+s.nm+'.w'});});}
  else cl.push(insClause(insSeg('No saboteur runs on it yet.',['gap:sabs'],'gap'),0));
+ var up=insUpAll(sc).filter(function(u){return u.kind!=='sab';});
+ if(up.length){cl.push(insClause(insScopeSeg('Above them it feeds '+insGroupSay(up)+'.',up.map(insightNodeSource)),0));
+  insChainTech(up,r).forEach(function(x){tech.push(x);});}
+ if(sabs.length)cl.push(insClause(insSeg('Charge held here is counted in each pattern that runs on it.',['model:weigh'],'model'),1));
+ cl.push(insClause(insSeg('It feeds the '+insSeat(n.b)+' point.',['NODES.'+n.i+'.b'],'model',{place:true}),2));
+ cl.push(insClause(insSeg('Each step is a registration the reading made, not a cause.',['model:trace'],'model'),0));
+ var ts=insTech(tech); if(ts)cl.push(insClause(ts,0));
+ insStoriesSeg(g,[n.i],' here.').forEach(function(x){cl.push(x);});
  var row=insSeatRow(r,n.b);
- if(row)cl.push(insClause(insSeg('It feeds the '+insSeat(n.b)+' point, which passes '+fmtPct('pass',row.pass)+' of what reaches it.',
-  ['NODES.'+n.i+'.b','r.seats'],'mine',{fig:[insFig('pass',row.pass)],place:true}),2));
- cl.push(insClause(insSeg('Each step is a registration the reading made, not a cause.',['model:trace'],'model'),3));
+ if(row)cl.push(insClause(insSeg('The '+insSeat(n.b)+' point passes '+fmtPct('pass',row.pass)+' of what reaches it.',
+  ['NODES.'+n.i+'.b','r.seats'],'mine',{fig:[insFig('pass',row.pass)],tech:true}),0));
  return insPack(INS_HEAD[3],cl,INS_MAX[3]);}
-function insP2Addr(n,r,g){
+function insP2Addr(n,r,g,ev){
  var cl=[];
  if(n.cf){
-  var v=S.charge[n.cf]||0, p=S.replace[n.cf]||0, c=CHILD.filter(function(x){return x.nm===n.cf;})[0];
-  cl.push(insClause(insSeg('It carries '+n.cf+', held at '+fmtPct('charge',v)+'.',['S.charge.'+n.cf],'mine',{fig:[insFig('charge',v)]}),0));
-  if(c)cl.push(insClause(insSeg(c.opp+' is its opposite, '+(p>0?'installed at '+fmtPct('installed',p):'not installed yet')+'.',
-   ['CHILD.'+n.cf+'.opp','S.replace.'+n.cf],'mine',p>0?{fig:[insFig('installed',p)]}:{}),1));}
+  cl.push(insClause(insSeg('It carries '+n.cf+'.',['NODES.'+n.i+'.cf'],'mine'),0));
+  var sabs=insSabsAt(r,n.i);
+  if(sabs.length)cl.push(insClause(insSeg(insAnd(sabs.slice(0,2).map(function(s){return insBase(s);}))+(sabs.length>2?' and others run':(sabs.length===1?' runs':' run'))
+   +' on it, so what is held here is part of '+(sabs.length===1?'that pattern.':'those patterns.'),sabs.slice(0,2).map(function(s){return 'r.sabs:'+s.nm;}),'mine'),1));}
  else cl.push(insClause(insSeg('No child emotion is mapped to it yet, so nothing is held or installed here.',['gap:fetter'],'gap'),0));
- var st=insStories(g,[n.i]);
- if(st&&st.any){
-  if(st.n>0)cl.push(insClause(insSeg((st.n===1?'One entry in your journal lands':st.n+' entries in your journal land')+' here.',['model:stories'],'mine'),1));
-  else cl.push(insClause(insSeg('No entry in your journal is linked to it yet. The reading did not pick one up.',['gap:stories'],'gap'),1));}
+ insEvHow(ev,true).forEach(function(x){cl.push(x);});
  return insPack(INS_HEAD[1],cl,INS_MAX[1]);}
-function insP3Addr(n,r,rel,safe){
+function insP3Addr(n,r,rel,safe,ev){
  if(safe)return insSafeP3();
  var cl=[];
- if(rel.ok){
-  var f=rel.first;
-  cl.push(insClause(insSeg('A release here, at '+fmtPct('weight',f.sq)+', is available.',['NODES.'+f.i+'.k'],'offer',{fig:[insFig('weight',f.sq)],place:true}),0));
-  cl.push(insClause(insSeg('It lowers the charge here, then installs '+f.opp+' while the address is open.',['model:release','CHILD.'+f.cf+'.opp'],'offer'),1));}
+ if(n.d&&insOk(n.d))cl.push(insClause(insSeg('When it is held, it can show up as '+insLow1(n.d)+'.',['NODES.'+n.i+'.d'],'book'),0));
+ if(ev&&ev.length)insEvAsk(ev).forEach(function(x){cl.push(x);});
+ else if(n.d)cl.push(insClause(insModelOnly(),1));
+ if(rel.ok)cl.push(insClause(insSeg('A release here is available.',['NODES.'+rel.first.i+'.k'],'offer'),1));
  else if(!n.cf)cl.push(insClause(insSeg('No child emotion is mapped to this address yet, so a release cannot run here.',['gap:fetter'],'gap'),0));
  else cl.push(insClause(insSeg('This address holds too little to open a release.',['gap:release'],'gap'),0));
- if(n.cf&&AFFIRM[n.cf]&&rel.ok)cl.push(insClause(insBook('After the release, this line is available: ',AFFIRM[n.cf],['AFFIRM.'+n.cf],''),2));
  cl.push(insClause(insSeg('Leaving it costs nothing. It is here next time.',['model:door'],'model'),0));
  return insPack(INS_HEAD[2],cl,INS_MAX[2]);}
-
 /* ---------- a blueprint domain ---------- */
 function insParasDom(d,o,g){
  /* four domains are a different key in DOMDEF, the book's own name for them */
@@ -21383,9 +21671,8 @@ function insParasDom(d,o,g){
   cl2.push(insClause(insSeg('It owns '+own.length+' address'+(own.length===1?'':'es')+', and '
    +(heldN?heldN+' of them '+(heldN===1?'is':'are')+' held.':'none of them is held.'),['DOMAINS.'+d.nm+'.nm','model:slot'],'mine'),0));
   var topD=own.filter(function(n){return insHeld('weight',n.sq);}).slice(0,3);
-  if(topD.length)cl2.push(insClause(insSeg('The heaviest '+(topD.length===1?'is ':'are ')
-   +insAnd(topD.map(function(n){return n.k+' at '+fmtPct('weight',n.sq);}))+'.',
-   topD.map(function(n){return 'NODES.'+n.i+'.k';}),'mine',{fig:topD.map(function(n){return insFig('weight',n.sq);}),place:true}),1));}
+  if(topD.length)cl2.push(insClause(insSeg('The heaviest '+(topD.length===1?'is ':'are ')+insAnd(topD.map(function(n){return n.k;}))+'.',
+   topD.map(function(n){return 'NODES.'+n.i+'.k';}),'mine'),1));}
  cl2.push(insClause(insSeg('Nothing in your entries is linked to a domain yet. The engine reads it from your blueprint.',['gap:domain'],'gap'),2));
  var cl3=[];
  if(def.x&&insOk(def.x))cl3.push(insClause(insBook('Read distorted: ',insFirst(def.x),['DOMDEF.'+key+'.x'],''),1));
@@ -21399,6 +21686,9 @@ function insParasDom(d,o,g){
  cl4.push(insClause(insAbove(g,traceKey('domain',d.nm),'character').length
   ?insSeg('It feeds your character, the whole of what sits below it.',['model:trace'],'mine')
   :insSeg('It is a selection out of your blueprint and not a measurement, so no figure is computed up from it.',['model:soul'],'model'),0));
+ /* the weights of the addresses it owns, the technical segment (R03) */
+ var tdm=insTech(own.filter(function(n){return insHeld('weight',n.sq);}).slice(0,3).map(function(n){return {nm:n.k,kind:'weight',v:n.sq,src:'NODES.'+n.i+'.k'};}));
+ if(tdm)cl4.push(insClause(tdm,0));
  return [insPack(INS_HEAD[0],cl1,INS_MAX[0]),insPack(INS_HEAD[1],cl2,INS_MAX[1]),insPack(INS_HEAD[2],cl3,INS_MAX[2]),insPack(INS_HEAD[3],cl4,INS_MAX[3])];}
 
 /* ---------- an archetype and a mask ----------
@@ -21419,8 +21709,7 @@ function insParasArch(sel,r,o){
  var ai=-1; ARCH.forEach(function(a,i){if(a.nm===sel.nm)ai=i;});
  if(ai<0)return insParasOther(sel,o);
  var a=ARCH[ai], ex=archExpr(ai), lead=ai===r.pi, cl1=[], cl2=[], cl3=[];
- cl1.push(insClause(insSeg(a.nm+' is an archetype, expressed at '+fmtPct('archetype',ex)+'.',
-  ['ARCH.'+a.nm+'.nm','r.aff'],'mine',{fig:[insFig('archetype',ex)]}),0));
+ cl1.push(insClause(insSeg(a.nm+' is an archetype, one way the soul shows itself.',['ARCH.'+a.nm+'.nm'],'model'),0));
  cl1.push(insClause(insSeg(lead?'It is your primary, how the soul expresses.'
   :'It is not your primary'+(ARCH[r.pi]?'. '+ARCH[r.pi].nm+' is.':'.'),['r.pi'],'mine'),0));
  var ln=insLineFor(sel);
@@ -21435,8 +21724,7 @@ function insParasArch(sel,r,o){
   cl2.push(insClause(insSeg('Its primary saboteur is '+sab
    +(seats.length?', with addresses at the '+insAnd(seats.map(insSeat))+(seats.length===1?' point':' points'):'')+'.',
    ['model:arch18'],'model',{place:true}),0));
-  if(run)cl2.push(insClause(insSeg(sab+' is running now, at '+fmtPct('chain',run.w)+'.',['r.sabs:'+run.nm+'.w'],'mine',
-   {fig:[insFig('chain',run.w)]}),0));
+  if(run)cl2.push(insClause(insSeg(sab+' is running now, and it pulls this archetype down.',['r.sabs:'+run.nm+'.w'],'mine'),0));
   else cl2.push(insClause(insSeg(sab+' is not running now.',['model:arch18'],'mine'),0));}
  cl3.push(insClause(insSeg(run?'A release works at an address, so open '+sab+' to start one on what bends this.'
   :'A release works at an address, so pick a pattern or an address to start one.',['model:release'],'model'),0));
@@ -21449,6 +21737,8 @@ function insParasArch(sel,r,o){
  cl4.push(insClause(ad&&ad.nm
   ?insSeg('It points at the '+ad.nm+' domain, by the archetype to domain table, which is the same for everybody.',['model:archdom'],'model')
   :insSeg('The archetype to domain table does not join it to a domain yet.',['gap:archdom'],'gap'),1));
+ var tar=insTech([{nm:a.nm+' expressed',kind:'archetype',v:ex,src:'r.aff'}].concat(run?[{nm:insBase(run),kind:'chain',v:run.w,src:'r.sabs:'+run.nm+'.w'}]:[]));
+ if(tar)cl4.push(insClause(tar,0));
  return [insPack(INS_HEAD[0],cl1,INS_MAX[0]),insPack(INS_HEAD[1],cl2,INS_MAX[1]),insPack(INS_HEAD[2],cl3,INS_MAX[2]),insPack(INS_HEAD[3],cl4,INS_MAX[3])];}
 function insParasMask(sel,r,o){
  var m=(r.maskRing||[]).filter(function(x){return x.nm===sel.nm;})[0];
@@ -21456,17 +21746,16 @@ function insParasMask(sel,r,o){
  var sb=m.bands||[], cl1=[], cl2=[], cl3=[];
  var all=insBySq(W.filter(function(n){return sb.indexOf(n.b)>=0;})), held=all.filter(function(n){return n.sq>=4;});
  cl1.push(insClause(insSeg(m.nm+' is a mask, speaking from the '+insAnd(sb.map(insSeat))+(sb.length===1?' point':' points')
-  +(insHeld('weight',m.w)?', with a load of '+fmtPct('weight',m.w)+'.':', with no load on it yet.'),
-  ['r.maskRing.'+m.nm+'.w'],'mine',{fig:insHeld('weight',m.w)?[insFig('weight',m.w)]:[],place:true}),0));
+  +(insHeld('weight',m.w)?', and charge is held under it.':', with no load on it yet.'),
+  ['r.maskRing.'+m.nm+'.w'],'mine',{place:true}),0));
  cl1.push(insClause(insSeg('The load is the average charge left across every address at those points.',['model:mask'],'model'),1));
  var ln=insLineFor(sel);
  if(ln&&insOk(ln.t))cl1.push(insClause(insBook('The record says: ',ln.t,[ln.src],''),2));
  cl2.push(insClause(insSeg(all.length+' address'+(all.length===1?' sits':'es sit')+' under it, and '
   +(held.length?held.length+' of them '+(held.length===1?'is':'are')+' held.':'none of them is held.'),['model:mask'],'mine'),0));
  var top=all.filter(function(n){return insHeld('weight',n.sq);}).slice(0,3);
- if(top.length)cl2.push(insClause(insSeg('The heaviest '+(top.length===1?'is ':'are ')
-  +insAnd(top.map(function(n){return n.k+' at '+fmtPct('weight',n.sq);}))+'.',
-  top.map(function(n){return 'NODES.'+n.i+'.k';}),'mine',{fig:top.map(function(n){return insFig('weight',n.sq);}),place:true}),1));
+ if(top.length)cl2.push(insClause(insSeg('The heaviest '+(top.length===1?'is ':'are ')+insAnd(top.map(function(n){return n.k;}))+'.',
+  top.map(function(n){return 'NODES.'+n.i+'.k';}),'mine'),1));
  cl3.push(insClause(insSeg(top.length?'A release works at an address, so open '+top[0].k+' to start one under this mask.'
   :'A release works at an address, so pick a pattern or an address to start one.',
   top.length?['model:release','NODES.'+top[0].i+'.k']:['model:release'],'model',top.length?{place:true}:{}),0));
@@ -21480,6 +21769,8 @@ function insParasMask(sel,r,o){
  cl4.push(insClause(under.length
   ?insSeg('It is worn over the point of '+insAnd(under.map(function(a){return a.nm;}))+', '+(under.length===1?'an archetype':'archetypes')+' your reading leads with.',['r.pi','r.si'],'mine')
   :insSeg('Neither archetype your reading leads with is seated under it.',['r.pi','r.si'],'mine'),1));
+ var tmk=insTech([{nm:m.nm+' load',kind:'weight',v:m.w,src:'r.maskRing.'+m.nm+'.w'}].concat(top.map(function(n){return {nm:n.k,kind:'weight',v:n.sq,src:'NODES.'+n.i+'.k'};})));
+ if(tmk)cl4.push(insClause(tmk,0));
  return [insPack(INS_HEAD[0],cl1,INS_MAX[0]),insPack(INS_HEAD[1],cl2,INS_MAX[1]),insPack(INS_HEAD[2],cl3,INS_MAX[2]),insPack(INS_HEAD[3],cl4,INS_MAX[3])];}
 
 /* ---------- the other kinds: a short reading, honest about the rest ---------- */
@@ -21547,8 +21838,11 @@ function insRouteTo(n,where){
   :insSeg('A release works at an address, so pick a pattern or an address to start one.',['model:release'],'model');}
 function insTopHeld(list){return list.filter(function(n){return insHeld('weight',n.sq);}).slice(0,3);}
 function insHeaviestSeg(top){
- return insSeg('The heaviest '+(top.length===1?'is ':'are ')+insAnd(top.map(function(n){return n.k+' at '+fmtPct('weight',n.sq);}))+'.',
-  top.map(function(n){return 'NODES.'+n.i+'.k';}),'mine',{fig:top.map(function(n){return insFig('weight',n.sq);}),place:true});}
+ return insSeg('The heaviest '+(top.length===1?'is ':'are ')+insAnd(top.map(function(n){return n.k;}))+'.',
+  top.map(function(n){return 'NODES.'+n.i+'.k';}),'mine');}
+/* the same addresses' weights, for the mechanic's technical segment */
+function insHeaviestTech(top,more){
+ return insTech((more||[]).concat(top.map(function(n){return {nm:n.k,kind:'weight',v:n.sq,src:'NODES.'+n.i+'.k'};})));}
 function insHeldSeg(all,held,lead,src){
  return insSeg(lead+(held.length?held.length+' of its '+all.length+' address'+(all.length===1?' is':'es '+(held.length===1?'is':'are'))+' held.'
   :'none of its '+all.length+' address'+(all.length===1?'':'es')+' is held.'),src,'mine',{place:true});}
@@ -21569,7 +21863,7 @@ function insParasLaw(sel,r,o){
  var nm=l.nm, bn=l.b, read=insLawRead(nm), v=S.law[nm];
  var all=insBySq(W.filter(function(n){return n.b===bn;})), held=all.filter(function(n){return n.sq>=SEAT_LOADED;});
  var cl1=[insClause(insSeg(nm+' is a Law of Moral Integrity, seated at the '+insSeat(bn)+' point.',['SI.'+nm+'.b'],'model',{place:true}),0)];
- cl1.push(insClause(read?insSeg('It reads '+fmtPct('law',v)+'.',['S.law.'+nm],'mine',{fig:[insFig('law',v)]})
+ cl1.push(insClause(read?insSeg('On your answers it is '+insLawWord(v)+'.',['S.law.'+nm],'mine')
   :insSeg('It is not answered yet.',['gap:law'],'gap'),0));
  var ln=insLineFor(sel);
  if(ln&&insOk(ln.t))cl1.push(insClause(insBook('The record says: ',ln.t,[ln.src],''),1));
@@ -21588,6 +21882,7 @@ function insParasLaw(sel,r,o){
  var cl4=[insClause(insSeg('It is built from your answers to its questions, each read from nothing to ten.',['model:law'],'model'),0),
   insClause(insSeg('It feeds your coherence: CQ is the '+SI.length+' laws added together, and this is one of them.',['model:cq'],'model'),0),
   insClause(insSeg('It also sets the relief at the '+insSeat(bn)+' point, so a shut law lets more charge stay held there.',['SI.'+nm+'.b','model:relief'],'model',{place:true}),1)];
+ var tlw=insHeaviestTech(top,read?[{nm:nm,kind:'law',v:v,src:'S.law.'+nm}]:[]); if(tlw)cl4.push(insClause(tlw,0));
  return insFour(cl1,cl2,cl3,cl4);}
 function insParasSeat(sel,r,o){
  var bn=sel.nm, ap=APC.filter(function(x){return x.b===bn;})[0], row=insSeatRow(r,bn);
@@ -21595,7 +21890,7 @@ function insParasSeat(sel,r,o){
  var all=insBySq(W.filter(function(n){return n.b===bn;})), held=all.filter(function(n){return n.sq>=SEAT_LOADED;});
  var laws=SI.filter(function(x){return x.b===bn;});
  var cl1=[insClause(insSeg('The '+insSeat(bn)+' point is one of the '+BANDS.length+' assemblage points.',['APC.'+bn+'.b'],'model',{place:true}),0),
-  insClause(insSeg('It passes '+fmtPct('pass',row.pass)+' of what reaches it.',['r.seats'],'mine',{fig:[insFig('pass',row.pass)]}),0)];
+  insClause(insSeg('Signal passes through it on the way up the column.',['model:flow'],'model'),0)];
  var ln=insLineFor(sel);
  if(ln&&insOk(ln.t))cl1.push(insClause(insBook('The record says: ',ln.t,[ln.src],'',true),1));
  var cl2=[insClause(insHeldSeg(all,held,'Here, ',['APC.'+bn+'.b','model:slot']),0)];
@@ -21608,6 +21903,8 @@ function insParasSeat(sel,r,o){
   insClause(insSeg('It feeds Flow. The points pass signal in series, root upward, so what it does not pass, no point above it receives.',['model:flow'],'model'),0),
   insClause(insSeg(row.held?'It holds enough now to close the column here.':'It is not holding enough to close the column.',['r.seats'],'mine'),1)];
  if(laws.length)cl4.push(insClause(insSeg('The laws seated here feed it too: a shut law lets more charge stay held at it.',['model:relief'],'model'),2));
+ cl4.push(insClause(insSeg('It passes '+fmtPct('pass',row.pass)+' of what reaches it.',['r.seats'],'mine',{fig:[insFig('pass',row.pass)],tech:true}),0));
+ var tst=insHeaviestTech(top); if(tst)cl4.push(insClause(tst,0));
  return insFour(cl1,cl2,cl3,cl4);}
 
 /* ---------- the six kinds with no reader of their own ----------
@@ -21621,21 +21918,24 @@ function insParasSeat(sel,r,o){
    release the same way the archetype and mask readers do. */
 function insParasCore(r){
  var low=insLowLaw(), cl1=[], cl2=[];
- cl1.push(insClause(insSeg('The core is your coherence, CQ, at '+fmtPct('cq',r.CQ)+(r.tier?', which reads '+r.tier+'.':'.'),
-  ['r.CQ','r.tier'],'mine',{fig:[insFig('cq',r.CQ)]}),0));
+ cl1.push(insClause(insSeg('The core is your coherence, CQ'+(r.tier?', and it reads '+r.tier+'.':'.'),['r.CQ','r.tier'],'mine'),0));
  var td=r.tier&&TIER_BY[r.tier]?TIER_BY[r.tier].def:'';
  if(td&&insOk(td))cl1.push(insClause(insBook('The record says: ',td,['TIER_BY.'+r.tier+'.def'],''),1));
- if(!r.complete)cl1.push(insClause(insSeg((SI.length-(r.answered||0))+' of the '+SI.length+' laws are still to answer, and each counts nothing until it is.',['r.answered'],'mine'),0));
+ if(!r.complete)cl1.push(insClause(insSeg('Some of the laws are still to answer, and each counts nothing until it is.',['r.answered'],'mine'),0));
  var pl=fmtPct('pull',r.PULL);
- cl2.push(insClause(insSeg('Expression is '+fmtPct('expression',r.EX)+', coherence times what the shadow leaves'+(pl!==PCT_DASH?', with the shadow taking '+pl:'')+'.',
-  ['r.EX','r.PULL'],'mine',{fig:[insFig('expression',r.EX)].concat(pl!==PCT_DASH?[insFig('pull',r.PULL)]:[])}),0));
- if(low)cl2.push(insClause(insSeg('Your lowest law is '+low.nm+' at '+fmtPct('law',S.law[low.nm])+', seated at the '+insSeat(low.b)+' point.',
-  ['S.law.'+low.nm,'SI.'+low.nm+'.b'],'mine',{fig:[insFig('law',S.law[low.nm])],place:true}),0));
+ cl2.push(insClause(insSeg('Expression is your coherence times what the shadow leaves'+(pl!==PCT_DASH?', and the shadow is taking some of it':'')+'.',
+  ['r.EX','r.PULL'],'mine'),0));
+ if(low)cl2.push(insClause(insSeg('Your lowest law is '+low.nm+', seated at the '+insSeat(low.b)+' point.',
+  ['S.law.'+low.nm,'SI.'+low.nm+'.b'],'mine',{place:true}),0));
  cl2.push(insClause(insSeg('Coherence is the alignment between what arrives, the way you read it, the intention behind it and the action that follows.',['model:core'],'model'),1));
  var cl3=[insClause(insRouteTo(low?insHeavyAt(low.b):insHeavyAt(),low?'at that law’s point':'where the most is held'),0),insClause(insDoorSeg(),0)];
  var cl4=[insClause(insSeg('It is built from the '+SI.length+' laws, each read from nothing to ten, added together.',['model:cq'],'model'),0),
   insClause(insSeg('The shadow does not touch it. It pulls on expression instead.',['model:pull'],'model'),0),
   insClause(insSeg('It feeds the word your reading carries and the place the compass marks.',['model:tier'],'model'),1)];
+ var tco=insTech([{nm:'CQ',kind:'cq',v:r.CQ,src:'r.CQ'},{nm:'expression',kind:'expression',v:r.EX,src:'r.EX'},{nm:'shadow',kind:'pull',v:r.PULL,src:'r.PULL'}]
+  .concat(low?[{nm:low.nm,kind:'law',v:S.law[low.nm],src:'S.law.'+low.nm}]:[]));
+ if(tco)cl4.push(insClause(tco,0));
+ if(!r.complete)cl4.push(insClause(insSeg((SI.length-(r.answered||0))+((SI.length-(r.answered||0))===1?' law is':' laws are')+' still to answer, out of '+SI.length+' laws.',['r.answered'],'mine',{tech:true}),0));
  return insFour(cl1,cl2,cl3,cl4);}
 /* the axes the Compass and the cones read, each where compassAt places it,
    the unanswered ones left out the way the mirror drill prints them unread */
@@ -21643,19 +21943,21 @@ function insAxes(r){
  return MIRROR.map(function(m){return {m:m,pos:compassAt(insSeatRow(r,m.seat))};});}
 function insParasPath(r){
  var cq=Math.max(0,Math.min(100,r.CQ)), cl1=[], cl2=[];
- cl1.push(insClause(insSeg('The compass places your coherence at '+fmtPct('cq',cq)+', on a line from nothing at the base to '+fmtPct('cq',100)+' at the crown.',
-  ['r.CQ'],'mine',{fig:[insFig('cq',cq),insFig('cq',100)]}),0));
+ cl1.push(insClause(insSeg('The compass places your coherence on a line from the base to the crown.',['r.CQ'],'mine'),0));
  if(r.tier)cl1.push(insClause(insSeg('The word there is '+r.tier+'.',['r.tier'],'mine'),0));
- cl2.push(insClause(insSeg('Above '+fmtPct('cq',MEDIAN)+' your energy builds more than it costs. Below it, it costs more than it builds.',
-  ['model:median'],'model',{fig:[insFig('cq',MEDIAN)]}),0));
- if(r.complete&&cq>=MEDIAN_LO&&cq<=MEDIAN_HI)cl2.push(insClause(insSeg('It sits in the median range, '+fmtPct('cq',MEDIAN_LO)+' to '+fmtPct('cq',MEDIAN_HI)
-  +', where the reading crosses the line both ways.',['r.CQ','model:median'],'mine',{fig:[insFig('cq',MEDIAN_LO),insFig('cq',MEDIAN_HI)]}),1));
+ cl2.push(insClause(insSeg('Above the middle line your energy builds more than it costs. Below it, it costs more than it builds.',['model:median'],'model'),0));
+ var mid=r.complete&&cq>=MEDIAN_LO&&cq<=MEDIAN_HI;
+ if(mid)cl2.push(insClause(insSeg('It sits in the middle range, where the reading crosses the line both ways.',['r.CQ','model:median'],'mine'),1));
  var ax=insAxes(r).filter(function(x){return x.pos!=null;}).sort(function(a,b){return a.pos-b.pos;}), lo=ax[0];
- if(lo)cl2.push(insClause(insSeg('Your lowest axis is '+lo.m.q+', at '+fmtPct('axis',lo.pos)+', between '+lo.m.dn+' at nought and '+lo.m.up+' at a hundred.',
-  ['MIRROR.'+lo.m.k+'.q','r.seats'],'mine',{fig:[insFig('axis',lo.pos)]}),1));
+ if(lo)cl2.push(insClause(insSeg('Your lowest axis is '+lo.m.q+', between '+lo.m.dn+' and '+lo.m.up+', and it sits nearer '+(lo.pos<50?lo.m.dn:lo.m.up)+'.',
+  ['MIRROR.'+lo.m.k+'.q','r.seats'],'mine'),1));
  var cl3=[insClause(insRouteTo(lo?insHeavyAt(lo.m.seat):insHeavyAt(),lo?'on that axis’s point':'where the most is held'),0),insClause(insDoorSeg(),0)];
  var cl4=[insClause(insSeg('It is built from your coherence alone: the marker is CQ, and how far it drifts is the range it moves in.',['model:compass'],'model'),0),
   insClause(insSeg('Each axis is read from what is held at its point and the integrity measured there, never asked.',['model:axis'],'model'),1)];
+ cl4.push(insClause(insSeg('Coherence '+fmtPct('cq',cq)+' on a line from nothing at the base to '+fmtPct('cq',100)+' at the crown, the middle line at '+fmtPct('cq',MEDIAN)
+  +(mid?', the middle range '+fmtPct('cq',MEDIAN_LO)+' to '+fmtPct('cq',MEDIAN_HI):'')+'.',['r.CQ','model:median'],'mine',
+  {tech:true,fig:[insFig('cq',cq),insFig('cq',100),insFig('cq',MEDIAN)].concat(mid?[insFig('cq',MEDIAN_LO),insFig('cq',MEDIAN_HI)]:[])}),0));
+ var tpa=lo?insTech([{nm:lo.m.q,kind:'axis',v:lo.pos,src:'MIRROR.'+lo.m.k+'.q'}]):null; if(tpa)cl4.push(insClause(tpa,0));
  return insFour(cl1,cl2,cl3,cl4);}
 function insParasBal(r){
  var b=r.balance||{}, cl1=[], cl2=[];
@@ -21666,19 +21968,19 @@ function insParasBal(r){
   :insSeg('Neither side holds enough yet, so no direction is named.',['gap:balance'],'gap'),0));
  cl2.push(insClause(insSeg('The '+(OUTWARD.length+INWARD.length)+' axes split by the direction the body takes under them. '+OUTWARD.length+' discharge outward and '
   +INWARD.length+' withdraw inward, so the means are what compare.',['model:balance'],'model'),1));
- if(b.read)cl2.push(insClause(insSeg('Outward mean '+fmtPct('charge',b.outMean)+' against inward mean '+fmtPct('charge',b.inMean)+'.',['r.balance'],'mine',
-  {fig:[insFig('charge',b.outMean),insFig('charge',b.inMean)]}),0));
  var ho=heavy(OUTWARD), hi=heavy(INWARD), bits=[];
- if(ho)bits.push('outward is '+ho+' at '+fmtPct('charge',S.charge[ho]));
- if(hi)bits.push((ho?'inward ':'inward is ')+hi+' at '+fmtPct('charge',S.charge[hi]));
- if(bits.length)cl2.push(insClause(insSeg('The heaviest '+bits.join(', and ')+'.',[ho,hi].filter(Boolean).map(function(c){return 'S.charge.'+c;}),'mine',
-  {fig:[ho,hi].filter(Boolean).map(function(c){return insFig('charge',S.charge[c]);})}),1));
+ if(ho)bits.push('outward is '+ho);
+ if(hi)bits.push((ho?'inward ':'inward is ')+hi);
+ if(bits.length)cl2.push(insClause(insSeg('The heaviest '+bits.join(', and ')+'.',[ho,hi].filter(Boolean).map(function(c){return 'S.charge.'+c;}),'mine'),1));
  var lean=b.read&&b.lean!==0?(b.lean>0?ho:hi):heavy(OUTWARD.concat(INWARD));
  var can=lean&&insightRelease({kind:'fet',nm:lean},r,{}).ok;
  var cl3=[insClause(can?insSeg('A release works at an address, so open '+lean+' to start one '+(b.read&&b.lean!==0?'on the side it leans.':'on the heaviest charge.'),
   ['model:release','CHILD.'+lean+'.nm'],'model'):insRouteTo(null),0),insClause(insDoorSeg(),0)];
  var cl4=[insClause(insSeg('It is built from the same charges every child emotion holds, split by direction.',['model:balance'],'model'),0),
   insClause(insSeg('It names a direction and is never added into coherence, which is the laws alone.',['model:cq'],'model'),0)];
+ var tba=insTech((b.read?[{nm:'outward mean',kind:'charge',v:b.outMean,src:'r.balance'},{nm:'inward mean',kind:'charge',v:b.inMean,src:'r.balance'}]:[])
+  .concat([ho,hi].filter(Boolean).map(function(c){return {nm:c,kind:'charge',v:S.charge[c],src:'S.charge.'+c};})));
+ if(tba)cl4.push(insClause(tba,0));
  return insFour(cl1,cl2,cl3,cl4);}
 /* AN IMPRINT is one entry's charge at one address. The drill knows which, and
    says so with insDoor's third argument now; the entry's own words stay in
@@ -21690,16 +21992,19 @@ function insParasAtom(sel,r,o){
  cl1.push(insClause(insSeg('This imprint is charge one of your journal entries placed at '+n.k+'.',['NODES.'+n.i+'.k'],'mine'),0));
  cl1.push(insClause(insSeg(n.k+' sits '+insNodeAt(n)+(n.cf?', in the '+insSeat(n.b)+' point.':'.'),['NODES.'+n.i+'.n','NODES.'+n.i+'.b'],'model',{place:true}),1));
  cl1.push(insClause(insSeg('The reading placed it from your words, so it is inferred, not something you named.',['model:imprint'],'model'),2));
- cl2.push(insClause(insHeld('weight',n.sq)?insSeg(n.k+' now holds '+fmtPct('weight',n.sq)+' in all.',['NODES.'+n.i+'.k'],'mine',{fig:[insFig('weight',n.sq)],place:true})
+ cl2.push(insClause(insHeld('weight',n.sq)?insSeg(n.k+' still holds charge, from this entry and any others that reach it.',['NODES.'+n.i+'.k'],'mine',{place:true})
   :insSeg('Nothing is left held at '+n.k+' after the opposite.',['NODES.'+n.i+'.k'],'mine',{place:true}),0));
- if(n.cf)cl2.push(insClause(insSeg('It carries '+n.cf+', held at '+fmtPct('charge',S.charge[n.cf]||0)+'.',['S.charge.'+n.cf],'mine',{fig:[insFig('charge',S.charge[n.cf]||0)]}),1));
+ if(n.cf)cl2.push(insClause(insSeg('It carries '+n.cf+'.',['S.charge.'+n.cf],'mine'),1));
  var cl3=[insClause(n.cf&&n.sq>=1?insRouteTo(n,'there'):insSeg('This address holds too little to open a release.',['gap:release'],'gap'),0),insClause(insDoorSeg(),0)];
  var sabs=insSabsAt(r,n.i).slice(0,3);
  var cl4=[insClause(insSeg('It is built from one entry in your journal, read word by word.',['model:imprint'],'model'),0),
   insClause(insSeg('It feeds the weight at '+n.k+(n.cf?' and the charge on '+n.cf:'')+'.',['NODES.'+n.i+'.k'],'model',{place:true}),0)];
- if(sabs.length)cl4.push(insClause(insSeg('Running on that address: '+insAnd(sabs.map(function(s){return insBase(s)+' at '+fmtPct('chain',s.w);}))+'.',
-  sabs.map(function(s){return 'r.sabs:'+s.nm+'.w';}),'mine',{fig:sabs.map(function(s){return insFig('chain',s.w);})}),1));
+ if(sabs.length)cl4.push(insClause(insSeg('Running on that address: '+insAnd(sabs.map(function(s){return insBase(s);}))+'.',
+  sabs.map(function(s){return 'r.sabs:'+s.nm+'.w';}),'mine'),1));
  cl4.push(insClause(insSeg('Each step is a registration the reading made, not a cause.',['model:trace'],'model'),3));
+ var tat=insTech([{nm:n.k,kind:'weight',v:n.sq,src:'NODES.'+n.i+'.k'}].concat(n.cf?[{nm:n.cf,kind:'charge',v:S.charge[n.cf]||0,src:'S.charge.'+n.cf}]:[])
+  .concat(sabs.map(function(s){return {nm:insBase(s),kind:'chain',v:s.w,src:'r.sabs:'+s.nm+'.w'};})));
+ if(tat)cl4.push(insClause(tat,0));
  return insFour(cl1,cl2,cl3,cl4);}
 /* A LAW OF ACTION. The drill opens it by key and the tests by name, so both
    find it. "Nothing read yet" only when nothing was, the drill's own rule. */
@@ -21709,15 +22014,16 @@ function insParasGates(sel,r,o){
  var V=verpRead(), evid=V.some(function(x){return x.n>0;}), up=v.side==='higher';
  var vs=V.filter(function(x){return x.k===VERP_VS[v.k];})[0], cl1=[], cl2=[];
  cl1.push(insClause(insSeg(v.nm+' is '+insKindNoun('gates')+', a move of '+(up?'right':'wrong')+' action.',['VERP.'+v.k+'.side'],'model'),0));
- cl1.push(insClause(v.n?insSeg('It is '+fmtPct('gate',v.pct)+' of every Law of Action read in your stories.',['model:verp'],'mine',{fig:[insFig('gate',v.pct)]})
+ cl1.push(insClause(v.n?insSeg('Sentences of yours have run through it in your stories.',['model:verp'],'mine')
   :insSeg(evid?'No sentence of yours has run through it yet.':'Nothing read yet, so no sentence of yours has run through it.',['gap:verp'],'gap'),0));
  if(insOk(v.d))cl2.push(insClause(insBook('What it sounds like: ',v.d,['VERP.'+v.k+'.d'],'.'),0));
  cl2.push(insClause(insSeg(up?'It lets the feeling pass without sticking.':'It makes the feeling stick in your body as charge.',['VERP.'+v.k+'.side'],'model'),0));
- if(vs)cl2.push(insClause(insSeg(vs.nm+' stands across from it'+(vs.n?', at '+fmtPct('gate',vs.pct):'')+'.',['VERP.'+vs.k+'.nm'],'mine',
-  vs.n?{fig:[insFig('gate',vs.pct)]}:{}),1));
+ if(vs)cl2.push(insClause(insSeg(vs.nm+' stands across from it.',['VERP.'+vs.k+'.nm'],'mine'),1));
  var cl3=[insClause(insRouteTo(insHeavyAt(),'where the most is held'),0),insClause(insDoorSeg(),0)];
  var cl4=[insClause(insSeg('It is built from the sentences in your stories that match its cues'+(v.n?', '+v.n+' so far':'')+'.',['model:verp'],'mine'),0),
   insClause(insSeg('It feeds one share of the '+V.length+' Laws of Action. Nothing you are shown is multiplied by it, and coherence is the laws alone.',['model:verp'],'model'),0)];
+ var tga=insTech((v.n?[{nm:v.nm+' share',kind:'gate',v:v.pct,src:'model:verp'}]:[]).concat(vs&&vs.n?[{nm:vs.nm+' share',kind:'gate',v:vs.pct,src:'VERP.'+vs.k+'.nm'}]:[]));
+ if(tga)cl4.push(insClause(tga,0));
  return insFour(cl1,cl2,cl3,cl4);}
 function insParasPole(sel,r){
  var up=!/downward/i.test(sel.nm||''), ax=insAxes(r), on=ax.filter(function(x){return x.pos!=null;}), cl1=[], cl2=[];
@@ -21726,9 +22032,9 @@ function insParasPole(sel,r){
  cl1.push(insClause(insSeg('They are behaviours, not entities, and coordinates, not a summit.',['model:pole'],'model'),1));
  var byPos=on.slice().sort(function(a,b){return a.pos-b.pos;}), near=up?byPos[byPos.length-1]:byPos[0], far=up?byPos[0]:byPos[byPos.length-1];
  if(near){
-  cl2.push(insClause(insSeg('You sit nearest full '+(up?'expression':'inversion')+' on '+near.m.q+', at '+fmtPct('axis',near.pos)+', toward '+(up?near.m.up:near.m.dn)+'.',
-   ['MIRROR.'+near.m.k+'.q','r.seats'],'mine',{fig:[insFig('axis',near.pos)]}),0));
-  if(far&&far!==near)cl2.push(insClause(insSeg('And furthest on '+far.m.q+', at '+fmtPct('axis',far.pos)+'.',['MIRROR.'+far.m.k+'.q','r.seats'],'mine',{fig:[insFig('axis',far.pos)]}),1));}
+  cl2.push(insClause(insSeg('You sit nearest full '+(up?'expression':'inversion')+' on '+near.m.q+', toward '+(up?near.m.up:near.m.dn)+'.',
+   ['MIRROR.'+near.m.k+'.q','r.seats'],'mine'),0));
+  if(far&&far!==near)cl2.push(insClause(insSeg('And furthest on '+far.m.q+'.',['MIRROR.'+far.m.k+'.q','r.seats'],'mine'),1));}
  else cl2.push(insClause(insSeg('No axis is answered yet, so nothing places you on one.',['gap:axis'],'gap'),0));
  var open=ax.length-on.length;
  if(near&&open)cl2.push(insClause(insSeg(open+(open===1?' axis is':' axes are')+' not answered yet.',['gap:axis'],'gap'),2));
@@ -21736,6 +22042,8 @@ function insParasPole(sel,r){
  var cl3=[insClause(insRouteTo(lo?insHeavyAt(lo.m.seat):insHeavyAt(),lo?'on the point of your lowest axis':'where the most is held'),0),insClause(insDoorSeg(),0)];
  var cl4=[insClause(insSeg('It is built from each axis’s point: the charge held there and the integrity of the laws seated there place you on it.',['model:axis'],'model'),0),
   insClause(insSeg('It is read rather than asked, and it is not a verdict.',['model:axis'],'model'),0)];
+ var tpo=near?insTech([{nm:near.m.q,kind:'axis',v:near.pos,src:'MIRROR.'+near.m.k+'.q'}].concat(far&&far!==near?[{nm:far.m.q,kind:'axis',v:far.pos,src:'MIRROR.'+far.m.k+'.q'}]:[])):null;
+ if(tpo)cl4.push(insClause(tpo,0));
  return insFour(cl1,cl2,cl3,cl4);}
 
 /* ============================================================
@@ -21770,11 +22078,11 @@ var INS_INV_BAN=/\b(guarantee[sd]?|ensure[sd]?|promise[sd]?|cure[sd]?|heal(s|ed)
 var INS_INV_ROOM='How much room it makes, and whether it fills, is not known ahead. A release sits beside care and does not stand in for it.';
 function insInvGap(why,kind){
  return [insClause(insSeg(why,['gap:inversion'],'gap'),0)];}
-/* one child emotion's opposite, with the opposite's installed percent */
+/* one child emotion's opposite. Its installed percent stood here until 6
+   December and is on the mechanic page now (insP4Fet, the technical
+   segment): R03 rules the installed percent out of the inversion's prose. */
 function insInvFetSeg(c,first){
- var p=S.replace[c.nm]||0;
- return insClause(insSeg(c.opp+' is the opposite of '+c.nm+(p>0?', installed at '+fmtPct('installed',p)+'.':', not installed yet.'),
-  ['CHILD.'+c.nm+'.opp','S.replace.'+c.nm],'mine',p>0?{fig:[insFig('installed',p)]}:{}),first?0:1);}
+ return insClause(insSeg(c.opp+' is the opposite of '+c.nm+'.',['CHILD.'+c.nm+'.opp'],'mine'),first?0:1);}
 /* the release clause, only where a release is on offer and the safety check is off */
 function insInvRoom(lead,rel,safe){
  if(safe||!rel||!rel.ok)return [];
@@ -21814,36 +22122,74 @@ function insInvPattern(o,r,rel,safe){
  insInvRoom('Where it is held, a release may make room for what sits on the other side.',rel,safe).forEach(function(x){cl.push(x);});
  return cl;}
 /* the fifth register, for any selection: the opposite on file, or one honest
-   line saying there is none and what is missing */
-function insInversion(sel,r,rel,safe){
- var cl;
- if(INS_LIST[sel.kind]){var p=insFind(r,sel.kind,sel.nm); cl=p?insInvPattern(p,r,rel,safe):insInvGap('No opposite is on file for this pattern yet.');}
+   line saying there is none and what is missing. Where the person wrote a
+   word the reading links here, the opposite is set in that moment, once,
+   with the person's word quoted and nothing added to it: what the other
+   side would look like there is theirs to find, and no record says it. */
+function insInvAt(c,ev){
+ if(!c||!ev||!ev.length)return [];
+ var s=ev[0], day=insDay(s.t), w=s.words[0];
+ return [insClause(insSeg('Where you wrote “'+w+'”'+(day?' on '+day:'')+', the other side of '+c.nm+' is '+insLow1(c.opp)+'.',
+  ['story:'+s.id+'@'+s.addrs[0],'CHILD.'+c.nm+'.opp'],'quote',{q:w,hush:true}),2)];}
+function insInversion(sel,r,rel,safe,ev){
+ var cl, at=null;
+ if(INS_LIST[sel.kind]){var p=insFind(r,sel.kind,sel.nm); cl=p?insInvPattern(p,r,rel,safe):insInvGap('No opposite is on file for this pattern yet.');
+  if(p&&!p.over){var f0=insFets(p)[0]; if(f0&&ev&&ev.length){var hit=ev.filter(function(s){return s.addrs.some(function(i){return BY[i]&&BY[i].cf===f0.nm;});});
+   at=hit.length?insInvAt(f0,hit):null;}}}
  else if(sel.kind==='fet'){
   var c=CHILD.filter(function(x){return x.nm===sel.nm;})[0];
-  cl=c?insInvFet(c,rel,safe):insInvGap('No opposite is on file for this child emotion yet.');}
+  cl=c?insInvFet(c,rel,safe):insInvGap('No opposite is on file for this child emotion yet.');
+  at=insInvAt(c,ev);}
  else if(sel.kind==='addr'||(sel.kind==='atom'&&sel.i!=null)){
-  var n=BY[sel.i]; cl=n?insInvAddr(n,rel,safe):insInvGap('No opposite is on file for this address yet.');}
+  var n=BY[sel.i]; cl=n?insInvAddr(n,rel,safe):insInvGap('No opposite is on file for this address yet.');
+  if(n&&n.cf)at=insInvAt(CHILD.filter(function(x){return x.nm===n.cf;})[0],ev);}
  else cl=insInvGap(insCap1(insKindNoun(sel.kind))+' has no opposite on file, so there is nothing to show here yet.');
+ /* a gap stays one line: a word of the person's is set beside an opposite,
+    never beside the absence of one */
+ if(at&&at.length&&!cl.every(function(x){return x.s.kind==='gap';}))at.forEach(function(x){cl.push(x);});
  return insPack(INS_HEAD[4],cl,INS_MAX[4]);}
+/* WHAT ONE READING IS READ FROM, worked out once and handed to every
+   register, 6 December (R03): the shared scope, every registered path above
+   and below the selection (insightScope), and the person's own words at the
+   selection's own addresses (insEvFor). Never an ancestor's addresses: a
+   word written about a part of a complex is not a word about the complex's
+   other parts. */
+function insOwnIds(sel,r){
+ if(INS_LIST[sel.kind]){var p=insFind(r,sel.kind,sel.nm); return p?leaves(p).map(function(n){return n.i;}):[];}
+ if(sel.kind==='fet')return W.filter(function(n){return n.cf===sel.nm;}).map(function(n){return n.i;});
+ if(sel.kind==='addr'&&BY[sel.i])return [sel.i];
+ return [];}
+function insReadCtx(sel,r,o,g){
+ var sc=insightScope(sel,r,W), rec=insRecOf(r,o);
+ /* the climb above the chain, off the record's own trace graph, read by
+    insightTraceScope, the reader the conversation already uses, so the two
+    can never name a different lineage. Only for the record the reading is
+    of (insRecOf), and never sideways: that reader walks up and down from
+    the selection alone */
+ if(g&&rec&&typeof insightTraceScope==='function'){
+  var up=insightTraceScope(sel,Object.assign({},r,{rec:rec}),g,{graphRecord:rec,upper:true,addresses:W},sc.ok?sc:null);
+  if(up&&up.cascade)sc=Object.assign({},up.cascade,{coverage:sc.coverage||{complete:false,why:'read off the trace graph'},graph:true});}
+ return {sc:sc,ev:insEvFor(o,r,insOwnIds(sel,r))};}
 /* the four registers each reader writes, and the fifth appended here, so no
    reader had to learn there are five */
-function insParas(sel,r,g,o){
- var ps=insParas4(sel,r,g,o); if(!ps)return null;
+function insParas(sel,r,g,o,k){
+ k=k||insReadCtx(sel,r,o||{},g);
+ var ps=insParas4(sel,r,g,o,k); if(!ps)return null;
  var rel=insightRelease(sel,r,o||{});
- ps.push(insInversion(sel,r,rel,!!(o&&o.safe)));
+ ps.push(insInversion(sel,r,rel,!!(o&&o.safe),(o&&o.safe)?[]:k.ev));
  return ps;}
-function insParas4(sel,r,g,o){
- o=o||{};
- var safe=!!o.safe, rel=insightRelease(sel,r,o), ps;
+function insParas4(sel,r,g,o,k){
+ o=o||{}; k=k||insReadCtx(sel,r,o,g);
+ var safe=!!o.safe, rel=insightRelease(sel,r,o), ps, ev=k.ev, sc=k.sc;
  if(INS_LIST[sel.kind]){
   var p=insFind(r,sel.kind,sel.nm); if(!p)return null;
-  return [insP1Pattern(p,r),insP2Pattern(p,r,g),insP3Pattern(p,r,rel,safe),insP4Pattern(p,r,g)];}
+  return [insP1Pattern(p,r,ev),insP2Pattern(p,r,g,sc,ev),insP3Pattern(p,r,rel,safe,ev),insP4Pattern(p,r,g,sc)];}
  if(sel.kind==='fet'){
   var c=CHILD.filter(function(x){return x.nm===sel.nm;})[0]; if(!c)return null;
-  return [insP1Fet(c,r),insP2Fet(c,r,g),insP3Fet(c,r,rel,safe),insP4Fet(c,r)];}
+  return [insP1Fet(c,r,ev),insP2Fet(c,r,g,ev),insP3Fet(c,r,rel,safe,ev),insP4Fet(c,r,g)];}
  if(sel.kind==='addr'){
   var n=BY[sel.i]; if(!n)return null;
-  return [insP1Addr(n,r),insP2Addr(n,r,g),insP3Addr(n,r,rel,safe),insP4Addr(n,r)];}
+  return [insP1Addr(n,r,ev),insP2Addr(n,r,g,ev),insP3Addr(n,r,rel,safe,ev),insP4Addr(n,r,g,sc)];}
  if(sel.kind==='dom'){
   var d=DOMAINS.filter(function(x){return x.nm===sel.nm;})[0]; if(!d)return null;
   ps=insParasDom(d,o,g);}
@@ -21861,7 +22207,8 @@ function insightRead(sel,r,g,o){
  o=o||{};
  if(!sel||!r)return {ok:false,why:'none'};
  if(r.unread)return {ok:false,why:'unread'};
- var paras=insParas(sel,r,g,o);
+ var k=insReadCtx(sel,r,o,g);
+ var paras=insParas(sel,r,g,o,k);
  if(!paras)return {ok:false,why:'gone'};
  var obj=INS_LIST[sel.kind]?insFind(r,sel.kind,sel.nm):null;
  var kindWord=INS_CAP[sel.kind]||'Selection';
@@ -21898,8 +22245,16 @@ function insightRead(sel,r,g,o){
   return {key:insSelKey(sel)+'#'+INS_REG[j],sel:sel,title:title,reg:INS_REG[j],paras:[paras[j]],
    aria:'Page '+(i+1)+' of '+order.length+', '+INS_REG_NAME[j]+', '+title,
    tip:'Page '+(i+1)+': '+INS_REG_NAME[j]+' of '+title};});
+ /* SCOPE AND MODE, 6 December (R03). scope is the shared structural index
+    the reading was composed from, identities and edges only, so a consumer
+    or a test can see every registered part and path the prose summarised
+    and check that none was dropped. mode says what the reading stands on:
+    the person's own words and the energetics, the energetics alone, or a
+    kind with no personal layer at all. The legacy keys are unchanged. */
+ var quoted=paras.some(function(p){return p.segs.some(function(s){return s.kind==='quote';});});
+ var mode=quoted?'personal-and-energetic':(insOwnIds(sel,r).length?'energetic-only':'canon-only');
  return {ok:true,safe:!!o.safe,id:{key:insSelKey(sel),title:title,kindWord:kindWord,fig:fig,
-  over:!!(obj&&obj.over)},pages:pages,rel:insightRelease(sel,r,o)};}
+  over:!!(obj&&obj.over)},pages:pages,rel:insightRelease(sel,r,o),scope:k.sc,mode:mode};}
 /* the words of one paragraph or page, plain, for the voice and for the tests.
    speakOnly keeps the segments the voice may say. */
 function insightText(paras,speakOnly){
@@ -21916,8 +22271,21 @@ function insightText(paras,speakOnly){
 function insightPatternCascade(sel,r,o){
  if(!sel||!r||r.unread)return {ok:false,why:'unread'};
  if(!o||o.safe!==false)return {ok:false,why:'unavailable'};
- var kinds=['sab','cx','hy','sup'];
- var address=sel.kind==='addr'&&Number.isInteger(sel.i)&&Array.isArray(o.addresses)&&o.addresses.some(function(n){return n&&n.i===sel.i;});
+ return insCascade(sel,r,o.addresses);
+}
+/* THE STRUCTURE ALONE, 6 December (R03), split out of insightPatternCascade
+   so the reading can be composed from the same index the conversation reads
+   without passing safe:false to get past a guard that is the conversation's.
+   The reading's mechanic named the chain with the safety check on before
+   this and still does; the conversation still refuses with it on, at its
+   own door. Unchanged in what it walks. It also says what it could not
+   use: invalid counts parts that were not a pattern of a lower rung or an
+   address, and locked names the kinds the plan hides, so coverage is never
+   claimed as complete when it was not. */
+function insCascade(sel,r,addrs){
+ if(!sel||!r||r.unread)return {ok:false,why:'unread'};
+ var kinds=['sab','cx','hy','sup'], invalid=0;
+ var address=sel.kind==='addr'&&Number.isInteger(sel.i)&&Array.isArray(addrs)&&addrs.some(function(n){return n&&n.i===sel.i;});
  if(!address&&(kinds.indexOf(sel.kind)<0||typeof sel.nm!=='string'))return {ok:false,why:'unsupported'};
  var locked=Array.isArray(r.locked)?r.locked:[];
  var nodes=new Map(), down=new Map(), up=new Map(), visited=new Set();
@@ -21942,9 +22310,9 @@ function insightPatternCascade(sel,r,o){
   visited.add(x);
   if(n.kind==='addr'||!Array.isArray(x.parts))return;
   x.parts.forEach(function(c){
-   var d=identity(c);if(!d)return;
+   var d=identity(c);if(!d){invalid++;return;}
    // Only real downward pattern rungs or an address leaf.
-   if(d.kind!=='addr'&&kinds.indexOf(d.kind)>=kinds.indexOf(n.kind))return;
+   if(d.kind!=='addr'&&kinds.indexOf(d.kind)>=kinds.indexOf(n.kind)){invalid++;return;}
    if(!nodes.has(d.key))nodes.set(d.key,d);
    link(n.key,d.key);scan(c);
   });
@@ -21966,7 +22334,33 @@ function insightPatternCascade(sel,r,o){
  }
  var below=walk(down,false),above=walk(up,true);
  return {ok:true,root:nodes.get(root),descendants:below.nodes,ancestors:above.nodes,
-  edges:above.edges.concat(below.edges)};
+  edges:above.edges.concat(below.edges),coverage:{locked:locked.filter(function(k){return kinds.indexOf(k)>=0;}),invalid:invalid,
+   complete:invalid===0&&!locked.some(function(k){return kinds.indexOf(k)>=0;})}};
+}
+/* ONE SCOPE FOR THE READING AND THE CONVERSATION, 6 December (R03). A
+   pattern or an address is its own cascade; a child emotion is the union of
+   the cascades of its own addresses, never the addresses of anything above
+   them, which is what insightConversationContext built inline until today.
+   Any other kind has no registered hierarchy here and says so, rather than
+   borrowing one. Pure: identities and edges, no figure, no story. */
+function insightScope(sel,r,addrs){
+ if(!sel||!r||r.unread)return {ok:false,why:'unread'};
+ if(sel.kind==='fet'&&Array.isArray(addrs)){
+  var leaves=addrs.filter(function(n){return n&&n.cf===sel.nm&&Number.isInteger(n.i);});
+  var root={key:insSelKey(sel),kind:'fet',nm:sel.nm}, ancestors=new Map(), descendants=new Map(), edges=new Map(), invalid=0, locked=[];
+  leaves.forEach(function(n){
+   var x=insCascade({kind:'addr',i:n.i},r,addrs);
+   if(!x.ok)return;
+   descendants.set(x.root.key,x.root);
+   x.ancestors.forEach(function(a){ancestors.set(a.key,a);});
+   x.edges.forEach(function(a){edges.set(JSON.stringify([a.parent,a.child]),a);});
+   invalid=Math.max(invalid,x.coverage.invalid); locked=x.coverage.locked;
+  });
+  return {ok:true,root:root,ancestors:Array.from(ancestors.values()),descendants:Array.from(descendants.values()),edges:Array.from(edges.values()),
+   coverage:{locked:locked,invalid:invalid,complete:invalid===0&&!locked.length}};
+ }
+ var x=insCascade(sel,r,addrs);
+ return x.ok||x.why!=='unsupported'?x:{ok:false,why:'unsupported',coverage:{complete:false,why:'no registered hierarchy for this kind'}};
 }
 
 /* The conversation reads only the selected record and its registered paths.
@@ -22073,19 +22467,9 @@ function insightConversationContext(sel,r,g,o){
  if(!sel||!r||r.unread||!o||o.safe!==false)return null;
  var read=insightRead(sel,r,g,o);
  if(!read||!read.ok||read.safe)return null;
- var opts={safe:false,addresses:o.addresses}, cascade=insightPatternCascade(sel,r,opts);
- if(sel.kind==='fet'&&Array.isArray(o.addresses)){
-  var leaves=o.addresses.filter(function(n){return n&&n.cf===sel.nm&&Number.isInteger(n.i);});
-  var root={key:insSelKey(sel),kind:'fet',nm:sel.nm}, ancestors=new Map(), descendants=new Map(), edges=new Map();
-  leaves.forEach(function(n){
-   var x=insightPatternCascade({kind:'addr',i:n.i},r,opts);
-   if(!x.ok)return;
-   descendants.set(x.root.key,x.root);
-   x.ancestors.forEach(function(a){ancestors.set(a.key,a);});
-   x.edges.forEach(function(a){edges.set(JSON.stringify([a.parent,a.child]),a);});
-  });
-  cascade={ok:true,root:root,ancestors:Array.from(ancestors.values()),descendants:Array.from(descendants.values()),edges:Array.from(edges.values())};
- }
+ /* the shared scope (insightScope), the one the reading itself was built
+    from, so the two can never name a different hierarchy */
+ var cascade=insightScope(sel,r,o.addresses);
  var pages=read.pages.map(function(p){
   var segments=[];
   (p.paras||[]).forEach(function(pa){(pa.segs||[]).forEach(function(s){
@@ -22117,7 +22501,12 @@ function insightConversationAnswer(ctx,text){
   'what is it':'what','what is this':'what','what does it mean':'what','what does this mean':'what','explain this':'what',
   'how does it work':'how','how does this work':'how','how does it work through me':'how','how does this work through me':'how',
   'what does it do':'how','what does this do':'how','what can i do about it':'behaviour','what can i do about this':'behaviour',
-  'how is it built':'mechanic','how is this built':'mechanic','what is the mechanism':'mechanic'
+  'how is it built':'mechanic','how is this built':'mechanic','what is the mechanism':'mechanic',
+  /* the fifth register had no question that reached it, 6 December (R03,
+     A22): the same bounded vocabulary, one more exact set of words */
+  'what is the opposite':'inversion','what is the other side':'inversion','what is on the other side':'inversion',
+  'what could i move toward':'inversion','what is the inversion':'inversion',
+  'how does it look':'behaviour','how might i recognise it':'behaviour','how might i recognize it':'behaviour'
  };
  reg=Object.prototype.hasOwnProperty.call(direct,q)?direct[q]:'';
  if(reg){
@@ -41877,7 +42266,8 @@ if(typeof module!=='undefined'&&module.exports){
                  insKids:insKids, insMarkKey:insMarkKey, insMarkSel:insMarkSel, insMarkLive:insMarkLive, insightReleaseSet:insightReleaseSet,
                  insightText:insightText, INS_HEAD:INS_HEAD, INS_MAX:INS_MAX, INS_LIST:INS_LIST, INS_REG:INS_REG, INS_REG_NAME:INS_REG_NAME, INS_INV_BAN:INS_INV_BAN,
                  INS_WORD:INS_WORD, INS_CAP:INS_CAP, patFam:patFam, patSeat:patSeat, leaves:leaves,
-                 insTogether:insTogether,
+                 insTogether:insTogether, insightEvidence:insightEvidence, insightScope:insightScope, insightPatternCascade:insightPatternCascade,
+                 insightConversationContext:insightConversationContext, insightConversationAnswer:insightConversationAnswer,
   /* undo */     undoPush:undoPush, undoPop:undoPop, undoDepth:undoDepth,
                  redoPop:redoPop, redoDepth:redoDepth, redoPeek:redoPeek,
                   undoPeek:undoPeek, undoClear:undoClear, UNDO_MAX:UNDO_MAX,
