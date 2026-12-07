@@ -1,5 +1,6 @@
 {
   "about": [
+    "Added 7 December: avstage 32, for tests/avstage.js (the Avatar and the masks on one stage, 6 December: the figure left of the masks with no pill to swap one for the other, the left rail's Point and Mask detail, the right rail's Summary, Release and Become, and the four Energy dials, at both 1600 and 390). This gate landed with the avatar-redo-layout-6dec merge but was never wired into deploy.yml or this registry, so tools/orphans.js and tools/workflow-lint.py's R2/R5 checks were failing gates-fast on main (commit 7e3a2e60) until this change. No prior floor to check against: this is the gate's first run under CI. Read off a clean run under tools/gate-lock.sh: 32 passed, 0 failed. Wired into deploy.yml's gates-report matrix and tools/workflow-lint.py's BROWSER table in the same change.",
     "Raised 7 December: srcmodelpage 62 to 97, CQAI-001/002/003 (GPT-6.0's build on the cqai/source-conversation-quality-20261206 branch: versioned /v2/talk/capabilities negotiation, consent scoped to the current turn, sign-out/record-switch/pagehide invalidation of in-flight replies, a network guard on all three talk routes). Read off a clean local run under tools/gate-lock.sh: 97 passed, 0 failed. Checked against the build before this branch first: 62 passed, 0 failed (the gate's own prior floor), so every one of the 35 new checks is real and not a double count.",
     "Raised 6 December: insharm 33 to 40, read off three clean runs of tests/insharm.js on the profile switch fix (40 passed, 0 failed each). The four new PROFILE checks drive the real profile picker: a blank with no reading falls silent, the next person's field sounds with no reload, and Lance 15 comes back. On the build before the fix the two after the blank failed, his own report that the audio needed a page restart.",
     "Added 6 December: relsignals 27, for tests/relsignals.js (the Release board's last three: the five-rung nerve mark and one size on every Imprints pill, a pick lighting what a computed saboteur holds with it, one commit repainting every panel, one imprint carried from the bank to the results). Read off a local run under tools/gate-lock.sh on this change: 27 passed, 0 failed. Against main's build before it (e5bf61de) it read 6 passed, 21 failed. Wired into deploy.yml's gates-report matrix and tools/workflow-lint.py's table in the same change.",
@@ -275,6 +276,7 @@
     "avatarwhole": 40,
     "avharm": 41,
     "avstage3c": 22,
+    "avstage": 32,
     "ritweek": 107,
     "ritlaw": 64,
     "guide": 90,
