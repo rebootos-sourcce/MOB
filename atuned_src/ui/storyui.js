@@ -1280,7 +1280,7 @@ function stUniSync(r){
  var hello=document.getElementById('sthello');
  if(hello)hello.hidden=!!loaded;
  if(loaded){
-  if(typeof uniMount==='function'){uniMount(un); uniApply(ST_PARSED);
+  if(typeof uniMount==='function'){uniMount(un); uniApply(ST_PARSED,seen);
    /* his words, "off... also off of the conversation screens" -- the
       same off switch the boot uses, 12 November. */
    try{window.Uni.setFollow(false);}catch(e){}}}
@@ -4002,6 +4002,13 @@ function srcTimingMark(name){
   if(SRC_TIMING.samples.length>40)SRC_TIMING.samples.shift();
   SRC_TIMING.active=null;
  }}
+// Stage durations are local numbers only. Keep the existing latency proxy.
+function srcTimingWork(name,fn){
+ var sample=SRC_TIMING.active;
+ if(!sample)return fn();
+ var t=performance.now();
+ try{return fn();}finally{sample[name]=(sample[name]||0)+Math.max(0,performance.now()-t);}
+}
 function srcTimingSummary(){
  var xs=SRC_TIMING.samples.filter(function(x){return x.firstAudio&&x.finalEvent;})
   .map(function(x){return Math.round(x.firstAudio-x.finalEvent);}).sort(function(a,b){return a-b;});
@@ -5228,7 +5235,8 @@ function srcIntentLand(v){
    setter, measured in the systems review, so equal-value calls are not
    merely wasted, they are a visible defect. */
 var UNI_LAST={unread:null,cq:null,dq:null,fam:null,rank:null};
-function uniApply(parsed){
+var UNI_APPLY_N=0;
+function uniApply(parsed,reading){
  if(typeof window==='undefined'||!window.Uni)return;
  /* THE DOOR IS A DOOR AND NOT AN ALARM, carried here from the crisis
     ruling (storyui.js's own entry-kept message, and engine/data/crisis.js):
@@ -5239,7 +5247,8 @@ function uniApply(parsed){
     involuntary channels, blink and breath, are not reached by any of this
     and keep running regardless -- a held pose, not a frozen one. */
  if(typeof srcSafe==='function'&&srcSafe(ST_TEXT))return;
- var r=(typeof computeSeen==='function')?computeSeen():null;
+ var r=reading!==undefined?reading:((typeof computeSeen==='function')?computeSeen():null);
+ UNI_APPLY_N++;
  /* Source's face reads the same reading she is handed, as this plan sees
     it, so its addresses, chain and CQ arc are this one (ui/srcface.js) */
  if(r&&window.SrcFace)window.SrcFace.sync(r);
@@ -5274,7 +5283,9 @@ function srcTurnCommit(v){
     typed there would set ST_TEXT to the box's older value through oninput
     and delete the turn that had just landed */
  var ta=document.getElementById('sttext'); if(ta&&ta.value!==ST_TEXT)ta.value=ST_TEXT;
- ST_PARSED=parseStory(ST_TEXT); stRefresh();
+ var appliedBefore=UNI_APPLY_N;
+ ST_PARSED=srcTimingWork('parseMs',function(){return parseStory(ST_TEXT);});
+ srcTimingWork('refreshMs',stRefresh);
  /* This is a finished turn, not an in-progress keystroke. The draft is
     already on CURP.story in memory; make its store write synchronous here,
     before returning to the mic/chat caller. Page-close and visibilitychange
@@ -5282,8 +5293,10 @@ function srcTurnCommit(v){
     on the 500ms typing debounce can lose a complete spoken sentence.
     The debounce remains for typing in #sttext. stDraftSave says a refused
     write once, using the existing error path. */
- if(STV.draftT)stDraftSave();
- uniApply(ST_PARSED);
+ if(STV.draftT)srcTimingWork('draftMs',stDraftSave);
+ // stRefresh already applies the reading when the face is mounted.
+ // Preserve the old parked-face path, but never calculate twice per turn.
+ if(UNI_APPLY_N===appliedBefore)srcTimingWork('uniMs',function(){uniApply(ST_PARSED);});
  /* the turn alone, not the whole entry, is what the face reads aloud in
     marks: the entry's earlier turns have already been read once */
  /* THE CIRCLE READS A SENTENCE THE SNIFFER FOUND A SEAT IN, 18 November. It
@@ -5292,8 +5305,8 @@ function srcTurnCommit(v){
     seconds with nothing lit, which is the animation going by itself that he
     reported. SrcFace.plan is the face's own count of the hits it would
     light, so a turn it would light nothing for does not start one. */
- if(window.SrcFace){var pl=typeof window.SrcFace.plan==='function'?window.SrcFace.plan(v):null;
-  if(pl&&pl.hits&&pl.hits.length)window.SrcFace.read(v);}
+ if(window.SrcFace&&typeof window.SrcFace.read==='function')
+  srcTimingWork('faceMs',function(){window.SrcFace.read(v,{onlyHits:true});});
  return true;}
 /* SEND, the typed door onto srcTurnCommit. */
 function srcChatSend(){
