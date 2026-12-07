@@ -950,15 +950,59 @@ function authVoiceDevice(){
  VOICE_DEV=v;
  try{ if(typeof STORE_BOUND!=='undefined'&&STORE_BOUND)STORE.set(VOICE_DEV_KEY,v); }catch(e){}
  return v;}
-function authVoice(text,style,voice){
+function authVoice(text,style,voice,signal){
  // The UI offers four allowlisted OpenAI voices. Send only the name, not a model or key.
  var pick=voice||(typeof CURP!=='undefined'&&CURP&&CURP.ui&&CURP.ui.voiceName)||'marin';
  if(['marin','cedar','coral','sage'].indexOf(pick)<0)pick='marin';
  var s=authSession(), b={text:text, style:style||'list', voice:pick};
  if(!s)b.device=authVoiceDevice();
- return authCall('POST','/v1/voice/synthesize',b,s?s.token:null,true).then(function(r){
+ return authCall('POST','/v1/voice/synthesize',b,s?s.token:null,true,undefined,undefined,undefined,signal).then(function(r){
   if(r.ok&&r.body&&typeof r.body.size==='number'&&r.body.size>0)return {ok:true, blob:r.body};
   return {ok:false, status:r.ok?502:r.status, late:!!r.late};});}
+/* CR-06: a capability probe contains no conversation, device or account.
+   Choose the buffered route before spending if the browser or server cannot
+   stream. Once a streaming POST is made, never synthesize that line again. */
+var VOICE_STREAM_REV='voice-stream-mp3-1', VOICE_STREAM_CAP=null;
+function authVoiceStreamSupported(){
+ try{return typeof MediaSource==='function'&&MediaSource.isTypeSupported('audio/mpeg')&&typeof ReadableStream==='function'&&typeof AbortController==='function';}
+ catch(e){return false;}
+}
+function authVoiceStreamReady(signal){
+ if(!authVoiceStreamSupported()||(signal&&signal.aborted))return Promise.resolve(false);
+ var base=AUTH_API,now=Date.now(),c=VOICE_STREAM_CAP;
+ if(c&&c.base===base&&now-c.at<60000)return Promise.resolve(c.ready);
+ return authCall('GET','/v2/voice/capabilities',null,null,false,base,undefined,1500,signal).then(function(r){
+  if((signal&&signal.aborted)||base!==AUTH_API)return false;
+  var ready=!!(r.ok&&r.body&&r.body.state==='ready'&&r.body.revision===VOICE_STREAM_REV);
+  VOICE_STREAM_CAP={base:base,at:Date.now(),ready:ready};return ready;
+ });
+}
+function authVoiceStream(text,style,voice,signal){
+ if(signal&&signal.aborted)return Promise.resolve({ok:false,cancelled:true,status:0});
+ var pick=voice||(typeof CURP!=='undefined'&&CURP&&CURP.ui&&CURP.ui.voiceName)||'marin';
+ if(['marin','cedar','coral','sage'].indexOf(pick)<0)pick='marin';
+ var s=authSession(),b={text:text,style:style,voice:pick,delivery:VOICE_STREAM_REV};
+ if(!s)b.device=authVoiceDevice();
+ var ctl=new AbortController(),closed=false,timer;
+ var close=function(){
+  if(closed)return;closed=true;clearTimeout(timer);
+  if(signal)signal.removeEventListener('abort',close);
+  try{ctl.abort();}catch(e){}
+ };
+ if(signal)signal.addEventListener('abort',close,{once:true});
+ timer=setTimeout(close,AUTH_WAIT_MS);
+ var h={'Content-Type':'application/json'};if(s)h.Authorization='Bearer '+s.token;
+ return Promise.resolve().then(function(){
+  if(ctl.signal.aborted)throw Error('cancelled');
+  return fetch(AUTH_API+'/v2/voice/stream',{method:'POST',headers:h,body:JSON.stringify(b),
+   signal:ctl.signal,cache:'no-store',credentials:'omit'});
+ }).then(function(r){
+  if(closed||!r.ok||!r.body||!/^audio\/mpeg(?:;|$)/i.test(r.headers.get('content-type')||'')){
+   close();return {ok:false,status:r.ok?502:r.status,cancelled:!!(signal&&signal.aborted)};
+  }
+  return {ok:true,stream:r.body,close:close};
+ },function(){close();return {ok:false,status:0,cancelled:!!(signal&&signal.aborted)};});
+}
 /* SOURCE AI'S WRITTEN REPLIES, Stage 7 of the Source AI Companion plan, the
    reboot-os Worker's GET /v1/talk and POST /v1/talk/reply (atuned/server/src/
    talk.js). The same shape as the voice above and for the same reason: the
