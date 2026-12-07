@@ -545,7 +545,7 @@ const said = p => p.evaluate(() => window.__st.slice());
         out.push(appended.length===1&&ended===0);
         producer.enqueue(new Uint8Array([4,5]));producer.close();await new Promise(r=>setTimeout(r,20));
         out.push(JSON.stringify(appended)==='[[1,2,3],[4,5]]'&&ended===1&&failed===0);
-        media.close();media.close();out.push(closed===2); // transport's own close is idempotent; media closes at EOF and disposal.
+        media.close();media.close();out.push(closed===1); // EOF and explicit disposal release the transport exactly once.
         let cancelled=0,fail2=0;
         const ms2=new EventTarget();ms2.readyState='open';ms2.addSourceBuffer=()=>sb;ms2.endOfStream=()=>{};
         const stalled=new ReadableStream({cancel(){cancelled++;}});
