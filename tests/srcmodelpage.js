@@ -513,6 +513,53 @@ const said = p => p.evaluate(() => window.__st.slice());
     await p.cx.close();
   }
 
+
+  console.log('\n=== CR-06 browser stream selection and sequential media pump (synthetic host) ===');
+  {
+    const p=await open(browser,{on:false});
+    const q=await p.evaluate(async()=>{
+      const out=[],oldReady=authVoiceStreamReady,oldStream=authVoiceStream,oldVoice=authVoice,oldChat=SRC_CHAT;
+      try{
+        let ready=true,calls=[],allow=true;
+        SRC_CHAT=[{w:'src',mRecovery:true,mq:'What happened next?'}];
+        authVoiceStreamReady=async()=>ready;
+        authVoiceStream=async(t,s)=>{calls.push(['stream',t,s]);return {ok:false,status:502};};
+        authVoice=async(t,s)=>{calls.push(['buffer',t,s]);return {ok:true};};
+        const ticket={q:'What happened next?'},o={kind:'model'},ctl=new AbortController();
+        await srcVoiceRequest(ticket.q,'peer_question',()=>allow,ticket,o,ctl);
+        out.push(calls.length===1&&calls[0][0]==='stream');
+        ready=false;await srcVoiceRequest(ticket.q,'peer_question',()=>allow,ticket,o,ctl);
+        out.push(calls.length===2&&calls[1][0]==='buffer');
+        ready=true;allow=false;await srcVoiceRequest(ticket.q,'peer_question',()=>allow,ticket,o,ctl);
+        out.push(calls.length===2);
+        allow=true;await srcVoiceRequest(ticket.q,'peer_question',()=>allow,ticket,{kind:'model',force:true},ctl);
+        out.push(calls.length===3&&calls[2][0]==='buffer');
+        let appended=[],ended=0,closed=0,failed=0,producer;
+        const sb=new EventTarget();sb.updating=false;sb.appendBuffer=function(bytes){if(this.updating)throw Error('concurrent append');this.updating=true;appended.push(Array.from(bytes));queueMicrotask(()=>{this.updating=false;this.dispatchEvent(new Event('updateend'));});};
+        sb.abort=function(){this.updating=false;};
+        const ms=new EventTarget();ms.readyState='closed';ms.addSourceBuffer=()=>sb;ms.endOfStream=()=>{ended++;};
+        const stream=new ReadableStream({start(c){producer=c;}});
+        const media=srcVoiceStreamMedia({stream,close(){closed++;}},{makeSource:()=>ms,makeUrl:()=> 'mock:media'});
+        media.start(()=>failed++);ms.readyState='open';ms.dispatchEvent(new Event('sourceopen'));
+        producer.enqueue(new Uint8Array([1,2,3]));await new Promise(r=>setTimeout(r,20));
+        out.push(appended.length===1&&ended===0);
+        producer.enqueue(new Uint8Array([4,5]));producer.close();await new Promise(r=>setTimeout(r,20));
+        out.push(JSON.stringify(appended)==='[[1,2,3],[4,5]]'&&ended===1&&failed===0);
+        media.close();media.close();out.push(closed===2); // transport's own close is idempotent; media closes at EOF and disposal.
+        let cancelled=0,fail2=0;
+        const ms2=new EventTarget();ms2.readyState='open';ms2.addSourceBuffer=()=>sb;ms2.endOfStream=()=>{};
+        const stalled=new ReadableStream({cancel(){cancelled++;}});
+        const m2=srcVoiceStreamMedia({stream:stalled,close(){}},{makeSource:()=>ms2,makeUrl:()=> 'mock:stalled'});
+        m2.start(()=>fail2++);await Promise.resolve();m2.close();await Promise.resolve();
+        out.push(cancelled===1&&fail2===0);
+        return out;
+      }finally{authVoiceStreamReady=oldReady;authVoiceStream=oldStream;authVoice=oldVoice;SRC_CHAT=oldChat;}
+    });
+    const names=['stream failure never replays as buffered','capability off selects buffered before spending','stale ticket sends nothing','forced lines remain buffered','first chunk appended before EOF','ordered append and one EOF','media disposal idempotent','stalled reader cancelled without error callback'];
+    names.forEach((name,i)=>ok(q[i],name));
+    ok(p.errs.length===0,'stream helper test has no page error');
+    await p.cx.close();
+  }
   await browser.close();
   console.log('\n' + (n - fails.length) + ' passed, ' + fails.length + ' failed');
   process.exit(fails.length ? 1 : 0);
