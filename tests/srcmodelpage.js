@@ -75,14 +75,17 @@ async function serve(cx, state) {
         return route.fulfill({status:404,headers:Object.assign({'content-type':'application/json'},CORS),body:'{}'});
       const probe = state.probe || { status: 200, body: /\/v2\//.test(r.url()) ?
         { version:2, apiRevision:'talk-capabilities-1', v1:{state:state.on?'ready':'configured-off'},
-          v2:{state:'configured-off'}, provider:state.on?(state.by||'Anthropic'):null, model:state.on?'mock-model':null } :
+          v2:{state:state.recovery?'ready':'configured-off'}, identityVersion:'source-identity-1',
+          ...(state.recovery?{conversationRevision:'conversation-recovery-1'}:{}),provider:state.on?(state.by||'Anthropic'):null, model:state.on?'mock-model':null } :
         state.on ? { on: true, by: state.by || 'Anthropic' } : { on: false } };
       if (probe.delay) await new Promise(res => setTimeout(res, probe.delay));
       return route.fulfill({ status: probe.status, headers: Object.assign({ 'content-type': 'application/json' }, CORS), body: JSON.stringify(probe.body) });
     }
     const a = row.body && row.body.provider && row.body.provider !== (state.by || 'Anthropic')
       ? { status: 409, body: { error: 'the provider changed', code: 'provider-changed' } }
-      : state.reply || { status: 200, body: { line: MODEL_LINE, left: 41 } };
+      : state.reply || { status: 200, body: /\/v2\/talk\/reply$/.test(r.url())?
+       {version:2,identityVersion:'source-identity-1',conversationRevision:'conversation-recovery-1',text:MODEL_LINE,left:41,act:row.body.act}:
+       { line: MODEL_LINE, left: 41 } };
     if (a.delay) await new Promise(res => setTimeout(res, a.delay));
     return route.fulfill({ status: a.status, headers: Object.assign({ 'content-type': 'application/json' }, CORS), body: JSON.stringify(a.body) });
   });
@@ -470,6 +473,43 @@ const said = p => p.evaluate(() => window.__st.slice());
       change+' cannot paint a stale model response');
     ok(posts(st).length === 1, change+' does not retry the billable request');
     ok(p.errs.length === 0, change+' causes no page error');
+    await p.cx.close();
+  }
+
+
+  console.log('\n=== RECOVERY: actual controller route, exactly-once context and revocation ===');
+  {
+    const st = {on:true,recovery:true};
+    const p = await open(browser,st);
+    await turn(p,'I felt frustrated when that happened.');
+    await p.evaluate(()=>document.querySelector('#srcmodelyes').click());
+    st.reply={status:200,body:{version:2,identityVersion:'source-identity-1',conversationRevision:'conversation-recovery-1',text:'What happened next?',act:'say',left:41}};
+    await turn(p,'I felt frustrated when that happened.');
+    let sent=posts(st);
+    ok(sent.length===1&&/\/v2\/talk\/reply$/.test(sent[0].url),'current-only grant selects V2 once');
+    ok(sent.length===1&&sent[0].body.conversationRevision==='conversation-recovery-1'&&sent[0].body.recent.length===0&&!sent[0].auth,'no implicit session sharing or account authorization');
+    const accepted=await lastSrc(p);
+    ok(accepted&&accepted.q==='What happened next?'&&accepted.mq==='What happened next?','independent question accepted without a scripted suffix');
+    await p.evaluate(()=>{srcPaint();srcPaint();});
+    const shown=await reply(p);
+    ok(shown&&shown.t==='What happened next?'&&posts(st).length===1,'repaint shows exactly the approved text, no duplicate request');
+    await p.evaluate(()=>srcModelSetSession(true));
+    st.reply={status:200,body:{version:2,identityVersion:'source-identity-1',conversationRevision:'conversation-recovery-1',text:'I cannot tell why that happened.',act:'question',left:40}};
+    await turn(p,'Why did that happen?');
+    sent=posts(st);
+    const body=sent[sent.length-1].body;
+    ok(sent.length===2&&body.act==='question','explicit question reaches V2 even with legacy act restrictions');
+    ok(body.text==='Why did that happen?'&&!body.recent.some(r=>r.text===body.text),'current user is not repeated in recent');
+    ok(body.recent.filter(r=>r.speaker==='them'&&r.text==='I felt frustrated when that happened.').length===2,'both genuine earlier repetitions are kept');
+    ok(body.recent.some(r=>r.speaker==='me'&&r.text==='What happened next?'),'prior approved question retains its role');
+    st.reply={status:200,delay:900,body:{version:2,identityVersion:'source-identity-1',conversationRevision:'conversation-recovery-1',text:'What part of that bothered you most?',act:'say',left:39}};
+    await turn(p,'I remember the same moment.',100,false);
+    const generation=await p.evaluate(()=>SRC_MODEL.generation);
+    await p.evaluate(()=>srcModelSetSession(false));
+    await p.waitForTimeout(1050);
+    ok(await p.evaluate(g=>SRC_MODEL.generation>g&&!SRC_CHAT.some(r=>r.mp||r.mq==='What part of that bothered you most?'),generation),'session revoke cancels pending model output');
+    ok(posts(st).length===3,'revocation does not retry or charge again');
+    ok(p.errs.length===0,'recovery flow has no page errors: '+p.errs.join(' | '));
     await p.cx.close();
   }
 
