@@ -88,12 +88,19 @@ function accAct(label,id,o){
 /* tip is what the switch does, as its tooltip on hover, tap and focus. It used
    to be the note, a muted line under the label, which is the caption he struck
    as junk on 27 November, CO-33. */
-function accTog(label,id,on,note,col,tip){
- return '<div class="ac-row ac-tog"><span class="ac-rl">'+esc(label)
+/* onLabel moves the tip from the switch to its name, with the dotted underline
+   every other term that carries a meaning wears. The Release screen asked for
+   it on 6 December: the Voice and Mark by voice disclosures came off the screen
+   onto hover and tap, and a tip on the switch opens under the finger that is
+   reaching to press it, the same fault that once covered Pause (relShade). */
+function accTog(label,id,on,note,col,tip,onLabel){
+ var lt=!!(tip&&onLabel);
+ return '<div class="ac-row ac-tog"><span class="ac-rl">'
+  +(lt?'<span class="tipu" tabindex="0" data-tip-t="'+esc(label)+'" data-tip="'+esc(tip)+'">'+esc(label)+'</span>':esc(label))
   +(note?'<em'+(col?' style="color:'+col+'"':'')+'>'+esc(note)+'</em>':'')+'</span>'
   +'<button class="ac-sw'+(on?' on':'')+'" id="'+id+'" type="button" role="switch" '
   +'aria-checked="'+(!!on)+'" aria-label="'+esc(label)+'"'
-  +(tip?' data-tip-t="'+esc(label)+'" data-tip="'+esc(tip)+'"':'')+'><i></i></button></div>';}
+  +(tip&&!lt?' data-tip-t="'+esc(label)+'" data-tip="'+esc(tip)+'"':'')+'><i></i></button></div>';}
 /* say declares what the footer is, for tests/nocaption.js. The default is a
    disclosure, because the Settings sweep kept only those (what is held, where,
    who has sight, what a delete does); a footer that is an empty state or a
