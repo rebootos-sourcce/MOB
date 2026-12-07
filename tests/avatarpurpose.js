@@ -46,7 +46,11 @@ const LAYOUT=()=>{
  const vis=id=>{const e=document.getElementById(id); if(!e)return false;
   const r=e.getBoundingClientRect(); return getComputedStyle(e).display!=='none'&&r.width>0&&r.height>0;};
  const mid=document.querySelector('.mid'), st=document.getElementById('stage');
- return {l:vis('lcol'), r:vis('rcol'), mid:mid?Math.round(mid.getBoundingClientRect().width):0,
+ /* ON A PHONE THE LEFT RAIL'S TWO SECTIONS STAND UNDER THE STAGE, 6 December
+    (avDetPlace, ui/avatarui.js), and the emptied column is hidden, so the
+    left rail is shown when either the column or that slot carries them */
+ const lent=!!document.querySelector('#avdetail .lsec')&&vis('avdetail');
+ return {l:vis('lcol')||lent, r:vis('rcol'), mid:mid?Math.round(mid.getBoundingClientRect().width):0,
   stage:st?Math.round(st.getBoundingClientRect().width):0,
   over:document.documentElement.scrollWidth-innerWidth,
   sub:AV.sub, avp:!!document.querySelector('#avbody .avp'), wheel:!!document.querySelector('#avbody .av-arch')};};

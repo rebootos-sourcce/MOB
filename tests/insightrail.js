@@ -461,9 +461,17 @@ async function gate(browser,file,ok){
  ok(cont.secs>=2&&cont.subs[4]===cont.secs&&cont.fits&&cont.whole&&!cont.scroll&&cont.fs>=14,
   'CONT: a register whose words run past the screen continues on the next screen of the SAME register, whole, nothing cut, nothing shrunk, nothing scrolling, '+JSON.stringify({subs:cont.subs,secs:cont.secs,fits:cont.fits,whole:cont.whole,fs:cont.fs}));
  ok(new Set(cont.heads.split('|')).size===1&&cont.labels[0]&&/part 1 of \d/.test(cont.labels[0])&&/part \d of \d/.test(cont.labels[cont.labels.length-1]),'CONT: each continuation carries its own register\'s heading and says its part to a screen reader, '+JSON.stringify(cont.labels));
- ok(cont.pips.split(',').slice(0,4).every(x=>+x===0)&&+cont.pips.split(',')[4]===cont.secs&&cont.pipOn===1&&/runs over \d+ screens/.test(cont.tip),
+ /* 6 December, R03: the mechanic lists every part and path and its figure
+    line, so on a hyper complex it can run to a second screen of its own at
+    1600 as well. The rule held is unchanged: a register that continues
+    carries a pip a screen and one that fits carries none, read off the
+    screens the rail measured (cont.subs) rather than assuming which one
+    continues. */
+ const pipWant=cont.subs.map((n,i)=>i===4?cont.secs:(n>1?n:0)).join();
+ ok(cont.pips===pipWant&&cont.pipOn===1&&/runs over \d+ screens/.test(cont.tip),
   'CONT: the pager shows the position honestly, a pip a screen under the register\'s ring, one lit, the same said on hover, '+JSON.stringify({pips:cont.pips,on:cont.pipOn,tip:cont.tip}));
- ok(cont.seq===['1.0','2.0','3.0','4.0'].concat(Array.from({length:cont.secs-1},(_,i)=>'4.'+(i+1))).join(' '),'CONT: forward walks every screen in order, the continuation after its register, by the same control, '+cont.seq);
+ const seqWant=[].concat(...cont.subs.map((n,i)=>Array.from({length:n},(_,j)=>i+'.'+j))).slice(1).join(' ');
+ ok(cont.seq===seqWant,'CONT: forward walks every screen in order, each continuation after its own register, by the same control, '+cont.seq+' against '+seqWant);
  ok(cont.keys==='4.1 4.0','CONT: the arrow keys step into a continuation and back out of it, '+cont.keys);
  await pg.evaluate(()=>{const r=computeSeen();S.pin=r.hys[0];runDrill(S.pin);render();});
 
@@ -768,6 +776,15 @@ async function gate(browser,file,ok){
  const wrong=every.filter(e=>e.nm==='Story'
   ?(e.col||!e.full||!e.full.col||e.full.first!=='you'||e.full.rungs!==0||!e.full.sum)
   :e.nm==='Journal'?(!e.col||e.first!=='you'||e.rungs!==0||!e.sum)
+  /* THE AVATAR OPENS ITS RAIL ON SUMMARY, 6 December, the one named
+     exception to "Insight first": his words that day, "Summary information
+     goes in the right", and the art and UX review that put Summary above
+     Insight's chain on that tab (head.html, body.tab-intake order). Every
+     other check on the rail still holds there: Insight is drawn, Talk
+     stands first inside it and the Chain is real rungs. This overrides the
+     29 November "Source AI at its very top" on that one tab and is flagged
+     to him as the team's pick. */
+  :e.nm==='Avatar'?(!e.col||e.first!=='avsum'||e.rungs<3||e.low||e.bare||!e.head||!(e.hello&&e.helloFirst))
   :(!e.col||e.first!=='you'||e.rungs<3||e.low||e.bare||!e.head||(e.aside?e.hello:!(e.hello&&e.helloFirst))));
  ok(every.length>=9&&wrong.length===0,
   'EVERYWHERE: the rail, Insight first, Talk to Source AI at its top and the Chain under the reading, on every page on the bar, '

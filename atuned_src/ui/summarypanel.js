@@ -64,7 +64,7 @@ function smpTreeRow(o,depth){
    selection two ways. */
 /* the reading belongs to the pick it was asked under: a new pin starts
    with nothing read, so a reading never sits over a tree it is not part of */
-var SMP_AI=null, SMP_AI_PIN='';
+var SMP_AI=null, SMP_AI_PIN='', SMP_REG='';
 function smpAiBtn(key,nm){
  var tip='Source AI reads '+nm+' here, from your words and your reading.';
  return '<button type="button" class="smp-ai'+(SMP_AI===key?' on':'')+'" data-smpai="'+esc(key)+'" aria-pressed="'+(SMP_AI===key)+'"'
@@ -75,19 +75,36 @@ function smpAiSel(key){
  var at=String(key||'').indexOf('|'); if(at<0)return null;
  var k=key.slice(0,at), v=key.slice(at+1);
  return k==='addr'?{kind:'addr',i:+v}:{kind:k,nm:v};}
+/* ALL FIVE DEPTHS, ONE AT A TIME, 6 December. The owner's executive
+   handshake R03 (A23): "Concise first insight; all five depths reachable; no
+   fixed mechanic/inversion exclusion." Until today this printed the first
+   three registers one under the other and filtered the mechanic and the
+   inversion out by name, so the two pages that say what a pattern is built
+   from and what sits on its other side could not be reached from the Story
+   tab at all. It now prints one register, the first the reading leads with
+   (the behaviour page under the safety check, insightRead's own order), and
+   a row of the five register names, the rail's own words (INS_REG_NAME),
+   that switches the one shown in place. Nothing is appended, so the panel is
+   no longer than it was; the rail's lateral pager is not copied here,
+   because this panel already pages its own tree and a second pager inside
+   it would be one more moving part beside the release controls. A register
+   the one door refuses (insParaOk) gets no button, here as everywhere. */
 function smpSayHtml(){
  if(!SMP_AI||typeof insightRead!=='function')return '';
  var sel=smpAiSel(SMP_AI), r=computeSeen();
  var out=sel?insightRead(sel,r,(typeof insGraph==='function')?insGraph():null,(typeof insCtx==='function')?insCtx():{}):null;
  if(!out||!out.ok)return '';
+ var pages=(typeof insPagesOf==='function'?insPagesOf(out):out.pages).filter(function(pg){return pg.paras[0]&&insParaOk(pg.paras[0]);});
+ if(!pages.length)return '';
+ var on=pages.filter(function(pg){return pg.reg===SMP_REG;})[0]||pages[0];
+ var nm=function(pg){return INS_REG_NAME[INS_REG.indexOf(pg.reg)]||pg.reg;};
  return '<div class="smp-say" id="smpsay" aria-live="polite">'
   +'<div class="ins-mk">'+srcMark()+'<span>Source AI\'s reading of '+esc(out.id.title)+'</span></div>'
-  /* the first three registers in the order the rail pages them. pages[0] was
-     the whole reading while a page held three paragraphs; since 20 November a
-     page holds one register, and this panel has no dots to page with, so it
-     prints the three it printed before. The mechanic stays on the rail. */
-  +out.pages.filter(function(pg){return pg.reg!=='mechanic'&&pg.reg!=='inversion';}).map(function(pg){return pg.paras[0];})
-   .filter(insParaOk).map(insParaHtml).join('')+'</div>';}
+  +'<div class="smp-regs" role="tablist" aria-label="'+esc('Depth of the reading of '+out.id.title)+'">'
+  +pages.map(function(pg){var sel2=pg===on;
+   return '<button type="button" class="smp-rg'+(sel2?' on':'')+'" role="tab" aria-selected="'+sel2+'" tabindex="'+(sel2?'0':'-1')+'"'
+    +' data-smpreg="'+esc(pg.reg)+'" data-tip-k="'+esc(nm(pg))+'" data-tip="'+esc(pg.tip||nm(pg))+'">'+esc(nm(pg))+'</button>';}).join('')
+  +'</div><div role="tabpanel" aria-label="'+esc(nm(on))+'">'+insParaHtml(on.paras[0])+'</div></div>';}
 /* IMPRESSIONS UNDERNEATH, filtered to this node's own addresses. Same
    data impRender already draws from (ST_PARSED.imprints), not a
    second imprint source. */
@@ -109,7 +126,24 @@ function summaryPanelHtml(){
   +'<div class="smp-imphd">Impressions</div>'
   +smpImpressionsHtml(o)
   +'</div>';}
+/* the depth row: a press, or the arrow keys on a focused name, shows that
+   register in place. It changes no selection, no page of the rail, no mark
+   and no sound: it only redraws this one paragraph. */
+function smpRegWire(h){
+ var say=h.querySelector('#smpsay'); if(!say)return;
+ var go=function(reg,focus){
+  SMP_REG=reg;
+  var was=h.querySelector('#smpsay'); if(!was)return;
+  was.insertAdjacentHTML('afterend',smpSayHtml()); was.remove(); smpRegWire(h);
+  if(focus){var b=h.querySelector('#smpsay .smp-rg.on'); if(b)b.focus();}};
+ var btns=[].slice.call(say.querySelectorAll('[data-smpreg]'));
+ btns.forEach(function(b,i){
+  b.onclick=function(e){if(e)e.stopPropagation(); go(b.getAttribute('data-smpreg'),false);};
+  b.onkeydown=function(e){
+   var d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0; if(!d)return;
+   e.preventDefault(); var t=btns[(i+d+btns.length)%btns.length]; go(t.getAttribute('data-smpreg'),true);};});}
 function summaryPanelWire(h){
+ smpRegWire(h);
  /* AN OVERSHOT PATTERN IS NEVER RELEASED, 18 November. ui/release.js says it in
     its own words: the pattern is the installed opposite driven past where it
     helps, and a release does not work on it. These two doors queued its
@@ -130,11 +164,11 @@ function summaryPanelWire(h){
  h.querySelectorAll('[data-smpai]').forEach(function(b){b.onclick=function(e){
   if(e)e.stopPropagation();
   var key=b.getAttribute('data-smpai'), sel=smpAiSel(key);
-  SMP_AI=(SMP_AI===key)?null:key;
+  SMP_AI=(SMP_AI===key)?null:key; SMP_REG='';
   if(SMP_AI&&sel&&typeof insDoor==='function'){insDoor(sel.kind,sel.nm,sel.i); if(typeof insTake==='function')insTake();}
   var tree=h.querySelector('.smp-tree'), was=h.querySelector('#smpsay');
   if(was)was.remove();
-  if(tree&&SMP_AI){tree.insertAdjacentHTML('afterbegin',smpSayHtml()); tree.scrollTop=0;}
+  if(tree&&SMP_AI){tree.insertAdjacentHTML('afterbegin',smpSayHtml()); smpRegWire(h); tree.scrollTop=0;}
   h.querySelectorAll('[data-smpai]').forEach(function(x){var on=x.getAttribute('data-smpai')===SMP_AI;
    x.classList.toggle('on',on); x.setAttribute('aria-pressed',String(on));});
   if(typeof insRefresh==='function')insRefresh();};});

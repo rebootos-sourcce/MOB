@@ -131,6 +131,7 @@ ui/daily.js
 ui/analytics.js
 ui/avdials.js
 ui/avatarui.js
+ui/avmask.js
 ui/avharm.js
 ui/intakeui.js
 ui/release.js

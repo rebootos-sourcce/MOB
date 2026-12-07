@@ -3741,9 +3741,25 @@ button.ich-b:hover{background:var(--panel-2)}
 .ich-b:focus-visible,.ich-k:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .ich-st{cursor:default}
 /* a long name wraps rather than losing its end: "Control Freak + Hyper-Vigilant" is two patterns, and cut at the plus it read as one */
-/* 6 December: a word is never split to save room ("Unbe / nding" read as two
-   words); the name keeps its longest word whole and wraps between words */
-.ich-nm{overflow-wrap:break-word;padding:5px 0}
+.ich-nm{min-width:0;overflow-wrap:anywhere;padding:5px 0}
+/* A NARROW RAIL BROKE NAMES MID WORD, 6 December, found by the art and UX
+   review on the Avatar: with the glyph, the percent, the kind word and the
+   44 pixel mark all on one line, a rail about 300 wide left the name some
+   45 pixels, and "Unbending / Collapse" read "Unbe nding / Colla pse".
+   Where the chain is that narrow the name takes the row and the percent,
+   the kind word and the mark wrap to a line of their own under it, indented
+   past the glyph; a whole word still never breaks unless it alone is wider
+   than the rail. Wider than that, nothing moves. */
+.ich-w{container-type:inline-size}
+@container (max-width:340px){
+ .ich-w .ich-r{flex-wrap:wrap;row-gap:0}
+ .ich-w .ich-b{flex:1 1 calc(100% - 32px)}
+ .ich-w .ich-nm{overflow-wrap:break-word}
+ .ich-w .ich-pc{margin-left:32px}
+ .ich-w .ich-k{margin-left:auto}
+ /* the line between two glyphs spans the second line the row now has: from
+    under the glyph above, one full row up, to the top of this one */
+ .ich-w .ich-r+.ich-r::before{top:-55px;height:44px}}
 .ich-r.sel .ich-b{background:color-mix(in srgb,var(--c,var(--accent)) 16%,transparent)}
 /* the row above the patterns: the symbols side by side, parent at the left,
    each as wide as its name. Even thirds cut "Imperium" short at a phone's
@@ -6729,6 +6745,13 @@ body.tab-story.st-full #stsrc:empty{display:none}
 .smp-say .ins-mk{display:flex;align-items:center;gap:8px;font-size:.78rem;color:var(--dim);margin-bottom:6px}
 .smp-say .ins-mk .src-mk{margin-right:0}
 .smp-say .ins-p{margin:6px 0 0;font-size:.86rem;line-height:1.5}
+/* the five depths of a Story Summary reading, one shown at a time (R03) */
+.smp-regs{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 4px}
+.smp-rg{min-height:var(--tap);padding:0 10px;border:1px solid var(--edge);border-radius:var(--r-xs);background:none;
+ color:var(--dim);font:inherit;font-size:.78rem;cursor:pointer;
+ transition:background-color var(--t-micro) var(--ease-out),color var(--t-micro) var(--ease-out),border-color var(--t-micro) var(--ease-out)}
+.smp-rg:hover,.smp-rg:focus-visible{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 50%,var(--edge))}
+.smp-rg.on{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 60%,var(--edge));background:color-mix(in srgb,var(--accent) 12%,transparent)}
 .smp-imphd{flex:0 0 auto;padding:8px 14px 2px;font-size:.78rem;color:var(--dim);
  border-top:1px solid var(--edge)}
 .smp-imps{flex:0 0 auto;max-height:84px;overflow:auto;padding:0 14px 10px;
@@ -9310,10 +9333,13 @@ body.punch .av-card{border-color:transparent}
    up across the ring; the answer box takes the Source AI card's spare
    height, the one part of it that has a use for more. Stacked, under 980
    wide, each has its own row and nothing is stretched. */
-.avh-three .avh-q.avh-en{align-self:stretch}
-.avh-three:has(.avh-en) .avh-ai{align-self:stretch}
-.avh-three:has(.avh-en) .avh-ai .avai{height:100%;box-sizing:border-box}
-.avh-three:has(.avh-en) .avh-ai .avai-in{flex:1 1 auto}
+/* THE DIALS LEFT THE RING'S CORNER FOR THE RIGHT RAIL'S SUMMARY, 6 December
+   (avSumPaint, ui/avatarui.js): the four readings are the field as a whole,
+   and his split puts summary on the right. The four rules that stretched the
+   Energy card and the Source AI card to one height across the ring went with
+   the corner; the tile rules below read in either host. In the rail the card
+   is the rail's width, so both tiles in a row are still one width and the
+   two rows still one gutter apart. */
 .avd-card{display:flex;flex-direction:column;gap:16px;padding:16px;height:100%;box-sizing:border-box;margin:0}
 .avd-hd{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mid)}
 .avd-hd b{font-weight:600;color:var(--ink)}
@@ -9322,24 +9348,24 @@ body.punch .av-card{border-color:transparent}
 /* the tile is a button, and a raised one: the light from the top left, a
    lip of light along the top edge and a shadow under, so a press can sink
    it. */
-#avbody .avd{--c:var(--accent);position:relative;display:flex;align-items:center;justify-content:center;
+:is(#avbody,#avsum) .avd{--c:var(--accent);position:relative;display:flex;align-items:center;justify-content:center;
  min-width:0;min-height:var(--tap);margin:0;padding:12px;border-radius:14px;cursor:pointer;color:var(--ink);font:inherit;
  background:linear-gradient(165deg,color-mix(in srgb,var(--panel-2) 88%,var(--ink)) 0%,var(--panel-2) 55%,var(--panel) 100%);
  border:1px solid var(--edge);
  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--ink) 7%,transparent),inset 0 -2px 0 rgba(0,0,0,.3),0 8px 18px rgba(0,0,0,.32),0 2px 4px rgba(0,0,0,.35);
  transition:transform var(--t-element) var(--ease-land),box-shadow var(--t-element) var(--ease-out),border-color var(--t-micro) var(--ease-out);
  -webkit-tap-highlight-color:transparent;touch-action:manipulation}
-#avbody .avd:hover{background:linear-gradient(165deg,color-mix(in srgb,var(--panel-2) 84%,var(--ink)) 0%,var(--panel-2) 55%,var(--panel) 100%);
+:is(#avbody,#avsum) .avd:hover{background:linear-gradient(165deg,color-mix(in srgb,var(--panel-2) 84%,var(--ink)) 0%,var(--panel-2) 55%,var(--panel) 100%);
  border-color:color-mix(in srgb,var(--c) 26%,transparent)}
 /* Study 1's press: in fast on an ease out and back on the landing
    overshoot. The study pressed in at 90ms; the product's motion has four
    named steps and design.js fails any duration off them, so the press goes
    in at the micro step, 120ms, and out at the element step, 220ms, the
    curve on the base rule being the one used on the way out. */
-#avbody .avd.down{transform:translateY(1px) scale(.985);transition-duration:var(--t-micro);transition-timing-function:var(--ease-out);
+:is(#avbody,#avsum) .avd.down{transform:translateY(1px) scale(.985);transition-duration:var(--t-micro);transition-timing-function:var(--ease-out);
  box-shadow:inset 0 3px 10px rgba(0,0,0,.45),inset 0 -1px 0 color-mix(in srgb,var(--ink) 5%,transparent),0 1px 2px rgba(0,0,0,.3)}
-#avbody .avd:focus-visible{outline:2px solid var(--c);outline-offset:3px}
-body.punch #avbody .avd{border-color:transparent}
+:is(#avbody,#avsum) .avd:focus-visible{outline:2px solid var(--c);outline-offset:3px}
+body.punch :is(#avbody,#avsum) .avd{border-color:transparent}
 .avd-g{position:relative;display:block;width:100%;max-width:172px;aspect-ratio:1}
 .avd-g>svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
 .avd-f0{stop-color:color-mix(in srgb,var(--panel-2) 90%,var(--ink))}
@@ -9370,8 +9396,8 @@ body.punch #avbody .avd{border-color:transparent}
 .avd-v small{font-size:11px;font-weight:500;opacity:.65;margin-left:1px}
 /* reduced motion, the floor Study 1 set: end states, no loop, and no
    transition on the press either */
-body.rm #avbody .avd,body.quiet #avbody .avd,body.rm #avbody .avd.down,body.quiet #avbody .avd.down{transition:none}
-@media (prefers-reduced-motion:reduce){#avbody .avd,#avbody .avd.down{transition:none}}
+body.rm :is(#avbody,#avsum) .avd,body.quiet :is(#avbody,#avsum) .avd,body.rm :is(#avbody,#avsum) .avd.down,body.quiet :is(#avbody,#avsum) .avd.down{transition:none}
+@media (prefers-reduced-motion:reduce){:is(#avbody,#avsum) .avd,:is(#avbody,#avsum) .avd.down{transition:none}}
 /* the ring. The svg draws, the satellites and the core sit over it as html so
    every one of them is a real control with a real tap target. */
 .av-ring,.av-wheel{position:relative;width:100%;aspect-ratio:1/1;max-width:440px;justify-self:center}
@@ -9530,6 +9556,20 @@ body:not(.tab-intake) #iq{display:none!important}
 body:not(.tab-intake) .lsec.av-rail{display:none}
 body:not(.tab-prac) .lsec.pr-rail{display:none}
 body.tab-intake .lsec[data-sec="energetics"],body.tab-intake .lsec[data-sec="sel"]{display:none}
+/* THE SUMMARY RAIL OPENS ON SUMMARY, 6 December, the art and UX review of
+   the new Avatar: his split puts summary on the right, and Insight's chain
+   is a list of single patterns, each with its own percent, which is detail
+   and not summary. So on this tab Summary, Release and Become stand first
+   and Insight follows them. Order and not a move in the markup, because
+   Insight is every tab's and stays first everywhere else. Selection is
+   hidden here, so nothing renders beneath it either way. */
+body.tab-intake #rpanel>.lsec[data-sec="avsum"]{order:-3}
+body.tab-intake #rpanel>.lsec[data-sec="avrel"]{order:-2}
+body.tab-intake #rpanel>.lsec[data-sec="avbec"]{order:-1}
+/* and on a phone, while Point and Mask are lent to the slot under the stage
+   (avDetPlace, ui/avatarui.js), the left column holds nothing on this tab,
+   so it goes rather than standing as an empty card */
+body.tab-intake.avdet #lcol{display:none}
 body.tab-questions #iqp{display:flex!important;z-index:5;overflow-y:auto}
 body:not(.tab-questions) #iqp{display:none!important}
 body.tab-story #story{display:flex!important;z-index:5;align-items:center;justify-content:center}
