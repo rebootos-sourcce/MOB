@@ -1,5 +1,7 @@
 {
   "about": [
+    "Raised 7 December: srcmodelpage 97 to 108, actual canonical run 47869628106/job 146805254403 at 55d184f12b8cc9ad838f1a4732976795033b4230: 108 passed, 0 failed; recovery routing, scoped history, and consent regressions. Existing floor gate correctly rejects unregistered growth.",
+    "Raised 7 December: srctalk2 46 to 77, actual canonical run 47869628106/job 146805254403 at 55d184f12b8cc9ad838f1a4732976795033b4230: 77 passed, 0 failed; recovery routing, scoped history, and consent regressions. Existing floor gate correctly rejects unregistered growth.",
     "Added 7 December: cqai009 10, for tests/cqai009.js, a real browser gate over storyui.js's SRC_TIMING/srcTimingMark/srcTimingSummary (CQAI-009, named timestamps across a Source AI voice turn: transcriptFinal, planning, approvedText, firstAudio, audioEnd, listeningReady, interrupted/interruptStop; the call sites already shipped inside PR #277, this gate did not exist yet). Asserts the mechanics, not the TDD's proposed pass/fail latency targets, which need a real measured cohort this file does not claim to have: marks stamp once per name and never overwrite, the ring caps at 40 and drops oldest first, an interrupted turn before audio keeps firstAudio unset, the summary is the real sorted p50/p95 over the finalEvent-to-firstAudio proxy (named honestly as a proxy, not end of physical speech) and excludes an incomplete sample rather than treating it as zero. Checked a mean-based summary against this file's own fixture first, confirmed wrong. Read off a clean local run: 10 passed, 0 failed. Wired into deploy.yml's gates-browser matrix and tools/workflow-lint.py's BROWSER table in the same change.",
     "Added 7 December: srctalk2 46, for tests/srctalk2.js (engine/srctalk2.js: the richer act a v2 conversation reply is told, read off exactly the facts srcModelKind already reads, never a second classification; one SRC_CHAT row reduced to {speaker,text} and redacted the same way the current turn is; the bounded recent-turn window, oldest first, current turn excluded, trimmed from the oldest end past the shared ceiling; the session-scope consent grant that never stands without the first yes). CQAI-004/005, Lance's own 7 December instruction to build the smarter conversation layer now. Read off a clean local run: 46 passed, 0 failed. Checked against a known-bad act mapper that always answers 'say' first, per this project's own standing rule, and it failed exactly as it should (0 of 3 distinct acts, against the real mapper's 7 of 7). Wired into deploy.yml's gates-fast (inline, same pattern as srcmodel) and this registry in the same change.",
     "Added 7 December: avstage 32, for tests/avstage.js (the Avatar and the masks on one stage, 6 December: the figure left of the masks with no pill to swap one for the other, the left rail's Point and Mask detail, the right rail's Summary, Release and Become, and the four Energy dials, at both 1600 and 390). This gate landed with the avatar-redo-layout-6dec merge but was never wired into deploy.yml or this registry, so tools/orphans.js and tools/workflow-lint.py's R2/R5 checks were failing gates-fast on main (commit 7e3a2e60) until this change. No prior floor to check against: this is the gate's first run under CI. Read off a clean run under tools/gate-lock.sh: 32 passed, 0 failed. Wired into deploy.yml's gates-report matrix and tools/workflow-lint.py's BROWSER table in the same change.",
@@ -304,8 +306,8 @@
     "quick-release-browser": 103,
     "insharm": 40,
     "srcmodel": 145,
-    "srctalk2": 46,
-    "srcmodelpage": 97,
+    "srctalk2": 77,
+    "srcmodelpage": 108,
     "cqai009": 10,
     "haptics": 27
   },
