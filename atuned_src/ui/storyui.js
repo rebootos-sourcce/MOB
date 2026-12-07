@@ -7530,7 +7530,7 @@ function stMic(){
    stopped (0 while it plays), which is what the microphone door reads to
    tell Source AI's own voice coming back from the person (srcMicDoor). tail
    is the timer that holds the recording a moment after a line ends. */
-var SRC_VOICE={seq:0, el:null, url:'', t:0, muteFail:false, said:'', endAt:0, tail:0, pendingHistory:null, playingHistory:null, playingPeer:null, finish:null};
+var SRC_VOICE={seq:0, el:null, url:'', t:0, muteFail:false, said:'', endAt:0, tail:0, pendingHistory:null, playingHistory:null, playingPeer:null, finish:null, pendingPeer:null,pendingAbort:null,dispose:null};
 /* THE HOLD OUTLASTS THE LINE, 18 November. The recording came back the same
    tick the audio ended, and a speaker and a room do not stop that fast: what
    was left of Source AI's own voice was heard as the person's next turn and
@@ -7624,12 +7624,13 @@ var SRC_BACK=['Go ahead.','I’m here.','Back with you.','Go on, I’m listening
 function srcHasTurn(){
  return !!ST_TEXT.trim()||SRC_CHAT.some(function(r){return r.w==='me';});}
 function srcVoiceStop(){
- var audio=SRC_VOICE.el, url=SRC_VOICE.url, finish=SRC_VOICE.finish;
+ var audio=SRC_VOICE.el, url=SRC_VOICE.url, finish=SRC_VOICE.finish, dispose=SRC_VOICE.dispose;
  clearTimeout(SRC_VOICE.t);
  /* Detach first: pause may not emit an event, may throw, or may emit
     synchronously in a stand-in. Complete this element exactly once. */
- SRC_VOICE.el=null; SRC_VOICE.url=''; SRC_VOICE.playingHistory=null; SRC_VOICE.playingPeer=null; SRC_VOICE.finish=null;
+ SRC_VOICE.el=null; SRC_VOICE.url=''; SRC_VOICE.playingHistory=null; SRC_VOICE.playingPeer=null; SRC_VOICE.finish=null; SRC_VOICE.dispose=null;
  try{ if(audio){ audio.onended=audio.onerror=null; audio.pause(); } }catch(e){}
+ try{ if(dispose)dispose(); }catch(e){}
  try{ if(url)URL.revokeObjectURL(url); }catch(e){}
  if(typeof finish==='function')finish();}
 /* QUIET, FOR A LINE NOBODY ASKED FOR. The intro (ui/srcintro.js) speaks one
@@ -7651,7 +7652,7 @@ function srcVoiceStop(){
    moving the number, and the hold comes off. */
 function srcVoiceCut(){
  if(SRC_TIMING.active)srcTimingMark('interrupted');
- SRC_VOICE.seq++; SRC_VOICE.pendingHistory=null; var was=!!SRC_VOICE.el; srcVoiceStop();
+ SRC_VOICE.seq++; SRC_VOICE.pendingHistory=null; srcVoiceCancelPending(); var was=!!SRC_VOICE.el; srcVoiceStop();
  if(was)srcTimingMark('interruptStop');if(was)stHush(false); }
 /* A spontaneous peer reply belongs to one exact owner, committed turn
    and visible reply. An asynchronous speech response must not outlive
@@ -7672,10 +7673,19 @@ function srcPeerVoiceCurrent(ticket){
 }
 /* Stop only the stale conversational playback, without invalidating a newer
    synthesis request or cutting an explicitly requested or safety line. */
+function srcVoiceCancelPending(){
+ var ctl=SRC_VOICE.pendingAbort;
+ SRC_VOICE.pendingAbort=null;SRC_VOICE.pendingPeer=null;
+ if(ctl)try{ctl.abort();}catch(e){}
+}
 function srcVoiceReconcilePeer(){
- if(typeof SRC_VOICE==='undefined'||!SRC_VOICE||!SRC_VOICE.el||!SRC_VOICE.playingPeer)return false;
- if(srcPeerVoiceCurrent(SRC_VOICE.playingPeer))return false;
- srcVoiceStop(); stHush(false); return true;
+ if(typeof SRC_VOICE==='undefined'||!SRC_VOICE)return false;
+ var cancelled=false;
+ if(SRC_VOICE.pendingPeer&&!srcPeerVoiceCurrent(SRC_VOICE.pendingPeer)){
+  SRC_VOICE.seq++;SRC_VOICE.pendingHistory=null;srcVoiceCancelPending();cancelled=true;
+ }
+ if(!SRC_VOICE.el||!SRC_VOICE.playingPeer||srcPeerVoiceCurrent(SRC_VOICE.playingPeer))return cancelled;
+ srcVoiceStop();stHush(false);return true;
 }
 /* Delivery is a property of the reply, not a reading of the person.
    Use small pitch-preserving changes only for spontaneous, current peer
@@ -7724,6 +7734,73 @@ function srcApplyPeerCadence(audio,ticket,text,o){
  try{audio.preservesPitch=true;if(audio.preservesPitch===true)audio.playbackRate=rate;}
  catch(e){try{audio.playbackRate=1;}catch(ignore){}}
 }
+/* CR-06: the media element owns its clock. Append one chunk at a time;
+   never collect the entire response or start a second synthesis on failure.
+   All exits abort the reader/transport once. MediaSource is feature tested
+   before the billable call. Test dependencies replace only the media host. */
+function srcVoiceStreamMedia(result,deps){
+ deps=deps||{};
+ var ms=(deps.makeSource||function(){return new MediaSource();})();
+ var url=(deps.makeUrl||function(x){return URL.createObjectURL(x);})(ms);
+ var reader=null,sb=null,closed=false,started=false,complete=false,total=0,fail=null,waiter=null;
+ function close(){
+  if(closed)return;closed=true;
+  ms.removeEventListener('sourceopen',open);
+  if(waiter)waiter(Error('stream cancelled'));
+  if(reader){try{void reader.cancel().catch(function(){});}catch(e){} try{reader.releaseLock();}catch(e){}}
+  if(sb&&sb.updating)try{sb.abort();}catch(e){}
+  if(result.close)result.close();
+ }
+ function failure(){
+  if(closed)return;close();if(fail)fail();
+ }
+ function append(bytes){
+  return new Promise(function(resolve,reject){
+   if(closed){reject(Error('stream cancelled'));return;}
+   var done=function(error){
+    sb.removeEventListener('updateend',ok);sb.removeEventListener('error',bad);sb.removeEventListener('abort',bad);
+    if(waiter===done)waiter=null;
+    if(error)reject(error);else resolve();
+   };
+   var ok=function(){done();},bad=function(){done(Error('audio append failed'));};
+   waiter=done;
+   sb.addEventListener('updateend',ok);sb.addEventListener('error',bad);sb.addEventListener('abort',bad);
+   try{sb.appendBuffer(bytes);}catch(e){done(e);}
+  });
+ }
+ async function open(){
+  if(closed||started)return;started=true;ms.removeEventListener('sourceopen',open);
+  try{
+   sb=ms.addSourceBuffer('audio/mpeg');reader=result.stream.getReader();
+   while(!closed){
+    var part=await reader.read();if(closed)return;
+    if(part.done){if(!total)throw Error('empty stream');complete=true;ms.endOfStream();return;}
+    if(!(part.value instanceof Uint8Array))throw Error('invalid audio chunk');
+    total+=part.value.byteLength;if(total>4*1024*1024)throw Error('audio stream too large');
+    if(part.value.byteLength)await append(part.value);
+   }
+  }catch(e){failure();}
+  finally{if(reader){try{reader.releaseLock();}catch(e){}reader=null;}if(complete&&result.close)result.close();}
+ }
+ return {url:url,close:close,start:function(onFailure){
+  if(closed)return;fail=onFailure;
+  if(ms.readyState==='open')void open();else ms.addEventListener('sourceopen',open);
+ }};
+}
+function srcVoiceRequest(text,style,current,ticket,o,ctl){
+ var signal=ctl&&ctl.signal, row=SRC_CHAT[SRC_CHAT.length-1];
+ var eligible=!!(ticket&&o.kind==='model'&&!o.force&&!o.quiet&&!o.rest&&!o.historyGrant&&
+  row&&row.mRecovery&&row.mq===text&&style.indexOf('peer')===0);
+ var buffered=function(){
+  if(!current()||(signal&&signal.aborted))return {ok:false,cancelled:true,status:0};
+  return srcPeerVoiceRequest(text,style,current,function(t,s){return authVoice(t,s,undefined,signal);});
+ };
+ if(!eligible||typeof authVoiceStreamReady!=='function')return buffered();
+ return authVoiceStreamReady(signal).then(function(ready){
+  if(!current()||(signal&&signal.aborted))return {ok:false,cancelled:true,status:0};
+  return ready?authVoiceStream(text,style,undefined,signal):buffered();
+ });
+}
 function stSrcSpeak(line,o){
  o=o||{};
  var quiet=!!o.quiet, ended=false;
@@ -7752,7 +7829,9 @@ function stSrcSpeak(line,o){
  if(typeof authVoice!=='function'){ fin(false); return; }
  var why=srcVoiceWhyNot();
  if(why){ say(why); fin(false); return; }
- var seq=++SRC_VOICE.seq;
+ srcVoiceCancelPending();
+ var seq=++SRC_VOICE.seq,ctl=typeof AbortController==='function'?new AbortController():null;
+ SRC_VOICE.pendingAbort=ctl;SRC_VOICE.pendingPeer=o.force?null:peerTicket;
  SRC_VOICE.pendingHistory=historyGrant;
  /* MUTED, NOT CANCELLED, 12 November, a real bug his own words caught:
     "the voice is not hooked up." A microphone failure used to bump
@@ -7779,7 +7858,7 @@ function stSrcSpeak(line,o){
     Both paths complete the caller and report only a still-current failure. */
  var requestFailed=function(){
   if(seq===SRC_VOICE.seq){
-   SRC_VOICE.pendingHistory=null;
+   SRC_VOICE.pendingHistory=null;srcVoiceCancelPending();
    if((!peerTicket||o.force||srcPeerVoiceCurrent(peerTicket))&&(!historyGrant||srcHistoryAllowed(historyGrant))){
     SRC_VOICE.fail=-1;
     var muted=!!SRC_VOICE.muteFail; SRC_VOICE.muteFail=false;
@@ -7789,16 +7868,17 @@ function stSrcSpeak(line,o){
   fin(false);
  };
  var request;
- try{request=srcPeerVoiceRequest(text,srcPeerVoiceStyle(peerTicket,text,o),function(){
+ try{request=srcVoiceRequest(text,srcPeerVoiceStyle(peerTicket,text,o),function(){
   return seq===SRC_VOICE.seq&&(!peerTicket||srcPeerVoiceCurrent(peerTicket))&&
    (!historyGrant||srcHistoryAllowed(historyGrant))&&!(ST_LISTEN&&ST_LIVE&&String(ST_LIVE).trim());
- },authVoice);}
+ },peerTicket,o,ctl);}
  catch(e){requestFailed(); return;}
  Promise.resolve(request).then(function(r){
-  if(seq!==SRC_VOICE.seq){ fin(false); return; }
-  SRC_VOICE.pendingHistory=null;
-  if(peerTicket&&!o.force&&!srcPeerVoiceCurrent(peerTicket)){fin(false); return;}
-  if(historyGrant&&!srcHistoryAllowed(historyGrant)){fin(false); return;}
+  var drop=function(){if(r&&r.close)r.close();fin(false);};
+  if(seq!==SRC_VOICE.seq){drop();return;}
+  SRC_VOICE.pendingHistory=null;SRC_VOICE.pendingAbort=null;SRC_VOICE.pendingPeer=null;
+  if(peerTicket&&!o.force&&!srcPeerVoiceCurrent(peerTicket)){drop();return;}
+  if(historyGrant&&!srcHistoryAllowed(historyGrant)){drop();return;}
   /* the route's own status, kept for whoever has to know why: the Insight
      well's button reads 429 to draw itself at today's limit (ui/stksay.js) */
   SRC_VOICE.fail=r&&r.ok?0:((r&&r.status)||-1);
@@ -7816,22 +7896,22 @@ function stSrcSpeak(line,o){
      text display holds it); what they are saying lands as their turn. The
      crisis line is never dropped for this, the door to help is not
      optional. */
-  if(!o.force&&ST_LISTEN&&ST_LIVE&&String(ST_LIVE).trim()){ fin(false); return; }
+  if(!o.force&&ST_LISTEN&&ST_LIVE&&String(ST_LIVE).trim()){drop();return;}
   srcVoiceStop();
   /* A successful synthesis can still fail during local media setup.
      Release the previous hold and any newly allocated URL; a voice error
      must not strand the microphone or the caller's completion callback. */
-  var url='', a;
-  try{url=URL.createObjectURL(r.blob); a=new Audio(url);}
+  var url='', a, media=null;
+  try{if(r.stream){media=srcVoiceStreamMedia(r);url=media.url;}else url=URL.createObjectURL(r.blob);a=new Audio(url);}
   catch(e){
-   try{if(url)URL.revokeObjectURL(url);}catch(ignore){}
+   try{if(media)media.close();else if(r.close)r.close();if(url)URL.revokeObjectURL(url);}catch(ignore){}
    stHush(false);
    var muteSetup=!!SRC_VOICE.muteFail; SRC_VOICE.muteFail=false;
    if(!muteSetup)say('Source AI could not speak that line. Try again in a moment.');
    fin(false); return;
   }
   srcApplyPeerCadence(a,peerTicket,text,o);
-  SRC_VOICE.el=a; SRC_VOICE.url=url; SRC_VOICE.playingHistory=historyGrant;
+  SRC_VOICE.el=a; SRC_VOICE.url=url; SRC_VOICE.playingHistory=historyGrant;SRC_VOICE.dispose=media?media.close:null;
   SRC_VOICE.playingPeer=o.force?null:peerTicket;
   /* Source's face follows this element, the one voice, and no other: it
      speaks while this plays and holds its reading until this ends
@@ -7871,6 +7951,7 @@ function stSrcSpeak(line,o){
    var muteFail=!!SRC_VOICE.muteFail; SRC_VOICE.muteFail=false;
    if(!muteFail)say('Source AI could not speak that line. Try again in a moment.'); };
   SRC_VOICE.t=setTimeout(done,SRC_VOICE_MAX);
+  if(media)media.start(function(){if(SRC_VOICE.el===a&&a.onerror)a.onerror();});
   stHush(true);
   var pl;
   try{pl=a.play();}
