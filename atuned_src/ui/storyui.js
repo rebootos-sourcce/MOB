@@ -7742,14 +7742,15 @@ function srcVoiceStreamMedia(result,deps){
  deps=deps||{};
  var ms=(deps.makeSource||function(){return new MediaSource();})();
  var url=(deps.makeUrl||function(x){return URL.createObjectURL(x);})(ms);
- var reader=null,sb=null,closed=false,started=false,complete=false,total=0,fail=null,waiter=null;
+ var reader=null,sb=null,closed=false,started=false,complete=false,total=0,fail=null,waiter=null,transportClosed=false;
+ function closeTransport(){if(transportClosed)return;transportClosed=true;if(result.close)result.close();}
  function close(){
   if(closed)return;closed=true;
   ms.removeEventListener('sourceopen',open);
   if(waiter)waiter(Error('stream cancelled'));
   if(reader){try{void reader.cancel().catch(function(){});}catch(e){} try{reader.releaseLock();}catch(e){}}
   if(sb&&sb.updating)try{sb.abort();}catch(e){}
-  if(result.close)result.close();
+  closeTransport();
  }
  function failure(){
   if(closed)return;close();if(fail)fail();
@@ -7780,7 +7781,7 @@ function srcVoiceStreamMedia(result,deps){
     if(part.value.byteLength)await append(part.value);
    }
   }catch(e){failure();}
-  finally{if(reader){try{reader.releaseLock();}catch(e){}reader=null;}if(complete&&result.close)result.close();}
+  finally{if(reader){try{reader.releaseLock();}catch(e){}reader=null;}if(complete)closeTransport();}
  }
  return {url:url,close:close,start:function(onFailure){
   if(closed)return;fail=onFailure;
@@ -7792,7 +7793,7 @@ function srcVoiceRequest(text,style,current,ticket,o,ctl){
  var eligible=!!(ticket&&o.kind==='model'&&!o.force&&!o.quiet&&!o.rest&&!o.historyGrant&&
   row&&row.mRecovery&&row.mq===text&&style.indexOf('peer')===0);
  var buffered=function(){
-  if(!current()||(signal&&signal.aborted))return {ok:false,cancelled:true,status:0};
+  if((ticket&&!o.force&&!current())||(signal&&signal.aborted))return {ok:false,cancelled:true,status:0};
   return srcPeerVoiceRequest(text,style,current,function(t,s){return authVoice(t,s,undefined,signal);});
  };
  if(!eligible||typeof authVoiceStreamReady!=='function')return buffered();
@@ -7951,8 +7952,9 @@ function stSrcSpeak(line,o){
    var muteFail=!!SRC_VOICE.muteFail; SRC_VOICE.muteFail=false;
    if(!muteFail)say('Source AI could not speak that line. Try again in a moment.'); };
   SRC_VOICE.t=setTimeout(done,SRC_VOICE_MAX);
-  if(media)media.start(function(){if(SRC_VOICE.el===a&&a.onerror)a.onerror();});
   stHush(true);
+  if(media)media.start(function(){if(SRC_VOICE.el===a&&a.onerror)a.onerror();});
+  if(SRC_VOICE.el!==a)return;
   var pl;
   try{pl=a.play();}
   catch(e){
