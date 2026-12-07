@@ -63,7 +63,7 @@ function srcModelAct(o){
 /* the longest window a v2 call carries, mirrored against the server's own
    TALK_RECENT_MAX (reboot-os src/talk.js) so a longer window is trimmed on
    the device rather than refused by the server after it was already built */
-var SRC_TALK_RECENT_MAX=8;
+var SRC_TALK_RECENT_MAX=8, SRC_TALK_RECOVERY_REVISION='conversation-recovery-1';
 /* one SRC_CHAT row, reduced and already redacted. 'me' row (a person's own
    turn, storyui.js's own naming) becomes speaker 'them': from the model's
    side, the person speaking is always "they". A 'src' row (Source AI's own
@@ -73,26 +73,69 @@ var SRC_TALK_RECENT_MAX=8;
    would have had taken out. Answers null for a row with nothing sendable:
    an empty line, or one srcModelStrip could not turn into text. */
 function srcTalkTurn(row,who){
- if(!row)return null;
+ // Never serialize a provisional or local-history-derived reply.
+ if(!row||row.mp||row.historyGrant||row.hs||row.mHistory)return null;
  var speaker=row.w==='me'?'them':row.w==='src'?'me':null;
  var raw=row.w==='me'?row.t:row.q;
  if(!speaker||typeof raw!=='string'||!raw.trim())return null;
  var s=srcModelStrip(raw,who);
- if(!s.text.trim())return null;
+ if(!s.text.trim()||s.text.length>SRC_MODEL_MAX_TURN)return null;
  return {speaker:speaker, text:s.text};}
-/* up to max rows immediately before cur in chat (chat is SRC_CHAT itself or
-   a test's own stand-in array), oldest first, cur excluded: cur's own text
-   is the current turn and travels separately. A row that reduces to nothing
-   sendable (srcTalkTurn above) is left out rather than sent empty, so the
-   window can hold fewer than max real turns without a gap in it. */
-function srcTalkRecent(chat,cur,who,max){
- max=typeof max==='number'&&max>=0?max:SRC_TALK_RECENT_MAX;
+/* Earlier finalized rows only. The latest user row travels separately.
+   Preserve real repeated utterances by matching the current row by identity,
+   not by string. Scan a bounded window and do not cross the subject boundary. */
+function srcTalkRecent(chat,cur,who,max,current,from){
+ max=typeof max==='number'&&max>=0?Math.min(SRC_TALK_RECENT_MAX,Math.floor(max)):SRC_TALK_RECENT_MAX;
  if(!max||!Array.isArray(chat))return [];
- var i=chat.indexOf(cur), upto=i>=0?i:chat.length, out=[];
- for(var k=0;k<upto;k++){
-  var t=srcTalkTurn(chat[k],who);
-  if(t)out.push(t);}
- return out.slice(Math.max(0,out.length-max));}
+ var upto=chat.indexOf(cur);
+ if(upto<0)return [];
+ var i=current?chat.indexOf(current):-1;
+ if(!current)for(var j=upto-1;j>=0;j--){if(chat[j].w==='me'){i=j;break;}}
+ if(i<0||i>=upto||chat[i].w!=='me')return [];
+ if(typeof from==='number'&&from>0&&typeof chat[i].a==='number'&&chat[i].a<=from)return [];
+ var out=[], boundary=typeof from==='number'&&from>0?from:null, pending=[];
+ for(var k=i-1;k>=0&&i-k<=SRC_TALK_RECENT_MAX*4;k--){
+  var r=chat[k]; if(!r)continue;
+  if(r.w==='me'){
+   if(boundary!==null&&(typeof r.a!=='number'||r.a<boundary))break;
+   for(var q=0;q<pending.length&&out.length<max;q++){var tr=srcTalkTurn(pending[q],who);if(tr)out.push(tr);}
+   pending=[];
+   var u=srcTalkTurn(r,who);if(u&&out.length<max)out.push(u);
+   if(out.length>=max)break;
+  }else if(r.w==='src')pending.push(r);
+ }
+ return out.reverse();
+}
+
+// CR-01: transport/consent and conversational policy are distinct.
+// Explicit refusals, crisis, quiet/vent and selected local actions stay local.
+function srcRecoveryEligible(o){
+ o=o||{};
+ if(o.consent!=='yes')return 'consent';
+ if(o.on!==true)return 'off';
+ if(o.example)return 'example';
+ if(o.safe)return 'safe';
+ if(o.capped)return 'cap';
+ if(o.quiet||o.guided||o.reflect||o.history||
+    ['listen','ask'].indexOf(o.move)<0||
+    ['decline_advice','decline_question','listen_pause','listen_resume'].indexOf(o.act)>=0)return 'move';
+ var t=String(o.text==null?'':o.text).trim();
+ if(!t)return 'empty';
+ if(t.length>SRC_MODEL_MAX_TURN)return 'long';
+ return '';
+}
+function srcRecoveryAct(o){
+ o=o||{};var a=o.act||'',t=String(o.text||'').trim();
+ if(a==='reject'||a==='correct')return 'correct';
+ if(a==='complain')return 'complain';
+ if(a==='clarify')return 'clarify';
+ if(SRC_MODEL_SOCIAL.indexOf(a)>=0||a==='brief')return a;
+ if(/^(?:explain|define|compare|tell me what|what is the difference)\b/i.test(t))return 'explain';
+ if(a==='ask'||/\?\s*$/.test(t)||/^(?:what|how|why|when|where|who|can you|could you|do you|does that|is it)\b/i.test(t))return 'question';
+ if(/^(?:i (?:do not|don't) know|i am not sure|i'm not sure|not sure)\b/i.test(t))return 'uncertain';
+ // The application's suggested question is not mandatory wording.
+ return 'say';
+}
 
 /* One host-free turn decision for both surfaces. The Journal's own act and
    existing context stay authoritative; Insight answers only from its scoped
@@ -103,8 +146,14 @@ function srcConversationRoute(surface,text,o){
  var identity=SRC_IDENTITY.version;
  if(surface==='journal'){
   var facts=o.facts||{};
+  if(facts.recoveryReady){
+   var why=srcRecoveryEligible(facts);
+   return {surface:surface,identityVersion:identity,act:srcRecoveryAct(facts),
+    modelEligible:!why,reason:why,recovery:true,revision:SRC_TALK_RECOVERY_REVISION,answer:null};
+  }
+  var oldWhy=srcModelEligible(facts);
   return {surface:surface,identityVersion:identity,act:srcModelAct(facts),
-   modelEligible:!srcModelEligible(facts),reason:srcModelEligible(facts)||'',answer:null};}
+   modelEligible:!oldWhy,reason:oldWhy,answer:null};}
  if(surface!=='insight')return {surface:surface,identityVersion:identity,
   act:'',modelEligible:false,reason:'route_ineligible',answer:null};
  if(o.safe)return {surface:surface,identityVersion:identity,act:'safe',
