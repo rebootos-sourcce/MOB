@@ -12187,6 +12187,21 @@ body.punch .obx .ob-seat.on,body.punch .obx .ob-as>.ob-a.on{color:var(--on-accen
 .boot-wm .bs-by{letter-spacing:.19em;margin-right:-.19em;color:#343434;font-weight:400}
 .boot-wm .bs-nm{letter-spacing:.19em;margin-right:-.19em;color:#343434;
  text-transform:uppercase}
+/* THE TAGLINE, 7 December, his own words exactly: "release and align, this
+   is the path home." Sized under the wordmark's 23px and the Powered by
+   pair's 9px is wrong on purpose reversed: a full sentence needs more room to
+   read than a two-word pair does, so it sits between them at 11px, giving a
+   ladder of 23, 11, 9. #7A7A7A measures 4.9 to 1 on this card's black, where
+   the pair's own #343434 measures 1.66 to 1 and reads as a near whisper on
+   purpose, which a sentence a person is meant to actually read cannot carry.
+   20px below the pair, plus the card's own 4px row gap, lands at 24px, next
+   to the pair's 15px and the wordmark's 38px: a ladder, not a repeat, so the
+   three still read as three objects and not one. No letter-spacing to speak
+   of (.02em, a hair, not tracking): tracking is what turns a line into a
+   logotype, and this is a sentence read once, not a name read every time. */
+.boot-wm .bt{font-family:var(--sans);font-size:11px;font-weight:400;
+ letter-spacing:.02em;margin-right:-.02em;line-height:1;color:#7A7A7A;
+ margin-top:20px}
 
 /* THE BOOT CARD'S CSS DOTS ARE RETIRED WITH THE BAR'S. They carried their own
    centring correction, measured to .443 of the glyph against a .444 target;
