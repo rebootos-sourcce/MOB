@@ -20,6 +20,8 @@ jobs:
         with: {python-version: '3.12'}
       - name: Install canonical build compiler
         run: npm install --no-audit --no-fund --no-save typescript@5.9.3
+      - name: Install canonical packed-download compressor
+        run: python3 -m pip install --quiet zopfli==0.4.3
       - name: Install targeted browser runner
         run: |
           npm install -g --no-audit --no-fund playwright@1.56.1
