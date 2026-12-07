@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4279 98410f8f 2026-12-07 19:56"><head><meta charset="utf-8">
+<html lang="en" data-build="v4281 763007e2 2026-12-07 21:10"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -12199,9 +12199,28 @@ body.punch .obx .ob-seat.on,body.punch .obx .ob-as>.ob-a.on{color:var(--on-accen
    three still read as three objects and not one. No letter-spacing to speak
    of (.02em, a hair, not tracking): tracking is what turns a line into a
    logotype, and this is a sentence read once, not a name read every time. */
-.boot-wm .bt{font-family:var(--sans);font-size:11px;font-weight:400;
- letter-spacing:.02em;margin-right:-.02em;line-height:1;color:#7A7A7A;
- margin-top:20px}
+.boot-wm .bt{font-family:var(--sans);font-size:13px;font-weight:500;
+ letter-spacing:-.005em;line-height:1.3;color:#BBB5AB;
+ font-feature-settings:'cv11';margin-top:20px}
+/* FRIENDLIER, WARMER, BRIGHTER, 7 December, his own words on the line live:
+   "give me that in a more Apple style font, something friendlier, something
+   more welcoming and brighter." This build carries exactly one typeface,
+   Inter, 300 to 700 variable, the last network dependency this product cut;
+   there is no second font to switch to and SF Pro is proprietary besides, so
+   the read he is asking for comes from weight, size, spacing and colour
+   inside the one family already here. 400 to 500: medium is the weight where
+   Inter sits closest to SF Pro. 11px to 13px: Apple's own text reads warm
+   because it is set a size firmer, never by going thinner. The tracking
+   that read as cold is gone (.02em to -.005em, the margin-right that undid
+   it with it): tight, slightly negative spacing is the SF Pro reading, and
+   tracking is what a logotype wears, not a sentence meant to feel close.
+   #7A7A7A to #BBB5AB: a warm, low-saturation pale grey, 10.3 to 1 on this
+   card's black against the old colour's 4.9 to 1, brighter exactly as asked,
+   and warm beside the wordmark's cool sky blue rather than competing with
+   it. cv11 asks the embedded Inter for its single-storey a, if the subset
+   carries that alternate; if it does not, this line does nothing, so it is
+   safe either way rather than a claim this file has checked against the
+   subset actually shipped. */
 
 /* THE BOOT CARD'S CSS DOTS ARE RETIRED WITH THE BAR'S. They carried their own
    centring correction, measured to .443 of the glyph against a .444 target;
@@ -135890,5 +135909,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="010252835"></div>
+<div id="eof" hidden data-len="010254239"></div>
 </body></html>
