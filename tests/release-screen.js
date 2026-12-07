@@ -330,31 +330,34 @@ require('./net.js').guardBrowser(browser);
   ok(bm.on&&bm.row&&bm.pressed==='true','Bookmark marks the line being said, on its row: '+JSON.stringify(bm));
   ok(bm.off,'and a second press takes it off');
 
-  /* CQ: not read yet with no law answered, then counted up with them answered,
-     landing on the number the record reads after the write */
+  /* CQ, DQ AND THEIR MOVES ARE HELD FOR THE END, 6 December, his words on
+     the live screen: "the CQ, DQ stuff, save that for the congratulations end
+     screen." Round QQ printed CQ and Up on the run; nothing of the four is on
+     the running screen now, read or not read, and the results carry them. */
   const cq0=await ev(page,()=>{RUN.proj=null; relRender();
-   return {fig:(document.querySelector('#relcq b')||{}).textContent,up:!!document.getElementById('relcqup'),
+   return {fig:!!document.getElementById('relcq'),up:!!document.getElementById('relcqup'),
+    figs:document.querySelectorAll('#rel .rel-fig').length,
     mean:(document.getElementById('relfigmean')||{}).textContent,answered:compute().answered};});
-  ok(cq0.answered===0&&cq0.fig==='–'&&!cq0.up&&cq0.mean==null,
-   'with no law answered CQ reads a dash, and no caption explains it on the screen (1 December): '+JSON.stringify(cq0));
+  ok(cq0.answered===0&&!cq0.fig&&!cq0.up&&cq0.figs===0&&cq0.mean==null,
+   'on the run, with no law answered, no CQ, DQ, Down or Up figure is on the screen: '+JSON.stringify(cq0));
   const cq=await ev(page,()=>{SI.forEach(function(l){CURP.laws[l.nm]=5; S.law[l.nm]=5;}); compute();
    RUN.proj=null; RUN.idx=Math.min(5,RUN.plan.length-1); RUN.pass=2; relRender();
    var o={proj:RUN.proj&&RUN.proj.cq, cq0:compute().CQ, work:JSON.stringify(CURP.work||{})};
-   o.fig=+(document.querySelector('#relcq b')||{}).textContent; o.up=+(document.querySelector('#relcqup b')||{}).textContent;
+   o.runFigs=document.querySelectorAll('#rel .rel-fig').length;
    o.mean=(document.getElementById('relfigmean')||{}).textContent;
-   o.tips=[].slice.call(document.querySelectorAll('#relft .rel-fig > span')).map(function(e){return [e.textContent,e.getAttribute('data-tip')||''];});
    var j=RUN.idx; o.want=o.proj?o.proj[j]+(RUN.pass/RUN.dose)*(o.proj[j+1]-o.proj[j]):null;
    RUN.halted=false; RUN.idx=RUN.plan.length; relCoolDown();
    o.after=compute().CQ; o.end=o.proj?o.proj[o.proj.length-1]:null; o.rec0=RUN.cq0;
    var b=document.getElementById('relrest'); if(b)b.click();
    o.res=[].slice.call(document.querySelectorAll('#relrscq .rel-fig b')).map(function(e){return +e.textContent;});
+   o.tips=[].slice.call(document.querySelectorAll('#rel .rel-fig > span')).map(function(e){return [e.textContent,e.getAttribute('data-tip')||''];});
    o.sec=[].slice.call(document.querySelectorAll('#rel .rel-rs-h')).map(function(e){return e.textContent;});
    o.books=(document.getElementById('relbooks')||{}).textContent;
    return o;});
   ok(cq.proj&&cq.proj.length>1&&cq.proj[cq.proj.length-1]>cq.proj[0],'with laws answered the run projects CQ rising: '+JSON.stringify(cq.proj&&[cq.proj[0],cq.proj[cq.proj.length-1]]));
-  ok(cq.want!=null&&Math.abs(cq.fig-cq.want)<0.006&&Math.abs(cq.up-(cq.want-cq.proj[0]))<0.006,'the row prints CQ and Up where the walker is: '+JSON.stringify([cq.fig,cq.up,cq.want]));
-  ok(cq.mean==null&&['DQ','Down','CQ','Up'].every(w=>cq.tips.some(t=>t[0]===w&&t[1].length>10)),
-   'CQ, Up, DQ and Down each say what they are on hover and tap, and nothing prints it under the row: '+JSON.stringify(cq.tips));
+  ok(cq.want!=null&&cq.runFigs===0&&cq.mean==null,'with laws answered the run still projects, and still prints no figure mid run: '+JSON.stringify([cq.runFigs,cq.want]));
+  ok(['DQ','Down','CQ','Up'].every(w=>cq.tips.some(t=>t[0]===w&&t[1].length>10)),
+   'on the results CQ, Up, DQ and Down each say what they are on hover and tap: '+JSON.stringify(cq.tips));
   ok(cq.end!=null&&Math.abs(cq.end-cq.after)<1e-9,'the projection lands exactly on the CQ the record reads after the write: '+JSON.stringify([cq.end,cq.after]));
   ok(cq.sec.indexOf('Your CQ')>=0&&Math.abs(cq.res[0]-cq.after)<0.006&&Math.abs(cq.res[1]-(cq.after-cq.rec0))<0.006&&cq.res[1]>0,
    'the results show CQ after and how far it came up: '+JSON.stringify([cq.res,cq.after,cq.rec0]));
@@ -417,9 +420,9 @@ require('./net.js').guardBrowser(browser);
      the reframe half and said twice the setup's number (tests/releasechain.js 6) */
   /* 1 December: the plate's "Pass 2 of 100 · address 1 of 3 · 600 release
      lines this session" and Remaining are struck; the top right has the time */
-  ok(qr.figs.indexOf('This session')<0&&qr.figs.indexOf('Remaining')<0&&qr.figs.indexOf('DQ')>=0&&!/Pass \d|this session|address \d/.test(qr.plate),
-   'the row keeps the readings, and neither it nor the plate counts passes, addresses or the session: '+JSON.stringify([qr.figs,qr.plate]));
-  if(W===1600)ok(qr.figB!=null&&qr.footT!=null&&qr.figB<=qr.footT,'at 1600 by 1000 the readings end above the controls: '+qr.figB+' against '+qr.footT);
+  /* 6 December: the readings row itself is held for the results */
+  ok(qr.figs.length===0&&qr.figB==null&&!/Pass \d|this session|address \d/.test(qr.plate),
+   'no readings row on the run, and the plate counts no passes, addresses or session: '+JSON.stringify([qr.figs,qr.plate]));
   }catch(e){ok(false,'round QR could not run: '+e.message.split('\n')[0]);}
   /* ============================================================
      P0, 1 December. His words over a screenshot of five rows at Pride, Solar,
