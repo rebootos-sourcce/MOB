@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4255 804f79f7 2026-12-07 06:20"><head><meta charset="utf-8">
+<html lang="en" data-build="v4258 f65975fa 2026-12-07 06:33"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -116628,13 +116628,34 @@ function kbtFormula(t){
    film is. Still a link and only a link: nothing is embedded or fetched,
    because a player would request the file and this page requests nothing
    (design.js gate 7, and kbtable.js's own check that opening every law made
-   no request). Drawn only where the rail is wide; narrower, the row stays. */
+   no request). Drawn only where the rail is wide; narrower, the row stays.
+
+   THE PLAY MARK ALONE PROMISED THE WRONG THING, 7 December, his own words
+   after pressing it: "I just hit play on the video, and instead of it
+   playing on the page, it took me to play it full screen off my Google
+   Drive. That's obviously not the right flow." A bare play circle is read
+   as "plays here," everywhere else that mark is used, and this press has
+   never done that: it always opened Drive in a new tab (the comment above,
+   unchanged since 21 November). An inline player was ruled out on purpose,
+   not missed -- it would be a real request the moment the row drew, which
+   gate 7 and kbtable.js's own check both hold to zero, and an embedded
+   third-party player is a bigger step than this file's "a link that is not
+   followed makes none" promise was ever meant to cover. So the mark stays
+   what the film is, and a small corner glyph (kbt-fout, the plain
+   arrow-out-of-a-box every browser already uses for "opens elsewhere") says
+   plainly that the press leaves the page, on the icon itself, not only in
+   the hover text a press never reads first. */
 function kbtFilm(c,col){
  var f=KBT_FILM[c]; if(!f||!f.id)return '';
+ var out='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
+  +'stroke-linecap="round" stroke-linejoin="round"><path d="M9 6H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/>'
+  +'<path d="M14 4h6v6"/><path d="M20 4 11 13"/></svg>';
  return '<a class="kbt-film"'+(col?' style="--c:'+col+'"':'')+' href="https://drive.google.com/file/d/'+encodeURIComponent(f.id)+'/view" target="_blank" rel="noopener noreferrer">'
-  +'<span class="kbt-fpost" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="19"/><path d="M20 16.5v15l12-7.5z"/></svg></span>'
+  +'<span class="kbt-fpost" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="19"/><path d="M20 16.5v15l12-7.5z"/></svg>'
+  +'<span class="kbt-fout">'+out+'</span></span>'
   +'<span class="kbt-fi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" '
-  +'stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v12H4z M10 9.5v5l4-2.5z"/></svg></span>'
+  +'stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v12H4z M10 9.5v5l4-2.5z"/></svg>'
+  +'<span class="kbt-fout kbt-fout-sm">'+out+'</span></span>'
   +'<span class="kbt-flt"><b>Watch the film of this law</b><span>Opens in Google Drive, in a new tab</span></span></a>';}
 /* the one action at the foot of the rail: the next law, by its own mark and
    name, so a person sees where they are going before they press */
@@ -116934,14 +116955,23 @@ function kbtCss(){
   '.kbt-film:hover{border-color:var(--ink)}',
   '.kbt-film:focus-visible{outline:2px solid var(--ink);outline-offset:2px}',
   '.kbt-flt{display:flex;flex-direction:column;gap:2px}.kbt-flt b{font-weight:500;color:var(--ink)}',
-  '.kbt-fi{display:inline-flex;flex:0 0 auto;width:20px;height:20px;color:var(--ink)}.kbt-fi svg{width:100%;height:100%}',
+  '.kbt-fi{position:relative;display:inline-flex;flex:0 0 auto;width:20px;height:20px;color:var(--ink)}.kbt-fi>svg{width:100%;height:100%}',
+  /* THE OUTBOUND BADGE, 7 December: the plain arrow-out-of-a-box, same corner
+     every browser already puts it in, on both sizes of the play mark, so
+     the mark never reads as an in-page player. Sized against its own icon,
+     never the law's dot colour, so it reads the same on every law. */
+  '.kbt-fout{position:absolute;right:-3px;bottom:-3px;display:flex;color:var(--ink);background:var(--panel);',
+  ' border-radius:999px;padding:1px}.kbt-fout svg{width:11px;height:11px;display:block}',
+  '.kbt-fout-sm{right:-4px;bottom:-4px;padding:0}.kbt-fout-sm svg{width:9px;height:9px}',
   /* the film's frame, drawn in the wide rail only (the container rule below) */
   '.kbt-fpost{display:none}',
   '@container (min-width:1400px){',
   ' .kbt .kbt-film{flex-wrap:wrap;padding:0 0 12px;overflow:hidden}',
-  ' .kbt .kbt-fpost{display:grid;place-items:center;flex:1 1 100%;aspect-ratio:16/9;margin:0 0 4px;',
+  ' .kbt .kbt-fpost{position:relative;display:grid;place-items:center;flex:1 1 100%;aspect-ratio:16/9;margin:0 0 4px;',
   '  background:var(--panel);border-bottom:1px solid var(--edge-2);color:var(--c,var(--accent))}',
-  ' .kbt .kbt-fpost svg{width:64px;height:64px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}',
+  ' .kbt .kbt-fpost>svg{width:64px;height:64px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}',
+  ' .kbt .kbt-fpost .kbt-fout{right:calc(50% - 44px);bottom:calc(50% - 44px);padding:3px}',
+  ' .kbt .kbt-fpost .kbt-fout svg{width:16px;height:16px}',
   ' .kbt .kbt-film:hover .kbt-fpost{color:var(--ink)}',
   ' .kbt .kbt-film .kbt-fi{margin-left:12px}}',
   /* the Source AI door keeps the rail's own 16 below it, not its 16 again */
@@ -135589,5 +135619,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="010232521"></div>
+<div id="eof" hidden data-len="010234747"></div>
 </body></html>
