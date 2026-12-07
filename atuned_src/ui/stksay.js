@@ -306,6 +306,13 @@ function stkSayHeard(text){
  else if(/ (feed|feeds|parent|inside|above) /.test(t))a=stkSayFeeds(o,r);
  else if(/ (built|made of|children|under it|underneath) /.test(t))a=stkSayBuilt(o);
  if(a){ stkSayNote('asked'); stkSaySpeak(a+' '+stkSayOffer(),true); return; }
+ /* A natural question about the selected reading uses the same scoped
+    evidence router as Field and Journal. No journal words are copied in. */
+ var scope=insightConversationContext(o,r,fieldSayGraph(r),Object.assign({},insCtx(),
+  {addresses:W,graphRecord:r.rec,upper:true}));
+ var routed=srcConversationRoute('insight',text,{context:scope,safe:stSafe()});
+ if(routed.answer){stkSayNote('asked');stkSaySpeak(fieldSayChunks(
+  routed.answer.segments.map(function(s){return s.text;}).join(' ')),true);return;}
  stkSaySpeak(stkSayAsk(o,r),true);}
 /* RELEASE, OPENED AND NEVER STARTED. relPick plans the run against the
    allowance and opens the card, which says what the run would take; the
@@ -534,7 +541,7 @@ function fieldSayHeard(text){
  if(/^(again|repeat)$/.test(w)){ stkSayNote('asked'); fieldSayGo(STK_SAY.fpg||0); return; }
  if(/^(back|previous|before that)$/.test(w)){ stkSayNote('asked'); fieldSayGo(Math.max(0,(STK_SAY.fpg||0)-1)); return; }
  var context=insightConversationContext(STK_SAY.fsel,r,fieldSayGraph(r),Object.assign({},insCtx(),{addresses:W,graphRecord:r.rec,upper:true}));
- var answer=insightConversationAnswer(context,text);
+ var answer=srcConversationRoute('insight',text,{context:context,safe:stSafe()}).answer;
  if(answer&&fieldSayCurrent()){
   stkSayNote('asked');
   stkSaySpeak(fieldSayChunks(answer.segments.map(function(s){return s.text;}).join(' ')),true); return; }

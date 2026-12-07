@@ -64,6 +64,7 @@ engine/exdepth.js
 engine/intake.js
 engine/intakemore.js
 engine/sniff.js
+engine/source_identity.js
 engine/sourceai.js
 engine/voice_sniffer.js
 engine/evidence.js

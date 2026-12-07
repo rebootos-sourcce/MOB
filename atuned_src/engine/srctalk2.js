@@ -94,5 +94,24 @@ function srcTalkRecent(chat,cur,who,max){
   if(t)out.push(t);}
  return out.slice(Math.max(0,out.length-max));}
 
+/* One host-free turn decision for both surfaces. The Journal's own act and
+   existing context stay authoritative; Insight answers only from its scoped
+   computed evidence. It never sends a selected reading or journal entry to
+   the provider by implication, and an action remains a local command. */
+function srcConversationRoute(surface,text,o){
+ o=o||{};
+ var identity=SRC_IDENTITY.version;
+ if(surface==='journal'){
+  var facts=o.facts||{};
+  return {surface:surface,identityVersion:identity,act:srcModelAct(facts),
+   modelEligible:!srcModelEligible(facts),reason:srcModelEligible(facts)||'',answer:null};}
+ if(surface!=='insight')return {surface:surface,identityVersion:identity,
+  act:'',modelEligible:false,reason:'route_ineligible',answer:null};
+ if(o.safe)return {surface:surface,identityVersion:identity,act:'safe',
+  modelEligible:false,reason:'safety_hold',answer:null};
+ var answer=insightConversationAnswer(o.context,String(text||''));
+ return {surface:surface,identityVersion:identity,act:answer?'explain':'clarify',
+  modelEligible:false,reason:answer?'':'unsupported_claim',answer:answer};}
+
 /* exported through engine/export.js, which loads after this file and assigns
    module.exports whole, so an Object.assign here would be overwritten */

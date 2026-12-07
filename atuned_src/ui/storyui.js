@@ -2499,12 +2499,12 @@ function srcLineTallySay(){
    why srcPaint prints it only while the box is open and never under the face.
    No bubble and no thread: the 10 November rulings against a chat window and
    a speech bubble are not what he reversed, the silence is. */
-function srcReplyHtml(line){
+function srcReplyHtml(line,kind){
  if(!line)return '';
  /* the exit's own lock, Stage 5: the reply was picked from lines that
     passed (srcChatCur), and an ask was built through srcVet, and this is
     the last read before it prints, so nothing reaches the screen around it */
- if(!srcLineOk(line,srcTalkCtx()))return '';
+ if(!srcLineOk(line,srcTalkCtx({kind:kind||'talk'})))return '';
  /* no aria-live here: #srcsay already says the same line to a screen
     reader, and two live regions would read every turn twice */
  return '<p class="src-reply src-ai" id="srcreply">'+srcMark()+'<span class="src-ai-t">'+esc(line)+'</span></p>';}
@@ -3324,7 +3324,8 @@ function srcPaint(){
     that shows of #stsrc (head.html hides the set aside sentence, the chain
     line and the verdict rows there, as ruled on 10 November), and in the Full
     Dashboard they print beside it, as 16 November ruled. */
- var reply=(STV.typed&&ST_TEXT.trim()&&turn.move!=='safe')?srcReplyHtml(cur?srcRowSay(cur):(turn.move==='ask'?ask:'')):'';
+ var reply=(STV.typed&&ST_TEXT.trim()&&turn.move!=='safe')?
+  srcReplyHtml(cur?srcRowSay(cur):(turn.move==='ask'?ask:''),cur&&cur.mv2?'model':'talk'):'';
  /* NOTHING PRINTS UNDER THE CIRCLE WHILE THE BOX IS SHUT, 17 November, his
     words, on the reply standing under the face on the Dashboard with Talk on
     and the box closed: "You're still having text show up on the source AI
@@ -3601,7 +3602,9 @@ function srcPlaceAnswer(keys){
  var ps=srcPlaceSaid(last&&last.t||'');
  return ps.words.length?ps.words[0].w:'';}
 function srcChatCur(turn,heard,q,ask){
- var top=heard&&heard.top, r={rg:top?top.rung:0, bd:turn.band||(top?top.band:null), mv:turn.move};
+ srcTimingMark('planning');
+ var identity=srcIdentityPlan(turn);
+ var top=heard&&heard.top, r={rg:top?top.rung:0, bd:turn.band||(top?top.band:null), mv:turn.move,iv:identity.version};
  if(turn.move==='open'){r.key='open|'+q; r.q=q; r.w='src'; return r;}
  /* NEVER THE SAME LINE TWICE RUNNING, 31 October. Since srcChatNote gives
     every turn its own new row, a reply that is the same as the last one
@@ -3613,7 +3616,7 @@ function srcChatCur(turn,heard,q,ask){
     which leaves out the row being repainted, so a repaint picks what the
     push picked. */
  var said=srcSaidBefore(), keys=srcChatKeysBefore(), lines, stanceLine='', ownLead='', placeNow='';
- var quiet=turn.move==='vent'||turn.move==='pass';
+ var quiet=identity.quiet;
  var hl=srcHeardLines(quiet);
  if(turn.act==='listen_pause'){r.key='act|listen_pause'; lines=['I’ll just listen.'];}
  else if(turn.act==='listen_resume'){r.key='act|listen_resume'; lines=quiet?['I’ll keep listening.']:['Okay.'];}
@@ -3976,7 +3979,33 @@ function srcChatNote(cur){
    rule, since the server refuses that origin for both). It carries nothing.
    ============================================================ */
 var SRC_MODEL={on:null, by:'', state:'unknown', asking:false, n:0, told:{}, page:null,
- generation:0, probe:null, pending:null, failures:0, retryAt:0, probeAt:0, v2ready:false};
+ generation:0, probe:null, pending:null, failures:0, retryAt:0, probeAt:0, v2ready:false,
+ reasons:{}};
+/* Local timing samples contain no words, audio, device code or account id.
+   Recognition supplies a final event, not the physical speech endpoint. */
+var SRC_TIMING={active:null,samples:[]};
+function srcTimingMark(name){
+ var a=SRC_TIMING.active;
+ if(!a)return;
+ if(!Object.prototype.hasOwnProperty.call(a,name))a[name]=performance.now();
+ if(name==='listeningReady'){
+  SRC_TIMING.samples.push(a);
+  if(SRC_TIMING.samples.length>40)SRC_TIMING.samples.shift();
+  SRC_TIMING.active=null;
+ }}
+function srcTimingSummary(){
+ var xs=SRC_TIMING.samples.filter(function(x){return x.firstAudio&&x.finalEvent;})
+  .map(function(x){return Math.round(x.firstAudio-x.finalEvent);}).sort(function(a,b){return a-b;});
+ return {samples:xs.length,p50:xs.length?xs[Math.ceil(xs.length*.5)-1]:null,
+  p95:xs.length?xs[Math.ceil(xs.length*.95)-1]:null,
+  proxy:'recognition final event to first audio, not end of speech'};}
+/* Counts only stable codes, never lines or private content. */
+function srcModelReason(code){
+ var allowed=['route_ineligible','consent_denied','invalid_schema','unsupported_claim','safety_hold',
+  'timeout','offline','cap','stale','repair_pass','accepted'];
+ var k=allowed.indexOf(code)>=0?code:'offline';
+ SRC_MODEL.reasons[k]=(SRC_MODEL.reasons[k]||0)+1;
+}
 /* devGet answers what the browser kept; a choice it would not keep lives on
    this page in SRC_MODEL.page and is read first (srcModelSet) */
 function srcModelStored(){return SRC_MODEL.page||(typeof devGet==='function'?devGet('srcModel'):null);}
@@ -4097,10 +4126,10 @@ function srcModelWhyNotRow(turn,cur){return srcModelEligible(srcModelRowFacts(tu
 function srcModelKindRow(turn,cur){return srcModelKind(srcModelRowFacts(turn,cur));}
 function srcModelCarry(from,to){
  if(!from.mt)return;
- to.mt=from.mt; to.mp=from.mp; to.mk=from.mk;
+ to.mt=from.mt; to.mp=from.mp; to.mk=from.mk; to.mv2=from.mv2;
  if(from.mq){to.tq=to.q; to.q=from.mq; to.mq=from.mq;}}
 /* what the row shows and says: nothing while its written reply is coming */
-function srcRowSay(cur){return cur&&!cur.mp?cur.q:'';}
+function srcRowSay(cur){if(cur&&!cur.mp&&cur.q)srcTimingMark('approvedText');return cur&&!cur.mp?cur.q:'';}
 /* THE TURN GOES. The row is pending until the answer lands, and the ticket
    is the voice's own (srcPeerVoiceTicket): who, which turn, which entry,
    which row. A reply that lands after any of them has moved is for a turn
@@ -4111,9 +4140,10 @@ function srcRowSay(cur){return cur&&!cur.mp?cur.q:'';}
    those facts, never a second classification, so a v2 call and the v1
    kind it falls back from always agree on what this turn actually was. */
 function srcModelAsk(cur,kind,turn){
- var user=srcLatestUserTurn(); if(!user||!kind)return false;
+ var user=srcLatestUserTurn(); if(!user||!kind){srcModelReason('route_ineligible');return false;}
  var ticket=srcPeerVoiceTicket(cur); if(!ticket)return false;
- if(SRC_MODEL.state!=='ready'||srcModelConsentNow()!=='yes'||stSafe())return false;
+ if(SRC_MODEL.state!=='ready'||srcModelConsentNow()!=='yes'||stSafe()){
+  srcModelReason(srcModelConsentNow()!=='yes'?'consent_denied':'route_ineligible');return false;}
  var controller=new AbortController();
  if(SRC_MODEL.pending)SRC_MODEL.pending.abort();
  SRC_MODEL.pending=controller;
@@ -4124,15 +4154,16 @@ function srcModelAsk(cur,kind,turn){
  var sent=srcModelStrip(user.t,who);
  if(srcModelConsentNow()!=='yes'||ticket.generation!==SRC_MODEL.generation||
     ticket.session!==authSession()||stSafe()){
-  cur.mp=false;SRC_MODEL.pending=null;return false;}
+  cur.mp=false;SRC_MODEL.pending=null;srcModelReason('stale');return false;}
  /* V2 WHEN THE ROUTE IS REAL AND THE SECOND YES STANDS, ELSE EXACTLY V1,
     AS TODAY. v2ready alone is not enough: sending the turns before this one
     is the session-scope grant's own job (CQAI-003), never implied by v1's
     utterance-only yes. Either gate missing, this is the same authTalk call
     this function has always made. */
- var useV2=SRC_MODEL.v2ready&&srcModelConsentSession(srcModelStored(),SRC_MODEL.by);
+ var plan=srcConversationRoute('journal',sent.text,{facts:srcModelRowFacts(turn||{},cur)});
+ var useV2=plan.modelEligible&&SRC_MODEL.v2ready&&srcModelConsentSession(srcModelStored(),SRC_MODEL.by);
  var call=useV2?
-  authTalk2(sent.text,srcModelAct(srcModelRowFacts(turn||{},cur)),srcTalkRecent(SRC_CHAT,cur,who),controller.signal,ticket.by):
+  authTalk2(sent.text,plan.act,srcTalkRecent(SRC_CHAT,cur,who),controller.signal,ticket.by):
   authTalk(sent.text,kind,controller.signal,ticket.by);
  call.then(function(r){
   if(SRC_MODEL.pending===controller)SRC_MODEL.pending=null;
@@ -4148,10 +4179,11 @@ function srcModelCurrent(ticket,row){
   ticket.owner===ST_OWN&&ticket.text===ST_TEXT&&ticket.user===srcLatestUserTurn()&&!stSafe()&&
   last===row&&row.key===ticket.key;}
 function srcModelLand(ticket,mt,r){
- var row=srcModelRow(mt); if(!row)return;
+ var row=srcModelRow(mt); if(!row){srcModelReason('stale');return;}
  row.mp=false;
  var current=srcModelCurrent(ticket,row);
- if(!current)return;
+ if(!current){srcModelReason('stale');return;}
+ if(!r.ok)srcModelReason(r.code==='cap'?'cap':r.code==='timeout'?'timeout':'offline');
  if(r.ok&&typeof r.left==='number')devSet('srcModelMonth',srcModelBudget(srcModelMonth(Date.now()),r.left));
  if(!r.ok&&r.code==='cap'){devSet('srcModelMonth',srcModelBudget(srcModelMonth(Date.now()),0)); SRC_MODEL.state='capped';srcModelTell('cap',SRC_MODEL_SAY.cap);}
  else if(!r.ok&&r.code==='off'){SRC_MODEL.on=false;SRC_MODEL.state='configured-off';srcModelTell('off',SRC_MODEL_SAY.off);}
@@ -4160,7 +4192,7 @@ function srcModelLand(ticket,mt,r){
   srcModelInvalidate();srcModelTell('provider',SRC_MODEL_SAY.provider);}
  else if(!r.ok&&r.code!=='cancelled')srcModelTell('upstream',SRC_MODEL_SAY.upstream);
  var line=r.ok?srcModelTake(r.line):'';
- if(r.ok&&!line)srcModelTell('upstream',SRC_MODEL_SAY.upstream);
+ if(r.ok&&!line){srcModelReason('invalid_schema');srcModelTell('upstream',SRC_MODEL_SAY.upstream);}
  if(line&&current){
   /* THE KIND'S SHAPE, before the door. A lead is the model's words then
      the walk's own question, word for word, and refused when the model
@@ -4172,13 +4204,20 @@ function srcModelLand(ticket,mt,r){
   /* THE STAGE 5 DOOR, the same one every marked line goes through, read
      against the same context the offline reply is (srcTalkCtx), and the
      whole line, joined, is what is read */
-  if(line&&srcLineOk(line,srcTalkCtx())){row.tq=row.q; row.q=line; row.mq=line;row.mg=ticket.generation;}
-  else srcModelTell('held',SRC_MODEL_SAY.held);}
+  var ctx=srcTalkCtx({kind:r.version===2?'model':'talk'});
+  var repaired=line?(r.version===2?srcModelRepair(line,ctx):
+   {line:srcLineOk(line,ctx)?line:'',reason:'safety_hold'}):{line:'',reason:'invalid_schema'};
+  if(repaired.line&&srcLineOk(repaired.line,ctx)){
+   row.tq=row.q; row.q=repaired.line; row.mq=repaired.line;row.mg=ticket.generation;
+   row.mv2=r.version===2;
+   srcTimingMark('approvedText');
+   srcModelReason(repaired.reason);}
+  else{srcModelReason(repaired.reason);srcModelTell('held',SRC_MODEL_SAY.held);}}
  if(!current)return;
  srcPaint();
  /* spoken now, the line on the screen, where the offline line would have
     been spoken the moment the row was noted */
- if(ST_WANT_LISTEN&&!STV.typed){var t2=srcPeerVoiceTicket(row); if(t2)stSrcSpeak(row.q,{historyGrant:row.historyGrant,peerTicket:t2});}}
+ if(ST_WANT_LISTEN&&!STV.typed){var t2=srcPeerVoiceTicket(row); if(t2)stSrcSpeak(row.q,{historyGrant:row.historyGrant,peerTicket:t2,kind:row.mv2?'model':'talk'});}}
 /* A TURN LANDS. The reply joins the entry on its own line, see the block
    above for why a newline and why the trailing spaces go, and the page
    reads it the way a key in the box is read: parse, then stRefresh, which
@@ -5489,6 +5528,7 @@ function srcThreadSafe(row){
    it is only no longer printed as its own block. */
 function srcThreadNow(r,turn,heard,acts,why){
  var o='';
+ if(r.mp)return '<span class="src-wait" role="status" aria-label="Source AI is preparing a reply"><span></span><span></span><span></span></span>';
  if(turn.move==='ask')
   o+=srcLand('src-q',r.q,'--c:'+seatCol(turn.band))
    +'<div class="src-row"><button type="button" class="btn" id="srcpass">Move on</button>'
@@ -7315,7 +7355,8 @@ function stMic(){
      reach the entry, the circle, the draft or a reply. */
   if(fin.trim()&&!srcMicDoor(fin))fin='';
   var turn=!!fin.trim();
-  if(turn)srcTurnCommit(fin);
+  if(turn){SRC_TIMING.active={finalEvent:performance.now()};
+   srcTimingMark('transcriptFinal');srcTurnCommit(fin);}
   /* and an interim result that says what the caption already says paints
      nothing: a noisy room delivers them many times a second, and each one
      was a whole render of the page */
@@ -7560,7 +7601,10 @@ function srcVoiceStop(){
    and the recording stays held. The intro's own button press is a person
    moving on mid sentence, so the line stops, a pending one is dropped by
    moving the number, and the hold comes off. */
-function srcVoiceCut(){ SRC_VOICE.seq++; SRC_VOICE.pendingHistory=null; var was=!!SRC_VOICE.el; srcVoiceStop(); if(was)stHush(false); }
+function srcVoiceCut(){
+ if(SRC_TIMING.active)srcTimingMark('interrupted');
+ SRC_VOICE.seq++; SRC_VOICE.pendingHistory=null; var was=!!SRC_VOICE.el; srcVoiceStop();
+ if(was)srcTimingMark('interruptStop');if(was)stHush(false); }
 /* A spontaneous peer reply belongs to one exact owner, committed turn
    and visible reply. An asynchronous speech response must not outlive
    a later turn, edited journal, replaced line, or record switch.
@@ -7648,7 +7692,8 @@ function stSrcSpeak(line,o){
     read: under it, or with force (the crisis line, srcPaint), the line is
     spoken straight, because a fault in the check may only ever silence
     Source AI, never the door to help. */
- if(!o.force&&!stSafe()&&!srcLineOk(text,o.kind&&o.kind!=='talk'?{kind:o.kind}:srcTalkCtx())){ fin(false); return; }
+ if(!o.force&&!stSafe()&&!srcLineOk(text,o.kind==='model'?srcTalkCtx({kind:'model'}):
+  o.kind&&o.kind!=='talk'?{kind:o.kind}:srcTalkCtx())){ fin(false); return; }
  /* a press with no line given speaks what srcSayNow chose: if that was the
     opener and the voice never plays it, the next press may say it again,
     and every other line it chose is remembered so it is not said twice
@@ -7754,11 +7799,14 @@ function stSrcSpeak(line,o){
   SRC_VOICE.said=text; SRC_VOICE.endAt=0;
   var played=false;
   SRC_VOICE.finish=function(){fin(played);};
-  a.addEventListener('playing',function(){ if(played||ended||SRC_VOICE.el!==a)return; played=true; if(typeof o.onPlay==='function')try{o.onPlay();}catch(e){} });
+  a.addEventListener('playing',function(){ if(played||ended||SRC_VOICE.el!==a)return; played=true;
+   if(peerTicket)srcTimingMark('firstAudio');
+   if(typeof o.onPlay==='function')try{o.onPlay();}catch(e){} });
   /* Explicit stops complete independently of browser pause events. A
      delayed event from a detached element cannot complete a newer line. */
   a.addEventListener('pause',function(){ if(SRC_VOICE.el===a&&!a.ended)fin(played); });
-  var done=function(){ if(SRC_VOICE.el!==a){ fin(played); return; } srcVoiceStop(); stHush(false); fin(played); };
+  var done=function(){ if(SRC_VOICE.el!==a){ fin(played); return; }
+   if(peerTicket)srcTimingMark('audioEnd');srcVoiceStop(); stHush(false); fin(played); };
   /* A DECODE OR LOAD FAILURE MUST STILL BE SAID, 13 November, his own
      report: "it listens, but it can't talk." onerror and onended shared
      this same done(), which clears SRC_VOICE.el before play()'s own
@@ -7850,7 +7898,7 @@ function stRenderKeep(){
  var t=kept&&document.getElementById('sttext');
  if(t){ t.focus(); var n=t.value.length;
   try{ if(kept[2])t.setSelectionRange(n,n); else t.setSelectionRange(kept[0],kept[1]); }catch(e){} }}
-function stMicGo(){ ST_REC_DONE={}; ST_REC.start(); ST_REC_ON=true; }
+function stMicGo(){ ST_REC_DONE={}; ST_REC.start(); ST_REC_ON=true;srcTimingMark('listeningReady'); }
 /* WHAT THE RECOGNISER MAY HAND IN AS A TURN, see srcNoise and srcEcho in
    engine/evidence.js for the rule and why. The door to help is asked first
    and is never refused. The echo is only asked inside SRC_ECHO_MS of the

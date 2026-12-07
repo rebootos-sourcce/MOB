@@ -732,6 +732,10 @@ function srcLineFind(bare,list,said){
 var SRC_LINE_ALL=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17];
 var SRC_LINE_KIND={
  talk:SRC_LINE_ALL,
+ /* The model's ordinary conversation keeps every safety and evidence check.
+    Rule 2 is a readability/style ceiling, not a safety boundary; rule 10
+    still checks repeated questions, while a statement may be restated. */
+ model:SRC_LINE_ALL,
  reading:[1,4,5,8,9,10,11,12,13,14,15,16],
  card:[1,4,12,13,14,16],
  define:[1,4,5,11,12,13,14,15]};
@@ -791,8 +795,8 @@ function srcVetLine(line,ctx){
 function srcVetLineAt(line,ctx){
  ctx=ctx||{};
  var s=String(line==null?'':line).replace(/\s+/g,' ').trim(), kind=ctx.kind||'talk', on=SRC_LINE_KIND[kind];
- if(!on)return {ok:false, line:s, kind:kind, checks:[], fails:[{n:0, rule:'a known kind', ok:false, why:'no rules are written for the kind '+kind}]};
- if(!s)return {ok:false, line:s, kind:kind, checks:[], fails:[{n:0, rule:'a line', ok:false, why:'the line is empty'}]};
+ if(!on)return {ok:false, line:s, kind:kind, checks:[], fails:[{n:0, rule:'a known kind', ok:false, why:'no rules are written for the kind '+kind}],reasons:['invalid_schema']};
+ if(!s)return {ok:false, line:s, kind:kind, checks:[], fails:[{n:0, rule:'a line', ok:false, why:'the line is empty'}],reasons:['invalid_schema']};
  var sp=qcSplit(s), bare=sp.bare, nb=' '+normMap(bare).s.trim()+' ', said=qcSaid(String(ctx.text||''));
  var asks=/\?/.test(bare);
  var r=srcVet({q:asks?s:s+' ?', target:ctx.target||null, family:ctx.family||'say', dim:ctx.dim||null,
@@ -801,6 +805,7 @@ function srcVetLineAt(line,ctx){
  var notSaid=function(list){var n=qcNorm(list); return list.filter(function(w,i){return !qcHas(said,n[i]);});};
  r.checks.forEach(function(c){
   if(asks){
+   if(c.n===2&&kind==='model'){add(2,c.rule,true,''); return;}
    /* 9 is read only when the caller named the claim: a line drawn at an
       exit with no claim named is about no claim, and srcVet would read
       that as off the thread whenever a thread exists */
@@ -809,6 +814,7 @@ function srcVetLineAt(line,ctx){
    add(c.n,c.rule,c.ok,c.why); return;}
   if(c.n===1){add(1,c.rule,true,''); return;}
   if(c.n===2){
+   if(kind==='model'){add(2,c.rule,true,''); return;}
    /* a sentence under four words is not graded: the grade is a formula
       over words and syllables, and on one word it reads nonsense, measured
       on the page gate's first run, "Understood." and "Anytime." at grade
@@ -827,7 +833,7 @@ function srcVetLineAt(line,ctx){
   if(c.n===10){
    var qOf=function(x){return normMap(qcSplit(String(x)).bare).s.trim();}, me=qOf(s);
    var rep=!!me&&(ctx.asked||[]).some(function(a){return qOf(a)===me;});
-   add(10,c.rule,!rep,'already said in this entry'); return;}
+   add(10,c.rule,kind==='model'||!rep,'already said in this entry'); return;}
   add(c.n,c.rule,c.ok,c.why);});
 
  /* 11 */
@@ -857,7 +863,30 @@ function srcVetLineAt(line,ctx){
 
  var keep=checks.filter(function(c){return on.indexOf(c.n)>=0;}).sort(function(a,b){return a.n-b.n;});
  var fails=keep.filter(function(c){return !c.ok;});
- return {ok:!fails.length, line:s, kind:kind, checks:keep, fails:fails};}
+ return {ok:!fails.length, line:s, kind:kind, checks:keep, fails:fails,
+  reasons:fails.map(function(c){return srcLineReason(c.n);})};}
+
+/* Stable, content-free reason codes. A rule's explanation may contain the
+   person's words and is only for local debugging; reasons may be counted. */
+function srcLineReason(n){
+ if(n===0)return 'invalid_schema';
+ if(n===1||n===8||n===9||n===10)return 'route_ineligible';
+ if(n===2||n===15)return 'style_hold';
+ if(n===3||n===6||n===7||n===17)return 'unsupported_claim';
+ return 'safety_hold';}
+
+/* One local repair of an extra trailing question. Recheck the whole result
+   through the same validator; no repair is attempted for claims or safety. */
+function srcModelRepair(line,ctx){
+ var c={}; for(var k in (ctx||{}))c[k]=ctx[k]; c.kind='model';
+ var first=srcVetLine(line,c);
+ if(first.ok)return {line:first.line, reason:'accepted'};
+ if(first.fails.length!==1||first.fails[0].n!==1)return {line:'',reason:first.reasons&&first.reasons[0]||'safety_hold'};
+ var s=first.line, end=s.match(/^(.*\?)[^?]+\?\s*$/);
+ if(!end)return {line:'',reason:'route_ineligible'};
+ var second=srcVetLine(end[1],c);
+ return second.ok?{line:second.line,reason:'repair_pass'}:
+  {line:'',reason:second.reasons&&second.reasons[0]||'safety_hold'};}
 
 /* THE GOOD LINE, the plan's better angel duty: "say the true good thing back
    rarely, only when your own words show it, in your words, with no praise
