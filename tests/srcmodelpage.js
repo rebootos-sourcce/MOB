@@ -560,6 +560,65 @@ const said = p => p.evaluate(() => window.__st.slice());
     ok(p.errs.length===0,'stream helper test has no page error');
     await p.cx.close();
   }
+  console.log('\n=== CR-06 pending and playing peer audio invalidation (synthetic media) ===');
+  {
+    const st={on:true,recovery:true};
+    const p=await open(browser,st);
+    await turn(p,'I felt frustrated when that happened.');
+    await p.evaluate(()=>document.querySelector('#srcmodelyes').click());
+    await p.evaluate(()=>srcModelSetSession(true));
+    st.reply={status:200,body:{version:2,identityVersion:'source-identity-1',conversationRevision:'conversation-recovery-1',text:'What happened next?',act:'say',left:41}};
+    await turn(p,'I felt frustrated when that happened.');
+    const result=await p.evaluate(async()=>{
+      const previousWant=ST_WANT_LISTEN,previousChat=STV.chat,oldReady=authVoiceStreamReady,oldStream=authVoiceStream,oldVoice=authVoice;
+      const out={};
+      try{
+        ST_WANT_LISTEN=true;STV.chat=true;
+        const row=SRC_CHAT[SRC_CHAT.length-1],ticket=srcPeerVoiceTicket(row);
+        out.current=!!(row&&row.mRecovery&&row.mq===row.q&&ticket&&srcPeerVoiceCurrent(ticket));
+        if(!out.current)return out;
+        let ready,stream=0,buffer=0;
+        authVoiceStreamReady=()=>new Promise(resolve=>{ready=resolve;});
+        authVoiceStream=async()=>{stream++;return {ok:false};};
+        authVoice=async()=>{buffer++;return {ok:false};};
+        const ctl=new AbortController();
+        SRC_VOICE.pendingAbort=ctl;SRC_VOICE.pendingPeer=ticket;
+        const pending=srcVoiceRequest(ticket.q,'peer_question',()=>srcPeerVoiceCurrent(ticket),ticket,{kind:'model'},ctl);
+        const before=SRC_VOICE.seq;
+        // The actual consent checkbox handler reaches model invalidation and peer reconciliation.
+        const toggle=document.querySelector('#srcmodelsession');
+        out.toggle=!!toggle&&toggle.checked;
+        if(!toggle)return out;
+        toggle.checked=false;toggle.dispatchEvent(new Event('change'));
+        out.revoked=ctl.signal.aborted&&SRC_VOICE.pendingPeer===null&&SRC_VOICE.pendingAbort===null&&SRC_VOICE.seq>before&&!srcPeerVoiceCurrent(ticket);
+        if(typeof ready!=='function')return out;
+        ready(true);const late=await pending;
+        out.noDispatch=late.cancelled===true&&stream===0&&buffer===0;
+        // Explicit interruption must stop and dispose the currently playing element
+        // and invalidate any pending synthesis, even if pause emits no event.
+        let paused=0,disposed=0,finished=0;
+        const interruption=new AbortController();
+        SRC_VOICE.el={pause(){paused++;},onended:null,onerror:null};
+        SRC_VOICE.playingPeer=ticket;SRC_VOICE.pendingPeer=ticket;SRC_VOICE.pendingAbort=interruption;
+        SRC_VOICE.dispose=()=>{disposed++;};SRC_VOICE.finish=()=>{finished++;};
+        srcVoiceCut();srcVoiceCut();
+        out.cut=paused===1&&disposed===1&&finished===1&&interruption.signal.aborted&&SRC_VOICE.el===null&&SRC_VOICE.playingPeer===null&&SRC_VOICE.pendingPeer===null;
+        return out;
+      }finally{
+        ST_WANT_LISTEN=previousWant;STV.chat=previousChat;
+        authVoiceStreamReady=oldReady;authVoiceStream=oldStream;authVoice=oldVoice;
+        srcVoiceStop();srcVoiceCancelPending();
+      }
+    });
+    ok(result.current,'real accepted peer row has a current voice ticket');
+    ok(result.toggle,'the session consent control was on before revocation');
+    ok(result.revoked,'session checkbox revocation cancels pending voice and invalidates its ticket');
+    ok(result.noDispatch,'late stream capability cannot send stream or buffered synthesis after revocation');
+    ok(result.cut,'explicit cut aborts pending and stops/disposes playing media exactly once');
+    ok(posts(st).length===1,'audio cancellation never retries the written model request');
+    ok(p.errs.length===0,'audio invalidation test has no page error: '+p.errs.join(' | '));
+    await p.cx.close();
+  }
   await browser.close();
   console.log('\n' + (n - fails.length) + ' passed, ' + fails.length + ' failed');
   process.exit(fails.length ? 1 : 0);
