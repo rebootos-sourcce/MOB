@@ -825,16 +825,23 @@ var QR_JOURNEY=null;
    parseStory's own srcSafe gate already empties imprints on unsafe text, so
    nothing here re-checks safety a second time against a different box. */
 function qrFoundFromText(text){
- /* a plain trim, not qrPlain: this is a live preview read, not the
-    submission boundary (qrGo still calls qrPlain on the actual Go press),
-    and qrPlain sits above where a test harness may slice this file from
-    (panelCode in tests/quick-release-plan.js starts at QUICK_RELEASE_ENABLED),
-    so this stays self contained inside that same slice. parseStory and BY
-    are guarded the same way qrGoReady already guards qrSafetyCheck and
-    friends: an isolated probe of the panel's own markup, with none of the
-    sniffer loaded, reads an empty box rather than throwing. */
- var t=typeof text==='string'?text.trim():'';
- if(!t||t.length>1200||typeof parseStory!=='function'||typeof BY==='undefined')return [];
+ /* qrPlain, the same read the actual Go press checks, 7 December, P0. A
+    plain trim here and a strict qrPlain at the real boundary let the two
+    disagree: a stray control, format or surrogate character, the kind some
+    dictation and autocorrect paths insert and a person never sees, still
+    reads as a feeling word to a loose trim, so the button lit up here and
+    Go, checking the same text with qrPlain, found nothing to work with and
+    refused with qrStartSay('input') on the very press that looked ready.
+    One reading, used here and at the boundary, closes that gap; qrPlain
+    already lived above where a test harness slices this file from
+    (panelCode in tests/quick-release-plan.js starts at QUICK_RELEASE_ENABLED)
+    and is spliced into that sandbox the same way meterBudget already is.
+    parseStory and BY are guarded the same way qrGoReady already guards
+    qrSafetyCheck and friends: an isolated probe of the panel's own markup,
+    with none of the sniffer loaded, reads an empty box rather than
+    throwing. */
+ var t=qrPlain(text,1200);
+ if(!t||typeof parseStory!=='function'||typeof BY==='undefined')return [];
  var p=parseStory(t), found=[];
  p.imprints.forEach(function(im){var n=BY[im.node]; if(n&&n.cf&&found.indexOf(n)<0)found.push(n);});
  return found;
@@ -869,9 +876,14 @@ function qrGoReady(profile,n,text){
  if(!b.allow||!(b.left>0))return {ok:false,why:'No patterns left in your allowance.'};
  if(!(n>0)){
   /* NOTHING TYPED YET IS NOT A REFUSAL, 6 December. An empty box earns no
-     printed reason; the box itself, empty, says it. */
-  var t=typeof text==='string'?text.trim():'';
-  if(!t)return {ok:false,why:''};
+     printed reason; the box itself, empty, says it. raw, a plain trim,
+     decides only that: it is never what decides whether the words
+     underneath are usable, which is qrPlain's question, 7 December, the
+     same one qrFoundFromText above and the real Go press both ask. */
+  var raw=typeof text==='string'?text.trim():'';
+  if(!raw)return {ok:false,why:''};
+  var t=qrPlain(text,1200);
+  if(!t)return {ok:false,why:'That text has a character Quick Release cannot read. Try retyping it.'};
   if(typeof srcSafe==='function'&&(srcSafe(t)||srcSafe(t.normalize('NFKC'))))
    return {ok:false,why:qrStartSay('safety-route')};
   return {ok:false,why:'Nothing here names what Quick Release reads yet. Regular Release is still available below.'};

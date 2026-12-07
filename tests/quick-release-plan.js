@@ -116,7 +116,7 @@ const qr=read('atuned_src/ui/quickrelease.js'),story=read('atuned_src/ui/storyui
    panel that reads them (4 December). The fixture sets the flag itself, so
    these checks hold whichever value the build ships. */
 const panelCode=qr.slice(qr.indexOf('var QUICK_RELEASE_ENABLED='));
-const panel=new Function(get(schema,'meterBudget','allow:a};}')+'\n'+get(src,'relPer',"return t?t.per:'';}")+'\n'+panelCode+'\n'+[
+const panel=new Function(get(schema,'meterBudget','allow:a};}')+'\n'+get(src,'relPer',"return t?t.per:'';}")+'\n'+get(qr,'qrPlain','return t?t:null;\n}')+'\n'+panelCode+'\n'+[
  "var RUN_MAX=25, PLAN_BY={free:{per:'week'},one:{per:'month'},two:{per:'month'}}, p={meter:{unique:[]}}, allowance={source:'one',left:400};",
  "function meterGiftAt(){return null;} function planAllowance(){return allowance;}",
  "function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;');}",
@@ -192,7 +192,7 @@ ok('the row sits at the tap floor, select, box and switch alike',
 const knownBad=(profile,n)=>n>0?{ok:true,why:''}:{ok:false,why:''};
 ok('known bad: the pre-fix gate cannot tell real unreachable words from an empty box',
  knownBad({meter:{unique:[]}},0).why===''&&knownBad({meter:{unique:[]}},0).why===knownBad({meter:{unique:[]}},0).why);
-const gateHarness=new Function(panelCode+'\n'+[
+const gateHarness=new Function(get(qr,'qrPlain','return t?t:null;\n}')+'\n'+panelCode+'\n'+[
  "var trips='kills itself'; function srcSafe(t){return typeof t==='string'&&t.toLowerCase().indexOf(trips)>=0;}",
  "function qrSafetyCheck(){} function qrRuleReviewer(){} function qrCompose(){}",
  "function qrSettle(){} function qrUsage(){} function pSaveSnap(){}",
@@ -220,4 +220,39 @@ ok('a real find still wins over any text-based reading: n>0 is always ready rega
  gateHarness.ready(prof,3,'if this kills itself I want it gone').ok&&gateHarness.ready(prof,3,'if this kills itself I want it gone').why==='');
 ok('every other refusal ahead of the text check is untouched: no profile still names itself first',
  gateHarness.ready(null,0,'work stress').why==='Open your own profile to use Quick Release.');
+
+/* P0, 7 December, second half: the button and the real Go press must read
+   the same text the same way. Before this, qrFoundFromText and the n===0
+   branch of qrGoReady both did a plain trim while the real boundary
+   (qrPrepare, inside qrGo) called the stricter qrPlain, so a stray control,
+   format or surrogate character, invisible to a person and inserted by some
+   dictation and autocorrect paths, could still read as a feeling word here,
+   lighting the button, while the real press read nothing usable and failed
+   silently with qrStartSay('input'): the button looked ready and was not.
+   KNOWN BAD FIRST: the exact mismatch this reproduced, between a loose trim
+   and the real qrPlain gate, on a real invisible character. */
+const SOFT_HYPHEN=String.fromCharCode(0xAD);
+const realQrPlain=new Function(get(qr,'qrPlain','return t?t:null;\n}')+'\nreturn qrPlain;')();
+ok('known bad: a loose trim calls real words usable where qrPlain, the real boundary, refuses them',
+ ('worried about snakes'+SOFT_HYPHEN).trim().length>0 && realQrPlain('worried about snakes'+SOFT_HYPHEN,1200)===null);
+const foundHarness=new Function(get(qr,'qrPlain','return t?t:null;\n}')+'\n'+panelCode+'\n'+[
+ "var trips='kills itself'; function srcSafe(t){return typeof t==='string'&&t.toLowerCase().indexOf(trips)>=0;}",
+ "function qrSafetyCheck(){} function qrRuleReviewer(){} function qrCompose(){}",
+ "function qrSettle(){} function qrUsage(){} function pSaveSnap(){}",
+ "function meterBudget(p){return {allow:true,left:100};}",
+ "function parseStory(t){return {imprints:/worried|anxious|kills itself/i.test(t)?[{node:1}]:[]};}",
+ "var BY={1:{i:1,cf:'fixture'}};",
+ "return {ready:qrGoReady,found:qrFoundFromText};"
+].join('\n'))();
+ok('qrFoundFromText reads an invisible character the same way the real submission boundary does: nothing',
+ foundHarness.found('worried about snakes'+SOFT_HYPHEN).length===0);
+ok('the panel never lights up on text the real press would refuse: n stays 0 so Go stays disabled',
+ foundHarness.ready(prof,foundHarness.found('worried about snakes'+SOFT_HYPHEN).length,'worried about snakes'+SOFT_HYPHEN).ok===false);
+ok('that refusal says the character is the problem, not silence and not the no-match line',
+ foundHarness.ready(prof,0,'worried about snakes'+SOFT_HYPHEN).why==='That text has a character Quick Release cannot read. Try retyping it.');
+ok('an actually empty box is still silent, never the new character message',
+ foundHarness.ready(prof,0,'').why===''&&foundHarness.ready(prof,0,'   ').why==='');
+ok('the same visible words with no stray character still match, exactly as before',
+ foundHarness.found('worried about snakes').length===1
+ &&foundHarness.ready(prof,1,'worried about snakes').ok);
 console.log(passed+' passed, 0 failed');
