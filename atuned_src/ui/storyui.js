@@ -2499,12 +2499,12 @@ function srcLineTallySay(){
    why srcPaint prints it only while the box is open and never under the face.
    No bubble and no thread: the 10 November rulings against a chat window and
    a speech bubble are not what he reversed, the silence is. */
-function srcReplyHtml(line,kind){
+function srcReplyHtml(line,kind,modelContext){
  if(!line)return '';
  /* the exit's own lock, Stage 5: the reply was picked from lines that
     passed (srcChatCur), and an ask was built through srcVet, and this is
     the last read before it prints, so nothing reaches the screen around it */
- if(!srcLineOk(line,srcTalkCtx({kind:kind||'talk'})))return '';
+ if(!srcLineOk(line,modelContext||srcTalkCtx({kind:kind||'talk'})))return '';
  /* no aria-live here: #srcsay already says the same line to a screen
     reader, and two live regions would read every turn twice */
  return '<p class="src-reply src-ai" id="srcreply">'+srcMark()+'<span class="src-ai-t">'+esc(line)+'</span></p>';}
@@ -3332,7 +3332,7 @@ function srcPaint(){
     line and the verdict rows there, as ruled on 10 November), and in the Full
     Dashboard they print beside it, as 16 November ruled. */
  var reply=(STV.typed&&ST_TEXT.trim()&&turn.move!=='safe')?
-  srcReplyHtml(cur?srcRowSay(cur):(turn.move==='ask'?ask:''),cur&&cur.mv2?'model':'talk'):'';
+  srcReplyHtml(cur?srcRowSay(cur):(turn.move==='ask'?ask:''),cur&&cur.mv2?'model':'talk',cur&&cur.mCtx):'';
  /* NOTHING PRINTS UNDER THE CIRCLE WHILE THE BOX IS SHUT, 17 November, his
     words, on the reply standing under the face on the Dashboard with Talk on
     and the box closed: "You're still having text show up on the source AI
@@ -4039,7 +4039,7 @@ function srcModelProbe(force){
   SRC_MODEL.state='unknown';SRC_MODEL.on=null;}
  if(!force&&(SRC_MODEL.state==='ready'||SRC_MODEL.state==='configured-off'||
   SRC_MODEL.state==='incompatible'||SRC_MODEL.state==='capped')&&
-  !(SRC_MODEL.state==='ready'&&Date.now()-SRC_MODEL.probeAt>=300000))return;
+  !(SRC_MODEL.state!=='capped'&&Date.now()-SRC_MODEL.probeAt>=300000))return;
  if(!force&&Date.now()<SRC_MODEL.retryAt)return;
  if(SRC_MODEL.pending)srcModelInvalidate();
  SRC_MODEL.asking=true;
@@ -4140,7 +4140,7 @@ function srcModelKindRow(turn,cur){return srcModelKind(srcModelRowFacts(turn,cur
 function srcModelCarry(from,to){
  if(!from.mt)return;
  to.mt=from.mt; to.mp=from.mp; to.mk=from.mk; to.mv2=from.mv2;
- to.mg=from.mg;to.mRecovery=from.mRecovery;to.mCancelled=from.mCancelled;to.mHistory=from.mHistory;to.mGuide=from.mGuide;
+ to.mg=from.mg;to.mRecovery=from.mRecovery;to.mCancelled=from.mCancelled;to.mHistory=from.mHistory;to.mGuide=from.mGuide;to.mCtx=from.mCtx;
  if(from.mq){to.tq=to.q; to.q=from.mq; to.mq=from.mq;}}
 /* what the row shows and says: nothing while its written reply is coming */
 function srcRowSay(cur){if(cur&&!cur.mp&&cur.q)srcTimingMark('approvedText');return cur&&!cur.mp?cur.q:'';}
@@ -4184,6 +4184,10 @@ function srcModelAsk(cur,kind,turn,plan){
  cur.mRecovery=recovery;cur.mHistory=!!cur.historyGrant;
  cur.mGuide=recovery&&turn&&turn.move==='ask'?{why:turn.why,seat:turn.seat}:null;
  var recent=ticket.scopeSession?srcTalkRecent(SRC_CHAT,cur,who,undefined,user,SRC_FROM):[];
+ // The reply can cite only user evidence actually in its approved context.
+ // Earlier model statements are dialogue, never independently verified facts.
+ if(recovery){ticket.evidenceText=recent.filter(function(r){return r.speaker==='them';}).map(function(r){return r.text;}).concat([sent.text]).join('\n');
+  ticket.evidenceLast=sent.text;}
  var call=useV2?
   authTalk2(sent.text,plan.act,recent,controller.signal,ticket.by,recovery?plan.revision:undefined):
   authTalk(sent.text,kind,controller.signal,ticket.by);
@@ -4214,7 +4218,7 @@ function srcModelLand(ticket,mt,r){
   SRC_MODEL.on=false;SRC_MODEL.by='';SRC_MODEL.state='consent-required';
   srcModelInvalidate();srcModelTell('provider',SRC_MODEL_SAY.provider);}
  else if(!r.ok&&r.code!=='cancelled')srcModelTell('upstream',SRC_MODEL_SAY.upstream);
- var line=r.ok?srcModelTake(r.line,row.mRecovery):'';
+ var line=r.ok&&(!row.mRecovery||r.conversationRevision===SRC_TALK_RECOVERY_REVISION)?srcModelTake(r.line,row.mRecovery):'';
  if(r.ok&&!line){srcModelReason('invalid_schema');srcModelTell('upstream',SRC_MODEL_SAY.upstream);}
  if(line&&current){
   /* THE KIND'S SHAPE, before the door. A lead is the model's words then
@@ -4227,12 +4231,15 @@ function srcModelLand(ticket,mt,r){
   /* THE STAGE 5 DOOR, the same one every marked line goes through, read
      against the same context the offline reply is (srcTalkCtx), and the
      whole line, joined, is what is read */
-  var ctx=srcTalkCtx({kind:r.version===2?'model':'talk'});
+  var ctx=row.mRecovery?{kind:'model',text:ticket.evidenceText||'',last:ticket.evidenceLast||'',
+   ledger:evLedger(ticket.evidenceText||'',[],{}),asked:srcSaidBefore(),passed:SRC_PASSED}:
+   srcTalkCtx({kind:r.version===2?'model':'talk'});
   var repaired=line?(r.version===2?srcModelRepair(line,ctx):
    {line:srcLineOk(line,ctx)?line:'',reason:'safety_hold'}):{line:'',reason:'invalid_schema'};
   if(repaired.line&&srcLineOk(repaired.line,ctx)){
    row.tq=row.q; row.q=repaired.line; row.mq=repaired.line;row.mg=ticket.generation;
    row.mv2=r.version===2;
+   if(row.mRecovery)row.mCtx=ctx;
    srcTimingMark('approvedText');
    srcModelReason(repaired.reason);}
   else{srcModelReason(repaired.reason);srcModelTell('held',SRC_MODEL_SAY.held);}}
@@ -4244,7 +4251,7 @@ function srcModelLand(ticket,mt,r){
  srcPaint();
  /* spoken now, the line on the screen, where the offline line would have
     been spoken the moment the row was noted */
- if(ST_WANT_LISTEN&&!STV.typed){var t2=srcPeerVoiceTicket(row); if(t2)stSrcSpeak(row.q,{historyGrant:row.historyGrant,peerTicket:t2,kind:row.mv2?'model':'talk'});}}
+ if(ST_WANT_LISTEN&&!STV.typed){var t2=srcPeerVoiceTicket(row); if(t2)stSrcSpeak(row.q,{historyGrant:row.historyGrant,peerTicket:t2,kind:row.mv2?'model':'talk',modelContext:row.mCtx});}}
 /* A TURN LANDS. The reply joins the entry on its own line, see the block
    above for why a newline and why the trailing spaces go, and the page
    reads it the way a key in the box is read: parse, then stRefresh, which
@@ -7720,8 +7727,8 @@ function stSrcSpeak(line,o){
     read: under it, or with force (the crisis line, srcPaint), the line is
     spoken straight, because a fault in the check may only ever silence
     Source AI, never the door to help. */
- if(!o.force&&!stSafe()&&!srcLineOk(text,o.kind==='model'?srcTalkCtx({kind:'model'}):
-  o.kind&&o.kind!=='talk'?{kind:o.kind}:srcTalkCtx())){ fin(false); return; }
+ if(!o.force&&!stSafe()&&!srcLineOk(text,o.modelContext||(o.kind==='model'?srcTalkCtx({kind:'model'}):
+  o.kind&&o.kind!=='talk'?{kind:o.kind}:srcTalkCtx()))){ fin(false); return; }
  /* a press with no line given speaks what srcSayNow chose: if that was the
     opener and the voice never plays it, the next press may say it again,
     and every other line it chose is remembered so it is not said twice
