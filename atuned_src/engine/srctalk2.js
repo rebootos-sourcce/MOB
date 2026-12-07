@@ -74,7 +74,7 @@ var SRC_TALK_RECENT_MAX=8, SRC_TALK_RECOVERY_REVISION='conversation-recovery-1';
    an empty line, or one srcModelStrip could not turn into text. */
 function srcTalkTurn(row,who){
  // Never serialize a provisional or local-history-derived reply.
- if(!row||row.mp||row.historyGrant||row.hs||row.mHistory)return null;
+ if(!row||row.mp||row.mCancelled||row.historyGrant||row.hs||row.mHistory)return null;
  var speaker=row.w==='me'?'them':row.w==='src'?'me':null;
  var raw=row.w==='me'?row.t:row.q;
  if(!speaker||typeof raw!=='string'||!raw.trim())return null;
