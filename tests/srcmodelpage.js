@@ -434,6 +434,7 @@ const said = p => p.evaluate(() => window.__st.slice());
     await p.evaluate(() => srcModelProbe(true));
     ok(await p.evaluate(() => SRC_MODEL.state === 'incompatible'), 'old Worker cannot enforce provider-bound consent');
     ok(gets(st).length === prior + 2, 'version negotiation checks v2 then falls back to v1 once');
+    ok(posts(st).length === 0, 'an old Worker receives no billable request from the new client');
     st.v2old = false;
     st.probe = { status: 200, body: { version:2, v1:{state:'configured-off'}, provider:null } };
     await p.evaluate(() => srcModelProbe(true));
