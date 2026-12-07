@@ -176,4 +176,48 @@ ok('the row sits at the tap floor, select, box and switch alike',
  sheet.includes('.qr-panel .qr-controls.st-fields .st-fld select{')&&/\.qr-panel \.qr-controls\.st-fields \.st-fld select\{[^}]*height:44px/.test(sheet)
  &&sheet.includes('.qr-panel .qr-controls.st-fields .st-fld input{min-height:44px;height:44px}')
  &&sheet.includes('.qr-panel .qr-controls.st-fields .st-relsws .ac-row{min-height:44px;height:44px}'));
+
+/* P0, 7 December: typed words that reach no address are not the same as an
+   untouched box. Before this, qrGoReady(profile,0) returned the same empty
+   why whatever put n at zero, so a crisis entry (which parseStory already
+   reads as naming no feeling at all, engine/sniff.js's own 17 October
+   change) and a blank textarea produced the identical dead, silent button,
+   and qrStartSay's own 'safety-route' line, already written for exactly
+   this text, was unreachable because a disabled button is never pressed.
+   KNOWN BAD FIRST: the exact two-argument call this file's own gate calls
+   used before this round. */
+/* KNOWN BAD FIRST: the exact pre-fix behavior, reconstructed here rather
+   than called (the real function now requires the text argument to say
+   anything), so it is checked once, explicitly, before the real gate below. */
+const knownBad=(profile,n)=>n>0?{ok:true,why:''}:{ok:false,why:''};
+ok('known bad: the pre-fix gate cannot tell real unreachable words from an empty box',
+ knownBad({meter:{unique:[]}},0).why===''&&knownBad({meter:{unique:[]}},0).why===knownBad({meter:{unique:[]}},0).why);
+const gateHarness=new Function(panelCode+'\n'+[
+ "var trips='kills itself'; function srcSafe(t){return typeof t==='string'&&t.toLowerCase().indexOf(trips)>=0;}",
+ "function qrSafetyCheck(){} function qrRuleReviewer(){} function qrCompose(){}",
+ "function qrSettle(){} function qrUsage(){} function pSaveSnap(){}",
+ "function meterBudget(p){return {allow:true,left:100};}",
+ "return {ready:qrGoReady,setTrip:w=>trips=w};"
+].join('\n'))();
+const prof={meter:{unique:[]}};
+ok('an untouched box still earns no note',gateHarness.ready(prof,0,'').why===''&&!gateHarness.ready(prof,0,'').ok);
+ok('an untouched box is the same for undefined and whitespace text',gateHarness.ready(prof,0).why===''&&gateHarness.ready(prof,0,'   ').why==='');
+ok('words that trip the safety reader get the already-written safety-route line, not silence',
+ gateHarness.ready(prof,0,'if this kills itself I want it gone').why==='Quick Release does not run on these words. Regular Release is still available below.'
+ &&!gateHarness.ready(prof,0,'if this kills itself I want it gone').ok);
+/* fullwidth letters and the ideographic space both fold back to plain ascii
+   under NFKC and nothing else here does, so this text only trips the safety
+   reader on its normalized form, never its raw one. */
+const fw=s=>s.split('').map(c=>c===' '?'　':String.fromCharCode(0xFEE0+c.charCodeAt(0))).join('');
+ok('the normalized form is checked too, the same guard qrPrepare already applies',
+ gateHarness.ready(prof,0,fw('kills itself')).why==='Quick Release does not run on these words. Regular Release is still available below.');
+ok('real, safe words that simply reach no address get a plain reason, never the safety wording',
+ gateHarness.ready(prof,0,'work stress').why==='Nothing here names what Quick Release reads yet. Regular Release is still available below.');
+gateHarness.setTrip('xyz-never-matches');
+ok('the same words earn the plain reason once they no longer trip the safety reader',
+ gateHarness.ready(prof,0,'if this kills itself I want it gone').why==='Nothing here names what Quick Release reads yet. Regular Release is still available below.');
+ok('a real find still wins over any text-based reading: n>0 is always ready regardless of the words',
+ gateHarness.ready(prof,3,'if this kills itself I want it gone').ok&&gateHarness.ready(prof,3,'if this kills itself I want it gone').why==='');
+ok('every other refusal ahead of the text check is untouched: no profile still names itself first',
+ gateHarness.ready(null,0,'work stress').why==='Open your own profile to use Quick Release.');
 console.log(passed+' passed, 0 failed');

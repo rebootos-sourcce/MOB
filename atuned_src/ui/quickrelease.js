@@ -842,8 +842,23 @@ function qrFoundFromText(text){
 /* whether Go may be pressed, and why not. n is how many addresses the
    typed words reach. why is shown in the panel when ok is false and why is
    not empty; an empty why (nothing typed yet) earns no note, his own
-   instruction, 6 December: "get rid of that tick an address to release." */
-function qrGoReady(profile,n){
+   instruction, 6 December: "get rid of that tick an address to release."
+
+   TYPED WORDS THAT REACH NOTHING ARE NOT THE SAME AS AN EMPTY BOX, 7
+   December, P0. Before this, n===0 printed the same empty why whether the
+   box was untouched or carried real words Quick Release could not use,
+   crisis words among them: parseStory already reads an unsafe entry as one
+   that named no feeling at all (engine/sniff.js's own documented 17 October
+   change, so a crisis sentence and a blank box produced the identical dead
+   button, in silence, with no route anywhere. qrStartSay's own
+   'safety-route' line already existed for exactly this text, written and
+   tested, and was unreachable from the panel because the button can never
+   be pressed while disabled. This reads text is now passed in so a real,
+   non-empty, non-working entry gets that line, or a plain one when the
+   words simply named nothing Quick Release recognizes, instead of nothing
+   at all. The button stays disabled either way: there is still no address
+   to release, so there is still nothing Go can do. */
+function qrGoReady(profile,n,text){
  if(!QUICK_RELEASE_ENABLED)return {ok:false,why:'Not available yet. Regular Release is still available below.'};
  if(typeof qrSafetyCheck!=='function'||typeof qrRuleReviewer!=='function'||typeof qrCompose!=='function')
   return {ok:false,why:'Quick Release review is not available. Regular Release is still available below.'};
@@ -852,9 +867,15 @@ function qrGoReady(profile,n){
  if(!profile||(typeof showOnly==='function'&&showOnly()))return {ok:false,why:'Open your own profile to use Quick Release.'};
  var b=meterBudget(profile);
  if(!b.allow||!(b.left>0))return {ok:false,why:'No patterns left in your allowance.'};
- /* NOTHING TYPED YET IS NOT A REFUSAL, 6 December. An empty box earns no
-    printed reason; the box itself, empty, says it. */
- if(!(n>0))return {ok:false,why:''};
+ if(!(n>0)){
+  /* NOTHING TYPED YET IS NOT A REFUSAL, 6 December. An empty box earns no
+     printed reason; the box itself, empty, says it. */
+  var t=typeof text==='string'?text.trim():'';
+  if(!t)return {ok:false,why:''};
+  if(typeof srcSafe==='function'&&(srcSafe(t)||srcSafe(t.normalize('NFKC'))))
+   return {ok:false,why:qrStartSay('safety-route')};
+  return {ok:false,why:'Nothing here names what Quick Release reads yet. Regular Release is still available below.'};
+ }
  return {ok:true,why:''};}
 /* lines said per half, read off the acknowledged count the way relCounts
    reads the ordinary walker: each plan key said dose times, in plan order */
@@ -987,7 +1008,7 @@ function qrAllSaid(profile,pick){
  return !!(pick&&pick.length)&&pick.every(function(n){
   return CHAN.every(function(c){return meterNext(profile,n.i,c[0]+c[2])<0;});});}
 function qrGo(text,ids,limit){
- var ready=qrGoReady(CURP,(ids||[]).length);
+ var ready=qrGoReady(CURP,(ids||[]).length,text);
  if(!ready.ok){status(ready.why,'fail');return Promise.resolve(qrFail('not-ready'));}
  var t=qrPlain(text,1200);
  if(!t){status(qrStartSay('input'),'fail');return Promise.resolve(qrFail('input'));}
@@ -1076,7 +1097,7 @@ function qrPanelGiftHtml(profile,limit){
    shape does not throw; it is simply unused now. */
 function qrPanelHtml(profile,limit,n,draft){
  limit=qrPanelLimit(limit);
- var g=qrGoReady(profile,qrFoundFromText(draft).length), off=g.ok?'':' disabled',
+ var g=qrGoReady(profile,qrFoundFromText(draft).length,draft), off=g.ok?'':' disabled',
   said=(!g.ok&&g.why)?' aria-describedby="qr-unavailable"':'';
  return '<section class="qr-panel" aria-label="Quick Release">'
   /* A SECTION HEADER, NOT A SECOND BUTTON LABEL, Imprints pass, 4 December.
@@ -1134,7 +1155,7 @@ function qrPanelBind(host,readProfile,readIds){
     on every keystroke, through the exact same qrGoReady the first paint
     used, so the two can never disagree. */
  if(go&&box)box.oninput=function(){
-  var g=qrGoReady(readProfile(),qrFoundFromText(box.value).length);
+  var g=qrGoReady(readProfile(),qrFoundFromText(box.value).length,box.value);
   go.disabled=!g.ok;
   if(g.ok||!g.why){
    if(unavail){unavail.remove();unavail=null;}
