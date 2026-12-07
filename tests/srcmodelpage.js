@@ -55,7 +55,7 @@ const booted = async p => {
   await p.waitForTimeout(120); };
 
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization, content-type', 'access-control-allow-methods': 'GET, POST, OPTIONS' };
-const TALK = /\.workers\.dev\/(?:v1\/talk(?:\/reply)?|v2\/talk\/capabilities)$/;
+const TALK = /\.workers\.dev\/(?:v1\/talk(?:\/reply)?|v2\/talk\/(?:capabilities|reply))$/;
 const MODEL_LINE = 'Your jaw was tight all morning.';
 
 /* THE FAKE SERVER. state.on says what GET answers; state.reply is what POST
