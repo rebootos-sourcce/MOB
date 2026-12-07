@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4258 f65975fa 2026-12-07 06:33"><head><meta charset="utf-8">
+<html lang="en" data-build="v4261 a76e0026 2026-12-07 06:39"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -131673,7 +131673,7 @@ var INS_SEL=null, INS_PENDING=null, INS_PAGE=0, INS_KEY='', INS_OUT=null;
    next. INS_SUBS says how many screens each register took at this width, and
    INS_FLAT lists every screen in order, {reg, sub}, which is what back and
    forward walk. INS_FKEY is the last focus the harmonic hook was told. */
-var INS_SUB=0, INS_SUBS=[], INS_FLAT=[], INS_FKEY=null;
+var INS_SUB=0, INS_SUBS=[], INS_FLAT=[], INS_FKEY=null, INS_FTAB=null;
 /* which registers of this selection have been on screen, so the pager can
    draw a read one apart from one still ahead. In memory only, and keyed by
    the selection, so a new selection starts unread. */
@@ -132095,9 +132095,23 @@ function railInsight(r){
    implements it owns it; this file only says when. */
 function insFollow(sel,r){
  var k=sel?insSelKey(sel):'';
+ /* A TAB CHANGE IS ITS OWN BOUNDARY, 7 December, his words: "if I click off
+    the field page to the body page, the audio should stop... and pick up on
+    the body page." Before this, a tab change with the same focus key (the
+    common case: nothing picked on either page, or the same pattern picked
+    on both) fell into the branch below and only re-read the reading in
+    place, so two different pages of the same person's same field crossfade
+    silently into no audible change at all -- correct for "the reading did
+    not move," wrong for "I left the page." So the tab is checked first and
+    stop-and-restart, never a crossfade, on whichever branch follows: a hard
+    insHarmQuiet() first, since the old page's voices belong to a page that
+    is gone, then the normal follow/reread onto the new page's own reading. */
+ var tab=typeof S!=='undefined'?S.tab:null, tabChanged=INS_FTAB!==null&&tab!==INS_FTAB;
+ INS_FTAB=tab;
+ if(tabChanged&&typeof insHarmQuiet==='function')insHarmQuiet();
  /* the focus stayed but the reading under it may not have: a profile switch
     with nothing picked keeps k at '' (insHarmReread, ui/insharm.js) */
- if(k===INS_FKEY){if(typeof insHarmReread==='function')insHarmReread(r); return;}
+ if(k===INS_FKEY&&!tabChanged){if(typeof insHarmReread==='function')insHarmReread(r); return;}
  INS_FKEY=k;
  if(typeof insHarmFollow==='function')insHarmFollow(sel,r);
  /* THE FIELD ECHO, EXPERIMENT ONLY (R28, R35, 4 December brief): told on the
@@ -135619,5 +135633,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="010234747"></div>
+<div id="eof" hidden data-len="010235778"></div>
 </body></html>
