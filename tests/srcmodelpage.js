@@ -177,7 +177,8 @@ const said = p => p.evaluate(() => window.__st.slice());
     const p = await open(browser, st);
     await turn(p, 'My jaw was tight all morning.');
     const ask = await p.evaluate(() => { const e = document.querySelector('#srcmodelask'); return e ? e.textContent : ''; });
-    ok(/Anthropic/.test(ask) && /without your name/.test(ask), 'the one sentence names the company and the name: ' + JSON.stringify(ask));
+    ok(/Anthropic/.test(ask) && /your name removed/.test(ask) && /earlier entries stay here/.test(ask),
+      'the consent names the company, name removal and history boundary: ' + JSON.stringify(ask));
     ok(posts(st).length === 0, 'nothing is sent while the person has not answered: ' + posts(st).length);
     /* SEEN, NOT ONLY PRESENT. The first cut was in the document and hidden by
        the hero view's rule for #stsrc, and every check here passed because it
