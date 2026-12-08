@@ -747,6 +747,24 @@ const said = p => p.evaluate(() => window.__st.slice());
     ok(p.errs.length===0,'frame profile test has no page error: '+p.errs.join(' | '));
     await p.cx.close();
   }
+
+  console.log('\n=== CR-04 quote support survives repaint without crossing turn boundaries ===');
+  {
+    const p=await open(browser,{on:false});
+    const result=await p.evaluate(()=>{
+      const text='I was tired\nToday was better.';
+      const line='You said “tired today”.';
+      const shared={kind:'model',text,last:'Today was better.',ledger:evLedger(text,[],{}),asked:[],passed:false};
+      const contiguous=Object.assign({},shared,{evidenceTurns:[text]});
+      const split=Object.assign({},shared,{evidenceTurns:['I was tired','Today was better.']});
+      const first=srcLineOk(line,contiguous),second=srcLineOk(line,split);
+      return {first,second,again:srcLineOk(line,contiguous),rechecked:srcLineOk(line,split)};
+    });
+    ok(result.first&&result.again,'a supported quote remains eligible at the display and speech gate');
+    ok(!result.second&&!result.rechecked,'identical joined text with a different turn boundary cannot reuse a cached acceptance');
+    ok(p.errs.length===0,'evidence cache test has no page error: '+p.errs.join(' | '));
+    await p.cx.close();
+  }
   await browser.close();
   console.log('\n' + (n - fails.length) + ' passed, ' + fails.length + ' failed');
   process.exit(fails.length ? 1 : 0);
