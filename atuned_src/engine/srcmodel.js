@@ -253,12 +253,12 @@ function srcModelConsentSession(stored,by){
    paragraph, longer than a reply, or carrying back one of the brackets the
    strip put in, which would print "[name]" at a person. Nothing else in the
    words is changed: whether they may be shown is srcVetLine's to say. */
-function srcModelTake(raw){
+function srcModelTake(raw,recovery){
  var s=typeof raw==='string'?raw.trim():'';
  var q=s.match(/^["“‘'](.*)["”’']$/);
  if(q)s=q[1].trim();
  s=s.replace(/\s*[\u2014\u2013]\s*/g,', ').replace(/\s+-\s+/g,', ');
- if(!s||/[\r\n]/.test(s)||s.length>SRC_MODEL_MAX_REPLY||/\[[a-z]+\]/i.test(s))return '';
+ if(!s||/[\r\n]/.test(s)||s.length>(recovery?SRC_MODEL_MAX_TURN:SRC_MODEL_MAX_REPLY)||/\[[a-z]+\]/i.test(s))return '';
  return s;}
 
 /* THE WORDS A PERSON READS ABOUT IT. One plain sentence before the first

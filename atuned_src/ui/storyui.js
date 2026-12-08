@@ -1280,7 +1280,7 @@ function stUniSync(r){
  var hello=document.getElementById('sthello');
  if(hello)hello.hidden=!!loaded;
  if(loaded){
-  if(typeof uniMount==='function'){uniMount(un); uniApply(ST_PARSED);
+  if(typeof uniMount==='function'){uniMount(un); uniApply(ST_PARSED,seen);
    /* his words, "off... also off of the conversation screens" -- the
       same off switch the boot uses, 12 November. */
    try{window.Uni.setFollow(false);}catch(e){}}}
@@ -2499,12 +2499,12 @@ function srcLineTallySay(){
    why srcPaint prints it only while the box is open and never under the face.
    No bubble and no thread: the 10 November rulings against a chat window and
    a speech bubble are not what he reversed, the silence is. */
-function srcReplyHtml(line,kind){
+function srcReplyHtml(line,kind,modelContext){
  if(!line)return '';
  /* the exit's own lock, Stage 5: the reply was picked from lines that
     passed (srcChatCur), and an ask was built through srcVet, and this is
     the last read before it prints, so nothing reaches the screen around it */
- if(!srcLineOk(line,srcTalkCtx({kind:kind||'talk'})))return '';
+ if(!srcLineOk(line,modelContext||srcTalkCtx({kind:kind||'talk'})))return '';
  /* no aria-live here: #srcsay already says the same line to a screen
     reader, and two live regions would read every turn twice */
  return '<p class="src-reply src-ai" id="srcreply">'+srcMark()+'<span class="src-ai-t">'+esc(line)+'</span></p>';}
@@ -3091,9 +3091,12 @@ function srcPaint(){
     render there and not on every key here, which is cheaper, and the lock
     below has nothing of its own left to put on the beat. */
  var o='';
+ // Decide negotiated V2 eligibility independently of the fallback wording.
+ var recoveryPlan=STV.chat&&SRC_MODEL.recoveryReady?
+  srcConversationRoute('journal','',{facts:srcModelRowFacts(turn,null)}):null;
  var ask=turn.move==='ask'?srcAskVetted(turn,heard):'';
- /* an ask on screen is a question asked, 20.H5: its why and its seat */
- if(turn.move==='ask')srcLog(turn.why,turn.seat);
+ /* Do not record a suggested guided question that the autonomous reply replaces. */
+ if(turn.move==='ask'&&!(recoveryPlan&&recoveryPlan.modelEligible))srcLog(turn.why,turn.seat);
  /* THE QUESTION, AND THE TWO PRESSES THAT CHANGE IT, ON THE RIGHT. Round LT,
     his words: "The cycle a new question needs to go on the right hand side.
     Then you need to be another button next to it that makes it dynamic."
@@ -3183,6 +3186,8 @@ function srcPaint(){
     Typed words there become a turn when the next spoken one lands, which
     syncs first (srcTurnCommit), or at Commit. */
  if(STV.chat&&turn.move!=='safe'){cur=srcChatCur(turn,heard,q,ask); fresh=srcChatNote(cur);
+  // All consumers must read the accepted row, not the discarded fallback.
+  if(!fresh&&SRC_CHAT.length&&SRC_CHAT[SRC_CHAT.length-1].mRecovery)cur=SRC_CHAT[SRC_CHAT.length-1];
   srcVoiceReconcilePeer();
   /* EVERY REPLY SPOKEN, BOTH WAYS IN. REVERSES 11 November. Ruled 13
      November, his words: "it needs to do speech to speech, text to
@@ -3207,7 +3212,9 @@ function srcPaint(){
      lands (srcModelLand); the probe that learns whether the server is on
      is asked here, at the first turn, and never before anything is said */
   if(fresh&&STV.chat)srcModelProbe();
-  var toModel=fresh&&!srcModelWhyNotRow(turn,cur)&&srcModelAsk(cur,srcModelKindRow(turn,cur),turn);
+  var modelPlan=recoveryPlan||srcConversationRoute('journal','',{facts:srcModelRowFacts(turn,cur)});
+  var toModel=fresh&&modelPlan.modelEligible&&srcModelAsk(cur,modelPlan.recovery?modelPlan.act:srcModelKindRow(turn,cur),turn,modelPlan);
+  if(fresh&&!toModel&&recoveryPlan&&recoveryPlan.modelEligible&&turn.move==='ask')srcLog(turn.why,turn.seat);
   if(fresh&&!toModel&&ST_WANT_LISTEN&&!STV.typed){var ticket=srcPeerVoiceTicket(cur); if(ticket)stSrcSpeak(cur.q,{historyGrant:cur.historyGrant,peerTicket:ticket});}
   o=srcThread(turn,heard,cur,acts,why);}
  /* SAFE, TALKING: THE PERSON'S OWN WORDS STAY ON THE PAGE, 3 November. The
@@ -3325,7 +3332,7 @@ function srcPaint(){
     line and the verdict rows there, as ruled on 10 November), and in the Full
     Dashboard they print beside it, as 16 November ruled. */
  var reply=(STV.typed&&ST_TEXT.trim()&&turn.move!=='safe')?
-  srcReplyHtml(cur?srcRowSay(cur):(turn.move==='ask'?ask:''),cur&&cur.mv2?'model':'talk'):'';
+  srcReplyHtml(cur?srcRowSay(cur):(turn.move==='ask'?ask:''),cur&&cur.mv2?'model':'talk',cur&&cur.mCtx):'';
  /* NOTHING PRINTS UNDER THE CIRCLE WHILE THE BOX IS SHUT, 17 November, his
     words, on the reply standing under the face on the Dashboard with Talk on
     and the box closed: "You're still having text show up on the source AI
@@ -3387,7 +3394,7 @@ function srcPaint(){
  var said=turn.move==='safe'?safeSay:turn.move==='open'?q:(turn.move==='ask'?ask:(turn.move==='pass'?'Cool.':turn.move==='vent'?SRC_LISTENING
   :((SRC_DQ||SRC_QI>=0)?q:'')));
  /* talking, every turn Source AI takes is a line it says, once */
- if(cur)said=cur.q;
+ if(cur)said=srcRowSay(cur);
  var sy=document.getElementById('srcsay');
  if(sy&&sy.textContent!==said)sy.textContent=said;
  var mv=document.getElementById('srcpass');
@@ -3928,6 +3935,8 @@ function srcChatNote(cur){
  SRC_CHAT.forEach(function(r,i){if(r.w==='src'){li=i; after=false;} else if(li>=0)after=true;});
  var L=li>=0?SRC_CHAT[li]:null;
  if(after){SRC_CHAT.push(cur); return true;}
+ // Rendering is not a new turn: keep the accepted or pending autonomous row.
+ if(L&&L.mRecovery&&!SRC_CPRESS&&!/^(?:pass|vent|act\|listen_pause)/.test(cur.key||''))return false;
  if(L&&L.key===cur.key){srcModelCarry(L,cur); SRC_CHAT[li]=cur; return false;}
  /* Move on and venting are a press, not a repaint, 4 December. Once ask
     mode gave way (srcAskStepsAside) a said back line was often the last row
@@ -3979,7 +3988,7 @@ function srcChatNote(cur){
    rule, since the server refuses that origin for both). It carries nothing.
    ============================================================ */
 var SRC_MODEL={on:null, by:'', state:'unknown', asking:false, n:0, told:{}, page:null,
- generation:0, probe:null, pending:null, failures:0, retryAt:0, probeAt:0, v2ready:false,
+ generation:0, probe:null, pending:null, failures:0, retryAt:0, probeAt:0, v2ready:false, recoveryReady:false,
  reasons:{}};
 /* Local timing samples contain no words, audio, device code or account id.
    Recognition supplies a final event, not the physical speech endpoint. */
@@ -3993,6 +4002,13 @@ function srcTimingMark(name){
   if(SRC_TIMING.samples.length>40)SRC_TIMING.samples.shift();
   SRC_TIMING.active=null;
  }}
+// Stage durations are local numbers only. Keep the existing latency proxy.
+function srcTimingWork(name,fn){
+ var sample=SRC_TIMING.active;
+ if(!sample)return fn();
+ var t=performance.now();
+ try{return fn();}finally{sample[name]=(sample[name]||0)+Math.max(0,performance.now()-t);}
+}
 function srcTimingSummary(){
  var xs=SRC_TIMING.samples.filter(function(x){return x.firstAudio&&x.finalEvent;})
   .map(function(x){return Math.round(x.firstAudio-x.finalEvent);}).sort(function(a,b){return a-b;});
@@ -4017,7 +4033,7 @@ function srcModelTell(k,line){
 function srcModelInvalidate(){
  SRC_MODEL.generation++;
  if(SRC_MODEL.pending){SRC_MODEL.pending.abort();SRC_MODEL.pending=null;}
- SRC_CHAT.forEach(function(row){if(row.w==='src'&&row.mp)row.mp=false;});
+ SRC_CHAT.forEach(function(row){if(row.w==='src'&&row.mp){row.mCancelled=true;row.mp=false;}});
  if(typeof srcVoiceReconcilePeer==='function')srcVoiceReconcilePeer();
 }
 if(typeof addEventListener==='function')addEventListener('pagehide',function(){srcModelInvalidate();});
@@ -4030,7 +4046,7 @@ function srcModelProbe(force){
   SRC_MODEL.state='unknown';SRC_MODEL.on=null;}
  if(!force&&(SRC_MODEL.state==='ready'||SRC_MODEL.state==='configured-off'||
   SRC_MODEL.state==='incompatible'||SRC_MODEL.state==='capped')&&
-  !(SRC_MODEL.state==='ready'&&Date.now()-SRC_MODEL.probeAt>=300000))return;
+  !(SRC_MODEL.state!=='capped'&&Date.now()-SRC_MODEL.probeAt>=300000))return;
  if(!force&&Date.now()<SRC_MODEL.retryAt)return;
  if(SRC_MODEL.pending)srcModelInvalidate();
  SRC_MODEL.asking=true;
@@ -4042,6 +4058,7 @@ function srcModelProbe(force){
   if(r.on&&SRC_MODEL.by&&SRC_MODEL.by!==r.by)srcModelInvalidate();
   SRC_MODEL.on=!!r.on; SRC_MODEL.by=r.on?r.by:''; SRC_MODEL.state=r.state;
   SRC_MODEL.v2ready=!!r.v2ready;
+   SRC_MODEL.recoveryReady=!!r.recoveryReady;
   SRC_MODEL.probeAt=Date.now();
   if(r.state==='temporarily-unavailable'){
    SRC_MODEL.failures=Math.min(6,SRC_MODEL.failures+1);
@@ -4077,6 +4094,7 @@ function srcModelSet(yes){
    to attach it to. */
 function srcModelSetSession(yes){
  var stored=srcModelStored(); if(srcModelConsent(stored,SRC_MODEL.by)!=='yes')return;
+ if(!yes&&srcModelConsentSession(stored,SRC_MODEL.by))srcModelInvalidate();
  var choice=Object.assign({},stored,{scopes:Object.assign({},stored.scopes,{session:!!yes})});
  var w=devSet('srcModel',choice);
  if(!w.ok){SRC_MODEL.page=choice; status(SRC_MODEL_SAY.unsaved,'fail'); return;}
@@ -4118,15 +4136,18 @@ function srcModelDoorWire(h){
    carries the walk's own question: a row whose question the line check held
    fell back to a listening line, and that row is not one to lead into. */
 function srcModelRowFacts(turn,cur){
- var user=srcLatestUserTurn(), q=cur&&cur.q||'';
- return {consent:srcModelConsentNow(), on:SRC_MODEL.on, example:showOnly(), safe:stSafe(),
+ var user=srcLatestUserTurn(), q=cur&&cur.q||'', intent=user&&srcIntent(user.t);
+ return {intent:intent&&intent.intent,consent:srcModelConsentNow(), on:SRC_MODEL.on, example:showOnly(), safe:stSafe(),
   capped:srcModelCappedNow(), move:turn.move, act:turn.act, reflect:!!turn.reflection,
+  recoveryReady:SRC_MODEL.recoveryReady&&SRC_MODEL.state==='ready',quiet:!!(SRC_PASSED||SRC_VENT||SRC_LISTEN_PAUSE),
+  guided:!!SRC_CPRESS,history:!!turn.history,
   said:turn.move==='ask'?!!(q&&cur.ask&&q.indexOf(cur.ask)>=0):!!q, text:user?user.t:''};}
 function srcModelWhyNotRow(turn,cur){return srcModelEligible(srcModelRowFacts(turn,cur));}
 function srcModelKindRow(turn,cur){return srcModelKind(srcModelRowFacts(turn,cur));}
 function srcModelCarry(from,to){
  if(!from.mt)return;
  to.mt=from.mt; to.mp=from.mp; to.mk=from.mk; to.mv2=from.mv2;
+ to.mg=from.mg;to.mRecovery=from.mRecovery;to.mCancelled=from.mCancelled;to.mHistory=from.mHistory;to.mGuide=from.mGuide;to.mCtx=from.mCtx;
  if(from.mq){to.tq=to.q; to.q=from.mq; to.mq=from.mq;}}
 /* what the row shows and says: nothing while its written reply is coming */
 function srcRowSay(cur){if(cur&&!cur.mp&&cur.q)srcTimingMark('approvedText');return cur&&!cur.mp?cur.q:'';}
@@ -4139,19 +4160,20 @@ function srcRowSay(cur){if(cur&&!cur.mp&&cur.q)srcTimingMark('approvedText');ret
    (srcModelKindRow's own caller already has it); srcModelAct reads exactly
    those facts, never a second classification, so a v2 call and the v1
    kind it falls back from always agree on what this turn actually was. */
-function srcModelAsk(cur,kind,turn){
+function srcModelAsk(cur,kind,turn,plan){
  var user=srcLatestUserTurn(); if(!user||!kind){srcModelReason('route_ineligible');return false;}
  var ticket=srcPeerVoiceTicket(cur); if(!ticket)return false;
  if(SRC_MODEL.state!=='ready'||srcModelConsentNow()!=='yes'||stSafe()){
   srcModelReason(srcModelConsentNow()!=='yes'?'consent_denied':'route_ineligible');return false;}
  var controller=new AbortController();
- if(SRC_MODEL.pending)SRC_MODEL.pending.abort();
+ if(SRC_MODEL.pending)srcModelInvalidate();
  SRC_MODEL.pending=controller;
  ticket.generation=SRC_MODEL.generation; ticket.by=SRC_MODEL.by;
  ticket.session=authSession();
  var mt=++SRC_MODEL.n; cur.mt=mt; cur.mp=true; cur.mk=kind;
  var who=srcModelWho(CURP,authSession());
  var sent=srcModelStrip(user.t,who);
+ if(!sent.text.trim()||sent.text.length>SRC_MODEL_MAX_TURN){cur.mp=false;SRC_MODEL.pending=null;srcModelReason('route_ineligible');return false;}
  if(srcModelConsentNow()!=='yes'||ticket.generation!==SRC_MODEL.generation||
     ticket.session!==authSession()||stSafe()){
   cur.mp=false;SRC_MODEL.pending=null;srcModelReason('stale');return false;}
@@ -4160,10 +4182,21 @@ function srcModelAsk(cur,kind,turn){
     is the session-scope grant's own job (CQAI-003), never implied by v1's
     utterance-only yes. Either gate missing, this is the same authTalk call
     this function has always made. */
- var plan=srcConversationRoute('journal',sent.text,{facts:srcModelRowFacts(turn||{},cur)});
- var useV2=plan.modelEligible&&SRC_MODEL.v2ready&&srcModelConsentSession(srcModelStored(),SRC_MODEL.by);
+ plan=plan||srcConversationRoute('journal',sent.text,{facts:srcModelRowFacts(turn||{},cur)});
+ var session=srcModelConsentSession(srcModelStored(),SRC_MODEL.by);
+ var recovery=!!(plan.recovery&&SRC_MODEL.recoveryReady&&plan.modelEligible);
+ var useV2=plan.modelEligible&&SRC_MODEL.v2ready&&(recovery||session);
+ if(plan.recovery&&!recovery){cur.mp=false;SRC_MODEL.pending=null;srcModelReason('route_ineligible');return false;}
+ ticket.scopeSession=!!(useV2&&session);
+ cur.mRecovery=recovery;cur.mHistory=!!cur.historyGrant;
+ cur.mGuide=recovery&&turn&&turn.move==='ask'?{why:turn.why,seat:turn.seat}:null;
+ var recent=ticket.scopeSession?srcTalkRecent(SRC_CHAT,cur,who,undefined,user,SRC_FROM):[];
+ // The reply can cite only user evidence actually in its approved context.
+ // Earlier model statements are dialogue, never independently verified facts.
+ if(recovery){ticket.evidenceText=recent.filter(function(r){return r.speaker==='them';}).map(function(r){return r.text;}).concat([sent.text]).join('\n');
+  ticket.evidenceLast=sent.text;}
  var call=useV2?
-  authTalk2(sent.text,plan.act,srcTalkRecent(SRC_CHAT,cur,who),controller.signal,ticket.by):
+  authTalk2(sent.text,plan.act,recent,controller.signal,ticket.by,recovery?plan.revision:undefined):
   authTalk(sent.text,kind,controller.signal,ticket.by);
  call.then(function(r){
   if(SRC_MODEL.pending===controller)SRC_MODEL.pending=null;
@@ -4176,6 +4209,7 @@ function srcModelCurrent(ticket,row){
  var last=SRC_CHAT[SRC_CHAT.length-1];
  return ticket.generation===SRC_MODEL.generation&&ticket.by===SRC_MODEL.by&&
   SRC_MODEL.state==='ready'&&srcModelConsentNow()==='yes'&&ticket.session===authSession()&&
+  (!ticket.scopeSession||srcModelConsentSession(srcModelStored(),SRC_MODEL.by))&&
   ticket.owner===ST_OWN&&ticket.text===ST_TEXT&&ticket.user===srcLatestUserTurn()&&!stSafe()&&
   last===row&&row.key===ticket.key;}
 function srcModelLand(ticket,mt,r){
@@ -4191,7 +4225,7 @@ function srcModelLand(ticket,mt,r){
   SRC_MODEL.on=false;SRC_MODEL.by='';SRC_MODEL.state='consent-required';
   srcModelInvalidate();srcModelTell('provider',SRC_MODEL_SAY.provider);}
  else if(!r.ok&&r.code!=='cancelled')srcModelTell('upstream',SRC_MODEL_SAY.upstream);
- var line=r.ok?srcModelTake(r.line):'';
+ var line=r.ok&&(!row.mRecovery||r.conversationRevision===SRC_TALK_RECOVERY_REVISION)?srcModelTake(r.line,row.mRecovery):'';
  if(r.ok&&!line){srcModelReason('invalid_schema');srcModelTell('upstream',SRC_MODEL_SAY.upstream);}
  if(line&&current){
   /* THE KIND'S SHAPE, before the door. A lead is the model's words then
@@ -4199,25 +4233,32 @@ function srcModelLand(ticket,mt,r){
      asked anything itself. A said back line that carried the earlier
      entries' sentence (srcHistoryLine, a connection the person switched on)
      keeps it: the model never sees those entries, so it cannot write it. */
-  if(row.mk==='lead')line=srcModelLead(line,row.ask);
-  else if(row.mk==='say'&&row.hs)line=line+row.hs;
+  if(!row.mRecovery&&row.mk==='lead')line=srcModelLead(line,row.ask);
+  else if(!row.mRecovery&&row.mk==='say'&&row.hs)line=line+row.hs;
   /* THE STAGE 5 DOOR, the same one every marked line goes through, read
      against the same context the offline reply is (srcTalkCtx), and the
      whole line, joined, is what is read */
-  var ctx=srcTalkCtx({kind:r.version===2?'model':'talk'});
+  var ctx=row.mRecovery?{kind:'model',text:ticket.evidenceText||'',last:ticket.evidenceLast||'',
+   ledger:evLedger(ticket.evidenceText||'',[],{}),asked:srcSaidBefore(),passed:SRC_PASSED}:
+   srcTalkCtx({kind:r.version===2?'model':'talk'});
   var repaired=line?(r.version===2?srcModelRepair(line,ctx):
    {line:srcLineOk(line,ctx)?line:'',reason:'safety_hold'}):{line:'',reason:'invalid_schema'};
   if(repaired.line&&srcLineOk(repaired.line,ctx)){
    row.tq=row.q; row.q=repaired.line; row.mq=repaired.line;row.mg=ticket.generation;
    row.mv2=r.version===2;
+   if(row.mRecovery)row.mCtx=ctx;
    srcTimingMark('approvedText');
    srcModelReason(repaired.reason);}
   else{srcModelReason(repaired.reason);srcModelTell('held',SRC_MODEL_SAY.held);}}
  if(!current)return;
+ // The guided log records only a local fallback actually delivered, never a
+ // suggested question displaced by the negotiated autonomous reply.
+ if(row.mRecovery&&!row.mq&&row.mGuide&&row.ask&&row.q.indexOf(row.ask)>=0)
+  srcLog(row.mGuide.why,row.mGuide.seat);
  srcPaint();
  /* spoken now, the line on the screen, where the offline line would have
     been spoken the moment the row was noted */
- if(ST_WANT_LISTEN&&!STV.typed){var t2=srcPeerVoiceTicket(row); if(t2)stSrcSpeak(row.q,{historyGrant:row.historyGrant,peerTicket:t2,kind:row.mv2?'model':'talk'});}}
+ if(ST_WANT_LISTEN&&!STV.typed){var t2=srcPeerVoiceTicket(row); if(t2)stSrcSpeak(row.q,{historyGrant:row.historyGrant,peerTicket:t2,kind:row.mv2?'model':'talk',modelContext:row.mCtx});}}
 /* A TURN LANDS. The reply joins the entry on its own line, see the block
    above for why a newline and why the trailing spaces go, and the page
    reads it the way a key in the box is read: parse, then stRefresh, which
@@ -5194,7 +5235,8 @@ function srcIntentLand(v){
    setter, measured in the systems review, so equal-value calls are not
    merely wasted, they are a visible defect. */
 var UNI_LAST={unread:null,cq:null,dq:null,fam:null,rank:null};
-function uniApply(parsed){
+var UNI_APPLY_N=0;
+function uniApply(parsed,reading){
  if(typeof window==='undefined'||!window.Uni)return;
  /* THE DOOR IS A DOOR AND NOT AN ALARM, carried here from the crisis
     ruling (storyui.js's own entry-kept message, and engine/data/crisis.js):
@@ -5205,7 +5247,8 @@ function uniApply(parsed){
     involuntary channels, blink and breath, are not reached by any of this
     and keep running regardless -- a held pose, not a frozen one. */
  if(typeof srcSafe==='function'&&srcSafe(ST_TEXT))return;
- var r=(typeof computeSeen==='function')?computeSeen():null;
+ var r=reading!==undefined?reading:((typeof computeSeen==='function')?computeSeen():null);
+ UNI_APPLY_N++;
  /* Source's face reads the same reading she is handed, as this plan sees
     it, so its addresses, chain and CQ arc are this one (ui/srcface.js) */
  if(r&&window.SrcFace)window.SrcFace.sync(r);
@@ -5233,13 +5276,16 @@ function srcTurnCommit(v){
  if(it&&it.intent==='shift')SRC_FROM=a;
  var row={w:'me', a:a, b:ST_TEXT.length, t:v};
  if(it&&/^(?:listen_pause|listen_resume|decline_advice|decline_question)$/.test(it.intent))row.scope=it.intent;
+ if(SRC_MODEL.pending)srcModelInvalidate();
  SRC_CHAT.push(row);
  /* the Dashboard's box stands open while Talk is on since 16 November, and
     nothing else writes a spoken turn into it: left stale, the next key
     typed there would set ST_TEXT to the box's older value through oninput
     and delete the turn that had just landed */
  var ta=document.getElementById('sttext'); if(ta&&ta.value!==ST_TEXT)ta.value=ST_TEXT;
- ST_PARSED=parseStory(ST_TEXT); stRefresh();
+ var appliedBefore=UNI_APPLY_N;
+ ST_PARSED=srcTimingWork('parseMs',function(){return parseStory(ST_TEXT);});
+ srcTimingWork('refreshMs',stRefresh);
  /* This is a finished turn, not an in-progress keystroke. The draft is
     already on CURP.story in memory; make its store write synchronous here,
     before returning to the mic/chat caller. Page-close and visibilitychange
@@ -5247,8 +5293,10 @@ function srcTurnCommit(v){
     on the 500ms typing debounce can lose a complete spoken sentence.
     The debounce remains for typing in #sttext. stDraftSave says a refused
     write once, using the existing error path. */
- if(STV.draftT)stDraftSave();
- uniApply(ST_PARSED);
+ if(STV.draftT)srcTimingWork('draftMs',stDraftSave);
+ // stRefresh already applies the reading when the face is mounted.
+ // Preserve the old parked-face path, but never calculate twice per turn.
+ if(UNI_APPLY_N===appliedBefore)srcTimingWork('uniMs',function(){uniApply(ST_PARSED);});
  /* the turn alone, not the whole entry, is what the face reads aloud in
     marks: the entry's earlier turns have already been read once */
  /* THE CIRCLE READS A SENTENCE THE SNIFFER FOUND A SEAT IN, 18 November. It
@@ -5257,8 +5305,8 @@ function srcTurnCommit(v){
     seconds with nothing lit, which is the animation going by itself that he
     reported. SrcFace.plan is the face's own count of the hits it would
     light, so a turn it would light nothing for does not start one. */
- if(window.SrcFace){var pl=typeof window.SrcFace.plan==='function'?window.SrcFace.plan(v):null;
-  if(pl&&pl.hits&&pl.hits.length)window.SrcFace.read(v);}
+ if(window.SrcFace&&typeof window.SrcFace.read==='function')
+  srcTimingWork('faceMs',function(){window.SrcFace.read(v,{onlyHits:true});});
  return true;}
 /* SEND, the typed door onto srcTurnCommit. */
 function srcChatSend(){
@@ -5529,7 +5577,7 @@ function srcThreadSafe(row){
 function srcThreadNow(r,turn,heard,acts,why){
  var o='';
  if(r.mp)return '<span class="src-wait" role="status" aria-label="Source AI is preparing a reply"><span></span><span></span><span></span></span>';
- if(turn.move==='ask')
+ if(turn.move==='ask'&&(!r.mRecovery||!r.mq||/\?\s*$/.test(r.q)))
   o+=srcLand('src-q',r.q,'--c:'+seatCol(turn.band))
    +'<div class="src-row"><button type="button" class="btn" id="srcpass">Move on</button>'
    +'<span class="src-note">Answer below, or leave it.</span></div>';
@@ -7692,8 +7740,8 @@ function stSrcSpeak(line,o){
     read: under it, or with force (the crisis line, srcPaint), the line is
     spoken straight, because a fault in the check may only ever silence
     Source AI, never the door to help. */
- if(!o.force&&!stSafe()&&!srcLineOk(text,o.kind==='model'?srcTalkCtx({kind:'model'}):
-  o.kind&&o.kind!=='talk'?{kind:o.kind}:srcTalkCtx())){ fin(false); return; }
+ if(!o.force&&!stSafe()&&!srcLineOk(text,o.modelContext||(o.kind==='model'?srcTalkCtx({kind:'model'}):
+  o.kind&&o.kind!=='talk'?{kind:o.kind}:srcTalkCtx()))){ fin(false); return; }
  /* a press with no line given speaks what srcSayNow chose: if that was the
     opener and the voice never plays it, the next press may say it again,
     and every other line it chose is remembered so it is not said twice

@@ -1000,7 +1000,8 @@ function authTalkState(){
      and srcModelAsk falls back to the v1 call it has always made. */
   if(r.ok&&b&&b.version===2&&b.v1&&b.v1.state==='ready'&&
      typeof b.provider==='string'&&b.provider)return {ok:true,on:true,by:b.provider,state:'ready',version:2,
-   v2ready:!!(b.v2&&b.v2.state==='ready'&&b.identityVersion===SRC_IDENTITY.version)};
+   v2ready:!!(b.v2&&b.v2.state==='ready'&&b.identityVersion===SRC_IDENTITY.version),
+   recoveryReady:!!(b.v2&&b.v2.state==='ready'&&b.identityVersion===SRC_IDENTITY.version&&b.conversationRevision===SRC_TALK_RECOVERY_REVISION)};
   if(r.ok&&b&&b.version===2&&b.v1&&b.v1.state==='configured-off')
    return {ok:true,on:false,by:'',state:'configured-off',version:2,v2ready:false};
   return {ok:false,on:false,by:'',state:r.late||!r.status||r.status>=500&&r.status!==503?
@@ -1035,14 +1036,15 @@ function authTalk(text,kind,abortSignal,provider){
    route (reboot-os src/talk.js), and always sending the field keeps one
    shape rather than two. Same answer shape as authTalk, plus act, so a
    caller does not need to know which version answered it. */
-function authTalk2(text,act,recent,abortSignal,provider){
+function authTalk2(text,act,recent,abortSignal,provider,revision){
  var b={text:String(text||''), act:String(act||'say'), device:authVoiceDevice(),
   recent:Array.isArray(recent)?recent:[], provider:String(provider||''), consentVersion:2,
   identityVersion:SRC_IDENTITY.version};
+ if(revision)b.conversationRevision=revision;
  return authCall('POST','/v2/talk/reply',b,null,false,undefined,undefined,AUTH_TALK_WAIT_MS,abortSignal).then(function(r){
   var j=r&&r.body;
-  if(r.ok&&j&&j.version===2&&j.identityVersion===SRC_IDENTITY.version&&typeof j.text==='string')
-   return {ok:true, line:j.text, left:typeof j.left==='number'?j.left:null, act:j.act,version:2};
+  if(r.ok&&j&&j.version===2&&j.identityVersion===SRC_IDENTITY.version&&typeof j.text==='string'&&(!revision||j.conversationRevision===revision))
+   return {ok:true, line:j.text, left:typeof j.left==='number'?j.left:null, act:j.act,version:2,conversationRevision:j.conversationRevision};
   return {ok:false, status:r.status, code:r.cancelled?'cancelled':r.late?'timeout':
    (j&&typeof j.code==='string')?j.code:r.status===429?'cap':r.status===503?'off':
    r.status===404?'incompatible':r.status?'upstream':'net'};});}

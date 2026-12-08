@@ -27,7 +27,7 @@
 const path=require('path');
 const E=require(path.resolve(process.env.ENGINE||'engine.js'));
 const {srcModelAct,srcTalkTurn,srcTalkRecent,srcModelConsentSession,srcModelConsent,
- srcModelStrip,srcModelWho,SRC_TALK_RECENT_MAX,SRC_MODEL_SOCIAL}=E;
+ srcModelStrip,srcModelWho,SRC_TALK_RECENT_MAX,SRC_MODEL_SOCIAL,srcConversationRoute,srcModelTake,SRC_TALK_RECOVERY_REVISION}=E;
 let P=0,F=0;
 const g=n=>console.log('\n'+n);
 const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL  '+m);}};
@@ -84,9 +84,9 @@ const chat=[
  {w:'src',q:'This has not happened yet and must never appear.'},
 ];
 const rec=srcTalkRecent(chat,cur,WHO);
-ok(rec.length===3,'three real rows before cur, none after it: got '+rec.length);
+ok(rec.length===2,'only two earlier rows; current user is excluded: got '+rec.length);
 ok(rec[0].text==='First thing I said.'&&rec[0].speaker==='them','oldest first, person as them');
-ok(rec[2].text==='Second thing I said.','newest-before-current last');
+ok(rec[1].text==='First thing you said back.','previous assistant reply is last, not current user');
 ok(!JSON.stringify(rec).includes('must never appear'),'nothing after the current turn is ever included');
 ok(srcTalkRecent(chat,cur,WHO,1).length===1,'a smaller max trims from the oldest end');
 ok(srcTalkRecent(chat,cur,WHO,0).length===0,'max 0 sends nothing');
@@ -97,8 +97,8 @@ for(let i=0;i<SRC_TALK_RECENT_MAX+5;i++)long.push({w:'me',t:'turn '+i});
 long.push(cur);
 ok(srcTalkRecent(long,cur,WHO).length===SRC_TALK_RECENT_MAX,
  'a long thread is capped at the shared ceiling ('+SRC_TALK_RECENT_MAX+'), not sent whole');
-ok(srcTalkRecent(long,cur,WHO)[0].text==='turn 5','trimmed from the oldest end, not the newest');
-const gappy=[{w:'me',t:''},{w:'me',t:'Real line.'},{w:'open',q:'skip'},cur];
+ok(srcTalkRecent(long,cur,WHO)[0].text==='turn 4','trimmed from the oldest end, excluding the current utterance');
+const gappy=[{w:'me',t:''},{w:'me',t:'Real line.'},{w:'open',q:'skip'},{w:'me',t:'current'},cur];
 ok(srcTalkRecent(gappy,cur,WHO).length===1&&srcTalkRecent(gappy,cur,WHO)[0].text==='Real line.',
  'a row with nothing sendable is left out, not sent as a gap');
 
@@ -114,6 +114,32 @@ ok(srcModelConsentSession({c:'yes',v:2,by:'OpenAI',scopes:{utterance:true,sessio
  'a session grant given to a different company than the one asking does not stand');
 ok(srcModelConsentSession({c:'yes',v:2,by:'Anthropic',scopes:{utterance:true,session:false}},'Anthropic')===false,
  'the first yes alone, with session never granted, is not a session grant');
+
+g('=== CR-01/02 recovery transport and context ===');
+const facts={recoveryReady:true,consent:'yes',on:true,move:'listen',said:false,text:'What does that mean?'};
+const route=(o={})=>srcConversationRoute('journal',o.text||facts.text,{facts:{...facts,...o}});
+ok(route({act:'clarify'}).modelEligible&&route({act:'clarify'}).act==='clarify','clarification reaches V2 even if legacy composer has no line');
+ok(route({act:'ask'}).act==='question'&&route({act:'ask'}).modelEligible,'direct question reaches V2');
+ok(route({act:'reject'}).act==='correct'&&route({act:'reject'}).modelEligible,'correction reaches V2');
+ok(route({text:"No, that's not what I meant."}).act==='correct','explicit correction not recognized by old classifier still reaches V2');
+ok(route({reflect:true,text:'I keep checking.'}).modelEligible,'current-turn reflection does not force local mirroring');
+ok(route({act:'complain'}).act==='complain'&&route({act:'complain'}).modelEligible,'complaint reaches V2');
+ok(route({move:'ask',text:'I am frustrated.'}).act==='say','suggested legacy ask is not a forced lead');
+ok(route({text:'Explain what that means.'}).act==='explain','explicit depth request');
+ok(route({text:"I'm not sure."}).act==='uncertain','uncertainty');
+ok(route().revision===SRC_TALK_RECOVERY_REVISION,'negotiated revision');
+for(const o of [{consent:'no'},{on:false},{example:true},{safe:true},{capped:true},{move:'vent'},{move:'pass'},{quiet:true},{guided:true},{history:true},{intent:'vent'},{act:'decline_question'},{act:'listen_pause'},{text:'x'.repeat(601)}])
+ ok(!route(o).modelEligible,'local boundary retained '+JSON.stringify(o));
+const u1={w:'me',t:'Same words.',a:0},u2={w:'me',t:'Same words.',a:30},u3={w:'me',t:'new topic',a:90};
+const mixed=[u1,{w:'src',q:'A reply.'},u2,{w:'src',q:'local history',historyGrant:{}},{w:'src',q:'pending',mp:true},{w:'src',q:'x'.repeat(601)},u3,cur];
+const exact=srcTalkRecent(mixed,cur,WHO,8,u3,0);
+ok(exact.filter(x=>x.text==='Same words.').length===2,'earlier repeated utterances remain');
+ok(!exact.some(x=>x.text==='new topic'||x.text==='local history'||x.text==='pending'||x.text.length>600),'no current turn, local-history line, pending text or oversized row');
+ok(srcTalkRecent(mixed,cur,WHO,8,u3,90).length===0,'new topic sends no old context');
+ok(srcTalkRecent(mixed,cur,WHO,8,u3,30).filter(x=>x.text==='Same words.').length===1,'topic scope excludes earlier segment');
+ok(srcTalkRecent(mixed,cur,WHO,8,{},0).length===0,'stale current identity fails closed');
+ok(srcModelTake('a'.repeat(281))===''&&srcModelTake('a'.repeat(281),true).length===281,'legacy and recovery reply caps separate');
+ok(srcModelTake('a'.repeat(601),true)==='','recovery cap aligned with TTS');
 
 console.log('\n===== '+P+' passed, '+F+' failed =====');
 process.exit(F?1:0);
