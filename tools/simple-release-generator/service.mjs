@@ -27,7 +27,7 @@ export function createReleaseService(C,provider,{makeId=()=>globalThis.crypto.ra
     const reviewId=makeId();reviews.set(reviewId,{story:data.story,analysis:checked,expires:now()+ttlMs});
     return {status:200,body:{...checked,reviewId}};
    }
-   const {reviewId,...approved}=analysis;
+   const approved=Object.fromEntries([...C.fields,'evidence','status'].map(k=>[k,analysis[k]]));
    const p=await provider(C.generationPrompt,{story:data.story,analysis:approved},C.practiceSchema,'practice');
    return {status:200,body:C.validate(p)};
   }catch{return error(422,'The result could not be verified. Review the input or try again.')}
