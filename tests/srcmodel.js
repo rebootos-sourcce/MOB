@@ -413,6 +413,108 @@ g('MULTIPLE QUESTIONS');
  ]
 ].forEach(c=>{const actual=E.srcModelDialogueLine(srcModelTake(c[0],true),...c.slice(1,4));ok(actual.line===c[4]&&actual.reason===c[5],'multiple question boundary: '+JSON.stringify(c));});
 
+g('CLASSIFIED SHORT REQUESTS');
+[
+ [
+  "Can you",
+  "Can you?",
+  "question",
+  "",
+  "echo_hold"
+ ],
+ [
+  "Could you",
+  "Could you?",
+  "question",
+  "",
+  "echo_hold"
+ ],
+ [
+  "Do you",
+  "Do you?",
+  "question",
+  "",
+  "echo_hold"
+ ],
+ [
+  "Does that",
+  "Does that?",
+  "question",
+  "",
+  "echo_hold"
+ ],
+ [
+  "Is it",
+  "Is it?",
+  "question",
+  "",
+  "echo_hold"
+ ],
+ [
+  "Can you",
+  "Can you? I can explain the options.",
+  "question",
+  "I can explain the options.",
+  "echo_repair"
+ ],
+ [
+  "Is it",
+  "Is it? Is it? I cannot tell from that alone.",
+  "question",
+  "I cannot tell from that alone.",
+  "echo_repair"
+ ],
+ [
+  "Explain that",
+  "Explain that.",
+  "explain",
+  "",
+  "echo_hold"
+ ],
+ [
+  "Define this",
+  "Define this.",
+  "explain",
+  "",
+  "echo_hold"
+ ],
+ [
+  "Compare them",
+  "Compare them.",
+  "explain",
+  "",
+  "echo_hold"
+ ],
+ [
+  "Can you",
+  "I can explain the options.",
+  "question",
+  "I can explain the options.",
+  ""
+ ],
+ [
+  "Please repeat the question",
+  "Why?",
+  "say",
+  "Why?",
+  ""
+ ],
+ [
+  "I agree",
+  "I agree.",
+  "say",
+  "I agree.",
+  ""
+ ],
+ [
+  "Explain that",
+  "Here is what those words mean.",
+  "explain",
+  "Here is what those words mean.",
+  ""
+ ]
+].forEach(c=>{const act=E.srcRecoveryAct({text:c[0]});const actual=E.srcModelDialogueLine(srcModelTake(c[1],true),c[0],act,'');ok(act===c[2]&&actual.line===c[3]&&actual.reason===c[4],'classified short request boundary: '+JSON.stringify(c));});
+
 g('DOOR');
 /* the lines a model is most likely to write that this product never says,
    each held by the one check every marked line goes through. Not a new list:
