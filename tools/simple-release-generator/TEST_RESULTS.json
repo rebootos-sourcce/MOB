@@ -1,12 +1,12 @@
 {
   "asOf": "2026-12-08",
-  "revision": "f5a282a9d3479003665c6a25a39c60010fe0c100",
+  "revision": "47b022f7d03d90923974229867d3a632807ba57a",
   "baselineBrowserChecks": {
     "passed": 22,
     "scope": "Demo 01 only"
   },
   "currentMockedRegression": {
-    "passed": 29,
+    "passed": 48,
     "tests": [
       "contract synchronization",
       "inline script parse",
@@ -36,9 +36,29 @@
       "provider recovers",
       "expired receipt refused",
       "concurrent call rejected",
-      "first completes"
+      "first completes",
+      "phase addresses cover 50 lines",
+      "line 50 is a distinct synthesis and repair",
+      "invalid phase address rejected",
+      "right channel pair at 50",
+      "review gate does not claim automatic approval",
+      "critical gate: storyFidelity",
+      "critical gate: agencyAndBoundaries",
+      "critical gate: factualSafety",
+      "minor deficiency allowed for human review",
+      "multiple deficiencies require revision",
+      "incomplete assessment rejected",
+      "editor opens and reads the addressed pair",
+      "editor shows final phase",
+      "editor saves exactly the addressed pair",
+      "invalid edit leaves original card intact",
+      "undo restores prior pair",
+      "invalid address cannot modify card",
+      "stale selection cannot modify another pair",
+      "editor closes"
     ],
     "provider": "mocked",
+    "ui": "DOM stubs, not browser",
     "semanticEvaluation": "not run"
   },
   "currentBrowser": "unverified",
