@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4322 93e756ee 2026-12-08 14:11"><head><meta charset="utf-8">
+<html lang="en" data-build="v4323 a8be8f13 2026-12-08 18:17"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -84216,7 +84216,20 @@ function srcPaint(){
  if(turn.move==='safe')
   o+='<div class="st-crxrow" id="stsafe"><p class="st-mask st-crisis" role="note">'+esc(safeSay)+'</p>'
    +(STV.crisis&&!STV.chat?'':crisisReachBtn('st-crxline'))+'</div>';
- if(boxOpen&&STV.chat&&CURP&&!showOnly()&&turn.move!=='safe'){
+ /* A REAL CONTROL IS NOT TRANSCRIPT TEXT, P0 Lance reported live, 8
+    December: no written-replies consent ever reached him because he talks
+    through the circle and never opens the typed box, and boxOpen gated
+    this block the same as the reply/chain-line text above. His own words
+    on the box itself, the same report: "I don't know why we need that
+    text box underneath... it doesn't do anything... CQAI, the visual, is
+    purely story mode, which is just conversational." The 17 November rule
+    this used to share a gate with is about not printing a reply or a
+    transcript under the circle while the box is shut; a yes/no consent
+    ask and the history checkbox are neither, so they keep their own gate
+    (STV.chat, a real profile, not an example, not mid crisis) and drop
+    boxOpen. The reply/chain-line/verdict text just above keeps boxOpen
+    untouched, so the circle still shows no transcript with the box shut. */
+ if(STV.chat&&CURP&&!showOnly()&&turn.move!=='safe'){
   o+='<label class="ob-dim"><input id="srchistory" type="checkbox"'
    +(srcHistoryAllowed(SRC_HISTORY_GRANT)?' checked':'')+'> Use my past entries to connect patterns</label>';
   o+=srcModelDoorHtml();
@@ -136259,5 +136272,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="010276714"></div>
+<div id="eof" hidden data-len="010277652"></div>
 </body></html>
