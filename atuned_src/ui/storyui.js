@@ -4011,8 +4011,19 @@ var SRC_MODEL={on:null, by:'', state:'unknown', asking:false, n:0, told:{}, page
  reasons:{},routes:{}};
 /* Local timing samples contain no words, audio, device code or account id.
    Recognition supplies a final event, not the physical speech endpoint. */
-var SRC_TIMING={active:null,samples:[]};
-var SRC_TIMING_MARKS=["finalEvent","transcriptFinal","planning","modelDispatch","modelResult","approvedText","firstAudio","audioEnd","listeningReady","interrupted","interruptStop","superseded"];
+var SRC_TIMING={active:null,samples:[],recognition:[]};
+var ST_REC_TIMING=null;
+/* Browser recognition events are service proxies, not physical microphone or
+   speech endpoints. Keep only bounded numeric observations on this device. */
+function srcRecognitionRequest(rec){ST_REC_TIMING={rec:rec,at:performance.now(),seen:{}};}
+function srcRecognitionEvent(rec,event){
+ var t=ST_REC_TIMING,now=performance.now();
+ if(!t||t.rec!==rec||rec!==ST_REC||!ST_WANT_LISTEN||ST_HUSH||
+    ['recognitionStart','audioCaptureStart'].indexOf(event)<0||t.seen[event]||!srcTimingValid(now-t.at))return;
+ t.seen[event]=true;SRC_TIMING.recognition.push({event:event,ms:now-t.at});
+ if(SRC_TIMING.recognition.length>80)SRC_TIMING.recognition.shift();
+}
+var SRC_TIMING_MARKS=["speechEndEvent","finalEvent","transcriptFinal","planning","modelDispatch","modelResult","approvedText","firstAudio","audioEnd","listeningReady","interrupted","interruptStop","superseded"];
 var SRC_TIMING_WORK=["parseMs","refreshMs","draftMs","uniMs","faceMs"];
 function srcTimingValid(v){return typeof v==='number'&&Number.isFinite(v)&&v>=0;}
 function srcTimingMark(name,sample){
@@ -4029,10 +4040,11 @@ function srcTimingMark(name,sample){
   SRC_TIMING.active=null;
  }
 }
-function srcTimingStart(){
+function srcTimingStart(speechEndEvent){
  if(SRC_TIMING.active)srcTimingMark('superseded');
  var now=performance.now();
  SRC_TIMING.active=srcTimingValid(now)?{finalEvent:now}:null;
+ if(SRC_TIMING.active&&srcTimingValid(speechEndEvent)&&speechEndEvent<=now)SRC_TIMING.active.speechEndEvent=speechEndEvent;
  return SRC_TIMING.active;
 }
 function srcTimingWork(name,fn){
@@ -4063,7 +4075,10 @@ function srcTimingSummary(){
  result.totalSamples=samples.length;
  result.interrupted=samples.filter(function(x){return x&&srcTimingValid(x.interrupted);}).length;
  result.superseded=samples.filter(function(x){return x&&srcTimingValid(x.superseded);}).length;
+ result.speechEndProxy='browser speechend event, not physical speech end';
  result.stages={
+  speechEndEventToFinal:srcTimingDelta(samples,'speechEndEvent','finalEvent'),
+  speechEndEventToFirstAudio:srcTimingDelta(samples,'speechEndEvent','firstAudio'),
   finalToLocalPlanning:srcTimingDelta(samples,'finalEvent','planning'),
   localPlanningToModelDispatch:srcTimingDelta(samples,'planning','modelDispatch'),
   modelDispatchToResult:srcTimingDelta(samples,'modelDispatch','modelResult'),
@@ -4074,6 +4089,8 @@ function srcTimingSummary(){
   stopToListeningStartRequest:srcTimingDelta(samples,'interruptStop','listeningReady')
  };
  result.listeningProxy='recognition start requested, not microphone readiness';
+ var rec=SRC_TIMING.recognition||[];
+ result.recognitionEvents={startRequestToStart:srcTimingDistribution(rec.filter(function(r){return r.event==='recognitionStart';}).map(function(r){return r.ms;})),startRequestToAudioCapture:srcTimingDistribution(rec.filter(function(r){return r.event==='audioCaptureStart';}).map(function(r){return r.ms;}))};
  result.workMs={};
  SRC_TIMING_WORK.forEach(function(k){result.workMs[k]=srcTimingDistribution(samples.map(function(x){return x&&x[k];}));});
  return result;
@@ -4163,14 +4180,17 @@ function srcModelStartupWait(cur,turn){
  function finish(timedOut){
   if(done)return;done=true;clearTimeout(timer);
   if(!cur.mStartup)return;
-  cur.mStartup=false;cur.mp=false;
-  if(owner!==ST_OWN||!stMine()||text!==ST_TEXT||user!==srcLatestUserTurn()||!STV.chat||stSafe()||SRC_CHAT[SRC_CHAT.length-1]!==cur){srcModelRouteCount('startup_stale');return;}
+  cur.mp=false;
+  if(owner!==ST_OWN||!stMine()||text!==ST_TEXT||user!==srcLatestUserTurn()||!STV.chat||stSafe()||SRC_CHAT[SRC_CHAT.length-1]!==cur){cur.mStartup=false;srcModelRouteCount('startup_stale');return;}
   var facts=srcModelRowFacts(turn,cur),plan=srcConversationRoute('journal','',{facts:facts});
   var toModel=!timedOut&&generation===SRC_MODEL.generation&&plan.recovery&&plan.modelEligible&&srcModelAsk(cur,plan.act,turn,plan);
   srcModelRouteCount(toModel?'recovery':timedOut?'startup_timeout':plan.reason||'route_ineligible');
-  if(!toModel){if(turn.move==='ask')srcLog(turn.why,turn.seat);if(cur.q)srcTimingMark('approvedText');}
-  srcPaint();
-  if(!toModel&&ST_WANT_LISTEN&&!STV.typed){var row=SRC_CHAT[SRC_CHAT.length-1];if(row&&row.w==='src'&&!row.mp){var ticket=srcPeerVoiceTicket(row);if(ticket)stSrcSpeak(row.q,{historyGrant:row.historyGrant,peerTicket:ticket});}}
+  if(toModel)cur.mStartup=false;
+  else{if(turn.move==='ask')srcLog(turn.why,turn.seat);if(cur.q)srcTimingMark('approvedText');}
+  // Keep the settled fallback through this repaint, then release the hold.
+  // If the repaint replaced it with a deliberate new action, never speak it.
+  try{srcPaint();}finally{cur.mStartup=false;}
+  if(!toModel&&ST_WANT_LISTEN&&!STV.typed&&SRC_CHAT[SRC_CHAT.length-1]===cur&&!cur.mp){var ticket=srcPeerVoiceTicket(cur);if(ticket)stSrcSpeak(cur.q,{historyGrant:cur.historyGrant,peerTicket:ticket});}
  }
  timer=setTimeout(function(){finish(true);},SRC_STARTUP_WAIT_MS);
  Promise.resolve(probe).then(function(){finish(false);},function(){finish(false);});
@@ -5425,6 +5445,7 @@ function srcTurnCommit(v,timing){
 /* SEND, the typed door onto srcTurnCommit. */
 function srcChatSend(){
  var cin=document.getElementById('stcin'), v=String(cin?cin.value:SRC_CDRAFT).trim();
+ if(v&&!srcSafe(v))srcModelActivate();
  if(!srcTurnCommit(v))return false;
  SRC_CDRAFT=''; SRC_CPRESS=false; if(cin){cin.value=''; cin.focus();}
  return true;}
@@ -7539,6 +7560,11 @@ function stMic(){
     that window is dropped here: it is Source AI's own voice coming back
     through the microphone, and filing it as his turn would have it answer
     itself. */
+ var speechEndEvent=null;
+ ST_REC.onstart=function(){srcRecognitionEvent(rec,'recognitionStart');};
+ ST_REC.onaudiostart=function(){srcRecognitionEvent(rec,'audioCaptureStart');};
+ ST_REC.onspeechstart=function(){if(rec===ST_REC)speechEndEvent=null;};
+ ST_REC.onspeechend=function(){if(rec===ST_REC&&!ST_HUSH)speechEndEvent=performance.now();};
  ST_REC.onresult=function(e){var fin='',live='';
   if(rec!==ST_REC||ST_HUSH)return;
   ST_MIC_HEARD=true;
@@ -7550,9 +7576,10 @@ function stMic(){
      line said back, is not a turn. It is marked done above so the browser's
      resend of it is not one either, and it is dropped here, before it can
      reach the entry, the circle, the draft or a reply. */
+  var endpoint=speechEndEvent;if(fin.trim())speechEndEvent=null;
   if(fin.trim()&&!srcMicDoor(fin))fin='';
   var turn=!!fin.trim();
-  if(turn){var timing=srcTimingStart();
+  if(turn){var timing=srcTimingStart(endpoint);
    srcTimingMark('transcriptFinal',timing);srcTurnCommit(fin,timing);}
   /* and an interim result that says what the caption already says paints
      nothing: a noisy room delivers them many times a second, and each one
@@ -7592,7 +7619,7 @@ function stMic(){
     the focus on nothing: measured, focusin on sttext, then this stRender,
     then focusout. The node is new after a render, so the focus and the caret
     are put back on the new one. */
- ST_REC.onend=function(){ if(rec!==ST_REC)return; ST_LIVE=''; ST_REC_ON=false;
+ ST_REC.onend=function(){ if(rec!==ST_REC)return; speechEndEvent=null;ST_LIVE=''; ST_REC_ON=false;
   if(ST_WANT_LISTEN&&ST_HUSH){ stRender(); return; }
   if(ST_WANT_LISTEN){ try{ stMicGo(); stMicSilentArm(); stRender(); return; }catch(err){} }
   ST_WANT_LISTEN=false; ST_LISTEN=false; ST_LISTEN_T0=null; stMicSilentDisarm();
@@ -7629,7 +7656,9 @@ function stMic(){
     ran, mid press, which is the one moment she should be on screen. */
  ST_HELLO_ON=true;
  ST_START_FAIL=0; ST_LISTEN=true; ST_LISTEN_T0=performance.now(); stMicSilentArm();
- srcModelActivate();stRender();
+ srcModelActivate();
+ if(typeof authVoiceStreamReady==='function')try{Promise.resolve(authVoiceStreamReady()).catch(function(){});}catch(ignore){}
+ stRender();
  /* NO BAR AND NO MOTION FOR AN OPEN MICROPHONE, 18 November. The line that
     stood here was status('Listening. Press again to stop.','ok'), which is
     now the hidden announcement stRender makes (stMicAnnounce). The greeting
@@ -7980,6 +8009,8 @@ function srcVoiceRequest(text,style,current,ticket,o,ctl){
   if(((ticket||welcome)&&!o.force&&!current())||(signal&&signal.aborted))return {ok:false,cancelled:true,status:0};
   return srcPeerVoiceRequest(text,style,current,function(t,s){return authVoice(t,s,undefined,signal);});
  };
+ // Never add a cold capability round trip to the welcome's critical path.
+ if(welcome&&(typeof authVoiceStreamCached!=='function'||!authVoiceStreamCached()))return buffered();
  if(!eligible||typeof authVoiceStreamReady!=='function')return buffered();
  var probe=o.voiceProbe,now=Date.now();
  var warm=probe&&probe.base===AUTH_API&&now>=probe.at&&now-probe.at<60000;
@@ -8225,7 +8256,7 @@ function stRenderKeep(){
  var t=kept&&document.getElementById('sttext');
  if(t){ t.focus(); var n=t.value.length;
   try{ if(kept[2])t.setSelectionRange(n,n); else t.setSelectionRange(kept[0],kept[1]); }catch(e){} }}
-function stMicGo(){ ST_REC_DONE={}; ST_REC.start(); ST_REC_ON=true;srcTimingMark('listeningReady'); }
+function stMicGo(){ ST_REC_DONE={};srcRecognitionRequest(ST_REC);try{ST_REC.start();}catch(e){ST_REC_TIMING=null;throw e;}ST_REC_ON=true;srcTimingMark('listeningReady'); }
 /* WHAT THE RECOGNISER MAY HAND IN AS A TURN, see srcNoise and srcEcho in
    engine/evidence.js for the rule and why. The door to help is asked first
    and is never refused. The echo is only asked inside SRC_ECHO_MS of the
