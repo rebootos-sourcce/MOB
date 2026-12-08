@@ -1847,6 +1847,52 @@ function bootUniLand(){
    the settle, under the sheet that still covers it, and the sheet's own
    fade uncovers it already in place. */
 var BOOT_UNI_LANDED=7.92;
+/* WHERE THE FACE LIVES ON THE MINI DASHBOARD, or null when that is not what
+   the sheet is covering. One question asked by the alignment and the flight
+   alike, so they can never disagree about whether there is a place to land.
+   The sheet takes no pointer, so the hit test answers what is really on top
+   of the box's centre: the box itself, or a door standing over it. */
+function bootUniDest(){
+ try{
+  var su=document.getElementById('stuni');
+  if(!su||typeof S==='undefined'||!S||typeof TAB==='undefined'||S.tab!==TAB.STORY)return null;
+  var b=su.getBoundingClientRect(); if(!(b.width>40&&b.height>40))return null;
+  var hit=document.elementFromPoint(b.left+b.width/2,b.top+b.height/2);
+  return hit&&(hit===su||su.contains(hit))?b:null;
+ }catch(e){return null;}}
+/* THE INTRO STANDS WHERE THE FACE LIVES, 8 December, his words: "the intro
+   animation is off. The intro animation and the mini dashboard, they should
+   line up... So the design of Source stays fixed throughout the entire
+   experience." Round LP had already asked for this by hand ("scale it down
+   fifteen percent so that when it zooms in, it comes in at about the same
+   scale as the actual landing screen"), and a percentage typed against one
+   window could not hold it. Measured on the build before this change, the
+   face's centre and radius just before the settle against the same face
+   once landed: at 1600 by 1000 it stood 137.5 pixels high and 17.5 percent
+   too big, and at 390 by 844 43.7 high and 20 percent too small, so the
+   settle was a drop and a resize every boot.
+
+   So the stage takes the mini dashboard face's own box, read off the live
+   page under the sheet and not typed: --S is that box's short side, which
+   is what both faces size off (Rf, ui/srcface.js fit), and the stage's top
+   is put where that face's centre puts it. The wordmark follows the stage
+   in flow, its own size untouched. Read again every frame until the settle,
+   so a page that is still settling under the sheet is followed; the flight
+   below then has nowhere to go and the face is simply already home.
+
+   Where there is no face to line up with (another tab, a door over it), or
+   the wordmark would leave the bottom of the window, the stage keeps the
+   sheet's own centred layout and the flight carries the face home as it
+   always did. */
+var BOOT_UNI_AT='';
+function bootUniAlign(el){
+ var d=bootUniDest(), s=d?Math.min(d.width,d.height):0, top=d?d.top+d.height/2-s/2:0;
+ var wm=el.querySelector('.boot-wm'), gap=parseFloat(getComputedStyle(el).rowGap)||0;
+ var fits=d&&top>=0&&top+s+gap+(wm?wm.offsetHeight:0)<=window.innerHeight;
+ var key=fits?s.toFixed(1)+','+top.toFixed(1):'';
+ if(key===BOOT_UNI_AT)return; BOOT_UNI_AT=key;
+ if(fits){ el.style.setProperty('--S',s+'px'); el.style.setProperty('--at',top+'px'); el.classList.add('bx-at'); }
+ else{ el.classList.remove('bx-at'); el.style.removeProperty('--S'); el.style.removeProperty('--at'); }}
 function bootUniFlyTrack(st){
  if(!st||!st.fly||st.landed)return;
  var su=document.getElementById('stuni'); if(!su)return;
@@ -1857,15 +1903,7 @@ function bootUniFlyTrack(st){
  try{if(window.SrcFace&&window.SrcFace.refit)window.SrcFace.refit();}catch(e){}}
 function bootUniFly(st,host,t,fade){
  if(typeof rbStill==='function'&&rbStill()){ bootUniLand(); return; }
- var dest=null, stuni=document.getElementById('stuni');
- try{
-  if(stuni&&typeof S!=='undefined'&&S&&typeof TAB!=='undefined'&&S.tab===TAB.STORY){
-   var b=stuni.getBoundingClientRect();
-   /* the sheet takes no pointer, so this answers what is really on top of
-      the box's centre: the box itself, or a door standing over it */
-   var hit=b.width>40&&b.height>40?document.elementFromPoint(b.left+b.width/2,b.top+b.height/2):null;
-   if(hit&&(hit===stuni||stuni.contains(hit)))dest=b;}
- }catch(e){dest=null;}
+ var dest=bootUniDest();
  /* the widget the face rides in, taken off the host it is in, never by the
     name uni.js keeps it under: that name is not reachable from here, and the
     first cut, which used it, fell back to the fade on every boot */
@@ -1882,6 +1920,11 @@ function bootUniFly(st,host,t,fade){
  document.body.appendChild(fly); fly.appendChild(wid);
  try{if(window.SrcFace&&window.SrcFace.refit)window.SrcFace.refit();}catch(e){}
  st.fly=fly;
+ /* ALREADY HOME, the case bootUniAlign makes the usual one. The layer is
+    still taken, because it is what keeps the face out from under the sheet's
+    fade, but there is no flight: a draw back with no move after it is
+    anticipation of nothing, and he asked for a face that does not move. */
+ if(Math.abs(dx)<0.5&&Math.abs(dy)<0.5&&Math.abs(k-1)<0.002){ fly.style.transform='none'; return; }
  /* what is left of the 720 before 7.92: all of it on time, less on a late
     frame, never under the 280 a surface move needs to read as a move */
  var tc=(typeof t==='number'&&isFinite(t))?t:BOOT_UNI_SETTLE;
@@ -1952,6 +1995,8 @@ function bootUni(){
  try{ if(fade.startTime!=null)[].forEach.call(el.querySelectorAll('.bx-words>span'),function(w){
    w.getAnimations().forEach(function(a){ a.startTime=fade.startTime; }); }); }catch(e){}
  uniMount(host);
+ /* before her first frame, so the face is never seen anywhere but home */
+ if(face){ try{bootUniAlign(el);}catch(e){} }
  var st={done:false,landed:false,settled:false,fly:null,flyAnim:null,
    g1:false,g2:false,g3:false,g4:false,climbDone:false,flared:false,joyOff:false,leaving:false,paused:false};
  BOOT_UNI_STATE=st;
@@ -1977,6 +2022,7 @@ function bootUni(){
   var t=clock();
   if(t==null){st.done=true; BOOT_UNI_RAF=0; bootUniLand(); return;}
   if(face){
+   if(!st.settled&&t<BOOT_UNI_SETTLE){ try{bootUniAlign(el);}catch(e){} }
    if(!st.settled&&t>=BOOT_UNI_SETTLE){st.settled=true; try{bootUniFly(st,host,t,fade);}catch(e){host.classList.add('bx-uni-out');}}
    else if(st.fly)bootUniFlyTrack(st);
   }else{
