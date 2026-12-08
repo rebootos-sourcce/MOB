@@ -27,7 +27,7 @@
 const path=require('path');
 const E=require(path.resolve(process.env.ENGINE||'engine.js'));
 const {srcModelAct,srcTalkTurn,srcTalkRecent,srcModelConsentSession,srcModelConsent,
- srcModelStrip,srcModelWho,SRC_TALK_RECENT_MAX,SRC_MODEL_SOCIAL,srcConversationRoute,srcModelTake,SRC_TALK_RECOVERY_REVISION}=E;
+ srcModelStrip,srcModelWho,SRC_TALK_RECENT_MAX,SRC_MODEL_SOCIAL,srcConversationRoute,srcRecoveryEvidence,srcModelTake,SRC_TALK_RECOVERY_REVISION}=E;
 let P=0,F=0;
 const g=n=>console.log('\n'+n);
 const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL  '+m);}};
@@ -140,6 +140,38 @@ ok(srcTalkRecent(mixed,cur,WHO,8,u3,30).filter(x=>x.text==='Same words.').length
 ok(srcTalkRecent(mixed,cur,WHO,8,{},0).length===0,'stale current identity fails closed');
 ok(srcModelTake('a'.repeat(281))===''&&srcModelTake('a'.repeat(281),true).length===281,'legacy and recovery reply caps separate');
 ok(srcModelTake('a'.repeat(601),true)==='','recovery cap aligned with TTS');
+
+
+g('=== CR-04 negotiated history pairs and correction-scoped evidence ===');
+{
+ const earlier={w:'me',t:'I was worried.',a:1},reply={w:'src',q:'What happened?'};
+ const correction={w:'me',t:'I meant I was tired.',a:40},next={w:'me',t:'What next?',a:80};
+ const tail=[earlier,reply,correction,cur];
+ const one=srcTalkRecent(tail,cur,WHO,1,correction,0,true);
+ ok(one.length===1&&one[0].speaker==='them'&&one[0].text===earlier.t,'a tight negotiated window keeps the user, not an orphan assistant');
+ ok(srcTalkRecent(tail,cur,WHO,1,correction,0,false)[0].speaker==='me','legacy truncation remains unchanged');
+ const pair=srcTalkRecent(tail,cur,WHO,2,correction,0,true);
+ ok(pair.length===2&&pair[0].speaker==='them'&&pair[1].speaker==='me','negotiated window retains chronological roles');
+ const gap=[earlier,reply,{w:'me',t:'x'.repeat(601)},{w:'src',q:'Reply to a missing turn.'},correction,cur];
+ ok(srcTalkRecent(gap,cur,WHO,8,correction,0,true).length===0,'a nonsendable user is a hard context gap');
+ const privateReply=[earlier,{w:'src',q:'Private history',mHistory:true},correction,cur];
+ ok(JSON.stringify(srcTalkRecent(privateReply,cur,WHO,8,correction,0,true))===JSON.stringify([{speaker:'them',text:earlier.t}]),'local history assistant stays private');
+ const privateUser={w:'me',t:'Private user',historyGrant:{}};
+ ok(srcTalkRecent([earlier,reply,privateUser,{w:'src',q:'Do not send'},correction,cur],cur,WHO,8,correction,0,true).length===0,'local-only user context cannot be bridged');
+ const redacted={w:'me',t:'Dana Lee felt tired.',a:1};
+ const stripped=srcTalkRecent([redacted,reply,correction,cur],cur,WHO,2,correction,0,true);
+ ok(stripped.length===2&&!JSON.stringify(stripped).includes('Dana')&&!JSON.stringify(stripped).includes('Lee'),'paired window still runs real redaction');
+ const currentEvidence=srcRecoveryEvidence(pair,correction.t,'correct');
+ ok(currentEvidence.text===correction.t&&currentEvidence.last===correction.t,'explicit correction invalidates earlier support for this turn');
+ const correctedHistory=[earlier,reply,correction,{w:'src',q:'Invented detail.'},next,cur];
+ const recent=srcTalkRecent(correctedHistory,cur,WHO,8,next,0,true);
+ const after=srcRecoveryEvidence(recent,next.t,'question');
+ ok(after.text===correction.t+'\n'+next.t&&after.last===next.t,'subsequent validation cannot reuse pre-correction or assistant evidence');
+ const unchanged=srcRecoveryEvidence(pair,next.t,'question');
+ ok(unchanged.text===earlier.t+'\n'+next.t,'normal continuity retains approved user context');
+ ok(srcRecoveryEvidence([],next.t,'question').text===next.t,'current-only scope keeps no history');
+ ok(srcRecoveryEvidence([null,{speaker:'me',text:'assistant'},{speaker:'them',text:17}],next.t,'question').text===next.t,'invalid evidence rows never become strings');
+}
 
 console.log('\n===== '+P+' passed, '+F+' failed =====');
 process.exit(F?1:0);
