@@ -4246,6 +4246,10 @@ function srcModelAsk(cur,kind,turn,plan){
  var call=useV2?
   authTalk2(sent.text,plan.act,recent,controller.signal,ticket.by,recovery?plan.revision:undefined):
   authTalk(sent.text,kind,controller.signal,ticket.by);
+ // Overlap the non-billable, transcript-free voice capability check with
+ // reasoning, never with a new synthesis or a typed-only turn.
+ if(recovery&&useV2&&ST_WANT_LISTEN&&!STV.typed&&!srcVoiceWhyNot())
+  ticket.voiceProbe=srcVoiceWarm(controller.signal);
  call.then(function(r){
   if(SRC_MODEL.pending===controller)SRC_MODEL.pending=null;
   srcModelLand(ticket,mt,r);});
@@ -4308,7 +4312,7 @@ function srcModelLand(ticket,mt,r){
  srcPaint();
  /* spoken now, the line on the screen, where the offline line would have
     been spoken the moment the row was noted */
- if(ST_WANT_LISTEN&&!STV.typed){var t2=srcPeerVoiceTicket(row); if(t2)stSrcSpeak(row.q,{historyGrant:row.historyGrant,peerTicket:t2,kind:row.mv2?'model':'talk',modelContext:row.mCtx});}}
+ if(ST_WANT_LISTEN&&!STV.typed){var t2=srcPeerVoiceTicket(row); if(t2)stSrcSpeak(row.q,{historyGrant:row.historyGrant,peerTicket:t2,kind:row.mv2?'model':'talk',modelContext:row.mCtx,voiceProbe:ticket.voiceProbe});}}
 /* A TURN LANDS. The reply joins the entry on its own line, see the block
    above for why a newline and why the trailing spaces go, and the page
    reads it the way a key in the box is read: parse, then stRefresh, which
@@ -7886,6 +7890,15 @@ function srcVoiceStreamMedia(result,deps){
   if(ms.readyState==='open')void open();else ms.addEventListener('sourceopen',open);
  }};
 }
+// This ticket-local probe contains no text or account data. Keep the same
+// capability and freshness rules at consumption; a rejected probe is off.
+function srcVoiceWarm(signal){
+ if(typeof authVoiceStreamReady!=='function'||(signal&&signal.aborted))return null;
+ var base=AUTH_API,at=Date.now(),promise;
+ try{promise=Promise.resolve(authVoiceStreamReady(signal)).catch(function(){return false;});}
+ catch(e){promise=Promise.resolve(false);}
+ return {base:base,at:at,promise:promise};
+}
 function srcVoiceRequest(text,style,current,ticket,o,ctl){
  var signal=ctl&&ctl.signal, row=SRC_CHAT[SRC_CHAT.length-1];
  var eligible=!!(ticket&&o.kind==='model'&&!o.force&&!o.quiet&&!o.rest&&!o.historyGrant&&
@@ -7895,9 +7908,12 @@ function srcVoiceRequest(text,style,current,ticket,o,ctl){
   return srcPeerVoiceRequest(text,style,current,function(t,s){return authVoice(t,s,undefined,signal);});
  };
  if(!eligible||typeof authVoiceStreamReady!=='function')return buffered();
- return authVoiceStreamReady(signal).then(function(ready){
+ var probe=o.voiceProbe,now=Date.now();
+ var warm=probe&&probe.base===AUTH_API&&now>=probe.at&&now-probe.at<60000;
+ var base=AUTH_API;
+ return (warm?probe.promise:authVoiceStreamReady(signal)).then(function(ready){
   if(!current()||(signal&&signal.aborted))return {ok:false,cancelled:true,status:0};
-  return ready?authVoiceStream(text,style,undefined,signal):buffered();
+  return ready&&base===AUTH_API?authVoiceStream(text,style,undefined,signal):buffered();
  });
 }
 function stSrcSpeak(line,o){
