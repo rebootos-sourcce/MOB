@@ -353,6 +353,66 @@ g('SHORT AND REPEATED QUESTIONS');
  ]
 ].forEach(c=>{const actual=E.srcModelDialogueLine(...c.slice(0,4));ok(actual.line===c[4]&&actual.reason===c[5],'short/repeated question boundary: '+JSON.stringify(c));});
 
+g('MULTIPLE QUESTIONS');
+[
+ [
+  "Why? What now? Because context matters.",
+  "Why? What now?",
+  "question",
+  "",
+  "Because context matters.",
+  "echo_repair"
+ ],
+ [
+  "Why? What now? Why? What now? Here is an answer.",
+  "Why? What now?",
+  "question",
+  "",
+  "Here is an answer.",
+  "echo_repair"
+ ],
+ [
+  "Why? What now? Why? What now?",
+  "Why? What now?",
+  "question",
+  "",
+  "",
+  "echo_hold"
+ ],
+ [
+  "Why？ What now？ Here is an answer.",
+  "Why？ What now？",
+  "question",
+  "",
+  "Here is an answer.",
+  "echo_repair"
+ ],
+ [
+  "Why? What else? Here is an answer.",
+  "Why? What now?",
+  "question",
+  "",
+  "Why? What else? Here is an answer.",
+  ""
+ ],
+ [
+  "Why? What now? Here is an answer.",
+  "Why? What now?",
+  "say",
+  "",
+  "Why? What now? Here is an answer.",
+  ""
+ ],
+ [
+  "Can you repeat this? Why? What now?",
+  "Can you repeat this?",
+  "question",
+  "",
+  "Can you repeat this? Why? What now?",
+  ""
+ ]
+].forEach(c=>{const actual=E.srcModelDialogueLine(srcModelTake(c[0],true),...c.slice(1,4));ok(actual.line===c[4]&&actual.reason===c[5],'multiple question boundary: '+JSON.stringify(c));});
+
 g('DOOR');
 /* the lines a model is most likely to write that this product never says,
    each held by the one check every marked line goes through. Not a new list:
