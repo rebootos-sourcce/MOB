@@ -7399,7 +7399,13 @@ function stMic(){
     pressed here takes the microphone back, so two never run at once */
  if(typeof stkSayCut==='function'&&stkSayCut()){ STK_SAY.line=''; try{ stkSayPaint(); }catch(e){} }
  if(typeof sumTalkCut==='function')sumTalkCut();
- if(ST_REC&&ST_LISTEN){ ST_WANT_LISTEN=false; srcVoiceReconcilePeer(); ST_REC.stop(); ST_LISTEN=false; ST_LISTEN_T0=null; stMicSilentDisarm(); stRender(); return; }
+ /* During a current peer reply, the first press means "let me speak".
+    Preserve the existing stop-listening press when no peer audio is playing,
+    and never use this shortcut for a safety or explicitly requested line. */
+ if(srcPeerBargeIn())return;
+ if(ST_REC&&ST_LISTEN){ ST_WANT_LISTEN=false; srcVoiceReconcilePeer();
+  if(ST_REC_ON)try{ST_REC.stop();}catch(e){try{if(typeof ST_REC.abort==='function')ST_REC.abort();}catch(ignore){}}
+  ST_LISTEN=false; ST_LISTEN_T0=null; stMicSilentDisarm(); stRender(); return; }
  /* Chat pressed from a box Type instead opened goes back to the
     conversation, so the two never both write the entry (see stType). Only
     here, past the two refusals above, which put the forced box in its
@@ -7728,9 +7734,19 @@ function srcVoiceStop(){
    moving on mid sentence, so the line stops, a pending one is dropped by
    moving the number, and the hold comes off. */
 function srcVoiceCut(){
- if(SRC_TIMING.active)srcTimingMark('interrupted');
- SRC_VOICE.seq++; SRC_VOICE.pendingHistory=null; srcVoiceCancelPending(); var was=!!SRC_VOICE.el; srcVoiceStop();
- if(was)srcTimingMark('interruptStop');if(was)stHush(false); }
+ var was=!!SRC_VOICE.el, ticket=SRC_VOICE.playingPeer||SRC_VOICE.pendingPeer;
+ if(ticket&&(was||SRC_VOICE.pendingAbort))srcTimingMark('interrupted',ticket.timing);
+ SRC_VOICE.seq++; SRC_VOICE.pendingHistory=null; srcVoiceCancelPending(); srcVoiceStop();
+ if(was){if(ticket)srcTimingMark('interruptStop',ticket.timing);stHush(false);}
+}
+function srcPeerBargeIn(){
+ if(!ST_REC||!ST_LISTEN||!ST_WANT_LISTEN||!SRC_VOICE.el||
+    !SRC_VOICE.playingPeer||!srcPeerVoiceCurrent(SRC_VOICE.playingPeer))return false;
+ // Cut synchronously. The existing echo tail owns the listening restart;
+ // never start recognition alongside the audio or an ending recognizer.
+ srcVoiceCut();
+ return true;
+}
 /* A spontaneous peer reply belongs to one exact owner, committed turn
    and visible reply. An asynchronous speech response must not outlive
    a later turn, edited journal, replaced line, or record switch.
