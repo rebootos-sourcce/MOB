@@ -3215,6 +3215,7 @@ function srcPaint(){
   var modelPlan=recoveryPlan||srcConversationRoute('journal','',{facts:srcModelRowFacts(turn,cur)});
   var toModel=fresh&&modelPlan.modelEligible&&srcModelAsk(cur,modelPlan.recovery?modelPlan.act:srcModelKindRow(turn,cur),turn,modelPlan);
   if(fresh&&!toModel&&recoveryPlan&&recoveryPlan.modelEligible&&turn.move==='ask')srcLog(turn.why,turn.seat);
+  if(fresh&&!toModel&&cur.q&&!cur.mp)srcTimingMark('approvedText');
   if(fresh&&!toModel&&ST_WANT_LISTEN&&!STV.typed){var ticket=srcPeerVoiceTicket(cur); if(ticket)stSrcSpeak(cur.q,{historyGrant:cur.historyGrant,peerTicket:ticket});}
   o=srcThread(turn,heard,cur,acts,why);}
  /* SAFE, TALKING: THE PERSON'S OWN WORDS STAY ON THE PAGE, 3 November. The
@@ -3993,28 +3994,72 @@ var SRC_MODEL={on:null, by:'', state:'unknown', asking:false, n:0, told:{}, page
 /* Local timing samples contain no words, audio, device code or account id.
    Recognition supplies a final event, not the physical speech endpoint. */
 var SRC_TIMING={active:null,samples:[]};
-function srcTimingMark(name){
+var SRC_TIMING_MARKS=["finalEvent","transcriptFinal","planning","modelDispatch","modelResult","approvedText","firstAudio","audioEnd","listeningReady","interrupted","interruptStop","superseded"];
+var SRC_TIMING_WORK=["parseMs","refreshMs","draftMs","uniMs","faceMs"];
+function srcTimingValid(v){return typeof v==='number'&&Number.isFinite(v)&&v>=0;}
+function srcTimingMark(name,sample){
  var a=SRC_TIMING.active;
- if(!a)return;
- if(!Object.prototype.hasOwnProperty.call(a,name))a[name]=performance.now();
- if(name==='listeningReady'){
-  SRC_TIMING.samples.push(a);
+ if(!a||(arguments.length>1&&a!==sample)||SRC_TIMING_MARKS.indexOf(name)<0)return;
+ var now=performance.now();
+ if(!srcTimingValid(now))return;
+ if(!Object.prototype.hasOwnProperty.call(a,name))a[name]=now;
+ if(name==='listeningReady'||name==='superseded'){
+  var clean={};
+  SRC_TIMING_MARKS.concat(SRC_TIMING_WORK).forEach(function(k){if(srcTimingValid(a[k]))clean[k]=a[k];});
+  SRC_TIMING.samples.push(clean);
   if(SRC_TIMING.samples.length>40)SRC_TIMING.samples.shift();
   SRC_TIMING.active=null;
- }}
-// Stage durations are local numbers only. Keep the existing latency proxy.
+ }
+}
+function srcTimingStart(){
+ if(SRC_TIMING.active)srcTimingMark('superseded');
+ var now=performance.now();
+ SRC_TIMING.active=srcTimingValid(now)?{finalEvent:now}:null;
+ return SRC_TIMING.active;
+}
 function srcTimingWork(name,fn){
  var sample=SRC_TIMING.active;
- if(!sample)return fn();
+ if(!sample||SRC_TIMING_WORK.indexOf(name)<0)return fn();
  var t=performance.now();
- try{return fn();}finally{sample[name]=(sample[name]||0)+Math.max(0,performance.now()-t);}
+ try{return fn();}finally{
+  var end=performance.now();
+  if(SRC_TIMING.active===sample&&srcTimingValid(t)&&srcTimingValid(end)&&end>=t){
+   var total=(srcTimingValid(sample[name])?sample[name]:0)+end-t;
+   if(srcTimingValid(total))sample[name]=total;
+  }
+ }
+}
+function srcTimingDistribution(values){
+ var xs=values.filter(srcTimingValid).map(function(v){return Math.round(v);}).sort(function(a,b){return a-b;});
+ return {samples:xs.length,p50:xs.length?xs[Math.ceil(xs.length*.5)-1]:null,p95:xs.length?xs[Math.ceil(xs.length*.95)-1]:null};
+}
+function srcTimingDelta(samples,from,to){
+ return srcTimingDistribution(samples.filter(function(x){
+  return x&&srcTimingValid(x[from])&&srcTimingValid(x[to])&&x[to]>=x[from];
+ }).map(function(x){return x[to]-x[from];}));
 }
 function srcTimingSummary(){
- var xs=SRC_TIMING.samples.filter(function(x){return x.firstAudio&&x.finalEvent;})
-  .map(function(x){return Math.round(x.firstAudio-x.finalEvent);}).sort(function(a,b){return a-b;});
- return {samples:xs.length,p50:xs.length?xs[Math.ceil(xs.length*.5)-1]:null,
-  p95:xs.length?xs[Math.ceil(xs.length*.95)-1]:null,
-  proxy:'recognition final event to first audio, not end of speech'};}
+ var samples=SRC_TIMING.samples;
+ var result=srcTimingDelta(samples,'finalEvent','firstAudio');
+ result.proxy='recognition final event to first audio, not end of speech';
+ result.totalSamples=samples.length;
+ result.interrupted=samples.filter(function(x){return x&&srcTimingValid(x.interrupted);}).length;
+ result.superseded=samples.filter(function(x){return x&&srcTimingValid(x.superseded);}).length;
+ result.stages={
+  finalToLocalPlanning:srcTimingDelta(samples,'finalEvent','planning'),
+  localPlanningToModelDispatch:srcTimingDelta(samples,'planning','modelDispatch'),
+  modelDispatchToResult:srcTimingDelta(samples,'modelDispatch','modelResult'),
+  finalToApprovedText:srcTimingDelta(samples,'finalEvent','approvedText'),
+  approvedTextToFirstAudio:srcTimingDelta(samples,'approvedText','firstAudio'),
+  audioEndToListeningStartRequest:srcTimingDelta(samples,'audioEnd','listeningReady'),
+  interruptionToStop:srcTimingDelta(samples,'interrupted','interruptStop'),
+  stopToListeningStartRequest:srcTimingDelta(samples,'interruptStop','listeningReady')
+ };
+ result.listeningProxy='recognition start requested, not microphone readiness';
+ result.workMs={};
+ SRC_TIMING_WORK.forEach(function(k){result.workMs[k]=srcTimingDistribution(samples.map(function(x){return x&&x[k];}));});
+ return result;
+}
 /* Counts only stable codes, never lines or private content. */
 function srcModelReason(code){
  var allowed=['route_ineligible','consent_denied','invalid_schema','unsupported_claim','safety_hold','style_hold',
@@ -4150,7 +4195,7 @@ function srcModelCarry(from,to){
  to.mg=from.mg;to.mRecovery=from.mRecovery;to.mCancelled=from.mCancelled;to.mHistory=from.mHistory;to.mGuide=from.mGuide;to.mCtx=from.mCtx;
  if(from.mq){to.tq=to.q; to.q=from.mq; to.mq=from.mq;}}
 /* what the row shows and says: nothing while its written reply is coming */
-function srcRowSay(cur){if(cur&&!cur.mp&&cur.q)srcTimingMark('approvedText');return cur&&!cur.mp?cur.q:'';}
+function srcRowSay(cur){return cur&&!cur.mp?cur.q:'';}
 /* THE TURN GOES. The row is pending until the answer lands, and the ticket
    is the voice's own (srcPeerVoiceTicket): who, which turn, which entry,
    which row. A reply that lands after any of them has moved is for a turn
@@ -4195,6 +4240,7 @@ function srcModelAsk(cur,kind,turn,plan){
  // Earlier model statements are dialogue, never independently verified facts.
  if(recovery){ticket.evidenceText=recent.filter(function(r){return r.speaker==='them';}).map(function(r){return r.text;}).concat([sent.text]).join('\n');
   ticket.evidenceLast=sent.text;}
+ srcTimingMark('modelDispatch',ticket.timing);
  var call=useV2?
   authTalk2(sent.text,plan.act,recent,controller.signal,ticket.by,recovery?plan.revision:undefined):
   authTalk(sent.text,kind,controller.signal,ticket.by);
@@ -4217,6 +4263,7 @@ function srcModelLand(ticket,mt,r){
  row.mp=false;
  var current=srcModelCurrent(ticket,row);
  if(!current){srcModelReason('stale');return;}
+ srcTimingMark('modelResult',ticket.timing);
  if(!r.ok)srcModelReason(r.code==='cap'?'cap':r.code==='timeout'?'timeout':'offline');
  if(r.ok&&typeof r.left==='number')devSet('srcModelMonth',srcModelBudget(srcModelMonth(Date.now()),r.left));
  if(!r.ok&&r.code==='cap'){devSet('srcModelMonth',srcModelBudget(srcModelMonth(Date.now()),0)); SRC_MODEL.state='capped';srcModelTell('cap',SRC_MODEL_SAY.cap);}
@@ -4247,10 +4294,10 @@ function srcModelLand(ticket,mt,r){
    row.tq=row.q; row.q=repaired.line; row.mq=repaired.line;row.mg=ticket.generation;
    row.mv2=r.version===2;
    if(row.mRecovery)row.mCtx=ctx;
-   srcTimingMark('approvedText');
    srcModelReason(repaired.reason);}
   else{srcModelReason(repaired.reason);srcModelTell('held',SRC_MODEL_SAY.held);}}
  if(!current)return;
+ if(row.q)srcTimingMark('approvedText',ticket.timing);
  // The guided log records only a local fallback actually delivered, never a
  // suggested question displaced by the negotiated autonomous reply.
  if(row.mRecovery&&!row.mq&&row.mGuide&&row.ask&&row.q.indexOf(row.ask)>=0)
@@ -5264,8 +5311,9 @@ function uniApply(parsed,reading){
  if(fam&&(fam!==UNI_LAST.fam||rank!==UNI_LAST.rank)){
   UNI_LAST.fam=fam; UNI_LAST.rank=rank;
   if(window.Uni.setEmotion)window.Uni.setEmotion(fam,rank);}}
-function srcTurnCommit(v){
+function srcTurnCommit(v,timing){
  v=String(v||'').trim(); if(!v)return false;
+ if(SRC_TIMING.active&&SRC_TIMING.active!==timing)srcTimingMark('superseded');
  var it=srcIntentLand(v);
  srcChatSync();
  var base=ST_TEXT.replace(/\s+$/,''), a=base.length+(base?1:0);
@@ -7432,8 +7480,8 @@ function stMic(){
      reach the entry, the circle, the draft or a reply. */
   if(fin.trim()&&!srcMicDoor(fin))fin='';
   var turn=!!fin.trim();
-  if(turn){SRC_TIMING.active={finalEvent:performance.now()};
-   srcTimingMark('transcriptFinal');srcTurnCommit(fin);}
+  if(turn){var timing=srcTimingStart();
+   srcTimingMark('transcriptFinal',timing);srcTurnCommit(fin,timing);}
   /* and an interim result that says what the caption already says paints
      nothing: a noisy room delivers them many times a second, and each one
      was a whole render of the page */
@@ -7690,7 +7738,7 @@ function srcVoiceCut(){
 function srcPeerVoiceTicket(cur){
  var user=srcLatestUserTurn();
  if(!user)return null;
- return {owner:ST_OWN,user:user,text:ST_TEXT,key:cur.key,q:cur.q,sp:cur.sp||''};
+ return {owner:ST_OWN,user:user,text:ST_TEXT,key:cur.key,q:cur.q,sp:cur.sp||'',timing:SRC_TIMING.active};
 }
 function srcPeerVoiceCurrent(ticket){
  if(!ticket||ticket.owner!==ST_OWN||!stMine()||!ST_WANT_LISTEN||
@@ -7958,13 +8006,13 @@ function stSrcSpeak(line,o){
   var played=false;
   SRC_VOICE.finish=function(){fin(played);};
   a.addEventListener('playing',function(){ if(played||ended||SRC_VOICE.el!==a)return; played=true;
-   if(peerTicket)srcTimingMark('firstAudio');
+   if(peerTicket)srcTimingMark('firstAudio',peerTicket.timing);
    if(typeof o.onPlay==='function')try{o.onPlay();}catch(e){} });
   /* Explicit stops complete independently of browser pause events. A
      delayed event from a detached element cannot complete a newer line. */
   a.addEventListener('pause',function(){ if(SRC_VOICE.el===a&&!a.ended)fin(played); });
   var done=function(){ if(SRC_VOICE.el!==a){ fin(played); return; }
-   if(peerTicket)srcTimingMark('audioEnd');srcVoiceStop(); stHush(false); fin(played); };
+   if(peerTicket)srcTimingMark('audioEnd',peerTicket.timing);srcVoiceStop(); stHush(false); fin(played); };
   /* A DECODE OR LOAD FAILURE MUST STILL BE SAID, 13 November, his own
      report: "it listens, but it can't talk." onerror and onended shared
      this same done(), which clears SRC_VOICE.el before play()'s own
