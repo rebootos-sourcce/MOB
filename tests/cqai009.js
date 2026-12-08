@@ -108,8 +108,8 @@ function knownBadSummary(samples) {
   console.log('\n=== the ring holds at most 40 samples, oldest dropped first ===');
   const ring = await page.evaluate(() => {
     SRC_TIMING.samples = [];
-    for (let i = 0; i < 45; i++) { SRC_TIMING.active = { finalEvent: i, tag: i }; srcTimingMark('listeningReady'); }
-    return { length: SRC_TIMING.samples.length, first: SRC_TIMING.samples[0].tag, last: SRC_TIMING.samples[SRC_TIMING.samples.length - 1].tag };
+    for (let i = 0; i < 45; i++) { SRC_TIMING.active = { finalEvent: i }; srcTimingMark('listeningReady'); }
+    return { length: SRC_TIMING.samples.length, first: SRC_TIMING.samples[0].finalEvent, last: SRC_TIMING.samples[SRC_TIMING.samples.length - 1].finalEvent };
   });
   assert.equal(ring.length, 40, 'the ring caps at 40');
   assert.equal(ring.first, 5, 'the oldest 5 of 45 were dropped, not the newest');
@@ -151,9 +151,61 @@ function knownBadSummary(samples) {
   for (const k in shape) assert.equal(typeof shape[k], 'number', k + ' is a timestamp, not text');
   console.log('  ok   ', Object.keys(shape).length, 'fields, every one a number');
 
+
+  console.log('\n=== zero timestamps count; invalid, reversed and incomplete timings do not ===');
+  const edges = await page.evaluate(() => {
+    SRC_TIMING.samples = [{ finalEvent: 0, firstAudio: 10 }, { finalEvent: 2, firstAudio: 2 }, { finalEvent: 10, firstAudio: 1 }, { finalEvent: NaN, firstAudio: 12 }, { finalEvent: 1, firstAudio: Infinity }, { finalEvent: 1 }, { finalEvent: -1, firstAudio: 4 }];
+    return srcTimingSummary();
+  });
+  assert.equal(edges.samples, 2); assert.equal(edges.p50, 0); assert.equal(edges.p95, 10);
+  assert.equal(edges.totalSamples, 7);
+
+  console.log('\n=== distinct planning, dispatch, accepted text and audio stages ===');
+  const stages = await page.evaluate(() => {
+    SRC_TIMING.samples = [{ finalEvent: 0, planning: 2, modelDispatch: 5, modelResult: 20, approvedText: 24, firstAudio: 34, audioEnd: 60, listeningReady: 80, parseMs: 0, refreshMs: 8 }, { finalEvent: 0, planning: 1, approvedText: 4, firstAudio: 9, refreshMs: NaN }];
+    return srcTimingSummary();
+  });
+  assert.equal(stages.stages.localPlanningToModelDispatch.samples, 1);
+  assert.equal(stages.stages.modelDispatchToResult.p50, 15);
+  assert.equal(stages.stages.finalToApprovedText.samples, 2);
+  assert.equal(stages.stages.approvedTextToFirstAudio.p95, 10);
+  assert.equal(stages.stages.audioEndToListeningStartRequest.p50, 20);
+  assert.equal(stages.workMs.parseMs.p50, 0); assert.equal(stages.workMs.refreshMs.samples, 1);
+  assert.match(stages.listeningProxy, /not microphone readiness/);
+
+  console.log('\n=== a superseded recognition sample is filed and stale callbacks cannot mark the new turn ===');
+  const stale = await page.evaluate(() => {
+    SRC_TIMING.samples = []; SRC_TIMING.active = null;
+    const old = srcTimingStart(); srcTimingMark('planning', old);
+    const newer = srcTimingStart();
+    srcTimingMark('firstAudio', old); srcTimingMark('audioEnd', old); srcTimingMark('modelResult', old);
+    srcTimingMark('privateText', newer); newer.injected = 'not a timing field'; newer.unexpectedNumber = 99;
+    const noStaleMarks = newer.firstAudio === undefined && newer.audioEnd === undefined && newer.modelResult === undefined;
+    srcTimingMark('listeningReady', newer);
+    return { noStaleMarks, samples: SRC_TIMING.samples, summary: srcTimingSummary() };
+  });
+  assert.ok(stale.noStaleMarks);
+  assert.equal(stale.samples.length, 2); assert.equal(stale.summary.superseded, 1);
+  assert.equal(stale.summary.samples, 0);
+  assert.equal(stale.samples[1].injected, undefined); assert.equal(stale.samples[1].unexpectedNumber, undefined);
+  assert.equal(stale.samples[1].privateText, undefined);
+
+  console.log('\n=== a timing work callback preserves its result and never mutates a replaced sample ===');
+  const work = await page.evaluate(() => {
+    SRC_TIMING.samples = []; SRC_TIMING.active = null;
+    const first = srcTimingStart();
+    const result = srcTimingWork('parseMs', () => 42);
+    const measured = first.parseMs;
+    srcTimingWork('refreshMs', () => { srcTimingStart(); });
+    const before = SRC_TIMING.samples[0];
+    return { result, measured, oldRefresh: before.refreshMs, currentRefresh: SRC_TIMING.active.refreshMs };
+  });
+  assert.equal(work.result, 42); assert.ok(Number.isFinite(work.measured) && work.measured >= 0);
+  assert.equal(work.oldRefresh, undefined); assert.equal(work.currentRefresh, undefined);
+
   assert.equal(errs.length, 0, 'no page error: ' + errs.join(' | '));
   console.log('\n  ok    no page error,', errs.length);
 
   await browser.close();
-  console.log('\n===== 10 passed, 0 failed =====');
+  console.log('\n===== 14 passed, 0 failed =====');
 })();
