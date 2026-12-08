@@ -862,6 +862,71 @@ const said = p => p.evaluate(() => window.__st.slice());
     ok(p.errs.length===0,'evidence cache test has no page error: '+p.errs.join(' | '));
     await p.cx.close();
   }
+
+  console.log('\n=== Phase II welcome belongs to the session, not the journal ===');
+  {
+    const p=await open(browser,{on:false});
+    const r=await p.evaluate(async()=>{
+      const old={first:CURP.who.first,text:ST_TEXT,opened:SRC_OPENED,active:SRC_WELCOME_ACTIVE,heard:SRC_WELCOME_HEARD,attempt:SRC_WELCOME_ATTEMPT,cut:srcVoiceCut,cached:authVoiceStreamCached,ready:authVoiceStreamReady,stream:authVoiceStream,voice:authVoice};
+      let cuts=0,streams=0,buffers=0,probes=0;
+      try{
+        ST_TEXT='A prior journal entry.';SRC_OPENED=false;CURP.who.first='Lance';
+        const named=srcSayNow();CURP.who.first='';const unnamed=srcSayNow();
+        SRC_OPENED=true;const resume=srcSayNow();
+        srcVoiceCut=()=>{cuts++;};SRC_WELCOME_ACTIVE=1;SRC_WELCOME_HEARD=false;srcWelcomeCut();
+        const retry=!SRC_OPENED;SRC_OPENED=true;SRC_WELCOME_ACTIVE=2;SRC_WELCOME_HEARD=true;srcWelcomeCut();
+        const delivered=SRC_OPENED&&cuts===2;
+        authVoiceStreamCached=()=>false;authVoiceStreamReady=async()=>{probes++;return true;};
+        authVoiceStream=async()=>{streams++;return {ok:true};};authVoice=async()=>{buffers++;return {ok:true};};
+        const options={welcome:true,rest:true};
+        await srcVoiceRequest('Hello.','peer_brief',()=>true,null,options,null);
+        const cold=buffers===1&&probes===0&&streams===0;
+        authVoiceStreamCached=()=>true;
+        await srcVoiceRequest('Hello.','peer_brief',()=>true,null,options,null);
+        await srcVoiceRequest('Hello.','peer_brief',()=>false,null,options,null);
+        return {named,unnamed,resume,retry,delivered,cold,warm:streams===1&&buffers===1};
+      }finally{
+        CURP.who.first=old.first;ST_TEXT=old.text;SRC_OPENED=old.opened;SRC_WELCOME_ACTIVE=old.active;SRC_WELCOME_HEARD=old.heard;SRC_WELCOME_ATTEMPT=old.attempt;srcVoiceCut=old.cut;authVoiceStreamCached=old.cached;authVoiceStreamReady=old.ready;authVoiceStream=old.stream;authVoice=old.voice;
+      }
+    });
+    ok(r.named==='Hello, Lance. What are we talking about today?'&&r.unnamed==='Hello. What are we talking about today?'&&!/What are we talking/.test(r.resume),'first Talk welcomes with or without a name even on a populated entry, but resume does not repeat');
+    ok(r.retry&&r.delivered,'cancelled undelivered welcome can retry; delivered welcome is not repeated');
+    ok(r.cold&&r.warm&&p.errs.length===0,'cold greeting never waits for capabilities, warm greeting streams once, stale request never sends');
+    await p.cx.close();
+  }
+
+  console.log('\n=== Phase II activation negotiation owns the first eligible turn ===');
+  {
+    const caps={version:2,apiRevision:'talk-capabilities-1',v1:{state:'ready'},v2:{state:'ready'},identityVersion:'source-identity-1',conversationRevision:'conversation-recovery-1',provider:'Anthropic',model:'mock-model'};
+    const st={on:true,recovery:true,probe:{status:200,delay:180,body:caps},reply:{status:200,body:{version:2,identityVersion:'source-identity-1',conversationRevision:'conversation-recovery-1',requestId:'550e8400-e29b-41d4-a716-446655440000',text:'I cannot tell why that happened.',act:'question',left:41}}};
+    const p=await open(browser,st);
+    const held=await p.evaluate(()=>{
+      SRC_MODEL.page={c:'yes',by:'Anthropic',v:2,scopes:{utterance:true,session:false}};
+      srcModelActivate();srcTurnCommit('Why did that happen?');srcPaint();
+      const row=SRC_CHAT[SRC_CHAT.length-1];return !!(row&&row.mStartup&&row.mp);
+    });
+    ok(held,'previously granted current turn waits through repaint while activation capability is pending');
+    await p.waitForFunction(()=>!SRC_MODEL.asking&&!SRC_CHAT.some(r=>r.mp),null,{timeout:8000});
+    const sent=posts(st),last=await lastSrc(p);
+    ok(gets(st).length===1&&sent.length===1&&sent[0].body.act==='question'&&sent[0].body.recent.length===0,'first eligible question reaches negotiated V2 once, with no implicit history');
+    ok(last&&last.mq==='I cannot tell why that happened.'&&p.errs.length===0,'approved first reply replaces the held local fallback');
+    const summary=await p.evaluate(()=>srcModelRouteSummary());
+    ok(summary.routes.recovery===1&&!JSON.stringify(summary).includes('Why did that happen?'),'numeric route diagnostics identify recovery without the utterance');
+    await p.cx.close();
+
+    const slow={on:true,recovery:true,probe:{status:200,delay:1000,body:caps}};
+    const q=await open(browser,slow);
+    await q.evaluate(()=>{
+      SRC_MODEL.page={c:'yes',by:'Anthropic',v:2,scopes:{utterance:true,session:false}};
+      SRC_STARTUP_WAIT_MS=40;srcModelActivate();srcTurnCommit('Why did that happen?');
+    });
+    await q.waitForFunction(()=>!SRC_MODEL.asking&&!SRC_CHAT.some(r=>r.mp),null,{timeout:8000});
+    await q.evaluate(()=>{srcPaint();srcPaint();});
+    ok(posts(slow).length===0&&await q.evaluate(()=>srcModelRouteSummary().routes.startup_timeout===1),'expired startup hold delivers only the fallback, never a late model retry');
+    ok(q.errs.length===0,'startup timeout causes no page error');
+    await q.cx.close();
+  }
+
   await browser.close();
   console.log('\n' + (n - fails.length) + ' passed, ' + fails.length + ' failed');
   process.exit(fails.length ? 1 : 0);
