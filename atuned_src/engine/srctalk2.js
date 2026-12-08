@@ -84,13 +84,13 @@ function srcTalkTurn(row,who){
 /* Earlier finalized rows only. The latest user row travels separately.
    Preserve real repeated utterances by matching the current row by identity,
    not by string. Scan a bounded window and do not cross the subject boundary. */
-function srcTalkRecent(chat,cur,who,max,current,from){
+function srcTalkRecent(chat,cur,who,max,current,from,recovery){
  max=typeof max==='number'&&max>=0?Math.min(SRC_TALK_RECENT_MAX,Math.floor(max)):SRC_TALK_RECENT_MAX;
  if(!max||!Array.isArray(chat))return [];
  var upto=chat.indexOf(cur);
  if(upto<0)return [];
  var i=current?chat.indexOf(current):-1;
- if(!current)for(var j=upto-1;j>=0;j--){if(chat[j].w==='me'){i=j;break;}}
+ if(!current)for(var j=upto-1;j>=0;j--){if(chat[j]&&chat[j].w==='me'){i=j;break;}}
  if(i<0||i>=upto||chat[i].w!=='me')return [];
  if(typeof from==='number'&&from>0&&typeof chat[i].a==='number'&&chat[i].a<=from)return [];
  var out=[], boundary=typeof from==='number'&&from>0?from:null, pending=[];
@@ -98,13 +98,31 @@ function srcTalkRecent(chat,cur,who,max,current,from){
   var r=chat[k]; if(!r)continue;
   if(r.w==='me'){
    if(boundary!==null&&(typeof r.a!=='number'||r.a<boundary))break;
-   for(var q=0;q<pending.length&&out.length<max;q++){var tr=srcTalkTurn(pending[q],who);if(tr)out.push(tr);}
+   var u=srcTalkTurn(r,who);
+   // The negotiated role window must never send a reply without the
+   // user turn it answers. Do not bridge across an unsendable user turn.
+   if(recovery&&!u)break;
+   var limit=recovery?max-1:max;
+   for(var q=0;q<pending.length&&out.length<limit;q++){var tr=srcTalkTurn(pending[q],who);if(tr)out.push(tr);}
    pending=[];
-   var u=srcTalkTurn(r,who);if(u&&out.length<max)out.push(u);
+   if(u&&out.length<max)out.push(u);
    if(out.length>=max)break;
   }else if(r.w==='src')pending.push(r);
  }
  return out.reverse();
+}
+
+// Local recovery evidence uses user statements only, bounded by explicit corrections.
+function srcRecoveryEvidence(recent,current,act){
+ var last=typeof current==='string'?current:'', evidence=[];
+ if(act!=='correct'&&Array.isArray(recent)){
+  recent.forEach(function(r){
+   if(!r||r.speaker!=='them'||typeof r.text!=='string'||!r.text.trim())return;
+   if(srcRecoveryAct({text:r.text})==='correct')evidence=[];
+   evidence.push(r.text);
+  });
+ }
+ return {text:evidence.concat([last]).join('\n'),last:last};
 }
 
 // CR-01: transport/consent and conversational policy are distinct.
