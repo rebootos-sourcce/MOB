@@ -277,9 +277,18 @@ function srcModelDialogueLine(line,current,act,previous){
  if((eligible&&reply===key)||(act==='complain'&&prior&&reply===prior))return {line:'',reason:'echo_hold'};
  // Consume repeated literal prefixes, not paraphrases. Every remainder still goes through the door.
  if(eligible&&(questionMark||shortQuestion)){
-  var rest=s,first,removed=false;
-  while((first=rest.match(/^([^?？]+[?？])\s*(.*)$/))&&norm(first[1])===key){
-   rest=first[2].trim();removed=true;
+  var rest=s,removed=false;
+  // Match the complete question even when the user asked more than one.
+  // A partial match must never consume a different question.
+  while(rest){
+   var marks=/[?？]/g,mark,end=-1;
+   while((mark=marks.exec(rest))){
+    var prefix=norm(rest.slice(0,mark.index+1));
+    if(prefix===key){end=mark.index+1;break;}
+    if(key.indexOf(prefix+' ')!==0)break;
+   }
+   if(end<0)break;
+   rest=rest.slice(end).trim();removed=true;
    if(!rest||norm(rest)===key)return {line:'',reason:'echo_hold'};
   }
   if(removed)return {line:rest,reason:'echo_repair'};
