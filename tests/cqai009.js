@@ -203,9 +203,32 @@ function knownBadSummary(samples) {
   assert.equal(work.result, 42); assert.ok(Number.isFinite(work.measured) && work.measured >= 0);
   assert.equal(work.oldRefresh, undefined); assert.equal(work.currentRefresh, undefined);
 
+
+  console.log('\n=== recognition events are bounded service proxies, not physical speech ===');
+  const recognition = await page.evaluate(() => {
+    const previous={rec:ST_REC,want:ST_WANT_LISTEN,hush:ST_HUSH,timing:ST_REC_TIMING};
+    try{
+      SRC_TIMING.samples=[];SRC_TIMING.active=null;SRC_TIMING.recognition=[];
+      const endpoint=performance.now();const sample=srcTimingStart(endpoint);
+      srcTimingMark('firstAudio',sample);srcTimingMark('listeningReady',sample);
+      ST_REC={};ST_WANT_LISTEN=true;ST_HUSH=false;
+      srcRecognitionRequest(ST_REC);srcRecognitionEvent({},'recognitionStart');
+      srcRecognitionEvent(ST_REC,'recognitionStart');srcRecognitionEvent(ST_REC,'recognitionStart');
+      srcRecognitionEvent(ST_REC,'audioCaptureStart');
+      for(let i=0;i<85;i++){srcRecognitionRequest(ST_REC);srcRecognitionEvent(ST_REC,'recognitionStart');}
+      return {sample:sample,summary:srcTimingSummary(),retained:SRC_TIMING.recognition.length,shape:SRC_TIMING.recognition.every(r=>Object.keys(r).length===2&&typeof r.ms==='number')};
+    }finally{ST_REC=previous.rec;ST_WANT_LISTEN=previous.want;ST_HUSH=previous.hush;ST_REC_TIMING=previous.timing;}
+  });
+  assert.ok(Number.isFinite(recognition.sample.speechEndEvent));
+  assert.equal(recognition.summary.stages.speechEndEventToFirstAudio.samples,1);
+  assert.match(recognition.summary.speechEndProxy,/not physical speech end/);
+  assert.equal(recognition.retained,80);
+  assert.ok(recognition.shape);
+  assert.equal(recognition.summary.recognitionEvents.startRequestToStart.samples,80);
+
   assert.equal(errs.length, 0, 'no page error: ' + errs.join(' | '));
   console.log('\n  ok    no page error,', errs.length);
 
   await browser.close();
-  console.log('\n===== 14 passed, 0 failed =====');
+  console.log('\n===== 15 passed, 0 failed =====');
 })();
