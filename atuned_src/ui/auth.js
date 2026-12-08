@@ -1087,6 +1087,15 @@ function authTalk2(text,act,recent,abortSignal,provider,revision){
  if(revision)b.conversationRevision=revision;
  return authCall('POST','/v2/talk/reply',b,null,false,undefined,undefined,AUTH_TALK_WAIT_MS,abortSignal).then(function(r){
   var j=r&&r.body;
+  // Recovery-1 already promises these response fields. The echoed act is
+  // transport consistency, not a judgment of what the reply actually does.
+  if(r.ok&&revision&&(revision!==SRC_TALK_RECOVERY_REVISION||!j||
+     j.version!==2||j.identityVersion!==SRC_IDENTITY.version||
+     j.conversationRevision!==revision||j.act!==b.act||
+     typeof j.requestId!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(j.requestId)||
+     !Number.isSafeInteger(j.left)||j.left<0||
+     typeof j.text!=='string'||!j.text.trim()||j.text.length>600))
+   return {ok:false,status:r.status,code:'invalid_schema'};
   if(r.ok&&j&&j.version===2&&j.identityVersion===SRC_IDENTITY.version&&typeof j.text==='string'&&(!revision||j.conversationRevision===revision))
    return {ok:true, line:j.text, left:typeof j.left==='number'?j.left:null, act:j.act,version:2,conversationRevision:j.conversationRevision};
   return {ok:false, status:r.status, code:r.cancelled?'cancelled':r.late?'timeout':
