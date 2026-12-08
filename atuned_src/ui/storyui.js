@@ -3357,7 +3357,20 @@ function srcPaint(){
  if(turn.move==='safe')
   o+='<div class="st-crxrow" id="stsafe"><p class="st-mask st-crisis" role="note">'+esc(safeSay)+'</p>'
    +(STV.crisis&&!STV.chat?'':crisisReachBtn('st-crxline'))+'</div>';
- if(boxOpen&&STV.chat&&CURP&&!showOnly()&&turn.move!=='safe'){
+ /* A REAL CONTROL IS NOT TRANSCRIPT TEXT, P0 Lance reported live, 8
+    December: no written-replies consent ever reached him because he talks
+    through the circle and never opens the typed box, and boxOpen gated
+    this block the same as the reply/chain-line text above. His own words
+    on the box itself, the same report: "I don't know why we need that
+    text box underneath... it doesn't do anything... CQAI, the visual, is
+    purely story mode, which is just conversational." The 17 November rule
+    this used to share a gate with is about not printing a reply or a
+    transcript under the circle while the box is shut; a yes/no consent
+    ask and the history checkbox are neither, so they keep their own gate
+    (STV.chat, a real profile, not an example, not mid crisis) and drop
+    boxOpen. The reply/chain-line/verdict text just above keeps boxOpen
+    untouched, so the circle still shows no transcript with the box shut. */
+ if(STV.chat&&CURP&&!showOnly()&&turn.move!=='safe'){
   o+='<label class="ob-dim"><input id="srchistory" type="checkbox"'
    +(srcHistoryAllowed(SRC_HISTORY_GRANT)?' checked':'')+'> Use my past entries to connect patterns</label>';
   o+=srcModelDoorHtml();

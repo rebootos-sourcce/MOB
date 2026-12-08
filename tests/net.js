@@ -24,7 +24,8 @@
    refuse the voice up front, as a real downloaded copy now does (the voice
    server turns an origin of null away on purpose, CLAUDE.md 29 October;
    ui/storyui.js, srcVoiceWhyNot). A gate that needs the real file case sets
-   SRC_VOICE_STANDIN = false after the page has loaded (tests/stksay.js).
+   SRC_VOICE_STANDIN = false after the page has loaded, to reach the real
+   file:// case srcVoiceWhyNot refuses by name.
    ============================================================ */
 const WAV = (() => {
   const rate = 8000, n = 240, b = Buffer.alloc(44 + n, 128);
