@@ -1,0 +1,46 @@
+{
+  "asOf": "2026-12-08",
+  "revision": "f5a282a9d3479003665c6a25a39c60010fe0c100",
+  "baselineBrowserChecks": {
+    "passed": 22,
+    "scope": "Demo 01 only"
+  },
+  "currentMockedRegression": {
+    "passed": 29,
+    "tests": [
+      "contract synchronization",
+      "inline script parse",
+      "50 unique synthetic benchmark cases",
+      "support cases present",
+      "200 statements",
+      "incomplete card rejected",
+      "invented evidence rejected",
+      "pair replacement",
+      "immutable edit",
+      "pair bounds",
+      "duplicate rejected",
+      "near duplicate flagged",
+      "no semantic pass claim",
+      "unknown route",
+      "invalid story",
+      "fabricated confirmation refused",
+      "no premature provider calls",
+      "issued receipt",
+      "missing confirmation refused",
+      "confirmed edit allowed",
+      "changed story refused",
+      "changed evidence refused",
+      "changed body refused",
+      "support gate cannot be bypassed",
+      "provider failure sanitized",
+      "provider recovers",
+      "expired receipt refused",
+      "concurrent call rejected",
+      "first completes"
+    ],
+    "provider": "mocked",
+    "semanticEvaluation": "not run"
+  },
+  "currentBrowser": "unverified",
+  "liveProvider": "unverified"
+}
