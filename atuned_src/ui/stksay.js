@@ -262,24 +262,22 @@ function stkSayListen(seq){
    build "I don't want to release it yet" opened the release card and "why
    can't I stop controlling everything" ended the conversation with no reply.
    So, narrowly:
-     stop     the utterance begins with a stop word, as a command
-     release  the word is there, in a short utterance that is not a question
-              and has no negation in it ("don't release", "do not release",
-              "not release", "never")
+     stop     an entire recognized stop command
+     release  an entire explicit release or run command; a question or a
+              statement mentioning release is never a command
    Everything else goes on to the names and the questions, and what nothing
    matches gets the one fixed line. A missed command costs that line, a
    mistaken one costs the person their place, so the rule leans to the miss.
    Pure, so a gate can put a table of sentences through it. */
-var STK_SAY_STOP=/^((ok|okay|please|now) )?(stop|that's all|that is all|nothing else|no thanks)( |$)/;
-var STK_SAY_NEG=/(^| )(not|never|no|don't|dont|didn't|didnt|doesn't|doesnt|can't|cant|cannot|won't|wont|wouldn't|shouldn't|couldn't|isn't|aren't|wasn't|haven't|hasn't)( |$)/;
-var STK_SAY_ASKS=/^(why|what|what's|whats|how|when|where|who|which|can|could|would|should|will|do|does|did|is|are|am|was|were|have|has)( |$)/;
-var STK_SAY_REL=/(^| )release( |$)|^((ok|okay|yes|yeah|please|now|let's|lets) )*run (it|the protocol|the release)( |$)/;
+var STK_SAY_STOP=/^(?:(?:ok|okay|please|now) )?(?:stop(?: it| please| talking(?: about it)?)?|that's all|that is all|nothing else|no thanks)$/;
+var STK_SAY_REL=/^(?:(?:ok|okay|yes|yeah|please|now) )*(?:(?:let's |lets |i want to )?release(?: it| this)?|run (?:it|the protocol|the release))(?: now| please)?$/;
 function stkSayWords(text){ return String(text).toLowerCase().replace(/[^a-z' ]+/g,' ').replace(/ +/g,' ').trim(); }
 function stkSayIntent(text){
+ if(typeof text!=='string'||/\?/.test(text))return '';
  var w=stkSayWords(text);
  if(!w)return '';
  if(STK_SAY_STOP.test(w))return 'stop';
- if(w.split(' ').length<=6&&!STK_SAY_NEG.test(w)&&!STK_SAY_ASKS.test(w)&&STK_SAY_REL.test(w))return 'release';
+ if(w.split(' ').length<=8&&STK_SAY_REL.test(w))return 'release';
  return '';}
 /* WHAT WAS HEARD, against a closed set, narrow on purpose: a missed
    question costs one fixed honest line, an invented answer costs the
