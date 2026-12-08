@@ -3097,8 +3097,9 @@ function srcPaint(){
  var recoveryPlan=STV.chat&&SRC_MODEL.recoveryReady?
   srcConversationRoute('journal','',{facts:srcModelRowFacts(turn,null)}):null;
  var ask=turn.move==='ask'?srcAskVetted(turn,heard):'';
- /* Do not record a suggested guided question that the autonomous reply replaces. */
- if(turn.move==='ask'&&!(recoveryPlan&&recoveryPlan.modelEligible))srcLog(turn.why,turn.seat);
+ var startupWait=STV.chat&&srcModelStartupEligible(turn);
+ /* Do not log a suggested question while recovery or its startup check owns the turn. */
+ if(turn.move==='ask'&&!startupWait&&!(recoveryPlan&&recoveryPlan.modelEligible))srcLog(turn.why,turn.seat);
  /* THE QUESTION, AND THE TWO PRESSES THAT CHANGE IT, ON THE RIGHT. Round LT,
     his words: "The cycle a new question needs to go on the right hand side.
     Then you need to be another button next to it that makes it dynamic."
@@ -3189,7 +3190,7 @@ function srcPaint(){
     syncs first (srcTurnCommit), or at Commit. */
  if(STV.chat&&turn.move!=='safe'){cur=srcChatCur(turn,heard,q,ask); fresh=srcChatNote(cur);
   // All consumers must read the accepted row, not the discarded fallback.
-  if(!fresh&&SRC_CHAT.length&&SRC_CHAT[SRC_CHAT.length-1].mRecovery)cur=SRC_CHAT[SRC_CHAT.length-1];
+  if(!fresh&&SRC_CHAT.length&&(SRC_CHAT[SRC_CHAT.length-1].mRecovery||SRC_CHAT[SRC_CHAT.length-1].mStartup))cur=SRC_CHAT[SRC_CHAT.length-1];
   srcVoiceReconcilePeer();
   /* EVERY REPLY SPOKEN, BOTH WAYS IN. REVERSES 11 November. Ruled 13
      November, his words: "it needs to do speech to speech, text to
@@ -3215,8 +3216,9 @@ function srcPaint(){
      discover it on the first committed turn. */
   if(fresh&&STV.chat)srcModelProbe();
   var modelPlan=recoveryPlan||srcConversationRoute('journal','',{facts:srcModelRowFacts(turn,cur)});
-  var toModel=fresh&&modelPlan.modelEligible&&srcModelAsk(cur,modelPlan.recovery?modelPlan.act:srcModelKindRow(turn,cur),turn,modelPlan);
-  if(fresh&&!toModel&&recoveryPlan&&recoveryPlan.modelEligible&&turn.move==='ask')srcLog(turn.why,turn.seat);
+  var toModel=fresh&&(modelPlan.modelEligible&&srcModelAsk(cur,modelPlan.recovery?modelPlan.act:srcModelKindRow(turn,cur),turn,modelPlan)||startupWait&&srcModelStartupWait(cur,turn));
+  if(fresh&&!toModel&&(startupWait||recoveryPlan&&recoveryPlan.modelEligible)&&turn.move==='ask')srcLog(turn.why,turn.seat);
+  if(fresh&&!cur.mStartup)srcModelRouteCount(toModel?(modelPlan.recovery?'recovery':'legacy'):modelPlan.reason||'route_ineligible');
   if(fresh&&!toModel&&cur.q&&!cur.mp)srcTimingMark('approvedText');
   if(fresh&&!toModel&&ST_WANT_LISTEN&&!STV.typed){var ticket=srcPeerVoiceTicket(cur); if(ticket)stSrcSpeak(cur.q,{historyGrant:cur.historyGrant,peerTicket:ticket});}
   o=srcThread(turn,heard,cur,acts,why);}
@@ -3952,6 +3954,7 @@ function srcChatNote(cur){
  var L=li>=0?SRC_CHAT[li]:null;
  if(after){SRC_CHAT.push(cur); return true;}
  // Rendering is not a new turn: keep the accepted or pending autonomous row.
+ if(L&&L.mStartup&&!SRC_CPRESS&&!/^(?:pass|vent|act\|(?:listen_pause|decline_advice|decline_question))/.test(cur.key||''))return false;
  if(L&&L.mRecovery&&!SRC_CPRESS&&!/^(?:pass|vent|act\|listen_pause)/.test(cur.key||''))return false;
  if(L&&L.key===cur.key){srcModelCarry(L,cur); SRC_CHAT[li]=cur; return false;}
  /* Move on and venting are a press, not a repaint, 4 December. Once ask
@@ -4005,7 +4008,7 @@ function srcChatNote(cur){
    ============================================================ */
 var SRC_MODEL={on:null, by:'', state:'unknown', asking:false, n:0, told:{}, page:null,
  generation:0, probe:null, pending:null, failures:0, retryAt:0, probeAt:0, v2ready:false, recoveryReady:false,
- reasons:{}};
+ reasons:{},routes:{}};
 /* Local timing samples contain no words, audio, device code or account id.
    Recognition supplies a final event, not the physical speech endpoint. */
 var SRC_TIMING={active:null,samples:[]};
@@ -4082,6 +4085,12 @@ function srcModelReason(code){
  var k=allowed.indexOf(code)>=0?code:'offline';
  SRC_MODEL.reasons[k]=(SRC_MODEL.reasons[k]||0)+1;
 }
+/* Local route counters never retain or transmit text, user IDs or audio. */
+function srcModelRouteCount(code){
+ var allowed=['recovery','legacy','consent','off','example','safe','cap','move','empty','long','route_ineligible','startup_timeout','startup_stale'];
+ var k=allowed.indexOf(code)>=0?code:'route_ineligible';SRC_MODEL.routes[k]=(SRC_MODEL.routes[k]||0)+1;
+}
+function srcModelRouteSummary(){return {state:SRC_MODEL.state,recoveryReady:!!SRC_MODEL.recoveryReady,consent:srcModelConsentNow(),routes:Object.assign({},SRC_MODEL.routes),outcomes:Object.assign({},SRC_MODEL.reasons)};}
 /* devGet answers what the browser kept; a choice it would not keep lives on
    this page in SRC_MODEL.page and is read first (srcModelSet) */
 function srcModelStored(){return SRC_MODEL.page||(typeof devGet==='function'?devGet('srcModel'):null);}
@@ -4093,7 +4102,7 @@ function srcModelTell(k,line){
 function srcModelInvalidate(){
  SRC_MODEL.generation++;
  if(SRC_MODEL.pending){SRC_MODEL.pending.abort();SRC_MODEL.pending=null;}
- SRC_CHAT.forEach(function(row){if(row.w==='src'&&row.mp){row.mCancelled=true;row.mp=false;}});
+ SRC_CHAT.forEach(function(row){if(row.w==='src'&&row.mp){row.mCancelled=true;row.mp=false;row.mStartup=false;}});
  if(typeof srcVoiceReconcilePeer==='function')srcVoiceReconcilePeer();
 }
 if(typeof addEventListener==='function')addEventListener('pagehide',function(){srcModelInvalidate();});
@@ -4135,6 +4144,38 @@ function srcModelProbe(force){
  return SRC_MODEL.probe;}
 if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('online',function(){
  if(SRC_MODEL.state==='temporarily-unavailable'){SRC_MODEL.retryAt=0;srcModelProbe();}});
+/* Only a still-current turn with a valid prior utterance grant can wait for
+   activation-time negotiation. No grant, new provider, quiet, safety or guided
+   mode can cause a send. A bounded hold never replays a reply already delivered. */
+var SRC_STARTUP_WAIT_MS=900;
+function srcModelStartupEligible(turn){
+ if(!SRC_MODEL.asking||!SRC_MODEL.probe||!STV.chat)return false;
+ var stored=srcModelStored();
+ if(!stored||srcModelConsent(stored,stored.by)!=='yes')return false;
+ var facts=srcModelRowFacts(turn,null);
+ return !srcRecoveryEligible(Object.assign({},facts,{on:true,consent:'yes'}));
+}
+function srcModelStartupClear(){SRC_CHAT.forEach(function(row){if(row.mStartup){row.mStartup=false;row.mp=false;}});}
+function srcModelStartupWait(cur,turn){
+ if(!srcModelStartupEligible(turn)||!cur||!srcLatestUserTurn())return false;
+ var user=srcLatestUserTurn(),owner=ST_OWN,text=ST_TEXT,generation=SRC_MODEL.generation,probe=SRC_MODEL.probe;
+ var done=false,timer;cur.mStartup=true;cur.mp=true;
+ function finish(timedOut){
+  if(done)return;done=true;clearTimeout(timer);
+  if(!cur.mStartup)return;
+  cur.mStartup=false;cur.mp=false;
+  if(owner!==ST_OWN||!stMine()||text!==ST_TEXT||user!==srcLatestUserTurn()||!STV.chat||stSafe()||SRC_CHAT[SRC_CHAT.length-1]!==cur){srcModelRouteCount('startup_stale');return;}
+  var facts=srcModelRowFacts(turn,cur),plan=srcConversationRoute('journal','',{facts:facts});
+  var toModel=!timedOut&&generation===SRC_MODEL.generation&&plan.recovery&&plan.modelEligible&&srcModelAsk(cur,plan.act,turn,plan);
+  srcModelRouteCount(toModel?'recovery':timedOut?'startup_timeout':plan.reason||'route_ineligible');
+  if(!toModel){if(turn.move==='ask')srcLog(turn.why,turn.seat);if(cur.q)srcTimingMark('approvedText');}
+  srcPaint();
+  if(!toModel&&ST_WANT_LISTEN&&!STV.typed){var row=SRC_CHAT[SRC_CHAT.length-1];if(row&&row.w==='src'&&!row.mp){var ticket=srcPeerVoiceTicket(row);if(ticket)stSrcSpeak(row.q,{historyGrant:row.historyGrant,peerTicket:ticket});}}
+ }
+ timer=setTimeout(function(){finish(true);},SRC_STARTUP_WAIT_MS);
+ Promise.resolve(probe).then(function(){finish(false);},function(){finish(false);});
+ return true;
+}
 /* the person's answer, from the sentence's two buttons or the switch */
 function srcModelSet(yes){
  var by=SRC_MODEL.by; if(!by)return;
@@ -5350,7 +5391,7 @@ function srcTurnCommit(v,timing){
  var row={w:'me', a:a, b:ST_TEXT.length, t:v};
  if(it&&/^(?:listen_pause|listen_resume|decline_advice|decline_question)$/.test(it.intent))row.scope=it.intent;
  if(SRC_MODEL.pending)srcModelInvalidate();
- SRC_CHAT.push(row);
+ srcModelStartupClear();SRC_CHAT.push(row);
  /* the Dashboard's box stands open while Talk is on since 16 November, and
     nothing else writes a spoken turn into it: left stale, the next key
     typed there would set ST_TEXT to the box's older value through oninput
