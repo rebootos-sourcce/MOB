@@ -611,6 +611,52 @@ const said = p => p.evaluate(() => window.__st.slice());
     ok(p.errs.length===0,'stream helper test has no page error');
     await p.cx.close();
   }
+
+  console.log('\n=== CR-05/06 voice capability overlaps reasoning without extra synthesis ===');
+  {
+    const p=await open(browser,{on:false});
+    const result=await p.evaluate(async()=>{
+      const oldReady=authVoiceStreamReady,oldStream=authVoiceStream,oldVoice=authVoice,oldChat=SRC_CHAT;
+      const out=[];
+      try{
+        let probes=0,stream=0,buffer=0,resolve,allow=true;
+        SRC_CHAT=[{w:'src',mRecovery:true,mq:'What happened next?'}];
+        authVoiceStreamReady=()=>{probes++;return new Promise(r=>{resolve=r;});};
+        authVoiceStream=async()=>{stream++;return {ok:true};};
+        authVoice=async()=>{buffer++;return {ok:true};};
+        const ctl=new AbortController(),ticket={q:'What happened next?'};
+        const warm=srcVoiceWarm(ctl.signal);
+        out.push(probes===1&&stream===0&&buffer===0);
+        const request=srcVoiceRequest(ticket.q,'peer_question',()=>allow,ticket,{kind:'model',voiceProbe:warm},ctl);
+        out.push(probes===1&&stream===0&&buffer===0);
+        resolve(true);await request;
+        out.push(probes===1&&stream===1&&buffer===0);
+        const off=srcVoiceWarm(ctl.signal);resolve(false);
+        await srcVoiceRequest(ticket.q,'peer_question',()=>allow,ticket,{kind:'model',voiceProbe:off},ctl);
+        out.push(probes===2&&stream===1&&buffer===1);
+        const stale=srcVoiceWarm(ctl.signal);
+        const wait=srcVoiceRequest(ticket.q,'peer_question',()=>allow,ticket,{kind:'model',voiceProbe:stale},ctl);
+        allow=false;resolve(true);await wait;
+        out.push(probes===3&&stream===1&&buffer===1);
+        const ac=new AbortController();allow=true;
+        const cancel=srcVoiceWarm(ac.signal);
+        const stopping=srcVoiceRequest(ticket.q,'peer_question',()=>allow,ticket,{kind:'model',voiceProbe:cancel},ac);
+        ac.abort();resolve(true);await stopping;
+        out.push(probes===4&&stream===1&&buffer===1);
+        authVoiceStreamReady=()=>{throw Error('mock probe failure');};
+        const rejected=srcVoiceWarm(ctl.signal);
+        await srcVoiceRequest(ticket.q,'peer_question',()=>allow,ticket,{kind:'model',voiceProbe:rejected},ctl);
+        out.push(stream===1&&buffer===2);
+        out.push(srcVoiceWarm(ac.signal)===null);
+        return out;
+      }finally{authVoiceStreamReady=oldReady;authVoiceStream=oldStream;authVoice=oldVoice;SRC_CHAT=oldChat;}
+    });
+    const names=['probe starts before voice request','in-flight capability reused, no duplicate GET','one stream synthesis','off selects buffered once','stale turn sends no synthesis','aborted turn sends no synthesis','probe failure selects buffered once','aborted preflight never starts'];
+    names.forEach((name,i)=>ok(result[i],name));
+    ok(p.errs.length===0,'overlap test has no page error: '+p.errs.join(' | '));
+    await p.cx.close();
+  }
+
   console.log('\n=== CR-06 pending and playing peer audio invalidation (synthetic media) ===');
   {
     const st={on:true,recovery:true};
