@@ -137,25 +137,28 @@ stopped and kept; a refusal, an ended sign in and no network each say what
 happened and keep what they should. It failed on the build before the change.
 Read the counts off the run.
 
-## The Insight well talks
+## Source AI talks on the Summary
 
-One button on the Insight well's Reading row (`ui/stksay.js`) speaks a pattern
-and talks it through. It runs the real voice route against the stand-in in
-`tests/net.js` and a stand-in speech recogniser, from file://.
+One ring already in the Insight panel's corner (`#sumhello`, `ui/stksay.js`'s
+"THE FIELD'S TALK" and `ui/sumtalk.js`) speaks the panel's current reading and
+talks it through, on the Summary and on every other tab but the Story. It runs
+the real voice route against the stand-in in `tests/net.js` and a stand-in
+speech recogniser, from file://. Called directly from `deploy.yml`.
 
-    NODE_PATH=/opt/node22/lib/node_modules node tests/stksay.js
-    STKSAY_ONLY=N1,N4 ... node tests/stksay.js                   groups, one or more
-    ATUNED_FILE=/path/mutant.html ... node tests/stksay.js       any build
+    NODE_PATH=/opt/node22/lib/node_modules node tests/sumtalk.js
+    SUMTALK_MUTANT=journal ... node tests/sumtalk.js             a known bad case
+    ATUNED_FILE=/path/mutant.html ... node tests/sumtalk.js      any build
 
-`tests/stksay.js` holds the flow, the Escape that stops the button and closes
-its tip on one press, pressed meaning playing, silence ending listening, a
-second voice line leaving the microphone closed, the closed set of commands,
-the safety door, a page opened from a file, and that the sentence shown is the
-sentence sent. Two seams are named in the page and documented where they are
-read: `window.STKSAY_WAIT_MS`, which can only shorten the listening wait, and
-`SRC_VOICE_STANDIN`, set for every page `tests/net.js` guards, which stands in
-for the hosted copy. Every check was run against a mutant of the real build
-first, and a mutant must fail its check. Read the counts off the run.
+`tests/sumtalk.js` holds the press and the opening line, the stack and the
+reading, that nothing said reaches the Journal, leaving the Summary or
+switching profiles, the refusals (nothing read, a worked example, the safety
+door), one microphone shared with the Journal's Talk, and, migrated from the
+retired `tests/stksay.js` (N5), the closed set of commands through
+`stkSayIntent`. `ui/stksay.js` first built this talk as one button on the old
+stack rail's own per-tier Reading row, 17 November; that rail was unnested 18
+November and the button lost its surface with it. The real decision landed 1
+December: the talk moved to `#sumhello`, reading the Insight panel's actual
+selection, which is what this gate holds. Read the counts off the run.
 
 ## Talk
 

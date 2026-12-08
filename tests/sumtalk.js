@@ -27,6 +27,9 @@
      T7  refusals: nothing read says so and speaks nothing; a worked example
          refuses; the safety door speaks the Journal's own line and only that
      T8  one microphone: the Journal's Talk takes it back
+     N5  the closed set: a table of sentences through stkSayIntent, migrated
+         8 December from the retired tests/stksay.js, whose own button this
+         one replaced
 
    CHECKED AGAINST A KNOWN BAD CASE FIRST. SUMTALK_MUTANT=journal runs the page
    from a copy where a heard sentence is filed into ST_TEXT, and T5 must fail;
@@ -211,6 +214,20 @@ async function sumTalkGate(browser,FILE,ok,booted){
     stackBelow:document.getElementById('sumstack').getBoundingClientRect().top>document.querySelector('#sumbody .s-readbox').getBoundingClientRect().top};});
   ok(g.r<=390&&!g.over&&g.h>=44&&g.nameR<=g.btnL+1,'T1: '+at+'the button is inside the screen, 44 tall and clear of the name, '+JSON.stringify(g));
   ok(g.stackBelow,'T1: '+at+'the stack comes after the Reading');
+  await p.close();}
+ /* ---- N5: THE CLOSED SET, migrated from the retired tests/stksay.js (17
+    November), which built this table against the row button this talk
+    replaced, 1 December. stkSayIntent itself is unmoved and is still the
+    command matcher fieldSayHeard reads, so the table still holds. ---- */
+ {const p=await open(browser,1600,1000,FILE,booted), at='1600: ';
+  const POS=['release','Release.','release it','release this','okay release it','yes release it',"let's release it",'I want to release it','run the protocol','run it','please run the protocol','release it now'];
+  const NEG=["don't release","do not release",'not release','never release it',"I don't want to release it yet",'I do not want to release this',
+   "I won't release it","why can't I release it",'what does release mean','how do I release this','can you release it','I tried to release it before and it did not work'];
+  const STOP=['stop','Stop.','stop it','stop please','okay stop',"that's all",'that is all','nothing else','no thanks','stop talking about it'];
+  const KEEP=["why can't I stop controlling everything",'how do I stop doing this','what happens when I stop',"I can't stop it",'tell me why I never stop','will it ever stop','is this the reason I cannot stop'];
+  const t=await p.evaluate(T=>{ const bad=[]; const chk=(list,want)=>list.forEach(x=>{ const g=stkSayIntent(x); if(g!==want)bad.push(want+' <- '+JSON.stringify(x)+' gave '+JSON.stringify(g)); }); chk(T.POS,'release'); chk(T.NEG,''); chk(T.STOP,'stop'); chk(T.KEEP,''); return bad; },{POS,NEG,STOP,KEEP});
+  const n=POS.length+NEG.length+STOP.length+KEEP.length;
+  ok(t.length===0,'N5: '+at+'a command is the whole utterance, '+n+' sentences through the matcher: '+POS.length+' release, '+NEG.length+' negated or asked, '+STOP.length+' stop, '+KEEP.length+' with stop inside a sentence, '+JSON.stringify(t));
   await p.close();}
 }
 module.exports={sumTalkGate};
