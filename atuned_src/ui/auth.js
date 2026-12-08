@@ -967,6 +967,11 @@ function authVoiceStreamSupported(){
  try{return typeof MediaSource==='function'&&MediaSource.isTypeSupported('audio/mpeg')&&typeof ReadableStream==='function'&&typeof AbortController==='function';}
  catch(e){return false;}
 }
+/* A greeting never waits for a cold capability request. */
+function authVoiceStreamCached(){
+ var c=VOICE_STREAM_CAP,now=Date.now();
+ return !!(authVoiceStreamSupported()&&c&&c.base===AUTH_API&&now>=c.at&&now-c.at<60000&&c.ready);
+}
 function authVoiceStreamReady(signal){
  if(!authVoiceStreamSupported()||(signal&&signal.aborted))return Promise.resolve(false);
  var base=AUTH_API,now=Date.now(),c=VOICE_STREAM_CAP;
