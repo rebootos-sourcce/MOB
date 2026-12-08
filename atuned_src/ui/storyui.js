@@ -2464,6 +2464,8 @@ function srcLineOk(line,ctx){
  if(srcLineSafeSay(s))return true;
  var k=[ctx.kind||'talk',s,ctx.text||'',ctx.target===undefined?'\u0001':ctx.target,!!ctx.passed,!!ctx.no,ctx.last||'',
   (ctx.asked||[]).join('\u0002'),ctx.ledger&&ctx.ledger===SRC_LEDGER?SRC_LEDGER_K:(ctx.ledger?'L':'')].join('\u0000');
+ // Distinct turn boundaries must not reuse a cached joined-text verdict.
+ if(Array.isArray(ctx.evidenceTurns))k=JSON.stringify([k,ctx.evidenceTurns]);
  if(SRC_LINE_SEEN.hasOwnProperty(k))return SRC_LINE_SEEN[k];
  if(++SRC_LINE_SEEN_N>600){SRC_LINE_SEEN={}; SRC_LINE_SEEN_N=1;}
  var r=srcVetLine(s,ctx);
@@ -4239,7 +4241,7 @@ function srcModelAsk(cur,kind,turn,plan){
  // Dialogue can explain a correction, but only the surviving user evidence
  // may support a personal assertion. Earlier assistant text is not evidence.
  if(recovery){var evidence=srcRecoveryEvidence(recent,sent.text,plan.act);
-  ticket.evidenceText=evidence.text;ticket.evidenceLast=evidence.last;}
+  ticket.evidenceText=evidence.text;ticket.evidenceLast=evidence.last;ticket.evidenceTurns=evidence.turns;}
  srcTimingMark('modelDispatch',ticket.timing);
  var call=useV2?
   authTalk2(sent.text,plan.act,recent,controller.signal,ticket.by,recovery?plan.revision:undefined):
@@ -4286,6 +4288,7 @@ function srcModelLand(ticket,mt,r){
      against the same context the offline reply is (srcTalkCtx), and the
      whole line, joined, is what is read */
   var ctx=row.mRecovery?{kind:'model',text:ticket.evidenceText||'',last:ticket.evidenceLast||'',
+   evidenceTurns:ticket.evidenceTurns||[],
    ledger:evLedger(ticket.evidenceText||'',[],{}),asked:srcSaidBefore(),passed:SRC_PASSED}:
    srcTalkCtx({kind:r.version===2?'model':'talk'});
   var repaired=line?(r.version===2?srcModelRepair(line,ctx):
