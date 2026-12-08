@@ -122,7 +122,8 @@ function srcRecoveryEvidence(recent,current,act){
    evidence.push(r.text);
   });
  }
- return {text:evidence.concat([last]).join('\n'),last:last};
+ var turns=evidence.concat([last]);
+ return {text:turns.join('\n'),last:last,turns:turns};
 }
 
 // CR-01: transport/consent and conversational policy are distinct.
