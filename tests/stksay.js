@@ -185,25 +185,53 @@ async function stkSayGate(browser,FILE,ok,booted){
   const b1=await btn(p);
   ok(heard&&b1.label==='Listening. Press to stop.'&&b1.pressed==='true'&&b1.say==='listen',
    'K3: '+at+'once the line has played the button listens, pressed, '+JSON.stringify(b1&&{say:b1.say,label:b1.label,pressed:b1.pressed}));
-  /* a part's name */
-  const part=await p.evaluate(()=>{const o=insightPick(S.pin,computeSeen()); return o.parts[0].nm;});
-  await p.evaluate(t=>window.__say('tell me about '+t),part);
-  const l2=await lastVoice(p,2);
-  ok(l2.indexOf(part+' is a saboteur.')===0,'K4: '+at+'a part\'s name heard is answered about that part, '+JSON.stringify(l2.slice(0,120)));
-  await until(p,()=>STK_SAY.phase==='listen');
-  await p.evaluate(()=>window.__say('what does it feed'));
-  const l3=await lastVoice(p,3);
-  ok(/^(It feeds .+, a hyper-complex\.|Nothing above it is running\.)/.test(l3),'K4: '+at+'a question about the parent is answered with Feeds, '+JSON.stringify(l3.slice(0,80)));
-  await until(p,()=>STK_SAY.phase==='listen');
-  await p.evaluate(()=>window.__say('why did this start when I was young'));
-  const l4=await lastVoice(p,4);
-  ok(l4.indexOf('I can only say what this reading holds.')===0,'K4: '+at+'anything else gets the fixed line, '+JSON.stringify(l4));
+  /* Both speech surfaces answer from the same selected register, not the
+     well's old substring matcher. The expected words come from the engine,
+     independent of the host's new dispatch function. */
+  const expected=await p.evaluate(()=>{
+   const r=computeSeen(), o=insightPick(S.pin,r), child=o.parts[0], graph=fieldSayGraph(r);
+   const opts=Object.assign({},insCtx(),{addresses:W,graphRecord:r.rec,upper:true});
+   const c=insightConversationContext({kind:child.kind,nm:child.nm},r,graph,opts);
+   const parent=insightConversationContext(o,r,graph,opts);
+   const text=a=>a?fieldSayChunks(a.segments.map(s=>s.text).join(' ')):[];
+   return {part:child.nm,child:text(insightConversationAnswer(c,'what is it')),
+    up:text(insightConversationAnswer(parent,'what does it feed'))};
+  });
+  ok(expected.child.length>0&&expected.up.length>0,'K4: '+at+'the actual scoped engine has a child register and ancestor answer');
+  const ask=async(t)=>{
+   const n=p.voice.length, heard=await p.evaluate(q=>window.__say(q),t);
+   const first=await lastVoice(p,n+1);
+   const listening=await until(p,()=>STK_SAY.phase==='listen',null,12000);
+   return {heard,listening,first,lines:p.voice.slice(n)};
+  };
+  const l2=await ask('tell me about '+expected.part);
+  ok(l2.heard&&l2.listening&&JSON.stringify(l2.lines)===JSON.stringify(expected.child),'K4: '+at+'named child reads the scoped what register, '+JSON.stringify(l2.first.slice(0,120)));
+  const l3=await ask('what does it feed');
+  ok(l3.heard&&l3.listening&&JSON.stringify(l3.lines)===JSON.stringify(expected.up),'K4: '+at+'parent question reads the registered cascade, '+JSON.stringify(l3.first.slice(0,80)));
+  const l4=await ask('why did this start when I was young');
+  ok(l4.first.indexOf('I can only say what this reading holds.')===0,'K4: '+at+'unsupported cause gets the fixed line, '+JSON.stringify(l4.first));
+  const fuzzy=await ask('I do not want to talk about '+expected.part);
+  ok(fuzzy.first.indexOf('I can only say what this reading holds.')===0,'K4: '+at+'a negated name mention never selects a child');
+  const broad=await ask('why does this feed my fear');
+  ok(broad.first.indexOf('I can only say what this reading holds.')===0,'K4: '+at+'an unsupported causal question never triggers the legacy feed keyword');
+  const named=await p.evaluate(()=>{
+   const c={ancestors:[{nm:'Control Freak + Micromanager',key:'a'}],descendants:[{nm:'Fear',key:'b'},{nm:'Anger',key:'c'}]};
+   const cases=[['tell me about fear','b'],['Fear','b'],['explain anger','c'],['what is anger?','c'],['what does anger mean?','c'],
+    ['tell me about Control Freak with Micromanager','a'],['tell me about Control Freak + Micromanager','a'],
+    ['I fear the result',null],['why did I feel fear?',null],['not fear',null],['fearless',null],
+    ['what is control freak',null],['anger and fear',null],['what does it feed',null],
+    ['why does fear relate to anger',null],["I don't want to talk about fear",null],['explain shame',null],['what is fear and anger',null]];
+   return cases.map(([q,k])=>(stkSayNamedTarget(q,c)||{}).key===k||(!k&&!stkSayNamedTarget(q,c)))
+    .concat([!stkSayNamedTarget('fear',{ancestors:[{nm:'Fear',key:'x'}],descendants:[{nm:'Fear',key:'y'}]})]);
+  });
+  ok(named.every(Boolean),'K4: '+at+'whole named questions only, including ambiguity control, '+named.filter(Boolean).length+'/'+named.length);
   const mid=await p.evaluate(()=>({t:ST_TEXT, chat:SRC_CHAT.length}));
   ok(mid.t===before.t&&mid.chat===before.chat,'K5: '+at+'nothing said to the button reaches the Journal, '+JSON.stringify({text:mid.t===before.t,chat:[before.chat,mid.chat]}));
   /* release */
   await until(p,()=>STK_SAY.phase==='listen');
+  const releaseIndex=p.voice.length+1;
   await p.evaluate(()=>window.__say('release'));
-  const l5=await lastVoice(p,5);
+  const l5=await lastVoice(p,releaseIndex);
   const rel=await p.evaluate(()=>({open:RUN.open, phase:RUN.phase, rb:window.__rb, go:!!document.getElementById('relgo'), q:RUN.pick.length}));
   ok(rel.open&&rel.phase==='idle'&&rel.rb===0&&rel.go&&rel.q>0,'K6: '+at+'release heard opens the card and starts nothing, '+JSON.stringify(rel));
   ok(l5==='The release is open. Press Release when you are ready.','K6: '+at+'and says so only once the card is open, '+JSON.stringify(l5));
