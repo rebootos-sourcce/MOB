@@ -350,7 +350,14 @@ const ev = async (page, fn, arg) => { try { return await page.evaluate(fn, arg);
           .filter(function (i) { return BY[i] && BY[i].cf; });
         /* the first and the last pill the bank offers, so the pair is not the heaviest two */
         o.bank = ids.length; o.picks = ids.length > 1 ? [ids[0], ids[ids.length - 1]].sort(num) : [];
-        var rings = function () { return [].slice.call(document.querySelectorAll('#strel .st-rq')).map(function (e) { return +e.getAttribute('data-rq'); }).sort(num); };
+        /* data-addr, not data-rq: a bank pick states itself now (storyui.js
+           stRelModel/stRelPanel, the P0 Lance reported live 8 December,
+           "why do I have to reselect them... they should already be
+           active"), so a bank-driven row is a plain div with nothing to
+           click, and data-rq only exists on the real asked-list button.
+           data-addr carries the address on every row, asked or stated,
+           for exactly this kind of check. */
+        var rings = function () { return [].slice.call(document.querySelectorAll('#strel .st-rq')).map(function (e) { return +e.getAttribute('data-addr'); }).sort(num); };
         o.r0 = rings().length; o.go0 = document.getElementById('strun').disabled;
         if (o.picks.length < 2) return o;
         document.querySelector('#imp [data-imp="' + o.picks[0] + '"]').click(); o.r1 = rings().length;

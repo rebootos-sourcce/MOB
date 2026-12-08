@@ -6782,6 +6782,12 @@ body.tab-story.st-full #stsrc:empty{display:none}
  background:color-mix(in srgb,var(--ink) 3%,transparent);color:var(--ink);cursor:pointer;text-align:left;
  transition:opacity var(--t-element) var(--ease-out),border-color var(--t-micro) var(--ease-out)}
 .st-rq:hover{border-color:var(--edge-2)}
+/* A STATED ROW IS NOT A BUTTON, same report as storyui.js's stRelModel/
+   stRelPanel: a bank pick renders as a plain div now, never a button, so
+   it never takes the pointer cursor or the hover border a real control
+   earns, and stays still under the mouse the way a label does. */
+.st-rq-set{cursor:default}
+.st-rq-set:hover{border-color:var(--edge)}
 .st-rq[aria-pressed="false"]{opacity:.4}
 /* but a row on an asked list is not out of the run, it is not answered yet,
    so it stands at full strength with its ring empty, the way the onboarding

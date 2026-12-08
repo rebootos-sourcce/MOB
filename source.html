@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4318 9d8329d6 2026-12-08 06:38"><head><meta charset="utf-8">
+<html lang="en" data-build="v4321 5c500b34 2026-12-08 07:31"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -6782,6 +6782,12 @@ body.tab-story.st-full #stsrc:empty{display:none}
  background:color-mix(in srgb,var(--ink) 3%,transparent);color:var(--ink);cursor:pointer;text-align:left;
  transition:opacity var(--t-element) var(--ease-out),border-color var(--t-micro) var(--ease-out)}
 .st-rq:hover{border-color:var(--edge-2)}
+/* A STATED ROW IS NOT A BUTTON, same report as storyui.js's stRelModel/
+   stRelPanel: a bank pick renders as a plain div now, never a button, so
+   it never takes the pointer cursor or the hover border a real control
+   earns, and stays still under the mouse the way a label does. */
+.st-rq-set{cursor:default}
+.st-rq-set:hover{border-color:var(--edge)}
 .st-rq[aria-pressed="false"]{opacity:.4}
 /* but a row on an asked list is not out of the run, it is not answered yet,
    so it stands at full strength with its ring empty, the way the onboarding
@@ -87135,8 +87141,20 @@ function stRelModel(){
  else take=[];
  var of=ask?(found===STV.lastFound?'t:'+STV.lastT:'draft'):null;
  if(ST_ASK.of!==of)ST_ASK={of:of, on:{}};
+ /* A BANK PICK NEVER ASKS AGAIN, P0 Lance reported live, 8 December, his
+    words: "I have my patterns already selected. Why do I have to reselect
+    them in the selection panel? ... They should already be selected. The
+    release button should already be available because they should already
+    be active. I shouldn't have to reactivate." ST_OFF used to let a bank
+    pick be tapped back out here, a second selection step on top of the one
+    already made in the bank (IMP_PICK), so every address picked there still
+    needed a tap here before Release would count it. A choice made in the
+    bank is the choice; this panel states it rather than asking for it
+    again. Only the ASKED case above (nothing in the bank, a live story
+    offering its own heaviest finds) is a real question with a real answer
+    to tick, and keeps ST_ASK's own ticking untouched. */
  return {take:take,ask:ask,
-  sel:take.filter(function(n){return ask?ST_ASK.on[n.i]===true:ST_OFF[n.i]!==true;}),bank:!!picked.length,
+  sel:take.filter(function(n){return !ask||ST_ASK.on[n.i]===true;}),bank:!!picked.length,
   added:!!(picked.length||live),
   fromLast:!picked.length&&!!found.length&&found===STV.lastFound};}
 /* the three settings' ring icons, drawn once: a dial, a pass that repeats,
@@ -87279,8 +87297,16 @@ function stRelPanel(){
     onboarding mirror's own words, "each one that fits you" (stRelModel says
     why). A question is what a surface may carry (nocaption.js); nothing
     here says how to answer it, the row's empty ring does. */
+ /* A BANK ROW IS STATED, NOT ASKED, same report as stRelModel's sel above.
+    M.ask means a real question is open (which of these fit you); M.bank
+    means the bank already answered it, so each row renders as a plain,
+    unclickable confirmation: the same mark, name, point and a checkmark
+    that is always on, never a button, never aria-pressed, nothing a tap
+    could undo here. The ASKED list below is untouched, still real
+    buttons, still ticked by a press, because that list is still a genuine
+    question with no answer yet. */
  else o+=(M.ask?'<p class="st-rlask" id="strlask">Which of these fit you?</p>':'')
-  +'<ul class="st-rings" role="list"'+(M.ask?' aria-labelledby="strlask"':'')+'>'+M.take.map(function(a){var on=M.ask?ST_ASK.on[a.i]===true:ST_OFF[a.i]!==true;
+  +'<ul class="st-rings" role="list"'+(M.ask?' aria-labelledby="strlask"':'')+'>'+M.take.map(function(a){var on=M.ask?ST_ASK.on[a.i]===true:true;
    var why=(typeof avWhyNow==='function')?avWhyNow(a):null, nm=a.k+', '+a.b+(why?'. '+avWhySay(why):'');
    /* THE SAME IMPRINT, CARRIED ACROSS, 5 December, the team's pick for the
       release flagship's visual pass (Release board item mockups; the 3
@@ -87291,14 +87317,20 @@ function stRelPanel(){
       picked there is recognizably the thing here. Its meaning joins the
       row's own title and label, the unpack rule. */
    var nv5=nerve5Of(a.sq); nm+='. Nerve state, '+nv5.def;
-   return '<li class="st-rq-wrap'+(why?' st-rq-av':'')+'"><button type="button" class="st-rq" data-rq="'+a.i+'" aria-pressed="'+on+'" '
-    +'aria-label="'+esc(nm)+'" title="'+esc(nm)+'">'
+   /* data-addr carries the address on EVERY row, asked or stated, so a row
+      is identifiable by which address it is without implying it can be
+      clicked; data-rq stays only on the real button, the one thing a tap
+      actually changes. */
+   var tag=M.ask?'button':'div', attrs=M.ask
+    ?(' type="button" class="st-rq" data-rq="'+a.i+'" data-addr="'+a.i+'" aria-pressed="'+on+'" aria-label="'+esc(nm)+'" title="'+esc(nm)+'"')
+    :(' class="st-rq st-rq-set" data-addr="'+a.i+'" aria-pressed="true" title="'+esc(nm+'. Picked in your bank; it runs with this release.')+'"');
+   return '<li class="st-rq-wrap'+(why?' st-rq-av':'')+'"><'+tag+attrs+'>'
     +'<span class="st-rq-ring">'+crNode(a,'sm',{raw:'',title:''})+'</span>'
     +'<span class="st-rq-t"><span class="st-rq-lb">'+nerve5Html(a.sq)+esc(a.k)+'</span>'
     +'<span class="st-rq-pt" style="color:'+seatCol(a.b)+'">'+esc(a.b)+'</span></span>'
     +'<svg class="st-rq-ck" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8"/>'
     +(on?'<path d="M6.4 10.2l2.4 2.4 4.8-5"/>':'')+'</svg>'
-    +'</button></li>';}).join('')
+    +'</'+tag+'></li>';}).join('')
   +'</ul>';
  /* AFFIRM after a commit and never while typing, ui/affirmui.js */
  if(M.fromLast&&!String(ST_TEXT||'').trim()&&!showOnly()&&typeof affDoorHtml==='function')o+=affDoorHtml('story');
@@ -87460,9 +87492,12 @@ function stRelPanel(){
  var lit=M.added&&M.sel.length;
  e.style.setProperty('--glow',lit?seatCol(M.sel[0].b):'var(--accent)');
  e.style.setProperty('--lux',lit?(0.15+0.2*Math.min(10,M.sel[0].sq)/10).toFixed(2):'.1');
+ /* data-rq only renders on the ASKED list now (stRelPanel's row builder,
+    above); a bank-driven row is a plain, unbuttoned div with nothing to
+    click, so this wiring only ever runs against a real question. */
  e.querySelectorAll('[data-rq]').forEach(function(b){b.onclick=function(){
   var i=+b.getAttribute('data-rq');
-  if(M.ask)ST_ASK.on[i]=ST_ASK.on[i]!==true; else ST_OFF[i]=ST_OFF[i]!==true;
+  ST_ASK.on[i]=ST_ASK.on[i]!==true;
   stRelPanel();};});
  /* the card's own clamps, so a value typed here cannot be one the card
     would refuse */
@@ -136137,5 +136172,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="010268513"></div>
+<div id="eof" hidden data-len="010270903"></div>
 </body></html>
