@@ -4098,7 +4098,7 @@ function srcTimingSummary(){
 /* Counts only stable codes, never lines or private content. */
 function srcModelReason(code){
  var allowed=['route_ineligible','consent_denied','invalid_schema','unsupported_claim','safety_hold','style_hold',
-  'timeout','offline','cap','stale','repair_pass','accepted'];
+  'timeout','offline','cap','stale','repair_pass','accepted','echo_hold','echo_repair'];
  var k=allowed.indexOf(code)>=0?code:'offline';
  SRC_MODEL.reasons[k]=(SRC_MODEL.reasons[k]||0)+1;
 }
@@ -4358,7 +4358,16 @@ function srcModelLand(ticket,mt,r){
   srcModelInvalidate();srcModelTell('provider',SRC_MODEL_SAY.provider);}
  else if(!r.ok&&r.code!=='cancelled')srcModelTell('upstream',SRC_MODEL_SAY.upstream);
  var line=r.ok&&(!row.mRecovery||r.conversationRevision===SRC_TALK_RECOVERY_REVISION)?srcModelTake(r.line,row.mRecovery):'';
- if(r.ok&&!line){srcModelReason('invalid_schema');srcModelTell('upstream',SRC_MODEL_SAY.upstream);}
+ if(row.mRecovery&&line){
+  var dialogue=srcModelDialogueLine(line,ticket.user&&ticket.user.t,row.mk,srcSaidBefore().slice(-1)[0]);
+  if(dialogue.reason){srcModelReason(dialogue.reason);line=dialogue.line;}
+  if(dialogue.reason==='echo_hold'){
+   var unavailable='I don’t have an answer to that yet.';
+   row.q=srcLineOk(unavailable,srcTalkCtx())?unavailable:'';
+   srcModelTell('held',SRC_MODEL_SAY.held);
+  }
+ }
+ if(r.ok&&!line&&!(dialogue&&dialogue.reason==='echo_hold')){srcModelReason('invalid_schema');srcModelTell('upstream',SRC_MODEL_SAY.upstream);}
  if(line&&current){
   /* THE KIND'S SHAPE, before the door. A lead is the model's words then
      the walk's own question, word for word, and refused when the model
