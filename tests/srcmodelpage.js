@@ -707,11 +707,44 @@ const said = p => p.evaluate(() => window.__st.slice());
       const staleIgnored=SrcFace.state().speaking;
       SRC_VOICE.el=b;srcVoiceStop();
       const end=SrcFace.state();
-      return {staleIgnored,stopped:!end.speaking&&end.voiceWord===-1&&SRC_VOICE.el===null};
+      return {staleIgnored,stopped:!end.speaking&&end.voiceWord===-1&&end.voiceWaves===0&&SRC_VOICE.el===null};
     });
     ok(state.staleIgnored,'old media end cannot clear the newer voice animation');
     ok(state.stopped,'explicit stop clears face voice even with no pause event');
     ok(p.errs.length===0,'animation handoff test has no page error: '+p.errs.join(' | '));
+    await p.cx.close();
+  }
+
+  console.log('\n=== CR-05 opt-in numeric animation frame profiling ===');
+  {
+    const p=await open(browser,{on:false});
+    const initial=await p.evaluate(()=>{
+      const host=document.createElement('div');host.style.cssText='width:400px;height:400px;position:fixed;top:0;left:0';
+      document.body.appendChild(host);SrcFace.mount(host);SrcFace.clear();
+      const off=SrcFace.frameProfile();
+      const on=SrcFace.frameProfile(true);
+      return {off,on};
+    });
+    ok(!initial.off.enabled&&initial.off.totalFrames===0&&initial.on.enabled&&initial.on.totalFrames===0,'profiling defaults off and starts an empty local sample window');
+    await p.waitForFunction(()=>SrcFace.frameProfile().modes.idle.frames>=3,null,{timeout:5000});
+    await p.evaluate(()=>{
+      const a=new EventTarget();a.duration=5;a.currentTime=1;
+      SrcFace.voice(a,'A synthetic reply.');a.dispatchEvent(new Event('playing'));
+      window.__profileMedia=a;
+    });
+    await p.waitForFunction(()=>SrcFace.frameProfile().modes.speaking.frames>=3,null,{timeout:5000});
+    const measured=await p.evaluate(()=>{
+      const summary=SrcFace.frameProfile();
+      const mode=summary.modes.speaking;
+      SrcFace.voiceEnd(window.__profileMedia);
+      const off=SrcFace.frameProfile(false);
+      return {summary,mode,off};
+    });
+    ok(measured.mode.frames>=3&&Number.isFinite(measured.mode.paintCpuMs.p50)&&Number.isFinite(measured.mode.frameIntervalMs.p95),'speaking frame CPU and interval are separately measured');
+    ok(measured.summary.retainedFrames<=240&&measured.summary.windowFrames===240,'profile is bounded to 240 frames');
+    ok(!JSON.stringify(measured.summary).includes('synthetic reply'),'profile contains no speech text');
+    ok(!measured.off.enabled&&measured.off.retainedFrames===0,'turning off profiling clears measurements');
+    ok(p.errs.length===0,'frame profile test has no page error: '+p.errs.join(' | '));
     await p.cx.close();
   }
   await browser.close();
