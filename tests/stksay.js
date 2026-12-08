@@ -445,18 +445,18 @@ async function stkSayGate(browser,FILE,ok,booted){
     return {n,kinds,people:PEOPLE.length,bad:bad.slice(0,4),nbad:bad.length,longest}; });
    ok(Object.keys(sw.kinds).every(k=>sw.kinds[k]>0)&&sw.nbad===0,'F2: '+at+'every pattern of every person, '+sw.n+' of them ('+JSON.stringify(sw.kinds)+') across '+sw.people+' people, none of the four kinds empty: the kind is spelled as the Reading row spells it and no name carries a plus or a slash, '+JSON.stringify(sw.nbad?sw.bad:{longestLine:sw.longest}));}
   if(want('N5')){
-   const POS=['release','Release.','release it','release this','okay release it','yes release it',"let's release it",'I want to release it','run the protocol','run it','please run the protocol','release it now'];
+   const POS=['release','Release.','release it','release this','okay release it','yes release it',"let's release it",'I want to release it','run the protocol','run it','please run the protocol','release it now','please release this now'];
    const NEG=["don't release","do not release",'not release','never release it',"I don't want to release it yet",'I do not want to release this',
-    "I won't release it","why can't I release it",'what does release mean','how do I release this','can you release it','I tried to release it before and it did not work'];
+    "I won't release it","why can't I release it",'what does release mean','how do I release this','can you release it','I tried to release it before and it did not work','I feel release','release feels scary','the release was hard','I mentioned release','release it?','I want to release anger','release is difficult','I heard release','release it or wait'];
    const STOP=['stop','Stop.','stop it','stop please','okay stop',"that's all",'that is all','nothing else','no thanks','stop talking about it'];
-   const KEEP=["why can't I stop controlling everything",'how do I stop doing this','what happens when I stop',"I can't stop it",'tell me why I never stop','will it ever stop','is this the reason I cannot stop'];
+   const KEEP=["why can't I stop controlling everything",'how do I stop doing this','what happens when I stop',"I can't stop it",'tell me why I never stop','will it ever stop','is this the reason I cannot stop','stop?','stop feeling afraid','stop is a word'];
    const t=await p.evaluate(T=>{ const bad=[]; const chk=(list,want)=>list.forEach(x=>{ const g=stkSayIntent(x); if(g!==want)bad.push(want+' <- '+JSON.stringify(x)+' gave '+JSON.stringify(g)); }); chk(T.POS,'release'); chk(T.NEG,''); chk(T.STOP,'stop'); chk(T.KEEP,''); return bad; },{POS,NEG,STOP,KEEP});
    const n=POS.length+NEG.length+STOP.length+KEEP.length;
    ok(t.length===0,'N5: '+at+'a command is the whole utterance, '+n+' sentences through the matcher: '+POS.length+' release, '+NEG.length+' negated or asked, '+STOP.length+' stop, '+KEEP.length+' with stop inside a sentence, '+JSON.stringify(t)); }
   await p.close();}
 
  /* ---------------- N5: the audit's two sentences, through the recogniser ---------------- */
- if(want('N5'))for(const [say,what] of [["I don't want to release it yet",'a negated release opens nothing'],["why can't I stop controlling everything",'stop inside a question ends nothing']]){
+ if(want('N5'))for(const [say,what] of [["I don't want to release it yet",'a negated release opens nothing'],["why can't I stop controlling everything",'stop inside a question ends nothing'],['I feel release','a statement mentioning release opens nothing'],['release it?','an ambiguous question opens nothing'],['stop feeling afraid','a statement starting with stop does not end the conversation']]){
   const p=await open(browser,1600,1000,FILE,booted), at='1600: ';
   const hv=await voiceRoute(p,{ms:600});
   await own(p,STORY);
