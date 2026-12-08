@@ -4233,7 +4233,7 @@ function srcModelAsk(cur,kind,turn,plan){
  var session=srcModelConsentSession(srcModelStored(),SRC_MODEL.by);
  var recovery=!!(plan.recovery&&SRC_MODEL.recoveryReady&&plan.modelEligible);
  var useV2=plan.modelEligible&&SRC_MODEL.v2ready&&(recovery||session);
- if(plan.recovery&&!recovery){cur.mp=false;SRC_MODEL.pending=null;srcModelReason('route_ineligible');return false;}
+ if(plan.recovery&&(!recovery||!useV2)){cur.mp=false;SRC_MODEL.pending=null;srcModelReason('route_ineligible');return false;}
  ticket.scopeSession=!!(useV2&&session);
  cur.mRecovery=recovery;cur.mHistory=!!cur.historyGrant;
  cur.mGuide=recovery&&turn&&turn.move==='ask'?{why:turn.why,seat:turn.seat}:null;
@@ -4266,7 +4266,7 @@ function srcModelLand(ticket,mt,r){
  var current=srcModelCurrent(ticket,row);
  if(!current){srcModelReason('stale');return;}
  srcTimingMark('modelResult',ticket.timing);
- if(!r.ok)srcModelReason(r.code==='cap'?'cap':r.code==='timeout'?'timeout':'offline');
+ if(!r.ok)srcModelReason(r.code==='invalid_schema'?'invalid_schema':r.code==='cap'?'cap':r.code==='timeout'?'timeout':'offline');
  if(r.ok&&typeof r.left==='number')devSet('srcModelMonth',srcModelBudget(srcModelMonth(Date.now()),r.left));
  if(!r.ok&&r.code==='cap'){devSet('srcModelMonth',srcModelBudget(srcModelMonth(Date.now()),0)); SRC_MODEL.state='capped';srcModelTell('cap',SRC_MODEL_SAY.cap);}
  else if(!r.ok&&r.code==='off'){SRC_MODEL.on=false;SRC_MODEL.state='configured-off';srcModelTell('off',SRC_MODEL_SAY.off);}
