@@ -1,12 +1,12 @@
 {
   "asOf": "2026-12-08",
-  "revision": "47b022f7d03d90923974229867d3a632807ba57a",
+  "revision": "052b7de16a1009c96c90f99882aac6a9f7862b81",
   "baselineBrowserChecks": {
     "passed": 22,
     "scope": "Demo 01 only"
   },
   "currentMockedRegression": {
-    "passed": 48,
+    "passed": 73,
     "tests": [
       "contract synchronization",
       "inline script parse",
@@ -55,11 +55,36 @@
       "undo restores prior pair",
       "invalid address cannot modify card",
       "stale selection cannot modify another pair",
-      "editor closes"
+      "editor closes",
+      "library read does not write",
+      "library saves four progress counts",
+      "library excludes review receipt",
+      "library preserves all 200 ordered statements",
+      "out of range progress refused",
+      "invalid progress types refused",
+      "unsupported library document refused",
+      "support document refused",
+      "inconsistent document refused",
+      "storage failure leaves previous snapshot intact",
+      "updating retains record ID",
+      "save copy has distinct ID",
+      "delete retains other records",
+      "deleted record cannot be silently recreated",
+      "corrupt library not silently overwritten",
+      "record limit enforced",
+      "explicit save and resume interface present",
+      "saved JSON import is bounded and validated",
+      "practice progress is not inferred from scrolling",
+      "initial progress UI does not write",
+      "manual progress increments without saving",
+      "resume jumps to next unread statement",
+      "invalid UI progress restores previous count",
+      "explicit save writes the selected progress",
+      "pre-save disclosure visible in result"
     ],
     "provider": "mocked",
-    "ui": "DOM stubs, not browser",
-    "semanticEvaluation": "not run"
+    "semanticEvaluation": "not run",
+    "ui": "DOM and storage stubs, not browser"
   },
   "currentBrowser": "unverified",
   "liveProvider": "unverified"
