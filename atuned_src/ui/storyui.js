@@ -4235,11 +4235,11 @@ function srcModelAsk(cur,kind,turn,plan){
  ticket.scopeSession=!!(useV2&&session);
  cur.mRecovery=recovery;cur.mHistory=!!cur.historyGrant;
  cur.mGuide=recovery&&turn&&turn.move==='ask'?{why:turn.why,seat:turn.seat}:null;
- var recent=ticket.scopeSession?srcTalkRecent(SRC_CHAT,cur,who,undefined,user,SRC_FROM):[];
- // The reply can cite only user evidence actually in its approved context.
- // Earlier model statements are dialogue, never independently verified facts.
- if(recovery){ticket.evidenceText=recent.filter(function(r){return r.speaker==='them';}).map(function(r){return r.text;}).concat([sent.text]).join('\n');
-  ticket.evidenceLast=sent.text;}
+ var recent=ticket.scopeSession?srcTalkRecent(SRC_CHAT,cur,who,undefined,user,SRC_FROM,recovery):[];
+ // Dialogue can explain a correction, but only the surviving user evidence
+ // may support a personal assertion. Earlier assistant text is not evidence.
+ if(recovery){var evidence=srcRecoveryEvidence(recent,sent.text,plan.act);
+  ticket.evidenceText=evidence.text;ticket.evidenceLast=evidence.last;}
  srcTimingMark('modelDispatch',ticket.timing);
  var call=useV2?
   authTalk2(sent.text,plan.act,recent,controller.signal,ticket.by,recovery?plan.revision:undefined):
