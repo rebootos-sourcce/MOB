@@ -271,12 +271,18 @@ function srcModelDialogueLine(line,current,act,previous){
  if(act!=='complain'&&/^(?:(?:(?:can|could|would|will) you\s+)?please\s+|(?:can|could|would|will) you\s+)?(?:repeat|quote|say back|read back)\b/i.test(u))return {line:s,reason:''};
  var norm=function(v){return String(v||'').normalize('NFKC').toLowerCase().replace(/[’‘]/g,"'").replace(/[^\p{L}\p{N}']+/gu,' ').trim();};
  var key=norm(u),reply=norm(s),prior=norm(previous);
- if((key.split(/\s+/).length>=3&&reply===key)||(act==='complain'&&prior&&reply===prior))
-  return {line:'',reason:'echo_hold'};
- var first=s.match(/^([^?]+\?)\s+(.+)$/);
- if(/\?$/.test(u)&&first&&key.split(/\s+/).length>=3&&norm(first[1])===key){
-  var rest=first[2].trim();
-  return norm(rest)===key?{line:'',reason:'echo_hold'}:{line:rest,reason:'echo_repair'};
+ // Short explicit questions also require an answer; retain ordinary short affirmations.
+ var questionMark=/[?？]$/.test(u),shortQuestion=act==='question'&&/^(?:why|how|what|when|where|who|which|whose|whom)(?:\s|$)/.test(key);
+ var eligible=!!key&&(key.split(/\s+/).length>=3||questionMark||shortQuestion);
+ if((eligible&&reply===key)||(act==='complain'&&prior&&reply===prior))return {line:'',reason:'echo_hold'};
+ // Consume repeated literal prefixes, not paraphrases. Every remainder still goes through the door.
+ if(eligible&&(questionMark||shortQuestion)){
+  var rest=s,first,removed=false;
+  while((first=rest.match(/^([^?？]+[?？])\s*(.*)$/))&&norm(first[1])===key){
+   rest=first[2].trim();removed=true;
+   if(!rest||norm(rest)===key)return {line:'',reason:'echo_hold'};
+  }
+  if(removed)return {line:rest,reason:'echo_repair'};
  }
  return {line:s,reason:''};
 }
