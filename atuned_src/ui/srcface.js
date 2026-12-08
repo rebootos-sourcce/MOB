@@ -402,6 +402,8 @@
  /* live state, the amplified file's */
  const flares={};            // address i -> {t0,s}
  const waves=[];             // word wavefronts
+ const VOICE_WAVE_LIMIT=24;
+ function voiceWave(w){waves.push(w);if(waves.length>VOICE_WAVE_LIMIT)waves.splice(0,waves.length-VOICE_WAVE_LIMIT);}
  const pulses=[];            // the centre beat
  const sparks=[];            // the beat handed ring to ring
  const rimWaves=[];          // the laws answer in order, Crown at the top down to Root
@@ -533,8 +535,8 @@
  /* a word said, the amplified file's onWord: a wavefront sized by the word,
     and a second, full one where a sentence ends */
  function wordWave(wd){ const len=String(wd||'').replace(/[^A-Za-z0-9]/g,'').length;
-  waves.push({t0:performance.now(),amp:clamp(0.35+len*0.07,0.35,1)});
-  if(/[.!?]$/.test(wd)) waves.push({t0:performance.now()+120,amp:1});
+  voiceWave({t0:performance.now(),amp:clamp(0.35+len*0.07,0.35,1)});
+  if(/[.!?]$/.test(wd)) voiceWave({t0:performance.now()+120,amp:1});
   wordE=1; }
  /* the file's click and touch, in this canvas's own coordinates rather than the window's */
  function poke(x,y){ const b=canvas.getBoundingClientRect(); clickP={t0:performance.now(),x:x-b.left,y:y-b.top}; pendClick={x:clickP.x,y:clickP.y}; }
@@ -683,6 +685,7 @@
  }
  function voice(el,text){
   if(!el||typeof el.addEventListener!=='function') return;
+  if(VO)voiceEnd(VO.el);
   const words=String(text||'').trim().split(/\s+/).filter(Boolean);
   const gaps=wordGaps(words), tot=gaps.reduce((a,b)=>a+b,0)||1; let acc=0;
   const starts=gaps.map(g=>{ const s=acc/tot; acc+=g; return s; });
@@ -692,7 +695,7 @@
      all: the greeting that Talk speaks, with nothing said, used to set
      engaged and so start the centre beat and the pattern trace for good. A
      reading is what engages it (startReading), and the intro (cue). */
-  el.addEventListener('playing',()=>{ if(!VO||VO.el!==el) return; speaking=true; lastInput=performance.now(); waves.push({t0:performance.now(),amp:0.8});
+  el.addEventListener('playing',()=>{ if(!VO||VO.el!==el) return; speaking=true; lastInput=performance.now(); voiceWave({t0:performance.now(),amp:0.8});
    /* a closed reading is answered too. This read !RD.on alone, so a line
       spoken over a reading the face was holding left the centre on
       Holding while the voice talked about it, which is the one moment the
@@ -704,15 +707,28 @@
  /* where the voice is, read off the element each frame: every word it
     reaches throws its wavefront, and a seat it names rings once at that
     seat's resolved point, the amplified file's ping */
+ // Audio is the clock. A late frame or seek advances directly to the
+ // actual word, not a replay of all missed transient wave effects.
+ function voiceWordAt(starts,f){
+ let lo=0,hi=starts.length;
+ while(lo<hi){const m=(lo+hi)>>>1;if(starts[m]<=f)lo=m+1;else hi=m;}
+ return lo-1;
+}
+ function voiceCatchupStart(previous,current){
+ return Math.max(previous+1,current-2);
+}
  function voiceTick(){
   if(!VO||!speaking) return;
   const el=VO.el, d=el.duration, t=el.currentTime;
-  if(!(d>0&&isFinite(d))||!(t>=0)) return;
-  const f=t/d; let k=VO.idx;
-  while(k+1<VO.starts.length&&VO.starts[k+1]<=f) k++;
-  for(let j=VO.idx+1;j<=k;j++){ wordWave(VO.raw[j]); const r=SEATWORD[VO.words[j]];
-   if(r!==undefined&&r>=0&&resFx[r]) resFx[r].ping=performance.now(); }
-  if(k!==VO.idx){ VO.idx=k; lastInput=performance.now(); }
+  if(!(d>0&&Number.isFinite(d))||!Number.isFinite(t)||t<0) return;
+  const k=voiceWordAt(VO.starts,t/d);
+  if(k===VO.idx)return;
+  // Backward seeks also update the cursor; never replay skipped effects.
+  if(k>VO.idx)for(let j=voiceCatchupStart(VO.idx,k);j<=k;j++){
+   wordWave(VO.raw[j]);const r=SEATWORD[VO.words[j]];
+   if(r!==undefined&&r>=0&&resFx[r])resFx[r].ping=performance.now();
+  }
+  VO.idx=k;lastInput=performance.now();
  }
 
  const fs0='Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';
@@ -1470,7 +1486,7 @@
   for(const k in flares) delete flares[k]; for(const k in squash) delete squash[k];
   readE=0; engaged=speaking; stateWord=speaking?'Answering':IDLE; }
  readAddrs();
- window.SrcFace={mount,pause,sync,read,voice,cue,clear,take,give,intro,refit,listen,
+ window.SrcFace={mount,pause,sync,read,voice,voiceEnd,cue,clear,take,give,intro,refit,listen,
   key:()=>KEY,
   plan:t=>{ const q=plan(t); return q?{words:q.words.slice(),hits:q.hits.map(h=>Object.assign({},h))}:null; },
   /* what the gates read, the way window.Uni exposes chakraTags */
@@ -1482,7 +1498,7 @@
    /* a reading in flight that has not resolved a seat yet is still a
       reading: what a gate reads to know clear() left nothing behind */
    reading:RD.on, held:Object.keys(RD.seats).length, lent:!!lent, host:canvas.parentNode?canvas.parentNode.id||canvas.parentNode.className||'':'',
-   voiceWord:VO?VO.idx:-1,
+   voiceWord:VO?VO.idx:-1,voiceWaves:waves.length,
    /* the intro's clock on the last frame, null when none is running */
    intro:IN?IN.last:null})};
 })();
