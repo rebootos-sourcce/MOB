@@ -258,7 +258,7 @@
     "record": 24,
     "paywall": 495,
     "safepage": 104,
-    "srcline": 179,
+    "srcline": 191,
     "srclinepage": 25,
     "allowance": 86,
     "money": 71,
@@ -309,9 +309,9 @@
     "quick-release-browser": 103,
     "insharm": 40,
     "srcmodel": 145,
-    "srctalk2": 77,
-    "srcmodelpage": 124,
-    "cqai009": 10,
+    "srctalk2": 89,
+    "srcmodelpage": 179,
+    "cqai009": 14,
     "haptics": 27
   },
   "no_count": {
