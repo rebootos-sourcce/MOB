@@ -1,0 +1,37 @@
+import http from 'node:http';
+import {readFile} from 'node:fs/promises';
+import './contract.js';
+import {createReleaseService} from './service.mjs';
+const C=globalThis.ATUNED,host='127.0.0.1',port=Number(process.env.PORT||8788),model=process.env.OPENAI_MODEL||'gpt-5.4-mini';
+const key=process.env.OPENAI_API_KEY;
+async function requestModel(instructions,input,schema,name){
+ const response=await fetch('https://api.openai.com/v1/responses',{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({model,store:false,instructions,input:JSON.stringify(input),max_output_tokens:16000,text:{format:{type:'json_schema',name,strict:true,schema}}}),signal:AbortSignal.timeout(150000)});
+ if(!response.ok)throw Error('Provider request failed');
+ const j=await response.json();
+ if(j.status!=='completed')throw Error('Provider result incomplete');
+ const parts=j.output?.flatMap(x=>x.content||[])||[];
+ if(parts.some(x=>x.type==='refusal'))throw Error('Provider refused');
+ return C.parse(parts.filter(x=>x.type==='output_text').map(x=>x.text).join(''));
+}
+const handle=createReleaseService(C,requestModel);
+const headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'};
+function json(res,status,body){res.writeHead(status,{...headers,'Content-Type':'application/json; charset=utf-8'});res.end(JSON.stringify(body))}
+const html=await readFile(new URL('./index.html',import.meta.url));
+const server=http.createServer(async(req,res)=>{
+ try{
+  const allowed=[host+':'+port,'localhost:'+port];
+  if(!allowed.includes(req.headers.host))return json(res,403,{error:'Local access only.'});
+  const u=new URL(req.url,'http://'+host+':'+port);
+  if(req.method==='GET'&&['/','/index.html'].includes(u.pathname)){res.writeHead(200,{...headers,'Content-Type':'text/html; charset=utf-8'});return res.end(html)}
+  if(req.method==='GET'&&u.pathname==='/api/status')return json(res,200,{configured:Boolean(key),model});
+  if(req.method!=='POST'||!['/api/analyze','/api/generate'].includes(u.pathname))return json(res,404,{error:'Not found.'});
+  if(req.headers.origin!=='http://'+req.headers.host||!req.headers['content-type']?.startsWith('application/json'))return json(res,403,{error:'Same-origin JSON required.'});
+  if(!key)return json(res,503,{error:'API not configured. Use the import workflow.'});
+  if(Number(req.headers['content-length']||0)>40000)return json(res,413,{error:'Request too large.'});
+  let size=0;const chunks=[];
+  for await(const chunk of req){size+=chunk.length;if(size>40000)return json(res,413,{error:'Request too large.'});chunks.push(chunk)}
+  let d;try{d=JSON.parse(Buffer.concat(chunks).toString('utf8'))}catch{return json(res,400,{error:'Invalid JSON.'})}
+  const result=await handle(u.pathname,d);return json(res,result.status,result.body);
+ }catch{if(!res.headersSent)json(res,500,{error:'Local service failed.'});else res.end()}
+});
+server.listen(port,host,()=>console.log('ATUNED Release Demo: http://'+host+':'+port));
