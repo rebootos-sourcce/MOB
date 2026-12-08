@@ -191,6 +191,66 @@ ok(srcModelTake('One.\nTwo.')==='','two paragraphs were taken');
 ok(srcModelTake('a'.repeat(SRC_MODEL_MAX_REPLY+1))==='','a lecture was taken');
 ok(srcModelTake('')===''&&srcModelTake(null)===''&&srcModelTake(42)==='','nothing became something');
 
+g('DIALOGUE ECHO');
+[
+ [
+  "What is coherence?",
+  "What is coherence?",
+  "question",
+  "",
+  "",
+  "echo_hold"
+ ],
+ [
+  "WHAT IS COHERENCE? It describes how things fit together.",
+  "What is coherence?",
+  "question",
+  "",
+  "It describes how things fit together.",
+  "echo_repair"
+ ],
+ [
+  "What is coherence? What is coherence?",
+  "What is coherence?",
+  "question",
+  "",
+  "",
+  "echo_hold"
+ ],
+ [
+  "I hear you.",
+  "You keep saying that.",
+  "complain",
+  "I hear you.",
+  "",
+  "echo_hold"
+ ],
+ [
+  "What do you want to understand?",
+  "What is coherence?",
+  "question",
+  "",
+  "What do you want to understand?",
+  ""
+ ],
+ [
+  "Please repeat this question?",
+  "Please repeat this question?",
+  "question",
+  "",
+  "Please repeat this question?",
+  ""
+ ],
+ [
+  "I was tired.",
+  "I was tired.",
+  "say",
+  "",
+  "I was tired.",
+  ""
+ ]
+].forEach(c=>{const actual=E.srcModelDialogueLine(...c.slice(0,4));ok(actual.line===c[4]&&actual.reason===c[5],'dialogue echo boundary: '+JSON.stringify(c));});
+
 g('DOOR');
 /* the lines a model is most likely to write that this product never says,
    each held by the one check every marked line goes through. Not a new list:
