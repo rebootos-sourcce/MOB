@@ -7712,6 +7712,8 @@ function srcVoiceStop(){
  /* Detach first: pause may not emit an event, may throw, or may emit
     synchronously in a stand-in. Complete this element exactly once. */
  SRC_VOICE.el=null; SRC_VOICE.url=''; SRC_VOICE.playingHistory=null; SRC_VOICE.playingPeer=null; SRC_VOICE.finish=null; SRC_VOICE.dispose=null;
+ // The face must stop even when the browser emits no pause/ended event.
+ try{if(audio&&window.SrcFace&&typeof window.SrcFace.voiceEnd==='function')window.SrcFace.voiceEnd(audio);}catch(e){}
  try{ if(audio){ audio.onended=audio.onerror=null; audio.pause(); } }catch(e){}
  try{ if(dispose)dispose(); }catch(e){}
  try{ if(url)URL.revokeObjectURL(url); }catch(e){}
