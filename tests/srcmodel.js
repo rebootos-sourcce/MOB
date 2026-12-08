@@ -253,6 +253,106 @@ g('DIALOGUE ECHO');
 
 ok(E.srcModelDialogueLine('I hear you.','You repeat my questions.','complain','I hear you.').reason==='echo_hold','a complaint about repetition is not a request to repeat');
 
+g('SHORT AND REPEATED QUESTIONS');
+[
+ [
+  "Why?",
+  "Why?",
+  "question",
+  "",
+  "",
+  "echo_hold"
+ ],
+ [
+  "Why? Why? Because it takes time.",
+  "Why?",
+  "question",
+  "",
+  "Because it takes time.",
+  "echo_repair"
+ ],
+ [
+  "Why?Why?",
+  "Why?",
+  "question",
+  "",
+  "",
+  "echo_hold"
+ ],
+ [
+  "What now?",
+  "What now?",
+  "question",
+  "",
+  "",
+  "echo_hold"
+ ],
+ [
+  "Why?",
+  "why",
+  "question",
+  "",
+  "",
+  "echo_hold"
+ ],
+ [
+  "Why？ Why？ A different answer.",
+  "Why？",
+  "question",
+  "",
+  "A different answer.",
+  "echo_repair"
+ ],
+ [
+  "What is coherence? What is coherence? Here is an answer.",
+  "What is coherence?",
+  "question",
+  "",
+  "Here is an answer.",
+  "echo_repair"
+ ],
+ [
+  "Why? Would you like an example?",
+  "Why?",
+  "question",
+  "",
+  "Would you like an example?",
+  "echo_repair"
+ ],
+ [
+  "What now?",
+  "What now?",
+  "say",
+  "",
+  "What now?",
+  ""
+ ],
+ [
+  "Yes.",
+  "Yes.",
+  "clarify",
+  "",
+  "Yes.",
+  ""
+ ],
+ [
+  "Why?",
+  "Please repeat the question.",
+  "question",
+  "",
+  "Why?",
+  ""
+ ],
+ [
+  "Could you quote that?",
+  "Could you quote that?",
+  "question",
+  "",
+  "Could you quote that?",
+  ""
+ ]
+].forEach(c=>{const actual=E.srcModelDialogueLine(...c.slice(0,4));ok(actual.line===c[4]&&actual.reason===c[5],'short/repeated question boundary: '+JSON.stringify(c));});
+
 g('DOOR');
 /* the lines a model is most likely to write that this product never says,
    each held by the one check every marked line goes through. Not a new list:
