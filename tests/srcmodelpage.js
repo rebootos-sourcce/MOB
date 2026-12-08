@@ -513,6 +513,112 @@ const said = p => p.evaluate(() => window.__st.slice());
     await p.cx.close();
   }
 
+
+  console.log('\n=== CR-06 browser stream selection and sequential media pump (synthetic host) ===');
+  {
+    const p=await open(browser,{on:false});
+    const q=await p.evaluate(async()=>{
+      const out=[],oldReady=authVoiceStreamReady,oldStream=authVoiceStream,oldVoice=authVoice,oldChat=SRC_CHAT;
+      try{
+        let ready=true,calls=[],allow=true;
+        SRC_CHAT=[{w:'src',mRecovery:true,mq:'What happened next?'}];
+        authVoiceStreamReady=async()=>ready;
+        authVoiceStream=async(t,s)=>{calls.push(['stream',t,s]);return {ok:false,status:502};};
+        authVoice=async(t,s)=>{calls.push(['buffer',t,s]);return {ok:true};};
+        const ticket={q:'What happened next?'},o={kind:'model'},ctl=new AbortController();
+        await srcVoiceRequest(ticket.q,'peer_question',()=>allow,ticket,o,ctl);
+        out.push(calls.length===1&&calls[0][0]==='stream');
+        ready=false;await srcVoiceRequest(ticket.q,'peer_question',()=>allow,ticket,o,ctl);
+        out.push(calls.length===2&&calls[1][0]==='buffer');
+        ready=true;allow=false;await srcVoiceRequest(ticket.q,'peer_question',()=>allow,ticket,o,ctl);
+        out.push(calls.length===2);
+        allow=true;await srcVoiceRequest(ticket.q,'peer_question',()=>allow,ticket,{kind:'model',force:true},ctl);
+        out.push(calls.length===3&&calls[2][0]==='buffer');
+        let appended=[],ended=0,closed=0,failed=0,producer;
+        const sb=new EventTarget();sb.updating=false;sb.appendBuffer=function(bytes){if(this.updating)throw Error('concurrent append');this.updating=true;appended.push(Array.from(bytes));queueMicrotask(()=>{this.updating=false;this.dispatchEvent(new Event('updateend'));});};
+        sb.abort=function(){this.updating=false;};
+        const ms=new EventTarget();ms.readyState='closed';ms.addSourceBuffer=()=>sb;ms.endOfStream=()=>{ended++;};
+        const stream=new ReadableStream({start(c){producer=c;}});
+        const media=srcVoiceStreamMedia({stream,close(){closed++;}},{makeSource:()=>ms,makeUrl:()=> 'mock:media'});
+        media.start(()=>failed++);ms.readyState='open';ms.dispatchEvent(new Event('sourceopen'));
+        producer.enqueue(new Uint8Array([1,2,3]));await new Promise(r=>setTimeout(r,20));
+        out.push(appended.length===1&&ended===0);
+        producer.enqueue(new Uint8Array([4,5]));producer.close();await new Promise(r=>setTimeout(r,20));
+        out.push(JSON.stringify(appended)==='[[1,2,3],[4,5]]'&&ended===1&&failed===0);
+        media.close();media.close();out.push(closed===1); // EOF and explicit disposal release the transport exactly once.
+        let cancelled=0,fail2=0;
+        const ms2=new EventTarget();ms2.readyState='open';ms2.addSourceBuffer=()=>sb;ms2.endOfStream=()=>{};
+        const stalled=new ReadableStream({cancel(){cancelled++;}});
+        const m2=srcVoiceStreamMedia({stream:stalled,close(){}},{makeSource:()=>ms2,makeUrl:()=> 'mock:stalled'});
+        m2.start(()=>fail2++);await Promise.resolve();m2.close();await Promise.resolve();
+        out.push(cancelled===1&&fail2===0);
+        return out;
+      }finally{authVoiceStreamReady=oldReady;authVoiceStream=oldStream;authVoice=oldVoice;SRC_CHAT=oldChat;}
+    });
+    const names=['stream failure never replays as buffered','capability off selects buffered before spending','stale ticket sends nothing','forced lines remain buffered','first chunk appended before EOF','ordered append and one EOF','media disposal idempotent','stalled reader cancelled without error callback'];
+    names.forEach((name,i)=>ok(q[i],name));
+    ok(p.errs.length===0,'stream helper test has no page error');
+    await p.cx.close();
+  }
+  console.log('\n=== CR-06 pending and playing peer audio invalidation (synthetic media) ===');
+  {
+    const st={on:true,recovery:true};
+    const p=await open(browser,st);
+    await turn(p,'I felt frustrated when that happened.');
+    await p.evaluate(()=>document.querySelector('#srcmodelyes').click());
+    await p.evaluate(()=>srcModelSetSession(true));
+    st.reply={status:200,body:{version:2,identityVersion:'source-identity-1',conversationRevision:'conversation-recovery-1',text:'What happened next?',act:'say',left:41}};
+    await turn(p,'I felt frustrated when that happened.');
+    const result=await p.evaluate(async()=>{
+      const previousWant=ST_WANT_LISTEN,previousChat=STV.chat,oldReady=authVoiceStreamReady,oldStream=authVoiceStream,oldVoice=authVoice;
+      const out={};
+      try{
+        ST_WANT_LISTEN=true;STV.chat=true;
+        const row=SRC_CHAT[SRC_CHAT.length-1],ticket=srcPeerVoiceTicket(row);
+        out.current=!!(row&&row.mRecovery&&row.mq===row.q&&ticket&&srcPeerVoiceCurrent(ticket));
+        if(!out.current)return out;
+        let ready,stream=0,buffer=0;
+        authVoiceStreamReady=()=>new Promise(resolve=>{ready=resolve;});
+        authVoiceStream=async()=>{stream++;return {ok:false};};
+        authVoice=async()=>{buffer++;return {ok:false};};
+        const ctl=new AbortController();
+        SRC_VOICE.pendingAbort=ctl;SRC_VOICE.pendingPeer=ticket;
+        const pending=srcVoiceRequest(ticket.q,'peer_question',()=>srcPeerVoiceCurrent(ticket),ticket,{kind:'model'},ctl);
+        const before=SRC_VOICE.seq;
+        // The actual consent checkbox handler reaches model invalidation and peer reconciliation.
+        const toggle=document.querySelector('#srcmodelsession');
+        out.toggle=!!toggle&&toggle.checked;
+        if(!toggle)return out;
+        toggle.checked=false;toggle.dispatchEvent(new Event('change'));
+        out.revoked=ctl.signal.aborted&&SRC_VOICE.pendingPeer===null&&SRC_VOICE.pendingAbort===null&&SRC_VOICE.seq>before&&!srcPeerVoiceCurrent(ticket);
+        if(typeof ready!=='function')return out;
+        ready(true);const late=await pending;
+        out.noDispatch=late.cancelled===true&&stream===0&&buffer===0;
+        // Explicit interruption must stop and dispose the currently playing element
+        // and invalidate any pending synthesis, even if pause emits no event.
+        let paused=0,disposed=0,finished=0;
+        const interruption=new AbortController();
+        SRC_VOICE.el={pause(){paused++;},onended:null,onerror:null};
+        SRC_VOICE.playingPeer=ticket;SRC_VOICE.pendingPeer=ticket;SRC_VOICE.pendingAbort=interruption;
+        SRC_VOICE.dispose=()=>{disposed++;};SRC_VOICE.finish=()=>{finished++;};
+        srcVoiceCut();srcVoiceCut();
+        out.cut=paused===1&&disposed===1&&finished===1&&interruption.signal.aborted&&SRC_VOICE.el===null&&SRC_VOICE.playingPeer===null&&SRC_VOICE.pendingPeer===null;
+        return out;
+      }finally{
+        ST_WANT_LISTEN=previousWant;STV.chat=previousChat;
+        authVoiceStreamReady=oldReady;authVoiceStream=oldStream;authVoice=oldVoice;
+        srcVoiceStop();srcVoiceCancelPending();
+      }
+    });
+    ok(result.current,'real accepted peer row has a current voice ticket');
+    ok(result.toggle,'the session consent control was on before revocation');
+    ok(result.revoked,'session checkbox revocation cancels pending voice and invalidates its ticket');
+    ok(result.noDispatch,'late stream capability cannot send stream or buffered synthesis after revocation');
+    ok(result.cut,'explicit cut aborts pending and stops/disposes playing media exactly once');
+    ok(posts(st).length===1,'audio cancellation never retries the written model request');
+    ok(p.errs.length===0,'audio invalidation test has no page error: '+p.errs.join(' | '));
+    await p.cx.close();
+  }
   await browser.close();
   console.log('\n' + (n - fails.length) + ' passed, ' + fails.length + ' failed');
   process.exit(fails.length ? 1 : 0);
