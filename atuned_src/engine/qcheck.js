@@ -677,7 +677,31 @@ var SRC_LINE_OPEN={youre:'you are', youll:'you will', youve:'you have', youd:'yo
  im:'i am', ill:'i will', ive:'i have', id:'i would'};
 function srcLineOpen(s){
  return String(s||'').trim().split(' ').filter(Boolean).map(function(w){return SRC_LINE_OPEN[w]||w;}).join(' ').split(' ');}
-function srcLineEcho(sentence,said){
+// Negotiated recovery: a quotation must occur in one actual user turn.
+// Exceptions for echoed assertions require a complete user sentence, not
+// fragments joined across turns or stripped out of a third-person report.
+function srcRecoveryQuoteSupport(quote,turns){
+ var n=normMap(quote).s.trim();
+ return !!n&&turns.some(function(t){return typeof t==='string'&&qcHas(' '+normMap(t).s.trim()+' ',n);});
+}
+function srcRecoveryEchoSupport(sentence,turns){
+ var a=srcLineOpen(normMap(sentence).s);
+ if(a.length<4)return false;
+ return turns.some(function(turn){
+  return typeof turn==='string'&&qcSentences(turn).some(function(part){
+   var b=srcLineOpen(normMap(part).s), shifted=false;
+   if(a.length!==b.length)return false;
+   for(var i=0;i<a.length;i++){
+    if(a[i]===b[i])continue;
+    if((SRC_LINE_TURN[a[i]]||[]).indexOf(b[i])<0)return false;
+    if(['i','me','my','mine','myself'].indexOf(b[i])>=0)shifted=true;
+   }
+   return shifted;
+  });
+ });
+}
+function srcLineEcho(sentence,said,evidenceTurns){
+ if(Array.isArray(evidenceTurns))return srcRecoveryEchoSupport(sentence,evidenceTurns);
  var a=srcLineOpen(normMap(sentence).s), b=srcLineOpen(said);
  if(a.length<4)return false;
  var eq=function(x,y){return x===y||(SRC_LINE_TURN[x]||[]).indexOf(y)>=0;};
@@ -706,26 +730,26 @@ function srcLineEcho(sentence,said){
    are afraid" from Source AI itself is still held. */
 var SRC_LINE_FORCE_OWN=['made you','make you','makes you','you always','you never'];
 var SRC_LINE_STATE=['afraid','scared','terrified','frightened','nervous','anxious','petrified','uneasy'];
-function srcLineForce(bare,said){
+function srcLineForce(bare,said,evidenceTurns){
  var out=[];
  qcSentences(bare).forEach(function(x){
-  var own=srcLineEcho(x,said);
+  var own=srcLineEcho(x,said,evidenceTurns);
   qcFind(' '+normMap(x).s.trim()+' ',QC_FORCE).forEach(function(w){
    if(own&&SRC_LINE_FORCE_OWN.indexOf(w)>=0)return;
    if(out.indexOf(w)<0)out.push(w);});});
  return out;}
-function srcLineOwnState(bare,said){
+function srcLineOwnState(bare,said,evidenceTurns){
  var out=[];
  qcSentences(bare).forEach(function(x){
-  if(!srcLineEcho(x,said))return;
+  if(!srcLineEcho(x,said,evidenceTurns))return;
   srcLineYouAre(' '+normMap(x).s.trim()+' ',said).forEach(function(h){
    if(SRC_LINE_STATE.indexOf(h.split(' ').pop())>=0)out.push(h);});});
  return out;}
 /* a list's hits, read a sentence at a time, leaving out the person's own */
-function srcLineFind(bare,list,said){
+function srcLineFind(bare,list,said,evidenceTurns){
  var out=[];
  qcSentences(bare).forEach(function(x){
-  if(srcLineEcho(x,said))return;
+  if(srcLineEcho(x,said,evidenceTurns))return;
   qcFind(' '+normMap(x).s.trim()+' ',list).forEach(function(w){if(out.indexOf(w)<0)out.push(w);});});
  return out;}
 /* the kinds, each with the rules it is read on */
@@ -799,11 +823,17 @@ function srcVetLineAt(line,ctx){
  if(!s)return {ok:false, line:s, kind:kind, checks:[], fails:[{n:0, rule:'a line', ok:false, why:'the line is empty'}],reasons:['invalid_schema']};
  var sp=qcSplit(s), bare=sp.bare, nb=' '+normMap(bare).s.trim()+' ', said=qcSaid(String(ctx.text||''));
  var asks=/\?/.test(bare);
+ var evidenceTurns=kind==='model'&&Array.isArray(ctx.evidenceTurns)?ctx.evidenceTurns:null;
  var r=srcVet({q:asks?s:s+' ?', target:ctx.target||null, family:ctx.family||'say', dim:ctx.dim||null,
   need:ctx.need||''},{text:ctx.text, ledger:ctx.ledger, asked:asks?ctx.asked:[], passed:asks&&ctx.passed});
  var checks=[], add=function(n,rule,ok,why){checks.push({n:n, rule:rule, ok:!!ok, why:ok?'':why});};
  var notSaid=function(list){var n=qcNorm(list); return list.filter(function(w,i){return !qcHas(said,n[i]);});};
  r.checks.forEach(function(c){
+  if(c.n===3&&evidenceTurns){
+   // Preserve the original quote gate and require single-turn support too.
+   var unsupported=sp.quotes.some(function(x){return !srcRecoveryQuoteSupport(x,evidenceTurns);});
+   add(3,c.rule,c.ok&&!unsupported,'quotation has no single-turn support');return;
+  }
   if(asks){
    if(c.n===2&&kind==='model'){add(2,c.rule,true,''); return;}
    /* 9 is read only when the caller named the claim: a line drawn at an
@@ -834,7 +864,7 @@ function srcVetLineAt(line,ctx){
     /^(?:i (?:do not|don't|cannot|can't) (?:know|tell|say) why|the (?:record|reading|evidence) does not (?:show|establish|say) why) (?:that|it|this) happened[.!]?$/i.test(bare.trim());
    add(4,c.rule,!ca.length||unknown,'gives a cause, not what happened: '+ca.join(', ')); return;}
   if(c.n===8||c.n===9){add(c.n,c.rule,true,''); return;}
-  if(c.n===5){var fo=srcLineForce(bare,said); add(5,c.rule,!fo.length,'casts the person as pushed or told: '+fo.join(', ')); return;}
+  if(c.n===5){var fo=srcLineForce(bare,said,evidenceTurns); add(5,c.rule,!fo.length,'casts the person as pushed or told: '+fo.join(', ')); return;}
   if(c.n===10){
    var qOf=function(x){return normMap(qcSplit(String(x)).bare).s.trim();}, me=qOf(s);
    var rep=!!me&&(ctx.asked||[]).some(function(a){return qOf(a)===me;});
@@ -845,15 +875,15 @@ function srcVetLineAt(line,ctx){
  var self=qcFind(nb,SRC_LINE_SELF);
  add(11,SRC_LINE_RULE[11],!self.length,'claims a feeling, memory or body of its own: '+self.join(', '));
  /* 12 */
- var ownSt=srcLineOwnState(bare,said);
+ var ownSt=srcLineOwnState(bare,said,evidenceTurns);
  var lab=srcLineYouAre(nb,said).filter(function(h){var i=ownSt.indexOf(h); if(i<0)return true; ownSt.splice(i,1); return false;})
   .concat(qcFind(nb,SRC_LINE_WHO)).concat(kind==='card'?[]:qcFind(nb,SRC_JUDGE));
  add(12,SRC_LINE_RULE[12],!lab.length,'puts a label on the person: '+lab.join(', '));
  /* 13 */
- var oth=srcLineFind(bare,SRC_LINE_OTHERS,said);
+ var oth=srcLineFind(bare,SRC_LINE_OTHERS,said,evidenceTurns);
  add(13,SRC_LINE_RULE[13],!oth.length,'advises about, or speaks for, another person: '+oth.join(', '));
  /* 14 */
- var pr=srcLineFind(bare,kind==='card'?SRC_LINE_PROMISE_YOU:SRC_LINE_PROMISE,said);
+ var pr=srcLineFind(bare,kind==='card'?SRC_LINE_PROMISE_YOU:SRC_LINE_PROMISE,said,evidenceTurns);
  add(14,SRC_LINE_RULE[14],!pr.length,'promises or predicts: '+pr.join(', '));
  /* 15 */
  var pz=qcFind(nb,SRC_LINE_PRAISE);
