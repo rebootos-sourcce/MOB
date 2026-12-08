@@ -677,6 +677,43 @@ const said = p => p.evaluate(() => window.__st.slice());
     ok(p.errs.length===0,'peer interruption test has no page error: '+p.errs.join(' | '));
     await p.cx.close();
   }
+
+  console.log('\n=== CR-05 animation follows audio without replaying a missed frame backlog ===');
+  {
+    const p=await open(browser,{on:false});
+    const available=await p.evaluate(()=>{
+      const host=document.createElement('div');host.style.cssText='width:400px;height:400px;position:fixed;top:0;left:0';
+      document.body.appendChild(host);window.__faceTestHost=host;
+      return SrcFace.mount(host)&&SrcFace.state().running;
+    });
+    ok(available,'face animation is running in the test host');
+    await p.evaluate(()=>{
+      class FakeMedia extends EventTarget {
+        constructor(){super();this.duration=100;this.currentTime=0;}
+        pause(){} // deliberately no pause event
+      }
+      const a=new FakeMedia(),b=new FakeMedia();
+      window.__faceTestMedia={a,b};
+      SrcFace.voice(a,Array.from({length:100},()=> 'word.').join(' '));
+      a.dispatchEvent(new Event('playing'));a.currentTime=99.9;
+    });
+    await p.waitForFunction(()=>SrcFace.state().voiceWord===99,null,{timeout:3000});
+    const jumped=await p.evaluate(()=>SrcFace.state());
+    ok(jumped.voiceWord===99&&jumped.voiceWaves<=7,'a delayed frame advances to actual audio position with at most three word effects');
+    const state=await p.evaluate(()=>{
+      const {a,b}=window.__faceTestMedia;
+      SrcFace.voice(b,'Next reply.');b.dispatchEvent(new Event('playing'));
+      a.dispatchEvent(new Event('ended'));
+      const staleIgnored=SrcFace.state().speaking;
+      SRC_VOICE.el=b;srcVoiceStop();
+      const end=SrcFace.state();
+      return {staleIgnored,stopped:!end.speaking&&end.voiceWord===-1&&SRC_VOICE.el===null};
+    });
+    ok(state.staleIgnored,'old media end cannot clear the newer voice animation');
+    ok(state.stopped,'explicit stop clears face voice even with no pause event');
+    ok(p.errs.length===0,'animation handoff test has no page error: '+p.errs.join(' | '));
+    await p.cx.close();
+  }
   await browser.close();
   console.log('\n' + (n - fails.length) + ' passed, ' + fails.length + ' failed');
   process.exit(fails.length ? 1 : 0);
