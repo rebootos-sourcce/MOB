@@ -84,7 +84,7 @@ async function serve(cx, state) {
     const a = row.body && row.body.provider && row.body.provider !== (state.by || 'Anthropic')
       ? { status: 409, body: { error: 'the provider changed', code: 'provider-changed' } }
       : state.reply || { status: 200, body: /\/v2\/talk\/reply$/.test(r.url())?
-       {version:2,identityVersion:'source-identity-1',conversationRevision:'conversation-recovery-1',text:MODEL_LINE,left:41,act:row.body.act}:
+       {version:2,identityVersion:'source-identity-1',conversationRevision:'conversation-recovery-1',requestId:'550e8400-e29b-41d4-a716-446655440000',text:MODEL_LINE,left:41,act:row.body.act}:
        { line: MODEL_LINE, left: 41 } };
     if (a.delay) await new Promise(res => setTimeout(res, a.delay));
     return route.fulfill({ status: a.status, headers: Object.assign({ 'content-type': 'application/json' }, CORS), body: JSON.stringify(a.body) });
@@ -483,7 +483,7 @@ const said = p => p.evaluate(() => window.__st.slice());
     const p = await open(browser,st);
     await turn(p,'I felt frustrated when that happened.');
     await p.evaluate(()=>document.querySelector('#srcmodelyes').click());
-    st.reply={status:200,body:{version:2,identityVersion:'source-identity-1',conversationRevision:'conversation-recovery-1',text:'What happened next?',act:'say',left:41}};
+    st.reply={status:200,body:{version:2,identityVersion:'source-identity-1',conversationRevision:'conversation-recovery-1',requestId:'550e8400-e29b-41d4-a716-446655440000',text:'What happened next?',act:'say',left:41}};
     await turn(p,'I felt frustrated when that happened.');
     let sent=posts(st);
     ok(sent.length===1&&/\/v2\/talk\/reply$/.test(sent[0].url),'current-only grant selects V2 once');
@@ -494,7 +494,7 @@ const said = p => p.evaluate(() => window.__st.slice());
     const shown=await reply(p);
     ok(shown&&shown.t==='What happened next?'&&posts(st).length===1,'repaint shows exactly the approved text, no duplicate request');
     await p.evaluate(()=>srcModelSetSession(true));
-    st.reply={status:200,body:{version:2,identityVersion:'source-identity-1',conversationRevision:'conversation-recovery-1',text:'I cannot tell why that happened.',act:'question',left:40}};
+    st.reply={status:200,body:{version:2,identityVersion:'source-identity-1',conversationRevision:'conversation-recovery-1',requestId:'550e8400-e29b-41d4-a716-446655440000',text:'I cannot tell why that happened.',act:'question',left:40}};
     await turn(p,'Why did that happen?');
     sent=posts(st);
     const body=sent[sent.length-1].body;
@@ -502,7 +502,7 @@ const said = p => p.evaluate(() => window.__st.slice());
     ok(body.text==='Why did that happen?'&&!body.recent.some(r=>r.text===body.text),'current user is not repeated in recent');
     ok(body.recent.filter(r=>r.speaker==='them'&&r.text==='I felt frustrated when that happened.').length===2,'both genuine earlier repetitions are kept');
     ok(body.recent.some(r=>r.speaker==='me'&&r.text==='What happened next?'),'prior approved question retains its role');
-    st.reply={status:200,delay:900,body:{version:2,identityVersion:'source-identity-1',conversationRevision:'conversation-recovery-1',text:'What part of that bothered you most?',act:'say',left:39}};
+    st.reply={status:200,delay:900,body:{version:2,identityVersion:'source-identity-1',conversationRevision:'conversation-recovery-1',requestId:'550e8400-e29b-41d4-a716-446655440000',text:'What part of that bothered you most?',act:'say',left:39}};
     await turn(p,'I remember the same moment.',100,false);
     const generation=await p.evaluate(()=>SRC_MODEL.generation);
     await p.evaluate(()=>srcModelSetSession(false));
@@ -513,6 +513,57 @@ const said = p => p.evaluate(() => window.__st.slice());
     await p.cx.close();
   }
 
+
+
+  console.log('\n=== CR-04 negotiated response receipts and fail-closed transport ===');
+  {
+    const st={on:true,recovery:true};
+    const p=await open(browser,st);
+    const checks=await p.evaluate(async()=>{
+      const old=authCall, rev=SRC_TALK_RECOVERY_REVISION;
+      const valid={version:2,identityVersion:SRC_IDENTITY.version,conversationRevision:rev,act:'question',
+        requestId:'550e8400-e29b-41d4-a716-446655440000',left:0,text:'I cannot tell.'};
+      const cases=[
+        ['valid receipt',{},true],['missing receipt',{requestId:undefined},false],
+        ['invalid receipt',{requestId:'not-a-uuid'},false],['wrong act',{act:'say'},false],
+        ['missing act',{act:undefined},false],['wrong revision',{conversationRevision:'other'},false],
+        ['wrong identity',{identityVersion:'other'},false],['wrong version',{version:1},false],
+        ['negative quota',{left:-1},false],['fractional quota',{left:1.5},false],
+        ['string quota',{left:'1'},false],['missing quota',{left:undefined},false],
+        ['blank text',{text:' '},false],['oversize text',{text:'x'.repeat(601)},false],
+        ['600 characters',{text:'x'.repeat(600)},true],['non-string text',{text:12},false]
+      ];
+      const result=[];
+      try{
+        for(const [name,changes,want] of cases){
+          authCall=async()=>({ok:true,status:200,body:Object.assign({},valid,changes)});
+          const r=await authTalk2('Why?','question',[],null,'Anthropic',rev);
+          result.push([name,r.ok===want&&(want||r.code==='invalid_schema')]);
+        }
+        authCall=async()=>({ok:true,status:200,body:{version:2,identityVersion:SRC_IDENTITY.version,text:'Legacy.',left:5}});
+        result.push(['non-negotiated compatibility',(await authTalk2('Hello','say',[],null,'Anthropic')).ok]);
+      }finally{authCall=old;}
+      return result;
+    });
+    checks.forEach(([name,pass])=>ok(pass,'negotiated receipt: '+name));
+    await turn(p,'I felt frustrated when that happened.');
+    await p.evaluate(()=>document.querySelector('#srcmodelyes').click());
+    const before=await p.evaluate(()=>SRC_MODEL.reasons.route_ineligible||0);
+    await p.evaluate(()=>{SRC_MODEL.v2ready=false;});
+    await turn(p,'I felt frustrated when that happened.');
+    ok(posts(st).length===0,'inconsistent negotiated capability never falls back to V1');
+    ok(await p.evaluate(n=>(SRC_MODEL.reasons.route_ineligible||0)>n&&!SRC_CHAT.some(r=>r.mp),before),'inconsistent capability settles the local fallback');
+    await p.evaluate(()=>{SRC_MODEL.v2ready=true;});
+    st.reply={status:200,body:{version:2,identityVersion:'source-identity-1',conversationRevision:'conversation-recovery-1',text:'What happened next?',act:'say',left:41}};
+    const invalid=await p.evaluate(()=>SRC_MODEL.reasons.invalid_schema||0);
+    await turn(p,'I felt frustrated when that happened.');
+    const held=await lastSrc(p), shown=await reply(p);
+    ok(posts(st).length===1,'malformed receipt does not trigger a retry or V1 fallback');
+    ok(held&&!held.mp&&!held.mq&&(!shown||shown.t!=='What happened next?'),'malformed receipt never promotes model words to the displayed reply');
+    ok(await p.evaluate(n=>(SRC_MODEL.reasons.invalid_schema||0)>n,invalid),'invalid envelope is recorded as schema rejection, not offline');
+    ok(p.errs.length===0,'receipt rejection has no page error: '+p.errs.join(' | '));
+    await p.cx.close();
+  }
 
   console.log('\n=== CR-06 browser stream selection and sequential media pump (synthetic host) ===');
   {
@@ -567,7 +618,7 @@ const said = p => p.evaluate(() => window.__st.slice());
     await turn(p,'I felt frustrated when that happened.');
     await p.evaluate(()=>document.querySelector('#srcmodelyes').click());
     await p.evaluate(()=>srcModelSetSession(true));
-    st.reply={status:200,body:{version:2,identityVersion:'source-identity-1',conversationRevision:'conversation-recovery-1',text:'What happened next?',act:'say',left:41}};
+    st.reply={status:200,body:{version:2,identityVersion:'source-identity-1',conversationRevision:'conversation-recovery-1',requestId:'550e8400-e29b-41d4-a716-446655440000',text:'What happened next?',act:'say',left:41}};
     await turn(p,'I felt frustrated when that happened.');
     const result=await p.evaluate(async()=>{
       const previousWant=ST_WANT_LISTEN,previousChat=STV.chat,oldReady=authVoiceStreamReady,oldStream=authVoiceStream,oldVoice=authVoice;
@@ -626,7 +677,7 @@ const said = p => p.evaluate(() => window.__st.slice());
     const p=await open(browser,st);
     await turn(p,'I felt frustrated when that happened.');
     await p.evaluate(()=>document.querySelector('#srcmodelyes').click());
-    st.reply={status:200,body:{version:2,identityVersion:'source-identity-1',conversationRevision:'conversation-recovery-1',text:'What happened next?',act:'say',left:41}};
+    st.reply={status:200,body:{version:2,identityVersion:'source-identity-1',conversationRevision:'conversation-recovery-1',requestId:'550e8400-e29b-41d4-a716-446655440000',text:'What happened next?',act:'say',left:41}};
     await turn(p,'I felt frustrated when that happened.');
     const result=await p.evaluate(()=>{
       const prior={rec:ST_REC,on:ST_REC_ON,want:ST_WANT_LISTEN,listen:ST_LISTEN,hush:ST_HUSH,typed:STV.typed,chat:STV.chat,t0:ST_LISTEN_T0,sr:window.SpeechRecognition,timing:SRC_TIMING.active};
