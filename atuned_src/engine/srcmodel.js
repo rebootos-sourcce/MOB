@@ -268,7 +268,7 @@ function srcModelTake(raw,recovery){
 function srcModelDialogueLine(line,current,act,previous){
  var s=String(line||'').trim(),u=String(current||'').trim();
  if(['question','explain','clarify','complain'].indexOf(act)<0||!u||!s)return {line:s,reason:''};
- if(/\b(?:repeat|quote|say back|read back)\b/i.test(u)&&/\b(?:can you|could you|please|would you|repeat|quote|read back|say back)\b/i.test(u))return {line:s,reason:''};
+ if(act!=='complain'&&/^(?:(?:(?:can|could|would|will) you\s+)?please\s+|(?:can|could|would|will) you\s+)?(?:repeat|quote|say back|read back)\b/i.test(u))return {line:s,reason:''};
  var norm=function(v){return String(v||'').normalize('NFKC').toLowerCase().replace(/[’‘]/g,"'").replace(/[^\p{L}\p{N}']+/gu,' ').trim();};
  var key=norm(u),reply=norm(s),prior=norm(previous);
  if((key.split(/\s+/).length>=3&&reply===key)||(act==='complain'&&prior&&reply===prior))
