@@ -619,6 +619,64 @@ const said = p => p.evaluate(() => window.__st.slice());
     ok(p.errs.length===0,'audio invalidation test has no page error: '+p.errs.join(' | '));
     await p.cx.close();
   }
+
+  console.log('\n=== CR-07 user-controlled peer interruption and listening handoff ===');
+  {
+    const st={on:true,recovery:true};
+    const p=await open(browser,st);
+    await turn(p,'I felt frustrated when that happened.');
+    await p.evaluate(()=>document.querySelector('#srcmodelyes').click());
+    st.reply={status:200,body:{version:2,identityVersion:'source-identity-1',conversationRevision:'conversation-recovery-1',text:'What happened next?',act:'say',left:41}};
+    await turn(p,'I felt frustrated when that happened.');
+    const result=await p.evaluate(()=>{
+      const prior={rec:ST_REC,on:ST_REC_ON,want:ST_WANT_LISTEN,listen:ST_LISTEN,hush:ST_HUSH,typed:STV.typed,chat:STV.chat,t0:ST_LISTEN_T0,sr:window.SpeechRecognition,timing:SRC_TIMING.active};
+      const out={};
+      let starts=0,stops=0,paused=0,disposed=0,finished=0;
+      try{
+        // Only the recognition and media transports are synthetic. Use the
+        // accepted row, ticket, actual Chat handler, cut and tail handoff.
+        window.SpeechRecognition=function MockRecognition(){};
+        ST_REC={start(){starts++;},stop(){stops++;}};
+        ST_REC_ON=false;ST_WANT_LISTEN=true;ST_LISTEN=true;ST_HUSH=true;
+        STV.chat=true;STV.typed=false;
+        const timing=srcTimingStart();
+        const row=SRC_CHAT[SRC_CHAT.length-1],ticket=srcPeerVoiceTicket(row);
+        out.current=!!(ticket&&srcPeerVoiceCurrent(ticket));
+        if(!out.current)return out;
+        const ctl=new AbortController();
+        SRC_VOICE.el={pause(){paused++;},onended:null,onerror:null};
+        SRC_VOICE.playingPeer=null;
+        out.nonPeerExcluded=srcPeerBargeIn()===false&&paused===0;
+        SRC_VOICE.playingPeer=ticket;
+        SRC_VOICE.pendingPeer=ticket;SRC_VOICE.pendingAbort=ctl;
+        SRC_VOICE.dispose=()=>{disposed++;};SRC_VOICE.finish=()=>{finished++;};
+        stMic();
+        out.cut=paused===1&&disposed===1&&finished===1&&ctl.signal.aborted&&SRC_VOICE.el===null&&SRC_VOICE.pendingPeer===null;
+        out.keptIntent=ST_WANT_LISTEN&&ST_LISTEN&&ST_HUSH&&starts===0&&!!SRC_VOICE.tail;
+        out.marked=Number.isFinite(timing.interrupted)&&Number.isFinite(timing.interruptStop)&&timing.interruptStop>=timing.interrupted;
+        // Drive the already scheduled echo-tail expiry deterministically.
+        clearTimeout(SRC_VOICE.tail);stHushLift();
+        out.resumed=starts===1&&ST_REC_ON&&ST_WANT_LISTEN&&ST_LISTEN&&!ST_HUSH&&SRC_TIMING.active===null;
+        stMic();
+        out.deliberateStop=stops===1&&!ST_WANT_LISTEN&&!ST_LISTEN&&starts===1;
+        return out;
+      }finally{
+        clearTimeout(SRC_VOICE.tail);SRC_VOICE.tail=0;
+        srcVoiceStop();srcVoiceCancelPending();stMicSilentDisarm();
+        ST_REC=prior.rec;ST_REC_ON=prior.on;ST_WANT_LISTEN=prior.want;ST_LISTEN=prior.listen;ST_HUSH=prior.hush;STV.typed=prior.typed;STV.chat=prior.chat;ST_LISTEN_T0=prior.t0;window.SpeechRecognition=prior.sr;SRC_TIMING.active=prior.timing;
+      }
+    });
+    ok(result.current,'accepted current peer has a valid ticket for interruption');
+    ok(result.nonPeerExcluded,'explicit and safety audio do not enter the peer shortcut');
+    ok(result.cut,'Chat cuts the current peer media and pending synthesis exactly once');
+    ok(result.keptIntent,'first press keeps listening intent and waits for the echo tail');
+    ok(result.marked,'interrupt timing belongs to the cut turn');
+    ok(result.resumed,'tail release resumes recognition once, not alongside playback');
+    ok(result.deliberateStop,'a subsequent ordinary Chat press stops listening');
+    ok(posts(st).length===1,'interrupt and resume never retry the model');
+    ok(p.errs.length===0,'peer interruption test has no page error: '+p.errs.join(' | '));
+    await p.cx.close();
+  }
   await browser.close();
   console.log('\n' + (n - fails.length) + ' passed, ' + fails.length + ' failed');
   process.exit(fails.length ? 1 : 0);
