@@ -251,6 +251,8 @@ g('DIALOGUE ECHO');
  ]
 ].forEach(c=>{const actual=E.srcModelDialogueLine(...c.slice(0,4));ok(actual.line===c[4]&&actual.reason===c[5],'dialogue echo boundary: '+JSON.stringify(c));});
 
+ok(E.srcModelDialogueLine('I hear you.','You repeat my questions.','complain','I hear you.').reason==='echo_hold','a complaint about repetition is not a request to repeat');
+
 g('DOOR');
 /* the lines a model is most likely to write that this product never says,
    each held by the one check every marked line goes through. Not a new list:
