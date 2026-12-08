@@ -99,4 +99,24 @@ check('explicit save and resume interface present',html.includes('id="save-pract
 check('saved JSON import is bounded and validated',html.includes('file.size>500000')&&html.includes('C.portableArtifact(JSON.parse(await file.text()))'));
 check('practice progress is not inferred from scrolling',!html.slice(html.indexOf('function updateReadingState()')).includes('library().save'));
 
+
+// Exercise actual progress/save/resume UI handlers with a DOM and storage double.
+const libraryUI=html.slice(html.indexOf('function library(){'),html.indexOf('function pairMessage('));
+const uiNodes=new Map();let resumeTarget=-1,uiRaw=null,uiWrites=0;
+function makeNode(){return {value:'',textContent:'',hidden:false,open:false,children:[],handlers:{},append(el){this.children.push(el)},replaceChildren(){this.children=[]},setAttribute(){},addEventListener(k,f){(this.handlers[k]??=[]).push(f)},showModal(){this.open=true},close(){this.open=false}}}
+const getNode=id=>{if(!uiNodes.has(id))uiNodes.set(id,makeNode());return uiNodes.get(id)};
+const dom={createElement:()=>makeNode()};
+const win={localStorage:{getItem:()=>uiRaw,setItem:(k,v)=>{uiRaw=v;uiWrites++}},crypto:{randomUUID:()=>'saved-id'}};
+const channel=getNode('channel-0');channel.querySelectorAll=()=>Array.from({length:50},(_,i)=>({setAttribute(){},focus(){},scrollIntoView(){resumeTarget=i}}));
+const progressHarness=new Function('C','$','document','window','matchMedia','doc',
+'let artifact=doc,progress=C.emptyProgress(),savedId=null,epoch=0;\nfunction element(parent,tag,text,cls){let el=document.createElement(tag);el.textContent=text;parent.append(el);return el}\n'+libraryUI+'\nreturn {syncProgress,saveCurrent,progress:()=>progress,savedId:()=>savedId};')(C,getNode,dom,win,()=>({matches:true}),doc);
+progressHarness.syncProgress();check('initial progress UI does not write',uiWrites===0&&getNode('progress-total').textContent==='0 / 200');
+const row=getNode('progress-controls').children[0],input=row.children[0].children[0],resume=row.children[1];
+input.value='12';for(const f of input.handlers.change)f();
+check('manual progress increments without saving',progressHarness.progress()[0]===12&&getNode('progress-total').textContent==='12 / 200'&&uiWrites===0);
+for(const f of resume.handlers.click)f();check('resume jumps to next unread statement',resumeTarget===12);
+input.value='51';for(const f of input.handlers.change)f();check('invalid UI progress restores previous count',input.value===12&&progressHarness.progress()[0]===12);
+progressHarness.saveCurrent();check('explicit save writes the selected progress',uiWrites===1&&progressHarness.savedId()==='saved-id'&&JSON.parse(uiRaw).records[0].progress[0]===12);
+check('pre-save disclosure visible in result',html.includes('Saving keeps this story and practice in this browser, unencrypted.'));
+
 console.log(JSON.stringify({passed:passed.length,tests:passed,provider:'mocked',semanticEvaluation:'not run'},null,2));
