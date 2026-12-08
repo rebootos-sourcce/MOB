@@ -6145,6 +6145,40 @@ body.tab-story:not(.st-full) #stjr .st-glow::before{display:none}
    justify-content (above) has nothing to centre once .st-glow already
    fills all of #stjr's height. */
 body.tab-story:not(.st-full) #stjr .st-glow{justify-content:center}
+/* AND NOTHING ELSE MAY SHARE THAT CENTRE, 8 December, his words on the live
+   mini dashboard: "When I click this, it jumps up a few pixels and then
+   jumps down a few pixels... if I click to talk to Source, it shouldn't
+   move." Measured on the build before this rule, a real click on the face
+   at 1600: the face's box went from top 345 to 299.9 the frame listening
+   began and back to 345 when it stopped, 35.2 pixels the same way at 390.
+   Two things arrived with ST_LISTEN, and the centring above handed each of
+   them half its height out of the face's place.
+
+   The bar. heroRest (ui/storyui.js) counts listening as leaving rest, so
+   .st-rest came off #stjr and the rule further up stopped hiding .st-bar.
+   On this view in conversation that bar holds nothing at all (Commit and
+   the keyboard both went to Reflect, 4 December, see the bar's markup),
+   but .st-flow.st-simple .st-bar's min-height still gave the nothing 44
+   pixels and a 20 pixel margin, taken from .st-glow: 32 pixels of the
+   move. An empty bar is hidden whatever the rest flag says; a bar with
+   anything in it (the crisis door, a box carried from Reflect) is not
+   empty and is untouched.
+
+   The caption. #stlivecap is only in the markup while listening, and it
+   keeps one line of height on purpose (the 18 November note at
+   .src-livecap) so words arriving could not move the circle. That line sat
+   under the face inside this centred column, so its arrival moved the
+   circle instead: the other 13 pixels. It keeps its line, two gates hold it
+   to one (tests/srcconvo.js, tests/talksilence.js), but takes it at the
+   foot of .st-glow, out of the flow the face is centred in. It has printed
+   nothing on either view since 1 December, so where it stands is not seen.
+   On Reflect too, his "fixed throughout the entire experience": there the
+   same line took 26.1 pixels off #stuni's height while listening, which
+   moved the face's centre 13 pixels at 1600, measured on the build before
+   this rule. So the caption rule is not scoped to this view; the bar's is,
+   because only here is the bar empty. */
+body.tab-story:not(.st-full) #stjr .st-bar:empty{display:none}
+#stjr .st-glow>.src-livecap{position:absolute;left:0;right:0;bottom:0;margin:0}
 /* THE TWO ICONS SIT AT THE STAGE'S OWN CORNER, never the narrower
    column's. .st-hd stays a flex row in the markup (nothing moved there),
    only its children leave that row's flow; the row itself is left with
@@ -10664,6 +10698,13 @@ body.tab-ritual:not(.lshut) #rit .rv-addx{display:none}
 .dev-skip:hover{border-color:rgba(255,255,255,.4);color:rgba(255,255,255,.85)}
 .boot.bx{--beat:.09s;--S:min(73.1vw,49.3vh,510px);overflow:hidden;gap:22px}
 .bx-stage{position:relative;width:var(--S);height:var(--S);flex:0 0 auto}
+/* THE STAGE ON THE MINI DASHBOARD FACE'S OWN BOX, 8 December. bootUniAlign
+   (ui/panels.js) reads that box off the page under the sheet and writes its
+   short side as --S and the stage's top as --at; this only stops the column
+   centring itself, so the stage stands at --at and the wordmark follows it.
+   Only the scripted sheet ever carries it: no script, or reduced motion,
+   and the sheet is centred exactly as before. */
+.boot.bx.bx-uni.bx-at{justify-content:flex-start;padding-top:var(--at)}
 /* THE PUSH, WITH ITS BACKSWING. ET went straight out on the ease in. A push
    with no draw back first starts from rest at full speed, which is the one
    thing nothing in nature does; a hundred and twenty milliseconds of drawing
