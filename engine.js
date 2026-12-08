@@ -36073,7 +36073,31 @@ var SRC_LINE_OPEN={youre:'you are', youll:'you will', youve:'you have', youd:'yo
  im:'i am', ill:'i will', ive:'i have', id:'i would'};
 function srcLineOpen(s){
  return String(s||'').trim().split(' ').filter(Boolean).map(function(w){return SRC_LINE_OPEN[w]||w;}).join(' ').split(' ');}
-function srcLineEcho(sentence,said){
+// Negotiated recovery: a quotation must occur in one actual user turn.
+// Exceptions for echoed assertions require a complete user sentence, not
+// fragments joined across turns or stripped out of a third-person report.
+function srcRecoveryQuoteSupport(quote,turns){
+ var n=normMap(quote).s.trim();
+ return !!n&&turns.some(function(t){return typeof t==='string'&&qcHas(' '+normMap(t).s.trim()+' ',n);});
+}
+function srcRecoveryEchoSupport(sentence,turns){
+ var a=srcLineOpen(normMap(sentence).s);
+ if(a.length<4)return false;
+ return turns.some(function(turn){
+  return typeof turn==='string'&&qcSentences(turn).some(function(part){
+   var b=srcLineOpen(normMap(part).s), shifted=false;
+   if(a.length!==b.length)return false;
+   for(var i=0;i<a.length;i++){
+    if(a[i]===b[i])continue;
+    if((SRC_LINE_TURN[a[i]]||[]).indexOf(b[i])<0)return false;
+    if(['i','me','my','mine','myself'].indexOf(b[i])>=0)shifted=true;
+   }
+   return shifted;
+  });
+ });
+}
+function srcLineEcho(sentence,said,evidenceTurns){
+ if(Array.isArray(evidenceTurns))return srcRecoveryEchoSupport(sentence,evidenceTurns);
  var a=srcLineOpen(normMap(sentence).s), b=srcLineOpen(said);
  if(a.length<4)return false;
  var eq=function(x,y){return x===y||(SRC_LINE_TURN[x]||[]).indexOf(y)>=0;};
@@ -36102,26 +36126,26 @@ function srcLineEcho(sentence,said){
    are afraid" from Source AI itself is still held. */
 var SRC_LINE_FORCE_OWN=['made you','make you','makes you','you always','you never'];
 var SRC_LINE_STATE=['afraid','scared','terrified','frightened','nervous','anxious','petrified','uneasy'];
-function srcLineForce(bare,said){
+function srcLineForce(bare,said,evidenceTurns){
  var out=[];
  qcSentences(bare).forEach(function(x){
-  var own=srcLineEcho(x,said);
+  var own=srcLineEcho(x,said,evidenceTurns);
   qcFind(' '+normMap(x).s.trim()+' ',QC_FORCE).forEach(function(w){
    if(own&&SRC_LINE_FORCE_OWN.indexOf(w)>=0)return;
    if(out.indexOf(w)<0)out.push(w);});});
  return out;}
-function srcLineOwnState(bare,said){
+function srcLineOwnState(bare,said,evidenceTurns){
  var out=[];
  qcSentences(bare).forEach(function(x){
-  if(!srcLineEcho(x,said))return;
+  if(!srcLineEcho(x,said,evidenceTurns))return;
   srcLineYouAre(' '+normMap(x).s.trim()+' ',said).forEach(function(h){
    if(SRC_LINE_STATE.indexOf(h.split(' ').pop())>=0)out.push(h);});});
  return out;}
 /* a list's hits, read a sentence at a time, leaving out the person's own */
-function srcLineFind(bare,list,said){
+function srcLineFind(bare,list,said,evidenceTurns){
  var out=[];
  qcSentences(bare).forEach(function(x){
-  if(srcLineEcho(x,said))return;
+  if(srcLineEcho(x,said,evidenceTurns))return;
   qcFind(' '+normMap(x).s.trim()+' ',list).forEach(function(w){if(out.indexOf(w)<0)out.push(w);});});
  return out;}
 /* the kinds, each with the rules it is read on */
@@ -36195,11 +36219,17 @@ function srcVetLineAt(line,ctx){
  if(!s)return {ok:false, line:s, kind:kind, checks:[], fails:[{n:0, rule:'a line', ok:false, why:'the line is empty'}],reasons:['invalid_schema']};
  var sp=qcSplit(s), bare=sp.bare, nb=' '+normMap(bare).s.trim()+' ', said=qcSaid(String(ctx.text||''));
  var asks=/\?/.test(bare);
+ var evidenceTurns=kind==='model'&&Array.isArray(ctx.evidenceTurns)?ctx.evidenceTurns:null;
  var r=srcVet({q:asks?s:s+' ?', target:ctx.target||null, family:ctx.family||'say', dim:ctx.dim||null,
   need:ctx.need||''},{text:ctx.text, ledger:ctx.ledger, asked:asks?ctx.asked:[], passed:asks&&ctx.passed});
  var checks=[], add=function(n,rule,ok,why){checks.push({n:n, rule:rule, ok:!!ok, why:ok?'':why});};
  var notSaid=function(list){var n=qcNorm(list); return list.filter(function(w,i){return !qcHas(said,n[i]);});};
  r.checks.forEach(function(c){
+  if(c.n===3&&evidenceTurns){
+   // Preserve the original quote gate and require single-turn support too.
+   var unsupported=sp.quotes.some(function(x){return !srcRecoveryQuoteSupport(x,evidenceTurns);});
+   add(3,c.rule,c.ok&&!unsupported,'quotation has no single-turn support');return;
+  }
   if(asks){
    if(c.n===2&&kind==='model'){add(2,c.rule,true,''); return;}
    /* 9 is read only when the caller named the claim: a line drawn at an
@@ -36230,7 +36260,7 @@ function srcVetLineAt(line,ctx){
     /^(?:i (?:do not|don't|cannot|can't) (?:know|tell|say) why|the (?:record|reading|evidence) does not (?:show|establish|say) why) (?:that|it|this) happened[.!]?$/i.test(bare.trim());
    add(4,c.rule,!ca.length||unknown,'gives a cause, not what happened: '+ca.join(', ')); return;}
   if(c.n===8||c.n===9){add(c.n,c.rule,true,''); return;}
-  if(c.n===5){var fo=srcLineForce(bare,said); add(5,c.rule,!fo.length,'casts the person as pushed or told: '+fo.join(', ')); return;}
+  if(c.n===5){var fo=srcLineForce(bare,said,evidenceTurns); add(5,c.rule,!fo.length,'casts the person as pushed or told: '+fo.join(', ')); return;}
   if(c.n===10){
    var qOf=function(x){return normMap(qcSplit(String(x)).bare).s.trim();}, me=qOf(s);
    var rep=!!me&&(ctx.asked||[]).some(function(a){return qOf(a)===me;});
@@ -36241,15 +36271,15 @@ function srcVetLineAt(line,ctx){
  var self=qcFind(nb,SRC_LINE_SELF);
  add(11,SRC_LINE_RULE[11],!self.length,'claims a feeling, memory or body of its own: '+self.join(', '));
  /* 12 */
- var ownSt=srcLineOwnState(bare,said);
+ var ownSt=srcLineOwnState(bare,said,evidenceTurns);
  var lab=srcLineYouAre(nb,said).filter(function(h){var i=ownSt.indexOf(h); if(i<0)return true; ownSt.splice(i,1); return false;})
   .concat(qcFind(nb,SRC_LINE_WHO)).concat(kind==='card'?[]:qcFind(nb,SRC_JUDGE));
  add(12,SRC_LINE_RULE[12],!lab.length,'puts a label on the person: '+lab.join(', '));
  /* 13 */
- var oth=srcLineFind(bare,SRC_LINE_OTHERS,said);
+ var oth=srcLineFind(bare,SRC_LINE_OTHERS,said,evidenceTurns);
  add(13,SRC_LINE_RULE[13],!oth.length,'advises about, or speaks for, another person: '+oth.join(', '));
  /* 14 */
- var pr=srcLineFind(bare,kind==='card'?SRC_LINE_PROMISE_YOU:SRC_LINE_PROMISE,said);
+ var pr=srcLineFind(bare,kind==='card'?SRC_LINE_PROMISE_YOU:SRC_LINE_PROMISE,said,evidenceTurns);
  add(14,SRC_LINE_RULE[14],!pr.length,'promises or predicts: '+pr.join(', '));
  /* 15 */
  var pz=qcFind(nb,SRC_LINE_PRAISE);
@@ -36708,13 +36738,13 @@ function srcTalkTurn(row,who){
 /* Earlier finalized rows only. The latest user row travels separately.
    Preserve real repeated utterances by matching the current row by identity,
    not by string. Scan a bounded window and do not cross the subject boundary. */
-function srcTalkRecent(chat,cur,who,max,current,from){
+function srcTalkRecent(chat,cur,who,max,current,from,recovery){
  max=typeof max==='number'&&max>=0?Math.min(SRC_TALK_RECENT_MAX,Math.floor(max)):SRC_TALK_RECENT_MAX;
  if(!max||!Array.isArray(chat))return [];
  var upto=chat.indexOf(cur);
  if(upto<0)return [];
  var i=current?chat.indexOf(current):-1;
- if(!current)for(var j=upto-1;j>=0;j--){if(chat[j].w==='me'){i=j;break;}}
+ if(!current)for(var j=upto-1;j>=0;j--){if(chat[j]&&chat[j].w==='me'){i=j;break;}}
  if(i<0||i>=upto||chat[i].w!=='me')return [];
  if(typeof from==='number'&&from>0&&typeof chat[i].a==='number'&&chat[i].a<=from)return [];
  var out=[], boundary=typeof from==='number'&&from>0?from:null, pending=[];
@@ -36722,13 +36752,32 @@ function srcTalkRecent(chat,cur,who,max,current,from){
   var r=chat[k]; if(!r)continue;
   if(r.w==='me'){
    if(boundary!==null&&(typeof r.a!=='number'||r.a<boundary))break;
-   for(var q=0;q<pending.length&&out.length<max;q++){var tr=srcTalkTurn(pending[q],who);if(tr)out.push(tr);}
+   var u=srcTalkTurn(r,who);
+   // The negotiated role window must never send a reply without the
+   // user turn it answers. Do not bridge across an unsendable user turn.
+   if(recovery&&!u)break;
+   var limit=recovery?max-1:max;
+   for(var q=0;q<pending.length&&out.length<limit;q++){var tr=srcTalkTurn(pending[q],who);if(tr)out.push(tr);}
    pending=[];
-   var u=srcTalkTurn(r,who);if(u&&out.length<max)out.push(u);
+   if(u&&out.length<max)out.push(u);
    if(out.length>=max)break;
   }else if(r.w==='src')pending.push(r);
  }
  return out.reverse();
+}
+
+// Local recovery evidence uses user statements only, bounded by explicit corrections.
+function srcRecoveryEvidence(recent,current,act){
+ var last=typeof current==='string'?current:'', evidence=[];
+ if(act!=='correct'&&Array.isArray(recent)){
+  recent.forEach(function(r){
+   if(!r||r.speaker!=='them'||typeof r.text!=='string'||!r.text.trim())return;
+   if(srcRecoveryAct({text:r.text})==='correct')evidence=[];
+   evidence.push(r.text);
+  });
+ }
+ var turns=evidence.concat([last]);
+ return {text:turns.join('\n'),last:last,turns:turns};
 }
 
 // CR-01: transport/consent and conversational policy are distinct.
@@ -42500,7 +42549,7 @@ if(typeof module!=='undefined'&&module.exports){
                  srcModelConsent:srcModelConsent, srcModelConsentSession:srcModelConsentSession, srcModelTake:srcModelTake,
                  srcModelKind:srcModelKind, srcModelLead:srcModelLead, SRC_MODEL_SOCIAL:SRC_MODEL_SOCIAL,
                  srcModelAct:srcModelAct, srcTalkTurn:srcTalkTurn, srcTalkRecent:srcTalkRecent,
-                 srcConversationRoute:srcConversationRoute, SRC_TALK_RECENT_MAX:SRC_TALK_RECENT_MAX,
+                 srcConversationRoute:srcConversationRoute, srcRecoveryEvidence:srcRecoveryEvidence, SRC_TALK_RECENT_MAX:SRC_TALK_RECENT_MAX,
                  SRC_TALK_RECOVERY_REVISION:SRC_TALK_RECOVERY_REVISION, srcRecoveryEligible:srcRecoveryEligible, srcRecoveryAct:srcRecoveryAct,
                  SRC_IDENTITY:SRC_IDENTITY, srcIdentityPlan:srcIdentityPlan,
                  srcVetLine:srcVetLine, srcLineReason:srcLineReason, srcModelRepair:srcModelRepair,

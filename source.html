@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4324 9c86d745 2026-12-08 18:18"><head><meta charset="utf-8">
+<html lang="en" data-build="v4354 793be3ac 2026-12-08 18:57"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -50213,7 +50213,31 @@ var SRC_LINE_OPEN={youre:'you are', youll:'you will', youve:'you have', youd:'yo
  im:'i am', ill:'i will', ive:'i have', id:'i would'};
 function srcLineOpen(s){
  return String(s||'').trim().split(' ').filter(Boolean).map(function(w){return SRC_LINE_OPEN[w]||w;}).join(' ').split(' ');}
-function srcLineEcho(sentence,said){
+// Negotiated recovery: a quotation must occur in one actual user turn.
+// Exceptions for echoed assertions require a complete user sentence, not
+// fragments joined across turns or stripped out of a third-person report.
+function srcRecoveryQuoteSupport(quote,turns){
+ var n=normMap(quote).s.trim();
+ return !!n&&turns.some(function(t){return typeof t==='string'&&qcHas(' '+normMap(t).s.trim()+' ',n);});
+}
+function srcRecoveryEchoSupport(sentence,turns){
+ var a=srcLineOpen(normMap(sentence).s);
+ if(a.length<4)return false;
+ return turns.some(function(turn){
+  return typeof turn==='string'&&qcSentences(turn).some(function(part){
+   var b=srcLineOpen(normMap(part).s), shifted=false;
+   if(a.length!==b.length)return false;
+   for(var i=0;i<a.length;i++){
+    if(a[i]===b[i])continue;
+    if((SRC_LINE_TURN[a[i]]||[]).indexOf(b[i])<0)return false;
+    if(['i','me','my','mine','myself'].indexOf(b[i])>=0)shifted=true;
+   }
+   return shifted;
+  });
+ });
+}
+function srcLineEcho(sentence,said,evidenceTurns){
+ if(Array.isArray(evidenceTurns))return srcRecoveryEchoSupport(sentence,evidenceTurns);
  var a=srcLineOpen(normMap(sentence).s), b=srcLineOpen(said);
  if(a.length<4)return false;
  var eq=function(x,y){return x===y||(SRC_LINE_TURN[x]||[]).indexOf(y)>=0;};
@@ -50242,26 +50266,26 @@ function srcLineEcho(sentence,said){
    are afraid" from Source AI itself is still held. */
 var SRC_LINE_FORCE_OWN=['made you','make you','makes you','you always','you never'];
 var SRC_LINE_STATE=['afraid','scared','terrified','frightened','nervous','anxious','petrified','uneasy'];
-function srcLineForce(bare,said){
+function srcLineForce(bare,said,evidenceTurns){
  var out=[];
  qcSentences(bare).forEach(function(x){
-  var own=srcLineEcho(x,said);
+  var own=srcLineEcho(x,said,evidenceTurns);
   qcFind(' '+normMap(x).s.trim()+' ',QC_FORCE).forEach(function(w){
    if(own&&SRC_LINE_FORCE_OWN.indexOf(w)>=0)return;
    if(out.indexOf(w)<0)out.push(w);});});
  return out;}
-function srcLineOwnState(bare,said){
+function srcLineOwnState(bare,said,evidenceTurns){
  var out=[];
  qcSentences(bare).forEach(function(x){
-  if(!srcLineEcho(x,said))return;
+  if(!srcLineEcho(x,said,evidenceTurns))return;
   srcLineYouAre(' '+normMap(x).s.trim()+' ',said).forEach(function(h){
    if(SRC_LINE_STATE.indexOf(h.split(' ').pop())>=0)out.push(h);});});
  return out;}
 /* a list's hits, read a sentence at a time, leaving out the person's own */
-function srcLineFind(bare,list,said){
+function srcLineFind(bare,list,said,evidenceTurns){
  var out=[];
  qcSentences(bare).forEach(function(x){
-  if(srcLineEcho(x,said))return;
+  if(srcLineEcho(x,said,evidenceTurns))return;
   qcFind(' '+normMap(x).s.trim()+' ',list).forEach(function(w){if(out.indexOf(w)<0)out.push(w);});});
  return out;}
 /* the kinds, each with the rules it is read on */
@@ -50335,11 +50359,17 @@ function srcVetLineAt(line,ctx){
  if(!s)return {ok:false, line:s, kind:kind, checks:[], fails:[{n:0, rule:'a line', ok:false, why:'the line is empty'}],reasons:['invalid_schema']};
  var sp=qcSplit(s), bare=sp.bare, nb=' '+normMap(bare).s.trim()+' ', said=qcSaid(String(ctx.text||''));
  var asks=/\?/.test(bare);
+ var evidenceTurns=kind==='model'&&Array.isArray(ctx.evidenceTurns)?ctx.evidenceTurns:null;
  var r=srcVet({q:asks?s:s+' ?', target:ctx.target||null, family:ctx.family||'say', dim:ctx.dim||null,
   need:ctx.need||''},{text:ctx.text, ledger:ctx.ledger, asked:asks?ctx.asked:[], passed:asks&&ctx.passed});
  var checks=[], add=function(n,rule,ok,why){checks.push({n:n, rule:rule, ok:!!ok, why:ok?'':why});};
  var notSaid=function(list){var n=qcNorm(list); return list.filter(function(w,i){return !qcHas(said,n[i]);});};
  r.checks.forEach(function(c){
+  if(c.n===3&&evidenceTurns){
+   // Preserve the original quote gate and require single-turn support too.
+   var unsupported=sp.quotes.some(function(x){return !srcRecoveryQuoteSupport(x,evidenceTurns);});
+   add(3,c.rule,c.ok&&!unsupported,'quotation has no single-turn support');return;
+  }
   if(asks){
    if(c.n===2&&kind==='model'){add(2,c.rule,true,''); return;}
    /* 9 is read only when the caller named the claim: a line drawn at an
@@ -50370,7 +50400,7 @@ function srcVetLineAt(line,ctx){
     /^(?:i (?:do not|don't|cannot|can't) (?:know|tell|say) why|the (?:record|reading|evidence) does not (?:show|establish|say) why) (?:that|it|this) happened[.!]?$/i.test(bare.trim());
    add(4,c.rule,!ca.length||unknown,'gives a cause, not what happened: '+ca.join(', ')); return;}
   if(c.n===8||c.n===9){add(c.n,c.rule,true,''); return;}
-  if(c.n===5){var fo=srcLineForce(bare,said); add(5,c.rule,!fo.length,'casts the person as pushed or told: '+fo.join(', ')); return;}
+  if(c.n===5){var fo=srcLineForce(bare,said,evidenceTurns); add(5,c.rule,!fo.length,'casts the person as pushed or told: '+fo.join(', ')); return;}
   if(c.n===10){
    var qOf=function(x){return normMap(qcSplit(String(x)).bare).s.trim();}, me=qOf(s);
    var rep=!!me&&(ctx.asked||[]).some(function(a){return qOf(a)===me;});
@@ -50381,15 +50411,15 @@ function srcVetLineAt(line,ctx){
  var self=qcFind(nb,SRC_LINE_SELF);
  add(11,SRC_LINE_RULE[11],!self.length,'claims a feeling, memory or body of its own: '+self.join(', '));
  /* 12 */
- var ownSt=srcLineOwnState(bare,said);
+ var ownSt=srcLineOwnState(bare,said,evidenceTurns);
  var lab=srcLineYouAre(nb,said).filter(function(h){var i=ownSt.indexOf(h); if(i<0)return true; ownSt.splice(i,1); return false;})
   .concat(qcFind(nb,SRC_LINE_WHO)).concat(kind==='card'?[]:qcFind(nb,SRC_JUDGE));
  add(12,SRC_LINE_RULE[12],!lab.length,'puts a label on the person: '+lab.join(', '));
  /* 13 */
- var oth=srcLineFind(bare,SRC_LINE_OTHERS,said);
+ var oth=srcLineFind(bare,SRC_LINE_OTHERS,said,evidenceTurns);
  add(13,SRC_LINE_RULE[13],!oth.length,'advises about, or speaks for, another person: '+oth.join(', '));
  /* 14 */
- var pr=srcLineFind(bare,kind==='card'?SRC_LINE_PROMISE_YOU:SRC_LINE_PROMISE,said);
+ var pr=srcLineFind(bare,kind==='card'?SRC_LINE_PROMISE_YOU:SRC_LINE_PROMISE,said,evidenceTurns);
  add(14,SRC_LINE_RULE[14],!pr.length,'promises or predicts: '+pr.join(', '));
  /* 15 */
  var pz=qcFind(nb,SRC_LINE_PRAISE);
@@ -50852,13 +50882,13 @@ function srcTalkTurn(row,who){
 /* Earlier finalized rows only. The latest user row travels separately.
    Preserve real repeated utterances by matching the current row by identity,
    not by string. Scan a bounded window and do not cross the subject boundary. */
-function srcTalkRecent(chat,cur,who,max,current,from){
+function srcTalkRecent(chat,cur,who,max,current,from,recovery){
  max=typeof max==='number'&&max>=0?Math.min(SRC_TALK_RECENT_MAX,Math.floor(max)):SRC_TALK_RECENT_MAX;
  if(!max||!Array.isArray(chat))return [];
  var upto=chat.indexOf(cur);
  if(upto<0)return [];
  var i=current?chat.indexOf(current):-1;
- if(!current)for(var j=upto-1;j>=0;j--){if(chat[j].w==='me'){i=j;break;}}
+ if(!current)for(var j=upto-1;j>=0;j--){if(chat[j]&&chat[j].w==='me'){i=j;break;}}
  if(i<0||i>=upto||chat[i].w!=='me')return [];
  if(typeof from==='number'&&from>0&&typeof chat[i].a==='number'&&chat[i].a<=from)return [];
  var out=[], boundary=typeof from==='number'&&from>0?from:null, pending=[];
@@ -50866,13 +50896,32 @@ function srcTalkRecent(chat,cur,who,max,current,from){
   var r=chat[k]; if(!r)continue;
   if(r.w==='me'){
    if(boundary!==null&&(typeof r.a!=='number'||r.a<boundary))break;
-   for(var q=0;q<pending.length&&out.length<max;q++){var tr=srcTalkTurn(pending[q],who);if(tr)out.push(tr);}
+   var u=srcTalkTurn(r,who);
+   // The negotiated role window must never send a reply without the
+   // user turn it answers. Do not bridge across an unsendable user turn.
+   if(recovery&&!u)break;
+   var limit=recovery?max-1:max;
+   for(var q=0;q<pending.length&&out.length<limit;q++){var tr=srcTalkTurn(pending[q],who);if(tr)out.push(tr);}
    pending=[];
-   var u=srcTalkTurn(r,who);if(u&&out.length<max)out.push(u);
+   if(u&&out.length<max)out.push(u);
    if(out.length>=max)break;
   }else if(r.w==='src')pending.push(r);
  }
  return out.reverse();
+}
+
+// Local recovery evidence uses user statements only, bounded by explicit corrections.
+function srcRecoveryEvidence(recent,current,act){
+ var last=typeof current==='string'?current:'', evidence=[];
+ if(act!=='correct'&&Array.isArray(recent)){
+  recent.forEach(function(r){
+   if(!r||r.speaker!=='them'||typeof r.text!=='string'||!r.text.trim())return;
+   if(srcRecoveryAct({text:r.text})==='correct')evidence=[];
+   evidence.push(r.text);
+  });
+ }
+ var turns=evidence.concat([last]);
+ return {text:turns.join('\n'),last:last,turns:turns};
 }
 
 // CR-01: transport/consent and conversational policy are distinct.
@@ -56645,7 +56694,7 @@ if(typeof module!=='undefined'&&module.exports){
                  srcModelConsent:srcModelConsent, srcModelConsentSession:srcModelConsentSession, srcModelTake:srcModelTake,
                  srcModelKind:srcModelKind, srcModelLead:srcModelLead, SRC_MODEL_SOCIAL:SRC_MODEL_SOCIAL,
                  srcModelAct:srcModelAct, srcTalkTurn:srcTalkTurn, srcTalkRecent:srcTalkRecent,
-                 srcConversationRoute:srcConversationRoute, SRC_TALK_RECENT_MAX:SRC_TALK_RECENT_MAX,
+                 srcConversationRoute:srcConversationRoute, srcRecoveryEvidence:srcRecoveryEvidence, SRC_TALK_RECENT_MAX:SRC_TALK_RECENT_MAX,
                  SRC_TALK_RECOVERY_REVISION:SRC_TALK_RECOVERY_REVISION, srcRecoveryEligible:srcRecoveryEligible, srcRecoveryAct:srcRecoveryAct,
                  SRC_IDENTITY:SRC_IDENTITY, srcIdentityPlan:srcIdentityPlan,
                  srcVetLine:srcVetLine, srcLineReason:srcLineReason, srcModelRepair:srcModelRepair,
@@ -67638,6 +67687,8 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
  /* live state, the amplified file's */
  const flares={};            // address i -> {t0,s}
  const waves=[];             // word wavefronts
+ const VOICE_WAVE_LIMIT=24;
+ function voiceWave(w){waves.push(w);if(waves.length>VOICE_WAVE_LIMIT)waves.splice(0,waves.length-VOICE_WAVE_LIMIT);}
  const pulses=[];            // the centre beat
  const sparks=[];            // the beat handed ring to ring
  const rimWaves=[];          // the laws answer in order, Crown at the top down to Root
@@ -67769,8 +67820,8 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
  /* a word said, the amplified file's onWord: a wavefront sized by the word,
     and a second, full one where a sentence ends */
  function wordWave(wd){ const len=String(wd||'').replace(/[^A-Za-z0-9]/g,'').length;
-  waves.push({t0:performance.now(),amp:clamp(0.35+len*0.07,0.35,1)});
-  if(/[.!?]$/.test(wd)) waves.push({t0:performance.now()+120,amp:1});
+  voiceWave({t0:performance.now(),amp:clamp(0.35+len*0.07,0.35,1)});
+  if(/[.!?]$/.test(wd)) voiceWave({t0:performance.now()+120,amp:1});
   wordE=1; }
  /* the file's click and touch, in this canvas's own coordinates rather than the window's */
  function poke(x,y){ const b=canvas.getBoundingClientRect(); clickP={t0:performance.now(),x:x-b.left,y:y-b.top}; pendClick={x:clickP.x,y:clickP.y}; }
@@ -67914,11 +67965,12 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
  let VO=null;
  const SEATWORD={}; Object.keys(K2BAND).forEach(k=>{ SEATWORD[k]=SEATNM.indexOf(K2BAND[k]); });
  function voiceEnd(el){
-  if(!VO||VO.el!==el) return; VO=null; speaking=false; lastEvent=performance.now();
+  if(!VO||VO.el!==el) return; VO=null; speaking=false; waves.length=0; lastEvent=performance.now();
   if(RD.on&&RD.closed){ stateWord='Holding'; hold(RD.id); } else if(!RD.on){ stateWord=IDLE; engaged=false; }
  }
  function voice(el,text){
   if(!el||typeof el.addEventListener!=='function') return;
+  if(VO)voiceEnd(VO.el);
   const words=String(text||'').trim().split(/\s+/).filter(Boolean);
   const gaps=wordGaps(words), tot=gaps.reduce((a,b)=>a+b,0)||1; let acc=0;
   const starts=gaps.map(g=>{ const s=acc/tot; acc+=g; return s; });
@@ -67928,7 +67980,7 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
      all: the greeting that Talk speaks, with nothing said, used to set
      engaged and so start the centre beat and the pattern trace for good. A
      reading is what engages it (startReading), and the intro (cue). */
-  el.addEventListener('playing',()=>{ if(!VO||VO.el!==el) return; speaking=true; lastInput=performance.now(); waves.push({t0:performance.now(),amp:0.8});
+  el.addEventListener('playing',()=>{ if(!VO||VO.el!==el) return; speaking=true; lastInput=performance.now(); voiceWave({t0:performance.now(),amp:0.8});
    /* a closed reading is answered too. This read !RD.on alone, so a line
       spoken over a reading the face was holding left the centre on
       Holding while the voice talked about it, which is the one moment the
@@ -67940,23 +67992,68 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
  /* where the voice is, read off the element each frame: every word it
     reaches throws its wavefront, and a seat it names rings once at that
     seat's resolved point, the amplified file's ping */
+ // Audio is the clock. A late frame or seek advances directly to the
+ // actual word, not a replay of all missed transient wave effects.
+ function voiceWordAt(starts,f){
+ let lo=0,hi=starts.length;
+ while(lo<hi){const m=(lo+hi)>>>1;if(starts[m]<=f)lo=m+1;else hi=m;}
+ return lo-1;
+}
+ function voiceCatchupStart(previous,current){
+ return Math.max(previous+1,current-2);
+}
  function voiceTick(){
   if(!VO||!speaking) return;
   const el=VO.el, d=el.duration, t=el.currentTime;
-  if(!(d>0&&isFinite(d))||!(t>=0)) return;
-  const f=t/d; let k=VO.idx;
-  while(k+1<VO.starts.length&&VO.starts[k+1]<=f) k++;
-  for(let j=VO.idx+1;j<=k;j++){ wordWave(VO.raw[j]); const r=SEATWORD[VO.words[j]];
-   if(r!==undefined&&r>=0&&resFx[r]) resFx[r].ping=performance.now(); }
-  if(k!==VO.idx){ VO.idx=k; lastInput=performance.now(); }
+  if(!(d>0&&Number.isFinite(d))||!Number.isFinite(t)||t<0) return;
+  const k=voiceWordAt(VO.starts,t/d);
+  if(k===VO.idx)return;
+  // Backward seeks also update the cursor; never replay skipped effects.
+  if(k>VO.idx)for(let j=voiceCatchupStart(VO.idx,k);j<=k;j++){
+   wordWave(VO.raw[j]);const r=SEATWORD[VO.words[j]];
+   if(r!==undefined&&r>=0&&resFx[r])resFx[r].ping=performance.now();
+  }
+  VO.idx=k;lastInput=performance.now();
  }
 
  const fs0='Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';
  let t0f=null, prevNow=null;
 
+ // Opt-in, ephemeral, numeric-only frame profiling. No storage or network,
+ // and the usual frame path has no additional clock reads when disabled.
+ let FRAME_PROFILE=null;
+ function frameProfileNew(){return {previous:null,frames:[],count:0};}
+ function frameProfileRecord(p,now,cost,mode){
+ if(!p||!Number.isFinite(now)||now<0||!Number.isFinite(cost)||cost<0||![0,1,2,3].includes(mode))return;
+ const interval=p.previous!==null&&now>=p.previous?now-p.previous:null;
+ p.previous=now;p.count++;
+ p.frames.push({interval,cost,mode});if(p.frames.length>240)p.frames.shift();
+}
+ function frameProfileStats(values){
+ const xs=values.filter(v=>Number.isFinite(v)&&v>=0).sort((a,b)=>a-b);
+ return {samples:xs.length,p50:xs.length?xs[Math.ceil(xs.length*.5)-1]:null,p95:xs.length?xs[Math.ceil(xs.length*.95)-1]:null};
+}
+ function frameProfileSummary(p){
+ const frames=p?p.frames:[], result={enabled:!!p,totalFrames:p?p.count:0,retainedFrames:frames.length,windowFrames:240,modes:{}};
+ ['idle','reading','speaking','readingAndSpeaking'].forEach((key,mode)=>{
+  const rows=frames.filter(r=>r.mode===mode);
+  result.modes[key]={frames:rows.length,paintCpuMs:frameProfileStats(rows.map(r=>r.cost)),frameIntervalMs:frameProfileStats(rows.map(r=>r.interval)),intervalsOver50Ms:rows.filter(r=>r.interval!==null&&r.interval>50).length};
+ });
+ return result;
+}
+ function frameProfile(on){
+  if(on===true)FRAME_PROFILE=frameProfileNew();
+  else if(on===false)FRAME_PROFILE=null;
+  return frameProfileSummary(FRAME_PROFILE);
+ }
  function draw(now){
   if(!running) return; raf=requestAnimationFrame(draw);
-  paint(now);
+  const p=FRAME_PROFILE;
+  if(!p){paint(now);return;}
+  const t=performance.now(),mode=(RD.on?1:0)+(speaking?2:0);
+  try{paint(now);}finally{
+   if(FRAME_PROFILE===p)frameProfileRecord(p,now,performance.now()-t,mode);
+  }
  }
  /* ONE FRAME, PAINTED NOW. draw is the loop; paint is the frame, split out
     17 November so a host change can repaint at its new size in the same
@@ -68678,7 +68775,7 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
     where it was, so show() alone cannot see the move. */
  function refit(){ if(!running||canvas.hidden) return; if(canvas.clientWidth!==W0||canvas.clientHeight!==H0) paint(performance.now()); }
  function mount(host){ if(!host) return false; if(lent) return true; return show(host); }
- function pause(){ if(lent) return; running=false; cancelAnimationFrame(raf); canvas.hidden=true; }
+ function pause(){ if(lent) return; running=false; cancelAnimationFrame(raf); canvas.hidden=true; if(FRAME_PROFILE)FRAME_PROFILE.previous=null; }
  function take(host){ if(!host) return false; lent=host; return show(host); }
  function give(){ lent=null; }
  /* CALL THE BEAT. The lock's own move, beat(now,1.35);pPh=0, starts a beat at
@@ -68706,7 +68803,7 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
   for(const k in flares) delete flares[k]; for(const k in squash) delete squash[k];
   readE=0; engaged=speaking; stateWord=speaking?'Answering':IDLE; }
  readAddrs();
- window.SrcFace={mount,pause,sync,read,voice,cue,clear,take,give,intro,refit,listen,
+ window.SrcFace={mount,pause,sync,read,voice,voiceEnd,cue,clear,take,give,intro,refit,listen,frameProfile,
   key:()=>KEY,
   plan:t=>{ const q=plan(t); return q?{words:q.words.slice(),hits:q.hits.map(h=>Object.assign({},h))}:null; },
   /* what the gates read, the way window.Uni exposes chakraTags */
@@ -68718,7 +68815,7 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
    /* a reading in flight that has not resolved a seat yet is still a
       reading: what a gate reads to know clear() left nothing behind */
    reading:RD.on, held:Object.keys(RD.seats).length, lent:!!lent, host:canvas.parentNode?canvas.parentNode.id||canvas.parentNode.className||'':'',
-   voiceWord:VO?VO.idx:-1,
+   voiceWord:VO?VO.idx:-1,voiceWaves:waves.length,
    /* the intro's clock on the last frame, null when none is running */
    intro:IN?IN.last:null})};
 })();
@@ -83326,6 +83423,8 @@ function srcLineOk(line,ctx){
  if(srcLineSafeSay(s))return true;
  var k=[ctx.kind||'talk',s,ctx.text||'',ctx.target===undefined?'\u0001':ctx.target,!!ctx.passed,!!ctx.no,ctx.last||'',
   (ctx.asked||[]).join('\u0002'),ctx.ledger&&ctx.ledger===SRC_LEDGER?SRC_LEDGER_K:(ctx.ledger?'L':'')].join('\u0000');
+ // Distinct turn boundaries must not reuse a cached joined-text verdict.
+ if(Array.isArray(ctx.evidenceTurns))k=JSON.stringify([k,ctx.evidenceTurns]);
  if(SRC_LINE_SEEN.hasOwnProperty(k))return SRC_LINE_SEEN[k];
  if(++SRC_LINE_SEEN_N>600){SRC_LINE_SEEN={}; SRC_LINE_SEEN_N=1;}
  var r=srcVetLine(s,ctx);
@@ -84077,6 +84176,7 @@ function srcPaint(){
   var modelPlan=recoveryPlan||srcConversationRoute('journal','',{facts:srcModelRowFacts(turn,cur)});
   var toModel=fresh&&modelPlan.modelEligible&&srcModelAsk(cur,modelPlan.recovery?modelPlan.act:srcModelKindRow(turn,cur),turn,modelPlan);
   if(fresh&&!toModel&&recoveryPlan&&recoveryPlan.modelEligible&&turn.move==='ask')srcLog(turn.why,turn.seat);
+  if(fresh&&!toModel&&cur.q&&!cur.mp)srcTimingMark('approvedText');
   if(fresh&&!toModel&&ST_WANT_LISTEN&&!STV.typed){var ticket=srcPeerVoiceTicket(cur); if(ticket)stSrcSpeak(cur.q,{historyGrant:cur.historyGrant,peerTicket:ticket});}
   o=srcThread(turn,heard,cur,acts,why);}
  /* SAFE, TALKING: THE PERSON'S OWN WORDS STAY ON THE PAGE, 3 November. The
@@ -84868,28 +84968,72 @@ var SRC_MODEL={on:null, by:'', state:'unknown', asking:false, n:0, told:{}, page
 /* Local timing samples contain no words, audio, device code or account id.
    Recognition supplies a final event, not the physical speech endpoint. */
 var SRC_TIMING={active:null,samples:[]};
-function srcTimingMark(name){
+var SRC_TIMING_MARKS=["finalEvent","transcriptFinal","planning","modelDispatch","modelResult","approvedText","firstAudio","audioEnd","listeningReady","interrupted","interruptStop","superseded"];
+var SRC_TIMING_WORK=["parseMs","refreshMs","draftMs","uniMs","faceMs"];
+function srcTimingValid(v){return typeof v==='number'&&Number.isFinite(v)&&v>=0;}
+function srcTimingMark(name,sample){
  var a=SRC_TIMING.active;
- if(!a)return;
- if(!Object.prototype.hasOwnProperty.call(a,name))a[name]=performance.now();
- if(name==='listeningReady'){
-  SRC_TIMING.samples.push(a);
+ if(!a||(arguments.length>1&&a!==sample)||SRC_TIMING_MARKS.indexOf(name)<0)return;
+ var now=performance.now();
+ if(!srcTimingValid(now))return;
+ if(!Object.prototype.hasOwnProperty.call(a,name))a[name]=now;
+ if(name==='listeningReady'||name==='superseded'){
+  var clean={};
+  SRC_TIMING_MARKS.concat(SRC_TIMING_WORK).forEach(function(k){if(srcTimingValid(a[k]))clean[k]=a[k];});
+  SRC_TIMING.samples.push(clean);
   if(SRC_TIMING.samples.length>40)SRC_TIMING.samples.shift();
   SRC_TIMING.active=null;
- }}
-// Stage durations are local numbers only. Keep the existing latency proxy.
+ }
+}
+function srcTimingStart(){
+ if(SRC_TIMING.active)srcTimingMark('superseded');
+ var now=performance.now();
+ SRC_TIMING.active=srcTimingValid(now)?{finalEvent:now}:null;
+ return SRC_TIMING.active;
+}
 function srcTimingWork(name,fn){
  var sample=SRC_TIMING.active;
- if(!sample)return fn();
+ if(!sample||SRC_TIMING_WORK.indexOf(name)<0)return fn();
  var t=performance.now();
- try{return fn();}finally{sample[name]=(sample[name]||0)+Math.max(0,performance.now()-t);}
+ try{return fn();}finally{
+  var end=performance.now();
+  if(SRC_TIMING.active===sample&&srcTimingValid(t)&&srcTimingValid(end)&&end>=t){
+   var total=(srcTimingValid(sample[name])?sample[name]:0)+end-t;
+   if(srcTimingValid(total))sample[name]=total;
+  }
+ }
+}
+function srcTimingDistribution(values){
+ var xs=values.filter(srcTimingValid).map(function(v){return Math.round(v);}).sort(function(a,b){return a-b;});
+ return {samples:xs.length,p50:xs.length?xs[Math.ceil(xs.length*.5)-1]:null,p95:xs.length?xs[Math.ceil(xs.length*.95)-1]:null};
+}
+function srcTimingDelta(samples,from,to){
+ return srcTimingDistribution(samples.filter(function(x){
+  return x&&srcTimingValid(x[from])&&srcTimingValid(x[to])&&x[to]>=x[from];
+ }).map(function(x){return x[to]-x[from];}));
 }
 function srcTimingSummary(){
- var xs=SRC_TIMING.samples.filter(function(x){return x.firstAudio&&x.finalEvent;})
-  .map(function(x){return Math.round(x.firstAudio-x.finalEvent);}).sort(function(a,b){return a-b;});
- return {samples:xs.length,p50:xs.length?xs[Math.ceil(xs.length*.5)-1]:null,
-  p95:xs.length?xs[Math.ceil(xs.length*.95)-1]:null,
-  proxy:'recognition final event to first audio, not end of speech'};}
+ var samples=SRC_TIMING.samples;
+ var result=srcTimingDelta(samples,'finalEvent','firstAudio');
+ result.proxy='recognition final event to first audio, not end of speech';
+ result.totalSamples=samples.length;
+ result.interrupted=samples.filter(function(x){return x&&srcTimingValid(x.interrupted);}).length;
+ result.superseded=samples.filter(function(x){return x&&srcTimingValid(x.superseded);}).length;
+ result.stages={
+  finalToLocalPlanning:srcTimingDelta(samples,'finalEvent','planning'),
+  localPlanningToModelDispatch:srcTimingDelta(samples,'planning','modelDispatch'),
+  modelDispatchToResult:srcTimingDelta(samples,'modelDispatch','modelResult'),
+  finalToApprovedText:srcTimingDelta(samples,'finalEvent','approvedText'),
+  approvedTextToFirstAudio:srcTimingDelta(samples,'approvedText','firstAudio'),
+  audioEndToListeningStartRequest:srcTimingDelta(samples,'audioEnd','listeningReady'),
+  interruptionToStop:srcTimingDelta(samples,'interrupted','interruptStop'),
+  stopToListeningStartRequest:srcTimingDelta(samples,'interruptStop','listeningReady')
+ };
+ result.listeningProxy='recognition start requested, not microphone readiness';
+ result.workMs={};
+ SRC_TIMING_WORK.forEach(function(k){result.workMs[k]=srcTimingDistribution(samples.map(function(x){return x&&x[k];}));});
+ return result;
+}
 /* Counts only stable codes, never lines or private content. */
 function srcModelReason(code){
  var allowed=['route_ineligible','consent_denied','invalid_schema','unsupported_claim','safety_hold','style_hold',
@@ -85025,7 +85169,7 @@ function srcModelCarry(from,to){
  to.mg=from.mg;to.mRecovery=from.mRecovery;to.mCancelled=from.mCancelled;to.mHistory=from.mHistory;to.mGuide=from.mGuide;to.mCtx=from.mCtx;
  if(from.mq){to.tq=to.q; to.q=from.mq; to.mq=from.mq;}}
 /* what the row shows and says: nothing while its written reply is coming */
-function srcRowSay(cur){if(cur&&!cur.mp&&cur.q)srcTimingMark('approvedText');return cur&&!cur.mp?cur.q:'';}
+function srcRowSay(cur){return cur&&!cur.mp?cur.q:'';}
 /* THE TURN GOES. The row is pending until the answer lands, and the ticket
    is the voice's own (srcPeerVoiceTicket): who, which turn, which entry,
    which row. A reply that lands after any of them has moved is for a turn
@@ -85061,18 +85205,23 @@ function srcModelAsk(cur,kind,turn,plan){
  var session=srcModelConsentSession(srcModelStored(),SRC_MODEL.by);
  var recovery=!!(plan.recovery&&SRC_MODEL.recoveryReady&&plan.modelEligible);
  var useV2=plan.modelEligible&&SRC_MODEL.v2ready&&(recovery||session);
- if(plan.recovery&&!recovery){cur.mp=false;SRC_MODEL.pending=null;srcModelReason('route_ineligible');return false;}
+ if(plan.recovery&&(!recovery||!useV2)){cur.mp=false;SRC_MODEL.pending=null;srcModelReason('route_ineligible');return false;}
  ticket.scopeSession=!!(useV2&&session);
  cur.mRecovery=recovery;cur.mHistory=!!cur.historyGrant;
  cur.mGuide=recovery&&turn&&turn.move==='ask'?{why:turn.why,seat:turn.seat}:null;
- var recent=ticket.scopeSession?srcTalkRecent(SRC_CHAT,cur,who,undefined,user,SRC_FROM):[];
- // The reply can cite only user evidence actually in its approved context.
- // Earlier model statements are dialogue, never independently verified facts.
- if(recovery){ticket.evidenceText=recent.filter(function(r){return r.speaker==='them';}).map(function(r){return r.text;}).concat([sent.text]).join('\n');
-  ticket.evidenceLast=sent.text;}
+ var recent=ticket.scopeSession?srcTalkRecent(SRC_CHAT,cur,who,undefined,user,SRC_FROM,recovery):[];
+ // Dialogue can explain a correction, but only the surviving user evidence
+ // may support a personal assertion. Earlier assistant text is not evidence.
+ if(recovery){var evidence=srcRecoveryEvidence(recent,sent.text,plan.act);
+  ticket.evidenceText=evidence.text;ticket.evidenceLast=evidence.last;ticket.evidenceTurns=evidence.turns;}
+ srcTimingMark('modelDispatch',ticket.timing);
  var call=useV2?
   authTalk2(sent.text,plan.act,recent,controller.signal,ticket.by,recovery?plan.revision:undefined):
   authTalk(sent.text,kind,controller.signal,ticket.by);
+ // Overlap the non-billable, transcript-free voice capability check with
+ // reasoning, never with a new synthesis or a typed-only turn.
+ if(recovery&&useV2&&ST_WANT_LISTEN&&!STV.typed&&!srcVoiceWhyNot())
+  ticket.voiceProbe=srcVoiceWarm(controller.signal);
  call.then(function(r){
   if(SRC_MODEL.pending===controller)SRC_MODEL.pending=null;
   srcModelLand(ticket,mt,r);});
@@ -85092,7 +85241,8 @@ function srcModelLand(ticket,mt,r){
  row.mp=false;
  var current=srcModelCurrent(ticket,row);
  if(!current){srcModelReason('stale');return;}
- if(!r.ok)srcModelReason(r.code==='cap'?'cap':r.code==='timeout'?'timeout':'offline');
+ srcTimingMark('modelResult',ticket.timing);
+ if(!r.ok)srcModelReason(r.code==='invalid_schema'?'invalid_schema':r.code==='cap'?'cap':r.code==='timeout'?'timeout':'offline');
  if(r.ok&&typeof r.left==='number')devSet('srcModelMonth',srcModelBudget(srcModelMonth(Date.now()),r.left));
  if(!r.ok&&r.code==='cap'){devSet('srcModelMonth',srcModelBudget(srcModelMonth(Date.now()),0)); SRC_MODEL.state='capped';srcModelTell('cap',SRC_MODEL_SAY.cap);}
  else if(!r.ok&&r.code==='off'){SRC_MODEL.on=false;SRC_MODEL.state='configured-off';srcModelTell('off',SRC_MODEL_SAY.off);}
@@ -85114,6 +85264,7 @@ function srcModelLand(ticket,mt,r){
      against the same context the offline reply is (srcTalkCtx), and the
      whole line, joined, is what is read */
   var ctx=row.mRecovery?{kind:'model',text:ticket.evidenceText||'',last:ticket.evidenceLast||'',
+   evidenceTurns:ticket.evidenceTurns||[],
    ledger:evLedger(ticket.evidenceText||'',[],{}),asked:srcSaidBefore(),passed:SRC_PASSED}:
    srcTalkCtx({kind:r.version===2?'model':'talk'});
   var repaired=line?(r.version===2?srcModelRepair(line,ctx):
@@ -85122,10 +85273,10 @@ function srcModelLand(ticket,mt,r){
    row.tq=row.q; row.q=repaired.line; row.mq=repaired.line;row.mg=ticket.generation;
    row.mv2=r.version===2;
    if(row.mRecovery)row.mCtx=ctx;
-   srcTimingMark('approvedText');
    srcModelReason(repaired.reason);}
   else{srcModelReason(repaired.reason);srcModelTell('held',SRC_MODEL_SAY.held);}}
  if(!current)return;
+ if(row.q)srcTimingMark('approvedText',ticket.timing);
  // The guided log records only a local fallback actually delivered, never a
  // suggested question displaced by the negotiated autonomous reply.
  if(row.mRecovery&&!row.mq&&row.mGuide&&row.ask&&row.q.indexOf(row.ask)>=0)
@@ -85133,7 +85284,7 @@ function srcModelLand(ticket,mt,r){
  srcPaint();
  /* spoken now, the line on the screen, where the offline line would have
     been spoken the moment the row was noted */
- if(ST_WANT_LISTEN&&!STV.typed){var t2=srcPeerVoiceTicket(row); if(t2)stSrcSpeak(row.q,{historyGrant:row.historyGrant,peerTicket:t2,kind:row.mv2?'model':'talk',modelContext:row.mCtx});}}
+ if(ST_WANT_LISTEN&&!STV.typed){var t2=srcPeerVoiceTicket(row); if(t2)stSrcSpeak(row.q,{historyGrant:row.historyGrant,peerTicket:t2,kind:row.mv2?'model':'talk',modelContext:row.mCtx,voiceProbe:ticket.voiceProbe});}}
 /* A TURN LANDS. The reply joins the entry on its own line, see the block
    above for why a newline and why the trailing spaces go, and the page
    reads it the way a key in the box is read: parse, then stRefresh, which
@@ -86139,8 +86290,9 @@ function uniApply(parsed,reading){
  if(fam&&(fam!==UNI_LAST.fam||rank!==UNI_LAST.rank)){
   UNI_LAST.fam=fam; UNI_LAST.rank=rank;
   if(window.Uni.setEmotion)window.Uni.setEmotion(fam,rank);}}
-function srcTurnCommit(v){
+function srcTurnCommit(v,timing){
  v=String(v||'').trim(); if(!v)return false;
+ if(SRC_TIMING.active&&SRC_TIMING.active!==timing)srcTimingMark('superseded');
  var it=srcIntentLand(v);
  srcChatSync();
  var base=ST_TEXT.replace(/\s+$/,''), a=base.length+(base?1:0);
@@ -88226,7 +88378,13 @@ function stMic(){
     pressed here takes the microphone back, so two never run at once */
  if(typeof stkSayCut==='function'&&stkSayCut()){ STK_SAY.line=''; try{ stkSayPaint(); }catch(e){} }
  if(typeof sumTalkCut==='function')sumTalkCut();
- if(ST_REC&&ST_LISTEN){ ST_WANT_LISTEN=false; srcVoiceReconcilePeer(); ST_REC.stop(); ST_LISTEN=false; ST_LISTEN_T0=null; stMicSilentDisarm(); stRender(); return; }
+ /* During a current peer reply, the first press means "let me speak".
+    Preserve the existing stop-listening press when no peer audio is playing,
+    and never use this shortcut for a safety or explicitly requested line. */
+ if(srcPeerBargeIn())return;
+ if(ST_REC&&ST_LISTEN){ ST_WANT_LISTEN=false; srcVoiceReconcilePeer();
+  if(ST_REC_ON)try{ST_REC.stop();}catch(e){try{if(typeof ST_REC.abort==='function')ST_REC.abort();}catch(ignore){}}
+  ST_LISTEN=false; ST_LISTEN_T0=null; stMicSilentDisarm(); stRender(); return; }
  /* Chat pressed from a box Type instead opened goes back to the
     conversation, so the two never both write the entry (see stType). Only
     here, past the two refusals above, which put the forced box in its
@@ -88307,8 +88465,8 @@ function stMic(){
      reach the entry, the circle, the draft or a reply. */
   if(fin.trim()&&!srcMicDoor(fin))fin='';
   var turn=!!fin.trim();
-  if(turn){SRC_TIMING.active={finalEvent:performance.now()};
-   srcTimingMark('transcriptFinal');srcTurnCommit(fin);}
+  if(turn){var timing=srcTimingStart();
+   srcTimingMark('transcriptFinal',timing);srcTurnCommit(fin,timing);}
   /* and an interim result that says what the caption already says paints
      nothing: a noisy room delivers them many times a second, and each one
      was a whole render of the page */
@@ -88533,6 +88691,8 @@ function srcVoiceStop(){
  /* Detach first: pause may not emit an event, may throw, or may emit
     synchronously in a stand-in. Complete this element exactly once. */
  SRC_VOICE.el=null; SRC_VOICE.url=''; SRC_VOICE.playingHistory=null; SRC_VOICE.playingPeer=null; SRC_VOICE.finish=null; SRC_VOICE.dispose=null;
+ // The face must stop even when the browser emits no pause/ended event.
+ try{if(audio&&window.SrcFace&&typeof window.SrcFace.voiceEnd==='function')window.SrcFace.voiceEnd(audio);}catch(e){}
  try{ if(audio){ audio.onended=audio.onerror=null; audio.pause(); } }catch(e){}
  try{ if(dispose)dispose(); }catch(e){}
  try{ if(url)URL.revokeObjectURL(url); }catch(e){}
@@ -88555,9 +88715,19 @@ function srcVoiceStop(){
    moving on mid sentence, so the line stops, a pending one is dropped by
    moving the number, and the hold comes off. */
 function srcVoiceCut(){
- if(SRC_TIMING.active)srcTimingMark('interrupted');
- SRC_VOICE.seq++; SRC_VOICE.pendingHistory=null; srcVoiceCancelPending(); var was=!!SRC_VOICE.el; srcVoiceStop();
- if(was)srcTimingMark('interruptStop');if(was)stHush(false); }
+ var was=!!SRC_VOICE.el, ticket=SRC_VOICE.playingPeer||SRC_VOICE.pendingPeer;
+ if(ticket&&(was||SRC_VOICE.pendingAbort))srcTimingMark('interrupted',ticket.timing);
+ SRC_VOICE.seq++; SRC_VOICE.pendingHistory=null; srcVoiceCancelPending(); srcVoiceStop();
+ if(was){if(ticket)srcTimingMark('interruptStop',ticket.timing);stHush(false);}
+}
+function srcPeerBargeIn(){
+ if(!ST_REC||!ST_LISTEN||!ST_WANT_LISTEN||!SRC_VOICE.el||
+    !SRC_VOICE.playingPeer||!srcPeerVoiceCurrent(SRC_VOICE.playingPeer))return false;
+ // Cut synchronously. The existing echo tail owns the listening restart;
+ // never start recognition alongside the audio or an ending recognizer.
+ srcVoiceCut();
+ return true;
+}
 /* A spontaneous peer reply belongs to one exact owner, committed turn
    and visible reply. An asynchronous speech response must not outlive
    a later turn, edited journal, replaced line, or record switch.
@@ -88565,7 +88735,7 @@ function srcVoiceCut(){
 function srcPeerVoiceTicket(cur){
  var user=srcLatestUserTurn();
  if(!user)return null;
- return {owner:ST_OWN,user:user,text:ST_TEXT,key:cur.key,q:cur.q,sp:cur.sp||''};
+ return {owner:ST_OWN,user:user,text:ST_TEXT,key:cur.key,q:cur.q,sp:cur.sp||'',timing:SRC_TIMING.active};
 }
 function srcPeerVoiceCurrent(ticket){
  if(!ticket||ticket.owner!==ST_OWN||!stMine()||!ST_WANT_LISTEN||
@@ -88692,6 +88862,15 @@ function srcVoiceStreamMedia(result,deps){
   if(ms.readyState==='open')void open();else ms.addEventListener('sourceopen',open);
  }};
 }
+// This ticket-local probe contains no text or account data. Keep the same
+// capability and freshness rules at consumption; a rejected probe is off.
+function srcVoiceWarm(signal){
+ if(typeof authVoiceStreamReady!=='function'||(signal&&signal.aborted))return null;
+ var base=AUTH_API,at=Date.now(),promise;
+ try{promise=Promise.resolve(authVoiceStreamReady(signal)).catch(function(){return false;});}
+ catch(e){promise=Promise.resolve(false);}
+ return {base:base,at:at,promise:promise};
+}
 function srcVoiceRequest(text,style,current,ticket,o,ctl){
  var signal=ctl&&ctl.signal, row=SRC_CHAT[SRC_CHAT.length-1];
  var eligible=!!(ticket&&o.kind==='model'&&!o.force&&!o.quiet&&!o.rest&&!o.historyGrant&&
@@ -88701,9 +88880,12 @@ function srcVoiceRequest(text,style,current,ticket,o,ctl){
   return srcPeerVoiceRequest(text,style,current,function(t,s){return authVoice(t,s,undefined,signal);});
  };
  if(!eligible||typeof authVoiceStreamReady!=='function')return buffered();
- return authVoiceStreamReady(signal).then(function(ready){
+ var probe=o.voiceProbe,now=Date.now();
+ var warm=probe&&probe.base===AUTH_API&&now>=probe.at&&now-probe.at<60000;
+ var base=AUTH_API;
+ return (warm?probe.promise:authVoiceStreamReady(signal)).then(function(ready){
   if(!current()||(signal&&signal.aborted))return {ok:false,cancelled:true,status:0};
-  return ready?authVoiceStream(text,style,undefined,signal):buffered();
+  return ready&&base===AUTH_API?authVoiceStream(text,style,undefined,signal):buffered();
  });
 }
 function stSrcSpeak(line,o){
@@ -88833,13 +89015,13 @@ function stSrcSpeak(line,o){
   var played=false;
   SRC_VOICE.finish=function(){fin(played);};
   a.addEventListener('playing',function(){ if(played||ended||SRC_VOICE.el!==a)return; played=true;
-   if(peerTicket)srcTimingMark('firstAudio');
+   if(peerTicket)srcTimingMark('firstAudio',peerTicket.timing);
    if(typeof o.onPlay==='function')try{o.onPlay();}catch(e){} });
   /* Explicit stops complete independently of browser pause events. A
      delayed event from a detached element cannot complete a newer line. */
   a.addEventListener('pause',function(){ if(SRC_VOICE.el===a&&!a.ended)fin(played); });
   var done=function(){ if(SRC_VOICE.el!==a){ fin(played); return; }
-   if(peerTicket)srcTimingMark('audioEnd');srcVoiceStop(); stHush(false); fin(played); };
+   if(peerTicket)srcTimingMark('audioEnd',peerTicket.timing);srcVoiceStop(); stHush(false); fin(played); };
   /* A DECODE OR LOAD FAILURE MUST STILL BE SAID, 13 November, his own
      report: "it listens, but it can't talk." onerror and onended shared
      this same done(), which clears SRC_VOICE.el before play()'s own
@@ -121721,6 +121903,15 @@ function authTalk2(text,act,recent,abortSignal,provider,revision){
  if(revision)b.conversationRevision=revision;
  return authCall('POST','/v2/talk/reply',b,null,false,undefined,undefined,AUTH_TALK_WAIT_MS,abortSignal).then(function(r){
   var j=r&&r.body;
+  // Recovery-1 already promises these response fields. The echoed act is
+  // transport consistency, not a judgment of what the reply actually does.
+  if(r.ok&&revision&&(revision!==SRC_TALK_RECOVERY_REVISION||!j||
+     j.version!==2||j.identityVersion!==SRC_IDENTITY.version||
+     j.conversationRevision!==revision||j.act!==b.act||
+     typeof j.requestId!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(j.requestId)||
+     !Number.isSafeInteger(j.left)||j.left<0||
+     typeof j.text!=='string'||!j.text.trim()||j.text.length>600))
+   return {ok:false,status:r.status,code:'invalid_schema'};
   if(r.ok&&j&&j.version===2&&j.identityVersion===SRC_IDENTITY.version&&typeof j.text==='string'&&(!revision||j.conversationRevision===revision))
    return {ok:true, line:j.text, left:typeof j.left==='number'?j.left:null, act:j.act,version:2,conversationRevision:j.conversationRevision};
   return {ok:false, status:r.status, code:r.cancelled?'cancelled':r.late?'timeout':
@@ -133246,6 +133437,35 @@ function stkSayList(a){
 function stkSayCanHear(){
  return !!(window.SpeechRecognition||window.webkitSpeechRecognition)
   &&!(typeof isSecureContext!=='undefined'&&!isSecureContext);}
+/* A named request is a complete question about one registered relation.
+   Never choose a pattern from a substring, unordered words or a negation. */
+function stkSayNamedTarget(text,cascade){
+ if(!cascade||typeof text!=='string')return null;
+ var q=stkSayWords(text), m=/^(?:tell me about |explain |what is |what does )(.+?)(?: mean)?$/.exec(q);
+ var name=m?m[1]:q;
+ if(!name)return null;
+ var hits=[].concat(cascade.ancestors||[],cascade.descendants||[]).filter(function(n){
+  return n&&typeof n.nm==='string'&&
+   (stkSayWords(n.nm)===name||stkSayWords(stkSayWord(n.nm))===name);
+ });
+ return hits.length===1?hits[0]:null;
+}
+/* THE ONE SCOPED RESPONSE DOOR the Field's talk reads from (fieldSayHeard,
+   below). A named request may read only a uniquely related, currently
+   permitted selection. The actual child page, not a phrase matcher,
+   supplies its words. */
+function stkSayScopedAnswer(sel,r,text){
+ if(stSafe())return null;
+ var graph=fieldSayGraph(r), options=Object.assign({},insCtx(),
+  {addresses:W,graphRecord:r.rec,upper:true});
+ var context=insightConversationContext(sel,r,graph,options);
+ var answer=srcConversationRoute('insight',text,{context:context,safe:stSafe()}).answer;
+ if(answer)return answer;
+ var target=stkSayNamedTarget(text,context&&context.cascade);
+ if(!target||!fieldSayAllowed(target)||stSafe())return null;
+ var child=insightConversationContext(target,r,graph,options);
+ return srcConversationRoute('insight','what is it',{context:child,safe:stSafe()}).answer;
+}
 
 /* THE PER-SESSION FUNNEL, in the browser store under source.say and never
    in the record: where people stop between the card opening and Release. */
@@ -133352,24 +133572,22 @@ function stkSayListen(seq){
    build "I don't want to release it yet" opened the release card and "why
    can't I stop controlling everything" ended the conversation with no reply.
    So, narrowly:
-     stop     the utterance begins with a stop word, as a command
-     release  the word is there, in a short utterance that is not a question
-              and has no negation in it ("don't release", "do not release",
-              "not release", "never")
+     stop     an entire recognized stop command
+     release  an entire explicit release or run command; a question or a
+              statement mentioning release is never a command
    Everything else goes on to the names and the questions, and what nothing
    matches gets the one fixed line. A missed command costs that line, a
    mistaken one costs the person their place, so the rule leans to the miss.
    Pure, so a gate can put a table of sentences through it. */
-var STK_SAY_STOP=/^((ok|okay|please|now) )?(stop|that's all|that is all|nothing else|no thanks)( |$)/;
-var STK_SAY_NEG=/(^| )(not|never|no|don't|dont|didn't|didnt|doesn't|doesnt|can't|cant|cannot|won't|wont|wouldn't|shouldn't|couldn't|isn't|aren't|wasn't|haven't|hasn't)( |$)/;
-var STK_SAY_ASKS=/^(why|what|what's|whats|how|when|where|who|which|can|could|would|should|will|do|does|did|is|are|am|was|were|have|has)( |$)/;
-var STK_SAY_REL=/(^| )release( |$)|^((ok|okay|yes|yeah|please|now|let's|lets) )*run (it|the protocol|the release)( |$)/;
+var STK_SAY_STOP=/^(?:(?:ok|okay|please|now) )?(?:stop(?: it| please| talking(?: about it)?)?|that's all|that is all|nothing else|no thanks)$/;
+var STK_SAY_REL=/^(?:(?:ok|okay|yes|yeah|please|now) )*(?:(?:let's |lets |i want to )?release(?: it| this)?|run (?:it|the protocol|the release))(?: now| please)?$/;
 function stkSayWords(text){ return String(text).toLowerCase().replace(/[^a-z' ]+/g,' ').replace(/ +/g,' ').trim(); }
 function stkSayIntent(text){
+ if(typeof text!=='string'||/\?/.test(text))return '';
  var w=stkSayWords(text);
  if(!w)return '';
  if(STK_SAY_STOP.test(w))return 'stop';
- if(w.split(' ').length<=6&&!STK_SAY_NEG.test(w)&&!STK_SAY_ASKS.test(w)&&STK_SAY_REL.test(w))return 'release';
+ if(w.split(' ').length<=8&&STK_SAY_REL.test(w))return 'release';
  return '';}
 /* WHAT WAS HEARD. Only one mode exists now (see "THE FIELD'S TALK" below);
    the recogniser is closed before the handoff so a result delivered twice
@@ -133584,8 +133802,7 @@ function fieldSayHeard(text){
   fieldSayGo((STK_SAY.fpg||0)+1); return; }
  if(/^(again|repeat)$/.test(w)){ stkSayNote('asked'); fieldSayGo(STK_SAY.fpg||0); return; }
  if(/^(back|previous|before that)$/.test(w)){ stkSayNote('asked'); fieldSayGo(Math.max(0,(STK_SAY.fpg||0)-1)); return; }
- var context=insightConversationContext(STK_SAY.fsel,r,fieldSayGraph(r),Object.assign({},insCtx(),{addresses:W,graphRecord:r.rec,upper:true}));
- var answer=srcConversationRoute('insight',text,{context:context,safe:stSafe()}).answer;
+ var answer=stkSayScopedAnswer(STK_SAY.fsel,r,text);
  if(answer&&fieldSayCurrent()){
   stkSayNote('asked');
   stkSaySpeak(fieldSayChunks(answer.segments.map(function(s){return s.text;}).join(' ')),true); return; }
@@ -136140,5 +136357,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="010269268"></div>
+<div id="eof" hidden data-len="010280626"></div>
 </body></html>
