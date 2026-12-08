@@ -74,4 +74,29 @@ el('pair-number').value='51';change('pair-number');save();check('invalid address
 el('pair-number').value='1';change('pair-number');el('pair-number').value='2';el('pair-release').value='that I have another synthetic thought.';save();check('stale selection cannot modify another pair',JSON.stringify(harness.practice())===JSON.stringify(p));
 click('pair-close');check('editor closes',!el('pair-editor').open);
 
+
+const doc={schema:'tula.release-pattern',version:'1.0',input:story,title:a.title,coreStory:a.coreStory,centralLimitingBelief:a.centralBelief,releasePrompt:C.STEM,createdAt:'2026-12-08T00:00:00Z',analysis:{...a,reviewId:'private-receipt'},sections:p.sections};
+let raw=null,writes=0,failWrite=false,localId=0;
+const store={getItem:()=>raw,setItem:(key,value)=>{assert.ok(key===C.libraryKey);if(failWrite)throw Error('quota');raw=value;writes++}};
+const lib=C.createLibrary(store,{makeId:()=>String(++localId),now:()=>doc.createdAt});
+check('library read does not write',lib.list().length===0&&writes===0);
+let entry=lib.save(doc,[1,2,3,4]);check('library saves four progress counts',lib.list()[0].progress.join(',')==='1,2,3,4');
+check('library excludes review receipt',!raw.includes('private-receipt'));
+check('library preserves all 200 ordered statements',JSON.stringify(lib.list()[0].artifact.sections)===JSON.stringify(p.sections));
+assert.throws(()=>lib.save(doc,[51,0,0,0]));check('out of range progress refused',writes===1);
+for(const invalid of [[0,0,0],[-1,0,0,0],[1.5,0,0,0],['1',0,0,0]])assert.throws(()=>C.validateProgress(invalid));check('invalid progress types refused',true);
+assert.throws(()=>lib.save({...doc,version:'2'},[0,0,0,0]));check('unsupported library document refused',true);
+assert.throws(()=>lib.save({...doc,analysis:{...a,status:'support'}},[0,0,0,0]));check('support document refused',true);
+assert.throws(()=>C.portableArtifact({...doc,title:'Different title'}));check('inconsistent document refused',true);
+let beforeWrite=raw;failWrite=true;assert.throws(()=>lib.save(doc,[5,0,0,0],entry.id));check('storage failure leaves previous snapshot intact',raw===beforeWrite);failWrite=false;
+lib.save(doc,[5,0,0,0],entry.id);check('updating retains record ID',lib.list().length===1&&lib.list()[0].id===entry.id&&lib.list()[0].progress[0]===5);
+let copy=lib.save(doc,[0,0,0,0]);check('save copy has distinct ID',lib.list().length===2&&copy.id!==entry.id);
+lib.remove(entry.id);check('delete retains other records',lib.list().length===1&&lib.list()[0].id===copy.id);
+assert.throws(()=>lib.save(doc,[0,0,0,0],entry.id));check('deleted record cannot be silently recreated',true);
+raw='broken-json';assert.throws(()=>lib.save(doc,[0,0,0,0]));check('corrupt library not silently overwritten',raw==='broken-json');
+raw=null;for(let i=0;i<20;i++)lib.save(doc,[0,0,0,0]);assert.throws(()=>lib.save(doc,[0,0,0,0]));check('record limit enforced',lib.list().length===20);
+check('explicit save and resume interface present',html.includes('id="save-practice"')&&html.includes('id="library-open"')&&html.includes('function openRecord('));
+check('saved JSON import is bounded and validated',html.includes('file.size>500000')&&html.includes('C.portableArtifact(JSON.parse(await file.text()))'));
+check('practice progress is not inferred from scrolling',!html.slice(html.indexOf('function updateReadingState()')).includes('library().save'));
+
 console.log(JSON.stringify({passed:passed.length,tests:passed,provider:'mocked',semanticEvaluation:'not run'},null,2));
