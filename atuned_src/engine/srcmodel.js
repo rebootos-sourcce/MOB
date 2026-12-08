@@ -272,8 +272,10 @@ function srcModelDialogueLine(line,current,act,previous){
  var norm=function(v){return String(v||'').normalize('NFKC').toLowerCase().replace(/[’‘]/g,"'").replace(/[^\p{L}\p{N}']+/gu,' ').trim();};
  var key=norm(u),reply=norm(s),prior=norm(previous);
  // Short explicit questions also require an answer; retain ordinary short affirmations.
- var questionMark=/[?？]$/.test(u),shortQuestion=act==='question'&&/^(?:why|how|what|when|where|who|which|whose|whom)(?:\s|$)/.test(key);
- var eligible=!!key&&(key.split(/\s+/).length>=3||questionMark||shortQuestion);
+ var questionMark=/[?？]$/.test(u),shortQuestion=act==='question'&&/^(?:why|how|what|when|where|who|which|whose|whom|can you|could you|do you|does that|is it)(?:\s|$)/.test(key);
+ // Match the explicit short request forms already classified by srcRecoveryAct.
+ var shortExplanation=act==='explain'&&/^(?:explain|define|compare)(?:\s|$)/.test(key);
+ var eligible=!!key&&(key.split(/\s+/).length>=3||questionMark||shortQuestion||shortExplanation);
  if((eligible&&reply===key)||(act==='complain'&&prior&&reply===prior))return {line:'',reason:'echo_hold'};
  // Consume repeated literal prefixes, not paraphrases. Every remainder still goes through the door.
  if(eligible&&(questionMark||shortQuestion)){
