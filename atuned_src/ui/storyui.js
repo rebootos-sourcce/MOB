@@ -2768,7 +2768,7 @@ function srcFresh(){SRC_VERDICT_TEXT='';SRC_DQ='';SRC_DW='';SRC_DN=0;SRC_DNONE=f
  SRC_CHAT=[];SRC_CPRESS=false;SRC_CDRAFT='';
  /* a new entry is a new conversation, so it is greeted once again and the
     short lines a press said before are free to be said */
- SRC_OPENED=false;SRC_SPOKEN=[];srcVoiceReconcilePeer();}
+ srcWelcomeCut();SRC_OPENED=false;SRC_WELCOME_HEARD=false;SRC_WELCOME_ATTEMPT++;SRC_SPOKEN=[];srcVoiceReconcilePeer();}
 /* THE BUTTON'S QUESTIONS, ONE PER DIMENSION, 20.H1. It walked four of these
    by how many times it was pressed; srcNext now picks the dimension the
    entry has not answered, in the order written in engine/sourceai.js. Each
@@ -3210,9 +3210,9 @@ function srcPaint(){
      through ST_REC.onresult, one commit per utterance, so fresh flips
      once per thing said; a typed turn lands the moment the keyboard box
      closes and STV.typed goes false again, never on a key before that. */
-  /* STAGE 7: a turn that may leave is sent first and spoken when its reply
-     lands (srcModelLand); the probe that learns whether the server is on
-     is asked here, at the first turn, and never before anything is said */
+  /* A turn that may leave is sent first and spoken when its reply lands.
+     Talk activation can warm the capability check; typed-only sessions still
+     discover it on the first committed turn. */
   if(fresh&&STV.chat)srcModelProbe();
   var modelPlan=recoveryPlan||srcConversationRoute('journal','',{facts:srcModelRowFacts(turn,cur)});
   var toModel=fresh&&modelPlan.modelEligible&&srcModelAsk(cur,modelPlan.recovery?modelPlan.act:srcModelKindRow(turn,cur),turn,modelPlan);
@@ -4097,6 +4097,11 @@ function srcModelInvalidate(){
  if(typeof srcVoiceReconcilePeer==='function')srcVoiceReconcilePeer();
 }
 if(typeof addEventListener==='function')addEventListener('pagehide',function(){srcModelInvalidate();});
+/* An explicit Talk gesture permits capability discovery, never a transcript. */
+function srcModelActivate(){
+ if(showOnly()||stSafe())return null;
+ return srcModelProbe();
+}
 function srcModelProbe(force){
  if(SRC_MODEL.asking)return SRC_MODEL.probe;
  var st=srcModelStored(); if(st&&st.c==='no'){
@@ -7399,7 +7404,7 @@ function stType(){
  if(STV.typed){ STV.typed=false; srcChatSync(); stRender();
   var b=document.getElementById('sttype'); if(b)b.focus(); return; }
  ST_WANT_LISTEN=false;
- srcVoiceReconcilePeer();
+ srcWelcomeCut();srcVoiceReconcilePeer();
  if(ST_REC&&ST_LISTEN){ try{ ST_REC.stop(); }catch(e){} }
  ST_LISTEN=false; ST_LISTEN_T0=null; ST_LIVE=''; stMicSilentDisarm();
  STV.typed=true; STV.focus='write'; stRender();
@@ -7423,7 +7428,7 @@ function stMic(){
     Preserve the existing stop-listening press when no peer audio is playing,
     and never use this shortcut for a safety or explicitly requested line. */
  if(srcPeerBargeIn())return;
- if(ST_REC&&ST_LISTEN){ ST_WANT_LISTEN=false; srcVoiceReconcilePeer();
+ if(ST_REC&&ST_LISTEN){ ST_WANT_LISTEN=false; srcWelcomeCut();srcVoiceReconcilePeer();
   if(ST_REC_ON)try{ST_REC.stop();}catch(e){try{if(typeof ST_REC.abort==='function')ST_REC.abort();}catch(ignore){}}
   ST_LISTEN=false; ST_LISTEN_T0=null; stMicSilentDisarm(); stRender(); return; }
  /* Chat pressed from a box Type instead opened goes back to the
@@ -7582,7 +7587,8 @@ function stMic(){
     a blank, never-greeted record and parked her the instant the render below
     ran, mid press, which is the one moment she should be on screen. */
  ST_HELLO_ON=true;
- ST_START_FAIL=0; ST_LISTEN=true; ST_LISTEN_T0=performance.now(); stMicSilentArm(); stRender();
+ ST_START_FAIL=0; ST_LISTEN=true; ST_LISTEN_T0=performance.now(); stMicSilentArm();
+ srcModelActivate();stRender();
  /* NO BAR AND NO MOTION FOR AN OPEN MICROPHONE, 18 November. The line that
     stood here was status('Listening. Press again to stop.','ok'), which is
     now the hidden announcement stRender makes (stMicAnnounce). The greeting
@@ -7679,6 +7685,8 @@ function srcVoiceWhyNot(){
  if(typeof isSecureContext!=='undefined'&&!isSecureContext)return SRC_VOICE_HOME;
  if(srcVoiceDisk()&&!SRC_VOICE_STANDIN)return SRC_VOICE_HOME;
  return '';}
+/* An audible welcome belongs to Talk activation, not the contents of the journal. */
+function srcWelcomeLine(){var line=srcOpen();return line===SRC_OPEN?'Hello. '+line:line;}
 function srcSayNow(){
  /* the safe line, while it stands in the reply's place: the line spoken is
     the line on screen, so pressing Talk never reads an earlier question.
@@ -7711,13 +7719,20 @@ function srcSayNow(){
     person's words, says a short line that is not a question and not the
     line before it (SRC_BACK). Not the standing question either: the 11
     November reason for that still holds. */
- if(!SRC_OPENED&&!srcHasTurn())return srcOpen();
+ if(!SRC_OPENED)return srcWelcomeLine();
  return srcPick(SRC_BACK,SRC_SPOKEN);}
 /* whether the opener has been said in this conversation: set when a press
    asks for it, handed back when the voice could not play it, so a person who
    never heard it is greeted on the next press, cleared with the entry
    (srcFresh) */
-var SRC_OPENED=false;
+var SRC_OPENED=false, SRC_WELCOME_HEARD=false, SRC_WELCOME_ATTEMPT=0, SRC_WELCOME_ACTIVE=0;
+/* A cancelled greeting must not reset a later session when its promise settles. */
+function srcWelcomeCut(){
+ if(!SRC_WELCOME_ACTIVE)return false;
+ if(!SRC_WELCOME_HEARD)SRC_OPENED=false;
+ SRC_WELCOME_ACTIVE=0;SRC_WELCOME_ATTEMPT++;
+ srcVoiceCut();return true;
+}
 /* every line a press of Talk has spoken in this conversation, so the short
    lines are never the same one twice running; cleared with the entry */
 var SRC_SPOKEN=[];
@@ -7810,6 +7825,7 @@ function srcVoiceReconcilePeer(){
    mood. Safety, history, narration and explicit playback retain frame. */
 function srcPeerVoiceStyle(ticket,text,o){
  o=o||{};
+ if(o.welcome&&o.rest&&!o.force&&!o.historyGrant)return 'peer_brief';
  if(!ticket||o.force||o.rest||o.quiet||o.historyGrant||ticket.q!==text||!String(text||'').trim())return 'frame';
  if(/^ask\|/.test(ticket.key||'')&&/\?$/.test(text))return 'peer_question';
  var mark=String(ticket.sp||'');
@@ -7916,8 +7932,11 @@ function srcVoiceRequest(text,style,current,ticket,o,ctl){
  var signal=ctl&&ctl.signal, row=SRC_CHAT[SRC_CHAT.length-1];
  var eligible=!!(ticket&&o.kind==='model'&&!o.force&&!o.quiet&&!o.rest&&!o.historyGrant&&
   row&&row.mRecovery&&row.mq===text&&style.indexOf('peer')===0);
+ // The explicit welcome is also conversational audio, never a model claim.
+ var welcome=!!(o.welcome&&o.rest&&!ticket&&!o.force&&!o.quiet&&!o.historyGrant&&style==='peer_brief');
+ eligible=eligible||welcome;
  var buffered=function(){
-  if((ticket&&!o.force&&!current())||(signal&&signal.aborted))return {ok:false,cancelled:true,status:0};
+  if(((ticket||welcome)&&!o.force&&!current())||(signal&&signal.aborted))return {ok:false,cancelled:true,status:0};
   return srcPeerVoiceRequest(text,style,current,function(t,s){return authVoice(t,s,undefined,signal);});
  };
  if(!eligible||typeof authVoiceStreamReady!=='function')return buffered();
@@ -7951,9 +7970,16 @@ function stSrcSpeak(line,o){
     opener and the voice never plays it, the next press may say it again,
     and every other line it chose is remembered so it is not said twice
     running */
- var opener=(line==null&&text.indexOf(SRC_OPEN)>=0);
+ var opener=(line==null&&!stSafe()&&text.indexOf(SRC_OPEN)>=0);
  if(line==null&&!opener&&!stSafe())SRC_SPOKEN.push(text);
- if(opener){ SRC_OPENED=true; var f0=fin; fin=function(played){ if(!played&&!ended)SRC_OPENED=false; f0(played); }; }
+ if(opener){
+  var attempt=++SRC_WELCOME_ATTEMPT;SRC_WELCOME_ACTIVE=attempt;SRC_OPENED=true;SRC_WELCOME_HEARD=false;
+  var f0=fin;fin=function(played){
+   if(!ended&&attempt===SRC_WELCOME_ATTEMPT){SRC_WELCOME_ACTIVE=0;if(!played)SRC_OPENED=false;}
+   f0(played);
+  };
+  o=Object.assign({},o,{welcome:true,welcomeAttempt:attempt,welcomeOwner:ST_OWN});
+ }
  if(typeof authVoice!=='function'){ fin(false); return; }
  var why=srcVoiceWhyNot();
  if(why){ say(why); fin(false); return; }
@@ -7998,12 +8024,13 @@ function stSrcSpeak(line,o){
  var request;
  try{request=srcVoiceRequest(text,srcPeerVoiceStyle(peerTicket,text,o),function(){
   return seq===SRC_VOICE.seq&&(!peerTicket||srcPeerVoiceCurrent(peerTicket))&&
+   (!o.welcome||(SRC_WELCOME_ACTIVE===o.welcomeAttempt&&ST_OWN===o.welcomeOwner&&!stSafe()))&&
    (!historyGrant||srcHistoryAllowed(historyGrant))&&!(ST_LISTEN&&ST_LIVE&&String(ST_LIVE).trim());
  },peerTicket,o,ctl);}
  catch(e){requestFailed(); return;}
  Promise.resolve(request).then(function(r){
   var drop=function(){if(r&&r.close)r.close();fin(false);};
-  if(seq!==SRC_VOICE.seq){drop();return;}
+  if(seq!==SRC_VOICE.seq||o.welcome&&(SRC_WELCOME_ACTIVE!==o.welcomeAttempt||ST_OWN!==o.welcomeOwner||stSafe())){drop();return;}
   SRC_VOICE.pendingHistory=null;SRC_VOICE.pendingAbort=null;SRC_VOICE.pendingPeer=null;
   if(peerTicket&&!o.force&&!srcPeerVoiceCurrent(peerTicket)){drop();return;}
   if(historyGrant&&!srcHistoryAllowed(historyGrant)){drop();return;}
@@ -8056,6 +8083,7 @@ function stSrcSpeak(line,o){
   var played=false;
   SRC_VOICE.finish=function(){fin(played);};
   a.addEventListener('playing',function(){ if(played||ended||SRC_VOICE.el!==a)return; played=true;
+   if(o.welcome&&o.welcomeAttempt===SRC_WELCOME_ATTEMPT)SRC_WELCOME_HEARD=true;
    if(peerTicket)srcTimingMark('firstAudio',peerTicket.timing);
    if(typeof o.onPlay==='function')try{o.onPlay();}catch(e){} });
   /* Explicit stops complete independently of browser pause events. A
