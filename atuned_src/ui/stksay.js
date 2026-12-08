@@ -106,12 +106,34 @@ function stkSayNames(o,r){
  var par=o.kind==='sup'?null:railStkParent(o,r,(insightTrace(o)||{}).parents);
  if(par)a.push(par);
  return a;}
-/* a name matches when the whole name, or every word of it, was heard */
-function stkSayMatch(t,x){
- var nm=String(x.over?traceSummaryBase(x.nm):x.nm).toLowerCase();
- if(t.indexOf(nm)>=0)return true;
- var w=nm.split(/[^a-z]+/).filter(function(s){return s.length>2;});
- return w.length>0&&w.every(function(s){return t.indexOf(s)>=0;});}
+/* A named request is a complete question about one registered relation.
+   Never choose a pattern from a substring, unordered words or a negation. */
+function stkSayNamedTarget(text,cascade){
+ if(!cascade||typeof text!=='string')return null;
+ var q=stkSayWords(text), m=/^(?:tell me about |explain |what is |what does )(.+?)(?: mean)?$/.exec(q);
+ var name=m?m[1]:q;
+ if(!name)return null;
+ var hits=[].concat(cascade.ancestors||[],cascade.descendants||[]).filter(function(n){
+  return n&&typeof n.nm==='string'&&
+   (stkSayWords(n.nm)===name||stkSayWords(stkSayWord(n.nm))===name);
+ });
+ return hits.length===1?hits[0]:null;
+}
+/* One scoped response door for both the well and rail. A named request may
+   read only a uniquely related, currently permitted selection. The actual
+   child page, not the legacy phrase matcher, supplies its words. */
+function stkSayScopedAnswer(sel,r,text){
+ if(stSafe())return null;
+ var graph=fieldSayGraph(r), options=Object.assign({},insCtx(),
+  {addresses:W,graphRecord:r.rec,upper:true});
+ var context=insightConversationContext(sel,r,graph,options);
+ var answer=srcConversationRoute('insight',text,{context:context,safe:stSafe()}).answer;
+ if(answer)return answer;
+ var target=stkSayNamedTarget(text,context&&context.cascade);
+ if(!target||!fieldSayAllowed(target)||stSafe())return null;
+ var child=insightConversationContext(target,r,graph,options);
+ return srcConversationRoute('insight','what is it',{context:child,safe:stSafe()}).answer;
+}
 function stkSayAsk(o,r){
  /* three names at most, so the list stays one breath, and "or" because
     the person picks one */
@@ -293,24 +315,12 @@ function stkSayHeard(text){
  /* a door that opened while this was listening: the safe line, and nothing
     about the pattern, whatever was said */
  if(stSafe()){ stkSaySpeak(srcSayNow(),false); return; }
- var it=stkSayIntent(text), t=' '+stkSayWords(text)+' ';
+ var it=stkSayIntent(text);
  if(it==='stop'){ stkSayIdle(); return; }
  if(it==='release'){ stkSayRelease(o); return; }
- var hit=stkSayNames(o,r).filter(function(y){return stkSayMatch(t,y);})[0];
- if(hit){ var y=insightPick(hit,r)||hit; stkSayNote('asked');
-  stkSaySpeak([stkSaySay(y)+' is '+INSIGHT_KW[y.kind]+'.', stkSayBuilt(y), insightSpeak(y,r), stkSayOffer()].filter(Boolean).join(' '),true); return; }
- var a='';
- if(/ (through me|work through|works through|what is it|what does it do|how does it work) /.test(t))a=insightSpeak(o,r);
- else if(/ (feed|feeds|parent|inside|above) /.test(t))a=stkSayFeeds(o,r);
- else if(/ (built|made of|children|under it|underneath) /.test(t))a=stkSayBuilt(o);
- if(a){ stkSayNote('asked'); stkSaySpeak(a+' '+stkSayOffer(),true); return; }
- /* A natural question about the selected reading uses the same scoped
-    evidence router as Field and Journal. No journal words are copied in. */
- var scope=insightConversationContext(o,r,fieldSayGraph(r),Object.assign({},insCtx(),
-  {addresses:W,graphRecord:r.rec,upper:true}));
- var routed=srcConversationRoute('insight',text,{context:scope,safe:stSafe()});
- if(routed.answer){stkSayNote('asked');stkSaySpeak(fieldSayChunks(
-  routed.answer.segments.map(function(s){return s.text;}).join(' ')),true);return;}
+ var answer=stkSayScopedAnswer(o,r,text);
+ if(answer){stkSayNote('asked');stkSaySpeak(fieldSayChunks(
+  answer.segments.map(function(s){return s.text;}).join(' ')),true);return;}
  stkSaySpeak(stkSayAsk(o,r),true);}
 /* RELEASE, OPENED AND NEVER STARTED. relPick plans the run against the
    allowance and opens the card, which says what the run would take; the
@@ -538,8 +548,7 @@ function fieldSayHeard(text){
   fieldSayGo((STK_SAY.fpg||0)+1); return; }
  if(/^(again|repeat)$/.test(w)){ stkSayNote('asked'); fieldSayGo(STK_SAY.fpg||0); return; }
  if(/^(back|previous|before that)$/.test(w)){ stkSayNote('asked'); fieldSayGo(Math.max(0,(STK_SAY.fpg||0)-1)); return; }
- var context=insightConversationContext(STK_SAY.fsel,r,fieldSayGraph(r),Object.assign({},insCtx(),{addresses:W,graphRecord:r.rec,upper:true}));
- var answer=srcConversationRoute('insight',text,{context:context,safe:stSafe()}).answer;
+ var answer=stkSayScopedAnswer(STK_SAY.fsel,r,text);
  if(answer&&fieldSayCurrent()){
   stkSayNote('asked');
   stkSaySpeak(fieldSayChunks(answer.segments.map(function(s){return s.text;}).join(' ')),true); return; }
