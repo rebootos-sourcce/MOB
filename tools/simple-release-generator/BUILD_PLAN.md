@@ -6,26 +6,27 @@ Scope: standalone tool in this directory. Branch: release/simple-generator-demo-
 - Demo 01 baseline: imported and 22 browser checks reported passing in local Chromium, before the Demo 02 changes.
 - Demo 02: shared contract, near-duplicate review warnings, immutable paired replacement, 50 synthetic benchmark stories, local-only HTTP server and injectable provider service, receipt-bound story confirmation, and minimized provider payload.
 - Demo 03: contextual phase addresses, separate final root synthesis/repair, eight-dimension human review rubric, manual pair editing and one-step undo; preserve the four-section export path.
-- Current branch regression: 48 checks passed by evaluating the committed suite against fetched source with mocked provider and injected DOM stubs. The 19 new checks cover phase addresses, quality gates, editing, undo and invalid/stale selection refusal. No real-provider semantic evaluation or current-version Chromium run claimed.
+- Demo 04: opt-in browser library, explicit save/update/copy, deletion, validated JSON reopening, four user-entered practice counts, and channel resume. The library validates all 200 statements and excludes temporary review receipts. Editing resets session progress conservatively; it does not overwrite saved progress until the user saves again. Local records are unencrypted; no automatic writes. Limit 20 records, 4 million serialized characters, 500 KB JSON import. Imported legacy documents must match the current artifact contract; migration remains open.
+- Current branch regression: 73 checks passed by evaluating the committed suite against fetched source with mocked provider, storage and DOM stubs. The 25 new checks cover storage, progress, validation, failure atomicity, deletion, resume navigation and explicit save. No real-provider semantic evaluation or current-version Chromium run claimed.
 - Reproduce with Node 22+: `node tools/simple-release-generator/test.mjs`.
 - Local demo: `node tools/simple-release-generator/server.mjs`; no live provider without an authorized environment key. No secret in client code or GitHub.
-- Current tested source commits: contract 230c873b886919b9faf8e39192b5c294124b00bb; UI 1efe1bc73f599807efccf30154ff93ba5ce2491e; suite 47b022f7d03d90923974229867d3a632807ba57a. Human evaluation rubric: QUALITY_RUBRIC.md.
+- Current tested source commits: contract 0ba0be2780db2a89fea0e9eda12392bd7b97e145; UI 2f70f8b5a242c8ffd9d5753ea52a5989148ba8bf; suite 052b7de16a1009c96c90f99882aac6a9f7862b81. Human evaluation rubric: QUALITY_RUBRIC.md.
 
 ## Milestones and exit gates
 | ID | Milestone | Status / exit gate |
 |---|---|---|
 | M01 | Product foundation and architecture | Partial: formalize versioned requirements and rulebook precedence; preserve existing release labels and HTML schema. |
 | M02 | Art direction | Partial: preserve Demo 01 visual language, inspect current desktop/mobile screenshots, improve accessibility, no new visual direction without reason. |
-| M03 | UI/UX | Partial: complete story/confirm/practice/export flow, paired editing and undo implemented; add progress and clear failure states, run actual browser regressions. |
+| M03 | UI/UX | Partial: complete story/confirm/practice/export flow, paired editing, undo, manual progress, save and resume implemented; browser and failure-state verification remains, run actual browser regressions. |
 | M04 | Story sniffer | Partial: evidence-grounded discovery and receipt gate implemented; evaluate 50 synthetic cases for actual interpretation quality. |
 | M05 | Emotional escalation | Partial: six explicit phase addresses including root synthesis and repair, contextual generation rules, and human-review rubric implemented; evaluate actual outputs. |
 | M06 | Release engine | Partial: validate 100 release statements, review near-duplicates, manual targeted pair repair implemented; AI-assisted selective repair remains. |
 | M07 | Reframes | Partial: 100 corresponding reframes, immutable pair repair implemented and wired into UI; verify semantic correspondence and agency. |
-| M08 | Integrity and QA | Partial: 48 mocked regression checks pass; human-review rubric and blind review procedure documented, distinguish structural from semantic checks, retain appropriate support handling. |
+| M08 | Integrity and QA | Partial: 73 mocked regression checks pass; human-review rubric and blind review procedure documented, distinguish structural from semantic checks, retain appropriate support handling. |
 | M09 | Narration | Open: optional Marin only through authenticated server, no robotic fallback; mock first; live generation requires separate authorized key and test. |
 | M10 | Portability | Partial: preserve HTML/JSON/copy/print, 200 ordered statements and tula.release-pattern schema; re-test latest version. |
 | M11 | Demo integration | Open: run current browser regressions, review screenshots, document reproducible demo startup and handoff. |
-| M12 | Pattern library | Open: opt-in local-only persistence, versioning, resume, import, delete; never store sensitive narratives without user choice. |
+| M12 | Pattern library | Partial: explicit local save/update/copy, progress, resume, validated current-schema JSON import and deletion implemented. No automatic persistence; storage is unencrypted. Browser verification, legacy migration, cross-tab conflict handling and production access controls remain. |
 | M13 | Interoperability | Open: versioned data contract and mock ATÜNED adapter; do not modify production integration without explicit approval. |
 | M14 | Production security | Open: authentication design, consent and data boundaries, quota controls and threat model; localhost is not a public deployment. |
 | M15 | MVP acceptance | Open: current browser and mocked regressions green, real semantic evaluation with approval, human pilot and deployment review. No claim of production-ready or clinical efficacy without evidence. |
@@ -34,7 +35,6 @@ Scope: standalone tool in this directory. Branch: release/simple-generator-demo-
 At each run: inspect current branch and this ledger, pick the highest priority feasible unfinished item, read actual code, implement it with narrow scoped changes, run applicable deterministic regression tests and real browser tests when tools permit, commit tested code to this branch, refetch to verify, update ledger with commit hashes, actual tests, remaining issues and next item. Use milestones and explicit acceptance gates, not invented percentages. A test that cannot run is unverified, not passed. Keep the product experience simple. Work through art direction, UX, intelligence, validation, persistence, interoperability, and production readiness. Use mock provider responses and synthetic data until separate live authorization. No background promises; scheduled runs are the recurring mechanism. If all autonomous work is complete but a human or live credential gate remains, report the exact gate and pause rather than repeatedly changing code or claiming completion. When all applicable gates are genuinely met, stop the recurring task and hand over a draft PR for owner review.
 
 ## Next
-1. Implement opt-in local progress/save/resume and deletion, with atomic validation, clear data disclosure, and regression cases. Preserve export schema.
-2. Add targeted AI-assisted pair repair with explicit user review, receipt binding and mock tests. Retain manual editing and undo. Confirm exports preserve the original four sections.
-3. Test browser UX at desktop and mobile sizes, keyboard and touch behavior, review art direction, reduce friction.
-4. Add optional secure narration and mock interoperability, document production threat model and acceptance.
+1. Add targeted AI-assisted pair repair with explicit user review, receipt binding and mock tests. Retain manual editing and undo. Confirm exports preserve the original four sections.
+2. Test browser UX at desktop and mobile sizes, keyboard and touch behavior, review art direction, reduce friction; verify library save, resume, deletion and import using a real browser.
+3. Add optional secure narration and mock interoperability, document production threat model and acceptance.
