@@ -45,4 +45,33 @@ mode='failure';const fail=await run('/api/analyze',{story});check('provider fail
 mode='review';check('provider recovers',(await run('/api/analyze',{story})).status===200);
 clock=2000;check('expired receipt refused',(await run('/api/generate',{story,analysis:review,confirmed:true})).status===409);
 let resolve;const delayed=createReleaseService(C,()=>new Promise(r=>{resolve=r}),{makeId:()=>String(++id)});const first=delayed('/api/analyze',{story});check('concurrent call rejected',(await delayed('/api/analyze',{story})).status===429);resolve(a);check('first completes',(await first).status===200);
+
+const addresses=Array.from({length:50},(_,i)=>C.phaseAt(i+1));
+check('phase addresses cover 50 lines',addresses.every((x,i)=>i+1>=x.from&&i+1<=x.to)&&new Set(addresses).size===6);
+check('line 50 is a distinct synthesis and repair',C.phaseAt(50).release==='Core synthesis'&&C.phaseAt(50).reframe==='Core repair');
+assert.throws(()=>C.phaseAt(0));check('invalid phase address rejected',true);
+const pair=C.pairAt(p,1,49);check('right channel pair at 50',pair.release===p.sections[1].statements[49]&&pair.reframe===p.sections[3].statements[49]);
+const scores=Object.fromEntries(C.reviewDimensions.map(k=>[k,2]));
+check('review gate does not claim automatic approval',C.assessReview(scores).decision==='candidate-for-human-approval'&&C.assessReview(scores).humanApprovalRequired);
+for(const k of ['storyFidelity','agencyAndBoundaries','factualSafety'])check('critical gate: '+k,C.assessReview({...scores,[k]:1}).decision==='revise');
+check('minor deficiency allowed for human review',C.assessReview({...scores,languageQuality:1}).decision==='candidate-for-human-approval');
+check('multiple deficiencies require revision',C.assessReview({...scores,languageQuality:1,distinctMeaning:1}).decision==='revise');
+assert.throws(()=>C.assessReview({}));check('incomplete assessment rejected',true);
+// Exercise actual editor handlers with injected DOM stubs, not a browser/layout test.
+const ui=html.slice(html.indexOf('function pairMessage('),html.indexOf('function exportHTML()'));
+const nodes=new Map();
+function el(id){if(!nodes.has(id))nodes.set(id,{value:'',textContent:'',disabled:false,open:false,handlers:{},addEventListener(k,f){this.handlers[k]=f},showModal(){this.open=true},close(){this.open=false}});return nodes.get(id)}
+const harness=new Function('C','$','p','let practice=p,artifact={source:"synthetic",revision:1},previousEdit=null,pairAddress=null;\nfunction render(next,source,editing){practice=next;artifact={source,revision:artifact.revision+1};}\n'+ui+'\nreturn {practice:()=>practice,artifact:()=>artifact};')(C,el,p);
+const click=id=>el(id).handlers.click({});const change=id=>el(id).handlers.change({});const save=()=>el('pair-form').handlers.submit({preventDefault(){}});
+el('pair-side').value='1';el('pair-number').value='50';click('edit-pair');
+check('editor opens and reads the addressed pair',el('pair-editor').open&&el('pair-release').value===p.sections[1].statements[49]);
+check('editor shows final phase',el('pair-phase').textContent==='Core synthesis / Core repair');
+el('pair-release').value='that I withdraw from conversation when I anticipate criticism.';el('pair-reframe').value='I know I can decide how to respond to criticism without abandoning my voice.';save();
+check('editor saves exactly the addressed pair',harness.practice().sections[1].statements[49]===el('pair-release').value&&harness.practice().sections[3].statements[49]===el('pair-reframe').value&&harness.practice().sections[0].statements[0]===p.sections[0].statements[0]);
+let saved=harness.practice();el('pair-release').value='bad';save();check('invalid edit leaves original card intact',harness.practice()===saved);
+click('pair-undo');check('undo restores prior pair',JSON.stringify(harness.practice())===JSON.stringify(p)&&el('pair-undo').disabled);
+el('pair-number').value='51';change('pair-number');save();check('invalid address cannot modify card',JSON.stringify(harness.practice())===JSON.stringify(p));
+el('pair-number').value='1';change('pair-number');el('pair-number').value='2';el('pair-release').value='that I have another synthetic thought.';save();check('stale selection cannot modify another pair',JSON.stringify(harness.practice())===JSON.stringify(p));
+click('pair-close');check('editor closes',!el('pair-editor').open);
+
 console.log(JSON.stringify({passed:passed.length,tests:passed,provider:'mocked',semanticEvaluation:'not run'},null,2));
