@@ -680,7 +680,7 @@
  let VO=null;
  const SEATWORD={}; Object.keys(K2BAND).forEach(k=>{ SEATWORD[k]=SEATNM.indexOf(K2BAND[k]); });
  function voiceEnd(el){
-  if(!VO||VO.el!==el) return; VO=null; speaking=false; lastEvent=performance.now();
+  if(!VO||VO.el!==el) return; VO=null; speaking=false; waves.length=0; lastEvent=performance.now();
   if(RD.on&&RD.closed){ stateWord='Holding'; hold(RD.id); } else if(!RD.on){ stateWord=IDLE; engaged=false; }
  }
  function voice(el,text){
@@ -734,9 +734,41 @@
  const fs0='Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';
  let t0f=null, prevNow=null;
 
+ // Opt-in, ephemeral, numeric-only frame profiling. No storage or network,
+ // and the usual frame path has no additional clock reads when disabled.
+ let FRAME_PROFILE=null;
+ function frameProfileNew(){return {previous:null,frames:[],count:0};}
+ function frameProfileRecord(p,now,cost,mode){
+ if(!p||!Number.isFinite(now)||now<0||!Number.isFinite(cost)||cost<0||![0,1,2,3].includes(mode))return;
+ const interval=p.previous!==null&&now>=p.previous?now-p.previous:null;
+ p.previous=now;p.count++;
+ p.frames.push({interval,cost,mode});if(p.frames.length>240)p.frames.shift();
+}
+ function frameProfileStats(values){
+ const xs=values.filter(v=>Number.isFinite(v)&&v>=0).sort((a,b)=>a-b);
+ return {samples:xs.length,p50:xs.length?xs[Math.ceil(xs.length*.5)-1]:null,p95:xs.length?xs[Math.ceil(xs.length*.95)-1]:null};
+}
+ function frameProfileSummary(p){
+ const frames=p?p.frames:[], result={enabled:!!p,totalFrames:p?p.count:0,retainedFrames:frames.length,windowFrames:240,modes:{}};
+ ['idle','reading','speaking','readingAndSpeaking'].forEach((key,mode)=>{
+  const rows=frames.filter(r=>r.mode===mode);
+  result.modes[key]={frames:rows.length,paintCpuMs:frameProfileStats(rows.map(r=>r.cost)),frameIntervalMs:frameProfileStats(rows.map(r=>r.interval)),intervalsOver50Ms:rows.filter(r=>r.interval!==null&&r.interval>50).length};
+ });
+ return result;
+}
+ function frameProfile(on){
+  if(on===true)FRAME_PROFILE=frameProfileNew();
+  else if(on===false)FRAME_PROFILE=null;
+  return frameProfileSummary(FRAME_PROFILE);
+ }
  function draw(now){
   if(!running) return; raf=requestAnimationFrame(draw);
-  paint(now);
+  const p=FRAME_PROFILE;
+  if(!p){paint(now);return;}
+  const t=performance.now(),mode=(RD.on?1:0)+(speaking?2:0);
+  try{paint(now);}finally{
+   if(FRAME_PROFILE===p)frameProfileRecord(p,now,performance.now()-t,mode);
+  }
  }
  /* ONE FRAME, PAINTED NOW. draw is the loop; paint is the frame, split out
     17 November so a host change can repaint at its new size in the same
@@ -1458,7 +1490,7 @@
     where it was, so show() alone cannot see the move. */
  function refit(){ if(!running||canvas.hidden) return; if(canvas.clientWidth!==W0||canvas.clientHeight!==H0) paint(performance.now()); }
  function mount(host){ if(!host) return false; if(lent) return true; return show(host); }
- function pause(){ if(lent) return; running=false; cancelAnimationFrame(raf); canvas.hidden=true; }
+ function pause(){ if(lent) return; running=false; cancelAnimationFrame(raf); canvas.hidden=true; if(FRAME_PROFILE)FRAME_PROFILE.previous=null; }
  function take(host){ if(!host) return false; lent=host; return show(host); }
  function give(){ lent=null; }
  /* CALL THE BEAT. The lock's own move, beat(now,1.35);pPh=0, starts a beat at
@@ -1486,7 +1518,7 @@
   for(const k in flares) delete flares[k]; for(const k in squash) delete squash[k];
   readE=0; engaged=speaking; stateWord=speaking?'Answering':IDLE; }
  readAddrs();
- window.SrcFace={mount,pause,sync,read,voice,voiceEnd,cue,clear,take,give,intro,refit,listen,
+ window.SrcFace={mount,pause,sync,read,voice,voiceEnd,cue,clear,take,give,intro,refit,listen,frameProfile,
   key:()=>KEY,
   plan:t=>{ const q=plan(t); return q?{words:q.words.slice(),hits:q.hits.map(h=>Object.assign({},h))}:null; },
   /* what the gates read, the way window.Uni exposes chakraTags */
