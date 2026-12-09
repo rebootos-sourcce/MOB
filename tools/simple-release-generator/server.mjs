@@ -2,8 +2,10 @@ import http from 'node:http';
 import {readFile} from 'node:fs/promises';
 import './contract.js';
 import {createReleaseService} from './service.mjs';
+import {isLiveProviderEnabled} from './provider-gate.mjs';
 const C=globalThis.ATUNED,host='127.0.0.1',port=Number(process.env.PORT||8788),model=process.env.OPENAI_MODEL||'gpt-5.4-mini';
-const key=process.env.OPENAI_API_KEY;
+// A key may be present in the environment for unrelated work. It does not grant consent.
+const key=isLiveProviderEnabled(process.env)?process.env.OPENAI_API_KEY:null;
 async function requestModel(instructions,input,schema,name){
  const response=await fetch('https://api.openai.com/v1/responses',{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({model,store:false,instructions,input:JSON.stringify(input),max_output_tokens:16000,text:{format:{type:'json_schema',name,strict:true,schema}}}),signal:AbortSignal.timeout(150000)});
  if(!response.ok)throw Error('Provider request failed');
