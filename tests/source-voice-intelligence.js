@@ -77,6 +77,24 @@ assert.equal(E.srcVoiceCanon('law','truth').status,'READ');
 assert.equal(E.srcVoiceCanon('expression','compassion').status,'UNREAD');
 assert.equal(E.srcVoiceCanon('address','fear',3).status,'READ');
 assert.equal(E.srcVoiceCanon('saboteur','absolutely-not-a-pattern').status,'UNREAD');
+/* Public catalog identity lookup and psychology registry visibility. */
+assert.equal(E.srcVoiceCanon('canon','cr149').records[0]?.record.id,'CR149');
+assert.equal(E.srcVoiceCanon('address','109').records[0]?.record.id,109);
+assert.equal(E.srcVoiceCanon('psychology','domain:01').records[0]?.record.id,'domain:01');
+assert.equal(E.srcVoiceCanon('psychology','blueprint:personal-model').records[0]?.record.id,'blueprint:personal-model');
+assert.equal(E.srcVoiceCanon('psychology','blueprint-domain-slot:01').status,'UNREAD');
+assert.equal(E.srcVoiceCanon('psychology','UNRESOLVED_BLUEPRINT_DOMAIN_SLOT').status,'UNREAD');
+assert.equal(E.srcVoiceCanon('psychology','domain:0').status,'UNREAD');
+assert.equal(E.srcVoiceCanon('canon','domain:01').status,'UNREAD');
+const psychCatalog=E.srcVoiceCanon('psychology','domain:01').records[0]?.record;
+assert.equal(psychCatalog?.scope,'PUBLIC_CATALOG_ONLY');
+assert.equal(psychCatalog?.personalReading,false);
+assert.equal(psychCatalog?.sourceStatus,'source_backed_current_manuscript_content_crosswalk_open');
+assert.ok(/^[a-f0-9]{64}$/.test(psychCatalog?.sourceEvidenceDigest||''));
+assert.equal(Object.prototype.hasOwnProperty.call(psychCatalog||{},'body'),false);
+assert.equal(Object.prototype.hasOwnProperty.call(psychCatalog||{},'relationships'),false);
+assert.ok(E.srcVoiceCanon('all','').inventory.some(x=>x.kind==='psychology'&&x.count>0));
+
 
 /* the 96-pattern content library, PORTED 2026-11-01: 32 ancestral, 32
  * generational, 32 parental, each with its own alternative explanations
