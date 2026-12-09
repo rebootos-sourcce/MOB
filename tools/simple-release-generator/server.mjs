@@ -3,6 +3,7 @@ import {readFile} from 'node:fs/promises';
 import './contract.js';
 import {createReleaseService} from './service.mjs';
 import {isLiveProviderEnabled} from './provider-gate.mjs';
+import {isSameOriginJsonRequest} from './http-request-guard.mjs';
 const C=globalThis.ATUNED,host='127.0.0.1',port=Number(process.env.PORT||8788),model=process.env.OPENAI_MODEL||'gpt-5.4-mini';
 // A key may be present in the environment for unrelated work. It does not grant consent.
 const key=isLiveProviderEnabled(process.env)?process.env.OPENAI_API_KEY:null;
@@ -33,7 +34,7 @@ const server=http.createServer(async(req,res)=>{
   if(req.method==='GET'&&['/','/index.html'].includes(u.pathname)){res.writeHead(200,{...headers,'Content-Type':'text/html; charset=utf-8'});return res.end(html)}
   if(req.method==='GET'&&u.pathname==='/api/status')return json(res,200,{configured:Boolean(key),model});
   if(req.method!=='POST'||!['/api/analyze','/api/generate','/api/repair'].includes(u.pathname))return json(res,404,{error:'Not found.'});
-  if(req.headers.origin!=='http://'+req.headers.host||!req.headers['content-type']?.startsWith('application/json'))return json(res,403,{error:'Same-origin JSON required.'});
+  if(!isSameOriginJsonRequest(req.headers))return json(res,403,{error:'Same-origin JSON required.'});
   if(!key)return json(res,503,{error:'API not configured. Use the import workflow.'});
   if(Number(req.headers['content-length']||0)>550000)return json(res,413,{error:'Request too large.'});
   let size=0;const chunks=[];
