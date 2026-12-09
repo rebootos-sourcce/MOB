@@ -43,7 +43,11 @@ export function createReleaseService(C,provider,{makeId=()=>globalThis.crypto.ra
    if(path==='/api/analyze'){
     const a=await provider(C.analysisPrompt,{story:data.story},C.schema,'impression',{signal});
     if(signal?.aborted)return error(499,'Request canceled.');
-    const checked=C.review(a,data.story);prune();
+    const checked=C.review(a,data.story);
+    // Support-only responses cannot generate a practice: do not retain the story
+    // in the review receipt map or mint an unnecessary receipt identifier.
+    if(checked.status==='support')return {status:200,body:checked};
+    prune();
     const reviewId=makeId();reviews.set(reviewId,{story:data.story,analysis:checked,expires:now()+ttlMs,generated:false});
     return {status:200,body:{...checked,reviewId}};
    }
