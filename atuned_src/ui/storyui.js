@@ -4453,7 +4453,10 @@ function srcModelLand(ticket,mt,r){
   if(dialogue.reason){srcModelReason(dialogue.reason);line=dialogue.line;}
   if(dialogue.reason==='echo_hold'){
    var unavailable='I don’t have an answer to that yet.';
-   row.q=srcLineOk(unavailable,srcTalkCtx())?unavailable:'';
+   // A held model echo cannot erase a valid, locally composed process repair.
+   var localRepair=row.key==='say|dialogue'&&ticket.dialogue&&ticket.dialogue.move==='repair'&&
+    srcJournalReplyAllowed(row.q,ticket.dialogue)&&srcLineOk(row.q,srcTalkCtx());
+   if(!localRepair)row.q=srcLineOk(unavailable,srcTalkCtx())?unavailable:'';
    srcModelTell('held',SRC_MODEL_SAY.held);
   }
  }

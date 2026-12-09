@@ -1075,6 +1075,41 @@ const said = p => p.evaluate(() => window.__st.slice());
     await p.cx.close();
   }
 
+
+  console.log('\n=== R029 negotiated complaint echo preserves a vetted local repair ===');
+  {
+    const checks=[];
+    for(const previous of [false,true]){
+      const st={on:true,recovery:true};
+      const p=await open(browser,st);
+      await turn(p,'I want to discuss the disagreement.');
+      await turn(p,'I want to discuss the disagreement, not physical sensations.');
+      await turn(p,'My colleague called this morning.');
+      const complaint="You're not asking me useful questions.";
+      const prior=await lastSrc(p);
+      // Consent is granted only for the next turn, and the fake provider is
+      // made to echo either the complaint itself or the last local reply.
+      await p.evaluate(()=>document.querySelector('#srcmodelyes').click());
+      const sentBefore=posts(st).length;
+      st.reply={status:200,body:{version:2,identityVersion:'source-identity-1',conversationRevision:'conversation-recovery-1',
+        requestId:'550e8400-e29b-41d4-a716-446655440000',text:previous?prior.q:complaint,act:'complain',left:41}};
+      const before=await p.evaluate(()=>SRC_MODEL.reasons.echo_hold||0);
+      await turn(p,complaint);
+      const result=await p.evaluate(n=>{
+        const u=srcLatestUserTurn(),row=SRC_CHAT[SRC_CHAT.length-1],state=SRC_JOURNAL_PLANS.get(u);
+        return {key:row.key,q:row.q,mq:!!row.mq,mp:!!row.mp,echo:(SRC_MODEL.reasons.echo_hold||0)>n,
+          plan:!!(state&&state.plan.bodyDeclined&&state.plan.eventKnown&&state.plan.move==='repair'),
+          valid:srcLineOk(row.q,srcTalkCtx())};
+      },before);
+      const sent=posts(st).slice(sentBefore);
+      checks.push({previous,result,pass:result.key==='say|dialogue'&&result.plan&&result.echo&&result.valid&&
+        /^I missed your request\.(?: What happened next\?)?$/.test(result.q)&&!result.mq&&!result.mp&&
+        sent.length===1&&sent[0].body.act==='complain'&&sent[0].body.recent.length===0&&p.errs.length===0});
+      await p.cx.close();
+    }
+    ok(checks.length===2&&checks.every(x=>x.pass),'both negotiated echoes retain the locally vetted process repair, no retry or implicit history: '+JSON.stringify(checks));
+  }
+
   await browser.close();
   console.log('\n' + (n - fails.length) + ' passed, ' + fails.length + ' failed');
   process.exit(fails.length ? 1 : 0);
