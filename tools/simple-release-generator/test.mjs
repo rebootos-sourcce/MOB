@@ -77,6 +77,7 @@ click('pair-undo');check('undo restores prior pair',JSON.stringify(harness.pract
 el('pair-number').value='51';change('pair-number');save();check('invalid address cannot modify card',JSON.stringify(harness.practice())===JSON.stringify(p));
 el('pair-number').value='1';change('pair-number');el('pair-number').value='2';el('pair-release').value='that I have another synthetic thought.';save();check('stale selection cannot modify another pair',JSON.stringify(harness.practice())===JSON.stringify(p));
 click('pair-close');check('editor closes',!el('pair-editor').open);
+check('undo button does not submit edit form',html.includes('<button type="button" id="pair-undo"'));
 
 
 
@@ -113,6 +114,21 @@ check('Escape cancels request',pendingRepairs[3].signal.aborted&&!el('pair-sugge
 pendingRepairs[3].resolve({side:1,index:48,release:'that I accept a canceled result.',reframe:'I know this must be ignored.'});
 await fourthRepair;
 check('canceled Escape response ignored',el('pair-release').value===p.sections[1].statements[48]&&el('pair-reframe').value===p.sections[3].statements[48]);
+const fifthRepair=click('pair-suggest');
+el('pair-release').value='that I manually correct this release.';
+el('pair-release').handlers.input({});
+check('typing release cancels pending suggestion',pendingRepairs[4].signal.aborted&&!el('pair-suggest').disabled);
+pendingRepairs[4].resolve({side:1,index:48,release:'that I use stale generated text.',reframe:'I know stale results should not apply.'});
+await fifthRepair;
+check('late response preserves manually typed release',el('pair-release').value==='that I manually correct this release.');
+const sixthRepair=click('pair-suggest');
+el('pair-reframe').value='I know I can choose a grounded response.';
+el('pair-reframe').handlers.input({});
+check('typing reframe cancels pending suggestion',pendingRepairs[5].signal.aborted&&!el('pair-suggest').disabled);
+pendingRepairs[5].resolve({side:1,index:48,release:'that I use stale generated text.',reframe:'I know stale results should not apply.'});
+await sixthRepair;
+check('late response preserves manually typed reframe',el('pair-reframe').value==='I know I can choose a grounded response.');
+
 
 const doc={schema:'tula.release-pattern',version:'1.0',input:story,title:a.title,coreStory:a.coreStory,centralLimitingBelief:a.centralBelief,releasePrompt:C.STEM,createdAt:'2026-12-08T00:00:00Z',analysis:{...a,reviewId:'private-receipt'},sections:p.sections};
 let raw=null,writes=0,failWrite=false,localId=0;
