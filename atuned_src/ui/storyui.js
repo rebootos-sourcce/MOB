@@ -4336,6 +4336,15 @@ function srcJournalFallback(plan,turn,said){
  if(plan.move==='explore'&&plan.reason==='invite_event'&&!invited)line='What happened?';
  else if(plan.move==='repair'&&srcRecoveryProcessAct(text)){
   line=plan.eventKnown||invited?'I missed your request.':'I missed your request. What happened?';
+  // Only explicit feedback requesting useful questions warrants another
+  // question here. Keep a verified-event boundary and never repeat a
+  // previous next-event inquiry. The composite must pass Stage 5.
+  var requestsQuestions=/^you(?:'re| are) not asking me (?:any )?(?:useful|important|relevant) questions[.!?]*$/i.test(text.trim().replace(/[‘’]/g,"'"));
+  var nextAsked=(said||[]).some(function(s){return /\b(?:what happened next|and then what happened|what happened after that)\s*(?:[.!?]|$)/i.test(s);});
+  if(plan.goal==='story'&&plan.eventKnown&&requestsQuestions&&!nextAsked){
+   var repair='I missed your request. What happened next?';
+   if(srcJournalReplyAllowed(repair,plan)&&srcLineOk(repair,srcTalkCtx()))line=repair;
+  }
  }else return null;
  // Never circumvent Stage 5; if the line is held, retain silence.
  return {line:srcJournalReplyAllowed(line,plan)&&srcLineOk(line,srcTalkCtx())?line:''};

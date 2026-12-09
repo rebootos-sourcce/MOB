@@ -1045,6 +1045,36 @@ const said = p => p.evaluate(() => window.__st.slice());
     await p.cx.close();
   }
 
+
+  console.log('\n=== R027 Journal repair with actual validator and committed turns ===');
+  {
+    const st={on:false};
+    const p=await open(browser,st);
+    await turn(p,'I want to discuss the disagreement.');
+    await turn(p,'I want to discuss the disagreement, not physical sensations.');
+    await turn(p,'My colleague called this morning.');
+    await turn(p,"You're not asking me useful questions.");
+    const result=await p.evaluate(()=>{
+      const u=srcLatestUserTurn(),state=SRC_JOURNAL_PLANS.get(u),plan=state&&state.plan;
+      if(!plan)return {plan:false};
+      const fresh=srcJournalFallback(plan,{move:'listen'},['What happened?']);
+      const repeated=srcJournalFallback(plan,{move:'listen'},['What happened?','What happened next?']);
+      const row=SRC_CHAT[SRC_CHAT.length-1],said=srcSaidBefore();
+      const priorNext=said.some(s=>/\b(?:what happened next|and then what happened|what happened after that)\s*(?:[.!?]|$)/i.test(s));
+      return {plan:plan.eventKnown&&plan.bodyDeclined&&plan.move==='repair',
+        fresh:fresh&&fresh.line,repeated:repeated&&repeated.line,actual:row.q,
+        expected:priorNext?'I missed your request.':'I missed your request. What happened next?',
+        safe:srcLineOk('I missed your request. What happened next?',srcTalkCtx())&&
+          !srcJournalReplyAllowed('Where do you feel it?',plan)&&
+          !srcVetLine('Why did that happen?',srcTalkCtx()).ok};
+    });
+    ok(result.plan&&result.safe&&result.fresh==='I missed your request. What happened next?'&&
+      result.repeated==='I missed your request.','actual Stage 5 accepts useful repair, preserves body refusal and prevents repeated question: '+JSON.stringify(result));
+    ok(result.actual===result.expected&&posts(st).length===0&&p.errs.length===0,
+      'committed offline complaint follows the verified event without new egress: '+JSON.stringify(result));
+    await p.cx.close();
+  }
+
   await browser.close();
   console.log('\n' + (n - fails.length) + ' passed, ' + fails.length + ' failed');
   process.exit(fails.length ? 1 : 0);
