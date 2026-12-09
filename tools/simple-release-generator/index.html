@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="color-scheme" content="dark light">
-  <title>ATÜNED · Simple Release Generator</title>
+  <title>ATÜNED · Release</title>
   <style>
     :root{--paper:#fff;--canvas:#f3f6f7;--ink:#15242b;--muted:#60717a;--line:#d8e1e5;--violet:#5e61f2;--wash:#e9ebff;--mint:#b8f4d7;font:17px/1.62 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--canvas)}
     *{box-sizing:border-box}body{margin:0}button,textarea{font:inherit}main{width:min(1080px,calc(100% - 32px));margin:auto;padding:28px 0 110px}.brand{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:850;letter-spacing:.18em;text-transform:uppercase}.brand-mark{width:12px;height:12px;border-radius:3px;background:var(--violet)}.hero{padding:68px 0 34px}.kicker{margin:0 0 14px;color:var(--violet);font-size:12px;font-weight:850;letter-spacing:.16em;text-transform:uppercase}h1{max-width:810px;margin:0;font-size:clamp(49px,8vw,91px);font-weight:780;letter-spacing:-.075em;line-height:.96}.sub{max-width:670px;margin:22px 0 0;color:var(--muted);font-size:18px}.composer{overflow:hidden;border:1px solid #cbd7dc;border-radius:17px;background:var(--paper)}.composer:focus-within{outline:3px solid #9698ff;outline-offset:3px}textarea{display:block;width:100%;min-height:165px;padding:25px;border:0;outline:0;resize:vertical;background:transparent;color:var(--ink)}textarea::placeholder{color:#829098}.composer-actions,.result-actions{display:flex;justify-content:flex-end;gap:8px;padding:0 19px 19px}button{cursor:pointer;border:0;border-radius:9px;padding:12px 23px;background:var(--violet);color:white;font-size:15px;font-weight:740}button:hover{background:#4a4ed4}button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}.text-button{padding:9px 12px;background:transparent;color:#3c4c54}.text-button:hover{background:var(--wash);color:#3438aa}.status{min-height:28px;margin:14px 3px;color:var(--muted)}.result{margin-top:38px}.story-card{padding:30px 34px;border:1px solid var(--line);border-radius:16px 16px 0 0;background:var(--paper)}.result-actions{padding:0 0 20px}.meta{color:var(--violet);font-size:12px;font-weight:850;letter-spacing:.14em;text-transform:uppercase}.story-card h2{margin:9px 0 17px;font-size:clamp(28px,4vw,43px);letter-spacing:-.052em;line-height:1.08}.story-card p{max-width:850px;margin:12px 0}.belief{max-width:870px;margin-top:22px;padding:18px 21px;border-left:4px solid var(--violet);background:var(--wash);font-weight:650}.reading{padding:38px clamp(20px,5vw,64px) 64px;border:1px solid var(--line);border-top:0;border-radius:0 0 16px 16px;background:var(--paper)}.major{margin:20px 0 15px;font-size:32px;letter-spacing:-.05em}.prompt{max-width:810px;margin:0 0 49px;padding:22px 25px;border-left:4px solid var(--violet);background:var(--wash);font-size:21px;font-weight:720}.channel{max-width:840px;margin:0 0 60px}.channel h3{margin:0 0 18px;padding-top:27px;border-top:2px solid var(--ink);font-size:20px;letter-spacing:-.025em}.channel ol{margin:0;padding-left:38px}.channel li{padding:7px 5px;border-bottom:1px solid #edf1f2;line-height:1.65}.channel li::marker{color:#6266d9;font-size:13px;font-weight:800}.phase{display:inline-block;margin:24px 0 8px;padding:4px 9px;border-radius:5px;background:#eef1f2;color:#52636b;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}.note{margin:30px 0 0;color:var(--muted);font-size:13px}@media(max-width:680px){main{width:min(100% - 24px,1080px);padding-top:20px}.hero{padding:52px 0 28px}.story-card,.reading{padding-left:20px;padding-right:20px}textarea{padding:19px}.prompt{font-size:18px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}@media print{body{background:#fff}.brand,.hero,.composer,.status,.result-actions,.note{display:none!important}main{width:100%;padding:0}.story-card,.reading{border:0;padding:0}.channel{break-before:auto}.channel h3{break-after:avoid}.channel li{break-inside:avoid}.prompt,.belief{background:none;border-left:0;padding-left:0}}
@@ -71,22 +71,73 @@
 <style id="marin-option-style">
 .marin-option{margin:16px 0}.marin-option>summary{cursor:pointer;min-height:44px;font-weight:650;display:flex;flex-wrap:wrap;gap:10px;align-items:center}.marin-option>summary:focus-visible,.marin-option :is(button,select,input):focus-visible{outline:3px solid var(--signal);outline-offset:2px}.marin-controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(125px,.6fr) auto;align-items:end;gap:12px;margin:12px 0}.marin-controls label{display:grid;gap:6px;color:var(--muted);font-size:13px}.marin-controls select,.marin-controls input{min-width:0;width:100%;min-height:44px;background:var(--canvas);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit}.marin-option ol{padding-left:25px;margin:18px 0}.marin-option li{border-bottom:1px solid var(--line);padding:7px 0}@media(max-width:680px){.marin-controls{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#marin-prepare{grid-column:1/-1}}@media print{.marin-option{display:none!important}}
 </style>
+<style id="release-simplified-responsive">
+/* Product-owner-approved clean Generate surface. Feature capability first; OS only for keyboard/safe-area differences. */
+.hero{display:block;max-width:100%;padding:clamp(35px,5.5vw,76px) 0 29px}
+.hero h1{max-width:930px;font-size:clamp(52px,7.6vw,100px);line-height:.98;letter-spacing:-.07em}
+.composer{margin-top:0;border-radius:17px}
+.composer-actions{justify-content:flex-end;gap:10px;padding:0 20px 20px}
+#story{display:block;width:100%;min-height:170px;max-width:100%;font-size:17px;line-height:1.55;resize:vertical}
+#story::placeholder{color:var(--muted)}
+.generate-button{min-width:175px;min-height:54px;border-radius:12px;font-size:16px}
+.generate-button::after{content:none}
+#handoff{display:none!important}
+#status:empty{display:none}
+#status:not(:empty){margin:16px 4px;max-width:900px}
+.brand-version,.kicker,.sub,.input-note,.engine-line{display:none!important}
+body{overflow-x:hidden}
+@media(max-width:680px){
+ html{scroll-padding-top:16px}
+ main{width:100%;max-width:100%;padding:0 max(16px,env(safe-area-inset-right)) calc(48px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+ .brand{padding-top:max(16px,env(safe-area-inset-top));gap:12px}
+ .brand-left{font-size:11px;letter-spacing:.09em}
+ .brand-end{gap:6px}
+ .brand-end button{min-height:44px;min-width:44px;padding:8px 10px}
+ .hero{display:block;padding:38px 0 25px}
+ .hero h1{font-size:clamp(42px,12.4vw,66px);line-height:.99;letter-spacing:-.067em}
+ .composer{border-radius:15px;overflow:hidden}
+ #story{min-height:210px;padding:19px 18px;font-size:16px;line-height:1.5}
+ .composer-actions{padding:0 12px 12px;display:block}
+ .generate-button{width:100%;min-height:54px;font-size:16px;border-radius:11px}
+ .reading-tools{display:block;position:static;max-width:100%;padding:10px}
+ .chapter-links{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .chapter-link{min-width:0;font-size:11px}
+ .tool-actions{display:flex;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;justify-content:flex-start;padding:8px 0 2px}
+ .tool-actions button{flex-shrink:0}
+ .story-card{grid-template-columns:minmax(0,1fr);gap:12px;padding:23px 18px}
+ .story-card .belief{margin:8px 0 0}
+ .reading{padding:28px 18px 50px}
+ .channel{padding-left:25px;margin-bottom:55px}
+ .channel::before{left:10px}
+ .channel ol{padding-left:23px}
+ .panel,.practice-progress{max-width:100%;min-width:0}
+ .progress-controls{grid-template-columns:repeat(2,minmax(0,1fr))}
+ dialog{max-width:calc(100vw - 20px);max-height:calc(100dvh - 32px)}
+ input,select,textarea{font-size:16px}
+}
+@media(max-width:375px){
+ .hero h1{font-size:clamp(40px,12vw,48px)}
+ main{padding-inline:max(12px,env(safe-area-inset-left))}
+ .chapter-link{padding:8px 6px}
+ .brand-end button{padding-inline:6px}
+}
+html[data-platform="ios"] #story{-webkit-appearance:none;border-radius:0}
+html[data-platform="ios"] body{-webkit-text-size-adjust:100%}
+html[data-platform="android"] #story{touch-action:pan-y}
+@media(prefers-reduced-motion:reduce){.hero,.result{animation:none!important}html{scroll-behavior:auto}}
+</style>
 </head>
 <body>
 <main>
-  <div class="brand"><span class="brand-left"><span class="brand-mark"></span>ATÜNED / RELEASE</span><span class="brand-end"><span class="brand-version">Demo 04</span><button type="button" id="library-open" class="text-button">Library</button><button type="button" id="theme" class="text-button" aria-label="Switch light or dark mode">◐</button></span></div>
-  <header class="hero">
-    <div><p class="kicker">Simple Release Generator</p><h1>What are you<br>holding?</h1></div>
-    <p class="sub">Describe what happened, how it feels, and what it has come to mean to you.<svg class="harmonic" viewBox="0 0 300 48" aria-hidden="true"><path d="M0 24 Q38 24 75 10 T150 24 T225 38 T300 24"/><path d="M0 24 Q38 24 75 16 T150 24 T225 32 T300 24"/><path d="M0 24 Q38 24 75 32 T150 24 T225 16 T300 24"/></svg></p>
-  </header>
+  <div class="brand"><span class="brand-left"><span class="brand-mark"></span>ATÜNED</span><span class="brand-end"><button type="button" id="library-open" class="text-button">Library</button><button type="button" id="theme" class="text-button" aria-label="Switch light or dark mode">◐</button></span></div>
+  <header class="hero"><h1>What are you<br>holding?</h1></header>
   <form id="form" class="composer">
     <label for="story" class="sr-only">Story or limiting belief</label>
-    <textarea id="story" maxlength="6000" required placeholder="Example: I am angry because my family blames me for everything."></textarea>
+    <textarea id="story" maxlength="6000" required placeholder="Write what you want to release…" autocapitalize="sentences" enterkeyhint="done" spellcheck="true"></textarea>
     <label id="provider-consent-row" class="consent" hidden><input id="provider-consent" type="checkbox"> I agree to send my story, confirmed interpretation and any requested pair context to the connected AI service when I choose an AI action. Nothing is sent without choosing that action.</label>
-    <div class="composer-actions"><span class="input-note">ONE STORY · ONE IMPRESSION</span><button class="generate-button" id="generate" type="submit">Discover</button></div>
+    <div class="composer-actions"><button class="generate-button" id="generate" type="submit">Generate</button></div>
   </form>
-  <div class="engine-line"><span id="engine-state">Checking connection…</span><button type="button" id="example" class="text-button">Try a sample</button></div>
-  <section id="handoff" class="panel" hidden><h2 id="handoff-title">Bring in an interpretation</h2><p id="handoff-note" class="subtle"></p><button id="prompt-copy" type="button">Copy AI request</button><label for="paste" class="field-label">Paste the returned JSON</label><textarea id="paste" rows="4" maxlength="500000" spellcheck="false"></textarea><button id="import" type="button">Import</button></section>
+  <section id="handoff" hidden aria-hidden="true"></section>
   <section id="review" class="panel" hidden><span class="meta">01 / RECOGNIZE</span><h2 id="review-heading">Does this reflect your experience?</h2><p id="support-guidance" class="subtle" role="status" aria-live="polite" hidden></p><label id="review-title-label" class="field-label" for="review-title">Impression</label><input id="review-title" maxlength="250"><label id="review-core-label" class="field-label" for="review-core">Core story</label><textarea id="review-core" maxlength="2500"></textarea><label id="review-belief-label" class="field-label" for="review-belief">Possible limiting belief</label><textarea id="review-belief" maxlength="2500"></textarea><details id="review-details"><summary>Details and reported evidence</summary><div id="evidence"></div></details><label id="review-consent" class="consent"><input id="confirm" type="checkbox"> This interpretation reflects what I want to explore.</label><button id="create" type="button" disabled>Generate practice</button></section>
   <p id="status" class="status" role="status" aria-live="polite"></p>
   <section id="result" class="result" hidden>
@@ -199,6 +250,10 @@ root.ATUNED={STEM,LABELS,fields,schema,practiceSchema,review,validate,audit,repl
 </script>
 <script>
 'use strict';
+const platformName=String(navigator.userAgentData?.platform||navigator.platform||'').toLowerCase();
+const agentName=String(navigator.userAgent||'').toLowerCase();
+const ios=/iphone|ipad|ipod/.test(agentName)||(/mac/.test(platformName)&&navigator.maxTouchPoints>1);
+document.documentElement.dataset.platform=ios?'ios':/android/.test(agentName)||/android/.test(platformName)?'android':'other';
 const C=ATUNED,$=id=>document.getElementById(id);let live=false,story='',analysis=null,stage='',practice=null,artifact=null,epoch=0,busy=false,previousEdit=null,pairAddress=null,progress=C.emptyProgress(),savedId=null,savedRevision=null,marinPlan=null;
 const phases=C.arcPhases.map(p=>[p.release,p.from-1]),truthPhases=C.arcPhases.map(p=>[p.reframe,p.from-1]);
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -206,17 +261,36 @@ const status=(s,error=false)=>{$('status').textContent=s;$('status').className='
 function element(parent,tag,text,cls){let e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;parent.append(e);return e}
 function show(id){$(id).hidden=false}function hide(id){$(id).hidden=true}function focus(id){const target=$(id),heading=target.querySelector('h2')||target;heading.tabIndex=-1;target.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});heading.focus({preventScroll:true})}
 async function post(url,data,signal){if(!$('provider-consent').checked)throw Error('Confirm AI story sharing before making a request.');let r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,providerConsent:true}),signal});let j=await r.json();if(!r.ok)throw Error(j.error||'Request failed.');return j}
-async function check(){if(location.protocol!=='file:'){try{let r=await fetch('/api/status',{cache:'no-store'}),j=await r.json();live=r.ok&&j.configured===true}catch{}}$('engine-state').textContent=live?'AI engine connected · consent required before requests':'Standalone mode · AI response import';$('provider-consent-row').hidden=!live;if(!live)$('provider-consent').checked=false;}check();
+async function check(){if(location.protocol!=='file:'){try{const r=await fetch('/api/status',{cache:'no-store'});const j=await r.json();live=r.ok&&j.configured===true}catch{live=false}}$('provider-consent-row').hidden=!live;if(!live)$('provider-consent').checked=false;}check();
 let flowController=null;function abortFlow(){const current=flowController;flowController=null;if(current)current.abort()}
 function reset(){clearMarin();abortFlow();cancelRepair();previousEdit=null;pairAddress=null;progress=C.emptyProgress();savedId=null;savedRevision=null;if($('pair-editor').open)$('pair-editor').close();epoch++;busy=false;analysis=null;practice=null;artifact=null;stage='';for(let id of ['handoff','review','result'])hide(id);$('confirm').checked=false;$('create').disabled=true;$('generate').disabled=false;status('')}
-function handoff(kind){stage=kind;show('handoff');$('paste').value='';$('handoff-title').textContent=kind==='analysis'?'Bring in an interpretation':'Bring in your practice';$('handoff-note').textContent='Copy the request into your AI chat, then paste its JSON response here. Review the content before use.';focus('handoff')}
-function promptText(){const a=stage==='analysis';return (a?C.analysisPrompt:C.generationPrompt)+'\nReturn valid JSON only, matching this schema:\n'+JSON.stringify(a?C.schema:C.practiceSchema)+'\nInput data:\n'+JSON.stringify(a?{story}:{story,analysis})}
 function review(a){analysis=C.review(a,story);hide('handoff');show('review');const support=a.status==='support';$('review-heading').textContent=support?'Support before practice':'Does this reflect your experience?';$('support-guidance').textContent=support?a.coreStory:'';$('support-guidance').hidden=!support;for(const id of ['review-title-label','review-title','review-core-label','review-core','review-belief-label','review-belief','review-details','review-consent','create'])$(id).hidden=support;$('review-title').value=a.title;$('review-core').value=a.coreStory;$('review-belief').value=a.centralBelief;const d=$('evidence');d.replaceChildren();if(!support){for(let k of C.fields.slice(3)){element(d,'p',k+': '+(a[k]||'Not supplied'))}for(let e of a.evidence)element(d,'p','Reported: “'+e+'”')}$('confirm').checked=false;$('confirm').disabled=support;$('create').disabled=true;status(support?'Practice generation is unavailable for this support response.':'Review the proposed impression. You can edit it before continuing.');focus('review')}
-$('form').addEventListener('submit',async e=>{e.preventDefault();if(live&&!$('provider-consent').checked){status('Confirm AI story sharing before using Discover.',true);$('provider-consent').focus();return}reset();story=$('story').value.trim();if(story.length<4)return;const run=epoch;if(!live){handoff('analysis');return}const controller=new AbortController();flowController=controller;busy=true;$('generate').disabled=true;status('Reading your story…');try{const a=await post('/api/analyze',{story},controller.signal);if(run===epoch&&flowController===controller)review(a)}catch(e){if(run===epoch&&flowController===controller&&e.name!=='AbortError'){status(e.message,true);handoff('analysis')}}finally{if(flowController===controller){flowController=null;if(run===epoch){busy=false;$('generate').disabled=false}}}});
+$('form').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const submitted=$('story').value.trim();
+ if(submitted.length<4){status('Write what you want to release.',true);return}
+ if(!live){reset();story=submitted;status('AI generation is not connected to this preview yet.',true);return}
+ if(!$('provider-consent').checked){status('Confirm AI story sharing to generate.',true);$('provider-consent').focus();return}
+ reset();story=submitted;
+ const run=epoch,controller=new AbortController();
+ flowController=controller;busy=true;$('generate').disabled=true;
+ status('Generating…');
+ try{
+  const a=await post('/api/analyze',{story},controller.signal);
+  if(run!==epoch||flowController!==controller)return;
+  analysis=C.review(a,story);
+  if(analysis.status==='support'){status(analysis.coreStory||'This needs direct support before generating a practice.',true);return}
+  // The Generate action requests an editable draft, never a clinically verified result.
+  const p=await post('/api/generate',{story,analysis,confirmed:true},controller.signal);
+  if(run===epoch&&flowController===controller)render(C.validate(p),'Generated draft');
+ }catch(error){
+  if(run===epoch&&flowController===controller&&error.name!=='AbortError')status(error.message||'Generation failed. Please try again.',true)
+ }finally{
+  if(flowController===controller){flowController=null;if(run===epoch){busy=false;$('generate').disabled=false}}
+ }
+});
 $('story').addEventListener('input',()=>{$('provider-consent').checked=false;reset()});$('confirm').addEventListener('change',()=>{$('create').disabled=!$('confirm').checked||busy});for(let id of ['review-title','review-core','review-belief'])$(id).addEventListener('input',()=>{abortFlow();epoch++;busy=false;$('confirm').checked=false;$('create').disabled=true;hide('handoff');hide('result');practice=null;artifact=null});
-$('create').addEventListener('click',async()=>{if(!analysis||analysis.status!=='review'||!$('confirm').checked||busy)return;analysis={...analysis,title:$('review-title').value.trim(),coreStory:$('review-core').value.trim(),centralBelief:$('review-belief').value.trim()};try{C.review(analysis,story)}catch(e){status(e.message,true);return}if(live&&!$('provider-consent').checked){status('Confirm AI story sharing before generating.',true);$('provider-consent').focus();return}const run=++epoch;if(!live){handoff('practice');return}const controller=new AbortController();flowController=controller;busy=true;$('create').disabled=true;status('Building the four practice sequences…');try{const p=await post('/api/generate',{story,analysis,confirmed:true},controller.signal);if(run===epoch&&flowController===controller)render(C.validate(p),'AI-generated')}catch(e){if(run===epoch&&flowController===controller&&e.name!=='AbortError'){status(e.message,true);handoff('practice')}}finally{if(flowController===controller){flowController=null;if(run===epoch){busy=false;$('create').disabled=!$('confirm').checked}}}});
-$('prompt-copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(promptText());status('AI request copied.')}catch{$('paste').value=promptText();$('paste').select();status('Copy the selected request; replace it with the AI response.')}});
-$('import').addEventListener('click',()=>{try{let x=C.parse($('paste').value);if(stage==='analysis')review(x);else if(stage==='practice'&&analysis&&$('confirm').checked)render(C.validate(x),'Imported AI response');else throw Error('Confirm the impression first.')}catch(e){status(e.message,true)}});
+$('create').addEventListener('click',async()=>{if(!analysis||analysis.status!=='review'||!$('confirm').checked||busy)return;analysis={...analysis,title:$('review-title').value.trim(),coreStory:$('review-core').value.trim(),centralBelief:$('review-belief').value.trim()};try{C.review(analysis,story)}catch(e){status(e.message,true);return}if(live&&!$('provider-consent').checked){status('Confirm AI story sharing before generating.',true);$('provider-consent').focus();return}const run=++epoch;if(!live){status('AI generation is not connected to this preview yet.',true);return}const controller=new AbortController();flowController=controller;busy=true;$('create').disabled=true;status('Building the four practice sequences…');try{const p=await post('/api/generate',{story,analysis,confirmed:true},controller.signal);if(run===epoch&&flowController===controller)render(C.validate(p),'AI-generated')}catch(e){if(run===epoch&&flowController===controller&&e.name!=='AbortError'){status(e.message,true)}}finally{if(flowController===controller){flowController=null;if(run===epoch){busy=false;$('create').disabled=!$('confirm').checked}}}});
 function makeArtifact(source){const {reviewId,...exportAnalysis}=analysis;return {schema:'tula.release-pattern',version:'1.0',generatorVersion:'ATUNED-demo-04',createdAt:new Date().toISOString(),input:story,domain:'contextual',title:analysis.title,coreStory:analysis.coreStory,centralLimitingBelief:analysis.centralBelief,releasePrompt:C.STEM,sections:practice.sections,analysis:exportAnalysis,source,reviewStatus:'draft-for-practice-review'}}
 function render(p,source,editing=false){let prior=editing?artifact:null;practice=C.validate(p);clearMarin();artifact=makeArtifact(source);if(prior){artifact.createdAt=prior.createdAt;artifact.editedAt=new Date().toISOString();artifact.revision=(prior.revision||1)+1;}else {previousEdit=null;progress=C.emptyProgress();savedId=null;savedRevision=null;}if(editing)progress=C.emptyProgress();hide('handoff');const h=$('story-card'),r=$('reading');h.replaceChildren();r.replaceChildren();readingLine=null;element(h,'div',source+' / 200 statements','meta');element(h,'h2',analysis.title,'result-heading');element(h,'p',analysis.coreStory);element(h,'div',analysis.centralBelief,'belief');element(r,'p','Review the statements. Skip anything that does not reflect your experience.','practice-note');practice.sections.forEach((sec,i)=>{if(i===0||i===2)element(r,'h2',i===0?'RELEASE':'REFRAME','major');const el=element(r,'section','','channel');el.id='channel-'+i;element(el,'span','0'+(i+1),'channel-index');element(el,'h3',sec.label);element(el,'p',i<2?C.STEM:'I know that I am… / I know…','prompt');let ol=element(el,'ol','');sec.statements.forEach((line,n)=>{let li=element(ol,'li','');let phase=(i<2?phases:truthPhases).find(x=>x[1]===n);if(phase){li.className='phase-start';element(li,'span',phase[0],'phase-label')}element(li,'span',line,'line-text')})});show('result');status('200 statements · structure verified · '+(C.audit(practice).findings.length?'check similar statements · ':'')+'review before use');syncProgress();if(editing)saveMessage('Practice changed. Progress reset; save again to update your library.');else saveMessage('');if(!editing)focus('result');updateReadingState()}
 function library(){return C.createLibrary(window.localStorage,{makeId:()=>window.crypto?.randomUUID?.()||('local-'+Date.now()+'-'+Math.random().toString(36).slice(2))})}
@@ -290,5 +364,4 @@ $('download').addEventListener('click',()=>download(exportHTML(),'html','text/ht
 $('theme').addEventListener('click',()=>{document.documentElement.dataset.theme=document.documentElement.dataset.theme==='light'?'dark':'light';syncThemeToggle()});
 syncThemeToggle();
 let readingLine=null;function updateReadingState(){const result=$('result');if(result.hidden)return;const start=result.offsetTop,end=Math.max(start+1,result.offsetTop+result.offsetHeight-innerHeight);$('reading-progress').firstElementChild.style.transform='scaleX('+Math.min(1,Math.max(0,(scrollY-start)/(end-start)))+')';const chapters=document.querySelectorAll('.channel'),links=document.querySelectorAll('.chapter-link');if(!chapters.length)return;const sightline=Math.min(innerHeight*.42,320);let n=0;chapters.forEach((section,i)=>{if(section.getBoundingClientRect().top<=sightline)n=i});const lines=chapters[n].querySelectorAll('ol > li');let lo=0,hi=lines.length;while(lo<hi){const mid=(lo+hi)>>1;if(lines[mid].getBoundingClientRect().top<=sightline)lo=mid+1;else hi=mid}const current=Math.min(lines.length-1,Math.max(0,lo-1));links.forEach((link,i)=>{link.classList.toggle('is-active',n===i);if(i===n)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current')});const nextLine=lines[current];if(readingLine!==nextLine){if(readingLine){readingLine.classList.remove('is-current');readingLine.removeAttribute('aria-current')}readingLine=nextLine||null;if(readingLine){readingLine.classList.add('is-current');readingLine.setAttribute('aria-current','location')}}document.querySelectorAll('.compass-bar').forEach((segment,i)=>segment.classList.toggle('is-active',i===n));$('reading-position').textContent='Reading · '+['Release left','Release right','Reframe left','Reframe right'][n]+' · '+(current+1)+' / 50'}let readingFrame=0;window.addEventListener('scroll',()=>{if(readingFrame)return;readingFrame=requestAnimationFrame(()=>{readingFrame=0;updateReadingState()})},{passive:true});
-$('example').addEventListener('click',()=>{$('provider-consent').checked=false;reset();$('story').value='I feel uneasy when I share an idea in a meeting. I hold back because I expect to be dismissed.';story=$('story').value;review({title:'Holding back when I expect dismissal',coreStory:'You describe feeling uneasy when sharing ideas and holding back because you expect dismissal. One possible impression is that being heard depends on avoiding disagreement.',centralBelief:'I must hold back my ideas to avoid being dismissed.',trigger:'Sharing an idea in a meeting',emotion:'Uneasy',body:'',behavior:'Holding back',origin:'',intention:'Explore speaking with discernment',region:'',nerves:'',fetters:'',somaticTone:'',energeticSignature:'',evidence:['I feel uneasy','I hold back because I expect to be dismissed.'],status:'review'});status('Illustrative sample interpretation · not an AI-generated result.')});
 </script></body></html>
