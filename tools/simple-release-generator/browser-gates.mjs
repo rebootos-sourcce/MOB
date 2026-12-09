@@ -56,6 +56,21 @@ try{
       return {visible:!document.getElementById('result').hidden,count:document.querySelectorAll('.channel ol li').length};
     });
     check('sample confirmation and mock import show 200 statements',outcome.visible&&outcome.count===200);
+    check('render moves focus to new stage heading',await evalPage(function(){return document.activeElement?.tagName==='H2'}));
+    const changed=await evalPage(function(){
+      const first=()=>document.querySelector('#channel-0 ol li .line-text').textContent;
+      const original=first();
+      document.getElementById('edit-pair').click();
+      document.getElementById('pair-release').value='that I make a deliberate synthetic choice instead of rushing.';
+      document.getElementById('pair-reframe').value='I know I can make a deliberate synthetic choice with care.';
+      document.getElementById('pair-form').dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));
+      const edited=first();
+      document.getElementById('pair-undo').click();
+      const undone=first();
+      document.getElementById('pair-close').click();
+      return {edited,undone,original};
+    });
+    check('pair edits are deliberate and undo restores exact line',changed.edited!==changed.original&&changed.undone===changed.original);
     const beforeSave=await evalPage(function(){const field=document.querySelector('#progress-controls input');field.value='12';field.dispatchEvent(new Event('change',{bubbles:true}));return {progress:document.querySelector('.chapter-count').textContent,stored:localStorage.getItem(ATUNED.libraryKey)}});
     check('manual progress does not automatically save',beforeSave.progress==='12/50'&&beforeSave.stored===null);
     const portable=await evalPage(function(){const h=exportHTML();const m=h.match(/<script type="application\/json" id="tula-release-data">([\s\S]*?)<\/script>/);return {count:(h.match(/<li>/g)||[]).length,valid:!!m&&ATUNED.portableArtifact(JSON.parse(m[1])).sections.length===4}});
@@ -63,16 +78,37 @@ try{
     check('explicit save persists practice',await evalPage(function(){document.getElementById('save-practice').click();return !!localStorage.getItem(ATUNED.libraryKey)}));
     check('local library can open and resume',await evalPage(function(){document.getElementById('library-open').click();return document.getElementById('practice-library').open&&document.querySelector('#library-records button')?.textContent==='Resume'}));
     check('local library can close',await evalPage(function(){document.getElementById('library-close').click();return !document.getElementById('practice-library').open}));
+    check('saved practice resume restores manual progress',await evalPage(function(){
+      document.getElementById('library-open').click();
+      document.querySelector('#library-records button').click();
+      return !document.getElementById('practice-library').open&&document.getElementById('progress-total').textContent==='12 / 200';
+    }));
     check('theme announces pressed state',await evalPage(function(){const t=document.getElementById('theme');t.click();return t.getAttribute('aria-pressed')==='true'}));
     await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
     check('reduced motion is emulated',await evalPage(function(){return matchMedia('(prefers-reduced-motion: reduce)').matches}));
   }
   for(const [w,h] of [[1440,900],[768,1024],[390,844],[320,700]]){
-    await viewport(w,h);await new Promise(r=>setTimeout(r,90));
-    const layout=await evalPage(function(){const c=document.querySelector('.reading-compass');return {width:innerWidth,content:document.documentElement.scrollWidth,visible:c?getComputedStyle(c).display!=='none':false,position:c?getComputedStyle(c).position:null,parts:c?c.querySelectorAll('.compass-bar').length:0}});
-    check('no horizontal document overflow at '+w,layout.content<=layout.width+1);
-    if(!smoke){check('compass visibility correct at '+w,layout.visible===(w<=560));if(w<=560)check('mobile compass anchored and four-part at '+w,layout.position==='fixed'&&layout.parts===4)}
-    if(process.env.GATE_SCREENSHOTS){await mkdir(process.env.GATE_SCREENSHOTS,{recursive:true});const shot=await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});await writeFile(join(process.env.GATE_SCREENSHOTS,'synthetic-'+w+'x'+h+'.png'),Buffer.from(shot.data,'base64'))}
+    await viewport(w,h);
+    for(const theme of (smoke?['fixture']:['dark','light'])){
+      if(!smoke)await evalPage(theme==='light'
+        ?function(){if(document.documentElement.dataset.theme!=='light')document.getElementById('theme').click()}
+        :function(){if(document.documentElement.dataset.theme==='light')document.getElementById('theme').click()});
+      await new Promise(r=>setTimeout(r,90));
+      const layout=await evalPage(function(){
+        const c=document.querySelector('.reading-compass');
+        return {width:innerWidth,content:document.documentElement.scrollWidth,visible:c?getComputedStyle(c).display!=='none':false,position:c?getComputedStyle(c).position:null,parts:c?c.querySelectorAll('.compass-bar').length:0};
+      });
+      check('no horizontal overflow at '+w+' '+theme,layout.content<=layout.width+1);
+      if(!smoke){
+        check('compass visibility at '+w+' '+theme,layout.visible===(w<=560));
+        if(w<=560)check('compass fixed and four-part at '+w+' '+theme,layout.position==='fixed'&&layout.parts===4);
+      }
+      if(process.env.GATE_SCREENSHOTS){
+        await mkdir(process.env.GATE_SCREENSHOTS,{recursive:true});
+        const shot=await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});
+        await writeFile(join(process.env.GATE_SCREENSHOTS,'synthetic-'+theme+'-'+w+'x'+h+'.png'),Buffer.from(shot.data,'base64'));
+      }
+    }
   }
   check('no uncaught page script exceptions',uncaught.length===0);
   check('no provider POST requests',posts===0);
