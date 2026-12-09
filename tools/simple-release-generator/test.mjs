@@ -58,10 +58,14 @@ check('minor deficiency allowed for human review',C.assessReview({...scores,lang
 check('multiple deficiencies require revision',C.assessReview({...scores,languageQuality:1,distinctMeaning:1}).decision==='revise');
 assert.throws(()=>C.assessReview({}));check('incomplete assessment rejected',true);
 // Exercise actual editor handlers with injected DOM stubs, not a browser/layout test.
-const ui=html.slice(html.indexOf('function pairMessage('),html.indexOf('function exportHTML()'));
+const ui=html.slice(html.indexOf('let repairController=null;'),html.indexOf('function exportHTML()'));
 const nodes=new Map();
 function el(id){if(!nodes.has(id))nodes.set(id,{value:'',textContent:'',disabled:false,open:false,handlers:{},addEventListener(k,f){this.handlers[k]=f},showModal(){this.open=true},close(){this.open=false}});return nodes.get(id)}
-const harness=new Function('C','$','p','let practice=p,artifact={source:"synthetic",revision:1},previousEdit=null,pairAddress=null;\nfunction render(next,source,editing){practice=next;artifact={source,revision:artifact.revision+1};}\n'+ui+'\nreturn {practice:()=>practice,artifact:()=>artifact};')(C,el,p);
+const pendingRepairs=[];
+const mockRepairPost=(url,data,signal)=>new Promise((resolve,reject)=>pendingRepairs.push({url,data,signal,resolve,reject}));
+class MockAbortController{constructor(){this.signal={aborted:false}}abort(){this.signal.aborted=true}}
+const harness=new Function('C','$','p','story','post','AbortController',
+'let practice=p,artifact={source:"synthetic",revision:1},previousEdit=null,pairAddress=null,epoch=0,live=true,analysis={reviewId:"mock-receipt"};\nfunction render(next,source,editing){practice=next;artifact={source,revision:artifact.revision+1};}\n'+ui+'\nreturn {practice:()=>practice,artifact:()=>artifact};')(C,el,p,story,mockRepairPost,MockAbortController);
 const click=id=>el(id).handlers.click({});const change=id=>el(id).handlers.change({});const save=()=>el('pair-form').handlers.submit({preventDefault(){}});
 el('pair-side').value='1';el('pair-number').value='50';click('edit-pair');
 check('editor opens and reads the addressed pair',el('pair-editor').open&&el('pair-release').value===p.sections[1].statements[49]);
@@ -74,6 +78,41 @@ el('pair-number').value='51';change('pair-number');save();check('invalid address
 el('pair-number').value='1';change('pair-number');el('pair-number').value='2';el('pair-release').value='that I have another synthetic thought.';save();check('stale selection cannot modify another pair',JSON.stringify(harness.practice())===JSON.stringify(p));
 click('pair-close');check('editor closes',!el('pair-editor').open);
 
+
+
+// Deferred mock-response tests exercise editor state, not a real browser.
+el('pair-side').value='1';el('pair-number').value='50';click('edit-pair');
+const beforeSuggestion=harness.practice();
+const firstRepair=click('pair-suggest');
+check('repair request disables suggestion control',pendingRepairs.length===1&&el('pair-suggest').disabled&&!pendingRepairs[0].signal.aborted);
+click('pair-close');
+check('close aborts and reenables repair',pendingRepairs[0].signal.aborted&&!el('pair-suggest').disabled&&!el('pair-editor').open);
+click('edit-pair');
+const secondRepair=click('pair-suggest');
+check('reopened editor can request repair',pendingRepairs.length===2&&el('pair-suggest').disabled&&!pendingRepairs[1].signal.aborted);
+pendingRepairs[0].resolve({side:1,index:49,release:'that I accept a stale result.',reframe:'I know stale results should be ignored.'});
+await firstRepair;
+check('late closed response cannot unlock or replace newer request',el('pair-suggest').disabled&&el('pair-release').value===p.sections[1].statements[49]&&el('pair-reframe').value===p.sections[3].statements[49]);
+const proposedRelease='that I delay speaking when criticism feels possible.';
+const proposedReframe='I know I can choose how to respond when criticism is possible.';
+pendingRepairs[1].resolve({side:1,index:49,release:proposedRelease,reframe:proposedReframe});
+await secondRepair;
+check('proposal is not automatically committed',!el('pair-suggest').disabled&&el('pair-release').value===proposedRelease&&el('pair-reframe').value===proposedReframe&&harness.practice()===beforeSuggestion);
+check('proposal visibly asks for manual acceptance',el('pair-status').textContent.includes('select Save pair'));
+save();
+check('manual save commits only selected pair',harness.practice().sections[1].statements[49]===proposedRelease&&harness.practice().sections[3].statements[49]===proposedReframe&&harness.practice().sections[0].statements[0]===p.sections[0].statements[0]);
+const thirdRepair=click('pair-suggest');
+el('pair-number').value='49';change('pair-number');
+check('changing pair cancels request',pendingRepairs[2].signal.aborted&&!el('pair-suggest').disabled&&el('pair-release').value===p.sections[1].statements[48]);
+pendingRepairs[2].resolve({side:1,index:49,release:'that I overwrite the wrong pair.',reframe:'I know this should not happen.'});
+await thirdRepair;
+check('late response cannot overwrite new pair',el('pair-release').value===p.sections[1].statements[48]&&!el('pair-suggest').disabled);
+const fourthRepair=click('pair-suggest');
+el('pair-editor').handlers.cancel({});
+check('Escape cancels request',pendingRepairs[3].signal.aborted&&!el('pair-suggest').disabled);
+pendingRepairs[3].resolve({side:1,index:48,release:'that I accept a canceled result.',reframe:'I know this must be ignored.'});
+await fourthRepair;
+check('canceled Escape response ignored',el('pair-release').value===p.sections[1].statements[48]&&el('pair-reframe').value===p.sections[3].statements[48]);
 
 const doc={schema:'tula.release-pattern',version:'1.0',input:story,title:a.title,coreStory:a.coreStory,centralLimitingBelief:a.centralBelief,releasePrompt:C.STEM,createdAt:'2026-12-08T00:00:00Z',analysis:{...a,reviewId:'private-receipt'},sections:p.sections};
 let raw=null,writes=0,failWrite=false,localId=0;
