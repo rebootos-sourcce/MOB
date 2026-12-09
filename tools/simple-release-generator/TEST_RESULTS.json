@@ -850,5 +850,31 @@
     },
     "next": "Run native exact-head QA and current-app Chromium/mobile/accessibility; collect 50 actual synthetic story candidates for independent semantic review when authorized; no live provider, merge or deploy.",
     "ledgerCommit": "be9c9b7e3aa23f586c45b4edfec161c0cee39144"
+  },
+  "scopeCredentialAudit": {
+    "date": "2026-12-09",
+    "gate": "A5 — partial static hygiene only",
+    "status": "CODED AND NATIVE SELFTEST PASSED; independent privacy/security approval NOT RUN",
+    "sourceCommit": "bc58eb3fb5fe6d7d0355cbc45282cb9623c8493d",
+    "sourceBlob": "5f90a4cc30c53507c299671ae46add365c6cad49",
+    "testCommit": "68cee703af7a3092354bd972b5c63277ba351b52",
+    "testBlob": "20eb303c22d78fbd91b3ae87e396dec1a6f45e1c",
+    "qaManifestCommit": "94e85ecf5111d47ddf0869575928f196a577fb7b",
+    "qaRunnerBlob": "94baaef5e26df27172360f7a5b633a12b21670a9",
+    "readmeCommit": "9222aeff0341523cf9fa49b25bb4c095a028d403",
+    "nativeNode": "22.16.0",
+    "tests": {
+      "credentialAuditSynthetic": 6,
+      "runnerSynthetic": 10,
+      "allPassed": true
+    },
+    "checks": "A read-only set of common credential patterns was applied to the 35-file PR snapshot and six recent changed files through GitHub content fetch; no matches observed. 37 current changed file paths verified within scoped directory. Native CLI tested on exact hash-matched scanner/test blobs against synthetic temporary fixtures. Full branch checkout scan CLI unavailable in this environment.",
+    "limitations": [
+      "Signature patterns are not exhaustive",
+      "No full Git history scan",
+      "No PII or data-retention assurance",
+      "No authenticated runtime/privacy review",
+      "No production authorization"
+    ]
   }
 }
