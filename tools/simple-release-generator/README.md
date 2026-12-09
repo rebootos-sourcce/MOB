@@ -54,3 +54,19 @@ The QA runner now supports `--expect-head <40-char-SHA>`, and a mismatch fails t
 In connected mode, AI requests carry a strict `providerConsent:true` marker only after the explicit sharing checkbox is checked. Missing, false or string-valued consent is rejected by the localhost server with HTTP 403 before provider dispatch. This is not login/authentication or a durable consent audit; do not expose this local server to unauthenticated users. In support-only mode the service does not create or retain a practice receipt for the reported story. The offline/manual JSON import flow is unchanged.
 
 Synthetic test commands: `node tools/simple-release-generator/support-retention.test.mjs`, `node tools/simple-release-generator/server-cancellation.test.mjs`, and `node tools/simple-release-generator/provider-consent-ui.test.mjs`.
+
+## Cloudflare Pages test-only build
+
+**Deployment guide:** [CLOUDFLARE_PREVIEW_RUNBOOK.md](./CLOUDFLARE_PREVIEW_RUNBOOK.md). The user connects the GitHub branch to a **separate test-only** Cloudflare Pages project; do not modify the current production ATÜNED/Attention Studio site. Cloudflare Pages cannot execute the loopback-only \`server.mjs\`: this is an **offline/manual-import UI preview**, not an AI-enabled Alpha.
+
+Cloudflare build settings when the root directory is the MOB repository root:
+
+- **Framework:** None.
+- **Branch (dedicated test-only Pages project):** \`release/simple-generator-demo-mvp-20261208\`.
+- **Build command:** \`node tools/simple-release-generator/build-cloudflare-preview.mjs\`
+- **Build output directory:** \`tools/simple-release-generator/.cloudflare-preview\`
+- **Environment:** no provider credentials or live-provider switch.
+
+The builder emits only five static files, script-hash CSP headers, noindex directives and \`build-info.json\` with the deployed commit and HTML SHA-256. No server, tests, source docs or secret environment are uploaded. Each Git commit to the connected branch can update this isolated preview site after the initial Git integration. A direct upload alternative is documented in the runbook. Do **not** treat noindex as authentication.
+
+Synthetic Node tests: \`node tools/simple-release-generator/cloudflare-preview.test.mjs\`. The build must be run on the real checkout before actual UI/screenshot acceptance can be marked done. No Cloudflare deployment has been asserted merely by adding this build script.
