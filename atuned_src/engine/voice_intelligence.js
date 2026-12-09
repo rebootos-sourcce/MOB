@@ -148,6 +148,43 @@ function srcKnowledgePair(db){
   status:left[0].status,scope:'PUBLIC_CATALOG_ONLY',personalReading:false,
   evidenceDigests:[from.sourceEvidenceDigest,to.sourceEvidenceDigest]}];
 }
+/* Read only an explicitly requested pair of named public records. Match
+ * the generator's two reciprocal provenance conventions without rewriting
+ * the source direction, or converting a reference into personal evidence. */
+function srcKnowledgeRelationships(db,a,b){
+ if(!db||!Array.isArray(db.records)||typeof a!=='string'||typeof b!=='string'||a===b)return [];
+ var left=db.records.filter(function(r){return r&&r.id===a;});
+ var right=db.records.filter(function(r){return r&&r.id===b;});
+ if(left.length!==1||right.length!==1)return [];
+ var x=left[0], y=right[0];
+ if(x.displaySlotOnly!==false||y.displaySlotOnly!==false||
+  typeof x.name!=='string'||!x.name.trim()||typeof y.name!=='string'||!y.name.trim()||
+  !/^[a-f0-9]{64}$/.test(x.sourceEvidenceDigest||'')||
+  !/^[a-f0-9]{64}$/.test(y.sourceEvidenceDigest||'')||
+  !Array.isArray(x.linkedIds)||!Array.isArray(y.linkedIds)||
+  !x.linkedIds.includes(b)||!y.linkedIds.includes(a))return [];
+ function same(e,v,reverse){
+  return v&&v.fromId===(reverse?e.toId:e.fromId)&&v.toId===(reverse?e.fromId:e.toId)&&
+   v.type===e.type&&v.status===e.status&&v.sourceRef===e.sourceRef&&
+   v.confidence===e.confidence&&v.reciprocalRequired===true;
+ }
+ var le=Array.isArray(x.relationships)?x.relationships:[],
+     re=Array.isArray(y.relationships)?y.relationships:[];
+ return le.filter(function(e){
+  if(!e||typeof e.type!=='string'||!e.type.trim()||typeof e.status!=='string'||!e.status.trim()||
+   typeof e.sourceRef!=='string'||!e.sourceRef.trim()||e.reciprocalRequired!==true)return false;
+  var directed=e.type==='source_table_membership';
+  if(!(e.fromId===a&&e.toId===b)&&!(directed&&e.fromId===b&&e.toId===a))return false;
+  return le.filter(function(v){return same(e,v,false);}).length===1&&
+   re.filter(function(v){return same(e,v,!directed);}).length===1;
+ }).map(function(e){
+  return {from:e.fromId,to:e.toId,relationship:e.type,source:e.sourceRef,status:e.status,
+   direction:e.type==='source_table_membership'?'SOURCE_DIRECTED':'RECIPROCAL',
+   scope:'PUBLIC_CATALOG_ONLY',personalReading:false,
+   evidenceDigests:e.fromId===a?[x.sourceEvidenceDigest,y.sourceEvidenceDigest]:
+    [y.sourceEvidenceDigest,x.sourceEvidenceDigest]};
+ });
+}
 function srcVoiceIntelligence(text,record,opts){
  var o=opts||{}, t=String(text||'');
  var v=srcVoiceGraph(t,record,o);
@@ -171,9 +208,14 @@ function srcVoiceIntelligence(text,record,opts){
   * No historic raw journal or user identifiers leave this function. */
  if(o.knowledgeGraphPilot===true){
   out.knowledgeEvidence=[];
-  if(/\bknowledge domain\b/i.test(t)&&/\bpersonal blueprint\b/i.test(t)&&
-     /\b(?:relat\w*|connect\w*|link\w*)\b/i.test(t)&&
-     typeof DEEP_PSYCHE!=='undefined')out.knowledgeEvidence=srcKnowledgePair(DEEP_PSYCHE);
+  if(/\b(?:relat\w*|connect\w*|link\w*)\b/i.test(t)&&typeof DEEP_PSYCHE!=='undefined'){
+   /* Exact record IDs must appear in this turn. No caller-supplied pair,
+    * implicit profile lookup, fuzzy name guessing or unbounded traversal. */
+   var ids=Array.from(new Set(t.match(/[A-Za-z][A-Za-z0-9_-]*:[A-Za-z0-9_-]+(?::[A-Za-z0-9_-]+)*/g)||[]));
+   if(ids.length===2)out.knowledgeEvidence=srcKnowledgeRelationships(DEEP_PSYCHE,ids[0],ids[1]);
+   else if(!ids.length&&/\bknowledge domain\b/i.test(t)&&/\bpersonal blueprint\b/i.test(t))
+    out.knowledgeEvidence=srcKnowledgePair(DEEP_PSYCHE);
+  }
  }
  /* Keep positions for the session-local references but do not let a
   * held earlier turn become narrative or charge evidence on a later turn. */
