@@ -1002,6 +1002,49 @@ const said = p => p.evaluate(() => window.__st.slice());
     await p.cx.close();
   }
 
+
+  console.log('\n=== R025 spoken question boundaries across the executive plan ===');
+  {
+    const p=await open(browser,{on:false});
+    const result=await p.evaluate(()=>{
+      const plan=(text,extra={})=>{const f={text,move:'listen',...extra};return srcRecoveryPlan(f,srcRecoveryAct(f));};
+      const initial=plan('I want to discuss the disagreement.');
+      const refused=plan('Please stop asking about my body.',{dialogue:initial});
+      const event=plan('My colleague called.',{dialogue:refused,eventKnown:true});
+      const quiet=plan('I need quiet.',{dialogue:event,quiet:true});
+      const reset=plan('New topic.',{dialogue:event,dialogueBoundary:true});
+      const guided=plan('Continue.',{guided:true,move:'ask'});
+      const cases=[
+        [refused,'Where do you feel it right now',false],
+        [refused,'Where in your body is it.',false],
+        [refused,'I hear you. Where do you feel it',false],
+        [refused,'What part of your body feels tense',false],
+        [refused,'Where do you feel it right now?',false],
+        [refused,'Where are you feeling it',false],
+        [refused,'And then what happened',false],
+        [refused,'What happened next.',false],
+        [refused,'I hear you. What happened after that',false],
+        [refused,'Tell me what happened.',true],
+        [refused,'What happened',true],
+        [refused,'I hear that you do not want to discuss your body.',true],
+        [refused,"I don't know what happened next.",true],
+        [event,'What happened next',true],
+        [event,'Where do you feel it',false],
+        [reset,'Where do you feel it',true],
+        [quiet,'What happened',false],
+        [quiet,'What happened next',false],
+        [quiet,'I am listening.',true],
+        [guided,'Where do you feel it',true],
+        [refused,'What would you like to share?',true]
+      ];
+      return cases.map(([state,line,want])=>({line,ok:srcJournalReplyAllowed(line,state)===want}));
+    });
+    ok(result.slice(0,9).every(x=>x.ok),'direct body and premature event inquiries held even without a question mark: '+JSON.stringify(result.slice(0,9).filter(x=>!x.ok)));
+    ok(result.slice(9,16).every(x=>x.ok),'ordinary statements and event progression remain available; refusal persists until a subject boundary');
+    ok(result.slice(16).every(x=>x.ok)&&p.errs.length===0,'quiet and guided boundaries retained with no page error');
+    await p.cx.close();
+  }
+
   await browser.close();
   console.log('\n' + (n - fails.length) + ' passed, ' + fails.length + ' failed');
   process.exit(fails.length ? 1 : 0);
