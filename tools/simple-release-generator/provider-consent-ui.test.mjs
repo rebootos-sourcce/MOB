@@ -54,4 +54,18 @@ check('sample action revokes prior permission',html.includes("$('example').addEv
 const repair=html.slice(html.indexOf("$('pair-suggest').addEventListener"),html.indexOf("function clearMarinPreview()"));
 check('pair suggestion also checks sharing consent',repair.includes("if(!$('provider-consent').checked)")&&repair.indexOf("if(!$('provider-consent').checked)")<repair.indexOf("await post('/api/repair'"));
 check('provider is never automatically contacted when consent denied',requests.every(r=>r.signal!==undefined));
+// Intercept actual outbound serializer; no network or provider.
+const postSource=html.slice(html.indexOf('async function post('),html.indexOf('async function check()'));
+assert.ok(postSource.startsWith('async function post('));
+const captured=[];
+const mockFetch=async(url,options)=>{captured.push({url,options});return {ok:true,json:async()=>({synthetic:true})}};
+const actualPost=new Function('$','fetch',postSource+';return post;')($,mockFetch);
+$('provider-consent').checked=false;
+let blocked=false;try{await actualPost('/api/analyze',{story:'Synthetic no-consent story.'})}catch(e){blocked=e.message.includes('Confirm AI story sharing')}
+check('actual serializer blocks missing consent',blocked&&captured.length===0);
+$('provider-consent').checked=true;
+await actualPost('/api/analyze',{story:'Synthetic consented story.'});
+check('actual serializer sends strict boolean true',captured.length===1&&JSON.parse(captured[0].options.body).providerConsent===true);
+check('actual serializer preserves story data',JSON.parse(captured[0].options.body).story==='Synthetic consented story.');
+
 console.log(JSON.stringify({passed:passed.length,tests:passed,provider:'mocked',networkCalls:0},null,2));
