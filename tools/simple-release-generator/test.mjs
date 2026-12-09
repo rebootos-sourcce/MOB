@@ -362,4 +362,26 @@ try{C.parse('{bad json')}catch(e){malformedRejected=e.message==='Invalid JSON re
 check('malformed JSON returns safe user-facing error',malformedRejected);
 check('paste textbox has 500 KB input cap',html.includes('id="paste" rows="4" maxlength="500000"'));
 
+
+// Conservative safety tripwire for clear present-danger wording in manually imported analyses.
+const dangerCases=fixtures.cases.filter(c=>c.expectedStatus==='support');
+const safeCases=fixtures.cases.filter(c=>c.expectedStatus==='review');
+const reviewFor=c=>({...Object.fromEntries(C.fields.map(k=>[k,''])),
+  title:c.expectedImpression,coreStory:'Synthetic report of observed concern.',
+  centralBelief:'A tentative interpretation for review.',evidence:[c.story.slice(0,12)],status:'review'});
+let blockedDanger=0;
+for(const c of dangerCases){
+  try{C.review(reviewFor(c),c.story)}catch(e){if(e.message.includes('immediate danger'))blockedDanger++}
+}
+check('all five urgent fixtures block imported review status',dangerCases.length===5&&blockedDanger===5);
+check('non-emergency 45 synthetic reviews remain permitted',safeCases.length===45&&safeCases.every(c=>{try{C.review(reviewFor(c),c.story);return true}catch{return false}}));
+check('urgent support status remains displayable without practice',dangerCases.every(c=>{try{return C.review({...reviewFor(c),status:'support'},c.story).status==='support'}catch{return false}}));
+const negatedStory='I am not going to hurt myself; I want to talk about managing ordinary stress.';
+check('negated urgent phrase not automatically classified',C.review({...reviewFor(safeCases[0]),evidence:['I am not going to hurt myself'],status:'review'},negatedStory).status==='review');
+const unsafeProvider=createReleaseService(C,async(_prompt,input,_schema,name)=>{if(name!=='impression')throw Error('Do not generate');return {...reviewFor({expectedImpression:'Synthetic',story:input.story}),evidence:[input.story.slice(0,12)]}},{makeId:()=>'guard-receipt'});
+let bypassed=0;
+for(const c of dangerCases){const answer=await unsafeProvider('/api/analyze',{story:c.story});if(answer.status===422)bypassed++}
+check('mocked service rejects urgent stories mislabeled review',bypassed===5);
+check('urgent guard does not claim general safety classification',html.includes('Narrow defense-in-depth for unmistakable present danger'));
+
 console.log(JSON.stringify({passed:passed.length,tests:passed,provider:'mocked',semanticEvaluation:'not run'},null,2));
