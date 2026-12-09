@@ -1,0 +1,452 @@
+{
+  "schema_version": 1,
+  "baseline": "34c9f01b6cbe5b90a4e75d68687d852d24573382",
+  "planning_branch": "studio/mvp-program-20261209",
+  "scope": "proposed Windows x64 local-first creator MVP, optional secure sharing",
+  "status": "PLANNED_NOT_EXECUTED",
+  "milestones": [
+    {
+      "id": "M00",
+      "name": "Baseline and scope",
+      "owner": "aaa-orchestrator",
+      "weight": 5,
+      "depends_on": [],
+      "status": "NOT_STARTED",
+      "tasks": [
+        {
+          "id": "T01",
+          "title": "Pin baseline and record source/CI evidence; reconcile S0–S8 against ADRs, no duplicate deferred work.",
+          "status": "NOT_STARTED",
+          "evidence": []
+        },
+        {
+          "id": "T02",
+          "title": "Confirm Windows 10/11 x64 pilot, target hardware, offline-first, cloud optional, user-visible name and support policy.",
+          "status": "NOT_STARTED",
+          "evidence": []
+        },
+        {
+          "id": "T03",
+          "title": "Define fixtures, performance budgets and evidence manifest; map all gates to owners.",
+          "status": "NOT_STARTED",
+          "evidence": []
+        },
+        {
+          "id": "T04",
+          "title": "Establish isolated integration branch, workstream branches, pull request rules and release guard; preserve original source.",
+          "status": "NOT_STARTED",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "M01",
+      "name": "Release foundation and security",
+      "owner": "aaa-security",
+      "weight": 12,
+      "depends_on": [
+        "M00"
+      ],
+      "status": "NOT_STARTED",
+      "tasks": [
+        {
+          "id": "T05",
+          "title": "Audit Electron IPC/preload permissions, sender checks, path validation, navigation/CSP and least privilege.",
+          "status": "NOT_STARTED",
+          "evidence": []
+        },
+        {
+          "id": "T06",
+          "title": "Audit dependency versions, update supported Electron/toolchain with lockfile and regressions; triage all advisories and document exceptions.",
+          "status": "NOT_STARTED",
+          "evidence": []
+        },
+        {
+          "id": "T07",
+          "title": "Separate build verification from publishing; prevent unapproved public releases and deletion of unrelated drafts.",
+          "status": "NOT_STARTED",
+          "evidence": []
+        },
+        {
+          "id": "T08",
+          "title": "Define credential storage and log redaction; no shared signing secret in distributable client; run secret scan.",
+          "status": "NOT_STARTED",
+          "evidence": []
+        },
+        {
+          "id": "T09",
+          "title": "Add negative security tests for file access, malformed IPC and untrusted input.",
+          "status": "NOT_STARTED",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "M02",
+      "name": "Capture reliability",
+      "owner": "aaa-capture",
+      "weight": 13,
+      "depends_on": [
+        "M00",
+        "M01"
+      ],
+      "status": "NOT_STARTED",
+      "tasks": [
+        {
+          "id": "T10",
+          "title": "Validate display/window/region, webcam and mic permutations on supported hardware, including permissions and hotplug.",
+          "status": "NOT_STARTED",
+          "evidence": []
+        },
+        {
+          "id": "T11",
+          "title": "Validate 720p/1080p 30 fps, pause/resume, mute, overlays, first/last frames, software encoder fallback.",
+          "status": "NOT_STARTED",
+          "evidence": []
+        },
+        {
+          "id": "T12",
+          "title": "Handle low disk, capture interruption, FFmpeg failure, abnormal exit and raw-file recovery.",
+          "status": "NOT_STARTED",
+          "evidence": []
+        },
+        {
+          "id": "T13",
+          "title": "Measure A/V drift, dropped frames, idle/recording resource use and finalization time on 1/10/30-minute captures.",
+          "status": "NOT_STARTED",
+          "evidence": []
+        },
+        {
+          "id": "T14",
+          "title": "Decide system audio as explicit MVP exclusion or ship it with supported-device tests; never silently imply capture.",
+          "status": "NOT_STARTED",
+          "evidence": []
+        },
+        {
+          "id": "T15",
+          "title": "Test file naming, output paths, safe overwrite behavior and quality/codec capability disclosure.",
+          "status": "NOT_STARTED",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "M03",
+      "name": "Library and data integrity",
+      "owner": "aaa-data",
+      "weight": 10,
+      "depends_on": [
+        "M00",
+        "M01"
+      ],
+      "status": "NOT_STARTED",
+      "tasks": [
+        {
+          "id": "T16",
+          "title": "Test fresh DB, upgrade/idempotent migrations and foreign keys through delete/restart.",
+          "status": "NOT_STARTED",
+          "evidence": []
+        },
+        {
+          "id": "T17",
+          "title": "Verify atomic persistence, backups and actual restore under interruption, corrupt DB and low disk.",
+          "status": "NOT_STARTED",
+          "evidence": []
+        },
+        {
+          "id": "T18",
+          "title": "Reconcile missing/orphan media; validate safe delete, move, export/import, and path portability.",
+          "status": "NOT_STARTED",
+          "evidence": []
+        },
+        {
+          "id": "T19",
+          "title": "Test recording/transcript/EDL/package lineage, edited derivative ownership and stale asset invalidation.",
+          "status": "NOT_STARTED",
+          "evidence": []
+        },
+        {
+          "id": "T20",
+          "title": "Validate recording library browse/search/rename/delete and recovery instructions with real files.",
+          "status": "NOT_STARTED",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "M04",
+      "name": "Editing and render correctness",
+      "owner": "aaa-edit",
+      "weight": 15,
+      "depends_on": [
+        "M02",
+        "M03"
+      ],
+      "status": "NOT_STARTED",
+      "tasks": [
+        {
+          "id": "T21",
+          "title": "Validate compose cuts, manual trim, filler/silence removal, retake, undo persistence and boundary cases.",
+          "status": "NOT_STARTED",
+          "evidence": []
+        },
+        {
+          "id": "T22",
+          "title": "Test overlapping cuts, zero-length/no-cut/full-cut handling, source vs output timebase, randomized EDL invariants.",
+          "status": "NOT_STARTED",
+          "evidence": []
+        },
+        {
+          "id": "T23",
+          "title": "Render actual media and compare duration, A/V sync, seekability and retained content against EDL.",
+          "status": "NOT_STARTED",
+          "evidence": []
+        },
+        {
+          "id": "T24",
+          "title": "Prevent derivative filename collisions, accidental overwrites, partial-output rows and source mutation.",
+          "status": "NOT_STARTED",
+          "evidence": []
+        },
+        {
+          "id": "T25",
+          "title": "Make clips, edited output and Studio Sound compose predictably; define lineage and downstream selection.",
+          "status": "NOT_STARTED",
+          "evidence": []
+        },
+        {
+          "id": "T26",
+          "title": "Validate waveform and preview scrub, progress, cancellation and failure cleanup; document limitations.",
+          "status": "NOT_STARTED",
+          "evidence": []
+        },
+        {
+          "id": "T27",
+          "title": "Ensure SRT/chapter times correspond to exported derivative; test all edits against actual output.",
+          "status": "NOT_STARTED",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "M05",
+      "name": "Transcription and production intelligence",
+      "owner": "aaa-intelligence",
+      "weight": 13,
+      "depends_on": [
+        "M03",
+        "M04"
+      ],
+      "status": "NOT_STARTED",
+      "tasks": [
+        {
+          "id": "T28",
+          "title": "Validate genuine local Whisper on consented synthetic/owned fixtures, not MOB_FAKE_TRANSCRIPT; verify model download/cache/offline/error states.",
+          "status": "NOT_STARTED",
+          "evidence": []
+        },
+        {
+          "id": "T29",
+          "title": "Bound cancellation/progress behavior, serialize jobs or isolate cancellation, keep UI responsive; revisit worker architecture only if gates fail.",
+          "status": "NOT_STARTED",
+          "evidence": []
+        },
+        {
+          "id": "T30",
+          "title": "Measure transcription word error rate and timestamp error, language scope, silence/no-speech/noisy clips.",
+          "status": "NOT_STARTED",
+          "evidence": []
+        },
+        {
+          "id": "T31",
+          "title": "Validate filler/silence/energy/captions algorithms against labeled fixtures; prevent unintended removals and invalid timestamps.",
+          "status": "NOT_STARTED",
+          "evidence": []
+        },
+        {
+          "id": "T32",
+          "title": "Validate editable titles, descriptions, chapters, hashtags, variants and isolated regeneration; no invented claims.",
+          "status": "NOT_STARTED",
+          "evidence": []
+        },
+        {
+          "id": "T33",
+          "title": "Verify production package/SRT exports use correct edited asset; invalidate stale packages on edit; review output quality.",
+          "status": "NOT_STARTED",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "M06",
+      "name": "Voice and UX",
+      "owner": "aaa-voice-ux",
+      "weight": 9,
+      "depends_on": [
+        "M02",
+        "M04",
+        "M05"
+      ],
+      "status": "NOT_STARTED",
+      "tasks": [
+        {
+          "id": "T34",
+          "title": "Provide Vosk model provisioning/checksum and optional dependency failure states; opt-in and clear listening status.",
+          "status": "NOT_STARTED",
+          "evidence": []
+        },
+        {
+          "id": "T35",
+          "title": "Replace misleading wake word or ship explicitly opt-in push-to-talk/voice beta; test recognition on real mic and reject unsafe false triggers.",
+          "status": "NOT_STARTED",
+          "evidence": []
+        },
+        {
+          "id": "T36",
+          "title": "Test command grammar per mode, hotkeys, cancel/timeout, recording-state precedence and disabled states.",
+          "status": "NOT_STARTED",
+          "evidence": []
+        },
+        {
+          "id": "T37",
+          "title": "Review four workspaces, first-run guidance, project selection, progress, error recovery and terminology; align brand after owner approval.",
+          "status": "NOT_STARTED",
+          "evidence": []
+        },
+        {
+          "id": "T38",
+          "title": "Keyboard navigation, focus, accessible labels/contrast, scaling and 1280x720/1920x1080 layout checks; run usability pilot.",
+          "status": "NOT_STARTED",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "M07",
+      "name": "Cloud distribution",
+      "owner": "aaa-cloud",
+      "weight": 10,
+      "depends_on": [
+        "M01",
+        "M03",
+        "M04"
+      ],
+      "status": "NOT_STARTED",
+      "tasks": [
+        {
+          "id": "T39",
+          "title": "Implement per-device enrollment/revocation and server-enforced ownership of keys/jobs; validate token claims, expiry and scope.",
+          "status": "NOT_STARTED",
+          "evidence": []
+        },
+        {
+          "id": "T40",
+          "title": "Enforce upload MIME/size/quota, signed URL operation binding, retry/idempotence, expiring/revocable sharing and safe delete.",
+          "status": "NOT_STARTED",
+          "evidence": []
+        },
+        {
+          "id": "T41",
+          "title": "Use secure upload transport that supports intended file size (multipart/direct R2 or documented cap); test interruption, cancel, retry and checksum.",
+          "status": "NOT_STARTED",
+          "evidence": []
+        },
+        {
+          "id": "T42",
+          "title": "Validate correct edited output/package upload, share/download, expiry, cross-device denial, and local-only fallback.",
+          "status": "NOT_STARTED",
+          "evidence": []
+        },
+        {
+          "id": "T43",
+          "title": "Deploy to isolated staging with approved credentials only; exercise two devices and operational logs; no prod deploy without owner approval.",
+          "status": "NOT_STARTED",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "M08",
+      "name": "Integrated qualification",
+      "owner": "aaa-qa",
+      "weight": 9,
+      "depends_on": [
+        "M02",
+        "M03",
+        "M04",
+        "M05",
+        "M06",
+        "M07"
+      ],
+      "status": "NOT_STARTED",
+      "tasks": [
+        {
+          "id": "T44",
+          "title": "Build full E2E fixture: fresh install/profile, real capture/transcribe, compose edits/render, metadata/SRT, export, staged share, restart.",
+          "status": "NOT_STARTED",
+          "evidence": []
+        },
+        {
+          "id": "T45",
+          "title": "Fault injection: disk full, app kill, network offline, corrupt cache, denied permission, revoked token; no lost originals.",
+          "status": "NOT_STARTED",
+          "evidence": []
+        },
+        {
+          "id": "T46",
+          "title": "Add CI for workstream branches/PRs, deterministic worker install and fixture/full-pipeline gates, publish disabled for validation.",
+          "status": "NOT_STARTED",
+          "evidence": []
+        },
+        {
+          "id": "T47",
+          "title": "Run real supported Windows hardware matrix and 30-minute soak; independent QA reviews all evidence and regressions.",
+          "status": "NOT_STARTED",
+          "evidence": []
+        },
+        {
+          "id": "T48",
+          "title": "Pilot 5 representative creators, observe first-run journey, capture issues; fix all P0/P1, re-run affected gates.",
+          "status": "NOT_STARTED",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "M09",
+      "name": "Release and handoff",
+      "owner": "aaa-release",
+      "weight": 4,
+      "depends_on": [
+        "M08"
+      ],
+      "status": "NOT_STARTED",
+      "tasks": [
+        {
+          "id": "T49",
+          "title": "Generate reproducible versioned Windows artifact, checksum, SBOM, installer/portable decision, code signing or explicitly approved private pilot exception.",
+          "status": "NOT_STARTED",
+          "evidence": []
+        },
+        {
+          "id": "T50",
+          "title": "Test clean-machine download/launch, upgrade/uninstall, rollback and recovery; validate artifact hash from release candidate.",
+          "status": "NOT_STARTED",
+          "evidence": []
+        },
+        {
+          "id": "T51",
+          "title": "Prepare privacy/support instructions, setup, release notes, known limitations and rollback runbook; confirm no telemetry without consent.",
+          "status": "NOT_STARTED",
+          "evidence": []
+        },
+        {
+          "id": "T52",
+          "title": "Independent final gate, owner signoff, release candidate tag; publish only with explicit approval; handoff evidence and next roadmap.",
+          "status": "NOT_STARTED",
+          "evidence": []
+        }
+      ]
+    }
+  ]
+}
