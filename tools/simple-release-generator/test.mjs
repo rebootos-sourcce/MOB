@@ -345,4 +345,21 @@ check('source prohibits a fixed emotion ladder',C.generationPrompt.includes('Avo
 check('source requires exact story evidence',C.analysisPrompt.includes('exact verbatim substrings from story'));
 check('rulebook keeps human quality review open',releaseRulebook.includes('not automatically semantically accepted')&&releaseRulebook.includes('Still partial'));
 
+
+// JSON import bounds: enforce the same 500 KB size restriction for pasted AI responses.
+check('valid fenced JSON imports',C.parse('```json\n{"foo":"bar"}\n```').foo==='bar');
+let oversizeRejected=false;
+try{C.parse('x'.repeat(500001))}catch(e){oversizeRejected=e.message.includes('500 KB')}
+check('oversize pasted JSON rejected before parsing',oversizeRejected);
+let nonStringRejected=false;
+try{C.parse({foo:1})}catch(e){nonStringRejected=e.message.includes('500 KB')}
+check('non-string pasted input rejected',nonStringRejected);
+let emptyRejected=false;
+try{C.parse('  ')}catch(e){emptyRejected=e.message==='Enter JSON content.'}
+check('empty pasted JSON rejected clearly',emptyRejected);
+let malformedRejected=false;
+try{C.parse('{bad json')}catch(e){malformedRejected=e.message==='Invalid JSON response.'}
+check('malformed JSON returns safe user-facing error',malformedRejected);
+check('paste textbox has 500 KB input cap',html.includes('id="paste" rows="4" maxlength="500000"'));
+
 console.log(JSON.stringify({passed:passed.length,tests:passed,provider:'mocked',semanticEvaluation:'not run'},null,2));
