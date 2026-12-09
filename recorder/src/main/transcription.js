@@ -93,14 +93,14 @@ async function loadWhisper(onProgress) {
   if (_whisperPipeline) return _whisperPipeline;
   if (_whisperPipelinePromise) return _whisperPipelinePromise;
 
-  const { pipeline, env } = require('@xenova/transformers');
+  const { pipeline, env } = await import('@xenova/transformers');
   const { app } = require('electron');
   env.cacheDir = path.join(app.getPath('userData'), 'models');
 
   if (onProgress) onProgress({ stage: 'loading_model', pct: 0 });
 
   _whisperPipelinePromise = pipeline('automatic-speech-recognition', 'Xenova/whisper-base.en', {
-    dtype: 'q8',
+    quantized: true,
     progress_callback: (p) => {
       if (!onProgress) return;
       if (p.status === 'progress') {
@@ -190,12 +190,15 @@ async function transcribeJob({ recordingId, filePath, onProgress = () => {} }, j
 
     // Fix #5: word_timestamps: true — get actual per-word timestamps instead of
     // 30-second chunk boundaries. Required for all downstream intelligence algorithms.
-    result = await pipe(filePath, {
+    const {decodeAudio}=require('./transcription-audio');
+    let audio;
+    try{audio=await decodeAudio(filePath,{signal:job.signal});}
+    catch(error){job.check();throw error;}
+    job.check();
+    result = await pipe(audio, {
       return_timestamps: 'word',
       chunk_length_s: CHUNK_LENGTH_S,
       stride_length_s: STRIDE_LENGTH_S,
-      language: 'english',
-      task: 'transcribe',
       // Fires once per ~20s of audio actually processed — real granularity
       // instead of a single jump from 0% to 100% at the very end.
       chunk_callback: () => {

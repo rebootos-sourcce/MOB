@@ -624,8 +624,22 @@
         {
           "id": "T28",
           "title": "Validate genuine local Whisper on consented synthetic/owned fixtures, not MOB_FAKE_TRANSCRIPT; verify model download/cache/offline/error states.",
-          "status": "NOT_STARTED",
-          "evidence": []
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "real_whisper_audio_input_and_qualification",
+              "round": 32,
+              "paths": [
+                "recorder/src/main/transcription.js",
+                "recorder/src/main/transcription-job.js",
+                "recorder/src/main/transcription-audio.js",
+                "recorder/test/transcription-audio.test.js",
+                "recorder/scripts/whisper-qualify.cjs",
+                ".github/workflows/studio-whisper-qualification.yml"
+              ],
+              "notes": "FFmpeg Node-side mono 16kHz Float32 input, bounded duration, abortable decode, ESM import and v2 quantized flag. Separate real public-model qualification on synthetic espeak-ng speech with WER, timestamp validity and cache-only replay; runs pending. No measured human WER/timestamp error or physical hardware performance yet."
+            }
+          ]
         },
         {
           "id": "T29",
@@ -657,14 +671,41 @@
               "round": 30,
               "result": "R028 isolated verification PASS after UI scope/marker correction",
               "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48394718023"
+            },
+            {
+              "kind": "real_whisper_audio_input_and_qualification",
+              "round": 32,
+              "paths": [
+                "recorder/src/main/transcription.js",
+                "recorder/src/main/transcription-job.js",
+                "recorder/src/main/transcription-audio.js",
+                "recorder/test/transcription-audio.test.js",
+                "recorder/scripts/whisper-qualify.cjs",
+                ".github/workflows/studio-whisper-qualification.yml"
+              ],
+              "notes": "FFmpeg Node-side mono 16kHz Float32 input, bounded duration, abortable decode, ESM import and v2 quantized flag. Separate real public-model qualification on synthetic espeak-ng speech with WER, timestamp validity and cache-only replay; runs pending. No measured human WER/timestamp error or physical hardware performance yet."
             }
           ]
         },
         {
           "id": "T30",
           "title": "Measure transcription word error rate and timestamp error, language scope, silence/no-speech/noisy clips.",
-          "status": "NOT_STARTED",
-          "evidence": []
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "real_whisper_audio_input_and_qualification",
+              "round": 32,
+              "paths": [
+                "recorder/src/main/transcription.js",
+                "recorder/src/main/transcription-job.js",
+                "recorder/src/main/transcription-audio.js",
+                "recorder/test/transcription-audio.test.js",
+                "recorder/scripts/whisper-qualify.cjs",
+                ".github/workflows/studio-whisper-qualification.yml"
+              ],
+              "notes": "FFmpeg Node-side mono 16kHz Float32 input, bounded duration, abortable decode, ESM import and v2 quantized flag. Separate real public-model qualification on synthetic espeak-ng speech with WER, timestamp validity and cache-only replay; runs pending. No measured human WER/timestamp error or physical hardware performance yet."
+            }
+          ]
         },
         {
           "id": "T31",
@@ -1547,7 +1588,7 @@
     }
   ],
   "product_name": "Atune Studio",
-  "round": 31,
+  "round": 32,
   "updated": "2026-12-09",
   "lastCiObservation": [
     {
