@@ -750,6 +750,12 @@
                 "recorder/test/reply-outbox.test.js"
               ],
               "notes": "Local persistent immutable approved reply intent, transaction, TTL/current draft/capability and account checks, one claim, ambiguous recovery. No renderer approval bridge or provider dispatcher; publish intents, remote reconciliation and audit remain. CI pending."
+            },
+            {
+              "kind": "github_ci",
+              "round": 14,
+              "result": "Recorder unit job passed on R012; worker job failed known old fixture. Separate CI job success is not independent acceptance.",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48389346344"
             }
           ]
         }
@@ -764,7 +770,7 @@
         "M10",
         "M05"
       ],
-      "status": "NOT_STARTED",
+      "status": "IN_PROGRESS",
       "tasks": [
         {
           "id": "T58",
@@ -781,8 +787,18 @@
         {
           "id": "T60",
           "title": "Import authorized channel posts and video comment threads/replies with pagination, deletion/update handling, disabled comments and partial-sync states.",
-          "status": "NOT_STARTED",
-          "evidence": []
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "youtube_read_adapter",
+              "round": 14,
+              "paths": [
+                "recorder/src/main/social/providers/youtube-reader.js",
+                "recorder/test/youtube-reader.test.js"
+              ],
+              "notes": "Official video comment/thread and replies read endpoints; explicit account and owned-video validation, cursor and quota budget, partial results and no inferred deletion. Injected fixture transport only, no real authorization or network calls. Post inventory, persisted cursors, deletion reconciliation and independent QA remain."
+            }
+          ]
         },
         {
           "id": "T61",
@@ -967,7 +983,7 @@
     }
   ],
   "product_name": "Atune Studio",
-  "round": 13,
+  "round": 14,
   "updated": "2026-12-09",
   "lastCiObservation": [
     {
