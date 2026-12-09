@@ -453,4 +453,21 @@ check('reset aborts generation and releases ownership',flowRequests[4].signal.ab
 flowRequests[4].resolve({sections:[{label:'stale'}]});await flowGenerate3;
 check('late reset response cannot rerender',flowEvents.filter(x=>x[0]==='render').length===1);
 
+flowEl('story').value='Synthetic competing request A.';
+const flowOldRace=flowSubmit();
+flowEl('story').handlers.input({});
+flowEl('story').value='Synthetic competing request B.';
+const flowNewRace=flowSubmit();
+check('new discover owns loading control',flowRequests.length===7&&flowRequests[5].signal.aborted&&!flowRequests[6].signal.aborted&&flowHarness.state().busy&&flowEl('generate').disabled);
+flowRequests[5].resolve({title:'stale race',status:'review'});
+await flowOldRace;
+check('old request finally cannot unlock newer request',flowHarness.state().busy&&flowEl('generate').disabled&&flowHarness.state().active);
+flowRequests[6].resolve({title:'race winner',status:'review'});await flowNewRace;
+check('new request finishes with correct state',flowHarness.state().analysis.title==='race winner'&&!flowHarness.state().busy&&!flowEl('generate').disabled);
+flowEl('story').value='Synthetic provider outage story.';
+const flowErrorCase=flowSubmit();
+flowRequests[7].reject(new Error('Synthetic provider offline'));await flowErrorCase;
+check('real provider failure offers manual handoff',flowEvents.some(x=>x[0]==='handoff'&&x[1]==='analysis'));
+
+
 console.log(JSON.stringify({passed:passed.length,tests:passed,provider:'mocked',semanticEvaluation:'not run'},null,2));
