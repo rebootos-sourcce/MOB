@@ -215,7 +215,7 @@ function srcKnowledgeExplicitRequest(text){
  var q=String(text||'').trim();
  if(!/^(?:(?:how|what|which|why|is|are|can|could|do|does)\b|(?:please\s+)?(?:show|explain|describe|tell|compare|trace)\b)/i.test(q))return false;
  if(!/\b(?:relat\w*|connect\w*|link\w*)\b/i.test(q))return false;
- if(/\b(?:do\s+not|don't|never|stop|avoid|cancel|not\s+asking|not\s+now|no\s+need)\b/i.test(q))return false;
+ if(/\b(?:do\s+not|don't|never|stop|avoid|cancel|not\s+asking|not\s+now|not\s+today|no\s+need|ignore|skip|withdraw|disregard|scratch\s+that|forget\s+(?:that\s+question|it)|never\s+mind)\b/i.test(q.replace(/[\u2018\u2019]/g,"'")))return false;
  return true;
 }
 function srcVoiceIntelligence(text,record,opts){
