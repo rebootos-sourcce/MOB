@@ -16,13 +16,13 @@ Scope: standalone tool in this directory. Branch: release/simple-generator-demo-
 | ID | Milestone | Status / exit gate |
 |---|---|---|
 | M01 | Product foundation and architecture | Partial: formalize versioned requirements and rulebook precedence; preserve existing release labels and HTML schema. |
-| M02 | Art direction | Partial: preserve Demo 01 visual language, inspect current desktop/mobile screenshots, improve accessibility, no new visual direction without reason. |
-| M03 | UI/UX | Partial: complete story/confirm/practice/export flow, paired editing, undo, manual progress, save and resume implemented; browser and failure-state verification remains, run actual browser regressions. |
+| M02 | Art direction | Partial: role-based Round 07 creative review completed; existing palette preserved; motion, keyboard focus and mobile toolbar improvements implemented; current desktop/mobile screenshots and independent visual signoff remain. |
+| M03 | UI/UX | Partial: story/confirm/practice/export, pair edit/undo, manual progress and local library; stage heading focus and theme ARIA added; real-browser keyboard/touch and failure-state verification remain. |
 | M04 | Story sniffer | Partial: evidence-grounded discovery and receipt gate implemented; evaluate 50 synthetic cases for actual interpretation quality. |
 | M05 | Emotional escalation | Partial: six explicit phase addresses including root synthesis and repair, contextual generation rules, and human-review rubric implemented; evaluate actual outputs. |
 | M06 | Release engine | Partial: validate 100 release statements, review near-duplicates, manual targeted pair repair implemented; AI-assisted selective repair implemented with receipt gate and explicit manual acceptance; semantic and browser validation remain. |
 | M07 | Reframes | Partial: 100 corresponding reframes, immutable pair repair implemented and wired into UI; verify semantic correspondence and agency. |
-| M08 | Integrity and QA | Partial: 98 mocked regression checks pass in isolated JS compatibility execution; human-review rubric and blind review procedure documented, distinguish structural from semantic checks, retain appropriate support handling. |
+| M08 | Integrity and QA | Partial: 110 mocked regression checks pass in isolated JS compatibility execution; human-review rubric and blind review procedure documented, distinguish structural from semantic checks, retain appropriate support handling. |
 | M09 | Narration | Open: optional Marin only through authenticated server, no robotic fallback; mock first; live generation requires separate authorized key and test. |
 | M10 | Portability | Partial: preserve HTML/JSON/copy/print, 200 ordered statements and tula.release-pattern schema; re-test latest version. |
 | M11 | Demo integration | Open: run current browser regressions, review screenshots, document reproducible demo startup and handoff. |
@@ -39,7 +39,7 @@ At each run: inspect current branch and this ledger, pick the highest priority f
 - Commits: {"service.mjs":"ed3ba48c3883719c20b658076e5862258cd84683","server.mjs":"a49e69e0c6cd7cf65743245e7d9689170c46bf06","index.html":"cfa5e11f5817c0e42eaa36f4e40469fb1493c60f","test.mjs":"b7a20369cbea155bcb94e9a4fc9b279c0167c695"}
 
 ## Next
-1. Verify selective repair in a real browser (the 93 mock checks are not browser evidence), including stale response, cancellation and manual acceptance. Imported practices require fresh connected discovery for AI repair.
+1. Verify selective repair in a real browser (the 110 mock checks are not browser evidence), including stale response, cancellation and manual acceptance. Imported practices require fresh connected discovery for AI repair.
 2. Test browser UX at desktop and mobile sizes, keyboard and touch behavior, review art direction, reduce friction; verify library save, resume, deletion and import using a real browser.
 3. Add optional secure narration and mock interoperability, document production threat model and acceptance.
 
@@ -59,3 +59,11 @@ At each run: inspect current branch and this ledger, pick the highest priority f
 - Tests `cfdbc6caea0fedb119339702aa6cfc1dcdf9fd4d`: five additional deterministic regressions for non-submitting Undo, manual-field cancellation, and rejection of late responses preserving both fields.
 - **98/98 passed** in isolated JavaScript compatibility harness with mocked data. Browser layout, keyboard/touch UX and native Node CLI remain unverified. TEST_RESULTS.json commit: `02699e2abf56e139baa567d0f0c5de90447206a0`.
 - Next: run Node 22 CLI and real Chromium at desktop/mobile sizes using localhost and mocked provider; accessibility tree, dialog cancellation, library open/save/resume/delete/import, HTML and JSON exports; then semantic human review. No production merge or provider authorization.
+
+## Round 07 — creative direction and accessible interaction polish (2026-12-09)
+- Scope: 10 AAA-discipline-style **review lenses**, not actual hired/engaged humans, documented in `ROUND_07_CREATIVE_DIRECTION_REVIEW.md`. Art direction preserved; no new theme or visual identity. Source assessment explicitly does **not** replace visual screenshot review.
+- `index.html` visual and interaction polish commit `0503a463f00f54043d224f6dc24b26bab5471cf5`: one-shot staggered harmonic stroke draw, reduced-motion fallback, explicit chapter focus ring, 44 px reading controls, balanced non-sticky mobile toolbar and accessible theme state.
+- `index.html` stage focus commit `db1f46a5587d6ce2bc66273fb4aa0bb8acee3049`: new stage heading receives focus after scroll, honoring reduced-motion settings.
+- `test.mjs` commits `e8a9b1c857194bfccb1da0569c497319f8558f90` and `2ae85efa2a2f3d280acfc89d9f4888aae1c596be`: nine design/theme checks and three focus/motion checks. **Full 110/110 isolated JS mocked checks passed.** The latest committed files were refetched. Native Node and current Chromium/Playwright render/ARIA/touch remained **unrun**.
+- Creative review document commit `b3f9300e21064273854fd74db0b34d2b30398b05`; test-ledger commit `6bb08a3c7d6f81269acfea200c921505798784c2`. No live provider, production, main or Cara changes.
+- Next: native Node 22+ CLI and real-browser screenshot inspection dark/light at 1440×900 and 390×844, overflow at 320×700, keyboard focus, reduced-motion, library workflow and 200-line export. Independent art/UX review and 50-case semantic review remain gated; do not invent approval.
