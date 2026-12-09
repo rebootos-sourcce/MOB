@@ -420,7 +420,7 @@ const flowPost=(url,data,signal)=>new Promise((resolve,reject)=>flowRequests.pus
 const flowScript=
  "let story='',analysis=null,practice=null,artifact=null,stage='',epoch=0,busy=false,previousEdit=null,pairAddress=null,progress=[],savedId=null,savedRevision=null,live=true;\n"+
  "function hide(){}function status(m){events.push(['status',m])}function handoff(k){stage=k;events.push(['handoff',k])}\n"+
- "function review(a){analysis=a;events.push(['review',a])}function render(p){practice=p;events.push(['render',p])}function cancelRepair(){}\n"+
+ "function review(a){analysis=a;events.push(['review',a])}function render(p){practice=p;events.push(['render',p])}function cancelRepair(){}function clearMarin(){}\n"+
  flowCore+'\n'+flowHandlers+'\nreturn {reset,state:()=>({analysis,practice,busy,active:!!flowController})}';
 const flowHarness=new Function('$','post','AbortController','C','events',flowScript)(flowEl,flowPost,FlowAbortController,{emptyProgress:()=>[0,0,0,0],review:a=>a,validate:p=>p},flowEvents);
 const flowSubmit=()=>flowEl('form').handlers.submit({preventDefault(){}});
