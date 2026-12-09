@@ -166,6 +166,17 @@
                 "docs/studio-mvp/dependency-audit-evidence.json",
                 "recorder/scripts/dependency-audit.cjs"
               ]
+            },
+            {
+              "kind": "dependency_candidate",
+              "round": 39,
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48397039179",
+              "paths": [
+                "recorder/scripts/dependency-candidate.cjs",
+                ".github/workflows/studio-dependency-candidate.yml",
+                "docs/studio-mvp/dependency-triage.json"
+              ],
+              "notes": "Identified five high runtime entries in ASR dependency tree and two critical tooling entries. Candidate Electron/builder upgrades and transitive overrides evaluated in disposable read-only CI; no baseline lock mutation, no auto merge. Pending resolution/audit and compatibility."
             }
           ]
         },
@@ -1829,7 +1840,7 @@
     }
   ],
   "product_name": "Atune Studio",
-  "round": 38,
+  "round": 39,
   "updated": "2026-12-09",
   "lastCiObservation": [
     {

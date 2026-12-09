@@ -1,0 +1,28 @@
+name: Atune Studio candidate dependency resolution
+on:
+  push:
+    branches: ['studio/**']
+    paths: ['recorder/scripts/dependency-candidate.cjs', '.github/workflows/studio-dependency-candidate.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  resolve-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: recorder
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/dependency-candidate.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: candidate-dependency-lock-and-audit
+          path: recorder/candidate-evidence/
+          if-no-files-found: warn
+          retention-days: 14

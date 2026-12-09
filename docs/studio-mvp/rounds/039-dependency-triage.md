@@ -1,0 +1,2 @@
+# Round 039 — Dependency candidate
+R038 isolated CI passed. Runtime advisories trace to Transformers, onnx-proto, onnxruntime-web, protobufjs and sharp. Full critical entries cross-spawn and tar. Evaluate proposed Electron/builder and transitive override upgrades in disposable CI; no baseline mutation, no force fix. Candidate resolution/audit, native ABI, model compatibility and packaged app tests required. No release or merge.
