@@ -126,6 +126,75 @@ html[data-platform="ios"] body{-webkit-text-size-adjust:100%}
 html[data-platform="android"] #story{touch-action:pan-y}
 @media(prefers-reduced-motion:reduce){.hero,.result{animation:none!important}html{scroll-behavior:auto}}
 </style>
+<style id="release-mobile-art-direction-c">
+/* Round 35: mobile-first art direction; existing palette and interaction contracts retained. */
+@media screen and (max-width:680px){
+ :root{--mobile-gutter:20px;--mobile-radius:22px}
+ html{scroll-padding-top:16px;scroll-padding-bottom:100px}
+ main{width:100%;max-width:540px;margin-inline:auto;padding-top:0;padding-left:max(var(--mobile-gutter),env(safe-area-inset-left));padding-right:max(var(--mobile-gutter),env(safe-area-inset-right));padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+ .brand{min-height:64px;padding-top:max(12px,env(safe-area-inset-top));padding-bottom:10px;border-bottom:1px solid var(--line)}
+ .brand-left{font-size:12px;letter-spacing:.14em;gap:9px}
+ .brand-end{gap:4px}
+ .brand-end .text-button{font-size:13px;min-height:48px;border-radius:14px}
+ #theme{font-size:22px;width:48px;padding:0}
+ .hero{padding:clamp(32px,7vh,58px) 0 26px}
+ .hero h1{font-size:clamp(38px,10.5vw,57px);font-weight:650;letter-spacing:-.055em;line-height:1.06}
+ .composer{border-radius:var(--mobile-radius);box-shadow:0 12px 36px #00000012}
+ .composer:focus-within{outline:2px solid var(--signal);outline-offset:3px}
+ #story{min-height:clamp(170px,26vh,240px);padding:22px 20px;font-size:17px;line-height:1.55;resize:vertical;overflow-wrap:anywhere;touch-action:auto}
+ .composer-actions{padding:0 12px 12px}
+ .generate-button{min-width:0;width:100%;min-height:56px;border-radius:15px;font-size:17px;letter-spacing:.01em}
+ .composer .consent{align-items:flex-start;margin:8px 18px 18px;line-height:1.5}
+ .consent input{flex:0 0 24px;width:24px;height:24px;margin:1px 0 0}
+ #status:not(:empty){font-size:14px;line-height:1.5;margin:14px 4px}
+ .result{margin-top:24px}
+ .reading-tools{margin:0;border:1px solid var(--line);border-radius:18px 18px 0 0;padding:12px}
+ .chapter-links{grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible;gap:8px}
+ .chapter-link{min-height:58px;border:1px solid var(--line);border-radius:10px;padding:9px 10px;font-size:12px;line-height:1.35}
+ .chapter-heading{flex-wrap:wrap;gap:2px 6px}
+ .chapter-track{height:4px}
+ .tool-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;overflow:visible;padding:12px 0 0}
+ .tool-actions .text-button{min-width:0;min-height:48px;border:1px solid var(--line);border-radius:10px;font-size:13px;white-space:normal}
+ .story-card{padding:24px 18px;gap:8px}
+ .story-card h2{font-size:30px;line-height:1.12;overflow-wrap:anywhere}
+ .story-card p,.story-card .belief{font-size:16px;line-height:1.6;overflow-wrap:anywhere}
+ .panel{padding:18px;margin:16px 0;border-radius:18px}
+ .panel h2{font-size:22px;line-height:1.2}
+ .progress-controls{grid-template-columns:minmax(0,1fr);gap:8px}
+ .progress-row{min-width:0;gap:6px}
+ .progress-row button{min-height:48px;min-width:44px}
+ .progress-controls input{min-height:48px;width:60px}
+ .library-actions button{min-height:48px}
+ .reading{padding:26px 18px 40px;border:1px solid var(--line);border-radius:18px}
+ .major{font-size:25px;line-height:1.2}
+ .channel{padding-left:0;margin-bottom:44px;min-width:0}
+ .channel::before,.channel li::after{display:none}
+ .channel ol{padding:0}
+ .channel li{grid-template-columns:28px minmax(0,1fr);gap:6px;padding:12px 0;font-size:16px;line-height:1.6;overflow-wrap:anywhere}
+ .channel .prompt{font-size:18px;line-height:1.5;padding-left:12px;margin-bottom:18px}
+ .reading-compass{left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom));max-width:516px;border-radius:16px;padding:10px 14px}
+ body:focus-within:has(textarea:focus,input:focus,select:focus) .reading-compass{display:none}
+ #pair-editor,#practice-library{width:calc(100% - 24px);max-width:516px;max-height:calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));padding:18px;border-radius:20px;overscroll-behavior:contain}
+ #pair-editor :is(input,textarea,select),#practice-library input,.marin-controls :is(input,select),.panel :is(input,textarea,select){font-size:16px}
+ #pair-editor button,#practice-library button,.marin-option button{min-height:48px}
+ .pair-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+ .library-row div{min-width:0;flex-basis:100%}
+ .library-row button{flex:1;min-width:0}
+ .marin-controls{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ html[data-platform="ios"] :is(input,textarea,select){font-size:16px}
+ html[data-platform="ios"] #story{font-size:17px}
+ html[data-platform="android"] #story{touch-action:auto}
+}
+@media screen and (max-width:375px){
+ :root{--mobile-gutter:14px}
+ .hero h1{font-size:38px}
+ .brand-left{letter-spacing:.10em}
+ .chapter-link{padding:8px}
+ .story-card,.reading,.panel{padding-inline:14px}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+
 </head>
 <body>
 <main>
