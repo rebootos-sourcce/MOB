@@ -549,5 +549,132 @@ try{
 console.log('  voice check: '+voice);
 ok(voice==='clean','the house voice check refused a sentence');
 
+g('=== Phase III Unicode known-name redaction ===');
+{
+ const cases=[
+ {
+  "name": "Álvaro",
+  "input": "I was called Álvaro.",
+  "expected": "I was called [name]."
+ },
+ {
+  "name": "Álvaro",
+  "input": "I was called Álvaro.",
+  "expected": "I was called [name]."
+ },
+ {
+  "name": "Álvaro",
+  "input": "I was called Álvaro.",
+  "expected": "I was called [name]."
+ },
+ {
+  "name": "Álvaro",
+  "input": "I was called Álvaro.",
+  "expected": "I was called [name]."
+ },
+ {
+  "name": "Zoë",
+  "input": "I was called Zoë.",
+  "expected": "I was called [name]."
+ },
+ {
+  "name": "Zoë",
+  "input": "I was called Zoë.",
+  "expected": "I was called [name]."
+ },
+ {
+  "name": "Zoë",
+  "input": "I was called Zoë.",
+  "expected": "I was called [name]."
+ },
+ {
+  "name": "Zoë",
+  "input": "I was called Zoë.",
+  "expected": "I was called [name]."
+ },
+ {
+  "name": "Élodie",
+  "input": "I was called Élodie.",
+  "expected": "I was called [name]."
+ },
+ {
+  "name": "Élodie",
+  "input": "I was called Élodie.",
+  "expected": "I was called [name]."
+ },
+ {
+  "name": "Élodie",
+  "input": "I was called Élodie.",
+  "expected": "I was called [name]."
+ },
+ {
+  "name": "Élodie",
+  "input": "I was called Élodie.",
+  "expected": "I was called [name]."
+ },
+ {
+  "name": "가나다",
+  "input": "I was called 가나다.",
+  "expected": "I was called [name]."
+ },
+ {
+  "name": "가나다",
+  "input": "I was called 가나다.",
+  "expected": "I was called [name]."
+ },
+ {
+  "name": "가나다",
+  "input": "I was called 가나다.",
+  "expected": "I was called [name]."
+ },
+ {
+  "name": "가나다",
+  "input": "I was called 가나다.",
+  "expected": "I was called [name]."
+ },
+ {
+  "name": "Álvaro",
+  "input": "Álvaros are plants.",
+  "expected": "Álvaros are plants."
+ },
+ {
+  "name": "Hope",
+  "input": "I hope it stops.",
+  "expected": "I hope it stops."
+ },
+ {
+  "name": "Hope",
+  "input": "Hope, please listen.",
+  "expected": "[name], please listen."
+ },
+ {
+  "name": "Zoë",
+  "input": "I wrote café.",
+  "expected": "I wrote café."
+ },
+ {
+  "name": "Élodie",
+  "input": "I heard Élodie’s voice.",
+  "expected": "I heard [name]’s voice."
+ },
+ {
+  "name": "Élodie",
+  "input": "I heard ÉLODIE.",
+  "expected": "I heard [name]."
+ },
+ {
+  "name": "New profile",
+  "input": "A new profile.",
+  "expected": "A new profile."
+ },
+ {
+  "name": "Zoë",
+  "input": "I slept 8 hours.",
+  "expected": "I slept 8 hours."
+ }
+];
+ cases.forEach(({name,input,expected})=>ok(srcModelStrip(input,{names:[name]}).text===expected,'Unicode known-name boundary: '+JSON.stringify({name,input})));
+}
+
 console.log('\n'+P+' passed, '+F+' failed');
 process.exit(F?1:0);
