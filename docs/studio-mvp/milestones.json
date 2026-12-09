@@ -889,8 +889,18 @@
         {
           "id": "T61",
           "title": "Send approved reply to exact account/comment via API; reconcile returned ID and handle ambiguous outcomes without duplicate sends.",
-          "status": "NOT_STARTED",
-          "evidence": []
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "youtube_reply_dispatcher",
+              "round": 19,
+              "paths": [
+                "recorder/src/main/social/providers/youtube-reply.js",
+                "recorder/test/youtube-reply.test.js"
+              ],
+              "notes": "Claim-bound exact target/body, channel and video ownership preflight, one POST and provider readback, conservative unknown on error/no blind retry. Only injectable fixture transport; no IPC or live credentials. Nested reply not silently redirected. Independent QA and remote reconciliation pending."
+            }
+          ]
         },
         {
           "id": "T62",
@@ -1120,7 +1130,7 @@
     }
   ],
   "product_name": "Atune Studio",
-  "round": 18,
+  "round": 19,
   "updated": "2026-12-09",
   "lastCiObservation": [
     {
