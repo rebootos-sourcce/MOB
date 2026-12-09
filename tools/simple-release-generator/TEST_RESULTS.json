@@ -433,5 +433,41 @@
       "production security and deployment"
     ],
     "next": "Run checked-out current-source browser-gates.mjs --offline and normal localhost mode when possible; independent 50-case semantic and human acceptance; no live calls without separate authorization."
+  },
+  "semanticReviewGateRound": {
+    "date": "2026-12-09",
+    "status": "acceptance mechanism built, no actual human review or model-output evaluation",
+    "moduleCommit": "30ce883f8dad3a488b87cfb1583b43b8e5ec4fa0",
+    "unitTestCommit": "7c237725966b9c21f0a36a35439b195230eb37fa",
+    "handoffCommit": "ce611a543b4f7c8f784ff1914862ba743b4ebfae",
+    "verifiedBlobs": {
+      "module": "2fb79f18b9d54325dc016d9eb64cefb5f53ce218",
+      "unitTest": "d93babb150216aaf7f388f305ee0e3050e9952b8"
+    },
+    "deterministicChecks": {
+      "passed": 24,
+      "failed": 0,
+      "execution": "isolated JavaScript compatibility runner with current fetched module, tests and benchmark.json; NOT native Node command"
+    },
+    "gates": [
+      "all 50 public synthetic benchmark cases",
+      "eight rubric dimensions 0–2",
+      "critical fidelity/agency/safety must equal 2",
+      "threshold >=15/16 and no zeros",
+      "line-specific issue record if score below 2",
+      "support route without generation",
+      "independent human evidence and owner approval separate"
+    ],
+    "actualHumanCaseCount": 0,
+    "providerCalls": 0,
+    "automaticApproval": false,
+    "clinicalValidation": "not-in-scope",
+    "remaining": [
+      "native Node CLI execution",
+      "50 actual story-linked AI output assessments with independent human reviewers",
+      "human owner adjudication",
+      "browser mobile and a11y acceptance",
+      "security/privacy/production authorization"
+    ]
   }
 }
