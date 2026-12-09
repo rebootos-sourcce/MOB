@@ -289,6 +289,48 @@ html[data-platform="android"] #story{touch-action:pan-y}
  .channel li{break-inside:avoid}
 }
 </style>
+<style id="release-newspaper-system">
+@media screen{
+ .story-card{padding:30px 0 35px}
+ #story-card{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,.9fr);gap:22px 26px}
+ #story-card>.result-heading{grid-column:1/-1;font:400 clamp(36px,6.2vw,54px)/1.04 Georgia,"Times New Roman",serif;letter-spacing:-.047em;margin:0;padding:0 0 22px;border-bottom:1px solid var(--line)}
+ .editorial-main,.editorial-aside{min-width:0;overflow-wrap:anywhere}
+ .editorial-aside{border-left:1px solid var(--line);padding-left:22px}
+ .editorial-label{display:block;margin:0 0 10px;font:650 10px/1.45 system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+ .story-card .story-deck{font:400 18px/1.72 Georgia,"Times New Roman",serif;margin:0 0 14px}
+ .editorial-main .story-deck:first-of-type{font-size:23px;line-height:1.38;letter-spacing:-.022em}
+ .editorial-aside .story-signal{font:400 20px/1.43 Georgia,"Times New Roman",serif;color:var(--ink);margin:0 0 24px}
+ .editorial-aside .editorial-label:not(:first-child){margin-top:18px}
+ .editorial-aside .editorial-detail{font-size:14px;line-height:1.6;margin:0 0 14px;color:var(--muted)}
+ .editorial-map{grid-column:1/-1;border-block:1px solid var(--line);padding:18px 0 14px}
+ .editorial-map dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 24px;margin:0}
+ .editorial-map dl>div{min-width:0}
+ .editorial-map dt{font:650 10px/1.3 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin-bottom:5px}
+ .editorial-map dd{font-size:14px;line-height:1.5;margin:0;overflow-wrap:anywhere}
+ .editorial-map .map-note{font-size:12px;margin:12px 0 0;color:var(--muted)}
+ .reading>.major{font:400 26px/1.2 Georgia,serif;letter-spacing:-.02em;padding-top:18px;margin-bottom:14px}
+ .reading>.prompt{border-left:0;padding:15px 18px;background:var(--paper);border-block:1px solid var(--line);font-size:21px}
+ .channel h3{font-size:11px;letter-spacing:.15em}
+ .channel li{line-height:1.65}
+}
+@media screen and (max-width:680px){
+ #story-card{display:block}
+ #story-card>.result-heading{font-size:clamp(34px,9vw,43px);margin-bottom:22px;padding-bottom:18px}
+ .editorial-aside{border-left:0;border-top:1px solid var(--line);padding:18px 0 0;margin:18px 0 20px}
+ .editorial-main .story-deck:first-of-type{font-size:21px}
+ .editorial-map dl{grid-template-columns:minmax(0,1fr);gap:12px}
+ .editorial-map{padding-top:15px}
+ .reading>.prompt{font-size:19px;padding:12px 14px}
+ .reading-tools{position:static}
+ .channel{scroll-margin-top:18px}
+}
+@media print{
+ #story-card{display:block}
+ .editorial-aside,.editorial-map{border-top:1px solid #aaa;padding:12px 0;margin:12px 0}
+ .editorial-label,.editorial-map dt{font-size:10px;text-transform:uppercase;letter-spacing:.1em;font-weight:700}
+ .editorial-map dd{margin:0 0 8px}
+}
+</style>
 </head>
 <body>
 <main>
@@ -459,7 +501,25 @@ $('form').addEventListener('submit',async e=>{
 $('story').addEventListener('input',()=>{$('provider-consent').checked=false;reset()});$('confirm').addEventListener('change',()=>{$('create').disabled=!$('confirm').checked||busy});for(let id of ['review-title','review-core','review-belief'])$(id).addEventListener('input',()=>{abortFlow();epoch++;busy=false;$('confirm').checked=false;$('create').disabled=true;hide('handoff');hide('result');practice=null;artifact=null});
 $('create').addEventListener('click',async()=>{if(!analysis||analysis.status!=='review'||!$('confirm').checked||busy)return;analysis={...analysis,title:$('review-title').value.trim(),coreStory:$('review-core').value.trim(),centralBelief:$('review-belief').value.trim()};try{C.review(analysis,story)}catch(e){status(e.message,true);return}if(live&&!$('provider-consent').checked){status('Confirm AI story sharing before generating.',true);$('provider-consent').focus();return}const run=++epoch;if(!live){status('AI generation is not connected to this preview yet.',true);return}const controller=new AbortController();flowController=controller;busy=true;$('create').disabled=true;status('Building the four practice sequences…');try{const p=await post('/api/generate',{story,analysis,confirmed:true},controller.signal);if(run===epoch&&flowController===controller)render(C.validate(p),'AI-generated')}catch(e){if(run===epoch&&flowController===controller&&e.name!=='AbortError'){status(e.message,true)}}finally{if(flowController===controller){flowController=null;if(run===epoch){busy=false;$('create').disabled=!$('confirm').checked}}}});
 function makeArtifact(source){const {reviewId,...exportAnalysis}=analysis;return {schema:'tula.release-pattern',version:'1.0',generatorVersion:'ATUNED-demo-04',createdAt:new Date().toISOString(),input:story,domain:'contextual',title:analysis.title,coreStory:analysis.coreStory,centralLimitingBelief:analysis.centralBelief,releasePrompt:C.STEM,sections:practice.sections,analysis:exportAnalysis,source,reviewStatus:'draft-for-practice-review'}}
-function render(p,source,editing=false){let prior=editing?artifact:null;practice=C.validate(p);clearMarin();artifact=makeArtifact(source);if(prior){artifact.createdAt=prior.createdAt;artifact.editedAt=new Date().toISOString();artifact.revision=(prior.revision||1)+1;}else {previousEdit=null;progress=C.emptyProgress();savedId=null;savedRevision=null;}if(editing)progress=C.emptyProgress();hide('handoff');const h=$('story-card'),r=$('reading');h.replaceChildren();r.replaceChildren();readingLine=null;element(h,'h2',analysis.title,'result-heading');for(const paragraph of analysis.coreStory.split(/\n\s*\n/).filter(Boolean))element(h,'p',paragraph,'story-deck');if(analysis.centralBelief&&!/^Possible impression: .*\. Review whether it fits\.$/i.test(analysis.centralBelief))element(h,'p',analysis.centralBelief,'story-signal');element(r,'p','Review the statements. Skip anything that does not reflect your experience.','practice-note');practice.sections.forEach((sec,i)=>{if(i===0||i===2){element(r,'h2',i===0?'RELEASE':'REFRAME','major');element(r,'p',i===0?C.STEM:'I know…','prompt')}const el=element(r,'section','','channel');el.id='channel-'+i;element(el,'h3',i%2===0?'LEFT CHANNEL':'RIGHT CHANNEL');let ol=element(el,'ol','');sec.statements.forEach((line,n)=>{let li=element(ol,'li','');let phase=(i<2?phases:truthPhases).find(x=>x[1]===n);if(phase){li.className='phase-start';element(li,'span',phase[0],'phase-label')}element(li,'span',line,'line-text')})});show('result');status('');syncProgress();if(editing)saveMessage('Practice changed. Progress reset; save again to update your library.');else saveMessage('');if(!editing)focus('result');updateReadingState()}
+function editorialParts(a){
+ const body=[],details=[];
+ for(const paragraph of String(a.coreStory||'').split(/\n\s*\n/).filter(Boolean)){
+  const match=paragraph.match(/^(Root mechanic|Primary distortion):\s*([\s\S]+)$/i);
+  if(match)details.push([match[1],match[2]]);else body.push(paragraph);
+ }
+ const belief=a.centralBelief&&!/^Possible impression: .*\. Review whether it fits\.$/i.test(a.centralBelief)?a.centralBelief:'';
+ const map=[['Region',a.region],['Primary nerves',a.nerves],['Fetters',a.fetters],['Somatic tone',a.somaticTone],['Energetic signature',a.energeticSignature]].filter(x=>typeof x[1]==='string'&&x[1].trim());
+ return {body,details,belief,map};
+}
+function renderEditorial(h,a){
+ const p=editorialParts(a);
+ element(h,'h2',a.title,'result-heading');
+ const main=element(h,'div','','editorial-main');element(main,'span','Core story','editorial-label');
+ for(const paragraph of p.body)element(main,'p',paragraph,'story-deck');
+ if(p.belief||p.details.length){const aside=element(h,'aside','','editorial-aside');if(p.belief){element(aside,'span','Core limiting belief','editorial-label');element(aside,'p',p.belief,'story-signal')}for(const [label,value] of p.details){element(aside,'span',label,'editorial-label');element(aside,'p',value,'editorial-detail')}}
+ if(p.map.length){const map=element(h,'section','','editorial-map');element(map,'span','Somatic & energetic map','editorial-label');const dl=element(map,'dl','');for(const [label,value] of p.map){const row=element(dl,'div','');element(row,'dt',label);element(row,'dd',value)}element(map,'p','Symbolic associations, not medical findings.','map-note')}
+}
+function render(p,source,editing=false){let prior=editing?artifact:null;practice=C.validate(p);clearMarin();artifact=makeArtifact(source);if(prior){artifact.createdAt=prior.createdAt;artifact.editedAt=new Date().toISOString();artifact.revision=(prior.revision||1)+1;}else {previousEdit=null;progress=C.emptyProgress();savedId=null;savedRevision=null;}if(editing)progress=C.emptyProgress();hide('handoff');const h=$('story-card'),r=$('reading');h.replaceChildren();r.replaceChildren();readingLine=null;renderEditorial(h,analysis);element(r,'p','Review the statements. Skip anything that does not reflect your experience.','practice-note');practice.sections.forEach((sec,i)=>{if(i===0||i===2){element(r,'h2',i===0?'RELEASE':'REFRAME','major');element(r,'p',i===0?C.STEM:'I know that I am… / I know…','prompt')}const el=element(r,'section','','channel');el.id='channel-'+i;element(el,'h3',i%2===0?'LEFT CHANNEL':'RIGHT CHANNEL');let ol=element(el,'ol','');sec.statements.forEach((line,n)=>{let li=element(ol,'li','');let phase=(i<2?phases:truthPhases).find(x=>x[1]===n);if(phase){li.className='phase-start';element(li,'span',phase[0],'phase-label')}element(li,'span',line,'line-text')})});show('result');status('');syncProgress();if(editing)saveMessage('Practice changed. Progress reset; save again to update your library.');else saveMessage('');if(!editing)focus('result');updateReadingState()}
 function library(){return C.createLibrary(window.localStorage,{makeId:()=>window.crypto?.randomUUID?.()||('local-'+Date.now()+'-'+Math.random().toString(36).slice(2))})}
 function saveMessage(text){$('save-status').textContent=text}
 function libraryMessage(text){$('library-status').textContent=text}
@@ -525,7 +585,7 @@ $('marin-copy').addEventListener('click',async()=>{
  catch{if(marinPlan===snapshot)$('marin-status').textContent='Clipboard unavailable; select the script text instead.'}
 });
 
-function exportHTML(){let data=artifact;let json=JSON.stringify(data).replaceAll('<','\\u003c');let sections=data.sections.map((s,i)=>`${i===0||i===2?`<h2 class="major">${i===0?'RELEASE':'REFRAME'}</h2><p class="prompt">${esc(i===0?C.STEM:'I know…')}</p>`:''}<section><h3>${i%2===0?'LEFT CHANNEL':'RIGHT CHANNEL'}</h3><ol>${s.statements.map(l=>'<li>'+esc(l)+'</li>').join('')}</ol></section>`).join('');return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="tula-artifact" content="release-pattern"><title>${esc(data.title)}</title><style>body{font:17px/1.65 system-ui,sans-serif;background:#f1efea;color:#22242a;margin:0}main{max-width:800px;margin:auto;padding:24px}header,section{padding:0;margin:24px 0}header p{white-space:pre-wrap;font:19px/1.65 Georgia,serif}li{padding:8px 0;border-bottom:1px solid #d3cfd3}h1{font:400 clamp(30px,5vw,46px)/1.12 Georgia,serif}.major{border-top:1px solid #d3cfd3;padding-top:20px;font-size:15px;letter-spacing:.13em}.prompt{font:22px/1.6 Georgia,serif;border-left:2px solid #695a91;padding-left:16px}h3{font-size:13px;letter-spacing:.12em}@media print{body{background:white}li{break-inside:avoid}}</style><script type="application/json" id="tula-release-data">${json}<\/script></head><body><main><header><h1>${esc(data.title)}</h1><p>${esc(data.coreStory)}</p>${/^Possible impression: .*\. Review whether it fits\.$/i.test(data.centralLimitingBelief)?'':`<p>${esc(data.centralLimitingBelief)}</p>`}<p>Review before use. Skip anything that does not reflect your experience.</p></header>${sections}</main></body></html>`}
+function exportHTML(){let data=artifact;const p=editorialParts(data.analysis||data);const editorial='<h1>'+esc(data.title)+'</h1><h3>Core story</h3>'+p.body.map(x=>'<p>'+esc(x)+'</p>').join('')+(p.belief?'<h3>Core limiting belief</h3><p>'+esc(p.belief)+'</p>':'')+p.details.map(([k,v])=>'<h3>'+esc(k)+'</h3><p>'+esc(v)+'</p>').join('')+(p.map.length?'<h3>Somatic &amp; energetic map</h3><dl>'+p.map.map(([k,v])=>'<dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd>').join('')+'</dl><p>Symbolic associations, not medical findings.</p>':'');let json=JSON.stringify(data).replaceAll('<','\\u003c');let sections=data.sections.map((s,i)=>`${i===0||i===2?`<h2 class="major">${i===0?'RELEASE':'REFRAME'}</h2><p class="prompt">${esc(i===0?C.STEM:'I know that I am… / I know…')}</p>`:''}<section><h3>${i%2===0?'LEFT CHANNEL':'RIGHT CHANNEL'}</h3><ol>${s.statements.map(l=>'<li>'+esc(l)+'</li>').join('')}</ol></section>`).join('');return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="tula-artifact" content="release-pattern"><title>${esc(data.title)}</title><style>body{font:17px/1.65 system-ui,sans-serif;background:#f1efea;color:#22242a;margin:0}main{max-width:800px;margin:auto;padding:24px}header,section{padding:0;margin:24px 0}header p{white-space:pre-wrap;font:19px/1.65 Georgia,serif}li{padding:8px 0;border-bottom:1px solid #d3cfd3}h1{font:400 clamp(30px,5vw,46px)/1.12 Georgia,serif}.major{border-top:1px solid #d3cfd3;padding-top:20px;font-size:15px;letter-spacing:.13em}.prompt{font:22px/1.6 Georgia,serif;border-left:2px solid #695a91;padding-left:16px}h3{font-size:13px;letter-spacing:.12em;text-transform:uppercase;margin:22px 0 8px}dt{font-weight:650;font-size:13px}dd{margin:0 0 10px}@media print{body{background:white}li{break-inside:avoid}}</style><script type="application/json" id="tula-release-data">${json}<\/script></head><body><main><header>${editorial}<p>Review before use. Skip anything that does not reflect your experience.</p></header>${sections}</main></body></html>`}
 function download(text,ext,type){if(!artifact)return;let a=document.createElement('a'),url=URL.createObjectURL(new Blob([text],{type}));a.href=url;a.download='ATUNED_'+(artifact.title.toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,60)||'practice')+'.'+ext;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 $('download').addEventListener('click',()=>download(exportHTML(),'html','text/html'));$('save-json').addEventListener('click',()=>download(JSON.stringify(artifact,null,2),'json','application/json'));$('copy').addEventListener('click',async()=>{if(!artifact)return;let t=[artifact.title,artifact.coreStory,artifact.centralLimitingBelief,...artifact.sections.map((s,i)=>s.label+'\n'+(i<2?C.STEM:'I know that I am… / I know…')+'\n'+s.statements.map((l,j)=>(j+1)+'. '+l).join('\n'))].join('\n\n');try{await navigator.clipboard.writeText(t);status('Practice copied.')}catch{status('Clipboard unavailable. Save HTML instead.',true)}});$('print').addEventListener('click',()=>window.print());$('back').addEventListener('click',()=>{reset();$('story').focus()});function syncThemeToggle(){const light=document.documentElement.dataset.theme==='light';$('theme').setAttribute('aria-label','Light theme');$('theme').setAttribute('aria-pressed',String(light));}
 $('theme').addEventListener('click',()=>{document.documentElement.dataset.theme=document.documentElement.dataset.theme==='light'?'dark':'light';syncThemeToggle()});
