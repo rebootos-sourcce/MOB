@@ -18,6 +18,7 @@ const tests=[
  'support-ui.test.mjs','library-import-race.test.mjs',
  'provider-consent-ui.test.mjs',
  'generate-ux.test.mjs',
+ 'one-click-service.test.mjs',
  'request-budget.test.mjs',
  'milestone-progress.test.mjs',
  'marin-option.test.mjs','qa-native-runner.test.mjs',
