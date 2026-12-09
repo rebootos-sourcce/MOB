@@ -770,5 +770,21 @@
       "Real-origin library/storage",
       "Human semantic and safety/owner signoff"
     ]
+  },
+  "browserAccessibilityGate": {
+    "date": "2026-12-09",
+    "status": "Source added to real browser gate; current app Chromium execution NOT RUN",
+    "gateCommit": "98a2ac32f7b828379795fa5c2fa7dd46350c6627",
+    "sourceBlob": "16582da3209fe60fe0aa9ef126f6d93de6d32bb1",
+    "sourceSyntax": "PASS (JS compatibility parse)",
+    "independentChromiumCDPFixture": "Accessibility.getFullAXTree succeeded in native Chromium on a minimal 4-link synthetic fixture; this did not render the actual app",
+    "additionalAssertions": 2,
+    "checks": [
+      "All four 4×50 chapter links expose readable accessible names",
+      "Four number input progress controls expose accessible channel names"
+    ],
+    "remaining": [
+      "Current branch browser execution, dark/light screenshots, keyboard/touch and expert visual/a11y approval"
+    ]
   }
 }
