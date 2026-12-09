@@ -1035,7 +1035,10 @@
     const btn = document.getElementById('btnCancelTranscribe');
     btn.disabled = true;
     btn.textContent = 'Stopping…';
-    try { await window.api.invoke('transcription:cancel', {recordingId: selectedRecordingId}); }
+    try {
+      const recordingId=btn.dataset.recordingId;
+      if(recordingId)await window.api.invoke('transcription:cancel', {recordingId});
+    }
     finally { btn.disabled = false; btn.textContent = 'Cancel'; }
   });
 
@@ -1569,11 +1572,13 @@
       if (!row) return;
       $('editProgress').hidden = false;
       $('btnTranscribe').disabled = true;
+      $('btnCancelTranscribe').dataset.recordingId = row.id;
       $('editProgressLabel').textContent = 'Loading model…';
       try {
         // Fix #4: cancel previous listener before attaching a new one
         if (_unsubTranscriptionProgress) { _unsubTranscriptionProgress(); _unsubTranscriptionProgress = null; }
         _unsubTranscriptionProgress = window.api.on('transcription:progress', (p) => {
+          if (p.recordingId !== row.id || selectedRecordingId !== row.id) return;
           $('editProgressBar').style.width = (p.pct || 0) + '%';
           $('editProgressLabel').textContent = p.stage === 'loading_model' ? 'Loading Whisper…'
             : p.stage === 'transcribing' ? 'Transcribing…'
@@ -1583,6 +1588,7 @@
         // heard while this is true instead of dropping or misfiring them.
         window.api.invoke('voice:setTranscribing', true).catch(() => {});
         await window.api.invoke('transcription:start', { recordingId: row.id, force: true });
+        if (selectedRecordingId !== row.id) return;
         const tx = await window.mob.db.query('transcripts:latest', [row.id]);
         if (tx) {
           $('editTranscriptText').textContent = tx.full_text; $('editTranscriptBox').hidden = false; $('editExportRow').hidden = false;
@@ -1612,6 +1618,7 @@
         // Clean up listener whether transcription succeeded or failed.
         if (_unsubTranscriptionProgress) { _unsubTranscriptionProgress(); _unsubTranscriptionProgress = null; }
         window.api.invoke('voice:setTranscribing', false).catch(() => {});
+        delete $('btnCancelTranscribe').dataset.recordingId;
         $('btnTranscribe').disabled = false;
       }
     };

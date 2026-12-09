@@ -1,6 +1,6 @@
 # Atune Studio — DevOps board
 
-Round 027 · 2026-12-09 · Baseline `34c9f01b6cbe5b90a4e75d68687d852d24573382`
+Round 028 · 2026-12-09 · Baseline `34c9f01b6cbe5b90a4e75d68687d852d24573382`
 
 | ID | Milestone | Owner | Accepted | Active | Blocked | Weight | Status |
 |---|---|---|---:|---:|---:|---:|---|
@@ -21,4 +21,4 @@ Round 027 · 2026-12-09 · Baseline `34c9f01b6cbe5b90a4e75d68687d852d24573382`
 | M14 | Additional channels and capability verification | aaa-social-connectors | 0/4 | 0 | 0 | 3% | NOT_STARTED |
 | M15 | Engagement qualification and privacy | aaa-qa | 0/4 | 0 | 0 | 5% | NOT_STARTED |
 
-Accepted 0/81. R025 isolated and Windows passed. R026 caption timeline and R027 transcription job gate pending verification. Restored independent marker timestamp helper after caption refactor. No live operations.
+Accepted 0/81. R025 isolated and Windows passed. R026 lint failed marker time helper reference, restored R027. R028 fixes renderer scope before further CI. No live operations.

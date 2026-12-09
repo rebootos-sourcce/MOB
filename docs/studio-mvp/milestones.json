@@ -601,6 +601,14 @@
                 "recorder/test/transcription-job.test.js"
               ],
               "notes": "Single job across direct and IPC calls, scoped cancellation and commit boundary, post-load/post-inference checkpoints. Actual Whisper chunk and UI responsiveness tests remain. Cancel selection uses current recording, safe refusal on switch. CI pending."
+            },
+            {
+              "kind": "renderer_scope_correction",
+              "round": 28,
+              "paths": [
+                "recorder/src/renderer/control/control.js"
+              ],
+              "notes": "Bind cancel to running recording across renderer IIFEs via button dataset; filter stale progress and avoid updating selected recording after switch. CI pending."
             }
           ]
         },
@@ -1410,7 +1418,7 @@
     }
   ],
   "product_name": "Atune Studio",
-  "round": 27,
+  "round": 28,
   "updated": "2026-12-09",
   "lastCiObservation": [
     {
