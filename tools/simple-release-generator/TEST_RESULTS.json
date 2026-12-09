@@ -221,7 +221,7 @@
     "provider": "mocked",
     "semanticEvaluation": "not run",
     "ui": "DOM/scroll/storage doubles; a real browser was not used. User-entered progress and scroll tracking kept separate.",
-    "execution": "209/209 isolated JS compatibility checks rerun against latest fetched shared contract, UI, service, and test sources after consent changes, using synthetic TextEncoder and mocked dependencies. Not native Node CLI or actual app Chromium.",
+    "execution": "209/209 isolated JavaScript compatibility assertions rerun against current branch after support-only data minimization and localhost consent contract; mocked provider, storage, DOM and synthetic TextEncoder. Not native checkout/Chromium.",
     "revision": "4726ce660f8db510dc7b7131d347b317c814b15a"
   },
   "currentBrowser": "unverified",
@@ -1115,5 +1115,50 @@
     "merge": false,
     "productionDeployment": false,
     "ledgerCommit": "1055f3eda2998b31bf0ae5680c0d8a515b087b05"
+  },
+  "supportPrivacyBoundaryRound32": {
+    "date": "2026-12-09",
+    "status": "code committed and mocked checks pass; independent security/privacy and real browser acceptance NOT RUN",
+    "commits": {
+      "service": "80ac1f909ca9c3213c4e1125766af7e59c2cbbe9",
+      "supportTest": "d741fee60f3758185362d25edd9d104ee5695637",
+      "qaManifest": "c5b04cab0e2ccc42ac30c2b40247c0fea676da4c",
+      "frontend": "74ebe30e45492236c289f7fe0fdbcc3641c480e1",
+      "server": "e08bb5304785c08df47791b31969aa6bafc7d6e3",
+      "httpTests": "587d01eb21879d25a52505427c6d7cdf72da1e3f",
+      "consentTests": "503a54f98b0f96520eef3b4d41459855eb9e039e",
+      "browserGate": "e744894acc42a8cfb29fd8ce87c82dd6a327330b",
+      "security": "77080d55f0053e89a5b70da5720c1f77ac5fa049",
+      "readme": "1c0502fae2f06967c0fbaa126de09c114950a5d8"
+    },
+    "blobs": {
+      "service": "cefcad75515d195732bf8a3ee038189e56596bd9",
+      "server": "ee90053fbf18ddb51ec0373e7eb0f9b880b9293e",
+      "index": "3e086a31b842bcd94d747c881f9d9b8dbf3da129",
+      "supportTest": "dbfbb92f0902fa3460cc1ffafed2a0303c400566",
+      "httpTest": "14643921be4520cb3a6dec810ba6c53cf5399512",
+      "consentTest": "972cdad39b6a38a34e0496dddb7de504eb470bd7",
+      "browserGate": "d1a92813dc11b8788084841e0e8746d733c90999"
+    },
+    "evidence": {
+      "mainMockedChecks": 209,
+      "supportRetentionChecks": 10,
+      "simulatedHttpChecks": 18,
+      "consentUiChecks": 17,
+      "providerCalls": 0,
+      "mode": "isolated JavaScript compatibility execution of source with mocked provider/HTTP/DOM; not native Node/real Chromium"
+    },
+    "behavior": [
+      "Support-only analyses do not mint a review ID or retain a temporary story receipt",
+      "Connected UI refuses unchecked AI requests and includes strict providerConsent:true when checked",
+      "Localhost HTTP handler refuses omitted, false or string consent before injected provider dispatch",
+      "Future real-browser gate checks the consent flag and story edit revocation"
+    ],
+    "limitations": [
+      "HTTP boolean consent can be forged, not authenticated owner identity",
+      "No persistent consent audit or provider data retention guarantee",
+      "Actual app Chromium and native checkout unrun",
+      "50 real candidate outputs and independent human safety review not performed"
+    ]
   }
 }
