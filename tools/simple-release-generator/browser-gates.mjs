@@ -145,6 +145,22 @@ try{
       return !document.getElementById('practice-library').open&&document.getElementById('progress-total').textContent==='12 / 200';
     }));
     check('resuming library returns focus to result heading',await evalPage(function(){return document.activeElement===document.querySelector('#result h2')}));
+    const deletedFocus=await evalPage(function(){
+      const dialog=document.getElementById('practice-library');
+      document.getElementById('library-open').click();
+      const button=document.querySelector('#library-records .library-row button:nth-of-type(2)');
+      if(!button)return {deleted:false,focused:false,announced:false};
+      const previousConfirm=window.confirm;
+      try{window.confirm=()=>true;button.focus();button.click()}
+      finally{window.confirm=previousConfirm}
+      const stored=JSON.parse(localStorage.getItem(ATUNED.libraryKey));
+      const result={deleted:stored.records.length===0,
+        focused:document.activeElement===document.getElementById('library-close')&&dialog.open,
+        announced:document.getElementById('library-status').textContent.includes('deleted')};
+      dialog.close();
+      return result;
+    });
+    check('library deletion restores keyboard focus inside modal',deletedFocus.deleted&&deletedFocus.focused&&deletedFocus.announced);
     check('theme announces pressed state',await evalPage(function(){const t=document.getElementById('theme');t.click();return t.getAttribute('aria-pressed')==='true'}));
     await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
     check('reduced motion is emulated',await evalPage(function(){return matchMedia('(prefers-reduced-motion: reduce)').matches}));
