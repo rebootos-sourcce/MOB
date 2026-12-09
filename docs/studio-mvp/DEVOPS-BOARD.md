@@ -1,6 +1,6 @@
 # Atune Studio — DevOps board
 
-Round 023 · 2026-12-09 · Baseline `34c9f01b6cbe5b90a4e75d68687d852d24573382`
+Round 024 · 2026-12-09 · Baseline `34c9f01b6cbe5b90a4e75d68687d852d24573382`
 
 | ID | Milestone | Owner | Accepted | Active | Blocked | Weight | Status |
 |---|---|---|---:|---:|---:|---:|---|
@@ -21,4 +21,4 @@ Round 023 · 2026-12-09 · Baseline `34c9f01b6cbe5b90a4e75d68687d852d24573382`
 | M14 | Additional channels and capability verification | aaa-social-connectors | 0/4 | 0 | 0 | 3% | NOT_STARTED |
 | M15 | Engagement qualification and privacy | aaa-qa | 0/4 | 0 | 0 | 5% | NOT_STARTED |
 
-Accepted 0/81. R017–R020 isolated CI passed. R021 failed three recorder tests due to missing migration registration; R023 corrected. R022/R023 verification pending. No live authorization, social send or production release.
+Accepted 0/81. R022 real FFmpeg cases both passed: MP4 +50ms; WebM +40ms; original SHA256 unchanged. R023 fixes migration registration. R024 per-account encrypted vault and enrollment committed; latest verification pending. No live account or publication.

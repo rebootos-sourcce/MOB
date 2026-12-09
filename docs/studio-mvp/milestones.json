@@ -412,6 +412,13 @@
                 "recorder/test/media-render.test.js"
               ],
               "notes": "Actual bundled FFmpeg generates MP4/WebM source with red/green/blue segments and tone. Tests render retained segments, duration, retained frame color, seek/decode, audio-duration agreement, waveform, distinct clip, SHA256 source integrity. CI pending. Does not measure time-marker A/V drift or physical capture."
+            },
+            {
+              "kind": "github_real_media",
+              "round": 24,
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48392613696",
+              "result": "Both real bundled FFmpeg fixture cases passed; job overall failed old v7 registration, fixed R023. MP4 2050ms, WebM 2040ms, decoded audio 2048ms each; red and blue retained, green clip correct, original SHA256 unchanged.",
+              "targetMs": 2000
             }
           ]
         },
@@ -445,6 +452,13 @@
                 "recorder/test/media-render.test.js"
               ],
               "notes": "Actual bundled FFmpeg generates MP4/WebM source with red/green/blue segments and tone. Tests render retained segments, duration, retained frame color, seek/decode, audio-duration agreement, waveform, distinct clip, SHA256 source integrity. CI pending. Does not measure time-marker A/V drift or physical capture."
+            },
+            {
+              "kind": "github_real_media",
+              "round": 24,
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48392613696",
+              "result": "Both real bundled FFmpeg fixture cases passed; job overall failed old v7 registration, fixed R023. MP4 2050ms, WebM 2040ms, decoded audio 2048ms each; red and blue retained, green clip correct, original SHA256 unchanged.",
+              "targetMs": 2000
             }
           ]
         },
@@ -478,6 +492,13 @@
                 "recorder/test/media-render.test.js"
               ],
               "notes": "Actual bundled FFmpeg generates MP4/WebM source with red/green/blue segments and tone. Tests render retained segments, duration, retained frame color, seek/decode, audio-duration agreement, waveform, distinct clip, SHA256 source integrity. CI pending. Does not measure time-marker A/V drift or physical capture."
+            },
+            {
+              "kind": "github_real_media",
+              "round": 24,
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48392613696",
+              "result": "Both real bundled FFmpeg fixture cases passed; job overall failed old v7 registration, fixed R023. MP4 2050ms, WebM 2040ms, decoded audio 2048ms each; red and blue retained, green clip correct, original SHA256 unchanged.",
+              "targetMs": 2000
             }
           ]
         },
@@ -493,6 +514,13 @@
                 "recorder/test/media-render.test.js"
               ],
               "notes": "Actual bundled FFmpeg generates MP4/WebM source with red/green/blue segments and tone. Tests render retained segments, duration, retained frame color, seek/decode, audio-duration agreement, waveform, distinct clip, SHA256 source integrity. CI pending. Does not measure time-marker A/V drift or physical capture."
+            },
+            {
+              "kind": "github_real_media",
+              "round": 24,
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48392613696",
+              "result": "Both real bundled FFmpeg fixture cases passed; job overall failed old v7 registration, fixed R023. MP4 2050ms, WebM 2040ms, decoded audio 2048ms each; red and blue retained, green clip correct, original SHA256 unchanged.",
+              "targetMs": 2000
             }
           ]
         },
@@ -862,6 +890,16 @@
               "round": 22,
               "result": "Isolated verification passed, fixture evidence only",
               "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48391686851"
+            },
+            {
+              "kind": "social_token_vault_and_enrollment",
+              "round": 24,
+              "paths": [
+                "recorder/src/main/social/token-vault.js",
+                "recorder/src/main/social/youtube-accounts.js",
+                "recorder/test/social-token-vault.test.js"
+              ],
+              "notes": "Separate account-bound OS-encrypted vault, exact channel verification, token-free account DB metadata and revoke/purge service. Scope grant alone cannot enable writes. Test transport and mock OS vault; actual provider, OS keychain, UI wiring and recovery after partial failure remain."
             }
           ]
         },
@@ -949,6 +987,16 @@
               "round": 22,
               "result": "Isolated verification passed, fixture evidence only",
               "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48391686851"
+            },
+            {
+              "kind": "social_token_vault_and_enrollment",
+              "round": 24,
+              "paths": [
+                "recorder/src/main/social/token-vault.js",
+                "recorder/src/main/social/youtube-accounts.js",
+                "recorder/test/social-token-vault.test.js"
+              ],
+              "notes": "Separate account-bound OS-encrypted vault, exact channel verification, token-free account DB metadata and revoke/purge service. Scope grant alone cannot enable writes. Test transport and mock OS vault; actual provider, OS keychain, UI wiring and recovery after partial failure remain."
             }
           ]
         },
@@ -1265,64 +1313,78 @@
     }
   ],
   "product_name": "Atune Studio",
-  "round": 23,
+  "round": 24,
   "updated": "2026-12-09",
   "lastCiObservation": [
     {
-      "id": 48389909448,
-      "sha": "5b292c7",
+      "id": 48392744313,
+      "sha": "9d59a96",
       "status": "in_progress",
       "conclusion": null,
       "name": "Build Atune Studio (Windows verification)"
     },
     {
-      "id": 48389909378,
-      "sha": "5b292c7",
+      "id": 48392744082,
+      "sha": "9d59a96",
       "status": "completed",
       "conclusion": "success",
       "name": "Atune Studio isolated verification"
     },
     {
-      "id": 48389647437,
-      "sha": "226772a",
-      "status": "in_progress",
-      "conclusion": null,
-      "name": "Build Atune Studio (Windows verification)"
-    },
-    {
-      "id": 48389647314,
-      "sha": "226772a",
-      "status": "completed",
-      "conclusion": "success",
-      "name": "Atune Studio isolated verification"
-    },
-    {
-      "id": 48389346344,
-      "sha": "6350455",
+      "id": 48392613696,
+      "sha": "90e6a89",
       "status": "completed",
       "conclusion": "failure",
       "name": "Atune Studio isolated verification"
     },
     {
-      "id": 48389346115,
-      "sha": "6350455",
+      "id": 48392613564,
+      "sha": "90e6a89",
       "status": "completed",
-      "conclusion": "success",
+      "conclusion": "failure",
       "name": "Build Atune Studio (Windows verification)"
     },
     {
-      "id": 48389113675,
-      "sha": "0bb8cfa",
+      "id": 48392402139,
+      "sha": "ade1d1b",
       "status": "completed",
       "conclusion": "failure",
       "name": "Atune Studio isolated verification"
     },
     {
-      "id": 48386697940,
-      "sha": "1dd6fb0",
+      "id": 48392401975,
+      "sha": "ade1d1b",
+      "status": "completed",
+      "conclusion": "failure",
+      "name": "Build Atune Studio (Windows verification)"
+    },
+    {
+      "id": 48392118853,
+      "sha": "ea3398e",
       "status": "completed",
       "conclusion": "success",
       "name": "Atune Studio isolated verification"
+    },
+    {
+      "id": 48392118801,
+      "sha": "ea3398e",
+      "status": "completed",
+      "conclusion": "success",
+      "name": "Build Atune Studio (Windows verification)"
+    },
+    {
+      "id": 48391850779,
+      "sha": "bb964f5",
+      "status": "completed",
+      "conclusion": "success",
+      "name": "Atune Studio isolated verification"
+    },
+    {
+      "id": 48391850803,
+      "sha": "bb964f5",
+      "status": "completed",
+      "conclusion": "success",
+      "name": "Build Atune Studio (Windows verification)"
     }
   ]
 }
