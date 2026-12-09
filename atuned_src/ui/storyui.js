@@ -3093,6 +3093,10 @@ function srcPaint(){
     render there and not on every key here, which is cheaper, and the lock
     below has nothing of its own left to put on the beat. */
  var o='';
+ // The local plan precedes automatic question selection/logging. Keep
+ // explicit guided, quiet, history and safety routes on their existing path.
+ var journalPlan=STV.chat?srcJournalPlan(turn):null;
+ if(turn.move==='ask'&&srcJournalActive(journalPlan,turn))turn=Object.assign({},turn,{move:'listen'});
  // Decide negotiated V2 eligibility independently of the fallback wording.
  var recoveryPlan=STV.chat&&SRC_MODEL.recoveryReady?
   srcConversationRoute('journal','',{facts:srcModelRowFacts(turn,null)}):null;
@@ -3642,6 +3646,10 @@ function srcChatCur(turn,heard,q,ask){
     push picked. */
  var said=srcSaidBefore(), keys=srcChatKeysBefore(), lines, stanceLine='', ownLead='', placeNow='';
  var quiet=identity.quiet;
+ var plan=srcJournalPlan(turn);
+ srcJournalDraft(r,plan);
+ var planned=srcJournalFallback(plan,turn,said);
+ if(planned){r.key='say|dialogue';r.q=planned.line;r.w='src';return r;}
  var hl=srcHeardLines(quiet);
  if(turn.act==='listen_pause'){r.key='act|listen_pause'; lines=['I’ll just listen.'];}
  else if(turn.act==='listen_resume'){r.key='act|listen_resume'; lines=quiet?['I’ll keep listening.']:['Okay.'];}
@@ -3806,6 +3814,7 @@ function srcChatCur(turn,heard,q,ask){
     and the body question read it exactly as before. */
  else if(ownLead&&r.q&&r.q.indexOf(ownLead)===0)r.sp='whole|'+ownLead.toLowerCase();
  r.q=srcGoodIn(r.q,turn,said,talk);
+ if(srcJournalActive(plan,turn)&&!srcJournalReplyAllowed(r.q,plan))r.q='';
  r.w='src'; return r;}
 /* THE GOOD LINE, SAID RARELY, Stage 5's better angel duty (srcGoodLine,
    engine/qcheck.js, says what it is and why it is the person's own sentence
@@ -3952,7 +3961,7 @@ function srcChatNote(cur){
  var li=-1, after=false;
  SRC_CHAT.forEach(function(r,i){if(r.w==='src'){li=i; after=false;} else if(li>=0)after=true;});
  var L=li>=0?SRC_CHAT[li]:null;
- if(after){SRC_CHAT.push(cur); return true;}
+ if(after){SRC_CHAT.push(cur);srcJournalRemember(cur);return true;}
  // Rendering is not a new turn: keep the accepted or pending autonomous row.
  if(L&&L.mStartup&&!SRC_CPRESS&&!/^(?:pass|vent|act\|(?:listen_pause|decline_advice|decline_question))/.test(cur.key||''))return false;
  if(L&&L.mRecovery&&!SRC_CPRESS&&!/^(?:pass|vent|act\|listen_pause)/.test(cur.key||''))return false;
@@ -3965,6 +3974,7 @@ function srcChatNote(cur){
     of the said back line still standing as the last thing spoken. */
  if(L&&/^(open|q|say)\|/.test(L.key)&&!/^(pass|vent)/.test(cur.key)){SRC_CHAT[li]=cur; return false;}
  SRC_CHAT.push(cur);
+ if(!/^open\|/.test(cur.key))srcJournalRemember(cur);
  return !/^open\|/.test(cur.key);}
 /* ============================================================
    SOURCE AI'S WORDS, WRITTEN BY A LANGUAGE MODEL. Stage 7 of the Source AI
@@ -4261,13 +4271,76 @@ function srcModelDoorWire(h){
    why the rest stay here). An ask counts as said only while its row still
    carries the walk's own question: a row whose question the line check held
    fell back to a listening line, and that row is not one to lead into. */
+/* Local executive state belongs to committed user rows only, never a
+   journal record, provider payload or telemetry. Repaints cannot advance it.
+   Edited rows, owner changes and subject boundaries cannot reuse the plan. */
+var SRC_JOURNAL_PLANS=new WeakMap(), SRC_JOURNAL_DRAFTS=new WeakMap();
+function srcJournalContext(user){
+ if(!user||user.a<SRC_FROM||!stMine()||showOnly())return null;
+ var i=SRC_CHAT.indexOf(user),prior=null;
+ if(i<0)return null;
+ for(var k=i-1;k>=0;k--){
+  var prev=SRC_CHAT[k];if(prev.w!=='me')continue;
+  var kept=SRC_JOURNAL_PLANS.get(prev);
+  if(kept&&kept.owner===ST_OWN&&kept.from===SRC_FROM&&
+     srcPeerAdjacent(prev,user,ST_TEXT,SRC_FROM))prior=kept.plan;
+  break;
+ }
+ var facts={dialogueLocal:true,dialogue:prior};
+ // Use the existing bounded event reader and the actual current-turn vet,
+ // not emotion counts, assistant wording or an assumed answer as evidence.
+ var event=srcPeerEvent(user.t);
+ if(event&&srcVetSay(event,{text:user.t,ledger:evLedger(user.t,[],{})},null).ok)facts.eventKnown=true;
+ return facts;
+}
+function srcJournalPlan(turn){
+ var f=srcModelRowFacts(turn,null);
+ return f.dialogueLocal?srcRecoveryPlan(f,srcRecoveryAct(f)):null;
+}
+function srcJournalDraft(row,plan){
+ var user=srcLatestUserTurn();
+ if(user&&plan)SRC_JOURNAL_DRAFTS.set(row,{user:user,owner:ST_OWN,from:SRC_FROM,plan:plan});
+}
+function srcJournalRemember(row){
+ var d=SRC_JOURNAL_DRAFTS.get(row);
+ if(d&&d.owner===ST_OWN&&d.from===SRC_FROM&&d.user===srcLatestUserTurn()&&
+    SRC_CHAT[SRC_CHAT.length-1]===row)SRC_JOURNAL_PLANS.set(d.user,d);
+ SRC_JOURNAL_DRAFTS.delete(row);
+}
+function srcJournalActive(plan,turn){
+ return !!(plan&&(plan.goal==='story'||plan.bodyDeclined)&&plan.questionAllowed&&
+  ['listen','ask'].indexOf(turn.move)>=0&&!turn.history&&!SRC_CPRESS&&
+  !SRC_PASSED&&!SRC_VENT&&!SRC_LISTEN_PAUSE&&!stSafe()&&
+  (!turn.act||['ask','clarify','complain','reject','correct'].indexOf(turn.act)>=0));
+}
+function srcJournalReplyAllowed(line,plan){
+ if(!plan||!line||!(/\?/.test(line)))return true;
+ if(!plan.questionAllowed)return false;
+ if((plan.goal==='story'||plan.bodyDeclined)&&!plan.bodyQuestionAllowed&&
+   (qcFamilyOf(line)==='body'||/\b(?:where (?:do|can) you feel|where (?:in|on) (?:your|the) body|where (?:is|does) (?:it|that) (?:sit|feel|show up)|what (?:part|area) of your body)\b[^?]*\?/i.test(line)))return false;
+ if(plan.goal==='story'&&!plan.eventKnown&&/\b(?:what happened next|and then what happened|what happened after that)\s*\?/i.test(line))return false;
+ return true;
+}
+function srcJournalFallback(plan,turn,said){
+ if(!srcJournalActive(plan,turn))return null;
+ var user=srcLatestUserTurn(),text=user&&user.t||'',line='';
+ var invited=(said||[]).some(function(s){return /\bwhat happened\s*\?/i.test(s);});
+ // One neutral opening, not another automatic family or reflection.
+ if(plan.move==='explore'&&plan.reason==='invite_event'&&!invited)line='What happened?';
+ else if(plan.move==='repair'&&srcRecoveryProcessAct(text)){
+  line=plan.eventKnown||invited?'I missed your request.':'I missed your request. What happened?';
+ }else return null;
+ // Never circumvent Stage 5; if the line is held, retain silence.
+ return {line:srcJournalReplyAllowed(line,plan)&&srcLineOk(line,srcTalkCtx())?line:''};
+}
+
 function srcModelRowFacts(turn,cur){
  var user=srcLatestUserTurn(), q=cur&&cur.q||'', intent=user&&srcIntent(user.t);
- return {intent:intent&&intent.intent,consent:srcModelConsentNow(), on:SRC_MODEL.on, example:showOnly(), safe:stSafe(),
+ return Object.assign({intent:intent&&intent.intent,consent:srcModelConsentNow(), on:SRC_MODEL.on, example:showOnly(), safe:stSafe(),
   capped:srcModelCappedNow(), move:turn.move, act:turn.act, reflect:!!turn.reflection,
   recoveryReady:SRC_MODEL.recoveryReady&&SRC_MODEL.state==='ready',quiet:!!(SRC_PASSED||SRC_VENT||SRC_LISTEN_PAUSE),
   guided:!!SRC_CPRESS,history:!!turn.history,
-  said:turn.move==='ask'?!!(q&&cur.ask&&q.indexOf(cur.ask)>=0):!!q, text:user?user.t:''};}
+  said:turn.move==='ask'?!!(q&&cur.ask&&q.indexOf(cur.ask)>=0):!!q, text:user?user.t:''},srcJournalContext(user)||{});}
 function srcModelWhyNotRow(turn,cur){return srcModelEligible(srcModelRowFacts(turn,cur));}
 function srcModelKindRow(turn,cur){return srcModelKind(srcModelRowFacts(turn,cur));}
 function srcModelCarry(from,to){
@@ -4314,6 +4387,7 @@ function srcModelAsk(cur,kind,turn,plan){
  var useV2=plan.modelEligible&&SRC_MODEL.v2ready&&(recovery||session);
  if(plan.recovery&&(!recovery||!useV2)){cur.mp=false;SRC_MODEL.pending=null;srcModelReason('route_ineligible');return false;}
  ticket.scopeSession=!!(useV2&&session);
+ ticket.dialogue=plan.dialogue||null; // local only; never part of authTalk payload
  cur.mRecovery=recovery;cur.mHistory=!!cur.historyGrant;
  cur.mGuide=recovery&&turn&&turn.move==='ask'?{why:turn.why,seat:turn.seat}:null;
  var recent=ticket.scopeSession?srcTalkRecent(SRC_CHAT,cur,who,undefined,user,SRC_FROM,recovery):[];
@@ -4367,7 +4441,9 @@ function srcModelLand(ticket,mt,r){
    srcModelTell('held',SRC_MODEL_SAY.held);
   }
  }
- if(r.ok&&!line&&!(dialogue&&dialogue.reason==='echo_hold')){srcModelReason('invalid_schema');srcModelTell('upstream',SRC_MODEL_SAY.upstream);}
+ var planHeld=!!(line&&!srcJournalReplyAllowed(line,ticket.dialogue));
+ if(planHeld){line='';srcModelReason('style_hold');srcModelTell('held',SRC_MODEL_SAY.held);}
+ if(r.ok&&!line&&!planHeld&&!(dialogue&&dialogue.reason==='echo_hold')){srcModelReason('invalid_schema');srcModelTell('upstream',SRC_MODEL_SAY.upstream);}
  if(line&&current){
   /* THE KIND'S SHAPE, before the door. A lead is the model's words then
      the walk's own question, word for word, and refused when the model
@@ -4385,7 +4461,7 @@ function srcModelLand(ticket,mt,r){
    srcTalkCtx({kind:r.version===2?'model':'talk'});
   var repaired=line?(r.version===2?srcModelRepair(line,ctx):
    {line:srcLineOk(line,ctx)?line:'',reason:'safety_hold'}):{line:'',reason:'invalid_schema'};
-  if(repaired.line&&srcLineOk(repaired.line,ctx)){
+  if(repaired.line&&srcJournalReplyAllowed(repaired.line,ticket.dialogue)&&srcLineOk(repaired.line,ctx)){
    row.tq=row.q; row.q=repaired.line; row.mq=repaired.line;row.mg=ticket.generation;
    row.mv2=r.version===2;
    if(row.mRecovery)row.mCtx=ctx;
