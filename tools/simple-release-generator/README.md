@@ -20,3 +20,15 @@ Four labeled sections, 50 lines each, exact normalized duplicate rejection, rele
 3. Add versioned persistent pattern storage, authentication/consent, scoped integrations to Source AI and ATÜNED, deployment and observability. Preserve compatible export format. Cara's live workbook is outside this demo's scope.
 
 Run browser tests: `python test_demo.py` (Python Playwright and Chromium required; adjust binary path if necessary). Results in TEST_RESULTS.json.
+
+## Native Alpha QA
+From a real checkout of the authorized branch with Node 22+, run:
+
+```sh
+node tools/simple-release-generator/qa-native-runner.mjs --json /tmp/atuned-alpha-qa.json
+node tools/simple-release-generator/qa-native-runner.mjs --browser-offline --json /tmp/atuned-alpha-browser-offline.json
+```
+
+The first command runs the fixed manifest of **synthetic-only** native Node suites and emits individual process exit codes, runtimes, test output and source SHA-256 fingerprints. The second additionally exercises the **actual checked-out HTML** in Chromium via offline CDP and a mocked in-memory library. To exercise a real browser origin and real `localStorage`, use `--browser-real` in a local environment where loopback navigation is permitted. A browser flag never calls a live provider; test subprocesses receive `ATUNED_ENABLE_LIVE_PROVIDER=false` and no API key. Screenshots require `GATE_SCREENSHOTS=/private/local/dir` and are never auto-committed.
+
+`qa-native-runner.test.mjs` runs a synthetic temporary-checkout self-test for pass/fail propagation and provider isolation. It is included in the native manifest. The runner must not be called a successful Alpha acceptance test until it runs against the complete real checkout and its recorded results pass. Human visual, semantic, privacy/security and owner approval are separate gates documented in `MVP_ALPHA_MILESTONE_PLAN.md`. Never upload real client data, API secrets or local screenshots to this public repository.
