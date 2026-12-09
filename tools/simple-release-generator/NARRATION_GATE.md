@@ -4,7 +4,7 @@ Date: 2026-12-09 · Scope: standalone tool, draft PR #281.
 ## Current implementation
 `narration.mjs` is a **pure mock-only planning API**. It prepares up to ten numbered statements from one of four validated 50-statement sections. For release lines it includes the existing shared release stem. For reframes it preserves the original corresponding sentence. The chosen voice label is **Marin**.
 
-There is **no audio**, no synthesized voice, no client-side playback, no provider request, no network, no persistence, no billable generation, no robotic fallback and no UI voice control in this branch. `consent:true` is required before even preparing a narration plan.
+There is **no audio**, no synthesized voice, no client-side playback, no provider request, no network, no persistence, no billable generation, no robotic fallback and no live voice playback or service in this branch. The standalone UI now has a collapsed, optional consent-based **local script preview and copy** flow, which never produces audio or sends data. `consent:true` is required before even preparing a narration plan.
 
 ## Product acceptance for a later audio implementation
 1. Owner separately authorizes a specific Marin voice model/service, costs, usage limits, and allowed handling of potentially sensitive story text.
@@ -16,3 +16,10 @@ There is **no audio**, no synthesized voice, no client-side playback, no provide
 
 ## Current mocked evidence
 Nine synthetic deterministic assertions cover consent, voice label, mock-only/no autoplay state, ten-line bounded generation, exact shared release stem, reframe preservation, invalid addresses, and no source transport/audio side effects. These are not listening tests.
+
+## Optional preview interface — implementation round (2026-12-09)
+- `index.html` offers a collapsed, keyboard-focusable Marin preview in the result stage only. Nothing interrupts Discover → Recognize → Release → Reframe → Embody, and the four sections and portable HTML/JSON remain unchanged.
+- Checkbox consent unlocks preparation of one channel and 1–10 statements, with correct release stem, reframe text and narrative phase addresses. The view and copy control are disabled until a script is prepared. Selection changes revoke the old preview; reset, new story, library reload and pair editing clear consent and script. No automatic clipboard, audio, network or localStorage action.
+- Script preview is **not voice playback**. It will remain optional and unavailable for actual Marin sound until separate owner/provider authorization and a human listening/UX acceptance run. Do not equate mock checks with listening quality.
+- UI commits: `49c30cda19d90109832c678808f9433424f9d26a`, `d24a9d5dc023ee26745c352e4d7fc9b9f785a79c`. Focused test commits: `d5e9ad87bcf0d08cdaae7e103a64d4ec8768890a`, `4a30173476c2996ad50509af5891c7fcd23f082c`.
+- 22/22 isolated JavaScript DOM-double checks executed against the fetched latest HTML and focused test script. No native Node full-suite, actual current-app Chromium, audio, mobile, accessibility tree or provider verification claimed.
