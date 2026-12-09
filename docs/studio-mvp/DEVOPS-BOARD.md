@@ -1,6 +1,6 @@
 # Atune Studio — DevOps board
 
-Round 063 · 2026-12-09
+Round 064 · 2026-12-09
 
 | ID | Milestone | Accepted | Active | Blocked | Weight |
 |---|---|---:|---:|---:|---:|
@@ -21,4 +21,4 @@ Round 063 · 2026-12-09
 | M14 | Additional channels and capability verification | 0/4 | 4 | 0 | 3% |
 | M15 | Engagement qualification and privacy | 0/4 | 4 | 0 | 5% |
 
-78 active, 2 queued, 1 blocked, 0 independently accepted. R060 corrected synthetic capture and R061 local runtime passed. Extended soak pending. R063 query-only unknown publication reconciliation and post linkage added; fixture CI pending. No live writes, deployment, merge or release.
+78 active, 2 queued, 1 blocked, 0 independently accepted. Corrected synthetic 60s capture and seven local Worker checks passed; 10/30-minute soak running. R058/R059 packaged-launch FAILED exit 1, source smoke/package passed. R064 records bounded diagnostic trace and readiness/packaged WASM fixes, root cause unconfirmed; rerun pending. R063 reconciliation CI pending. No release, merge or live deployment.

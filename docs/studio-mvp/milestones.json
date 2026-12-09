@@ -1529,6 +1529,19 @@
                 ".github/workflows/build-recorder.yml"
               ],
               "notes": "Extends existing synthetic device capture with actual FFmpeg EDL render, separate derivative, original hash, bounded SRT, package chapters, backup copy integrity and FK checks, actual database close/reopen and undo. Physical permissions/hotplug, real human speech, staged share, installers and independent acceptance remain; Windows CI pending."
+            },
+            {
+              "kind": "packaged_launch_failure_and_diagnostics",
+              "round": 64,
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48405277844",
+              "notes": "Packaged portable launch exit 1 after package/build passed, prior no stdout. Add bounded explicit smoke trace, robust already-loaded readiness, test-only fake-device switches, packaged SQL.js WASM locateFile for backup read; retain exit/output/success gates, always collect trace. Root cause not established; rerun pending.",
+              "paths": [
+                "recorder/src/main/main.js",
+                "recorder/src/main/smoke.js",
+                "recorder/src/main/desktop-qualification.js",
+                ".github/workflows/build-recorder.yml",
+                "recorder/src/main/smoke-diagnostics.js"
+              ]
             }
           ]
         },
@@ -1644,6 +1657,19 @@
               "round": 38,
               "result": "CycloneDX SBOM generated, 536 components; runtime security gate failed, not release ready.",
               "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48396703257"
+            },
+            {
+              "kind": "packaged_launch_failure_and_diagnostics",
+              "round": 64,
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48405277844",
+              "notes": "Packaged portable launch exit 1 after package/build passed, prior no stdout. Add bounded explicit smoke trace, robust already-loaded readiness, test-only fake-device switches, packaged SQL.js WASM locateFile for backup read; retain exit/output/success gates, always collect trace. Root cause not established; rerun pending.",
+              "paths": [
+                "recorder/src/main/main.js",
+                "recorder/src/main/smoke.js",
+                "recorder/src/main/desktop-qualification.js",
+                ".github/workflows/build-recorder.yml",
+                "recorder/src/main/smoke-diagnostics.js"
+              ]
             }
           ]
         },
@@ -1660,6 +1686,19 @@
                 "docs/studio-mvp/PORTABLE-QUALIFICATION.md"
               ],
               "notes": "Fresh Windows hosted job downloads build artifact, verifies exact hash, runs portable executable synthetic desktop pipeline, requires two resulting video files, records evidence. No installer or public signing; physical-machine upgrade, removal and rollback remain manual. CI pending."
+            },
+            {
+              "kind": "packaged_launch_failure_and_diagnostics",
+              "round": 64,
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48405277844",
+              "notes": "Packaged portable launch exit 1 after package/build passed, prior no stdout. Add bounded explicit smoke trace, robust already-loaded readiness, test-only fake-device switches, packaged SQL.js WASM locateFile for backup read; retain exit/output/success gates, always collect trace. Root cause not established; rerun pending.",
+              "paths": [
+                "recorder/src/main/main.js",
+                "recorder/src/main/smoke.js",
+                "recorder/src/main/desktop-qualification.js",
+                ".github/workflows/build-recorder.yml",
+                "recorder/src/main/smoke-diagnostics.js"
+              ]
             }
           ]
         },
@@ -2748,7 +2787,7 @@
     }
   ],
   "product_name": "Atune Studio",
-  "round": 63,
+  "round": 64,
   "updated": "2026-12-09",
   "lastCiObservation": [
     {

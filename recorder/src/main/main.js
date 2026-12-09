@@ -33,6 +33,14 @@ if (process.env.MOB_SHOT || process.env.MOB_SMOKE) {
   app.setPath('userData', require('path').join(app.getPath('temp'), 'mob-recorder-testprofile-' + process.pid));
 }
 
+// Only the explicitly enabled synthetic smoke path changes these switches.
+if(process.env.MOB_SMOKE==='1'){
+  app.commandLine.appendSwitch('use-fake-device-for-media-stream');
+  app.commandLine.appendSwitch('use-fake-ui-for-media-stream');
+}
+const smokeDiagnostics=process.env.MOB_SMOKE==='1'?require('./smoke-diagnostics'):null;
+smokeDiagnostics?.write('startup',{packaged:app.isPackaged,platform:process.platform});
+
 // #69: console.* in a packaged app goes nowhere — every existing
 // console.error/warn call across the main process (identity.js, settings.js,
 // production.js, this file) already describes a real failure but none of it
@@ -70,6 +78,7 @@ let control = null;
 // mid-session shouldn't nuke a running app the user can already see and use.
 process.on('uncaughtException', (err) => {
   logger.error('uncaughtException: ' + (err && err.stack || err));
+  if(smokeDiagnostics){smokeDiagnostics.write('uncaught',{error:String(err?.stack||err)});app.exit(1);return;}
   if (!control) {
     dialog.showErrorBox('MOB Recorder failed to start', String(err && err.stack || err));
     app.quit();
@@ -78,6 +87,7 @@ process.on('uncaughtException', (err) => {
 });
 process.on('unhandledRejection', (reason) => {
   logger.error('unhandledRejection: ' + (reason && reason.stack || reason));
+  if(smokeDiagnostics){smokeDiagnostics.write('rejection',{error:String(reason?.stack||reason)});app.exit(1);return;}
   if (!control) {
     dialog.showErrorBox('MOB Recorder failed to start', String(reason && reason.stack || reason));
     app.quit();
@@ -1122,6 +1132,7 @@ function registerShortcuts() {
 
 app.whenReady().then(async () => {
   logger.init(app.getPath('userData'));
+  smokeDiagnostics?.write('app-ready');
   logger.info('app ready — version ' + app.getVersion() + ', platform ' + process.platform + ' ' + process.arch);
 
   // Two independent code audits (both triggered by a real Windows user
@@ -1150,6 +1161,7 @@ app.whenReady().then(async () => {
 
   // Initialize SQLite (ADR-001) and register IPC handlers before windows open.
   await db.init();
+  smokeDiagnostics?.write('database-ready');
   // A corrupt mob.db used to throw straight out of init(), landing in the
   // catch below: an error dialog, then app.quit() — on every subsequent
   // launch, forever, with no way back in. sqlite.js now quarantines a bad
@@ -1330,6 +1342,7 @@ app.whenReady().then(async () => {
   rec.micEnabled = s.mic.enabled;
 
   control = windows.createControlWindow();
+  smokeDiagnostics?.write('control-created');
   clearTimeout(startupWatchdog);
   // Restore saved window position (clamped to available screen area)
   const ws = s.window;
@@ -1349,6 +1362,7 @@ app.whenReady().then(async () => {
   }
 
   bubble = windows.createBubbleWindow(s);
+  smokeDiagnostics?.write('bubble-created');
   // recorder is created lazily by ensureRecorder() on the first take.
 
   bubble.on('moved', persistBubblePosition);
@@ -1397,6 +1411,7 @@ app.whenReady().then(async () => {
   // Ticker for the elapsed-time display.
   setInterval(() => { if (rec.state === 'recording' || rec.state === 'paused') publishState(); }, 500);
 }).catch(err => {
+  if(smokeDiagnostics){smokeDiagnostics.write('startup-error',{error:String(err?.stack||err)});app.exit(1);return;}
   // Fatal startup error — show a human-readable dialog before quitting so the
   // user isn't left with a silent crash and no window.
   dialog.showErrorBox('MOB Recorder failed to start', String(err));

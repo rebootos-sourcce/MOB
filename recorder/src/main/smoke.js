@@ -18,8 +18,9 @@ function install(api) {
   const { bus, settings, startRecording, stopRecording, getWindows, setTestHookAttacher, dropMarker } = api;
   const outDir = process.env.MOB_SMOKE_DIR || path.join(app.getPath('temp'), 'mob-recorder-smoke');
   fs.mkdirSync(outDir, { recursive: true });
-  const log = (...a) => console.log('[smoke]', ...a);
-  const fail = (msg) => { console.error('[smoke] FAIL:', msg); app.exit(1); };
+  const diagnostics=require('./smoke-diagnostics');
+  const log = (...a) => {console.log('[smoke]', ...a);diagnostics.write('smoke',{message:a.map(String).join(' ')});};
+  const fail = (msg) => { console.error('[smoke] FAIL:', msg);diagnostics.write('failure',{message:String(msg)});app.exit(1); };
   const bench=process.env.MOB_BENCH==='1';
   const captureMs=Number(process.env.MOB_SMOKE_CAPTURE_MS||4000);
   if(![4000,60000,600000,1800000].includes(captureMs))return fail('invalid capture interval');
@@ -37,6 +38,7 @@ function install(api) {
   const hook = (w, name) => {
     w.webContents.on('console-message', (_e, level, message, line, sourceId) => {
       console.log(`[${name}:${level}] ${message} (${path.basename(sourceId || '')}:${line})`);
+      diagnostics.write('renderer',{window:name,level,message:String(message).slice(0,2048),line});
     });
     w.webContents.on('did-fail-load', (_e, code, desc) => fail(`${name} failed to load: ${code} ${desc}`));
     w.webContents.on('render-process-gone', (_e, d) => fail(`${name} renderer gone: ${d.reason}`));
@@ -47,9 +49,11 @@ function install(api) {
   for (const [name, w] of Object.entries(wins)) hook(w, name);
   if (setTestHookAttacher) setTestHookAttacher(hook);
 
-  let loaded = 0;
-  const onLoaded = async () => {
-    if (++loaded < Object.keys(wins).length) return;
+  const loaded=new Set();let launchStarted=false;
+  const onLoaded = async (name) => {
+    loaded.add(name);diagnostics.write('window-loaded',{window:name});
+    if (launchStarted||loaded.size < Object.keys(wins).length) return;
+    launchStarted=true;
     log('all windows loaded');
     const captureMode = process.env.MOB_SMOKE_CAPTURE_MODE || 'screenCam';
     // Task #77: a fixed, small region near the display's origin — safe
@@ -80,7 +84,10 @@ function install(api) {
     });
     setTimeout(() => { log('starting recording'); startRecording(); }, bench?11000:1500);
   };
-  for (const w of Object.values(wins)) w.webContents.once('did-finish-load', onLoaded);
+  for (const [name,w] of Object.entries(wins)) {
+    w.webContents.once('did-finish-load',()=>onLoaded(name));
+    if(!w.webContents.isLoading()&&w.webContents.getURL().startsWith('file:'))void onLoaded(name);
+  }
 
   let stopped = false;
   const seen = [];
@@ -208,6 +215,7 @@ function install(api) {
         log('STUDIO_DESKTOP_QUALIFICATION',JSON.stringify(report));
       }
       log('pipeline: all checks passed ✓');
+      diagnostics.write('success',{full:true,edited:process.env.MOB_SMOKE_EDIT==='1'});
       app.exit(0);
     } catch (err) {
       fail('full pipeline: ' + err.message);

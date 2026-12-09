@@ -84,15 +84,26 @@ jobs:
           $env:MOB_SMOKE_DIR = Join-Path $env:RUNNER_TEMP "atune-packaged-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT"
           New-Item -ItemType Directory -Path $env:MOB_SMOKE_DIR | Out-Null
           $proc = Start-Process -FilePath $exe.FullName -ArgumentList @('--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream') -PassThru -Wait
+          $trace = Join-Path $env:MOB_SMOKE_DIR 'smoke-diagnostics.jsonl'
+          if (Test-Path $trace) {
+            Copy-Item $trace qualification/smoke-diagnostics.jsonl
+            Get-Content $trace -Tail 35 | ForEach-Object { Write-Host $_ }
+          } else { Write-Host 'Packaged smoke trace missing' }
           if ($proc.ExitCode -ne 0) { throw "Packaged executable returned $($proc.ExitCode)" }
+          if (-not (Test-Path $trace)) { throw "Missing packaged smoke diagnostics" }
+          $success = @(Get-Content $trace | ForEach-Object { $_ | ConvertFrom-Json } | Where-Object { $_.stage -eq 'success' -and $_.full -and $_.edited })
+          if ($success.Count -ne 1) { throw "Full packaged smoke success not recorded" }
           $videos = @(Get-ChildItem $env:MOB_SMOKE_DIR -Recurse -Filter *.mp4 | Where-Object { $_.Length -gt 10000 })
           if ($videos.Count -lt 2) { throw "Expected original and edited packaged smoke recordings" }
           $report = @{ fixture='Fresh hosted Windows runner; unsigned portable; synthetic capture and transcript'; sha256=$hash; executable=$exe.Name; exitCode=$proc.ExitCode; videoCount=$videos.Count; bytes=($videos | Measure-Object Length -Sum).Sum }
           $report | ConvertTo-Json -Compress | Set-Content qualification/packaged-launch-evidence.json
           Write-Host ('STUDIO_PACKAGED_LAUNCH ' + ($report | ConvertTo-Json -Compress))
       - uses: actions/upload-artifact@v4
-        if: success()
+        if: always()
         with:
           name: atune-packaged-launch-evidence
-          path: qualification/packaged-launch-evidence.json
+          path: |
+            qualification/packaged-launch-evidence.json
+            qualification/smoke-diagnostics.jsonl
+          if-no-files-found: warn
           retention-days: 14

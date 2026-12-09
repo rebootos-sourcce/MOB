@@ -38,7 +38,7 @@ async function verifyDesktopPipeline({db,recordingId,root}){
  // Read a separate, restored file via real SQL.js; never replace the active DB.
  const restoredPath=path.join(root,'restored.db');
  await fs.copyFile(backup,restoredPath);
- const SQL=await require('sql.js')();
+ const SQL=await require('sql.js')({locateFile:name=>path.join(path.dirname(require.resolve('sql.js')),name).replace(/app\.asar(?=[/\\])/g,'app.asar.unpacked')});
  const restored=new SQL.Database(await fs.readFile(restoredPath));
  try{
   assert.equal(restored.exec('PRAGMA integrity_check')[0].values[0][0],'ok');
