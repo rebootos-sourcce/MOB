@@ -39,10 +39,19 @@ function render(i,t){const s=scenes[i];t=clamp(t,0,durations[i]);s.dataset.time=
  if(i===4){let k=Math.min(2,Math.floor(t/4)),l=t-k*4;s.querySelectorAll('.context-beat').forEach((g,j)=>g.style.opacity=j===k?String(.5+.5*ramp(l,0,.55)):'.13');wave(nets[0],Math.min(4,Math.floor(t/2.4)),t);s.dataset.context=String(k);}
  if(i===5){let k=Math.min(4,Math.floor(t/2.4));wave(nets[0],k,t);wave(nets[1],Math.max(0,1-k*.3),t);}
 }
-function setActive(i){if(i===active)return;active=i;nav.forEach((a,j)=>a.classList.toggle('active',j===i));clocks[i]=0;render(i,reduce.matches?durations[i]:0);}
-function frame(now){let dt=Math.min(.08,(now-prev)/1000);prev=now;if(!paused&&!reduce.matches&&!document.hidden&&clocks[active]<durations[active]){clocks[active]=Math.min(durations[active],clocks[active]+dt);render(active,clocks[active]);}raf=requestAnimationFrame(frame);}
-scenes.forEach((s,i)=>render(i,reduce.matches?durations[i]:0));nav[0].classList.add('active');const io=new IntersectionObserver(entries=>{let best=entries.filter(e=>e.isIntersecting&&e.intersectionRatio>=.55).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0];if(best)setActive(scenes.indexOf(best.target));},{threshold:[.55,.75]});scenes.forEach(s=>io.observe(s));
-const pause=document.querySelector('#pause'), replay=document.querySelector('#replay');pause.addEventListener('click',()=>{paused=!paused;pause.textContent=paused?'Resume motion':'Pause motion';pause.setAttribute('aria-pressed',String(paused));});replay.addEventListener('click',()=>{clocks[active]=0;render(active,0);});reduce.addEventListener('change',()=>{scenes.forEach((s,i)=>render(i,reduce.matches?durations[i]:clocks[i]));});
+// B11 review: one active scene, synchronized controls, static reduced-motion state.
+function setActive(i){if(i===active)return;active=i;nav.forEach((a,j)=>{a.classList.toggle('active',j===i);if(j===i)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');});clocks[i]=0;render(i,reduce.matches?durations[i]:0);}
+function frame(now){let dt=Math.max(0,Math.min(.08,(now-prev)/1000));prev=now;if(!paused&&!reduce.matches&&!document.hidden&&clocks[active]<durations[active]){clocks[active]=Math.min(durations[active],clocks[active]+dt);render(active,clocks[active]);}raf=requestAnimationFrame(frame);}
+scenes.forEach((s,i)=>render(i,reduce.matches?durations[i]:0));nav[0].classList.add('active');nav[0].setAttribute('aria-current','location');
+// Evaluate every scene together: observer callbacks may contain only changed entries.
+function chooseScene(){let center=window.innerHeight/2,best=-1,distance=Infinity;scenes.forEach((s,i)=>{let r=s.getBoundingClientRect();if(r.bottom<=0||r.top>=window.innerHeight)return;let d=Math.abs((r.top+r.bottom)/2-center);if(d<distance){best=i;distance=d;}});if(best>=0)setActive(best);}
+let pending=false;function scheduleScene(){if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;chooseScene();});}
+window.addEventListener('scroll',scheduleScene,{passive:true});window.addEventListener('resize',scheduleScene,{passive:true});scheduleScene();
+const pause=document.querySelector('#pause'), replay=document.querySelector('#replay');
+function setPaused(v){paused=Boolean(v);pause.textContent=paused?'Resume motion':'Pause motion';pause.setAttribute('aria-pressed',String(paused));prev=performance.now();}
+pause.addEventListener('click',()=>setPaused(!paused));replay.addEventListener('click',()=>{if(reduce.matches)return;clocks[active]=0;render(active,0);prev=performance.now();});
+function updatePreference(){pause.disabled=reduce.matches;replay.disabled=reduce.matches;scenes.forEach((s,i)=>render(i,reduce.matches?durations[i]:clocks[i]));prev=performance.now();}
+reduce.addEventListener('change',updatePreference);updatePreference();document.addEventListener('visibilitychange',()=>{prev=performance.now();});
 // Deterministic review API; no user data or network calls.
-window.ATUNED_MOTION={seek(i,t){render(i,t);clocks[i]=clamp(t,0,durations[i]);},pause(v=true){paused=v;},active:()=>active,clocks:()=>clocks.slice(),durations:durations.slice()};raf=requestAnimationFrame(frame);
+window.ATUNED_MOTION={seek(i,t){if(!Number.isInteger(i)||i<0||i>=scenes.length||!Number.isFinite(t))throw new RangeError('Invalid scene or time');clocks[i]=clamp(t,0,durations[i]);render(i,reduce.matches?durations[i]:clocks[i]);},pause(v=true){setPaused(v);},active:()=>active,clocks:()=>clocks.slice(),durations:durations.slice()};raf=requestAnimationFrame(frame);
 })();
