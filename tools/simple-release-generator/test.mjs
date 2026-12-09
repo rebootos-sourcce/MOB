@@ -298,9 +298,14 @@ check('scroll never advances manually practiced counts',progressHarness.progress
 
 // Portability: the complete 200-statement artifact must reopen from exported standalone HTML.
 const exportSource=html.slice(html.indexOf('function exportHTML()'),html.indexOf('function download('));
+// Export now uses editorialParts + displayStem/displayLine. Execute the real
+// committed helpers rather than inventing a test-only formatter.
+const editorialHelper=html.slice(html.indexOf('function editorialParts('),html.indexOf('function renderEditorial('));
+const lineHelpers=html.slice(html.indexOf('function displayStem('),html.indexOf('function render('));
+const exportFactory=new Function('artifact','esc','C',editorialHelper+'\n'+lineHelpers+'\n'+exportSource+'\nreturn exportHTML;');
 const escLocal=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const portable=C.portableArtifact(doc);
-const exportPractice=new Function('artifact','esc','C',exportSource+'\nreturn exportHTML;')(portable,escLocal,C);
+const exportPractice=exportFactory(portable,escLocal,C);
 const standalone=exportPractice();
 const payloadMatch=standalone.match(/<script type="application\/json" id="tula-release-data">([\s\S]*?)<\/script>/);
 check('portable HTML carries validated embedded JSON',!!payloadMatch);
@@ -311,7 +316,7 @@ check('HTML and JSON preserve exact contract labels',reopened.sections.every((s,
 const hostile={...portable,title:'</script><script>alert(1)</script>',analysis:{...portable.analysis,title:'</script><script>alert(1)</script>'},coreStory:'<img src=x onerror=alert(1)>',};
 hostile.analysis.coreStory=hostile.coreStory;
 const hostileDoc=C.portableArtifact(hostile);
-const hostileHtml=new Function('artifact','esc','C',exportSource+'\nreturn exportHTML;')(hostileDoc,escLocal,C)();
+const hostileHtml=exportFactory(hostileDoc,escLocal,C)();
 check('HTML export escapes markup-like text',!hostileHtml.includes('<script>alert(1)</script>')&&!hostileHtml.includes('<img src=x onerror=alert(1)>')&&hostileHtml.includes('&lt;script&gt;'));
 const guarded=hostileHtml.match(/<script type="application\/json" id="tula-release-data">([\s\S]*?)<\/script>/);
 check('embedded JSON cannot close its inert script block',!!guarded&&!guarded[1].includes('</script>')&&C.portableArtifact(JSON.parse(guarded[1])).title===hostileDoc.title);
