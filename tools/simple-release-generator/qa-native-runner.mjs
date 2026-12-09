@@ -11,6 +11,7 @@ const directory=dirname(fileURLToPath(import.meta.url));
 const tests=[
  'test.mjs','benchmark-sweep.mjs','semantic-gate.test.mjs',
  'service-cancellation.test.mjs','server-cancellation.test.mjs',
+ 'http-request-guard.test.mjs',
  'provider-gate.test.mjs','receipt-replay.test.mjs',
  'library-stale-resume.test.mjs','library-delete-focus.test.mjs',
  'marin-option.test.mjs','qa-native-runner.test.mjs'
