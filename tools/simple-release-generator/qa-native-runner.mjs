@@ -17,6 +17,7 @@ const tests=[
  'support-ui.test.mjs','library-import-race.test.mjs',
  'provider-consent-ui.test.mjs',
  'request-budget.test.mjs',
+ 'milestone-progress.test.mjs',
  'marin-option.test.mjs','qa-native-runner.test.mjs',
  'scope-secret-audit.mjs','scope-secret-audit.test.mjs'
 ];
