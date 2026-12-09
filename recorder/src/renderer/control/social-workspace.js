@@ -1,0 +1,75 @@
+'use strict';
+(() => {
+ const byId=id=>document.getElementById(id);
+ const api=(name,input)=>window.api.invoke(name,input);
+ const panels={channels:byId('studioChannels'),publish:byId('studioPublish'),inbox:byId('studioInbox'),insights:byId('studioInsights')};
+ let view='publish',offset=0,request=0;
+ const list=byId('studioInboxList'),status=byId('studioInboxStatus'),more=byId('studioInboxMore');
+ const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
+ function btn(text,onClick){const n=el('button',text);n.type='button';n.addEventListener('click',onClick);return n;}
+ async function channels(){
+  const target=byId('studioAccountList');target.replaceChildren();
+  try{
+   const rows=await api('social:accounts');
+   const names=['youtube','instagram','facebook','linkedin','tiktok','x'];
+   for(const name of names){
+    const matches=rows.filter(a=>a.platform===name);
+    if(!matches.length)target.append(el('p',name+' — Not connected','hint'));
+    else for(const a of matches)target.append(el('p',name+' · '+(a.label||a.accountId)+' — '+a.status+' · Reply: '+a.reply));
+   }
+  }catch(_){target.append(el('p','Unable to load local accounts.','hint'));}
+ }
+ async function drafts(){
+  const target=byId('studioDraftList');target.replaceChildren();
+  try{
+   const rows=await api('social:drafts');
+   if(!rows.length)target.append(el('p','No saved drafts.','hint'));
+   for(const row of rows){const item=el('article',undefined,'studio-comment');item.append(el('div',row.platform+' · Draft v'+row.version,'hint'),el('p',row.body));target.append(item);}
+  }catch(_){target.append(el('p','Unable to load drafts.','hint'));}
+ }
+ function comment(row,accounts){
+  const item=el('article',undefined,'studio-comment');
+  item.append(el('div',row.platform+' · '+(row.accountLabel||row.accountId)+' · '+(row.postTitle||row.postId),'hint'),el('p',row.body),el('div',(row.parentId?'Thread reply · ':'Comment · ')+row.readState+(row.syncComplete===0?' · Partial sync':''),'hint'));
+  const actions=el('div',undefined,'row');
+  for(const state of ['read','unread','archived']){
+   if(state===row.readState)continue;
+   actions.append(btn(state==='archived'?'Archive':state==='read'?'Mark read':'Mark unread',async()=>{
+    try{await api('social:mark',{platform:row.platform,accountId:row.accountId,postId:row.postId,commentId:row.commentId,state});await refresh();}catch(_){status.textContent='Could not update comment state.';}
+   }));
+  }
+  const account=accounts.find(a=>a.platform===row.platform&&a.accountId===row.accountId);
+  if(account?.reply==='supported'&&!(row.platform==='youtube'&&row.parentId)){
+   const input=el('textarea',undefined,'studio-reply-draft');input.maxLength=10000;input.setAttribute('aria-label','Reply draft');input.placeholder='Write a reply draft';input.hidden=true;
+   actions.append(btn('Draft reply',()=>{input.hidden=false;save.hidden=false;input.focus();}));
+   const save=btn('Save draft (not sent)',async()=>{
+    save.disabled=true;
+    try{await api('social:saveDraft',{platform:row.platform,accountId:row.accountId,postId:row.postId,commentId:row.commentId,text:input.value});input.value='';input.hidden=true;save.hidden=true;status.textContent='Draft saved locally. Nothing was posted.';await drafts();}catch(_){status.textContent='Could not save reply draft.';}finally{save.disabled=false;}
+   });save.hidden=true;item.append(actions,input,save);
+  }else item.append(actions);
+  return item;
+ }
+ async function refresh(reset=true){
+  if(reset)offset=0;
+  const id=++request;
+  status.textContent='Loading local inbox…';more.hidden=true;
+  try{
+   const [rows,accounts]=await Promise.all([api('social:inbox',{platform:byId('studioInboxPlatform').value||null,state:byId('studioInboxState').value||null,search:byId('studioInboxSearch').value,limit:100,offset}),api('social:accounts')]);
+   if(id!==request)return;
+   list.replaceChildren();
+   for(const row of rows)list.append(comment(row,accounts));
+   status.textContent=rows.length?('Showing '+(offset+1)+'–'+(offset+rows.length)+' locally stored comments.'):('No comments in this view. Live synchronization is not enabled.');
+   more.hidden=rows.length<100;
+   await drafts();
+  }catch(_){if(id===request){list.replaceChildren();status.textContent='Unable to load local inbox.';}}
+ }
+ async function select(next){
+  view=next;
+  for(const [name,panel] of Object.entries(panels))panel.hidden=name!==view;
+  for(const button of document.querySelectorAll('[data-studio-view]'))button.setAttribute('aria-pressed',String(button.dataset.studioView===view));
+  if(view==='channels')await channels();if(view==='inbox')await refresh();
+ }
+ for(const button of document.querySelectorAll('[data-studio-view]'))button.addEventListener('click',()=>select(button.dataset.studioView));
+ byId('studioInboxRefresh').addEventListener('click',()=>refresh());
+ for(const name of ['studioInboxPlatform','studioInboxState','studioInboxSearch'])byId(name).addEventListener('change',()=>refresh());
+ more.addEventListener('click',()=>{offset+=100;refresh(false);});
+})();

@@ -52,12 +52,14 @@ function createInbox(db){
   });
   await db.flush();return report;
  }
- function list(ownerId,{state=null,platform=null,limit=100,offset=0}={}){
+ function list(ownerId,{state=null,platform=null,search='',limit=100,offset=0}={}){
   accountKey({ownerId,platform:'youtube',accountId:'validation'});
   if(state!==null&&!['unread','read','archived'].includes(state))throw Error('invalid inbox filter');
   if(platform!==null)accountKey({ownerId,platform,accountId:'validation'});
   if(!Number.isSafeInteger(limit)||limit<1||limit>200||!Number.isSafeInteger(offset)||offset<0)throw Error('invalid inbox page');
   const where=["c.owner_id=?","c.deleted=0","a.status='connected'"],args=[ownerId];
+  if(typeof search!=='string'||search.length>200)throw Error('invalid search');
+  if(search.trim()){where.push("(instr(lower(c.body),lower(?))>0 OR instr(lower(coalesce(p.title,'')),lower(?))>0)");args.push(search.trim(),search.trim());}
   if(state!==null){where.push('c.read_state=?');args.push(state);}
   if(platform!==null){where.push('c.platform=?');args.push(platform);}
   return db.all('SELECT c.*,p.title AS post_title,p.remote_url,a.display_name,s.attempted_at AS sync_attempted_at,s.complete AS sync_complete,s.reason AS sync_reason FROM studio_comments c JOIN studio_accounts a USING(owner_id,platform,account_id) JOIN studio_posts p USING(owner_id,platform,account_id,post_id) LEFT JOIN studio_comment_sync s USING(owner_id,platform,account_id,post_id) WHERE '+where.join(' AND ')+' ORDER BY c.updated_at DESC,c.platform,c.account_id,c.post_id,c.comment_id LIMIT ? OFFSET ?',[...args,limit,offset]);

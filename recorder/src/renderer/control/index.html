@@ -481,6 +481,25 @@
     <!-- ── Distribution mode ──────────────────────────────────── -->
     <div id="tab-distribution" class="tab-panel" hidden>
       <main class="tab-main">
+        <nav class="studio-social-nav" aria-label="Distribution workspace">
+          <button type="button" data-studio-view="channels" aria-pressed="false">Channels</button>
+          <button type="button" data-studio-view="publish" aria-pressed="true">Publish</button>
+          <button type="button" data-studio-view="inbox" aria-pressed="false">Inbox</button>
+          <button type="button" data-studio-view="insights" aria-pressed="false">Insights</button>
+        </nav>
+        <section id="studioChannels" class="card" hidden><div class="card-head"><h2>Channels</h2></div><p class="hint">Account enrollment and live synchronization are not enabled in this build.</p><div id="studioAccountList"></div></section>
+        <section id="studioInbox" class="card" hidden>
+          <div class="card-head"><h2>Audience inbox</h2><button type="button" id="studioInboxRefresh">Refresh local inbox</button></div>
+          <div class="studio-social-filters"><label>Channel <select id="studioInboxPlatform"><option value="">All</option><option value="youtube">YouTube</option><option value="instagram">Instagram</option><option value="facebook">Facebook</option><option value="linkedin">LinkedIn</option><option value="tiktok">TikTok</option><option value="x">X</option></select></label>
+          <label>State <select id="studioInboxState"><option value="">All</option><option value="unread">Unread</option><option value="read">Read</option><option value="archived">Archived</option></select></label>
+          <label>Search <input id="studioInboxSearch" type="search" maxlength="200"></label></div>
+          <p id="studioInboxStatus" class="hint" role="status" aria-live="polite"></p><div id="studioInboxList"></div>
+          <button type="button" id="studioInboxMore" hidden>Next page</button>
+          <div class="card-head"><h2>Saved reply drafts</h2></div><div id="studioDraftList"></div>
+        </section>
+        <section id="studioInsights" class="card" hidden><div class="card-head"><h2>Audience insights</h2></div><p class="hint">Audience analysis is not enabled yet. No comments are sent to an AI service.</p></section>
+        <div id="studioPublish">
+          <p class="hint">Cloud sharing is available when configured. Social publishing is not enabled yet.</p>
         <section class="card">
           <div class="card-head"><h2>Distribute</h2></div>
           <div id="distRecordingList" class="recording-list">
@@ -504,6 +523,7 @@
           <div class="row" style="margin-top:12px;"><span class="hint">History</span></div>
           <div id="distHistoryList" class="recording-list"></div>
         </section>
+        </div>
       </main>
     </div>
 
@@ -530,5 +550,6 @@
   <script src="../../shared/pcm.js"></script>
   <script src="waveform.js"></script>
   <script src="control.js"></script>
+  <script src="social-workspace.js"></script>
 </body>
 </html>

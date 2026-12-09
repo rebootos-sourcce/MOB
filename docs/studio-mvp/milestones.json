@@ -967,8 +967,20 @@
         {
           "id": "T68",
           "title": "Build Distribution subviews: Channels, Publish, Inbox, Insights; one content item maps to many remote posts.",
-          "status": "NOT_STARTED",
-          "evidence": []
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "distribution_workspace_local_ui",
+              "round": 20,
+              "paths": [
+                "recorder/src/main/social/workspace.js",
+                "recorder/src/main/ipc/social-handlers.js",
+                "recorder/src/renderer/control/social-workspace.js",
+                "recorder/test/social-workspace.test.js"
+              ],
+              "notes": "Actual four-subview distribution UI, local inbox filters/search/read state, draft save/list, main-process owner scope and control-only IPC. No connection, live send, insights or live sync UI yet; no synthetic comments displayed. Node and Windows smoke pending, visual/accessibility qualification remains."
+            }
+          ]
         },
         {
           "id": "T69",
@@ -996,8 +1008,20 @@
         {
           "id": "T70",
           "title": "Implement manual reply composer, drafts, approval, send status, retry/reconcile and readback; no automatic posting.",
-          "status": "NOT_STARTED",
-          "evidence": []
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "distribution_workspace_local_ui",
+              "round": 20,
+              "paths": [
+                "recorder/src/main/social/workspace.js",
+                "recorder/src/main/ipc/social-handlers.js",
+                "recorder/src/renderer/control/social-workspace.js",
+                "recorder/test/social-workspace.test.js"
+              ],
+              "notes": "Actual four-subview distribution UI, local inbox filters/search/read state, draft save/list, main-process owner scope and control-only IPC. No connection, live send, insights or live sync UI yet; no synthetic comments displayed. Node and Windows smoke pending, visual/accessibility qualification remains."
+            }
+          ]
         },
         {
           "id": "T71",
@@ -1025,6 +1049,17 @@
               "round": 17,
               "result": "R015 isolated verification and Windows verification PASS",
               "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48390158746"
+            },
+            {
+              "kind": "distribution_workspace_local_ui",
+              "round": 20,
+              "paths": [
+                "recorder/src/main/social/workspace.js",
+                "recorder/src/main/ipc/social-handlers.js",
+                "recorder/src/renderer/control/social-workspace.js",
+                "recorder/test/social-workspace.test.js"
+              ],
+              "notes": "Actual four-subview distribution UI, local inbox filters/search/read state, draft save/list, main-process owner scope and control-only IPC. No connection, live send, insights or live sync UI yet; no synthetic comments displayed. Node and Windows smoke pending, visual/accessibility qualification remains."
             }
           ]
         },
@@ -1130,7 +1165,7 @@
     }
   ],
   "product_name": "Atune Studio",
-  "round": 19,
+  "round": 20,
   "updated": "2026-12-09",
   "lastCiObservation": [
     {

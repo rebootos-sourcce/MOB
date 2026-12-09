@@ -15,6 +15,7 @@ const editHandlers = require('./ipc/edit-handlers');
 const productionHandlers = require('./ipc/production-handlers');
 const voiceHandlers = require('./ipc/voice-handlers');
 const syncHandlers  = require('./ipc/sync-handlers');
+const socialHandlers = require('./ipc/social-handlers');
 const db = require('./db/sqlite');
 const { reconcileOrphanedRecordings } = require('./db/reconcile');
 const portability = require('./db/portability');
@@ -1297,6 +1298,7 @@ app.whenReady().then(async () => {
   productionHandlers.register();
   voiceHandlers.register(sendControl, { startRecording, stopRecording, togglePause, setMic, dropMarker, getRecordingState: () => rec.state });
   syncHandlers.register(sendControl);
+  socialHandlers.register();
 
   // #69: app.getVersion() was never called anywhere — no build a bug report
   // could name. Shown in the UI (Hotkeys card) via this query.
