@@ -1,13 +1,13 @@
 # Atune Studio — DevOps board
 
-Round 040 · Baseline `34c9f01b6cbe5b90a4e75d68687d852d24573382`
+Round 041 · Baseline `34c9f01b6cbe5b90a4e75d68687d852d24573382`
 
 | ID | Milestone | Accepted | Active | Blocked | Weight |
 |---|---|---:|---:|---:|---:|
 | M00 | Baseline and scope | 0/4 | 3 | 1 | 4% |
 | M01 | Release foundation and security | 0/5 | 5 | 0 | 8% |
 | M02 | Capture reliability | 0/6 | 2 | 0 | 7% |
-| M03 | Library and data integrity | 0/5 | 3 | 0 | 7% |
+| M03 | Library and data integrity | 0/5 | 4 | 0 | 7% |
 | M04 | Editing and render correctness | 0/7 | 7 | 0 | 8% |
 | M05 | Transcription and production intelligence | 0/6 | 5 | 0 | 7% |
 | M06 | Voice and UX | 0/5 | 0 | 0 | 6% |
@@ -21,4 +21,4 @@ Round 040 · Baseline `34c9f01b6cbe5b90a4e75d68687d852d24573382`
 | M14 | Additional channels and capability verification | 0/4 | 0 | 0 | 3% |
 | M15 | Engagement qualification and privacy | 0/4 | 0 | 0 | 5% |
 
-44 active, 36 queued, 1 blocked, 0 independently accepted. R039 disposable candidate pending. R040 publication dispatcher implemented, CI pending. No live posting or merge.
+45 active; 0 independently accepted. R039 isolated CI passed. R040/R041 fixture verification pending. Snapshot index in memory only, no live send, no merge. Dependency candidate pending.

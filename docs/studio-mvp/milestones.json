@@ -520,8 +520,18 @@
         {
           "id": "T19",
           "title": "Test recording/transcript/EDL/package lineage, edited derivative ownership and stale asset invalidation.",
-          "status": "NOT_STARTED",
-          "evidence": []
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "publication_asset_snapshot",
+              "round": 41,
+              "paths": [
+                "recorder/src/main/social/publication-assets.js",
+                "recorder/test/publication-assets.test.js"
+              ],
+              "notes": "Owner/account-bound staging from trusted recording row, private per-snapshot directory, bounded file bytes, SHA256 version, stat and hash checks before reads, cleanup and stale source isolation. In-memory index only; restart recovery, actual codec validation, dispatch integration and native trust boundary remain. CI pending."
+            }
+          ]
         },
         {
           "id": "T20",
@@ -1536,6 +1546,15 @@
                 "recorder/test/publish-dispatcher.test.js"
               ],
               "notes": "Orchestrates durable claim, injected verified media, fresh authorization checks, encrypted checkpoint before bytes, bounded monotonic chunks, durable receipt before cleanup; uncertain results never retry. Fixture transport only; real asset provider, unknown reconciliation, IPC and credentials still pending."
+            },
+            {
+              "kind": "publication_asset_snapshot",
+              "round": 41,
+              "paths": [
+                "recorder/src/main/social/publication-assets.js",
+                "recorder/test/publication-assets.test.js"
+              ],
+              "notes": "Owner/account-bound staging from trusted recording row, private per-snapshot directory, bounded file bytes, SHA256 version, stat and hash checks before reads, cleanup and stale source isolation. In-memory index only; restart recovery, actual codec validation, dispatch integration and native trust boundary remain. CI pending."
             }
           ]
         },
@@ -1867,7 +1886,7 @@
     }
   ],
   "product_name": "Atune Studio",
-  "round": 40,
+  "round": 41,
   "updated": "2026-12-09",
   "lastCiObservation": [
     {
