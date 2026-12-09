@@ -15,10 +15,10 @@ export function createReleaseService(C,provider,{makeId=()=>globalThis.crypto.ra
    if(data.confirmed!==true||analysis.status!=='review')return error(422,'Confirm a suitable impression before generating.');
    receipt=reviews.get(analysis.reviewId);
    if(!receipt||receipt.expires<=now()||receipt.story!==data.story||receipt.analysis.status!=='review')return error(409,'Discover this story again before generating.');
-   if(path==='/api/generate'&&receipt.generated===true)return error(409,'This review already generated a practice. Discover this story again to create another.');
    // Only the three displayed review fields may be edited. Retain the original evidence and safety classification.
    for(const k of C.fields)if(!['title','coreStory','centralBelief'].includes(k)&&analysis[k]!==receipt.analysis[k])return error(422,'The review details changed. Discover again.');
    if(JSON.stringify(analysis.evidence)!==JSON.stringify(receipt.analysis.evidence))return error(422,'The original evidence changed. Discover again.');
+   if(path==='/api/generate'&&receipt.generated===true)return error(409,'This review already generated a practice. Discover this story again to create another.');
   }
   let pair;
   if(path==='/api/repair'){
