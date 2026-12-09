@@ -1,12 +1,12 @@
 {
   "asOf": "2026-12-08",
-  "revision": "052b7de16a1009c96c90f99882aac6a9f7862b81",
+  "revision": "b7a20369cbea155bcb94e9a4fc9b279c0167c695",
   "baselineBrowserChecks": {
     "passed": 22,
     "scope": "Demo 01 only"
   },
   "currentMockedRegression": {
-    "passed": 73,
+    "passed": 82,
     "tests": [
       "contract synchronization",
       "inline script parse",
@@ -80,7 +80,16 @@
       "resume jumps to next unread statement",
       "invalid UI progress restores previous count",
       "explicit save writes the selected progress",
-      "pre-save disclosure visible in result"
+      "pre-save disclosure visible in result",
+      "repair requires receipt",
+      "repair requires explicit request",
+      "repair rejects invalid address",
+      "repair returns addressed pair only",
+      "repair minimizes provider payload",
+      "repair preserves other 198 statements",
+      "invalid provider suggestion rejected",
+      "repair rejects changed story",
+      "suggestion requires manual acceptance"
     ],
     "provider": "mocked",
     "semanticEvaluation": "not run",
