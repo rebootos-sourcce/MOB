@@ -60,6 +60,12 @@ const MIGRATIONS = [
       d.exec(fs.readFileSync(path.join(__dirname, 'edl-history-schema.sql'), 'utf8'));
     },
   },
+  {
+    version: 8,
+    up(d) {
+      d.exec(fs.readFileSync(path.join(__dirname, 'social-publish-schema.sql'), 'utf8'));
+    },
+  },
 ];
 
 function runMigrations(db = require('./sqlite')) { // injectable for SQL.js qualification

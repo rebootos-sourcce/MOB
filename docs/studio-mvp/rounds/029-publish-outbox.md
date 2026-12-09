@@ -1,0 +1,2 @@
+# Round 029 — Durable publication approval
+Added v8 schema, account/asset version-bound approval, one durable claim, expiration and conservative unknown on restart. Separate OS-encrypted upload session checkpoint binds exact job and payload digest. Fixture tests only; source byte verification and resumable dispatcher integration remain. No live send path. CI pending. Next: reconcile CI, integrate asset verification and local insight engine, hardware/owner/QA gates.

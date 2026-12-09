@@ -949,6 +949,18 @@
               "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48386377344",
               "commitPrefix": "797af73",
               "notes": "Automated verification only; does not equal independent acceptance."
+            },
+            {
+              "kind": "durable_publish_approval",
+              "round": 29,
+              "paths": [
+                "recorder/src/main/social/publish-outbox.js",
+                "recorder/src/main/social/session-vault.js",
+                "recorder/src/main/db/social-publish-schema.sql",
+                "recorder/test/publish-outbox.test.js",
+                "recorder/test/session-vault.test.js"
+              ],
+              "notes": "v8 approved publication row with one version/account, exact metadata/hash/size and injected authoritative asset identity, TTL and claim/unknown recovery; separately encrypted session checkpoint. Actual source byte verification, dispatcher orchestration, UI approval and provider processing reconciliation remain. CI pending."
             }
           ]
         },
@@ -1041,6 +1053,18 @@
               "paths": [
                 "recorder/src/main/social/providers/youtube-upload.js"
               ]
+            },
+            {
+              "kind": "durable_publish_approval",
+              "round": 29,
+              "paths": [
+                "recorder/src/main/social/publish-outbox.js",
+                "recorder/src/main/social/session-vault.js",
+                "recorder/src/main/db/social-publish-schema.sql",
+                "recorder/test/publish-outbox.test.js",
+                "recorder/test/session-vault.test.js"
+              ],
+              "notes": "v8 approved publication row with one version/account, exact metadata/hash/size and injected authoritative asset identity, TTL and claim/unknown recovery; separately encrypted session checkpoint. Actual source byte verification, dispatcher orchestration, UI approval and provider processing reconciliation remain. CI pending."
             }
           ]
         }
@@ -1108,6 +1132,18 @@
               "round": 26,
               "result": "R025 isolated and Windows verification passed; fixture protocol only",
               "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48393256579"
+            },
+            {
+              "kind": "durable_publish_approval",
+              "round": 29,
+              "paths": [
+                "recorder/src/main/social/publish-outbox.js",
+                "recorder/src/main/social/session-vault.js",
+                "recorder/src/main/db/social-publish-schema.sql",
+                "recorder/test/publish-outbox.test.js",
+                "recorder/test/session-vault.test.js"
+              ],
+              "notes": "v8 approved publication row with one version/account, exact metadata/hash/size and injected authoritative asset identity, TTL and claim/unknown recovery; separately encrypted session checkpoint. Actual source byte verification, dispatcher orchestration, UI approval and provider processing reconciliation remain. CI pending."
             }
           ]
         },
@@ -1418,7 +1454,7 @@
     }
   ],
   "product_name": "Atune Studio",
-  "round": 28,
+  "round": 29,
   "updated": "2026-12-09",
   "lastCiObservation": [
     {
