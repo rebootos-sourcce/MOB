@@ -1,12 +1,12 @@
 {
   "asOf": "2026-12-09",
-  "revision": "d0d4f11c628560df2d3abc32907403a95ad825bb",
+  "revision": "4673021e50bb479573b6c4d1ab09d1fcc2db4548",
   "baselineBrowserChecks": {
     "passed": 22,
     "scope": "Demo 01 only"
   },
   "currentMockedRegression": {
-    "passed": 177,
+    "passed": 184,
     "tests": [
       "contract synchronization",
       "inline script parse",
@@ -184,12 +184,19 @@
       "urgent support status remains displayable without practice",
       "negated urgent phrase not automatically classified",
       "mocked service rejects urgent stories mislabeled review",
-      "urgent guard does not claim general safety classification"
+      "urgent guard does not claim general safety classification",
+      "review without exact story evidence rejected",
+      "trivial one-character evidence rejected",
+      "more than twelve evidence excerpts rejected",
+      "verbatim story quote remains valid",
+      "support route can display with no evidence quotes",
+      "mock provider cannot issue an evidence-free review receipt",
+      "shared contract and browser evidence guards remain synchronized"
     ],
     "provider": "mocked",
     "semanticEvaluation": "not run",
     "ui": "DOM/scroll/storage doubles; a real browser was not used. User-entered progress and scroll tracking kept separate.",
-    "execution": "177/177 deterministic JavaScript assertions executed in isolated compatibility environment against latest fetched branch files, with mocked DOM/storage/provider. Native Node CLI, actual-application Chromium, real-provider semantic quality, crisis detection and human acceptance remain unverified."
+    "execution": "184/184 isolated JavaScript compatibility assertions executed from current fetched branch contract/service/UI/test and synthetic inputs, with mocked provider, DOM and storage. Native Node command and actual application Chromium/human semantic acceptance NOT RUN."
   },
   "currentBrowser": "unverified",
   "liveProvider": "unverified",
@@ -469,5 +476,18 @@
       "browser mobile and a11y acceptance",
       "security/privacy/production authorization"
     ]
+  },
+  "storyEvidenceRound": {
+    "date": "2026-12-09",
+    "status": "review evidence structural validation implemented; contextual interpretation quality unverified",
+    "implementation": [
+      "bd6323f814923dbc9e8c8da1043dac38b04c6a39",
+      "fde4144f90d0fbcef535f4b204095472c76832f7"
+    ],
+    "tests": "4673021e50bb479573b6c4d1ab09d1fcc2db4548",
+    "checksAdded": 7,
+    "fields": "review status requires 1–12 verbatim excerpts each at least four nonspace characters, exact source substring; support status can remain displayable without evidence.",
+    "providerCalls": 0,
+    "humanInterpretationAcceptance": "NOT RUN"
   }
 }
