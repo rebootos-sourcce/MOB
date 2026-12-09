@@ -221,7 +221,7 @@
     "provider": "mocked",
     "semanticEvaluation": "not run",
     "ui": "DOM/scroll/storage doubles; a real browser was not used. User-entered progress and scroll tracking kept separate.",
-    "execution": "209/209 existing+4 new synthetic mocked checks in isolated JS compatibility runner using latest fetched service, canonical contract, embedded HTML, mocked DOM/storage/provider and TextEncoder shim. NOT native Node full suite or actual browser."
+    "execution": "209/209 deterministic isolated JavaScript assertions executed against current fetched service/contract/UI/test with synthetic dependency doubles. Node CLI/actual app Chromium not run. Separate 18/18 budget checks also passed."
   },
   "currentBrowser": "unverified",
   "liveProvider": "unverified",
@@ -934,5 +934,45 @@
     "unmergedDraft": true,
     "next": "Run complete current-source Node and browser/real storage acceptance; collect independently judged 50 synthetic candidate outputs and security/owner signoffs; Marin optional.",
     "planCommit": "fe79da90d5ad903b99646067fad9adaac814c6b0"
+  },
+  "localProviderBudgetRound": {
+    "date": "2026-12-09",
+    "gate": "A5",
+    "status": "local in-memory request budget implemented with mocked tests; durable/provider cost security gate NOT approved",
+    "commits": {
+      "service": "6d0fca4718c08887f63095f01cf4ea3c7138fc14",
+      "server": "922b99cc5516697c3183311159bfe8d1d453e288",
+      "tests": "51d453b28b4dc9d000fa086e58227a84785e65a8",
+      "runner": "c757f9fd8984e24e73254e2d9cc9104f880f993e",
+      "security": "02fba53785907cf344b63019370bfd3d7c0b4a68",
+      "readme": "502d7f8dd478327af8079390d07f8a089766f796"
+    },
+    "sourceBlobs": {
+      "service": "dfd74b0eab84c3419cfd0f59cefbbc2b46f5543e",
+      "server": "7f8a9e784932a809605a0605f51f1070dd4714c1",
+      "tests": "cb1a4cfb99910077c02de37694e7e8e469aa7417",
+      "runner": "214df4281f5f8de6e44fad8858e4632f52559438"
+    },
+    "evidence": {
+      "budgetTests": 18,
+      "budgetTestFailures": 0,
+      "regressionChecks": 209,
+      "regressionFailures": 0,
+      "execution": "Isolated JS compatibility execution from refetched current source; mocked provider and synthetic clock; native Node CLI and browser not run"
+    },
+    "budget": "30 provider attempts/hour per local server process; counts provider errors and cancellation; rejects attempted overuse with HTTP 429 before provider dispatch",
+    "caveats": [
+      "Resets when server process restarts",
+      "Not a durable per-user quota or spending ceiling",
+      "Owner must authorize any live provider and consent/privacy/auth policy",
+      "No real network/provider calls conducted"
+    ],
+    "remaining": [
+      "Full native checkout test A1",
+      "Actual app Chromium/mobile and real-origin storage A2/A3",
+      "Actual 50 candidate outputs and independent human semantic review A4",
+      "Durable authenticated budget/security signoff A5",
+      "Owner A7"
+    ]
   }
 }
