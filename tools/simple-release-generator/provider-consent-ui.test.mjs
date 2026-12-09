@@ -12,8 +12,8 @@ check('story edit revokes provider permission',html.includes("$('provider-consen
 check('Generate refuses unchecked consent',html.includes("if(!$('provider-consent').checked){status('Confirm AI story sharing to generate.'"));
 check('no manual import popup in the DOM',!html.includes('id="paste"')&&!html.includes('id="import"'));
 check('repair suggestion separately requires consent',html.includes("if(!$('provider-consent').checked){pairMessage("));
-check('Generate first requests reviewed story',html.includes("const a=await post('/api/analyze'"));
-check('Generate then requests practice',html.includes("const p=await post('/api/generate'"));
+check('one Generate call requests draft',html.includes("const response=await post('/api/generate-draft'"));
+check('draft response is explicitly unconfirmed',html.includes("response.reviewStatus!=='unconfirmed-draft'"));
 check('support-only analysis never requests practice',html.includes("if(analysis.status==='support'){status("));
 check('generation catches errors inline',html.includes("status(error.message||'Generation failed. Please try again.',true)"));
 const snippet=html.slice(html.indexOf('async function post('),html.indexOf('async function check()'));
