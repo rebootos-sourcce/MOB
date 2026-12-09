@@ -876,5 +876,63 @@
       "No authenticated runtime/privacy review",
       "No production authorization"
     ]
+  },
+  "doubleTaskRound29": {
+    "date": "2026-12-09",
+    "milestones": [
+      "M03",
+      "M04",
+      "M12"
+    ],
+    "status": "Two code+test tasks committed, compatibility checks pass; real browser/native acceptance OPEN",
+    "taskA": {
+      "change": "Support-only view shows safety guidance as text; hides editable limiting belief fields, consent and Generate; normal review restores all.",
+      "uiCommit": "632f16966e94fddf8628dd8855556ba47f5df44a",
+      "focusedTestCommit": "5b8ddbe4a26fbfc2265e7582d21bc6f7279c52a6",
+      "futureBrowserGateCommit": "d7d2fff3dba9e89c8f08995cd5a1dad8d6aa995c",
+      "focusedChecks": {
+        "passed": 11,
+        "failed": 0
+      }
+    },
+    "taskB": {
+      "change": "Async file-import sequence versions discard earlier promises and errors; closing/reopening invalidates pending imports and file input clears on successful selection.",
+      "uiCommits": [
+        "9c717b3f509b073becf87201b2a61e02c58d7569",
+        "01b6ed519c05609ed550ab2ff48d19f191d82632"
+      ],
+      "focusedTestCommit": "6770e4ecc44943b5f2603df99fe88b6cc7e1b23b",
+      "focusedChecks": {
+        "passed": 13,
+        "failed": 0
+      }
+    },
+    "regression": {
+      "existingSuite": 209,
+      "focused": 24,
+      "totalMocked": 233,
+      "failed": 0,
+      "execution": "Isolated JavaScript compatibility runner using latest fetched source; synthetic DOM/provider/storage/delayed File.text. Existing suite rerun after correcting its obsolete expression assertion; NOT native Node full suite or actual app Chromium."
+    },
+    "testCompatibilityCommit": "b8825a6b8715947f2a2d3756d2b99d710aca9132",
+    "qaManifestCommit": "464ceb8ddd734da656032866f42b70068c4ab335",
+    "blobs": {
+      "index": "a01221ce71d40da70432fc6ce43e2045c35fa3e7",
+      "test": "b689d918ab55946b0f762b7d5d93b515e44925f4",
+      "qaManifest": "defdc50f37408e41dc7a18318a9b8e04176de415"
+    },
+    "statusGates": {
+      "nativeNodeFull": "NOT RUN",
+      "currentAppChromium": "NOT RUN",
+      "humanSemantic50": "NOT RUN",
+      "productionSecurityApproval": "OPEN",
+      "M15": "OPEN"
+    },
+    "noLiveProviderCalls": true,
+    "noClientData": true,
+    "noSecrets": true,
+    "unmergedDraft": true,
+    "next": "Run complete current-source Node and browser/real storage acceptance; collect independently judged 50 synthetic candidate outputs and security/owner signoffs; Marin optional.",
+    "planCommit": "fe79da90d5ad903b99646067fad9adaac814c6b0"
   }
 }
