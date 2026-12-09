@@ -357,6 +357,16 @@ check('valid fenced JSON imports',C.parse('```json\n{"foo":"bar"}\n```').foo==='
 let oversizeRejected=false;
 try{C.parse('x'.repeat(500001))}catch(e){oversizeRejected=e.message.includes('500 KB')}
 check('oversize pasted JSON rejected before parsing',oversizeRejected);
+
+const validAsciiJson='"'+'a'.repeat(499998)+'"';
+check('ASCII JSON at 500000 bytes accepted',C.parse(validAsciiJson).length===499998);
+let multibyteRejected=false;
+try{C.parse('"'+'é'.repeat(250000)+'"')}catch(e){multibyteRejected=e.message.includes('500 KB')}
+check('multibyte UTF-8 JSON exceeding 500 KB is rejected',multibyteRejected);
+let emojiRejected=false;
+try{C.parse('"'+'🟣'.repeat(130000)+'"')}catch(e){emojiRejected=e.message.includes('500 KB')}
+check('emoji UTF-8 JSON exceeding 500 KB is rejected',emojiRejected);
+
 let nonStringRejected=false;
 try{C.parse({foo:1})}catch(e){nonStringRejected=e.message.includes('500 KB')}
 check('non-string pasted input rejected',nonStringRejected);
