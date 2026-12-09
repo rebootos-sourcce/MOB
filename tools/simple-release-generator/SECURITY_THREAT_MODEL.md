@@ -21,7 +21,7 @@ Scope: `tools/simple-release-generator` standalone demo, local library, local-on
 | Replayed or forged confirmation | Time-limited receipt; strict analysis and story match; same-origin POST | Authenticated user/session binding, replay controls and server-side rate limits |
 | Excessive requests / costs | Local request-size cap and one-at-a-time in-memory gate | Auth, concurrency quotas, billing budget, abuse monitoring, backoff |
 | Network key exposure / production misuse | No key in browser; explicit `ATUNED_ENABLE_LIVE_PROVIDER=true` **plus** key before local use; local-only bind; server returns 503 if unconfigured. Flag is not proof of owner approval. | Review logging/redaction, provider consent, TLS, deployment isolation and secrets lifecycle |
-| Aborted UI but running provider job | Browser abort/response ownership | Server-side cancellation and request budget audit |
+| Aborted UI but running provider job | Browser AbortController plus localhost disconnect signal forwarded through service to provider fetch; canceled receipts/results suppressed; 21 isolated synthetic checks | Actual aborted requests in Node/Chromium, residual billing behavior and provider budget audit |
 | Accessibility or rendering failures | DOM-double regressions and reduced-motion CSS | Real Chromium desktop/mobile accessibility/visual acceptance |
 | Interchange data sent unintentionally | Pure consent-gated manual-only adapter; no transport | Reviewed importing UI and privacy boundary; no main app changes without owner's go-ahead |
 
