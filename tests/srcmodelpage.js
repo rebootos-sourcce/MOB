@@ -1110,6 +1110,176 @@ const said = p => p.evaluate(() => window.__st.slice());
     ok(checks.length===2&&checks.every(x=>x.pass),'both negotiated echoes retain the locally vetted process repair, no retry or implicit history: '+JSON.stringify(checks));
   }
 
+
+  console.log('\n=== R034 explicit event reports guide the Journal without changing reflections ===');
+  {
+    const p=await open(browser,{on:false});
+    const cases=[
+  {
+    "text": "My colleague called this morning.",
+    "want": true
+  },
+  {
+    "text": "I missed the bus.",
+    "want": true
+  },
+  {
+    "text": "My sister came home yesterday.",
+    "want": true
+  },
+  {
+    "text": "At the meeting my colleague interrupted me.",
+    "want": true
+  },
+  {
+    "text": "My colleague interrupted me.",
+    "want": true
+  },
+  {
+    "text": "My manager canceled the meeting.",
+    "want": true
+  },
+  {
+    "text": "I sent the report yesterday.",
+    "want": true
+  },
+  {
+    "text": "I told my manager I needed more time.",
+    "want": true
+  },
+  {
+    "text": "I might miss the bus.",
+    "want": false
+  },
+  {
+    "text": "I did not miss the bus.",
+    "want": false
+  },
+  {
+    "text": "I plan to send the report.",
+    "want": false
+  },
+  {
+    "text": "Did my colleague call?",
+    "want": false
+  },
+  {
+    "text": "If my colleague called, I would answer.",
+    "want": false
+  },
+  {
+    "text": "My colleague said, \"I missed the bus.\"",
+    "want": false
+  },
+  {
+    "text": "I feel worried.",
+    "want": false
+  },
+  {
+    "text": "I want to discuss the disagreement.",
+    "want": false
+  },
+  {
+    "text": "My manager did not cancel the meeting.",
+    "want": false
+  },
+  {
+    "text": "I hope my colleague calls.",
+    "want": false
+  },
+  {
+    "text": "My manager cancelled the appointment yesterday.",
+    "want": true
+  },
+  {
+    "text": "At work, my boss interrupted me.",
+    "want": true
+  },
+  {
+    "text": "I submitted my application this morning.",
+    "want": true
+  },
+  {
+    "text": "I received a message.",
+    "want": true
+  },
+  {
+    "text": "My manager might cancel the meeting.",
+    "want": false
+  },
+  {
+    "text": "I dreamed my colleague interrupted me.",
+    "want": false
+  },
+  {
+    "text": "My friend said I sent the report.",
+    "want": false
+  },
+  {
+    "text": "I imagined my manager canceled the meeting.",
+    "want": false
+  },
+  {
+    "text": "My colleague interrupted me in a dream.",
+    "want": false
+  },
+  {
+    "text": "I sent the report?",
+    "want": false
+  },
+  {
+    "text": "I never sent the report.",
+    "want": false
+  },
+  {
+    "text": "I did not tell my manager I needed more time.",
+    "want": false
+  },
+  {
+    "text": "I told my manager I might need more time.",
+    "want": false
+  },
+  {
+    "text": "I wanted to send the report.",
+    "want": false
+  }
+];
+    const results=await p.evaluate(cases=>cases.map(c=>{
+      const witness=srcJournalEventWitness(c.text);
+      return {text:c.text,want:c.want,known:!!witness,
+        vetted:!witness||srcVetSay(witness,{text:c.text,ledger:evLedger(c.text,[],{})},null).ok};
+    }),cases);
+    results.forEach(r=>ok(r.known===r.want&&r.vetted,'event report boundary: '+r.text));
+    ok(p.errs.length===0,'event report witness has no page error');
+    await p.cx.close();
+  }
+  for(const text of ['My manager canceled the meeting.','I sent the report yesterday.',
+    'At the meeting my colleague interrupted me.','I told my manager I needed more time.']){
+    const st={on:false},p=await open(browser,st);
+    await turn(p,'I want to discuss the disagreement.');
+    await turn(p,'I want to discuss the disagreement, not physical sensations.');
+    await turn(p,text);
+    const event=await p.evaluate(()=>{
+      const u=srcLatestUserTurn(),s=SRC_JOURNAL_PLANS.get(u),before=SRC_CHAT.length;
+      const priorNext=srcSaidBefore().some(s=>/\b(?:what happened next|and then what happened|what happened after that)\s*(?:[.!?]|$)/i.test(s));
+      srcPaint();
+      return {known:s&&s.plan.eventKnown,declined:s&&s.plan.bodyDeclined,
+        reason:s&&s.plan.reason,stable:SRC_CHAT.length===before&&SRC_JOURNAL_PLANS.get(u)===s,priorNext};
+    });
+    ok(event.known&&event.declined&&event.reason==='follow_stated_event'&&event.stable,
+      'committed event advances the plan and repaint preserves it: '+text);
+    await turn(p,"You're not asking me useful questions.");
+    const repair=await p.evaluate(()=>{
+      const u=srcLatestUserTurn(),s=SRC_JOURNAL_PLANS.get(u),row=SRC_CHAT[SRC_CHAT.length-1];
+      return {line:row.q,known:s&&s.plan.eventKnown,declined:s&&s.plan.bodyDeclined,
+        body:srcJournalReplyAllowed('Where do you feel it?',s&&s.plan),valid:srcLineOk(row.q,srcTalkCtx())};
+    });
+    ok(repair.known&&repair.declined&&!repair.body&&repair.valid&&repair.line===
+      (event.priorNext?'I missed your request.':'I missed your request. What happened next?')&&
+      posts(st).length===0&&p.errs.length===0,'useful local repair retains refusal without provider traffic: '+text);
+    await p.cx.close();
+  }
+
   await browser.close();
   console.log('\n' + (n - fails.length) + ' passed, ' + fails.length + ' failed');
   process.exit(fails.length ? 1 : 0);

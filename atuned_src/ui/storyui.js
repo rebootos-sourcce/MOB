@@ -4275,6 +4275,23 @@ function srcModelDoorWire(h){
    journal record, provider payload or telemetry. Repaints cannot advance it.
    Edited rows, owner changes and subject boundaries cannot reuse the plan. */
 var SRC_JOURNAL_PLANS=new WeakMap(), SRC_JOURNAL_DRAFTS=new WeakMap();
+/* A completed event report need not have a matching reflection. Recognize
+   only bounded explicit reports here; the witness is checked against this
+   turn below and is never displayed or sent. It does not establish truth. */
+function srcJournalEventWitness(text){
+ var existing=srcPeerEvent(text); if(existing)return existing;
+ var t=String(text||'').trim().replace(/\.$/,'').replace(/[‘’]/g,"'");
+ if(!t||t.length>160||/["“”\n\r?!:;]/.test(t)||
+    /\b(?:if|unless|might|maybe|perhaps|probably|could|would|should|not|never|pretend|imagine|dreamed|dreamt|thought|believed|planned|wanted|hoped)\b/i.test(t)||/\b\w+n['’]t\b/i.test(t))return '';
+ var person='(?:sister|brother|mother|father|manager|friend|partner|colleague|teacher|daughter|son|child|neighbor|neighbour|boss)';
+ var time='(?: today| yesterday| last night| this morning| this afternoon| this evening)?';
+ var subject='(?:the|my|a) (?:report|meeting|appointment|message|email|application|assignment|project|letter|form|call|document)';
+ var clause=new RegExp('^(?:(?:at the meeting|at work|at school),? )?my '+person+' (?:interrupted me|cancell?ed '+subject+')'+time+'$','i');
+ var own=new RegExp('^I (?:sent|submitted|finished|completed|cancell?ed|wrote|received) '+subject+time+'$','i');
+ var speech=new RegExp('^I told my '+person+' I needed more time'+time+'$','i');
+ if(!clause.test(t)&&!own.test(t)&&!speech.test(t))return '';
+ return 'You said “'+String(text).trim().replace(/\.$/,'')+'”.';
+}
 function srcJournalContext(user){
  if(!user||user.a<SRC_FROM||!stMine()||showOnly())return null;
  var i=SRC_CHAT.indexOf(user),prior=null;
@@ -4289,7 +4306,7 @@ function srcJournalContext(user){
  var facts={dialogueLocal:true,dialogue:prior};
  // Use the existing bounded event reader and the actual current-turn vet,
  // not emotion counts, assistant wording or an assumed answer as evidence.
- var event=srcPeerEvent(user.t);
+ var event=srcJournalEventWitness(user.t);
  if(event&&srcVetSay(event,{text:user.t,ledger:evLedger(user.t,[],{})},null).ok)facts.eventKnown=true;
  return facts;
 }
