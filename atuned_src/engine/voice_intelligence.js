@@ -235,15 +235,28 @@ function srcVoiceCanon(kind,query,limit){
   {kind:'canon',source:'CANON_REC',rows:CANON_REC.map(function(r){
    return {name:r.nm||(r.parts?r.parts.join(', '):r.c),id:r.c,section:r.sec};})}
  ];
+ /* The shipped psychology registry is public reference data, not a
+  * person's record. Exclude unresolved display slots and preserve the
+  * source status rather than promoting provisional entries to canon. */
+ if(typeof DEEP_PSYCHE!=='undefined'&&DEEP_PSYCHE&&Array.isArray(DEEP_PSYCHE.records))
+  registries.push({kind:'psychology',source:'DEEP_PSYCHE',rows:DEEP_PSYCHE.records.filter(function(r){
+   return r&&r.displaySlotOnly===false&&typeof r.id==='string'&&typeof r.name==='string'&&r.name.trim();
+  }).map(function(r){return {id:r.id,name:r.name,recordKind:r.kind,
+   sourceStatus:r.sourceStatus,sourceEvidenceDigest:r.sourceEvidenceDigest,
+   scope:'PUBLIC_CATALOG_ONLY',personalReading:false};})});
  var inventory=registries.map(function(r){return {kind:r.kind,source:r.source,count:r.rows.length};});
  if(!q)return {status:'INDEX',source:'MOB canonical loaded tables',
   inventory:inventory,records:[],otherRegistries:'NOT_INDEXED_BY_VOICE'};
- var matches=[];
+ var exact=[], matches=[];
  registries.forEach(function(r){
   if(k!=='all'&&k!==r.kind)return;
   r.rows.forEach(function(x){
-   if(String(x.name||'').toLowerCase().indexOf(q)>=0)matches.push({
-    kind:r.kind,source:r.source,record:x});});});
+   var item={kind:r.kind,source:r.source,record:x};
+   if(x.id!==undefined&&x.id!==null&&String(x.id).toLowerCase()===q)exact.push(item);
+   else if(String(x.name||'').toLowerCase().indexOf(q)>=0)matches.push(item);});});
+ /* Identity lookup wins over a coincidental name substring. Never use a
+  * partial id as proof of identity; duplicate ids remain separate results. */
+ if(exact.length)matches=exact;
  return {status:matches.length?'READ':'UNREAD',
   source:'MOB canonical loaded tables',inventory:inventory,
   records:matches.slice(0,cap),
