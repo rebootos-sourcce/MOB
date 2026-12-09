@@ -71,8 +71,17 @@
         {
           "id": "T07",
           "title": "Separate build verification from publishing; prevent unapproved public releases and deletion of unrelated drafts.",
-          "status": "NOT_STARTED",
-          "evidence": []
+          "status": "IMPLEMENTED_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "source_change",
+              "round": 5,
+              "paths": [
+                ".github/workflows/build-recorder.yml"
+              ],
+              "notes": "Read-only artifact verification only; removed automatic release upload/tag and broad draft deletion. Actual Windows run and independent QA pending."
+            }
+          ]
         },
         {
           "id": "T08",
@@ -95,6 +104,13 @@
                 "workers/src/auth.js",
                 "workers/test/auth.test.js"
               ]
+            },
+            {
+              "kind": "github_ci",
+              "round": 5,
+              "commit": "ea38310976a68dd66a0339e3fa2b315c722460d7",
+              "url": "https://github.com/rebootos-sourcce/MOB/actions/runs/48385234361",
+              "result": "Worker tests passed; IPC and device security work remains"
             }
           ]
         }
@@ -508,6 +524,13 @@
               "recorderLint": "FAIL no-control-regex",
               "recorderUnit": "SKIPPED",
               "resolution": "Replace explicit control character regex with equivalent charCode validation; rerun pending."
+            },
+            {
+              "kind": "github_ci",
+              "round": 5,
+              "commit": "ea38310976a68dd66a0339e3fa2b315c722460d7",
+              "url": "https://github.com/rebootos-sourcce/MOB/actions/runs/48385234361",
+              "result": "SUCCESS; complete isolated verification passed; independent acceptance pending"
             }
           ]
         },
@@ -749,6 +772,6 @@
     }
   ],
   "product_name": "Atune Studio",
-  "round": 4,
+  "round": 5,
   "updated": "2026-12-09"
 }
