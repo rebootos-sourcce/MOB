@@ -22,8 +22,8 @@ Scope: standalone tool in this directory. Branch: release/simple-generator-demo-
 | M05 | Emotional escalation | Partial: six explicit phase addresses including root synthesis and repair, contextual generation rules, and human-review rubric implemented; evaluate actual outputs. |
 | M06 | Release engine | Partial: validate 100 release statements, review near-duplicates, manual targeted pair repair implemented; AI-assisted selective repair implemented with receipt gate and explicit manual acceptance; semantic and browser validation remain. |
 | M07 | Reframes | Partial: 100 corresponding reframes, immutable pair repair implemented and wired into UI; verify semantic correspondence and agency. |
-| M08 | Integrity and QA | Partial: 150 mocked regression checks pass in isolated JS compatibility execution; human-review rubric and blind review procedure documented, distinguish structural from semantic checks, retain appropriate support handling. |
-| M09 | Narration | Open: optional Marin only through authenticated server, no robotic fallback; mock first; live generation requires separate authorized key and test. |
+| M08 | Integrity and QA | Partial: 159 mocked regression checks pass in isolated JS compatibility execution; human-review rubric and blind review procedure documented, distinguish structural from semantic checks, retain appropriate support handling. |
+| M09 | Narration | Partial: consent-gated mock-only Marin narration planner built with ten-line bounded requests; no voice generation, playback or robotic fallback. Live authenticated provider, human listening and owner cost authorization remain open; optional for text MVP. |
 | M10 | Portability | Partial: standalone HTML/JSON 200-line contract roundtrip and markup escaping tested on current code, mock execution passed; real browser download/reopen, copy and print still unverified. |
 | M11 | Demo integration | Open: run current browser regressions, review screenshots, document reproducible demo startup and handoff. |
 | M12 | Pattern library | Partial: explicit local save/update/copy, progress, resume, validated current-schema JSON import and deletion implemented. No automatic persistence; storage is unencrypted. Browser validation, fuller legacy-format migration, true atomic multi-tab locking and production access controls remain; revision-based stale-tab prevention implemented. |
@@ -39,7 +39,7 @@ At each run: inspect current branch and this ledger, pick the highest priority f
 - Commits: {"service.mjs":"ed3ba48c3883719c20b658076e5862258cd84683","server.mjs":"a49e69e0c6cd7cf65743245e7d9689170c46bf06","index.html":"cfa5e11f5817c0e42eaa36f4e40469fb1493c60f","test.mjs":"b7a20369cbea155bcb94e9a4fc9b279c0167c695"}
 
 ## Next
-1. Verify selective repair in a real browser (the 150 mock checks are not browser evidence), including stale response, cancellation and manual acceptance. Imported practices require fresh connected discovery for AI repair.
+1. Verify selective repair in a real browser (the 159 mock checks are not browser evidence), including stale response, cancellation and manual acceptance. Imported practices require fresh connected discovery for AI repair.
 2. Test browser UX at desktop and mobile sizes, keyboard and touch behavior, review art direction, reduce friction; verify library save, resume, deletion and import using a real browser.
 3. Add optional secure narration and mock interoperability, document production threat model and acceptance.
 
@@ -97,3 +97,9 @@ At each run: inspect current branch and this ledger, pick the highest priority f
 - CSS `ea680b32b5d4349cc3b59b354b23a051674f011d`: result-stage entrance uses a 200ms opacity-only transition (no retained transform containing block around the fixed mobile compass); ordinary panels use 180ms transform-to-none and reduced motion disables both. Keeps current design tokens and no new dependencies.
 - Tests `942012fe1067024664f4146f9a59b94c78530d60`: four deterministic CSS contract checks; **150/150 mocked assertions pass** in isolated JS compatibility execution, not actual Chromium animations. TEST_RESULTS `d16c79da03752b35091311557d65d475f0a7d800`.
 - Next: actual mobile browser visual/scroll validation, desktop screenshot and keyboard accessibility, content semantic QA, optional provider-safe narration mock and owner acceptance. No client data or live calls.
+
+## Round 13 — consent-gated Marin narration planning (2026-12-09)
+- Added `narration.mjs` code commit `4b8e13459a145aba5cb4637e6d50056405c54a75`: pure voice plan, one channel, max ten statements, explicit consent, correct release stem or reframe wording, `Marin` voice label, mock only and no audio transport, playback or fallback.
+- Tests `443f2d457d3bd0a9aef502a2908bb28d10d7fa87`: nine new deterministic safeguards, **159/159 mocked checks pass** in isolated JS compatibility execution. No synthesized audio, no provider calls and no listening validation.
+- Gates in `NARRATION_GATE.md`, commit `27623fbe07c9821f3d2b58e9971e9c54d8d416e3`. Real server provider, credentials, quotas, human listening/voice direction, device playback and budget require separate owner authorization. Optional narration does not block text MVP.
+- TEST_RESULTS commit `a099c8be29a04973e7123480d040a19726c451c4`. Next: native browser/Node and real mobile art/UX acceptance, 50-story semantic QA, consumer mock integration and owner signoff. Do not overstate completion.
