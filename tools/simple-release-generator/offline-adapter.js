@@ -129,13 +129,20 @@
  ['acting as though {root}', '{actionTail}']
  ];
  function contextual(story,C){
-  const found=domains.filter(x=>x.match.test(story));
+  // Ignore specifically negated occurrences, not the entire mixed story.
+  // Look through every cue so a later affirmative occurrence can qualify.
+  const found=domains.filter(x=>{
+   for(const m of story.matchAll(new RegExp(x.match.source,'gi'))){
+    const lead=story.slice(Math.max(0,m.index-72),m.index).split(/[.!?;,]/).pop();
+    if(!/\b(?:not|never|no longer|don['’]t|do not|didn['’]t|did not|can['’]t|cannot)\s+(?:(?:actually|really|particularly|very|so|feel|feeling|am|being|get|getting)\s+){0,4}$/i.test(lead))return true;
+   }
+   return false;
+  });
   // Explicit named subject takes precedence over a general fear word.
   const specific=found.filter(x=>x.id!=='fear');
   if(specific.length>1)throw Error('Which one experience do you want to explore first?');
   const d=specific[0]||found[0];if(!d)return null;
-  // Negated state is not evidence for a positive classification.
-  if(/\b(?:not|never|no longer)\s+(?:feel(?:ing)?\s+)?(?:angry|sad|ashamed|afraid|anxious|overwhelmed|rejected|worthless|scared)\b/i.test(story))throw Error('Describe the feeling or experience you want to release now.');
+
   if(d.id==='shame'&&/^i (?:am|feel) (?:ashamed|embarrassed|humiliated)[.!]?$/i.test(story))throw Error('What are you ashamed or embarrassed about?');
   // Extract an evidence-backed context without inventing a speaker, body, or tense.
   const subjectMatch=story.match(/\b(?:afraid|scared|anxious|terrified)\s+(to\s+[^.!?;]{4,145})/i)||story.match(/\b(?:because|since|about|when|of|for)\s+([^.!?;]{4,150})/i);
@@ -149,7 +156,10 @@
   const [root,repairTail,actionTail]=roots[d.id]||[d.root,d.repairTail,d.actionTail],context={...d,root,repairTail,actionTail};
   if(subject){context.cue='considering '+contextQuote;context.issue=d.issue+' in relation to '+contextQuote;}
   // Keep specific family/relationship referents in the generated propositions, not only the headline.
-  if(d.id==='rejection'&&/\bfamily\b/i.test(story)){context.issue='perceived rejection within my family';context.threat='feeling unwanted within my family';context.cue='considering my place in my family';context.loss='my sense of family belonging';}
+  const actor=d.id==='rejection'?story.match(/\bmy\s+(?:mother|father|mom|dad|parents?|sisters?|brothers?|partners?|spouse|wife|husband|friends?|colleagues?|coworkers?|boss|teacher)\b/i):null;
+  const groundedActor=actor?actor[0].toLowerCase():null;
+  if(d.id==='rejection'&&/\bmy family\b/i.test(story)){context.issue='perceived rejection within my family';context.threat='feeling unwanted within my family';context.cue='considering my place in my family';context.loss='my sense of family belonging';}
+  else if(groundedActor){context.issue='perceived rejection involving '+groundedActor;context.threat='feeling unwanted by '+groundedActor;context.cue='considering my connection with '+groundedActor;context.loss='my sense of belonging with '+groundedActor;}
   if(d.id==='shame'&&anticipated){context.cue='considering a judgment I anticipate';context.issue='my fear of a possible judgment'+(subject?' about “'+subject+'”':'');}
   const fill=t=>t.replace(/\{(\w+)\}/g,(_,k)=>{if(typeof context[k]!=='string')throw Error('Missing contextual rule term '+k);return context[k]});
   const L=left.map(([a,b],i)=>{if(['grief','apathy'].includes(d.id)&&i>=20&&i<30)a=a.replace(/^(?:frustrated|irritated|resentful|angry|bitter|exasperated|desperate|impatient)/,'discouraged');return ['that I am '+fill(a)+'.','I know that I am '+fill(b)+'.']});
@@ -161,7 +171,7 @@
   // Explicit evidence and hypotheses. Do not assert the interpretation, body symptoms,
   // family behavior or identity conclusion as observed facts.
   const excerpt=story.slice(0,1200);
-  const baseTitle=d.id==='rejection'&&/\bfamily\b/i.test(story)?'Feeling unwanted by my family':d.title;
+  const baseTitle=d.id==='rejection'&&/\bmy family\b/i.test(story)?'Feeling unwanted by my family':groundedActor?'Feeling unwanted in my connection with '+groundedActor:d.title;
   const title=subject&&['shame','fear','anger','grief','apathy','unworthiness'].includes(d.id)?(baseTitle+': '+subject).slice(0,240):baseTitle;
   const analysis=Object.assign(Object.fromEntries(C.fields.map(k=>[k,''])),{
    title,coreStory:'“'+excerpt+'”\n\nThis experience may bring '+d.issue+' into focus. The central question is how '+d.threat+' might affect '+d.need+'.\n\n'+d.distortion+' The practice explores the difference between the experience and the conclusion it may suggest about my worth or choices.',
