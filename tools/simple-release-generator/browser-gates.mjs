@@ -4,7 +4,7 @@
 // --offline renders the actual checked-out HTML via CDP without localhost navigation,
 //    using in-memory mock localStorage (NOT a real storage persistence test).
 // Optional GATE_SCREENSHOTS=/local/private/folder for synthetic-only screenshots.
-import {readFile,mkdtemp,rm,mkdir,writeFile} from 'node:fs/promises';
+import {readFile,mkdtemp,rm,mkdir,writeFile,readdir} from 'node:fs/promises';
 import {createServer} from 'node:http';
 import {spawn} from 'node:child_process';
 import {tmpdir} from 'node:os';
@@ -21,7 +21,7 @@ let posts=0;const server=createServer((req,res)=>{
 await new Promise((ok,fail)=>server.once('error',fail).listen(0,'127.0.0.1',ok));
 const port=server.address().port,profile=await mkdtemp(join(tmpdir(),'atuned-chromium-'));
 const chrome=spawn(process.env.CHROMIUM_BIN||'chromium',['--headless=new','--no-sandbox','--disable-gpu','--disable-dev-shm-usage','--no-first-run','--remote-debugging-port=0','--user-data-dir='+profile,'about:blank'],{stdio:['ignore','ignore','pipe']});
-let ws,session,serial=0;const pending=new Map(),passed=[],uncaught=[];
+let ws,session,serial=0;const pending=new Map(),passed=[],uncaught=[];let exportedHtmlPath=null;
 const check=(label,value)=>{if(!value)throw Error(label);passed.push(label)};
 const endpoint=new Promise((ok,fail)=>{
   let logs='';const timeout=setTimeout(()=>fail(Error('Chromium CDP startup timeout')),20000);
@@ -175,6 +175,31 @@ try{
     check('generation does not automatically save story',editorial.stored===null);
     const portable=await evalPage(function(){const h=exportHTML();const m=h.match(/<script type="application\/json" id="tula-release-data">([\s\S]*?)<\/script>/);return {count:(h.match(/<li>/g)||[]).length,valid:!!m&&ATUNED.portableArtifact(JSON.parse(m[1])).sections.length===4}});
     check('standalone HTML contains valid 200-line artifact',portable.count===200&&portable.valid);
+    if(packaged){
+      // Exercise the real Save HTML click and Chromium download path, not only
+      // exportHTML() string generation or a fabricated DOM fixture.
+      const downloadDir=join(profile,'release-export');
+      await mkdir(downloadDir,{recursive:true});
+      await send('Browser.setDownloadBehavior',{behavior:'allow',downloadPath:downloadDir,eventsEnabled:true},false);
+      await evalPage(function(){document.getElementById('download').click();return true});
+      for(let attempt=0;attempt<100;attempt++){
+        const names=await readdir(downloadDir);
+        const ready=names.find(name=>name.endsWith('.html')&&!names.some(x=>x.endsWith('.crdownload')));
+        if(ready){
+          const path=join(downloadDir,ready),body=await readFile(path,'utf8').catch(()=>null);
+          if(body&&body.includes('id="tula-release-data"')&&body.includes('</html>')){exportedHtmlPath=path;break}
+        }
+        await new Promise(resolve=>setTimeout(resolve,60));
+      }
+      check('actual Chromium Save HTML click writes a complete file',Boolean(exportedHtmlPath));
+      const exportedText=await readFile(exportedHtmlPath,'utf8');
+      const embedded=exportedText.match(/<script type="application\/json" id="tula-release-data">([\s\S]*?)<\/script>/);
+      const parsed=embedded?JSON.parse(embedded[1]):null;
+      check('actual downloaded HTML has 200 ordered practices and canonical data',
+        !!parsed&&parsed.schema==='tula.release-pattern'&&
+        parsed.sections.length===4&&parsed.sections.every(section=>section.statements.length===50)&&
+        (exportedText.match(/<li>/g)||[]).length===200);
+    }
     check('theme announces pressed state',await evalPage(function(){const t=document.getElementById('theme');t.click();return t.getAttribute('aria-pressed')==='true'}));
     await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
     check('reduced motion is emulated',await evalPage(function(){return matchMedia('(prefers-reduced-motion: reduce)').matches}));
@@ -235,6 +260,30 @@ try{
         await writeFile(join(process.env.GATE_SCREENSHOTS,'synthetic-'+theme+'-'+w+'x'+h+'.png'),Buffer.from(shot.data,'base64'));
       }
     }
+  }
+  if(packaged&&exportedHtmlPath){
+    // Reopen the actual downloaded disk file in Chrome, still in offline mode.
+    // This tests portable rendering, not real-origin localStorage or semantics.
+    await send('Page.navigate',{url:'file://'+exportedHtmlPath});
+    let reopened=null;
+    for(let attempt=0;attempt<100;attempt++){
+      reopened=await evalPage(function(){
+        const embedded=document.querySelector('#tula-release-data');
+        let parsed=null;
+        try{parsed=embedded?JSON.parse(embedded.textContent):null}catch{}
+        return {ready:document.readyState,
+          title:document.querySelector('h1')?.textContent||'',
+          lines:document.querySelectorAll('ol li').length,
+          sections:parsed?.sections?.length||0,
+          valid:parsed?.schema==='tula.release-pattern'&&parsed.sections.every(s=>s.statements.length===50),
+          executable:[...document.scripts].some(x=>x.type!=='application/json')};
+      });
+      if(reopened.ready==='complete'&&reopened.lines===200)break;
+      await new Promise(resolve=>setTimeout(resolve,50));
+    }
+    check('downloaded file reopens in actual offline Chromium with four 50-line sections',
+      !!reopened&&reopened.ready==='complete'&&reopened.lines===200&&reopened.sections===4&&
+      reopened.valid&&reopened.title.length>0&&!reopened.executable);
   }
   check('no uncaught page script exceptions',uncaught.length===0);
   check('no provider POST requests',posts===0);
