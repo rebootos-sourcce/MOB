@@ -22,13 +22,13 @@ Scope: standalone tool in this directory. Branch: release/simple-generator-demo-
 | M05 | Emotional escalation | Partial: six explicit phase addresses including root synthesis and repair, contextual generation rules, and human-review rubric implemented; evaluate actual outputs. |
 | M06 | Release engine | Partial: validate 100 release statements, review near-duplicates, manual targeted pair repair implemented; AI-assisted selective repair implemented with receipt gate and explicit manual acceptance; semantic and browser validation remain. |
 | M07 | Reframes | Partial: 100 corresponding reframes, immutable pair repair implemented and wired into UI; verify semantic correspondence and agency. |
-| M08 | Integrity and QA | Partial: 136 mocked regression checks pass in isolated JS compatibility execution; human-review rubric and blind review procedure documented, distinguish structural from semantic checks, retain appropriate support handling. |
+| M08 | Integrity and QA | Partial: 146 mocked regression checks pass in isolated JS compatibility execution; human-review rubric and blind review procedure documented, distinguish structural from semantic checks, retain appropriate support handling. |
 | M09 | Narration | Open: optional Marin only through authenticated server, no robotic fallback; mock first; live generation requires separate authorized key and test. |
 | M10 | Portability | Partial: standalone HTML/JSON 200-line contract roundtrip and markup escaping tested on current code, mock execution passed; real browser download/reopen, copy and print still unverified. |
 | M11 | Demo integration | Open: run current browser regressions, review screenshots, document reproducible demo startup and handoff. |
 | M12 | Pattern library | Partial: explicit local save/update/copy, progress, resume, validated current-schema JSON import and deletion implemented. No automatic persistence; storage is unencrypted. Browser validation, fuller legacy-format migration, true atomic multi-tab locking and production access controls remain; revision-based stale-tab prevention implemented. |
-| M13 | Interoperability | Open: versioned data contract and mock ATÜNED adapter; do not modify production integration without explicit approval. |
-| M14 | Production security | Open: authentication design, consent and data boundaries, quota controls and threat model; localhost is not a public deployment. |
+| M13 | Interoperability | Partial: versioned, consent-gated local-only ATÜNED exchange adapter and contract handoff built with synthetic tests; real consumer, owner-approved integration and security review remain. |
+| M14 | Production security | Partial: documented threat model and consent/data boundaries; real auth, quota/cost controls, deployment design and independent review remain. Localhost is not a public deployment. |
 | M15 | MVP acceptance | Open: current browser and mocked regressions green, real semantic evaluation with approval, human pilot and deployment review. No claim of production-ready or clinical efficacy without evidence. |
 
 ## Recursive execution
@@ -39,7 +39,7 @@ At each run: inspect current branch and this ledger, pick the highest priority f
 - Commits: {"service.mjs":"ed3ba48c3883719c20b658076e5862258cd84683","server.mjs":"a49e69e0c6cd7cf65743245e7d9689170c46bf06","index.html":"cfa5e11f5817c0e42eaa36f4e40469fb1493c60f","test.mjs":"b7a20369cbea155bcb94e9a4fc9b279c0167c695"}
 
 ## Next
-1. Verify selective repair in a real browser (the 136 mock checks are not browser evidence), including stale response, cancellation and manual acceptance. Imported practices require fresh connected discovery for AI repair.
+1. Verify selective repair in a real browser (the 146 mock checks are not browser evidence), including stale response, cancellation and manual acceptance. Imported practices require fresh connected discovery for AI repair.
 2. Test browser UX at desktop and mobile sizes, keyboard and touch behavior, review art direction, reduce friction; verify library save, resume, deletion and import using a real browser.
 3. Add optional secure narration and mock interoperability, document production threat model and acceptance.
 
@@ -86,3 +86,9 @@ At each run: inspect current branch and this ledger, pick the highest priority f
 - Exercised the actual `exportHTML()` implementation with synthetic `tula.release-pattern` documents. Validated four sections and 200 ordered list items, inert embedded JSON roundtrip through `C.portableArtifact`, exact labels, escaping script-like markup and lack of external resources. No changes to approved export format.
 - Test commit `5a4f31e02405a26cd57781ac380110cd6e00ef67`: seven new checks; **136/136 isolated JS checks pass** on refetched source. Not native Node CLI or real browser. TEST_RESULTS commit `a117361870294fcec1ccc6f601cb982b324850cb`.
 - Still open: actual browser download/reopen and print tests at desktop/mobile, cross-tab conflict browser validation, user-facing accessibility/visual signoff, 50 synthetic-story quality review, mock interoperability, narration and production security gates.
+
+## Round 11 — local interchange and pre-MVP threat model (2026-12-09)
+- Added `interchange.mjs` (commit `6c7d6f1b5975fbc5c1677bfbeaa2c82ca4f0b300`): pure local-only optional `atuned.release-pattern.exchange` v1 payload and validator, requiring explicit consent to prepare a transfer, validating current 200-line `tula.release-pattern` and self-marked progress, rejecting unknown versions and malformed/oversize JSON. No network/storage integration. No main app edits.
+- Adapter tests: `97c2b9f1983afab6325067ca63302d770d6f28d1`, corrected native Node source read `9fbee1907fabce805fdc0a0bd540c959072e5cb1`; 10 new checks, **146/146 isolated JS checks pass**. Not a native Node CLI or current Chromium run.
+- Owner/integration notes in `INTEROPERABILITY_HANDOFF.md` (`56a553e43ebf53b0c78441f7214df96107fe4ce6`) and pre-MVP `SECURITY_THREAT_MODEL.md` (`cb4123f493ffca5db9efd0e72f5fb5d6e8a24d80`); no production safety approval claimed.
+- TEST_RESULTS commit: `1958789eb3ec16003429a4c527b92fe8b7ae6513`. Next: actual browser/Node and screenshot acceptance, mock external consumer, 50-case semantic/human evaluation, and human provider/security authorization. Marin narration remains optional and not built. Continue code work only when feasible gates are real; never mark MVP approved on mocked tests.
