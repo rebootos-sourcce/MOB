@@ -201,4 +201,39 @@ for(const story of clarification)assert.throws(()=>box.ATUNED_OFFLINE.generate(s
 assert.equal(box.ATUNED_OFFLINE.generate("I am going to kill myself",box.ATUNED).status,'support');
 const outputs=['my family hates me','my friends hate me','I feel ashamed of asking for help','I feel ashamed of how I reacted','Survival and lack have me terrified about my future','I am overwhelmed, shouldering too much in life'].map(story=>JSON.stringify(box.ATUNED_OFFLINE.generate(story,box.ATUNED).practice));
 assert.equal(new Set(outputs).size,6);
+// Owner-regression negative controls: actual code execution under Node, with no provider.
+const mixedCues=[
+ ['I am not angry, but I am overwhelmed with responsibility','overwhelm'],
+ ['I am not afraid, but I am ashamed of asking for help','shame'],
+ ["I don't feel angry; I feel rejected by my colleagues",'rejection'],
+ ['I no longer feel angry, and I now feel overwhelmed','overwhelm'],
+ ['I am not angry but I am angry about my boss','anger']
+];
+for(const [story,expected] of mixedCues){
+ const output=box.ATUNED_OFFLINE.generate(story,box.ATUNED);
+ assert.equal(output.pattern,expected,story);
+ assert.equal(output.practice.sections.length,4);
+ assert.ok(output.practice.sections.every(s=>s.statements.length===50));
+}
+for(const story of ['I am not angry','I am not afraid'])assert.throws(()=>box.ATUNED_OFFLINE.generate(story,box.ATUNED));
+const parent=box.ATUNED_OFFLINE.generate('My mother hates me',box.ATUNED);
+const peers=box.ATUNED_OFFLINE.generate('My friends hate me',box.ATUNED);
+assert.ok(parent.analysis.title.includes('my mother'));
+assert.ok(peers.analysis.title.includes('my friends'));
+assert.notEqual(JSON.stringify(parent.practice),JSON.stringify(peers.practice));
+assert.equal(parent.analysis.body,'');
+assert.equal(peers.analysis.body,'');
+for(const story of ['My mother hates me','I feel left out at school','I am grieving the death of my father']){
+ const output=box.ATUNED_OFFLINE.generate(story,box.ATUNED);
+ const leftRelease=output.practice.sections[0].statements.join(' ');
+ assert.doesNotMatch(leftRelease,/\\b(?:terrified|panicked|petrified|guilty|remorseful|ashamed)\\b/i,story);
+ assert.ok(output.practice.sections[0].statements[49].includes('convinced that'));
+ assert.ok(output.practice.sections[2].statements[49].startsWith('I know that I am'));
+ assert.equal(output.analysis.body,'');
+ assert.equal(box.ATUNED.audit(output.practice).findings.length,0);
+}
+const explicitPeak=box.ATUNED_OFFLINE.generate('I am terrified about my financial future',box.ATUNED);
+assert.match(explicitPeak.practice.sections[0].statements[31],/terrified/i);
+const shameNoGuilt=box.ATUNED_OFFLINE.generate('I feel ashamed of asking for help',box.ATUNED);
+assert.doesNotMatch(shameNoGuilt.practice.sections[0].statements.join(' '),/\\b(?:guilty|remorseful)\\b/i);
 console.log(JSON.stringify({fixtures:50,providerCalls:0,structuralOnly:true}));
