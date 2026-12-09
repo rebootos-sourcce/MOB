@@ -1,13 +1,15 @@
 // Node 22+ and Chromium. No npm, no provider, no client data.
 // node tools/simple-release-generator/browser-gates.mjs
 // --smoke-driver validates only CDP plumbing; never counts as app acceptance.
+// --offline renders the actual checked-out HTML via CDP without localhost navigation,
+//    using in-memory mock localStorage (NOT a real storage persistence test).
 // Optional GATE_SCREENSHOTS=/local/private/folder for synthetic-only screenshots.
 import {readFile,mkdtemp,rm,mkdir,writeFile} from 'node:fs/promises';
 import {createServer} from 'node:http';
 import {spawn} from 'node:child_process';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-const smoke=process.argv.includes('--smoke-driver');
+const smoke=process.argv.includes('--smoke-driver'),offline=process.argv.includes('--offline');
 const html=smoke?'<main><h1>Chromium driver fixture</h1></main>':await readFile(new URL('./index.html',import.meta.url),'utf8');
 let posts=0;const server=createServer((req,res)=>{
   if(req.method==='POST')posts++;
@@ -40,10 +42,19 @@ try{
   const target=await send('Target.createTarget',{url:'about:blank'},false);
   session=(await send('Target.attachToTarget',{targetId:target.targetId,flatten:true},false)).sessionId;
   await send('Page.enable');await send('Runtime.enable');await viewport(1440,900);
-  if(smoke){const tree=await send('Page.getFrameTree');await send('Page.setDocumentContent',{frameId:tree.frameTree.frame.id,html})}
-  else await send('Page.navigate',{url:'http://127.0.0.1:'+port+'/'});
+  if(smoke||offline){
+    if(offline){
+      // about:blank is an opaque origin with no localStorage. Inject a session-only
+      // Map before the page scripts execute. This cannot certify real storage or races.
+      const fakeStorage="(()=>{const records=new Map();Object.defineProperty(window,'localStorage',{configurable:true,value:{getItem:key=>records.has(String(key))?records.get(String(key)):null,setItem:(key,value)=>records.set(String(key),String(value)),removeItem:key=>records.delete(String(key)),clear:()=>records.clear(),key:index=>Array.from(records.keys())[index]??null,get length(){return records.size}}});return true})()";
+      const injected=await send('Runtime.evaluate',{expression:fakeStorage,returnByValue:true});
+      if(injected.exceptionDetails||injected.result?.value!==true)throw Error('Offline storage fixture could not initialize');
+    }
+    const tree=await send('Page.getFrameTree');
+    await send('Page.setDocumentContent',{frameId:tree.frameTree.frame.id,html});
+  } else await send('Page.navigate',{url:'http://127.0.0.1:'+port+'/'});
   let loaded=false;
-  for(let i=0;i<100;i++){const state=await evalPage(function(){return {ready:document.readyState,main:!!document.querySelector('main'),port:location.port}});if(state.ready==='complete'&&state.main&&(smoke||state.port===String(port))){loaded=true;break}await new Promise(r=>setTimeout(r,50))}
+  for(let i=0;i<100;i++){const state=await evalPage(function(){return {ready:document.readyState,main:!!document.querySelector('main'),port:location.port}});if(state.ready==='complete'&&state.main&&(smoke||offline||state.port===String(port))){loaded=true;break}await new Promise(r=>setTimeout(r,50))}
   check('mock-only local page loaded',loaded);
   if(!smoke){
     check('canonical browser contract loaded',await evalPage(function(){return !!window.ATUNED&&ATUNED.LABELS.length===4}));
@@ -112,6 +123,6 @@ try{
   }
   check('no uncaught page script exceptions',uncaught.length===0);
   check('no provider POST requests',posts===0);
-  console.log(JSON.stringify({status:'pass',passed:passed.length,tests:passed,mode:smoke?'driver-smoke':'current-source',provider:'mock-only',semanticEvaluation:'not run'},null,2));
+  console.log(JSON.stringify({status:'pass',passed:passed.length,tests:passed,mode:smoke?'driver-smoke':offline?'current-source-offline-mocked-storage':'current-source-localhost',provider:'mock-only',semanticEvaluation:'not run'},null,2));
 }catch(e){console.error(JSON.stringify({status:'fail',passed:passed.length,tests:passed,error:String(e),uncaught},null,2));process.exitCode=1}
 finally{for(const p of pending.values())p.fail(Error('Browser closing'));if(ws)ws.close();chrome.kill('SIGTERM');server.close();await rm(profile,{recursive:true,force:true}).catch(()=>{})}
