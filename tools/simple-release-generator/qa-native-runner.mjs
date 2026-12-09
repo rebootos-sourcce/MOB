@@ -14,6 +14,7 @@ const tests=[
  'http-request-guard.test.mjs',
  'provider-gate.test.mjs','receipt-replay.test.mjs',
  'library-stale-resume.test.mjs','library-delete-focus.test.mjs',
+ 'support-ui.test.mjs','library-import-race.test.mjs',
  'marin-option.test.mjs','qa-native-runner.test.mjs',
  'scope-secret-audit.mjs','scope-secret-audit.test.mjs'
 ];
