@@ -6,8 +6,10 @@ import {isLiveProviderEnabled} from './provider-gate.mjs';
 const C=globalThis.ATUNED,host='127.0.0.1',port=Number(process.env.PORT||8788),model=process.env.OPENAI_MODEL||'gpt-5.4-mini';
 // A key may be present in the environment for unrelated work. It does not grant consent.
 const key=isLiveProviderEnabled(process.env)?process.env.OPENAI_API_KEY:null;
-async function requestModel(instructions,input,schema,name){
- const response=await fetch('https://api.openai.com/v1/responses',{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({model,store:false,instructions,input:JSON.stringify(input),max_output_tokens:16000,text:{format:{type:'json_schema',name,strict:true,schema}}}),signal:AbortSignal.timeout(150000)});
+async function requestModel(instructions,input,schema,name,{signal}={}){
+ if(signal?.aborted)throw Error('Request canceled.');
+ const providerSignal=signal?AbortSignal.any([signal,AbortSignal.timeout(150000)]):AbortSignal.timeout(150000);
+ const response=await fetch('https://api.openai.com/v1/responses',{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({model,store:false,instructions,input:JSON.stringify(input),max_output_tokens:16000,text:{format:{type:'json_schema',name,strict:true,schema}}}),signal:providerSignal});
  if(!response.ok)throw Error('Provider request failed');
  const j=await response.json();
  if(j.status!=='completed')throw Error('Provider result incomplete');
@@ -20,6 +22,10 @@ const headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Re
 function json(res,status,body){res.writeHead(status,{...headers,'Content-Type':'application/json; charset=utf-8'});res.end(JSON.stringify(body))}
 const html=await readFile(new URL('./index.html',import.meta.url));
 const server=http.createServer(async(req,res)=>{
+ // Once the browser disconnects, abort the provider request; never cache a canceled receipt.
+ const disconnect=new AbortController();
+ req.once('aborted',()=>disconnect.abort());
+ res.once('close',()=>{if(!res.writableFinished)disconnect.abort()});
  try{
   const allowed=[host+':'+port,'localhost:'+port];
   if(!allowed.includes(req.headers.host))return json(res,403,{error:'Local access only.'});
@@ -33,7 +39,9 @@ const server=http.createServer(async(req,res)=>{
   let size=0;const chunks=[];
   for await(const chunk of req){size+=chunk.length;if(size>550000)return json(res,413,{error:'Request too large.'});chunks.push(chunk)}
   let d;try{d=JSON.parse(Buffer.concat(chunks).toString('utf8'))}catch{return json(res,400,{error:'Invalid JSON.'})}
-  const result=await handle(u.pathname,d);return json(res,result.status,result.body);
- }catch{if(!res.headersSent)json(res,500,{error:'Local service failed.'});else res.end()}
+  const result=await handle(u.pathname,d,{signal:disconnect.signal});
+  if(disconnect.signal.aborted||res.destroyed)return;
+  return json(res,result.status,result.body);
+ }catch{if(res.destroyed||disconnect.signal.aborted)return;if(!res.headersSent)json(res,500,{error:'Local service failed.'});else res.end()}
 });
 server.listen(port,host,()=>console.log('ATUNED Release Demo: http://'+host+':'+port));
