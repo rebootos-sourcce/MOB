@@ -48,6 +48,12 @@ const MIGRATIONS = [
       d.exec(fs.readFileSync(path.join(__dirname, 'social-approval-schema.sql'), 'utf8'));
     },
   },
+  {
+    version: 6,
+    up(d) {
+      d.exec(fs.readFileSync(path.join(__dirname, 'social-inbox-schema.sql'), 'utf8'));
+    },
+  },
 ];
 
 function runMigrations() {

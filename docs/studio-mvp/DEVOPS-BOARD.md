@@ -1,6 +1,6 @@
 # Atune Studio — DevOps board
 
-Round 014 · 2026-12-09 · Baseline `34c9f01b6cbe5b90a4e75d68687d852d24573382`
+Round 015 · 2026-12-09 · Baseline `34c9f01b6cbe5b90a4e75d68687d852d24573382`
 
 | ID | Milestone | Owner | Accepted | Active | Blocked | Weight | Status |
 |---|---|---|---:|---:|---:|---:|---|
@@ -17,8 +17,8 @@ Round 014 · 2026-12-09 · Baseline `34c9f01b6cbe5b90a4e75d68687d852d24573382`
 | M10 | Social identity and connector foundation | aaa-social-core | 0/5 | 4 | 0 | 7% | IN_PROGRESS |
 | M11 | YouTube end-to-end connector | aaa-youtube | 0/5 | 1 | 0 | 7% | IN_PROGRESS |
 | M12 | Meta and LinkedIn adapters | aaa-social-connectors | 0/5 | 0 | 0 | 7% | NOT_STARTED |
-| M13 | Unified engagement workspace | aaa-engagement | 0/6 | 0 | 0 | 7% | NOT_STARTED |
+| M13 | Unified engagement workspace | aaa-engagement | 0/6 | 3 | 0 | 7% | IN_PROGRESS |
 | M14 | Additional channels and capability verification | aaa-social-connectors | 0/4 | 0 | 0 | 3% | NOT_STARTED |
 | M15 | Engagement qualification and privacy | aaa-qa | 0/4 | 0 | 0 | 5% | NOT_STARTED |
 
-Accepted 0/81. R012 recorder tests passed; worker failure was the already-corrected obsolete missing-key fixture. R013 and R014 latest CI pending. YouTube owned-video comment/reply reader added (fixture transport only). No live account, posting, deployment or independent acceptance.
+Accepted 0/81. R013 isolated CI passed (worker regression corrected). R014/R015 latest code requires CI. Inbox local ingestion and sync freshness implemented; no live provider account or UI wiring. Owner scope and independent QA remain explicit gates. No deployment/publication.
