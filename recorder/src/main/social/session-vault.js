@@ -23,7 +23,7 @@ function createSessionVault({safeStorage,directory}){
   const id=key(account,jobId),p=file(id);
   if(!fs.existsSync(p))return null;secure();
   let record;try{record=JSON.parse(safeStorage.decryptString(fs.readFileSync(p)));}catch(_){throw Error('Upload session could not be opened');}
-  if(record.id!==id||record.version!==1||record.payloadDigest!==payloadDigest)throw Error('Upload session identity mismatch');
+  if(record.id!==id||record.version!==1||record.payloadDigest!==payloadDigest||!Number.isSafeInteger(record.bytes)||record.bytes<=0||!Number.isSafeInteger(record.offset)||record.offset<0||record.offset>record.bytes)throw Error('Upload session identity mismatch');
   return {session:sessionUrl(record.session),offset:record.offset,bytes:record.bytes,payloadDigest:record.payloadDigest};
  }
  function clear(account,jobId){fs.rmSync(file(key(account,jobId)),{force:true});}

@@ -69,6 +69,33 @@ function createPublishDispatcher({outbox,sessionVault,openVerifiedAsset,protocol
    active.delete(key);
   }
  }
- return {dispatch};
+ // Query only. Never initiate a fresh session or retransmit media for
+ // ambiguous jobs, including expired sessions and incomplete remote bytes.
+ async function reconcile(account,jobId,{signal}={}){
+  const key=JSON.stringify([accountKey(account),jobId]);
+  if(active.has(key))throw Error('Publication already running');
+  active.add(key);
+  try{
+   signal?.throwIfAborted();
+   if(!await stillAuthorized(account))return {state:'unknown',reason:'authorization_unavailable'};
+   const saved=outbox.unknown(account,jobId);
+   if(!saved)return {state:'not_unknown'};
+   const intent=publishIntent(account,saved.intent);
+   if(digest(intent)!==saved.payloadDigest)throw Error('Approval digest mismatch');
+   const checkpoint=sessionVault.read(account,jobId,saved.payloadDigest);
+   if(!checkpoint||checkpoint.bytes!==intent.bytes)return {state:'unknown',reason:'checkpoint_unavailable'};
+   const protocol=await protocolFor(account);
+   signal?.throwIfAborted();
+   const receipt=await protocol.query(intent,saved.approval,checkpoint.session,{signal});
+   if(receipt.state!=='uploaded'||receipt.privacy!==intent.privacy||typeof receipt.remoteId!=='string'||!receipt.remoteId)return {state:'unknown',reason:receipt.state==='expired'?'session_expired':'remote_unconfirmed'};
+   signal?.throwIfAborted();
+   if(!await stillAuthorized(account))return {state:'unknown',reason:'authorization_unavailable'};
+   await outbox.confirmUnknown(account,jobId,{remoteId:receipt.remoteId,payloadDigest:saved.payloadDigest});
+   try{sessionVault.clear(account,jobId);}catch(_){}
+   return {state:'sent',remoteId:receipt.remoteId};
+  }catch(_){return {state:'unknown',reason:'reconciliation_unconfirmed'};}
+  finally{active.delete(key);}
+ }
+ return {dispatch,reconcile};
 }
 module.exports={createPublishDispatcher,CHUNK};

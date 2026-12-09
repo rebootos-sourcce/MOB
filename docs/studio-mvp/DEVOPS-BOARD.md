@@ -1,6 +1,6 @@
 # Atune Studio — DevOps board
 
-Round 062 · 2026-12-09
+Round 063 · 2026-12-09
 
 | ID | Milestone | Accepted | Active | Blocked | Weight |
 |---|---|---:|---:|---:|---:|
@@ -21,4 +21,4 @@ Round 062 · 2026-12-09
 | M14 | Additional channels and capability verification | 0/4 | 4 | 0 | 3% |
 | M15 | Engagement qualification and privacy | 0/4 | 4 | 0 | 5% |
 
-78 active, 2 queued, 1 blocked, 0 independently accepted. R060 corrected 60s synthetic benchmark passed, actual 1024x768, 1800 decoded frames, 22.666ms endpoint skew, 4270ms finalize. R061 local Worker seven checks passed. R062 starts 10/30-minute synthetic matrix; results pending. Physical hardware and calibrated synchronization unverified; no live deployment, merge or release.
+78 active, 2 queued, 1 blocked, 0 independently accepted. R060 corrected synthetic capture and R061 local runtime passed. Extended soak pending. R063 query-only unknown publication reconciliation and post linkage added; fixture CI pending. No live writes, deployment, merge or release.

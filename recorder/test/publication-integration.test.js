@@ -73,8 +73,8 @@ test('publication to inbox to explicitly approved reply and persistent readback'
  const dispatch=createPublishDispatcher({outbox,sessionVault:vault,openVerifiedAsset:(a,i)=>assets.open(a,i),protocolFor:()=>transport({vault,jobId,intent,requests:[]}),stillAuthorized:()=>true});
  const published=await dispatch.dispatch(account,jobId);assert.equal(published.state,'sent');
  const video=published.remoteId,keys=[account.ownerId,account.platform,account.accountId],stamp='2026-12-09T01:00:00.000Z';
- // Explicit fixture registration of the verified provider receipt.
- db.run('INSERT INTO studio_posts(owner_id,platform,account_id,post_id,title,updated_at) VALUES(?,?,?,?,?,?)',[...keys,video,'Fixture video',stamp]);
+ // Publication receipt automatically registers the exact owned post.
+ assert.equal(db.get('SELECT content_id FROM studio_posts WHERE owner_id=? AND platform=? AND account_id=? AND post_id=?',[...keys,video]).content_id,intent.contentId);
  const incoming={id:'comment-1',snippet:{videoId:video,textDisplay:'<script>literal feedback</script>',updatedAt:stamp}};
  const second={id:'comment-2',snippet:{videoId:video,textDisplay:'Can you explain this?',updatedAt:stamp}};
  const replyText='Yes, here is the explanation.';
@@ -127,4 +127,31 @@ test('publication to inbox to explicitly approved reply and persistent readback'
   assert.equal(saved.exec('SELECT COUNT(*) FROM studio_comments')[0].values[0][0],3);
  }finally{saved.close();}
  console.log('STUDIO_ENGAGEMENT_FIXTURE '+JSON.stringify({published:1,seededComments:2,ingestedComments:2,readbackReplies:1,duplicatePosts:posts-1,partialPreserved:3,ownerIsolation:true,provider:'fixture'}));
+}));
+
+test('lost upload response can reconcile exact existing session without media retransmission',()=>fixture(async({db,assets,outbox,vault,intent,persisted,SQL})=>{
+ const {jobId}=await outbox.enqueue(account,intent,{approved:true,intent});
+ const requests=[],queries=[];
+ const dispatcher=createPublishDispatcher({outbox,sessionVault:vault,openVerifiedAsset:(a,i)=>assets.open(a,i),protocolFor:()=>transport({fail:true,vault,jobId,intent,requests}),stillAuthorized:()=>true});
+ assert.equal((await dispatcher.dispatch(account,jobId)).state,'unknown');
+ let outcome='incomplete',authorized=true;
+ const reconciler=createPublishDispatcher({outbox,sessionVault:vault,openVerifiedAsset:()=>{throw Error('Must not open media');},stillAuthorized:()=>authorized,protocolFor:()=>createYouTubeUploadProtocol({account,manifest:{publish:'supported'},accessToken:'fixture',fetchImpl:async(raw,opts)=>{
+  const url=new URL(raw);queries.push(opts.method);
+  if(url.pathname.endsWith('/channels'))return new Response(JSON.stringify({items:[{id:account.accountId}]}));
+  assert.equal(opts.method,'PUT');assert.equal(opts.headers['Content-Length'],'0');assert.equal(opts.headers['Content-Range'],'bytes */'+intent.bytes);assert.equal(opts.body,undefined);
+  if(outcome==='incomplete')return new Response(null,{status:308});
+  if(outcome==='expired')return new Response(null,{status:410});
+  return new Response(JSON.stringify({id:'reconciled-video',snippet:{channelId:account.accountId},status:{privacyStatus:'private'}}));
+ }})});
+ authorized=false;assert.equal((await reconciler.reconcile(account,jobId)).reason,'authorization_unavailable');assert.equal(queries.length,0);
+ authorized=true;assert.equal((await reconciler.reconcile(account,jobId)).state,'unknown');
+ outcome='expired';assert.equal((await reconciler.reconcile(account,jobId)).reason,'session_expired');
+ outcome='uploaded';assert.deepEqual(await reconciler.reconcile(account,jobId),{state:'sent',remoteId:'reconciled-video'});
+ assert.equal(await reconciler.reconcile(account,jobId).then(x=>x.state),'not_unknown');
+ assert.equal((await reconciler.dispatch(account,jobId)).state,'not_claimed');
+ assert.equal(queries.filter(x=>x==='POST').length,0);
+ assert.equal(db.get('SELECT post_id FROM studio_posts').post_id,'reconciled-video');
+ const saved=new SQL.Database(await fs.readFile(persisted));
+ try{assert.deepEqual(saved.exec('SELECT state,remote_id FROM studio_outbox')[0].values,[['sent','reconciled-video']]);}finally{saved.close();}
+ assert.equal(vault.read(account,jobId,crypto.createHash('sha256').update(JSON.stringify(intent)).digest('hex')),null);
 }));

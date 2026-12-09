@@ -58,12 +58,48 @@ function createPublishOutbox(db,{resolveAsset,clock=Date.now,ttlMs=300000}={}){
   });
   await db.flush();return result;
  }
+ function storedIntent(account,jobId){
+  const row=db.get("SELECT o.state,o.payload_digest,p.payload_json,p.content_id,p.content_version FROM studio_outbox o JOIN studio_approved_publications p USING(owner_id,platform,account_id,intent_id) WHERE o.owner_id=? AND o.platform=? AND o.account_id=? AND o.job_id=? AND o.operation='publish'",[...scope(account),jobId]);
+  if(!row)return null;
+  if(hash(row.payload_json)!==row.payload_digest)throw Error('Stored approval mismatch');
+  const intent=publishIntent(account,JSON.parse(row.payload_json));
+  if(JSON.stringify(intent)!==row.payload_json||row.content_id!==intent.contentId||row.content_version!==intent.version)throw Error('Stored approval identity mismatch');
+  return {state:row.state,intent,payloadDigest:row.payload_digest};
+ }
+ function registerReceipt(account,intent,remoteId,stamp){
+  const keys=scope(account);
+  const existing=db.get('SELECT content_id,content_version FROM studio_posts WHERE '+SCOPE+' AND post_id=?',[...keys,remoteId]);
+  if(existing&&((existing.content_id!==null&&existing.content_id!==intent.contentId)||(existing.content_version!==null&&existing.content_version!==intent.version)))throw Error('Remote post receipt conflicts with prior media');
+  db.run('INSERT INTO studio_posts(owner_id,platform,account_id,post_id,content_id,content_version,title,remote_url,updated_at) VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT(owner_id,platform,account_id,post_id) DO UPDATE SET content_id=excluded.content_id,content_version=excluded.content_version,title=excluded.title,remote_url=excluded.remote_url,updated_at=excluded.updated_at',[...keys,remoteId,intent.contentId,intent.version,intent.title,'https://www.youtube.com/watch?v='+encodeURIComponent(remoteId),stamp]);
+ }
+ function unknown(account,jobId){
+  if(!available(account))throw Error('Publication authorization unavailable');
+  const saved=storedIntent(account,jobId);
+  return saved?.state==='unknown'?{intent:saved.intent,payloadDigest:saved.payloadDigest,approval:{approved:true,intent:saved.intent}}:null;
+ }
+ async function confirmUnknown(account,jobId,{remoteId,payloadDigest}){
+  if(typeof remoteId!=='string'||!remoteId.trim()||!(/^[a-f0-9]{64}$/).test(payloadDigest))throw Error('Invalid reconciled receipt');
+  const stamp=new Date(clock()).toISOString(),keys=scope(account);
+  const result=transaction(db,()=>{
+   const saved=unknown(account,jobId);
+   if(!saved||saved.payloadDigest!==payloadDigest)throw Error('Reconciliation state changed');
+   registerReceipt(account,saved.intent,remoteId,stamp);
+   db.run("UPDATE studio_outbox SET state='sent',remote_id=?,updated_at=? WHERE "+SCOPE+' AND job_id=?',[remoteId,stamp,...keys,jobId]);
+   return {jobId,state:'sent',remoteId};
+  });
+  await db.flush();return result;
+ }
  async function finish(account,jobId,{state,remoteId=null}){
   if(!['sent','unknown'].includes(state)||(state==='sent'&&(typeof remoteId!=='string'||!remoteId.trim()))||(state==='unknown'&&remoteId!==null))throw Error('Invalid publication outcome');
   const keys=scope(account),stamp=new Date(clock()).toISOString();
   const result=transaction(db,()=>{
    const row=db.get('SELECT state,operation FROM studio_outbox WHERE '+SCOPE+' AND job_id=?',[...keys,jobId]);
    if(!row||row.operation!=='publish'||row.state!=='sending')throw Error('Publication not sending');
+   if(state==='sent'){
+    const saved=storedIntent(account,jobId);
+    if(!saved||saved.state!=='sending')throw Error('Stored publication missing');
+    registerReceipt(account,saved.intent,remoteId,stamp);
+   }
    db.run('UPDATE studio_outbox SET state=?,remote_id=?,updated_at=? WHERE '+SCOPE+' AND job_id=?',[state,remoteId,stamp,...keys,jobId]);
    return {jobId,state,remoteId};
   });
@@ -74,6 +110,6 @@ function createPublishOutbox(db,{resolveAsset,clock=Date.now,ttlMs=300000}={}){
   transaction(db,()=>db.run("UPDATE studio_outbox SET state='unknown',updated_at=? WHERE "+SCOPE+" AND operation='publish' AND state='sending'",[stamp,...keys]));
   await db.flush();
  }
- return {enqueue,claim,finish,recover};
+ return {enqueue,claim,finish,recover,unknown,confirmUnknown};
 }
 module.exports={createPublishOutbox};

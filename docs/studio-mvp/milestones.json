@@ -1878,6 +1878,17 @@
               "round": 44,
               "result": "R043 isolated verification and Windows verification passed; publication integration fixture, not live provider.",
               "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48398712436"
+            },
+            {
+              "kind": "read_only_publication_reconciliation",
+              "round": 63,
+              "paths": [
+                "recorder/src/main/social/publish-outbox.js",
+                "recorder/src/main/social/publish-dispatcher.js",
+                "recorder/src/main/social/session-vault.js",
+                "recorder/test/publication-integration.test.js"
+              ],
+              "notes": "Unknown publication can query exact encrypted session with empty body only, no restart or media retransmission; enforce account/approval digest/current authorization, persist receipt and owned post linkage atomically, retain uncertainty on expired/incomplete sessions. Real SQL.js and fixture transport tests; no live operation, UI, or provider acceptance. CI pending."
             }
           ]
         },
@@ -2105,6 +2116,17 @@
               "round": 44,
               "result": "R043 isolated verification and Windows verification passed; publication integration fixture, not live provider.",
               "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48398712436"
+            },
+            {
+              "kind": "read_only_publication_reconciliation",
+              "round": 63,
+              "paths": [
+                "recorder/src/main/social/publish-outbox.js",
+                "recorder/src/main/social/publish-dispatcher.js",
+                "recorder/src/main/social/session-vault.js",
+                "recorder/test/publication-integration.test.js"
+              ],
+              "notes": "Unknown publication can query exact encrypted session with empty body only, no restart or media retransmission; enforce account/approval digest/current authorization, persist receipt and owned post linkage atomically, retain uncertainty on expired/incomplete sessions. Real SQL.js and fixture transport tests; no live operation, UI, or provider acceptance. CI pending."
             }
           ]
         },
@@ -2482,6 +2504,17 @@
                 "recorder/src/main/social/reply-outbox.js"
               ],
               "notes": "Actual SQL.js persisted publication receipt -> fixture post registration -> provider comment read -> inbox dedupe/search/isolation -> explicit reply approval -> single POST + readback -> partial quota result retains comments. Reply claim checks approval row target; older complete sync updates last-complete evidence without regressing latest attempt. Synthetic transport only, live account/revocation/retention and freshness measurements remain; CI pending."
+            },
+            {
+              "kind": "read_only_publication_reconciliation",
+              "round": 63,
+              "paths": [
+                "recorder/src/main/social/publish-outbox.js",
+                "recorder/src/main/social/publish-dispatcher.js",
+                "recorder/src/main/social/session-vault.js",
+                "recorder/test/publication-integration.test.js"
+              ],
+              "notes": "Unknown publication can query exact encrypted session with empty body only, no restart or media retransmission; enforce account/approval digest/current authorization, persist receipt and owned post linkage atomically, retain uncertainty on expired/incomplete sessions. Real SQL.js and fixture transport tests; no live operation, UI, or provider acceptance. CI pending."
             }
           ]
         }
@@ -2616,6 +2649,17 @@
               "round": 53,
               "result": "R052 isolated engagement fixture PASS",
               "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48402649505"
+            },
+            {
+              "kind": "read_only_publication_reconciliation",
+              "round": 63,
+              "paths": [
+                "recorder/src/main/social/publish-outbox.js",
+                "recorder/src/main/social/publish-dispatcher.js",
+                "recorder/src/main/social/session-vault.js",
+                "recorder/test/publication-integration.test.js"
+              ],
+              "notes": "Unknown publication can query exact encrypted session with empty body only, no restart or media retransmission; enforce account/approval digest/current authorization, persist receipt and owned post linkage atomically, retain uncertainty on expired/incomplete sessions. Real SQL.js and fixture transport tests; no live operation, UI, or provider acceptance. CI pending."
             }
           ]
         },
@@ -2704,7 +2748,7 @@
     }
   ],
   "product_name": "Atune Studio",
-  "round": 62,
+  "round": 63,
   "updated": "2026-12-09",
   "lastCiObservation": [
     {
