@@ -342,7 +342,7 @@ check('v1 rulebook prioritizes safety and user control',releaseRulebook.includes
 check('v1 rulebook agrees with four canonical labels',C.LABELS.every(label=>releaseRulebook.includes(label)));
 check('v1 rulebook specifies six phase addresses',['1–10','11–20','21–30','31–40','41–49','50'].every(x=>releaseRulebook.includes(x)));
 check('source prohibits a fixed emotion ladder',C.generationPrompt.includes('Avoid imposing a fixed adjective ladder')&&C.generationPrompt.includes('A grief story need not become rage'));
-check('source requires exact story evidence',C.analysisPrompt.includes('exact verbatim substrings from story'));
+check('source requires exact story evidence',C.analysisPrompt.includes('exact verbatim substring')&&C.analysisPrompt.includes('1 to 12 substantive evidence quotations'));
 check('rulebook keeps human quality review open',releaseRulebook.includes('not automatically semantically accepted')&&releaseRulebook.includes('Still partial'));
 
 
@@ -404,5 +404,9 @@ const missingQuoteService=createReleaseService(C,async(_prompt,_input,_schema,na
 const missingQuoteAnswer=await missingQuoteService('/api/analyze',{story});
 check('mock provider cannot issue an evidence-free review receipt',missingQuoteAnswer.status===422);
 check('shared contract and browser evidence guards remain synchronized',html.includes("a.status==='review'&&a.evidence.length===0")&&contract.includes("a.status==='review'&&a.evidence.length===0"));
+
+// Review prompt and exact evidence validation must remain aligned.
+check('analysis prompt specifies bounded review quotes',C.analysisPrompt.includes('1 to 12 substantive evidence quotations')&&C.analysisPrompt.includes('never invent an event'));
+check('support prompt allows empty source excerpts',C.analysisPrompt.includes('status support')&&C.analysisPrompt.includes('evidence quotations may be empty'));
 
 console.log(JSON.stringify({passed:passed.length,tests:passed,provider:'mocked',semanticEvaluation:'not run'},null,2));
