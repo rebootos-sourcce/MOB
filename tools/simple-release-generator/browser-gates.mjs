@@ -99,16 +99,37 @@ try{
       return result;
     });
     check('real DOM requires consent and aborts pending synthetic Discover',abortWiring.deniedBeforeOptIn&&abortWiring.started&&abortWiring.consented&&abortWiring.aborted&&abortWiring.revokedOnStoryChange);
-    const outcome=await evalPage(function(){
-      document.getElementById('example').click();
-      const consent=document.getElementById('confirm');consent.checked=true;consent.dispatchEvent(new Event('change',{bubbles:true}));
-      document.getElementById('create').click();
-      const sections=ATUNED.LABELS.map((label,i)=>({label,statements:Array.from({length:50},(_,j)=>i<2?'that I notice synthetic case '+i+' statement '+j+' in context.':'I know I can choose synthetic response '+i+' statement '+j+' in context.')}));
-      document.getElementById('paste').value=JSON.stringify({sections});document.getElementById('import').click();
-      return {visible:!document.getElementById('result').hidden,count:document.querySelectorAll('.channel ol li').length};
+    const outcome=await evalPage(async function(){
+      const originalFetch=window.fetch;
+      const calls=[];
+      const practice={sections:ATUNED.LABELS.map((label,i)=>({
+        label,statements:Array.from({length:50},(_,j)=>i<2
+          ?'that I notice synthetic case '+i+' statement '+j+' in context.'
+          :'I know I can choose synthetic response '+i+' statement '+j+' in context.')
+      }))};
+      const analysis={...Object.fromEntries(ATUNED.fields.map(k=>[k,''])),
+        title:'Synthetic hesitation',coreStory:'Synthetic idea-sharing hesitation.',
+        centralBelief:'My ideas might be dismissed.',evidence:['I hesitate'],status:'review',reviewId:'synthetic-receipt'};
+      window.fetch=async(url,options)=>{
+        calls.push({url,consent:JSON.parse(options.body).providerConsent});
+        return {ok:true,json:async()=>url==='/api/analyze'?analysis:practice};
+      };
+      live=true;
+      document.getElementById('story').value='I hesitate to share a synthetic idea.';
+      document.getElementById('provider-consent').checked=true;
+      document.getElementById('form').dispatchEvent(new Event('submit',{cancelable:true,bubbles:true}));
+      for(let k=0;k<75&&document.getElementById('result').hidden;k++)await new Promise(ok=>setTimeout(ok,2));
+      const result={visible:!document.getElementById('result').hidden,
+        count:document.querySelectorAll('.channel ol li').length,
+        calls:calls.map(x=>x.url),consent:calls.every(x=>x.consent===true),
+        noReviewPopup:document.getElementById('review').hidden,
+        focused:document.activeElement?.tagName==='H2'};
+      window.fetch=originalFetch;live=false;return result;
     });
-    check('sample confirmation and mock import show 200 statements',outcome.visible&&outcome.count===200);
-    check('render moves focus to new stage heading',await evalPage(function(){return document.activeElement?.tagName==='H2'}));
+    check('one Generate click runs Analyze and Generate without review popup',
+      outcome.visible&&outcome.count===200&&outcome.noReviewPopup&&outcome.consent&&
+      outcome.calls.join(',')==='/api/analyze,/api/generate');
+    check('generated result receives focus',outcome.focused);
     const accessibility=await send('Accessibility.getFullAXTree');
     const nodes=accessibility.nodes||[];
     const chapterNames=nodes.filter(n=>n.role?.value==='link').map(n=>String(n.name?.value||'').toLowerCase());
