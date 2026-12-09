@@ -288,6 +288,12 @@
               "round": 17,
               "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48390324019",
               "result": "R016 lint failed no-unsafe-finally in export-safe. Corrected by explicit success/error restore paths; tests added; re-run pending."
+            },
+            {
+              "kind": "github_ci",
+              "round": 22,
+              "result": "Isolated verification passed, fixture evidence only",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48391487233"
             }
           ]
         },
@@ -379,8 +385,17 @@
         {
           "id": "T23",
           "title": "Render actual media and compare duration, A/V sync, seekability and retained content against EDL.",
-          "status": "NOT_STARTED",
-          "evidence": []
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "real_ffmpeg_fixture",
+              "round": 22,
+              "paths": [
+                "recorder/test/media-render.test.js"
+              ],
+              "notes": "Actual bundled FFmpeg generates MP4/WebM source with red/green/blue segments and tone. Tests render retained segments, duration, retained frame color, seek/decode, audio-duration agreement, waveform, distinct clip, SHA256 source integrity. CI pending. Does not measure time-marker A/V drift or physical capture."
+            }
+          ]
         },
         {
           "id": "T24",
@@ -404,6 +419,14 @@
               "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48386178711",
               "commitPrefix": "67b26a4",
               "notes": "Automated verification only; does not equal independent acceptance."
+            },
+            {
+              "kind": "real_ffmpeg_fixture",
+              "round": 22,
+              "paths": [
+                "recorder/test/media-render.test.js"
+              ],
+              "notes": "Actual bundled FFmpeg generates MP4/WebM source with red/green/blue segments and tone. Tests render retained segments, duration, retained frame color, seek/decode, audio-duration agreement, waveform, distinct clip, SHA256 source integrity. CI pending. Does not measure time-marker A/V drift or physical capture."
             }
           ]
         },
@@ -429,14 +452,31 @@
               "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48386178711",
               "commitPrefix": "67b26a4",
               "notes": "Automated verification only; does not equal independent acceptance."
+            },
+            {
+              "kind": "real_ffmpeg_fixture",
+              "round": 22,
+              "paths": [
+                "recorder/test/media-render.test.js"
+              ],
+              "notes": "Actual bundled FFmpeg generates MP4/WebM source with red/green/blue segments and tone. Tests render retained segments, duration, retained frame color, seek/decode, audio-duration agreement, waveform, distinct clip, SHA256 source integrity. CI pending. Does not measure time-marker A/V drift or physical capture."
             }
           ]
         },
         {
           "id": "T26",
           "title": "Validate waveform and preview scrub, progress, cancellation and failure cleanup; document limitations.",
-          "status": "NOT_STARTED",
-          "evidence": []
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "real_ffmpeg_fixture",
+              "round": 22,
+              "paths": [
+                "recorder/test/media-render.test.js"
+              ],
+              "notes": "Actual bundled FFmpeg generates MP4/WebM source with red/green/blue segments and tone. Tests render retained segments, duration, retained frame color, seek/decode, audio-duration agreement, waveform, distinct clip, SHA256 source integrity. CI pending. Does not measure time-marker A/V drift or physical capture."
+            }
+          ]
         },
         {
           "id": "T27",
@@ -798,6 +838,12 @@
                 "recorder/test/google-oauth.test.js"
               ],
               "notes": "Desktop loopback system-browser flow, PKCE/state/TTL, least requested scopes, token exchange/refresh/revoke with fixed endpoints and injected transport. No configured OAuth client, social token storage, account enrollment or live consent. CI pending."
+            },
+            {
+              "kind": "github_ci",
+              "round": 22,
+              "result": "Isolated verification passed, fixture evidence only",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48391686851"
             }
           ]
         },
@@ -879,6 +925,12 @@
                 "recorder/test/google-oauth.test.js"
               ],
               "notes": "Desktop loopback system-browser flow, PKCE/state/TTL, least requested scopes, token exchange/refresh/revoke with fixed endpoints and injected transport. No configured OAuth client, social token storage, account enrollment or live consent. CI pending."
+            },
+            {
+              "kind": "github_ci",
+              "round": 22,
+              "result": "Isolated verification passed, fixture evidence only",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48391686851"
             }
           ]
         },
@@ -923,6 +975,12 @@
                 "recorder/test/youtube-reply.test.js"
               ],
               "notes": "Claim-bound exact target/body, channel and video ownership preflight, one POST and provider readback, conservative unknown on error/no blind retry. Only injectable fixture transport; no IPC or live credentials. Nested reply not silently redirected. Independent QA and remote reconciliation pending."
+            },
+            {
+              "kind": "github_ci",
+              "round": 22,
+              "result": "Isolated verification passed, fixture evidence only",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48391850779"
             }
           ]
         },
@@ -1189,7 +1247,7 @@
     }
   ],
   "product_name": "Atune Studio",
-  "round": 21,
+  "round": 22,
   "updated": "2026-12-09",
   "lastCiObservation": [
     {

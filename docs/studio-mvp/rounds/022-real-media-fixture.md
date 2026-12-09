@@ -1,0 +1,2 @@
+# Round 022 — Real media fixture
+Committed actual bundled FFmpeg tests for generated three-color and tone MP4/WebM sources, two-segment render, seek and pixel color, duration within 100 ms, audio duration agreement, waveform and original SHA256, independent clip. These are synthetic media, not hardware or A/V marker-sync tests. CI pending. R017–R019 isolated verification passed and recorded. Next: reconcile CI, resolve media failures, implement OAuth account persistence and safe publishing.
