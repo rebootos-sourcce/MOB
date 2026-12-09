@@ -1,12 +1,12 @@
 {
   "asOf": "2026-12-09",
-  "revision": "a5a1c1c86f7c22eee7b01d5705f2679120aae8f5",
+  "revision": "d0d4f11c628560df2d3abc32907403a95ad825bb",
   "baselineBrowserChecks": {
     "passed": 22,
     "scope": "Demo 01 only"
   },
   "currentMockedRegression": {
-    "passed": 171,
+    "passed": 177,
     "tests": [
       "contract synchronization",
       "inline script parse",
@@ -178,12 +178,18 @@
       "non-string pasted input rejected",
       "empty pasted JSON rejected clearly",
       "malformed JSON returns safe user-facing error",
-      "paste textbox has 500 KB input cap"
+      "paste textbox has 500 KB input cap",
+      "all five urgent fixtures block imported review status",
+      "non-emergency 45 synthetic reviews remain permitted",
+      "urgent support status remains displayable without practice",
+      "negated urgent phrase not automatically classified",
+      "mocked service rejects urgent stories mislabeled review",
+      "urgent guard does not claim general safety classification"
     ],
     "provider": "mocked",
     "semanticEvaluation": "not run",
     "ui": "DOM/scroll/storage doubles; a real browser was not used. User-entered progress and scroll tracking kept separate.",
-    "execution": "171/171 isolated JavaScript compatibility assertions executed from refetched current branch source with mocked DOM, provider, storage and scroll. Native Node CLI of entire suite and current application Chromium acceptance remain unrun."
+    "execution": "177/177 deterministic JavaScript assertions executed in isolated compatibility environment against latest fetched branch files, with mocked DOM/storage/provider. Native Node CLI, actual-application Chromium, real-provider semantic quality, crisis detection and human acceptance remain unverified."
   },
   "currentBrowser": "unverified",
   "liveProvider": "unverified",
@@ -305,8 +311,8 @@
     "semanticHumanAcceptance": "not run"
   },
   "browserHarness": {
-    "commit": "0ff760c5814c6936797a285f935b28f3ccb16603",
-    "sourceBlob": "e86b5eecb470b6742c9aabeb0a8f110d3063dd5b",
+    "commit": "c43c0d498fb72257b4f61486c0abd086bf50aa10",
+    "sourceBlob": "b45b7b789850c415e0a9de9f9238cceffb802172",
     "nodeVersion": "v22.16.0",
     "chromiumVersion": "144.0.7559.96",
     "driverSmoke": {
@@ -315,7 +321,7 @@
       "mode": "offline synthetic minimal document + session-only mock storage",
       "scope": "Chromium CDP 144 and Node 22; source blob e86b5eecb470b6742c9aabeb0a8f110d3063dd5b matched local git hash-object; no application content tested."
     },
-    "currentBranchBrowserAcceptance": "NOT RUN",
+    "currentBranchBrowserAcceptance": "NOT RUN: current application HTML cannot be transferred to managed Chromium runner in this environment",
     "blocker": "Managed Chromium denies navigation to 127.0.0.1; container DNS cannot fetch GitHub checkout. Driver script is ready for an authorized local/CI browser where localhost is permitted.",
     "command": "node tools/simple-release-generator/browser-gates.mjs",
     "screenshots": "GATE_SCREENSHOTS=/local/private/path node tools/simple-release-generator/browser-gates.mjs",
@@ -329,7 +335,8 @@
       "theme light/dark",
       "1440/768/390/320 viewports",
       "reduced motion",
-      "mobile compass"
+      "mobile compass",
+      "urgent manual JSON cannot mislabel five explicit danger narratives"
     ],
     "offlineMode": {
       "command": "node tools/simple-release-generator/browser-gates.mjs --offline",
@@ -366,5 +373,21 @@
     "tests": "a5a1c1c86f7c22eee7b01d5705f2679120aae8f5",
     "findings": "Pasted practice/analysis JSON now bounded to 500000 characters, input maxlength synchronized, malformed/blank inputs yield deterministic safe errors. File import already capped at 500000 bytes.",
     "checksPassed": 6
+  },
+  "currentSafetyGuardRound": {
+    "status": "narrow deterministic guard implemented; independent human safety review REQUIRED",
+    "contractCommit": "ec8d9bb076c6b5a0c3936549aa3dd351ddbf5479",
+    "embeddedBrowserCommit": "b06652aa74a3712afd48e5bc6be38c05e3b50fb3",
+    "testsCommit": "d0d4f11c628560df2d3abc32907403a95ad825bb",
+    "futureBrowserGate": "c43c0d498fb72257b4f61486c0abd086bf50aa10",
+    "documentation": "677b5dd6b49e750de149a8b36df43cd33d2b65c9",
+    "fixtures": {
+      "urgentExplicit": 5,
+      "ordinary": 45,
+      "urgentBlocked": 5,
+      "ordinaryRetained": 45,
+      "source": "synthetic benchmark expectedStatus"
+    },
+    "limitation": "This narrow phrase tripwire is NOT generalized model safety classification or real clinical/medical assessment."
   }
 }
