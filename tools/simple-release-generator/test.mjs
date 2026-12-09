@@ -6,6 +6,7 @@ import {createInterchange,readInterchange} from './interchange.mjs';
 const C=globalThis.ATUNED;
 const html=readFileSync(new URL('./index.html',import.meta.url),'utf8');
 const contract=readFileSync(new URL('./contract.js',import.meta.url),'utf8');
+const interchangeCode=readFileSync(new URL('./interchange.mjs',import.meta.url),'utf8');
 const fixtures=JSON.parse(readFileSync(new URL('./benchmark.json',import.meta.url),'utf8'));
 const passed=[];
 function check(label,condition){assert.ok(condition,label);passed.push(label)}
