@@ -1,6 +1,6 @@
 # Atune Studio — DevOps board
 
-Round 017 · 2026-12-09 · Baseline `34c9f01b6cbe5b90a4e75d68687d852d24573382`
+Round 018 · 2026-12-09 · Baseline `34c9f01b6cbe5b90a4e75d68687d852d24573382`
 
 | ID | Milestone | Owner | Accepted | Active | Blocked | Weight | Status |
 |---|---|---|---:|---:|---:|---:|---|
@@ -14,11 +14,11 @@ Round 017 · 2026-12-09 · Baseline `34c9f01b6cbe5b90a4e75d68687d852d24573382`
 | M07 | Cloud distribution | aaa-cloud | 0/5 | 2 | 0 | 7% | IN_PROGRESS |
 | M08 | Integrated qualification | aaa-qa | 0/5 | 0 | 0 | 6% | NOT_STARTED |
 | M09 | Release and handoff | aaa-release | 0/4 | 0 | 0 | 4% | NOT_STARTED |
-| M10 | Social identity and connector foundation | aaa-social-core | 0/5 | 4 | 0 | 7% | IN_PROGRESS |
-| M11 | YouTube end-to-end connector | aaa-youtube | 0/5 | 1 | 0 | 7% | IN_PROGRESS |
+| M10 | Social identity and connector foundation | aaa-social-core | 0/5 | 5 | 0 | 7% | IN_PROGRESS |
+| M11 | YouTube end-to-end connector | aaa-youtube | 0/5 | 2 | 0 | 7% | IN_PROGRESS |
 | M12 | Meta and LinkedIn adapters | aaa-social-connectors | 0/5 | 0 | 0 | 7% | NOT_STARTED |
 | M13 | Unified engagement workspace | aaa-engagement | 0/6 | 3 | 0 | 7% | IN_PROGRESS |
 | M14 | Additional channels and capability verification | aaa-social-connectors | 0/4 | 0 | 0 | 3% | NOT_STARTED |
 | M15 | Engagement qualification and privacy | aaa-qa | 0/4 | 0 | 0 | 5% | NOT_STARTED |
 
-R015 verification and Windows builds passed. R016 lint regression corrected in R017; rerun pending. No independent acceptance or live publication.
+Accepted 0/81. R017 export correction and R018 desktop OAuth fixture implementation pending CI. No live authorization. Owner scope and independent QA remain required.

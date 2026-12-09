@@ -764,8 +764,18 @@
         {
           "id": "T55",
           "title": "Implement OAuth authorization, least scopes, PKCE/state where applicable, encrypted credential storage, refresh/revoke and disconnect purge.",
-          "status": "NOT_STARTED",
-          "evidence": []
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "desktop_oauth_flow",
+              "round": 18,
+              "paths": [
+                "recorder/src/main/social/providers/google-oauth.js",
+                "recorder/test/google-oauth.test.js"
+              ],
+              "notes": "Desktop loopback system-browser flow, PKCE/state/TTL, least requested scopes, token exchange/refresh/revoke with fixed endpoints and injected transport. No configured OAuth client, social token storage, account enrollment or live consent. CI pending."
+            }
+          ]
         },
         {
           "id": "T56",
@@ -835,8 +845,18 @@
         {
           "id": "T58",
           "title": "Create authorized desktop/account flow; capability/consent and quota checks; verify project upload visibility on an owned test channel.",
-          "status": "NOT_STARTED",
-          "evidence": []
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "desktop_oauth_flow",
+              "round": 18,
+              "paths": [
+                "recorder/src/main/social/providers/google-oauth.js",
+                "recorder/test/google-oauth.test.js"
+              ],
+              "notes": "Desktop loopback system-browser flow, PKCE/state/TTL, least requested scopes, token exchange/refresh/revoke with fixed endpoints and injected transport. No configured OAuth client, social token storage, account enrollment or live consent. CI pending."
+            }
+          ]
         },
         {
           "id": "T59",
@@ -1100,7 +1120,7 @@
     }
   ],
   "product_name": "Atune Studio",
-  "round": 17,
+  "round": 18,
   "updated": "2026-12-09",
   "lastCiObservation": [
     {
