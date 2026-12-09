@@ -10,7 +10,7 @@ const builder=readFileSync(new URL('./build-cloudflare-preview.mjs',import.meta.
 const folder=mkdtempSync(join(tmpdir(),'atuned-cf-preview-'));
 const passed=[];
 function check(name,valid){assert.ok(valid,name);passed.push(name)}
-const sample='<!doctype html>\n<html lang="en"><head><title>ATÜNED · Simple Release Generator</title><style>body{color:black}</style></head><body><main>Synthetic preview</main><script>globalThis.mockContract=true;</script><script>globalThis.mockApp=true;</script></body></html>\n';
+const sample='<!doctype html>\n<html lang="en"><head><title>ATÜNED · Release</title><style>body{color:black}</style></head><body><main>Synthetic preview</main><script>globalThis.mockContract=true;</script><script>globalThis.mockApp=true;</script></body></html>\n';
 const commit='0123456789abcdef0123456789abcdef01234567';
 const exec=()=>spawnSync(process.execPath,[join(folder,'build-cloudflare-preview.mjs')],{
   cwd:folder,encoding:'utf8',timeout:10000,env:{...process.env,CF_PAGES_COMMIT_SHA:commit,OPENAI_API_KEY:'synthetic-not-to-be-published'}
