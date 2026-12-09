@@ -1,0 +1,81 @@
+// Node 22+ and Chromium. No npm, no provider, no client data.
+// node tools/simple-release-generator/browser-gates.mjs
+// --smoke-driver validates only CDP plumbing; never counts as app acceptance.
+// Optional GATE_SCREENSHOTS=/local/private/folder for synthetic-only screenshots.
+import {readFile,mkdtemp,rm,mkdir,writeFile} from 'node:fs/promises';
+import {createServer} from 'node:http';
+import {spawn} from 'node:child_process';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+const smoke=process.argv.includes('--smoke-driver');
+const html=smoke?'<main><h1>Chromium driver fixture</h1></main>':await readFile(new URL('./index.html',import.meta.url),'utf8');
+let posts=0;const server=createServer((req,res)=>{
+  if(req.method==='POST')posts++;
+  res.setHeader('Cache-Control','no-store');
+  if(req.method==='GET'&&req.url==='/'){res.setHeader('Content-Type','text/html; charset=utf-8');res.end(html);return}
+  if(req.method==='GET'&&req.url==='/api/status'){res.setHeader('Content-Type','application/json');res.end('{"configured":false}');return}
+  res.writeHead(404);res.end();
+});
+await new Promise((ok,fail)=>server.once('error',fail).listen(0,'127.0.0.1',ok));
+const port=server.address().port,profile=await mkdtemp(join(tmpdir(),'atuned-chromium-'));
+const chrome=spawn(process.env.CHROMIUM_BIN||'chromium',['--headless=new','--no-sandbox','--disable-gpu','--disable-dev-shm-usage','--no-first-run','--remote-debugging-port=0','--user-data-dir='+profile,'about:blank'],{stdio:['ignore','ignore','pipe']});
+let ws,session,serial=0;const pending=new Map(),passed=[],uncaught=[];
+const check=(label,value)=>{if(!value)throw Error(label);passed.push(label)};
+const endpoint=new Promise((ok,fail)=>{
+  let logs='';const timeout=setTimeout(()=>fail(Error('Chromium CDP startup timeout')),20000);
+  chrome.stderr.on('data',chunk=>{logs+=String(chunk);const m=logs.match(/DevTools listening on (ws:\/\/[^\s]+)/);if(m){clearTimeout(timeout);ok(m[1])}});
+  chrome.once('error',fail);chrome.once('exit',code=>fail(Error('Chromium exited '+code+' '+logs.slice(-400))));
+});
+function send(method,params={},withSession=true){return new Promise((ok,fail)=>{
+  const id=++serial,timeout=setTimeout(()=>{pending.delete(id);fail(Error('CDP timeout '+method))},12000);
+  pending.set(id,{ok:v=>{clearTimeout(timeout);ok(v)},fail:e=>{clearTimeout(timeout);fail(e)}});
+  ws.send(JSON.stringify({id,method,params,...(withSession&&session?{sessionId:session}:{})}));
+})}
+async function evalPage(fn){const r=await send('Runtime.evaluate',{expression:'('+fn.toString()+')()',returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error('Browser exception: '+(r.exceptionDetails.exception?.description||r.exceptionDetails.text));return r.result.value}
+async function viewport(w,h){await send('Emulation.setDeviceMetricsOverride',{width:w,height:h,deviceScaleFactor:1,mobile:w<=560});await send('Emulation.setTouchEmulationEnabled',{enabled:w<=560,maxTouchPoints:1})}
+try{
+  ws=new WebSocket(await endpoint);
+  await new Promise((ok,fail)=>{ws.addEventListener('open',ok,{once:true});ws.addEventListener('error',fail,{once:true})});
+  ws.addEventListener('message',event=>{const m=JSON.parse(String(event.data));if(m.id){const p=pending.get(m.id);if(p){pending.delete(m.id);m.error?p.fail(Error(m.error.message)):p.ok(m.result)}}else if(m.method==='Runtime.exceptionThrown')uncaught.push(m.params.exceptionDetails?.exception?.description||'Unknown browser error')});
+  const target=await send('Target.createTarget',{url:'about:blank'},false);
+  session=(await send('Target.attachToTarget',{targetId:target.targetId,flatten:true},false)).sessionId;
+  await send('Page.enable');await send('Runtime.enable');await viewport(1440,900);
+  if(smoke){const tree=await send('Page.getFrameTree');await send('Page.setDocumentContent',{frameId:tree.frameTree.frame.id,html})}
+  else await send('Page.navigate',{url:'http://127.0.0.1:'+port+'/'});
+  let loaded=false;
+  for(let i=0;i<100;i++){const state=await evalPage(function(){return {ready:document.readyState,main:!!document.querySelector('main'),port:location.port}});if(state.ready==='complete'&&state.main&&(smoke||state.port===String(port))){loaded=true;break}await new Promise(r=>setTimeout(r,50))}
+  check('mock-only local page loaded',loaded);
+  if(!smoke){
+    check('canonical browser contract loaded',await evalPage(function(){return !!window.ATUNED&&ATUNED.LABELS.length===4}));
+    const outcome=await evalPage(function(){
+      document.getElementById('example').click();
+      const consent=document.getElementById('confirm');consent.checked=true;consent.dispatchEvent(new Event('change',{bubbles:true}));
+      document.getElementById('create').click();
+      const sections=ATUNED.LABELS.map((label,i)=>({label,statements:Array.from({length:50},(_,j)=>i<2?'that I notice synthetic case '+i+' statement '+j+' in context.':'I know I can choose synthetic response '+i+' statement '+j+' in context.')}));
+      document.getElementById('paste').value=JSON.stringify({sections});document.getElementById('import').click();
+      return {visible:!document.getElementById('result').hidden,count:document.querySelectorAll('.channel ol li').length};
+    });
+    check('sample confirmation and mock import show 200 statements',outcome.visible&&outcome.count===200);
+    const beforeSave=await evalPage(function(){const field=document.querySelector('#progress-controls input');field.value='12';field.dispatchEvent(new Event('change',{bubbles:true}));return {progress:document.querySelector('.chapter-count').textContent,stored:localStorage.getItem(ATUNED.libraryKey)}});
+    check('manual progress does not automatically save',beforeSave.progress==='12/50'&&beforeSave.stored===null);
+    const portable=await evalPage(function(){const h=exportHTML();const m=h.match(/<script type="application\/json" id="tula-release-data">([\s\S]*?)<\/script>/);return {count:(h.match(/<li>/g)||[]).length,valid:!!m&&ATUNED.portableArtifact(JSON.parse(m[1])).sections.length===4}});
+    check('standalone HTML contains valid 200-line artifact',portable.count===200&&portable.valid);
+    check('explicit save persists practice',await evalPage(function(){document.getElementById('save-practice').click();return !!localStorage.getItem(ATUNED.libraryKey)}));
+    check('local library can open and resume',await evalPage(function(){document.getElementById('library-open').click();return document.getElementById('practice-library').open&&document.querySelector('#library-records button')?.textContent==='Resume'}));
+    check('local library can close',await evalPage(function(){document.getElementById('library-close').click();return !document.getElementById('practice-library').open}));
+    check('theme announces pressed state',await evalPage(function(){const t=document.getElementById('theme');t.click();return t.getAttribute('aria-pressed')==='true'}));
+    await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
+    check('reduced motion is emulated',await evalPage(function(){return matchMedia('(prefers-reduced-motion: reduce)').matches}));
+  }
+  for(const [w,h] of [[1440,900],[768,1024],[390,844],[320,700]]){
+    await viewport(w,h);await new Promise(r=>setTimeout(r,90));
+    const layout=await evalPage(function(){const c=document.querySelector('.reading-compass');return {width:innerWidth,content:document.documentElement.scrollWidth,visible:c?getComputedStyle(c).display!=='none':false,position:c?getComputedStyle(c).position:null,parts:c?c.querySelectorAll('.compass-bar').length:0}});
+    check('no horizontal document overflow at '+w,layout.content<=layout.width+1);
+    if(!smoke){check('compass visibility correct at '+w,layout.visible===(w<=560));if(w<=560)check('mobile compass anchored and four-part at '+w,layout.position==='fixed'&&layout.parts===4)}
+    if(process.env.GATE_SCREENSHOTS){await mkdir(process.env.GATE_SCREENSHOTS,{recursive:true});const shot=await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});await writeFile(join(process.env.GATE_SCREENSHOTS,'synthetic-'+w+'x'+h+'.png'),Buffer.from(shot.data,'base64'))}
+  }
+  check('no uncaught page script exceptions',uncaught.length===0);
+  check('no provider POST requests',posts===0);
+  console.log(JSON.stringify({status:'pass',passed:passed.length,tests:passed,mode:smoke?'driver-smoke':'current-source',provider:'mock-only',semanticEvaluation:'not run'},null,2));
+}catch(e){console.error(JSON.stringify({status:'fail',passed:passed.length,tests:passed,error:String(e),uncaught},null,2));process.exitCode=1}
+finally{for(const p of pending.values())p.fail(Error('Browser closing'));if(ws)ws.close();chrome.kill('SIGTERM');server.close();await rm(profile,{recursive:true,force:true}).catch(()=>{})}
