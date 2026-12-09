@@ -211,4 +211,17 @@ check('theme accessibility reflects light selection',themeDoc.documentElement.da
 themeEl('theme').handlers.click();
 check('theme accessibility reflects dark reselection',themeDoc.documentElement.dataset.theme==='dark'&&themeEl('theme').attributes['aria-pressed']==='false');
 
+
+// Stage entry must position the viewport and the keyboard/screen-reader cursor.
+const stageFocusSource=html.slice(html.indexOf('function focus(id)'),html.indexOf('async function post('));
+let focusScroll=null,headingFocused=0,focusReduced=true;
+const focusHeading={tabIndex:0,focus(options){assert.ok(options.preventScroll);headingFocused++}};
+const focusRoot={querySelector(name){assert.ok(name==='h2');return focusHeading},scrollIntoView(options){focusScroll=options}};
+const stageFocus=new Function('$','matchMedia',stageFocusSource+'\nreturn focus;')(()=>focusRoot,()=>({matches:focusReduced}));
+stageFocus('review');
+check('stage handoff moves keyboard focus to heading',focusHeading.tabIndex===-1&&headingFocused===1);
+check('stage handoff honors reduced motion',focusScroll.behavior==='auto'&&focusScroll.block==='start');
+focusReduced=false;stageFocus('result');
+check('stage handoff uses normal smooth navigation',focusScroll.behavior==='smooth'&&headingFocused===2);
+
 console.log(JSON.stringify({passed:passed.length,tests:passed,provider:'mocked',semanticEvaluation:'not run'},null,2));
