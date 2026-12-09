@@ -1,12 +1,12 @@
 {
   "asOf": "2026-12-09",
-  "revision": "21101cf26e87b7672ed63e4716ee13eba495c37a",
+  "revision": "cfdbc6caea0fedb119339702aa6cfc1dcdf9fd4d",
   "baselineBrowserChecks": {
     "passed": 22,
     "scope": "Demo 01 only"
   },
   "currentMockedRegression": {
-    "passed": 93,
+    "passed": 98,
     "tests": [
       "contract synchronization",
       "inline script parse",
@@ -100,12 +100,17 @@
       "changing pair cancels request",
       "late response cannot overwrite new pair",
       "Escape cancels request",
-      "canceled Escape response ignored"
+      "canceled Escape response ignored",
+      "undo button does not submit edit form",
+      "typing release cancels pending suggestion",
+      "late response preserves manually typed release",
+      "typing reframe cancels pending suggestion",
+      "late response preserves manually typed reframe"
     ],
     "provider": "mocked",
     "semanticEvaluation": "not run",
     "ui": "JavaScript DOM/storage double and deferred repair promises; no current Chromium run",
-    "execution": "All 93 test assertions executed in a JavaScript compatibility harness from fetched, committed source. Node 22 CLI not run in this environment (GitHub host inaccessible to runtime). No actual browser/layout tests or billable provider traffic."
+    "execution": "Full 98/98 suite evaluated against latest GitHub files (contract.js, service.mjs, index.html, benchmark.json, test.mjs) in isolated JavaScript compatibility execution with mocked provider, DOM and storage. Native Node CLI, current-version Chromium, real accessibility and live/semantic evaluation not run."
   },
   "currentBrowser": "unverified",
   "liveProvider": "unverified"
