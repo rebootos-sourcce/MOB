@@ -58,3 +58,6 @@ Estimate: **6–9 productive engineering rounds** for the candidate under a work
 
 ## Acceptance dashboard semantics
 `OPEN`: required evidence absent. `IN PROGRESS`: source/test work underway. `ENGINEERING VERIFIED`: tests completed on the exact branch and artifacts recorded. `HUMAN REVIEWED`: independently attested evidence for the gate. `APPROVED`: owner approved the explicit release scope. Do not use fabricated completion percentages.
+
+## Owner UX override — Round 34
+The current product-owner instruction supersedes the earlier manual copy/paste interpretation UI. Primary flow is one story input → **Generate** → validated unconfirmed draft (analysis plus 4×50 practice) or inline support-only guidance. No initial interpretation popup, sample action, visible Standalone wording or extra hero copy. The UI may not silently substitute templates or call external providers without explicit consent. Review/editor code remains available for secondary workflows, but the primary action does not falsely indicate that a model impression was manually confirmed. The static Cloudflare Pages build **cannot generate a new practice** until a separately authorized and secured AI backend is connected. A1/A2/A4/A5/owner approval gates remain open.
