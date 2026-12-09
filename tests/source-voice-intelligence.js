@@ -94,6 +94,33 @@ assert.ok(/^[a-f0-9]{64}$/.test(psychCatalog?.sourceEvidenceDigest||''));
 assert.equal(Object.prototype.hasOwnProperty.call(psychCatalog||{},'body'),false);
 assert.equal(Object.prototype.hasOwnProperty.call(psychCatalog||{},'relationships'),false);
 assert.ok(E.srcVoiceCanon('all','').inventory.some(x=>x.kind==='psychology'&&x.count>0));
+/* Explicit public relationship lookup, independent of profile access. */
+{
+ const opts={knowledgeGraphPilot:true,allowProfile:false};
+ const ask=(a,b,o=opts)=>E.srcVoiceIntelligence('How are '+a+' and '+b+' related?',null,o).intelligence.knowledgeEvidence||[];
+ const forward=ask('root:architect','canon-domain:architect:knowledge');
+ const reverse=ask('canon-domain:architect:knowledge','root:architect');
+ assert.equal(forward.length,1);
+ assert.equal(reverse.length,1);
+ assert.equal(forward[0]?.from,'root:architect');
+ assert.equal(forward[0]?.to,'canon-domain:architect:knowledge');
+ assert.deepEqual(reverse,forward);
+ assert.equal(forward[0]?.direction,'SOURCE_DIRECTED');
+ assert.equal(forward[0]?.personalReading,false);
+ assert.equal(forward[0]?.status,'source_backed_open_ruling');
+ const rec=ask('domain:01','blueprint:personal-model');
+ assert.equal(rec.length,1);
+ assert.equal(rec[0]?.direction,'RECIPROCAL');
+ assert.equal(rec[0]?.status,'SOURCE_LEVEL_STRUCTURE_VERSIONED_NO_EQUIVALENCE');
+ assert.equal(ask('blueprint:personal-model','blueprint-domain-slot:01').length,0);
+ assert.equal(ask('domain:01','domain:01').length,0);
+ assert.equal(ask('domain:01','domain:nonexistent').length,0);
+ assert.equal(ask('domain:01','blueprint:personal-model',{}).length,0);
+ assert.equal(ask('domain:01','blueprint:personal-model',{knowledgeGraphPilot:true,revoked:true}).length,0);
+ assert.equal((E.srcVoiceIntelligence('How are domain:01 and blueprint:personal-model and root:architect related?',null,opts).intelligence.knowledgeEvidence||[]).length,0);
+ assert.equal((E.srcVoiceIntelligence('How is the knowledge domain related to the personal blueprint?',null,opts).intelligence.knowledgeEvidence||[]).length,1);
+}
+
 
 
 /* the 96-pattern content library, PORTED 2026-11-01: 32 ancestral, 32
