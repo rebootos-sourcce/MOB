@@ -297,5 +297,22 @@
       "motion style"
     ],
     "semanticHumanAcceptance": "not run"
+  },
+  "browserHarness": {
+    "commit": "419f15b7d1ac50217e12ecc3764f67ea5a2c4a9e",
+    "sourceBlob": "7db8b39f9d0a866323bdbd4480827612a0d5f6d8",
+    "nodeVersion": "v22.16.0",
+    "chromiumVersion": "144.0.7559.96",
+    "driverSmoke": {
+      "passed": 7,
+      "failed": 0,
+      "mode": "offline synthetic document injection",
+      "scope": "CDP startup, viewport overrides (1440/768/390/320), clean JS runtime, zero POSTs; NOT current app source"
+    },
+    "currentBranchBrowserAcceptance": "NOT RUN",
+    "blocker": "Managed Chromium denies navigation to 127.0.0.1; container DNS cannot fetch GitHub checkout. Driver script is ready for an authorized local/CI browser where localhost is permitted.",
+    "command": "node tools/simple-release-generator/browser-gates.mjs",
+    "screenshots": "GATE_SCREENSHOTS=/local/private/path node tools/simple-release-generator/browser-gates.mjs",
+    "noProviderRequests": true
   }
 }
