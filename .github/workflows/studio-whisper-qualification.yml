@@ -2,7 +2,7 @@ name: Atune Studio real Whisper qualification
 on:
   push:
     branches: ['studio/**']
-    paths: ['recorder/scripts/whisper-qualify.cjs', 'recorder/src/main/transcription-audio.js', '.github/workflows/studio-whisper-qualification.yml']
+    paths: ['recorder/scripts/whisper-qualify.cjs', 'recorder/scripts/whisper-compare.cjs', 'recorder/src/main/transcription-audio.js', '.github/workflows/studio-whisper-qualification.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -23,3 +23,20 @@ jobs:
       - run: npm ci --no-fund
       - run: sudo apt-get update && sudo apt-get install -y espeak-ng
       - run: node scripts/whisper-qualify.cjs
+
+  compare-whisper:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: recorder
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: recorder/package-lock.json
+      - run: npm ci --no-fund
+      - run: sudo apt-get update && sudo apt-get install -y espeak-ng
+      - run: node scripts/whisper-compare.cjs

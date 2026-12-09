@@ -674,6 +674,24 @@
                 ".github/workflows/studio-whisper-qualification.yml"
               ],
               "notes": "FFmpeg Node-side mono 16kHz Float32 input, bounded duration, abortable decode, ESM import and v2 quantized flag. Separate real public-model qualification on synthetic espeak-ng speech with WER, timestamp validity and cache-only replay; runs pending. No measured human WER/timestamp error or physical hardware performance yet."
+            },
+            {
+              "kind": "real_whisper_ci_measurement",
+              "round": 34,
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48395747112",
+              "model": "Xenova/whisper-base.en quantized",
+              "result": "FAIL WER target; actual inference and offline replay passed",
+              "wer": 0.2222222222222222,
+              "target": 0.15,
+              "loadMs": 1512,
+              "inferenceMs": 1068,
+              "timesValid": true,
+              "offlineMatch": true,
+              "notes": "Synthetic espeak sentence: two article substitutions, 2/9. Do not weaken target; compare fixed three-sentence benchmark on base quantized, base full, small quantized; no automatic model switch.",
+              "paths": [
+                "recorder/scripts/whisper-compare.cjs",
+                ".github/workflows/studio-whisper-qualification.yml"
+              ]
             }
           ]
         },
@@ -740,6 +758,24 @@
                 ".github/workflows/studio-whisper-qualification.yml"
               ],
               "notes": "FFmpeg Node-side mono 16kHz Float32 input, bounded duration, abortable decode, ESM import and v2 quantized flag. Separate real public-model qualification on synthetic espeak-ng speech with WER, timestamp validity and cache-only replay; runs pending. No measured human WER/timestamp error or physical hardware performance yet."
+            },
+            {
+              "kind": "real_whisper_ci_measurement",
+              "round": 34,
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48395747112",
+              "model": "Xenova/whisper-base.en quantized",
+              "result": "FAIL WER target; actual inference and offline replay passed",
+              "wer": 0.2222222222222222,
+              "target": 0.15,
+              "loadMs": 1512,
+              "inferenceMs": 1068,
+              "timesValid": true,
+              "offlineMatch": true,
+              "notes": "Synthetic espeak sentence: two article substitutions, 2/9. Do not weaken target; compare fixed three-sentence benchmark on base quantized, base full, small quantized; no automatic model switch.",
+              "paths": [
+                "recorder/scripts/whisper-compare.cjs",
+                ".github/workflows/studio-whisper-qualification.yml"
+              ]
             }
           ]
         },
@@ -1624,7 +1660,7 @@
     }
   ],
   "product_name": "Atune Studio",
-  "round": 33,
+  "round": 34,
   "updated": "2026-12-09",
   "lastCiObservation": [
     {

@@ -1,6 +1,6 @@
 # Atune Studio — DevOps board
 
-Round 033 · 2026-12-09 · Baseline `34c9f01b6cbe5b90a4e75d68687d852d24573382`
+Round 034 · 2026-12-09 · Baseline `34c9f01b6cbe5b90a4e75d68687d852d24573382`
 
 | ID | Milestone | Owner | Accepted | Active | Blocked | Weight | Status |
 |---|---|---|---:|---:|---:|---:|---|
@@ -21,4 +21,4 @@ Round 033 · 2026-12-09 · Baseline `34c9f01b6cbe5b90a4e75d68687d852d24573382`
 | M14 | Additional channels and capability verification | aaa-social-connectors | 0/4 | 0 | 0 | 3% | NOT_STARTED |
 | M15 | Engagement qualification and privacy | aaa-qa | 0/4 | 0 | 0 | 5% | NOT_STARTED |
 
-Accepted 0/81. R030/R031 isolated verification passed. R032 real Whisper workflow running at last observation. R033 exclusive final media save and safer reconciliation committed. No deployment or social publication.
+Accepted 0/81. R032 isolated CI passed; real Whisper WER 22.2% vs 15% target (failed), valid timestamps and cache-only replay passed. R034 fixed candidate comparison added without lowering gate or switching production model. R033/034 current verification pending. No release or social publication.
