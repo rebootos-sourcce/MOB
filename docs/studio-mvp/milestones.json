@@ -231,7 +231,7 @@
         "M02",
         "M03"
       ],
-      "status": "NOT_STARTED",
+      "status": "IN_PROGRESS",
       "tasks": [
         {
           "id": "T21",
@@ -254,14 +254,36 @@
         {
           "id": "T24",
           "title": "Prevent derivative filename collisions, accidental overwrites, partial-output rows and source mutation.",
-          "status": "NOT_STARTED",
-          "evidence": []
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "source_change",
+              "round": 7,
+              "notes": "Unique operation directory and partial staging, no source overwrite; corrected MP4 container and codec metadata. Node filesystem tests committed; real FFmpeg and lineage qualification pending.",
+              "paths": [
+                "recorder/src/main/ipc/edit-handlers.js",
+                "recorder/src/main/derivative.js",
+                "recorder/test/derivative.test.js"
+              ]
+            }
+          ]
         },
         {
           "id": "T25",
           "title": "Make clips, edited output and Studio Sound compose predictably; define lineage and downstream selection.",
-          "status": "NOT_STARTED",
-          "evidence": []
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "source_change",
+              "round": 7,
+              "notes": "Unique operation directory and partial staging, no source overwrite; corrected MP4 container and codec metadata. Node filesystem tests committed; real FFmpeg and lineage qualification pending.",
+              "paths": [
+                "recorder/src/main/ipc/edit-handlers.js",
+                "recorder/src/main/derivative.js",
+                "recorder/test/derivative.test.js"
+              ]
+            }
+          ]
         },
         {
           "id": "T26",
@@ -786,6 +808,6 @@
     }
   ],
   "product_name": "Atune Studio",
-  "round": 6,
+  "round": 7,
   "updated": "2026-12-09"
 }
