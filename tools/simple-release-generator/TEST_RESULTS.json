@@ -1,12 +1,12 @@
 {
   "asOf": "2026-12-09",
-  "revision": "3b0af44aa629703cb5fdc8c9db704b3770443496",
+  "revision": "4aac31e53d3f483b4ea4cb5ae213cc2d8164c64b",
   "baselineBrowserChecks": {
     "passed": 22,
     "scope": "Demo 01 only"
   },
   "currentMockedRegression": {
-    "passed": 120,
+    "passed": 129,
     "tests": [
       "contract synchronization",
       "inline script parse",
@@ -127,12 +127,21 @@
       "scroll handled once per animation frame",
       "second channel reading update",
       "previous reading marker removed",
-      "scroll never advances manually practiced counts"
+      "scroll never advances manually practiced counts",
+      "record receives revision one on save",
+      "version increments on explicit update",
+      "stale version refuses overwrite",
+      "stale version refuses delete",
+      "legacy saved library remains readable",
+      "legacy library migrates on explicit save only",
+      "local UI remembers last saved revision",
+      "cross-tab notification is read-only",
+      "stale UI save cannot overwrite other tab"
     ],
     "provider": "mocked",
     "semanticEvaluation": "not run",
     "ui": "DOM/scroll/storage doubles; a real browser was not used. User-entered progress and scroll tracking kept separate.",
-    "execution": "120/120 deterministic JavaScript assertions in isolated compatibility harness against latest fetched contract.js, service.mjs, index.html, test.mjs and benchmark.json; provider, DOM, storage and scroll positions mocked. Native Node CLI and current Chromium visual/mobile/accessibility gates NOT RUN."
+    "execution": "129/129 isolated JS deterministic assertions from fetched committed sources; DOM, storage, provider and scroll mocked. Real two-tab browser races, Node CLI and Chromium/accessibility/visual acceptance are unverified."
   },
   "currentBrowser": "unverified",
   "liveProvider": "unverified",
@@ -174,5 +183,21 @@
     "testCommit": "3b0af44aa629703cb5fdc8c9db704b3770443496",
     "browserAcceptance": "unverified",
     "humanDesignSignoff": "not run"
+  },
+  "currentLibraryRound": {
+    "status": "implemented in draft branch, browser unverified",
+    "description": "Local library revision defaults existing records to 1, increments on explicit save, refuses stale version on update or deletion, surfaces storage conflict without writes; no automatic save.",
+    "commits": [
+      "5065cf19cdd1371229b5c234d9f2556c122f1e03",
+      "e43287a27a51b229cfe150caf8bb12d58a4769b6",
+      "04f75d152942a580e611d7f7be52c0b0c6bd7d9b",
+      "4aac31e53d3f483b4ea4cb5ae213cc2d8164c64b"
+    ],
+    "limitations": [
+      "No true transactional cross-tab locking",
+      "No browser execution",
+      "Local storage unencrypted",
+      "Import/export unchanged"
+    ]
   }
 }
