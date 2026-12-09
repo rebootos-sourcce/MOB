@@ -22,9 +22,9 @@ Scope: standalone tool in this directory. Branch: release/simple-generator-demo-
 | M05 | Emotional escalation | Partial: six explicit phase addresses including root synthesis and repair, contextual generation rules, and human-review rubric implemented; evaluate actual outputs. |
 | M06 | Release engine | Partial: validate 100 release statements, review near-duplicates, manual targeted pair repair implemented; AI-assisted selective repair implemented with receipt gate and explicit manual acceptance; semantic and browser validation remain. |
 | M07 | Reframes | Partial: 100 corresponding reframes, immutable pair repair implemented and wired into UI; verify semantic correspondence and agency. |
-| M08 | Integrity and QA | Partial: 129 mocked regression checks pass in isolated JS compatibility execution; human-review rubric and blind review procedure documented, distinguish structural from semantic checks, retain appropriate support handling. |
+| M08 | Integrity and QA | Partial: 136 mocked regression checks pass in isolated JS compatibility execution; human-review rubric and blind review procedure documented, distinguish structural from semantic checks, retain appropriate support handling. |
 | M09 | Narration | Open: optional Marin only through authenticated server, no robotic fallback; mock first; live generation requires separate authorized key and test. |
-| M10 | Portability | Partial: preserve HTML/JSON/copy/print, 200 ordered statements and tula.release-pattern schema; re-test latest version. |
+| M10 | Portability | Partial: standalone HTML/JSON 200-line contract roundtrip and markup escaping tested on current code, mock execution passed; real browser download/reopen, copy and print still unverified. |
 | M11 | Demo integration | Open: run current browser regressions, review screenshots, document reproducible demo startup and handoff. |
 | M12 | Pattern library | Partial: explicit local save/update/copy, progress, resume, validated current-schema JSON import and deletion implemented. No automatic persistence; storage is unencrypted. Browser validation, fuller legacy-format migration, true atomic multi-tab locking and production access controls remain; revision-based stale-tab prevention implemented. |
 | M13 | Interoperability | Open: versioned data contract and mock ATÜNED adapter; do not modify production integration without explicit approval. |
@@ -39,7 +39,7 @@ At each run: inspect current branch and this ledger, pick the highest priority f
 - Commits: {"service.mjs":"ed3ba48c3883719c20b658076e5862258cd84683","server.mjs":"a49e69e0c6cd7cf65743245e7d9689170c46bf06","index.html":"cfa5e11f5817c0e42eaa36f4e40469fb1493c60f","test.mjs":"b7a20369cbea155bcb94e9a4fc9b279c0167c695"}
 
 ## Next
-1. Verify selective repair in a real browser (the 129 mock checks are not browser evidence), including stale response, cancellation and manual acceptance. Imported practices require fresh connected discovery for AI repair.
+1. Verify selective repair in a real browser (the 136 mock checks are not browser evidence), including stale response, cancellation and manual acceptance. Imported practices require fresh connected discovery for AI repair.
 2. Test browser UX at desktop and mobile sizes, keyboard and touch behavior, review art direction, reduce friction; verify library save, resume, deletion and import using a real browser.
 3. Add optional secure narration and mock interoperability, document production threat model and acceptance.
 
@@ -81,3 +81,8 @@ At each run: inspect current branch and this ledger, pick the highest priority f
 - Commits: contract `5065cf19cdd1371229b5c234d9f2556c122f1e03`; UI `e43287a27a51b229cfe150caf8bb12d58a4769b6`; embedded contract `04f75d152942a580e611d7f7be52c0b0c6bd7d9b`; tests `4aac31e53d3f483b4ea4cb5ae213cc2d8164c64b`.
 - **129/129 mocked JS checks passed** in isolated execution from fetched sources (9 new), including old revisions, stale update/delete and read-only conflict signal. Native Node CLI, real multi-tab browser and actual transactional race handling remain **unverified**. TEST_RESULTS commit: `5ea7da64a9e9934b017829bc98858cfcad03dcfe`.
 - Next: run current branch native Node/Chromium QA, desktop/mobile visual signoff, 50-case semantic review and JSON/HTML portability. The library remains unencrypted; owner consent/access-control review required before production use.
+
+## Round 10 — standalone portability integrity (2026-12-09)
+- Exercised the actual `exportHTML()` implementation with synthetic `tula.release-pattern` documents. Validated four sections and 200 ordered list items, inert embedded JSON roundtrip through `C.portableArtifact`, exact labels, escaping script-like markup and lack of external resources. No changes to approved export format.
+- Test commit `5a4f31e02405a26cd57781ac380110cd6e00ef67`: seven new checks; **136/136 isolated JS checks pass** on refetched source. Not native Node CLI or real browser. TEST_RESULTS commit `a117361870294fcec1ccc6f601cb982b324850cb`.
+- Still open: actual browser download/reopen and print tests at desktop/mobile, cross-tab conflict browser validation, user-facing accessibility/visual signoff, 50 synthetic-story quality review, mock interoperability, narration and production security gates.
