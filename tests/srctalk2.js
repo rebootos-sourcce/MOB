@@ -173,5 +173,120 @@ g('=== CR-04 negotiated history pairs and correction-scoped evidence ===');
  ok(srcRecoveryEvidence([null,{speaker:'me',text:'assistant'},{speaker:'them',text:17}],next.t,'question').text===next.t,'invalid evidence rows never become strings');
 }
 
+g('=== Phase III correction punctuation and evidence preservation ===');
+{
+ const cases=[
+ [
+  "That’s not what I meant.",
+  "correct"
+ ],
+ [
+  "No, that’s not right.",
+  "correct"
+ ],
+ [
+  "You’re repeating my question.",
+  "complain"
+ ],
+ [
+  "I’m not sure.",
+  "uncertain"
+ ],
+ [
+  "I don’t know.",
+  "uncertain"
+ ],
+ [
+  "That‘s not it.",
+  "correct"
+ ],
+ [
+  "That’s interesting.",
+  "say"
+ ],
+ [
+  "I’m enjoying this.",
+  "say"
+ ],
+ [
+  "You’re listening.",
+  "say"
+ ],
+ [
+  "That’s not a question.",
+  "say"
+ ],
+ [
+  "What’s going on?",
+  "question"
+ ],
+ [
+  "Explain what’s happening.",
+  "explain"
+ ],
+ [
+  "I meant I was tired.",
+  "correct"
+ ],
+ [
+  "Actually, I said I was tired.",
+  "correct"
+ ],
+ [
+  "You're repeating my question.",
+  "complain"
+ ],
+ [
+  "I'm not sure.",
+  "uncertain"
+ ],
+ [
+  "I don't know.",
+  "uncertain"
+ ],
+ [
+  "That's not right.",
+  "correct"
+ ],
+ [
+  "That is not right.",
+  "correct"
+ ],
+ [
+  "Tell me what’s happening.",
+  "explain"
+ ]
+];
+ cases.forEach(([text,expected])=>ok(E.srcRecoveryAct({text})===expected,'recovery act: '+text));
+ const history=[
+ "That's not what I meant. I was tired.",
+ "That’s not what I meant. I was tired.",
+ "That‘s not what I meant. I was tired.",
+ "Actually, I said I was tired."
+];
+ history.forEach(text=>{
+  const result=E.srcRecoveryEvidence([{speaker:'them',text:'I was angry.'},{speaker:'me',text:'You were angry.'},{speaker:'them',text}],'What now?','question');
+  ok(JSON.stringify(result.turns)===JSON.stringify([text,'What now?']),'correction evidence preserves original text and removes superseded statement: '+text);
+ });
+ const explicit=[
+ [
+  "That’s interesting.",
+  "reject",
+  "correct"
+ ],
+ [
+  "I’m not sure.",
+  "clarify",
+  "clarify"
+ ],
+ [
+  "That’s fine.",
+  "complain",
+  "complain"
+ ]
+];
+ explicit.forEach(([text,act,expected])=>ok(E.srcRecoveryAct({text,act})===expected,'explicit act precedence: '+act));
+}
+
 console.log('\n===== '+P+' passed, '+F+' failed =====');
 process.exit(F?1:0);
