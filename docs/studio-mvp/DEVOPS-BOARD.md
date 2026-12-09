@@ -1,18 +1,18 @@
 # Atune Studio — DevOps board
 
-Round 052 · 2026-12-09
+Round 053 · 2026-12-09
 
 | ID | Milestone | Accepted | Active | Blocked | Weight |
 |---|---|---:|---:|---:|---:|
 | M00 | Baseline and scope | 0/4 | 3 | 1 | 4% |
 | M01 | Release foundation and security | 0/5 | 5 | 0 | 8% |
-| M02 | Capture reliability | 0/6 | 3 | 0 | 7% |
+| M02 | Capture reliability | 0/6 | 5 | 0 | 7% |
 | M03 | Library and data integrity | 0/5 | 5 | 0 | 7% |
 | M04 | Editing and render correctness | 0/7 | 7 | 0 | 8% |
 | M05 | Transcription and production intelligence | 0/6 | 6 | 0 | 7% |
 | M06 | Voice and UX | 0/5 | 5 | 0 | 6% |
 | M07 | Cloud distribution | 0/5 | 4 | 0 | 7% |
-| M08 | Integrated qualification | 0/5 | 1 | 0 | 6% |
+| M08 | Integrated qualification | 0/5 | 2 | 0 | 6% |
 | M09 | Release and handoff | 0/4 | 2 | 0 | 4% |
 | M10 | Social identity and connector foundation | 0/5 | 5 | 0 | 7% |
 | M11 | YouTube end-to-end connector | 0/5 | 4 | 0 | 7% |
@@ -21,4 +21,4 @@ Round 052 · 2026-12-09
 | M14 | Additional channels and capability verification | 0/4 | 0 | 0 | 3% |
 | M15 | Engagement qualification and privacy | 0/4 | 3 | 0 | 5% |
 
-59 active, 21 queued, 1 blocked, 0 independently accepted. R051 isolated verification passed. R052 end-to-end engagement fixture pending. No live operations, release or merge.
+62 active, 18 queued, 1 blocked, 0 independently accepted. R052 isolated CI passed. R053 synthetic capture/edit/restore qualification added; CI pending. No live actions, merge or release.

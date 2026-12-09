@@ -31,10 +31,11 @@ jobs:
       - run: npm test
       - name: Synthetic smoke test (not hardware acceptance)
         run: npm run smoke
-        timeout-minutes: 3
+        timeout-minutes: 5
         env:
           MOB_SMOKE_FULL: "1"
           MOB_FAKE_TRANSCRIPT: "1"
+          MOB_SMOKE_EDIT: "1"
       - name: Build portable EXE without publishing
         run: npm run dist
         env:

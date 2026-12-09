@@ -323,14 +323,36 @@
         {
           "id": "T10",
           "title": "Validate display/window/region, webcam and mic permutations on supported hardware, including permissions and hotplug.",
-          "status": "NOT_STARTED",
-          "evidence": []
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "desktop_synthetic_edit_restore",
+              "round": 53,
+              "paths": [
+                "recorder/src/main/desktop-qualification.js",
+                "recorder/src/main/smoke.js",
+                ".github/workflows/build-recorder.yml"
+              ],
+              "notes": "Extends existing synthetic device capture with actual FFmpeg EDL render, separate derivative, original hash, bounded SRT, package chapters, backup copy integrity and FK checks, actual database close/reopen and undo. Physical permissions/hotplug, real human speech, staged share, installers and independent acceptance remain; Windows CI pending."
+            }
+          ]
         },
         {
           "id": "T11",
           "title": "Validate 720p/1080p 30 fps, pause/resume, mute, overlays, first/last frames, software encoder fallback.",
-          "status": "NOT_STARTED",
-          "evidence": []
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "desktop_synthetic_edit_restore",
+              "round": 53,
+              "paths": [
+                "recorder/src/main/desktop-qualification.js",
+                "recorder/src/main/smoke.js",
+                ".github/workflows/build-recorder.yml"
+              ],
+              "notes": "Extends existing synthetic device capture with actual FFmpeg EDL render, separate derivative, original hash, bounded SRT, package chapters, backup copy integrity and FK checks, actual database close/reopen and undo. Physical permissions/hotplug, real human speech, staged share, installers and independent acceptance remain; Windows CI pending."
+            }
+          ]
         },
         {
           "id": "T12",
@@ -510,6 +532,16 @@
                 "recorder/test/migration.test.js"
               ],
               "notes": "All sql.js export paths restore FK enforcement; migration refuses failed backup and corruption reset refuses missing quarantine. Actual migration v3→v6, fresh, idempotency, FK, rollback and failed-backup tests. CI pending; on-disk power-loss/restore qualification remains."
+            },
+            {
+              "kind": "desktop_synthetic_edit_restore",
+              "round": 53,
+              "paths": [
+                "recorder/src/main/desktop-qualification.js",
+                "recorder/src/main/smoke.js",
+                ".github/workflows/build-recorder.yml"
+              ],
+              "notes": "Extends existing synthetic device capture with actual FFmpeg EDL render, separate derivative, original hash, bounded SRT, package chapters, backup copy integrity and FK checks, actual database close/reopen and undo. Physical permissions/hotplug, real human speech, staged share, installers and independent acceptance remain; Windows CI pending."
             }
           ]
         },
@@ -1413,8 +1445,19 @@
         {
           "id": "T44",
           "title": "Build full E2E fixture: fresh install/profile, real capture/transcribe, compose edits/render, metadata/SRT, export, staged share, restart.",
-          "status": "NOT_STARTED",
-          "evidence": []
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "desktop_synthetic_edit_restore",
+              "round": 53,
+              "paths": [
+                "recorder/src/main/desktop-qualification.js",
+                "recorder/src/main/smoke.js",
+                ".github/workflows/build-recorder.yml"
+              ],
+              "notes": "Extends existing synthetic device capture with actual FFmpeg EDL render, separate derivative, original hash, bounded SRT, package chapters, backup copy integrity and FK checks, actual database close/reopen and undo. Physical permissions/hotplug, real human speech, staged share, installers and independent acceptance remain; Windows CI pending."
+            }
+          ]
         },
         {
           "id": "T45",
@@ -2226,6 +2269,12 @@
                 "recorder/src/main/social/reply-outbox.js"
               ],
               "notes": "Actual SQL.js persisted publication receipt -> fixture post registration -> provider comment read -> inbox dedupe/search/isolation -> explicit reply approval -> single POST + readback -> partial quota result retains comments. Reply claim checks approval row target; older complete sync updates last-complete evidence without regressing latest attempt. Synthetic transport only, live account/revocation/retention and freshness measurements remain; CI pending."
+            },
+            {
+              "kind": "github_ci",
+              "round": 53,
+              "result": "R052 isolated engagement fixture PASS",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48402649505"
             }
           ]
         },
@@ -2243,6 +2292,12 @@
                 "recorder/src/main/social/reply-outbox.js"
               ],
               "notes": "Actual SQL.js persisted publication receipt -> fixture post registration -> provider comment read -> inbox dedupe/search/isolation -> explicit reply approval -> single POST + readback -> partial quota result retains comments. Reply claim checks approval row target; older complete sync updates last-complete evidence without regressing latest attempt. Synthetic transport only, live account/revocation/retention and freshness measurements remain; CI pending."
+            },
+            {
+              "kind": "github_ci",
+              "round": 53,
+              "result": "R052 isolated engagement fixture PASS",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48402649505"
             }
           ]
         },
@@ -2260,6 +2315,12 @@
                 "recorder/src/main/social/reply-outbox.js"
               ],
               "notes": "Actual SQL.js persisted publication receipt -> fixture post registration -> provider comment read -> inbox dedupe/search/isolation -> explicit reply approval -> single POST + readback -> partial quota result retains comments. Reply claim checks approval row target; older complete sync updates last-complete evidence without regressing latest attempt. Synthetic transport only, live account/revocation/retention and freshness measurements remain; CI pending."
+            },
+            {
+              "kind": "github_ci",
+              "round": 53,
+              "result": "R052 isolated engagement fixture PASS",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48402649505"
             }
           ]
         },
@@ -2273,7 +2334,7 @@
     }
   ],
   "product_name": "Atune Studio",
-  "round": 52,
+  "round": 53,
   "updated": "2026-12-09",
   "lastCiObservation": [
     {

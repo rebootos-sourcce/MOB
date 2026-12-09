@@ -183,6 +183,11 @@ function install(api) {
       );
       if (!pkgRec) return fail('full pipeline: FK violation — production_packages.recording_id references missing recording');
 
+      if(process.env.MOB_SMOKE_EDIT==='1'){
+        const root=await require('node:fs/promises').mkdtemp(path.join(outDir,'qualified-edit-'));
+        const report=await require('./desktop-qualification').verifyDesktopPipeline({db,recordingId:rid,root});
+        log('STUDIO_DESKTOP_QUALIFICATION',JSON.stringify(report));
+      }
       log('pipeline: all checks passed ✓');
       app.exit(0);
     } catch (err) {
