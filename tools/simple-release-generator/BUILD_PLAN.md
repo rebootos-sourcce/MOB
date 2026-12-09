@@ -17,12 +17,12 @@ Scope: standalone tool in this directory. Branch: release/simple-generator-demo-
 |---|---|---|
 | M01 | Product foundation and architecture | Partial: formalize versioned requirements and rulebook precedence; preserve existing release labels and HTML schema. |
 | M02 | Art direction | Partial: role-based Round 07 creative review completed; existing palette preserved; motion, keyboard focus and mobile toolbar improvements implemented; current desktop/mobile screenshots and independent visual signoff remain. |
-| M03 | UI/UX | Partial: story/confirm/practice/export, pair edit/undo, manual progress and local library; stage heading focus and theme ARIA added; real-browser keyboard/touch and failure-state verification remain. |
+| M03 | UI/UX | Partial: story/confirm/practice/export, pair edit/undo, manual progress and local library; added responsive four-channel reading compass and separate manually marked practice counts; stage focus/theme ARIA implemented; real-browser keyboard/touch and failure-state verification remain. |
 | M04 | Story sniffer | Partial: evidence-grounded discovery and receipt gate implemented; evaluate 50 synthetic cases for actual interpretation quality. |
 | M05 | Emotional escalation | Partial: six explicit phase addresses including root synthesis and repair, contextual generation rules, and human-review rubric implemented; evaluate actual outputs. |
 | M06 | Release engine | Partial: validate 100 release statements, review near-duplicates, manual targeted pair repair implemented; AI-assisted selective repair implemented with receipt gate and explicit manual acceptance; semantic and browser validation remain. |
 | M07 | Reframes | Partial: 100 corresponding reframes, immutable pair repair implemented and wired into UI; verify semantic correspondence and agency. |
-| M08 | Integrity and QA | Partial: 110 mocked regression checks pass in isolated JS compatibility execution; human-review rubric and blind review procedure documented, distinguish structural from semantic checks, retain appropriate support handling. |
+| M08 | Integrity and QA | Partial: 120 mocked regression checks pass in isolated JS compatibility execution; human-review rubric and blind review procedure documented, distinguish structural from semantic checks, retain appropriate support handling. |
 | M09 | Narration | Open: optional Marin only through authenticated server, no robotic fallback; mock first; live generation requires separate authorized key and test. |
 | M10 | Portability | Partial: preserve HTML/JSON/copy/print, 200 ordered statements and tula.release-pattern schema; re-test latest version. |
 | M11 | Demo integration | Open: run current browser regressions, review screenshots, document reproducible demo startup and handoff. |
@@ -39,7 +39,7 @@ At each run: inspect current branch and this ledger, pick the highest priority f
 - Commits: {"service.mjs":"ed3ba48c3883719c20b658076e5862258cd84683","server.mjs":"a49e69e0c6cd7cf65743245e7d9689170c46bf06","index.html":"cfa5e11f5817c0e42eaa36f4e40469fb1493c60f","test.mjs":"b7a20369cbea155bcb94e9a4fc9b279c0167c695"}
 
 ## Next
-1. Verify selective repair in a real browser (the 110 mock checks are not browser evidence), including stale response, cancellation and manual acceptance. Imported practices require fresh connected discovery for AI repair.
+1. Verify selective repair in a real browser (the 120 mock checks are not browser evidence), including stale response, cancellation and manual acceptance. Imported practices require fresh connected discovery for AI repair.
 2. Test browser UX at desktop and mobile sizes, keyboard and touch behavior, review art direction, reduce friction; verify library save, resume, deletion and import using a real browser.
 3. Add optional secure narration and mock interoperability, document production threat model and acceptance.
 
@@ -67,3 +67,10 @@ At each run: inspect current branch and this ledger, pick the highest priority f
 - `test.mjs` commits `e8a9b1c857194bfccb1da0569c497319f8558f90` and `2ae85efa2a2f3d280acfc89d9f4888aae1c596be`: nine design/theme checks and three focus/motion checks. **Full 110/110 isolated JS mocked checks passed.** The latest committed files were refetched. Native Node and current Chromium/Playwright render/ARIA/touch remained **unrun**.
 - Creative review document commit `b3f9300e21064273854fd74db0b34d2b30398b05`; test-ledger commit `6bb08a3c7d6f81269acfea200c921505798784c2`. No live provider, production, main or Cara changes.
 - Next: native Node 22+ CLI and real-browser screenshot inspection dark/light at 1440×900 and 390×844, overflow at 320×700, keyboard focus, reduced-motion, library workflow and 200-line export. Independent art/UX review and 50-case semantic review remain gated; do not invent approval.
+
+## Round 08 — four-channel visual orientation (2026-12-09)
+- Preserved existing dark/light editorial art direction, 200-line content and single-input story flow. Added four segmented chapter progress rails with explicitly manual /50 counts, active channel emphasis, separate mobile-only reading compass, and 1–50 current reading indicator. Scrolling does not increment practice counts or write to localStorage.
+- Scroll tracking uses requestAnimationFrame throttling, binary search of only the active channel's 50 lines, and cached current-line mutation to minimize reflow and DOM changes. Mobile compass is noninteractive and print-hidden; chapter links remain keyboard-navigable and announce manually entered progress.
+- UI commits: `808f5422f3a00358732add715b00621bfbbdd603`, `eca468075e7579f27b085496a1e024634ee18344`; test commit: `3b0af44aa629703cb5fdc8c9db704b3770443496` (all refetched and verified).
+- **120/120 mocked JavaScript regression checks passed** in isolated compatibility execution; Node CLI, Chromium, touch/keyboard, visual mobile acceptance and semantic output review remain **unverified**. Test-results commit: `b1ba68de7de87abd0ae57a2980dc1103b6559fa3`.
+- Next feasible gates: actual Node+Chromium run on a checkout or CI configured not to deploy, art/UX screenshot comparison at 320/390/768/1440 widths, library/export smoke, 50-case semantic and emotional escalation review, compatibility/production security. No client data, keys, live calls or main merge.
