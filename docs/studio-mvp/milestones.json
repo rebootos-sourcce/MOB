@@ -1197,20 +1197,67 @@
               "round": 15,
               "result": "R013 isolated verification PASS, including worker correction, recorder and runner",
               "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48389647314"
+            },
+            {
+              "kind": "verified_bounded_cloud_transfer",
+              "round": 47,
+              "paths": [
+                "workers/src/index.js",
+                "workers/test/index.test.js",
+                "recorder/src/main/cloudflare/sync.js",
+                "recorder/src/main/ipc/sync-handlers.js",
+                "recorder/src/renderer/control/index.html",
+                "workers/src/upload-integrity.js",
+                "recorder/src/main/cloudflare/cloud-asset.js",
+                "recorder/test/cloud-asset.test.js"
+              ],
+              "notes": "32 MiB single-request limit; signed size/hash, exact bounded request, SHA256 verified, conditional immutable R2 object with exact retry; local matching package/owner/ready recording only; unrendered EDL and clip packages denied. Requires compatible worker/client upgrade, old objects without digest conflict, fixture tests pending; live staging/multipart not claimed."
             }
           ]
         },
         {
           "id": "T41",
           "title": "Use secure upload transport that supports intended file size (multipart/direct R2 or documented cap); test interruption, cancel, retry and checksum.",
-          "status": "NOT_STARTED",
-          "evidence": []
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "verified_bounded_cloud_transfer",
+              "round": 47,
+              "paths": [
+                "workers/src/index.js",
+                "workers/test/index.test.js",
+                "recorder/src/main/cloudflare/sync.js",
+                "recorder/src/main/ipc/sync-handlers.js",
+                "recorder/src/renderer/control/index.html",
+                "workers/src/upload-integrity.js",
+                "recorder/src/main/cloudflare/cloud-asset.js",
+                "recorder/test/cloud-asset.test.js"
+              ],
+              "notes": "32 MiB single-request limit; signed size/hash, exact bounded request, SHA256 verified, conditional immutable R2 object with exact retry; local matching package/owner/ready recording only; unrendered EDL and clip packages denied. Requires compatible worker/client upgrade, old objects without digest conflict, fixture tests pending; live staging/multipart not claimed."
+            }
+          ]
         },
         {
           "id": "T42",
           "title": "Validate correct edited output/package upload, share/download, expiry, cross-device denial, and local-only fallback.",
-          "status": "NOT_STARTED",
-          "evidence": []
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "verified_bounded_cloud_transfer",
+              "round": 47,
+              "paths": [
+                "workers/src/index.js",
+                "workers/test/index.test.js",
+                "recorder/src/main/cloudflare/sync.js",
+                "recorder/src/main/ipc/sync-handlers.js",
+                "recorder/src/renderer/control/index.html",
+                "workers/src/upload-integrity.js",
+                "recorder/src/main/cloudflare/cloud-asset.js",
+                "recorder/test/cloud-asset.test.js"
+              ],
+              "notes": "32 MiB single-request limit; signed size/hash, exact bounded request, SHA256 verified, conditional immutable R2 object with exact retry; local matching package/owner/ready recording only; unrendered EDL and clip packages denied. Requires compatible worker/client upgrade, old objects without digest conflict, fixture tests pending; live staging/multipart not claimed."
+            }
+          ]
         },
         {
           "id": "T43",
@@ -2034,7 +2081,7 @@
     }
   ],
   "product_name": "Atune Studio",
-  "round": 46,
+  "round": 47,
   "updated": "2026-12-09",
   "lastCiObservation": [
     {

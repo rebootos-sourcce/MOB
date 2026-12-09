@@ -9,6 +9,7 @@ const db = require('../db/sqlite');
 const settings = require('../settings');
 const { getDeviceId } = require('../identity');
 const { syncDistribution } = require('../cloudflare/sync');
+const {resolveCloudAsset}=require('../cloudflare/cloud-asset');
 const { workerOrigin, getVault } = require('../cloudflare/credential-vault');
 
 // Task #54: tracks the AbortController for every in-flight sync so
@@ -44,14 +45,7 @@ function register(sendControl) {
   // Create a distribution row and return its ID to the renderer.
   ipcMain.handle('sync:prepare', (_e, { recordingId, packageId }) => {
     if (!recordingId || !packageId) throw new Error('recordingId and packageId required');
-    // Without this, a stale or mistyped ID silently created a distribution
-    // row pointing at nothing, which then sat 'pending' forever.
-    if (!db.get('SELECT id FROM recordings WHERE id = ?', [recordingId])) {
-      throw new Error('Recording not found: ' + recordingId);
-    }
-    if (!db.get('SELECT id FROM production_packages WHERE id = ?', [packageId])) {
-      throw new Error('Production package not found: ' + packageId);
-    }
+    resolveCloudAsset(db,getDeviceId(),recordingId,packageId);
     const id = crypto.randomUUID();
     const deviceId = getDeviceId();
     db.run(

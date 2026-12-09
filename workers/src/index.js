@@ -38,6 +38,7 @@
 
 import { credentialRegistry, verifyRegisteredDevice, ownedObjectKey, scopedObjectKey, validId, jobName } from './device-security.js';
 
+import {validUpload,readExact,checksum} from './upload-integrity.js';
 export { DistributionCoordinator } from './coordinator.js';
 
 export default {
@@ -79,7 +80,7 @@ export default {
 
 // ── /presign ──────────────────────────────────────────────────────────────────
 async function handlePresign(request, env, url, auth) {
-  const { key: localKey, mimeType = 'video/mp4', deviceId } = await request.json();
+  const { key: localKey, mimeType = 'video/mp4', deviceId, bytes, sha256 } = await request.json();
   let key;
   try { key = ownedObjectKey(auth.deviceId, localKey); } catch (_) { return json({ error: 'invalid object key' }, 400); }
   if (mimeType !== (key.endsWith('.webm') ? 'video/webm' : 'video/mp4')) return json({ error: 'invalid media type' }, 400);
@@ -88,15 +89,18 @@ async function handlePresign(request, env, url, auth) {
   // this file ever reading it). Now it must match the verified token.
   if (deviceId && deviceId !== auth.deviceId) return json({ error: 'deviceId does not match token' }, 403);
 
+  if(!validUpload(bytes,sha256))return json({error:'invalid upload size or checksum'},400);
   const ttl = Number(env.UPLOAD_TOKEN_TTL_SECONDS || 3600);
   const exp = Date.now() + ttl * 1000;
-  const sig = await hmacSign(JSON.stringify(['upload',key,mimeType,exp]), env.UPLOAD_SIGNING_SECRET);
+  const sig = await hmacSign(JSON.stringify(['upload-v2',key,mimeType,bytes,sha256,exp]), env.UPLOAD_SIGNING_SECRET);
 
   const uploadUrl = new URL(url.origin);
   uploadUrl.pathname = '/upload/' + encodeURIComponent(key);
   uploadUrl.searchParams.set('sig', sig);
   uploadUrl.searchParams.set('exp', String(exp));
   uploadUrl.searchParams.set('mime', mimeType);
+  uploadUrl.searchParams.set('bytes',String(bytes));
+  uploadUrl.searchParams.set('sha256',sha256);
 
   return json({ presignedUrl: uploadUrl.toString(), r2Key: key, expiresAt: new Date(exp).toISOString() });
 }
@@ -112,14 +116,23 @@ async function handleUpload(request, env, url, r2Key) {
 
   const mime = url.searchParams.get('mime');
   if (!Number.isSafeInteger(Number(exp)) || !mime || request.headers.get('Content-Type') !== mime) return cors(json({ error: 'invalid upload metadata' }, 400));
-  const valid = await hmacVerify(JSON.stringify(['upload',r2Key,mime,Number(exp)]), sig, env.UPLOAD_SIGNING_SECRET);
-  if (!valid) return cors(json({ error: 'invalid upload token' }, 403));
-
-  const object = await env.MOB_BUCKET.put(r2Key, request.body, {
-    httpMetadata: { contentType: request.headers.get('Content-Type') || 'video/mp4' },
+  const bytes=Number(url.searchParams.get('bytes')),sha256=url.searchParams.get('sha256');
+  if(!validUpload(bytes,sha256))return cors(json({error:'invalid upload size or checksum'},400));
+  const valid = await hmacVerify(JSON.stringify(['upload-v2',r2Key,mime,bytes,sha256,Number(exp)]),sig,env.UPLOAD_SIGNING_SECRET);
+  if(!valid)return cors(json({error:'invalid upload token'},403));
+  let data;
+  try{data=await readExact(request,bytes);}catch(_){return cors(json({error:'invalid upload length'},400));}
+  if(await checksum(data)!==sha256)return cors(json({error:'checksum mismatch'},422));
+  // Conditional create: previously shared bytes are immutable. Exact retries
+  // are idempotent; a different payload for an existing key is a conflict.
+  const object=await env.MOB_BUCKET.put(r2Key,data,{
+   onlyIf:{etagDoesNotMatch:'*'},httpMetadata:{contentType:mime},
+   customMetadata:{sha256},sha256:Uint8Array.from(sha256.match(/../g),x=>parseInt(x,16)).buffer
   });
-
-  return cors(json({ ok: true, r2Key, etag: object.etag, bytes: object.size }));
+  if(object)return cors(json({ok:true,r2Key,etag:object.etag,bytes:object.size,sha256}));
+  const prior=await env.MOB_BUCKET.head(r2Key);
+  if(!prior||prior.size!==bytes||prior.customMetadata?.sha256!==sha256||prior.httpMetadata?.contentType!==mime)return cors(json({error:'existing object differs'},409));
+  return cors(json({ok:true,r2Key,etag:prior.etag,bytes,sha256,reused:true}));
 }
 
 // ── /presign-download ─────────────────────────────────────────────────────────

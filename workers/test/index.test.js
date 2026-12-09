@@ -8,12 +8,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import worker, { DistributionCoordinator } from '../src/index.js';
 import { signDeviceToken } from '../src/auth.js';
+import {checksum,MAX_UPLOAD_BYTES} from '../src/upload-integrity.js';
 
 const SECRET = 'test-device-a-secret-32-characters-unique';
 const SECRET_B = 'test-device-b-secret-32-characters-unique';
 
 class FakeStorage {
   constructor() { this.map = new Map(); }
+  async head(key){const o=this.objects.get(key);return o?{size:o.buf.byteLength,etag:o.etag,httpMetadata:{contentType:o.contentType},customMetadata:o.customMetadata}:null;}
   async get(key) { return this.map.get(key); }
   async put(key, value) { this.map.set(key, value); }
   async transaction(fn) { return fn(this); }
@@ -25,9 +27,10 @@ class FakeBucket {
   constructor() { this.objects = new Map(); }
   async put(key, body, opts = {}) {
     const buf = await new Response(body).arrayBuffer();
+    if(opts.onlyIf?.etagDoesNotMatch==='*'&&this.objects.has(key))return null;
     const contentType = (opts.httpMetadata && opts.httpMetadata.contentType) || 'application/octet-stream';
     const etag = 'fake-etag-' + key;
-    this.objects.set(key, { buf, contentType, etag });
+    this.objects.set(key, { buf, contentType, etag, customMetadata:opts.customMetadata });
     return { etag, size: buf.byteLength };
   }
   async get(key) {
@@ -60,6 +63,7 @@ function makeEnv() {
 }
 
 async function authedRequest(env, path, { method = 'GET', body, token } = {}) {
+  if(path==='/presign'&&body){const payload=new TextEncoder().encode(body.key==='rec-share.mp4'?'fake-video-bytes':'owner-a');body={bytes:payload.length,sha256:await checksum(payload),...body};}
   const headers = { 'Content-Type': 'application/json' };
   if (token !== null) headers.Authorization = 'Bearer ' + (token ?? await signDeviceToken('device-a', SECRET));
   const req = new Request('https://worker.test' + path, {
@@ -164,7 +168,7 @@ test('shareable link: upload a real object, then presign-download and fetch it b
   const presignRes = await authedRequest(env, '/presign', { method: 'POST', body: { key: 'rec-share.mp4' } });
   const { presignedUrl } = await presignRes.json();
   const uploadRes = await worker.fetch(new Request(presignedUrl, {
-    method: 'PUT', headers: { 'Content-Type': 'video/mp4' }, body: 'fake-video-bytes',
+    method: 'PUT', headers: { 'Content-Type': 'video/mp4','Content-Length':'16' }, body: 'fake-video-bytes',
   }), env, {});
   assert.equal(uploadRes.status, 200);
 
@@ -255,7 +259,7 @@ test('object namespaces isolate private assets; raw paths and MIME changes denie
  const {presignedUrl}=await a.json();
  const bad=await worker.fetch(new Request(presignedUrl,{method:'PUT',headers:{'Content-Type':'video/webm'},body:'wrong'}),env,{});
  assert.equal(bad.status,400);
- assert.equal((await worker.fetch(new Request(presignedUrl,{method:'PUT',headers:{'Content-Type':'video/mp4'},body:'owner-a'}),env,{})).status,200);
+ assert.equal((await worker.fetch(new Request(presignedUrl,{method:'PUT',headers:{'Content-Type':'video/mp4','Content-Length':'7'},body:'owner-a'}),env,{})).status,200);
  const token=await signDeviceToken('device-b',SECRET_B);
  const r=await authedRequest(env,'/presign-download',{method:'POST',body:{key:'rec-1.mp4'},token});
  const {downloadUrl}=await r.json();
@@ -272,4 +276,21 @@ test('job replay cannot change immutable metadata and other devices have separat
  assert.equal((await authedRequest(env,'/queue',{method:'POST',body:{...body,recordingId:'rec-3'},token})).status,200);
  assert.equal((await (await authedRequest(env,'/status/dist-1')).json()).recordingId,'rec-1');
  assert.equal((await (await authedRequest(env,'/status/dist-1',{token})).json()).recordingId,'rec-3');
+});
+
+test('verified upload rejects oversized, incorrect digest and immutable overwrite',async()=>{
+ const env=makeEnv(),payload=new TextEncoder().encode('owner-a');
+ const invalid=await authedRequest(env,'/presign',{method:'POST',body:{key:'rec-1.mp4',bytes:MAX_UPLOAD_BYTES+1}});
+ assert.equal(invalid.status,400);
+ const p=await (await authedRequest(env,'/presign',{method:'POST',body:{key:'rec-1.mp4'}})).json();
+ const put=(url,body,bytes=7)=>worker.fetch(new Request(url,{method:'PUT',headers:{'Content-Type':'video/mp4','Content-Length':String(bytes)},body}),env,{});
+ assert.equal((await put(p.presignedUrl,'wrong-a')).status,422);
+ assert.equal((await put(p.presignedUrl,'owner-a',6)).status,400);
+ assert.equal((await put(p.presignedUrl,payload)).status,200);
+ assert.equal((await (await put(p.presignedUrl,payload)).json()).reused,true);
+ const changed=new TextEncoder().encode('owner-b');
+ const q=await (await authedRequest(env,'/presign',{method:'POST',body:{key:'rec-1.mp4',bytes:7,sha256:await checksum(changed)}})).json();
+ assert.equal((await put(q.presignedUrl,changed)).status,409);
+ const tampered=new URL(p.presignedUrl);tampered.searchParams.set('sha256',await checksum(changed));
+ assert.equal((await put(tampered.href,changed)).status,403);
 });
