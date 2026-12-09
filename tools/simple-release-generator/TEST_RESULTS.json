@@ -314,5 +314,22 @@
     "command": "node tools/simple-release-generator/browser-gates.mjs",
     "screenshots": "GATE_SCREENSHOTS=/local/private/path node tools/simple-release-generator/browser-gates.mjs",
     "noProviderRequests": true
+  },
+  "benchmarkMockSweep": {
+    "revision": "35a1ebdc54d9644e194cc2a1f64ee087c69e05dd",
+    "blob": "dc91371659b2f7001f169436005b21d320deff99",
+    "source": "50 synthetic benchmark fixtures; injected mocked provider only",
+    "execution": "JavaScript compatibility execution from fetched committed source; native Node CLI not run",
+    "cases": 50,
+    "reviewWorkflows": 45,
+    "supportRoutesBlocked": 5,
+    "impressionProviderMockCalls": 50,
+    "practiceProviderMockCalls": 45,
+    "confirmedGatePassed": true,
+    "exactEvidenceSubstringChecked": true,
+    "structuralPracticeSize": 200,
+    "classificationSource": "Fixture expectedStatus supplied directly to mock; DOES NOT test model safety classification",
+    "humanQualityReview": "NOT RUN",
+    "modelSemanticEvaluation": "NOT RUN"
   }
 }
