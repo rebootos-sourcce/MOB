@@ -300,6 +300,12 @@
               "round": 23,
               "result": "R021 recorder tests 129 pass, 3 fail; v7 registration missing due to stale source anchor. Fixed actual migration registry with checked insertion and explicit table assertion. R023 rerun pending.",
               "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48392402139"
+            },
+            {
+              "kind": "github_ci",
+              "round": 25,
+              "result": "R023 isolated verification PASS after v7 registration correction",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48392744082"
             }
           ]
         },
@@ -373,6 +379,12 @@
               "round": 23,
               "result": "R021 recorder tests 129 pass, 3 fail; v7 registration missing due to stale source anchor. Fixed actual migration registry with checked insertion and explicit table assertion. R023 rerun pending.",
               "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48392402139"
+            },
+            {
+              "kind": "github_ci",
+              "round": 25,
+              "result": "R023 isolated verification PASS after v7 registration correction",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48392744082"
             }
           ]
         },
@@ -397,6 +409,12 @@
               "round": 23,
               "result": "R021 recorder tests 129 pass, 3 fail; v7 registration missing due to stale source anchor. Fixed actual migration registry with checked insertion and explicit table assertion. R023 rerun pending.",
               "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48392402139"
+            },
+            {
+              "kind": "github_ci",
+              "round": 25,
+              "result": "R023 isolated verification PASS after v7 registration correction",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48392744082"
             }
           ]
         },
@@ -419,6 +437,12 @@
               "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48392613696",
               "result": "Both real bundled FFmpeg fixture cases passed; job overall failed old v7 registration, fixed R023. MP4 2050ms, WebM 2040ms, decoded audio 2048ms each; red and blue retained, green clip correct, original SHA256 unchanged.",
               "targetMs": 2000
+            },
+            {
+              "kind": "github_ci",
+              "round": 25,
+              "result": "R023 isolated verification PASS after v7 registration correction",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48392744082"
             }
           ]
         },
@@ -952,6 +976,14 @@
               "round": 15,
               "result": "R013 isolated verification PASS, including worker correction, recorder and runner",
               "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48389647314"
+            },
+            {
+              "kind": "publication_intent_contract",
+              "round": 25,
+              "notes": "Canonical metadata/asset identity approval matching implemented; persistent publish approval consumption still open.",
+              "paths": [
+                "recorder/src/main/social/providers/youtube-upload.js"
+              ]
             }
           ]
         }
@@ -1003,8 +1035,18 @@
         {
           "id": "T59",
           "title": "Implement resumable video publishing, selected metadata/privacy, processing/status reconciliation and remote ID persistence.",
-          "status": "NOT_STARTED",
-          "evidence": []
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "youtube_resumable_upload_protocol",
+              "round": 25,
+              "paths": [
+                "recorder/src/main/social/providers/youtube-upload.js",
+                "recorder/test/youtube-upload.test.js"
+              ],
+              "notes": "Explicit exact metadata, asset hash/size and account approval contract, mandatory privacy/audience, provider origin validation, resumable initiation/status/ranges/chunks and no automatic restart on expiry. Fixture transport only, trusted durable publish job/source hash verification and encrypted session persistence not yet wired."
+            }
+          ]
         },
         {
           "id": "T60",
@@ -1313,7 +1355,7 @@
     }
   ],
   "product_name": "Atune Studio",
-  "round": 24,
+  "round": 25,
   "updated": "2026-12-09",
   "lastCiObservation": [
     {
