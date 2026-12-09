@@ -200,7 +200,7 @@ try{
     await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
     check('reduced motion is emulated',await evalPage(function(){return matchMedia('(prefers-reduced-motion: reduce)').matches}));
   }
-  for(const [w,h] of [[1440,900],[768,1024],[390,844],[320,700]]){
+  for(const [w,h] of [[1440,900],[768,1024],[680,900],[560,820],[430,932],[390,844],[375,812],[320,700]]){
     await viewport(w,h);
     for(const theme of (smoke?['fixture']:['dark','light'])){
       if(!smoke)await evalPage(theme==='light'
@@ -226,6 +226,27 @@ try{
           mobile.storyFont>=16&&mobile.storyWidth<=mobile.viewport+1&&mobile.heroVisible&&mobile.handoffHidden);
       }
 
+      if(!smoke&&w<=680){
+        const art=await evalPage(function(){
+          const rect=e=>e.getBoundingClientRect();
+          const main=document.querySelector('main'),button=document.getElementById('generate'),actions=document.querySelector('.tool-actions'),chapters=document.querySelector('.chapter-links');
+          const fits=e=>{const r=rect(e);return r.left>=-1&&r.right<=innerWidth+1};
+          const gridColumns=e=>getComputedStyle(e).gridTemplateColumns.trim().split(/\s+/).length;
+          const headerControls=[...document.querySelectorAll('.brand-end button')];
+          const resultControls=[...actions.querySelectorAll('button')];
+          return {generate:rect(button).height>=56&&fits(button),
+            header:headerControls.every(e=>rect(e).height>=48&&fits(e)),
+            actions:gridColumns(actions)===2&&resultControls.every(e=>rect(e).height>=48&&fits(e)),
+            chapters:gridColumns(chapters)===2&&[...chapters.querySelectorAll('a')].every(e=>fits(e)&&rect(e).height>=58),
+            readable:parseFloat(getComputedStyle(document.querySelector('.channel li')).fontSize)>=16,
+            gutter:parseFloat(getComputedStyle(main).paddingLeft)>=14,
+            input:parseFloat(getComputedStyle(document.getElementById('story')).fontSize)>=16};
+        });
+        check('mobile art direction: 56px full-width Generate at '+w+' '+theme,art.generate);
+        check('mobile art direction: 48px header and result controls at '+w+' '+theme,art.header&&art.actions);
+        check('mobile art direction: four chapters in two columns at '+w+' '+theme,art.chapters);
+        check('mobile art direction: readable text and safe gutters at '+w+' '+theme,art.readable&&art.gutter&&art.input);
+      }
       if(!smoke){
         check('compass visibility at '+w+' '+theme,layout.visible===(w<=560));
         if(w<=560)check('compass fixed and four-part at '+w+' '+theme,layout.position==='fixed'&&layout.parts===4);
