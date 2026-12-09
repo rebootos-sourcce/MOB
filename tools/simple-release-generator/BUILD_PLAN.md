@@ -22,7 +22,7 @@ Scope: standalone tool in this directory. Branch: release/simple-generator-demo-
 | M05 | Emotional escalation | Partial: six explicit phase addresses including root synthesis and repair, contextual generation rules, and human-review rubric implemented; evaluate actual outputs. |
 | M06 | Release engine | Partial: validate 100 release statements, review near-duplicates, manual targeted pair repair implemented; AI-assisted selective repair implemented with receipt gate and explicit manual acceptance; semantic and browser validation remain. |
 | M07 | Reframes | Partial: 100 corresponding reframes, immutable pair repair implemented and wired into UI; verify semantic correspondence and agency. |
-| M08 | Integrity and QA | Partial: 146 mocked regression checks pass in isolated JS compatibility execution; human-review rubric and blind review procedure documented, distinguish structural from semantic checks, retain appropriate support handling. |
+| M08 | Integrity and QA | Partial: 150 mocked regression checks pass in isolated JS compatibility execution; human-review rubric and blind review procedure documented, distinguish structural from semantic checks, retain appropriate support handling. |
 | M09 | Narration | Open: optional Marin only through authenticated server, no robotic fallback; mock first; live generation requires separate authorized key and test. |
 | M10 | Portability | Partial: standalone HTML/JSON 200-line contract roundtrip and markup escaping tested on current code, mock execution passed; real browser download/reopen, copy and print still unverified. |
 | M11 | Demo integration | Open: run current browser regressions, review screenshots, document reproducible demo startup and handoff. |
@@ -39,7 +39,7 @@ At each run: inspect current branch and this ledger, pick the highest priority f
 - Commits: {"service.mjs":"ed3ba48c3883719c20b658076e5862258cd84683","server.mjs":"a49e69e0c6cd7cf65743245e7d9689170c46bf06","index.html":"cfa5e11f5817c0e42eaa36f4e40469fb1493c60f","test.mjs":"b7a20369cbea155bcb94e9a4fc9b279c0167c695"}
 
 ## Next
-1. Verify selective repair in a real browser (the 146 mock checks are not browser evidence), including stale response, cancellation and manual acceptance. Imported practices require fresh connected discovery for AI repair.
+1. Verify selective repair in a real browser (the 150 mock checks are not browser evidence), including stale response, cancellation and manual acceptance. Imported practices require fresh connected discovery for AI repair.
 2. Test browser UX at desktop and mobile sizes, keyboard and touch behavior, review art direction, reduce friction; verify library save, resume, deletion and import using a real browser.
 3. Add optional secure narration and mock interoperability, document production threat model and acceptance.
 
@@ -92,3 +92,8 @@ At each run: inspect current branch and this ledger, pick the highest priority f
 - Adapter tests: `97c2b9f1983afab6325067ca63302d770d6f28d1`, corrected native Node source read `9fbee1907fabce805fdc0a0bd540c959072e5cb1`; 10 new checks, **146/146 isolated JS checks pass**. Not a native Node CLI or current Chromium run.
 - Owner/integration notes in `INTEROPERABILITY_HANDOFF.md` (`56a553e43ebf53b0c78441f7214df96107fe4ce6`) and pre-MVP `SECURITY_THREAT_MODEL.md` (`cb4123f493ffca5db9efd0e72f5fb5d6e8a24d80`); no production safety approval claimed.
 - TEST_RESULTS commit: `1958789eb3ec16003429a4c527b92fe8b7ae6513`. Next: actual browser/Node and screenshot acceptance, mock external consumer, 50-case semantic/human evaluation, and human provider/security authorization. Marin narration remains optional and not built. Continue code work only when feasible gates are real; never mark MVP approved on mocked tests.
+
+## Round 12 — motion and fixed-compass reliability (2026-12-09)
+- CSS `ea680b32b5d4349cc3b59b354b23a051674f011d`: result-stage entrance uses a 200ms opacity-only transition (no retained transform containing block around the fixed mobile compass); ordinary panels use 180ms transform-to-none and reduced motion disables both. Keeps current design tokens and no new dependencies.
+- Tests `942012fe1067024664f4146f9a59b94c78530d60`: four deterministic CSS contract checks; **150/150 mocked assertions pass** in isolated JS compatibility execution, not actual Chromium animations. TEST_RESULTS `d16c79da03752b35091311557d65d475f0a7d800`.
+- Next: actual mobile browser visual/scroll validation, desktop screenshot and keyboard accessibility, content semantic QA, optional provider-safe narration mock and owner acceptance. No client data or live calls.
