@@ -160,7 +160,8 @@ const libraryUI=html.slice(html.indexOf('function library(){'),html.indexOf('fun
 const uiNodes=new Map();let resumeTarget=-1,uiRaw=null,uiWrites=0;
 function makeNode(){return {value:'',textContent:'',hidden:false,open:false,children:[],handlers:{},append(el){this.children.push(el)},replaceChildren(){this.children=[]},setAttribute(){},addEventListener(k,f){(this.handlers[k]??=[]).push(f)},showModal(){this.open=true},close(){this.open=false}}}
 const getNode=id=>{if(!uiNodes.has(id))uiNodes.set(id,makeNode());return uiNodes.get(id)};
-const dom={createElement:()=>makeNode()};
+const chapterNodes=Array.from({length:4},()=>{const count=makeNode(),fill=makeNode(),node=makeNode();fill.style={width:''};node.querySelector=s=>s==='.chapter-count'?count:s==='.chapter-fill'?fill:null;node.count=count;node.fill=fill;node.attributes={};node.setAttribute=(k,v)=>{node.attributes[k]=v};return node});
+const dom={createElement:()=>makeNode(),querySelectorAll:s=>s==='.chapter-link'?chapterNodes:[]};
 const win={localStorage:{getItem:()=>uiRaw,setItem:(k,v)=>{uiRaw=v;uiWrites++}},crypto:{randomUUID:()=>'saved-id'}};
 const channel=getNode('channel-0');channel.querySelectorAll=()=>Array.from({length:50},(_,i)=>({setAttribute(){},focus(){},scrollIntoView(){resumeTarget=i}}));
 const progressHarness=new Function('C','$','document','window','matchMedia','doc',
@@ -223,5 +224,32 @@ check('stage handoff moves keyboard focus to heading',focusHeading.tabIndex===-1
 check('stage handoff honors reduced motion',focusScroll.behavior==='auto'&&focusScroll.block==='start');
 focusReduced=false;stageFocus('result');
 check('stage handoff uses normal smooth navigation',focusScroll.behavior==='smooth'&&headingFocused===2);
+
+
+const compassCSS=html.slice(html.indexOf('<style id="release-design-refinements">'),html.indexOf('</style>',html.indexOf('<style id="release-design-refinements">')));
+check('four chapter navigation links',(html.match(/class="chapter-link" href="#channel-/g)||[]).length===4);
+check('four mobile compass segments',(html.match(/<span class="compass-bar(?: is-active)?"/g)||[]).length===4);
+check('mobile-only and print-hidden compass',compassCSS.includes('.reading-compass{display:none}')&&compassCSS.includes('.reading-compass{position:fixed;')&&compassCSS.includes('@media print{.reading-compass{display:none!important}}'));
+check('unmarked channels retain zero',chapterNodes[1].count.textContent==='0/50'&&chapterNodes[1].fill.style.width==='0%');
+check('manually marked channel shows count and fill',chapterNodes[0].count.textContent==='12/50'&&chapterNodes[0].fill.style.width==='24%'&&chapterNodes[0].attributes['aria-label'].includes('12 of 50'));
+const top=[120,900,1700,2500];
+function cssClasses(){const state=new Set();return {add:k=>state.add(k),remove:k=>state.delete(k),toggle:(k,on)=>on?state.add(k):state.delete(k),contains:k=>state.has(k)}}
+const sections=Array.from({length:4},(_,i)=>{const section={getBoundingClientRect:()=>({top:top[i]}),querySelectorAll:()=>section.lines};section.lines=Array.from({length:50},(_,j)=>({classList:cssClasses(),attrs:{},setAttribute(k,v){this.attrs[k]=v},removeAttribute(k){delete this.attrs[k]},getBoundingClientRect(){return {top:top[i]+120+j*20}}}));return section});
+const compass=Array.from({length:4},()=>({classList:cssClasses()}));
+for(const chapter of chapterNodes){chapter.attrs=chapter.attributes;chapter.removeAttribute=k=>delete chapter.attrs[k];chapter.classList=cssClasses()}
+const readEls={result:{hidden:false,offsetTop:100,offsetHeight:3500},'reading-progress':{firstElementChild:{style:{}}},'reading-position':{textContent:''}};
+let onScroll;const frames=[];const docRead={querySelectorAll:s=>s==='.channel'?sections:s==='.chapter-link'?chapterNodes:s==='.compass-bar'?compass:[]};
+const sourceRead=html.slice(html.indexOf('let readingLine=null;'),html.indexOf("$('example').addEventListener"));
+const reading=new Function('$','document','window','requestAnimationFrame','innerHeight','scrollY',sourceRead+'\nreturn {updateReadingState};')(id=>readEls[id],docRead,{addEventListener(k,f){if(k==='scroll')onScroll=f}},f=>{frames.push(f);return frames.length},800,0);
+reading.updateReadingState();
+check('first channel marked reading',chapterNodes[0].attrs['aria-current']==='location'&&compass[0].classList.contains('is-active')&&readEls['reading-position'].textContent.includes('Release left'));
+const previous=sections[0].lines.find(l=>l.classList.contains('is-current'));
+top[0]=-1600;top[1]=-520;top[2]=700;top[3]=1900;
+onScroll();onScroll();onScroll();
+check('scroll handled once per animation frame',frames.length===1);
+frames.shift()();
+check('second channel reading update',chapterNodes[1].attrs['aria-current']==='location'&&compass[1].classList.contains('is-active')&&readEls['reading-position'].textContent.includes('Release right'));
+check('previous reading marker removed',!chapterNodes[0].attrs['aria-current']&&!previous.classList.contains('is-current'));
+check('scroll never advances manually practiced counts',progressHarness.progress()[0]===12&&progressHarness.progress()[1]===0&&uiWrites===1);
 
 console.log(JSON.stringify({passed:passed.length,tests:passed,provider:'mocked',semanticEvaluation:'not run'},null,2));
