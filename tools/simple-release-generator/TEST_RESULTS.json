@@ -299,21 +299,32 @@
     "semanticHumanAcceptance": "not run"
   },
   "browserHarness": {
-    "commit": "419f15b7d1ac50217e12ecc3764f67ea5a2c4a9e",
-    "sourceBlob": "7db8b39f9d0a866323bdbd4480827612a0d5f6d8",
+    "commit": "ce75f401b33c67a1f47d822e4f0b14b3bc838957",
+    "sourceBlob": "554911ab26973aff46e6980dfe07041743e90e34",
     "nodeVersion": "v22.16.0",
     "chromiumVersion": "144.0.7559.96",
     "driverSmoke": {
       "passed": 7,
       "failed": 0,
       "mode": "offline synthetic document injection",
-      "scope": "CDP startup, viewport overrides (1440/768/390/320), clean JS runtime, zero POSTs; NOT current app source"
+      "scope": "Exact committed driver blob validated via git hash-object, Node 22.16.0 --check and 7/7 Chromium 144 synthetic CDP smoke tests; NOT current app source."
     },
     "currentBranchBrowserAcceptance": "NOT RUN",
     "blocker": "Managed Chromium denies navigation to 127.0.0.1; container DNS cannot fetch GitHub checkout. Driver script is ready for an authorized local/CI browser where localhost is permitted.",
     "command": "node tools/simple-release-generator/browser-gates.mjs",
     "screenshots": "GATE_SCREENSHOTS=/local/private/path node tools/simple-release-generator/browser-gates.mjs",
-    "noProviderRequests": true
+    "noProviderRequests": true,
+    "currentSourceCoverage": [
+      "sample discovery and confirm",
+      "4x50 imported statements",
+      "manual pair edit/undo",
+      "opt-in local save and resume",
+      "portable HTML/JSON",
+      "theme light/dark",
+      "1440/768/390/320 viewports",
+      "reduced motion",
+      "mobile compass"
+    ]
   },
   "benchmarkMockSweep": {
     "revision": "35a1ebdc54d9644e194cc2a1f64ee087c69e05dd",
