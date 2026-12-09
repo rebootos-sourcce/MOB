@@ -498,5 +498,15 @@
       "status": "prompts and deterministic review rule aligned, compatibility checks passed",
       "additionalAssertions": 2
     }
+  },
+  "libraryResumeFocusRound": {
+    "implementation": "b10a93927ccd7d513460d2f53b38ae2bc15b0adc",
+    "browserAssertion": "a16fea6d5c22632149c465a3549c9e31462539ba",
+    "checks": {
+      "passed": 3,
+      "mode": "isolated JS modal-state double; old failure, new success, invalid artifact leaves modal open"
+    },
+    "nativeBrowser": "NOT RUN",
+    "nativeNode": "NOT RUN"
   }
 }
