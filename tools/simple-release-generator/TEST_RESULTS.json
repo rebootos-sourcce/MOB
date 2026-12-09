@@ -1,12 +1,12 @@
 {
   "asOf": "2026-12-09",
-  "revision": "cfdbc6caea0fedb119339702aa6cfc1dcdf9fd4d",
+  "revision": "2ae85efa2a2f3d280acfc89d9f4888aae1c596be",
   "baselineBrowserChecks": {
     "passed": 22,
     "scope": "Demo 01 only"
   },
   "currentMockedRegression": {
-    "passed": 98,
+    "passed": 110,
     "tests": [
       "contract synchronization",
       "inline script parse",
@@ -105,13 +105,36 @@
       "typing release cancels pending suggestion",
       "late response preserves manually typed release",
       "typing reframe cancels pending suggestion",
-      "late response preserves manually typed reframe"
+      "late response preserves manually typed reframe",
+      "chapter keyboard focus visible",
+      "interactive navigation 44px targets",
+      "mobile toolbar non-sticky",
+      "mobile toolbar evenly spaced",
+      "signal waveform one-shot motion",
+      "signal waveform reduced-motion fallback",
+      "theme accessibility defaults to dark",
+      "theme accessibility reflects light selection",
+      "theme accessibility reflects dark reselection",
+      "stage handoff moves keyboard focus to heading",
+      "stage handoff honors reduced motion",
+      "stage handoff uses normal smooth navigation"
     ],
     "provider": "mocked",
     "semanticEvaluation": "not run",
-    "ui": "JavaScript DOM/storage double and deferred repair promises; no current Chromium run",
-    "execution": "Full 98/98 suite evaluated against latest GitHub files (contract.js, service.mjs, index.html, benchmark.json, test.mjs) in isolated JavaScript compatibility execution with mocked provider, DOM and storage. Native Node CLI, current-version Chromium, real accessibility and live/semantic evaluation not run."
+    "ui": "Mock DOM/storage/async provider, static CSS assertions, theme and stage focus event handlers. Current browser screenshots, device keyboard/touch and accessibility tree unverified.",
+    "execution": "110/110 mocked JavaScript assertions executed in isolated compatibility harness against latest fetched contract.js, service.mjs, index.html, test.mjs and benchmark.json. No native Node CLI or current Chromium run; source-derived CSS rules and DOM doubles are not visual accessibility acceptance."
   },
   "currentBrowser": "unverified",
-  "liveProvider": "unverified"
+  "liveProvider": "unverified",
+  "currentCreativeReview": {
+    "document": "ROUND_07_CREATIVE_DIRECTION_REVIEW.md",
+    "sourceFilesVerified": true,
+    "roleBasedAssessmentOnly": true,
+    "humanAAAReview": false,
+    "desktopMobileVisualAcceptance": "not run",
+    "reducedMotionBrowserValidation": "not run",
+    "creativeSourceCommit": "0503a463f00f54043d224f6dc24b26bab5471cf5",
+    "focusCommit": "db1f46a5587d6ce2bc66273fb4aa0bb8acee3049",
+    "testCommit": "2ae85efa2a2f3d280acfc89d9f4888aae1c596be"
+  }
 }
