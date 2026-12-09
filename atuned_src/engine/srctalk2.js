@@ -145,7 +145,7 @@ function srcRecoveryEligible(o){
  return '';
 }
 function srcRecoveryAct(o){
- o=o||{};var a=o.act||'',t=String(o.text||'').trim();
+ o=o||{};var a=o.act||'',t=String(o.text||'').trim().replace(/[‘’]/g,"'");
  if(a==='reject'||a==='correct'||o.intent==='reject'||/^(?:no[, ]+)?(?:that(?:'s| is) not (?:what i (?:meant|said)|it|right)|i meant\b|actually,? i (?:meant|said))\b/i.test(t))return 'correct';
  if(a==='complain'||/^(?:you keep (?:repeating|saying)|you(?:'re| are) repeating)\b/i.test(t))return 'complain';
  if(a==='clarify'||o.intent==='clarify')return 'clarify';
