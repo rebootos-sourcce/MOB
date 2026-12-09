@@ -13,6 +13,7 @@ const tests=[
  'service-cancellation.test.mjs','support-retention.test.mjs','server-cancellation.test.mjs',
  'http-request-guard.test.mjs',
  'provider-gate.test.mjs','receipt-replay.test.mjs',
+ 'cloudflare-preview.test.mjs',
  'library-stale-resume.test.mjs','library-delete-focus.test.mjs',
  'support-ui.test.mjs','library-import-race.test.mjs',
  'provider-consent-ui.test.mjs',
