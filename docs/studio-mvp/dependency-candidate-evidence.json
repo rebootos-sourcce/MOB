@@ -1,0 +1,18 @@
+{
+  "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48398501913",
+  "runtime": {
+    "total": 0,
+    "high": 0,
+    "critical": 0
+  },
+  "all": {
+    "total": 11,
+    "moderate": 11,
+    "high": 0,
+    "critical": 0
+  },
+  "sbomComponents": 392,
+  "securityCandidate": "PASS",
+  "promoted": false,
+  "compatibility": "pending Linux and Windows candidate matrix"
+}

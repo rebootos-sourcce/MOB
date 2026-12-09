@@ -187,6 +187,23 @@
                 "recorder/scripts/dependency-candidate.cjs",
                 "recorder/scripts/dependency-audit.cjs"
               ]
+            },
+            {
+              "kind": "candidate_security_result",
+              "round": 44,
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48398501913",
+              "result": "Candidate audit PASS, runtime 0, full 11 moderate, 0 high/critical, SBOM 392. Production lock unchanged.",
+              "paths": [
+                ".github/workflows/studio-dependency-candidate.yml"
+              ]
+            },
+            {
+              "kind": "candidate_compatibility_matrix",
+              "round": 44,
+              "paths": [
+                ".github/workflows/studio-dependency-candidate.yml"
+              ],
+              "notes": "Qualify exact candidate artifact lock on Linux and Windows with lifecycle installs, lint/check/tests, real ASR comparison, Windows synthetic smoke and unpublished packaging. Results pending. No automatic promotion."
             }
           ]
         },
@@ -1413,6 +1430,12 @@
                 "recorder/test/publication-integration.test.js"
               ],
               "notes": "Account-aware outbox resolver, actual SQL.js/real filesystem snapshot/encrypted checkpoint and provider protocol through dispatcher, durable SQLite readback on success and ambiguous response; no repeat session. Fixture fetch only; production wiring and provider validation remain. CI pending."
+            },
+            {
+              "kind": "github_ci",
+              "round": 44,
+              "result": "R043 isolated verification and Windows verification passed; publication integration fixture, not live provider.",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48398712436"
             }
           ]
         },
@@ -1486,6 +1509,12 @@
                 "recorder/test/publication-integration.test.js"
               ],
               "notes": "Account-aware outbox resolver, actual SQL.js/real filesystem snapshot/encrypted checkpoint and provider protocol through dispatcher, durable SQLite readback on success and ambiguous response; no repeat session. Fixture fetch only; production wiring and provider validation remain. CI pending."
+            },
+            {
+              "kind": "github_ci",
+              "round": 44,
+              "result": "R043 isolated verification and Windows verification passed; publication integration fixture, not live provider.",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48398712436"
             }
           ]
         }
@@ -1604,6 +1633,12 @@
               "round": 43,
               "result": "Isolated verification PASS",
               "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48398222218"
+            },
+            {
+              "kind": "github_ci",
+              "round": 44,
+              "result": "R043 isolated verification and Windows verification passed; publication integration fixture, not live provider.",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48398712436"
             }
           ]
         },
@@ -1935,7 +1970,7 @@
     }
   ],
   "product_name": "Atune Studio",
-  "round": 43,
+  "round": 44,
   "updated": "2026-12-09",
   "lastCiObservation": [
     {

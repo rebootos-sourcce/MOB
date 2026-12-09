@@ -1,6 +1,6 @@
 # Atune Studio — DevOps board
 
-Round 043 · Baseline `34c9f01b6cbe5b90a4e75d68687d852d24573382`
+Round 044 · 2026-12-09
 
 | ID | Milestone | Accepted | Active | Blocked | Weight |
 |---|---|---:|---:|---:|---:|
@@ -21,4 +21,4 @@ Round 043 · Baseline `34c9f01b6cbe5b90a4e75d68687d852d24573382`
 | M14 | Additional channels and capability verification | 0/4 | 0 | 0 | 3% |
 | M15 | Engagement qualification and privacy | 0/4 | 0 | 0 | 5% |
 
-45 active, 35 queued, 1 blocked, 0 independently accepted. R040/R041 isolated CI passed. R042 candidate rerun pending. R043 integrated publication fixture added; CI pending. No live publication or merge; draft PR #285 remains open.
+45 active, 35 queued, 1 blocked, 0 independently accepted. R043 isolated and Windows passed. Candidate dependency audit: zero runtime findings, zero high/critical, 11 moderate full, SBOM 392. Exact candidate lock compatibility matrix pending. Existing production lock remains unchanged; no release or live publication. Draft PR #285 unmerged.

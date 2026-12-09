@@ -1,0 +1,2 @@
+# Round 044 — Candidate security evidence and compatibility
+R042 candidate audit PASS: runtime 0, full 11 moderate, 0 high/critical, 392 SBOM components. R043 isolated and Windows PASS. Added exact artifact lock matrix on Linux/Windows with native lifecycle install, tests, actual ASR comparison, Windows smoke and unpublished package. Production dependency lock unchanged pending qualification. No release or live actions.
