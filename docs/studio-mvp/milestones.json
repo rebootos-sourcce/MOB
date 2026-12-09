@@ -210,6 +210,16 @@
               "round": 49,
               "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48399998789",
               "result": "PASS audit + Linux/Windows native install, checks, tests, real ASR comparison, Windows smoke and package. Artifact 16333198990; lock SHA256 f5037bac6b861744ae3c35f48abd28c980f0cd21e45ab669adc12eecbb6e869b. Exact read-only lock handoff pending; no production changes."
+            },
+            {
+              "kind": "exact_qualified_lock_promotion",
+              "round": 50,
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48399998789",
+              "paths": [
+                "recorder/package.json",
+                "recorder/package-lock.json"
+              ],
+              "notes": "Promote exact candidate artifact 16333198990, verified SHA256 and matching Git blob hashes. Linux/Windows compatibility matrix passed. Re-run production dependency audit and all branch tests after promotion. 11 moderate full findings remain; no independent acceptance or release."
             }
           ]
         },
@@ -2177,7 +2187,7 @@
     }
   ],
   "product_name": "Atune Studio",
-  "round": 49,
+  "round": 50,
   "updated": "2026-12-09",
   "lastCiObservation": [
     {

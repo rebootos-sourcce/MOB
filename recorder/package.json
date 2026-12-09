@@ -109,8 +109,8 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
-    "electron": "^33.2.0",
-    "electron-builder": "^25.1.8",
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0",
     "eslint": "^9.39.5",
     "globals": "^15.15.0"
   },
@@ -129,5 +129,11 @@
   "repository": {
     "type": "git",
     "url": "https://github.com/rebootos-sourcce/MOB.git"
+  },
+  "overrides": {
+    "protobufjs": "^7.6.3",
+    "sharp": "^0.35.5",
+    "cross-spawn": "^7.1.1",
+    "tar": "^8.0.2"
   }
 }
