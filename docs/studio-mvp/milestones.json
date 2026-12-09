@@ -54,7 +54,7 @@
       "depends_on": [
         "M00"
       ],
-      "status": "NOT_STARTED",
+      "status": "IN_PROGRESS",
       "tasks": [
         {
           "id": "T05",
@@ -83,8 +83,20 @@
         {
           "id": "T09",
           "title": "Add negative security tests for file access, malformed IPC and untrusted input.",
-          "status": "NOT_STARTED",
-          "evidence": []
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "worker_claims_hardening_partial",
+              "round": 3,
+              "passed": 11,
+              "total": 11,
+              "notes": "Pure validation function tested in-session. Signed token Node regression added; CI and independent QA pending. Shared secret/per-device isolation and desktop IPC still open.",
+              "paths": [
+                "workers/src/auth.js",
+                "workers/test/auth.test.js"
+              ]
+            }
+          ]
         }
       ]
     },
@@ -725,6 +737,6 @@
     }
   ],
   "product_name": "Atune Studio",
-  "round": 2,
+  "round": 3,
   "updated": "2026-12-09"
 }

@@ -1,11 +1,11 @@
 # Atune Studio — DevOps board
 
-Round 002 · 2026-12-09 · Baseline `34c9f01b6cbe5b90a4e75d68687d852d24573382`
+Round 003 · 2026-12-09 · Baseline `34c9f01b6cbe5b90a4e75d68687d852d24573382`
 
 | ID | Milestone | Owner | Accepted | Weight | Status |
 |---|---|---|---:|---:|---|
 | M00 | Baseline and scope | aaa-orchestrator | 0/4 | 4% | IN_PROGRESS |
-| M01 | Release foundation and security | aaa-security | 0/5 | 8% | NOT_STARTED |
+| M01 | Release foundation and security | aaa-security | 0/5 | 8% | IN_PROGRESS |
 | M02 | Capture reliability | aaa-capture | 0/6 | 7% | NOT_STARTED |
 | M03 | Library and data integrity | aaa-data | 0/5 | 7% | NOT_STARTED |
 | M04 | Editing and render correctness | aaa-edit | 0/7 | 8% | NOT_STARTED |
@@ -21,4 +21,4 @@ Round 002 · 2026-12-09 · Baseline `34c9f01b6cbe5b90a4e75d68687d852d24573382`
 | M14 | Additional channels and capability verification | aaa-social-connectors | 0/4 | 3% | NOT_STARTED |
 | M15 | Engagement qualification and privacy | aaa-qa | 0/4 | 5% | NOT_STARTED |
 
-Accepted 0/81. T53 implementation 15/15 in-session pure JS fixture checks; independent QA/Node CI pending. T01 static review pending QA. No live social access, application release or provider sends. Next: complete M00 owner decisions, security foundation; isolated Node qualification and review of T53.
+Accepted 0/81; T01 review, T53 implementation, T09 partial hardening pending QA. In-session checks 26/26 across rounds 2–3; CI evidence must be recorded separately. No live social access or release. Next: M00 scope/hardware/account matrix, independent review and M01 security, then M10 storage/adapters.

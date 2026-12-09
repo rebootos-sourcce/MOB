@@ -84,15 +84,23 @@ async function verifyDeviceToken(token, secret) {
   const expectedSig = await hmacSha256(headerB64 + '.' + payloadB64, secret);
   if (!timingSafeEqual(expectedSig, sig)) throw new Error('invalid signature');
 
-  let payload;
+  let header, payload;
+  try { header = JSON.parse(base64urlDecode(headerB64)); }
+  catch (_) { throw new Error('invalid token header'); }
   try { payload = JSON.parse(base64urlDecode(payloadB64)); }
   catch (_) { throw new Error('malformed payload'); }
+  return validateClaims(header, payload, Math.floor(Date.now() / 1000));
+}
 
-  if (!payload.sub) throw new Error('token missing sub (device id)');
-  const now = Math.floor(Date.now() / 1000);
-  if (typeof payload.exp === 'number' && now > payload.exp) throw new Error('token expired');
-
-  return { deviceId: payload.sub };
+function validateClaims(header,payload,now){
+  if(!header||typeof header!=="object"||Array.isArray(header)||header.alg!=="HS256"||header.typ!=="JWT"||Object.hasOwn(header,"crit"))throw new Error("invalid token header");
+  if(!payload||typeof payload!=="object"||Array.isArray(payload))throw new Error("malformed payload");
+  if(typeof payload.sub!=="string"||payload.sub.trim()!==payload.sub||!payload.sub||payload.sub.length>256||/[\u0000-\u001f\u007f]/.test(payload.sub))throw new Error("token missing sub or invalid device id");
+  if(!Number.isSafeInteger(payload.exp)||!Number.isSafeInteger(payload.iat)||payload.iat<0)throw new Error("invalid token time claims");
+  if(now>=payload.exp)throw new Error("token expired");
+  if(payload.iat>now+60||payload.exp<=payload.iat)throw new Error("invalid token time claims");
+  if(Object.hasOwn(payload,"nbf")&&(!Number.isSafeInteger(payload.nbf)||now<payload.nbf))throw new Error("token not active");
+  return {deviceId:payload.sub};
 }
 
 export { signDeviceToken, verifyDeviceToken };
