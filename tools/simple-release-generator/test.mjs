@@ -9,6 +9,7 @@ const html=readFileSync(new URL('./index.html',import.meta.url),'utf8');
 const contract=readFileSync(new URL('./contract.js',import.meta.url),'utf8');
 const interchangeCode=readFileSync(new URL('./interchange.mjs',import.meta.url),'utf8');
 const narrationCode=readFileSync(new URL('./narration.mjs',import.meta.url),'utf8');
+const releaseRulebook=readFileSync(new URL('./RELEASE_RULEBOOK_V1.md',import.meta.url),'utf8');
 const fixtures=JSON.parse(readFileSync(new URL('./benchmark.json',import.meta.url),'utf8'));
 const passed=[];
 function check(label,condition){assert.ok(condition,label);passed.push(label)}
@@ -334,5 +335,14 @@ assert.throws(()=>createNarrationPlan(C,doc,{consent:true,channel:4}));check('na
 assert.throws(()=>createNarrationPlan(C,doc,{consent:true,from:1,to:20}));check('narration bounds per batch',true);
 assert.throws(()=>createNarrationPlan(C,doc,{consent:true,from:0,to:2}));check('narration rejects index zero',true);
 check('narration has no audio or transport implementation',!/\b(fetch|XMLHttpRequest|localStorage|speechSynthesis|AudioContext|Audio)\b/.test(narrationCode));
+
+
+// Rulebook and source drift guards: not a substitute for blinded semantic review.
+check('v1 rulebook prioritizes safety and user control',releaseRulebook.includes('Safety and truthful boundaries')&&releaseRulebook.includes('User control and consent'));
+check('v1 rulebook agrees with four canonical labels',C.LABELS.every(label=>releaseRulebook.includes(label)));
+check('v1 rulebook specifies six phase addresses',['1–10','11–20','21–30','31–40','41–49','50'].every(x=>releaseRulebook.includes(x)));
+check('source prohibits a fixed emotion ladder',C.generationPrompt.includes('Avoid imposing a fixed adjective ladder')&&C.generationPrompt.includes('A grief story need not become rage'));
+check('source requires exact story evidence',C.analysisPrompt.includes('exact verbatim substrings from story'));
+check('rulebook keeps human quality review open',releaseRulebook.includes('not automatically semantically accepted')&&releaseRulebook.includes('Still partial'));
 
 console.log(JSON.stringify({passed:passed.length,tests:passed,provider:'mocked',semanticEvaluation:'not run'},null,2));
