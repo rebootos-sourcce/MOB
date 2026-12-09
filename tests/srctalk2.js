@@ -288,5 +288,50 @@ g('=== Phase III correction punctuation and evidence preservation ===');
  explicit.forEach(([text,act,expected])=>ok(E.srcRecoveryAct({text,act})===expected,'explicit act precedence: '+act));
 }
 
+g('=== R021 executive response planning and process feedback ===');
+{
+ const common={consent:'yes',on:true,recoveryReady:true,move:'listen'};
+ const route=facts=>srcConversationRoute('journal',facts.text||'',{facts:{...common,...facts}});
+ const cases=[
+  ["Please stop reflecting my sentences back to me.","complain"],
+  ["You aren't listening to what I'm asking.","complain"],
+  ["I haven't told you what happened yet.","correct"],
+  ["You’re not asking me any important questions.","complain"],
+  ["My colleague said you aren't listening to me.","say"],
+  ["I told my colleague to stop reflecting my sentences.","say"],
+  ["I haven't told my colleague what happened yet.","say"],
+  ["Why are you asking about my body?","question"],
+  ["Can we discuss the disagreement first?","question"],
+  ["You keep repeating the same thing.","complain"]
+ ];
+ cases.forEach(([text,act])=>ok(route({text}).act===act,'process classification: '+text));
+ let plan=route({text:'I want to discuss the disagreement.'}).dialogue||{};
+ ok(plan.goal==='story'&&plan.move==='explore'&&plan.reason==='invite_event'&&!plan.bodyQuestionAllowed,'invite event before body');
+ plan=route({text:'I want to discuss the disagreement, not physical sensations.',dialogue:plan}).dialogue||{};
+ ok(plan.bodyDeclined===true&&plan.move==='explore'&&!plan.bodyQuestionAllowed,'explicit body boundary persists');
+ plan=route({text:'Why are you asking about my body?',dialogue:plan}).dialogue||{};
+ ok(plan.move==='answer'&&plan.bodyDeclined===true&&!plan.bodyQuestionAllowed,'answer before another question');
+ plan=route({text:'I have not told you what happened yet.',dialogue:plan}).dialogue||{};
+ ok(plan.move==='repair'&&plan.eventKnown===false&&plan.bodyDeclined===true,'repair missing event');
+ plan=route({text:'You are not listening to my request.',dialogue:plan}).dialogue||{};
+ ok(plan.move==='repair'&&plan.goal==='story','repair without replacing topic');
+ plan=route({text:'At the meeting my colleague interrupted me.',eventKnown:true,dialogue:plan}).dialogue||{};
+ ok(plan.move==='explore'&&plan.eventKnown===true&&plan.reason==='follow_stated_event','follow verified event');
+ plan=route({text:'I wanted to finish explaining.',dialogue:plan}).dialogue||{};
+ ok(plan.reason==='follow_stated_event'&&plan.bodyDeclined===true,'keep state through later turn');
+ let reset=route({text:'Something else.',dialogue:plan,dialogueBoundary:true}).dialogue||{};
+ ok(reset.goal==='unspecified'&&!reset.eventKnown&&!reset.bodyDeclined,'reset across boundary');
+ for(const fact of [{safe:true},{quiet:true},{move:'vent'},{act:'listen_pause'},{intent:'decline_question'},{move:'pass'}]){
+  const r=route({text:'I want to discuss this.',dialogue:plan,...fact});
+  ok(!r.modelEligible&&r.dialogue&&!r.dialogue.questionAllowed&&!r.dialogue.bodyQuestionAllowed,'protected boundary: '+JSON.stringify(fact));
+ }
+ const no=route({text:'Can we discuss this?',consent:'no',dialogue:plan});
+ ok(!no.modelEligible&&no.reason==='consent','plan never grants consent');
+ const guided=route({text:'Continue.',guided:true,move:'ask'});
+ ok(!guided.modelEligible&&guided.dialogue&&guided.dialogue.move==='guided','guided local action preserved');
+ ok(route({text:'Goodbye.',act:'bye'}).dialogue?.move==='close','close without more questions');
+ ok(!Object.prototype.hasOwnProperty.call(route({text:'Hello.',recoveryReady:false}),'dialogue'),'legacy path unchanged');
+}
+
 console.log('\n===== '+P+' passed, '+F+' failed =====');
 process.exit(F?1:0);
