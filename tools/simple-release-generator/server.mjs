@@ -34,7 +34,7 @@ const server=http.createServer(async(req,res)=>{
   const u=new URL(req.url,'http://'+host+':'+port);
   if(req.method==='GET'&&['/','/index.html'].includes(u.pathname)){res.writeHead(200,{...headers,'Content-Type':'text/html; charset=utf-8'});return res.end(html)}
   if(req.method==='GET'&&u.pathname==='/api/status')return json(res,200,{configured:Boolean(key),model});
-  if(req.method!=='POST'||!['/api/analyze','/api/generate','/api/repair'].includes(u.pathname))return json(res,404,{error:'Not found.'});
+  if(req.method!=='POST'||!['/api/analyze','/api/generate','/api/repair','/api/generate-draft'].includes(u.pathname))return json(res,404,{error:'Not found.'});
   if(!isSameOriginJsonRequest(req.headers))return json(res,403,{error:'Same-origin JSON required.'});
   if(!key)return json(res,503,{error:'API not configured. Use the import workflow.'});
   if(Number(req.headers['content-length']||0)>550000)return json(res,413,{error:'Request too large.'});
