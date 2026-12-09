@@ -738,5 +738,37 @@
     "noMainMergeOrDeploy": true,
     "next": "Run native Node exact-head full test and current-app Chromium dark/light responsive/keyboard/localStorage; then 50 real candidate output human semantic review and owner security approval.",
     "planCommit": "0c31be15ffeb9453f35fe38d8c2853453cf0c79d"
+  },
+  "nativeQaBootstrap": {
+    "date": "2026-12-09",
+    "gate": "A1",
+    "status": "PARTIAL — native QA runner and selftest work, full checked-out application suite NOT RUN",
+    "runnerCommit": "00455141f3ea6fc1382abe6172e2f6442cc9ed1e",
+    "runnerBlob": "3058cca349e65a63a0ad88ce3736413e8484a90c",
+    "testCommit": "225456338b744a809cbf92fbc78c512fcefa181c",
+    "testBlob": "09fee9a223221aab7f73d23d676479dc9b89fce9",
+    "readmeCommit": "2ad63ca2dcf158c25268cee0f9c9638a6b01e708",
+    "nativeNode": "22.16.0",
+    "checks": {
+      "selftest": 10,
+      "passed": 10,
+      "failed": 0,
+      "syntax": "PASS",
+      "list": "PASS",
+      "localGitHashMatchesGitHub": true
+    },
+    "execution": "Actual Node 22.16.0 native CLI on locally reconstructed exact two GitHub file blobs; temporary fake test scripts and synthetic content only. Does not run actual application tests.",
+    "protections": [
+      "No live provider env passed to subprocess",
+      "Nonzero exit on failed test",
+      "Per-file failure evidence and sha256 source fingerprints",
+      "Human MVP approval always separate"
+    ],
+    "outstanding": [
+      "Native test runner against real complete branch checkout",
+      "Actual Chromium current HTML and screenshots",
+      "Real-origin library/storage",
+      "Human semantic and safety/owner signoff"
+    ]
   }
 }
