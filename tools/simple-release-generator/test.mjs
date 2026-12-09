@@ -148,15 +148,21 @@ for(const invalid of [[0,0,0],[-1,0,0,0],[1.5,0,0,0],['1',0,0,0]])assert.throws(
 assert.throws(()=>lib.save({...doc,version:'2'},[0,0,0,0]));check('unsupported library document refused',true);
 assert.throws(()=>lib.save({...doc,analysis:{...a,status:'support'}},[0,0,0,0]));check('support document refused',true);
 assert.throws(()=>C.portableArtifact({...doc,title:'Different title'}));check('inconsistent document refused',true);
-let beforeWrite=raw;failWrite=true;assert.throws(()=>lib.save(doc,[5,0,0,0],entry.id));check('storage failure leaves previous snapshot intact',raw===beforeWrite);failWrite=false;
-lib.save(doc,[5,0,0,0],entry.id);check('updating retains record ID',lib.list().length===1&&lib.list()[0].id===entry.id&&lib.list()[0].progress[0]===5);
+let beforeWrite=raw;failWrite=true;assert.throws(()=>lib.save(doc,[5,0,0,0],entry.id,entry.revision));check('storage failure leaves previous snapshot intact',raw===beforeWrite);failWrite=false;
+lib.save(doc,[5,0,0,0],entry.id,entry.revision);check('updating retains record ID',lib.list().length===1&&lib.list()[0].id===entry.id&&lib.list()[0].progress[0]===5);
 let copy=lib.save(doc,[0,0,0,0]);check('save copy has distinct ID',lib.list().length===2&&copy.id!==entry.id);
-lib.remove(entry.id);check('delete retains other records',lib.list().length===1&&lib.list()[0].id===copy.id);
-assert.throws(()=>lib.save(doc,[0,0,0,0],entry.id));check('deleted record cannot be silently recreated',true);
+lib.remove(entry.id,lib.list().find(r=>r.id===entry.id).revision);check('delete retains other records',lib.list().length===1&&lib.list()[0].id===copy.id);
+assert.throws(()=>lib.save(doc,[0,0,0,0],entry.id,2));check('deleted record cannot be silently recreated',true);
 check('record receives revision one on save',lib.list()[0].revision===1);
 const seenCopy=lib.list()[0],savedAtRevision=seenCopy.revision;
 const updatedCopy=lib.save(doc,[1,0,0,0],seenCopy.id,savedAtRevision);
 check('version increments on explicit update',updatedCopy.revision===2&&lib.list()[0].revision===2);
+const beforeMissingVersion=raw;
+assert.throws(()=>lib.save(doc,[2,0,0,0],seenCopy.id));
+check('update without revision is refused without write',raw===beforeMissingVersion);
+assert.throws(()=>lib.remove(seenCopy.id));
+check('delete without revision is refused without write',raw===beforeMissingVersion);
+
 const snapshotBeforeConflict=raw;
 assert.throws(()=>lib.save(doc,[2,0,0,0],seenCopy.id,savedAtRevision));
 check('stale version refuses overwrite',raw===snapshotBeforeConflict&&lib.list()[0].progress[0]===1);
