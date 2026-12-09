@@ -1,15 +1,15 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "baseline": "34c9f01b6cbe5b90a4e75d68687d852d24573382",
   "planning_branch": "studio/mvp-program-20261209",
-  "scope": "proposed Windows x64 local-first creator MVP, optional secure sharing",
+  "scope": "Windows x64 local-first creator MVP with secure cloud sharing and two-way authorized social publishing and engagement. YouTube first; Meta/LinkedIn selected subject to account approvals; TikTok/X capability-gated.",
   "status": "PLANNED_NOT_EXECUTED",
   "milestones": [
     {
       "id": "M00",
       "name": "Baseline and scope",
       "owner": "aaa-orchestrator",
-      "weight": 5,
+      "weight": 4,
       "depends_on": [],
       "status": "NOT_STARTED",
       "tasks": [
@@ -21,7 +21,7 @@
         },
         {
           "id": "T02",
-          "title": "Confirm Windows 10/11 x64 pilot, target hardware, offline-first, cloud optional, user-visible name and support policy.",
+          "title": "Confirm Windows 10/11 x64 pilot, supported accounts/channel matrix, target hardware, offline-first, Atune Studio product name, support policy and scope.",
           "status": "NOT_STARTED",
           "evidence": []
         },
@@ -43,7 +43,7 @@
       "id": "M01",
       "name": "Release foundation and security",
       "owner": "aaa-security",
-      "weight": 12,
+      "weight": 8,
       "depends_on": [
         "M00"
       ],
@@ -85,7 +85,7 @@
       "id": "M02",
       "name": "Capture reliability",
       "owner": "aaa-capture",
-      "weight": 13,
+      "weight": 7,
       "depends_on": [
         "M00",
         "M01"
@@ -134,7 +134,7 @@
       "id": "M03",
       "name": "Library and data integrity",
       "owner": "aaa-data",
-      "weight": 10,
+      "weight": 7,
       "depends_on": [
         "M00",
         "M01"
@@ -177,7 +177,7 @@
       "id": "M04",
       "name": "Editing and render correctness",
       "owner": "aaa-edit",
-      "weight": 15,
+      "weight": 8,
       "depends_on": [
         "M02",
         "M03"
@@ -232,7 +232,7 @@
       "id": "M05",
       "name": "Transcription and production intelligence",
       "owner": "aaa-intelligence",
-      "weight": 13,
+      "weight": 7,
       "depends_on": [
         "M03",
         "M04"
@@ -281,7 +281,7 @@
       "id": "M06",
       "name": "Voice and UX",
       "owner": "aaa-voice-ux",
-      "weight": 9,
+      "weight": 6,
       "depends_on": [
         "M02",
         "M04",
@@ -325,7 +325,7 @@
       "id": "M07",
       "name": "Cloud distribution",
       "owner": "aaa-cloud",
-      "weight": 10,
+      "weight": 7,
       "depends_on": [
         "M01",
         "M03",
@@ -369,14 +369,15 @@
       "id": "M08",
       "name": "Integrated qualification",
       "owner": "aaa-qa",
-      "weight": 9,
+      "weight": 6,
       "depends_on": [
         "M02",
         "M03",
         "M04",
         "M05",
         "M06",
-        "M07"
+        "M07",
+        "M15"
       ],
       "status": "NOT_STARTED",
       "tasks": [
@@ -418,7 +419,8 @@
       "owner": "aaa-release",
       "weight": 4,
       "depends_on": [
-        "M08"
+        "M08",
+        "M15"
       ],
       "status": "NOT_STARTED",
       "tasks": [
@@ -447,6 +449,263 @@
           "evidence": []
         }
       ]
+    },
+    {
+      "id": "M10",
+      "name": "Social identity and connector foundation",
+      "owner": "aaa-social-core",
+      "weight": 7,
+      "depends_on": [
+        "M01",
+        "M03",
+        "M07"
+      ],
+      "status": "NOT_STARTED",
+      "tasks": [
+        {
+          "id": "T53",
+          "title": "Define capability manifest, stable account/post/comment identifiers and normalized records; test collisions and unsupported operations.",
+          "status": "NOT_STARTED",
+          "evidence": []
+        },
+        {
+          "id": "T54",
+          "title": "Design and migrate social accounts, content variants, posts, comments, replies, sync cursors, jobs and audit records with tenant ownership.",
+          "status": "NOT_STARTED",
+          "evidence": []
+        },
+        {
+          "id": "T55",
+          "title": "Implement OAuth authorization, least scopes, PKCE/state where applicable, encrypted credential storage, refresh/revoke and disconnect purge.",
+          "status": "NOT_STARTED",
+          "evidence": []
+        },
+        {
+          "id": "T56",
+          "title": "Implement adapter interface, signed/verified webhook ingress, paginated polling with backoff, quota budgets and idempotent outbox/reconciliation.",
+          "status": "NOT_STARTED",
+          "evidence": []
+        },
+        {
+          "id": "T57",
+          "title": "Implement publish/reply review and authorization binding; deny unapproved sends, incorrect account, duplicate operation or stale version.",
+          "status": "NOT_STARTED",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "M11",
+      "name": "YouTube end-to-end connector",
+      "owner": "aaa-youtube",
+      "weight": 7,
+      "depends_on": [
+        "M10",
+        "M05"
+      ],
+      "status": "NOT_STARTED",
+      "tasks": [
+        {
+          "id": "T58",
+          "title": "Create authorized desktop/account flow; capability/consent and quota checks; verify project upload visibility on an owned test channel.",
+          "status": "NOT_STARTED",
+          "evidence": []
+        },
+        {
+          "id": "T59",
+          "title": "Implement resumable video publishing, selected metadata/privacy, processing/status reconciliation and remote ID persistence.",
+          "status": "NOT_STARTED",
+          "evidence": []
+        },
+        {
+          "id": "T60",
+          "title": "Import authorized channel posts and video comment threads/replies with pagination, deletion/update handling, disabled comments and partial-sync states.",
+          "status": "NOT_STARTED",
+          "evidence": []
+        },
+        {
+          "id": "T61",
+          "title": "Send approved reply to exact account/comment via API; reconcile returned ID and handle ambiguous outcomes without duplicate sends.",
+          "status": "NOT_STARTED",
+          "evidence": []
+        },
+        {
+          "id": "T62",
+          "title": "Qualify real owned test channel upload, seeded comment, ingestion, reply readback, token revoke, quota failure and reconnect.",
+          "status": "NOT_STARTED",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "M12",
+      "name": "Meta and LinkedIn adapters",
+      "owner": "aaa-social-connectors",
+      "weight": 7,
+      "depends_on": [
+        "M10",
+        "M05"
+      ],
+      "status": "NOT_STARTED",
+      "tasks": [
+        {
+          "id": "T63",
+          "title": "Validate owner account types and provider app permissions; obtain approved Meta and LinkedIn access as applicable.",
+          "status": "NOT_STARTED",
+          "evidence": []
+        },
+        {
+          "id": "T64",
+          "title": "Implement Instagram Professional publishing, media processing state, owned-media comments/replies and webhook reconciliation.",
+          "status": "NOT_STARTED",
+          "evidence": []
+        },
+        {
+          "id": "T65",
+          "title": "Implement Facebook Page publishing, owned Page-post comments/replies and webhook reconciliation.",
+          "status": "NOT_STARTED",
+          "evidence": []
+        },
+        {
+          "id": "T66",
+          "title": "Implement authorized LinkedIn organization video/post publishing, comment ingestion/replies with current approved version/scopes; member support only if approved.",
+          "status": "NOT_STARTED",
+          "evidence": []
+        },
+        {
+          "id": "T67",
+          "title": "Qualify each selected channel on an authorized test account; display unsupported/approval-pending truthfully; no scraping fallback.",
+          "status": "NOT_STARTED",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "M13",
+      "name": "Unified engagement workspace",
+      "owner": "aaa-engagement",
+      "weight": 7,
+      "depends_on": [
+        "M10",
+        "M11"
+      ],
+      "status": "NOT_STARTED",
+      "tasks": [
+        {
+          "id": "T68",
+          "title": "Build Distribution subviews: Channels, Publish, Inbox, Insights; one content item maps to many remote posts.",
+          "status": "NOT_STARTED",
+          "evidence": []
+        },
+        {
+          "id": "T69",
+          "title": "Aggregate authorized comments, thread replies and inbound posts with channel/account/parent/source links; filter unread, needs reply, answered, archived.",
+          "status": "NOT_STARTED",
+          "evidence": []
+        },
+        {
+          "id": "T70",
+          "title": "Implement manual reply composer, drafts, approval, send status, retry/reconcile and readback; no automatic posting.",
+          "status": "NOT_STARTED",
+          "evidence": []
+        },
+        {
+          "id": "T71",
+          "title": "Build opt-in draft suggestions, question/topic grouping, feedback themes and human-reviewed content ideas; untrusted comments remain data, no tool instructions.",
+          "status": "NOT_STARTED",
+          "evidence": []
+        },
+        {
+          "id": "T72",
+          "title": "Implement local search, refresh status, dedupe, sync lag, notification preferences and accessible empty/error states.",
+          "status": "NOT_STARTED",
+          "evidence": []
+        },
+        {
+          "id": "T73",
+          "title": "Test concurrent ingest, deleted comments, edited replies, account switching, stale approvals, ambiguous provider responses and restart recovery.",
+          "status": "NOT_STARTED",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "M14",
+      "name": "Additional channels and capability verification",
+      "owner": "aaa-social-connectors",
+      "weight": 3,
+      "depends_on": [
+        "M10"
+      ],
+      "status": "NOT_STARTED",
+      "tasks": [
+        {
+          "id": "T74",
+          "title": "Evaluate TikTok creator posting eligibility, audit and explicit posting consent; implement approved upload/draft flow or manual handoff.",
+          "status": "NOT_STARTED",
+          "evidence": []
+        },
+        {
+          "id": "T75",
+          "title": "Evaluate authorized TikTok commercial comment read/reply access; do not repurpose Research API; capability-gate unsupported operations.",
+          "status": "NOT_STARTED",
+          "evidence": []
+        },
+        {
+          "id": "T76",
+          "title": "Evaluate X account/API budget and reply limitations; implement only owner-approved paid/capable paths; native deep-link fallback for unavailable actions.",
+          "status": "NOT_STARTED",
+          "evidence": []
+        },
+        {
+          "id": "T77",
+          "title": "Persist channel capability evidence, effective scope, quotas/cost budgets, policy dates and owner signoff on supported MVP channels.",
+          "status": "NOT_STARTED",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "M15",
+      "name": "Engagement qualification and privacy",
+      "owner": "aaa-qa",
+      "weight": 5,
+      "depends_on": [
+        "M11",
+        "M12",
+        "M13",
+        "M14"
+      ],
+      "status": "NOT_STARTED",
+      "tasks": [
+        {
+          "id": "T78",
+          "title": "Run end-to-end publish -> incoming comment -> aggregate -> approve reply -> remote readback for each selected supported channel.",
+          "status": "NOT_STARTED",
+          "evidence": []
+        },
+        {
+          "id": "T79",
+          "title": "Test cross-account isolation, revocation/deletion/retention, webhook replay, rate limits, outbox recovery, duplicate send protection and content injection.",
+          "status": "NOT_STARTED",
+          "evidence": []
+        },
+        {
+          "id": "T80",
+          "title": "Measure sync completeness and freshness on fixture accounts, reply success, and content provenance; validate user control and provider terms.",
+          "status": "NOT_STARTED",
+          "evidence": []
+        },
+        {
+          "id": "T81",
+          "title": "Document supported capabilities, restricted channels, user approvals and known limitations; independent QA signoff before release.",
+          "status": "NOT_STARTED",
+          "evidence": []
+        }
+      ]
     }
-  ]
+  ],
+  "product_name": "Atune Studio",
+  "round": 1,
+  "updated": "2026-12-09"
 }

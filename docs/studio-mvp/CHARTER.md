@@ -1,4 +1,4 @@
-# Attuned Studio — prototype-to-MVP charter
+# Atune Studio — prototype-to-MVP charter
 Baseline: 34c9f01b6cbe5b90a4e75d68687d852d24573382 (MOB Recorder 0.1.0, 2026-11-19). Planning date 2026-12-09. This is a planning-only branch; original source and main are protected. Product rename, supported OS, scope and release approval remain owner decisions.
 
 ## MVP contract
@@ -28,3 +28,7 @@ See milestones.json (52 tasks, 10 milestone weights sum to 100). For each milest
 
 ## Handoff
 Source: claude/quirky-pasteur-cpog96 @ 34c9f01b6cbe5b90a4e75d68687d852d24573382; program branch: studio/mvp-program-20261209. Next: M00 scope/fixture baseline and M01 security/release policy review after M00. Re-read ADR-009 and this charter; no main merge. All runtime work pending independent gate evidence.
+
+
+## Owner scope amendment — 2026-12-09
+The product name is **Atune Studio**. The owner expands Distribution to include authorized social publishing, inbound content/comment aggregation, threaded reply, and audience feedback insights. This section supersedes previous R2-only MVP scope and ADR-009 direct-publishing deferral for the selected channels. Existing internal app name and source folder paths remain unchanged until coordinated release migration (CI/artifacts/identity/storage compatibility). Original ADR preserved as historical evidence. See SOCIAL-STRATEGY.md for three reviews and provider research. M10–M15 extend the original plan; M08/M09 now depend on social qualification. Full release requires selected supported channels validated; restricted channels must be transparent and owner-approved, not falsely reported complete. No automatic public replies; user reviews and approves each outbound action. Brand rename task includes package/display/UI/installer/artifacts/docs, preserving appId/storage compatibility unless separately migrated.

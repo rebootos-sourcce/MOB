@@ -12,3 +12,9 @@
 - **aaa-release** — DevOps and release engineer; M09; CI guard with security/QA. Build provenance, clean-machine validation, signing, rollback. No public release, tag or production mutation absent explicit owner approval.
 
 Agent definitions are project files, not live autonomous processes. QA approves only independently tested changes. Shared files require orchestration. No publication or deploy without approval.
+
+## Social expansion (Atune Studio)
+- **aaa-social-core** — Social platform architecture and account security; M10.
+- **aaa-youtube** — YouTube adapter and live qualification; M11.
+- **aaa-social-connectors** — Meta, LinkedIn, TikTok and X adapter engineering; M12/M14.
+- **aaa-engagement** — Unified inbox, reply workflow and feedback intelligence; M13.
