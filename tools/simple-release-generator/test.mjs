@@ -274,7 +274,7 @@ check('four chapter navigation links',(html.match(/class="chapter-link" href="#c
 check('four mobile compass segments',(html.match(/<span class="compass-bar(?: is-active)?"/g)||[]).length===4);
 check('mobile-only and print-hidden compass',compassCSS.includes('.reading-compass{display:none}')&&compassCSS.includes('.reading-compass{position:fixed;')&&compassCSS.includes('@media print{.reading-compass{display:none!important}}'));
 check('unmarked channels retain zero',chapterNodes[1].count.textContent==='0/50'&&chapterNodes[1].fill.style.width==='0%');
-check('manually marked channel shows count and fill',chapterNodes[0].count.textContent==='12/50'&&chapterNodes[0].fill.style.width==='24%'&&chapterNodes[0].attributes['aria-label'].includes('12 of 50'));
+check('manual count remains internal while owner-approved chapter label stays uncluttered',chapterNodes[0].count.textContent==='12/50'&&chapterNodes[0].fill.style.width==='24%'&&chapterNodes[0].attributes['aria-label']==='Release left'&&html.includes('<section class="panel practice-progress" aria-labelledby="progress-title" hidden inert>'));
 const top=[120,900,1700,2500];
 function cssClasses(){const state=new Set();return {add:k=>state.add(k),remove:k=>state.delete(k),toggle:(k,on)=>on?state.add(k):state.delete(k),contains:k=>state.has(k)}}
 const sections=Array.from({length:4},(_,i)=>{const section={getBoundingClientRect:()=>({top:top[i]}),querySelectorAll:()=>section.lines};section.lines=Array.from({length:50},(_,j)=>({classList:cssClasses(),attrs:{},setAttribute(k,v){this.attrs[k]=v},removeAttribute(k){delete this.attrs[k]},getBoundingClientRect(){return {top:top[i]+120+j*20}}}));return section});
