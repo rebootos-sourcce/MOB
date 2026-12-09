@@ -333,5 +333,45 @@ g('=== R021 executive response planning and process feedback ===');
  ok(!Object.prototype.hasOwnProperty.call(route({text:'Hello.',recoveryReady:false}),'dialogue'),'legacy path unchanged');
 }
 
+g('=== R022 executive planning across compound turns and local routes ===');
+{
+ const common={consent:'yes',on:true,recoveryReady:true,move:'listen'};
+ const r=(text,more={})=>srcConversationRoute('journal',text,{facts:{...common,text,...more}});
+ const cases=[
+ ['I had a difficult afternoon. I want to discuss what upset me.','story'],
+ ['I had a bad day, and I want to talk about it.','story'],
+ ['I had a difficult day; can we discuss it?','story'],
+ ['I was tired. Could we explore that?','story'],
+ ['I wanted to rest, but I would like to talk about this.','story'],
+ ['I told my friend that I want to discuss this.','unspecified'],
+ ['My colleague said, "I want to discuss this."','unspecified'],
+ ['I do not want to talk about this.','unspecified'],
+ ['I wanted to discuss this yesterday.','unspecified'],
+ ['I am concerned about tomorrow.','unspecified']
+ ];
+ cases.forEach(([text,goal])=>{const p=r(text).dialogue;ok(p.goal===goal&&(goal!=='story'||p.reason==='invite_event')&&!p.bodyQuestionAllowed,'compound goal: '+text);});
+ const p=r('I want to discuss the disagreement, not physical sensations.',{eventKnown:true}).dialogue;
+ ok(p.eventKnown&&p.bodyDeclined,'setup verified event and declined body');
+ const invalidated=r('There is more to say.',{dialogue:p,eventKnown:false}).dialogue;
+ ok(!invalidated.eventKnown&&invalidated.reason==='invite_event'&&invalidated.bodyDeclined,'host invalidation clears stale event only');
+ const shifted=r('New topic.',{dialogue:p,act:'shift'}).dialogue;
+ ok(shifted.goal==='unspecified'&&!shifted.eventKnown&&!shifted.bodyDeclined,'explicit shift clears prior subject state');
+ const shiftedIntent=r('New topic.',{dialogue:p,intent:'shift'}).dialogue;
+ ok(shiftedIntent.goal==='unspecified'&&!shiftedIntent.eventKnown&&!shiftedIntent.bodyDeclined,'explicit shift intent clears state');
+ const malformed=r('Something else.',{dialogue:{goal:'story',eventKnown:true,bodyDeclined:true,version:'unknown'}}).dialogue;
+ ok(malformed.goal==='unspecified'&&!malformed.eventKnown&&!malformed.bodyDeclined,'unknown prior plan version does not carry state');
+ for(const boundary of [{on:false},{consent:'no'},{capped:true},{safe:true},{quiet:true}]){
+  const input={recoveryReady:false,dialogueLocal:true,dialogue:p,...boundary};
+  const planned=r('I want to discuss this.',input);
+  const legacy=r('I want to discuss this.',{...input,dialogueLocal:false});
+  const {dialogue,...fields}=planned;
+  ok(!!dialogue&&JSON.stringify(fields)===JSON.stringify(legacy)&&!planned.modelEligible,'local plan preserves transport gate: '+JSON.stringify(boundary));
+  if(boundary.safe||boundary.quiet)ok(dialogue&&!dialogue.questionAllowed&&!dialogue.bodyQuestionAllowed,'local safety/quiet boundary retained');
+ }
+ const local=r('I want to discuss this.',{recoveryReady:false,dialogueLocal:true,on:false});
+ ok(local.dialogue?.move==='explore'&&local.dialogue?.reason==='invite_event','offline story plan available without a provider');
+ ok(!Object.prototype.hasOwnProperty.call(r('I want to discuss this.',{recoveryReady:false,on:false}),'dialogue'),'legacy callers unchanged without opt in');
+}
+
 console.log('\n===== '+P+' passed, '+F+' failed =====');
 process.exit(F?1:0);
