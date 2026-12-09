@@ -155,6 +155,29 @@ try{
     const nodes=accessibility.nodes||[];
     const chapterNames=nodes.filter(n=>n.role?.value==='link').map(n=>String(n.name?.value||'').toLowerCase());
     check('four distinct chapters have accessible names', ['release left','release right','reframe left','reframe right'].every(t=>chapterNames.includes(t)));
+    if(packaged){
+      // Actual keyboard dispatch in Chromium; DOM.focus alone is not proof
+      // that Tab/Enter operate the owner-approved four chapter links.
+      const keyboardStart=await evalPage(function(){
+        const links=[...document.querySelectorAll('.chapter-links a')];
+        links[0].focus({preventScroll:true});
+        return document.activeElement===links[0]&&links.length===4;
+      });
+      check('first chapter can receive keyboard focus',keyboardStart);
+      await send('Input.dispatchKeyEvent',{type:'rawKeyDown',key:'Tab',code:'Tab',windowsVirtualKeyCode:9});
+      await send('Input.dispatchKeyEvent',{type:'keyUp',key:'Tab',code:'Tab',windowsVirtualKeyCode:9});
+      const keyboardNext=await evalPage(function(){
+        const links=[...document.querySelectorAll('.chapter-links a')];
+        return {second:document.activeElement===links[1],
+          focusVisible:document.activeElement?.matches(':focus-visible')||false};
+      });
+      check('real Tab moves to chapter 02 R with visible focus',keyboardNext.second&&keyboardNext.focusVisible);
+      await send('Input.dispatchKeyEvent',{type:'rawKeyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
+      await send('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
+      const keyboardJump=await evalPage(function(){return location.hash==='#channel-1'});
+      check('real Enter activates chapter 02 R in same document',keyboardJump);
+      await evalPage(function(){history.replaceState(null,'',location.pathname);window.scrollTo(0,0);return true});
+    }
     const editorial=await evalPage(function(){
       const visible=e=>!!e&&e.getClientRects().length>0&&getComputedStyle(e).visibility!=='hidden';
       return {chapters:[...document.querySelectorAll('.chapter-heading>span:first-child')].map(e=>e.textContent),
