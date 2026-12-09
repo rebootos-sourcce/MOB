@@ -83,6 +83,12 @@
               "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48386552838",
               "commitPrefix": "424c9ca",
               "notes": "Automated verification only; does not equal independent acceptance."
+            },
+            {
+              "kind": "draft_review_pr",
+              "round": 36,
+              "reference": "https://github.com/rebootos-sourcce/MOB/pull/285",
+              "notes": "Draft PR #285 open against pinned recorder branch, not main. Unmerged, review only. 144 changed files at opening scoped to recorder, workers, Studio docs/agents/workflows/scripts; unrelated root preserved. Independent acceptance not yet supplied."
             }
           ]
         }
@@ -140,8 +146,18 @@
         {
           "id": "T06",
           "title": "Audit dependency versions, update supported Electron/toolchain with lockfile and regressions; triage all advisories and document exceptions.",
-          "status": "NOT_STARTED",
-          "evidence": []
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "read_only_dependency_audit",
+              "round": 36,
+              "paths": [
+                "recorder/scripts/dependency-audit.cjs",
+                ".github/workflows/studio-dependency-audit.yml"
+              ],
+              "notes": "Lockfile-based runtime/full vulnerability reports, CycloneDX SBOM and evidence artifact, fail on unaccepted high/critical runtime findings. No auto upgrade or accepted exceptions; audit results and dependency remediation pending. Release signing, installer qualification and reproducibility remain."
+            }
+          ]
         },
         {
           "id": "T07",
@@ -279,6 +295,18 @@
                 "recorder/test/final-video.test.js"
               ],
               "notes": "Same-volume staged encode, fsync and exclusive link publication; collisions and canceled save retain raw, fallback uses same safe path; orphan scan excludes symlinks/empty or undecodable media. Unsupported hard-link volumes fail closed; explicit recovery UI and Windows/hardware tests remain. CI pending."
+            },
+            {
+              "kind": "github_ci",
+              "round": 36,
+              "result": "Isolated verification PASS; not independent acceptance",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48395454775"
+            },
+            {
+              "kind": "github_ci",
+              "round": 36,
+              "result": "Isolated verification PASS; not independent acceptance",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48396007911"
             }
           ]
         },
@@ -321,6 +349,18 @@
                 "recorder/test/final-video.test.js"
               ],
               "notes": "Same-volume staged encode, fsync and exclusive link publication; collisions and canceled save retain raw, fallback uses same safe path; orphan scan excludes symlinks/empty or undecodable media. Unsupported hard-link volumes fail closed; explicit recovery UI and Windows/hardware tests remain. CI pending."
+            },
+            {
+              "kind": "github_ci",
+              "round": 36,
+              "result": "Isolated verification PASS; not independent acceptance",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48395454775"
+            },
+            {
+              "kind": "github_ci",
+              "round": 36,
+              "result": "Isolated verification PASS; not independent acceptance",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48396007911"
             }
           ]
         }
@@ -435,6 +475,18 @@
                 "recorder/test/import-metadata.test.js"
               ],
               "notes": "Strict bundle version/row limits, allowlisted actual columns and values, transaction, parent-first order, cross-recording FK verification, no imported file access or cloud URLs. Import is metadata only; user-controlled relink workflow remains. CI pending."
+            },
+            {
+              "kind": "github_ci",
+              "round": 36,
+              "result": "Isolated verification PASS; not independent acceptance",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48395454775"
+            },
+            {
+              "kind": "github_ci",
+              "round": 36,
+              "result": "Isolated verification PASS; not independent acceptance",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48396007911"
             }
           ]
         },
@@ -725,6 +777,12 @@
                 "recorder/scripts/whisper-compare.cjs",
                 ".github/workflows/studio-whisper-qualification.yml"
               ]
+            },
+            {
+              "kind": "github_ci",
+              "round": 36,
+              "result": "Isolated verification PASS; not independent acceptance",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48395747179"
             }
           ]
         },
@@ -771,6 +829,12 @@
                 ".github/workflows/studio-whisper-qualification.yml"
               ],
               "notes": "FFmpeg Node-side mono 16kHz Float32 input, bounded duration, abortable decode, ESM import and v2 quantized flag. Separate real public-model qualification on synthetic espeak-ng speech with WER, timestamp validity and cache-only replay; runs pending. No measured human WER/timestamp error or physical hardware performance yet."
+            },
+            {
+              "kind": "github_ci",
+              "round": 36,
+              "result": "Isolated verification PASS; not independent acceptance",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48395747179"
             }
           ]
         },
@@ -809,6 +873,12 @@
                 "recorder/scripts/whisper-compare.cjs",
                 ".github/workflows/studio-whisper-qualification.yml"
               ]
+            },
+            {
+              "kind": "github_ci",
+              "round": 36,
+              "result": "Isolated verification PASS; not independent acceptance",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48395747179"
             }
           ]
         },
@@ -1012,7 +1082,7 @@
         "M07",
         "M15"
       ],
-      "status": "NOT_STARTED",
+      "status": "IN_PROGRESS",
       "tasks": [
         {
           "id": "T44",
@@ -1029,8 +1099,18 @@
         {
           "id": "T46",
           "title": "Add CI for workstream branches/PRs, deterministic worker install and fixture/full-pipeline gates, publish disabled for validation.",
-          "status": "NOT_STARTED",
-          "evidence": []
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "read_only_dependency_audit",
+              "round": 36,
+              "paths": [
+                "recorder/scripts/dependency-audit.cjs",
+                ".github/workflows/studio-dependency-audit.yml"
+              ],
+              "notes": "Lockfile-based runtime/full vulnerability reports, CycloneDX SBOM and evidence artifact, fail on unaccepted high/critical runtime findings. No auto upgrade or accepted exceptions; audit results and dependency remediation pending. Release signing, installer qualification and reproducibility remain."
+            }
+          ]
         },
         {
           "id": "T47",
@@ -1055,13 +1135,23 @@
         "M08",
         "M15"
       ],
-      "status": "NOT_STARTED",
+      "status": "IN_PROGRESS",
       "tasks": [
         {
           "id": "T49",
           "title": "Generate reproducible versioned Windows artifact, checksum, SBOM, installer/portable decision, code signing or explicitly approved private pilot exception.",
-          "status": "NOT_STARTED",
-          "evidence": []
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "read_only_dependency_audit",
+              "round": 36,
+              "paths": [
+                "recorder/scripts/dependency-audit.cjs",
+                ".github/workflows/studio-dependency-audit.yml"
+              ],
+              "notes": "Lockfile-based runtime/full vulnerability reports, CycloneDX SBOM and evidence artifact, fail on unaccepted high/critical runtime findings. No auto upgrade or accepted exceptions; audit results and dependency remediation pending. Release signing, installer qualification and reproducibility remain."
+            }
+          ]
         },
         {
           "id": "T50",
@@ -1554,6 +1644,12 @@
                 "recorder/test/feedback-insights.test.js"
               ],
               "notes": "Explicit local analysis action, connected-owner scope, bounded sample, lexical questions/requests/issues/thanks and recurring terms with source provenance and human-reviewed prompts. No AI suggestion or sentiment inference, no external calls. CI and visual QA pending."
+            },
+            {
+              "kind": "github_ci",
+              "round": 36,
+              "result": "Isolated verification PASS; not independent acceptance",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48395167778"
             }
           ]
         },
@@ -1693,78 +1789,104 @@
     }
   ],
   "product_name": "Atune Studio",
-  "round": 35,
+  "round": 36,
   "updated": "2026-12-09",
   "lastCiObservation": [
     {
-      "id": 48392744313,
-      "sha": "9d59a96",
+      "id": 48396429744,
+      "sha": "020471f8df98f6517bff19ce1fd7a3c0a87881ef",
       "status": "in_progress",
       "conclusion": null,
-      "name": "Build Atune Studio (Windows verification)"
+      "name": "Build Atune Studio (Windows verification)",
+      "url": "https://github.com/rebootos-sourcce/MOB/actions/runs/48396429744"
     },
     {
-      "id": 48392744082,
-      "sha": "9d59a96",
+      "id": 48396429787,
+      "sha": "020471f8df98f6517bff19ce1fd7a3c0a87881ef",
       "status": "completed",
       "conclusion": "success",
-      "name": "Atune Studio isolated verification"
+      "name": "Atune Studio isolated verification",
+      "url": "https://github.com/rebootos-sourcce/MOB/actions/runs/48396429787"
     },
     {
-      "id": 48392613696,
-      "sha": "90e6a89",
+      "id": 48396232125,
+      "sha": "2cde0f0a2c12dddcf5d72b5eda2d05ec71b4bffc",
+      "status": "in_progress",
+      "conclusion": null,
+      "name": "Build Atune Studio (Windows verification)",
+      "url": "https://github.com/rebootos-sourcce/MOB/actions/runs/48396232125"
+    },
+    {
+      "id": 48396232163,
+      "sha": "2cde0f0a2c12dddcf5d72b5eda2d05ec71b4bffc",
+      "status": "completed",
+      "conclusion": "success",
+      "name": "Atune Studio isolated verification",
+      "url": "https://github.com/rebootos-sourcce/MOB/actions/runs/48396232163"
+    },
+    {
+      "id": 48396232072,
+      "sha": "2cde0f0a2c12dddcf5d72b5eda2d05ec71b4bffc",
+      "status": "in_progress",
+      "conclusion": null,
+      "name": "Atune Studio real Whisper qualification",
+      "url": "https://github.com/rebootos-sourcce/MOB/actions/runs/48396232072"
+    },
+    {
+      "id": 48396008006,
+      "sha": "a944fc8452fd87089cf9d4deeafcef05faf4b9ec",
+      "status": "in_progress",
+      "conclusion": null,
+      "name": "Build Atune Studio (Windows verification)",
+      "url": "https://github.com/rebootos-sourcce/MOB/actions/runs/48396008006"
+    },
+    {
+      "id": 48396007911,
+      "sha": "a944fc8452fd87089cf9d4deeafcef05faf4b9ec",
+      "status": "completed",
+      "conclusion": "success",
+      "name": "Atune Studio isolated verification",
+      "url": "https://github.com/rebootos-sourcce/MOB/actions/runs/48396007911"
+    },
+    {
+      "id": 48395747112,
+      "sha": "fff814b4eba2ad6e651fa94af8019b576b886087",
       "status": "completed",
       "conclusion": "failure",
-      "name": "Atune Studio isolated verification"
+      "name": "Atune Studio real Whisper qualification",
+      "url": "https://github.com/rebootos-sourcce/MOB/actions/runs/48395747112"
     },
     {
-      "id": 48392613564,
-      "sha": "90e6a89",
-      "status": "completed",
-      "conclusion": "failure",
-      "name": "Build Atune Studio (Windows verification)"
-    },
-    {
-      "id": 48392402139,
-      "sha": "ade1d1b",
-      "status": "completed",
-      "conclusion": "failure",
-      "name": "Atune Studio isolated verification"
-    },
-    {
-      "id": 48392401975,
-      "sha": "ade1d1b",
-      "status": "completed",
-      "conclusion": "failure",
-      "name": "Build Atune Studio (Windows verification)"
-    },
-    {
-      "id": 48392118853,
-      "sha": "ea3398e",
+      "id": 48395747179,
+      "sha": "fff814b4eba2ad6e651fa94af8019b576b886087",
       "status": "completed",
       "conclusion": "success",
-      "name": "Atune Studio isolated verification"
+      "name": "Atune Studio isolated verification",
+      "url": "https://github.com/rebootos-sourcce/MOB/actions/runs/48395747179"
     },
     {
-      "id": 48392118801,
-      "sha": "ea3398e",
+      "id": 48395746832,
+      "sha": "fff814b4eba2ad6e651fa94af8019b576b886087",
       "status": "completed",
       "conclusion": "success",
-      "name": "Build Atune Studio (Windows verification)"
+      "name": "Build Atune Studio (Windows verification)",
+      "url": "https://github.com/rebootos-sourcce/MOB/actions/runs/48395746832"
     },
     {
-      "id": 48391850779,
-      "sha": "bb964f5",
+      "id": 48395454775,
+      "sha": "766e5ac875c60ac07ac75326945aa0b067187204",
       "status": "completed",
       "conclusion": "success",
-      "name": "Atune Studio isolated verification"
+      "name": "Atune Studio isolated verification",
+      "url": "https://github.com/rebootos-sourcce/MOB/actions/runs/48395454775"
     },
     {
-      "id": 48391850803,
-      "sha": "bb964f5",
+      "id": 48395454853,
+      "sha": "766e5ac875c60ac07ac75326945aa0b067187204",
       "status": "completed",
       "conclusion": "success",
-      "name": "Build Atune Studio (Windows verification)"
+      "name": "Build Atune Studio (Windows verification)",
+      "url": "https://github.com/rebootos-sourcce/MOB/actions/runs/48395454853"
     }
   ]
 }
