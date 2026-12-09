@@ -264,3 +264,12 @@ assert.match(laterAffirmed.practice.sections[0].statements[31],/\bterrified\b/i)
 const trimmed=box.ATUNED_OFFLINE.generate('I am worried about running out of money, but I am not terrified.',box.ATUNED);
 assert.doesNotMatch(trimmed.practice.sections[0].statements.join(' '),/not terrified/i);
 console.log(JSON.stringify({fixtures:50,providerCalls:0,structuralOnly:true}));
+// The branch-isolated GitHub Actions job already runs this file with Node 22.
+// Expand its proof to the actual committed full standalone mock regression
+// rather than reporting the route-only fixture as a complete native suite.
+// This suite injects mock providers and makes no billable provider calls.
+if(process.env.GITHUB_ACTIONS==='true'){
+ await import('./test.mjs');
+ console.log(JSON.stringify({nativeFullStandaloneRegressionExecuted:true,modelProvider:'mock-only'}));
+}
+
