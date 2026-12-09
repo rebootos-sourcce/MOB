@@ -186,7 +186,7 @@ check('legacy library migrates on explicit save only',legacyNext.revision===2&&l
 raw='broken-json';assert.throws(()=>lib.save(doc,[0,0,0,0]));check('corrupt library not silently overwritten',raw==='broken-json');
 raw=null;for(let i=0;i<20;i++)lib.save(doc,[0,0,0,0]);assert.throws(()=>lib.save(doc,[0,0,0,0]));check('record limit enforced',lib.list().length===20);
 check('explicit save and resume interface present',html.includes('id="save-practice"')&&html.includes('id="library-open"')&&html.includes('function openRecord('));
-check('saved JSON import is bounded and validated',html.includes('file.size>500000')&&html.includes('C.portableArtifact(JSON.parse(await file.text()))'));
+check('saved JSON import is bounded and validated',html.includes('file.size>500000')&&html.includes('const contents=await file.text()')&&html.includes('C.portableArtifact(JSON.parse(contents))')&&html.includes('version!==libraryImportVersion||run!==epoch'));
 check('practice progress is not inferred from scrolling',!html.slice(html.indexOf('function updateReadingState()')).includes('library().save'));
 
 
