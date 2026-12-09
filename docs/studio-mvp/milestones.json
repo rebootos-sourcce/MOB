@@ -487,6 +487,12 @@
               "round": 36,
               "result": "Isolated verification PASS; not independent acceptance",
               "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48396007911"
+            },
+            {
+              "kind": "github_ci",
+              "round": 37,
+              "result": "R035 isolated verification PASS",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48396429787"
             }
           ]
         },
@@ -783,6 +789,15 @@
               "round": 36,
               "result": "Isolated verification PASS; not independent acceptance",
               "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48395747179"
+            },
+            {
+              "kind": "real_whisper_candidate_comparison",
+              "round": 37,
+              "result": "Comparison job PASS; Small candidate meets all fixed synthetic gates; original Base accuracy gate still fails; no production model switch.",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48396232072",
+              "paths": [
+                "docs/studio-mvp/whisper-comparison-evidence.json"
+              ]
             }
           ]
         },
@@ -879,6 +894,15 @@
               "round": 36,
               "result": "Isolated verification PASS; not independent acceptance",
               "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48395747179"
+            },
+            {
+              "kind": "real_whisper_candidate_comparison",
+              "round": 37,
+              "result": "Comparison job PASS; Small candidate meets all fixed synthetic gates; original Base accuracy gate still fails; no production model switch.",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48396232072",
+              "paths": [
+                "docs/studio-mvp/whisper-comparison-evidence.json"
+              ]
             }
           ]
         },
@@ -1789,9 +1813,33 @@
     }
   ],
   "product_name": "Atune Studio",
-  "round": 36,
+  "round": 37,
   "updated": "2026-12-09",
   "lastCiObservation": [
+    {
+      "id": 48396703158,
+      "sha": "a26d4c5c23f29e1872562912174a16fe5dce649c",
+      "status": "in_progress",
+      "conclusion": null,
+      "name": "Build Atune Studio (Windows verification)",
+      "url": "https://github.com/rebootos-sourcce/MOB/actions/runs/48396703158"
+    },
+    {
+      "id": 48396703257,
+      "sha": "a26d4c5c23f29e1872562912174a16fe5dce649c",
+      "status": "completed",
+      "conclusion": "failure",
+      "name": "Atune Studio dependency qualification",
+      "url": "https://github.com/rebootos-sourcce/MOB/actions/runs/48396703257"
+    },
+    {
+      "id": 48396703358,
+      "sha": "a26d4c5c23f29e1872562912174a16fe5dce649c",
+      "status": "completed",
+      "conclusion": "success",
+      "name": "Atune Studio isolated verification",
+      "url": "https://github.com/rebootos-sourcce/MOB/actions/runs/48396703358"
+    },
     {
       "id": 48396429744,
       "sha": "020471f8df98f6517bff19ce1fd7a3c0a87881ef",
@@ -1827,8 +1875,8 @@
     {
       "id": 48396232072,
       "sha": "2cde0f0a2c12dddcf5d72b5eda2d05ec71b4bffc",
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "failure",
       "name": "Atune Studio real Whisper qualification",
       "url": "https://github.com/rebootos-sourcce/MOB/actions/runs/48396232072"
     },
@@ -1863,30 +1911,6 @@
       "conclusion": "success",
       "name": "Atune Studio isolated verification",
       "url": "https://github.com/rebootos-sourcce/MOB/actions/runs/48395747179"
-    },
-    {
-      "id": 48395746832,
-      "sha": "fff814b4eba2ad6e651fa94af8019b576b886087",
-      "status": "completed",
-      "conclusion": "success",
-      "name": "Build Atune Studio (Windows verification)",
-      "url": "https://github.com/rebootos-sourcce/MOB/actions/runs/48395746832"
-    },
-    {
-      "id": 48395454775,
-      "sha": "766e5ac875c60ac07ac75326945aa0b067187204",
-      "status": "completed",
-      "conclusion": "success",
-      "name": "Atune Studio isolated verification",
-      "url": "https://github.com/rebootos-sourcce/MOB/actions/runs/48395454775"
-    },
-    {
-      "id": 48395454853,
-      "sha": "766e5ac875c60ac07ac75326945aa0b067187204",
-      "status": "completed",
-      "conclusion": "success",
-      "name": "Build Atune Studio (Windows verification)",
-      "url": "https://github.com/rebootos-sourcce/MOB/actions/runs/48395454853"
     }
   ]
 }

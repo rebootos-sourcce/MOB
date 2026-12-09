@@ -1,6 +1,6 @@
 # Atune Studio — DevOps board
 
-Round 036 · 2026-12-09 · Baseline `34c9f01b6cbe5b90a4e75d68687d852d24573382`
+Round 037 · 2026-12-09 · Baseline `34c9f01b6cbe5b90a4e75d68687d852d24573382`
 
 | ID | Milestone | Owner | Accepted | Active | Blocked | Weight | Status |
 |---|---|---|---:|---:|---:|---:|---|
@@ -21,4 +21,4 @@ Round 036 · 2026-12-09 · Baseline `34c9f01b6cbe5b90a4e75d68687d852d24573382`
 | M14 | Additional channels and capability verification | aaa-social-connectors | 0/4 | 0 | 0 | 3% | NOT_STARTED |
 | M15 | Engagement qualification and privacy | aaa-qa | 0/4 | 0 | 0 | 5% | NOT_STARTED |
 
-Accepted 0/81; active 44; explicit blocked 1. [Draft review PR #285](https://github.com/rebootos-sourcce/MOB/pull/285) (unmerged, original recorder branch target, not main). R034 isolated CI passed; R032 actual Whisper 22.2% WER failed accuracy target, cache replay and timestamp shape passed. Current candidate comparison, R035 and R036 verification pending unless updated in subsequent CI. Dependency audit/SBOM workflow added; no automatic exceptions. No live account, deployment, merge or public release. Owner scope and independent acceptance still required.
+Accepted 0/81; active 44; explicit blocked 1. [Draft review PR #285](https://github.com/rebootos-sourcce/MOB/pull/285) remains unmerged. R035 isolated verification passed. Real Whisper candidate comparison passed: Small quantized 0/33 word errors on three synthetic sentences; Base 2/33 aggregate, original 2/9 failed per-case gate. Default unchanged. Dependency audit and latest CI pending at last observation; no acceptance or release. Next: audit and compare offline/human speech, controlled account integration, relink and hardware, independent QA and owner scope.

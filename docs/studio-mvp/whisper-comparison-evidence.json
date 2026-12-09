@@ -1,0 +1,74 @@
+{
+  "source": "https://github.com/rebootos-sourcce/MOB/actions/runs/48396232072",
+  "comparisonJob": 148633267059,
+  "fixture": "three fixed synthetic espeak-ng sentences; 33 reference words",
+  "perCaseWerThreshold": 0.15,
+  "aggregateWerThreshold": 0.15,
+  "candidates": [
+    {
+      "model": "Xenova/whisper-base.en",
+      "quantized": true,
+      "loadMs": 2100,
+      "errors": 2,
+      "words": 33,
+      "caseWer": [
+        0.2222222222222222,
+        0,
+        0
+      ],
+      "inferenceMs": [
+        2158,
+        2123,
+        2150
+      ],
+      "timesValid": true,
+      "meetsSyntheticGate": false
+    },
+    {
+      "model": "Xenova/whisper-base.en",
+      "quantized": false,
+      "loadMs": 4452,
+      "errors": 2,
+      "words": 33,
+      "caseWer": [
+        0.2222222222222222,
+        0,
+        0
+      ],
+      "inferenceMs": [
+        2031,
+        2244,
+        2166
+      ],
+      "timesValid": true,
+      "meetsSyntheticGate": false
+    },
+    {
+      "model": "Xenova/whisper-small.en",
+      "quantized": true,
+      "loadMs": 3952,
+      "errors": 0,
+      "words": 33,
+      "caseWer": [
+        0,
+        0,
+        0
+      ],
+      "inferenceMs": [
+        5317,
+        5373,
+        5774
+      ],
+      "timesValid": true,
+      "meetsSyntheticGate": true
+    }
+  ],
+  "candidateRecommendedForNextQualification": "Xenova/whisper-small.en quantized",
+  "productionDefaultChanged": false,
+  "limitations": [
+    "Synthetic speech is not representative human-speech accuracy.",
+    "Timestamps validated for shape, not alignment against ground truth.",
+    "Comparison job passed, full workflow failed original Base gate.",
+    "Small requires representative human speech, offline replay, device memory and latency qualification."
+  ]
+}
