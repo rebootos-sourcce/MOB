@@ -422,6 +422,17 @@
                 "recorder/src/main/capture-qualification.js",
                 "docs/studio-mvp/capture-benchmark-evidence.json"
               ]
+            },
+            {
+              "kind": "synthetic_capture_measurement",
+              "round": 62,
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48405445887",
+              "result": "PASS synthetic 60s, 1800 decoded frames, 22.666ms endpoint skew, 4270ms finalize; actual 1024x768; no hardware/drift/drop acceptance.",
+              "paths": [
+                ".github/workflows/studio-capture-benchmark.yml",
+                "recorder/src/main/capture-qualification.js",
+                "docs/studio-mvp/capture-benchmark-evidence.json"
+              ]
             }
           ]
         },
@@ -1477,6 +1488,12 @@
                 "workers/DEPLOY.md"
               ],
               "notes": "Local Wrangler runtime with isolated R2/DO and random synthetic per-device keys, verifies forged token, identity mismatch, checksum, immutable retry, exact download and cross-device job/media isolation. Replaces unsafe stale shared-secret instructions. Remote staging, approved credentials, binding IDs, operational logs and two real desktop devices remain unverified. CI pending."
+            },
+            {
+              "kind": "local_worker_runtime_measurement",
+              "round": 62,
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48405788628",
+              "result": "PASS seven local runtime checks including forged token, identity mismatch, checksum, immutable retry, exact owned read and namespace/job isolation. Not live cloud staging."
             }
           ]
         }
@@ -1572,6 +1589,17 @@
               "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48404795052",
               "notes": "Actual 60.008 s capture, 3.278 s finalization, compositor 29.8fps p95 5.5ms. Benchmark failed incomplete stream measurement. Decode each stream rather than packet-copy for frame count; report missing fields; keep thresholds. Rerun pending.",
               "paths": [
+                "recorder/src/main/capture-qualification.js",
+                "docs/studio-mvp/capture-benchmark-evidence.json"
+              ]
+            },
+            {
+              "kind": "synthetic_capture_measurement",
+              "round": 62,
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48405445887",
+              "result": "PASS synthetic 60s, 1800 decoded frames, 22.666ms endpoint skew, 4270ms finalize; actual 1024x768; no hardware/drift/drop acceptance.",
+              "paths": [
+                ".github/workflows/studio-capture-benchmark.yml",
                 "recorder/src/main/capture-qualification.js",
                 "docs/studio-mvp/capture-benchmark-evidence.json"
               ]
@@ -2676,7 +2704,7 @@
     }
   ],
   "product_name": "Atune Studio",
-  "round": 61,
+  "round": 62,
   "updated": "2026-12-09",
   "lastCiObservation": [
     {

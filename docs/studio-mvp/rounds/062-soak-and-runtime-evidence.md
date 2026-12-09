@@ -1,0 +1,2 @@
+# Round 062 — Preserve passing local runtime and capture evidence
+R060 one-minute synthetic capture passed all three defined gates: 60,012ms elapsed, 60,000ms container, 1,800 frames, 22.666ms stream endpoint skew, 4,270ms finalize, 30 compositor fps. Actual canvas 1024x768, not 1080p. R061 seven local runtime checks passed. Retain prior failure. Run 10/30min synthetic matrix on push of benchmark changes, extend decode timeout; workflow dispatch supports a selected interval. No physical acceptance or remote deployment.

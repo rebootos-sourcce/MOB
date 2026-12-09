@@ -15,7 +15,11 @@ permissions:
 jobs:
   benchmark:
     runs-on: windows-latest
-    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        duration: ${{ fromJSON(github.event_name == 'workflow_dispatch' && format('["{0}"]', inputs.duration_ms) || '["600000","1800000"]') }}
+    timeout-minutes: 95
     defaults:
       run:
         working-directory: recorder
@@ -33,4 +37,4 @@ jobs:
           MOB_BENCH: "1"
           MOB_SMOKE_H: "1080"
           MOB_SMOKE_FPS: "30"
-          MOB_SMOKE_CAPTURE_MS: ${{ inputs.duration_ms || '60000' }}
+          MOB_SMOKE_CAPTURE_MS: ${{ matrix.duration }}

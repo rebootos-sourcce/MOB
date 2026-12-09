@@ -14,7 +14,7 @@ function progress(stdout){
  return result;
 }
 async function stream(file,kind){
- const {stdout}=await execute(ffmpeg.binaryPath(),['-hide_banner','-v','error','-i',file,'-map','0:'+kind+':0',...(kind==='v'?['-an','-vsync','0']:['-vn']),'-progress','pipe:1','-nostats','-f','null','-'],{timeout:180000,maxBuffer:1024*1024,windowsHide:true});
+ const {stdout}=await execute(ffmpeg.binaryPath(),['-hide_banner','-v','error','-i',file,'-map','0:'+kind+':0',...(kind==='v'?['-an','-vsync','0']:['-vn']),'-progress','pipe:1','-nostats','-f','null','-'],{timeout:900000,maxBuffer:4*1024*1024,windowsHide:true});
  return progress(stdout);
 }
 function summarize(samples){

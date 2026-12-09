@@ -1,12 +1,43 @@
 {
-  "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48404795052",
-  "recordedMs": 60008,
-  "finalizeMs": 3278,
-  "compositorFps": 29.8,
-  "compositorP95Ms": 5.5,
-  "drawn": 1788,
-  "skipped": 25,
-  "bytes": 5213796,
-  "result": "FAIL incomplete stream measurement; capture/finalize completed",
-  "limitations": "Synthetic devices; redraw skips are not dropped frames; stream endpoint skew not measured in failed run."
+  "previousFailure": {
+    "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48404795052",
+    "recordedMs": 60008,
+    "finalizeMs": 3278,
+    "compositorFps": 29.8,
+    "compositorP95Ms": 5.5,
+    "drawn": 1788,
+    "skipped": 25,
+    "bytes": 5213796,
+    "result": "FAIL incomplete stream measurement; capture/finalize completed",
+    "limitations": "Synthetic devices; redraw skips are not dropped frames; stream endpoint skew not measured in failed run."
+  },
+  "corrected": {
+    "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48405445887",
+    "recordedMs": 60012,
+    "requestedMs": 60000,
+    "containerMs": 60000,
+    "finalizeMs": 4270,
+    "canvas": {
+      "width": 1024,
+      "height": 768,
+      "fps": 30
+    },
+    "videoFrames": 1800,
+    "streamEndSkewMs": 22.666,
+    "compositorFps": 30,
+    "compositorP95Ms": 6.7,
+    "cpuIdleMean": 3.7991352789107604,
+    "cpuRecordingMean": 13.187694124317154,
+    "workingSetPeakKiB": 1259052,
+    "gates": {
+      "duration": true,
+      "finalization": true,
+      "streamEndSkew": true
+    },
+    "limitations": [
+      "Hosted synthetic devices, actual 1024x768 despite requested 1080p; not reference hardware.",
+      "Endpoint skew is not calibrated synchronization.",
+      "Decoded frame count is not a source-frame drop measurement."
+    ]
+  }
 }
