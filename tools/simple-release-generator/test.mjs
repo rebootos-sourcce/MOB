@@ -98,6 +98,7 @@ check('undo button does not submit edit form',html.includes('<button type="butto
 
 
 // Deferred mock-response tests exercise editor state, not a real browser.
+el('provider-consent').checked=true; // Synthetic fixture explicitly opts into mocked suggestion requests.
 el('pair-side').value='1';el('pair-number').value='50';click('edit-pair');
 const beforeSuggestion=harness.practice();
 const firstRepair=click('pair-suggest');
