@@ -318,8 +318,10 @@
     "driverSmoke": {
       "passed": 7,
       "failed": 0,
-      "mode": "offline synthetic minimal document + session-only mock storage",
-      "scope": "Chromium CDP 144 and Node 22; source blob e86b5eecb470b6742c9aabeb0a8f110d3063dd5b matched local git hash-object; no application content tested."
+      "mode": "current committed browser-gates.mjs --offline --smoke-driver; synthetic fixture, mock localStorage",
+      "sourceBlob": "b45b7b789850c415e0a9de9f9238cceffb802172",
+      "verifiedInContainer": "git hash-object matches exact GitHub blob; Node 22.16.0 --check PASS; Chromium 144.0.7559.96 driver fixture 7/7 PASS",
+      "scope": "CDP offline content injection, 1440/768/390/320 viewports, no page exceptions or provider POST; actual application HTML NOT RUN"
     },
     "currentBranchBrowserAcceptance": "NOT RUN: current application HTML cannot be transferred to managed Chromium runner in this environment",
     "blocker": "Managed Chromium denies navigation to 127.0.0.1; container DNS cannot fetch GitHub checkout. Driver script is ready for an authorized local/CI browser where localhost is permitted.",
