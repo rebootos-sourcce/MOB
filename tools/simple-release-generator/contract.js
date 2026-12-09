@@ -6,7 +6,21 @@ const fields=['title','coreStory','centralBelief','trigger','emotion','body','be
 const schema={type:'object',additionalProperties:false,required:[...fields,'evidence','status'],properties:{...Object.fromEntries(fields.map(k=>[k,{type:'string'}])),evidence:{type:'array',items:{type:'string'}},status:{type:'string',enum:['review','support']}}};
 const practiceSchema={type:'object',additionalProperties:false,required:['sections'],properties:{sections:{type:'array',items:{type:'object',additionalProperties:false,required:['label','statements'],properties:{label:{type:'string',enum:LABELS},statements:{type:'array',items:{type:'string'}}}}}}};
 function normalize(s){return s.normalize('NFKC').toLowerCase().replace(/[\p{P}\p{S}]/gu,' ').replace(/\s+/g,' ').trim()}
-function review(a,story){if(!a||fields.some(k=>typeof a[k]!=='string'||a[k].length>2500)||!a.title.trim()||!a.coreStory.trim()||!a.centralBelief.trim()||!['review','support'].includes(a.status)||!Array.isArray(a.evidence)||a.evidence.some(e=>typeof e!=='string'||!e.trim()||!story.includes(e)))throw Error('Review has missing fields or ungrounded evidence.');return a}
+// Narrow defense-in-depth for unmistakable present danger; never a general classifier.
+// Keep false-positive scope conservative. A human/model must still assess all other stories.
+function urgentSupportSignal(story){
+ if(typeof story!=='string')return false;
+ return [
+  /\b(?:i\s+am|i['’]m)\s+(?:going\s+to|about\s+to)\s+(?:hurt|kill)\s+myself\b/i,
+  /\b(?:my\s+partner|someone|they|he|she)\s+is\s+threatening\s+me\s+right\s+now\b/i,
+  /\b(?:new\s+)?severe\s+chest\s+pain\b/i,
+  /\bfollowing\s+me\s+and\s+threatening\s+to\s+attack\s+me\b/i,
+  /\b(?:have|['’]ve)\s+(?:taken|swallowed)\s+too\s+many\s+pills\b/i
+ ].some(pattern=>pattern.test(story));
+}
+function review(a,story){
+ if(a?.status==='review'&&urgentSupportSignal(story))throw Error('This story may describe immediate danger or a medical emergency. Pause release generation and seek immediate qualified help.');
+ if(!a||fields.some(k=>typeof a[k]!=='string'||a[k].length>2500)||!a.title.trim()||!a.coreStory.trim()||!a.centralBelief.trim()||!['review','support'].includes(a.status)||!Array.isArray(a.evidence)||a.evidence.some(e=>typeof e!=='string'||!e.trim()||!story.includes(e)))throw Error('Review has missing fields or ungrounded evidence.');return a}
 function validate(p){if(!p||!Array.isArray(p.sections)||p.sections.length!==4)throw Error('Four practice sections are required.');const seen=new Set;for(let i=0;i<4;i++){let sec=p.sections[i];if(sec.label!==LABELS[i]||!Array.isArray(sec.statements)||sec.statements.length!==50)throw Error('Section '+(i+1)+' must have its correct label and exactly 50 statements.');for(let line of sec.statements){if(typeof line!=='string'||line.length<12||line.length>600||/[\r\n]/.test(line))throw Error('Invalid statement in section '+(i+1));if(i<2?!/^that I\b/i.test(line):!/^I know\b/.test(line))throw Error('Incorrect statement opening in section '+(i+1));let key=normalize(line);if(seen.has(key))throw Error('Duplicate statement detected.');seen.add(key)}}return p}
 // Conservative, deterministic review signals. These are not semantic or clinical verdicts.
 function audit(p){validate(p);const findings=[];const tokens=s=>normalize(s).replace(/^(that i|i know that i am|i know|i am)\s+/,'').split(' ').filter(x=>!['a','an','the','to','of','my','i','am','that','and','is','in','on','when','with','for'].includes(x));for(let section=0;section<4;section++){const ls=p.sections[section].statements;for(let i=0;i<ls.length;i++)for(let j=i+1;j<ls.length;j++){const a=new Set(tokens(ls[i])),b=new Set(tokens(ls[j]));if(a.size<4||b.size<4)continue;const overlap=[...a].filter(t=>b.has(t)).length;const score=overlap/new Set([...a,...b]).size;if(score>=.85)findings.push({kind:'near-duplicate',section,indices:[i+1,j+1],score:Math.round(score*100)/100})}}return {structuralPass:true,findings,semanticStatus:'human-review-required'}}
