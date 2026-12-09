@@ -1303,5 +1303,61 @@
       "real-origin storage/export/accessibility flow",
       "production security/consent/approval"
     ]
+  },
+  "ownerRecoveryRound45": {
+    "asOf": "2026-12-09",
+    "head": "70b2b7d42400c8a97142307230d5d8178a93d5a5",
+    "acceptedGates": 0,
+    "commits": {
+      "denialAware": "89c9370c08ebbd1c6fc3e4359f555e5aa09cf513",
+      "downloadReopen": "dce657d5e2d1aaa867bf6bac66bcbf8213d9fbfe",
+      "regressionAdded": "a69d9672d819759f18c77317d77c653063495a9c",
+      "regexRepair": "70b2b7d42400c8a97142307230d5d8178a93d5a5"
+    },
+    "exactBlobSha": {
+      "adapter": "4bcda4beb1bc8cba24ec7e6d32a615516885f6e2",
+      "browserGate": "d1e8f1b6870bdb32034d557664df2ecf71ffe08a",
+      "nativeCorpus": "9b539d79ba84fc732f6a6995f2d1873c4839f012"
+    },
+    "V8FocusedCases": {
+      "passed": 51,
+      "scope": "45 synthetic baseline routes, six focused negative cases; against fetched source with fake safety provider only; not human quality judgment"
+    },
+    "nativeAutomation": {
+      "workflow": "Release generator offline acceptance",
+      "runId": 48427193764,
+      "head": "70b2b7d42400c8a97142307230d5d8178a93d5a5",
+      "conclusion": "success",
+      "node": "22",
+      "corpusFixtures": 50,
+      "chromiumChecksPassed": 122,
+      "offlineExportSaveDownload": true,
+      "reopenedRealDiskHTML": true,
+      "screenCaptures": 16,
+      "artifactId": 16343864607,
+      "providerPostRequests": 0,
+      "modelSemanticSignoff": false,
+      "physicalMobileDevice": false
+    },
+    "cloudflare": {
+      "deployedConfirmedCommit": "dce657d5e2d1aaa867bf6bac66bcbf8213d9fbfe",
+      "url": "https://e7cbad85.atuned-release-alpha-preview.pages.dev",
+      "latestTestHeadDeployment": "not independently confirmed live at record time"
+    },
+    "remain": [
+      "A1 full suite exact-head native",
+      "A2 physical mobile and independent visual/AX",
+      "A3 origin storage/print/JSON export",
+      "A4 independently human reviewed fifty actual model candidate outputs",
+      "A5 security and auth/consent",
+      "R12 full pattern registry",
+      "R13 original Divine Affirmation source",
+      "A6 frozen source handoff",
+      "A7 owner acceptance"
+    ],
+    "liveCalls": 0,
+    "changedOtherTeams": false,
+    "merge": false,
+    "productionActivation": false
   }
 }
