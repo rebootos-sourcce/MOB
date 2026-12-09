@@ -46,6 +46,17 @@ check('changed evidence refused',(await run('/api/generate',{story,analysis:{...
 check('changed body refused',(await run('/api/generate',{story,analysis:{...review,body:'invented'},confirmed:true})).status===422);
 mode='support';const held=(await run('/api/analyze',{story})).body;
 check('support gate cannot be bypassed',(await run('/api/generate',{story,analysis:{...held,status:'review'},confirmed:true})).status===409);
+
+// Support-only paths must not invent an unnecessary limiting belief.
+const supportWithoutBelief={...a,status:'support',centralBelief:'',evidence:[]};
+check('support allows empty limiting belief',C.review(supportWithoutBelief,story)===supportWithoutBelief);
+assert.throws(()=>C.review({...supportWithoutBelief,status:'review'},story));
+check('review still requires a stated tentative belief',true);
+const supportProvider=createReleaseService(C,async()=>supportWithoutBelief,{makeId:()=>String(++id)});
+const emptyBeliefSupport=await supportProvider('/api/analyze',{story});
+check('support-only model response is displayable',emptyBeliefSupport.status===200&&emptyBeliefSupport.body.status==='support'&&emptyBeliefSupport.body.centralBelief==='');
+check('support-only response cannot request practice generation',(await supportProvider('/api/generate',{story,analysis:emptyBeliefSupport.body,confirmed:true})).status===422);
+
 mode='failure';const fail=await run('/api/analyze',{story});check('provider failure sanitized',fail.status===422&&!JSON.stringify(fail).includes('secret'));
 mode='review';check('provider recovers',(await run('/api/analyze',{story})).status===200);
 clock=2000;check('expired receipt refused',(await run('/api/generate',{story,analysis:review,confirmed:true})).status===409);
