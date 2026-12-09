@@ -580,6 +580,9 @@
       "approved authenticated voice proxy, consent/cost, retention, budget"
     ],
     "optionalForTextMvp": true,
-    "next": "Current-source Chromium desktop/mobile acceptance using browser-gates.mjs --offline; independent story/reframe semantic evaluation and production safety acceptance; Marin provider needs separate live and financial authorization."
+    "next": "Current-source Chromium desktop/mobile acceptance using browser-gates.mjs --offline; independent story/reframe semantic evaluation and production safety acceptance; Marin provider needs separate live and financial authorization.",
+    "browserGateCommit": "25c2fb43dda60a0f5311ffaf93338e1035421992",
+    "browserGateState": "implemented, syntax parsed; current app Chromium NOT RUN",
+    "latestLedgerCommit": "0ec2279e65f1daa10b77735fe84661ae1c96d5af"
   }
 }
