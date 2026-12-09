@@ -573,8 +573,20 @@
         {
           "id": "T54",
           "title": "Design and migrate social accounts, content variants, posts, comments, replies, sync cursors, jobs and audit records with tenant ownership.",
-          "status": "NOT_STARTED",
-          "evidence": []
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "schema_and_migration",
+              "round": 8,
+              "notes": "Local account/post/comment/draft/cursor/outbox composite constraints and v4 migration, transaction versioning and FK re-enable after export. Provider credentials, trusted server ownership, repository data access layer, content variants/audit, real migration and independent QA remain.",
+              "paths": [
+                "recorder/src/main/db/social-schema.sql",
+                "recorder/src/main/db/migrate.js",
+                "recorder/src/main/db/sqlite.js",
+                "recorder/test/social-schema.test.js"
+              ]
+            }
+          ]
         },
         {
           "id": "T55",
@@ -808,6 +820,6 @@
     }
   ],
   "product_name": "Atune Studio",
-  "round": 7,
+  "round": 8,
   "updated": "2026-12-09"
 }

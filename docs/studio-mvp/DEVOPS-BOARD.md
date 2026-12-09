@@ -1,6 +1,6 @@
 # Atune Studio — DevOps board
 
-Round 007 · 2026-12-09 · Baseline `34c9f01b6cbe5b90a4e75d68687d852d24573382`
+Round 008 · 2026-12-09 · Baseline `34c9f01b6cbe5b90a4e75d68687d852d24573382`
 
 | ID | Milestone | Owner | Accepted | Active | Weight | Status |
 |---|---|---|---:|---:|---:|---|
@@ -14,11 +14,11 @@ Round 007 · 2026-12-09 · Baseline `34c9f01b6cbe5b90a4e75d68687d852d24573382`
 | M07 | Cloud distribution | aaa-cloud | 0/5 | 0 | 7% | NOT_STARTED |
 | M08 | Integrated qualification | aaa-qa | 0/5 | 0 | 6% | NOT_STARTED |
 | M09 | Release and handoff | aaa-release | 0/4 | 0 | 4% | NOT_STARTED |
-| M10 | Social identity and connector foundation | aaa-social-core | 0/5 | 1 | 7% | IN_PROGRESS |
+| M10 | Social identity and connector foundation | aaa-social-core | 0/5 | 2 | 7% | IN_PROGRESS |
 | M11 | YouTube end-to-end connector | aaa-youtube | 0/5 | 0 | 7% | NOT_STARTED |
 | M12 | Meta and LinkedIn adapters | aaa-social-connectors | 0/5 | 0 | 7% | NOT_STARTED |
 | M13 | Unified engagement workspace | aaa-engagement | 0/6 | 0 | 7% | NOT_STARTED |
 | M14 | Additional channels and capability verification | aaa-social-connectors | 0/4 | 0 | 3% | NOT_STARTED |
 | M15 | Engagement qualification and privacy | aaa-qa | 0/4 | 0 | 5% | NOT_STARTED |
 
-Accepted 0/81. Round 005 isolated CI passed; R005 Windows verification in progress; R006 CI pending. R007 derivative staging and correct media container committed; Node and real FFmpeg gates pending. Next: CI readback, actual media qualification and social schema.
+Accepted 0/81. R004–005 isolated CI passed; newer CI pending. R008 social local schema + transactional migration committed with SQL.js fixtures; no remote identity or provider writes enabled. Next: CI verification, dependency-ready security/fixture tasks, durable approval/outbox service. Owner accounts, live credentials and real hardware remain external.

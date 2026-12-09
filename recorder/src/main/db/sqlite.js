@@ -68,6 +68,7 @@ async function init(customPath) {
 
   await applySchema();
   runMigrations();
+  await flush();
   return db;
 }
 
@@ -103,7 +104,9 @@ function getLastRecovery() { return lastRecovery; }
 function backupBeforeMigration(label) {
   if (!db || !dbPath) return null;
   try {
-    const data = db.export();
+    // sql.js export can recreate the native connection and reset PRAGMAs.
+  let data;
+  try { data = db.export(); } finally { db.run('PRAGMA foreign_keys = ON'); }
     const backupPath = `${dbPath}.pre-migration-v${label}-${Date.now()}`;
     fs.writeFileSync(backupPath, Buffer.from(data));
     return backupPath;

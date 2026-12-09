@@ -5,6 +5,8 @@
 // NOTE: db is required lazily inside runMigrations() to break the circular
 // dependency with sqlite.js (sqlite→migrate→sqlite at module-load time).
 
+const fs = require('fs');
+const path = require('path');
 const MIGRATIONS = [
   {
     version: 1,
@@ -34,6 +36,12 @@ const MIGRATIONS = [
       d.exec("CREATE INDEX IF NOT EXISTS idx_dists_pkg ON distributions(package_id)");
     },
   },
+  {
+    version: 4,
+    up(d) {
+      d.exec(fs.readFileSync(path.join(__dirname, 'social-schema.sql'), 'utf8'));
+    },
+  },
 ];
 
 function runMigrations() {
@@ -49,11 +57,18 @@ function runMigrations() {
   db.backupBeforeMigration(pending[pending.length - 1].version);
 
   for (const m of pending) {
-    m.up(db);
-    db.run(
-      "INSERT OR REPLACE INTO schema_version (version, applied_at) VALUES (?, datetime('now'))",
-      [m.version]
-    );
+    db.exec('BEGIN');
+    try {
+      m.up(db);
+      db.run(
+        "INSERT OR REPLACE INTO schema_version (version, applied_at) VALUES (?, datetime('now'))",
+        [m.version]
+      );
+      db.exec('COMMIT');
+    } catch (err) {
+      db.exec('ROLLBACK');
+      throw err;
+    }
   }
 }
 

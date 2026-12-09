@@ -1,0 +1,2 @@
+# Round 008 — Durable social model
+Added local v4 migration for social account/post/comment/draft/cursor/outbox tables, composite owner/platform/account keys, duplicate intent protection and deletion constraints. Migration version write transactional and init flushes migrations. Re-enable foreign keys after sql.js export. Added actual SQL.js regression tests (CI pending). Local constraints are not remote authorization; no provider tokens stored, no send path. T54 partial; content variants/audit, trusted data access, migration testing and independent QA remain.
