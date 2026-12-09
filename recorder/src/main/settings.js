@@ -103,6 +103,7 @@ function isObj(v) { return v && typeof v === 'object' && !Array.isArray(v); }
 function merge(base, patch) {
   const out = Object.assign({}, base);
   for (const k of Object.keys(patch || {})) {
+    if (['__proto__', 'constructor', 'prototype'].includes(k)) continue;
     out[k] = isObj(base[k]) && isObj(patch[k]) ? merge(base[k], patch[k]) : patch[k];
   }
   return out;
@@ -127,6 +128,9 @@ function load() {
     }
   }
   cache = merge(DEFAULTS, stored);
+  // Legacy shared credentials are not valid for the new per-device registry.
+  // Do not return or re-persist them. Re-enrollment uses the secure vault.
+  cache.cloudflare = { workerUrl: cache.cloudflare?.workerUrl || null, apiToken: null };
   if (!cache.recording.saveDir) {
     cache.recording.saveDir = path.join(app.getPath('videos'), 'MOB Recorder');
   }
@@ -137,6 +141,7 @@ function get() { return load(); }
 
 function set(patch) {
   cache = merge(load(), patch);
+  cache.cloudflare = { workerUrl: cache.cloudflare?.workerUrl || null, apiToken: null };
   try {
     const target = file();
     fs.mkdirSync(path.dirname(target), { recursive: true });

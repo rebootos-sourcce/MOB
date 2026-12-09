@@ -233,7 +233,7 @@ test('shareable link: an upload token cannot be reused as a download token for t
 
 test('shareable link: downloading a key that was never uploaded is a 404, not a crash', async () => {
   const env = makeEnv();
-  const shareRes = await authedRequest(env, '/presign-download', { method: 'POST', body: { key: 'never-uploaded.mp4' } });
+  const shareRes = await authedRequest(env, '/presign-download', { method: 'POST', body: { key: 'rec-never-uploaded.mp4' } });
   const { downloadUrl } = await shareRes.json();
   const res = await worker.fetch(new Request(downloadUrl), env, {});
   assert.equal(res.status, 404);

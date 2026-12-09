@@ -158,8 +158,21 @@
         {
           "id": "T08",
           "title": "Define credential storage and log redaction; no shared signing secret in distributable client; run secret scan.",
-          "status": "NOT_STARTED",
-          "evidence": []
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "desktop_credential_vault",
+              "round": 13,
+              "paths": [
+                "recorder/src/main/cloudflare/credential-vault.js",
+                "recorder/src/main/ipc/sync-handlers.js",
+                "recorder/src/main/cloudflare/sync.js",
+                "recorder/src/main/settings.js",
+                "recorder/test/credential-vault.test.js"
+              ],
+              "notes": "OS safeStorage ciphertext only, origin-bound credential, insecure fallback refused, raw worker error redaction, general settings cannot modify cloud credentials. Legacy credentials require re-enrollment and old backups rotation. Real OS encryption, secret scanning, full logging audit and independent QA remain."
+            }
+          ]
         },
         {
           "id": "T09",
@@ -493,6 +506,12 @@
                 "workers/test/index.test.js"
               ],
               "notes": "Unique server-configured per-device credentials, owner-scoped storage and job names, immutable transactional init, MIME-bound upload signature; Node fixture tests committed. Enrollment UI, secret storage, revocation of already issued links, quotas, live staging and old-key migration remain."
+            },
+            {
+              "kind": "github_ci",
+              "round": 13,
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48389113675",
+              "result": "26 worker checks passed, 1 failed: old fixture used invalid object key. Corrected fixture to valid namespace key; rerun pending."
             }
           ]
         },
@@ -948,7 +967,7 @@
     }
   ],
   "product_name": "Atune Studio",
-  "round": 12,
+  "round": 13,
   "updated": "2026-12-09",
   "lastCiObservation": [
     {

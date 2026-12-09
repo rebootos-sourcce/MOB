@@ -792,6 +792,7 @@ function safeSettings(s) {
 
 ipcMain.handle('settings:get', () => safeSettings(settings.get()));
 ipcMain.handle('settings:set', (_e, patch) => {
+  if (!patch || typeof patch !== 'object' || Array.isArray(patch) || Object.hasOwn(patch, 'cloudflare')) throw Error('Cloud configuration requires dedicated settings action');
   const result = safeSettings(settings.set(patch));
   if (patch.hotkeys) registerShortcuts();
   return result;

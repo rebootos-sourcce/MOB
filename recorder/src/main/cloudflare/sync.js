@@ -24,13 +24,18 @@ const db       = require('../db/sqlite');
 const settings = require('../settings');
 const { getDeviceId } = require('../identity');
 const { signDeviceToken } = require('./deviceAuth');
+const { workerOrigin, validateToken, getVault } = require('./credential-vault');
 
 function getWorkerUrl() {
-  return process.env.CLOUDFLARE_WORKER_URL || settings.get().cloudflare?.workerUrl || null;
+  const value=process.env.CLOUDFLARE_WORKER_URL || settings.get().cloudflare?.workerUrl;
+  return value ? workerOrigin(value) : null;
 }
 
 function getApiToken() {
-  return process.env.CLOUDFLARE_API_TOKEN || settings.get().cloudflare?.apiToken || null;
+  const origin=getWorkerUrl();
+  if(!origin)return null;
+  if(process.env.CLOUDFLARE_WORKER_URL)return process.env.CLOUDFLARE_API_TOKEN ? validateToken(process.env.CLOUDFLARE_API_TOKEN) : null;
+  return getVault().read(origin);
 }
 
 /**
@@ -64,6 +69,8 @@ async function getPresignedUrl(r2Key, mimeType, signal) {
 // Fix #8: async stat — avoids blocking the Node.js event loop
 async function uploadToR2(filePath, presignedUrl, mimeType, onProgress, signal) {
   if (signal && signal.aborted) throw new DOMException('Upload canceled', 'AbortError');
+  const signed = new URL(presignedUrl);
+  if(signed.origin!==getWorkerUrl()||signed.protocol!=='https:'||signed.username||signed.password||!signed.pathname.startsWith('/upload/'))throw Error('Untrusted upload URL');
   const stat = await fs.promises.stat(filePath);
   return new Promise((resolve, reject) => {
     const fileStream = fs.createReadStream(filePath);
@@ -97,7 +104,7 @@ async function uploadToR2(filePath, presignedUrl, mimeType, onProgress, signal) 
       res.on('data', d => body += d);
       res.on('end', () => {
         if (res.statusCode >= 200 && res.statusCode < 300) resolve({ statusCode: res.statusCode });
-        else reject(new Error(`R2 upload failed: HTTP ${res.statusCode} — ${body.slice(0, 200)}`));
+        else reject(new Error(`R2 upload failed: HTTP ${res.statusCode}`));
       });
     });
     req.on('error', reject); // signal abort surfaces here as an AbortError
@@ -245,9 +252,9 @@ function jsonPost(url, body, bearerToken, signal) {
         try {
           const json = JSON.parse(data);
           if (res.statusCode >= 200 && res.statusCode < 300) resolve(json);
-          else reject(new Error(`Worker error ${res.statusCode}: ${json.error || data.slice(0, 200)}`));
+          else reject(new Error(`Worker error ${res.statusCode}`));
         } catch (_) {
-          reject(new Error(`Worker returned non-JSON (HTTP ${res.statusCode}): ${data.slice(0, 200)}`));
+          reject(new Error(`Worker returned non-JSON (HTTP ${res.statusCode})`));
         }
       });
     });
