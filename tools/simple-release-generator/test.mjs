@@ -148,6 +148,19 @@ lib.save(doc,[5,0,0,0],entry.id);check('updating retains record ID',lib.list().l
 let copy=lib.save(doc,[0,0,0,0]);check('save copy has distinct ID',lib.list().length===2&&copy.id!==entry.id);
 lib.remove(entry.id);check('delete retains other records',lib.list().length===1&&lib.list()[0].id===copy.id);
 assert.throws(()=>lib.save(doc,[0,0,0,0],entry.id));check('deleted record cannot be silently recreated',true);
+check('record receives revision one on save',lib.list()[0].revision===1);
+const seenCopy=lib.list()[0],savedAtRevision=seenCopy.revision;
+const updatedCopy=lib.save(doc,[1,0,0,0],seenCopy.id,savedAtRevision);
+check('version increments on explicit update',updatedCopy.revision===2&&lib.list()[0].revision===2);
+const snapshotBeforeConflict=raw;
+assert.throws(()=>lib.save(doc,[2,0,0,0],seenCopy.id,savedAtRevision));
+check('stale version refuses overwrite',raw===snapshotBeforeConflict&&lib.list()[0].progress[0]===1);
+assert.throws(()=>lib.remove(seenCopy.id,savedAtRevision));
+check('stale version refuses delete',raw===snapshotBeforeConflict&&lib.list().length===1);
+const legacyLibrary=JSON.parse(raw);delete legacyLibrary.records[0].revision;raw=JSON.stringify(legacyLibrary);
+check('legacy saved library remains readable',lib.list()[0].revision===1);
+const legacyNext=lib.save(doc,[3,0,0,0],seenCopy.id,1);
+check('legacy library migrates on explicit save only',legacyNext.revision===2&&lib.list()[0].progress[0]===3);
 raw='broken-json';assert.throws(()=>lib.save(doc,[0,0,0,0]));check('corrupt library not silently overwritten',raw==='broken-json');
 raw=null;for(let i=0;i<20;i++)lib.save(doc,[0,0,0,0]);assert.throws(()=>lib.save(doc,[0,0,0,0]));check('record limit enforced',lib.list().length===20);
 check('explicit save and resume interface present',html.includes('id="save-practice"')&&html.includes('id="library-open"')&&html.includes('function openRecord('));
@@ -162,10 +175,10 @@ function makeNode(){return {value:'',textContent:'',hidden:false,open:false,chil
 const getNode=id=>{if(!uiNodes.has(id))uiNodes.set(id,makeNode());return uiNodes.get(id)};
 const chapterNodes=Array.from({length:4},()=>{const count=makeNode(),fill=makeNode(),node=makeNode();fill.style={width:''};node.querySelector=s=>s==='.chapter-count'?count:s==='.chapter-fill'?fill:null;node.count=count;node.fill=fill;node.attributes={};node.setAttribute=(k,v)=>{node.attributes[k]=v};return node});
 const dom={createElement:()=>makeNode(),querySelectorAll:s=>s==='.chapter-link'?chapterNodes:[]};
-const win={localStorage:{getItem:()=>uiRaw,setItem:(k,v)=>{uiRaw=v;uiWrites++}},crypto:{randomUUID:()=>'saved-id'}};
+const win={localStorage:{getItem:()=>uiRaw,setItem:(k,v)=>{uiRaw=v;uiWrites++}},crypto:{randomUUID:()=>'saved-id'},listeners:{},addEventListener(k,f){this.listeners[k]=f}};
 const channel=getNode('channel-0');channel.querySelectorAll=()=>Array.from({length:50},(_,i)=>({setAttribute(){},focus(){},scrollIntoView(){resumeTarget=i}}));
 const progressHarness=new Function('C','$','document','window','matchMedia','doc',
-'let artifact=doc,progress=C.emptyProgress(),savedId=null,epoch=0;\nfunction element(parent,tag,text,cls){let el=document.createElement(tag);el.textContent=text;parent.append(el);return el}\n'+libraryUI+'\nreturn {syncProgress,saveCurrent,progress:()=>progress,savedId:()=>savedId};')(C,getNode,dom,win,()=>({matches:true}),doc);
+'let artifact=doc,progress=C.emptyProgress(),savedId=null,savedRevision=null,epoch=0;\nfunction element(parent,tag,text,cls){let el=document.createElement(tag);el.textContent=text;parent.append(el);return el}\n'+libraryUI+'\nreturn {syncProgress,saveCurrent,progress:()=>progress,savedId:()=>savedId};')(C,getNode,dom,win,()=>({matches:true}),doc);
 progressHarness.syncProgress();check('initial progress UI does not write',uiWrites===0&&getNode('progress-total').textContent==='0 / 200');
 const row=getNode('progress-controls').children[0],input=row.children[0].children[0],resume=row.children[1];
 input.value='12';for(const f of input.handlers.change)f();
@@ -174,6 +187,13 @@ for(const f of resume.handlers.click)f();check('resume jumps to next unread stat
 input.value='51';for(const f of input.handlers.change)f();check('invalid UI progress restores previous count',input.value===12&&progressHarness.progress()[0]===12);
 progressHarness.saveCurrent();check('explicit save writes the selected progress',uiWrites===1&&progressHarness.savedId()==='saved-id'&&JSON.parse(uiRaw).records[0].progress[0]===12);
 check('pre-save disclosure visible in result',html.includes('Saving keeps this story and practice in this browser, unencrypted.'));
+check('local UI remembers last saved revision',JSON.parse(uiRaw).records[0].revision===1);
+const otherTab=JSON.parse(uiRaw);otherTab.records[0].revision=2;uiRaw=JSON.stringify(otherTab);
+win.listeners.storage({key:C.libraryKey});
+check('cross-tab notification is read-only',getNode('save-status').textContent.includes('changed in another tab')&&uiWrites===1);
+progressHarness.saveCurrent();
+check('stale UI save cannot overwrite other tab',uiWrites===1&&JSON.parse(uiRaw).records[0].revision===2&&getNode('save-status').textContent.includes('Not saved:'));
+
 
 
 let repairCalls=0,repairInput,repairMode='valid';
