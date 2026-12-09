@@ -1,6 +1,8 @@
 /* ATÜNED release contract, shared by browser and server. */
 (function(root){
-const STEM='I am releasing, believing, perceiving, thinking, behaving, acting, feeling…';
+// Dec 8 owner-directed neural harmonic. Keep historical documents readable.
+const LEGACY_STEM='I am releasing, believing, perceiving, thinking, behaving, acting, feeling…';
+const STEM='I’m letting go, believing, perceiving, thinking, behaving, acting, feeling, speaking, saying, voicing, that I am…';
 const LABELS=['LEFT CHANNEL — RELEASE','RIGHT CHANNEL — RELEASE','LEFT CHANNEL — REFRAME','RIGHT CHANNEL — REFRAME'];
 const fields=['title','coreStory','centralBelief','trigger','emotion','body','behavior','origin','intention','region','nerves','fetters','somaticTone','energeticSignature'];
 const schema={type:'object',additionalProperties:false,required:[...fields,'evidence','status'],properties:{...Object.fromEntries(fields.map(k=>[k,{type:'string'}])),evidence:{type:'array',items:{type:'string'}},status:{type:'string',enum:['review','support']}}};
@@ -43,13 +45,13 @@ const libraryKey='atuned.simple-release.library.v1';
 const emptyProgress=()=>[0,0,0,0];
 function validateProgress(p){if(!Array.isArray(p)||p.length!==4||p.some(n=>!Number.isInteger(n)||n<0||n>50))throw Error('Invalid practice progress.');return [...p]}
 function portableArtifact(a){
- if(!a||a.schema!=='tula.release-pattern'||a.version!=='1.0'||typeof a.input!=='string'||a.input.trim().length<4||a.input.length>6000||a.releasePrompt!==STEM)throw Error('Unsupported release document.');
+ if(!a||a.schema!=='tula.release-pattern'||a.version!=='1.0'||typeof a.input!=='string'||a.input.trim().length<4||a.input.length>6000||![STEM,LEGACY_STEM].includes(a.releasePrompt))throw Error('Unsupported release document.');
  const reviewed=review(a.analysis,a.input);
  if(reviewed.status!=='review'||a.title!==reviewed.title||a.coreStory!==reviewed.coreStory||a.centralLimitingBelief!==reviewed.centralBelief)throw Error('Document does not contain a matching reviewable impression.');
  validate(a);
  const date=v=>typeof v==='string'&&v.length<=40&&Number.isFinite(Date.parse(v));
  if(!date(a.createdAt)||a.editedAt!==undefined&&!date(a.editedAt)||a.revision!==undefined&&(!Number.isSafeInteger(a.revision)||a.revision<1))throw Error('Invalid document version.');
- const clean={schema:a.schema,version:a.version,generatorVersion:typeof a.generatorVersion==='string'?a.generatorVersion.slice(0,100):'imported',createdAt:a.createdAt,input:a.input,domain:'contextual',title:a.title,coreStory:a.coreStory,centralLimitingBelief:a.centralLimitingBelief,releasePrompt:STEM,sections:a.sections.map(s=>({label:s.label,statements:[...s.statements]})),analysis:Object.fromEntries([...fields,'evidence','status'].map(k=>[k,k==='evidence'?[...reviewed[k]]:reviewed[k]])),source:typeof a.source==='string'?a.source.slice(0,120):'Imported document',reviewStatus:'draft-for-practice-review'};
+ const clean={schema:a.schema,version:a.version,generatorVersion:typeof a.generatorVersion==='string'?a.generatorVersion.slice(0,100):'imported',createdAt:a.createdAt,input:a.input,domain:'contextual',title:a.title,coreStory:a.coreStory,centralLimitingBelief:a.centralLimitingBelief,releasePrompt:a.releasePrompt,sections:a.sections.map(s=>({label:s.label,statements:[...s.statements]})),analysis:Object.fromEntries([...fields,'evidence','status'].map(k=>[k,k==='evidence'?[...reviewed[k]]:reviewed[k]])),source:typeof a.source==='string'?a.source.slice(0,120):'Imported document',reviewStatus:'draft-for-practice-review'};
  if(a.editedAt)clean.editedAt=a.editedAt;if(a.revision)clean.revision=a.revision;return clean;
 }
 function createLibrary(storage,{makeId=()=>globalThis.crypto.randomUUID(),now=()=>new Date().toISOString()}={}){
