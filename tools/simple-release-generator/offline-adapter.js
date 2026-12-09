@@ -128,16 +128,19 @@
  ['allowing fear of {future} to dictate {choice}','able to make choices informed by present evidence and values'],
  ['acting as though {root}', '{actionTail}']
  ];
+ // A word may be explicitly denied. Handle joined denials without erasing later affirmative clauses.
+ function affirmedCue(story,pattern){
+  const re=new RegExp(pattern.source,pattern.flags.includes('g')?pattern.flags:pattern.flags+'g');
+  const direct=/\b(?:not|never|no longer|don['’]t|do not|didn['’]t|did not|can['’]t|cannot)\s+(?:(?:actually|really|particularly|very|so|feel|feeling|felt|am|being|get|getting|been|have)\s+){0,4}$/i;
+  const joined=/\b(?:not|never|no longer|don['’]t|do not|didn['’]t|did not)\s+(?:(?:really|feel|feeling|am|being)\s+){0,3}(?:afraid|scared|terrified|angry|furious|frustrated|irritated|sad|ashamed|embarrassed|guilty|worried|anxious|overwhelmed|rejected|worthless|grieving)\s+(?:or|and)\s+$/i;
+  for(const match of story.matchAll(re)){
+   const preceding=story.slice(Math.max(0,match.index-110),match.index).split(/[.!?;,]|\bbut\b|\bhowever\b/i).pop();
+   if(!direct.test(preceding)&&!joined.test(preceding))return true;
+  }
+  return false;
+ }
  function contextual(story,C){
-  // Ignore specifically negated occurrences, not the entire mixed story.
-  // Look through every cue so a later affirmative occurrence can qualify.
-  const found=domains.filter(x=>{
-   for(const m of story.matchAll(new RegExp(x.match.source,'gi'))){
-    const lead=story.slice(Math.max(0,m.index-72),m.index).split(/[.!?;,]/).pop();
-    if(!/\b(?:not|never|no longer|don['’]t|do not|didn['’]t|did not|can['’]t|cannot)\s+(?:(?:actually|really|particularly|very|so|feel|feeling|am|being|get|getting)\s+){0,4}$/i.test(lead))return true;
-   }
-   return false;
-  });
+  const found=domains.filter(x=>affirmedCue(story,x.match));
   // Explicit named subject takes precedence over a general fear word.
   const specific=found.filter(x=>x.id!=='fear');
   if(specific.length>1)throw Error('Which one experience do you want to explore first?');
@@ -146,7 +149,8 @@
   if(d.id==='shame'&&/^i (?:am|feel) (?:ashamed|embarrassed|humiliated)[.!]?$/i.test(story))throw Error('What are you ashamed or embarrassed about?');
   // Extract an evidence-backed context without inventing a speaker, body, or tense.
   const subjectMatch=story.match(/\b(?:afraid|scared|anxious|terrified)\s+(to\s+[^.!?;]{4,145})/i)||story.match(/\b(?:because|since|about|when|of|for)\s+([^.!?;]{4,150})/i);
-  const subject=subjectMatch?subjectMatch[1].trim():'';
+  // Do not incorporate a later contrast or denial into the exact subject.
+  const subject=subjectMatch?subjectMatch[1].split(/,?\s+\b(?:but|however)\b/i)[0].trim():'';
   const contextQuote=subject?'the experience I described as “'+subject+'”':'the experience I described';
   const anticipated=/\b(?:will|might|may|would|they.ll|if I)\b/i.test(story);
   const expressed=/\b(?:said|called|told|criticized)\b/i.test(story)&&!anticipated;
@@ -165,11 +169,12 @@
   // A narrative arc is not license to invent panic, rage, shame or guilt.
   // These are conservative, indexed pair repairs, not an assessment of feelings.
   const reported={
-   peak:/\b(?:panic|panicked|panicking|terrified|terror|petrified|horrified|paraly[sz]ed|desperate)\b/i.test(story),
-   anger:/\b(?:angry|anger|furious|frustrated|irritated|resentful|enraged)\b/i.test(story),
-   shame:/\b(?:ashamed|shame|embarrassed|humiliated)\b/i.test(story),
-   guilt:/\b(?:guilt|guilty|remorse|remorseful|regret|regretted)\b/i.test(story),
-   loss:/\b(?:grief|grieving|grieve|mourning|bereaved|died|death|passed away|lost|loss|sad|sorrow)\b/i.test(story)
+   peak:affirmedCue(story,/\b(?:panic|panicked|panicking|terrified|terror|petrified|horrified|paraly[sz]ed|desperate)\b/i),
+   anger:affirmedCue(story,/\b(?:angry|anger|furious|frustrated|irritated|resentful|enraged)\b/i),
+   shame:affirmedCue(story,/\b(?:ashamed|shame|embarrassed|humiliated)\b/i),
+   guilt:affirmedCue(story,/\b(?:guilt|guilty|remorse|remorseful|regret|regretted)\b/i),
+   // A possible future loss does not establish experienced bereavement.
+   loss:affirmedCue(story,/\b(?:grief|grieving|grieve|mourning|bereaved|died|death|passed away|lost|sad|sorrow)\b/i)
   };
   const softPeak={
    29:['wanting to escape the pressure of {issue}','capable of seeking relief without demanding an immediate resolution'],
