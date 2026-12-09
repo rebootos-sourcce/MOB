@@ -276,13 +276,12 @@ $('form').addEventListener('submit',async e=>{
  flowController=controller;busy=true;$('generate').disabled=true;
  status('Generating…');
  try{
-  const a=await post('/api/analyze',{story},controller.signal);
+  const response=await post('/api/generate-draft',{story},controller.signal);
   if(run!==epoch||flowController!==controller)return;
-  analysis=C.review(a,story);
+  analysis=C.review(response.analysis,story);
   if(analysis.status==='support'){status(analysis.coreStory||'This needs direct support before generating a practice.',true);return}
-  // The Generate action requests an editable draft, never a clinically verified result.
-  const p=await post('/api/generate',{story,analysis,confirmed:true},controller.signal);
-  if(run===epoch&&flowController===controller)render(C.validate(p),'Generated draft');
+  if(response.reviewStatus!=='unconfirmed-draft')throw Error('Draft generation returned an unexpected result.');
+  render(C.validate(response.practice),'Generated draft');
  }catch(error){
   if(run===epoch&&flowController===controller&&error.name!=='AbortError')status(error.message||'Generation failed. Please try again.',true)
  }finally{
