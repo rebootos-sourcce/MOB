@@ -63,7 +63,8 @@ function createReplyOutbox(db,{clock=Date.now,ttlMs=300000}={}){
    try{
     if(!approval||!Number.isFinite(Date.parse(approval.expires_at))||Date.parse(approval.expires_at)<=now.ms||digest(approval.payload_json)!==job.payload_digest)throw Error('expired or invalid approval');
     intent=JSON.parse(approval.payload_json);
-    currentDraft(db,account,intent);
+    const {draft}=currentDraft(db,account,intent);
+    if(approval.post_id!==draft.post_id||approval.comment_id!==draft.comment_id||approval.draft_id!==draft.draft_id||approval.version!==draft.version)throw Error('approval target mismatch');
    }catch(_){
     db.run("UPDATE studio_outbox SET state='canceled',updated_at=? WHERE "+SCOPE+' AND job_id=?',[now.iso,...keys,jobId]);return null;
    }

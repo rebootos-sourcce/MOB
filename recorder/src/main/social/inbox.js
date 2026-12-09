@@ -48,6 +48,9 @@ function createInbox(db){
     const lastComplete=result.complete?stamp:(old?.last_complete_at??null);
     db.run('INSERT INTO studio_comment_sync VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT(owner_id,platform,account_id,post_id) DO UPDATE SET attempted_at=excluded.attempted_at,complete=excluded.complete,reason=excluded.reason,received_count=excluded.received_count,last_complete_at=excluded.last_complete_at',[...keys,postId,stamp,Number(result.complete),reason,dedup.length,lastComplete]);
    }
+   else if(result.complete&&(!old.last_complete_at||stamp>old.last_complete_at)){
+    db.run('UPDATE studio_comment_sync SET last_complete_at=? WHERE '+SCOPE+' AND post_id=?',[stamp,...keys,postId]);
+   }
    return {inserted,updated,unchanged,complete:result.complete,reason};
   });
   await db.flush();return report;

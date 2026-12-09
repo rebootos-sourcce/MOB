@@ -1765,6 +1765,16 @@
               "round": 44,
               "result": "R043 isolated verification and Windows verification passed; publication integration fixture, not live provider.",
               "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48398712436"
+            },
+            {
+              "kind": "integrated_engagement_fixture",
+              "round": 52,
+              "paths": [
+                "recorder/test/publication-integration.test.js",
+                "recorder/src/main/social/inbox.js",
+                "recorder/src/main/social/reply-outbox.js"
+              ],
+              "notes": "Actual SQL.js persisted publication receipt -> fixture post registration -> provider comment read -> inbox dedupe/search/isolation -> explicit reply approval -> single POST + readback -> partial quota result retains comments. Reply claim checks approval row target; older complete sync updates last-complete evidence without regressing latest attempt. Synthetic transport only, live account/revocation/retention and freshness measurements remain; CI pending."
             }
           ]
         }
@@ -2138,6 +2148,16 @@
               "round": 17,
               "result": "R015 isolated verification and Windows verification PASS",
               "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48390158746"
+            },
+            {
+              "kind": "integrated_engagement_fixture",
+              "round": 52,
+              "paths": [
+                "recorder/test/publication-integration.test.js",
+                "recorder/src/main/social/inbox.js",
+                "recorder/src/main/social/reply-outbox.js"
+              ],
+              "notes": "Actual SQL.js persisted publication receipt -> fixture post registration -> provider comment read -> inbox dedupe/search/isolation -> explicit reply approval -> single POST + readback -> partial quota result retains comments. Reply claim checks approval row target; older complete sync updates last-complete evidence without regressing latest attempt. Synthetic transport only, live account/revocation/retention and freshness measurements remain; CI pending."
             }
           ]
         }
@@ -2190,25 +2210,58 @@
         "M13",
         "M14"
       ],
-      "status": "NOT_STARTED",
+      "status": "IN_PROGRESS",
       "tasks": [
         {
           "id": "T78",
           "title": "Run end-to-end publish -> incoming comment -> aggregate -> approve reply -> remote readback for each selected supported channel.",
-          "status": "NOT_STARTED",
-          "evidence": []
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "integrated_engagement_fixture",
+              "round": 52,
+              "paths": [
+                "recorder/test/publication-integration.test.js",
+                "recorder/src/main/social/inbox.js",
+                "recorder/src/main/social/reply-outbox.js"
+              ],
+              "notes": "Actual SQL.js persisted publication receipt -> fixture post registration -> provider comment read -> inbox dedupe/search/isolation -> explicit reply approval -> single POST + readback -> partial quota result retains comments. Reply claim checks approval row target; older complete sync updates last-complete evidence without regressing latest attempt. Synthetic transport only, live account/revocation/retention and freshness measurements remain; CI pending."
+            }
+          ]
         },
         {
           "id": "T79",
           "title": "Test cross-account isolation, revocation/deletion/retention, webhook replay, rate limits, outbox recovery, duplicate send protection and content injection.",
-          "status": "NOT_STARTED",
-          "evidence": []
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "integrated_engagement_fixture",
+              "round": 52,
+              "paths": [
+                "recorder/test/publication-integration.test.js",
+                "recorder/src/main/social/inbox.js",
+                "recorder/src/main/social/reply-outbox.js"
+              ],
+              "notes": "Actual SQL.js persisted publication receipt -> fixture post registration -> provider comment read -> inbox dedupe/search/isolation -> explicit reply approval -> single POST + readback -> partial quota result retains comments. Reply claim checks approval row target; older complete sync updates last-complete evidence without regressing latest attempt. Synthetic transport only, live account/revocation/retention and freshness measurements remain; CI pending."
+            }
+          ]
         },
         {
           "id": "T80",
           "title": "Measure sync completeness and freshness on fixture accounts, reply success, and content provenance; validate user control and provider terms.",
-          "status": "NOT_STARTED",
-          "evidence": []
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "integrated_engagement_fixture",
+              "round": 52,
+              "paths": [
+                "recorder/test/publication-integration.test.js",
+                "recorder/src/main/social/inbox.js",
+                "recorder/src/main/social/reply-outbox.js"
+              ],
+              "notes": "Actual SQL.js persisted publication receipt -> fixture post registration -> provider comment read -> inbox dedupe/search/isolation -> explicit reply approval -> single POST + readback -> partial quota result retains comments. Reply claim checks approval row target; older complete sync updates last-complete evidence without regressing latest attempt. Synthetic transport only, live account/revocation/retention and freshness measurements remain; CI pending."
+            }
+          ]
         },
         {
           "id": "T81",
@@ -2220,7 +2273,7 @@
     }
   ],
   "product_name": "Atune Studio",
-  "round": 51,
+  "round": 52,
   "updated": "2026-12-09",
   "lastCiObservation": [
     {

@@ -1,0 +1,2 @@
+# Round 052 — Integrated engagement fixture
+Real SQL.js persistence and injected YouTube transport: publication receipt, registered post, 2 seeded comments, dedupe, literal text, owner isolation, explicit reply approval, sole remote attempt, readback, re-ingestion, rate-limit partial preserves all 3 rows and durable receipt. Harden reply approval row identity, preserve older completed sync time. R051 CI passed. R052 pending; no live account or provider calls, independent acceptance or release.
