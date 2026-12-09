@@ -42,3 +42,8 @@ At each run: inspect current branch and this ledger, pick the highest priority f
 1. Verify selective repair in a real browser, including stale response, cancellation and manual acceptance. Imported practices require fresh connected discovery for AI repair.
 2. Test browser UX at desktop and mobile sizes, keyboard and touch behavior, review art direction, reduce friction; verify library save, resume, deletion and import using a real browser.
 3. Add optional secure narration and mock interoperability, document production threat model and acceptance.
+
+## Round 06 — cancellation reliability (2026-12-09)
+- UI commit `92afc18558c2697ef1ddca48d2dff9ba686f88a6`, refetched exact content. Abort obsolete repair requests on close, Escape, selection reload and reset; only the current request owns the suggestion control and response.
+- Inline script parsed; three targeted asynchronous DOM-double checks passed: close abort and re-enable, stale completion cannot overwrite or unlock a newer request, current response populates fields. The existing 82-check suite was not rerun; Chromium and semantic acceptance remain open. Client abort does not guarantee cancellation of server/provider work.
+- Next: persist the asynchronous regression harness in test.mjs, rerun full suite and real browser cancellation/manual acceptance, then desktop/mobile accessibility and library QA. No milestone closed; no live calls.
