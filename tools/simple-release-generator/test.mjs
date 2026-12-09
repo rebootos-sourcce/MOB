@@ -312,4 +312,11 @@ assert.throws(()=>readInterchange(C,'not-json'));check('bad interchange JSON rej
 assert.throws(()=>readInterchange(C,'x'.repeat(500001)));check('oversize interchange JSON refused',true);
 check('interchange has no transport/storage side effects',!/\b(fetch|XMLHttpRequest|localStorage|sendBeacon|WebSocket)\b/.test(interchangeCode));
 
+
+// Motion cannot leave a transformed containing block around a viewport-fixed mobile compass.
+check('result uses transform-free entry motion',designCSS.includes('.result:not([hidden]){animation:result-fade .2s ease-out both}')&&designCSS.includes('@keyframes result-fade{from{opacity:0}to{opacity:1}}'));
+check('result motion has no transform in final keyframes',!designCSS.match(/@keyframes result-fade\{[^}]*transform/));
+check('panel transition is short and settles without a transform',designCSS.includes('animation:panel-reveal .18s')&&designCSS.includes('to{opacity:1;transform:none}'));
+check('reduced motion disables stage transitions',designCSS.includes('@media(prefers-reduced-motion:reduce){.result:not([hidden]),.panel:not([hidden]){animation:none}}'));
+
 console.log(JSON.stringify({passed:passed.length,tests:passed,provider:'mocked',semanticEvaluation:'not run'},null,2));
