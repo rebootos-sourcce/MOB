@@ -962,7 +962,7 @@ function authVoice(text,style,voice,signal){
 /* CR-06: a capability probe contains no conversation, device or account.
    Choose the buffered route before spending if the browser or server cannot
    stream. Once a streaming POST is made, never synthesize that line again. */
-var VOICE_STREAM_REV='voice-stream-mp3-1', VOICE_STREAM_CAP=null;
+var VOICE_STREAM_REV='voice-stream-mp3-1', VOICE_STREAM_CAP=null, VOICE_STREAM_PROBE=0;
 function authVoiceStreamSupported(){
  try{return typeof MediaSource==='function'&&MediaSource.isTypeSupported('audio/mpeg')&&typeof ReadableStream==='function'&&typeof AbortController==='function';}
  catch(e){return false;}
@@ -975,9 +975,11 @@ function authVoiceStreamCached(){
 function authVoiceStreamReady(signal){
  if(!authVoiceStreamSupported()||(signal&&signal.aborted))return Promise.resolve(false);
  var base=AUTH_API,now=Date.now(),c=VOICE_STREAM_CAP;
- if(c&&c.base===base&&now-c.at<60000)return Promise.resolve(c.ready);
+ if(c&&c.base===base&&now>=c.at&&now-c.at<60000)return Promise.resolve(c.ready);
+ // Only the newest outstanding probe may establish a fresh capability.
+ var probe=++VOICE_STREAM_PROBE;
  return authCall('GET','/v2/voice/capabilities',null,null,false,base,undefined,1500,signal).then(function(r){
-  if((signal&&signal.aborted)||base!==AUTH_API)return false;
+  if((signal&&signal.aborted)||base!==AUTH_API||probe!==VOICE_STREAM_PROBE)return false;
   var ready=!!(r.ok&&r.body&&r.body.state==='ready'&&r.body.revision===VOICE_STREAM_REV);
   VOICE_STREAM_CAP={base:base,at:Date.now(),ready:ready};return ready;
  });
