@@ -9,8 +9,8 @@ import {createServer} from 'node:http';
 import {spawn} from 'node:child_process';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-const smoke=process.argv.includes('--smoke-driver'),offline=process.argv.includes('--offline');
-const html=smoke?'<main><h1>Chromium driver fixture</h1></main>':await readFile(new URL('./index.html',import.meta.url),'utf8');
+const smoke=process.argv.includes('--smoke-driver'),offline=process.argv.includes('--offline'),packaged=process.argv.includes('--packaged');
+const html=smoke?'<main><h1>Chromium driver fixture</h1></main>':await readFile(new URL(packaged?'./.cloudflare-preview/index.html':'./index.html',import.meta.url),'utf8');
 let posts=0;const server=createServer((req,res)=>{
   if(req.method==='POST')posts++;
   res.setHeader('Cache-Control','no-store');
@@ -66,6 +66,26 @@ try{
         !text.includes('Bring in an interpretation')&&!text.includes('Standalone mode')&&
         !text.includes('Try a sample')&&document.getElementById('handoff').hidden;
     }));
+    if(packaged){
+      check('packaged page contains canonical offline bridge',await evalPage(function(){return !!window.ATUNED_OFFLINE}));
+      await send('Network.enable');
+      await send('Network.emulateNetworkConditions',{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0});
+      const local=await evalPage(async function(){
+        let calls=0;const original=window.fetch;
+        window.fetch=()=>{calls++;return Promise.reject(Error('Unexpected network request'))};
+        const story=document.getElementById('story');
+        story.value='Survival and lack have me terrified about my future';
+        document.getElementById('generate').click();
+        await Promise.resolve();
+        const result={visible:!document.getElementById('result').hidden,lines:document.querySelectorAll('.channel ol li').length,
+          title:document.querySelector('#story-card h2')?.textContent||'',details:document.querySelector('#story-card')?.textContent||'',
+          noPopup:document.getElementById('review').hidden,focus:document.activeElement?.tagName==='H2',calls};
+        window.fetch=original;return result;
+      });
+      check('offline click produces 200 lines, correct story and no popup',local.visible&&local.lines===200&&local.title.includes('sustain my future')&&local.details.includes('Root mechanic')&&local.noPopup);
+      check('no fetch calls when generating with network disabled',local.calls===0);
+      check('generated result receives focus',local.focus);
+    }else{
     const disconnected=await evalPage(async function(){
       live=false;
       document.getElementById('story').value='Synthetic phrase about being unheard.';
@@ -130,6 +150,7 @@ try{
       outcome.visible&&outcome.count===200&&outcome.noReviewPopup&&outcome.consent&&
       outcome.calls.join(',')==='/api/generate-draft');
     check('generated result receives focus',outcome.focused);
+    }
     const accessibility=await send('Accessibility.getFullAXTree');
     const nodes=accessibility.nodes||[];
     const chapterNames=nodes.filter(n=>n.role?.value==='link').map(n=>String(n.name?.value||'').toLowerCase());
@@ -217,6 +238,6 @@ try{
   }
   check('no uncaught page script exceptions',uncaught.length===0);
   check('no provider POST requests',posts===0);
-  console.log(JSON.stringify({status:'pass',passed:passed.length,tests:passed,mode:smoke?'driver-smoke':offline?'current-source-offline-mocked-storage':'current-source-localhost',provider:'mock-only',semanticEvaluation:'not run'},null,2));
+  console.log(JSON.stringify({status:'pass',passed:passed.length,tests:passed,mode:smoke?'driver-smoke':packaged?'packaged-offline-browser':offline?'current-source-offline-mocked-storage':'current-source-localhost',provider:'mock-only',semanticEvaluation:'not run'},null,2));
 }catch(e){console.error(JSON.stringify({status:'fail',passed:passed.length,tests:passed,error:String(e),uncaught},null,2));process.exitCode=1}
 finally{for(const p of pending.values())p.fail(Error('Browser closing'));if(ws)ws.close();chrome.kill('SIGTERM');server.close();await rm(profile,{recursive:true,force:true}).catch(()=>{})}
