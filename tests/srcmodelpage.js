@@ -974,6 +974,34 @@ const said = p => p.evaluate(() => window.__st.slice());
     await p.cx.close();
   }
 
+  console.log('\n=== R023 Journal executive plan owns committed local turns ===');
+  {
+    const st={on:false};
+    const p=await open(browser,st);
+    await turn(p,'I had a difficult afternoon. I want to discuss what upset me.');
+    const first=await p.evaluate(()=>{
+      const user=srcLatestUserTurn(), row=SRC_CHAT[SRC_CHAT.length-1], state=SRC_JOURNAL_PLANS.get(user);
+      return {goal:state&&state.plan.goal,reason:state&&state.plan.reason,line:row.q};
+    });
+    ok(first.goal==='story'&&first.reason==='invite_event'&&first.line==='What happened?','committed offline story request receives the opening question');
+    await turn(p,'I want to discuss the disagreement, not physical sensations.');
+    const next=await p.evaluate(()=>{
+      const user=srcLatestUserTurn(),state=SRC_JOURNAL_PLANS.get(user),plan=state&&state.plan;
+      return {declined:plan&&plan.bodyDeclined,body:srcJournalReplyAllowed('Where do you feel it right now?',plan),
+        premature:srcJournalReplyAllowed('And then what happened?',plan),valid:srcJournalReplyAllowed('Tell me what happened.',plan)};
+    });
+    ok(next.declined&&next.body===false&&next.premature===false&&next.valid===true,'declined body inquiry and premature next-event question held');
+    await turn(p,'My colleague called this morning.');
+    const event=await p.evaluate(()=>{
+      const u=srcLatestUserTurn(),state=SRC_JOURNAL_PLANS.get(u),plan=state&&state.plan;
+      const before=SRC_CHAT.length;srcPaint();
+      return {event:plan&&plan.eventKnown,reason:plan&&plan.reason,same:before===SRC_CHAT.length&&SRC_JOURNAL_PLANS.get(u)===state};
+    });
+    ok(event.event&&event.reason==='follow_stated_event'&&event.same,'verified event progresses the story; repaint cannot advance state');
+    ok(posts(st).length===0&&p.errs.length===0,'local executive state does not create provider traffic or page errors');
+    await p.cx.close();
+  }
+
   await browser.close();
   console.log('\n' + (n - fails.length) + ' passed, ' + fails.length + ' failed');
   process.exit(fails.length ? 1 : 0);
