@@ -13,7 +13,7 @@ const tests=[
  'service-cancellation.test.mjs','server-cancellation.test.mjs',
  'provider-gate.test.mjs','receipt-replay.test.mjs',
  'library-stale-resume.test.mjs','library-delete-focus.test.mjs',
- 'marin-option.test.mjs'
+ 'marin-option.test.mjs','qa-native-runner.test.mjs'
 ];
 const args=process.argv.slice(2),offline=args.includes('--browser-offline'),online=args.includes('--browser-real');
 const reportAt=args.indexOf('--json');
