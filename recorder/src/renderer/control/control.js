@@ -966,37 +966,29 @@
     if (btn) btn.classList.toggle('active', voiceEnabled);
   }
 
-  async function initVoice() {
-    try {
-      const { enabled } = await window.api.invoke('voice:init');
-      voiceEnabled = !!enabled;
-      setVoiceUI(false, voiceEnabled ? 'voice ready' : 'voice off', null);
-    } catch (_) {
-      // voice module not available — silently leave indicator grey
-    }
-
-    window.api.on('voice:listening', (listening) => {
-      setVoiceUI(listening, listening ? 'listening…' : 'voice ready', null);
+  function initVoice() {
+    setVoiceUI(false,'voice off',null);
+    window.api.on('voice:listening', listening => {
+      voiceEnabled=listening===true;
+      if(!voiceEnabled)voiceCarry=new Float32Array(0);
+      setVoiceUI(voiceEnabled,voiceEnabled?'listening for one command…':'voice off',null);
+      if(!voiceEnabled)window.api.invoke('voice:state').then(s=>{if(!voiceEnabled)setVoiceUI(false,s.reason||'voice off',null);}).catch(()=>{});
     });
-
-    const btnVoice = $('btnVoice');
-    if (btnVoice) {
-      btnVoice.addEventListener('click', async () => {
-        try {
-          if (voiceEnabled) {
-            await window.api.invoke('voice:stop');
-            voiceEnabled = false;
-            setVoiceUI(false, 'voice off', null);
-          } else {
-            const { enabled } = await window.api.invoke('voice:init');
-            voiceEnabled = !!enabled;
-            setVoiceUI(false, voiceEnabled ? 'voice ready' : 'voice off', null);
-          }
-        } catch (err) {
-          setVoiceUI(false, 'voice error', null);
+    const btnVoice=$('btnVoice');
+    btnVoice?.addEventListener('click',async()=>{
+      btnVoice.disabled=true;
+      try{
+        if(voiceEnabled){await window.api.invoke('voice:stop');voiceEnabled=false;setVoiceUI(false,'voice off',null);}
+        else{
+          voiceCarry=new Float32Array(0);
+          const result=await window.api.invoke('voice:init');
+          voiceEnabled=result.enabled===true;
+          setVoiceUI(voiceEnabled,voiceEnabled?'listening for one command…':result.reason||'voice unavailable',null);
         }
-      });
-    }
+      }catch(_){voiceEnabled=false;setVoiceUI(false,'voice unavailable',null);}
+      finally{btnVoice.disabled=false;}
+    });
+    window.addEventListener('blur',()=>{if(voiceEnabled)window.api.invoke('voice:stop').catch(()=>{});});
   }
 
   init();

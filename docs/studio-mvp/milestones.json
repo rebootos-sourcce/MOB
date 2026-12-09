@@ -1036,25 +1036,64 @@
         "M04",
         "M05"
       ],
-      "status": "NOT_STARTED",
+      "status": "IN_PROGRESS",
       "tasks": [
         {
           "id": "T34",
           "title": "Provide Vosk model provisioning/checksum and optional dependency failure states; opt-in and clear listening status.",
-          "status": "NOT_STARTED",
-          "evidence": []
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "explicit_voice_command_beta",
+              "round": 45,
+              "paths": [
+                "recorder/src/main/voice.js",
+                "recorder/src/main/ipc/voice-handlers.js",
+                "recorder/src/renderer/control/control.js",
+                "recorder/src/renderer/control/index.html",
+                "recorder/test/voice.test.js"
+              ],
+              "notes": "One explicit click, 5-second local window, exact final phrase, current recording/tab state binding, no delayed replay or voice publication, free native resources and visible missing-model state. No auto listening. Native Vosk model provenance/checksum and real microphone acceptance remain. Replaces prior continuous recognition deliberately; fixture CI pending."
+            }
+          ]
         },
         {
           "id": "T35",
           "title": "Replace misleading wake word or ship explicitly opt-in push-to-talk/voice beta; test recognition on real mic and reject unsafe false triggers.",
-          "status": "NOT_STARTED",
-          "evidence": []
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "explicit_voice_command_beta",
+              "round": 45,
+              "paths": [
+                "recorder/src/main/voice.js",
+                "recorder/src/main/ipc/voice-handlers.js",
+                "recorder/src/renderer/control/control.js",
+                "recorder/src/renderer/control/index.html",
+                "recorder/test/voice.test.js"
+              ],
+              "notes": "One explicit click, 5-second local window, exact final phrase, current recording/tab state binding, no delayed replay or voice publication, free native resources and visible missing-model state. No auto listening. Native Vosk model provenance/checksum and real microphone acceptance remain. Replaces prior continuous recognition deliberately; fixture CI pending."
+            }
+          ]
         },
         {
           "id": "T36",
           "title": "Test command grammar per mode, hotkeys, cancel/timeout, recording-state precedence and disabled states.",
-          "status": "NOT_STARTED",
-          "evidence": []
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "explicit_voice_command_beta",
+              "round": 45,
+              "paths": [
+                "recorder/src/main/voice.js",
+                "recorder/src/main/ipc/voice-handlers.js",
+                "recorder/src/renderer/control/control.js",
+                "recorder/src/renderer/control/index.html",
+                "recorder/test/voice.test.js"
+              ],
+              "notes": "One explicit click, 5-second local window, exact final phrase, current recording/tab state binding, no delayed replay or voice publication, free native resources and visible missing-model state. No auto listening. Native Vosk model provenance/checksum and real microphone acceptance remain. Replaces prior continuous recognition deliberately; fixture CI pending."
+            }
+          ]
         },
         {
           "id": "T37",
@@ -1970,7 +2009,7 @@
     }
   ],
   "product_name": "Atune Studio",
-  "round": 44,
+  "round": 45,
   "updated": "2026-12-09",
   "lastCiObservation": [
     {

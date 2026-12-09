@@ -1,0 +1,2 @@
+# Round 045 — Explicit local voice beta
+Removed continuous recognition and placeholder wake-word path. User clicks to arm one exact command within five seconds. Scope bound to current recording and workspace; transcribing/blur cancels; no stale replay or outbound upload commands. Visible model-unavailable state and resource disposal. Tests use mocked native Vosk; local model provisioning/integrity and real microphone qualification remain. This intentionally changes previous queue/replay and implicit-listening behavior for safety. CI pending.

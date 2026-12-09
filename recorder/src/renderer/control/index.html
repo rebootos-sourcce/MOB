@@ -103,9 +103,9 @@
         <!-- voice command indicator -->
         <div class="dev-row voice-row">
           <span class="voice-pulse" id="voicePulse" title="Voice command status"></span>
-          <span id="voiceLabel" class="hint">voice off</span>
+          <span id="voiceLabel" class="hint" role="status" aria-live="polite">voice off</span>
           <span id="voiceCmd" class="mono voice-cmd-hint" hidden></span>
-          <button id="btnVoice" class="icon-btn voice-btn" title="Enable / disable voice commands">🎤</button>
+          <button id="btnVoice" class="icon-btn voice-btn" title="Listen for one voice command (5 seconds); click again to cancel" aria-label="Listen for one voice command">🎤</button>
         </div>
 
         <!-- voice command vocabulary — collapsible reference panel -->
@@ -135,9 +135,9 @@
             </div>
             <div class="voice-mode-group">
               <span class="voice-mode-label">Distribution</span>
-              <span class="voice-phrase">"upload to youtube" · "upload to tiktok"</span>
+              <span class="voice-phrase">Publishing requires explicit on-screen approval.</span>
             </div>
-            <p class="voice-help-note">Requires Vosk model in <span class="mono">userData/vosk-model</span></p>
+            <p class="voice-help-note">Click the microphone command button, then speak one exact phrase within five seconds. No background listening. Requires a local Vosk model in <span class="mono">userData/vosk-model</span></p>
           </div>
         </details>
 
