@@ -74,6 +74,28 @@ try{
     });
     check('urgent story cannot be mislabeled review by manual import',
       urgentImport.reviewHidden&&urgentImport.resultHidden&&urgentImport.feedback.includes('immediate danger'));
+    const supportDisplay=await evalPage(function(){
+      document.getElementById('example').click();
+      review({...Object.fromEntries(ATUNED.fields.map(k=>[k,''])),
+        title:'Synthetic support-only response',
+        coreStory:'Synthetic support guidance, not a release.',
+        centralBelief:'',evidence:[],status:'support'});
+      return {
+        visible:!document.getElementById('review').hidden,
+        heading:document.getElementById('review-heading').textContent,
+        guidance:document.getElementById('support-guidance').textContent,
+        beliefHidden:document.getElementById('review-belief').hidden,
+        consentHidden:document.getElementById('review-consent').hidden,
+        createHidden:document.getElementById('create').hidden,
+        blocked:document.getElementById('create').disabled
+      };
+    });
+    check('support-only browser view shows guidance without release confirmation',
+      supportDisplay.visible&&supportDisplay.heading==='Support before practice'&&
+      supportDisplay.guidance.includes('Synthetic support guidance')&&
+      supportDisplay.beliefHidden&&supportDisplay.consentHidden&&
+      supportDisplay.createHidden&&supportDisplay.blocked);
+
     // Exercise actual browser event wiring without touching a network provider.
     const abortWiring=await evalPage(function(){
       const previousFetch=window.fetch;
