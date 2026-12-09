@@ -1696,6 +1696,12 @@
                 "recorder/test/youtube-read-pilot.test.js"
               ],
               "notes": "Explicit env-gated read-only YouTube desktop enrollment with native confirmation, system browser consent, exact channel ID verification, encrypted token store, read-scope refresh, manual owned video ID sync, bounded provider pages/records and explicit revoke/purge. No publish/reply IPC, no live account accessed, actual OAuth configuration and live qualification remain. CI pending."
+            },
+            {
+              "kind": "github_ci",
+              "round": 55,
+              "result": "R054 isolated read-only pilot fixture verification PASS",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48403207878"
             }
           ]
         },
@@ -2006,6 +2012,12 @@
                 "recorder/test/youtube-read-pilot.test.js"
               ],
               "notes": "Explicit env-gated read-only YouTube desktop enrollment with native confirmation, system browser consent, exact channel ID verification, encrypted token store, read-scope refresh, manual owned video ID sync, bounded provider pages/records and explicit revoke/purge. No publish/reply IPC, no live account accessed, actual OAuth configuration and live qualification remain. CI pending."
+            },
+            {
+              "kind": "github_ci",
+              "round": 55,
+              "result": "R054 isolated read-only pilot fixture verification PASS",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48403207878"
             }
           ]
         },
@@ -2063,13 +2075,28 @@
         "M10",
         "M05"
       ],
-      "status": "NOT_STARTED",
+      "status": "IN_PROGRESS",
       "tasks": [
         {
           "id": "T63",
           "title": "Validate owner account types and provider app permissions; obtain approved Meta and LinkedIn access as applicable.",
-          "status": "NOT_STARTED",
-          "evidence": []
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "documented_capability_and_manual_handoff",
+              "round": 55,
+              "paths": [
+                "recorder/src/main/social/channel-capabilities.json",
+                "recorder/src/main/social/channel-capabilities.js",
+                "recorder/test/channel-capabilities.test.js",
+                "recorder/src/main/ipc/social-handlers.js",
+                "recorder/src/main/ipc/policy.js",
+                "recorder/src/renderer/control/social-workspace.js",
+                "docs/studio-mvp/PILOT-SETUP-PRIVACY-RECOVERY.md"
+              ],
+              "notes": "Current provider documentation references, explicit account type, approval conditions and no owner signoff; fixed provider-site handoff only, no content transmission. TikTok research access not used commercially; X access/budget unverified. Other provider adapters, app approvals, quota evidence and live qualification remain. CI pending."
+            }
+          ]
         },
         {
           "id": "T64",
@@ -2092,8 +2119,23 @@
         {
           "id": "T67",
           "title": "Qualify each selected channel on an authorized test account; display unsupported/approval-pending truthfully; no scraping fallback.",
-          "status": "NOT_STARTED",
-          "evidence": []
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "documented_capability_and_manual_handoff",
+              "round": 55,
+              "paths": [
+                "recorder/src/main/social/channel-capabilities.json",
+                "recorder/src/main/social/channel-capabilities.js",
+                "recorder/test/channel-capabilities.test.js",
+                "recorder/src/main/ipc/social-handlers.js",
+                "recorder/src/main/ipc/policy.js",
+                "recorder/src/renderer/control/social-workspace.js",
+                "docs/studio-mvp/PILOT-SETUP-PRIVACY-RECOVERY.md"
+              ],
+              "notes": "Current provider documentation references, explicit account type, approval conditions and no owner signoff; fixed provider-site handoff only, no content transmission. TikTok research access not used commercially; X access/budget unverified. Other provider adapters, app approvals, quota evidence and live qualification remain. CI pending."
+            }
+          ]
         }
       ]
     },
@@ -2137,6 +2179,12 @@
                 "recorder/test/youtube-read-pilot.test.js"
               ],
               "notes": "Explicit env-gated read-only YouTube desktop enrollment with native confirmation, system browser consent, exact channel ID verification, encrypted token store, read-scope refresh, manual owned video ID sync, bounded provider pages/records and explicit revoke/purge. No publish/reply IPC, no live account accessed, actual OAuth configuration and live qualification remain. CI pending."
+            },
+            {
+              "kind": "github_ci",
+              "round": 55,
+              "result": "R054 isolated read-only pilot fixture verification PASS",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48403207878"
             }
           ]
         },
@@ -2285,31 +2333,91 @@
       "depends_on": [
         "M10"
       ],
-      "status": "NOT_STARTED",
+      "status": "IN_PROGRESS",
       "tasks": [
         {
           "id": "T74",
           "title": "Evaluate TikTok creator posting eligibility, audit and explicit posting consent; implement approved upload/draft flow or manual handoff.",
-          "status": "NOT_STARTED",
-          "evidence": []
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "documented_capability_and_manual_handoff",
+              "round": 55,
+              "paths": [
+                "recorder/src/main/social/channel-capabilities.json",
+                "recorder/src/main/social/channel-capabilities.js",
+                "recorder/test/channel-capabilities.test.js",
+                "recorder/src/main/ipc/social-handlers.js",
+                "recorder/src/main/ipc/policy.js",
+                "recorder/src/renderer/control/social-workspace.js",
+                "docs/studio-mvp/PILOT-SETUP-PRIVACY-RECOVERY.md"
+              ],
+              "notes": "Current provider documentation references, explicit account type, approval conditions and no owner signoff; fixed provider-site handoff only, no content transmission. TikTok research access not used commercially; X access/budget unverified. Other provider adapters, app approvals, quota evidence and live qualification remain. CI pending."
+            }
+          ]
         },
         {
           "id": "T75",
           "title": "Evaluate authorized TikTok commercial comment read/reply access; do not repurpose Research API; capability-gate unsupported operations.",
-          "status": "NOT_STARTED",
-          "evidence": []
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "documented_capability_and_manual_handoff",
+              "round": 55,
+              "paths": [
+                "recorder/src/main/social/channel-capabilities.json",
+                "recorder/src/main/social/channel-capabilities.js",
+                "recorder/test/channel-capabilities.test.js",
+                "recorder/src/main/ipc/social-handlers.js",
+                "recorder/src/main/ipc/policy.js",
+                "recorder/src/renderer/control/social-workspace.js",
+                "docs/studio-mvp/PILOT-SETUP-PRIVACY-RECOVERY.md"
+              ],
+              "notes": "Current provider documentation references, explicit account type, approval conditions and no owner signoff; fixed provider-site handoff only, no content transmission. TikTok research access not used commercially; X access/budget unverified. Other provider adapters, app approvals, quota evidence and live qualification remain. CI pending."
+            }
+          ]
         },
         {
           "id": "T76",
           "title": "Evaluate X account/API budget and reply limitations; implement only owner-approved paid/capable paths; native deep-link fallback for unavailable actions.",
-          "status": "NOT_STARTED",
-          "evidence": []
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "documented_capability_and_manual_handoff",
+              "round": 55,
+              "paths": [
+                "recorder/src/main/social/channel-capabilities.json",
+                "recorder/src/main/social/channel-capabilities.js",
+                "recorder/test/channel-capabilities.test.js",
+                "recorder/src/main/ipc/social-handlers.js",
+                "recorder/src/main/ipc/policy.js",
+                "recorder/src/renderer/control/social-workspace.js",
+                "docs/studio-mvp/PILOT-SETUP-PRIVACY-RECOVERY.md"
+              ],
+              "notes": "Current provider documentation references, explicit account type, approval conditions and no owner signoff; fixed provider-site handoff only, no content transmission. TikTok research access not used commercially; X access/budget unverified. Other provider adapters, app approvals, quota evidence and live qualification remain. CI pending."
+            }
+          ]
         },
         {
           "id": "T77",
           "title": "Persist channel capability evidence, effective scope, quotas/cost budgets, policy dates and owner signoff on supported MVP channels.",
-          "status": "NOT_STARTED",
-          "evidence": []
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "documented_capability_and_manual_handoff",
+              "round": 55,
+              "paths": [
+                "recorder/src/main/social/channel-capabilities.json",
+                "recorder/src/main/social/channel-capabilities.js",
+                "recorder/test/channel-capabilities.test.js",
+                "recorder/src/main/ipc/social-handlers.js",
+                "recorder/src/main/ipc/policy.js",
+                "recorder/src/renderer/control/social-workspace.js",
+                "docs/studio-mvp/PILOT-SETUP-PRIVACY-RECOVERY.md"
+              ],
+              "notes": "Current provider documentation references, explicit account type, approval conditions and no owner signoff; fixed provider-site handoff only, no content transmission. TikTok research access not used commercially; X access/budget unverified. Other provider adapters, app approvals, quota evidence and live qualification remain. CI pending."
+            }
+          ]
         }
       ]
     },
@@ -2412,14 +2520,29 @@
         {
           "id": "T81",
           "title": "Document supported capabilities, restricted channels, user approvals and known limitations; independent QA signoff before release.",
-          "status": "NOT_STARTED",
-          "evidence": []
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "documented_capability_and_manual_handoff",
+              "round": 55,
+              "paths": [
+                "recorder/src/main/social/channel-capabilities.json",
+                "recorder/src/main/social/channel-capabilities.js",
+                "recorder/test/channel-capabilities.test.js",
+                "recorder/src/main/ipc/social-handlers.js",
+                "recorder/src/main/ipc/policy.js",
+                "recorder/src/renderer/control/social-workspace.js",
+                "docs/studio-mvp/PILOT-SETUP-PRIVACY-RECOVERY.md"
+              ],
+              "notes": "Current provider documentation references, explicit account type, approval conditions and no owner signoff; fixed provider-site handoff only, no content transmission. TikTok research access not used commercially; X access/budget unverified. Other provider adapters, app approvals, quota evidence and live qualification remain. CI pending."
+            }
+          ]
         }
       ]
     }
   ],
   "product_name": "Atune Studio",
-  "round": 54,
+  "round": 55,
   "updated": "2026-12-09",
   "lastCiObservation": [
     {

@@ -10,16 +10,21 @@
  async function channels(){
   const target=byId('studioAccountList');target.replaceChildren();
   try{
-   const [rows,pilot]=await Promise.all([api('social:accounts'),api('social:readPilotStatus')]);
+   const [rows,pilot,capabilities]=await Promise.all([api('social:accounts'),api('social:readPilotStatus'),api('social:channelCapabilities')]);
    if(pilot.enabled){
     const field=el('input');field.placeholder='UC… channel ID';field.maxLength=24;field.setAttribute('aria-label','YouTube channel ID');
     const info=el('p','Read-only pilot. Google consent required; nothing is published.','hint');
     const connect=btn('Connect YouTube read-only',async()=>{connect.disabled=true;try{await api('social:connectYouTubeRead',{accountId:field.value.trim()});await channels();}catch(_){info.textContent='Connection failed or was declined. Check channel ID and pilot configuration.';}finally{connect.disabled=false;}});
     target.append(info,field,connect);
    }
-   const names=['youtube','instagram','facebook','linkedin','tiktok','x'];
-   for(const name of names){
-    const matches=rows.filter(a=>a.platform===name);
+   for(const channel of capabilities){
+    const name=channel.platform,matches=rows.filter(a=>a.platform===name);
+    const card=el('article',undefined,'studio-comment');
+    card.append(el('h3',channel.label),el('p',channel.accountType+' · '+(name==='youtube'&&pilot.enabled?'Read-only pilot configured':'Manual handoff'), 'hint'));
+    for(const requirement of channel.requirements)card.append(el('p',requirement,'hint'));
+    card.append(btn('Open '+channel.label+' manually',async()=>{try{await api('social:openManualChannel',{platform:name});}catch(_){card.append(el('p','Unable to open provider website.','hint'));}}));
+    card.append(el('p','No media or reply is sent by this button. Export locally, then review and post in the provider website.','hint'));
+    target.append(card);
     if(!matches.length)target.append(el('p',name+' — Not connected','hint'));
     else for(const a of matches){
       target.append(el('p',name+' · '+(a.label||a.accountId)+' — '+a.status+' · Reply: '+a.reply));

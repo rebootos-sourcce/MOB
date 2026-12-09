@@ -32,6 +32,12 @@ function register(){
   if(answer.response!==1)return {canceled:true};
   return p.disconnect(accountId);
  });
+ const {channels,handoffUrl}=require('../social/channel-capabilities');
+ ipcMain.handle('social:channelCapabilities',()=>channels());
+ ipcMain.handle('social:openManualChannel',async(_e,{platform}={})=>{
+  await shell.openExternal(handoffUrl(platform));
+  return {opened:true,posted:false};
+ });
  const workspace=()=>createWorkspace(db,getDeviceId());
  ipcMain.handle('social:accounts',()=>workspace().accounts());
  ipcMain.handle('social:inbox',(_e,input)=>workspace().list(input));
