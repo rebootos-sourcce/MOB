@@ -5,6 +5,7 @@ import {readFileSync} from 'node:fs';
 import './contract.js';
 import {createReleaseService} from './service.mjs';
 import {isLiveProviderEnabled} from './provider-gate.mjs';
+import {isSameOriginJsonRequest} from './http-request-guard.mjs';
 const source=readFileSync(new URL('./server.mjs',import.meta.url),'utf8');
 const passed=[];const check=(name,value)=>{assert.ok(value,name);passed.push(name)};
 let handler=null;const outgoing=[];
@@ -19,9 +20,9 @@ const network=(url,options)=>new Promise((resolve,reject)=>{
  options.signal.addEventListener('abort',()=>reject(Error('Synthetic cancellation')),{once:true});
 });
 const build=new (Object.getPrototypeOf(async function(){}).constructor)(
- 'http','readFile','createReleaseService','isLiveProviderEnabled','process','globalThis','fetch','AbortController','AbortSignal','URL','Buffer',
+ 'http','readFile','createReleaseService','isLiveProviderEnabled','isSameOriginJsonRequest','process','globalThis','fetch','AbortController','AbortSignal','URL','Buffer',
  source.replace(/^import .*?;\s*$/gm,'').replaceAll("new URL('./index.html',import.meta.url)","'index.html'")+'\nreturn {server};');
-await build(fakeHTTP,async()=>'<main>fixture</main>',createReleaseService,isLiveProviderEnabled,{env:{PORT:'8788',OPENAI_API_KEY:'synthetic-test-placeholder',ATUNED_ENABLE_LIVE_PROVIDER:'true'}},globalThis,network,AbortController,AbortSignal,URL,Buffer);
+await build(fakeHTTP,async()=>'<main>fixture</main>',createReleaseService,isLiveProviderEnabled,isSameOriginJsonRequest,{env:{PORT:'8788',OPENAI_API_KEY:'synthetic-test-placeholder',ATUNED_ENABLE_LIVE_PROVIDER:'true'}},globalThis,network,AbortController,AbortSignal,URL,Buffer);
 check('localhost handler constructed without binding a port',typeof handler==='function');
 const story='I hesitate to contribute ideas because I worry that coworkers might dismiss me.';
 function fixture(){
@@ -50,4 +51,18 @@ check('incomplete request abort event propagates to provider',outgoing[1].option
 await active2;
 check('aborted request cannot write a reply',second.res.responses.length===0);
 check('test never sends real HTTP traffic',outgoing.length===2);
+
+const deniedTypes=['application/jsonp','application/json-bogus','application/json; boundary=not-json','application/json; charset=latin1'];
+for(const type of deniedTypes){
+ const test=fixture();test.req.headers['content-type']=type;
+ await handler(test.req,test.res);
+ check('invalid JSON content type blocked '+type,test.res.status===403&&outgoing.length===2);
+}
+const otherOrigin=fixture();otherOrigin.req.headers.origin='http://malicious.example';
+await handler(otherOrigin.req,otherOrigin.res);
+check('cross-origin JSON blocked without provider traffic',otherOrigin.res.status===403&&outgoing.length===2);
+const noOrigin=fixture();delete noOrigin.req.headers.origin;
+await handler(noOrigin.req,noOrigin.res);
+check('missing origin blocked without provider traffic',noOrigin.res.status===403&&outgoing.length===2);
+
 console.log(JSON.stringify({passed:passed.length,tests:passed,realNetworkCalls:0,provider:'mocked'},null,2));
