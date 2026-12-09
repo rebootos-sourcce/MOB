@@ -1,0 +1,46 @@
+name: Atune Studio isolated verification
+on:
+  push:
+    branches: ['studio/**']
+    paths: ['recorder/**', 'workers/**', 'docs/studio-mvp/**', '.github/workflows/studio-verify.yml']
+  pull_request:
+    branches: ['studio/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  social-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test recorder/test/social-contract.test.js
+  recorder-unit:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: recorder
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: recorder/package-lock.json
+      - run: npm ci --no-fund
+      - run: npm run check
+      - run: npm run lint
+      - run: npm test
+  worker-unit:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: workers
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test

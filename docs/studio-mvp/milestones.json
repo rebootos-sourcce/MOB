@@ -3,7 +3,7 @@
   "baseline": "34c9f01b6cbe5b90a4e75d68687d852d24573382",
   "planning_branch": "studio/mvp-program-20261209",
   "scope": "Windows x64 local-first creator MVP with secure cloud sharing and two-way authorized social publishing and engagement. YouTube first; Meta/LinkedIn selected subject to account approvals; TikTok/X capability-gated.",
-  "status": "PLANNED_NOT_EXECUTED",
+  "status": "IN_PROGRESS",
   "milestones": [
     {
       "id": "M00",
@@ -11,13 +11,20 @@
       "owner": "aaa-orchestrator",
       "weight": 4,
       "depends_on": [],
-      "status": "NOT_STARTED",
+      "status": "IN_PROGRESS",
       "tasks": [
         {
           "id": "T01",
           "title": "Pin baseline and record source/CI evidence; reconcile S0–S8 against ADRs, no duplicate deferred work.",
-          "status": "NOT_STARTED",
-          "evidence": []
+          "status": "REVIEWED_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "source_and_ci_baseline",
+              "round": 1,
+              "reference": "34c9f01b6cbe5b90a4e75d68687d852d24573382",
+              "notes": "Original branch and historical CI verified, original build plan/ADRs reconciled in charter. Independent review pending."
+            }
+          ]
         },
         {
           "id": "T02",
@@ -460,13 +467,25 @@
         "M03",
         "M07"
       ],
-      "status": "NOT_STARTED",
+      "status": "IN_PROGRESS",
       "tasks": [
         {
           "id": "T53",
           "title": "Define capability manifest, stable account/post/comment identifiers and normalized records; test collisions and unsupported operations.",
-          "status": "NOT_STARTED",
-          "evidence": []
+          "status": "IMPLEMENTED_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "pure_js_fixture",
+              "round": 2,
+              "passed": 15,
+              "total": 15,
+              "runner": "V8 in-session, same function source committed; Node CI and independent QA pending",
+              "paths": [
+                "recorder/src/shared/social-contract.js",
+                "recorder/test/social-contract.test.js"
+              ]
+            }
+          ]
         },
         {
           "id": "T54",
@@ -706,6 +725,6 @@
     }
   ],
   "product_name": "Atune Studio",
-  "round": 1,
+  "round": 2,
   "updated": "2026-12-09"
 }
