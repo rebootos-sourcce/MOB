@@ -80,7 +80,7 @@ try{
       const previousFetch=window.fetch;
       const signalState={signal:null,started:false,consented:false};
       window.fetch=(url,options)=>new Promise((resolve,reject)=>{
-        if(url!=='/api/analyze')return reject(new Error('Unexpected synthetic request'));
+        if(url!=='/api/generate-draft')return reject(new Error('Unexpected synthetic request'));
         signalState.signal=options.signal;signalState.started=true;signalState.consented=JSON.parse(options.body).providerConsent===true;
         options.signal.addEventListener('abort',()=>reject(Object.assign(new Error('Aborted mock'),{name:'AbortError'})),{once:true});
       });
@@ -112,7 +112,7 @@ try{
         centralBelief:'My ideas might be dismissed.',evidence:['I hesitate'],status:'review',reviewId:'synthetic-receipt'};
       window.fetch=async(url,options)=>{
         calls.push({url,consent:JSON.parse(options.body).providerConsent});
-        return {ok:true,json:async()=>url==='/api/analyze'?analysis:practice};
+        return {ok:true,json:async()=>({status:'review',analysis,practice,reviewStatus:'unconfirmed-draft'})};
       };
       live=true;
       document.getElementById('story').value='I hesitate to share a synthetic idea.';
@@ -126,9 +126,9 @@ try{
         focused:document.activeElement?.tagName==='H2'};
       window.fetch=originalFetch;live=false;return result;
     });
-    check('one Generate click runs Analyze and Generate without review popup',
+    check('one Generate click returns unconfirmed draft without review popup',
       outcome.visible&&outcome.count===200&&outcome.noReviewPopup&&outcome.consent&&
-      outcome.calls.join(',')==='/api/analyze,/api/generate');
+      outcome.calls.join(',')==='/api/generate-draft');
     check('generated result receives focus',outcome.focused);
     const accessibility=await send('Accessibility.getFullAXTree');
     const nodes=accessibility.nodes||[];
