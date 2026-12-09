@@ -212,7 +212,7 @@
     "provider": "mocked",
     "semanticEvaluation": "not run",
     "ui": "DOM/scroll/storage doubles; a real browser was not used. User-entered progress and scroll tracking kept separate.",
-    "execution": "200/200 existing deterministic JS assertions rerun against latest current-branch fetched source in isolated JavaScript compatibility runner (imports/readFileSync adapted); mock providers, DOM and storage. Native Node CLI, actual app Chromium and human semantic evaluation NOT RUN."
+    "execution": "200/200 existing mocked assertions rerun on current fetched branch in isolated JS compatibility runner; plus 25/25 focused round-26 checks separately, total 225; not native Node/Chromium or human semantic acceptance."
   },
   "currentBrowser": "unverified",
   "liveProvider": "unverified",
@@ -639,5 +639,47 @@
     "actualKeyboardAcceptance": "NOT RUN",
     "providerCalls": 0,
     "next": "Current-source Chromium desktop/mobile keyboard/focus, screenshots, real-origin persistence; 50-case human semantic quality and production security/owner acceptance."
+  },
+  "doubleTaskRound26": {
+    "date": "2026-12-09",
+    "mode": "two independently scoped engineering changes in one cycle",
+    "taskA": {
+      "gate": "M12 library freshness; partial",
+      "feature": "Resume refetches latest current storage record and rejects deleted entries",
+      "uiCommit": "f8f6cd649560938fc29aaf2939a3fbfccc11812a",
+      "focusedTestCommit": "35d5f9c48b875d30028ee971a96009204fc6bddb",
+      "passed": 11
+    },
+    "taskB": {
+      "gate": "M14 cost containment; partial",
+      "feature": "one successful generation per confirmed receipt; duplicate rejected before provider; preserve stale evidence 422 and allow repair",
+      "sourceCommits": [
+        "df20175255c11a1dd3c8a0afd1db7e1a3bf96ffb",
+        "68a5402cf5565faa22cd41872c3490049a012f9f"
+      ],
+      "sourceBlob": "d25c83c6888c13049eddde7681e44e4e54e554a6",
+      "focusedTestCommit": "edc2ef71dc42f3a78f587cc766a337335f536b91",
+      "passed": 14
+    },
+    "regression": {
+      "existing": 200,
+      "newFocused": 25,
+      "total": 225,
+      "failed": 0,
+      "execution": "isolated JavaScript compatibility execution on current GitHub fetched contract, HTML, service, fixtures and test sources with synthetic provider/DOM/storage mocks",
+      "nativeNodeCli": false,
+      "chromium": false
+    },
+    "caughtAndFixed": "Initial full suite caught altered-evidence error precedence (expected 422, got 409); corrected check ordering and reran all suites passing.",
+    "authorization": "No external calls, provider keys, client data, main branch modifications or production deployment.",
+    "remaining": [
+      "native Node 22 full test runner",
+      "current app Chromium desktop/mobile screenshots and keyboard/accessibility",
+      "human review of actual model-generated contextual and paired outputs",
+      "production auth/quotas/billing/privacy/owner approval",
+      "M15 acceptance"
+    ],
+    "next": "A1 native Node on permitted branch checkout and A2 actual Chromium; select 2 genuine unblocked engineering changes next cycle, maintain strict draft PR and source hashes.",
+    "ledgerCommit": "b48bd9b9aa4b4e19f23d31785b744e681d6c9bd1"
   }
 }
