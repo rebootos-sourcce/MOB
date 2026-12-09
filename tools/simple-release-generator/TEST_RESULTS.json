@@ -1,12 +1,12 @@
 {
-  "asOf": "2026-12-08",
-  "revision": "b7a20369cbea155bcb94e9a4fc9b279c0167c695",
+  "asOf": "2026-12-09",
+  "revision": "21101cf26e87b7672ed63e4716ee13eba495c37a",
   "baselineBrowserChecks": {
     "passed": 22,
     "scope": "Demo 01 only"
   },
   "currentMockedRegression": {
-    "passed": 82,
+    "passed": 93,
     "tests": [
       "contract synchronization",
       "inline script parse",
@@ -89,11 +89,23 @@
       "repair preserves other 198 statements",
       "invalid provider suggestion rejected",
       "repair rejects changed story",
-      "suggestion requires manual acceptance"
+      "suggestion requires manual acceptance",
+      "repair request disables suggestion control",
+      "close aborts and reenables repair",
+      "reopened editor can request repair",
+      "late closed response cannot unlock or replace newer request",
+      "proposal is not automatically committed",
+      "proposal visibly asks for manual acceptance",
+      "manual save commits only selected pair",
+      "changing pair cancels request",
+      "late response cannot overwrite new pair",
+      "Escape cancels request",
+      "canceled Escape response ignored"
     ],
     "provider": "mocked",
     "semanticEvaluation": "not run",
-    "ui": "DOM and storage stubs, not browser"
+    "ui": "JavaScript DOM/storage double and deferred repair promises; no current Chromium run",
+    "execution": "All 93 test assertions executed in a JavaScript compatibility harness from fetched, committed source. Node 22 CLI not run in this environment (GitHub host inaccessible to runtime). No actual browser/layout tests or billable provider traffic."
   },
   "currentBrowser": "unverified",
   "liveProvider": "unverified"
