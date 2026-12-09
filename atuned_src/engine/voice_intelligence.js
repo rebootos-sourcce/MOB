@@ -142,6 +142,9 @@ function srcKnowledgePair(db){
  }
  var left=edges(from,to),right=edges(to,from);
  if(left.length!==1||right.length!==1||left[0].sourceRef!==right[0].sourceRef)return [];
+ if(left[0].confidence!==right[0].confidence||
+  (left[0].confidence!==undefined&&(typeof left[0].confidence!=='number'||!Number.isFinite(left[0].confidence)||left[0].confidence<0||left[0].confidence>1)))return [];
+
  if(!/^[a-f0-9]{64}$/.test(from.sourceEvidenceDigest||'')||
     !/^[a-f0-9]{64}$/.test(to.sourceEvidenceDigest||''))return [];
  return [{from:from.id,to:to.id,relationship:left[0].type,source:left[0].sourceRef,
@@ -168,11 +171,32 @@ function srcKnowledgeRelationships(db,a,b){
    v.type===e.type&&v.status===e.status&&v.sourceRef===e.sourceRef&&
    v.confidence===e.confidence&&v.reciprocalRequired===true;
  }
+ /* Only known source-declared type/status pairs can be exposed. These
+  * are provenance labels, never owner approval or personal evidence. */
+ var allowedTypeStatus={
+  source_table_membership:'source_backed_open_ruling',
+  v341_roster_cluster_membership:'source_roster_membership_cross_version_root_provisional',
+  cultural_table_target_label:'SOURCE_ROW_LABEL_NOT_SEMANTIC_EQUIVALENCE',
+  cross_version_exact_label_candidate:'exact_label_only_not_semantic_equivalence',
+  versioned_domain_to_blueprint_model:'SOURCE_LEVEL_STRUCTURE_VERSIONED_NO_EQUIVALENCE',
+  cultural_table_target_label_candidate:'CANDIDATE_DEVOTION_LABEL_TO_LONGER_DOMAIN_NAME',
+  source_row_archetype_label:'source_table_reference_not_semantic_approval',
+  blueprint_to_archetype_expression:'SOURCE_LEVEL_STRUCTURE_CANON_ARCHETYPE_SET_OPEN',
+  source_conscious_domain_containment:'source_declared_state_relationship_without_affirmation_assignment',
+  conscious_domain_collection_member:'SOURCE_GROUPING_NOT_SEMANTIC_EQUIVALENCE',
+  source_row_cultural_figure_domain_label:'source_table_reference_not_semantic_approval',
+  source_row_domain_label:'source_table_reference_not_semantic_approval',
+  visual_slot_of_blueprint_view:'DISPLAY_SLOT_ONLY_NOT_DOMAIN',
+  universal_domain_to_blueprint_model:'SOURCE_LEVEL_STRUCTURE_NONINDIVIDUAL_CONFIG',
+  related_consciousness_concept:'SOURCE_GROUPING_NOT_SEMANTIC_EQUIVALENCE'
+ };
  var le=Array.isArray(x.relationships)?x.relationships:[],
      re=Array.isArray(y.relationships)?y.relationships:[];
  return le.filter(function(e){
   if(!e||typeof e.type!=='string'||!e.type.trim()||typeof e.status!=='string'||!e.status.trim()||
    typeof e.sourceRef!=='string'||!e.sourceRef.trim()||e.reciprocalRequired!==true)return false;
+  if(!Object.prototype.hasOwnProperty.call(allowedTypeStatus,e.type)||allowedTypeStatus[e.type]!==e.status)return false;
+  if(e.confidence!==undefined&&(typeof e.confidence!=='number'||!Number.isFinite(e.confidence)||e.confidence<0||e.confidence>1))return false;
   var directed=e.type==='source_table_membership';
   if(!(e.fromId===a&&e.toId===b)&&!(directed&&e.fromId===b&&e.toId===a))return false;
   return le.filter(function(v){return same(e,v,false);}).length===1&&
