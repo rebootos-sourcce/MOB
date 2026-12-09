@@ -452,6 +452,7 @@ const flowScript=
 const flowHarness=new Function('$','post','AbortController','C','events',flowScript)(flowEl,flowPost,FlowAbortController,{emptyProgress:()=>[0,0,0,0],review:a=>a,validate:p=>p},flowEvents);
 const flowSubmit=()=>flowEl('form').handlers.submit({preventDefault(){}});
 flowEl('story').value='First synthetic story about criticism.';
+flowEl('provider-consent').checked=true;
 const flowAnalyze1=flowSubmit();
 check('discover starts an abortable request',flowRequests.length===1&&flowRequests[0].url==='/api/analyze'&&!flowRequests[0].signal.aborted);
 flowEl('story').handlers.input({});
@@ -459,6 +460,7 @@ check('story edit aborts in-flight discover',flowRequests[0].signal.aborted);
 flowRequests[0].resolve({title:'stale',status:'review'});await flowAnalyze1;
 check('late discover result ignored',!flowEvents.some(x=>x[0]==='review'||x[0]==='handoff'));
 flowEl('story').value='Second synthetic story about criticism.';
+flowEl('provider-consent').checked=true;
 const flowAnalyze2=flowSubmit();
 flowRequests[1].resolve({title:'current',status:'review'});await flowAnalyze2;
 check('fresh discover result is accepted',flowHarness.state().analysis?.title==='current');
@@ -481,9 +483,11 @@ flowRequests[4].resolve({sections:[{label:'stale'}]});await flowGenerate3;
 check('late reset response cannot rerender',flowEvents.filter(x=>x[0]==='render').length===1);
 
 flowEl('story').value='Synthetic competing request A.';
+flowEl('provider-consent').checked=true;
 const flowOldRace=flowSubmit();
 flowEl('story').handlers.input({});
 flowEl('story').value='Synthetic competing request B.';
+flowEl('provider-consent').checked=true;
 const flowNewRace=flowSubmit();
 check('new discover owns loading control',flowRequests.length===7&&flowRequests[5].signal.aborted&&!flowRequests[6].signal.aborted&&flowHarness.state().busy&&flowEl('generate').disabled);
 flowRequests[5].resolve({title:'stale race',status:'review'});
@@ -492,6 +496,7 @@ check('old request finally cannot unlock newer request',flowHarness.state().busy
 flowRequests[6].resolve({title:'race winner',status:'review'});await flowNewRace;
 check('new request finishes with correct state',flowHarness.state().analysis.title==='race winner'&&!flowHarness.state().busy&&!flowEl('generate').disabled);
 flowEl('story').value='Synthetic provider outage story.';
+flowEl('provider-consent').checked=true;
 const flowErrorCase=flowSubmit();
 flowRequests[7].reject(new Error('Synthetic provider offline'));await flowErrorCase;
 check('real provider failure offers manual handoff',flowEvents.some(x=>x[0]==='handoff'&&x[1]==='analysis'));
