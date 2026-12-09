@@ -1369,6 +1369,15 @@
               "round": 15,
               "result": "R013 isolated verification PASS, including worker correction, recorder and runner",
               "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48389647314"
+            },
+            {
+              "kind": "publication_dispatcher",
+              "round": 40,
+              "paths": [
+                "recorder/src/main/social/publish-dispatcher.js",
+                "recorder/test/publish-dispatcher.test.js"
+              ],
+              "notes": "Orchestrates durable claim, injected verified media, fresh authorization checks, encrypted checkpoint before bytes, bounded monotonic chunks, durable receipt before cleanup; uncertain results never retry. Fixture transport only; real asset provider, unknown reconciliation, IPC and credentials still pending."
             }
           ]
         },
@@ -1424,6 +1433,15 @@
               "round": 31,
               "result": "R029 isolated verification PASS",
               "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48394941303"
+            },
+            {
+              "kind": "publication_dispatcher",
+              "round": 40,
+              "paths": [
+                "recorder/src/main/social/publish-dispatcher.js",
+                "recorder/test/publish-dispatcher.test.js"
+              ],
+              "notes": "Orchestrates durable claim, injected verified media, fresh authorization checks, encrypted checkpoint before bytes, bounded monotonic chunks, durable receipt before cleanup; uncertain results never retry. Fixture transport only; real asset provider, unknown reconciliation, IPC and credentials still pending."
             }
           ]
         }
@@ -1509,6 +1527,15 @@
               "round": 31,
               "result": "R029 isolated verification PASS",
               "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48394941303"
+            },
+            {
+              "kind": "publication_dispatcher",
+              "round": 40,
+              "paths": [
+                "recorder/src/main/social/publish-dispatcher.js",
+                "recorder/test/publish-dispatcher.test.js"
+              ],
+              "notes": "Orchestrates durable claim, injected verified media, fresh authorization checks, encrypted checkpoint before bytes, bounded monotonic chunks, durable receipt before cleanup; uncertain results never retry. Fixture transport only; real asset provider, unknown reconciliation, IPC and credentials still pending."
             }
           ]
         },
@@ -1840,7 +1867,7 @@
     }
   ],
   "product_name": "Atune Studio",
-  "round": 39,
+  "round": 40,
   "updated": "2026-12-09",
   "lastCiObservation": [
     {

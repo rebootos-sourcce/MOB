@@ -1,6 +1,6 @@
 # Atune Studio — DevOps board
 
-Round 039 · Baseline `34c9f01b6cbe5b90a4e75d68687d852d24573382`
+Round 040 · Baseline `34c9f01b6cbe5b90a4e75d68687d852d24573382`
 
 | ID | Milestone | Accepted | Active | Blocked | Weight |
 |---|---|---:|---:|---:|---:|
@@ -21,4 +21,4 @@ Round 039 · Baseline `34c9f01b6cbe5b90a4e75d68687d852d24573382`
 | M14 | Additional channels and capability verification | 0/4 | 0 | 0 | 3% |
 | M15 | Engagement qualification and privacy | 0/4 | 0 | 0 | 5% |
 
-R038 isolated CI passed; security gate still failed. R039 disposable dependency resolution and audit candidate pending. Draft PR #285 remains review-only. 44 active, 36 queued, 1 blocked, 0 independently accepted.
+44 active, 36 queued, 1 blocked, 0 independently accepted. R039 disposable candidate pending. R040 publication dispatcher implemented, CI pending. No live posting or merge.
