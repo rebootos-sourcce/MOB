@@ -282,7 +282,7 @@ const compass=Array.from({length:4},()=>({classList:cssClasses()}));
 for(const chapter of chapterNodes){chapter.attrs=chapter.attributes;chapter.removeAttribute=k=>delete chapter.attrs[k];chapter.classList=cssClasses()}
 const readEls={result:{hidden:false,offsetTop:100,offsetHeight:3500},'reading-progress':{firstElementChild:{style:{}}},'reading-position':{textContent:''}};
 let onScroll;const frames=[];const docRead={querySelectorAll:s=>s==='.channel'?sections:s==='.chapter-link'?chapterNodes:s==='.compass-bar'?compass:[]};
-const sourceRead=html.slice(html.indexOf('let readingLine=null;'),html.indexOf("$('example').addEventListener"));
+const sourceRead=html.slice(html.indexOf('let readingLine=null;'),html.indexOf('</script></body></html>'));
 const reading=new Function('$','document','window','requestAnimationFrame','innerHeight','scrollY',sourceRead+'\nreturn {updateReadingState};')(id=>readEls[id],docRead,{addEventListener(k,f){if(k==='scroll')onScroll=f}},f=>{frames.push(f);return frames.length},800,0);
 reading.updateReadingState();
 check('first channel marked reading',chapterNodes[0].attrs['aria-current']==='location'&&compass[0].classList.contains('is-active')&&readEls['reading-position'].textContent.includes('Release left'));
