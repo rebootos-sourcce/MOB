@@ -185,6 +185,15 @@ function srcKnowledgeRelationships(db,a,b){
     [y.sourceEvidenceDigest,x.sourceEvidenceDigest]};
  });
 }
+/* An opt-in catalog pilot does not turn a mention or a refusal into a
+ * relationship request. Require affirmative current-turn intent first. */
+function srcKnowledgeExplicitRequest(text){
+ var q=String(text||'').trim();
+ if(!/^(?:(?:how|what|which|why|is|are|can|could|do|does)\b|(?:please\s+)?(?:show|explain|describe|tell|compare|trace)\b)/i.test(q))return false;
+ if(!/\b(?:relat\w*|connect\w*|link\w*)\b/i.test(q))return false;
+ if(/\b(?:do\s+not|don't|never|stop|avoid|cancel|not\s+asking|not\s+now|no\s+need)\b/i.test(q))return false;
+ return true;
+}
 function srcVoiceIntelligence(text,record,opts){
  var o=opts||{}, t=String(text||'');
  var v=srcVoiceGraph(t,record,o);
@@ -208,7 +217,7 @@ function srcVoiceIntelligence(text,record,opts){
   * No historic raw journal or user identifiers leave this function. */
  if(o.knowledgeGraphPilot===true){
   out.knowledgeEvidence=[];
-  if(/\b(?:relat\w*|connect\w*|link\w*)\b/i.test(t)&&typeof DEEP_PSYCHE!=='undefined'){
+  if(srcKnowledgeExplicitRequest(t)&&typeof DEEP_PSYCHE!=='undefined'){
    /* Exact record IDs must appear in this turn. No caller-supplied pair,
     * implicit profile lookup, fuzzy name guessing or unbounded traversal. */
    var ids=Array.from(new Set(t.match(/[A-Za-z][A-Za-z0-9_-]*:[A-Za-z0-9_-]+(?::[A-Za-z0-9_-]+)*/g)||[]));
