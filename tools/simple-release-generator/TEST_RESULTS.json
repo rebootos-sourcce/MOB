@@ -1,12 +1,12 @@
 {
   "asOf": "2026-12-09",
-  "revision": "ddd6ef0274aab5c18c3ca8115d1b4c518e85b08c",
+  "revision": "fc261f6b63cd0b0e4aa1e2e4a7d457b6b50257e7",
   "baselineBrowserChecks": {
     "passed": 22,
     "scope": "Demo 01 only"
   },
   "currentMockedRegression": {
-    "passed": 186,
+    "passed": 200,
     "tests": [
       "contract synchronization",
       "inline script parse",
@@ -193,12 +193,26 @@
       "mock provider cannot issue an evidence-free review receipt",
       "shared contract and browser evidence guards remain synchronized",
       "analysis prompt specifies bounded review quotes",
-      "support prompt allows empty source excerpts"
+      "support prompt allows empty source excerpts",
+      "discover starts an abortable request",
+      "story edit aborts in-flight discover",
+      "late discover result ignored",
+      "fresh discover result is accepted",
+      "generate starts an abortable request",
+      "interpretation edit aborts pending generation",
+      "late generate result ignored",
+      "fresh generation result renders once",
+      "reset aborts generation and releases ownership",
+      "late reset response cannot rerender",
+      "new discover owns loading control",
+      "old request finally cannot unlock newer request",
+      "new request finishes with correct state",
+      "real provider failure offers manual handoff"
     ],
     "provider": "mocked",
     "semanticEvaluation": "not run",
     "ui": "DOM/scroll/storage doubles; a real browser was not used. User-entered progress and scroll tracking kept separate.",
-    "execution": "186/186 isolated JS compatibility regression assertions from latest GitHub source with mocks; native Node full-suite CLI and current app Chromium remain unverified."
+    "execution": "200/200 deterministic JavaScript assertions executed against current GitHub files in isolated compatibility execution with deferred mocked provider/DOM/storage. Not native Node CLI or current app Chromium browser. No live-provider call."
   },
   "currentBrowser": "unverified",
   "liveProvider": "unverified",
@@ -320,8 +334,8 @@
     "semanticHumanAcceptance": "not run"
   },
   "browserHarness": {
-    "commit": "c43c0d498fb72257b4f61486c0abd086bf50aa10",
-    "sourceBlob": "b45b7b789850c415e0a9de9f9238cceffb802172",
+    "commit": "d74acccabb2c85aed77678ea560ff99be901150e",
+    "sourceBlob": "fabd9c94c449514f8669f3c4d75a782260180be1",
     "nodeVersion": "v22.16.0",
     "chromiumVersion": "144.0.7559.96",
     "driverSmoke": {
@@ -347,7 +361,8 @@
       "1440/768/390/320 viewports",
       "reduced motion",
       "mobile compass",
-      "urgent manual JSON cannot mislabel five explicit danger narratives"
+      "urgent manual JSON cannot mislabel five explicit danger narratives",
+      "synthetic intercepted fetch aborts from real DOM story input"
     ],
     "offlineMode": {
       "command": "node tools/simple-release-generator/browser-gates.mjs --offline",
@@ -508,5 +523,20 @@
     },
     "nativeBrowser": "NOT RUN",
     "nativeNode": "NOT RUN"
+  },
+  "discoverGenerateAbortRound": {
+    "date": "2026-12-09",
+    "status": "committed and tested with deferred provider doubles; live browser acceptance not run",
+    "implementation": "68cf3ed23a529e2734bb602be5dbc73a28e4995d",
+    "tests": [
+      "c6471f03b213cb477232e2d53720b3d283e17cdf",
+      "fc261f6b63cd0b0e4aa1e2e4a7d457b6b50257e7"
+    ],
+    "browserGate": "d74acccabb2c85aed77678ea560ff99be901150e",
+    "checks": 14,
+    "passingRegressionTotal": 200,
+    "behavior": "Cancels pending browser-side Discover/Generate fetch when story/edit is changed or workflow resets; old promise resolution/finally cannot overwrite or unlock newer request. Client abort does not guarantee server/provider job cancellation.",
+    "realBrowser": "NOT RUN",
+    "realProvider": "NOT RUN"
   }
 }
