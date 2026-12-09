@@ -1,0 +1,2 @@
+# Round 043 — Integrated publication qualification fixture
+R040/R041 isolated CI passed. Connected actual SQL.js, filesystem snapshot, encrypted checkpoints, outbox, dispatcher and YouTube provider protocol with injected fixture transport. Test success and ambiguous outcome with DB readback and duplicate dispatch denial. Account-aware asset resolution. No live calls; CI pending. Candidate dependency rerun pending. Next: inspect CI, complete secure integration and provider/hardware acceptance.

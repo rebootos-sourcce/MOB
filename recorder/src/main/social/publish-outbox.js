@@ -18,7 +18,7 @@ function createPublishOutbox(db,{resolveAsset,clock=Date.now,ttlMs=300000}={}){
   return a?.status==='connected'&&capability(JSON.parse(a.capabilities_json),'publish')==='supported';
  }
  function current(account,input){
-  const asset=resolveAsset(input.contentId);
+  const asset=resolveAsset(input.contentId,account);
   if(!asset||asset.version!==input.version||asset.sha256!==input.sha256||asset.bytes!==input.bytes||asset.mime!==input.mime)throw Error('Publication asset changed or unavailable');
   return publishIntent(account,input);
  }

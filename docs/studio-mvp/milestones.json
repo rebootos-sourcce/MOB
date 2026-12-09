@@ -540,6 +540,12 @@
                 "recorder/test/publication-assets.test.js"
               ],
               "notes": "Owner/account-bound staging from trusted recording row, private per-snapshot directory, bounded file bytes, SHA256 version, stat and hash checks before reads, cleanup and stale source isolation. In-memory index only; restart recovery, actual codec validation, dispatch integration and native trust boundary remain. CI pending."
+            },
+            {
+              "kind": "github_ci",
+              "round": 43,
+              "result": "Isolated verification PASS",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48398374677"
             }
           ]
         },
@@ -1398,6 +1404,15 @@
                 "recorder/test/publish-dispatcher.test.js"
               ],
               "notes": "Orchestrates durable claim, injected verified media, fresh authorization checks, encrypted checkpoint before bytes, bounded monotonic chunks, durable receipt before cleanup; uncertain results never retry. Fixture transport only; real asset provider, unknown reconciliation, IPC and credentials still pending."
+            },
+            {
+              "kind": "integrated_publication_fixture",
+              "round": 43,
+              "paths": [
+                "recorder/src/main/social/publish-outbox.js",
+                "recorder/test/publication-integration.test.js"
+              ],
+              "notes": "Account-aware outbox resolver, actual SQL.js/real filesystem snapshot/encrypted checkpoint and provider protocol through dispatcher, durable SQLite readback on success and ambiguous response; no repeat session. Fixture fetch only; production wiring and provider validation remain. CI pending."
             }
           ]
         },
@@ -1462,6 +1477,15 @@
                 "recorder/test/publish-dispatcher.test.js"
               ],
               "notes": "Orchestrates durable claim, injected verified media, fresh authorization checks, encrypted checkpoint before bytes, bounded monotonic chunks, durable receipt before cleanup; uncertain results never retry. Fixture transport only; real asset provider, unknown reconciliation, IPC and credentials still pending."
+            },
+            {
+              "kind": "integrated_publication_fixture",
+              "round": 43,
+              "paths": [
+                "recorder/src/main/social/publish-outbox.js",
+                "recorder/test/publication-integration.test.js"
+              ],
+              "notes": "Account-aware outbox resolver, actual SQL.js/real filesystem snapshot/encrypted checkpoint and provider protocol through dispatcher, durable SQLite readback on success and ambiguous response; no repeat session. Fixture fetch only; production wiring and provider validation remain. CI pending."
             }
           ]
         }
@@ -1565,6 +1589,21 @@
                 "recorder/test/publication-assets.test.js"
               ],
               "notes": "Owner/account-bound staging from trusted recording row, private per-snapshot directory, bounded file bytes, SHA256 version, stat and hash checks before reads, cleanup and stale source isolation. In-memory index only; restart recovery, actual codec validation, dispatch integration and native trust boundary remain. CI pending."
+            },
+            {
+              "kind": "integrated_publication_fixture",
+              "round": 43,
+              "paths": [
+                "recorder/src/main/social/publish-outbox.js",
+                "recorder/test/publication-integration.test.js"
+              ],
+              "notes": "Account-aware outbox resolver, actual SQL.js/real filesystem snapshot/encrypted checkpoint and provider protocol through dispatcher, durable SQLite readback on success and ambiguous response; no repeat session. Fixture fetch only; production wiring and provider validation remain. CI pending."
+            },
+            {
+              "kind": "github_ci",
+              "round": 43,
+              "result": "Isolated verification PASS",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48398222218"
             }
           ]
         },
@@ -1896,7 +1935,7 @@
     }
   ],
   "product_name": "Atune Studio",
-  "round": 42,
+  "round": 43,
   "updated": "2026-12-09",
   "lastCiObservation": [
     {
