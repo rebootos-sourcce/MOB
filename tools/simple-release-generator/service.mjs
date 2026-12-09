@@ -1,7 +1,16 @@
 // Standalone demo service with an injected provider.
-export function createReleaseService(C,provider,{makeId=()=>globalThis.crypto.randomUUID(),now=()=>Date.now(),ttlMs=20*60*1000,maxReviews=64}={}){
+export function createReleaseService(C,provider,{makeId=()=>globalThis.crypto.randomUUID(),now=()=>Date.now(),ttlMs=20*60*1000,maxReviews=64,maxCallsPerWindow=Infinity,callWindowMs=60*60*1000}={}){
  if(typeof provider!=='function')throw Error('Provider is required');
+ if(!(maxCallsPerWindow===Infinity||Number.isSafeInteger(maxCallsPerWindow)&&maxCallsPerWindow>0)||!Number.isFinite(callWindowMs)||callWindowMs<1000)throw Error('Invalid local provider request budget.');
  let busy=false;
+ const providerStarts=[];
+ function mayCallProvider(){
+  const cutoff=now()-callWindowMs;
+  while(providerStarts.length&&providerStarts[0]<=cutoff)providerStarts.shift();
+  return providerStarts.length<maxCallsPerWindow;
+ }
+ function countProviderCall(){providerStarts.push(now())}
+
  const reviews=new Map();
  function prune(){for(const [id,v] of reviews)if(v.expires<=now())reviews.delete(id);while(reviews.size>=maxReviews)reviews.delete(reviews.keys().next().value)}
  const error=(status,message)=>({status,body:{error:message}});
@@ -27,6 +36,8 @@ export function createReleaseService(C,provider,{makeId=()=>globalThis.crypto.ra
   }
   if(signal?.aborted)return error(499,'Request canceled.');
   if(busy)return error(429,'One generation at a time.');
+  if(!mayCallProvider())return error(429,'Local AI request budget reached. Try again later.');
+  countProviderCall(); // Count attempts before the provider call, including failures and canceled work.
   busy=true;
   try{
    if(path==='/api/analyze'){
