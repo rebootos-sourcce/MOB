@@ -1,0 +1,36 @@
+# ATÜNED Simple Release Generator — pre-MVP security and privacy threat model
+
+Scope: `tools/simple-release-generator` standalone demo, local library, local-only HTTP demo server and inert export artifacts. Date: 2026-12-09. **Design assessment only, not a penetration-test result or production approval.**
+
+## Trust boundaries and data
+- Input: personal story, interpretations, emotions and 200 release/reframe statements. Treat **all** as potentially sensitive. Generated content is not verified therapy, a diagnosis or a clinical outcome.
+- At-rest: opt-in `localStorage` is **unencrypted** and accessible to other users or scripts in the browser's origin. Saved records contain story and practice, capped to 20. Incognito/privacy settings and quota may remove or deny data. No automatic storage is permitted.
+- In memory: reviewed interpretation and temporary per-session receipt; provider keys are server-only environment variables, never part of the page or repository.
+- In transit: local demo server binds `127.0.0.1`, checks host, and requires same-origin JSON POST. **This is not production authorization or authentication.** External API requests are prohibited until separately authorized.
+- Exports: standalone HTML carries static text plus inert embedded JSON and no automatic outbound requests; JSON/HTML copies can be shared by the user and are no longer controlled by local-library deletion.
+
+## Threats, mitigations and remaining gates
+
+| Threat | Current mitigation | Mandatory gate before production |
+|---|---|---|
+| Client data leaked in public repo | Synthetic-only fixtures; no credentials or client stories in commits | Independent secret/history scan and owner approval |
+| Shared-browser exposure | Opt-in explicit save; visible unencrypted disclosure; explicit delete/export | Consent flow, user authentication, encryption/storage architecture decision |
+| Cross-tab stale writes | Record revision check and notification; stale updates/deletes rejected | Real multi-tab browser testing; transactional persistence if concurrent edits are a requirement |
+| Provider prompt injection or invented source evidence | Input treated as data, exact verbatim evidence, receipt-bound confirmation, local validation | Blind adversarial and semantic evaluation of 50 synthetic scenarios, safety review |
+| Unsafe release suggestions | User must accept pair edits; no compulsory forgiveness, shame escalation, or dismissal of real danger | Human safety review and failure fallback approval |
+| Replayed or forged confirmation | Time-limited receipt; strict analysis and story match; same-origin POST | Authenticated user/session binding, replay controls and server-side rate limits |
+| Excessive requests / costs | Local request-size cap and one-at-a-time in-memory gate | Auth, concurrency quotas, billing budget, abuse monitoring, backoff |
+| Network key exposure / production misuse | No key in browser; local-only bind; server returns 503 if unconfigured | Review logging/redaction, provider consent, TLS, deployment isolation and secrets lifecycle |
+| Aborted UI but running provider job | Browser abort/response ownership | Server-side cancellation and request budget audit |
+| Accessibility or rendering failures | DOM-double regressions and reduced-motion CSS | Real Chromium desktop/mobile accessibility/visual acceptance |
+| Interchange data sent unintentionally | Pure consent-gated manual-only adapter; no transport | Reviewed importing UI and privacy boundary; no main app changes without owner's go-ahead |
+
+## Release blockers
+**P0 production blockers:** no approved authenticated backend, explicit provider/data-sharing consent, privacy/retention rules, rate and cost controls, secret management and real-browser QA. Do not claim the localhost tool is production-ready.
+
+**P1 content blockers:** human review of story grounding, context-sensitive escalation, paired premises, agency/boundaries, protected-group fairness and support handling. Mocked structural checks cannot substitute for semantic evaluation.
+
+**P2 optional scope:** Marin narration via approved authenticated provider with mock first, no auto-play and no robotic fallback; production ATÜNED import/export after separate integration approval.
+
+## Signoff
+Owner/Claude integration, independent security/privacy reviewer and real-browser UX/a11y acceptance required. No live traffic, deployment, or main-branch merge is authorized by this document.
