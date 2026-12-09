@@ -5,6 +5,7 @@ const settings = require('./settings');
 const ffmpeg = require('./ffmpeg');
 const { RawRecording, sweepOldRaw } = require('./recording-files');
 const windows = require('./windows');
+const { allowed: ipcAllowed } = require('./ipc/policy');
 const { clampRegionToDisplay } = require('./region');
 const Shapes = require('../shared/shapes');
 const EventEmitter = require('events');
@@ -94,14 +95,21 @@ process.on('unhandledRejection', (reason) => {
 // "IPC errors" and "ffmpeg stderr tails" parts of the task with no changes
 // to ffmpeg.js or any individual handler file.
 const _origIpcHandle = ipcMain.handle.bind(ipcMain);
-ipcMain.handle = (channel, listener) => _origIpcHandle(channel, async (...args) => {
+ipcMain.handle = (channel, listener) => _origIpcHandle(channel, async (event, ...args) => {
+  if (!ipcAllowed(windows.getTrustedRole(event), 'invoke', channel)) throw new Error('IPC access denied');
   try {
-    return await listener(...args);
+    return await listener(event, ...args);
   } catch (err) {
     logger.error('IPC "' + channel + '" failed: ' + (err && err.message || err));
     throw err;
   }
 });
+
+function onTrusted(channel, listener) {
+  ipcMain.on(channel, (event, ...args) => {
+    if (ipcAllowed(windows.getTrustedRole(event), 'send', channel)) listener(event, ...args);
+  });
+}
 
 // app.quit() is async — it does NOT stop this script from running on. Without
 // the process.exit() below, a losing second instance (e.g. the portable .exe
@@ -807,8 +815,13 @@ ipcMain.handle('region:pick', async () => {
   return new Promise((resolve) => {
     regionPicker = windows.createRegionPickerWindow();
     let settled = false;
-    const onCancelled = () => finish({ ok: false, reason: 'cancelled' });
-    const onSelected = (_e, localRect) => handleSelected(localRect);
+    const isPicker = (event, channel) => regionPicker && !regionPicker.isDestroyed() && event.sender === regionPicker.webContents && ipcAllowed(windows.getTrustedRole(event), 'send', channel);
+    const onCancelled = (event) => { if (isPicker(event, 'region:cancelled')) finish({ ok: false, reason: 'cancelled' }); };
+    const onSelected = (event, localRect) => {
+      if (!isPicker(event, 'region:selected')) return;
+      if (!localRect || !['x', 'y', 'width', 'height'].every(key => Number.isFinite(localRect[key])) || localRect.width <= 0 || localRect.height <= 0) return;
+      handleSelected(localRect);
+    };
     const finish = (result) => {
       if (settled) return;
       settled = true;
@@ -824,8 +837,8 @@ ipcMain.handle('region:pick', async () => {
       regionPicker = null;
       resolve(result);
     };
-    ipcMain.once('region:cancelled', onCancelled);
-    ipcMain.once('region:selected', onSelected);
+    ipcMain.on('region:cancelled', onCancelled);
+    ipcMain.on('region:selected', onSelected);
     async function handleSelected(localRect) {
       // The overlay's own bounds are the origin for its mouse coordinates —
       // regionPickerBounds() is the union of every display, not any one
@@ -881,7 +894,7 @@ ipcMain.handle('recording:dropMarker', (_e, { type }) => dropMarker(type));
 ipcMain.handle('mic:set', (_e, on) => setMic(on));
 ipcMain.handle('bubble:toggle', () => toggleBubble());
 ipcMain.handle('bubble:contextMenu', () => showBubbleMenu());
-ipcMain.on('bubble:resize', (_e, ev) => handleBubbleResize(ev));
+onTrusted('bubble:resize', (_e, ev) => handleBubbleResize(ev));
 ipcMain.handle('dialog:chooseSaveDir', async () => {
   const res = await dialog.showOpenDialog(control, { properties: ['openDirectory', 'createDirectory'], defaultPath: settings.get().recording.saveDir });
   if (res.canceled || !res.filePaths[0]) return null;
@@ -1040,7 +1053,7 @@ ipcMain.handle('recording:delete', (_e, { recordingId, deleteFile = false }) => 
 });
 
 // From the hidden recorder window
-ipcMain.on('recorder:chunk', (_e, chunk) => {
+onTrusted('recorder:chunk', (_e, chunk) => {
   if (!rec.raw) return;
   rec.raw.append(chunk);
   // A disk error (most commonly disk-full) used to have no listener on the
@@ -1052,7 +1065,7 @@ ipcMain.on('recorder:chunk', (_e, chunk) => {
     stopRecording();
   }
 });
-ipcMain.on('recorder:state', (_e, msg) => {
+onTrusted('recorder:state', (_e, msg) => {
   if (msg.warnings) {
     rec.warnings = msg.warnings;
     // #58, part 3: a warnings-only message (e.g. a device disconnecting
@@ -1081,11 +1094,11 @@ ipcMain.on('recorder:state', (_e, msg) => {
     publishState();
   }
 });
-ipcMain.on('recorder:done', (_e, msg) => { if (msg.perf) bus.emit('perf', msg.perf); finalizeRecording(msg.durationMs, msg.rawVideoCodec); });
+onTrusted('recorder:done', (_e, msg) => { if (msg.perf) bus.emit('perf', msg.perf); finalizeRecording(msg.durationMs, msg.rawVideoCodec); });
 // #58, part 2: relays the level analyser running on the real micStream (the
 // recorder window, hidden) to the control window's meter — plain
 // passthrough, no state kept here.
-ipcMain.on('recorder:micLevel', (_e, data) => { sendControl('recorder:micLevel', data); });
+onTrusted('recorder:micLevel', (_e, data) => { sendControl('recorder:micLevel', data); });
 
 // ---------------------------------------------------------------- lifecycle
 
@@ -1291,7 +1304,7 @@ app.whenReady().then(async () => {
   // Relays the recorder window's own log() lines (previously written only
   // into a hidden DOM element in a window the user never sees) into the
   // same persisted log as everything else.
-  ipcMain.on('log:recorder', (_e, line) => { logger.info('[recorder] ' + line); });
+  onTrusted('log:recorder', (_e, line) => { logger.info('[recorder] ' + line); });
 
   // "Copy diagnostics" (task #69, item 4): turns a future "it isn't
   // working" into something answerable in one message instead of a whole

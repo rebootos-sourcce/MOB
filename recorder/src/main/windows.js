@@ -7,6 +7,16 @@
  *              a canvas, and runs MediaRecorder
  */
 const path = require('path');
+const { pathToFileURL } = require('url');
+const { senderRole } = require('./ipc/policy');
+const trustedWindows = new WeakMap();
+function loadTrusted(win, role, file) {
+  trustedWindows.set(win.webContents, { role, url: pathToFileURL(file).href });
+  win.webContents.on('will-navigate', event => event.preventDefault());
+  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  win.loadFile(file);
+}
+function getTrustedRole(event) { return senderRole(event, trustedWindows); }
 const { app, BrowserWindow, screen } = require('electron');
 const Shapes = require('../shared/shapes');
 
@@ -43,9 +53,9 @@ function createControlWindow() {
     // The panel may throttle in the background; it has nothing to keep alive
     // when it is not on screen. The bubble and the recorder must not throttle,
     // because they keep rendering while another app has focus.
-    webPreferences: { preload: PRELOAD, contextIsolation: true, nodeIntegration: false }
+    webPreferences: { preload: PRELOAD, contextIsolation: true, nodeIntegration: false, sandbox: true }
   });
-  win.loadFile(R('control', 'index.html'));
+  loadTrusted(win, 'control', R('control', 'index.html'));
   win.setMenuBarVisibility(false);
   return win;
 }
@@ -94,7 +104,7 @@ function createBubbleWindow(settings) {
     alwaysOnTop: true,
     show: settings.bubble.visible,
     title: 'Camera',
-    webPreferences: { preload: PRELOAD, contextIsolation: true, nodeIntegration: false, backgroundThrottling: false }
+    webPreferences: { preload: PRELOAD, contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false }
   });
   // 'screen-saver' is the highest level below system UI, so the bubble stays
   // above fullscreen apps too.
@@ -105,7 +115,7 @@ function createBubbleWindow(settings) {
   // capture, so the recording shows only the composited camera, not the live
   // bubble underneath it.
   win.setContentProtection(!!settings.bubble.excludeFromCapture);
-  win.loadFile(R('bubble', 'index.html'));
+  loadTrusted(win, 'bubble', R('bubble', 'index.html'));
   return win;
 }
 
@@ -143,12 +153,12 @@ function createRegionPickerWindow() {
     alwaysOnTop: true,
     focusable: true,
     title: 'Select region',
-    webPreferences: { preload: PRELOAD, contextIsolation: true, nodeIntegration: false }
+    webPreferences: { preload: PRELOAD, contextIsolation: true, nodeIntegration: false, sandbox: true }
   });
   win.setAlwaysOnTop(true, 'screen-saver');
   win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
   win.setMenuBarVisibility(false);
-  win.loadFile(R('region-picker', 'index.html'));
+  loadTrusted(win, 'region-picker', R('region-picker', 'index.html'));
   return win;
 }
 
@@ -157,10 +167,10 @@ function createRecorderWindow() {
     width: 640,
     height: 360,
     show: false,
-    webPreferences: { preload: PRELOAD, contextIsolation: true, nodeIntegration: false, backgroundThrottling: false }
+    webPreferences: { preload: PRELOAD, contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false }
   });
-  win.loadFile(R('recorder', 'index.html'));
+  loadTrusted(win, 'recorder', R('recorder', 'index.html'));
   return win;
 }
 
-module.exports = { createControlWindow, createBubbleWindow, createRecorderWindow, createRegionPickerWindow, regionPickerBounds, bubbleBoundsFor, clampToDisplays, CONTROL_SIZE, COMPACT_SIZE };
+module.exports = { getTrustedRole, createControlWindow, createBubbleWindow, createRecorderWindow, createRegionPickerWindow, regionPickerBounds, bubbleBoundsFor, clampToDisplays, CONTROL_SIZE, COMPACT_SIZE };

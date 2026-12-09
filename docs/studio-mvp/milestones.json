@@ -59,8 +59,22 @@
         {
           "id": "T05",
           "title": "Audit Electron IPC/preload permissions, sender checks, path validation, navigation/CSP and least privilege.",
-          "status": "NOT_STARTED",
-          "evidence": []
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "round": 6,
+              "kind": "ipc_role_policy",
+              "passed": 13,
+              "total": 13,
+              "notes": "Pure sender/role cases passed. Registered window exact URL, top-frame and send/invoke boundaries; navigation denied. Desktop smoke and remaining path/payload/settings audit pending.",
+              "paths": [
+                "recorder/src/main/ipc/policy.js",
+                "recorder/src/main/main.js",
+                "recorder/src/main/windows.js",
+                "recorder/test/ipc-policy.test.js"
+              ]
+            }
+          ]
         },
         {
           "id": "T06",
@@ -772,6 +786,6 @@
     }
   ],
   "product_name": "Atune Studio",
-  "round": 5,
+  "round": 6,
   "updated": "2026-12-09"
 }
