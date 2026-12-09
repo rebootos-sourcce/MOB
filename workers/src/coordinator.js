@@ -31,22 +31,24 @@ export class DistributionCoordinator {
   // POST /init  { distributionId, recordingId, deviceId, r2Key, packageId, platform }
   async #handleInit(request) {
     const body = await request.json();
-    const existing = await this.state.storage.get('status');
-    if (existing && existing !== 'pending') {
-      // Already progressed — return current state without overwriting
-      return jsonResp({ ok: true, status: existing, resumed: true });
-    }
-    await this.state.storage.put('meta', {
-      distributionId: body.distributionId,
-      recordingId:    body.recordingId,
-      deviceId:       body.deviceId,
-      r2Key:          body.r2Key || null,
-      packageId:      body.packageId || null,
-      platform:       body.platform || 'cloud',
-      createdAt:      Date.now(),
+    // One transaction binds immutable job identity and initial state.
+    // A retry never changes metadata or moves an existing job backwards.
+    return this.state.storage.transaction(async txn => {
+      const meta = await txn.get('meta');
+      if (meta) {
+        for (const key of ['distributionId','recordingId','deviceId','r2Key','packageId','platform']) {
+          if ((meta[key] ?? null) !== (body[key] ?? null)) return jsonResp({ error: 'job identity conflict' }, 409);
+        }
+        return jsonResp({ ok: true, status: await txn.get('status'), resumed: true });
+      }
+      await txn.put('meta', {
+        distributionId: body.distributionId, recordingId: body.recordingId,
+        deviceId: body.deviceId, r2Key: body.r2Key, packageId: body.packageId ?? null,
+        platform: body.platform, createdAt: Date.now(),
+      });
+      await txn.put('status', 'queued');
+      return jsonResp({ ok: true, status: 'queued' });
     });
-    await this.state.storage.put('status', 'pending');
-    return jsonResp({ ok: true, status: 'pending' });
   }
 
   // POST /progress  { status, r2Key?, bytesUploaded?, error? }

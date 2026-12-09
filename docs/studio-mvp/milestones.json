@@ -50,6 +50,14 @@
               "paths": [
                 "docs/studio-mvp/fixtures.json"
               ]
+            },
+            {
+              "kind": "github_ci",
+              "round": 11,
+              "result": "PASS",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48386697940",
+              "commitPrefix": "1dd6fb0",
+              "notes": "Automated verification only; does not equal independent acceptance."
             }
           ]
         },
@@ -67,6 +75,14 @@
                 "scripts/studio-runner.test.cjs",
                 ".github/workflows/studio-verify.yml"
               ]
+            },
+            {
+              "kind": "github_ci",
+              "round": 11,
+              "result": "PASS",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48386552838",
+              "commitPrefix": "424c9ca",
+              "notes": "Automated verification only; does not equal independent acceptance."
             }
           ]
         }
@@ -99,6 +115,14 @@
                 "recorder/src/main/windows.js",
                 "recorder/test/ipc-policy.test.js"
               ]
+            },
+            {
+              "kind": "github_ci",
+              "round": 11,
+              "result": "PASS",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48385966558",
+              "commitPrefix": "06f0e0c",
+              "notes": "Automated verification only; does not equal independent acceptance."
             }
           ]
         },
@@ -120,6 +144,14 @@
                 ".github/workflows/build-recorder.yml"
               ],
               "notes": "Read-only artifact verification only; removed automatic release upload/tag and broad draft deletion. Actual Windows run and independent QA pending."
+            },
+            {
+              "kind": "github_ci",
+              "round": 11,
+              "result": "PASS",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48385775740",
+              "commitPrefix": "c874c16",
+              "notes": "Automated verification only; does not equal independent acceptance."
             }
           ]
         },
@@ -291,6 +323,14 @@
                 "recorder/src/main/derivative.js",
                 "recorder/test/derivative.test.js"
               ]
+            },
+            {
+              "kind": "github_ci",
+              "round": 11,
+              "result": "PASS",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48386178711",
+              "commitPrefix": "67b26a4",
+              "notes": "Automated verification only; does not equal independent acceptance."
             }
           ]
         },
@@ -308,6 +348,14 @@
                 "recorder/src/main/derivative.js",
                 "recorder/test/derivative.test.js"
               ]
+            },
+            {
+              "kind": "github_ci",
+              "round": 11,
+              "result": "PASS",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48386178711",
+              "commitPrefix": "67b26a4",
+              "notes": "Automated verification only; does not equal independent acceptance."
             }
           ]
         },
@@ -428,19 +476,43 @@
         "M03",
         "M04"
       ],
-      "status": "NOT_STARTED",
+      "status": "IN_PROGRESS",
       "tasks": [
         {
           "id": "T39",
           "title": "Implement per-device enrollment/revocation and server-enforced ownership of keys/jobs; validate token claims, expiry and scope.",
-          "status": "NOT_STARTED",
-          "evidence": []
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "worker_device_registry_and_namespace",
+              "round": 11,
+              "paths": [
+                "workers/src/device-security.js",
+                "workers/src/index.js",
+                "workers/src/coordinator.js",
+                "workers/test/index.test.js"
+              ],
+              "notes": "Unique server-configured per-device credentials, owner-scoped storage and job names, immutable transactional init, MIME-bound upload signature; Node fixture tests committed. Enrollment UI, secret storage, revocation of already issued links, quotas, live staging and old-key migration remain."
+            }
+          ]
         },
         {
           "id": "T40",
           "title": "Enforce upload MIME/size/quota, signed URL operation binding, retry/idempotence, expiring/revocable sharing and safe delete.",
-          "status": "NOT_STARTED",
-          "evidence": []
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "worker_device_registry_and_namespace",
+              "round": 11,
+              "paths": [
+                "workers/src/device-security.js",
+                "workers/src/index.js",
+                "workers/src/coordinator.js",
+                "workers/test/index.test.js"
+              ],
+              "notes": "Unique server-configured per-device credentials, owner-scoped storage and job names, immutable transactional init, MIME-bound upload signature; Node fixture tests committed. Enrollment UI, secret storage, revocation of already issued links, quotas, live staging and old-key migration remain."
+            }
+          ]
         },
         {
           "id": "T41",
@@ -611,6 +683,14 @@
                 "recorder/src/main/db/sqlite.js",
                 "recorder/test/social-schema.test.js"
               ]
+            },
+            {
+              "kind": "github_ci",
+              "round": 11,
+              "result": "PASS",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48386377344",
+              "commitPrefix": "797af73",
+              "notes": "Automated verification only; does not equal independent acceptance."
             }
           ]
         },
@@ -846,7 +926,7 @@
     }
   ],
   "product_name": "Atune Studio",
-  "round": 10,
+  "round": 11,
   "updated": "2026-12-09",
   "lastCiObservation": [
     {

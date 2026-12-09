@@ -122,3 +122,7 @@ npx wrangler dev
 ```
 
 Point the desktop app at `http://localhost:8787` to test without deploying.
+
+
+## Atune Studio security amendment (development branch only)
+The Worker now requires `DEVICE_SIGNING_KEYS_JSON`, a server-only secret mapping each enrolled device ID to its own unique random secret of at least 32 characters. Provision and revoke manually in an isolated staging environment until enrollment is implemented. Each desktop receives ONLY its own key through its existing API Token field. No shared JWT secret fallback. Do not deploy over existing production data: object and job namespaces changed; old flat-key links and jobs require explicit migration. Signed upload URLs bind MIME. This does not yet implement signed link revocation, upload quotas, resumable transport or encrypted desktop credential storage. No live deployment authorized by this change.

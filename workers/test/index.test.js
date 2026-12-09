@@ -9,12 +9,14 @@ import assert from 'node:assert/strict';
 import worker, { DistributionCoordinator } from '../src/index.js';
 import { signDeviceToken } from '../src/auth.js';
 
-const SECRET = 'test-jwt-secret';
+const SECRET = 'test-device-a-secret-32-characters-unique';
+const SECRET_B = 'test-device-b-secret-32-characters-unique';
 
 class FakeStorage {
   constructor() { this.map = new Map(); }
   async get(key) { return this.map.get(key); }
   async put(key, value) { this.map.set(key, value); }
+  async transaction(fn) { return fn(this); }
 }
 
 // Stands in for R2Bucket's own put()/get() shape closely enough to drive
@@ -42,7 +44,7 @@ class FakeBucket {
 function makeEnv() {
   const instances = new Map();
   return {
-    JWT_SIGNING_SECRET: SECRET,
+    DEVICE_SIGNING_KEYS_JSON: JSON.stringify({'device-a':SECRET,'device-b':SECRET_B}),
     UPLOAD_SIGNING_SECRET: 'upload-secret',
     UPLOAD_TOKEN_TTL_SECONDS: '3600',
     MOB_BUCKET: new FakeBucket(),
@@ -77,7 +79,7 @@ test('checkDeviceAuth: valid token -> /presign succeeds', async () => {
   const res = await authedRequest(env, '/presign', { method: 'POST', body: { key: 'rec-1.mp4' } });
   assert.equal(res.status, 200);
   const data = await res.json();
-  assert.ok(data.presignedUrl.includes('/upload/rec-1.mp4'));
+  assert.equal(decodeURIComponent(new URL(data.presignedUrl).pathname), '/upload/devices/device-a/rec-1.mp4');
 });
 
 test('/presign: a deviceId in the body that disagrees with the token is rejected', async () => {
@@ -91,7 +93,7 @@ test('/presign: a deviceId in the body that disagrees with the token is rejected
 test('/queue + /status: a different device cannot read another device\'s job', async () => {
   const env = makeEnv();
   const tokenA = await signDeviceToken('device-a', SECRET);
-  const tokenB = await signDeviceToken('device-b', SECRET);
+  const tokenB = await signDeviceToken('device-b', SECRET_B);
 
   const queueRes = await authedRequest(env, '/queue', {
     method: 'POST', token: tokenA,
@@ -135,9 +137,7 @@ test('/status: an unknown distributionId is a plain 404-shaped response (coordin
   const env = makeEnv();
   const token = await signDeviceToken('device-a', SECRET);
   const res = await authedRequest(env, '/status/never-queued', { token });
-  assert.equal(res.status, 200); // coordinator.js's #handleState always 200s; "unknown" is in the body
-  const body = await res.json();
-  assert.equal(body.status, 'unknown');
+  assert.equal(res.status, 404);
 });
 
 test('checkDeviceAuth: an expired token is rejected', async () => {
@@ -147,9 +147,9 @@ test('checkDeviceAuth: an expired token is rejected', async () => {
   assert.equal(res.status, 401);
 });
 
-test('checkDeviceAuth: missing JWT_SIGNING_SECRET fails closed, not open', async () => {
+test('checkDeviceAuth: missing device registry fails closed, not open', async () => {
   const env = makeEnv();
-  delete env.JWT_SIGNING_SECRET;
+  delete env.DEVICE_SIGNING_KEYS_JSON;
   const token = await signDeviceToken('device-a', SECRET);
   const res = await authedRequest(env, '/presign', { method: 'POST', body: { key: 'x' }, token });
   assert.equal(res.status, 503);
@@ -172,7 +172,7 @@ test('shareable link: upload a real object, then presign-download and fetch it b
   const shareRes = await authedRequest(env, '/presign-download', { method: 'POST', body: { key: 'rec-share.mp4' } });
   assert.equal(shareRes.status, 200);
   const { downloadUrl } = await shareRes.json();
-  assert.ok(downloadUrl.includes('/download/rec-share.mp4'));
+  assert.equal(decodeURIComponent(new URL(downloadUrl).pathname), '/download/devices/device-a/rec-share.mp4');
 
   // The link itself needs no Bearer token — it's handed to someone else.
   const downloadRes = await worker.fetch(new Request(downloadUrl), env, {});
@@ -183,7 +183,7 @@ test('shareable link: upload a real object, then presign-download and fetch it b
 
 test('shareable link: a tampered (but not yet expired) exp fails signature verification', async () => {
   const env = makeEnv();
-  await env.MOB_BUCKET.put('rec-x.mp4', 'bytes');
+  await env.MOB_BUCKET.put('devices/device-a/rec-x.mp4', 'bytes');
   const shareRes = await authedRequest(env, '/presign-download', { method: 'POST', body: { key: 'rec-x.mp4' } });
   const { downloadUrl } = await shareRes.json();
   const tampered = new URL(downloadUrl);
@@ -199,7 +199,7 @@ test('shareable link: a tampered (but not yet expired) exp fails signature verif
 test('shareable link: a correctly-signed but already-expired link is rejected with 410, not 403', async () => {
   const env = makeEnv();
   env.SHARE_LINK_TTL_SECONDS = '-1'; // already expired the instant it's signed
-  await env.MOB_BUCKET.put('rec-z.mp4', 'bytes');
+  await env.MOB_BUCKET.put('devices/device-a/rec-z.mp4', 'bytes');
   const shareRes = await authedRequest(env, '/presign-download', { method: 'POST', body: { key: 'rec-z.mp4' } });
   const { downloadUrl } = await shareRes.json();
   const res = await worker.fetch(new Request(downloadUrl), env, {});
@@ -208,8 +208,8 @@ test('shareable link: a correctly-signed but already-expired link is rejected wi
 
 test('shareable link: a tampered key in the URL is rejected (signature covers the key, not just exp)', async () => {
   const env = makeEnv();
-  await env.MOB_BUCKET.put('rec-real.mp4', 'real-bytes');
-  await env.MOB_BUCKET.put('rec-other.mp4', 'other-bytes');
+  await env.MOB_BUCKET.put('devices/device-a/rec-real.mp4', 'real-bytes');
+  await env.MOB_BUCKET.put('devices/device-a/rec-other.mp4', 'other-bytes');
   const shareRes = await authedRequest(env, '/presign-download', { method: 'POST', body: { key: 'rec-real.mp4' } });
   const { downloadUrl } = await shareRes.json();
   const tampered = downloadUrl.replace('rec-real.mp4', 'rec-other.mp4');
@@ -219,12 +219,12 @@ test('shareable link: a tampered key in the URL is rejected (signature covers th
 
 test('shareable link: an upload token cannot be reused as a download token for the same key/exp', async () => {
   const env = makeEnv();
-  await env.MOB_BUCKET.put('rec-y.mp4', 'bytes');
+  await env.MOB_BUCKET.put('devices/device-a/rec-y.mp4', 'bytes');
   const presignRes = await authedRequest(env, '/presign', { method: 'POST', body: { key: 'rec-y.mp4' } });
   const { presignedUrl } = await presignRes.json();
   // presignedUrl is an /upload/... URL; splice its sig/exp onto a /download/... path.
   const uploadUrl = new URL(presignedUrl);
-  const forgedDownload = new URL(uploadUrl.origin + '/download/' + encodeURIComponent('rec-y.mp4'));
+  const forgedDownload = new URL(uploadUrl.origin + '/download/' + encodeURIComponent('devices/device-a/rec-y.mp4'));
   forgedDownload.searchParams.set('sig', uploadUrl.searchParams.get('sig'));
   forgedDownload.searchParams.set('exp', uploadUrl.searchParams.get('exp'));
   const res = await worker.fetch(new Request(forgedDownload.toString()), env, {});
@@ -237,4 +237,39 @@ test('shareable link: downloading a key that was never uploaded is a 404, not a 
   const { downloadUrl } = await shareRes.json();
   const res = await worker.fetch(new Request(downloadUrl), env, {});
   assert.equal(res.status, 404);
+});
+
+test('per-device registry rejects forged subjects and revoked keys', async()=>{
+ const env=makeEnv();
+ const forged=await signDeviceToken('device-b',SECRET);
+ assert.equal((await authedRequest(env,'/presign',{method:'POST',body:{key:'rec-1.mp4'},token:forged})).status,401);
+ env.DEVICE_SIGNING_KEYS_JSON=JSON.stringify({'device-a':SECRET});
+ const revoked=await signDeviceToken('device-b',SECRET_B);
+ assert.equal((await authedRequest(env,'/presign',{method:'POST',body:{key:'rec-1.mp4'},token:revoked})).status,401);
+ env.DEVICE_SIGNING_KEYS_JSON=JSON.stringify({'device-a':SECRET,'device-b':SECRET});
+ assert.equal((await authedRequest(env,'/presign',{method:'POST',body:{key:'rec-1.mp4'}})).status,503);
+});
+test('object namespaces isolate private assets; raw paths and MIME changes denied', async()=>{
+ const env=makeEnv();
+ const a=await authedRequest(env,'/presign',{method:'POST',body:{key:'rec-1.mp4'}});
+ const {presignedUrl}=await a.json();
+ const bad=await worker.fetch(new Request(presignedUrl,{method:'PUT',headers:{'Content-Type':'video/webm'},body:'wrong'}),env,{});
+ assert.equal(bad.status,400);
+ assert.equal((await worker.fetch(new Request(presignedUrl,{method:'PUT',headers:{'Content-Type':'video/mp4'},body:'owner-a'}),env,{})).status,200);
+ const token=await signDeviceToken('device-b',SECRET_B);
+ const r=await authedRequest(env,'/presign-download',{method:'POST',body:{key:'rec-1.mp4'},token});
+ const {downloadUrl}=await r.json();
+ assert.equal((await worker.fetch(new Request(downloadUrl),env,{})).status,404);
+ assert.equal((await authedRequest(env,'/presign-download',{method:'POST',body:{key:'devices/device-a/rec-1.mp4'},token})).status,400);
+});
+test('job replay cannot change immutable metadata and other devices have separate job IDs',async()=>{
+ const env=makeEnv();const body={distributionId:'dist-1',recordingId:'rec-1',r2Key:'rec-1.mp4'};
+ assert.equal((await authedRequest(env,'/queue',{method:'POST',body})).status,200);
+ assert.equal((await authedRequest(env,'/queue',{method:'POST',body:{...body,recordingId:'rec-2'}})).status,409);
+ assert.equal((await authedRequest(env,'/queue',{method:'POST',body})).status,200);
+ const token=await signDeviceToken('device-b',SECRET_B);
+ assert.equal((await authedRequest(env,'/status/dist-1',{token})).status,404);
+ assert.equal((await authedRequest(env,'/queue',{method:'POST',body:{...body,recordingId:'rec-3'},token})).status,200);
+ assert.equal((await (await authedRequest(env,'/status/dist-1')).json()).recordingId,'rec-1');
+ assert.equal((await (await authedRequest(env,'/status/dist-1',{token})).json()).recordingId,'rec-3');
 });

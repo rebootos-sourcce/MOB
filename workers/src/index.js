@@ -36,7 +36,7 @@
 //     /upload; this is literally the link a device hands to someone else
 //     to share, so it can't require that other person's own auth token)
 
-import { verifyDeviceToken } from './auth.js';
+import { credentialRegistry, verifyRegisteredDevice, ownedObjectKey, scopedObjectKey, validId, jobName } from './device-security.js';
 
 export { DistributionCoordinator } from './coordinator.js';
 
@@ -51,11 +51,11 @@ export default {
       // ── Upload / download (no Bearer — HMAC in query string) ─────────────
       if (method === 'PUT' && url.pathname.startsWith('/upload/')) {
         const r2Key = decodeURIComponent(url.pathname.slice('/upload/'.length));
-        return handleUpload(request, env, url, r2Key);
+        return await handleUpload(request, env, url, r2Key);
       }
       if (method === 'GET' && url.pathname.startsWith('/download/')) {
         const r2Key = decodeURIComponent(url.pathname.slice('/download/'.length));
-        return handleDownload(env, url, r2Key);
+        return await handleDownload(env, url, r2Key);
       }
 
       // ── All other endpoints require a device-scoped JWT ──────────────────
@@ -63,7 +63,7 @@ export default {
       if (auth instanceof Response) return cors(auth);
 
       if (method === 'POST' && url.pathname === '/presign')          return cors(await handlePresign(request, env, url, auth));
-      if (method === 'POST' && url.pathname === '/presign-download') return cors(await handlePresignDownload(request, env, url));
+      if (method === 'POST' && url.pathname === '/presign-download') return cors(await handlePresignDownload(request, env, url, auth));
       if (method === 'POST' && url.pathname === '/queue')            return cors(await handleQueue(request, env, auth));
       if (method === 'GET'  && url.pathname.startsWith('/status/')) {
         const id = url.pathname.slice('/status/'.length);
@@ -72,15 +72,17 @@ export default {
 
       return cors(json({ error: 'not found' }, 404));
     } catch (err) {
-      return cors(json({ error: err.message }, 500));
+      return cors(json({ error: 'internal request failure' }, 500));
     }
   },
 };
 
 // ── /presign ──────────────────────────────────────────────────────────────────
 async function handlePresign(request, env, url, auth) {
-  const { key, mimeType = 'video/mp4', deviceId } = await request.json();
-  if (!key) return json({ error: 'key required' }, 400);
+  const { key: localKey, mimeType = 'video/mp4', deviceId } = await request.json();
+  let key;
+  try { key = ownedObjectKey(auth.deviceId, localKey); } catch (_) { return json({ error: 'invalid object key' }, 400); }
+  if (mimeType !== (key.endsWith('.webm') ? 'video/webm' : 'video/mp4')) return json({ error: 'invalid media type' }, 400);
   // ADR-003: deviceId used to be accepted from the body and forwarded with
   // no check at all (the top comment even documented it as a field without
   // this file ever reading it). Now it must match the verified token.
@@ -88,25 +90,29 @@ async function handlePresign(request, env, url, auth) {
 
   const ttl = Number(env.UPLOAD_TOKEN_TTL_SECONDS || 3600);
   const exp = Date.now() + ttl * 1000;
-  const sig = await hmacSign(`${key}:${exp}`, env.UPLOAD_SIGNING_SECRET);
+  const sig = await hmacSign(JSON.stringify(['upload',key,mimeType,exp]), env.UPLOAD_SIGNING_SECRET);
 
   const uploadUrl = new URL(url.origin);
   uploadUrl.pathname = '/upload/' + encodeURIComponent(key);
   uploadUrl.searchParams.set('sig', sig);
   uploadUrl.searchParams.set('exp', String(exp));
+  uploadUrl.searchParams.set('mime', mimeType);
 
   return json({ presignedUrl: uploadUrl.toString(), r2Key: key, expiresAt: new Date(exp).toISOString() });
 }
 
 // ── /upload/:r2Key ────────────────────────────────────────────────────────────
 async function handleUpload(request, env, url, r2Key) {
+  if (!scopedObjectKey(r2Key)) return cors(json({ error: 'invalid object key' }, 400));
   const sig = url.searchParams.get('sig');
   const exp = url.searchParams.get('exp');
   if (!sig || !exp) return cors(json({ error: 'missing sig/exp' }, 400));
 
   if (Date.now() > Number(exp)) return cors(json({ error: 'upload token expired' }, 410));
 
-  const valid = await hmacVerify(`${r2Key}:${exp}`, sig, env.UPLOAD_SIGNING_SECRET);
+  const mime = url.searchParams.get('mime');
+  if (!Number.isSafeInteger(Number(exp)) || !mime || request.headers.get('Content-Type') !== mime) return cors(json({ error: 'invalid upload metadata' }, 400));
+  const valid = await hmacVerify(JSON.stringify(['upload',r2Key,mime,Number(exp)]), sig, env.UPLOAD_SIGNING_SECRET);
   if (!valid) return cors(json({ error: 'invalid upload token' }, 403));
 
   const object = await env.MOB_BUCKET.put(r2Key, request.body, {
@@ -123,9 +129,10 @@ async function handleUpload(request, env, url, r2Key) {
 // message, so an upload token for a given key+exp can never double as a
 // valid download token (or vice versa) even though both derive from the
 // same UPLOAD_SIGNING_SECRET.
-async function handlePresignDownload(request, env, url) {
-  const { key } = await request.json();
-  if (!key) return json({ error: 'key required' }, 400);
+async function handlePresignDownload(request, env, url, auth) {
+  const { key: localKey } = await request.json();
+  let key;
+  try { key = ownedObjectKey(auth.deviceId, localKey); } catch (_) { return json({ error: 'invalid object key' }, 400); }
 
   const ttl = Number(env.SHARE_LINK_TTL_SECONDS || 7 * 24 * 3600); // 7 days
   const exp = Date.now() + ttl * 1000;
@@ -141,6 +148,7 @@ async function handlePresignDownload(request, env, url) {
 
 // ── /download/:r2Key ──────────────────────────────────────────────────────────
 async function handleDownload(env, url, r2Key) {
+  if (!scopedObjectKey(r2Key)) return cors(json({ error: 'invalid object key' }, 400));
   const sig = url.searchParams.get('sig');
   const exp = url.searchParams.get('exp');
   if (!sig || !exp) return cors(json({ error: 'missing sig/exp' }, 400));
@@ -162,40 +170,33 @@ async function handleDownload(env, url, r2Key) {
 // ── /queue ────────────────────────────────────────────────────────────────────
 async function handleQueue(request, env, auth) {
   const job = await request.json();
-  const { distributionId, recordingId, r2Key, packageId, platform = 'cloud', deviceId } = job;
+  const { distributionId, recordingId, r2Key: localKey, packageId, platform = 'cloud', deviceId } = job;
+  let r2Key;
+  try { r2Key = ownedObjectKey(auth.deviceId, localKey); } catch (_) { return json({ error: 'invalid object key' }, 400); }
+  if (!validId(distributionId) || !validId(recordingId) || (packageId != null && !validId(packageId)) || platform !== 'cloud') return json({ error: 'invalid job' }, 400);
 
   if (!distributionId || !recordingId || !r2Key) {
     return json({ error: 'distributionId, recordingId, r2Key required' }, 400);
   }
   if (deviceId && deviceId !== auth.deviceId) return json({ error: 'deviceId does not match token' }, 403);
 
-  const id   = env.COORDINATOR.idFromName(distributionId);
+  const id   = env.COORDINATOR.idFromName(jobName(auth.deviceId, distributionId));
   const stub = env.COORDINATOR.get(id);
 
-  // Init is idempotent — safe to retry; a resumed DO returns its current
-  // status. The DO stores the VERIFIED deviceId (auth.deviceId), not
-  // whatever the body claimed — handleStatus's own device check below is
-  // only as good as what actually got stored here.
-  await stub.fetch(new Request('https://do/init', {
+  const initialized = await stub.fetch(new Request('https://do/init', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ distributionId, recordingId, r2Key, packageId, platform, deviceId: auth.deviceId }),
   }));
-
-  // Advance to 'queued'; await so failures surface to the caller.
-  await stub.fetch(new Request('https://do/progress', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ status: 'queued' }),
-  }));
+  if (!initialized.ok) return json({ error: 'job initialization refused' }, initialized.status);
 
   return json({ ok: true, distributionId });
 }
 
 // ── /status/:id ───────────────────────────────────────────────────────────────
 async function handleStatus(env, distributionId, auth) {
-  if (!distributionId) return json({ error: 'id required' }, 400);
-  const id   = env.COORDINATOR.idFromName(distributionId);
+  if (!validId(distributionId)) return json({ error: 'invalid job identity' }, 400);
+  const id   = env.COORDINATOR.idFromName(jobName(auth.deviceId, distributionId));
   const stub = env.COORDINATOR.get(id);
   const res  = await stub.fetch(new Request('https://do/state'));
   const body = await res.json();
@@ -205,7 +206,7 @@ async function handleStatus(env, distributionId, auth) {
   // absent (unknown status, per coordinator.js's #handleState default)
   // only for a distributionId nothing has ever /queue'd — that's a 404,
   // not an authorization decision this device gets to make.
-  if (body.deviceId == null) return json(body, res.status);
+  if (body.deviceId == null) return json({ error: 'not found' }, 404);
   if (body.deviceId !== auth.deviceId) return json({ error: 'not found' }, 404);
   return json(body, res.status);
 }
@@ -220,12 +221,11 @@ async function checkDeviceAuth(request, env) {
   const authHeader = request.headers.get('Authorization') || '';
   const match = authHeader.match(/^Bearer (.+)$/);
   if (!match) return json({ error: 'unauthorized' }, 401);
-  if (!env.JWT_SIGNING_SECRET) return json({ error: 'worker not configured (missing JWT_SIGNING_SECRET secret)' }, 503);
-  try {
-    return await verifyDeviceToken(match[1], env.JWT_SIGNING_SECRET);
-  } catch (err) {
-    return json({ error: 'unauthorized: ' + err.message }, 401);
-  }
+  let registry;
+  try { registry = credentialRegistry(env.DEVICE_SIGNING_KEYS_JSON); }
+  catch (_) { return json({ error: 'device authentication not configured' }, 503); }
+  try { return await verifyRegisteredDevice(match[1], registry); }
+  catch (_) { return json({ error: 'unauthorized' }, 401); }
 }
 
 // ── HMAC helpers (Web Crypto) ─────────────────────────────────────────────────
