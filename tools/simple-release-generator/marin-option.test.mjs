@@ -12,7 +12,7 @@ const start='function clearMarinPreview(){',end='function exportHTML(){';
 check('one helper region',html.split(start).length===2&&html.split(end).length===2);
 const region=start+html.split(start)[1].split(end)[0];
 check('no remote playback path',!/\bfetch\s*\(|speechSynthesis|\.play\s*\(/.test(region));
-const fakeC={STEM:'I am letting go of',portableArtifact:a=>a};
+const fakeC={STEM:'I am letting go of',portableArtifact:a=>a,phaseAt:n=>({release:'Release phase '+n,reframe:'Reframe phase '+n})};
 const artifact={sections:Array.from({length:4},(_,side)=>({statements:Array.from({length:50},(_,i)=>(side<2?'that I recognize ': 'I know I can choose ')+side+' synthetic case '+i)}))};
 const nodes=new Map();
 function $(id){if(!nodes.has(id))nodes.set(id,{value:'',checked:false,disabled:false,hidden:false,open:false,textContent:'',children:[],handlers:{},addEventListener(k,fn){this.handlers[k]=fn},replaceChildren(){this.children=[]}});return nodes.get(id)}
@@ -27,6 +27,7 @@ $('marin-channel').value='0';$('marin-from').value='1';
 const left=ui.makeMarinPreview();
 check('mock only and explicitly Marin',left.voice==='Marin'&&left.status==='mock-only'&&!left.autoplay&&left.requiresAuthenticatedProvider);
 check('ten release lines use stem',left.lines.length===10&&left.lines.every(x=>x.text.startsWith(fakeC.STEM+' that I')));
+check('release lines carry phase',left.lines.every(x=>x.phase.startsWith('Release phase ')));
 $('marin-prepare').handlers.click();
 check('preview visible, copy enabled',$('marin-lines').children.length===10&&!$('marin-lines').hidden&&!$('marin-copy').disabled);
 check('no automatic copy',copied===null);
@@ -36,6 +37,7 @@ $('marin-from').value='47';$('marin-channel').value='2';$('marin-channel').handl
 check('selection clears previous plan',ui.getPlan()===null&&$('marin-copy').disabled);
 const right=ui.makeMarinPreview();
 check('bounded end and full reframe',right.lines.length===4&&right.to===50&&right.lines.every(x=>x.text.startsWith('I know')));
+check('reframe lines carry phase',right.lines.every(x=>x.phase.startsWith('Reframe phase ')));
 $('marin-from').value='0';
 check('invalid start rejected',(()=>{try{ui.makeMarinPreview();return false}catch{return true}})());
 $('marin-consent').checked=false;$('marin-consent').handlers.change();
