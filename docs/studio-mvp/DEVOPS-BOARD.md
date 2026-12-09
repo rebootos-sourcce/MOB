@@ -1,6 +1,6 @@
 # Atune Studio — DevOps board
 
-Round 058 · 2026-12-09
+Round 059 · 2026-12-09
 
 | ID | Milestone | Accepted | Active | Blocked | Weight |
 |---|---|---:|---:|---:|---:|
@@ -16,9 +16,9 @@ Round 058 · 2026-12-09
 | M09 | Release and handoff | 0/4 | 3 | 0 | 4% |
 | M10 | Social identity and connector foundation | 0/5 | 5 | 0 | 7% |
 | M11 | YouTube end-to-end connector | 0/5 | 5 | 0 | 7% |
-| M12 | Meta and LinkedIn adapters | 0/5 | 2 | 0 | 7% |
+| M12 | Meta and LinkedIn adapters | 0/5 | 5 | 0 | 7% |
 | M13 | Unified engagement workspace | 0/6 | 6 | 0 | 7% |
 | M14 | Additional channels and capability verification | 0/4 | 4 | 0 | 3% |
 | M15 | Engagement qualification and privacy | 0/4 | 4 | 0 | 5% |
 
-74 active, 6 queued, 1 blocked, 0 independently accepted. R057 capture benchmark, R058 packaged executable verification pending. Portable, unsigned development artifact; no release or merge.
+77 active, 3 queued, 1 blocked, 0 independently accepted. R057 capture and R058 packaged launch qualification pending. R059 Meta/LinkedIn read-only fixture adapters added; no API writes or webhooks/live access. No deployment, merge or release.

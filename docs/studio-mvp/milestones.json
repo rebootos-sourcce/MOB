@@ -2171,20 +2171,53 @@
         {
           "id": "T64",
           "title": "Implement Instagram Professional publishing, media processing state, owned-media comments/replies and webhook reconciliation.",
-          "status": "NOT_STARTED",
-          "evidence": []
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "provider_read_adapter_fixtures",
+              "round": 59,
+              "paths": [
+                "recorder/src/main/social/providers/owned-comment-reader.js",
+                "recorder/test/owned-comment-reader.test.js",
+                "docs/studio-mvp/META-LINKEDIN-QUALIFICATION.md"
+              ],
+              "notes": "Read-only injected transport, exact owner checks and trusted authorization requirement, explicit version, bounded pagination and normalized parent IDs; no live token configuration, publish, reply write or webhook wiring. Fixture CI pending. Meta timestamp edit reconciliation remains unresolved."
+            }
+          ]
         },
         {
           "id": "T65",
           "title": "Implement Facebook Page publishing, owned Page-post comments/replies and webhook reconciliation.",
-          "status": "NOT_STARTED",
-          "evidence": []
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "provider_read_adapter_fixtures",
+              "round": 59,
+              "paths": [
+                "recorder/src/main/social/providers/owned-comment-reader.js",
+                "recorder/test/owned-comment-reader.test.js",
+                "docs/studio-mvp/META-LINKEDIN-QUALIFICATION.md"
+              ],
+              "notes": "Read-only injected transport, exact owner checks and trusted authorization requirement, explicit version, bounded pagination and normalized parent IDs; no live token configuration, publish, reply write or webhook wiring. Fixture CI pending. Meta timestamp edit reconciliation remains unresolved."
+            }
+          ]
         },
         {
           "id": "T66",
           "title": "Implement authorized LinkedIn organization video/post publishing, comment ingestion/replies with current approved version/scopes; member support only if approved.",
-          "status": "NOT_STARTED",
-          "evidence": []
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "provider_read_adapter_fixtures",
+              "round": 59,
+              "paths": [
+                "recorder/src/main/social/providers/owned-comment-reader.js",
+                "recorder/test/owned-comment-reader.test.js",
+                "docs/studio-mvp/META-LINKEDIN-QUALIFICATION.md"
+              ],
+              "notes": "Read-only injected transport, exact owner checks and trusted authorization requirement, explicit version, bounded pagination and normalized parent IDs; no live token configuration, publish, reply write or webhook wiring. Fixture CI pending. Meta timestamp edit reconciliation remains unresolved."
+            }
+          ]
         },
         {
           "id": "T67",
@@ -2612,7 +2645,7 @@
     }
   ],
   "product_name": "Atune Studio",
-  "round": 58,
+  "round": 59,
   "updated": "2026-12-09",
   "lastCiObservation": [
     {
