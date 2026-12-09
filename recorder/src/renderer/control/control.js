@@ -1300,7 +1300,7 @@
     }
     list.innerHTML = '';
     rows.slice(0, 50).forEach(r => {
-      const name = r.path.split(/[\\/]/).pop();
+      const name = r.path ? r.path.split(/[\\/]/).pop() : 'Unlinked recording';
       const displayName = (r.title && r.title.trim()) || name;
       const item = document.createElement('div');
       item.className = 'recording-item';
@@ -1379,15 +1379,30 @@
         if (selectedRecordingId === r.id) { clearSelectedRecording(); }
         await loadRecordingList(containerId, onSelect);
       });
-      item.append(nameSpan, durSpan, badge, exportBtn, delBtn);
+      item.append(nameSpan, durSpan, badge, exportBtn);
+      if(r.status==='missing'&&!r.path){
+        const relink=document.createElement('button');
+        relink.type='button';relink.className='ghost';relink.textContent='Relink';
+        relink.title='Choose the original video and create a managed copy';
+        relink.addEventListener('click',async e=>{
+          e.stopPropagation();relink.disabled=true;
+          try{const result=await window.api.invoke('library:relink',{recordingId:r.id});if(result.ok)await loadRecordingList(containerId,onSelect);}
+          catch(err){window.alert('Relink failed: '+err.message);}
+          finally{relink.disabled=false;}
+        });
+        item.append(relink);
+      }
+      item.append(delBtn);
       list.appendChild(item);
     });
     list.querySelectorAll('.recording-item').forEach(item => {
       item.addEventListener('click', () => {
         list.querySelectorAll('.recording-item').forEach(x => x.classList.remove('selected'));
         item.classList.add('selected');
+        const chosen=rows.find(r=>r.id===item.dataset.id);
+        if(!chosen||!chosen.path)return;
         selectedRecordingId = item.dataset.id;
-        if (onSelect) onSelect(item.dataset.id, rows.find(r => r.id === item.dataset.id));
+        if (onSelect) onSelect(item.dataset.id, chosen);
       });
     });
   }

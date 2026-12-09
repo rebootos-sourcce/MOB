@@ -1207,6 +1207,22 @@ app.whenReady().then(async () => {
     return { scanned: result.scanned, adoptedCount: result.adopted.length };
   });
 
+  const {createRelinker}=require('./relink-media');
+  const relinker=createRelinker({db,root:path.join(app.getPath('userData'),'relinked-media'),ownerId:getDeviceId(),probe:async file=>{
+    await new Promise((resolve,reject)=>require('node:child_process').execFile(ffmpeg.binaryPath(),['-v','error','-i',file,'-map','0:v:0','-frames:v','1','-f','null','-'],{timeout:30000,maxBuffer:1024*1024},err=>err?reject(Error('Cannot decode selected video')):resolve()));
+    return ffmpeg.probeDuration(file);
+  }});
+  ipcMain.handle('library:relink',async(event,{recordingId}={})=>{
+    const row=db.get('SELECT path,status FROM recordings WHERE id=?',[recordingId]);
+    if(!row||row.status!=='missing'||row.path!==null)throw Error('Only unlinked metadata imports can be relinked');
+    const win=BrowserWindow.fromWebContents(event.sender);
+    const picked=await dialog.showOpenDialog(win,{title:'Choose the original recording',properties:['openFile'],filters:[{name:'Video recordings',extensions:['mp4','webm']}]});
+    if(picked.canceled||!picked.filePaths.length)return {ok:false,canceled:true};
+    const approved=await dialog.showMessageBox(win,{type:'warning',buttons:['Cancel','Copy and relink'],defaultId:0,cancelId:0,message:'Confirm this is the original recording.',detail:'The imported metadata has no verified source checksum. Existing transcript and edit timing may be wrong if you select a different video. A managed copy will be created; your chosen original is not modified.'});
+    if(approved.response!==1)return {ok:false,canceled:true};
+    return relinker.relink(recordingId,picked.filePaths[0]);
+  });
+
   // #75: no way to get data out, back it up, or move it to a new machine.
   // mob.db holds everything that isn't the video file itself, and it's a
   // single sql.js file with no second copy — this is both the backup

@@ -541,6 +541,18 @@
               "round": 37,
               "result": "R035 isolated verification PASS",
               "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48396429787"
+            },
+            {
+              "kind": "native_dialog_media_relink",
+              "round": 46,
+              "paths": [
+                "recorder/src/main/main.js",
+                "recorder/src/main/ipc/policy.js",
+                "recorder/src/renderer/control/control.js",
+                "recorder/src/main/relink-media.js",
+                "recorder/test/relink-media.test.js"
+              ],
+              "notes": "Unlinked imported metadata is viewable; explicit native choose/confirm dialog, MP4/WebM managed copy, actual frame decode in production IPC, duration check, no source overwrite. Fixtures use fake probe; source identity cannot be verified without original checksum, relink 2GiB limit. CI pending."
             }
           ]
         },
@@ -569,8 +581,21 @@
         {
           "id": "T20",
           "title": "Validate recording library browse/search/rename/delete and recovery instructions with real files.",
-          "status": "NOT_STARTED",
-          "evidence": []
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "native_dialog_media_relink",
+              "round": 46,
+              "paths": [
+                "recorder/src/main/main.js",
+                "recorder/src/main/ipc/policy.js",
+                "recorder/src/renderer/control/control.js",
+                "recorder/src/main/relink-media.js",
+                "recorder/test/relink-media.test.js"
+              ],
+              "notes": "Unlinked imported metadata is viewable; explicit native choose/confirm dialog, MP4/WebM managed copy, actual frame decode in production IPC, duration check, no source overwrite. Fixtures use fake probe; source identity cannot be verified without original checksum, relink 2GiB limit. CI pending."
+            }
+          ]
         }
       ]
     },
@@ -2009,7 +2034,7 @@
     }
   ],
   "product_name": "Atune Studio",
-  "round": 45,
+  "round": 46,
   "updated": "2026-12-09",
   "lastCiObservation": [
     {

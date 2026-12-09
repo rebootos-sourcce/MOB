@@ -1,0 +1,2 @@
+# Round 046 — Native media relink
+Imported missing rows no longer assume nonnull path. Native selection and explicit confirmation, managed independent copy, video frame decode and duration validation, no original overwrite, durable registration. A prior checksum is unavailable, so identity cannot be proved; user confirmation required. 2GiB cap. Fixture probe tests pending CI; actual UI and real-media qualification remain.
