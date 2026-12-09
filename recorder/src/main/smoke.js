@@ -20,7 +20,18 @@ function install(api) {
   fs.mkdirSync(outDir, { recursive: true });
   const log = (...a) => console.log('[smoke]', ...a);
   const fail = (msg) => { console.error('[smoke] FAIL:', msg); app.exit(1); };
-  const deadline = setTimeout(() => fail('timed out after 60s'), 60000);
+  const bench=process.env.MOB_BENCH==='1';
+  const captureMs=Number(process.env.MOB_SMOKE_CAPTURE_MS||4000);
+  if(![4000,60000,600000,1800000].includes(captureMs))return fail('invalid capture interval');
+  const deadline = setTimeout(() => fail('capture/finalization deadline exceeded'),captureMs*2+60000);
+  const samples={idle:[],recording:[]};
+  let phase='idle',compositor=null,recordedCanvas=null;
+  const sampler=bench?setInterval(()=>{
+    if(!samples[phase]||samples[phase].length>=2000)return;
+    const metrics=app.getAppMetrics();
+    samples[phase].push({cpu:metrics.reduce((n,m)=>n+(m.cpu?.percentCPUUsage||0),0),workingSetKiB:metrics.reduce((n,m)=>n+(m.memory?.workingSetSize||0),0)});
+  },1000):null;
+  sampler?.unref();
 
   const wins = getWindows();
   const hook = (w, name) => {
@@ -67,7 +78,7 @@ function install(api) {
       ),
       bubble: { visible: true, border: true, shape: process.env.MOB_SMOKE_SHAPE || 'circle' }
     });
-    setTimeout(() => { log('starting recording'); startRecording(); }, 1500);
+    setTimeout(() => { log('starting recording'); startRecording(); }, bench?11000:1500);
   };
   for (const w of Object.values(wins)) w.webContents.once('did-finish-load', onLoaded);
 
@@ -76,7 +87,7 @@ function install(api) {
   bus.on('state', (st) => {
     if (seen[seen.length - 1] !== st.state) { seen.push(st.state); log('state ->', st.state); }
     if (st.state === 'recording' && !stopped) {
-      stopped = true;
+      stopped = true;phase='recording';recordedCanvas=st.canvas||null;
       log('recording started', JSON.stringify(st.canvas || {}));
       // Task #56: exercise marker drop during a real take — dropMarker()
       // requires state 'recording'/'paused', so this is the one window
@@ -86,15 +97,15 @@ function install(api) {
         const retakeResult = dropMarker('retake');
         log('dropped markers', JSON.stringify({ chapterResult, retakeResult }));
       }
-      setTimeout(() => { log('stopping'); stopRecording(); }, 4000);
+      setTimeout(() => { log('stopping'); stopRecording(); }, captureMs);
     }
     if (st.state === 'idle' && st.message) fail(st.message);
   });
-  bus.on('perf', (st) => log('PERF', JSON.stringify(st)));
+  bus.on('perf', (st) => {compositor=st;log('PERF', JSON.stringify(st));});
   let stopAt = 0;
   bus.on('state', (st) => { if (st.state === 'finalizing' && !stopAt) stopAt = Date.now(); });
   bus.on('finalized', async ({ path: p, durationMs, recordingId }) => {
-    clearTimeout(deadline);
+    phase='finalizing';if(sampler)clearInterval(sampler);
     const size = fs.statSync(p).size;
     log(`finalized ${p} (${size} bytes, ${durationMs} ms)`);
     if (stopAt) log('FINALIZE_MS', Date.now() - stopAt, '| recorded_ms', durationMs,
@@ -106,6 +117,14 @@ function install(api) {
       return fail('devices armed AFTER countdown — first words would be lost');
     }
 
+    if(bench){
+      try{
+        const report=await require('./capture-qualification').measureCapture({file:p,durationMs,captureMs,finalizeMs:stopAt?Date.now()-stopAt:null,canvas:recordedCanvas,samples,compositor});
+        log('STUDIO_CAPTURE_BENCHMARK',JSON.stringify(report));
+        if(!report.gates.duration||!report.gates.finalization||!report.gates.streamEndSkew)return fail('synthetic capture benchmark missed threshold');
+      }catch(err){return fail('capture measurement: '+err.message);}
+    }
+    clearTimeout(deadline);
     if (!process.env.MOB_SMOKE_FULL) return app.exit(0);
 
     // ── Full pipeline test ───────────────────────────────────────────────────

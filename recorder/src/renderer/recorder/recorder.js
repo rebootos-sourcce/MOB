@@ -695,6 +695,7 @@
         window.api.send('recorder:done', { durationMs, perf: stats, rawVideoCodec });
       };
 
+      if(perf.on){perf.wall0=performance.now();perf.times=[];perf.drawn=0;perf.skipped=0;perf.vfcScreen=0;perf.vfcCam=0;perf.total=0;}
       mediaRecorder.start(1000);
       startedAt = Date.now();
       log(`recording ${canvas.width}x${canvas.height} @${fps} ${mediaRecorder.mimeType}`);

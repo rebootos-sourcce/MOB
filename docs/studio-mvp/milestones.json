@@ -399,8 +399,21 @@
         {
           "id": "T13",
           "title": "Measure A/V drift, dropped frames, idle/recording resource use and finalization time on 1/10/30-minute captures.",
-          "status": "NOT_STARTED",
-          "evidence": []
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "synthetic_capture_benchmark",
+              "round": 57,
+              "paths": [
+                "recorder/src/main/smoke.js",
+                "recorder/src/renderer/recorder/recorder.js",
+                "recorder/src/main/capture-qualification.js",
+                "recorder/test/capture-qualification.test.js",
+                ".github/workflows/studio-capture-benchmark.yml"
+              ],
+              "notes": "One-minute automatic synthetic Windows capture plus 10/30-minute dispatch choices; compositor and process CPU/memory samples, actual stream endpoint skew, duration and finalization gates. Endpoint skew not calibrated drift; VFR frame skips not dropped frames. Physical device acceptance remains. CI pending."
+            }
+          ]
         },
         {
           "id": "T14",
@@ -1518,8 +1531,21 @@
         {
           "id": "T47",
           "title": "Run real supported Windows hardware matrix and 30-minute soak; independent QA reviews all evidence and regressions.",
-          "status": "NOT_STARTED",
-          "evidence": []
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "synthetic_capture_benchmark",
+              "round": 57,
+              "paths": [
+                "recorder/src/main/smoke.js",
+                "recorder/src/renderer/recorder/recorder.js",
+                "recorder/src/main/capture-qualification.js",
+                "recorder/test/capture-qualification.test.js",
+                ".github/workflows/studio-capture-benchmark.yml"
+              ],
+              "notes": "One-minute automatic synthetic Windows capture plus 10/30-minute dispatch choices; compositor and process CPU/memory samples, actual stream endpoint skew, duration and finalization gates. Endpoint skew not calibrated drift; VFR frame skips not dropped frames. Physical device acceptance remains. CI pending."
+            }
+          ]
         },
         {
           "id": "T48",
@@ -2576,7 +2602,7 @@
     }
   ],
   "product_name": "Atune Studio",
-  "round": 56,
+  "round": 57,
   "updated": "2026-12-09",
   "lastCiObservation": [
     {
