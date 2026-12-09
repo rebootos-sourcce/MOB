@@ -551,8 +551,20 @@
         {
           "id": "T27",
           "title": "Ensure SRT/chapter times correspond to exported derivative; test all edits against actual output.",
-          "status": "NOT_STARTED",
-          "evidence": []
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "shared_caption_timeline",
+              "round": 26,
+              "paths": [
+                "recorder/src/main/caption-timeline.js",
+                "recorder/src/main/main.js",
+                "recorder/src/main/production.js",
+                "recorder/test/caption-timeline.test.js"
+              ],
+              "notes": "Retained-word remap shared by captions and production metadata, bounded cue and chapter times, conservative omission of words crossing cuts. Edited package asset linkage/stale invalidation and actual media/caption alignment remain. CI pending."
+            }
+          ]
         }
       ]
     },
@@ -565,7 +577,7 @@
         "M03",
         "M04"
       ],
-      "status": "NOT_STARTED",
+      "status": "IN_PROGRESS",
       "tasks": [
         {
           "id": "T28",
@@ -594,14 +606,38 @@
         {
           "id": "T32",
           "title": "Validate editable titles, descriptions, chapters, hashtags, variants and isolated regeneration; no invented claims.",
-          "status": "NOT_STARTED",
-          "evidence": []
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "shared_caption_timeline",
+              "round": 26,
+              "paths": [
+                "recorder/src/main/caption-timeline.js",
+                "recorder/src/main/main.js",
+                "recorder/src/main/production.js",
+                "recorder/test/caption-timeline.test.js"
+              ],
+              "notes": "Retained-word remap shared by captions and production metadata, bounded cue and chapter times, conservative omission of words crossing cuts. Edited package asset linkage/stale invalidation and actual media/caption alignment remain. CI pending."
+            }
+          ]
         },
         {
           "id": "T33",
           "title": "Verify production package/SRT exports use correct edited asset; invalidate stale packages on edit; review output quality.",
-          "status": "NOT_STARTED",
-          "evidence": []
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "shared_caption_timeline",
+              "round": 26,
+              "paths": [
+                "recorder/src/main/caption-timeline.js",
+                "recorder/src/main/main.js",
+                "recorder/src/main/production.js",
+                "recorder/test/caption-timeline.test.js"
+              ],
+              "notes": "Retained-word remap shared by captions and production metadata, bounded cue and chapter times, conservative omission of words crossing cuts. Edited package asset linkage/stale invalidation and actual media/caption alignment remain. CI pending."
+            }
+          ]
         }
       ]
     },
@@ -1045,6 +1081,12 @@
                 "recorder/test/youtube-upload.test.js"
               ],
               "notes": "Explicit exact metadata, asset hash/size and account approval contract, mandatory privacy/audience, provider origin validation, resumable initiation/status/ranges/chunks and no automatic restart on expiry. Fixture transport only, trusted durable publish job/source hash verification and encrypted session persistence not yet wired."
+            },
+            {
+              "kind": "github_ci",
+              "round": 26,
+              "result": "R025 isolated and Windows verification passed; fixture protocol only",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48393256579"
             }
           ]
         },
@@ -1355,7 +1397,7 @@
     }
   ],
   "product_name": "Atune Studio",
-  "round": 25,
+  "round": 26,
   "updated": "2026-12-09",
   "lastCiObservation": [
     {

@@ -21,7 +21,7 @@ const { reconcileOrphanedRecordings } = require('./db/reconcile');
 const portability = require('./db/portability');
 const { getDeviceId } = require('./identity');
 const { recordingKey } = require('./r2/key');
-const { loadEdl, remapTimestamp } = require('./edl');
+const { loadEdl } = require('./edl');
 const crypto = require('crypto');
 const logger = require('./logger');
 
@@ -952,59 +952,20 @@ ipcMain.handle('waveform:load', async (_e, filePath) => {
   }
 });
 
-function toSrtTime(ms) {
-  // A NaN or negative value (e.g. from a bad EDL remap) used to produce an
-  // unplayable "NaN:NaN:NaN,NaN" cue instead of a clamped, valid timestamp.
-  ms = Number.isFinite(ms) && ms > 0 ? Math.round(ms) : 0;
-  const h = Math.floor(ms / 3600000);
-  const m = Math.floor((ms % 3600000) / 60000);
-  const s = Math.floor((ms % 60000) / 1000);
-  const f = ms % 1000;
-  return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')},${String(f).padStart(3,'0')}`;
-}
-function toVttTime(ms) { return toSrtTime(ms).replace(',', '.'); }
-
 ipcMain.handle('captions:export', async (_e, { recordingId, format = 'srt' }) => {
   const transcript = db.get(
     'SELECT id FROM transcripts WHERE recording_id = ? ORDER BY created_at DESC LIMIT 1',
     [recordingId]
   );
   if (!transcript) throw new Error('No transcript for recording ' + recordingId);
-  const segs = db.all(
-    "SELECT start_ms, end_ms, text FROM segments WHERE transcript_id = ? AND type = 'speech' ORDER BY seq",
-    [transcript.id]
-  );
-  if (!segs.length) throw new Error('No caption segments found');
+  const recRow = db.get('SELECT path,duration_ms FROM recordings WHERE id = ?', [recordingId]);
+  if (!recRow) throw Error('Recording not found');
+  const words = db.all('SELECT word,start_ms,end_ms FROM words WHERE transcript_id=? ORDER BY start_ms',[transcript.id]);
+  const {timelineCaptions,captionFile}=require('./caption-timeline');
+  const captions=timelineCaptions(words,loadEdl(recordingId),recRow.duration_ms);
+  if(!captions.length)throw Error('No retained caption words');
+  const content=captionFile(captions,format);
 
-  // Remap through the EDL so exported captions match what the user actually
-  // cut, not the original recording. remapTimestamp() returns null for a
-  // timestamp inside a cut; a segment whose start maps to null was removed
-  // entirely and is dropped, and an end that lands inside a cut is pulled
-  // back to just before it (sourceMs - 1) so a partially-cut segment is
-  // clipped to what survived rather than thrown away outright.
-  const edlEntries = loadEdl(recordingId);
-  const remapped = edlEntries.length
-    ? segs.map(seg => {
-        const start = remapTimestamp(edlEntries, seg.start_ms);
-        if (start === null) return null;
-        let end = remapTimestamp(edlEntries, Math.max(seg.start_ms, seg.end_ms - 1));
-        if (end === null) end = start + 1;
-        return { start_ms: start, end_ms: Math.max(start + 1, end), text: seg.text };
-      }).filter(Boolean)
-    : segs;
-  if (!remapped.length) throw new Error('All caption segments fall inside cuts for this recording');
-
-  let content;
-  if (format === 'vtt') {
-    const body = remapped.map(seg => `${toVttTime(seg.start_ms)} --> ${toVttTime(seg.end_ms)}\n${seg.text}`).join('\n\n');
-    content = 'WEBVTT\n\n' + body + '\n';
-  } else {
-    content = remapped.map((seg, i) =>
-      `${i + 1}\n${toSrtTime(seg.start_ms)} --> ${toSrtTime(seg.end_ms)}\n${seg.text}\n`
-    ).join('\n');
-  }
-
-  const recRow = db.get('SELECT path FROM recordings WHERE id = ?', [recordingId]);
   const base = recRow && recRow.path ? path.basename(recRow.path, path.extname(recRow.path)) : 'captions';
   const { canceled, filePath } = await dialog.showSaveDialog(control, {
     defaultPath: base + '.' + format,

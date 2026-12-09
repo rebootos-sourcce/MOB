@@ -1,6 +1,6 @@
 # Atune Studio — DevOps board
 
-Round 025 · 2026-12-09 · Baseline `34c9f01b6cbe5b90a4e75d68687d852d24573382`
+Round 026 · 2026-12-09 · Baseline `34c9f01b6cbe5b90a4e75d68687d852d24573382`
 
 | ID | Milestone | Owner | Accepted | Active | Blocked | Weight | Status |
 |---|---|---|---:|---:|---:|---:|---|
@@ -8,8 +8,8 @@ Round 025 · 2026-12-09 · Baseline `34c9f01b6cbe5b90a4e75d68687d852d24573382`
 | M01 | Release foundation and security | aaa-security | 0/5 | 4 | 0 | 8% | IN_PROGRESS |
 | M02 | Capture reliability | aaa-capture | 0/6 | 0 | 0 | 7% | NOT_STARTED |
 | M03 | Library and data integrity | aaa-data | 0/5 | 2 | 0 | 7% | IN_PROGRESS |
-| M04 | Editing and render correctness | aaa-edit | 0/7 | 6 | 0 | 8% | IN_PROGRESS |
-| M05 | Transcription and production intelligence | aaa-intelligence | 0/6 | 0 | 0 | 7% | NOT_STARTED |
+| M04 | Editing and render correctness | aaa-edit | 0/7 | 7 | 0 | 8% | IN_PROGRESS |
+| M05 | Transcription and production intelligence | aaa-intelligence | 0/6 | 2 | 0 | 7% | IN_PROGRESS |
 | M06 | Voice and UX | aaa-voice-ux | 0/5 | 0 | 0 | 6% | NOT_STARTED |
 | M07 | Cloud distribution | aaa-cloud | 0/5 | 2 | 0 | 7% | IN_PROGRESS |
 | M08 | Integrated qualification | aaa-qa | 0/5 | 0 | 0 | 6% | NOT_STARTED |
@@ -21,4 +21,4 @@ Round 025 · 2026-12-09 · Baseline `34c9f01b6cbe5b90a4e75d68687d852d24573382`
 | M14 | Additional channels and capability verification | aaa-social-connectors | 0/4 | 0 | 0 | 3% | NOT_STARTED |
 | M15 | Engagement qualification and privacy | aaa-qa | 0/4 | 0 | 0 | 5% | NOT_STARTED |
 
-Accepted 0/81. R023 isolated verification passed, including v7 migration and real FFmpeg fixtures. R024 encrypted social enrollment and R025 resumable YouTube upload protocol require CI. Publication still disabled until durable approval, live authorization and independent QA. No live account operations or release.
+Accepted 0/81. R025 isolated and Windows passed. R026 shared caption timeline and edited metadata implemented; verification pending. No live social operations or release.
