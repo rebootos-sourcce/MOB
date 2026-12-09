@@ -35,3 +35,8 @@ The first command runs the fixed manifest of **synthetic-only** native Node suit
 
 ## Scoped public-repository audit
 Run `node tools/simple-release-generator/scope-secret-audit.mjs` before a release candidate. It checks current standalone tool files for common credential patterns and reports only rule names, filenames and line numbers; it never displays a matched token. The native QA runner also includes this command and `scope-secret-audit.test.mjs`. The check cannot prove that Git history, private data or deployed infrastructure is safe. A separate independent privacy/security review remains required.
+
+## Local provider request budget
+The separately authorized loopback provider mode permits **up to 30 provider attempts in any rolling hour**, shared by that local server process. An attempt consumes budget before provider dispatch, including requests that fail or are canceled. Invalid or unconfirmed requests never reach the provider. HTTP 429 means the local safety budget or concurrency gate was reached; do not bypass it by repeatedly restarting the process. The limit resets when the server restarts and is not durable per-user authentication, a spending guarantee or a production-ready quota system. No live provider mode is enabled by the presence of a key alone.
+
+Offline synthetic checks: `node tools/simple-release-generator/request-budget.test.mjs`, also included in `qa-native-runner.mjs`.
