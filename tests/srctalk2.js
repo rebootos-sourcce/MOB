@@ -373,5 +373,45 @@ g('=== R022 executive planning across compound turns and local routes ===');
  ok(!Object.prototype.hasOwnProperty.call(r('I want to discuss this.',{recoveryReady:false,on:false}),'dialogue'),'legacy callers unchanged without opt in');
 }
 
+g('=== R024 direct process refusal and relational feedback ===');
+{
+ const prior={version:'dialogue-plan-1',goal:'story',eventKnown:true,bodyDeclined:false};
+ const r=(text,extra={})=>srcConversationRoute('journal',text,{facts:{text,move:'listen',consent:'yes',on:true,recoveryReady:true,dialogue:prior,...extra}});
+ const cases=[
+  ['I am not talking about where I feel this.',true],
+  ["I'm not asking about where I feel that.",true],
+  ["Please don't ask where I feel this.",true],
+  ['Please stop asking about my body.',true],
+  ["I don't want to discuss my body.",true],
+  ['Do not ask me about physical sensations.',true],
+  ["You’re not acting like you hear what I said.",false],
+  ["You don't sound very friendly.",false],
+  ['You do not sound particularly warm.',false]
+ ];
+ cases.forEach(([text,body])=>{const o=r(text),p=o.dialogue;
+  ok(o.act==='complain'&&p.move==='repair'&&p.reason==='repair_first'&&p.bodyDeclined===body&&p.goal==='story'&&p.eventKnown&&!p.bodyQuestionAllowed,'direct process repair: '+text);
+ });
+ const negatives=[
+  "My colleague said you don't sound very friendly.",
+  'I am not talking about my work.',
+  "I'm not talking about where my friend feels it.",
+  'My colleague asked me to stop asking about my body.',
+  'She said, "Please stop asking about my body."',
+  'I do not want to discuss my report.',
+  'You sound friendly.',
+  'I do not want to discuss physical sensations with my doctor.'
+ ];
+ negatives.forEach(text=>{const o=r(text),p=o.dialogue;ok(o.act==='say'&&!p.bodyDeclined&&p.eventKnown&&p.move==='explore','not directed at this conversation: '+text);});
+ const denied=r('Please stop asking about my body.').dialogue;
+ ok(r('My colleague called.',{dialogue:denied}).dialogue.bodyDeclined,'explicit refusal persists through the next event');
+ ok(!r('New subject.',{dialogue:denied,dialogueBoundary:true}).dialogue.bodyDeclined,'explicit subject boundary resets refusal');
+ const safety=r("You don't sound very friendly.",{safe:true});
+ ok(!safety.modelEligible&&safety.dialogue.move==='safety'&&!safety.dialogue.questionAllowed,'safety remains authoritative');
+ const quiet=r('Please stop asking about my body.',{quiet:true});
+ ok(!quiet.modelEligible&&!quiet.dialogue.questionAllowed,'quiet remains authoritative');
+ const no=r('Please stop asking about my body.',{consent:'no'});
+ ok(!no.modelEligible&&no.reason==='consent','process feedback cannot grant consent');
+}
+
 console.log('\n===== '+P+' passed, '+F+' failed =====');
 process.exit(F?1:0);
