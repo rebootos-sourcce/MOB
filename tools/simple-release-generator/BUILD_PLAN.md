@@ -15,14 +15,14 @@ Scope: standalone tool in this directory. Branch: release/simple-generator-demo-
 ## Milestones and exit gates
 | ID | Milestone | Status / exit gate |
 |---|---|---|
-| M01 | Product foundation and architecture | Partial: formalize versioned requirements and rulebook precedence; preserve existing release labels and HTML schema. |
+| M01 | Product foundation and architecture | Partial: versioned RELEASE_RULEBOOK_V1.md documenting safety/story/contract/narrative/style precedence and six phases, with drift tests; owner semantic approval remains open. |
 | M02 | Art direction | Partial: role-based Round 07 creative review completed; existing palette preserved; motion, keyboard focus and mobile toolbar improvements implemented; current desktop/mobile screenshots and independent visual signoff remain. |
 | M03 | UI/UX | Partial: story/confirm/practice/export, pair edit/undo, manual progress and local library; added responsive four-channel reading compass and separate manually marked practice counts; stage focus/theme ARIA implemented; real-browser keyboard/touch and failure-state verification remain. |
 | M04 | Story sniffer | Partial: evidence-grounded discovery and receipt gate implemented; evaluate 50 synthetic cases for actual interpretation quality. |
 | M05 | Emotional escalation | Partial: six explicit phase addresses including root synthesis and repair, contextual generation rules, and human-review rubric implemented; evaluate actual outputs. |
 | M06 | Release engine | Partial: validate 100 release statements, review near-duplicates, manual targeted pair repair implemented; AI-assisted selective repair implemented with receipt gate and explicit manual acceptance; semantic and browser validation remain. |
 | M07 | Reframes | Partial: 100 corresponding reframes, immutable pair repair implemented and wired into UI; verify semantic correspondence and agency. |
-| M08 | Integrity and QA | Partial: 159 mocked regression checks pass in isolated JS compatibility execution; human-review rubric and blind review procedure documented, distinguish structural from semantic checks, retain appropriate support handling. |
+| M08 | Integrity and QA | Partial: 165 mocked regression checks pass in isolated JS compatibility execution; human-review rubric and blind review procedure documented, distinguish structural from semantic checks, retain appropriate support handling. |
 | M09 | Narration | Partial: consent-gated mock-only Marin narration planner built with ten-line bounded requests; no voice generation, playback or robotic fallback. Live authenticated provider, human listening and owner cost authorization remain open; optional for text MVP. |
 | M10 | Portability | Partial: standalone HTML/JSON 200-line contract roundtrip and markup escaping tested on current code, mock execution passed; real browser download/reopen, copy and print still unverified. |
 | M11 | Demo integration | Open: run current browser regressions, review screenshots, document reproducible demo startup and handoff. |
@@ -39,7 +39,7 @@ At each run: inspect current branch and this ledger, pick the highest priority f
 - Commits: {"service.mjs":"ed3ba48c3883719c20b658076e5862258cd84683","server.mjs":"a49e69e0c6cd7cf65743245e7d9689170c46bf06","index.html":"cfa5e11f5817c0e42eaa36f4e40469fb1493c60f","test.mjs":"b7a20369cbea155bcb94e9a4fc9b279c0167c695"}
 
 ## Next
-1. Verify selective repair in a real browser (the 159 mock checks are not browser evidence), including stale response, cancellation and manual acceptance. Imported practices require fresh connected discovery for AI repair.
+1. Verify selective repair in a real browser (the 165 mock checks are not browser evidence), including stale response, cancellation and manual acceptance. Imported practices require fresh connected discovery for AI repair.
 2. Test browser UX at desktop and mobile sizes, keyboard and touch behavior, review art direction, reduce friction; verify library save, resume, deletion and import using a real browser.
 3. Add optional secure narration and mock interoperability, document production threat model and acceptance.
 
@@ -103,3 +103,8 @@ At each run: inspect current branch and this ledger, pick the highest priority f
 - Tests `443f2d457d3bd0a9aef502a2908bb28d10d7fa87`: nine new deterministic safeguards, **159/159 mocked checks pass** in isolated JS compatibility execution. No synthesized audio, no provider calls and no listening validation.
 - Gates in `NARRATION_GATE.md`, commit `27623fbe07c9821f3d2b58e9971e9c54d8d416e3`. Real server provider, credentials, quotas, human listening/voice direction, device playback and budget require separate owner authorization. Optional narration does not block text MVP.
 - TEST_RESULTS commit `a099c8be29a04973e7123480d040a19726c451c4`. Next: native browser/Node and real mobile art/UX acceptance, 50-story semantic QA, consumer mock integration and owner signoff. Do not overstate completion.
+
+## Round 14 — rulebook foundation and precedence (2026-12-09)
+- `RELEASE_RULEBOOK_V1.md` commit `31a19567a63a03d00745f086a7f1fa4f7ac664b4` formally ranks safety, informed user control, verbatim story evidence, canonical schema, contextual narrative, and motion style. Specifies four sections of 50, paired index-grounded reframes and six context-adaptive phases; no compulsory anger/shame ladder, clinical promises or gender stereotypes.
+- `test.mjs` commit `30dc385dc9c05ee77784658df98b83cf9f92eb13`: six extra contract/rulebook drift checks. **165/165 mocked JS assertions pass** on refetched branch source. Human semantic and style approval still open. TEST_RESULTS commit `c909065672c951a8cf8c4b660d050147deb49746`.
+- Next: real Node+Chromium source checkout / browser harness, mobile visual and accessibility testing, 50 synthetic-case semantic review by humans, and independent owner/security clearance before MVP. Remain draft, no main merge or deploy.
