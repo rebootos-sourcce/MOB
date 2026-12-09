@@ -265,19 +265,43 @@
         "M00",
         "M01"
       ],
-      "status": "NOT_STARTED",
+      "status": "IN_PROGRESS",
       "tasks": [
         {
           "id": "T16",
           "title": "Test fresh DB, upgrade/idempotent migrations and foreign keys through delete/restart.",
-          "status": "NOT_STARTED",
-          "evidence": []
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "migration_and_backup_hardening",
+              "round": 16,
+              "paths": [
+                "recorder/src/main/db/sqlite.js",
+                "recorder/src/main/db/migrate.js",
+                "recorder/src/main/db/export-safe.js",
+                "recorder/test/migration.test.js"
+              ],
+              "notes": "All sql.js export paths restore FK enforcement; migration refuses failed backup and corruption reset refuses missing quarantine. Actual migration v3→v6, fresh, idempotency, FK, rollback and failed-backup tests. CI pending; on-disk power-loss/restore qualification remains."
+            }
+          ]
         },
         {
           "id": "T17",
           "title": "Verify atomic persistence, backups and actual restore under interruption, corrupt DB and low disk.",
-          "status": "NOT_STARTED",
-          "evidence": []
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "migration_and_backup_hardening",
+              "round": 16,
+              "paths": [
+                "recorder/src/main/db/sqlite.js",
+                "recorder/src/main/db/migrate.js",
+                "recorder/src/main/db/export-safe.js",
+                "recorder/test/migration.test.js"
+              ],
+              "notes": "All sql.js export paths restore FK enforcement; migration refuses failed backup and corruption reset refuses missing quarantine. Actual migration v3→v6, fresh, idempotency, FK, rollback and failed-backup tests. CI pending; on-disk power-loss/restore qualification remains."
+            }
+          ]
         },
         {
           "id": "T18",
@@ -827,6 +851,12 @@
                 "recorder/test/youtube-reader.test.js"
               ],
               "notes": "Official video comment/thread and replies read endpoints; explicit account and owned-video validation, cursor and quota budget, partial results and no inferred deletion. Injected fixture transport only, no real authorization or network calls. Post inventory, persisted cursors, deletion reconciliation and independent QA remain."
+            },
+            {
+              "kind": "github_ci",
+              "round": 16,
+              "result": "R014 isolated verification PASS, fixture adapter only",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48389909378"
             }
           ]
         },
@@ -1046,7 +1076,7 @@
     }
   ],
   "product_name": "Atune Studio",
-  "round": 15,
+  "round": 16,
   "updated": "2026-12-09",
   "lastCiObservation": [
     {

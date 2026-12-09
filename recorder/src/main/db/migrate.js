@@ -56,8 +56,7 @@ const MIGRATIONS = [
   },
 ];
 
-function runMigrations() {
-  const db = require('./sqlite'); // lazy — avoids circular dep at module-load time
+function runMigrations(db = require('./sqlite')) { // injectable for SQL.js qualification
   const row = db.get('SELECT MAX(version) AS v FROM schema_version');
   const current = (row && row.v != null) ? row.v : 0;
 
@@ -66,7 +65,7 @@ function runMigrations() {
 
   // Back up once for the whole pending batch, before any of them run —
   // see backupBeforeMigration's own comment for why.
-  db.backupBeforeMigration(pending[pending.length - 1].version);
+  if (!db.backupBeforeMigration(pending[pending.length - 1].version)) throw Error('Migration stopped: pre-migration backup failed');
 
   for (const m of pending) {
     db.exec('BEGIN');

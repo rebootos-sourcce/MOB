@@ -8,6 +8,7 @@ const fs = require('fs');
 const fsPromises = require('fs').promises;
 const { app } = require('electron');
 const { runMigrations } = require('./migrate');
+const { exportWithForeignKeys } = require('./export-safe');
 
 let SQL = null;      // sql.js module
 let db = null;       // sql.js Database instance
@@ -62,6 +63,7 @@ async function init(customPath) {
     } catch (err) {
       db = null;
       lastRecovery = quarantineCorruptFile(dbPath, err);
+      if (!lastRecovery.quarantinePath) throw Error('Database recovery stopped: original could not be backed up');
     }
   }
   if (!db) db = new SQL.Database();
@@ -104,9 +106,7 @@ function getLastRecovery() { return lastRecovery; }
 function backupBeforeMigration(label) {
   if (!db || !dbPath) return null;
   try {
-    // sql.js export can recreate the native connection and reset PRAGMAs.
-  let data;
-  try { data = db.export(); } finally { db.run('PRAGMA foreign_keys = ON'); }
+    const data = exportWithForeignKeys(db);
     const backupPath = `${dbPath}.pre-migration-v${label}-${Date.now()}`;
     fs.writeFileSync(backupPath, Buffer.from(data));
     return backupPath;
@@ -129,7 +129,7 @@ function backupNow(reason = 'manual') {
   try {
     const backupDir = path.join(path.dirname(dbPath), 'backups');
     fs.mkdirSync(backupDir, { recursive: true });
-    const data = db.export();
+    const data = exportWithForeignKeys(db);
     const backupPath = path.join(backupDir, `mob-backup-${reason}-${Date.now()}.db`);
     fs.writeFileSync(backupPath, Buffer.from(data));
     return backupPath;
@@ -198,7 +198,7 @@ async function applySchema() {
 // complete file, never a partial one.
 async function persistNow() {
   if (!db || !dbPath) return;
-  const data = db.export();
+  const data = exportWithForeignKeys(db);
   const dir = path.dirname(dbPath);
   if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
   const tmpPath = dbPath + '.tmp-' + process.pid;
