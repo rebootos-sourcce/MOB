@@ -514,6 +514,17 @@
               "round": 25,
               "result": "R023 isolated verification PASS after v7 registration correction",
               "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48392744082"
+            },
+            {
+              "kind": "database_fault_injection",
+              "round": 56,
+              "paths": [
+                "recorder/src/main/db/sqlite.js",
+                "recorder/src/main/db/migrate.js",
+                "recorder/src/main/db/atomic-write.js",
+                "recorder/test/database-persistence.test.js"
+              ],
+              "notes": "Refuse future schema before base DDL; do not persist or schedule during migration; back up healthy original bytes verbatim; exclusive temp and file sync before atomic rename; clean failed writes and retain pending in-memory state for retry. Actual SQL.js + filesystem tests inject rename failure, reopen, compare original bytes. Power-loss/hardware/crash matrix remains; CI pending."
             }
           ]
         },
@@ -542,6 +553,17 @@
                 ".github/workflows/build-recorder.yml"
               ],
               "notes": "Extends existing synthetic device capture with actual FFmpeg EDL render, separate derivative, original hash, bounded SRT, package chapters, backup copy integrity and FK checks, actual database close/reopen and undo. Physical permissions/hotplug, real human speech, staged share, installers and independent acceptance remain; Windows CI pending."
+            },
+            {
+              "kind": "database_fault_injection",
+              "round": 56,
+              "paths": [
+                "recorder/src/main/db/sqlite.js",
+                "recorder/src/main/db/migrate.js",
+                "recorder/src/main/db/atomic-write.js",
+                "recorder/test/database-persistence.test.js"
+              ],
+              "notes": "Refuse future schema before base DDL; do not persist or schedule during migration; back up healthy original bytes verbatim; exclusive temp and file sync before atomic rename; clean failed writes and retain pending in-memory state for retry. Actual SQL.js + filesystem tests inject rename failure, reopen, compare original bytes. Power-loss/hardware/crash matrix remains; CI pending."
             }
           ]
         },
@@ -1462,8 +1484,20 @@
         {
           "id": "T45",
           "title": "Fault injection: disk full, app kill, network offline, corrupt cache, denied permission, revoked token; no lost originals.",
-          "status": "NOT_STARTED",
-          "evidence": []
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "database_fault_injection",
+              "round": 56,
+              "paths": [
+                "recorder/src/main/db/sqlite.js",
+                "recorder/src/main/db/migrate.js",
+                "recorder/src/main/db/atomic-write.js",
+                "recorder/test/database-persistence.test.js"
+              ],
+              "notes": "Refuse future schema before base DDL; do not persist or schedule during migration; back up healthy original bytes verbatim; exclusive temp and file sync before atomic rename; clean failed writes and retain pending in-memory state for retry. Actual SQL.js + filesystem tests inject rename failure, reopen, compare original bytes. Power-loss/hardware/crash matrix remains; CI pending."
+            }
+          ]
         },
         {
           "id": "T46",
@@ -2542,7 +2576,7 @@
     }
   ],
   "product_name": "Atune Studio",
-  "round": 55,
+  "round": 56,
   "updated": "2026-12-09",
   "lastCiObservation": [
     {

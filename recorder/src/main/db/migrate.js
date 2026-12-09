@@ -68,10 +68,15 @@ const MIGRATIONS = [
   },
 ];
 
+const MAX_SCHEMA_VERSION=MIGRATIONS.at(-1).version;
+function assertSupportedVersion(version){
+ if(!Number.isSafeInteger(version)||version<0||version>MAX_SCHEMA_VERSION)throw Error('Unsupported database schema version; use a compatible newer Atune Studio build');
+}
 function runMigrations(db = require('./sqlite')) { // injectable for SQL.js qualification
   const row = db.get('SELECT MAX(version) AS v FROM schema_version');
   const current = (row && row.v != null) ? row.v : 0;
 
+  assertSupportedVersion(current);
   const pending = MIGRATIONS.filter(m => m.version > current);
   if (pending.length === 0) return;
 
@@ -95,4 +100,4 @@ function runMigrations(db = require('./sqlite')) { // injectable for SQL.js qual
   }
 }
 
-module.exports = { runMigrations };
+module.exports = { runMigrations, assertSupportedVersion, MAX_SCHEMA_VERSION };

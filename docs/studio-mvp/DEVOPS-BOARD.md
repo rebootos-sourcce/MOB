@@ -1,6 +1,6 @@
 # Atune Studio — DevOps board
 
-Round 055 · 2026-12-09
+Round 056 · 2026-12-09
 
 | ID | Milestone | Accepted | Active | Blocked | Weight |
 |---|---|---:|---:|---:|---:|
@@ -12,7 +12,7 @@ Round 055 · 2026-12-09
 | M05 | Transcription and production intelligence | 0/6 | 6 | 0 | 7% |
 | M06 | Voice and UX | 0/5 | 5 | 0 | 6% |
 | M07 | Cloud distribution | 0/5 | 4 | 0 | 7% |
-| M08 | Integrated qualification | 0/5 | 2 | 0 | 6% |
+| M08 | Integrated qualification | 0/5 | 3 | 0 | 6% |
 | M09 | Release and handoff | 0/4 | 2 | 0 | 4% |
 | M10 | Social identity and connector foundation | 0/5 | 5 | 0 | 7% |
 | M11 | YouTube end-to-end connector | 0/5 | 5 | 0 | 7% |
@@ -21,4 +21,4 @@ Round 055 · 2026-12-09
 | M14 | Additional channels and capability verification | 0/4 | 4 | 0 | 3% |
 | M15 | Engagement qualification and privacy | 0/4 | 4 | 0 | 5% |
 
-70 active, 10 queued, 1 blocked, 0 independently accepted. R052–054 isolated passed; desktop Windows and latest CI pending. R055 provider capability register and manual handoff; no non-YouTube API adapters, live publication, merge or release.
+71 active, 9 queued, 1 blocked, 0 independently accepted. R052–054 isolated CI passed. R055/R056 and extended Windows verification pending at last observation. No live operations, deployment or release.
