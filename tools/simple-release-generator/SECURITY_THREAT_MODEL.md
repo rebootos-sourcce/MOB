@@ -6,7 +6,7 @@ Scope: `tools/simple-release-generator` standalone demo, local library, local-on
 - Input: personal story, interpretations, emotions and 200 release/reframe statements. Treat **all** as potentially sensitive. Generated content is not verified therapy, a diagnosis or a clinical outcome.
 - At-rest: opt-in `localStorage` is **unencrypted** and accessible to other users or scripts in the browser's origin. Saved records contain story and practice, capped to 20. Incognito/privacy settings and quota may remove or deny data. No automatic storage is permitted.
 - In memory: reviewed interpretation and temporary per-session receipt; provider keys are server-only environment variables, never part of the page or repository.
-- In transit: local demo server binds `127.0.0.1`, checks host, and requires same-origin JSON POST. **This is not production authorization or authentication.** External API requests are prohibited until separately authorized.
+- In transit: local demo server binds `127.0.0.1`, checks host, and requires same-origin JSON POST. It also requires both `ATUNED_ENABLE_LIVE_PROVIDER=true` and a nonempty `OPENAI_API_KEY` before live provider mode is available; an ambient key alone is intentionally inert. **This is not production authorization or authentication.** External API requests are prohibited until separately authorized.
 - Exports: standalone HTML carries static text plus inert embedded JSON and no automatic outbound requests; JSON/HTML copies can be shared by the user and are no longer controlled by local-library deletion.
 
 ## Threats, mitigations and remaining gates
@@ -20,10 +20,13 @@ Scope: `tools/simple-release-generator` standalone demo, local library, local-on
 | Unsafe release suggestions | User must accept pair edits; no compulsory forgiveness, shame escalation, or dismissal of real danger | Human safety review and failure fallback approval |
 | Replayed or forged confirmation | Time-limited receipt; strict analysis and story match; same-origin POST | Authenticated user/session binding, replay controls and server-side rate limits |
 | Excessive requests / costs | Local request-size cap and one-at-a-time in-memory gate | Auth, concurrency quotas, billing budget, abuse monitoring, backoff |
-| Network key exposure / production misuse | No key in browser; local-only bind; server returns 503 if unconfigured | Review logging/redaction, provider consent, TLS, deployment isolation and secrets lifecycle |
+| Network key exposure / production misuse | No key in browser; explicit `ATUNED_ENABLE_LIVE_PROVIDER=true` **plus** key before local use; local-only bind; server returns 503 if unconfigured. Flag is not proof of owner approval. | Review logging/redaction, provider consent, TLS, deployment isolation and secrets lifecycle |
 | Aborted UI but running provider job | Browser abort/response ownership | Server-side cancellation and request budget audit |
 | Accessibility or rendering failures | DOM-double regressions and reduced-motion CSS | Real Chromium desktop/mobile accessibility/visual acceptance |
 | Interchange data sent unintentionally | Pure consent-gated manual-only adapter; no transport | Reviewed importing UI and privacy boundary; no main app changes without owner's go-ahead |
+
+## Verified limited gate (2026-12-09)
+Native Node 22.16.0 executed 13/13 standalone `provider-gate.test.mjs` checks using synthetic strings, no server or provider requests. The exact GitHub source blobs were refetched and matched local `git hash-object`. This verifies configuration logic only; it does **not** test live HTTP integration, authorization workflow, browser, network, quotas or production security.
 
 ## Release blockers
 **P0 production blockers:** no approved authenticated backend, explicit provider/data-sharing consent, privacy/retention rules, rate and cost controls, secret management and real-browser QA. Do not claim the localhost tool is production-ready.
