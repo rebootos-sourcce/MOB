@@ -236,4 +236,31 @@ const explicitPeak=box.ATUNED_OFFLINE.generate('I am terrified about my financia
 assert.match(explicitPeak.practice.sections[0].statements[31],/terrified/i);
 const shameNoGuilt=box.ATUNED_OFFLINE.generate('I feel ashamed of asking for help',box.ATUNED);
 assert.doesNotMatch(shameNoGuilt.practice.sections[0].statements.join(' '),/\\b(?:guilty|remorseful)\\b/i);
+// Round 45 charge-evidence regression: negation must not certify severity.
+const contrastCases=[
+  {story:'I am worried about running out of money, but I am not terrified.',
+    pattern:'scarcity',missing:/\\bterrified\\b/i,at:31},
+  {story:'My family hates me, but I do not feel ashamed or guilty.',
+    pattern:'rejection',missing:/\\bashamed\\b/i,at:41},
+  {story:'I feel ashamed of asking for help, but I am not guilty.',
+    pattern:'shame',missing:/\\bguilty\\b/i,at:42},
+  {story:'I am not angry, but I am overwhelmed with responsibility.',
+    pattern:'overwhelm',missing:/\\bangry\\b/i,at:25},
+  {story:'I am worried about losing my income, but I have not lost it.',
+    pattern:'fear',missing:/\\bgrieving\\b/i,at:47}
+];
+for(const {story,pattern,missing,at} of contrastCases){
+ const output=box.ATUNED_OFFLINE.generate(story,box.ATUNED);
+ assert.equal(output.pattern,pattern,story);
+ assert.doesNotMatch(output.practice.sections[0].statements[at],missing,story);
+ assert.ok(output.practice.sections.every(section=>section.statements.length===50));
+ assert.equal(output.analysis.body,'');
+ assert.equal(box.ATUNED.audit(output.practice).findings.length,0);
+}
+const familyDenied=box.ATUNED_OFFLINE.generate('My family hates me, but I do not feel ashamed or guilty.',box.ATUNED);
+assert.doesNotMatch(familyDenied.practice.sections[0].statements[42],/\\bguilty\\b/i);
+const laterAffirmed=box.ATUNED_OFFLINE.generate('I am not terrified, but I am terrified when I see the bills.',box.ATUNED);
+assert.match(laterAffirmed.practice.sections[0].statements[31],/\\bterrified\\b/i);
+const trimmed=box.ATUNED_OFFLINE.generate('I am worried about running out of money, but I am not terrified.',box.ATUNED);
+assert.doesNotMatch(trimmed.practice.sections[0].statements.join(' '),/not terrified/i);
 console.log(JSON.stringify({fixtures:50,providerCalls:0,structuralOnly:true}));
